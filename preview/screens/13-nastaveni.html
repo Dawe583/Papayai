@@ -1,12 +1,9 @@
 <!-- Nastavení. Přepínače a hodnoty leží přímo na panelu, řádky dělí vlasová linka.
      Skupiny drží pohromadě mikropopisek a mezera, ne karta. -->
 <style>
-  /* Páčka je vysoká, řádek ji musí srovnat na střed, ne na účaří. */
+  /* Jediné vlastní pravidlo: páčka je vysoká 28 bodů a řádek ji musí srovnat
+     na střed, ne na účaří. Rozestupy řádků si nechává ponk.css. */
   .s-nastaveni .list > .row { align-items: center; }
-  /* Páčka si sama nese 28 bodů výšky, řádek proto stačí vypodložit nejmenší
-     mezerou ze škály. Vzduch se šetří na odstup skupin, tam je potřebnější. */
-  .s-nastaveni .list.tight > .row { padding: var(--s1) 0; }
-  .s-nastaveni .fine { font-size: 11px; line-height: 1.6; color: var(--ink-3); }
 </style>
 
 <div class="phone">
@@ -24,10 +21,7 @@
         <div class="list tight">
           <div class="row">
             <span class="k">Skin</span>
-            <span class="hstack">
-              <span class="v muted">Noc</span>
-              <button class="lever on" aria-label="Skin Noc"></button>
-            </span>
+            <span class="v">Podle systému</span>
           </div>
           <div class="row">
             <span class="k">Zámek Face ID</span>
@@ -41,14 +35,10 @@
             <span class="k">Plochý režim</span>
             <button class="lever" aria-label="Plochý režim"></button>
           </div>
-          <div class="row">
-            <span class="k">Lišta</span>
-            <span class="v">Ponk, Čas, Kasa, Zápis</span>
-          </div>
         </div>
       </div>
 
-      <div class="pair mt4">
+      <div class="pair mt5">
         <span class="lbl">Sazby</span>
         <div class="list tight">
           <div class="row">
@@ -62,10 +52,7 @@
         </div>
       </div>
 
-      <div class="fine mt3">
-        <div>Ponk 1.0, sestavení 84</div>
-        <div>Data jen v telefonu a v iCloudu.</div>
-      </div>
+      <span class="lbl mt4">Ponk 1.0, sestavení 84</span>
 
     </div>
 

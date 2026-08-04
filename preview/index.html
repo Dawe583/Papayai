@@ -734,6 +734,1248 @@ body::after {
 </div>
 <p class="slot-cap">Panel</p>
 </div>
+<div class="phone-slot">
+<!-- Týdenní pohled. Stáhne se z Panelu dolů.
+     Jediný přístroj je sloupečkový graf, zbytek je rytina. -->
+<div class="phone">
+  <div class="screen s-tyden">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <span class="lbl mt3">4. až 10. srpna</span>
+
+      <div class="pair mt4">
+        <span class="lbl">Tento týden</span>
+        <div class="hero">31,5<span class="unit">hodin</span></div>
+      </div>
+
+      <div class="bars mt4">
+        <div class="bar hi"><i style="height:53px"></i><span>Po</span></div>
+        <div class="bar"><i style="height:49px"></i><span>Út</span></div>
+        <div class="bar"><i style="height:62px"></i><span>St</span></div>
+        <div class="bar"><i style="height:58px"></i><span>Čt</span></div>
+        <div class="bar"><i style="height:40px"></i><span>Pá</span></div>
+        <div class="bar"><i style="height:18px"></i><span>So</span></div>
+        <div class="bar"><i style="height:3px"></i><span>Ne</span></div>
+      </div>
+
+      <div class="stats mt5">
+        <div class="stat">
+          <div class="n">24,0</div>
+          <span class="lbl">Placeno</span>
+        </div>
+        <div class="stat">
+          <div class="n">7,5</div>
+          <span class="lbl">Režie</span>
+        </div>
+        <div class="stat">
+          <div class="n">28 800</div>
+          <span class="lbl">Vyfakt.</span>
+        </div>
+      </div>
+
+      <div class="rule bleed mt4"></div>
+
+      <div class="list">
+        <div class="row">
+          <span class="k">Galochrom</span>
+          <span class="v muted">ze zálohy do stavby</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button class="slot on">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
+          <span class="nm">Ponk</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+          <span class="nm">Čas</span>
+        </button>
+        <span class="hole"></span>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
+          <span class="nm">Kasa</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+          <span class="nm">Zápis</span>
+        </button>
+      </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
+        <i class="ring"></i>
+        <i class="face"><i class="logo"></i></i>
+      </button>
+    </div>
+
+  </div>
+</div>
+<p class="slot-cap">Týdenní pohled</p>
+</div>
+<div class="phone-slot">
+<!-- Hlavní nabídka. Vysune se po stisku medailonu, rozcestník na všech 12 modulů.
+     Není to mřížka dlaždic: jen ryté ikony a popisky, žádné plochy a žádné rámečky. -->
+<style>
+  /* Dva sloupce rytých značek. Vzduch mezi nimi dělá mřížku, ne linky. */
+  .s-nabidka .mods {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--s5);
+    row-gap: var(--s3);
+  }
+  .s-nabidka .mod {
+    border: 0;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    color: var(--ink);
+    display: grid;
+    justify-items: center;
+    gap: var(--s1);
+    transition: opacity 0.16s var(--ease);
+  }
+  .s-nabidka .mod:active { opacity: 0.5; }
+  .s-nabidka .mod svg { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+  .s-nabidka .ico { position: relative; display: block; line-height: 0; }
+  /* Čekající kus práce, malé číslo u pravého horního rohu značky. */
+  .s-nabidka .wait {
+    position: absolute;
+    top: -4px;
+    right: -12px;
+    font-style: normal;
+    font-size: 10px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    text-shadow: var(--engrave);
+  }
+  /* Nabídka je otevřená, medailon je proto zamáčknutý do lůžka. */
+  .s-nabidka .medallion {
+    box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi);
+    transform: translateX(-50%) translateY(2px);
+  }
+</style>
+
+<div class="phone">
+  <div class="screen s-nabidka">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <span class="lbl mt3">Nabídka</span>
+
+      <div class="mods mt5">
+
+        <button class="mod">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
+          </span>
+          <span class="lbl">Ponk</span>
+        </button>
+
+        <button class="mod">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+          </span>
+          <span class="lbl">Stopky</span>
+        </button>
+
+        <button class="mod">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
+            <i class="wait">2</i>
+          </span>
+          <span class="lbl">Kasa</span>
+        </button>
+
+        <button class="mod">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+            <i class="wait">3</i>
+          </span>
+          <span class="lbl">Diktafon</span>
+        </button>
+
+        <button class="mod">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16M9 7h6M9 16h6"/></svg>
+            <i class="wait">1</i>
+          </span>
+          <span class="lbl">Kartotéka</span>
+        </button>
+
+        <button class="mod">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.4"/></svg>
+          </span>
+          <span class="lbl">Sazebník</span>
+        </button>
+
+        <button class="mod">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </span>
+          <span class="lbl">Monitor</span>
+        </button>
+
+        <button class="mod">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-4 10.5V16h8v-2.5A6 6 0 0 0 12 3z"/><path d="M9.5 19h5M11 22h2"/></svg>
+          </span>
+          <span class="lbl">Mozek</span>
+        </button>
+
+        <button class="mod">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1-2-2z"/><path d="M8 3v18M20 21H6"/></svg>
+          </span>
+          <span class="lbl">Kronika</span>
+        </button>
+
+        <button class="mod">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M10 8h4M10 17h4"/></svg>
+          </span>
+          <span class="lbl">Šuplík</span>
+        </button>
+
+        <button class="mod">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+          <span class="lbl">Kroužek</span>
+        </button>
+
+        <button class="mod">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 7h9M17 7h4M3 17h5M13 17h8"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="10.5" cy="17" r="2.5"/></svg>
+          </span>
+          <span class="lbl">Nastavení</span>
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
+          <span class="nm">Ponk</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+          <span class="nm">Čas</span>
+        </button>
+        <span class="hole"></span>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
+          <span class="nm">Kasa</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+          <span class="nm">Zápis</span>
+        </button>
+      </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Zavřít nabídku">
+        <i class="ring"></i>
+        <i class="face"><i class="logo"></i></i>
+      </button>
+    </div>
+
+  </div>
+</div>
+<p class="slot-cap">Hlavní nabídka</p>
+</div>
+</div>
+</section>
+
+<section class="sect">
+<h2>Zakázky</h2>
+<p class="sub">Rozdělaná práce. Fáze, termíny a jedna věta o tom, co je další krok.</p>
+<div class="line"></div>
+<div class="phones">
+<div class="phone-slot">
+<!-- Seznam zakázek. Modul Ponk, tedy rozdělaná práce.
+     Řádky leží přímo na panelu, dělí je jen vlasová linka. Žádná karta na položku. -->
+<div class="phone">
+  <div class="screen s-zakazky">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <span class="lbl">Ponk</span>
+        <span class="lbl">5 zakázek</span>
+      </div>
+
+      <div class="txt dim tab mt1">Nasmlouváno 174 000 Kč</div>
+
+      <div class="rule bleed mt2"></div>
+
+      <div>
+        <div class="item">
+          <div>
+            <div class="txt">Galochrom, pipeline</div>
+            <div class="sub">Stavba, za 12 dní</div>
+          </div>
+          <span class="side txt tab">86 000</span>
+        </div>
+
+        <div class="item">
+          <div>
+            <div class="txt">MedicalStore, akvizice</div>
+            <div class="sub">Nabídka</div>
+          </div>
+          <span class="side txt tab">64 000</span>
+        </div>
+
+        <div class="item">
+          <div>
+            <div class="txt">Ippa Caffe, web</div>
+            <div class="sub">Hovor</div>
+          </div>
+          <span class="side txt tab">24 000</span>
+        </div>
+
+        <div class="item muted">
+          <div>
+            <div class="txt">Autoservis Topinka</div>
+            <div class="sub">Web, péče</div>
+          </div>
+          <span class="side txt">Doplaceno</span>
+        </div>
+
+        <div class="item">
+          <div>
+            <div class="txt">Ergosenc</div>
+            <div class="sub">Poptávka</div>
+          </div>
+          <span class="side txt muted">Bez ceny</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button class="slot on">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
+          <span class="nm">Ponk</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+          <span class="nm">Čas</span>
+        </button>
+        <span class="hole"></span>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
+          <span class="nm">Kasa</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+          <span class="nm">Zápis</span>
+        </button>
+      </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
+        <i class="ring"></i>
+        <i class="face"><i class="logo"></i></i>
+      </button>
+    </div>
+
+  </div>
+</div>
+<p class="slot-cap">Seznam zakázek</p>
+</div>
+<div class="phone-slot">
+<!-- Detail zakázky 023. Všechno leží přímo na panelu.
+     Hierarchii nese titulek, fázový pásek a ryté linky, ne krabičky.
+     Dole je schválně hodně prázdna, další krok tam stojí sám. -->
+<div class="phone">
+  <div class="screen s-zakazka">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <button class="back mt3">
+        <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        <span class="lbl">Zakázka 023</span>
+      </button>
+
+      <div class="title mt4">Galochrom,<br>akviziční pipeline</div>
+
+      <div class="phases mt2">
+        <i class="done"></i>
+        <i class="done"></i>
+        <i class="done"></i>
+        <i class="done"></i>
+        <i class="done"></i>
+        <i class="now"></i>
+        <i></i>
+        <i></i>
+      </div>
+
+      <div class="rule bleed mt3"></div>
+
+      <div class="list tight">
+        <div class="row">
+          <span class="k">Doplatek</span>
+          <span class="v">43 000 z 86 000 Kč</span>
+        </div>
+        <div class="row">
+          <span class="k">Termín</span>
+          <span class="v">16. srpna, za 12 dní</span>
+        </div>
+        <div class="row">
+          <span class="k">Hodiny</span>
+          <span class="v">38,5 z 60</span>
+        </div>
+        <div class="row">
+          <span class="k">Reálná sazba</span>
+          <span class="v">1 433 Kč/h</span>
+        </div>
+      </div>
+
+      <div class="pair mt4">
+        <span class="lbl">Další krok</span>
+        <div class="txt">Poslat náhled ke schválení.</div>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button class="slot on">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
+          <span class="nm">Ponk</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+          <span class="nm">Čas</span>
+        </button>
+        <span class="hole"></span>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
+          <span class="nm">Kasa</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+          <span class="nm">Zápis</span>
+        </button>
+      </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
+        <i class="ring"></i>
+        <i class="face"><i class="logo"></i></i>
+      </button>
+    </div>
+
+  </div>
+</div>
+<p class="slot-cap">Detail zakázky</p>
+</div>
+<div class="phone-slot">
+<!-- Nová zakázka. Formulář není sloupec krabiček.
+     Každé pole je rytý mikropopisek a pod ním hodnota, řádky dělí vlasová linka.
+     Jediný vystouplý předmět na obrazovce je tlačítko Založit. -->
+<div class="phone">
+  <div class="screen s-nova">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <button class="back mt3">
+        <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        <span class="lbl">Nová zakázka</span>
+      </button>
+
+      <div class="rule bleed mt2"></div>
+
+      <div>
+        <div class="item">
+          <div>
+            <span class="lbl">Klient</span>
+            <div class="txt mt1">Galochrom</div>
+          </div>
+          <div class="side">
+            <span class="lbl">Typ</span>
+            <div class="txt mt1">Automatizace</div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div>
+            <span class="lbl">Co to je</span>
+            <div class="txt mt1">Akviziční pipeline</div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div>
+            <span class="lbl">Cena</span>
+            <div class="txt mt1">Pevná, 86 000 Kč</div>
+            <div class="sub">Podobné vyšly na 52 až 71 hodin</div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div>
+            <span class="lbl">Odhad hodin</span>
+            <div class="txt mt1 tab">60</div>
+          </div>
+          <div class="side">
+            <span class="lbl">Termín</span>
+            <div class="txt mt1">16. srpna</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="pill wide mt4">Založit</button>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button class="slot on">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
+          <span class="nm">Ponk</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+          <span class="nm">Čas</span>
+        </button>
+        <span class="hole"></span>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
+          <span class="nm">Kasa</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+          <span class="nm">Zápis</span>
+        </button>
+      </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
+        <i class="ring"></i>
+        <i class="face"><i class="logo"></i></i>
+      </button>
+    </div>
+
+  </div>
+</div>
+<p class="slot-cap">Nová zakázka</p>
+</div>
+</div>
+</section>
+
+<section class="sect">
+<h2>Čas a peníze</h2>
+<p class="sub">Měření času a přehled o penězích. Tady má každá obrazovka právě jeden přístroj.</p>
+<div class="line"></div>
+<div class="phones">
+<div class="phone-slot">
+<!-- Stopky. Běžící měření času nad zakázkou.
+     Jediný přístroj obrazovky je ciferník, zbytek je rytina a vzduch. -->
+<style>
+  /* Vystředění přístroje a řádku tlačítek, systém má .center jen pro text. */
+  .s-stopky .mid { display: flex; justify-content: center; gap: 14px; }
+  /* Ciferník o kousek menší než .instrument. Se dvěma tlačítky by se
+     obrazovka jinak nevešla do rozpočtu vystouplých ploch. */
+  .s-stopky .instrument { width: 158px; height: 158px; }
+</style>
+<div class="phone">
+  <div class="screen s-stopky">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="mid mt4">
+        <div class="instrument">
+          <svg width="122" height="122" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="dial-face" cx="60" cy="60" r="54"/>
+
+            <line class="dial-tick major" x1="60" y1="11" x2="60" y2="21"/>
+            <line class="dial-tick major" x1="109" y1="60" x2="99" y2="60"/>
+            <line class="dial-tick major" x1="60" y1="109" x2="60" y2="99"/>
+            <line class="dial-tick major" x1="11" y1="60" x2="21" y2="60"/>
+
+            <line class="dial-tick" x1="84.5" y1="17.6" x2="81.5" y2="22.8"/>
+            <line class="dial-tick" x1="102.4" y1="35.5" x2="97.2" y2="38.5"/>
+            <line class="dial-tick" x1="102.4" y1="84.5" x2="97.2" y2="81.5"/>
+            <line class="dial-tick" x1="84.5" y1="102.4" x2="81.5" y2="97.2"/>
+            <line class="dial-tick" x1="35.5" y1="102.4" x2="38.5" y2="97.2"/>
+            <line class="dial-tick" x1="17.6" y1="84.5" x2="22.8" y2="81.5"/>
+            <line class="dial-tick" x1="17.6" y1="35.5" x2="22.8" y2="38.5"/>
+            <line class="dial-tick" x1="35.5" y1="17.6" x2="38.5" y2="22.8"/>
+
+            <line class="dial-hand" x1="60" y1="60" x2="82.7" y2="34.7"/>
+            <circle class="dial-pin" cx="60" cy="60" r="3.4"/>
+            <path class="dial-glass" d="M6 60A54 54 0 0 1 98.2 21.8 58 58 0 0 0 6 60Z"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="center mt5">
+        <div class="hero sm tab">02:14:07</div>
+        <div class="txt dim mt2">Galochrom, stavba</div>
+        <div class="txt muted">1 200 Kč/h, 2 680 Kč</div>
+      </div>
+
+      <div class="mid mt6">
+        <button class="pill">Přepnout</button>
+        <button class="pill solid">Stop</button>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
+          <span class="nm">Ponk</span>
+        </button>
+        <button class="slot on">
+          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+          <span class="nm">Čas</span>
+        </button>
+        <span class="hole"></span>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
+          <span class="nm">Kasa</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+          <span class="nm">Zápis</span>
+        </button>
+      </div>
+      <i class="well-round"></i>
+      <button class="medallion running" aria-label="Hlavní nabídka">
+        <i class="ring"></i>
+        <i class="face"><i class="logo"></i></i>
+      </button>
+    </div>
+
+  </div>
+</div>
+<p class="slot-cap">Stopky</p>
+</div>
+<div class="phone-slot">
+<!-- Výkaz hodin. Rozpis odpracovaného času za měsíc, podklad k faktuře.
+     Řádky dnů jsou jednořádkové, aby se měsíc vešel bez drobného písma. -->
+<style>
+  /* Hustší rytý seznam, stejná hustota jako .list.tight v systému. */
+  .s-vykaz .item { padding: 11px 0; }
+  /* Patkové číslo hodin má vlastní prokládání, jinak řádek nafoukne. */
+  .s-vykaz .item .num { line-height: 1.15; }
+</style>
+<div class="phone">
+  <div class="screen s-vykaz">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="pair mt3">
+        <span class="lbl">Srpen</span>
+        <div class="hero">38,5<span class="unit">hodin</span></div>
+      </div>
+
+      <div class="stats mt3">
+        <div class="stat">
+          <div class="n">31,0</div>
+          <span class="lbl">K fakturaci</span>
+        </div>
+        <div class="stat">
+          <div class="n">7,5</div>
+          <span class="lbl">Režie</span>
+        </div>
+      </div>
+
+      <div class="rule bleed mt3"></div>
+
+      <div>
+        <div class="item">
+          <div class="hstack">
+            <span class="txt nowrap">4. 8. Galochrom</span>
+            <span class="sub nowrap">stavba</span>
+          </div>
+          <span class="side num">6,0</span>
+        </div>
+        <div class="item">
+          <div class="hstack">
+            <span class="txt nowrap">3. 8. Galochrom</span>
+            <span class="sub nowrap">napojení</span>
+          </div>
+          <span class="side num">5,0</span>
+        </div>
+        <div class="item">
+          <div class="hstack">
+            <span class="txt nowrap">2. 8. MedicalStore</span>
+            <span class="sub nowrap">nabídka</span>
+          </div>
+          <span class="side num">4,0</span>
+        </div>
+        <div class="item">
+          <div class="hstack">
+            <span class="txt nowrap">1. 8. Galochrom</span>
+            <span class="sub nowrap">import dat</span>
+          </div>
+          <span class="side num">7,5</span>
+        </div>
+      </div>
+
+      <div class="center mt4">
+        <button class="pill">Podklad k faktuře</button>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
+          <span class="nm">Ponk</span>
+        </button>
+        <button class="slot on">
+          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+          <span class="nm">Čas</span>
+        </button>
+        <span class="hole"></span>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
+          <span class="nm">Kasa</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+          <span class="nm">Zápis</span>
+        </button>
+      </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
+        <i class="ring"></i>
+        <i class="face"><i class="logo"></i></i>
+      </button>
+    </div>
+
+  </div>
+</div>
+<p class="slot-cap">Výkaz hodin</p>
+</div>
+<div class="phone-slot">
+<!-- Kasa, měsíc. Peníze za srpen.
+     Žádný vystouplý předmět, hierarchii nese číslo a ryté linky. -->
+<style>
+  /* Ukazatel hladiny je drážka vyfrézovaná do panelu, ne karta.
+     Systém má jen .groove pro vstupní pole, na tenkou dráhu je moc vysoká. */
+  .s-kasa .gauge {
+    position: relative;
+    flex: 1;
+    height: 11px;
+    border-radius: 999px;
+    background: linear-gradient(145deg, var(--well-a), var(--well-b));
+    box-shadow: inset 2px 2px 5px var(--sh), inset -2px -2px 5px var(--hi);
+  }
+  .s-kasa .gauge i {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: 41%;
+    border-radius: 999px;
+    background: var(--ink);
+  }
+  /* Číslo vedle drážky. Musí být na jeden řádek, proto menší než .txt. */
+  .s-kasa .scale {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+</style>
+<div class="phone">
+  <div class="screen s-kasa">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="pair mt3">
+        <span class="lbl">Srpen</span>
+        <div class="hero">68 400<span class="unit">Kč</span></div>
+      </div>
+
+      <div class="rule bleed mt4"></div>
+
+      <div class="list tight">
+        <div class="row">
+          <span class="k">Fakturováno</span>
+          <span class="v">68 400</span>
+        </div>
+        <div class="row">
+          <span class="k">Zaplaceno</span>
+          <span class="v">26 400</span>
+        </div>
+        <div class="row">
+          <span class="k">Čeká na zaplacení</span>
+          <span class="v">42 000</span>
+        </div>
+        <div class="row">
+          <span class="k">Po splatnosti</span>
+          <span class="v muted">0</span>
+        </div>
+      </div>
+
+      <div class="pair mt4">
+        <span class="lbl">Do limitu DPH</span>
+        <div class="hstack">
+          <i class="gauge"><i></i></i>
+          <span class="scale">1 043 000 z 2 536 000 Kč</span>
+        </div>
+      </div>
+
+      <div class="head-line mt4">
+        <span class="txt dim">Nasmlouváno na září</span>
+        <span class="txt tab">88 000 Kč</span>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
+          <span class="nm">Ponk</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+          <span class="nm">Čas</span>
+        </button>
+        <span class="hole"></span>
+        <button class="slot on">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
+          <span class="nm">Kasa</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+          <span class="nm">Zápis</span>
+        </button>
+      </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
+        <i class="ring"></i>
+        <i class="face"><i class="logo"></i></i>
+      </button>
+    </div>
+
+  </div>
+</div>
+<p class="slot-cap">Kasa, měsíc</p>
+</div>
+</div>
+</section>
+
+<section class="sect">
+<h2>Zápis</h2>
+<p class="sub">Nejpoužívanější věc v celé appce a hromádka, která z ní vzniká.</p>
+<div class="line"></div>
+<div class="phones">
+<div class="phone-slot">
+<!-- Zápis, nahrávání. Jediná obrazovka bez lišty: medailon se drží prstem
+     a přístroj poslouchá. Není co ovládat, tak je skoro prázdná. -->
+<style>
+  /* Bez lišty si spodní vzduch musí plocha udělat sama. Hodnota ze škály. */
+  .s-zapis .stage { padding-bottom: var(--s5); }
+
+  /* Vystředění medailonu, systém má .center jen pro text. */
+  .s-zapis .mid { display: flex; justify-content: center; }
+
+  /* Medailon se drží, takže je zamáčknutý. Stav :active snímek nezachytí,
+     proto je zapsaný natvrdo. Je to prohloubení, ne další vystouplý předmět. */
+  .s-zapis .medallion.static {
+    box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi);
+    transform: translateY(2px);
+  }
+
+  /* Průběh zvuku, řada rytých svislých čárek. Bez pozadí a bez stínu. */
+  .s-zapis .wave { display: flex; align-items: center; justify-content: space-between; height: 30px; }
+  .s-zapis .wave i { width: 2px; height: 5px; border-radius: 1px; background: var(--ink); opacity: 0.68; }
+  .s-zapis .wave i:nth-child(2n) { height: 10px; }
+  .s-zapis .wave i:nth-child(3n) { height: 18px; }
+  .s-zapis .wave i:nth-child(5n) { height: 8px; }
+  .s-zapis .wave i:nth-child(7n) { height: 26px; }
+  .s-zapis .wave i:nth-child(11n) { height: 14px; }
+</style>
+<div class="phone">
+  <div class="screen s-zapis">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="pair center push">
+        <span class="lbl">Nahrávám</span>
+        <div class="hero tab">00:12</div>
+      </div>
+
+      <div class="wave mt4">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i>
+      </div>
+
+      <div class="mid push">
+        <button class="medallion static" aria-label="Držím zápis">
+          <i class="ring"></i>
+          <i class="face"><i class="logo"></i></i>
+        </button>
+      </div>
+
+      <div class="center mt3">
+        <span class="txt muted">pusť a uloží se</span>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+<p class="slot-cap">Zápis, nahrávání</p>
+</div>
+<div class="phone-slot">
+<!-- Hromádka nezařazených. Co appka posbírala a zatím neví, kam to patří.
+     Seznam je rytý, jediný vystouplý předmět je plné tlačítko dole. -->
+<style>
+  /* Řádek tlačítek. Systém má .center jen pro text. */
+  .s-hromadka .mid { display: flex; align-items: center; justify-content: center; gap: var(--s2); }
+  /* Ghost nemá plochu, tak nepotřebuje ani odsazení. Bez něj se dvojice
+     vejde na šířku displeje a nemusím zkracovat popisky. */
+  .s-hromadka .pill.ghost { padding-left: 0; padding-right: 0; }
+</style>
+<div class="phone">
+  <div class="screen s-hromadka">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <span class="lbl">Nezařazeno</span>
+        <span class="num">3</span>
+      </div>
+
+      <div class="mt3">
+        <div class="item">
+          <div>
+            <div class="txt">Scoring do pipeline</div>
+            <div class="sub">vypadá to na 023 Galochrom</div>
+          </div>
+          <span class="side sub">před 2 h</span>
+        </div>
+        <div class="item">
+          <div>
+            <div class="txt">Nabídku poslat v pátek</div>
+            <div class="sub">vypadá to na 024 MedicalStore</div>
+          </div>
+          <span class="side sub">před 4 h</span>
+        </div>
+        <div class="item">
+          <div>
+            <div class="txt">Fotky z provozu</div>
+            <div class="sub">vypadá to na 025 Ippa Caffe</div>
+          </div>
+          <span class="side sub">včera</span>
+        </div>
+      </div>
+
+      <div class="mid mt6">
+        <button class="pill solid">Potvrdit vše</button>
+        <button class="pill ghost">Po jednom</button>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
+          <span class="nm">Ponk</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+          <span class="nm">Čas</span>
+        </button>
+        <span class="hole"></span>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
+          <span class="nm">Kasa</span>
+        </button>
+        <button class="slot on">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+          <span class="nm">Zápis</span>
+        </button>
+      </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
+        <i class="ring"></i>
+        <i class="face"><i class="logo"></i></i>
+      </button>
+    </div>
+
+  </div>
+</div>
+<p class="slot-cap">Nezařazené</p>
+</div>
+</div>
+</section>
+
+<section class="sect">
+<h2>Zbytek</h2>
+<p class="sub">Hledání pod otočením medailonu a nastavení.</p>
+<div class="line"></div>
+<div class="phones">
+<div class="phone-slot">
+<!-- Hledání. Otevře se otočením medailonu.
+     Nahoře zapuštěná drážka s dotazem, pod ní tři skupiny nálezů.
+     Skupiny dělí mezera a mikropopisek, žádný rámeček. Nic nevystupuje. -->
+<style>
+  /* Jediné vlastní pravidlo. V drážce je napsaný dotaz, ne výzva k psaní,
+     takže musí být inkoustový. Ve výchozí šedé by v Noci skoro zmizel. */
+  .s-hledani .groove { color: var(--ink); }
+</style>
+<div class="phone">
+  <div class="screen s-hledani">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="groove mt3">Galochrom</div>
+
+      <span class="lbl mt4">Zakázky</span>
+      <div>
+        <div class="item">
+          <div>
+            <div class="txt">023 Galochrom</div>
+            <div class="sub">Akviziční pipeline, stavba</div>
+          </div>
+          <span class="side txt tab">86 000</span>
+        </div>
+      </div>
+
+      <span class="lbl mt4">Klienti</span>
+      <div>
+        <div class="item">
+          <div>
+            <div class="txt">Galochrom</div>
+            <div class="sub">1 zakázka, 86 000 Kč</div>
+          </div>
+        </div>
+      </div>
+
+      <span class="lbl mt4">Zápisy</span>
+      <div>
+        <div class="item">
+          <div>
+            <div class="txt">Rozsah pipeline</div>
+            <div class="sub">z hovoru, 28. července</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
+          <span class="nm">Ponk</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+          <span class="nm">Čas</span>
+        </button>
+        <span class="hole"></span>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
+          <span class="nm">Kasa</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+          <span class="nm">Zápis</span>
+        </button>
+      </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
+        <i class="ring"></i>
+        <i class="face"><i class="logo"></i></i>
+      </button>
+    </div>
+
+  </div>
+</div>
+<p class="slot-cap">Hledání</p>
+</div>
+<div class="phone-slot">
+<!-- Nastavení. Přepínače a hodnoty leží přímo na panelu, řádky dělí vlasová linka.
+     Skupiny drží pohromadě mikropopisek a mezera, ne karta. -->
+<style>
+  /* Páčka je vysoká, řádek ji musí srovnat na střed, ne na účaří. */
+  .s-nastaveni .list > .row { align-items: center; }
+  /* Páčka si sama nese 28 bodů výšky, řádek proto stačí vypodložit nejmenší
+     mezerou ze škály. Vzduch se šetří na odstup skupin, tam je potřebnější. */
+  .s-nastaveni .list.tight > .row { padding: var(--s1) 0; }
+  .s-nastaveni .fine { font-size: 11px; line-height: 1.6; color: var(--ink-3); }
+</style>
+
+<div class="phone">
+  <div class="screen s-nastaveni">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="pair mt3">
+        <span class="lbl">Nastavení</span>
+        <div class="list tight">
+          <div class="row">
+            <span class="k">Skin</span>
+            <span class="hstack">
+              <span class="v muted">Noc</span>
+              <button class="lever on" aria-label="Skin Noc"></button>
+            </span>
+          </div>
+          <div class="row">
+            <span class="k">Zámek Face ID</span>
+            <button class="lever on" aria-label="Zámek Face ID"></button>
+          </div>
+          <div class="row">
+            <span class="k">Zvuky ovládání</span>
+            <button class="lever" aria-label="Zvuky ovládání"></button>
+          </div>
+          <div class="row">
+            <span class="k">Plochý režim</span>
+            <button class="lever" aria-label="Plochý režim"></button>
+          </div>
+          <div class="row">
+            <span class="k">Lišta</span>
+            <span class="v">Ponk, Čas, Kasa, Zápis</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pair mt4">
+        <span class="lbl">Sazby</span>
+        <div class="list tight">
+          <div class="row">
+            <span class="k">Hodinová sazba</span>
+            <span class="v">1 200 Kč</span>
+          </div>
+          <div class="row">
+            <span class="k">Rezerva na daně</span>
+            <span class="v">30 %</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fine mt3">
+        <div>Ponk 1.0, sestavení 84</div>
+        <div>Data jen v telefonu a v iCloudu.</div>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
+          <span class="nm">Ponk</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+          <span class="nm">Čas</span>
+        </button>
+        <span class="hole"></span>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
+          <span class="nm">Kasa</span>
+        </button>
+        <button class="slot">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+          <span class="nm">Zápis</span>
+        </button>
+      </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
+        <i class="ring"></i>
+        <i class="face"><i class="logo"></i></i>
+      </button>
+    </div>
+
+  </div>
+</div>
+<p class="slot-cap">Nastavení</p>
+</div>
 </div>
 </section>
 

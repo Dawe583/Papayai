@@ -1,0 +1,63 @@
+<!-- Zápis, nahrávání. Jediná obrazovka bez lišty: medailon se drží prstem
+     a přístroj poslouchá. Není co ovládat, tak je skoro prázdná. -->
+<style>
+  /* Bez lišty si spodní vzduch musí plocha udělat sama. Hodnota ze škály. */
+  .s-zapis .stage { padding-bottom: var(--s5); }
+
+  /* Vystředění medailonu, systém má .center jen pro text. */
+  .s-zapis .mid { display: flex; justify-content: center; }
+
+  /* Medailon se drží, takže je zamáčknutý. Stav :active snímek nezachytí,
+     proto je zapsaný natvrdo. Je to prohloubení, ne další vystouplý předmět. */
+  .s-zapis .medallion.static {
+    box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi);
+    transform: translateY(2px);
+  }
+
+  /* Průběh zvuku, řada rytých svislých čárek. Bez pozadí a bez stínu. */
+  .s-zapis .wave { display: flex; align-items: center; justify-content: space-between; height: 30px; }
+  .s-zapis .wave i { width: 2px; height: 5px; border-radius: 1px; background: var(--ink); opacity: 0.68; }
+  .s-zapis .wave i:nth-child(2n) { height: 10px; }
+  .s-zapis .wave i:nth-child(3n) { height: 18px; }
+  .s-zapis .wave i:nth-child(5n) { height: 8px; }
+  .s-zapis .wave i:nth-child(7n) { height: 26px; }
+  .s-zapis .wave i:nth-child(11n) { height: 14px; }
+</style>
+<div class="phone">
+  <div class="screen s-zapis">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="pair center push">
+        <span class="lbl">Nahrávám</span>
+        <div class="hero tab">00:12</div>
+      </div>
+
+      <div class="wave mt4">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i>
+      </div>
+
+      <div class="mid push">
+        <button class="medallion static" aria-label="Držím zápis">
+          <i class="ring"></i>
+          <i class="face"><i class="logo"></i></i>
+        </button>
+      </div>
+
+      <div class="center mt3">
+        <span class="txt muted">pusť a uloží se</span>
+      </div>
+
+    </div>
+
+  </div>
+</div>
