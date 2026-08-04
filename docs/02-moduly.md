@@ -1,0 +1,365 @@
+# Moduly, obrazovku po obrazovce
+
+Rozpis toho, co appka umí. U každého modulu je metafora (jak vypadá), co je na
+obrazovce a co konkrétně dělá. Značka **MVP** znamená, že to patří do první
+použitelné verze.
+
+---
+
+## 01 Panel, domovská obrazovka
+
+**MVP**
+
+Přístrojová deska. Horní třetina jsou budíky a počítadla, dolní dvě třetiny
+mřížka modulů a stálé ovládání.
+
+Na obrazovce:
+
+- **Velké počítadlo měsíce** ve stylu klapkové cedule: kolik je za tenhle měsíc
+  hotovo v korunách. Překlápí se, když číslo naskočí.
+- **Tři budíky** vedle sebe: odpracované hodiny tento týden, nefakturováno,
+  po splatnosti. Ručička, gravírovaná stupnice, sklo.
+- **Pásek "dnes"**: nejbližší hovor, tři věci, které dnes musím udělat, běžící
+  stopky, pokud běží.
+- **Co hoří**: maximálně tři řádky. Termín do 24 hodin, faktura po splatnosti,
+  spadlá služba. Když nic nehoří, je pásek prázdný a je na něm napsáno "čisto".
+- **Mřížka modulů**: gravírované dlaždice, na každé počet věcí, které čekají.
+- **Stálé ovládání**: tlačítko zápisu, páčka stopek, otočný knoflík.
+
+Chování:
+
+- Při prvním otevření dne ručičky přejedou celou stupnici a vrátí se na hodnotu,
+  jako když se probouzí přístrojová deska v autě. Jednou denně, pak už ne.
+- Panel se dá stáhnout dolů, pod ním je týdenní pohled: sedm sloupečků hodin,
+  peníze po dnech, splněné sliby.
+- Podržení dlaždice modulu ji přepne do režimu úpravy a moduly se dají
+  přeskládat nebo skrýt.
+
+---
+
+## 02 Ponk, zakázky
+
+**MVP**
+
+Rozdělaná práce na pracovním stole. Každá zakázka je karta, karty leží ve
+sloupcích podle fáze, dají se listovat palcem.
+
+Fáze zakázky jsou přesně moje: **poptávka → hovor → nabídka → záloha →
+stavba → předání → doplaceno → péče**. Fáze se přepíná tažením karty nebo
+páčkou v detailu.
+
+Karta zakázky obsahuje:
+
+- klient, název, jednou větou rozsah
+- pevná cena, zaplacená záloha, zbývá doplatit
+- termín a kolik dní zbývá
+- odpracované hodiny a jestli se vejdu do odhadu
+- **další krok**, jedna věta, nejdůležitější pole na kartě
+- odkazy: repozitář, náhled, dokumenty, složka
+
+Co modul umí:
+
+- **Zdraví zakázky** jedním pohledem: odhad hodin proti skutečnosti. Když
+  přeskočím odhad, karta se vizuálně prohne, jako přetížená police.
+- **Hodinovka proti fixní ceně**: u fixní ceny appka počítá reálnou hodinovou
+  sazbu, kolik mi ta zakázka vlastně vydělává za hodinu. Tvrdý ukazatel, který
+  se jinak nikdy nespočítá.
+- **Kontrolní seznamy z Mozku**: zakázka si vezme checklist podle typu (web,
+  agent, školení, audit) a odškrtává se v ní.
+- **Zápisy k zakázce**: všechno, co jsem do Diktafonu nadiktoval a co appka
+  zařadila sem.
+- **Historie fází** s datem, takže vidím, jak dlouho zakázka ležela ve které
+  fázi. Po roce z toho vznikne užitečné číslo: kolik dní obvykle trvá cesta
+  od nabídky k záloze.
+- **Archiv**: doplacené zakázky mizí z ponku a jdou do zásuvky, ale zůstávají
+  v hledání a ve statistikách.
+
+---
+
+## 03 Stopky, měření času
+
+**MVP**
+
+Mechanické stopky s velkou ručičkou, knoflíkem nahoře a bočním tlačítkem.
+Přes celý displej, čitelné na metr.
+
+Co umí:
+
+- **Start jedním gestem** z panelu, z widgetu, z ovládacího centra, ze
+  zamykací obrazovky, hlasem přes Siri ("začni měřit čas na Galochromu").
+- **Live Activity a Dynamic Island**: běžící čas s názvem zakázky je vidět bez
+  odemčení telefonu.
+- **Zapomenuté stopky**: když běží přes tři hodiny bez pohybu telefonu, appka
+  se zeptá, jestli má čas zkrátit na poslední aktivitu.
+- **Zpětný zápis**: hodiny se dají dopsat ručně, včetně "včera odpoledne dvě
+  a půl hodiny".
+- **Kategorie času**: práce na zakázce, obchod (hovory, nabídky), vlastní
+  produkty, režie, školení. Bez kategorií nevím, kolik času sežere neplacená
+  část, a to je u sólo práce ta nejdůležitější informace.
+- **Sazba**: hodinovka se bere ze zakázky, u fixní ceny se čas počítá, ale
+  nefakturuje. Vždycky vidím obě čísla.
+- **Denní a týdenní součet** s jednoduchým pravidlem: kolik hodin bylo placených
+  a kolik ne.
+- **Export** měsíce jako podklad k faktuře (rozpis po dnech a činnostech).
+
+---
+
+## 04 Kasa, peníze
+
+**MVP** v základu, zbytek fáze 2
+
+Kovová pokladna se zásuvkou. Čísla jsou klapková, zásuvka se otevírá gestem.
+
+Co je uvnitř:
+
+- **Tento měsíc**: fakturováno, zaplaceno, nefakturováno, po splatnosti.
+- **Zálohy**: u kterých zakázek je 50 % zaplaceno a u kterých se čeká.
+- **Splatnosti**: seznam podle data, po splatnosti se řádek propadne dolů
+  a zčerná.
+- **Rezerva na daně**: nastavím procento z každé zaplacené faktury, appka drží
+  virtuální sklenici, kolik má ležet stranou. Ukazatel hladiny, ne graf.
+- **Limit pro plátcovství DPH**: obrat za posledních dvanáct měsíců proti
+  limitu, jako tlakoměr. U nepláce je to číslo, které se musí hlídat, a nikdo
+  ho nepočítá průběžně.
+- **Roční přehled**: dvanáct sloupečků, meziroční srovnání, průměrná zakázka,
+  nejlepší a nejhorší měsíc.
+- **Předpověď**: co je nasmlouvané a ještě nevyfakturované, takže vidím, jak
+  vypadají příští dva měsíce, i když nic nového nepřijde.
+- **Podklad k faktuře**: z hodin nebo z fáze zakázky se složí položkový rozpis,
+  vygeneruje QR kód pro platbu a pošle se do nástroje, kde fakturuji.
+- **Náklady**: pravidelné platby za nástroje a služby, měsíční součet, aby bylo
+  vidět, kolik stojí samotný provoz.
+
+---
+
+## 05 Diktafon, rychlý zápis
+
+**MVP**
+
+Kapesní záznamník s mřížkou mikrofonu a jedním velkým červeným tlačítkem, které
+je tady ale černé. Nejpoužívanější věc v celé appce.
+
+Jak to funguje:
+
+- Podržím tlačítko, mluvím, pustím. Nahrávka se přepíše na text na zařízení.
+- Krátký stisk otevře řádek na text.
+- Fotka nebo screenshot se dá přiložit ke stejnému záznamu.
+- **Appka navrhne, kam to patří**: zakázka, klient, nápad na článek, úkol,
+  rozhodnutí do Mozku. Návrh potvrdím jedním ťuknutím, nebo přetáhnu jinam.
+- **Nezařazené záznamy** mají vlastní hromádku a panel ukazuje, kolik jich čeká.
+  Hromádka je vidět, takže se nezvětšuje nepozorovaně.
+- Ze záznamu se dá jedním gestem udělat úkol s termínem, tedy slib, který pak
+  appka hlídá.
+- Sdílení z jiných aplikací (odkaz, e-mail, PDF) padá do stejné hromádky.
+
+---
+
+## 06 Kartotéka, klienti a leady
+
+**Fáze 2**
+
+Krabice s kartami. Karty se listují do stran, každá je vytlačená do papíru.
+
+Na kartě:
+
+- kdo to je, firma, IČO, kontakt, odkud přišel
+- historie: všechny zakázky, kolik u mě utratil, jak platí
+- poslední kontakt a kolik dní od něj uběhlo
+- další krok a kdy
+- poznámky z hovorů, chronologicky
+- co jsem slíbil a jestli jsem to splnil
+
+Co modul umí:
+
+- **Teploměr vztahu**: dny od posledního kontaktu jako ukazatel, který postupně
+  chladne. U klienta, který mi vydělal nejvíc, chladne rychleji.
+- **Úvodní hovor**: šablona na třicetiminutový hovor zdarma, otázky, které se
+  ptám vždycky, a rovnou pole na odpovědi. Po hovoru z toho vypadne podklad na
+  nabídku.
+- **Kvalifikace**: rychlý filtr podle mých vlastních pravidel, tedy jestli má
+  smysl to brát (frekvence procesu, existuje dokumentace, rozhoduje o penězích
+  nebo o lidech člověk). Když projde, appka nabídne poslat nabídku, když ne,
+  nabídne slušné odmítnutí.
+- **Došlé leady** z formuláře na webu padají rovnou sem, jako nové karty
+  nahoře v krabici.
+- **ARES**: podle IČO doplní název, sídlo a zápis v rejstříku.
+
+---
+
+## 07 Sazebník a nabídky
+
+**Fáze 2**
+
+Smaltovaná cedule s cenami zavěšená nad ponkem, pod ní blok nabídek.
+
+- **Ceník** je uložený jako data, ne jako text: konzultace za hodinu, web od,
+  automatizace a agenti od, reklamy od, školení od. Ceník se mění na jednom
+  místě a promítne se do všech nabídek.
+- **Stavba nabídky na telefonu**: vyberu služby, doplním rozsah, appka spočítá
+  cenu a termín, doplní platební podmínky (50 % záloha a 50 % po předání)
+  a vygeneruje dokument.
+- **Odhad z minulosti**: u nové zakázky ukáže, kolik hodin reálně zabraly
+  podobné zakázky, takže cena nevzniká z pocitu.
+- **Stav nabídky**: rozepsaná, odeslaná, otevřená, přijatá, odmítnutá.
+  U odmítnuté se ptá na jeden důvod, protože po dvaceti nabídkách je z toho
+  cenný přehled.
+- **Hlídání ticha**: nabídka bez odpovědi sedm dní se objeví na panelu jako
+  slib, který mám dotáhnout.
+- **Text nabídky** vychází ze stejných formulací jako web, takže je konzistentní
+  a nemusím ji psát znovu.
+
+---
+
+## 08 Monitor, provoz
+
+**Fáze 3**
+
+Řada budíků za sklem, jako v rozvodně. Čte data, nic nespouští.
+
+- **Weby nahoře nebo dole**: můj web i klientské weby, doba odezvy, poslední
+  kontrola. Výpadek je jedna ze tří věcí, kvůli kterým smí appka zazvonit.
+- **Deploye**: poslední nasazení, jestli prošlo, jak dlouho trvalo.
+- **Návštěvnost** z Plausible, jen dvě čísla: dnes a tento týden proti minulému.
+- **Leady z formuláře** jako počítadlo za dnešek.
+- **Certifikáty a domény**: kdy vyprší. Tichá věc, která bolí, když se zapomene.
+- **Stav vlastních produktů** (Cortexia, Leadora), jedno číslo za každý.
+- Všechno jen ke čtení. Restartovat nic z telefonu nechci.
+
+---
+
+## 09 Mozek, znalosti a rozhodnutí
+
+**Fáze 3**
+
+Archiv se šanony. Vysouvací šuplíky, na každém gravírovaný štítek.
+
+- **Rozhodnutí s důvodem**: krátký zápis ve tvaru "u téhle zakázky jsme zvolili
+  X, protože Y, a zavrhli Z". Vázané na zakázku a klienta. Za rok je to jediná
+  věc, kterou opravdu potřebuji dohledat.
+- **Checklisty**: předání zakázky, spuštění webu, technický audit, školení podle
+  AI Actu, nástup nového klienta. Z checklistu se v Ponku udělá živý seznam.
+- **Knihovna promptů** a kusů kódu, které používám opakovaně.
+- **Hotové odpovědi**: co odpovídám na "kolik to bude stát", "proč nepotřebujete
+  agenta", "co je RAG". Kopírovatelné jedním ťuknutím.
+- **Co nedělám**: seznam věcí, které odmítám, aby odmítnutí bylo rychlé a stejné
+  pokaždé.
+- **Hledání přes všechno**, včetně přepisů z Diktafonu.
+
+---
+
+## 10 Kronika, deník
+
+**Fáze 3**
+
+Linkovaná kniha se šitou vazbou. Píše se sama.
+
+- **Den**: co se stalo. Odpracované hodiny, změny fází, odeslané nabídky,
+  přijaté platby, zápisy. Bez psaní, appka to složí z toho, co se stalo.
+- **Týdenní souhrn** v neděli večer: hodiny, peníze, co se posunulo, co stojí
+  na místě od minulého týdne. Jedna obrazovka.
+- **Ruční řádek**: k automatickému zápisu se dá dopsat věta, jak to bylo.
+- **Zpětný pohled**: co jsem dělal přesně před rokem. U sólo práce je to
+  překvapivě motivační.
+
+---
+
+## 11 Šuplík, nástroje
+
+**Fáze 3**
+
+Šuplík s nářadím, každý nástroj má svoje lůžko v pěně.
+
+- Kalkulačka ceny: hodiny krát sazba, s koeficientem na režii.
+- Kolik musím vyfakturovat, abych měl na ruku X.
+- QR kód pro platbu podle českého standardu.
+- ARES podle IČO.
+- Převod měn, když fakturuji do zahraničí.
+- Časovač na soustředěnou práci, mechanický, s ciferníkem.
+- Kalkulačka návratnosti automatizace pro klienta: počet případů denně, minuty
+  na případ, cena práce. Přesně ten výpočet, který dělám na úvodních hovorech,
+  jen ho můžu udělat rovnou při hovoru.
+
+---
+
+## 12 Kroužek, osobní část
+
+**Fáze 4**
+
+Děrovací karta a pár mechanických počítadel. Jediný modul, který není o práci.
+
+- Návyky jako karta, kterou proděravím: sport, čtení, žádná práce po deváté.
+- Spánek a kroky z Health, jen jako dvě čísla, ne jako graf.
+- Osobní peníze odděleně od firemních: kolik jsem si vzal, kolik zbývá.
+- Čtení: co čtu teď, co je ve frontě.
+- Jeden ukazatel "kolik hodin práce za tenhle týden" s hranicí, kterou jsem si
+  sám nastavil, a s klidným upozorněním, když ji přejedu.
+
+---
+
+## Systémové věci na iOS
+
+Tohle je půlka hodnoty osobní aplikace. Bez toho je to jen databáze.
+
+**Widgety**
+
+- Zamykací obrazovka: běžící stopky, nebo hodiny za dnešek.
+- Domovská obrazovka, malý: počítadlo měsíce.
+- Domovská obrazovka, střední: tři budíky z panelu.
+- Domovská obrazovka, velký: dnešek plus co hoří.
+
+**Live Activity a Dynamic Island**: běžící stopky se jménem zakázky, zastavení
+přímo z ostrůvku.
+
+**Ovládací centrum**: vlastní tlačítko na spuštění stopek (iOS 18 a novější).
+
+**Zkratky a Siri**: začni měřit čas, zapiš poznámku, kolik mám tenhle měsíc,
+vytvoř zakázku. Zkratky se dají navěsit na akční tlačítko iPhonu.
+
+**Apple Watch**: jen stopky a rychlý zápis hlasem. Nic víc.
+
+**Režim soustředění**: v režimu "práce" panel skryje osobní modul, v režimu
+"volno" schová peníze.
+
+**Face ID**: appka se zamyká, protože je v ní kompletní finanční přehled.
+
+**Sdílení**: sdílecí rozšíření pro odkazy, PDF a text do hromádky nezařazených.
+
+**Haptika**: každé ovládání má odezvu odpovídající materiálu. Páčka cvakne
+tvrdě, knoflík jemně po zubech, tlačítko krátce.
+
+---
+
+## Seznam obrazovek
+
+Kompletní inventář pro odhad práce.
+
+| Obrazovka | Modul | Fáze |
+| --- | --- | --- |
+| Panel | 01 | MVP |
+| Týdenní pohled | 01 | MVP |
+| Seznam zakázek | 02 | MVP |
+| Detail zakázky | 02 | MVP |
+| Nová zakázka | 02 | MVP |
+| Stopky | 03 | MVP |
+| Výkaz hodin | 03 | MVP |
+| Kasa, měsíc | 04 | MVP |
+| Kasa, rok a předpověď | 04 | 2 |
+| Zápis, text i hlas | 05 | MVP |
+| Hromádka nezařazených | 05 | MVP |
+| Hledání a knoflík | vše | MVP |
+| Nastavení, skiny a moduly | vše | MVP |
+| Seznam klientů | 06 | 2 |
+| Detail klienta | 06 | 2 |
+| Úvodní hovor | 06 | 2 |
+| Ceník | 07 | 2 |
+| Stavba nabídky | 07 | 2 |
+| Seznam nabídek | 07 | 2 |
+| Monitor | 08 | 3 |
+| Mozek, hledání a šuplíky | 09 | 3 |
+| Detail zápisu v Mozku | 09 | 3 |
+| Kronika, den | 10 | 3 |
+| Kronika, týden | 10 | 3 |
+| Šuplík s nástroji | 11 | 3 |
+| Osobní karta | 12 | 4 |
+
+Celkem 26 obrazovek, z toho 13 v MVP.

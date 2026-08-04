@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ponk, vizuální náhled</title>
+<style>
+/* ===========================================================
+   Ponk, náhled skeuomorfního černobílého skinu.
+   Statická ukázka směru, ne funkční prototyp.
+   Jedno světlo, vlevo nahoře, úhel 145 stupňů, nulová sytost.
+   =========================================================== */
+
+:root {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --r-lg: 26px;
+  --r-md: 18px;
+  --r-sm: 12px;
+}
+
+/* Skin Den */
+:root, .skin-den {
+  --body: #e6e6e6;
+  --surf-a: #f7f7f7;
+  --surf-b: #dadada;
+  --well-a: #dcdcdc;
+  --well-b: #efefef;
+  --hi: rgba(255, 255, 255, 0.95);
+  --sh: rgba(0, 0, 0, 0.30);
+  --ink: #0a0a0a;
+  --ink-2: #5c5c5c;
+  --ink-3: #8a8a8a;
+  --line: rgba(0, 0, 0, 0.10);
+  --glass: rgba(255, 255, 255, 0.55);
+  --engrave: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Skin Noc */
+.skin-noc {
+  --body: #0b0b0b;
+  --surf-a: #242424;
+  --surf-b: #0e0e0e;
+  --well-a: #0c0c0c;
+  --well-b: #1f1f1f;
+  --hi: rgba(255, 255, 255, 0.13);
+  --sh: rgba(0, 0, 0, 0.85);
+  --ink: #f2f2f2;
+  --ink-2: #a0a0a0;
+  --ink-3: #6f6f6f;
+  --line: rgba(255, 255, 255, 0.08);
+  --glass: rgba(255, 255, 255, 0.06);
+  --engrave: 0 -1px 0 rgba(0, 0, 0, 0.9);
+}
+
+/* Hloubky, stejné hodnoty jako v docs/03-design.md */
+.e1 { box-shadow: -4px -4px 10px var(--hi), 5px 6px 12px var(--sh); }
+.e2 { box-shadow: -9px -9px 20px var(--hi), 11px 13px 27px var(--sh); }
+.e3 { box-shadow: -13px -13px 27px var(--hi), 16px 19px 38px var(--sh); }
+.ein { box-shadow: inset 7px 7px 15px var(--sh), inset -7px -7px 15px var(--hi); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--body);
+  color: var(--ink);
+  font-family: "Google Sans Flex", Inter, -apple-system, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  padding: 40px 20px 80px;
+  transition: background 0.4s var(--ease), color 0.4s var(--ease);
+}
+
+/* Zrno přes celou plochu, brání pruhům na velkých přechodech */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");
+}
+
+.wrap { max-width: 1180px; margin: 0 auto; }
+
+/* ===== Hlavička ===== */
+.head { text-align: center; margin-bottom: 46px; }
+.head h1 {
+  font-family: "Instrument Serif", "Times New Roman", serif;
+  font-weight: 400;
+  font-size: clamp(40px, 7vw, 66px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-shadow: var(--engrave);
+}
+.head p { color: var(--ink-2); max-width: 520px; margin: 14px auto 0; }
+
+.skin-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+}
+.skin-switch span {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* ===== Páčka ===== */
+.lever {
+  position: relative;
+  width: 62px;
+  height: 32px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, var(--well-a), var(--well-b));
+  box-shadow: inset 4px 4px 9px var(--sh), inset -4px -4px 9px var(--hi);
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+}
+.lever::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: -2px -2px 5px var(--hi), 3px 4px 8px var(--sh);
+  transition: transform 0.32s var(--ease);
+}
+.lever.on::after { transform: translateX(30px); }
+
+/* ===== Sekce ===== */
+.sect { margin-top: 76px; }
+.sect > h2 {
+  font-family: "Instrument Serif", "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 34px;
+  text-align: center;
+  text-shadow: var(--engrave);
+}
+.sect > .sub {
+  text-align: center;
+  color: var(--ink-2);
+  font-size: 14px;
+  margin: 10px auto 40px;
+  max-width: 560px;
+}
+
+/* ===== Telefon ===== */
+.phones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 46px;
+  justify-content: center;
+  align-items: flex-start;
+}
+.phone-slot { width: 322px; }
+.phone-cap {
+  text-align: center;
+  margin-top: 18px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.phone {
+  width: 322px;
+  height: 668px;
+  border-radius: 52px;
+  padding: 11px;
+  background: linear-gradient(145deg, #3a3a3a, #050505);
+  box-shadow:
+    -3px -3px 8px rgba(255, 255, 255, 0.10),
+    22px 26px 54px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+}
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 42px;
+  overflow: hidden;
+  background: var(--body);
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+}
+.notch {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 96px;
+  height: 26px;
+  border-radius: 999px;
+  background: #000;
+  z-index: 5;
+}
+.statusbar {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-2);
+  padding: 2px 8px 12px;
+}
+
+/* ===== Štítek ===== */
+.label {
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  text-shadow: var(--engrave);
+}
+
+/* ===== Klapkové počítadlo ===== */
+.flap-row { display: flex; gap: 3px; justify-content: center; }
+.flap {
+  position: relative;
+  min-width: 27px;
+  padding: 6px 4px 7px;
+  border-radius: 5px;
+  background: linear-gradient(145deg, #1c1c1c, #000);
+  color: #fff;
+  font-family: "Instrument Serif", "Times New Roman", serif;
+  font-size: 27px;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  box-shadow: -1px -1px 3px rgba(255, 255, 255, 0.14), 3px 4px 9px var(--sh);
+}
+.flap::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.9);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+.flap.gap { min-width: 10px; background: none; box-shadow: none; color: var(--ink-2); }
+.flap.unit {
+  font-size: 15px;
+  background: none;
+  box-shadow: none;
+  color: var(--ink-2);
+  align-self: flex-end;
+  padding-bottom: 9px;
+}
+.flap.gap::after, .flap.unit::after { display: none; }
+
+.counter-box {
+  border-radius: var(--r-md);
+  padding: 11px 10px 13px;
+  background: linear-gradient(145deg, var(--well-a), var(--well-b));
+  box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi);
+  text-align: center;
+}
+.counter-box .label { display: block; margin-bottom: 8px; }
+
+/* ===== Budíky ===== */
+.gauges { display: flex; gap: 8px; margin-top: 10px; }
+.gauge {
+  flex: 1;
+  border-radius: var(--r-md);
+  padding: 8px 5px 7px;
+  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: -5px -5px 12px var(--hi), 6px 7px 15px var(--sh);
+  text-align: center;
+}
+.gauge svg { display: block; margin: 0 auto; }
+.gauge .val {
+  font-family: "Instrument Serif", "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.dial-face { fill: url(#dialGrad); }
+.grad-a { stop-color: var(--well-a); }
+.grad-b { stop-color: var(--well-b); }
+.dial-tick { stroke: var(--ink-3); stroke-width: 1.4; }
+.dial-tick.major { stroke: var(--ink); stroke-width: 2; }
+.dial-hand { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.dial-pin { fill: var(--ink); }
+.dial-glass { fill: var(--glass); }
+
+/* ===== Pásek co hoří ===== */
+.alert {
+  margin-top: 10px;
+  border-radius: var(--r-sm);
+  padding: 9px 12px;
+  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: -4px -4px 10px var(--hi), 5px 6px 12px var(--sh);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+.lamp {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--sh), inset 0 1px 1px var(--hi);
+  flex: none;
+  animation: pulse 2.4s var(--ease) infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+/* ===== Dnešek ===== */
+.today {
+  margin-top: 10px;
+  border-radius: var(--r-sm);
+  padding: 9px 12px 10px;
+  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: -4px -4px 10px var(--hi), 5px 6px 12px var(--sh);
+}
+.today .line { font-size: 12.5px; display: flex; justify-content: space-between; gap: 8px; }
+.today .line + .line { margin-top: 3px; color: var(--ink-2); }
+.today .t { font-variant-numeric: tabular-nums; color: var(--ink-3); }
+
+/* ===== Mřížka modulů ===== */
+.grid {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  align-content: start;
+}
+.tile {
+  position: relative;
+  border-radius: var(--r-sm);
+  padding: 8px 6px 7px;
+  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: -4px -4px 10px var(--hi), 5px 6px 12px var(--sh);
+  text-align: center;
+  cursor: pointer;
+  transition: box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.tile:active { box-shadow: inset 4px 4px 9px var(--sh), inset -4px -4px 9px var(--hi); transform: translateY(1px); }
+.tile .ico { display: block; margin: 0 auto 5px; stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.tile .nm { font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.tile .badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  min-width: 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--body);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 14px;
+}
+
+/* ===== Dolní ovládání ===== */
+.controls {
+  margin-top: auto;
+  padding-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.big-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: -6px -6px 14px var(--hi), 8px 9px 20px var(--sh);
+  display: grid;
+  place-items: center;
+  transition: box-shadow 0.16s var(--ease), transform 0.16s var(--ease);
+}
+.big-btn:active { box-shadow: inset 6px 6px 13px var(--sh), inset -6px -6px 13px var(--hi); transform: translateY(2px); }
+.big-btn svg { stroke: var(--ink); stroke-width: 1.6; fill: none; }
+
+/* Vroubkovaný knoflík */
+.knob {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  background:
+    repeating-conic-gradient(var(--hi) 0deg 3deg, transparent 3deg 7deg),
+    linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: -5px -5px 12px var(--hi), 6px 7px 16px var(--sh);
+}
+.knob::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: inset 2px 2px 5px var(--sh), inset -2px -2px 5px var(--hi);
+}
+.knob .mark {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 2px;
+  height: 8px;
+  margin-left: -1px;
+  background: var(--ink);
+  border-radius: 1px;
+  z-index: 2;
+}
+
+/* ===== Detail zakázky ===== */
+.card {
+  border-radius: var(--r-md);
+  padding: 14px;
+  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: -7px -7px 16px var(--hi), 9px 10px 22px var(--sh);
+}
+.card + .card { margin-top: 11px; }
+.card h3 {
+  font-family: "Instrument Serif", "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.15;
+}
+.rows { margin-top: 10px; }
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+}
+.row:first-child { border-top: 0; }
+.row .k { color: var(--ink-2); }
+.row .v { font-variant-numeric: tabular-nums; font-weight: 500; }
+
+/* Fázový pásek */
+.phases { display: flex; gap: 4px; margin-top: 13px; }
+.ph {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, var(--well-a), var(--well-b));
+  box-shadow: inset 2px 2px 4px var(--sh), inset -2px -2px 4px var(--hi);
+}
+.ph.done { background: var(--ink); box-shadow: -1px -1px 2px var(--hi), 1px 2px 4px var(--sh); }
+.ph.now { background: var(--ink); box-shadow: 0 0 0 2px var(--sh); animation: pulse 2.4s var(--ease) infinite; }
+
+/* Papír s checklistem */
+.paper {
+  margin-top: 11px;
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  background: var(--well-b);
+  box-shadow: inset 4px 4px 10px var(--sh), inset -4px -4px 10px var(--hi);
+  background-image: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 26px);
+  background-position: 0 20px;
+}
+.chk { display: flex; align-items: center; gap: 9px; height: 26px; font-size: 12.5px; }
+.chk .box {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  flex: none;
+  background: linear-gradient(145deg, var(--well-a), var(--well-b));
+  box-shadow: inset 2px 2px 4px var(--sh), inset -2px -2px 4px var(--hi);
+}
+.chk.done .box { background: var(--ink); box-shadow: -1px -1px 2px var(--hi), 1px 2px 3px var(--sh); }
+.chk.done span { color: var(--ink-3); text-decoration: line-through; }
+
+/* ===== Stopky ===== */
+.stopwatch { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.sw-dial {
+  border-radius: 50%;
+  padding: 16px;
+  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: -12px -12px 26px var(--hi), 15px 18px 36px var(--sh);
+}
+.sw-time {
+  margin-top: 22px;
+  font-family: "Instrument Serif", "Times New Roman", serif;
+  font-size: 46px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--engrave);
+}
+.sw-meta { color: var(--ink-2); font-size: 12.5px; margin-top: 6px; text-align: center; }
+.sw-btns { display: flex; gap: 14px; margin-top: 26px; }
+.pill {
+  border: 0;
+  cursor: pointer;
+  padding: 13px 26px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: -6px -6px 14px var(--hi), 7px 8px 18px var(--sh);
+  transition: box-shadow 0.16s var(--ease), transform 0.16s var(--ease);
+}
+.pill:active { box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi); transform: translateY(2px); }
+.pill.solid { background: var(--ink); color: var(--body); }
+
+/* ===== Galerie komponent ===== */
+.gal {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 20px;
+}
+.cell {
+  border-radius: var(--r-lg);
+  padding: 24px 20px 18px;
+  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: -9px -9px 20px var(--hi), 11px 13px 27px var(--sh);
+  text-align: center;
+}
+.cell .demo { min-height: 78px; display: grid; place-items: center; }
+.cell .nm { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); margin-top: 8px; }
+.cell .dsc { font-size: 12px; color: var(--ink-2); margin-top: 5px; line-height: 1.45; }
+
+.swatches { display: flex; width: 100%; border-radius: var(--r-sm); overflow: hidden; box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi); }
+.sw { flex: 1 0 auto; height: 46px; }
+
+.slider-demo {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  position: relative;
+  background: linear-gradient(145deg, var(--well-a), var(--well-b));
+  box-shadow: inset 3px 3px 7px var(--sh), inset -3px -3px 7px var(--hi);
+}
+.slider-demo i {
+  position: absolute;
+  top: -8px;
+  left: 58%;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(90deg, var(--hi) 0 1px, transparent 1px 4px),
+    linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: -3px -3px 7px var(--hi), 4px 5px 10px var(--sh);
+}
+
+.cover {
+  position: relative;
+  width: 74px;
+  height: 52px;
+  border-radius: 8px;
+  background: linear-gradient(145deg, var(--well-a), var(--well-b));
+  box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi);
+  display: grid;
+  place-items: center;
+}
+.cover b {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--ink);
+  box-shadow: -1px -1px 3px var(--hi), 2px 3px 6px var(--sh);
+}
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 42% 0;
+  border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: -3px -3px 8px var(--hi), 3px 5px 11px var(--sh);
+  transform-origin: top;
+  transform: rotateX(52deg);
+}
+
+.note {
+  margin-top: 60px;
+  border-radius: var(--r-lg);
+  padding: 26px 28px;
+  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: inset 6px 6px 14px var(--sh), inset -6px -6px 14px var(--hi);
+  color: var(--ink-2);
+  font-size: 13.5px;
+}
+.note b { color: var(--ink); font-weight: 500; }
+.note ul { margin: 10px 0 0 18px; }
+.note li { margin-top: 5px; }
+
+@media (max-width: 700px) {
+  body { padding: 26px 14px 60px; }
+  .phone, .phone-slot { width: 100%; max-width: 322px; }
+}
+</style>
+</head>
+<body class="skin-den">
+
+<!-- Sdílený přechod pro ciferníky, aby byl zapuštěný stejně jako ostatní plochy -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="dialGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" class="grad-a"/>
+      <stop offset="1" class="grad-b"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+  <header class="head">
+    <h1>Ponk</h1>
+    <p>Vizuální náhled skinu. Skeuomorfismus v čisté černobílé, jedno světlo
+       vlevo nahoře, hloubka jen ze světla a materiálu.</p>
+    <div class="skin-switch e1">
+      <span>Den</span>
+      <button class="lever" id="skin" aria-label="Přepnout skin"></button>
+      <span>Noc</span>
+    </div>
+  </header>
+
+  <section class="sect">
+    <h2>Obrazovky</h2>
+    <p class="sub">Tři z třinácti obrazovek MVP. Data jsou vymyšlená.</p>
+
+    <div class="phones">
+
+      <!-- ===== Panel ===== -->
+      <div class="phone-slot">
+        <div class="phone">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="statusbar"><span>9:41</span><span>Ponk</span></div>
+
+            <div class="counter-box">
+              <span class="label">Tento měsíc</span>
+              <div class="flap-row">
+                <div class="flap">6</div>
+                <div class="flap">8</div>
+                <div class="flap gap"></div>
+                <div class="flap">4</div>
+                <div class="flap">0</div>
+                <div class="flap">0</div>
+                <div class="flap unit">Kč</div>
+              </div>
+            </div>
+
+            <div class="gauges">
+              <div class="gauge">
+                <svg width="64" height="42" viewBox="0 0 64 42" aria-hidden="true">
+                  <path class="dial-face" d="M2 40a30 30 0 0 1 60 0z"/>
+                  <path class="dial-tick major" d="M6 39 L11 38" fill="none"/>
+                  <path class="dial-tick" d="M12 24 L16 26" fill="none"/>
+                  <path class="dial-tick" d="M32 12 L32 17" fill="none"/>
+                  <path class="dial-tick" d="M52 24 L48 26" fill="none"/>
+                  <path class="dial-tick major" d="M58 39 L53 38" fill="none"/>
+                  <line class="dial-hand" x1="32" y1="39" x2="45" y2="20"/>
+                  <circle class="dial-pin" cx="32" cy="39" r="3"/>
+                  <path class="dial-glass" d="M2 40a30 30 0 0 1 44-26 34 34 0 0 0-30 26z"/>
+                </svg>
+                <div class="val">31,5</div>
+                <div class="label">Hodin</div>
+              </div>
+              <div class="gauge">
+                <svg width="64" height="42" viewBox="0 0 64 42" aria-hidden="true">
+                  <path class="dial-face" d="M2 40a30 30 0 0 1 60 0z"/>
+                  <path class="dial-tick major" d="M6 39 L11 38" fill="none"/>
+                  <path class="dial-tick" d="M12 24 L16 26" fill="none"/>
+                  <path class="dial-tick" d="M32 12 L32 17" fill="none"/>
+                  <path class="dial-tick" d="M52 24 L48 26" fill="none"/>
+                  <path class="dial-tick major" d="M58 39 L53 38" fill="none"/>
+                  <line class="dial-hand" x1="32" y1="39" x2="24" y2="17"/>
+                  <circle class="dial-pin" cx="32" cy="39" r="3"/>
+                  <path class="dial-glass" d="M2 40a30 30 0 0 1 44-26 34 34 0 0 0-30 26z"/>
+                </svg>
+                <div class="val">42 k</div>
+                <div class="label">Nefakt.</div>
+              </div>
+              <div class="gauge">
+                <svg width="64" height="42" viewBox="0 0 64 42" aria-hidden="true">
+                  <path class="dial-face" d="M2 40a30 30 0 0 1 60 0z"/>
+                  <path class="dial-tick major" d="M6 39 L11 38" fill="none"/>
+                  <path class="dial-tick" d="M12 24 L16 26" fill="none"/>
+                  <path class="dial-tick" d="M32 12 L32 17" fill="none"/>
+                  <path class="dial-tick" d="M52 24 L48 26" fill="none"/>
+                  <path class="dial-tick major" d="M58 39 L53 38" fill="none"/>
+                  <line class="dial-hand" x1="32" y1="39" x2="14" y2="30"/>
+                  <circle class="dial-pin" cx="32" cy="39" r="3"/>
+                  <path class="dial-glass" d="M2 40a30 30 0 0 1 44-26 34 34 0 0 0-30 26z"/>
+                </svg>
+                <div class="val">0</div>
+                <div class="label">Po spl.</div>
+              </div>
+            </div>
+
+            <div class="alert">
+              <i class="lamp"></i>
+              <span><b>Galochrom</b>, nabídka čeká 7 dní</span>
+            </div>
+
+            <div class="today">
+              <div class="line"><span>Hovor, Ippa Caffe</span><span class="t">10:30</span></div>
+              <div class="line"><span>Poslat podklad k faktuře 024</span><span class="t">dnes</span></div>
+            </div>
+
+            <div class="grid">
+              <button class="tile">
+                <svg class="ico" width="21" height="21" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
+                <span class="nm">Ponk</span>
+                <span class="badge">4</span>
+              </button>
+              <button class="tile">
+                <svg class="ico" width="21" height="21" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+                <span class="nm">Stopky</span>
+              </button>
+              <button class="tile">
+                <svg class="ico" width="21" height="21" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
+                <span class="nm">Kasa</span>
+              </button>
+              <button class="tile">
+                <svg class="ico" width="21" height="21" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+                <span class="nm">Diktafon</span>
+                <span class="badge">2</span>
+              </button>
+              <button class="tile">
+                <svg class="ico" width="21" height="21" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 5v14"/></svg>
+                <span class="nm">Kartotéka</span>
+              </button>
+              <button class="tile">
+                <svg class="ico" width="21" height="21" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+                <span class="nm">Nabídky</span>
+              </button>
+              <button class="tile">
+                <svg class="ico" width="21" height="21" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-3M12 7v1"/></svg>
+                <span class="nm">Monitor</span>
+              </button>
+              <button class="tile">
+                <svg class="ico" width="21" height="21" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg>
+                <span class="nm">Mozek</span>
+              </button>
+              <button class="tile">
+                <svg class="ico" width="21" height="21" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 4v16M11 9h5M11 13h5"/></svg>
+                <span class="nm">Kronika</span>
+              </button>
+            </div>
+
+            <div class="controls">
+              <button class="lever" aria-label="Stopky"></button>
+              <button class="big-btn" aria-label="Zápis">
+                <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <button class="knob" aria-label="Hledat"><i class="mark"></i></button>
+            </div>
+          </div>
+        </div>
+        <p class="phone-cap">01 Panel</p>
+      </div>
+
+      <!-- ===== Detail zakázky ===== -->
+      <div class="phone-slot">
+        <div class="phone">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="statusbar"><span>9:41</span><span>Ponk</span></div>
+
+            <div class="card">
+              <span class="label">Zakázka 023</span>
+              <h3>Galochrom,<br>akviziční pipeline</h3>
+              <div class="phases">
+                <i class="ph done"></i><i class="ph done"></i><i class="ph done"></i>
+                <i class="ph now"></i><i class="ph"></i><i class="ph"></i><i class="ph"></i>
+              </div>
+              <div class="rows">
+                <div class="row"><span class="k">Fáze</span><span class="v">Stavba, 12 dní</span></div>
+                <div class="row"><span class="k">Pevná cena, doplatek</span><span class="v">86 000 / 43 000</span></div>
+                <div class="row"><span class="k">Hodiny z odhadu 60</span><span class="v">38,5</span></div>
+                <div class="row"><span class="k">Reálná sazba</span><span class="v">1 420 Kč/h</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <span class="label">Další krok</span>
+              <p style="margin-top:6px;font-size:14px">Poslat ukázku skórování,
+                domluvit kontrolní hovor.</p>
+            </div>
+
+            <div class="paper">
+              <span class="label">Předání</span>
+              <div class="chk done"><i class="box"></i><span>Dokumentace</span></div>
+              <div class="chk"><i class="box"></i><span>Zaškolení</span></div>
+              <div class="chk"><i class="box"></i><span>Doplatek</span></div>
+            </div>
+
+            <div class="controls">
+              <button class="lever on" aria-label="Stopky"></button>
+              <button class="big-btn" aria-label="Zápis">
+                <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <button class="knob" aria-label="Hledat"><i class="mark"></i></button>
+            </div>
+          </div>
+        </div>
+        <p class="phone-cap">02 Detail zakázky</p>
+      </div>
+
+      <!-- ===== Stopky ===== -->
+      <div class="phone-slot">
+        <div class="phone">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="statusbar"><span>9:41</span><span>Ponk</span></div>
+
+            <div class="stopwatch">
+              <div class="sw-dial">
+                <svg width="176" height="176" viewBox="0 0 176 176" aria-hidden="true">
+                  <circle class="dial-face" cx="88" cy="88" r="82"/>
+                  <g>
+                    <line class="dial-tick major" x1="88" y1="12" x2="88" y2="24"/>
+                    <line class="dial-tick major" x1="164" y1="88" x2="152" y2="88"/>
+                    <line class="dial-tick major" x1="88" y1="164" x2="88" y2="152"/>
+                    <line class="dial-tick major" x1="12" y1="88" x2="24" y2="88"/>
+                    <line class="dial-tick" x1="126" y1="22" x2="120" y2="32"/>
+                    <line class="dial-tick" x1="154" y1="50" x2="144" y2="56"/>
+                    <line class="dial-tick" x1="154" y1="126" x2="144" y2="120"/>
+                    <line class="dial-tick" x1="126" y1="154" x2="120" y2="144"/>
+                    <line class="dial-tick" x1="50" y1="154" x2="56" y2="144"/>
+                    <line class="dial-tick" x1="22" y1="126" x2="32" y2="120"/>
+                    <line class="dial-tick" x1="22" y1="50" x2="32" y2="56"/>
+                    <line class="dial-tick" x1="50" y1="22" x2="56" y2="32"/>
+                  </g>
+                  <circle class="dial-face" cx="88" cy="122" r="22" style="opacity:.6"/>
+                  <line class="dial-hand" x1="88" y1="122" x2="98" y2="110" style="stroke-width:1.6"/>
+                  <line class="dial-hand" x1="88" y1="88" x2="128" y2="66"/>
+                  <circle class="dial-pin" cx="88" cy="88" r="5"/>
+                  <path class="dial-glass" d="M88 6a82 82 0 0 0-82 82c0-30 44-62 82-62 20 0 38 4 52 12A82 82 0 0 0 88 6z"/>
+                </svg>
+              </div>
+              <div class="sw-time">02:14:07</div>
+              <div class="sw-meta">Galochrom, stavba<br>1 200 Kč/h, 2 680 Kč</div>
+              <div class="sw-btns">
+                <button class="pill">Přepnout</button>
+                <button class="pill solid">Stop</button>
+              </div>
+            </div>
+
+            <div class="controls">
+              <button class="lever on" aria-label="Stopky"></button>
+              <button class="big-btn" aria-label="Zápis">
+                <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <button class="knob" aria-label="Hledat"><i class="mark"></i></button>
+            </div>
+          </div>
+        </div>
+        <p class="phone-cap">03 Stopky</p>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="sect">
+    <h2>Komponenty</h2>
+    <p class="sub">Každý prvek má fyzický protějšek, takže je jasné, jak se chová.
+       Zkus na ně sáhnout, mačkají se.</p>
+
+    <div class="gal">
+      <div class="cell">
+        <div class="demo"><button class="pill">Stiskni mě</button></div>
+        <div class="nm">Tlačítko</div>
+        <div class="dsc">Stisk zapustí o 2 body a stín se obrátí dovnitř.</div>
+      </div>
+
+      <div class="cell">
+        <div class="demo"><button class="lever on" onclick="this.classList.toggle('on')"></button></div>
+        <div class="nm">Páčka</div>
+        <div class="dsc">Nahrazuje systémový přepínač. Drží v poloze, cvakne.</div>
+      </div>
+
+      <div class="cell">
+        <div class="demo"><button class="knob"><i class="mark"></i></button></div>
+        <div class="nm">Knoflík</div>
+        <div class="dsc">Vroubkování říká prstu, že se tím dá otáčet.</div>
+      </div>
+
+      <div class="cell">
+        <div class="demo"><div class="slider-demo"><i></i></div></div>
+        <div class="nm">Šoupátko</div>
+        <div class="dsc">Rýhovaná hlava, zapuštěná dráha, hmatná stupnice.</div>
+      </div>
+
+      <div class="cell">
+        <div class="demo">
+          <div class="flap-row">
+            <div class="flap">1</div><div class="flap">2</div>
+            <div class="flap gap"></div>
+            <div class="flap">4</div><div class="flap">0</div><div class="flap">0</div>
+          </div>
+        </div>
+        <div class="nm">Klapkové počítadlo</div>
+        <div class="dsc">Číslice se překlápí postupně zprava, ne naráz.</div>
+      </div>
+
+      <div class="cell">
+        <div class="demo">
+          <svg width="96" height="62" viewBox="0 0 64 42">
+            <path class="dial-face" d="M2 40a30 30 0 0 1 60 0z"/>
+            <path class="dial-tick major" d="M6 39 L11 38" fill="none"/>
+            <path class="dial-tick" d="M32 12 L32 17" fill="none"/>
+            <path class="dial-tick major" d="M58 39 L53 38" fill="none"/>
+            <line class="dial-hand" x1="32" y1="39" x2="47" y2="26"/>
+            <circle class="dial-pin" cx="32" cy="39" r="3"/>
+            <path class="dial-glass" d="M2 40a30 30 0 0 1 44-26 34 34 0 0 0-30 26z"/>
+          </svg>
+        </div>
+        <div class="nm">Budík</div>
+        <div class="dsc">Ručička má setrvačnost, dojede a kousek přejede.</div>
+      </div>
+
+      <div class="cell">
+        <div class="demo" style="gap:18px;display:flex;align-items:center;justify-content:center">
+          <i class="lamp" style="width:16px;height:16px"></i>
+          <i class="lamp" style="width:16px;height:16px;animation:none;opacity:.2"></i>
+        </div>
+        <div class="nm">Kontrolka</div>
+        <div class="dsc">Nesvítí barvou, ale jasem a pulzem.</div>
+      </div>
+
+      <div class="cell">
+        <div class="demo"><div class="cover"><b></b></div></div>
+        <div class="nm">Sklopná krytka</div>
+        <div class="dsc">Před nevratnou akcí. Rychlejší než dialog a omylem se to nestane.</div>
+      </div>
+
+      <div class="cell">
+        <div class="demo" style="display:block">
+          <div class="swatches">
+            <i class="sw" style="background:#000"></i>
+            <i class="sw" style="background:#1e1e1e"></i>
+            <i class="sw" style="background:#6b6b6b"></i>
+            <i class="sw" style="background:#a8a8a8"></i>
+            <i class="sw" style="background:#d6d6d6"></i>
+            <i class="sw" style="background:#fff"></i>
+          </div>
+        </div>
+        <div class="nm">Tónová stupnice</div>
+        <div class="dsc">Sytost vždy nula. Žádný modrý ani teplý nádech.</div>
+      </div>
+
+      <div class="cell">
+        <div class="demo">
+          <span style="font-family:'Instrument Serif','Times New Roman',serif;font-size:38px;text-shadow:var(--engrave)">Rytina</span>
+        </div>
+        <div class="nm">Gravírovaný text</div>
+        <div class="dsc">Tmavý text plus jednobodový světlý stín dolů. Jen na popisky.</div>
+      </div>
+
+      <div class="cell">
+        <div class="demo" style="display:block">
+          <div class="paper" style="margin:0">
+            <div class="chk done"><i class="box"></i><span>Hotovo</span></div>
+            <div class="chk"><i class="box"></i><span>Čeká</span></div>
+          </div>
+        </div>
+        <div class="nm">Papír</div>
+        <div class="dsc">Linkovaný podklad pro seznamy a Kroniku.</div>
+      </div>
+
+      <div class="cell">
+        <div class="demo">
+          <button class="big-btn"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+        <div class="nm">Zápis</div>
+        <div class="dsc">Krátký stisk text, podržení diktafon. Nejpoužívanější prvek.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="note">
+    <b>Poznámky k náhledu.</b>
+    <ul>
+      <li>Tohle je statická ukázka v prohlížeči, ne prototyp aplikace. Slouží
+          k odsouhlasení směru, než vznikne první řádek Swiftu.</li>
+      <li>Chybí tu tři věci, které v appce ponesou většinu dojmu: zrno
+          generované shaderem, broušený kov s podélným vláknem a hlavně odlesk,
+          který se hýbe podle náklonu telefonu.</li>
+      <li>Písma jsou nahrazená systémovými. V appce to je Instrument Serif
+          na čísla a nadpisy a Google Sans Flex na rozhraní, obě už mám
+          self hostovaná na webu.</li>
+      <li>Kontrast a chování při zvětšeném písmu se testuje až na zařízení.
+          Pravidla jsou v <b>docs/03-design.md</b>.</li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+  // Přepínač skinu. Jediný skript na stránce.
+  var lever = document.getElementById('skin');
+  lever.addEventListener('click', function () {
+    lever.classList.toggle('on');
+    document.body.classList.toggle('skin-noc');
+    document.body.classList.toggle('skin-den');
+  });
+</script>
+</body>
+</html>

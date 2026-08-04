@@ -1,0 +1,134 @@
+# Koncept
+
+## Jedna věta
+
+Ponk je osobní přístroj pro člověka, který dělá zakázky sám: na jednom místě
+drží čas, peníze, zakázky, klienty, sliby a provoz nasazených věcí, a odpoví na
+otázku "jak na tom jsem" dřív, než ji stihnu doformulovat.
+
+## Jméno
+
+Pracovní název **Ponk** (pracovní stůl v dílně). Krátké, české, fyzické, sedí
+k dílenské metafoře celého designu a k tomu, čím appka je: stůl, na kterém mám
+rozdělanou práci.
+
+Alternativy, kdyby Ponk nesedl:
+
+- **Strojek**, hodinový strojek, mechanika pod ciferníkem
+- **Panel**, přístrojová deska, nejneutrálnější
+- **Verk**, dílo i mechanismus, kratší a tvrdší
+- **Kasa**, kdyby appka měla mířit hlavně na peníze
+
+Doporučuji Ponk a jméno nechat viset, dokud nebude hotová první obrazovka.
+Jméno se u osobní appky pozná až na home screenu.
+
+## Proč to má existovat
+
+Šest konkrétních problémů, které dneska řeším rozházeně:
+
+1. **Data jsou na pěti místech.** Hodiny v hlavě nebo v tabulce, faktury
+   v účetním nástroji, leady v e-mailu, stav zakázky v paměti, poznámky
+   z hovoru v Notes. Nikde není součet.
+2. **"Jak na tom jsem tenhle měsíc" trvá dvacet minut.** Fakturováno,
+   nefakturováno, zaplaceno, co ještě přijde, kolik zbývá do limitu pro
+   plátcovství DPH. Odpověď se skládá ručně.
+3. **Zápis má moc velké tření.** Po hovoru mám pět věcí v hlavě a než najdu,
+   kam patří, mám je tři. Potřebuji jedno tlačítko a roztřídit až potom.
+4. **Nikdo mi nepřipomíná sliby.** Sám sobě jsem projektový manažer. Nabídka
+   odeslaná před deseti dny, nezaplacená záloha, termín, který jsem slíbil
+   ústně na hovoru.
+5. **O výpadku se dozvím náhodou.** Provozuji svůj web i klientské weby.
+   Kontrola je dneska ruční a nepravidelná.
+6. **Rozhodnutí se ztrácí.** Proč jsme u téhle zakázky zvolili middleware
+   a ne migraci, se za rok nedohledá. Přesně to, co u firem řeší Cortexia,
+   potřebuji sám pro sebe v malém.
+
+## Zásady, podle kterých se to celé staví
+
+Stejná logika jako zásady mojí práce, jen obrácená dovnitř.
+
+1. **Jeden pohled odpoví na "jak na tom jsem".** Panel na první obrazovce,
+   klíčové číslo i na zamykací obrazovce. Nemusím appku ani otevřít.
+2. **Zápis do dvou vteřin, roztřídění potom.** Jedno velké tlačítko, diktafon
+   nebo řádek textu. Zařadit ke klientovi umí appka sama, moje potvrzení stačí
+   jedním ťuknutím.
+3. **Moje data zůstávají moje.** Offline first, úložiště na zařízení, sync přes
+   privátní iCloud. Žádná cizí služba v jádru, žádná analytika, žádné SDK
+   třetích stran. Kdyby zítra spadl internet, appka funguje dál.
+4. **Nic mi nepíše, dokud to není důležité.** Notifikace jen tři druhy: peníze
+   po splatnosti, spadlá služba, termín slibu do 24 hodin. Nic jiného.
+5. **Nenahrazuje účetnictví ani Xcode.** Drží přehled a záznam, faktury
+   připravuje jako podklad, ne jako daňový doklad.
+6. **Ovládá se palcem jedné ruky.** Všechno podstatné v dolní třetině displeje,
+   v tramvaji, bez druhé ruky.
+7. **Žádná barva.** Ne jako omezení, ale jako závazek: hloubka musí vzniknout
+   ze světla a materiálu, jinak to není poctivé.
+
+## Mapa modulů
+
+Dvanáct modulů, každý je v metafoře fyzická věc na dílně. Sloupec "kdy"
+říká, do jaké fáze modul patří (rozpis fází je v `04-plan.md`).
+
+| # | Modul | Fyzická věc | Co dělá | Kdy |
+| --- | --- | --- | --- | --- |
+| 01 | **Panel** | přístrojová deska | Dnešek, čísla měsíce, co hoří, co běží | MVP |
+| 02 | **Ponk** | rozdělaná práce na stole | Zakázky, fáze, termíny, další krok | MVP |
+| 03 | **Stopky** | mechanické stopky | Měření času na zakázku, sazba, hodiny | MVP |
+| 04 | **Kasa** | pokladna a šuplík na peníze | Fakturováno, nefakturováno, zálohy, rezerva na daně, limit DPH | MVP |
+| 05 | **Diktafon** | kapesní záznamník | Rychlý zápis hlasem i textem, automatické zařazení | MVP |
+| 06 | **Kartotéka** | krabice s kartami | Klienti a leady, poslední kontakt, další krok | 2 |
+| 07 | **Sazebník** | cedule s cenami a blok nabídek | Ceník, stavba nabídky, odeslání, sledování stavu | 2 |
+| 08 | **Monitor** | řada budíků | Weby nahoře, deploye, návštěvnost, leady z formuláře | 3 |
+| 09 | **Mozek** | archiv se šanony | Rozhodnutí s důvodem, checklisty, prompty, hotové odpovědi | 3 |
+| 10 | **Kronika** | linkovaná kniha | Automatický deník: co se dnes stalo, týdenní souhrn | 3 |
+| 11 | **Šuplík** | nářadí | Kalkulačky, ARES, QR platba, převodníky | 3 |
+| 12 | **Kroužek** | děrovací karta | Osobní část: návyky, spánek, čtení, sport, osobní peníze | 4 |
+
+Moduly se dají v nastavení vypnout. Vypnutý modul zmizí z panelu i z navigace,
+takže appka může začít jako čtyři obrazovky a růst.
+
+## Jak se to ovládá
+
+Navigace není tab bar. Je to **panel s moduly**: mřížka gravírovaných dlaždic,
+každá je fyzické tlačítko. Ťuknutím se modul vysune přes celý displej, gestem
+dolů zajede zpátky. Panel je vždycky doma, jedno gesto od čehokoliv.
+
+Tři stálé ovládací prvky, které jsou vidět všude:
+
+- **Velké tlačítko dole uprostřed**: zápis. Krátký stisk otevře text, podržení
+  spustí diktafon, puštění uloží.
+- **Páčka vlevo dole**: stopky. Přepnutí nahoru začne měřit na poslední
+  zakázce, dlouhý stisk nabídne výběr.
+- **Otočný knoflík vpravo dole**: hledání a skok. Otáčením projíždím zakázky
+  a klienty, stisknutím otevřu.
+
+Knoflík je zároveň největší ozdoba přístroje a nejrychlejší cesta kamkoliv.
+
+## Co je na tom nové
+
+Většina těchhle funkcí existuje v deseti aplikacích zvlášť. Rozdíl je v tom, že
+tohle je jedna appka pro jednoho člověka, takže si může dovolit věci, které
+produkt pro veřejnost nemůže:
+
+- žádné nastavení pro cizí případy, sazba je 1 200 Kč za hodinu a fáze zakázky
+  jsou přesně ty moje
+- žádná registrace, žádné účty, žádné role
+- rozhraní může být výtvarně vyhraněné, protože se nemusí líbit trhu
+- data můžou být tvrdě propojená, protože je vlastní jeden člověk
+
+## Otevřené otázky
+
+Na tyhle se potřebuji rozhodnout, než začne kód.
+
+1. **Jádro:** má být appka primárně pracovní kokpit (zakázky, čas, peníze),
+   nebo osobní panel na celý život (práce jen jako jeden modul)? Návrh počítá
+   s prvním, osobní část je modul 12.
+2. **Fakturace:** má Ponk umět vystavit fakturu, nebo jen připravit podklad
+   a předat ho do nástroje, kde fakturuji dneska?
+3. **Sync:** stačí jedno zařízení a záloha, nebo chci iPhone, iPad i Mac?
+   To rozhoduje, jestli je potřeba placený Apple Developer účet hned.
+4. **AI:** má appka roztřiďovat záznamy sama (přepis, návrh zakázky, návrh
+   dalšího kroku), nebo má být v první verzi hloupá a rychlá?
+5. **Napojení:** které tři systémy má Monitor číst jako první? Vercel,
+   Plausible, GitHub, e-mail, kalendář?
+6. **Zvuk:** mají mít ovládací prvky mechanické cvakání, nebo jen haptiku?
