@@ -1,4 +1,11 @@
-<!-- Výkaz hodin. Rozpis odpracovaného času za měsíc, podklad k faktuře. -->
+<!-- Výkaz hodin. Rozpis odpracovaného času za měsíc, podklad k faktuře.
+     Řádky dnů jsou jednořádkové, aby se měsíc vešel bez drobného písma. -->
+<style>
+  /* Hustší rytý seznam, stejná hustota jako .list.tight v systému. */
+  .s-vykaz .item { padding: 11px 0; }
+  /* Patkové číslo hodin má vlastní prokládání, jinak řádek nafoukne. */
+  .s-vykaz .item .num { line-height: 1.15; }
+</style>
 <div class="phone">
   <div class="screen s-vykaz">
     <i class="notch"></i>
@@ -14,7 +21,7 @@
         <div class="hero">38,5<span class="unit">hodin</span></div>
       </div>
 
-      <div class="stats mt4">
+      <div class="stats mt3">
         <div class="stat">
           <div class="n">31,0</div>
           <span class="lbl">K fakturaci</span>
@@ -25,40 +32,42 @@
         </div>
       </div>
 
-      <div class="rule bleed mt4"></div>
+      <div class="rule bleed mt3"></div>
 
       <div>
         <div class="item">
-          <div>
-            <span class="txt">4. srpna, Galochrom</span>
-            <div class="sub">Stavba pipeline</div>
+          <div class="hstack">
+            <span class="txt nowrap">4. 8. Galochrom</span>
+            <span class="sub nowrap">stavba</span>
           </div>
           <span class="side num">6,0</span>
         </div>
         <div class="item">
-          <div>
-            <span class="txt">3. srpna, Galochrom</span>
-            <div class="sub">Napojení na CRM</div>
+          <div class="hstack">
+            <span class="txt nowrap">3. 8. Galochrom</span>
+            <span class="sub nowrap">napojení</span>
           </div>
           <span class="side num">5,0</span>
         </div>
         <div class="item">
-          <div>
-            <span class="txt">2. srpna, MedicalStore</span>
-            <div class="sub">Příprava nabídky</div>
+          <div class="hstack">
+            <span class="txt nowrap">2. 8. MedicalStore</span>
+            <span class="sub nowrap">nabídka</span>
           </div>
           <span class="side num">4,0</span>
         </div>
         <div class="item">
-          <div>
-            <span class="txt">1. srpna, Galochrom</span>
-            <div class="sub">Import kontaktů</div>
+          <div class="hstack">
+            <span class="txt nowrap">1. 8. Galochrom</span>
+            <span class="sub nowrap">import dat</span>
           </div>
           <span class="side num">7,5</span>
         </div>
       </div>
 
-      <button class="pill wide mt4">Podklad k faktuře</button>
+      <div class="center mt4">
+        <button class="pill">Podklad k faktuře</button>
+      </div>
 
     </div>
 
