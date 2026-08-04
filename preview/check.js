@@ -1,0 +1,115 @@
+/* Závěrečná kontrola složeného náhledu.
+   Použití:  python3 preview/build.py && node preview/check.js
+   Projde všechny obrazovky v index.html najednou a vypíše tabulku.
+   Kontroluje přetečení, místo nad lištou, rozpočet vystouplých ploch
+   a kontrast textu proti panelu v obou skinech. */
+
+const path = require('path');
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+
+const root = path.resolve(__dirname, '..');
+const file = 'file://' + path.join(root, 'preview/index.html');
+const OUT = process.env.PONK_OUT || '/tmp/ponk-dev';
+
+const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
+  const e = slot.querySelector('.screen');
+  const stage = e.querySelector('.stage');
+  const cap = slot.querySelector('.slot-cap');
+  const raised = [...e.querySelectorAll('.obj, .instrument, .well, .pill, .flap, .medallion')]
+    .filter(n => !n.closest('.dock'))
+    .map(n => { const r = n.getBoundingClientRect(); return r.width * r.height; })
+    .reduce((a, c) => a + c, 0);
+  const sr = e.getBoundingClientRect();
+  let clear = null;
+  if (stage) {
+    const kids = [...stage.children].filter(n => n.getBoundingClientRect().height > 0);
+    const last = kids[kids.length - 1];
+    if (last) clear = Math.round(stage.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom);
+  }
+  return {
+    nazev: cap ? cap.textContent.trim() : '?',
+    over: e.scrollHeight - e.clientHeight,
+    stageOver: stage ? stage.scrollHeight - stage.clientHeight : 0,
+    clear,
+    raisedPct: Math.round(100 * raised / (sr.width * sr.height)),
+    dock: !!e.querySelector('.dock'),
+  };
+});
+
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1240, height: 1000 }, deviceScaleFactor: 2 });
+  const errs = [];
+  p.on('pageerror', e => errs.push(String(e)));
+  await p.goto(file);
+  await p.waitForTimeout(500);
+
+  const den = await p.evaluate(zmer);
+  await p.evaluate(() => { document.body.className = 'skin-noc'; });
+  await p.waitForTimeout(400);
+  const noc = await p.evaluate(zmer);
+
+  const sirka = Math.max(...den.map(r => r.nazev.length), 18);
+  console.log('obrazovka'.padEnd(sirka) + '  pretec  plocha  nadListou  vystoupleProc  lista');
+  let spatne = 0;
+  den.forEach((r, i) => {
+    const n = noc[i] || {};
+    const bad = r.over > 0 || r.stageOver > 0 || (r.clear !== null && r.clear < 24 && r.dock) || r.raisedPct > 18;
+    if (bad) spatne++;
+    console.log(
+      r.nazev.padEnd(sirka) +
+      String(r.over).padStart(8) +
+      String(r.stageOver).padStart(8) +
+      String(r.clear === null ? '-' : r.clear).padStart(11) +
+      String(r.raisedPct).padStart(15) +
+      (r.dock ? '   ano' : '   ne') +
+      (bad ? '   <<< POZOR' : '') +
+      (n.raisedPct !== r.raisedPct ? '   (Noc se liší)' : '')
+    );
+  });
+
+  // Kontrast textu proti nejhoršímu místu přechodu panelu
+  const kontrast = await p.evaluate(() => {
+    const lum = hex => {
+      const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+        .map(c => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+      return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+    };
+    const pomer = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const skiny = {
+      Den: { panel: ['#f4f4f4', '#e2e2e2'], ink: ['#0a0a0a', '#565656', '#8c8c8c'] },
+      Noc: { panel: ['#1b1b1b', '#070707'], ink: ['#f4f4f4', '#a2a2a2', '#6d6d6d'] },
+    };
+    const out = [];
+    for (const [jm, s] of Object.entries(skiny))
+      s.ink.forEach((i, n) => {
+        const r = Math.min(...s.panel.map(p => pomer(i, p)));
+        out.push({ skin: jm, tuse: ['ink', 'ink-2', 'ink-3'][n], barva: i, nejhorsi: Math.round(r * 100) / 100 });
+      });
+    return out;
+  });
+  console.log('\nkontrast na nejhorším místě přechodu panelu:');
+  kontrast.forEach(k => console.log(
+    '  ' + k.skin + ' ' + k.tuse.padEnd(6) + ' ' + k.barva + '  ' + k.nejhorsi.toFixed(2) + ':1' +
+    (k.nejhorsi < 4.5 ? (k.nejhorsi < 3 ? '   pod 3:1' : '   pod 4.5:1, jen na velký text') : '   ok')
+  ));
+
+  // Snímky po sekcích, ať se dá výsledek prohlédnout po částech.
+  const shots = [];
+  for (const skin of ['skin-den', 'skin-noc']) {
+    await p.evaluate(s => { document.body.className = s; }, skin);
+    await p.waitForTimeout(350);
+    const sekce = await p.$$('.sect');
+    for (let i = 0; i < sekce.length; i++) {
+      const f = path.join(OUT, 'sekce-' + (i + 1) + '-' + skin.replace('skin-', '') + '.png');
+      await sekce[i].screenshot({ path: f });
+      shots.push(f);
+    }
+  }
+  await b.close();
+
+  console.log('\nchyby v konzoli: ' + (errs.length ? errs.join(' | ') : 'žádné'));
+  console.log('obrazovek: ' + den.length + ', problémových: ' + spatne);
+  console.log('snímky sekcí:\n  ' + shots.join('\n  '));
+  process.exit(spatne || errs.length ? 1 : 0);
+})();

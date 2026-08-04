@@ -23,6 +23,90 @@ tím dá otáčet.
 
 ---
 
+## Vzduch
+
+Nejdůležitější pravidlo rozvržení a zároveň to, co se v první verzi návrhu
+nepovedlo. Když se skeuomorfismus dělá naivně, skončí to tak, že každá skupina
+obsahu dostane vlastní vystouplou kartu. Výsledkem je hromada polštářů: nic
+nemá přednost, oko nemá kde odpočívat a přístroj vypadá jako appka s efekty.
+
+Náprava jsou tři věty.
+
+**1. Displej JE čelní panel přístroje.** Není to prázdné plátno, na které se
+kladou krabičky. Je to smaltovaná deska. Obsah leží přímo na ní, stejně jako
+tisk leží na desce skutečného přístroje. Pozadí obrazovky proto má vlastní
+přechod pod 145 stupni a tvoří jednu souvislou plochu odshora dolů.
+
+**2. Na obrazovce je nejvýš jeden vystouplý předmět.** Ciferník, hlavní
+tlačítko, počítadlo. Všechno ostatní je rytina, tedy typografie a vlasové
+linky. Medailon v liště se do rozpočtu nepočítá, ten je součástí rámu appky.
+
+**3. Oddělovat se má v tomhle pořadí:** nejdřív mezerou, pak vlasovou linkou,
+a teprve když ani to nestačí, plochou. Plocha je poslední možnost, ne první.
+
+### Test, jestli smí něco vystoupit
+
+Než něco dostane pozadí a stín, musí projít všemi třemi otázkami:
+
+1. **Je to věc, kterou bych mohl fyzicky zvednout?** Karta zakázky ano,
+   skupina tří čísel ne.
+2. **Dá se s tím hýbat, mačkat to nebo otáčet?** Tlačítko ano, nadpis ne.
+3. **Je to na obrazovce jediné takové?** Když by vystouplé věci byly dvě,
+   jedna z nich vystupovat nemá.
+
+Když neprojde, je to text na panelu. To je výchozí stav, ne ochuzená varianta.
+
+### Rytmus mezer
+
+Mezery se berou jen z téhle stupnice, nic mezi tím:
+
+| Krok | Hodnota | Kde |
+| --- | --- | --- |
+| s1 | 8 | uvnitř dvojice, popisek k hodnotě |
+| s2 | 16 | mezi řádky jedné skupiny |
+| s3 | 26 | první prvek pod stavovým řádkem |
+| s4 | 38 | mezi sekcemi |
+| s5 | 54 | kolem hlavního čísla obrazovky |
+| s6 | 76 | výjimečně, když má obrazovka dýchat úplně |
+
+Vodorovné okraje displeje jsou 28 bodů. Vlasové linky, které oddělují sekce,
+se do okrajů nevejdou, ale jdou přes celou šířku (`.rule.bleed`), protože na
+skutečném panelu je rytá čára vedená přes celou desku.
+
+### Rozpočet plochy
+
+Součet vystouplých ploch (přístroje, tlačítka, počítadla) má zůstat **pod
+18 procenty plochy displeje**. Není to estetický pocit, je to měřitelné číslo
+a náhled ho hlídá skriptem `preview/dev.js`. Když číslo roste, znamená to, že
+se do rozvržení vrací krabičky.
+
+### Anatomie obrazovky
+
+Shora dolů skoro každá obrazovka vypadá takhle:
+
+```
+stavový řádek
+   s3
+mikropopisek, tedy kde jsem
+   s4
+hlavní číslo nebo název
+   s5
+obsah, seznamy dělené vlasovými linkami
+   volné místo
+lišta s medailonem
+```
+
+Hierarchii nese typografie, ne rámečky: rytý mikropopisek nad hodnotou,
+jedno velké číslo na obrazovku, zbytek v jedné velikosti.
+
+### Prázdno je stav
+
+Když nic nehoří, je pásek prázdný. Když nejsou nezařazené zápisy, je hromádka
+prázdná a obrazovka je z devadesáti procent volná deska. To není nedodělek,
+to je informace: je uklizeno. Appka to nesmí zaplňovat výplní.
+
+---
+
 ## Barva
 
 Nulová sytost. Všechno je černá, bílá a jejich směsi. Žádný modrý ani teplý
@@ -127,12 +211,13 @@ Samotný text a čáry. Plná černá nebo plná bílá, nikdy šedá kvůli efe
 
 ## Komponenty
 
-Katalog ovládacích prvků. Každý má fyzický protějšek, takže je jasné, jak se
-chová.
+Katalog je schválně krátký. **Většina obsahu v appce není komponenta**, je to
+text ležící na panelu. Komponenta se sáhne, až když jde o ovládací prvek nebo
+o skutečný předmět.
 
 | Komponenta | Vypadá jako | Chování |
 | --- | --- | --- |
-| **Lišta** | čelní deska s ovládáním | Dole, na všech obrazovkách, čtyři sloty a medailon uprostřed |
+| **Lišta** | rytá čára přes desku a pod ní ovládání | Dole, na všech obrazovkách. Není to plocha, je to linka se čtyřmi sloty a medailonem |
 | **Medailon** | terč s vroubkovaným prstencem | Hlavní tlačítko s logem. Stisk nabídka, podržení zápis, otočení skok |
 | **Tlačítko** | gumové tlačítko v panelu | Stisk zapustí o 2 body, stín se změní na EIN, krátká haptika |
 | **Páčka** | kovová přepínací páčka | Táhne se, cvakne, drží v poloze. Nahradí systémový přepínač |
@@ -154,10 +239,11 @@ ní. Rychlejší než dialog a omylem se to nestane.
 **Medailon** je pohledově nejdůležitější prvek celé appky, takže má vlastní
 pravidla:
 
-- Průměr 64 bodů, prstenec 9 bodů, logo 22 bodů. Sedí v kruhovém lůžku
-  o průměru 74 bodů, které je do lišty zapuštěné (EIN).
-- Vystupuje 18 bodů nad horní hranu lišty. Je to jediný prvek v appce, který
-  přesahuje přes hranu jiného prvku, a proto působí jako skutečná součástka.
+- Průměr 60 bodů, prstenec 9 bodů, logo 21 bodů. Sedí v kruhovém lůžku
+  o průměru 72 bodů, vyfrézovaném přímo do panelu (EIN).
+- Přesahuje 30 bodů nad rytou linku lišty a linku v tom místě přeruší. Je to
+  jediný prvek v appce, který přesahuje přes jiný prvek, a proto působí jako
+  skutečná součástka zasazená do desky.
 - Prstenec je jediné místo s vroubkováním jemnějším než 3 stupně. Při
   zmenšení pod 48 bodů (widget, Watch) se vroubkování vypouští, jinak
   se slije do šedé.

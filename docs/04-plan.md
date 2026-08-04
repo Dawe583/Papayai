@@ -73,10 +73,14 @@ rozostřenými stíny a zrnem, spolehlivě shodí snímkovou frekvenci.
 
 1. Materiál se kreslí jedním shaderem, ne skládáním několika vrstev `shadow`.
 2. Statické povrchy se rasterizují přes `drawingGroup`.
-3. V seznamech má hloubku jen karta, ne prvky uvnitř ní.
+3. V seznamech nemá hloubku nic. Řádky dělí vlasová linka, ne stín.
 4. Odlesk podle náklonu běží jen na viditelných prvcích a maximálně 30 snímků
    za sekundu.
 5. Plochý režim je i pojistka výkonu.
+
+Doktrína vzdušnosti tohle riziko z velké části vyřešila sama: když na obrazovce
+vystupuje nejvýš jeden předmět, není co překreslovat. Rozostřených stínů je
+v celé appce řádově pár, ne stovky.
 
 Tohle je jediné místo, kde se návrh může rozbít o realitu, takže se testuje
 hned ve fázi 0.
@@ -85,10 +89,18 @@ hned ve fázi 0.
 
 ## Fáze
 
-**Fáze 0, jeden víkend. Ověření, jestli to vypadá tak, jak to vypadá v hlavě.**
-Balíček `PonkUI` v základu a jediná obrazovka Panel, plněná falešnými daty.
-Žádná databáze. Cílem je podívat se na to na displeji v ruce, ne v návrhu.
-Když to nefunguje vizuálně, mění se design, ne kód.
+**Fáze 0, ověření vzhledu. Rozpracovaná.**
+Hotovo je tohle:
+
+- návrhový systém v `preview/ponk.css` (tokeny, typografie, komponenty, oba skiny),
+- 13 obrazovek MVP nakreslených v `preview/screens/`, skládá je `preview/build.py`,
+- měřicí smyčka `preview/dev.js`, která hlídá přetečení a rozpočet vystouplých ploch,
+- základ balíčku `PonkUI` v `ios/` jako překlad systému do SwiftUI.
+
+Zbývá to nejdůležitější: pustit to na skutečném displeji v ruce. Náhled
+v prohlížeči neřekne nic o tom, jak se chová zrno na OLED, jestli je medailon
+pod palcem tam, kde má být, a jestli odlesk podle náklonu působí fyzicky nebo
+lacině. Dokud tohle neproběhne, nemá smysl psát obrazovky.
 
 **Fáze 1, MVP.** Panel, Ponk, Stopky, Kasa v základu, Diktafon, hledání,
 nastavení. Widget se stopkami a počítadlem měsíce. Zkratky na start měření.

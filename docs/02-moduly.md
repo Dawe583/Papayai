@@ -10,30 +10,35 @@ použitelné verze.
 
 **MVP**
 
-Přístrojová deska. Horní třetina jsou budíky a počítadla, dolní dvě třetiny
-mřížka modulů a stálé ovládání.
+Přístrojová deska. Odpovídá na "jak na tom jsem" a na "co je dnes", nic víc.
+Mřížka modulů tu není, ta patří do hlavní nabídky pod medailonem.
 
-Na obrazovce:
+Obsah leží přímo na panelu, ne v kartách. Oddělují ho mezery a vlasové linky.
+Na obrazovce nevystupuje žádný předmět, všechno je rytina, tedy typografie
+a čáry.
 
-- **Velké počítadlo měsíce** ve stylu klapkové cedule: kolik je za tenhle měsíc
-  hotovo v korunách. Překlápí se, když číslo naskočí.
-- **Tři budíky** vedle sebe: odpracované hodiny tento týden, nefakturováno,
-  po splatnosti. Ručička, gravírovaná stupnice, sklo.
-- **Pásek "dnes"**: nejbližší hovor, tři věci, které dnes musím udělat, běžící
-  stopky, pokud běží.
-- **Co hoří**: maximálně tři řádky. Termín do 24 hodin, faktura po splatnosti,
-  spadlá služba. Když nic nehoří, je pásek prázdný a je na něm napsáno "čisto".
-- **Mřížka modulů**: gravírované dlaždice, na každé počet věcí, které čekají.
+Na obrazovce, shora dolů:
+
+- **Datum**, rytý popisek. Žádná hlavička, žádný pruh.
+- **Hlavní číslo měsíce**: kolik je za tenhle měsíc hotovo v korunách. Jedno
+  velké číslo na obrazovku, nikdy dvě.
+- **Tři statistiky** vedle sebe: odpracované hodiny tento týden, nefakturováno,
+  po splatnosti. Číslo a pod ním rytý popisek.
+- **Co hoří**: jeden řádek s kontrolkou. Termín do 24 hodin, faktura po
+  splatnosti, spadlá služba. Když nic nehoří, kontrolka zhasne a na řádku je
+  napsáno "čisto".
+- **Dnešek**: dva až tři řádky pod vlasovou linkou. Nejbližší hovor, co dnes
+  musím udělat, běžící stopky, pokud běží.
 - **Lišta s medailonem** dole, popsaná níž. Je stejná na všech obrazovkách.
 
 Chování:
 
-- Při prvním otevření dne ručičky přejedou celou stupnici a vrátí se na hodnotu,
-  jako když se probouzí přístrojová deska v autě. Jednou denně, pak už ne.
+- Při prvním otevření dne se panel probudí: čísla naskočí po číslicích, jako
+  když se rozbíhá přístroj. Jednou denně, pak už ne.
 - Panel se dá stáhnout dolů, pod ním je týdenní pohled: sedm sloupečků hodin,
   peníze po dnech, splněné sliby.
-- Podržení dlaždice modulu ji přepne do režimu úpravy a moduly se dají
-  přeskládat nebo skrýt.
+- Panel drží pevný tvar. Nic se na něm nepřeskládává, protože se má číst
+  poslepu a vždycky stejně.
 
 ---
 
@@ -54,8 +59,8 @@ Kovový terč s vroubkovaným prstencem, zapuštěný do kruhového lůžka v li
 a vystupující nad ni. Uprostřed vyryté logo. Průměr 64 bodů, tedy pohodlný
 cíl pro palec i naslepo.
 
-- **Stisk**: hlavní nabídka. Vrátí mě na Panel. Když už na Panelu jsem,
-  vysune nabídku se všemi moduly včetně těch, které mám na Panelu skryté.
+- **Stisk**: hlavní nabídka. Vysune se přes displej, medailon nahoře a pod ním
+  mřížka všech modulů. Tažením dolů zajede zpátky.
 - **Podržení**: zápis. Diktafon nahrává, dokud držím, puštění uloží.
 - **Otočení**: skok mezi moduly bez otevírání nabídky, po zubech, s haptikou.
   Nahrazuje otočný knoflík z první verze návrhu.
@@ -78,6 +83,29 @@ se v liště nemění.
   displej.
 - Logo je vektor obarvený podle skinu, tedy černé rytí na světlé, bílé rytí
   na tmavé. Není to obrázek dvakrát.
+
+---
+
+## Hlavní nabídka
+
+**MVP**
+
+Rozcestník. Otevře ji stisk medailonu, zavře ji tažení dolů. Tady bydlí mřížka
+modulů, aby Panel zůstal přístrojem a ne rozcestníkem.
+
+Na obrazovce:
+
+- **Medailon nahoře**, velký a mimo lištu. Stejná součástka, jen vytažená
+  z lůžka.
+- **Mřížka modulů** pod ním: gravírované dlaždice, na každé počet věcí, které
+  čekají. Ťuknutím se modul vysune přes celý displej.
+- V mřížce jsou i moduly, které nemám v liště. Skrytý je jen vypnutý modul.
+- **Hledání** přes všechno: zakázky, klienty, zápisy, rozhodnutí, přepisy.
+
+Chování:
+
+- Podržení dlaždice přepne mřížku do režimu úpravy. Moduly se dají přeskládat
+  nebo skrýt.
 
 ---
 
@@ -347,8 +375,8 @@ Tohle je půlka hodnoty osobní aplikace. Bez toho je to jen databáze.
 **Widgety**
 
 - Zamykací obrazovka: běžící stopky, nebo hodiny za dnešek.
-- Domovská obrazovka, malý: počítadlo měsíce.
-- Domovská obrazovka, střední: tři budíky z panelu.
+- Domovská obrazovka, malý: hlavní číslo měsíce.
+- Domovská obrazovka, střední: tři statistiky z panelu.
 - Domovská obrazovka, velký: dnešek plus co hoří.
 
 **Live Activity a Dynamic Island**: běžící stopky se jménem zakázky, zastavení
@@ -390,7 +418,7 @@ Kompletní inventář pro odhad práce.
 | Kasa, rok a předpověď | 04 | 2 |
 | Zápis, text i hlas | 05 | MVP |
 | Hromádka nezařazených | 05 | MVP |
-| Hlavní nabídka a hledání | vše | MVP |
+| Hlavní nabídka, mřížka modulů a hledání | vše | MVP |
 | Nastavení, skiny a moduly | vše | MVP |
 | Seznam klientů | 06 | 2 |
 | Detail klienta | 06 | 2 |
@@ -406,4 +434,8 @@ Kompletní inventář pro odhad práce.
 | Šuplík s nástroji | 11 | 3 |
 | Osobní karta | 12 | 4 |
 
-Celkem 26 obrazovek, z toho 13 v MVP.
+Celkem 26 obrazovek, z toho 12 v MVP.
+
+Postavená je zatím jedna, Panel v `preview/screens/01-panel.html`. Náhled je
+zdroj pravdy pro to, jak obrazovka vypadá, tenhle seznam pro to, kolik jich
+ještě chybí.

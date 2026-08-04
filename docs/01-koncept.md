@@ -63,6 +63,10 @@ Stejná logika jako zásady mojí práce, jen obrácená dovnitř.
    v tramvaji, bez druhé ruky.
 7. **Žádná barva.** Ne jako omezení, ale jako závazek: hloubka musí vzniknout
    ze světla a materiálu, jinak to není poctivé.
+8. **Obsah leží na panelu, ne v krabičkách.** Displej je čelní deska přístroje.
+   Věci na něm odděluje mezera, pak vlasová linka, teprve nakonec plocha.
+   Vystupuje jen to, co je opravdu předmět, a na obrazovce je takový nejvýš
+   jeden.
 
 ## Mapa modulů
 
@@ -84,8 +88,8 @@ Dvanáct modulů, každý je v metafoře fyzická věc na dílně. Sloupec "kdy"
 | 11 | **Šuplík** | nářadí | Kalkulačky, ARES, QR platba, převodníky | 3 |
 | 12 | **Kroužek** | děrovací karta | Osobní část: návyky, spánek, čtení, sport, osobní peníze | 4 |
 
-Moduly se dají v nastavení vypnout. Vypnutý modul zmizí z panelu i z navigace,
-takže appka může začít jako čtyři obrazovky a růst.
+Moduly se dají v nastavení vypnout. Vypnutý modul zmizí z hlavní nabídky
+i z lišty, takže appka může začít jako čtyři obrazovky a růst.
 
 ## Jak se to ovládá
 
@@ -101,8 +105,8 @@ Rozvržení je symetrické, čtyři moduly a medailon uprostřed:
 - **Medailon** je hlavní tlačítko. Kovový terč s vroubkovaným prstencem,
   zapuštěný do lůžka v liště a vystupující nad ni, uprostřed vyryté logo.
   Je to jediný prvek, který v celé appce nikdy nezmizí.
-  - **Stisk**: hlavní nabídka, tedy návrat na Panel s mřížkou všech modulů.
-    Když už na Panelu jsem, vysune se nabídka i s moduly, které mám skryté.
+  - **Stisk**: hlavní nabídka. Vysune se přes displej, medailon nahoře a pod
+    ním mřížka všech modulů, i těch, které nemám v liště.
   - **Podržení**: zápis. Diktafon běží, dokud držím, puštěním se uloží.
   - **Otočení**: skok mezi moduly bez otevírání nabídky, po zubech, s haptikou.
   - **Prstenec se pomalu otáčí, dokud běží stopky.** Poznám to koutkem oka
@@ -112,9 +116,10 @@ Rozvržení je symetrické, čtyři moduly a medailon uprostřed:
   jsou čtyři, dva a dva. Symetrie je součástí designu, ne náhoda.
 - **Aktivní modul** má pod ikonou drobnou tečku. Jediné, co se v liště mění.
 
-Zbytek navigace je pořád **panel s moduly**: mřížka gravírovaných dlaždic,
-každá je fyzické tlačítko. Ťuknutím se modul vysune přes celý displej, gestem
-dolů zajede zpátky.
+Zbytek navigace je **hlavní nabídka**: mřížka gravírovaných dlaždic pod
+medailonem, každá je fyzické tlačítko. Ťuknutím se modul vysune přes celý
+displej, gestem dolů zajede zpátky. Panel mřížku nemá, ten drží čísla
+a dnešek.
 
 Logo na medailonu je stejná značka jako na dsak.tech. Je vertikálně
 symetrická, takže na kruhový terč sedí bez úprav.
