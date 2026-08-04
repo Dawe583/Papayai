@@ -1,0 +1,5 @@
+# Na Vercel jde jen to, co se servíruje. Zdroje náhledu a Swift kód ne.
+ios/
+docs/
+preview/
+README.md

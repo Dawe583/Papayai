@@ -8,7 +8,7 @@ const path = require('path');
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 
 const root = path.resolve(__dirname, '..');
-const file = 'file://' + path.join(root, 'preview/index.html');
+const file = 'file://' + path.join(root, 'nahled/index.html');
 const OUT = process.env.PONK_OUT || '/tmp/ponk-dev';
 
 const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {

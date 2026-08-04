@@ -1,0 +1,119 @@
+/* ============================================================
+   Ponk jako web appka.
+   Přebírá celý systém z ponk.css a jen ho posadí na skutečný displej:
+   místo rámečku telefonu je celá plocha okna, místo falešného stavového
+   řádku bezpečné zóny iOS.
+   ============================================================ */
+
+html, body {
+  height: 100%;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body.app {
+  background: var(--panel-b);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Jedna obrazovka přes celé okno. Přepíná se třídou on. */
+.view {
+  position: fixed;
+  inset: 0;
+  display: none;
+}
+.view.on { display: block; }
+
+/* Obrazovka už není v telefonu, takže bez rohů a s bezpečnými zónami. */
+.app .screen {
+  border-radius: 0;
+  height: 100%;
+  padding-top: calc(var(--pad-t) + env(safe-area-inset-top));
+  padding-bottom: calc(14px + env(safe-area-inset-bottom));
+}
+
+/* Obsah se smí rolovat. Na malém displeji nebo při velkém písmu je to
+   jediné, co brání useknutí, viz nález o dynamickém typu v docs/03-design.md. */
+.app .stage {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.app .stage::-webkit-scrollbar { display: none; }
+
+/* Příchod obrazovky. Krátký, s hmotou, nic neproblikává. */
+@keyframes prichod {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes prichod-zpet {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+.view.on > .screen { animation: prichod 0.26s var(--ease); }
+.view.on.zpet > .screen { animation: prichod-zpet 0.26s var(--ease); }
+@media (prefers-reduced-motion: reduce) {
+  .view.on > .screen { animation: none; }
+}
+
+/* Všechno, co někam vede, reaguje na dotek stejně. */
+[data-go], [data-back] { cursor: pointer; }
+[data-go]:active, [data-back]:active { opacity: 0.55; }
+.list > .row[data-go], .item[data-go] { margin: 0 -10px; padding-left: 10px; padding-right: 10px; }
+
+/* ============================================================
+   REJSTŘÍK. Není to obrazovka appky, je to rozcestník náhledu,
+   aby šlo doklikat i na to, co ještě nikam nevede.
+   ============================================================ */
+.rejstrik .list > .row { padding: 13px 0; }
+.rejstrik .cislo {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  margin-right: 12px;
+  font-size: 12px;
+}
+
+/* ============================================================
+   HLÁŠKA. Modul, který zatím není nakreslený.
+   ============================================================ */
+.hlaska {
+  position: fixed;
+  left: 50%;
+  bottom: calc(122px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 40;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: var(--page);
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease);
+  white-space: nowrap;
+}
+.hlaska.on { opacity: 1; }
+
+/* ============================================================
+   PRVNÍ SPUŠTĚNÍ. Jednou ukáže, jak se to ovládá, pak už nikdy.
+   ============================================================ */
+.uvod {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 34px calc(150px + env(safe-area-inset-bottom));
+  background: linear-gradient(145deg, var(--panel-a), var(--panel-b));
+}
+.uvod.on { display: flex; }
+.uvod .znak {
+  width: 40px;
+  height: 40px;
+  background: var(--ink);
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+}
