@@ -12,6 +12,10 @@ gravírované popisky, sklo, knoflíky a páčky. Hloubka vzniká jen ze světla
 z barvy. Jedno světlo vlevo nahoře, stejné v celé aplikaci, a to světlo se hýbe
 podle náklonu telefonu.
 
+Ovládá se **lištou** dole a **medailonem s logem** uprostřed ní. Stisk otevře
+hlavní nabídku, podržení spustí zápis, otočení přeskakuje mezi moduly,
+a dokud běží stopky, prstenec medailonu se pomalu otáčí.
+
 ## Co si přečíst
 
 | Soubor | Obsah |

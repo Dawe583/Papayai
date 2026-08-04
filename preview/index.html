@@ -16,6 +16,10 @@
   --r-lg: 26px;
   --r-md: 18px;
   --r-sm: 12px;
+  /* Logo vloženo přímo do souboru, aby náhled fungoval i bez serveru.
+     Maska z alfa kanálu, takže se logo obarví podle skinu.
+     Zdroj je preview/logo.png, pro appku bude potřeba vektor. */
+  --logo: url("data:image/png;base64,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");
 }
 
 /* Skin Den */
@@ -341,7 +345,7 @@ body::after {
 .tile {
   position: relative;
   border-radius: var(--r-sm);
-  padding: 8px 6px 7px;
+  padding: 7px 6px 6px;
   background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
   box-shadow: -4px -4px 10px var(--hi), 5px 6px 12px var(--sh);
   text-align: center;
@@ -364,30 +368,125 @@ body::after {
   line-height: 14px;
 }
 
-/* ===== Dolní ovládání ===== */
-.controls {
+/* ===== Dolní lišta s medailonem ===== */
+.dock {
+  position: relative;
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: 24px; /* místo pro vystupující medailon */
+}
+.dock .bar {
+  height: 54px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: -6px -6px 14px var(--hi), 7px 8px 18px var(--sh);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 0 8px;
 }
-.big-btn {
-  width: 56px;
-  height: 56px;
+.slot {
+  position: relative;
+  width: 50px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  transition: transform 0.16s var(--ease), opacity 0.16s var(--ease);
+}
+.slot:active { transform: translateY(1px); opacity: 0.55; }
+.slot svg { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.slot .nm {
+  font-size: 8px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  text-shadow: var(--engrave);
+}
+.slot.on .nm { color: var(--ink); }
+.slot.on::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.dock .gap-slot { width: 68px; flex: none; }
+
+/* Zapuštěné lůžko, do kterého medailon sedí */
+.dock .well {
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  transform: translateX(-50%);
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: var(--body);
+  box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi);
+}
+
+/* Medailon s logem, hlavní nabídka */
+.medallion {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   border: 0;
+  padding: 0;
   cursor: pointer;
   background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
-  box-shadow: -6px -6px 14px var(--hi), 8px 9px 20px var(--sh);
+  box-shadow: -6px -6px 15px var(--hi), 7px 9px 20px var(--sh);
   display: grid;
   place-items: center;
   transition: box-shadow 0.16s var(--ease), transform 0.16s var(--ease);
 }
-.big-btn:active { box-shadow: inset 6px 6px 13px var(--sh), inset -6px -6px 13px var(--hi); transform: translateY(2px); }
-.big-btn svg { stroke: var(--ink); stroke-width: 1.6; fill: none; }
+.medallion:active {
+  box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi);
+  transform: translateX(-50%) translateY(2px);
+}
+/* Vroubkovaný prstenec, při běžících stopkách se pomalu otáčí */
+.medallion .ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--hi) 0deg 2.2deg, transparent 2.2deg 5.6deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 22px, #000 23px);
+  mask: radial-gradient(circle, transparent 0 22px, #000 23px);
+}
+.medallion.running .ring { animation: spin 34s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-/* Vroubkovaný knoflík */
+.medallion .face {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: inset 3px 3px 7px var(--sh), inset -3px -3px 7px var(--hi);
+  display: grid;
+  place-items: center;
+}
+/* Logo jako maska, aby se samo obarvilo podle skinu */
+.medallion .logo {
+  width: 22px;
+  height: 22px;
+  background: var(--ink);
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+}
+/* Varianta pro galerii, mimo lištu */
+.medallion.static { position: relative; left: auto; bottom: auto; transform: none; }
+.medallion.static:active { transform: translateY(2px); }
+
+/* Vroubkovaný knoflík, na nastavování hodnot */
 .knob {
   position: relative;
   width: 50px;
@@ -657,7 +756,7 @@ body::after {
 
             <div class="gauges">
               <div class="gauge">
-                <svg width="64" height="42" viewBox="0 0 64 42" aria-hidden="true">
+                <svg width="58" height="38" viewBox="0 0 64 42" aria-hidden="true">
                   <path class="dial-face" d="M2 40a30 30 0 0 1 60 0z"/>
                   <path class="dial-tick major" d="M6 39 L11 38" fill="none"/>
                   <path class="dial-tick" d="M12 24 L16 26" fill="none"/>
@@ -672,7 +771,7 @@ body::after {
                 <div class="label">Hodin</div>
               </div>
               <div class="gauge">
-                <svg width="64" height="42" viewBox="0 0 64 42" aria-hidden="true">
+                <svg width="58" height="38" viewBox="0 0 64 42" aria-hidden="true">
                   <path class="dial-face" d="M2 40a30 30 0 0 1 60 0z"/>
                   <path class="dial-tick major" d="M6 39 L11 38" fill="none"/>
                   <path class="dial-tick" d="M12 24 L16 26" fill="none"/>
@@ -687,7 +786,7 @@ body::after {
                 <div class="label">Nefakt.</div>
               </div>
               <div class="gauge">
-                <svg width="64" height="42" viewBox="0 0 64 42" aria-hidden="true">
+                <svg width="58" height="38" viewBox="0 0 64 42" aria-hidden="true">
                   <path class="dial-face" d="M2 40a30 30 0 0 1 60 0z"/>
                   <path class="dial-tick major" d="M6 39 L11 38" fill="none"/>
                   <path class="dial-tick" d="M12 24 L16 26" fill="none"/>
@@ -754,12 +853,31 @@ body::after {
               </button>
             </div>
 
-            <div class="controls">
-              <button class="lever" aria-label="Stopky"></button>
-              <button class="big-btn" aria-label="Zápis">
-                <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <div class="dock">
+              <div class="bar">
+                <button class="slot">
+                  <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
+                  <span class="nm">Ponk</span>
+                </button>
+                <button class="slot">
+                  <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+                  <span class="nm">Čas</span>
+                </button>
+                <span class="gap-slot"></span>
+                <button class="slot">
+                  <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
+                  <span class="nm">Kasa</span>
+                </button>
+                <button class="slot">
+                  <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+                  <span class="nm">Zápis</span>
+                </button>
+              </div>
+              <i class="well"></i>
+              <button class="medallion" aria-label="Hlavní nabídka">
+                <i class="ring"></i>
+                <i class="face"><i class="logo"></i></i>
               </button>
-              <button class="knob" aria-label="Hledat"><i class="mark"></i></button>
             </div>
           </div>
         </div>
@@ -801,12 +919,31 @@ body::after {
               <div class="chk"><i class="box"></i><span>Doplatek</span></div>
             </div>
 
-            <div class="controls">
-              <button class="lever on" aria-label="Stopky"></button>
-              <button class="big-btn" aria-label="Zápis">
-                <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <div class="dock">
+              <div class="bar">
+                <button class="slot on">
+                  <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
+                  <span class="nm">Ponk</span>
+                </button>
+                <button class="slot">
+                  <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+                  <span class="nm">Čas</span>
+                </button>
+                <span class="gap-slot"></span>
+                <button class="slot">
+                  <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
+                  <span class="nm">Kasa</span>
+                </button>
+                <button class="slot">
+                  <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+                  <span class="nm">Zápis</span>
+                </button>
+              </div>
+              <i class="well"></i>
+              <button class="medallion running" aria-label="Hlavní nabídka">
+                <i class="ring"></i>
+                <i class="face"><i class="logo"></i></i>
               </button>
-              <button class="knob" aria-label="Hledat"><i class="mark"></i></button>
             </div>
           </div>
         </div>
@@ -853,12 +990,31 @@ body::after {
               </div>
             </div>
 
-            <div class="controls">
-              <button class="lever on" aria-label="Stopky"></button>
-              <button class="big-btn" aria-label="Zápis">
-                <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <div class="dock">
+              <div class="bar">
+                <button class="slot">
+                  <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
+                  <span class="nm">Ponk</span>
+                </button>
+                <button class="slot on">
+                  <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+                  <span class="nm">Čas</span>
+                </button>
+                <span class="gap-slot"></span>
+                <button class="slot">
+                  <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
+                  <span class="nm">Kasa</span>
+                </button>
+                <button class="slot">
+                  <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+                  <span class="nm">Zápis</span>
+                </button>
+              </div>
+              <i class="well"></i>
+              <button class="medallion running" aria-label="Hlavní nabídka">
+                <i class="ring"></i>
+                <i class="face"><i class="logo"></i></i>
               </button>
-              <button class="knob" aria-label="Hledat"><i class="mark"></i></button>
             </div>
           </div>
         </div>
@@ -977,10 +1133,36 @@ body::after {
 
       <div class="cell">
         <div class="demo">
-          <button class="big-btn"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="medallion static running" aria-label="Hlavní nabídka">
+            <i class="ring"></i>
+            <i class="face"><i class="logo"></i></i>
+          </button>
         </div>
-        <div class="nm">Zápis</div>
-        <div class="dsc">Krátký stisk text, podržení diktafon. Nejpoužívanější prvek.</div>
+        <div class="nm">Medailon</div>
+        <div class="dsc">Logo v zapuštěném lůžku. Stisk hlavní nabídka, podržení zápis,
+          otočení skok mezi moduly.</div>
+      </div>
+
+      <div class="cell">
+        <div class="demo" style="display:block">
+          <div class="bar" style="height:44px;border-radius:16px;padding:0 6px;background:linear-gradient(145deg,var(--surf-a),var(--surf-b));box-shadow:-4px -4px 10px var(--hi),5px 6px 12px var(--sh);display:flex;align-items:center;justify-content:space-between">
+            <button class="slot" style="width:34px">
+              <svg width="17" height="17" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
+            </button>
+            <button class="slot" style="width:34px">
+              <svg width="17" height="17" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
+            </button>
+            <span style="width:26px"></span>
+            <button class="slot" style="width:34px">
+              <svg width="17" height="17" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
+            </button>
+            <button class="slot" style="width:34px">
+              <svg width="17" height="17" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="nm">Lišta</div>
+        <div class="dsc">Čtyři moduly po stranách, medailon uprostřed. Vždy stejné pořadí.</div>
       </div>
     </div>
   </section>
@@ -996,6 +1178,10 @@ body::after {
       <li>Písma jsou nahrazená systémovými. V appce to je Instrument Serif
           na čísla a nadpisy a Google Sans Flex na rozhraní, obě už mám
           self hostovaná na webu.</li>
+      <li>Logo na medailonu je vložené přímo do souboru jako maska, aby se
+          samo obarvilo podle skinu a aby náhled fungoval i po otevření
+          z disku. Zdroj je <b>preview/logo.png</b>. Na ikonu aplikace bude
+          potřeba vektor, PNG na to nestačí.</li>
       <li>Kontrast a chování při zvětšeném písmu se testuje až na zařízení.
           Pravidla jsou v <b>docs/03-design.md</b>.</li>
     </ul>

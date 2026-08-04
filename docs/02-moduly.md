@@ -24,7 +24,7 @@ Na obrazovce:
 - **Co hoří**: maximálně tři řádky. Termín do 24 hodin, faktura po splatnosti,
   spadlá služba. Když nic nehoří, je pásek prázdný a je na něm napsáno "čisto".
 - **Mřížka modulů**: gravírované dlaždice, na každé počet věcí, které čekají.
-- **Stálé ovládání**: tlačítko zápisu, páčka stopek, otočný knoflík.
+- **Lišta s medailonem** dole, popsaná níž. Je stejná na všech obrazovkách.
 
 Chování:
 
@@ -34,6 +34,50 @@ Chování:
   peníze po dnech, splněné sliby.
 - Podržení dlaždice modulu ji přepne do režimu úpravy a moduly se dají
   přeskládat nebo skrýt.
+
+---
+
+## Lišta a medailon, stálé ovládání
+
+**MVP**
+
+Není to modul, je to rám celé appky. Dole je lišta, uprostřed ní medailon
+s logem. Vidím je vždycky, na každé obrazovce, ve stejné poloze.
+
+```
+   Ponk      Čas      [ logo ]      Kasa      Zápis
+```
+
+**Medailon**
+
+Kovový terč s vroubkovaným prstencem, zapuštěný do kruhového lůžka v liště
+a vystupující nad ni. Uprostřed vyryté logo. Průměr 64 bodů, tedy pohodlný
+cíl pro palec i naslepo.
+
+- **Stisk**: hlavní nabídka. Vrátí mě na Panel. Když už na Panelu jsem,
+  vysune nabídku se všemi moduly včetně těch, které mám na Panelu skryté.
+- **Podržení**: zápis. Diktafon nahrává, dokud držím, puštění uloží.
+- **Otočení**: skok mezi moduly bez otevírání nabídky, po zubech, s haptikou.
+  Nahrazuje otočný knoflík z první verze návrhu.
+- **Prstenec se pomalu otáčí, dokud běží stopky.** Tichý ukazatel, který je
+  vidět i přes celý stůl. Když stopky neběží, medailon stojí.
+- Dvojité ťuknutí přepne mezi posledními dvěma moduly, jako alt tab.
+
+**Sloty po stranách**
+
+Čtyři zkratky, dvě vlevo a dvě vpravo, výchozí obsazení Ponk, Čas, Kasa,
+Zápis. Dají se přeobsadit v nastavení, ale vždycky jsou čtyři, aby lišta
+zůstala symetrická. Aktivní modul má pod ikonou drobnou tečku, nic jiného
+se v liště nemění.
+
+**Detaily**
+
+- Lišta je z oceli, medailon také, ale medailon je o stupeň výš, takže na něj
+  padá víc světla. Při náklonu telefonu po prstenci přejede odlesk.
+- Lišta se nikdy neskrývá, ani při psaní. Jediná výjimka je fotka na celý
+  displej.
+- Logo je vektor obarvený podle skinu, tedy černé rytí na světlé, bílé rytí
+  na tmavé. Není to obrázek dvakrát.
 
 ---
 
@@ -346,7 +390,7 @@ Kompletní inventář pro odhad práce.
 | Kasa, rok a předpověď | 04 | 2 |
 | Zápis, text i hlas | 05 | MVP |
 | Hromádka nezařazených | 05 | MVP |
-| Hledání a knoflík | vše | MVP |
+| Hlavní nabídka a hledání | vše | MVP |
 | Nastavení, skiny a moduly | vše | MVP |
 | Seznam klientů | 06 | 2 |
 | Detail klienta | 06 | 2 |

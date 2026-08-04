@@ -49,9 +49,9 @@ Stejná logika jako zásady mojí práce, jen obrácená dovnitř.
 
 1. **Jeden pohled odpoví na "jak na tom jsem".** Panel na první obrazovce,
    klíčové číslo i na zamykací obrazovce. Nemusím appku ani otevřít.
-2. **Zápis do dvou vteřin, roztřídění potom.** Jedno velké tlačítko, diktafon
-   nebo řádek textu. Zařadit ke klientovi umí appka sama, moje potvrzení stačí
-   jedním ťuknutím.
+2. **Zápis do dvou vteřin, roztřídění potom.** Podržím medailon uprostřed
+   lišty, mluvím, pustím. Zařadit ke klientovi umí appka sama, moje potvrzení
+   stačí jedním ťuknutím.
 3. **Moje data zůstávají moje.** Offline first, úložiště na zařízení, sync přes
    privátní iCloud. Žádná cizí služba v jádru, žádná analytika, žádné SDK
    třetích stran. Kdyby zítra spadl internet, appka funguje dál.
@@ -89,20 +89,35 @@ takže appka může začít jako čtyři obrazovky a růst.
 
 ## Jak se to ovládá
 
-Navigace není tab bar. Je to **panel s moduly**: mřížka gravírovaných dlaždic,
+Dole je **lišta** a uprostřed ní **medailon s logem**. Lišta je vidět v celé
+appce a nikdy se nemění, takže palec ví, kam sáhne, ještě než se podívá.
+
+Rozvržení je symetrické, čtyři moduly a medailon uprostřed:
+
+```
+   Ponk      Čas      [ logo ]      Kasa      Zápis
+```
+
+- **Medailon** je hlavní tlačítko. Kovový terč s vroubkovaným prstencem,
+  zapuštěný do lůžka v liště a vystupující nad ni, uprostřed vyryté logo.
+  Je to jediný prvek, který v celé appce nikdy nezmizí.
+  - **Stisk**: hlavní nabídka, tedy návrat na Panel s mřížkou všech modulů.
+    Když už na Panelu jsem, vysune se nabídka i s moduly, které mám skryté.
+  - **Podržení**: zápis. Diktafon běží, dokud držím, puštěním se uloží.
+  - **Otočení**: skok mezi moduly bez otevírání nabídky, po zubech, s haptikou.
+  - **Prstenec se pomalu otáčí, dokud běží stopky.** Poznám to koutkem oka
+    z druhé strany stolu.
+- **Čtyři sloty po stranách** jsou zkratky na nejpoužívanější moduly, výchozí
+  jsou Ponk, Čas, Kasa a Zápis. Dají se v nastavení přeobsadit, ale vždycky
+  jsou čtyři, dva a dva. Symetrie je součástí designu, ne náhoda.
+- **Aktivní modul** má pod ikonou drobnou tečku. Jediné, co se v liště mění.
+
+Zbytek navigace je pořád **panel s moduly**: mřížka gravírovaných dlaždic,
 každá je fyzické tlačítko. Ťuknutím se modul vysune přes celý displej, gestem
-dolů zajede zpátky. Panel je vždycky doma, jedno gesto od čehokoliv.
+dolů zajede zpátky.
 
-Tři stálé ovládací prvky, které jsou vidět všude:
-
-- **Velké tlačítko dole uprostřed**: zápis. Krátký stisk otevře text, podržení
-  spustí diktafon, puštění uloží.
-- **Páčka vlevo dole**: stopky. Přepnutí nahoru začne měřit na poslední
-  zakázce, dlouhý stisk nabídne výběr.
-- **Otočný knoflík vpravo dole**: hledání a skok. Otáčením projíždím zakázky
-  a klienty, stisknutím otevřu.
-
-Knoflík je zároveň největší ozdoba přístroje a nejrychlejší cesta kamkoliv.
+Logo na medailonu je stejná značka jako na dsak.tech. Je vertikálně
+symetrická, takže na kruhový terč sedí bez úprav.
 
 ## Co je na tom nové
 

@@ -132,9 +132,11 @@ chová.
 
 | Komponenta | Vypadá jako | Chování |
 | --- | --- | --- |
+| **Lišta** | čelní deska s ovládáním | Dole, na všech obrazovkách, čtyři sloty a medailon uprostřed |
+| **Medailon** | terč s vroubkovaným prstencem | Hlavní tlačítko s logem. Stisk nabídka, podržení zápis, otočení skok |
 | **Tlačítko** | gumové tlačítko v panelu | Stisk zapustí o 2 body, stín se změní na EIN, krátká haptika |
 | **Páčka** | kovová přepínací páčka | Táhne se, cvakne, drží v poloze. Nahradí systémový přepínač |
-| **Knoflík** | vroubkovaný otočný knoflík | Otáčí se prstem, po zubech haptika, hodí se na hodnoty i na hledání |
+| **Knoflík** | vroubkovaný otočný knoflík | Otáčí se prstem, po zubech haptika, na nastavování hodnot |
 | **Šoupátko** | posuvník s rýhovanou hlavou | Pro rozsahy, s hmatnou stupnicí |
 | **Klapkové počítadlo** | cedule na nádraží | Peníze a velká čísla, překlápí se po číslicích |
 | **Budík** | ciferník s ručičkou pod sklem | Tři na panelu, ručička má setrvačnost a mírně přejede |
@@ -148,6 +150,21 @@ chová.
 Sklopná krytka je hezký příklad, jak metafora řeší reálný problém: smazání
 zakázky se nepotvrzuje dialogem, ale odklopením krytky a stiskem spínače pod
 ní. Rychlejší než dialog a omylem se to nestane.
+
+**Medailon** je pohledově nejdůležitější prvek celé appky, takže má vlastní
+pravidla:
+
+- Průměr 64 bodů, prstenec 9 bodů, logo 22 bodů. Sedí v kruhovém lůžku
+  o průměru 74 bodů, které je do lišty zapuštěné (EIN).
+- Vystupuje 18 bodů nad horní hranu lišty. Je to jediný prvek v appce, který
+  přesahuje přes hranu jiného prvku, a proto působí jako skutečná součástka.
+- Prstenec je jediné místo s vroubkováním jemnějším než 3 stupně. Při
+  zmenšení pod 48 bodů (widget, Watch) se vroubkování vypouští, jinak
+  se slije do šedé.
+- Logo je vždy plná černá nebo plná bílá podle skinu, nikdy šedá, nikdy
+  s vlastním stínem. Rytina se dělá lůžkem kolem loga, ne stínem pod ním.
+- Otáčení prstence při běžících stopkách je pomalé, jedna otáčka za zhruba
+  půl minuty. Rychlejší už je atrakce.
 
 ---
 
@@ -195,6 +212,7 @@ Haptika je zapnutá vždycky, zvuk je volitelný a defaultně vypnutý.
 | Stisk tlačítka | lehká | tiché cvaknutí gumy |
 | Přehození páčky | tvrdá | kovové cvaknutí |
 | Otáčení knoflíku | jemná po krocích | tikot |
+| Stisk medailonu | střední, s dozvukem | dutší cvak kovu |
 | Překlopení počítadla | žádná | klapnutí cedule |
 | Start stopek | dvojitá | cvak mechaniky |
 | Chyba | dvojitá tvrdá | žádný |
@@ -261,16 +279,38 @@ ne tím, že je bohatě zdobený.
 
 ---
 
+## Logo
+
+Značka z dsak.tech, tedy `assets/logo.png` na webu a `preview/logo.png`
+v tomhle repozitáři. Je vertikálně symetrická, takže na kruhový medailon sedí
+bez úprav a bez optického dorovnávání.
+
+Jak se používá:
+
+- Vždy jako **maska**, ne jako obrázek. Plocha se obarví aktuální barvou tuše,
+  takže jedna značka funguje ve světlém i tmavém skinu.
+- Nikdy se nedeformuje, nerotuje, nedostává vlastní stín ani obrys.
+- Kolem loga je volné pole minimálně poloviny jeho šířky. V medailonu to
+  vychází přesně na zapuštěnou plochu terče.
+
+Jedna praktická věc: **značka existuje jen jako PNG.** Na medailon v 3x
+rozlišení to stačí, ale na ikonu aplikace a na velký terč je potřeba vektor.
+Buď překreslit do SVG, nebo vytáhnout z původního zdroje, jestli existuje.
+Je to malá práce, ale musí být hotová dřív, než vznikne ikona.
+
+---
+
 ## Ikona aplikace
 
-Černá eloxovaná destička, na ní bílá rytina: jednoduchý znak ponku, tedy
-vodorovná deska a dvě nohy, nebo monogram. Jeden odlesk zleva nahoře.
-Ve světlé variantě obráceně. Žádný text, žádný přechod přes celou plochu.
+Černá eloxovaná destička, na ní bílá rytina loga. Jeden odlesk zleva nahoře,
+ve světlé variantě obráceně. Žádný text, žádný přechod přes celou plochu.
+Ikona je vlastně medailon z lišty, jen bez vroubkovaného prstence.
 
 ---
 
 ## Co se přebírá z webu dsak.tech
 
+- Logo, jako maska na medailonu a na ikoně.
 - Systém stínů z neumorfismu, zbavený modrého nádechu (viz `--neu-out`,
   `--neu-in` v `style.css`).
 - Úhel přechodu 145 stupňů.
