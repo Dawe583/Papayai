@@ -116,6 +116,8 @@ public struct PonkLogo: View {
 /// Náhradní značka, než bude logo jako vektor. Svisle symetrická,
 /// aby na kruhový terč sedla bez optického dorovnávání.
 public struct PonkLogoPlaceholder: View {
+    @Environment(\.ponkSkin) private var skin
+
     public init() {}
 
     public var body: some View {
@@ -129,7 +131,7 @@ public struct PonkLogoPlaceholder: View {
                 path.addLine(to: CGPoint(x: 0, y: h / 2))
                 path.closeSubpath()
             }
-            .fill(Color.primary)
+            .fill(skin.ink)
         }
     }
 }
@@ -236,9 +238,21 @@ struct PonkMedallionBody<Label: View>: View {
     let diameter: CGFloat
     let isRunning: Bool
     let isPressed: Bool
-    @ViewBuilder var label: Label
+    let label: Label
 
     @State private var ringAngle: Double = 0
+
+    init(
+        diameter: CGFloat,
+        isRunning: Bool,
+        isPressed: Bool,
+        @ViewBuilder label: () -> Label
+    ) {
+        self.diameter = diameter
+        self.isRunning = isRunning
+        self.isPressed = isPressed
+        self.label = label()
+    }
 
     private var faceDiameter: CGFloat { diameter * PonkMedallionMetrics.faceRatio }
     private var ringWidth: CGFloat { diameter * PonkMedallionMetrics.ringRatio }
@@ -253,6 +267,7 @@ struct PonkMedallionBody<Label: View>: View {
             // Vroubkovaný prstenec. Pod 48 body se vypouští.
             if showsKnurl {
                 PonkKnurledRing(color: skin.hi, ringWidth: ringWidth)
+                    .frame(width: diameter, height: diameter)
                     .rotationEffect(.degrees(ringAngle))
             }
 

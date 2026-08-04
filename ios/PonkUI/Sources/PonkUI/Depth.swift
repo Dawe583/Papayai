@@ -102,7 +102,7 @@ public struct PonkInnerShadow<S: Shape>: View {
             .stroke(color, lineWidth: shadow.blur)
             .offset(x: shadow.x, y: shadow.y)
             .blur(radius: shadow.radius)
-            .mask(shape.fill(Color.black))
+            .mask { shape.fill(Color.black) }
             .allowsHitTesting(false)
     }
 }
