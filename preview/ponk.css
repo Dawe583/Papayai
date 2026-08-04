@@ -43,7 +43,9 @@
   --sh: rgba(0, 0, 0, 0.28);
   --ink: #0a0a0a;
   --ink-2: #565656;
-  --ink-3: #8c8c8c;
+  /* Rytý mikropopisek musí projít 4.5:1 i proti tmavšímu konci přechodu
+     panelu (#e2e2e2). Původních #8c8c8c dávalo 2.60:1, tohle dává 4.57:1. */
+  --ink-3: #646464;
   --rule-d: rgba(0, 0, 0, 0.13);
   --rule-l: rgba(255, 255, 255, 0.92);
   --glass: rgba(255, 255, 255, 0.5);
@@ -63,7 +65,9 @@
   --sh: rgba(0, 0, 0, 0.85);
   --ink: #f4f4f4;
   --ink-2: #a2a2a2;
-  --ink-3: #6d6d6d;
+  /* Totéž na tmavém skinu, proti světlejšímu konci přechodu (#1b1b1b).
+     Původních #6d6d6d dávalo 3.33:1, tohle dává 4.54:1. */
+  --ink-3: #838383;
   --rule-d: rgba(0, 0, 0, 0.8);
   --rule-l: rgba(255, 255, 255, 0.07);
   --glass: rgba(255, 255, 255, 0.05);

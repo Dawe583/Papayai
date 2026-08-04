@@ -2,9 +2,11 @@
      Seznam je rytý, jediný vystouplý předmět je plné tlačítko dole. -->
 <style>
   /* Řádek tlačítek. Systém má .center jen pro text. */
-  .s-hromadka .mid { display: flex; align-items: center; justify-content: center; gap: var(--s2); }
+  .s-hromadka .mid { display: flex; align-items: center; justify-content: space-between; }
+  /* Popisek tlačítka se nesmí zalomit, radši je krátký. */
+  .s-hromadka .pill { white-space: nowrap; }
   /* Ghost nemá plochu, tak nepotřebuje ani odsazení. Bez něj se dvojice
-     vejde na šířku displeje a nemusím zkracovat popisky. */
+     vejde na šířku displeje a text drží na okraji sloupce. */
   .s-hromadka .pill.ghost { padding-left: 0; padding-right: 0; }
 </style>
 <div class="phone">
@@ -32,8 +34,8 @@
         </div>
         <div class="item">
           <div>
-            <div class="txt">Nabídku poslat v pátek</div>
-            <div class="sub">vypadá to na 024 MedicalStore</div>
+            <div class="txt">Ozvat se v pátek</div>
+            <div class="sub">vypadá to na 026 Ergosenc</div>
           </div>
           <span class="side sub">před 4 h</span>
         </div>

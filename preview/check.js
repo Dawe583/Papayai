@@ -76,10 +76,16 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
       return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
     };
     const pomer = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-    const skiny = {
-      Den: { panel: ['#f4f4f4', '#e2e2e2'], ink: ['#0a0a0a', '#565656', '#8c8c8c'] },
-      Noc: { panel: ['#1b1b1b', '#070707'], ink: ['#f4f4f4', '#a2a2a2', '#6d6d6d'] },
+    // Hodnoty se čtou z živé stránky, ať tabulka nezastará proti ponk.css.
+    const cti = skin => {
+      document.body.className = skin;
+      const s = getComputedStyle(document.body);
+      const v = n => s.getPropertyValue(n).trim();
+      return { panel: [v('--panel-a'), v('--panel-b')], ink: [v('--ink'), v('--ink-2'), v('--ink-3')] };
     };
+    const puvodni = document.body.className;
+    const skiny = { Den: cti('skin-den'), Noc: cti('skin-noc') };
+    document.body.className = puvodni;
     const out = [];
     for (const [jm, s] of Object.entries(skiny))
       s.ink.forEach((i, n) => {

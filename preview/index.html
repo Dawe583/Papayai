@@ -51,7 +51,9 @@
   --sh: rgba(0, 0, 0, 0.28);
   --ink: #0a0a0a;
   --ink-2: #565656;
-  --ink-3: #8c8c8c;
+  /* Rytý mikropopisek musí projít 4.5:1 i proti tmavšímu konci přechodu
+     panelu (#e2e2e2). Původních #8c8c8c dávalo 2.60:1, tohle dává 4.57:1. */
+  --ink-3: #646464;
   --rule-d: rgba(0, 0, 0, 0.13);
   --rule-l: rgba(255, 255, 255, 0.92);
   --glass: rgba(255, 255, 255, 0.5);
@@ -71,7 +73,9 @@
   --sh: rgba(0, 0, 0, 0.85);
   --ink: #f4f4f4;
   --ink-2: #a2a2a2;
-  --ink-3: #6d6d6d;
+  /* Totéž na tmavém skinu, proti světlejšímu konci přechodu (#1b1b1b).
+     Původních #6d6d6d dávalo 3.33:1, tohle dává 4.54:1. */
+  --ink-3: #838383;
   --rule-d: rgba(0, 0, 0, 0.8);
   --rule-l: rgba(255, 255, 255, 0.07);
   --glass: rgba(255, 255, 255, 0.05);
@@ -838,7 +842,6 @@ body::after {
     padding: 0;
     background: none;
     cursor: pointer;
-    color: var(--ink);
     display: grid;
     justify-items: center;
     gap: var(--s1);
@@ -905,7 +908,6 @@ body::after {
         <button class="mod">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
-            <i class="wait">3</i>
           </span>
           <span class="lbl">Diktafon</span>
         </button>
@@ -1695,9 +1697,11 @@ body::after {
      Seznam je rytý, jediný vystouplý předmět je plné tlačítko dole. -->
 <style>
   /* Řádek tlačítek. Systém má .center jen pro text. */
-  .s-hromadka .mid { display: flex; align-items: center; justify-content: center; gap: var(--s2); }
+  .s-hromadka .mid { display: flex; align-items: center; justify-content: space-between; }
+  /* Popisek tlačítka se nesmí zalomit, radši je krátký. */
+  .s-hromadka .pill { white-space: nowrap; }
   /* Ghost nemá plochu, tak nepotřebuje ani odsazení. Bez něj se dvojice
-     vejde na šířku displeje a nemusím zkracovat popisky. */
+     vejde na šířku displeje a text drží na okraji sloupce. */
   .s-hromadka .pill.ghost { padding-left: 0; padding-right: 0; }
 </style>
 <div class="phone">
@@ -1725,8 +1729,8 @@ body::after {
         </div>
         <div class="item">
           <div>
-            <div class="txt">Nabídku poslat v pátek</div>
-            <div class="sub">vypadá to na 024 MedicalStore</div>
+            <div class="txt">Ozvat se v pátek</div>
+            <div class="sub">vypadá to na 026 Ergosenc</div>
           </div>
           <span class="side sub">před 4 h</span>
         </div>
@@ -1876,12 +1880,9 @@ body::after {
 <!-- Nastavení. Přepínače a hodnoty leží přímo na panelu, řádky dělí vlasová linka.
      Skupiny drží pohromadě mikropopisek a mezera, ne karta. -->
 <style>
-  /* Páčka je vysoká, řádek ji musí srovnat na střed, ne na účaří. */
+  /* Jediné vlastní pravidlo: páčka je vysoká 28 bodů a řádek ji musí srovnat
+     na střed, ne na účaří. Rozestupy řádků si nechává ponk.css. */
   .s-nastaveni .list > .row { align-items: center; }
-  /* Páčka si sama nese 28 bodů výšky, řádek proto stačí vypodložit nejmenší
-     mezerou ze škály. Vzduch se šetří na odstup skupin, tam je potřebnější. */
-  .s-nastaveni .list.tight > .row { padding: var(--s1) 0; }
-  .s-nastaveni .fine { font-size: 11px; line-height: 1.6; color: var(--ink-3); }
 </style>
 
 <div class="phone">
@@ -1899,10 +1900,7 @@ body::after {
         <div class="list tight">
           <div class="row">
             <span class="k">Skin</span>
-            <span class="hstack">
-              <span class="v muted">Noc</span>
-              <button class="lever on" aria-label="Skin Noc"></button>
-            </span>
+            <span class="v">Podle systému</span>
           </div>
           <div class="row">
             <span class="k">Zámek Face ID</span>
@@ -1916,14 +1914,10 @@ body::after {
             <span class="k">Plochý režim</span>
             <button class="lever" aria-label="Plochý režim"></button>
           </div>
-          <div class="row">
-            <span class="k">Lišta</span>
-            <span class="v">Ponk, Čas, Kasa, Zápis</span>
-          </div>
         </div>
       </div>
 
-      <div class="pair mt4">
+      <div class="pair mt5">
         <span class="lbl">Sazby</span>
         <div class="list tight">
           <div class="row">
@@ -1937,10 +1931,7 @@ body::after {
         </div>
       </div>
 
-      <div class="fine mt3">
-        <div>Ponk 1.0, sestavení 84</div>
-        <div>Data jen v telefonu a v iCloudu.</div>
-      </div>
+      <span class="lbl mt4">Ponk 1.0, sestavení 84</span>
 
     </div>
 
