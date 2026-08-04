@@ -1,13 +1,15 @@
 <!-- Hromádka nezařazených. Co appka posbírala a zatím neví, kam to patří.
-     Seznam je rytý, jediný vystouplý předmět je plné tlačítko dole. -->
+     Seznam je rytý, jediný vystouplý předmět je plné tlačítko dole.
+     Tlačítka stojí pod sebou na střed. Vedle sebe se nevejdou, oba popisky
+     jsou dlouhé a stín plného tlačítka by lezl do ghostu.
+     Vedlejší úkon stojí před hlavním, stejně jako na Stopkách stojí vlevo od
+     něj. Plné tlačítko tak zůstane ve stejné výšce jako na ostatních
+     obrazovkách, tedy hned nad lištou. -->
 <style>
-  /* Řádek tlačítek. Systém má .center jen pro text. */
-  .s-hromadka .mid { display: flex; align-items: center; justify-content: space-between; }
-  /* Popisek tlačítka se nesmí zalomit, radši je krátký. */
-  .s-hromadka .pill { white-space: nowrap; }
-  /* Ghost nemá plochu, tak nepotřebuje ani odsazení. Bez něj se dvojice
-     vejde na šířku displeje a text drží na okraji sloupce. */
-  .s-hromadka .pill.ghost { padding-left: 0; padding-right: 0; }
+  /* Stejné pravidlo jako na Zakázkách. Hlavička se rovná podle popisku,
+     aby první řádek začínal ve stejné výšce jako na ostatních obrazovkách. */
+  .s-hromadka .head-line { align-items: flex-start; }
+  .s-hromadka .head-line .num { line-height: 1; }
 </style>
 <div class="phone">
   <div class="screen s-hromadka">
@@ -24,7 +26,7 @@
         <span class="num">3</span>
       </div>
 
-      <div class="mt3">
+      <div class="list mt4">
         <div class="item">
           <div>
             <div class="txt">Scoring do pipeline</div>
@@ -48,9 +50,12 @@
         </div>
       </div>
 
-      <div class="mid mt6">
+      <div class="center mt5">
+        <button class="pill ghost">Projít po jednom</button>
+      </div>
+
+      <div class="center mt2">
         <button class="pill solid">Potvrdit vše</button>
-        <button class="pill ghost">Po jednom</button>
       </div>
 
     </div>
@@ -71,7 +76,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
           <span class="nm">Kasa</span>
         </button>
-        <button class="slot on">
+        <button class="slot on" aria-current="page">
           <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
           <span class="nm">Zápis</span>
         </button>

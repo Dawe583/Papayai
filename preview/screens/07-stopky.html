@@ -1,11 +1,20 @@
 <!-- Stopky. Běžící měření času nad zakázkou.
-     Jediný přístroj obrazovky je ciferník, zbytek je rytina a vzduch. -->
+     Jediný vystouplý předmět je ciferník, zbytek je rytina a vzduch.
+     Tlačítka proto leží naplocho na panelu, nezvedají se z něj.
+     Nahoře stojí popisek modulu ve stejné výšce jako na ostatních obrazovkách.
+     Dvojice tlačítek stojí vedle sebe, oba popisky jsou krátké a vejdou se. -->
 <style>
-  /* Vystředění přístroje a řádku tlačítek, systém má .center jen pro text. */
-  .s-stopky .mid { display: flex; justify-content: center; gap: 14px; }
-  /* Ciferník o kousek menší než .instrument. Se dvěma tlačítky by se
-     obrazovka jinak nevešla do rozpočtu vystouplých ploch. */
+  /* Vystředění předmětu a řádku tlačítek, systém má .center jen pro text. */
+  .s-stopky .mid { display: flex; justify-content: center; gap: var(--s3); }
+  /* Ghost nemá plochu, tak nepotřebuje ani odsazení. Stejné pravidlo jako
+     na Hromádce. Bez něj se dvojice tlačítek opticky vysune doprava. */
+  .s-stopky .pill.ghost { padding-left: 0; padding-right: 0; }
+  /* Ciferník o kousek menší než .instrument, aby vedle něj zbylo místo
+     na vzduch i na dvojici tlačítek. */
   .s-stopky .instrument { width: 158px; height: 158px; }
+  /* Přístrojem obrazovky je ciferník, tak se tlačítko nesmí zvedat taky.
+     Plná plocha zůstává, jen se z panelu nevystupuje. */
+  .s-stopky .pill.solid { box-shadow: none; }
 </style>
 <div class="phone">
   <div class="screen s-stopky">
@@ -16,6 +25,8 @@
     </div>
 
     <div class="stage">
+
+      <span class="lbl mt3">Stopky</span>
 
       <div class="mid mt4">
         <div class="instrument">
@@ -43,14 +54,15 @@
         </div>
       </div>
 
-      <div class="center mt5">
-        <div class="hero sm tab">02:14:07</div>
-        <div class="txt dim mt2">Galochrom, stavba</div>
-        <div class="txt muted">1 200 Kč/h, 2 680 Kč</div>
+      <div class="pair center mt4">
+        <span class="lbl">Galochrom, stavba</span>
+        <div class="hero sm">02:14:07</div>
       </div>
 
-      <div class="mid mt6">
-        <button class="pill">Přepnout</button>
+      <div class="txt muted center mt2">1 200 Kč/h, zatím 2 680 Kč</div>
+
+      <div class="mid mt5">
+        <button class="pill ghost">Přepnout</button>
         <button class="pill solid">Stop</button>
       </div>
 
@@ -63,7 +75,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
           <span class="nm">Ponk</span>
         </button>
-        <button class="slot on">
+        <button class="slot on" aria-current="page">
           <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
           <span class="nm">Čas</span>
         </button>

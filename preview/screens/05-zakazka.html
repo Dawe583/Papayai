@@ -1,5 +1,9 @@
 <!-- Detail zakázky 023. Všechno leží přímo na panelu.
      Hierarchii nese titulek, fázový pásek a ryté linky, ne krabičky.
+     Titulek je jen klient, aby se vešel na jeden řádek. Popis a fáze nese
+     mikropopisek nad páskem, stejně jako podřádek v seznamu zakázek.
+     Titulek a pásek jsou jedna skupina, drží je mezera mt2. Sekce se dělí mt4.
+     Fáze stavba je pátá z osmi, proto čtyři .done a pátá .now.
      Dole je schválně hodně prázdna, další krok tam stojí sám. -->
 <div class="phone">
   <div class="screen s-zakazka">
@@ -16,24 +20,27 @@
         <span class="lbl">Zakázka 023</span>
       </button>
 
-      <div class="title mt4">Galochrom,<br>akviziční pipeline</div>
+      <div class="title mt4">Galochrom</div>
 
-      <div class="phases mt2">
-        <i class="done"></i>
-        <i class="done"></i>
-        <i class="done"></i>
-        <i class="done"></i>
-        <i class="done"></i>
-        <i class="now"></i>
-        <i></i>
-        <i></i>
+      <div class="pair mt2">
+        <span class="lbl">Akviziční pipeline, stavba</span>
+        <div class="phases">
+          <i class="done"></i>
+          <i class="done"></i>
+          <i class="done"></i>
+          <i class="done"></i>
+          <i class="now"></i>
+          <i></i>
+          <i></i>
+          <i></i>
+        </div>
       </div>
 
-      <div class="rule bleed mt3"></div>
+      <div class="rule bleed mt4"></div>
 
       <div class="list tight">
         <div class="row">
-          <span class="k">Doplatek</span>
+          <span class="k">Zaplaceno</span>
           <span class="v">43 000 z 86 000 Kč</span>
         </div>
         <div class="row">
@@ -45,7 +52,7 @@
           <span class="v">38,5 z 60</span>
         </div>
         <div class="row">
-          <span class="k">Reálná sazba</span>
+          <span class="k">Sazba v plánu</span>
           <span class="v">1 433 Kč/h</span>
         </div>
       </div>
@@ -60,7 +67,7 @@
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot on">
+        <button class="slot on" aria-current="page">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
           <span class="nm">Ponk</span>
         </button>

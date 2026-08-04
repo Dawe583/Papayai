@@ -318,7 +318,10 @@ def main() -> int:
     out = PREVIEW / "index.html"
     out.write_text(html, encoding="utf-8")
 
-    pomlcky = [c for c in "‐‑‒–—―−" if c in html]
+    # Znaky se skládají z kódů schválně, ať soubor sám neobsahuje pomlčku
+    # a nespouštěl planý poplach při kontrole celého repozitáře.
+    zakazane = [chr(c) for c in (0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2015, 0x2212)]
+    pomlcky = [c for c in zakazane if c in html]
     print("hotovo: %s, %d znaků" % (out, len(html)))
     print("obrazovek: %d" % sum(len(s[2]) for s in SEKCE))
     if chybi:

@@ -1,5 +1,13 @@
 <!-- Seznam zakázek. Modul Ponk, tedy rozdělaná práce.
-     Řádky leží přímo na panelu, dělí je jen vlasová linka. Žádná karta na položku. -->
+     Řádky leží přímo na panelu, dělí je jen vlasová linka. Žádná karta na položku.
+     Zápis položky je stejný jako v Hledání: číslo a klient nahoře, popis a fáze v podřádku. -->
+<style>
+  /* Hlavička obrazovky: popisek vlevo, součet vpravo. Řádek se rovná podle
+     horní hrany, ne na střed, aby popisek začínal ve stejné výšce jako
+     první řádek na ostatních obrazovkách. Číslo si vysoké účaří nebere. */
+  .s-zakazky .head-line { align-items: flex-start; }
+  .s-zakazky .head-line .num { line-height: 1; }
+</style>
 <div class="phone">
   <div class="screen s-zakazky">
     <i class="notch"></i>
@@ -11,53 +19,49 @@
     <div class="stage">
 
       <div class="head-line mt3">
-        <span class="lbl">Ponk</span>
-        <span class="lbl">5 zakázek</span>
+        <span class="lbl">Nasmlouváno</span>
+        <span class="num tab">174 000 Kč</span>
       </div>
 
-      <div class="txt dim tab mt1">Nasmlouváno 174 000 Kč</div>
+      <div class="rule bleed mt4"></div>
 
-      <div class="rule bleed mt2"></div>
-
-      <div>
+      <div class="list">
         <div class="item">
           <div>
-            <div class="txt">Galochrom, pipeline</div>
-            <div class="sub">Stavba, za 12 dní</div>
+            <div class="txt">023 Galochrom</div>
+            <div class="sub">Akviziční pipeline, stavba</div>
           </div>
           <span class="side txt tab">86 000</span>
         </div>
 
         <div class="item">
           <div>
-            <div class="txt">MedicalStore, akvizice</div>
-            <div class="sub">Nabídka</div>
+            <div class="txt">024 MedicalStore</div>
+            <div class="sub">AI akvizice, nabídka</div>
           </div>
           <span class="side txt tab">64 000</span>
         </div>
 
         <div class="item">
           <div>
-            <div class="txt">Ippa Caffe, web</div>
-            <div class="sub">Hovor</div>
+            <div class="txt">025 Ippa Caffe</div>
+            <div class="sub">Web, hovor</div>
           </div>
           <span class="side txt tab">24 000</span>
         </div>
 
         <div class="item muted">
           <div>
-            <div class="txt">Autoservis Topinka</div>
+            <div class="txt">019 Autoservis Topinka</div>
             <div class="sub">Web, péče</div>
           </div>
-          <span class="side txt">Doplaceno</span>
         </div>
 
-        <div class="item">
+        <div class="item muted">
           <div>
-            <div class="txt">Ergosenc</div>
+            <div class="txt">026 Ergosenc</div>
             <div class="sub">Poptávka</div>
           </div>
-          <span class="side txt muted">Bez ceny</span>
         </div>
       </div>
 
@@ -66,7 +70,7 @@
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot on">
+        <button class="slot on" aria-current="page">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
           <span class="nm">Ponk</span>
         </button>

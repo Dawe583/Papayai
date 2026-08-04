@@ -14,9 +14,10 @@
     transform: translateY(2px);
   }
 
-  /* Průběh zvuku, řada rytých svislých čárek. Bez pozadí a bez stínu. */
+  /* Průběh zvuku, řada rytých svislých čárek. Bez pozadí a bez stínu.
+     Barva je systémový šedý token, ne inkoust se sníženou průhledností. */
   .s-zapis .wave { display: flex; align-items: center; justify-content: space-between; height: 30px; }
-  .s-zapis .wave i { width: 2px; height: 5px; border-radius: 1px; background: var(--ink); opacity: 0.68; }
+  .s-zapis .wave i { width: 2px; height: 5px; border-radius: 1px; background: var(--ink-2); }
   .s-zapis .wave i:nth-child(2n) { height: 10px; }
   .s-zapis .wave i:nth-child(3n) { height: 18px; }
   .s-zapis .wave i:nth-child(5n) { height: 8px; }
@@ -35,7 +36,7 @@
 
       <div class="pair center push">
         <span class="lbl">Nahrávám</span>
-        <div class="hero tab">00:12</div>
+        <div class="hero">00:12</div>
       </div>
 
       <div class="wave mt4">
@@ -47,15 +48,13 @@
       </div>
 
       <div class="mid push">
-        <button class="medallion static" aria-label="Držím zápis">
+        <button class="medallion static running" aria-label="Držím zápis">
           <i class="ring"></i>
           <i class="face"><i class="logo"></i></i>
         </button>
       </div>
 
-      <div class="center mt3">
-        <span class="txt muted">pusť a uloží se</span>
-      </div>
+      <div class="txt muted center mt3">Pusť a uloží se</div>
 
     </div>
 

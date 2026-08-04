@@ -116,10 +116,10 @@ Rozvržení je symetrické, čtyři moduly a medailon uprostřed:
   jsou čtyři, dva a dva. Symetrie je součástí designu, ne náhoda.
 - **Aktivní modul** má pod ikonou drobnou tečku. Jediné, co se v liště mění.
 
-Zbytek navigace je **hlavní nabídka**: mřížka gravírovaných dlaždic pod
-medailonem, každá je fyzické tlačítko. Ťuknutím se modul vysune přes celý
-displej, gestem dolů zajede zpátky. Panel mřížku nemá, ten drží čísla
-a dnešek.
+Zbytek navigace je **hlavní nabídka**: dva sloupce modulů pod medailonem.
+Každý modul je rytá ikona a pod ní popisek, žádná dlaždice a žádný rámeček,
+jen vzduch mezi nimi. Ťuknutím se modul vysune přes celý displej, gestem dolů
+zajede zpátky. Panel nabídku nemá, ten drží čísla a dnešek.
 
 Logo na medailonu je stejná značka jako na dsak.tech. Je vertikálně
 symetrická, takže na kruhový terč sedí bez úprav.

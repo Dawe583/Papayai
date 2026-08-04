@@ -48,6 +48,9 @@
   --ink-3: #646464;
   --rule-d: rgba(0, 0, 0, 0.13);
   --rule-l: rgba(255, 255, 255, 0.92);
+  /* Nepopsaná dráha ukazatele. Vlasová linka na to nestačí, musí projít
+     3:1 jako netextový prvek, jinak není poznat, kde ukazatel končí. */
+  --track: #888888;
   --glass: rgba(255, 255, 255, 0.5);
   --engrave: 0 1px 0 rgba(255, 255, 255, 0.9);
   --page: #ececec;
@@ -70,6 +73,7 @@
   --ink-3: #838383;
   --rule-d: rgba(0, 0, 0, 0.8);
   --rule-l: rgba(255, 255, 255, 0.07);
+  --track: #626262;
   --glass: rgba(255, 255, 255, 0.05);
   --engrave: 0 -1px 0 rgba(0, 0, 0, 0.9);
   --page: #0b0b0b;
@@ -304,7 +308,7 @@ body::after {
 }
 .pill:active { box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi); transform: translateY(2px); }
 .pill.solid { background: var(--ink); color: var(--page); }
-.pill.ghost { background: none; box-shadow: none; color: var(--ink-2); }
+.pill.ghost { background: none; box-shadow: inset 0 0 0 1px var(--ink-3); color: var(--ink-2); }
 .pill.wide { width: 100%; }
 
 /* ===== Páčka ===== */
@@ -320,19 +324,27 @@ body::after {
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
   box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi);
 }
+/* Knoflík páčky. Nese značku O a I, aby stav držel i tvarem, ne jen polohou.
+   Obrys je tam kvůli netextovému kontrastu, samotná hloubka dává 1.19:1. */
 .lever::after {
-  content: "";
+  content: "O";
   position: absolute;
   top: 3px;
   left: 3px;
   width: 22px;
   height: 22px;
   border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink-3);
   background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
-  box-shadow: -2px -2px 5px var(--hi), 3px 4px 8px var(--sh);
+  box-shadow: -2px -2px 5px var(--hi), 3px 4px 8px var(--sh), 0 0 0 1px var(--ink-3);
   transition: transform 0.32s var(--ease);
 }
-.lever.on::after { transform: translateX(24px); }
+.lever.on::after { content: "I"; transform: translateX(24px); }
 
 /* ===== Vroubkovaný knoflík ===== */
 .knob {
@@ -438,7 +450,7 @@ body::after {
    FÁZOVÝ PÁSEK
    ============================================================ */
 .phases { display: flex; gap: 5px; }
-.phases i { flex: 1; height: 3px; border-radius: 999px; background: var(--rule-d); box-shadow: 0 1px 0 var(--rule-l); }
+.phases i { flex: 1; height: 3px; border-radius: 999px; background: var(--track); }
 .phases i.done { background: var(--ink); box-shadow: none; }
 .phases i.now { background: var(--ink); box-shadow: none; animation: pulse 2.6s var(--ease) infinite; }
 
@@ -563,12 +575,13 @@ body::after {
   font-size: 14px;
   color: var(--ink-3);
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
-  box-shadow: inset 4px 4px 9px var(--sh), inset -4px -4px 9px var(--hi);
+  box-shadow: inset 4px 4px 9px var(--sh), inset -4px -4px 9px var(--hi), inset 0 0 0 1px var(--ink-3);
 }
 
 /* Sloupečkový graf z rytých čar, bez pozadí */
 .bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 7px; height: 84px; }
 .bars .bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; height: 100%; }
-.bars .bar i { width: 100%; border-radius: 3px 3px 0 0; background: linear-gradient(145deg, var(--surf-a), var(--surf-b)); box-shadow: -2px -2px 5px var(--hi), 2px 3px 7px var(--sh); }
+.bars .bar i { width: 100%; border-radius: 3px 3px 0 0; background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: -2px -2px 5px var(--hi), 2px 3px 7px var(--sh), inset 0 0 0 1px var(--ink-3); }
 .bars .bar.hi i { background: var(--ink); box-shadow: none; }
 .bars .bar span { font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }

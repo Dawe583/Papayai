@@ -1,6 +1,8 @@
 <!-- Hledání. Otevře se otočením medailonu.
      Nahoře zapuštěná drážka s dotazem, pod ní tři skupiny nálezů.
-     Skupiny dělí mezera a mikropopisek, žádný rámeček. Nic nevystupuje. -->
+     Skupiny dělí mezera a mikropopisek, žádný rámeček. Nic nevystupuje.
+     Řádek v KLIENTI ukazuje součet za klienta, tedy počet zakázek a odpracované
+     hodiny. Cenu neopisuje, ta už stojí o kus výš u zakázky. -->
 <style>
   /* Jediné vlastní pravidlo. V drážce je napsaný dotaz, ne výzva k psaní,
      takže musí být inkoustový. Ve výchozí šedé by v Noci skoro zmizel. */
@@ -19,7 +21,7 @@
       <div class="groove mt3">Galochrom</div>
 
       <span class="lbl mt4">Zakázky</span>
-      <div>
+      <div class="list">
         <div class="item">
           <div>
             <div class="txt">023 Galochrom</div>
@@ -30,17 +32,17 @@
       </div>
 
       <span class="lbl mt4">Klienti</span>
-      <div>
+      <div class="list">
         <div class="item">
           <div>
             <div class="txt">Galochrom</div>
-            <div class="sub">1 zakázka, 86 000 Kč</div>
+            <div class="sub">1 zakázka, 38,5 hodiny</div>
           </div>
         </div>
       </div>
 
       <span class="lbl mt4">Zápisy</span>
-      <div>
+      <div class="list">
         <div class="item">
           <div>
             <div class="txt">Rozsah pipeline</div>

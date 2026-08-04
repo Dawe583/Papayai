@@ -1,6 +1,9 @@
-<!-- Nová zakázka. Formulář není sloupec krabiček.
-     Každé pole je rytý mikropopisek a pod ním hodnota, řádky dělí vlasová linka.
-     Jediný vystouplý předmět na obrazovce je tlačítko Založit. -->
+<!-- Nová zakázka. Formulář není sloupec krabiček ani tabulka.
+     Každé pole je rytý mikropopisek a pod ním hodnota, pole dělí jen vzduch.
+     Každé pole je samostatná sekce, proto je mezi nimi mt4, uvnitř pole 10 bodů.
+     Klient s Typem a Odhad hodin s Termínem stojí vedle sebe, aby se šest
+     hodnot vešlo na plochu bez stlačování rozestupů.
+     Jediný vystouplý předmět na obrazovce je tlačítko Založit, stojí samo dole. -->
 <div class="phone">
   <div class="screen s-nova">
     <i class="notch"></i>
@@ -16,55 +19,48 @@
         <span class="lbl">Nová zakázka</span>
       </button>
 
-      <div class="rule bleed mt2"></div>
-
-      <div>
-        <div class="item">
-          <div>
-            <span class="lbl">Klient</span>
-            <div class="txt mt1">Galochrom</div>
-          </div>
-          <div class="side">
-            <span class="lbl">Typ</span>
-            <div class="txt mt1">Automatizace</div>
-          </div>
+      <div class="hstack between mt4">
+        <div class="pair">
+          <span class="lbl">Klient</span>
+          <div class="txt">Galochrom</div>
         </div>
-
-        <div class="item">
-          <div>
-            <span class="lbl">Co to je</span>
-            <div class="txt mt1">Akviziční pipeline</div>
-          </div>
-        </div>
-
-        <div class="item">
-          <div>
-            <span class="lbl">Cena</span>
-            <div class="txt mt1">Pevná, 86 000 Kč</div>
-            <div class="sub">Podobné vyšly na 52 až 71 hodin</div>
-          </div>
-        </div>
-
-        <div class="item">
-          <div>
-            <span class="lbl">Odhad hodin</span>
-            <div class="txt mt1 tab">60</div>
-          </div>
-          <div class="side">
-            <span class="lbl">Termín</span>
-            <div class="txt mt1">16. srpna</div>
-          </div>
+        <div class="pair right">
+          <span class="lbl">Typ</span>
+          <div class="txt">Automatizace</div>
         </div>
       </div>
 
-      <button class="pill wide mt4">Založit</button>
+      <div class="pair mt4">
+        <span class="lbl">Co to je</span>
+        <div class="txt">Akviziční pipeline</div>
+      </div>
+
+      <div class="pair mt4">
+        <span class="lbl">Cena</span>
+        <div class="txt">Pevná, 86 000 Kč</div>
+      </div>
+
+      <div class="hstack between mt4">
+        <div class="pair">
+          <span class="lbl">Odhad hodin</span>
+          <div class="txt tab">60</div>
+        </div>
+        <div class="pair right">
+          <span class="lbl">Termín</span>
+          <div class="txt">16. srpna</div>
+        </div>
+      </div>
+
+      <div class="center mt5">
+        <button class="pill solid">Založit</button>
+      </div>
 
     </div>
 
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot on">
+        <button class="slot on" aria-current="page">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
           <span class="nm">Ponk</span>
         </button>

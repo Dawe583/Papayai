@@ -229,7 +229,7 @@ o skutečný předmět.
 | **Karta** | tuhý karton | Zakázka, klient. Má tloušťku, hranu a stín |
 | **Šuplík** | zásuvka s úchytem | Vysouvací obsah, tahá se za úchyt |
 | **Kontrolka** | doutnavka za sklem | Stav. Nesvítí barvou, ale jasem a pulzem |
-| **Přepínač modulu** | gravírovaná dlaždice | Mřížka na panelu |
+| **Modul v nabídce** | rytá značka na desce | Ikona a popisek ve dvou sloupcích, bez plochy a bez rámečku |
 | **Sklopná krytka** | krytka nad spínačem | Před nevratnou akcí, musí se odklopit |
 
 Sklopná krytka je hezký příklad, jak metafora řeší reálný problém: smazání
@@ -341,6 +341,38 @@ která to hlídají. Web má prohlášení podle WCAG 2.2 AA, appka by neměla b
 8. **VoiceOver** popisuje prvky funkčně, tedy "páčka stopek, vypnuto", ne
    "obrázek".
 9. **Cíle dotyku minimálně 44 bodů**, i když je knoflík vizuálně menší.
+
+### Co ukázalo měření náhledu
+
+Náhled prošel auditem, kde se kontrast neměřil proti tokenům, ale proti
+skutečně vykresleným pixelům pod každým políčkem písmen. Nálezy a stav:
+
+| Nález | Naměřeno | Stav |
+| --- | --- | --- |
+| Rytý mikropopisek proti tmavšímu konci panelu | 2.60:1 (Den), 3.33:1 (Noc) | opraveno, tuš 3 je teď `#646464` a `#838383`, tedy 4.57:1 a 4.54:1 |
+| Sloupečky grafu proti panelu | 1.02:1 | opraveno, sloupec má rytý obrys, 4.92:1 |
+| Nesplněná část fázového pásku | 1.35:1 (Den), 1.09:1 (Noc) | opraveno, dráha má vlastní token `--track`, 3.01:1 |
+| Knoflík páčky proti dráze | 1.19:1 | opraveno, knoflík má obrys a nese značku O a I |
+| Tlačítko bez plochy (`.pill.ghost`) | 1.03:1 | opraveno, má rytou hranici |
+| Drážka hledání proti panelu | 1.68:1 | opraveno, má vnitřní rytou hranu |
+| Stav páčky pro odečítač obrazovky | chybí role i hodnota | v appce `Toggle` s vlastním stylem, tedy `role="switch"` a `aria-checked` |
+
+**Zbývá nejtěžší věc: dynamický typ.** Při dvojnásobné velikosti písma by se
+z dnešního rozvržení uřízlo 48 až 518 bodů podle obrazovky, protože náhled
+staví na pevných pixelech a pevné výšce displeje. V appce se to řeší jinak
+a musí se to udělat hned na začátku, ne dodatečně:
+
+- každá velikost přes `@ScaledMetric` nebo `Font.custom(...).relativeTo(...)`,
+  nikdy pevný bod,
+- obsah obrazovky v `ScrollView`, aby přetečení odrolovalo místo useknutí,
+- dvojice hodnot vedle sebe a mřížka nabídky přes `ViewThatFits`, nad
+  velikostí xxxLarge do jednoho sloupce,
+- klapkové počítadlo se nad velkou velikostí mění na obyčejné číslo,
+- laťka je kategorie AX3, ne jen xxxLarge.
+
+Náhled v prohlížeči tohle neověří. Ověří to až první běh na zařízení
+s nastaveným velkým písmem, a je to jeden z důvodů, proč fáze 0 nekončí
+u obrázků.
 
 ---
 

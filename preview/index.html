@@ -56,6 +56,9 @@
   --ink-3: #646464;
   --rule-d: rgba(0, 0, 0, 0.13);
   --rule-l: rgba(255, 255, 255, 0.92);
+  /* Nepopsaná dráha ukazatele. Vlasová linka na to nestačí, musí projít
+     3:1 jako netextový prvek, jinak není poznat, kde ukazatel končí. */
+  --track: #888888;
   --glass: rgba(255, 255, 255, 0.5);
   --engrave: 0 1px 0 rgba(255, 255, 255, 0.9);
   --page: #ececec;
@@ -78,6 +81,7 @@
   --ink-3: #838383;
   --rule-d: rgba(0, 0, 0, 0.8);
   --rule-l: rgba(255, 255, 255, 0.07);
+  --track: #626262;
   --glass: rgba(255, 255, 255, 0.05);
   --engrave: 0 -1px 0 rgba(0, 0, 0, 0.9);
   --page: #0b0b0b;
@@ -312,7 +316,7 @@ body::after {
 }
 .pill:active { box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi); transform: translateY(2px); }
 .pill.solid { background: var(--ink); color: var(--page); }
-.pill.ghost { background: none; box-shadow: none; color: var(--ink-2); }
+.pill.ghost { background: none; box-shadow: inset 0 0 0 1px var(--ink-3); color: var(--ink-2); }
 .pill.wide { width: 100%; }
 
 /* ===== Páčka ===== */
@@ -328,19 +332,27 @@ body::after {
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
   box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi);
 }
+/* Knoflík páčky. Nese značku O a I, aby stav držel i tvarem, ne jen polohou.
+   Obrys je tam kvůli netextovému kontrastu, samotná hloubka dává 1.19:1. */
 .lever::after {
-  content: "";
+  content: "O";
   position: absolute;
   top: 3px;
   left: 3px;
   width: 22px;
   height: 22px;
   border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink-3);
   background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
-  box-shadow: -2px -2px 5px var(--hi), 3px 4px 8px var(--sh);
+  box-shadow: -2px -2px 5px var(--hi), 3px 4px 8px var(--sh), 0 0 0 1px var(--ink-3);
   transition: transform 0.32s var(--ease);
 }
-.lever.on::after { transform: translateX(24px); }
+.lever.on::after { content: "I"; transform: translateX(24px); }
 
 /* ===== Vroubkovaný knoflík ===== */
 .knob {
@@ -446,7 +458,7 @@ body::after {
    FÁZOVÝ PÁSEK
    ============================================================ */
 .phases { display: flex; gap: 5px; }
-.phases i { flex: 1; height: 3px; border-radius: 999px; background: var(--rule-d); box-shadow: 0 1px 0 var(--rule-l); }
+.phases i { flex: 1; height: 3px; border-radius: 999px; background: var(--track); }
 .phases i.done { background: var(--ink); box-shadow: none; }
 .phases i.now { background: var(--ink); box-shadow: none; animation: pulse 2.6s var(--ease) infinite; }
 
@@ -571,13 +583,14 @@ body::after {
   font-size: 14px;
   color: var(--ink-3);
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
-  box-shadow: inset 4px 4px 9px var(--sh), inset -4px -4px 9px var(--hi);
+  box-shadow: inset 4px 4px 9px var(--sh), inset -4px -4px 9px var(--hi), inset 0 0 0 1px var(--ink-3);
 }
 
 /* Sloupečkový graf z rytých čar, bez pozadí */
 .bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 7px; height: 84px; }
 .bars .bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; height: 100%; }
-.bars .bar i { width: 100%; border-radius: 3px 3px 0 0; background: linear-gradient(145deg, var(--surf-a), var(--surf-b)); box-shadow: -2px -2px 5px var(--hi), 2px 3px 7px var(--sh); }
+.bars .bar i { width: 100%; border-radius: 3px 3px 0 0; background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: -2px -2px 5px var(--hi), 2px 3px 7px var(--sh), inset 0 0 0 1px var(--ink-3); }
 .bars .bar.hi i { background: var(--ink); box-shadow: none; }
 .bars .bar span { font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
 
@@ -739,7 +752,10 @@ body::after {
 <p class="slot-cap">Panel</p>
 </div>
 <div class="phone-slot">
-<!-- Týdenní pohled. Stáhne se z Panelu dolů.
+<!-- Týdenní pohled. Stáhne se z Panelu dolů, patří tedy k Panelu, ne do modulu.
+     Proto nemá v liště žádný aktivní slot, stejně jako Panel a Nabídka.
+     Okno je posledních sedm dní, dnešek stojí jako poslední sloupeček.
+     Budoucí dny se nekreslí, přístroj ukazuje jen to, co se stalo.
      Jediný přístroj je sloupečkový graf, zbytek je rytina. -->
 <div class="phone">
   <div class="screen s-tyden">
@@ -751,21 +767,21 @@ body::after {
 
     <div class="stage">
 
-      <span class="lbl mt3">4. až 10. srpna</span>
+      <span class="lbl mt3">29. července až 4. srpna</span>
 
       <div class="pair mt4">
-        <span class="lbl">Tento týden</span>
+        <span class="lbl">Odpracováno</span>
         <div class="hero">31,5<span class="unit">hodin</span></div>
       </div>
 
       <div class="bars mt4">
-        <div class="bar hi"><i style="height:53px"></i><span>Po</span></div>
         <div class="bar"><i style="height:49px"></i><span>Út</span></div>
         <div class="bar"><i style="height:62px"></i><span>St</span></div>
         <div class="bar"><i style="height:58px"></i><span>Čt</span></div>
-        <div class="bar"><i style="height:40px"></i><span>Pá</span></div>
-        <div class="bar"><i style="height:18px"></i><span>So</span></div>
+        <div class="bar"><i style="height:58px"></i><span>Pá</span></div>
+        <div class="bar"><i style="height:31px"></i><span>So</span></div>
         <div class="bar"><i style="height:3px"></i><span>Ne</span></div>
+        <div class="bar hi"><i style="height:22px"></i><span>Po</span></div>
       </div>
 
       <div class="stats mt5">
@@ -787,8 +803,8 @@ body::after {
 
       <div class="list">
         <div class="row">
-          <span class="k">Galochrom</span>
-          <span class="v muted">ze zálohy do stavby</span>
+          <span class="k">Posun fáze</span>
+          <span class="v">Galochrom do stavby</span>
         </div>
       </div>
 
@@ -797,7 +813,7 @@ body::after {
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot on">
+        <button class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
           <span class="nm">Ponk</span>
         </button>
@@ -1015,7 +1031,15 @@ body::after {
 <div class="phones">
 <div class="phone-slot">
 <!-- Seznam zakázek. Modul Ponk, tedy rozdělaná práce.
-     Řádky leží přímo na panelu, dělí je jen vlasová linka. Žádná karta na položku. -->
+     Řádky leží přímo na panelu, dělí je jen vlasová linka. Žádná karta na položku.
+     Zápis položky je stejný jako v Hledání: číslo a klient nahoře, popis a fáze v podřádku. -->
+<style>
+  /* Hlavička obrazovky: popisek vlevo, součet vpravo. Řádek se rovná podle
+     horní hrany, ne na střed, aby popisek začínal ve stejné výšce jako
+     první řádek na ostatních obrazovkách. Číslo si vysoké účaří nebere. */
+  .s-zakazky .head-line { align-items: flex-start; }
+  .s-zakazky .head-line .num { line-height: 1; }
+</style>
 <div class="phone">
   <div class="screen s-zakazky">
     <i class="notch"></i>
@@ -1027,53 +1051,49 @@ body::after {
     <div class="stage">
 
       <div class="head-line mt3">
-        <span class="lbl">Ponk</span>
-        <span class="lbl">5 zakázek</span>
+        <span class="lbl">Nasmlouváno</span>
+        <span class="num tab">174 000 Kč</span>
       </div>
 
-      <div class="txt dim tab mt1">Nasmlouváno 174 000 Kč</div>
+      <div class="rule bleed mt4"></div>
 
-      <div class="rule bleed mt2"></div>
-
-      <div>
+      <div class="list">
         <div class="item">
           <div>
-            <div class="txt">Galochrom, pipeline</div>
-            <div class="sub">Stavba, za 12 dní</div>
+            <div class="txt">023 Galochrom</div>
+            <div class="sub">Akviziční pipeline, stavba</div>
           </div>
           <span class="side txt tab">86 000</span>
         </div>
 
         <div class="item">
           <div>
-            <div class="txt">MedicalStore, akvizice</div>
-            <div class="sub">Nabídka</div>
+            <div class="txt">024 MedicalStore</div>
+            <div class="sub">AI akvizice, nabídka</div>
           </div>
           <span class="side txt tab">64 000</span>
         </div>
 
         <div class="item">
           <div>
-            <div class="txt">Ippa Caffe, web</div>
-            <div class="sub">Hovor</div>
+            <div class="txt">025 Ippa Caffe</div>
+            <div class="sub">Web, hovor</div>
           </div>
           <span class="side txt tab">24 000</span>
         </div>
 
         <div class="item muted">
           <div>
-            <div class="txt">Autoservis Topinka</div>
+            <div class="txt">019 Autoservis Topinka</div>
             <div class="sub">Web, péče</div>
           </div>
-          <span class="side txt">Doplaceno</span>
         </div>
 
-        <div class="item">
+        <div class="item muted">
           <div>
-            <div class="txt">Ergosenc</div>
+            <div class="txt">026 Ergosenc</div>
             <div class="sub">Poptávka</div>
           </div>
-          <span class="side txt muted">Bez ceny</span>
         </div>
       </div>
 
@@ -1082,7 +1102,7 @@ body::after {
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot on">
+        <button class="slot on" aria-current="page">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
           <span class="nm">Ponk</span>
         </button>
@@ -1114,6 +1134,10 @@ body::after {
 <div class="phone-slot">
 <!-- Detail zakázky 023. Všechno leží přímo na panelu.
      Hierarchii nese titulek, fázový pásek a ryté linky, ne krabičky.
+     Titulek je jen klient, aby se vešel na jeden řádek. Popis a fáze nese
+     mikropopisek nad páskem, stejně jako podřádek v seznamu zakázek.
+     Titulek a pásek jsou jedna skupina, drží je mezera mt2. Sekce se dělí mt4.
+     Fáze stavba je pátá z osmi, proto čtyři .done a pátá .now.
      Dole je schválně hodně prázdna, další krok tam stojí sám. -->
 <div class="phone">
   <div class="screen s-zakazka">
@@ -1130,24 +1154,27 @@ body::after {
         <span class="lbl">Zakázka 023</span>
       </button>
 
-      <div class="title mt4">Galochrom,<br>akviziční pipeline</div>
+      <div class="title mt4">Galochrom</div>
 
-      <div class="phases mt2">
-        <i class="done"></i>
-        <i class="done"></i>
-        <i class="done"></i>
-        <i class="done"></i>
-        <i class="done"></i>
-        <i class="now"></i>
-        <i></i>
-        <i></i>
+      <div class="pair mt2">
+        <span class="lbl">Akviziční pipeline, stavba</span>
+        <div class="phases">
+          <i class="done"></i>
+          <i class="done"></i>
+          <i class="done"></i>
+          <i class="done"></i>
+          <i class="now"></i>
+          <i></i>
+          <i></i>
+          <i></i>
+        </div>
       </div>
 
-      <div class="rule bleed mt3"></div>
+      <div class="rule bleed mt4"></div>
 
       <div class="list tight">
         <div class="row">
-          <span class="k">Doplatek</span>
+          <span class="k">Zaplaceno</span>
           <span class="v">43 000 z 86 000 Kč</span>
         </div>
         <div class="row">
@@ -1159,7 +1186,7 @@ body::after {
           <span class="v">38,5 z 60</span>
         </div>
         <div class="row">
-          <span class="k">Reálná sazba</span>
+          <span class="k">Sazba v plánu</span>
           <span class="v">1 433 Kč/h</span>
         </div>
       </div>
@@ -1174,7 +1201,7 @@ body::after {
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot on">
+        <button class="slot on" aria-current="page">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
           <span class="nm">Ponk</span>
         </button>
@@ -1204,9 +1231,12 @@ body::after {
 <p class="slot-cap">Detail zakázky</p>
 </div>
 <div class="phone-slot">
-<!-- Nová zakázka. Formulář není sloupec krabiček.
-     Každé pole je rytý mikropopisek a pod ním hodnota, řádky dělí vlasová linka.
-     Jediný vystouplý předmět na obrazovce je tlačítko Založit. -->
+<!-- Nová zakázka. Formulář není sloupec krabiček ani tabulka.
+     Každé pole je rytý mikropopisek a pod ním hodnota, pole dělí jen vzduch.
+     Každé pole je samostatná sekce, proto je mezi nimi mt4, uvnitř pole 10 bodů.
+     Klient s Typem a Odhad hodin s Termínem stojí vedle sebe, aby se šest
+     hodnot vešlo na plochu bez stlačování rozestupů.
+     Jediný vystouplý předmět na obrazovce je tlačítko Založit, stojí samo dole. -->
 <div class="phone">
   <div class="screen s-nova">
     <i class="notch"></i>
@@ -1222,55 +1252,48 @@ body::after {
         <span class="lbl">Nová zakázka</span>
       </button>
 
-      <div class="rule bleed mt2"></div>
-
-      <div>
-        <div class="item">
-          <div>
-            <span class="lbl">Klient</span>
-            <div class="txt mt1">Galochrom</div>
-          </div>
-          <div class="side">
-            <span class="lbl">Typ</span>
-            <div class="txt mt1">Automatizace</div>
-          </div>
+      <div class="hstack between mt4">
+        <div class="pair">
+          <span class="lbl">Klient</span>
+          <div class="txt">Galochrom</div>
         </div>
-
-        <div class="item">
-          <div>
-            <span class="lbl">Co to je</span>
-            <div class="txt mt1">Akviziční pipeline</div>
-          </div>
-        </div>
-
-        <div class="item">
-          <div>
-            <span class="lbl">Cena</span>
-            <div class="txt mt1">Pevná, 86 000 Kč</div>
-            <div class="sub">Podobné vyšly na 52 až 71 hodin</div>
-          </div>
-        </div>
-
-        <div class="item">
-          <div>
-            <span class="lbl">Odhad hodin</span>
-            <div class="txt mt1 tab">60</div>
-          </div>
-          <div class="side">
-            <span class="lbl">Termín</span>
-            <div class="txt mt1">16. srpna</div>
-          </div>
+        <div class="pair right">
+          <span class="lbl">Typ</span>
+          <div class="txt">Automatizace</div>
         </div>
       </div>
 
-      <button class="pill wide mt4">Založit</button>
+      <div class="pair mt4">
+        <span class="lbl">Co to je</span>
+        <div class="txt">Akviziční pipeline</div>
+      </div>
+
+      <div class="pair mt4">
+        <span class="lbl">Cena</span>
+        <div class="txt">Pevná, 86 000 Kč</div>
+      </div>
+
+      <div class="hstack between mt4">
+        <div class="pair">
+          <span class="lbl">Odhad hodin</span>
+          <div class="txt tab">60</div>
+        </div>
+        <div class="pair right">
+          <span class="lbl">Termín</span>
+          <div class="txt">16. srpna</div>
+        </div>
+      </div>
+
+      <div class="center mt5">
+        <button class="pill solid">Založit</button>
+      </div>
 
     </div>
 
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot on">
+        <button class="slot on" aria-current="page">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
           <span class="nm">Ponk</span>
         </button>
@@ -1309,13 +1332,22 @@ body::after {
 <div class="phones">
 <div class="phone-slot">
 <!-- Stopky. Běžící měření času nad zakázkou.
-     Jediný přístroj obrazovky je ciferník, zbytek je rytina a vzduch. -->
+     Jediný vystouplý předmět je ciferník, zbytek je rytina a vzduch.
+     Tlačítka proto leží naplocho na panelu, nezvedají se z něj.
+     Nahoře stojí popisek modulu ve stejné výšce jako na ostatních obrazovkách.
+     Dvojice tlačítek stojí vedle sebe, oba popisky jsou krátké a vejdou se. -->
 <style>
-  /* Vystředění přístroje a řádku tlačítek, systém má .center jen pro text. */
-  .s-stopky .mid { display: flex; justify-content: center; gap: 14px; }
-  /* Ciferník o kousek menší než .instrument. Se dvěma tlačítky by se
-     obrazovka jinak nevešla do rozpočtu vystouplých ploch. */
+  /* Vystředění předmětu a řádku tlačítek, systém má .center jen pro text. */
+  .s-stopky .mid { display: flex; justify-content: center; gap: var(--s3); }
+  /* Ghost nemá plochu, tak nepotřebuje ani odsazení. Stejné pravidlo jako
+     na Hromádce. Bez něj se dvojice tlačítek opticky vysune doprava. */
+  .s-stopky .pill.ghost { padding-left: 0; padding-right: 0; }
+  /* Ciferník o kousek menší než .instrument, aby vedle něj zbylo místo
+     na vzduch i na dvojici tlačítek. */
   .s-stopky .instrument { width: 158px; height: 158px; }
+  /* Přístrojem obrazovky je ciferník, tak se tlačítko nesmí zvedat taky.
+     Plná plocha zůstává, jen se z panelu nevystupuje. */
+  .s-stopky .pill.solid { box-shadow: none; }
 </style>
 <div class="phone">
   <div class="screen s-stopky">
@@ -1326,6 +1358,8 @@ body::after {
     </div>
 
     <div class="stage">
+
+      <span class="lbl mt3">Stopky</span>
 
       <div class="mid mt4">
         <div class="instrument">
@@ -1353,14 +1387,15 @@ body::after {
         </div>
       </div>
 
-      <div class="center mt5">
-        <div class="hero sm tab">02:14:07</div>
-        <div class="txt dim mt2">Galochrom, stavba</div>
-        <div class="txt muted">1 200 Kč/h, 2 680 Kč</div>
+      <div class="pair center mt4">
+        <span class="lbl">Galochrom, stavba</span>
+        <div class="hero sm">02:14:07</div>
       </div>
 
-      <div class="mid mt6">
-        <button class="pill">Přepnout</button>
+      <div class="txt muted center mt2">1 200 Kč/h, zatím 2 680 Kč</div>
+
+      <div class="mid mt5">
+        <button class="pill ghost">Přepnout</button>
         <button class="pill solid">Stop</button>
       </div>
 
@@ -1373,7 +1408,7 @@ body::after {
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
           <span class="nm">Ponk</span>
         </button>
-        <button class="slot on">
+        <button class="slot on" aria-current="page">
           <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
           <span class="nm">Čas</span>
         </button>
@@ -1400,13 +1435,10 @@ body::after {
 </div>
 <div class="phone-slot">
 <!-- Výkaz hodin. Rozpis odpracovaného času za měsíc, podklad k faktuře.
-     Řádky dnů jsou jednořádkové, aby se měsíc vešel bez drobného písma. -->
-<style>
-  /* Hustší rytý seznam, stejná hustota jako .list.tight v systému. */
-  .s-vykaz .item { padding: 11px 0; }
-  /* Patkové číslo hodin má vlastní prokládání, jinak řádek nafoukne. */
-  .s-vykaz .item .num { line-height: 1.15; }
-</style>
+     Srpen běží čtvrtý den, proto tři ryté řádky a hodně vzduchu.
+     Dny jsou obyčejné řádky .list.tight, žádné vlastní CSS.
+     Hlavní úkon obrazovky je plné tlačítko na střed, mt5 nad ním ho oddělí
+     od výpisu. Stejné tlačítko na stejném místě mají Nová zakázka i Hromádka. -->
 <div class="phone">
   <div class="screen s-vykaz">
     <i class="notch"></i>
@@ -1419,55 +1451,39 @@ body::after {
 
       <div class="pair mt3">
         <span class="lbl">Srpen</span>
-        <div class="hero">38,5<span class="unit">hodin</span></div>
+        <div class="hero">12,5<span class="unit">hodin</span></div>
       </div>
 
-      <div class="stats mt3">
+      <div class="stats mt4">
         <div class="stat">
-          <div class="n">31,0</div>
+          <div class="n">9,0</div>
           <span class="lbl">K fakturaci</span>
         </div>
         <div class="stat">
-          <div class="n">7,5</div>
+          <div class="n">3,5</div>
           <span class="lbl">Režie</span>
         </div>
       </div>
 
-      <div class="rule bleed mt3"></div>
+      <div class="rule bleed mt4"></div>
 
-      <div>
-        <div class="item">
-          <div class="hstack">
-            <span class="txt nowrap">4. 8. Galochrom</span>
-            <span class="sub nowrap">stavba</span>
-          </div>
-          <span class="side num">6,0</span>
+      <div class="list tight">
+        <div class="row">
+          <span class="k">4. 8. Galochrom</span>
+          <span class="v">2,5</span>
         </div>
-        <div class="item">
-          <div class="hstack">
-            <span class="txt nowrap">3. 8. Galochrom</span>
-            <span class="sub nowrap">napojení</span>
-          </div>
-          <span class="side num">5,0</span>
+        <div class="row">
+          <span class="k">2. 8. MedicalStore</span>
+          <span class="v">3,5</span>
         </div>
-        <div class="item">
-          <div class="hstack">
-            <span class="txt nowrap">2. 8. MedicalStore</span>
-            <span class="sub nowrap">nabídka</span>
-          </div>
-          <span class="side num">4,0</span>
-        </div>
-        <div class="item">
-          <div class="hstack">
-            <span class="txt nowrap">1. 8. Galochrom</span>
-            <span class="sub nowrap">import dat</span>
-          </div>
-          <span class="side num">7,5</span>
+        <div class="row">
+          <span class="k">1. 8. Galochrom</span>
+          <span class="v">6,5</span>
         </div>
       </div>
 
-      <div class="center mt4">
-        <button class="pill">Podklad k faktuře</button>
+      <div class="center mt5">
+        <button class="pill solid">Fakturovat</button>
       </div>
 
     </div>
@@ -1479,7 +1495,7 @@ body::after {
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
           <span class="nm">Ponk</span>
         </button>
-        <button class="slot on">
+        <button class="slot on" aria-current="page">
           <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
           <span class="nm">Čas</span>
         </button>
@@ -1506,35 +1522,11 @@ body::after {
 </div>
 <div class="phone-slot">
 <!-- Kasa, měsíc. Peníze za srpen.
-     Žádný vystouplý předmět, hierarchii nese číslo a ryté linky. -->
-<style>
-  /* Ukazatel hladiny je drážka vyfrézovaná do panelu, ne karta.
-     Systém má jen .groove pro vstupní pole, na tenkou dráhu je moc vysoká. */
-  .s-kasa .gauge {
-    position: relative;
-    flex: 1;
-    height: 11px;
-    border-radius: 999px;
-    background: linear-gradient(145deg, var(--well-a), var(--well-b));
-    box-shadow: inset 2px 2px 5px var(--sh), inset -2px -2px 5px var(--hi);
-  }
-  .s-kasa .gauge i {
-    position: absolute;
-    top: 3px;
-    bottom: 3px;
-    left: 3px;
-    width: 41%;
-    border-radius: 999px;
-    background: var(--ink);
-  }
-  /* Číslo vedle drážky. Musí být na jeden řádek, proto menší než .txt. */
-  .s-kasa .scale {
-    font-size: 11.5px;
-    color: var(--ink-3);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-</style>
+     Žádný vystouplý předmět, hierarchii nese číslo a ryté linky.
+     Hlavní číslo je stejných 68 400 Kč jako na Panelu, rozpad pod ním sedí
+     na stejná čísla: 26 400 zaplaceno, 42 000 nefakturováno, 0 po splatnosti.
+     Hladina do limitu DPH je rytý pásek, ne drážka s vlastním stínem.
+     Září je jiný měsíc, proto ho od výpisu dělí větší mezera mt5. -->
 <div class="phone">
   <div class="screen s-kasa">
     <i class="notch"></i>
@@ -1546,7 +1538,7 @@ body::after {
     <div class="stage">
 
       <div class="pair mt3">
-        <span class="lbl">Srpen</span>
+        <span class="lbl">Hotovo v srpnu</span>
         <div class="hero">68 400<span class="unit">Kč</span></div>
       </div>
 
@@ -1554,15 +1546,11 @@ body::after {
 
       <div class="list tight">
         <div class="row">
-          <span class="k">Fakturováno</span>
-          <span class="v">68 400</span>
-        </div>
-        <div class="row">
           <span class="k">Zaplaceno</span>
           <span class="v">26 400</span>
         </div>
         <div class="row">
-          <span class="k">Čeká na zaplacení</span>
+          <span class="k">Nefakturováno</span>
           <span class="v">42 000</span>
         </div>
         <div class="row">
@@ -1573,14 +1561,25 @@ body::after {
 
       <div class="pair mt4">
         <span class="lbl">Do limitu DPH</span>
-        <div class="hstack">
-          <i class="gauge"><i></i></i>
-          <span class="scale">1 043 000 z 2 536 000 Kč</span>
+        <div>
+          <div class="txt">1 043 000 z 2 536 000 Kč</div>
+          <div class="phases mt2">
+            <i class="done"></i>
+            <i class="done"></i>
+            <i class="done"></i>
+            <i class="done"></i>
+            <i></i>
+            <i></i>
+            <i></i>
+            <i></i>
+            <i></i>
+            <i></i>
+          </div>
         </div>
       </div>
 
-      <div class="head-line mt4">
-        <span class="txt dim">Nasmlouváno na září</span>
+      <div class="hstack between mt5">
+        <span class="txt dim">Rozjednáno na září</span>
         <span class="txt tab">88 000 Kč</span>
       </div>
 
@@ -1598,7 +1597,7 @@ body::after {
           <span class="nm">Čas</span>
         </button>
         <span class="hole"></span>
-        <button class="slot on">
+        <button class="slot on" aria-current="page">
           <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
           <span class="nm">Kasa</span>
         </button>
@@ -1643,9 +1642,10 @@ body::after {
     transform: translateY(2px);
   }
 
-  /* Průběh zvuku, řada rytých svislých čárek. Bez pozadí a bez stínu. */
+  /* Průběh zvuku, řada rytých svislých čárek. Bez pozadí a bez stínu.
+     Barva je systémový šedý token, ne inkoust se sníženou průhledností. */
   .s-zapis .wave { display: flex; align-items: center; justify-content: space-between; height: 30px; }
-  .s-zapis .wave i { width: 2px; height: 5px; border-radius: 1px; background: var(--ink); opacity: 0.68; }
+  .s-zapis .wave i { width: 2px; height: 5px; border-radius: 1px; background: var(--ink-2); }
   .s-zapis .wave i:nth-child(2n) { height: 10px; }
   .s-zapis .wave i:nth-child(3n) { height: 18px; }
   .s-zapis .wave i:nth-child(5n) { height: 8px; }
@@ -1664,7 +1664,7 @@ body::after {
 
       <div class="pair center push">
         <span class="lbl">Nahrávám</span>
-        <div class="hero tab">00:12</div>
+        <div class="hero">00:12</div>
       </div>
 
       <div class="wave mt4">
@@ -1676,15 +1676,13 @@ body::after {
       </div>
 
       <div class="mid push">
-        <button class="medallion static" aria-label="Držím zápis">
+        <button class="medallion static running" aria-label="Držím zápis">
           <i class="ring"></i>
           <i class="face"><i class="logo"></i></i>
         </button>
       </div>
 
-      <div class="center mt3">
-        <span class="txt muted">pusť a uloží se</span>
-      </div>
+      <div class="txt muted center mt3">Pusť a uloží se</div>
 
     </div>
 
@@ -1694,15 +1692,17 @@ body::after {
 </div>
 <div class="phone-slot">
 <!-- Hromádka nezařazených. Co appka posbírala a zatím neví, kam to patří.
-     Seznam je rytý, jediný vystouplý předmět je plné tlačítko dole. -->
+     Seznam je rytý, jediný vystouplý předmět je plné tlačítko dole.
+     Tlačítka stojí pod sebou na střed. Vedle sebe se nevejdou, oba popisky
+     jsou dlouhé a stín plného tlačítka by lezl do ghostu.
+     Vedlejší úkon stojí před hlavním, stejně jako na Stopkách stojí vlevo od
+     něj. Plné tlačítko tak zůstane ve stejné výšce jako na ostatních
+     obrazovkách, tedy hned nad lištou. -->
 <style>
-  /* Řádek tlačítek. Systém má .center jen pro text. */
-  .s-hromadka .mid { display: flex; align-items: center; justify-content: space-between; }
-  /* Popisek tlačítka se nesmí zalomit, radši je krátký. */
-  .s-hromadka .pill { white-space: nowrap; }
-  /* Ghost nemá plochu, tak nepotřebuje ani odsazení. Bez něj se dvojice
-     vejde na šířku displeje a text drží na okraji sloupce. */
-  .s-hromadka .pill.ghost { padding-left: 0; padding-right: 0; }
+  /* Stejné pravidlo jako na Zakázkách. Hlavička se rovná podle popisku,
+     aby první řádek začínal ve stejné výšce jako na ostatních obrazovkách. */
+  .s-hromadka .head-line { align-items: flex-start; }
+  .s-hromadka .head-line .num { line-height: 1; }
 </style>
 <div class="phone">
   <div class="screen s-hromadka">
@@ -1719,7 +1719,7 @@ body::after {
         <span class="num">3</span>
       </div>
 
-      <div class="mt3">
+      <div class="list mt4">
         <div class="item">
           <div>
             <div class="txt">Scoring do pipeline</div>
@@ -1743,9 +1743,12 @@ body::after {
         </div>
       </div>
 
-      <div class="mid mt6">
+      <div class="center mt5">
+        <button class="pill ghost">Projít po jednom</button>
+      </div>
+
+      <div class="center mt2">
         <button class="pill solid">Potvrdit vše</button>
-        <button class="pill ghost">Po jednom</button>
       </div>
 
     </div>
@@ -1766,7 +1769,7 @@ body::after {
           <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
           <span class="nm">Kasa</span>
         </button>
-        <button class="slot on">
+        <button class="slot on" aria-current="page">
           <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
           <span class="nm">Zápis</span>
         </button>
@@ -1793,7 +1796,9 @@ body::after {
 <div class="phone-slot">
 <!-- Hledání. Otevře se otočením medailonu.
      Nahoře zapuštěná drážka s dotazem, pod ní tři skupiny nálezů.
-     Skupiny dělí mezera a mikropopisek, žádný rámeček. Nic nevystupuje. -->
+     Skupiny dělí mezera a mikropopisek, žádný rámeček. Nic nevystupuje.
+     Řádek v KLIENTI ukazuje součet za klienta, tedy počet zakázek a odpracované
+     hodiny. Cenu neopisuje, ta už stojí o kus výš u zakázky. -->
 <style>
   /* Jediné vlastní pravidlo. V drážce je napsaný dotaz, ne výzva k psaní,
      takže musí být inkoustový. Ve výchozí šedé by v Noci skoro zmizel. */
@@ -1812,7 +1817,7 @@ body::after {
       <div class="groove mt3">Galochrom</div>
 
       <span class="lbl mt4">Zakázky</span>
-      <div>
+      <div class="list">
         <div class="item">
           <div>
             <div class="txt">023 Galochrom</div>
@@ -1823,17 +1828,17 @@ body::after {
       </div>
 
       <span class="lbl mt4">Klienti</span>
-      <div>
+      <div class="list">
         <div class="item">
           <div>
             <div class="txt">Galochrom</div>
-            <div class="sub">1 zakázka, 86 000 Kč</div>
+            <div class="sub">1 zakázka, 38,5 hodiny</div>
           </div>
         </div>
       </div>
 
       <span class="lbl mt4">Zápisy</span>
-      <div>
+      <div class="list">
         <div class="item">
           <div>
             <div class="txt">Rozsah pipeline</div>
@@ -1878,7 +1883,8 @@ body::after {
 </div>
 <div class="phone-slot">
 <!-- Nastavení. Přepínače a hodnoty leží přímo na panelu, řádky dělí vlasová linka.
-     Skupiny drží pohromadě mikropopisek a mezera, ne karta. -->
+     Skupiny drží pohromadě mikropopisek a mezera, ne karta.
+     Obě skupiny dělí stejné mt4, patička s verzí stojí dál, na mt5. -->
 <style>
   /* Jediné vlastní pravidlo: páčka je vysoká 28 bodů a řádek ji musí srovnat
      na střed, ne na účaří. Rozestupy řádků si nechává ponk.css. */
@@ -1904,20 +1910,20 @@ body::after {
           </div>
           <div class="row">
             <span class="k">Zámek Face ID</span>
-            <button class="lever on" aria-label="Zámek Face ID"></button>
+            <button class="lever on" role="switch" aria-checked="true" aria-label="Zámek Face ID"></button>
           </div>
           <div class="row">
             <span class="k">Zvuky ovládání</span>
-            <button class="lever" aria-label="Zvuky ovládání"></button>
+            <button class="lever" role="switch" aria-checked="false" aria-label="Zvuky ovládání"></button>
           </div>
           <div class="row">
             <span class="k">Plochý režim</span>
-            <button class="lever" aria-label="Plochý režim"></button>
+            <button class="lever" role="switch" aria-checked="false" aria-label="Plochý režim"></button>
           </div>
         </div>
       </div>
 
-      <div class="pair mt5">
+      <div class="pair mt4">
         <span class="lbl">Sazby</span>
         <div class="list tight">
           <div class="row">
@@ -1931,7 +1937,7 @@ body::after {
         </div>
       </div>
 
-      <span class="lbl mt4">Ponk 1.0, sestavení 84</span>
+      <span class="lbl mt5">Ponk 1.0, sestavení 84</span>
 
     </div>
 

@@ -56,8 +56,8 @@ s logem. Vidím je vždycky, na každé obrazovce, ve stejné poloze.
 **Medailon**
 
 Kovový terč s vroubkovaným prstencem, zapuštěný do kruhového lůžka v liště
-a vystupující nad ni. Uprostřed vyryté logo. Průměr 64 bodů, tedy pohodlný
-cíl pro palec i naslepo.
+a vystupující nad ni. Uprostřed vyryté logo. Průměr 60 bodů, lůžko 72, přesah
+nad rytou linku 30 bodů. Cíl pro palec je pohodlný i naslepo.
 
 - **Stisk**: hlavní nabídka. Vysune se přes displej, medailon nahoře a pod ním
   mřížka všech modulů. Tažením dolů zajede zpátky.
@@ -97,14 +97,14 @@ Na obrazovce:
 
 - **Medailon nahoře**, velký a mimo lištu. Stejná součástka, jen vytažená
   z lůžka.
-- **Mřížka modulů** pod ním: gravírované dlaždice, na každé počet věcí, které
+- **Dva sloupce modulů** pod ním: rytá ikona a popisek, na modulu počet věcí, které
   čekají. Ťuknutím se modul vysune přes celý displej.
 - V mřížce jsou i moduly, které nemám v liště. Skrytý je jen vypnutý modul.
 - **Hledání** přes všechno: zakázky, klienty, zápisy, rozhodnutí, přepisy.
 
 Chování:
 
-- Podržení dlaždice přepne mřížku do režimu úpravy. Moduly se dají přeskládat
+- Podržení modulu přepne nabídku do režimu úpravy. Moduly se dají přeskládat
   nebo skrýt.
 
 ---

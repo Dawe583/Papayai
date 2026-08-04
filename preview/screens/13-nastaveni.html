@@ -1,5 +1,6 @@
 <!-- Nastavení. Přepínače a hodnoty leží přímo na panelu, řádky dělí vlasová linka.
-     Skupiny drží pohromadě mikropopisek a mezera, ne karta. -->
+     Skupiny drží pohromadě mikropopisek a mezera, ne karta.
+     Obě skupiny dělí stejné mt4, patička s verzí stojí dál, na mt5. -->
 <style>
   /* Jediné vlastní pravidlo: páčka je vysoká 28 bodů a řádek ji musí srovnat
      na střed, ne na účaří. Rozestupy řádků si nechává ponk.css. */
@@ -25,20 +26,20 @@
           </div>
           <div class="row">
             <span class="k">Zámek Face ID</span>
-            <button class="lever on" aria-label="Zámek Face ID"></button>
+            <button class="lever on" role="switch" aria-checked="true" aria-label="Zámek Face ID"></button>
           </div>
           <div class="row">
             <span class="k">Zvuky ovládání</span>
-            <button class="lever" aria-label="Zvuky ovládání"></button>
+            <button class="lever" role="switch" aria-checked="false" aria-label="Zvuky ovládání"></button>
           </div>
           <div class="row">
             <span class="k">Plochý režim</span>
-            <button class="lever" aria-label="Plochý režim"></button>
+            <button class="lever" role="switch" aria-checked="false" aria-label="Plochý režim"></button>
           </div>
         </div>
       </div>
 
-      <div class="pair mt5">
+      <div class="pair mt4">
         <span class="lbl">Sazby</span>
         <div class="list tight">
           <div class="row">
@@ -52,7 +53,7 @@
         </div>
       </div>
 
-      <span class="lbl mt4">Ponk 1.0, sestavení 84</span>
+      <span class="lbl mt5">Ponk 1.0, sestavení 84</span>
 
     </div>
 

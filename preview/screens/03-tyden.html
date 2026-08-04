@@ -1,4 +1,7 @@
-<!-- Týdenní pohled. Stáhne se z Panelu dolů.
+<!-- Týdenní pohled. Stáhne se z Panelu dolů, patří tedy k Panelu, ne do modulu.
+     Proto nemá v liště žádný aktivní slot, stejně jako Panel a Nabídka.
+     Okno je posledních sedm dní, dnešek stojí jako poslední sloupeček.
+     Budoucí dny se nekreslí, přístroj ukazuje jen to, co se stalo.
      Jediný přístroj je sloupečkový graf, zbytek je rytina. -->
 <div class="phone">
   <div class="screen s-tyden">
@@ -10,21 +13,21 @@
 
     <div class="stage">
 
-      <span class="lbl mt3">4. až 10. srpna</span>
+      <span class="lbl mt3">29. července až 4. srpna</span>
 
       <div class="pair mt4">
-        <span class="lbl">Tento týden</span>
+        <span class="lbl">Odpracováno</span>
         <div class="hero">31,5<span class="unit">hodin</span></div>
       </div>
 
       <div class="bars mt4">
-        <div class="bar hi"><i style="height:53px"></i><span>Po</span></div>
         <div class="bar"><i style="height:49px"></i><span>Út</span></div>
         <div class="bar"><i style="height:62px"></i><span>St</span></div>
         <div class="bar"><i style="height:58px"></i><span>Čt</span></div>
-        <div class="bar"><i style="height:40px"></i><span>Pá</span></div>
-        <div class="bar"><i style="height:18px"></i><span>So</span></div>
+        <div class="bar"><i style="height:58px"></i><span>Pá</span></div>
+        <div class="bar"><i style="height:31px"></i><span>So</span></div>
         <div class="bar"><i style="height:3px"></i><span>Ne</span></div>
+        <div class="bar hi"><i style="height:22px"></i><span>Po</span></div>
       </div>
 
       <div class="stats mt5">
@@ -46,8 +49,8 @@
 
       <div class="list">
         <div class="row">
-          <span class="k">Galochrom</span>
-          <span class="v muted">ze zálohy do stavby</span>
+          <span class="k">Posun fáze</span>
+          <span class="v">Galochrom do stavby</span>
         </div>
       </div>
 
@@ -56,7 +59,7 @@
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot on">
+        <button class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
           <span class="nm">Ponk</span>
         </button>
