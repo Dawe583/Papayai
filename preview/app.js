@@ -112,8 +112,6 @@ window.Etalon = window.Etalon || {};
         dock.dataset.hotovo = novy;
         navazMedailon(dock.querySelector('[data-medailon]'));
       }
-      var med = dock.querySelector('.medallion');
-      if (med) med.classList.toggle('running', D.db.stopky.bezi);
     });
   }
 
@@ -493,11 +491,11 @@ window.Etalon = window.Etalon || {};
   // hlásí jen tam, kde na něm záleží.
   // ============================================================
 
-  function siťStav() {
+  function sitStav() {
     document.body.classList.toggle('offline', navigator.onLine === false);
   }
-  window.addEventListener('online', function () { siťStav(); rekni('Síť je zpátky'); });
-  window.addEventListener('offline', function () { siťStav(); rekni('Bez signálu, data jsou v telefonu'); });
+  window.addEventListener('online', function () { sitStav(); rekni('Síť je zpátky'); });
+  window.addEventListener('offline', function () { sitStav(); rekni('Bez signálu, data jsou v telefonu'); });
 
   // ============================================================
   // ZÁMEK
@@ -521,8 +519,6 @@ window.Etalon = window.Etalon || {};
   // Jedna na celou appku.
   // ============================================================
 
-  var bezelo = null;
-
   setInterval(function () {
     if (!nabehlo) return;
     var o = O()[aktualni];
@@ -533,10 +529,6 @@ window.Etalon = window.Etalon || {};
       var pole = pohledy.zapis.querySelector('[data-p="cas"]');
       var v = Math.floor((Date.now() - nahravani.od) / 1000);
       if (pole) pole.textContent = '00:' + String(v).padStart(2, '0');
-    }
-    if (bezelo !== D.db.stopky.bezi) {
-      bezelo = D.db.stopky.bezi;
-      slotyKresli();
     }
   }, 1000);
 
@@ -549,11 +541,9 @@ window.Etalon = window.Etalon || {};
 
   var start = document.getElementById('start');
 
-  D.pripoj(function () {
-    nabehlo = true;
-    D.pri(prekresli);
+  function spust() {
     nastavRezimy();
-    siťStav();
+    sitStav();
     slotyKresli();
 
     var prvni = !D.db.nastaveni.uvidel;
@@ -564,8 +554,22 @@ window.Etalon = window.Etalon || {};
 
     if (start) {
       start.classList.add('pryc');
-      setTimeout(function () { start.remove(); }, 400);
+      setTimeout(function () { if (start.parentNode) start.remove(); }, 400);
     }
+  }
+
+  // Kreslí se hned z toho, co data.js stihlo přečíst synchronně.
+  // Čekání na IndexedDB stálo skoro vteřinu prázdné obrazovky, a přitom
+  // je to jen dorovnání: rozdíl mezi rychlým a autoritativním stavem
+  // se objeví jako překreslení, kterého si nikdo nevšimne.
+  nabehlo = true;
+  spust();
+
+  D.pripoj(function () {
+    D.pri(prekresli);
+    var prvni = !D.db.nastaveni.uvidel;
+    if (prvni && aktualni !== 'uvod') jdi('uvod');
+    else prekresli();
   });
 
   window.addEventListener('popstate', function () {

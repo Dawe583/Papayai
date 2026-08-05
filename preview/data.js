@@ -71,7 +71,10 @@ window.Etalon = window.Etalon || {};
   /** Od téhle fáze dál je práce hotová a dá se fakturovat. */
   var FAZE_PREDANO = FAZE.indexOf('předání');
 
-  var KATEGORIE = ['zakázka', 'obchod', 'produkt', 'režie', 'školení'];
+  // Stopky jsou pryč (viz 08-cim-nahradit-cas.md), takže z pěti kategorií
+  // zbyly dvě. Rozlišení, které něco mění, je jediné: počítá se ta hodina
+  // do fakturace, nebo je to režie? Zbytek byl třídění pro třídění.
+  var KATEGORIE = ['zakázka', 'režie'];
 
   // ============================================================
   // OSIVO
@@ -151,6 +154,10 @@ window.Etalon = window.Etalon || {};
         typ: 'Web', faze: 7, cenaTyp: 'pevná', cena: 38000, zaloha: 19000,
         termin: den(posun(d0, -180)), odhad: 26,
         dalsiKrok: 'Čtvrtletní kontrola, nic nehoří.',
+        // Nula znamená, že paušál není sjednaný. Je to nejtučnější řádek
+        // z 08-cim-nahradit-cas.md: dva klienti po pěti tisících měsíčně
+        // jsou 120 000 Kč jistého ročně, tedy víc než celá úspora appky.
+        pausal: 0,
         odkazy: [{ nazev: 'Web', kam: 'safari' }],
         checklist: 'web',
         historie: [
@@ -411,6 +418,17 @@ window.Etalon = window.Etalon || {};
       zalozeno: den(d0),
       nastaveni: {
         sazba: 1200,
+        // Odtok peněz. Bez těchhle tří polí se runway spočítat nedá, viz
+        // 08-cim-nahradit-cas.md. Zůstatek se přepisuje ručně jednou za čas,
+        // protože appka nemá a nebude mít přístup k bankovnímu účtu.
+        zustatek: 0,
+        zustatekKdy: '',
+        osobniOdber: 45000,
+        // Paušální daň je pevná částka, ne procento. Zálohy na daň
+        // a pojistné jsou procento z příjmu. Tvar odtoku je jiný,
+        // tak se to musí rozlišit, ne odhadnout.
+        danovyRezim: 'pausalni',
+        pausalniDan: 9984,
         rezerva: 30,
         limitDPH: 2000000,
         limitDPHihned: 2536500,
@@ -423,10 +441,9 @@ window.Etalon = window.Etalon || {};
         uvidel: false,
         svetlo: true,
         mikrofon: false,
-        sloty: ['zakazky', 'stopky', 'kasa', 'hromadka'],
+        sloty: ['zakazky', 'vyhled', 'kasa', 'hromadka'],
         vypnute: []
       },
-      stopky: { bezi: false, zakazka: null, kategorie: 'zakázka', od: 0, popis: '' },
       klienti: klienti,
       zakazky: zakazky,
       zaznamy: zaznamy,
@@ -539,8 +556,10 @@ window.Etalon = window.Etalon || {};
     otevriIDB(function (spojeni) {
       idb = spojeni;
       ctiIDB(function (data) {
-        var x = migruj(data) || migruj(zLocalStorage());
-        db = x || osivo();
+        var x = migruj(data);
+        // Když IndexedDB nic nemá, platí to, co se přečetlo z localStorage
+        // při startu, a rovnou se to do IndexedDB zapíše.
+        if (x) db = x;
         pripojeno = true;
         if (!x) uloz();
         hotovo(db);
@@ -586,7 +605,6 @@ window.Etalon = window.Etalon || {};
     db.zapisy = [];
     db.sliby = [];
     db.rozhodnuti = [];
-    db.stopky = { bezi: false, zakazka: null, kategorie: 'zakázka', od: 0, popis: '' };
     zmen();
   }
 
@@ -612,8 +630,11 @@ window.Etalon = window.Etalon || {};
   var MODULY = [
     { jm: 'Zakázky', kam: 'zakazky',
       ico: '<path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/>' },
-    { jm: 'Čas', kam: 'stopky',
-      ico: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4h3"/><path d="M9.5 3.5h5"/><path d="M12 3.5v2.5"/>' },
+    // Výhled sedí v liště na místě, kde býval Čas. Důvod je v
+    // 08-cim-nahradit-cas.md: výkyvy příjmů jsou hlavní bolest,
+    // odpracované hodiny jsou podklad, ne otázka, na kterou se denně kouká.
+    { jm: 'Výhled', kam: 'vyhled',
+      ico: '<path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/>' },
     { jm: 'Kasa', kam: 'kasa',
       ico: '<path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/>' },
     { jm: 'Zápis', kam: 'hromadka',
@@ -624,6 +645,15 @@ window.Etalon = window.Etalon || {};
       ico: '<path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>' },
     { jm: 'Sliby', kam: 'sliby',
       ico: '<path d="M5.5 3.5h13v17l-6.5-3.5-6.5 3.5z"/><path d="M9 10l2.5 2.5 4-4"/>' },
+    // Termíny jsou povinnosti s datem a dozorem, ze kterých plyne
+    // nabídka školení nebo auditu. Není to feed, je to tabulka.
+    { jm: 'Termíny', kam: 'terminy',
+      ico: '<path d="M3.5 6.5h17v14h-17z"/><path d="M3.5 11h17"/><path d="M8 3.5v4M16 3.5v4"/><path d="M7.5 15h3"/>' },
+    // Zbytek modulu Čas. Stopky, kategorie a Live Activity jsou pryč,
+    // zůstal výkaz s ručním zápisem, protože na hodinách visí skutečná
+    // hodinová sazba, podklad k faktuře a odhad z minulosti v Sazebníku.
+    { jm: 'Výkaz', kam: 'vykaz',
+      ico: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5h4"/>' },
     { jm: 'Nastavení', kam: 'nastaveni',
       ico: '<path d="M3.5 8h6M14.5 8h6M3.5 16h4M12.5 16h8"/><circle cx="12" cy="8" r="2.5"/><circle cx="10" cy="16" r="2.5"/>' }
   ];
@@ -882,18 +912,17 @@ window.Etalon = window.Etalon || {};
   }
 
   /** Co je nasmlouvané a ještě nevyfakturované, po měsících dopředu. */
+  /** Předpověď příjmů. Dřív brala celý doplatek, účtovala ho k termínu
+      a dívala se tři měsíce. Všechno tři bylo špatně: nabídka není
+      zaplacená zakázka, termín není den platby, a tři měsíce jsou míň
+      než jeden obchodní cyklus. Teď je to prvních šest měsíců výhledu. */
   function predpoved() {
-    var d0 = dnes();
-    var out = [];
-    for (var i = 0; i < 3; i++) {
-      var m = new Date(d0.getFullYear(), d0.getMonth() + i, 1);
-      var castka = db.zakazky.reduce(function (a, z) {
-        if (z.faze >= 6 || !z.termin) return a;
-        return stejnyMesic(zDne(z.termin), m) ? a + (z.cena - z.zaloha) : a;
-      }, 0);
-      out.push({ mesic: m, nazev: MESICE_1[m.getMonth()], castka: castka });
-    }
-    return out;
+    return vyhled().mesice.slice(0, 6).map(function (m) {
+      return {
+        mesic: m.mesic, nazev: m.nazev,
+        castka: m.prijem, jiste: m.jiste, vazene: m.vazene
+      };
+    });
   }
 
   function sedmDni() {
@@ -1034,6 +1063,263 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // VÝHLED
+  //
+  // Předvídatelnost příjmů. Podle 05-vyzkum.md je to hlavní bolest
+  // freelancerů (63,20 procenta), podle 08-cim-nahradit-cas.md
+  // nejpodceněnější kus návrhu. Celé se to počítá z dat, která už
+  // v appce leží, plus ze tří ručních polí v nastavení.
+  //
+  // Nic z toho nechodí na síť. Je to jediný modul bez výjimky ze zásad.
+  // ============================================================
+
+  /** Pravděpodobnost, že zakázka v dané fázi skončí doplacená.
+      Výchozí čísla jsou slabá, jsou z blogů dodavatelů CRM. Jediné
+      tvrdší je 34 procent u nabídek (Proposify, 742 137 nabídek),
+      a i to platí pro jejich uživatele, ne pro české konzultanty.
+      Proto se nahradí vlastní historií, jakmile jí bude dost. */
+  var VAHY_VYCHOZI = [0.10, 0.25, 0.40, 1.00, 1.00, 1.00, 1.00, 1.00];
+
+  /** Váhy fází, a poctivě.
+      Naivní výpočet "kolik zakázek z fáze došlo do doplaceno" dává
+      u poptávky přes sedmdesát procent, což je nesmysl. Je to výběrové
+      zkreslení: poptávka, ze které nic nebylo, se jako zakázka nikdy
+      nezaložila, takže v datech chybí. Počítat konverzi z toho, co
+      přežilo, znamená lhát si do výhledu směrem nahoru, a to je ta
+      nejhorší chyba, jakou tenhle modul může udělat.
+
+      Poctivě se dá změřit jediná fáze: nabídka. U ní se odmítnutí
+      zapisuje (nabidky[].stav a duvod), takže je vidět i to, co nevyšlo.
+      Zbytek zůstává na výchozích vahách, dokud nebude co měřit. */
+  function konverze() {
+    var v = VAHY_VYCHOZI.map(function (vaha) {
+      return { vaha: vaha, vlastni: false, vzorek: 0, duvod: 'prohrané poptávky se nezapisují' };
+    });
+    var odpovezene = db.nabidky.filter(function (n) {
+      return n.stav === 'přijatá' || n.stav === 'odmítnutá';
+    });
+    if (odpovezene.length >= 5) {
+      var prijate = odpovezene.filter(function (n) { return n.stav === 'přijatá'; }).length;
+      v[2] = { vaha: prijate / odpovezene.length, vlastni: true,
+               vzorek: odpovezene.length, duvod: '' };
+    } else {
+      v[2].duvod = 'zatím ' + odpovezene.length + ' z 5 odpovězených nabídek';
+    }
+    return v;
+  }
+
+  /** Skutečná doba do zaplacení, medián. Splatnost je slib, tohle je
+      skutečnost, a rozdíl mezi nimi posouvá celý výhled. */
+  function dobaDoZaplaceni() {
+    var dny = db.platby.filter(function (p) { return p.zaplaceno && p.vystaveno; })
+      .map(function (p) {
+        return Math.round((zDne(p.zaplaceno) - zDne(p.vystaveno)) / DEN);
+      }).sort(function (a, b) { return a - b; });
+    if (!dny.length) return { dnu: 14, vzorek: 0 };
+    return { dnu: dny[Math.floor(dny.length / 2)], vzorek: dny.length };
+  }
+
+  /** Kdy peníze opravdu přistanou. U vystavené faktury splatnost plus
+      naměřené zpoždění, u nasmlouvané práce termín plus splatnost. */
+  function ocekavanaPlatba(polozka) {
+    var zpozdeni = Math.max(0, dobaDoZaplaceni().dnu - 14);
+    if (polozka.splatnost) return posun(zDne(polozka.splatnost), zpozdeni);
+    if (polozka.termin) return posun(zDne(polozka.termin), 14 + zpozdeni);
+    return posun(dnes(), 60);
+  }
+
+  /** Co se očekává, po položkách, s vahou podle fáze. Jisté je to,
+      co je vystavené nebo zálohované, zbytek je vážený. */
+  function pipeline() {
+    var v = konverze();
+    var out = [];
+    db.platby.forEach(function (p) {
+      if (p.zaplaceno || !p.vystaveno) return;
+      out.push({
+        druh: 'faktura', id: p.id, nazev: 'Faktura ' + p.cislo,
+        klient: jmenoKlienta((zakazka(p.zakazka) || {}).klient),
+        castka: p.castka, vaha: 1, vazene: p.castka,
+        kdy: ocekavanaPlatba(p), jiste: true
+      });
+    });
+    db.zakazky.forEach(function (z) {
+      if (z.faze >= 6) return;
+      var zbyva = Math.max(0, z.cena - vystaveno(z.id));
+      if (zbyva <= 0) return;
+      var vaha = v[z.faze].vaha;
+      out.push({
+        druh: 'zakazka', id: z.id, nazev: z.cislo + ' ' + z.nazev,
+        klient: jmenoKlienta(z.klient), faze: FAZE[z.faze],
+        castka: zbyva, vaha: vaha, vazene: Math.round(zbyva * vaha),
+        kdy: ocekavanaPlatba(z), jiste: z.faze >= 3
+      });
+    });
+    // Paušály z péče. Jistý příjem, který se opakuje, tedy přesně to,
+    // co výkyvy příjmů srovnává.
+    db.zakazky.forEach(function (z) {
+      if (z.faze !== 7 || !z.pausal) return;
+      for (var m = 1; m <= 12; m++) {
+        out.push({
+          druh: 'pausal', id: z.id + '-' + m, nazev: 'Paušál ' + z.nazev,
+          klient: jmenoKlienta(z.klient), castka: z.pausal, vaha: 1,
+          vazene: z.pausal, kdy: posun(dnes(), m * 30), jiste: true
+        });
+      }
+    });
+    return out.sort(function (a, b) { return a.kdy - b.kdy; });
+  }
+
+  /** Kolik peněz za měsíc odteče. Provoz, osobní odběr a daň.
+      Daň je pevná částka u paušálního režimu a procento u záloh,
+      protože tvar odtoku je v obou případech jiný. */
+  function odtok() {
+    var n = db.nastaveni;
+    var provoz = db.naklady.reduce(function (a, x) { return a + x.castka; }, 0);
+    var dan = n.danovyRezim === 'pausalni'
+      ? n.pausalniDan
+      : Math.round(penize().zaplaceno * n.rezerva / 100);
+    return {
+      provoz: provoz,
+      odber: n.osobniOdber,
+      dan: dan,
+      celkem: provoz + n.osobniOdber + dan
+    };
+  }
+
+  /** Dvanáct měsíců dopředu. Runway se nepočítá jako hotovost dělená
+      odtokem, protože příjem není nula. Počítá se simulací po měsících
+      a runway je první měsíc, kdy zůstatek klesne pod nulu. */
+  function vyhled() {
+    var d0 = dnes();
+    var o = odtok();
+    var p = pipeline();
+    var mesice = [];
+    var zustatek = db.nastaveni.zustatek || 0;
+    var runway = null;
+    var prvniDira = null;
+
+    for (var i = 0; i < 12; i++) {
+      var m = new Date(d0.getFullYear(), d0.getMonth() + i, 1);
+      var konec = new Date(d0.getFullYear(), d0.getMonth() + i + 1, 1);
+      var jiste = 0, vazene = 0;
+      p.forEach(function (x) {
+        if (x.kdy < m || x.kdy >= konec) return;
+        if (x.jiste) jiste += x.castka;
+        else vazene += x.vazene;
+      });
+      zustatek = zustatek + jiste + vazene - o.celkem;
+      if (runway === null && zustatek < 0) {
+        runway = i;
+        prvniDira = { mesic: m, nazev: MESICE_1[m.getMonth()], chybi: Math.abs(zustatek) };
+      }
+      mesice.push({
+        mesic: m, nazev: MESICE_1[m.getMonth()], popisek: MESICE_3[m.getMonth()],
+        jiste: jiste, vazene: vazene, prijem: jiste + vazene,
+        odtok: o.celkem, zustatek: zustatek, podOdtokem: jiste + vazene < o.celkem
+      });
+    }
+
+    // Runway v týdnech. Když do roka nedojdou, je odpověď "přes rok",
+    // ne vymyšlené číslo.
+    var tydnu = runway === null ? null : Math.max(0, Math.round(runway * 4.345));
+    return {
+      mesice: mesice,
+      odtok: o,
+      runwayMesicu: runway,
+      runwayTydnu: tydnu,
+      doKdy: runway === null ? null : new Date(d0.getFullYear(), d0.getMonth() + runway, d0.getDate()),
+      prvniDira: prvniDira,
+      jisteCelkem: p.reduce(function (a, x) { return x.jiste ? a + x.castka : a; }, 0),
+      vazeneCelkem: p.reduce(function (a, x) { return x.jiste ? a : a + x.vazene; }, 0),
+      pipeline: p,
+      dobaDoZaplaceni: dobaDoZaplaceni(),
+      maZustatek: !!db.nastaveni.zustatek
+    };
+  }
+
+  /** První týden dopředu, na který není nasmlouvaná ani jedna hodina.
+      Varuje dřív než sezónnost a nepotřebuje k tomu roky historie. */
+  function prvniVolnyTyden() {
+    var po = pondeli(dnes());
+    for (var t = 0; t < 26; t++) {
+      var od = posun(po, t * 7);
+      var doKdy = posun(od, 7);
+      var neco = db.zakazky.some(function (z) {
+        if (z.faze >= 6 || !z.termin) return false;
+        var kdy = zDne(z.termin);
+        return kdy >= od && kdy < doKdy;
+      });
+      if (!neco && t > 0) return { tyden: t, od: od };
+    }
+    return null;
+  }
+
+  /** Kolik jistého příjmu chodí každý měsíc bez ohledu na nové zakázky. */
+  function pausalniPrijem() {
+    return db.zakazky.reduce(function (a, z) {
+      return (z.faze === 7 && z.pausal) ? a + z.pausal : a;
+    }, 0);
+  }
+
+  /** Zakázky v péči bez paušálu. Nejlevnější příležitost, kterou appka zná. */
+  function peceBezPausalu() {
+    return db.zakazky.filter(function (z) { return z.faze === 7 && !z.pausal; });
+  }
+
+  // ============================================================
+  // TERMÍNOVNÍK POVINNOSTÍ
+  //
+  // Patnáct řádků ručně, nula infrastruktury. Podle
+  // 08-cim-nahradit-cas.md jediná položka celé rešerše, která má datum,
+  // dozorový orgán i fakturovatelný výstup. Není to feed, je to tabulka,
+  // a proto se needituje ze sítě, ale tady v kódu.
+  // ============================================================
+
+  var POVINNOSTI = [
+    { kdy: '2025-02-02', co: 'AI Act, článek 4: gramotnost v oblasti AI',
+      koho: 'každý provozovatel systému AI, bez ohledu na velikost',
+      dozor: 'ČTÚ', prodam: 'Školení AI gramotnosti pro celý tým, půldenní.' },
+    { kdy: '2026-08-02', co: 'AI Act, článek 50: povinnost transparentnosti',
+      koho: 'kdo nasazuje chatboty a generovaný obsah',
+      dozor: 'ČTÚ', prodam: 'Audit označení výstupů a úprava chatbotů.' },
+    { kdy: '2025-06-28', co: 'Přístupnost, zákon 424/2023 Sb. a EAA',
+      koho: 'e-shopy a poskytovatelé služeb',
+      dozor: 'ČOI', prodam: 'Audit přístupnosti webu a náprava.' },
+    { kdy: '2025-11-01', co: 'NIS2, nový zákon o kybernetické bezpečnosti',
+      koho: 'tisíce firem, které o tom neví',
+      dozor: 'NÚKIB', prodam: 'Vstupní posouzení, jestli se jich to týká.' },
+    { kdy: '2026-01-01', co: 'Novela zákona o účetnictví, 316/2025 Sb.',
+      koho: 'účetní jednotky',
+      dozor: '', prodam: 'Úprava napojení na účetní systém.' },
+    { kdy: '2027-12-02', co: 'AI Act: vysoce rizikové systémy, první vlna',
+      koho: 'provozovatele vysoce rizikových systémů',
+      dozor: 'ČTÚ', prodam: 'Zatím nic, je to daleko. Neprodávej naléhavost, která není.' },
+    { kdy: '2028-08-02', co: 'AI Act: vysoce rizikové systémy, druhá vlna',
+      koho: 'tamtéž',
+      dozor: 'ČTÚ', prodam: 'Zatím nic.' }
+  ];
+
+  /** Povinnosti seřazené podle toho, jak jsou naléhavé. Co už platí,
+      je nahoře, protože z toho plyne práce teď. */
+  function terminovnik() {
+    var d0 = dnes();
+    return POVINNOSTI.map(function (p) {
+      var kdy = zDne(p.kdy);
+      var dnu = Math.round((kdy - d0) / DEN);
+      return {
+        kdy: p.kdy, co: p.co, koho: p.koho, dozor: p.dozor, prodam: p.prodam,
+        dnu: dnu,
+        plati: dnu <= 0,
+        blizi: dnu > 0 && dnu <= 180,
+        stav: dnu <= 0 ? 'platí' : (dnu <= 180 ? 'blíží se' : 'daleko')
+      };
+    }).sort(function (a, b) {
+      if (a.plati !== b.plati) return a.plati ? -1 : 1;
+      return a.plati ? zDne(b.kdy) - zDne(a.kdy) : zDne(a.kdy) - zDne(b.kdy);
+    });
+  }
+
+  // ============================================================
   // ÚKONY. Všechno, co appka umí udělat s daty.
   // ============================================================
 
@@ -1041,44 +1327,8 @@ window.Etalon = window.Etalon || {};
     return prefix + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100);
   }
 
-  function startStopek(zakazkaId, kategorie, popis) {
-    zmen(function (d) {
-      d.stopky = {
-        bezi: true,
-        zakazka: zakazkaId || null,
-        kategorie: kategorie || 'zakázka',
-        od: Date.now(),
-        popis: popis || ''
-      };
-    });
-  }
 
-  function stopStopek() {
-    return zmen(function (d) {
-      if (!d.stopky.bezi) return null;
-      var min = Math.round((Date.now() - d.stopky.od) / 60000);
-      d.stopky.bezi = false;
-      if (min < 1) return 0;
-      var n = new Date();
-      d.zaznamy.push({
-        id: novaId('c'),
-        zakazka: d.stopky.zakazka,
-        den: den(n),
-        zacatek: n.getHours() * 60 + n.getMinutes() - min,
-        minuty: min,
-        kategorie: d.stopky.kategorie,
-        popis: d.stopky.popis,
-        fakturovatelne: d.stopky.kategorie === 'zakázka' || d.stopky.kategorie === 'školení',
-        fakturovano: false
-      });
-      return min;
-    });
-  }
 
-  function bezicMinuty() {
-    if (!db.stopky.bezi) return 0;
-    return (Date.now() - db.stopky.od) / 60000;
-  }
 
   function pridejZaznam(zakazkaId, minut, kategorie, popis, datumDne) {
     zmen(function (d) {
@@ -1148,7 +1398,7 @@ window.Etalon = window.Etalon || {};
       });
       if (!navrh) {
         var posledni = d.zaznamy[d.zaznamy.length - 1];
-        navrh = d.stopky.zakazka || (posledni && posledni.zakazka) || null;
+        navrh = (posledni && posledni.zakazka) || null;
       }
       d.zapisy.unshift({
         id: id,
@@ -1262,8 +1512,12 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
-  // Do připojení je db prázdná kostra, aby se dalo číst i před načtením.
-  db = osivo();
+  // Rychlý start. IndexedDB je asynchronní a čekat na ni znamená skoro
+  // vteřinu prázdné obrazovky. localStorage je synchronní, takže se
+  // z něj poslední známý stav přečte hned a appka má co kreslit dřív,
+  // než se úložiště vůbec otevře. IndexedDB je pak autorita a případný
+  // rozdíl se dorovná překreslením, které uživatel nepozná.
+  db = migruj(zLocalStorage()) || osivo();
 
   window.Etalon.data = {
     get db() { return db; },
@@ -1282,11 +1536,13 @@ window.Etalon = window.Etalon || {};
     minuty: minuty, minutyZakazky: minutyZakazky, minutyDne: minutyDne,
     minutyTydne: minutyTydne, minutyMesice: minutyMesice, minutyPlacene: minutyPlacene,
     kFakturaci: kFakturaci, rozpracovano: rozpracovano, penize: penize, obratRok: obratRok, rok: rok,
-    predpoved: predpoved, sedmDni: sedmDni, hori: hori, dnesek: dnesek,
+    predpoved: predpoved, vyhled: vyhled, pipeline: pipeline, odtok: odtok,
+    konverze: konverze, dobaDoZaplaceni: dobaDoZaplaceni, ocekavanaPlatba: ocekavanaPlatba,
+    prvniVolnyTyden: prvniVolnyTyden, pausalniPrijem: pausalniPrijem,
+    peceBezPausalu: peceBezPausalu, terminovnik: terminovnik, sedmDni: sedmDni, hori: hori, dnesek: dnesek,
     nezarazene: nezarazene, hledej: hledej, zdravi: zdravi,
     historieFazi: historieFazi,
 
-    startStopek: startStopek, stopStopek: stopStopek, bezicMinuty: bezicMinuty,
     pridejZaznam: pridejZaznam, novaZakazka: novaZakazka, posunFazi: posunFazi,
     novyZapis: novyZapis, zarad: zarad, zaradVse: zaradVse, odskrtni: odskrtni,
     splnSlib: splnSlib, fakturuj: fakturuj, zaplat: zaplat,

@@ -39,7 +39,7 @@ OBRAZOVKY = [
     ("04-zakazky", "zakazky", "Seznam zakázek"),
     ("05-zakazka", "zakazka", "Detail zakázky"),
     ("06-nova-zakazka", "nova", "Nová zakázka"),
-    ("07-stopky", "stopky", "Stopky"),
+    ("23-vyhled", "vyhled", "Výhled"),
     ("08-vykaz", "vykaz", "Výkaz hodin"),
     ("09-kasa", "kasa", "Kasa, měsíc"),
     ("14-kasa-rok", "kasa-rok", "Kasa, rok a předpověď"),
@@ -51,6 +51,7 @@ OBRAZOVKY = [
     ("18-klient", "klient", "Detail klienta"),
     ("19-nabidky", "nabidky", "Nabídky"),
     ("20-sliby", "sliby", "Sliby"),
+    ("24-terminy", "terminy", "Termíny"),
     ("22-data", "data", "Data a záloha"),
     ("13-nastaveni", "nastaveni", "Nastavení"),
 ]
@@ -60,12 +61,15 @@ SEKCE = [
     ("Denní provoz", "Kam se dívám každý den. Panel odpoví na otázku jak na tom jsem, "
                      "nabídka je pod medailonem.",
      ["01-panel", "03-tyden", "02-nabidka"]),
-    ("Čas", "Etapa jedna z 07-dodelani.md. Zakázka se založí, čas se změří "
-            "a zapíše, výkaz ho sečte.",
-     ["04-zakazky", "05-zakazka", "06-nova-zakazka", "07-stopky", "08-vykaz"]),
+    ("Zakázky a čas", "Zakázka se založí, posune fází a výkaz sečte hodiny. "
+            "Stopky jsou pryč, hodiny se dopisují ručně, viz 08-cim-nahradit-cas.md.",
+     ["04-zakazky", "05-zakazka", "06-nova-zakazka", "08-vykaz"]),
     ("Peníze", "Etapa dvě. Kasa se počítá z plateb a hodin, limit DPH hlídá "
                "kalendářní rok a podklad k faktuře z toho vypadne.",
      ["09-kasa", "14-kasa-rok", "15-faktura"]),
+    ("Výhled", "Předvídatelnost příjmů, tedy hlavní bolest podle 05-vyzkum.md. "
+               "Runway, vážená pipeline a termíny, ze kterých plyne práce.",
+     ["23-vyhled", "24-terminy"]),
     ("Zápis", "Etapa tři. Nejpoužívanější věc v celé appce, hromádka, která "
               "z ní vzniká, a hledání přes všechno.",
      ["10-zapis", "11-hromadka", "12-hledani"]),
@@ -101,7 +105,7 @@ def nacti(stem: str) -> str:
 # nastavení, tohle je start a zároveň to, co vidí galerie.
 SLOTY = [
     ("zakazky", "Zakázky", '<path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/>'),
-    ("stopky", "Čas", '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4h3"/><path d="M9.5 3.5h5"/><path d="M12 3.5v2.5"/>'),
+    ("vyhled", "Výhled", '<path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/>'),
     ("kasa", "Kasa", '<path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/>'),
     ("hromadka", "Zápis",
      '<path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/>'),
