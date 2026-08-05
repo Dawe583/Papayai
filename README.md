@@ -1,4 +1,4 @@
-# Ponk
+# Etalon
 
 Osobní přístroj pro sólo práci. Jedno místo, kde jsou zakázky, čas, peníze,
 klienti, poznámky a provoz věcí, které mám nasazené. Není to produkt na prodej,
@@ -12,7 +12,7 @@ proklikat na skutečném telefonu dřív, než vznikne první řádek Swiftu.
 
 | Adresa | Co to je |
 | --- | --- |
-| `/` | Ponk jako web appka. Průchozí, na celý displej, dá se přidat na plochu telefonu a funguje offline. |
+| `/` | Etalon jako web appka. Průchozí, na celý displej, dá se přidat na plochu telefonu a funguje offline. |
 | `/nahled` | Galerie všech obrazovek v rámečcích telefonu, na jednu stránku, s katalogem komponent. |
 
 Lokálně stačí otevřít soubor, oba výstupy jsou samonosné:
@@ -41,7 +41,7 @@ Ovládá se **lištou** dole a **medailonem s logem** uprostřed ní.
 | Podržení medailonu | zápis, tedy diktafon |
 | Tažení od horní hrany | hledání |
 | Datum na panelu | týdenní pohled |
-| Sloty v liště | Ponk, Čas, Kasa, Zápis |
+| Sloty v liště | Zakázky, Čas, Kasa, Zápis |
 
 Dokud běží stopky, prstenec medailonu se pomalu otáčí.
 
@@ -53,7 +53,7 @@ Dokud běží stopky, prstenec medailonu se pomalu otáčí.
 | [docs/02-moduly.md](docs/02-moduly.md) | Detailní rozpis: co která obrazovka umí, funkce po funkci |
 | [docs/03-design.md](docs/03-design.md) | Design systém: vzduch, černobílá hloubka, materiály, pohyb, přístupnost |
 | [docs/04-plan.md](docs/04-plan.md) | Technické řešení, fáze, rozsah MVP, co appka dělat nebude |
-| [ios/README.md](ios/README.md) | Základ balíčku PonkUI ve SwiftUI |
+| [ios/README.md](ios/README.md) | Základ balíčku EtalonUI ve SwiftUI |
 
 ## Jak se to skládá
 
@@ -62,7 +62,7 @@ Zdroje jsou:
 
 | Cesta | Co to je |
 | --- | --- |
-| `preview/ponk.css` | Design systém. Tokeny, typografie, komponenty, oba skiny. Jediný zdroj pravdy. |
+| `preview/etalon.css` | Design systém. Tokeny, typografie, komponenty, oba skiny. Jediný zdroj pravdy. |
 | `preview/screens/*.html` | Jedna obrazovka na soubor, jen fragment s `.phone` a `.screen`. |
 | `preview/app.css` a `preview/app.js` | Co z obrazovek dělá appku: celá plocha, přepínání, gesta. |
 | `preview/build.py` | Složí oba výstupy. |
@@ -108,5 +108,5 @@ plochu**. Appka se spustí bez adresního řádku, na celý displej, a díky
 
 Nakresleno je 13 obrazovek MVP, design systém stojí, web appka je průchozí.
 Kód ve SwiftUI je zatím jen základ komponent a nikdo ho nezkompiloval.
-Jméno Ponk je pracovní. Otevřené otázky jsou na konci souboru
+Jméno Etalon je pracovní. Otevřené otázky jsou na konci souboru
 `docs/01-koncept.md`.

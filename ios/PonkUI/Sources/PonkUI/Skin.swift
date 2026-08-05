@@ -1,11 +1,11 @@
 //
 //  Skin.swift
-//  PonkUI
+//  EtalonUI
 //
 //  POZOR: tento soubor nebyl zkompilován. Vznikal na Linuxu, kde není Xcode
 //  ani iOS SDK. Ber ho jako podklad k odladění, ne jako hotový build.
 //
-//  Dva skiny, Den a Noc, hodnoty přesně z preview/ponk.css.
+//  Dva skiny, Den a Noc, hodnoty přesně z preview/etalon.css.
 //  Není to inverze. Světlo zůstává vlevo nahoře, mění se materiál.
 //
 //  DOKTRÍNA VZDUŠNOSTI: skin drží barvy a přechody, ale sám nic nekreslí.
@@ -16,8 +16,8 @@ import SwiftUI
 
 // MARK: - Skin
 
-/// Sada materiálů jednoho skinu. Odpovídá bloku proměnných v ponk.css.
-public struct PonkSkin: Sendable, Equatable {
+/// Sada materiálů jednoho skinu. Odpovídá bloku proměnných v etalon.css.
+public struct EtalonSkin: Sendable, Equatable {
 
     /// Název pro nastavení a pro VoiceOver.
     public let name: String
@@ -103,77 +103,77 @@ public struct PonkSkin: Sendable, Equatable {
 
 // MARK: - Přechody
 
-public extension PonkSkin {
+public extension EtalonSkin {
 
     /// Plocha čelního panelu. Kreslí ji panel, ne komponenta.
     var panelGradient: LinearGradient {
-        PonkLight.gradient(panelA, panelB)
+        EtalonLight.gradient(panelA, panelB)
     }
 
     /// Plocha vystouplého předmětu. Jen pro věc, kterou by šlo zvednout.
     var surfaceGradient: LinearGradient {
-        PonkLight.gradient(surfaceA, surfaceB)
+        EtalonLight.gradient(surfaceA, surfaceB)
     }
 
     /// Plocha zapuštěná do panelu, lůžko a drážka.
     var wellGradient: LinearGradient {
-        PonkLight.gradient(wellA, wellB)
+        EtalonLight.gradient(wellA, wellB)
     }
 }
 
 // MARK: - Dva skiny
 
-public extension PonkSkin {
+public extension EtalonSkin {
 
-    /// Den, bílý smalt. Hodnoty z ponk.css, blok :root a .skin-den.
-    static let den = PonkSkin(
+    /// Den, bílý smalt. Hodnoty z etalon.css, blok :root a .skin-den.
+    static let den = EtalonSkin(
         name: "Den",
         isNight: false,
-        panelA: .ponkHex(0xF4F4F4),
-        panelB: .ponkHex(0xE2E2E2),
-        surfaceA: .ponkHex(0xF8F8F8),
-        surfaceB: .ponkHex(0xDEDEDE),
-        wellA: .ponkHex(0xDCDCDC),
-        wellB: .ponkHex(0xF0F0F0),
+        panelA: .etalonHex(0xF4F4F4),
+        panelB: .etalonHex(0xE2E2E2),
+        surfaceA: .etalonHex(0xF8F8F8),
+        surfaceB: .etalonHex(0xDEDEDE),
+        wellA: .etalonHex(0xDCDCDC),
+        wellB: .etalonHex(0xF0F0F0),
         hi: Color(.sRGB, white: 1, opacity: 0.95),
         sh: Color(.sRGB, white: 0, opacity: 0.28),
-        ink: .ponkHex(0x0A0A0A),
-        ink2: .ponkHex(0x565656),
-        ink3: .ponkHex(0x8C8C8C),
+        ink: .etalonHex(0x0A0A0A),
+        ink2: .etalonHex(0x565656),
+        ink3: .etalonHex(0x8C8C8C),
         ruleDark: Color(.sRGB, white: 0, opacity: 0.13),
         ruleLight: Color(.sRGB, white: 1, opacity: 0.92),
         glass: Color(.sRGB, white: 1, opacity: 0.5),
         engrave: Color(.sRGB, white: 1, opacity: 0.9),
         engraveOffsetY: 1,
-        page: .ponkHex(0xECECEC)
+        page: .etalonHex(0xECECEC)
     )
 
-    /// Noc, černě eloxované tělo. Hodnoty z ponk.css, blok .skin-noc.
+    /// Noc, černě eloxované tělo. Hodnoty z etalon.css, blok .skin-noc.
     /// Stíny se nepřevrací, jen je bílá slabší a černá hlubší.
-    static let noc = PonkSkin(
+    static let noc = EtalonSkin(
         name: "Noc",
         isNight: true,
-        panelA: .ponkHex(0x1B1B1B),
-        panelB: .ponkHex(0x070707),
-        surfaceA: .ponkHex(0x262626),
-        surfaceB: .ponkHex(0x0D0D0D),
-        wellA: .ponkHex(0x060606),
-        wellB: .ponkHex(0x1E1E1E),
+        panelA: .etalonHex(0x1B1B1B),
+        panelB: .etalonHex(0x070707),
+        surfaceA: .etalonHex(0x262626),
+        surfaceB: .etalonHex(0x0D0D0D),
+        wellA: .etalonHex(0x060606),
+        wellB: .etalonHex(0x1E1E1E),
         hi: Color(.sRGB, white: 1, opacity: 0.13),
         sh: Color(.sRGB, white: 0, opacity: 0.85),
-        ink: .ponkHex(0xF4F4F4),
-        ink2: .ponkHex(0xA2A2A2),
-        ink3: .ponkHex(0x6D6D6D),
+        ink: .etalonHex(0xF4F4F4),
+        ink2: .etalonHex(0xA2A2A2),
+        ink3: .etalonHex(0x6D6D6D),
         ruleDark: Color(.sRGB, white: 0, opacity: 0.8),
         ruleLight: Color(.sRGB, white: 1, opacity: 0.07),
         glass: Color(.sRGB, white: 1, opacity: 0.05),
         engrave: Color(.sRGB, white: 0, opacity: 0.9),
         engraveOffsetY: -1,
-        page: .ponkHex(0x0B0B0B)
+        page: .etalonHex(0x0B0B0B)
     )
 
     /// Skin podle systémového režimu. Ruční volba v nastavení má přednost.
-    static func system(_ scheme: ColorScheme) -> PonkSkin {
+    static func system(_ scheme: ColorScheme) -> EtalonSkin {
         scheme == .dark ? .noc : .den
     }
 }
@@ -181,26 +181,26 @@ public extension PonkSkin {
 // MARK: - Environment
 
 /// Klíč prostředí. Výchozí je Den, aby náhledy fungovaly bez nastavení.
-public struct PonkSkinKey: EnvironmentKey {
-    public static let defaultValue: PonkSkin = .den
+public struct EtalonSkinKey: EnvironmentKey {
+    public static let defaultValue: EtalonSkin = .den
 }
 
 public extension EnvironmentValues {
-    var ponkSkin: PonkSkin {
-        get { self[PonkSkinKey.self] }
-        set { self[PonkSkinKey.self] = newValue }
+    var etalonSkin: EtalonSkin {
+        get { self[EtalonSkinKey.self] }
+        set { self[EtalonSkinKey.self] = newValue }
     }
 }
 
 public extension View {
 
     /// Nastaví skin pro celý podstrom. Nekreslí pozadí, to je věc panelu.
-    func ponkSkin(_ skin: PonkSkin) -> some View {
-        environment(\.ponkSkin, skin)
+    func etalonSkin(_ skin: EtalonSkin) -> some View {
+        environment(\.etalonSkin, skin)
     }
 
     /// Nastaví skin podle systémového režimu.
-    func ponkSkin(for scheme: ColorScheme) -> some View {
-        environment(\.ponkSkin, .system(scheme))
+    func etalonSkin(for scheme: ColorScheme) -> some View {
+        environment(\.etalonSkin, .system(scheme))
     }
 }

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Ponk</title>
+<title>Etalon</title>
 <meta name="description" content="Osobní přístroj pro sólo práci. Zakázky, čas, peníze a zápisky na jednom místě.">
 <meta name="theme-color" content="#ececec">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Ponk">
+<meta name="apple-mobile-web-app-title" content="Etalon">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/icon-180.png">
@@ -18,7 +18,7 @@
 <style>
 /* Složeno skriptem preview/build.py. Needituj tenhle soubor, uprav zdroje. */
 /* ============================================================
-   Ponk, sdílený design systém náhledu.
+   Etalon, sdílený design systém náhledu.
    Jediný zdroj pravdy pro všechny obrazovky v preview/screens/.
 
    Tři pravidla, na kterých to celé stojí:
@@ -606,8 +606,8 @@ body::after {
 .bars .bar span { font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
 
 /* ============================================================
-   Ponk jako web appka.
-   Přebírá celý systém z ponk.css a jen ho posadí na skutečný displej:
+   Etalon jako web appka.
+   Přebírá celý systém z etalon.css a jen ho posadí na skutečný displej:
    místo rámečku telefonu je celá plocha okna, místo falešného stavového
    řádku bezpečné zóny iOS.
    ============================================================ */
@@ -808,7 +808,7 @@ body.app {
      takže musí být inkoustový. Ve výchozí šedé by v Noci skoro zmizel. */
   .s-hledani .groove { color: var(--ink); }
 /* Jediné vlastní pravidlo: páčka je vysoká 28 bodů a řádek ji musí srovnat
-     na střed, ne na účaří. Rozestupy řádků si nechává ponk.css. */
+     na střed, ne na účaří. Rozestupy řádků si nechává etalon.css. */
   .s-nastaveni .list > .row { align-items: center; }
 </style>
 </head>
@@ -867,7 +867,7 @@ body.app {
       <div class="slots">
         <button data-go="zakazky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Ponk</span>
+          <span class="nm">Zakázky</span>
         </button>
         <button data-go="stopky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
@@ -945,7 +945,7 @@ body.app {
       <div class="slots">
         <button data-go="zakazky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Ponk</span>
+          <span class="nm">Zakázky</span>
         </button>
         <button data-go="stopky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
@@ -983,7 +983,7 @@ body.app {
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
           </span>
-          <span class="lbl">Ponk</span>
+          <span class="lbl">Zakázky</span>
         </button>
 
         <button data-go="stopky" class="mod">
@@ -1044,18 +1044,18 @@ body.app {
           <span class="lbl">Kronika</span>
         </button>
 
-        <button data-go="zatim-ne" data-nazev="Šuplík" class="mod">
+        <button data-go="zatim-ne" data-nazev="Nástroje" class="mod">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M10 8h4M10 17h4"/></svg>
           </span>
-          <span class="lbl">Šuplík</span>
+          <span class="lbl">Nástroje</span>
         </button>
 
-        <button data-go="zatim-ne" data-nazev="Kroužek" class="mod">
+        <button data-go="zatim-ne" data-nazev="Osobní" class="mod">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/></svg>
           </span>
-          <span class="lbl">Kroužek</span>
+          <span class="lbl">Osobní</span>
         </button>
 
         <button data-go="nastaveni" class="mod">
@@ -1074,7 +1074,7 @@ body.app {
       <div class="slots">
         <button data-go="zakazky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Ponk</span>
+          <span class="nm">Zakázky</span>
         </button>
         <button data-go="stopky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
@@ -1158,7 +1158,7 @@ body.app {
       <div class="slots">
         <button data-go="zakazky" class="slot on" aria-current="page">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Ponk</span>
+          <span class="nm">Zakázky</span>
         </button>
         <button data-go="stopky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
@@ -1242,7 +1242,7 @@ body.app {
       <div class="slots">
         <button data-go="zakazky" class="slot on" aria-current="page">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Ponk</span>
+          <span class="nm">Zakázky</span>
         </button>
         <button data-go="stopky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
@@ -1320,7 +1320,7 @@ body.app {
       <div class="slots">
         <button data-go="zakazky" class="slot on" aria-current="page">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Ponk</span>
+          <span class="nm">Zakázky</span>
         </button>
         <button data-go="stopky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
@@ -1397,7 +1397,7 @@ body.app {
       <div class="slots">
         <button data-go="zakazky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Ponk</span>
+          <span class="nm">Zakázky</span>
         </button>
         <button data-go="stopky" class="slot on" aria-current="page">
           <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
@@ -1471,7 +1471,7 @@ body.app {
       <div class="slots">
         <button data-go="zakazky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Ponk</span>
+          <span class="nm">Zakázky</span>
         </button>
         <button data-go="stopky" class="slot on" aria-current="page">
           <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
@@ -1554,7 +1554,7 @@ body.app {
       <div class="slots">
         <button data-go="zakazky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Ponk</span>
+          <span class="nm">Zakázky</span>
         </button>
         <button data-go="stopky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
@@ -1659,7 +1659,7 @@ body.app {
       <div class="slots">
         <button data-go="zakazky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Ponk</span>
+          <span class="nm">Zakázky</span>
         </button>
         <button data-go="stopky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
@@ -1729,7 +1729,7 @@ body.app {
       <div class="slots">
         <button data-go="zakazky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Ponk</span>
+          <span class="nm">Zakázky</span>
         </button>
         <button data-go="stopky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
@@ -1805,7 +1805,7 @@ body.app {
           </div>
         </div>
 
-        <span class="lbl mt5">Ponk 1.0, sestavení 84</span>
+        <span class="lbl mt5">Etalon 1.0, sestavení 84</span>
 
     </div>
 
@@ -1814,7 +1814,7 @@ body.app {
       <div class="slots">
         <button data-go="zakazky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Ponk</span>
+          <span class="nm">Zakázky</span>
         </button>
         <button data-go="stopky" class="slot">
           <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
@@ -1868,7 +1868,7 @@ body.app {
   <div class="dock">
     <i class="dock-rule"></i>
     <div class="slots">
-      <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg><span class="nm">Ponk</span></button>
+      <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg><span class="nm">Zakázky</span></button>
       <button data-go="stopky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="nm">Čas</span></button>
       <span class="hole"></span>
       <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg><span class="nm">Kasa</span></button>
@@ -1883,7 +1883,7 @@ body.app {
 </div>
 <div class="uvod" id="uvod">
   <i class="znak"></i>
-  <div class="title mt4">Ponk</div>
+  <div class="title mt4">Etalon</div>
   <div class="list mt4">
     <div class="row"><span class="k">Medailon</span><span class="v">nabídka</span></div>
     <div class="row"><span class="k">Podržet medailon</span><span class="v">zápis</span></div>
@@ -1896,7 +1896,7 @@ body.app {
 
 <script>
 /* ============================================================
-   Ponk, obsluha web appky.
+   Etalon, obsluha web appky.
    Přepíná obrazovky, drží historii a obsluhuje medailon.
    Žádná data, žádný stav. Je to průchozí náhled, ne hotová appka.
    ============================================================ */
@@ -1935,7 +1935,7 @@ body.app {
     cil.querySelectorAll('.stage').forEach(function (s) { s.scrollTop = 0; });
     aktualni = jmeno;
     try { location.hash = jmeno; } catch (e) {}
-    document.title = 'Ponk, ' + (cil.dataset.nazev || jmeno);
+    document.title = 'Etalon, ' + (cil.dataset.nazev || jmeno);
   }
 
   function zpet() {
@@ -1993,11 +1993,11 @@ body.app {
 
   // ===== Skin =====
   var ulozeny = null;
-  try { ulozeny = localStorage.getItem('ponk-skin'); } catch (e) {}
+  try { ulozeny = localStorage.getItem('etalon-skin'); } catch (e) {}
   function nastavSkin(s) {
     document.body.classList.remove('skin-den', 'skin-noc');
     document.body.classList.add(s);
-    try { localStorage.setItem('ponk-skin', s); } catch (e) {}
+    try { localStorage.setItem('etalon-skin', s); } catch (e) {}
     var m = document.querySelector('meta[name="theme-color"]:not([media])');
     if (m) m.setAttribute('content', s === 'skin-noc' ? '#0b0b0b' : '#ececec');
   }
@@ -2018,12 +2018,12 @@ body.app {
   // ===== První spuštění =====
   var uvod = document.getElementById('uvod');
   var videl = null;
-  try { videl = localStorage.getItem('ponk-uvod'); } catch (e) {}
+  try { videl = localStorage.getItem('etalon-uvod'); } catch (e) {}
   if (uvod && !videl) {
     uvod.classList.add('on');
     uvod.addEventListener('click', function () {
       uvod.classList.remove('on');
-      try { localStorage.setItem('ponk-uvod', '1'); } catch (e) {}
+      try { localStorage.setItem('etalon-uvod', '1'); } catch (e) {}
     });
   }
 

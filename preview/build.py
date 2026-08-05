@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Složí dva výstupy ze sdíleného ponk.css a fragmentů v preview/screens/.
+"""Složí dva výstupy ze sdíleného etalon.css a fragmentů v preview/screens/.
 
-  /index.html         Ponk jako web appka, průchozí, na celý displej
+  /index.html         Etalon jako web appka, průchozí, na celý displej
   /nahled/index.html  galerie všech obrazovek v rámečcích telefonu
 
 Obojí je jeden soubor, který funguje i po otevření z disku, bez serveru.
@@ -74,7 +74,7 @@ SLOTY = ["zakazky", "stopky", "kasa", "hromadka"]
 
 # Moduly v hlavní nabídce podle popisku.
 MODULY = {
-    "Ponk": "zakazky",
+    "Zakázky": "zakazky",
     "Stopky": "stopky",
     "Kasa": "kasa",
     "Diktafon": "hromadka",
@@ -104,14 +104,14 @@ SPOJE = {
         ('<span class="v">Podle systému</span>',
          '<button class="lever" data-skin role="switch" aria-checked="false" '
          'aria-label="Tmavý skin"></button>'),
-        ('<span class="lbl mt5">Ponk 1.0, sestavení 84</span>',
+        ('<span class="lbl mt5">Etalon 1.0, sestavení 84</span>',
          '<div class="pair mt4">\n          <span class="lbl">Náhled</span>\n'
          '          <div class="list tight">\n'
          '            <div class="row" data-go="rejstrik">\n'
          '              <span class="k">Všechny obrazovky</span>\n'
          '              <span class="v muted">13</span>\n'
          '            </div>\n          </div>\n        </div>\n\n'
-         '        <span class="lbl mt5">Ponk 1.0, sestavení 84</span>'),
+         '        <span class="lbl mt5">Etalon 1.0, sestavení 84</span>'),
     ],
 }
 
@@ -203,7 +203,7 @@ REJSTRIK = """<div class="screen rejstrik">
   <div class="dock">
     <i class="dock-rule"></i>
     <div class="slots">
-      <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg><span class="nm">Ponk</span></button>
+      <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg><span class="nm">Zakázky</span></button>
       <button data-go="stopky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="nm">Čas</span></button>
       <span class="hole"></span>
       <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg><span class="nm">Kasa</span></button>
@@ -218,7 +218,7 @@ REJSTRIK = """<div class="screen rejstrik">
 
 UVOD = """<div class="uvod" id="uvod">
   <i class="znak"></i>
-  <div class="title mt4">Ponk</div>
+  <div class="title mt4">Etalon</div>
   <div class="list mt4">
     <div class="row"><span class="k">Medailon</span><span class="v">nabídka</span></div>
     <div class="row"><span class="k">Podržet medailon</span><span class="v">zápis</span></div>
@@ -257,14 +257,14 @@ def sestav_appku(css: str) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Ponk</title>
+<title>Etalon</title>
 <meta name="description" content="Osobní přístroj pro sólo práci. Zakázky, čas, peníze a zápisky na jednom místě.">
 <meta name="theme-color" content="#ececec">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Ponk">
+<meta name="apple-mobile-web-app-title" content="Etalon">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/icon-180.png">
@@ -435,7 +435,7 @@ POZNAMKY = """
       podle náklonu telefonu.</li>
   <li>Písma jsou nahrazená systémovými. V appce to je Instrument Serif na čísla
       a nadpisy a Google Sans Flex na rozhraní, obě už jsou self hostovaná na webu.</li>
-  <li>Zdroj: <b>preview/ponk.css</b> a fragmenty v <b>preview/screens/</b>.
+  <li>Zdroj: <b>preview/etalon.css</b> a fragmenty v <b>preview/screens/</b>.
       Skládá se to příkazem <b>python3 preview/build.py</b>.</li>
 </ul>
 """
@@ -469,7 +469,7 @@ def sestav_galerii(css: str) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ponk, vizuální náhled</title>
+<title>Etalon, vizuální náhled</title>
 <meta name="robots" content="noindex">
 <style>
 /* Složeno skriptem preview/build.py. Needituj tenhle soubor, uprav zdroje. */
@@ -482,7 +482,7 @@ def sestav_galerii(css: str) -> str:
 <div class="wrap">
   <header class="head">
     <i class="mark"></i>
-    <h1>Ponk</h1>
+    <h1>Etalon</h1>
     <p>Osobní přístroj pro sólo práci. Skeuomorfismus v čisté černobílé,
        jedno světlo vlevo nahoře, hloubka jen z materiálu a stínu.</p>
     <br><a class="odkaz" href="/">Otevřít průchozí appku</a>
@@ -512,7 +512,7 @@ def sestav_galerii(css: str) -> str:
 
 # ============================================================
 def main() -> int:
-    css = (PREVIEW / "ponk.css").read_text(encoding="utf-8")
+    css = (PREVIEW / "etalon.css").read_text(encoding="utf-8")
 
     app = sestav_appku(css)
     (ROOT / "index.html").write_text(app, encoding="utf-8")

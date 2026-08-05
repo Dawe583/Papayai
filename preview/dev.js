@@ -7,12 +7,12 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 
-const OUT = process.env.PONK_OUT || '/tmp/ponk-dev';
+const OUT = process.env.ETALON_OUT || '/tmp/etalon-dev';
 const frag = process.argv[2];
 if (!frag) { console.error('chybí cesta k fragmentu'); process.exit(1); }
 
 const root = path.resolve(__dirname, '..');
-const css = fs.readFileSync(path.join(root, 'preview/ponk.css'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'preview/etalon.css'), 'utf8');
 const body = fs.readFileSync(path.resolve(frag), 'utf8');
 const name = path.basename(frag, '.html');
 

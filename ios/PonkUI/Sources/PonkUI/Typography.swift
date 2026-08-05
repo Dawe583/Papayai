@@ -1,11 +1,11 @@
 //
 //  Typography.swift
-//  PonkUI
+//  EtalonUI
 //
 //  POZOR: tento soubor nebyl zkompilován. Vznikal na Linuxu, kde není Xcode
 //  ani iOS SDK. Ber ho jako podklad k odladění, ne jako hotový build.
 //
-//  Styly lbl, hero, title, num a txt. Hodnoty z preview/ponk.css.
+//  Styly lbl, hero, title, num a txt. Hodnoty z preview/etalon.css.
 //  Všechna čísla jsou tabulková, v přístroji se číslice nesmí kývat.
 //
 //  DOKTRÍNA VZDUŠNOSTI: text nemá pozadí ani rámeček. Hierarchii nese
@@ -22,7 +22,7 @@ import SwiftUI
 /// Písma se přebírají z webu dsak.tech, obě self hostovaná, licence OFL.
 /// Soubory v balíčku zatím nejsou, viz ios/README.md. Než se přibalí,
 /// Font.custom sáhne po systémovém písmu, takže se nic nerozbije.
-public enum PonkFonts {
+public enum EtalonFonts {
 
     /// Instrument Serif na velká čísla, nadpisy a gravírované popisky.
     public static let serifName = "InstrumentSerif-Regular"
@@ -66,8 +66,8 @@ public enum PonkFonts {
 
 /// Rytina do materiálu. Den má bílý stín dolů, Noc černý nahoru.
 /// Jen na popisky a štítky.
-public struct PonkEngraved: ViewModifier {
-    @Environment(\.ponkSkin) private var skin
+public struct EtalonEngraved: ViewModifier {
+    @Environment(\.etalonSkin) private var skin
 
     public init() {}
 
@@ -79,24 +79,24 @@ public struct PonkEngraved: ViewModifier {
 // MARK: - Styly textu
 
 /// Rytý mikropopisek, .lbl. Nese hierarchii místo nadpisů v rámečcích.
-public struct PonkLabelStyle: ViewModifier {
-    @Environment(\.ponkSkin) private var skin
+public struct EtalonLabelStyle: ViewModifier {
+    @Environment(\.etalonSkin) private var skin
 
     public init() {}
 
     public func body(content: Content) -> some View {
         content
-            .font(PonkFonts.sans(9.5, weight: .medium, relativeTo: .caption2))
-            .tracking(PonkFonts.tracking(em: 0.22, size: 9.5))
+            .font(EtalonFonts.sans(9.5, weight: .medium, relativeTo: .caption2))
+            .tracking(EtalonFonts.tracking(em: 0.22, size: 9.5))
             .textCase(.uppercase)
             .foregroundStyle(skin.ink3)
-            .modifier(PonkEngraved())
+            .modifier(EtalonEngraved())
     }
 }
 
 /// Hlavní číslo obrazovky, .hero. Jedno na obrazovku, nikdy dvě.
-public struct PonkHeroStyle: ViewModifier {
-    @Environment(\.ponkSkin) private var skin
+public struct EtalonHeroStyle: ViewModifier {
+    @Environment(\.etalonSkin) private var skin
     private let size: CGFloat
 
     /// Malá varianta odpovídá .hero.sm.
@@ -106,30 +106,30 @@ public struct PonkHeroStyle: ViewModifier {
 
     public func body(content: Content) -> some View {
         content
-            .font(PonkFonts.serif(size, relativeTo: .largeTitle))
-            .tracking(PonkFonts.tracking(em: -0.015, size: size))
+            .font(EtalonFonts.serif(size, relativeTo: .largeTitle))
+            .tracking(EtalonFonts.tracking(em: -0.015, size: size))
             .foregroundStyle(skin.ink)
-            .modifier(PonkEngraved())
+            .modifier(EtalonEngraved())
     }
 }
 
 /// Jednotka za hlavním číslem, .hero .unit. Bez rytiny, potlačená tuš.
-public struct PonkUnitStyle: ViewModifier {
-    @Environment(\.ponkSkin) private var skin
+public struct EtalonUnitStyle: ViewModifier {
+    @Environment(\.etalonSkin) private var skin
 
     public init() {}
 
     public func body(content: Content) -> some View {
         content
-            .font(PonkFonts.sans(15, relativeTo: .body))
+            .font(EtalonFonts.sans(15, relativeTo: .body))
             .foregroundStyle(skin.ink3)
-            .padding(.leading, PonkSpace.s1)
+            .padding(.leading, EtalonSpace.s1)
     }
 }
 
 /// Název obrazovky nebo věci, .title.
-public struct PonkTitleStyle: ViewModifier {
-    @Environment(\.ponkSkin) private var skin
+public struct EtalonTitleStyle: ViewModifier {
+    @Environment(\.etalonSkin) private var skin
     private let size: CGFloat
 
     /// Malá varianta odpovídá .title.sm.
@@ -139,29 +139,29 @@ public struct PonkTitleStyle: ViewModifier {
 
     public func body(content: Content) -> some View {
         content
-            .font(PonkFonts.serif(size, relativeTo: .title2))
-            .tracking(PonkFonts.tracking(em: -0.01, size: size))
-            .lineSpacing(PonkFonts.lineSpacing(size: size, lineHeight: 1.15))
+            .font(EtalonFonts.serif(size, relativeTo: .title2))
+            .tracking(EtalonFonts.tracking(em: -0.01, size: size))
+            .lineSpacing(EtalonFonts.lineSpacing(size: size, lineHeight: 1.15))
             .foregroundStyle(skin.ink)
     }
 }
 
 /// Číslo v řádku, .num. Serif, tabulkové číslice.
-public struct PonkNumStyle: ViewModifier {
-    @Environment(\.ponkSkin) private var skin
+public struct EtalonNumStyle: ViewModifier {
+    @Environment(\.etalonSkin) private var skin
 
     public init() {}
 
     public func body(content: Content) -> some View {
         content
-            .font(PonkFonts.serif(21, relativeTo: .title3))
+            .font(EtalonFonts.serif(21, relativeTo: .title3))
             .foregroundStyle(skin.ink)
     }
 }
 
 /// Běžný text, .txt a .txt.lg.
-public struct PonkTextStyle: ViewModifier {
-    @Environment(\.ponkSkin) private var skin
+public struct EtalonTextStyle: ViewModifier {
+    @Environment(\.etalonSkin) private var skin
     private let size: CGFloat
 
     public init(large: Bool = false) {
@@ -170,15 +170,15 @@ public struct PonkTextStyle: ViewModifier {
 
     public func body(content: Content) -> some View {
         content
-            .font(PonkFonts.sans(size, relativeTo: .body))
-            .lineSpacing(PonkFonts.lineSpacing(size: size, lineHeight: 1.5))
+            .font(EtalonFonts.sans(size, relativeTo: .body))
+            .lineSpacing(EtalonFonts.lineSpacing(size: size, lineHeight: 1.5))
             .foregroundStyle(skin.ink)
     }
 }
 
 /// Popisek slotu v liště, .slot .nm. Nejmenší rytina v appce.
-public struct PonkSlotNameStyle: ViewModifier {
-    @Environment(\.ponkSkin) private var skin
+public struct EtalonSlotNameStyle: ViewModifier {
+    @Environment(\.etalonSkin) private var skin
     private let isOn: Bool
 
     public init(isOn: Bool) {
@@ -187,11 +187,11 @@ public struct PonkSlotNameStyle: ViewModifier {
 
     public func body(content: Content) -> some View {
         content
-            .font(PonkFonts.sans(8, weight: .regular, relativeTo: .caption2))
-            .tracking(PonkFonts.tracking(em: 0.14, size: 8))
+            .font(EtalonFonts.sans(8, weight: .regular, relativeTo: .caption2))
+            .tracking(EtalonFonts.tracking(em: 0.14, size: 8))
             .textCase(.uppercase)
             .foregroundStyle(isOn ? skin.ink : skin.ink3)
-            .modifier(PonkEngraved())
+            .modifier(EtalonEngraved())
     }
 }
 
@@ -200,35 +200,35 @@ public struct PonkSlotNameStyle: ViewModifier {
 public extension View {
 
     /// Rytý mikropopisek.
-    func ponkLabel() -> some View { modifier(PonkLabelStyle()) }
+    func etalonLabel() -> some View { modifier(EtalonLabelStyle()) }
 
     /// Hlavní číslo obrazovky.
-    func ponkHero(small: Bool = false) -> some View { modifier(PonkHeroStyle(small: small)) }
+    func etalonHero(small: Bool = false) -> some View { modifier(EtalonHeroStyle(small: small)) }
 
     /// Jednotka za hlavním číslem.
-    func ponkUnit() -> some View { modifier(PonkUnitStyle()) }
+    func etalonUnit() -> some View { modifier(EtalonUnitStyle()) }
 
     /// Název obrazovky nebo věci.
-    func ponkTitle(small: Bool = false) -> some View { modifier(PonkTitleStyle(small: small)) }
+    func etalonTitle(small: Bool = false) -> some View { modifier(EtalonTitleStyle(small: small)) }
 
     /// Číslo v řádku.
-    func ponkNum() -> some View { modifier(PonkNumStyle()) }
+    func etalonNum() -> some View { modifier(EtalonNumStyle()) }
 
     /// Běžný text.
-    func ponkText(large: Bool = false) -> some View { modifier(PonkTextStyle(large: large)) }
+    func etalonText(large: Bool = false) -> some View { modifier(EtalonTextStyle(large: large)) }
 
     /// Popisek slotu v liště.
-    func ponkSlotName(isOn: Bool) -> some View { modifier(PonkSlotNameStyle(isOn: isOn)) }
+    func etalonSlotName(isOn: Bool) -> some View { modifier(EtalonSlotNameStyle(isOn: isOn)) }
 
     /// Rytina. Jen na popisky a štítky.
-    func ponkEngraved() -> some View { modifier(PonkEngraved()) }
+    func etalonEngraved() -> some View { modifier(EtalonEngraved()) }
 }
 
 // MARK: - Tón tuše
 
 /// Potlačený a ještě víc potlačený text, .dim a .muted.
-public struct PonkInkTone: ViewModifier {
-    @Environment(\.ponkSkin) private var skin
+public struct EtalonInkTone: ViewModifier {
+    @Environment(\.etalonSkin) private var skin
 
     public enum Level: Sendable {
         case full
@@ -253,7 +253,7 @@ public struct PonkInkTone: ViewModifier {
 
 public extension View {
     /// Potlačený text, .dim.
-    func ponkDim() -> some View { modifier(PonkInkTone(.dim)) }
+    func etalonDim() -> some View { modifier(EtalonInkTone(.dim)) }
     /// Nejvíc potlačený text, .muted.
-    func ponkMuted() -> some View { modifier(PonkInkTone(.muted)) }
+    func etalonMuted() -> some View { modifier(EtalonInkTone(.muted)) }
 }

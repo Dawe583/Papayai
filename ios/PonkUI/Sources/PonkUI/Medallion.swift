@@ -1,12 +1,12 @@
 //
 //  Medallion.swift
-//  PonkUI
+//  EtalonUI
 //
 //  POZOR: tento soubor nebyl zkompilován. Vznikal na Linuxu, kde není Xcode
 //  ani iOS SDK. Ber ho jako podklad k odladění, ne jako hotový build.
 //
 //  Medailon, tedy terč s vroubkovaným prstencem, lůžko vyfrézované do panelu
-//  a logo. Hodnoty z preview/ponk.css, pravidla z docs/03-design.md.
+//  a logo. Hodnoty z preview/etalon.css, pravidla z docs/03-design.md.
 //
 //  Medailon je jediný trvale vystupující předmět v celé appce a jediný prvek,
 //  který přesahuje přes hranu jiného prvku. Proto smí mít plochu i stín.
@@ -18,8 +18,8 @@ import SwiftUI
 
 // MARK: - Míry
 
-/// Míry medailonu. Poměry vychází z .medallion v ponk.css (60 bodů).
-public enum PonkMedallionMetrics {
+/// Míry medailonu. Poměry vychází z .medallion v etalon.css (60 bodů).
+public enum EtalonMedallionMetrics {
     /// Průměr terče, .medallion.
     public static let diameter: CGFloat = 60
     /// Průměr lůžka v liště, .dock .well-round.
@@ -41,7 +41,7 @@ public enum PonkMedallionMetrics {
 
 /// Vroubkování prstence. V CSS je to repeating-conic-gradient
 /// s periodou 5.6 stupně a zubem širokým 2.2 stupně, tedy 64 zubů dokola.
-public struct PonkKnurledRing: View {
+public struct EtalonKnurledRing: View {
 
     /// Počet zubů, 360 děleno 5.6 vyjde na 64.
     public static let teeth: Int = 64
@@ -85,8 +85,8 @@ public struct PonkKnurledRing: View {
 /// Nikdy se nedeformuje, nerotuje, nedostává vlastní stín ani obrys.
 /// Balíček obrázek zatím neobsahuje, proto se předává zvenku. Když se
 /// nepředá, kreslí se náhradní značka, ať je něco vidět. Viz ios/README.md.
-public struct PonkLogo: View {
-    @Environment(\.ponkSkin) private var skin
+public struct EtalonLogo: View {
+    @Environment(\.etalonSkin) private var skin
 
     private let image: Image?
     private let size: CGFloat
@@ -104,7 +104,7 @@ public struct PonkLogo: View {
                     .renderingMode(.template)
                     .aspectRatio(contentMode: .fit)
             } else {
-                PonkLogoPlaceholder()
+                EtalonLogoPlaceholder()
             }
         }
         .frame(width: size, height: size)
@@ -115,8 +115,8 @@ public struct PonkLogo: View {
 
 /// Náhradní značka, než bude logo jako vektor. Svisle symetrická,
 /// aby na kruhový terč sedla bez optického dorovnávání.
-public struct PonkLogoPlaceholder: View {
-    @Environment(\.ponkSkin) private var skin
+public struct EtalonLogoPlaceholder: View {
+    @Environment(\.etalonSkin) private var skin
 
     public init() {}
 
@@ -141,12 +141,12 @@ public struct PonkLogoPlaceholder: View {
 /// Kruhové lůžko vyfrézované do panelu. Odpovídá .dock .well-round.
 /// Plocha je panelový přechod, ne plocha předmětu, protože lůžko je díra
 /// v panelu, ne věc na něm.
-public struct PonkMedallionWell: View {
-    @Environment(\.ponkSkin) private var skin
+public struct EtalonMedallionWell: View {
+    @Environment(\.etalonSkin) private var skin
 
     private let diameter: CGFloat
 
-    public init(diameter: CGFloat = PonkMedallionMetrics.wellDiameter) {
+    public init(diameter: CGFloat = EtalonMedallionMetrics.wellDiameter) {
         self.diameter = diameter
     }
 
@@ -154,10 +154,10 @@ public struct PonkMedallionWell: View {
         Circle()
             .fill(skin.panelGradient)
             .frame(width: diameter, height: diameter)
-            .ponkRecessed(
+            .etalonRecessed(
                 in: Circle(),
-                dark: PonkShadow(x: 3, y: 3, blur: 8),
-                light: PonkShadow(x: -3, y: -3, blur: 8)
+                dark: EtalonShadow(x: 3, y: 3, blur: 8),
+                light: EtalonShadow(x: -3, y: -3, blur: 8)
             )
             .accessibilityHidden(true)
     }
@@ -168,7 +168,7 @@ public struct PonkMedallionWell: View {
 /// Medailon. Hlavní tlačítko appky.
 /// Stisk otevře nabídku, podržení zápis, otočení skok (chování zatím
 /// neřeší tenhle soubor, tady je jen tvar a stisk).
-public struct PonkMedallion: View {
+public struct EtalonMedallion: View {
 
     private let diameter: CGFloat
     private let logo: Image?
@@ -181,7 +181,7 @@ public struct PonkMedallion: View {
     ///     jedna otáčka za 34 sekund.
     ///   - label: popis pro VoiceOver, funkčně, ne "obrázek".
     public init(
-        diameter: CGFloat = PonkMedallionMetrics.diameter,
+        diameter: CGFloat = EtalonMedallionMetrics.diameter,
         logo: Image? = nil,
         isRunning: Bool = false,
         label: String = "Medailon, hlavní nabídka",
@@ -196,31 +196,31 @@ public struct PonkMedallion: View {
 
     public var body: some View {
         Button(action: action) {
-            PonkLogo(image: logo, size: diameter * PonkMedallionMetrics.logoRatio)
+            EtalonLogo(image: logo, size: diameter * EtalonMedallionMetrics.logoRatio)
         }
-        .buttonStyle(PonkMedallionButtonStyle(diameter: diameter, isRunning: isRunning))
+        .buttonStyle(EtalonMedallionButtonStyle(diameter: diameter, isRunning: isRunning))
         .accessibilityLabel(Text(label))
         .frame(
-            minWidth: PonkMedallionMetrics.minimumHitTarget,
-            minHeight: PonkMedallionMetrics.minimumHitTarget
+            minWidth: EtalonMedallionMetrics.minimumHitTarget,
+            minHeight: EtalonMedallionMetrics.minimumHitTarget
         )
     }
 }
 
 /// Styl tlačítka. Vlastní kreslení terče kolem předaného loga.
 /// Prostředí se čte až v těle, ButtonStyle sám na @Environment spolehnout nejde.
-public struct PonkMedallionButtonStyle: ButtonStyle {
+public struct EtalonMedallionButtonStyle: ButtonStyle {
 
     private let diameter: CGFloat
     private let isRunning: Bool
 
-    public init(diameter: CGFloat = PonkMedallionMetrics.diameter, isRunning: Bool = false) {
+    public init(diameter: CGFloat = EtalonMedallionMetrics.diameter, isRunning: Bool = false) {
         self.diameter = diameter
         self.isRunning = isRunning
     }
 
     public func makeBody(configuration: Configuration) -> some View {
-        PonkMedallionBody(
+        EtalonMedallionBody(
             diameter: diameter,
             isRunning: isRunning,
             isPressed: configuration.isPressed
@@ -231,8 +231,8 @@ public struct PonkMedallionButtonStyle: ButtonStyle {
 }
 
 /// Tělo medailonu. Terč, prstenec, zapuštěné lůžko loga a logo.
-struct PonkMedallionBody<Label: View>: View {
-    @Environment(\.ponkSkin) private var skin
+struct EtalonMedallionBody<Label: View>: View {
+    @Environment(\.etalonSkin) private var skin
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let diameter: CGFloat
@@ -254,9 +254,9 @@ struct PonkMedallionBody<Label: View>: View {
         self.label = label()
     }
 
-    private var faceDiameter: CGFloat { diameter * PonkMedallionMetrics.faceRatio }
-    private var ringWidth: CGFloat { diameter * PonkMedallionMetrics.ringRatio }
-    private var showsKnurl: Bool { diameter >= PonkMedallionMetrics.knurlMinimumDiameter }
+    private var faceDiameter: CGFloat { diameter * EtalonMedallionMetrics.faceRatio }
+    private var ringWidth: CGFloat { diameter * EtalonMedallionMetrics.ringRatio }
+    private var showsKnurl: Bool { diameter >= EtalonMedallionMetrics.knurlMinimumDiameter }
 
     var body: some View {
         ZStack {
@@ -266,7 +266,7 @@ struct PonkMedallionBody<Label: View>: View {
 
             // Vroubkovaný prstenec. Pod 48 body se vypouští.
             if showsKnurl {
-                PonkKnurledRing(color: skin.hi, ringWidth: ringWidth)
+                EtalonKnurledRing(color: skin.hi, ringWidth: ringWidth)
                     .frame(width: diameter, height: diameter)
                     .rotationEffect(.degrees(ringAngle))
             }
@@ -275,30 +275,30 @@ struct PonkMedallionBody<Label: View>: View {
             Circle()
                 .fill(skin.surfaceGradient)
                 .frame(width: faceDiameter, height: faceDiameter)
-                .ponkRecessed(
+                .etalonRecessed(
                     in: Circle(),
-                    dark: PonkShadow(x: 3, y: 3, blur: 7),
-                    light: PonkShadow(x: -3, y: -3, blur: 7)
+                    dark: EtalonShadow(x: 3, y: 3, blur: 7),
+                    light: EtalonShadow(x: -3, y: -3, blur: 7)
                 )
 
             label
         }
         .frame(width: diameter, height: diameter)
         .clipShape(Circle())
-        // Vystoupení medailonu. Hodnoty přímo z .medallion v ponk.css,
+        // Vystoupení medailonu. Hodnoty přímo z .medallion v etalon.css,
         // nejsou na stupnici E, leží mezi E1 a E2.
         .shadow(color: isPressed ? .clear : skin.hi, radius: 7.5, x: -6, y: -6)
         .shadow(color: isPressed ? .clear : skin.sh, radius: 10, x: 7, y: 9)
         // Stisk zapustí terč do lůžka, hodnoty z .medallion:active.
         .overlay {
             ZStack {
-                PonkInnerShadow(shape: Circle(), color: skin.sh, shadow: PonkShadow(x: 5, y: 5, blur: 12))
-                PonkInnerShadow(shape: Circle(), color: skin.hi, shadow: PonkShadow(x: -5, y: -5, blur: 12))
+                EtalonInnerShadow(shape: Circle(), color: skin.sh, shadow: EtalonShadow(x: 5, y: 5, blur: 12))
+                EtalonInnerShadow(shape: Circle(), color: skin.hi, shadow: EtalonShadow(x: -5, y: -5, blur: 12))
             }
             .opacity(isPressed ? 1 : 0)
         }
         .offset(y: isPressed ? 2 : 0)
-        .animation(PonkMotion.ease(PonkMotion.press), value: isPressed)
+        .animation(EtalonMotion.ease(EtalonMotion.press), value: isPressed)
         .onAppear { updateSpin() }
         .onChange(of: isRunning) { _, _ in updateSpin() }
         .onChange(of: reduceMotion) { _, _ in updateSpin() }
@@ -307,7 +307,7 @@ struct PonkMedallionBody<Label: View>: View {
     /// Otáčení prstence při běžících stopkách. Snížení pohybu ho vypne.
     private func updateSpin() {
         if isRunning && !reduceMotion {
-            withAnimation(PonkMotion.ringSpin) {
+            withAnimation(EtalonMotion.ringSpin) {
                 ringAngle = 360
             }
         } else {

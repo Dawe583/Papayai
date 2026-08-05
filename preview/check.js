@@ -9,7 +9,7 @@ const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 
 const root = path.resolve(__dirname, '..');
 const file = 'file://' + path.join(root, 'nahled/index.html');
-const OUT = process.env.PONK_OUT || '/tmp/ponk-dev';
+const OUT = process.env.ETALON_OUT || '/tmp/etalon-dev';
 
 const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   const e = slot.querySelector('.screen');
@@ -76,7 +76,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
       return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
     };
     const pomer = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-    // Hodnoty se čtou z živé stránky, ať tabulka nezastará proti ponk.css.
+    // Hodnoty se čtou z živé stránky, ať tabulka nezastará proti etalon.css.
     const cti = skin => {
       document.body.className = skin;
       const s = getComputedStyle(document.body);

@@ -1,6 +1,6 @@
 //
 //  Depth.swift
-//  PonkUI
+//  EtalonUI
 //
 //  POZOR: tento soubor nebyl zkompilován. Vznikal na Linuxu, kde není Xcode
 //  ani iOS SDK. Ber ho jako podklad k odladění, ne jako hotový build.
@@ -9,7 +9,7 @@
 //
 //  DOKTRÍNA VZDUŠNOSTI, tvrdé pravidlo:
 //  Komponenta NESMÍ mít výchozí pozadí ani stín. Pozadí je věc panelu.
-//  ponkRaised() se používá jen na skutečné předměty, tedy na věc, kterou
+//  etalonRaised() se používá jen na skutečné předměty, tedy na věc, kterou
 //  by šlo z panelu zvednout do ruky. Na text, ikonu, řádek seznamu ani
 //  na skupinu prvků se hloubka nedává. Na obrazovce je nejvýš jeden
 //  vystupující přístroj, zbytek je rytina a vzduch.
@@ -23,7 +23,7 @@ import SwiftUI
 // MARK: - Popis jednoho stínu
 
 /// Jeden stín, hodnoty v CSS zápisu (posun a rozostření).
-public struct PonkShadow: Sendable, Equatable {
+public struct EtalonShadow: Sendable, Equatable {
     public let x: CGFloat
     public let y: CGFloat
     /// Rozostření podle CSS.
@@ -42,9 +42,9 @@ public struct PonkShadow: Sendable, Equatable {
 // MARK: - Stupnice hloubky
 
 /// Úrovně vystoupení. E0 (podklad panelu) nemá stín, proto v seznamu není.
-/// Hodnoty E1 až E3 a EIN jsou z ponk.css, E4 z docs/03-design.md,
+/// Hodnoty E1 až E3 a EIN jsou z etalon.css, E4 z docs/03-design.md,
 /// protože v CSS zatím dialog nad vším není.
-public enum PonkDepth: Sendable, CaseIterable {
+public enum EtalonDepth: Sendable, CaseIterable {
     /// Drobná dlaždice, štítek.
     case e1
     /// Karta, tlačítko.
@@ -55,30 +55,30 @@ public enum PonkDepth: Sendable, CaseIterable {
     case e4
 
     /// Světlá hrana nahoře vlevo.
-    public var light: PonkShadow {
+    public var light: EtalonShadow {
         switch self {
-        case .e1: return PonkShadow(x: -4, y: -4, blur: 10)
-        case .e2: return PonkShadow(x: -9, y: -9, blur: 20)
-        case .e3: return PonkShadow(x: -13, y: -13, blur: 27)
-        case .e4: return PonkShadow(x: -16, y: -16, blur: 34)
+        case .e1: return EtalonShadow(x: -4, y: -4, blur: 10)
+        case .e2: return EtalonShadow(x: -9, y: -9, blur: 20)
+        case .e3: return EtalonShadow(x: -13, y: -13, blur: 27)
+        case .e4: return EtalonShadow(x: -16, y: -16, blur: 34)
         }
     }
 
     /// Stín dole vpravo.
-    public var dark: PonkShadow {
+    public var dark: EtalonShadow {
         switch self {
-        case .e1: return PonkShadow(x: 5, y: 6, blur: 12)
-        case .e2: return PonkShadow(x: 11, y: 13, blur: 27)
-        case .e3: return PonkShadow(x: 16, y: 19, blur: 38)
-        case .e4: return PonkShadow(x: 22, y: 26, blur: 52)
+        case .e1: return EtalonShadow(x: 5, y: 6, blur: 12)
+        case .e2: return EtalonShadow(x: 11, y: 13, blur: 27)
+        case .e3: return EtalonShadow(x: 16, y: 19, blur: 38)
+        case .e4: return EtalonShadow(x: 22, y: 26, blur: 52)
         }
     }
 }
 
-/// EIN, tedy zapuštění, stisk a sklo. Hodnoty z ponk.css, třída .ein.
-public enum PonkInset {
-    public static let dark = PonkShadow(x: 6, y: 6, blur: 14)
-    public static let light = PonkShadow(x: -6, y: -6, blur: 14)
+/// EIN, tedy zapuštění, stisk a sklo. Hodnoty z etalon.css, třída .ein.
+public enum EtalonInset {
+    public static let dark = EtalonShadow(x: 6, y: 6, blur: 14)
+    public static let light = EtalonShadow(x: -6, y: -6, blur: 14)
 }
 
 // MARK: - Vnitřní stín
@@ -86,12 +86,12 @@ public enum PonkInset {
 /// Vnitřní stín pro libovolný tvar. SwiftUI vnitřní stín přímo neumí,
 /// tak se kreslí obtažením tvaru, rozostřením a maskou zpátky do tvaru.
 /// Je to přiblížení CSS zápisu inset, ne přesná shoda.
-public struct PonkInnerShadow<S: Shape>: View {
+public struct EtalonInnerShadow<S: Shape>: View {
     private let shape: S
     private let color: Color
-    private let shadow: PonkShadow
+    private let shadow: EtalonShadow
 
-    public init(shape: S, color: Color, shadow: PonkShadow) {
+    public init(shape: S, color: Color, shadow: EtalonShadow) {
         self.shape = shape
         self.color = color
         self.shadow = shadow
@@ -113,11 +113,11 @@ public struct PonkInnerShadow<S: Shape>: View {
 /// Modifikátor kreslí jen stíny, žádné pozadí. Aby byl stín vidět,
 /// musí mít prvek vlastní plochu, například tvar vyplněný
 /// skin.surfaceGradient.
-public struct PonkRaised: ViewModifier {
-    @Environment(\.ponkSkin) private var skin
-    private let level: PonkDepth
+public struct EtalonRaised: ViewModifier {
+    @Environment(\.etalonSkin) private var skin
+    private let level: EtalonDepth
 
-    public init(level: PonkDepth) {
+    public init(level: EtalonDepth) {
         self.level = level
     }
 
@@ -130,13 +130,13 @@ public struct PonkRaised: ViewModifier {
 
 /// Zapuštění, EIN. Kreslí dva vnitřní stíny v obrysu tvaru.
 /// Opět bez pozadí, plochu lůžka si dodá volající (skin.wellGradient).
-public struct PonkRecessed<S: Shape>: ViewModifier {
-    @Environment(\.ponkSkin) private var skin
+public struct EtalonRecessed<S: Shape>: ViewModifier {
+    @Environment(\.etalonSkin) private var skin
     private let shape: S
-    private let dark: PonkShadow
-    private let light: PonkShadow
+    private let dark: EtalonShadow
+    private let light: EtalonShadow
 
-    public init(shape: S, dark: PonkShadow = PonkInset.dark, light: PonkShadow = PonkInset.light) {
+    public init(shape: S, dark: EtalonShadow = EtalonInset.dark, light: EtalonShadow = EtalonInset.light) {
         self.shape = shape
         self.dark = dark
         self.light = light
@@ -145,8 +145,8 @@ public struct PonkRecessed<S: Shape>: ViewModifier {
     public func body(content: Content) -> some View {
         content.overlay {
             ZStack {
-                PonkInnerShadow(shape: shape, color: skin.sh, shadow: dark)
-                PonkInnerShadow(shape: shape, color: skin.hi, shadow: light)
+                EtalonInnerShadow(shape: shape, color: skin.sh, shadow: dark)
+                EtalonInnerShadow(shape: shape, color: skin.hi, shadow: light)
             }
         }
     }
@@ -155,33 +155,33 @@ public struct PonkRecessed<S: Shape>: ViewModifier {
 public extension View {
 
     /// Vystoupení podle stupnice. Jen na skutečné předměty.
-    func ponkRaised(_ level: PonkDepth = .e2) -> some View {
-        modifier(PonkRaised(level: level))
+    func etalonRaised(_ level: EtalonDepth = .e2) -> some View {
+        modifier(EtalonRaised(level: level))
     }
 
-    /// Zkrácený zápis, stejná věc jako ponkRaised.
-    func raised(level: PonkDepth = .e2) -> some View {
-        ponkRaised(level)
+    /// Zkrácený zápis, stejná věc jako etalonRaised.
+    func raised(level: EtalonDepth = .e2) -> some View {
+        etalonRaised(level)
     }
 
     /// Zapuštění do panelu v obrysu daného tvaru.
-    func ponkRecessed<S: Shape>(in shape: S) -> some View {
-        modifier(PonkRecessed(shape: shape))
+    func etalonRecessed<S: Shape>(in shape: S) -> some View {
+        modifier(EtalonRecessed(shape: shape))
     }
 
     /// Zapuštění s výchozím zaoblením předmětu (20 bodů).
     func recessed() -> some View {
-        ponkRecessed(in: RoundedRectangle(cornerRadius: PonkRadius.object, style: .continuous))
+        etalonRecessed(in: RoundedRectangle(cornerRadius: EtalonRadius.object, style: .continuous))
     }
 
     /// Zapuštění v daném tvaru, zkrácený zápis.
     func recessed<S: Shape>(in shape: S) -> some View {
-        ponkRecessed(in: shape)
+        etalonRecessed(in: shape)
     }
 
     /// Vlastní dvojice vnitřních stínů, když prvek potřebuje jiné hodnoty
     /// než EIN. Používá se u drobných věcí (lůžko medailonu, terč, drážka).
-    func ponkRecessed<S: Shape>(in shape: S, dark: PonkShadow, light: PonkShadow) -> some View {
-        modifier(PonkRecessed(shape: shape, dark: dark, light: light))
+    func etalonRecessed<S: Shape>(in shape: S, dark: EtalonShadow, light: EtalonShadow) -> some View {
+        modifier(EtalonRecessed(shape: shape, dark: dark, light: light))
     }
 }

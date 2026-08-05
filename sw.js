@@ -1,10 +1,10 @@
-/* Ponk, obsluha offline provozu.
+/* Etalon, obsluha offline provozu.
 
    Stránka je na síti první, aby se nová verze objevila hned po nasazení.
    Když síť není, sáhne se do keše, takže appka funguje i v metru.
    Ikony a manifest jsou z keše první, ty se nemění. */
 
-const KES = 'ponk-v1';
+const KES = 'etalon-v1';
 const ZAKLAD = [
   '/',
   '/manifest.webmanifest',

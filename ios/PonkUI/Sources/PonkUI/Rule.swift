@@ -1,11 +1,11 @@
 //
 //  Rule.swift
-//  PonkUI
+//  EtalonUI
 //
 //  POZOR: tento soubor nebyl zkompilován. Vznikal na Linuxu, kde není Xcode
 //  ani iOS SDK. Ber ho jako podklad k odladění, ne jako hotový build.
 //
-//  Vlasová linka, .rule z preview/ponk.css.
+//  Vlasová linka, .rule z preview/etalon.css.
 //  Rytina do panelu: tmavá linka a hned pod ní světlá hrana. Ta dvojice
 //  dělá dojem drážky, jedna čára by byla jen čára.
 //
@@ -16,8 +16,8 @@
 import SwiftUI
 
 /// Vlasová linka. Dvě čáry po jedné, tmavá a pod ní světlá.
-public struct PonkRule: View {
-    @Environment(\.ponkSkin) private var skin
+public struct EtalonRule: View {
+    @Environment(\.etalonSkin) private var skin
 
     /// Tloušťka jedné čáry. Jednička odpovídá 1px z náhledu.
     /// Pro opravdový vlas na retina displeji jde dosadit 1 / displayScale.
@@ -42,8 +42,8 @@ public struct PonkRule: View {
 }
 
 /// Svislá varianta, používá se mezi statistikami (.stats.divided).
-public struct PonkVerticalRule: View {
-    @Environment(\.ponkSkin) private var skin
+public struct EtalonVerticalRule: View {
+    @Environment(\.etalonSkin) private var skin
 
     private let thickness: CGFloat
 
@@ -69,15 +69,15 @@ public extension View {
 
     /// Linka přes celou šířku displeje, ne jen přes sloupec textu.
     /// Odpovídá .rule.bleed, tedy zápornému okraji o velikost --pad-x.
-    func ponkBleed(_ inset: CGFloat = PonkSpace.padX) -> some View {
+    func etalonBleed(_ inset: CGFloat = EtalonSpace.padX) -> some View {
         padding(.horizontal, -inset)
     }
 
     /// Vlasová linka nad prvkem. Používá se na oddělení řádků v seznamu,
     /// kde se v CSS řeší přes border-top a inset box-shadow.
-    func ponkRuleAbove() -> some View {
+    func etalonRuleAbove() -> some View {
         overlay(alignment: .top) {
-            PonkRule()
+            EtalonRule()
                 .offset(y: -1)
         }
     }

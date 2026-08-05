@@ -50,7 +50,7 @@ Není to modul, je to rám celé appky. Dole je lišta, uprostřed ní medailon
 s logem. Vidím je vždycky, na každé obrazovce, ve stejné poloze.
 
 ```
-   Ponk      Čas      [ logo ]      Kasa      Zápis
+   Zakázky   Čas      [ logo ]      Kasa      Zápis
 ```
 
 **Medailon**
@@ -70,7 +70,7 @@ nad rytou linku 30 bodů. Cíl pro palec je pohodlný i naslepo.
 
 **Sloty po stranách**
 
-Čtyři zkratky, dvě vlevo a dvě vpravo, výchozí obsazení Ponk, Čas, Kasa,
+Čtyři zkratky, dvě vlevo a dvě vpravo, výchozí obsazení Zakázky, Čas, Kasa,
 Zápis. Dají se přeobsadit v nastavení, ale vždycky jsou čtyři, aby lišta
 zůstala symetrická. Aktivní modul má pod ikonou drobnou tečku, nic jiného
 se v liště nemění.
@@ -109,7 +109,7 @@ Chování:
 
 ---
 
-## 02 Ponk, zakázky
+## 02 Zakázky
 
 **MVP**
 
@@ -143,7 +143,7 @@ Co modul umí:
 - **Historie fází** s datem, takže vidím, jak dlouho zakázka ležela ve které
   fázi. Po roce z toho vznikne užitečné číslo: kolik dní obvykle trvá cesta
   od nabídky k záloze.
-- **Archiv**: doplacené zakázky mizí z ponku a jdou do zásuvky, ale zůstávají
+- **Archiv**: doplacené zakázky mizí ze stolu a jdou do zásuvky, ale zůstávají
   v hledání a ve statistikách.
 
 ---
@@ -262,7 +262,7 @@ Co modul umí:
 
 **Fáze 2**
 
-Smaltovaná cedule s cenami zavěšená nad ponkem, pod ní blok nabídek.
+Smaltovaná cedule s cenami zavěšená nad etalonem, pod ní blok nabídek.
 
 - **Ceník** je uložený jako data, ne jako text: konzultace za hodinu, web od,
   automatizace a agenti od, reklamy od, školení od. Ceník se mění na jednom
@@ -309,7 +309,7 @@ Archiv se šanony. Vysouvací šuplíky, na každém gravírovaný štítek.
   X, protože Y, a zavrhli Z". Vázané na zakázku a klienta. Za rok je to jediná
   věc, kterou opravdu potřebuji dohledat.
 - **Checklisty**: předání zakázky, spuštění webu, technický audit, školení podle
-  AI Actu, nástup nového klienta. Z checklistu se v Ponku udělá živý seznam.
+  AI Actu, nástup nového klienta. Z checklistu se v Zakázkách udělá živý seznam.
 - **Knihovna promptů** a kusů kódu, které používám opakovaně.
 - **Hotové odpovědi**: co odpovídám na "kolik to bude stát", "proč nepotřebujete
   agenta", "co je RAG". Kopírovatelné jedním ťuknutím.
@@ -335,7 +335,7 @@ Linkovaná kniha se šitou vazbou. Píše se sama.
 
 ---
 
-## 11 Šuplík, nástroje
+## 11 Nástroje
 
 **Fáze 3**
 
@@ -353,7 +353,7 @@ Linkovaná kniha se šitou vazbou. Píše se sama.
 
 ---
 
-## 12 Kroužek, osobní část
+## 12 Osobní
 
 **Fáze 4**
 

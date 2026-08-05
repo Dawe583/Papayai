@@ -1,11 +1,11 @@
 //
 //  Dock.swift
-//  PonkUI
+//  EtalonUI
 //
 //  POZOR: tento soubor nebyl zkompilován. Vznikal na Linuxu, kde není Xcode
 //  ani iOS SDK. Ber ho jako podklad k odladění, ne jako hotový build.
 //
-//  Lišta s medailonem, .dock z preview/ponk.css.
+//  Lišta s medailonem, .dock z preview/etalon.css.
 //  Vlasová linka, čtyři sloty pod ní, uprostřed lůžko zapuštěné do panelu
 //  a v něm medailon. Medailon přerušuje linku a přesahuje přes ni, proto
 //  působí jako skutečná součástka.
@@ -19,8 +19,8 @@ import SwiftUI
 
 // MARK: - Míry lišty
 
-/// Míry z .dock v ponk.css.
-public enum PonkDockMetrics {
+/// Míry z .dock v etalon.css.
+public enum EtalonDockMetrics {
     /// Volné místo nad linkou, do kterého sedí medailon, .dock padding-top.
     public static let topSpace: CGFloat = 38
     /// Mezera mezi linkou a sloty, .dock .slots padding-top.
@@ -45,7 +45,7 @@ public enum PonkDockMetrics {
 // MARK: - Položka
 
 /// Jeden slot lišty. Ikona je rytina, tedy jednobodová linka, žádná hloubka.
-public struct PonkDockItem: Identifiable, Sendable, Equatable {
+public struct EtalonDockItem: Identifiable, Sendable, Equatable {
     public let id: String
     public let title: String
     /// Název symbolu z SF Symbols. Váha .light se blíží stopě 1.5 z náhledu.
@@ -61,14 +61,14 @@ public struct PonkDockItem: Identifiable, Sendable, Equatable {
 // MARK: - Slot
 
 /// Tlačítko slotu. Bez pozadí, bez stínu, jen ikona a rytý popisek.
-public struct PonkDockSlot: View {
-    @Environment(\.ponkSkin) private var skin
+public struct EtalonDockSlot: View {
+    @Environment(\.etalonSkin) private var skin
 
-    private let item: PonkDockItem
+    private let item: EtalonDockItem
     private let isOn: Bool
     private let action: () -> Void
 
-    public init(item: PonkDockItem, isOn: Bool, action: @escaping () -> Void) {
+    public init(item: EtalonDockItem, isOn: Bool, action: @escaping () -> Void) {
         self.item = item
         self.isOn = isOn
         self.action = action
@@ -76,42 +76,42 @@ public struct PonkDockSlot: View {
 
     public var body: some View {
         Button(action: action) {
-            VStack(spacing: PonkDockMetrics.slotGap) {
+            VStack(spacing: EtalonDockMetrics.slotGap) {
                 Image(systemName: item.systemImage)
-                    .font(.system(size: PonkDockMetrics.iconSize, weight: .light))
+                    .font(.system(size: EtalonDockMetrics.iconSize, weight: .light))
                     .foregroundStyle(skin.ink)
-                    .frame(height: PonkDockMetrics.iconSize)
+                    .frame(height: EtalonDockMetrics.iconSize)
 
                 Text(item.title)
-                    .ponkSlotName(isOn: isOn)
+                    .etalonSlotName(isOn: isOn)
                     .lineLimit(1)
             }
-            .frame(width: PonkDockMetrics.slotWidth)
+            .frame(width: EtalonDockMetrics.slotWidth)
             .overlay(alignment: .bottom) {
                 Circle()
                     .fill(skin.ink)
-                    .frame(width: PonkDockMetrics.dotSize, height: PonkDockMetrics.dotSize)
-                    .offset(y: PonkDockMetrics.dotOffsetY)
+                    .frame(width: EtalonDockMetrics.dotSize, height: EtalonDockMetrics.dotSize)
+                    .offset(y: EtalonDockMetrics.dotOffsetY)
                     .opacity(isOn ? 1 : 0)
             }
             // Cíl dotyku je vyšší než kresba, viz přístupnost v docs/03-design.md.
-            .frame(height: PonkDockMetrics.hitHeight, alignment: .top)
+            .frame(height: EtalonDockMetrics.hitHeight, alignment: .top)
             .contentShape(Rectangle())
         }
-        .buttonStyle(PonkDockSlotButtonStyle())
+        .buttonStyle(EtalonDockSlotButtonStyle())
         .accessibilityLabel(Text(item.title))
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : [.isButton])
     }
 }
 
 /// Stisk slotu jen ztlumí kresbu, .slot:active { opacity: 0.5 }.
-public struct PonkDockSlotButtonStyle: ButtonStyle {
+public struct EtalonDockSlotButtonStyle: ButtonStyle {
     public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .opacity(configuration.isPressed ? 0.5 : 1)
-            .animation(PonkMotion.ease(), value: configuration.isPressed)
+            .animation(EtalonMotion.ease(), value: configuration.isPressed)
     }
 }
 
@@ -120,9 +120,9 @@ public struct PonkDockSlotButtonStyle: ButtonStyle {
 /// Lišta se čtyřmi sloty a medailonem uprostřed.
 /// Čeká právě čtyři položky. Když jich přijde míň, místo zbylých slotů
 /// zůstane vzduch, appka se kvůli tomu nezhroutí.
-public struct PonkDock: View {
+public struct EtalonDock: View {
 
-    private let items: [PonkDockItem]
+    private let items: [EtalonDockItem]
     @Binding private var selection: String
     private let logo: Image?
     private let isRunning: Bool
@@ -130,7 +130,7 @@ public struct PonkDock: View {
     private let medallionAction: () -> Void
 
     public init(
-        items: [PonkDockItem],
+        items: [EtalonDockItem],
         selection: Binding<String>,
         logo: Image? = nil,
         isRunning: Bool = false,
@@ -148,18 +148,18 @@ public struct PonkDock: View {
     public var body: some View {
         VStack(spacing: 0) {
             // Linka jde přes celou šířku displeje, ne jen přes sloupec obsahu.
-            PonkRule()
-                .ponkBleed()
+            EtalonRule()
+                .etalonBleed()
 
             slots
-                .padding(.top, PonkDockMetrics.slotsTopSpace)
+                .padding(.top, EtalonDockMetrics.slotsTopSpace)
         }
-        .padding(.top, PonkDockMetrics.topSpace)
+        .padding(.top, EtalonDockMetrics.topSpace)
         .overlay(alignment: .top) {
             // Lůžko i medailon mají střed přesně na lince.
             ZStack {
-                PonkMedallionWell()
-                PonkMedallion(
+                EtalonMedallionWell()
+                EtalonMedallion(
                     logo: logo,
                     isRunning: isRunning,
                     label: medallionLabel,
@@ -167,10 +167,10 @@ public struct PonkDock: View {
                 )
             }
             .frame(
-                width: PonkMedallionMetrics.wellDiameter,
-                height: PonkMedallionMetrics.wellDiameter
+                width: EtalonMedallionMetrics.wellDiameter,
+                height: EtalonMedallionMetrics.wellDiameter
             )
-            .offset(y: PonkDockMetrics.wellOffsetY)
+            .offset(y: EtalonDockMetrics.wellOffsetY)
         }
     }
 
@@ -182,7 +182,7 @@ public struct PonkDock: View {
             slot(at: 1)
             Spacer(minLength: 0)
             Color.clear
-                .frame(width: PonkDockMetrics.holeWidth, height: 1)
+                .frame(width: EtalonDockMetrics.holeWidth, height: 1)
             Spacer(minLength: 0)
             slot(at: 2)
             Spacer(minLength: 0)
@@ -194,12 +194,12 @@ public struct PonkDock: View {
     private func slot(at index: Int) -> some View {
         if index < items.count {
             let item = items[index]
-            PonkDockSlot(item: item, isOn: item.id == selection) {
+            EtalonDockSlot(item: item, isOn: item.id == selection) {
                 selection = item.id
             }
         } else {
             Color.clear
-                .frame(width: PonkDockMetrics.slotWidth, height: 1)
+                .frame(width: EtalonDockMetrics.slotWidth, height: 1)
         }
     }
 }

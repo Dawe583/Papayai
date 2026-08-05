@@ -45,10 +45,10 @@ tabulky podle data.
 
 ## Design systém jako balíček
 
-Nejdřív vzniká Swift Package `PonkUI`, teprve pak obrazovky. Obsah:
+Nejdřív vzniká Swift Package `EtalonUI`, teprve pak obrazovky. Obsah:
 
 ```
-PonkUI
+EtalonUI
   Tokens        tónová stupnice, hloubky, křivky, odsazení
   Materials     Smalt, Ocel, Sklo, Guma, Papir, Tus
   Shaders       zrno, broušený kov, vnitřní stín, odlesk podle náklonu
@@ -92,17 +92,17 @@ hned ve fázi 0.
 **Fáze 0, ověření vzhledu. Rozpracovaná.**
 Hotovo je tohle:
 
-- návrhový systém v `preview/ponk.css` (tokeny, typografie, komponenty, oba skiny),
+- návrhový systém v `preview/etalon.css` (tokeny, typografie, komponenty, oba skiny),
 - 13 obrazovek MVP nakreslených v `preview/screens/`, skládá je `preview/build.py`,
 - měřicí smyčka `preview/dev.js`, která hlídá přetečení a rozpočet vystouplých ploch,
-- základ balíčku `PonkUI` v `ios/` jako překlad systému do SwiftUI.
+- základ balíčku `EtalonUI` v `ios/` jako překlad systému do SwiftUI.
 
 Zbývá to nejdůležitější: pustit to na skutečném displeji v ruce. Náhled
 v prohlížeči neřekne nic o tom, jak se chová zrno na OLED, jestli je medailon
 pod palcem tam, kde má být, a jestli odlesk podle náklonu působí fyzicky nebo
 lacině. Dokud tohle neproběhne, nemá smysl psát obrazovky.
 
-**Fáze 1, MVP.** Panel, Ponk, Stopky, Kasa v základu, Diktafon, hledání,
+**Fáze 1, MVP.** Panel, Etalon, Stopky, Kasa v základu, Diktafon, hledání,
 nastavení. Widget se stopkami a počítadlem měsíce. Zkratky na start měření.
 SwiftData bez syncu. Od téhle chvíle appku používám denně a další fáze se
 plánují podle toho, co mi v ní chybí, ne podle tohohle dokumentu.
@@ -110,7 +110,7 @@ plánují podle toho, co mi v ní chybí, ne podle tohohle dokumentu.
 **Fáze 2, obchod.** Kartotéka, Sazebník a nabídky, splatnosti a upomínky,
 QR platba, podklad k faktuře, CloudKit sync.
 
-**Fáze 3, přehled.** Monitor, Mozek, Kronika, Šuplík, týdenní souhrn.
+**Fáze 3, přehled.** Monitor, Mozek, Kronika, Nástroje, týdenní souhrn.
 
 **Fáze 4, dolaďování.** Apple Watch, osobní modul, zvuky, obsahová část,
 statistiky za rok.

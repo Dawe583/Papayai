@@ -1,11 +1,11 @@
 //
 //  Tokens.swift
-//  PonkUI
+//  EtalonUI
 //
 //  POZOR: tento soubor nebyl zkompilován. Vznikal na Linuxu, kde není Xcode
 //  ani iOS SDK. Ber ho jako podklad k odladění, ne jako hotový build.
 //
-//  Zdroj hodnot: preview/ponk.css (zdroj pravdy) a docs/03-design.md.
+//  Zdroj hodnot: preview/etalon.css (zdroj pravdy) a docs/03-design.md.
 //  Hodnoty z CSS se přebírají přesně. Kde CSS mlčí, je to v komentáři.
 //
 //  DOKTRÍNA VZDUŠNOSTI (platí v celém balíčku):
@@ -20,23 +20,23 @@ import SwiftUI
 
 /// Deset kroků černobílé, sytost je vždy nula.
 /// Zdroj: docs/03-design.md, sekce Barva.
-public enum PonkTone {
-    public static let k00 = Color.ponkHex(0x000000)
-    public static let k10 = Color.ponkHex(0x0A0A0A)
-    public static let k20 = Color.ponkHex(0x141414)
-    public static let k30 = Color.ponkHex(0x1E1E1E)
-    public static let k40 = Color.ponkHex(0x2E2E2E)
-    public static let k50 = Color.ponkHex(0x6B6B6B)
-    public static let k60 = Color.ponkHex(0xA8A8A8)
-    public static let k70 = Color.ponkHex(0xD6D6D6)
-    public static let k80 = Color.ponkHex(0xEDEDED)
-    public static let k90 = Color.ponkHex(0xF7F7F7)
-    public static let k100 = Color.ponkHex(0xFFFFFF)
+public enum EtalonTone {
+    public static let k00 = Color.etalonHex(0x000000)
+    public static let k10 = Color.etalonHex(0x0A0A0A)
+    public static let k20 = Color.etalonHex(0x141414)
+    public static let k30 = Color.etalonHex(0x1E1E1E)
+    public static let k40 = Color.etalonHex(0x2E2E2E)
+    public static let k50 = Color.etalonHex(0x6B6B6B)
+    public static let k60 = Color.etalonHex(0xA8A8A8)
+    public static let k70 = Color.etalonHex(0xD6D6D6)
+    public static let k80 = Color.etalonHex(0xEDEDED)
+    public static let k90 = Color.etalonHex(0xF7F7F7)
+    public static let k100 = Color.etalonHex(0xFFFFFF)
 }
 
 public extension Color {
     /// Barva ze šestimístného hexu, sRGB, plně krycí.
-    static func ponkHex(_ hex: UInt32) -> Color {
+    static func etalonHex(_ hex: UInt32) -> Color {
         Color(
             .sRGB,
             red: Double((hex >> 16) & 0xFF) / 255.0,
@@ -50,8 +50,8 @@ public extension Color {
 // MARK: - Rytmus, mezery a okraje
 
 /// Škála mezer. Jiné hodnoty se nepoužívají, nic mezi tím.
-/// Zdroj: ponk.css, proměnné --s1 až --s6.
-public enum PonkSpace {
+/// Zdroj: etalon.css, proměnné --s1 až --s6.
+public enum EtalonSpace {
     public static let s1: CGFloat = 8
     public static let s2: CGFloat = 16
     public static let s3: CGFloat = 26
@@ -79,8 +79,8 @@ public enum PonkSpace {
 
 // MARK: - Křivky
 
-/// Zaoblení. Hodnoty z ponk.css.
-public enum PonkRadius {
+/// Zaoblení. Hodnoty z etalon.css.
+public enum EtalonRadius {
     /// .obj a .well
     public static let object: CGFloat = 20
     /// .flap, klapka počítadla
@@ -101,7 +101,7 @@ public enum PonkRadius {
 
 /// Jeden zdroj světla, vlevo nahoře, pod úhlem 145 stupňů.
 /// Světlo se nikdy neotáčí podle prvku, prvek se otáčí podle světla.
-public enum PonkLight {
+public enum EtalonLight {
     /// Úhel přechodu podle CSS, linear-gradient(145deg, ...).
     public static let angleDegrees: Double = 145
 
@@ -124,7 +124,7 @@ public enum PonkLight {
 // MARK: - Doby a průběhy animací
 
 /// Doby animací. Nic delšího než 0.45 sekundy, viz docs/03-design.md.
-public enum PonkMotion {
+public enum EtalonMotion {
     /// Stisk a návrat, .pill a .medallion v CSS.
     public static let press: Double = 0.16
     /// Přehození páčky, .lever::after.
@@ -157,6 +157,6 @@ public enum PonkMotion {
 /// Šum přes velké přechody, 3 až 5 procent.
 /// V CSS je to SVG dlaždice s krytím 0.03. V appce to má být shader,
 /// aby nebylo vidět opakování. Zatím jen konstanta, shader chybí.
-public enum PonkGrain {
+public enum EtalonGrain {
     public static let opacity: Double = 0.03
 }

@@ -1,5 +1,5 @@
 /* ============================================================
-   Ponk, obsluha web appky.
+   Etalon, obsluha web appky.
    Přepíná obrazovky, drží historii a obsluhuje medailon.
    Žádná data, žádný stav. Je to průchozí náhled, ne hotová appka.
    ============================================================ */
@@ -38,7 +38,7 @@
     cil.querySelectorAll('.stage').forEach(function (s) { s.scrollTop = 0; });
     aktualni = jmeno;
     try { location.hash = jmeno; } catch (e) {}
-    document.title = 'Ponk, ' + (cil.dataset.nazev || jmeno);
+    document.title = 'Etalon, ' + (cil.dataset.nazev || jmeno);
   }
 
   function zpet() {
@@ -96,11 +96,11 @@
 
   // ===== Skin =====
   var ulozeny = null;
-  try { ulozeny = localStorage.getItem('ponk-skin'); } catch (e) {}
+  try { ulozeny = localStorage.getItem('etalon-skin'); } catch (e) {}
   function nastavSkin(s) {
     document.body.classList.remove('skin-den', 'skin-noc');
     document.body.classList.add(s);
-    try { localStorage.setItem('ponk-skin', s); } catch (e) {}
+    try { localStorage.setItem('etalon-skin', s); } catch (e) {}
     var m = document.querySelector('meta[name="theme-color"]:not([media])');
     if (m) m.setAttribute('content', s === 'skin-noc' ? '#0b0b0b' : '#ececec');
   }
@@ -121,12 +121,12 @@
   // ===== První spuštění =====
   var uvod = document.getElementById('uvod');
   var videl = null;
-  try { videl = localStorage.getItem('ponk-uvod'); } catch (e) {}
+  try { videl = localStorage.getItem('etalon-uvod'); } catch (e) {}
   if (uvod && !videl) {
     uvod.classList.add('on');
     uvod.addEventListener('click', function () {
       uvod.classList.remove('on');
-      try { localStorage.setItem('ponk-uvod', '1'); } catch (e) {}
+      try { localStorage.setItem('etalon-uvod', '1'); } catch (e) {}
     });
   }
 

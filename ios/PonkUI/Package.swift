@@ -1,7 +1,7 @@
 // swift-tools-version: 6.0
 //
 //  Package.swift
-//  PonkUI
+//  EtalonUI
 //
 //  POZOR: tento soubor nebyl zkompilován. Vznikal na Linuxu, kde není Xcode
 //  ani iOS SDK. Před prvním použitím projeď build v Xcode a počítej s drobnými
@@ -13,15 +13,15 @@
 import PackageDescription
 
 let package = Package(
-    name: "PonkUI",
+    name: "EtalonUI",
     platforms: [
         .iOS(.v18)
     ],
     products: [
-        .library(name: "PonkUI", targets: ["PonkUI"])
+        .library(name: "EtalonUI", targets: ["EtalonUI"])
     ],
     targets: [
-        .target(name: "PonkUI")
+        .target(name: "EtalonUI")
     ],
     // Jazykový režim 5 je tady schválně: kód nikdo nezkompiloval, tak ať
     // ho neblokuje přísná kontrola souběžnosti ze Swiftu 6. Až bude balíček

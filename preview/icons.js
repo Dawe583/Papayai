@@ -8,9 +8,9 @@ const path = require('path');
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 
 const root = path.resolve(__dirname, '..');
-const css = fs.readFileSync(path.join(root, 'preview/ponk.css'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'preview/etalon.css'), 'utf8');
 const logo = (css.match(/--logo:\s*url\("([^"]+)"\)/) || [])[1];
-if (!logo) { console.error('logo se nepodařilo najít v ponk.css'); process.exit(1); }
+if (!logo) { console.error('logo se nepodařilo najít v etalon.css'); process.exit(1); }
 
 const out = path.join(root, 'icons');
 fs.mkdirSync(out, { recursive: true });

@@ -2,25 +2,31 @@
 
 ## Jedna věta
 
-Ponk je osobní přístroj pro člověka, který dělá zakázky sám: na jednom místě
+Etalon je osobní přístroj pro člověka, který dělá zakázky sám: na jednom místě
 drží čas, peníze, zakázky, klienty, sliby a provoz nasazených věcí, a odpoví na
 otázku "jak na tom jsem" dřív, než ji stihnu doformulovat.
 
 ## Jméno
 
-Pracovní název **Ponk** (pracovní stůl v dílně). Krátké, české, fyzické, sedí
-k dílenské metafoře celého designu a k tomu, čím appka je: stůl, na kterém mám
-rozdělanou práci.
+**Etalon.** Etalon je referenční míra, tedy ten jeden kus uložený v trezoru,
+podle kterého se poměřuje všechno ostatní. Přesně to má appka dělat: být
+jediné místo, kde je pravda o tom, jak na tom jsem.
 
-Alternativy, kdyby Ponk nesedl:
+Proč zrovna tohle jméno:
 
-- **Strojek**, hodinový strojek, mechanika pod ciferníkem
-- **Panel**, přístrojová deska, nejneutrálnější
-- **Verk**, dílo i mechanismus, kratší a tvrdší
-- **Kasa**, kdyby appka měla mířit hlavně na peníze
+- Sedí k designu. Celá appka je měřicí přístroj, etalon je jeho vrchol.
+- Je to české slovo, kterému rozumí každý, ale nikdo ho neomílá.
+- Funguje i mimo Česko, francouzsky a anglicky je to étalon a standard.
+- Nezavírá dveře. Kdyby se z osobního nástroje jednou stal produkt pro
+  ostatní na volné noze, zní to jako profesionální nástroj, ne jako hobby.
 
-Doporučuji Ponk a jméno nechat viset, dokud nebude hotová první obrazovka.
-Jméno se u osobní appky pozná až na home screenu.
+Zavržené varianty a proč: **Ponk** (pracovní stůl v dílně) byl první pokus,
+ale je to slovo, které mimo dílnu nikomu nic neřekne. **Kalibr** je dobrý,
+ale plete se s Calibre. **Nonius** je nejpřesnější (je to stupnice na
+posuvném měřítku), ale příliš obskurní. **Strojek**, **Verk** a **Panel**
+byly buď měkké, nebo bez obsahu.
+
+Přejmenovat je otázka jednoho příkazu, takže jméno není zabetonované.
 
 ## Proč to má existovat
 
@@ -76,7 +82,7 @@ Dvanáct modulů, každý je v metafoře fyzická věc na dílně. Sloupec "kdy"
 | # | Modul | Fyzická věc | Co dělá | Kdy |
 | --- | --- | --- | --- | --- |
 | 01 | **Panel** | přístrojová deska | Dnešek, čísla měsíce, co hoří, co běží | MVP |
-| 02 | **Ponk** | rozdělaná práce na stole | Zakázky, fáze, termíny, další krok | MVP |
+| 02 | **Zakázky** | rozdělaná práce na stole | Zakázky, fáze, termíny, další krok | MVP |
 | 03 | **Stopky** | mechanické stopky | Měření času na zakázku, sazba, hodiny | MVP |
 | 04 | **Kasa** | pokladna a šuplík na peníze | Fakturováno, nefakturováno, zálohy, rezerva na daně, limit DPH | MVP |
 | 05 | **Diktafon** | kapesní záznamník | Rychlý zápis hlasem i textem, automatické zařazení | MVP |
@@ -85,8 +91,8 @@ Dvanáct modulů, každý je v metafoře fyzická věc na dílně. Sloupec "kdy"
 | 08 | **Monitor** | řada budíků | Weby nahoře, deploye, návštěvnost, leady z formuláře | 3 |
 | 09 | **Mozek** | archiv se šanony | Rozhodnutí s důvodem, checklisty, prompty, hotové odpovědi | 3 |
 | 10 | **Kronika** | linkovaná kniha | Automatický deník: co se dnes stalo, týdenní souhrn | 3 |
-| 11 | **Šuplík** | nářadí | Kalkulačky, ARES, QR platba, převodníky | 3 |
-| 12 | **Kroužek** | děrovací karta | Osobní část: návyky, spánek, čtení, sport, osobní peníze | 4 |
+| 11 | **Nástroje** | nářadí | Kalkulačky, ARES, QR platba, převodníky | 3 |
+| 12 | **Osobní** | děrovací karta | Osobní část: návyky, spánek, čtení, sport, osobní peníze | 4 |
 
 Moduly se dají v nastavení vypnout. Vypnutý modul zmizí z hlavní nabídky
 i z lišty, takže appka může začít jako čtyři obrazovky a růst.
@@ -99,7 +105,7 @@ appce a nikdy se nemění, takže palec ví, kam sáhne, ještě než se podív�
 Rozvržení je symetrické, čtyři moduly a medailon uprostřed:
 
 ```
-   Ponk      Čas      [ logo ]      Kasa      Zápis
+   Zakázky   Čas      [ logo ]      Kasa      Zápis
 ```
 
 - **Medailon** je hlavní tlačítko. Kovový terč s vroubkovaným prstencem,
@@ -112,7 +118,7 @@ Rozvržení je symetrické, čtyři moduly a medailon uprostřed:
   - **Prstenec se pomalu otáčí, dokud běží stopky.** Poznám to koutkem oka
     z druhé strany stolu.
 - **Čtyři sloty po stranách** jsou zkratky na nejpoužívanější moduly, výchozí
-  jsou Ponk, Čas, Kasa a Zápis. Dají se v nastavení přeobsadit, ale vždycky
+  jsou Zakázky, Čas, Kasa a Zápis. Dají se v nastavení přeobsadit, ale vždycky
   jsou čtyři, dva a dva. Symetrie je součástí designu, ne náhoda.
 - **Aktivní modul** má pod ikonou drobnou tečku. Jediné, co se v liště mění.
 
@@ -143,7 +149,7 @@ Na tyhle se potřebuji rozhodnout, než začne kód.
 1. **Jádro:** má být appka primárně pracovní kokpit (zakázky, čas, peníze),
    nebo osobní panel na celý život (práce jen jako jeden modul)? Návrh počítá
    s prvním, osobní část je modul 12.
-2. **Fakturace:** má Ponk umět vystavit fakturu, nebo jen připravit podklad
+2. **Fakturace:** má Etalon umět vystavit fakturu, nebo jen připravit podklad
    a předat ho do nástroje, kde fakturuji dneska?
 3. **Sync:** stačí jedno zařízení a záloha, nebo chci iPhone, iPad i Mac?
    To rozhoduje, jestli je potřeba placený Apple Developer účet hned.
