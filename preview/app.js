@@ -1,19 +1,191 @@
 /* ============================================================
-   Etalon, obsluha web appky.
-   Přepíná obrazovky, drží historii a obsluhuje medailon.
-   Žádná data, žádný stav. Je to průchozí náhled, ne hotová appka.
+   Etalon, rám appky.
+
+   Přepínání obrazovek, historie, lišta, medailon, gesta, hlášky,
+   stavy a vteřinová smyčka. Obsah obrazovek sem nepatří, ten je
+   v preview/moduly/. Data sem nepatří vůbec, ta jsou v data.js.
+
+   Lišta je vidět v celé appce a nikdy se nemění, takže palec ví, kam
+   sáhne, ještě než se podívá. Proto se kreslí odsud, z jednoho místa.
+
+   Rozhraní pro moduly, proti kterému se píšou obrazovky:
+
+     Etalon.obrazovky[jmeno] = {
+       sestav(el)   jednou, když obrazovka poprvé vznikne. Naváže ovládání.
+       kresli(el)   při vstupu a při každé změně dat. Vykreslí obsah.
+       tik(el)      jednou za vteřinu, dokud je obrazovka vidět.
+     }
+
+   Kresli se musí dát spustit kolikrát chce a musí skončit vždycky
+   stejně. Co má přežít odchod z obrazovky, patří do data.js.
    ============================================================ */
+
+window.Etalon = window.Etalon || {};
 
 (function () {
   'use strict';
 
+  var D = window.Etalon.data;
+
+  // Pohyb a zvuk jsou volitelné vrstvy. Zvuk je podle návrhu defaultně
+  // vypnutý a pohyb se dá celý vypnout plochým režimem, takže jejich
+  // nepřítomnost nesmí položit start appky. Když chybí, zaskočí je
+  // prázdné náhrady a appka běží dál, jen tiše a bez dojezdů.
+  var TICHO = { cvak: function () {}, nastavZvuk: function () {} };
+  var STUJ = {
+    odometr: function (el, t) { if (el) el.textContent = t; },
+    klapky: function (el, t) { if (el) el.textContent = t; },
+    rucicka: function () {}, hleda: function () {}, najezd: function () {},
+    zamitni: function () {}, pridej: function () {}, odeber: function (el, h) {
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+      if (h) h();
+    },
+    dojed: function (od, doKam, ms, krok) { krok(doKam); },
+    vlna: function () { return null; },
+    svetlo: function () {}, povolNaklon: function () {}, bezPohybu: function () { return true; }
+  };
+  var P = window.Etalon.pohyb || STUJ;
+  var Z = window.Etalon.zvuk || TICHO;
+
   var pohledy = {};
   var historie = [];
   var aktualni = null;
+  var predchoziModul = null;
+  var arg = null;
+  var sestavene = {};
+  var nabehlo = false;
 
   document.querySelectorAll('.view').forEach(function (v) {
     pohledy[v.dataset.view] = v;
   });
+
+  function O() { return window.Etalon.obrazovky || {}; }
+  function MODULY() { return D.MODULY; }
+
+  // ============================================================
+  // LIŠTA
+  // Čtyři sloty a medailon, vždycky stejně. Vypnutý modul ze slotu
+  // vypadne a nahradí ho první zapnutý, aby zůstaly čtyři.
+  // ============================================================
+
+  function modulPodle(kam) {
+    var m = MODULY().filter(function (x) { return x.kam === kam; });
+    return m[0] || null;
+  }
+
+  function slotyKresli() {
+    var n = D.db.nastaveni;
+    var zapnute = MODULY().filter(function (x) {
+      return n.vypnute.indexOf(x.jm) < 0;
+    });
+    if (!zapnute.length) return;
+
+    var sloty = (n.sloty || []).slice(0, 4).map(function (kam) {
+      var m = modulPodle(kam);
+      if (m && n.vypnute.indexOf(m.jm) < 0) return kam;
+      return zapnute[0].kam;
+    });
+    while (sloty.length < 4) sloty.push(zapnute[sloty.length % zapnute.length].kam);
+
+    document.querySelectorAll('.dock').forEach(function (dock) {
+      var aktivniSlot = dock.dataset.slot || '';
+      function tlacitko(kam) {
+        var m = modulPodle(kam) || zapnute[0];
+        var on = kam === aktivniSlot;
+        return '<button data-go="' + kam + '" class="slot' + (on ? ' on' : '') + '"' +
+          (on ? ' aria-current="page"' : '') + '>' +
+          '<svg width="20" height="20" viewBox="0 0 24 24">' + m.ico + '</svg>' +
+          '<span class="nm">' + m.jm + '</span></button>';
+      }
+      var novy =
+        '<i class="dock-rule"></i>' +
+        '<div class="slots">' +
+        sloty.slice(0, 2).map(tlacitko).join('') +
+        '<span class="hole"></span>' +
+        sloty.slice(2, 4).map(tlacitko).join('') +
+        '</div>' +
+        '<i class="well-round"></i>' +
+        '<button class="medallion" data-medailon aria-label="Hlavní nabídka">' +
+        '<i class="ring"></i><i class="face"><i class="logo"></i></i></button>';
+      if (dock.dataset.hotovo !== novy) {
+        dock.innerHTML = novy;
+        dock.dataset.hotovo = novy;
+        navazMedailon(dock.querySelector('[data-medailon]'));
+      }
+      var med = dock.querySelector('.medallion');
+      if (med) med.classList.toggle('running', D.db.stopky.bezi);
+    });
+  }
+
+  // ============================================================
+  // PŘEPÍNÁNÍ OBRAZOVEK
+  // ============================================================
+
+  function jdi(jmeno, id, zpet) {
+    var cil = pohledy[jmeno];
+    // Odkaz na obrazovku, která neexistuje, nesmí nechat displej prázdný.
+    // Stane se to u rozpracované appky a u staré adresy v odkazu.
+    if (!cil) {
+      if (jmeno !== 'panel' && pohledy.panel) { jdi('panel', null, true); return; }
+      rekni('Tahle obrazovka není');
+      return;
+    }
+    if (jmeno === aktualni && id === arg) return;
+    arg = (id === undefined || id === null) ? null : id;
+
+    if (aktualni) {
+      var jeModul = MODULY().some(function (m) { return m.kam === aktualni; });
+      if (jeModul && aktualni !== jmeno) predchoziModul = aktualni;
+      pohledy[aktualni].classList.remove('on', 'zpet');
+      if (!zpet) historie.push({ v: aktualni, a: arg });
+    }
+    cil.classList.add('on');
+    if (zpet) cil.classList.add('zpet');
+    cil.querySelectorAll('.stage').forEach(function (s) { s.scrollTop = 0; });
+    aktualni = jmeno;
+
+    vykresli(jmeno);
+    slotyKresli();
+    P.najezd(cil);
+
+    try { location.hash = jmeno + (arg ? ':' + arg : ''); } catch (e) {}
+    document.title = 'Etalon, ' + (cil.dataset.nazev || jmeno);
+  }
+
+  /** Vykreslení jedné obrazovky. Chyba v modulu nesmí položit celou appku,
+      proto se chytá a obrazovka místo obsahu řekne, že se to nepovedlo. */
+  function vykresli(jmeno) {
+    var el = pohledy[jmeno];
+    var o = O()[jmeno];
+    if (!el || !o) return;
+    try {
+      if (o.sestav && !sestavene[jmeno]) { o.sestav(el); sestavene[jmeno] = true; }
+      if (o.kresli) o.kresli(el);
+      if (o.tik) o.tik(el);
+      el.classList.remove('rozbite');
+    } catch (e) {
+      el.classList.add('rozbite');
+      rekni('Tahle obrazovka se nepovedla vykreslit');
+      if (window.console) console.error(jmeno, e);
+    }
+  }
+
+  function zpet() {
+    var kam = historie.pop();
+    if (kam) jdi(kam.v, kam.a, true);
+    else jdi('panel', null, true);
+  }
+
+  /** Překreslí obrazovku, na kterou se právě dívám. Nic jiného. */
+  function prekresli() {
+    if (!aktualni) return;
+    vykresli(aktualni);
+    slotyKresli();
+  }
+
+  // ============================================================
+  // HLÁŠKA
+  // ============================================================
 
   var hlaska = document.getElementById('hlaska');
   var casovacHlasky = null;
@@ -23,120 +195,382 @@
     hlaska.textContent = text;
     hlaska.classList.add('on');
     clearTimeout(casovacHlasky);
-    casovacHlasky = setTimeout(function () { hlaska.classList.remove('on'); }, 1800);
+    casovacHlasky = setTimeout(function () { hlaska.classList.remove('on'); }, 1900);
   }
 
-  function jdi(jmeno, zpet) {
-    var cil = pohledy[jmeno];
-    if (!cil || jmeno === aktualni) return;
-    if (aktualni) {
-      pohledy[aktualni].classList.remove('on', 'zpet');
-      if (!zpet) historie.push(aktualni);
+  // ============================================================
+  // VYSOUVACÍ PLOCHA
+  // Místo systémového dialogu, protože ten by do přístroje nepatřil.
+  // Vyjede zespodu, tažením dolů zajede zpátky.
+  // ============================================================
+
+  var plocha = document.getElementById('plocha');
+
+  function zavriPlochu() {
+    if (plocha) plocha.classList.remove('on');
+  }
+
+  /** Vysune plochu s libovolným obsahem. Vrací prvek, do kterého se
+      dá dopsat cokoli. Zavírá se tažením dolů nebo tlačítkem. */
+  function plachta(nadpis, obsahHtml) {
+    if (!plocha) return null;
+    plocha.innerHTML =
+      '<i class="uchyt"></i>' +
+      '<div class="stage">' +
+      '<span class="lbl mt3">' + nadpis + '</span>' +
+      '<div class="telo mt3">' + (obsahHtml || '') + '</div>' +
+      '</div>';
+    plocha.classList.add('on');
+    Z.cvak('mechanika');
+    return plocha.querySelector('.telo');
+  }
+
+  /** Jeden řádek textu. Nejčastější případ, tak má vlastní zkratku. */
+  function dialog(nadpis, vyzva, hotovo) {
+    var telo = plachta(nadpis,
+      '<textarea class="field plain" rows="3" placeholder="' + vyzva + '"></textarea>' +
+      '<div class="center mt3"><button class="pill solid" data-ok>Uložit</button></div>' +
+      '<div class="center mt2"><button class="pill ghost" data-zrus>Zpátky</button></div>');
+    if (!telo) return;
+    var pole = telo.querySelector('textarea');
+    setTimeout(function () { pole.focus(); }, 280);
+    telo.querySelector('[data-ok]').addEventListener('click', function () {
+      Z.cvak('guma');
+      zavriPlochu();
+      hotovo(pole.value.trim());
+    });
+    telo.querySelector('[data-zrus]').addEventListener('click', function () {
+      Z.cvak('guma');
+      zavriPlochu();
+    });
+  }
+
+  /** Výběr z několika možností. Používá se na výběr zakázky při startu
+      stopek a na zařazení zápisu, tedy na dvě nejčastější rozhodnutí. */
+  function vyber(nadpis, polozky, hotovo) {
+    var telo = plachta(nadpis, '<div class="list"></div>');
+    if (!telo) return;
+    var seznam = telo.querySelector('.list');
+    seznam.innerHTML = polozky.map(function (p, i) {
+      return '<div class="row" data-i="' + i + '"><span class="k">' + p.nadpis + '</span>' +
+        (p.pod ? '<span class="v muted">' + p.pod + '</span>' : '') + '</div>';
+    }).join('') || '<div class="txt muted mt2">Není z čeho vybrat.</div>';
+    seznam.addEventListener('click', function (e) {
+      var r = e.target.closest('[data-i]');
+      if (!r) return;
+      Z.cvak('guma');
+      zavriPlochu();
+      hotovo(polozky[Number(r.dataset.i)]);
+    });
+  }
+
+  // ============================================================
+  // MEDAILON
+  // Stisk nabídka, podržení zápis, otočení skok mezi moduly,
+  // dvojité ťuknutí přepne mezi posledními dvěma moduly.
+  // ============================================================
+
+  var nahravani = null;
+
+  function navazMedailon(m) {
+    if (!m || m.dataset.navazano) return;
+    m.dataset.navazano = '1';
+
+    var casovac = null;
+    var drzeno = false;
+    var uhelOd = null;
+    var otoceno = 0;
+    var posledniTuk = 0;
+
+    function stred() {
+      var r = m.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     }
-    cil.classList.add('on');
-    if (zpet) cil.classList.add('zpet');
-    cil.querySelectorAll('.stage').forEach(function (s) { s.scrollTop = 0; });
-    aktualni = jmeno;
-    try { location.hash = jmeno; } catch (e) {}
-    document.title = 'Etalon, ' + (cil.dataset.nazev || jmeno);
+
+    m.addEventListener('pointerdown', function (e) {
+      drzeno = false;
+      var s = stred();
+      uhelOd = Math.atan2(e.clientY - s.y, e.clientX - s.x);
+      otoceno = 0;
+      clearTimeout(casovac);
+      casovac = setTimeout(function () {
+        drzeno = true;
+        Z.cvak('medailon');
+        spustZapis();
+      }, 420);
+      try { m.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    m.addEventListener('pointermove', function (e) {
+      if (uhelOd === null || drzeno) return;
+      var s = stred();
+      var uhel = Math.atan2(e.clientY - s.y, e.clientX - s.x);
+      var d = uhel - uhelOd;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d < -Math.PI) d += 2 * Math.PI;
+      otoceno += d;
+      uhelOd = uhel;
+      // Po zubech. Jeden zub je pětina otáčky, tedy skok o modul dál.
+      if (Math.abs(otoceno) >= Math.PI * 0.4) {
+        clearTimeout(casovac);
+        skoc(otoceno > 0 ? 1 : -1);
+        otoceno = 0;
+      }
+    });
+
+    function konec() {
+      clearTimeout(casovac);
+      uhelOd = null;
+      if (drzeno) { drzeno = false; ukonciZapis(); return true; }
+      return false;
+    }
+
+    m.addEventListener('pointerup', function (e) {
+      var bylDrzeny = konec();
+      if (bylDrzeny || Math.abs(otoceno) > 0.25) return;
+      e.preventDefault();
+      var ted = Date.now();
+      if (ted - posledniTuk < 320 && predchoziModul) {
+        posledniTuk = 0;
+        Z.cvak('kov');
+        jdi(predchoziModul);
+        return;
+      }
+      posledniTuk = ted;
+      Z.cvak('medailon');
+      jdi(aktualni === 'nabidka' ? (predchoziModul || 'panel') : 'nabidka');
+    });
+
+    m.addEventListener('pointercancel', konec);
+    m.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
 
-  function zpet() {
-    var kam = historie.pop();
-    jdi(kam || 'panel', true);
+  /** Skok mezi moduly po zubech, bez otevírání nabídky. */
+  function skoc(smer) {
+    var zapnute = MODULY().filter(function (x) {
+      return D.db.nastaveni.vypnute.indexOf(x.jm) < 0;
+    }).map(function (x) { return x.kam; });
+    if (!zapnute.length) return;
+    var i = zapnute.indexOf(aktualni);
+    if (i < 0) i = 0;
+    Z.cvak('tik');
+    jdi(zapnute[(i + smer + zapnute.length) % zapnute.length]);
   }
 
-  // ===== Kliknutí =====
+  // ============================================================
+  // ZÁPIS
+  // Podržím medailon, mluvím, pustím. Uloží se na hromádku.
+  // ============================================================
+
+  function spustZapis() {
+    if (aktualni === 'zapis' || !pohledy.zapis) return;
+    jdi('zapis');
+    var el = pohledy.zapis;
+    var med = el.querySelector('.medallion');
+    if (med) med.classList.add('nahrava');
+    nahravani = { od: Date.now(), vlna: P.vlna(el.querySelector('[data-p="vlna"]')) };
+    if (nahravani.vlna) nahravani.vlna.start(D.db.nastaveni.mikrofon === true);
+  }
+
+  function ukonciZapis() {
+    if (!nahravani) { if (aktualni === 'zapis') zpet(); return; }
+    var vterin = Math.round((Date.now() - nahravani.od) / 1000);
+    if (nahravani.vlna) nahravani.vlna.stop();
+    var med = pohledy.zapis.querySelector('.medallion');
+    if (med) med.classList.remove('nahrava');
+    nahravani = null;
+
+    if (vterin < 1) {
+      // Moc krátké na řeč. Místo prázdné nahrávky se otevře psaní.
+      zpet();
+      dialog('Zápis', 'Co si mám zapamatovat', function (text) {
+        if (!text) return;
+        D.novyZapis(text, 'psaní');
+        Z.cvak('cedule');
+        rekni('Na hromádce');
+        jdi('hromadka');
+      });
+      return;
+    }
+    D.novyZapis('Nahrávka ' + vterin + ' s', 'hlas');
+    Z.cvak('cedule');
+    rekni('Uloženo, ' + vterin + ' s');
+    jdi('hromadka');
+  }
+
+  // ============================================================
+  // KLIKÁNÍ
+  // ============================================================
+
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-back]');
-    if (b) { e.preventDefault(); zpet(); return; }
+    if (b) { e.preventDefault(); Z.cvak('guma'); zpet(); return; }
+
+    var u = e.target.closest('.drawer > .uchop');
+    if (u) { u.parentNode.classList.toggle('ven'); Z.cvak('mechanika'); return; }
+
+    var v = e.target.closest('.krytka .viko');
+    if (v) { v.closest('.krytka').classList.add('odklopena'); Z.cvak('mechanika'); return; }
 
     var g = e.target.closest('[data-go]');
     if (!g) return;
     e.preventDefault();
-    if (g.dataset.drzeni === '1') { g.dataset.drzeni = '0'; return; }
-    var kam = g.dataset.go;
-    if (kam === 'zatim-ne') {
-      rekni((g.dataset.nazev || 'Tenhle modul') + ' zatím není nakreslený');
-      return;
-    }
-    jdi(kam);
+    Z.cvak(g.classList.contains('slot') ? 'kov' : 'guma');
+    jdi(g.dataset.go, g.dataset.id);
   });
 
-  // ===== Medailon: stisk otevře nabídku, podržení spustí zápis =====
-  document.querySelectorAll('[data-hold]').forEach(function (m) {
-    var casovac = null;
-    var start = function () {
-      clearTimeout(casovac);
-      casovac = setTimeout(function () {
-        m.dataset.drzeni = '1';
-        if (navigator.vibrate) navigator.vibrate(12);
-        jdi(m.dataset.hold);
-      }, 420);
-    };
-    var konec = function () { clearTimeout(casovac); };
-    m.addEventListener('pointerdown', start);
-    m.addEventListener('pointerup', konec);
-    m.addEventListener('pointercancel', konec);
-    m.addEventListener('pointerleave', konec);
-    m.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-  });
+  // ============================================================
+  // GESTA
+  // Tažení od horní hrany otevře hledání, tažení dolů zavře plochu.
+  // ============================================================
 
-  // ===== Tažení dolů od horní hrany otevře hledání =====
-  var y0 = null;
+  var tah = null;
+
   document.addEventListener('touchstart', function (e) {
-    y0 = e.touches[0].clientY < 90 ? e.touches[0].clientY : null;
-  }, { passive: true });
-  document.addEventListener('touchend', function (e) {
-    if (y0 === null) return;
-    var dy = e.changedTouches[0].clientY - y0;
-    y0 = null;
-    if (dy > 70 && aktualni !== 'hledani') jdi('hledani');
+    var y = e.touches[0].clientY;
+    if (plocha && plocha.classList.contains('on')) tah = { y0: y, druh: 'plocha' };
+    else if (y < 90 && aktualni !== 'hledani') tah = { y0: y, druh: 'hledani' };
+    else tah = null;
   }, { passive: true });
 
-  // ===== Skin =====
-  var ulozeny = null;
-  try { ulozeny = localStorage.getItem('etalon-skin'); } catch (e) {}
-  function nastavSkin(s) {
+  document.addEventListener('touchmove', function (e) {
+    if (!tah || tah.druh !== 'plocha') return;
+    var dy = e.touches[0].clientY - tah.y0;
+    if (dy > 0) plocha.style.transform = 'translate3d(0,' + dy + 'px,0)';
+  }, { passive: true });
+
+  document.addEventListener('touchend', function (e) {
+    if (!tah) return;
+    var dy = e.changedTouches[0].clientY - tah.y0;
+    var druh = tah.druh;
+    tah = null;
+    if (druh === 'hledani' && dy > 70) { Z.cvak('mechanika'); jdi('hledani'); }
+    if (druh === 'plocha') {
+      plocha.style.transform = '';
+      if (dy > 90) { Z.cvak('guma'); zavriPlochu(); }
+    }
+  }, { passive: true });
+
+  // Klávesnice, kvůli zkoušení na stole. Na telefonu se neuplatní.
+  document.addEventListener('keydown', function (e) {
+    if (e.target.matches('input, textarea, select')) return;
+    if (e.key === 'Escape') { if (plocha && plocha.classList.contains('on')) zavriPlochu(); else zpet(); }
+    if (e.key === 'ArrowRight') skoc(1);
+    if (e.key === 'ArrowLeft') skoc(-1);
+    if (e.key === '/') { e.preventDefault(); jdi('hledani'); }
+  });
+
+  // ============================================================
+  // SKIN A REŽIMY
+  // ============================================================
+
+  function skin(s) {
     document.body.classList.remove('skin-den', 'skin-noc');
     document.body.classList.add(s);
-    try { localStorage.setItem('etalon-skin', s); } catch (e) {}
+    D.nastav('skin', s);
     var m = document.querySelector('meta[name="theme-color"]:not([media])');
     if (m) m.setAttribute('content', s === 'skin-noc' ? '#0b0b0b' : '#ececec');
   }
-  if (ulozeny) {
-    nastavSkin(ulozeny);
-  } else {
-    var tma = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    nastavSkin(tma ? 'skin-noc' : 'skin-den');
+
+  function nastavRezimy() {
+    var n = D.db.nastaveni;
+    document.body.classList.remove('skin-den', 'skin-noc');
+    if (n.skin === 'skin-den' || n.skin === 'skin-noc') {
+      document.body.classList.add(n.skin);
+    } else {
+      var tma = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.body.classList.add(tma ? 'skin-noc' : 'skin-den');
+    }
+    document.body.classList.toggle('plochy', !!n.plochy);
+    Z.nastavZvuk(n.zvuk);
+    if (n.svetlo !== false) P.svetlo(true);
   }
-  document.querySelectorAll('[data-skin]').forEach(function (p) {
-    p.addEventListener('click', function () {
-      nastavSkin(document.body.classList.contains('skin-noc') ? 'skin-den' : 'skin-noc');
-      p.classList.toggle('on');
-      p.setAttribute('aria-checked', p.classList.contains('on') ? 'true' : 'false');
-    });
+
+  // ============================================================
+  // OFFLINE
+  // Appka funguje bez signálu celá, protože data jsou v telefonu.
+  // Ven se chodí jen pro import z Fakturoidu, takže se stav sítě
+  // hlásí jen tam, kde na něm záleží.
+  // ============================================================
+
+  function siťStav() {
+    document.body.classList.toggle('offline', navigator.onLine === false);
+  }
+  window.addEventListener('online', function () { siťStav(); rekni('Síť je zpátky'); });
+  window.addEventListener('offline', function () { siťStav(); rekni('Bez signálu, data jsou v telefonu'); });
+
+  // ============================================================
+  // ZÁMEK
+  // Appka drží kompletní finanční přehled, takže se zamyká.
+  // Ve webové verzi je to krytka, ne Face ID: odemyká se stiskem
+  // medailonu, aby gesto bylo stejné jako v nativní appce.
+  // ============================================================
+
+  var zamek = document.getElementById('zamek');
+
+  function odemkni() {
+    if (!zamek) return;
+    zamek.classList.remove('on');
+    Z.cvak('mechanika');
+    P.povolNaklon();
+  }
+  if (zamek) zamek.addEventListener('click', odemkni);
+
+  // ============================================================
+  // VTEŘINOVÁ SMYČKA
+  // Jedna na celou appku.
+  // ============================================================
+
+  var bezelo = null;
+
+  setInterval(function () {
+    if (!nabehlo) return;
+    var o = O()[aktualni];
+    if (o && o.tik) {
+      try { o.tik(pohledy[aktualni]); } catch (e) {}
+    }
+    if (nahravani) {
+      var pole = pohledy.zapis.querySelector('[data-p="cas"]');
+      var v = Math.floor((Date.now() - nahravani.od) / 1000);
+      if (pole) pole.textContent = '00:' + String(v).padStart(2, '0');
+    }
+    if (bezelo !== D.db.stopky.bezi) {
+      bezelo = D.db.stopky.bezi;
+      slotyKresli();
+    }
+  }, 1000);
+
+  // ============================================================
+  // START
+  // Než doběhne úložiště, přístroj hledá signál. Je to jediný
+  // ukazatel načítání v celé appce a je to schválně ten samý,
+  // jaký má budík, když nemá co ukázat.
+  // ============================================================
+
+  var start = document.getElementById('start');
+
+  D.pripoj(function () {
+    nabehlo = true;
+    D.pri(prekresli);
+    nastavRezimy();
+    siťStav();
+    slotyKresli();
+
+    var prvni = !D.db.nastaveni.uvidel;
+    if (zamek && D.db.nastaveni.zamek && !prvni) zamek.classList.add('on');
+
+    var zacatek = (location.hash || '').replace('#', '').split(':');
+    jdi(prvni ? 'uvod' : (pohledy[zacatek[0]] ? zacatek[0] : 'panel'), zacatek[1]);
+
+    if (start) {
+      start.classList.add('pryc');
+      setTimeout(function () { start.remove(); }, 400);
+    }
   });
 
-  // ===== První spuštění =====
-  var uvod = document.getElementById('uvod');
-  var videl = null;
-  try { videl = localStorage.getItem('etalon-uvod'); } catch (e) {}
-  if (uvod && !videl) {
-    uvod.classList.add('on');
-    uvod.addEventListener('click', function () {
-      uvod.classList.remove('on');
-      try { localStorage.setItem('etalon-uvod', '1'); } catch (e) {}
-    });
-  }
-
-  // ===== Start =====
-  var zacatek = (location.hash || '').replace('#', '');
-  jdi(pohledy[zacatek] ? zacatek : 'panel');
-
   window.addEventListener('popstate', function () {
-    var h = (location.hash || '').replace('#', '');
-    if (pohledy[h] && h !== aktualni) jdi(h, true);
+    var h = (location.hash || '').replace('#', '').split(':');
+    if (pohledy[h[0]] && h[0] !== aktualni) jdi(h[0], h[1], true);
   });
 
   if ('serviceWorker' in navigator) {
@@ -144,4 +578,21 @@
       navigator.serviceWorker.register('/sw.js').catch(function () {});
     });
   }
+
+  window.Etalon.app = {
+    jdi: jdi,
+    zpet: zpet,
+    rekni: rekni,
+    dialog: dialog,
+    vyber: vyber,
+    plachta: plachta,
+    zavriPlochu: zavriPlochu,
+    skin: skin,
+    nastavRezimy: nastavRezimy,
+    prekresli: prekresli,
+    odemkni: odemkni,
+    get arg() { return arg; },
+    get aktualni() { return aktualni; },
+    pocetObrazovek: function () { return Object.keys(pohledy).length; }
+  };
 })();

@@ -842,11 +842,12 @@ body::after {
 .bars .bar.hi i { background: var(--ink); box-shadow: none; }
 .bars .bar span { font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
 
+
 /* ============================================================
    Etalon jako web appka.
-   Přebírá celý systém z etalon.css a jen ho posadí na skutečný displej:
-   místo rámečku telefonu je celá plocha okna, místo falešného stavového
-   řádku bezpečné zóny iOS.
+   Přebírá celý systém z etalon.css a pohyb z pohyb.css a jen je posadí
+   na skutečný displej: místo rámečku telefonu je celá plocha okna,
+   místo falešného stavového řádku bezpečné zóny iOS.
    ============================================================ */
 
 html, body {
@@ -860,13 +861,12 @@ body.app {
   user-select: none;
   -webkit-user-select: none;
 }
+/* Do polí se píše, takže v nich výběr textu zůstává. */
+body.app input,
+body.app textarea { user-select: text; -webkit-user-select: text; }
 
 /* Jedna obrazovka přes celé okno. Přepíná se třídou on. */
-.view {
-  position: fixed;
-  inset: 0;
-  display: none;
-}
+.view { position: fixed; inset: 0; display: none; }
 .view.on { display: block; }
 
 /* Obrazovka už není v telefonu, takže bez rohů a s bezpečnými zónami. */
@@ -886,31 +886,81 @@ body.app {
 }
 .app .stage::-webkit-scrollbar { display: none; }
 
-/* Příchod obrazovky. Krátký, s hmotou, nic neproblikává. */
-@keyframes prichod {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes prichod-zpet {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: none; }
-}
-.view.on > .screen { animation: prichod 0.26s var(--ease); }
-.view.on.zpet > .screen { animation: prichod-zpet 0.26s var(--ease); }
-@media (prefers-reduced-motion: reduce) {
-  .view.on > .screen { animation: none; }
-}
+/* Vzduch nad lištou, který nezávisí na datech. V galerii je obsah pevný
+   a rozestupy ho udrží nad lištou samy, v appce ale seznam roste podle
+   toho, kolik mám zakázek. Bez tohohle by při dvaceti klientech medailon
+   dosedl na poslední řádek. */
+.app .stage::after { content: ""; display: block; flex: none; height: 24px; }
+
+/* Příchod obrazovky. Klíčové snímky jsou v pohyb.css. */
+.view.on > .screen { animation: prichod var(--t-prichod, 0.34s) var(--ease); }
+.view.on.zpet > .screen { animation: prichod-zpet var(--t-prichod, 0.34s) var(--ease); }
 
 /* Všechno, co někam vede, reaguje na dotek stejně. */
-[data-go], [data-back] { cursor: pointer; }
-[data-go]:active, [data-back]:active { opacity: 0.55; }
-.list > .row[data-go], .item[data-go] { margin: 0 -10px; padding-left: 10px; padding-right: 10px; }
+[data-go], [data-back], [data-akce] { cursor: pointer; }
+.list > .row[data-go], .item[data-go],
+.list > .row[data-akce], .item[data-akce] {
+  margin: 0 -10px;
+  padding-left: 10px;
+  padding-right: 10px;
+}
 
 /* ============================================================
-   REJSTŘÍK. Není to obrazovka appky, je to rozcestník náhledu,
-   aby šlo doklikat i na to, co ještě nikam nevede.
+   STAVY
+   Podle 07-dodelani.md má být stavů zhruba dvakrát tolik co obrazovek.
+   Tohle jsou ty, které nese rám appky, ne jednotlivé moduly:
+   načítání, chyba, offline a prázdno.
    ============================================================ */
-.rejstrik .list > .row { padding: 13px 0; }
+
+/* Načítání. Než doběhne úložiště. Značka dýchá, nic neproblikává. */
+.start {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, var(--panel-a), var(--panel-b));
+  transition: opacity 0.36s var(--ease);
+}
+.start.pryc { opacity: 0; pointer-events: none; }
+.start .znak {
+  width: 44px;
+  height: 44px;
+  background: var(--ink);
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+  animation: dychani 1.8s ease-in-out infinite;
+}
+
+/* Rozbitá obrazovka. Modul spadl, ale appka stojí dál. Radši prázdná
+   deska s větou než bílá stránka. */
+.view.rozbite .stage > *:not(.lbl) { opacity: 0.25; }
+.view.rozbite .stage::before {
+  content: "Tohle se nepovedlo vykreslit. Zkus jinou obrazovku.";
+  display: block;
+  margin-top: var(--s3);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+/* Prázdno je stav, ne chyba. Používá se všude, kde seznam nemá řádky. */
+.prazdno {
+  margin-top: var(--s3);
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.prazdno b { display: block; color: var(--ink); font-weight: 500; margin-bottom: 4px; }
+
+/* Offline. Hlásí se jen tam, kde na síti záleží, tedy u importu. */
+.jen-offline { display: none; }
+body.offline .jen-offline { display: block; }
+body.offline .jen-online { opacity: 0.35; pointer-events: none; }
+
+/* ============================================================
+   REJSTŘÍK. Není to obrazovka appky, je to rozcestník náhledu.
+   ============================================================ */
+.rejstrik .list > .row { padding: 12px 0; }
 .rejstrik .cislo {
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
@@ -919,7 +969,7 @@ body.app {
 }
 
 /* ============================================================
-   HLÁŠKA. Modul, který zatím není nakreslený.
+   HLÁŠKA. Krátká zpráva o tom, co appka právě udělala.
    ============================================================ */
 .hlaska {
   position: fixed;
@@ -936,31 +986,48 @@ body.app {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s var(--ease);
+  max-width: calc(100vw - 40px);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.hlaska.on { opacity: 1; }
+.hlaska.on { opacity: 1; animation: hlaska-ven 0.24s var(--ease); }
 
 /* ============================================================
-   PRVNÍ SPUŠTĚNÍ. Jednou ukáže, jak se to ovládá, pak už nikdy.
+   VYSOUVACÍ PLOCHA. Místo systémového dialogu, protože ten by
+   do přístroje nepatřil. Vyjede zespodu, tažením dolů zajede.
    ============================================================ */
-.uvod {
+.plocha {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 45;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+.plocha .stage {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(var(--pad-t) + env(safe-area-inset-top)) var(--pad-x) 0;
+  overflow-y: auto;
+}
+
+/* ============================================================
+   ZÁMEK. Appka drží kompletní finanční přehled, takže se zamyká.
+   Odemyká se stiskem medailonu, stejným gestem jako všechno ostatní.
+   ============================================================ */
+.zamek {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
   display: none;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
-  padding: 0 34px calc(150px + env(safe-area-inset-bottom));
+  gap: var(--s4);
   background: linear-gradient(145deg, var(--panel-a), var(--panel-b));
 }
-.uvod.on { display: flex; }
-.uvod .znak {
-  width: 40px;
-  height: 40px;
-  background: var(--ink);
-  -webkit-mask: var(--logo) center / contain no-repeat;
-  mask: var(--logo) center / contain no-repeat;
-}
+.zamek.on { display: flex; }
+.zamek .lbl { text-align: center; }
 
 /* Dva sloupce rytých značek. Vzduch mezi nimi dělá mřížku, ne linky. */
   .s-nabidka .mods {
@@ -1064,9 +1131,9 @@ body.app {
 <div class="screen">
     <div class="stage">
 
-      <span class="lbl mt3" data-go="tyden">Pondělí 4. srpna</span>
+      <span class="lbl mt3">Pondělí 4. srpna</span>
 
-      <div class="pair mt4" data-go="kasa">
+      <div class="pair mt4">
         <span class="lbl">Tento měsíc</span>
         <div class="hero">68 400<span class="unit">Kč</span></div>
       </div>
@@ -1086,7 +1153,7 @@ body.app {
         </div>
       </div>
 
-      <div class="hstack mt4" data-go="zakazky">
+      <div class="hstack mt4">
         <i class="lamp"></i>
         <span class="txt dim">Nabídka MedicalStore, 7 dní</span>
       </div>
@@ -1109,26 +1176,17 @@ body.app {
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button data-go="zakazky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Zakázky</span>
-        </button>
-        <button data-go="stopky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
-          <span class="nm">Čas</span>
-        </button>
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg><span class="nm">Zakázky</span></button>
+        <button data-go="stopky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="nm">Čas</span></button>
         <span class="hole"></span>
-        <button data-go="kasa" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
-          <span class="nm">Kasa</span>
-        </button>
-        <button data-go="hromadka" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
-          <span class="nm">Zápis</span>
-        </button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg><span class="nm">Kasa</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg><span class="nm">Zápis</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-go="nabidka" data-hold="zapis" class="medallion" aria-label="Hlavní nabídka">
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
         <i class="ring"></i>
         <i class="face"><i class="logo"></i></i>
       </button>
@@ -1187,26 +1245,17 @@ body.app {
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button data-go="zakazky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Zakázky</span>
-        </button>
-        <button data-go="stopky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
-          <span class="nm">Čas</span>
-        </button>
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg><span class="nm">Zakázky</span></button>
+        <button data-go="stopky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="nm">Čas</span></button>
         <span class="hole"></span>
-        <button data-go="kasa" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
-          <span class="nm">Kasa</span>
-        </button>
-        <button data-go="hromadka" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
-          <span class="nm">Zápis</span>
-        </button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg><span class="nm">Kasa</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg><span class="nm">Zápis</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-go="nabidka" data-hold="zapis" class="medallion" aria-label="Hlavní nabídka">
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
         <i class="ring"></i>
         <i class="face"><i class="logo"></i></i>
       </button>
@@ -1223,21 +1272,21 @@ body.app {
 
       <div class="mods mt5">
 
-        <button data-go="zakazky" class="mod">
+        <button class="mod">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
           </span>
           <span class="lbl">Zakázky</span>
         </button>
 
-        <button data-go="stopky" class="mod">
+        <button class="mod">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
           </span>
           <span class="lbl">Stopky</span>
         </button>
 
-        <button data-go="kasa" class="mod">
+        <button class="mod">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
             <i class="wait">2</i>
@@ -1245,7 +1294,7 @@ body.app {
           <span class="lbl">Kasa</span>
         </button>
 
-        <button data-go="hromadka" class="mod">
+        <button class="mod">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
             <i class="wait">3</i>
@@ -1253,7 +1302,7 @@ body.app {
           <span class="lbl">Diktafon</span>
         </button>
 
-        <button data-go="zatim-ne" data-nazev="Kartotéka" class="mod">
+        <button class="mod">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16M9 7h6M9 16h6"/></svg>
             <i class="wait">1</i>
@@ -1261,49 +1310,49 @@ body.app {
           <span class="lbl">Kartotéka</span>
         </button>
 
-        <button data-go="zatim-ne" data-nazev="Sazebník" class="mod">
+        <button class="mod">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.4"/></svg>
           </span>
           <span class="lbl">Sazebník</span>
         </button>
 
-        <button data-go="zatim-ne" data-nazev="Monitor" class="mod">
+        <button class="mod">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
           </span>
           <span class="lbl">Monitor</span>
         </button>
 
-        <button data-go="zatim-ne" data-nazev="Mozek" class="mod">
+        <button class="mod">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-4 10.5V16h8v-2.5A6 6 0 0 0 12 3z"/><path d="M9.5 19h5M11 22h2"/></svg>
           </span>
           <span class="lbl">Mozek</span>
         </button>
 
-        <button data-go="zatim-ne" data-nazev="Kronika" class="mod">
+        <button class="mod">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1-2-2z"/><path d="M8 3v18M20 21H6"/></svg>
           </span>
           <span class="lbl">Kronika</span>
         </button>
 
-        <button data-go="zatim-ne" data-nazev="Nástroje" class="mod">
+        <button class="mod">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M10 8h4M10 17h4"/></svg>
           </span>
           <span class="lbl">Nástroje</span>
         </button>
 
-        <button data-go="zatim-ne" data-nazev="Osobní" class="mod">
+        <button class="mod">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/></svg>
           </span>
           <span class="lbl">Osobní</span>
         </button>
 
-        <button data-go="nastaveni" class="mod">
+        <button class="mod">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 7h9M17 7h4M3 17h5M13 17h8"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="10.5" cy="17" r="2.5"/></svg>
           </span>
@@ -1317,26 +1366,17 @@ body.app {
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button data-go="zakazky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Zakázky</span>
-        </button>
-        <button data-go="stopky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
-          <span class="nm">Čas</span>
-        </button>
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg><span class="nm">Zakázky</span></button>
+        <button data-go="stopky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="nm">Čas</span></button>
         <span class="hole"></span>
-        <button data-go="kasa" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
-          <span class="nm">Kasa</span>
-        </button>
-        <button data-go="hromadka" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
-          <span class="nm">Zápis</span>
-        </button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg><span class="nm">Kasa</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg><span class="nm">Zápis</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-go="panel" data-hold="zapis" class="medallion" aria-label="Zavřít nabídku">
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Zavřít nabídku">
         <i class="ring"></i>
         <i class="face"><i class="logo"></i></i>
       </button>
@@ -1346,10 +1386,10 @@ body.app {
 </div>
 
 <div class="view" data-view="zakazky" data-nazev="Seznam zakázek">
-<div class="screen s-zakazky">
+<div class="screen s-zakazky" data-slot="zakazky">
     <div class="stage">
 
-      <div class="head-line mt3" data-go="nova">
+      <div class="head-line mt3">
         <span class="lbl">Na stole</span>
         <span class="num tab">174 000 Kč</span>
       </div>
@@ -1357,7 +1397,7 @@ body.app {
       <div class="rule bleed mt4"></div>
 
       <div class="list">
-        <div class="item" data-go="zakazka">
+        <div class="item">
           <div>
             <div class="txt">023 Galochrom</div>
             <div class="sub">Akviziční pipeline, stavba</div>
@@ -1365,7 +1405,7 @@ body.app {
           <span class="side txt tab">86 000</span>
         </div>
 
-        <div class="item" data-go="zakazka">
+        <div class="item">
           <div>
             <div class="txt">024 MedicalStore</div>
             <div class="sub">AI akvizice, nabídka</div>
@@ -1373,7 +1413,7 @@ body.app {
           <span class="side txt tab">64 000</span>
         </div>
 
-        <div class="item" data-go="zakazka">
+        <div class="item">
           <div>
             <div class="txt">025 Ippa Caffe</div>
             <div class="sub">Web, hovor</div>
@@ -1398,29 +1438,20 @@ body.app {
 
     </div>
 
-    <div class="dock">
+    <div class="dock" data-slot="zakazky">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button data-go="zakazky" class="slot on" aria-current="page">
-          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Zakázky</span>
-        </button>
-        <button data-go="stopky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
-          <span class="nm">Čas</span>
-        </button>
+        <button data-go="zakazky" class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg><span class="nm">Zakázky</span></button>
+        <button data-go="stopky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="nm">Čas</span></button>
         <span class="hole"></span>
-        <button data-go="kasa" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
-          <span class="nm">Kasa</span>
-        </button>
-        <button data-go="hromadka" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
-          <span class="nm">Zápis</span>
-        </button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg><span class="nm">Kasa</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg><span class="nm">Zápis</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-go="nabidka" data-hold="zapis" class="medallion" aria-label="Hlavní nabídka">
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
         <i class="ring"></i>
         <i class="face"><i class="logo"></i></i>
       </button>
@@ -1430,10 +1461,10 @@ body.app {
 </div>
 
 <div class="view" data-view="zakazka" data-nazev="Detail zakázky">
-<div class="screen s-zakazka">
+<div class="screen s-zakazka" data-slot="zakazky">
     <div class="stage">
 
-      <button data-back="1" class="back mt3">
+      <button class="back mt3">
         <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
         <span class="lbl">Zakázka 023</span>
       </button>
@@ -1482,29 +1513,20 @@ body.app {
 
     </div>
 
-    <div class="dock">
+    <div class="dock" data-slot="zakazky">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button data-go="zakazky" class="slot on" aria-current="page">
-          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Zakázky</span>
-        </button>
-        <button data-go="stopky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
-          <span class="nm">Čas</span>
-        </button>
+        <button data-go="zakazky" class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg><span class="nm">Zakázky</span></button>
+        <button data-go="stopky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="nm">Čas</span></button>
         <span class="hole"></span>
-        <button data-go="kasa" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
-          <span class="nm">Kasa</span>
-        </button>
-        <button data-go="hromadka" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
-          <span class="nm">Zápis</span>
-        </button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg><span class="nm">Kasa</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg><span class="nm">Zápis</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-go="nabidka" data-hold="zapis" class="medallion" aria-label="Hlavní nabídka">
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
         <i class="ring"></i>
         <i class="face"><i class="logo"></i></i>
       </button>
@@ -1514,10 +1536,10 @@ body.app {
 </div>
 
 <div class="view" data-view="nova" data-nazev="Nová zakázka">
-<div class="screen s-nova">
+<div class="screen s-nova" data-slot="zakazky">
     <div class="stage">
 
-      <button data-back="1" class="back mt3">
+      <button class="back mt3">
         <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
         <span class="lbl">Nová zakázka</span>
       </button>
@@ -1555,34 +1577,25 @@ body.app {
       </div>
 
       <div class="center mt5">
-        <button class="pill solid" data-go="zakazky">Založit</button>
+        <button class="pill solid">Založit</button>
       </div>
 
     </div>
 
-    <div class="dock">
+    <div class="dock" data-slot="zakazky">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button data-go="zakazky" class="slot on" aria-current="page">
-          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Zakázky</span>
-        </button>
-        <button data-go="stopky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
-          <span class="nm">Čas</span>
-        </button>
+        <button data-go="zakazky" class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg><span class="nm">Zakázky</span></button>
+        <button data-go="stopky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="nm">Čas</span></button>
         <span class="hole"></span>
-        <button data-go="kasa" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
-          <span class="nm">Kasa</span>
-        </button>
-        <button data-go="hromadka" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
-          <span class="nm">Zápis</span>
-        </button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg><span class="nm">Kasa</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg><span class="nm">Zápis</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-go="nabidka" data-hold="zapis" class="medallion" aria-label="Hlavní nabídka">
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
         <i class="ring"></i>
         <i class="face"><i class="logo"></i></i>
       </button>
@@ -1592,7 +1605,7 @@ body.app {
 </div>
 
 <div class="view" data-view="stopky" data-nazev="Stopky">
-<div class="screen s-stopky">
+<div class="screen s-stopky" data-slot="stopky">
     <div class="stage">
 
       <span class="lbl mt3">Stopky</span>
@@ -1637,37 +1650,28 @@ body.app {
         <div class="hero sm">02:14:07</div>
       </div>
 
-      <div class="txt muted center mt2" data-go="vykaz">38,5 z 60 hodin v odhadu</div>
+      <div class="txt muted center mt2">38,5 z 60 hodin v odhadu</div>
 
       <div class="center mt5">
-        <button class="pill solid" data-go="panel">Stop</button>
+        <button class="pill solid">Stop</button>
       </div>
 
     </div>
 
-    <div class="dock">
+    <div class="dock" data-slot="stopky">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button data-go="zakazky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Zakázky</span>
-        </button>
-        <button data-go="stopky" class="slot on" aria-current="page">
-          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
-          <span class="nm">Čas</span>
-        </button>
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg><span class="nm">Zakázky</span></button>
+        <button data-go="stopky" class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="nm">Čas</span></button>
         <span class="hole"></span>
-        <button data-go="kasa" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
-          <span class="nm">Kasa</span>
-        </button>
-        <button data-go="hromadka" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
-          <span class="nm">Zápis</span>
-        </button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg><span class="nm">Kasa</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg><span class="nm">Zápis</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-go="nabidka" data-hold="zapis" class="medallion running" aria-label="Hlavní nabídka">
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+      <i class="well-round"></i>
+      <button class="medallion running" aria-label="Hlavní nabídka">
         <i class="ring"></i>
         <i class="face"><i class="logo"></i></i>
       </button>
@@ -1677,7 +1681,7 @@ body.app {
 </div>
 
 <div class="view" data-view="vykaz" data-nazev="Výkaz hodin">
-<div class="screen s-vykaz">
+<div class="screen s-vykaz" data-slot="stopky">
     <div class="stage">
 
       <div class="pair mt3">
@@ -1714,34 +1718,25 @@ body.app {
       </div>
 
       <div class="center mt5">
-        <button class="pill solid" data-go="kasa">Podklad k faktuře</button>
+        <button class="pill solid">Podklad k faktuře</button>
       </div>
 
     </div>
 
-    <div class="dock">
+    <div class="dock" data-slot="stopky">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button data-go="zakazky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Zakázky</span>
-        </button>
-        <button data-go="stopky" class="slot on" aria-current="page">
-          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
-          <span class="nm">Čas</span>
-        </button>
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg><span class="nm">Zakázky</span></button>
+        <button data-go="stopky" class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="nm">Čas</span></button>
         <span class="hole"></span>
-        <button data-go="kasa" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
-          <span class="nm">Kasa</span>
-        </button>
-        <button data-go="hromadka" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
-          <span class="nm">Zápis</span>
-        </button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg><span class="nm">Kasa</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg><span class="nm">Zápis</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-go="nabidka" data-hold="zapis" class="medallion" aria-label="Hlavní nabídka">
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
         <i class="ring"></i>
         <i class="face"><i class="logo"></i></i>
       </button>
@@ -1751,7 +1746,7 @@ body.app {
 </div>
 
 <div class="view" data-view="kasa" data-nazev="Kasa, měsíc">
-<div class="screen s-kasa">
+<div class="screen s-kasa" data-slot="kasa">
     <div class="stage">
 
       <div class="pair mt3">
@@ -1812,29 +1807,20 @@ body.app {
 
     </div>
 
-    <div class="dock">
+    <div class="dock" data-slot="kasa">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button data-go="zakazky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Zakázky</span>
-        </button>
-        <button data-go="stopky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
-          <span class="nm">Čas</span>
-        </button>
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg><span class="nm">Zakázky</span></button>
+        <button data-go="stopky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="nm">Čas</span></button>
         <span class="hole"></span>
-        <button data-go="kasa" class="slot on" aria-current="page">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
-          <span class="nm">Kasa</span>
-        </button>
-        <button data-go="hromadka" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
-          <span class="nm">Zápis</span>
-        </button>
+        <button data-go="kasa" class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg><span class="nm">Kasa</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg><span class="nm">Zápis</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-go="nabidka" data-hold="zapis" class="medallion" aria-label="Hlavní nabídka">
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
         <i class="ring"></i>
         <i class="face"><i class="logo"></i></i>
       </button>
@@ -1845,7 +1831,7 @@ body.app {
 
 <div class="view" data-view="zapis" data-nazev="Zápis, nahrávání">
 <div class="screen s-zapis">
-    <div class="stage" data-go="hromadka">
+    <div class="stage">
 
       <div class="pair center push">
         <span class="lbl">Nahrávám</span>
@@ -1861,7 +1847,7 @@ body.app {
       </div>
 
       <div class="mid push">
-        <button data-go="nabidka" data-hold="zapis" class="medallion static running" aria-label="Nahrávání zápisu">
+        <button class="medallion static running" aria-label="Nahrávání zápisu">
           <i class="ring"></i>
           <i class="face"><i class="logo"></i></i>
         </button>
@@ -1875,7 +1861,7 @@ body.app {
 </div>
 
 <div class="view" data-view="hromadka" data-nazev="Nezařazené">
-<div class="screen s-hromadka">
+<div class="screen s-hromadka" data-slot="hromadka">
     <div class="stage">
 
       <div class="head-line mt3">
@@ -1908,38 +1894,29 @@ body.app {
       </div>
 
       <div class="center mt5">
-        <button class="pill ghost" data-go="zakazka">Projít po jednom</button>
+        <button class="pill ghost">Projít po jednom</button>
       </div>
 
       <div class="center mt2">
-        <button class="pill solid" data-go="panel">Potvrdit vše</button>
+        <button class="pill solid">Potvrdit vše</button>
       </div>
 
     </div>
 
-    <div class="dock">
+    <div class="dock" data-slot="hromadka">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button data-go="zakazky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Zakázky</span>
-        </button>
-        <button data-go="stopky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
-          <span class="nm">Čas</span>
-        </button>
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg><span class="nm">Zakázky</span></button>
+        <button data-go="stopky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="nm">Čas</span></button>
         <span class="hole"></span>
-        <button data-go="kasa" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
-          <span class="nm">Kasa</span>
-        </button>
-        <button data-go="hromadka" class="slot on" aria-current="page">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
-          <span class="nm">Zápis</span>
-        </button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg><span class="nm">Kasa</span></button>
+        <button data-go="hromadka" class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg><span class="nm">Zápis</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-go="nabidka" data-hold="zapis" class="medallion" aria-label="Hlavní nabídka">
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
         <i class="ring"></i>
         <i class="face"><i class="logo"></i></i>
       </button>
@@ -1956,7 +1933,7 @@ body.app {
 
       <span class="lbl mt4">Zakázky</span>
       <div class="list">
-        <div class="item" data-go="zakazka">
+        <div class="item">
           <div>
             <div class="txt">023 Galochrom</div>
             <div class="sub">Akviziční pipeline, stavba</div>
@@ -1967,7 +1944,7 @@ body.app {
 
       <span class="lbl mt4">Klienti</span>
       <div class="list">
-        <div class="item" data-go="zakazka">
+        <div class="item">
           <div>
             <div class="txt">Galochrom</div>
             <div class="sub">1 zakázka, 38,5 hodiny</div>
@@ -1977,7 +1954,7 @@ body.app {
 
       <span class="lbl mt4">Zápisy</span>
       <div class="list">
-        <div class="item" data-go="zakazka">
+        <div class="item">
           <div>
             <div class="txt">Rozsah pipeline</div>
             <div class="sub">z hovoru, 28. července</div>
@@ -1990,26 +1967,17 @@ body.app {
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button data-go="zakazky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Zakázky</span>
-        </button>
-        <button data-go="stopky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
-          <span class="nm">Čas</span>
-        </button>
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg><span class="nm">Zakázky</span></button>
+        <button data-go="stopky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="nm">Čas</span></button>
         <span class="hole"></span>
-        <button data-go="kasa" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
-          <span class="nm">Kasa</span>
-        </button>
-        <button data-go="hromadka" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
-          <span class="nm">Zápis</span>
-        </button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg><span class="nm">Kasa</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg><span class="nm">Zápis</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-go="nabidka" data-hold="zapis" class="medallion" aria-label="Hlavní nabídka">
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
         <i class="ring"></i>
         <i class="face"><i class="logo"></i></i>
       </button>
@@ -2027,7 +1995,7 @@ body.app {
         <div class="list tight">
           <div class="row">
             <span class="k">Skin</span>
-            <button class="lever" data-skin role="switch" aria-checked="false" aria-label="Tmavý skin"></button>
+            <span class="v">Podle systému</span>
           </div>
           <div class="row">
             <span class="k">Zámek Face ID</span>
@@ -2058,43 +2026,24 @@ body.app {
         </div>
       </div>
 
-      <div class="pair mt4">
-          <span class="lbl">Náhled</span>
-          <div class="list tight">
-            <div class="row" data-go="rejstrik">
-              <span class="k">Všechny obrazovky</span>
-              <span class="v muted">13</span>
-            </div>
-          </div>
-        </div>
-
-        <span class="lbl mt5">Etalon 1.0, sestavení 84</span>
+      <span class="lbl mt5">Etalon 1.0, sestavení 84</span>
 
     </div>
 
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button data-go="zakazky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg>
-          <span class="nm">Zakázky</span>
-        </button>
-        <button data-go="stopky" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
-          <span class="nm">Čas</span>
-        </button>
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg><span class="nm">Zakázky</span></button>
+        <button data-go="stopky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="nm">Čas</span></button>
         <span class="hole"></span>
-        <button data-go="kasa" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg>
-          <span class="nm">Kasa</span>
-        </button>
-        <button data-go="hromadka" class="slot">
-          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
-          <span class="nm">Zápis</span>
-        </button>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg><span class="nm">Kasa</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg><span class="nm">Zápis</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-go="nabidka" data-hold="zapis" class="medallion" aria-label="Hlavní nabídka">
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka">
         <i class="ring"></i>
         <i class="face"><i class="logo"></i></i>
       </button>
@@ -2110,19 +2059,27 @@ body.app {
     <div class="pair mt4">
       <span class="lbl">Všechny obrazovky</span>
       <div class="list tight">
-        <div class="row" data-go="panel"><span class="k"><i class="cislo">01</i>Panel</span></div>
-        <div class="row" data-go="tyden"><span class="k"><i class="cislo">02</i>Týdenní pohled</span></div>
-        <div class="row" data-go="nabidka"><span class="k"><i class="cislo">03</i>Hlavní nabídka</span></div>
-        <div class="row" data-go="zakazky"><span class="k"><i class="cislo">04</i>Seznam zakázek</span></div>
-        <div class="row" data-go="zakazka"><span class="k"><i class="cislo">05</i>Detail zakázky</span></div>
-        <div class="row" data-go="nova"><span class="k"><i class="cislo">06</i>Nová zakázka</span></div>
-        <div class="row" data-go="stopky"><span class="k"><i class="cislo">07</i>Stopky</span></div>
-        <div class="row" data-go="vykaz"><span class="k"><i class="cislo">08</i>Výkaz hodin</span></div>
-        <div class="row" data-go="kasa"><span class="k"><i class="cislo">09</i>Kasa, měsíc</span></div>
-        <div class="row" data-go="zapis"><span class="k"><i class="cislo">10</i>Zápis, nahrávání</span></div>
-        <div class="row" data-go="hromadka"><span class="k"><i class="cislo">11</i>Nezařazené</span></div>
-        <div class="row" data-go="hledani"><span class="k"><i class="cislo">12</i>Hledání</span></div>
-        <div class="row" data-go="nastaveni"><span class="k"><i class="cislo">13</i>Nastavení</span></div>
+        <div class="row" data-go="uvod"><span class="k"><i class="cislo">01</i>První spuštění</span></div>
+        <div class="row" data-go="panel"><span class="k"><i class="cislo">02</i>Panel</span></div>
+        <div class="row" data-go="tyden"><span class="k"><i class="cislo">03</i>Týdenní pohled</span></div>
+        <div class="row" data-go="nabidka"><span class="k"><i class="cislo">04</i>Hlavní nabídka</span></div>
+        <div class="row" data-go="zakazky"><span class="k"><i class="cislo">05</i>Seznam zakázek</span></div>
+        <div class="row" data-go="zakazka"><span class="k"><i class="cislo">06</i>Detail zakázky</span></div>
+        <div class="row" data-go="nova"><span class="k"><i class="cislo">07</i>Nová zakázka</span></div>
+        <div class="row" data-go="stopky"><span class="k"><i class="cislo">08</i>Stopky</span></div>
+        <div class="row" data-go="vykaz"><span class="k"><i class="cislo">09</i>Výkaz hodin</span></div>
+        <div class="row" data-go="kasa"><span class="k"><i class="cislo">10</i>Kasa, měsíc</span></div>
+        <div class="row" data-go="kasa-rok"><span class="k"><i class="cislo">11</i>Kasa, rok a předpověď</span></div>
+        <div class="row" data-go="faktura"><span class="k"><i class="cislo">12</i>Podklad k faktuře</span></div>
+        <div class="row" data-go="zapis"><span class="k"><i class="cislo">13</i>Zápis, nahrávání</span></div>
+        <div class="row" data-go="hromadka"><span class="k"><i class="cislo">14</i>Nezařazené</span></div>
+        <div class="row" data-go="hledani"><span class="k"><i class="cislo">15</i>Hledání</span></div>
+        <div class="row" data-go="klienti"><span class="k"><i class="cislo">16</i>Kartotéka</span></div>
+        <div class="row" data-go="klient"><span class="k"><i class="cislo">17</i>Detail klienta</span></div>
+        <div class="row" data-go="nabidky"><span class="k"><i class="cislo">18</i>Nabídky</span></div>
+        <div class="row" data-go="sliby"><span class="k"><i class="cislo">19</i>Sliby</span></div>
+        <div class="row" data-go="data"><span class="k"><i class="cislo">20</i>Data a záloha</span></div>
+        <div class="row" data-go="nastaveni"><span class="k"><i class="cislo">21</i>Nastavení</span></div>
       </div>
     </div>
     <span class="lbl mt5">Rozcestník náhledu, ne obrazovka appky.
@@ -2144,36 +2101,1924 @@ body.app {
   </div>
 </div>
 </div>
-<div class="uvod" id="uvod">
-  <i class="znak"></i>
-  <div class="title mt4">Etalon</div>
-  <div class="list mt4">
-    <div class="row"><span class="k">Medailon</span><span class="v">nabídka</span></div>
-    <div class="row"><span class="k">Podržet medailon</span><span class="v">zápis</span></div>
-    <div class="row"><span class="k">Tažení od horní hrany</span><span class="v">hledání</span></div>
-    <div class="row"><span class="k">Datum na panelu</span><span class="v">týden</span></div>
-  </div>
-  <span class="lbl mt5">Ťukni kamkoli. Tohle se ukáže jen jednou.</span>
-</div>
 <div class="hlaska" id="hlaska"></div>
-
+<div class="sheet plocha" id="plocha"></div>
+<div class="zamek" id="zamek">
+  <button class="medallion static" aria-label="Odemknout">
+    <i class="ring"></i><i class="face"><i class="logo"></i></i>
+  </button>
+  <span class="lbl">Ťukni na medailon</span>
+</div>
+<div class="start" id="start"><i class="znak"></i></div>
 <script>
+window.Etalon = window.Etalon || {};
+window.Etalon.sestaveni = "100";
 /* ============================================================
-   Etalon, obsluha web appky.
-   Přepíná obrazovky, drží historii a obsluhuje medailon.
-   Žádná data, žádný stav. Je to průchozí náhled, ne hotová appka.
+   Etalon, data.
+
+   Deset entit z docs/04-plan.md, uložené na zařízení a nikam neodesílané.
+   Zásada 3 z konceptu: moje data zůstávají moje. Žádný server, žádný účet,
+   žádná analytika. Když spadne internet, appka funguje dál.
+
+   Kronika se neukládá zvlášť, skládá se dotazem přes ostatní tabulky
+   podle data. Stejně tak Panel, Kasa a Výkaz: nedrží žádná vlastní čísla,
+   všechno se počítá ze záznamů, plateb a zakázek.
+
+   Osivo je vázané na dnešek, ne na pevné datum. Appka je proto živá
+   i za rok: zakázka rozdělaná dneska je rozdělaná i zítra.
    ============================================================ */
+
+window.Etalon = window.Etalon || {};
 
 (function () {
   'use strict';
 
+  var KLIC = 'etalon-data';
+  var VERZE = 1;
+
+  // ============================================================
+  // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
+  // ============================================================
+
+  var DEN = 86400000;
+
+  function dnes() {
+    var d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  function posun(datum, dnu) {
+    return new Date(datum.getTime() + dnu * DEN);
+  }
+
+  /** Datum jako YYYY-MM-DD. Ukládá se takhle, ne jako čas v milisekundách,
+      aby se soubor s daty dal přečíst očima. */
+  function den(d) {
+    return d.getFullYear() + '-' +
+      String(d.getMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getDate()).padStart(2, '0');
+  }
+
+  function zDne(s) {
+    var c = String(s).split('-');
+    return new Date(+c[0], +c[1] - 1, +c[2]);
+  }
+
+  /** Pondělí toho týdne, do kterého datum spadá. */
+  function pondeli(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var w = (x.getDay() + 6) % 7;
+    return posun(x, -w);
+  }
+
+  function stejnyMesic(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+  }
+
+  // ============================================================
+  // FÁZE ZAKÁZKY. Přesně ty moje, viz docs/02-moduly.md.
+  // ============================================================
+
+  var FAZE = ['poptávka', 'hovor', 'nabídka', 'záloha', 'stavba',
+              'předání', 'doplaceno', 'péče'];
+
+  /** Od téhle fáze dál je práce hotová a dá se fakturovat. */
+  var FAZE_PREDANO = FAZE.indexOf('předání');
+
+  var KATEGORIE = ['zakázka', 'obchod', 'produkt', 'režie', 'školení'];
+
+  // ============================================================
+  // OSIVO
+  // Konzistentní s náhledem: 023 Galochrom ve stavbě, 024 MedicalStore
+  // v nabídce, 025 Ippa Caffe po hovoru, 019 v péči, 026 poptávka.
+  // ============================================================
+
+  function osivo() {
+    var d0 = dnes();
+    var zacatekMesice = new Date(d0.getFullYear(), d0.getMonth(), 1);
+    var po = pondeli(d0);
+
+    var klienti = [
+      { id: 'k1', jmeno: 'Galochrom', ico: '27082541', kontakt: 'pavel@galochrom.cz',
+        odkud: 'doporučení', mesto: 'Brno', poznamka: 'Rozhoduje majitel, mailem odpovídá do hodiny.',
+        prvni: den(posun(d0, -96)) },
+      { id: 'k2', jmeno: 'MedicalStore', ico: '04455211', kontakt: 'nakup@medicalstore.cz',
+        odkud: 'formulář na webu', mesto: 'Praha', poznamka: 'Chtějí AI akvizici, rozpočet zatím neřekli.',
+        prvni: den(posun(d0, -34)) },
+      { id: 'k3', jmeno: 'Ippa Caffe', ico: '19274830', kontakt: 'tereza@ippacaffe.cz',
+        odkud: 'osobně', mesto: 'Brno', poznamka: 'Malý web, rychlé rozhodování, platí hned.',
+        prvni: den(posun(d0, -12)) },
+      { id: 'k4', jmeno: 'Autoservis Topinka', ico: '63482910', kontakt: 'topinka@autotopinka.cz',
+        odkud: 'doporučení', mesto: 'Kuřim', poznamka: 'Web běží, jednou za čtvrt roku drobná úprava.',
+        prvni: den(posun(d0, -420)) },
+      { id: 'k5', jmeno: 'Ergosenc', ico: '08812774', kontakt: 'info@ergosenc.cz',
+        odkud: 'LinkedIn', mesto: 'Olomouc', poznamka: 'Zatím jen poptávka, nekvalifikováno.',
+        prvni: den(posun(d0, -5)) }
+    ];
+
+    var zakazky = [
+      {
+        id: 'z023', cislo: '023', klient: 'k1', nazev: 'Akviziční pipeline',
+        typ: 'Automatizace', faze: 4, cenaTyp: 'pevná', cena: 86000, zaloha: 43000,
+        termin: den(posun(d0, 12)), odhad: 60,
+        dalsiKrok: 'Poslat náhled ke schválení.',
+        odkazy: [
+          { nazev: 'Repozitář', kam: 'github' },
+          { nazev: 'Náhled', kam: 'vercel' }
+        ],
+        checklist: 'web',
+        historie: [
+          { faze: 0, kdy: den(posun(d0, -96)) },
+          { faze: 1, kdy: den(posun(d0, -89)) },
+          { faze: 2, kdy: den(posun(d0, -81)) },
+          { faze: 3, kdy: den(posun(d0, -66)) },
+          { faze: 4, kdy: den(posun(d0, -41)) }
+        ]
+      },
+      {
+        id: 'z024', cislo: '024', klient: 'k2', nazev: 'AI akvizice',
+        typ: 'Agent', faze: 2, cenaTyp: 'pevná', cena: 64000, zaloha: 0,
+        termin: den(posun(d0, 38)), odhad: 44,
+        dalsiKrok: 'Připomenout nabídku, leží 7 dní.',
+        odkazy: [],
+        checklist: 'agent',
+        historie: [
+          { faze: 0, kdy: den(posun(d0, -34)) },
+          { faze: 1, kdy: den(posun(d0, -21)) },
+          { faze: 2, kdy: den(posun(d0, -7)) }
+        ]
+      },
+      {
+        id: 'z025', cislo: '025', klient: 'k3', nazev: 'Web',
+        typ: 'Web', faze: 1, cenaTyp: 'pevná', cena: 24000, zaloha: 0,
+        termin: den(posun(d0, 54)), odhad: 18,
+        dalsiKrok: 'Sepsat rozsah z hovoru a poslat nabídku.',
+        odkazy: [],
+        checklist: 'web',
+        historie: [
+          { faze: 0, kdy: den(posun(d0, -12)) },
+          { faze: 1, kdy: den(posun(d0, -1)) }
+        ]
+      },
+      {
+        id: 'z019', cislo: '019', klient: 'k4', nazev: 'Web',
+        typ: 'Web', faze: 7, cenaTyp: 'pevná', cena: 38000, zaloha: 19000,
+        termin: den(posun(d0, -180)), odhad: 26,
+        dalsiKrok: 'Čtvrtletní kontrola, nic nehoří.',
+        odkazy: [{ nazev: 'Web', kam: 'safari' }],
+        checklist: 'web',
+        historie: [
+          { faze: 0, kdy: den(posun(d0, -420)) },
+          { faze: 4, kdy: den(posun(d0, -300)) },
+          { faze: 6, kdy: den(posun(d0, -190)) },
+          { faze: 7, kdy: den(posun(d0, -180)) }
+        ]
+      },
+      {
+        id: 'z026', cislo: '026', klient: 'k5', nazev: 'Poptávka',
+        typ: 'Audit', faze: 0, cenaTyp: 'hodinová', cena: 0, zaloha: 0,
+        termin: '', odhad: 0,
+        dalsiKrok: 'Kvalifikovat, nebo slušně odmítnout.',
+        odkazy: [],
+        checklist: 'audit',
+        historie: [{ faze: 0, kdy: den(posun(d0, -5)) }]
+      }
+    ];
+
+    // Záznamy času. Rozložené tak, aby tenhle týden vyšlo kolem 31,5 hodiny
+    // a měsíc dával čísla, která sedí na Panel a na Kasu.
+    var zaznamy = [];
+    var poradi = 0;
+    function zapisCas(datum, zakazka, minuty, kategorie, popis, fakt, hotovo) {
+      zaznamy.push({
+        id: 'c' + (++poradi),
+        zakazka: zakazka,
+        den: den(datum),
+        zacatek: 9 * 60 + (poradi * 37) % 300,
+        minuty: minuty,
+        kategorie: kategorie,
+        popis: popis,
+        fakturovatelne: fakt !== false,
+        fakturovano: hotovo === true
+      });
+    }
+
+    // Tenhle týden, den po dni od pondělí po dnešek.
+    var tydenPlan = [
+      [z(4, 55), z(1, 5)],
+      [z(5, 10), z(0, 50)],
+      [z(4, 45), z(1, 15)],
+      [z(4, 50), z(1, 10)],
+      [z(2, 30), z(0, 30)],
+      [z(0, 0), z(0, 0)],
+      [z(1, 50), z(0, 30)]
+    ];
+    function z(h, m) { return h * 60 + m; }
+
+    var dnuVTydnu = Math.floor((d0 - po) / DEN);
+    for (var i = 0; i <= dnuVTydnu; i++) {
+      var dd = posun(po, i);
+      var plan = tydenPlan[i] || [0, 0];
+      if (plan[0] > 0) {
+        zapisCas(dd, i % 3 === 1 ? 'z024' : 'z023', plan[0], 'zakázka',
+                 i % 3 === 1 ? 'Rozpis nabídky' : 'Stavba pipeline');
+      }
+      if (plan[1] > 0) {
+        zapisCas(dd, null, plan[1], 'režie', 'Mail a papíry', false);
+      }
+    }
+
+    // Zbytek měsíce zpětně, aby výkaz nebyl prázdný a součty byly poctivé.
+    for (var j = 1; j <= 26; j++) {
+      var dz = posun(po, -j);
+      if (dz < zacatekMesice) break;
+      var vikend = dz.getDay() === 0 || dz.getDay() === 6;
+      if (vikend) continue;
+      zapisCas(dz, j % 4 === 0 ? 'z024' : 'z023', 240 + (j * 23) % 180, 'zakázka',
+               'Stavba pipeline');
+      if (j % 3 === 0) zapisCas(dz, null, 45, 'obchod', 'Hovor a poznámky', false);
+    }
+
+    // Minulé měsíce, jen souhrnně, kvůli ročnímu přehledu a limitu DPH.
+    // Zásuvka. Doplacené zakázky mizí z ponku, ale zůstávají v hledání
+    // a ve statistikách, protože z nich se počítá obrat, průměrná zakázka
+    // i limit pro plátcovství DPH. Jedna na každý uplynulý měsíc.
+    var archivniNazvy = ['Import objednávek', 'Školení k AI Actu', 'Web na míru',
+                         'Napojení skladu', 'Audit procesů', 'Reklamy, správa',
+                         'Chatbot na web', 'Rozpis směn', 'Export do CRM',
+                         'Web na míru', 'Automat na faktury'];
+    var platbyArchiv = [];
+    for (var m = 1; m <= 11; m++) {
+      var stred = new Date(d0.getFullYear(), d0.getMonth() - m, 14);
+      var minutArchiv = 60 * (58 + (m * 13) % 34);
+      var idA = 'z' + String(19 - m).padStart(3, '0');
+      var cenaA = Math.round(minutArchiv / 60 * 1200 / 1000) * 1000;
+      zakazky.push({
+        id: idA, cislo: String(19 - m).padStart(3, '0'),
+        klient: klienti[m % 4].id,
+        nazev: archivniNazvy[m - 1],
+        typ: m % 3 === 0 ? 'Automatizace' : (m % 3 === 1 ? 'Web' : 'Školení'),
+        faze: 6, cenaTyp: 'pevná', cena: cenaA, zaloha: Math.round(cenaA / 2),
+        termin: den(posun(stred, 8)), odhad: Math.round(minutArchiv / 60),
+        dalsiKrok: '', odkazy: [], checklist: 'web',
+        historie: [
+          { faze: 0, kdy: den(posun(stred, -34)) },
+          { faze: 4, kdy: den(posun(stred, -14)) },
+          { faze: 6, kdy: den(posun(stred, 8)) }
+        ]
+      });
+      zapisCas(stred, idA, minutArchiv, 'zakázka', 'Stavba', true, true);
+      platbyArchiv.push({
+        id: 'pa' + m, zakazka: idA,
+        cislo: posun(stred, 8).getFullYear() + '/' + String(120 - m * 3).padStart(3, '0'),
+        castka: cenaA, druh: 'doplatek',
+        vystaveno: den(posun(stred, 8)), splatnost: den(posun(stred, 22)),
+        zaplaceno: den(posun(stred, 16))
+      });
+    }
+
+    // Dorovnání na odpracovaný čas, který zakázka podle svého stáří má mít.
+    // Bez tohohle by zakázka založená před třemi měsíci vypadala jako nová,
+    // protože smyčky výš sahají jen do začátku tohohle měsíce.
+    var doted = { z023: 38.5 * 60, z024: 9 * 60, z025: 1.5 * 60 };
+    Object.keys(doted).forEach(function (id) {
+      var uz = zaznamy.reduce(function (a, c) {
+        return c.zakazka === id ? a + c.minuty : a;
+      }, 0);
+      var chybi = doted[id] - uz;
+      if (chybi < 30) return;
+      var kdy = zakazky.filter(function (x) { return x.id === id; })[0].historie[0].kdy;
+      zapisCas(posun(zDne(kdy), 3), id, chybi, 'zakázka', 'Práce před tímhle měsícem',
+               true, id !== 'z023');
+    });
+
+    var platby = [
+      { id: 'p1', zakazka: 'z023', cislo: '2024/018', castka: 43000, druh: 'záloha',
+        vystaveno: den(posun(d0, -66)), splatnost: den(posun(d0, -52)),
+        zaplaceno: den(posun(d0, -60)) },
+      { id: 'p2', zakazka: 'z019', cislo: '2024/021', castka: 26400, druh: 'doplatek',
+        vystaveno: den(zacatekMesice), splatnost: den(posun(zacatekMesice, 14)),
+        zaplaceno: den(posun(zacatekMesice, 6)) },
+      { id: 'p3', zakazka: 'z023', cislo: '', castka: 43000, druh: 'doplatek',
+        vystaveno: '', splatnost: den(posun(d0, 26)), zaplaceno: null },
+      { id: 'p4', zakazka: 'z019', cislo: '2024/019', castka: 11600, druh: 'doplatek',
+        vystaveno: den(posun(d0, -22)), splatnost: den(posun(d0, -8)), zaplaceno: null }
+    ].concat(platbyArchiv);
+
+    var nabidky = [
+      { id: 'n1', klient: 'k2', zakazka: 'z024', cena: 64000, stav: 'odeslaná',
+        odeslano: den(posun(d0, -7)), odpoved: null, duvod: '',
+        polozky: [
+          { nazev: 'Analýza a rozsah', mnozstvi: 1, cena: 12000 },
+          { nazev: 'Stavba agenta', mnozstvi: 1, cena: 42000 },
+          { nazev: 'Zaškolení', mnozstvi: 1, cena: 10000 }
+        ] },
+      { id: 'n2', klient: 'k3', zakazka: 'z025', cena: 24000, stav: 'rozepsaná',
+        odeslano: '', odpoved: null, duvod: '',
+        polozky: [{ nazev: 'Web na míru', mnozstvi: 1, cena: 24000 }] },
+      { id: 'n3', klient: 'k1', zakazka: 'z023', cena: 86000, stav: 'přijatá',
+        odeslano: den(posun(d0, -81)), odpoved: den(posun(d0, -70)), duvod: '',
+        polozky: [{ nazev: 'Akviziční pipeline', mnozstvi: 1, cena: 86000 }] },
+      { id: 'n4', klient: 'k5', zakazka: null, cena: 18000, stav: 'odmítnutá',
+        odeslano: den(posun(d0, -140)), odpoved: den(posun(d0, -128)),
+        duvod: 'cena', polozky: [{ nazev: 'Technický audit', mnozstvi: 1, cena: 18000 }] }
+    ];
+
+    var zapisy = [
+      { id: 'w1', text: 'Scoring do pipeline', prepis: 'Do pipeline přidat scoring leadů podle oboru a velikosti firmy.',
+        zdroj: 'hlas', vazba: null, navrh: 'z023', zarazeno: false, cas: posun(d0, 0).getTime() - 2 * 3600000 },
+      { id: 'w2', text: 'Ozvat se v pátek', prepis: 'Ergosenc se chtěl ozvat sám, ale radši zavolat v pátek dopoledne.',
+        zdroj: 'hlas', vazba: null, navrh: 'z026', zarazeno: false, cas: posun(d0, 0).getTime() - 4 * 3600000 },
+      { id: 'w3', text: 'Fotky z provozu', prepis: 'Tereza pošle fotky z kavárny, půjdou na web místo stocku.',
+        zdroj: 'sdílení', vazba: null, navrh: 'z025', zarazeno: false, cas: posun(d0, -1).getTime() + 16 * 3600000 },
+      { id: 'w4', text: 'Rozsah pipeline', prepis: 'Rozsah: import leadů, obohacení z ARES, scoring, export do CRM.',
+        zdroj: 'hovor', vazba: 'z023', navrh: null, zarazeno: true, cas: posun(d0, -7).getTime() }
+    ];
+
+    var sliby = [
+      { id: 's1', text: 'Poslat náhled Galochromu', komu: 'k1',
+        termin: den(posun(d0, 1)), splneno: false },
+      { id: 's2', text: 'Připomenout nabídku MedicalStore', komu: 'k2',
+        termin: den(d0), splneno: false },
+      { id: 's3', text: 'Podklad k faktuře 024', komu: null,
+        termin: den(d0), splneno: false },
+      { id: 's4', text: 'Poslat rozpis hodin za červenec', komu: 'k4',
+        termin: den(posun(d0, -3)), splneno: true }
+    ];
+
+    var rozhodnuti = [
+      { id: 'r1', zakazka: 'z023', co: 'Middleware místo migrace',
+        proc: 'Klient nechce sahat do CRM, které používá obchod denně. Middleware jde nasadit bez výpadku a dá se vypnout.',
+        zavrzeno: 'Přímá migrace dat do nového CRM.', datum: den(posun(d0, -58)) },
+      { id: 'r2', zakazka: 'z024', co: 'Vlastní scoring, ne hotové řešení',
+        proc: 'Hotová služba počítá skóre z dat, která nemáme. Vlastní pravidla jsou hloupá, ale vysvětlitelná.',
+        zavrzeno: 'Nákup skóre od třetí strany.', datum: den(posun(d0, -18)) },
+      { id: 'r3', zakazka: null, co: 'Fixní cena u webů, hodinovka u agentů',
+        proc: 'U webu znám rozsah dopředu. U agenta se rozsah mění po prvním týdnu, fixní cena tam vždycky prodělá.',
+        zavrzeno: 'Fixní cena na všechno.', datum: den(posun(d0, -120)) }
+    ];
+
+    var checklisty = [
+      { id: 'web', nazev: 'Spuštění webu', polozky: [
+        { text: 'Přesměrování ze staré adresy', done: true },
+        { text: 'Certifikát a doména', done: true },
+        { text: 'Měření návštěvnosti', done: true },
+        { text: 'Formulář posílá kam má', done: false },
+        { text: 'Záloha a přístupy předané', done: false }
+      ] },
+      { id: 'agent', nazev: 'Nasazení agenta', polozky: [
+        { text: 'Rozsah písemně odsouhlasený', done: true },
+        { text: 'Testovací data od klienta', done: true },
+        { text: 'Limity a náklady na tokeny', done: false },
+        { text: 'Zaškolení obsluhy', done: false },
+        { text: 'Co dělat, když agent selže', done: false }
+      ] },
+      { id: 'audit', nazev: 'Technický audit', polozky: [
+        { text: 'Přístupy do systémů', done: false },
+        { text: 'Rozhovor s obsluhou', done: false },
+        { text: 'Zpráva a doporučení', done: false }
+      ] }
+    ];
+
+    var cenik = [
+      { id: 'c1', nazev: 'Konzultace', cena: 1800, jednotka: 'hodina' },
+      { id: 'c2', nazev: 'Web', cena: 24000, jednotka: 'od' },
+      { id: 'c3', nazev: 'Automatizace a agenti', cena: 48000, jednotka: 'od' },
+      { id: 'c4', nazev: 'Reklamy, správa', cena: 9000, jednotka: 'měsíc' },
+      { id: 'c5', nazev: 'Školení', cena: 18000, jednotka: 'den' },
+      { id: 'c6', nazev: 'Technický audit', cena: 18000, jednotka: 'od' }
+    ];
+
+    var naklady = [
+      { id: 'x1', nazev: 'Vercel', castka: 480, perioda: 'měsíc' },
+      { id: 'x2', nazev: 'Adobe', castka: 690, perioda: 'měsíc' },
+      { id: 'x3', nazev: 'Apple Developer', castka: 200, perioda: 'měsíc' },
+      { id: 'x4', nazev: 'Doména a mail', castka: 150, perioda: 'měsíc' },
+      { id: 'x5', nazev: 'Účetní', castka: 1200, perioda: 'měsíc' }
+    ];
+
+
+
+
+    return {
+      verze: VERZE,
+      zalozeno: den(d0),
+      nastaveni: {
+        sazba: 1200,
+        rezerva: 30,
+        limitDPH: 2000000,
+        limitDPHihned: 2536500,
+        skin: 'auto',
+        zvuk: false,
+        plochy: false,
+        zamek: true,
+        tydenniStrop: 45,
+        probuzeno: '',
+        uvidel: false,
+        svetlo: true,
+        mikrofon: false,
+        sloty: ['zakazky', 'stopky', 'kasa', 'hromadka'],
+        vypnute: []
+      },
+      stopky: { bezi: false, zakazka: null, kategorie: 'zakázka', od: 0, popis: '' },
+      klienti: klienti,
+      zakazky: zakazky,
+      zaznamy: zaznamy,
+      platby: platby,
+      nabidky: nabidky,
+      zapisy: zapisy,
+      sliby: sliby,
+      rozhodnuti: rozhodnuti,
+      checklisty: checklisty,
+      cenik: cenik,
+      naklady: naklady
+    };
+  }
+
+  // ============================================================
+  // ÚLOŽIŠTĚ
+  //
+  // IndexedDB, jak žádá 07-dodelani.md. Data musí přežít zavření
+  // prohlížeče, restart telefonu i přechod do letadla.
+  //
+  // V paměti je jedna kopie, ze které se čte okamžitě, protože obrazovky
+  // se kreslí synchronně. Zápis jde do IndexedDB opožděně, aby držení
+  // stopek nebo psaní do pole neznamenalo transakci na každý znak.
+  //
+  // Když IndexedDB není (soukromé okno, otevření z disku v některých
+  // prohlížečích), spadne se na localStorage. Appka musí fungovat i tam,
+  // jen s menším stropem na velikost.
+  // ============================================================
+
+  var db = null;
+  var posluchaci = [];
+  var idb = null;
+  var zapisCeka = null;
+  var pripojeno = false;
+
+  var DB_JMENO = 'etalon';
+  var SKLAD = 'stav';
+
+  function otevriIDB(hotovo) {
+    if (!window.indexedDB) { hotovo(null); return; }
+    var zadost;
+    try { zadost = indexedDB.open(DB_JMENO, VERZE); } catch (e) { hotovo(null); return; }
+    zadost.onupgradeneeded = function (e) {
+      var d = e.target.result;
+      if (!d.objectStoreNames.contains(SKLAD)) d.createObjectStore(SKLAD);
+    };
+    zadost.onsuccess = function () { hotovo(zadost.result); };
+    zadost.onerror = function () { hotovo(null); };
+    zadost.onblocked = function () { hotovo(null); };
+  }
+
+  function ctiIDB(hotovo) {
+    if (!idb) { hotovo(null); return; }
+    try {
+      var t = idb.transaction(SKLAD, 'readonly');
+      var z = t.objectStore(SKLAD).get(KLIC);
+      z.onsuccess = function () { hotovo(z.result || null); };
+      z.onerror = function () { hotovo(null); };
+    } catch (e) { hotovo(null); }
+  }
+
+  function pisIDB(data) {
+    if (!idb) return false;
+    try {
+      var t = idb.transaction(SKLAD, 'readwrite');
+      t.objectStore(SKLAD).put(data, KLIC);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function zLocalStorage() {
+    try {
+      var syrove = localStorage.getItem(KLIC);
+      return syrove ? JSON.parse(syrove) : null;
+    } catch (e) { return null; }
+  }
+
+  function doLocalStorage(data) {
+    try { localStorage.setItem(KLIC, JSON.stringify(data)); } catch (e) {}
+  }
+
+  /** Převod starých dat na aktuální model. Když se model změní, a změní se,
+      musí se stará data převést, ne zahodit. Každý krok je samostatný,
+      aby šlo přeskočit několik verzí najednou. */
+  var MIGRACE = {
+    // 1: první tvar. Zatím není odkud migrovat, ale rámec musí stát dřív,
+    // než ho bude potřeba, jinak se první změna modelu udělá zahozením dat.
+  };
+
+  function migruj(x) {
+    if (!x || !x.zakazky) return null;
+    var od = x.verze || 0;
+    for (var v = od + 1; v <= VERZE; v++) {
+      if (MIGRACE[v]) x = MIGRACE[v](x);
+    }
+    x.verze = VERZE;
+    // Nastavení se doplňuje, ne přepisuje: uživatel si mohl přenastavit
+    // sazbu a nová verze mu ji nesmí vrátit na výchozí.
+    var vychozi = osivo().nastaveni;
+    Object.keys(vychozi).forEach(function (k) {
+      if (x.nastaveni[k] === undefined) x.nastaveni[k] = vychozi[k];
+    });
+    return x;
+  }
+
+  /** Připojení k úložišti. Než doběhne, appka ukazuje, že přístroj hledá
+      signál. Volá se jednou, na začátku. */
+  function pripoj(hotovo) {
+    if (pripojeno) { hotovo(db); return; }
+    otevriIDB(function (spojeni) {
+      idb = spojeni;
+      ctiIDB(function (data) {
+        var x = migruj(data) || migruj(zLocalStorage());
+        db = x || osivo();
+        pripojeno = true;
+        if (!x) uloz();
+        hotovo(db);
+      });
+    });
+  }
+
+  function uloz() {
+    // Do IndexedDB opožděně, do localStorage taky. Druhá kopie je záloha
+    // pro případ, že IndexedDB spadne nebo se prohlížeč přepne do režimu,
+    // kde ji nemá. Je to pár kilobajtů, stojí to za to.
+    clearTimeout(zapisCeka);
+    zapisCeka = setTimeout(function () {
+      if (!pisIDB(db)) doLocalStorage(db);
+      else doLocalStorage(db);
+    }, 120);
+  }
+
+  /** Jediná cesta, jak se data mění. Uloží a řekne to obrazovkám. */
+  function zmen(fn) {
+    var vysledek = fn ? fn(db) : null;
+    uloz();
+    posluchaci.forEach(function (f) { f(db); });
+    return vysledek;
+  }
+
+  function pri(zmena) { posluchaci.push(zmena); }
+
+  function znovu() {
+    db = osivo();
+    zmen();
+  }
+
+  /** Prázdný stav. Podle doktríny je prázdno stav, ne chyba, takže se
+      musí dát vyzkoušet: nula zakázek, nula záznamů, nula plateb. */
+  function vycisti() {
+    db = osivo();
+    db.klienti = [];
+    db.zakazky = [];
+    db.zaznamy = [];
+    db.platby = [];
+    db.nabidky = [];
+    db.zapisy = [];
+    db.sliby = [];
+    db.rozhodnuti = [];
+    db.stopky = { bezi: false, zakazka: null, kategorie: 'zakázka', od: 0, popis: '' };
+    zmen();
+  }
+
+  // ============================================================
+  // MODULY
+  //
+  // Mapa z 01-koncept.md, zkrácená podle škrtů v 07-dodelani.md.
+  // Monitor, Mozek, Kronika, Šuplík a Kroužek jsou vědomě venku:
+  // nemají s jádrem nic společného a sólo projekt umře na rozsah,
+  // ne na složitost. Zbývá jádro, tedy zakázky, čas, peníze, zápis
+  // a klienti. Pět věcí místo dvanácti.
+  //
+  // Pořadí je pořadí v hlavní nabídce. Ikona je rytina, tedy jedna
+  // linka bez vlastní hloubky, na mřížce 24 a s tahem 1.5.
+  // ============================================================
+
+  var MODULY = [
+    { jm: 'Zakázky', kam: 'zakazky',
+      ico: '<path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/>' },
+    { jm: 'Čas', kam: 'stopky',
+      ico: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>' },
+    { jm: 'Kasa', kam: 'kasa',
+      ico: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/>' },
+    { jm: 'Zápis', kam: 'hromadka',
+      ico: '<rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/>' },
+    { jm: 'Kartotéka', kam: 'klienti',
+      ico: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16M9 7h6M9 16h6"/>' },
+    { jm: 'Nabídky', kam: 'nabidky',
+      ico: '<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.4"/>' },
+    { jm: 'Sliby', kam: 'sliby',
+      ico: '<path d="M4 5h16v15l-8-4-8 4z"/><path d="M9 10l2 2 4-4"/>' },
+    { jm: 'Nastavení', kam: 'nastaveni',
+      ico: '<path d="M3 7h9M17 7h4M3 17h5M13 17h8"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="10.5" cy="17" r="2.5"/>' }
+  ];
+
+  // ============================================================
+  // FORMÁTY. Česky, s pevnou mezerou v tisících.
+  // ============================================================
+
+  var MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června',
+                'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
+  var MESICE_1 = ['Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen',
+                  'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec'];
+  var MESICE_3 = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+  var DNY = ['Neděle', 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota'];
+  var DNY_2 = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'];
+
+  function cislo(n) {
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  }
+
+  function hodiny(minut) {
+    var h = minut / 60;
+    return (Math.round(h * 10) / 10).toFixed(1).replace('.', ',');
+  }
+
+  function trvani(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var v = s % 60;
+    return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') +
+           ':' + String(v).padStart(2, '0');
+  }
+
+  function datum(s) {
+    if (!s) return '';
+    var d = zDne(s);
+    return d.getDate() + '. ' + MESICE[d.getMonth()];
+  }
+
+  function datumKratce(s) {
+    if (!s) return '';
+    var d = zDne(s);
+    return d.getDate() + '. ' + (d.getMonth() + 1) + '.';
+  }
+
+  /** Počet dní česky. Jeden den, dva dny, pět dní. */
+  function dnu(n) {
+    if (n === 1) return '1 den';
+    if (n < 5) return n + ' dny';
+    return n + ' dní';
+  }
+
+  /** Jak dávno to bylo. Sedmý pád, tedy před jedním dnem, před dvěma dny. */
+  function predDny(n) {
+    if (n === 0) return 'dnes';
+    if (n === 1) return 'včera';
+    return 'před ' + n + ' dny';
+  }
+
+  /** Kolik dní zbývá, česky a bez čísla, když je to dnes nebo zítra. */
+  function zbyva(s) {
+    if (!s) return '';
+    var r = Math.round((zDne(s) - dnes()) / DEN);
+    if (r === 0) return 'dnes';
+    if (r === 1) return 'zítra';
+    if (r > 0) return 'za ' + dnu(r);
+    return predDny(-r);
+  }
+
+  function pred(ms) {
+    var r = Date.now() - ms;
+    var h = Math.floor(r / 3600000);
+    if (h < 1) return 'před ' + Math.max(1, Math.floor(r / 60000)) + ' min';
+    if (h < 24) return 'před ' + h + ' h';
+    return predDny(Math.floor(h / 24));
+  }
+
+  // ============================================================
+  // DOTAZY. Nic se nikde neukládá podruhé, všechno se počítá.
+  // ============================================================
+
+  function zakazka(id) {
+    return db.zakazky.filter(function (z) { return z.id === id; })[0] || null;
+  }
+
+  function klient(id) {
+    return db.klienti.filter(function (k) { return k.id === id; })[0] || null;
+  }
+
+  function jmenoKlienta(id) {
+    var k = klient(id);
+    return k ? k.jmeno : '';
+  }
+
+  function popisZakazky(z) {
+    if (!z) return '';
+    return z.nazev + ', ' + FAZE[z.faze];
+  }
+
+  /** Součet minut ze záznamů, které projdou filtrem. */
+  function minuty(filtr) {
+    return db.zaznamy.reduce(function (a, c) {
+      return filtr(c) ? a + c.minuty : a;
+    }, 0);
+  }
+
+  function minutyZakazky(id) {
+    return minuty(function (c) { return c.zakazka === id; });
+  }
+
+  function minutyDne(d) {
+    var s = den(d);
+    return minuty(function (c) { return c.den === s; });
+  }
+
+  function minutyTydne(odkdy) {
+    var od = odkdy || pondeli(dnes());
+    var do_ = posun(od, 7);
+    return minuty(function (c) {
+      var x = zDne(c.den);
+      return x >= od && x < do_;
+    });
+  }
+
+  function minutyMesice(datumVMesici) {
+    var m = datumVMesici || dnes();
+    return minuty(function (c) { return stejnyMesic(zDne(c.den), m); });
+  }
+
+  function minutyPlacene(od, do_) {
+    return minuty(function (c) {
+      var x = zDne(c.den);
+      return c.fakturovatelne && x >= od && x < do_;
+    });
+  }
+
+  /** Kolik už je u zakázky vystaveno, ať zaplaceno nebo ne. */
+  function vystaveno(id) {
+    return db.platby.reduce(function (a, p) {
+      return (p.zakazka === id && p.vystaveno) ? a + p.castka : a;
+    }, 0);
+  }
+
+  function nevyfakturovaneMinuty(id) {
+    return db.zaznamy.reduce(function (a, c) {
+      return (c.zakazka === id && c.fakturovatelne && !c.fakturovano) ? a + c.minuty : a;
+    }, 0);
+  }
+
+  /** Co se dá vystavit hned. U hodinovky odpracovaný čas, u pevné ceny
+      až od předání, protože dřív není co fakturovat. Záloha je výjimka,
+      ta se vystavuje ručně při posunu do fáze záloha. */
+  function kFakturaci(z) {
+    if (z.cenaTyp === 'hodinová') {
+      return Math.round(nevyfakturovaneMinuty(z.id) / 60 * db.nastaveni.sazba);
+    }
+    if (z.faze < FAZE_PREDANO) return 0;
+    return Math.max(0, z.cena - vystaveno(z.id));
+  }
+
+  /** Hodnota odvedené práce, která ještě není na faktuře. Tohle je číslo
+      Nefakt. na Panelu: u pevné ceny roste s odpracovanými hodinami, ale
+      nikdy nepřeleze to, co ze zakázky zbývá vystavit. */
+  function rozpracovano(z) {
+    var zbyvaVystavit = Math.max(0, z.cena - vystaveno(z.id));
+    if (z.cenaTyp === 'hodinová') return kFakturaci(z);
+    if (z.faze >= FAZE_PREDANO) return zbyvaVystavit;
+    if (z.faze < 4) return 0;
+    var prace = Math.round(nevyfakturovaneMinuty(z.id) / 60 * db.nastaveni.sazba);
+    return Math.min(prace, zbyvaVystavit);
+  }
+
+  /** Rozdělaná práce na ponku. Doplacené jde do zásuvky, péče zůstává
+      na stole, ale potlačená, protože už se na ní nic nedělá. */
+  function zive() {
+    return db.zakazky.filter(function (z) { return z.faze < 6; });
+  }
+
+  function vPeci() {
+    return db.zakazky.filter(function (z) { return z.faze === 7; });
+  }
+
+  function archiv() {
+    return db.zakazky.filter(function (z) { return z.faze === 6; })
+      .sort(function (a, b) { return b.cislo.localeCompare(a.cislo); });
+  }
+
+  function penize(kdy) {
+    var m = kdy || dnes();
+    var zaplaceno = 0, fakturovano = 0, poSplatnosti = 0, ceka = 0;
+    db.platby.forEach(function (p) {
+      if (p.zaplaceno && stejnyMesic(zDne(p.zaplaceno), m)) zaplaceno += p.castka;
+      if (p.vystaveno && stejnyMesic(zDne(p.vystaveno), m)) fakturovano += p.castka;
+      if (!p.zaplaceno && p.vystaveno) {
+        ceka += p.castka;
+        if (zDne(p.splatnost) < dnes()) poSplatnosti += p.castka;
+      }
+    });
+    var nefakturovano = db.zakazky.reduce(function (a, z) { return a + rozpracovano(z); }, 0);
+    return {
+      hotovo: zaplaceno + nefakturovano,
+      zaplaceno: zaplaceno,
+      fakturovano: fakturovano,
+      nefakturovano: nefakturovano,
+      poSplatnosti: poSplatnosti,
+      ceka: ceka,
+      rezerva: Math.round(zaplaceno * db.nastaveni.rezerva / 100),
+      naklady: db.naklady.reduce(function (a, n) { return a + n.castka; }, 0)
+    };
+  }
+
+  /** Obrat proti limitu pro plátcovství DPH. Od 1. 1. 2025 se počítá
+      za kalendářní rok, ne za klouzavých dvanáct měsíců. Hranice jsou dvě:
+      2 000 000 Kč znamená plátcovství od dalšího roku, 2 536 500 Kč
+      okamžitě. U nepláce je to jediné číslo, které se musí hlídat
+      průběžně, a nikdo ho průběžně nepočítá. */
+  function obratRok() {
+    var rok = dnes().getFullYear();
+    var obrat = db.platby.reduce(function (p, x) {
+      return (x.zaplaceno && zDne(x.zaplaceno).getFullYear() === rok) ? p + x.castka : p;
+    }, 0);
+    var limit = db.nastaveni.limitDPH;
+    var ihned = db.nastaveni.limitDPHihned;
+    return {
+      obrat: obrat,
+      limit: limit,
+      ihned: ihned,
+      rok: rok,
+      podil: Math.min(1, obrat / limit),
+      prekrocen: obrat > limit,
+      prekrocenIhned: obrat > ihned,
+      zbyva: Math.max(0, limit - obrat)
+    };
+  }
+
+  /** Dvanáct měsíců zpátky, pro roční přehled v Kase. */
+  function rok() {
+    var d0 = dnes();
+    var out = [];
+    for (var i = 11; i >= 0; i--) {
+      var m = new Date(d0.getFullYear(), d0.getMonth() - i, 1);
+      var min = minuty(function (c) { return stejnyMesic(zDne(c.den), m); });
+      var pl = db.platby.reduce(function (a, p) {
+        return (p.zaplaceno && stejnyMesic(zDne(p.zaplaceno), m)) ? a + p.castka : a;
+      }, 0);
+      out.push({
+        mesic: m,
+        popisek: MESICE_3[m.getMonth()],
+        nazev: MESICE_1[m.getMonth()],
+        minuty: min,
+        castka: pl || Math.round(min / 60 * db.nastaveni.sazba)
+      });
+    }
+    return out;
+  }
+
+  /** Co je nasmlouvané a ještě nevyfakturované, po měsících dopředu. */
+  function predpoved() {
+    var d0 = dnes();
+    var out = [];
+    for (var i = 0; i < 3; i++) {
+      var m = new Date(d0.getFullYear(), d0.getMonth() + i, 1);
+      var castka = db.zakazky.reduce(function (a, z) {
+        if (z.faze >= 6 || !z.termin) return a;
+        return stejnyMesic(zDne(z.termin), m) ? a + (z.cena - z.zaloha) : a;
+      }, 0);
+      out.push({ mesic: m, nazev: MESICE_1[m.getMonth()], castka: castka });
+    }
+    return out;
+  }
+
+  function sedmDni() {
+    var po = pondeli(dnes());
+    var out = [];
+    for (var i = 0; i < 7; i++) {
+      var d = posun(po, i);
+      if (d > dnes()) break;
+      out.push({
+        datum: d,
+        popisek: DNY_2[d.getDay()],
+        minuty: minutyDne(d),
+        dnes: den(d) === den(dnes())
+      });
+    }
+    return out;
+  }
+
+  /** Co hoří. Termín do 24 hodin, faktura po splatnosti, spadlá služba.
+      Nic jiného. Tři důvody, kvůli kterým smí appka zazvonit. */
+  function hori() {
+    var out = [];
+    db.platby.forEach(function (p) {
+      if (!p.zaplaceno && p.vystaveno && zDne(p.splatnost) < dnes()) {
+        out.push({ druh: 'peníze', text: 'Faktura ' + p.cislo + ' po splatnosti',
+                   kam: 'kasa' });
+      }
+    });
+    db.sliby.forEach(function (s) {
+      if (s.splneno) return;
+      var r = Math.round((zDne(s.termin) - dnes()) / DEN);
+      if (r <= 1) out.push({ druh: 'slib', text: s.text + ' ' + zbyva(s.termin),
+                             kam: 'zakazky' });
+    });
+    db.nabidky.forEach(function (n) {
+      if (n.stav !== 'odeslaná' || !n.odeslano) return;
+      var dnuBezOdpovedi = Math.round((dnes() - zDne(n.odeslano)) / DEN);
+      if (dnuBezOdpovedi >= 7) {
+        out.push({ druh: 'ticho', text: 'Nabídka ' + jmenoKlienta(n.klient) +
+                   ' čeká ' + dnu(dnuBezOdpovedi), kam: 'nabidky' });
+      }
+    });
+    return out;
+  }
+
+  /** Dnešek na Panelu. Nejbližší hovor, co musím udělat, běžící stopky. */
+  function dnesek() {
+    var out = [];
+    db.sliby.forEach(function (s) {
+      if (!s.splneno && s.termin === den(dnes())) {
+        out.push({ text: s.text, hodnota: 'dnes', slib: s.id });
+      }
+    });
+    return out;
+  }
+
+  function nezarazene() {
+    return db.zapisy.filter(function (z) { return !z.zarazeno; });
+  }
+
+  /** Hledání přes všechno. Zakázky, klienti, zápisy, rozhodnutí, nabídky. */
+  function hledej(dotaz) {
+    var q = (dotaz || '').trim().toLowerCase();
+    if (!q) return [];
+    function sedi(s) { return String(s || '').toLowerCase().indexOf(q) >= 0; }
+    var out = [];
+    db.zakazky.forEach(function (z) {
+      if (sedi(z.nazev) || sedi(jmenoKlienta(z.klient)) || sedi(z.cislo) || sedi(z.typ)) {
+        out.push({ skupina: 'Zakázky', nadpis: z.cislo + ' ' + jmenoKlienta(z.klient),
+                   pod: popisZakazky(z), strana: z.cenaTyp === 'pevná' ? cislo(z.cena) : '',
+                   kam: 'zakazka', id: z.id });
+      }
+    });
+    db.klienti.forEach(function (k) {
+      if (sedi(k.jmeno) || sedi(k.ico) || sedi(k.mesto) || sedi(k.poznamka)) {
+        var pocet = db.zakazky.filter(function (z) { return z.klient === k.id; }).length;
+        var m = db.zaznamy.reduce(function (a, c) {
+          var z = c.zakazka ? zakazka(c.zakazka) : null;
+          return (z && z.klient === k.id) ? a + c.minuty : a;
+        }, 0);
+        out.push({ skupina: 'Klienti', nadpis: k.jmeno,
+                   pod: pocet + (pocet === 1 ? ' zakázka, ' : ' zakázky, ') + hodiny(m) + ' hodiny',
+                   kam: 'klient', id: k.id });
+      }
+    });
+    db.zapisy.forEach(function (w) {
+      if (sedi(w.text) || sedi(w.prepis)) {
+        out.push({ skupina: 'Zápisy', nadpis: w.text,
+                   pod: 'z ' + w.zdroj + ', ' + pred(w.cas),
+                   kam: 'hromadka', id: w.id });
+      }
+    });
+    db.rozhodnuti.forEach(function (r) {
+      if (sedi(r.co) || sedi(r.proc) || sedi(r.zavrzeno)) {
+        out.push({ skupina: 'Rozhodnutí', nadpis: r.co,
+                   pod: datum(r.datum), kam: 'rozhodnuti', id: r.id });
+      }
+    });
+    db.nabidky.forEach(function (n) {
+      if (sedi(jmenoKlienta(n.klient)) || sedi(n.stav)) {
+        out.push({ skupina: 'Nabídky', nadpis: jmenoKlienta(n.klient),
+                   pod: n.stav + ', ' + cislo(n.cena) + ' Kč',
+                   kam: 'nabidky', id: n.id });
+      }
+    });
+    return out;
+  }
+
+  /** Zdraví zakázky. Odhad hodin proti skutečnosti a reálná hodinovka. */
+  function zdravi(z) {
+    var m = minutyZakazky(z.id);
+    var h = m / 60;
+    var odhad = z.odhad || 0;
+    var realna = h > 0 && z.cenaTyp === 'pevná' ? Math.round(z.cena / h) : db.nastaveni.sazba;
+    return {
+      hodin: h,
+      odhad: odhad,
+      pretizeno: odhad > 0 && h > odhad,
+      podil: odhad > 0 ? Math.min(1.4, h / odhad) : 0,
+      sazba: realna,
+      podSazbou: realna < db.nastaveni.sazba * 0.8
+    };
+  }
+
+  /** Jak dlouho zakázka ležela ve které fázi. Po roce z toho vznikne číslo. */
+  function historieFazi(z) {
+    var h = (z.historie || []).slice().sort(function (a, b) {
+      return zDne(a.kdy) - zDne(b.kdy);
+    });
+    return h.map(function (r, i) {
+      var konec = h[i + 1] ? zDne(h[i + 1].kdy) : dnes();
+      return {
+        faze: FAZE[r.faze],
+        kdy: r.kdy,
+        dnu: Math.max(0, Math.round((konec - zDne(r.kdy)) / DEN))
+      };
+    });
+  }
+
+  // ============================================================
+  // ÚKONY. Všechno, co appka umí udělat s daty.
+  // ============================================================
+
+  function novaId(prefix) {
+    return prefix + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100);
+  }
+
+  function startStopek(zakazkaId, kategorie, popis) {
+    zmen(function (d) {
+      d.stopky = {
+        bezi: true,
+        zakazka: zakazkaId || null,
+        kategorie: kategorie || 'zakázka',
+        od: Date.now(),
+        popis: popis || ''
+      };
+    });
+  }
+
+  function stopStopek() {
+    return zmen(function (d) {
+      if (!d.stopky.bezi) return null;
+      var min = Math.round((Date.now() - d.stopky.od) / 60000);
+      d.stopky.bezi = false;
+      if (min < 1) return 0;
+      var n = new Date();
+      d.zaznamy.push({
+        id: novaId('c'),
+        zakazka: d.stopky.zakazka,
+        den: den(n),
+        zacatek: n.getHours() * 60 + n.getMinutes() - min,
+        minuty: min,
+        kategorie: d.stopky.kategorie,
+        popis: d.stopky.popis,
+        fakturovatelne: d.stopky.kategorie === 'zakázka' || d.stopky.kategorie === 'školení',
+        fakturovano: false
+      });
+      return min;
+    });
+  }
+
+  function bezicMinuty() {
+    if (!db.stopky.bezi) return 0;
+    return (Date.now() - db.stopky.od) / 60000;
+  }
+
+  function pridejZaznam(zakazkaId, minut, kategorie, popis, datumDne) {
+    zmen(function (d) {
+      d.zaznamy.push({
+        id: novaId('c'),
+        zakazka: zakazkaId || null,
+        den: datumDne || den(dnes()),
+        zacatek: 9 * 60,
+        minuty: minut,
+        kategorie: kategorie || 'zakázka',
+        popis: popis || '',
+        fakturovatelne: kategorie !== 'režie',
+        fakturovano: false
+      });
+    });
+  }
+
+  function novaZakazka(pole) {
+    return zmen(function (d) {
+      var cisla = d.zakazky.map(function (z) { return parseInt(z.cislo, 10) || 0; });
+      var next = String(Math.max.apply(null, cisla.concat([0])) + 1).padStart(3, '0');
+      var id = novaId('z');
+      d.zakazky.unshift({
+        id: id,
+        cislo: next,
+        klient: pole.klient,
+        nazev: pole.nazev || 'Bez názvu',
+        typ: pole.typ || 'Web',
+        faze: 0,
+        cenaTyp: pole.cenaTyp || 'pevná',
+        cena: pole.cena || 0,
+        zaloha: 0,
+        termin: pole.termin || '',
+        odhad: pole.odhad || 0,
+        dalsiKrok: pole.dalsiKrok || 'Ozvat se a domluvit hovor.',
+        odkazy: [],
+        checklist: (pole.typ || 'web').toLowerCase().indexOf('agent') >= 0 ? 'agent' : 'web',
+        historie: [{ faze: 0, kdy: den(dnes()) }]
+      });
+      return id;
+    });
+  }
+
+  function posunFazi(id, smer) {
+    return zmen(function (d) {
+      var z = d.zakazky.filter(function (x) { return x.id === id; })[0];
+      if (!z) return null;
+      var nova = Math.min(FAZE.length - 1, Math.max(0, z.faze + smer));
+      if (nova === z.faze) return null;
+      z.faze = nova;
+      z.historie = z.historie || [];
+      z.historie.push({ faze: nova, kdy: den(dnes()) });
+      return FAZE[nova];
+    });
+  }
+
+  function novyZapis(text, zdroj) {
+    return zmen(function (d) {
+      var id = novaId('w');
+      // Návrh zařazení: appka hádá podle jména klienta nebo zakázky v textu.
+      var t = (text || '').toLowerCase();
+      var navrh = null;
+      d.zakazky.forEach(function (z) {
+        var k = klient(z.klient);
+        if (k && t.indexOf(k.jmeno.toLowerCase()) >= 0) navrh = z.id;
+        if (t.indexOf(z.nazev.toLowerCase()) >= 0) navrh = z.id;
+      });
+      if (!navrh) {
+        var posledni = d.zaznamy[d.zaznamy.length - 1];
+        navrh = d.stopky.zakazka || (posledni && posledni.zakazka) || null;
+      }
+      d.zapisy.unshift({
+        id: id,
+        text: (text || 'Zápis').split('\n')[0].slice(0, 46),
+        prepis: text || '',
+        zdroj: zdroj || 'hlas',
+        vazba: null,
+        navrh: navrh,
+        zarazeno: false,
+        cas: Date.now()
+      });
+      return id;
+    });
+  }
+
+  function zarad(idZapisu, zakazkaId) {
+    zmen(function (d) {
+      d.zapisy.forEach(function (w) {
+        if (w.id !== idZapisu) return;
+        w.vazba = zakazkaId || w.navrh;
+        w.zarazeno = true;
+      });
+    });
+  }
+
+  function zaradVse() {
+    return zmen(function (d) {
+      var n = 0;
+      d.zapisy.forEach(function (w) {
+        if (w.zarazeno) return;
+        w.vazba = w.navrh;
+        w.zarazeno = true;
+        n++;
+      });
+      return n;
+    });
+  }
+
+  function odskrtni(checklistId, index) {
+    zmen(function (d) {
+      var c = d.checklisty.filter(function (x) { return x.id === checklistId; })[0];
+      if (c && c.polozky[index]) c.polozky[index].done = !c.polozky[index].done;
+    });
+  }
+
+  function splnSlib(id) {
+    zmen(function (d) {
+      d.sliby.forEach(function (s) { if (s.id === id) s.splneno = !s.splneno; });
+    });
+  }
+
+  /** Podklad k faktuře. Z hodin nebo z fáze zakázky složí položkový rozpis. */
+  function fakturuj(zakazkaId) {
+    return zmen(function (d) {
+      var z = d.zakazky.filter(function (x) { return x.id === zakazkaId; })[0];
+      if (!z) return null;
+      var castka = kFakturaci(z);
+      if (castka <= 0) return null;
+      var cisla = d.platby.map(function (p) {
+        return parseInt(String(p.cislo).split('/')[1], 10) || 0;
+      });
+      var poradi = Math.max.apply(null, cisla.concat([0])) + 1;
+      d.platby.push({
+        id: novaId('p'),
+        zakazka: z.id,
+        cislo: new Date().getFullYear() + '/' + String(poradi).padStart(3, '0'),
+        castka: castka,
+        druh: z.zaloha > 0 ? 'doplatek' : 'záloha',
+        vystaveno: den(dnes()),
+        splatnost: den(posun(dnes(), 14)),
+        zaplaceno: null
+      });
+      d.zaznamy.forEach(function (c) {
+        if (c.zakazka === z.id) c.fakturovano = true;
+      });
+      return castka;
+    });
+  }
+
+  function zaplat(id) {
+    zmen(function (d) {
+      d.platby.forEach(function (p) {
+        if (p.id === id) p.zaplaceno = p.zaplaceno ? null : den(dnes());
+      });
+    });
+  }
+
+  function nastav(klic, hodnota) {
+    zmen(function (d) { d.nastaveni[klic] = hodnota; });
+  }
+
+  function prepniModul(jmeno) {
+    zmen(function (d) {
+      var i = d.nastaveni.vypnute.indexOf(jmeno);
+      if (i >= 0) d.nastaveni.vypnute.splice(i, 1);
+      else d.nastaveni.vypnute.push(jmeno);
+    });
+  }
+
+  /** Export všech dat do jednoho souboru, aby nebyly rukojmím appky. */
+  function export_() {
+    return JSON.stringify(db, null, 1);
+  }
+
+  function import_(text) {
+    var x = JSON.parse(text);
+    if (!x || !x.zakazky) throw new Error('tohle nejsou data Etalonu');
+    db = x;
+    db.verze = VERZE;
+    zmen();
+  }
+
+  // ============================================================
+  // Do připojení je db prázdná kostra, aby se dalo číst i před načtením.
+  db = osivo();
+
+  window.Etalon.data = {
+    get db() { return db; },
+    FAZE: FAZE, KATEGORIE: KATEGORIE, MODULY: MODULY, MESICE: MESICE, MESICE_1: MESICE_1,
+    MESICE_3: MESICE_3, DNY: DNY, DNY_2: DNY_2,
+
+    dnes: dnes, den: den, zDne: zDne, posun: posun, pondeli: pondeli,
+    stejnyMesic: stejnyMesic, DEN: DEN,
+
+    cislo: cislo, hodiny: hodiny, trvani: trvani, datum: datum,
+    datumKratce: datumKratce, zbyva: zbyva, pred: pred,
+    dnu: dnu, predDny: predDny,
+
+    zakazka: zakazka, klient: klient, jmenoKlienta: jmenoKlienta,
+    popisZakazky: popisZakazky, zive: zive, vPeci: vPeci, archiv: archiv,
+    minuty: minuty, minutyZakazky: minutyZakazky, minutyDne: minutyDne,
+    minutyTydne: minutyTydne, minutyMesice: minutyMesice, minutyPlacene: minutyPlacene,
+    kFakturaci: kFakturaci, rozpracovano: rozpracovano, penize: penize, obratRok: obratRok, rok: rok,
+    predpoved: predpoved, sedmDni: sedmDni, hori: hori, dnesek: dnesek,
+    nezarazene: nezarazene, hledej: hledej, zdravi: zdravi,
+    historieFazi: historieFazi,
+
+    startStopek: startStopek, stopStopek: stopStopek, bezicMinuty: bezicMinuty,
+    pridejZaznam: pridejZaznam, novaZakazka: novaZakazka, posunFazi: posunFazi,
+    novyZapis: novyZapis, zarad: zarad, zaradVse: zaradVse, odskrtni: odskrtni,
+    splnSlib: splnSlib, fakturuj: fakturuj, zaplat: zaplat,
+    nastav: nastav, prepniModul: prepniModul,
+
+    zmen: zmen, pri: pri, znovu: znovu, vycisti: vycisti,
+    uloz: uloz, pripoj: pripoj,
+    export: export_, import: import_
+  };
+})();
+
+
+
+/* ============================================================
+   Etalon, QR kód.
+
+   Nástroj ze Šuplíku: QR platba podle českého standardu SPD 1.0.
+   Kód se počítá na zařízení, protože appka nesmí sáhnout na síť ani
+   kvůli obrázku, a protože platební údaje nemají opustit telefon.
+
+   Rozsah je schválně malý: bajtový režim, korekce úrovně M, verze 1
+   až 10. Platební řetězec SPD má kolem sedmdesáti znaků, takže se
+   vejde do verze 4 nebo 5. Víc appka nepotřebuje a víc kódu by tady
+   bylo jen na ozdobu.
+
+   Implementace jde podle ISO/IEC 18004. Ověřeno proti nezávislému
+   generátoru, viz poznámka v README.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+
+(function () {
+  'use strict';
+
+  // Datová kapacita v bajtech, úroveň korekce M, verze 1 až 10.
+  var KAPACITA = [0, 14, 26, 42, 62, 84, 106, 122, 152, 180, 213];
+
+  // Stavba bloků pro úroveň M: [korekčních na blok, bloků A, dat v A,
+  // bloků B, dat v B]. Druhá skupina má o jeden datový bajt víc.
+  var BLOKY = [
+    null,
+    [10, 1, 16, 0, 0],
+    [16, 1, 28, 0, 0],
+    [26, 1, 44, 0, 0],
+    [18, 2, 32, 0, 0],
+    [24, 2, 43, 0, 0],
+    [16, 4, 27, 0, 0],
+    [18, 4, 31, 0, 0],
+    [22, 2, 38, 2, 39],
+    [22, 3, 36, 2, 37],
+    [26, 4, 43, 1, 44]
+  ];
+
+  // Středy zarovnávacích značek.
+  var ZAROVNANI = [
+    [], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+    [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]
+  ];
+
+  // Patnáctibitové informace o formátu, úroveň M, maska 0 až 7.
+  var FORMAT = [0x5412, 0x5125, 0x5E7C, 0x5B4B, 0x45F9, 0x40CE, 0x4F97, 0x4AA0];
+
+  // Osmnáctibitová informace o verzi, od verze 7 výš.
+  var VERZE_BITY = { 7: 0x07C94, 8: 0x085BC, 9: 0x09A99, 10: 0x0A4D3 };
+
+  // ============================================================
+  // GALOISOVO TĚLESO GF(256). Reed a Solomon počítají v něm.
+  // ============================================================
+
+  var EXP = new Uint8Array(512);
+  var LOG = new Uint8Array(256);
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) {
+      EXP[i] = x;
+      LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11d;
+    }
+    for (var j = 255; j < 512; j++) EXP[j] = EXP[j - 255];
+  })();
+
+  function nasob(a, b) {
+    if (a === 0 || b === 0) return 0;
+    return EXP[LOG[a] + LOG[b]];
+  }
+
+  /** Generující polynom stupně n. */
+  function generator(n) {
+    var g = [1];
+    for (var i = 0; i < n; i++) {
+      var novy = new Array(g.length + 1).fill(0);
+      for (var j = 0; j < g.length; j++) {
+        // Násobení dvojčlenem (x + alfa^i). Pole drží nejvyšší mocninu
+        // první, protože v tom pořadí se dělí zbytkem níž.
+        novy[j] ^= g[j];
+        novy[j + 1] ^= nasob(g[j], EXP[i]);
+      }
+      g = novy;
+    }
+    return g;
+  }
+
+  /** Korekční bajty pro jeden blok dat. */
+  function korekce(data, pocet) {
+    var g = generator(pocet);
+    var zbytek = data.concat(new Array(pocet).fill(0));
+    for (var i = 0; i < data.length; i++) {
+      var koef = zbytek[i];
+      if (koef === 0) continue;
+      for (var j = 0; j < g.length; j++) {
+        zbytek[i + j] ^= nasob(g[j], koef);
+      }
+    }
+    return zbytek.slice(data.length);
+  }
+
+  // ============================================================
+  // KÓDOVÁNÍ DAT
+  // ============================================================
+
+  function bajty(text) {
+    var out = [];
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charCodeAt(i);
+      if (c < 0x80) {
+        out.push(c);
+      } else if (c < 0x800) {
+        out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      } else {
+        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      }
+    }
+    return out;
+  }
+
+  function verzePro(delka) {
+    for (var v = 1; v <= 10; v++) if (KAPACITA[v] >= delka) return v;
+    return 0;
+  }
+
+  function datoveKodovani(data, verze) {
+    var b = [];
+    var pridej = function (hodnota, bitu) {
+      for (var i = bitu - 1; i >= 0; i--) b.push((hodnota >> i) & 1);
+    };
+    pridej(4, 4);                                  // bajtový režim
+    pridej(data.length, verze < 10 ? 8 : 16);      // počet znaků
+    data.forEach(function (x) { pridej(x, 8); });
+
+    var s = BLOKY[verze];
+    var datovychBajtu = s[1] * s[2] + s[3] * s[4];
+    var kapacitaBitu = datovychBajtu * 8;
+
+    for (var i = 0; i < 4 && b.length < kapacitaBitu; i++) b.push(0);
+    while (b.length % 8) b.push(0);
+
+    var kodova = [];
+    for (var j = 0; j < b.length; j += 8) {
+      var v = 0;
+      for (var k = 0; k < 8; k++) v = (v << 1) | b[j + k];
+      kodova.push(v);
+    }
+    var vypln = [0xEC, 0x11];
+    for (var m = 0; kodova.length < datovychBajtu; m++) kodova.push(vypln[m % 2]);
+    return kodova;
+  }
+
+  /** Datové a korekční bloky se prokládají, aby škrábanec nezničil jeden blok. */
+  function prolozeni(kodova, verze) {
+    var s = BLOKY[verze];
+    var bloky = [];
+    var pozice = 0;
+    var i;
+    for (i = 0; i < s[1]; i++) { bloky.push(kodova.slice(pozice, pozice + s[2])); pozice += s[2]; }
+    for (i = 0; i < s[3]; i++) { bloky.push(kodova.slice(pozice, pozice + s[4])); pozice += s[4]; }
+
+    var ecBloky = bloky.map(function (b) { return korekce(b, s[0]); });
+
+    var out = [];
+    var nejdelsi = Math.max.apply(null, bloky.map(function (b) { return b.length; }));
+    for (i = 0; i < nejdelsi; i++) {
+      bloky.forEach(function (b) { if (i < b.length) out.push(b[i]); });
+    }
+    for (i = 0; i < s[0]; i++) {
+      ecBloky.forEach(function (b) { out.push(b[i]); });
+    }
+    return out;
+  }
+
+  // ============================================================
+  // MŘÍŽKA
+  // ============================================================
+
+  function prazdnaMrizka(n) {
+    var m = [];
+    for (var i = 0; i < n; i++) m.push(new Array(n).fill(null));
+    return m;
+  }
+
+  function znacka(m, r, c) {
+    for (var i = -1; i <= 7; i++) {
+      for (var j = -1; j <= 7; j++) {
+        var y = r + i, x = c + j;
+        if (y < 0 || y >= m.length || x < 0 || x >= m.length) continue;
+        var uvnitr = i >= 0 && i <= 6 && j >= 0 && j <= 6;
+        var ramecek = i === 0 || i === 6 || j === 0 || j === 6;
+        var jadro = i >= 2 && i <= 4 && j >= 2 && j <= 4;
+        m[y][x] = uvnitr && (ramecek || jadro) ? 1 : 0;
+      }
+    }
+  }
+
+  function kostra(verze) {
+    var n = verze * 4 + 17;
+    var m = prazdnaMrizka(n);
+    var i, j;
+
+    znacka(m, 0, 0);
+    znacka(m, 0, n - 7);
+    znacka(m, n - 7, 0);
+
+    for (i = 8; i < n - 8; i++) {
+      m[6][i] = i % 2 === 0 ? 1 : 0;
+      m[i][6] = i % 2 === 0 ? 1 : 0;
+    }
+
+    // Zarovnávací značky. Vynechají se jen tři rohy, kde by ležely na
+    // vyhledávacích značkách. Přes časovací řadu se naopak kreslí,
+    // protože se s ní schválně potkávají a navazují na ni.
+    var stredy = ZAROVNANI[verze];
+    var posledni = stredy.length - 1;
+    stredy.forEach(function (r, si) {
+      stredy.forEach(function (c, sj) {
+        if ((si === 0 && sj === 0) ||
+            (si === 0 && sj === posledni) ||
+            (si === posledni && sj === 0)) return;
+        for (var y = -2; y <= 2; y++) {
+          for (var x = -2; x <= 2; x++) {
+            m[r + y][c + x] = (Math.abs(y) === 2 || Math.abs(x) === 2 || (y === 0 && x === 0)) ? 1 : 0;
+          }
+        }
+      });
+    });
+
+    // Místo pro informaci o formátu se zatím jen zabere.
+    for (i = 0; i <= 8; i++) {
+      if (m[8][i] === null) m[8][i] = 0;
+      if (m[i][8] === null) m[i][8] = 0;
+    }
+    for (i = 0; i < 8; i++) {
+      if (m[8][n - 1 - i] === null) m[8][n - 1 - i] = 0;
+      if (m[n - 1 - i][8] === null) m[n - 1 - i][8] = 0;
+    }
+    m[n - 8][8] = 1;  // vždycky tmavý modul
+
+    if (verze >= 7) {
+      for (i = 0; i < 6; i++) {
+        for (j = 0; j < 3; j++) {
+          m[i][n - 11 + j] = 0;
+          m[n - 11 + j][i] = 0;
+        }
+      }
+    }
+    return m;
+  }
+
+  function polozData(m, bajtyDat) {
+    var n = m.length;
+    var bity = [];
+    bajtyDat.forEach(function (b) {
+      for (var i = 7; i >= 0; i--) bity.push((b >> i) & 1);
+    });
+
+    var index = 0;
+    var nahoru = true;
+    for (var pravy = n - 1; pravy > 0; pravy -= 2) {
+      if (pravy === 6) pravy = 5;   // svislá časovací řada se přeskakuje
+      for (var k = 0; k < n; k++) {
+        var r = nahoru ? n - 1 - k : k;
+        for (var s = 0; s < 2; s++) {
+          var c = pravy - s;
+          if (m[r][c] !== null) continue;
+          m[r][c] = index < bity.length ? bity[index] : 0;
+          index++;
+        }
+      }
+      nahoru = !nahoru;
+    }
+  }
+
+  var MASKY = [
+    function (r, c) { return (r + c) % 2 === 0; },
+    function (r) { return r % 2 === 0; },
+    function (r, c) { return c % 3 === 0; },
+    function (r, c) { return (r + c) % 3 === 0; },
+    function (r, c) { return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0; },
+    function (r, c) { return (r * c) % 2 + (r * c) % 3 === 0; },
+    function (r, c) { return ((r * c) % 2 + (r * c) % 3) % 2 === 0; },
+    function (r, c) { return ((r + c) % 2 + (r * c) % 3) % 2 === 0; }
+  ];
+
+  /** Které moduly jsou funkční, tedy se nesmí maskovat. */
+  function funkcni(verze) {
+    var n = verze * 4 + 17;
+    var f = prazdnaMrizka(n);
+    var kostraF = kostra(verze);
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) f[r][c] = kostraF[r][c] !== null;
+    }
+    return f;
+  }
+
+  function zamaskuj(m, f, maska) {
+    var n = m.length;
+    var out = m.map(function (r) { return r.slice(); });
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        if (f[r][c]) continue;
+        if (MASKY[maska](r, c)) out[r][c] ^= 1;
+      }
+    }
+    return out;
+  }
+
+  function zapisFormat(m, maska) {
+    var n = m.length;
+    var bity = FORMAT[maska];
+    // Obě kopie se píšou od nejvyššího bitu. Kopie kolem levé horní
+    // značky jde zleva doprava a pak nahoru, druhá kopie zdola nahoru
+    // po levé dolní značce a pak doprava pod pravou horní.
+    for (var i = 0; i < 15; i++) {
+      var b = (bity >> (14 - i)) & 1;
+      if (i < 6) m[8][i] = b;
+      else if (i === 6) m[8][7] = b;
+      else if (i === 7) m[8][8] = b;
+      else if (i === 8) m[7][8] = b;
+      else m[14 - i][8] = b;
+
+      if (i < 7) m[n - 1 - i][8] = b;
+      else m[8][n - 15 + i] = b;
+    }
+    m[n - 8][8] = 1;
+  }
+
+  function zapisVerzi(m, verze) {
+    if (verze < 7) return;
+    var n = m.length;
+    var bity = VERZE_BITY[verze];
+    for (var i = 0; i < 18; i++) {
+      var b = (bity >> i) & 1;
+      var r = Math.floor(i / 3);
+      var c = i % 3;
+      m[r][n - 11 + c] = b;
+      m[n - 11 + c][r] = b;
+    }
+  }
+
+  /** Čtyři pravidla penalizace. Vyhraje maska s nejnižším součtem. */
+  function penalizace(m) {
+    var n = m.length;
+    var trest = 0;
+    var r, c, i;
+
+    // 1. Pět a víc stejných modulů v řadě.
+    for (r = 0; r < n; r++) {
+      for (var smer = 0; smer < 2; smer++) {
+        var behem = 1;
+        for (c = 1; c < n; c++) {
+          var a = smer ? m[c][r] : m[r][c];
+          var b = smer ? m[c - 1][r] : m[r][c - 1];
+          if (a === b) { behem++; }
+          else { if (behem >= 5) trest += 3 + (behem - 5); behem = 1; }
+        }
+        if (behem >= 5) trest += 3 + (behem - 5);
+      }
+    }
+
+    // 2. Čtverce dva krát dva.
+    for (r = 0; r < n - 1; r++) {
+      for (c = 0; c < n - 1; c++) {
+        var v = m[r][c];
+        if (v === m[r][c + 1] && v === m[r + 1][c] && v === m[r + 1][c + 1]) trest += 3;
+      }
+    }
+
+    // 3. Vzor, který se plete se značkou.
+    var vzor = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+    var vzorZpet = vzor.slice().reverse();
+    function sedi(radek, od, p) {
+      for (var i2 = 0; i2 < p.length; i2++) if (radek[od + i2] !== p[i2]) return false;
+      return true;
+    }
+    for (r = 0; r < n; r++) {
+      var vodorovne = m[r];
+      var svisle = [];
+      for (i = 0; i < n; i++) svisle.push(m[i][r]);
+      for (c = 0; c + 11 <= n; c++) {
+        if (sedi(vodorovne, c, vzor) || sedi(vodorovne, c, vzorZpet)) trest += 40;
+        if (sedi(svisle, c, vzor) || sedi(svisle, c, vzorZpet)) trest += 40;
+      }
+    }
+
+    // 4. Poměr tmavých modulů proti polovině.
+    var tmavych = 0;
+    for (r = 0; r < n; r++) for (c = 0; c < n; c++) tmavych += m[r][c];
+    var podil = tmavych * 100 / (n * n);
+    trest += Math.floor(Math.abs(podil - 50) / 5) * 10;
+
+    return trest;
+  }
+
+  /** Vrátí mřížku nul a jedniček, nebo null, když se text nevejde. */
+  function mrizka(text) {
+    var data = bajty(text);
+    var verze = verzePro(data.length);
+    if (!verze) return null;
+
+    var kodova = prolozeni(datoveKodovani(data, verze), verze);
+    var zaklad = kostra(verze);
+    zapisVerzi(zaklad, verze);
+    polozData(zaklad, kodova);
+    var f = funkcni(verze);
+
+    var nejlepsi = null;
+    var nejlepsiTrest = Infinity;
+    for (var maska = 0; maska < 8; maska++) {
+      var kandidat = zamaskuj(zaklad, f, maska);
+      zapisFormat(kandidat, maska);
+      var t = penalizace(kandidat);
+      if (t < nejlepsiTrest) { nejlepsiTrest = t; nejlepsi = kandidat; }
+    }
+    return nejlepsi;
+  }
+
+  /** Vykreslí kód do prvku jako mřížku plných tuší. Žádný obrázek. */
+  function kresli(host, text) {
+    var m = mrizka(text);
+    if (!m) { host.innerHTML = ''; return; }
+    var n = m.length;
+    if (host.dataset.qr === text) return;
+    host.dataset.qr = text;
+    host.style.gridTemplateColumns = 'repeat(' + n + ', 1fr)';
+    host.style.gridTemplateRows = 'repeat(' + n + ', 1fr)';
+    var kusy = new Array(n * n);
+    var i = 0;
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) kusy[i++] = m[r][c] ? '<i class="on"></i>' : '<i></i>';
+    }
+    host.innerHTML = kusy.join('');
+  }
+
+  window.Etalon.qr = { mrizka: mrizka, kresli: kresli };
+})();
+
+/* ============================================================
+   Etalon, rám appky.
+
+   Přepínání obrazovek, historie, lišta, medailon, gesta, hlášky,
+   stavy a vteřinová smyčka. Obsah obrazovek sem nepatří, ten je
+   v preview/moduly/. Data sem nepatří vůbec, ta jsou v data.js.
+
+   Lišta je vidět v celé appce a nikdy se nemění, takže palec ví, kam
+   sáhne, ještě než se podívá. Proto se kreslí odsud, z jednoho místa.
+
+   Rozhraní pro moduly, proti kterému se píšou obrazovky:
+
+     Etalon.obrazovky[jmeno] = {
+       sestav(el)   jednou, když obrazovka poprvé vznikne. Naváže ovládání.
+       kresli(el)   při vstupu a při každé změně dat. Vykreslí obsah.
+       tik(el)      jednou za vteřinu, dokud je obrazovka vidět.
+     }
+
+   Kresli se musí dát spustit kolikrát chce a musí skončit vždycky
+   stejně. Co má přežít odchod z obrazovky, patří do data.js.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+
+(function () {
+  'use strict';
+
+  var D = window.Etalon.data;
+
+  // Pohyb a zvuk jsou volitelné vrstvy. Zvuk je podle návrhu defaultně
+  // vypnutý a pohyb se dá celý vypnout plochým režimem, takže jejich
+  // nepřítomnost nesmí položit start appky. Když chybí, zaskočí je
+  // prázdné náhrady a appka běží dál, jen tiše a bez dojezdů.
+  var TICHO = { cvak: function () {}, nastavZvuk: function () {} };
+  var STUJ = {
+    odometr: function (el, t) { if (el) el.textContent = t; },
+    klapky: function (el, t) { if (el) el.textContent = t; },
+    rucicka: function () {}, hleda: function () {}, najezd: function () {},
+    zamitni: function () {}, pridej: function () {}, odeber: function (el, h) {
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+      if (h) h();
+    },
+    dojed: function (od, doKam, ms, krok) { krok(doKam); },
+    vlna: function () { return null; },
+    svetlo: function () {}, povolNaklon: function () {}, bezPohybu: function () { return true; }
+  };
+  var P = window.Etalon.pohyb || STUJ;
+  var Z = window.Etalon.zvuk || TICHO;
+
   var pohledy = {};
   var historie = [];
   var aktualni = null;
+  var predchoziModul = null;
+  var arg = null;
+  var sestavene = {};
+  var nabehlo = false;
 
   document.querySelectorAll('.view').forEach(function (v) {
     pohledy[v.dataset.view] = v;
   });
+
+  function O() { return window.Etalon.obrazovky || {}; }
+  function MODULY() { return D.MODULY; }
+
+  // ============================================================
+  // LIŠTA
+  // Čtyři sloty a medailon, vždycky stejně. Vypnutý modul ze slotu
+  // vypadne a nahradí ho první zapnutý, aby zůstaly čtyři.
+  // ============================================================
+
+  function modulPodle(kam) {
+    var m = MODULY().filter(function (x) { return x.kam === kam; });
+    return m[0] || null;
+  }
+
+  function slotyKresli() {
+    var n = D.db.nastaveni;
+    var zapnute = MODULY().filter(function (x) {
+      return n.vypnute.indexOf(x.jm) < 0;
+    });
+    if (!zapnute.length) return;
+
+    var sloty = (n.sloty || []).slice(0, 4).map(function (kam) {
+      var m = modulPodle(kam);
+      if (m && n.vypnute.indexOf(m.jm) < 0) return kam;
+      return zapnute[0].kam;
+    });
+    while (sloty.length < 4) sloty.push(zapnute[sloty.length % zapnute.length].kam);
+
+    document.querySelectorAll('.dock').forEach(function (dock) {
+      var aktivniSlot = dock.dataset.slot || '';
+      function tlacitko(kam) {
+        var m = modulPodle(kam) || zapnute[0];
+        var on = kam === aktivniSlot;
+        return '<button data-go="' + kam + '" class="slot' + (on ? ' on' : '') + '"' +
+          (on ? ' aria-current="page"' : '') + '>' +
+          '<svg width="20" height="20" viewBox="0 0 24 24">' + m.ico + '</svg>' +
+          '<span class="nm">' + m.jm + '</span></button>';
+      }
+      var novy =
+        '<i class="dock-rule"></i>' +
+        '<div class="slots">' +
+        sloty.slice(0, 2).map(tlacitko).join('') +
+        '<span class="hole"></span>' +
+        sloty.slice(2, 4).map(tlacitko).join('') +
+        '</div>' +
+        '<i class="well-round"></i>' +
+        '<button class="medallion" data-medailon aria-label="Hlavní nabídka">' +
+        '<i class="ring"></i><i class="face"><i class="logo"></i></i></button>';
+      if (dock.dataset.hotovo !== novy) {
+        dock.innerHTML = novy;
+        dock.dataset.hotovo = novy;
+        navazMedailon(dock.querySelector('[data-medailon]'));
+      }
+      var med = dock.querySelector('.medallion');
+      if (med) med.classList.toggle('running', D.db.stopky.bezi);
+    });
+  }
+
+  // ============================================================
+  // PŘEPÍNÁNÍ OBRAZOVEK
+  // ============================================================
+
+  function jdi(jmeno, id, zpet) {
+    var cil = pohledy[jmeno];
+    // Odkaz na obrazovku, která neexistuje, nesmí nechat displej prázdný.
+    // Stane se to u rozpracované appky a u staré adresy v odkazu.
+    if (!cil) {
+      if (jmeno !== 'panel' && pohledy.panel) { jdi('panel', null, true); return; }
+      rekni('Tahle obrazovka není');
+      return;
+    }
+    if (jmeno === aktualni && id === arg) return;
+    arg = (id === undefined || id === null) ? null : id;
+
+    if (aktualni) {
+      var jeModul = MODULY().some(function (m) { return m.kam === aktualni; });
+      if (jeModul && aktualni !== jmeno) predchoziModul = aktualni;
+      pohledy[aktualni].classList.remove('on', 'zpet');
+      if (!zpet) historie.push({ v: aktualni, a: arg });
+    }
+    cil.classList.add('on');
+    if (zpet) cil.classList.add('zpet');
+    cil.querySelectorAll('.stage').forEach(function (s) { s.scrollTop = 0; });
+    aktualni = jmeno;
+
+    vykresli(jmeno);
+    slotyKresli();
+    P.najezd(cil);
+
+    try { location.hash = jmeno + (arg ? ':' + arg : ''); } catch (e) {}
+    document.title = 'Etalon, ' + (cil.dataset.nazev || jmeno);
+  }
+
+  /** Vykreslení jedné obrazovky. Chyba v modulu nesmí položit celou appku,
+      proto se chytá a obrazovka místo obsahu řekne, že se to nepovedlo. */
+  function vykresli(jmeno) {
+    var el = pohledy[jmeno];
+    var o = O()[jmeno];
+    if (!el || !o) return;
+    try {
+      if (o.sestav && !sestavene[jmeno]) { o.sestav(el); sestavene[jmeno] = true; }
+      if (o.kresli) o.kresli(el);
+      if (o.tik) o.tik(el);
+      el.classList.remove('rozbite');
+    } catch (e) {
+      el.classList.add('rozbite');
+      rekni('Tahle obrazovka se nepovedla vykreslit');
+      if (window.console) console.error(jmeno, e);
+    }
+  }
+
+  function zpet() {
+    var kam = historie.pop();
+    if (kam) jdi(kam.v, kam.a, true);
+    else jdi('panel', null, true);
+  }
+
+  /** Překreslí obrazovku, na kterou se právě dívám. Nic jiného. */
+  function prekresli() {
+    if (!aktualni) return;
+    vykresli(aktualni);
+    slotyKresli();
+  }
+
+  // ============================================================
+  // HLÁŠKA
+  // ============================================================
 
   var hlaska = document.getElementById('hlaska');
   var casovacHlasky = null;
@@ -2183,120 +4028,382 @@ body.app {
     hlaska.textContent = text;
     hlaska.classList.add('on');
     clearTimeout(casovacHlasky);
-    casovacHlasky = setTimeout(function () { hlaska.classList.remove('on'); }, 1800);
+    casovacHlasky = setTimeout(function () { hlaska.classList.remove('on'); }, 1900);
   }
 
-  function jdi(jmeno, zpet) {
-    var cil = pohledy[jmeno];
-    if (!cil || jmeno === aktualni) return;
-    if (aktualni) {
-      pohledy[aktualni].classList.remove('on', 'zpet');
-      if (!zpet) historie.push(aktualni);
+  // ============================================================
+  // VYSOUVACÍ PLOCHA
+  // Místo systémového dialogu, protože ten by do přístroje nepatřil.
+  // Vyjede zespodu, tažením dolů zajede zpátky.
+  // ============================================================
+
+  var plocha = document.getElementById('plocha');
+
+  function zavriPlochu() {
+    if (plocha) plocha.classList.remove('on');
+  }
+
+  /** Vysune plochu s libovolným obsahem. Vrací prvek, do kterého se
+      dá dopsat cokoli. Zavírá se tažením dolů nebo tlačítkem. */
+  function plachta(nadpis, obsahHtml) {
+    if (!plocha) return null;
+    plocha.innerHTML =
+      '<i class="uchyt"></i>' +
+      '<div class="stage">' +
+      '<span class="lbl mt3">' + nadpis + '</span>' +
+      '<div class="telo mt3">' + (obsahHtml || '') + '</div>' +
+      '</div>';
+    plocha.classList.add('on');
+    Z.cvak('mechanika');
+    return plocha.querySelector('.telo');
+  }
+
+  /** Jeden řádek textu. Nejčastější případ, tak má vlastní zkratku. */
+  function dialog(nadpis, vyzva, hotovo) {
+    var telo = plachta(nadpis,
+      '<textarea class="field plain" rows="3" placeholder="' + vyzva + '"></textarea>' +
+      '<div class="center mt3"><button class="pill solid" data-ok>Uložit</button></div>' +
+      '<div class="center mt2"><button class="pill ghost" data-zrus>Zpátky</button></div>');
+    if (!telo) return;
+    var pole = telo.querySelector('textarea');
+    setTimeout(function () { pole.focus(); }, 280);
+    telo.querySelector('[data-ok]').addEventListener('click', function () {
+      Z.cvak('guma');
+      zavriPlochu();
+      hotovo(pole.value.trim());
+    });
+    telo.querySelector('[data-zrus]').addEventListener('click', function () {
+      Z.cvak('guma');
+      zavriPlochu();
+    });
+  }
+
+  /** Výběr z několika možností. Používá se na výběr zakázky při startu
+      stopek a na zařazení zápisu, tedy na dvě nejčastější rozhodnutí. */
+  function vyber(nadpis, polozky, hotovo) {
+    var telo = plachta(nadpis, '<div class="list"></div>');
+    if (!telo) return;
+    var seznam = telo.querySelector('.list');
+    seznam.innerHTML = polozky.map(function (p, i) {
+      return '<div class="row" data-i="' + i + '"><span class="k">' + p.nadpis + '</span>' +
+        (p.pod ? '<span class="v muted">' + p.pod + '</span>' : '') + '</div>';
+    }).join('') || '<div class="txt muted mt2">Není z čeho vybrat.</div>';
+    seznam.addEventListener('click', function (e) {
+      var r = e.target.closest('[data-i]');
+      if (!r) return;
+      Z.cvak('guma');
+      zavriPlochu();
+      hotovo(polozky[Number(r.dataset.i)]);
+    });
+  }
+
+  // ============================================================
+  // MEDAILON
+  // Stisk nabídka, podržení zápis, otočení skok mezi moduly,
+  // dvojité ťuknutí přepne mezi posledními dvěma moduly.
+  // ============================================================
+
+  var nahravani = null;
+
+  function navazMedailon(m) {
+    if (!m || m.dataset.navazano) return;
+    m.dataset.navazano = '1';
+
+    var casovac = null;
+    var drzeno = false;
+    var uhelOd = null;
+    var otoceno = 0;
+    var posledniTuk = 0;
+
+    function stred() {
+      var r = m.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     }
-    cil.classList.add('on');
-    if (zpet) cil.classList.add('zpet');
-    cil.querySelectorAll('.stage').forEach(function (s) { s.scrollTop = 0; });
-    aktualni = jmeno;
-    try { location.hash = jmeno; } catch (e) {}
-    document.title = 'Etalon, ' + (cil.dataset.nazev || jmeno);
+
+    m.addEventListener('pointerdown', function (e) {
+      drzeno = false;
+      var s = stred();
+      uhelOd = Math.atan2(e.clientY - s.y, e.clientX - s.x);
+      otoceno = 0;
+      clearTimeout(casovac);
+      casovac = setTimeout(function () {
+        drzeno = true;
+        Z.cvak('medailon');
+        spustZapis();
+      }, 420);
+      try { m.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    m.addEventListener('pointermove', function (e) {
+      if (uhelOd === null || drzeno) return;
+      var s = stred();
+      var uhel = Math.atan2(e.clientY - s.y, e.clientX - s.x);
+      var d = uhel - uhelOd;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d < -Math.PI) d += 2 * Math.PI;
+      otoceno += d;
+      uhelOd = uhel;
+      // Po zubech. Jeden zub je pětina otáčky, tedy skok o modul dál.
+      if (Math.abs(otoceno) >= Math.PI * 0.4) {
+        clearTimeout(casovac);
+        skoc(otoceno > 0 ? 1 : -1);
+        otoceno = 0;
+      }
+    });
+
+    function konec() {
+      clearTimeout(casovac);
+      uhelOd = null;
+      if (drzeno) { drzeno = false; ukonciZapis(); return true; }
+      return false;
+    }
+
+    m.addEventListener('pointerup', function (e) {
+      var bylDrzeny = konec();
+      if (bylDrzeny || Math.abs(otoceno) > 0.25) return;
+      e.preventDefault();
+      var ted = Date.now();
+      if (ted - posledniTuk < 320 && predchoziModul) {
+        posledniTuk = 0;
+        Z.cvak('kov');
+        jdi(predchoziModul);
+        return;
+      }
+      posledniTuk = ted;
+      Z.cvak('medailon');
+      jdi(aktualni === 'nabidka' ? (predchoziModul || 'panel') : 'nabidka');
+    });
+
+    m.addEventListener('pointercancel', konec);
+    m.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
 
-  function zpet() {
-    var kam = historie.pop();
-    jdi(kam || 'panel', true);
+  /** Skok mezi moduly po zubech, bez otevírání nabídky. */
+  function skoc(smer) {
+    var zapnute = MODULY().filter(function (x) {
+      return D.db.nastaveni.vypnute.indexOf(x.jm) < 0;
+    }).map(function (x) { return x.kam; });
+    if (!zapnute.length) return;
+    var i = zapnute.indexOf(aktualni);
+    if (i < 0) i = 0;
+    Z.cvak('tik');
+    jdi(zapnute[(i + smer + zapnute.length) % zapnute.length]);
   }
 
-  // ===== Kliknutí =====
+  // ============================================================
+  // ZÁPIS
+  // Podržím medailon, mluvím, pustím. Uloží se na hromádku.
+  // ============================================================
+
+  function spustZapis() {
+    if (aktualni === 'zapis' || !pohledy.zapis) return;
+    jdi('zapis');
+    var el = pohledy.zapis;
+    var med = el.querySelector('.medallion');
+    if (med) med.classList.add('nahrava');
+    nahravani = { od: Date.now(), vlna: P.vlna(el.querySelector('[data-p="vlna"]')) };
+    if (nahravani.vlna) nahravani.vlna.start(D.db.nastaveni.mikrofon === true);
+  }
+
+  function ukonciZapis() {
+    if (!nahravani) { if (aktualni === 'zapis') zpet(); return; }
+    var vterin = Math.round((Date.now() - nahravani.od) / 1000);
+    if (nahravani.vlna) nahravani.vlna.stop();
+    var med = pohledy.zapis.querySelector('.medallion');
+    if (med) med.classList.remove('nahrava');
+    nahravani = null;
+
+    if (vterin < 1) {
+      // Moc krátké na řeč. Místo prázdné nahrávky se otevře psaní.
+      zpet();
+      dialog('Zápis', 'Co si mám zapamatovat', function (text) {
+        if (!text) return;
+        D.novyZapis(text, 'psaní');
+        Z.cvak('cedule');
+        rekni('Na hromádce');
+        jdi('hromadka');
+      });
+      return;
+    }
+    D.novyZapis('Nahrávka ' + vterin + ' s', 'hlas');
+    Z.cvak('cedule');
+    rekni('Uloženo, ' + vterin + ' s');
+    jdi('hromadka');
+  }
+
+  // ============================================================
+  // KLIKÁNÍ
+  // ============================================================
+
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-back]');
-    if (b) { e.preventDefault(); zpet(); return; }
+    if (b) { e.preventDefault(); Z.cvak('guma'); zpet(); return; }
+
+    var u = e.target.closest('.drawer > .uchop');
+    if (u) { u.parentNode.classList.toggle('ven'); Z.cvak('mechanika'); return; }
+
+    var v = e.target.closest('.krytka .viko');
+    if (v) { v.closest('.krytka').classList.add('odklopena'); Z.cvak('mechanika'); return; }
 
     var g = e.target.closest('[data-go]');
     if (!g) return;
     e.preventDefault();
-    if (g.dataset.drzeni === '1') { g.dataset.drzeni = '0'; return; }
-    var kam = g.dataset.go;
-    if (kam === 'zatim-ne') {
-      rekni((g.dataset.nazev || 'Tenhle modul') + ' zatím není nakreslený');
-      return;
-    }
-    jdi(kam);
+    Z.cvak(g.classList.contains('slot') ? 'kov' : 'guma');
+    jdi(g.dataset.go, g.dataset.id);
   });
 
-  // ===== Medailon: stisk otevře nabídku, podržení spustí zápis =====
-  document.querySelectorAll('[data-hold]').forEach(function (m) {
-    var casovac = null;
-    var start = function () {
-      clearTimeout(casovac);
-      casovac = setTimeout(function () {
-        m.dataset.drzeni = '1';
-        if (navigator.vibrate) navigator.vibrate(12);
-        jdi(m.dataset.hold);
-      }, 420);
-    };
-    var konec = function () { clearTimeout(casovac); };
-    m.addEventListener('pointerdown', start);
-    m.addEventListener('pointerup', konec);
-    m.addEventListener('pointercancel', konec);
-    m.addEventListener('pointerleave', konec);
-    m.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-  });
+  // ============================================================
+  // GESTA
+  // Tažení od horní hrany otevře hledání, tažení dolů zavře plochu.
+  // ============================================================
 
-  // ===== Tažení dolů od horní hrany otevře hledání =====
-  var y0 = null;
+  var tah = null;
+
   document.addEventListener('touchstart', function (e) {
-    y0 = e.touches[0].clientY < 90 ? e.touches[0].clientY : null;
-  }, { passive: true });
-  document.addEventListener('touchend', function (e) {
-    if (y0 === null) return;
-    var dy = e.changedTouches[0].clientY - y0;
-    y0 = null;
-    if (dy > 70 && aktualni !== 'hledani') jdi('hledani');
+    var y = e.touches[0].clientY;
+    if (plocha && plocha.classList.contains('on')) tah = { y0: y, druh: 'plocha' };
+    else if (y < 90 && aktualni !== 'hledani') tah = { y0: y, druh: 'hledani' };
+    else tah = null;
   }, { passive: true });
 
-  // ===== Skin =====
-  var ulozeny = null;
-  try { ulozeny = localStorage.getItem('etalon-skin'); } catch (e) {}
-  function nastavSkin(s) {
+  document.addEventListener('touchmove', function (e) {
+    if (!tah || tah.druh !== 'plocha') return;
+    var dy = e.touches[0].clientY - tah.y0;
+    if (dy > 0) plocha.style.transform = 'translate3d(0,' + dy + 'px,0)';
+  }, { passive: true });
+
+  document.addEventListener('touchend', function (e) {
+    if (!tah) return;
+    var dy = e.changedTouches[0].clientY - tah.y0;
+    var druh = tah.druh;
+    tah = null;
+    if (druh === 'hledani' && dy > 70) { Z.cvak('mechanika'); jdi('hledani'); }
+    if (druh === 'plocha') {
+      plocha.style.transform = '';
+      if (dy > 90) { Z.cvak('guma'); zavriPlochu(); }
+    }
+  }, { passive: true });
+
+  // Klávesnice, kvůli zkoušení na stole. Na telefonu se neuplatní.
+  document.addEventListener('keydown', function (e) {
+    if (e.target.matches('input, textarea, select')) return;
+    if (e.key === 'Escape') { if (plocha && plocha.classList.contains('on')) zavriPlochu(); else zpet(); }
+    if (e.key === 'ArrowRight') skoc(1);
+    if (e.key === 'ArrowLeft') skoc(-1);
+    if (e.key === '/') { e.preventDefault(); jdi('hledani'); }
+  });
+
+  // ============================================================
+  // SKIN A REŽIMY
+  // ============================================================
+
+  function skin(s) {
     document.body.classList.remove('skin-den', 'skin-noc');
     document.body.classList.add(s);
-    try { localStorage.setItem('etalon-skin', s); } catch (e) {}
+    D.nastav('skin', s);
     var m = document.querySelector('meta[name="theme-color"]:not([media])');
     if (m) m.setAttribute('content', s === 'skin-noc' ? '#0b0b0b' : '#ececec');
   }
-  if (ulozeny) {
-    nastavSkin(ulozeny);
-  } else {
-    var tma = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    nastavSkin(tma ? 'skin-noc' : 'skin-den');
+
+  function nastavRezimy() {
+    var n = D.db.nastaveni;
+    document.body.classList.remove('skin-den', 'skin-noc');
+    if (n.skin === 'skin-den' || n.skin === 'skin-noc') {
+      document.body.classList.add(n.skin);
+    } else {
+      var tma = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.body.classList.add(tma ? 'skin-noc' : 'skin-den');
+    }
+    document.body.classList.toggle('plochy', !!n.plochy);
+    Z.nastavZvuk(n.zvuk);
+    if (n.svetlo !== false) P.svetlo(true);
   }
-  document.querySelectorAll('[data-skin]').forEach(function (p) {
-    p.addEventListener('click', function () {
-      nastavSkin(document.body.classList.contains('skin-noc') ? 'skin-den' : 'skin-noc');
-      p.classList.toggle('on');
-      p.setAttribute('aria-checked', p.classList.contains('on') ? 'true' : 'false');
-    });
+
+  // ============================================================
+  // OFFLINE
+  // Appka funguje bez signálu celá, protože data jsou v telefonu.
+  // Ven se chodí jen pro import z Fakturoidu, takže se stav sítě
+  // hlásí jen tam, kde na něm záleží.
+  // ============================================================
+
+  function siťStav() {
+    document.body.classList.toggle('offline', navigator.onLine === false);
+  }
+  window.addEventListener('online', function () { siťStav(); rekni('Síť je zpátky'); });
+  window.addEventListener('offline', function () { siťStav(); rekni('Bez signálu, data jsou v telefonu'); });
+
+  // ============================================================
+  // ZÁMEK
+  // Appka drží kompletní finanční přehled, takže se zamyká.
+  // Ve webové verzi je to krytka, ne Face ID: odemyká se stiskem
+  // medailonu, aby gesto bylo stejné jako v nativní appce.
+  // ============================================================
+
+  var zamek = document.getElementById('zamek');
+
+  function odemkni() {
+    if (!zamek) return;
+    zamek.classList.remove('on');
+    Z.cvak('mechanika');
+    P.povolNaklon();
+  }
+  if (zamek) zamek.addEventListener('click', odemkni);
+
+  // ============================================================
+  // VTEŘINOVÁ SMYČKA
+  // Jedna na celou appku.
+  // ============================================================
+
+  var bezelo = null;
+
+  setInterval(function () {
+    if (!nabehlo) return;
+    var o = O()[aktualni];
+    if (o && o.tik) {
+      try { o.tik(pohledy[aktualni]); } catch (e) {}
+    }
+    if (nahravani) {
+      var pole = pohledy.zapis.querySelector('[data-p="cas"]');
+      var v = Math.floor((Date.now() - nahravani.od) / 1000);
+      if (pole) pole.textContent = '00:' + String(v).padStart(2, '0');
+    }
+    if (bezelo !== D.db.stopky.bezi) {
+      bezelo = D.db.stopky.bezi;
+      slotyKresli();
+    }
+  }, 1000);
+
+  // ============================================================
+  // START
+  // Než doběhne úložiště, přístroj hledá signál. Je to jediný
+  // ukazatel načítání v celé appce a je to schválně ten samý,
+  // jaký má budík, když nemá co ukázat.
+  // ============================================================
+
+  var start = document.getElementById('start');
+
+  D.pripoj(function () {
+    nabehlo = true;
+    D.pri(prekresli);
+    nastavRezimy();
+    siťStav();
+    slotyKresli();
+
+    var prvni = !D.db.nastaveni.uvidel;
+    if (zamek && D.db.nastaveni.zamek && !prvni) zamek.classList.add('on');
+
+    var zacatek = (location.hash || '').replace('#', '').split(':');
+    jdi(prvni ? 'uvod' : (pohledy[zacatek[0]] ? zacatek[0] : 'panel'), zacatek[1]);
+
+    if (start) {
+      start.classList.add('pryc');
+      setTimeout(function () { start.remove(); }, 400);
+    }
   });
 
-  // ===== První spuštění =====
-  var uvod = document.getElementById('uvod');
-  var videl = null;
-  try { videl = localStorage.getItem('etalon-uvod'); } catch (e) {}
-  if (uvod && !videl) {
-    uvod.classList.add('on');
-    uvod.addEventListener('click', function () {
-      uvod.classList.remove('on');
-      try { localStorage.setItem('etalon-uvod', '1'); } catch (e) {}
-    });
-  }
-
-  // ===== Start =====
-  var zacatek = (location.hash || '').replace('#', '');
-  jdi(pohledy[zacatek] ? zacatek : 'panel');
-
   window.addEventListener('popstate', function () {
-    var h = (location.hash || '').replace('#', '');
-    if (pohledy[h] && h !== aktualni) jdi(h, true);
+    var h = (location.hash || '').replace('#', '').split(':');
+    if (pohledy[h[0]] && h[0] !== aktualni) jdi(h[0], h[1], true);
   });
 
   if ('serviceWorker' in navigator) {
@@ -2304,6 +4411,23 @@ body.app {
       navigator.serviceWorker.register('/sw.js').catch(function () {});
     });
   }
+
+  window.Etalon.app = {
+    jdi: jdi,
+    zpet: zpet,
+    rekni: rekni,
+    dialog: dialog,
+    vyber: vyber,
+    plachta: plachta,
+    zavriPlochu: zavriPlochu,
+    skin: skin,
+    nastavRezimy: nastavRezimy,
+    prekresli: prekresli,
+    odemkni: odemkni,
+    get arg() { return arg; },
+    get aktualni() { return aktualni; },
+    pocetObrazovek: function () { return Object.keys(pohledy).length; }
+  };
 })();
 
 </script>

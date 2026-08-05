@@ -1,8 +1,8 @@
 /* ============================================================
    Etalon jako web appka.
-   Přebírá celý systém z etalon.css a jen ho posadí na skutečný displej:
-   místo rámečku telefonu je celá plocha okna, místo falešného stavového
-   řádku bezpečné zóny iOS.
+   Přebírá celý systém z etalon.css a pohyb z pohyb.css a jen je posadí
+   na skutečný displej: místo rámečku telefonu je celá plocha okna,
+   místo falešného stavového řádku bezpečné zóny iOS.
    ============================================================ */
 
 html, body {
@@ -16,13 +16,12 @@ body.app {
   user-select: none;
   -webkit-user-select: none;
 }
+/* Do polí se píše, takže v nich výběr textu zůstává. */
+body.app input,
+body.app textarea { user-select: text; -webkit-user-select: text; }
 
 /* Jedna obrazovka přes celé okno. Přepíná se třídou on. */
-.view {
-  position: fixed;
-  inset: 0;
-  display: none;
-}
+.view { position: fixed; inset: 0; display: none; }
 .view.on { display: block; }
 
 /* Obrazovka už není v telefonu, takže bez rohů a s bezpečnými zónami. */
@@ -42,31 +41,81 @@ body.app {
 }
 .app .stage::-webkit-scrollbar { display: none; }
 
-/* Příchod obrazovky. Krátký, s hmotou, nic neproblikává. */
-@keyframes prichod {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes prichod-zpet {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: none; }
-}
-.view.on > .screen { animation: prichod 0.26s var(--ease); }
-.view.on.zpet > .screen { animation: prichod-zpet 0.26s var(--ease); }
-@media (prefers-reduced-motion: reduce) {
-  .view.on > .screen { animation: none; }
-}
+/* Vzduch nad lištou, který nezávisí na datech. V galerii je obsah pevný
+   a rozestupy ho udrží nad lištou samy, v appce ale seznam roste podle
+   toho, kolik mám zakázek. Bez tohohle by při dvaceti klientech medailon
+   dosedl na poslední řádek. */
+.app .stage::after { content: ""; display: block; flex: none; height: 24px; }
+
+/* Příchod obrazovky. Klíčové snímky jsou v pohyb.css. */
+.view.on > .screen { animation: prichod var(--t-prichod, 0.34s) var(--ease); }
+.view.on.zpet > .screen { animation: prichod-zpet var(--t-prichod, 0.34s) var(--ease); }
 
 /* Všechno, co někam vede, reaguje na dotek stejně. */
-[data-go], [data-back] { cursor: pointer; }
-[data-go]:active, [data-back]:active { opacity: 0.55; }
-.list > .row[data-go], .item[data-go] { margin: 0 -10px; padding-left: 10px; padding-right: 10px; }
+[data-go], [data-back], [data-akce] { cursor: pointer; }
+.list > .row[data-go], .item[data-go],
+.list > .row[data-akce], .item[data-akce] {
+  margin: 0 -10px;
+  padding-left: 10px;
+  padding-right: 10px;
+}
 
 /* ============================================================
-   REJSTŘÍK. Není to obrazovka appky, je to rozcestník náhledu,
-   aby šlo doklikat i na to, co ještě nikam nevede.
+   STAVY
+   Podle 07-dodelani.md má být stavů zhruba dvakrát tolik co obrazovek.
+   Tohle jsou ty, které nese rám appky, ne jednotlivé moduly:
+   načítání, chyba, offline a prázdno.
    ============================================================ */
-.rejstrik .list > .row { padding: 13px 0; }
+
+/* Načítání. Než doběhne úložiště. Značka dýchá, nic neproblikává. */
+.start {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, var(--panel-a), var(--panel-b));
+  transition: opacity 0.36s var(--ease);
+}
+.start.pryc { opacity: 0; pointer-events: none; }
+.start .znak {
+  width: 44px;
+  height: 44px;
+  background: var(--ink);
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+  animation: dychani 1.8s ease-in-out infinite;
+}
+
+/* Rozbitá obrazovka. Modul spadl, ale appka stojí dál. Radši prázdná
+   deska s větou než bílá stránka. */
+.view.rozbite .stage > *:not(.lbl) { opacity: 0.25; }
+.view.rozbite .stage::before {
+  content: "Tohle se nepovedlo vykreslit. Zkus jinou obrazovku.";
+  display: block;
+  margin-top: var(--s3);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+/* Prázdno je stav, ne chyba. Používá se všude, kde seznam nemá řádky. */
+.prazdno {
+  margin-top: var(--s3);
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.prazdno b { display: block; color: var(--ink); font-weight: 500; margin-bottom: 4px; }
+
+/* Offline. Hlásí se jen tam, kde na síti záleží, tedy u importu. */
+.jen-offline { display: none; }
+body.offline .jen-offline { display: block; }
+body.offline .jen-online { opacity: 0.35; pointer-events: none; }
+
+/* ============================================================
+   REJSTŘÍK. Není to obrazovka appky, je to rozcestník náhledu.
+   ============================================================ */
+.rejstrik .list > .row { padding: 12px 0; }
 .rejstrik .cislo {
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
@@ -75,7 +124,7 @@ body.app {
 }
 
 /* ============================================================
-   HLÁŠKA. Modul, který zatím není nakreslený.
+   HLÁŠKA. Krátká zpráva o tom, co appka právě udělala.
    ============================================================ */
 .hlaska {
   position: fixed;
@@ -92,28 +141,45 @@ body.app {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s var(--ease);
+  max-width: calc(100vw - 40px);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.hlaska.on { opacity: 1; }
+.hlaska.on { opacity: 1; animation: hlaska-ven 0.24s var(--ease); }
 
 /* ============================================================
-   PRVNÍ SPUŠTĚNÍ. Jednou ukáže, jak se to ovládá, pak už nikdy.
+   VYSOUVACÍ PLOCHA. Místo systémového dialogu, protože ten by
+   do přístroje nepatřil. Vyjede zespodu, tažením dolů zajede.
    ============================================================ */
-.uvod {
+.plocha {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 45;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+.plocha .stage {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(var(--pad-t) + env(safe-area-inset-top)) var(--pad-x) 0;
+  overflow-y: auto;
+}
+
+/* ============================================================
+   ZÁMEK. Appka drží kompletní finanční přehled, takže se zamyká.
+   Odemyká se stiskem medailonu, stejným gestem jako všechno ostatní.
+   ============================================================ */
+.zamek {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
   display: none;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
-  padding: 0 34px calc(150px + env(safe-area-inset-bottom));
+  gap: var(--s4);
   background: linear-gradient(145deg, var(--panel-a), var(--panel-b));
 }
-.uvod.on { display: flex; }
-.uvod .znak {
-  width: 40px;
-  height: 40px;
-  background: var(--ink);
-  -webkit-mask: var(--logo) center / contain no-repeat;
-  mask: var(--logo) center / contain no-repeat;
-}
+.zamek.on { display: flex; }
+.zamek .lbl { text-align: center; }

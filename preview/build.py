@@ -16,6 +16,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PREVIEW = ROOT / "preview"
 SCREENS = PREVIEW / "screens"
 
+SESTAVENI = "100"
+
 # ============================================================
 # SPOLEČNÉ
 # ============================================================
@@ -30,6 +32,7 @@ DEFS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true"
 
 # Pořadí obrazovek. Klíč souboru, jméno pohledu v appce, popisek.
 OBRAZOVKY = [
+    ("21-uvod", "uvod", "První spuštění"),
     ("01-panel", "panel", "Panel"),
     ("03-tyden", "tyden", "Týdenní pohled"),
     ("02-nabidka", "nabidka", "Hlavní nabídka"),
@@ -39,9 +42,16 @@ OBRAZOVKY = [
     ("07-stopky", "stopky", "Stopky"),
     ("08-vykaz", "vykaz", "Výkaz hodin"),
     ("09-kasa", "kasa", "Kasa, měsíc"),
+    ("14-kasa-rok", "kasa-rok", "Kasa, rok a předpověď"),
+    ("15-faktura", "faktura", "Podklad k faktuře"),
     ("10-zapis", "zapis", "Zápis, nahrávání"),
     ("11-hromadka", "hromadka", "Nezařazené"),
     ("12-hledani", "hledani", "Hledání"),
+    ("17-klienti", "klienti", "Kartotéka"),
+    ("18-klient", "klient", "Detail klienta"),
+    ("19-nabidky", "nabidky", "Nabídky"),
+    ("20-sliby", "sliby", "Sliby"),
+    ("22-data", "data", "Data a záloha"),
     ("13-nastaveni", "nastaveni", "Nastavení"),
 ]
 
@@ -50,15 +60,21 @@ SEKCE = [
     ("Denní provoz", "Kam se dívám každý den. Panel odpoví na otázku jak na tom jsem, "
                      "nabídka je pod medailonem.",
      ["01-panel", "03-tyden", "02-nabidka"]),
-    ("Zakázky", "Rozdělaná práce. Fáze, termíny a jedna věta o tom, co je další krok.",
-     ["04-zakazky", "05-zakazka", "06-nova-zakazka"]),
-    ("Čas a peníze", "Měření času a přehled o penězích. Tady má každá obrazovka "
-                     "právě jeden přístroj.",
-     ["07-stopky", "08-vykaz", "09-kasa"]),
-    ("Zápis", "Nejpoužívanější věc v celé appce a hromádka, která z ní vzniká.",
-     ["10-zapis", "11-hromadka"]),
-    ("Zbytek", "Hledání pod tažením od horní hrany a nastavení.",
-     ["12-hledani", "13-nastaveni"]),
+    ("Čas", "Etapa jedna z 07-dodelani.md. Zakázka se založí, čas se změří "
+            "a zapíše, výkaz ho sečte.",
+     ["04-zakazky", "05-zakazka", "06-nova-zakazka", "07-stopky", "08-vykaz"]),
+    ("Peníze", "Etapa dvě. Kasa se počítá z plateb a hodin, limit DPH hlídá "
+               "kalendářní rok a podklad k faktuře z toho vypadne.",
+     ["09-kasa", "14-kasa-rok", "15-faktura"]),
+    ("Zápis", "Etapa tři. Nejpoužívanější věc v celé appce, hromádka, která "
+              "z ní vzniká, a hledání přes všechno.",
+     ["10-zapis", "11-hromadka", "12-hledani"]),
+    ("Obchod", "Etapa čtyři. Kdo to je, co jsem slíbil a která nabídka leží "
+               "bez odpovědi.",
+     ["17-klienti", "18-klient", "19-nabidky", "20-sliby"]),
+    ("Rám", "První spuštění, záloha dat a nastavení. Tohle není modul, "
+            "je to rám kolem všeho ostatního.",
+     ["21-uvod", "22-data", "13-nastaveni"]),
 ]
 
 POPISKY = {stem: nazev for stem, _, nazev in OBRAZOVKY}
@@ -70,117 +86,64 @@ def nacti(stem: str) -> str:
 
 
 # ============================================================
-# APPKA: propojení obrazovek
+# APPKA
+#
+# Fragmenty se tímhle skriptem needitují. Navigace je přímo v nich jako
+# data-go, protože je to součást obrazovky, ne něco, co se na ni při
+# skládání přilepí regulárním výrazem. Skript dělá jen dvě věci:
+#   * pro appku vyhodí falešný výřez a stavový řádek, ty patří do rámečku
+#     telefonu v galerii, ne na skutečný displej,
+#   * rozbalí <div class="dock"></div> na celou lištu, aby se čtyři sloty
+#     a medailon nemusely opisovat do každé obrazovky zvlášť.
 # ============================================================
 
-# Sloty v liště, zleva doprava.
-SLOTY = ["zakazky", "stopky", "kasa", "hromadka"]
+# Výchozí obsazení lišty, zleva doprava. V appce ho přepíše app.js podle
+# nastavení, tohle je start a zároveň to, co vidí galerie.
+SLOTY = [
+    ("zakazky", "Zakázky", '<path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/>'),
+    ("stopky", "Čas", '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'),
+    ("kasa", "Kasa", '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/>'),
+    ("hromadka", "Zápis",
+     '<rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/>'),
+]
 
-# Moduly v hlavní nabídce podle popisku.
-MODULY = {
-    "Zakázky": "zakazky",
-    "Stopky": "stopky",
-    "Kasa": "kasa",
-    "Diktafon": "hromadka",
-    "Nastavení": "nastaveni",
-}
 
-# Cílené propojení uvnitř jednotlivých obrazovek.
-SPOJE = {
-    "01-panel": [
-        ('<span class="lbl mt3">Pondělí',
-         '<span class="lbl mt3" data-go="tyden">Pondělí'),
-        ('<div class="pair mt4">\n        <span class="lbl">Tento měsíc</span>',
-         '<div class="pair mt4" data-go="kasa">\n        <span class="lbl">Tento měsíc</span>'),
-        ('<div class="hstack mt4">\n        <i class="lamp"></i>',
-         '<div class="hstack mt4" data-go="zakazky">\n        <i class="lamp"></i>'),
-    ],
-    "04-zakazky": [
-        ('<div class="item">', '<div class="item" data-go="zakazka">'),
-        ('<div class="head-line mt3">', '<div class="head-line mt3" data-go="nova">'),
-    ],
-    "07-stopky": [
-        ('<div class="txt muted center mt2">38,5 z 60 hodin',
-         '<div class="txt muted center mt2" data-go="vykaz">38,5 z 60 hodin'),
-    ],
-    "12-hledani": [('<div class="item">', '<div class="item" data-go="zakazka">')],
-    "13-nastaveni": [
-        ('<span class="v">Podle systému</span>',
-         '<button class="lever" data-skin role="switch" aria-checked="false" '
-         'aria-label="Tmavý skin"></button>'),
-        ('<span class="lbl mt5">Etalon 1.0, sestavení 84</span>',
-         '<div class="pair mt4">\n          <span class="lbl">Náhled</span>\n'
-         '          <div class="list tight">\n'
-         '            <div class="row" data-go="rejstrik">\n'
-         '              <span class="k">Všechny obrazovky</span>\n'
-         '              <span class="v muted">13</span>\n'
-         '            </div>\n          </div>\n        </div>\n\n'
-         '        <span class="lbl mt5">Etalon 1.0, sestavení 84</span>'),
-    ],
-}
+def slot(kam, jmeno, ikona, aktivni, prochozi):
+    tridy = "slot on" if kam == aktivni else "slot"
+    atr = ' data-go="%s"' % kam if prochozi else ""
+    aria = ' aria-current="page"' if kam == aktivni else ""
+    return ('<button%s class="%s"%s>'
+            '<svg width="20" height="20" viewBox="0 0 24 24">%s</svg>'
+            '<span class="nm">%s</span></button>' % (atr, tridy, aria, ikona, jmeno))
 
-# Tlačítka, která někam vedou. Hledá se podle textu uvnitř.
-TLACITKA = {
-    "06-nova-zakazka": {"Založit": "zakazky"},
-    "07-stopky": {"Stop": "panel"},
-    "08-vykaz": {"Podklad k faktuře": "kasa"},
-    "09-kasa": {"Fakturovat": "vykaz"},
-    "11-hromadka": {"Potvrdit vše": "panel", "Projít po jednom": "zakazka"},
-}
+
+def dock(aktivni: str, prochozi: bool) -> str:
+    kusy = [slot(k, j, i, aktivni, prochozi) for k, j, i in SLOTY]
+    medailon = ('<button%s class="medallion" aria-label="Hlavní nabídka">'
+                '<i class="ring"></i><i class="face"><i class="logo"></i></i>'
+                '</button>' % (' data-medailon' if prochozi else ''))
+    return ('<div class="dock"%s>\n'
+            '      <i class="dock-rule"></i>\n'
+            '      <div class="slots">\n        %s\n        <span class="hole"></span>\n'
+            '        %s\n      </div>\n'
+            '      <i class="well-round"></i>\n      %s\n    </div>'
+            % (' data-slot="%s"' % aktivni if aktivni else "",
+               "\n        ".join(kusy[:2]), "\n        ".join(kusy[2:]), medailon))
+
+
+def rozbal_listu(frag: str, prochozi: bool) -> str:
+    """Nahradí <div class="dock" data-slot="x"></div> celou lištou."""
+    def nahrad(m):
+        return dock(m.group(1) or "", prochozi)
+    return re.sub(r'<div class="dock"(?:\s+data-slot="([a-z-]+)")?\s*></div>',
+                  nahrad, frag)
 
 
 def propoj(stem: str, frag: str) -> str:
-    """Z fragmentu galerie udělá průchozí obrazovku appky."""
-    t = frag
-
-    # Falešný stavový řádek a výřez patří do rámečku telefonu, ne na displej.
-    t = t.replace('<i class="notch"></i>\n', "")
+    """Z fragmentu galerie udělá obrazovku appky."""
+    t = frag.replace('<i class="notch"></i>\n', "")
     t = re.sub(r'\s*<div class="statusbar">.*?</div>\s*\n', "\n", t, flags=re.S)
-
-    # Sloty v liště, zleva doprava.
-    poradi = iter(SLOTY)
-
-    def slot(m):
-        try:
-            kam = next(poradi)
-        except StopIteration:
-            return m.group(0)
-        return '<button data-go="%s" class="slot' % kam
-    t = re.sub(r'<button class="slot', slot, t)
-
-    # Medailon: stisk nabídka, podržení zápis. V nabídce vede zpátky na panel.
-    kam = "panel" if stem == "02-nabidka" else "nabidka"
-    t = t.replace('<button class="medallion',
-                  '<button data-go="%s" data-hold="zapis" class="medallion' % kam)
-
-    # Šipka zpět.
-    t = t.replace('<button class="back', '<button data-back="1" class="back')
-
-    # Moduly v nabídce.
-    if stem == "02-nabidka":
-        def modul(m):
-            vnitrek = m.group(1)
-            popis = re.search(r'<span class="lbl">([^<]+)</span>', vnitrek)
-            jmeno = popis.group(1).strip() if popis else ""
-            cil = MODULY.get(jmeno)
-            atr = ('data-go="%s"' % cil) if cil else \
-                  ('data-go="zatim-ne" data-nazev="%s"' % jmeno)
-            return '<button %s class="mod">%s</button>' % (atr, vnitrek)
-        t = re.sub(r'<button class="mod">(.*?)</button>', modul, t, flags=re.S)
-
-    # Celá obrazovka zápisu je jedno velké tlačítko, puštění uloží.
-    if stem == "10-zapis":
-        t = t.replace('<div class="stage">', '<div class="stage" data-go="hromadka">')
-
-    for hledej, nahrad in SPOJE.get(stem, []):
-        if hledej in t:
-            t = t.replace(hledej, nahrad)
-
-    for popis, cil in TLACITKA.get(stem, {}).items():
-        t = re.sub(r'(<button class="pill[^"]*")(>\s*' + re.escape(popis) + r')',
-                   r'\1 data-go="' + cil + r'"\2', t)
-
-    return t
+    return rozbal_listu(t, True)
 
 
 def vyrez_obrazovku(frag: str):
@@ -220,17 +183,17 @@ REJSTRIK = """<div class="screen rejstrik">
   </div>
 </div>"""
 
-UVOD = """<div class="uvod" id="uvod">
-  <i class="znak"></i>
-  <div class="title mt4">Etalon</div>
-  <div class="list mt4">
-    <div class="row"><span class="k">Medailon</span><span class="v">nabídka</span></div>
-    <div class="row"><span class="k">Podržet medailon</span><span class="v">zápis</span></div>
-    <div class="row"><span class="k">Tažení od horní hrany</span><span class="v">hledání</span></div>
-    <div class="row"><span class="k">Datum na panelu</span><span class="v">týden</span></div>
-  </div>
-  <span class="lbl mt5">Ťukni kamkoli. Tohle se ukáže jen jednou.</span>
+PLOCHA = """<div class="sheet plocha" id="plocha"></div>"""
+
+ZAMEK = """<div class="zamek" id="zamek">
+  <button class="medallion static" aria-label="Odemknout">
+    <i class="ring"></i><i class="face"><i class="logo"></i></i>
+  </button>
+  <span class="lbl">Ťukni na medailon</span>
 </div>"""
+
+# Než doběhne úložiště. Jediný ukazatel načítání v celé appce.
+START = """<div class="start" id="start"><i class="znak"></i></div>"""
 
 
 def sestav_appku(css: str) -> str:
@@ -253,8 +216,18 @@ def sestav_appku(css: str) -> str:
     pohledy.append('<div class="view" data-view="rejstrik" data-nazev="Rejstřík">\n%s\n</div>'
                    % (REJSTRIK % radky))
 
-    app_css = (PREVIEW / "app.css").read_text(encoding="utf-8")
-    app_js = (PREVIEW / "app.js").read_text(encoding="utf-8")
+    def cti(jmeno):
+        c = PREVIEW / jmeno
+        return c.read_text(encoding="utf-8") if c.exists() else ""
+
+    # Pořadí je závazné: data jsou smlouva, pohyb a zvuk jsou nářadí,
+    # moduly kreslí obrazovky a app.js je rám, který to spustí.
+    moduly = sorted((PREVIEW / "moduly").glob("*.js")) if (PREVIEW / "moduly").exists() else []
+    skripty = "\n".join(
+        [cti(j) for j in ("data.js", "zvuk.js", "pohyb.js", "qr.js")] +
+        [m.read_text(encoding="utf-8") for m in moduly] +
+        [cti("app.js")]
+    )
 
     return """<!doctype html>
 <html lang="cs">
@@ -278,20 +251,25 @@ def sestav_appku(css: str) -> str:
 %s
 %s
 %s
+%s
 </style>
 </head>
 <body class="app skin-den">
 %s
 %s
-%s
 <div class="hlaska" id="hlaska"></div>
 %s
+%s
+%s
 <script>
+window.Etalon = window.Etalon || {};
+window.Etalon.sestaveni = "%s";
 %s
 </script>
 </body>
 </html>
-""" % (css, app_css, "\n".join(styly), DEFS, "\n\n".join(pohledy), UVOD, "", app_js)
+""" % (css, cti("pohyb.css"), cti("app.css"), "\n".join(styly),
+       DEFS, "\n\n".join(pohledy), PLOCHA, ZAMEK, START, SESTAVENI, skripty)
 
 
 # ============================================================
@@ -317,6 +295,10 @@ GALERIE_CSS = """
 .sect > .line { height: 1px; max-width: 120px; margin: 44px auto 0;
   background: var(--rule-d); box-shadow: 0 1px 0 var(--rule-l); }
 .phones { display: flex; flex-wrap: wrap; gap: 60px 54px; justify-content: center; margin-top: 60px; }
+/* Rámeček má skutečnou velikost zařízení. Galerie ho zmenší, aby se jich
+   vedle sebe vešlo víc, geometrie uvnitř zůstane taková, jaká bude. */
+.ram { width: 320px; height: 674px; }
+.ram .phone { transform: scale(0.78); transform-origin: top left; }
 .slot-cap { text-align: center; margin-top: 22px; font-size: 9.5px; letter-spacing: 0.22em;
   text-transform: uppercase; color: var(--ink-3); text-shadow: var(--engrave); }
 .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: 56px 40px; margin-top: 60px; }
@@ -455,8 +437,9 @@ def sestav_galerii(css: str) -> str:
         for stem in polozky:
             frag = nacti(stem)
             if frag:
-                telo.append('<div class="phone-slot">\n%s\n<p class="slot-cap">%s</p>\n</div>'
-                            % (frag, POPISKY.get(stem, stem)))
+                telo.append('<div class="phone-slot">\n<div class="ram">%s</div>\n'
+                            '<p class="slot-cap">%s</p>\n</div>'
+                            % (rozbal_listu(frag, False), POPISKY.get(stem, stem)))
         if telo:
             kusy.append('<section class="sect">\n<h2>%s</h2>\n<p class="sub">%s</p>\n'
                         '<div class="line"></div>\n<div class="phones">\n%s\n</div>\n</section>'
@@ -477,6 +460,7 @@ def sestav_galerii(css: str) -> str:
 <meta name="robots" content="noindex">
 <style>
 /* Složeno skriptem preview/build.py. Needituj tenhle soubor, uprav zdroje. */
+%s
 %s
 %s
 </style>
@@ -502,6 +486,12 @@ def sestav_galerii(css: str) -> str:
   <div class="note">%s</div>
 </div>
 <script>
+  document.addEventListener('click', function (e) {
+    var u = e.target.closest('.drawer > .uchop');
+    if (u) u.parentNode.classList.toggle('ven');
+    var v = e.target.closest('.krytka .viko');
+    if (v) v.closest('.krytka').classList.add('odklopena');
+  });
   var lever = document.getElementById('skin');
   lever.addEventListener('click', function () {
     lever.classList.toggle('on');
@@ -511,7 +501,9 @@ def sestav_galerii(css: str) -> str:
 </script>
 </body>
 </html>
-""" % (css, GALERIE_CSS, DEFS, "\n\n".join(kusy), POZNAMKY)
+""" % (css, (PREVIEW / "pohyb.css").read_text(encoding="utf-8")
+       if (PREVIEW / "pohyb.css").exists() else "",
+       GALERIE_CSS, DEFS, "\n\n".join(kusy), POZNAMKY)
 
 
 # ============================================================
@@ -533,6 +525,11 @@ def main() -> int:
     if chybi:
         print("chybí fragmenty: %s" % ", ".join(chybi))
 
+    navic = sorted(p.stem for p in SCREENS.glob("*.html")
+                   if p.stem not in {s for s, _, _ in OBRAZOVKY})
+    if navic:
+        print("fragmenty mimo pořadí: %s" % ", ".join(navic))
+
     zakazane = [chr(c) for c in (0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2015, 0x2212)]
     for jmeno, obsah in (("appka", app), ("galerie", galerie)):
         p = [c for c in zakazane if c in obsah]
@@ -543,4 +540,10 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # Jeden rozbalený fragment na výstup, pro preview/dev.js. Lišta se
+    # skládá jen tady, aby nebyla ve dvou souborech dvakrát.
+    if len(sys.argv) > 2 and sys.argv[1] == "--fragment":
+        sys.stdout.write(rozbal_listu(
+            pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"), False))
+        sys.exit(0)
     sys.exit(main())
