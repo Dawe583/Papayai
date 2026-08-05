@@ -22,7 +22,11 @@ SCREENS = PREVIEW / "screens"
 
 DEFS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="dialGrad" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" class="grad-a"/><stop offset="1" class="grad-b"/></linearGradient></defs></svg>"""
+<stop offset="0" class="grad-a"/><stop offset="1" class="grad-b"/></linearGradient>
+<linearGradient id="glassBand" x1="0" y1="0.08" x2="1" y2="0.62">
+<stop offset="0" class="gb-0"/><stop offset="0.5" class="gb-1"/><stop offset="1" class="gb-2"/></linearGradient>
+<linearGradient id="glassLift" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" class="gl-0"/><stop offset="1" class="gl-1"/></linearGradient></defs></svg>"""
 
 # Pořadí obrazovek. Klíč souboru, jméno pohledu v appce, popisek.
 OBRAZOVKY = [
@@ -96,8 +100,8 @@ SPOJE = {
         ('<div class="head-line mt3">', '<div class="head-line mt3" data-go="nova">'),
     ],
     "07-stopky": [
-        ('<div class="txt muted center mt2">1 200 Kč/h',
-         '<div class="txt muted center mt2" data-go="vykaz">1 200 Kč/h'),
+        ('<div class="txt muted center mt2">38,5 z 60 hodin',
+         '<div class="txt muted center mt2" data-go="vykaz">38,5 z 60 hodin'),
     ],
     "12-hledani": [('<div class="item">', '<div class="item" data-go="zakazka">')],
     "13-nastaveni": [
@@ -118,7 +122,7 @@ SPOJE = {
 # Tlačítka, která někam vedou. Hledá se podle textu uvnitř.
 TLACITKA = {
     "06-nova-zakazka": {"Založit": "zakazky"},
-    "07-stopky": {"Stop": "panel", "Přepnout": "zakazky"},
+    "07-stopky": {"Stop": "panel"},
     "08-vykaz": {"Podklad k faktuře": "kasa"},
     "09-kasa": {"Fakturovat": "vykaz"},
     "11-hromadka": {"Potvrdit vše": "panel", "Projít po jednom": "zakazka"},
@@ -383,7 +387,7 @@ GALERIE = """
       <path class="dial-tick major" d="M6 39 L11 38" fill="none"/>
       <path class="dial-tick" d="M32 12 L32 17" fill="none"/>
       <path class="dial-tick major" d="M58 39 L53 38" fill="none"/>
-      <line class="dial-hand" x1="32" y1="39" x2="47" y2="26"/>
+      <path class="dial-hand" transform="rotate(49 32 39)" d="M32 14.6 L32.85 39 L31.15 39 Z"/>
       <circle class="dial-pin" cx="32" cy="39" r="3"/>
       <path class="dial-glass" d="M2 40a30 30 0 0 1 44-26 34 34 0 0 0-30 26z"/>
     </svg>

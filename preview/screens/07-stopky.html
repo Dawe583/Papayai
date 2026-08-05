@@ -1,16 +1,19 @@
 <!-- Stopky. Běžící měření času nad zakázkou.
      Jediný vystouplý předmět je ciferník, zbytek je rytina a vzduch.
-     Tlačítka proto leží naplocho na panelu, nezvedají se z něj.
+     Tlačítko proto leží naplocho na panelu, nezvedá se z něj.
      Nahoře stojí popisek modulu ve stejné výšce jako na ostatních obrazovkách.
-     Dvojice tlačítek stojí vedle sebe, oba popisky jsou krátké a vejdou se. -->
+     Zbylo jediné tlačítko, Stop, a stojí na stejném místě jako plné tlačítko
+     na Nové zakázce, Výkazu a Hromádce. Přepnutí na jinou zakázku dělá slot
+     Zakázky v liště, druhé tlačítko na totéž bylo navíc.
+     Galochrom je za pevnou cenu, takže se čas počítá, ale nefakturuje.
+     Řádek pod časem proto drží hodiny proti odhadu, ne peníze. Běžící měření
+     se do výkazu zapíše až po stisku Stop, proto je tam stejných 38,5 jako
+     v detailu zakázky. -->
 <style>
-  /* Vystředění předmětu a řádku tlačítek, systém má .center jen pro text. */
-  .s-stopky .mid { display: flex; justify-content: center; gap: var(--s3); }
-  /* Ghost nemá plochu, tak nepotřebuje ani odsazení. Stejné pravidlo jako
-     na Hromádce. Bez něj se dvojice tlačítek opticky vysune doprava. */
-  .s-stopky .pill.ghost { padding-left: 0; padding-right: 0; }
-  /* Ciferník o kousek menší než .instrument, aby vedle něj zbylo místo
-     na vzduch i na dvojici tlačítek. */
+  /* Vystředění předmětu, systém má .center jen pro text. */
+  .s-stopky .mid { display: flex; justify-content: center; }
+  /* Ciferník o kousek menší než .instrument, aby nad lištou zbylo místo
+     na vzduch i na tlačítko. */
   .s-stopky .instrument { width: 158px; height: 158px; }
   /* Přístrojem obrazovky je ciferník, tak se tlačítko nesmí zvedat taky.
      Plná plocha zůstává, jen se z panelu nevystupuje. */
@@ -33,6 +36,9 @@
           <svg width="122" height="122" viewBox="0 0 120 120" aria-hidden="true">
             <circle class="dial-face" cx="60" cy="60" r="54"/>
 
+            <!-- Minutový věnec, šedesát rysek z jedné přerušované kružnice. -->
+            <circle class="dial-minute" cx="60" cy="60" r="51.5"/>
+
             <line class="dial-tick major" x1="60" y1="11" x2="60" y2="21"/>
             <line class="dial-tick major" x1="109" y1="60" x2="99" y2="60"/>
             <line class="dial-tick major" x1="60" y1="109" x2="60" y2="99"/>
@@ -47,9 +53,15 @@
             <line class="dial-tick" x1="17.6" y1="35.5" x2="22.8" y2="38.5"/>
             <line class="dial-tick" x1="35.5" y1="17.6" x2="38.5" y2="22.8"/>
 
-            <line class="dial-hand" x1="60" y1="60" x2="82.7" y2="34.7"/>
+            <!-- Ručička s hrotem a protiváhou. Kreslí se svisle a natáčí se
+                 kolem čepu, takže poloha je jediné číslo. -->
+            <path class="dial-hand" transform="rotate(42 60 60)"
+                  d="M60 13.5 L61.25 60.5 L61.7 67.3 A1.7 1.7 0 0 1 58.3 67.3 L58.75 60.5 Z"/>
             <circle class="dial-pin" cx="60" cy="60" r="3.4"/>
-            <path class="dial-glass" d="M6 60A54 54 0 0 1 98.2 21.8 58 58 0 0 0 6 60Z"/>
+
+            <!-- Sklo: prosvětlení u dolní hrany a ostrý pruh přes horní část. -->
+            <path class="dial-lift" d="M6 60A54 54 0 0 0 114 60A72 72 0 0 1 6 60Z"/>
+            <path class="dial-glass" d="M6 60A54 54 0 0 1 114 60A60 60 0 0 0 6 60Z"/>
           </svg>
         </div>
       </div>
@@ -59,10 +71,9 @@
         <div class="hero sm">02:14:07</div>
       </div>
 
-      <div class="txt muted center mt2">1 200 Kč/h, zatím 2 680 Kč</div>
+      <div class="txt muted center mt2">38,5 z 60 hodin v odhadu</div>
 
-      <div class="mid mt5">
-        <button class="pill ghost">Přepnout</button>
+      <div class="center mt5">
         <button class="pill solid">Stop</button>
       </div>
 

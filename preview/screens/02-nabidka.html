@@ -1,5 +1,8 @@
-<!-- Hlavní nabídka. Vysune se po stisku medailonu, rozcestník na všech 12 modulů.
-     Není to mřížka dlaždic: jen ryté ikony a popisky, žádné plochy a žádné rámečky. -->
+<!-- Hlavní nabídka. Vysune se po stisku medailonu, rozcestník na jedenáct
+     modulů a nastavení. Panel v ní není, ten je pod ní.
+     Není to mřížka dlaždic: jen ryté ikony a popisky, žádné plochy a žádné rámečky.
+     Čekající kus práce nese jen modul, který ho opravdu má: hromádka
+     nezařazených záznamů má tři kusy, stejně jako obrazovka Nezařazené. -->
 <style>
   /* Dva sloupce rytých značek. Vzduch mezi nimi dělá mřížku, ne linky. */
   .s-nabidka .mods {
@@ -8,6 +11,8 @@
     column-gap: var(--s5);
     row-gap: var(--s3);
   }
+  /* Značka v nabídce se chová stejně jako slot v liště: je to rytina do desky,
+     ne předmět, takže se pod prstem zatlačí o bod a jen naznačí zesvětlání. */
   .s-nabidka .mod {
     border: 0;
     padding: 0;
@@ -16,9 +21,9 @@
     display: grid;
     justify-items: center;
     gap: var(--s1);
-    transition: opacity 0.16s var(--ease);
+    transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
   }
-  .s-nabidka .mod:active { opacity: 0.5; }
+  .s-nabidka .mod:active { opacity: 0.78; transform: translateY(1px); transition-duration: 0.07s; }
   .s-nabidka .mod svg { stroke: var(--ink); stroke-width: 1.5; fill: none; }
   .s-nabidka .ico { position: relative; display: block; line-height: 0; }
   /* Čekající kus práce, malé číslo u pravého horního rohu značky. */
@@ -79,6 +84,7 @@
         <button class="mod">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+            <i class="wait">3</i>
           </span>
           <span class="lbl">Diktafon</span>
         </button>

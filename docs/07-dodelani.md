@@ -116,7 +116,7 @@ U nástroje, ve kterém je evidence peněz, to není volitelné.
 
 ### 7. Nativní iOS
 
-Balíček `PonkUI` (dnes v `ios/`) je kostra sedmi souborů, nikdo ho nepřeložil.
+Balíček `EtalonUI` (dnes v `ios/`) je kostra sedmi souborů, nikdo ho nepřeložil.
 Do skutečné appky chybí obrazovky, data, widgety, Live Activity, App Intents
 a Watch. Je to samostatná etapa, ne dokončení té současné.
 
@@ -230,4 +230,31 @@ Vědomě v rozsazích, protože přesnější odhad by byl vymyšlený.
 
 Etapy 1 až 4 vyjdou zhruba na **65 až 115 hodin**. Při sazbě 1 200 Kč za hodinu
 je to 78 000 až 138 000 Kč nevyfakturovaného času, což je nejtvrdší číslo
-v celém tomhle dokumentu a patří do rozvahy v `06-penize.md`.
+v celém tomhle dokumentu.
+
+---
+
+## Co k tomu řekl průzkum
+
+Rozvaha je v `06-penize.md`, podklady o trhu v `05-vyzkum.md`. Tři věci z nich
+mění tenhle plán:
+
+1. **Produkt na prodej se nevyplatí, ale výkladní skříň ano.** Doporučená cesta
+   je osobní nástroj plus případovka, která přivádí zakázky. Jedna zakázka za
+   25 000 Kč pokryje víc než sto předplatných. Z toho plyne, že se nemá stavět
+   nic kvůli hypotetickým cizím uživatelům: žádné účty, žádné role, žádné
+   nastavení pro cizí případy.
+2. **Největší položka úspory závisí na jediné věci.** Neevidovaný čas je v
+   rozvaze nejtučnější řádek, ale spočítá se jen tehdy, když je zápis času tak
+   levný, že se dělá denně. To potvrzuje pořadí etap: čas jde první a stojí
+   a padá s tím, jak rychle se spustí měření.
+3. **Freelanceři jako hlavní bolest neuvádějí papírování, ale výkyvy příjmů.**
+   Kdyby se z toho jednou dělal produkt, těžiště nepatří k fakturaci, ale
+   k předvídatelnosti peněz, tedy k předpovědi a k tomu, co je nasmlouvané.
+   V Etalonu to dnes je jeden řádek na Kase. Je to ten nejpodceněnější kus
+   celého návrhu.
+
+Jedna věcná oprava, kterou průzkum vynutil hned: limit pro plátcovství DPH je
+**2 000 000 Kč za kalendářní rok** (od 1. 1. 2025, dřív klouzavých dvanáct
+měsíců). Druhá hranice 2 536 500 Kč znamená okamžité plátcovství. Kasa měla
+špatné číslo, je opravené.

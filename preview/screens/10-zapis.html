@@ -1,5 +1,7 @@
 <!-- Zápis, nahrávání. Jediná obrazovka bez lišty: medailon se drží prstem
-     a přístroj poslouchá. Není co ovládat, tak je skoro prázdná. -->
+     a přístroj poslouchá. Není co ovládat, tak je skoro prázdná.
+     Nic tu nevystupuje. Medailon je zamáčknutý do lůžka, průběh zvuku je rytina
+     a zbytek je typografie a vzduch. -->
 <style>
   /* Bez lišty si spodní vzduch musí plocha udělat sama. Hodnota ze škály. */
   .s-zapis .stage { padding-bottom: var(--s5); }
@@ -7,17 +9,25 @@
   /* Vystředění medailonu, systém má .center jen pro text. */
   .s-zapis .mid { display: flex; justify-content: center; }
 
-  /* Medailon se drží, takže je zamáčknutý. Stav :active snímek nezachytí,
-     proto je zapsaný natvrdo. Je to prohloubení, ne další vystouplý předmět. */
+  /* Medailon se drží prstem, takže je zamáčknutý v lůžku. Stav :active snímek
+     nezachytí, proto je zapsaný natvrdo. Hodnoty jsou opsané ze systému, včetně
+     zmenšení a stlačení čela, aby držený medailon vypadal stejně jako ten, na
+     který se právě tlačí. Je to prohloubení, ne další vystouplý předmět. */
   .s-zapis .medallion.static {
     box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi);
-    transform: translateY(2px);
+    transform: translateY(2px) scale(0.97);
+  }
+  .s-zapis .medallion.static .face {
+    box-shadow: inset 5px 5px 11px var(--sh), inset -2px -2px 5px var(--hi);
   }
 
-  /* Průběh zvuku, řada rytých svislých čárek. Bez pozadí a bez stínu.
-     Barva je systémový šedý token, ne inkoust se sníženou průhledností. */
+  /* Průběh zvuku, řada rytých svislých čárek. Bez pozadí a bez rámečku.
+     Barva je systémový šedý token, ne inkoust se sníženou průhledností.
+     Stín je stejná fyzika jako u vlasové linky, jen otočená na svislo: světlo
+     jde zleva nahoře, takže odvrácená stěna zářezu svítí vpravo. Bez toho by
+     čárky ležely na smaltu, s ním jsou do něj vyryté. */
   .s-zapis .wave { display: flex; align-items: center; justify-content: space-between; height: 30px; }
-  .s-zapis .wave i { width: 2px; height: 5px; border-radius: 1px; background: var(--ink-2); }
+  .s-zapis .wave i { width: 2px; height: 5px; border-radius: 1px; background: var(--ink-2); box-shadow: 1px 0 0 var(--rule-l); }
   .s-zapis .wave i:nth-child(2n) { height: 10px; }
   .s-zapis .wave i:nth-child(3n) { height: 18px; }
   .s-zapis .wave i:nth-child(5n) { height: 8px; }
@@ -48,7 +58,7 @@
       </div>
 
       <div class="mid push">
-        <button class="medallion static running" aria-label="Držím zápis">
+        <button class="medallion static running" aria-label="Nahrávání zápisu">
           <i class="ring"></i>
           <i class="face"><i class="logo"></i></i>
         </button>

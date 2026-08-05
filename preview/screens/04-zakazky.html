@@ -1,13 +1,10 @@
 <!-- Seznam zakázek. Modul Zakázky, tedy rozdělaná práce.
      Řádky leží přímo na panelu, dělí je jen vlasová linka. Žádná karta na položku.
-     Zápis položky je stejný jako v Hledání: číslo a klient nahoře, popis a fáze v podřádku. -->
-<style>
-  /* Hlavička obrazovky: popisek vlevo, součet vpravo. Řádek se rovná podle
-     horní hrany, ne na střed, aby popisek začínal ve stejné výšce jako
-     první řádek na ostatních obrazovkách. Číslo si vysoké účaří nebere. */
-  .s-zakazky .head-line { align-items: flex-start; }
-  .s-zakazky .head-line .num { line-height: 1; }
-</style>
+     Zápis položky je stejný jako v Hledání: číslo a klient nahoře, popis a fáze v podřádku.
+     Součet nahoře je hodnota všeho, co leží na stole, tedy i nabídky a hovory.
+     Nasmlouvaná je z toho zatím jen 023, proto ten popisek neříká nasmlouváno.
+     Zakázky bez ceny, tedy péče a poptávka, do součtu nic nepřidají.
+     Vlastní styl obrazovka nemá, hlavičku umí systém. -->
 <div class="phone">
   <div class="screen s-zakazky">
     <i class="notch"></i>
@@ -19,7 +16,7 @@
     <div class="stage">
 
       <div class="head-line mt3">
-        <span class="lbl">Nasmlouváno</span>
+        <span class="lbl">Na stole</span>
         <span class="num tab">174 000 Kč</span>
       </div>
 

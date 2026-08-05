@@ -16,9 +16,15 @@ const css = fs.readFileSync(path.join(root, 'preview/etalon.css'), 'utf8');
 const body = fs.readFileSync(path.resolve(frag), 'utf8');
 const name = path.basename(frag, '.html');
 
+// Musí sedět na DEFS v build.py, jinak se ve vývojové smyčce nekreslí sklo
+// nad ciferníkem a snímek ukazuje jiný přístroj, než co složí appka.
 const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="dialGrad" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" class="grad-a"/><stop offset="1" class="grad-b"/></linearGradient></defs></svg>`;
+<stop offset="0" class="grad-a"/><stop offset="1" class="grad-b"/></linearGradient>
+<linearGradient id="glassBand" x1="0" y1="0.08" x2="1" y2="0.62">
+<stop offset="0" class="gb-0"/><stop offset="0.5" class="gb-1"/><stop offset="1" class="gb-2"/></linearGradient>
+<linearGradient id="glassLift" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" class="gl-0"/><stop offset="1" class="gl-1"/></linearGradient></defs></svg>`;
 
 const page = `<!doctype html><html lang="cs"><head><meta charset="utf-8">
 <title>${name}</title><style>${css}

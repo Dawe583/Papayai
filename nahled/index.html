@@ -40,7 +40,7 @@
      stitchTiles drží dlaždici bez švu, takže opakování není vidět.
      Světlé i tmavé vlákno zvlášť: na světlém povrchu je vidět rýha,
      na tmavém hrana. Sílu řídí --brush-op podle skinu. */
-  --brush: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='168' height='168'><filter id='s' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.005 0.62' numOctaves='2' stitchTiles='stitch' seed='5'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.6 -0.8'/></filter><filter id='t' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.005 0.62' numOctaves='2' stitchTiles='stitch' seed='5'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.6 0.8'/></filter><rect width='168' height='168' filter='url(%23s)'/><rect width='168' height='168' filter='url(%23t)'/></svg>");
+  --brush: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='168' height='168'><filter id='s' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.004 0.45' numOctaves='3' stitchTiles='stitch' seed='5'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.6 -0.8'/></filter><filter id='t' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.004 0.45' numOctaves='3' stitchTiles='stitch' seed='5'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.6 0.8'/></filter><rect width='168' height='168' filter='url(%23s)'/><rect width='168' height='168' filter='url(%23t)'/></svg>");
 
   /* Rytmus. Mezery se berou jen odsud, nic mezi tím. */
   --s1: 8px;
@@ -71,29 +71,43 @@
   --sh: rgba(0, 0, 0, 0.28);
   --ink: #0a0a0a;
   --ink-2: #565656;
-  /* Rytý mikropopisek musí projít 4.5:1 i proti tmavšímu konci přechodu
-     panelu (#e2e2e2). Původních #8c8c8c dávalo 2.60:1, tohle dává 4.57:1. */
-  --ink-3: #646464;
+  /* Rytý mikropopisek musí projít 4.5:1 i proti nejtmavšímu skutečně
+     vykreslenému místu panelu, tedy pravému dolnímu rohu, kde se sejde
+     tmavší konec přechodu se ztmavením smaltu k okraji. Měřeno na
+     pixelech, ne na tokenech: #646464 tam dávalo 4.48:1, tohle 4.67:1. */
+  --ink-3: #606060;
   --rule-d: rgba(0, 0, 0, 0.13);
   --rule-l: rgba(255, 255, 255, 0.92);
   /* Nepopsaná dráha ukazatele. Vlasová linka na to nestačí, musí projít
      3:1 jako netextový prvek, jinak není poznat, kde ukazatel končí. */
   --track: #888888;
 
-  /* Sklo nad ciferníkem. Ostrý pruh nahoře, slabé prosvětlení dole. */
-  --glass-hi: 0.60;
-  --glass-mid: 0.17;
+  /* Sklo nad ciferníkem. Ostrý pruh nahoře, slabé prosvětlení dole.
+     Ciferník je světlý, takže pruh má málo místa zesvětlat. Nese ho
+     proto ostrá spodní hrana pruhu, ne jeho jas. */
+  --glass-hi: 0.55;
+  --glass-mid: 0.28;
   --glass-lift: 0.15;
 
-  /* Broušený kov, síla vlákna. Na světlém povrchu nese kresbu tmavá rýha. */
-  --brush-op: 0.16;
-  --sheen-hi: 0.5;
-  --sheen-lo: 0.06;
+  /* Broušený kov, síla vlákna. Na světlém povrchu nese kresbu tmavá rýha,
+     protože světlá strana je skoro bílá a nemá kam zesvětlat. */
+  --brush-op: 0.11;
+  --sheen-hi: 0.16;
+  --sheen-lo: 0.11;
+  --steel:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, var(--sheen-hi)) calc(17% + var(--tilt) * 8%),
+      rgba(255, 255, 255, 0) calc(39% + var(--tilt) * 8%),
+      rgba(0, 0, 0, 0) calc(60% + var(--tilt) * 8%),
+      rgba(0, 0, 0, var(--sheen-lo)) calc(82% + var(--tilt) * 8%),
+      rgba(0, 0, 0, 0) 100%),
+    linear-gradient(145deg, var(--surf-a), var(--surf-b));
 
   /* Smalt. Skutečná smaltovaná deska tmavne k okrajům, protože se od nich
      odráží míň světla. Musí to zůstat na hranici viditelnosti, jinak to
      ubere kontrast rytému popisku dole u lišty. */
-  --smalt: rgba(0, 0, 0, 0.032);
+  --smalt: rgba(0, 0, 0, 0.022);
 
   /* Rytina do desky: tmavá hrana nahoře, světlá dole. Světlo je vlevo
      nahoře, takže stěna zářezu odvrácená od světla je nahoře. */
@@ -113,24 +127,35 @@
   --sh: rgba(0, 0, 0, 0.85);
   --ink: #f4f4f4;
   --ink-2: #a2a2a2;
-  /* Totéž na tmavém skinu, proti světlejšímu konci přechodu (#1b1b1b).
-     Původních #6d6d6d dávalo 3.33:1, tohle dává 4.54:1. */
-  --ink-3: #838383;
+  /* Totéž na tmavém skinu, proti nejsvětlejšímu skutečnému místu panelu.
+     Token sám dával 4.54:1, jenže přes panel jde ještě zrno, které ho
+     v nejhorším bodě zesvětlí. Naměřeno 4.40:1, což je pod laťkou.
+     #878787 vrací 4.64:1. */
+  --ink-3: #878787;
   --rule-d: rgba(0, 0, 0, 0.8);
   --rule-l: rgba(255, 255, 255, 0.07);
   --track: #626262;
 
-  --glass-hi: 0.085;
-  --glass-mid: 0.028;
-  --glass-lift: 0.05;
+  --glass-hi: 0.11;
+  --glass-mid: 0.05;
+  --glass-lift: 0.06;
 
   /* Na tmavém povrchu nese kresbu naopak světlá hrana vlákna, a protože
      bílá na černé skáče v absolutních číslech víc, je síla nižší. */
-  --brush-op: 0.12;
-  --sheen-hi: 0.07;
-  --sheen-lo: 0.30;
+  --brush-op: 0.085;
+  --sheen-hi: 0.075;
+  --sheen-lo: 0.28;
+  --steel:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, var(--sheen-hi)) calc(17% + var(--tilt) * 8%),
+      rgba(255, 255, 255, 0) calc(39% + var(--tilt) * 8%),
+      rgba(0, 0, 0, 0) calc(60% + var(--tilt) * 8%),
+      rgba(0, 0, 0, var(--sheen-lo)) calc(82% + var(--tilt) * 8%),
+      rgba(0, 0, 0, 0) 100%),
+    linear-gradient(145deg, var(--surf-a), var(--surf-b));
 
-  --smalt: rgba(0, 0, 0, 0.34);
+  --smalt: rgba(0, 0, 0, 0.30);
 
   /* Stejná fyzika jako v Dni: stín nahoře, světlo dole. Neobrací se,
      obrací se jen materiál. */
@@ -143,6 +168,25 @@
 .e2 { box-shadow: -9px -9px 20px var(--hi), 11px 13px 27px var(--sh); }
 .e3 { box-shadow: -13px -13px 27px var(--hi), 16px 19px 38px var(--sh); }
 .ein { box-shadow: inset 6px 6px 14px var(--sh), inset -6px -6px 14px var(--hi); }
+
+/* Systémová nastavení. Týká se jen materiálu, který je tu nový.
+   Stavové animace (pulz kontrolky, otáčení prstence) se schválně
+   nevypínají: nesou informaci a bez druhého kanálu by se ztratila. */
+
+/* Snížení průhlednosti zploští sklo na plnou plochu. */
+@media (prefers-reduced-transparency: reduce) {
+  :root, .skin-den, .skin-noc {
+    --glass-hi: 0;
+    --glass-mid: 0;
+    --glass-lift: 0;
+  }
+}
+
+/* Snížení pohybu zmrazí náklon světla. Dnes stejně stojí na nule,
+   je to pojistka pro chvíli, kdy ho v appce rozhýbe gyroskop. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --tilt: 0; }
+}
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -196,7 +240,7 @@ body::after {
      smaltovaná deska. Je schválně na hranici viditelnosti: kdyby šlo výš,
      ubere kontrast rytým popiskům v rozích. */
   background:
-    radial-gradient(118% 86% at 50% 44%, rgba(0, 0, 0, 0) 58%, var(--smalt) 100%),
+    radial-gradient(88% 68% at 50% 44%, rgba(0, 0, 0, 0) 42%, var(--smalt) 100%),
     linear-gradient(145deg, var(--panel-a), var(--panel-b));
   padding: var(--pad-t) var(--pad-x) 14px;
   display: flex;
@@ -273,13 +317,16 @@ body::after {
   text-shadow: none;
 }
 
-/* Název obrazovky nebo věci. */
+/* Název obrazovky nebo věci. Je to štítek vyrytý do desky, stejně jako
+   hlavní číslo a mikropopisek, tak nese stejnou rytinu. Bez ní ležel jako
+   jediný serif na panelu naplocho. */
 .title {
   font-family: "Instrument Serif", "Times New Roman", serif;
   font-weight: 400;
   font-size: 27px;
   line-height: 1.15;
   letter-spacing: -0.01em;
+  text-shadow: var(--engrave);
 }
 .title.sm { font-size: 21px; }
 
@@ -358,6 +405,43 @@ body::after {
   box-shadow: inset 6px 6px 14px var(--sh), inset -6px -6px 14px var(--hi);
 }
 
+/* ============================================================
+   OCEL. Broušený kov, jen na tělo přístroje, knoflík a medailon.
+   Karta je karton a panel je smalt, ty vlákno nedostanou.
+
+   Dvě vrstvy, protože skutečný broušený kov má dvě věci naráz:
+   1. vlákno, tedy stopa po brusu, drží v --brush a leží v ::before,
+   2. anizotropní odlesk, tedy světlý pruh napříč vláknem, leží
+      v pozadí prvku a posouvá ho --tilt.
+   Dlaždice vlákna má pevných 168 bodů na všech prvcích, aby brus měl
+   všude stejnou rozteč. Kdyby se natahovala na velikost prvku, měl by
+   knoflík jiný kov než ciferník.
+   ============================================================ */
+.instrument::before,
+.knob::before,
+.medallion::before,
+.medallion .face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--brush) 0 0 / 168px 168px repeat;
+  opacity: var(--brush-op);
+  pointer-events: none;
+  /* Vlákno je v povrchu kovu, ne přes to, co na kovu leží. Bez toho by
+     se brus táhl i přes ciferník pod sklem a přes značku v medailonu.
+     Záporná vrstva sedí nad pozadím prvku a pod jeho obsahem, proto si
+     prvek musí držet vlastní vrstvení. */
+  z-index: -1;
+}
+.instrument, .knob, .medallion .face { z-index: 0; }
+
+/* Povrch oceli je token --steel, viz oba skiny. Sází se jako pozadí,
+   knoflík si před něj ještě předřadí vroubkování. */
+.instrument,
+.medallion,
+.medallion .face { background: var(--steel); }
+
 /* ===== Tlačítko ===== */
 .pill {
   border: 0;
@@ -372,11 +456,21 @@ body::after {
   color: var(--ink);
   background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
   box-shadow: -6px -6px 14px var(--hi), 7px 8px 18px var(--sh);
-  transition: box-shadow 0.16s var(--ease), transform 0.16s var(--ease);
+  transition: box-shadow 0.22s var(--ease), transform 0.22s var(--ease);
 }
-.pill:active { box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi); transform: translateY(2px); }
+/* Guma: stisk je okamžitý a zapadne, návrat je pomalejší. */
+.pill:active {
+  box-shadow: inset 6px 6px 13px var(--sh), inset -4px -4px 10px var(--hi);
+  transform: translateY(2px) scale(0.988);
+  transition-duration: 0.07s;
+}
 .pill.solid { background: var(--ink); color: var(--page); }
+/* Plná plocha nemá kam zapustit stín, tak se stlačí a ztmavne. */
+.pill.solid:active { box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.55); filter: brightness(0.9); }
 .pill.ghost { background: none; box-shadow: inset 0 0 0 1px var(--ink-3); color: var(--ink-2); }
+/* Ghost je jen rytá hranice, ta se stiskem zaryje hlouběji. Obrys musí
+   zůstat, nese netextový kontrast. */
+.pill.ghost:active { box-shadow: inset 0 0 0 1px var(--ink-3), inset 3px 3px 7px var(--sh); }
 .pill.wide { width: 100%; }
 
 /* ===== Páčka ===== */
@@ -396,6 +490,8 @@ body::after {
    Obrys je tam kvůli netextovému kontrastu, samotná hloubka dává 1.19:1. */
 .lever::after {
   content: "O";
+  --lx: 0px;
+  --lsc: 1;
   position: absolute;
   top: 3px;
   left: 3px;
@@ -408,11 +504,19 @@ body::after {
   font-weight: 500;
   line-height: 1;
   color: var(--ink-3);
-  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  background: var(--steel);
   box-shadow: -2px -2px 5px var(--hi), 3px 4px 8px var(--sh), 0 0 0 1px var(--ink-3);
-  transition: transform 0.32s var(--ease);
+  transform: translateX(var(--lx)) scale(var(--lsc));
+  transition: transform 0.32s var(--ease), box-shadow 0.22s var(--ease);
 }
-.lever.on::after { content: "I"; transform: translateX(24px); }
+.lever.on::after { content: "I"; --lx: 24px; }
+/* Páčka se pod prstem stlačí do dráhy. Poloha jde přes vlastní proměnnou,
+   aby se stisk a přehození nepřepisovaly navzájem. */
+.lever:active::after {
+  --lsc: 0.9;
+  box-shadow: -1px -1px 3px var(--hi), 1px 2px 4px var(--sh), 0 0 0 1px var(--ink-3);
+  transition-duration: 0.07s;
+}
 
 /* ===== Vroubkovaný knoflík ===== */
 .knob {
@@ -423,20 +527,30 @@ body::after {
   padding: 0;
   cursor: pointer;
   border-radius: 50%;
+  /* Vroubkování leží před ocelí, protože je to tvar vyfrézovaný do ní. */
   background:
     repeating-conic-gradient(var(--hi) 0deg 3deg, transparent 3deg 7deg),
-    linear-gradient(145deg, var(--surf-a), var(--surf-b));
+    var(--steel);
   box-shadow: -5px -5px 12px var(--hi), 6px 7px 16px var(--sh);
+  transition: box-shadow 0.22s var(--ease), transform 0.22s var(--ease);
 }
 .knob::after {
   content: "";
   position: absolute;
   inset: 9px;
   border-radius: 50%;
-  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  background: var(--steel);
   box-shadow: inset 2px 2px 5px var(--sh), inset -2px -2px 5px var(--hi);
+  transition: box-shadow 0.22s var(--ease);
 }
 .knob .mark { position: absolute; top: 11px; left: 50%; width: 2px; height: 8px; margin-left: -1px; background: var(--ink); border-radius: 1px; z-index: 2; }
+/* Knoflík se při stisku zatlačí do panelu, nezesvětlá. */
+.knob:active {
+  box-shadow: inset 4px 4px 10px var(--sh), inset -3px -3px 8px var(--hi);
+  transform: translateY(1px);
+  transition-duration: 0.07s;
+}
+.knob:active::after { box-shadow: inset 1px 1px 3px var(--sh), inset -1px -1px 3px var(--hi); transition-duration: 0.07s; }
 
 /* ===== Kontrolka ===== */
 .lamp {
@@ -474,7 +588,16 @@ body::after {
   min-width: 30px;
   padding: 7px 5px 8px;
   border-radius: 5px;
-  background: linear-gradient(145deg, #1e1e1e, #000);
+  /* Dvě klapky, ne obdélník s čárou. Horní stojí blíž ke světlu a je
+     světlejší, dolní je odkloněná a tmavší. Tón nese karta, ne číslice,
+     aby se nesnížila čitelnost bílého tisku. */
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.075) 0%,
+      rgba(255, 255, 255, 0.02) 49.9%,
+      rgba(0, 0, 0, 0.30) 50.1%,
+      rgba(0, 0, 0, 0.14) 100%),
+    linear-gradient(145deg, #1e1e1e, #000);
   color: #fff;
   font-family: "Instrument Serif", "Times New Roman", serif;
   font-size: 31px;
@@ -483,9 +606,25 @@ body::after {
   font-variant-numeric: tabular-nums;
   box-shadow: -1px -1px 3px rgba(255, 255, 255, 0.14), 3px 4px 9px var(--sh);
 }
-.flap::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0, 0, 0, 0.9); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1); }
+/* Pant: světlá hrana dolního okraje horní klapky, tvrdá spára, a pod ní
+   stín, který horní klapka vrhá na dolní. Spára jde přes číslici,
+   protože na skutečné ceduli je číslice rozdělená na dvě klapky. */
+.flap::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 3px);
+  height: 6px;
+  background: linear-gradient(180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.09) 46%,
+    rgba(0, 0, 0, 0.95) 50%,
+    rgba(0, 0, 0, 0.5) 58%,
+    rgba(0, 0, 0, 0) 100%);
+}
 .flap.gap { min-width: 9px; background: none; box-shadow: none; }
-.flap.gap::after { display: none; }
+.flap.gap::after, .flap.gap::before { display: none; }
 
 /* ============================================================
    BUDÍK. Jeden přístroj na obrazovku, ne řada krabiček.
@@ -494,22 +633,47 @@ body::after {
 .dial-face { fill: url(#dialGrad); }
 .grad-a { stop-color: var(--well-a); }
 .grad-b { stop-color: var(--well-b); }
-.dial-tick { stroke: var(--ink-3); stroke-width: 1.4; }
-.dial-tick.major { stroke: var(--ink); stroke-width: 2; }
-.dial-hand { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+
+/* Značky. Jemnější než dřív, ale ve stejném tónu, protože tón nese
+   netextový kontrast. Ubírá se tloušťkou čáry, ne barvou. */
+.dial-tick { stroke: var(--ink-3); stroke-width: 1.1; }
+.dial-tick.major { stroke: var(--ink); stroke-width: 1.7; }
+
+/* Minutový věnec. Jeden kruh s přerušovanou čarou dá šedesát rysek,
+   takže v kresbě nepřibude šedesát prvků. Rozteč se počítá z obvodu:
+   2*pi*51.5 = 323.6, děleno 60 je 5.393 na rysku. */
+.dial-minute {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 3;
+  stroke-dasharray: 0.7 4.693;
+  stroke-dashoffset: 0.35;
+}
+
+/* Ručička je plocha, ne čára, aby mohla mít hrot a protiváhu. */
+.dial-hand { fill: var(--ink); stroke: none; }
 .dial-pin { fill: var(--ink); }
-.dial-glass { fill: var(--glass); }
+
+/* Sklo. Ostrý pruh přes horní část a slabé prosvětlení u dolní hrany. */
+.dial-glass { fill: url(#glassBand); }
+.dial-lift { fill: url(#glassLift); }
+.gb-0 { stop-color: #fff; stop-opacity: var(--glass-hi); }
+.gb-1 { stop-color: #fff; stop-opacity: var(--glass-mid); }
+.gb-2 { stop-color: #fff; stop-opacity: 0; }
+.gl-0 { stop-color: #fff; stop-opacity: 0; }
+.gl-1 { stop-color: #fff; stop-opacity: var(--glass-lift); }
 .dial-arc { stroke: var(--ink); stroke-width: 3; fill: none; stroke-linecap: round; }
 .dial-track { stroke: var(--rule-d); stroke-width: 3; fill: none; stroke-linecap: round; }
 
-/* Kruhový přístroj zasazený do panelu */
+/* Kruhový přístroj zasazený do panelu. Tělo přístroje je ocel, tedy
+   nese vlákno i odlesk. position kvůli vrstvě vlákna, grid tím netrpí. */
 .instrument {
+  position: relative;
   width: 176px;
   height: 176px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
   box-shadow: -12px -12px 26px var(--hi), 14px 17px 34px var(--sh);
 }
 .instrument.lg { width: 208px; height: 208px; }
@@ -551,9 +715,12 @@ body::after {
   justify-items: center;
   gap: 6px;
   position: relative;
-  transition: opacity 0.16s var(--ease);
+  transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
 }
-.slot:active { opacity: 0.5; }
+/* Slot nemá plochu, je to rytina do desky. Stisk ji proto zatlačí o bod
+   a hlavní znamení je pohyb, ne pohasnutí. Samotné zesvětlání by nebylo
+   chování hmoty, tak z něj zbyl jen náznak. */
+.slot:active { opacity: 0.78; transform: translateY(1px); transition-duration: 0.07s; }
 .slot svg { stroke: var(--ink); stroke-width: 1.5; fill: none; }
 .slot .nm { font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); text-shadow: var(--engrave); }
 .slot.on .nm { color: var(--ink); }
@@ -583,14 +750,20 @@ body::after {
   padding: 0;
   cursor: pointer;
   border-radius: 50%;
-  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
   box-shadow: -6px -6px 15px var(--hi), 7px 9px 20px var(--sh);
   display: grid;
   place-items: center;
   z-index: 2;
-  transition: box-shadow 0.16s var(--ease), transform 0.16s var(--ease);
+  transition: box-shadow 0.24s var(--ease), transform 0.24s var(--ease);
 }
-.medallion:active { box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi); transform: translateX(-50%) translateY(2px); }
+/* Medailon při stisku zapadne do svého lůžka: sedne o dva body, o kousek
+   se zmenší a stín se obrátí dovnitř. Stisk je rychlý, návrat pomalejší. */
+.medallion:active {
+  box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi);
+  transform: translateX(-50%) translateY(2px) scale(0.97);
+  transition-duration: 0.07s;
+}
+.medallion:active .face { box-shadow: inset 5px 5px 11px var(--sh), inset -2px -2px 5px var(--hi); }
 .medallion .ring {
   position: absolute;
   inset: 0;
@@ -606,10 +779,10 @@ body::after {
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
   box-shadow: inset 3px 3px 7px var(--sh), inset -3px -3px 7px var(--hi);
   display: grid;
   place-items: center;
+  transition: box-shadow 0.24s var(--ease);
 }
 .medallion .logo {
   width: 21px;
@@ -620,7 +793,7 @@ body::after {
 }
 /* Varianta mimo lištu */
 .medallion.static { position: relative; left: auto; top: auto; transform: none; }
-.medallion.static:active { transform: translateY(2px); }
+.medallion.static:active { transform: translateY(2px) scale(0.97); }
 
 /* ============================================================
    DROBNOSTI
@@ -631,8 +804,13 @@ body::after {
 .grow { flex: 1; min-height: 0; }
 .nowrap { white-space: nowrap; }
 
-/* Zpětné šipky a hlavičky obrazovek: jen popisek, žádný pruh. */
-.head-line { display: flex; align-items: center; justify-content: space-between; }
+/* Zpětné šipky a hlavičky obrazovek: jen popisek, žádný pruh.
+   Hlavička se rovná podle horní hrany, ne na střed: popisek pak začíná ve
+   stejné výšce jako první řádek na obrazovkách bez součtu. Vysoké účaří
+   serifového čísla se do toho nesmí počítat, proto mu linka sedne na jedna.
+   Dřív si totéž psaly Zakázky i Hromádka do vlastního stylu. */
+.head-line { display: flex; align-items: flex-start; justify-content: space-between; }
+.head-line .num { line-height: 1; }
 .back { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink-3); }
 .back svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none; }
 
@@ -696,7 +874,11 @@ body::after {
 <body class="skin-den">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="dialGrad" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" class="grad-a"/><stop offset="1" class="grad-b"/></linearGradient></defs></svg>
+<stop offset="0" class="grad-a"/><stop offset="1" class="grad-b"/></linearGradient>
+<linearGradient id="glassBand" x1="0" y1="0.08" x2="1" y2="0.62">
+<stop offset="0" class="gb-0"/><stop offset="0.5" class="gb-1"/><stop offset="1" class="gb-2"/></linearGradient>
+<linearGradient id="glassLift" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" class="gl-0"/><stop offset="1" class="gl-1"/></linearGradient></defs></svg>
 <div class="wrap">
   <header class="head">
     <i class="mark"></i>
@@ -718,7 +900,11 @@ body::after {
 <div class="phones">
 <div class="phone-slot">
 <!-- Panel. Domovská obrazovka, hlavní číslo a co je dnes.
-     Mřížka modulů tu není, ta patří do hlavní nabídky pod medailonem. -->
+     Mřížka modulů tu není, ta patří do hlavní nabídky pod medailonem.
+     Na panelu schválně nevystupuje žádný předmět, všechno je rytina.
+     Hlavní číslo je měsíc, statistiky mají vlastní rozsah, proto ho nesou
+     v popisku: hodiny jsou za týden a sedí na Týdenní pohled, peníze jsou
+     stejné jako v Kase. Kontrolka drží jednu věc, která čeká nejdéle. -->
 <div class="phone">
   <div class="screen">
     <i class="notch"></i>
@@ -739,21 +925,21 @@ body::after {
       <div class="stats mt5">
         <div class="stat">
           <div class="n">31,5</div>
-          <span class="lbl">Hodin</span>
+          <span class="lbl">Za týden</span>
         </div>
         <div class="stat">
           <div class="n">42 000</div>
-          <span class="lbl">Nefakt.</span>
+          <span class="lbl">K faktuře</span>
         </div>
         <div class="stat">
           <div class="n">0</div>
-          <span class="lbl">Po spl.</span>
+          <span class="lbl">Po lhůtě</span>
         </div>
       </div>
 
       <div class="hstack mt4">
         <i class="lamp"></i>
-        <span class="txt dim">Nabídka Galochrom čeká 7 dní</span>
+        <span class="txt dim">Nabídka MedicalStore, 7 dní</span>
       </div>
 
       <div class="rule bleed mt4"></div>
@@ -764,7 +950,7 @@ body::after {
           <span class="v">10:30</span>
         </div>
         <div class="row">
-          <span class="k">Podklad k faktuře 024</span>
+          <span class="k">Podklad k faktuře 019</span>
           <span class="v muted">dnes</span>
         </div>
       </div>
@@ -808,7 +994,12 @@ body::after {
      Proto nemá v liště žádný aktivní slot, stejně jako Panel a Nabídka.
      Okno je posledních sedm dní, dnešek stojí jako poslední sloupeček.
      Budoucí dny se nekreslí, přístroj ukazuje jen to, co se stalo.
-     Jediný přístroj je sloupečkový graf, zbytek je rytina. -->
+     Jediný přístroj je sloupečkový graf, zbytek je rytina.
+     Sloupečky sedí na výkaz hodin: pátek 6,5, sobota 3,5, neděle nic,
+     pondělí 2,5. Placené hodiny jsou hodiny na zakázce, režie je obchod,
+     tedy hovory a nabídky. Hotovo je hodnota práce za těch sedm dní, ne
+     vystavené faktury, ty patří do Kasy. Pod linkou stojí jeden řádek s tím,
+     co se za týden stalo. Druhý se sem nevejde, plocha je plná. -->
 <div class="phone">
   <div class="screen s-tyden">
     <i class="notch"></i>
@@ -847,7 +1038,7 @@ body::after {
         </div>
         <div class="stat">
           <div class="n">28 800</div>
-          <span class="lbl">Vyfakt.</span>
+          <span class="lbl">Hotovo</span>
         </div>
       </div>
 
@@ -895,8 +1086,11 @@ body::after {
 <p class="slot-cap">Týdenní pohled</p>
 </div>
 <div class="phone-slot">
-<!-- Hlavní nabídka. Vysune se po stisku medailonu, rozcestník na všech 12 modulů.
-     Není to mřížka dlaždic: jen ryté ikony a popisky, žádné plochy a žádné rámečky. -->
+<!-- Hlavní nabídka. Vysune se po stisku medailonu, rozcestník na jedenáct
+     modulů a nastavení. Panel v ní není, ten je pod ní.
+     Není to mřížka dlaždic: jen ryté ikony a popisky, žádné plochy a žádné rámečky.
+     Čekající kus práce nese jen modul, který ho opravdu má: hromádka
+     nezařazených záznamů má tři kusy, stejně jako obrazovka Nezařazené. -->
 <style>
   /* Dva sloupce rytých značek. Vzduch mezi nimi dělá mřížku, ne linky. */
   .s-nabidka .mods {
@@ -905,6 +1099,8 @@ body::after {
     column-gap: var(--s5);
     row-gap: var(--s3);
   }
+  /* Značka v nabídce se chová stejně jako slot v liště: je to rytina do desky,
+     ne předmět, takže se pod prstem zatlačí o bod a jen naznačí zesvětlání. */
   .s-nabidka .mod {
     border: 0;
     padding: 0;
@@ -913,9 +1109,9 @@ body::after {
     display: grid;
     justify-items: center;
     gap: var(--s1);
-    transition: opacity 0.16s var(--ease);
+    transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
   }
-  .s-nabidka .mod:active { opacity: 0.5; }
+  .s-nabidka .mod:active { opacity: 0.78; transform: translateY(1px); transition-duration: 0.07s; }
   .s-nabidka .mod svg { stroke: var(--ink); stroke-width: 1.5; fill: none; }
   .s-nabidka .ico { position: relative; display: block; line-height: 0; }
   /* Čekající kus práce, malé číslo u pravého horního rohu značky. */
@@ -976,6 +1172,7 @@ body::after {
         <button class="mod">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg>
+            <i class="wait">3</i>
           </span>
           <span class="lbl">Diktafon</span>
         </button>
@@ -1084,14 +1281,11 @@ body::after {
 <div class="phone-slot">
 <!-- Seznam zakázek. Modul Zakázky, tedy rozdělaná práce.
      Řádky leží přímo na panelu, dělí je jen vlasová linka. Žádná karta na položku.
-     Zápis položky je stejný jako v Hledání: číslo a klient nahoře, popis a fáze v podřádku. -->
-<style>
-  /* Hlavička obrazovky: popisek vlevo, součet vpravo. Řádek se rovná podle
-     horní hrany, ne na střed, aby popisek začínal ve stejné výšce jako
-     první řádek na ostatních obrazovkách. Číslo si vysoké účaří nebere. */
-  .s-zakazky .head-line { align-items: flex-start; }
-  .s-zakazky .head-line .num { line-height: 1; }
-</style>
+     Zápis položky je stejný jako v Hledání: číslo a klient nahoře, popis a fáze v podřádku.
+     Součet nahoře je hodnota všeho, co leží na stole, tedy i nabídky a hovory.
+     Nasmlouvaná je z toho zatím jen 023, proto ten popisek neříká nasmlouváno.
+     Zakázky bez ceny, tedy péče a poptávka, do součtu nic nepřidají.
+     Vlastní styl obrazovka nemá, hlavičku umí systém. -->
 <div class="phone">
   <div class="screen s-zakazky">
     <i class="notch"></i>
@@ -1103,7 +1297,7 @@ body::after {
     <div class="stage">
 
       <div class="head-line mt3">
-        <span class="lbl">Nasmlouváno</span>
+        <span class="lbl">Na stole</span>
         <span class="num tab">174 000 Kč</span>
       </div>
 
@@ -1385,17 +1579,20 @@ body::after {
 <div class="phone-slot">
 <!-- Stopky. Běžící měření času nad zakázkou.
      Jediný vystouplý předmět je ciferník, zbytek je rytina a vzduch.
-     Tlačítka proto leží naplocho na panelu, nezvedají se z něj.
+     Tlačítko proto leží naplocho na panelu, nezvedá se z něj.
      Nahoře stojí popisek modulu ve stejné výšce jako na ostatních obrazovkách.
-     Dvojice tlačítek stojí vedle sebe, oba popisky jsou krátké a vejdou se. -->
+     Zbylo jediné tlačítko, Stop, a stojí na stejném místě jako plné tlačítko
+     na Nové zakázce, Výkazu a Hromádce. Přepnutí na jinou zakázku dělá slot
+     Zakázky v liště, druhé tlačítko na totéž bylo navíc.
+     Galochrom je za pevnou cenu, takže se čas počítá, ale nefakturuje.
+     Řádek pod časem proto drží hodiny proti odhadu, ne peníze. Běžící měření
+     se do výkazu zapíše až po stisku Stop, proto je tam stejných 38,5 jako
+     v detailu zakázky. -->
 <style>
-  /* Vystředění předmětu a řádku tlačítek, systém má .center jen pro text. */
-  .s-stopky .mid { display: flex; justify-content: center; gap: var(--s3); }
-  /* Ghost nemá plochu, tak nepotřebuje ani odsazení. Stejné pravidlo jako
-     na Hromádce. Bez něj se dvojice tlačítek opticky vysune doprava. */
-  .s-stopky .pill.ghost { padding-left: 0; padding-right: 0; }
-  /* Ciferník o kousek menší než .instrument, aby vedle něj zbylo místo
-     na vzduch i na dvojici tlačítek. */
+  /* Vystředění předmětu, systém má .center jen pro text. */
+  .s-stopky .mid { display: flex; justify-content: center; }
+  /* Ciferník o kousek menší než .instrument, aby nad lištou zbylo místo
+     na vzduch i na tlačítko. */
   .s-stopky .instrument { width: 158px; height: 158px; }
   /* Přístrojem obrazovky je ciferník, tak se tlačítko nesmí zvedat taky.
      Plná plocha zůstává, jen se z panelu nevystupuje. */
@@ -1418,6 +1615,9 @@ body::after {
           <svg width="122" height="122" viewBox="0 0 120 120" aria-hidden="true">
             <circle class="dial-face" cx="60" cy="60" r="54"/>
 
+            <!-- Minutový věnec, šedesát rysek z jedné přerušované kružnice. -->
+            <circle class="dial-minute" cx="60" cy="60" r="51.5"/>
+
             <line class="dial-tick major" x1="60" y1="11" x2="60" y2="21"/>
             <line class="dial-tick major" x1="109" y1="60" x2="99" y2="60"/>
             <line class="dial-tick major" x1="60" y1="109" x2="60" y2="99"/>
@@ -1432,9 +1632,15 @@ body::after {
             <line class="dial-tick" x1="17.6" y1="35.5" x2="22.8" y2="38.5"/>
             <line class="dial-tick" x1="35.5" y1="17.6" x2="38.5" y2="22.8"/>
 
-            <line class="dial-hand" x1="60" y1="60" x2="82.7" y2="34.7"/>
+            <!-- Ručička s hrotem a protiváhou. Kreslí se svisle a natáčí se
+                 kolem čepu, takže poloha je jediné číslo. -->
+            <path class="dial-hand" transform="rotate(42 60 60)"
+                  d="M60 13.5 L61.25 60.5 L61.7 67.3 A1.7 1.7 0 0 1 58.3 67.3 L58.75 60.5 Z"/>
             <circle class="dial-pin" cx="60" cy="60" r="3.4"/>
-            <path class="dial-glass" d="M6 60A54 54 0 0 1 98.2 21.8 58 58 0 0 0 6 60Z"/>
+
+            <!-- Sklo: prosvětlení u dolní hrany a ostrý pruh přes horní část. -->
+            <path class="dial-lift" d="M6 60A54 54 0 0 0 114 60A72 72 0 0 1 6 60Z"/>
+            <path class="dial-glass" d="M6 60A54 54 0 0 1 114 60A60 60 0 0 0 6 60Z"/>
           </svg>
         </div>
       </div>
@@ -1444,10 +1650,9 @@ body::after {
         <div class="hero sm">02:14:07</div>
       </div>
 
-      <div class="txt muted center mt2">1 200 Kč/h, zatím 2 680 Kč</div>
+      <div class="txt muted center mt2">38,5 z 60 hodin v odhadu</div>
 
-      <div class="mid mt5">
-        <button class="pill ghost">Přepnout</button>
+      <div class="center mt5">
         <button class="pill solid">Stop</button>
       </div>
 
@@ -1486,9 +1691,13 @@ body::after {
 <p class="slot-cap">Stopky</p>
 </div>
 <div class="phone-slot">
-<!-- Výkaz hodin. Rozpis odpracovaného času za měsíc, podklad k faktuře.
+<!-- Výkaz hodin. Rozpis odpracovaného času za měsíc.
      Srpen běží čtvrtý den, proto tři ryté řádky a hodně vzduchu.
      Dny jsou obyčejné řádky .list.tight, žádné vlastní CSS.
+     Součty sedí na Týdenní pohled: 1. 8. je 6,5, 2. 8. je 3,5 a 4. 8. je 2,5,
+     tedy stejné hodnoty, jaké mají sloupečky Pá, So a Po.
+     Devět hodin k fakturaci je Galochrom, tři a půl je nabídka pro MedicalStore,
+     a ta se nefakturuje, proto je u řádku napsané režie.
      Hlavní úkon obrazovky je plné tlačítko na střed, mt5 nad ním ho oddělí
      od výpisu. Stejné tlačítko na stejném místě mají Nová zakázka i Hromádka. -->
 <div class="phone">
@@ -1503,7 +1712,7 @@ body::after {
 
       <div class="pair mt3">
         <span class="lbl">Srpen</span>
-        <div class="hero">12,5<span class="unit">hodin</span></div>
+        <div class="hero">12,5<span class="unit">hodiny</span></div>
       </div>
 
       <div class="stats mt4">
@@ -1525,7 +1734,7 @@ body::after {
           <span class="v">2,5</span>
         </div>
         <div class="row">
-          <span class="k">2. 8. MedicalStore</span>
+          <span class="k">2. 8. MedicalStore, režie</span>
           <span class="v">3,5</span>
         </div>
         <div class="row">
@@ -1535,7 +1744,7 @@ body::after {
       </div>
 
       <div class="center mt5">
-        <button class="pill solid">Fakturovat</button>
+        <button class="pill solid">Podklad k faktuře</button>
       </div>
 
     </div>
@@ -1574,10 +1783,15 @@ body::after {
 </div>
 <div class="phone-slot">
 <!-- Kasa, měsíc. Peníze za srpen.
-     Žádný vystouplý předmět, hierarchii nese číslo a ryté linky.
-     Hlavní číslo je stejných 68 400 Kč jako na Panelu, rozpad pod ním sedí
+     Kasa je pokladna, a pokladna počítá klapkami, ne rytým písmem. Hlavní číslo
+     proto leží na klapkovém počítadle a je to jediný vystouplý předmět na
+     obrazovce. Doteď tu nebyl žádný a modul zněl jako výpis, ne jako přístroj.
+     Kč je rytá značka jednotky vedle počítadla, jako na štítku stroje.
+     Číslo je stejných 68 400 Kč jako na Panelu, rozpad pod ním sedí
      na stejná čísla: 26 400 zaplaceno, 42 000 nefakturováno, 0 po splatnosti.
-     Hladina do limitu DPH je rytý pásek, ne drážka s vlastním stínem.
+     Hladina k limitu DPH je rytý pásek, ne drážka s vlastním stínem. Limit je
+     2 000 000 Kč a od 1. 1. 2025 se počítá za kalendářní rok, ne za klouzavých
+     dvanáct měsíců (Finanční správa). Proto u popisku stojí "letos".
      Září je jiný měsíc, proto ho od výpisu dělí větší mezera mt5. -->
 <div class="phone">
   <div class="screen s-kasa">
@@ -1591,7 +1805,17 @@ body::after {
 
       <div class="pair mt3">
         <span class="lbl">Hotovo v srpnu</span>
-        <div class="hero">68 400<span class="unit">Kč</span></div>
+        <div class="hstack">
+          <div class="flaps">
+            <span class="flap">6</span>
+            <span class="flap">8</span>
+            <span class="flap gap"></span>
+            <span class="flap">4</span>
+            <span class="flap">0</span>
+            <span class="flap">0</span>
+          </div>
+          <span class="lbl">Kč</span>
+        </div>
       </div>
 
       <div class="rule bleed mt4"></div>
@@ -1612,15 +1836,15 @@ body::after {
       </div>
 
       <div class="pair mt4">
-        <span class="lbl">Do limitu DPH</span>
+        <span class="lbl">Limit DPH, letos</span>
         <div>
-          <div class="txt">1 043 000 z 2 536 000 Kč</div>
+          <div class="txt">1 043 000 z 2 000 000 Kč</div>
           <div class="phases mt2">
             <i class="done"></i>
             <i class="done"></i>
             <i class="done"></i>
             <i class="done"></i>
-            <i></i>
+            <i class="done"></i>
             <i></i>
             <i></i>
             <i></i>
@@ -1679,7 +1903,9 @@ body::after {
 <div class="phones">
 <div class="phone-slot">
 <!-- Zápis, nahrávání. Jediná obrazovka bez lišty: medailon se drží prstem
-     a přístroj poslouchá. Není co ovládat, tak je skoro prázdná. -->
+     a přístroj poslouchá. Není co ovládat, tak je skoro prázdná.
+     Nic tu nevystupuje. Medailon je zamáčknutý do lůžka, průběh zvuku je rytina
+     a zbytek je typografie a vzduch. -->
 <style>
   /* Bez lišty si spodní vzduch musí plocha udělat sama. Hodnota ze škály. */
   .s-zapis .stage { padding-bottom: var(--s5); }
@@ -1687,17 +1913,25 @@ body::after {
   /* Vystředění medailonu, systém má .center jen pro text. */
   .s-zapis .mid { display: flex; justify-content: center; }
 
-  /* Medailon se drží, takže je zamáčknutý. Stav :active snímek nezachytí,
-     proto je zapsaný natvrdo. Je to prohloubení, ne další vystouplý předmět. */
+  /* Medailon se drží prstem, takže je zamáčknutý v lůžku. Stav :active snímek
+     nezachytí, proto je zapsaný natvrdo. Hodnoty jsou opsané ze systému, včetně
+     zmenšení a stlačení čela, aby držený medailon vypadal stejně jako ten, na
+     který se právě tlačí. Je to prohloubení, ne další vystouplý předmět. */
   .s-zapis .medallion.static {
     box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi);
-    transform: translateY(2px);
+    transform: translateY(2px) scale(0.97);
+  }
+  .s-zapis .medallion.static .face {
+    box-shadow: inset 5px 5px 11px var(--sh), inset -2px -2px 5px var(--hi);
   }
 
-  /* Průběh zvuku, řada rytých svislých čárek. Bez pozadí a bez stínu.
-     Barva je systémový šedý token, ne inkoust se sníženou průhledností. */
+  /* Průběh zvuku, řada rytých svislých čárek. Bez pozadí a bez rámečku.
+     Barva je systémový šedý token, ne inkoust se sníženou průhledností.
+     Stín je stejná fyzika jako u vlasové linky, jen otočená na svislo: světlo
+     jde zleva nahoře, takže odvrácená stěna zářezu svítí vpravo. Bez toho by
+     čárky ležely na smaltu, s ním jsou do něj vyryté. */
   .s-zapis .wave { display: flex; align-items: center; justify-content: space-between; height: 30px; }
-  .s-zapis .wave i { width: 2px; height: 5px; border-radius: 1px; background: var(--ink-2); }
+  .s-zapis .wave i { width: 2px; height: 5px; border-radius: 1px; background: var(--ink-2); box-shadow: 1px 0 0 var(--rule-l); }
   .s-zapis .wave i:nth-child(2n) { height: 10px; }
   .s-zapis .wave i:nth-child(3n) { height: 18px; }
   .s-zapis .wave i:nth-child(5n) { height: 8px; }
@@ -1728,7 +1962,7 @@ body::after {
       </div>
 
       <div class="mid push">
-        <button class="medallion static running" aria-label="Držím zápis">
+        <button class="medallion static running" aria-label="Nahrávání zápisu">
           <i class="ring"></i>
           <i class="face"><i class="logo"></i></i>
         </button>
@@ -1852,8 +2086,9 @@ body::after {
      Řádek v KLIENTI ukazuje součet za klienta, tedy počet zakázek a odpracované
      hodiny. Cenu neopisuje, ta už stojí o kus výš u zakázky. -->
 <style>
-  /* Jediné vlastní pravidlo. V drážce je napsaný dotaz, ne výzva k psaní,
-     takže musí být inkoustový. Ve výchozí šedé by v Noci skoro zmizel. */
+  /* Jediné vlastní pravidlo. V drážce je napsaný dotaz, ne výzva k psaní.
+     Systémová šedá patří prázdnému poli, tohle je obsah, a obsah je inkoustový.
+     Není to kvůli kontrastu, šedá v drážce projde v obou skinech. */
   .s-hledani .groove { color: var(--ink); }
 </style>
 <div class="phone">
@@ -1936,7 +2171,11 @@ body::after {
 <div class="phone-slot">
 <!-- Nastavení. Přepínače a hodnoty leží přímo na panelu, řádky dělí vlasová linka.
      Skupiny drží pohromadě mikropopisek a mezera, ne karta.
-     Obě skupiny dělí stejné mt4, patička s verzí stojí dál, na mt5. -->
+     Obě skupiny dělí stejné mt4, patička s verzí stojí dál, na mt5.
+     První skupina se jmenuje Přístroj, ne Nastavení: popisek má říkat, co je
+     ve skupině, a Sazby stojí vedle ní jako rovnocenná. Kdyby se jedna
+     jmenovala Nastavení, čtenář by z toho vyčetl, že sazby nastavení nejsou.
+     Kde obrazovka je, říká nabídka pod medailonem a patička dole. -->
 <style>
   /* Jediné vlastní pravidlo: páčka je vysoká 28 bodů a řádek ji musí srovnat
      na střed, ne na účaří. Rozestupy řádků si nechává etalon.css. */
@@ -1954,7 +2193,7 @@ body::after {
     <div class="stage">
 
       <div class="pair mt3">
-        <span class="lbl">Nastavení</span>
+        <span class="lbl">Přístroj</span>
         <div class="list tight">
           <div class="row">
             <span class="k">Skin</span>
@@ -2083,7 +2322,7 @@ body::after {
       <path class="dial-tick major" d="M6 39 L11 38" fill="none"/>
       <path class="dial-tick" d="M32 12 L32 17" fill="none"/>
       <path class="dial-tick major" d="M58 39 L53 38" fill="none"/>
-      <line class="dial-hand" x1="32" y1="39" x2="47" y2="26"/>
+      <path class="dial-hand" transform="rotate(49 32 39)" d="M32 14.6 L32.85 39 L31.15 39 Z"/>
       <circle class="dial-pin" cx="32" cy="39" r="3"/>
       <path class="dial-glass" d="M2 40a30 30 0 0 1 44-26 34 34 0 0 0-30 26z"/>
     </svg>

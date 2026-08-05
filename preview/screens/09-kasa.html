@@ -1,8 +1,13 @@
 <!-- Kasa, měsíc. Peníze za srpen.
-     Žádný vystouplý předmět, hierarchii nese číslo a ryté linky.
-     Hlavní číslo je stejných 68 400 Kč jako na Panelu, rozpad pod ním sedí
+     Kasa je pokladna, a pokladna počítá klapkami, ne rytým písmem. Hlavní číslo
+     proto leží na klapkovém počítadle a je to jediný vystouplý předmět na
+     obrazovce. Doteď tu nebyl žádný a modul zněl jako výpis, ne jako přístroj.
+     Kč je rytá značka jednotky vedle počítadla, jako na štítku stroje.
+     Číslo je stejných 68 400 Kč jako na Panelu, rozpad pod ním sedí
      na stejná čísla: 26 400 zaplaceno, 42 000 nefakturováno, 0 po splatnosti.
-     Hladina do limitu DPH je rytý pásek, ne drážka s vlastním stínem.
+     Hladina k limitu DPH je rytý pásek, ne drážka s vlastním stínem. Limit je
+     2 000 000 Kč a od 1. 1. 2025 se počítá za kalendářní rok, ne za klouzavých
+     dvanáct měsíců (Finanční správa). Proto u popisku stojí "letos".
      Září je jiný měsíc, proto ho od výpisu dělí větší mezera mt5. -->
 <div class="phone">
   <div class="screen s-kasa">
@@ -16,7 +21,17 @@
 
       <div class="pair mt3">
         <span class="lbl">Hotovo v srpnu</span>
-        <div class="hero">68 400<span class="unit">Kč</span></div>
+        <div class="hstack">
+          <div class="flaps">
+            <span class="flap">6</span>
+            <span class="flap">8</span>
+            <span class="flap gap"></span>
+            <span class="flap">4</span>
+            <span class="flap">0</span>
+            <span class="flap">0</span>
+          </div>
+          <span class="lbl">Kč</span>
+        </div>
       </div>
 
       <div class="rule bleed mt4"></div>
@@ -37,15 +52,15 @@
       </div>
 
       <div class="pair mt4">
-        <span class="lbl">Do limitu DPH</span>
+        <span class="lbl">Limit DPH, letos</span>
         <div>
-          <div class="txt">1 043 000 z 2 536 000 Kč</div>
+          <div class="txt">1 043 000 z 2 000 000 Kč</div>
           <div class="phases mt2">
             <i class="done"></i>
             <i class="done"></i>
             <i class="done"></i>
             <i class="done"></i>
-            <i></i>
+            <i class="done"></i>
             <i></i>
             <i></i>
             <i></i>

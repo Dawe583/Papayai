@@ -349,13 +349,33 @@ skutečně vykresleným pixelům pod každým políčkem písmen. Nálezy a stav
 
 | Nález | Naměřeno | Stav |
 | --- | --- | --- |
-| Rytý mikropopisek proti tmavšímu konci panelu | 2.60:1 (Den), 3.33:1 (Noc) | opraveno, tuš 3 je teď `#646464` a `#838383`, tedy 4.57:1 a 4.54:1 |
+| Rytý mikropopisek proti tmavšímu konci panelu | 2.60:1 (Den), 3.33:1 (Noc) | opraveno, tuš 3 je teď `#606060` a `#878787` |
 | Sloupečky grafu proti panelu | 1.02:1 | opraveno, sloupec má rytý obrys, 4.92:1 |
 | Nesplněná část fázového pásku | 1.35:1 (Den), 1.09:1 (Noc) | opraveno, dráha má vlastní token `--track`, 3.01:1 |
 | Knoflík páčky proti dráze | 1.19:1 | opraveno, knoflík má obrys a nese značku O a I |
 | Tlačítko bez plochy (`.pill.ghost`) | 1.03:1 | opraveno, má rytou hranici |
 | Drážka hledání proti panelu | 1.68:1 | opraveno, má vnitřní rytou hranu |
 | Stav páčky pro odečítač obrazovky | chybí role i hodnota | v appce `Toggle` s vlastním stylem, tedy `role="switch"` a `aria-checked` |
+
+### Druhé měření, po zavedení materiálů
+
+Tokenový výpočet výše říká, jaký je poměr tuše proti tokenu panelu. Neříká,
+co je pod písmenem doopravdy, protože přes panel jde ještě zrno a ztmavení
+smaltu k okrajům. Druhé kolo se proto měřilo na vykreslených pixelech: u
+každého políčka textu se skryje barva písma, stránka se vyfotí a v jeho
+obsahovém poli se najde nejsvětlejší a nejtmavší pixel podkladu.
+
+Co to ukázalo a jak to dopadlo:
+
+| Nález | Naměřeno na pixelech | Stav |
+| --- | --- | --- |
+| Mikropopisek v Noci, nejhorší místo panelu | 4.40:1, tedy pod laťkou, ačkoliv token hlásil 4.54:1 | opraveno, tuš 3 v Noci je `#878787`, teď 4.74:1 |
+| Mikropopisek v Dni, pravý dolní roh u lišty | 4.57:1, po přidání smaltu 4.48:1 | opraveno, tuš 3 v Dni je `#606060`, teď 4.67:1 |
+| Zrno přes panel | odchylka kanálů až 3 úrovně, tedy nenulová sytost | opraveno, zrno se skládá z pevně šedé barvy a šumu jen v kanálu alfa, odchylka 0 |
+
+Rozdíl mezi tokenem a pixelem je poučení, které platí i do appky: **laťka
+4.5:1 se musí měřit proti vykreslenému podkladu, ne proti tokenu.** Jakmile
+přes panel jde jakákoliv další vrstva, token lže ve prospěch návrhu.
 
 **Zbývá nejtěžší věc: dynamický typ.** Při dvojnásobné velikosti písma by se
 z dnešního rozvržení uřízlo 48 až 518 bodů podle obrazovky, protože náhled
