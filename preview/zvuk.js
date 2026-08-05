@@ -165,7 +165,7 @@ window.Etalon = window.Etalon || {};
       naraz(t, 0.015, 0.22, 5200, 6);
     },
 
-    // Mechanika stopek: páčka dole, pak západka. Rozestup 30 ms je to,
+    // Mechanika: páčka dole, pak západka. Rozestup 30 ms je to,
     // co dělá rozdíl mezi jedním cvaknutím a soukolím.
     mechanika: function (t) {
       naraz(t, 0.025, 0.38, 2600, 3.5);
@@ -187,7 +187,7 @@ window.Etalon = window.Etalon || {};
     tik: 4,                    // jemná, jeden zub knoflíku
     medailon: [14, 26, 6],     // střední a slabší ozvěna, to je ten dozvuk
     cedule: null,              // žádná, počítadlo se překlopí samo a nikdo se ho nedotkl
-    mechanika: [10, 40, 10],   // dvojitá, start stopek
+    mechanika: [10, 40, 10],   // dvojitá, páčka a západka
     chyba: [22, 60, 22]        // dvojitá tvrdá, jediné místo, kde přístroj odmítá
   };
 

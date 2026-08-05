@@ -5,12 +5,11 @@
      umí jedno tlačítko a to o sobě řekne, kolik toho zařadilo bez zakázky.
      Tlačítka stojí pod sebou na střed. Vedle sebe se nevejdou, oba popisky
      jsou dlouhé a stín plného tlačítka by lezl do ghostu.
-     Vedlejší úkon stojí před hlavním, stejně jako na Stopkách stojí vlevo od
-     něj. Plné tlačítko tak zůstane ve stejné výšce jako na ostatních
-     obrazovkách, tedy hned nad lištou.
+     Vedlejší úkon stojí před hlavním. Plné tlačítko tak zůstane ve stejné
+     výšce jako na ostatních obrazovkách, tedy hned nad lištou.
      Dva stavy jsou schované, protože galerie ukazuje běžnou práci:
-     řádek s běžícími stopkami, který vysvětluje, odkud se berou návrhy,
-     a otevřený zápis, se kterým se sem chodí z hledání. -->
+     řádek se zakázkou z posledního zápisu hodin, který vysvětluje, odkud
+     se berou návrhy, a otevřený zápis, se kterým se sem chodí z hledání. -->
 <style>
   /* Přeplnění. Dlouhý přepis i dlouhé jméno klienta se zalomí uvnitř svého
      sloupce, čas si vpravo drží vlastní. Nic nikdy nepřeteče z řádku ven. */
@@ -34,7 +33,7 @@
         <span class="num" data-p="pocet">3</span>
       </div>
 
-      <div class="txt muted cely mt2" data-p="mereni" data-go="stopky" hidden>Měřím 023 Galochrom</div>
+      <div class="txt muted cely mt2" data-p="naposled" data-go="zakazka" hidden>Naposled psáno na 023 Galochrom, tam míří návrhy.</div>
 
       <div data-p="otevreny" hidden>
         <span class="lbl mt4">Otevřený zápis</span>

@@ -5,7 +5,7 @@
    etapy zní "žádná nabídka neleží bez odpovědi déle než týden, aniž bych
    o tom věděl". Z toho plyne, co tenhle soubor dělá a co vědomě nedělá.
 
-   Dělá tři věci:
+   Dělá pět věcí:
 
    1. Hlídá ticho. Nabídka bez odpovědi sedm dní se hlásí sama, stejnou
       lhůtou, jakou má hori() v data.js. Kdyby se lhůty rozešly, panel by
@@ -14,7 +14,15 @@
       u mě klient nechal. Měsíc ticha u klienta za tři sta tisíc je
       zanedbání, u poptávky, která zatím nic nepřinesla, normální provoz.
       Jedna lhůta pro všechny by tenhle rozdíl zahodila.
-   3. Drží sliby s termínem. Slib bez termínu neexistuje, proto se termín
+   3. Ukazuje péči bez paušálu. Podle 08-cim-nahradit-cas.md je to
+      nejlevnější příležitost, kterou appka zná, a stojí nula hodin kódu.
+      Je to řádek na kartě, ne výzva: paušál je obchodní rozhodnutí,
+      a vyrábět kolem něj naléhavost by znamenalo lhát o tom, že hoří.
+   4. Říká, na čem stojí váha nabídky ve Výhledu. Nabídka je jediná fáze,
+      u které se zapisuje i to, co nevyšlo, takže jediná měřitelná.
+      Kdy vlastní číslo nastoupí, musí být vidět, jinak se člověk dívá
+      na výhled a neví, čí čísla čte.
+   5. Drží sliby s termínem. Slib bez termínu neexistuje, proto se termín
       nevypisuje, ale vybírá ze čtyř lhůt: bez vybrané lhůty slib nevznikne.
 
    Nedělá stavbu nabídky z ceníku ani export dokumentu. 07-dodelani.md to
@@ -328,6 +336,88 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
+  // PÉČE A PAUŠÁL
+  //
+  // Zakázka ve fázi péče drží pole pausal, nula znamená nesjednaný.
+  // Podle 08-cim-nahradit-cas.md jsou dva klienti po pěti tisících
+  // měsíčně 120 000 Kč jistého ročně, tedy víc než celá úspora appky.
+  // Appka na tom umí pomoct jedním řádkem a víc dělat nemá: sjednat
+  // paušál je obchodní rozhodnutí, ne funkce.
+  // ============================================================
+
+  /** Zakázky v péči po klientech, a k tomu, kolik jich je bez paušálu.
+      Kdo je bez paušálu, rozhoduje data.js. Kdyby si to karta počítala
+      sama, rozešlo by se to s tím, co do výhledu pouští pipeline(). */
+  function pecePodleKlienta() {
+    var bez = {};
+    D.peceBezPausalu().forEach(function (z) { bez[z.id] = true; });
+    var mapa = {};
+    D.vPeci().forEach(function (z) {
+      var r = mapa[z.klient] || (mapa[z.klient] = { pocet: 0, bez: 0, pausal: 0 });
+      r.pocet++;
+      if (bez[z.id]) r.bez++;
+      else r.pausal += z.pausal;
+    });
+    return mapa;
+  }
+
+  /** Řádek na kartě. Když paušál chybí, je to příležitost a vedle ní
+      sloveso. Když je sjednaný, řekne se kolik: mizející řádek by po
+      sjednání vypadal, jako by se nic nestalo. */
+  function radekPece(k, r) {
+    if (!r) return '';
+    var co = r.bez
+      ? (r.pocet > 1
+          ? kusy(r.bez, 'zakázka', 'zakázky', 'zakázek') + ' v péči bez paušálu'
+          : 'Péče bez paušálu')
+      : 'Paušál ' + kc(r.pausal) + ' měsíčně';
+    return '<button class="pausal" data-akce="pausal" data-id="' + esc(k.id) + '">' +
+      '<span class="co">' + esc(co) + '</span>' +
+      '<span class="lbl">' + (r.bez ? 'Sjednat' : 'Změnit') + '</span></button>';
+  }
+
+  /** Zápis paušálu. Jde přes zmen(), takže to Výhled uvidí hned:
+      pipeline() z paušálu skládá dvanáct měsíčních plateb dopředu. */
+  function nastavPausal(id, castka) {
+    D.zmen(function (d) {
+      d.zakazky.forEach(function (z) { if (z.id === id) z.pausal = castka; });
+    });
+  }
+
+  /** Jedno pole, protože paušál je jedno číslo. Roční částka se řekne
+      v hlášce, ne na kartě: na kartě by z ní byla reklama na vlastní
+      appku, v hlášce je to odpověď na to, co jsem právě udělal. */
+  function zeptejSeNaPausal(z) {
+    var a = A();
+    if (!a || !z) return;
+    var kdo = D.jmenoKlienta(z.klient) || z.nazev;
+    a.dialog('Paušál, ' + esc(kdo),
+      z.pausal ? 'Teď ' + kc(z.pausal) + ' měsíčně' : 'Kolik měsíčně, v korunách',
+      function (text) {
+        var castka = zPole(text);
+        if (!castka) { rekni('Paušál bez částky není paušál'); return; }
+        nastavPausal(z.id, castka);
+        Z.cvak('cedule');
+        rekni(kc(castka) + ' měsíčně, ' + kc(castka * 12) + ' ročně');
+      });
+  }
+
+  /** Klient může mít v péči víc zakázek. Když má jednu, neptám se která. */
+  function sjednejPausal(klientId) {
+    var a = A();
+    var jeho = D.vPeci().filter(function (z) { return z.klient === klientId; });
+    if (!a || !jeho.length) return;
+    if (jeho.length === 1) { zeptejSeNaPausal(jeho[0]); return; }
+    a.vyber('U které zakázky', jeho.map(function (z) {
+      return {
+        nadpis: esc(z.cislo + ' ' + z.nazev),
+        pod: z.pausal ? kc(z.pausal) + ' měsíčně' : 'bez paušálu',
+        id: z.id
+      };
+    }), function (v) { zeptejSeNaPausal(D.zakazka(v.id)); });
+  }
+
+  // ============================================================
   // KARTOTÉKA
   // Krabice s kartami. Karta je otisk do papíru, ne polštář, takže
   // rozpočet ploch zůstává celý na tlačítku dole.
@@ -346,9 +436,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
-  function karta(x) {
+  function karta(x, pece) {
     var kde = x.k.mesto ? ', ' + x.k.mesto : '';
-    return '<div class="karta" data-go="klient" data-id="' + esc(x.k.id) + '">' +
+    var radek = radekPece(x.k, pece);
+    return '<div class="karta' + (radek ? ' pece' : '') +
+      '" data-go="klient" data-id="' + esc(x.k.id) + '">' +
       '<div class="hlava">' +
       '<span class="jmeno">' + esc(x.k.jmeno) + '</span>' +
       '<span class="kdy">' + esc(velke(D.predDny(x.t.dnu))) + '</span>' +
@@ -356,7 +448,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<div class="odkud">' + esc(velke(x.k.odkud || 'neznámo odkud') + kde) + '</div>' +
       '<div class="gauge teplomer mt1" role="img" aria-label="' + esc(popisTepla(x.t)) + '">' +
       '<i class="hladina" style="width:' + (x.t.teplo * 100).toFixed(1) + '%"></i>' +
-      '</div></div>';
+      '</div>' + radek + '</div>';
   }
 
   // Odkud klienti chodí. Krátký seznam schválně: po roce je z něj jediné
@@ -392,14 +484,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   O.klienti = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
-        if (e.target.closest('[data-akce="novy"]')) novaKarta();
+        var b = e.target.closest('[data-akce]');
+        if (!b) return;
+        if (b.dataset.akce === 'novy') { novaKarta(); return; }
+        if (b.dataset.akce !== 'pausal') return;
+        // Řádek péče leží uvnitř karty a ta vede na klienta. Bez zastavení
+        // by jedno ťuknutí otevřelo dialog a rovnou pod ním jinou obrazovku.
+        e.stopPropagation();
+        sjednejPausal(b.dataset.id);
       });
     },
 
     kresli: function (el) {
       var karty = poradiKaret();
+      var pece = pecePodleKlienta();
       pis(el, 'pocet', String(karty.length));
-      slozeni(p(el, 'seznam'), karty.map(karta).join('') || prazdno(
+      slozeni(p(el, 'seznam'), karty.map(function (x) {
+        return karta(x, pece[x.k.id]);
+      }).join('') || prazdno(
         'Kartotéka je prázdná',
         'Karta vznikne sama, když založíš zakázku. Přidat se dá i tady, ' +
         'třeba když je zatím jen o čem mluvit.'));
@@ -440,14 +542,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return prazdno('Zatím žádná zakázka',
         'Klient v kartotéce je, práce ještě ne. Nová zakázka se zakládá v Zakázkách.');
     }
-    var s = D.db.stopky;
     var kod = jeho.slice(0, ZAKAZEK_STROP).map(function (z) {
-      // Rozdělaný stav: na téhle zakázce zrovna běží stopky, takže cena
-      // v tuhle chvíli neplatí, roste. Radši to říct, než potichu lhát.
-      var mer = s.bezi && s.zakazka === z.id;
-      var hodnota = mer ? '<span class="muted">měřím</span>'
-        : (z.cena ? '<span class="tab">' + cislo(z.cena) + '</span>'
-                  : '<span class="muted">' + esc(D.FAZE[z.faze]) + '</span>');
+      // U hodinovky a u čerstvé poptávky cena ještě není. Místo nuly,
+      // která by vypadala jako práce zadarmo, stojí fáze.
+      var hodnota = z.cena
+        ? '<span class="tab">' + cislo(z.cena) + '</span>'
+        : '<span class="muted">' + esc(D.FAZE[z.faze]) + '</span>';
       return radek(esc(z.cislo + ' ' + z.nazev), hodnota,
                    ' data-go="zakazka" data-id="' + esc(z.id) + '"');
     }).join('');
@@ -635,6 +735,75 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return { duvod: nej, kolik: kolik };
   }
 
+  // ============================================================
+  // VZOREK PRO VÝHLED
+  //
+  // Nabídky jsou jediná poctivě měřitelná konverze v celé appce.
+  // U prohrané poptávky se nikam nic nezapíše, protože zakázka nikdy
+  // nevznikla, takže konverze dřívějších fází se počítat nedá a Výhled
+  // tam bere cizí odhad. U nabídky se zapisuje i odmítnutí, tedy i to,
+  // co nevyšlo, a z toho se dá počítat.
+  //
+  // Váhu drží konverze() v data.js, tahle obrazovka ji jen ukazuje.
+  // Od pěti odpovězených nabídek se cizí odhad nahradí vlastním číslem
+  // a to je věc, o které musí uživatel vědět: jinak se dívá na výhled
+  // a neví, čí čísla čte.
+  // ============================================================
+
+  var VZOREK_DOST = 5;
+
+  function vzorek() {
+    var k = D.konverze()[2];
+    return {
+      vlastni: k.vlastni,
+      vaha: Math.round(k.vaha * 100),
+      // Rozhodnuté nabídky se počítají stejně jako v konverze(), tedy
+      // přijaté plus odmítnuté. Kdyby se tahle dvě čísla rozešla, pásek
+      // by ukazoval jiný vzorek, než na kterém výhled stojí.
+      pocet: uspesnost().rozhodnuto
+    };
+  }
+
+  function odpovedi(n) { return kusy(n, 'odpověď', 'odpovědi', 'odpovědí'); }
+
+  /** Pásek vzorku. Pět políček, jedno na každou odpověď, kterou váha
+      potřebuje. Plná políčka jsou to, co už mám. Čísla stojí vedle něj,
+      protože délka sloupce nesmí nést údaj sama. */
+  function pasekVzorku(v) {
+    var kod = '';
+    for (var i = 0; i < VZOREK_DOST; i++) {
+      kod += '<i' + (i < v.pocet ? ' class="done"' : '') + '></i>';
+    }
+    return kod;
+  }
+
+  /** Věta pod páskem. Říká, čí číslo Výhled právě používá, a proč se
+      poctivě měří jenom nabídka. Bez toho si člověk do výhledu lže
+      směrem nahoru, a to je nejdražší chyba, jakou tahle appka umí. */
+  /** Odkud je váha nabídek. Krátce: proč jsou dřívější fáze odhad, stojí
+      na Výhledu u seznamu, kde se ta váha používá. Tady by to byl druhý
+      opis téhož a čtyři řádky rytého textu nad tlačítkem. */
+  function popisVzorku(v) {
+    if (v.vlastni) {
+      return 'Výhled váží nabídky tvým číslem, ' + v.vaha + ' % z ' +
+        odpovedi(v.pocet) + '. Dřívější fáze zůstanou odhad.';
+    }
+    return 'Výhled zatím váží nabídky cizím odhadem, ' + v.vaha + ' %. Tvoje ' +
+      'číslo nastoupí od pěti odpovědí, chybí ' + odpovedi(VZOREK_DOST - v.pocet) + '.';
+  }
+
+  function kresliVzorek(el) {
+    var v = vzorek();
+    pis(el, 'vzorek', v.vlastni ? String(v.pocet) : v.pocet + ' z ' + VZOREK_DOST);
+    pis(el, 'proc', popisVzorku(v));
+
+    var pasek = slozeni(p(el, 'pasek'), pasekVzorku(v));
+    if (!pasek) return;
+    var popis = 'Vzorek pro Výhled, ' + v.pocet + ' z ' + VZOREK_DOST +
+      ' odpovězených nabídek' + (v.vlastni ? ', váha je vlastní' : ', váha je cizí odhad');
+    if (pasek.getAttribute('aria-label') !== popis) pasek.setAttribute('aria-label', popis);
+  }
+
   /** Ťuknutí posune stav dál. Rozepsaná odejde, u odeslané se cesta dělí,
       tak se ptám. Uzavřená se neposouvá, ta už dopadla, jen řekne jak. */
   function tukniNaNabidku(id) {
@@ -755,6 +924,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var duvod = nejcastejsiDuvod();
       pis(el, 'uspesnost', u.rozhodnuto ? u.podil + ' %' : 'nic');
       pis(el, 'duvod', duvod.duvod ? velke(duvod.duvod) : 'nic');
+      kresliVzorek(el);
     }
   };
 

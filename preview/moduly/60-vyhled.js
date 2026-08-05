@@ -1,0 +1,357 @@
+/* ============================================================
+   Etalon, výhled. Oddíl C z docs/08-cim-nahradit-cas.md.
+
+   Jedna obrazovka: vyhled. V liště sedí na místě, kde býval Čas.
+
+   Nic se tady nepočítá podruhé. vyhled(), pipeline(), odtok(),
+   konverze() a dobaDoZaplaceni() jsou v data.js, tenhle soubor je jen
+   kreslí. Když se změní pravidlo, mění se v datech, ne tady.
+
+   Proč je runway hlavní číslo: podle 05-vyzkum.md jsou výkyvy příjmů
+   hlavní bolest a runway je jediné číslo, které z nich udělá datum.
+   Bez stavu účtu ho ale spočítat nejde, a to je jediný stav, kdy
+   obrazovka místo čísla ukáže výzvu. Nula by byla lež.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+
+(function () {
+  'use strict';
+
+  var D = window.Etalon.data;
+
+  // Pohyb je volitelná vrstva, plochý režim ji smí celou vypnout.
+  // Když chybí, počítadlo jen zapíše text a obrazovka stojí dál.
+  var P = window.Etalon.pohyb || {
+    odometr: function (el, text) { if (el) el.textContent = text; }
+  };
+
+  // Výška plochy pro sloupce a odsazení základny od dna grafu. Obojí
+  // musí sedět s <style> ve fragmentu 23-vyhled.html: bars 68, popisek
+  // 12, jeho odsazení 8. Když se změní jedno, musí se druhé taky.
+  var VYSKA = 48;
+  var ZAKLAD = 20;
+
+  // Kolik položek pipeline se vypíše. Paušál z péče se rozpadá na dvanáct
+  // měsíčních plateb, takže bez stropu by seznam přerostl obrazovku a
+  // zbytek výhledu by spadl pod okraj.
+  var STROP = 8;
+
+  // ============================================================
+  // DROBNOSTI
+  // ============================================================
+
+  function q(el, klic) { return el.querySelector('[data-p="' + klic + '"]'); }
+
+  /** Zápis textu jen tehdy, když se opravdu liší. Kresli běží při každé
+      změně dat a zbytečný zápis by rozhýbal přechody, které se hýbat
+      nemají. */
+  function pis(el, klic, text) {
+    var x = q(el, klic);
+    if (x && x.textContent !== text) x.textContent = text;
+    return x;
+  }
+
+  function ukaz(el, klic, stav) {
+    var x = q(el, klic);
+    if (x) x.hidden = !stav;
+    return x;
+  }
+
+  /** Zapíše obsah, jen když se opravdu změnil. Přepis naslepo by shodil
+      stisk pod prstem a rozjel nájezd řádků znovu. */
+  function slozeni(x, kod) {
+    if (!x || x.dataset.slozeno === kod) return x;
+    x.innerHTML = kod;
+    x.dataset.slozeno = kod;
+    return x;
+  }
+
+  /** Jména zakázek a klientů píše uživatel, do značek se nesmí dostat
+      syrová. */
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function cislo(n) { return D.cislo(n || 0); }
+  function kc(n) { return cislo(n) + ' Kč'; }
+
+  /** Počet česky. Jedna položka, dvě položky, pět položek. */
+  function kusy(n, jedna, dve, pet) {
+    if (n === 1) return n + ' ' + jedna;
+    if (n >= 2 && n <= 4) return n + ' ' + dve;
+    return n + ' ' + pet;
+  }
+
+  function tydny(n) {
+    if (n === 1) return 'týden';
+    if (n >= 2 && n <= 4) return 'týdny';
+    return 'týdnů';
+  }
+
+  function datumDne(d) { return d ? D.datum(D.den(d)) : ''; }
+
+  // ============================================================
+  // RUNWAY
+  //
+  // Tři stavy a všechny tři jsou normální provoz:
+  //   číslo     runway v týdnech a datum hned u něj
+  //   přes rok  peníze do dvanácti měsíců nedojdou, číslo by lhalo
+  //   výzva     není zůstatek, runway se spočítat nedá
+  // ============================================================
+
+  function kresliRunway(el, v) {
+    ukaz(el, 'vyzva', !v.maZustatek);
+    ukaz(el, 'runway', v.maZustatek);
+    if (!v.maZustatek) return;
+
+    var znamo = v.runwayTydnu !== null;
+    ukaz(el, 'cislo', znamo);
+    ukaz(el, 'prekrok', !znamo);
+
+    // Simulace jde na dvanáct měsíců. Dál appka nevidí, tak se místo
+    // vymyšleného čísla ukáže slovo. Věta pod ním je ve fragmentu, tady
+    // není co dopisovat.
+    if (!znamo) return;
+
+    // Datum se čte rychleji než poměr, tak stojí hned u čísla.
+    P.odometr(q(el, 'tydnu'), String(v.runwayTydnu));
+    pis(el, 'jednotka', tydny(v.runwayTydnu));
+    pis(el, 'doKdy', 'do ' + datumDne(v.doKdy));
+  }
+
+  function kresliStaty(el, v) {
+    var jiste = cislo(v.jisteCelkem);
+    var vazene = cislo(v.vazeneCelkem);
+    var odtok = cislo(v.odtok.celkem);
+    pis(el, 'jiste', jiste);
+    pis(el, 'vazene', vazene);
+    pis(el, 'odtok', odtok);
+
+    // Tři čísla v šířce panelu. Nad milion se zmenší tisk, ne panel.
+    var staty = q(el, 'staty');
+    if (staty) {
+      var dlouhe = Math.max(jiste.length, vazene.length, odtok.length) > 7;
+      staty.classList.toggle('uzke', dlouhe);
+    }
+  }
+
+  // ============================================================
+  // DVANÁCT SLOUPCŮ
+  //
+  // Dole nasmlouvané a jisté, nad tím vážená pipeline. Vodorovná linka
+  // je odtok za měsíc. Sloupec, který poprvé klesne pod linku, dostane
+  // čárkovaný rám do výše linky, plnou tuš popisku a pomalý pulz,
+  // protože kvůli němu se sem člověk dívá.
+  // ============================================================
+
+  /** První měsíc, kdy příjem nepokryje odtok. Není to totéž co první
+      díra: pod linkou se dá chvíli žít ze zůstatku. */
+  function prvniPodLinkou(v) {
+    for (var i = 0; i < v.mesice.length; i++) {
+      if (v.mesice[i].podOdtokem) return i;
+    }
+    return -1;
+  }
+
+  function novySloupec() {
+    var bar = document.createElement('div');
+    bar.className = 'bar';
+    ['chybi', 'vazene', 'jiste'].forEach(function (dil) {
+      var i = document.createElement('i');
+      i.className = dil;
+      bar.appendChild(i);
+    });
+    bar.appendChild(document.createElement('span'));
+    return bar;
+  }
+
+  function kresliSloupce(el, v, pod) {
+    var host = q(el, 'sloupce');
+    if (!host) return;
+    var odtok = v.odtok.celkem;
+    // Stupnice jde po nejvyšší hodnotu, kterou má graf ukázat. Odtok je
+    // v ní vždycky, jinak by linka utekla z plochy ven.
+    var nej = v.mesice.reduce(function (a, m) {
+      return Math.max(a, m.prijem);
+    }, odtok) || 1;
+
+    function dil(castka) {
+      return castka > 0 ? Math.max(2, Math.round(castka / nej * VYSKA)) : 0;
+    }
+
+    var stavba = host.childElementCount !== v.mesice.length;
+    if (stavba) host.textContent = '';
+
+    v.mesice.forEach(function (m, i) {
+      var bar = stavba ? null : host.children[i];
+      if (!bar) { bar = novySloupec(); host.appendChild(bar); }
+
+      var vazene = dil(m.vazene);
+      bar.children[1].style.height = vazene + 'px';
+      bar.children[2].style.height = dil(m.jiste) + 'px';
+      // Chybějící díl se kreslí jen u prvního sloupce pod linkou. U všech
+      // by z grafu byla mříž a první pád by v ní zanikl.
+      bar.children[0].style.height =
+        (i === pod ? Math.max(2, Math.round((odtok - m.prijem) / nej * VYSKA)) : 0) + 'px';
+
+      bar.classList.toggle('dira', i === pod);
+      // Zaoblená hlava patří hornímu dílu. Když vážený díl chybí, dědí ji
+      // jistý, jinak by sloupec končil useknutě.
+      bar.classList.toggle('plny', vazene === 0);
+
+      // Popisek jen u čtvrtletí, plus u sloupce s dírou. Dvanáct popisků
+      // vedle sebe se na šířku panelu nevejde a slilo by se to v pruh.
+      var mesic = m.mesic.getMonth();
+      var popisek = (mesic % 3 === 0 || i === pod) ? D.MESICE_3[mesic] : '';
+      if (bar.children[3].textContent !== popisek) bar.children[3].textContent = popisek;
+
+      var titulek = m.nazev + ', jisté ' + kc(m.jiste) + ', vážené ' + kc(m.vazene);
+      if (bar.title !== titulek) bar.title = titulek;
+    });
+
+    // Linka odtoku. Měří se od základny stupnice, ne od dna grafu, pod
+    // kterým leží ještě popisky měsíců.
+    var linka = q(el, 'linka');
+    if (linka) {
+      var vyska = ZAKLAD + Math.min(VYSKA, Math.round(odtok / nej * VYSKA));
+      linka.style.bottom = vyska + 'px';
+    }
+
+    var popis = 'Dvanáct měsíců dopředu, příjem proti odtoku ' + kc(odtok) +
+      (pod >= 0 ? ', poprvé pod ním ' + v.mesice[pod].nazev : ', pod odtok neklesne');
+    if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
+  }
+
+  // ============================================================
+  // NEJBLIŽŠÍ DÍRA
+  //
+  // Jeden řádek a kontrolka. Bez zůstatku se díra počítat nedá, ale
+  // měsíc, ve kterém příjem nepokryje odtok, ano, tak se řekne aspoň
+  // ten. Vymyšlené číslo tady nesmí padnout ani jednou.
+  // ============================================================
+
+  function kresliDiru(el, v, pod) {
+    var text;
+    var hori;
+
+    if (v.maZustatek && v.prvniDira) {
+      text = 'Od ' + D.MESICE[v.prvniDira.mesic.getMonth()] +
+        ' chybí ' + kc(v.prvniDira.chybi) + '.';
+      hori = true;
+    } else if (v.maZustatek) {
+      text = 'Do roka díra není, zůstatek pod nulu neklesne.';
+      hori = false;
+    } else if (pod >= 0) {
+      var m = v.mesice[pod];
+      text = m.nazev + ': příjem nepokryje odtok o ' + kc(m.odtok - m.prijem) + '.';
+      hori = true;
+    } else {
+      text = 'Každý měsíc odtok pokryje. Díra se dopočítá ze stavu účtu.';
+      hori = false;
+    }
+
+    pis(el, 'dira', text);
+    var lampa = q(el, 'lampa');
+    if (lampa) lampa.classList.toggle('off', !hori);
+  }
+
+  // ============================================================
+  // PIPELINE PO POLOŽKÁCH
+  //
+  // Seřazené podle očekávaného dne platby, tedy podle toho, kdy peníze
+  // opravdu přistanou, ne podle termínu. U nejisté položky stojí pod
+  // částkou váha v procentech, u jisté ne: sto procent je šum.
+  // ============================================================
+
+  /** Kam řádek vede. Zakázka má vlastní id, faktura ho nese přes platbu
+      a paušál má za id ještě pořadí měsíce, protože jich je dvanáct.
+      Když zakázka není, řádek se neproklikne, jinak by odkaz vedl na
+      prázdný detail. */
+  function kamVede(x) {
+    var id = null;
+    if (x.druh === 'zakazka') id = x.id;
+    else if (x.druh === 'pausal') id = String(x.id).split('-')[0];
+    else {
+      var p = D.db.platby.filter(function (y) { return y.id === x.id; })[0];
+      id = p ? p.zakazka : null;
+    }
+    return (id && D.zakazka(id)) ? id : null;
+  }
+
+  function polozka(x) {
+    var kam = kamVede(x);
+    var pod = [x.klient, x.faze, datumDne(x.kdy)].filter(function (s) {
+      return !!s;
+    }).join(', ');
+    return '<div class="item"' +
+      (kam ? ' data-go="zakazka" data-id="' + esc(kam) + '"' : '') + '>' +
+      '<div><div class="txt">' + esc(x.nazev) + '</div>' +
+      '<div class="sub">' + esc(pod) + '</div></div>' +
+      '<span class="side txt tab">' + cislo(x.vazene) +
+      (x.jiste ? '' : '<span class="sub">' + Math.round(x.vaha * 100) + ' %</span>') +
+      '</span></div>';
+  }
+
+  /** Zbytek pod stropem. Neschovává se mlčky, protože ty peníze v grafu
+      výš započítané jsou. */
+  function zbytek(polozky) {
+    var soucet = polozky.reduce(function (a, x) { return a + x.vazene; }, 0);
+    return '<div class="item muted">' +
+      '<div><div class="txt">Dál do roka</div>' +
+      '<div class="sub">' + kusy(polozky.length, 'položka', 'položky', 'položek') +
+      ', v grafu jsou započítané</div></div>' +
+      '<span class="side txt tab">' + cislo(soucet) + '</span></div>';
+  }
+
+  function kresliPipeline(el, v) {
+    var polozky = v.pipeline;
+    pis(el, 'pocet', kusy(polozky.length, 'položka', 'položky', 'položek'));
+    ukaz(el, 'prazdno', polozky.length === 0);
+
+    var kod = polozky.slice(0, STROP).map(polozka).join('');
+    if (polozky.length > STROP) kod += zbytek(polozky.slice(STROP));
+    slozeni(q(el, 'pipeline'), kod);
+  }
+
+  /** Odkud je váha. Když je vlastní, řekne se z čeho, když není, řekne
+      se, že je cizí. Bez toho si člověk do výhledu lže směrem nahoru,
+      a to je nejhorší chyba, jakou tahle obrazovka umí udělat.
+      Poctivě jde měřit jediná fáze, nabídka: u ní se zapisuje i to,
+      co nevyšlo. */
+  function puvodVah(v) {
+    var n = D.konverze()[2];
+    var veta = n.vlastni
+      ? 'Váha nabídky ' + Math.round(n.vaha * 100) + ' % je tvoje, z ' +
+        kusy(n.vzorek, 'odpovězené nabídky', 'odpovězených nabídek',
+             'odpovězených nabídek') + '. Poptávka a hovor jedou na cizím odhadu.'
+      : 'Váhy fází jsou cizí odhad, ne tvoje čísla. Vlastní bude u nabídky, ' +
+        n.duvod + '.';
+
+    var dz = v.dobaDoZaplaceni;
+    veta += dz.vzorek
+      ? ' Den platby je splatnost plus ' + D.dnu(dz.dnu) + ', medián z ' +
+        kusy(dz.vzorek, 'faktury', 'faktur', 'faktur') + '.'
+      : ' Den platby je splatnost plus 14 dní, vlastní vzorek zatím není.';
+    return veta;
+  }
+
+  window.Etalon.obrazovky = window.Etalon.obrazovky || {};
+
+  window.Etalon.obrazovky.vyhled = {
+
+    kresli: function (el) {
+      var v = D.vyhled();
+      var pod = prvniPodLinkou(v);
+
+      kresliRunway(el, v);
+      kresliStaty(el, v);
+      kresliSloupce(el, v, pod);
+      kresliDiru(el, v, pod);
+      kresliPipeline(el, v);
+      pis(el, 'puvod', puvodVah(v));
+    }
+  };
+})();

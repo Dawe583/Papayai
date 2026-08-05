@@ -243,8 +243,8 @@ window.Etalon = window.Etalon || {};
     });
   }
 
-  /** Výběr z několika možností. Používá se na výběr zakázky při startu
-      stopek a na zařazení zápisu, tedy na dvě nejčastější rozhodnutí. */
+  /** Výběr z několika možností. Používá se na zařazení zápisu, na výběr
+      zakázky k fakturaci a na lhůtu slibu, tedy na nejčastější rozhodnutí. */
   function vyber(nadpis, polozky, hotovo) {
     var telo = plachta(nadpis, '<div class="list"></div>');
     if (!telo) return;

@@ -193,9 +193,9 @@
    Ručička dojede k hodnotě, o kousek přejede a vrátí se. Setrvačnost
    dělá pružina, ne delší čas.
 
-   Vteřinovka běžících stopek setrvačnost nemá, tu táhne mechanika:
-   jede plynule, rovnoměrně, mezi dvěma tiky přesně vteřinu. Je to
-   stavová animace, ne přechod, a proto smí být delší než 0.45 s.
+   Plynulá ručička setrvačnost nemá, tu táhne mechanika: jede
+   rovnoměrně, mezi dvěma tiky přesně vteřinu. Je to stavová animace,
+   ne přechod, a proto smí být delší než 0.45 s.
    ============================================================ */
 .dial-hand {
   transform-box: view-box;
@@ -506,7 +506,7 @@ body.plochy::after { display: none; }
 
 /* Vroubkování je taky přechod. Zbude z něj čárkovaný prstenec, tedy
    to, jak se vroubkování kreslí ve výkresu. Otáčení tím neztratíme,
-   a na otáčení stojí informace, že běží stopky. */
+   a na otáčení stojí informace, že běží zápis. */
 .plochy .medallion .ring {
   inset: 2px;   /* aby prstenec nesplynul s obrysem medailonu */
   background: none;
@@ -546,7 +546,6 @@ body.plochy::after { display: none; }
   .lamp { animation: pulse 4s var(--ease) infinite !important; }
   .lamp.poplach { animation: pulse-poplach 1.6s steps(1, end) infinite !important; }
   .phases i.now { animation: pulse 4s var(--ease) infinite !important; }
-  .medallion.running .ring { animation: spin 34s linear infinite !important; }
   .medallion.nahrava .ring { animation: spin 8s linear infinite !important; }
   .dial-hand.hleda { animation: hleda 1.8s ease-in-out infinite !important; }
   .start .znak { animation: dychani 3s ease-in-out infinite !important; }
@@ -554,7 +553,6 @@ body.plochy::after { display: none; }
 .plochy .lamp { animation: pulse 2.6s var(--ease) infinite !important; }
 .plochy .lamp.poplach { animation: pulse-poplach 0.9s steps(1, end) infinite !important; }
 .plochy .phases i.now { animation: pulse 2.6s var(--ease) infinite !important; }
-.plochy .medallion.running .ring { animation: spin 34s linear infinite !important; }
 .plochy .medallion.nahrava .ring { animation: spin 5s linear infinite !important; }
 .plochy .dial-hand.hleda { animation: hleda 0.9s ease-in-out infinite !important; }
 .plochy .start .znak { animation: dychani 1.8s ease-in-out infinite !important; }

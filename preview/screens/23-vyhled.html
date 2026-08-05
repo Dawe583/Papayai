@@ -1,0 +1,286 @@
+<!-- Výhled. Oddíl C z docs/08-cim-nahradit-cas.md, v liště na místě, kde býval Čas.
+     Odpovídá na jedinou otázku: do kdy mám z čeho žít.
+
+     Hlavní číslo je runway v týdnech a hned u něj datum, protože datum se
+     čte rychleji než poměr. Jednotka a datum stojí vedle číslice, ne pod ní:
+     čte se to pořád jako jedna věta a ušetří to řádek, který na téhle
+     obrazovce není. Číslo jede odometrem, tedy počítadlem na hřídeli, protože
+     je to stav za delší dobu. Klapky patří Kase a ta je v appce jedna.
+
+     Runway se nedá spočítat bez stavu účtu. Když zůstatek chybí, na místě
+     hlavního čísla nestojí nula ani odhad, ale výzva ho doplnit. Nula by byla
+     lež a odhad ještě horší, protože se tváří jako údaj. Tlačítko výzvy je
+     jediný vystouplý předmět téhle obrazovky, a je tu jen tehdy, když chybí
+     zůstatek. Jinak je celá obrazovka rytina.
+
+     Graf je dvanáct dvoudílných sloupců. Dole nasmlouvané a jisté peníze,
+     nad nimi vážená pipeline jen jako šrafovaný obrys: stejná veličina,
+     menší jistota, rozdíl nese materiál a ne barva. Vodorovná linka je odtok
+     za měsíc. Sloupec, který poprvé klesne pod linku, dostane čárkovaný rám
+     do výše linky, plnou tuš popisku a pomalý pulz. Tohle je celý smysl
+     obrazovky, tak je to jediná věc v grafu, která se hýbe.
+
+     Řádek pod grafem a graf mluví o dvou různých věcech a je to schválně.
+     Graf ukazuje první měsíc, kdy příjem nepokryje odtok, tedy XI. Řádek
+     ukazuje nejbližší díru, tedy měsíc, kdy dojdou i peníze z účtu, a to je
+     o měsíc později. Pod linkou se dá chvíli žít z rezervy, ale ne dlouho.
+
+     Vážená pipeline stojí na vahách fází a ty jsou zatím cizí odhad z blogů
+     dodavatelů CRM. Rytý mikropopisek pod seznamem to říká rovnou, protože
+     bez toho si člověk do výhledu lže směrem nahoru.
+
+     Dvě položky jsou ukázka tvaru, ne celý seznam. V appce jich seznam
+     unese, kolik jich je, a plocha se roluje. Čísla ve fragmentu jsou
+     návrhová pravda, v appce je přepíše kresli(). -->
+<style>
+  /* Prázdno a schované varianty hlavního čísla. Ruční značku hidden systém
+     nemá a musí přebít i prvky s vlastním display. */
+  .s-vyhled [hidden] { display: none !important; }
+
+  /* Tři čísla vedle sebe v šířce panelu. Popisek se do třetiny šířky vejde
+     jen na jeden řádek, tak je krátký. Nad milion se zmenší tisk, ne panel. */
+  .s-vyhled .stats .stat .n { font-size: 17px; white-space: nowrap; }
+  .s-vyhled .stats.uzke .stat .n { font-size: 15px; }
+  .s-vyhled .stats .stat .lbl { white-space: nowrap; }
+
+  /* Graf. Sloupce jsou komponenta .bars z etalon.css, tady přibývá druhý
+     díl sloupce, základna a linka odtoku. Plocha pro sloupce je 68 minus
+     popisek 12 minus jeho odsazení 8, tedy 48, a stejné číslo má modul
+     v konstantě VYSKA. Když se změní jedno, musí se druhé taky. */
+  .s-vyhled .graf { position: relative; }
+  .s-vyhled .bars { height: 68px; gap: 4px; }
+  /* Mezera mezi díly by z jedné hodnoty udělala dvě, tak je nula.
+     Odsazený je jen popisek pod sloupcem. */
+  .s-vyhled .bars .bar { gap: 0; }
+  .s-vyhled .bars .bar span { height: 12px; margin-top: 8px; white-space: nowrap; }
+
+  /* Jistý díl je plný sloupec. Vážený je obrys se šrafou, protože to jsou
+     peníze, které zatím nikdo neslíbil. */
+  .s-vyhled .bars .bar i.jiste { border-radius: 0; }
+  .s-vyhled .bars .bar.plny i.jiste { border-radius: 3px 3px 0 0; }
+  .s-vyhled .bars .bar i.vazene {
+    border-radius: 3px 3px 0 0;
+    background: repeating-linear-gradient(135deg, var(--ink-3) 0 1px, transparent 1px 4px);
+    box-shadow: inset 0 0 0 1px var(--ink-3);
+  }
+
+  /* Chybějící díl kreslí jen sloupec s dírou. Jinde by z grafu byla mříž
+     a první pád pod linku by v ní zanikl. Pulz je stavová animace a
+     nevypíná se, druhý kanál je čárkovaný obrys a plná tuš popisku. */
+  .s-vyhled .bars .bar i.chybi { display: none; }
+  .s-vyhled .bars .bar.dira i.chybi {
+    display: block;
+    border: 1px dashed var(--ink-2);
+    border-bottom: 0;
+    border-radius: 3px 3px 0 0;
+    background: none;
+    box-shadow: none;
+    animation: pulse 2.6s var(--ease) infinite;
+  }
+  .s-vyhled .bars .bar.dira span { color: var(--ink); }
+
+  /* Základna je rytá čára, linka odtoku je tuš. Jedna je papír, druhá mez,
+     tak nemůžou vypadat stejně. Linka jde přes sloupce, ne pod nimi. */
+  .s-vyhled .graf .zaklad {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 20px;
+    height: 0;
+    border-bottom: 1px solid var(--rule-d);
+    box-shadow: 0 1px 0 var(--rule-l);
+  }
+  .s-vyhled .graf .linka {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    z-index: 2;
+    border-top: 1px solid var(--ink-2);
+    pointer-events: none;
+    transition: bottom 0.42s var(--ease);
+  }
+  .s-vyhled .graf .linka b {
+    position: absolute;
+    right: 0;
+    top: -13px;
+    font-style: normal;
+    font-size: 8.5px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  /* Položky pipeline. Řádek je nižší než jinde v appce, protože nad ním
+     stojí hlavní číslo, tři statistiky a graf. Dlouhé jméno se zalomí uvnitř
+     svého sloupce, částka nad milion si drží vlastní. Nic nepřeteče ven. */
+  /* Jen svislé odsazení. Vodorovné patří rámu: řádek, na který se dá
+     ťuknout, si v app.css bere deset bodů na každou stranu jako cíl pro
+     palec. Zkratka padding by je smazala a text by vylezl z panelu ven. */
+  .s-vyhled .item { padding-top: 9px; padding-bottom: 9px; }
+  .s-vyhled .item > div { min-width: 0; }
+  .s-vyhled .item .txt,
+  .s-vyhled .item .sub { overflow-wrap: anywhere; }
+  .s-vyhled .item .txt { line-height: 1.3; }
+  .s-vyhled .item .sub { margin-top: 2px; line-height: 1.3; }
+  /* Váha v procentech sedí pod částkou, ne vedle ní: je to poznámka
+     k tomu číslu, ne druhý údaj na řádku. */
+  .s-vyhled .item .side .sub { display: block; }
+
+  /* Rytý mikropopisek. Je to věta, ne štítek, tak nemá verzálky ani
+     prostrkání, jen rytinu do desky. */
+  .s-vyhled .pod {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+</style>
+<div class="phone">
+  <div class="screen s-vyhled" data-slot="vyhled">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="mt3">
+        <span class="lbl">Runway</span>
+
+        <div data-p="runway">
+          <!-- Jednotka a datum stojí vedle číslice, ne pod ní. Čte se to
+               pořád jako jedna věta a ušetří to řádek, který na téhle
+               obrazovce není. -->
+          <div class="hstack" data-p="cislo">
+            <div class="hero" data-p="tydnu">14</div>
+            <div>
+              <span class="lbl" data-p="jednotka">týdnů</span>
+              <div class="txt dim mt1" data-p="doKdy">do 12. ledna</div>
+            </div>
+          </div>
+          <div data-p="prekrok" hidden>
+            <div class="hero sm">Přes rok</div>
+            <div class="txt dim mt1">Zůstatek do roka pod nulu neklesne.</div>
+          </div>
+        </div>
+
+        <!-- Bez zůstatku se runway spočítat nedá. Místo čísla stojí výzva,
+             protože doplnit jedno pole je tady jediná smysluplná akce. -->
+        <div data-p="vyzva" hidden>
+          <div class="title mt1">Nevím, co máš na účtu</div>
+          <div class="txt dim mt2">
+            Runway je zůstatek, ze kterého se každý měsíc odečte odtok
+            a přičte příjem. Bez zůstatku je to graf, ne odpověď.
+          </div>
+          <div class="mt3">
+            <button class="pill solid" data-go="nastaveni">Doplnit stav účtu</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats mt3" data-p="staty">
+        <div class="stat">
+          <div class="n" data-p="jiste">186 000</div>
+          <span class="lbl" title="Vystavené faktury a zaplacené zálohy">Jisté</span>
+        </div>
+        <div class="stat">
+          <div class="n" data-p="vazene">92 400</div>
+          <span class="lbl" title="Pipeline po vynásobení vahou fáze">Vážené</span>
+        </div>
+        <div class="stat">
+          <div class="n" data-p="odtok">57 704</div>
+          <span class="lbl" title="Provoz, osobní odběr a daň za měsíc">Odtok</span>
+        </div>
+      </div>
+
+      <div class="graf mt2">
+        <div class="bars" data-p="sloupce" role="img"
+             aria-label="Dvanáct měsíců dopředu, příjem proti odtoku">
+          <div class="bar plny">
+            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:42px"></i><span></span>
+          </div>
+          <div class="bar">
+            <i class="chybi"></i><i class="vazene" style="height:9px"></i><i class="jiste" style="height:30px"></i><span></span>
+          </div>
+          <div class="bar">
+            <i class="chybi"></i><i class="vazene" style="height:8px"></i><i class="jiste" style="height:20px"></i><span>X</span>
+          </div>
+          <div class="bar dira">
+            <i class="chybi" style="height:12px"></i><i class="vazene" style="height:7px"></i><i class="jiste" style="height:11px"></i><span>XI</span>
+          </div>
+          <div class="bar">
+            <i class="chybi"></i><i class="vazene" style="height:6px"></i><i class="jiste" style="height:8px"></i><span></span>
+          </div>
+          <div class="bar">
+            <i class="chybi"></i><i class="vazene" style="height:4px"></i><i class="jiste" style="height:5px"></i><span>I</span>
+          </div>
+          <div class="bar">
+            <i class="chybi"></i><i class="vazene" style="height:3px"></i><i class="jiste" style="height:4px"></i><span></span>
+          </div>
+          <div class="bar">
+            <i class="chybi"></i><i class="vazene" style="height:3px"></i><i class="jiste" style="height:3px"></i><span></span>
+          </div>
+          <div class="bar plny">
+            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:3px"></i><span>IV</span>
+          </div>
+          <div class="bar plny">
+            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:3px"></i><span></span>
+          </div>
+          <div class="bar plny">
+            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:3px"></i><span></span>
+          </div>
+          <div class="bar plny">
+            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:3px"></i><span>VII</span>
+          </div>
+        </div>
+        <i class="zaklad"></i>
+        <i class="linka" data-p="linka" style="bottom:40px"><b>Odtok</b></i>
+      </div>
+
+      <div class="hstack mt2">
+        <i class="lamp" data-p="lampa"></i>
+        <span class="txt grow" data-p="dira">Od prosince chybí 33 920 Kč.</span>
+      </div>
+
+      <div class="head-line mt2">
+        <span class="lbl">Co přijde</span>
+        <span class="lbl" data-p="pocet">9 položek</span>
+      </div>
+
+      <div class="list" data-p="pipeline">
+        <div class="item" data-go="zakazka" data-id="z023">
+          <div>
+            <div class="txt">Faktura 2026034</div>
+            <div class="sub">Galochrom, 12. září</div>
+          </div>
+          <span class="side txt tab">43 000</span>
+        </div>
+
+        <div class="item" data-go="zakazka" data-id="z025">
+          <div>
+            <div class="txt">025 Web</div>
+            <div class="sub">Ippa Caffe, nabídka, 21. října</div>
+          </div>
+          <span class="side txt tab">25 600<span class="sub">40 %</span></span>
+        </div>
+      </div>
+
+      <div class="prazdno" data-p="prazdno" hidden>
+        <b>Nic se neblíží</b>
+        Žádná vystavená faktura ani rozdělaná zakázka. Ve výhledu je pak jenom
+        odtok a runway se krátí sám.
+      </div>
+
+      <div class="pod mt2" data-p="puvod">
+        Váhy fází jsou cizí odhad, ne tvoje čísla. Vlastní bude u nabídky.
+      </div>
+
+    </div>
+
+    <div class="dock" data-slot="vyhled"></div>
+
+  </div>
+</div>

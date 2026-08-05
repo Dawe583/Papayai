@@ -13,6 +13,14 @@
      nepřinesla, je to normální provoz. Vedle dráhy proto stojí i počet dní.
      Délka sloupce ani jas nesmí nést údaj samy.
 
+     Čtvrtá věc přibývá jen tam, kde je co říct: klient se zakázkou ve fázi
+     péče má dole řádek s paušálem. Když sjednaný není, je to podle
+     08-cim-nahradit-cas.md nejlevnější příležitost, kterou appka zná, dva
+     klienti po pěti tisících měsíčně jsou 120 000 Kč jistého ročně. Je to
+     ale řádek, ne kampaň: žádná výzva přes obrazovku, žádná plocha navíc,
+     jen věta a sloveso. Sjednaný paušál řádek nezruší, jen řekne kolik,
+     protože zmizelý řádek by vypadal, jako by se nic nestalo.
+
      Pořadí není abeceda. Nahoře je ten, u koho ticho stojí nejvíc.
      Karty ve fragmentu jsou návrhová pravda, v appce je kreslí data. -->
 <style>
@@ -88,6 +96,38 @@
     border-radius: 999px;
     background: var(--ink);
   }
+
+  /* Řádek péče. Uvnitř karty už mezera na oddělení nestačí, tak přijde
+     vlasová linka. Plocha ne: rozpočet vystouplých předmětů patří celý
+     tlačítku dole. Vysoký je 44 bodů, i když jeho text končí dřív, protože
+     je to cíl dotyku uvnitř jiného cíle dotyku. */
+  .s-klienti .pausal {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    margin-top: var(--s1);
+    padding: 13px 0 0;
+    border: 0;
+    border-top: 1px solid var(--rule-d);
+    box-shadow: inset 0 1px 0 var(--rule-l);
+    background: none;
+    font: inherit;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+  }
+  /* Prázdné místo pod textem řádku už drží jeho dotykový cíl, tak si ho
+     karta nepřidává znovu. Dvě odsazení pod sebou by kartu dole rozhoupala. */
+  .s-klienti .karta.pece { padding-bottom: 0; }
+  .s-klienti .pausal .co { font-size: 12.5px; min-width: 0; overflow-wrap: anywhere; }
+  .s-klienti .pausal .lbl { flex: none; }
+  /* Prst leží na kartě, takže se pod ním prohloubí celá. Řádek k tomu
+     přidá jediné, ztlumí svůj tisk, aby bylo poznat, co se mačká. */
+  .s-klienti .pausal:active .co,
+  .s-klienti .pausal:active .lbl { color: var(--ink-3); }
 </style>
 <div class="phone">
   <div class="screen s-klienti">
@@ -106,9 +146,9 @@
 
       <div class="rule bleed mt3"></div>
 
-      <div class="mt2" data-p="seznam">
+      <div class="mt1" data-p="seznam">
 
-        <div class="karta" data-go="klient" data-id="k4">
+        <div class="karta pece" data-go="klient" data-id="k4">
           <div class="hlava">
             <span class="jmeno">Autoservis Topinka</span>
             <span class="kdy">před 180 dny</span>
@@ -118,6 +158,10 @@
                aria-label="Teploměr vztahu, poslední kontakt před 180 dny">
             <i class="hladina" style="width:0%"></i>
           </div>
+          <button class="pausal" data-akce="pausal" data-id="k4">
+            <span class="co">Péče bez paušálu</span>
+            <span class="lbl">Sjednat</span>
+          </button>
         </div>
 
         <div class="karta" data-go="klient" data-id="k5">

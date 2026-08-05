@@ -1,7 +1,13 @@
 <!-- První spuštění. Není to uvítání s tlačítkem Pokračovat, je to uvedení
      přístroje do provozu, a proto dělá jen dvě věci: naučí gesto medailonu
-     a nastaví sazbu. Bez sazby appka nespočítá ani korunu, takže je to
-     jediný údaj, na který se ptá dřív, než něco ukáže.
+     a vezme tři čísla.
+     Sazba je povinná, bez ní appka nespočítá ani korunu. Zůstatek na účtu
+     a osobní odběr povinné nejsou, ale bez nich je Výhled po instalaci
+     prázdný, a Výhled je hlavní obrazovka v liště. Prázdné pole se přeskočí
+     a doplní se v nastavení, jen se to nesmí stát mlčky.
+     Čtvrté pole už by z toho byl formulář. Daňový režim i datum zůstatku
+     zůstávají v nastavení: dají se odhadnout z výchozích hodnot, sazba ani
+     stav účtu ne.
      Lišta tu není. Dokud přístroj neběží, není kam chodit, a čtyři sloty
      pod prázdnou deskou by jen slibovaly obsah, který ještě není.
      Gesta stojí v seznamu jako popisky na desce: vlevo úkon, vpravo co udělá.
@@ -21,9 +27,10 @@
     -webkit-mask: var(--logo) center / contain no-repeat;
     mask: var(--logo) center / contain no-repeat;
   }
-  /* Sazba je jediné pole na obrazovce, tak si drží vlastní sloupec vpravo
-     a zarovnává se jako číslo na stupnici. */
-  .s-uvod .sazba { width: 104px; }
+  /* Tři čísla pod sebou drží jeden sloupec vpravo a čtou se jako údaje
+     na stupnici. Sloupec je širší než v seznamech jinde, protože zůstatek
+     na účtu má o dva řády víc než sazba. */
+  .s-uvod .list .psaci { width: 104px; }
 </style>
 
 <div class="phone">
@@ -40,7 +47,7 @@
 
       <div class="title mt3">Etalon</div>
 
-      <div class="txt dim mt2">Zakázky, čas a peníze. Data zůstanou v telefonu.</div>
+      <div class="txt dim mt2">Zakázky, peníze a výhled. Data zůstanou v telefonu.</div>
 
       <span class="lbl mt3">Medailon na liště</span>
       <div class="list tight">
@@ -62,15 +69,28 @@
         </div>
       </div>
 
-      <div class="hstack between mt3">
-        <span class="lbl">Hodinová sazba</span>
-        <input class="psaci hodnota tab sazba" data-pole="sazba" inputmode="numeric"
-               value="1 200" aria-label="Hodinová sazba v korunách">
+      <span class="lbl mt3">Čím se počítá</span>
+      <div class="list tight">
+        <div class="row">
+          <span class="k">Hodinová sazba, Kč</span>
+          <span class="v"><input class="psaci hodnota tab" data-pole="sazba"
+                inputmode="numeric" value="1 200" aria-label="Hodinová sazba v korunách"></span>
+        </div>
+        <div class="row">
+          <span class="k">Zůstatek na účtu, Kč</span>
+          <span class="v"><input class="psaci hodnota tab" data-pole="zustatek"
+                inputmode="numeric" value="" aria-label="Zůstatek na účtu v korunách"></span>
+        </div>
+        <div class="row">
+          <span class="k">Osobní odběr, Kč</span>
+          <span class="v"><input class="psaci hodnota tab" data-pole="osobniOdber"
+                inputmode="numeric" value="45 000" aria-label="Osobní odběr za měsíc"></span>
+        </div>
       </div>
-      <div class="txt dim mt1" data-p="pod">V korunách, počítá se z ní cena.</div>
+      <div class="txt dim mt1" data-p="pod">Sazba drží cenu času, zůstatek a odběr runway.</div>
 
       <div class="center mt3">
-        <button class="pill solid" data-akce="zacni">Začít měřit</button>
+        <button class="pill solid" data-akce="zacni">Spustit přístroj</button>
       </div>
 
     </div>

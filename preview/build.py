@@ -159,6 +159,9 @@ def vyrez_obrazovku(frag: str):
     return styl, (m.group(1) if m else telo).strip()
 
 
+# Lišta se sem nekopíruje, skládá ji dock(). Opsaná lišta se rozešla se
+# SLOTY hned, jak se změnil modul: ještě po zrušení Času tady visel slot
+# na stopky, které už neexistovaly.
 REJSTRIK = """<div class="screen rejstrik">
   <div class="stage">
     <span class="lbl mt3">Náhled</span>
@@ -171,20 +174,7 @@ REJSTRIK = """<div class="screen rejstrik">
     <span class="lbl mt5">Rozcestník náhledu, ne obrazovka appky.
       Vede i tam, kam se z appky zatím nedá doklikat.</span>
   </div>
-  <div class="dock">
-    <i class="dock-rule"></i>
-    <div class="slots">
-      <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/></svg><span class="nm">Zakázky</span></button>
-      <button data-go="stopky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="nm">Čas</span></button>
-      <span class="hole"></span>
-      <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/></svg><span class="nm">Kasa</span></button>
-      <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/></svg><span class="nm">Zápis</span></button>
-    </div>
-    <i class="well-round"></i>
-    <button data-go="nabidka" data-hold="zapis" class="medallion" aria-label="Hlavní nabídka">
-      <i class="ring"></i><i class="face"><i class="logo"></i></i>
-    </button>
-  </div>
+  %s
 </div>"""
 
 PLOCHA = """<div class="sheet plocha" id="plocha"></div>"""
@@ -218,7 +208,7 @@ def sestav_appku(css: str) -> str:
         for i, (_, jmeno, nazev) in enumerate(OBRAZOVKY)
     )
     pohledy.append('<div class="view" data-view="rejstrik" data-nazev="Rejstřík">\n%s\n</div>'
-                   % (REJSTRIK % radky))
+                   % (REJSTRIK % (radky, dock("", True))))
 
     def cti(jmeno):
         c = PREVIEW / jmeno
@@ -306,6 +296,14 @@ GALERIE_CSS = """
    Proto se rozměr počítá ze stejných čísel jako měřítko. */
 .ram { width: calc(322px * 0.78); height: calc(668px * 0.78); }
 .ram .phone { transform: scale(0.78); transform-origin: top left; }
+/* Plocha se v rámečku chová jako na zařízení: co se nevejde, se roluje,
+   ne kreslí přes lištu. Bez tohohle vypadala dlouhá obrazovka v galerii
+   rozbitě, i když je v appce v pořádku. Stejná dvě pravidla má appka
+   v app.css, tady se opisují proto, že galerie třídu .app nemá.
+   Vzduch nad lištou drží stejných 24 bodů jako v appce. */
+.ram .stage { overflow-y: auto; scrollbar-width: none; }
+.ram .stage::-webkit-scrollbar { display: none; }
+.ram .stage::after { content: ""; display: block; flex: none; height: 24px; }
 .slot-cap { text-align: center; margin-top: 22px; font-size: 9.5px; letter-spacing: 0.22em;
   text-transform: uppercase; color: var(--ink-3); text-shadow: var(--engrave); }
 .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: 56px 40px; margin-top: 60px; }
@@ -355,12 +353,12 @@ GALERIE = """
 </div>
 <div class="cell">
   <div class="demo">
-    <button class="medallion static running" aria-label="Hlavní nabídka">
+    <button class="medallion static nahrava" aria-label="Hlavní nabídka">
       <i class="ring"></i><i class="face"><i class="logo"></i></i>
     </button>
   </div>
   <div class="nm">Medailon</div>
-  <div class="dsc">Jediný trvale vystouplý předmět. Prstenec se točí, dokud běží stopky.</div>
+  <div class="dsc">Jediný trvale vystouplý předmět. Prstenec se točí, dokud drží zápis.</div>
 </div>
 <div class="cell">
   <div class="demo">

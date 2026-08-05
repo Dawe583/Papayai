@@ -371,7 +371,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Ve fragmentu medailon nahrává, protože galerii má obrazovka
       // ukázat při práci. V appce stav nasazuje rám, tak se návrhová
       // pravda jednou sundá.
-      if (med) med.classList.remove('nahrava', 'running');
+      if (med) med.classList.remove('nahrava');
 
       // Rám neoznamuje začátek nahrávání, jen přehodí třídu na medailonu.
       // Pozorovatel je tak jediný způsob, jak přepis začít od prvního
@@ -526,12 +526,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // bez hlasu.
       ukaz(el, 'potvrdit', ceka.length > 0);
 
-      // Rozdělaný stav. Když někde běží stopky, návrhy míří tam a je
-      // poctivé to napsat, ne to nechat vypadat jako věštba.
-      var s = D.db.stopky;
-      var z = s.bezi && s.zakazka ? D.zakazka(s.zakazka) : null;
-      ukaz(el, 'mereni', !!z);
-      if (z) pis(el, 'mereni', 'Měřím ' + stitek(z));
+      // Odkud se berou návrhy. Když v zápisu není jméno klienta ani
+      // zakázky, novyZapis() sáhne po zakázce z posledního zápisu hodin.
+      // Je poctivé to napsat, ne to nechat vypadat jako věštba. Dřív to
+      // řekly běžící stopky, ty jsou pryč (08-cim-nahradit-cas.md).
+      var posledni = D.db.zaznamy[D.db.zaznamy.length - 1];
+      var z = posledni && posledni.zakazka ? D.zakazka(posledni.zakazka) : null;
+      var radek = ukaz(el, 'naposled', !!z);
+      if (z && radek) {
+        pis(el, 'naposled', 'Naposled psáno na ' + stitek(z) + ', tam míří návrhy.');
+        radek.dataset.id = z.id;
+      }
 
       kresliOtevreny(el);
     }

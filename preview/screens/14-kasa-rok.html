@@ -10,6 +10,17 @@
      modulu, ne poznámka pod čarou, takže předpověď dostala vlastní sekci pod
      rytou linkou, součet v hlavičce a řádek na každý měsíc.
 
+     Řádek nese dvě čísla, ne jedno. Nahoře jisté, tedy vystavené faktury,
+     zaplacené zálohy a paušály. Pod ním potlačeně vážená pipeline, tedy odhad
+     po vynásobení vahou fáze. Sečíst obojí do jednoho čísla je přesně ta chyba,
+     kterou měla oprava předpovědi odstranit, tak se to nesčítá ani na panelu.
+     Součet v hlavičce je proto jen ten jistý.
+
+     Dva řádky jsou ukázka tvaru, ne celý seznam: předpověď má šest měsíců
+     a plocha se v appce roluje. Měsíc bez jistého příjmu není chyba, tak
+     tam stojí "nic" a ne nula. Odkaz pod seznamem vede na Výhled, kde je
+     totéž na dvanáct měsíců, proti odtoku a s runwayí.
+
      Sloupečky mají popisek jen u čtvrtletí. Dvanáct popisků vedle sebe se na
      šířku panelu nevejde a slilo by se to v šedý pruh, tak jsou popsané jen
      hlavní dílky stupnice, jako na skutečné stupnici. Sloupeček tohoto měsíce
@@ -35,12 +46,65 @@
   .s-kasa-rok .hero.uzke { font-size: 34px; }
 
   /* Předpověď nese víc váhy než běžný seznam, tak má číslo v rytém serifu.
-     Řádek přitom zůstává stejně vysoký, roste jen tisk. */
+     Šest měsíců místo tří ale znamená šest řádků, tak se musí přitáhnout,
+     jinak předpověď nedosedne nad lištu. */
   .s-kasa-rok .predpoved .v {
     font-family: "Instrument Serif", "Times New Roman", serif;
     font-size: 19px;
     line-height: 1.2;
+    text-align: right;
   }
+  /* Jen svislé odsazení. Vodorovné patří rámu: řádek, na který se dá
+     ťuknout, si v app.css bere deset bodů na každou stranu jako cíl pro
+     palec. Zkratka padding by je smazala a text by vylezl z panelu ven. */
+  .s-kasa-rok .predpoved > .row { padding-top: 8px; padding-bottom: 8px; }
+
+  /* Vážený díl. Stejná veličina, menší jistota, tak stojí pod jistým
+     číslem a v potlačené tuši a v písmu rozhraní, ne v serifu. Rozdíl
+     nese materiál a velikost, ne barva. */
+  .s-kasa-rok .predpoved .vaz {
+    display: block;
+    margin-top: 2px;
+    font-family: "Google Sans Flex", Inter, system-ui, sans-serif;
+    font-style: normal;
+    font-size: 11.5px;
+    line-height: 1.2;
+    color: var(--ink-3);
+  }
+
+  /* Hlavička předpovědi. Když je jistý součet přes milion, ustoupí popisek,
+     ne číslo: číslo je údaj a popisek jen jeho jméno. Prostrkání čísla je
+     užší, jinak se dvojice do šířky panelu nevejde. */
+  .s-kasa-rok .predpoved-hlava { gap: var(--s1); min-width: 0; }
+  .s-kasa-rok .predpoved-hlava > .lbl:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .s-kasa-rok .predpoved-hlava .cislo {
+    flex: none;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  /* Rytá poznámka pod předpovědí. Je to věta, ne štítek, tak nemá verzálky
+     ani prostrkání. */
+  .s-kasa-rok .pod { font-size: 12px; line-height: 1.4; color: var(--ink-3); }
+
+  /* Odkaz na Výhled. Není to tlačítko, je to rytina se šipkou, tak nemá
+     plochu. Svislé odsazení drží cíl dotyku nad 44 body. */
+  .s-kasa-rok .odkaz {
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
+    border: 0;
+    padding: 16px 0;
+    margin: -8px 0;
+    background: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .s-kasa-rok .odkaz svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none; }
 </style>
 <div class="phone">
   <div class="screen s-kasa-rok" data-slot="kasa">
@@ -60,7 +124,7 @@
         </div>
       </div>
 
-      <div class="bars mt4" data-p="sloupce">
+      <div class="bars mt3" data-p="sloupce">
         <div class="bar"><i style="height:21px"></i><span></span></div>
         <div class="bar"><i style="height:28px"></i><span>X</span></div>
         <div class="bar"><i style="height:24px"></i><span></span></div>
@@ -75,7 +139,7 @@
         <div class="bar hi"><i style="height:7px"></i><span></span></div>
       </div>
 
-      <div class="stats mt3" data-p="staty">
+      <div class="stats mt2" data-p="staty">
         <div class="stat">
           <div class="n" data-p="prumer">94 250</div>
           <span class="lbl" title="Průměr na měsíc">Měsíčně</span>
@@ -98,30 +162,37 @@
 
       <div class="rule bleed mt3"></div>
 
-      <div class="head-line mt3">
-        <span class="lbl">Předpověď, tři měsíce</span>
-        <span class="lbl" data-p="predpovedSoucet">131 000 Kč</span>
+      <div class="head-line predpoved-hlava mt3">
+        <span class="lbl">Předpověď, šest měsíců</span>
+        <span class="lbl tab cislo" data-p="predpovedSoucet">Jisté 131 000 Kč</span>
       </div>
 
       <div class="list tight predpoved" data-p="predpoved">
         <div class="row">
           <span class="k">Srpen</span>
-          <span class="v">43 000</span>
+          <span class="v">43 000<i class="vaz">+ 12 800 vážené</i></span>
         </div>
         <div class="row">
           <span class="k">Září</span>
-          <span class="v">88 000</span>
-        </div>
-        <div class="row">
-          <span class="k">Říjen</span>
           <span class="v muted">nic</span>
         </div>
       </div>
 
       <div class="prazdno" data-p="predpovedPrazdno" hidden>
-        <b>Nic nasmlouvaného</b>
-        Žádná zakázka nemá termín v příštích třech měsících. Do předpovědi se
-        počítá cena bez zaplacené zálohy.
+        <b>Nic se nečeká</b>
+        Žádná vystavená faktura ani rozdělaná zakázka. V předpovědi je pak
+        nula a runway na Výhledu se krátí sama.
+      </div>
+
+      <div class="pod mt1" data-p="predpovedPod">
+        Vážené je odhad podle fáze, nesčítá se.
+      </div>
+
+      <div class="mt2">
+        <button class="odkaz" data-go="vyhled">
+          <span class="lbl">Celý výhled, dvanáct měsíců</span>
+          <svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
       </div>
 
     </div>

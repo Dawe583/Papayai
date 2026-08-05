@@ -1,0 +1,278 @@
+/* ============================================================
+   Etalon, termínovník povinností.
+
+   Oddíl A z docs/08-cim-nahradit-cas.md. Ze všech prověřených nápadů
+   je to jediná položka, která má naráz datum, dozorový orgán
+   i fakturovatelný výstup. Proto je z ní obrazovka.
+
+   Není to feed. Je to tabulka o sedmi řádcích, která se mění jednou
+   za rok, takže tady není stahování ze sítě, filtrování ani hledání.
+   Řádky drží data.js v terminovnik(), tenhle soubor je jen kreslí.
+
+   Obrazovka odpovídá na jednu otázku: co z toho prodám. Proto je nahoře
+   počet povinností, které už platí, a proto je v každém řádku poslední
+   a nejtmavší věta ta o prodeji.
+
+   Povinnost sama nikam nezazvoní. Appka hlídá jen tři věci, viz hori()
+   v data.js, a povinnost mezi ně nepatří. Do notifikací se dostane
+   jedinou cestou: plachta z ní udělá slib s termínem.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+window.Etalon.obrazovky = window.Etalon.obrazovky || {};
+
+(function () {
+  'use strict';
+
+  var D = window.Etalon.data;
+  var O = window.Etalon.obrazovky;
+
+  // Zvuk je volitelná vrstva. Bez něj má obrazovka fungovat celá, jen tiše.
+  var Z = window.Etalon.zvuk || { cvak: function () {} };
+
+  // Rám se skládá až za moduly, takže se hledá při každém použití.
+  function A() { return window.Etalon.app; }
+
+  function rekni(text) { var a = A(); if (a) a.rekni(text); }
+
+  // ============================================================
+  // NÁŘADÍ
+  // ============================================================
+
+  function p(el, klic) { return el.querySelector('[data-p="' + klic + '"]'); }
+
+  function pis(el, klic, text) {
+    var x = p(el, klic);
+    if (x && x.textContent !== text) x.textContent = text;
+    return x;
+  }
+
+  /** Zapíše obsah, jen když se opravdu změnil. Kresli() běží při každé
+      změně dat a přepisování DOM naslepo by shodilo stisk pod prstem. */
+  function slozeni(el, kod) {
+    if (!el || el.dataset.slozeno === kod) return el;
+    el.innerHTML = kod;
+    el.dataset.slozeno = kod;
+    return el;
+  }
+
+  /** Texty povinností jsou psané v kódu, ale slib z nich vzniká a čte se
+      zpátky ze slibů, kam se dá psát rukou. Do značek nesmí nic syrového. */
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /** Texty povinností jsou psané jako pokračování věty ("kdo nasazuje
+      chatboty"). Na panelu stojí samostatně, tak začínají velkým. */
+  function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+
+  function kusy(n, jedna, dve, pet) {
+    if (n === 1) return jedna;
+    if (n >= 2 && n <= 4) return dve;
+    return pet;
+  }
+
+  function prazdno(nadpis, veta) {
+    return '<div class="prazdno"><b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+  }
+
+  /** Datum i s rokem. Termínovník sahá přes čtyři roky, takže samotný
+      den a měsíc by lhaly. */
+  function datumRok(s) {
+    var d = D.zDne(s);
+    return d.getDate() + '. ' + (d.getMonth() + 1) + '. ' + d.getFullYear();
+  }
+
+  /** Za jak dlouho. Do dvou měsíců ve dnech, dál v měsících: "za 484 dní"
+      se nedá přečíst, "za 16 měsíců" ano. */
+  function lhuta(x) {
+    if (x.plati) return 'platí';
+    if (x.dnu < 60) return D.zbyva(x.kdy);
+    var m = Math.round(x.dnu / 30.4);
+    return 'za ' + m + ' ' + kusy(m, 'měsíc', 'měsíce', 'měsíců');
+  }
+
+  // ============================================================
+  // SLIB Z POVINNOSTI
+  //
+  // Slib je tvar, kterému appka rozumí: má termín, hlídá ho hori()
+  // a odškrtává se v Slibech. Povinnost se do něj překlopí jednou větou.
+  //
+  // Věta se skládá jen z povinnosti, takže se dá napodruhé poznat.
+  // Díky tomu appka ví, co už je slíbené, aniž by si k tomu vedla
+  // vlastní tabulku a aniž by se sahalo na tvar dat.
+  // ============================================================
+
+  var STROP_SLIBU = 90;
+
+  function bezTecky(s) { return String(s || '').trim().replace(/\.$/, ''); }
+
+  function textSlibu(x) {
+    var t = x.stav === 'daleko'
+      ? 'Podívat se na ' + x.co
+      : 'Nabídnout: ' + bezTecky(x.prodam);
+    return t.slice(0, STROP_SLIBU).trim();
+  }
+
+  function slibKPovinnosti(x) {
+    var t = textSlibu(x);
+    return D.db.sliby.filter(function (s) {
+      return !s.splneno && s.text === t;
+    })[0] || null;
+  }
+
+  /** Zápis do dat jedinou povolenou cestou. Tvar záznamu sedí na osivo,
+      jinak se rozbije export i migrace, ne jen tahle obrazovka. */
+  function novySlib(text, termin) {
+    return D.zmen(function (d) {
+      var id = 's' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100);
+      d.sliby.push({ id: id, text: text, komu: null, termin: termin, splneno: false });
+      return id;
+    });
+  }
+
+  // ============================================================
+  // SEZNAM
+  // ============================================================
+
+  /** Řádek povinnosti. Tři pruhy: název s kontrolkou, jeden potlačený
+      řádek s termínem, adresátem a dozorem, a věta o prodeji. Termín
+      a dozor jsou schválně v jednom odstavci: každý na vlastním řádku
+      vypadá jako tabulka o sedmi sloupcích a řádek naroste o půl výšky.
+      Věta o prodeji stojí poslední a má plnou tuš, protože kvůli ní
+      se sem chodí. */
+  function radekPovinnosti(x) {
+    var daleko = x.stav === 'daleko';
+    var slib = slibKPovinnosti(x);
+    var pod = (x.plati ? 'Platí od ' : 'Od ') + datumRok(x.kdy) +
+      (x.plati ? '' : ', ' + lhuta(x)) + ', ' + x.koho +
+      (x.dozor ? ', dozor ' + x.dozor : '');
+    return '<div class="item' + (daleko ? ' dalek muted' : '') + '"' +
+      ' data-akce="otevri" data-kdy="' + esc(x.kdy) + '">' +
+      '<div>' +
+      '<div class="radka"><i class="lamp' + (x.plati ? '' : ' off') + '"></i>' +
+      '<span class="txt">' + esc(x.co) + '</span></div>' +
+      '<div class="sub">' + esc(pod) + '</div>' +
+      '<div class="prodam">' + esc(x.prodam) + '</div>' +
+      (slib ? '<div class="sub slibeno">Slíbeno, ' + esc(D.zbyva(slib.termin)) + '</div>' : '') +
+      '</div></div>';
+  }
+
+  function seznam(vse) {
+    if (!vse.length) {
+      return prazdno('Termínovník je prázdný',
+        'Povinnosti jsou psané v datech, ne stahované ze sítě. Až přibude ' +
+        'zákon s datem a dozorem, přibude řádek.');
+    }
+    return vse.map(radekPovinnosti).join('');
+  }
+
+  // ============================================================
+  // PLACHTA
+  // Celý text povinnosti se na řádek nevejde a na panel nepatří,
+  // tak se vysune. Je to zároveň jediné místo, odkud vede cesta
+  // z povinnosti do slibů.
+  // ============================================================
+
+  function pole(popisek, text, tridy) {
+    return '<div class="pair mt3"><span class="lbl">' + esc(popisek) + '</span>' +
+      '<div class="txt' + (tridy ? ' ' + tridy : '') + '">' + esc(text) + '</div></div>';
+  }
+
+  function otevri(kdy) {
+    var a = A();
+    if (!a) return;
+    var x = D.terminovnik().filter(function (y) { return y.kdy === kdy; })[0];
+    if (!x) return;
+
+    var daleko = x.stav === 'daleko';
+    var slib = slibKPovinnosti(x);
+    // Nadpis plachty je štítek verzálkami, a do toho se název zákona
+    // nevejde. Nese ho proto rytý titulek uvnitř, kde má šířku i velikost.
+    var telo = a.plachta('Povinnost',
+      '<div class="title sm">' + esc(x.co) + '</div>' +
+      pole('Termín', datumRok(x.kdy) + ', ' + lhuta(x)) +
+      pole('Koho se to týká', velke(x.koho)) +
+      (x.dozor ? pole('Dozor', x.dozor) : '') +
+      '<div class="rule bleed mt4"></div>' +
+      pole('Co z toho prodám', x.prodam, daleko ? 'muted' : '') +
+      // Rozdělaný stav. Slib na totéž už leží v Slibech, tak se nenabízí
+      // podruhé: druhý stejný řádek by byl jen šum.
+      (slib
+        ? '<div class="txt muted mt4">Slíbeno, ' + esc(D.zbyva(slib.termin)) + '.</div>' +
+          '<div class="center mt2"><button class="pill ghost" data-sliby>Otevřít sliby</button></div>'
+        : '<div class="center mt4"><button class="pill ' + (daleko ? 'ghost' : 'solid') +
+          '" data-slib>' + (daleko ? 'Připomenout' : 'Slíbit') + '</button></div>'));
+    if (!telo) return;
+
+    var doSlibu = telo.querySelector('[data-slib]');
+    if (doSlibu) doSlibu.addEventListener('click', function () { zeptejSeNaLhutu(x); });
+
+    var naSliby = telo.querySelector('[data-sliby]');
+    if (naSliby) naSliby.addEventListener('click', function () {
+      Z.cvak('guma');
+      a.zavriPlochu();
+      a.jdi('sliby');
+    });
+  }
+
+  /** Druhý krok, lhůta. Slib bez termínu neexistuje, tak se termín
+      nevypisuje, ale vybírá. Zavřením výběru slib nevznikne. */
+  function zeptejSeNaLhutu(x) {
+    var a = A();
+    if (!a) return;
+    var lhuty = [
+      { nadpis: 'Do týdne', dnu: 7 },
+      { nadpis: 'Do měsíce', dnu: 30 }
+    ];
+    // Týden před termínem dává smysl jen u povinnosti, která ještě
+    // nezačala platit a je dost daleko na to, aby to nebylo dneska.
+    if (x.dnu > 14) lhuty.push({ nadpis: 'Týden před termínem', dnu: x.dnu - 7 });
+
+    a.vyber('Do kdy', lhuty.map(function (l) {
+      var kdy = D.den(D.posun(D.dnes(), l.dnu));
+      return { nadpis: l.nadpis, pod: D.datum(kdy), termin: kdy };
+    }), function (volba) {
+      novySlib(textSlibu(x), volba.termin);
+      Z.cvak('cedule');
+      rekni('Slíbeno, ' + D.zbyva(volba.termin));
+    });
+  }
+
+  // ============================================================
+  // OBRAZOVKA
+  // ============================================================
+
+  O.terminy = {
+
+    sestav: function (el) {
+      // Bez vlastního cvaknutí. Plachta se ozve mechanikou sama a dvě
+      // ozvěny po jednom doteku znějí jako porucha.
+      el.addEventListener('click', function (e) {
+        var r = e.target.closest('[data-akce="otevri"]');
+        if (r) otevri(r.dataset.kdy);
+      });
+    },
+
+    kresli: function (el) {
+      var vse = D.terminovnik();
+      var plati = vse.filter(function (x) { return x.plati; }).length;
+
+      // Hlavní číslo je počet povinností, které už platí, protože z nich
+      // plyne práce teď. Ostatní jsou kalendář, ne úkol.
+      pis(el, 'pocet', String(plati));
+      pis(el, 'popis', plati
+        ? kusy(plati, 'povinnost už platí', 'povinnosti už platí', 'povinností už platí')
+        : 'zatím nic neplatí');
+
+      // Řazení z dat drží platné nahoře, takže první nesplatná je
+      // zároveň ta nejbližší.
+      var dalsi = vse.filter(function (x) { return !x.plati; })[0];
+      pis(el, 'dalsi', dalsi ? 'Další ' + lhuta(dalsi) : 'Dál nic');
+
+      slozeni(p(el, 'seznam'), seznam(vse));
+    }
+  };
+})();

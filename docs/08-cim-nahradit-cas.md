@@ -20,6 +20,38 @@ kódu, řádově 120 000 Kč ročně).
 
 ---
 
+## Stav: co je z toho postavené
+
+Doporučené jádro je hotové a projde kontrolou. Zbytek dokumentu je pořád
+podklad k rozhodnutí, ne popis stavu, tak je tady rozdíl vypsaný natvrdo.
+
+| Návrh | Stav | Kde to je |
+| --- | --- | --- |
+| A. Termínovník povinností | **hotovo**, 7 povinností, 5 z nich už platí | modul Termíny, `preview/moduly/70-terminy.js` |
+| B. Oprava předpovědi | **hotovo**, vážená, jisté a vážené odděleně, 6 měsíců | `predpoved()` v `data.js` |
+| C. Výhled místo Času | **hotovo**, druhý slot v liště | modul Výhled, `preview/moduly/60-vyhled.js` |
+| Zmenšení Času na ruční zápis | **hotovo**, stopky z jádra pryč | Výkaz a rychlý zápis na Panelu |
+| Zrychlení startu | **hotovo**, 1 284 ms na 91 až 98 ms | `data.js`, snímek v localStorage |
+| Paušál u péče | **spočítaný v appce**, obchodní rozhodnutí zůstává na tobě | `pausalniPrijem()` |
+| D. Registr smluv | nepostavené, čeká na rozhodnutí | zatím nikde |
+| Radar přes Syften | nepostavené, chybí podmínka zabití | zatím nikde |
+| Automatický čas | nepostavené, nedá se před etapou 5 | zatím nikde |
+
+Tři věci, které si Výhled vyžádal a v datech nebyly: **zůstatek na účtu**
+s datem, **osobní odběr** (45 000 Kč) a **daňový režim**. Všechny tři jsou
+v Nastavení. Dokud zůstatek není vyplněný, Výhled runway nevymýšlí, řekne
+to a pošle do Nastavení. Přepnutí režimu na paušální daň posune odtok
+z 57 704 Kč na 55 640 Kč a runway ze 147 na 153 dní, takže je vidět,
+že to pole opravdu něco dělá.
+
+Co se cestou opravilo navíc: `konverze()` počítala úspěšnost fáze poptávka
+přes sedmdesát procent, což je výběrové zkreslení, protože prohraná poptávka
+se jako zakázka nikdy nezaloží. Poctivě se dá změřit jediná fáze, nabídka,
+a jen ta se teď měří z vlastních dat; zbytek nese cizí odhad a Výhled to
+u pipeline píše.
+
+---
+
 ## Nejdřív námitka: Čas není samostatný modul
 
 Tohle je nejdůležitější zjištění celé rešerše a je nepříjemné.
@@ -309,22 +341,23 @@ ani Výhled postavený na datech, která nevznikají.
 Změřeno na složeném `index.html`, procesor zpomalený čtyřikrát, aby to
 odpovídalo telefonu.
 
-| Co | Naměřeno |
-| --- | --- |
-| Velikost | 433 kB, po gzipu 119 kB |
-| První vykreslení | 444 ms |
-| Appka použitelná | **1 284 ms** |
-| Přepnutí obrazovky | 32 až 158 ms |
-| Datová vrstva, nejdražší dotaz | 2 ms (`archiv()`) |
+| Co | Bylo | Je |
+| --- | --- | --- |
+| Velikost | 433 kB, po gzipu 119 kB | 528 kB, po gzipu 147 kB |
+| Appka použitelná | 1 284 ms | **91 až 98 ms** |
+| Přepnutí obrazovky | 32 až 158 ms | 32 až 158 ms |
+| Datová vrstva, nejdražší dotaz | 2 ms (`archiv()`) | 2 ms |
 
-Výpočty nejsou problém, všechno pod dvěma milisekundami. Zdržení je jinde:
+Výpočty nikdy nebyly problém, všechno pod dvěma milisekundami. Zdržení bylo
+jinde a je opravené:
 
-1. **Appka čeká na IndexedDB, než vůbec něco nakreslí.** Odsud ta vteřina.
-   Oprava: vykreslit Panel z posledního známého stavu uloženého v
-   localStorage hned, a teprve pak srovnat s IndexedDB. Odhad 3 hodiny.
+1. **Appka čekala na IndexedDB, než vůbec něco nakreslila.** Odsud ta vteřina.
+   Teď se kreslí ze synchronního snímku v localStorage hned a IndexedDB
+   se dorovná potom. Odsud těch necelých sto milisekund. Appka mezitím
+   povyrostla o dva moduly, takže je větší a přesto třináctkrát rychlejší.
 2. **Seznam zakázek je nejpomalejší obrazovka** (158 ms), protože se překresluje
    celý naráz. Při dnešních sedmnácti zakázkách to nevadí, při dvou stech ano.
-   Odhad 2 hodiny, až to bude potřeba.
+   Odhad 2 hodiny, až to bude potřeba. Neuděláno.
 3. Velikost je v pořádku a servisní pracovník ji drží v keši. Dělit soubor
    nemá smysl.
 
@@ -332,17 +365,17 @@ Výpočty nejsou problém, všechno pod dvěma milisekundami. Zdržení je jinde
 
 ## Součet, ať je vidět rozsah
 
-| Návrh | Hodin | Provoz měsíčně |
-| --- | --- | --- |
-| A. Termínovník povinností | 4 | 0 |
-| B. Oprava předpovědi | 9 | 0 |
-| C. Výhled místo Času | 20 až 30 | 0 |
-| Zmenšení Času na ruční zápis | 2 | 0 |
-| Zrychlení startu | 3 | 0 |
-| **Doporučené jádro** | **38 až 48** | **0** |
-| D. Registr smluv | 12 až 20 | 0 |
-| Radar přes Syften | 33 až 43 | 1 050 Kč |
-| Automatický čas | 32 až 52 | 0, ale až po etapě 5 |
+| Návrh | Hodin | Provoz měsíčně | Stav |
+| --- | --- | --- | --- |
+| A. Termínovník povinností | 4 | 0 | hotovo |
+| B. Oprava předpovědi | 9 | 0 | hotovo |
+| C. Výhled místo Času | 20 až 30 | 0 | hotovo |
+| Zmenšení Času na ruční zápis | 2 | 0 | hotovo |
+| Zrychlení startu | 3 | 0 | hotovo |
+| **Doporučené jádro** | **38 až 48** | **0** | **hotovo** |
+| D. Registr smluv | 12 až 20 | 0 | čeká |
+| Radar přes Syften | 33 až 43 | 1 050 Kč | čeká |
+| Automatický čas | 32 až 52 | 0, ale až po etapě 5 | čeká |
 
 Kdyby se stavělo všechno, je to **107 až 161 hodin**, tedy jedenapůlkrát
 tolik, co bylo v `07-dodelani.md` odhadnuto na celé dosavadní jádro
@@ -352,18 +385,23 @@ tolik, co bylo v `07-dodelani.md` odhadnuto na celé dosavadní jádro
 
 ## Co rozhodnout
 
-1. **Vyhodit stopky, nebo je zmenšit na ruční řádek?** Doporučení: zmenšit.
-   Vyhození stojí polovinu spočítaného přínosu appky a nedá se vzít zpět
-   bez těch hodin.
-2. **Přijmout, že Výhled potřebuje tři nová ruční pole** (zůstatek, osobní
-   odběr, daňový režim), nebo se runwaye vzdát a nechat jen vážený výhled
-   příjmů? Bez zůstatku runway spočítat nejde.
-3. **Paušál u péče: zavést, nebo ne?** Je to obchodní rozhodnutí za nula
-   hodin kódu s největším číslem v celém dokumentu.
-4. **Radar: ano s podmínkou zabití, nebo ne?** Bez předem napsané podmínky
-   ne.
-5. **Je daňový režim paušální daň?** Rozhoduje o tvaru odtoku a dnešní
-   nastavení `rezerva: 30 %` je pak věcně chybné.
+Tři z pěti jsou rozhodnuté tím, co je postavené. Zbývají dvě.
+
+1. ~~**Vyhodit stopky, nebo je zmenšit na ruční řádek?**~~ Rozhodnuto:
+   zmenšeno. Stopky jsou z jádra pryč, hodiny se zapisují ručně na Panelu
+   a ve Výkazu, takže všechno, co na nich viselo (fakturace, rozpracované,
+   skutečná sazba), počítá dál.
+2. ~~**Přijmout, že Výhled potřebuje tři nová ruční pole?**~~ Rozhodnuto:
+   přijato. Zůstatek, osobní odběr a daňový režim jsou v Nastavení a bez
+   zůstatku Výhled runway neukáže.
+3. **Paušál u péče: zavést, nebo ne?** Pořád otevřené, a je to jediné
+   rozhodnutí za nula hodin kódu s největším číslem v celém dokumentu.
+   Appka ho už umí spočítat, čeká jen na to, jestli ho začneš prodávat.
+4. **Radar: ano s podmínkou zabití, nebo ne?** Otevřené. Bez předem napsané
+   podmínky ne, a ta se pořád nenapsala.
+5. ~~**Je daňový režim paušální daň?**~~ Rozhodnuto v datech: výchozí je
+   paušální daň, I. pásmo, 9 984 Kč měsíčně. Procentní rezerva zůstala jako
+   druhá možnost pro případ, že se režim změní.
 
 ---
 

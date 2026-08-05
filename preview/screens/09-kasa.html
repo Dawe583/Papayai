@@ -18,10 +18,17 @@
      dalšího roku, delší na konci stupnice, tedy na 2 536 500 Kč, kde platí hned.
      Kontrolka vlevo od popisku nesvítí, dokud je pod první ryskou.
 
-     Rezerva na daně je sklenice: plná sklenice je to, co za měsíc přišlo,
-     hladina je díl, který není můj. Hladina se přečte bez čtení, procento ne.
-     Pod ní stojí měsíční náklady na provoz, protože obojí je totéž: peníze,
-     které přišly a nezůstanou.
+     Daň je sklenice: plná sklenice je to, co za měsíc přišlo, hladina je díl,
+     který není můj. Hladina se přečte bez čtení, procento ne. Popisek říká,
+     který režim se počítá, protože sklenice sama to nepozná: paušální daň je
+     pevná částka i v měsíci bez příjmu, zálohy jsou podíl z toho, co přišlo.
+     Na stejném řádku stojí provoz, protože je to totéž: peníze, které přišly
+     a nezůstanou.
+
+     Poslední řádek jsou paušály z péče. Jistý příjem, který chodí každý měsíc,
+     a počet klientů v péči, kteří paušál sjednaný nemají. Je to obchodní
+     rozhodnutí, ne funkce, takže tady není tlačítko ani kontrolka, jen údaj.
+     Když paušál není žádný a v péči nikdo neleží, řádek zmizí celý.
 
      Čísla ve fragmentu jsou návrhová pravda, v appce je přepíše kresli(). -->
 <style>
@@ -107,6 +114,17 @@
   }
   .s-kasa .pod { font-size: 12px; line-height: 1.4; color: var(--ink-3); }
 
+  /* Paušály. Když je částka dlouhá, ustoupí popisek, ne číslo: číslo je
+     údaj a popisek jen jeho jméno. Prostrkání čísla je užší, stejně jako
+     u obratu k limitu DPH, jinak se dvojice do šířky panelu nevejde. */
+  .s-kasa .pausal-hlava { gap: var(--s1); min-width: 0; }
+  .s-kasa .pausal-hlava > .lbl:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .s-kasa .pausal-hlava .cislo { flex: none; letter-spacing: 0.08em; }
+
   /* Odkazy pod obsahem. Nejsou to tlačítka, je to rytina se šipkou, tak
      nemají plochu. Svislé odsazení drží cíl dotyku nad 44 body a šipka
      je stejná linka jako u zpětné šipky, jen otočená. */
@@ -148,7 +166,7 @@
         </div>
       </div>
 
-      <div class="rule bleed mt4"></div>
+      <div class="rule bleed mt3"></div>
 
       <div class="list tight" data-p="rozpad">
         <div class="row">
@@ -157,9 +175,7 @@
         </div>
         <div class="row">
           <span class="k">Nefakturováno</span>
-          <span class="v">
-            <span data-p="nefakturovano">43 000</span><span class="muted" data-p="bezi" hidden></span>
-          </span>
+          <span class="v" data-p="nefakturovano">43 000</span>
         </div>
         <div class="row" data-p="radekCeka">
           <span class="k">Čeká</span>
@@ -177,7 +193,7 @@
         sečte se to sem samo.
       </div>
 
-      <div class="pair mt2">
+      <div class="pair mt1">
         <div class="head-line">
           <span class="dph-hlava">
             <i class="lamp off" data-p="dphLampa"></i>
@@ -194,19 +210,27 @@
         </div>
       </div>
 
-      <div class="hstack mt3">
+      <div class="hstack mt2">
         <div class="gauge sklo" role="img"
              aria-label="Díl měsíčního příjmu, který patří státu">
-          <i class="hladina" data-p="rezervaHladina" style="height:30%"></i>
+          <i class="hladina" data-p="danHladina" style="height:30%"></i>
         </div>
         <div class="grow">
-          <span class="lbl">Rezerva na daně</span>
-          <div class="txt tab" data-p="rezerva">7 920 Kč</div>
-          <div class="pod" data-p="naklady">Provoz 2 720 Kč měsíčně</div>
+          <span class="lbl" data-p="danNazev">Paušální daň</span>
+          <div class="txt tab" data-p="dan">9 984 Kč</div>
+          <div class="pod" data-p="danRezim">Pevná částka, provoz 2 720 Kč</div>
         </div>
       </div>
 
-      <div class="head-line mt2">
+      <div class="mt1" data-p="pausalBlok">
+        <div class="head-line pausal-hlava">
+          <span class="lbl">Paušály z péče</span>
+          <span class="lbl tab nowrap cislo" data-p="pausal">10 000 Kč měsíčně</span>
+        </div>
+        <div class="pod" data-p="pausalPece">2 klienti v péči nemají paušál.</div>
+      </div>
+
+      <div class="head-line mt1">
         <button class="odkaz" data-go="kasa-rok">
           <span class="lbl">Rok a předpověď</span>
           <svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>

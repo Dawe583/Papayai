@@ -1,9 +1,14 @@
-/* Průchod živou appkou. Otevře index.html, projde všech 22 pohledů,
+/* Průchod živou appkou. Otevře index.html, projde všech 23 pohledů,
    na každém počká, změří přetečení a uloží snímek. Cokoli, co spadne
    do konzole, je chyba a skript to vypíše.
 
-   Appka startuje asynchronně, čeká na IndexedDB. Než se dá přepínat,
-   musí zmizet ukazatel .start, jinak se měří prázdný displej.
+   Appka kreslí hned z toho, co se přečte synchronně, a IndexedDB jen
+   dorovná. Průchod proto čeká na window.Etalon.app, ne na úložiště,
+   a rovnou si změří, za jak dlouho je appka použitelná.
+
+   Seznam pohledů musí sedět s OBRAZOVKY v preview/build.py. Pohled
+   stopky neexistuje, modul Čas se rozpadl na Výhled a ruční výkaz,
+   viz docs/08-cim-nahradit-cas.md.
 
    Použití:  python3 preview/build.py && node preview/projdi.js
              node preview/projdi.js noc        (tmavý skin)
@@ -19,9 +24,10 @@ const skin = process.argv[2] === 'noc' ? 'skin-noc' : 'skin-den';
 const jen = process.argv[3] || null;
 
 const POHLEDY = [
-  'uvod', 'panel', 'tyden', 'nabidka', 'zakazky', 'zakazka', 'nova', 'stopky',
+  'uvod', 'panel', 'tyden', 'nabidka', 'zakazky', 'zakazka', 'nova', 'vyhled',
   'vykaz', 'kasa', 'kasa-rok', 'faktura', 'zapis', 'hromadka', 'hledani',
-  'klienti', 'klient', 'nabidky', 'sliby', 'data', 'nastaveni', 'rejstrik'
+  'klienti', 'klient', 'nabidky', 'sliby', 'terminy', 'data', 'nastaveni',
+  'rejstrik'
 ];
 
 (async () => {
@@ -42,12 +48,34 @@ const POHLEDY = [
     }
   });
 
+  // Kdy je appka použitelná, tedy kdy na displeji stojí vykreslená
+  // obrazovka s textem. Měří se od navigace, uvnitř stránky, aby se do
+  // čísla nepočítalo, jak dlouho trvá Playwrightu se zeptat. Appka nesmí
+  // čekat na IndexedDB, tohle je to číslo, které to hlídá.
+  await p.addInitScript(() => {
+    window.__pouzitelna = null;
+    var hledej = function () {
+      var el = document.querySelector('.view.on .screen');
+      if (el && el.innerText.trim().length >= 12) {
+        window.__pouzitelna = Math.round(performance.now());
+        return;
+      }
+      requestAnimationFrame(hledej);
+    };
+    requestAnimationFrame(hledej);
+  });
+
   await p.goto('file://' + path.join(root, 'index.html'));
 
-  // Start doběhne, až se ozve úložiště. Teprve pak stojí rám a dá se
-  // přepínat, do té doby je na displeji jen ukazatel.
+  // Rám stojí hned, kreslí se z toho, co data.js přečetlo synchronně.
   await p.waitForFunction(() => !!(window.Etalon && window.Etalon.app), null, { timeout: 15000 })
     .catch(() => chyby.push('CHYBA: appka nenaběhla, window.Etalon.app chybí'));
+  await p.waitForFunction(() => window.__pouzitelna !== null, null, { timeout: 15000 })
+    .catch(() => chyby.push('CHYBA: displej zůstal prázdný, obrazovka se nevykreslila'));
+  const pouzitelna = await p.evaluate(() => window.__pouzitelna);
+
+  // Ukazatel .start je jediné načítání v celé appce a odchází sám.
+  // Dorovnání z IndexedDB přijde až po něm, takže tohle není start.
   await p.waitForSelector('#start', { state: 'detached', timeout: 15000 })
     .catch(() => chyby.push('CHYBA: ukazatel .start nezmizel, úložiště se neozvalo'));
 
@@ -120,14 +148,79 @@ const POHLEDY = [
     }
   }
 
-  await zkus('stopky se spustí a zapíšou čas', () => {
+  // Čas se neměří, dopisuje se. Zkouška je proto zápis hodin, ne stopky.
+  await zkus('ruční zápis hodin přidá záznam', () => {
     const D = window.Etalon.data;
+    const z = D.zive()[0];
     const pred = D.db.zaznamy.length;
-    D.startStopek(D.zive()[0].id, 'zakázka', 'zkouška');
-    if (!D.db.stopky.bezi) return false;
-    D.db.stopky.od = Date.now() - 25 * 60000;
-    const min = D.stopStopek();
-    return D.db.zaznamy.length === pred + 1 && min === 25 ? 'zapsáno ' + min + ' min' : false;
+    const predMin = D.minutyZakazky(z.id);
+    D.pridejZaznam(z.id, 90, 'zakázka', 'zkouška');
+    const zapsany = D.db.zaznamy[D.db.zaznamy.length - 1];
+    return D.db.zaznamy.length === pred + 1 &&
+      D.minutyZakazky(z.id) === predMin + 90 &&
+      zapsany.den === D.den(D.dnes())
+      ? 'zapsáno 90 min na ' + z.cislo : false;
+  });
+
+  // Runway je hlavní číslo Výhledu. Bez zůstatku se nesmí spočítat,
+  // s vyplněným zůstatkem musí být dvanáct měsíců a odpověď.
+  await zkus('vyhled() vrátí dvanáct měsíců a runway', () => {
+    const D = window.Etalon.data;
+    const puvodni = D.db.nastaveni.zustatek;
+
+    D.nastav('zustatek', 0);
+    const bez = D.vyhled();
+    if (bez.maZustatek || bez.runwayTydnu !== null || bez.runwayMesicu !== null) {
+      D.nastav('zustatek', puvodni);
+      return false;
+    }
+
+    D.nastav('zustatek', 120000);
+    const s = D.vyhled();
+    D.nastav('zustatek', puvodni);
+    if (s.mesice.length !== 12 || !s.maZustatek) return false;
+    // Runway je buď číslo týdnů s datem, nebo poctivé null ve významu
+    // "do roka peníze nedojdou". Nula bez zůstatku by byla lež.
+    const zna = s.runwayTydnu !== null;
+    if (zna && !(s.doKdy instanceof Date)) return false;
+    if (!zna && s.doKdy !== null) return false;
+    return '12 měsíců, runway ' + (zna ? s.runwayTydnu + ' týdnů' : 'přes rok');
+  });
+
+  await zkus('terminovnik() vrátí povinnosti a aspoň jedna platí', () => {
+    const D = window.Etalon.data;
+    const t = D.terminovnik();
+    const plati = t.filter(x => x.plati);
+    if (!t.length || !plati.length) return false;
+    // Co platí, musí stát nahoře: z toho plyne práce teď.
+    if (!t[0].plati) return false;
+    const uplny = t.every(x => x.co && x.koho && x.prodam && x.kdy);
+    return uplny ? t.length + ' povinností, platí ' + plati.length : false;
+  });
+
+  await zkus('sjednaný paušál se projeví v pausalniPrijem()', () => {
+    const D = window.Etalon.data;
+    const z = D.peceBezPausalu()[0];
+    if (!z) return false;
+    const pred = D.pausalniPrijem();
+    const predPipeline = D.pipeline().filter(x => x.druh === 'pausal').length;
+    // Stejná cesta, jakou jde karta klienta v 40-obchod.js.
+    D.zmen(d => { d.zakazky.forEach(x => { if (x.id === z.id) x.pausal = 5000; }); });
+    const po = D.pausalniPrijem();
+    const poPipeline = D.pipeline().filter(x => x.druh === 'pausal').length;
+    return po === pred + 5000 && poPipeline === predPipeline + 12
+      ? po + ' Kč měsíčně, ' + poPipeline + ' plateb v pipeline' : false;
+  });
+
+  await zkus('predpoved() vrací šest měsíců a odděluje jisté od vážených', () => {
+    const D = window.Etalon.data;
+    const m = D.predpoved();
+    if (m.length !== 6) return false;
+    const sedi = m.every(x => x.castka === x.jiste + x.vazene && x.nazev && x.mesic);
+    if (!sedi) return false;
+    const jiste = m.reduce((a, x) => a + x.jiste, 0);
+    const vazene = m.reduce((a, x) => a + x.vazene, 0);
+    return '6 měsíců, jisté ' + jiste + ' a vážené ' + vazene;
   });
 
   await zkus('nová zakázka vznikne a dostane číslo', () => {
@@ -194,6 +287,62 @@ const POHLEDY = [
     return s === 'none';
   });
 
+  // Tři zkoušky na Výhled jako obrazovku, ne jako výpočet. Runway bez
+  // stavu účtu je nejdražší lež, jakou umí appka vyrobit: vypadá jako
+  // údaj a rozhoduje se podle ní o penězích.
+  await zkus('Výhled bez zůstatku pošle do nastavení místo čísla', () => {
+    const D = window.Etalon.data;
+    const A = window.Etalon.app;
+    const puvodni = D.db.nastaveni.zustatek;
+    D.nastav('zustatek', 0);
+    A.jdi('vyhled');
+    const el = document.querySelector('.view[data-view="vyhled"]');
+    const q = k => el.querySelector('[data-p="' + k + '"]');
+    const vidim = el.innerText;
+    const cesta = q('vyzva').querySelector('[data-go="nastaveni"]');
+    D.nastav('zustatek', puvodni);
+    if (q('vyzva').hidden || !q('runway').hidden || !cesta) return false;
+    // Na displeji nesmí stát runway ani nula týdnů, jen výzva.
+    if (/týdn|přes rok/i.test(vidim)) return false;
+    return 'výzva a cesta do nastavení';
+  });
+
+  await zkus('vyplněný zůstatek přepočítá Výhled hned', () => {
+    const D = window.Etalon.data;
+    const A = window.Etalon.app;
+    D.nastav('zustatek', 0);
+    A.jdi('nastaveni');
+    const nast = document.querySelector('.view[data-view="nastaveni"]');
+    const pole = nast.querySelector('[data-pole="zustatek"]');
+    pole.value = '180 000';
+    pole.dispatchEvent(new Event('change', { bubbles: true }));
+    if (D.db.nastaveni.zustatek !== 180000) return false;
+    A.jdi('vyhled');
+    const el = document.querySelector('.view[data-view="vyhled"]');
+    const q = k => el.querySelector('[data-p="' + k + '"]');
+    if (!q('vyzva').hidden || q('runway').hidden) return false;
+    const kdy = q('doKdy').textContent;
+    return /^do /.test(kdy) ? D.vyhled().runwayTydnu + ' týdnů, ' + kdy : false;
+  });
+
+  await zkus('daňový režim změní odtok i runway', () => {
+    const D = window.Etalon.data;
+    D.nastav('zustatek', 180000);
+    const snap = () => {
+      const v = D.vyhled();
+      return { odtok: v.odtok.celkem, dnu: v.runwayDnu, kdy: v.doKdy && v.doKdy.getTime() };
+    };
+    const byl = D.db.nastaveni.danovyRezim;
+    const a = snap();
+    D.nastav('danovyRezim', byl === 'pausalni' ? 'zalohy' : 'pausalni');
+    const b = snap();
+    D.nastav('danovyRezim', byl);
+    if (a.odtok === b.odtok) return false;
+    if (a.dnu === null || b.dnu === null) return false;
+    if (a.dnu === b.dnu || a.kdy === b.kdy) return false;
+    return 'odtok ' + a.odtok + ' na ' + b.odtok + ', runway ' + a.dnu + ' na ' + b.dnu + ' dní';
+  });
+
   await b.close();
 
   // Přiznané výjimky. Obojí je výjimka z metafory, ne z pohodlnosti,
@@ -234,6 +383,9 @@ const POHLEDY = [
     chyby.slice(0, 20).forEach(c => console.log('  ' + c));
   }
   const selhalo = ukony.filter(u => u.startsWith('SELHALO')).length;
+  // Použitelná znamená vykreslená obrazovka s obsahem, ne doběhlé úložiště.
+  // Kdyby se čekalo na IndexedDB, bylo by tu skoro o vteřinu víc.
+  console.log('použitelná za ' + pouzitelna + ' ms od otevření');
   console.log('obrazovek ' + radky.length + ', k opravě ' + spatne +
               ', úkonů selhalo ' + selhalo + ', chyb ' + chyby.length);
   console.log('snímky v ' + OUT);

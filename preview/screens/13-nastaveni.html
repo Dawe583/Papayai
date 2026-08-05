@@ -2,19 +2,34 @@
      Není tu tlačítko Uložit. Páčka drží polohu sama, tak se ukládá v okamžiku
      přehození a hned se to i projeví. Uložit by znamenalo, že přístroj má
      dvě pravdy, jednu na obrazovce a druhou uvnitř.
-     Na desce je jen to, na co sahám často, tedy páčky. Sazby, moduly a
-     obsazení lišty se nastaví jednou a pak se do nich nesahá, takže patří
-     do šuplíku: musí být po ruce, ale ne na očích. Zavřená zásuvka z desky
-     nevystupuje, je to jen rytá linka s úchytem, a nese na sobě to hlavní,
-     co je uvnitř: sazbu za hodinu a počet zapnutých modulů.
+     Na desce je jen to, na co sahám často. Peníze a odtok jsou nahoře, protože
+     bez nich Výhled runway nespočítá a zůstatek se přepisuje ručně jednou za
+     čas. Do šuplíku patří to, co se nastaví jednou: přístroj, sazby, moduly
+     a obsazení lišty. Šest páček přístroje leželo dřív na desce a od Výhledu
+     se tam s penězi nevejdou obojí, a jsou to ony, na které sahám míň.
+     Zavřená zásuvka z desky nevystupuje, je to jen rytá linka s úchytem,
+     a nese na sobě to hlavní, co je uvnitř.
+     Daňový režim je páčka, ne dvě pole vedle sebe. Paušální daň je pevná
+     částka měsíčně, zálohy jsou procento z příjmu, a dohromady nedávají
+     smysl: vidět je vždycky jen to jedno.
      Skin drží jediná páčka. Dokud se jí nesáhne, jde podle systému a stojí
      to v popisku vedle ní. Přehozením se poloha zamkne ručně a ťuknutím na
      popisek se vrátí zpátky pod systém. Dvě páčky na jednu věc by znamenaly,
      že se jedna z nich musí přebíjet, a to na panelu přístroje nedává smysl.
      Dole jsou dvě cesty ven z nastavení, tedy k datům a do rejstříku. -->
 <style>
+  /* Skrytý řádek. Seznam si vynucuje flex, a ten by přebil skrytí
+     z prohlížeče. Skrývá se daňový režim: vidět je pevná částka, nebo
+     procento, nikdy obojí. */
+  .s-nastaveni [hidden] { display: none !important; }
+
   /* Páčka je vysoká 28 bodů a řádek ji musí srovnat na střed, ne na účaří. */
   .s-nastaveni .list > .row { align-items: center; }
+
+  /* Sloupec hodnot je širší než jinde. Zůstatek na účtu i limit DPH mají
+     o dva až tři řády víc než sazba a v základní šířce by číslo ujelo
+     za okraj pole. */
+  .s-nastaveni .list > .row .psaci.hodnota { width: 104px; }
 
   /* Řádek s páčkou. Při běžném odsazení by narostl na 50 bodů a šest páček
      by zabralo celou desku. Vlastní cíl páčky se tím nemění, ten je v ní. */
@@ -24,9 +39,10 @@
      ale do rozvržení se nepočítá, jinak by řádek narostl. */
   .s-nastaveni .tuk { padding: 11px 0; margin: -11px 0; cursor: pointer; }
 
-  /* Odkud se skin bere. Drobný rytý údaj vedle páčky, ne druhá páčka.
-     Menší písmo proto, že se s popiskem a páčkou dělí o jeden řádek
-     a v plné velikosti by se popisek zalomil. */
+  /* Co páčka zrovna znamená. Drobný rytý údaj vedle ní, ne druhá páčka:
+     odkud se bere skin, a jaký tvar má daň. Menší písmo proto, že se
+     s popiskem a páčkou dělí o jeden řádek a v plné velikosti by se
+     popisek zalomil. */
   .s-nastaveni .zdroj { font-size: 12px; color: var(--ink-3); }
 
   /* Poslední skupina jsou odkazy pryč z nastavení. Nese linku i navrch,
@@ -79,42 +95,91 @@
 
     <div class="stage">
 
-      <span class="lbl mt3">Přístroj</span>
+      <span class="lbl mt3">Peníze a odtok</span>
+      <div class="list tight">
+        <div class="row">
+          <span class="k">Zůstatek na účtu, Kč</span>
+          <span class="v"><input class="psaci hodnota tab" data-pole="zustatek"
+                inputmode="numeric" value="128 400" aria-label="Zůstatek na účtu"></span>
+        </div>
+        <div class="row">
+          <span class="k">Platí ke dni</span>
+          <span class="v"><input class="psaci hodnota tab" type="date" data-pole="zustatekKdy"
+                value="2026-08-05" aria-label="Ke kterému dni zůstatek platí"></span>
+        </div>
+        <div class="row">
+          <span class="k">Osobní odběr, Kč</span>
+          <span class="v"><input class="psaci hodnota tab" data-pole="osobniOdber"
+                inputmode="numeric" value="45 000" aria-label="Osobní odběr za měsíc"></span>
+        </div>
+      </div>
+      <div class="txt mt1" data-p="zustatekPod">Zapsáno dnes. Appka do banky nevidí.</div>
+
+      <span class="lbl mt2">Daň</span>
       <div class="list tight">
         <div class="row packa">
-          <span class="k">Tmavý skin</span>
-          <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">podle systému</span>
-          <button class="lever" role="switch" aria-checked="false"
-                  data-akce="packa" data-klic="tma" aria-label="Tmavý skin"></button>
-        </div>
-        <div class="row packa">
-          <span class="k">Pohyblivé světlo</span>
+          <span class="k">Paušální daň</span>
+          <span class="zdroj" data-p="rezimPopis">pevná částka měsíčně</span>
           <button class="lever on" role="switch" aria-checked="true"
-                  data-akce="packa" data-klic="svetlo" aria-label="Pohyblivé světlo"></button>
+                  data-akce="rezim" aria-label="Paušální daň"></button>
         </div>
-        <div class="row packa">
-          <span class="k">Zvuky ovládání</span>
-          <button class="lever" role="switch" aria-checked="false"
-                  data-akce="packa" data-klic="zvuk" aria-label="Zvuky ovládání"></button>
+        <div class="row" data-p="radekPausal">
+          <span class="k">Částka měsíčně, Kč</span>
+          <span class="v"><input class="psaci hodnota tab" data-pole="pausalniDan"
+                inputmode="numeric" value="9 984" aria-label="Paušální daň za měsíc"></span>
         </div>
-        <div class="row packa">
-          <span class="k">Plochý režim</span>
-          <button class="lever" role="switch" aria-checked="false"
-                  data-akce="packa" data-klic="plochy" aria-label="Plochý režim"></button>
+        <div class="row" data-p="radekRezerva" hidden>
+          <span class="k">Rezerva na daně, %</span>
+          <span class="v"><input class="psaci hodnota tab" data-pole="rezerva"
+                inputmode="numeric" value="30" aria-label="Rezerva na daně"></span>
         </div>
-        <div class="row packa">
-          <span class="k">Zámek při otevření</span>
-          <button class="lever on" role="switch" aria-checked="true"
-                  data-akce="packa" data-klic="zamek" aria-label="Zámek při otevření"></button>
-        </div>
-        <div class="row packa">
-          <span class="k">Mikrofon a přepis</span>
-          <button class="lever" role="switch" aria-checked="false"
-                  data-akce="packa" data-klic="mikrofon" aria-label="Mikrofon a přepis"></button>
+      </div>
+      <div class="txt dim mt1" data-p="odtokPopis">Odteče 57 704 Kč měsíčně,
+        z toho daň 9 984.</div>
+
+      <div class="drawer mt2">
+        <button class="uchop">
+          <span class="lbl" data-p="pristrojPopis">Přístroj, skin podle systému</span>
+          <i class="rukojet"></i>
+        </button>
+        <div class="obsah">
+          <div class="list tight">
+            <div class="row packa">
+              <span class="k">Tmavý skin</span>
+              <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">podle systému</span>
+              <button class="lever" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="tma" aria-label="Tmavý skin"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Pohyblivé světlo</span>
+              <button class="lever on" role="switch" aria-checked="true"
+                      data-akce="packa" data-klic="svetlo" aria-label="Pohyblivé světlo"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Zvuky ovládání</span>
+              <button class="lever" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="zvuk" aria-label="Zvuky ovládání"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Plochý režim</span>
+              <button class="lever" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="plochy" aria-label="Plochý režim"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Zámek při otevření</span>
+              <button class="lever on" role="switch" aria-checked="true"
+                      data-akce="packa" data-klic="zamek" aria-label="Zámek při otevření"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Mikrofon a přepis</span>
+              <button class="lever" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="mikrofon" aria-label="Mikrofon a přepis"></button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="drawer mt1">
+      <div class="drawer">
         <button class="uchop">
           <span class="lbl" data-p="sazbyPopis">Sazby, 1 200 Kč za hodinu</span>
           <i class="rukojet"></i>
@@ -125,11 +190,6 @@
               <span class="k">Hodinová sazba, Kč</span>
               <span class="v"><input class="psaci hodnota tab" data-pole="sazba"
                     inputmode="numeric" value="1 200" aria-label="Hodinová sazba"></span>
-            </div>
-            <div class="row">
-              <span class="k">Rezerva na daně, %</span>
-              <span class="v"><input class="psaci hodnota tab" data-pole="rezerva"
-                    inputmode="numeric" value="30" aria-label="Rezerva na daně"></span>
             </div>
             <div class="row">
               <span class="k">Limit DPH, Kč</span>
@@ -147,7 +207,7 @@
 
       <div class="drawer">
         <button class="uchop">
-          <span class="lbl" data-p="modulyPopis">Moduly a lišta, 8 zapnutých</span>
+          <span class="lbl" data-p="modulyPopis">Moduly a lišta, 10 zapnutých</span>
           <i class="rukojet"></i>
         </button>
         <div class="obsah">
@@ -158,9 +218,9 @@
                       data-akce="modul" data-jm="Zakázky" aria-label="Modul Zakázky"></button>
             </div>
             <div class="row packa">
-              <span class="k">Čas</span>
+              <span class="k">Výhled</span>
               <button class="lever on" role="switch" aria-checked="true"
-                      data-akce="modul" data-jm="Čas" aria-label="Modul Čas"></button>
+                      data-akce="modul" data-jm="Výhled" aria-label="Modul Výhled"></button>
             </div>
           </div>
           <span class="lbl mt2">Čtyři sloty v liště</span>
@@ -171,7 +231,7 @@
             </div>
             <div class="row" data-akce="slot" data-i="1">
               <span class="k">Druhý</span>
-              <span class="v">Čas</span>
+              <span class="v">Výhled</span>
             </div>
             <div class="row" data-akce="slot" data-i="2">
               <span class="k">Třetí</span>
@@ -185,7 +245,7 @@
         </div>
       </div>
 
-      <div class="list tight odkazy mt1">
+      <div class="list tight odkazy mt2">
         <div class="row" data-go="data">
           <span class="k">Data a záloha</span>
           <span class="v muted" data-p="dataPod">16 zakázek</span>

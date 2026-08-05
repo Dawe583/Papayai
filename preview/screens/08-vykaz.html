@@ -1,19 +1,24 @@
-<!-- Výkaz hodin. Rozpis odpracovaného času za měsíc.
-     Srpen běží čtvrtý den, proto pár rytých řádků a hodně vzduchu.
+<!-- Výkaz hodin. Jediné místo, kde hodiny vznikají, a rozpis za měsíc.
+     Stopky jsou pryč (08-cim-nahradit-cas.md), takže se čas nikde neměří,
+     jen zapisuje. Na denním zápisu stojí položka 43 200 Kč z 06-penize.md,
+     skutečná hodinová sazba u pevné ceny i podklad k faktuře, a spočítá se
+     jen tehdy, když se zapisuje každý den. Proto je zápis hlavní úkon
+     nahoře, ne řádek pod výpisem.
+     Shora dolů: měsíc a součty, tedy proč jsem tady, pak zápis, pak dny.
      Měsíc se přepíná šipkami po stranách popisku. Dopředu jen po tenhle
      měsíc: příští se ještě nestal, tam se listovat nedá.
-     Dny jsou obyčejné řádky .list.tight, žádné vlastní CSS.
-     Součty sedí na Týdenní pohled: 2. 8. je 3,5 a 4. 8. je 2,5, tedy stejné
-     hodnoty, jaké mají sloupečky So a Po. Starší dny jsou pod nimi, výpis
-     se roluje.
-     Devět hodin k fakturaci je Galochrom, tři a půl je nabídka pro MedicalStore,
-     a ta se nefakturuje, proto je u řádku napsané režie. Koruny jsou hodnota
-     placených hodin při sazbě z nastavení, ne vystavené faktury.
-     Hodiny, které se nezměřily stopkami, se dopisují ručně. Bez toho by
-     appka po prvním zapomenutém startu přestala sedět a přestal bych ji
-     otevírat, což je podle 07-dodelani.md ta nejhorší možná porucha.
-     Hlavní úkon obrazovky je plné tlačítko na střed, mt3 nad ním ho oddělí
-     od výpisu. Stejné tlačítko na stejném místě mají Nová zakázka i Hromádka. -->
+     Zapisuje se na poslední použitou zakázku, takže se ve všední den nic
+     nevybírá. Popisek vpravo přehazuje mezi zakázkou a režií, řádek pod
+     ním otevře výběr zakázky. Den je předvyplněný na dnešek.
+     Jediný vystouplý předmět je tlačítko Zapsat. Podklad k faktuře je jen
+     obtažený, protože je to odchod z obrazovky, ne její úkon.
+     Dny jsou obyčejné řádky .list.tight, žádné vlastní CSS. Součty sedí
+     na Týdenní pohled: 2. 8. je 3,5 a 4. 8. je 2,5, tedy stejné hodnoty,
+     jaké mají sloupečky So a Po. Starší dny jsou pod nimi, výpis se roluje.
+     Devět hodin k fakturaci je Galochrom, tři a půl je nabídka pro
+     MedicalStore, a ta se nefakturuje, proto je u řádku napsané režie.
+     Koruny jsou hodnota placených hodin při sazbě z nastavení, ne
+     vystavené faktury. -->
 <style>
   /* Šipky měsíce. Rytina, ne tlačítka: plocha by tu byla druhý předmět.
      Záporný okraj vrací velký dotykový cíl zpátky do řádku popisku,
@@ -21,10 +26,22 @@
   .s-vykaz .krok { padding: 12px; margin: -12px; border: 0; background: none; cursor: pointer; line-height: 0; }
   .s-vykaz .krok svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none; }
   .s-vykaz .krok:active svg { stroke: var(--ink); }
-  .s-vykaz .pair > .hstack + .hero { margin-top: 10px; }
+  /* Hodnota pod dvojicí popisků. Uvnitř dvojice platí deset bodů. */
+  .s-vykaz .pair > .hstack + .hero,
+  .s-vykaz .pair > .hstack + .psaci { margin-top: 10px; }
+  /* Přehození zakázka nebo režie je ovládání, tak musí mít cíl pro palec.
+     Záporný okraj ho vrací zpátky do řádku popisku. */
+  .s-vykaz .tuk { padding: 12px 0 12px 20px; margin: -12px 0 -12px -20px; cursor: pointer; }
+  /* Cíl zápisu je řádek k ťuknutí, ne k psaní, takže je vyšší než pole.
+     Dlouhé jméno zakázky se ořízne, řádek se nesmí zalomit na dva. */
+  .s-vykaz .volba { padding: 9px 0 10px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Kolik a Den stojí vedle sebe, aby zápis byl jedna obrazovka bez
+     rolování. Den se zarovná doprava, na svou hranu. */
+  .s-vykaz .hstack.between > .pair { flex: 1; min-width: 0; }
+  .s-vykaz .pair.right .psaci { text-align: right; }
 </style>
 <div class="phone">
-  <div class="screen s-vykaz" data-slot="stopky">
+  <div class="screen s-vykaz">
     <i class="notch"></i>
     <div class="statusbar">
       <span>9:41</span>
@@ -63,6 +80,32 @@
 
       <div class="rule bleed mt4"></div>
 
+      <div class="pair mt3">
+        <div class="hstack between">
+          <span class="lbl">Zapsat hodiny</span>
+          <span class="lbl tuk" data-akce="druh" data-p="druh">Zakázka</span>
+        </div>
+        <div class="txt psaci volba" data-akce="naco" data-p="cil">023 Galochrom</div>
+      </div>
+
+      <div class="hstack between mt3">
+        <div class="pair">
+          <span class="lbl">Kolik</span>
+          <input class="psaci tab" data-pole="hodiny" inputmode="decimal"
+                 placeholder="0,0" aria-label="Kolik hodin">
+        </div>
+        <div class="pair right">
+          <span class="lbl">Den</span>
+          <input class="psaci" type="date" data-pole="den" value="2026-08-04" aria-label="Den">
+        </div>
+      </div>
+
+      <div class="center mt3">
+        <button class="pill solid" data-akce="zapis">Zapsat</button>
+      </div>
+
+      <div class="rule bleed mt4"></div>
+
       <div class="list tight" data-p="rozpis">
         <div class="row">
           <span class="k">4. 8. Galochrom</span>
@@ -75,16 +118,12 @@
       </div>
 
       <div class="center mt3">
-        <button class="pill ghost" data-akce="dopsat">Dopsat hodiny</button>
-      </div>
-
-      <div class="center mt2">
-        <button class="pill solid" data-go="faktura">Podklad k faktuře</button>
+        <button class="pill ghost" data-go="faktura">Podklad k faktuře</button>
       </div>
 
     </div>
 
-    <div class="dock" data-slot="stopky"></div>
+    <div class="dock"></div>
 
   </div>
 </div>

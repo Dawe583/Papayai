@@ -2,20 +2,25 @@
    Etalon, peníze. Etapa dvě z docs/07-dodelani.md.
 
    Tři obrazovky a jedna čtečka:
-     kasa       měsíc, rozpad, limit DPH, rezerva na daně
-     kasa-rok   dvanáct měsíců zpátky a předpověď na tři dopředu
+     kasa       měsíc, rozpad, limit DPH, daň podle režimu, paušály
+     kasa-rok   dvanáct měsíců zpátky a předpověď na šest dopředu
      faktura    podklad k faktuře a QR platba
      importFakturoid   doplnění plateb z exportu, bez serveru a bez klíčů
 
    Nic se tady nepočítá podruhé. Čísla chodí z data.js, tenhle soubor je
-   jen kreslí. Když se změní pravidlo (limit DPH, sazba, rezerva), mění
-   se v datech, ne tady.
+   jen kreslí. Když se změní pravidlo (limit DPH, sazba, daňový režim),
+   mění se v datech, ne tady. Odtok, předpověď i paušály proto chodí
+   hotové z odtok(), predpoved() a pausalniPrijem().
 
    Proč zrovna tenhle výběr obsahu: 06-penize.md říká, že freelanceři
    jako hlavní bolest neuvádějí papírování, ale výkyvy příjmů. Proto má
    předpověď na kasa-rok víc místa než roční součet a proto je na kase
    vidět, co je zaplacené, co leží nevyfakturované a co je po splatnosti,
    tedy tři různé peníze, ne jedna suma.
+
+   Celý výhled sem nepatří, ten má od 08-cim-nahradit-cas.md vlastní
+   obrazovku. Kasa odpovídá na "jak jsem na tom teď", Výhled na "do kdy
+   mám z čeho žít". Odsud tam vede odkaz, ne kopie čísel.
    ============================================================ */
 
 window.Etalon = window.Etalon || {};
@@ -116,15 +121,69 @@ window.Etalon = window.Etalon || {};
     }
   }
 
-  /** Rezerva na daně jako sklenice. Plná sklenice je to, co za měsíc
-      přišlo, hladina je díl, který není můj. Procento by se přečetlo
-      hůř: hladina se pozná bez čtení. */
-  function kresliSklenici(el, p) {
-    var podil = p.zaplaceno > 0 ? Math.min(1, p.rezerva / p.zaplaceno) : 0;
-    var h = q(el, 'rezervaHladina');
+  /** Daň jako sklenice. Plná sklenice je to, co za měsíc přišlo, hladina
+      je díl, který není můj. Procento by se přečetlo hůř: hladina se
+      pozná bez čtení.
+
+      Tvar daně je v každém režimu jiný a je to věcný rozdíl, ne detail.
+      Paušální daň je pevná částka, která přijde i v měsíci bez příjmu.
+      Zálohy jsou podíl z toho, co přišlo. Proto u popisku stojí, který
+      režim se zrovna počítá: sklenice sama to nepozná. */
+  function kresliDan(el, p) {
+    var o = D.odtok();
+    var n = D.db.nastaveni;
+    var pausalni = n.danovyRezim === 'pausalni';
+
+    // Když příjem nepokryje ani pevnou daň, je sklenice plná. Prázdná by
+    // tvrdila, že státu z měsíce nepatří nic, a to u paušální daně neplatí.
+    var podil = p.zaplaceno > 0
+      ? Math.min(1, o.dan / p.zaplaceno)
+      : (o.dan > 0 ? 1 : 0);
+    var h = q(el, 'danHladina');
     if (h) h.style.height = (podil * 100).toFixed(1) + '%';
-    pis(el, 'rezerva', kc(p.rezerva));
-    pis(el, 'naklady', 'Provoz ' + kc(p.naklady) + ' měsíčně');
+
+    pis(el, 'danNazev', pausalni ? 'Paušální daň' : 'Rezerva na daně');
+    pis(el, 'dan', kc(o.dan));
+    pis(el, 'danRezim', (pausalni ? 'Pevná částka' : n.rezerva + ' % z příjmu') +
+      ', provoz ' + kc(o.provoz));
+  }
+
+  /** Paušály z péče. Jeden řádek: kolik jistého chodí každý měsíc a kolik
+      klientů v péči paušál sjednaný nemá.
+
+      Podle 08-cim-nahradit-cas.md je to největší nevyužitá položka
+      v celé appce, ale je to obchodní rozhodnutí, ne funkce. Appka ho
+      proto jen ukáže. Žádné tlačítko, žádná výzva, žádná kontrolka. */
+  function kresliPausaly(el) {
+    var mesicne = D.pausalniPrijem();
+    var bez = klientuBezPausalu();
+
+    // Bez péče a bez paušálu není co říct. Nula z nuly je výplň, ne údaj.
+    var jeCoRict = mesicne > 0 || bez > 0;
+    ukaz(el, 'pausalBlok', jeCoRict);
+    if (!jeCoRict) return;
+
+    pis(el, 'pausal', mesicne > 0 ? kc(mesicne) + ' měsíčně' : 'žádný');
+    ukaz(el, 'pausalPece', bez > 0);
+    if (bez > 0) {
+      pis(el, 'pausalPece', kusu(bez, 'klient', 'klienti', 'klientů') +
+        ' v péči ' + (bez >= 2 && bez <= 4 ? 'nemají' : 'nemá') + ' paušál.');
+    }
+  }
+
+  /** Klienti, ne zakázky: dvě zakázky v péči u jednoho klienta jsou pořád
+      jeden rozhovor. Zakázka bez klienta se počítá sama za sebe, jinak by
+      se všechny takové slily v jednu. */
+  function klientuBezPausalu() {
+    var videni = {};
+    var pocet = 0;
+    D.peceBezPausalu().forEach(function (z) {
+      var k = z.klient || z.id;
+      if (videni[k]) return;
+      videni[k] = true;
+      pocet++;
+    });
+    return pocet;
   }
 
   /** Řádek po splatnosti se propadne na konec seznamu a nabere plnou
@@ -164,7 +223,9 @@ window.Etalon = window.Etalon || {};
       ukaz(el, 'prazdno', prazdno);
 
       pis(el, 'zaplaceno', D.cislo(p.zaplaceno));
-      this.nefakturovano(el, p);
+      // Hodiny se zapisují ručně, takže nefakturované je hotové číslo
+      // a mezi dvěma zápisy se nemění. Kasa proto netiká.
+      pis(el, 'nefakturovano', D.cislo(p.nefakturovano));
       pis(el, 'poSplatnosti', D.cislo(p.poSplatnosti));
       // Po splatnosti je součástí čekajících peněz. Kdyby se ukázalo
       // obojí v plné výši, stálo by na panelu dvakrát totéž.
@@ -172,24 +233,8 @@ window.Etalon = window.Etalon || {};
       propadniPoSplatnosti(el, p.poSplatnosti);
 
       kresliDPH(el, o);
-      kresliSklenici(el, p);
-    },
-
-    /** Rozdělaný stav: stopky běží a ten čas ještě nikde není. Připíše se
-        za nefakturované, ale potlačenou tuší, protože to zatím není
-        zapsaná práce, jen běžící měření. */
-    nefakturovano: function (el, p) {
-      var penize = p || D.penize();
-      pis(el, 'nefakturovano', D.cislo(penize.nefakturovano));
-      var s = D.db.stopky;
-      var bezi = (s.bezi && s.kategorie !== 'režie')
-        ? Math.round(D.bezicMinuty() / 60 * D.db.nastaveni.sazba) : 0;
-      ukaz(el, 'bezi', bezi > 0);
-      if (bezi > 0) pis(el, 'bezi', ' a ' + D.cislo(bezi) + ' běží');
-    },
-
-    tik: function (el) {
-      if (D.db.stopky.bezi) this.nefakturovano(el);
+      kresliDan(el, p);
+      kresliPausaly(el);
     }
   };
 
@@ -202,7 +247,7 @@ window.Etalon = window.Etalon || {};
   //
   // Předpověď má na téhle obrazovce dolní polovinu. 06-penize.md říká,
   // že výkyvy příjmů jsou pro freelancera větší bolest než papírování,
-  // takže tři měsíce dopředu nejsou poznámka pod čarou.
+  // takže šest měsíců dopředu nejsou poznámka pod čarou.
   // ============================================================
 
   function prumernaZakazka() {
@@ -246,28 +291,56 @@ window.Etalon = window.Etalon || {};
     });
   }
 
+  /** Předpověď po měsících. Jisté a vážené stojí každé zvlášť, protože
+      sečíst je do jednoho čísla je přesně ta chyba, kvůli které se
+      predpoved() přepisovala: vystavená faktura a poptávka s vahou deset
+      procent nejsou stejné peníze. Řádek proto nese dvě čísla a součet
+      v hlavičce je jen ten jistý. */
   function kresliPredpoved(el, pred) {
     var host = q(el, 'predpoved');
     if (!host) return;
-    var soucet = pred.reduce(function (a, m) { return a + m.castka; }, 0);
-    pis(el, 'predpovedSoucet', soucet > 0 ? kc(soucet) : 'nic');
-    ukaz(el, 'predpovedPrazdno', soucet === 0);
-    ukaz(el, 'predpoved', soucet > 0);
+    var jiste = pred.reduce(function (a, m) { return a + m.jiste; }, 0);
+    var vazene = pred.reduce(function (a, m) { return a + m.vazene; }, 0);
+
+    pis(el, 'predpovedSoucet', jiste > 0 ? 'Jisté ' + kc(jiste) : 'nic jistého');
+
+    var prazdno = jiste === 0 && vazene === 0;
+    ukaz(el, 'predpovedPrazdno', prazdno);
+    ukaz(el, 'predpoved', !prazdno);
+    ukaz(el, 'predpovedPod', !prazdno);
+    // Věta drží jeden řádek. Delší by odsunula odkaz pod okraj panelu.
+    pis(el, 'predpovedPod', vazene > 0
+      ? 'Vážené je odhad podle fáze, nesčítá se.'
+      : 'Vážená pipeline je zatím prázdná.');
 
     host.textContent = '';
     pred.forEach(function (m) {
-      var radek = document.createElement('div');
-      radek.className = 'row';
-      var jmeno = document.createElement('span');
-      jmeno.className = 'k';
-      jmeno.textContent = m.nazev;
-      var castka = document.createElement('span');
-      castka.className = m.castka > 0 ? 'v' : 'v muted';
-      castka.textContent = m.castka > 0 ? D.cislo(m.castka) : 'nic';
-      radek.appendChild(jmeno);
-      radek.appendChild(castka);
-      host.appendChild(radek);
+      host.appendChild(radekPredpovedi(m));
     });
+  }
+
+  function radekPredpovedi(m) {
+    var radek = document.createElement('div');
+    radek.className = 'row';
+
+    var jmeno = document.createElement('span');
+    jmeno.className = 'k';
+    jmeno.textContent = m.nazev;
+    radek.appendChild(jmeno);
+
+    var castka = document.createElement('span');
+    castka.className = m.jiste > 0 ? 'v' : 'v muted';
+    castka.textContent = m.jiste > 0 ? D.cislo(m.jiste) : 'nic';
+    // Vážený díl visí pod jistým a je potlačený. Když není, řádek ho
+    // nedrží prázdný: nula vážených není údaj.
+    if (m.vazene > 0) {
+      var v = document.createElement('i');
+      v.className = 'vaz';
+      v.textContent = (m.jiste > 0 ? '+ ' : '') + D.cislo(m.vazene) + ' vážené';
+      castka.appendChild(v);
+    }
+    radek.appendChild(castka);
+    return radek;
   }
 
   window.Etalon.obrazovky['kasa-rok'] = {
@@ -521,7 +594,6 @@ window.Etalon = window.Etalon || {};
         kresliRozpis(el, []);
         kresliQR(el, 0, '');
         pis(el, 'akce', 'Vystavit');
-        ukaz(el, 'stopky', false);
         return;
       }
 
@@ -558,17 +630,6 @@ window.Etalon = window.Etalon || {};
         pis(el, 'splatnost', 'K vystavení až po předání');
         kresliQR(el, 0, '');
         pis(el, 'akce', 'Vystavit');
-      }
-
-      // Rozdělaný stav: stopky běží na jiné zakázce, takže ten čas
-      // v podkladu ještě není. Radši to říct, než potichu chybět.
-      var s = D.db.stopky;
-      var jineStopky = s.bezi && s.zakazka && s.zakazka !== z.id;
-      var pozn = ukaz(el, 'stopky', jineStopky);
-      if (jineStopky && pozn) {
-        var jz = D.zakazka(s.zakazka);
-        pozn.textContent = 'Stopky běží na ' + (jz ? jz.cislo : 'jiné zakázce') +
-          ', ten čas tady ještě není.';
       }
     }
   };

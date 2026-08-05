@@ -968,7 +968,7 @@ window.Etalon = window.Etalon || {};
     return out;
   }
 
-  /** Dnešek na Panelu. Nejbližší hovor, co musím udělat, běžící stopky. */
+  /** Dnešek na Panelu. Sliby na dnešek a co čeká na hromádce. */
   function dnesek() {
     var out = [];
     db.sliby.forEach(function (s) {
@@ -1188,15 +1188,24 @@ window.Etalon = window.Etalon || {};
 
   /** Dvanáct měsíců dopředu. Runway se nepočítá jako hotovost dělená
       odtokem, protože příjem není nula. Počítá se simulací po měsících
-      a runway je první měsíc, kdy zůstatek klesne pod nulu. */
+      a runway je první měsíc, kdy zůstatek klesne pod nulu.
+
+      Bez vyplněného zůstatku se runway nepočítá vůbec. Nula na účtu je
+      výchozí hodnota, ne stav účtu, a simulace z ní vyrobí runway nula
+      týdnů a díru hned v prvním měsíci, což je vymyšlený údaj. Proto
+      runway, datum i díra zůstanou null a maZustatek řekne proč.
+      Měsíce se vracejí i tak: příjem, odtok a to, kdy příjem odtok
+      nepokryje, jsou známé i bez stavu účtu. */
   function vyhled() {
     var d0 = dnes();
     var o = odtok();
     var p = pipeline();
     var mesice = [];
+    var maZustatek = !!db.nastaveni.zustatek;
     var zustatek = db.nastaveni.zustatek || 0;
     var runway = null;
     var prvniDira = null;
+    var prusecik = null;
 
     for (var i = 0; i < 12; i++) {
       var m = new Date(d0.getFullYear(), d0.getMonth() + i, 1);
@@ -1207,27 +1216,46 @@ window.Etalon = window.Etalon || {};
         if (x.jiste) jiste += x.castka;
         else vazene += x.vazene;
       });
+      var zacatek = zustatek;
       zustatek = zustatek + jiste + vazene - o.celkem;
-      if (runway === null && zustatek < 0) {
+      if (maZustatek && runway === null && zustatek < 0) {
         runway = i;
         prvniDira = { mesic: m, nazev: MESICE_1[m.getMonth()], chybi: Math.abs(zustatek) };
+        // Den, kdy účet protne nulu. Uvnitř měsíce se změna rozloží
+        // rovnoměrně, takže se den dá dopočítat trojčlenkou. Bez toho by
+        // runway skákal po celých měsících a změna odtoku, třeba jiný
+        // daňový režim, by se v něm neprojevila vůbec: pár tisíc měsíčně
+        // hranici měsíce neposune, ale datum posune o dny.
+        var pokles = zacatek - zustatek;
+        var podil = pokles > 0 ? Math.max(0, zacatek) / pokles : 0;
+        var vMesici = Math.round((konec - m) / DEN);
+        prusecik = posun(m, Math.round(podil * vMesici));
+        // Peníze nemůžou dojít včera. Když vyjde den za dneškem, je
+        // runway nula a je to poctivá odpověď, ne chyba výpočtu.
+        if (prusecik < d0) prusecik = d0;
       }
       mesice.push({
         mesic: m, nazev: MESICE_1[m.getMonth()], popisek: MESICE_3[m.getMonth()],
         jiste: jiste, vazene: vazene, prijem: jiste + vazene,
-        odtok: o.celkem, zustatek: zustatek, podOdtokem: jiste + vazene < o.celkem
+        odtok: o.celkem,
+        // Simulovaný zůstatek je bez počátečního stavu účtu jen součet
+        // rozdílů, ne peníze. Radši nic než číslo, které se dá vypsat.
+        zustatek: maZustatek ? zustatek : null,
+        podOdtokem: jiste + vazene < o.celkem
       });
     }
 
-    // Runway v týdnech. Když do roka nedojdou, je odpověď "přes rok",
-    // ne vymyšlené číslo.
-    var tydnu = runway === null ? null : Math.max(0, Math.round(runway * 4.345));
+    // Runway v týdnech, počítaná ode dneška po den, kdy účet protne nulu.
+    // Když do roka nedojdou, je odpověď "přes rok", ne vymyšlené číslo.
+    var dnu = prusecik === null ? null : Math.max(0, Math.round((prusecik - d0) / DEN));
+    var tydnu = dnu === null ? null : Math.round(dnu / 7);
     return {
       mesice: mesice,
       odtok: o,
       runwayMesicu: runway,
+      runwayDnu: dnu,
       runwayTydnu: tydnu,
-      doKdy: runway === null ? null : new Date(d0.getFullYear(), d0.getMonth() + runway, d0.getDate()),
+      doKdy: prusecik,
       prvniDira: prvniDira,
       jisteCelkem: p.reduce(function (a, x) { return x.jiste ? a + x.castka : a; }, 0),
       vazeneCelkem: p.reduce(function (a, x) { return x.jiste ? a : a + x.vazene; }, 0),

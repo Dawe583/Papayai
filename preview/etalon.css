@@ -769,7 +769,6 @@ body::after {
   -webkit-mask: radial-gradient(circle, transparent 0 20px, #000 21px);
   mask: radial-gradient(circle, transparent 0 20px, #000 21px);
 }
-.medallion.running .ring { animation: spin 34s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .medallion .face {
   position: relative;

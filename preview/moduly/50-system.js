@@ -11,7 +11,7 @@
    Rejstřík sem nepatří. Ten skládá build.py ze seznamu obrazovek,
    takže by modul opisoval něco, co už jinde stojí.
 
-   Tři pravidla, na kterých tenhle soubor stojí:
+   Čtyři pravidla, na kterých tenhle soubor stojí:
 
    1. Nastavení se ukládá v okamžiku přehození, ne tlačítkem Uložit.
       Páčka drží polohu sama. Kdyby se ukládala zvlášť, měl by přístroj
@@ -22,6 +22,10 @@
    3. Data jsou moje. Export je jeden soubor ven, import jeden soubor
       zpátky, a cizí soubor se odmítne celý. Půlka dat je horší než
       žádná, protože se pozná až za týden.
+   4. Nastavení, ze kterého se počítá Výhled, není doplněk. Zůstatek
+      na účtu, osobní odběr a tvar daně jsou podmínka: bez nich runway
+      nevyjde vůbec, nebo vyjde třicet měsíců, což je horší. Proto leží
+      na desce, ne v šuplíku, a ptá se na ně už první spuštění.
    ============================================================ */
 
 window.Etalon = window.Etalon || {};
@@ -43,6 +47,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Rám se skládá až za moduly, takže se na něj sahá až za běhu.
   function A() { return window.Etalon.app || null; }
   function rekni(text) { var a = A(); if (a) a.rekni(text); }
+
+  /** Hodnota se musí projevit hned tam, odkud se zapsala. Runway se počítá
+      ze zůstatku, odběru a daně, takže každé z těch tří čísel mění i to,
+      co ukazuje Výhled. */
+  function projev() { var a = A(); if (a) a.prekresli(); }
 
   // ============================================================
   // NÁŘADÍ
@@ -131,11 +140,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Kolik věcí v modulu čeká. Čeká se rozumí kus práce, který na mě kouká,
       ne kolik toho modul obsahuje: kartotéka má pět klientů, ale žádný
-      z nich nic nechce. Nula se v nabídce nekreslí. */
+      z nich nic nechce. Nula se v nabídce nekreslí.
+
+      Výkaz a Termíny číslo nemají schválně. Odpracované hodiny jsou
+      podklad, ne úkol, a povinnosti s datem platí pořád, takže by to byla
+      značka, která nikdy nezhasne. U Výhledu je to naopak jediná věc,
+      která se dá dodělat a zmizí: bez zůstatku runway nespočítá. */
   function ceka(kam) {
     var d = D.db;
     if (kam === 'zakazky') return D.zive().length;
-    if (kam === 'stopky') return d.stopky.bezi ? 1 : 0;
+    if (kam === 'vyhled') return d.nastaveni.zustatek ? 0 : 1;
     if (kam === 'kasa') {
       return d.platby.filter(function (x) { return x.vystaveno && !x.zaplaceno; }).length;
     }
@@ -164,6 +178,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
     while (sloty.length < 4) sloty.push(zap[sloty.length % zap.length].kam);
     return sloty;
+  }
+
+  /** Sloty ze starých dat. Když v liště sedí modul, který už neexistuje,
+      třeba smazané stopky, rám ho nahradí prvním zapnutým a v liště pak
+      stojí dvakrát totéž. Je to pozůstatek, tak se zahodí zápisem, ne
+      obcházením při kreslení.
+      Zapisuje se jen tehdy, když je co opravit, takže se to při běhu
+      po každé změně dat nezacyklí. Patřilo by to do migrace v datech,
+      jenže ta zná tvar dat, ne seznam modulů. */
+  function opravSloty() {
+    var ted = (D.db.nastaveni.sloty || []).slice(0, 4);
+    var volne = zapnuteModuly().filter(function (m) { return ted.indexOf(m.kam) < 0; });
+    var zmena = false;
+
+    function nahradnik() {
+      zmena = true;
+      return (volne.shift() || D.MODULY[0]).kam;
+    }
+
+    var sloty = ted.map(function (kam) { return modulPodle(kam) ? kam : nahradnik(); });
+    while (sloty.length < 4) sloty.push(nahradnik());
+    if (!zmena) return;
+    D.zmen(function (d) { d.nastaveni.sloty = sloty; });
   }
 
   var POPIS_SLOTU = ['První zleva', 'Druhý', 'Třetí', 'Čtvrtý'];
@@ -379,28 +416,71 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   // Meze hodnot. Nejsou to formality: sazba nula udělá z celé Kasy nuly
   // a strop nula by hlásil přetažení pořád.
+  //
+  // Zůstatek a odběr smí být nula. U zůstatku to není hodnota, ale
+  // nevyplněno, a tak se to i kreslí. Nula odběru je poctivá odpověď
+  // pro toho, kdo si zatím nic nebere.
   var POLE = {
     sazba: { min: 1, max: 1000000 },
+    zustatek: { min: 0, max: 1000000000 },
+    osobniOdber: { min: 0, max: 1000000 },
+    pausalniDan: { min: 0, max: 200000 },
     rezerva: { min: 0, max: 90 },
     limitDPH: { min: 1, max: 100000000 },
     tydenniStrop: { min: 1, max: 120 }
   };
 
+  function odmitni(el, pole) {
+    // Zamítnutí, ne tichá oprava. Přístroj musí říct, že hodnotu nevzal.
+    P.zamitni(pole);
+    Z.cvak('chyba');
+    pole.value = '';
+    kresliNastaveni(el);
+  }
+
+  /** Den, ke kterému zůstatek platí. Není to číslo, tak jde vedle mezí.
+      Prázdné pole datum smaže, budoucí den se nebere: účet se nedá
+      odečíst dopředu. */
+  function ulozDatum(el, pole) {
+    var v = String(pole.value || '');
+    if (v && !(D.zDne(v) <= D.dnes())) { odmitni(el, pole); return; }
+    D.nastav('zustatekKdy', v);
+    Z.cvak('tik');
+    projev();
+  }
+
   function ulozHodnotu(el, pole) {
     var klic = pole.dataset.pole;
+    if (klic === 'zustatekKdy') { ulozDatum(el, pole); return; }
     var mez = POLE[klic];
     if (!mez) return;
-    var n = cisloZPole(pole);
-    if (!(n >= mez.min && n <= mez.max)) {
-      // Zamítnutí, ne tichá oprava. Přístroj musí říct, že hodnotu nevzal.
-      P.zamitni(pole);
-      Z.cvak('chyba');
-      pole.value = '';
-      kresliNastaveni(el);
+    // Vymazaný zůstatek je odpověď, ne chyba: nevím, kolik mám. Nula se
+    // kreslí jako prázdno, takže se pole vrátí přesně tam, kde bylo.
+    if (klic === 'zustatek' && !String(pole.value).trim()) {
+      D.nastav('zustatek', 0);
+      D.nastav('zustatekKdy', '');
+      Z.cvak('tik');
+      projev();
       return;
     }
+    var n = cisloZPole(pole);
+    if (!(n >= mez.min && n <= mez.max)) { odmitni(el, pole); return; }
     D.nastav(klic, Math.round(n));
+    // Přepsaný zůstatek je čerstvé odečtení z účtu, tak se datum posune
+    // na dnešek. Když platí k jinému dni, přepíše se pod tím.
+    if (klic === 'zustatek') D.nastav('zustatekKdy', D.den(D.dnes()));
     Z.cvak('tik');
+    projev();
+  }
+
+  /** Daňový režim. Dvě polohy, protože paušální daň a zálohy jsou dvě
+      různé věci: pevná částka měsíčně proti procentu z příjmu. Vidět
+      je vždycky jen ta jedna, dohromady by z odtoku vyšel nesmysl. */
+  function prehodRezim() {
+    var pausalni = D.db.nastaveni.danovyRezim === 'pausalni';
+    D.nastav('danovyRezim', pausalni ? 'zalohy' : 'pausalni');
+    Z.cvak('kov');
+    projev();
   }
 
   function radkyModulu() {
@@ -450,6 +530,50 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
+  /** Peníze a odtok. Nula v zůstatku není částka, je to nedodělaná věc,
+      tak se pole nechá prázdné a řádek pod ním ztmavne. Vyplněný zůstatek
+      říká jen to, jak je starý: číslo z března je v srpnu k ničemu. */
+  function kresliPenize(el, n) {
+    doPole(el, 'zustatek', n.zustatek ? D.cislo(n.zustatek) : '');
+    doPole(el, 'zustatekKdy', n.zustatekKdy || '');
+    doPole(el, 'osobniOdber', D.cislo(n.osobniOdber));
+    doPole(el, 'pausalniDan', D.cislo(n.pausalniDan));
+    doPole(el, 'rezerva', D.cislo(n.rezerva));
+
+    var pod = p(el, 'zustatekPod');
+    if (pod) {
+      var chybi = !n.zustatek;
+      pis(el, 'zustatekPod', chybi
+        ? 'Bez zůstatku Výhled runway nespočítá.'
+        : (n.zustatekKdy
+            ? 'Zapsáno ' + D.zbyva(n.zustatekKdy) + '. Appka do banky nevidí.'
+            : ''));
+      // Stav nese kontrast: chybějící zůstatek je plnou tuší, hotový
+      // údaj je jen poznámka pod polem.
+      pod.classList.toggle('dim', !chybi);
+      pod.hidden = !chybi && !n.zustatekKdy;
+    }
+
+    var pausalni = n.danovyRezim === 'pausalni';
+    var packa = el.querySelector('[data-akce="rezim"]');
+    if (packa) {
+      packa.classList.toggle('on', pausalni);
+      packa.setAttribute('aria-checked', pausalni ? 'true' : 'false');
+    }
+    pis(el, 'rezimPopis', pausalni ? 'pevná částka měsíčně' : 'zálohy, procento z příjmu');
+    ukaz(el, 'radekPausal', pausalni);
+    ukaz(el, 'radekRezerva', !pausalni);
+
+    // Co z těch čísel vyleze. Odtok je jediné, co runway ukrajuje,
+    // tak má stát tam, kde se nastavuje, ne jen na Výhledu.
+    var o = D.odtok();
+    // Odtok jedním řádkem. Rozpad na provoz, odběr a daň stojí o kus výš
+    // jako tři pole, takže by tady byl opis, ne nová informace. Daň je
+    // v součtu jediná položka, která se sem přenese z páčky nad ním.
+    pis(el, 'odtokPopis', 'Odteče ' + D.cislo(o.celkem) + ' Kč měsíčně, z toho daň ' +
+      D.cislo(o.dan) + '.');
+  }
+
   function kresliNastaveni(el) {
     var n = D.db.nastaveni;
 
@@ -463,13 +587,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'skinPopis', stavPacky('auto') ? 'podle systému' : 'ručně');
 
     doPole(el, 'sazba', D.cislo(n.sazba));
-    doPole(el, 'rezerva', D.cislo(n.rezerva));
     doPole(el, 'limitDPH', D.cislo(n.limitDPH));
     doPole(el, 'tydenniStrop', D.cislo(n.tydenniStrop));
+
+    kresliPenize(el, n);
 
     // Zavřená zásuvka nese to hlavní, co je uvnitř. Sazba je nejdůležitější
     // číslo v celé appce, tak nemá smysl ji schovávat celou.
     pis(el, 'sazbyPopis', 'Sazby, ' + D.cislo(n.sazba) + ' Kč za hodinu');
+    // Přístroj je šest páček, které se nastaví jednou. Na desce zůstane
+    // to, na co se sahá často, tedy peníze a daň. Ze šuplíku ven kouká
+    // jen skin: je to jediná páčka, kterou je vidět na první pohled.
+    pis(el, 'pristrojPopis', 'Přístroj, skin ' +
+      (stavPacky('auto') ? 'podle systému' : (stavPacky('tma') ? 'tmavý' : 'světlý')));
     var zap = zapnuteModuly().length;
     pis(el, 'modulyPopis', 'Moduly a lišta, ' + zap + ' z ' + D.MODULY.length + ' zapnutých');
     slozeni(p(el, 'moduly'), radkyModulu());
@@ -488,6 +618,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (!b) return;
         var akce = b.dataset.akce;
         if (akce === 'packa') { prehodPacku(b); return; }
+        if (akce === 'rezim') { prehodRezim(); return; }
         if (akce === 'auto') { skinPodleSystemu(); return; }
         if (akce === 'modul') { prepniModul(b.dataset.jm, b); return; }
         if (akce === 'slot') obsadSlot(Number(b.dataset.i));
@@ -513,28 +644,67 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ÚVOD
   //
   // První spuštění. Není to uvítání, je to uvedení do provozu: naučit
-  // gesto medailonu a nastavit sazbu. Bez sazby appka nespočítá cenu
-  // času, tedy ani Panel, ani Kasu, ani podklad k faktuře.
+  // gesto medailonu a vzít tři čísla. Bez sazby appka nespočítá cenu
+  // času, tedy ani Panel, ani Kasu, ani podklad k faktuře. Bez zůstatku
+  // a odběru neukáže Výhled runway, a Výhled je hlavní obrazovka v liště.
   //
   // Prázdná sazba se proto nepřeskočí. Je to jediné místo v appce,
-  // kde se bez odpovědi nedá jít dál.
+  // kde se bez odpovědi nedá jít dál. Zůstatek a odběr přeskočit jdou,
+  // protože se doplní v nastavení, ale vyplněný nesmysl se nevezme:
+  // tichá oprava by znamenala, že přístroj počítá s jiným číslem,
+  // než jaké tam stojí.
   // ============================================================
 
-  function zacni(el) {
+  var VOLITELNE = [
+    { klic: 'zustatek', chyba: 'Zůstatek je číslo v korunách' },
+    { klic: 'osobniOdber', chyba: 'Odběr je číslo v korunách za měsíc' }
+  ];
+
+  /** Přečte celou obrazovku a vrátí dvojice klíč a hodnota, nebo nic,
+      když je něco špatně. Zapisuje se až potom, aby po zamítnutí
+      nezůstala polovina úvodu uložená. */
+  function prectiUvod(el) {
     var pole = el.querySelector('[data-pole="sazba"]');
     var n = cisloZPole(pole);
     if (!(n >= POLE.sazba.min && n <= POLE.sazba.max)) {
       P.zamitni(pole);
       Z.cvak('chyba');
       rekni('Sazba je číslo v korunách za hodinu');
-      return;
+      return null;
     }
-    D.nastav('sazba', Math.round(n));
+
+    var out = [['sazba', Math.round(n)]];
+    for (var i = 0; i < VOLITELNE.length; i++) {
+      var klic = VOLITELNE[i].klic;
+      var x = el.querySelector('[data-pole="' + klic + '"]');
+      if (!x || !String(x.value).trim()) continue;
+      var v = cisloZPole(x);
+      if (!(v >= POLE[klic].min && v <= POLE[klic].max)) {
+        P.zamitni(x);
+        Z.cvak('chyba');
+        rekni(VOLITELNE[i].chyba);
+        return null;
+      }
+      out.push([klic, Math.round(v)]);
+    }
+    return out;
+  }
+
+  function zacni(el) {
+    var hodnoty = prectiUvod(el);
+    if (!hodnoty) return;
+
+    hodnoty.forEach(function (dvojice) {
+      D.nastav(dvojice[0], dvojice[1]);
+      // Zůstatek zapsaný při instalaci platí k dnešku. Ptát se na den
+      // by bylo čtvrté pole a odpověď je stejně dnešek.
+      if (dvojice[0] === 'zustatek') D.nastav('zustatekKdy', D.den(D.dnes()));
+    });
     D.nastav('uvidel', true);
     Z.cvak('mechanika');
     var a = A();
     if (!a) return;
-    a.rekni(D.cislo(n) + ' Kč za hodinu');
+    a.rekni(D.cislo(hodnoty[0][1]) + ' Kč za hodinu');
     a.jdi('panel');
   }
 
@@ -546,7 +716,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Klávesnice na telefonu má potvrzovací klávesu a ta má dělat totéž
       // co tlačítko. Jinak by se muselo klepat mimo pole a pak na tlačítko.
       el.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' && e.target.closest('[data-pole="sazba"]')) {
+        if (e.key === 'Enter' && e.target.closest('[data-pole]')) {
           e.preventDefault();
           zacni(el);
         }
@@ -556,12 +726,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     kresli: function (el) {
       var n = D.db.nastaveni;
       doPole(el, 'sazba', D.cislo(n.sazba));
+      // Nula v zůstatku je nevyplněno, ne částka. Odběr se předvyplní,
+      // protože nula odběru dělá z runwaye třicet měsíců, tedy fikci.
+      doPole(el, 'zustatek', n.zustatek ? D.cislo(n.zustatek) : '');
+      doPole(el, 'osobniOdber', D.cislo(n.osobniOdber));
       // Rozdělaný stav: sem se dá vrátit i po prvním spuštění, přes rejstřík
       // nebo po načtení cizí zálohy. Obrazovka pak nesmí tvrdit, že je to
       // první zapnutí.
       pis(el, 'pod', n.uvidel === true
-        ? 'Přepíše sazbu, kterou máš.'
-        : 'V korunách, počítá se z ní cena.');
+        ? 'Přepíše to, co máš v nastavení.'
+        : 'Sazba drží cenu času, zůstatek a odběr runway.');
     }
   };
 
@@ -584,7 +758,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     try { x = JSON.parse(text); } catch (e) { return false; }
     if (!x || typeof x !== 'object') return false;
     if (!x.nastaveni || typeof x.nastaveni !== 'object') return false;
-    if (!x.stopky || typeof x.stopky !== 'object') return false;
     if (!Array.isArray(x.nastaveni.sloty) || !Array.isArray(x.nastaveni.vypnute)) return false;
     return TABULKY.every(function (k) { return Array.isArray(x[k]); });
   }
@@ -779,4 +952,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     kresli: kresliData
   };
+
+  // Lišta se kreslí na každé obrazovce, takže neplatný slot se musí
+  // opravit hned, ne až se otevře nastavení. Data z IndexedDB dojdou
+  // opožděně, proto se to zkusí i po každé změně.
+  opravSloty();
+  D.pri(opravSloty);
 })();

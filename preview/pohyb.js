@@ -309,7 +309,7 @@ window.Etalon = window.Etalon || {};
   // RUČIČKA
   //
   // Dojede k hodnotě, o kousek přejede a vrátí se. Vteřinovka běžících
-  // stopek setrvačnost nemá, tu táhne mechanika, takže jede plynule.
+  // vteřin setrvačnost nemá, tu táhne mechanika, takže jede plynule.
   // ============================================================
 
   function bezPrechodu(el, co) {

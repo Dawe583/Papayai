@@ -20,14 +20,29 @@
      z nabídek, které dopadly. Kdyby se počítala ze všech, klesala by pokaždé,
      když odejde nová, a to není zpráva o obchodu, to je zpráva o tempu.
 
-     Vystouplý předmět je jeden, tlačítko dole. Čísla i řádky jsou rytina. -->
+     Pod tím vzorek pro Výhled, a je to nejdůležitější věc na téhle obrazovce.
+     Nabídky jsou jediná poctivě měřitelná konverze v celé appce: u prohrané
+     poptávky se nikam nic nezapíše, protože zakázka nikdy nevznikla, takže
+     konverzi dřívějších fází spočítat nejde a Výhled tam bere cizí odhad.
+     Pásek má pět políček, jedno na každou odpověď, kterou váha potřebuje.
+     Od pěti odpovězených nabídek přestane Výhled vážit cizím číslem a začne
+     vážit tvým. Musí být vidět, kdy se to stane, jinak se člověk dívá na
+     výhled a neví, čí čísla čte.
+
+     Vystouplý předmět je jeden, tlačítko dole. Čísla i řádky jsou rytina.
+     Dvě nabídky ve fragmentu jsou ukázka tvaru, ne celý seznam. -->
 <style>
   /* Seznam nabídek je hustší než ponk zakázek. Řádky jsou kratší, protože
-     nesou dvě věci místo tří, a dole musí zbýt místo na obě čísla. */
-  .s-nabidky .item { padding: 13px 0; }
+     nesou dvě věci místo tří, a dole musí zbýt místo na obě čísla, na vzorek
+     i na větu pod ním. */
+  /* Jen svislé odsazení. Vodorovné patří rámu: řádek, na který se dá
+     ťuknout, si v app.css bere deset bodů na každou stranu jako cíl pro
+     palec. Zkratka padding by je smazala a text by vylezl z panelu ven. */
+  .s-nabidky .item { padding-top: 11px; padding-bottom: 11px; }
   .s-nabidky .item > div { min-width: 0; }
   .s-nabidky .item .txt,
   .s-nabidky .item .sub { overflow-wrap: anywhere; }
+  .s-nabidky .item .sub { line-height: 1.3; }
 
   /* Kontrolka ticha v řádku. Mimo hstack je to inline prvek, tak by rozměr
      nedostala. Stav nese i text vedle ní, jas nesmí nést údaj sám. */
@@ -42,9 +57,31 @@
   .s-nabidky .hero.uzke { font-size: 34px; }
 
   /* Nejčastější důvod je slovo, ne číslo, ale stojí na místě čísla: je to
-     hodnota měření, jen se měří slovem. Serif ji drží v jedné řadě s procenty. */
-  .s-nabidky .stats .stat .n { font-size: 22px; white-space: nowrap; }
+     hodnota měření, jen se měří slovem. Serif ji drží v jedné řadě s procenty.
+     Dlouhý důvod se ořízne, aby nepřetekl ze svého sloupce ven. */
+  .s-nabidky .stats .stat .n {
+    font-size: 22px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .s-nabidky .stats .stat .lbl { white-space: nowrap; }
+
+  /* Pásek vzorku. Pět políček je pět odpovědí, které váha nabídky
+     potřebuje, než přestane být cizím odhadem. Je to tentýž přístroj jako
+     fázový pásek zakázky, protože měří totéž: kolik z cesty je za mnou.
+     Popisek vlevo a počet vpravo jsou povinné, délka pásku nesmí nést
+     údaj sama. */
+  .s-nabidky .vzorek i { height: 4px; }
+
+  /* Rytý mikropopisek. Je to věta, ne štítek, tak nemá verzálky ani
+     prostrkání, jen rytinu do desky. */
+  .s-nabidky .pod {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
 </style>
 <div class="phone">
   <div class="screen s-nabidky">
@@ -82,14 +119,6 @@
           <span class="side txt tab">64 000</span>
         </div>
 
-        <div class="item" data-akce="posun" data-id="n2">
-          <div>
-            <div class="txt">Ippa Caffe</div>
-            <div class="sub">Rozepsaná, ještě neodešla</div>
-          </div>
-          <span class="side txt tab">24 000</span>
-        </div>
-
         <div class="item muted" data-akce="posun" data-id="n4">
           <div>
             <div class="txt">Ergosenc</div>
@@ -100,7 +129,7 @@
 
       </div>
 
-      <div class="stats divided mt3">
+      <div class="stats divided mt2">
         <div class="stat">
           <div class="n tab" data-p="uspesnost">50 %</div>
           <span class="lbl" title="Podíl přijatých z rozhodnutých nabídek">Úspěšnost</span>
@@ -109,6 +138,20 @@
           <div class="n" data-p="duvod">Cena</div>
           <span class="lbl" title="Nejčastější důvod odmítnutí">Padá na</span>
         </div>
+      </div>
+
+      <div class="hstack mt3">
+        <span class="lbl nowrap">Vzorek</span>
+        <div class="phases vzorek grow" data-p="pasek" role="img"
+             aria-label="Vzorek pro Výhled, 2 z 5 odpovězených nabídek, váha je cizí odhad">
+          <i class="done"></i><i class="done"></i><i></i><i></i><i></i>
+        </div>
+        <span class="lbl nowrap" data-p="vzorek">2 z 5</span>
+      </div>
+
+      <div class="pod mt2" data-p="proc">
+        Výhled zatím váží nabídky cizím odhadem, 40 %. Tvoje číslo nastoupí
+        od pěti odpovědí, chybí 3 odpovědi.
       </div>
 
       <div class="center mt3">

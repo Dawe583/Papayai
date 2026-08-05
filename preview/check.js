@@ -11,6 +11,20 @@ const root = path.resolve(__dirname, '..');
 const file = 'file://' + path.join(root, 'nahled/index.html');
 const OUT = process.env.ETALON_OUT || '/tmp/etalon-dev';
 
+/* Přiznané výjimky. Rámeček galerie je malé zařízení, 302 na 648 bodů
+   plochy, a na tyhle tři obrazovky nestačí. Rolují se, stejně jako
+   v appce, a plocha je v galerii rolovatelná úplně stejně, takže se nic
+   nekreslí přes lištu a nic není useknuté natrvalo.
+
+   Není to volná jízdenka. Každá položka musí říct, co se nevejde a proč
+   se to nedá zmenšit, jinak se sem nesmí zapsat. Kdo obrazovku zkrátí
+   tak, že se vejde, ať řádek smaže. */
+const VYJIMKY = {
+  'Nastavení': 'devět hodnot a tři šuplíky, seznam roste s funkcemi appky',
+  'Výkaz hodin': 'přehled, ruční zápis hodin a výpis dnů na jedné ploše',
+  'První spuštění': 'čtyři gesta a tři čísla, bez nich se přístroj neuvede do provozu'
+};
+
 const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   const e = slot.querySelector('.screen');
   const stage = e.querySelector('.stage');
@@ -57,10 +71,16 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   const sirka = Math.max(...den.map(r => r.nazev.length), 18);
   console.log('obrazovka'.padEnd(sirka) + '  pretec  plocha  nadListou  vystoupleProc  lista');
   let spatne = 0;
+  let vyjimek = 0;
   den.forEach((r, i) => {
     const n = noc[i] || {};
-    const bad = r.over > 0 || r.stageOver > 0 || (r.clear !== null && r.clear < 24 && r.dock) || r.raisedPct > 18;
+    const vyjimka = VYJIMKY[r.nazev];
+    const neveslo = r.over > 0 || r.stageOver > 0 || (r.clear !== null && r.clear < 24 && r.dock);
+    // Rozpočet vystouplých ploch platí i pro výjimky. Výjimka je z výšky
+    // obrazovky, ne z toho, kolik z ní smí vystupovat.
+    const bad = r.raisedPct > 18 || (neveslo && !vyjimka);
     if (bad) spatne++;
+    if (neveslo && vyjimka) vyjimek++;
     console.log(
       r.nazev.padEnd(sirka) +
       String(r.over).padStart(8) +
@@ -68,7 +88,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
       String(r.clear === null ? '-' : r.clear).padStart(11) +
       String(r.raisedPct).padStart(15) +
       (r.dock ? '   ano' : '   ne') +
-      (bad ? '   <<< POZOR' : '') +
+      (bad ? '   <<< POZOR' : (neveslo && vyjimka ? '   roluje se, výjimka: ' + vyjimka : '')) +
       (n.raisedPct !== r.raisedPct ? '   (Noc se liší)' : '')
     );
   });
@@ -120,7 +140,8 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   await b.close();
 
   console.log('\nchyby v konzoli: ' + (errs.length ? errs.join(' | ') : 'žádné'));
-  console.log('obrazovek: ' + den.length + ', problémových: ' + spatne);
+  console.log('obrazovek: ' + den.length + ', problémových: ' + spatne +
+              ', rolujících se s výjimkou: ' + vyjimek);
   console.log('snímky sekcí:\n  ' + shots.join('\n  '));
   process.exit(spatne || errs.length ? 1 : 0);
 })();

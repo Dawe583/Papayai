@@ -1,16 +1,22 @@
 /* ============================================================
-   Etalon, čas. Etapa 1 z docs/07-dodelani.md.
+   Etalon, čas. Co z modulu zbylo po škrtu z docs/08-cim-nahradit-cas.md.
 
-   Sedm obrazovek, které dohromady umí jedinou věc: změřit odvedenou
-   práci a ukázat, co se naměřilo. Panel, Týden, Zakázky, Detail zakázky,
-   Nová zakázka, Stopky a Výkaz.
+   Šest obrazovek: Panel, Týden, Zakázky, Detail zakázky, Nová zakázka
+   a Výkaz. Stopky, kategorie času a Live Activity jsou pryč. Měřit
+   průběžně nikdo nevydrží a po prvním zapomenutém startu přestane výkaz
+   sedět, takže se čas nikde neměří, jen zapisuje.
 
-   Zkouška etapy zní "čtrnáct dní měřím veškerou práci jen v Etalonu",
-   a z toho plynou tři pravidla, která tenhle soubor drží:
+   Zápis je proto jediné místo, kde čísla vznikají, a visí na něm položka
+   43 200 Kč z 06-penize.md, skutečná hodinová sazba u pevné ceny
+   i podklad k faktuře. Spočítá se jen tehdy, když se zapisuje denně,
+   takže je zápis na Panelu jedním polem, ve Výkazu i se dnem a na detailu
+   zakázky ve vysunuté ploše. Nikde jinde.
 
-   1. Vložit údaj musí být levnější než ho nevložit. Proto se hodiny dají
-      dopsat ručně, zakázka se přepisuje rovnou v detailu a stopky se
-      startují jedním výběrem, ne formulářem.
+   Tři pravidla, která tenhle soubor drží:
+
+   1. Vložit údaj musí být levnější než ho nevložit. Proto se cíl zápisu
+      nevybírá, ale nabídne se poslední použitá zakázka, a proto Panel
+      nemá tlačítko: zápis končí odchodem z pole.
    2. Prázdno je stav, ne chyba. Každý seznam má napsané, co s tím, když
       v něm nic není. První spuštění vypadá stejně dobře jako sté.
    3. Nic se tu nepočítá dvakrát. Čísla se berou z data.js, tenhle soubor
@@ -56,8 +62,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Zapíše obsah, jen když se opravdu změnil. Kresli() běží při každé
-      změně dat, tik() každou vteřinu. Přepisovat DOM pokaždé by zahodilo
-      rozepsané pole i stisk, který je zrovna pod prstem. */
+      změně dat. Přepisovat DOM pokaždé by zahodilo rozepsané pole
+      i stisk, který je zrovna pod prstem. */
   function slozeni(el, kod) {
     if (!el || el.dataset.slozeno === kod) return el;
     el.innerHTML = kod;
@@ -133,11 +139,31 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return z.nazev.toLowerCase() === faze ? velke(faze) : z.nazev + ', ' + faze;
   }
 
-  /** Nabídka pro stopky: živé zakázky a k nim kategorie času, které
+  // ============================================================
+  // ZÁPIS HODIN
+  //
+  // Jediné místo, kde v appce vzniká odpracovaný čas. Vede odsud
+  // hodinová faktura, skutečná sazba u pevné ceny i číslo Nefakt.
+  // na Panelu, takže musí být levnější než tabulka v telefonu.
+  //
+  // Cíl zápisu se nikde neukládá. Odvodí se z posledního záznamu,
+  // protože se skoro vždycky píše na to, na čem se dělalo naposled,
+  // a ruční volba drží jen do dalšího zápisu, kterým se stejně stane
+  // poslední použitou.
+  // ============================================================
+
+  var rucniCil = null;
+
+  /** Zapisovat se dá na cokoli, co ještě není doplacené. Péče v tom je
+      schválně: čtvrtletní kontrola je odvedená práce, i když se na ní
+      nestaví. */
+  function lzeZapsat(z) { return !!z && z.faze !== 6; }
+
+  /** Na co se zapisuje. Živé zakázky, péče a k tomu kategorie, které
       k žádné zakázce nepatří. Jedna nabídka, protože se rozhoduje
-      jednou, totiž na čem měřím. */
-  function coMerit() {
-    var out = D.zive().map(function (z) {
+      jednou, totiž kam ta hodina jde. */
+  function naCo() {
+    var out = D.zive().concat(D.vPeci()).map(function (z) {
       return {
         nadpis: esc(z.cislo + ' ' + D.jmenoKlienta(z.klient)),
         pod: esc(popisPrace(z)),
@@ -147,20 +173,120 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
     D.KATEGORIE.forEach(function (k) {
       if (k === 'zakázka') return;
-      out.push({ nadpis: velke(k), pod: 'bez zakázky', zakazka: null, kategorie: k });
+      out.push({ nadpis: velke(k), pod: 'bez zakázky, nefakturuje se',
+                 zakazka: null, kategorie: k });
     });
     return out;
   }
 
-  /** Co se právě měří, jedním řádkem. Kategorie je v něm schválně:
-      na ní stojí, jestli se čas dá dát na fakturu. */
-  function copopis(s) {
-    var z = s.zakazka ? D.zakazka(s.zakazka) : null;
-    if (z) return D.jmenoKlienta(z.klient) + ', ' + s.kategorie;
-    return velke(s.kategorie);
+  /** Poslední zakázka, na kterou něco přibylo. Rozhoduje den, ne pořadí
+      v poli: záznamy se dopisují i zpětně. */
+  function posledniZakazka() {
+    var nej = null, nejDen = '';
+    D.db.zaznamy.forEach(function (c) {
+      if (!c.zakazka || c.den < nejDen) return;
+      var z = D.zakazka(c.zakazka);
+      if (!lzeZapsat(z)) return;
+      nej = z;
+      nejDen = c.den;
+    });
+    return nej;
   }
 
-  function placenaKategorie(k) { return k === 'zakázka' || k === 'školení'; }
+  /** Kam se hodiny zapíšou, když se nic nevybírá. */
+  function cilZapisu() {
+    if (rucniCil && rucniCil.kategorie !== 'zakázka') return rucniCil;
+    if (rucniCil && lzeZapsat(D.zakazka(rucniCil.zakazka))) return rucniCil;
+    var z = posledniZakazka();
+    if (z) return { zakazka: z.id, kategorie: 'zakázka' };
+    var prvni = naCo()[0];
+    return { zakazka: prvni.zakazka, kategorie: prvni.kategorie };
+  }
+
+  /** Cíl krátce, do řádku na Panelu a do hlášky. */
+  function popisCile(c) {
+    if (c.kategorie !== 'zakázka') return velke(c.kategorie);
+    var z = D.zakazka(c.zakazka);
+    if (!z) return 'Není kam';
+    return D.jmenoKlienta(z.klient) || z.nazev;
+  }
+
+  /** Cíl ve Výkazu, kde je na něj celý řádek a číslo zakázky se hodí. */
+  function cilDlouze(c) {
+    if (c.kategorie !== 'zakázka') return 'Bez zakázky';
+    var z = D.zakazka(c.zakazka);
+    if (!z) return 'Vyber zakázku';
+    return z.cislo + ' ' + (D.jmenoKlienta(z.klient) || z.nazev);
+  }
+
+  /** Hodiny z pole na minuty. Píšou se desetinnou čárkou, protože tak je
+      má člověk v hlavě, tečka projde taky. Přes čtyřiadvacet je překlep,
+      ne dlouhý den. */
+  function minutyZPole(pole) {
+    var h = parseFloat(String(pole.value).replace(',', '.'));
+    if (!(h > 0)) { odmitni(pole, 'Napiš, kolik hodin'); return 0; }
+    if (h > 24) { odmitni(pole, 'Den má jen 24 hodin'); return 0; }
+    return Math.round(h * 60);
+  }
+
+  /** Výběr cíle. Po volbě se rovnou míří do pole s hodinami, protože
+      vybírat a pak hledat, kam psát, jsou dva úkony místo jednoho. */
+  function vyberCil(el) {
+    var a = A();
+    if (!a) return;
+    a.vyber('Na co zapisuji', naCo(), function (v) {
+      rucniCil = { zakazka: v.zakazka, kategorie: v.kategorie };
+      Z.cvak('kov');
+      a.prekresli();
+      var pole = el && el.querySelector('[data-pole="hodiny"]');
+      if (pole) pole.focus();
+    });
+  }
+
+  /** Dva stavy, tak se přehazují jako páčka, ne vybírají ze seznamu.
+      Zpátky na zakázku znamená zpátky na poslední použitou. */
+  function prehodDruh() {
+    if (cilZapisu().kategorie === 'zakázka') {
+      rucniCil = { zakazka: null, kategorie: 'režie' };
+    } else if (D.db.zakazky.some(lzeZapsat)) {
+      rucniCil = null;
+    } else {
+      if (A()) A().rekni('Zatím žádná zakázka, zbývá režie');
+      return;
+    }
+    Z.cvak('kov');
+    if (A()) A().prekresli();
+  }
+
+  /** Formulář na hodiny ve vysunuté ploše. Používá ho detail zakázky,
+      kde na pole není místo a cíl je daný tím, na co se dívám. */
+  function formularHodin(cil, nadpis) {
+    var telo = A().plachta('Zapsat hodiny',
+      '<div class="pair"><span class="lbl">Kolik hodin</span>' +
+      '<input class="psaci tab" data-h inputmode="decimal" placeholder="1,5"></div>' +
+      '<div class="pair mt3"><span class="lbl">Kdy</span>' +
+      '<input class="psaci" type="date" data-d value="' + D.den(D.dnes()) + '"></div>' +
+      '<div class="pair mt3"><span class="lbl">Na čem, ' + esc(nadpis) + '</span>' +
+      '<input class="psaci" data-t placeholder="Krátká poznámka"></div>' +
+      '<div class="center mt4"><button class="pill solid" data-ok>Zapsat</button></div>');
+    if (!telo) return;
+
+    var hodin = telo.querySelector('[data-h]');
+    setTimeout(function () { hodin.focus(); }, 280);
+
+    telo.querySelector('[data-ok]').addEventListener('click', function () {
+      var minut = minutyZPole(hodin);
+      if (!minut) return;
+      var denPole = telo.querySelector('[data-d]');
+      var kdy = denPole.value || D.den(D.dnes());
+      if (D.zDne(kdy) > D.dnes()) { odmitni(denPole, 'Zítřek se ještě nestal'); return; }
+      D.pridejZaznam(cil.zakazka, minut, cil.kategorie,
+                     telo.querySelector('[data-t]').value.trim(), kdy);
+      A().zavriPlochu();
+      Z.cvak('cedule');
+      A().rekni('Zapsáno ' + D.hodiny(minut) + ' h');
+    });
+  }
 
   // ============================================================
   // PANEL
@@ -189,7 +315,53 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     else if (el.textContent !== text) el.textContent = text;
   }
 
+  /** Rychlý zápis. Jedno pole, žádné tlačítko: hotovo je, když prst opustí
+      pole, tedy klávesou hotovo nebo ťuknutím vedle. Prázdné pole není
+      chyba, jen se nic nestalo. */
+  function zapisRychle(el) {
+    var pole = el.querySelector('[data-pole="hodiny"]');
+    if (!pole || !String(pole.value).trim()) return;
+    var minut = minutyZPole(pole);
+    if (!minut) return;
+    var c = cilZapisu();
+    D.pridejZaznam(c.zakazka, minut, c.kategorie, '', D.den(D.dnes()));
+    pole.value = '';
+    Z.cvak('cedule');
+    A().rekni('Zapsáno ' + D.hodiny(minut) + ' h, ' + popisCile(c));
+  }
+
   O.panel = {
+    sestav: function (el) {
+      // Ťuknutí na cíl nesmí zápis odpálit dřív, než se cíl změní: pole
+      // ztratí prst dřív, než ho popisek dostane, a hodiny by spadly
+      // na předchozí zakázku. Číslo zůstane v poli a zapíše se pak.
+      var menimCil = false;
+      el.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('[data-akce="naco"]')) menimCil = true;
+      });
+
+      el.addEventListener('change', function (e) {
+        if (!e.target.closest('[data-pole="hodiny"]')) return;
+        if (menimCil) { menimCil = false; return; }
+        zapisRychle(el);
+      });
+
+      // Enter pole opustí, zápis pak obstará change. Dvě cesty ke stejnému
+      // konci, ne dva zápisy.
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target.closest('[data-pole="hodiny"]')) {
+          e.preventDefault();
+          e.target.blur();
+        }
+      });
+
+      el.addEventListener('click', function (e) {
+        if (!e.target.closest('[data-akce="naco"]')) return;
+        menimCil = false;
+        vyberCil(el);
+      });
+    },
+
     kresli: function (el) {
       var d0 = D.dnes();
       var pen = D.penize();
@@ -215,13 +387,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         else pruh.removeAttribute('data-go');
       }
 
-      // Dnešek. Běžící stopky, sliby na dnes a čekající hromádka.
-      var s = D.db.stopky;
+      // Rychlý zápis. Pod polem stojí dnešní součet, protože otázka před
+      // zápisem zní, jestli už jsem to dneska zapsal.
+      var minutDnes = D.minutyDne(d0);
+      pis(el, 'zapisKam', popisCile(cilZapisu()));
+      pis(el, 'zapisStav', minutDnes
+        ? 'Dnes zapsáno ' + D.hodiny(minutDnes) + ' h'
+        : 'Dnes zatím nic');
+
+      // Dnešek. Sliby na dnes a čekající hromádka.
       var kod = '';
-      if (s.bezi) {
-        kod += radek('Měřím, ' + esc(copopis(s)), '<span data-p="beh">00:00:00</span>',
-                     ' data-go="stopky"');
-      }
       D.dnesek().forEach(function (u) {
         kod += radek(esc(u.text), '<span class="muted">' + esc(u.hodnota) + '</span>');
       });
@@ -231,14 +406,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
                      ' data-go="hromadka"');
       }
       slozeni(p(el, 'dnesek'), kod || prazdno('Dnes nic nečeká',
-        'Spusť stopky, nebo si založ zakázku. Prázdno tady znamená uklizeno.'));
-    },
-
-    tik: function (el) {
-      var beh = p(el, 'beh');
-      if (beh && D.db.stopky.bezi) {
-        beh.textContent = D.trvani(Date.now() - D.db.stopky.od);
-      }
+        'Žádný slib na dnešek ani nezařazený zápis. Prázdno tady znamená uklizeno.'));
     }
   };
 
@@ -338,7 +506,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
             return radek('Posun fáze', esc(x.text));
           }).join('')
         : prazdno(minut ? 'Klidný týden' : 'Za tenhle týden nic',
-                  'Žádný posun fáze. Změřený čas je výš ve sloupečcích.'));
+                  'Žádný posun fáze. Zapsaný čas je výš ve sloupečcích.'));
     }
   };
 
@@ -378,7 +546,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // i tady leží na stole. Ponk je zavržené jméno appky z 01-koncept.md,
       // ne slovo, kterému má rozumět někdo mimo dílnu.
       slozeni(p(el, 'seznam'), kod || prazdno('Na stole nic neleží',
-        'Založ první zakázku. Bez ní se nedá měřit čas ani nic vyfakturovat.'));
+        'Založ první zakázku. Bez ní se nedá zapsat čas ani nic vyfakturovat.'));
 
       var archiv = D.archiv();
       var zasuvka = p(el, 'zasuvka');
@@ -495,17 +663,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
-  function meritZakazku() {
+  /** Hodiny na tuhle zakázku. Dřív se odsud spouštěly stopky, ty jsou
+      pryč. Cíl se tady nevybírá, je daný tím, na co se dívám. */
+  function zapisNaZakazku() {
     var z = zakazkaVDetailu();
     if (!z) return;
-    // Běžící měření se nezahazuje, zapíše se. Jinak by se ztratil úsek,
-    // který jsem opravdu odpracoval.
-    var min = D.db.stopky.bezi ? D.stopStopek() : 0;
-    D.startStopek(z.id, 'zakázka', '');
-    Z.cvak('mechanika');
-    A().rekni(min ? 'Zapsáno ' + D.hodiny(min) + ' h, měřím ' + z.cislo
-                  : 'Měřím ' + z.cislo);
-    A().jdi('stopky');
+    formularHodin({ zakazka: z.id, kategorie: 'zakázka' },
+                  z.cislo + ' ' + (D.jmenoKlienta(z.klient) || z.nazev));
   }
 
   function smazZakazku() {
@@ -518,7 +682,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Záznamy času se nemažou, jen se odvážou. Odpracovaná hodina se
       // stala, i když zakázka zmizela, a musí zůstat ve výkazu.
       d.zaznamy.forEach(function (c) { if (c.zakazka === id) c.zakazka = null; });
-      if (d.stopky.zakazka === id) d.stopky.zakazka = null;
     });
     Z.cvak('mechanika');
     A().rekni('Zakázka ' + popis + ' smazána');
@@ -540,10 +703,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       el.addEventListener('click', function (e) {
         var b = e.target.closest('[data-akce]');
         if (!b) return;
-        if (b.dataset.akce === 'faze') plochaFazi();
-        if (b.dataset.akce === 'checklist') plochaSeznamu();
-        if (b.dataset.akce === 'mer') meritZakazku();
-        if (b.dataset.akce === 'smaz') smazZakazku();
+        var akce = b.dataset.akce;
+        if (akce === 'faze') plochaFazi();
+        if (akce === 'checklist') plochaSeznamu();
+        if (akce === 'hodiny') zapisNaZakazku();
+        if (akce === 'smaz') smazZakazku();
       });
     },
 
@@ -649,6 +813,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
 
     el.querySelectorAll('[data-pole]').forEach(function (x) { x.value = ''; });
+    // Nová zakázka je to, na čem se bude dělat, takže se rovnou stane
+    // cílem zápisu. Jinak by první hodiny šly na tu předchozí.
+    rucniCil = { zakazka: id, kategorie: 'zakázka' };
     Z.cvak('cedule');
     A().rekni('Zakázka ' + D.zakazka(id).cislo + ' založena');
     A().jdi('zakazka', id);
@@ -700,88 +867,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   };
 
   // ============================================================
-  // STOPKY
-  // Vteřinovka jede plynule, protože ji táhne mechanika. Minutovka
-  // v podciferníku cvakne o dílek. Dvě měřítka, dvě chování.
-  // ============================================================
-
-  function zivyCifernik(el) {
-    var s = D.db.stopky;
-    var ms = s.bezi ? Date.now() - s.od : 0;
-    var z = s.zakazka ? D.zakazka(s.zakazka) : null;
-    var sazba = D.db.nastaveni.sazba;
-
-    pis(el, 'kdo', s.bezi ? copopis(s) : 'Nic neběží');
-    pis(el, 'cas', D.trvani(ms));
-    P.rucicka(p(el, 'rucicka'), Math.floor(ms / 1000) * 6, s.bezi);
-    P.rucicka(p(el, 'minutovka'), Math.floor(ms / 60000) % 60 * 6, false);
-
-    var pod;
-    if (!s.bezi) {
-      pod = D.zive().length
-        ? 'Stiskni Start a vyber, na čem měříš.'
-        : 'Zatím žádná zakázka. Čas se dá měřit i na režii.';
-    } else if (!placenaKategorie(s.kategorie)) {
-      pod = 'Neplacený čas, ' + D.hodiny(ms / 60000) + ' hodiny';
-    } else if (z && z.odhad) {
-      pod = cislo(ms / 3600000 * sazba) + ' Kč, ' +
-        D.hodiny(D.minutyZakazky(z.id) + ms / 60000) + ' z ' + z.odhad + ' hodin v odhadu';
-    } else {
-      pod = cislo(ms / 3600000 * sazba) + ' Kč při ' + cislo(sazba) + ' Kč za hodinu';
-    }
-    pis(el, 'pod', pod);
-
-    pis(el, 'spinac', s.bezi ? 'Stop' : 'Start');
-    var prepni = p(el, 'prepni');
-    if (prepni) prepni.hidden = !s.bezi;
-  }
-
-  function spustStopky(nadpis) {
-    A().vyber(nadpis, coMerit(), function (v) {
-      var min = D.db.stopky.bezi ? D.stopStopek() : 0;
-      D.startStopek(v.zakazka, v.kategorie, '');
-      Z.cvak('mechanika');
-      A().rekni(min ? 'Zapsáno ' + D.hodiny(min) + ' h, měřím dál' : 'Měřím');
-    });
-  }
-
-  O.stopky = {
-    sestav: function (el) {
-      el.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-akce]');
-        if (!b) return;
-        var akce = b.dataset.akce;
-        if (akce === 'spinac') {
-          if (!D.db.stopky.bezi) { spustStopky('Na čem měřím'); return; }
-          var min = D.stopStopek();
-          Z.cvak('mechanika');
-          A().rekni(min ? 'Zapsáno ' + D.hodiny(min) + ' h'
-                        : 'Míň než minuta, nezapisuje se');
-          return;
-        }
-        if (akce === 'prepni') { spustStopky('Přepnout na'); return; }
-        if (akce === 'kategorie') {
-          if (!D.db.stopky.bezi) { A().rekni('Nic neběží'); return; }
-          A().vyber('Kategorie času', D.KATEGORIE.map(function (k) {
-            return { nadpis: velke(k), pod: placenaKategorie(k) ? 'jde na fakturu' : 'režie',
-                     kategorie: k };
-          }), function (v) {
-            D.zmen(function (d) { d.stopky.kategorie = v.kategorie; });
-            Z.cvak('kov');
-          });
-        }
-      });
-    },
-
-    kresli: zivyCifernik,
-    tik: zivyCifernik
-  };
-
-  // ============================================================
   // VÝKAZ
-  // Rozpis odpracovaného času za měsíc. Hodiny, které se nezměřily
-  // stopkami, se dopisují ručně: po prvním zapomenutém startu by výkaz
-  // přestal sedět a appka by přestala mít cenu.
+  // Zápis hodin a rozpis za měsíc. Zápis je nahoře, protože je to úkon,
+  // kvůli kterému se sem chodí; rozpis pod ním je kontrola, že to sedí.
   // ============================================================
 
   var mesicPosun = 0;
@@ -791,33 +879,34 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return new Date(d0.getFullYear(), d0.getMonth() + mesicPosun, 1);
   }
 
-  function formularHodin(v) {
-    var telo = A().plachta('Dopsat hodiny',
-      '<div class="pair"><span class="lbl">Kolik hodin</span>' +
-      '<input class="psaci tab" data-h inputmode="decimal" placeholder="1,5"></div>' +
-      '<div class="pair mt3"><span class="lbl">Kdy</span>' +
-      '<input class="psaci" type="date" data-d value="' + D.den(D.dnes()) + '"></div>' +
-      '<div class="pair mt3"><span class="lbl">Na čem, ' + esc(v.nadpis) + '</span>' +
-      '<input class="psaci" data-t placeholder="Krátká poznámka"></div>' +
-      '<div class="center mt4"><button class="pill solid" data-ok>Zapsat</button></div>');
-    if (!telo) return;
+  function mesicuOd(datum) {
+    var d0 = D.dnes();
+    return (datum.getFullYear() - d0.getFullYear()) * 12 + (datum.getMonth() - d0.getMonth());
+  }
 
-    var hodin = telo.querySelector('[data-h]');
-    setTimeout(function () { hodin.focus(); }, 280);
+  function zapisZVykazu(el) {
+    var pole = el.querySelector('[data-pole="hodiny"]');
+    var denPole = el.querySelector('[data-pole="den"]');
+    if (!pole) return;
+    var minut = minutyZPole(pole);
+    if (!minut) return;
 
-    telo.querySelector('[data-ok]').addEventListener('click', function () {
-      // Hodiny se píšou desetinnou čárkou, protože tak je má člověk
-      // v hlavě. Tečka projde taky, ať se nemusí přemýšlet.
-      var h = parseFloat(String(hodin.value).replace(',', '.'));
-      if (!(h > 0)) { odmitni(hodin, 'Napiš, kolik hodin'); return; }
-      var minut = Math.round(h * 60);
-      D.pridejZaznam(v.zakazka, minut, v.kategorie,
-                     telo.querySelector('[data-t]').value.trim(),
-                     telo.querySelector('[data-d]').value || D.den(D.dnes()));
-      A().zavriPlochu();
-      Z.cvak('cedule');
-      A().rekni('Zapsáno ' + D.hodiny(minut) + ' h');
-    });
+    var denZapisu = (denPole && denPole.value) || D.den(D.dnes());
+    if (D.zDne(denZapisu) > D.dnes()) {
+      odmitni(denPole, 'Zítřek se ještě nestal');
+      return;
+    }
+
+    // Zápis do jiného měsíce, než který je na obrazovce, by se ztratil
+    // pod rukama. Výkaz proto přeskočí na měsíc, do kterého hodiny padly.
+    mesicPosun = Math.min(0, mesicuOd(D.zDne(denZapisu)));
+
+    var c = cilZapisu();
+    D.pridejZaznam(c.zakazka, minut, c.kategorie, '', denZapisu);
+    pole.value = '';
+    pole.blur();
+    Z.cvak('cedule');
+    A().rekni('Zapsáno ' + D.hodiny(minut) + ' h, ' + popisCile(c));
   }
 
   O.vykaz = {
@@ -837,8 +926,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           P.najezd(el);
           return;
         }
-        if (akce === 'dopsat') {
-          A().vyber('Na co dopisuji', coMerit(), formularHodin);
+        if (akce === 'druh') { prehodDruh(); return; }
+        if (akce === 'naco') { vyberCil(el); return; }
+        if (akce === 'zapis') { zapisZVykazu(el); return; }
+      });
+
+      // Enter z klávesnice zapisuje. Cesta prstem k tlačítku je zbytečná,
+      // když je klávesnice pod ním.
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target.closest('[data-pole="hodiny"]')) {
+          e.preventDefault();
+          zapisZVykazu(el);
         }
       });
     },
@@ -856,22 +954,32 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'rezie', D.hodiny(vse - placene));
       pis(el, 'koruny', cislo(placene / 60 * D.db.nastaveni.sazba));
 
-      var zaznamy = D.db.zaznamy.filter(function (c) {
-        return D.stejnyMesic(D.zDne(c.den), m);
+      // Zápis. Cíl je předvyplněný, den taky, takže zbývá napsat číslo.
+      var c = cilZapisu();
+      pis(el, 'druh', c.kategorie === 'zakázka' ? 'Zakázka' : velke(c.kategorie));
+      pis(el, 'cil', cilDlouze(c));
+      var denPole = el.querySelector('[data-pole="den"]');
+      if (denPole && denPole !== document.activeElement && !denPole.value) {
+        denPole.value = D.den(D.dnes());
+      }
+
+      var zaznamy = D.db.zaznamy.filter(function (x) {
+        return D.stejnyMesic(D.zDne(x.den), m);
       }).sort(function (a, b) {
         if (a.den === b.den) return (b.zacatek || 0) - (a.zacatek || 0);
         return a.den < b.den ? 1 : -1;
       });
 
       slozeni(p(el, 'rozpis'), zaznamy.length
-        ? zaznamy.map(function (c) {
-            var z = c.zakazka ? D.zakazka(c.zakazka) : null;
-            var text = D.datumKratce(c.den) + ' ' +
-              (z ? D.jmenoKlienta(z.klient) : velke(c.kategorie));
-            if (z && !c.fakturovatelne) text += ', ' + c.kategorie;
-            return radek(esc(text), D.hodiny(c.minuty));
+        ? zaznamy.map(function (x) {
+            var z = x.zakazka ? D.zakazka(x.zakazka) : null;
+            var text = D.datumKratce(x.den) + ' ' +
+              (z ? D.jmenoKlienta(z.klient) : velke(x.kategorie));
+            if (z && !x.fakturovatelne) text += ', ' + x.kategorie;
+            return radek(esc(text), D.hodiny(x.minuty));
           }).join('')
-        : prazdno('Za tenhle měsíc nic', 'Spusť stopky, nebo hodiny dopiš ručně.'));
+        : prazdno('Za tenhle měsíc nic',
+                  'Hodiny se zapisují nahoře, nejlíp večer toho dne, kdy vznikly.'));
     }
   };
 })();
