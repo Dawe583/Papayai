@@ -110,6 +110,7 @@ Dokud běží stopky, prstenec medailonu se pomalu otáčí.
 | [docs/02-moduly.md](docs/02-moduly.md) | Detailní rozpis: co která obrazovka umí, funkce po funkci |
 | [docs/03-design.md](docs/03-design.md) | Design systém: vzduch, černobílá hloubka, materiály, pohyb, přístupnost |
 | [docs/04-plan.md](docs/04-plan.md) | Technické řešení, fáze, rozsah MVP, co appka dělat nebude |
+| [docs/08-cim-nahradit-cas.md](docs/08-cim-nahradit-cas.md) | Čím nahradit modul Čas: co na hodinách visí, prověřené nápady, návrh Výhledu |
 | [ios/README.md](ios/README.md) | Základ balíčku EtalonUI ve SwiftUI |
 
 ## Jak se to skládá
