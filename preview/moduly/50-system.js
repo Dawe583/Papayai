@@ -1,0 +1,782 @@
+/* ============================================================
+   Etalon, rám kolem modulů.
+
+   Čtyři obrazovky, které nejsou modul, ale to, v čem moduly sedí:
+
+     nabidka     rozcestník po modulech a jejich zapínání
+     nastaveni   páčky a hodnoty, které se uloží a projeví
+     uvod        první spuštění, gesto medailonu a sazba
+     data        záloha, export, import a vyčištění
+
+   Rejstřík sem nepatří. Ten skládá build.py ze seznamu obrazovek,
+   takže by modul opisoval něco, co už jinde stojí.
+
+   Tři pravidla, na kterých tenhle soubor stojí:
+
+   1. Nastavení se ukládá v okamžiku přehození, ne tlačítkem Uložit.
+      Páčka drží polohu sama. Kdyby se ukládala zvlášť, měl by přístroj
+      dvě pravdy: jednu na obrazovce a druhou uvnitř.
+   2. Co appka nabídne, to musí umět udělat. Vypnutý modul zmizí
+      z nabídky, ale lišta má pořád čtyři sloty, takže se poslední
+      zapnutý modul vypnout nedá.
+   3. Data jsou moje. Export je jeden soubor ven, import jeden soubor
+      zpátky, a cizí soubor se odmítne celý. Půlka dat je horší než
+      žádná, protože se pozná až za týden.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+window.Etalon.obrazovky = window.Etalon.obrazovky || {};
+
+(function () {
+  'use strict';
+
+  var D = window.Etalon.data;
+  var O = window.Etalon.obrazovky;
+
+  // Pohyb a zvuk jsou volitelné vrstvy. Bez nich musí úkon dopadnout
+  // stejně, jen tiše a bez dojezdu.
+  var P = window.Etalon.pohyb || {
+    zamitni: function () {}, svetlo: function () {}, povolNaklon: function () {}
+  };
+  var Z = window.Etalon.zvuk || { cvak: function () {}, nastavZvuk: function () {} };
+
+  // Rám se skládá až za moduly, takže se na něj sahá až za běhu.
+  function A() { return window.Etalon.app || null; }
+  function rekni(text) { var a = A(); if (a) a.rekni(text); }
+
+  // ============================================================
+  // NÁŘADÍ
+  // ============================================================
+
+  function p(el, klic) { return el ? el.querySelector('[data-p="' + klic + '"]') : null; }
+
+  function pis(el, klic, text) {
+    var x = p(el, klic);
+    if (x && x.textContent !== text) x.textContent = text;
+    return x;
+  }
+
+  function ukaz(el, klic, stav) {
+    var x = p(el, klic);
+    if (x) x.hidden = !stav;
+    return x;
+  }
+
+  /** Zapíše obsah, jen když se opravdu změnil. Kresli běží při každé změně
+      dat, takže přepis DOM naslepo by zahodil stisk, který je zrovna pod
+      prstem, a rozepsanou hodnotu v poli. */
+  function slozeni(el, kod) {
+    if (!el || el.dataset.slozeno === kod) return el;
+    el.innerHTML = kod;
+    el.dataset.slozeno = kod;
+    return el;
+  }
+
+  /** Jména klientů i obsah zálohy píše člověk, takže se do značek
+      nesmí dostat syrové. */
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /** Počet česky. Jedna zakázka, dvě zakázky, pět zakázek. */
+  function kusy(n, jeden, dva, pet) {
+    if (n === 1) return n + ' ' + jeden;
+    if (n >= 2 && n <= 4) return n + ' ' + dva;
+    return n + ' ' + pet;
+  }
+
+  function prazdno(nadpis, veta) {
+    return '<div class="prazdno"><b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+  }
+
+  /** Číslo z pole. Bere se tabulkový zápis s mezerami v tisících, protože
+      appka ho tak sama vypisuje a člověk ho po ní opravuje. */
+  function cisloZPole(pole) {
+    if (!pole) return NaN;
+    var syrove = String(pole.value).replace(/[\s\u00a0]/g, '').replace(',', '.');
+    if (!syrove) return NaN;
+    var n = Number(syrove);
+    return isFinite(n) ? n : NaN;
+  }
+
+  /** Zapíše hodnotu do pole, ale ne pod rukou. Kresli běží i uprostřed
+      psaní, a přepsat rozepsané číslo je horší než ho chvíli neformátovat. */
+  function doPole(el, klic, text) {
+    var pole = el.querySelector('[data-pole="' + klic + '"]');
+    if (!pole || document.activeElement === pole) return;
+    if (pole.value !== text) pole.value = text;
+  }
+
+  function datumSRokem(s) {
+    if (!s) return '';
+    return D.datum(s) + ' ' + D.zDne(s).getFullYear();
+  }
+
+  // ============================================================
+  // MODULY
+  //
+  // Jeden zdroj pravdy pro nabídku i pro šuplík v nastavení. Obojí se ptá
+  // na totéž: co je zapnuté, kolik toho kde čeká a co drží lišta.
+  // ============================================================
+
+  function zapnuty(m) { return D.db.nastaveni.vypnute.indexOf(m.jm) < 0; }
+
+  function zapnuteModuly() { return D.MODULY.filter(zapnuty); }
+
+  function modulPodle(kam) {
+    return D.MODULY.filter(function (m) { return m.kam === kam; })[0] || null;
+  }
+
+  /** Kolik věcí v modulu čeká. Čeká se rozumí kus práce, který na mě kouká,
+      ne kolik toho modul obsahuje: kartotéka má pět klientů, ale žádný
+      z nich nic nechce. Nula se v nabídce nekreslí. */
+  function ceka(kam) {
+    var d = D.db;
+    if (kam === 'zakazky') return D.zive().length;
+    if (kam === 'stopky') return d.stopky.bezi ? 1 : 0;
+    if (kam === 'kasa') {
+      return d.platby.filter(function (x) { return x.vystaveno && !x.zaplaceno; }).length;
+    }
+    if (kam === 'hromadka') return D.nezarazene().length;
+    if (kam === 'nabidky') {
+      return d.nabidky.filter(function (n) { return n.stav === 'odeslaná'; }).length;
+    }
+    if (kam === 'sliby') {
+      return d.sliby.filter(function (s) {
+        return !s.splneno && s.termin && D.zDne(s.termin) <= D.dnes();
+      }).length;
+    }
+    return 0;
+  }
+
+  /** Obsazení lišty tak, jak ho vidí rám. Vypnutý modul ze slotu vypadne
+      a nahradí ho první zapnutý, aby zůstaly čtyři. Šuplík v nastavení
+      musí ukazovat totéž co lišta, jinak si přeobsazení nesedne. */
+  function slotyPole() {
+    var n = D.db.nastaveni;
+    var zap = zapnuteModuly();
+    if (!zap.length) return (n.sloty || []).slice(0, 4);
+    var sloty = (n.sloty || []).slice(0, 4).map(function (kam) {
+      var m = modulPodle(kam);
+      return (m && zapnuty(m)) ? kam : zap[0].kam;
+    });
+    while (sloty.length < 4) sloty.push(zap[sloty.length % zap.length].kam);
+    return sloty;
+  }
+
+  var POPIS_SLOTU = ['První zleva', 'Druhý', 'Třetí', 'Čtvrtý'];
+
+  /** Zapnutí a vypnutí modulu. Poslední zapnutý se vypnout nedá: lišta má
+      vždycky čtyři sloty a prázdná nabídka by byla slepá ulička. */
+  function prepniModul(jm, prvek) {
+    var zap = zapnuteModuly();
+    var vypina = zap.some(function (m) { return m.jm === jm; });
+    if (vypina && zap.length <= 1) {
+      P.zamitni(prvek);
+      Z.cvak('chyba');
+      rekni('Aspoň jeden modul musí zůstat');
+      return;
+    }
+    D.prepniModul(jm);
+    Z.cvak('kov');
+  }
+
+  // ============================================================
+  // NABÍDKA
+  //
+  // Ryté značky ve dvou sloupcích. Nic tu nevystupuje, protože nabídka
+  // není hromada tlačítek, ale popis desky: tady je co.
+  //
+  // Podržení značky přepne do úpravy. Je to stav ruky, ne stav přístroje,
+  // takže odchodem z nabídky končí a nikde se neukládá.
+  // ============================================================
+
+  var upravy = false;
+
+  // Jak dlouho se drží, než se nabídka přepne do úpravy. Stejných 420 ms
+  // jako u medailonu, aby mělo držení v celé appce jednu délku.
+  var DRZENI = 420;
+
+  function znackaModulu(m, edit) {
+    var vyp = !zapnuty(m);
+    var pocet = edit ? 0 : ceka(m.kam);
+    var atr = edit
+      ? ' data-akce="prepni" data-jm="' + esc(m.jm) + '"' +
+        ' role="switch" aria-checked="' + (vyp ? 'false' : 'true') + '"'
+      : ' data-go="' + esc(m.kam) + '"';
+    return '<button class="mod' + (vyp ? ' vyp' : '') + '"' + atr + '>' +
+      '<span class="ico">' +
+      '<svg width="20" height="20" viewBox="0 0 24 24">' + m.ico + '</svg>' +
+      (pocet ? '<i class="wait">' + (pocet > 99 ? '99+' : pocet) + '</i>' : '') +
+      (edit ? '<i class="stav">' + (vyp ? 'O' : 'I') + '</i>' : '') +
+      '</span>' +
+      '<span class="lbl">' + esc(m.jm) + '</span></button>';
+  }
+
+  function kresliNabidku(el) {
+    var zap = zapnuteModuly();
+    // Bez jediného zapnutého modulu se nabídka otevře rovnou v úpravě.
+    // Jinak by na desce nebylo nic, čeho se chytit, a cesta zpátky
+    // by vedla jen přes vymazání dat.
+    var edit = upravy || !zap.length;
+    var videt = edit ? D.MODULY : zap;
+
+    pis(el, 'rezim', edit ? 'Úprava nabídky' : 'Nabídka');
+    slozeni(p(el, 'mods'), videt.map(function (m) {
+      return znackaModulu(m, edit);
+    }).join(''));
+
+    ukaz(el, 'prazdno', !zap.length);
+    ukaz(el, 'napoveda', edit);
+    ukaz(el, 'hotovo', edit);
+  }
+
+  function konecUprav(el) {
+    if (!upravy) return;
+    upravy = false;
+    var a = A();
+    if (a && a.aktualni === 'nabidka') kresliNabidku(el);
+  }
+
+  O.nabidka = {
+    sestav: function (el) {
+      var mrizka = p(el, 'mods');
+      var casovac = null;
+      var drzeno = false;
+      var x0 = 0, y0 = 0;
+
+      function pust() { clearTimeout(casovac); }
+
+      if (mrizka) {
+        mrizka.addEventListener('pointerdown', function (e) {
+          // Nový stisk vždycky zruší minulé podržení. Když se mřížka
+          // překreslila ještě pod prstem, kliknutí za podržením nemusí
+          // vůbec přijít a příznak by jinak zůstal viset a snědl by
+          // první opravdové ťuknutí.
+          drzeno = false;
+          pust();
+          if (!e.target.closest('.mod') || upravy) return;
+          x0 = e.clientX;
+          y0 = e.clientY;
+          casovac = setTimeout(function () {
+            drzeno = true;
+            upravy = true;
+            Z.cvak('mechanika');
+            kresliNabidku(el);
+          }, DRZENI);
+        });
+
+        // Rolování prstem po nabídce není podržení. Deset bodů je práh,
+        // pod kterým se ruka jen chvěje.
+        mrizka.addEventListener('pointermove', function (e) {
+          if (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10) pust();
+        });
+        mrizka.addEventListener('pointerup', pust);
+        mrizka.addEventListener('pointercancel', pust);
+
+        // Podržení končí puštěním, a to prohlížeč pošle ještě jako kliknutí.
+        // Kdyby prošlo dál, otevřelo by modul, který se právě vypínal.
+        mrizka.addEventListener('click', function (e) {
+          if (!drzeno) return;
+          drzeno = false;
+          e.preventDefault();
+          e.stopPropagation();
+        }, true);
+
+        // Podržení na dotykovém displeji jinak vyvolá systémovou nabídku.
+        mrizka.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      }
+
+      // Úprava končí, jakmile prst sáhne jinam než na značku. Chová se to
+      // jako víko, které spadne, když ho člověk pustí a jde dělat něco
+      // jiného. Odchyt je v zachytávací fázi, tedy dřív, než rám odejde
+      // na jinou obrazovku.
+      document.addEventListener('click', function (e) {
+        // Kliknutí, které vzniklo z podržení, se nepočítá: úprava zrovna
+        // začala a hned by zase skončila.
+        if (!upravy || drzeno || e.target.closest('.mod')) return;
+        konecUprav(el);
+      }, true);
+
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-akce]');
+        if (!b) return;
+        if (b.dataset.akce === 'prepni') { prepniModul(b.dataset.jm, b); return; }
+        if (b.dataset.akce === 'hotovo') { Z.cvak('guma'); konecUprav(el); }
+      });
+    },
+
+    kresli: kresliNabidku
+  };
+
+  // ============================================================
+  // NASTAVENÍ
+  //
+  // Páčky, které se opravdu projeví. Každá cvakne kovem, protože to je
+  // jediná věc v appce, která se fyzicky přehazuje.
+  //
+  // Skin drží jediná páčka. Dokud se jí nesáhne, jde podle systému a stojí
+  // to v popisku vedle ní. Přehození polohu zamkne ručně, ťuknutí na popisek
+  // ji vrátí pod systém. Dvě páčky na jednu věc by znamenaly, že se jedna
+  // z nich musí přebíjet, a to na panelu přístroje nedává smysl.
+  // ============================================================
+
+  function skinNoci() { return document.body.classList.contains('skin-noc'); }
+
+  function stavPacky(klic) {
+    var n = D.db.nastaveni;
+    if (klic === 'auto') return n.skin !== 'skin-den' && n.skin !== 'skin-noc';
+    if (klic === 'tma') return skinNoci();
+    if (klic === 'svetlo') return n.svetlo !== false;
+    return n[klic] === true;
+  }
+
+  /** Zpátky pod systém. Chodí se sem ťuknutím na popisek páčky skinu,
+      tedy tam, kde je i napsáno, že přístroj systém zrovna sleduje. */
+  function skinPodleSystemu() {
+    if (stavPacky('auto')) { rekni('Skin už jde podle systému'); return; }
+    D.nastav('skin', 'auto');
+    var a = A();
+    if (a) a.nastavRezimy();
+    Z.cvak('kov');
+    rekni('Skin podle systému');
+  }
+
+  function prehodPacku(b) {
+    var klic = b.dataset.klic;
+    var byl = stavPacky(klic);
+    var a = A();
+
+    if (klic === 'tma') {
+      // Ruční poloha zamkne skin. Že se tím opustilo sledování systému,
+      // se musí říct, jinak by se cesta zpátky hledala v systému.
+      var slo = stavPacky('auto');
+      if (a) a.skin(byl ? 'skin-den' : 'skin-noc');
+      if (slo) rekni('Skin ručně, popiskem zpátky pod systém');
+    } else if (klic === 'svetlo') {
+      D.nastav('svetlo', !byl);
+      // iOS se na náklon ptá a odpoví jen na dotaz z doteku, takže
+      // povolení může přijít jedině odsud, z přehození páčky.
+      if (byl) P.svetlo(false); else P.povolNaklon();
+    } else if (klic === 'zvuk') {
+      D.nastav('zvuk', !byl);
+      // Nejdřív se zvuk pustí, teprve pak cvakne. Kdyby to bylo obráceně,
+      // páčka, která zvuk zapíná, by jako jediná zůstala němá.
+      Z.nastavZvuk(!byl);
+    } else if (klic === 'plochy') {
+      D.nastav('plochy', !byl);
+      if (a) a.nastavRezimy();
+    } else {
+      D.nastav(klic, !byl);
+      if (klic === 'mikrofon' && !byl) rekni('Na mikrofon se appka zeptá při prvním zápisu');
+      if (klic === 'zamek') rekni(byl ? 'Zámek vypnutý' : 'Zamkne se při dalším otevření');
+    }
+
+    Z.cvak('kov');
+  }
+
+  // Meze hodnot. Nejsou to formality: sazba nula udělá z celé Kasy nuly
+  // a strop nula by hlásil přetažení pořád.
+  var POLE = {
+    sazba: { min: 1, max: 1000000 },
+    rezerva: { min: 0, max: 90 },
+    limitDPH: { min: 1, max: 100000000 },
+    tydenniStrop: { min: 1, max: 120 }
+  };
+
+  function ulozHodnotu(el, pole) {
+    var klic = pole.dataset.pole;
+    var mez = POLE[klic];
+    if (!mez) return;
+    var n = cisloZPole(pole);
+    if (!(n >= mez.min && n <= mez.max)) {
+      // Zamítnutí, ne tichá oprava. Přístroj musí říct, že hodnotu nevzal.
+      P.zamitni(pole);
+      Z.cvak('chyba');
+      pole.value = '';
+      kresliNastaveni(el);
+      return;
+    }
+    D.nastav(klic, Math.round(n));
+    Z.cvak('tik');
+  }
+
+  function radkyModulu() {
+    return D.MODULY.map(function (m) {
+      var on = zapnuty(m);
+      return '<div class="row packa"><span class="k">' + esc(m.jm) + '</span>' +
+        '<button class="lever' + (on ? ' on' : '') + '" role="switch"' +
+        ' aria-checked="' + (on ? 'true' : 'false') + '"' +
+        ' data-akce="modul" data-jm="' + esc(m.jm) + '"' +
+        ' aria-label="Modul ' + esc(m.jm) + '"></button></div>';
+    }).join('');
+  }
+
+  function radkySlotu() {
+    return slotyPole().map(function (kam, i) {
+      var m = modulPodle(kam);
+      return '<div class="row" data-akce="slot" data-i="' + i + '">' +
+        '<span class="k">' + esc(POPIS_SLOTU[i]) + '</span>' +
+        '<span class="v">' + esc(m ? m.jm : kam) + '</span></div>';
+    }).join('');
+  }
+
+  /** Přeobsazení slotu. Modul smí být v liště jen jednou, takže když už
+      někde sedí, sloty se prohodí. Chová se to jako dvě karty přendané
+      mezi zdířkami, ne jako kopie. */
+  function obsadSlot(i) {
+    var a = A();
+    var zap = zapnuteModuly();
+    if (!a || !zap.length) return;
+    var ted = slotyPole();
+    a.vyber(POPIS_SLOTU[i], zap.map(function (m) {
+      var kde = ted.indexOf(m.kam);
+      return {
+        nadpis: esc(m.jm),
+        pod: kde >= 0 ? 'teď ' + POPIS_SLOTU[kde].toLowerCase() : 'zatím mimo lištu',
+        kam: m.kam
+      };
+    }), function (v) {
+      D.zmen(function (d) {
+        var sloty = ted.slice();
+        var kde = sloty.indexOf(v.kam);
+        if (kde >= 0 && kde !== i) sloty[kde] = sloty[i];
+        sloty[i] = v.kam;
+        d.nastaveni.sloty = sloty;
+      });
+      Z.cvak('kov');
+    });
+  }
+
+  function kresliNastaveni(el) {
+    var n = D.db.nastaveni;
+
+    el.querySelectorAll('[data-akce="packa"]').forEach(function (b) {
+      var on = stavPacky(b.dataset.klic);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    // Odkud se skin bere, drží popisek. Hloubka ani poloha páčky to samy
+    // neunesou: obojí říká jen tma nebo světlo, ne kdo o tom rozhoduje.
+    pis(el, 'skinPopis', stavPacky('auto') ? 'podle systému' : 'ručně');
+
+    doPole(el, 'sazba', D.cislo(n.sazba));
+    doPole(el, 'rezerva', D.cislo(n.rezerva));
+    doPole(el, 'limitDPH', D.cislo(n.limitDPH));
+    doPole(el, 'tydenniStrop', D.cislo(n.tydenniStrop));
+
+    // Zavřená zásuvka nese to hlavní, co je uvnitř. Sazba je nejdůležitější
+    // číslo v celé appce, tak nemá smysl ji schovávat celou.
+    pis(el, 'sazbyPopis', 'Sazby, ' + D.cislo(n.sazba) + ' Kč za hodinu');
+    var zap = zapnuteModuly().length;
+    pis(el, 'modulyPopis', 'Moduly a lišta, ' + zap + ' z ' + D.MODULY.length + ' zapnutých');
+    slozeni(p(el, 'moduly'), radkyModulu());
+    slozeni(p(el, 'sloty'), radkySlotu());
+
+    var pocet = D.db.zakazky.length;
+    pis(el, 'dataPod', pocet ? kusy(pocet, 'zakázka', 'zakázky', 'zakázek') : 'zatím prázdno');
+    var a = A();
+    pis(el, 'rejstrikPod', a ? kusy(a.pocetObrazovek(), 'obrazovka', 'obrazovky', 'obrazovek') : '');
+  }
+
+  O.nastaveni = {
+    sestav: function (el) {
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-akce]');
+        if (!b) return;
+        var akce = b.dataset.akce;
+        if (akce === 'packa') { prehodPacku(b); return; }
+        if (akce === 'auto') { skinPodleSystemu(); return; }
+        if (akce === 'modul') { prepniModul(b.dataset.jm, b); return; }
+        if (akce === 'slot') obsadSlot(Number(b.dataset.i));
+      });
+
+      // Hodnota se bere, až když je dopsaná. Ukládat po znacích by
+      // znamenalo, že sazba je chvíli 1, pak 12, pak 120.
+      el.addEventListener('change', function (e) {
+        var pole = e.target.closest('[data-pole]');
+        if (pole) ulozHodnotu(el, pole);
+      });
+      el.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        var pole = e.target.closest('[data-pole]');
+        if (pole) { e.preventDefault(); pole.blur(); }
+      });
+    },
+
+    kresli: kresliNastaveni
+  };
+
+  // ============================================================
+  // ÚVOD
+  //
+  // První spuštění. Není to uvítání, je to uvedení do provozu: naučit
+  // gesto medailonu a nastavit sazbu. Bez sazby appka nespočítá cenu
+  // času, tedy ani Panel, ani Kasu, ani podklad k faktuře.
+  //
+  // Prázdná sazba se proto nepřeskočí. Je to jediné místo v appce,
+  // kde se bez odpovědi nedá jít dál.
+  // ============================================================
+
+  function zacni(el) {
+    var pole = el.querySelector('[data-pole="sazba"]');
+    var n = cisloZPole(pole);
+    if (!(n >= POLE.sazba.min && n <= POLE.sazba.max)) {
+      P.zamitni(pole);
+      Z.cvak('chyba');
+      rekni('Sazba je číslo v korunách za hodinu');
+      return;
+    }
+    D.nastav('sazba', Math.round(n));
+    D.nastav('uvidel', true);
+    Z.cvak('mechanika');
+    var a = A();
+    if (!a) return;
+    a.rekni(D.cislo(n) + ' Kč za hodinu');
+    a.jdi('panel');
+  }
+
+  O.uvod = {
+    sestav: function (el) {
+      el.addEventListener('click', function (e) {
+        if (e.target.closest('[data-akce="zacni"]')) zacni(el);
+      });
+      // Klávesnice na telefonu má potvrzovací klávesu a ta má dělat totéž
+      // co tlačítko. Jinak by se muselo klepat mimo pole a pak na tlačítko.
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target.closest('[data-pole="sazba"]')) {
+          e.preventDefault();
+          zacni(el);
+        }
+      });
+    },
+
+    kresli: function (el) {
+      var n = D.db.nastaveni;
+      doPole(el, 'sazba', D.cislo(n.sazba));
+      // Rozdělaný stav: sem se dá vrátit i po prvním spuštění, přes rejstřík
+      // nebo po načtení cizí zálohy. Obrazovka pak nesmí tvrdit, že je to
+      // první zapnutí.
+      pis(el, 'pod', n.uvidel === true
+        ? 'Přepíše sazbu, kterou máš.'
+        : 'V korunách, počítá se z ní cena.');
+    }
+  };
+
+  // ============================================================
+  // DATA
+  //
+  // Záloha a export. Zásada tři z konceptu zní, že moje data zůstávají
+  // moje, a to platí teprve tehdy, když jdou celá vzít a odnést jinam.
+  // Všechno se děje v prohlížeči, takže i v letadle.
+  // ============================================================
+
+  // Tabulky, bez kterých by se appka na první obrazovce rozbila. Import
+  // je kontroluje všechny: cizí nebo půlený soubor se odmítne celý,
+  // protože chybějící tabulka se pozná až za týden, na nejhorším místě.
+  var TABULKY = ['zakazky', 'zaznamy', 'platby', 'klienti', 'nabidky',
+                 'zapisy', 'sliby', 'rozhodnuti', 'checklisty', 'cenik', 'naklady'];
+
+  function jeEtalon(text) {
+    var x;
+    try { x = JSON.parse(text); } catch (e) { return false; }
+    if (!x || typeof x !== 'object') return false;
+    if (!x.nastaveni || typeof x.nastaveni !== 'object') return false;
+    if (!x.stopky || typeof x.stopky !== 'object') return false;
+    if (!Array.isArray(x.nastaveni.sloty) || !Array.isArray(x.nastaveni.vypnute)) return false;
+    return TABULKY.every(function (k) { return Array.isArray(x[k]); });
+  }
+
+  function jdeFakturoid() {
+    var pen = window.Etalon.penize;
+    return !!(pen && typeof pen.importFakturoid === 'function');
+  }
+
+  /** Nejstarší datum v datech. Odpovídá na otázku, jak dlouho už přístroj
+      měří, což je jediné, co u zálohy opravdu zajímá. Dny se porovnávají
+      jako řetězce, protože tvar YYYY-MM-DD to dovolí. */
+  function odkdy() {
+    var d = D.db;
+    var nej = d.zalozeno || '';
+    function zkus(s) { if (s && (!nej || s < nej)) nej = s; }
+    d.zaznamy.forEach(function (c) { zkus(c.den); });
+    d.platby.forEach(function (x) { zkus(x.vystaveno); });
+    d.zakazky.forEach(function (z) {
+      (z.historie || []).forEach(function (h) { zkus(h.kdy); });
+    });
+    return nej;
+  }
+
+  function statistika(hodnota, popis) {
+    return '<div class="stat"><div class="n tab">' + esc(hodnota) + '</div>' +
+      '<span class="lbl">' + esc(popis) + '</span></div>';
+  }
+
+  function pocty() {
+    var d = D.db;
+    return '<div class="stats mt3">' +
+      statistika(d.zakazky.length, 'Zakázky') +
+      statistika(d.zaznamy.length, 'Záznamy') +
+      statistika(d.platby.length, 'Platby') +
+      statistika(d.klienti.length, 'Klienti') +
+      '</div>';
+  }
+
+  /** Uložení do souboru. Jméno nese dnešek, protože záloh je za rok
+      dvanáct a bez data se v nich nedá vybrat ta poslední. */
+  function ulozZalohu() {
+    var text = D.export();
+    var jmeno = 'etalon-' + D.den(D.dnes()) + '.json';
+    try {
+      var odkaz = document.createElement('a');
+      var url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      odkaz.href = url;
+      odkaz.download = jmeno;
+      document.body.appendChild(odkaz);
+      odkaz.click();
+      document.body.removeChild(odkaz);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      Z.cvak('mechanika');
+      rekni('Uloženo do ' + jmeno);
+    } catch (e) {
+      // Když prohlížeč soubor uložit neumí, data se aspoň dají vzít očima
+      // a zkopírovat. Zásada tři neříká pohodlně, říká vždycky.
+      naPapir(text);
+    }
+  }
+
+  function naPapir(text) {
+    var a = A();
+    if (!a) return;
+    var telo = a.plachta('Záloha',
+      '<textarea class="psaci" rows="9" readonly aria-label="Záloha">' +
+      esc(text) + '</textarea>' +
+      '<div class="txt dim mt2">Tenhle prohlížeč soubor uložit neumí. ' +
+      'Zkopíruj text a ulož si ho sám.</div>');
+    if (!telo) return;
+    var pole = telo.querySelector('textarea');
+    setTimeout(function () { try { pole.select(); } catch (e) {} }, 280);
+  }
+
+  function nactiZalohu(soubor) {
+    if (!soubor || !window.FileReader) { rekni('Soubor se nepovedlo otevřít'); return; }
+    var ctecka = new FileReader();
+    ctecka.onerror = function () { Z.cvak('chyba'); rekni('Soubor se nepovedlo přečíst'); };
+    ctecka.onload = function () {
+      var text = String(ctecka.result);
+      if (!jeEtalon(text)) {
+        Z.cvak('chyba');
+        rekni('Tenhle soubor není z Etalonu');
+        return;
+      }
+      try {
+        D.import(text);
+      } catch (e) {
+        Z.cvak('chyba');
+        rekni('Tenhle soubor není z Etalonu');
+        return;
+      }
+      // Záloha si nese i skin, plochý režim a zvuk, takže se režimy
+      // musí nasadit znovu. Jinak by appka po načtení vypadala jinak,
+      // než jak je zapsaná.
+      var a = A();
+      if (a) a.nastavRezimy();
+      Z.cvak('mechanika');
+      rekni('Načteno, ' + kusy(D.db.zakazky.length, 'zakázka', 'zakázky', 'zakázek'));
+    };
+    ctecka.readAsText(soubor);
+  }
+
+  function nactiFaktury(soubor) {
+    var pen = window.Etalon.penize;
+    if (!jdeFakturoid()) { rekni('Import z Fakturoidu tu není'); return; }
+    if (!soubor) return;
+
+    function hotovo(vysledek, chyba) {
+      if (chyba || !vysledek) {
+        Z.cvak('chyba');
+        rekni((chyba && chyba.message) || 'Soubor se nepovedlo přečíst');
+        return;
+      }
+      Z.cvak('cedule');
+      rekni(vysledek.zprava);
+    }
+
+    if (typeof pen.nactiSoubor === 'function') { pen.nactiSoubor(soubor, hotovo); return; }
+    if (!window.FileReader) { rekni('Soubor se nepovedlo otevřít'); return; }
+    var ctecka = new FileReader();
+    ctecka.onerror = function () { hotovo(null, new Error('Soubor se nepovedlo přečíst')); };
+    ctecka.onload = function () {
+      try { hotovo(pen.importFakturoid(String(ctecka.result)), null); }
+      catch (e) { hotovo(null, e); }
+    };
+    ctecka.readAsText(soubor);
+  }
+
+  /** Otevře systémový výběr souboru. Pole je ve fragmentu schované,
+      protože obrazovka nemá vypadat jako formulář, ale jako řádek,
+      na který se ťukne. */
+  function vyberSoubor(el, klic) {
+    var pole = el.querySelector('[data-pole="' + klic + '"]');
+    if (!pole) { rekni('Načítání souborů tu není'); return; }
+    pole.value = '';
+    pole.click();
+  }
+
+  function kresliData(el) {
+    var d = D.db;
+    var prazdny = !d.zakazky.length && !d.zaznamy.length &&
+                  !d.platby.length && !d.klienti.length;
+
+    slozeni(p(el, 'pocty'), prazdny
+      ? prazdno('Zatím není co zálohovat',
+                'Založ zakázku nebo změř čas. Záloha se hodí, až v přístroji něco bude.')
+      : pocty());
+    pis(el, 'odkdy', prazdny ? 'Čerstvá instalace' : 'Od ' + datumSRokem(odkdy()));
+
+    // Import z Fakturoidu dělá modul Peníze. Když v sestavení není,
+    // řádek se neukazuje: nabídnout úkon, který nikam nevede, je horší
+    // než ho nemít.
+    ukaz(el, 'fakturoid', jdeFakturoid());
+
+    // Krytka se po každém úkonu sklopí sama. Odkrytý nevratný spínač
+    // je nepořádek a druhý stisk už by nemusel být úmysl.
+    var krytka = el.querySelector('.krytka');
+    if (krytka) krytka.classList.remove('odklopena');
+  }
+
+  O.data = {
+    sestav: function (el) {
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-akce]');
+        if (!b) return;
+        var akce = b.dataset.akce;
+        if (akce === 'export') { ulozZalohu(); return; }
+        if (akce === 'import') { vyberSoubor(el, 'zaloha'); return; }
+        if (akce === 'fakturoid') { vyberSoubor(el, 'faktury'); return; }
+        if (akce === 'ukazka') {
+          D.znovu();
+          Z.cvak('mechanika');
+          rekni('Ukázková data jsou zpátky');
+          return;
+        }
+        if (akce === 'vycisti') {
+          D.vycisti();
+          Z.cvak('mechanika');
+          rekni('Přístroj je prázdný');
+        }
+      });
+
+      el.addEventListener('change', function (e) {
+        var pole = e.target.closest('[data-pole]');
+        if (!pole || !pole.files || !pole.files.length) return;
+        if (pole.dataset.pole === 'zaloha') nactiZalohu(pole.files[0]);
+        else nactiFaktury(pole.files[0]);
+      });
+    },
+
+    kresli: kresliData
+  };
+})();

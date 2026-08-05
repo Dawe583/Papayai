@@ -1,14 +1,128 @@
-<!-- Kasa, měsíc. Peníze za srpen.
-     Kasa je pokladna, a pokladna počítá klapkami, ne rytým písmem. Hlavní číslo
-     proto leží na klapkovém počítadle a je to jediný vystouplý předmět na
-     obrazovce. Doteď tu nebyl žádný a modul zněl jako výpis, ne jako přístroj.
-     Kč je rytá značka jednotky vedle počítadla, jako na štítku stroje.
-     Číslo je stejných 68 400 Kč jako na Panelu, rozpad pod ním sedí
-     na stejná čísla: 26 400 zaplaceno, 42 000 nefakturováno, 0 po splatnosti.
-     Hladina k limitu DPH je rytý pásek, ne drážka s vlastním stínem. Limit je
-     2 000 000 Kč a od 1. 1. 2025 se počítá za kalendářní rok, ne za klouzavých
-     dvanáct měsíců (Finanční správa). Proto u popisku stojí "letos".
-     Září je jiný měsíc, proto ho od výpisu dělí větší mezera mt5. -->
+<!-- Kasa, měsíc. Odpověď na otázku "jak na tom jsem", za pět vteřin.
+     Kasa je pokladna, a pokladna počítá klapkami. Hlavní číslo proto leží na
+     klapkovém počítadle a je to jediný vystouplý předmět na obrazovce. Zbytek
+     je rytina, tedy typografie, vlasové linky a dvě hladiny. Kč je rytá značka
+     jednotky vedle počítadla, jako štítek na stroji.
+
+     Rozpad pod linkou drží čtyři různé peníze, ne jednu sumu: zaplaceno je na
+     účtu, nefakturováno je odvedená práce bez faktury, po splatnosti je faktura,
+     která měla dorazit, a čeká je zbytek vystavených faktur, kterým splatnost
+     ještě neuběhla. Po splatnosti se nesčítá s čekáním, jinak by stejné peníze
+     stály na panelu dvakrát. Řádek po splatnosti se při nenulové částce propadne
+     na konec seznamu a nabere plnou tuš, protože je to jediné číslo v rozpadu,
+     které si žádá reakci.
+
+     Limit DPH se od 1. 1. 2025 počítá za kalendářní rok, ne za klouzavých
+     dvanáct měsíců, proto u popisku stojí "letos". Hranice jsou dvě a obě jsou
+     na stupnici: kratší ryska sedí na 2 000 000 Kč, kde plátcovství začíná od
+     dalšího roku, delší na konci stupnice, tedy na 2 536 500 Kč, kde platí hned.
+     Kontrolka vlevo od popisku nesvítí, dokud je pod první ryskou.
+
+     Rezerva na daně je sklenice: plná sklenice je to, co za měsíc přišlo,
+     hladina je díl, který není můj. Hladina se přečte bez čtení, procento ne.
+     Pod ní stojí měsíční náklady na provoz, protože obojí je totéž: peníze,
+     které přišly a nezůstanou.
+
+     Čísla ve fragmentu jsou návrhová pravda, v appce je přepíše kresli(). -->
+<style>
+  /* Prázdno a skryté sekce. Systém tuhle ruční značku nemá, protože ji do
+     Etapy dvě nikdo nepotřeboval. Musí přebít i prvky s vlastním display. */
+  .s-kasa [hidden], .s-kasa-rok [hidden], .s-faktura [hidden] { display: none !important; }
+
+  /* Klapkové počítadlo se musí vejít na panel i s osmi místy. Šířka desky
+     je pevná, tak se zužují klapky, ne popisek vedle nich. */
+  .s-kasa .flap { min-width: 26px; padding: 5px 4px 6px; font-size: 26px; }
+  .s-kasa .flap.gap { min-width: 8px; }
+  .s-kasa .flaps.uzke .flap { min-width: 21px; padding: 5px 3px 6px; font-size: 22px; }
+  .s-kasa .flaps.uzke .flap.gap { min-width: 6px; }
+  .s-kasa .flaps.drobne .flap { min-width: 18px; padding: 4px 3px 5px; font-size: 19px; }
+  .s-kasa .flaps.drobne .flap.gap { min-width: 5px; }
+
+  /* Řádek po splatnosti. Kontrast místo barvy: plná tuš proti potlačené
+     šedé zbytku rozpadu. Číslo se nezvětšuje, jen ztmavne. */
+  .s-kasa .row.propadla .k,
+  .s-kasa .row.propadla .v { color: var(--ink); }
+
+  /* Hladina k limitu DPH. Dráha má vlastní token, aby prošla 3:1 jako
+     netextový prvek, stejně jako nesplněná část fázového pásku. */
+  /* Popisek a stav na jedné lince. Čísla mají užší prostrkání než ražba
+     popisku, jinak se dvojice do šířky panelu nevejde. Když je obrat
+     v miliónech, ustoupí popisek, ne číslo. */
+  .s-kasa .dph-hlava { display: flex; align-items: center; gap: var(--s1); min-width: 0; }
+  .s-kasa .dph-hlava .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .s-kasa .dph-cislo {
+    flex: none;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .s-kasa .gauge { position: relative; }
+  .s-kasa .gauge.pasek {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--track);
+    box-shadow: 0 1px 0 var(--rule-l);
+  }
+  .s-kasa .gauge.pasek .hladina {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-radius: 999px;
+    background: var(--ink);
+  }
+  /* Ryska je vrstva přes celou dráhu se značkou u pravé hrany. Posouvá se
+     procentem šířky dráhy, takže jde animovat transformem a nemusí se
+     počítat v bodech. */
+  .s-kasa .gauge .rys { position: absolute; inset: -5px 0; pointer-events: none; }
+  .s-kasa .gauge .rys::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--ink);
+  }
+  .s-kasa .gauge .rys.mez::after { top: 3px; bottom: 3px; background: var(--ink-3); }
+
+  /* Sklenice. Stěna je rytá čára, ne zapuštěná plocha: na obrazovce smí
+     vystupovat jenom počítadlo. Dno je zaoblené, hrdlo ne, aby se poznalo,
+     kudy se nalévá. */
+  .s-kasa .gauge.sklo {
+    width: 30px;
+    height: 46px;
+    flex: none;
+    overflow: hidden;
+    border-radius: 3px 3px 8px 8px;
+    box-shadow: inset 0 0 0 1px var(--ink-3);
+  }
+  .s-kasa .gauge.sklo .hladina {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--ink);
+    box-shadow: inset 0 1px 0 var(--hi);
+  }
+  .s-kasa .pod { font-size: 12px; line-height: 1.4; color: var(--ink-3); }
+
+  /* Odkazy pod obsahem. Nejsou to tlačítka, je to rytina se šipkou, tak
+     nemají plochu. Svislé odsazení drží cíl dotyku nad 44 body a šipka
+     je stejná linka jako u zpětné šipky, jen otočená. */
+  .s-kasa .odkaz {
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
+    border: 0;
+    padding: 16px 0;
+    margin: -8px 0;
+    background: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .s-kasa .odkaz svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none; }
+</style>
 <div class="phone">
   <div class="screen s-kasa" data-slot="kasa">
     <i class="notch"></i>
@@ -20,15 +134,15 @@
     <div class="stage">
 
       <div class="pair mt3">
-        <span class="lbl">Hotovo v srpnu</span>
+        <span class="lbl" data-p="mesic">Hotovo, srpen</span>
         <div class="hstack">
-          <div class="flaps">
-            <span class="flap">6</span>
-            <span class="flap">8</span>
-            <span class="flap gap"></span>
-            <span class="flap">4</span>
-            <span class="flap">0</span>
-            <span class="flap">0</span>
+          <div class="flaps" data-p="hotovo">
+            <i class="flap">6</i>
+            <i class="flap">9</i>
+            <i class="flap gap"></i>
+            <i class="flap">4</i>
+            <i class="flap">0</i>
+            <i class="flap">0</i>
           </div>
           <span class="lbl">Kč</span>
         </div>
@@ -36,54 +150,76 @@
 
       <div class="rule bleed mt4"></div>
 
-      <div class="list tight">
+      <div class="list tight" data-p="rozpad">
         <div class="row">
           <span class="k">Zaplaceno</span>
-          <span class="v">26 400</span>
+          <span class="v" data-p="zaplaceno">26 400</span>
         </div>
         <div class="row">
           <span class="k">Nefakturováno</span>
-          <span class="v">42 000</span>
+          <span class="v">
+            <span data-p="nefakturovano">43 000</span><span class="muted" data-p="bezi" hidden></span>
+          </span>
         </div>
-        <div class="row">
+        <div class="row" data-p="radekCeka">
+          <span class="k">Čeká</span>
+          <span class="v muted" data-p="ceka">0</span>
+        </div>
+        <div class="row propadla" data-p="radekPoSplatnosti">
           <span class="k">Po splatnosti</span>
-          <span class="v muted">0</span>
+          <span class="v" data-p="poSplatnosti">11 600</span>
         </div>
       </div>
 
-      <div class="pair mt4">
-        <span class="lbl">Limit DPH, letos</span>
-        <div>
-          <div class="txt">1 043 000 z 2 000 000 Kč</div>
-          <div class="phases mt2">
-            <i class="done"></i>
-            <i class="done"></i>
-            <i class="done"></i>
-            <i class="done"></i>
-            <i class="done"></i>
-            <i></i>
-            <i></i>
-            <i></i>
-            <i></i>
-            <i></i>
-          </div>
+      <div class="prazdno" data-p="prazdno" hidden>
+        <b>V kase nic není</b>
+        Žádná platba ani rozdělaná práce. Až vystavíš první podklad k faktuře,
+        sečte se to sem samo.
+      </div>
+
+      <div class="pair mt2">
+        <div class="head-line">
+          <span class="dph-hlava">
+            <i class="lamp off" data-p="dphLampa"></i>
+            <span class="lbl">DPH, letos</span>
+          </span>
+          <span class="lbl dph-cislo" data-p="dphCislo">708 400 / 2 000 000</span>
+        </div>
+        <div class="gauge pasek mt1" role="img"
+             aria-label="Obrat proti limitu pro plátcovství DPH">
+          <i class="hladina" data-p="dphHladina" style="width:27.93%"></i>
+          <i class="rys mez" data-p="dphMez" title="2 000 000 Kč, plátcem od dalšího roku"
+             style="transform:translateX(-21.15%)"></i>
+          <i class="rys" title="2 536 500 Kč, plátcem hned"></i>
         </div>
       </div>
 
-      <div class="hstack between mt5">
-        <span class="txt dim">Rozjednáno na září</span>
-        <span class="txt tab">88 000 Kč</span>
+      <div class="hstack mt3">
+        <div class="gauge sklo" role="img"
+             aria-label="Díl měsíčního příjmu, který patří státu">
+          <i class="hladina" data-p="rezervaHladina" style="height:30%"></i>
+        </div>
+        <div class="grow">
+          <span class="lbl">Rezerva na daně</span>
+          <div class="txt tab" data-p="rezerva">7 920 Kč</div>
+          <div class="pod" data-p="naklady">Provoz 2 720 Kč měsíčně</div>
+        </div>
+      </div>
+
+      <div class="head-line mt2">
+        <button class="odkaz" data-go="kasa-rok">
+          <span class="lbl">Rok a předpověď</span>
+          <svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button class="odkaz" data-go="nabidky">
+          <span class="lbl">Nabídky</span>
+          <svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
       </div>
 
     </div>
 
     <div class="dock" data-slot="kasa"></div>
-      <i class="well-round"></i>
-      <button class="medallion" aria-label="Hlavní nabídka">
-        <i class="ring"></i>
-        <i class="face"><i class="logo"></i></i>
-      </button>
-    </div>
 
   </div>
 </div>

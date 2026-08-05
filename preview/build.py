@@ -100,11 +100,11 @@ def nacti(stem: str) -> str:
 # Výchozí obsazení lišty, zleva doprava. V appce ho přepíše app.js podle
 # nastavení, tohle je start a zároveň to, co vidí galerie.
 SLOTY = [
-    ("zakazky", "Zakázky", '<path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/>'),
-    ("stopky", "Čas", '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'),
-    ("kasa", "Kasa", '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/>'),
+    ("zakazky", "Zakázky", '<path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/>'),
+    ("stopky", "Čas", '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4h3"/><path d="M9.5 3.5h5"/><path d="M12 3.5v2.5"/>'),
+    ("kasa", "Kasa", '<path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/>'),
     ("hromadka", "Zápis",
-     '<rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/>'),
+     '<path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/>'),
 ]
 
 
@@ -295,9 +295,12 @@ GALERIE_CSS = """
 .sect > .line { height: 1px; max-width: 120px; margin: 44px auto 0;
   background: var(--rule-d); box-shadow: 0 1px 0 var(--rule-l); }
 .phones { display: flex; flex-wrap: wrap; gap: 60px 54px; justify-content: center; margin-top: 60px; }
-/* Rámeček má skutečnou velikost zařízení. Galerie ho zmenší, aby se jich
-   vedle sebe vešlo víc, geometrie uvnitř zůstane taková, jaká bude. */
-.ram { width: 320px; height: 674px; }
+/* Rámeček má skutečnou velikost zařízení, 322 na 668. Galerie ho zmenší,
+   aby se jich vedle sebe vešlo víc, geometrie uvnitř zůstane taková, jaká
+   bude. Místo v mřížce musí být zmenšený rámeček, ne původní: jinak kolem
+   každého telefonu zůstane pás mrtvého místa a popiska se utrhne od snímku.
+   Proto se rozměr počítá ze stejných čísel jako měřítko. */
+.ram { width: calc(322px * 0.78); height: calc(668px * 0.78); }
 .ram .phone { transform: scale(0.78); transform-origin: top left; }
 .slot-cap { text-align: center; margin-top: 22px; font-size: 9.5px; letter-spacing: 0.22em;
   text-transform: uppercase; color: var(--ink-3); text-shadow: var(--engrave); }

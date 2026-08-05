@@ -1,0 +1,679 @@
+/* ============================================================
+   Etalon, zápis. Etapa tři z docs/07-dodelani.md.
+
+   Tři obrazovky a jedna služba:
+     zapis                nahrávání, tedy co je vidět, dokud držím medailon
+     hromadka             nezařazené zápisy a potvrzení, kam patří
+     hledani              hledání přes všechno, při psaní
+     Etalon.zapis.prepis  rozpoznávání řeči v prohlížeči
+
+   07-dodelani.md říká, že nejdůležitější funkce není žádný modul, ale
+   vkládání dat, protože osobní nástroje umírají na to, že do nich něco
+   dostat je otrava. Z toho plynou tři pravidla, která tenhle soubor drží:
+
+   1. Nejdřív uložit, pak třídit. Nahrávka je zapsaná v okamžiku, kdy
+      pustím medailon. Přepis do ní dopadne, až doběhne rozpoznávání,
+      a když nedoběhne, zůstane délka. Nikdy se nečeká.
+   2. Zařazení je rozhodnutí, ne domněnka. Appka umí hádat, ale hádání
+      musí potvrdit prst, proto ťuknutí na položku otevře výběr.
+   3. Hledání nemá tlačítko Hledat. Každý úkon navíc je důvod appku
+      neotevřít.
+
+   Nic se tu nepočítá podruhé. Čísla i návrhy zařazení chodí z data.js,
+   tenhle soubor je jen kreslí a ptá se prstu.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+window.Etalon.obrazovky = window.Etalon.obrazovky || {};
+
+(function () {
+  'use strict';
+
+  var D = window.Etalon.data;
+  var O = window.Etalon.obrazovky;
+
+  // Pohyb a zvuk jsou volitelné vrstvy. Bez nich se má obsah objevit,
+  // ne zmizet, takže je zaskočí náhrady, které skončí stejně, jen hned.
+  var P = window.Etalon.pohyb || {
+    odeber: function (el, hotovo) {
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+      if (hotovo) hotovo();
+    }
+  };
+  var Z = window.Etalon.zvuk || { cvak: function () {} };
+
+  // Rám se skládá až za moduly, takže se na něj sahá až za běhu.
+  function A() { return window.Etalon.app || null; }
+  function rekni(text) { var a = A(); if (a) a.rekni(text); }
+
+  // ============================================================
+  // NÁŘADÍ
+  // ============================================================
+
+  function p(el, klic) { return el.querySelector('[data-p="' + klic + '"]'); }
+
+  function pis(el, klic, text) {
+    var x = p(el, klic);
+    if (x && x.textContent !== text) x.textContent = text;
+    return x;
+  }
+
+  function ukaz(el, klic, stav) {
+    var x = p(el, klic);
+    if (x) x.hidden = !stav;
+    return x;
+  }
+
+  /** Zapíše obsah, jen když se opravdu změnil. Kresli běží při každé
+      změně dat, tik každou vteřinu. Přepis DOM naslepo by zahodil stisk,
+      který je zrovna pod prstem, a rozepsaný dotaz v drážce. */
+  function slozeni(el, kod) {
+    if (!el || el.dataset.slozeno === kod) return el;
+    el.innerHTML = kod;
+    el.dataset.slozeno = kod;
+    return el;
+  }
+
+  /** Zápisy píše člověk a přepis diktuje mikrofon, takže se do značek
+      nesmí dostat syrové. */
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+
+  /** Počet česky. Jeden zápis, dva zápisy, pět zápisů. */
+  function kusy(n, jeden, dva, pet) {
+    if (n === 1) return n + ' ' + jeden;
+    if (n >= 2 && n <= 4) return n + ' ' + dva;
+    return n + ' ' + pet;
+  }
+
+  function prazdno(nadpis, veta) {
+    return '<div class="prazdno"><b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+  }
+
+  function zapisPodle(id) {
+    return D.db.zapisy.filter(function (w) { return w.id === id; })[0] || null;
+  }
+
+  // Odkud zápis přišel, v sedmém pádu. Holé jméno zdroje ze záznamu se
+  // do věty nedá vsadit: napsalo by se z hlas.
+  var ZDROJE = {
+    'hlas': 'z hlasu',
+    'psaní': 'psaný rukou',
+    'sdílení': 'ze sdílení',
+    'hovor': 'z hovoru'
+  };
+
+  function odkud(zdroj) { return ZDROJE[zdroj] || ('z ' + zdroj); }
+
+  /** Zakázka jedním řádkem, tak jak stojí v seznamu i ve výběru. Když
+      klient chybí, nastoupí název: číslo a za ním prázdno vypadá jako
+      chyba vykreslení. */
+  function stitek(z) {
+    return (z.cislo + ' ' + (D.jmenoKlienta(z.klient) || z.nazev)).trim();
+  }
+
+  /** Obrazovky, které v appce zatím nejsou. Hledání nachází i rozhodnutí
+      a klienty, jejich moduly ale přijdou až v dalších etapách. Odkaz na
+      chybějící obrazovku rám tiše odklidí na panel, což vypadá jako chyba
+      appky, tak se takový nález radši rovnou označí. */
+  var maObrazovku = (function () {
+    var znam = {};
+    return function (kam) {
+      if (znam[kam] === undefined) {
+        znam[kam] = !!document.querySelector('.view[data-view="' + kam + '"]');
+      }
+      return znam[kam];
+    };
+  })();
+
+  // ============================================================
+  // PŘEPIS HLASU
+  //
+  // 07-dodelani.md: bez přepisu nemá Zápis smysl. Ve webu to umí
+  // webkitSpeechRecognition v Safari i v Chrome, jinde ne. Celá služba
+  // je proto psaná jako věc, která smí kdykoliv selhat: když chybí,
+  // odmítne se nebo se po cestě rozbije, nahrávka se uloží stejně,
+  // jen s délkou místo věty.
+  //
+  // Nic odsud nesmí vyletět ven. Rozpoznávání se spouští uprostřed
+  // gesta, kdy prst drží medailon, a výjimka by to gesto utrhla.
+  // ============================================================
+
+  // Kolikrát se smí rozpoznávání nasadit znovu, když skončí samo.
+  // Delší ticho uprostřed diktátu je normální, nekonečná smyčka ne.
+  var RESTARTY = 3;
+
+  // Jak dlouho se čeká na doznění poslední věty po puštění medailonu.
+  // Přístroj nesmí čekat na něco, co nemusí přijít.
+  var DOZNENI = 1200;
+
+  function jdePrepis() {
+    return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  }
+
+  /** Ovladač jednoho přepisu. start() nasadí rozpoznávání, stop(hotovo)
+      si vyžádá výsledek. Výsledek chodí zpětným voláním, protože poslední
+      věta dojde až po puštění, a průběžná slova chodí do prubezne(),
+      aby bylo vidět, že přístroj slyší. */
+  function prepis(prubezne) {
+    var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var rec = null;
+    var text = '';
+    var bezi = false;
+    var skoncilo = false;
+    var doruceno = false;
+    var restartu = 0;
+    var konec = null;
+    var hlidac = null;
+
+    function doruc() {
+      if (doruceno || !konec) return;
+      doruceno = true;
+      clearTimeout(hlidac);
+      var f = konec;
+      konec = null;
+      f(text.trim());
+    }
+
+    function zavri() {
+      bezi = false;
+      skoncilo = true;
+      if (!rec) return;
+      try { rec.abort(); } catch (e) {}
+      rec = null;
+    }
+
+    function nastav() {
+      rec.lang = 'cs-CZ';
+      rec.continuous = true;       // zápis je věta i odstavec, ne jedno slovo
+      rec.interimResults = true;   // slova mají být vidět, dokud mluvím
+      rec.maxAlternatives = 1;
+
+      rec.onresult = function (e) {
+        var rozepsane = '';
+        for (var i = e.resultIndex; i < e.results.length; i++) {
+          var r = e.results[i];
+          if (r.isFinal) text += r[0].transcript;
+          else rozepsane += r[0].transcript;
+        }
+        if (!prubezne) return;
+        try { prubezne((text + ' ' + rozepsane).trim()); } catch (x) {}
+      };
+
+      // Chyba se nehlásí. Nahrávka je uložená tak jako tak a hláška
+      // o mikrofonu uprostřed držení medailonu by k ničemu nebyla.
+      rec.onerror = function () {};
+
+      rec.onend = function () {
+        // Rozpoznávání umí skončit samo po delším tichu. Dokud drží prst,
+        // patří ticho pořád k téhle nahrávce, tak se nasadí znovu.
+        if (bezi && restartu < RESTARTY) {
+          restartu++;
+          try { rec.start(); return; } catch (e) {}
+        }
+        bezi = false;
+        skoncilo = true;
+        doruc();
+      };
+    }
+
+    return {
+      /** Vrací, jestli se rozpoznávání opravdu rozjelo. Obrazovka podle
+          toho píše nápovědu, aby neslibovala přepis, který nebude. */
+      start: function () {
+        if (!Rec || rec) return false;
+        try {
+          rec = new Rec();
+          nastav();
+          rec.start();
+          bezi = true;
+          return true;
+        } catch (e) {
+          rec = null;
+          bezi = false;
+          skoncilo = true;
+          return false;
+        }
+      },
+
+      stop: function (hotovo) {
+        konec = typeof hotovo === 'function' ? hotovo : null;
+        if (!rec || skoncilo) { doruc(); return; }
+        bezi = false;
+        hlidac = setTimeout(function () { zavri(); doruc(); }, DOZNENI);
+        try { rec.stop(); } catch (e) { zavri(); doruc(); }
+      }
+    };
+  }
+
+  // ============================================================
+  // OBRAZOVKA ZÁPIS
+  //
+  // Gesto obsluhuje rám: podržení medailonu spustí nahrávání, puštění
+  // ho ukončí a zápis uloží. Tahle obrazovka jenom ukazuje stav, takže
+  // se ptá jediné věci, totiž jestli medailon nahrává. Vlastní příznak
+  // by se s rámem dřív nebo později rozešel.
+  //
+  // Nic tu nevystupuje. Medailon je zamáčknutý v lůžku, průběh zvuku je
+  // rytina a zbytek je typografie. Jediný vystouplý předmět, tlačítko
+  // zpátky, je vidět jen v klidu, kdy se sem člověk dostal odjinud než
+  // gestem a jinak by neměl kudy ven.
+  // ============================================================
+
+  var nahravka = null;
+
+  function nahrava(el) {
+    var med = el.querySelector('.medallion');
+    return !!(med && med.classList.contains('nahrava'));
+  }
+
+  function ukazSlova(el, slova) {
+    pis(el, 'slova', slova || '');
+  }
+
+  function zacniPrepis(el) {
+    nahravka = { prepisuje: false, sluzba: null };
+    // Přepis jde přes mikrofon, a ten se zapíná v nastavení. Nechtěné
+    // povolení mikrofonu je přesně ta věc, kterou si osobní nástroj
+    // nesmí vzít sám.
+    if (D.db.nastaveni.mikrofon !== true) return;
+    var sluzba = prepis(function (slova) { ukazSlova(el, slova); });
+    nahravka.sluzba = sluzba;
+    nahravka.prepisuje = sluzba.start();
+  }
+
+  function skonciPrepis(el) {
+    var n = nahravka;
+    nahravka = null;
+    ukazSlova(el, '');
+    if (n && n.sluzba) n.sluzba.stop(ulozPrepis);
+  }
+
+  // Náhradní text, který za nahrávku zapíše rám, dokud není co přepsat.
+  var NAHRAVKA = /^Nahrávka \d+ s$/;
+
+  /** Zápis, do kterého přepis patří. Hledá se podle náhradního textu,
+      ne podle pořadí: mezi puštěním medailonu a doznění poslední věty
+      můžu stihnout napsat jiný zápis rukou. */
+  function cerstvaNahravka() {
+    var nej = null;
+    D.db.zapisy.forEach(function (w) {
+      if (w.zarazeno || w.zdroj !== 'hlas' || !NAHRAVKA.test(w.text)) return;
+      if (Date.now() - w.cas > 120000) return;
+      if (!nej || w.cas > nej.cas) nej = w;
+    });
+    return nej;
+  }
+
+  /** Přepis dopadne do zápisu, který rám uložil hned po puštění.
+      Zakládá se znovu a náhradní se zahodí, protože kam zápis patří,
+      hádá data.js podle jména klienta v textu, a to jméno přináší
+      teprve přepis. Hádání zůstane na jednom místě. */
+  function ulozPrepis(text) {
+    var t = String(text || '').trim();
+    if (!t) return;
+    var stary = cerstvaNahravka();
+    if (!stary) return;
+    var novy = D.novyZapis(velke(t), 'hlas');
+    D.zmen(function (d) {
+      d.zapisy.forEach(function (w) {
+        // Čas nahrávky, ne čas přepisu. Na hromádce se řadí podle toho,
+        // kdy jsem mluvil.
+        if (w.id === novy) w.cas = stary.cas;
+      });
+      d.zapisy = d.zapisy.filter(function (w) { return w.id !== stary.id; });
+    });
+  }
+
+  function napovedaZapisu() {
+    if (!nahravka) return 'Podrž medailon na liště a mluv. Zápis padne na hromádku.';
+    if (nahravka.prepisuje) return 'Pusť a uloží se';
+    if (D.db.nastaveni.mikrofon !== true) return 'Pusť a uloží se. Přepis je v nastavení vypnutý.';
+    if (!jdePrepis()) return 'Pusť a uloží se. Tenhle prohlížeč přepis neumí.';
+    return 'Pusť a uloží se. Přepis se nerozjel, zůstane délka.';
+  }
+
+  function kresliZapis(el) {
+    var bezi = !!nahravka;
+    pis(el, 'stav', bezi ? 'Nahrávám' : 'Zápis');
+    // Čas při nahrávání píše rám, tady se jen sráží zpátky na nulu,
+    // aby na obrazovce nezůstala viset délka minulé nahrávky.
+    // Se slovy je to stejné, a navíc: ve fragmentu je pod vlnou ukázková
+    // věta, protože galerie má obrazovku ukázat při práci. V klidu se
+    // nemluví, takže se návrhová pravda sundá, jinak by přístroj tvrdil,
+    // že rozumí něčemu, co nikdo neřekl.
+    if (!bezi) {
+      pis(el, 'cas', '00:00');
+      ukazSlova(el, '');
+    }
+    pis(el, 'napoveda', napovedaZapisu());
+    ukaz(el, 'zpatky', !bezi);
+  }
+
+  /** Srovnání s rámem. Volá se z pozorovatele hned, jak se medailon
+      přepne, a ještě jednou za vteřinu z tiku jako pojistka. */
+  function srovnej(el) {
+    var bezi = nahrava(el);
+    if (bezi === !!nahravka) return;
+    if (bezi) zacniPrepis(el);
+    else skonciPrepis(el);
+    kresliZapis(el);
+  }
+
+  O.zapis = {
+    sestav: function (el) {
+      var med = el.querySelector('.medallion');
+      // Ve fragmentu medailon nahrává, protože galerii má obrazovka
+      // ukázat při práci. V appce stav nasazuje rám, tak se návrhová
+      // pravda jednou sundá.
+      if (med) med.classList.remove('nahrava', 'running');
+
+      // Rám neoznamuje začátek nahrávání, jen přehodí třídu na medailonu.
+      // Pozorovatel je tak jediný způsob, jak přepis začít od prvního
+      // slova. Bez MutationObserver se přepis přeskočí, appka běží dál.
+      if (med && window.MutationObserver) {
+        new MutationObserver(function () {
+          try { srovnej(el); } catch (e) {}
+        }).observe(med, { attributes: true, attributeFilter: ['class'] });
+      }
+    },
+
+    kresli: function (el) {
+      try { srovnej(el); } catch (e) {}
+      kresliZapis(el);
+    },
+
+    tik: function (el) {
+      try { srovnej(el); } catch (e) {}
+    }
+  };
+
+  // ============================================================
+  // HROMÁDKA
+  //
+  // Nezařazené zápisy. U každého návrh, kam patří, ale zařadí se až
+  // ťuknutím, protože 07-dodelani.md říká, že jádro hromádky je
+  // potvrzení zařazení. Zařadit poslepu umí jediné tlačítko dole
+  // a to o sobě řekne, co udělalo.
+  //
+  // Prázdná hromádka je stav, ne chyba. Je uklizeno a nic víc.
+  // ============================================================
+
+  function popisNavrhu(w) {
+    var z = w.navrh ? D.zakazka(w.navrh) : null;
+    if (z) return 'vypadá to na ' + stitek(z);
+    return 'zatím bez návrhu';
+  }
+
+  function polozkaZapisu(w) {
+    return '<div class="item" data-akce="zarad" data-id="' + esc(w.id) + '">' +
+      '<div><div class="txt">' + esc(w.text) + '</div>' +
+      '<div class="sub">' + esc(popisNavrhu(w)) + '</div></div>' +
+      '<span class="side sub">' + esc(D.pred(w.cas)) + '</span></div>';
+  }
+
+  /** Nabídka pro zařazení. Návrh stojí první a je označený jako návrh:
+      potvrzení má být jedno ťuknutí, ale musí být vidět, že se potvrzuje
+      odhad, ne fakt. Poslední volba nechává zápis ležet, protože
+      nerozhodnout se je taky odpověď. */
+  function kamPatri(w) {
+    var out = [];
+    var navrh = w.navrh ? D.zakazka(w.navrh) : null;
+    if (navrh) {
+      out.push({ nadpis: esc(stitek(navrh)), pod: 'návrh appky', zakazka: navrh.id,
+                 popis: stitek(navrh) });
+    }
+    D.zive().concat(D.vPeci()).forEach(function (z) {
+      if (navrh && z.id === navrh.id) return;
+      out.push({ nadpis: esc(stitek(z)), pod: esc(D.FAZE[z.faze]), zakazka: z.id,
+                 popis: stitek(z) });
+    });
+    out.push({ nadpis: 'Nechat ležet', pod: 'zůstane na hromádce', lezet: true });
+    return out;
+  }
+
+  function zarad(radek) {
+    var w = zapisPodle(radek.dataset.id);
+    if (!w) return;
+    var a = A();
+    if (!a) return;
+    // Výběr z jediné možnosti není výběr. Když ještě není kam zařazovat,
+    // řekne se to rovnou a zápis zůstane ležet.
+    if (!D.db.zakazky.length) {
+      rekni('Zatím není kam zařadit, založ zakázku');
+      return;
+    }
+    // Plocha přejede celou obrazovku, takže si musí nést i to, co se
+    // právě zařazuje. Popiskem výběru je proto text zápisu.
+    a.vyber(esc(w.text), kamPatri(w), function (v) {
+      if (v.lezet) { rekni('Zůstává na hromádce'); return; }
+      Z.cvak('cedule');
+      // Zařazená položka odjede stranou a teprve pak se zapíše. Kdyby se
+      // zapsala dřív, překreslení by řádek zahodilo dřív, než by se hnul.
+      P.odeber(radek, function () {
+        D.zarad(w.id, v.zakazka);
+        rekni('Zařazeno k ' + v.popis);
+      });
+    });
+  }
+
+  function potvrdVse() {
+    var ceka = D.nezarazene();
+    if (!ceka.length) { rekni('Hromádka je prázdná'); return; }
+    var slepych = ceka.filter(function (w) { return !w.navrh; }).length;
+    var n = D.zaradVse();
+    Z.cvak('cedule');
+    // Zápis bez návrhu se zařadí bez zakázky. Není to chyba, ale appka
+    // to musí říct, jinak by tvrdila, že roztřídila i to, co netušila.
+    rekni(slepych
+      ? 'Zařazeno ' + n + ', z toho ' + slepych + ' bez zakázky'
+      : 'Zařazeno ' + kusy(n, 'zápis', 'zápisy', 'zápisů'));
+  }
+
+  function psatRukou() {
+    var a = A();
+    if (!a) return;
+    a.dialog('Zápis', 'Co si mám zapamatovat', function (text) {
+      if (!text) return;
+      D.novyZapis(text, 'psaní');
+      Z.cvak('cedule');
+      rekni('Na hromádce');
+    });
+  }
+
+  /** Otevřený zápis. Z hledání se na hromádku chodí s konkrétním
+      zápisem, a ten už může být zařazený, takže v seznamu nestojí.
+      Ukáže se proto nahoře i s celým přepisem, který se do řádku nevejde. */
+  function kresliOtevreny(el) {
+    var a = A();
+    var w = a && a.arg ? zapisPodle(a.arg) : null;
+    ukaz(el, 'otevreny', !!w);
+    if (!w) return;
+    pis(el, 'otevrenyText', w.prepis || w.text);
+    var z = w.vazba ? D.zakazka(w.vazba) : null;
+    var kde = z ? 'Zařazeno k ' + stitek(z)
+                : (w.zarazeno ? 'Zařazeno bez zakázky' : 'Čeká na hromádce');
+    pis(el, 'otevrenyKde', kde + ', ' + odkud(w.zdroj) + ', ' + D.pred(w.cas));
+  }
+
+  O.hromadka = {
+    sestav: function (el) {
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-akce]');
+        if (!b) return;
+        var akce = b.dataset.akce;
+        if (akce === 'zarad') { zarad(b); return; }
+        if (akce === 'potvrdit') { potvrdVse(); return; }
+        if (akce === 'rucne') psatRukou();
+      });
+    },
+
+    kresli: function (el) {
+      var ceka = D.nezarazene().slice().sort(function (a, b) { return b.cas - a.cas; });
+
+      pis(el, 'pocet', String(ceka.length));
+      slozeni(p(el, 'seznam'), ceka.length
+        ? ceka.map(polozkaZapisu).join('')
+        : prazdno('Je uklizeno', 'Podrž medailon a namluv, co se nesmí ztratit.'));
+
+      // Potvrdit vše nemá co potvrzovat, když je hromádka prázdná.
+      // Psaní rukou zůstává, to je jediná cesta, jak sem něco dostat
+      // bez hlasu.
+      ukaz(el, 'potvrdit', ceka.length > 0);
+
+      // Rozdělaný stav. Když někde běží stopky, návrhy míří tam a je
+      // poctivé to napsat, ne to nechat vypadat jako věštba.
+      var s = D.db.stopky;
+      var z = s.bezi && s.zakazka ? D.zakazka(s.zakazka) : null;
+      ukaz(el, 'mereni', !!z);
+      if (z) pis(el, 'mereni', 'Měřím ' + stitek(z));
+
+      kresliOtevreny(el);
+    }
+  };
+
+  // ============================================================
+  // HLEDÁNÍ
+  //
+  // Hledá se při psaní. Nálezy chodí z data.js jako plochý seznam
+  // a tady se jen seskupí, protože skupina je jediná hierarchie,
+  // kterou obrazovka má: rytý mikropopisek a pod ním řádky.
+  //
+  // Sto nálezů se nevysype. Z každé skupiny je vidět prvních pár
+  // a u popisku stojí, kolik jich je celkem, protože počet je odpověď
+  // sám o sobě: dvanáct zakázek s tímhle slovem znamená hledat jinak.
+  // ============================================================
+
+  var VE_SKUPINE = 5;
+  var POSLEDNICH = 6;
+
+  function poleDotazu(el) { return el.querySelector('[data-pole="dotaz"]'); }
+
+  /** Bez dotazu se ukazují poslední zakázky. Prázdná drážka není důvod
+      k prázdné desce, a nejčastější hledaná věc je stejně ta, na které
+      zrovna dělám. */
+  function posledniZakazky() {
+    return D.db.zakazky.slice().sort(function (a, b) {
+      return String(b.cislo).localeCompare(String(a.cislo));
+    }).slice(0, POSLEDNICH).map(function (z) {
+      return {
+        skupina: 'Poslední zakázky',
+        nadpis: stitek(z),
+        pod: D.popisZakazky(z),
+        strana: z.cena ? D.cislo(z.cena) : '',
+        kam: 'zakazka',
+        id: z.id
+      };
+    });
+  }
+
+  /** Zdroj zápisu chodí z dat holým jménem, tedy z hlas. Do řádku patří
+      v sedmém pádu, jak stojí ve fragmentu obrazovky. Věta je věc
+      obrazovky, ne dat, tak se skládá tady. */
+  function opravZdroj(n) {
+    if (n.kam !== 'hromadka') return n;
+    var w = zapisPodle(n.id);
+    if (w) n.pod = odkud(w.zdroj) + ', ' + D.pred(w.cas);
+    return n;
+  }
+
+  function polozkaNalezu(n) {
+    var atr = maObrazovku(n.kam)
+      ? ' data-go="' + esc(n.kam) + '"' + (n.id ? ' data-id="' + esc(n.id) + '"' : '')
+      : ' data-akce="chybi"';
+    return '<div class="item"' + atr + '>' +
+      '<div><div class="txt">' + esc(n.nadpis) + '</div>' +
+      (n.pod ? '<div class="sub">' + esc(n.pod) + '</div>' : '') + '</div>' +
+      (n.strana ? '<span class="side txt tab">' + esc(n.strana) + '</span>' : '') +
+      '</div>';
+  }
+
+  /** Seskupení v pořadí, v jakém nálezy přišly z dat. Pořadí skupin je
+      pořadí, ve kterém je data.js prohledává, tedy od zakázek k nabídkám,
+      a to je zároveň pořadí, jak často je hledám. */
+  function poSkupinach(nalezy) {
+    var poradi = [];
+    var mapa = {};
+    nalezy.forEach(function (n) {
+      if (!mapa[n.skupina]) { mapa[n.skupina] = []; poradi.push(n.skupina); }
+      mapa[n.skupina].push(n);
+    });
+    return poradi.map(function (jm) { return { nazev: jm, polozky: mapa[jm] }; });
+  }
+
+  function kodNalezu(nalezy) {
+    return poSkupinach(nalezy).map(function (s) {
+      var vidno = s.polozky.slice(0, VE_SKUPINE);
+      var zbyva = s.polozky.length - vidno.length;
+      // Počet stojí u popisku, jen když se skupina nevešla celá. Jinak si
+      // ho oko spočítá z řádků a číslo by bylo jen šum.
+      return '<span class="lbl mt4">' + esc(s.nazev) +
+        (zbyva > 0 ? ', ' + s.polozky.length : '') + '</span>' +
+        '<div class="list">' + vidno.map(polozkaNalezu).join('') +
+        (zbyva
+          ? '<div class="item"><div class="sub">Ještě ' +
+            kusy(zbyva, 'nález', 'nálezy', 'nálezů') + ', zpřesni dotaz.</div></div>'
+          : '') +
+        '</div>';
+    }).join('');
+  }
+
+  function kresliHledani(el) {
+    var pole = poleDotazu(el);
+    var dotaz = pole ? pole.value.trim() : '';
+    var nalezy = (dotaz ? D.hledej(dotaz) : posledniZakazky()).map(opravZdroj);
+    var kod;
+
+    if (nalezy.length) kod = kodNalezu(nalezy);
+    else if (dotaz) {
+      kod = prazdno('Nic k tomuhle není',
+        'Hledá se v zakázkách, klientech, zápisech, rozhodnutích i nabídkách. ' +
+        'Zkus kratší slovo nebo číslo zakázky.');
+    } else {
+      kod = prazdno('Zatím není co hledat',
+        'Založ zakázku, nebo si namluv zápis. Hledat se pak dá přes všechno naráz.');
+    }
+    slozeni(p(el, 'nalezy'), kod);
+  }
+
+  O.hledani = {
+    sestav: function (el) {
+      var pole = poleDotazu(el);
+      // V drážce stojí ukázkový dotaz, návrhová pravda pro galerii.
+      // Appka začíná prázdná.
+      if (pole) pole.value = '';
+
+      el.addEventListener('input', function (e) {
+        if (e.target.closest('[data-pole="dotaz"]')) kresliHledani(el);
+      });
+
+      el.addEventListener('click', function (e) {
+        if (e.target.closest('[data-akce="chybi"]')) {
+          rekni('Tahle obrazovka zatím není');
+        }
+      });
+
+      // Hledání se otevírá tahem od horní hrany, tedy gestem, po kterém
+      // člověk rovnou píše. Kurzor proto sedne do drážky, jakmile
+      // obrazovka dojede. Když je v drážce rozepsaný dotaz, je to návrat
+      // od nálezu zpátky a kurzor se nevnucuje.
+      el.addEventListener('animationend', function (e) {
+        var a = A();
+        if (String(e.animationName).indexOf('prichod') !== 0) return;
+        if (!pole || pole.value || !a || a.aktualni !== 'hledani') return;
+        try { pole.focus(); } catch (x) {}
+      });
+    },
+
+    kresli: kresliHledani
+  };
+
+  // Přepis je služba, ne obrazovka: sahá na něj i nastavení, až se bude
+  // zkoušet mikrofon, a případná nativní verze má proti čemu psát.
+  window.Etalon.zapis = { prepis: prepis, jde: jdePrepis };
+})();

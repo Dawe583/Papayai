@@ -1,15 +1,23 @@
 <!-- Hromádka nezařazených. Co appka posbírala a zatím neví, kam to patří.
      Seznam je rytý, jediný vystouplý předmět je plné tlačítko dole.
+     U každé položky stojí návrh, kam patří, ale jen jako návrh: ťuknutí na
+     řádek otevře výběr zakázek a teprve tam se rozhodne. Zařadit poslepu
+     umí jedno tlačítko a to o sobě řekne, kolik toho zařadilo bez zakázky.
      Tlačítka stojí pod sebou na střed. Vedle sebe se nevejdou, oba popisky
      jsou dlouhé a stín plného tlačítka by lezl do ghostu.
      Vedlejší úkon stojí před hlavním, stejně jako na Stopkách stojí vlevo od
      něj. Plné tlačítko tak zůstane ve stejné výšce jako na ostatních
-     obrazovkách, tedy hned nad lištou. -->
+     obrazovkách, tedy hned nad lištou.
+     Dva stavy jsou schované, protože galerie ukazuje běžnou práci:
+     řádek s běžícími stopkami, který vysvětluje, odkud se berou návrhy,
+     a otevřený zápis, se kterým se sem chodí z hledání. -->
 <style>
-  /* Stejné pravidlo jako na Zakázkách. Hlavička se rovná podle popisku,
-     aby první řádek začínal ve stejné výšce jako na ostatních obrazovkách. */
-  .s-hromadka .head-line { align-items: flex-start; }
-  .s-hromadka .head-line .num { line-height: 1; }
+  /* Přeplnění. Dlouhý přepis i dlouhé jméno klienta se zalomí uvnitř svého
+     sloupce, čas si vpravo drží vlastní. Nic nikdy nepřeteče z řádku ven. */
+  .s-hromadka .item > div { min-width: 0; }
+  .s-hromadka .item .txt,
+  .s-hromadka .item .sub,
+  .s-hromadka .cely { overflow-wrap: anywhere; }
 </style>
 <div class="phone">
   <div class="screen s-hromadka" data-slot="hromadka">
@@ -23,25 +31,34 @@
 
       <div class="head-line mt3">
         <span class="lbl">Nezařazeno</span>
-        <span class="num">3</span>
+        <span class="num" data-p="pocet">3</span>
       </div>
 
-      <div class="list mt4">
-        <div class="item">
+      <div class="txt muted cely mt2" data-p="mereni" data-go="stopky" hidden>Měřím 023 Galochrom</div>
+
+      <div data-p="otevreny" hidden>
+        <span class="lbl mt4">Otevřený zápis</span>
+        <div class="txt cely mt2" data-p="otevrenyText">Do pipeline přidat scoring leadů podle oboru a velikosti firmy.</div>
+        <div class="txt muted cely mt1" data-p="otevrenyKde">Zařazeno k 023 Galochrom, z hlasu, před 2 h</div>
+        <div class="rule bleed mt3"></div>
+      </div>
+
+      <div class="list mt4" data-p="seznam">
+        <div class="item" data-akce="zarad" data-id="w1">
           <div>
             <div class="txt">Scoring do pipeline</div>
             <div class="sub">vypadá to na 023 Galochrom</div>
           </div>
           <span class="side sub">před 2 h</span>
         </div>
-        <div class="item">
+        <div class="item" data-akce="zarad" data-id="w2">
           <div>
             <div class="txt">Ozvat se v pátek</div>
             <div class="sub">vypadá to na 026 Ergosenc</div>
           </div>
           <span class="side sub">před 4 h</span>
         </div>
-        <div class="item">
+        <div class="item" data-akce="zarad" data-id="w3">
           <div>
             <div class="txt">Fotky z provozu</div>
             <div class="sub">vypadá to na 025 Ippa Caffe</div>
@@ -51,22 +68,16 @@
       </div>
 
       <div class="center mt5">
-        <button class="pill ghost">Projít po jednom</button>
+        <button class="pill ghost" data-akce="rucne">Psát rukou</button>
       </div>
 
-      <div class="center mt2">
-        <button class="pill solid">Potvrdit vše</button>
+      <div class="center mt2" data-p="potvrdit">
+        <button class="pill solid" data-akce="potvrdit">Potvrdit vše</button>
       </div>
 
     </div>
 
     <div class="dock" data-slot="hromadka"></div>
-      <i class="well-round"></i>
-      <button class="medallion" aria-label="Hlavní nabídka">
-        <i class="ring"></i>
-        <i class="face"><i class="logo"></i></i>
-      </button>
-    </div>
 
   </div>
 </div>

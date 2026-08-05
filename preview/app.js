@@ -228,7 +228,7 @@ window.Etalon = window.Etalon || {};
   /** Jeden řádek textu. Nejčastější případ, tak má vlastní zkratku. */
   function dialog(nadpis, vyzva, hotovo) {
     var telo = plachta(nadpis,
-      '<textarea class="field plain" rows="3" placeholder="' + vyzva + '"></textarea>' +
+      '<textarea class="psaci" rows="3" placeholder="' + vyzva + '"></textarea>' +
       '<div class="center mt3"><button class="pill solid" data-ok>Uložit</button></div>' +
       '<div class="center mt2"><button class="pill ghost" data-zrus>Zpátky</button></div>');
     if (!telo) return;

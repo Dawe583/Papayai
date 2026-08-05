@@ -12,8 +12,8 @@ proklikat na skutečném telefonu dřív, než vznikne první řádek Swiftu.
 
 | Adresa | Co to je |
 | --- | --- |
-| `/` | Etalon jako web appka. Průchozí, na celý displej, dá se přidat na plochu telefonu a funguje offline. |
-| `/nahled` | Galerie všech obrazovek v rámečcích telefonu, na jednu stránku, s katalogem komponent. |
+| `/` | Etalon jako web appka. Živá: drží vlastní data, počítá z nich, stopky v ní běží. Na celý displej, dá se přidat na plochu telefonu a funguje offline. |
+| `/nahled` | Galerie všech 21 obrazovek v rámečcích telefonu, na jednu stránku, s katalogem komponent. |
 
 Lokálně stačí otevřít soubor, oba výstupy jsou samonosné:
 
@@ -22,12 +22,69 @@ open index.html
 open nahled/index.html
 ```
 
+## Živá, ne proklikávací
+
+`07-dodelani.md` říká, že v appce nebyl ani jeden skutečný údaj a že hotovo
+je deset až patnáct procent cesty. Tohle je zbytek jádra:
+
+- **Data** jsou v telefonu, v IndexedDB, a nikam se neposílají. Žádný účet,
+  žádný server. Když IndexedDB není, spadne se na localStorage.
+- **Stopky** opravdu měří, ptají se, na čem měříš, přežijí zavření appky
+  a po zastavení zapíšou hodiny. Dokud běží, otáčí se prstenec medailonu.
+- **Panel a Kasa** neopisují čísla, sčítají je z odpracovaného času, plateb
+  a fází zakázek.
+- **Zakázka** se založí, upraví, posune fází a archivuje. Smazání je pod
+  sklopnou krytkou, ne za dialogem.
+- **Podklad k faktuře** vypadne z hodin nebo z fáze a nese QR platbu podle
+  českého standardu SPD 1.0, spočítanou na zařízení.
+- **Zápis** funguje gestem: podržím medailon, mluvím, pustím. Zápis padne na
+  hromádku a zařadí se potvrzením, ne poslepu.
+- **Hledání** filtruje při psaní přes zakázky, klienty, zápisy i nabídky.
+- **Klienti, nabídky a sliby** hlídají, co leží bez odpovědi a co jsem komu
+  slíbil do kdy.
+- **Nastavení** se uloží a projeví: sazba se promítne do všech výpočtů,
+  vypnutý modul zmizí z nabídky i z lišty, plochý režim zahodí stíny.
+- **Data ven a zpátky** jedním souborem JSON, plus čtečka exportu
+  z Fakturoidu, aby se platby nepřepisovaly ručně.
+
+Rozsah je zúžený podle škrtů v `07-dodelani.md`: zbylo jádro, tedy Zakázky,
+Čas, Kasa, Zápis, Kartotéka, Nabídky, Sliby a Nastavení. Monitor, Mozek,
+Kronika, Šuplík a Kroužek jsou vědomě venku.
+
+## Stavy
+
+Podle plánu byla tohle nejchybějící část: každá obrazovka uměla jen ideální
+případ s dokonalými daty. Teď má každá vyřešené prázdno (a prázdno je stav,
+ne chyba), přeplnění dlouhým jménem a velkou částkou, a rozdělaný stav, tedy
+běžící stopky nad jinou zakázkou, než na kterou koukám. Rám k tomu přidává
+načítání, než doběhne úložiště, chybu modulu, která nepoloží celou appku,
+a stav bez signálu.
+
+## Pohyb
+
+Všechno má hmotu a nic nemizí prolnutím. Zdroj je `preview/pohyb.css`
+a `preview/pohyb.js`:
+
+- obrazovka se vysouvá zespodu jako karta ze slotu, zpátky zajíždí opačně,
+- řádky nenaskočí naráz, přijedou postupně, rytá linka se nakreslí zleva,
+- hlavní číslo se protáčí po číslicích, klapkové počítadlo se překlápí zprava,
+- ručička dojede, o kousek přejede a vrátí se, vteřinovka stopek jede plynule,
+  protože ji táhne mechanika,
+- stisk je okamžitý, návrat pomalejší, protože tak se chová guma,
+- načítání je rozkmitaná ručička, nic neproblikává,
+- nic netrvá přes 0.45 s.
+
+Snížení pohybu i plochý režim to všechno vypnou. Stavové animace, tedy pulz
+kontrolky a otáčení prstence při běžících stopkách, se ale nevypínají: nesou
+informaci a bez druhého kanálu by se ztratila.
+
 ## Design
 
 Skeuomorfismus v čisté černobílé: broušený kov, bílý smalt, gravírované
 popisky, sklo, knoflíky a páčky. Hloubka vzniká jen ze světla, ne z barvy.
-Jedno světlo vlevo nahoře, stejné v celé aplikaci, a v nativní verzi se to
-světlo bude hýbat podle náklonu telefonu.
+Jedno světlo vlevo nahoře, stejné v celé aplikaci, a **odlesk se hýbe podle
+náklonu telefonu** (na stole podle myši). Je to podpisová vlastnost návrhu
+a jediná věc, kvůli které to působí fyzicky a ne retro.
 
 Rozvržení stojí na vzduchu, ne na kartách. Displej je čelní panel přístroje
 a obsah leží přímo na něm. Na obrazovce je nejvýš jeden vystouplý předmět,
@@ -106,7 +163,29 @@ plochu**. Appka se spustí bez adresního řádku, na celý displej, a díky
 
 ## Stav
 
-Nakresleno je 13 obrazovek MVP, design systém stojí, web appka je průchozí.
-Kód ve SwiftUI je zatím jen základ komponent a nikdo ho nezkompiloval.
-Jméno Etalon je pracovní. Otevřené otázky jsou na konci souboru
-`docs/01-koncept.md`.
+Etapy 1 až 4 z `docs/07-dodelani.md` stojí a jsou průchozí: čas, peníze,
+zápis a obchod. Nakreslených a živých je 21 obrazovek, data jsou skutečná,
+pohyb běží, ikony sedí na jedné mřížce a značka má vektor.
+
+Kontrola je automatická a musí projít celá:
+
+```
+python3 preview/build.py     # složí appku i galerii
+node preview/check.js        # galerie: rozvržení a kontrast v obou skinech
+node preview/projdi.js       # živá appka: všechny obrazovky a deset úkonů
+```
+
+`projdi.js` nezkouší jen vzhled, ale co appka **dělá**: spustí a zastaví
+stopky, založí zakázku, posune fázi, zařadí zápis, vystaví fakturu, vyhledá,
+spočítá QR kód, vyveze a načte data a přepne plochý režim.
+
+Co zbývá: etapa 5, tedy nativní iOS, a etapa 6, tedy moduly, které jsou
+zatím škrtnuté. Kód ve SwiftUI je pořád jen základ komponent a nikdo ho
+nezkompiloval. Jméno Etalon je pracovní. Otevřené otázky jsou na konci
+souboru `docs/01-koncept.md`.
+
+Co web appka neumí a umět nebude, protože to stojí na iOS: Live Activity
+a Dynamic Island, widgety, Siri a zkratky, Face ID (zámek je tu krytka
+odemykaná medailonem), Watch, hlídání na pozadí, sync přes iCloud a shadery
+na zrno a broušený kov. Přepis hlasu web umí, ale jen tam, kde prohlížeč
+má rozpoznávání řeči; jinak se uloží délka nahrávky a text se dopíše.

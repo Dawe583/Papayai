@@ -1,0 +1,132 @@
+<!-- Kasa, rok a předpověď. Druhá polovina modulu peníze.
+     Horní půlka je, co bylo: dvanáct měsíců zpátky a tři čísla pod nimi.
+     Roční součet jede odometrem, ne klapkami. Klapky patří pokladně a ta je
+     v appce jedna, na měsíční Kase. Odometr je počítadlo na hřídeli, tedy stav
+     za delší dobu, a to je přesně tenhle údaj.
+
+     Dolní půlka je, co teprve přijde, a má schválně stejnou váhu jako horní.
+     06-penize.md říká, že freelanceři jako svůj největší problém neuvádějí
+     papírování, ale výkyvy příjmů. Předvídatelnost peněz je tedy těžiště celého
+     modulu, ne poznámka pod čarou, takže předpověď dostala vlastní sekci pod
+     rytou linkou, součet v hlavičce a řádek na každý měsíc.
+
+     Sloupečky mají popisek jen u čtvrtletí. Dvanáct popisků vedle sebe se na
+     šířku panelu nevejde a slilo by se to v šedý pruh, tak jsou popsané jen
+     hlavní dílky stupnice, jako na skutečné stupnici. Sloupeček tohoto měsíce
+     je plný, protože ještě neskončil a není s ostatními srovnatelný.
+
+     Vystouplý předmět tu není žádný. Sloupečky jsou ryté obrysy, čísla jsou
+     rytina do desky. Přístrojem téhle obrazovky je samotná stupnice. -->
+<style>
+  /* Dvanáct sloupečků místo sedmi. Rozteč se musí zúžit, jinak by na sloupec
+     zbylo míň místa než na jeho obrys. Graf je nižší než na Týdnu, protože
+     pod ním musí zůstat celá předpověď. */
+  .s-kasa-rok .bars { gap: 5px; height: 74px; }
+  /* Popisek má pevnou výšku i tam, kde je prázdný. Bez toho by nepopsané
+     sloupečky sedly níž a základna stupnice by se zvlnila. */
+  .s-kasa-rok .bars .bar span { height: 12px; white-space: nowrap; }
+
+  /* Tři čísla vedle sebe v šířce panelu. Popisek se do třetiny šířky vejde
+     jen na jeden řádek, tak je krátký. Číslo se nezalomí nikdy. */
+  .s-kasa-rok .stats .stat .n { font-size: 20px; white-space: nowrap; }
+  .s-kasa-rok .stats .stat .lbl { white-space: nowrap; }
+
+  /* Odometr nad deset milionů. Zmenší se počítadlo, ne panel. */
+  .s-kasa-rok .hero.uzke { font-size: 34px; }
+
+  /* Předpověď nese víc váhy než běžný seznam, tak má číslo v rytém serifu.
+     Řádek přitom zůstává stejně vysoký, roste jen tisk. */
+  .s-kasa-rok .predpoved .v {
+    font-family: "Instrument Serif", "Times New Roman", serif;
+    font-size: 19px;
+    line-height: 1.2;
+  }
+</style>
+<div class="phone">
+  <div class="screen s-kasa-rok" data-slot="kasa">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="pair mt3">
+        <span class="lbl">Posledních dvanáct měsíců</span>
+        <div class="hstack">
+          <div class="hero sm" data-p="soucet">1 131 000</div>
+          <span class="lbl">Kč</span>
+        </div>
+      </div>
+
+      <div class="bars mt4" data-p="sloupce">
+        <div class="bar"><i style="height:21px"></i><span></span></div>
+        <div class="bar"><i style="height:28px"></i><span>X</span></div>
+        <div class="bar"><i style="height:24px"></i><span></span></div>
+        <div class="bar"><i style="height:20px"></i><span></span></div>
+        <div class="bar"><i style="height:27px"></i><span>I</span></div>
+        <div class="bar"><i style="height:22px"></i><span></span></div>
+        <div class="bar"><i style="height:52px"></i><span></span></div>
+        <div class="bar"><i style="height:25px"></i><span>IV</span></div>
+        <div class="bar"><i style="height:21px"></i><span></span></div>
+        <div class="bar"><i style="height:40px"></i><span></span></div>
+        <div class="bar"><i style="height:23px"></i><span>VII</span></div>
+        <div class="bar hi"><i style="height:7px"></i><span></span></div>
+      </div>
+
+      <div class="stats mt3" data-p="staty">
+        <div class="stat">
+          <div class="n" data-p="prumer">94 250</div>
+          <span class="lbl" title="Průměr na měsíc">Měsíčně</span>
+        </div>
+        <div class="stat">
+          <div class="n" data-p="nejlepsi">189 000</div>
+          <span class="lbl" data-p="nejlepsiPopis" title="Nejlepší měsíc">Nejlepší</span>
+        </div>
+        <div class="stat">
+          <div class="n" data-p="zakazka">84 833</div>
+          <span class="lbl" title="Průměrná doplacená zakázka">Zakázka</span>
+        </div>
+      </div>
+
+      <div class="prazdno" data-p="prazdno" hidden>
+        <b>Rok je zatím prázdný</b>
+        Žádná zaplacená faktura ani zapsaná hodina. Sloupečky se objeví, jakmile
+        se sečte první měsíc.
+      </div>
+
+      <div class="rule bleed mt3"></div>
+
+      <div class="head-line mt3">
+        <span class="lbl">Předpověď, tři měsíce</span>
+        <span class="lbl" data-p="predpovedSoucet">131 000 Kč</span>
+      </div>
+
+      <div class="list tight predpoved" data-p="predpoved">
+        <div class="row">
+          <span class="k">Srpen</span>
+          <span class="v">43 000</span>
+        </div>
+        <div class="row">
+          <span class="k">Září</span>
+          <span class="v">88 000</span>
+        </div>
+        <div class="row">
+          <span class="k">Říjen</span>
+          <span class="v muted">nic</span>
+        </div>
+      </div>
+
+      <div class="prazdno" data-p="predpovedPrazdno" hidden>
+        <b>Nic nasmlouvaného</b>
+        Žádná zakázka nemá termín v příštích třech měsících. Do předpovědi se
+        počítá cena bez zaplacené zálohy.
+      </div>
+
+    </div>
+
+    <div class="dock" data-slot="kasa"></div>
+
+  </div>
+</div>

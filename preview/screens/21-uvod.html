@@ -1,0 +1,79 @@
+<!-- První spuštění. Není to uvítání s tlačítkem Pokračovat, je to uvedení
+     přístroje do provozu, a proto dělá jen dvě věci: naučí gesto medailonu
+     a nastaví sazbu. Bez sazby appka nespočítá ani korunu, takže je to
+     jediný údaj, na který se ptá dřív, než něco ukáže.
+     Lišta tu není. Dokud přístroj neběží, není kam chodit, a čtyři sloty
+     pod prázdnou deskou by jen slibovaly obsah, který ještě není.
+     Gesta stojí v seznamu jako popisky na desce: vlevo úkon, vpravo co udělá.
+     Nic se nepředvádí animací, protože gesto se stejně naučí až rukou.
+     Jediný vystouplý předmět na obrazovce je tlačítko dole. -->
+<style>
+  /* Značka. Maska, ne obrázek, aby se obarvila tuší podle skinu.
+     Stejná cesta jako na medailonu a na startovní obrazovce.
+     Deska je svislý pružný sloupec, takže by se prázdná značka bez
+     flex none nechala stlačit obsahem pod sebou. */
+  .s-uvod .znak {
+    display: block;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    background: var(--ink);
+    -webkit-mask: var(--logo) center / contain no-repeat;
+    mask: var(--logo) center / contain no-repeat;
+  }
+  /* Sazba je jediné pole na obrazovce, tak si drží vlastní sloupec vpravo
+     a zarovnává se jako číslo na stupnici. */
+  .s-uvod .sazba { width: 104px; }
+</style>
+
+<div class="phone">
+  <div class="screen s-uvod">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <i class="znak mt3"></i>
+
+      <div class="title mt3">Etalon</div>
+
+      <div class="txt dim mt2">Zakázky, čas a peníze. Data zůstanou v telefonu.</div>
+
+      <span class="lbl mt3">Medailon na liště</span>
+      <div class="list tight">
+        <div class="row">
+          <span class="k">Stisk</span>
+          <span class="v">Nabídka</span>
+        </div>
+        <div class="row">
+          <span class="k">Podržení</span>
+          <span class="v">Zápis hlasem</span>
+        </div>
+        <div class="row">
+          <span class="k">Otočení</span>
+          <span class="v">Modul vedle</span>
+        </div>
+        <div class="row">
+          <span class="k">Tah od horní hrany</span>
+          <span class="v">Hledání</span>
+        </div>
+      </div>
+
+      <div class="hstack between mt3">
+        <span class="lbl">Hodinová sazba</span>
+        <input class="psaci hodnota tab sazba" data-pole="sazba" inputmode="numeric"
+               value="1 200" aria-label="Hodinová sazba v korunách">
+      </div>
+      <div class="txt dim mt1" data-p="pod">V korunách, počítá se z ní cena.</div>
+
+      <div class="center mt3">
+        <button class="pill solid" data-akce="zacni">Začít měřit</button>
+      </div>
+
+    </div>
+
+  </div>
+</div>

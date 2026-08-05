@@ -1,0 +1,149 @@
+<!-- Karta klienta, vytažená z krabice a položená na desku. Odpovídá na jednu
+     otázku: mám se ozvat, a s čím.
+
+     Nahoře je, kdo to je a odkud přišel, vpravo na téže lince, jak platí.
+     Platební morálka není historka, je to vlastnost klienta, tak stojí vedle
+     toho, odkud přišel. Otevřená faktura po splatnosti přebije průměr, protože
+     to je stav, ne historie.
+
+     Pod tím teploměr vztahu, tentýž přístroj jako na kartách v krabici, a vedle
+     něj počet dní od posledního kontaktu. Poslední kontakt se nikde neukládá,
+     skládá se ze stop, které po sobě klient v datech nechal: posun fáze,
+     zapsaná hodina, faktura, nabídka, zápis z hovoru. Zvláštní pole by
+     znamenalo další věc, kterou musím ručně udržovat.
+
+     Tři čísla pod rytou linkou jsou celý vztah v číslech: co u mě utratil,
+     kolik zakázek a kolik hodin. Utraceno se počítá ze zaplacených faktur, ne
+     z cen zakázek: cena je dohoda, zaplaceno je fakt.
+
+     Další krok je jedna věta. Slib s termínem má přednost před krokem zakázky,
+     protože slib je závazek vůči člověku, kdežto krok je poznámka pro mě.
+     Dole vlevo kontakt jako odkaz do pošty, vpravo jediný vystouplý předmět
+     obrazovky, tedy tlačítko, kterým slib vzniká. -->
+<style>
+  /* Tři čísla vedle sebe v šířce panelu. Popisek se do třetiny šířky vejde jen
+     na jeden řádek, tak je krátký a nezalamuje se. */
+  .s-klient .stats .stat .n { font-size: 20px; white-space: nowrap; }
+  .s-klient .stats .stat .lbl { white-space: nowrap; }
+  /* Klient přes milion. Zmenší se číslice, ne sloupec: společná hrana čísel
+     je to jediné, co je drží v řadě. */
+  .s-klient .stats .stat .n.uzke { font-size: 16px; }
+
+  /* Faktura po splatnosti je stav, ne historka, tak nabere plnou tuš.
+     Kontrast místo barvy, stejně jako řádek po splatnosti na Kase. */
+  .s-klient .lbl.pozde { color: var(--ink); }
+
+  /* Kontakt. Odkaz do pošty, ne tlačítko: napsat mail je odchod z appky a ten
+     se nedělá vystouplým předmětem. Adresa leží na předtištěné lince, jako
+     když se na kartu dopíše rukou. Svislé odsazení drží cíl dotyku nad 44 body. */
+  .s-klient .kontaktni {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    padding: 6px 0;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .s-klient .kontaktni .adresa {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-bottom: 1px solid var(--rule-d);
+    box-shadow: 0 1px 0 var(--rule-l);
+  }
+  .s-klient .kontaktni:active .adresa { border-bottom-color: var(--ink); }
+  .s-klient .hstack .pill { flex: none; }
+
+  /* Řádek zakázky. Dlouhý název se zalomí uvnitř svého sloupce, částka si
+     drží svůj a nepřeteče z řádku ven. */
+  .s-klient .list .k { min-width: 0; overflow-wrap: anywhere; }
+  .s-klient .list .v { flex: none; }
+</style>
+<div class="phone">
+  <div class="screen s-klient">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <button class="back mt3" data-back>
+        <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        <span class="lbl">Kartotéka</span>
+      </button>
+
+      <div data-p="chybi" hidden>
+        <div class="prazdno">
+          <b>Karta tu není</b>
+          Nejspíš byla smazaná. Vrať se do kartotéky a vyber jinou.
+        </div>
+      </div>
+
+      <div data-p="telo">
+
+        <div class="title mt2" data-p="jmeno">Galochrom</div>
+
+        <div class="head-line mt2">
+          <span class="lbl" data-p="odkud">Doporučení, Brno</span>
+          <span class="lbl" data-p="plati">Platí včas</span>
+        </div>
+
+        <div class="hstack mt2">
+          <div class="gauge teplomer grow" data-p="teplomer" role="img"
+               aria-label="Teploměr vztahu, poslední kontakt dnes">
+            <i class="hladina" style="width:100%"></i>
+          </div>
+          <span class="lbl nowrap" data-p="kontakt">Dnes</span>
+        </div>
+
+        <div class="rule bleed mt3"></div>
+
+        <div class="stats divided mt3">
+          <div class="stat">
+            <div class="n tab" data-p="utratil">43 000</div>
+            <span class="lbl">Utratil</span>
+          </div>
+          <div class="stat">
+            <div class="n tab" data-p="zakazek">1</div>
+            <span class="lbl">Zakázky</span>
+          </div>
+          <div class="stat">
+            <div class="n tab" data-p="hodin">38,5</div>
+            <span class="lbl">Hodin</span>
+          </div>
+        </div>
+
+        <div class="pair mt3">
+          <span class="lbl">Další krok</span>
+          <div class="txt" data-p="krok">Poslat náhled Galochromu, zítra</div>
+        </div>
+
+        <span class="lbl mt2">Zakázky</span>
+        <div class="list tight" data-p="zakazky">
+          <div class="row" data-go="zakazka" data-id="z023">
+            <span class="k">023 Akviziční pipeline</span>
+            <span class="v tab">86 000</span>
+          </div>
+        </div>
+
+        <div class="hstack between mt3">
+          <a class="kontaktni" data-p="mail" href="mailto:pavel@galochrom.cz">
+            <span class="lbl">Napsat</span>
+            <span class="adresa" data-p="adresa">pavel@galochrom.cz</span>
+          </a>
+          <button class="pill solid" data-akce="slib">Slíbit</button>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="dock"></div>
+
+  </div>
+</div>

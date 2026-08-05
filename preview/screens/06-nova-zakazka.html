@@ -1,9 +1,25 @@
 <!-- Nová zakázka. Formulář není sloupec krabiček ani tabulka.
      Každé pole je rytý mikropopisek a pod ním hodnota, pole dělí jen vzduch.
-     Každé pole je samostatná sekce, proto je mezi nimi mt4, uvnitř pole 10 bodů.
+     Pole jsou řádky jednoho formuláře, ne samostatné sekce, proto je mezi
+     nimi mt3 a uvnitř pole 10 bodů.
      Klient s Typem a Odhad hodin s Termínem stojí vedle sebe, aby se šest
      hodnot vešlo na plochu bez stlačování rozestupů.
-     Jediný vystouplý předmět na obrazovce je tlačítko Založit, stojí samo dole. -->
+     Klient se píše jménem. Když ho kartotéka zná, řekne to popisek pod polem,
+     když ne, založí se při uložení nový. Ťuknutím na popisek se vybírá
+     z těch, které už tam jsou, takže se jméno nemusí psát podruhé.
+     Typ a druh ceny se nepíšou, vybírají se, proto nemají kurzor, ale
+     stejnou rytou linku: linka znamená pole, ne psaní.
+     Jediný vystouplý předmět na obrazovce je tlačítko Založit, stojí samo dole.
+     Prázdný povinný údaj se zamítne, tedy pole zavrtí hlavou a ozve se chyba.
+     Tiché nic by znamenalo, že appka neví, co se stalo. -->
+<style>
+  /* Psací pole je společný materiál, kreslí ho Detail zakázky.
+     Tady se jen srovnají do dvojic vedle sebe. */
+  .s-nova .hstack.between > .pair { flex: 1; min-width: 0; }
+  .s-nova .pair.right .psaci { text-align: right; }
+  /* Druh ceny stojí vedle částky a nesmí ji utlačit. */
+  .s-nova .volba-ceny { width: 88px; flex: none; text-align: right; }
+</style>
 <div class="phone">
   <div class="screen s-nova" data-slot="zakazky">
     <i class="notch"></i>
@@ -14,56 +30,54 @@
 
     <div class="stage">
 
-      <button class="back mt3">
+      <button class="back mt3" data-back>
         <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
         <span class="lbl">Nová zakázka</span>
       </button>
 
-      <div class="hstack between mt4">
+      <div class="hstack between mt3">
         <div class="pair">
           <span class="lbl">Klient</span>
-          <div class="txt">Galochrom</div>
+          <input class="psaci" data-pole="klient" placeholder="Jméno" value="Galochrom" aria-label="Klient">
+          <span class="lbl mt1" data-p="klientHint" data-akce="klient">V kartotéce</span>
         </div>
         <div class="pair right">
           <span class="lbl">Typ</span>
-          <div class="txt">Automatizace</div>
+          <div class="txt psaci" data-akce="typ" data-p="typ">Automatizace</div>
         </div>
       </div>
 
-      <div class="pair mt4">
+      <div class="pair mt3">
         <span class="lbl">Co to je</span>
-        <div class="txt">Akviziční pipeline</div>
+        <input class="psaci" data-pole="nazev" placeholder="Krátký název" value="Akviziční pipeline" aria-label="Název">
       </div>
 
-      <div class="pair mt4">
+      <div class="pair mt3">
         <span class="lbl">Cena</span>
-        <div class="txt">Pevná, 86 000 Kč</div>
+        <div class="hstack">
+          <input class="psaci tab" data-pole="cena" inputmode="numeric" placeholder="0" value="86 000" aria-label="Cena">
+          <div class="txt psaci volba-ceny" data-akce="cenaTyp" data-p="cenaTyp">pevná</div>
+        </div>
       </div>
 
-      <div class="hstack between mt4">
+      <div class="hstack between mt3">
         <div class="pair">
           <span class="lbl">Odhad hodin</span>
-          <div class="txt tab">60</div>
+          <input class="psaci tab" data-pole="odhad" inputmode="numeric" placeholder="0" value="60" aria-label="Odhad hodin">
         </div>
         <div class="pair right">
           <span class="lbl">Termín</span>
-          <div class="txt">16. srpna</div>
+          <input class="psaci" type="date" data-pole="termin" value="2025-08-16" aria-label="Termín">
         </div>
       </div>
 
-      <div class="center mt5">
-        <button class="pill solid">Založit</button>
+      <div class="center mt4">
+        <button class="pill solid" data-akce="zaloz">Založit</button>
       </div>
 
     </div>
 
     <div class="dock" data-slot="zakazky"></div>
-      <i class="well-round"></i>
-      <button class="medallion" aria-label="Hlavní nabídka">
-        <i class="ring"></i>
-        <i class="face"><i class="logo"></i></i>
-      </button>
-    </div>
 
   </div>
 </div>

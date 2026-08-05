@@ -1,0 +1,560 @@
+/* ============================================================
+   Etalon, pohyb.
+
+   Doktrína je v docs/03-design.md, oddíl Pohyb. Čtyři věty, ze kterých
+   se tady všechno odvozuje:
+
+   1. Všechno má hmotu. Nic nemizí prolnutím, věci dojedou a doznějí.
+   2. Stisk je okamžitý, návrat pomalejší. Tak se chová guma.
+   3. Nic neproblikává. Načítání je rozkmitaná ručička, ne kostra obsahu.
+   4. Nic netrvá přes 0.45 s. Delší pohyb už je atrakce, ne mechanika.
+
+   Každá animace tady má fyzický protějšek. Když se nedá popsat větou
+   "chová se to jako X", není v tomhle souboru.
+
+   Co tady schválně není: stisk tlačítka, páčky, knoflíku a medailonu.
+   Ten patří ke komponentě a je v etalon.css, u materiálu, který se mačká.
+   Kdyby se opsal sem, měla by jedna pravda dvě místa a rozešly by se.
+
+   Vypínače, obojí platí na celý dokument:
+     .plochy                    plochý režim, viz přístupnost
+     prefers-reduced-motion     systémové snížení pohybu
+   Obojí končí ve stejném stavu, jen okamžitě. Výjimka jsou stavové
+   animace, tedy pulz kontrolky, otáčení prstence a hledající ručička:
+   nesou informaci a bez druhého kanálu by se ztratila.
+   ============================================================ */
+
+:root {
+  /* --ease je v etalon.css a je výchozí pro všechny dojezdy. Tady
+     přibývají jen křivky, které etalon.css nepotřebuje. */
+
+  /* Pružina. Dojede, o kousek přejede a vrátí se, jako ručička budíku. */
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Tvrdý dopad bez doznění. Klapka, západka, dosednutí páčky. */
+  --snap: cubic-bezier(0.2, 0.9, 0.1, 1);
+  /* Guma. Zrychlí hned, dosedne pomalu. */
+  --press: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --t-stisk: 0.08s;
+  --t-navrat: 0.24s;
+  --t-prichod: 0.34s;
+  --t-vysun: 0.42s;
+
+  /* Rozestup mezi řádky při nájezdu. Menší už splyne v jeden skok,
+     větší se protáhne přes rozpočet 0.45 s. */
+  --t-radek: 32ms;
+}
+
+/* ============================================================
+   PŘÍCHOD OBRAZOVKY
+   Modul se vysouvá z panelu jako karta ze slotu, tedy zespodu.
+   Zpátky zajíždí opačně, protože se vrací tam, odkud přišel.
+   Panel ani lišta se nehýbou, mění se jen obsah: palec ví, kam sáhne,
+   ještě než se podívá.
+
+   Karta se nevynořuje prolnutím, ta jenom vyjede. Průhlednost je proto
+   krátká a končí ve třetině, aby na začátku nevznikla tvrdá hrana.
+   ============================================================ */
+@keyframes prichod {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  34% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes prichod-zpet {
+  from { opacity: 0; transform: translate3d(0, -12px, 0); }
+  34% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+
+/* ============================================================
+   NÁJEZD OBSAHU
+   Řádky nenaskočí naráz. Přijedou postupně shora dolů, s malým
+   posunem, jako když se sesype štos papírů na desku. Pořadí drží --i,
+   které nastaví pohyb.js. Strop na ně dává taky pohyb.js, jinak by
+   dvacátý řádek přijel za vteřinu a půl.
+   ============================================================ */
+@keyframes najezd {
+  from { opacity: 0; transform: translate3d(0, 9px, 0); }
+  to { opacity: 1; transform: none; }
+}
+/* Mřížka modulů se nenajíždí jako celek, ale po značkách: jinak by
+   dvanáct značek naskočilo jedním skokem. Pořadí pokračuje v číslování
+   rodiče, aby se řada nepředběhla. */
+.najezd > *:not(.mods),
+.najezd .mods > * {
+  animation: najezd 0.34s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * var(--t-radek));
+}
+
+/* Rytá linka se nekreslí posunem, ta se ryje: rydlo jede zleva doprava. */
+@keyframes rytina {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.najezd .rule {
+  transform-origin: left center;
+  animation: rytina 0.4s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * var(--t-radek));
+}
+
+/* ============================================================
+   ODOMETR
+   Hlavní číslo se protočí po číslicích, zprava doleva, jako počítadlo
+   na hřídeli: nejnižší řád táhne ten vyšší, takže se rozjede první.
+
+   Okno je vysoké přesně na jednu číslici a sloupec v něm jede o celé
+   násobky té výšky. Sloupec má na obou koncích číslici navíc, aby se
+   devítka mohla překlopit na nulu dopředu a ne couvnutím přes celý
+   válec. Sesazení zpátky do rozsahu dělá pohyb.js.
+   ============================================================ */
+.odo {
+  display: inline-flex;
+  align-items: baseline;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.odo .d {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  height: 1em;
+  line-height: 1;
+  text-align: center;
+  vertical-align: baseline;
+}
+.odo .d .col {
+  display: block;
+  transition: transform 0.32s var(--ease);
+}
+.odo .d .col > i {
+  display: block;
+  height: 1em;
+  line-height: 1;
+  font-style: normal;
+}
+/* Oddělovač tisíců je pevná mezera, ta se netočí a nic neořezává. */
+.odo .d.sep { overflow: visible; }
+
+/* Doskok. Když kola dojedou, celé počítadlo cvakne o vlásek dolů,
+   jako když západka dosedne do zubu. */
+@keyframes doskok {
+  0% { transform: translate3d(0, -2px, 0); }
+  55% { transform: translate3d(0, 1px, 0); }
+  100% { transform: none; }
+}
+.doskok { animation: doskok 0.2s var(--spring); }
+
+/* ============================================================
+   KLAPKOVÉ POČÍTADLO
+   Cedule na nádraží. Horní půlka staré číslice se sklopí přes spodní
+   a pod ní už leží nová. Klapka má osu v pantu, tedy uprostřed výšky.
+
+   Pozadí klapky je stejné jako u karty v etalon.css, jen dvakrát vyšší
+   a oříznuté, takže sedne na horní polovinu bod na bod. Jak padá,
+   ztrácí světlo: odklání se od zdroje vlevo nahoře.
+   ============================================================ */
+.flap { perspective: 240px; }
+.flap .klapka {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 50%;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 5px 5px 0 0;
+  transform-origin: bottom center;
+  backface-visibility: hidden;
+  background:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.075) 0%,
+      rgba(255, 255, 255, 0.02) 49.9%,
+      rgba(0, 0, 0, 0.30) 50.1%,
+      rgba(0, 0, 0, 0.14) 100%),
+    linear-gradient(145deg, #1e1e1e, #000);
+  background-size: 100% 200%;
+}
+/* Číslice uvnitř klapky sedí na stejném místě jako na kartě, jen ji
+   okno klapky ukazuje z poloviny. Odsazení je opsané z .flap. */
+.flap .klapka > span {
+  display: block;
+  height: 200%;
+  padding-top: 7px;
+  line-height: 1;
+}
+@keyframes klapnuti {
+  from { transform: rotateX(0deg); filter: brightness(1); }
+  to { transform: rotateX(-92deg); filter: brightness(0.72); }
+}
+.flap.klape .klapka { animation: klapnuti 0.16s var(--snap) forwards; }
+
+/* ============================================================
+   BUDÍK
+   Ručička dojede k hodnotě, o kousek přejede a vrátí se. Setrvačnost
+   dělá pružina, ne delší čas.
+
+   Vteřinovka běžících stopek setrvačnost nemá, tu táhne mechanika:
+   jede plynule, rovnoměrně, mezi dvěma tiky přesně vteřinu. Je to
+   stavová animace, ne přechod, a proto smí být delší než 0.45 s.
+   ============================================================ */
+.dial-hand {
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+  transition: transform 0.42s var(--spring);
+}
+.dial-hand.plynula { transition: transform 1s linear; }
+.dial-arc { transition: stroke-dashoffset 0.42s var(--ease); }
+
+/* Přístroj hledá signál: ručička se rozkmitá kolem nuly. Jediný
+   ukazatel načítání v celé appce, žádné blikající kostry obsahu. */
+@keyframes hleda {
+  0%, 100% { transform: rotate(-9deg); }
+  50% { transform: rotate(9deg); }
+}
+.dial-hand.hleda {
+  animation: hleda 0.9s ease-in-out infinite;
+  transition: none;
+}
+
+/* ============================================================
+   SLOUPEČKY A HLADINY
+   Sloupec vyroste ze základny, protože je to sloupec hodnot, ne blik.
+   Hladina stoupá, nikdy neskáče: je to nádrž, která se plní.
+   ============================================================ */
+@keyframes vyrust {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.bars .bar i {
+  transform-origin: bottom center;
+  transition: height 0.42s var(--ease);
+}
+.bars.rozjezd .bar i {
+  animation: vyrust 0.4s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 38ms);
+}
+
+.gauge .hladina { transition: height 0.42s var(--ease), width 0.42s var(--ease); }
+/* Rys na stupnici, tedy značka mezní hodnoty. Dojede jako ručička. */
+.gauge .rys { transition: transform 0.42s var(--spring); }
+
+/* Fázový pásek. Splněné dílky se rozsvěcí zleva, jako když se plní
+   nádrž po komorách. */
+.phases i { transition: background 0.3s var(--ease); }
+@keyframes zaplneni {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.phases.rozjezd i.done,
+.phases.rozjezd i.now {
+  transform-origin: left center;
+  animation: zaplneni 0.28s var(--snap) both;
+  animation-delay: calc(var(--i, 0) * 48ms);
+}
+
+/* ============================================================
+   KONTROLKA A MEDAILON
+   Doutnavka nesvítí barvou, ale jasem a pulzem. Základní pulz i
+   otáčení prstence jsou v etalon.css, protože bez nich by komponenta
+   nebyla celá. Tady přibývají jen dva stavy navíc.
+   ============================================================ */
+
+/* Poplach je rychlejší a tvrdší, ne jiná barva. Kroková křivka dělá
+   z plynulého dýchání přerušovaný záblesk, jako u relé. */
+@keyframes pulse-poplach { 0%, 100% { opacity: 1; } 50% { opacity: 0.08; } }
+.lamp.poplach { animation: pulse-poplach 0.9s steps(1, end) infinite; }
+
+/* Nahrávání. Prstenec se roztočí rychleji a kolem medailonu dýchá
+   kroužek, tedy jediné místo v appce, kde se něco nafukuje. Je to
+   membrána mikrofonu, ne ozdoba. */
+@keyframes dech {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.05); }
+}
+.medallion.nahrava .ring { animation: spin 5s linear infinite; }
+.medallion.nahrava::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-3);
+  animation: dech 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Doraz. Když gesto narazí na konec seznamu modulů, medailon cukne. */
+@keyframes cuknuti {
+  0%, 100% { transform: translateX(-50%); }
+  30% { transform: translateX(-50%) translateY(-3px); }
+  65% { transform: translateX(-50%) translateY(1px); }
+}
+.medallion.cuk { animation: cuknuti 0.28s var(--snap); }
+
+/* Značka na startu dýchá, dokud se nenačte úložiště. Nic neproblikává,
+   jen se to hýbe tak pomalu, aby bylo poznat, že přístroj žije. */
+@keyframes dychani {
+  0%, 100% { opacity: 0.45; transform: scale(0.97); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+/* ============================================================
+   PRŮBĚH ZVUKU
+   Řada rytých čárek. Výšku každé nastavuje pohyb.js podle hlasitosti,
+   přechod jen srovná skoky mezi dvěma měřeními.
+   ============================================================ */
+.wave i { transition: height 0.09s linear; }
+
+/* ============================================================
+   STISK ŘÁDKU
+   Řádek seznamu není předmět, takže nemá co zapadnout. Zamáčkne se
+   do desky: na okamžik ztmavne, jako když se do smaltu opře prst.
+   ============================================================ */
+@keyframes zamacknuti {
+  0% { background: transparent; }
+  25% { background: var(--rule-d); }
+  100% { background: transparent; }
+}
+.list > .row[data-go]:active,
+.list > .row[data-akce]:active,
+.item[data-go]:active,
+.item[data-akce]:active {
+  animation: zamacknuti 0.3s var(--ease);
+  border-radius: 8px;
+}
+
+/* Odškrtnutí. Rámeček se zaplní a cvakne, jako razítko. */
+@keyframes odskrtnuti {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.26); }
+  100% { transform: scale(1); }
+}
+.chk .box { transition: background 0.2s var(--snap), box-shadow 0.2s var(--snap); }
+.chk span { transition: color 0.25s var(--ease); }
+.chk.prave .box { animation: odskrtnuti 0.28s var(--spring); }
+
+/* ============================================================
+   SKLOPNÁ KRYTKA
+   Krytka nad spínačem, viz katalog v 03-design.md. Odklápí se nahoru
+   kolem pantu, dokud nestojí kolmo. Geometrii si kreslí komponenta,
+   tady je jen ten pohyb, protože bez něj to není krytka, ale obrázek.
+   ============================================================ */
+.krytka { perspective: 420px; }
+.krytka .viko {
+  transform-origin: top center;
+  transition: transform 0.3s var(--snap);
+  backface-visibility: hidden;
+}
+.krytka.odklopena .viko { transform: rotateX(-104deg); }
+
+/* ============================================================
+   VYSOUVACÍ PLOCHA
+   Nabídka, výběr, potvrzení. Vyjede zespodu přes displej a tažením
+   dolů zajede zpátky. Je to deska, kterou vytáhnu z přístroje, proto
+   se za ni dá chytit a proto při tažení jde s prstem.
+   ============================================================ */
+.sheet {
+  transform: translate3d(0, 100%, 0);
+  transition: transform var(--t-vysun) var(--ease);
+  background: linear-gradient(145deg, var(--panel-a), var(--panel-b));
+}
+.sheet.on { transform: none; }
+/* Úchyt. Jediný důvod, proč se plocha dá tahat prstem, tak musí být vidět. */
+.sheet .uchyt {
+  display: block;
+  width: 38px;
+  height: 4px;
+  flex: none;
+  margin: 10px auto 0;
+  border-radius: 999px;
+  background: var(--track);
+  box-shadow: 0 1px 0 var(--rule-l);
+}
+
+/* ============================================================
+   HLÁŠKA
+   Vysune se zpod lišty, chvíli stojí a zajede zpátky. Je to štítek,
+   který přístroj vyplázne, ne bublina.
+   ============================================================ */
+@keyframes hlaska-ven {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to { opacity: 1; transform: translateX(-50%); }
+}
+
+/* ============================================================
+   PŘÍRŮSTEK A ÚBYTEK V SEZNAMU
+   Nová položka se do seznamu zasune shora, smazaná vyjede stranou.
+   Ven jde do strany schválně: kdyby zmizela nahoru, splynulo by to
+   s příchodem a nebylo by poznat, co se stalo.
+   ============================================================ */
+@keyframes prirustek {
+  from { opacity: 0; transform: translate3d(0, -12px, 0); max-height: 0; }
+  to { opacity: 1; transform: none; max-height: 400px; }
+}
+@keyframes ubytek {
+  from { opacity: 1; transform: none; max-height: 400px; }
+  to {
+    opacity: 0;
+    transform: translate3d(64px, 0, 0);
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+.prirustek { animation: prirustek 0.34s var(--ease) both; overflow: hidden; }
+.ubytek { animation: ubytek 0.3s var(--ease) both; overflow: hidden; }
+
+/* ============================================================
+   ZAMÍTNUTÍ
+   Nemožný úkon prvkem zavrtí. Dvakrát, krátce, s doznívající
+   amplitudou, jako když se páčka opře o doraz.
+   ============================================================ */
+@keyframes zamitnuti {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+.zamitnuto { animation: zamitnuti 0.34s var(--snap); }
+
+/* Číslice, která právě tikla. Ne blik, jen dosednutí shora. */
+@keyframes tik {
+  from { opacity: 0.55; transform: translate3d(0, -1px, 0); }
+  to { opacity: 1; transform: none; }
+}
+.tika { animation: tik 0.12s linear; }
+
+/* ============================================================
+   PLOCHÝ REŽIM
+   Vlastní přepínač z 03-design.md. Zachová geometrii a rozvržení,
+   zahodí přechody, stíny a zrno. Užitečné i na starším zařízení.
+
+   Dva zásahy navíc oproti prvnímu návrhu:
+   1. Pohyb se zkrátí na nulu, protože plochý režim je i úsporný.
+   2. Prvky, které nesly netextový kontrast stínem, dostanou obrys.
+      Bez toho by po zahození stínů spadl sloupec grafu na 1.02:1
+      a drážka hledání na 1.68:1, tedy přesně tam, kde byly před
+      opravou popsanou v 03-design.md.
+   ============================================================ */
+body.plochy::after { display: none; }
+
+.plochy *,
+.plochy *::before,
+.plochy *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  animation-duration: 0.001s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0.001s !important;
+  transition-delay: 0s !important;
+}
+
+.plochy .screen { background-image: none; background-color: var(--panel-a); }
+.plochy .obj,
+.plochy .pill,
+.plochy .medallion,
+.plochy .instrument,
+.plochy .knob,
+.plochy .lever::after,
+.plochy .bars .bar i {
+  background-image: none;
+  background-color: var(--surf-a);
+}
+/* Zapuštěné plochy zůstávají tmavší i naplocho, jinak by knoflík páčky
+   splynul s dráhou a čelo medailonu s jeho tělem. */
+.plochy .well,
+.plochy .groove,
+.plochy .lever,
+.plochy .medallion .face,
+.plochy .dock .well-round {
+  background-image: none;
+  background-color: var(--well-a);
+}
+.plochy .pill.solid { background-color: var(--ink); }
+.plochy .pill.ghost { background-color: transparent; }
+.plochy .bars .bar.hi i { background-color: var(--ink); }
+
+/* Sklo je taky přechod. Naplocho zůstane jen ciferník, stejně jako při
+   snížené průhlednosti. */
+.plochy .dial-glass,
+.plochy .dial-lift { display: none; }
+.plochy .grad-a,
+.plochy .grad-b { stop-color: var(--well-b); }
+
+/* Vlákno broušeného kovu je textura, ta jde pryč s přechody. */
+.plochy .instrument::before,
+.plochy .knob::before,
+.plochy .medallion::before,
+.plochy .medallion .face::before { display: none; }
+
+/* Obrys místo hloubky. Kreslí dovnitř, aby se nezměnila geometrie. */
+.plochy .obj,
+.plochy .pill,
+.plochy .medallion,
+.plochy .instrument,
+.plochy .knob,
+.plochy .well,
+.plochy .groove,
+.plochy .lever,
+.plochy .lever::after,
+.plochy .chk .box,
+.plochy .dock .well-round,
+.plochy .bars .bar i {
+  outline: 1px solid var(--ink-3);
+  outline-offset: -1px;
+}
+
+/* Vroubkování je taky přechod. Zbude z něj čárkovaný prstenec, tedy
+   to, jak se vroubkování kreslí ve výkresu. Otáčení tím neztratíme,
+   a na otáčení stojí informace, že běží stopky. */
+.plochy .medallion .ring {
+  inset: 2px;   /* aby prstenec nesplynul s obrysem medailonu */
+  background: none;
+  border: 1px dashed var(--ink-3);
+  border-radius: 50%;
+  -webkit-mask: none;
+  mask: none;
+}
+
+/* Klapka je v plochém režimu prostá černá cedule s ryskou pantu. */
+.plochy .flap { background: var(--ink); color: var(--page); }
+.plochy .flap::after { top: 50%; height: 1px; background: var(--page); }
+.plochy .flap.gap { background: none; }
+
+/* ============================================================
+   SNÍŽENÍ POHYBU
+   Systémové nastavení. Všechno skončí ve stejném stavu, jen okamžitě.
+   Ne že se nestane nic.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001s !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Stavové animace zůstávají v obou režimech. Pulz kontrolky, otáčení
+   prstence a rozkmitaná ručička nejsou ozdoba: nesou stav, který se
+   jinak nedá přečíst. Doba je delší a amplituda menší, aby to bylo
+   spíš dýchání než blikání. */
+@media (prefers-reduced-motion: reduce) {
+  .lamp { animation: pulse 4s var(--ease) infinite !important; }
+  .lamp.poplach { animation: pulse-poplach 1.6s steps(1, end) infinite !important; }
+  .phases i.now { animation: pulse 4s var(--ease) infinite !important; }
+  .medallion.running .ring { animation: spin 34s linear infinite !important; }
+  .medallion.nahrava .ring { animation: spin 8s linear infinite !important; }
+  .dial-hand.hleda { animation: hleda 1.8s ease-in-out infinite !important; }
+  .start .znak { animation: dychani 3s ease-in-out infinite !important; }
+}
+.plochy .lamp { animation: pulse 2.6s var(--ease) infinite !important; }
+.plochy .lamp.poplach { animation: pulse-poplach 0.9s steps(1, end) infinite !important; }
+.plochy .phases i.now { animation: pulse 2.6s var(--ease) infinite !important; }
+.plochy .medallion.running .ring { animation: spin 34s linear infinite !important; }
+.plochy .medallion.nahrava .ring { animation: spin 5s linear infinite !important; }
+.plochy .dial-hand.hleda { animation: hleda 0.9s ease-in-out infinite !important; }
+.plochy .start .znak { animation: dychani 1.8s ease-in-out infinite !important; }

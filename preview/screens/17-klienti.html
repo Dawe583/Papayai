@@ -1,0 +1,158 @@
+<!-- Kartotéka. Krabice s kartami, ne seznam řádků: klient je věc, kterou bych
+     vzal do ruky, a karta je jeho papír.
+
+     Karta je vytlačená do papíru, tedy zapuštěná, ne vystouplá. Vystouplá karta
+     je polštář a pět polštářů pod sebou spolyká celý rozpočet ploch, ve kterém
+     má na displej nárok jeden vystouplý předmět. Tady je to tlačítko dole a nic
+     jiného.
+
+     Na kartě jsou tři věci. Kdo to je, odkud přišel a teploměr vztahu, tedy
+     dráha, která chladne s dny od posledního kontaktu. Lhůta chladnutí není
+     u všech stejná: u klienta, který mi vydělal nejvíc, chladne rychleji,
+     protože měsíc ticha je u něj zanedbání, kdežto u poptávky, která zatím nic
+     nepřinesla, je to normální provoz. Vedle dráhy proto stojí i počet dní.
+     Délka sloupce ani jas nesmí nést údaj samy.
+
+     Pořadí není abeceda. Nahoře je ten, u koho ticho stojí nejvíc.
+     Karty ve fragmentu jsou návrhová pravda, v appce je kreslí data. -->
+<style>
+  /* Karta klienta. Otisk do papíru: tmavá hrana nahoře vlevo, světlá dole
+     vpravo, tedy přesně obráceně než vystouplý předmět. Je to jediný způsob,
+     jak se v černobílé pozná díra od kopečku. Otisk je mělký schválně, karta
+     má být znát prstem, ne vidět přes celou desku. */
+  .s-klienti .karta {
+    position: relative;
+    padding: 13px 15px;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: inset 2px 2px 5px var(--sh), inset -2px -2px 5px var(--hi);
+  }
+  .s-klienti .karta + .karta { margin-top: var(--s1); }
+  /* Stisk kartu domáčkne hlouběji. Guma se stlačí a odskočí, papír se vytlačí
+     a zůstane, takže se tu nic neposouvá, jen se prohloubí otisk. */
+  .s-klienti .karta:active {
+    box-shadow: inset 4px 4px 9px var(--sh), inset -3px -3px 7px var(--hi);
+  }
+
+  /* Jméno a poslední kontakt na jedné lince. Dlouhé jméno klienta se zalomí
+     uvnitř svého sloupce, počet dní si drží svůj a nezalamuje se nikdy. */
+  .s-klienti .hlava {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .s-klienti .jmeno { font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
+  .s-klienti .kdy { flex: none; font-size: 12px; color: var(--ink-3); }
+  .s-klienti .odkud {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-top: 2px;
+    overflow-wrap: anywhere;
+  }
+
+  /* Teploměr vztahu. Sloupec rtuti ve vodorovné trubici: plný je čerstvý
+     kontakt, prázdný je ticho delší, než u tohohle klienta smí být. Dráha má
+     vlastní token, aby prošla 3:1 jako netextový prvek, stejně jako nesplněná
+     část fázového pásku. Tentýž přístroj má i karta v detailu, proto pravidlo
+     platí pro obě obrazovky. */
+  .s-klienti .teplomer,
+  .s-klient .teplomer {
+    position: relative;
+    height: 3px;
+    margin-left: 9px;
+    border-radius: 999px;
+    background: var(--track);
+    box-shadow: 0 1px 0 var(--rule-l);
+  }
+  /* Baňka teploměru. Rtuť v ní zůstává, i když sloupec klesne na nulu, takže
+     je pořád poznat, kde stupnice začíná a že je to přístroj, ne rytá linka
+     pod textem. Bez ní vypadá vychladlá karta jako podtržená. */
+  .s-klienti .teplomer::before,
+  .s-klient .teplomer::before {
+    content: "";
+    position: absolute;
+    left: -9px;
+    top: -2.5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  .s-klienti .teplomer .hladina,
+  .s-klient .teplomer .hladina {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-radius: 999px;
+    background: var(--ink);
+  }
+</style>
+<div class="phone">
+  <div class="screen s-klienti">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <span class="lbl">Kartotéka</span>
+        <span class="num tab" data-p="pocet">5</span>
+      </div>
+
+      <div class="rule bleed mt3"></div>
+
+      <div class="mt2" data-p="seznam">
+
+        <div class="karta" data-go="klient" data-id="k4">
+          <div class="hlava">
+            <span class="jmeno">Autoservis Topinka</span>
+            <span class="kdy">před 180 dny</span>
+          </div>
+          <div class="odkud">Doporučení, Kuřim</div>
+          <div class="gauge teplomer mt1" role="img"
+               aria-label="Teploměr vztahu, poslední kontakt před 180 dny">
+            <i class="hladina" style="width:0%"></i>
+          </div>
+        </div>
+
+        <div class="karta" data-go="klient" data-id="k5">
+          <div class="hlava">
+            <span class="jmeno">Ergosenc</span>
+            <span class="kdy">před 5 dny</span>
+          </div>
+          <div class="odkud">LinkedIn, Olomouc</div>
+          <div class="gauge teplomer mt1" role="img"
+               aria-label="Teploměr vztahu, poslední kontakt před 5 dny">
+            <i class="hladina" style="width:94%"></i>
+          </div>
+        </div>
+
+        <div class="karta" data-go="klient" data-id="k1">
+          <div class="hlava">
+            <span class="jmeno">Galochrom</span>
+            <span class="kdy">dnes</span>
+          </div>
+          <div class="odkud">Doporučení, Brno</div>
+          <div class="gauge teplomer mt1" role="img"
+               aria-label="Teploměr vztahu, poslední kontakt dnes">
+            <i class="hladina" style="width:100%"></i>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="center mt3">
+        <button class="pill solid" data-akce="novy">Nový klient</button>
+      </div>
+
+    </div>
+
+    <div class="dock"></div>
+
+  </div>
+</div>

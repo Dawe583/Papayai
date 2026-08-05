@@ -1,0 +1,123 @@
+<!-- Nabídky. Ne generátor dokumentů, ale sledování stavu: 07-dodelani.md je
+     v oddílu "Co škrtnout" zjednodušilo právě na tohle a sólo projekt umře na
+     rozsah, ne na složitost. Nabídka je tady záznam, ne papír.
+
+     Hlavní číslo je součet toho, co leží u klientů bez odpovědi. Vedle popisku
+     stojí kontrolka ticha, protože hlídání ticha je jediná věc, kvůli které se
+     tenhle modul otvírá: nabídka bez odpovědi sedm dní se musí hlásit sama.
+     Lhůta je stejná jako v hori() v data.js, jinak by panel hlásil ticho, které
+     tenhle seznam nezná.
+
+     Ťuknutí na řádek posune stav dál. Rozepsaná odejde, u odeslané se cesta
+     dělí, tak se obrazovka zeptá, jestli přijali nebo odmítli. U odmítnuté se
+     ptá na jeden důvod, protože po dvaceti nabídkách je to to nejcennější
+     v celém modulu: jediné místo, kde je vidět, na čem obchod padá.
+
+     Rozepsaná nabídka je rozdělaný stav a zůstává v seznamu nahoře, ne někde
+     v šuplíku: je to práce, kterou mám na stole já, ne klient.
+
+     Dole úspěšnost a nejčastější důvod odmítnutí. Úspěšnost se počítá jen
+     z nabídek, které dopadly. Kdyby se počítala ze všech, klesala by pokaždé,
+     když odejde nová, a to není zpráva o obchodu, to je zpráva o tempu.
+
+     Vystouplý předmět je jeden, tlačítko dole. Čísla i řádky jsou rytina. -->
+<style>
+  /* Seznam nabídek je hustší než ponk zakázek. Řádky jsou kratší, protože
+     nesou dvě věci místo tří, a dole musí zbýt místo na obě čísla. */
+  .s-nabidky .item { padding: 13px 0; }
+  .s-nabidky .item > div { min-width: 0; }
+  .s-nabidky .item .txt,
+  .s-nabidky .item .sub { overflow-wrap: anywhere; }
+
+  /* Kontrolka ticha v řádku. Mimo hstack je to inline prvek, tak by rozměr
+     nedostala. Stav nese i text vedle ní, jas nesmí nést údaj sám. */
+  .s-nabidky .sub .lamp {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 7px;
+  }
+  .s-nabidky .znak { display: flex; align-items: center; gap: var(--s1); }
+
+  /* Součet nad deset milionů. Zmenší se počítadlo, ne panel. */
+  .s-nabidky .hero.uzke { font-size: 34px; }
+
+  /* Nejčastější důvod je slovo, ne číslo, ale stojí na místě čísla: je to
+     hodnota měření, jen se měří slovem. Serif ji drží v jedné řadě s procenty. */
+  .s-nabidky .stats .stat .n { font-size: 22px; white-space: nowrap; }
+  .s-nabidky .stats .stat .lbl { white-space: nowrap; }
+</style>
+<div class="phone">
+  <div class="screen s-nabidky">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="pair mt3">
+        <div class="head-line">
+          <span class="lbl">Čeká na odpověď</span>
+          <span class="znak">
+            <i class="lamp" data-p="lampa"></i>
+            <span class="lbl" data-p="ticho">1 mlčí 7 dní</span>
+          </span>
+        </div>
+        <div class="hstack">
+          <div class="hero sm tab" data-p="ceka">64 000</div>
+          <span class="lbl">Kč</span>
+        </div>
+      </div>
+
+      <div class="rule bleed mt3"></div>
+
+      <div class="list" data-p="seznam">
+
+        <div class="item" data-akce="posun" data-id="n1">
+          <div>
+            <div class="txt">MedicalStore</div>
+            <div class="sub"><i class="lamp"></i>Odeslaná před 7 dny, ticho</div>
+          </div>
+          <span class="side txt tab">64 000</span>
+        </div>
+
+        <div class="item" data-akce="posun" data-id="n2">
+          <div>
+            <div class="txt">Ippa Caffe</div>
+            <div class="sub">Rozepsaná, ještě neodešla</div>
+          </div>
+          <span class="side txt tab">24 000</span>
+        </div>
+
+        <div class="item muted" data-akce="posun" data-id="n4">
+          <div>
+            <div class="txt">Ergosenc</div>
+            <div class="sub">Odmítnutá, cena</div>
+          </div>
+          <span class="side txt tab">18 000</span>
+        </div>
+
+      </div>
+
+      <div class="stats divided mt3">
+        <div class="stat">
+          <div class="n tab" data-p="uspesnost">50 %</div>
+          <span class="lbl" title="Podíl přijatých z rozhodnutých nabídek">Úspěšnost</span>
+        </div>
+        <div class="stat">
+          <div class="n" data-p="duvod">Cena</div>
+          <span class="lbl" title="Nejčastější důvod odmítnutí">Padá na</span>
+        </div>
+      </div>
+
+      <div class="center mt3">
+        <button class="pill solid" data-akce="nova">Zapsat nabídku</button>
+      </div>
+
+    </div>
+
+    <div class="dock"></div>
+
+  </div>
+</div>

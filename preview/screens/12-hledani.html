@@ -1,13 +1,38 @@
-<!-- Hledání. Otevře se otočením medailonu.
-     Nahoře zapuštěná drážka s dotazem, pod ní tři skupiny nálezů.
+<!-- Hledání. Otevře se tahem od horní hrany nebo otočením medailonu.
+     Nahoře zapuštěná drážka s dotazem, pod ní nálezy po skupinách.
+     Hledá se při psaní, tlačítko Hledat tu žádné není: každý úkon navíc
+     je důvod appku neotevřít.
      Skupiny dělí mezera a mikropopisek, žádný rámeček. Nic nevystupuje.
+     Ze skupiny je vidět prvních pět, sto nálezů by se vysypalo přes celou
+     desku a nedalo by se v nich číst. Když se skupina nevejde celá, přibude
+     u popisku počet a pod řádky věta, kolik jich zbývá.
      Řádek v KLIENTI ukazuje součet za klienta, tedy počet zakázek a odpracované
-     hodiny. Cenu neopisuje, ta už stojí o kus výš u zakázky. -->
+     hodiny. Cenu neopisuje, ta už stojí o kus výš u zakázky.
+     Bez dotazu tu stojí poslední zakázky, protože prázdná drážka není důvod
+     k prázdné desce. -->
 <style>
-  /* Jediné vlastní pravidlo. V drážce je napsaný dotaz, ne výzva k psaní.
-     Systémová šedá patří prázdnému poli, tohle je obsah, a obsah je inkoustový.
-     Není to kvůli kontrastu, šedá v drážce projde v obou skinech. */
-  .s-hledani .groove { color: var(--ink); }
+  /* Drážka je vstupní pole, ne obrázek pole. Materiál si drží systém,
+     tady se z něj jen sundá výbava, kterou prohlížeč přidává inputům.
+     Obsah je inkoustový, protože je to obsah. Systémová šedá patří
+     výzvě v prázdné drážce. */
+  .s-hledani .groove {
+    width: 100%;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    border: 0;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .s-hledani .groove:focus { outline: none; }
+  .s-hledani .groove::placeholder { color: var(--ink-3); }
+  .s-hledani .groove::-webkit-search-cancel-button { display: none; }
+
+  /* Přeplnění. Dlouhé jméno klienta se zalomí uvnitř svého sloupce
+     a částka nad milion si vedle něj drží vlastní. */
+  .s-hledani .item > div { min-width: 0; }
+  .s-hledani .item .txt,
+  .s-hledani .item .sub { overflow-wrap: anywhere; }
 </style>
 <div class="phone">
   <div class="screen s-hledani">
@@ -19,48 +44,49 @@
 
     <div class="stage">
 
-      <div class="groove mt3">Galochrom</div>
+      <input class="groove mt3" data-pole="dotaz" type="text" value="Galochrom"
+             placeholder="Hledat" aria-label="Hledat"
+             inputmode="search" enterkeyhint="search"
+             autocomplete="off" autocapitalize="off" spellcheck="false">
 
-      <span class="lbl mt4">Zakázky</span>
-      <div class="list">
-        <div class="item">
-          <div>
-            <div class="txt">023 Galochrom</div>
-            <div class="sub">Akviziční pipeline, stavba</div>
-          </div>
-          <span class="side txt tab">86 000</span>
-        </div>
-      </div>
+      <div data-p="nalezy">
 
-      <span class="lbl mt4">Klienti</span>
-      <div class="list">
-        <div class="item">
-          <div>
-            <div class="txt">Galochrom</div>
-            <div class="sub">1 zakázka, 38,5 hodiny</div>
+        <span class="lbl mt4">Zakázky</span>
+        <div class="list">
+          <div class="item" data-go="zakazka" data-id="z023">
+            <div>
+              <div class="txt">023 Galochrom</div>
+              <div class="sub">Akviziční pipeline, stavba</div>
+            </div>
+            <span class="side txt tab">86 000</span>
           </div>
         </div>
-      </div>
 
-      <span class="lbl mt4">Zápisy</span>
-      <div class="list">
-        <div class="item">
-          <div>
-            <div class="txt">Rozsah pipeline</div>
-            <div class="sub">z hovoru, 28. července</div>
+        <span class="lbl mt4">Klienti</span>
+        <div class="list">
+          <div class="item" data-go="klient" data-id="k1">
+            <div>
+              <div class="txt">Galochrom</div>
+              <div class="sub">1 zakázka, 38,5 hodiny</div>
+            </div>
           </div>
         </div>
+
+        <span class="lbl mt4">Zápisy</span>
+        <div class="list">
+          <div class="item" data-go="hromadka" data-id="w4">
+            <div>
+              <div class="txt">Rozsah pipeline</div>
+              <div class="sub">z hovoru, před 7 dny</div>
+            </div>
+          </div>
+        </div>
+
       </div>
 
     </div>
 
     <div class="dock"></div>
-      <i class="well-round"></i>
-      <button class="medallion" aria-label="Hlavní nabídka">
-        <i class="ring"></i>
-        <i class="face"><i class="logo"></i></i>
-      </button>
-    </div>
 
   </div>
 </div>

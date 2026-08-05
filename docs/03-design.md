@@ -287,6 +287,23 @@ Všechno má hmotu. Nic nemizí prolnutím.
 - Nic neproblikává. Když se něco načítá, ručička se rozkmitá, jako když
   přístroj hledá signál.
 
+### Jak je to postavené
+
+Doktrína výš je zadání, `preview/pohyb.css` a `preview/pohyb.js` jsou její
+překlad. CSS umí přechody a klíčové snímky, JavaScript to, co CSS neumí:
+protočit číslici na hodnotu, otočit ručičku o vypočítaný úhel, rozložit
+zpoždění po řádcích a přečíst náklon telefonu.
+
+Odlesk podle náklonu jde do jediné proměnné `--tilt`, kterou už drží
+`etalon.css` jako registrovanou vlastnost. Kov si podle ní kreslí odlesk
+sám, pohyb do něj jen tlumeně zapisuje. Bez tlumení by odlesk kmital
+s chvěním ruky.
+
+Vypínače platí na celý dokument a musí končit ve **stejném stavu, jen
+okamžitě**, ne že se nestane nic: snížení pohybu a plochý režim. Výjimka
+jsou stavové animace, tedy pulz kontrolky a otáčení prstence při běžících
+stopkách. Ty nesou informaci a bez druhého kanálu by se ztratila.
+
 ---
 
 ## Zvuk a haptika

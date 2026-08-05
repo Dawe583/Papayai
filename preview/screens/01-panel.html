@@ -3,7 +3,15 @@
      Na panelu schválně nevystupuje žádný předmět, všechno je rytina.
      Hlavní číslo je měsíc, statistiky mají vlastní rozsah, proto ho nesou
      v popisku: hodiny jsou za týden a sedí na Týdenní pohled, peníze jsou
-     stejné jako v Kase. Kontrolka drží jednu věc, která čeká nejdéle. -->
+     stejné jako v Kase. Kontrolka drží jednu věc, která čeká nejdéle,
+     a když nehoří nic, zhasne a řádek to napíše. Prázdná kontrolka je stav,
+     ne chyba: znamená uklizeno.
+     Datum vede na Týdenní pohled, protože týden je okno o řád větší.
+     Hlavní číslo se protočí jednou denně, při prvním otevření dne. Je to
+     probuzení přístroje, ne přechod mezi dvěma hodnotami, takže se při
+     každém návratu na panel neopakuje.
+     Dnešek pod linkou drží tři věci: běžící stopky s živým časem, sliby
+     na dnešek a čekající hromádku. Když není ani jedna, stojí tu prázdno. -->
 <div class="phone">
   <div class="screen">
     <i class="notch"></i>
@@ -14,42 +22,42 @@
 
     <div class="stage">
 
-      <span class="lbl mt3">Pondělí 4. srpna</span>
+      <span class="lbl mt3" data-p="datum" data-go="tyden">Pondělí 4. srpna</span>
 
       <div class="pair mt4">
         <span class="lbl">Tento měsíc</span>
-        <div class="hero">68 400<span class="unit">Kč</span></div>
+        <div class="hero"><span data-p="mesic">68 400</span><span class="unit">Kč</span></div>
       </div>
 
       <div class="stats mt5">
         <div class="stat">
-          <div class="n">31,5</div>
+          <div class="n" data-p="tyden">31,5</div>
           <span class="lbl">Za týden</span>
         </div>
         <div class="stat">
-          <div class="n">42 000</div>
+          <div class="n" data-p="faktura">42 000</div>
           <span class="lbl">K faktuře</span>
         </div>
         <div class="stat">
-          <div class="n">0</div>
+          <div class="n" data-p="lhuta">0</div>
           <span class="lbl">Po lhůtě</span>
         </div>
       </div>
 
-      <div class="hstack mt4">
-        <i class="lamp"></i>
-        <span class="txt dim">Nabídka MedicalStore, 7 dní</span>
+      <div class="hstack mt4" data-p="horiRadek" data-go="nabidky">
+        <i class="lamp" data-p="lampa"></i>
+        <span class="txt dim" data-p="hori">Nabídka MedicalStore, 7 dní</span>
       </div>
 
       <div class="rule bleed mt4"></div>
 
-      <div class="list">
+      <div class="list" data-p="dnesek">
         <div class="row">
-          <span class="k">Hovor, Ippa Caffe</span>
-          <span class="v">10:30</span>
+          <span class="k">Měřím, Galochrom</span>
+          <span class="v tab">02:14:07</span>
         </div>
         <div class="row">
-          <span class="k">Podklad k faktuře 019</span>
+          <span class="k">Podklad k faktuře 024</span>
           <span class="v muted">dnes</span>
         </div>
       </div>
@@ -57,12 +65,6 @@
     </div>
 
     <div class="dock"></div>
-      <i class="well-round"></i>
-      <button class="medallion" aria-label="Hlavní nabídka">
-        <i class="ring"></i>
-        <i class="face"><i class="logo"></i></i>
-      </button>
-    </div>
 
   </div>
 </div>

@@ -5,6 +5,40 @@ a je lepší to mít napsané černé na bílém než to zjistit až v půlce.
 
 ---
 
+## Stav k dnešku
+
+Tenhle dokument je zadání a zůstává, jak byl napsaný. Tohle je jediná
+dopsaná část a říká, co z něj je hotové.
+
+**Etapy 1 až 4 stojí a jsou průchozí ve web appce.** Datová vrstva je
+v IndexedDB s rámcem migrací a s pádem na localStorage, deset entit
+skutečně napsaných. Stopky měří a přežijí zavření appky, zakázka se založí,
+upraví a posune fází, Kasa se počítá z plateb a hodin, podklad k faktuře
+vypadne z hodin i z fáze a nese QR platbu spočítanou na zařízení, zápis
+se sebere gestem a zařadí potvrzením, hledání hledá při psaní, klienti,
+nabídky a sliby hlídají, co leží bez odpovědi. Nastavení se ukládá
+a projevuje.
+
+Z oddílu "Co dodělat na designu" je hotové: stavy (prázdno, přeplnění,
+načítání, chyba, offline, rozdělaný stav), pohyb (spuštěný, ne jen
+nakreslený), odlesk podle náklonu, ikony na jednotné mřížce, zvuk skládaný
+z oscilátoru a šumu a vektor značky.
+
+Ze seznamu chybějících obrazovek jsou dodělané všechny: editace zakázky,
+výběr zakázky při startu stopek, potvrzení zařazení zápisu, klient
+i seznam, nabídky se sledováním stavu, záloha a export, první spuštění
+s nastavením sazby a sklopná krytka před nevratnou akcí.
+
+**Zbývá etapa 5, tedy nativní iOS, a etapa 6, tedy škrtnuté moduly.**
+Zbývá taky to, co tenhle dokument říká o zkoušce: třicet dní používání.
+To se nedá odškrtnout kódem.
+
+Věcná oprava vynucená průzkumem je zanesená: limit pro plátcovství DPH
+je 2 000 000 Kč za kalendářní rok, druhá hranice 2 536 500 Kč znamená
+okamžité plátcovství, a Kasa počítá obojí.
+
+---
+
 ## Kde to dneska je
 
 Hotových je 13 obrazovek, návrhový systém, dvě podoby (Den a Noc), průchozí

@@ -161,6 +161,22 @@ window.Etalon = window.Etalon || {};
         ]
       },
       {
+        // Hotová práce, která čeká na vystavení. Bez ní by osivo nikdy
+        // neprošlo cestu Výkaz, podklad k faktuře, Kasa, a zkouška by
+        // hlásila "nic k fakturaci". Etapa dvě z 07-dodelani.md stojí
+        // právě na téhle cestě, tak musí být čím ji projít.
+        id: 'z020', cislo: '020', klient: 'k4', nazev: 'Úprava webu',
+        typ: 'Web', faze: 5, cenaTyp: 'hodinová', cena: 0, zaloha: 0,
+        termin: den(posun(d0, -2)), odhad: 6,
+        dalsiKrok: 'Vystavit fakturu, práce je předaná.',
+        odkazy: [], checklist: 'web',
+        historie: [
+          { faze: 0, kdy: den(posun(d0, -21)) },
+          { faze: 4, kdy: den(posun(d0, -14)) },
+          { faze: 5, kdy: den(posun(d0, -2)) }
+        ]
+      },
+      {
         id: 'z026', cislo: '026', klient: 'k5', nazev: 'Poptávka',
         typ: 'Audit', faze: 0, cenaTyp: 'hodinová', cena: 0, zaloha: 0,
         termin: '', odhad: 0,
@@ -266,7 +282,7 @@ window.Etalon = window.Etalon || {};
     // Dorovnání na odpracovaný čas, který zakázka podle svého stáří má mít.
     // Bez tohohle by zakázka založená před třemi měsíci vypadala jako nová,
     // protože smyčky výš sahají jen do začátku tohohle měsíce.
-    var doted = { z023: 38.5 * 60, z024: 9 * 60, z025: 1.5 * 60 };
+    var doted = { z023: 38.5 * 60, z024: 9 * 60, z025: 1.5 * 60, z020: 6 * 60 };
     Object.keys(doted).forEach(function (id) {
       var uz = zaznamy.reduce(function (a, c) {
         return c.zakazka === id ? a + c.minuty : a;
@@ -274,8 +290,12 @@ window.Etalon = window.Etalon || {};
       var chybi = doted[id] - uz;
       if (chybi < 30) return;
       var kdy = zakazky.filter(function (x) { return x.id === id; })[0].historie[0].kdy;
+      // Rozdělaná a předaná práce zůstává nevyfakturovaná, ostatní je
+      // dávno na faktuře. Bez toho rozdílu by Panel neměl co ukázat
+      // v čísle K faktuře a Výkaz by neměl co vystavit.
+      var uzNaFakture = ['z023', 'z020'].indexOf(id) < 0;
       zapisCas(posun(zDne(kdy), 3), id, chybi, 'zakázka', 'Práce před tímhle měsícem',
-               true, id !== 'z023');
+               true, uzNaFakture);
     });
 
     var platby = [
@@ -579,27 +599,33 @@ window.Etalon = window.Etalon || {};
   // ne na složitost. Zbývá jádro, tedy zakázky, čas, peníze, zápis
   // a klienti. Pět věcí místo dvanácti.
   //
-  // Pořadí je pořadí v hlavní nabídce. Ikona je rytina, tedy jedna
-  // linka bez vlastní hloubky, na mřížce 24 a s tahem 1.5.
+  // Pořadí je pořadí v hlavní nabídce.
+  //
+  // Ikona je rytina, tedy jedna linka bez vlastní hloubky. Celá sada leží
+  // na jedné mřížce: živá plocha 3,5 až 20,5 z 24, tah 1.5, zakulacené
+  // konce i rohy. Dřív byla každá ikona nakreslená zvlášť a bylo to vidět,
+  // jedna přetékala přes okraj, druhá se krčila uprostřed. Optický objem
+  // je vyrovnaný, ne matematický: kruhové značky jsou o kousek větší než
+  // hranaté, jinak by vedle nich vypadaly menší.
   // ============================================================
 
   var MODULY = [
     { jm: 'Zakázky', kam: 'zakazky',
-      ico: '<path d="M3 8h18M5 8v11h14V8M9 8V5h6v3"/>' },
+      ico: '<path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/>' },
     { jm: 'Čas', kam: 'stopky',
-      ico: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>' },
+      ico: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4h3"/><path d="M9.5 3.5h5"/><path d="M12 3.5v2.5"/>' },
     { jm: 'Kasa', kam: 'kasa',
-      ico: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M7 15h4"/>' },
+      ico: '<path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/>' },
     { jm: 'Zápis', kam: 'hromadka',
-      ico: '<rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 12a7 7 0 0 0 14 0M12 19v3"/>' },
+      ico: '<path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/>' },
     { jm: 'Kartotéka', kam: 'klienti',
-      ico: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16M9 7h6M9 16h6"/>' },
+      ico: '<path d="M3.5 10.5h17v10h-17z"/><path d="M3.5 10.5l2.5-4h12l2.5 4"/><path d="M9.5 14h5"/>' },
     { jm: 'Nabídky', kam: 'nabidky',
-      ico: '<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.4"/>' },
+      ico: '<path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>' },
     { jm: 'Sliby', kam: 'sliby',
-      ico: '<path d="M4 5h16v15l-8-4-8 4z"/><path d="M9 10l2 2 4-4"/>' },
+      ico: '<path d="M5.5 3.5h13v17l-6.5-3.5-6.5 3.5z"/><path d="M9 10l2.5 2.5 4-4"/>' },
     { jm: 'Nastavení', kam: 'nastaveni',
-      ico: '<path d="M3 7h9M17 7h4M3 17h5M13 17h8"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="10.5" cy="17" r="2.5"/>' }
+      ico: '<path d="M3.5 8h6M14.5 8h6M3.5 16h4M12.5 16h8"/><circle cx="12" cy="8" r="2.5"/><circle cx="10" cy="16" r="2.5"/>' }
   ];
 
   // ============================================================

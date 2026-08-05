@@ -1,7 +1,13 @@
 <!-- Zápis, nahrávání. Jediná obrazovka bez lišty: medailon se drží prstem
      a přístroj poslouchá. Není co ovládat, tak je skoro prázdná.
      Nic tu nevystupuje. Medailon je zamáčknutý do lůžka, průběh zvuku je rytina
-     a zbytek je typografie a vzduch. -->
+     a zbytek je typografie a vzduch.
+     Gesto obsluhuje rám, obrazovka jen ukazuje stav: běžící čas, hlasitost
+     a slova, jak je přepis chytá. Přepis je vidět proto, že je to jediná
+     zpráva o tom, že přístroj rozumí, ne jen slyší.
+     Tlačítko zpátky je schované, dokud se nahrává. Objeví se jen v klidu,
+     tedy když se sem člověk dostal odjinud než podržením medailonu a jinak
+     by z obrazovky bez lišty neměl kudy ven. -->
 <style>
   /* Bez lišty si spodní vzduch musí plocha udělat sama. Hodnota ze škály. */
   .s-zapis .stage { padding-bottom: var(--s5); }
@@ -33,6 +39,17 @@
   .s-zapis .wave i:nth-child(5n) { height: 8px; }
   .s-zapis .wave i:nth-child(7n) { height: 26px; }
   .s-zapis .wave i:nth-child(11n) { height: 14px; }
+
+  /* Slova, jak přicházejí z přepisu. Dva řádky a dost, pak se ořízne:
+     je to kontrolka, ne čtení, a diktát na deset vět nesmí obrazovku
+     roztáhnout. Výška je pevná, aby při prvním slově nic neposkočilo. */
+  .s-zapis .slova {
+    height: 44px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
 </style>
 <div class="phone">
   <div class="screen s-zapis">
@@ -45,11 +62,11 @@
     <div class="stage">
 
       <div class="pair center push">
-        <span class="lbl">Nahrávám</span>
-        <div class="hero">00:12</div>
+        <span class="lbl" data-p="stav">Nahrávám</span>
+        <div class="hero" data-p="cas">00:12</div>
       </div>
 
-      <div class="wave mt4">
+      <div class="wave mt4" data-p="vlna">
         <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
         <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
         <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
@@ -57,14 +74,20 @@
         <i></i>
       </div>
 
+      <div class="txt muted center slova mt3" data-p="slova">do pipeline přidat scoring leadů podle oboru a velikosti firmy</div>
+
       <div class="mid push">
-        <button class="medallion static running" aria-label="Nahrávání zápisu">
+        <button class="medallion static nahrava" aria-label="Nahrávání zápisu">
           <i class="ring"></i>
           <i class="face"><i class="logo"></i></i>
         </button>
       </div>
 
-      <div class="txt muted center mt3">Pusť a uloží se</div>
+      <div class="txt muted center mt3" data-p="napoveda">Pusť a uloží se</div>
+
+      <div class="center mt3" data-p="zpatky" hidden>
+        <button class="pill ghost" data-back>Zpátky</button>
+      </div>
 
     </div>
 

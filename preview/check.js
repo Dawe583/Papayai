@@ -20,11 +20,16 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
     .map(n => { const r = n.getBoundingClientRect(); return r.width * r.height; })
     .reduce((a, c) => a + c, 0);
   const sr = e.getBoundingClientRect();
+  // Galerie rámeček zmenšuje, takže rect vrací zmenšené pixely. Vzdálenost
+  // se musí převést zpátky na pixely panelu, jinak by pravidlo o vzduchu
+  // nad lištou platilo v galerii přísněji než v appce: 24 bodů by se měřilo
+  // jako 31. Poměr ploch měřítko nezajímá, ten vychází stejně.
+  const mer = e.offsetWidth ? sr.width / e.offsetWidth : 1;
   let clear = null;
   if (stage) {
     const kids = [...stage.children].filter(n => n.getBoundingClientRect().height > 0);
     const last = kids[kids.length - 1];
-    if (last) clear = Math.round(stage.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom);
+    if (last) clear = Math.round((stage.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) / mer);
   }
   return {
     nazev: cap ? cap.textContent.trim() : '?',

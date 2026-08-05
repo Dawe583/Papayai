@@ -1,12 +1,28 @@
 <!-- Výkaz hodin. Rozpis odpracovaného času za měsíc.
-     Srpen běží čtvrtý den, proto tři ryté řádky a hodně vzduchu.
+     Srpen běží čtvrtý den, proto pár rytých řádků a hodně vzduchu.
+     Měsíc se přepíná šipkami po stranách popisku. Dopředu jen po tenhle
+     měsíc: příští se ještě nestal, tam se listovat nedá.
      Dny jsou obyčejné řádky .list.tight, žádné vlastní CSS.
-     Součty sedí na Týdenní pohled: 1. 8. je 6,5, 2. 8. je 3,5 a 4. 8. je 2,5,
-     tedy stejné hodnoty, jaké mají sloupečky Pá, So a Po.
+     Součty sedí na Týdenní pohled: 2. 8. je 3,5 a 4. 8. je 2,5, tedy stejné
+     hodnoty, jaké mají sloupečky So a Po. Starší dny jsou pod nimi, výpis
+     se roluje.
      Devět hodin k fakturaci je Galochrom, tři a půl je nabídka pro MedicalStore,
-     a ta se nefakturuje, proto je u řádku napsané režie.
-     Hlavní úkon obrazovky je plné tlačítko na střed, mt5 nad ním ho oddělí
+     a ta se nefakturuje, proto je u řádku napsané režie. Koruny jsou hodnota
+     placených hodin při sazbě z nastavení, ne vystavené faktury.
+     Hodiny, které se nezměřily stopkami, se dopisují ručně. Bez toho by
+     appka po prvním zapomenutém startu přestala sedět a přestal bych ji
+     otevírat, což je podle 07-dodelani.md ta nejhorší možná porucha.
+     Hlavní úkon obrazovky je plné tlačítko na střed, mt3 nad ním ho oddělí
      od výpisu. Stejné tlačítko na stejném místě mají Nová zakázka i Hromádka. -->
+<style>
+  /* Šipky měsíce. Rytina, ne tlačítka: plocha by tu byla druhý předmět.
+     Záporný okraj vrací velký dotykový cíl zpátky do řádku popisku,
+     aby se kvůli němu nerozjel rytmus mezer. */
+  .s-vykaz .krok { padding: 12px; margin: -12px; border: 0; background: none; cursor: pointer; line-height: 0; }
+  .s-vykaz .krok svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none; }
+  .s-vykaz .krok:active svg { stroke: var(--ink); }
+  .s-vykaz .pair > .hstack + .hero { margin-top: 10px; }
+</style>
 <div class="phone">
   <div class="screen s-vykaz" data-slot="stopky">
     <i class="notch"></i>
@@ -18,24 +34,36 @@
     <div class="stage">
 
       <div class="pair mt3">
-        <span class="lbl">Srpen</span>
-        <div class="hero">12,5<span class="unit">hodiny</span></div>
+        <div class="hstack between">
+          <button class="krok" data-akce="mesic-zpet" aria-label="Předchozí měsíc">
+            <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <span class="lbl" data-p="mesic">Srpen</span>
+          <button class="krok" data-akce="mesic-vpred" aria-label="Další měsíc">
+            <svg width="14" height="14" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+        <div class="hero"><span data-p="hodin">12,5</span><span class="unit">hodiny</span></div>
       </div>
 
       <div class="stats mt4">
         <div class="stat">
-          <div class="n">9,0</div>
+          <div class="n" data-p="fakturace">9,0</div>
           <span class="lbl">K fakturaci</span>
         </div>
         <div class="stat">
-          <div class="n">3,5</div>
+          <div class="n" data-p="rezie">3,5</div>
           <span class="lbl">Režie</span>
+        </div>
+        <div class="stat">
+          <div class="n" data-p="koruny">10 800</div>
+          <span class="lbl">Korun</span>
         </div>
       </div>
 
       <div class="rule bleed mt4"></div>
 
-      <div class="list tight">
+      <div class="list tight" data-p="rozpis">
         <div class="row">
           <span class="k">4. 8. Galochrom</span>
           <span class="v">2,5</span>
@@ -44,25 +72,19 @@
           <span class="k">2. 8. MedicalStore, režie</span>
           <span class="v">3,5</span>
         </div>
-        <div class="row">
-          <span class="k">1. 8. Galochrom</span>
-          <span class="v">6,5</span>
-        </div>
       </div>
 
-      <div class="center mt5">
-        <button class="pill solid">Podklad k faktuře</button>
+      <div class="center mt3">
+        <button class="pill ghost" data-akce="dopsat">Dopsat hodiny</button>
+      </div>
+
+      <div class="center mt2">
+        <button class="pill solid" data-go="faktura">Podklad k faktuře</button>
       </div>
 
     </div>
 
     <div class="dock" data-slot="stopky"></div>
-      <i class="well-round"></i>
-      <button class="medallion" aria-label="Hlavní nabídka">
-        <i class="ring"></i>
-        <i class="face"><i class="logo"></i></i>
-      </button>
-    </div>
 
   </div>
 </div>

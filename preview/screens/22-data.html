@@ -1,0 +1,134 @@
+<!-- Data a záloha. Zásada tři z konceptu zní, že moje data zůstávají moje,
+     a to je splněné teprve tehdy, když jdou celá vzít a odnést jinam.
+     Proto je uložení zálohy jediný vystouplý předmět na obrazovce: ze všeho,
+     co se tu dá udělat, je nejdůležitější.
+     Nahoře je stav přístroje, tedy kolik čeho v datech je a odkdy jsou.
+     Počty stojí vedle sebe bez krabiček, protože je to jedna skupina čísel,
+     ne čtyři samostatné údaje.
+     Načítání jsou ryté řádky: záloha Etalonu a export z Fakturoidu. Import
+     je čtení souboru, ne stahování, takže funguje i v letadle. Řádek
+     Fakturoidu je vidět jen tehdy, když modul Peníze v sestavení je.
+     Dole jsou dvě věci, které se nedají vrátit, a proto jsou pod sklopnou
+     krytkou. Krytka je z katalogu v 03-design.md a řeší reálný problém:
+     smazání se nepotvrzuje dialogem, ale odklopením plechu. Je to rychlejší
+     než dialog a loktem se to nestane. Po stisku spínače se krytka sklopí
+     sama, protože odkrytý nevratný spínač je nepořádek. -->
+<style>
+  /* Řádek seznamu má vlastní display, a ten by přebil systémové skrytí.
+     Bez tohohle by se řádek Fakturoidu ukazoval i bez modulu Peníze. */
+  .s-data [hidden] { display: none !important; }
+
+  /* Sklopná krytka nad dvojicí spínačů. Na skutečném panelu kryje jeden
+     plech celou skupinu nevratných věcí, ne každý spínač zvlášť.
+     Krytka je plech přiléhající k desce, ne vystouplý předmět: hloubku nese
+     hrana a zapuštěná lůžka pod ní. Pohyb víka je v pohyb.css. */
+  .s-data .krytka { position: relative; flex: none; }
+  .s-data .krytka .spinace { display: flex; gap: 10px; }
+  .s-data .krytka .spinac {
+    flex: 1;
+    min-width: 0;
+    padding: 15px 8px;
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 11px;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    cursor: pointer;
+    background: linear-gradient(145deg, var(--well-a), var(--well-b));
+    box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi);
+  }
+  .s-data .krytka .viko {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    cursor: pointer;
+    /* Víko je značka i prvek, tedy i, a to se dědí do popisku jako kurzíva.
+       Ražba do plechu se nesází kurzívou. */
+    font-style: normal;
+    background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+    box-shadow: inset 0 0 0 1px var(--rule-d), 0 1px 0 var(--rule-l);
+  }
+</style>
+
+<div class="phone">
+  <div class="screen s-data">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <button class="back mt3" data-back>
+        <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        <span class="lbl">Data</span>
+      </button>
+
+      <div class="head-line mt3">
+        <span class="lbl">V přístroji</span>
+        <span class="lbl" data-p="odkdy">Od 12. září 2024</span>
+      </div>
+
+      <div data-p="pocty">
+        <div class="stats mt3">
+          <div class="stat">
+            <div class="n tab">16</div>
+            <span class="lbl">Zakázky</span>
+          </div>
+          <div class="stat">
+            <div class="n tab">148</div>
+            <span class="lbl">Záznamy</span>
+          </div>
+          <div class="stat">
+            <div class="n tab">15</div>
+            <span class="lbl">Platby</span>
+          </div>
+          <div class="stat">
+            <div class="n tab">5</div>
+            <span class="lbl">Klienti</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="center mt3">
+        <button class="pill solid" data-akce="export">Uložit zálohu</button>
+      </div>
+
+      <span class="lbl mt4">Načíst</span>
+      <div class="list tight">
+        <div class="row" data-akce="import">
+          <span class="k">Zálohu Etalonu</span>
+          <span class="v muted">soubor JSON</span>
+        </div>
+        <div class="row" data-akce="fakturoid" data-p="fakturoid">
+          <span class="k">Z Fakturoidu</span>
+          <span class="v muted">export faktur</span>
+        </div>
+      </div>
+
+      <div class="krytka mt3">
+        <div class="spinace">
+          <button class="spinac" data-akce="ukazka">Vrátit ukázková data</button>
+          <button class="spinac" data-akce="vycisti">Vyčistit na prázdno</button>
+        </div>
+        <i class="viko"><span class="lbl">Nevratné, odklop</span></i>
+      </div>
+
+      <input type="file" data-pole="zaloha" accept="application/json,.json"
+             aria-label="Soubor se zálohou" hidden>
+      <input type="file" data-pole="faktury" accept="application/json,.json"
+             aria-label="Export faktur z Fakturoidu" hidden>
+
+    </div>
+
+    <div class="dock"></div>
+
+  </div>
+</div>

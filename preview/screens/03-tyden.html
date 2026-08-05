@@ -1,13 +1,15 @@
 <!-- Týdenní pohled. Stáhne se z Panelu dolů, patří tedy k Panelu, ne do modulu.
      Proto nemá v liště žádný aktivní slot, stejně jako Panel a Nabídka.
-     Okno je posledních sedm dní, dnešek stojí jako poslední sloupeček.
+     Okno je kalendářní týden, od pondělí, dnešek stojí jako poslední sloupeček.
      Budoucí dny se nekreslí, přístroj ukazuje jen to, co se stalo.
      Jediný přístroj je sloupečkový graf, zbytek je rytina.
      Sloupečky sedí na výkaz hodin: pátek 6,5, sobota 3,5, neděle nic,
      pondělí 2,5. Placené hodiny jsou hodiny na zakázce, režie je obchod,
-     tedy hovory a nabídky. Hotovo je hodnota práce za těch sedm dní, ne
+     tedy hovory a nabídky. Hodnota práce je za těch sedm dní, ne
      vystavené faktury, ty patří do Kasy. Pod linkou stojí jeden řádek s tím,
-     co se za týden stalo. Druhý se sem nevejde, plocha je plná. -->
+     co se za týden stalo. Druhý se sem nevejde, plocha je plná.
+     Tažením do stran se listuje po týdnech zpátky. Dopředu ne: příští týden
+     se ještě nestal, takže se gesto zamítne a graf zavrtí hlavou. -->
 <div class="phone">
   <div class="screen s-tyden">
     <i class="notch"></i>
@@ -18,14 +20,14 @@
 
     <div class="stage">
 
-      <span class="lbl mt3">29. července až 4. srpna</span>
+      <span class="lbl mt3" data-p="rozsah">29. července až 4. srpna</span>
 
       <div class="pair mt4">
         <span class="lbl">Odpracováno</span>
-        <div class="hero">31,5<span class="unit">hodin</span></div>
+        <div class="hero"><span data-p="hodin">31,5</span><span class="unit">hodiny</span></div>
       </div>
 
-      <div class="bars mt4">
+      <div class="bars mt4" data-p="sloupce">
         <div class="bar"><i style="height:49px"></i><span>Út</span></div>
         <div class="bar"><i style="height:62px"></i><span>St</span></div>
         <div class="bar"><i style="height:58px"></i><span>Čt</span></div>
@@ -37,37 +39,31 @@
 
       <div class="stats mt5">
         <div class="stat">
-          <div class="n">24,0</div>
+          <div class="n" data-p="placeno">24,0</div>
           <span class="lbl">Placeno</span>
         </div>
         <div class="stat">
-          <div class="n">7,5</div>
+          <div class="n" data-p="rezie">7,5</div>
           <span class="lbl">Režie</span>
         </div>
         <div class="stat">
-          <div class="n">28 800</div>
-          <span class="lbl">Hotovo</span>
+          <div class="n" data-p="hodnota">28 800</div>
+          <span class="lbl">Hodnota</span>
         </div>
       </div>
 
       <div class="rule bleed mt4"></div>
 
-      <div class="list">
+      <div class="list" data-p="udalosti">
         <div class="row">
           <span class="k">Posun fáze</span>
-          <span class="v">Galochrom do stavby</span>
+          <span class="v">Galochrom, stavba</span>
         </div>
       </div>
 
     </div>
 
     <div class="dock"></div>
-      <i class="well-round"></i>
-      <button class="medallion" aria-label="Hlavní nabídka">
-        <i class="ring"></i>
-        <i class="face"><i class="logo"></i></i>
-      </button>
-    </div>
 
   </div>
 </div>

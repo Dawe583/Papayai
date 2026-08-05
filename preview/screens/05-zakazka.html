@@ -1,10 +1,73 @@
 <!-- Detail zakázky 023. Všechno leží přímo na panelu.
      Hierarchii nese titulek, fázový pásek a ryté linky, ne krabičky.
-     Titulek je jen klient, aby se vešel na jeden řádek. Popis a fáze nese
-     mikropopisek nad páskem, stejně jako podřádek v seznamu zakázek.
-     Titulek a pásek jsou jedna skupina, drží je mezera mt2. Sekce se dělí mt4.
-     Fáze stavba je pátá z osmi, proto čtyři .done a pátá .now.
-     Dole je schválně hodně prázdna, další krok tam stojí sám. -->
+     Titulek je název práce, protože ten se tady přepisuje. Kdo si ji objednal
+     a jaké má číslo, stojí v hlavičce nad ním, stejně jako v seznamu zakázek.
+     Titulek a pásek jsou jedna skupina, drží je mezera mt2.
+     Fáze stavba je pátá z osmi, proto čtyři .done a pátá .now. Kolikátá to je,
+     se nepíše, protože to pásek ukazuje sám. Vedle něj stojí jen její jméno.
+     Pásek je zároveň ovládání: ťuknutím se vysune plocha s posunem fáze
+     a s historií, tedy s tím, jak dlouho zakázka ležela ve které fázi.
+     Historie na panel nepatří, je to log, ne stav.
+     Čísla jsou čtyři a každé nese svůj údaj v popisku vlevo a přepisovatelnou
+     hodnotu vpravo: co je spočítané, stojí u popisku, co se dá změnit, stojí
+     jako hodnota. Jednotky se u nich nepíšou. Popisek říká, co to je, a bez
+     nich mají všechna čtyři pole stejně široký sloupec, tedy společnou hranu. Kontrolní seznam z Mozku visí na popisku Dalšího kroku,
+     protože pátý řádek by z výpisu čísel udělal tabulku. Otvírá se do plochy,
+     v odškrtávání se musí mít kde trefit.
+     Smazání je nevratné, proto je pod sklopnou krytkou a ne v dialogu.
+     Krytka se musí odklopit, takže se to nestane loktem. -->
+<style>
+  /* Psací pole je společný materiál, sedí v etalon.css. Tady zůstává jen
+     to, co platí pro tuhle obrazovku. */
+
+  /* Hodnoty stojí ve společném sloupci a zarovnávají se na pravou hranu,
+     jako čísla na stupnici. */
+  .s-zakazka .list .v { display: flex; justify-content: flex-end; }
+  /* Jméno fáze stojí vedle pásku, ne nad ním: je to jeho popiska,
+     jako ryté písmeno u stupnice. */
+  .s-zakazka .fazovka { display: flex; align-items: center; gap: 14px; }
+  .s-zakazka .fazovka .lbl { flex: none; }
+  .s-zakazka .fazovka .phases { flex: 1; }
+  /* Dvojice popisků nad polem. Vpravo je ovládání, tak musí mít cíl
+     pro palec. Záporný okraj ho vrací zpátky do řádku popisku. */
+  .s-zakazka .pair > .hstack + .psaci { margin-top: 10px; }
+  .s-zakazka .tuk { padding: 14px 0 14px 22px; margin: -14px 0 -14px -22px; cursor: pointer; }
+  /* Tlačítko je na téhle obrazovce nižší, aby se pod čísla vešlo
+     i s krytkou vedle sebe. */
+  .s-zakazka .pill { padding: 12px 22px; }
+
+  /* Sklopná krytka nad spínačem. Nevratná akce se nepotvrzuje dialogem,
+     ale odklopením krytky, jako u vypínače, který nesmí jít přehodit loktem.
+     Krytka je plech přiléhající k desce, ne vystouplý předmět: hloubku nese
+     hrana a zapuštěné lůžko pod ní. Pohyb víka je v pohyb.css. */
+  .s-zakazka .krytka { position: relative; width: 120px; height: 44px; flex: none; }
+  .s-zakazka .krytka .spinac {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    cursor: pointer;
+    background: linear-gradient(145deg, var(--well-a), var(--well-b));
+    box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi);
+  }
+  .s-zakazka .krytka .viko {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    cursor: pointer;
+    background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+    box-shadow: inset 0 0 0 1px var(--rule-d), 0 1px 0 var(--rule-l);
+  }
+</style>
 <div class="phone">
   <div class="screen s-zakazka" data-slot="zakazky">
     <i class="notch"></i>
@@ -15,62 +78,80 @@
 
     <div class="stage">
 
-      <button class="back mt3">
+      <button class="back mt3" data-back>
         <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
-        <span class="lbl">Zakázka 023</span>
+        <span class="lbl" data-p="hlavicka">Zakázka 023, Galochrom</span>
       </button>
 
-      <div class="title mt4">Galochrom</div>
-
-      <div class="pair mt2">
-        <span class="lbl">Akviziční pipeline, stavba</span>
-        <div class="phases">
-          <i class="done"></i>
-          <i class="done"></i>
-          <i class="done"></i>
-          <i class="done"></i>
-          <i class="now"></i>
-          <i></i>
-          <i></i>
-          <i></i>
+      <div data-p="chybi" hidden>
+        <div class="prazdno">
+          <b>Zakázka tu není</b>
+          Nejspíš byla smazaná. Vrať se do zakázek a vyber jinou.
         </div>
       </div>
 
-      <div class="rule bleed mt4"></div>
+      <div data-p="telo">
 
-      <div class="list tight">
-        <div class="row">
-          <span class="k">Zaplaceno</span>
-          <span class="v">43 000 z 86 000 Kč</span>
+        <div class="title sm mt2">
+          <input class="psaci" data-pole="nazev" value="Akviziční pipeline" aria-label="Název zakázky">
         </div>
-        <div class="row">
-          <span class="k">Termín</span>
-          <span class="v">16. srpna, za 12 dní</span>
-        </div>
-        <div class="row">
-          <span class="k">Hodiny</span>
-          <span class="v">38,5 z 60</span>
-        </div>
-        <div class="row">
-          <span class="k">Sazba v plánu</span>
-          <span class="v">1 433 Kč/h</span>
-        </div>
-      </div>
 
-      <div class="pair mt4">
-        <span class="lbl">Další krok</span>
-        <div class="txt">Poslat náhled ke schválení.</div>
+        <div class="fazovka mt2">
+          <span class="lbl" data-p="faze">Stavba</span>
+          <div class="phases" data-akce="faze" data-p="pasek">
+            <i class="done"></i>
+            <i class="done"></i>
+            <i class="done"></i>
+            <i class="done"></i>
+            <i class="now"></i>
+            <i></i>
+            <i></i>
+            <i></i>
+          </div>
+        </div>
+
+        <div class="rule bleed mt3"></div>
+
+        <div class="list tight">
+          <div class="row">
+            <span class="k" data-p="zaplacenoLbl">Zaplaceno 43 000</span>
+            <span class="v"><input class="psaci hodnota tab" data-pole="cena" inputmode="numeric" value="86 000" aria-label="Cena"></span>
+          </div>
+          <div class="row">
+            <span class="k" data-p="terminLbl">Termín, za 12 dní</span>
+            <span class="v"><input class="psaci hodnota" type="date" data-pole="termin" value="2025-08-16" aria-label="Termín"></span>
+          </div>
+          <div class="row">
+            <span class="k" data-p="hodinyLbl">Hodiny, 38,5 z</span>
+            <span class="v"><input class="psaci hodnota tab" data-pole="odhad" inputmode="numeric" value="60" aria-label="Odhad hodin"></span>
+          </div>
+          <div class="row">
+            <span class="k" data-p="sazbaLbl">Skutečná sazba</span>
+            <span class="v" data-p="sazba">2 234 Kč/h</span>
+          </div>
+        </div>
+
+        <div class="pair mt2">
+          <div class="hstack between">
+            <span class="lbl">Další krok</span>
+            <span class="lbl tuk" data-akce="checklist" data-p="seznam">Seznam 3 z 5</span>
+          </div>
+          <input class="psaci" data-pole="krok" value="Poslat náhled ke schválení." aria-label="Další krok">
+        </div>
+
+        <div class="hstack between mt2">
+          <div class="krytka">
+            <button class="spinac" data-akce="smaz">Ano, smazat</button>
+            <i class="viko"><span class="lbl">Smazat</span></i>
+          </div>
+          <button class="pill solid" data-akce="mer">Měřit čas</button>
+        </div>
+
       </div>
 
     </div>
 
     <div class="dock" data-slot="zakazky"></div>
-      <i class="well-round"></i>
-      <button class="medallion" aria-label="Hlavní nabídka">
-        <i class="ring"></i>
-        <i class="face"><i class="logo"></i></i>
-      </button>
-    </div>
 
   </div>
 </div>

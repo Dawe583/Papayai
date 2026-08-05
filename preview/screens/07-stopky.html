@@ -1,23 +1,37 @@
 <!-- Stopky. Běžící měření času nad zakázkou.
      Jediný vystouplý předmět je ciferník, zbytek je rytina a vzduch.
-     Tlačítko proto leží naplocho na panelu, nezvedá se z něj.
+     Tlačítka proto leží naplocho na panelu, nezvedají se z něj.
      Nahoře stojí popisek modulu ve stejné výšce jako na ostatních obrazovkách.
-     Zbylo jediné tlačítko, Stop, a stojí na stejném místě jako plné tlačítko
-     na Nové zakázce, Výkazu a Hromádce. Přepnutí na jinou zakázku dělá slot
-     Zakázky v liště, druhé tlačítko na totéž bylo navíc.
+     Vteřinovka jede plynule, protože ji táhne mechanika, ne krok za krokem.
+     Minutovka je v podciferníku a cvakne o dílek, jako počitadlo minut
+     na chronografu. Dvě ručičky nesou dvě různá měřítka, proto se nesmí
+     chovat stejně.
+     Popisek nad časem říká, co se měří, a je to zároveň ovládání: ťuknutím
+     se přepíná kategorie času, tedy jestli je to zakázka, obchod nebo režie.
+     Na tom stojí, co půjde na fakturu.
+     Přepnout je vedle Stopu proto, že přepnutí zakázky za běhu je jiný úkon
+     než start: starý úsek se musí zapsat a hned začít nový. Slot Zakázky
+     v liště to neudělá, ten jen odejde jinam.
      Galochrom je za pevnou cenu, takže se čas počítá, ale nefakturuje.
-     Řádek pod časem proto drží hodiny proti odhadu, ne peníze. Běžící měření
-     se do výkazu zapíše až po stisku Stop, proto je tam stejných 38,5 jako
-     v detailu zakázky. -->
+     Řádek pod časem proto drží hodnotu práce i hodiny proti odhadu.
+     Běžící měření se do výkazu zapíše až po stisku Stop. -->
 <style>
   /* Vystředění předmětu, systém má .center jen pro text. */
   .s-stopky .mid { display: flex; justify-content: center; }
   /* Ciferník o kousek menší než .instrument, aby nad lištou zbylo místo
-     na vzduch i na tlačítko. */
-  .s-stopky .instrument { width: 158px; height: 158px; }
-  /* Přístrojem obrazovky je ciferník, tak se tlačítko nesmí zvedat taky.
+     na vzduch i na tlačítka. */
+  .s-stopky .instrument { width: 150px; height: 150px; }
+  /* Přístrojem obrazovky je ciferník, tak se tlačítka nesmí zvedat taky.
      Plná plocha zůstává, jen se z panelu nevystupuje. */
   .s-stopky .pill.solid { box-shadow: none; }
+  /* Dvě tlačítka vedle sebe. Popisky jsou krátké, vejdou se na jeden řádek,
+     a hlavní úkon tak zůstane ve stejné výšce jako na ostatních obrazovkách. */
+  .s-stopky .akce { display: flex; justify-content: center; gap: 14px; }
+  /* Podciferník je ze stejného materiálu jako ciferník, takže ho odděluje
+     jen vlasová rytina po obvodu. Bez ní by na malém displeji splynul. */
+  .s-stopky .dial-face.mala { stroke: var(--rule-d); stroke-width: 0.8; }
+  /* Minutovka má vlastní čep, tak i vlastní osu otáčení. */
+  .s-stopky .dial-hand.mala { transform-origin: 60px 84px; }
 </style>
 <div class="phone">
   <div class="screen s-stopky" data-slot="stopky">
@@ -53,9 +67,20 @@
             <line class="dial-tick" x1="17.6" y1="35.5" x2="22.8" y2="38.5"/>
             <line class="dial-tick" x1="35.5" y1="17.6" x2="38.5" y2="22.8"/>
 
+            <!-- Podciferník minut. Leží pod vteřinovkou, takže přes něj
+                 velká ručička přejíždí, přesně jako na chronografu. -->
+            <circle class="dial-face mala" cx="60" cy="84" r="16"/>
+            <line class="dial-tick" x1="60" y1="70" x2="60" y2="73"/>
+            <line class="dial-tick" x1="74" y1="84" x2="71" y2="84"/>
+            <line class="dial-tick" x1="60" y1="98" x2="60" y2="95"/>
+            <line class="dial-tick" x1="46" y1="84" x2="49" y2="84"/>
+            <path class="dial-hand mala" data-p="minutovka" transform="rotate(84 60 84)"
+                  d="M60 71.5 L60.6 84.4 L59.4 84.4 Z"/>
+            <circle class="dial-pin" cx="60" cy="84" r="1.7"/>
+
             <!-- Ručička s hrotem a protiváhou. Kreslí se svisle a natáčí se
                  kolem čepu, takže poloha je jediné číslo. -->
-            <path class="dial-hand" transform="rotate(42 60 60)"
+            <path class="dial-hand" data-p="rucicka" transform="rotate(42 60 60)"
                   d="M60 13.5 L61.25 60.5 L61.7 67.3 A1.7 1.7 0 0 1 58.3 67.3 L58.75 60.5 Z"/>
             <circle class="dial-pin" cx="60" cy="60" r="3.4"/>
 
@@ -67,25 +92,20 @@
       </div>
 
       <div class="pair center mt4">
-        <span class="lbl">Galochrom, stavba</span>
-        <div class="hero sm">02:14:07</div>
+        <span class="lbl" data-p="kdo" data-akce="kategorie">Galochrom, zakázka</span>
+        <div class="hero sm" data-p="cas">02:14:07</div>
       </div>
 
-      <div class="txt muted center mt2">38,5 z 60 hodin v odhadu</div>
+      <div class="txt muted center mt2" data-p="pod">2 680 Kč, 38,5 z 60 hodin v odhadu</div>
 
-      <div class="center mt5">
-        <button class="pill solid">Stop</button>
+      <div class="akce mt4">
+        <button class="pill ghost" data-akce="prepni" data-p="prepni">Přepnout</button>
+        <button class="pill solid" data-akce="spinac" data-p="spinac">Stop</button>
       </div>
 
     </div>
 
     <div class="dock" data-slot="stopky"></div>
-      <i class="well-round"></i>
-      <button class="medallion running" aria-label="Hlavní nabídka">
-        <i class="ring"></i>
-        <i class="face"><i class="logo"></i></i>
-      </button>
-    </div>
 
   </div>
 </div>

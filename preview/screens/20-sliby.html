@@ -1,0 +1,107 @@
+<!-- Sliby. Co jsem komu slíbil a do kdy. Jediný seznam v appce, který mluví
+     o jiných lidech než o mně, a proto se z něj nic neschovává.
+
+     Prošlé sliby jsou nahoře, ne zabalené v šuplíku. Seznam je řazený podle
+     termínu, takže to, co mělo být dávno hotové, leží první. Schovat prošlý
+     slib by znamenalo dělat z nástroje kamaráda, který mlčí.
+
+     Termín do 24 hodin hoří: svítí kontrolka a termín nabere plnou tuš. Stav
+     nese kontrolka i text, protože jas nesmí nést údaj sám. Lhůta je stejná
+     jako v hori() v data.js, aby panel a tenhle seznam říkaly totéž.
+
+     Splněné se odškrtnou a propadnou dolů, potlačené. Nemizí: odškrtnutý slib
+     je doklad, že jsem to udělal, a zaškrtávátko se dá vzít zpátky.
+
+     Slib bez termínu neexistuje. Nový se proto zapisuje ve dvou krocích, věta
+     a lhůta, a bez vybrané lhůty nevznikne. Kdyby šel termín přeskočit, vznikl
+     by seznam přání, ne seznam závazků.
+
+     Prázdno je tady dobrá zpráva a musí tak i znít. -->
+<style>
+  /* Řádek slibu. Zaškrtávátko je z etalon.css, přibývá jen sloupec termínu
+     a druhý řádek s tím, komu jsem to slíbil. Řádky se rovnají podle horní
+     hrany, aby zaškrtávátko sedělo u prvního řádku textu i u dlouhé věty. */
+  .s-sliby .chk { align-items: flex-start; }
+  .s-sliby .chk .box { margin-top: 4px; }
+  .s-sliby .co { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .s-sliby .komu {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    font-style: normal;
+    color: var(--ink-3);
+  }
+  .s-sliby .kdy { flex: none; font-size: 12px; color: var(--ink-3); }
+  .s-sliby .chk .lamp { flex: none; margin-top: 7px; }
+  /* Hoří: kontrolka svítí a termín ztmavne na plnou tuš. Číslo se nezvětšuje,
+     jen nabere kontrast, stejně jako řádek po splatnosti na Kase. */
+  .s-sliby .chk.hori .kdy { color: var(--ink); }
+
+  /* Zbytek splněných. Když jich je moc, nemá smysl je vypisovat, ale ani
+     zamlčet, kolik jich je. Je to rytý řádek, ne položka seznamu. */
+  .s-sliby .vic {
+    padding: 12px 0;
+    font-size: 12px;
+    color: var(--ink-3);
+    border-top: 1px solid var(--rule-d);
+    box-shadow: inset 0 1px 0 var(--rule-l);
+  }
+</style>
+<div class="phone">
+  <div class="screen s-sliby">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <span class="lbl">Slíbeno</span>
+        <span class="num tab" data-p="pocet">3</span>
+      </div>
+
+      <div class="rule bleed mt3"></div>
+
+      <div data-p="seznam">
+
+        <div class="chk hori" data-akce="splnit" data-id="s2">
+          <i class="box"></i>
+          <span class="co">Připomenout nabídku<i class="komu">MedicalStore</i></span>
+          <i class="lamp"></i>
+          <span class="kdy">dnes</span>
+        </div>
+
+        <div class="chk hori" data-akce="splnit" data-id="s3">
+          <i class="box"></i>
+          <span class="co">Podklad k faktuře 024</span>
+          <i class="lamp"></i>
+          <span class="kdy">dnes</span>
+        </div>
+
+        <div class="chk hori" data-akce="splnit" data-id="s1">
+          <i class="box"></i>
+          <span class="co">Poslat náhled<i class="komu">Galochrom</i></span>
+          <i class="lamp"></i>
+          <span class="kdy">zítra</span>
+        </div>
+
+        <div class="chk done" data-akce="splnit" data-id="s4">
+          <i class="box"></i>
+          <span class="co">Poslat rozpis hodin za červenec</span>
+          <span class="kdy">splněno</span>
+        </div>
+
+      </div>
+
+      <div class="center mt3">
+        <button class="pill solid" data-akce="novy">Slíbit</button>
+      </div>
+
+    </div>
+
+    <div class="dock"></div>
+
+  </div>
+</div>
