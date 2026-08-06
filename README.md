@@ -124,6 +124,7 @@ Dokud běží nahrávání zápisu, prstenec medailonu se pomalu otáčí.
 | [docs/06-penize.md](docs/06-penize.md) | Kolik ta appka vydělá a za co, včetně podmínky, kdy ji zabít |
 | [docs/07-dodelani.md](docs/07-dodelani.md) | Co chybělo k živé appce, škrty a etapy |
 | [docs/08-cim-nahradit-cas.md](docs/08-cim-nahradit-cas.md) | Čím nahradit modul Čas: co na hodinách visí, prověřené nápady, Výhled a co je z něj postavené |
+| [docs/09-agent.md](docs/09-agent.md) | Dva agenti: Revize uvnitř appky a Lovec venku, zdroje, právo, ceny |
 | [ios/README.md](ios/README.md) | Základ balíčku EtalonUI ve SwiftUI |
 
 ## Jak se to skládá
