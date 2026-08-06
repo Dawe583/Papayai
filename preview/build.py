@@ -52,6 +52,7 @@ OBRAZOVKY = [
     ("19-nabidky", "nabidky", "Nabídky"),
     ("20-sliby", "sliby", "Sliby"),
     ("24-terminy", "terminy", "Termíny"),
+    ("25-revize", "revize", "Revize"),
     ("22-data", "data", "Data a záloha"),
     ("13-nastaveni", "nastaveni", "Nastavení"),
 ]
@@ -69,7 +70,7 @@ SEKCE = [
      ["09-kasa", "14-kasa-rok", "15-faktura"]),
     ("Výhled", "Předvídatelnost příjmů, tedy hlavní bolest podle 05-vyzkum.md. "
                "Runway, vážená pipeline a termíny, ze kterých plyne práce.",
-     ["23-vyhled", "24-terminy"]),
+     ["23-vyhled", "24-terminy", "25-revize"]),
     ("Zápis", "Etapa tři. Nejpoužívanější věc v celé appce, hromádka, která "
               "z ní vzniká, a hledání přes všechno.",
      ["10-zapis", "11-hromadka", "12-hledani"]),
