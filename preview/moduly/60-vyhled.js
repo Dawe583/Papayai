@@ -352,6 +352,11 @@ window.Etalon = window.Etalon || {};
       kresliDiru(el, v, pod);
       kresliPipeline(el, v);
       pis(el, 'puvod', puvodVah(v));
+
+      // Rytý řádek na Revizi si kreslí Revize sama, viz 80-revize.js.
+      // Výhled o ní nemusí vědět nic než to, že se má zeptat, a bez
+      // nálezů si řádek uklidí zpátky.
+      if (window.Etalon.obrazovky.revize) window.Etalon.obrazovky.revize.naVyhled(el);
     }
   };
 })();

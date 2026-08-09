@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "nalezy.json",
+  "description": "Tvar souboru, který Lovec zapisuje do kořene repozitáře a appka jen čte. Kdo mění tenhle soubor, mění smlouvu s obrazovkou.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verze", "vzniklo", "nalezy"],
+  "properties": {
+    "verze": {
+      "const": 1,
+      "description": "Zvedá se, až se změní tvar. Appka podle toho pozná soubor, kterému nerozumí, a chová se, jako by nálezy nebyly."
+    },
+    "vzniklo": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Den běhu, stejný tvar jako den() v preview/data.js."
+    },
+    "nalezy": {
+      "type": "array",
+      "maxItems": 5,
+      "description": "Pět je strop, ne cíl. Šestý nález znamená, že je práh nízko, ne že je potřeba další řádek.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "nadpis", "veta", "castka", "zdroj", "url", "do"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "description": "Id zakázky ze zdroje. Musí být stabilní mezi běhy, jinak by se týden starý nález tvářil jako nový."
+          },
+          "nadpis": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 60,
+            "description": "Jeden řádek na displeji. Delší text se ořízne a rozbije rytmus obrazovky."
+          },
+          "veta": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 160,
+            "description": "Jedna věta, proč to stojí za odpověď. Ne odstavec."
+          },
+          "castka": {
+            "type": "integer",
+            "minimum": 25000,
+            "maximum": 2000000,
+            "description": "Kč bez DPH ze zdroje, ne z modelu. Meze jsou stejné jako filtr sběru, takže hodnota mimo ně znamená chybu v řetězu."
+          },
+          "zdroj": {
+            "type": "string",
+            "enum": ["Hlídač státu"],
+            "description": "Uvedení zdroje podle CC BY 3.0. Seznam se rozšíří, až přibude druhý zdroj."
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://www\\.hlidacstatu\\.cz/",
+            "description": "Funkční odkaz na zdroj, povinný podle licence. Zároveň je to zámek: adresu skládá kód z id zakázky, model do ní nesmí sáhnout."
+          },
+          "do": {
+            "type": ["string", "null"],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Lhůta pro podání, nebo null, když ji zdroj neuvádí."
+          }
+        }
+      }
+    }
+  }
+}

@@ -3,3 +3,8 @@ ios/
 docs/
 preview/
 README.md
+# Lovec běží v GitHub Actions, ne v prohlížeči. Na web patří jenom jeho
+# výstup, tedy /nalezy.json v kořeni. Nasadit i zdroj by znamenalo
+# vystavit na veřejnou adresu prompt a seznam zdrojů, ze kterých čte.
+lovec/
+.github/

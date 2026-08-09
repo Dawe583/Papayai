@@ -3592,6 +3592,164 @@ body.plochy::after { display: none; }
 </div></div>
 <p class="slot-cap">Termíny</p>
 </div>
+<div class="phone-slot">
+<div class="ram"><!-- Revize. Návrh je v docs/09-agent.md, rozhraní v docs/10-smlouva-revize.md.
+
+     Odpovídá na jedinou otázku: proč je runway tak krátká. Výhled se dívá
+     dopředu, tahle obrazovka dvanáct měsíců zpátky. Dvě velká čísla na jedné
+     obrazovce porušují typografické pravidlo, a proto je z toho obrazovka
+     vlastní, ne přílepek k Výhledu.
+
+     Hlavní číslo sčítá jenom ztrátu, tedy peníze, které nedorazí. Posun,
+     riziko a příležitost stojí pod čarou jako tři menší čísla a do součtu
+     nejdou. Kdyby se sečetly, lže si člověk sám směrem nahoru, a to je přesně
+     ta chyba, kterou má modul odhalovat. Proto nese druh každý řádek seznamu:
+     bez něj se nedá poznat, co je v hlavním čísle započítané a co ne.
+
+     Číslo jede odometrem, ne klapkami. Je to stav za dvanáct měsíců, tedy
+     věc, která se sune, ne pokladní součet. Klapky patří Kase a ta je jedna.
+
+     V seznamu není jediný vystouplý předmět, řádky dělí vlasové linky.
+     Tlačítko akce je až v plachtě detailu, tedy o vrstvu výš. Nálezů je
+     nejvýš pět: šestý znamená, že jsou špatně prahy, ne že chybí řádek.
+
+     Prázdno je stav. Když nálezy nejsou, zmizí i hlavní číslo, protože nula
+     by tvrdila, že se nic neztrácí. To appka neví. Ví jen, že nenašla vzorec.
+
+     Tři řádky ve fragmentu jsou návrhová pravda a jsou schválně seřazené
+     podle částky, takže nahoře stojí příležitost, která se do hlavního čísla
+     nepočítá. Věta nálezu je krátká schválně: na řádek se vejde zhruba třicet
+     znaků, delší se zalomí a seznam naroste o půl řádku. V appce to přepíše
+     kresli(). -->
+<style>
+  /* Prázdno proti obsazenému stavu. Ruční značku hidden systém nemá. */
+  .s-revize [hidden] { display: none !important; }
+
+  /* Tři čísla vedle sebe v šířce panelu. Popisek Příležitost je nejdelší
+     slovo v celé appce a v základním prostrkání se zalomí, tak ho má menší.
+     Nad sto tisíc se zmenší tisk, ne panel, stejně jako na Výhledu. */
+  .s-revize .stats .stat .n { font-size: 19px; white-space: nowrap; }
+  .s-revize .stats.uzke .stat .n { font-size: 16px; }
+  .s-revize .stats .stat .lbl { white-space: nowrap; letter-spacing: 0.1em; }
+
+  /* Řádek nálezu. Nižší než ponk zakázek, protože nad ním stojí hlavní
+     číslo a tři statistiky. Dlouhá věta se zalomí uvnitř svého sloupce,
+     částka si drží vlastní. Nic nepřeteče ven. */
+  /* Jen svislé odsazení. Vodorovné patří rámu: řádek, na který se dá
+     ťuknout, si v app.css bere deset bodů na každou stranu jako cíl pro
+     palec. Zkratka padding by je smazala a text by vylezl z panelu ven. */
+  .s-revize .item { padding-top: 9px; padding-bottom: 9px; }
+  .s-revize .item > div { min-width: 0; }
+  .s-revize .item .txt,
+  .s-revize .item .sub { overflow-wrap: anywhere; }
+  .s-revize .item .txt { line-height: 1.3; }
+  .s-revize .item .sub { margin-top: 2px; line-height: 1.3; }
+  /* Druh peněz sedí pod částkou, ne vedle ní. Je to poznámka k tomu číslu,
+     tedy odpověď na otázku, jestli je v hlavním čísle, nebo pod čarou. */
+  .s-revize .item .side .sub { display: block; }
+</style>
+<div class="phone">
+  <div class="screen s-revize" data-slot="revize">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <span class="lbl">Revize</span>
+        <span class="lbl" data-p="pocet">3 nálezy</span>
+      </div>
+
+      <div data-p="nalezeno">
+
+        <div class="hero mt1"><span data-p="ztrata">41 200</span><span class="unit">Kč ročně</span></div>
+        <!-- Věta se musí vejít na jeden řádek. Na dva se seznam posune
+             o půl řádku dolů a poslední nález si sedne na lištu, tedy
+             přesně to, co měří preview/check.js jako místo nad lištou. -->
+        <div class="txt dim mt2" data-p="veta">Ztráta, peníze, které nedorazí.</div>
+
+        <div class="rule bleed mt3"></div>
+
+        <span class="lbl mt3">Do součtu nejde</span>
+        <div class="stats mt2" data-p="staty">
+          <div class="stat">
+            <div class="n tab" data-p="posun">7 200</div>
+            <span class="lbl" title="Peníze, které dorazí později">Posun</span>
+          </div>
+          <div class="stat">
+            <div class="n tab" data-p="riziko">0</div>
+            <span class="lbl" title="Expozice, může a nemusí">Riziko</span>
+          </div>
+          <div class="stat">
+            <div class="n tab" data-p="prilezitost">120 000</div>
+            <span class="lbl" title="Co není sjednané">Příležitost</span>
+          </div>
+        </div>
+
+        <div class="head-line mt3">
+          <span class="lbl">Nálezy</span>
+          <span class="lbl">12 měsíců zpět</span>
+        </div>
+
+        <div data-p="seznam">
+
+          <div class="item" data-akce="nalez" data-id="R8-k4">
+            <div>
+              <div class="txt">Péče bez paušálu</div>
+              <div class="sub">Galochrom, 8 hodin za rok</div>
+            </div>
+            <span class="side txt tab">120 000<span class="sub">příležitost</span></span>
+          </div>
+
+          <div class="item" data-akce="nalez" data-id="R9-zapis">
+            <div>
+              <div class="txt">Díry v zápisu času</div>
+              <div class="sub">15 z 20 dnů bez zápisu</div>
+            </div>
+            <span class="side txt tab">41 200<span class="sub">ztráta</span></span>
+          </div>
+
+          <div class="item" data-akce="nalez" data-id="R5-z020">
+            <div>
+              <div class="txt">Nevyfakturovaná práce</div>
+              <div class="sub">Topinka, leží 18 dní</div>
+            </div>
+            <span class="side txt tab">7 200<span class="sub">posun</span></span>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="prazdno" data-p="prazdno" hidden>
+        <b>Uklizeno</b>
+        Za dvanáct měsíců zpátky se nenašel vzorec, kterým by utíkaly peníze.
+        Prahy jsou nastavené vysoko schválně: nález, který svítí pořád,
+        není nález.
+      </div>
+
+    </div>
+
+    <div class="dock" data-slot="revize">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <span class="hole"></span>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+      </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+
+  </div>
+</div></div>
+<p class="slot-cap">Revize</p>
+</div>
 </div>
 </section>
 
@@ -4856,6 +5014,11 @@ body.plochy::after { display: none; }
      čas. Do šuplíku patří to, co se nastaví jednou: přístroj, sazby, moduly
      a obsazení lišty. Šest páček přístroje leželo dřív na desce a od Výhledu
      se tam s penězi nevejdou obojí, a jsou to ony, na které sahám míň.
+     Ceník sedí v šuplíku sazeb, ne ve vlastním. Hodinovka a ceny "od" jsou
+     odpověď na jednu otázku, tedy co moje práce stojí, a druhá zásuvka by
+     přidala řádek na desku, která už je plná. Je to zároveň jediné místo,
+     kde appka ceník zná: bez něj Revize nepozná slevu proti vlastní ceně,
+     protože dvě různé ceny na dvou místech nejsou chyba dat, ale nález.
      Zavřená zásuvka z desky nevystupuje, je to jen rytá linka s úchytem,
      a nese na sobě to hlavní, co je uvnitř.
      Daňový režim je páčka, ne dvě pole vedle sebe. Paušální daň je pevná
@@ -5051,6 +5214,42 @@ body.plochy::after { display: none; }
                     inputmode="numeric" value="45" aria-label="Týdenní strop hodin"></span>
             </div>
           </div>
+
+          <span class="lbl mt2" data-p="cenikPopis">Ceník, web od 12 000 Kč</span>
+          <div class="list tight">
+            <div class="row">
+              <span class="k">Web, od</span>
+              <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Web"
+                    inputmode="numeric" value="12 000" aria-label="Web, cena od"></span>
+            </div>
+            <div class="row">
+              <span class="k">Automatizace, od</span>
+              <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Automatizace"
+                    inputmode="numeric" value="25 000" aria-label="Automatizace, cena od"></span>
+            </div>
+            <div class="row">
+              <span class="k">Agent, od</span>
+              <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Agent"
+                    inputmode="numeric" value="25 000" aria-label="Agent, cena od"></span>
+            </div>
+            <div class="row">
+              <span class="k">Reklamy, od</span>
+              <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Reklamy"
+                    inputmode="numeric" value="15 000" aria-label="Reklamy, cena od"></span>
+            </div>
+            <div class="row">
+              <span class="k">Školení, od</span>
+              <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Školení"
+                    inputmode="numeric" value="12 000" aria-label="Školení, cena od"></span>
+            </div>
+            <div class="row">
+              <span class="k">Audit, od</span>
+              <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Audit"
+                    inputmode="numeric" value="" aria-label="Audit, cena od"></span>
+            </div>
+          </div>
+          <div class="txt dim mt1">Prázdný řádek znamená, že ten typ práce pevnou
+            cenu nemá. Podle ceníku pozná Revize slevu proti vlastní ceně.</div>
         </div>
       </div>
 

@@ -1,0 +1,141 @@
+# Lovec, agent A z docs/09-agent.md.
+#
+# Tři práce, tři různá oprávnění. To je celý smysl tohohle souboru.
+#
+# Proces, který čte cizí web, nesmí být proces, který commituje. Agent čte
+# stránky, které psal někdo cizí, a kdyby měl zároveň token se zápisem do
+# repozitáře, stačilo by do popisu zakázky napsat pokyn. Proto se práce dělí:
+#
+#   sber   čte Hlídač státu     token k Hlídači      bez práva zápisu
+#   posud  mluví s modelem      klíč k modelu        bez práva zápisu
+#   zapis  ověří a commitne     bez jediného klíče   právo zápisu
+#
+# Mezi pracemi se předává jen soubor přes artefakt. Do poslední práce se
+# nedostane ani surový text z webu, jen návrh, který musí projít schématem.
+# Kdyby model podlehl vstřikovanému promptu, zastaví ho ověření v kroku,
+# který ke commitu ještě nemá právo.
+
+name: Lovec
+
+on:
+  # Týdně, ne denně. Skutečné problémy firem nevznikají přes noc a denní
+  # kadence vyrobí stejné nálezy dokola za šestkrát vyšší cenu.
+  # Pondělí 4:17 UTC, tedy 6:17 našeho letního času.
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+# Výchozí stav je nic. Každá práce si přidá jen to, bez čeho se neobejde.
+permissions: {}
+
+# Dva běhy najednou by si přepsaly commit. Čekat je levnější než řešit konflikt.
+concurrency:
+  group: lovec
+  cancel-in-progress: false
+
+jobs:
+  sber:
+    name: Sběr z Hlídače státu
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Čtení stačí na checkout skriptů. Zápis tahle práce mít nesmí.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Token se nesmí nechat ležet v .git/config procesu, který za chvíli
+          # stáhne cizí text. Tady se nic nepushuje, tak ať tam vůbec není.
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Přečti veřejné zakázky
+        env:
+          HLIDAC_TOKEN: ${{ secrets.HLIDAC_TOKEN }}
+        run: node lovec/sber.js
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lovec-surove
+          path: lovec/data/surove.json
+          # Surová data nesou i kontaktní osoby zakázek. Do modelu ani do
+          # nalezy.json se nedostanou, ale v artefaktu chvíli leží, tak ať
+          # tam neleží dlouho.
+          retention-days: 3
+
+  posud:
+    name: Posudek modelem
+    needs: sber
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: lovec-surove
+          path: lovec/data
+
+      - name: Protřídit a posoudit
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node lovec/posud.js
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lovec-navrh
+          path: lovec/data/navrh.json
+          retention-days: 7
+
+  zapis:
+    name: Ověření a zápis
+    needs: posud
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Jediná práce s právem zápisu. Nemá HLIDAC_TOKEN ani ANTHROPIC_API_KEY
+    # a nestahuje surová data, takže nikdy nevidí ani řádek cizího textu.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: lovec-navrh
+          path: lovec/data
+
+      # Ověření je samostatný krok, i když si ho zapis.js dělá znovu.
+      # Když spadne tenhle, je z běhu hned vidět, že vinu nese návrh,
+      # a ne zápis.
+      - name: Ověřit návrh proti schématu
+        run: node lovec/overit.js
+
+      - name: Zapsat nalezy.json
+        run: node lovec/zapis.js
+
+      - name: Commitnout, když se něco změnilo
+        run: |
+          git config user.name "Lovec"
+          git config user.email "lovec@users.noreply.github.com"
+          git add nalezy.json
+          if git diff --cached --quiet; then
+            echo "Beze změny, není co commitnout."
+          else
+            git commit -m "Lovec: nálezy z $(date -u +%Y-%m-%d)"
+            git push
+          fi

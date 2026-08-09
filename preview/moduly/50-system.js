@@ -452,6 +452,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function ulozHodnotu(el, pole) {
     var klic = pole.dataset.pole;
     if (klic === 'zustatekKdy') { ulozDatum(el, pole); return; }
+    if (klic.indexOf(CENIK) === 0) { ulozCenu(el, pole, klic.slice(CENIK.length)); return; }
     var mez = POLE[klic];
     if (!mez) return;
     // Vymazaný zůstatek je odpověď, ne chyba: nevím, kolik mám. Nula se
@@ -471,6 +472,57 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (klic === 'zustatek') D.nastav('zustatekKdy', D.den(D.dnes()));
     Z.cvak('tik');
     projev();
+  }
+
+  // ============================================================
+  // CENÍK
+  //
+  // Ceny "od" podle typu práce. Appka je zná jen odsud, a je to podklad
+  // pro nález R13, tedy slevu proti vlastnímu ceníku. Ceník patří do
+  // nastavení, ne do kódu, protože se hýbe rychleji než appka.
+  //
+  // Klíč pole je cenik:Typ, aby zápis i Enter jely stejnou cestou jako
+  // ostatní hodnoty. Kvůli šesti řádkům nemá smysl mít druhý obsluhovač,
+  // který se za půl roku rozejde s prvním.
+  // ============================================================
+
+  var CENIK = 'cenik:';
+  var CENIK_MAX = 10000000;
+
+  function ulozCenu(el, pole, typ) {
+    var prazdne = !String(pole.value).trim();
+    var n = cisloZPole(pole);
+    // Prázdný řádek je odpověď, ne chyba: tenhle typ práce cenu "od"
+    // nemá a R13 ho má nechat být.
+    if (!prazdne && !(n >= 0 && n <= CENIK_MAX)) { odmitni(el, pole); return; }
+    // Ceník se doplňuje, ne přepisuje. Kdyby se zapsal celý z obrazovky,
+    // zmizel by z něj typ práce, na který zrovna není řádek.
+    var cenik = {};
+    var stary = D.db.nastaveni.cenik || {};
+    Object.keys(stary).forEach(function (k) { cenik[k] = stary[k]; });
+    cenik[typ] = prazdne ? 0 : Math.round(n);
+    D.nastav('cenik', cenik);
+    Z.cvak('tik');
+    projev();
+  }
+
+  /** Ceník do polí. Nula se kreslí jako prázdno, protože to není cena,
+      ale odpověď "tenhle typ pevnou cenu nemá". Popisek zavřené zásuvky
+      nese cenu webu: je to nejčastější typ práce a zároveň je na první
+      pohled vidět, jestli je ceník vůbec vyplněný. */
+  function kresliCenik(el, n) {
+    var cenik = n.cenik || {};
+    var vyplneno = 0;
+    el.querySelectorAll('[data-pole^="' + CENIK + '"]').forEach(function (pole) {
+      var typ = pole.dataset.pole.slice(CENIK.length);
+      var cena = cenik[typ] || 0;
+      if (cena) vyplneno++;
+      doPole(el, pole.dataset.pole, cena ? D.cislo(cena) : '');
+    });
+    pis(el, 'cenikPopis', cenik.Web
+      ? 'Ceník, web od ' + D.cislo(cenik.Web) + ' Kč'
+      : (vyplneno ? 'Ceník, ' + kusy(vyplneno, 'cena', 'ceny', 'cen')
+                  : 'Ceník, zatím prázdný'));
   }
 
   /** Daňový režim. Dvě polohy, protože paušální daň a zálohy jsou dvě
@@ -591,6 +643,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     doPole(el, 'tydenniStrop', D.cislo(n.tydenniStrop));
 
     kresliPenize(el, n);
+    kresliCenik(el, n);
 
     // Zavřená zásuvka nese to hlavní, co je uvnitř. Sazba je nejdůležitější
     // číslo v celé appce, tak nemá smysl ji schovávat celou.

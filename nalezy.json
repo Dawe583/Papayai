@@ -1,0 +1,24 @@
+{
+  "verze": 1,
+  "vzniklo": "2026-08-06",
+  "nalezy": [
+    {
+      "id": "hs-2026-08-03-zsplzen",
+      "nadpis": "Web a rezervace pro ZŠ Plzeň sever",
+      "veta": "Poptávka na nový web se školní jídelnou a rezervacemi, rozpočet sedí do pásma webů.",
+      "castka": 180000,
+      "zdroj": "Hlídač státu",
+      "url": "https://www.hlidacstatu.cz/",
+      "do": "2026-09-15"
+    },
+    {
+      "id": "hs-2026-08-04-mmp-agenda",
+      "nadpis": "Automatizace agendy, město Plzeň",
+      "veta": "Zakázka malého rozsahu na propojení spisové služby s formuláři, termín podání za tři týdny.",
+      "castka": 240000,
+      "zdroj": "Hlídač státu",
+      "url": "https://www.hlidacstatu.cz/",
+      "do": "2026-08-28"
+    }
+  ]
+}

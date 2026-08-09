@@ -26,8 +26,8 @@ const jen = process.argv[3] || null;
 const POHLEDY = [
   'uvod', 'panel', 'tyden', 'nabidka', 'zakazky', 'zakazka', 'nova', 'vyhled',
   'vykaz', 'kasa', 'kasa-rok', 'faktura', 'zapis', 'hromadka', 'hledani',
-  'klienti', 'klient', 'nabidky', 'sliby', 'terminy', 'data', 'nastaveni',
-  'rejstrik'
+  'klienti', 'klient', 'nabidky', 'sliby', 'terminy', 'revize', 'data',
+  'nastaveni', 'rejstrik'
 ];
 
 (async () => {
@@ -341,6 +341,60 @@ const POHLEDY = [
     if (a.dnu === null || b.dnu === null) return false;
     if (a.dnu === b.dnu || a.kdy === b.kdy) return false;
     return 'odtok ' + a.odtok + ' na ' + b.odtok + ', runway ' + a.dnu + ' na ' + b.dnu + ' dní';
+  });
+
+  // Revize je jediný modul, který se celý ovládá přes cizí obrazovku:
+  // rytý řádek na Výhledu, detail nálezu v plachtě, odložení. Zkouší se
+  // proto celá cesta, ne jen výpočet. Rozejít se to umí přesně na těch
+  // švech, protože každý konec drží jiný soubor.
+  await zkus('z Výhledu na nález a odložení ho schová', async () => {
+    const D = window.Etalon.data;
+    const A = window.Etalon.app;
+    const pockej = () => new Promise(r => setTimeout(r, 220));
+
+    A.jdi('vyhled');
+    await pockej();
+    const radek = document.querySelector('[data-p="revize-radek"] [data-go="revize"]');
+    if (!radek) return false;
+    const napis = radek.textContent.replace(/\s+/g, ' ').trim();
+    radek.click();
+    await pockej();
+    if (!document.querySelector('.view.on[data-view="revize"]')) return false;
+
+    const pred = D.nalezy();
+    const rada = document.querySelectorAll('.view.on [data-akce="nalez"]');
+    if (!rada.length || rada.length !== pred.length) return false;
+    const id = rada[0].dataset.id;
+    rada[0].click();
+    await pockej();
+
+    const plachta = document.querySelector('.plocha.on');
+    if (!plachta) return false;
+    // Jediný vystouplý předmět v celé Revizi je tlačítko akce, a je až
+    // tady, o vrstvu výš než seznam.
+    if (plachta.querySelectorAll('.pill').length !== 1) return false;
+    const odloz = plachta.querySelector('[data-akce="odloz"]');
+    if (!odloz) return false;
+    odloz.click();
+    await pockej();
+
+    const po = D.nalezy();
+    if (po.some(n => n.id === id)) return false;
+    if (po.length !== pred.length - 1) return false;
+    if (!D.db.odlozeneNalezy[id]) return false;
+    // Odložený nález se dá pořád otevřít, jinak by odložení nešlo vzít
+    // zpátky.
+    if (!D.nalez(id)) return false;
+    // Počítají se jen viditelné řádky. Když se odloží poslední nález,
+    // schová se celý obsazený stav i s číslem, ale uzly v něm zůstanou
+    // ležet, a querySelectorAll o schované nic neví.
+    const zbylo = [...document.querySelectorAll('.view.on [data-akce="nalez"]')]
+      .filter(n => n.getBoundingClientRect().height > 0).length;
+    if (zbylo !== po.length) return false;
+
+    // Uklidit po sobě, ať se s tím nepočítá jinde v průchodu.
+    D.zmen(d => { delete d.odlozeneNalezy[id]; });
+    return napis + ', odloženo ' + id + ', zbylo ' + zbylo;
   });
 
   await b.close();

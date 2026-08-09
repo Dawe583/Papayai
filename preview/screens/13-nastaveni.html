@@ -7,6 +7,11 @@
      čas. Do šuplíku patří to, co se nastaví jednou: přístroj, sazby, moduly
      a obsazení lišty. Šest páček přístroje leželo dřív na desce a od Výhledu
      se tam s penězi nevejdou obojí, a jsou to ony, na které sahám míň.
+     Ceník sedí v šuplíku sazeb, ne ve vlastním. Hodinovka a ceny "od" jsou
+     odpověď na jednu otázku, tedy co moje práce stojí, a druhá zásuvka by
+     přidala řádek na desku, která už je plná. Je to zároveň jediné místo,
+     kde appka ceník zná: bez něj Revize nepozná slevu proti vlastní ceně,
+     protože dvě různé ceny na dvou místech nejsou chyba dat, ale nález.
      Zavřená zásuvka z desky nevystupuje, je to jen rytá linka s úchytem,
      a nese na sobě to hlavní, co je uvnitř.
      Daňový režim je páčka, ne dvě pole vedle sebe. Paušální daň je pevná
@@ -202,6 +207,42 @@
                     inputmode="numeric" value="45" aria-label="Týdenní strop hodin"></span>
             </div>
           </div>
+
+          <span class="lbl mt2" data-p="cenikPopis">Ceník, web od 12 000 Kč</span>
+          <div class="list tight">
+            <div class="row">
+              <span class="k">Web, od</span>
+              <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Web"
+                    inputmode="numeric" value="12 000" aria-label="Web, cena od"></span>
+            </div>
+            <div class="row">
+              <span class="k">Automatizace, od</span>
+              <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Automatizace"
+                    inputmode="numeric" value="25 000" aria-label="Automatizace, cena od"></span>
+            </div>
+            <div class="row">
+              <span class="k">Agent, od</span>
+              <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Agent"
+                    inputmode="numeric" value="25 000" aria-label="Agent, cena od"></span>
+            </div>
+            <div class="row">
+              <span class="k">Reklamy, od</span>
+              <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Reklamy"
+                    inputmode="numeric" value="15 000" aria-label="Reklamy, cena od"></span>
+            </div>
+            <div class="row">
+              <span class="k">Školení, od</span>
+              <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Školení"
+                    inputmode="numeric" value="12 000" aria-label="Školení, cena od"></span>
+            </div>
+            <div class="row">
+              <span class="k">Audit, od</span>
+              <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Audit"
+                    inputmode="numeric" value="" aria-label="Audit, cena od"></span>
+            </div>
+          </div>
+          <div class="txt dim mt1">Prázdný řádek znamená, že ten typ práce pevnou
+            cenu nemá. Podle ceníku pozná Revize slevu proti vlastní ceně.</div>
         </div>
       </div>
 

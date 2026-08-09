@@ -498,6 +498,194 @@ window.Etalon = window.Etalon || {};
   window.addEventListener('offline', function () { sitStav(); rekni('Bez signálu, data jsou v telefonu'); });
 
   // ============================================================
+  // NÁLEZY ZVENKU
+  // Jediná cesta, kterou se do appky dostane něco zvenčí, a vede jen
+  // jedním směrem, dovnitř. Soubor /nalezy.json vyrábí Lovec v GitHub
+  // Actions (docs/09-agent.md), appka si ho stáhne obyčejným GETem.
+  // Ven neodejde ani bajt: žádné cookies, žádné id, žádný dotaz, do
+  // kterého by se dalo něco přibalit. Data zůstávají v telefonu.
+  //
+  // Čtyři pravidla, ze kterých plyne všechno níž:
+  //
+  //   1. Nesmí to zdržet vykreslení. Sahá se pro to až na volnoběhu po
+  //      startu a nikdo na to nečeká. Appka je použitelná dávno předtím,
+  //      než se soubor ozve, a když se neozve vůbec, nepozná se to.
+  //   2. Když soubor není, je prošlý nebo je telefon offline, chová se
+  //      appka, jako by nálezy nebyly. Žádná hláška: prázdno je stav.
+  //   3. Nikdy z toho není notifikace. Zazvonit smí appka ze tří důvodů
+  //      (hori() v data.js) a nález mezi ně nepatří. Dozvím se ho tím,
+  //      že obrazovku otevřu.
+  //   4. Obsah psal agent, který četl cizí stránky, takže je to
+  //      nedůvěryhodný vstup a projde kontrolou tvaru, ne důvěrou.
+  //
+  // Obrazovka si nálezy bere přes window.Etalon.zvenku.nalezy(). To je
+  // vždycky pole, klidně prázdné, s prvky ve tvaru
+  // { id, nadpis, veta, castka, zdroj, url, do }. Tvar souboru drží
+  // lovec/schema.json. Texty jsou tady už umyté, ale pořád je to cizí
+  // text, takže na obrazovku patří jako textContent, ne innerHTML.
+  // Prázdný řetězec u url, castka 0 a prázdné do jsou dovolené stavy:
+  // zdroj tyhle údaje nemá vždycky a vymýšlet si je by bylo horší.
+  // ============================================================
+
+  var ZVENKU_KDE = '/nalezy.json';
+  // Nejvýš pět nálezů na obrazovku, stejný strop jako u Revize. Kolik
+  // se jich ukáže, rozhoduje appka, ne soubor: pokažený běh venku by
+  // jinak zaplavil displej a člověk by přestal koukat úplně.
+  var ZVENKU_STROP = 5;
+  // Lovec běží týdně. Měsíc starý soubor není zásoba nálezů, je to
+  // důkaz, že se venku něco zaseklo, a tvrdit, že ty nálezy pořád platí,
+  // by byla lež o cizích penězích.
+  var ZVENKU_STARI = 30;
+  var ZVENKU_CEKANI = 6000;   // ms, pak se to vzdá, protože nikdo nečeká
+  var ZVENKU_TEXT = 220;      // znaků, nález je věta, ne článek
+  var ZVENKU_BAJTU = 262144;
+
+  var zvenku = [];
+  var zvenkuKdy = '';
+  var zvenkuBezi = false;
+
+  /** Text z cizího souboru. Ostrouhá se na délku věty a vypadnou z něj
+      znaky, kterými by šlo otevřít značku nebo vyskočit z atributu.
+      Moduly skládají HTML spojováním řetězců, takže tohle je poslední
+      místo, kde se to dá uhlídat na jednom místě, a nález je věta,
+      lomená závorka v ní nemá co dělat. */
+  function zvenkuText(x) {
+    if (typeof x !== 'string') return '';
+    return x.replace(/[\u0000-\u001f\u007f<>"]/g, ' ')
+      .replace(/\s+/g, ' ').trim().slice(0, ZVENKU_TEXT);
+  }
+
+  /** Odkaz projde jen jako https. Cokoli jiného, hlavně javascript: a
+      data:, je v souboru psaném agentem spíš útok než překlep. */
+  function zvenkuOdkaz(x) {
+    if (typeof x !== 'string' || !/^https:\/\/[^\s"'<>]+$/.test(x)) return '';
+    return x.slice(0, 300);
+  }
+
+  /** Den ve tvaru YYYY-MM-DD, jinak prázdno. Řetězec stačí, protože se
+      takhle zapsaná data dají porovnávat přímo a nehrozí u toho posun
+      o časové pásmo, na kterém by se dalo zmýlit o den. */
+  function zvenkuDen(x) {
+    return (typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)) ? x : '';
+  }
+
+  function zvenkuZpracuj(d) {
+    if (!d || typeof d !== 'object') return [];
+    // Neznámá verze znamená jiný tvar. Hádat ho je horší než mlčet.
+    if (Number(d.verze || 1) > 1) return [];
+
+    var vzniklo = zvenkuDen(d.vzniklo);
+    var dnesek = D.den(D.dnes());
+    if (!vzniklo || vzniklo < D.den(D.posun(D.dnes(), -ZVENKU_STARI))) return [];
+
+    var seznam = Array.isArray(d.nalezy) ? d.nalezy : [];
+    var videne = {};
+    var ven = [];
+    for (var i = 0; i < seznam.length && ven.length < ZVENKU_STROP; i++) {
+      var n = seznam[i];
+      if (!n || typeof n !== 'object') continue;
+      var id = zvenkuText(n.id);
+      var nadpis = zvenkuText(n.nadpis);
+      var platiDo = zvenkuDen(n.do);
+      // Bez id by nešlo nález odlišit a bez nadpisu není co napsat na řádek.
+      if (!id || !nadpis || videne[id]) continue;
+      // Lhůta smí chybět, zdroj ji nemá vždycky (v lovec/schema.json je
+      // do: null). Prázdno je poctivější než vymyšlené datum a že takový
+      // nález nebude viset navždycky, hlídá stáří celého souboru výš.
+      if (platiDo && platiDo < dnesek) continue;
+      var castka = Math.round(Number(n.castka));
+      videne[id] = true;
+      ven.push({
+        id: id,
+        nadpis: nadpis,
+        veta: zvenkuText(n.veta),
+        // Nula je poctivější než smyšlené číslo. Zakázky malého rozsahu
+        // se nezveřejňují s cenou, takže ta nula bude běžná. Miliardová
+        // částka je taky nula: to není nález, to je špatně přečtený řádek.
+        castka: (isFinite(castka) && castka > 0 && castka < 1e9) ? castka : 0,
+        zdroj: zvenkuText(n.zdroj),
+        url: zvenkuOdkaz(n.url),
+        do: platiDo
+      });
+    }
+    zvenkuKdy = ven.length ? vzniklo : '';
+    return ven;
+  }
+
+  function zvenkuNacti() {
+    // Jednou za spuštění stačí. Venku se soubor mění jednou týdně, takže
+    // opakovat to při každém návratu sítě by byl provoz pro nic.
+    if (zvenkuBezi || zvenku.length || !window.fetch) return;
+    // Z disku se nikam neklepe. Galerie i průchod v preview/projdi.js
+    // otevírají appku přes file://, kde není koho se ptát, a jediné,
+    // co by z toho bylo, je chyba v konzoli.
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+    if (navigator.onLine === false) return;
+    zvenkuBezi = true;
+
+    var rizeni = window.AbortController ? new AbortController() : null;
+    var vzdej = rizeni ? setTimeout(function () { rizeni.abort(); }, ZVENKU_CEKANI) : null;
+
+    function konec() {
+      if (vzdej) clearTimeout(vzdej);
+      zvenkuBezi = false;
+    }
+
+    fetch(ZVENKU_KDE, {
+      method: 'GET',
+      credentials: 'omit',        // ani cookie ven, tok je jednosměrný dovnitř
+      mode: 'same-origin',
+      cache: 'no-store',          // druhý zámek k výjimce v sw.js, na HTTP keš
+      referrerPolicy: 'no-referrer',
+      signal: rizeni ? rizeni.signal : undefined
+    })
+      .then(function (r) {
+        if (!r.ok) return null;
+        // Nález je pár vět. Když je soubor takhle velký, pokazilo se
+        // venku něco, co telefon nespraví tím, že to bude parsovat.
+        if (Number(r.headers.get('content-length') || 0) > ZVENKU_BAJTU) return null;
+        return r.json();
+      })
+      .then(function (d) {
+        var novy = zvenkuZpracuj(d);
+        if (!novy.length) return;
+        zvenku = novy;
+        // Jen překreslení obrazovky, na kterou se právě dívám. Žádný skok
+        // jinam, žádná hláška, žádná notifikace. Když se zrovna koukám
+        // někam jinam, nestane se nic a nálezy počkají.
+        prekresli();
+      })
+      .catch(function () {})      // ticho je tady správná odpověď, ne chyba
+      .then(konec, konec);
+  }
+
+  /** Až na volnoběh, tedy až bude appka hotová a nebude mít nic lepšího
+      na práci. Kdyby se sahalo pro soubor rovnou, soutěžil by o hlavní
+      vlákno s vykreslením, a vykreslení má přednost vždycky. */
+  function zvenkuNaplanuj() {
+    if (window.requestIdleCallback) window.requestIdleCallback(zvenkuNacti, { timeout: 4000 });
+    else setTimeout(zvenkuNacti, 1500);
+  }
+
+  // Síť se vrátila. Zkusí se to ještě jednou a pořád potichu.
+  window.addEventListener('online', zvenkuNaplanuj);
+
+  // Poprvé až po startu appky, tedy po load a pak na volnoběhu. Appka
+  // stojí a je použitelná dřív, než se pro soubor vůbec sáhne, což je
+  // celý smysl toho odkladu.
+  if (document.readyState === 'complete') zvenkuNaplanuj();
+  else window.addEventListener('load', zvenkuNaplanuj);
+
+  window.Etalon.zvenku = {
+    // Vždycky pole, klidně prázdné. Obrazovka nemusí řešit, jestli se to
+    // stihlo načíst: prázdno je stav, ne chyba.
+    nalezy: function () { return zvenku.slice(); },
+    // Den, kdy soubor venku vznikl, nebo prázdno. Aby šlo napsat, jak
+    // je to staré, protože nález bez data je jen dojem.
+    kdy: function () { return zvenkuKdy; }
+  };
+
+  // ============================================================
   // ZÁMEK
   // Appka drží kompletní finanční přehled, takže se zamyká.
   // Ve webové verzi je to krytka, ne Face ID: odemyká se stiskem
