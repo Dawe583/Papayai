@@ -176,8 +176,8 @@ async function main() {
   // proto v Actions žije jen pár dní, viz retention-days ve workflow.
   uloz(SOUBORY.surove, surova);
 
-  const jmena = Object.keys(surova.zdroje).length;
-  console.log('Lovec: hotovo, ' + jmena + ' zdrojů, ' + surova.pocet +
+  const pocetZdroju = Object.keys(surova.zdroje).length;
+  console.log('Lovec: hotovo, ' + pocetZdroju + ' zdrojů, ' + surova.pocet +
     ' zakázek, uloženo do ' + SOUBORY.surove);
 
   if (surova.chybejici.length) {

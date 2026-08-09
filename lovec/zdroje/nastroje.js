@@ -33,10 +33,9 @@ async function stahni(adresa, moznosti) {
   const m = moznosti || {};
   return fetch(adresa, {
     method: m.metoda || 'GET',
-    headers: Object.assign({
-      'User-Agent': UZIVATEL,
-      'Accept-Encoding': 'gzip',
-    }, m.hlavicky || {}),
+    // Komprese se tady schválně nevypisuje. Node si o ni řekne sám a sám ji
+    // i rozbalí, a hlavička navíc by do toho jenom mluvila.
+    headers: Object.assign({ 'User-Agent': UZIVATEL }, m.hlavicky || {}),
     redirect: 'follow',
     signal: AbortSignal.timeout(m.cekaniMs || CEKANI_MS),
   });

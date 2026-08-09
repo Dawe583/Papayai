@@ -314,7 +314,11 @@ async function seber(prostredi) {
   const polozky = [];
   for (const ukazky of vzorky.values()) polozky.push(...ukazky);
 
-  pamet.zapis('smlouvy', { mesic: dump.klic, otisk: dump.otisk, kdy: prostredi.den, pocet: sedlo });
+  // Pamatuje se až po přečtení celého dumpu, ze stejného důvodu jako v res.js:
+  // oříznutý běh nemá příštímu tvrdit, že je hotovo.
+  if (!oriznuto) {
+    pamet.zapis('smlouvy', { mesic: dump.klic, otisk: dump.otisk, kdy: prostredi.den, pocet: sedlo });
+  }
 
   return {
     polozky,

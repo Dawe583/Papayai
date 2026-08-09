@@ -264,9 +264,13 @@ async function seber(prostredi) {
 
   if (kde === null) throw new Error('soubor ČSÚ je prázdný, chybí i hlavička');
 
-  // Pamatuje se až po úspěšném přečtení. Kdyby se zapsalo dřív a čtení
-  // spadlo v polovině, příští běh by soubor přeskočil jako už přečtený.
-  pamet.zapis('res', { zmeneno: zmeneno || null, kdy: prostredi.den, pocet: polozky.length });
+  // Pamatuje se až po úspěšném přečtení celého souboru. Kdyby se zapsalo
+  // dřív nebo po oříznutí, příští běh by soubor přeskočil jako přečtený,
+  // a přitom by z něj půlka nikdy nikdo neviděl. Oříznutí znamená rozbitý
+  // filtr, tedy něco k opravě, a to se nemá schovat za paměť.
+  if (!oriznuto) {
+    pamet.zapis('res', { zmeneno: zmeneno || null, kdy: prostredi.den, pocet: polozky.length });
+  }
 
   return {
     polozky,

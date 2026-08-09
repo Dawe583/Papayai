@@ -33,10 +33,8 @@ const { spawnSync } = require('child_process');
 const { KOREN, DATA, VZOREK, SOUBORY, nacti, uloz, den, posun } = require('./spolecne');
 const { sber, ZDROJE } = require('./sber');
 const { pametVPameti, denZTextu, datumVTextu } = require('./zdroje/nastroje');
-const hlidac = require('./zdroje/hlidac');
 const res = require('./zdroje/res');
 const smlouvy = require('./zdroje/smlouvy');
-const rss = require('./zdroje/rss');
 const { posud, MODEL_TRIDENI, MODEL_POSUDEK, ODKAZ_ZDROJE } = require('./posud');
 const { pis, KANALY, MODEL: MODEL_PISAR } = require('./pisar');
 const { over } = require('./overit');
@@ -356,6 +354,10 @@ function souboryLovce(slozka) {
 async function main() {
   const dnes = new Date();
   console.log('Lovec nasucho, ' + den(dnes) + '\n');
+
+  // Zkouška má zkoušet všechny čtyři zdroje, ať má člověk v shellu cokoli.
+  // Výběr zdrojů si tenhle soubor předává sám, kde ho potřebuje.
+  delete process.env.LOVEC_ZDROJE;
 
   const spolecneVolby = { dnes, token: 'vzorek', prodlevaMs: 0 };
 
