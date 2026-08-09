@@ -1,7 +1,7 @@
-<!-- Kasa, rok a předpověď. Druhá polovina modulu peníze.
+<!-- Cash, rok a předpověď. Druhá polovina modulu peníze.
      Horní půlka je, co bylo: dvanáct měsíců zpátky a tři čísla pod nimi.
      Roční součet jede odometrem, ne klapkami. Klapky patří pokladně a ta je
-     v appce jedna, na měsíční Kase. Odometr je počítadlo na hřídeli, tedy stav
+     v appce jedna, a to je měsíční Cash. Odometr je počítadlo na hřídeli, tedy stav
      za delší dobu, a to je přesně tenhle údaj.
 
      Dolní půlka je, co teprve přijde, a má schválně stejnou váhu jako horní.
@@ -18,7 +18,7 @@
 
      Dva řádky jsou ukázka tvaru, ne celý seznam: předpověď má šest měsíců
      a plocha se v appce roluje. Měsíc bez jistého příjmu není chyba, tak
-     tam stojí "nic" a ne nula. Odkaz pod seznamem vede na Výhled, kde je
+     tam stojí "nic" a ne nula. Odkaz pod seznamem vede na Runway, kde je
      totéž na dvanáct měsíců, proti odtoku a s runwayí.
 
      Sloupečky mají popisek jen u čtvrtletí. Dvanáct popisků vedle sebe se na
@@ -91,7 +91,7 @@
      ani prostrkání. */
   .s-kasa-rok .pod { font-size: 12px; line-height: 1.4; color: var(--ink-3); }
 
-  /* Odkaz na Výhled. Není to tlačítko, je to rytina se šipkou, tak nemá
+  /* Odkaz na Runway. Není to tlačítko, je to rytina se šipkou, tak nemá
      plochu. Svislé odsazení drží cíl dotyku nad 44 body. */
   .s-kasa-rok .odkaz {
     display: flex;
@@ -181,7 +181,7 @@
       <div class="prazdno" data-p="predpovedPrazdno" hidden>
         <b>Nic se nečeká</b>
         Žádná vystavená faktura ani rozdělaná zakázka. V předpovědi je pak
-        nula a runway na Výhledu se krátí sama.
+        nula a runway se krátí sama.
       </div>
 
       <div class="pod mt1" data-p="predpovedPod">
@@ -190,7 +190,7 @@
 
       <div class="mt2">
         <button class="odkaz" data-go="vyhled">
-          <span class="lbl">Celý výhled, dvanáct měsíců</span>
+          <span class="lbl">Runway, dvanáct měsíců</span>
           <svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
         </button>
       </div>

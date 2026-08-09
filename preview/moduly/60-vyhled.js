@@ -1,5 +1,5 @@
 /* ============================================================
-   Etalon, výhled. Oddíl C z docs/08-cim-nahradit-cas.md.
+   Etalon, výhled, v liště Runway. Oddíl C z docs/08-cim-nahradit-cas.md.
 
    Jedna obrazovka: vyhled. V liště sedí na místě, kde býval Čas.
 
@@ -353,8 +353,8 @@ window.Etalon = window.Etalon || {};
       kresliPipeline(el, v);
       pis(el, 'puvod', puvodVah(v));
 
-      // Rytý řádek na Revizi si kreslí Revize sama, viz 80-revize.js.
-      // Výhled o ní nemusí vědět nic než to, že se má zeptat, a bez
+      // Rytý řádek na Audit si kreslí Audit sám, viz 80-revize.js.
+      // Runway o něm nemusí vědět nic než to, že se má zeptat, a bez
       // nálezů si řádek uklidí zpátky.
       if (window.Etalon.obrazovky.revize) window.Etalon.obrazovky.revize.naVyhled(el);
     }

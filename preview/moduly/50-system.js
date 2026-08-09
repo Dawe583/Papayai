@@ -4,7 +4,7 @@
    Čtyři obrazovky, které nejsou modul, ale to, v čem moduly sedí:
 
      nabidka     rozcestník po modulech a jejich zapínání
-     nastaveni   páčky a hodnoty, které se uloží a projeví
+     nastaveni   Settings, páčky a hodnoty, které se uloží a projeví
      uvod        první spuštění, gesto medailonu a sazba
      data        záloha, export, import a vyčištění
 
@@ -22,7 +22,7 @@
    3. Data jsou moje. Export je jeden soubor ven, import jeden soubor
       zpátky, a cizí soubor se odmítne celý. Půlka dat je horší než
       žádná, protože se pozná až za týden.
-   4. Nastavení, ze kterého se počítá Výhled, není doplněk. Zůstatek
+   4. Nastavení, ze kterého se počítá runway, není doplněk. Zůstatek
       na účtu, osobní odběr a tvar daně jsou podmínka: bez nich runway
       nevyjde vůbec, nebo vyjde třicet měsíců, což je horší. Proto leží
       na desce, ne v šuplíku, a ptá se na ně už první spuštění.
@@ -50,7 +50,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Hodnota se musí projevit hned tam, odkud se zapsala. Runway se počítá
       ze zůstatku, odběru a daně, takže každé z těch tří čísel mění i to,
-      co ukazuje Výhled. */
+      co ukazuje Runway. */
   function projev() { var a = A(); if (a) a.prekresli(); }
 
   // ============================================================
@@ -139,13 +139,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Kolik věcí v modulu čeká. Čeká se rozumí kus práce, který na mě kouká,
-      ne kolik toho modul obsahuje: kartotéka má pět klientů, ale žádný
+      ne kolik toho modul obsahuje: Clients mají pět klientů, ale žádný
       z nich nic nechce. Nula se v nabídce nekreslí.
 
-      Výkaz a Termíny číslo nemají schválně. Odpracované hodiny jsou
+      Timesheet a Deadlines číslo nemají schválně. Odpracované hodiny jsou
       podklad, ne úkol, a povinnosti s datem platí pořád, takže by to byla
-      značka, která nikdy nezhasne. U Výhledu je to naopak jediná věc,
-      která se dá dodělat a zmizí: bez zůstatku runway nespočítá. */
+      značka, která nikdy nezhasne. U Runway je to naopak jediná věc,
+      která se dá dodělat a zmizí: bez zůstatku se runway nespočítá. */
   function ceka(kam) {
     var d = D.db;
     if (kam === 'zakazky') return D.zive().length;
@@ -414,7 +414,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     Z.cvak('kov');
   }
 
-  // Meze hodnot. Nejsou to formality: sazba nula udělá z celé Kasy nuly
+  // Meze hodnot. Nejsou to formality: sazba nula udělá z celého Cash nuly
   // a strop nula by hlásil přetažení pořád.
   //
   // Zůstatek a odběr smí být nula. U zůstatku to není hodnota, ale
@@ -596,7 +596,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (pod) {
       var chybi = !n.zustatek;
       pis(el, 'zustatekPod', chybi
-        ? 'Bez zůstatku Výhled runway nespočítá.'
+        ? 'Bez zůstatku se runway nespočítá.'
         : (n.zustatekKdy
             ? 'Zapsáno ' + D.zbyva(n.zustatekKdy) + '. Appka do banky nevidí.'
             : ''));
@@ -617,7 +617,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ukaz(el, 'radekRezerva', !pausalni);
 
     // Co z těch čísel vyleze. Odtok je jediné, co runway ukrajuje,
-    // tak má stát tam, kde se nastavuje, ne jen na Výhledu.
+    // tak má stát tam, kde se nastavuje, ne jen na Runway.
     var o = D.odtok();
     // Odtok jedním řádkem. Rozpad na provoz, odběr a daň stojí o kus výš
     // jako tři pole, takže by tady byl opis, ne nová informace. Daň je
@@ -699,7 +699,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // První spuštění. Není to uvítání, je to uvedení do provozu: naučit
   // gesto medailonu a vzít tři čísla. Bez sazby appka nespočítá cenu
   // času, tedy ani Panel, ani Kasu, ani podklad k faktuře. Bez zůstatku
-  // a odběru neukáže Výhled runway, a Výhled je hlavní obrazovka v liště.
+  // a odběru neukáže Runway číslo, a Runway je hlavní obrazovka v liště.
   //
   // Prázdná sazba se proto nepřeskočí. Je to jediné místo v appce,
   // kde se bez odpovědi nedá jít dál. Zůstatek a odběr přeskočit jdou,

@@ -1,5 +1,5 @@
 /* ============================================================
-   Etalon, termínovník povinností.
+   Etalon, termínovník povinností, v liště Deadlines.
 
    Oddíl A z docs/08-cim-nahradit-cas.md. Ze všech prověřených nápadů
    je to jediná položka, která má naráz datum, dozorový orgán
@@ -78,7 +78,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return '<div class="prazdno"><b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
 
-  /** Datum i s rokem. Termínovník sahá přes čtyři roky, takže samotný
+  /** Datum i s rokem. Deadlines sahají přes čtyři roky, takže samotný
       den a měsíc by lhaly. */
   function datumRok(s) {
     var d = D.zDne(s);
@@ -162,7 +162,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function seznam(vse) {
     if (!vse.length) {
-      return prazdno('Termínovník je prázdný',
+      return prazdno('Deadlines jsou prázdné',
         'Povinnosti jsou psané v datech, ne stahované ze sítě. Až přibude ' +
         'zákon s datem a dozorem, přibude řádek.');
     }

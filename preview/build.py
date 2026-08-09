@@ -36,47 +36,50 @@ OBRAZOVKY = [
     ("01-panel", "panel", "Panel"),
     ("03-tyden", "tyden", "Týdenní pohled"),
     ("02-nabidka", "nabidka", "Hlavní nabídka"),
-    ("04-zakazky", "zakazky", "Seznam zakázek"),
+    ("04-zakazky", "zakazky", "Jobs"),
     ("05-zakazka", "zakazka", "Detail zakázky"),
     ("06-nova-zakazka", "nova", "Nová zakázka"),
-    ("23-vyhled", "vyhled", "Výhled"),
-    ("08-vykaz", "vykaz", "Výkaz hodin"),
-    ("09-kasa", "kasa", "Kasa, měsíc"),
-    ("14-kasa-rok", "kasa-rok", "Kasa, rok a předpověď"),
+    ("23-vyhled", "vyhled", "Runway"),
+    ("08-vykaz", "vykaz", "Timesheet"),
+    ("09-kasa", "kasa", "Cash, měsíc"),
+    ("14-kasa-rok", "kasa-rok", "Cash, rok a předpověď"),
     ("15-faktura", "faktura", "Podklad k faktuře"),
-    ("10-zapis", "zapis", "Zápis, nahrávání"),
-    ("11-hromadka", "hromadka", "Nezařazené"),
-    ("12-hledani", "hledani", "Hledání"),
-    ("17-klienti", "klienti", "Kartotéka"),
+    ("10-zapis", "zapis", "Capture, nahrávání"),
+    ("11-hromadka", "hromadka", "Inbox"),
+    ("12-hledani", "hledani", "Search"),
+    ("17-klienti", "klienti", "Clients"),
     ("18-klient", "klient", "Detail klienta"),
-    ("19-nabidky", "nabidky", "Nabídky"),
-    ("20-sliby", "sliby", "Sliby"),
-    ("24-terminy", "terminy", "Termíny"),
-    ("25-revize", "revize", "Revize"),
+    ("19-nabidky", "nabidky", "Proposals"),
+    ("20-sliby", "sliby", "Promises"),
+    ("24-terminy", "terminy", "Deadlines"),
+    ("25-revize", "revize", "Audit"),
+    ("26-radar", "radar", "Radar"),
+    ("27-outreach", "outreach", "Outreach"),
     ("22-data", "data", "Data a záloha"),
-    ("13-nastaveni", "nastaveni", "Nastavení"),
+    ("13-nastaveni", "nastaveni", "Settings"),
 ]
 
-# Rozdělení galerie do sekcí.
+# Rozdělení galerie do sekcí. Jména sekcí jdou podle docs/11-pojmenovani.md,
+# takže se nadpis v galerii shoduje s tím, co je vidět v liště a v nabídce.
 SEKCE = [
     ("Denní provoz", "Kam se dívám každý den. Panel odpoví na otázku jak na tom jsem, "
                      "nabídka je pod medailonem.",
      ["01-panel", "03-tyden", "02-nabidka"]),
-    ("Zakázky a čas", "Zakázka se založí, posune fází a výkaz sečte hodiny. "
+    ("Jobs a čas", "Zakázka se založí, posune fází a Timesheet sečte hodiny. "
             "Stopky jsou pryč, hodiny se dopisují ručně, viz 08-cim-nahradit-cas.md.",
      ["04-zakazky", "05-zakazka", "06-nova-zakazka", "08-vykaz"]),
-    ("Peníze", "Etapa dvě. Kasa se počítá z plateb a hodin, limit DPH hlídá "
+    ("Peníze", "Etapa dvě. Cash se počítá z plateb a hodin, limit DPH hlídá "
                "kalendářní rok a podklad k faktuře z toho vypadne.",
      ["09-kasa", "14-kasa-rok", "15-faktura"]),
-    ("Výhled", "Předvídatelnost příjmů, tedy hlavní bolest podle 05-vyzkum.md. "
-               "Runway, vážená pipeline a termíny, ze kterých plyne práce.",
+    ("Runway", "Předvídatelnost příjmů, tedy hlavní bolest podle 05-vyzkum.md. "
+               "Kolik zbývá dní, vážená pipeline a termíny, ze kterých plyne práce.",
      ["23-vyhled", "24-terminy", "25-revize"]),
-    ("Zápis", "Etapa tři. Nejpoužívanější věc v celé appce, hromádka, která "
-              "z ní vzniká, a hledání přes všechno.",
+    ("Capture", "Etapa tři. Nejpoužívanější věc v celé appce, Inbox, který "
+                "z ní vzniká, a hledání přes všechno.",
      ["10-zapis", "11-hromadka", "12-hledani"]),
     ("Obchod", "Etapa čtyři. Kdo to je, co jsem slíbil a která nabídka leží "
                "bez odpovědi.",
-     ["17-klienti", "18-klient", "19-nabidky", "20-sliby"]),
+     ["17-klienti", "18-klient", "19-nabidky", "20-sliby", "26-radar", "27-outreach"]),
     ("Rám", "První spuštění, záloha dat a nastavení. Tohle není modul, "
             "je to rám kolem všeho ostatního.",
      ["21-uvod", "22-data", "13-nastaveni"]),
@@ -105,10 +108,10 @@ def nacti(stem: str) -> str:
 # Výchozí obsazení lišty, zleva doprava. V appce ho přepíše app.js podle
 # nastavení, tohle je start a zároveň to, co vidí galerie.
 SLOTY = [
-    ("zakazky", "Zakázky", '<path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/>'),
-    ("vyhled", "Výhled", '<path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/>'),
-    ("kasa", "Kasa", '<path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/>'),
-    ("hromadka", "Zápis",
+    ("zakazky", "Jobs", '<path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/>'),
+    ("vyhled", "Runway", '<path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/>'),
+    ("kasa", "Cash", '<path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/>'),
+    ("hromadka", "Capture",
      '<path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/>'),
 ]
 
@@ -219,7 +222,7 @@ def sestav_appku(css: str) -> str:
     # moduly kreslí obrazovky a app.js je rám, který to spustí.
     moduly = sorted((PREVIEW / "moduly").glob("*.js")) if (PREVIEW / "moduly").exists() else []
     skripty = "\n".join(
-        [cti(j) for j in ("data.js", "zvuk.js", "pohyb.js", "qr.js")] +
+        [cti(j) for j in ("data.js", "zvuk.js", "pohyb.js", "qr.js", "sablony.js")] +
         [m.read_text(encoding="utf-8") for m in moduly] +
         [cti("app.js")]
     )

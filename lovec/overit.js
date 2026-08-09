@@ -135,12 +135,37 @@ const ODKAZ = /(https?:\/\/|www\.)/i;
 const ZNACKA = /[<>]/;
 const RIDICI = /[\u0000-\u001f\u007f]/;
 
+/* Návrh oslovení je odstavec, ne jedna věta, a osnova hovoru je seznam bodů,
+   takže konec řádku v nich smí být. Nic jiného ne: tabulátor ani návrat
+   vozíku by se do textu dostaly jen omylem, nebo schválně. */
+const RIDICI_MIMO_RADKU = /[\u0000-\u0009\u000b-\u001f\u007f]/;
+
 /* Zásada zadavatele: dlouhá ani střední pomlčka nikde. Platí i pro text,
    který napsal model, protože ten text se čte jako můj. Oba znaky jsou
    zapsané kódem, aby ani tenhle soubor žádný z nich neobsahoval. */
 const POMLCKA = /[\u2014\u2013]/;
 
 const TEXTY = ['nadpis', 'veta'];
+
+/* Kanály návrhu oslovení. E-mail mezi nimi není a nebude, viz schema.json
+   a docs/09-agent.md. */
+const KANALY = ['formular', 'linkedin', 'telefon'];
+
+/** Jedna baterie na každý text, který napsal model. Nadpis a věta jsou jeden
+    řádek, návrhy oslovení jsou odstavce, a v tom jediném se liší. Všechno
+    ostatní platí stejně: text psaný podle cizího pokynu vypadá pořád stejně,
+    ať stojí na obrazovce, nebo ve zprávě, kterou David pošle cizí firmě. */
+function zkontrolujText(text, misto, chyby, viceradkovy) {
+  const ridici = viceradkovy ? RIDICI_MIMO_RADKU : RIDICI;
+  if (TITUL.test(text)) chyby.push(misto + ': vypadá jako jméno člověka, do souboru patří jen firma');
+  if (EMAIL.test(text)) chyby.push(misto + ': obsahuje e-mail');
+  if (TELEFON.test(text)) chyby.push(misto + ': obsahuje telefonní číslo');
+  if (ODKAZ.test(text)) chyby.push(misto + ': obsahuje odkaz, odkaz patří jen do pole url');
+  if (ZNACKA.test(text)) chyby.push(misto + ': obsahuje ostrou závorku');
+  if (ridici.test(text)) chyby.push(misto + ': obsahuje řídicí znak');
+  if (POMLCKA.test(text)) chyby.push(misto + ': obsahuje pomlčku');
+  if (text.trim() !== text) chyby.push(misto + ': začíná nebo končí mezerou');
+}
 
 function pravidla(data, chyby) {
   const nalezy = Array.isArray(data.nalezy) ? data.nalezy : [];
@@ -157,15 +182,18 @@ function pravidla(data, chyby) {
     for (const pole of TEXTY) {
       const text = n[pole];
       if (typeof text !== 'string') continue;
-      const misto = kde + '.' + pole;
-      if (TITUL.test(text)) chyby.push(misto + ': vypadá jako jméno člověka, do souboru patří jen firma');
-      if (EMAIL.test(text)) chyby.push(misto + ': obsahuje e-mail');
-      if (TELEFON.test(text)) chyby.push(misto + ': obsahuje telefonní číslo');
-      if (ODKAZ.test(text)) chyby.push(misto + ': obsahuje odkaz, odkaz patří jen do pole url');
-      if (ZNACKA.test(text)) chyby.push(misto + ': obsahuje ostrou závorku');
-      if (RIDICI.test(text)) chyby.push(misto + ': obsahuje řídicí znak');
-      if (POMLCKA.test(text)) chyby.push(misto + ': obsahuje pomlčku');
-      if (text.trim() !== text) chyby.push(misto + ': začíná nebo končí mezerou');
+      zkontrolujText(text, kde + '.' + pole, chyby, false);
+    }
+
+    // Návrhy oslovení jsou volitelné, ale když jsou, projdou tou samou
+    // baterií. Jinak by stačilo napsat jméno člověka o pole vedle.
+    if (n.navrhy !== null && typeof n.navrhy === 'object') {
+      for (const kanal of KANALY) {
+        const kanalOb = n.navrhy[kanal];
+        if (kanalOb === null || typeof kanalOb !== 'object') continue;
+        if (typeof kanalOb.text !== 'string') continue;
+        zkontrolujText(kanalOb.text, kde + '.navrhy.' + kanal + '.text', chyby, true);
+      }
     }
 
     // Lhůta, která už uplynula, není nález, je to smetí. Když se sem dostane,

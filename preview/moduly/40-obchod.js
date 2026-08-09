@@ -1,7 +1,7 @@
 /* ============================================================
    Etalon, obchod. Etapa čtyři z docs/07-dodelani.md.
 
-   Čtyři obrazovky: kartotéka, karta klienta, nabídky a sliby. Zkouška
+   Čtyři obrazovky: Clients, karta klienta, Proposals a Promises. Zkouška
    etapy zní "žádná nabídka neleží bez odpovědi déle než týden, aniž bych
    o tom věděl". Z toho plyne, co tenhle soubor dělá a co vědomě nedělá.
 
@@ -18,7 +18,7 @@
       nejlevnější příležitost, kterou appka zná, a stojí nula hodin kódu.
       Je to řádek na kartě, ne výzva: paušál je obchodní rozhodnutí,
       a vyrábět kolem něj naléhavost by znamenalo lhát o tom, že hoří.
-   4. Říká, na čem stojí váha nabídky ve Výhledu. Nabídka je jediná fáze,
+   4. Říká, na čem stojí váha nabídky na Runway. Nabídka je jediná fáze,
       u které se zapisuje i to, co nevyšlo, takže jediná měřitelná.
       Kdy vlastní číslo nastoupí, musí být vidět, jinak se člověk dívá
       na výhled a neví, čí čísla čte.
@@ -29,7 +29,7 @@
    v oddílu "Co škrtnout" vyškrtlo a sólo projekt umře na rozsah, ne na
    složitost. Nabídka je tady záznam o stavu, ne papír.
 
-   Data se mění jedinou povolenou cestou, tedy přes zmen(). Kartotéka,
+   Data se mění jedinou povolenou cestou, tedy přes zmen(). Clients,
    nabídky a sliby nemají v data.js vlastní úkony, tak si je tenhle soubor
    píše sám, ale tvar záznamu drží přesně podle osiva. Kdyby se pole
    rozešla, rozbije se export i migrace, ne jen obrazovka.
@@ -150,7 +150,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   // ============================================================
   // ZÁPISY DO DAT
-  // data.js má úkony na zakázky, čas a peníze, na kartotéku, nabídky
+  // data.js má úkony na zakázky, čas a peníze, na klienty, nabídky
   // a sliby ne. Píšou se proto odsud, ale pořád jedinou povolenou cestou,
   // tedy přes zmen(): ta uloží a řekne to obrazovkám.
   // ============================================================
@@ -376,7 +376,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<span class="lbl">' + (r.bez ? 'Sjednat' : 'Změnit') + '</span></button>';
   }
 
-  /** Zápis paušálu. Jde přes zmen(), takže to Výhled uvidí hned:
+  /** Zápis paušálu. Jde přes zmen(), takže to Runway uvidí hned:
       pipeline() z paušálu skládá dvanáct měsíčních plateb dopředu. */
   function nastavPausal(id, castka) {
     D.zmen(function (d) {
@@ -502,7 +502,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       slozeni(p(el, 'seznam'), karty.map(function (x) {
         return karta(x, pece[x.k.id]);
       }).join('') || prazdno(
-        'Kartotéka je prázdná',
+        'Zatím tu není žádný klient',
         'Karta vznikne sama, když založíš zakázku. Přidat se dá i tady, ' +
         'třeba když je zatím jen o čem mluvit.'));
     }
@@ -540,7 +540,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
     if (!jeho.length) {
       return prazdno('Zatím žádná zakázka',
-        'Klient v kartotéce je, práce ještě ne. Nová zakázka se zakládá v Zakázkách.');
+        'Klienta už znám, práce ještě ne. Nová zakázka se zakládá v sekci Jobs.');
     }
     var kod = jeho.slice(0, ZAKAZEK_STROP).map(function (z) {
       // U hodinovky a u čerstvé poptávky cena ještě není. Místo nuly,
@@ -777,18 +777,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return kod;
   }
 
-  /** Věta pod páskem. Říká, čí číslo Výhled právě používá, a proč se
+  /** Věta pod páskem. Říká, čí číslo Runway právě používá, a proč se
       poctivě měří jenom nabídka. Bez toho si člověk do výhledu lže
-      směrem nahoru, a to je nejdražší chyba, jakou tahle appka umí. */
-  /** Odkud je váha nabídek. Krátce: proč jsou dřívější fáze odhad, stojí
-      na Výhledu u seznamu, kde se ta váha používá. Tady by to byl druhý
-      opis téhož a čtyři řádky rytého textu nad tlačítkem. */
+      směrem nahoru, a to je nejdražší chyba, jakou tahle appka umí.
+      Proč jsou dřívější fáze odhad, stojí na Runway u seznamu, kde se ta
+      váha používá. Tady by to byl druhý opis téhož a čtyři řádky rytého
+      textu nad tlačítkem. */
   function popisVzorku(v) {
     if (v.vlastni) {
-      return 'Výhled váží nabídky tvým číslem, ' + v.vaha + ' % z ' +
+      return 'Runway váží nabídky tvým číslem, ' + v.vaha + ' % z ' +
         odpovedi(v.pocet) + '. Dřívější fáze zůstanou odhad.';
     }
-    return 'Výhled zatím váží nabídky cizím odhadem, ' + v.vaha + ' %. Tvoje ' +
+    return 'Runway zatím váží nabídky cizím odhadem, ' + v.vaha + ' %. Tvoje ' +
       'číslo nastoupí od pěti odpovědí, chybí ' + odpovedi(VZOREK_DOST - v.pocet) + '.';
   }
 
@@ -799,7 +799,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     var pasek = slozeni(p(el, 'pasek'), pasekVzorku(v));
     if (!pasek) return;
-    var popis = 'Vzorek pro Výhled, ' + v.pocet + ' z ' + VZOREK_DOST +
+    var popis = 'Vzorek pro Runway, ' + v.pocet + ' z ' + VZOREK_DOST +
       ' odpovězených nabídek' + (v.vlastni ? ', váha je vlastní' : ', váha je cizí odhad');
     if (pasek.getAttribute('aria-label') !== popis) pasek.setAttribute('aria-label', popis);
   }

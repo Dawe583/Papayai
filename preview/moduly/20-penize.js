@@ -1,5 +1,5 @@
 /* ============================================================
-   Etalon, peníze. Etapa dvě z docs/07-dodelani.md.
+   Etalon, peníze, v liště Cash. Etapa dvě z docs/07-dodelani.md.
 
    Tři obrazovky a jedna čtečka:
      kasa       měsíc, rozpad, limit DPH, daň podle režimu, paušály
@@ -19,7 +19,7 @@
    tedy tři různé peníze, ne jedna suma.
 
    Celý výhled sem nepatří, ten má od 08-cim-nahradit-cas.md vlastní
-   obrazovku. Kasa odpovídá na "jak jsem na tom teď", Výhled na "do kdy
+   obrazovku. Cash odpovídá na "jak jsem na tom teď", Runway na "do kdy
    mám z čeho žít". Odsud tam vede odkaz, ne kopie čísel.
    ============================================================ */
 
@@ -73,7 +73,7 @@ window.Etalon = window.Etalon || {};
   // ============================================================
   // KASA, MĚSÍC
   //
-  // Hlavní číslo je na klapkovém počítadle. Kasa je pokladna a pokladna
+  // Hlavní číslo je na klapkovém počítadle. Cash je pokladna a pokladna
   // překlápí, ne roluje. Je to jediné místo v appce, kde se překlápí,
   // a jediný vystouplý předmět na téhle obrazovce.
   // ============================================================
@@ -224,7 +224,7 @@ window.Etalon = window.Etalon || {};
 
       pis(el, 'zaplaceno', D.cislo(p.zaplaceno));
       // Hodiny se zapisují ručně, takže nefakturované je hotové číslo
-      // a mezi dvěma zápisy se nemění. Kasa proto netiká.
+      // a mezi dvěma zápisy se nemění. Cash proto netiká.
       pis(el, 'nefakturovano', D.cislo(p.nefakturovano));
       pis(el, 'poSplatnosti', D.cislo(p.poSplatnosti));
       // Po splatnosti je součástí čekajících peněz. Kdyby se ukázalo

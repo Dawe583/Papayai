@@ -20,8 +20,8 @@ const OUT = process.env.ETALON_OUT || '/tmp/etalon-dev';
    se to nedá zmenšit, jinak se sem nesmí zapsat. Kdo obrazovku zkrátí
    tak, že se vejde, ať řádek smaže. */
 const VYJIMKY = {
-  'Nastavení': 'devět hodnot a tři šuplíky, seznam roste s funkcemi appky',
-  'Výkaz hodin': 'přehled, ruční zápis hodin a výpis dnů na jedné ploše',
+  'Settings': 'devět hodnot a tři šuplíky, seznam roste s funkcemi appky',
+  'Timesheet': 'přehled, ruční zápis hodin a výpis dnů na jedné ploše',
   'První spuštění': 'čtyři gesta a tři čísla, bez nich se přístroj neuvede do provozu'
 };
 

@@ -7,8 +7,8 @@
   "required": ["verze", "vzniklo", "nalezy"],
   "properties": {
     "verze": {
-      "const": 1,
-      "description": "Zvedá se, až se změní tvar. Appka podle toho pozná soubor, kterému nerozumí, a chová se, jako by nálezy nebyly."
+      "const": 2,
+      "description": "Zvedá se, až se změní tvar. Appka podle toho pozná soubor, kterému nerozumí, a chová se, jako by nálezy nebyly. Dvojka přidala návrhy oslovení. Appka umí číst i verzi 1, Lovec ji už ale nepíše: verzi zvedá pisar.js."
     },
     "vzniklo": {
       "type": "string",
@@ -63,6 +63,56 @@
             "type": ["string", "null"],
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
             "description": "Lhůta pro podání, nebo null, když ji zdroj neuvádí."
+          },
+          "navrhy": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["formular", "linkedin", "telefon"],
+            "description": "Návrhy prvního oslovení od Pisaře. Pole je volitelné: nález bez něj je v pořádku a Outreach místo něj nabídne šablonu ze zařízení. E-mail mezi kanály není a nebude, nevyžádané obchodní sdělení e-mailem je podle 480/2004 Sb. protiprávní i vůči firmě. Tři kanály jsou vypsané celé, ne přes $ref, protože ověřovač v overit.js zná jen to, co používá tenhle soubor, a neznámé klíčové slovo mlčky přeskočí.",
+            "properties": {
+              "formular": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["text"],
+                "description": "Zpráva do kontaktního formuláře na webu zadavatele.",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 120,
+                    "maxLength": 1000,
+                    "description": "Čistý text, žádné HTML. Strop má rezervu proti tomu, co si říká prompt (700 znaků): prompt je prosba, schéma je zámek, a zámek, který sklapne kvůli deseti znakům navíc, by zahodil celý týdenní běh."
+                  }
+                }
+              },
+              "linkedin": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["text"],
+                "description": "Krátká zpráva na firemní stránku. Odeslat ji musí člověk ručně, automatizovaný přístup na LinkedIn zakazují jeho podmínky.",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 60,
+                    "maxLength": 600,
+                    "description": "Jeden odstavec. Prompt si říká o 400 znaků, strop má rezervu."
+                  }
+                }
+              },
+              "telefon": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["text"],
+                "description": "Osnova hovoru pro Davida, ne text ke čtení nahlas. Telefon na číslo zveřejněné na webu je podle metodiky ČTÚ měkčí než e-mail, ale ČTÚ za to i tak pokutoval, takže je to druhá volba za formulářem.",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 80,
+                    "maxLength": 900,
+                    "description": "Body oddělené koncem řádku. Jediné místo v souboru, kde smí být konec řádku."
+                  }
+                }
+              }
+            }
           }
         }
       }

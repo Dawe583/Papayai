@@ -356,8 +356,8 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
-  // ZÁPIS
-  // Podržím medailon, mluvím, pustím. Uloží se na hromádku.
+  // CAPTURE
+  // Podržím medailon, mluvím, pustím. Uloží se do Inboxu.
   // ============================================================
 
   function spustZapis() {
@@ -381,11 +381,11 @@ window.Etalon = window.Etalon || {};
     if (vterin < 1) {
       // Moc krátké na řeč. Místo prázdné nahrávky se otevře psaní.
       zpet();
-      dialog('Zápis', 'Co si mám zapamatovat', function (text) {
+      dialog('Capture', 'Co si mám zapamatovat', function (text) {
         if (!text) return;
         D.novyZapis(text, 'psaní');
         Z.cvak('cedule');
-        rekni('Na hromádce');
+        rekni('V Inboxu');
         jdi('hromadka');
       });
       return;

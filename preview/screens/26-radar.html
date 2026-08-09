@@ -1,0 +1,226 @@
+<!-- Radar, nálezy Lovce. Návrh v docs/09-agent.md, rozhraní
+     v docs/12-smlouva-radar-outreach.md.
+
+     Jediné místo v appce, kam tečou data ze sítě, a tok je jednosměrný
+     dovnitř. Nálezy se neukládají, ukládá se jen rozhodnutí o nich,
+     tedy co jsem přijal a co schoval. Notifikace odsud nikdy nechodí:
+     appka zvoní ze tří důvodů a cizí nález mezi ně nepatří.
+
+     Jediný vystouplý předmět je kruhová obrazovka radaru. Tělo je ocel,
+     ciferník zapuštěná plocha pod sklem, seznam pod ním dělí vlasové
+     linky. Menší než výchozích 176 bodů schválně: pod přístrojem musí
+     zůstat seznam a rytý řádek a vystouplá plocha se počítá do rozpočtu
+     celé obrazovky.
+
+     Paprsek se otáčí jen tehdy, když se venku opravdu sahá pro soubor.
+     Jinak stojí, protože pohyb bez informace je atrakce, ne přístroj.
+     Výseč za paprskem je vidět taky jen při hledání, aby stojící čára
+     byla ručička v klidu, ne ozdoba.
+
+     Vzdálenost od středu měří LHŮTU, ne stáří nálezu. Zvenku chodí
+     { id, nadpis, veta, castka, zdroj, url, do }, tedy datum vzniku
+     jednotlivého nálezu v souboru vůbec není: stáří má celý soubor,
+     jedno pro všechny. Kroužek všech teček na stejném poloměru by
+     neřekl nic. Lhůta navíc je to, co z radaru dělá přístroj, protože
+     co je u středu, to za chvíli odletí. Kdy naposledy běžel Lovec,
+     říká rytý řádek pod přístrojem, tam to stáří patří.
+
+     Velikost tečky je částka. Nulová částka je běžný a poctivý stav,
+     zakázky malého rozsahu se s cenou nezveřejňují, a proto má i tečka
+     bez ceny svou nejmenší velikost. Neviditelná tečka by z chybějícího
+     údaje udělala chybějící nález.
+
+     Prázdno je stav. Když Lovec ještě neběžel nebo je telefon offline,
+     zůstane přístroj prázdný a řádek pod ním řekne, co se ví. Žádná
+     chybová hláška, nic neblokuje vykreslení.
+
+     Dva nálezy ve fragmentu jsou ty dva, co skutečně leží v nalezy.json,
+     a je to zároveň realistický týden: podle 09-agent.md je deset nálezů
+     týdně selhání prahu, ne úspěch, a cíl je jeden dobrý tip měsíčně.
+     Jeden z nich je přijatý, aby byl vidět prázdný kroužek i popisek
+     v seznamu. Nález bez ceny a bez lhůty se do dvou řádků nevešel,
+     přestože běžný je: zakázky malého rozsahu se s cenou nezveřejňují.
+     Píše se jako "bez ceny", ne jako nula, a stará se o to modul.
+     V appce čísla i tečky přepíše kresli(). -->
+<style>
+  /* Prázdno proti obsazenému stavu. Ruční značku hidden systém nemá. */
+  .s-radar [hidden] { display: none !important; }
+
+  /* Přístroj je menší než výchozích 176 bodů, protože pod ním musí zůstat
+     seznam, rytý řádek a vzduch nad lištou. Souřadnice v modulu jsou
+     v jednotkách viewBox, takže na téhle velikosti nevisí: mění se jen
+     to, kolik bodů zabere celek. */
+  .s-radar .radar { display: grid; place-items: center; }
+  .s-radar .instrument { width: 160px; height: 160px; }
+
+  /* Kroužky jsou stupnice lhůty, tedy nepopsaná dráha ukazatele.
+     Proto --track, který je na to v systému a drží 3:1 jako netextový
+     prvek. Vlasová linka panelu by na zapuštěném ciferníku zmizela. */
+  .s-radar .krouzek { fill: none; stroke: var(--track); stroke-width: 0.75; opacity: 0.65; }
+  /* Rant drží sklo v těle přístroje, proto leží až nad sklem. */
+  .s-radar .rant { fill: none; stroke: var(--rule-d); stroke-width: 1; }
+
+  /* Paprsek. Čára je ručička a stojí, výseč se ukáže jen při hledání.
+     Otáčí se kolem středu ciferníku, ne kolem rohu své obálky, proto
+     transform-box. */
+  .s-radar .paprsek { transform-box: view-box; transform-origin: 66px 66px; }
+  .s-radar .paprsek .cara { stroke: var(--ink-2); stroke-width: 1; fill: none; }
+  .s-radar .paprsek .vysec { fill: var(--ink); opacity: 0; }
+  .s-radar .paprsek.hleda { animation: spin 2.4s linear infinite; }
+  .s-radar .paprsek.hleda .vysec { opacity: 0.12; }
+
+  /* Tečka je nález. Plná je nález, se kterým jsem nic neudělal, prázdný
+     kroužek je přijatý: z cíle se stala práce, tak přestane svítit.
+     Je to druhý kanál k popisku v seznamu, ne jediný. */
+  .s-radar .tecka { fill: var(--ink); }
+  /* Kroužek má slabší tuš než plná tečka. Přijatý nález už nehledám,
+     takže nemá být to nejhlasitější na ciferníku. */
+  .s-radar .tecka.prijata { fill: none; stroke: var(--ink-2); stroke-width: 1.2; }
+
+  /* Sklo je vrstva nad ciferníkem, ne plocha, na kterou se ťuká.
+     Bez tohohle by spolklo dotek mířený na tečku pod ním. */
+  .s-radar .dial-glass,
+  .s-radar .dial-lift,
+  .s-radar .rant { pointer-events: none; }
+
+  /* Paprsek nese stav, tedy že se venku právě sahá pro soubor. Stavové
+     animace zůstávají i ve sníženém pohybu a v plochém režimu, jen
+     pomaleji, stejně jako pulz kontrolky v pohyb.css. Bez toho by
+     hledání a klid vypadaly úplně stejně. */
+  @media (prefers-reduced-motion: reduce) {
+    .s-radar .paprsek.hleda { animation: spin 5s linear infinite !important; }
+  }
+  .plochy .s-radar .paprsek.hleda { animation: spin 3.6s linear infinite !important; }
+
+  /* Řádek nálezu. Nižší než ponk zakázek, protože nad ním stojí přístroj.
+     Dlouhý nadpis se zalomí uvnitř svého sloupce, částka si drží vlastní.
+     Nic nepřeteče ven. */
+  /* Jen svislé odsazení. Vodorovné patří rámu: řádek, na který se dá
+     ťuknout, si v app.css bere deset bodů na každou stranu jako cíl pro
+     palec. Zkratka padding by je smazala a text by vylezl z panelu ven. */
+  .s-radar .item { padding-top: 9px; padding-bottom: 9px; }
+  .s-radar .item > div { min-width: 0; }
+  .s-radar .item .txt,
+  .s-radar .item .sub { overflow-wrap: anywhere; }
+  .s-radar .item .txt { line-height: 1.3; }
+  .s-radar .item .sub { margin-top: 2px; line-height: 1.3; }
+  /* Stav sedí pod částkou, ne vedle ní. Je to poznámka k tomu číslu. */
+  .s-radar .item .side .sub { display: block; }
+
+  /* Odkaz na zdroj v plachtě detailu. Je to skutečný odkaz, ne řádek,
+     který odkaz předstírá: dá se podržet a zkopírovat. Vypadat ale má
+     jako každý jiný rytý řádek, tak si bere tuš desky a žádné
+     podtržení. Plachtu skládá rám appky, proto je selektor mimo
+     .s-radar, a je zúžený na odkaz v plachtě, aby nesahal jinam. */
+  .plocha a.item { color: inherit; text-decoration: none; }
+
+  /* Rytý mikropopisek. Je to věta, ne štítek, tak nemá verzálky ani
+     prostrkání, jen rytinu do desky. */
+  .s-radar .pod {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+</style>
+<div class="phone">
+  <div class="screen s-radar" data-slot="radar">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <span class="lbl">Radar</span>
+        <span class="lbl" data-p="pocet">2 nálezy</span>
+      </div>
+
+      <div class="radar mt2">
+        <div class="instrument">
+          <svg width="132" height="132" viewBox="0 0 132 132" role="img"
+               data-p="pristroj" aria-label="Radar, dva nálezy zvenku">
+            <circle class="dial-face" cx="66" cy="66" r="62"/>
+
+            <circle class="krouzek" cx="66" cy="66" r="18"/>
+            <circle class="krouzek" cx="66" cy="66" r="36"/>
+            <circle class="krouzek" cx="66" cy="66" r="54"/>
+
+            <!-- Výseč leží za čarou, ne před ní: paprsek se točí po směru
+                 hodin, takže dosvit má zůstávat vzadu, jinak by přístroj
+                 vypadal, že jede pozpátku. -->
+            <g class="paprsek" data-p="paprsek">
+              <path class="vysec" d="M66 66L35.8 21.2A54 54 0 0 1 66 12Z"/>
+              <path class="cara" d="M66 66L66 12"/>
+            </g>
+
+            <!-- Souřadnice jsou spočítané stejným pravidlem jako v modulu:
+                 vzdálenost od středu je lhůta, poloměr tečky je částka
+                 a úhly jdou po zlatém úhlu, aby se dvě tečky nesešly. -->
+            <g data-p="tecky">
+              <circle class="tecka prijata" cx="80.3" cy="45.1" r="5">
+                <title>Automatizace agendy, město Plzeň</title>
+              </circle>
+              <circle class="tecka" cx="71.3" cy="103.5" r="4.6">
+                <title>Web a rezervace pro ZŠ Plzeň sever</title>
+              </circle>
+            </g>
+
+            <circle class="dial-glass" cx="66" cy="66" r="62"/>
+            <circle class="dial-lift" cx="66" cy="66" r="62"/>
+            <circle class="rant" cx="66" cy="66" r="62"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Popisek k přístroji, tedy dvojice, ne další sekce. Proto s1. -->
+      <div class="txt dim center mt1" data-p="beh">Lovec běžel před 3 dny, 6. srpna.</div>
+
+      <div class="rule bleed mt3"></div>
+
+      <!-- Seřazené podle lhůty, nejbližší nahoře. Seznam pak čte totéž
+           co přístroj nad ním, tedy od středu ven. -->
+      <div data-p="seznam">
+
+        <div class="item" data-akce="nalez" data-id="hs-2026-08-04-mmp-agenda">
+          <div>
+            <div class="txt">Automatizace agendy, město Plzeň</div>
+            <div class="sub">Hlídač státu, do 28. srpna</div>
+          </div>
+          <span class="side txt tab">240 000<span class="sub">přijato</span></span>
+        </div>
+
+        <div class="item" data-akce="nalez" data-id="hs-2026-08-03-zsplzen">
+          <div>
+            <div class="txt">Web a rezervace pro ZŠ Plzeň sever</div>
+            <div class="sub">Hlídač státu, do 15. září</div>
+          </div>
+          <span class="side txt tab">180 000</span>
+        </div>
+
+      </div>
+
+      <div class="prazdno" data-p="prazdno" hidden>
+        <b>Nic na obzoru</b>
+        Lovec čte veřejné zakázky a nové firmy jednou týdně. Deset nálezů
+        za týden by znamenalo, že jsou špatně prahy, ne že se daří.
+        Cíl je jeden dobrý tip měsíčně.
+      </div>
+
+      <!-- Kolik jsem jich schoval. Hlásí se jen v prázdnu, kde to je
+           odpověď na otázku, proč je radar prázdný. -->
+      <div class="txt muted mt2" data-p="schovane" hidden>2 nálezy je schovaných, zpátky se nevrátí.</div>
+
+      <div class="pod mt2" data-p="legenda">
+        Blíž ke středu je kratší lhůta, větší tečka vyšší částka.
+        Kroužek je přijatý nález.
+      </div>
+
+    </div>
+
+    <div class="dock" data-slot="radar"></div>
+
+  </div>
+</div>

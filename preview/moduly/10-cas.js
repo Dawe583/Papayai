@@ -1,15 +1,15 @@
 /* ============================================================
    Etalon, čas. Co z modulu zbylo po škrtu z docs/08-cim-nahradit-cas.md.
 
-   Šest obrazovek: Panel, Týden, Zakázky, Detail zakázky, Nová zakázka
-   a Výkaz. Stopky, kategorie času a Live Activity jsou pryč. Měřit
+   Šest obrazovek: Panel, Týden, Jobs, Detail zakázky, Nová zakázka
+   a Timesheet. Stopky, kategorie času a Live Activity jsou pryč. Měřit
    průběžně nikdo nevydrží a po prvním zapomenutém startu přestane výkaz
    sedět, takže se čas nikde neměří, jen zapisuje.
 
    Zápis je proto jediné místo, kde čísla vznikají, a visí na něm položka
    43 200 Kč z 06-penize.md, skutečná hodinová sazba u pevné ceny
    i podklad k faktuře. Spočítá se jen tehdy, když se zapisuje denně,
-   takže je zápis na Panelu jedním polem, ve Výkazu i se dnem a na detailu
+   takže je zápis na Panelu jedním polem, v Timesheetu i se dnem a na detailu
    zakázky ve vysunuté ploše. Nikde jinde.
 
    Tři pravidla, která tenhle soubor drží:
@@ -211,7 +211,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return D.jmenoKlienta(z.klient) || z.nazev;
   }
 
-  /** Cíl ve Výkazu, kde je na něj celý řádek a číslo zakázky se hodí. */
+  /** Cíl v Timesheetu, kde je na něj celý řádek a číslo zakázky se hodí. */
   function cilDlouze(c) {
     if (c.kategorie !== 'zakázka') return 'Bez zakázky';
     var z = D.zakazka(c.zakazka);
@@ -395,14 +395,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         ? 'Dnes zapsáno ' + D.hodiny(minutDnes) + ' h'
         : 'Dnes zatím nic');
 
-      // Dnešek. Sliby na dnes a čekající hromádka.
+      // Dnešek. Sliby na dnes a čekající Inbox.
       var kod = '';
       D.dnesek().forEach(function (u) {
         kod += radek(esc(u.text), '<span class="muted">' + esc(u.hodnota) + '</span>');
       });
       var ceka = D.nezarazene().length;
       if (ceka) {
-        kod += radek('Na hromádce', esc(kusy(ceka, 'zápis', 'zápisy', 'zápisů')),
+        kod += radek('V Inboxu', esc(kusy(ceka, 'zápis', 'zápisy', 'zápisů')),
                      ' data-go="hromadka"');
       }
       slozeni(p(el, 'dnesek'), kod || prazdno('Dnes nic nečeká',
@@ -774,11 +774,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var zna = D.db.klienti.some(function (k) { return k.jmeno.toLowerCase() === v; });
     if (!v) {
       pis(el, 'klientHint', pocet
-        ? 'Vybrat z kartotéky, ' + kusy(pocet, 'klient', 'klienti', 'klientů')
-        : 'Kartotéka je prázdná, založí se nový');
+        ? 'Vybrat ze známých, ' + kusy(pocet, 'klient', 'klienti', 'klientů')
+        : 'Zatím žádný klient, založí se nový');
       return;
     }
-    pis(el, 'klientHint', zna ? 'V kartotéce' : 'Nový klient, založí se');
+    pis(el, 'klientHint', zna ? 'Známý klient' : 'Nový klient, založí se');
   }
 
   function najdiKlienta(jmeno) {
@@ -850,7 +850,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           return;
         }
         if (akce === 'klient') {
-          if (!D.db.klienti.length) { A().rekni('Kartotéka je zatím prázdná'); return; }
+          if (!D.db.klienti.length) { A().rekni('Zatím tu není žádný klient'); return; }
           A().vyber('Klient', D.db.klienti.map(function (k) {
             return { nadpis: esc(k.jmeno), pod: esc(k.mesto || ''), jmeno: k.jmeno };
           }), function (v) {

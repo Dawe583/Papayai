@@ -1,0 +1,251 @@
+<!-- Outreach, návrhy prvního oslovení. Rozhraní je v docs/12-smlouva-radar-outreach.md,
+     právní rámec v docs/09-agent.md, oddíl Cold e-mail: nikdy.
+
+     Otevírá se z nálezu na Radaru a z karty klienta. Odpovídá na jedinou
+     otázku: co mám napsat jako první, aby to nebylo trapné ani protiprávní.
+
+     Nejdůležitější věc na téhle obrazovce je, co na ní není. U studeného
+     kontaktu, tedy u firmy, která o mně neví, chybí v řadě kanálů e-mail.
+     Nevyžádané obchodní sdělení e-mailem je podle zákona 480/2004 Sb.
+     protiprávní i vůči firmě a i vůči adrese info@firma.cz, pokuta jde do
+     10 000 000 Kč a důkazní břemeno nese odesílatel. Rozhoduje o tom pole
+     teply z kontextOsloveni() v data.js a šablony v sablony.js e-mail
+     studenému kontaktu nevydají, ani když se o něj někdo řekne jménem.
+     Na obrazovce to vysvětluje jedna rytá věta pod řadou kanálů, tedy
+     přesně tam, kde je vidět, že jeden kanál chybí. Ne dialog: dialog se
+     odklikne a příště už si ho nikdo nepřečte.
+
+     Appka nikdy nic neodesílá. Jediný vystouplý předmět je Zkopírovat
+     a odeslání dělá vždycky člověk ze svého účtu, svého telefonu a svého
+     e-mailu. Tím taky zůstává v platnosti první zásada: ven neodejde ani
+     bajt, protože ven nevede žádná cesta.
+
+     Přepínače kanálu a varianty jsou rytina, ne tlačítka. Aktivní volba
+     má plnou tuš a pod sebou tečku, tedy stejné znamení, jaké má zapnutý
+     slot v liště. Kdyby to byla tlačítka, měla by obrazovka vystouplých
+     předmětů sedm a rozpočet plochy by se rozsypal.
+
+     Text stojí v pásu, který se roluje sám v sobě. Nejdelší návrh má přes
+     sedm set znaků a na displej se nevejde, ale zbytek přístroje se kvůli
+     tomu nesmí hýbat: kanály nahoře a Zkopírovat dole musí zůstat na svém
+     místě, jinak palec pokaždé hledá znovu. Vlasové linky nad pásem a pod
+     ním říkají, že text pokračuje pod hranou.
+
+     Předmět je popisek uvnitř pásu, ne pole. Mají ho jen dva kanály,
+     formulář a e-mail, a ťuknutím se zkopíruje sám, aby se nemusel
+     vybírat prstem z odstavce.
+
+     Text ve fragmentu je návrhová pravda: studený nález z Radaru, kanál
+     formulář, varianta konkrétní. V appce ho přepíše kresli() ze šablon
+     v sablony.js. -->
+<style>
+  .s-outreach [hidden] { display: none !important; }
+
+  /* Obsazený stav je sloupec, který si bere zbytek plochy. Bez toho by
+     se pružnost pásu s textem zastavila na téhle obálce a návrh by
+     vytekl na lištu. Spodní mezera drží vzduch nad lištou: sloupec sahá
+     až na dno plochy, takže si ho musí odsadit sám, jinak by medailon
+     dosedl na tlačítko. */
+  .s-outreach .cil {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 26px;
+  }
+
+  /* Jméno protějšku. Dva řádky jsou strop: delší název firmy sežere pás
+     s textem, kvůli kterému se sem chodí. Třetí řádek se proto ustřihne,
+     celé jméno zůstává v titulku. */
+  .s-outreach .kdo {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  /* Přepínač kanálu a varianty. Rytina do desky, ne řada tlačítek.
+     Aktivní volba má plnou tuš a pod sebou tečku, stejně jako zapnutý
+     slot v liště: jedno znamení pro jednu věc v celé appce. */
+  .s-outreach .prep {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .s-outreach .prep span {
+    position: relative;
+    /* Odsazení dělá z desetibodového popisku cíl pro palec. Bez něj je
+       to pruh o výšce písmene a trefit se dá jen nehtem. */
+    padding: 7px 2px 10px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+  .s-outreach .prep span.on { color: var(--ink); }
+  .s-outreach .prep span.on::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    /* Tečka drží u svého popisku, ne uprostřed mezery pod řadou. Kdyby
+       spadla níž, četla by se jako odrážka věty, která stojí pod ní. */
+    bottom: 6px;
+    width: 3px;
+    height: 3px;
+    margin-left: -1.5px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  /* Rytá věta o právu. Je to věta, ne štítek, tak nemá verzálky ani
+     prostrkání, jen rytinu do desky. */
+  .s-outreach .pod {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+
+  /* Pás s textem. Roluje se sám v sobě, aby se kvůli délce návrhu
+     nehýbal zbytek přístroje. Lišta prohlížeče je pryč, protože do
+     panelu přístroje nepatří, a že text pokračuje, se pozná useknutým
+     řádkem u spodní linky. */
+  .s-outreach .navrh {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .s-outreach .navrh::-webkit-scrollbar { display: none; }
+
+  /* Předmět. Popisek nad textem, ne pole, a odděluje ho vlasová linka,
+     protože do zprávy nepatří. */
+  .s-outreach .navrh .predmet {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+    padding-bottom: 9px;
+    margin-bottom: 11px;
+    border-bottom: 1px solid var(--rule-d);
+    box-shadow: 0 1px 0 var(--rule-l);
+    overflow-wrap: anywhere;
+  }
+
+  /* Samotný návrh. Odřádkování ze šablony se musí zachovat, jinak se
+     z osnovy hovoru stane jeden odstavec. Písmo je o kousek menší než
+     běžný text appky: je to koncept ke zkopírování, ne obsah k dlouhému
+     čtení, a každý ušetřený řádek je jeden řádek navíc vidět. */
+  .s-outreach .navrh .telo {
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* Nabídka cílů, když se obrazovka otevře bez zadaného protějšku. */
+  .s-outreach .item { padding-top: 10px; padding-bottom: 10px; }
+  .s-outreach .item > div { min-width: 0; }
+  .s-outreach .item .txt,
+  .s-outreach .item .sub { overflow-wrap: anywhere; }
+  .s-outreach .item .txt { line-height: 1.3; }
+</style>
+<div class="phone">
+  <div class="screen s-outreach" data-slot="outreach">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <span class="lbl">Outreach</span>
+        <span class="lbl" data-p="teplota">Studený kontakt</span>
+      </div>
+
+      <div class="cil" data-p="cil">
+
+        <div class="title sm kdo mt2" data-p="jmeno">Automatizace agendy, město Plzeň</div>
+        <div class="txt dim mt1" data-p="odkud">Radar, automatizace procesů</div>
+
+        <div class="prep mt3" data-p="kanaly">
+          <span data-akce="kanal" data-id="formular" class="on">Formulář</span>
+          <span data-akce="kanal" data-id="linkedin">LinkedIn</span>
+          <span data-akce="kanal" data-id="telefon">Telefon</span>
+        </div>
+
+        <!-- Věta, kvůli které v řadě nahoře chybí jeden kanál. Stojí hned
+             pod ní, protože jinde by vysvětlovala něco, co není vidět. -->
+        <div class="pod mt1" data-p="pravo">
+          E-mail tady není: bez souhlasu je protiprávní i vůči firmě (480/2004 Sb.).
+        </div>
+
+        <div class="prep mt2" data-p="varianty">
+          <span data-akce="varianta" data-id="kratka">Krátká</span>
+          <span data-akce="varianta" data-id="konkretni" class="on">Konkrétní</span>
+          <span data-akce="varianta" data-id="navazani">Po týdnu</span>
+        </div>
+
+        <div class="rule bleed mt1"></div>
+
+        <div class="navrh mt2" data-p="navrh">
+          <div class="predmet" data-akce="predmet" data-p="predmet"
+               title="Ťukni a předmět se zkopíruje">Předmět: Automatizace procesů</div>
+          <div class="telo" data-p="text">Dobrý den,
+
+jsem David Sak, vývojář na volné noze z Plzně.
+Moje práce: automatizace procesů.
+
+Podle toho, co je veřejně dostupné, jde o tohle:
+Zakázka malého rozsahu na propojení spisové služby s formuláři, termín podání za tři týdny.
+Jestli to čtu špatně, tím spíš má smysl si zavolat.
+
+Zdroj: https://www.hlidacstatu.cz/
+
+Jak to dělám:
+1. Půl hodiny hovoru na zadání. Zdarma.
+2. Krátké shrnutí toho, co jsem pochopil, ať se to dá opravit dřív, než začnu.
+3. Teprve pak rozsah a cena. Žádné vícepráce bez schválení.
+
+Prvních třicet minut hovoru je zdarma a k ničemu nezavazuje.
+
+David Sak
+dsak.tech</div>
+        </div>
+
+        <div class="konec">
+          <div class="rule bleed"></div>
+          <div class="center mt2">
+            <button class="pill solid" data-akce="kopiruj">Zkopírovat</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bez zadaného protějšku. Není to chyba, je to rozcestí: obrazovka
+           se dá otevřít i z rejstříku, kde nikdo nic nevybral. -->
+      <div data-p="vyber" hidden>
+        <span class="lbl mt3">Komu psát</span>
+        <div class="list" data-p="seznam"></div>
+      </div>
+
+      <div class="prazdno" data-p="prazdno" hidden>
+        <b>Není komu psát</b>
+        Radar zatím nic nenašel a v Clients není karta, ze které by se dalo
+        vyjít. Návrh oslovení potřebuje protějšek, jinak by to byl vzor
+        dopisu, ne první věta konkrétnímu člověku.
+      </div>
+
+    </div>
+
+    <div class="dock" data-slot="outreach"></div>
+
+  </div>
+</div>

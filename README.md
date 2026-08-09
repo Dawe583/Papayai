@@ -30,43 +30,46 @@ je deset až patnáct procent cesty. Tohle je zbytek jádra:
 - **Data** jsou v telefonu, v IndexedDB, a nikam se neposílají. Žádný účet,
   žádný server. Když IndexedDB není, spadne se na localStorage. Appka se
   kreslí ze synchronního snímku hned, takže je použitelná pod sto milisekundami.
-- **Výhled** je hlavní obrazovka o penězích dopředu: runway v týdnech
+- **Runway**, česky výhled, je hlavní obrazovka o penězích dopředu: runway v týdnech
   a datum, dvanáct měsíců po sloupcích s linkou odtoku, první měsíc pod
   linkou a vážená pipeline. Runway se počítá simulací, ne hotovostí dělenou
   odtokem, protože příjem není nula. Bez vyplněného zůstatku číslo nevymýšlí.
-- **Termíny** jsou termínovník povinností: AI Act, přístupnost, NIS2, účetní
+- **Deadlines**, česky termíny, jsou termínovník povinností: AI Act, přístupnost, NIS2, účetní
   novela. U každé je datum, dozor a jedna věta, co se z toho dá prodat.
 - **Čas** se neměří stopkami, dopisuje se. Hodiny jdou zapsat jedním ťuknutím
-  z Panelu nebo ve Výkazu a všechno, co na nich viselo, počítá dál.
-- **Panel a Kasa** neopisují čísla, sčítají je z odpracovaného času, plateb
+  z Panelu nebo v Timesheetu a všechno, co na nich viselo, počítá dál.
+- **Panel a Cash**, česky pokladna, neopisují čísla, sčítají je z odpracovaného času, plateb
   a fází zakázek.
 - **Zakázka** se založí, upraví, posune fází a archivuje. Smazání je pod
   sklopnou krytkou, ne za dialogem.
 - **Podklad k faktuře** vypadne z hodin nebo z fáze a nese QR platbu podle
   českého standardu SPD 1.0, spočítanou na zařízení.
-- **Zápis** funguje gestem: podržím medailon, mluvím, pustím. Zápis padne na
-  hromádku a zařadí se potvrzením, ne poslepu.
-- **Hledání** filtruje při psaní přes zakázky, klienty, zápisy i nabídky.
-- **Klienti, nabídky a sliby** hlídají, co leží bez odpovědi a co jsem komu
-  slíbil do kdy.
-- **Nastavení** se uloží a projeví: sazba se promítne do všech výpočtů,
+- **Capture**, česky zápis, funguje gestem: podržím medailon, mluvím, pustím.
+  Zápis padne do **Inboxu**, tedy na hromádku nezařazených, a zařadí se
+  potvrzením, ne poslepu.
+- **Search**, česky hledání, filtruje při psaní přes zakázky, klienty, zápisy
+  i nabídky.
+- **Clients, Proposals a Promises**, česky kartotéka, nabídky a sliby, hlídají,
+  co leží bez odpovědi a co jsem komu slíbil do kdy.
+- **Settings**, česky nastavení, se uloží a projeví: sazba se promítne do všech výpočtů,
   vypnutý modul zmizí z nabídky i z lišty, plochý režim zahodí stíny.
 - **Data ven a zpátky** jedním souborem JSON, plus čtečka exportu
   z Fakturoidu, aby se platby nepřepisovaly ručně.
 
 Rozsah je zúžený podle škrtů v `07-dodelani.md` a přerovnaný podle
-`08-cim-nahradit-cas.md`: jádro je Zakázky, Výhled, Kasa, Zápis, Kartotéka,
-Nabídky, Sliby, Termíny, Výkaz a Nastavení. Modul Čas se scvrknul na Výkaz
-a rychlý zápis, uvolněný slot v liště dostal Výhled. Monitor, Mozek, Kronika,
-Šuplík a Kroužek jsou vědomě venku.
+`08-cim-nahradit-cas.md`: jádro je Jobs, Runway, Cash, Capture, Clients,
+Proposals, Promises, Deadlines, Timesheet a Settings. Jména sekcí drží mapa
+v `docs/11-pojmenovani.md`, vnitřní jména pohledů zůstala česká. Modul Čas
+se scvrknul na Timesheet a rychlý zápis, uvolněný slot v liště dostal Runway.
+Monitor, Mozek, Kronika, Šuplík a Kroužek jsou vědomě venku.
 
 ## Stavy
 
 Podle plánu byla tohle nejchybějící část: každá obrazovka uměla jen ideální
 případ s dokonalými daty. Teď má každá vyřešené prázdno (a prázdno je stav,
 ne chyba), přeplnění dlouhým jménem a velkou částkou, a rozdělaný stav. Kde
-chybí vstup, appka to řekne a pošle pro něj: Výhled bez vyplněného zůstatku
-neukáže runway, ale tlačítko do Nastavení. Rám k tomu přidává načítání, než
+chybí vstup, appka to řekne a pošle pro něj: Runway bez vyplněného zůstatku
+neukáže číslo, ale tlačítko do Settings. Rám k tomu přidává načítání, než
 doběhne úložiště, chybu modulu, která nepoloží celou appku, a stav bez signálu.
 
 ## Pohyb
@@ -77,7 +80,7 @@ a `preview/pohyb.js`:
 - obrazovka se vysouvá zespodu jako karta ze slotu, zpátky zajíždí opačně,
 - řádky nenaskočí naráz, přijedou postupně, rytá linka se nakreslí zleva,
 - hlavní číslo se protáčí po číslicích, klapkové počítadlo se překlápí zprava,
-- sloupce Výhledu vyrostou ze základny jeden po druhém, linka odtoku na svou
+- sloupce na Runway vyrostou ze základny jeden po druhém, linka odtoku na svou
   výšku dojede,
 - ručička dojede, o kousek přejede a vrátí se, protože ji táhne mechanika,
 - stisk je okamžitý, návrat pomalejší, protože tak se chová guma,
@@ -108,7 +111,7 @@ Ovládá se **lištou** dole a **medailonem s logem** uprostřed ní.
 | Podržení medailonu | zápis, tedy diktafon |
 | Tažení od horní hrany | hledání |
 | Datum na panelu | týdenní pohled |
-| Sloty v liště | Zakázky, Výhled, Kasa, Zápis |
+| Sloty v liště | Jobs, Runway, Cash, Capture |
 
 Dokud běží nahrávání zápisu, prstenec medailonu se pomalu otáčí.
 
@@ -123,8 +126,9 @@ Dokud běží nahrávání zápisu, prstenec medailonu se pomalu otáčí.
 | [docs/05-vyzkum.md](docs/05-vyzkum.md) | Průzkum trhu a bolestí sólo pracovníků, se značkami jistoty |
 | [docs/06-penize.md](docs/06-penize.md) | Kolik ta appka vydělá a za co, včetně podmínky, kdy ji zabít |
 | [docs/07-dodelani.md](docs/07-dodelani.md) | Co chybělo k živé appce, škrty a etapy |
-| [docs/08-cim-nahradit-cas.md](docs/08-cim-nahradit-cas.md) | Čím nahradit modul Čas: co na hodinách visí, prověřené nápady, Výhled a co je z něj postavené |
-| [docs/09-agent.md](docs/09-agent.md) | Dva agenti: Revize uvnitř appky a Lovec venku, zdroje, právo, ceny |
+| [docs/08-cim-nahradit-cas.md](docs/08-cim-nahradit-cas.md) | Čím nahradit modul Čas: co na hodinách visí, prověřené nápady, Runway a co je z něj postavené |
+| [docs/09-agent.md](docs/09-agent.md) | Dva agenti: Audit uvnitř appky a Lovec venku, zdroje, právo, ceny |
+| [docs/11-pojmenovani.md](docs/11-pojmenovani.md) | Mapa jmen sekcí, co je vidět anglicky a co zůstává české |
 | [ios/README.md](ios/README.md) | Základ balíčku EtalonUI ve SwiftUI |
 
 ## Jak se to skládá
@@ -186,7 +190,7 @@ plochu**. Appka se spustí bez adresního řádku, na celý displej, a díky
 
 Etapy 1 až 4 z `docs/07-dodelani.md` stojí a jsou průchozí: čas, peníze,
 zápis a obchod. Nad nimi je postavené doporučené jádro z
-`docs/08-cim-nahradit-cas.md`: Výhled, Termíny, vážená předpověď, Čas
+`docs/08-cim-nahradit-cas.md`: Runway, Deadlines, vážená předpověď, Čas
 scvrknutý na ruční zápis a rychlý start. Nakreslených a živých je 22
 obrazovek, data jsou skutečná, pohyb běží, ikony sedí na jedné mřížce
 a značka má vektor.

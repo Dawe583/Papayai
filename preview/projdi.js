@@ -7,7 +7,7 @@
    a rovnou si změří, za jak dlouho je appka použitelná.
 
    Seznam pohledů musí sedět s OBRAZOVKY v preview/build.py. Pohled
-   stopky neexistuje, modul Čas se rozpadl na Výhled a ruční výkaz,
+   stopky neexistuje, modul Čas se rozpadl na Runway a ruční Timesheet,
    viz docs/08-cim-nahradit-cas.md.
 
    Použití:  python3 preview/build.py && node preview/projdi.js
@@ -162,7 +162,7 @@ const POHLEDY = [
       ? 'zapsáno 90 min na ' + z.cislo : false;
   });
 
-  // Runway je hlavní číslo Výhledu. Bez zůstatku se nesmí spočítat,
+  // Runway je hlavní číslo stejnojmenné obrazovky. Bez zůstatku se nesmí spočítat,
   // s vyplněným zůstatkem musí být dvanáct měsíců a odpověď.
   await zkus('vyhled() vrátí dvanáct měsíců a runway', () => {
     const D = window.Etalon.data;
@@ -238,7 +238,7 @@ const POHLEDY = [
     return nova && D.zakazka(z.id).historie.length === pred + 1 ? nova : false;
   });
 
-  await zkus('zápis se zařadí z hromádky', () => {
+  await zkus('zápis se zařadí z Inboxu', () => {
     const D = window.Etalon.data;
     D.novyZapis('Galochrom potřebuje scoring', 'psaní');
     const n = D.zaradVse();
@@ -273,9 +273,9 @@ const POHLEDY = [
 
   await zkus('vypnutý modul zmizí z nabídky', () => {
     const D = window.Etalon.data;
-    D.prepniModul('Sliby');
-    const skryto = D.db.nastaveni.vypnute.indexOf('Sliby') >= 0;
-    D.prepniModul('Sliby');
+    D.prepniModul('Promises');
+    const skryto = D.db.nastaveni.vypnute.indexOf('Promises') >= 0;
+    D.prepniModul('Promises');
     return skryto;
   });
 
@@ -287,10 +287,10 @@ const POHLEDY = [
     return s === 'none';
   });
 
-  // Tři zkoušky na Výhled jako obrazovku, ne jako výpočet. Runway bez
+  // Tři zkoušky na Runway jako obrazovku, ne jako výpočet. Číslo bez
   // stavu účtu je nejdražší lež, jakou umí appka vyrobit: vypadá jako
   // údaj a rozhoduje se podle ní o penězích.
-  await zkus('Výhled bez zůstatku pošle do nastavení místo čísla', () => {
+  await zkus('Runway bez zůstatku pošle do nastavení místo čísla', () => {
     const D = window.Etalon.data;
     const A = window.Etalon.app;
     const puvodni = D.db.nastaveni.zustatek;
@@ -307,7 +307,7 @@ const POHLEDY = [
     return 'výzva a cesta do nastavení';
   });
 
-  await zkus('vyplněný zůstatek přepočítá Výhled hned', () => {
+  await zkus('vyplněný zůstatek přepočítá Runway hned', () => {
     const D = window.Etalon.data;
     const A = window.Etalon.app;
     D.nastav('zustatek', 0);
@@ -343,11 +343,11 @@ const POHLEDY = [
     return 'odtok ' + a.odtok + ' na ' + b.odtok + ', runway ' + a.dnu + ' na ' + b.dnu + ' dní';
   });
 
-  // Revize je jediný modul, který se celý ovládá přes cizí obrazovku:
-  // rytý řádek na Výhledu, detail nálezu v plachtě, odložení. Zkouší se
+  // Audit je jediný modul, který se celý ovládá přes cizí obrazovku:
+  // rytý řádek na Runway, detail nálezu v plachtě, odložení. Zkouší se
   // proto celá cesta, ne jen výpočet. Rozejít se to umí přesně na těch
   // švech, protože každý konec drží jiný soubor.
-  await zkus('z Výhledu na nález a odložení ho schová', async () => {
+  await zkus('z Runway na nález a odložení ho schová', async () => {
     const D = window.Etalon.data;
     const A = window.Etalon.app;
     const pockej = () => new Promise(r => setTimeout(r, 220));
@@ -370,7 +370,7 @@ const POHLEDY = [
 
     const plachta = document.querySelector('.plocha.on');
     if (!plachta) return false;
-    // Jediný vystouplý předmět v celé Revizi je tlačítko akce, a je až
+    // Jediný vystouplý předmět v celém Auditu je tlačítko akce, a je až
     // tady, o vrstvu výš než seznam.
     if (plachta.querySelectorAll('.pill').length !== 1) return false;
     const odloz = plachta.querySelector('[data-akce="odloz"]');

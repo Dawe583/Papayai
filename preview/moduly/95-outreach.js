@@ -1,0 +1,372 @@
+/* ============================================================
+   Etalon, Outreach, tedy návrhy prvního oslovení.
+
+   Rozhraní je v docs/12-smlouva-radar-outreach.md, právní rámec
+   v docs/09-agent.md, oddíl Cold e-mail: nikdy.
+
+   Nic se tady nepočítá a nic se tady nepíše. kontextOsloveni() je
+   v data.js, texty skládá sablony.js, tenhle soubor je jen kreslí.
+   Stejný vzor jako 60-vyhled.js: když se změní pravidlo, mění se
+   v datech nebo v šabloně, ne tady.
+
+   Tři věci, na kterých obrazovka stojí:
+
+   1. Studený kontakt nedostane e-mail. Nevyžádané obchodní sdělení
+      e-mailem je podle zákona 480/2004 Sb. protiprávní i vůči firmě,
+      pokuta jde do 10 000 000 Kč a důkazní břemeno nese odesílatel.
+      Nerozhoduje o tom tenhle soubor: řadu kanálů dodá sablony.js
+      a ta e-mail studenému kontaktu nevydá. Obrazovka jen vykreslí,
+      co dostala, a pod řadu připíše, proč tam jeden kanál chybí.
+   2. Appka nikdy nic neodesílá. Jediný vystouplý předmět je
+      Zkopírovat, a co se s textem stane dál, je věc člověka.
+      Ven z appky tím pádem nevede žádná cesta, ne jen že se po ní
+      nechodí.
+   3. Bez protějšku je to rozcestí, ne chyba. Obrazovka se dá otevřít
+      i z rejstříku, kde nikdo nic nevybral, a tehdy nabídne, komu by
+      se dalo psát.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+window.Etalon.obrazovky = window.Etalon.obrazovky || {};
+
+(function () {
+  'use strict';
+
+  var D = window.Etalon.data;
+  // Šablony jsou nářadí téhle obrazovky, ne volitelná vrstva jako pohyb
+  // a zvuk. Build je skládá před moduly, takže tady už jsou. Kdyby
+  // nebyly, obrazovka se má rozbít nahlas: prázdný Outreach by tvrdil,
+  // že není komu psát, a to by byla nepravda.
+  var S = window.Etalon.sablony;
+  var O = window.Etalon.obrazovky;
+
+  var Z = window.Etalon.zvuk || { cvak: function () {} };
+
+  // Rám se skládá až za moduly, takže se hledá při každém použití.
+  function A() { return window.Etalon.app || null; }
+  function rekni(text) { var a = A(); if (a) a.rekni(text); }
+
+  // Kolik protějšků se nabídne, když se obrazovka otevře naprázdno.
+  // Je to rozcestí, ne kartotéka: kdo hledá konkrétní firmu, jde do
+  // Clients nebo na Radar, kde je na to celá obrazovka.
+  var STROP = 6;
+
+  // ============================================================
+  // NÁŘADÍ
+  // ============================================================
+
+  function q(el, klic) { return el ? el.querySelector('[data-p="' + klic + '"]') : null; }
+
+  /** Zápis textu jen tehdy, když se opravdu liší. Kresli běží při každé
+      změně dat a zbytečný zápis by shodil výběr textu pod prstem. */
+  function pis(el, klic, text) {
+    var x = q(el, klic);
+    if (x && x.textContent !== text) x.textContent = text;
+    return x;
+  }
+
+  function ukaz(el, klic, stav) {
+    var x = q(el, klic);
+    if (x) x.hidden = !stav;
+    return x;
+  }
+
+  /** Zapíše obsah, jen když se opravdu změnil. Přepis naslepo by shodil
+      stisk pod prstem a rozjel nájezd řádků znovu. */
+  function slozeni(x, kod) {
+    if (!x || x.dataset.slozeno === kod) return x;
+    x.innerHTML = kod;
+    x.dataset.slozeno = kod;
+    return x;
+  }
+
+  /** Jména firem píše uživatel a nálezy nesou text z cizích stránek,
+      do značek se nesmí dostat syrové. */
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // ============================================================
+  // PROTĚJŠEK
+  //
+  // Do obrazovky přijde jedno id v data-id, ať se otvírá z Radaru nebo
+  // z karty klienta. Druh se z tvaru id nehádá, hledá se: klienty zná
+  // data.js, nálezy Radar. Předponu "k:" nebo "n:" to snese taky,
+  // protože se na ni nedá spolehnout ani ji zakázat, a rozebrat ji je
+  // levnější než se na ní domlouvat.
+  // ============================================================
+
+  function nalezy() {
+    if (!D.radarStav) return [];
+    return D.radarStav().nalezy || [];
+  }
+
+  function nalezPodle(id) {
+    return nalezy().filter(function (n) { return n.id === id; })[0] || null;
+  }
+
+  function protejsek(id) {
+    var s = String(id === null || id === undefined ? '' : id).trim();
+    if (!s) return null;
+    var holy = s.replace(/^[kn]:/, '');
+    var k = D.klient ? D.klient(holy) : null;
+    if (k) return { klic: 'k:' + k.id, klient: k };
+    var n = nalezPodle(holy);
+    if (n) return { klic: 'n:' + n.id, nalez: n };
+    return null;
+  }
+
+  function kontext(p) {
+    if (!p || !D.kontextOsloveni) return null;
+    return D.kontextOsloveni(p.klient ? { klient: p.klient.id } : { nalez: p.nalez });
+  }
+
+  /** Řádek pod jménem: odkud protějšek je a jakou službu z toho šablona
+      odhadla. Odhad se píše rovnou, protože stojí na klíčových slovech
+      a splést se může. Kdo ho vidí, pozná chybu dřív, než ji odešle. */
+  function odkud(p, k) {
+    var zdroj = p.nalez ? 'Radar' : (p.klient.odkud || 'Clients');
+    return zdroj.charAt(0).toUpperCase() + zdroj.slice(1) + ', ' + k.mojeSluzba;
+  }
+
+  // ============================================================
+  // VOLBA KANÁLU A VARIANTY
+  //
+  // Drží se na prvku obrazovky, ne v datech. Je to poloha přepínače
+  // v ruce, ne rozhodnutí: co má přežít odchod z obrazovky, patří do
+  // data.js, a tohle přežít nemá. Při změně protějšku se přepínač vrací
+  // na začátek, jinak by nový nález začínal u varianty pro navázání
+  // po týdnu ticha, kterou s ním nikdo neměl.
+  // ============================================================
+
+  /** Kanál se vybírá dřív než varianta, protože seznam variant se ptá
+      na kanál. Že jsou dnes ve všech kanálech stejné, je věc šablon
+      a obrazovka na to nesmí spoléhat.
+
+      Volba, která v nabídce není, se tiše spraví na první. Stane se to
+      po přepnutí z teplého kontaktu na studený, kde e-mail zmizí,
+      a mlčky vybraný e-mail by pak vydával prázdný text. */
+  function volbaKanalu(el, p, kanaly) {
+    if (el.dataset.komu !== p.klic) {
+      el.dataset.komu = p.klic;
+      el.dataset.kanal = '';
+      el.dataset.varianta = '';
+    }
+    var ma = kanaly.some(function (x) { return x.id === el.dataset.kanal; });
+    if (!ma) el.dataset.kanal = kanaly.length ? kanaly[0].id : '';
+    return el.dataset.kanal;
+  }
+
+  function volbaVarianty(el, varianty) {
+    var ma = varianty.some(function (x) { return x.id === el.dataset.varianta; });
+    if (!ma) el.dataset.varianta = varianty.length ? varianty[0].id : '';
+    return el.dataset.varianta;
+  }
+
+  function prepinac(polozky, akce, vybrane) {
+    return polozky.map(function (x) {
+      return '<span data-akce="' + akce + '" data-id="' + esc(x.id) + '"' +
+        (x.id === vybrane ? ' class="on"' : '') + '>' + esc(x.jm) + '</span>';
+    }).join('');
+  }
+
+  // ============================================================
+  // RYTÁ VĚTA O PRÁVU
+  //
+  // Jedna věta, ne dialog. Dialog se odklikne a příště si ho nikdo
+  // nepřečte, kdežto věta pod řadou kanálů je vidět pokaždé, a je
+  // vidět přesně tam, kde je znát, že jeden kanál chybí.
+  //
+  // U teplého kontaktu se neschovává, jen se otočí. Že je e-mail
+  // najednou v řadě, je taky informace, a bez vysvětlení by to
+  // vypadalo jako nedůslednost.
+  // ============================================================
+
+  var PRAVO_STUDENY = 'E-mail tady není: bez souhlasu je protiprávní ' +
+    'i vůči firmě (480/2004 Sb.).';
+  var PRAVO_TEPLY = 'E-mail je v řadě proto, že tenhle kontakt už máš. ' +
+    'U studeného by byl protiprávní.';
+
+  // ============================================================
+  // ROZCESTÍ
+  //
+  // Bez zadaného protějšku. Nálezy z Radaru napřed, pak karty klientů
+  // od nejnovější, protože nový lead je ta věc, kvůli které se sem
+  // chodí. Prázdný seznam je stav, ne chyba.
+  // ============================================================
+
+  function kandidati() {
+    // Nález z Radaru je studený vždycky, u karty se to musí zjistit.
+    // Teplota stojí na řádku schválně: je to jediná věc, která rozhoduje
+    // o tom, co se dá nabídnout, tak ať je vidět dřív, než se ťukne.
+    var ven = nalezy().filter(function (n) { return !n.prijato; }).map(function (n) {
+      return { id: n.id, nadpis: n.nadpis, pod: 'Radar, studený kontakt' };
+    });
+    var klienti = (D.db.klienti || []).slice().sort(function (a, b) {
+      return String(b.prvni || '').localeCompare(String(a.prvni || ''));
+    });
+    klienti.forEach(function (k) {
+      var c = D.kontextOsloveni ? D.kontextOsloveni({ klient: k.id }) : null;
+      var teplota = (c && c.teply) ? 'teplý kontakt' : 'studený kontakt';
+      ven.push({
+        id: k.id,
+        nadpis: k.jmeno,
+        pod: (k.odkud || 'Clients') + ', ' + teplota
+      });
+    });
+    return ven.slice(0, STROP);
+  }
+
+  function radekCile(x) {
+    return '<div class="item" data-akce="cil" data-id="' + esc(x.id) + '">' +
+      '<div><div class="txt">' + esc(x.nadpis) + '</div>' +
+      '<div class="sub">' + esc(x.pod) + '</div></div></div>';
+  }
+
+  // ============================================================
+  // SCHRÁNKA
+  //
+  // Jediný úkon celé obrazovky a taky jediné místo, kde text opouští
+  // appku. Odchází do schránky téhle jedné hlavy, ne na síť.
+  // ============================================================
+
+  /** Náhrada pro prostředí, kde schránka přes rozhraní nejde. Průchod
+      i galerie běží přes file://, kde ji Chromium zamyká, a stará pole
+      výběrem projdou pořád. Když neprojde ani to, řekne se to nahlas:
+      tvářit se, že text ve schránce je, je horší než přiznat, že není. */
+  function nouzovka(text) {
+    try {
+      var pole = document.createElement('textarea');
+      pole.value = text;
+      pole.setAttribute('readonly', '');
+      pole.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+      document.body.appendChild(pole);
+      pole.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(pole);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function doSchranky(text, hotovo) {
+    if (!text) { hotovo(false); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { hotovo(true); },
+        function () { hotovo(nouzovka(text)); }
+      );
+      return;
+    }
+    hotovo(nouzovka(text));
+  }
+
+  function zkopiruj(text, co) {
+    Z.cvak('guma');
+    doSchranky(text, function (ok) {
+      if (!ok) { rekni('Do schránky to nešlo, vyber text prstem'); return; }
+      // Připomínka, ne oslava. Zkopírováno neznamená odesláno a appka
+      // to za nikoho neudělá.
+      rekni(co + ' ve schránce, odesíláš ty');
+    });
+  }
+
+  // ============================================================
+  // OBRAZOVKA
+  // ============================================================
+
+  O.outreach = {
+
+    sestav: function (el) {
+      el.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-akce]');
+        if (!t) return;
+        var a = A();
+        var akce = t.dataset.akce;
+
+        if (akce === 'cil') {
+          if (a) a.jdi('outreach', t.dataset.id);
+          return;
+        }
+
+        if (akce === 'kanal' || akce === 'varianta') {
+          if (t.classList.contains('on')) return;
+          el.dataset[akce] = t.dataset.id;
+          // Nový text se čte odshora. Bez tohohle zůstane pás
+          // odrolovaný na místě, kde končila předchozí varianta,
+          // a začátek zprávy je schovaný nad hranou.
+          var pas = q(el, 'navrh');
+          if (pas) pas.scrollTop = 0;
+          Z.cvak('tik');
+          if (a) a.prekresli();
+          return;
+        }
+
+        if (akce === 'predmet') {
+          zkopiruj(t.dataset.text || '', 'Předmět');
+          return;
+        }
+
+        if (akce === 'kopiruj') {
+          // Text se bere z obrazovky, ne ze šablony znovu. Do schránky
+          // pak jde přesně to, co je vidět, včetně případné budoucí
+          // ruční úpravy. Druhé zavolání šablony by mohlo vydat něco
+          // jiného a nikdo by si toho nevšiml.
+          var telo = q(el, 'text');
+          zkopiruj(telo ? telo.textContent : '', 'Text');
+        }
+      });
+    },
+
+    kresli: function (el) {
+      var p = protejsek(A() ? A().arg : null);
+      var k = kontext(p);
+
+      // Tři stavy a všechny tři jsou normální provoz: mám komu psát,
+      // nemám a je z čeho vybrat, nemám a není.
+      var seznam = k ? [] : kandidati();
+      ukaz(el, 'cil', !!k);
+      ukaz(el, 'vyber', !k && seznam.length > 0);
+      ukaz(el, 'prazdno', !k && seznam.length === 0);
+
+      if (!k) {
+        // Teplota patří protějšku, ne obrazovce. Bez protějšku se musí
+        // uklidit, jinak by v rohu zůstala viset po tom předchozím
+        // a tvrdila by něco o seznamu, ve kterém jsou obojí.
+        pis(el, 'teplota', '');
+        slozeni(q(el, 'seznam'), seznam.map(radekCile).join(''));
+        return;
+      }
+
+      var kanaly = S.kanaly(k);
+      var kanal = volbaKanalu(el, p, kanaly);
+      var varianty = S.varianty(kanal);
+      var varianta = volbaVarianty(el, varianty);
+
+      pis(el, 'teplota', k.teply ? 'Teplý kontakt' : 'Studený kontakt');
+      var jmeno = pis(el, 'jmeno', k.jmenoFirmy);
+      // Delší název se na dva řádky ustřihne, celý zůstává v titulku.
+      if (jmeno && jmeno.title !== k.jmenoFirmy) jmeno.title = k.jmenoFirmy;
+      pis(el, 'odkud', odkud(p, k));
+      pis(el, 'pravo', k.teply ? PRAVO_TEPLY : PRAVO_STUDENY);
+
+      slozeni(q(el, 'kanaly'), prepinac(kanaly, 'kanal', kanal));
+      slozeni(q(el, 'varianty'), prepinac(varianty, 'varianta', varianta));
+
+      var n = S.navrh(kanal, k, varianta) || { predmet: '', text: '' };
+      var predmet = ukaz(el, 'predmet', !!n.predmet);
+      if (predmet && n.predmet) {
+        pis(el, 'predmet', 'Předmět: ' + n.predmet);
+        // Předmět se kopíruje sám, aby se nemusel vybírat prstem
+        // z odstavce. Nese si text v atributu, protože popisek na
+        // obrazovce má před ním ještě slovo Předmět a to do formuláře
+        // nepatří.
+        predmet.dataset.text = n.predmet;
+      }
+      pis(el, 'text', n.text);
+    }
+  };
+})();

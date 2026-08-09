@@ -1,0 +1,554 @@
+/* ============================================================
+   Etalon, radar, v nabídce Radar.
+
+   Agent A z docs/09-agent.md, rozhraní v docs/12-smlouva-radar-outreach.md.
+   Lovec běží venku, v GitHub Actions, a do appky vstupuje jediným
+   statickým souborem. Tok je jednosměrný dovnitř: appka si soubor
+   stáhne, ale ven z ní neodejde ani bajt.
+
+   Nic se v tomhle souboru nepočítá. radarStav(), prijmiNalez()
+   a odmitniNalez() jsou v data.js, nálezy nosí window.Etalon.zvenku
+   z app.js, tohle je jen kreslí. Stejný vzor jako 60-vyhled.js:
+   když se změní pravidlo, mění se v datech, ne tady.
+
+   Čtyři věci, na kterých obrazovka stojí:
+
+   1. Prázdno je stav. Bez souboru, bez sítě a bez nálezů vypadá
+      obrazovka stejně, protože ve všech třech případech platí totéž,
+      tedy že teď není na co koukat. Žádná chybová hláška.
+   2. Nález nikdy nezvoní. Appka hlídá tři věci, viz hori() v data.js,
+      a cizí příležitost mezi ně nepatří. Dozvím se ji tím, že
+      obrazovku otevřu.
+   3. Paprsek se otáčí jen tehdy, když se venku opravdu sahá pro soubor.
+      Jinak stojí, protože pohyb bez informace je atrakce, ne přístroj.
+   4. Nálezy se neukládají. Ukládá se jen rozhodnutí o nich, tedy co
+      jsem přijal a co schoval. Text psal agent, který četl cizí
+      stránky, takže na obrazovku patří jako textContent nebo přes
+      esc(), nikdy jako syrové HTML.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+window.Etalon.obrazovky = window.Etalon.obrazovky || {};
+
+(function () {
+  'use strict';
+
+  var D = window.Etalon.data;
+  var O = window.Etalon.obrazovky;
+
+  // Zvuk je volitelná vrstva a defaultně je vypnutý. Bez něj má
+  // obrazovka fungovat celá, jen tiše.
+  var Z = window.Etalon.zvuk || { cvak: function () {} };
+
+  // Rám se skládá až za moduly, takže se hledá při každém použití.
+  function A() { return window.Etalon.app || null; }
+  function rekni(text) { var a = A(); if (a) a.rekni(text); }
+
+  var NS = 'http://www.w3.org/2000/svg';
+
+  // ============================================================
+  // GEOMETRIE PŘÍSTROJE
+  //
+  // Souřadnice jsou v jednotkách viewBox fragmentu, tedy 132 na 132.
+  // Kolik bodů z toho na displeji bude, řeší CSS ve fragmentu, a proto
+  // se tahle čísla při změně velikosti přístroje nemění.
+  //
+  // Vzdálenost od středu měří lhůtu, ne stáří. Zvenku chodí
+  // { id, nadpis, veta, castka, zdroj, url, do } a datum vzniku
+  // jednotlivého nálezu tam není: stáří má celý soubor, jedno pro
+  // všechny, a kroužek všech teček na jednom poloměru by neřekl nic.
+  // Lhůta navíc je to, co z radaru dělá přístroj, protože co je
+  // u středu, to za chvíli odletí. Kdy naposledy běžel Lovec, říká
+  // rytý řádek pod přístrojem, tam to stáří patří.
+  // ============================================================
+
+  var STRED = 66;
+  var R_MIN = 12;
+  var R_MAX = 54;
+
+  // Dál radar nevidí. Zakázka se lhůtou za půl roku není blíž ani dál
+  // než ta za rok, obojí je "někdy potom", a roztahovat kvůli tomu
+  // stupnici by slepilo všechno urgentní do středu.
+  var LHUTA_MAX = 60;
+
+  // Nejmenší tečka patří nálezu bez ceny, ne nálezu bez významu.
+  // Zakázky malého rozsahu se s cenou nezveřejňují, takže nula je
+  // běžný stav, a neviditelná tečka by z chybějícího údaje udělala
+  // chybějící nález.
+  var TECKA_MIN = 2.6;
+  var TECKA_MAX = 6;
+  var CENA_MAX = 500000;
+
+  // Okno, ve kterém se venku ještě může sahat pro soubor. app.js si
+  // pro nálezy jde na volnoběhu po startu (strop čekání 4 s) a pak dá
+  // fetchi 6 s, než to vzdá. Vlajku "právě stahuji" ven nedává, takže
+  // tohle je jediné pravdivé okno, které se dá odsud přečíst. Po něm
+  // paprsek stojí, i kdyby nic nedorazilo.
+  var OKNO = 10000;
+
+  function ted() {
+    return (window.performance && window.performance.now)
+      ? window.performance.now() : Date.now();
+  }
+
+  var odkdy = ted();
+
+  // Po návratu sítě app.js zkusí soubor stáhnout znovu, takže se okno
+  // otevírá znovu taky. Překreslit se nemusí nic, paprsek se rozjede
+  // do vteřiny sám v tik().
+  window.addEventListener('online', function () { odkdy = ted(); });
+
+  // ============================================================
+  // NÁŘADÍ
+  // ============================================================
+
+  function q(el, klic) { return el ? el.querySelector('[data-p="' + klic + '"]') : null; }
+
+  /** Zápis textu jen tehdy, když se opravdu liší. Kresli běží při každé
+      změně dat a zbytečný zápis by rozhýbal přechody, které se hýbat
+      nemají. */
+  function pis(el, klic, text) {
+    var x = q(el, klic);
+    if (x && x.textContent !== text) x.textContent = text;
+    return x;
+  }
+
+  function ukaz(el, klic, stav) {
+    var x = q(el, klic);
+    if (x) x.hidden = !stav;
+    return x;
+  }
+
+  /** Zapíše obsah, jen když se opravdu změnil. Přepis naslepo by shodil
+      stisk pod prstem a rozjel nájezd řádků znovu. */
+  function slozeni(x, kod) {
+    if (!x || x.dataset.slozeno === kod) return x;
+    x.innerHTML = kod;
+    x.dataset.slozeno = kod;
+    return x;
+  }
+
+  /** Nadpis, věta i jméno zdroje přišly ze souboru, který psal agent
+      nad cizími stránkami. app.js je sice umyl, ale do značek se
+      nesmí dostat syrové ani tak. */
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function cislo(n) { return D.cislo(n || 0); }
+  function kc(n) { return cislo(n) + ' Kč'; }
+
+  function kusy(n, jedna, dve, pet) {
+    if (n === 1) return n + ' ' + jedna;
+    if (n >= 2 && n <= 4) return n + ' ' + dve;
+    return n + ' ' + pet;
+  }
+
+  function zaokrouhli(x) { return Math.round(x * 10) / 10; }
+
+  // ============================================================
+  // DATA
+  //
+  // Když datová vrstva Radar neumí, chová se obrazovka, jako by nálezy
+  // nebyly. Ten stav stejně musí umět a je poctivější než chyba.
+  // ============================================================
+
+  var PRAZDNY = {
+    nalezy: [], kdy: '', stariDnu: null, pocet: 0, prijatych: 0, schovanych: 0
+  };
+
+  function stav() {
+    if (!D.radarStav) return PRAZDNY;
+    try { return D.radarStav() || PRAZDNY; } catch (e) { return PRAZDNY; }
+  }
+
+  function nalezPodle(id) {
+    return stav().nalezy.filter(function (n) { return n.id === id; })[0] || null;
+  }
+
+  function slibPodle(id) {
+    if (!id) return null;
+    return D.db.sliby.filter(function (s) { return s.id === id; })[0] || null;
+  }
+
+  /** Kolik dní zbývá do lhůty. Null znamená, že lhůta není, což je
+      dovolený stav: zdroj ji nemá vždycky. */
+  function dnuDoLhuty(n) {
+    if (!n || !n['do']) return null;
+    return Math.round((D.zDne(n['do']) - D.dnes()) / D.DEN);
+  }
+
+  /** Seřazené podle lhůty, nejbližší nahoře, bez lhůty na konci.
+      Seznam pak čte totéž co přístroj nad ním, tedy zvenku dovnitř. */
+  function serazene(seznam) {
+    return seznam.slice().sort(function (a, b) {
+      var x = dnuDoLhuty(a);
+      var y = dnuDoLhuty(b);
+      if (x === null && y === null) return 0;
+      if (x === null) return 1;
+      if (y === null) return -1;
+      return x - y;
+    });
+  }
+
+  // ============================================================
+  // PŘÍSTROJ
+  // ============================================================
+
+  function polomer(n) {
+    var d = dnuDoLhuty(n);
+    // Bez lhůty leží nález na kraji stupnice. Není to trest, je to
+    // pravda: nespěchá, protože není kam.
+    if (d === null) return R_MAX;
+    var t = Math.max(0, Math.min(1, d / LHUTA_MAX));
+    return R_MIN + (R_MAX - R_MIN) * t;
+  }
+
+  /** Velikost podle částky. Odmocnina, ne přímá úměra: tečka je plocha
+      a oko čte plochu, takže lineární poloměr by z dvojnásobné zakázky
+      udělal čtyřnásobnou skvrnu. */
+  function velikost(castka) {
+    if (!castka) return TECKA_MIN;
+    var t = Math.sqrt(Math.min(castka, CENA_MAX) / CENA_MAX);
+    return TECKA_MIN + (TECKA_MAX - TECKA_MIN) * t;
+  }
+
+  /** Úhel podle pořadí v seznamu, po zlatém úhlu 137,5 stupně.
+      Tohle je jediná souřadnice tečky, která nenese informaci: nese ji
+      vzdálenost (lhůta) a velikost (částka). Když úhel nic neříká, má
+      aspoň držet pořádek, a zlatý úhel je přesně to, co rozhodí body
+      po kruhu tak, aby se dva nikdy nesešly. Pět teček, což je strop
+      nálezů na obrazovku, se takhle rozejde nejmíň o 52 stupňů.
+
+      Úhel odvozený z id by byl na první pohled lepší, protože by tečka
+      neuhnula ani po schování souseda. Nefunguje to: nálezy z jednoho
+      zdroje mají skoro stejné id (hs-2026-08-03-x proti hs-2026-08-04-y)
+      a i po zamíchání se dvě tečky občas sejdou na jednom místě. Dva
+      nálezy vypadající jako jeden jsou horší ztráta než pootočení
+      zbytku, a seznam pod přístrojem se stejně přeskládá taky. */
+  var ZLATY_UHEL = Math.PI * (3 - Math.sqrt(5));
+
+  // Nula je nahoře, kde v klidu stojí paprsek. Odsazení drží první tečku
+  // stranou od něj, aby nevypadala napíchnutá na ručičce.
+  var UHEL_0 = 0.6;
+
+  function uhel(i) { return UHEL_0 + i * ZLATY_UHEL; }
+
+  function tecka(n, i) {
+    var u = uhel(i);
+    var r = polomer(n);
+    var c = document.createElementNS(NS, 'circle');
+    // Nula je nahoře a úhel roste po směru hodin, stejně jako se točí
+    // paprsek. Kdyby to bylo obráceně, míjel by paprsek tečky pozpátku.
+    c.setAttribute('cx', zaokrouhli(STRED + Math.sin(u) * r));
+    c.setAttribute('cy', zaokrouhli(STRED - Math.cos(u) * r));
+    c.setAttribute('r', zaokrouhli(velikost(n.castka)));
+    // Plná tečka je cíl, prázdný kroužek je nález, ze kterého se stala
+    // práce. Přijatý nález přestane svítit, protože už ho nehledám.
+    c.setAttribute('class', 'tecka' + (n.prijato ? ' prijata' : ''));
+    c.setAttribute('data-akce', 'nalez');
+    c.setAttribute('data-id', n.id);
+    var t = document.createElementNS(NS, 'title');
+    t.textContent = n.nadpis;
+    c.appendChild(t);
+    return c;
+  }
+
+  function kresliTecky(el, seznam) {
+    var host = q(el, 'tecky');
+    if (!host) return;
+    // Vlastní podpis místo slozeni(): tečky se skládají přes DOM, ne
+    // spojováním řetězců, protože innerHTML nad SVG je jediné místo
+    // v appce, kde by se to opíralo o novější prohlížeč než všechno
+    // ostatní. Přepisovat naslepo se ale nemá stejně jako jinde.
+    var kod = seznam.map(function (n) {
+      return [n.id, n.prijato ? 1 : 0, n.castka, n['do'] || ''].join('|');
+    }).join(';');
+    if (host.getAttribute('data-slozeno') === kod) return;
+    host.setAttribute('data-slozeno', kod);
+    while (host.firstChild) host.removeChild(host.firstChild);
+    seznam.forEach(function (n, i) { host.appendChild(tecka(n, i)); });
+  }
+
+  /** Sahá se právě teď pro soubor? Když je doma, nesahá. Když není síť
+      nebo se appka otevřela z disku, taky ne, protože app.js v obou
+      případech ven vůbec nejde. Zbývá okno po startu a po návratu sítě. */
+  function hleda(s) {
+    if (s.kdy) return false;
+    if (navigator.onLine === false) return false;
+    var p = location.protocol;
+    if (p !== 'http:' && p !== 'https:') return false;
+    return ted() - odkdy < OKNO;
+  }
+
+  function kresliPaprsek(el, s) {
+    var g = q(el, 'paprsek');
+    if (!g) return;
+    var chce = hleda(s);
+    if (g.classList.contains('hleda') !== chce) g.classList.toggle('hleda', chce);
+  }
+
+  // ============================================================
+  // ŘÁDEK POD PŘÍSTROJEM
+  //
+  // Kdy naposledy Lovec běžel. Datum souboru se drží jen v paměti
+  // běhu, takže po zavření appky se ztratí a znovu ho přinese až nový
+  // soubor. Vymyslet ho z ničeho nejde a tvrdit datum, které appka
+  // nezná, by bylo horší než říct, že se Lovec neozval.
+  // ============================================================
+
+  function vetaBehu(s) {
+    if (hleda(s)) return 'Ptám se, jestli venku něco není.';
+    if (s.kdy) {
+      return 'Lovec běžel ' + D.predDny(Math.max(0, s.stariDnu || 0)) +
+        ', ' + D.datum(s.kdy) + '.';
+    }
+    if (navigator.onLine === false) return 'Bez signálu, nálezy zvenku teď nedorazí.';
+    return 'Lovec se zatím neozval.';
+  }
+
+  // ============================================================
+  // SEZNAM
+  //
+  // Bez jediného vystouplého předmětu, řádky dělí vlasové linky.
+  // Vystupuje jen přístroj nad nimi.
+  // ============================================================
+
+  function radekNalezu(n) {
+    var pod = [n.zdroj, n['do'] ? 'do ' + D.datum(n['do']) : 'bez lhůty']
+      .filter(function (s) { return !!s; }).join(', ');
+    // Nula na řádku by tvrdila, že ta zakázka nestojí nic. Chybějící
+    // cena je chybějící údaj, tak se to tak i napíše.
+    var hlavni = n.castka ? cislo(n.castka) : 'bez ceny';
+    var trida = n.castka ? 'side txt tab' : 'side txt muted';
+    return '<div class="item" data-akce="nalez" data-id="' + esc(n.id) + '">' +
+      '<div><div class="txt">' + esc(n.nadpis) + '</div>' +
+      '<div class="sub">' + esc(pod) + '</div></div>' +
+      '<span class="' + trida + '">' + hlavni +
+      (n.prijato ? '<span class="sub">přijato</span>' : '') +
+      '</span></div>';
+  }
+
+  // ============================================================
+  // DETAIL NÁLEZU
+  //
+  // Čtyři otázky v pořadí, ve kterém je člověk má: co to je, odkud to
+  // je, za kolik a do kdy. Pak jediná vystouplá věc celé obrazovky,
+  // tedy tlačítko, a pod ním ryté řádky s tím, co se dělá jednou
+  // za čas nebo napodruhé.
+  // ============================================================
+
+  function radek(popisek, hodnota) {
+    return '<div class="row"><span class="k">' + esc(popisek) + '</span>' +
+      '<span class="v">' + esc(hodnota) + '</span></div>';
+  }
+
+  /** Doména ze zdrojové URL. app.js pouští dovnitř jen https bez mezer
+      a lomených závorek, tohle je jen zkrácení na to, co se dá přečíst
+      na jeden pohled. */
+  function domena(url) {
+    var m = /^https:\/\/([^/?#]+)/.exec(String(url || ''));
+    return m ? m[1] : '';
+  }
+
+  function cisla(n) {
+    return '<div class="list tight mt3">' +
+      radek('Odkud', n.zdroj || 'Neuvedeno') +
+      radek('Za kolik', n.castka ? kc(n.castka) : 'Bez ceny') +
+      radek('Do kdy', n['do'] ? D.datum(n['do']) + ', ' + D.zbyva(n['do']) : 'Bez lhůty') +
+      '</div>';
+  }
+
+  /** Odbočka na Outreach. Modul vzniká souběžně, takže když ještě není,
+      řádek tu není vůbec: nabídnout úkon, který se nestane, je horší
+      než ho nenabídnout. Argument nese druh i id, protože Outreach se
+      otevírá i z karty klienta a musí ty dvě cesty rozeznat. */
+  function osloveni(n) {
+    if (!O.outreach) return '';
+    return '<div class="item" data-akce="outreach">' +
+      '<div><div class="txt">Napsat oslovení</div>' +
+      '<div class="sub">Studený kontakt, tedy formulář, LinkedIn nebo telefon. ' +
+      'Odesílá se ručně, appka nikdy nic neposílá.</div></div></div>';
+  }
+
+  /** Odkaz na zdroj. Otevře se mimo appku a bez hlavičky s adresou,
+      odkud jsem přišel: ven z appky nesmí odejít ani to, že se na
+      ten nález dívám. Bez URL řádek není, prázdný odkaz nikam nevede. */
+  function zdroj(n) {
+    if (!n.url) return '';
+    // data-akce dostane řádek i tady, i když ho neobsluhuje skript:
+    // app.css na něj věší cíl pro palec a bez toho by byl odkaz o dvacet
+    // bodů užší než sousední řádky a dělicí linky by se rozešly.
+    return '<a class="item" data-akce="zdroj" href="' + esc(n.url) + '" ' +
+      'target="_blank" rel="noreferrer noopener">' +
+      '<div><div class="txt">Otevřít zdroj</div>' +
+      '<div class="sub">' + esc(domena(n.url)) + '</div></div></a>';
+  }
+
+  /** Schování. U nepřijatého nálezu je to odmítnutí, u přijatého jen
+      úklid z radaru, protože karta klienta i slib zůstanou. Musí to
+      říct dvěma různými větami, jinak by si někdo myslel, že ťuknutím
+      maže i tu práci. */
+  function schovani(n) {
+    var co = n.prijato
+      ? '<div class="txt">Schovat z Radaru</div>' +
+        '<div class="sub">Klient i slib zůstanou v appce, zmizí jen tenhle řádek.</div>'
+      : '<div class="txt">Odmítnout</div>' +
+        '<div class="sub">Schová se trvale. Nevrátí ho ani nový soubor zvenku.</div>';
+    return '<div class="item" data-akce="schovej"><div>' + co + '</div></div>';
+  }
+
+  function detail(id) {
+    var a = A();
+    if (!a) return;
+    var n = nalezPodle(id);
+    if (!n) return;
+
+    // Přijatý nález může mít smazanou kartu: smazání je taky rozhodnutí
+    // a přijetí se podruhé nespustí, protože je idempotentní. Radši se
+    // to řekne, než aby tlačítko vedlo na prázdný detail.
+    var k = n.prijato && n.klient ? D.klient(n.klient) : null;
+    var s = n.prijato ? slibPodle(n.slib) : null;
+
+    var tlacitko;
+    if (!n.prijato) {
+      tlacitko = '<div class="center mt4"><button class="pill solid" data-akce="prijmi">' +
+        'Přijmout</button></div>';
+    } else if (k) {
+      tlacitko = '<div class="center mt4"><button class="pill solid" data-akce="klient">' +
+        'Otevřít klienta</button></div>';
+    } else {
+      tlacitko = '';
+    }
+
+    var prijato = '';
+    if (n.prijato) {
+      prijato = '<div class="txt muted mt3">' + (k
+        ? 'Přijato. ' + (s
+            ? 'Slib má termín ' + esc(D.datum(s.termin)) + '.'
+            : 'Slib k němu už v appce není.')
+        : 'Přijato, ale karta klienta v appce není. Ťuknutím se nevrátí.') +
+        '</div>';
+    }
+
+    // Nadpis plachty je štítek verzálkami a název nálezu se do něj
+    // nevejde. Nese ho proto rytý titulek uvnitř, kde má šířku.
+    var telo = a.plachta('Nález',
+      '<div class="title sm">' + esc(n.nadpis) + '</div>' +
+      (n.veta ? '<div class="txt dim mt2">' + esc(n.veta) + '</div>' : '') +
+      cisla(n) +
+      prijato +
+      tlacitko +
+      '<div class="rule bleed mt4"></div>' +
+      osloveni(n) +
+      zdroj(n) +
+      schovani(n));
+    if (!telo) return;
+
+    function na(akce, co) {
+      var x = telo.querySelector('[data-akce="' + akce + '"]');
+      if (x) x.addEventListener('click', co);
+    }
+
+    na('prijmi', function () {
+      var v = D.prijmiNalez(n);
+      // Cedule je destička, která spadne na doraz. Stejný zvuk jako
+      // u zápisu do Inboxu, protože se stalo totéž: něco přibylo.
+      Z.cvak('cedule');
+      a.zavriPlochu();
+      rekni(v && v.slib
+        ? 'Přijato, slib do ' + D.datum(v.slib.termin)
+        : 'Přijato');
+    });
+
+    na('klient', function () {
+      Z.cvak('guma');
+      a.zavriPlochu();
+      a.jdi('klient', k.id);
+    });
+
+    na('outreach', function () {
+      Z.cvak('guma');
+      a.zavriPlochu();
+      a.jdi('outreach', 'nalez:' + n.id);
+    });
+
+    na('schovej', function () {
+      D.odmitniNalez(n.id);
+      Z.cvak('guma');
+      a.zavriPlochu();
+      rekni(n.prijato ? 'Schováno z Radaru' : 'Odmítnuto, zpátky se nevrátí');
+    });
+  }
+
+  // ============================================================
+  // OBRAZOVKA
+  // ============================================================
+
+  O.radar = {
+
+    sestav: function (el) {
+      // Bez vlastního cvaknutí. Plachta se ozve mechanikou sama a dvě
+      // ozvěny po jednom doteku znějí jako porucha.
+      el.addEventListener('click', function (e) {
+        var t = e.target.closest ? e.target.closest('[data-akce="nalez"]') : null;
+        // Tečka na přístroji i řádek v seznamu vedou na tentýž detail.
+        // Na kruhové obrazovce se do malé tečky trefí palec hůř, tak
+        // je řádek plnohodnotná cesta, ne náhradní.
+        if (t) detail(t.getAttribute('data-id'));
+      });
+    },
+
+    kresli: function (el) {
+      var s = stav();
+      var seznam = serazene(s.nalezy);
+
+      pis(el, 'pocet', seznam.length
+        ? kusy(seznam.length, 'nález', 'nálezy', 'nálezů')
+        : 'žádný nález');
+      pis(el, 'beh', vetaBehu(s));
+
+      kresliTecky(el, seznam);
+      kresliPaprsek(el, s);
+
+      var pristroj = q(el, 'pristroj');
+      if (pristroj) {
+        var popis = seznam.length
+          ? 'Radar, ' + kusy(seznam.length, 'nález', 'nálezy', 'nálezů') +
+            ', blíž ke středu je kratší lhůta'
+          : 'Radar, žádný nález';
+        if (pristroj.getAttribute('aria-label') !== popis) {
+          pristroj.setAttribute('aria-label', popis);
+        }
+      }
+
+      ukaz(el, 'prazdno', seznam.length === 0);
+      // Legenda vysvětluje tečky. Bez teček není co vysvětlovat a byl
+      // by to jen text na prázdné desce.
+      ukaz(el, 'legenda', seznam.length > 0);
+      slozeni(q(el, 'seznam'), seznam.map(radekNalezu).join(''));
+
+      // Kolik jsem jich schoval, se hlásí jen v prázdnu. Tam je to
+      // odpověď na otázku, proč je radar prázdný. U obsazené obrazovky
+      // by to byl jen další řádek o věcech, které jsem už vyřídil.
+      // Počítají se schované z toho souboru, který venku právě leží,
+      // ne za celou historii: jinak by číslo rostlo navždycky a
+      // neodpovídalo by na nic.
+      var schovanych = seznam.length === 0 && s.schovanych > 0;
+      ukaz(el, 'schovane', schovanych);
+      if (schovanych) {
+        pis(el, 'schovane', kusy(s.schovanych, 'nález', 'nálezy', 'nálezů') +
+          ' je schovaných, zpátky se nevrátí.');
+      }
+    },
+
+    /** Jednou za vteřinu, dokud je obrazovka vidět. Hlídá se jedna
+        jediná věc: jestli se venku pořád ještě sahá pro soubor.
+        Paprsek se tím zastaví sám, i když nic nedorazilo. */
+    tik: function (el) {
+      kresliPaprsek(el, stav());
+    }
+  };
+})();

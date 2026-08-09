@@ -1,5 +1,5 @@
 /* ============================================================
-   Etalon, revize.
+   Etalon, revize, v nabídce Audit.
 
    Agent B z docs/09-agent.md, rozhraní v docs/10-smlouva-revize.md.
    Není to agent. Otázka "kde mi utíkají peníze" je aritmetika, ne jazyk,
@@ -212,14 +212,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   //
   // Tři otázky v pořadí, ve kterém je člověk má: co to je, jak se to
   // spočítalo, a co s tím. Tlačítko akce je jediný vystouplý předmět
-  // v celé Revizi a je až tady, o vrstvu výš než seznam.
+  // v celém Auditu a je až tady, o vrstvu výš než seznam.
   // ============================================================
 
-  /** Kam nález vede. Modul si jméno nese sám, detailní obrazovky ne,
-      takže ta čtyři chybějící jsou tady. */
+  /** Kam nález vede. Modul si jméno nese sám a anglické jméno se neskloňuje,
+      takže se dá vsadit rovnou za "Otevřít". České cíle jsou detailní
+      obrazovky, ty jméno modulu nemají, a stojí tu ve čtvrtém pádě. */
   var KAM = {
     zakazka: 'zakázku', klient: 'klienta',
-    faktura: 'podklad', 'kasa-rok': 'rok v Kase'
+    faktura: 'podklad', 'kasa-rok': 'Cash za rok'
   };
 
   function jmenoCile(kam) {
@@ -416,7 +417,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       radek.className = 'list tight mt3';
       radek.setAttribute('data-p', ZNACKA);
       radek.innerHTML = '<div class="row" data-go="revize">' +
-        '<span class="k">Revize</span><span class="v"></span></div>';
+        '<span class="k">Audit</span><span class="v"></span></div>';
       // Pod pipeline, ne až na konec plochy. Za pipeline stojí ještě
       // vysvětlivka k vahám fází, a to je poznámka pod čarou: odbočka
       // na jiný modul patří nad ni, ne za ni.

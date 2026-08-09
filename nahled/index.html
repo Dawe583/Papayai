@@ -1523,7 +1523,7 @@ body.plochy::after { display: none; }
      Na panelu schválně nevystupuje žádný předmět, všechno je rytina.
      Hlavní číslo je měsíc, statistiky mají vlastní rozsah, proto ho nesou
      v popisku: hodiny jsou za týden a sedí na Týdenní pohled, peníze jsou
-     stejné jako v Kase. Kontrolka drží jednu věc, která čeká nejdéle,
+     stejné jako na obrazovce Cash. Kontrolka drží jednu věc, která čeká nejdéle,
      a když nehoří nic, zhasne a řádek to napíše. Prázdná kontrolka je stav,
      ne chyba: znamená uklizeno.
      Datum vede na Týdenní pohled, protože týden je okno o řád větší.
@@ -1538,7 +1538,7 @@ body.plochy::after { display: none; }
      protože otázka před zápisem zní zapsal jsem to dneska. Vedle sebe,
      ne pod sebou: samostatný řádek na každý údaj by z rychlého zápisu
      udělal formulář o třech řádcích a Dnešek by spadl pod lištu.
-     Dnešek pod tím drží sliby na dnešek a čekající hromádku. Když není
+     Dnešek pod tím drží sliby na dnešek a čekající Inbox. Když není
      ani jedna, stojí tu prázdno. -->
 <style>
   /* Cíl zápisu se mění ťuknutím, takže potřebuje cíl pro palec. Záporný
@@ -1618,7 +1618,7 @@ body.plochy::after { display: none; }
           <span class="v muted">dnes</span>
         </div>
         <div class="row">
-          <span class="k">Na hromádce</span>
+          <span class="k">V Inboxu</span>
           <span class="v muted">3 zápisy</span>
         </div>
       </div>
@@ -1628,11 +1628,11 @@ body.plochy::after { display: none; }
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -1651,7 +1651,7 @@ body.plochy::after { display: none; }
      Sloupečky sedí na výkaz hodin: pátek 6,5, sobota 3,5, neděle nic,
      pondělí 2,5. Placené hodiny jsou hodiny na zakázce, režie je obchod,
      tedy hovory a nabídky. Hodnota práce je za těch sedm dní, ne
-     vystavené faktury, ty patří do Kasy. Pod linkou stojí jeden řádek s tím,
+     vystavené faktury, ty patří na obrazovku Cash. Pod linkou stojí jeden řádek s tím,
      co se za týden stalo. Druhý se sem nevejde, plocha je plná.
      Tažením do stran se listuje po týdnech zpátky. Dopředu ne: příští týden
      se ještě nestal, takže se gesto zamítne a graf zavrtí hlavou. -->
@@ -1711,11 +1711,11 @@ body.plochy::after { display: none; }
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -1828,7 +1828,7 @@ body.plochy::after { display: none; }
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg>
             <i class="wait">3</i>
           </span>
-          <span class="lbl">Zakázky</span>
+          <span class="lbl">Jobs</span>
         </button>
 
         <button class="mod" data-go="vyhled">
@@ -1836,7 +1836,7 @@ body.plochy::after { display: none; }
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg>
             <i class="wait">1</i>
           </span>
-          <span class="lbl">Výhled</span>
+          <span class="lbl">Runway</span>
         </button>
 
         <button class="mod" data-go="kasa">
@@ -1844,7 +1844,7 @@ body.plochy::after { display: none; }
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
             <i class="wait">2</i>
           </span>
-          <span class="lbl">Kasa</span>
+          <span class="lbl">Cash</span>
         </button>
 
         <button class="mod" data-go="hromadka">
@@ -1852,14 +1852,14 @@ body.plochy::after { display: none; }
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg>
             <i class="wait">3</i>
           </span>
-          <span class="lbl">Zápis</span>
+          <span class="lbl">Capture</span>
         </button>
 
         <button class="mod" data-go="klienti">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 10.5h17v10h-17z"/><path d="M3.5 10.5l2.5-4h12l2.5 4"/><path d="M9.5 14h5"/></svg>
           </span>
-          <span class="lbl">Kartotéka</span>
+          <span class="lbl">Clients</span>
         </button>
 
         <button class="mod" data-go="nabidky">
@@ -1867,7 +1867,7 @@ body.plochy::after { display: none; }
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
             <i class="wait">1</i>
           </span>
-          <span class="lbl">Nabídky</span>
+          <span class="lbl">Proposals</span>
         </button>
 
         <button class="mod" data-go="sliby">
@@ -1875,28 +1875,28 @@ body.plochy::after { display: none; }
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M5.5 3.5h13v17l-6.5-3.5-6.5 3.5z"/><path d="M9 10l2.5 2.5 4-4"/></svg>
             <i class="wait">2</i>
           </span>
-          <span class="lbl">Sliby</span>
+          <span class="lbl">Promises</span>
         </button>
 
         <button class="mod" data-go="terminy">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 6.5h17v14h-17z"/><path d="M3.5 11h17"/><path d="M8 3.5v4M16 3.5v4"/><path d="M7.5 15h3"/></svg>
           </span>
-          <span class="lbl">Termíny</span>
+          <span class="lbl">Deadlines</span>
         </button>
 
         <button class="mod" data-go="vykaz">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5h4"/></svg>
           </span>
-          <span class="lbl">Výkaz</span>
+          <span class="lbl">Timesheet</span>
         </button>
 
         <button class="mod" data-go="nastaveni">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8h6M14.5 8h6M3.5 16h4M12.5 16h8"/><circle cx="12" cy="8" r="2.5"/><circle cx="10" cy="16" r="2.5"/></svg>
           </span>
-          <span class="lbl">Nastavení</span>
+          <span class="lbl">Settings</span>
         </button>
 
       </div>
@@ -1913,11 +1913,11 @@ body.plochy::after { display: none; }
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -1931,14 +1931,14 @@ body.plochy::after { display: none; }
 </section>
 
 <section class="sect">
-<h2>Zakázky a čas</h2>
-<p class="sub">Zakázka se založí, posune fází a výkaz sečte hodiny. Stopky jsou pryč, hodiny se dopisují ručně, viz 08-cim-nahradit-cas.md.</p>
+<h2>Jobs a čas</h2>
+<p class="sub">Zakázka se založí, posune fází a Timesheet sečte hodiny. Stopky jsou pryč, hodiny se dopisují ručně, viz 08-cim-nahradit-cas.md.</p>
 <div class="line"></div>
 <div class="phones">
 <div class="phone-slot">
-<div class="ram"><!-- Seznam zakázek. Modul Zakázky, tedy rozdělaná práce.
+<div class="ram"><!-- Seznam zakázek. Modul Jobs, tedy rozdělaná práce.
      Řádky leží přímo na panelu, dělí je jen vlasová linka. Žádná karta na položku.
-     Zápis položky je stejný jako v Hledání: číslo a klient nahoře, popis a fáze v podřádku.
+     Zápis položky je stejný jako v Search: číslo a klient nahoře, popis a fáze v podřádku.
      Součet nahoře je hodnota všeho, co leží na stole, tedy i nabídky a hovory.
      Nasmlouvaná je z toho zatím jen 023, proto ten popisek neříká nasmlouváno.
      Zakázky bez ceny, tedy péče a poptávka, do součtu nic nepřidají, proto
@@ -2070,11 +2070,11 @@ body.plochy::after { display: none; }
     <div class="dock" data-slot="zakazky">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -2082,7 +2082,7 @@ body.plochy::after { display: none; }
 
   </div>
 </div></div>
-<p class="slot-cap">Seznam zakázek</p>
+<p class="slot-cap">Jobs</p>
 </div>
 <div class="phone-slot">
 <div class="ram"><!-- Detail zakázky 023. Všechno leží přímo na panelu.
@@ -2241,11 +2241,11 @@ body.plochy::after { display: none; }
     <div class="dock" data-slot="zakazky">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -2297,7 +2297,7 @@ body.plochy::after { display: none; }
         <div class="pair">
           <span class="lbl">Klient</span>
           <input class="psaci" data-pole="klient" placeholder="Jméno" value="Galochrom" aria-label="Klient">
-          <span class="lbl mt1" data-p="klientHint" data-akce="klient">V kartotéce</span>
+          <span class="lbl mt1" data-p="klientHint" data-akce="klient">Známý klient</span>
         </div>
         <div class="pair right">
           <span class="lbl">Typ</span>
@@ -2338,11 +2338,11 @@ body.plochy::after { display: none; }
     <div class="dock" data-slot="zakazky">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -2353,7 +2353,8 @@ body.plochy::after { display: none; }
 <p class="slot-cap">Nová zakázka</p>
 </div>
 <div class="phone-slot">
-<div class="ram"><!-- Výkaz hodin. Jediné místo, kde hodiny vznikají, a rozpis za měsíc.
+<div class="ram"><!-- Timesheet, česky výkaz hodin. Jediné místo, kde hodiny vznikají,
+     a rozpis za měsíc.
      Stopky jsou pryč (08-cim-nahradit-cas.md), takže se čas nikde neměří,
      jen zapisuje. Na denním zápisu stojí položka 43 200 Kč z 06-penize.md,
      skutečná hodinová sazba u pevné ceny i podklad k faktuře, a spočítá se
@@ -2481,11 +2482,11 @@ body.plochy::after { display: none; }
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -2493,19 +2494,19 @@ body.plochy::after { display: none; }
 
   </div>
 </div></div>
-<p class="slot-cap">Výkaz hodin</p>
+<p class="slot-cap">Timesheet</p>
 </div>
 </div>
 </section>
 
 <section class="sect">
 <h2>Peníze</h2>
-<p class="sub">Etapa dvě. Kasa se počítá z plateb a hodin, limit DPH hlídá kalendářní rok a podklad k faktuře z toho vypadne.</p>
+<p class="sub">Etapa dvě. Cash se počítá z plateb a hodin, limit DPH hlídá kalendářní rok a podklad k faktuře z toho vypadne.</p>
 <div class="line"></div>
 <div class="phones">
 <div class="phone-slot">
-<div class="ram"><!-- Kasa, měsíc. Odpověď na otázku "jak na tom jsem", za pět vteřin.
-     Kasa je pokladna, a pokladna počítá klapkami. Hlavní číslo proto leží na
+<div class="ram"><!-- Cash, měsíc. Odpověď na otázku "jak na tom jsem", za pět vteřin.
+     Cash je pokladna, a pokladna počítá klapkami. Hlavní číslo proto leží na
      klapkovém počítadle a je to jediný vystouplý předmět na obrazovce. Zbytek
      je rytina, tedy typografie, vlasové linky a dvě hladiny. Kč je rytá značka
      jednotky vedle počítadla, jako štítek na stroji.
@@ -2742,7 +2743,7 @@ body.plochy::after { display: none; }
           <svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
         </button>
         <button class="odkaz" data-go="nabidky">
-          <span class="lbl">Nabídky</span>
+          <span class="lbl">Proposals</span>
           <svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
         </button>
       </div>
@@ -2752,11 +2753,11 @@ body.plochy::after { display: none; }
     <div class="dock" data-slot="kasa">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -2764,13 +2765,13 @@ body.plochy::after { display: none; }
 
   </div>
 </div></div>
-<p class="slot-cap">Kasa, měsíc</p>
+<p class="slot-cap">Cash, měsíc</p>
 </div>
 <div class="phone-slot">
-<div class="ram"><!-- Kasa, rok a předpověď. Druhá polovina modulu peníze.
+<div class="ram"><!-- Cash, rok a předpověď. Druhá polovina modulu peníze.
      Horní půlka je, co bylo: dvanáct měsíců zpátky a tři čísla pod nimi.
      Roční součet jede odometrem, ne klapkami. Klapky patří pokladně a ta je
-     v appce jedna, na měsíční Kase. Odometr je počítadlo na hřídeli, tedy stav
+     v appce jedna, a to je měsíční Cash. Odometr je počítadlo na hřídeli, tedy stav
      za delší dobu, a to je přesně tenhle údaj.
 
      Dolní půlka je, co teprve přijde, a má schválně stejnou váhu jako horní.
@@ -2787,7 +2788,7 @@ body.plochy::after { display: none; }
 
      Dva řádky jsou ukázka tvaru, ne celý seznam: předpověď má šest měsíců
      a plocha se v appce roluje. Měsíc bez jistého příjmu není chyba, tak
-     tam stojí "nic" a ne nula. Odkaz pod seznamem vede na Výhled, kde je
+     tam stojí "nic" a ne nula. Odkaz pod seznamem vede na Runway, kde je
      totéž na dvanáct měsíců, proti odtoku a s runwayí.
 
      Sloupečky mají popisek jen u čtvrtletí. Dvanáct popisků vedle sebe se na
@@ -2860,7 +2861,7 @@ body.plochy::after { display: none; }
      ani prostrkání. */
   .s-kasa-rok .pod { font-size: 12px; line-height: 1.4; color: var(--ink-3); }
 
-  /* Odkaz na Výhled. Není to tlačítko, je to rytina se šipkou, tak nemá
+  /* Odkaz na Runway. Není to tlačítko, je to rytina se šipkou, tak nemá
      plochu. Svislé odsazení drží cíl dotyku nad 44 body. */
   .s-kasa-rok .odkaz {
     display: flex;
@@ -2950,7 +2951,7 @@ body.plochy::after { display: none; }
       <div class="prazdno" data-p="predpovedPrazdno" hidden>
         <b>Nic se nečeká</b>
         Žádná vystavená faktura ani rozdělaná zakázka. V předpovědi je pak
-        nula a runway na Výhledu se krátí sama.
+        nula a runway se krátí sama.
       </div>
 
       <div class="pod mt1" data-p="predpovedPod">
@@ -2959,7 +2960,7 @@ body.plochy::after { display: none; }
 
       <div class="mt2">
         <button class="odkaz" data-go="vyhled">
-          <span class="lbl">Celý výhled, dvanáct měsíců</span>
+          <span class="lbl">Runway, dvanáct měsíců</span>
           <svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
         </button>
       </div>
@@ -2969,11 +2970,11 @@ body.plochy::after { display: none; }
     <div class="dock" data-slot="kasa">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -2981,7 +2982,7 @@ body.plochy::after { display: none; }
 
   </div>
 </div></div>
-<p class="slot-cap">Kasa, rok a předpověď</p>
+<p class="slot-cap">Cash, rok a předpověď</p>
 </div>
 <div class="phone-slot">
 <div class="ram"><!-- Podklad k faktuře. Poslední krok etapy dvě: z hodin a fází vypadne částka,
@@ -3007,7 +3008,7 @@ body.plochy::after { display: none; }
      právě proto: kód vzniká až v appce, ne ve statickém náhledu.
 
      Jediný vystouplý předmět je plné tlačítko dole, na stejném místě jako na
-     Nové zakázce, Výkazu a Hromádce. -->
+     Nové zakázce, Timesheetu a Inboxu. -->
 <style>
   /* Jméno klienta může být dlouhé, částka se ale nesmí odsunout z panelu.
      Ořízne se jméno, protože to se pozná i z prvních slov. */
@@ -3138,11 +3139,11 @@ body.plochy::after { display: none; }
     <div class="dock" data-slot="kasa">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -3156,19 +3157,19 @@ body.plochy::after { display: none; }
 </section>
 
 <section class="sect">
-<h2>Výhled</h2>
-<p class="sub">Předvídatelnost příjmů, tedy hlavní bolest podle 05-vyzkum.md. Runway, vážená pipeline a termíny, ze kterých plyne práce.</p>
+<h2>Runway</h2>
+<p class="sub">Předvídatelnost příjmů, tedy hlavní bolest podle 05-vyzkum.md. Kolik zbývá dní, vážená pipeline a termíny, ze kterých plyne práce.</p>
 <div class="line"></div>
 <div class="phones">
 <div class="phone-slot">
-<div class="ram"><!-- Výhled. Oddíl C z docs/08-cim-nahradit-cas.md, v liště na místě, kde býval Čas.
+<div class="ram"><!-- Runway. Oddíl C z docs/08-cim-nahradit-cas.md, v liště na místě, kde býval Čas.
      Odpovídá na jedinou otázku: do kdy mám z čeho žít.
 
      Hlavní číslo je runway v týdnech a hned u něj datum, protože datum se
      čte rychleji než poměr. Jednotka a datum stojí vedle číslice, ne pod ní:
      čte se to pořád jako jedna věta a ušetří to řádek, který na téhle
      obrazovce není. Číslo jede odometrem, tedy počítadlem na hřídeli, protože
-     je to stav za delší dobu. Klapky patří Kase a ta je v appce jedna.
+     je to stav za delší dobu. Klapky patří obrazovce Cash a ta je v appce jedna.
 
      Runway se nedá spočítat bez stavu účtu. Když zůstatek chybí, na místě
      hlavního čísla nestojí nula ani odhad, ale výzva ho doplnit. Nula by byla
@@ -3446,11 +3447,11 @@ body.plochy::after { display: none; }
     <div class="dock" data-slot="vyhled">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -3458,10 +3459,11 @@ body.plochy::after { display: none; }
 
   </div>
 </div></div>
-<p class="slot-cap">Výhled</p>
+<p class="slot-cap">Runway</p>
 </div>
 <div class="phone-slot">
-<div class="ram"><!-- Termínovník povinností. Oddíl A z docs/08-cim-nahradit-cas.md, tedy
+<div class="ram"><!-- Deadlines, česky termínovník povinností. Oddíl A
+     z docs/08-cim-nahradit-cas.md, tedy
      jediná položka celé rešerše, která má datum, dozorový orgán
      i fakturovatelný výstup.
 
@@ -3539,7 +3541,7 @@ body.plochy::after { display: none; }
 
       <div class="pair mt3">
         <div class="head-line">
-          <span class="lbl">Termínovník</span>
+          <span class="lbl">Deadlines</span>
           <span class="lbl" data-p="dalsi">Další za 16 měsíců</span>
         </div>
         <div class="hstack">
@@ -3578,11 +3580,11 @@ body.plochy::after { display: none; }
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -3590,15 +3592,16 @@ body.plochy::after { display: none; }
 
   </div>
 </div></div>
-<p class="slot-cap">Termíny</p>
+<p class="slot-cap">Deadlines</p>
 </div>
 <div class="phone-slot">
-<div class="ram"><!-- Revize. Návrh je v docs/09-agent.md, rozhraní v docs/10-smlouva-revize.md.
+<div class="ram"><!-- Audit, česky revize. Návrh je v docs/09-agent.md, rozhraní
+     v docs/10-smlouva-revize.md.
 
-     Odpovídá na jedinou otázku: proč je runway tak krátká. Výhled se dívá
+     Odpovídá na jedinou otázku: proč je runway tak krátká. Runway se dívá
      dopředu, tahle obrazovka dvanáct měsíců zpátky. Dvě velká čísla na jedné
      obrazovce porušují typografické pravidlo, a proto je z toho obrazovka
-     vlastní, ne přílepek k Výhledu.
+     vlastní, ne přílepek k Runway.
 
      Hlavní číslo sčítá jenom ztrátu, tedy peníze, které nedorazí. Posun,
      riziko a příležitost stojí pod čarou jako tři menší čísla a do součtu
@@ -3607,7 +3610,7 @@ body.plochy::after { display: none; }
      bez něj se nedá poznat, co je v hlavním čísle započítané a co ne.
 
      Číslo jede odometrem, ne klapkami. Je to stav za dvanáct měsíců, tedy
-     věc, která se sune, ne pokladní součet. Klapky patří Kase a ta je jedna.
+     věc, která se sune, ne pokladní součet. Klapky patří obrazovce Cash a ta je jedna.
 
      V seznamu není jediný vystouplý předmět, řádky dělí vlasové linky.
      Tlačítko akce je až v plachtě detailu, tedy o vrstvu výš. Nálezů je
@@ -3627,7 +3630,7 @@ body.plochy::after { display: none; }
 
   /* Tři čísla vedle sebe v šířce panelu. Popisek Příležitost je nejdelší
      slovo v celé appce a v základním prostrkání se zalomí, tak ho má menší.
-     Nad sto tisíc se zmenší tisk, ne panel, stejně jako na Výhledu. */
+     Nad sto tisíc se zmenší tisk, ne panel, stejně jako na Runway. */
   .s-revize .stats .stat .n { font-size: 19px; white-space: nowrap; }
   .s-revize .stats.uzke .stat .n { font-size: 16px; }
   .s-revize .stats .stat .lbl { white-space: nowrap; letter-spacing: 0.1em; }
@@ -3659,7 +3662,7 @@ body.plochy::after { display: none; }
     <div class="stage">
 
       <div class="head-line mt3">
-        <span class="lbl">Revize</span>
+        <span class="lbl">Audit</span>
         <span class="lbl" data-p="pocet">3 nálezy</span>
       </div>
 
@@ -3736,11 +3739,11 @@ body.plochy::after { display: none; }
     <div class="dock" data-slot="revize">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -3748,18 +3751,18 @@ body.plochy::after { display: none; }
 
   </div>
 </div></div>
-<p class="slot-cap">Revize</p>
+<p class="slot-cap">Audit</p>
 </div>
 </div>
 </section>
 
 <section class="sect">
-<h2>Zápis</h2>
-<p class="sub">Etapa tři. Nejpoužívanější věc v celé appce, hromádka, která z ní vzniká, a hledání přes všechno.</p>
+<h2>Capture</h2>
+<p class="sub">Etapa tři. Nejpoužívanější věc v celé appce, Inbox, který z ní vzniká, a hledání přes všechno.</p>
 <div class="line"></div>
 <div class="phones">
 <div class="phone-slot">
-<div class="ram"><!-- Zápis, nahrávání. Jediná obrazovka bez lišty: medailon se drží prstem
+<div class="ram"><!-- Capture, nahrávání. Jediná obrazovka bez lišty: medailon se drží prstem
      a přístroj poslouchá. Není co ovládat, tak je skoro prázdná.
      Nic tu nevystupuje. Medailon je zamáčknutý do lůžka, průběh zvuku je rytina
      a zbytek je typografie a vzduch.
@@ -3854,10 +3857,11 @@ body.plochy::after { display: none; }
 
   </div>
 </div></div>
-<p class="slot-cap">Zápis, nahrávání</p>
+<p class="slot-cap">Capture, nahrávání</p>
 </div>
 <div class="phone-slot">
-<div class="ram"><!-- Hromádka nezařazených. Co appka posbírala a zatím neví, kam to patří.
+<div class="ram"><!-- Inbox, tedy hromádka nezařazených. Co appka posbírala a zatím neví,
+     kam to patří.
      Seznam je rytý, jediný vystouplý předmět je plné tlačítko dole.
      U každé položky stojí návrh, kam patří, ale jen jako návrh: ťuknutí na
      řádek otevře výběr zakázek a teprve tam se rozhodne. Zařadit poslepu
@@ -3888,7 +3892,7 @@ body.plochy::after { display: none; }
     <div class="stage">
 
       <div class="head-line mt3">
-        <span class="lbl">Nezařazeno</span>
+        <span class="lbl">Inbox</span>
         <span class="num" data-p="pocet">3</span>
       </div>
 
@@ -3938,11 +3942,11 @@ body.plochy::after { display: none; }
     <div class="dock" data-slot="hromadka">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -3950,10 +3954,11 @@ body.plochy::after { display: none; }
 
   </div>
 </div></div>
-<p class="slot-cap">Nezařazené</p>
+<p class="slot-cap">Inbox</p>
 </div>
 <div class="phone-slot">
-<div class="ram"><!-- Hledání. Otevře se tahem od horní hrany nebo otočením medailonu.
+<div class="ram"><!-- Search, česky hledání. Otevře se tahem od horní hrany nebo otočením
+     medailonu.
      Nahoře zapuštěná drážka s dotazem, pod ní nálezy po skupinách.
      Hledá se při psaní, tlačítko Hledat tu žádné není: každý úkon navíc
      je důvod appku neotevřít.
@@ -3961,7 +3966,7 @@ body.plochy::after { display: none; }
      Ze skupiny je vidět prvních pět, sto nálezů by se vysypalo přes celou
      desku a nedalo by se v nich číst. Když se skupina nevejde celá, přibude
      u popisku počet a pod řádky věta, kolik jich zbývá.
-     Řádek v KLIENTI ukazuje součet za klienta, tedy počet zakázek a odpracované
+     Řádek v CLIENTS ukazuje součet za klienta, tedy počet zakázek a odpracované
      hodiny. Cenu neopisuje, ta už stojí o kus výš u zakázky.
      Bez dotazu tu stojí poslední zakázky, protože prázdná drážka není důvod
      k prázdné desce. -->
@@ -4006,7 +4011,7 @@ body.plochy::after { display: none; }
 
       <div data-p="nalezy">
 
-        <span class="lbl mt4">Zakázky</span>
+        <span class="lbl mt4">Jobs</span>
         <div class="list">
           <div class="item" data-go="zakazka" data-id="z023">
             <div>
@@ -4017,7 +4022,7 @@ body.plochy::after { display: none; }
           </div>
         </div>
 
-        <span class="lbl mt4">Klienti</span>
+        <span class="lbl mt4">Clients</span>
         <div class="list">
           <div class="item" data-go="klient" data-id="k1">
             <div>
@@ -4027,7 +4032,7 @@ body.plochy::after { display: none; }
           </div>
         </div>
 
-        <span class="lbl mt4">Zápisy</span>
+        <span class="lbl mt4">Capture</span>
         <div class="list">
           <div class="item" data-go="hromadka" data-id="w4">
             <div>
@@ -4044,11 +4049,11 @@ body.plochy::after { display: none; }
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -4056,7 +4061,7 @@ body.plochy::after { display: none; }
 
   </div>
 </div></div>
-<p class="slot-cap">Hledání</p>
+<p class="slot-cap">Search</p>
 </div>
 </div>
 </section>
@@ -4067,7 +4072,8 @@ body.plochy::after { display: none; }
 <div class="line"></div>
 <div class="phones">
 <div class="phone-slot">
-<div class="ram"><!-- Kartotéka. Krabice s kartami, ne seznam řádků: klient je věc, kterou bych
+<div class="ram"><!-- Clients, česky kartotéka. Krabice s kartami, ne seznam řádků: klient
+     je věc, kterou bych
      vzal do ruky, a karta je jeho papír.
 
      Karta je vytlačená do papíru, tedy zapuštěná, ne vystouplá. Vystouplá karta
@@ -4209,7 +4215,7 @@ body.plochy::after { display: none; }
     <div class="stage">
 
       <div class="head-line mt3">
-        <span class="lbl">Kartotéka</span>
+        <span class="lbl">Clients</span>
         <span class="num tab" data-p="pocet">5</span>
       </div>
 
@@ -4268,11 +4274,11 @@ body.plochy::after { display: none; }
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -4280,7 +4286,7 @@ body.plochy::after { display: none; }
 
   </div>
 </div></div>
-<p class="slot-cap">Kartotéka</p>
+<p class="slot-cap">Clients</p>
 </div>
 <div class="phone-slot">
 <div class="ram"><!-- Karta klienta, vytažená z krabice a položená na desku. Odpovídá na jednu
@@ -4315,7 +4321,7 @@ body.plochy::after { display: none; }
   .s-klient .stats .stat .n.uzke { font-size: 16px; }
 
   /* Faktura po splatnosti je stav, ne historka, tak nabere plnou tuš.
-     Kontrast místo barvy, stejně jako řádek po splatnosti na Kase. */
+     Kontrast místo barvy, stejně jako řádek po splatnosti na Cash. */
   .s-klient .lbl.pozde { color: var(--ink); }
 
   /* Kontakt. Odkaz do pošty, ne tlačítko: napsat mail je odchod z appky a ten
@@ -4359,7 +4365,7 @@ body.plochy::after { display: none; }
 
       <button class="back mt3" data-back>
         <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
-        <span class="lbl">Kartotéka</span>
+        <span class="lbl">Clients</span>
       </button>
 
       <div data-p="chybi" hidden>
@@ -4431,11 +4437,11 @@ body.plochy::after { display: none; }
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -4446,7 +4452,8 @@ body.plochy::after { display: none; }
 <p class="slot-cap">Detail klienta</p>
 </div>
 <div class="phone-slot">
-<div class="ram"><!-- Nabídky. Ne generátor dokumentů, ale sledování stavu: 07-dodelani.md je
+<div class="ram"><!-- Proposals, česky nabídky. Ne generátor dokumentů, ale sledování stavu:
+     07-dodelani.md je
      v oddílu "Co škrtnout" zjednodušilo právě na tohle a sólo projekt umře na
      rozsah, ne na složitost. Nabídka je tady záznam, ne papír.
 
@@ -4468,12 +4475,12 @@ body.plochy::after { display: none; }
      z nabídek, které dopadly. Kdyby se počítala ze všech, klesala by pokaždé,
      když odejde nová, a to není zpráva o obchodu, to je zpráva o tempu.
 
-     Pod tím vzorek pro Výhled, a je to nejdůležitější věc na téhle obrazovce.
-     Nabídky jsou jediná poctivě měřitelná konverze v celé appce: u prohrané
+     Pod tím vzorek pro Runway, a je to nejdůležitější věc na téhle obrazovce.
+     Nabídka je jediná poctivě měřitelná konverze v celé appce: u prohrané
      poptávky se nikam nic nezapíše, protože zakázka nikdy nevznikla, takže
-     konverzi dřívějších fází spočítat nejde a Výhled tam bere cizí odhad.
+     konverzi dřívějších fází spočítat nejde a Runway tam bere cizí odhad.
      Pásek má pět políček, jedno na každou odpověď, kterou váha potřebuje.
-     Od pěti odpovězených nabídek přestane Výhled vážit cizím číslem a začne
+     Od pěti odpovězených nabídek přestane Runway vážit cizím číslem a začne
      vážit tvým. Musí být vidět, kdy se to stane, jinak se člověk dívá na
      výhled a neví, čí čísla čte.
 
@@ -4591,14 +4598,14 @@ body.plochy::after { display: none; }
       <div class="hstack mt3">
         <span class="lbl nowrap">Vzorek</span>
         <div class="phases vzorek grow" data-p="pasek" role="img"
-             aria-label="Vzorek pro Výhled, 2 z 5 odpovězených nabídek, váha je cizí odhad">
+             aria-label="Vzorek pro Runway, 2 z 5 odpovězených nabídek, váha je cizí odhad">
           <i class="done"></i><i class="done"></i><i></i><i></i><i></i>
         </div>
         <span class="lbl nowrap" data-p="vzorek">2 z 5</span>
       </div>
 
       <div class="pod mt2" data-p="proc">
-        Výhled zatím váží nabídky cizím odhadem, 40 %. Tvoje číslo nastoupí
+        Runway zatím váží nabídky cizím odhadem, 40 %. Tvoje číslo nastoupí
         od pěti odpovědí, chybí 3 odpovědi.
       </div>
 
@@ -4611,11 +4618,11 @@ body.plochy::after { display: none; }
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -4623,10 +4630,11 @@ body.plochy::after { display: none; }
 
   </div>
 </div></div>
-<p class="slot-cap">Nabídky</p>
+<p class="slot-cap">Proposals</p>
 </div>
 <div class="phone-slot">
-<div class="ram"><!-- Sliby. Co jsem komu slíbil a do kdy. Jediný seznam v appce, který mluví
+<div class="ram"><!-- Promises, česky sliby. Co jsem komu slíbil a do kdy. Jediný seznam
+     v appce, který mluví
      o jiných lidech než o mně, a proto se z něj nic neschovává.
 
      Prošlé sliby jsou nahoře, ne zabalené v šuplíku. Seznam je řazený podle
@@ -4662,7 +4670,7 @@ body.plochy::after { display: none; }
   .s-sliby .kdy { flex: none; font-size: 12px; color: var(--ink-3); }
   .s-sliby .chk .lamp { flex: none; margin-top: 7px; }
   /* Hoří: kontrolka svítí a termín ztmavne na plnou tuš. Číslo se nezvětšuje,
-     jen nabere kontrast, stejně jako řádek po splatnosti na Kase. */
+     jen nabere kontrast, stejně jako řádek po splatnosti na Cash. */
   .s-sliby .chk.hori .kdy { color: var(--ink); }
 
   /* Zbytek splněných. Když jich je moc, nemá smysl je vypisovat, ale ani
@@ -4732,11 +4740,11 @@ body.plochy::after { display: none; }
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -4744,7 +4752,512 @@ body.plochy::after { display: none; }
 
   </div>
 </div></div>
-<p class="slot-cap">Sliby</p>
+<p class="slot-cap">Promises</p>
+</div>
+<div class="phone-slot">
+<div class="ram"><!-- Radar, nálezy Lovce. Návrh v docs/09-agent.md, rozhraní
+     v docs/12-smlouva-radar-outreach.md.
+
+     Jediné místo v appce, kam tečou data ze sítě, a tok je jednosměrný
+     dovnitř. Nálezy se neukládají, ukládá se jen rozhodnutí o nich,
+     tedy co jsem přijal a co schoval. Notifikace odsud nikdy nechodí:
+     appka zvoní ze tří důvodů a cizí nález mezi ně nepatří.
+
+     Jediný vystouplý předmět je kruhová obrazovka radaru. Tělo je ocel,
+     ciferník zapuštěná plocha pod sklem, seznam pod ním dělí vlasové
+     linky. Menší než výchozích 176 bodů schválně: pod přístrojem musí
+     zůstat seznam a rytý řádek a vystouplá plocha se počítá do rozpočtu
+     celé obrazovky.
+
+     Paprsek se otáčí jen tehdy, když se venku opravdu sahá pro soubor.
+     Jinak stojí, protože pohyb bez informace je atrakce, ne přístroj.
+     Výseč za paprskem je vidět taky jen při hledání, aby stojící čára
+     byla ručička v klidu, ne ozdoba.
+
+     Vzdálenost od středu měří LHŮTU, ne stáří nálezu. Zvenku chodí
+     { id, nadpis, veta, castka, zdroj, url, do }, tedy datum vzniku
+     jednotlivého nálezu v souboru vůbec není: stáří má celý soubor,
+     jedno pro všechny. Kroužek všech teček na stejném poloměru by
+     neřekl nic. Lhůta navíc je to, co z radaru dělá přístroj, protože
+     co je u středu, to za chvíli odletí. Kdy naposledy běžel Lovec,
+     říká rytý řádek pod přístrojem, tam to stáří patří.
+
+     Velikost tečky je částka. Nulová částka je běžný a poctivý stav,
+     zakázky malého rozsahu se s cenou nezveřejňují, a proto má i tečka
+     bez ceny svou nejmenší velikost. Neviditelná tečka by z chybějícího
+     údaje udělala chybějící nález.
+
+     Prázdno je stav. Když Lovec ještě neběžel nebo je telefon offline,
+     zůstane přístroj prázdný a řádek pod ním řekne, co se ví. Žádná
+     chybová hláška, nic neblokuje vykreslení.
+
+     Dva nálezy ve fragmentu jsou ty dva, co skutečně leží v nalezy.json,
+     a je to zároveň realistický týden: podle 09-agent.md je deset nálezů
+     týdně selhání prahu, ne úspěch, a cíl je jeden dobrý tip měsíčně.
+     Jeden z nich je přijatý, aby byl vidět prázdný kroužek i popisek
+     v seznamu. Nález bez ceny a bez lhůty se do dvou řádků nevešel,
+     přestože běžný je: zakázky malého rozsahu se s cenou nezveřejňují.
+     Píše se jako "bez ceny", ne jako nula, a stará se o to modul.
+     V appce čísla i tečky přepíše kresli(). -->
+<style>
+  /* Prázdno proti obsazenému stavu. Ruční značku hidden systém nemá. */
+  .s-radar [hidden] { display: none !important; }
+
+  /* Přístroj je menší než výchozích 176 bodů, protože pod ním musí zůstat
+     seznam, rytý řádek a vzduch nad lištou. Souřadnice v modulu jsou
+     v jednotkách viewBox, takže na téhle velikosti nevisí: mění se jen
+     to, kolik bodů zabere celek. */
+  .s-radar .radar { display: grid; place-items: center; }
+  .s-radar .instrument { width: 160px; height: 160px; }
+
+  /* Kroužky jsou stupnice lhůty, tedy nepopsaná dráha ukazatele.
+     Proto --track, který je na to v systému a drží 3:1 jako netextový
+     prvek. Vlasová linka panelu by na zapuštěném ciferníku zmizela. */
+  .s-radar .krouzek { fill: none; stroke: var(--track); stroke-width: 0.75; opacity: 0.65; }
+  /* Rant drží sklo v těle přístroje, proto leží až nad sklem. */
+  .s-radar .rant { fill: none; stroke: var(--rule-d); stroke-width: 1; }
+
+  /* Paprsek. Čára je ručička a stojí, výseč se ukáže jen při hledání.
+     Otáčí se kolem středu ciferníku, ne kolem rohu své obálky, proto
+     transform-box. */
+  .s-radar .paprsek { transform-box: view-box; transform-origin: 66px 66px; }
+  .s-radar .paprsek .cara { stroke: var(--ink-2); stroke-width: 1; fill: none; }
+  .s-radar .paprsek .vysec { fill: var(--ink); opacity: 0; }
+  .s-radar .paprsek.hleda { animation: spin 2.4s linear infinite; }
+  .s-radar .paprsek.hleda .vysec { opacity: 0.12; }
+
+  /* Tečka je nález. Plná je nález, se kterým jsem nic neudělal, prázdný
+     kroužek je přijatý: z cíle se stala práce, tak přestane svítit.
+     Je to druhý kanál k popisku v seznamu, ne jediný. */
+  .s-radar .tecka { fill: var(--ink); }
+  /* Kroužek má slabší tuš než plná tečka. Přijatý nález už nehledám,
+     takže nemá být to nejhlasitější na ciferníku. */
+  .s-radar .tecka.prijata { fill: none; stroke: var(--ink-2); stroke-width: 1.2; }
+
+  /* Sklo je vrstva nad ciferníkem, ne plocha, na kterou se ťuká.
+     Bez tohohle by spolklo dotek mířený na tečku pod ním. */
+  .s-radar .dial-glass,
+  .s-radar .dial-lift,
+  .s-radar .rant { pointer-events: none; }
+
+  /* Paprsek nese stav, tedy že se venku právě sahá pro soubor. Stavové
+     animace zůstávají i ve sníženém pohybu a v plochém režimu, jen
+     pomaleji, stejně jako pulz kontrolky v pohyb.css. Bez toho by
+     hledání a klid vypadaly úplně stejně. */
+  @media (prefers-reduced-motion: reduce) {
+    .s-radar .paprsek.hleda { animation: spin 5s linear infinite !important; }
+  }
+  .plochy .s-radar .paprsek.hleda { animation: spin 3.6s linear infinite !important; }
+
+  /* Řádek nálezu. Nižší než ponk zakázek, protože nad ním stojí přístroj.
+     Dlouhý nadpis se zalomí uvnitř svého sloupce, částka si drží vlastní.
+     Nic nepřeteče ven. */
+  /* Jen svislé odsazení. Vodorovné patří rámu: řádek, na který se dá
+     ťuknout, si v app.css bere deset bodů na každou stranu jako cíl pro
+     palec. Zkratka padding by je smazala a text by vylezl z panelu ven. */
+  .s-radar .item { padding-top: 9px; padding-bottom: 9px; }
+  .s-radar .item > div { min-width: 0; }
+  .s-radar .item .txt,
+  .s-radar .item .sub { overflow-wrap: anywhere; }
+  .s-radar .item .txt { line-height: 1.3; }
+  .s-radar .item .sub { margin-top: 2px; line-height: 1.3; }
+  /* Stav sedí pod částkou, ne vedle ní. Je to poznámka k tomu číslu. */
+  .s-radar .item .side .sub { display: block; }
+
+  /* Odkaz na zdroj v plachtě detailu. Je to skutečný odkaz, ne řádek,
+     který odkaz předstírá: dá se podržet a zkopírovat. Vypadat ale má
+     jako každý jiný rytý řádek, tak si bere tuš desky a žádné
+     podtržení. Plachtu skládá rám appky, proto je selektor mimo
+     .s-radar, a je zúžený na odkaz v plachtě, aby nesahal jinam. */
+  .plocha a.item { color: inherit; text-decoration: none; }
+
+  /* Rytý mikropopisek. Je to věta, ne štítek, tak nemá verzálky ani
+     prostrkání, jen rytinu do desky. */
+  .s-radar .pod {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+</style>
+<div class="phone">
+  <div class="screen s-radar" data-slot="radar">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <span class="lbl">Radar</span>
+        <span class="lbl" data-p="pocet">2 nálezy</span>
+      </div>
+
+      <div class="radar mt2">
+        <div class="instrument">
+          <svg width="132" height="132" viewBox="0 0 132 132" role="img"
+               data-p="pristroj" aria-label="Radar, dva nálezy zvenku">
+            <circle class="dial-face" cx="66" cy="66" r="62"/>
+
+            <circle class="krouzek" cx="66" cy="66" r="18"/>
+            <circle class="krouzek" cx="66" cy="66" r="36"/>
+            <circle class="krouzek" cx="66" cy="66" r="54"/>
+
+            <!-- Výseč leží za čarou, ne před ní: paprsek se točí po směru
+                 hodin, takže dosvit má zůstávat vzadu, jinak by přístroj
+                 vypadal, že jede pozpátku. -->
+            <g class="paprsek" data-p="paprsek">
+              <path class="vysec" d="M66 66L35.8 21.2A54 54 0 0 1 66 12Z"/>
+              <path class="cara" d="M66 66L66 12"/>
+            </g>
+
+            <!-- Souřadnice jsou spočítané stejným pravidlem jako v modulu:
+                 vzdálenost od středu je lhůta, poloměr tečky je částka
+                 a úhly jdou po zlatém úhlu, aby se dvě tečky nesešly. -->
+            <g data-p="tecky">
+              <circle class="tecka prijata" cx="80.3" cy="45.1" r="5">
+                <title>Automatizace agendy, město Plzeň</title>
+              </circle>
+              <circle class="tecka" cx="71.3" cy="103.5" r="4.6">
+                <title>Web a rezervace pro ZŠ Plzeň sever</title>
+              </circle>
+            </g>
+
+            <circle class="dial-glass" cx="66" cy="66" r="62"/>
+            <circle class="dial-lift" cx="66" cy="66" r="62"/>
+            <circle class="rant" cx="66" cy="66" r="62"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Popisek k přístroji, tedy dvojice, ne další sekce. Proto s1. -->
+      <div class="txt dim center mt1" data-p="beh">Lovec běžel před 3 dny, 6. srpna.</div>
+
+      <div class="rule bleed mt3"></div>
+
+      <!-- Seřazené podle lhůty, nejbližší nahoře. Seznam pak čte totéž
+           co přístroj nad ním, tedy od středu ven. -->
+      <div data-p="seznam">
+
+        <div class="item" data-akce="nalez" data-id="hs-2026-08-04-mmp-agenda">
+          <div>
+            <div class="txt">Automatizace agendy, město Plzeň</div>
+            <div class="sub">Hlídač státu, do 28. srpna</div>
+          </div>
+          <span class="side txt tab">240 000<span class="sub">přijato</span></span>
+        </div>
+
+        <div class="item" data-akce="nalez" data-id="hs-2026-08-03-zsplzen">
+          <div>
+            <div class="txt">Web a rezervace pro ZŠ Plzeň sever</div>
+            <div class="sub">Hlídač státu, do 15. září</div>
+          </div>
+          <span class="side txt tab">180 000</span>
+        </div>
+
+      </div>
+
+      <div class="prazdno" data-p="prazdno" hidden>
+        <b>Nic na obzoru</b>
+        Lovec čte veřejné zakázky a nové firmy jednou týdně. Deset nálezů
+        za týden by znamenalo, že jsou špatně prahy, ne že se daří.
+        Cíl je jeden dobrý tip měsíčně.
+      </div>
+
+      <!-- Kolik jsem jich schoval. Hlásí se jen v prázdnu, kde to je
+           odpověď na otázku, proč je radar prázdný. -->
+      <div class="txt muted mt2" data-p="schovane" hidden>2 nálezy je schovaných, zpátky se nevrátí.</div>
+
+      <div class="pod mt2" data-p="legenda">
+        Blíž ke středu je kratší lhůta, větší tečka vyšší částka.
+        Kroužek je přijatý nález.
+      </div>
+
+    </div>
+
+    <div class="dock" data-slot="radar">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
+        <span class="hole"></span>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+
+  </div>
+</div></div>
+<p class="slot-cap">Radar</p>
+</div>
+<div class="phone-slot">
+<div class="ram"><!-- Outreach, návrhy prvního oslovení. Rozhraní je v docs/12-smlouva-radar-outreach.md,
+     právní rámec v docs/09-agent.md, oddíl Cold e-mail: nikdy.
+
+     Otevírá se z nálezu na Radaru a z karty klienta. Odpovídá na jedinou
+     otázku: co mám napsat jako první, aby to nebylo trapné ani protiprávní.
+
+     Nejdůležitější věc na téhle obrazovce je, co na ní není. U studeného
+     kontaktu, tedy u firmy, která o mně neví, chybí v řadě kanálů e-mail.
+     Nevyžádané obchodní sdělení e-mailem je podle zákona 480/2004 Sb.
+     protiprávní i vůči firmě a i vůči adrese info@firma.cz, pokuta jde do
+     10 000 000 Kč a důkazní břemeno nese odesílatel. Rozhoduje o tom pole
+     teply z kontextOsloveni() v data.js a šablony v sablony.js e-mail
+     studenému kontaktu nevydají, ani když se o něj někdo řekne jménem.
+     Na obrazovce to vysvětluje jedna rytá věta pod řadou kanálů, tedy
+     přesně tam, kde je vidět, že jeden kanál chybí. Ne dialog: dialog se
+     odklikne a příště už si ho nikdo nepřečte.
+
+     Appka nikdy nic neodesílá. Jediný vystouplý předmět je Zkopírovat
+     a odeslání dělá vždycky člověk ze svého účtu, svého telefonu a svého
+     e-mailu. Tím taky zůstává v platnosti první zásada: ven neodejde ani
+     bajt, protože ven nevede žádná cesta.
+
+     Přepínače kanálu a varianty jsou rytina, ne tlačítka. Aktivní volba
+     má plnou tuš a pod sebou tečku, tedy stejné znamení, jaké má zapnutý
+     slot v liště. Kdyby to byla tlačítka, měla by obrazovka vystouplých
+     předmětů sedm a rozpočet plochy by se rozsypal.
+
+     Text stojí v pásu, který se roluje sám v sobě. Nejdelší návrh má přes
+     sedm set znaků a na displej se nevejde, ale zbytek přístroje se kvůli
+     tomu nesmí hýbat: kanály nahoře a Zkopírovat dole musí zůstat na svém
+     místě, jinak palec pokaždé hledá znovu. Vlasové linky nad pásem a pod
+     ním říkají, že text pokračuje pod hranou.
+
+     Předmět je popisek uvnitř pásu, ne pole. Mají ho jen dva kanály,
+     formulář a e-mail, a ťuknutím se zkopíruje sám, aby se nemusel
+     vybírat prstem z odstavce.
+
+     Text ve fragmentu je návrhová pravda: studený nález z Radaru, kanál
+     formulář, varianta konkrétní. V appce ho přepíše kresli() ze šablon
+     v sablony.js. -->
+<style>
+  .s-outreach [hidden] { display: none !important; }
+
+  /* Obsazený stav je sloupec, který si bere zbytek plochy. Bez toho by
+     se pružnost pásu s textem zastavila na téhle obálce a návrh by
+     vytekl na lištu. Spodní mezera drží vzduch nad lištou: sloupec sahá
+     až na dno plochy, takže si ho musí odsadit sám, jinak by medailon
+     dosedl na tlačítko. */
+  .s-outreach .cil {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 26px;
+  }
+
+  /* Jméno protějšku. Dva řádky jsou strop: delší název firmy sežere pás
+     s textem, kvůli kterému se sem chodí. Třetí řádek se proto ustřihne,
+     celé jméno zůstává v titulku. */
+  .s-outreach .kdo {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  /* Přepínač kanálu a varianty. Rytina do desky, ne řada tlačítek.
+     Aktivní volba má plnou tuš a pod sebou tečku, stejně jako zapnutý
+     slot v liště: jedno znamení pro jednu věc v celé appce. */
+  .s-outreach .prep {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .s-outreach .prep span {
+    position: relative;
+    /* Odsazení dělá z desetibodového popisku cíl pro palec. Bez něj je
+       to pruh o výšce písmene a trefit se dá jen nehtem. */
+    padding: 7px 2px 10px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+  .s-outreach .prep span.on { color: var(--ink); }
+  .s-outreach .prep span.on::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    /* Tečka drží u svého popisku, ne uprostřed mezery pod řadou. Kdyby
+       spadla níž, četla by se jako odrážka věty, která stojí pod ní. */
+    bottom: 6px;
+    width: 3px;
+    height: 3px;
+    margin-left: -1.5px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  /* Rytá věta o právu. Je to věta, ne štítek, tak nemá verzálky ani
+     prostrkání, jen rytinu do desky. */
+  .s-outreach .pod {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+
+  /* Pás s textem. Roluje se sám v sobě, aby se kvůli délce návrhu
+     nehýbal zbytek přístroje. Lišta prohlížeče je pryč, protože do
+     panelu přístroje nepatří, a že text pokračuje, se pozná useknutým
+     řádkem u spodní linky. */
+  .s-outreach .navrh {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .s-outreach .navrh::-webkit-scrollbar { display: none; }
+
+  /* Předmět. Popisek nad textem, ne pole, a odděluje ho vlasová linka,
+     protože do zprávy nepatří. */
+  .s-outreach .navrh .predmet {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+    padding-bottom: 9px;
+    margin-bottom: 11px;
+    border-bottom: 1px solid var(--rule-d);
+    box-shadow: 0 1px 0 var(--rule-l);
+    overflow-wrap: anywhere;
+  }
+
+  /* Samotný návrh. Odřádkování ze šablony se musí zachovat, jinak se
+     z osnovy hovoru stane jeden odstavec. Písmo je o kousek menší než
+     běžný text appky: je to koncept ke zkopírování, ne obsah k dlouhému
+     čtení, a každý ušetřený řádek je jeden řádek navíc vidět. */
+  .s-outreach .navrh .telo {
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* Nabídka cílů, když se obrazovka otevře bez zadaného protějšku. */
+  .s-outreach .item { padding-top: 10px; padding-bottom: 10px; }
+  .s-outreach .item > div { min-width: 0; }
+  .s-outreach .item .txt,
+  .s-outreach .item .sub { overflow-wrap: anywhere; }
+  .s-outreach .item .txt { line-height: 1.3; }
+</style>
+<div class="phone">
+  <div class="screen s-outreach" data-slot="outreach">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <span class="lbl">Outreach</span>
+        <span class="lbl" data-p="teplota">Studený kontakt</span>
+      </div>
+
+      <div class="cil" data-p="cil">
+
+        <div class="title sm kdo mt2" data-p="jmeno">Automatizace agendy, město Plzeň</div>
+        <div class="txt dim mt1" data-p="odkud">Radar, automatizace procesů</div>
+
+        <div class="prep mt3" data-p="kanaly">
+          <span data-akce="kanal" data-id="formular" class="on">Formulář</span>
+          <span data-akce="kanal" data-id="linkedin">LinkedIn</span>
+          <span data-akce="kanal" data-id="telefon">Telefon</span>
+        </div>
+
+        <!-- Věta, kvůli které v řadě nahoře chybí jeden kanál. Stojí hned
+             pod ní, protože jinde by vysvětlovala něco, co není vidět. -->
+        <div class="pod mt1" data-p="pravo">
+          E-mail tady není: bez souhlasu je protiprávní i vůči firmě (480/2004 Sb.).
+        </div>
+
+        <div class="prep mt2" data-p="varianty">
+          <span data-akce="varianta" data-id="kratka">Krátká</span>
+          <span data-akce="varianta" data-id="konkretni" class="on">Konkrétní</span>
+          <span data-akce="varianta" data-id="navazani">Po týdnu</span>
+        </div>
+
+        <div class="rule bleed mt1"></div>
+
+        <div class="navrh mt2" data-p="navrh">
+          <div class="predmet" data-akce="predmet" data-p="predmet"
+               title="Ťukni a předmět se zkopíruje">Předmět: Automatizace procesů</div>
+          <div class="telo" data-p="text">Dobrý den,
+
+jsem David Sak, vývojář na volné noze z Plzně.
+Moje práce: automatizace procesů.
+
+Podle toho, co je veřejně dostupné, jde o tohle:
+Zakázka malého rozsahu na propojení spisové služby s formuláři, termín podání za tři týdny.
+Jestli to čtu špatně, tím spíš má smysl si zavolat.
+
+Zdroj: https://www.hlidacstatu.cz/
+
+Jak to dělám:
+1. Půl hodiny hovoru na zadání. Zdarma.
+2. Krátké shrnutí toho, co jsem pochopil, ať se to dá opravit dřív, než začnu.
+3. Teprve pak rozsah a cena. Žádné vícepráce bez schválení.
+
+Prvních třicet minut hovoru je zdarma a k ničemu nezavazuje.
+
+David Sak
+dsak.tech</div>
+        </div>
+
+        <div class="konec">
+          <div class="rule bleed"></div>
+          <div class="center mt2">
+            <button class="pill solid" data-akce="kopiruj">Zkopírovat</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bez zadaného protějšku. Není to chyba, je to rozcestí: obrazovka
+           se dá otevřít i z rejstříku, kde nikdo nic nevybral. -->
+      <div data-p="vyber" hidden>
+        <span class="lbl mt3">Komu psát</span>
+        <div class="list" data-p="seznam"></div>
+      </div>
+
+      <div class="prazdno" data-p="prazdno" hidden>
+        <b>Není komu psát</b>
+        Radar zatím nic nenašel a v Clients není karta, ze které by se dalo
+        vyjít. Návrh oslovení potřebuje protějšek, jinak by to byl vzor
+        dopisu, ne první věta konkrétnímu člověku.
+      </div>
+
+    </div>
+
+    <div class="dock" data-slot="outreach">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
+        <span class="hole"></span>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+
+  </div>
+</div></div>
+<p class="slot-cap">Outreach</p>
 </div>
 </div>
 </section>
@@ -4759,8 +5272,8 @@ body.plochy::after { display: none; }
      přístroje do provozu, a proto dělá jen dvě věci: naučí gesto medailonu
      a vezme tři čísla.
      Sazba je povinná, bez ní appka nespočítá ani korunu. Zůstatek na účtu
-     a osobní odběr povinné nejsou, ale bez nich je Výhled po instalaci
-     prázdný, a Výhled je hlavní obrazovka v liště. Prázdné pole se přeskočí
+     a osobní odběr povinné nejsou, ale bez nich nemá Runway po instalaci
+     co ukázat, a Runway je hlavní obrazovka v liště. Prázdné pole se přeskočí
      a doplní se v nastavení, jen se to nesmí stát mlčky.
      Čtvrté pole už by z toho byl formulář. Daňový režim i datum zůstatku
      zůstávají v nastavení: dají se odhadnout z výchozích hodnot, sazba ani
@@ -4814,7 +5327,7 @@ body.plochy::after { display: none; }
         </div>
         <div class="row">
           <span class="k">Podržení</span>
-          <span class="v">Zápis hlasem</span>
+          <span class="v">Capture hlasem</span>
         </div>
         <div class="row">
           <span class="k">Otočení</span>
@@ -4822,7 +5335,7 @@ body.plochy::after { display: none; }
         </div>
         <div class="row">
           <span class="k">Tah od horní hrany</span>
-          <span class="v">Hledání</span>
+          <span class="v">Search</span>
         </div>
       </div>
 
@@ -4990,11 +5503,11 @@ body.plochy::after { display: none; }
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -5005,19 +5518,20 @@ body.plochy::after { display: none; }
 <p class="slot-cap">Data a záloha</p>
 </div>
 <div class="phone-slot">
-<div class="ram"><!-- Nastavení. Páčky leží přímo na panelu, řádky dělí vlasová linka.
+<div class="ram"><!-- Settings, česky nastavení. Páčky leží přímo na panelu, řádky dělí
+     vlasová linka.
      Není tu tlačítko Uložit. Páčka drží polohu sama, tak se ukládá v okamžiku
      přehození a hned se to i projeví. Uložit by znamenalo, že přístroj má
      dvě pravdy, jednu na obrazovce a druhou uvnitř.
      Na desce je jen to, na co sahám často. Peníze a odtok jsou nahoře, protože
-     bez nich Výhled runway nespočítá a zůstatek se přepisuje ručně jednou za
+     bez nich se runway nespočítá a zůstatek se přepisuje ručně jednou za
      čas. Do šuplíku patří to, co se nastaví jednou: přístroj, sazby, moduly
-     a obsazení lišty. Šest páček přístroje leželo dřív na desce a od Výhledu
+     a obsazení lišty. Šest páček přístroje leželo dřív na desce a od Runway
      se tam s penězi nevejdou obojí, a jsou to ony, na které sahám míň.
      Ceník sedí v šuplíku sazeb, ne ve vlastním. Hodinovka a ceny "od" jsou
      odpověď na jednu otázku, tedy co moje práce stojí, a druhá zásuvka by
      přidala řádek na desku, která už je plná. Je to zároveň jediné místo,
-     kde appka ceník zná: bez něj Revize nepozná slevu proti vlastní ceně,
+     kde appka ceník zná: bez něj Audit nepozná slevu proti vlastní ceně,
      protože dvě různé ceny na dvou místech nejsou chyba dat, ale nález.
      Zavřená zásuvka z desky nevystupuje, je to jen rytá linka s úchytem,
      a nese na sobě to hlavní, co je uvnitř.
@@ -5249,7 +5763,7 @@ body.plochy::after { display: none; }
             </div>
           </div>
           <div class="txt dim mt1">Prázdný řádek znamená, že ten typ práce pevnou
-            cenu nemá. Podle ceníku pozná Revize slevu proti vlastní ceně.</div>
+            cenu nemá. Podle ceníku pozná Audit slevu proti vlastní ceně.</div>
         </div>
       </div>
 
@@ -5261,33 +5775,33 @@ body.plochy::after { display: none; }
         <div class="obsah">
           <div class="list tight" data-p="moduly">
             <div class="row packa">
-              <span class="k">Zakázky</span>
+              <span class="k">Jobs</span>
               <button class="lever on" role="switch" aria-checked="true"
-                      data-akce="modul" data-jm="Zakázky" aria-label="Modul Zakázky"></button>
+                      data-akce="modul" data-jm="Jobs" aria-label="Modul Jobs"></button>
             </div>
             <div class="row packa">
-              <span class="k">Výhled</span>
+              <span class="k">Runway</span>
               <button class="lever on" role="switch" aria-checked="true"
-                      data-akce="modul" data-jm="Výhled" aria-label="Modul Výhled"></button>
+                      data-akce="modul" data-jm="Runway" aria-label="Modul Runway"></button>
             </div>
           </div>
           <span class="lbl mt2">Čtyři sloty v liště</span>
           <div class="list tight" data-p="sloty">
             <div class="row" data-akce="slot" data-i="0">
               <span class="k">První zleva</span>
-              <span class="v">Zakázky</span>
+              <span class="v">Jobs</span>
             </div>
             <div class="row" data-akce="slot" data-i="1">
               <span class="k">Druhý</span>
-              <span class="v">Výhled</span>
+              <span class="v">Runway</span>
             </div>
             <div class="row" data-akce="slot" data-i="2">
               <span class="k">Třetí</span>
-              <span class="v">Kasa</span>
+              <span class="v">Cash</span>
             </div>
             <div class="row" data-akce="slot" data-i="3">
               <span class="k">Čtvrtý</span>
-              <span class="v">Zápis</span>
+              <span class="v">Capture</span>
             </div>
           </div>
         </div>
@@ -5309,11 +5823,11 @@ body.plochy::after { display: none; }
     <div class="dock">
       <i class="dock-rule"></i>
       <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Zakázky</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Výhled</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
         <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Kasa</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Zápis</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
       <button class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
@@ -5321,7 +5835,7 @@ body.plochy::after { display: none; }
 
   </div>
 </div></div>
-<p class="slot-cap">Nastavení</p>
+<p class="slot-cap">Settings</p>
 </div>
 </div>
 </section>

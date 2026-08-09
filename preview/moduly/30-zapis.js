@@ -1,10 +1,10 @@
 /* ============================================================
-   Etalon, zápis. Etapa tři z docs/07-dodelani.md.
+   Etalon, zápis, v liště Capture. Etapa tři z docs/07-dodelani.md.
 
    Tři obrazovky a jedna služba:
      zapis                nahrávání, tedy co je vidět, dokud držím medailon
-     hromadka             nezařazené zápisy a potvrzení, kam patří
-     hledani              hledání přes všechno, při psaní
+     hromadka             Inbox, tedy nezařazené zápisy a potvrzení, kam patří
+     hledani              Search, hledání přes všechno, při psaní
      Etalon.zapis.prepis  rozpoznávání řeči v prohlížeči
 
    07-dodelani.md říká, že nejdůležitější funkce není žádný modul, ale
@@ -16,7 +16,7 @@
       a když nedoběhne, zůstane délka. Nikdy se nečeká.
    2. Zařazení je rozhodnutí, ne domněnka. Appka umí hádat, ale hádání
       musí potvrdit prst, proto ťuknutí na položku otevře výběr.
-   3. Hledání nemá tlačítko Hledat. Každý úkon navíc je důvod appku
+   3. Search nemá tlačítko Hledat. Každý úkon navíc je důvod appku
       neotevřít.
 
    Nic se tu nepočítá podruhé. Čísla i návrhy zařazení chodí z data.js,
@@ -117,7 +117,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return (z.cislo + ' ' + (D.jmenoKlienta(z.klient) || z.nazev)).trim();
   }
 
-  /** Obrazovky, které v appce zatím nejsou. Hledání nachází i rozhodnutí
+  /** Obrazovky, které v appce zatím nejsou. Search nachází i rozhodnutí
       a klienty, jejich moduly ale přijdou až v dalších etapách. Odkaz na
       chybějící obrazovku rám tiše odklidí na panel, což vypadá jako chyba
       appky, tak se takový nález radši rovnou označí. */
@@ -322,7 +322,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var novy = D.novyZapis(velke(t), 'hlas');
     D.zmen(function (d) {
       d.zapisy.forEach(function (w) {
-        // Čas nahrávky, ne čas přepisu. Na hromádce se řadí podle toho,
+        // Čas nahrávky, ne čas přepisu. V Inboxu se řadí podle toho,
         // kdy jsem mluvil.
         if (w.id === novy) w.cas = stary.cas;
       });
@@ -331,7 +331,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function napovedaZapisu() {
-    if (!nahravka) return 'Podrž medailon na liště a mluv. Zápis padne na hromádku.';
+    if (!nahravka) return 'Podrž medailon na liště a mluv. Zápis padne do Inboxu.';
     if (nahravka.prepisuje) return 'Pusť a uloží se';
     if (D.db.nastaveni.mikrofon !== true) return 'Pusť a uloží se. Přepis je v nastavení vypnutý.';
     if (!jdePrepis()) return 'Pusť a uloží se. Tenhle prohlížeč přepis neumí.';
@@ -340,7 +340,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function kresliZapis(el) {
     var bezi = !!nahravka;
-    pis(el, 'stav', bezi ? 'Nahrávám' : 'Zápis');
+    pis(el, 'stav', bezi ? 'Nahrávám' : 'Capture');
     // Čas při nahrávání píše rám, tady se jen sráží zpátky na nulu,
     // aby na obrazovce nezůstala viset délka minulé nahrávky.
     // Se slovy je to stejné, a navíc: ve fragmentu je pod vlnou ukázková
@@ -397,11 +397,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // HROMÁDKA
   //
   // Nezařazené zápisy. U každého návrh, kam patří, ale zařadí se až
-  // ťuknutím, protože 07-dodelani.md říká, že jádro hromádky je
+  // ťuknutím, protože 07-dodelani.md říká, že jádro Inboxu je
   // potvrzení zařazení. Zařadit poslepu umí jediné tlačítko dole
   // a to o sobě řekne, co udělalo.
   //
-  // Prázdná hromádka je stav, ne chyba. Je uklizeno a nic víc.
+  // Prázdný Inbox je stav, ne chyba. Je uklizeno a nic víc.
   // ============================================================
 
   function popisNavrhu(w) {
@@ -433,7 +433,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       out.push({ nadpis: esc(stitek(z)), pod: esc(D.FAZE[z.faze]), zakazka: z.id,
                  popis: stitek(z) });
     });
-    out.push({ nadpis: 'Nechat ležet', pod: 'zůstane na hromádce', lezet: true });
+    out.push({ nadpis: 'Nechat ležet', pod: 'zůstane v Inboxu', lezet: true });
     return out;
   }
 
@@ -451,7 +451,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Plocha přejede celou obrazovku, takže si musí nést i to, co se
     // právě zařazuje. Popiskem výběru je proto text zápisu.
     a.vyber(esc(w.text), kamPatri(w), function (v) {
-      if (v.lezet) { rekni('Zůstává na hromádce'); return; }
+      if (v.lezet) { rekni('Zůstává v Inboxu'); return; }
       Z.cvak('cedule');
       // Zařazená položka odjede stranou a teprve pak se zapíše. Kdyby se
       // zapsala dřív, překreslení by řádek zahodilo dřív, než by se hnul.
@@ -464,7 +464,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function potvrdVse() {
     var ceka = D.nezarazene();
-    if (!ceka.length) { rekni('Hromádka je prázdná'); return; }
+    if (!ceka.length) { rekni('Inbox je prázdný'); return; }
     var slepych = ceka.filter(function (w) { return !w.navrh; }).length;
     var n = D.zaradVse();
     Z.cvak('cedule');
@@ -478,15 +478,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function psatRukou() {
     var a = A();
     if (!a) return;
-    a.dialog('Zápis', 'Co si mám zapamatovat', function (text) {
+    a.dialog('Capture', 'Co si mám zapamatovat', function (text) {
       if (!text) return;
       D.novyZapis(text, 'psaní');
       Z.cvak('cedule');
-      rekni('Na hromádce');
+      rekni('V Inboxu');
     });
   }
 
-  /** Otevřený zápis. Z hledání se na hromádku chodí s konkrétním
+  /** Otevřený zápis. Z hledání se do Inboxu chodí s konkrétním
       zápisem, a ten už může být zařazený, takže v seznamu nestojí.
       Ukáže se proto nahoře i s celým přepisem, který se do řádku nevejde. */
   function kresliOtevreny(el) {
@@ -497,7 +497,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'otevrenyText', w.prepis || w.text);
     var z = w.vazba ? D.zakazka(w.vazba) : null;
     var kde = z ? 'Zařazeno k ' + stitek(z)
-                : (w.zarazeno ? 'Zařazeno bez zakázky' : 'Čeká na hromádce');
+                : (w.zarazeno ? 'Zařazeno bez zakázky' : 'Čeká v Inboxu');
     pis(el, 'otevrenyKde', kde + ', ' + odkud(w.zdroj) + ', ' + D.pred(w.cas));
   }
 
@@ -521,7 +521,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         ? ceka.map(polozkaZapisu).join('')
         : prazdno('Je uklizeno', 'Podrž medailon a namluv, co se nesmí ztratit.'));
 
-      // Potvrdit vše nemá co potvrzovat, když je hromádka prázdná.
+      // Potvrdit vše nemá co potvrzovat, když je Inbox prázdný.
       // Psaní rukou zůstává, to je jediná cesta, jak sem něco dostat
       // bez hlasu.
       ukaz(el, 'potvrdit', ceka.length > 0);

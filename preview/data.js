@@ -20,9 +20,10 @@ window.Etalon = window.Etalon || {};
 
   var KLIC = 'etalon-data';
   // Verze 2 přidala odložené nálezy Revize a ceník v nastavení.
+  // Verze 3 přidala db.radar, tedy moje rozhodnutí o nálezech Lovce.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
-  var VERZE = 2;
+  var VERZE = 3;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -442,6 +443,11 @@ window.Etalon = window.Etalon || {};
       // a částka při odložení, protože nález se smí vrátit dřív než za
       // devadesát dní jedině tehdy, když mezitím vyrostl.
       odlozeneNalezy: {},
+      // Radar. Nálezy Lovce se neukládají, ty jsou cizí a bydlí v paměti
+      // (window.Etalon.zvenku). Tady je jen moje rozhodnutí o nich:
+      // co jsem přijal a co schoval, klíč je id nálezu. Kopie cizího
+      // souboru v telefonu by stárla a nikdo by ji neopravil.
+      radar: { prijate: {}, schovane: {} },
       nastaveni: {
         sazba: 1200,
         cenik: cenikOd(),
@@ -568,8 +574,31 @@ window.Etalon = window.Etalon || {};
       x.nastaveni = x.nastaveni || {};
       x.nastaveni.cenik = x.nastaveni.cenik || cenikOd();
       return x;
+    },
+
+    // 3: Radar. Jedno nové pole a v něm dvě přihrádky, nic víc. Nálezy
+    // se neukládají, ukládá se rozhodnutí o nich, takže tenhle krok
+    // nemá co převádět, jen co založit.
+    //
+    // Klienti se nepředělávají. Kdo v datech už je, ten je z ruky a pole
+    // zdroj u něj chybí. Chybějící zdroj znamená "ne z Radaru", a to je
+    // přesně to, co o něm vím. Dopsat ho všem by bylo tvrzení navíc,
+    // a v migraci se netvrdí nic, co v datech nebylo.
+    3: function (x) {
+      x.radar = objekt(x.radar);
+      x.radar.prijate = objekt(x.radar.prijate);
+      x.radar.schovane = objekt(x.radar.schovane);
+      return x;
     }
   };
+
+  /** Objekt, nebo nový prázdný. Do migrace přiletí i data z ruky, tedy
+      ze zálohy nebo z rozbitého zápisu, a tam může být na místě objektu
+      pole, řetězec i null. Obvyklé "x || {}" by pole propustilo dál
+      a rozbilo by se to až o půl roku později u někoho v telefonu. */
+  function objekt(x) {
+    return (x && typeof x === 'object' && !Array.isArray(x)) ? x : {};
+  }
 
   function migruj(x) {
     if (!x || !x.zakazky) return null;
@@ -669,34 +698,39 @@ window.Etalon = window.Etalon || {};
   // hranaté, jinak by vedle nich vypadaly menší.
   // ============================================================
 
+  // Zobrazovaná jména jsou anglická podle mapy v docs/11-pojmenovani.md.
+  // Vnitřní jméno pohledu (kam) zůstává české, protože na něm visí adresy,
+  // jména souborů a historie. Přejmenovat displej je bezpečné, přejmenovat
+  // identifikátory znamená rozbít odkazy bez užitku pro člověka.
   var MODULY = [
-    { jm: 'Zakázky', kam: 'zakazky',
+    { jm: 'Jobs', kam: 'zakazky',
       ico: '<path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/>' },
-    // Výhled sedí v liště na místě, kde býval Čas. Důvod je v
+    // Runway sedí v liště na místě, kde býval Čas. Důvod je v
     // 08-cim-nahradit-cas.md: výkyvy příjmů jsou hlavní bolest,
     // odpracované hodiny jsou podklad, ne otázka, na kterou se denně kouká.
-    { jm: 'Výhled', kam: 'vyhled',
+    // Jméno je rovnou to číslo, na které se člověk na obrazovce dívá.
+    { jm: 'Runway', kam: 'vyhled',
       ico: '<path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/>' },
-    { jm: 'Kasa', kam: 'kasa',
+    { jm: 'Cash', kam: 'kasa',
       ico: '<path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/>' },
-    { jm: 'Zápis', kam: 'hromadka',
+    { jm: 'Capture', kam: 'hromadka',
       ico: '<path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/>' },
-    { jm: 'Kartotéka', kam: 'klienti',
+    { jm: 'Clients', kam: 'klienti',
       ico: '<path d="M3.5 10.5h17v10h-17z"/><path d="M3.5 10.5l2.5-4h12l2.5 4"/><path d="M9.5 14h5"/>' },
-    { jm: 'Nabídky', kam: 'nabidky',
+    { jm: 'Proposals', kam: 'nabidky',
       ico: '<path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>' },
-    { jm: 'Sliby', kam: 'sliby',
+    { jm: 'Promises', kam: 'sliby',
       ico: '<path d="M5.5 3.5h13v17l-6.5-3.5-6.5 3.5z"/><path d="M9 10l2.5 2.5 4-4"/>' },
-    // Termíny jsou povinnosti s datem a dozorem, ze kterých plyne
+    // Deadlines jsou povinnosti s datem a dozorem, ze kterých plyne
     // nabídka školení nebo auditu. Není to feed, je to tabulka.
-    { jm: 'Termíny', kam: 'terminy',
+    { jm: 'Deadlines', kam: 'terminy',
       ico: '<path d="M3.5 6.5h17v14h-17z"/><path d="M3.5 11h17"/><path d="M8 3.5v4M16 3.5v4"/><path d="M7.5 15h3"/>' },
     // Zbytek modulu Čas. Stopky, kategorie a Live Activity jsou pryč,
     // zůstal výkaz s ručním zápisem, protože na hodinách visí skutečná
     // hodinová sazba, podklad k faktuře a odhad z minulosti v Sazebníku.
-    { jm: 'Výkaz', kam: 'vykaz',
+    { jm: 'Timesheet', kam: 'vykaz',
       ico: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5h4"/>' },
-    { jm: 'Nastavení', kam: 'nastaveni',
+    { jm: 'Settings', kam: 'nastaveni',
       ico: '<path d="M3.5 8h6M14.5 8h6M3.5 16h4M12.5 16h8"/><circle cx="12" cy="8" r="2.5"/><circle cx="10" cy="16" r="2.5"/>' }
   ];
 
@@ -1009,7 +1043,7 @@ window.Etalon = window.Etalon || {};
     return out;
   }
 
-  /** Dnešek na Panelu. Sliby na dnešek a co čeká na hromádce. */
+  /** Dnešek na Panelu. Sliby na dnešek a co čeká v Inboxu. */
   function dnesek() {
     var out = [];
     db.sliby.forEach(function (s) {
@@ -1024,7 +1058,9 @@ window.Etalon = window.Etalon || {};
     return db.zapisy.filter(function (z) { return !z.zarazeno; });
   }
 
-  /** Hledání přes všechno. Zakázky, klienti, zápisy, rozhodnutí, nabídky. */
+  /** Hledání přes všechno. Skupina nálezů se jmenuje po sekci, do které
+      řádek vede, aby bylo z nadpisu vidět, kam ťuknutí povede. Rozhodnutí
+      vlastní sekci nemají, tak zůstávají česky. */
   function hledej(dotaz) {
     var q = (dotaz || '').trim().toLowerCase();
     if (!q) return [];
@@ -1032,7 +1068,7 @@ window.Etalon = window.Etalon || {};
     var out = [];
     db.zakazky.forEach(function (z) {
       if (sedi(z.nazev) || sedi(jmenoKlienta(z.klient)) || sedi(z.cislo) || sedi(z.typ)) {
-        out.push({ skupina: 'Zakázky', nadpis: z.cislo + ' ' + jmenoKlienta(z.klient),
+        out.push({ skupina: 'Jobs', nadpis: z.cislo + ' ' + jmenoKlienta(z.klient),
                    pod: popisZakazky(z), strana: z.cenaTyp === 'pevná' ? cislo(z.cena) : '',
                    kam: 'zakazka', id: z.id });
       }
@@ -1044,14 +1080,14 @@ window.Etalon = window.Etalon || {};
           var z = c.zakazka ? zakazka(c.zakazka) : null;
           return (z && z.klient === k.id) ? a + c.minuty : a;
         }, 0);
-        out.push({ skupina: 'Klienti', nadpis: k.jmeno,
+        out.push({ skupina: 'Clients', nadpis: k.jmeno,
                    pod: pocet + (pocet === 1 ? ' zakázka, ' : ' zakázky, ') + hodiny(m) + ' hodiny',
                    kam: 'klient', id: k.id });
       }
     });
     db.zapisy.forEach(function (w) {
       if (sedi(w.text) || sedi(w.prepis)) {
-        out.push({ skupina: 'Zápisy', nadpis: w.text,
+        out.push({ skupina: 'Capture', nadpis: w.text,
                    pod: 'z ' + w.zdroj + ', ' + pred(w.cas),
                    kam: 'hromadka', id: w.id });
       }
@@ -1064,7 +1100,7 @@ window.Etalon = window.Etalon || {};
     });
     db.nabidky.forEach(function (n) {
       if (sedi(jmenoKlienta(n.klient)) || sedi(n.stav)) {
-        out.push({ skupina: 'Nabídky', nadpis: jmenoKlienta(n.klient),
+        out.push({ skupina: 'Proposals', nadpis: jmenoKlienta(n.klient),
                    pod: n.stav + ', ' + cislo(n.cena) + ' Kč',
                    kam: 'nabidky', id: n.id });
       }
@@ -1236,14 +1272,18 @@ window.Etalon = window.Etalon || {};
       týdnů a díru hned v prvním měsíci, což je vymyšlený údaj. Proto
       runway, datum i díra zůstanou null a maZustatek řekne proč.
       Měsíce se vracejí i tak: příjem, odtok a to, kdy příjem odtok
-      nepokryje, jsou známé i bez stavu účtu. */
-  function vyhled() {
+      nepokryje, jsou známé i bez stavu účtu.
+
+      Tělo simulace stojí zvlášť, protože ho volá i scenar() nad
+      upravenou pipeline. Kdyby si scénáře počítaly runway vlastním
+      vzorcem, měly by dvě obrazovky nad týmiž daty každá jiné číslo,
+      a to je horší, než kdyby scénáře nebyly. Kdo mění pravidlo, mění
+      ho tady, a mění ho tím oběma naráz. */
+  function simulace(p, o, zustatek0) {
     var d0 = dnes();
-    var o = odtok();
-    var p = pipeline();
     var mesice = [];
-    var maZustatek = !!db.nastaveni.zustatek;
-    var zustatek = db.nastaveni.zustatek || 0;
+    var maZustatek = !!zustatek0;
+    var zustatek = zustatek0 || 0;
     var runway = null;
     var prvniDira = null;
     var prusecik = null;
@@ -1292,17 +1332,32 @@ window.Etalon = window.Etalon || {};
     var tydnu = dnu === null ? null : Math.round(dnu / 7);
     return {
       mesice: mesice,
-      odtok: o,
       runwayMesicu: runway,
       runwayDnu: dnu,
       runwayTydnu: tydnu,
       doKdy: prusecik,
       prvniDira: prvniDira,
+      maZustatek: maZustatek
+    };
+  }
+
+  function vyhled() {
+    var o = odtok();
+    var p = pipeline();
+    var s = simulace(p, o, db.nastaveni.zustatek);
+    return {
+      mesice: s.mesice,
+      odtok: o,
+      runwayMesicu: s.runwayMesicu,
+      runwayDnu: s.runwayDnu,
+      runwayTydnu: s.runwayTydnu,
+      doKdy: s.doKdy,
+      prvniDira: s.prvniDira,
       jisteCelkem: p.reduce(function (a, x) { return x.jiste ? a + x.castka : a; }, 0),
       vazeneCelkem: p.reduce(function (a, x) { return x.jiste ? a : a + x.vazene; }, 0),
       pipeline: p,
       dobaDoZaplaceni: dobaDoZaplaceni(),
-      maZustatek: !!db.nastaveni.zustatek
+      maZustatek: s.maZustatek
     };
   }
 
@@ -1333,6 +1388,270 @@ window.Etalon = window.Etalon || {};
   /** Zakázky v péči bez paušálu. Nejlevnější příležitost, kterou appka zná. */
   function peceBezPausalu() {
     return db.zakazky.filter(function (z) { return z.faze === 7 && !z.pausal; });
+  }
+
+  // ============================================================
+  // SCÉNÁŘE
+  //
+  // Otázka "co to udělá s runwayí, když ...". Odpověď je runway před
+  // a po. Nic se přitom neukládá: scénář je myšlenka, ne rozhodnutí,
+  // a myšlenka nemá co dělat v datech.
+  //
+  // Počítá se simulace() nad upravenou kopií pipeline, tedy stejným
+  // strojem jako Runway. Proto se odpovědi nemůžou rozejít ani po pěti
+  // změnách pravidel, které si nikdo nepamatuje.
+  //
+  // Co se do čísla nevejde, drží varovani. Zakázka, která se do týdne
+  // nevejde, zdražení u klienta, se kterým dělám roky, a paušál, který
+  // zatím nikdo nepodepsal: runway o nich mlčí, a mlčení je tady lež,
+  // protože se člověk rozhoduje podle toho čísla.
+  // ============================================================
+
+  /** Nová zakázka ze scénáře se rozloží na čtyři týdny. Je to plánovací
+      jednotka, ne měření: appka neví, do kdy to klient chce. Ze stejného
+      čísla plyne i termín, od kterého se počítá platba, takže obě půlky
+      odpovědi, tedy kapacita i datum, stojí na jednom předpokladu.
+      Dva různé předpoklady by se dřív nebo později rozešly. */
+  var SCENAR_TYDNU = 4;
+
+  /** Kolik hodin týdně teď opravdu padne na práci. Průměr ze čtyř
+      uzavřených týdnů. Tenhle týden se do něj nepočítá, protože ještě
+      neskončil a v pondělí ráno by z něj vyšla skoro nula. */
+  function tydenniZatez() {
+    var po = pondeli(dnes());
+    var m = 0;
+    for (var i = 1; i <= 4; i++) m += minutyTydne(posun(po, -7 * i));
+    return m / 4 / 60;
+  }
+
+  function kopiePolozky(x) {
+    var out = {};
+    Object.keys(x).forEach(function (k) { out[k] = x[k]; });
+    return out;
+  }
+
+  /** Datum ze scénáře. Dovnitř smí den jako řetězec i jako Date, protože
+      obrazovka drží jedno a výpočty druhé. Do minulosti se nechodí:
+      zakázka, kterou teprve vezmu, začíná dneska nebo později. */
+  function odKdyScenare(x) {
+    if (!x) return dnes();
+    var d = typeof x === 'string' ? zDne(x) : x;
+    if (!d || isNaN(d.getTime())) return dnes();
+    return d < dnes() ? dnes() : d;
+  }
+
+  /** Klient ze scénáře. Obrazovka pošle id, člověk jméno a modul rovnou
+      kartu, a všechny tři cesty musí najít totéž. Vrací se jen karta,
+      která v datech opravdu je, jinak null: scénář nesmí počítat ztrátu
+      klienta, o kterém appka nic neví, protože by mlčky vyšla nula. */
+  function klientPodle(co) {
+    if (!co) return null;
+    var kdo = typeof co === 'object' ? (co.id || co.jmeno || '') : co;
+    var k = klient(kdo);
+    if (k) return k;
+    var q = String(kdo).trim().toLowerCase();
+    if (!q) return null;
+    return db.klienti.filter(function (x) {
+      return String(x.jmeno).toLowerCase() === q;
+    })[0] || null;
+  }
+
+  /** Id zakázek jednoho klienta. Paušál se v pipeline rozpadá na dvanáct
+      měsíčních plateb s id ve tvaru "z019-3", proto se porovnává i to,
+      co je před spojovníkem. */
+  function zakazkyKlienta(k) {
+    var m = {};
+    db.zakazky.forEach(function (z) { if (z.klient === k.id) m[z.id] = true; });
+    return m;
+  }
+
+  /** Klienti, kterých se zdražení opravdu dotkne a nejsou to noví lidé.
+      Hledá se mezi zakázkami před zálohou, protože přesně těm zdražení
+      hýbe cenou. Vyjmenovat všechny klienty by bylo pohodlnější a bylo
+      by to k ničemu: varování, které svítí u každého, se přestane číst.
+
+      Dlouhá historie je dvě doplacené zakázky, nebo rok od první stopy.
+      Obojí znamená vztah, který se zdražením dá rozbít, a to je právě to,
+      co v runwayi vidět není. */
+  function dotceniZdrazenim() {
+    var kdo = {};
+    db.zakazky.forEach(function (z) {
+      if (z.faze >= 3 || Math.max(0, z.cena - vystaveno(z.id)) <= 0) return;
+      kdo[z.klient] = true;
+    });
+    return db.klienti.filter(function (k) {
+      if (!kdo[k.id]) return false;
+      var doplacene = db.zakazky.filter(function (z) {
+        return z.klient === k.id && z.faze >= 6;
+      }).length;
+      return doplacene >= 2 || (k.prvni && stariDnu(k.prvni) >= 365);
+    });
+  }
+
+  function varuj(seznam, druh, text) { seznam.push({ druh: druh, text: text }); }
+
+  /** Scénář. Vezme seznam změn a vrátí runway před a po, aniž by cokoli
+      uložil. Změna je { co: ... } a umí pět druhů:
+
+        { co: 'zakazka', cena, hodin, odKdy }   vezmu zakázku
+        { co: 'sazba', procent }                zdražím
+        { co: 'ztrataKlienta', klient }         ztratím klienta
+        { co: 'pausal', castka }                sjednám paušál
+        { co: 'volno', tydnu }                  vezmu si volno
+
+      Prázdný seznam musí vrátit přesně to, co vrací vyhled(). Je to
+      zkouška celého modulu: když se to rozejde, počítá se dvakrát
+      totéž dvěma cestami a jedna z nich lže. */
+  function scenar(zmeny) {
+    var seznam = Array.isArray(zmeny) ? zmeny : (zmeny ? [zmeny] : []);
+    var o = odtok();
+    var zaklad = pipeline();
+    var upravena = zaklad.map(kopiePolozky);
+    var varovani = [];
+    var hodinTyden = tydenniZatez();
+    var zakazekNavic = 0;
+    var tydnuVolna = 0;
+
+    seznam.forEach(function (z) {
+      if (!z || !z.co) return;
+
+      // Vezmu zakázku. Je sjednaná, tedy jistá, ne vážená fází: kdo si
+      // scénář kreslí, ptá se "co když ji vezmu", ne "co když se ozvou".
+      if (z.co === 'zakazka') {
+        var cena = Math.max(0, Math.round(z.cena || 0));
+        var konec = posun(odKdyScenare(z.odKdy), SCENAR_TYDNU * 7);
+        zakazekNavic++;
+        upravena.push({
+          druh: 'zakazka', id: 'scenar-z' + zakazekNavic,
+          nazev: 'Zakázka ze scénáře', klient: '',
+          castka: cena, vaha: 1, vazene: cena,
+          kdy: ocekavanaPlatba({ termin: den(konec) }), jiste: true
+        });
+        hodinTyden += Math.max(0, z.hodin || 0) / SCENAR_TYDNU;
+        return;
+      }
+
+      // Zdražím. Do podepsané ceny se zdražení nepropíše, ta platí dál,
+      // takže se hýbe jen tím, co ještě není prodané, tedy poptávkami,
+      // hovory a nabídkami. Násobit i rozdělanou stavbou by vyrobilo
+      // peníze, na které nemám papír.
+      if (z.co === 'sazba') {
+        var k = 1 + (z.procent || 0) / 100;
+        upravena.forEach(function (x) {
+          if (x.druh !== 'zakazka' || x.jiste) return;
+          x.castka = Math.round(x.castka * k);
+          x.vazene = Math.round(x.vazene * k);
+        });
+        var dlouzi = dotceniZdrazenim();
+        if (dlouzi.length) {
+          varuj(varovani, 'historie', 'Zdražení se dotkne i klientů, se kterými dělám dlouho: ' +
+            dlouzi.map(function (x) { return x.jmeno; }).join(', ') +
+            '. Runway spočítá peníze, ne to, že jeden z nich odejde.');
+        }
+        return;
+      }
+
+      // Ztratím klienta. Vystavené faktury zůstávají: za odvedenou práci
+      // se platí, i když klient odejde. Mizí budoucí práce a paušál,
+      // tedy to, co by teprve přišlo.
+      if (z.co === 'ztrataKlienta') {
+        var kl = klientPodle(z.klient);
+        if (!kl) {
+          varuj(varovani, 'neznamy', 'Klienta ze scénáře neznám, do čísla se nepromítl.');
+          return;
+        }
+        var moje = zakazkyKlienta(kl);
+        upravena = upravena.filter(function (x) {
+          if (x.druh === 'faktura') return true;
+          var koren = String(x.id).split('-')[0];
+          return !moje[x.id] && !moje[koren];
+        });
+        return;
+      }
+
+      // Sjednám paušál. Dvanáct měsíčních plateb po třiceti dnech, tedy
+      // přesně tak, jak paušál z péče skládá pipeline(). Kdyby se to tady
+      // počítalo po kalendářních měsících, vyšel by nad týmiž penězi jiný
+      // graf než na Runway.
+      if (z.co === 'pausal') {
+        var castka = Math.max(0, Math.round(z.castka || 0));
+        if (!castka) return;
+        for (var m = 1; m <= 12; m++) {
+          upravena.push({
+            druh: 'pausal', id: 'scenar-pausal-' + m, nazev: 'Paušál ze scénáře',
+            klient: '', castka: castka, vaha: 1, vazene: castka,
+            kdy: posun(dnes(), m * 30), jiste: true
+          });
+        }
+        varuj(varovani, 'smlouva', 'Paušál se do runway počítá jako jistý příjem. ' +
+          'Dokud není podepsaný, je to slib, a slib se dá vypovědět mailem.');
+        return;
+      }
+
+      // Vezmu si volno. Posunou se jen zakázky: vystavená faktura se
+      // zaplatí, ať jsem kdekoli, a paušál běží ze smlouvy, ne z hodin.
+      // Odtok se nezastaví, a to je celý smysl toho scénáře.
+      if (z.co === 'volno') {
+        var dnuVolna = Math.max(0, Math.round((z.tydnu || 0) * 7));
+        tydnuVolna += Math.max(0, z.tydnu || 0);
+        upravena.forEach(function (x) {
+          if (x.druh !== 'zakazka') return;
+          x.kdy = posun(x.kdy, dnuVolna);
+        });
+        return;
+      }
+
+      varuj(varovani, 'neznama', 'Změnu "' + z.co + '" neumím, do čísla se nepromítla.');
+    });
+
+    if (zakazekNavic && hodinTyden > db.nastaveni.tydenniStrop) {
+      varuj(varovani, 'kapacita', 'Vychází ' + hodiny(hodinTyden * 60) +
+        ' hodiny týdně proti stropu ' + db.nastaveni.tydenniStrop +
+        ' h. Do týdne se to nevejde, takže se posune buď termín, nebo víkend.');
+    }
+
+    upravena.sort(function (a, b) { return a.kdy - b.kdy; });
+    var pred = simulace(zaklad, o, db.nastaveni.zustatek);
+    var po = simulace(upravena, o, db.nastaveni.zustatek);
+
+    // Dopad se počítá na obzoru simulace, tedy za dvanáct měsíců, protože
+    // přesně tam kouká runway. Posunutá platba se v něm projeví jedině
+    // tehdy, když za obzor opravdu vyklouzne. Co se do roka vejde, to se
+    // vejde, a tvrdit u toho ztrátu by byl vymyšlený údaj.
+    function prijem(s) {
+      return s.mesice.reduce(function (a, x) { return a + x.prijem; }, 0);
+    }
+
+    // Null znamená, že aspoň jedna z těch dvou runwayí je za obzorem.
+    // Odečíst od "přes rok" cokoli by vyrobilo číslo, které nic neváží.
+    var rozdil = (pred.runwayTydnu === null || po.runwayTydnu === null)
+      ? null : po.runwayTydnu - pred.runwayTydnu;
+    var dopad = Math.round(prijem(po) - prijem(pred));
+
+    // Volno, které se v číslech neprojevilo, je nejnebezpečnější odpověď
+    // celého modulu: vypadá jako povolení. Posunuté platby se totiž
+    // můžou celé vejít před den, kdy účet protíná nulu, a pak se nestane
+    // nic. Co za tu dobu nepřijde, tedy práce, kterou neseženu, protože
+    // nejsem u telefonu, v datech není a odečíst se nedá.
+    if (tydnuVolna && !rozdil && !dopad) {
+      varuj(varovani, 'volno', 'Volno se v runwayi neprojevilo, posunuté platby zůstaly ' +
+        'před dnem, kdy účet protíná nulu. Práce, která by za tu dobu přišla, ' +
+        'v datech není, takže ji číslo neumí odečíst.');
+    }
+
+    return {
+      pred: { tydnu: pred.runwayTydnu, datum: pred.doKdy },
+      po: { tydnu: po.runwayTydnu, datum: po.doKdy },
+      rozdilTydnu: rozdil,
+      dopadKc: dopad,
+      hodinTyden: Math.round(hodinTyden * 10) / 10,
+      varovani: varovani,
+      // Bez zůstatku na účtu runway neexistuje, ale dopad v korunách
+      // a kapacita ano. Vrací se proto, co se spočítat dá, a duvod řekne,
+      // co chybí. Vymyslet zbytek by bylo horší než nevrátit nic.
+      duvod: pred.maZustatek ? ''
+        : 'Bez zůstatku na účtu se runway nepočítá. Dopad v korunách platí i tak.'
+    };
   }
 
   // ============================================================
@@ -2209,6 +2528,305 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // RADAR
+  //
+  // Nálezy Lovce, tedy příležitosti zvenku. Jediné místo, kam do appky
+  // tečou cizí data, a tok je jednosměrný dovnitř (docs/09-agent.md).
+  //
+  // Nálezy samotné se neukládají. Bydlí v paměti ve window.Etalon.zvenku,
+  // kam je z /nalezy.json donese app.js, a odtud se ztratí zavřením
+  // appky. Ukládá se jedině moje rozhodnutí o nich, tedy co jsem přijal
+  // a co schoval. Uložený nález by byl kopie cizího souboru, která
+  // stárne a nikdo ji neopraví, a appka by pak ukazovala poptávku, která
+  // je půl roku po lhůtě.
+  //
+  // Radar nikdy nezvoní. Notifikace jsou tři a nález mezi ně nepatří.
+  // Slib, který přijetím vznikne, zvonit smí, ale to už je můj slib,
+  // ne cizí nález.
+  // ============================================================
+
+  /** Přihrádky Radaru. Migrace je zakládá, tohle je pojistka pro data,
+      která přišla jinudy než přes ni, třeba z ruky nebo z rozbitého
+      zápisu. Čtení nesmí spadnout na tom, že pole chybí. */
+  function radar() {
+    db.radar = objekt(db.radar);
+    db.radar.prijate = objekt(db.radar.prijate);
+    db.radar.schovane = objekt(db.radar.schovane);
+    return db.radar;
+  }
+
+  /** Nálezy zvenku, vždycky pole. app.js se načítá až za data.js a na
+      obrazovkách zkoušených nasucho nemusí být vůbec, takže se na jeho
+      přítomnost nesmí spoléhat. Prázdno je stav, ne chyba. */
+  function nalezyZvenku() {
+    var z = window.Etalon && window.Etalon.zvenku;
+    if (!z || typeof z.nalezy !== 'function') return [];
+    try { return z.nalezy() || []; } catch (e) { return []; }
+  }
+
+  function kdyZvenku() {
+    var z = window.Etalon && window.Etalon.zvenku;
+    if (!z || typeof z.kdy !== 'function') return '';
+    try { return z.kdy() || ''; } catch (e) { return ''; }
+  }
+
+  function slibPodle(id) {
+    return db.sliby.filter(function (s) { return s.id === id; })[0] || null;
+  }
+
+  /** Jméno firmy z nálezu. Samostatné pole pro firmu v souboru není,
+      schema.json nese nadpis a větu, takže se bere nadpis. Přejmenovat
+      kartu je práce na dvě vteřiny, kdežto jméno vyrobené hádáním
+      z věty by se opravovalo hůř, než se čte.
+
+      Strop je šedesát znaků, stejný jako u jména psaného rukou v Clients.
+      Dvě různá čísla na tutéž věc by znamenala, že se karta z Radaru
+      chová jinak než karta z ruky. */
+  function firmaZNalezu(n) {
+    var jm = String((n && (n.firma || n.nadpis)) || '').trim();
+    return jm.slice(0, 60) || 'Nález bez názvu';
+  }
+
+  /** Přijetí nálezu. Z příležitosti se udělá práce: karta klienta, aby
+      bylo kam psát, a slib, aby to nezapadlo. Obojí v jedné změně, tedy
+      jeden zápis a jedno překreslení.
+
+      Idempotentní přes n.id. Druhé ťuknutí na tentýž nález vrátí to,
+      co vzniklo poprvé. Nález se přitom neukládá, ukládá se jen to,
+      že jsem ho přijal a co z něj vzniklo. */
+  function prijmiNalez(n) {
+    if (!n || !n.id) return null;
+    var r = radar();
+    var uz = r.prijate[n.id];
+    if (uz) {
+      // Když si mezitím někdo kartu nebo slib smazal, nic se nezakládá
+      // podruhé. Smazání je taky rozhodnutí a vzkřísit ho ťuknutím
+      // do Radaru by bylo horší než vrátit prázdno.
+      return { klient: klient(uz.klient), slib: slibPodle(uz.slib), nove: false };
+    }
+
+    // Nadpis se stříhá stejně jako jméno karty: slib je řádek v seznamu,
+    // ne odstavec, a nález smí přinést dvě stě dvacet znaků.
+    var nadpis = String(n.nadpis || '').trim().slice(0, 60) || firmaZNalezu(n);
+    // Lhůta ze souboru, jinak týden. Do minulosti se termín neposílá:
+    // slib splatný včera je nesplnitelný v okamžiku, kdy vznikne.
+    var termin = (n['do'] && zDne(n['do']) >= dnes()) ? n['do'] : den(posun(dnes(), 7));
+
+    return zmen(function (d) {
+      var idK = novaId('k');
+      var idS = novaId('s');
+      d.klienti.push({
+        id: idK,
+        jmeno: firmaZNalezu(n),
+        ico: '',
+        // Kontakt zůstává prázdný schválně. Nález nese jen firmu, problém
+        // a URL, nikdy jméno ani adresu konkrétního člověka, viz právní
+        // rámec v docs/09-agent.md. Co se do appky nedostane, to z ní
+        // taky nemůže vypadnout.
+        kontakt: '',
+        odkud: 'radar',
+        mesto: '',
+        poznamka: String(n.veta || ''),
+        prvni: den(dnes()),
+        // odkud je popisek na kartě, který kreslí Clients, a uživatel si
+        // ho smí přepsat na cokoli. zdroj je pole pro výpočet a nepřepisuje
+        // se. Vypadá to jako totéž dvakrát, ale na tom, jestli se smí
+        // nabídnout e-mail, nesmí viset text z ručně psaného pole.
+        zdroj: 'radar',
+        stav: 'lead',
+        // URL zdroje se ukládá ke každému nálezu, který přijmu. Žádá to
+        // právní rámec a je to jediná stopa, podle které se za měsíc pozná,
+        // odkud se ta firma vzala.
+        zdrojUrl: String(n.url || '')
+      });
+      d.sliby.push({
+        id: idS,
+        text: 'Odpovědět: ' + nadpis,
+        komu: idK,
+        termin: termin,
+        splneno: false
+      });
+      d.radar = objekt(d.radar);
+      d.radar.prijate = objekt(d.radar.prijate);
+      d.radar.schovane = objekt(d.radar.schovane);
+      d.radar.prijate[n.id] = { kdy: den(dnes()), klient: idK, slib: idS };
+      return {
+        klient: d.klienti[d.klienti.length - 1],
+        slib: d.sliby[d.sliby.length - 1],
+        nove: true
+      };
+    });
+  }
+
+  /** Schová nález. Trvale: schované id přežije přepočet i nový soubor
+      venku, protože se drží rozhodnutí, ne nález. Klíčů pomalu přibývá
+      a nikdy neubývá, ale je to pár desítek bajtů na nález a nálezů
+      chodí pět týdně, takže je to levnější než hlídat, které id ještě
+      v souboru je. */
+  function odmitniNalez(id) {
+    if (!id) return false;
+    zmen(function (d) {
+      d.radar = objekt(d.radar);
+      d.radar.prijate = objekt(d.radar.prijate);
+      d.radar.schovane = objekt(d.radar.schovane);
+      d.radar.schovane[id] = den(dnes());
+    });
+    return true;
+  }
+
+  /** Stav Radaru pro obrazovku. Nálezy zvenku bez schovaných, u každého
+      to, jestli je přijatý, a kdy naposledy Lovec venku běžel.
+
+      Prázdný seznam není chyba a nemá vlastní hlášku: bez sítě, bez
+      souboru a bez nálezů vypadá obrazovka stejně, protože ve všech
+      třech případech platí totéž, tedy že teď není na co koukat. */
+  function radarStav() {
+    var r = radar();
+    var kdy = kdyZvenku();
+    var seznam = [];
+    var schovanych = 0;
+    var prijatych = 0;
+    nalezyZvenku().forEach(function (n) {
+      if (r.schovane[n.id]) { schovanych++; return; }
+      var p = r.prijate[n.id];
+      var x = kopiePolozky(n);
+      x.prijato = !!p;
+      x.klient = p ? p.klient : null;
+      x.slib = p ? p.slib : null;
+      if (x.prijato) prijatych++;
+      seznam.push(x);
+    });
+    return {
+      nalezy: seznam,
+      kdy: kdy,
+      stariDnu: kdy ? stariDnu(kdy) : null,
+      pocet: seznam.length,
+      prijatych: prijatych,
+      schovanych: schovanych
+    };
+  }
+
+  // ============================================================
+  // OUTREACH
+  //
+  // Kontext prvního oslovení. Text z něj skládají šablony v sablony.js,
+  // tady se jen sebere, co appka o protějšku ví, a rozhodne se jediná
+  // věc, na které záleží: jestli je kontakt studený, nebo teplý.
+  // ============================================================
+
+  /** Typ práce z textu nálezu. Klíčová slova, ne model: appka nesmí na
+      síť a hádání podle slov je aspoň přečitatelné, když se splete.
+      Pořadí rozhoduje, první shoda vyhrává. */
+  var TYP_SLOVA = [
+    ['Agent', /(agent|chatbot|umělá inteligence|\bai\b)/],
+    ['Automatizace', /(automatizac|propojen|napojen|integrac|import|export|spisov)/],
+    ['Web', /(web|e-?shop|stránk|rezervac|prezentac)/],
+    ['Reklamy', /(reklam|kampaň|ppc|inzerc)/],
+    ['Školení', /(školen|kurz|gramotnost|workshop)/],
+    ['Audit', /(audit|posouzen|analýz)/]
+  ];
+
+  /** Jak se to jmenuje v mé řeči. Bez ceny schválně: první oslovení
+      končí nabídkou hovoru, ne cenou, a cena patří do nabídky, kde je
+      pod ní rozsah. Zapéct ji sem znamená, že ji šablona nedostane pryč. */
+  var SLUZBA = {
+    'Web': 'web na míru',
+    'Automatizace': 'automatizace procesů',
+    'Agent': 'AI agent na míru',
+    'Audit': 'technický audit',
+    'Školení': 'školení pro tým',
+    'Reklamy': 'správa reklam'
+  };
+
+  function typZTextu(text) {
+    var t = String(text || '').toLowerCase();
+    for (var i = 0; i < TYP_SLOVA.length; i++) {
+      if (TYP_SLOVA[i][1].test(t)) return TYP_SLOVA[i][0];
+    }
+    return '';
+  }
+
+  function sluzbaKTypu(typ) { return SLUZBA[typ] || 'konzultace'; }
+
+  /** Odkud přišel klient, který se ozval sám. Hodnoty píše Clients
+      a smí se do nich psát rukou, proto se hledají slova, ne shoda. */
+  var PRICHOZI = /(formulář|poptáv|doporučen|osobně|ozval)/;
+
+  /** PRÁVNĚ NOSNÉ POLE, ne kosmetika.
+
+      Podle paragrafu 7 odst. 2 zákona 480/2004 Sb. je nevyžádané obchodní
+      sdělení e-mailem protiprávní i vůči firmě, pokuta až 10 000 000 Kč
+      a důkazní břemeno nese odesílatel (docs/09-agent.md). Studenému
+      kontaktu proto Outreach nabídne jen kontaktní formulář, LinkedIn
+      a telefonní osnovu, teplému navíc e-mail. Kdyby se to rozhodovalo
+      až v šabloně nebo očima na obrazovce, rozhodovalo by se to pokaždé
+      znovu a jednou by to dopadlo špatně. Takhle je to jedno pole
+      a jedno místo, kde se to dá přečíst.
+
+      Teplý je ten, s kým už mám obchodní vztah, tedy zakázku nebo
+      nabídku, a ten, kdo se ozval sám. Nález z Radaru je studený vždycky:
+      je to cizí firma, která o mně neví. Neznámý původ se počítá taky
+      jako studený, protože u téhle otázky se smí chybovat jen jedním
+      směrem. */
+  function teplyKontakt(k) {
+    if (!k) return false;
+    var obchod = db.zakazky.some(function (z) { return z.klient === k.id; }) ||
+                 db.nabidky.some(function (n) { return n.klient === k.id; });
+    if (obchod) return true;
+    if (k.zdroj === 'radar') return false;
+    return PRICHOZI.test(String(k.odkud || '').toLowerCase());
+  }
+
+  /** Poslední zakázka klienta. Podle ní se pozná, co pro něj dělám,
+      když si o tom nikdo nenapsal poznámku. */
+  function posledniZakazka(k) {
+    return db.zakazky.filter(function (z) { return z.klient === k.id; })
+      .sort(function (a, b) { return String(b.cislo).localeCompare(String(a.cislo)); })[0] || null;
+  }
+
+  /** Kontext prvního oslovení. Dovnitř { nalez } nebo { klient },
+      ven šest polí, ze kterých sablony.js složí text. Nic se neukládá
+      a nic neodchází ven, je to čtení. */
+  function kontextOsloveni(co) {
+    if (!co) return null;
+
+    if (co.nalez) {
+      var n = co.nalez;
+      var typN = typZTextu(String(n.nadpis || '') + ' ' + String(n.veta || ''));
+      return {
+        jmenoFirmy: firmaZNalezu(n),
+        typ: typN,
+        problem: String(n.veta || n.nadpis || ''),
+        zdrojUrl: String(n.url || ''),
+        mojeSluzba: sluzbaKTypu(typN),
+        teply: false
+      };
+    }
+
+    if (co.klient) {
+      var k = klientPodle(co.klient);
+      if (!k) return null;
+      var z = posledniZakazka(k);
+      // Typ z poslední zakázky, protože to je práce, kterou pro něj
+      // opravdu dělám. Hádání ze slov je až náhrada, když žádná není.
+      var typK = (z && z.typ) || typZTextu(k.poznamka);
+      return {
+        jmenoFirmy: k.jmeno,
+        typ: typK,
+        // Problém klienta appka jako pole nezná. Nejblíž je poznámka na
+        // kartě, tedy to, co jsem si o něm sám napsal, a po ní název
+        // poslední zakázky. Vymyslet problém za uživatele nejde.
+        problem: k.poznamka || (z ? z.nazev : ''),
+        zdrojUrl: String(k.zdrojUrl || ''),
+        mojeSluzba: sluzbaKTypu(typK),
+        teply: teplyKontakt(k)
+      };
+    }
+
+    return null;
+  }
+
+  // ============================================================
   // ÚKONY. Všechno, co appka umí udělat s daty.
   // ============================================================
 
@@ -2428,6 +3046,9 @@ window.Etalon = window.Etalon || {};
     minutyTydne: minutyTydne, minutyMesice: minutyMesice, minutyPlacene: minutyPlacene,
     kFakturaci: kFakturaci, rozpracovano: rozpracovano, penize: penize, obratRok: obratRok, rok: rok,
     predpoved: predpoved, vyhled: vyhled, pipeline: pipeline, odtok: odtok,
+    // Scénáře. Stejná simulace jako Runway, jen nad upravenou pipeline,
+    // a nic se neukládá.
+    scenar: scenar, tydenniZatez: tydenniZatez,
     konverze: konverze, dobaDoZaplaceni: dobaDoZaplaceni, ocekavanaPlatba: ocekavanaPlatba,
     prvniVolnyTyden: prvniVolnyTyden, pausalniPrijem: pausalniPrijem,
     peceBezPausalu: peceBezPausalu, terminovnik: terminovnik, sedmDni: sedmDni, hori: hori, dnesek: dnesek,
@@ -2437,6 +3058,11 @@ window.Etalon = window.Etalon || {};
     // Revize. Počítá se tady, obrazovka 80-revize.js jen kreslí.
     nalezy: nalezy, nalez: nalez, odlozNalez: odlozNalez,
     souhrnNalezu: souhrnNalezu,
+
+    // Radar. Nálezy jsou zvenku a neukládají se, ukládá se rozhodnutí
+    // o nich. Outreach z nich a z klientů skládá kontext oslovení.
+    prijmiNalez: prijmiNalez, odmitniNalez: odmitniNalez, radarStav: radarStav,
+    kontextOsloveni: kontextOsloveni,
 
     pridejZaznam: pridejZaznam, novaZakazka: novaZakazka, posunFazi: posunFazi,
     novyZapis: novyZapis, zarad: zarad, zaradVse: zaradVse, odskrtni: odskrtni,
