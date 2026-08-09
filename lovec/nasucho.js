@@ -120,8 +120,7 @@ const NAVRHY_VZOR = {
   formular: [
     'Dobrý den,',
     '',
-    'vaši zakázku jsem našel ve veřejném seznamu zakázek. Weby a webové aplikace',
-    'dělám na volné noze v Plzni a rád se podívám, co přesně potřebujete.',
+    'vaši zakázku jsem našel ve veřejném seznamu zakázek. Weby a webové aplikace dělám na volné noze v Plzni, pracuji sám a rád se nejdřív podívám, co přesně potřebujete.',
     '',
     'Kdyby to dávalo smysl, ozvěte se a domluvíme si třicet minut hovoru zdarma.',
     '',
@@ -353,8 +352,8 @@ async function main() {
     }, true],
     // Pomlčka je i tady zapsaná kódem, ať ji tenhle soubor neobsahuje.
     ['pomlčka v návrhu neprojde', (d) => {
-      d.nalezy[0].navrhy.linkedin.text = 'Dobrý den, viděl jsem vaši zakázku — ozvěte se, ' +
-        'třicet minut hovoru je u mě zdarma.';
+      d.nalezy[0].navrhy.linkedin.text = 'Dobrý den, viděl jsem vaši zakázku' +
+        String.fromCharCode(0x2014) + ' ozvěte se, třicet minut hovoru je u mě zdarma.';
     }, true],
     ['krátký návrh neprojde', (d) => { d.nalezy[0].navrhy.linkedin.text = 'Dobrý den.'; }, true],
     ['dlouhý návrh neprojde', (d) => { d.nalezy[0].navrhy.linkedin.text = 'a'.repeat(601); }, true],

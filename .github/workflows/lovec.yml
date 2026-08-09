@@ -1,6 +1,6 @@
 # Lovec, agent A z docs/09-agent.md.
 #
-# Tři práce, tři různá oprávnění. To je celý smysl tohohle souboru.
+# Čtyři práce, čtyři různá oprávnění. To je celý smysl tohohle souboru.
 #
 # Proces, který čte cizí web, nesmí být proces, který commituje. Agent čte
 # stránky, které psal někdo cizí, a kdyby měl zároveň token se zápisem do
@@ -8,12 +8,18 @@
 #
 #   sber   čte Hlídač státu     token k Hlídači      bez práva zápisu
 #   posud  mluví s modelem      klíč k modelu        bez práva zápisu
+#   pisar  mluví s modelem      klíč k modelu        bez práva zápisu
 #   zapis  ověří a commitne     bez jediného klíče   právo zápisu
 #
 # Mezi pracemi se předává jen soubor přes artefakt. Do poslední práce se
 # nedostane ani surový text z webu, jen návrh, který musí projít schématem.
 # Kdyby model podlehl vstřikovanému promptu, zastaví ho ověření v kroku,
 # který ke commitu ještě nemá právo.
+#
+# Pisař je vlastní práce, ne krok navíc uvnitř posudku, a to schválně. Běží
+# na svém stroji a stahuje si jen artefakt s návrhem, takže surová data
+# z Hlídače, ve kterých jsou i kontaktní osoby zakázek, u sebe vůbec nemá.
+# Kdyby psal texty ve stejné práci jako posudek, ležely by mu vedle.
 
 name: Lovec
 
