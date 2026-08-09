@@ -245,4 +245,6 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { over, overSoubor };
+/* podleSchematu si bere mozek.js, aby se ověřování tvaru nepsalo dvakrát:
+   odpověď modelu prochází stejnými pravidly jako hotový soubor. */
+module.exports = { over, overSoubor, podleSchematu };
