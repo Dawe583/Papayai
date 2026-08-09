@@ -148,6 +148,51 @@ def rozbal_listu(frag: str, prochozi: bool) -> str:
                   nahrad, frag)
 
 
+def moduly_z_dat() -> list:
+    """Dvojice (jméno, pohled) z Etalon.data.MODULY, v pořadí, jak jsou tam."""
+    zdroj = (PREVIEW / "data.js").read_text(encoding="utf-8")
+    m = re.search(r"var MODULY = \[(.*?)\n  \];", zdroj, flags=re.S)
+    if not m:
+        return []
+    return re.findall(r"\{ jm: '([^']+)', kam: '([^']+)'", m.group(1))
+
+
+def moduly_z_fragmentu() -> list:
+    """Totéž ze statického opisu v 02-nabidka.html."""
+    frag = nacti("02-nabidka")
+    mrizka = re.search(r'<div class="mods[^"]*"[^>]*>(.*?)\n      </div>',
+                       frag, flags=re.S)
+    if not mrizka:
+        return []
+    return [(jm, kam) for kam, jm in re.findall(
+        r'<button class="mod" data-go="([a-z]+)">.*?<span class="lbl">([^<]+)</span>',
+        mrizka.group(1), flags=re.S)]
+
+
+def zkontroluj_nabidku() -> list:
+    """Nabídka se v appce kreslí z MODULY, v galerii ze statického opisu.
+    Dva seznamy téhož se rozejdou vždycky, tak ať se to pozná při sestavení
+    a ne až na snímku, kde v nabídce chybí obrazovka, která tam patří."""
+    data, frag = moduly_z_dat(), moduly_z_fragmentu()
+    if not data:
+        return ["MODULY se v data.js nenašly, nabídka se nezkontrolovala"]
+    if not frag:
+        return ["mřížka .mods se v 02-nabidka.html nenašla"]
+    if data == frag:
+        return []
+    chyby = ["nabídka v galerii nesedí s Etalon.data.MODULY"]
+    for jm, kam in data:
+        if (jm, kam) not in frag:
+            chyby.append("  chybí ve fragmentu: %s (%s)" % (jm, kam))
+    for jm, kam in frag:
+        if (jm, kam) not in data:
+            chyby.append("  přebývá ve fragmentu: %s (%s)" % (jm, kam))
+    if len(chyby) == 1:
+        chyby.append("  stejné položky, jiné pořadí: %s vs %s"
+                     % ([j for j, _ in data], [j for j, _ in frag]))
+    return chyby
+
+
 def propoj(stem: str, frag: str) -> str:
     """Z fragmentu galerie udělá obrazovku appky."""
     t = frag.replace('<i class="notch"></i>\n', "")
@@ -539,6 +584,12 @@ def main() -> int:
                    if p.stem not in {s for s, _, _ in OBRAZOVKY})
     if navic:
         print("fragmenty mimo pořadí: %s" % ", ".join(navic))
+
+    rozpor = zkontroluj_nabidku()
+    if rozpor:
+        print("POZOR, %s" % "\n".join(rozpor))
+        return 1
+    print("moduly v nabídce: %d" % len(moduly_z_dat()))
 
     zakazane = [chr(c) for c in (0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2015, 0x2212)]
     for jmeno, obsah in (("appka", app), ("galerie", galerie)):

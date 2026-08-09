@@ -35,6 +35,8 @@ v nabídce, v mikropopisku obrazovky i v galerii.
 | Nastavení | **Settings** | |
 | nová sekce | **Radar** | nálezy Lovce zvenku, kruhový přístroj sedí k metafoře |
 | nová sekce | **Outreach** | návrhy oslovení z nálezu nebo z klienta |
+| nová sekce | **Scenarios** | co se stane, když. Runway odpovídá za dnešek, tohle za "kdyby" |
+| Data a záloha | **Data** | v nabídce je krátký tvar, uvnitř zůstal celý nadpis |
 
 Appka se dál jmenuje **Etalon**. Složka `lovec/` a jména skriptů v ní
 zůstávají česky, jsou vnitřní.

@@ -1732,24 +1732,49 @@ body.plochy::after { display: none; }
      bez ploch a bez rámečků. Mřížku dělá vzduch mezi nimi, ne linky.
      U značky stojí počet věcí, které v modulu čekají, a nese ho jen modul,
      který opravdu něco má. Nula se nepíše, prázdno je stav, ne číslo.
-     Nahoře je drážka, která vede na hledání. Je to stejná drážka jako tam,
-     takže je vidět, kam ťuknutí povede, ještě než se ťukne.
+     Drážka na hledání tady byla, dokud Search nebyl modul. Teď je v mřížce
+     jako všechny ostatní obrazovky, takže by drážka vedla na stejné místo
+     dvakrát a byla by to jediná vystouplá věc na rozcestníku. Nabídka je
+     tím celá rytá, žádný předmět na ní nestojí.
      Podržením značky se nabídka přepne do úpravy a moduly se dají vypínat
      a zapínat. Vypnutý modul z nabídky zmizí, ale lišta si vždycky vezme
      čtyři, které zůstaly, takže se palec nemá kde ztratit. Vypíná se to
      tady, na místě, kde je modul vidět, ne v seznamu o dvě obrazovky dál.
-     Seznam modulů je Etalon.data.MODULY, tady je jen jeho ukázková podoba. -->
+     Cesta z úpravy stojí v hlavičce vedle jejího názvu, ne pod mřížkou:
+     šestnáct modulů dosahuje k liště a tlačítko pod nimi by se schovalo
+     pod okraj. Vedle názvu je vidět vždycky.
+     Seznam modulů je Etalon.data.MODULY. V živé appce se obsah mřížky
+     překreslí z něj, tenhle statický opis je pro galerii, kde data.js neběží.
+     Musí sedět jméno i pořadí, jinak galerie ukazuje jinou nabídku než appka.
+     Hlídá to build.py a při rozdílu se sestavení zastaví. -->
+
 <style>
   /* Nápověda a tlačítko úpravy se skrývají atributem. Kdyby jim někdo
      přidal vlastní display, přebil by systémové skrytí, tak je pojištěné. */
   .s-nabidka [hidden] { display: none !important; }
 
-  /* Dva sloupce rytých značek. Vzduch mezi nimi dělá mřížku, ne linky. */
+  /* Dva sloupce rytých značek. Vzduch mezi nimi dělá mřížku, ne linky.
+     Tři sloupce se zkoušely a nejdou: nejširší popisek PROPOSALS měří
+     75 bodů a na tři sloupce zbývá po 76, takže by se sousední popisky
+     dotkly. Je to stejná mez, o kterou zakoply popisky v liště, viz
+     docs/11-pojmenovani.md. Šestnáct modulů se proto skládá do osmi řádků
+     a místo se bere na výšku, kde ho je víc, ne na šířku, kde došlo.
+     Řádkový krok je proto o stupeň nižší než sloupcový. */
   .s-nabidka .mods {
     display: grid;
     grid-template-columns: 1fr 1fr;
     column-gap: var(--s5);
-    row-gap: var(--s3);
+    row-gap: var(--s2);
+    /* Mřížka si bere zbytek plochy a stojí v něm na středu. Se šestnácti
+       moduly ji vyplní, se čtyřmi visí uprostřed desky místo toho, aby se
+       tiskla k hornímu okraji. Rozestup řádků zůstává pevný: kdyby se
+       roztahoval, byl by u čtyř modulů větší než u šestnácti a značka by
+       přestala patřit ke svému popisku.
+       Safe center je tam proto, že vycentrovaný obsah, který se nevejde,
+       leze přes oba okraje a horní řádek by se odrolovat nedal. */
+    flex: 1;
+    align-content: safe center;
+    margin-bottom: var(--s3);
   }
   /* Značka v nabídce se chová stejně jako slot v liště: je to rytina do desky,
      ne předmět, takže se pod prstem zatlačí o bod a jen naznačí zesvětlání. */
@@ -1792,6 +1817,26 @@ body.plochy::after { display: none; }
      stejné, jaké má knoflík páčky, ne jen tón. */
   .s-nabidka .mod.vyp { opacity: 0.6; }
 
+  /* Na krátkém displeji jde místo modulům, ne nápovědě. Šestnáct značek
+     s hlavičkou úpravy vyjde na 667 bodů přesně, řádek navíc už ne, takže
+     by se spodní řada schovala pod lištu. Nápověda je vlídnost, modul je
+     obsah, a když se musí ustoupit, ustupuje vlídnost. Mez je nad iPhonem
+     SE (667) a pod nejmenším současným displejem (812). */
+  @media (max-height: 740px) {
+    .s-nabidka [data-p="napoveda"] { display: none; }
+  }
+
+  /* Cesta z úpravy. Je to popisek, ne předmět: úprava je stav nabídky,
+     ne formulář, který se odesílá. Cíl pro palec je kolem něj, záporný
+     okraj ho vrací do řádku hlavičky, aby kvůli němu nenarostla. */
+  .s-nabidka .tuk {
+    border: 0;
+    background: none;
+    cursor: pointer;
+    padding: 17px 0 17px 20px;
+    margin: -17px 0 -17px -20px;
+  }
+
   /* Nabídka je otevřená, medailon je proto zamáčknutý do lůžka. */
   .s-nabidka .medallion {
     box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi);
@@ -1809,19 +1854,25 @@ body.plochy::after { display: none; }
 
     <div class="stage">
 
-      <div class="groove mt3" data-go="hledani">Hledat</div>
-
-      <span class="lbl mt4" data-p="rezim">Nabídka</span>
-
-      <div data-p="prazdno" hidden>
-        <div class="prazdno">
-          <b>Nabídka je prázdná</b>
-          Všechny moduly jsou vypnuté. Ťukni na značku a vrať si zpátky to,
-          co chceš mít po ruce.
-        </div>
+      <!-- Hlavička je vidět jen v úpravě. Rozcestník se nemá čím
+           představovat: přišel zpod medailonu a jeho obsah je jeho popisek.
+           Nadpis NABÍDKA nad mřížkou plnou jmen říkal totéž dvakrát a bral
+           šestnácti modulům řádek, který potřebují. V úpravě už hlavička
+           smysl má, nese jméno stavu a cestu z něj. -->
+      <div class="hstack between mt3" data-p="hlavicka" hidden>
+        <span class="lbl" data-p="rezim">Úprava nabídky</span>
+        <button class="lbl tuk" data-akce="hotovo">Hotovo</button>
       </div>
 
-      <div class="mods mt4" data-p="mods">
+      <!-- Jeden řádek pod hlavičkou, dvě možné věty a nikdy obě naráz.
+           Nápověda patří k úpravě, prázdno k nabídce, ze které se všechno
+           vypnulo. Kdyby to byly dva bloky, obrazovka by se mezi režimy
+           poskočila o výšku toho druhého. -->
+      <div class="txt dim mt1" data-p="napoveda" hidden>Ťuknutí modul vypne a zapne.</div>
+
+      <div class="txt dim mt1" data-p="prazdno" hidden>Vypnuto je vše, ťuknutím vrátíš.</div>
+
+      <div class="mods mt3" data-p="mods">
 
         <button class="mod" data-go="zakazky">
           <span class="ico">
@@ -1892,6 +1943,49 @@ body.plochy::after { display: none; }
           <span class="lbl">Timesheet</span>
         </button>
 
+        <button class="mod" data-go="revize">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M15.5 15.5l5 5"/><path d="M7.5 10.5l2 2 4-4"/></svg>
+          </span>
+          <span class="lbl">Audit</span>
+        </button>
+
+        <button class="mod" data-go="radar">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg>
+            <i class="wait">2</i>
+          </span>
+          <span class="lbl">Radar</span>
+        </button>
+
+        <button class="mod" data-go="outreach">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 6.5h17v11h-17z"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+          </span>
+          <span class="lbl">Outreach</span>
+        </button>
+
+        <button class="mod" data-go="scenarios">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 20.5V9"/><path d="M12 9L6.5 3.5"/><path d="M12 9l5.5-5.5"/><circle cx="12" cy="20.5" r="1.4"/></svg>
+          </span>
+          <span class="lbl">Scenarios</span>
+        </button>
+
+        <button class="mod" data-go="hledani">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>
+          </span>
+          <span class="lbl">Search</span>
+        </button>
+
+        <button class="mod" data-go="data">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 6.5c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 6.5v11c0 1.7 3.6 3 8 3s8-1.3 8-3v-11"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+          </span>
+          <span class="lbl">Data</span>
+        </button>
+
         <button class="mod" data-go="nastaveni">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8h6M14.5 8h6M3.5 16h4M12.5 16h8"/><circle cx="12" cy="8" r="2.5"/><circle cx="10" cy="16" r="2.5"/></svg>
@@ -1899,13 +1993,6 @@ body.plochy::after { display: none; }
           <span class="lbl">Settings</span>
         </button>
 
-      </div>
-
-      <div class="txt dim mt4" data-p="napoveda" hidden>Ťuknutí modul vypne
-        a zapne. Vypnutý zmizí z nabídky, lišta si vezme čtyři, které zůstaly.</div>
-
-      <div class="center mt3" data-p="hotovo" hidden>
-        <button class="pill ghost" data-akce="hotovo">Hotovo</button>
       </div>
 
     </div>

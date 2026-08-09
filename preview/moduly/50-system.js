@@ -260,14 +260,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var edit = upravy || !zap.length;
     var videt = edit ? D.MODULY : zap;
 
-    pis(el, 'rezim', edit ? 'Úprava nabídky' : 'Nabídka');
     slozeni(p(el, 'mods'), videt.map(function (m) {
       return znackaModulu(m, edit);
     }).join(''));
 
+    // Hlavička patří úpravě, ne rozcestníku. V nabídce by nad mřížkou
+    // plnou jmen stál nadpis, který říká totéž, a šestnáct modulů má
+    // na řádek navíc těsno.
+    ukaz(el, 'hlavicka', edit);
+    // Prázdno a nápověda sedí ve stejném řádku pod hlavičkou a nikdy
+    // nesvítí obě: kdo vypnul všechno, potřebuje slyšet, jak si to vrátit,
+    // ne jak se to vypíná.
     ukaz(el, 'prazdno', !zap.length);
-    ukaz(el, 'napoveda', edit);
-    ukaz(el, 'hotovo', edit);
+    ukaz(el, 'napoveda', edit && !!zap.length);
   }
 
   function konecUprav(el) {

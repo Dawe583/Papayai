@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ukázkový index registru smluv pro běh nasucho. Data jsou vymyšlená,
+     tvar je podle indexu, který u každého dumpu nese adresu a otisk sha1.
+     Měsíce jsou schválně pevné, ne přepočítané proti dnešku: má se ověřit,
+     že vyhraje nejnovější dump, který není z budoucnosti, a dump z roku
+     2099 má vypadnout. -->
+<dumps>
+  <dump>
+    <rok>2026</rok>
+    <mesic>6</mesic>
+    <odkaz>https://data.smlouvy.gov.cz/dump_2026_06.xml</odkaz>
+    <casGenerovani>2026-07-01T02:00:00</casGenerovani>
+    <sha1hash>1111111111111111111111111111111111111111</sha1hash>
+  </dump>
+  <dump>
+    <rok>2026</rok>
+    <mesic>7</mesic>
+    <odkaz>https://data.smlouvy.gov.cz/dump_2026_07.xml</odkaz>
+    <casGenerovani>2026-08-01T02:00:00</casGenerovani>
+    <sha1hash>2222222222222222222222222222222222222222</sha1hash>
+  </dump>
+  <dump>
+    <rok>2099</rok>
+    <mesic>12</mesic>
+    <odkaz>https://data.smlouvy.gov.cz/dump_2099_12.xml</odkaz>
+    <casGenerovani>2100-01-01T02:00:00</casGenerovani>
+    <sha1hash>3333333333333333333333333333333333333333</sha1hash>
+  </dump>
+</dumps>

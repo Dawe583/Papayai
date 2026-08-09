@@ -730,6 +730,25 @@ window.Etalon = window.Etalon || {};
     // hodinová sazba, podklad k faktuře a odhad z minulosti v Sazebníku.
     { jm: 'Timesheet', kam: 'vykaz',
       ico: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5h4"/>' },
+    // Audit, Radar, Outreach a Scenarios v nabídce dlouho chyběly, i když
+    // obrazovky existovaly. Modul, na který se nedá kliknout, není modul,
+    // je to mrtvý kód, takže patří sem, ne do rejstříku náhledu.
+    { jm: 'Audit', kam: 'revize',
+      ico: '<path d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M15.5 15.5l5 5"/><path d="M7.5 10.5l2 2 4-4"/>' },
+    { jm: 'Radar', kam: 'radar',
+      ico: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/>' },
+    { jm: 'Outreach', kam: 'outreach',
+      ico: '<path d="M3.5 6.5h17v11h-17z"/><path d="M3.5 7l8.5 6 8.5-6"/>' },
+    // Scenarios se ptá dopředu a Runway odpovídá dnešek, proto stojí
+    // hned za sebou. Šipka do dvou směrů je rozcestí, ne graf.
+    { jm: 'Scenarios', kam: 'scenarios',
+      ico: '<path d="M12 20.5V9"/><path d="M12 9L6.5 3.5"/><path d="M12 9l5.5-5.5"/><circle cx="12" cy="20.5" r="1.4"/>' },
+    // Search a Data se do téhle chvíle daly otevřít jen gestem nebo
+    // z Nastavení. Gesto se dá zapomenout, položka v nabídce ne.
+    { jm: 'Search', kam: 'hledani',
+      ico: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>' },
+    { jm: 'Data', kam: 'data',
+      ico: '<path d="M4 6.5c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 6.5v11c0 1.7 3.6 3 8 3s8-1.3 8-3v-11"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>' },
     { jm: 'Settings', kam: 'nastaveni',
       ico: '<path d="M3.5 8h6M14.5 8h6M3.5 16h4M12.5 16h8"/><circle cx="12" cy="8" r="2.5"/><circle cx="10" cy="16" r="2.5"/>' }
   ];

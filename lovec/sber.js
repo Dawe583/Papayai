@@ -1,151 +1,170 @@
 /* Lovec, krok 1: sběr.
 
-   Přečte veřejné zakázky z Hlídače státu a uloží surovou odpověď do
-   lovec/data/surove.json. Nic víc. Žádný model, žádné hodnocení, žádný
-   zápis do repozitáře.
+   Projde čtyři veřejné zdroje a uloží, co našly, do lovec/data/surove.json.
+   Nic víc. Žádný model, žádné hodnocení, žádný zápis do repozitáře.
 
    Použití:  HLIDAC_TOKEN=xxx node lovec/sber.js
+             LOVEC_ZDROJE=hlidac,rss node lovec/sber.js   (jen na ladění)
 
    Tenhle proces jediný v celém řetězu čte cizí web. Proto nesmí mít token
    se zápisem do repozitáře: kdyby ho měl, stačilo by do popisu zakázky
    napsat pokyn a agent by si ho sám odnesl do commitu. Rozdělení je
    v .github/workflows/lovec.yml, tady je jen ta polovina, která čte.
 
-   Data jsou z Hlídače státu pod licencí CC BY 3.0, tedy s povinným uvedením
-   zdroje a funkčním odkazem. Odkaz se u každého nálezu ukládá dál až do
-   nalezy.json, viz posud.js. */
+   Čtení samo je ve čtyřech souborech v lovec/zdroje/, tady zůstal jen
+   řetěz: zavolat je po řadě, posbírat výsledky a poznamenat, který zdroj
+   chyběl. Do téhle etapy tu bylo i čtení Hlídače, teď je v zdroje/hlidac.js
+   a nezměnilo se v něm nic než jméno souboru.
+
+   ROZHRANÍ ZDROJE. Všechny čtyři vypadají stejně, aby je řetěz mohl volat
+   v cyklu a nemusel o žádném z nich nic vědět:
+
+     jmeno            klíč do výstupu, bez diakritiky
+     nazev            jak se zdroj jmenuje česky
+     licence          pod čím jsou data
+     uvedeniZdroje    věta, která musí jít s daty dál
+     povinny          viz níž
+     limit            { strop, dotazuZaBeh, prodlevaMs }, jen na vypsání
+     seber(prostredi) vrátí { polozky, dotazu, ...vlastní pole }
+
+     prostredi = { dnes, den, posun(dnu), stahni, pamet, token }
+
+   Tvar položky si určuje zdroj sám, protože každý nese jinou věc: zakázku,
+   firmu, cenu, termín. Společné je jen jedno pravidlo, a to platí tvrdě:
+   u každé položky je zdrojová URL a datum (docs/09-agent.md, právní
+   hranice). Jediná výjimka je Hlídač, jehož položky jdou dál syrové, jak
+   přišly z API, a odkaz k nim skládá posud.js z id zakázky. Je to zámek,
+   ne nedodělek: model tak nemá jak odkaz změnit.
+
+   POVINNÝ ZDROJ. Spadlý zdroj nesmí položit celý běh, ale jeden z nich
+   je jiný než ostatní. Zakázky vede jenom Hlídač, takže běh bez něj by
+   došel na konec s prázdným seznamem, a prázdný seznam se zapisuje: smazal
+   by nálezy, které minulý týden platily. Proto je Hlídač povinný a jeho
+   výpadek běh ukončí dřív, než se cokoli přepíše. Zbylé tři nesou podklad
+   (nové firmy, ceny, termíny) a jejich výpadek stojí řádek v logu
+   a záznam v poli chybejici. */
 
 'use strict';
 
 const { SOUBORY, uloz, den, posun, spi, konec } = require('./spolecne');
+const { stahni, pametNaDisku, orizni } = require('./zdroje/nastroje');
 
-const API = 'https://api.hlidacstatu.cz/api/v2/verejnezakazky/hledat';
+const hlidac = require('./zdroje/hlidac');
+const res = require('./zdroje/res');
+const smlouvy = require('./zdroje/smlouvy');
+const rss = require('./zdroje/rss');
 
-/* CPV 72 je oddíl "služby informačních technologií". Hlídač bere prefix,
-   takže 72 pokrývá celý oddíl včetně 72413000 (weby) a 72212000 (vývoj). */
-const CPV = '72';
+/* Pořadí je schválně od nejdůležitějšího. Když dojde čas práce v Actions,
+   ať chybí termíny, ne zakázky. */
+const ZDROJE = [hlidac, res, smlouvy, rss];
 
-/* Dolní hranice je ceníková cena za automatizaci, horní je strop zakázek
-   malého rozsahu na služby. Nad ním začínají tendry pro týmy, pod ním se
-   nevyplatí ani přečíst zadávací dokumentaci. */
-const CENA_OD = 25000;
-const CENA_DO = 2000000;
-
-/* 1 je podle dokumentace API nejnovější podle zveřejnění. Nálezy chceme
-   čerstvé, stará zakázka je k ničemu, i kdyby seděla dokonale. */
-const RAZENI = 1;
-
-/* Běh je týdenní, okno je čtrnáctidenní. Přesah je schválně: když jeden
-   běh spadne, další ho dožene a nic nepropadne mezerou. Duplicity nevadí,
-   nález má stabilní id a soubor se přepisuje celý. */
-const OKNO_DNU = 14;
-
-/* Strop je 4 dotazy za sekundu. Tohle je jeden za dvě sekundy, tedy osmkrát
-   pod stropem. Sběr je týdenní a nikam nespěchá, na rozdíl od Hlídače,
-   který obsluhuje i lidi. */
+/* Mezi zdroji se čeká, i když každý mluví s jiným serverem. Je to laciné
+   (běh je týdenní) a drží to jedno pravidlo: agent nikdy nespěchá. */
 const PRODLEVA_MS = 2000;
 
-/* Víc stránek než tohle znamená, že je filtr špatně, ne že je práce moc.
-   Zároveň je to tvrdý strop na to, kolik toho může jeden běh stáhnout. */
-const STRAN_NEJVIC = 4;
+/* Verze surových dat. Jednička byla jediný zdroj a plochý soubor, dvojka
+   má zdroje vedle sebe. Posud.js čte jen zaznamy, takže mu na verzi
+   nezáleží, ale až se tvar zase změní, ať je podle čeho poznat starý
+   artefakt. */
+const VERZE = 2;
 
-const CEKANI_MS = 20000;
-
-/** Odpověď API má obálku, jejíž přesný tvar se může lišit podle verze.
-    Hledáme v ní to jediné, co potřebujeme: pole záznamů. */
-function vytahniZaznamy(odpoved) {
-  const klice = ['Results', 'results', 'Items', 'items', 'Data', 'data'];
-  for (const k of klice) {
-    if (Array.isArray(odpoved[k])) return odpoved[k];
-  }
-  return null;
+/** Výběr zdrojů z LOVEC_ZDROJE. Povinný zdroj z výběru vypadnout nemůže:
+    běh bez zakázek by zapsal prázdný soubor, a to je smazání, ne výsledek. */
+function vyber(seznam) {
+  if (!seznam) return ZDROJE;
+  const chtene = new Set(String(seznam).split(',').map((s) => s.trim()).filter(Boolean));
+  return ZDROJE.filter((z) => z.povinny || chtene.has(z.jmeno));
 }
 
-async function stahniStranu(token, strana, zverejnenoOd) {
-  const adresa = new URL(API);
-  adresa.searchParams.set('cpv', CPV);
-  adresa.searchParams.set('cenaOd', String(CENA_OD));
-  adresa.searchParams.set('cenaDo', String(CENA_DO));
-  adresa.searchParams.set('zverejnenoOd', zverejnenoOd);
-  adresa.searchParams.set('razeni', String(RAZENI));
-  adresa.searchParams.set('strana', String(strana));
+/** Sběr ze všech zdrojů. Volby se dají podstrčit celé, viz nasucho.js:
+    stahni místo sítě, pamet místo souboru, dnes místo dneška. */
+async function sber(volby) {
+  const v = volby || {};
+  const dnes = v.dnes || new Date();
 
-  const odpoved = await fetch(adresa, {
-    headers: {
-      // Tvar hlavičky předepisuje Hlídač: slovo Token, mezera, token.
-      'Authorization': 'Token ' + token,
-      'Accept': 'application/json',
-      'User-Agent': 'Etalon Lovec (dsak.tech)',
-    },
-    signal: AbortSignal.timeout(CEKANI_MS),
-  });
+  const prostredi = {
+    dnes,
+    den: den(dnes),
+    posun: (dnu) => den(posun(dnes, dnu)),
+    stahni: v.stahni || stahni,
+    pamet: v.pamet || pametNaDisku(),
+    token: v.token || null,
+    prodlevaMs: v.prodlevaMs,
+  };
 
-  if (!odpoved.ok) {
-    // Tělo chyby se ořezává. Do logu Actions vidí každý, kdo vidí repozitář,
-    // a cizí odpověď není místo, kam se dá spolehnout, že se nic nevejde.
-    const telo = (await odpoved.text()).slice(0, 300);
-    throw new Error('Hlídač vrátil ' + odpoved.status + ': ' + telo);
+  const prodleva = v.prodlevaMs === undefined ? PRODLEVA_MS : v.prodlevaMs;
+  const vybrane = vyber(v.jenZdroje || process.env.LOVEC_ZDROJE);
+
+  const zdroje = {};
+  const chybejici = [];
+  const uvedeniZdroju = [];
+
+  for (const zdroj of vybrane) {
+    if (Object.keys(zdroje).length > 0 && prodleva) await spi(prodleva);
+
+    try {
+      const vysledek = await zdroj.seber(prostredi);
+      const polozky = vysledek.polozky || [];
+
+      zdroje[zdroj.jmeno] = Object.assign({
+        stav: 'ok',
+        nazev: zdroj.nazev,
+        licence: zdroj.licence,
+        uvedeniZdroje: zdroj.uvedeniZdroje,
+        pocet: polozky.length,
+      }, vysledek);
+
+      uvedeniZdroju.push(zdroj.uvedeniZdroje);
+      console.log('Lovec: ' + zdroj.nazev + ', ' + polozky.length + ' položek, ' +
+        (vysledek.dotazu || 0) + ' dotazů' + (vysledek.nezmeneno ? ', beze změny od minule' : '') + '.');
+    } catch (e) {
+      if (zdroj.povinny) throw new Error(zdroj.nazev + ': ' + e.message);
+
+      // Cizí hláška se ořezává. Do logu Actions vidí každý, kdo vidí
+      // repozitář, a chybová odpověď cizího serveru není místo, kam se dá
+      // spolehnout, že se nic nevejde.
+      const duvod = orizni(e.message, 200);
+      zdroje[zdroj.jmeno] = {
+        stav: 'chyba',
+        nazev: zdroj.nazev,
+        licence: zdroj.licence,
+        uvedeniZdroje: zdroj.uvedeniZdroje,
+        pocet: 0,
+        polozky: [],
+        duvod,
+      };
+      chybejici.push({ jmeno: zdroj.jmeno, nazev: zdroj.nazev, duvod });
+      console.warn('Lovec: zdroj ' + zdroj.nazev + ' chyběl, běh pokračuje bez něj. (' + duvod + ')');
+    }
   }
 
-  return odpoved.json();
-}
-
-async function sber(token) {
-  const dnes = new Date();
-  const zverejnenoOd = den(posun(dnes, -OKNO_DNU));
-
-  const videne = new Set();
-  const zaznamy = [];
-  let stran = 0;
-  let velikostStrany = null;
-
-  for (let strana = 1; strana <= STRAN_NEJVIC; strana++) {
-    if (strana > 1) await spi(PRODLEVA_MS);
-
-    const odpoved = await stahniStranu(token, strana, zverejnenoOd);
-    const davka = vytahniZaznamy(odpoved);
-    if (davka === null) {
-      throw new Error('V odpovědi API není pole záznamů, tvar se změnil.');
-    }
-    stran = strana;
-    if (davka.length === 0) break;
-
-    // Velikost stránky neurčujeme my, určuje ji API. Vezme se z první
-    // odpovědi, takže se řetěz nerozbije, až ji Hlídač změní.
-    if (velikostStrany === null) velikostStrany = davka.length;
-
-    for (const z of davka) {
-      // Klíč se hledá napříč zápisy velkých písmen, protože API vrací
-      // PascalCase a dokumentace mluví camelCase. Bez id se záznam zahodí:
-      // nález bez stabilního id by se při každém běhu tvářil jako nový.
-      const id = z.Id || z.id || z.ID;
-      if (!id || videne.has(String(id))) continue;
-      videne.add(String(id));
-      zaznamy.push(z);
-    }
-
-    // Kratší stránka než ta první znamená konec výsledků.
-    if (davka.length < velikostStrany) break;
-  }
+  const zakazky = zdroje[hlidac.jmeno] || { polozky: [], dotaz: null };
 
   return {
-    zdroj: 'Hlídač státu',
-    licence: 'CC BY 3.0',
-    uvedeniZdroje: 'Data: Hlídač státu, https://www.hlidacstatu.cz',
+    verze: VERZE,
     stazeno: new Date().toISOString(),
-    dotaz: { cpv: CPV, cenaOd: CENA_OD, cenaDo: CENA_DO, zverejnenoOd, razeni: RAZENI, stran },
-    pocet: zaznamy.length,
-    zaznamy,
+    uvedeniZdroju,
+    chybejici,
+    zdroje,
+
+    /* Zakázky z Hlídače vyzvednuté nahoru, protože přesně tohle čte posud.js
+       a jeho tvar se touhle etapou nemění. Nálezy do appky plynou zatím
+       z jediného zdroje: schema.json má v poli zdroj jen Hlídač a odkaz musí
+       vést na hlidacstatu.cz. Až se to změní, mění se schéma, tedy smlouva
+       s obrazovkou, a to je vlastní krok, ne vedlejší účinek tohohle. */
+    zdroj: hlidac.nazev,
+    licence: hlidac.licence,
+    uvedeniZdroje: hlidac.uvedeniZdroje,
+    dotaz: zakazky.dotaz || null,
+    pocet: (zakazky.polozky || []).length,
+    zaznamy: zakazky.polozky || [],
   };
 }
 
 async function main() {
-  const token = process.env.HLIDAC_TOKEN;
-  if (!token) konec('chybí HLIDAC_TOKEN, viz lovec/README.md');
-
   let surova;
   try {
-    surova = await sber(token);
+    surova = await sber();
   } catch (e) {
     konec('sběr se nepovedl: ' + e.message);
   }
@@ -156,10 +175,17 @@ async function main() {
   // (posud.js posílá dál jen vyjmenovaná pole). Artefakt s tímhle souborem
   // proto v Actions žije jen pár dní, viz retention-days ve workflow.
   uloz(SOUBORY.surove, surova);
-  console.log('Lovec: staženo ' + surova.pocet + ' zakázek za posledních ' +
-    OKNO_DNU + ' dní, uloženo do ' + SOUBORY.surove);
+
+  const jmena = Object.keys(surova.zdroje).length;
+  console.log('Lovec: hotovo, ' + jmena + ' zdrojů, ' + surova.pocet +
+    ' zakázek, uloženo do ' + SOUBORY.surove);
+
+  if (surova.chybejici.length) {
+    console.log('Lovec: chyběly zdroje: ' +
+      surova.chybejici.map((c) => c.nazev).join(', ') + '. Běh doběhl s tím, co má.');
+  }
 }
 
 if (require.main === module) main();
 
-module.exports = { sber, CPV, CENA_OD, CENA_DO, OKNO_DNU };
+module.exports = { sber, vyber, ZDROJE, VERZE };

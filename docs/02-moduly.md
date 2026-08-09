@@ -99,13 +99,24 @@ Na obrazovce:
   z lůžka.
 - **Dva sloupce modulů** pod ním: rytá ikona a popisek, na modulu počet věcí, které
   čekají. Ťuknutím se modul vysune přes celý displej.
-- V mřížce jsou i moduly, které nemám v liště. Skrytý je jen vypnutý modul.
-- **Hledání** přes všechno: zakázky, klienty, zápisy, rozhodnutí, přepisy.
+- V mřížce jsou **všechny obrazovky**, které vlastní modul mají, tedy i ty,
+  které nejsou v liště: Audit, Radar, Outreach, Scenarios, Search a Data.
+  Skrytý je jen vypnutý modul. Seznam je `Etalon.data.MODULY` a je jich
+  šestnáct.
+- Nadpis nad mřížkou není. Rozcestník se nemá čím představovat, přišel
+  zpod medailonu a jeho obsah je jeho popisek.
 
 Chování:
 
-- Podržení modulu přepne nabídku do režimu úpravy. Moduly se dají přeskládat
-  nebo skrýt.
+- Podržení modulu přepne nabídku do režimu úpravy. Teprve tam je hlavička:
+  název stavu a Hotovo vedle něj. Pod ní stojí jeden řádek, buď nápověda,
+  nebo věta o tom, že je vypnuté všechno. Nikdy obě.
+- Mřížka si bere zbytek plochy a stojí v něm na středu, takže čtyři moduly
+  nevisí u horního okraje a šestnáct se vejde i na krátký displej.
+
+Změřeno: šestnáct modulů se vejde bez rolování na každý displej od
+375 na 667 bodů výš, v nabídce i v úpravě. Na displejích do 740 bodů
+výšky ustoupí v úpravě nápověda, aby se vešla spodní řada značek.
 
 ---
 
