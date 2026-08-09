@@ -25,14 +25,15 @@ dozví tím, že obrazovku otevře.
 
 ## Jak to běží
 
-Tři procesy, tři různá oprávnění. To je na celém Lovci to nejdůležitější.
+Čtyři procesy, čtyři různá oprávnění. To je na celém Lovci to nejdůležitější.
 
 | Krok | Soubor | Co dělá | Co má v ruce | Smí do repozitáře |
 | --- | --- | --- | --- | --- |
 | 1 | `sber.js` | čte API Hlídače státu | token k Hlídači | ne |
 | 2 | `posud.js` | Haiku protřídí, Opus posoudí | klíč k modelu | ne |
-| 3 | `overit.js` | ověří návrh proti schématu | nic | ne |
-| 4 | `zapis.js` | zapíše `nalezy.json` | nic | ano |
+| 3 | `pisar.js` | dopíše návrhy oslovení | klíč k modelu | ne |
+| 4 | `overit.js` | ověří návrh proti schématu | nic | ne |
+| 5 | `zapis.js` | zapíše `nalezy.json` | nic | ano |
 
 Agent čte stránky, které psal někdo cizí. Kdyby ten samý proces měl token
 se zápisem do repozitáře, stačilo by do popisu zakázky napsat pokyn pro
@@ -40,18 +41,22 @@ agenta a on by si ho sám odnesl do commitu. Rozdělení to rozpojuje:
 do poslední práce se nedostane ani řádek cizího textu, jen návrh, který
 prošel schématem.
 
-Čtyři zámky, každý drží sám o sobě:
+Pět zámků, každý drží sám o sobě:
 
-1. **Model přispívá jen dvěma větami textu**, nadpisem a větou. Id, částka,
-   odkaz i lhůta se berou ze zdrojového záznamu. Co model nevymýšlí, to
-   nemůže vymyslet špatně.
+1. **Model přispívá jen textem**, nadpisem, větou a návrhy oslovení. Id,
+   částka, odkaz i lhůta se berou ze zdrojového záznamu. Co model nevymýšlí,
+   to nemůže vymyslet špatně.
 2. **Nález s neznámým id se zahodí.** Křížová kontrola proti staženým datům
    znamená, že model nemá jak vyrobit nález z ničeho.
 3. **Odkaz skládá kód** z id zakázky a musí vést na `hlidacstatu.cz`.
    Je to zároveň povinné uvedení zdroje podle licence a zámek proti tomu,
    aby odkaz vedl kamkoli jinam.
-4. **Validace před zápisem.** Když neprojde cokoli, nezapíše se nic
-   a skript skončí nenulovým kódem.
+4. **Pisař nevidí surová data.** Běží jako vlastní práce a stahuje si jen
+   návrh, který už prošel ověřením. Kontaktní osoby zakázek ani celý cizí
+   text u sebe nemá, takže se k jeho modelu nemá co vstříknout.
+5. **Validace před zápisem.** Když neprojde cokoli, nezapíše se nic
+   a skript skončí nenulovým kódem. Návrhy oslovení projdou stejnou baterií
+   jako nadpis a věta: žádné jméno člověka, žádná adresa, žádný odkaz.
 
 ## Jak to zapnout
 
@@ -90,9 +95,17 @@ Zkouší dvě věci. Poctivý běh ověří, že řetěz projde až na konec a �
 do promptu nedostala zakázka po lhůtě, zakázka pod cenou ani jméno
 kontaktní osoby. Útok nasadí model, který poslechl pokyn vstřikovaný do
 popisu zakázky, a ověří, že vymyšlené id spadne pod stůl a otrávený text
-zastaví validace dřív, než se cokoli zapíše. Třetí část zkouší jednotlivá
+zastaví validace dřív, než se cokoli zapíše. Poslední část zkouší jednotlivá
 pravidla zámku po jednom, protože zámek, u kterého se neví, která západka
 drží, je jen kus plechu.
+
+Pisař je v obou půlkách. V poctivé se ověří, že ke každému nálezu přibudou
+tři kanály, že do jeho promptu nešel ani řádek surových dat a že nález, u
+kterého se návrhy nepovedly, projde bez nich místo aby shodil celý běh.
+V útoku se ověří obojí ústí: otrávený text od Pisaře zastaví validace,
+a otrávený nález se k Pisařovu modelu vůbec nedostane, protože si Pisař
+ověřuje i vstup. Klíč k modelu se přitom nepředává ani omylem, takže se
+běh nasucho nemá jak dostat na síť.
 
 Datumy ve vzorku jsou zapsané jako `{den:+40}` a přepočítávají se proti
 dnešku, stejně jako osivo v `preview/data.js`. Vzorek proto nezestárne.
@@ -101,7 +114,7 @@ dnešku, stejně jako osivo v `preview/data.js`. Vzorek proto nezestárne.
 
 ```json
 {
-  "verze": 1,
+  "verze": 2,
   "vzniklo": "2026-08-06",
   "nalezy": [
     {
@@ -111,7 +124,12 @@ dnešku, stejně jako osivo v `preview/data.js`. Vzorek proto nezestárne.
       "castka": 180000,
       "zdroj": "Hlídač státu",
       "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/z-2026-0001",
-      "do": "2026-09-15"
+      "do": "2026-09-15",
+      "navrhy": {
+        "formular": { "text": "Dobrý den, ..." },
+        "linkedin": { "text": "Dobrý den, ..." },
+        "telefon": { "text": "Kdo volá a odkud o zakázce vím ..." }
+      }
     }
   ]
 }
@@ -119,6 +137,14 @@ dnešku, stejně jako osivo v `preview/data.js`. Vzorek proto nezestárne.
 
 Závazný tvar je v `lovec/schema.json`. Kdo ho mění, mění smlouvu
 s obrazovkou, která soubor čte.
+
+**Návrhy jsou volitelné.** Nález bez nich je v pořádku a appka místo nich
+nabídne šablonu ze zařízení. Verzi na dvojku zvedá `pisar.js`, appka umí
+číst i starou jedničku bez návrhů.
+
+**Kanály jsou tři a e-mail mezi nimi není.** Kontaktní formulář, zpráva na
+LinkedIn, osnova telefonátu. Proč zrovna tyhle a proč ne e-mail, je níž
+v oddílu Právo. Odesílá vždycky člověk, Lovec ani appka nikdy nic neposílají.
 
 **Do souboru nikdy nepatří jméno konkrétního člověka, jen firma a popis.**
 Soubor visí na veřejné adrese a kdokoli s odkazem uvidí, které firmy David
@@ -142,13 +168,17 @@ Odhad na jeden týdenní běh, ne účet:
 | Hlídač státu | 0 Kč, token je zdarma |
 | Haiku, protřídění všeho | asi 1 Kč |
 | Opus, posudek deseti kandidátů | asi 2 Kč |
-| GitHub Actions | 3 minuty, ve free tieru zdarma |
-| **Měsíčně** | **asi 12 Kč** |
-| **Ročně** | **asi 145 Kč** |
+| Opus, návrhy oslovení | asi 1 Kč za nález, většina týdnů 0 Kč |
+| GitHub Actions | 4 minuty, ve free tieru zdarma |
+| **Měsíčně** | **asi 17 Kč** |
+| **Ročně** | **asi 200 Kč** |
+
+Pisař platí za nález, ne za běh, takže ho drží stejný práh jako všechno
+ostatní: týden bez nálezů nestojí nic a týden s pěti je strop.
 
 Návrh v `docs/09-agent.md` počítá s 53 Kč měsíčně, ale to je se všemi
 čtyřmi zdroji. Tady běží jeden. Jedna zakázka za 25 000 Kč zaplatí zhruba
-170 let provozu v tomhle rozsahu.
+125 let provozu v tomhle rozsahu.
 
 Skutečná čísla vypisuje `posud.js` na konci běhu (tokeny vstup, výstup, keš).
 Po prvním běhu se dají dosadit místo odhadu.
@@ -180,11 +210,17 @@ i právnické osoby. Ani `info@firma.cz` není volná adresa. Legální varianta
 prvního oslovení e-mailem bez souhlasu neexistuje. Pokuta až 10 000 000 Kč,
 precedent 6 000 000 Kč, důkazní břemeno celé na odesílateli.
 
-**Agent proto končí u nálezu a první kontakt dělá člověk.** Účastí ve
+**Agent proto končí u návrhu a odeslat ho musí člověk.** Účastí ve
 veřejné zakázce, přes kontaktní formulář na webu firmy, nebo veřejnou
 odpovědí ve vlákně, kde se problém řeší. Telefon na číslo zveřejněné na
 webu je podle metodiky ČTÚ měkčí než e-mail, ale ČTÚ za to i tak pokutoval,
 takže druhá volba.
+
+Pisař na tomhle nic nemění, jen ušetří psaní. Ke každému nálezu dopíše text
+do kontaktního formuláře, zprávu na LinkedIn a osnovu hovoru, tedy přesně
+ty tři cesty a žádnou čtvrtou. E-mail mezi kanály není, schéma pro něj nemá
+místo a validace nepustí e-mailovou adresu ani doprostřed věty. Odeslání
+dělá vždycky člověk: Lovec ani appka nikdy nic neodesílají a nemají čím.
 
 **Uvedení zdroje.** Data z Hlídače státu jsou pod licencí CC BY 3.0, tedy
 s povinným uvedením zdroje a funkčním odkazem. Každý nález proto nese

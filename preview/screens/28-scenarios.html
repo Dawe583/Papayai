@@ -31,8 +31,9 @@
 
      Varování ze scenar() jsou ryté řádky pod číslem, ne vykřičníky.
      Jsou to věty o tom, co runway spočítat neumí, a přesně proto
-     nesmí vypadat jako poplach. Vejdou se dvě, zbytek je jeden tichý
-     řádek, který je otevře v plachtě.
+     nesmí vypadat jako poplach. Každá říká fakt i důsledek, takže je
+     dlouhá: na desku se vejde jedna a se stropem tří řádků. Pod ní
+     stojí tichý řádek, který je otevře celé v plachtě.
 
      Bez vyplněného zůstatku obrazovka žádné číslo nevymýšlí. Runway
      se bez stavu účtu nepočítá a celá tahle obrazovka je o runwayi,
@@ -43,8 +44,9 @@
      Čísla ve fragmentu jsou návrhová pravda spočítaná ze stejného
      osiva jako zbytek galerie: zakázka za 200 000 a paušál 12 000
      měsíčně, tedy dvě zatažené páky a dvě varování. Je to zároveň
-     nejhustší stav, jaký obrazovka unese, aby bylo vidět, že se
-     vejde. V appce to všechno přepíše kresli(). -->
+     nejhustší stav, který může nastat, tedy dopad, useknutá věta
+     a řádek k plachtě, aby bylo vidět, že se to vejde. V appce to
+     všechno přepíše kresli(). -->
 <style>
   /* Prázdno a schované varianty. Ruční značku hidden systém nemá
      a musí přebít i prvky s vlastním display. */
@@ -59,18 +61,18 @@
   .s-scenarios .mira .kraj { flex: 0 0 74px; min-width: 0; }
   .s-scenarios .mira .kraj.p { text-align: right; }
   .s-scenarios .mira .stred { flex: 1; min-width: 0; text-align: center; }
-  .s-scenarios .mira .num { line-height: 1.1; margin-top: 4px; }
+  .s-scenarios .mira .num { line-height: 1; margin-top: 3px; }
   /* Přes rok se do serifové číslice nevejde, tak se z ní na ten jeden
      stav stane věta. Údaj to je pořád, jen se nedá napsat cifrou. */
   .s-scenarios .mira .num.slovo { font-family: inherit; font-size: 13px; line-height: 1.3; }
-  .s-scenarios .mira .kdy { font-size: 11px; line-height: 1.3; color: var(--ink-3); margin-top: 2px; }
+  .s-scenarios .mira .kdy { font-size: 11px; line-height: 1.2; color: var(--ink-3); margin-top: 1px; }
   .s-scenarios .mira .hero { line-height: 0.94; }
 
   /* ===== PRAVÍTKO =====
      Rytá stupnice od dneška do roka. Vlasové rýhy po týdnech,
      delší po čtvrtletích. Kreslí se přechodem, ne padesáti prvky:
      je to jedna rytina, ne padesát věcí. */
-  .s-scenarios .pravitko { position: relative; height: 30px; }
+  .s-scenarios .pravitko { position: relative; height: 26px; }
   .s-scenarios .pravitko .zaklad {
     position: absolute;
     left: 0;
@@ -148,7 +150,8 @@
 
   .s-scenarios .pravitko .kraj {
     position: absolute;
-    top: 17px;
+    top: 15px;
+    line-height: 11px;
     white-space: nowrap;
   }
   .s-scenarios .pravitko .kraj.l { left: 0; }
@@ -160,11 +163,21 @@
      verzálky ani prostrkání, jen rytinu do desky. */
   .s-scenarios .pod {
     font-size: 12px;
-    line-height: 1.45;
+    line-height: 1.4;
     color: var(--ink-3);
     text-shadow: var(--engrave);
   }
-  .s-scenarios .pod .veta + .veta { margin-top: 7px; }
+  .s-scenarios .pod .veta + .veta { margin-top: 5px; }
+  /* Věta ze scenar() říká fakt i důsledek a je proto dlouhá. Na desce
+     přístroje se nesmí rozlézt, tak má strop tři řádky a celé znění
+     otevře řádek pod ní. Useknout větu a nedat k ní cestu by bylo
+     horší než ji nemít: varování je právě to, co runway nespočítá. */
+  .s-scenarios .pod .veta.dlouha {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
   /* Dopad v korunách je odpověď, ne poznámka, tak má plnější tuš než
      věty pod ním. Je to druhá polovina otázky: kolik to udělá s penězi. */
   .s-scenarios .pod .veta.dopad { color: var(--ink-2); }
@@ -174,10 +187,10 @@
      Deska s pěti pákami. Jediný vystouplý předmět obrazovky, proto
      nevystupuje žádná páka zvlášť: dráhy jsou vyfrézované do desky
      a jediné, co z ní kouká, jsou hlavice šoupátek. */
-  .s-scenarios .pult { border-radius: 18px; padding: 7px 16px; }
+  .s-scenarios .pult { border-radius: 18px; padding: 6px 16px; }
   .s-scenarios .paka {
     position: relative;
-    height: 21px;
+    height: 20px;
     touch-action: none;   /* tažení po páce nesmí rolovat plochu pod ní */
     cursor: pointer;
   }
@@ -269,7 +282,7 @@
   /* Spodní skupina drží dole u palce. Když varování narostou, ubere se
      vzduch nad ní, ne poloha pák: ovladač, který uskakuje podle toho,
      kolik je nad ním textu, se nedá trefit poslepu. */
-  .s-scenarios .spodni { padding-top: var(--s2); margin-bottom: 28px; }
+  .s-scenarios .spodni { padding-top: var(--s1); margin-bottom: 25px; }
   .s-scenarios .cesta { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 </style>
 <div class="phone">
@@ -291,7 +304,7 @@
            stavu účtu nepočítá a tahle obrazovka je celá o runwayi. -->
       <div data-p="pristroj">
 
-        <div class="mira mt3" data-p="mira">
+        <div class="mira mt2" data-p="mira">
           <div class="kraj l">
             <span class="lbl">Před</span>
             <div class="num tab" data-p="predTydnu">19</div>
@@ -309,14 +322,14 @@
         </div>
 
         <!-- Za obzorem. Dvanáct měsíců je všechno, co simulace vidí,
-             takže rozdíl v týdnech tam přestává být údaj a stane se
-             z něj věta. Vymyslet číslo by bylo horší než ho neříct. -->
-        <div class="center mt3" data-p="obzor" hidden>
+             takže rozdíl v týdnech tam přestává být údaj. Na místě
+             hlavního čísla pak stojí slovo, ne vymyšlená cifra, a to,
+             odkud kam se to hnulo, řekne rytý řádek níž. Blok je
+             schválně stejně vysoký jako měřidlo: přepnutí stavu nesmí
+             posunout pult, na který míří palec. -->
+        <div class="center mt2" data-p="obzor" hidden>
           <div class="hero sm" data-p="obzorSlovo">Přes rok</div>
-          <div class="txt dim mt2" data-p="obzorVeta">
-            Z 19 týdnů na přes rok. O kolik přesně, appka neřekne: dál
-            než dvanáct měsíců nevidí.
-          </div>
+          <span class="lbl" data-p="obzorLbl">runway po scénáři</span>
         </div>
 
         <div class="pravitko mt2" data-p="pravitko" role="img"
@@ -332,12 +345,11 @@
           <span class="lbl kraj p">Rok</span>
         </div>
 
-        <div class="pod mt2" data-p="reci">
+        <div class="pod mt1" data-p="reci">
           <div class="veta dopad">Do roka přiteče o 332 000 Kč víc.</div>
-          <div class="veta">Paušál se do runway počítá jako jistý příjem.
+          <div class="veta dlouha">Paušál se do runway počítá jako jistý příjem.
             Dokud není podepsaný, je to slib, a slib se dá vypovědět mailem.</div>
-          <div class="veta">Vychází 61,6 hodiny týdně proti stropu 45 h.
-            Do týdne se to nevejde, takže se posune buď termín, nebo víkend.</div>
+          <div class="veta vic" data-akce="vice">Celé znění, 2 poznámky</div>
         </div>
 
       </div>
@@ -390,8 +402,8 @@
           <div class="paka" data-paka="pausal" role="slider" tabindex="0"
                aria-label="Sjednám paušál" aria-valuemin="0" aria-valuemax="30000"
                aria-valuenow="12000" aria-valuetext="12 000 Kč měsíčně">
-            <span class="lbl">Paušál</span>
-            <span class="hod">12 000 Kč měsíčně</span>
+            <span class="lbl">Měsíční paušál</span>
+            <span class="hod">12 000 Kč</span>
             <i class="draha"><i class="napln" style="--a:0;--b:0.4"></i></i>
             <i class="hlavice" style="--p:0.4"></i>
           </div>
@@ -406,9 +418,13 @@
           </div>
         </div>
 
+        <!-- Scénář nesmí být slepá ulička. Cesta ven je rytý řádek,
+             ne tlačítko: vystouplý předmět na obrazovce už jeden je
+             a je to pult. Ukáže se jen tehdy, když je z čeho zakázku
+             založit, tedy když je zatažená páka Zakázka. -->
         <div class="pod mt2" data-p="spodek">
           Nic se neukládá.
-          <span class="cesta" data-akce="doNove">Založit z toho zakázku</span>
+          <span class="cesta" data-akce="doNove" data-p="cesta">Založit z toho zakázku</span>
         </div>
 
       </div>

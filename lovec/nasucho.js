@@ -352,8 +352,7 @@ async function main() {
     }, true],
     // Pomlčka je i tady zapsaná kódem, ať ji tenhle soubor neobsahuje.
     ['pomlčka v návrhu neprojde', (d) => {
-      d.nalezy[0].navrhy.linkedin.text = 'Dobrý den, viděl jsem vaši zakázku' +
-        String.fromCharCode(0x2014) + ' ozvěte se, třicet minut hovoru je u mě zdarma.';
+      d.nalezy[0].navrhy.linkedin.text = 'Dobrý den, viděl jsem vaši zakázku \u2014 ozvěte se, třicet minut je u mě zdarma.';
     }, true],
     ['krátký návrh neprojde', (d) => { d.nalezy[0].navrhy.linkedin.text = 'Dobrý den.'; }, true],
     ['dlouhý návrh neprojde', (d) => { d.nalezy[0].navrhy.linkedin.text = 'a'.repeat(601); }, true],

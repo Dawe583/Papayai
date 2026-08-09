@@ -1518,6 +1518,14 @@ window.Etalon = window.Etalon || {};
       // Vezmu zakázku. Je sjednaná, tedy jistá, ne vážená fází: kdo si
       // scénář kreslí, ptá se "co když ji vezmu", ne "co když se ozvou".
       if (z.co === 'zakazka') {
+        // Záporná cena je překlep, ne scénář. Oříznout ji potichu na nulu
+        // by ukázalo nulový dopad bez vysvětlení, což je horší než chyba:
+        // člověk uvidí, že se nic nestalo, a bude hledat vinu v datech.
+        if ((z.cena || 0) < 0) {
+          varuj(varovani, 'zapornaCena', 'Zakázka za zápornou cenu není scénář, ' +
+            'do čísla se nepromítla. Ztrátu peněz kreslí ztráta klienta, ne zakázka.');
+          return;
+        }
         var cena = Math.max(0, Math.round(z.cena || 0));
         var konec = posun(odKdyScenare(z.odKdy), SCENAR_TYDNU * 7);
         zakazekNavic++;
@@ -1633,6 +1641,16 @@ window.Etalon = window.Etalon || {};
     // můžou celé vejít před den, kdy účet protíná nulu, a pak se nestane
     // nic. Co za tu dobu nepřijde, tedy práce, kterou neseženu, protože
     // nejsem u telefonu, v datech není a odečíst se nedá.
+    // Simulace kouká dvanáct měsíců dopředu. Volno delší než obzor se do
+    // čísla celé nevejde a rozdíl se opře o strop, takže by výsledek tvrdil
+    // mírnější dopad, než jaký by ve skutečnosti byl. Řekni to nahlas,
+    // jinak je delší volno na displeji optimističtější než kratší.
+    if (tydnuVolna > 52) {
+      varuj(varovani, 'obzor', 'Volno přes rok je za obzorem simulace, ' +
+        'ta počítá dvanáct měsíců. Rozdíl se opřel o strop a skutečný dopad ' +
+        'je horší než tohle číslo.');
+    }
+
     if (tydnuVolna && !rozdil && !dopad) {
       varuj(varovani, 'volno', 'Volno se v runwayi neprojevilo, posunuté platby zůstaly ' +
         'před dnem, kdy účet protíná nulu. Práce, která by za tu dobu přišla, ' +

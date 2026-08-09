@@ -40,6 +40,7 @@ OBRAZOVKY = [
     ("05-zakazka", "zakazka", "Detail zakázky"),
     ("06-nova-zakazka", "nova", "Nová zakázka"),
     ("23-vyhled", "vyhled", "Runway"),
+    ("28-scenarios", "scenarios", "Scenarios"),
     ("08-vykaz", "vykaz", "Timesheet"),
     ("09-kasa", "kasa", "Cash, měsíc"),
     ("14-kasa-rok", "kasa-rok", "Cash, rok a předpověď"),
@@ -73,7 +74,7 @@ SEKCE = [
      ["09-kasa", "14-kasa-rok", "15-faktura"]),
     ("Runway", "Předvídatelnost příjmů, tedy hlavní bolest podle 05-vyzkum.md. "
                "Kolik zbývá dní, vážená pipeline a termíny, ze kterých plyne práce.",
-     ["23-vyhled", "24-terminy", "25-revize"]),
+     ["23-vyhled", "28-scenarios", "24-terminy", "25-revize"]),
     ("Capture", "Etapa tři. Nejpoužívanější věc v celé appce, Inbox, který "
                 "z ní vzniká, a hledání přes všechno.",
      ["10-zapis", "11-hromadka", "12-hledani"]),

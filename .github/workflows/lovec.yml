@@ -104,9 +104,44 @@ jobs:
           path: lovec/data/navrh.json
           retention-days: 7
 
+  pisar:
+    name: Návrhy oslovení
+    needs: posud
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Schválně jen návrh, ne surová data. Pisař tak nemá u sebe kontaktní
+      # osoby zakázek ani celý cizí text, jen dvě věty, které prošly
+      # ověřením. Kdo sem přidá stažení artefaktu lovec-surove, ruší to.
+      - uses: actions/download-artifact@v4
+        with:
+          name: lovec-navrh
+          path: lovec/data
+
+      - name: Napsat návrhy oslovení
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node lovec/pisar.js
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lovec-osloveni
+          path: lovec/data/osloveni.json
+          retention-days: 7
+
   zapis:
     name: Ověření a zápis
-    needs: posud
+    needs: pisar
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Jediná práce s právem zápisu. Nemá HLIDAC_TOKEN ani ANTHROPIC_API_KEY
@@ -122,17 +157,18 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: lovec-navrh
+          name: lovec-osloveni
           path: lovec/data
 
       # Ověření je samostatný krok, i když si ho zapis.js dělá znovu.
       # Když spadne tenhle, je z běhu hned vidět, že vinu nese návrh,
-      # a ne zápis.
+      # a ne zápis. Cesta se předává schválně: výchozí je navrh.json,
+      # tedy soubor bez návrhů oslovení, a ten se sem už nedostane.
       - name: Ověřit návrh proti schématu
-        run: node lovec/overit.js
+        run: node lovec/overit.js lovec/data/osloveni.json
 
       - name: Zapsat nalezy.json
-        run: node lovec/zapis.js
+        run: node lovec/zapis.js lovec/data/osloveni.json
 
       - name: Commitnout, když se něco změnilo
         run: |
