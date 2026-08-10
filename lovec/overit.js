@@ -355,11 +355,39 @@ function zkontrolujKonkretnost(text, misto, chyby, nalez) {
 
   const k = KLIC(text);
   const sedi = (kotva) => typeof kotva === 'string' && kotva !== '' && k.indexOf(kotva) >= 0;
-  if (kotvy.some(sedi)) return;
+  const nalezene = kotvy.filter(sedi);
 
-  chyby.push(misto + ': není v něm ani jedno slovo z nálezu, takže by se dal ' +
-    'poslat komukoli. Aspoň jedno z těchhle slov musí v textu padnout, stačí ' +
-    'kmen a klidně v jiném tvaru: ' + kotvy.slice(0, 8).join(', '));
+  /* Dvě kotvy, ne jedna, a je to opravené po oponentuře.
+
+     S jednou se dal napsat úplně obecný text, do kterého se vsunulo jediné
+     podstatné jméno z nadpisu, a prošel. Horší bylo, co následovalo: ten
+     samý text prošel i u úplně jiného nálezu, stačilo to jedno slovo
+     vyměnit. Zámek tedy neměřil konkrétnost, měřil výskyt jednoho
+     podřetězce, a přesně tomu se říká generický text.
+
+     Dvě různé kotvy se jedním slovem obejít nedají. Text, který mluví
+     o rezervacích i o evidenci plateb, se na jinou zakázku přenést nedá,
+     protože tu druhou věc si musel vzít odsud.
+
+     Proč ne tři: měřeno na kanonických dobrých příkladech v psani.js,
+     dvě sedí s rezervou, tři už by z nich shodily část, a pravidlo, které
+     shazuje vzorové texty, je špatné pravidlo. A když nález sám nabízí
+     jen jednu kotvu, chce se jedna: víc, než v zadání je, se vymyslet dá
+     jedině lhaním. */
+  const CHCE = kotvy.length >= 2 ? 2 : 1;
+  if (nalezene.length >= CHCE) return;
+
+  if (nalezene.length === 0) {
+    chyby.push(misto + ': není v něm ani jedno slovo z nálezu, takže by se dal ' +
+      'poslat komukoli. Musí v něm padnout aspoň ' + CHCE + ' z těchhle slov, ' +
+      'stačí kmen a klidně v jiném tvaru: ' + kotvy.slice(0, 8).join(', '));
+    return;
+  }
+
+  chyby.push(misto + ': je v něm jen jedno slovo z nálezu (' + nalezene[0] +
+    '), takže se stejný text dá po výměně toho jednoho slova poslat na ' +
+    'jinou zakázku. Přidej druhou konkrétní věc odsud: ' +
+    kotvy.filter((x) => nalezene.indexOf(x) < 0).slice(0, 8).join(', '));
 }
 
 function zkontrolujDelkuVet(text, misto, chyby) {
