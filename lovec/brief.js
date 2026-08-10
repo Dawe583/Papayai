@@ -58,9 +58,22 @@ const MODEL = 'claude-opus-5';
 const USILI = 'low';
 
 /* Jmenovitý seznam, ne pouhé zapnutí nástrojů: mozek.js jinak posílá
-   --no-tools a to je správný výchozí stav. Briefing potřebuje hledání a nic
-   jiného, běh Pythonu ani sahání na soubory tenhle proces mít nemá. */
-const NASTROJE = ['websearch'];
+   --no-tools a to je správný výchozí stav.
+
+   Stálo tu ['websearch'] a byl to omyl, který se choval hůř než chyba.
+   Websearch je skill, ne nástroj, Prime Agent neznámé jméno v --tools
+   mlčky přeskočí, takže briefing běžel bez hledání a tvářil se, že
+   hledá. Dokumentace je v tomhle jednoznačná: "Built-in tools: ipython."
+   Skill se spouští uvnitř toho kernelu, takže jméno nástroje je ipython
+   a jinak se k hledání dostat nedá.
+
+   Znamená to, že tenhle jediný krok Lovce má spouštění kódu, a to nad
+   textem z živé cizí stránky. Proto k němu patří všechno ostatní, co
+   tenhle soubor drží: žádné právo zápisu do repozitáře, žádná surová
+   data, osekané prostředí a prázdný pracovní adresář od mozek.js,
+   a tvrdé ověření každého faktu, než se uloží. Kdyby některá z těch
+   věcí odpadla, tenhle řádek se musí vrátit na --no-tools. */
+const NASTROJE = ['ipython'];
 
 const NEJVIC_FAKTU = 5;
 

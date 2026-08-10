@@ -130,12 +130,16 @@ vylepšení, ne podmínka běhu, a tak je i napsaný.
 Klíč se navíc kontroluje dřív, než se zaplatí první dotaz, takže hláška
 o něm je jedna, ne pět.
 
-**Jedna past, která se pozná až naostro.** `websearch` je skill, ne nástroj.
-Skill je Python a spouští se vestavěným IPythonem, takže ve jmenovitém
-seznamu nástrojů musí stát jméno toho nástroje, který skill rozběhne. Neznámé
-jméno Prime Agent mlčky přeskočí, a agent pak nemá nástroje žádné. Nespadne
-to, jen se nehledá. Kdo sahá na `NASTROJE` v `brief.js`, ať si po běhu
-v logu ověří, že se hledání opravdu spustilo.
+**Past, do které briefing spadl a je z ní ponaučení.** `websearch` je skill,
+ne nástroj. Skill je Python a spouští se vestavěným IPythonem, a dokumentace
+Prime Agenta říká jednou větou, co vestavěné je: "Built-in tools: `ipython`."
+Nic jiného. V `brief.js` proto chvíli stálo `NASTROJE = ['websearch']`, což
+Prime Agent mlčky přeskočil, takže briefing běžel bez hledání a tvářil se,
+že hledá. Nespadlo to, jen to nic nedělalo, a to je horší než chyba.
+
+Opravené je to na dvou místech naráz. `brief.js` si říká o `ipython`,
+a `mozek.js` má seznam povolených jmen a na neznámé jméno vyhodí chybu.
+Tichý běh bez nástroje, o který si někdo řekl, tím přestal být možný.
 
 ---
 
@@ -152,9 +156,16 @@ Proto platí jedno pravidlo a jedna výjimka.
 
 **Pravidlo: kdo čte cizí text, běží s `--no-tools`.** To je výchozí stav
 v `mozek.js`. Nástroje se nezapínají tím, že se odebere zákaz, ale tím, že
-si volající řekne o jmenovitý seznam. Rozdíl je podstatný: neznámé jméno
-Prime Agent mlčky přeskočí, takže překlep v seznamu znamená míň nástrojů,
-nikdy víc. Zapomenutý zákaz by znamenal opak.
+si volající řekne o jmenovitý seznam, a ten se kontroluje proti seznamu
+povolených. Neznámé jméno skončí chybou, ne tichým během bez nástroje.
+
+Ke stejnému pravidlu patří dvě věci, které `mozek.js` dělá potomkovi
+navíc, a obě jsou tu kvůli briefingu. Prostředí se skládá ze seznamu
+povolených proměnných, ne z `process.env`: na runneru jinak leží
+`ACTIONS_RUNTIME_TOKEN`, `GITHUB_TOKEN` a cesty `GITHUB_ENV` a
+`GITHUB_PATH`, kterými se dá podstrčit další krok běhu. A pracovní
+adresář je pokaždé nový a prázdný, aby kernel neseděl v repozitáři.
+Klíč `SERPER_API_KEY` navíc dostane jen běh, který opravdu hledá.
 
 Do stejné kategorie patří i to, co `mozek.js` posílá vždycky:
 `--no-session`, `--no-context-files`, `--no-extensions`,

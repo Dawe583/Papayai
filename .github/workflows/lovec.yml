@@ -41,9 +41,11 @@ concurrency:
 
 jobs:
   sber:
-    name: Sběr z Hlídače státu
+    name: Sběr ze čtyř otevřených zdrojů
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Zdroje jsou čtyři a jeden z nich je CSV registru ekonomických subjektů,
+    # tedy stovky mebibajtů. Deset minut byl strop z časů, kdy byl zdroj jeden.
+    timeout-minutes: 25
     # Čtení stačí na checkout skriptů. Zápis tahle práce mít nesmí.
     permissions:
       contents: read
@@ -57,6 +59,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+
+      # Paměť zdrojů mezi běhy, tedy Last-Modified a ETag. Bez ní zdroje
+      # nemají co poslat v podmíněném dotazu a registr ekonomických subjektů
+      # se stáhne celý pokaždé. Klíč nese číslo běhu, aby se stav ukládal
+      # znovu, restore-keys vytáhne poslední, který existuje.
+      - uses: actions/cache@v4
+        with:
+          path: lovec/data/zdroje-stav.json
+          key: lovec-zdroje-${{ github.run_id }}
+          restore-keys: |
+            lovec-zdroje-
 
       - name: Přečti veřejné zakázky
         env:
@@ -93,6 +106,26 @@ jobs:
           name: lovec-surove
           path: lovec/data
 
+      # Prime Agent, natvrdo připnutá verze a ověřený otisk.
+      # SCHVÁLNĚ SE NEPOUŠTÍ curl | sh, i když to tak výrobce nabízí.
+      # Instalační skript se stahuje při každém běhu znovu, takže by se
+      # v úloze, která drží ANTHROPIC_API_KEY, spouštělo to, co je na té
+      # adrese zrovna teď. Tady se stahuje jeden konkrétní balík, jehož
+      # otisk leží v tomhle souboru, a když nesedí, běh spadne dřív,
+      # než se cokoli spustí. Nová verze se nasazuje změnou obou řádků,
+      # tedy vědomě, ne tím, že si ji někdo vydá.
+      - name: Nainstaluj Prime Agenta
+        env:
+          PA_VERZE: '0.7.1'
+          PA_OTISK: 'd68612c83239caafab72cc76c55ac572bfd07a059ea8fbd2a3ddbe1f2b55dcdb'
+        run: |
+          set -euo pipefail
+          url="https://pub-728493de92a943e2a9b2d17b4719f318.r2.dev/releases/v${PA_VERZE}/prime-agent-${PA_VERZE}.tgz"
+          curl -fsSL --retry 3 --max-time 300 -o /tmp/prime-agent.tgz "$url"
+          echo "${PA_OTISK}  /tmp/prime-agent.tgz" | sha256sum -c -
+          npm install -g --no-fund --no-audit --loglevel=error /tmp/prime-agent.tgz
+          prime-agent --version
+
       - name: Protřídit a posoudit
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -104,9 +137,74 @@ jobs:
           path: lovec/data/navrh.json
           retention-days: 7
 
+  # Briefing. JEDINÁ práce v celém Lovci, která běží se zapnutými nástroji,
+  # protože hledání skillem websearch jede uvnitř vestavěného ipythonu.
+  # Znamená to spouštění kódu v procesu, který čte živý cizí web, a proto
+  # má tahle práce nejužší okolí ze všech:
+  #   contents: read, tedy žádný zápis do repozitáře,
+  #   žádný artefakt lovec-surove, tedy žádná kontaktní osoba ani celý cizí text,
+  #   jen návrh, který už prošel posudkem,
+  #   a mozek.js jí navíc osekává prostředí a dává prázdný pracovní adresář.
+  # Kdo sem přidá contents: write nebo stažení surových dat, ruší tohle celé.
+  brief:
+    name: Briefing, dohledání veřejných faktů
+    needs: posud
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Prime Agent, natvrdo připnutá verze a ověřený otisk.
+      # SCHVÁLNĚ SE NEPOUŠTÍ curl | sh, i když to tak výrobce nabízí.
+      # Instalační skript se stahuje při každém běhu znovu, takže by se
+      # v úloze, která drží ANTHROPIC_API_KEY, spouštělo to, co je na té
+      # adrese zrovna teď. Tady se stahuje jeden konkrétní balík, jehož
+      # otisk leží v tomhle souboru, a když nesedí, běh spadne dřív,
+      # než se cokoli spustí. Nová verze se nasazuje změnou obou řádků,
+      # tedy vědomě, ne tím, že si ji někdo vydá.
+      - name: Nainstaluj Prime Agenta
+        env:
+          PA_VERZE: '0.7.1'
+          PA_OTISK: 'd68612c83239caafab72cc76c55ac572bfd07a059ea8fbd2a3ddbe1f2b55dcdb'
+        run: |
+          set -euo pipefail
+          url="https://pub-728493de92a943e2a9b2d17b4719f318.r2.dev/releases/v${PA_VERZE}/prime-agent-${PA_VERZE}.tgz"
+          curl -fsSL --retry 3 --max-time 300 -o /tmp/prime-agent.tgz "$url"
+          echo "${PA_OTISK}  /tmp/prime-agent.tgz" | sha256sum -c -
+          npm install -g --no-fund --no-audit --loglevel=error /tmp/prime-agent.tgz
+          prime-agent --version
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: lovec-navrh
+          path: lovec/data
+
+      # Bez SERPER_API_KEY skill nemá čím hledat. Briefing to pozná, skončí
+      # nulou a soubor nezaloží: je to vylepšení textů, ne podmínka běhu.
+      - name: Dohledat veřejná fakta
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+        run: node lovec/brief.js
+
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('lovec/data/brief.json') != ''
+        with:
+          name: lovec-brief
+          path: lovec/data/brief.json
+          retention-days: 7
+
   pisar:
     name: Návrhy oslovení
-    needs: posud
+    needs: [posud, brief]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -126,6 +224,34 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: lovec-navrh
+          path: lovec/data
+
+      # Prime Agent, natvrdo připnutá verze a ověřený otisk.
+      # SCHVÁLNĚ SE NEPOUŠTÍ curl | sh, i když to tak výrobce nabízí.
+      # Instalační skript se stahuje při každém běhu znovu, takže by se
+      # v úloze, která drží ANTHROPIC_API_KEY, spouštělo to, co je na té
+      # adrese zrovna teď. Tady se stahuje jeden konkrétní balík, jehož
+      # otisk leží v tomhle souboru, a když nesedí, běh spadne dřív,
+      # než se cokoli spustí. Nová verze se nasazuje změnou obou řádků,
+      # tedy vědomě, ne tím, že si ji někdo vydá.
+      - name: Nainstaluj Prime Agenta
+        env:
+          PA_VERZE: '0.7.1'
+          PA_OTISK: 'd68612c83239caafab72cc76c55ac572bfd07a059ea8fbd2a3ddbe1f2b55dcdb'
+        run: |
+          set -euo pipefail
+          url="https://pub-728493de92a943e2a9b2d17b4719f318.r2.dev/releases/v${PA_VERZE}/prime-agent-${PA_VERZE}.tgz"
+          curl -fsSL --retry 3 --max-time 300 -o /tmp/prime-agent.tgz "$url"
+          echo "${PA_OTISK}  /tmp/prime-agent.tgz" | sha256sum -c -
+          npm install -g --no-fund --no-audit --loglevel=error /tmp/prime-agent.tgz
+          prime-agent --version
+
+      # Brief je nepovinný. Když ho briefing nezaložil (chybí klíč k hledání
+      # nebo neprošel jediný fakt), stažení selže a jde se dál bez něj.
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: lovec-brief
           path: lovec/data
 
       - name: Napsat návrhy oslovení

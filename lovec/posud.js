@@ -21,9 +21,8 @@
 'use strict';
 
 const { SOUBORY, nacti, uloz, den, denZApi, spi, konec } = require('./spolecne');
+const mozek = require('./mozek');
 
-const API = 'https://api.anthropic.com/v1/messages';
-const VERZE_API = '2023-06-01';
 
 /* Modely podle docs/09-agent.md. Haiku protřídí všechno, protože je toho
    hodně a je levné. Opus posoudí hrstku, protože tam záleží na úsudku. */
@@ -231,93 +230,33 @@ const SCHEMA_POSUDKU = {
 };
 
 /* ----------------------------------------------------------------
-   Volání modelu. Syrové HTTP, protože repozitář nemá package.json
-   ani jednu závislost a nemá cenu ji zavádět kvůli jednomu POSTu.
+   Volání modelu. Od přechodu na Prime Agenta tady žádné HTTP není:
+   ptá se mozek.js, a to je jediné místo v Lovci, které s modelem mluví.
+   Tahle funkce zůstala jen jako jméno, na které volají posud() a nasucho.js,
+   takže si oba dál podstrkují volání zvenku a nic o výměně motoru nevědí.
    ---------------------------------------------------------------- */
 
-const uctenka = { vstup: 0, vystup: 0, kesZapis: 0, kesCteni: 0 };
+/* Účtenka za tokeny je pryč a je to skutečná ztráta, ne přehlédnutí.
+   API vracelo usage s počty vstupu, výstupu a obou stran keše a tisklo se
+   to po každém běhu, aby bylo vidět, jestli se keš promptu vůbec chytila.
+   Prime Agent tahle čísla v --mode json nedává, takže je nemám odkud vzít.
+   Vymýšlet je nebo tisknout nuly by bylo horší než je netisknout: číslo,
+   kterému se nedá věřit, je horší než žádné. Útrata se dá číst na účtu
+   u poskytovatele modelu. */
 
 async function volejModel(p) {
-  const klic = process.env.ANTHROPIC_API_KEY;
-  if (!klic) throw new Error('chybí ANTHROPIC_API_KEY');
-
-  const telo = {
+  return mozek.volej({
+    system: p.system,
+    uziv: p.uziv,
+    schema: p.schema,
     model: p.model,
-    max_tokens: p.maxTokens,
-    system: [{ type: 'text', text: p.system, cache_control: { type: 'ephemeral' } }],
-    messages: [{ role: 'user', content: p.uziv }],
-    output_config: { format: { type: 'json_schema', schema: p.schema } },
-  };
-  if (p.usili) telo.output_config.effort = p.usili;
-
-  const hlavicky = {
-    'content-type': 'application/json',
-    'x-api-key': klic,
-    'anthropic-version': VERZE_API,
-  };
-
-  // Opus 5 má ostřejší bezpečnostní klasifikátory a smí odmítnout. Záloha
-  // nechá stejný dotaz doběhnout na jiném modelu místo toho, aby celý týdenní
-  // běh spadl kvůli jedné zakázce, která něčemu připomněla něco jiného.
-  let sezalohou = !!p.zaloha;
-  if (sezalohou) {
-    telo.fallbacks = 'default';
-    hlavicky['anthropic-beta'] = 'server-side-fallback-2026-07-01';
-  }
-
-  let posledni = null;
-  for (let pokus = 1; pokus <= 3; pokus++) {
-    if (pokus > 1) await spi(pokus * 5000);
-
-    const odpoved = await fetch(API, {
-      method: 'POST',
-      headers: hlavicky,
-      body: JSON.stringify(telo),
-      signal: AbortSignal.timeout(p.cekaniMs),
-    });
-
-    if (odpoved.status === 429 || odpoved.status >= 500) {
-      posledni = new Error('model vrátil ' + odpoved.status);
-      continue;
-    }
-    if (!odpoved.ok) {
-      const telochyby = (await odpoved.text()).slice(0, 300);
-
-      // Záloha je nová věc za beta hlavičkou. Když ji účet nemá, je to
-      // 400 a bez tohohle by kvůli pojistce spadl celý týdenní běh.
-      // Pojistka smí chybět, posudek ne.
-      if (odpoved.status === 400 && sezalohou && /fallback|beta/i.test(telochyby)) {
-        console.warn('Lovec: účet nezná zálohu modelu, pokračuji bez ní. (' + telochyby + ')');
-        sezalohou = false;
-        delete telo.fallbacks;
-        delete hlavicky['anthropic-beta'];
-        posledni = new Error('model vrátil 400 na zálohu');
-        continue;
-      }
-
-      throw new Error('model vrátil ' + odpoved.status + ': ' + telochyby);
-    }
-
-    const data = await odpoved.json();
-
-    if (data.stop_reason === 'refusal') {
-      const duvod = data.stop_details ? data.stop_details.category : 'neuveden';
-      throw new Error('model odmítl odpovědět, důvod ' + duvod);
-    }
-    if (data.stop_reason === 'max_tokens') {
-      throw new Error('odpověď se nevešla do max_tokens, JSON by byl useknutý');
-    }
-
-    const u = data.usage || {};
-    uctenka.vstup += u.input_tokens || 0;
-    uctenka.vystup += u.output_tokens || 0;
-    uctenka.kesZapis += u.cache_creation_input_tokens || 0;
-    uctenka.kesCteni += u.cache_read_input_tokens || 0;
-
-    const text = (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
-    return JSON.parse(text);
-  }
-  throw posledni;
+    usili: p.usili,
+    maxTokens: p.maxTokens,
+    cekaniMs: p.cekaniMs,
+    // Posudek čte syrový text z Hlídače, tedy to nejcizejší, co Lovec má.
+    // Nástroje tady nemají co dělat a mozek.js je bez požádání nepustí,
+    // takže se tu schválně nic nepředává.
+  });
 }
 
 /* ----------------------------------------------------------------
@@ -439,8 +378,6 @@ async function main() {
   // Cache promptu na Haiku potřebuje sdílenou předponu aspoň 4 096 tokenů.
   // Pod ní se mlčky neprovede a kesZapis zůstane nula. Proto se čísla tisknou:
   // ať je po prvním běhu vidět, jestli se cache doopravdy chytila.
-  console.log('Lovec: tokeny vstup ' + uctenka.vstup + ', výstup ' + uctenka.vystup +
-    ', keš zápis ' + uctenka.kesZapis + ', keš čtení ' + uctenka.kesCteni + '.');
   console.log('Lovec: návrh uložen do ' + SOUBORY.navrh + ', teď ho musí schválit overit.js.');
 }
 

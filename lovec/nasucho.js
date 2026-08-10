@@ -360,7 +360,11 @@ function podstrcenyBrief(prompty, rezim) {
   return async function volej(p) {
     prompty.push(p.system + '\n' + p.uziv);
 
-    if (!Array.isArray(p.nastroje) || p.nastroje.indexOf('websearch') < 0) {
+    // Hledání se dělá skillem websearch, ale ten běží uvnitř vestavěného
+    // nástroje ipython a jiné jméno Prime Agent nezná. Kdyby tu stálo
+    // websearch, zkouška by schvalovala stav, ve kterém briefing nehledá
+    // a tváří se, že hledá, protože neznámé jméno se mlčky přeskočí.
+    if (!Array.isArray(p.nastroje) || p.nastroje.indexOf('ipython') < 0) {
       throw new Error('nasucho: briefing si o hledání neřekl, seznam nástrojů je ' +
         JSON.stringify(p.nastroje));
     }
@@ -722,12 +726,22 @@ async function main() {
   overit('schéma jde modelu v promptu, protože jinak se vynutit nedá',
     String(argumenty.hodnoty['--append-system-prompt']).indexOf('"odpoved"') >= 0);
 
-  const sNastroji = await zkusMozek('holy', { nastroje: ['websearch'] });
+  const sNastroji = await zkusMozek('holy', { nastroje: ['ipython'] });
   const argumentyN = spusteniPrime()[0] || { prepinace: [], hodnoty: {} };
   overit('kdo si o nástroje řekne, dostane jmenovitý seznam, ne jen zrušený zákaz',
-    !!sNastroji.hodnota && argumentyN.hodnoty['--tools'] === 'websearch' &&
+    !!sNastroji.hodnota && argumentyN.hodnoty['--tools'] === 'ipython' &&
     argumentyN.prepinace.indexOf('--no-tools') < 0,
     JSON.stringify(argumentyN.hodnoty['--tools']) + ' ' + argumentyN.prepinace.join(' '));
+
+  // Neznámý nástroj musí spadnout hlasitě. Prime Agent ho mlčky přeskočí,
+  // takže bez téhle kontroly se dá požádat o hledání a nedostat ho, aniž
+  // by to kdokoli poznal. Přesně tím trpěl briefing, který si říkal
+  // o websearch, což je skill, ne nástroj.
+  const spatnyNastroj = await zkusMozek('holy', { nastroje: ['websearch'] });
+  const vybuchlo = spatnyNastroj.chyba ? spatnyNastroj.chyba.message : '';
+  overit('neznámý nástroj skončí chybou, ne tichým během bez něj',
+    /neznámý nástroj/.test(vybuchlo) && /ipython/.test(vybuchlo),
+    vybuchlo || 'nevyhodilo nic');
 
   const smeti = await zkusMozek('smeti');
   overit('mozek přeskočí řádek, který není JSON, a nespadne',

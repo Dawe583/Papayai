@@ -39,6 +39,9 @@
 'use strict';
 
 const { spawn } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 const { podleSchematu } = require('./overit');
 
 /* Záměrně přes proměnnou prostředí: nasucho.js sem podstrčí falešnou binárku
@@ -55,6 +58,60 @@ const PRODLEVA_MS = 5000;
 const OPRAVY = 2;
 
 const USILI_POVOLENE = ['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'];
+
+/* Nástroje, o které se smí požádat. Dokumentace Prime Agenta to říká
+   jednou větou: "Built-in tools: ipython." Nic jiného vestavěné není
+   a skill, včetně websearch, se spouští uvnitř téhle jedné věci.
+   Zapnout nástroje tedy znamená dát agentovi python kernel, tedy
+   spouštění kódu. U briefingu, který čte živý cizí web, je to ta
+   nejcitlivější kombinace v celém Lovci, a proto k ní patří i osekané
+   prostředí a prázdný pracovní adresář níž. */
+const NASTROJE_POVOLENE = ['ipython'];
+
+/* Proměnné prostředí, které potomek dostane. Je to seznam povolených,
+   ne zakázaných, a je to schválně: na runneru GitHub Actions leží
+   v prostředí ACTIONS_RUNTIME_TOKEN, GITHUB_TOKEN a cesty GITHUB_ENV
+   a GITHUB_PATH, kterými se dá runneru podstrčit další krok. Lokálně
+   je tam celý Davidův shell. Předat potomkovi process.env znamená dát
+   tohle všechno procesu, který si při zapnutých nástrojích umí spustit
+   kód podle textu z cizí stránky. Seznam zakázaných by se musel
+   doplňovat s každou novou proměnnou, seznam povolených ne. */
+const PROMENNE_VZDY = [
+  'PATH', 'HOME', 'TMPDIR', 'LANG', 'LC_ALL', 'TZ',
+  // Klíč k modelu. Bez něj Prime Agent neodpoví.
+  'ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'GEMINI_API_KEY', 'PRIME_API_KEY',
+  // Volba poskytovatele a modelu.
+  'PRIME_PROVIDER', 'PRIME_MODEL',
+  // Odchozí spojení přes proxy a vlastní certifikáty.
+  'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY',
+  'https_proxy', 'http_proxy', 'no_proxy',
+  'NODE_EXTRA_CA_CERTS', 'SSL_CERT_FILE',
+];
+
+/* Klíč k hledání jde jen tam, kde se opravdu hledá. Posudek ani Pisař
+   ho k ničemu nepotřebují a co proces nemá, to nemůže vynést. */
+const PROMENNE_S_NASTROJI = ['SERPER_API_KEY'];
+
+/* Celá jmenná oblast PRIME_ projde. Je to jméno, které si drží Prime Agent
+   sám (PRIME_PROVIDER, PRIME_MODEL, PRIME_AGENT_BIN a jeho volby) a pod
+   kterým si nasucho.js konfiguruje podstrčenou binárku. Vypsat je po jednom
+   by znamenalo, že každá nová volba Prime Agenta tiše přestane fungovat,
+   a hledalo by se to zle. Nic citlivého z runneru tímhle prefixem
+   nezačíná, klíč PRIME_API_KEY je ve výčtu výš schválně zvlášť. */
+const PROMENNE_PREFIX = /^PRIME_/;
+
+/** Sestaví prostředí potomka ze seznamu povolených. */
+function prostredi(sNastroji) {
+  const jmena = sNastroji ? PROMENNE_VZDY.concat(PROMENNE_S_NASTROJI) : PROMENNE_VZDY;
+  const ven = {};
+  for (const jm of jmena) {
+    if (typeof process.env[jm] === 'string') ven[jm] = process.env[jm];
+  }
+  for (const jm of Object.keys(process.env)) {
+    if (PROMENNE_PREFIX.test(jm) && typeof process.env[jm] === 'string') ven[jm] = process.env[jm];
+  }
+  return ven;
+}
 
 /* Linux nepustí jeden argument delší než 128 KiB (MAX_ARG_STRLEN) a spawn
    by na tom spadl s E2BIG, což o příčině neřekne nic. Radši to změříme sami
@@ -102,8 +159,18 @@ function sestavArgumenty(p) {
   ];
 
   if (Array.isArray(p.nastroje) && p.nastroje.length > 0) {
-    // Jmenovitý seznam, ne pouhé zapnutí nástrojů. Neznámé jméno Prime Agent
-    // mlčky přeskočí, takže překlep znamená míň nástrojů, ne víc.
+    // Jmenovitý seznam, a proti seznamu povolených. Prime Agent neznámé
+    // jméno mlčky přeskočí, takže bez téhle kontroly se dá požádat
+    // o nástroj, který neexistuje, a nikdo se to nedozví: agent běží
+    // dál, jen bez něj. Přesně tak si briefing říkal o "websearch",
+    // což je skill, ne nástroj, takže nehledal a tvářil se, že hledá.
+    // Radši hlasitá chyba než tiché nic.
+    const zle = p.nastroje.filter((n) => NASTROJE_POVOLENE.indexOf(n) < 0);
+    if (zle.length) {
+      throw new Error('mozek: neznámý nástroj ' + JSON.stringify(zle.join(', ')) +
+        '. Vestavěný nástroj je jediný, ipython, a skill se přes něj spouští, ' +
+        'nežádá se o něj jako o nástroj.');
+    }
     argumenty.push('--tools', p.nastroje.join(','));
   } else {
     argumenty.push('--no-tools');
@@ -144,8 +211,27 @@ function sestavArgumenty(p) {
 /** Spustí Prime Agenta a počká na konec. Vrací kód a oba proudy, chybu
     vyhazuje jen tehdy, když se proces nepodařilo spustit nebo když vypršel
     čas. Nenulový kód posuzuje volající, ten ví, co v něm hledat. */
-function spustProces(argumenty, zprava, cekaniMs) {
+function spustProces(argumenty, zprava, cekaniMs, sNastroji) {
   const binarka = process.env.PRIME_AGENT_BIN || VYCHOZI_BINARKA;
+
+  // Pracovní adresář je pokaždé nový a prázdný. Se zapnutými nástroji má
+  // potomek python kernel, a kdyby seděl v repozitáři, byl by na dosah
+  // pracovní strom i .git. Prázdný adresář v tmp nestojí skoro nic
+  // a bere tomu nejhoršímu případu materiál.
+  let pracovni = null;
+  try {
+    pracovni = fs.mkdtempSync(path.join(os.tmpdir(), 'lovec-mozek-'));
+  } catch (e) {
+    // Když se adresář založit nepovede, běží se dál z aktuálního. Je to
+    // horší, ale spadnout kvůli tmp by bylo ještě horší.
+    pracovni = null;
+  }
+
+  const uklid = () => {
+    if (!pracovni) return;
+    try { fs.rmSync(pracovni, { recursive: true, force: true }); } catch (e) { /* nevadí */ }
+    pracovni = null;
+  };
 
   return new Promise((hotovo, chyba) => {
     const rizeni = new AbortController();
@@ -155,8 +241,10 @@ function spustProces(argumenty, zprava, cekaniMs) {
       // stdin zavřený schválně: bez něj by Prime Agent mohl čekat na vstup,
       // který mu nikdo nepošle, a lhůta by vypršela zbytečně.
       stdio: ['ignore', 'pipe', 'pipe'],
-      // Klíče jdou jen tudy. V argv nemají co dělat.
-      env: process.env,
+      // Klíče jdou jen tudy. V argv nemají co dělat. Prostředí je osekané
+      // na seznam povolených, viz prostredi().
+      env: prostredi(sNastroji),
+      cwd: pracovni || process.cwd(),
       signal: rizeni.signal,
       killSignal: 'SIGTERM',
     });
@@ -193,6 +281,7 @@ function spustProces(argumenty, zprava, cekaniMs) {
 
     dite.on('error', (e) => {
       uklid();
+      uklid();
       if (preteklo) { chyba(new Error('mozek: prime-agent vypsal víc než ' + MEZ_VYSTUPU + ' bajtů, ukončuji ho')); return; }
       if (vyprselo) { chyba(new Error('mozek: prime-agent nestihl odpovědět do ' + cekaniMs + ' ms')); return; }
       if (e.code === 'ENOENT') {
@@ -207,6 +296,7 @@ function spustProces(argumenty, zprava, cekaniMs) {
     });
 
     dite.on('close', (kod) => {
+      uklid();
       uklid();
       if (preteklo) { chyba(new Error('mozek: prime-agent vypsal víc než ' + MEZ_VYSTUPU + ' bajtů, ukončuji ho')); return; }
       if (vyprselo) { chyba(new Error('mozek: prime-agent nestihl odpovědět do ' + cekaniMs + ' ms')); return; }
@@ -362,7 +452,8 @@ async function zeptejSe(p, zprava) {
 
     let vysledek;
     try {
-      vysledek = await spustProces(argumenty, zprava, p.cekaniMs);
+      vysledek = await spustProces(argumenty, zprava, p.cekaniMs,
+        Array.isArray(p.nastroje) && p.nastroje.length > 0);
     } catch (e) {
       if (e.trvala) throw e;
       posledni = e;
