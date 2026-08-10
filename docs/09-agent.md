@@ -4,6 +4,13 @@ Zadání znělo: agent, který venku hledá skutečné problémy lidí, a agent,
 uvnitř hlásí, kde utíkají peníze. Podklady sebrali čtyři agenti 6. 8. 2026,
 API si osahali živě, ne z paměti. Zdroje jsou u každého čísla.
 
+> **Volání modelu popsané níž už neplatí doslova.** Lovec nemluví s modelem
+> sám, veškeré uvažování i hledání dělá Prime Agent přes `lovec/mozek.js`.
+> Rozdělení na Haiku a Opuse, kadence i řády cen zůstaly, způsob volání
+> a záruka na tvar odpovědi ne. Aktuální stav je v
+> [`13-prime-agent.md`](13-prime-agent.md), ten je nadřazený všude, kde se
+> tady mluví o volání modelu. Provozní příručka je v `lovec/README.md`.
+
 ---
 
 ## Jediné rozhodnutí, ze kterého plyne všechno ostatní
@@ -188,7 +195,16 @@ Obrana, tři pravidla, všechna povinná:
 1. **Proces, který čte web, nesmí být proces, který commituje.** Dva kroky,
    dvě oprávnění.
 2. Model vrací **strukturovaný JSON proti pevnému schématu**, nic jiného.
+   Schéma už ale nevynucuje poskytovatel: přes Prime Agenta jde do promptu
+   a tvar odpovědi ověřuje `lovec/mozek.js` sám, s opravnými pokusy. Záruka
+   se tím posunula z API do našeho kódu, viz `13-prime-agent.md`.
 3. **Validace před commitem.** Když neprojde, necommituje se nic.
+
+Čtvrté pravidlo přibylo s Prime Agentem a je stejně povinné jako ty tři:
+**agent, který čte cizí neověřený text, běží bez nástrojů.** Prime Agent má
+IPython i shell, takže pustit ho s nástroji na cizí text znamená dát autorovi
+toho textu stroj. Nástroje má zapnuté jediný krok, briefing, a ten nemá právo
+zápisu do repozitáře ani surová data.
 
 ## Model a cena
 
@@ -198,6 +214,11 @@ Obrana, tři pravidla, všechna povinná:
 | Posouzení posledních deseti kandidátů | Opus 5 | tam, kde záleží na úsudku |
 
 Dvoumodelové rozdělení je o 36 procent levnější než jeden model na všechno.
+
+Rozdělení platí dál, cesta k modelu ne. Nevolá se API přímo, volá se Prime
+Agent, a to z jednoho místa, `lovec/mozek.js`. Přibyly dva kroky, které
+v téhle tabulce nejsou: briefing a návrhy oslovení, obojí Opus a obojí za
+nález, ne za běh. Celý rozpis je v `13-prime-agent.md`.
 
 | Položka | Měsíčně |
 | --- | --- |
@@ -210,9 +231,11 @@ Jedna zakázka za 25 000 Kč zaplatí zhruba **32 let provozu**. I nejdražší
 smysluplná varianta (denní běh, drahý model všude) stojí 704 Kč měsíčně,
 což je pořád třetina jedné zakázky.
 
-Past, na kterou pozor: cachování promptu na Haiku vyžaduje sdílenou předponu
-aspoň 4 096 tokenů. Pod ní se mlčky neprovede a v odpovědi bude
-`cache_creation_input_tokens` nula. Po prvním běhu zkontrolovat.
+Past, na kterou pozor a která se přechodem na Prime Agenta vyřešila po svém:
+cachování promptu na Haiku vyžaduje sdílenou předponu aspoň 4 096 tokenů, pod
+ní se mlčky neprovede. Přes CLI se `cache_control` nastavit nedá, takže se
+s keší nepočítá vůbec. Systémový prompt je stejně kratší než ta hranice, tedy
+by se nechytila ani přes API.
 
 ---
 

@@ -412,10 +412,36 @@ async function zeptejSe(p, zprava) {
 /** Opravná zpráva. Vypisuje jen cesty a názvy chyb, ne to, co model napsal:
     kdyby se jeho text vracel zpátky do promptu, byla by to pohodlná cesta,
     jak si přes dvě kola protlačit vlastní pokyn. */
+/** Z hlášky ověřovače nechá jen cestu, tedy text před první dvojtečkou.
+
+    JE TO BEZPEČNOSTNÍ ZÁMEK, NE ÚKLID VÝPISU. Za dvojtečkou ověřovač
+    vypisuje hodnotu, kterou poslal model, a u neznámého pole i jeho jméno.
+    Když nález nese vstříknutý pokyn, model ho může opsat do odpovědi,
+    ověřovač ho zopakuje v hlášce a tahle zpráva by ho přilepila do dalšího
+    kola. Pokyn by tím postoupil z pozice "data uvnitř bloku nalez" do
+    pozice "text od zadavatele úlohy", tedy přesně tam, kam se nesmí dostat.
+    Nejhůř by to dopadlo v briefingu, kde ten text pochází z živé cizí
+    stránky. Cesta je naopak celá naše, skládá ji ověřovač z našeho
+    schématu, takže se vrátit může.
+
+    Když v hlášce dvojtečka není, nevrací se z ní nic: radši míň informace
+    než jedno místo, kudy se dá projít. */
+function jenCesta(hlaska) {
+  const t = String(hlaska);
+  const dvojtecka = t.indexOf(':');
+  if (dvojtecka <= 0) return null;
+  const cesta = t.slice(0, dvojtecka).trim();
+  // Cesta je jméno pole, index a tečka. Cokoli jiného není naše.
+  return /^[\w.[\]$-]{1,120}$/.test(cesta) ? cesta : null;
+}
+
 function opravnaZprava(chyby) {
-  const vypis = chyby.slice(0, 20).map((ch) => '  ' + String(ch).slice(0, 200));
+  const cesty = [...new Set(chyby.map(jenCesta).filter(Boolean))].slice(0, 20);
+  const vypis = cesty.length
+    ? cesty.map((c) => '  ' + c)
+    : ['  (tvar nesedí, cestu se nepodařilo určit)'];
   return [
-    'Předchozí odpověď neprošla kontrolou schématu. Chyby:',
+    'Předchozí odpověď neprošla kontrolou schématu. Špatně byla tahle místa:',
     ...vypis,
     'Odpověz znovu celým objektem podle schématu, v jednom bloku ```json,',
     'a bez jakéhokoli textu okolo.',

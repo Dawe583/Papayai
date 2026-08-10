@@ -8456,6 +8456,12 @@ window.Etalon = window.Etalon || {};
         jmenoFirmy: firmaZNalezu(n),
         typ: typN,
         problem: String(n.veta || n.nadpis || ''),
+        // Do odchozího textu smí jen tohle, a je to schválně nadpis, ne
+        // veta. Veta je posudek pro mě ("rozpočet sedí do pásma webů",
+        // "termín podání za tři týdny"), takže poslat ji zadavateli
+        // znamená sdělit mu, jak si jeho zakázku cením a že mu hlídám
+        // lhůtu. Nadpis je jeho vlastní veřejný text a citovat se dá.
+        verejnyPopis: String(n.nadpis || ''),
         zdrojUrl: String(n.url || ''),
         mojeSluzba: sluzbaKTypu(typN),
         teply: false
@@ -8476,6 +8482,10 @@ window.Etalon = window.Etalon || {};
         // kartě, tedy to, co jsem si o něm sám napsal, a po ní název
         // poslední zakázky. Vymyslet problém za uživatele nejde.
         problem: k.poznamka || (z ? z.nazev : ''),
+        // U klienta není veřejné nic. Poznámka je to, co jsem si o něm
+        // napsal sám, a název zakázky je naše věc, ne jeho veřejný text.
+        // Prázdno tady znamená, že se citovat nebude, a to je správně.
+        verejnyPopis: '',
         zdrojUrl: String(k.zdrojUrl || ''),
         mojeSluzba: sluzbaKTypu(typK),
         teply: teplyKontakt(k)
@@ -10084,12 +10094,12 @@ window.Etalon = window.Etalon || {};
   // tím ve všech dvanácti textech, a to je správně.
   // ============================================================
 
-  var KDO = 'jsem David Sak, vývojář na volné noze z Plzně.';
-  var ZADANI = 'Nejdřív potřebuju pochopit zadání. Bez něj je každá cena ' +
-    'vymyšlená. Vícepráce bez schválení nedělám.';
-  var MYLKA = 'Jestli to čtu špatně, tím spíš má smysl si zavolat.';
-  var HOVOR = 'Prvních třicet minut hovoru je zdarma a k ničemu nezavazuje.';
-  var TICHO = 'Když to teď aktuální není, nic dalšího neposílám.';
+  var KDO = 'Jsem David Sak, vývojář na volné noze z Plzně.';
+  var ZADANI = 'Nejdřív si poslechnu zadání. Teprve pak dává smysl mluvit ' +
+    'o rozsahu a ceně. Vícepráce bez schválení nedělám.';
+  var MYLKA = 'Můžu to číst špatně, jsem zvenčí.';
+  var HOVOR = 'Prvních třicet minut hovoru je zdarma a nezavazuje.';
+  var TICHO = 'Když to teď není aktuální, nic dalšího neposílám.';
   var PODPIS = 'David Sak\ndsak.tech';
   var PODPIS_RADEK = 'David Sak, dsak.tech';
   var CENA_PO_TELEFONU = 'Cenu po telefonu neříkat. Bez zadání je každé ' +
@@ -10137,14 +10147,19 @@ window.Etalon = window.Etalon || {};
 
   /** Kontext, jak s ním smí šablona pracovat.
 
-      PROBLÉM A ZDROJ SE PUSTÍ DO TEXTU JEN U STUDENÉHO KONTAKTU a je
-      to bezpečnostní zámek, ne stylistika. U nálezu je problem věta
-      z veřejného zdroje, tedy něco, co si o té firmě může přečíst
-      kdokoli. U klienta je to poznámka z jeho karty, tedy to, co jsem
-      si o něm napsal sám pro sebe. Poslat člověku vlastní poznámku
-      o něm je chyba, kterou nejde vzít zpátky, a stačila by k ní jedna
-      šablona, která si na to nevzpomene. Takže si na to nevzpomíná
-      žádná a rozhoduje se to tady, jednou. */
+      DO TEXTU SE PUSTÍ JEN VEŘEJNÝ POPIS a je to bezpečnostní zámek,
+      ne stylistika. Poslat člověku vlastní poznámku o něm je chyba,
+      kterou nejde vzít zpátky, a stačila by k ní jedna šablona, která
+      si na to nevzpomene. Takže si na to nevzpomíná žádná a rozhoduje
+      se to tady, jednou.
+
+      ROZHODUJE PŮVOD TEXTU, NE TEPLOTA KONTAKTU. Dřív se tu četlo
+      c.problem, když byl kontakt studený, s úvahou, že studený kontakt
+      je nález a nález je veřejný. Ta úvaha neplatí: kartu klienta může
+      mít i studený kontakt, bez zakázky a bez nabídky, a pak byl
+      c.problem jeho poznámka a šla rovnou do zprávy pro něj. Proto se
+      teď čte verejnyPopis, které kontextOsloveni() plní jen tam, kde
+      opravdu jde o cizí veřejný text, a u klienta ho nechává prázdné. */
   function umyj(c) {
     if (!c) return null;
     // Rovnost natvrdo. Chybějící pole, prázdný řetězec i řetězec "ano"
@@ -10154,7 +10169,7 @@ window.Etalon = window.Etalon || {};
     return {
       jmenoFirmy: text(c.jmenoFirmy),
       typ: text(c.typ),
-      problem: teply ? '' : veta(c.problem),
+      problem: teply ? '' : veta(c.verejnyPopis),
       zdrojUrl: teply ? '' : odkaz(c.zdrojUrl),
       // Prázdná služba by udělala z řádku "Moje práce:" nedokončenou
       // větu. Konzultace je poctivá náhrada: je v ceníku a znamená
@@ -10178,21 +10193,28 @@ window.Etalon = window.Etalon || {};
       U teplého se netvrdí, co jsme spolu dělali. Appka to neví: teplý
       je i ten, kdo se ozval sám a zatím nemá jedinou zakázku. Věta
       proto mluví o kontaktu, ne o odvedené práci, a konkrétní věci
-      dopíše člověk, protože je zná. */
+      dopíše člověk, protože je zná.
+
+      Věty začínají malým písmenem, protože tenhle blok stojí hned za
+      oslovením, tedy za čárkou. Kdo ho přesune jinam, musí přepsat
+      i první písmeno. */
   function duvod(k) {
-    if (k.teply) return 'Ozývám se, protože jsme spolu už byli v kontaktu.';
-    if (k.zdrojUrl) return 'Píšu kvůli tomu, co je veřejně tady:\n' + k.zdrojUrl;
-    if (k.problem) return 'Píšu kvůli veřejné zmínce o vaší firmě.';
+    if (k.teply) return 'už jsme spolu byli v kontaktu, tak jen krátce.';
+    if (k.zdrojUrl) return 'o vaší firmě jsem našel tohle:\n' + k.zdrojUrl;
+    if (k.problem) return 'o vaší firmě jsem našel veřejnou zmínku.';
     return '';
   }
 
   /** Co si o tom myslím, že vím. Vlastní blok proto, že za paragrafem
       z veřejného zdroje musí hned stát přiznání, že se to dá číst
       špatně. Bez něj je to tvrzení o cizí firmě a to je přesně ta věc,
-      kvůli které se první oslovení nečte do konce. */
+      kvůli které se první oslovení nečte do konce.
+
+      Malé první písmeno má stejný důvod jako u duvod(): blok stojí
+      hned za oslovením. */
   function pochopeni(k) {
     if (!k.problem) return '';
-    return 'Podle toho, co je veřejně dostupné, jde o tohle:\n' +
+    return 'z veřejného zdroje to čtu takhle:\n' +
       k.problem + '\n' + MYLKA;
   }
 
@@ -10202,10 +10224,10 @@ window.Etalon = window.Etalon || {};
 
   var POSTUP =
     'Jak to dělám:\n' +
-    '1. Půl hodiny hovoru na zadání. Zdarma.\n' +
-    '2. Krátké shrnutí toho, co jsem pochopil, ať se to dá opravit ' +
-    'dřív, než začnu.\n' +
-    '3. Teprve pak rozsah a cena. Žádné vícepráce bez schválení.';
+    '1. Půl hodiny hovoru na zadání, zdarma.\n' +
+    '2. Písemně shrnu, co jsem pochopil. Ať se to dá opravit dřív, ' +
+    'než začnu.\n' +
+    '3. Pak teprve rozsah a cena. Vícepráce bez schválení nedělám.';
 
   // ============================================================
   // FORMULÁŘ
@@ -10224,10 +10246,10 @@ window.Etalon = window.Etalon || {};
         predmet: velke(k.mojeSluzba) + ', doplnění',
         text: slozit([
           'Dobrý den,',
-          'nedávno jsem vám psal ohledně tohohle: ' + k.mojeSluzba +
-            '. Nechci otravovat, tak jen krátce a naposled.',
-          'Když je to aktuální, ozvěte se a domluvíme si třicet minut ' +
-            'hovoru zdarma. Když ne, nic se neděje a nemusíte odpovídat.',
+          'před časem jsem vám psal ohledně tohohle: ' + k.mojeSluzba +
+            '. Ozývám se podruhé a naposled.',
+          'Jestli je to pořád aktuální, napište jednu větu. Domluvíme ' +
+            'třicet minut hovoru zdarma. Jestli ne, nic se neděje.',
           PODPIS
         ])
       };
@@ -10238,11 +10260,11 @@ window.Etalon = window.Etalon || {};
         predmet: velke(k.mojeSluzba),
         text: slozit([
           'Dobrý den,',
-          predstaveni(k),
           k.teply ? duvod(k) : pochopeni(k),
           k.teply ? '' : zdrojRadek(k),
+          predstaveni(k),
           POSTUP,
-          HOVOR,
+          'Když vám ten postup sedne, napište, kdy se vám hodí hovor. ' + HOVOR,
           PODPIS
         ])
       };
@@ -10252,10 +10274,11 @@ window.Etalon = window.Etalon || {};
       predmet: velke(k.mojeSluzba),
       text: slozit([
         'Dobrý den,',
-        predstaveni(k),
         duvod(k),
-        'Nic teď neprodávám. ' + ZADANI,
-        'Kdyby to dávalo smysl, ozvěte se. ' + HOVOR + ' ' + TICHO,
+        predstaveni(k),
+        'Nic vám neprodávám. ' + ZADANI,
+        'Když to dává smysl, napište mi dvě věty o tom, co řešíte. ' +
+          HOVOR + ' ' + TICHO,
         PODPIS
       ])
     };
@@ -10279,10 +10302,10 @@ window.Etalon = window.Etalon || {};
         predmet: '',
         text: slozit([
           'Dobrý den,',
-          'posílal jsem zprávu ohledně tohohle: ' + k.mojeSluzba +
-            '. Nechci otravovat, tak jen jednou.',
-          'Když je to aktuální, ozvěte se a domluvíme třicet minut ' +
-            'hovoru zdarma. Když ne, nic se neděje.',
+          'psal jsem vám tady ohledně tohohle: ' + k.mojeSluzba +
+            '. Ozývám se naposled.',
+          'Jestli je to aktuální, stačí odepsat jeden řádek. Domluvíme ' +
+            'třicet minut hovoru zdarma. Jestli ne, nic se neděje.',
           PODPIS_RADEK
         ])
       };
@@ -10293,11 +10316,11 @@ window.Etalon = window.Etalon || {};
         predmet: '',
         text: slozit([
           'Dobrý den,',
-          'děkuju za spojení. Jsem David Sak, vývojář na volné noze ' +
-            'z Plzně.\nMoje práce: ' + k.mojeSluzba + '.',
           k.teply ? duvod(k) : pochopeni(k),
-          'Nic teď neprodávám. ' + ZADANI,
-          HOVOR,
+          'Díky za spojení. Jsem David Sak, vývojář na volné noze ' +
+            'z Plzně.\nMoje práce: ' + k.mojeSluzba + '.',
+          'Nic vám neprodávám. ' + ZADANI,
+          'Napište mi, jestli je to u vás téma. ' + HOVOR,
           PODPIS_RADEK
         ])
       };
@@ -10307,13 +10330,13 @@ window.Etalon = window.Etalon || {};
     // zalomí sama a prázdný řádek v ní ukrojí z místa, kterého je pod
     // stropem málo.
     var duvodKratce = k.teply
-      ? 'Už jsme spolu byli v kontaktu, tak se rád spojím i tady.'
-      : 'Narazil jsem na veřejnou zmínku o vaší firmě a rád bych se spojil.';
+      ? 'už jsme spolu byli v kontaktu, tak se ozývám i tady.'
+      : 'o vaší firmě jsem našel veřejnou zmínku.';
     return {
       predmet: '',
-      text: 'Dobrý den, ' + KDO + ' Moje práce: ' + k.mojeSluzba + '. ' +
-        duvodKratce + ' Nic neprodávám, zajímá mě zadání. Když z toho ' +
-        'něco bude, prvních třicet minut hovoru je zdarma.'
+      text: 'Dobrý den, ' + duvodKratce + ' ' + KDO + ' Moje práce: ' +
+        k.mojeSluzba + '. Nic neprodávám, zajímá mě zadání. Kdyby to ' +
+        'dávalo smysl, prvních třicet minut hovoru je zdarma.'
     };
   }
 
@@ -10337,7 +10360,7 @@ window.Etalon = window.Etalon || {};
         predmet: '',
         text: slozit([
           'Osnova druhého hovoru. Druhý je poslední, potřetí se nevolá.',
-          '1. Připomenout: psal jsem ohledně tohohle: ' + k.mojeSluzba + '.\n' +
+          '1. Připomenout, o co šlo: ' + k.mojeSluzba + '.\n' +
           '2. Otázka: je to ještě aktuální, nebo to mám pustit z hlavy?\n' +
           '3. Když ano: domluvit třicet minut na zadání, zdarma.\n' +
           '4. Když ne: poděkovat, rozloučit se a víc se neozývat.',
@@ -10347,8 +10370,8 @@ window.Etalon = window.Etalon || {};
     }
 
     var proc = k.teply
-      ? 'navazuju na to, co jsme spolu už řešili'
-      : 'našel jsem veřejnou zmínku a chci vědět, jestli to řešíte';
+      ? 'navázat na to, co jsme spolu řešili'
+      : 'zeptat se na veřejnou zmínku a co s tím dál';
 
     if (v === 'konkretni') {
       return {
@@ -10361,8 +10384,8 @@ window.Etalon = window.Etalon || {};
           '2. Co dělám: ' + k.mojeSluzba + '.\n' +
           '3. Proč volám: ' + proc + '.\n' +
           '4. Ověřit, jestli to čtu správně. Když ne, poslechnout si, jak to je.\n' +
-          '5. Otázka: kdo to má u vás na starosti a do kdy to má být?\n' +
-          '6. Nabídka: třicet minut nezávazně projít zadání, zdarma.\n' +
+          '5. Otázka: kdo to má na starosti a do kdy to má být hotové?\n' +
+          '6. Nabídka: třicet minut na zadání, zdarma a nezávazně.\n' +
           '7. Když zájem není: poděkovat a skončit. Podruhé nevolám.',
           CENA_PO_TELEFONU
         ])
@@ -10376,8 +10399,8 @@ window.Etalon = window.Etalon || {};
         '1. Kdo volá: David Sak, vývojář na volné noze z Plzně.\n' +
         '2. Co dělám: ' + k.mojeSluzba + '.\n' +
         '3. Proč volám: ' + proc + '.\n' +
-        '4. Otázka: kdo to má u vás na starosti a co je hotové?\n' +
-        '5. Nabídka: třicet minut nezávazně projít zadání, zdarma.\n' +
+        '4. Otázka: kdo to má na starosti a co už je hotové?\n' +
+        '5. Nabídka: třicet minut na zadání, zdarma a nezávazně.\n' +
         '6. Když zájem není: poděkovat a skončit. Podruhé nevolám.',
         CENA_PO_TELEFONU
       ])
@@ -10401,10 +10424,10 @@ window.Etalon = window.Etalon || {};
         predmet: velke(k.mojeSluzba) + ', doplnění',
         text: slozit([
           'Dobrý den,',
-          'posílám krátké připomenutí k tomu, co jsem psal. Vím, že to ' +
-            'zapadne snadno, tak jen jednou.',
-          'Když je to aktuální, stačí odpovědět jedním řádkem a domluvíme ' +
-            'třicet minut hovoru zdarma. Když ne, nic se neděje a víc už nepíšu.',
+          'vracím se k tomuhle: ' + k.mojeSluzba + '. Ozývám se naposled, ' +
+            'ať to neleží.',
+          'Jestli je to aktuální, stačí odpovědět jedním řádkem. Domluvíme ' +
+            'třicet minut hovoru zdarma. Jestli ne, nic se neděje.',
           PODPIS
         ])
       };
@@ -10415,10 +10438,10 @@ window.Etalon = window.Etalon || {};
         predmet: velke(k.mojeSluzba) + ', návrh dalšího kroku',
         text: slozit([
           'Dobrý den,',
-          'navazuju na to, co jsme spolu řešili. Moje práce: ' +
+          'navazuju na to, co jsme spolu řešili. Jde o tohle: ' +
             k.mojeSluzba + '.',
           POSTUP,
-          'Když vám ten postup sedne, napište, kdy se vám hodí hovor. ' + HOVOR,
+          'Když to takhle sedne, pošlete mi dva termíny na hovor. ' + HOVOR,
           PODPIS
         ])
       };
@@ -10428,10 +10451,10 @@ window.Etalon = window.Etalon || {};
       predmet: velke(k.mojeSluzba),
       text: slozit([
         'Dobrý den,',
-        'ozývám se kvůli tomuhle: ' + k.mojeSluzba +
-          '. Už jsme spolu byli v kontaktu, tak rovnou k věci.',
+        'jde o tohle: ' + k.mojeSluzba + '. Už jsme spolu byli v kontaktu, ' +
+          'tak jen krátce.',
         ZADANI,
-        'Kdyby to dávalo smysl, ozvěte se. ' + HOVOR,
+        'Když to dává smysl, napište mi, co teď řešíte. ' + HOVOR,
         PODPIS
       ])
     };

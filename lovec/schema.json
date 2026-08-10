@@ -56,8 +56,10 @@
           },
           "url": {
             "type": "string",
+            "minLength": 30,
+            "maxLength": 300,
             "pattern": "^https://www\\.hlidacstatu\\.cz/",
-            "description": "Funkční odkaz na zdroj, povinný podle licence. Zároveň je to zámek: adresu skládá kód z id zakázky, model do ní nesmí sáhnout."
+            "description": "Funkční odkaz na zdroj, povinný podle licence. Zároveň je to zámek: adresu skládá kód z id zakázky, model do ní nesmí sáhnout. Meze délky hlídají zbytek adresy za doménou: tvar sám o sobě povoluje za lomítkem cokoli a jakkoli dlouhého, a takový odkaz vede na obrazovku, kde se z něj stane odkaz ke kliknutí."
           },
           "do": {
             "type": ["string", "null"],
@@ -68,7 +70,7 @@
             "type": "object",
             "additionalProperties": false,
             "required": ["formular", "linkedin", "telefon"],
-            "description": "Návrhy prvního oslovení od Pisaře. Pole je volitelné: nález bez něj je v pořádku a Outreach místo něj nabídne šablonu ze zařízení. E-mail mezi kanály není a nebude, nevyžádané obchodní sdělení e-mailem je podle 480/2004 Sb. protiprávní i vůči firmě. Tři kanály jsou vypsané celé, ne přes $ref, protože ověřovač v overit.js zná jen to, co používá tenhle soubor, a neznámé klíčové slovo mlčky přeskočí.",
+            "description": "Návrhy prvního oslovení od Pisaře. Pole je volitelné: nález bez něj je v pořádku a Outreach místo něj nabídne šablonu ze zařízení. E-mail mezi kanály není a nebude, nevyžádané obchodní sdělení e-mailem je podle 480/2004 Sb. protiprávní i vůči firmě. Tři kanály jsou vypsané celé, ne přes $ref, protože ověřovač v overit.js zná jen to, co používá tenhle soubor, a neznámé klíčové slovo mlčky přeskočí. Meze délky níž jsou jediné, co se o textech dá říct schématem. Kvalita se měří v overit.js, protože vycpávka, délka věty, slovo z nálezu ani začátek první věty se v JSON Schema zapsat nedají. Kdo mění meze tady, ať se podívá i na MEZE v lovec/psani.js: tady je zámek, tam je to, oč si říká prompt.",
             "properties": {
               "formular": {
                 "type": "object",
@@ -80,7 +82,7 @@
                     "type": "string",
                     "minLength": 120,
                     "maxLength": 1000,
-                    "description": "Čistý text, žádné HTML. Strop má rezervu proti tomu, co si říká prompt (700 znaků): prompt je prosba, schéma je zámek, a zámek, který sklapne kvůli deseti znakům navíc, by zahodil celý týdenní běh."
+                    "description": "Čistý text, žádné HTML. Strop má rezervu proti tomu, co si říká prompt (700 znaků): prompt je prosba, schéma je zámek, a zámek, který sklapne kvůli deseti znakům navíc, by zahodil celý týdenní běh. Text čte cizí firma, takže na něj v overit.js platí i zámky na kvalitu, včetně těch dvou přísnějších: aspoň jedno slovo z nálezu a první věta o příjemci, ne o odesílateli."
                   }
                 }
               },
@@ -94,7 +96,7 @@
                     "type": "string",
                     "minLength": 60,
                     "maxLength": 600,
-                    "description": "Jeden odstavec. Prompt si říká o 400 znaků, strop má rezervu."
+                    "description": "Jeden odstavec. Prompt si říká o 400 znaků, strop má rezervu. Platí na něj stejné zámky na kvalitu jako na formulář, včetně slova z nálezu a první věty o příjemci."
                   }
                 }
               },
@@ -108,7 +110,7 @@
                     "type": "string",
                     "minLength": 80,
                     "maxLength": 900,
-                    "description": "Body oddělené koncem řádku. Jediné místo v souboru, kde smí být konec řádku."
+                    "description": "Body oddělené koncem řádku. Jediné místo v souboru, kde smí být konec řádku. Osnova je poznámka pro Davida, ne text pro příjemce, takže se u ní v overit.js neměří slovo z nálezu ani začátek první věty. Vycpávky, délka vět a počet otazníků na ni platí, každý řádek se měří zvlášť."
                   }
                 }
               }

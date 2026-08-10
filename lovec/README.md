@@ -9,6 +9,12 @@ Návrh je v `docs/09-agent.md`, oddíl "Agent A, Lovec". V týhle etapě čte
 Lovec čtyři zdroje: Hlídač státu na zakázky, RES ČSÚ na nové firmy, registr
 smluv na ceny a pět RSS feedů na termíny.
 
+**S modelem Lovec nemluví sám.** Veškeré uvažování i veškeré hledání dělá
+Prime Agent, a to z jediného místa, `lovec/mozek.js`. Co to znamená pro
+přihlášení, pro bezpečnost a pro tvar odpovědi, je v `docs/13-prime-agent.md`.
+Kdo tenhle soubor čte kvůli provozu, potřebuje odtamtud dvě věci: odkud se
+bere klíč k modelu a že hledání má vlastní klíč navíc.
+
 ## Co Lovec je a co není
 
 Není to náhrada za obchod, je to jeho doplněk. Zakázky malého rozsahu na
@@ -44,6 +50,11 @@ Nejblíž má RSS: obrazovka Termíny (`preview/moduly/70-terminy.js`) dnes
 kreslí sedm řádků psaných v kódu a tenhle zdroj je přesně to, čím se dají
 doplnit. Chybí k tomu druhý soubor vedle `nalezy.json` a jeho schéma.
 
+**Přechod na Prime Agenta na tomhle nic nezměnil** a je to pořád stejný
+nedodělek jako po minulém běhu. Tři ze čtyř zdrojů končí v surových datech
+a cesta na obrazovku vede přes `schema.json`, tedy přes smlouvu s appkou.
+Jiný způsob volání modelu k tomu nepomůže, chybí to schéma.
+
 ### Co který zdroj nesmí
 
 Tohle není kosmetika, tohle je důvod, proč jsou zdroje napsané tak, jak jsou.
@@ -65,16 +76,23 @@ Tohle není kosmetika, tohle je důvod, proč jsou zdroje napsané tak, jak jsou
 
 ## Jak to běží
 
-Čtyři procesy, čtyři různá oprávnění. To je na celém Lovci to nejdůležitější.
-Ověření je pátý krok, ale běží ve stejné práci jako zápis.
+Pět procesů, pět různých oprávnění. To je na celém Lovci to nejdůležitější.
+Ověření je šestý krok, ale běží ve stejné práci jako zápis.
 
 | Krok | Soubor | Co dělá | Co má v ruce | Smí do repozitáře |
 | --- | --- | --- | --- | --- |
 | 1 | `sber.js` a `zdroje/` | čte čtyři veřejné zdroje | token k Hlídači | ne |
 | 2 | `posud.js` | Haiku protřídí, Opus posoudí | klíč k modelu | ne |
-| 3 | `pisar.js` | dopíše návrhy oslovení | klíč k modelu | ne |
-| 4 | `overit.js` | ověří návrh proti schématu | nic | ne |
-| 5 | `zapis.js` | zapíše `nalezy.json` | nic | ano |
+| 3 | `brief.js` | sežene fakta o organizaci | klíč k modelu, klíč k hledání | ne |
+| 4 | `pisar.js` | dopíše návrhy oslovení | klíč k modelu | ne |
+| 5 | `overit.js` | ověří návrh proti schématu | nic | ne |
+| 6 | `zapis.js` | zapíše `nalezy.json` | nic | ano |
+
+S modelem mluví kroky 2 až 4 a všechny přes `mozek.js`, tedy přes Prime
+Agenta. `mozek.js` sám o sobě není krok řetězu, jsou to jediné dveře
+k modelu: sestaví argumenty, spustí podproces, přečte události a ověří tvar
+odpovědi.
+Kdo mění chování vůči modelu, mění tenhle jeden soubor, ne tři.
 
 Agent čte stránky, které psal někdo cizí. Kdyby ten samý proces měl token
 se zápisem do repozitáře, stačilo by do popisu zakázky napsat pokyn pro
@@ -82,11 +100,19 @@ agenta a on by si ho sám odnesl do commitu. Rozdělení to rozpojuje:
 do poslední práce se nedostane ani řádek cizího textu, jen návrh, který
 prošel schématem.
 
+**Briefing je jediný krok, který má zapnuté nástroje**, protože bez hledání
+by neměl kde brát fakta. Prime Agent umí spustit Python i příkaz, takže
+zapnout nástroje na cizí text není maličkost, a je to celý důvod, proč je
+briefing vlastní proces: nemá právo zápisu do repozitáře, nemá token
+k Hlídači a nevidí surová data. Čte jen návrh, který už prošel `overit.js`,
+a jeho výstup se ověřuje znovu. Ostatní kroky běží zásadně bez nástrojů.
+Podrobně je to v `docs/13-prime-agent.md`, oddíl Bezpečnost.
+
 Pět zámků, každý drží sám o sobě:
 
-1. **Model přispívá jen textem**, nadpisem, větou a návrhy oslovení. Id,
-   částka, odkaz i lhůta se berou ze zdrojového záznamu. Co model nevymýšlí,
-   to nemůže vymyslet špatně.
+1. **Model přispívá jen textem**, nadpisem, větou, fakty o organizaci
+   a návrhy oslovení. Id, částka, odkaz i lhůta se berou ze zdrojového
+   záznamu. Co model nevymýšlí, to nemůže vymyslet špatně.
 2. **Nález s neznámým id se zahodí.** Křížová kontrola proti staženým datům
    znamená, že model nemá jak vyrobit nález z ničeho.
 3. **Odkaz skládá kód** z id zakázky a musí vést na `hlidacstatu.cz`.
@@ -97,8 +123,17 @@ Pět zámků, každý drží sám o sobě:
    návrh, který už prošel ověřením. Kontaktní osoby zakázek ani celý cizí
    text u sebe nemá, takže se k jeho modelu nemá co vstříknout.
 5. **Validace před zápisem.** Když neprojde cokoli, nezapíše se nic
-   a skript skončí nenulovým kódem. Návrhy oslovení projdou stejnou baterií
-   jako nadpis a věta: žádné jméno člověka, žádná adresa, žádný odkaz.
+   a skript skončí nenulovým kódem. Návrhy oslovení i fakta z briefingu
+   projdou stejnou baterií jako nadpis a věta: žádné jméno člověka, žádná
+   adresa, žádný odkaz. Fakt má navíc vlastní pravidla, protože pochází
+   z živého cizího webu: doména místo odkazu, žádná role člověka, žádná
+   věta, která něco přikazuje.
+
+Šestý zámek přibyl s Prime Agentem a je jiného druhu: **tvar odpovědi si
+hlídá `mozek.js` sám.** Dřív ho vynucovalo API přes JSON Schema, teď je
+schéma jen prosba v promptu a odpověď se ověřuje až u nás, s dvěma opravnými
+pokusy. Je to skutečná ztráta záruky, ne přesun. Proč to tak je a co z toho
+plyne, je v `docs/13-prime-agent.md`.
 
 ### Jak se zdroje řetězí
 
@@ -172,14 +207,28 @@ níž.
 
 ### Co ještě chybí ve workflow
 
-`.github/workflows/lovec.yml` je z etapy s jedním zdrojem a tahle změna na
-něj nesahá. Než se čtyři zdroje pustí naostro, patří do něj dvě věci:
+`.github/workflows/lovec.yml` je z etapy s jedním zdrojem a jedním ručním
+voláním API. Než se to pustí naostro, patří do něj pět věcí:
 
-1. **Keš na `lovec/data/zdroje-stav.json`** v práci `sber` (`actions/cache`,
+1. **Instalace Prime Agenta** v každé práci, která mluví s modelem, tedy
+   `posud`, `brief` a `pisar`. Runner ho v obrazu nemá a bez něj skončí krok
+   hláškou, že binárka není v PATH. Jeden krok navíc, `npm install -g
+   prime-agent`, a je to.
+2. **Vlastní práce `brief`** mezi `posud` a `pisar`, s `contents: read`, se
+   stažením artefaktu s návrhem a **bez** artefaktu se surovými daty. Přesně
+   jako `pisar`. Kdo ji přilepí k posudku, ruší tím oddělení kroku
+   s nástroji od kroku, který má u sebe surová data.
+3. **Tajemství `SERPER_API_KEY`** do práce `brief`. Bez něj briefing napíše
+   jednu větu do logu a řetěz jde dál, takže to není překážka spuštění.
+4. **Keš na `lovec/data/zdroje-stav.json`** v práci `sber` (`actions/cache`,
    klíč třeba `lovec-stav`). Bez ní si Lovec nemá kde pamatovat, co už četl,
    a stahuje 541 MB každý týden místo dvakrát za měsíc.
-2. **Vyšší `timeout-minutes` u práce `sber`.** Deset minut stačilo na jedno
+5. **Vyšší `timeout-minutes` u práce `sber`.** Deset minut stačilo na jedno
    API, ne na 541 MB z ČSÚ a 125 MB z registru smluv. Třicet je bezpečné.
+
+Práce s modelem si zaslouží i vyšší strop času než dvacet minut. Briefing má
+na jeden nález čtyři minuty, protože hledání je několik kol s nástroji,
+a k tomu můžou přijít opravné pokusy na tvar odpovědi.
 
 Do té doby se dá běh omezit proměnnou `LOVEC_ZDROJE`, třeba
 `LOVEC_ZDROJE=rss`. Povinný zdroj z výběru vypadnout nemůže.
@@ -190,21 +239,31 @@ Do té doby se dá běh omezit proměnnou `LOVEC_ZDROJE`, třeba
    [hlidacstatu.cz](https://www.hlidacstatu.cz), token je zdarma. Přihlášený
    uživatel ho najde ve svém profilu. Ostatní tři zdroje token nepotřebují.
 2. **Klíč k modelu.** [console.anthropic.com](https://console.anthropic.com),
-   API keys.
-3. **Uložit obojí jako tajné klíče repozitáře.** Settings, Secrets and
+   API keys. Prime Agent čte tu samou proměnnou, jakou četlo staré volání
+   API, takže na téhle straně se přechodem nic nemění.
+3. **Klíč k hledání.** Zdarma na [serper.dev](https://serper.dev). Potřebuje
+   ho jen briefing. Bez něj běží všechno ostatní dál.
+4. **Uložit všechny tři jako tajné klíče repozitáře.** Settings, Secrets and
    variables, Actions, New repository secret:
    - `HLIDAC_TOKEN`
    - `ANTHROPIC_API_KEY`
+   - `SERPER_API_KEY`
 
    Do souborů v repozitáři nepatří ani jeden, a to ani do soukromého.
-4. **Zapnout workflow.** Soubor `.github/workflows/lovec.yml` běží sám každé
+5. **Prime Agent v runneru.** Workflow ho musí nainstalovat, viz "Co ještě
+   chybí ve workflow". Na svém stroji stačí `npm install -g prime-agent`
+   a pak buď `ANTHROPIC_API_KEY` v prostředí, nebo `prime-agent` a v něm
+   `/login`. Přes `/login` se dá přihlásit i předplatným Claude Pro a Max,
+   pozor ale na účtování, viz `docs/13-prime-agent.md`.
+6. **Zapnout workflow.** Soubor `.github/workflows/lovec.yml` běží sám každé
    pondělí ráno. Ručně jde spustit v Actions, Lovec, Run workflow.
-5. **Zkontrolovat první ostrý běh.** Co hledat, je v oddílu "Po prvním
+7. **Zkontrolovat první ostrý běh.** Co hledat, je v oddílu "Po prvním
    ostrém běhu" níž.
 
 Bez tajných klíčů se nic nestane, jen sběr skončí hláškou, že chybí token,
 a další kroky se nespustí. Starý `nalezy.json` zůstane ležet a appka se
-chová dál stejně.
+chová dál stejně. Chybějící klíč k hledání je slabší případ: zastaví jen
+briefing a řetěz doběhne bez fakt o organizaci.
 
 ## Běh nasucho
 
@@ -215,6 +274,11 @@ node lovec/nasucho.js
 Nepotřebuje síť, token ani klíč. Podstrčené je jen to, co je za hranicí
 procesu: síť, model a paměť mezi běhy. Všechno ostatní je ten samý kód,
 který poběží naostro, včetně čtení CSV po kusech a rozbalení gzipu.
+
+Model se dá podstrčit dvěma způsoby: funkcí místo `volej()`, nebo falešnou
+binárkou přes `PRIME_AGENT_BIN`. Druhá cesta projede i to, co s Prime Agentem
+přibylo, tedy sestavení argumentů, čtení událostí a hlídání tvaru odpovědi.
+Prime Agent nainstalovaný být nemusí ani v jednom případě.
 
 Ukázkové odpovědi jsou v `lovec/vzorek/`:
 
@@ -293,6 +357,12 @@ Hlídač a `url` musí vést na `hlidacstatu.cz`.
 nabídne šablonu ze zařízení. Verzi na dvojku zvedá `pisar.js`, appka umí
 číst i starou jedničku bez návrhů.
 
+**Fakta z briefingu se do souboru nedostanou.** `schema.json` pro ně nemá
+místo a to je schválně: jsou to suroviny pro Pisařův prompt, ne obsah
+obrazovky. Leží v `lovec/data/brief.json` a v artefaktu běhu, kde se dají
+přečíst očima. Kdyby je měla appka ukazovat, je to změna smlouvy s obrazovkou,
+tedy vlastní krok se schématem, ne vedlejší účinek briefingu.
+
 **Kanály jsou tři a e-mail mezi nimi není.** Kontaktní formulář, zpráva na
 LinkedIn, osnova telefonátu. Proč zrovna tyhle a proč ne e-mail, je níž
 v oddílu Právo. Odesílá vždycky člověk, Lovec ani appka nikdy nic neposílají.
@@ -318,27 +388,35 @@ Odhad na jeden týdenní běh, ne účet:
 | --- | --- |
 | Hlídač státu | 0 Kč, token je zdarma |
 | RES ČSÚ, registr smluv, feedy | 0 Kč, otevřená data |
+| Serper, hledání pro briefing | 0 Kč v bezplatné hladině |
 | Haiku, protřídění všeho | asi 1 Kč |
 | Opus, posudek deseti kandidátů | asi 2 Kč |
+| Opus, briefing | asi 1 Kč za nález, většina týdnů 0 Kč |
 | Opus, návrhy oslovení | asi 1 Kč za nález, většina týdnů 0 Kč |
-| GitHub Actions | 4 minuty, ve free tieru zdarma |
-| **Měsíčně** | **asi 17 Kč** |
-| **Ročně** | **asi 200 Kč** |
+| GitHub Actions | 5 minut, ve free tieru zdarma |
+| **Měsíčně** | **asi 20 Kč** |
+| **Ročně** | **asi 240 Kč** |
 
 Tři nové zdroje nestojí korunu, stojí čas a data: 541 MB z ČSÚ dvakrát
 měsíčně a 125 MB z registru smluv jednou měsíčně. Proto ta paměť mezi běhy
 a proto vyšší časový strop u práce `sber`. Peníze zůstávají skoro celé
 u modelu.
 
-Pisař platí za nález, ne za běh, takže ho drží stejný práh jako všechno
-ostatní: týden bez nálezů nestojí nic a týden s pěti je strop.
+Briefing i Pisař platí za nález, ne za běh, takže je drží stejný práh jako
+všechno ostatní: týden bez nálezů nestojí nic a týden s pěti je strop.
 
 Návrh v `docs/09-agent.md` počítá s 53 Kč měsíčně se všemi čtyřmi zdroji.
 Cena vyšla níž, protože tři z nich se modelu vůbec neukazují. Jedna zakázka
-za 25 000 Kč zaplatí zhruba 125 let provozu v tomhle rozsahu.
+za 25 000 Kč zaplatí zhruba sto let provozu v tomhle rozsahu.
 
-Skutečná čísla vypisuje `posud.js` na konci běhu (tokeny vstup, výstup, keš).
-Po prvním běhu se dají dosadit místo odhadu.
+Dvě věci cenu proti starému stavu zvedají, obě přinesl Prime Agent: odpověď,
+která neprojde tvarem, se platí a zahodí, a keš promptu se přes CLI nastavit
+nedá. U Haiku se stejně skoro nechytala, viz "Po prvním ostrém běhu".
+
+**Tokeny se v logu už nesčítají.** Stará účtenka v `posud.js` je uměla, ta
+šla s ručním voláním API pryč a `mozek.js` ji nenahradil. Skutečnou spotřebu
+je vidět v konzoli poskytovatele, a u předplatného Claude Pro nebo Max
+v přehledu extra usage.
 
 ## Když to najde nesmysl
 
@@ -348,6 +426,9 @@ Po prvním běhu se dají dosadit místo odhadu.
 2. **Opakovaný nesmysl.** Zvednout práh v `SYSTEM_POSUDKU` v `posud.js`,
    zúžit filtr (`CENA_OD`, `CPV` v `zdroje/hlidac.js`), nebo snížit
    `POSLEDNICH`. Prompt je od toho, aby se v něm hýbalo, schéma ne.
+   U vycucaných fakt platí to samé o `SYSTEM` v `brief.js`, a když je fakt
+   nejen k ničemu, ale i nebezpečný, patří pravidlo do `posudFaktu()`, tedy
+   do kódu.
 3. **Nesmysl, který by neměl projít vůbec** (jméno člověka, odkaz jinam,
    částka mimo meze). Tohle už zastaví `overit.js` a nic se nezapíše.
    Když se to přesto objeví, chybí pravidlo a patří do `overit.js`, ne do
@@ -475,19 +556,47 @@ dokumentace, ne podle živé odpovědi, takže se tvar může lišit.
   teprve přijde. Nula termínů za týden je očekávaná odpověď, ne chyba.
   Podezřelé je, až jich bude pět z každého feedu.
 
+**Prime Agent**
+
+- **Že vůbec je.** První ostrý běh ukáže, jestli si ho workflow nainstalovalo.
+  Hláška "binárka prime-agent není v PATH" znamená, že chybí krok
+  s `npm install -g prime-agent`.
+- **Kolikrát se opakuje dotaz kvůli tvaru.** V logu je to hláška "odpověď
+  neprošla tvarem". Jednou za čas to nevadí, pokaždé znamená, že je špatně
+  prompt nebo schéma. Dřív tuhle třídu chyb nešlo mít, tvar hlídalo API.
+- **Že se opravdu jede bez nástrojů.** Kroky 2 a 4 mají mít `--no-tools`.
+  Když se v logu objeví spuštění Pythonu nebo příkazu jinde než v briefingu,
+  je něco špatně a je to vážné.
+- **Hledání.** Když briefing hlásí u všech nálezů, že vyhledávání není
+  dostupné, chybí `SERPER_API_KEY`, je vyčerpaná bezplatná hladina, nebo
+  agent nedostal nástroj, kterým se skill spouští. Ta poslední možnost je
+  zákeřná, protože nespadne, jen se nehledá, viz `docs/13-prime-agent.md`.
+  Řetěz běží dál, jen bez fakt.
+- **Keš promptu.** Cachování na Haiku potřebovalo sdílenou předponu aspoň
+  4 096 tokenů a přes CLI se nedá nastavit vůbec. Systémový prompt je kratší
+  než ta hranice, takže se stejně nechytala. Není co kontrolovat, jen se na
+  ni nedá spoléhat.
+
 **Actions**
 
 - **Čas práce `sber`.** S 541 MB a 125 MB se deset minut nemusí stihnout,
   viz "Co ještě chybí ve workflow".
-- **Keš promptu.** Cachování na Haiku potřebuje sdílenou předponu aspoň
-  4 096 tokenů. Pod ní se mlčky neprovede a `keš zápis` v logu zůstane nula.
-  Systémový prompt je kratší, takže nula je očekávaná odpověď, ne chyba,
-  a je to důvod na cache u třídění nespoléhat.
+- **Čas prací s modelem.** Briefing má na jeden nález čtyři minuty a k tomu
+  můžou přijít opravné pokusy. Dvacet minut na práci je při pěti nálezech
+  málo.
 
 ## Co s tím sousedí
 
+- `docs/13-prime-agent.md`, jak se mluví s modelem: přihlášení, hledání,
+  nástroje a co se ztratilo za JSON Schema. Kdo řeší klíče nebo divné
+  odpovědi modelu, začíná tam.
 - `docs/09-agent.md`, návrh obou agentů, právní rozbor a tabulka zdrojů,
-  které prošly.
+  které prošly. Oddíly o volání modelu jsou starší než přechod na Prime
+  Agenta, přednost má `13-prime-agent.md`.
+- `lovec/mozek.js`, jediné dveře k modelu. Sestavení argumentů, čtení
+  událostí, hlídání tvaru odpovědi.
+- `lovec/brief.js`, jediný krok s nástroji. Kdo mu přidá práva, ruší
+  nejdůležitější zámek celého Lovce.
 - `lovec/zdroje/`, čtení jednotlivých zdrojů. Kdo přidává pátý, přidává
   soubor sem a jeden řádek do `ZDROJE` v `sber.js`.
 - `sw.js` a `vercel.json`, obsluha offline provozu. `/nalezy.json` musí jít

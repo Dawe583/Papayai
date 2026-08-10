@@ -2834,6 +2834,12 @@ window.Etalon = window.Etalon || {};
         jmenoFirmy: firmaZNalezu(n),
         typ: typN,
         problem: String(n.veta || n.nadpis || ''),
+        // Do odchozího textu smí jen tohle, a je to schválně nadpis, ne
+        // veta. Veta je posudek pro mě ("rozpočet sedí do pásma webů",
+        // "termín podání za tři týdny"), takže poslat ji zadavateli
+        // znamená sdělit mu, jak si jeho zakázku cením a že mu hlídám
+        // lhůtu. Nadpis je jeho vlastní veřejný text a citovat se dá.
+        verejnyPopis: String(n.nadpis || ''),
         zdrojUrl: String(n.url || ''),
         mojeSluzba: sluzbaKTypu(typN),
         teply: false
@@ -2854,6 +2860,10 @@ window.Etalon = window.Etalon || {};
         // kartě, tedy to, co jsem si o něm sám napsal, a po ní název
         // poslední zakázky. Vymyslet problém za uživatele nejde.
         problem: k.poznamka || (z ? z.nazev : ''),
+        // U klienta není veřejné nic. Poznámka je to, co jsem si o něm
+        // napsal sám, a název zakázky je naše věc, ne jeho veřejný text.
+        // Prázdno tady znamená, že se citovat nebude, a to je správně.
+        verejnyPopis: '',
         zdrojUrl: String(k.zdrojUrl || ''),
         mojeSluzba: sluzbaKTypu(typK),
         teply: teplyKontakt(k)
