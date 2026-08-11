@@ -38,11 +38,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   // Pohyb a zvuk jsou volitelné vrstvy. V sestavení jsou vždycky, ale
   // obrazovka se o ně nesmí opřít: bez nich má číslo naskočit, ne zmizet.
+  // Náhrady proto končí ve stejném stavu jako pohyb, jen okamžitě.
   var P = window.Etalon.pohyb || {
     odometr: function (el, t) { if (el) el.textContent = t; },
+    cislo: function (el, t) { if (el) el.textContent = t; },
+    zmena: function (el, t) { if (el) el.textContent = t; },
+    kontrolka: function (el, sviti) { if (el) el.classList.toggle('off', !sviti); },
     rucicka: function () {},
     zamitni: function () {},
-    najezd: function () {}
+    najezd: function () {},
+    lamely: function () {},
+    bezPohybu: function () { return true; }
   };
   var Z = window.Etalon.zvuk || { cvak: function () {} };
 
@@ -61,14 +67,82 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return x;
   }
 
-  /** Zapíše obsah, jen když se opravdu změnil. Kresli() běží při každé
-      změně dat. Přepisovat DOM pokaždé by zahodilo rozepsané pole
-      i stisk, který je zrovna pod prstem. */
-  function slozeni(el, kod) {
-    if (!el || el.dataset.slozeno === kod) return el;
-    el.innerHTML = kod;
-    el.dataset.slozeno = kod;
-    return el;
+  /** Číslo se směrem. Nepřepisuje se celé, přestaví se jen ta část zápisu,
+      která se opravdu změnila, a dosedne podle toho, jestli hodnota roste
+      nebo klesá. Číslo, které zůstalo, se nehne, a to je tady důležitější
+      než pohyb sám: kresli() běží při každé změně dat. */
+  function pisCislo(el, klic, text) {
+    var x = p(el, klic);
+    if (x) P.zmena(x, text);
+    return x;
+  }
+
+  /** Číslo bez směru, tedy zápis, u kterého nahoru a dolů nic neznamená.
+      Změněný kus dosedne shora jako číslice na vodoměru. */
+  function pisTise(el, klic, text) {
+    var x = p(el, klic);
+    if (x) P.cislo(x, text);
+    return x;
+  }
+
+  // ============================================================
+  // SEZNAM, KTERÝ VÍ, CO V NĚM PŘIBYLO
+  //
+  // Seznamy se skládají jedním zápisem, protože přepisovat DOM po řádcích
+  // při každé změně dat by zahodilo rozepsané pole i stisk pod prstem.
+  // Zápis ale sám o sobě nic neřekne o tom, co je nové, takže si k němu
+  // seznam drží klíče řádků: zapsaná hodina se pak do výpisu zasune a
+  // zbytek stojí.
+  // ============================================================
+
+  // Kolik řádků smí přibýt po jednom. Když se seznam vymění celý, není to
+  // přírůstek, ale jiný obsah, a ten přijíždí jako deska, viz najezd().
+  var PRIRUSTKU = 3;
+
+  function seznam(host, radky, prazdneKod) {
+    if (!host) return;
+    var kod = radky.map(function (r) { return r.kod; }).join('') || prazdneKod || '';
+    if (host.dataset.slozeno === kod) return;
+
+    // Poprvé se nic nezasouvá. V ploše do té chvíle leží obsah z fragmentu,
+    // tedy návrhová pravda, a ta se vyměňuje celá.
+    var prvni = host.dataset.klice === undefined;
+    var stare = host.dataset.klice ? host.dataset.klice.split('\n') : [];
+    var nove = radky.map(function (r) { return r.klic; });
+
+    host.innerHTML = kod;
+    host.dataset.slozeno = kod;
+    host.dataset.klice = nove.join('\n');
+    if (prvni || P.bezPohybu()) return;
+
+    var pribylo = [];
+    var zustalo = 0;
+    nove.forEach(function (klic, i) {
+      if (stare.indexOf(klic) < 0) pribylo.push(i);
+      else zustalo++;
+    });
+    if (!pribylo.length || pribylo.length > PRIRUSTKU) return;
+    // Vyměnily se všechny řádky, tedy je to jiný obsah, ne přírůstek.
+    if (!zustalo && stare.length) return;
+    pribylo.forEach(function (i) { zasun(host.children[i]); });
+  }
+
+  /** Nová položka se do seznamu zasune shora. Třídu si nasazuje modul,
+      takže si ji musí i sundat: výplň animace by na řádku zůstala ležet
+      a příští přírůstek by se nespustil. */
+  function zasun(radek) {
+    if (!radek || P.bezPohybu()) return;
+    radek.classList.add('prirustek');
+    setTimeout(function () { radek.classList.remove('prirustek'); }, 380);
+  }
+
+  /** Odškrtnutí. Rámeček se zaplní a cvakne, jako razítko. Nasazuje se až
+      po překreslení seznamu, tedy na nově složený řádek: ten starý v tu
+      chvíli už není v dokumentu. */
+  function razitko(radek) {
+    if (!radek) return;
+    radek.classList.add('prave');
+    setTimeout(function () { radek.classList.remove('prave'); }, 320);
   }
 
   /** Jména klientů a názvy zakázek píše uživatel, takže se do značek
@@ -270,6 +344,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<input class="psaci" data-t placeholder="Krátká poznámka"></div>' +
       '<div class="center mt4"><button class="pill solid" data-ok>Zapsat</button></div>');
     if (!telo) return;
+    // Formulář dosedne po řádcích, jak deska jede ven. Pole, do kterého se
+    // píše, přijede první, protože kvůli němu se plocha vysouvá.
+    P.lamely(telo);
 
     var hodin = telo.querySelector('[data-h]');
     setTimeout(function () { hodin.focus(); }, 280);
@@ -312,7 +389,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function hlavni(el, text, budi) {
     if (!el) return;
     if (budi || el.classList.contains('odo')) P.odometr(el, text);
-    else if (el.textContent !== text) el.textContent = text;
+    // Mimo probuzení se číslo nepřepisuje, jen přestaví: zaplacená faktura
+    // je změna jedné části zápisu a ta dosedne, jako když se na vodoměru
+    // otočí kolo. Protočit celé počítadlo by tady byla atrakce.
+    else P.zmena(el, text);
   }
 
   /** Rychlý zápis. Jedno pole, žádné tlačítko: hotovo je, když prst opustí
@@ -368,17 +448,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       pis(el, 'datum', D.DNY[d0.getDay()] + ' ' + d0.getDate() + '. ' + D.MESICE[d0.getMonth()]);
       hlavni(p(el, 'mesic'), cislo(pen.hotovo), probudit());
-      pis(el, 'tyden', D.hodiny(D.minutyTydne()));
-      pis(el, 'faktura', cislo(pen.nefakturovano));
-      pis(el, 'lhuta', cislo(pen.poSplatnosti));
+      // Tři statistiky, tři různé veličiny. Každá dosedne sama za sebe,
+      // protože zapsaná hodina zvedne jednu a ostatních se netkne.
+      pisCislo(el, 'tyden', D.hodiny(D.minutyTydne()));
+      pisCislo(el, 'faktura', cislo(pen.nefakturovano));
+      pisCislo(el, 'lhuta', cislo(pen.poSplatnosti));
 
       // Kontrolka drží jednu věc, tu nejstarší. Když nehoří nic, zhasne
       // a řádek to napíše, protože hloubka ani jas nesmí nést stav sám.
+      // Vlákno má hmotu, tak naběhne a dohasne, ale jen když se stav
+      // obrátil: jinak by kontrolka dohasínala při každém překreslení.
       var h = D.hori();
       var lampa = p(el, 'lampa');
       var pruh = p(el, 'horiRadek');
       if (lampa) {
-        lampa.classList.toggle('off', h.length === 0);
+        P.kontrolka(lampa, h.length > 0);
         lampa.classList.toggle('poplach', h.length > 0 && h[0].druh === 'peníze');
       }
       pis(el, 'hori', h.length ? h[0].text : 'Čisto, nic nehoří');
@@ -391,21 +475,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // zápisem zní, jestli už jsem to dneska zapsal.
       var minutDnes = D.minutyDne(d0);
       pis(el, 'zapisKam', popisCile(cilZapisu()));
-      pis(el, 'zapisStav', minutDnes
+      // Součet dne stojí hned pod polem, do kterého se píše, takže se po
+      // zápisu přestaví jen ta část věty, která se změnila, tedy číslo.
+      pisTise(el, 'zapisStav', minutDnes
         ? 'Dnes zapsáno ' + D.hodiny(minutDnes) + ' h'
         : 'Dnes zatím nic');
 
-      // Dnešek. Sliby na dnes a čekající Inbox.
-      var kod = '';
-      D.dnesek().forEach(function (u) {
-        kod += radek(esc(u.text), '<span class="muted">' + esc(u.hodnota) + '</span>');
+      // Dnešek. Sliby na dnes a čekající Inbox. Klíč nese slib sám, u Inboxu
+      // stačí jeden: je to pořád tentýž řádek, jen s jiným počtem.
+      var radky = D.dnesek().map(function (u) {
+        return {
+          klic: 'slib:' + u.slib,
+          kod: radek(esc(u.text), '<span class="muted">' + esc(u.hodnota) + '</span>')
+        };
       });
       var ceka = D.nezarazene().length;
       if (ceka) {
-        kod += radek('V Inboxu', esc(kusy(ceka, 'zápis', 'zápisy', 'zápisů')),
-                     ' data-go="hromadka"');
+        radky.push({
+          klic: 'inbox',
+          kod: radek('V Inboxu', esc(kusy(ceka, 'zápis', 'zápisy', 'zápisů')),
+                     ' data-go="hromadka"')
+        });
       }
-      slozeni(p(el, 'dnesek'), kod || prazdno('Dnes nic nečeká',
+      seznam(p(el, 'dnesek'), radky, prazdno('Dnes nic nečeká',
         'Žádný slib na dnešek ani nezařazený zápis. Prázdno tady znamená uklizeno.'));
     }
   };
@@ -441,6 +533,36 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       });
     });
     return out.sort(function (a, b) { return b.kdy - a.kdy; });
+  }
+
+  /** Sloupečky dnů. Výška se zapisuje do stávajícího dílu, ne do nového
+      uzlu: díl pak dojede přechodem z pohyb.css, takže po zápisu hodin
+      sloupeček doroste a nepřeskočí. Ze základny vyrostou všechny naráz
+      jen při příchodu obrazovky, o to se stará najezd().
+
+      Přestavuje se, jen když se změnil počet dnů, tedy při listování na
+      rozdělaný týden: to už je jiný graf, ne jiná hodnota. */
+  function kresliSloupce(host, dny, strop) {
+    if (!host) return;
+    if (host.childElementCount !== dny.length) {
+      host.textContent = '';
+      dny.forEach(function () {
+        var sloupec = document.createElement('div');
+        sloupec.className = 'bar';
+        sloupec.appendChild(document.createElement('i'));
+        sloupec.appendChild(document.createElement('span'));
+        host.appendChild(sloupec);
+      });
+    }
+    dny.forEach(function (d, i) {
+      var sloupec = host.children[i];
+      sloupec.classList.toggle('hi', d.dnes);
+      sloupec.firstChild.style.height =
+        Math.max(3, Math.round(d.minuty / strop * 84)) + 'px';
+      if (sloupec.lastChild.textContent !== d.popisek) {
+        sloupec.lastChild.textContent = d.popisek;
+      }
+    });
   }
 
   function listuj(el, smer) {
@@ -485,27 +607,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       var minut = D.minutyTydne(od);
       var placene = D.minutyPlacene(od, pristi);
-      pis(el, 'hodin', D.hodiny(minut));
-      pis(el, 'placeno', D.hodiny(placene));
-      pis(el, 'rezie', D.hodiny(minut - placene));
-      pis(el, 'hodnota', cislo(placene / 60 * D.db.nastaveni.sazba));
+      pisCislo(el, 'hodin', D.hodiny(minut));
+      pisCislo(el, 'placeno', D.hodiny(placene));
+      pisCislo(el, 'rezie', D.hodiny(minut - placene));
+      pisCislo(el, 'hodnota', cislo(placene / 60 * D.db.nastaveni.sazba));
 
       // Sloupečky se měří k nejdelšímu dni v týdnu, ne k pevné stupnici.
       // Týden se srovnává sám se sebou, ne s ideálem.
       var dny = dnyTydne(od);
       var strop = dny.reduce(function (a, d) { return Math.max(a, d.minuty); }, 0) || 1;
-      slozeni(p(el, 'sloupce'), dny.map(function (d) {
-        var v = Math.max(3, Math.round(d.minuty / strop * 84));
-        return '<div class="bar' + (d.dnes ? ' hi' : '') + '"><i style="height:' + v +
-          'px"></i><span>' + d.popisek + '</span></div>';
-      }).join(''));
+      kresliSloupce(p(el, 'sloupce'), dny, strop);
 
       var u = udalostiTydne(od, doKdy);
-      slozeni(p(el, 'udalosti'), u.length
-        ? u.slice(0, 4).map(function (x) {
-            return radek('Posun fáze', esc(x.text));
-          }).join('')
-        : prazdno(minut ? 'Klidný týden' : 'Za tenhle týden nic',
+      seznam(p(el, 'udalosti'), u.slice(0, 4).map(function (x) {
+        return { klic: D.den(x.kdy) + '|' + x.text, kod: radek('Posun fáze', esc(x.text)) };
+      }), prazdno(minut ? 'Klidný týden' : 'Za tenhle týden nic',
                   'Žádný posun fáze. Zapsaný čas je výš ve sloupečcích.'));
     }
   };
@@ -539,13 +655,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var zive = D.zive();
       var pece = D.vPeci();
       var soucet = zive.reduce(function (a, z) { return a + (z.cena || 0); }, 0);
-      pis(el, 'soucet', cislo(soucet) + ' Kč');
+      pisTise(el, 'soucet', cislo(soucet) + ' Kč');
 
-      var kod = zive.map(polozkaZakazky).join('') + pece.map(polozkaZakazky).join('');
       // Prázdno mluví řečí téhle obrazovky. Nahoře stojí Na stole, tak se
       // i tady leží na stole. Ponk je zavržené jméno appky z 01-koncept.md,
       // ne slovo, kterému má rozumět někdo mimo dílnu.
-      slozeni(p(el, 'seznam'), kod || prazdno('Na stole nic neleží',
+      seznam(p(el, 'seznam'), zive.concat(pece).map(function (z) {
+        return { klic: z.id, kod: polozkaZakazky(z) };
+      }), prazdno('Na stole nic neleží',
         'Založ první zakázku. Bez ní se nedá zapsat čas ani nic vyfakturovat.'));
 
       var archiv = D.archiv();
@@ -553,10 +670,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (zasuvka) zasuvka.hidden = archiv.length === 0;
       pis(el, 'zasuvkaPopis', 'Zásuvka, ' +
         kusy(archiv.length, 'doplacená', 'doplacené', 'doplacených'));
-      slozeni(p(el, 'archiv'), archiv.map(function (z) {
-        return radek(esc(z.cislo + ' ' + z.nazev), cislo(z.cena),
-                     ' data-go="zakazka" data-id="' + esc(z.id) + '"');
-      }).join(''));
+      seznam(p(el, 'archiv'), archiv.map(function (z) {
+        return {
+          klic: z.id,
+          kod: radek(esc(z.cislo + ' ' + z.nazev), cislo(z.cena),
+                     ' data-go="zakazka" data-id="' + esc(z.id) + '"')
+        };
+      }));
     }
   };
 
@@ -567,6 +687,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
 
   function zakazkaVDetailu() { return D.zakazka(argument()); }
+
+  /** Fázový pásek. Dílky se přebarvují, ne přestavují: splněný dílek se
+      pak rozsvítí přechodem z pohyb.css, tedy jako když se naplní komora,
+      a při příchodu obrazovky se pásek zaplní zleva, o což se stará
+      najezd(). Přestavěný pásek by obojí zahodil a fáze by přeskočila. */
+  function kresliPasek(host, faze) {
+    if (!host) return;
+    if (host.childElementCount !== D.FAZE.length) {
+      host.textContent = '';
+      D.FAZE.forEach(function () { host.appendChild(document.createElement('i')); });
+    }
+    [].forEach.call(host.children, function (dilek, i) {
+      var trida = i < faze ? 'done' : (i === faze ? 'now' : '');
+      if (dilek.className !== trida) dilek.className = trida;
+    });
+  }
 
   function zaplacenoZa(id) {
     return D.db.platby.reduce(function (a, x) {
@@ -614,12 +750,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return radek(esc(velke(f)), i === z.faze ? 'teď' : '', ' data-i="' + i + '"');
     }).join('');
 
+    var historie = telo.querySelector('[data-hist]');
     var hist = D.historieFazi(z);
-    telo.querySelector('[data-hist]').innerHTML = hist.length
+    historie.innerHTML = hist.length
       ? hist.map(function (h) {
           return radek(esc(velke(h.faze)), esc(D.datum(h.kdy) + ', ' + D.dnu(h.dnu)));
         }).join('')
       : prazdno('Zatím nic', 'Historie se zapisuje při každém posunu fáze.');
+
+    // Vysunutá deska nepřijede s hotovým obsahem. Řádky na ni dosednou po
+    // sobě, jak jede ven, jako když se na vytaženou desku sesype štos.
+    P.lamely(volba);
+    P.lamely(historie);
 
     volba.addEventListener('click', function (e) {
       var r = e.target.closest('[data-i]');
@@ -653,13 +795,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         : prazdno('Žádný seznam', 'Pro tenhle typ práce zatím není co odškrtávat.');
     }
     nakresli();
+    // Položky dosednou po sobě, jak deska jede ven. Jen při otevření:
+    // po odškrtnutí se hýbe rámeček, ne celý seznam.
+    P.lamely(telo2);
 
     telo2.addEventListener('click', function (e) {
       var r = e.target.closest('[data-i]');
       if (!r || !c) return;
-      D.odskrtni(c.id, Number(r.dataset.i));
+      var i = Number(r.dataset.i);
+      D.odskrtni(c.id, i);
       Z.cvak('guma');
       nakresli();
+      razitko(telo2.children[i]);
     });
   }
 
@@ -725,9 +872,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       vloz(el, 'nazev', z.nazev);
       // Kolikátá fáze to je, ukazuje pásek vedle. Popisek nese jméno.
       pis(el, 'faze', velke(D.FAZE[z.faze]));
-      slozeni(p(el, 'pasek'), D.FAZE.map(function (f, i) {
-        return '<i class="' + (i < z.faze ? 'done' : (i === z.faze ? 'now' : '')) + '"></i>';
-      }).join(''));
+      kresliPasek(p(el, 'pasek'), z.faze);
 
       pis(el, 'zaplacenoLbl', 'Zaplaceno ' + cislo(zaplacenoZa(z.id)));
       vloz(el, 'cena', z.cena ? cislo(z.cena) : '');
@@ -740,7 +885,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // číslo, které řekne, jestli byla cena spočítaná dobře.
       // U hodinovky je sazba domluvená a nemění se.
       pis(el, 'sazbaLbl', z.cenaTyp === 'pevná' ? 'Skutečná sazba' : 'Sazba');
-      pis(el, 'sazba', z.cenaTyp === 'pevná'
+      // Skutečná sazba klesá s každou zapsanou hodinou, takže se přestaví
+      // jen ta část zápisu, která se opravdu změnila.
+      pisTise(el, 'sazba', z.cenaTyp === 'pevná'
         ? cislo(zd.sazba) + ' Kč/h' + (zd.podSazbou ? ', pod sazbou' : '')
         : cislo(D.db.nastaveni.sazba) + ' Kč/h, hodinově');
 
@@ -949,10 +1096,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       pis(el, 'mesic', D.MESICE_1[m.getMonth()] +
         (m.getFullYear() === D.dnes().getFullYear() ? '' : ' ' + m.getFullYear()));
-      pis(el, 'hodin', D.hodiny(vse));
-      pis(el, 'fakturace', D.hodiny(placene));
-      pis(el, 'rezie', D.hodiny(vse - placene));
-      pis(el, 'koruny', cislo(placene / 60 * D.db.nastaveni.sazba));
+      // Součty výkazu. Zapsaná hodina zvedne dva ze čtyř, tak dosedne jen
+      // to, co se opravdu změnilo, a zbytek stojí.
+      pisCislo(el, 'hodin', D.hodiny(vse));
+      pisCislo(el, 'fakturace', D.hodiny(placene));
+      pisCislo(el, 'rezie', D.hodiny(vse - placene));
+      pisCislo(el, 'koruny', cislo(placene / 60 * D.db.nastaveni.sazba));
 
       // Zápis. Cíl je předvyplněný, den taky, takže zbývá napsat číslo.
       var c = cilZapisu();
@@ -970,15 +1119,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         return a.den < b.den ? 1 : -1;
       });
 
-      slozeni(p(el, 'rozpis'), zaznamy.length
-        ? zaznamy.map(function (x) {
-            var z = x.zakazka ? D.zakazka(x.zakazka) : null;
-            var text = D.datumKratce(x.den) + ' ' +
-              (z ? D.jmenoKlienta(z.klient) : velke(x.kategorie));
-            if (z && !x.fakturovatelne) text += ', ' + x.kategorie;
-            return radek(esc(text), D.hodiny(x.minuty));
-          }).join('')
-        : prazdno('Za tenhle měsíc nic',
+      // Výpis dnů. Klíč je záznam sám, takže se zapsaná hodina do výpisu
+      // zasune shora, na své místo podle dne, a zbytek měsíce stojí.
+      seznam(p(el, 'rozpis'), zaznamy.map(function (x) {
+        var z = x.zakazka ? D.zakazka(x.zakazka) : null;
+        var text = D.datumKratce(x.den) + ' ' +
+          (z ? D.jmenoKlienta(z.klient) : velke(x.kategorie));
+        if (z && !x.fakturovatelne) text += ', ' + x.kategorie;
+        return { klic: x.id, kod: radek(esc(text), D.hodiny(x.minuty)) };
+      }), prazdno('Za tenhle měsíc nic',
                   'Hodiny se zapisují nahoře, nejlíp večer toho dne, kdy vznikly.'));
     }
   };

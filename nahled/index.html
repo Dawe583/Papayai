@@ -112,6 +112,15 @@
   /* Rytina do desky: tmavá hrana nahoře, světlá dole. Světlo je vlevo
      nahoře, takže stěna zářezu odvrácená od světla je nahoře. */
   --engrave: 0 -1px 1px rgba(0, 0, 0, 0.26), 0 1px 0 rgba(255, 255, 255, 0.95);
+  /* Tentýž zářez v okamžiku, kdy do něj něco dosedne. Není hlubší
+     natrvalo, jen na tu chvíli chytne horní stěna delší stín. Nese ho
+     číslo, které právě dojelo, viz odezva na změnu hodnoty. */
+  --engrave-2: 0 -2px 2px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255, 255, 255, 0.98);
+  /* Zastínění pod prstem a pod ukazovátkem. Ruka nad deskou vrhá stín,
+     takže to v obou skinech ztmavuje, stejně jako vlasová linka
+     --rule-d. Na Noci musí být hustší, protože na tmavém povrchu se
+     malý rozdíl ztratí. */
+  --dotek: rgba(0, 0, 0, 0.05);
   --page: #ececec;
 }
 
@@ -160,6 +169,8 @@
   /* Stejná fyzika jako v Dni: stín nahoře, světlo dole. Neobrací se,
      obrací se jen materiál. */
   --engrave: 0 -1px 0 rgba(0, 0, 0, 0.92), 0 1px 0 rgba(255, 255, 255, 0.11);
+  --engrave-2: 0 -2px 2px rgba(0, 0, 0, 1), 0 1px 0 rgba(255, 255, 255, 0.17);
+  --dotek: rgba(0, 0, 0, 0.32);
   --page: #0b0b0b;
 }
 
@@ -308,6 +319,18 @@ body::after {
   text-shadow: var(--engrave);
 }
 .hero.sm { font-size: 44px; }
+/* Hlavní číslo nereaguje na dotek, není to tlačítko. Reaguje na změnu
+   hodnoty: až poslední kolo odometru dojede, posadí na ně pohyb.js
+   .doskok a západka dosedne. Rytina v tu chvíli zhloubne, jako když
+   zářez čerstvě chytne stín, a pomaleji se srovná zpátky. Zhloubnout jde
+   jen to, co je vyryté, proto je tohle jen pro hlavní číslo: číslo ve
+   statistice leží na desce naplocho a nemá co prohlubovat. Pohyb dělá
+   pohyb.css, tohle je materiál pod ním. */
+.hero > span { transition: text-shadow var(--t-navrat, 0.24s) var(--ease); }
+.hero > span.doskok {
+  text-shadow: var(--engrave-2);
+  transition-duration: var(--t-stisk, 0.08s);
+}
 .hero .unit {
   font-family: "Google Sans Flex", Inter, system-ui, sans-serif;
   font-size: 15px;
@@ -442,6 +465,118 @@ body::after {
 .medallion,
 .medallion .face { background: var(--steel); }
 
+/* ============================================================
+   ODEZVA NA DOTEK
+   Co udělá materiál, když se ho někdo dotkne. Pojmenované animace patří
+   do pohyb.css, tohle ne: odezva je vlastnost materiálu, takže stojí
+   u komponenty, která se mačká.
+
+   Materiál je v appce dvojí a každý se chová jinak.
+
+   1. PŘEDMĚT, tedy tlačítko, knoflík, medailon a páčka. Dá se zvednout,
+      takže se dá i zamáčknout: sedne do panelu a stín se obrátí dovnitř.
+      Stisk je okamžitý, návrat pomalejší, tak se chová guma. Každý
+      předmět má jinou geometrii stínu, proto si stisk drží u sebe.
+
+   2. RYTINA, tedy slot v liště, značka v nabídce, zpětná šipka, spínač
+      pod krytkou, popisek, který někam vede. Z desky nevystupuje, takže
+      není co zamáčknout. Zatlačí se o bod hlouběji a jen naznačí
+      zesvětlání. Tohle je společné pravidlo, protože rytina je všude
+      stejná. Řádek seznamu je taky rytina, ale ten se zamáčkne ztmavnutím
+      desky podle pohyb.css, viz poznámka u výčtu níž.
+
+   Časy jsou tokeny z pohyb.css. Hodnota za čárkou je náhrada pro
+   sestavení bez pohyb.css, viz build.py. Křivky padají na --ease,
+   který je v tomhle souboru nahoře.
+
+   Pořadí uvnitř téhle části není náhoda. Najetí ukazovátka a stisk mají
+   stejnou váhu, takže rozhoduje pořadí v souboru: napřed najetí, pak
+   stisk. Kdyby se to obrátilo, stisk myší by nebyl vidět.
+
+   Stav nedává jen :active. Prohlížeč ho na dotykovém displeji pouští
+   nespolehlivě a drží ho i při rolování, takže by za prstem jedoucím po
+   seznamu zůstávaly zmáčknuté prvky. Delegace v pohyb.js proto nasazuje
+   třídu .stisk a hlídá práh rolování. Obojí se tady píše vedle sebe:
+   .stisk je pravda v appce, :active záloha pro myš a pro galerii, kde
+   žádný skript neběží. Končí ve stejném stavu.
+   ============================================================ */
+
+/* Cokoli, co někam vede a není předmět ani pole. Výjimky se vyjmenovaly
+   schválně: nová komponenta se má rozhodnout, čím je, ne to zdědit.
+   Řádek seznamu, položka a zaškrtávátko tu nejsou proto, že se zamáčknou
+   do desky podle pohyb.css, kde je i doktrína pro ně. Jeden stisk
+   nesmí mít dvě pravdy.
+   Pole ven padají proto, že se do nich píše: pole se nemačká, pole se
+   zaostřuje, viz .psaci a .groove dole. */
+:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever),
+.slot {
+  transition:
+    opacity var(--t-navrat, 0.24s) var(--ease),
+    transform var(--t-navrat, 0.24s) var(--ease),
+    background-color var(--t-navrat, 0.24s) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Appka běží i v galerii na stole, kde je kurzor. Na dotykovém
+     displeji najetí zůstane viset i po zvednutí prstu, proto ta
+     podmínka: jen skutečné ukazovátko.
+
+     Rytina pod ním potemní, protože nad deskou je ruka a ta vrhá stín.
+     Roh se zaoblí jen na tu chvíli. V klidu žádný roh není, jinak by se
+     zaoblily i konce vlasové linky mezi řádky.
+
+     Výčet výjimek je jiný než u stisku, a to schválně. Řádek seznamu
+     najetí odjinud nedostane, pohyb.css řeší jen stisk, takže ho bere
+     tady. Ven jde naopak značka v nabídce a slot v liště: obojí stojí
+     na mřížce kolem znaku, takže by za ním zastínění vypadalo jako
+     nalepený štítek. Ty se pod ukazovátkem rozsvítí popiskem. */
+  :is([data-go], [data-akce], [data-back]):not(input, textarea, .pill, .knob, .medallion, .lever, .mod, .slot):hover {
+    background-color: var(--dotek);
+    border-radius: 8px;
+  }
+
+  /* Předmět se nehne, jen se do něj opře víc světla: odlesk i stín
+     povyrostou, jako když se kov natočí ke zdroji. */
+  .pill:hover { box-shadow: -7px -7px 16px var(--hi), 8px 10px 21px var(--sh); }
+  .knob:hover { box-shadow: -6px -6px 14px var(--hi), 7px 9px 18px var(--sh); }
+  .medallion:hover { box-shadow: -7px -7px 17px var(--hi), 8px 10px 22px var(--sh); }
+  .lever:hover::after { box-shadow: -3px -3px 6px var(--hi), 4px 5px 10px var(--sh), 0 0 0 1px var(--ink-3); }
+
+  /* Slot a zpětná šipka nemají plochu, kterou by šlo zastínit, tak se
+     rozsvítí jejich popisek. Je to totéž, co udělá slot, když dosedne. */
+  .slot:hover .nm,
+  .back:hover { color: var(--ink); }
+  .back:hover svg { stroke: var(--ink); }
+
+  /* Pole přizná, že se do něj dá psát, o tón dřív, než se do něj sáhne.
+     Řádku k vypsání ztmavne linka pod textem, drážce její obrys. Obojí
+     je krok pod tím, co udělá zaostření, aby si stavy nelezly do zelí. */
+  .psaci:hover { border-bottom-color: var(--ink-3); }
+  .groove:hover { box-shadow: inset 4px 4px 9px var(--sh), inset -4px -4px 9px var(--hi), inset 0 0 0 1px var(--ink-2); }
+}
+
+/* Stisk rytiny. O bod hlouběji a náznak zesvětlání, nic víc. Kdyby se
+   rytina zvedla nebo zvětšila, přestala by to být rytina. */
+:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever):is(.stisk, :active),
+.slot:is(.stisk, :active) {
+  opacity: 0.78;
+  transform: translateY(1px);
+  transition-duration: var(--t-stisk, 0.08s);
+}
+
+/* Zaostření z klávesnice. Není to efekt, je to jediná zpráva o tom, kde
+   ukazatel stojí, když se appka ovládá klávesnicí. Kreslí se obrysem,
+   protože stín plochý režim zahazuje a obrys ne, a je to jediné místo
+   v souboru s !important. Bez něj by ho přebily obrazovky, které si na
+   svých polích ruší výchozí obrys prohlížeče, a plochý režim, který
+   obrys kreslí i v klidu. Přístupnost nesmí jít přebít omylem.
+   Prvky s vlastním zaostřením, tedy páka v Scénářích, sem nepatří:
+   ta si značí hlavici, ne celou dráhu. */
+:is(button, input, textarea, select, [data-go], [data-akce], [data-back]):focus-visible {
+  outline: 2px solid var(--ink) !important;
+  outline-offset: 2px !important;
+}
+
 /* ===== Tlačítko ===== */
 .pill {
   border: 0;
@@ -461,21 +596,25 @@ body::after {
   color: var(--ink);
   background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
   box-shadow: -6px -6px 14px var(--hi), 7px 8px 18px var(--sh);
-  transition: box-shadow 0.22s var(--ease), transform 0.22s var(--ease);
+  transition:
+    box-shadow var(--t-navrat, 0.24s) var(--ease),
+    transform var(--t-navrat, 0.24s) var(--ease),
+    filter var(--t-navrat, 0.24s) var(--ease);
 }
 /* Guma: stisk je okamžitý a zapadne, návrat je pomalejší. */
-.pill:active {
+.pill:is(.stisk, :active) {
   box-shadow: inset 6px 6px 13px var(--sh), inset -4px -4px 10px var(--hi);
   transform: translateY(2px) scale(0.988);
-  transition-duration: 0.07s;
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press, var(--ease));
 }
 .pill.solid { background: var(--ink); color: var(--page); }
 /* Plná plocha nemá kam zapustit stín, tak se stlačí a ztmavne. */
-.pill.solid:active { box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.55); filter: brightness(0.9); }
+.pill.solid:is(.stisk, :active) { box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.55); filter: brightness(0.9); }
 .pill.ghost { background: none; box-shadow: inset 0 0 0 1px var(--ink-3); color: var(--ink-2); }
 /* Ghost je jen rytá hranice, ta se stiskem zaryje hlouběji. Obrys musí
    zůstat, nese netextový kontrast. */
-.pill.ghost:active { box-shadow: inset 0 0 0 1px var(--ink-3), inset 3px 3px 7px var(--sh); }
+.pill.ghost:is(.stisk, :active) { box-shadow: inset 0 0 0 1px var(--ink-3), inset 3px 3px 7px var(--sh); }
 .pill.wide { width: 100%; }
 
 /* ===== Páčka ===== */
@@ -512,15 +651,20 @@ body::after {
   background: var(--steel);
   box-shadow: -2px -2px 5px var(--hi), 3px 4px 8px var(--sh), 0 0 0 1px var(--ink-3);
   transform: translateX(var(--lx)) scale(var(--lsc));
-  transition: transform 0.32s var(--ease), box-shadow 0.22s var(--ease);
+  /* Přehození není prolnutí, je to dosednutí: knoflík vyrazí a na druhém
+     konci dráhy se zastaví o doraz, proto --snap a ne --ease. */
+  transition:
+    transform var(--t-navrat, 0.24s) var(--snap, var(--ease)),
+    box-shadow var(--t-navrat, 0.24s) var(--ease);
 }
 .lever.on::after { content: "I"; --lx: 24px; }
 /* Páčka se pod prstem stlačí do dráhy. Poloha jde přes vlastní proměnnou,
    aby se stisk a přehození nepřepisovaly navzájem. */
-.lever:active::after {
+.lever:is(.stisk, :active)::after {
   --lsc: 0.9;
   box-shadow: -1px -1px 3px var(--hi), 1px 2px 4px var(--sh), 0 0 0 1px var(--ink-3);
-  transition-duration: 0.07s;
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press, var(--ease));
 }
 
 /* ===== Vroubkovaný knoflík ===== */
@@ -537,7 +681,9 @@ body::after {
     repeating-conic-gradient(var(--hi) 0deg 3deg, transparent 3deg 7deg),
     var(--steel);
   box-shadow: -5px -5px 12px var(--hi), 6px 7px 16px var(--sh);
-  transition: box-shadow 0.22s var(--ease), transform 0.22s var(--ease);
+  transition:
+    box-shadow var(--t-navrat, 0.24s) var(--ease),
+    transform var(--t-navrat, 0.24s) var(--ease);
 }
 .knob::after {
   content: "";
@@ -546,16 +692,20 @@ body::after {
   border-radius: 50%;
   background: var(--steel);
   box-shadow: inset 2px 2px 5px var(--sh), inset -2px -2px 5px var(--hi);
-  transition: box-shadow 0.22s var(--ease);
+  transition: box-shadow var(--t-navrat, 0.24s) var(--ease);
 }
 .knob .mark { position: absolute; top: 11px; left: 50%; width: 2px; height: 8px; margin-left: -1px; background: var(--ink); border-radius: 1px; z-index: 2; }
 /* Knoflík se při stisku zatlačí do panelu, nezesvětlá. */
-.knob:active {
+.knob:is(.stisk, :active) {
   box-shadow: inset 4px 4px 10px var(--sh), inset -3px -3px 8px var(--hi);
   transform: translateY(1px);
-  transition-duration: 0.07s;
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press, var(--ease));
 }
-.knob:active::after { box-shadow: inset 1px 1px 3px var(--sh), inset -1px -1px 3px var(--hi); transition-duration: 0.07s; }
+.knob:is(.stisk, :active)::after {
+  box-shadow: inset 1px 1px 3px var(--sh), inset -1px -1px 3px var(--hi);
+  transition-duration: var(--t-stisk, 0.08s);
+}
 
 /* ===== Kontrolka ===== */
 .lamp {
@@ -583,6 +733,9 @@ body::after {
 }
 .chk.done .box { background: var(--ink); box-shadow: -1px -1px 2px var(--hi), 1px 2px 3px var(--sh); }
 .chk.done span { color: var(--ink-3); }
+/* Rámeček se pod prstem zamáčkne do desky dřív, než se stihne zaplnit.
+   Platí i pro odškrtnutý: razítko jde taky zatlačit. */
+.chk:is(.stisk, :active) .box { box-shadow: inset 3px 3px 6px var(--sh), inset -1px -1px 2px var(--hi); }
 
 /* ============================================================
    KLAPKOVÉ POČÍTADLO. Jen na jedno hlavní číslo obrazovky.
@@ -720,17 +873,32 @@ body::after {
   justify-items: center;
   gap: 6px;
   position: relative;
-  transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
 }
-/* Slot nemá plochu, je to rytina do desky. Stisk ji proto zatlačí o bod
-   a hlavní znamení je pohyb, ne pohasnutí. Samotné zesvětlání by nebylo
-   chování hmoty, tak z něj zbyl jen náznak. */
-.slot:active { opacity: 0.78; transform: translateY(1px); transition-duration: 0.07s; }
+/* Slot nemá plochu, je to rytina do desky, takže se mačká společným
+   pravidlem z oddílu Odezva na dotek. Hlavní znamení je pohyb,
+   ne pohasnutí: samotné zesvětlání by nebylo chování hmoty. */
 .slot svg { stroke: var(--ink); stroke-width: 1.5; fill: none;
   stroke-linecap: round; stroke-linejoin: round; }
-.slot .nm { font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); text-shadow: var(--engrave); }
+.slot .nm { font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); text-shadow: var(--engrave);
+  transition: color var(--t-navrat, 0.24s) var(--ease); }
 .slot.on .nm { color: var(--ink); }
-.slot.on::after { content: ""; position: absolute; bottom: -9px; width: 3px; height: 3px; border-radius: 50%; background: var(--ink); }
+/* Kolík, kterým slot drží v dosednuté poloze. Stojí pod každým slotem,
+   ale mimo ten dosednutý je stažený na nulu, takže nic nezabírá a nic
+   neproblikne. Když slot dosedne, kolík zapadne do dírky a o vlásek
+   přejede, proto pružina. Je to absolutní poloha, rozvržení lišty se
+   tím nehne. */
+.slot::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: scale(0);
+  transition: transform var(--t-navrat, 0.24s) var(--spring, var(--ease));
+}
+.slot.on::after { transform: scale(1); }
 .dock .hole { width: 66px; flex: none; }
 
 /* Lůžko vyfrézované do panelu, přerušuje linku */
@@ -760,16 +928,19 @@ body::after {
   display: grid;
   place-items: center;
   z-index: 2;
-  transition: box-shadow 0.24s var(--ease), transform 0.24s var(--ease);
+  transition:
+    box-shadow var(--t-navrat, 0.24s) var(--ease),
+    transform var(--t-navrat, 0.24s) var(--ease);
 }
 /* Medailon při stisku zapadne do svého lůžka: sedne o dva body, o kousek
    se zmenší a stín se obrátí dovnitř. Stisk je rychlý, návrat pomalejší. */
-.medallion:active {
+.medallion:is(.stisk, :active) {
   box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi);
   transform: translateX(-50%) translateY(2px) scale(0.97);
-  transition-duration: 0.07s;
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press, var(--ease));
 }
-.medallion:active .face { box-shadow: inset 5px 5px 11px var(--sh), inset -2px -2px 5px var(--hi); }
+.medallion:is(.stisk, :active) .face { box-shadow: inset 5px 5px 11px var(--sh), inset -2px -2px 5px var(--hi); }
 .medallion .ring {
   position: absolute;
   inset: 0;
@@ -787,7 +958,7 @@ body::after {
   box-shadow: inset 3px 3px 7px var(--sh), inset -3px -3px 7px var(--hi);
   display: grid;
   place-items: center;
-  transition: box-shadow 0.24s var(--ease);
+  transition: box-shadow var(--t-navrat, 0.24s) var(--ease);
 }
 .medallion .logo {
   width: 21px;
@@ -798,7 +969,7 @@ body::after {
 }
 /* Varianta mimo lištu */
 .medallion.static { position: relative; left: auto; top: auto; transform: none; }
-.medallion.static:active { transform: translateY(2px) scale(0.97); }
+.medallion.static:is(.stisk, :active) { transform: translateY(2px) scale(0.97); }
 
 /* ============================================================
    DROBNOSTI
@@ -816,8 +987,14 @@ body::after {
    Dřív si totéž psaly Zakázky i Hromádka do vlastního stylu. */
 .head-line { display: flex; align-items: flex-start; justify-content: space-between; }
 .head-line .num { line-height: 1; }
-.back { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink-3); }
-.back svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none; }
+.back { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink-3);
+  transition: color var(--t-navrat, 0.24s) var(--ease); }
+.back svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none;
+  transition: transform var(--t-navrat, 0.24s) var(--ease), stroke var(--t-navrat, 0.24s) var(--ease); }
+/* Zpátky je pohyb doleva, tak se šipka pod prstem o kousek posune tam,
+   kam ukazuje, a popisek zůstane stát. Zbytek stisku, tedy zatlačení
+   do desky, dělá společné pravidlo pro rytinu. */
+.back:is(.stisk, :active) svg { transform: translateX(-3px); transition-duration: var(--t-stisk, 0.08s); }
 
 /* Vstupní pole jako zapuštěná drážka, ne krabice */
 .groove {
@@ -828,6 +1005,10 @@ body::after {
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
   box-shadow: inset 4px 4px 9px var(--sh), inset -4px -4px 9px var(--hi), inset 0 0 0 1px var(--ink-3);
 }
+/* Prohloubení drážky při psaní je stav pole a je v pohyb.css, u ostatních
+   stavů pole. Tady zůstává jen krok před ním: pod ukazovátkem ztmavne
+   obrys o jeden tón, tedy tolik, aby bylo poznat, že se do drážky dá psát,
+   a pořád míň, než co udělá zaostření. Viz najetí v oddílu výš. */
 
 /* Psací pole. Hodnota, kterou jde přepsat rovnou na panelu. Není to
    krabice s rámečkem, je to řádek k vypsání: pod textem leží rytá linka,
@@ -849,9 +1030,15 @@ body::after {
   border-radius: 0;
   background: none;
   box-shadow: 0 1px 0 var(--rule-l);
-  transition: border-color 0.22s var(--ease);
+  transition: border-color var(--t-navrat, 0.24s) var(--ease);
 }
-.psaci:focus { outline: none; border-bottom-color: var(--ink); }
+/* Zaostření dotáhne rytou linku pod textem až na inkoust. Zbytek stavu
+   pole, tedy prohloubení drážky a dosednutí pera na papír, je v pohyb.css
+   u ostatních stavů pole, aby o něm nerozhodovaly dva soubory. */
+.psaci:focus {
+  outline: none;
+  border-bottom-color: var(--ink);
+}
 .psaci::placeholder { color: var(--ink-3); }
 /* Víc řádků se roztahuje samo podle rows, ne za roh myší: úchyt
    prohlížeče je jediný vystouplý předmět, který si přístroj neobjednal. */
@@ -895,6 +1082,23 @@ textarea.psaci { resize: none; line-height: 1.55; }
    Ten patří ke komponentě a je v etalon.css, u materiálu, který se mačká.
    Kdyby se opsal sem, měla by jedna pravda dvě místa a rozešly by se.
 
+   Slovník tříd, po kterých se sahá zvenčí. Kdo staví obrazovku, bere
+   je, ne klíčové snímky, protože snímek se dá přejmenovat, ale třída
+   je smlouva:
+     .najezd  .lamely            příchod plochy po lamelách
+     .stisk                      prst leží na prvku, drží se, dokud drží
+     .zamacknuto                 zamáčknutí naslepo, bez prstu
+     .drzi  .cvaklo              dlouhý stisk, jak roste a jak cvakne
+     .odchazi  .odchazi-zpet     obrazovka, která odjíždí
+     .roste  .klesa  .tika       změna čísla, se směrem i bez něj
+     .chyba                      pole, do kterého se napsalo špatně
+     .odrazil                    seznam na dorazu
+     .nabiha  .hasne             kontrolka, jak se rozsvítí a dohasne
+     .zamitnuto                  nemožný úkon
+     .prirustek  .ubytek         řádek přibyl nebo zmizel
+     .doskok  .klape  .hleda  .prave  .odklopena  .poplach  .nahrava
+   Nasazuje je pohyb.js. Kdo si je nasadí ručně, musí je taky sundat.
+
    Vypínače, obojí platí na celý dokument:
      .plochy                    plochý režim, viz přístupnost
      prefers-reduced-motion     systémové snížení pohybu
@@ -919,9 +1123,17 @@ textarea.psaci { resize: none; line-height: 1.55; }
   --t-prichod: 0.34s;
   --t-vysun: 0.42s;
 
-  /* Rozestup mezi řádky při nájezdu. Menší už splyne v jeden skok,
+  /* Rozestup mezi lamelami při příchodu. Menší už splyne v jeden skok,
      větší se protáhne přes rozpočet 0.45 s. */
   --t-radek: 32ms;
+  /* Dojezd jedné lamely. Pět kroků po 32 ms a k tomu 0.28 s dojezdu je
+     0.44 s, tedy těsně pod stropem doktríny. Strop na počet kroků drží
+     pohyb.js, aby se dvacátý řádek nepřidával k rozpočtu. */
+  --t-lamela: 0.28s;
+  /* Práh dlouhého stisku. Zamáčknutí trvá přesně tak dlouho, aby
+     dosedlo v okamžiku, kdy se úkon spustí. Konkrétní gesto si číslo
+     může přepsat, drzeni() ho zapisuje přímo na prvek. */
+  --t-drzeni: 0.42s;
 }
 
 /* ============================================================
@@ -946,11 +1158,61 @@ textarea.psaci { resize: none; line-height: 1.55; }
 }
 
 /* ============================================================
-   NÁJEZD OBSAHU
-   Řádky nenaskočí naráz. Přijedou postupně shora dolů, s malým
-   posunem, jako když se sesype štos papírů na desku. Pořadí drží --i,
-   které nastaví pohyb.js. Strop na ně dává taky pohyb.js, jinak by
-   dvacátý řádek přijel za vteřinu a půl.
+   ODCHOD OBRAZOVKY
+   Druhá lamela k příchodu. Stará karta nemizí prolnutím, ta odjede
+   stejným směrem, kterým přijíždí nová, takže se celý štos posune
+   naráz: hlouběji nahoru, zpátky dolů. Kdo se dívá, vidí seřazené
+   karty, ne dva obrázky přes sebe.
+
+   Průhlednost drží na jedničce až do 62 % a teprve pak spadne. Do té
+   doby je vidět skutečná karta, jak se posouvá a vzdaluje, ne slábnoucí
+   obrázek. Je to zrcadlo příchodu, kde se průhlednost dobírá do
+   34 % a zbytek dráhy je čistý pohyb.
+
+   Odcházející karta leží nahoře. Kdyby ležela dole, přikryla by ji
+   neprůhledná nová a nebylo by po ní vidět ani stopu. Ovládání jí
+   ale bere pointer-events, aby ťuknutí do půlky přechodu spadlo na
+   novou obrazovku a ne na tu, která zrovna odjíždí.
+   ============================================================ */
+@keyframes odchod {
+  from { opacity: 1; transform: none; }
+  62% { opacity: 1; }
+  to { opacity: 0; transform: translate3d(0, -26px, 0) scale(0.99); }
+}
+@keyframes odchod-zpet {
+  from { opacity: 1; transform: none; }
+  62% { opacity: 1; }
+  to { opacity: 0; transform: translate3d(0, 30px, 0) scale(0.99); }
+}
+/* Odcházející pohled už nemá třídu on, tedy je schovaný. Na dobu
+   odchodu se musí vrátit do kresby, jinak by nebylo co animovat. */
+.view.odchazi,
+.view.odchazi-zpet {
+  display: block;
+  z-index: 5;
+  pointer-events: none;
+}
+.view.odchazi > .screen { animation: odchod var(--t-prichod) var(--ease) both; }
+.view.odchazi-zpet > .screen { animation: odchod-zpet var(--t-prichod) var(--ease) both; }
+
+/* ============================================================
+   PŘÍCHOD PO LAMELÁCH
+   Prvky plochy nedorazí naráz. Dosednou po sobě shora dolů, s malým
+   posunem, jako když pod sebe zapadne několik lamel žaluzie nebo když
+   se sesype štos papírů na desku. Pořadí nese --i, zpoždění si
+   dopočítá CSS.
+
+   Rozpočet, spočítaný a ne odhadnutý: krok 32 ms, nejvýš pět kroků,
+   dojezd 0.28 s. Dohromady 0.44 s i pro dvacet řádků, protože strop na
+   počet kroků nastaví pohyb.js a zbytek prvků přijede spolu s pátým.
+   Bez stropu by dvacátý řádek dorazil za vteřinu a půl, což už je
+   atrakce, ne mechanika.
+
+   Dvě spouštěcí třídy, jedna mechanika:
+     .najezd   celá obrazovka, nasazuje ji najezd() při vstupu
+     .lamely   libovolná plocha uvnitř, nasazuje ji lamely()
+   Na jednu plochu patří jen jedna z nich, jinak by se prvkům sešly
+   dvě animace téhož a poslední pravidlo by tu první umlčelo.
    ============================================================ */
 @keyframes najezd {
   from { opacity: 0; transform: translate3d(0, 9px, 0); }
@@ -960,8 +1222,9 @@ textarea.psaci { resize: none; line-height: 1.55; }
    dvanáct značek naskočilo jedním skokem. Pořadí pokračuje v číslování
    rodiče, aby se řada nepředběhla. */
 .najezd > *:not(.mods),
-.najezd .mods > * {
-  animation: najezd 0.34s var(--ease) both;
+.najezd .mods > *,
+.lamely > * {
+  animation: najezd var(--t-lamela) var(--ease) both;
   animation-delay: calc(var(--i, 0) * var(--t-radek));
 }
 
@@ -970,9 +1233,10 @@ textarea.psaci { resize: none; line-height: 1.55; }
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
 }
-.najezd .rule {
+.najezd .rule,
+.lamely > .rule {
   transform-origin: left center;
-  animation: rytina 0.4s var(--ease) both;
+  animation: rytina var(--t-lamela) var(--ease) both;
   animation-delay: calc(var(--i, 0) * var(--t-radek));
 }
 
@@ -1022,6 +1286,41 @@ textarea.psaci { resize: none; line-height: 1.55; }
   100% { transform: none; }
 }
 .doskok { animation: doskok 0.2s var(--spring); }
+
+/* ============================================================
+   TICHÉ ČÍSLO
+   Odometr je na hlavní číslo obrazovky. Číslo, které se mění každou
+   vteřinu, by se protáčelo pořád dokola a z přístroje by byl kolotoč,
+   takže má tišší variantu: přestaví se jen ta část zápisu, která se
+   opravdu změnila, a ta dosedne shora jako číslice na vodoměru.
+
+   Když se pozná směr, dosedne podle něj. Rostoucí číslo přijede
+   zespodu, protože kolo se otočilo nahoru, klesající shora. Je to
+   totéž sdělení jako přírůstek a úbytek v seznamu, jen na jedné
+   číslici: kde se v seznamu zasune řádek, tady se otočí kolo.
+
+   Číslo, které se nezměnilo, se nehýbe vůbec. Hlídá to pohyb.js
+   porovnáním se zapsanou hodnotou, ne CSS.
+   ============================================================ */
+/* Změněný kus nese <i>, protože je to nejkratší obal, který nic
+   neznamená. Kurzívu po něm nechceme a posun jde jen na blokovém
+   prvku, řádkový by transform zahodil. */
+i.tika,
+i.roste,
+i.klesa {
+  display: inline-block;
+  font-style: normal;
+}
+@keyframes roste {
+  from { opacity: 0.55; transform: translate3d(0, 0.18em, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes klesa {
+  from { opacity: 0.55; transform: translate3d(0, -0.18em, 0); }
+  to { opacity: 1; transform: none; }
+}
+.roste { animation: roste 0.16s var(--ease); }
+.klesa { animation: klesa 0.16s var(--ease); }
 
 /* ============================================================
    KLAPKOVÉ POČÍTADLO
@@ -1108,9 +1407,12 @@ textarea.psaci { resize: none; line-height: 1.55; }
   transform-origin: bottom center;
   transition: height 0.42s var(--ease);
 }
+/* Sloupce jedou po lamelách jako řádky, jen hustěji: dvanáct měsíců
+   vedle sebe je řada, ne seznam. Krok 26 ms a strop pěti kroků z
+   pohyb.js drží i tuhle řadu pod 0.45 s, konkrétně na 0.43 s. */
 .bars.rozjezd .bar i {
-  animation: vyrust 0.4s var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 38ms);
+  animation: vyrust 0.3s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 26ms);
 }
 
 .gauge .hladina { transition: height 0.42s var(--ease), width 0.42s var(--ease); }
@@ -1128,7 +1430,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .phases.rozjezd i.now {
   transform-origin: left center;
   animation: zaplneni 0.28s var(--snap) both;
-  animation-delay: calc(var(--i, 0) * 48ms);
+  animation-delay: calc(var(--i, 0) * 36ms);
 }
 
 /* ============================================================
@@ -1137,6 +1439,16 @@ textarea.psaci { resize: none; line-height: 1.55; }
    otáčení prstence jsou v etalon.css, protože bez nich by komponenta
    nebyla celá. Tady přibývají jen dva stavy navíc.
    ============================================================ */
+
+/* Kontrolka se nerozsvěcí a nezhasíná skokem, protože vlákno má hmotu:
+   při zapnutí naběhne, při vypnutí dohasne. Doba je krátká, je to
+   doutnavka, ne žárovka na jeviště. Třídu nasazuje kontrolka() v
+   pohyb.js a jen tehdy, když se stav opravdu změnil: jinak by
+   kontrolka dohasínala při každém překreslení obrazovky. */
+@keyframes nabeh { from { opacity: 0.22; } to { opacity: 1; } }
+@keyframes hasnuti { from { opacity: 1; } to { opacity: 0.22; } }
+.lamp.nabiha { animation: nabeh 0.22s var(--ease); }
+.lamp.hasne { animation: hasnuti 0.3s var(--ease) both; }
 
 /* Poplach je rychlejší a tvrdší, ne jiná barva. Kroková křivka dělá
    z plynulého dýchání přerušovaný záblesk, jako u relé. */
@@ -1184,22 +1496,138 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .wave i { transition: height 0.09s linear; }
 
 /* ============================================================
-   STISK ŘÁDKU
-   Řádek seznamu není předmět, takže nemá co zapadnout. Zamáčkne se
-   do desky: na okamžik ztmavne, jako když se do smaltu opře prst.
+   ODEZVA NA DOTEK
+   Nejčastěji mačkaná věc v celé appce je řádek seznamu. Řádek není
+   předmět, takže nemá co zapadnout: zamáčkne se do desky. Pod prstem
+   ztmavne a sedne o bod hned, za --t-stisk, a po zvednutí se vrací
+   pomaleji, za --t-navrat. Tak se chová guma, do které se opře prst.
+
+   Stav dává třída .stisk z delegace v pohyb.js, ne :active. Prohlížeč
+   drží :active i při rolování a na dotykovém displeji ho pouští
+   nespolehlivě, takže by prst jedoucí po seznamu nechával za sebou
+   rozsvícené řádky. :active tady zůstává jako záloha pro myš a pro
+   galerii, kde žádný skript neběží. Obojí končí ve stejném stavu.
+
+   Materiálové ovládání, tedy tlačítko, páčka, knoflík, medailon a
+   značka modulu, se takhle nemačká: ztmavnutí desky nedává na oceli
+   smysl a stisk materiálu patří k materiálu, tedy do etalon.css.
+   Delegace jim .stisk nasadí taky, aby si ho materiál mohl vzít.
    ============================================================ */
+.row[data-go],
+.row[data-akce],
+.row[data-i],
+.item[data-go],
+.item[data-akce],
+.item[data-i],
+.chk[data-akce],
+.chk[data-i] {
+  border-radius: 8px;
+  transition: background-color var(--t-navrat) var(--press),
+              transform var(--t-navrat) var(--press);
+}
+.row[data-go].stisk,
+.row[data-akce].stisk,
+.row[data-i].stisk,
+.item[data-go].stisk,
+.item[data-akce].stisk,
+.item[data-i].stisk,
+.chk[data-akce].stisk,
+.chk[data-i].stisk,
+.row[data-go]:active,
+.row[data-akce]:active,
+.row[data-i]:active,
+.item[data-go]:active,
+.item[data-akce]:active,
+.item[data-i]:active,
+.chk[data-akce]:active,
+.chk[data-i]:active {
+  background-color: var(--rule-d);
+  transform: translate3d(0, 1px, 0);
+  transition-duration: var(--t-stisk);
+}
+
+/* Zamáčknutí naslepo, tedy bez prstu. Když appka potvrzuje řádek sama,
+   třeba po odškrtnutí slibu nebo po uložení z vysouvací plochy, projede
+   řádkem totéž ztmavnutí jako pod prstem, jen samo od sebe. Nasazuje
+   ho zamackni() v pohyb.js. */
 @keyframes zamacknuti {
   0% { background: transparent; }
   25% { background: var(--rule-d); }
   100% { background: transparent; }
 }
-.list > .row[data-go]:active,
-.list > .row[data-akce]:active,
-.item[data-go]:active,
-.item[data-akce]:active {
+.zamacknuto {
   animation: zamacknuti 0.3s var(--ease);
   border-radius: 8px;
 }
+
+/* ============================================================
+   DRŽENÍ
+   Dlouhý stisk neskáče. Prst tlačí a materiál pod ním po celou dobu
+   prahu povoluje, takže je vidět, jak se úkon plní: kdo pustí dřív,
+   ví, že ho nespustil. Když se práh naplní, západka přeskočí a prvek
+   cvakne zpátky přes klidovou polohu.
+
+   Zmenšení jede vlastností scale, ne transformem. Medailon si totiž
+   drží střed posunem v transformu a druhý zápis téhož by ho odhodil
+   o půl šířky vlevo. Samostatné scale se s ním skládá, takže držení
+   funguje na čemkoli, aniž by se komponenty musely znát.
+
+   Dobu držení zapisuje drzeni() přímo na prvek, aby zamáčknutí dosedlo
+   přesně v okamžiku, kdy se úkon spustí. Přesahuje strop 0.45 s jen
+   proto, že tady čas neurčuje animace, ale ruka.
+   ============================================================ */
+.drzi {
+  scale: 0.965;
+  transition: scale var(--t-drzeni) linear;
+}
+@keyframes cvaknuti {
+  0% { scale: 0.965; }
+  45% { scale: 1.02; }
+  100% { scale: 1; }
+}
+.cvaklo { animation: cvaknuti 0.2s var(--snap); }
+
+/* ============================================================
+   STAV POLE
+   Zaostřené pole ožije. Drážka se prohloubí, jako když se do smaltu
+   opře hrot pera, a psací řádka pod textem ztmavne z ryté na plnou.
+   Samo pole při zaostření dosedne o bod, tedy pero se dotklo papíru.
+
+   Chybné pole se značí trvale, ne blikáním: linka zůstane plná, dokud
+   se do pole nesáhne. Zavrtění hlavou k tomu dodá zamitni().
+   ============================================================ */
+@keyframes zaostreni {
+  0% { transform: none; }
+  45% { transform: translate3d(0, 1px, 0); }
+  100% { transform: none; }
+}
+.groove { transition: box-shadow 0.18s var(--press); }
+.groove:focus-within {
+  box-shadow: inset 6px 6px 13px var(--sh), inset -5px -5px 11px var(--hi),
+              inset 0 0 0 1px var(--ink-2);
+}
+.psaci { transition: border-color 0.22s var(--ease), box-shadow 0.18s var(--ease); }
+.psaci:focus {
+  box-shadow: 0 1px 0 var(--ink);
+  animation: zaostreni 0.18s var(--press);
+}
+.psaci.chyba {
+  border-bottom-color: var(--ink);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+/* ============================================================
+   ODRAZ NA KONCI
+   Seznam má setrvačnost a na konci se odrazí, viz doktrína. Když gesto
+   dojede na doraz, obsah cukne proti směru a vrátí se, jako když
+   zásuvka narazí na zadní stěnu. Směr nese --odraz, tedy 1 dolů
+   a -1 nahoru, protože zadní stěna je jednou nahoře a jednou dole.
+   ============================================================ */
+@keyframes odraz {
+  0%, 100% { transform: none; }
+  35% { transform: translate3d(0, calc(var(--odraz, 1) * 7px), 0); }
+}
+.odrazil { animation: odraz 0.26s var(--snap); }
 
 /* Odškrtnutí. Rámeček se zaplní a cvakne, jako razítko. */
 @keyframes odskrtnuti {
@@ -1258,6 +1686,14 @@ textarea.psaci { resize: none; line-height: 1.55; }
   from { opacity: 0; transform: translateX(-50%) translateY(10px); }
   to { opacity: 1; transform: translateX(-50%); }
 }
+/* Zpátky pod lištu stejnou dráhou, ne prolnutím na místě. Štítek se
+   zatáhne, nezmizí. Kratší než příchod, protože zatažení pružinou je
+   vždycky rychlejší než vysunutí. */
+@keyframes hlaska-zpet {
+  from { opacity: 1; transform: translateX(-50%); }
+  to { opacity: 0; transform: translateX(-50%) translateY(10px); }
+}
+.hlaska.pryc { animation: hlaska-zpet 0.2s var(--ease) both; }
 
 /* ============================================================
    PŘÍRŮSTEK A ÚBYTEK V SEZNAMU
@@ -1294,7 +1730,11 @@ textarea.psaci { resize: none; line-height: 1.55; }
   60% { transform: translateX(-3px); }
   80% { transform: translateX(2px); }
 }
-.zamitnuto { animation: zamitnuti 0.34s var(--snap); }
+/* Dvojitá třída je tu schválně. Nejčastěji se zamítá vyplnění pole,
+   a to pole je v tu chvíli zaostřené, takže by ho jinak přebilo
+   zaostření svým dosednutím a chyba by proběhla beze slova. Zamítnutí
+   je poslední slovo, tak musí přebít cokoliv, co na prvku zrovna leží. */
+.zamitnuto.zamitnuto { animation: zamitnuti 0.34s var(--snap); }
 
 /* Číslice, která právě tikla. Ne blik, jen dosednutí shora. */
 @keyframes tik {
@@ -1383,6 +1823,13 @@ body.plochy::after { display: none; }
   outline-offset: -1px;
 }
 
+/* Zaostření pole tady schválně nic nepřebírá. Prohloubení drážky je
+   stín a stíny jdou pryč, ale protějšek už existuje jinde a je
+   silnější: etalon.css kreslí zaostřenému poli obrys s !important
+   a psací řádce ztmavuje spodní hranu, což není stín. Naplocho tedy
+   zůstane obrys a hrana, tedy stejné sdělení bez hloubky. Kdyby se to
+   opsalo sem, bylo by to pravidlo, které nikdy nic neudělá. */
+
 /* Vroubkování je taky přechod. Zbude z něj čárkovaný prstenec, tedy
    to, jak se vroubkování kreslí ve výkresu. Otáčení tím neztratíme,
    a na otáčení stojí informace, že běží zápis. */
@@ -1420,16 +1867,20 @@ body.plochy::after { display: none; }
 /* Stavové animace zůstávají v obou režimech. Pulz kontrolky, otáčení
    prstence a rozkmitaná ručička nejsou ozdoba: nesou stav, který se
    jinak nedá přečíst. Doba je delší a amplituda menší, aby to bylo
-   spíš dýchání než blikání. */
+   spíš dýchání než blikání.
+
+   Zhasnutá kontrolka se sem nepočítá. Ta žádný stav nedrží pulzem,
+   ta ho drží tím, že je tmavá, a rozsvítit ji tady natvrdo by z
+   vypnutého stavu udělalo zapnutý. Proto :not(.off). */
 @media (prefers-reduced-motion: reduce) {
-  .lamp { animation: pulse 4s var(--ease) infinite !important; }
+  .lamp:not(.off) { animation: pulse 4s var(--ease) infinite !important; }
   .lamp.poplach { animation: pulse-poplach 1.6s steps(1, end) infinite !important; }
   .phases i.now { animation: pulse 4s var(--ease) infinite !important; }
   .medallion.nahrava .ring { animation: spin 8s linear infinite !important; }
   .dial-hand.hleda { animation: hleda 1.8s ease-in-out infinite !important; }
   .start .znak { animation: dychani 3s ease-in-out infinite !important; }
 }
-.plochy .lamp { animation: pulse 2.6s var(--ease) infinite !important; }
+.plochy .lamp:not(.off) { animation: pulse 2.6s var(--ease) infinite !important; }
 .plochy .lamp.poplach { animation: pulse-poplach 0.9s steps(1, end) infinite !important; }
 .plochy .phases i.now { animation: pulse 2.6s var(--ease) infinite !important; }
 .plochy .medallion.nahrava .ring { animation: spin 5s linear infinite !important; }

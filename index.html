@@ -122,6 +122,15 @@
   /* Rytina do desky: tmavá hrana nahoře, světlá dole. Světlo je vlevo
      nahoře, takže stěna zářezu odvrácená od světla je nahoře. */
   --engrave: 0 -1px 1px rgba(0, 0, 0, 0.26), 0 1px 0 rgba(255, 255, 255, 0.95);
+  /* Tentýž zářez v okamžiku, kdy do něj něco dosedne. Není hlubší
+     natrvalo, jen na tu chvíli chytne horní stěna delší stín. Nese ho
+     číslo, které právě dojelo, viz odezva na změnu hodnoty. */
+  --engrave-2: 0 -2px 2px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255, 255, 255, 0.98);
+  /* Zastínění pod prstem a pod ukazovátkem. Ruka nad deskou vrhá stín,
+     takže to v obou skinech ztmavuje, stejně jako vlasová linka
+     --rule-d. Na Noci musí být hustší, protože na tmavém povrchu se
+     malý rozdíl ztratí. */
+  --dotek: rgba(0, 0, 0, 0.05);
   --page: #ececec;
 }
 
@@ -170,6 +179,8 @@
   /* Stejná fyzika jako v Dni: stín nahoře, světlo dole. Neobrací se,
      obrací se jen materiál. */
   --engrave: 0 -1px 0 rgba(0, 0, 0, 0.92), 0 1px 0 rgba(255, 255, 255, 0.11);
+  --engrave-2: 0 -2px 2px rgba(0, 0, 0, 1), 0 1px 0 rgba(255, 255, 255, 0.17);
+  --dotek: rgba(0, 0, 0, 0.32);
   --page: #0b0b0b;
 }
 
@@ -318,6 +329,18 @@ body::after {
   text-shadow: var(--engrave);
 }
 .hero.sm { font-size: 44px; }
+/* Hlavní číslo nereaguje na dotek, není to tlačítko. Reaguje na změnu
+   hodnoty: až poslední kolo odometru dojede, posadí na ně pohyb.js
+   .doskok a západka dosedne. Rytina v tu chvíli zhloubne, jako když
+   zářez čerstvě chytne stín, a pomaleji se srovná zpátky. Zhloubnout jde
+   jen to, co je vyryté, proto je tohle jen pro hlavní číslo: číslo ve
+   statistice leží na desce naplocho a nemá co prohlubovat. Pohyb dělá
+   pohyb.css, tohle je materiál pod ním. */
+.hero > span { transition: text-shadow var(--t-navrat, 0.24s) var(--ease); }
+.hero > span.doskok {
+  text-shadow: var(--engrave-2);
+  transition-duration: var(--t-stisk, 0.08s);
+}
 .hero .unit {
   font-family: "Google Sans Flex", Inter, system-ui, sans-serif;
   font-size: 15px;
@@ -452,6 +475,118 @@ body::after {
 .medallion,
 .medallion .face { background: var(--steel); }
 
+/* ============================================================
+   ODEZVA NA DOTEK
+   Co udělá materiál, když se ho někdo dotkne. Pojmenované animace patří
+   do pohyb.css, tohle ne: odezva je vlastnost materiálu, takže stojí
+   u komponenty, která se mačká.
+
+   Materiál je v appce dvojí a každý se chová jinak.
+
+   1. PŘEDMĚT, tedy tlačítko, knoflík, medailon a páčka. Dá se zvednout,
+      takže se dá i zamáčknout: sedne do panelu a stín se obrátí dovnitř.
+      Stisk je okamžitý, návrat pomalejší, tak se chová guma. Každý
+      předmět má jinou geometrii stínu, proto si stisk drží u sebe.
+
+   2. RYTINA, tedy slot v liště, značka v nabídce, zpětná šipka, spínač
+      pod krytkou, popisek, který někam vede. Z desky nevystupuje, takže
+      není co zamáčknout. Zatlačí se o bod hlouběji a jen naznačí
+      zesvětlání. Tohle je společné pravidlo, protože rytina je všude
+      stejná. Řádek seznamu je taky rytina, ale ten se zamáčkne ztmavnutím
+      desky podle pohyb.css, viz poznámka u výčtu níž.
+
+   Časy jsou tokeny z pohyb.css. Hodnota za čárkou je náhrada pro
+   sestavení bez pohyb.css, viz build.py. Křivky padají na --ease,
+   který je v tomhle souboru nahoře.
+
+   Pořadí uvnitř téhle části není náhoda. Najetí ukazovátka a stisk mají
+   stejnou váhu, takže rozhoduje pořadí v souboru: napřed najetí, pak
+   stisk. Kdyby se to obrátilo, stisk myší by nebyl vidět.
+
+   Stav nedává jen :active. Prohlížeč ho na dotykovém displeji pouští
+   nespolehlivě a drží ho i při rolování, takže by za prstem jedoucím po
+   seznamu zůstávaly zmáčknuté prvky. Delegace v pohyb.js proto nasazuje
+   třídu .stisk a hlídá práh rolování. Obojí se tady píše vedle sebe:
+   .stisk je pravda v appce, :active záloha pro myš a pro galerii, kde
+   žádný skript neběží. Končí ve stejném stavu.
+   ============================================================ */
+
+/* Cokoli, co někam vede a není předmět ani pole. Výjimky se vyjmenovaly
+   schválně: nová komponenta se má rozhodnout, čím je, ne to zdědit.
+   Řádek seznamu, položka a zaškrtávátko tu nejsou proto, že se zamáčknou
+   do desky podle pohyb.css, kde je i doktrína pro ně. Jeden stisk
+   nesmí mít dvě pravdy.
+   Pole ven padají proto, že se do nich píše: pole se nemačká, pole se
+   zaostřuje, viz .psaci a .groove dole. */
+:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever),
+.slot {
+  transition:
+    opacity var(--t-navrat, 0.24s) var(--ease),
+    transform var(--t-navrat, 0.24s) var(--ease),
+    background-color var(--t-navrat, 0.24s) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Appka běží i v galerii na stole, kde je kurzor. Na dotykovém
+     displeji najetí zůstane viset i po zvednutí prstu, proto ta
+     podmínka: jen skutečné ukazovátko.
+
+     Rytina pod ním potemní, protože nad deskou je ruka a ta vrhá stín.
+     Roh se zaoblí jen na tu chvíli. V klidu žádný roh není, jinak by se
+     zaoblily i konce vlasové linky mezi řádky.
+
+     Výčet výjimek je jiný než u stisku, a to schválně. Řádek seznamu
+     najetí odjinud nedostane, pohyb.css řeší jen stisk, takže ho bere
+     tady. Ven jde naopak značka v nabídce a slot v liště: obojí stojí
+     na mřížce kolem znaku, takže by za ním zastínění vypadalo jako
+     nalepený štítek. Ty se pod ukazovátkem rozsvítí popiskem. */
+  :is([data-go], [data-akce], [data-back]):not(input, textarea, .pill, .knob, .medallion, .lever, .mod, .slot):hover {
+    background-color: var(--dotek);
+    border-radius: 8px;
+  }
+
+  /* Předmět se nehne, jen se do něj opře víc světla: odlesk i stín
+     povyrostou, jako když se kov natočí ke zdroji. */
+  .pill:hover { box-shadow: -7px -7px 16px var(--hi), 8px 10px 21px var(--sh); }
+  .knob:hover { box-shadow: -6px -6px 14px var(--hi), 7px 9px 18px var(--sh); }
+  .medallion:hover { box-shadow: -7px -7px 17px var(--hi), 8px 10px 22px var(--sh); }
+  .lever:hover::after { box-shadow: -3px -3px 6px var(--hi), 4px 5px 10px var(--sh), 0 0 0 1px var(--ink-3); }
+
+  /* Slot a zpětná šipka nemají plochu, kterou by šlo zastínit, tak se
+     rozsvítí jejich popisek. Je to totéž, co udělá slot, když dosedne. */
+  .slot:hover .nm,
+  .back:hover { color: var(--ink); }
+  .back:hover svg { stroke: var(--ink); }
+
+  /* Pole přizná, že se do něj dá psát, o tón dřív, než se do něj sáhne.
+     Řádku k vypsání ztmavne linka pod textem, drážce její obrys. Obojí
+     je krok pod tím, co udělá zaostření, aby si stavy nelezly do zelí. */
+  .psaci:hover { border-bottom-color: var(--ink-3); }
+  .groove:hover { box-shadow: inset 4px 4px 9px var(--sh), inset -4px -4px 9px var(--hi), inset 0 0 0 1px var(--ink-2); }
+}
+
+/* Stisk rytiny. O bod hlouběji a náznak zesvětlání, nic víc. Kdyby se
+   rytina zvedla nebo zvětšila, přestala by to být rytina. */
+:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever):is(.stisk, :active),
+.slot:is(.stisk, :active) {
+  opacity: 0.78;
+  transform: translateY(1px);
+  transition-duration: var(--t-stisk, 0.08s);
+}
+
+/* Zaostření z klávesnice. Není to efekt, je to jediná zpráva o tom, kde
+   ukazatel stojí, když se appka ovládá klávesnicí. Kreslí se obrysem,
+   protože stín plochý režim zahazuje a obrys ne, a je to jediné místo
+   v souboru s !important. Bez něj by ho přebily obrazovky, které si na
+   svých polích ruší výchozí obrys prohlížeče, a plochý režim, který
+   obrys kreslí i v klidu. Přístupnost nesmí jít přebít omylem.
+   Prvky s vlastním zaostřením, tedy páka v Scénářích, sem nepatří:
+   ta si značí hlavici, ne celou dráhu. */
+:is(button, input, textarea, select, [data-go], [data-akce], [data-back]):focus-visible {
+  outline: 2px solid var(--ink) !important;
+  outline-offset: 2px !important;
+}
+
 /* ===== Tlačítko ===== */
 .pill {
   border: 0;
@@ -471,21 +606,25 @@ body::after {
   color: var(--ink);
   background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
   box-shadow: -6px -6px 14px var(--hi), 7px 8px 18px var(--sh);
-  transition: box-shadow 0.22s var(--ease), transform 0.22s var(--ease);
+  transition:
+    box-shadow var(--t-navrat, 0.24s) var(--ease),
+    transform var(--t-navrat, 0.24s) var(--ease),
+    filter var(--t-navrat, 0.24s) var(--ease);
 }
 /* Guma: stisk je okamžitý a zapadne, návrat je pomalejší. */
-.pill:active {
+.pill:is(.stisk, :active) {
   box-shadow: inset 6px 6px 13px var(--sh), inset -4px -4px 10px var(--hi);
   transform: translateY(2px) scale(0.988);
-  transition-duration: 0.07s;
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press, var(--ease));
 }
 .pill.solid { background: var(--ink); color: var(--page); }
 /* Plná plocha nemá kam zapustit stín, tak se stlačí a ztmavne. */
-.pill.solid:active { box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.55); filter: brightness(0.9); }
+.pill.solid:is(.stisk, :active) { box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.55); filter: brightness(0.9); }
 .pill.ghost { background: none; box-shadow: inset 0 0 0 1px var(--ink-3); color: var(--ink-2); }
 /* Ghost je jen rytá hranice, ta se stiskem zaryje hlouběji. Obrys musí
    zůstat, nese netextový kontrast. */
-.pill.ghost:active { box-shadow: inset 0 0 0 1px var(--ink-3), inset 3px 3px 7px var(--sh); }
+.pill.ghost:is(.stisk, :active) { box-shadow: inset 0 0 0 1px var(--ink-3), inset 3px 3px 7px var(--sh); }
 .pill.wide { width: 100%; }
 
 /* ===== Páčka ===== */
@@ -522,15 +661,20 @@ body::after {
   background: var(--steel);
   box-shadow: -2px -2px 5px var(--hi), 3px 4px 8px var(--sh), 0 0 0 1px var(--ink-3);
   transform: translateX(var(--lx)) scale(var(--lsc));
-  transition: transform 0.32s var(--ease), box-shadow 0.22s var(--ease);
+  /* Přehození není prolnutí, je to dosednutí: knoflík vyrazí a na druhém
+     konci dráhy se zastaví o doraz, proto --snap a ne --ease. */
+  transition:
+    transform var(--t-navrat, 0.24s) var(--snap, var(--ease)),
+    box-shadow var(--t-navrat, 0.24s) var(--ease);
 }
 .lever.on::after { content: "I"; --lx: 24px; }
 /* Páčka se pod prstem stlačí do dráhy. Poloha jde přes vlastní proměnnou,
    aby se stisk a přehození nepřepisovaly navzájem. */
-.lever:active::after {
+.lever:is(.stisk, :active)::after {
   --lsc: 0.9;
   box-shadow: -1px -1px 3px var(--hi), 1px 2px 4px var(--sh), 0 0 0 1px var(--ink-3);
-  transition-duration: 0.07s;
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press, var(--ease));
 }
 
 /* ===== Vroubkovaný knoflík ===== */
@@ -547,7 +691,9 @@ body::after {
     repeating-conic-gradient(var(--hi) 0deg 3deg, transparent 3deg 7deg),
     var(--steel);
   box-shadow: -5px -5px 12px var(--hi), 6px 7px 16px var(--sh);
-  transition: box-shadow 0.22s var(--ease), transform 0.22s var(--ease);
+  transition:
+    box-shadow var(--t-navrat, 0.24s) var(--ease),
+    transform var(--t-navrat, 0.24s) var(--ease);
 }
 .knob::after {
   content: "";
@@ -556,16 +702,20 @@ body::after {
   border-radius: 50%;
   background: var(--steel);
   box-shadow: inset 2px 2px 5px var(--sh), inset -2px -2px 5px var(--hi);
-  transition: box-shadow 0.22s var(--ease);
+  transition: box-shadow var(--t-navrat, 0.24s) var(--ease);
 }
 .knob .mark { position: absolute; top: 11px; left: 50%; width: 2px; height: 8px; margin-left: -1px; background: var(--ink); border-radius: 1px; z-index: 2; }
 /* Knoflík se při stisku zatlačí do panelu, nezesvětlá. */
-.knob:active {
+.knob:is(.stisk, :active) {
   box-shadow: inset 4px 4px 10px var(--sh), inset -3px -3px 8px var(--hi);
   transform: translateY(1px);
-  transition-duration: 0.07s;
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press, var(--ease));
 }
-.knob:active::after { box-shadow: inset 1px 1px 3px var(--sh), inset -1px -1px 3px var(--hi); transition-duration: 0.07s; }
+.knob:is(.stisk, :active)::after {
+  box-shadow: inset 1px 1px 3px var(--sh), inset -1px -1px 3px var(--hi);
+  transition-duration: var(--t-stisk, 0.08s);
+}
 
 /* ===== Kontrolka ===== */
 .lamp {
@@ -593,6 +743,9 @@ body::after {
 }
 .chk.done .box { background: var(--ink); box-shadow: -1px -1px 2px var(--hi), 1px 2px 3px var(--sh); }
 .chk.done span { color: var(--ink-3); }
+/* Rámeček se pod prstem zamáčkne do desky dřív, než se stihne zaplnit.
+   Platí i pro odškrtnutý: razítko jde taky zatlačit. */
+.chk:is(.stisk, :active) .box { box-shadow: inset 3px 3px 6px var(--sh), inset -1px -1px 2px var(--hi); }
 
 /* ============================================================
    KLAPKOVÉ POČÍTADLO. Jen na jedno hlavní číslo obrazovky.
@@ -730,17 +883,32 @@ body::after {
   justify-items: center;
   gap: 6px;
   position: relative;
-  transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
 }
-/* Slot nemá plochu, je to rytina do desky. Stisk ji proto zatlačí o bod
-   a hlavní znamení je pohyb, ne pohasnutí. Samotné zesvětlání by nebylo
-   chování hmoty, tak z něj zbyl jen náznak. */
-.slot:active { opacity: 0.78; transform: translateY(1px); transition-duration: 0.07s; }
+/* Slot nemá plochu, je to rytina do desky, takže se mačká společným
+   pravidlem z oddílu Odezva na dotek. Hlavní znamení je pohyb,
+   ne pohasnutí: samotné zesvětlání by nebylo chování hmoty. */
 .slot svg { stroke: var(--ink); stroke-width: 1.5; fill: none;
   stroke-linecap: round; stroke-linejoin: round; }
-.slot .nm { font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); text-shadow: var(--engrave); }
+.slot .nm { font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); text-shadow: var(--engrave);
+  transition: color var(--t-navrat, 0.24s) var(--ease); }
 .slot.on .nm { color: var(--ink); }
-.slot.on::after { content: ""; position: absolute; bottom: -9px; width: 3px; height: 3px; border-radius: 50%; background: var(--ink); }
+/* Kolík, kterým slot drží v dosednuté poloze. Stojí pod každým slotem,
+   ale mimo ten dosednutý je stažený na nulu, takže nic nezabírá a nic
+   neproblikne. Když slot dosedne, kolík zapadne do dírky a o vlásek
+   přejede, proto pružina. Je to absolutní poloha, rozvržení lišty se
+   tím nehne. */
+.slot::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: scale(0);
+  transition: transform var(--t-navrat, 0.24s) var(--spring, var(--ease));
+}
+.slot.on::after { transform: scale(1); }
 .dock .hole { width: 66px; flex: none; }
 
 /* Lůžko vyfrézované do panelu, přerušuje linku */
@@ -770,16 +938,19 @@ body::after {
   display: grid;
   place-items: center;
   z-index: 2;
-  transition: box-shadow 0.24s var(--ease), transform 0.24s var(--ease);
+  transition:
+    box-shadow var(--t-navrat, 0.24s) var(--ease),
+    transform var(--t-navrat, 0.24s) var(--ease);
 }
 /* Medailon při stisku zapadne do svého lůžka: sedne o dva body, o kousek
    se zmenší a stín se obrátí dovnitř. Stisk je rychlý, návrat pomalejší. */
-.medallion:active {
+.medallion:is(.stisk, :active) {
   box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi);
   transform: translateX(-50%) translateY(2px) scale(0.97);
-  transition-duration: 0.07s;
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press, var(--ease));
 }
-.medallion:active .face { box-shadow: inset 5px 5px 11px var(--sh), inset -2px -2px 5px var(--hi); }
+.medallion:is(.stisk, :active) .face { box-shadow: inset 5px 5px 11px var(--sh), inset -2px -2px 5px var(--hi); }
 .medallion .ring {
   position: absolute;
   inset: 0;
@@ -797,7 +968,7 @@ body::after {
   box-shadow: inset 3px 3px 7px var(--sh), inset -3px -3px 7px var(--hi);
   display: grid;
   place-items: center;
-  transition: box-shadow 0.24s var(--ease);
+  transition: box-shadow var(--t-navrat, 0.24s) var(--ease);
 }
 .medallion .logo {
   width: 21px;
@@ -808,7 +979,7 @@ body::after {
 }
 /* Varianta mimo lištu */
 .medallion.static { position: relative; left: auto; top: auto; transform: none; }
-.medallion.static:active { transform: translateY(2px) scale(0.97); }
+.medallion.static:is(.stisk, :active) { transform: translateY(2px) scale(0.97); }
 
 /* ============================================================
    DROBNOSTI
@@ -826,8 +997,14 @@ body::after {
    Dřív si totéž psaly Zakázky i Hromádka do vlastního stylu. */
 .head-line { display: flex; align-items: flex-start; justify-content: space-between; }
 .head-line .num { line-height: 1; }
-.back { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink-3); }
-.back svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none; }
+.back { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink-3);
+  transition: color var(--t-navrat, 0.24s) var(--ease); }
+.back svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none;
+  transition: transform var(--t-navrat, 0.24s) var(--ease), stroke var(--t-navrat, 0.24s) var(--ease); }
+/* Zpátky je pohyb doleva, tak se šipka pod prstem o kousek posune tam,
+   kam ukazuje, a popisek zůstane stát. Zbytek stisku, tedy zatlačení
+   do desky, dělá společné pravidlo pro rytinu. */
+.back:is(.stisk, :active) svg { transform: translateX(-3px); transition-duration: var(--t-stisk, 0.08s); }
 
 /* Vstupní pole jako zapuštěná drážka, ne krabice */
 .groove {
@@ -838,6 +1015,10 @@ body::after {
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
   box-shadow: inset 4px 4px 9px var(--sh), inset -4px -4px 9px var(--hi), inset 0 0 0 1px var(--ink-3);
 }
+/* Prohloubení drážky při psaní je stav pole a je v pohyb.css, u ostatních
+   stavů pole. Tady zůstává jen krok před ním: pod ukazovátkem ztmavne
+   obrys o jeden tón, tedy tolik, aby bylo poznat, že se do drážky dá psát,
+   a pořád míň, než co udělá zaostření. Viz najetí v oddílu výš. */
 
 /* Psací pole. Hodnota, kterou jde přepsat rovnou na panelu. Není to
    krabice s rámečkem, je to řádek k vypsání: pod textem leží rytá linka,
@@ -859,9 +1040,15 @@ body::after {
   border-radius: 0;
   background: none;
   box-shadow: 0 1px 0 var(--rule-l);
-  transition: border-color 0.22s var(--ease);
+  transition: border-color var(--t-navrat, 0.24s) var(--ease);
 }
-.psaci:focus { outline: none; border-bottom-color: var(--ink); }
+/* Zaostření dotáhne rytou linku pod textem až na inkoust. Zbytek stavu
+   pole, tedy prohloubení drážky a dosednutí pera na papír, je v pohyb.css
+   u ostatních stavů pole, aby o něm nerozhodovaly dva soubory. */
+.psaci:focus {
+  outline: none;
+  border-bottom-color: var(--ink);
+}
 .psaci::placeholder { color: var(--ink-3); }
 /* Víc řádků se roztahuje samo podle rows, ne za roh myší: úchyt
    prohlížeče je jediný vystouplý předmět, který si přístroj neobjednal. */
@@ -905,6 +1092,23 @@ textarea.psaci { resize: none; line-height: 1.55; }
    Ten patří ke komponentě a je v etalon.css, u materiálu, který se mačká.
    Kdyby se opsal sem, měla by jedna pravda dvě místa a rozešly by se.
 
+   Slovník tříd, po kterých se sahá zvenčí. Kdo staví obrazovku, bere
+   je, ne klíčové snímky, protože snímek se dá přejmenovat, ale třída
+   je smlouva:
+     .najezd  .lamely            příchod plochy po lamelách
+     .stisk                      prst leží na prvku, drží se, dokud drží
+     .zamacknuto                 zamáčknutí naslepo, bez prstu
+     .drzi  .cvaklo              dlouhý stisk, jak roste a jak cvakne
+     .odchazi  .odchazi-zpet     obrazovka, která odjíždí
+     .roste  .klesa  .tika       změna čísla, se směrem i bez něj
+     .chyba                      pole, do kterého se napsalo špatně
+     .odrazil                    seznam na dorazu
+     .nabiha  .hasne             kontrolka, jak se rozsvítí a dohasne
+     .zamitnuto                  nemožný úkon
+     .prirustek  .ubytek         řádek přibyl nebo zmizel
+     .doskok  .klape  .hleda  .prave  .odklopena  .poplach  .nahrava
+   Nasazuje je pohyb.js. Kdo si je nasadí ručně, musí je taky sundat.
+
    Vypínače, obojí platí na celý dokument:
      .plochy                    plochý režim, viz přístupnost
      prefers-reduced-motion     systémové snížení pohybu
@@ -929,9 +1133,17 @@ textarea.psaci { resize: none; line-height: 1.55; }
   --t-prichod: 0.34s;
   --t-vysun: 0.42s;
 
-  /* Rozestup mezi řádky při nájezdu. Menší už splyne v jeden skok,
+  /* Rozestup mezi lamelami při příchodu. Menší už splyne v jeden skok,
      větší se protáhne přes rozpočet 0.45 s. */
   --t-radek: 32ms;
+  /* Dojezd jedné lamely. Pět kroků po 32 ms a k tomu 0.28 s dojezdu je
+     0.44 s, tedy těsně pod stropem doktríny. Strop na počet kroků drží
+     pohyb.js, aby se dvacátý řádek nepřidával k rozpočtu. */
+  --t-lamela: 0.28s;
+  /* Práh dlouhého stisku. Zamáčknutí trvá přesně tak dlouho, aby
+     dosedlo v okamžiku, kdy se úkon spustí. Konkrétní gesto si číslo
+     může přepsat, drzeni() ho zapisuje přímo na prvek. */
+  --t-drzeni: 0.42s;
 }
 
 /* ============================================================
@@ -956,11 +1168,61 @@ textarea.psaci { resize: none; line-height: 1.55; }
 }
 
 /* ============================================================
-   NÁJEZD OBSAHU
-   Řádky nenaskočí naráz. Přijedou postupně shora dolů, s malým
-   posunem, jako když se sesype štos papírů na desku. Pořadí drží --i,
-   které nastaví pohyb.js. Strop na ně dává taky pohyb.js, jinak by
-   dvacátý řádek přijel za vteřinu a půl.
+   ODCHOD OBRAZOVKY
+   Druhá lamela k příchodu. Stará karta nemizí prolnutím, ta odjede
+   stejným směrem, kterým přijíždí nová, takže se celý štos posune
+   naráz: hlouběji nahoru, zpátky dolů. Kdo se dívá, vidí seřazené
+   karty, ne dva obrázky přes sebe.
+
+   Průhlednost drží na jedničce až do 62 % a teprve pak spadne. Do té
+   doby je vidět skutečná karta, jak se posouvá a vzdaluje, ne slábnoucí
+   obrázek. Je to zrcadlo příchodu, kde se průhlednost dobírá do
+   34 % a zbytek dráhy je čistý pohyb.
+
+   Odcházející karta leží nahoře. Kdyby ležela dole, přikryla by ji
+   neprůhledná nová a nebylo by po ní vidět ani stopu. Ovládání jí
+   ale bere pointer-events, aby ťuknutí do půlky přechodu spadlo na
+   novou obrazovku a ne na tu, která zrovna odjíždí.
+   ============================================================ */
+@keyframes odchod {
+  from { opacity: 1; transform: none; }
+  62% { opacity: 1; }
+  to { opacity: 0; transform: translate3d(0, -26px, 0) scale(0.99); }
+}
+@keyframes odchod-zpet {
+  from { opacity: 1; transform: none; }
+  62% { opacity: 1; }
+  to { opacity: 0; transform: translate3d(0, 30px, 0) scale(0.99); }
+}
+/* Odcházející pohled už nemá třídu on, tedy je schovaný. Na dobu
+   odchodu se musí vrátit do kresby, jinak by nebylo co animovat. */
+.view.odchazi,
+.view.odchazi-zpet {
+  display: block;
+  z-index: 5;
+  pointer-events: none;
+}
+.view.odchazi > .screen { animation: odchod var(--t-prichod) var(--ease) both; }
+.view.odchazi-zpet > .screen { animation: odchod-zpet var(--t-prichod) var(--ease) both; }
+
+/* ============================================================
+   PŘÍCHOD PO LAMELÁCH
+   Prvky plochy nedorazí naráz. Dosednou po sobě shora dolů, s malým
+   posunem, jako když pod sebe zapadne několik lamel žaluzie nebo když
+   se sesype štos papírů na desku. Pořadí nese --i, zpoždění si
+   dopočítá CSS.
+
+   Rozpočet, spočítaný a ne odhadnutý: krok 32 ms, nejvýš pět kroků,
+   dojezd 0.28 s. Dohromady 0.44 s i pro dvacet řádků, protože strop na
+   počet kroků nastaví pohyb.js a zbytek prvků přijede spolu s pátým.
+   Bez stropu by dvacátý řádek dorazil za vteřinu a půl, což už je
+   atrakce, ne mechanika.
+
+   Dvě spouštěcí třídy, jedna mechanika:
+     .najezd   celá obrazovka, nasazuje ji najezd() při vstupu
+     .lamely   libovolná plocha uvnitř, nasazuje ji lamely()
+   Na jednu plochu patří jen jedna z nich, jinak by se prvkům sešly
+   dvě animace téhož a poslední pravidlo by tu první umlčelo.
    ============================================================ */
 @keyframes najezd {
   from { opacity: 0; transform: translate3d(0, 9px, 0); }
@@ -970,8 +1232,9 @@ textarea.psaci { resize: none; line-height: 1.55; }
    dvanáct značek naskočilo jedním skokem. Pořadí pokračuje v číslování
    rodiče, aby se řada nepředběhla. */
 .najezd > *:not(.mods),
-.najezd .mods > * {
-  animation: najezd 0.34s var(--ease) both;
+.najezd .mods > *,
+.lamely > * {
+  animation: najezd var(--t-lamela) var(--ease) both;
   animation-delay: calc(var(--i, 0) * var(--t-radek));
 }
 
@@ -980,9 +1243,10 @@ textarea.psaci { resize: none; line-height: 1.55; }
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
 }
-.najezd .rule {
+.najezd .rule,
+.lamely > .rule {
   transform-origin: left center;
-  animation: rytina 0.4s var(--ease) both;
+  animation: rytina var(--t-lamela) var(--ease) both;
   animation-delay: calc(var(--i, 0) * var(--t-radek));
 }
 
@@ -1032,6 +1296,41 @@ textarea.psaci { resize: none; line-height: 1.55; }
   100% { transform: none; }
 }
 .doskok { animation: doskok 0.2s var(--spring); }
+
+/* ============================================================
+   TICHÉ ČÍSLO
+   Odometr je na hlavní číslo obrazovky. Číslo, které se mění každou
+   vteřinu, by se protáčelo pořád dokola a z přístroje by byl kolotoč,
+   takže má tišší variantu: přestaví se jen ta část zápisu, která se
+   opravdu změnila, a ta dosedne shora jako číslice na vodoměru.
+
+   Když se pozná směr, dosedne podle něj. Rostoucí číslo přijede
+   zespodu, protože kolo se otočilo nahoru, klesající shora. Je to
+   totéž sdělení jako přírůstek a úbytek v seznamu, jen na jedné
+   číslici: kde se v seznamu zasune řádek, tady se otočí kolo.
+
+   Číslo, které se nezměnilo, se nehýbe vůbec. Hlídá to pohyb.js
+   porovnáním se zapsanou hodnotou, ne CSS.
+   ============================================================ */
+/* Změněný kus nese <i>, protože je to nejkratší obal, který nic
+   neznamená. Kurzívu po něm nechceme a posun jde jen na blokovém
+   prvku, řádkový by transform zahodil. */
+i.tika,
+i.roste,
+i.klesa {
+  display: inline-block;
+  font-style: normal;
+}
+@keyframes roste {
+  from { opacity: 0.55; transform: translate3d(0, 0.18em, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes klesa {
+  from { opacity: 0.55; transform: translate3d(0, -0.18em, 0); }
+  to { opacity: 1; transform: none; }
+}
+.roste { animation: roste 0.16s var(--ease); }
+.klesa { animation: klesa 0.16s var(--ease); }
 
 /* ============================================================
    KLAPKOVÉ POČÍTADLO
@@ -1118,9 +1417,12 @@ textarea.psaci { resize: none; line-height: 1.55; }
   transform-origin: bottom center;
   transition: height 0.42s var(--ease);
 }
+/* Sloupce jedou po lamelách jako řádky, jen hustěji: dvanáct měsíců
+   vedle sebe je řada, ne seznam. Krok 26 ms a strop pěti kroků z
+   pohyb.js drží i tuhle řadu pod 0.45 s, konkrétně na 0.43 s. */
 .bars.rozjezd .bar i {
-  animation: vyrust 0.4s var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 38ms);
+  animation: vyrust 0.3s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 26ms);
 }
 
 .gauge .hladina { transition: height 0.42s var(--ease), width 0.42s var(--ease); }
@@ -1138,7 +1440,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .phases.rozjezd i.now {
   transform-origin: left center;
   animation: zaplneni 0.28s var(--snap) both;
-  animation-delay: calc(var(--i, 0) * 48ms);
+  animation-delay: calc(var(--i, 0) * 36ms);
 }
 
 /* ============================================================
@@ -1147,6 +1449,16 @@ textarea.psaci { resize: none; line-height: 1.55; }
    otáčení prstence jsou v etalon.css, protože bez nich by komponenta
    nebyla celá. Tady přibývají jen dva stavy navíc.
    ============================================================ */
+
+/* Kontrolka se nerozsvěcí a nezhasíná skokem, protože vlákno má hmotu:
+   při zapnutí naběhne, při vypnutí dohasne. Doba je krátká, je to
+   doutnavka, ne žárovka na jeviště. Třídu nasazuje kontrolka() v
+   pohyb.js a jen tehdy, když se stav opravdu změnil: jinak by
+   kontrolka dohasínala při každém překreslení obrazovky. */
+@keyframes nabeh { from { opacity: 0.22; } to { opacity: 1; } }
+@keyframes hasnuti { from { opacity: 1; } to { opacity: 0.22; } }
+.lamp.nabiha { animation: nabeh 0.22s var(--ease); }
+.lamp.hasne { animation: hasnuti 0.3s var(--ease) both; }
 
 /* Poplach je rychlejší a tvrdší, ne jiná barva. Kroková křivka dělá
    z plynulého dýchání přerušovaný záblesk, jako u relé. */
@@ -1194,22 +1506,138 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .wave i { transition: height 0.09s linear; }
 
 /* ============================================================
-   STISK ŘÁDKU
-   Řádek seznamu není předmět, takže nemá co zapadnout. Zamáčkne se
-   do desky: na okamžik ztmavne, jako když se do smaltu opře prst.
+   ODEZVA NA DOTEK
+   Nejčastěji mačkaná věc v celé appce je řádek seznamu. Řádek není
+   předmět, takže nemá co zapadnout: zamáčkne se do desky. Pod prstem
+   ztmavne a sedne o bod hned, za --t-stisk, a po zvednutí se vrací
+   pomaleji, za --t-navrat. Tak se chová guma, do které se opře prst.
+
+   Stav dává třída .stisk z delegace v pohyb.js, ne :active. Prohlížeč
+   drží :active i při rolování a na dotykovém displeji ho pouští
+   nespolehlivě, takže by prst jedoucí po seznamu nechával za sebou
+   rozsvícené řádky. :active tady zůstává jako záloha pro myš a pro
+   galerii, kde žádný skript neběží. Obojí končí ve stejném stavu.
+
+   Materiálové ovládání, tedy tlačítko, páčka, knoflík, medailon a
+   značka modulu, se takhle nemačká: ztmavnutí desky nedává na oceli
+   smysl a stisk materiálu patří k materiálu, tedy do etalon.css.
+   Delegace jim .stisk nasadí taky, aby si ho materiál mohl vzít.
    ============================================================ */
+.row[data-go],
+.row[data-akce],
+.row[data-i],
+.item[data-go],
+.item[data-akce],
+.item[data-i],
+.chk[data-akce],
+.chk[data-i] {
+  border-radius: 8px;
+  transition: background-color var(--t-navrat) var(--press),
+              transform var(--t-navrat) var(--press);
+}
+.row[data-go].stisk,
+.row[data-akce].stisk,
+.row[data-i].stisk,
+.item[data-go].stisk,
+.item[data-akce].stisk,
+.item[data-i].stisk,
+.chk[data-akce].stisk,
+.chk[data-i].stisk,
+.row[data-go]:active,
+.row[data-akce]:active,
+.row[data-i]:active,
+.item[data-go]:active,
+.item[data-akce]:active,
+.item[data-i]:active,
+.chk[data-akce]:active,
+.chk[data-i]:active {
+  background-color: var(--rule-d);
+  transform: translate3d(0, 1px, 0);
+  transition-duration: var(--t-stisk);
+}
+
+/* Zamáčknutí naslepo, tedy bez prstu. Když appka potvrzuje řádek sama,
+   třeba po odškrtnutí slibu nebo po uložení z vysouvací plochy, projede
+   řádkem totéž ztmavnutí jako pod prstem, jen samo od sebe. Nasazuje
+   ho zamackni() v pohyb.js. */
 @keyframes zamacknuti {
   0% { background: transparent; }
   25% { background: var(--rule-d); }
   100% { background: transparent; }
 }
-.list > .row[data-go]:active,
-.list > .row[data-akce]:active,
-.item[data-go]:active,
-.item[data-akce]:active {
+.zamacknuto {
   animation: zamacknuti 0.3s var(--ease);
   border-radius: 8px;
 }
+
+/* ============================================================
+   DRŽENÍ
+   Dlouhý stisk neskáče. Prst tlačí a materiál pod ním po celou dobu
+   prahu povoluje, takže je vidět, jak se úkon plní: kdo pustí dřív,
+   ví, že ho nespustil. Když se práh naplní, západka přeskočí a prvek
+   cvakne zpátky přes klidovou polohu.
+
+   Zmenšení jede vlastností scale, ne transformem. Medailon si totiž
+   drží střed posunem v transformu a druhý zápis téhož by ho odhodil
+   o půl šířky vlevo. Samostatné scale se s ním skládá, takže držení
+   funguje na čemkoli, aniž by se komponenty musely znát.
+
+   Dobu držení zapisuje drzeni() přímo na prvek, aby zamáčknutí dosedlo
+   přesně v okamžiku, kdy se úkon spustí. Přesahuje strop 0.45 s jen
+   proto, že tady čas neurčuje animace, ale ruka.
+   ============================================================ */
+.drzi {
+  scale: 0.965;
+  transition: scale var(--t-drzeni) linear;
+}
+@keyframes cvaknuti {
+  0% { scale: 0.965; }
+  45% { scale: 1.02; }
+  100% { scale: 1; }
+}
+.cvaklo { animation: cvaknuti 0.2s var(--snap); }
+
+/* ============================================================
+   STAV POLE
+   Zaostřené pole ožije. Drážka se prohloubí, jako když se do smaltu
+   opře hrot pera, a psací řádka pod textem ztmavne z ryté na plnou.
+   Samo pole při zaostření dosedne o bod, tedy pero se dotklo papíru.
+
+   Chybné pole se značí trvale, ne blikáním: linka zůstane plná, dokud
+   se do pole nesáhne. Zavrtění hlavou k tomu dodá zamitni().
+   ============================================================ */
+@keyframes zaostreni {
+  0% { transform: none; }
+  45% { transform: translate3d(0, 1px, 0); }
+  100% { transform: none; }
+}
+.groove { transition: box-shadow 0.18s var(--press); }
+.groove:focus-within {
+  box-shadow: inset 6px 6px 13px var(--sh), inset -5px -5px 11px var(--hi),
+              inset 0 0 0 1px var(--ink-2);
+}
+.psaci { transition: border-color 0.22s var(--ease), box-shadow 0.18s var(--ease); }
+.psaci:focus {
+  box-shadow: 0 1px 0 var(--ink);
+  animation: zaostreni 0.18s var(--press);
+}
+.psaci.chyba {
+  border-bottom-color: var(--ink);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+/* ============================================================
+   ODRAZ NA KONCI
+   Seznam má setrvačnost a na konci se odrazí, viz doktrína. Když gesto
+   dojede na doraz, obsah cukne proti směru a vrátí se, jako když
+   zásuvka narazí na zadní stěnu. Směr nese --odraz, tedy 1 dolů
+   a -1 nahoru, protože zadní stěna je jednou nahoře a jednou dole.
+   ============================================================ */
+@keyframes odraz {
+  0%, 100% { transform: none; }
+  35% { transform: translate3d(0, calc(var(--odraz, 1) * 7px), 0); }
+}
+.odrazil { animation: odraz 0.26s var(--snap); }
 
 /* Odškrtnutí. Rámeček se zaplní a cvakne, jako razítko. */
 @keyframes odskrtnuti {
@@ -1268,6 +1696,14 @@ textarea.psaci { resize: none; line-height: 1.55; }
   from { opacity: 0; transform: translateX(-50%) translateY(10px); }
   to { opacity: 1; transform: translateX(-50%); }
 }
+/* Zpátky pod lištu stejnou dráhou, ne prolnutím na místě. Štítek se
+   zatáhne, nezmizí. Kratší než příchod, protože zatažení pružinou je
+   vždycky rychlejší než vysunutí. */
+@keyframes hlaska-zpet {
+  from { opacity: 1; transform: translateX(-50%); }
+  to { opacity: 0; transform: translateX(-50%) translateY(10px); }
+}
+.hlaska.pryc { animation: hlaska-zpet 0.2s var(--ease) both; }
 
 /* ============================================================
    PŘÍRŮSTEK A ÚBYTEK V SEZNAMU
@@ -1304,7 +1740,11 @@ textarea.psaci { resize: none; line-height: 1.55; }
   60% { transform: translateX(-3px); }
   80% { transform: translateX(2px); }
 }
-.zamitnuto { animation: zamitnuti 0.34s var(--snap); }
+/* Dvojitá třída je tu schválně. Nejčastěji se zamítá vyplnění pole,
+   a to pole je v tu chvíli zaostřené, takže by ho jinak přebilo
+   zaostření svým dosednutím a chyba by proběhla beze slova. Zamítnutí
+   je poslední slovo, tak musí přebít cokoliv, co na prvku zrovna leží. */
+.zamitnuto.zamitnuto { animation: zamitnuti 0.34s var(--snap); }
 
 /* Číslice, která právě tikla. Ne blik, jen dosednutí shora. */
 @keyframes tik {
@@ -1393,6 +1833,13 @@ body.plochy::after { display: none; }
   outline-offset: -1px;
 }
 
+/* Zaostření pole tady schválně nic nepřebírá. Prohloubení drážky je
+   stín a stíny jdou pryč, ale protějšek už existuje jinde a je
+   silnější: etalon.css kreslí zaostřenému poli obrys s !important
+   a psací řádce ztmavuje spodní hranu, což není stín. Naplocho tedy
+   zůstane obrys a hrana, tedy stejné sdělení bez hloubky. Kdyby se to
+   opsalo sem, bylo by to pravidlo, které nikdy nic neudělá. */
+
 /* Vroubkování je taky přechod. Zbude z něj čárkovaný prstenec, tedy
    to, jak se vroubkování kreslí ve výkresu. Otáčení tím neztratíme,
    a na otáčení stojí informace, že běží zápis. */
@@ -1430,16 +1877,20 @@ body.plochy::after { display: none; }
 /* Stavové animace zůstávají v obou režimech. Pulz kontrolky, otáčení
    prstence a rozkmitaná ručička nejsou ozdoba: nesou stav, který se
    jinak nedá přečíst. Doba je delší a amplituda menší, aby to bylo
-   spíš dýchání než blikání. */
+   spíš dýchání než blikání.
+
+   Zhasnutá kontrolka se sem nepočítá. Ta žádný stav nedrží pulzem,
+   ta ho drží tím, že je tmavá, a rozsvítit ji tady natvrdo by z
+   vypnutého stavu udělalo zapnutý. Proto :not(.off). */
 @media (prefers-reduced-motion: reduce) {
-  .lamp { animation: pulse 4s var(--ease) infinite !important; }
+  .lamp:not(.off) { animation: pulse 4s var(--ease) infinite !important; }
   .lamp.poplach { animation: pulse-poplach 1.6s steps(1, end) infinite !important; }
   .phases i.now { animation: pulse 4s var(--ease) infinite !important; }
   .medallion.nahrava .ring { animation: spin 8s linear infinite !important; }
   .dial-hand.hleda { animation: hleda 1.8s ease-in-out infinite !important; }
   .start .znak { animation: dychani 3s ease-in-out infinite !important; }
 }
-.plochy .lamp { animation: pulse 2.6s var(--ease) infinite !important; }
+.plochy .lamp:not(.off) { animation: pulse 2.6s var(--ease) infinite !important; }
 .plochy .lamp.poplach { animation: pulse-poplach 0.9s steps(1, end) infinite !important; }
 .plochy .phases i.now { animation: pulse 2.6s var(--ease) infinite !important; }
 .plochy .medallion.nahrava .ring { animation: spin 5s linear infinite !important; }
@@ -8990,6 +9441,33 @@ window.Etalon = window.Etalon || {};
    volají kresli() při každé změně dat, takže odometr i klapky nejdřív
    porovnají, co už na obrazovce stojí, a když se nic nezměnilo, nehnou
    se. Bez toho by se počítadlo protáčelo pořád dokola.
+
+   Co se odsud dá zavolat:
+
+     odometr(el, text)        hlavní číslo, protočí se po kolech
+     cislo(el, text)          tiché číslo, přestaví se jen změněný kus
+     zmena(el, text)          tiché číslo, které ukáže směr změny
+     klapky(el, text)         cedule na nádraží
+     najezd(pohled)           příchod celé obrazovky po lamelách
+     lamely(plocha)           totéž na libovolnou plochu uvnitř
+     prechod(stary, novy, zpet)  odchod jedné obrazovky a příchod druhé
+     rucicka(el, uhel, plynula)  budík
+     hleda(el, stav)          rozkmitaná ručička místo načítání
+     kontrolka(el, sviti)     doutnavka, naběhne a dohasne
+     drzeni(el, prah, hotovo) dlouhý stisk, vrací funkci na odvázání
+     chyba(el, jeChyba)       špatně vyplněné pole
+     zamackni(el)             zamáčknutí řádku bez prstu
+     odraz(el, smer)          doraz seznamu
+     zamitni(el)              nemožný úkon
+     tikni(el)                číslice, která právě tikla
+     pridej / odeber          řádek do seznamu a ze seznamu
+     dojed(od, kam, ms, krok) plynulé počítadlo čehokoli
+     vlna(el)                 průběh zvuku, vrací start a stop
+     svetlo(zapnout)          odlesk podle náklonu
+     bezPohybu()              platí zrovna některý z vypínačů?
+
+   Odezva na dotek se nevolá. Sedí na dokumentu jako delegace a chytá
+   všechno, co se dá zmáčknout, i to, co v DOM vznikne až za hodinu.
    ============================================================ */
 
 window.Etalon = window.Etalon || {};
@@ -9157,6 +9635,72 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // TICHÉ ČÍSLO
+  //
+  // Odometr je na hlavní číslo obrazovky. Číslo, které se mění každou
+  // vteřinu, by se protáčelo pořád dokola, takže má tišší variantu:
+  // přestaví se jen ta část zápisu, která se opravdu změnila, a ta
+  // dosedne shora jako číslice na vodoměru.
+  //
+  // Změněný kus se pozná porovnáním od začátku, ne od konce. Číslo
+  // roste zprava, takže společný začátek je ta část, která se
+  // nepohnula, a je jedno, jestli přibyl řád nebo ubyl.
+  //
+  // Číslo, které se nezměnilo, se nesmí hnout. Proto se porovnává
+  // proti zapsané hodnotě, ne proti tomu, co je zrovna v textu:
+  // v textu už leží obal <i>, který si tahle funkce sama vyrobila.
+  // ============================================================
+
+  function shodnyZacatek(a, b) {
+    var i = 0;
+    while (i < a.length && i < b.length && a.charAt(i) === b.charAt(i)) i++;
+    return i;
+  }
+
+  /** Přepíše číslo a rozhýbe jen tu část, která se změnila. Třída je
+      jméno pohybu, kterým změněný kus dosedne. */
+  function tichaZmena(el, text, trida) {
+    if (!el) return;
+    text = String(text);
+    var stary = el.dataset.cislo;
+    if (stary === text) return;
+    el.dataset.cislo = text;
+
+    // Po odometru zůstávají v prvku válce číslic. Tiché číslo je prostý
+    // text, takže se odometr nejdřív rozebere, jinak by se počítadlo
+    // pokoušelo točit kolem, které už neexistuje.
+    if (el.classList.contains('odo')) {
+      el.classList.remove('odo');
+      delete el.dataset.odo;
+    }
+
+    var shoda = (stary === undefined || bezPohybu()) ? text.length :
+      shodnyZacatek(stary, text);
+
+    el.textContent = '';
+    if (shoda) el.appendChild(document.createTextNode(text.slice(0, shoda)));
+    if (shoda < text.length) {
+      var zmeneny = document.createElement('i');
+      zmeneny.className = trida;
+      zmeneny.textContent = text.slice(shoda);
+      el.appendChild(zmeneny);
+    }
+  }
+
+  /** Tiché číslo bez směru. Číslice dosedne shora, jako na vodoměru. */
+  function cislo(el, text) { tichaZmena(el, text, 'tika'); }
+
+  /** Tiché číslo se směrem. Když hodnota roste, změněná číslice přijede
+      zespodu, protože kolo se otočilo nahoru. Když klesá, shora.
+      Je to totéž sdělení jako přírůstek a úbytek v seznamu, jen na
+      jedné číslici. */
+  function zmena(el, text) {
+    if (!el) return;
+    var smer = smerZmeny(el.dataset.cislo, String(text));
+    tichaZmena(el, text, smer < 0 ? 'klesa' : 'roste');
+  }
+
+  // ============================================================
   // KLAPKOVÉ POČÍTADLO
   //
   // Cedule na nádraží. Horní půlka staré číslice se sklopí přes spodní
@@ -9234,24 +9778,64 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
-  // NÁJEZD OBSAHU
+  // PŘÍCHOD PO LAMELÁCH
   //
-  // Řádky přijedou postupně shora dolů. Pořadí nese --i, zpoždění si
+  // Prvky přijedou postupně shora dolů. Pořadí nese --i, zpoždění si
   // dopočítá CSS. Bere se jen první úroveň, aby se nesypaly jednotlivé
   // znaky uvnitř seznamu. Výjimka je mřížka modulů, ta jede po řadách.
+  //
+  // Strop na počet kroků je tady, ne v CSS, protože CSS neumí říct
+  // "od pátého dál už všichni spolu". Spočítáno: pět kroků po 32 ms
+  // a k tomu dojezd 0.28 s je 0.44 s. Šestý krok by rozpočet 0.45 s
+  // přetáhl, a to i kdyby prvků bylo dvacet.
   // ============================================================
 
-  var NAJEZD_STROP = 7;
+  var NAJEZD_STROP = 5;
+  var ROZJEZD_STROP = 5;   // řady vedle sebe, krok 26 a 36 ms, viz pohyb.css
+  var PRICHOD_HOTOV = 520;   // nejdelší lamela je 440 ms, zbytek je rezerva
+
+  /** Sundá spouštěcí třídu, jakmile příchod dojede.
+
+      Není to úklid pro pořádek, je to oprava. Lamely mají výplň both,
+      takže po dojezdu drží svůj poslední snímek napořád, a ten snímek
+      je zápis do animace, který přebije animaci komponenty. Kontrolka
+      pod plochou s lamelami by tak po příchodu přestala pulzovat
+      a zůstala by svítit, protože poslední snímek lamely je plný jas.
+      Klidový stav je přitom stejný jako poslední snímek, takže sundání
+      třídy nic nezmění, jen uvolní prvek jeho vlastnímu pohybu. */
+  function uklidPo(el, trida) {
+    clearTimeout(el.__uklid);
+    el.__uklid = setTimeout(function () { el.classList.remove(trida); }, PRICHOD_HOTOV);
+  }
 
   function rozjezd(korenec, vyber) {
     korenec.querySelectorAll(vyber).forEach(function (skupina) {
       skupina.classList.remove('rozjezd');
       void skupina.offsetWidth;
       [].forEach.call(skupina.children, function (s, i) {
-        s.style.setProperty('--i', i);
+        s.style.setProperty('--i', Math.min(i, ROZJEZD_STROP));
       });
       skupina.classList.add('rozjezd');
+      uklidPo(skupina, 'rozjezd');
     });
+  }
+
+  /** Nasadí příchod po lamelách na děti libovolné plochy. Používá se
+      na seznam, který se přestavěl, a na obsah vysouvací plochy, tedy
+      všude, kde přijde obsah, ale obrazovka zůstává.
+
+      Na jednu plochu patří jen jedna spouštěcí třída. Kdyby na téže
+      ploše seděl najezd i lamely, měly by prvky dvě animace téhož a
+      poslední pravidlo v souboru by tu první umlčelo. */
+  function lamely(plocha) {
+    if (!plocha) return;
+    plocha.classList.remove('lamely');
+    void plocha.offsetWidth;   // bez přepočtu by se animace nespustila znovu
+    [].forEach.call(plocha.children, function (d, i) {
+      d.style.setProperty('--i', Math.min(i, NAJEZD_STROP));
+    });
+    plocha.classList.add('lamely');
+    uklidPo(plocha, 'lamely');
   }
 
   function najezd(korenec) {
@@ -9276,9 +9860,46 @@ window.Etalon = window.Etalon || {};
       poradi += 1;
     });
     plocha.classList.add('najezd');
+    uklidPo(plocha, 'najezd');
 
     rozjezd(korenec, '.bars');
     rozjezd(korenec, '.phases');
+  }
+
+  // ============================================================
+  // PŘECHOD MEZI OBRAZOVKAMI
+  //
+  // Dvě lamely, ne prolnutí. Stará karta odjede stejným směrem, kterým
+  // přijíždí nová, takže se celý štos posune naráz: hlouběji nahoru,
+  // zpátky dolů. Příchod nové karty si drží rám v app.css, tady je
+  // druhá polovina, tedy odchod té staré, a rozjezd obsahu.
+  //
+  // Odcházející pohled už nemá třídu on, takže je schovaný. Třída
+  // odchazi ho na dobu odchodu vrátí do kresby a pak se musí sundat,
+  // jinak by zůstal ležet přes appku napořád. Úklid dělá časovač,
+  // ne animationend: ten se neozve, když je pohyb vypnutý nebo když
+  // se mezitím přepne obrazovka znovu.
+  // ============================================================
+
+  var ODCHOD = 340;   // musí sedět na --t-prichod v pohyb.css
+
+  function prechod(stary, novy, zpet) {
+    if (stary && stary !== novy) {
+      clearTimeout(stary.__odchod);
+      // Odcházející pohled tady přestává být ten aktuální. Kdyby si
+      // třídu on nechal, kreslil by se přes novou obrazovku dál a jeho
+      // příchod, který je na on navázaný, by přebil tenhle odchod.
+      stary.classList.remove('on', 'zpet');
+      stary.classList.remove('odchazi', 'odchazi-zpet');
+      if (!bezPohybu()) {
+        void stary.offsetWidth;
+        stary.classList.add(zpet ? 'odchazi-zpet' : 'odchazi');
+        stary.__odchod = setTimeout(function () {
+          stary.classList.remove('odchazi', 'odchazi-zpet');
+        }, ODCHOD + 40);
+      }
+    }
+    najezd(novy);
   }
 
   // ============================================================
@@ -9502,6 +10123,176 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // ODEZVA NA DOTEK
+  //
+  // Jedno místo pro celou appku. Prst dopadne kamkoli, tady se najde
+  // nejbližší prvek, který se dá zmáčknout, a dostane třídu stisk.
+  // Delegace na dokumentu, ne posluchač na každém prvku: sedmdesát
+  // prvků s data-akce a čtyřicet s data-go vzniká a zaniká při každém
+  // překreslení a navazovat je po jednom by znamenalo je taky po
+  // jednom odvazovat.
+  //
+  // Vizuál není tady. Řádek se zamáčkne do desky podle pohyb.css,
+  // materiál podle etalon.css. Tahle část jen dává a bere třídu.
+  //
+  // Dvě věci, na kterých odezva na dotek vždycky ztroskotá:
+  //
+  // 1. Rolování. Prst, který jede po seznamu, nemačká, jen projíždí.
+  //    Jakmile se posune přes práh, nebo si prohlížeč gesto vezme pro
+  //    rolování a pošle pointercancel, stav padá okamžitě. Bez toho by
+  //    za prstem zůstávaly rozsvícené řádky.
+  //
+  // 2. Krátké ťuknutí. Když stisk a zvednutí přijdou v jednom snímku,
+  //    nebylo by vidět nic. Proto stav drží nejmíň MIN_STISK, tedy asi
+  //    pět snímků: dost na to, aby se odezva stihla vykreslit, málo na
+  //    to, aby zdržovala ruku.
+  // ============================================================
+
+  // Co se v téhle appce mačká. Tři značky úkonu, které si zavedl rám,
+  // a k tomu materiál, který se mačká sám od sebe, protože je to
+  // tlačítko, páčka nebo knoflík.
+  var MACKATELNE = '[data-go],[data-akce],[data-back],[data-i],[data-paka],' +
+    'button,.pill,.lever,.knob,.medallion,.uchop';
+
+  var PRAH_ROLOVANI = 10;   // bodů, po kterých je z dotyku rolování
+  var MIN_STISK = 90;       // aby bylo i to nejkratší ťuknutí vidět
+
+  var stisknuty = null;
+  var stiskOd = 0;
+  var stiskX = 0;
+  var stiskY = 0;
+
+  /** Dočkání zbytku minimální doby si drží každý prvek sám, na sobě.
+      Jeden sdílený časovač by nestačil: kdo ťukne dvakrát rychle po
+      sobě, zruší druhým stiskem úklid toho prvního a první prvek
+      zůstane rozsvícený napořád. Stalo se to na uchopu šuplíku
+      v Nastavení, kde ťuknutí a hned tah jdou po sobě do 90 ms. */
+  function pustStisk(hned) {
+    var el = stisknuty;
+    if (!el) return;
+    stisknuty = null;
+    clearTimeout(el.__pustit);
+    var zbyva = hned ? 0 : MIN_STISK - (Date.now() - stiskOd);
+    if (zbyva <= 0) { el.classList.remove('stisk'); return; }
+    el.__pustit = setTimeout(function () { el.classList.remove('stisk'); }, zbyva);
+  }
+
+  function chytStisk(e) {
+    pustStisk(true);
+    if (e.button > 0) return;   // pravé tlačítko myši nemačká
+    var kam = e.target;
+    if (!kam || !kam.closest) return;
+    // V psacím poli prst nemačká, ten staví kurzor.
+    if (kam.closest('input, textarea, select')) return;
+    var el = kam.closest(MACKATELNE);
+    if (!el) return;
+    stisknuty = el;
+    stiskOd = Date.now();
+    stiskX = e.clientX;
+    stiskY = e.clientY;
+    clearTimeout(el.__pustit);   // jen svůj vlastní úklid, cizí ne
+    el.classList.add('stisk');
+  }
+
+  function hlidejStisk(e) {
+    if (!stisknuty) return;
+    if (Math.abs(e.clientX - stiskX) > PRAH_ROLOVANI ||
+        Math.abs(e.clientY - stiskY) > PRAH_ROLOVANI) pustStisk(true);
+  }
+
+  function nasadOdezvu() {
+    var chytat = { passive: true, capture: true };
+    document.addEventListener('pointerdown', chytStisk, chytat);
+    document.addEventListener('pointermove', hlidejStisk, chytat);
+    document.addEventListener('pointerup', function () { pustStisk(false); }, chytat);
+    ['pointercancel', 'contextmenu'].forEach(function (jmeno) {
+      document.addEventListener(jmeno, function () { pustStisk(true); }, chytat);
+    });
+    // Rolování ruší stisk i tehdy, když se prst skoro nepohnul: obsah
+    // ujel pod ním a prvek už není tam, kam se ťuklo.
+    document.addEventListener('scroll', function () { pustStisk(true); }, chytat);
+    // Přepnutí do jiné appky nechá prst viset. Zvednutí už nikdy
+    // nepřijde, takže se stav pouští při ztrátě okna.
+    window.addEventListener('blur', function () { pustStisk(true); });
+  }
+
+  // ============================================================
+  // DRŽENÍ
+  //
+  // Podržení neskáče, roste. Prvek se pod prstem po celou dobu prahu
+  // zamačkává, takže je vidět, jak se úkon plní, a kdo pustí dřív, ví,
+  // že ho nespustil. Když se práh naplní, západka přeskočí a prvek
+  // cvakne přes klidovou polohu zpátky.
+  //
+  // Doba zamáčknutí se zapisuje přímo na prvek, aby seděla na skutečný
+  // práh toho gesta. Medailon spouští zápis po 420 ms, nabídka může
+  // chtít jiný čas, a zamáčknutí musí dosednout přesně s ním, ne dřív
+  // a ne později: jinak by ruka viděla něco jiného, než co se stane.
+  //
+  // Tah držení ruší. Prst, který se rozjel, chce rolovat nebo otáčet
+  // medailonem, a nic z toho není dlouhý stisk.
+  // ============================================================
+
+  var DRZENI_PRAH = 420;
+  var POSUN_ZRUSI = 12;
+
+  function drzeni(el, prah, hotovo) {
+    if (!el || typeof hotovo !== 'function') return function () {};
+    prah = prah > 0 ? prah : DRZENI_PRAH;
+
+    var casovac = null;
+    var drzi = false;
+    var odX = 0;
+    var odY = 0;
+
+    function pust(naplnilo) {
+      clearTimeout(casovac);
+      if (!drzi) return;
+      drzi = false;
+      el.classList.remove('drzi');
+      if (!naplnilo || bezPohybu()) return;
+      el.classList.remove('cvaklo');
+      void el.offsetWidth;
+      el.classList.add('cvaklo');
+      setTimeout(function () { el.classList.remove('cvaklo'); }, 240);
+    }
+
+    function dolu(e) {
+      if (e.button > 0) return;
+      drzi = true;
+      odX = e.clientX;
+      odY = e.clientY;
+      el.style.setProperty('--t-drzeni', prah + 'ms');
+      el.classList.add('drzi');
+      clearTimeout(casovac);
+      casovac = setTimeout(function () { pust(true); hotovo(); }, prah);
+    }
+
+    function tah(e) {
+      if (!drzi) return;
+      if (Math.abs(e.clientX - odX) > POSUN_ZRUSI ||
+          Math.abs(e.clientY - odY) > POSUN_ZRUSI) pust(false);
+    }
+
+    function nahoru() { pust(false); }
+
+    el.addEventListener('pointerdown', dolu);
+    el.addEventListener('pointermove', tah, { passive: true });
+    el.addEventListener('pointerup', nahoru);
+    el.addEventListener('pointercancel', nahoru);
+    el.addEventListener('pointerleave', nahoru);
+
+    return function () {
+      pust(false);
+      el.removeEventListener('pointerdown', dolu);
+      el.removeEventListener('pointermove', tah);
+      el.removeEventListener('pointerup', nahoru);
+      el.removeEventListener('pointercancel', nahoru);
+      el.removeEventListener('pointerleave', nahoru);
+    };
+  }
+
+  // ============================================================
   // DROBNOSTI
   // ============================================================
 
@@ -9512,6 +10303,57 @@ window.Etalon = window.Etalon || {};
     void el.offsetWidth;
     el.classList.add('zamitnuto');
     setTimeout(function () { el.classList.remove('zamitnuto'); }, 400);
+  }
+
+  /** Kontrolka. Vlákno má hmotu, takže se nerozsvítí ani nezhasne
+      skokem: naběhne a dohasne. Stav, který se nezměnil, se nehýbe.
+      Bez té podmínky by kontrolka dohasínala pokaždé, když modul
+      překreslí obrazovku, a to je jednou za vteřinu. */
+  function kontrolka(el, sviti) {
+    if (!el) return;
+    sviti = !!sviti;
+    var svitila = !el.classList.contains('off');
+    el.classList.toggle('off', !sviti);
+    if (svitila === sviti || bezPohybu()) return;
+    el.classList.remove('nabiha', 'hasne');
+    void el.offsetWidth;
+    el.classList.add(sviti ? 'nabiha' : 'hasne');
+    setTimeout(function () { el.classList.remove('nabiha', 'hasne'); }, 340);
+  }
+
+  /** Zamáčknutí naslepo. Když appka potvrzuje řádek sama, projede jím
+      totéž ztmavnutí, jaké by pod ním nechal prst. */
+  function zamackni(el) {
+    if (!el || bezPohybu()) return;
+    el.classList.remove('zamacknuto');
+    void el.offsetWidth;
+    el.classList.add('zamacknuto');
+    setTimeout(function () { el.classList.remove('zamacknuto'); }, 340);
+  }
+
+  /** Špatně vyplněné pole. Zavrtí hlavou a linka pod ním zůstane plná,
+      dokud se do pole nesáhne. Značka je trvalá schválně: zavrtění
+      trvá třetinu vteřiny a kdo se na obrazovku vrátí za minutu, musí
+      pořád vidět, které pole to bylo. */
+  function chyba(el, jeChyba) {
+    if (!el) return;
+    if (jeChyba === false) { el.classList.remove('chyba'); return; }
+    el.classList.add('chyba');
+    zamitni(el);
+    if (el.dataset.hlidano) return;
+    el.dataset.hlidano = '1';
+    el.addEventListener('input', function () { el.classList.remove('chyba'); });
+  }
+
+  /** Doraz seznamu. Obsah cukne proti směru jízdy a vrátí se, jako
+      když zásuvka narazí na zadní stěnu. Směr je 1 dolů, -1 nahoru. */
+  function odraz(el, smer) {
+    if (!el || bezPohybu()) return;
+    el.style.setProperty('--odraz', smer < 0 ? -1 : 1);
+    el.classList.remove('odrazil');
+    void el.offsetWidth;
+    el.classList.add('odrazil');
+    setTimeout(function () { el.classList.remove('odrazil'); }, 300);
   }
 
   /** Číslice, která právě tikla. Dosedne shora, nebliká. */
@@ -9559,12 +10401,26 @@ window.Etalon = window.Etalon || {};
     requestAnimationFrame(snimek);
   }
 
+  // Odezva na dotek se nikde nevolá, ta se jen nasadí. Musí být na
+  // dokumentu dřív, než se objeví první obrazovka, jinak by první
+  // ťuknutí do appky nemělo pod prstem nic.
+  nasadOdezvu();
+
   window.Etalon.pohyb = {
     odometr: odometr,
+    cislo: cislo,
+    zmena: zmena,
     klapky: klapky,
     najezd: najezd,
+    lamely: lamely,
+    prechod: prechod,
     rucicka: rucicka,
     hleda: hleda,
+    kontrolka: kontrolka,
+    drzeni: drzeni,
+    chyba: chyba,
+    zamackni: zamackni,
+    odraz: odraz,
     vlna: vlna,
     svetlo: svetlo,
     povolNaklon: povolNaklon,
@@ -10571,11 +11427,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   // Pohyb a zvuk jsou volitelné vrstvy. V sestavení jsou vždycky, ale
   // obrazovka se o ně nesmí opřít: bez nich má číslo naskočit, ne zmizet.
+  // Náhrady proto končí ve stejném stavu jako pohyb, jen okamžitě.
   var P = window.Etalon.pohyb || {
     odometr: function (el, t) { if (el) el.textContent = t; },
+    cislo: function (el, t) { if (el) el.textContent = t; },
+    zmena: function (el, t) { if (el) el.textContent = t; },
+    kontrolka: function (el, sviti) { if (el) el.classList.toggle('off', !sviti); },
     rucicka: function () {},
     zamitni: function () {},
-    najezd: function () {}
+    najezd: function () {},
+    lamely: function () {},
+    bezPohybu: function () { return true; }
   };
   var Z = window.Etalon.zvuk || { cvak: function () {} };
 
@@ -10594,14 +11456,82 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return x;
   }
 
-  /** Zapíše obsah, jen když se opravdu změnil. Kresli() běží při každé
-      změně dat. Přepisovat DOM pokaždé by zahodilo rozepsané pole
-      i stisk, který je zrovna pod prstem. */
-  function slozeni(el, kod) {
-    if (!el || el.dataset.slozeno === kod) return el;
-    el.innerHTML = kod;
-    el.dataset.slozeno = kod;
-    return el;
+  /** Číslo se směrem. Nepřepisuje se celé, přestaví se jen ta část zápisu,
+      která se opravdu změnila, a dosedne podle toho, jestli hodnota roste
+      nebo klesá. Číslo, které zůstalo, se nehne, a to je tady důležitější
+      než pohyb sám: kresli() běží při každé změně dat. */
+  function pisCislo(el, klic, text) {
+    var x = p(el, klic);
+    if (x) P.zmena(x, text);
+    return x;
+  }
+
+  /** Číslo bez směru, tedy zápis, u kterého nahoru a dolů nic neznamená.
+      Změněný kus dosedne shora jako číslice na vodoměru. */
+  function pisTise(el, klic, text) {
+    var x = p(el, klic);
+    if (x) P.cislo(x, text);
+    return x;
+  }
+
+  // ============================================================
+  // SEZNAM, KTERÝ VÍ, CO V NĚM PŘIBYLO
+  //
+  // Seznamy se skládají jedním zápisem, protože přepisovat DOM po řádcích
+  // při každé změně dat by zahodilo rozepsané pole i stisk pod prstem.
+  // Zápis ale sám o sobě nic neřekne o tom, co je nové, takže si k němu
+  // seznam drží klíče řádků: zapsaná hodina se pak do výpisu zasune a
+  // zbytek stojí.
+  // ============================================================
+
+  // Kolik řádků smí přibýt po jednom. Když se seznam vymění celý, není to
+  // přírůstek, ale jiný obsah, a ten přijíždí jako deska, viz najezd().
+  var PRIRUSTKU = 3;
+
+  function seznam(host, radky, prazdneKod) {
+    if (!host) return;
+    var kod = radky.map(function (r) { return r.kod; }).join('') || prazdneKod || '';
+    if (host.dataset.slozeno === kod) return;
+
+    // Poprvé se nic nezasouvá. V ploše do té chvíle leží obsah z fragmentu,
+    // tedy návrhová pravda, a ta se vyměňuje celá.
+    var prvni = host.dataset.klice === undefined;
+    var stare = host.dataset.klice ? host.dataset.klice.split('\n') : [];
+    var nove = radky.map(function (r) { return r.klic; });
+
+    host.innerHTML = kod;
+    host.dataset.slozeno = kod;
+    host.dataset.klice = nove.join('\n');
+    if (prvni || P.bezPohybu()) return;
+
+    var pribylo = [];
+    var zustalo = 0;
+    nove.forEach(function (klic, i) {
+      if (stare.indexOf(klic) < 0) pribylo.push(i);
+      else zustalo++;
+    });
+    if (!pribylo.length || pribylo.length > PRIRUSTKU) return;
+    // Vyměnily se všechny řádky, tedy je to jiný obsah, ne přírůstek.
+    if (!zustalo && stare.length) return;
+    pribylo.forEach(function (i) { zasun(host.children[i]); });
+  }
+
+  /** Nová položka se do seznamu zasune shora. Třídu si nasazuje modul,
+      takže si ji musí i sundat: výplň animace by na řádku zůstala ležet
+      a příští přírůstek by se nespustil. */
+  function zasun(radek) {
+    if (!radek || P.bezPohybu()) return;
+    radek.classList.add('prirustek');
+    setTimeout(function () { radek.classList.remove('prirustek'); }, 380);
+  }
+
+  /** Odškrtnutí. Rámeček se zaplní a cvakne, jako razítko. Nasazuje se až
+      po překreslení seznamu, tedy na nově složený řádek: ten starý v tu
+      chvíli už není v dokumentu. */
+  function razitko(radek) {
+    if (!radek) return;
+    radek.classList.add('prave');
+    setTimeout(function () { radek.classList.remove('prave'); }, 320);
   }
 
   /** Jména klientů a názvy zakázek píše uživatel, takže se do značek
@@ -10803,6 +11733,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<input class="psaci" data-t placeholder="Krátká poznámka"></div>' +
       '<div class="center mt4"><button class="pill solid" data-ok>Zapsat</button></div>');
     if (!telo) return;
+    // Formulář dosedne po řádcích, jak deska jede ven. Pole, do kterého se
+    // píše, přijede první, protože kvůli němu se plocha vysouvá.
+    P.lamely(telo);
 
     var hodin = telo.querySelector('[data-h]');
     setTimeout(function () { hodin.focus(); }, 280);
@@ -10845,7 +11778,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function hlavni(el, text, budi) {
     if (!el) return;
     if (budi || el.classList.contains('odo')) P.odometr(el, text);
-    else if (el.textContent !== text) el.textContent = text;
+    // Mimo probuzení se číslo nepřepisuje, jen přestaví: zaplacená faktura
+    // je změna jedné části zápisu a ta dosedne, jako když se na vodoměru
+    // otočí kolo. Protočit celé počítadlo by tady byla atrakce.
+    else P.zmena(el, text);
   }
 
   /** Rychlý zápis. Jedno pole, žádné tlačítko: hotovo je, když prst opustí
@@ -10901,17 +11837,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       pis(el, 'datum', D.DNY[d0.getDay()] + ' ' + d0.getDate() + '. ' + D.MESICE[d0.getMonth()]);
       hlavni(p(el, 'mesic'), cislo(pen.hotovo), probudit());
-      pis(el, 'tyden', D.hodiny(D.minutyTydne()));
-      pis(el, 'faktura', cislo(pen.nefakturovano));
-      pis(el, 'lhuta', cislo(pen.poSplatnosti));
+      // Tři statistiky, tři různé veličiny. Každá dosedne sama za sebe,
+      // protože zapsaná hodina zvedne jednu a ostatních se netkne.
+      pisCislo(el, 'tyden', D.hodiny(D.minutyTydne()));
+      pisCislo(el, 'faktura', cislo(pen.nefakturovano));
+      pisCislo(el, 'lhuta', cislo(pen.poSplatnosti));
 
       // Kontrolka drží jednu věc, tu nejstarší. Když nehoří nic, zhasne
       // a řádek to napíše, protože hloubka ani jas nesmí nést stav sám.
+      // Vlákno má hmotu, tak naběhne a dohasne, ale jen když se stav
+      // obrátil: jinak by kontrolka dohasínala při každém překreslení.
       var h = D.hori();
       var lampa = p(el, 'lampa');
       var pruh = p(el, 'horiRadek');
       if (lampa) {
-        lampa.classList.toggle('off', h.length === 0);
+        P.kontrolka(lampa, h.length > 0);
         lampa.classList.toggle('poplach', h.length > 0 && h[0].druh === 'peníze');
       }
       pis(el, 'hori', h.length ? h[0].text : 'Čisto, nic nehoří');
@@ -10924,21 +11864,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // zápisem zní, jestli už jsem to dneska zapsal.
       var minutDnes = D.minutyDne(d0);
       pis(el, 'zapisKam', popisCile(cilZapisu()));
-      pis(el, 'zapisStav', minutDnes
+      // Součet dne stojí hned pod polem, do kterého se píše, takže se po
+      // zápisu přestaví jen ta část věty, která se změnila, tedy číslo.
+      pisTise(el, 'zapisStav', minutDnes
         ? 'Dnes zapsáno ' + D.hodiny(minutDnes) + ' h'
         : 'Dnes zatím nic');
 
-      // Dnešek. Sliby na dnes a čekající Inbox.
-      var kod = '';
-      D.dnesek().forEach(function (u) {
-        kod += radek(esc(u.text), '<span class="muted">' + esc(u.hodnota) + '</span>');
+      // Dnešek. Sliby na dnes a čekající Inbox. Klíč nese slib sám, u Inboxu
+      // stačí jeden: je to pořád tentýž řádek, jen s jiným počtem.
+      var radky = D.dnesek().map(function (u) {
+        return {
+          klic: 'slib:' + u.slib,
+          kod: radek(esc(u.text), '<span class="muted">' + esc(u.hodnota) + '</span>')
+        };
       });
       var ceka = D.nezarazene().length;
       if (ceka) {
-        kod += radek('V Inboxu', esc(kusy(ceka, 'zápis', 'zápisy', 'zápisů')),
-                     ' data-go="hromadka"');
+        radky.push({
+          klic: 'inbox',
+          kod: radek('V Inboxu', esc(kusy(ceka, 'zápis', 'zápisy', 'zápisů')),
+                     ' data-go="hromadka"')
+        });
       }
-      slozeni(p(el, 'dnesek'), kod || prazdno('Dnes nic nečeká',
+      seznam(p(el, 'dnesek'), radky, prazdno('Dnes nic nečeká',
         'Žádný slib na dnešek ani nezařazený zápis. Prázdno tady znamená uklizeno.'));
     }
   };
@@ -10974,6 +11922,36 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       });
     });
     return out.sort(function (a, b) { return b.kdy - a.kdy; });
+  }
+
+  /** Sloupečky dnů. Výška se zapisuje do stávajícího dílu, ne do nového
+      uzlu: díl pak dojede přechodem z pohyb.css, takže po zápisu hodin
+      sloupeček doroste a nepřeskočí. Ze základny vyrostou všechny naráz
+      jen při příchodu obrazovky, o to se stará najezd().
+
+      Přestavuje se, jen když se změnil počet dnů, tedy při listování na
+      rozdělaný týden: to už je jiný graf, ne jiná hodnota. */
+  function kresliSloupce(host, dny, strop) {
+    if (!host) return;
+    if (host.childElementCount !== dny.length) {
+      host.textContent = '';
+      dny.forEach(function () {
+        var sloupec = document.createElement('div');
+        sloupec.className = 'bar';
+        sloupec.appendChild(document.createElement('i'));
+        sloupec.appendChild(document.createElement('span'));
+        host.appendChild(sloupec);
+      });
+    }
+    dny.forEach(function (d, i) {
+      var sloupec = host.children[i];
+      sloupec.classList.toggle('hi', d.dnes);
+      sloupec.firstChild.style.height =
+        Math.max(3, Math.round(d.minuty / strop * 84)) + 'px';
+      if (sloupec.lastChild.textContent !== d.popisek) {
+        sloupec.lastChild.textContent = d.popisek;
+      }
+    });
   }
 
   function listuj(el, smer) {
@@ -11018,27 +11996,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       var minut = D.minutyTydne(od);
       var placene = D.minutyPlacene(od, pristi);
-      pis(el, 'hodin', D.hodiny(minut));
-      pis(el, 'placeno', D.hodiny(placene));
-      pis(el, 'rezie', D.hodiny(minut - placene));
-      pis(el, 'hodnota', cislo(placene / 60 * D.db.nastaveni.sazba));
+      pisCislo(el, 'hodin', D.hodiny(minut));
+      pisCislo(el, 'placeno', D.hodiny(placene));
+      pisCislo(el, 'rezie', D.hodiny(minut - placene));
+      pisCislo(el, 'hodnota', cislo(placene / 60 * D.db.nastaveni.sazba));
 
       // Sloupečky se měří k nejdelšímu dni v týdnu, ne k pevné stupnici.
       // Týden se srovnává sám se sebou, ne s ideálem.
       var dny = dnyTydne(od);
       var strop = dny.reduce(function (a, d) { return Math.max(a, d.minuty); }, 0) || 1;
-      slozeni(p(el, 'sloupce'), dny.map(function (d) {
-        var v = Math.max(3, Math.round(d.minuty / strop * 84));
-        return '<div class="bar' + (d.dnes ? ' hi' : '') + '"><i style="height:' + v +
-          'px"></i><span>' + d.popisek + '</span></div>';
-      }).join(''));
+      kresliSloupce(p(el, 'sloupce'), dny, strop);
 
       var u = udalostiTydne(od, doKdy);
-      slozeni(p(el, 'udalosti'), u.length
-        ? u.slice(0, 4).map(function (x) {
-            return radek('Posun fáze', esc(x.text));
-          }).join('')
-        : prazdno(minut ? 'Klidný týden' : 'Za tenhle týden nic',
+      seznam(p(el, 'udalosti'), u.slice(0, 4).map(function (x) {
+        return { klic: D.den(x.kdy) + '|' + x.text, kod: radek('Posun fáze', esc(x.text)) };
+      }), prazdno(minut ? 'Klidný týden' : 'Za tenhle týden nic',
                   'Žádný posun fáze. Zapsaný čas je výš ve sloupečcích.'));
     }
   };
@@ -11072,13 +12044,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var zive = D.zive();
       var pece = D.vPeci();
       var soucet = zive.reduce(function (a, z) { return a + (z.cena || 0); }, 0);
-      pis(el, 'soucet', cislo(soucet) + ' Kč');
+      pisTise(el, 'soucet', cislo(soucet) + ' Kč');
 
-      var kod = zive.map(polozkaZakazky).join('') + pece.map(polozkaZakazky).join('');
       // Prázdno mluví řečí téhle obrazovky. Nahoře stojí Na stole, tak se
       // i tady leží na stole. Ponk je zavržené jméno appky z 01-koncept.md,
       // ne slovo, kterému má rozumět někdo mimo dílnu.
-      slozeni(p(el, 'seznam'), kod || prazdno('Na stole nic neleží',
+      seznam(p(el, 'seznam'), zive.concat(pece).map(function (z) {
+        return { klic: z.id, kod: polozkaZakazky(z) };
+      }), prazdno('Na stole nic neleží',
         'Založ první zakázku. Bez ní se nedá zapsat čas ani nic vyfakturovat.'));
 
       var archiv = D.archiv();
@@ -11086,10 +12059,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (zasuvka) zasuvka.hidden = archiv.length === 0;
       pis(el, 'zasuvkaPopis', 'Zásuvka, ' +
         kusy(archiv.length, 'doplacená', 'doplacené', 'doplacených'));
-      slozeni(p(el, 'archiv'), archiv.map(function (z) {
-        return radek(esc(z.cislo + ' ' + z.nazev), cislo(z.cena),
-                     ' data-go="zakazka" data-id="' + esc(z.id) + '"');
-      }).join(''));
+      seznam(p(el, 'archiv'), archiv.map(function (z) {
+        return {
+          klic: z.id,
+          kod: radek(esc(z.cislo + ' ' + z.nazev), cislo(z.cena),
+                     ' data-go="zakazka" data-id="' + esc(z.id) + '"')
+        };
+      }));
     }
   };
 
@@ -11100,6 +12076,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
 
   function zakazkaVDetailu() { return D.zakazka(argument()); }
+
+  /** Fázový pásek. Dílky se přebarvují, ne přestavují: splněný dílek se
+      pak rozsvítí přechodem z pohyb.css, tedy jako když se naplní komora,
+      a při příchodu obrazovky se pásek zaplní zleva, o což se stará
+      najezd(). Přestavěný pásek by obojí zahodil a fáze by přeskočila. */
+  function kresliPasek(host, faze) {
+    if (!host) return;
+    if (host.childElementCount !== D.FAZE.length) {
+      host.textContent = '';
+      D.FAZE.forEach(function () { host.appendChild(document.createElement('i')); });
+    }
+    [].forEach.call(host.children, function (dilek, i) {
+      var trida = i < faze ? 'done' : (i === faze ? 'now' : '');
+      if (dilek.className !== trida) dilek.className = trida;
+    });
+  }
 
   function zaplacenoZa(id) {
     return D.db.platby.reduce(function (a, x) {
@@ -11147,12 +12139,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return radek(esc(velke(f)), i === z.faze ? 'teď' : '', ' data-i="' + i + '"');
     }).join('');
 
+    var historie = telo.querySelector('[data-hist]');
     var hist = D.historieFazi(z);
-    telo.querySelector('[data-hist]').innerHTML = hist.length
+    historie.innerHTML = hist.length
       ? hist.map(function (h) {
           return radek(esc(velke(h.faze)), esc(D.datum(h.kdy) + ', ' + D.dnu(h.dnu)));
         }).join('')
       : prazdno('Zatím nic', 'Historie se zapisuje při každém posunu fáze.');
+
+    // Vysunutá deska nepřijede s hotovým obsahem. Řádky na ni dosednou po
+    // sobě, jak jede ven, jako když se na vytaženou desku sesype štos.
+    P.lamely(volba);
+    P.lamely(historie);
 
     volba.addEventListener('click', function (e) {
       var r = e.target.closest('[data-i]');
@@ -11186,13 +12184,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         : prazdno('Žádný seznam', 'Pro tenhle typ práce zatím není co odškrtávat.');
     }
     nakresli();
+    // Položky dosednou po sobě, jak deska jede ven. Jen při otevření:
+    // po odškrtnutí se hýbe rámeček, ne celý seznam.
+    P.lamely(telo2);
 
     telo2.addEventListener('click', function (e) {
       var r = e.target.closest('[data-i]');
       if (!r || !c) return;
-      D.odskrtni(c.id, Number(r.dataset.i));
+      var i = Number(r.dataset.i);
+      D.odskrtni(c.id, i);
       Z.cvak('guma');
       nakresli();
+      razitko(telo2.children[i]);
     });
   }
 
@@ -11258,9 +12261,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       vloz(el, 'nazev', z.nazev);
       // Kolikátá fáze to je, ukazuje pásek vedle. Popisek nese jméno.
       pis(el, 'faze', velke(D.FAZE[z.faze]));
-      slozeni(p(el, 'pasek'), D.FAZE.map(function (f, i) {
-        return '<i class="' + (i < z.faze ? 'done' : (i === z.faze ? 'now' : '')) + '"></i>';
-      }).join(''));
+      kresliPasek(p(el, 'pasek'), z.faze);
 
       pis(el, 'zaplacenoLbl', 'Zaplaceno ' + cislo(zaplacenoZa(z.id)));
       vloz(el, 'cena', z.cena ? cislo(z.cena) : '');
@@ -11273,7 +12274,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // číslo, které řekne, jestli byla cena spočítaná dobře.
       // U hodinovky je sazba domluvená a nemění se.
       pis(el, 'sazbaLbl', z.cenaTyp === 'pevná' ? 'Skutečná sazba' : 'Sazba');
-      pis(el, 'sazba', z.cenaTyp === 'pevná'
+      // Skutečná sazba klesá s každou zapsanou hodinou, takže se přestaví
+      // jen ta část zápisu, která se opravdu změnila.
+      pisTise(el, 'sazba', z.cenaTyp === 'pevná'
         ? cislo(zd.sazba) + ' Kč/h' + (zd.podSazbou ? ', pod sazbou' : '')
         : cislo(D.db.nastaveni.sazba) + ' Kč/h, hodinově');
 
@@ -11482,10 +12485,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       pis(el, 'mesic', D.MESICE_1[m.getMonth()] +
         (m.getFullYear() === D.dnes().getFullYear() ? '' : ' ' + m.getFullYear()));
-      pis(el, 'hodin', D.hodiny(vse));
-      pis(el, 'fakturace', D.hodiny(placene));
-      pis(el, 'rezie', D.hodiny(vse - placene));
-      pis(el, 'koruny', cislo(placene / 60 * D.db.nastaveni.sazba));
+      // Součty výkazu. Zapsaná hodina zvedne dva ze čtyř, tak dosedne jen
+      // to, co se opravdu změnilo, a zbytek stojí.
+      pisCislo(el, 'hodin', D.hodiny(vse));
+      pisCislo(el, 'fakturace', D.hodiny(placene));
+      pisCislo(el, 'rezie', D.hodiny(vse - placene));
+      pisCislo(el, 'koruny', cislo(placene / 60 * D.db.nastaveni.sazba));
 
       // Zápis. Cíl je předvyplněný, den taky, takže zbývá napsat číslo.
       var c = cilZapisu();
@@ -11503,15 +12508,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         return a.den < b.den ? 1 : -1;
       });
 
-      slozeni(p(el, 'rozpis'), zaznamy.length
-        ? zaznamy.map(function (x) {
-            var z = x.zakazka ? D.zakazka(x.zakazka) : null;
-            var text = D.datumKratce(x.den) + ' ' +
-              (z ? D.jmenoKlienta(z.klient) : velke(x.kategorie));
-            if (z && !x.fakturovatelne) text += ', ' + x.kategorie;
-            return radek(esc(text), D.hodiny(x.minuty));
-          }).join('')
-        : prazdno('Za tenhle měsíc nic',
+      // Výpis dnů. Klíč je záznam sám, takže se zapsaná hodina do výpisu
+      // zasune shora, na své místo podle dne, a zbytek měsíce stojí.
+      seznam(p(el, 'rozpis'), zaznamy.map(function (x) {
+        var z = x.zakazka ? D.zakazka(x.zakazka) : null;
+        var text = D.datumKratce(x.den) + ' ' +
+          (z ? D.jmenoKlienta(z.klient) : velke(x.kategorie));
+        if (z && !x.fakturovatelne) text += ', ' + x.kategorie;
+        return { klic: x.id, kod: radek(esc(text), D.hodiny(x.minuty)) };
+      }), prazdno('Za tenhle měsíc nic',
                   'Hodiny se zapisují nahoře, nejlíp večer toho dne, kdy vznikly.'));
     }
   };
@@ -11578,6 +12583,94 @@ window.Etalon = window.Etalon || {};
     return x;
   }
 
+  /** Číslo se směrem. Nepřepisuje se celé, přestaví se jen ta část zápisu,
+      která se opravdu změnila, a dosedne podle toho, jestli hodnota roste
+      nebo klesá. Číslo, které zůstalo, se nehne. */
+  function pisCislo(el, klic, text) {
+    var x = q(el, klic);
+    if (x) P.zmena(x, text);
+    return x;
+  }
+
+  /** Číslo bez směru, tedy stav, u kterého nahoru a dolů nic neznamená:
+      obrat proti limitu, součet předpovědi, paušál. Změněný kus dosedne
+      shora jako číslice na vodoměru. */
+  function pisTise(el, klic, text) {
+    var x = q(el, klic);
+    if (x) P.cislo(x, text);
+    return x;
+  }
+
+  // ============================================================
+  // POHYB OBRAZOVKY
+  //
+  // Dvě věci, které si CSS samo nespustí: rozjezd hladiny při příchodu
+  // a řádek, který v seznamu opravdu přibyl.
+  // ============================================================
+
+  /** Co se má rozjet, až obrazovka dosedne, ne při každém překreslení.
+      Rám kreslí a příchod obrazovky pouští hned za kreslením, takže se
+      v kresli() o něm ještě neví. Fronta mikroúloh se vyprázdní na konci
+      téhož kroku, tedy už po příchodu a ještě před vykreslením snímku:
+      třída příchodu v tu chvíli na ploše leží a nic mezitím neproblikne. */
+  function priPrichodu(el, co) {
+    if (!window.Promise) return;
+    Promise.resolve().then(function () {
+      var plocha = el.querySelector('.stage') || el;
+      if (plocha.classList.contains('najezd')) co();
+    });
+  }
+
+  /** Postaví prvek na začátek dráhy a hned ho pustí na hodnotu, kterou už
+      má zapsanou. Skok na začátek nesmí být vidět, proto se dělá bez
+      přechodu a s vynuceným přepočtem mezi tím. Dojezd si drží hladina
+      v pohyb.css, tady se nádrž jen vypustí, aby bylo co plnit. */
+  function rozjedZe(x, vlastnost, zacatek) {
+    if (!x || P.bezPohybu()) return;
+    var cil = x.style[vlastnost];
+    if (!cil) return;
+    x.style.transition = 'none';
+    x.style[vlastnost] = zacatek;
+    void x.offsetHeight;
+    x.style.transition = '';
+    x.style[vlastnost] = cil;
+  }
+
+  /** Řádek seznamu na daném místě. Když už tam stojí, vrátí se ten
+      stávající i s obsahem. Seznam se překresluje při každé změně dat
+      a nový uzel by zahodil rozjetý přechod i stisk pod prstem. */
+  function radek(host, i) {
+    var r = host.children[i];
+    if (r) return r;
+    r = document.createElement('div');
+    r.className = 'row';
+    var jmeno = document.createElement('span');
+    jmeno.className = 'k';
+    var hodnota = document.createElement('span');
+    hodnota.className = 'v';
+    r.appendChild(jmeno);
+    r.appendChild(hodnota);
+    host.appendChild(r);
+    return r;
+  }
+
+  /** Zbylé řádky pryč. Mažou se odzadu, aby se pod rukou neposouvaly
+      indexy těch, které zůstávají. */
+  function usekni(host, kolik) {
+    while (host.childElementCount > kolik) {
+      host.removeChild(host.lastElementChild);
+    }
+  }
+
+  /** Nová položka se do seznamu zasune shora. Třídu si nasazuje modul,
+      takže si ji musí i sundat: výplň animace by na řádku zůstala ležet
+      a příští přírůstek by se nespustil. */
+  function zasun(prvek) {
+    if (!prvek || P.bezPohybu()) return;
+    prvek.classList.add('prirustek');
+    setTimeout(function () { prvek.classList.remove('prirustek'); }, 380);
+  }
+
   function kc(n) { return D.cislo(n) + ' Kč'; }
 
   /** Počet česky. Používá se ve zprávě po importu a u splatností. */
@@ -11623,19 +12716,30 @@ window.Etalon = window.Etalon || {};
       hlídají tutéž veličinu, jen jinak přísně. */
   function kresliDPH(el, o) {
     var konec = Math.max(o.ihned, o.limit * 1.05);
+    // Hladina je nádrž, tedy stoupá a nikdy neskáče. Dojezd si drží
+    // pohyb.css, tady se jen zapíše hodnota, a to jen když se změnila.
+    // Při příchodu obrazovky se nádrž nalije od nuly, protože ukazatel se
+    // po zapnutí přístroje rozjede, ne že se objeví plný.
     var hladina = q(el, 'dphHladina');
-    if (hladina) hladina.style.width = (Math.min(1, o.obrat / konec) * 100).toFixed(2) + '%';
+    if (hladina) {
+      hladina.style.width = (Math.min(1, o.obrat / konec) * 100).toFixed(2) + '%';
+      priPrichodu(el, function () { rozjedZe(hladina, 'width', '0%'); });
+    }
+    // Ryska mezní hodnoty dojede jako ručička, s pružinou z pohyb.css.
     var mez = q(el, 'dphMez');
     if (mez) mez.style.transform = 'translateX(' + (o.limit / konec * 100 - 100).toFixed(2) + '%)';
 
     var stav = D.cislo(o.obrat) + ' / ' + D.cislo(o.limit);
     if (o.prekrocenIhned) stav = 'plátcem hned';
     else if (o.prekrocen) stav = 'limit překročen';
-    pis(el, 'dphCislo', stav);
+    pisTise(el, 'dphCislo', stav);
 
     var lampa = q(el, 'dphLampa');
     if (lampa) {
-      lampa.classList.toggle('off', !o.prekrocen);
+      // Kontrolka naběhne a dohasne, ale jen když se stav obrátil. Poplach
+      // je jiný pulz téže kontrolky, ne druhá kontrolka, tak se přepíná
+      // zvlášť a nesmí se rozsvěcet znovu při každém překreslení.
+      P.kontrolka(lampa, o.prekrocen);
       lampa.classList.toggle('poplach', o.prekrocenIhned);
     }
   }
@@ -11658,11 +12762,16 @@ window.Etalon = window.Etalon || {};
     var podil = p.zaplaceno > 0
       ? Math.min(1, o.dan / p.zaplaceno)
       : (o.dan > 0 ? 1 : 0);
+    // Sklenice se nalévá zdola, stejně jako pásek limitu. Při příchodu od
+    // dna, pak už jen tehdy, když se díl státu opravdu změnil.
     var h = q(el, 'danHladina');
-    if (h) h.style.height = (podil * 100).toFixed(1) + '%';
+    if (h) {
+      h.style.height = (podil * 100).toFixed(1) + '%';
+      priPrichodu(el, function () { rozjedZe(h, 'height', '0%'); });
+    }
 
     pis(el, 'danNazev', pausalni ? 'Paušální daň' : 'Rezerva na daně');
-    pis(el, 'dan', kc(o.dan));
+    pisCislo(el, 'dan', kc(o.dan));
     pis(el, 'danRezim', (pausalni ? 'Pevná částka' : n.rezerva + ' % z příjmu') +
       ', provoz ' + kc(o.provoz));
   }
@@ -11682,7 +12791,7 @@ window.Etalon = window.Etalon || {};
     ukaz(el, 'pausalBlok', jeCoRict);
     if (!jeCoRict) return;
 
-    pis(el, 'pausal', mesicne > 0 ? kc(mesicne) + ' měsíčně' : 'žádný');
+    pisTise(el, 'pausal', mesicne > 0 ? kc(mesicne) + ' měsíčně' : 'žádný');
     ukaz(el, 'pausalPece', bez > 0);
     if (bez > 0) {
       pis(el, 'pausalPece', kusu(bez, 'klient', 'klienti', 'klientů') +
@@ -11715,11 +12824,18 @@ window.Etalon = window.Etalon || {};
     if (!radek || !radek.parentNode || !kotva) return;
     var seznam = radek.parentNode;
     radek.classList.toggle('propadla', castka > 0);
+    // Propadnutí je pohyb, ne přeskládání. Řádek se na nové místo zasune
+    // stejně jako každý přírůstek, takže je vidět, kam spadl. Hýbe se jen
+    // tehdy, když se opravdu stěhuje: kresli běží při každé změně dat.
     if (castka > 0) {
-      if (seznam.lastElementChild !== radek) seznam.appendChild(radek);
+      if (seznam.lastElementChild === radek) return;
+      seznam.appendChild(radek);
     } else if (radek.nextElementSibling !== kotva) {
       seznam.insertBefore(radek, kotva);
+    } else {
+      return;
     }
+    zasun(radek);
   }
 
   window.Etalon.obrazovky = window.Etalon.obrazovky || {};
@@ -11741,14 +12857,16 @@ window.Etalon = window.Etalon || {};
       ukaz(el, 'rozpad', !prazdno);
       ukaz(el, 'prazdno', prazdno);
 
-      pis(el, 'zaplaceno', D.cislo(p.zaplaceno));
+      // Čtvery peníze, každé se hýbe samo za sebe. Zaplacená faktura
+      // jedny zvedne a druhé ubere, tak dosedne každé svým směrem.
+      pisCislo(el, 'zaplaceno', D.cislo(p.zaplaceno));
       // Hodiny se zapisují ručně, takže nefakturované je hotové číslo
       // a mezi dvěma zápisy se nemění. Cash proto netiká.
-      pis(el, 'nefakturovano', D.cislo(p.nefakturovano));
-      pis(el, 'poSplatnosti', D.cislo(p.poSplatnosti));
+      pisCislo(el, 'nefakturovano', D.cislo(p.nefakturovano));
+      pisCislo(el, 'poSplatnosti', D.cislo(p.poSplatnosti));
       // Po splatnosti je součástí čekajících peněz. Kdyby se ukázalo
       // obojí v plné výši, stálo by na panelu dvakrát totéž.
-      pis(el, 'ceka', D.cislo(Math.max(0, p.ceka - p.poSplatnosti)));
+      pisCislo(el, 'ceka', D.cislo(Math.max(0, p.ceka - p.poSplatnosti)));
       propadniPoSplatnosti(el, p.poSplatnosti);
 
       kresliDPH(el, o);
@@ -11802,10 +12920,15 @@ window.Etalon = window.Etalon || {};
       // jen hlavní dílky stupnice, stejně jako na skutečné stupnici.
       var mesic = m.mesic.getMonth();
       var popisek = mesic % 3 === 0 ? D.MESICE_3[mesic] : '';
+      // Výška se zapisuje do stávajícího dílu, ne do nového uzlu. Díl pak
+      // dojede přechodem z pohyb.css, a při příchodu obrazovky vyrostou
+      // sloupce ze základny po sobě zleva doprava, protože najezd() pustí
+      // na celou řadu rozjezd. Přestavěná řada by obojí zahodila.
       var vyskaSloupce = nej > 0 ? Math.max(3, Math.round(m.castka / nej * vyska)) : 3;
+      var titulek = m.nazev + ', ' + kc(m.castka);
       sloupec.classList.toggle('hi', D.stejnyMesic(m.mesic, ted));
       sloupec.firstChild.style.height = vyskaSloupce + 'px';
-      sloupec.firstChild.title = m.nazev + ', ' + kc(m.castka);
+      if (sloupec.firstChild.title !== titulek) sloupec.firstChild.title = titulek;
       if (sloupec.lastChild.textContent !== popisek) sloupec.lastChild.textContent = popisek;
     });
   }
@@ -11821,7 +12944,7 @@ window.Etalon = window.Etalon || {};
     var jiste = pred.reduce(function (a, m) { return a + m.jiste; }, 0);
     var vazene = pred.reduce(function (a, m) { return a + m.vazene; }, 0);
 
-    pis(el, 'predpovedSoucet', jiste > 0 ? 'Jisté ' + kc(jiste) : 'nic jistého');
+    pisTise(el, 'predpovedSoucet', jiste > 0 ? 'Jisté ' + kc(jiste) : 'nic jistého');
 
     var prazdno = jiste === 0 && vazene === 0;
     ukaz(el, 'predpovedPrazdno', prazdno);
@@ -11832,34 +12955,50 @@ window.Etalon = window.Etalon || {};
       ? 'Vážené je odhad podle fáze, nesčítá se.'
       : 'Vážená pipeline je zatím prázdná.');
 
-    host.textContent = '';
-    pred.forEach(function (m) {
-      host.appendChild(radekPredpovedi(m));
-    });
+    // Šest měsíců, šest řádků. Seznam se přestavuje po řádcích, protože
+    // nová faktura mění jeden měsíc a zbytek předpovědi má zůstat stát.
+    pred.forEach(function (m, i) { radekPredpovedi(host, i, m); });
+    usekni(host, pred.length);
   }
 
-  function radekPredpovedi(m) {
-    var radek = document.createElement('div');
-    radek.className = 'row';
+  function radekPredpovedi(host, i, m) {
+    var r = radek(host, i);
+    var jmeno = r.firstElementChild;
+    var castka = r.lastElementChild;
+    if (jmeno.textContent !== m.nazev) jmeno.textContent = m.nazev;
 
-    var jmeno = document.createElement('span');
-    jmeno.className = 'k';
-    jmeno.textContent = m.nazev;
-    radek.appendChild(jmeno);
+    var trida = m.jiste > 0 ? 'v' : 'v muted';
+    if (castka.className !== trida) castka.className = trida;
 
-    var castka = document.createElement('span');
-    castka.className = m.jiste > 0 ? 'v' : 'v muted';
-    castka.textContent = m.jiste > 0 ? D.cislo(m.jiste) : 'nic';
+    // Jisté číslo má vlastní obal. Bez něj by se s ním přestavěl i vážený
+    // díl, který visí ve stejné buňce, a zmizel by pokaždé, když se
+    // jistého přidá nebo ubere.
+    //
+    // Když obal chybí, leží v buňce holý text z fragmentu, tedy návrhová
+    // pravda. Ta se musí uklidit celá, jinak by nové číslo stálo vedle
+    // starého a řádek by ukazoval obě.
+    var cislo = castka.firstElementChild;
+    if (!cislo || cislo.tagName !== 'SPAN') {
+      castka.textContent = '';
+      cislo = document.createElement('span');
+      castka.appendChild(cislo);
+    }
+    P.cislo(cislo, m.jiste > 0 ? D.cislo(m.jiste) : 'nic');
+
     // Vážený díl visí pod jistým a je potlačený. Když není, řádek ho
     // nedrží prázdný: nula vážených není údaj.
+    var vazene = castka.querySelector('i.vaz');
     if (m.vazene > 0) {
-      var v = document.createElement('i');
-      v.className = 'vaz';
-      v.textContent = (m.jiste > 0 ? '+ ' : '') + D.cislo(m.vazene) + ' vážené';
-      castka.appendChild(v);
+      if (!vazene) {
+        vazene = document.createElement('i');
+        vazene.className = 'vaz';
+        castka.appendChild(vazene);
+      }
+      var text = (m.jiste > 0 ? '+ ' : '') + D.cislo(m.vazene) + ' vážené';
+      if (vazene.textContent !== text) vazene.textContent = text;
+    } else if (vazene) {
+      castka.removeChild(vazene);
     }
-    radek.appendChild(castka);
-    return radek;
   }
 
   window.Etalon.obrazovky['kasa-rok'] = {
@@ -11891,9 +13030,9 @@ window.Etalon = window.Etalon || {};
       ukaz(el, 'prazdno', prazdno);
 
       kresliSloupce(el, mesice);
-      pis(el, 'prumer', D.cislo(Math.round(soucet / mesice.length)));
-      pis(el, 'nejlepsi', D.cislo(nejlepsi.castka));
-      pis(el, 'zakazka', D.cislo(prumernaZakazka()));
+      pisCislo(el, 'prumer', D.cislo(Math.round(soucet / mesice.length)));
+      pisCislo(el, 'nejlepsi', D.cislo(nejlepsi.castka));
+      pisCislo(el, 'zakazka', D.cislo(prumernaZakazka()));
       // Který měsíc to byl, se do třetiny šířky panelu nevejde. Popisek
       // proto zůstává krátký a jméno měsíce nese název prvku.
       var popis = q(el, 'nejlepsiPopis');
@@ -12037,26 +13176,34 @@ window.Etalon = window.Etalon || {};
         castka: soucet
       }]);
     }
-    host.textContent = '';
-    ukazat.forEach(function (x) {
-      var radek = document.createElement('div');
-      radek.className = 'row';
-      var jmeno = document.createElement('span');
-      jmeno.className = 'k';
-      jmeno.textContent = x.nazev;
-      if (x.pod) {
-        var pod = document.createElement('span');
-        pod.className = 'muted';
-        pod.textContent = x.pod;
-        jmeno.appendChild(pod);
+    // Rozpis se přestavuje po řádcích. Přestavěný seznam by při každé
+    // změně dat zahodil stisk pod prstem i rozjeté číslo, a rozpis se
+    // překresluje i tehdy, když se změnila jenom jedna položka.
+    ukazat.forEach(function (x, i) {
+      var r = radek(host, i);
+      var jmeno = r.firstElementChild;
+      var hodnota = r.lastElementChild;
+
+      // Popis je uvnitř jména, ne vedle: je to jeho upřesnění, ne druhá
+      // hodnota řádku. Buňka se skládá jen tehdy, když se opravdu změnila.
+      var pod = x.pod || '';
+      var obsah = x.nazev + '\n' + pod;
+      if (jmeno.dataset.slozeno !== obsah) {
+        jmeno.dataset.slozeno = obsah;
+        jmeno.textContent = x.nazev;
+        if (pod) {
+          var doplnek = document.createElement('span');
+          doplnek.className = 'muted';
+          doplnek.textContent = pod;
+          jmeno.appendChild(doplnek);
+        }
       }
-      var hodnota = document.createElement('span');
-      hodnota.className = 'v';
-      hodnota.textContent = x.text !== undefined ? x.text : D.cislo(x.castka);
-      radek.appendChild(jmeno);
-      radek.appendChild(hodnota);
-      host.appendChild(radek);
+
+      // Hodnota je buď částka, nebo hotový zápis, třeba číslo faktury.
+      // Obojí dosedne stejně: přestaví se jen ta část, která se změnila.
+      P.cislo(hodnota, x.text !== undefined ? x.text : D.cislo(x.castka));
     });
+    usekni(host, ukazat.length);
   }
 
   /** Řetězec české QR platby, standard SPD 1.0. Zpráva jde bez
@@ -12089,6 +13236,15 @@ window.Etalon = window.Etalon || {};
     QR.kresli(host, spd(castka, zprava));
   }
 
+  /** Částka je hlavní číslo podkladu, tak jede odometrem: po vystavení
+      i po zaplacení se počítadlo protočí na novou hodnotu a západka
+      dosedne. Klapky se sem nehodí, ty patří pokladně a ta je jedna.
+      Když není co fakturovat, počítadlo se vyprázdní, ne schová: schová
+      se celý podklad a na jeho místě stojí věta. */
+  function hlavniCastka(el, text) {
+    P.odometr(q(el, 'castka'), text);
+  }
+
   window.Etalon.obrazovky.faktura = {
 
     sestav: function (el) {
@@ -12107,7 +13263,7 @@ window.Etalon = window.Etalon || {};
       ukaz(el, 'telo', !!k);
       if (!k) {
         pis(el, 'klient', 'Nic k fakturaci');
-        pis(el, 'castka', '');
+        hlavniCastka(el, '');
         pis(el, 'pod', 'Žádná zakázka');
         pis(el, 'splatnost', '');
         kresliRozpis(el, []);
@@ -12122,7 +13278,7 @@ window.Etalon = window.Etalon || {};
 
       if (k.castka > 0) {
         // Podklad. Je co vystavit, tlačítko to udělá.
-        pis(el, 'castka', D.cislo(k.castka));
+        hlavniCastka(el, D.cislo(k.castka));
         pis(el, 'pod', 'Zakázka ' + z.cislo + ', ' +
           (z.cenaTyp === 'hodinová' ? 'hodinová sazba' : 'pevná cena'));
         kresliRozpis(el, z.cenaTyp === 'hodinová'
@@ -12134,7 +13290,7 @@ window.Etalon = window.Etalon || {};
         // Vystaveno. Faktura leží u klienta, QR je to, co se mu pošle.
         var p = k.otevrena;
         var poSplatnosti = D.zDne(p.splatnost) < D.dnes();
-        pis(el, 'castka', D.cislo(p.castka));
+        hlavniCastka(el, D.cislo(p.castka));
         pis(el, 'pod', 'Faktura ' + p.cislo + (poSplatnosti ? ', po splatnosti' : ', čeká'));
         kresliRozpis(el, rozpisZPlatby(p));
         pis(el, 'splatnost', 'Splatnost ' + D.datum(p.splatnost) + ', ' + D.zbyva(p.splatnost));
@@ -12142,7 +13298,7 @@ window.Etalon = window.Etalon || {};
         pis(el, 'akce', 'Zaplaceno');
       } else {
         // Rozdělaná práce. Hodnota už je, faktura ještě ne.
-        pis(el, 'castka', D.cislo(k.rozpracovano));
+        hlavniCastka(el, D.cislo(k.rozpracovano));
         pis(el, 'pod', 'Zakázka ' + z.cislo + ', ' + D.FAZE[z.faze]);
         kresliRozpis(el, z.cenaTyp === 'hodinová'
           ? rozpisZHodin(z) : rozpisZFaze(z, k.rozpracovano));
@@ -12397,7 +13553,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     odeber: function (el, hotovo) {
       if (el && el.parentNode) el.parentNode.removeChild(el);
       if (hotovo) hotovo();
-    }
+    },
+    zmena: function (el, t) { if (el) el.textContent = t; },
+    lamely: function () {},
+    tikni: function () {},
+    bezPohybu: function () { return true; }
   };
   var Z = window.Etalon.zvuk || { cvak: function () {} };
 
@@ -12431,6 +13591,80 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     el.innerHTML = kod;
     el.dataset.slozeno = kod;
     return el;
+  }
+
+  /** Počet, který se nepřepisuje celý. Přestaví se jen ta číslice, která se
+      opravdu změnila, a dosedne podle směru: v Inboxu ubývá zdola, protože
+      se zápis vytáhl ze štosu, a přibývá seshora, jak na něj padá další. */
+  function pisPocet(el, klic, text) {
+    var x = p(el, klic);
+    if (x) P.zmena(x, text);
+    return x;
+  }
+
+  // ============================================================
+  // POHYB OBRAZOVKY
+  //
+  // Dvě věci, které si CSS samo nespustí: příchod plochy po řádcích a
+  // řádek, který v seznamu opravdu přibyl.
+  // ============================================================
+
+  /** Co se má rozjet, až obrazovka dosedne, ne při každém překreslení.
+      Rám kreslí a příchod obrazovky pouští hned za kreslením, takže se
+      v kresli() o něm ještě neví. Fronta mikroúloh doběhne na konci téhož
+      kroku, tedy už po příchodu a ještě před vykreslením snímku: třída
+      příchodu v tu chvíli na ploše leží a nic mezitím neproblikne. */
+  function priPrichodu(el, co) {
+    if (!window.Promise) return;
+    Promise.resolve().then(function () {
+      var plocha = el.querySelector('.stage') || el;
+      if (plocha.classList.contains('najezd')) co();
+    });
+  }
+
+  /** Nová položka se do seznamu zasune shora. Třídu si nasazuje modul,
+      takže si ji musí i sundat: výplň animace by na řádku zůstala ležet
+      a příští přírůstek by se nespustil. */
+  function zasun(radek) {
+    if (!radek || P.bezPohybu()) return;
+    radek.classList.add('prirustek');
+    setTimeout(function () { radek.classList.remove('prirustek'); }, 380);
+  }
+
+  // Kolik řádků smí přibýt po jednom. Když se vymění celý seznam, není to
+  // přírůstek, ale jiný obsah, a ten přijede jako deska, viz najezd().
+  var PRIRUSTKU = 3;
+
+  /** Seznam, který ví, co v něm přibylo. Skládá se jedním zápisem, protože
+      přepisovat DOM po řádcích při každé změně dat by zahodilo stisk pod
+      prstem, ale k zápisu si drží klíče řádků: nový zápis se pak do Inboxu
+      zasune a zbytek stojí. */
+  function seznam(host, radky, prazdneKod) {
+    if (!host) return;
+    var kod = radky.map(function (r) { return r.kod; }).join('') || prazdneKod || '';
+    if (host.dataset.slozeno === kod) return;
+
+    // Poprvé se nic nezasouvá. V ploše do té chvíle leží obsah z fragmentu,
+    // tedy návrhová pravda, a ta se vyměňuje celá.
+    var prvni = host.dataset.klice === undefined;
+    var stare = host.dataset.klice ? host.dataset.klice.split('\n') : [];
+    var nove = radky.map(function (r) { return r.klic; });
+
+    host.innerHTML = kod;
+    host.dataset.slozeno = kod;
+    host.dataset.klice = nove.join('\n');
+    if (prvni || P.bezPohybu()) return;
+
+    var pribylo = [];
+    var zustalo = 0;
+    nove.forEach(function (klic, i) {
+      if (stare.indexOf(klic) < 0) pribylo.push(i);
+      else zustalo++;
+    });
+    if (!pribylo.length || pribylo.length > PRIRUSTKU) return;
+    // Vyměnily se všechny řádky, tedy je to jiný obsah, ne přírůstek.
+    if (!zustalo && stare.length) return;
+    pribylo.forEach(function (i) { zasun(host.children[i]); });
   }
 
   /** Zápisy píše člověk a přepis diktuje mikrofon, takže se do značek
@@ -12518,7 +13752,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** Ovladač jednoho přepisu. start() nasadí rozpoznávání, stop(hotovo)
       si vyžádá výsledek. Výsledek chodí zpětným voláním, protože poslední
       věta dojde až po puštění, a průběžná slova chodí do prubezne(),
-      aby bylo vidět, že přístroj slyší. */
+      aby bylo vidět, že přístroj slyší.
+
+      Druhý argument prubezne() říká, jestli se právě uzavřela věta. Je to
+      rozdíl mezi domněnkou a hotovým slovem, a obrazovka na něm staví
+      pohyb: rozepsaná slova se jen píšou, potvrzená dosednou. */
   function prepis(prubezne) {
     var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
     var rec = null;
@@ -12555,13 +13793,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       rec.onresult = function (e) {
         var rozepsane = '';
+        var dosedlo = false;
         for (var i = e.resultIndex; i < e.results.length; i++) {
           var r = e.results[i];
-          if (r.isFinal) text += r[0].transcript;
+          if (r.isFinal) { text += r[0].transcript; dosedlo = true; }
           else rozepsane += r[0].transcript;
         }
         if (!prubezne) return;
-        try { prubezne((text + ' ' + rozepsane).trim()); } catch (x) {}
+        try { prubezne((text + ' ' + rozepsane).trim(), dosedlo); } catch (x) {}
       };
 
       // Chyba se nehlásí. Nahrávka je uložená tak jako tak a hláška
@@ -12631,8 +13870,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return !!(med && med.classList.contains('nahrava'));
   }
 
-  function ukazSlova(el, slova) {
-    pis(el, 'slova', slova || '');
+  /** Slova, jak je přepis chytá. Rozepsaná věta se jen píše, protože
+      přístroj zatím jen hádá, co slyší, a rozepsaná slova chodí několikrát
+      za vteřinu: hýbat s nimi by bylo blikání, ne mechanika. Potvrzená věta
+      dosedne shora, stejně jako číslice na vodoměru. Pohyb tak nese
+      sdělení, že přístroj rozuměl, ne že se něco přepsalo. */
+  function ukazSlova(el, slova, dosedlo) {
+    var x = pis(el, 'slova', slova || '');
+    if (x && dosedlo) P.tikni(x);
   }
 
   function zacniPrepis(el) {
@@ -12641,7 +13886,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // povolení mikrofonu je přesně ta věc, kterou si osobní nástroj
     // nesmí vzít sám.
     if (D.db.nastaveni.mikrofon !== true) return;
-    var sluzba = prepis(function (slova) { ukazSlova(el, slova); });
+    var sluzba = prepis(function (slova, dosedlo) { ukazSlova(el, slova, dosedlo); });
     nahravka.sluzba = sluzba;
     nahravka.prepisuje = sluzba.start();
   }
@@ -12821,17 +14066,45 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
-  function potvrdVse() {
+  // Rozestup, se kterým odcházejí řádky při hromadném zařazení, a strop
+  // na počet kroků. Čtyři kroky po 32 ms a k tomu 0.3 s odchodu je 0.43 s,
+  // tedy pod stropem doktríny i pro plný Inbox. Bez stropu by dvacátý
+  // řádek odjížděl ještě za vteřinu.
+  var SMET_KROK = 32;
+  var SMET_STROP = 4;
+
+  /** Smete seznam ze stolu. Řádky odcházejí po sobě, ne naráz, jako když
+      ruka srovná štos a odsune ho stranou. Data se zapíšou až potom:
+      kdyby se zapsala dřív, překreslení by řádky zahodilo dřív, než by se
+      stačily hnout. */
+  function smet(el, hotovo) {
+    var host = p(el, 'seznam');
+    var radky = host ? [].slice.call(host.children) : [];
+    if (!radky.length || P.bezPohybu()) { hotovo(); return; }
+    var zbyva = radky.length;
+    radky.forEach(function (r, i) {
+      setTimeout(function () {
+        P.odeber(r, function () {
+          zbyva--;
+          if (!zbyva) hotovo();
+        });
+      }, Math.min(i, SMET_STROP) * SMET_KROK);
+    });
+  }
+
+  function potvrdVse(el) {
     var ceka = D.nezarazene();
     if (!ceka.length) { rekni('Inbox je prázdný'); return; }
     var slepych = ceka.filter(function (w) { return !w.navrh; }).length;
-    var n = D.zaradVse();
     Z.cvak('cedule');
-    // Zápis bez návrhu se zařadí bez zakázky. Není to chyba, ale appka
-    // to musí říct, jinak by tvrdila, že roztřídila i to, co netušila.
-    rekni(slepych
-      ? 'Zařazeno ' + n + ', z toho ' + slepych + ' bez zakázky'
-      : 'Zařazeno ' + kusy(n, 'zápis', 'zápisy', 'zápisů'));
+    smet(el, function () {
+      var n = D.zaradVse();
+      // Zápis bez návrhu se zařadí bez zakázky. Není to chyba, ale appka
+      // to musí říct, jinak by tvrdila, že roztřídila i to, co netušila.
+      rekni(slepych
+        ? 'Zařazeno ' + n + ', z toho ' + slepych + ' bez zakázky'
+        : 'Zařazeno ' + kusy(n, 'zápis', 'zápisy', 'zápisů'));
+    });
   }
 
   function psatRukou() {
@@ -12851,8 +14124,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function kresliOtevreny(el) {
     var a = A();
     var w = a && a.arg ? zapisPodle(a.arg) : null;
-    ukaz(el, 'otevreny', !!w);
+    var blok = ukaz(el, 'otevreny', !!w);
+    // Otevřený zápis je jiný kus papíru, ne přepsaný řádek: když se vymění,
+    // dosedne po řádcích. Při stejném zápisu se nehne, jinak by se text
+    // sesypával při každé změně dat, tedy jednou za vteřinu.
+    var jiny = blok && blok.dataset.zapis !== (w ? w.id : '');
+    if (blok) blok.dataset.zapis = w ? w.id : '';
     if (!w) return;
+    if (jiny) P.lamely(blok);
     pis(el, 'otevrenyText', w.prepis || w.text);
     var z = w.vazba ? D.zakazka(w.vazba) : null;
     var kde = z ? 'Zařazeno k ' + stitek(z)
@@ -12867,7 +14146,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (!b) return;
         var akce = b.dataset.akce;
         if (akce === 'zarad') { zarad(b); return; }
-        if (akce === 'potvrdit') { potvrdVse(); return; }
+        if (akce === 'potvrdit') { potvrdVse(el); return; }
         if (akce === 'rucne') psatRukou();
       });
     },
@@ -12875,10 +14154,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     kresli: function (el) {
       var ceka = D.nezarazene().slice().sort(function (a, b) { return b.cas - a.cas; });
 
-      pis(el, 'pocet', String(ceka.length));
-      slozeni(p(el, 'seznam'), ceka.length
-        ? ceka.map(polozkaZapisu).join('')
-        : prazdno('Je uklizeno', 'Podrž medailon a namluv, co se nesmí ztratit.'));
+      pisPocet(el, 'pocet', String(ceka.length));
+      seznam(p(el, 'seznam'), ceka.map(function (w) {
+        return { klic: w.id, kod: polozkaZapisu(w) };
+      }), prazdno('Je uklizeno', 'Podrž medailon a namluv, co se nesmí ztratit.'));
+
+      // Štos dosedne po řádcích, ale jen při vstupu na obrazovku. Při
+      // aktualizaci se hýbe to, co se změnilo, ne celý Inbox.
+      priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
 
       // Potvrdit vše nemá co potvrzovat, když je Inbox prázdný.
       // Psaní rukou zůstává, to je jediná cesta, jak sem něco dostat
@@ -13034,7 +14317,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       });
     },
 
-    kresli: kresliHledani
+    /** Nálezy se při psaní překreslují po každém znaku, takže se hýbat
+        nesmí: rozsypat je při každém písmenu by nebylo hledání, ale
+        blikání. Po skupinách dosednou jen při vstupu na obrazovku, tedy
+        když deska přijede a kartotéka na ni spadne. */
+    kresli: function (el) {
+      kresliHledani(el);
+      priPrichodu(el, function () { P.lamely(p(el, 'nalezy')); });
+    }
   };
 
   // Přepis je služba, ne obrazovka: sahá na něj i nastavení, až se bude
@@ -13093,7 +14383,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   // Pohyb a zvuk jsou volitelné vrstvy. V sestavení jsou vždycky, ale
   // obrazovka se o ně nesmí opřít: bez nich má stav naskočit, ne zmizet.
-  var P = window.Etalon.pohyb || { zamitni: function () {}, najezd: function () {} };
+  // Náhrady proto končí ve stejném stavu jako pohyb, jen okamžitě.
+  var P = window.Etalon.pohyb || {
+    odometr: function (el, t) { if (el) el.textContent = t; },
+    cislo: function (el, t) { if (el) el.textContent = t; },
+    zmena: function (el, t) { if (el) el.textContent = t; },
+    kontrolka: function (el, sviti) { if (el) el.classList.toggle('off', !sviti); },
+    zamackni: function () {},
+    zamitni: function () {},
+    najezd: function () {},
+    lamely: function () {},
+    bezPohybu: function () { return true; }
+  };
   var Z = window.Etalon.zvuk || { cvak: function () {} };
 
   // Rám se skládá až za moduly, takže se hledá při každém použití.
@@ -13119,6 +14420,143 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     el.innerHTML = kod;
     el.dataset.slozeno = kod;
     return el;
+  }
+
+  /** Číslo se směrem. Nepřepisuje se celé, přestaví se jen ta část zápisu,
+      která se opravdu změnila, a dosedne podle toho, jestli hodnota roste
+      nebo klesá. Číslo, které zůstalo, se nehne. */
+  function pisCislo(el, klic, text) {
+    var x = p(el, klic);
+    if (x) P.zmena(x, text);
+    return x;
+  }
+
+  /** Číslo bez směru, tedy stav, u kterého nahoru a dolů nic neznamená:
+      počet zakázek, úspěšnost, vzorek. Změněná číslice dosedne shora jako
+      na vodoměru. */
+  function pisTise(el, klic, text) {
+    var x = p(el, klic);
+    if (x) P.cislo(x, text);
+    return x;
+  }
+
+  // ============================================================
+  // POHYB SEZNAMU
+  //
+  // Tři věci, které si CSS samo nespustí: příchod plochy po řádcích,
+  // řádek, který opravdu přibyl, a řádek, který se v pořadí přesunul.
+  //
+  // Přesun je tady důležitější než jinde v appce. Posun nabídky i
+  // odškrtnutí slibu mění pořadí seznamu, takže by řádek bez pohybu
+  // z jednoho místa zmizel a na druhém se objevil, což ruka nepřečte.
+  // Řádek proto po přepsání seznamu odjede na svoje staré místo bez
+  // přechodu a odtud dojede tam, kam patří: geometrie v klidu zůstává
+  // beze změny, pohyb je jen v transformu.
+  // ============================================================
+
+  var PRESUN = 300;   // dojezd řádku na nové místo, pod stropem 0.45 s
+
+  /** Co se má rozjet, až obrazovka dosedne, ne při každém překreslení.
+      Rám kreslí a příchod obrazovky pouští hned za kreslením, takže se
+      v kresli() o něm ještě neví. Fronta mikroúloh doběhne na konci téhož
+      kroku, tedy už po příchodu a ještě před vykreslením snímku. */
+  function priPrichodu(el, co) {
+    if (!window.Promise) return;
+    Promise.resolve().then(function () {
+      var plocha = el.querySelector('.stage') || el;
+      if (plocha.classList.contains('najezd')) co();
+    });
+  }
+
+  /** Nová položka se do seznamu zasune shora. Třídu si nasazuje modul,
+      takže si ji musí i sundat: výplň animace by na řádku zůstala ležet
+      a příští přírůstek by se nespustil. */
+  function zasun(radek) {
+    if (!radek || P.bezPohybu()) return;
+    radek.classList.add('prirustek');
+    setTimeout(function () { radek.classList.remove('prirustek'); }, 380);
+  }
+
+  /** Odškrtnutí. Rámeček se zaplní a cvakne, jako razítko. Nasazuje se až
+      na nově složený řádek: ten, na který se ťuklo, v tu chvíli už není
+      v dokumentu. */
+  function razitko(radek) {
+    if (!radek || P.bezPohybu()) return;
+    radek.classList.add('prave');
+    setTimeout(function () { radek.classList.remove('prave'); }, 320);
+  }
+
+  /** Kde který řádek stál, než se seznam přepsal. Měří se jen svislá
+      poloha, seznam se hýbe po jedné ose. */
+  function polohy(host) {
+    var klice = host.dataset.klice ? host.dataset.klice.split('\n') : [];
+    var mapa = {};
+    if (klice.length !== host.childElementCount) return mapa;
+    [].forEach.call(host.children, function (r, i) {
+      mapa[klice[i]] = r.getBoundingClientRect().top;
+    });
+    return mapa;
+  }
+
+  /** Řádek dojede z místa, kde stál, na to, kde stojí teď. Skok zpátky
+      se dělá bez přechodu a s vynuceným přepočtem, jinak by se s dojezdem
+      slil a nebylo by vidět nic. */
+  function dojedNaMisto(radek, odkud) {
+    var d = odkud - radek.getBoundingClientRect().top;
+    if (Math.abs(d) < 1) return;
+    radek.style.transition = 'none';
+    radek.style.transform = 'translate3d(0,' + d + 'px,0)';
+    void radek.offsetHeight;
+    radek.style.transition = 'transform ' + PRESUN + 'ms var(--ease)';
+    radek.style.transform = '';
+    setTimeout(function () { radek.style.transition = ''; }, PRESUN + 40);
+  }
+
+  // Kolik řádků smí přibýt po jednom. Když se vymění celý seznam, není to
+  // přírůstek, ale jiný obsah, a ten přijede jako deska, viz najezd().
+  var PRIRUSTKU = 3;
+
+  /** Seznam, který ví, co v něm přibylo a co se v něm přesunulo. Skládá se
+      jedním zápisem, protože přepisovat DOM po řádcích při každé změně dat
+      by zahodilo stisk pod prstem, ale k zápisu si drží klíče řádků. Bez
+      nich je přepsaný seznam jen jiný obrázek a nedá se poznat, jestli
+      řádek přibyl, zmizel, nebo se jen posunul. */
+  function seznam(host, radky, prazdneKod) {
+    if (!host) return;
+    var kod = radky.map(function (r) { return r.kod; }).join('') || prazdneKod || '';
+    if (host.dataset.slozeno === kod) return;
+
+    // Poprvé se nic nezasouvá ani nepřesouvá. V ploše do té chvíle leží
+    // obsah z fragmentu, tedy návrhová pravda, a ta se vyměňuje celá.
+    var prvni = host.dataset.klice === undefined;
+    var stare = host.dataset.klice ? host.dataset.klice.split('\n') : [];
+    var kde = (prvni || P.bezPohybu()) ? {} : polohy(host);
+    var nove = radky.map(function (r) { return r.klic; });
+
+    host.innerHTML = kod;
+    host.dataset.slozeno = kod;
+    host.dataset.klice = nove.join('\n');
+    if (prvni || P.bezPohybu()) return;
+
+    var pribylo = [];
+    var zustalo = 0;
+    nove.forEach(function (klic, i) {
+      if (stare.indexOf(klic) < 0) { pribylo.push(i); return; }
+      zustalo++;
+      if (kde[klic] !== undefined) dojedNaMisto(host.children[i], kde[klic]);
+    });
+    if (!pribylo.length || pribylo.length > PRIRUSTKU) return;
+    // Vyměnily se všechny řádky, tedy je to jiný obsah, ne přírůstek.
+    if (!zustalo && stare.length) return;
+    pribylo.forEach(function (i) { zasun(host.children[i]); });
+  }
+
+  /** Řádek, který appka potvrdila sama. Projede jím totéž ztmavnutí, jaké
+      by pod ním nechal prst, aby bylo vidět, kterého se úkon týkal. */
+  function potvrdRadek(el, klic, id) {
+    var host = p(el, klic);
+    if (!host) return;
+    P.zamackni(host.querySelector('[data-id="' + id + '"]'));
   }
 
   /** Jména klientů a texty slibů píše uživatel, takže se do značek
@@ -13542,13 +14980,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     kresli: function (el) {
       var karty = poradiKaret();
       var pece = pecePodleKlienta();
-      pis(el, 'pocet', String(karty.length));
-      slozeni(p(el, 'seznam'), karty.map(function (x) {
-        return karta(x, pece[x.k.id]);
-      }).join('') || prazdno(
+      pisCislo(el, 'pocet', String(karty.length));
+      // Kartotéka se řadí podle chladu, takže se pořadí mění samo od sebe,
+      // jak dny běží. Karta proto na nové místo dojede, nepřeskočí: je to
+      // krabice s kartami, a v té se karta přendá rukou.
+      seznam(p(el, 'seznam'), karty.map(function (x) {
+        return { klic: x.k.id, kod: karta(x, pece[x.k.id]) };
+      }), prazdno(
         'Zatím tu není žádný klient',
         'Karta vznikne sama, když založíš zakázku. Přidat se dá i tady, ' +
         'třeba když je zatím jen o čem mluvit.'));
+
+      // Karty dosednou po sobě jen při vstupu na obrazovku. Při aktualizaci
+      // se hýbe ta, které se úkon týkal, ne celá krabice.
+      priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
   };
 
@@ -13578,28 +15023,33 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // jednoho řádku, aby karta zůstala kartou a ne výpisem.
   var ZAKAZEK_STROP = 5;
 
-  function seznamZakazek(k) {
+  /** Zakázky klienta jako řádky s klíčem. Klíč nese i souhrnný řádek na
+      konci, aby se při zapsané zakázce nepohnul jako přírůstek: přibyla
+      zakázka nad ním, ne on. */
+  function radkyZakazek(k) {
     var jeho = zakazkyKlienta(k.id).slice().sort(function (a, b) {
       return b.cislo.localeCompare(a.cislo);
     });
-    if (!jeho.length) {
-      return prazdno('Zatím žádná zakázka',
-        'Klienta už znám, práce ještě ne. Nová zakázka se zakládá v sekci Jobs.');
-    }
-    var kod = jeho.slice(0, ZAKAZEK_STROP).map(function (z) {
+    var out = jeho.slice(0, ZAKAZEK_STROP).map(function (z) {
       // U hodinovky a u čerstvé poptávky cena ještě není. Místo nuly,
       // která by vypadala jako práce zadarmo, stojí fáze.
       var hodnota = z.cena
         ? '<span class="tab">' + cislo(z.cena) + '</span>'
         : '<span class="muted">' + esc(D.FAZE[z.faze]) + '</span>';
-      return radek(esc(z.cislo + ' ' + z.nazev), hodnota,
-                   ' data-go="zakazka" data-id="' + esc(z.id) + '"');
-    }).join('');
+      return {
+        klic: z.id,
+        kod: radek(esc(z.cislo + ' ' + z.nazev), hodnota,
+                   ' data-go="zakazka" data-id="' + esc(z.id) + '"')
+      };
+    });
     if (jeho.length > ZAKAZEK_STROP) {
-      kod += radek('<span class="muted">a další</span>',
-                   '<span class="muted">' + (jeho.length - ZAKAZEK_STROP) + '</span>');
+      out.push({
+        klic: 'dalsi',
+        kod: radek('<span class="muted">a další</span>',
+                   '<span class="muted">' + (jeho.length - ZAKAZEK_STROP) + '</span>')
+      });
     }
-    return kod;
+    return out;
   }
 
   /** Kontakt. Bez adresy nemá odkaz kam vést, tak se z něj stane pozvánka
@@ -13666,16 +15116,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       }
       pis(el, 'kontakt', velke(D.predDny(t.dnu)));
 
+      // Utraceno roste, tak se přestaví jen ta část zápisu, která se
+      // změnila, a dosedne zespodu: kolo se otočilo nahoru. Počet zakázek
+      // a hodin je stav, u něj nahoru a dolů nic neznamená.
       var utracenoText = cislo(utraceno);
       var cifer = utracenoText.replace(/[^0-9]/g, '').length;
-      var pole = pis(el, 'utratil', utracenoText);
+      var pole = pisCislo(el, 'utratil', utracenoText);
       if (pole) pole.classList.toggle('uzke', cifer >= 7);
-      pis(el, 'zakazek', String(zakazkyKlienta(k.id).length));
-      pis(el, 'hodin', D.hodiny(minutyKlienta(k.id)));
+      pisTise(el, 'zakazek', String(zakazkyKlienta(k.id).length));
+      pisTise(el, 'hodin', D.hodiny(minutyKlienta(k.id)));
 
       pis(el, 'krok', dalsiKrok(k));
-      slozeni(p(el, 'zakazky'), seznamZakazek(k));
+      seznam(p(el, 'zakazky'), radkyZakazek(k),
+        prazdno('Zatím žádná zakázka',
+          'Klienta už znám, práce ještě ne. Nová zakázka se zakládá v sekci Jobs.'));
       kresliKontakt(el, k);
+
+      priPrichodu(el, function () { P.lamely(p(el, 'zakazky')); });
     }
   };
 
@@ -13812,13 +15269,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Pásek vzorku. Pět políček, jedno na každou odpověď, kterou váha
       potřebuje. Plná políčka jsou to, co už mám. Čísla stojí vedle něj,
-      protože délka sloupce nesmí nést údaj sama. */
-  function pasekVzorku(v) {
-    var kod = '';
-    for (var i = 0; i < VZOREK_DOST; i++) {
-      kod += '<i' + (i < v.pocet ? ' class="done"' : '') + '></i>';
+      protože délka sloupce nesmí nést údaj sama.
+
+      Políčka se kreslí jednou a mění se jim jen výplň. Přestavěný pásek
+      by se nemohl plnit: nové políčko by vzniklo rovnou plné a odpověď,
+      kvůli které se sem člověk dívá, by proběhla beze slova. Takhle se
+      komora zaplní přechodem z pohyb.css, jako když se nádrž plní po
+      komorách, a při vstupu na obrazovku je rozjede najezd(). */
+  function kresliPasek(host, v) {
+    if (!host) return;
+    if (host.childElementCount !== VZOREK_DOST) {
+      var kod = '';
+      for (var i = 0; i < VZOREK_DOST; i++) kod += '<i></i>';
+      host.innerHTML = kod;
     }
-    return kod;
+    [].forEach.call(host.children, function (c, i) {
+      c.classList.toggle('done', i < v.pocet);
+    });
   }
 
   /** Věta pod páskem. Říká, čí číslo Runway právě používá, a proč se
@@ -13838,10 +15305,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function kresliVzorek(el) {
     var v = vzorek();
-    pis(el, 'vzorek', v.vlastni ? String(v.pocet) : v.pocet + ' z ' + VZOREK_DOST);
+    pisTise(el, 'vzorek', v.vlastni ? String(v.pocet) : v.pocet + ' z ' + VZOREK_DOST);
     pis(el, 'proc', popisVzorku(v));
 
-    var pasek = slozeni(p(el, 'pasek'), pasekVzorku(v));
+    var pasek = p(el, 'pasek');
+    kresliPasek(pasek, v);
     if (!pasek) return;
     var popis = 'Vzorek pro Runway, ' + v.pocet + ' z ' + VZOREK_DOST +
       ' odpovězených nabídek' + (v.vlastni ? ', váha je vlastní' : ', váha je cizí odhad');
@@ -13946,29 +15414,38 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // Nad deset milionů se číslo do šířky panelu nevejde. Zmenší se
         // počítadlo, ne panel.
         host.classList.toggle('uzke', soucet.replace(/[^0-9]/g, '').length >= 8);
-        if (host.textContent !== soucet) host.textContent = soucet;
+        // Hlavní číslo obrazovky, tak jede odometrem: kola se protočí
+        // zprava doleva a západka dosedne, až doběhne to poslední.
+        P.odometr(host, soucet);
       }
 
       // Kontrolka drží ticho, ne počet nabídek. Když nemlčí nikdo, zhasne
-      // a řádek to napíše, protože jas nesmí nést údaj sám.
+      // a řádek to napíše, protože jas nesmí nést údaj sám. Vlákno má
+      // hmotu, takže naběhne a dohasne: hlídá si to kontrolka() sama,
+      // jinak by dohasínala při každém překreslení.
       var lampa = p(el, 'lampa');
-      if (lampa) {
-        lampa.classList.toggle('off', mlcici === 0);
-        lampa.classList.toggle('poplach', nejdele >= TICHO_POPLACH);
-      }
+      P.kontrolka(lampa, mlcici > 0);
+      if (lampa) lampa.classList.toggle('poplach', nejdele >= TICHO_POPLACH);
       pis(el, 'ticho', mlcici
         ? mlcici + ' mlčí ' + D.dnu(nejdele)
         : (ceka ? 'lhůta běží' : 'nikdo nemlčí'));
 
-      slozeni(p(el, 'seznam'), poradi.map(polozkaNabidky).join('') || prazdno(
+      // Posun stavu mění pořadí seznamu, protože nahoře leží to, co mlčí
+      // nejdéle. Řádek proto na nové místo dojede, nepřeskočí: jinak by
+      // odpovězená nabídka z jednoho místa zmizela a na druhém se objevila.
+      seznam(p(el, 'seznam'), poradi.map(function (x) {
+        return { klic: x.n.id, kod: polozkaNabidky(x) };
+      }), prazdno(
         'Žádná nabídka',
         'Zapiš tu, kterou jsi poslal, ať víš, jak dlouho leží bez odpovědi.'));
 
       var u = uspesnost();
       var duvod = nejcastejsiDuvod();
-      pis(el, 'uspesnost', u.rozhodnuto ? u.podil + ' %' : 'nic');
+      pisTise(el, 'uspesnost', u.rozhodnuto ? u.podil + ' %' : 'nic');
       pis(el, 'duvod', duvod.duvod ? velke(duvod.duvod) : 'nic');
       kresliVzorek(el);
+
+      priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
   };
 
@@ -15138,9 +16615,14 @@ window.Etalon = window.Etalon || {};
   var D = window.Etalon.data;
 
   // Pohyb je volitelná vrstva, plochý režim ji smí celou vypnout.
-  // Když chybí, počítadlo jen zapíše text a obrazovka stojí dál.
+  // Když chybí, počítadlo jen zapíše text a obrazovka stojí dál. Náhrady
+  // proto končí ve stejném stavu jako pohyb, jen okamžitě.
   var P = window.Etalon.pohyb || {
-    odometr: function (el, text) { if (el) el.textContent = text; }
+    odometr: function (el, text) { if (el) el.textContent = text; },
+    cislo: function (el, text) { if (el) el.textContent = text; },
+    zmena: function (el, text) { if (el) el.textContent = text; },
+    kontrolka: function (el, sviti) { if (el) el.classList.toggle('off', !sviti); },
+    bezPohybu: function () { return true; }
   };
 
   // Výška plochy pro sloupce a odsazení základny od dna grafu. Obojí
@@ -15175,13 +16657,94 @@ window.Etalon = window.Etalon || {};
     return x;
   }
 
-  /** Zapíše obsah, jen když se opravdu změnil. Přepis naslepo by shodil
-      stisk pod prstem a rozjel nájezd řádků znovu. */
-  function slozeni(x, kod) {
-    if (!x || x.dataset.slozeno === kod) return x;
-    x.innerHTML = kod;
-    x.dataset.slozeno = kod;
+  /** Číslo se nepřepisuje, ale přestaví: dosedne jen ta část zápisu,
+      která se opravdu změnila, a podle toho, jestli hodnota roste nebo
+      klesá. Číslo, které zůstalo, se nehne, a to je tady důležitější než
+      pohyb sám: kresli běží při každé změně dat. */
+  function pisCislo(el, klic, text) {
+    var x = q(el, klic);
+    if (x) P.zmena(x, text);
     return x;
+  }
+
+  // ============================================================
+  // POHYB OBRAZOVKY
+  //
+  // Dvě věci, které CSS samo nespustí: rozjezd ukazatele při příchodu
+  // a přírůstek v seznamu, který se skládá jedním zápisem.
+  // ============================================================
+
+  /** Co se má rozjet, až obrazovka dosedne, ne při každém překreslení.
+      Rám kreslí a příchod obrazovky pouští hned za kreslením, takže se
+      v kresli() o něm ještě neví. Fronta mikroúloh se vyprázdní na konci
+      téhož kroku, tedy už po příchodu a ještě před vykreslením snímku:
+      třída příchodu v tu chvíli na ploše leží a nic mezitím neproblikne. */
+  function priPrichodu(el, co) {
+    if (!window.Promise) return;
+    Promise.resolve().then(function () {
+      var plocha = el.querySelector('.stage') || el;
+      if (plocha.classList.contains('najezd')) co();
+    });
+  }
+
+  /** Postaví prvek na začátek dráhy a hned ho pustí na hodnotu, kterou už
+      má zapsanou. Skok na začátek nesmí být vidět, proto se dělá bez
+      přechodu a s vynuceným přepočtem mezi tím. Dojezd si drží styl
+      prvku, tady se ukazatel jen vrátí na začátek dráhy. */
+  function rozjedZe(x, vlastnost, zacatek) {
+    if (!x || P.bezPohybu()) return;
+    var cil = x.style[vlastnost];
+    if (!cil) return;
+    x.style.transition = 'none';
+    x.style[vlastnost] = zacatek;
+    void x.offsetHeight;
+    x.style.transition = '';
+    x.style[vlastnost] = cil;
+  }
+
+  // Kolik řádků smí přibýt po jednom. Když se seznam vymění celý, není to
+  // přírůstek, ale jiný obsah, a ten přijíždí jako deska, viz najezd().
+  var PRIRUSTKU = 3;
+
+  /** Seznam, který ví, co v něm přibylo. Skládá se pořád jedním zápisem,
+      protože přepis naslepo by shodil stisk pod prstem, ale k zápisu si
+      drží klíče řádků. Co v seznamu od minule není, se do něj zasune;
+      co v něm bylo, stojí. */
+  function seznam(host, radky) {
+    if (!host) return;
+    var kod = radky.map(function (r) { return r.kod; }).join('');
+    if (host.dataset.slozeno === kod) return;
+
+    // Poprvé se nic nezasouvá. V ploše do té chvíle leží obsah z fragmentu,
+    // tedy návrhová pravda, a ta se vyměňuje celá.
+    var prvni = host.dataset.klice === undefined;
+    var stare = host.dataset.klice ? host.dataset.klice.split('\n') : [];
+    var nove = radky.map(function (r) { return r.klic; });
+
+    host.innerHTML = kod;
+    host.dataset.slozeno = kod;
+    host.dataset.klice = nove.join('\n');
+    if (prvni || P.bezPohybu()) return;
+
+    var pribylo = [];
+    var zustalo = 0;
+    nove.forEach(function (klic, i) {
+      if (stare.indexOf(klic) < 0) pribylo.push(i);
+      else zustalo++;
+    });
+    if (!pribylo.length || pribylo.length > PRIRUSTKU) return;
+    // Vyměnily se všechny řádky, tedy je to jiný obsah, ne přírůstek.
+    if (!zustalo && stare.length) return;
+    pribylo.forEach(function (i) { zasun(host.children[i]); });
+  }
+
+  /** Nová položka se do seznamu zasune shora. Třídu si nasazuje modul,
+      takže si ji taky musí sundat, jinak by na řádku zůstala ležet
+      výplň animace a příští přírůstek by se nespustil. */
+  function zasun(radek) {
+    if (!radek || P.bezPohybu()) return;
+    radek.classList.add('prirustek');
+    setTimeout(function () { radek.classList.remove('prirustek'); }, 380);
   }
 
   /** Jména zakázek a klientů píše uživatel, do značek se nesmí dostat
@@ -15243,9 +16806,11 @@ window.Etalon = window.Etalon || {};
     var jiste = cislo(v.jisteCelkem);
     var vazene = cislo(v.vazeneCelkem);
     var odtok = cislo(v.odtok.celkem);
-    pis(el, 'jiste', jiste);
-    pis(el, 'vazene', vazene);
-    pis(el, 'odtok', odtok);
+    // Tři čísla, která se hýbou samostatně. Zaplacená faktura zvedne jisté
+    // a pipeline ubere, takže každé z nich dosedne svým směrem.
+    pisCislo(el, 'jiste', jiste);
+    pisCislo(el, 'vazene', vazene);
+    pisCislo(el, 'odtok', odtok);
 
     // Tři čísla v šířce panelu. Nad milion se zmenší tisk, ne panel.
     var staty = q(el, 'staty');
@@ -15287,6 +16852,10 @@ window.Etalon = window.Etalon || {};
 
   function kresliSloupce(el, v, pod) {
     var host = q(el, 'sloupce');
+    // Sloupce se nepřestavují zápisem, ale po dílech. Výška dílu se pak
+    // mění přechodem z pohyb.css, tedy hladina stoupá a neskáče, a při
+    // příchodu obrazovky sloupce vyrostou ze základny, protože najezd()
+    // pustí rozjezd na celou řadu.
     if (!host) return;
     var odtok = v.odtok.celkem;
     // Stupnice jde po nejvyšší hodnotu, kterou má graf ukázat. Odtok je
@@ -15331,10 +16900,16 @@ window.Etalon = window.Etalon || {};
 
     // Linka odtoku. Měří se od základny stupnice, ne od dna grafu, pod
     // kterým leží ještě popisky měsíců.
+    //
+    // Je to ryska mezní hodnoty na stupnici, tedy totéž, co dělá rys
+    // u budíku: při příchodu vyjede od základny na svou hodnotu a pak už
+    // se hýbe, jen když se odtok opravdu změní. Dojezd si drží fragment,
+    // tady se ryska jen postaví na začátek dráhy.
     var linka = q(el, 'linka');
     if (linka) {
       var vyska = ZAKLAD + Math.min(VYSKA, Math.round(odtok / nej * VYSKA));
       linka.style.bottom = vyska + 'px';
+      priPrichodu(el, function () { rozjedZe(linka, 'bottom', ZAKLAD + 'px'); });
     }
 
     var popis = 'Dvanáct měsíců dopředu, příjem proti odtoku ' + kc(odtok) +
@@ -15371,8 +16946,9 @@ window.Etalon = window.Etalon || {};
     }
 
     pis(el, 'dira', text);
-    var lampa = q(el, 'lampa');
-    if (lampa) lampa.classList.toggle('off', !hori);
+    // Kontrolka nemá skákat: vlákno naběhne a dohasne, a jen tehdy, když
+    // se stav opravdu obrátil. Hlídá si to kontrolka() sama.
+    P.kontrolka(q(el, 'lampa'), hori);
   }
 
   // ============================================================
@@ -15428,9 +17004,16 @@ window.Etalon = window.Etalon || {};
     pis(el, 'pocet', kusy(polozky.length, 'položka', 'položky', 'položek'));
     ukaz(el, 'prazdno', polozky.length === 0);
 
-    var kod = polozky.slice(0, STROP).map(polozka).join('');
-    if (polozky.length > STROP) kod += zbytek(polozky.slice(STROP));
-    slozeni(q(el, 'pipeline'), kod);
+    // Klíč je druh a id, ne pořadí. Podle něj se pozná, co v seznamu
+    // opravdu přibylo: zaplacená faktura zmizí a položky se posunou, ale
+    // zasunout se má jen ta jedna, která je nová.
+    var radky = polozky.slice(0, STROP).map(function (x) {
+      return { klic: x.druh + ':' + x.id, kod: polozka(x) };
+    });
+    if (polozky.length > STROP) {
+      radky.push({ klic: 'zbytek', kod: zbytek(polozky.slice(STROP)) });
+    }
+    seznam(q(el, 'pipeline'), radky);
   }
 
   /** Odkud je váha. Když je vlastní, řekne se z čeho, když není, řekne
@@ -17796,6 +19379,14 @@ window.Etalon = window.Etalon || {};
     odometr: function (el, t) { if (el) el.textContent = t; },
     klapky: function (el, t) { if (el) el.textContent = t; },
     rucicka: function () {}, hleda: function () {}, najezd: function () {},
+    lamely: function () {},
+    // Přepnutí obrazovky je jediná náhrada, která musí něco udělat.
+    // Odchod staré karty je tady zároveň jediné místo, kde se sundává
+    // třída on, takže bez něj by stará obrazovka zůstala ležet přes tu
+    // novou a appka by se po prvním kliknutí zasekla.
+    prechod: function (stary, novy) {
+      if (stary && stary !== novy) stary.classList.remove('on', 'zpet', 'odchazi', 'odchazi-zpet');
+    },
     zamitni: function () {}, pridej: function () {}, odeber: function (el, h) {
       if (el && el.parentNode) el.parentNode.removeChild(el);
       if (h) h();
@@ -17871,13 +19462,235 @@ window.Etalon = window.Etalon || {};
         dock.innerHTML = novy;
         dock.dataset.hotovo = novy;
         navazMedailon(dock.querySelector('[data-medailon]'));
+        // Nová lišta má nový medailon, tedy i nový prstenec, a ten by
+        // stál na nule, i když je kotouč zrovna otočený na nabídku.
+        usadPrstenec(dock.querySelector('.medallion .ring'));
       }
     });
   }
 
   // ============================================================
-  // PŘEPÍNÁNÍ OBRAZOVEK
+  // PŘEPNUTÍ SLOTU
+  //
+  // Lišta se nepřebarvuje, dosedá. Pod každým slotem stojí kolík
+  // (.slot::after v etalon.css), který je mimo dosednutý slot stažený
+  // na nulu. Aktivní slot dosedne, kolík zapadne do dírky a o vlásek
+  // přejede, protože ho vede pružina. Předchozí slot se přitom zvedne,
+  // tedy jeho kolík se vytáhne. Je to klávesa přehrávače: stisk jedné
+  // vyhodí tu předchozí.
+  //
+  // Celé se to odehraje na přicházející liště, ne na odcházející.
+  // Lišta je v appce jedna a nikdy se nemění, jenom má každá obrazovka
+  // vlastní kopii, a tahle funkce ten rozdíl zametá: nová kopie se
+  // nejdřív posadí do polohy, ve které lišta stála na předchozí
+  // obrazovce, a teprve pak se ta poloha přepne. Odcházející kopie se
+  // nechá být, protože na ní by se přepnutí ani ukázat nedalo, tu
+  // pohyb.css na okamžik schová a schovaný prvek žádný přechod nejede.
+  //
+  // Když se slot nemění, protože detail patří pod tentýž modul, nesahá
+  // se na lištu vůbec. Jinak by kolík mezi zakázkou a seznamem zakázek
+  // problikl, a nic v téhle appce neproblikává.
   // ============================================================
+
+  function slotDocku(pohled) {
+    var dock = pohled ? pohled.querySelector('.dock') : null;
+    return dock ? (dock.dataset.slot || '') : '';
+  }
+
+  function nastavSlot(slot, dole) {
+    slot.classList.toggle('on', dole);
+    if (dole) slot.setAttribute('aria-current', 'page');
+    else slot.removeAttribute('aria-current');
+  }
+
+  function slotyPrepni(novy, stary) {
+    var kamN = slotDocku(novy);
+    var kamS = slotDocku(stary);
+    if (kamN === kamS) return;
+    var dock = novy.querySelector('.dock');
+    if (!dock) return;
+
+    var dolu = null;
+    var nahoru = null;
+    dock.querySelectorAll('.slot').forEach(function (s) {
+      if (s.dataset.go === kamN) dolu = s;
+      else if (s.dataset.go === kamS) nahoru = s;
+      else nastavSlot(s, false);
+    });
+
+    // Výchozí poloha, tedy ta z předchozí obrazovky, se musí nasadit bez
+    // přechodu. Sundání a nasazení třídy v jednom kroku by přechod jen
+    // otočilo v půlce, jenže půlka je tady nula, takže by kolík dojel
+    // z jedničky do jedničky a nikdo by nic neviděl. Doba se proto na
+    // okamžik zkrátí na nulu. Zapisuje se na slot, protože vlastní
+    // proměnná se dědí i do kolíku, a ten je pseudoprvek, na který se
+    // ze skriptu jinak sáhnout nedá.
+    [dolu, nahoru].forEach(function (s) {
+      if (!s) return;
+      s.style.setProperty('--t-navrat', '0s');
+      s.classList.toggle('on', s === nahoru);
+    });
+    void dock.offsetWidth;   // lišta teď opravdu stojí tak, jak stála
+
+    [dolu, nahoru].forEach(function (s) {
+      if (!s) return;
+      s.style.removeProperty('--t-navrat');
+      nastavSlot(s, s === dolu);
+    });
+  }
+
+  // ============================================================
+  // MEDAILON, VROUBKOVANÝ PRSTENEC
+  //
+  // Nabídka se neotevírá prolnutím, otevírá se otočením: kotouč se
+  // dotočí, o vroubek přejede a dosedne zpátky. Zavření ho otočí
+  // opačně. To je ta setrvačnost, protože kotouč má hmotu a nezastaví
+  // se přesně tam, kde ho ruka pustí.
+  //
+  // Úhel se sčítá a na nulu se nevrací, stejně jako u ručičky: skutečná
+  // osička se nikdy netočí zpátky přes celý rozsah. Prstenců je v appce
+  // tolik co obrazovek, ale je to jeden a týž přístroj, takže se otáčejí
+  // všechny naráz a přepnutí obrazovky kotouč neprozradí.
+  //
+  // Volá se až tehdy, když přicházející obrazovka stojí v kresbě, a
+  // výchozí úhel se na prstenec zapíše ještě jednou natvrdo. Do té doby
+  // je totiž ten prstenec schovaný a schovanému prvku není odkud vyjet:
+  // rovnou by stál v cíli. Je to stejný důvod, proč se stejně dělá
+  // kolík v liště.
+  //
+  // Oba vypínače pohybu srazí dobu přechodu na nulu samy, takže prstenec
+  // skončí ve stejné poloze, jen okamžitě.
+  // ============================================================
+
+  var DIAL_ZUB = 26;   // stupňů, asi čtyři vroubky, aby byl pohyb vidět
+  var dialUhel = 0;
+
+  /** Postaví prstenec do polohy, ve které kotouč právě stojí, bez pohybu. */
+  function usadPrstenec(r) {
+    if (!r) return;
+    r.style.transition = 'none';
+    r.style.transform = 'rotate(' + dialUhel + 'deg)';
+  }
+
+  function otocPrstenec(smer) {
+    var prstence = document.querySelectorAll('.medallion .ring');
+    if (!prstence.length) return;
+    prstence.forEach(function (r) { usadPrstenec(r); });
+    void prstence[0].offsetWidth;   // kotouč teď opravdu stojí, kde stál
+    dialUhel += smer * DIAL_ZUB;
+    prstence.forEach(function (r) {
+      r.style.transition = 'transform var(--t-navrat, 0.24s) var(--spring, ease-out)';
+      r.style.transform = 'rotate(' + dialUhel + 'deg)';
+    });
+  }
+
+  /** Cuknutí medailonem. Doraz, na který otáčení narazí. */
+  function cukni() {
+    var m = pohledy[aktualni] && pohledy[aktualni].querySelector('.dock .medallion');
+    if (!m) return;
+    m.classList.remove('cuk');
+    void m.offsetWidth;
+    m.classList.add('cuk');
+    clearTimeout(m.__cuk);
+    m.__cuk = setTimeout(function () { m.classList.remove('cuk'); }, 320);
+  }
+
+  // ============================================================
+  // HRANY PLOCHY
+  //
+  // Obsah, který pokračuje, se nesmí useknout a nesmí ho přikrýt pruh:
+  // pruh by na desce byl cizí předmět. Papír zajíždí pod hranu okénka,
+  // takže u kraje ztrácí sytost přesně tolik, kolik ho už není vidět.
+  // Kreslí se maskou samotné plochy, takže do rozvržení nic nepřibývá
+  // a v klidu, kdy se plocha nedá rolovat, tam maska vůbec není.
+  //
+  // Hloubka hrany se počítá z odrolování a zaokrouhluje na osminy, aby
+  // se maska nepřepisovala každý snímek. Uprostřed dlouhého seznamu
+  // jsou obě hrany plné a nepíše se nic.
+  //
+  // Není to animace, je to poloha papíru, takže to zůstává i ve snížení
+  // pohybu a v plochém režimu: bez toho se ztratí sdělení, že obsah
+  // pokračuje, a jiný kanál pro něj v appce není.
+  // ============================================================
+
+  var HRANA = 20;       // bodů, na kterých obsah zajíždí pod hranu
+  var HRANA_DILKU = 8;  // na kolik dílků se hloubka zaokrouhlí
+
+  function dilek(v) {
+    v = v < 0 ? 0 : (v > 1 ? 1 : v);
+    return Math.round(v * HRANA_DILKU) / HRANA_DILKU;
+  }
+
+  function hrany(stage) {
+    if (!stage) return;
+    var lze = stage.scrollHeight - stage.clientHeight;
+    // Dva body jsou zaokrouhlení rozvržení, ne obsah, který pokračuje.
+    var shora = lze > 2 ? dilek(stage.scrollTop / HRANA) : 0;
+    var zdola = lze > 2 ? dilek((lze - stage.scrollTop) / HRANA) : 0;
+    var stav = shora + ':' + zdola;
+    if (stage.dataset.hrany === stav) return;
+    stage.dataset.hrany = stav;
+    var maska = (shora || zdola)
+      ? 'linear-gradient(to bottom, rgba(0,0,0,' + (1 - shora) + ') 0, #000 ' + HRANA +
+        'px, #000 calc(100% - ' + HRANA + 'px), rgba(0,0,0,' + (1 - zdola) + ') 100%)'
+      : '';
+    stage.style.webkitMaskImage = maska;
+    stage.style.maskImage = maska;
+  }
+
+  function hranyPohledu(pohled) {
+    if (pohled) pohled.querySelectorAll('.stage').forEach(hrany);
+  }
+
+  // Rolování se nebublá, tak se chytá při sestupu, jedním posluchačem na
+  // celý dokument. Přepočet čeká na snímek, aby prst, který jede po
+  // seznamu, nepřepisoval masku vícekrát, než se stihne vykreslit.
+  var cekaHrana = false;
+
+  document.addEventListener('scroll', function (e) {
+    var el = e.target;
+    if (!el || !el.classList || !el.classList.contains('stage')) return;
+    if (cekaHrana) return;
+    cekaHrana = true;
+    requestAnimationFrame(function () { cekaHrana = false; hrany(el); });
+  }, true);
+
+  // Otočení telefonu a vyjetá klávesnice mění výšku plochy, tedy i to,
+  // kolik obsahu pod hranou zůstalo.
+  window.addEventListener('resize', function () {
+    if (aktualni) hranyPohledu(pohledy[aktualni]);
+  });
+
+  // ============================================================
+  // PŘEPÍNÁNÍ OBRAZOVEK
+  //
+  // Karta se vysouvá ze slotu nahoru, když jdu dovnitř, a zajíždí
+  // zpátky dolů, když se vracím. Směr nese hloubka, ne to, čím se
+  // navigovalo: ťuknutí do lišty ze zakázky je návrat do přízemí,
+  // i když se na tlačítko zpět nešáhlo.
+  //
+  // Přízemí je panel, nabídka a moduly, do kterých vede lišta. Patro
+  // nad nimi je detail, formulář a všechno, co se otevře z řádku.
+  // ============================================================
+
+  function jeModul(jmeno) {
+    return MODULY().some(function (m) { return m.kam === jmeno; });
+  }
+
+  function hloubka(jmeno) {
+    if (!jmeno) return 0;
+    if (jmeno === 'panel' || jmeno === 'nabidka') return 0;
+    return jeModul(jmeno) ? 0 : 1;
+  }
+
+  // Obsah, který dorazí, když karta ještě jede ze slotu. Nejčastěji je
+  // to dorovnání z úložiště pár desítek milisekund po startu. Lamely se
+  // v tom okně přehrají znovu, už na nový obsah, ale jen jednou: seznam,
+  // který se přestaví pod rukama, poskočit nesmí, a překreslení jich
+  // přijde při každé změně dat spousta.
+  var VSTUP_OKNO = 520;   // stejná rezerva, jakou má příchod v pohyb.js
+  var vstupKdy = 0;
+  var vstupDorovnano = true;
 
   function jdi(jmeno, id, zpet) {
     var cil = pohledy[jmeno];
@@ -17891,20 +19704,39 @@ window.Etalon = window.Etalon || {};
     if (jmeno === aktualni && id === arg) return;
     arg = (id === undefined || id === null) ? null : id;
 
+    var stary = aktualni ? pohledy[aktualni] : null;
+    var dozadu = !!zpet || hloubka(jmeno) < hloubka(aktualni);
+
+    // Kotouč se otočí na nabídku a zpátky. Sedí to i na cestu, která
+    // nevede přes medailon, protože nabídka je poloha přístroje, ne to,
+    // čím se do ní ťuklo.
+    var kotouc = 0;
     if (aktualni) {
-      var jeModul = MODULY().some(function (m) { return m.kam === aktualni; });
-      if (jeModul && aktualni !== jmeno) predchoziModul = aktualni;
-      pohledy[aktualni].classList.remove('on', 'zpet');
+      if (jeModul(aktualni) && aktualni !== jmeno) predchoziModul = aktualni;
       if (!zpet) historie.push({ v: aktualni, a: arg });
+      if (jmeno === 'nabidka' && aktualni !== 'nabidka') kotouc = 1;
+      else if (aktualni === 'nabidka' && jmeno !== 'nabidka') kotouc = -1;
     }
+    // Karta, která se vrací dřív, než dojel její odchod, nesmí zůstat
+    // hluchá: odcházející pohled nebere dotek, aby ťuknutí do půlky
+    // přechodu spadlo na tu novou obrazovku.
+    cil.classList.remove('odchazi', 'odchazi-zpet');
     cil.classList.add('on');
-    if (zpet) cil.classList.add('zpet');
+    cil.classList.toggle('zpet', dozadu);
+    if (kotouc) otocPrstenec(kotouc);
     cil.querySelectorAll('.stage').forEach(function (s) { s.scrollTop = 0; });
     aktualni = jmeno;
 
+    vstupKdy = Date.now();
+    vstupDorovnano = false;
     vykresli(jmeno);
     slotyKresli();
-    P.najezd(cil);
+    // Odchod staré karty, příchod nové a rozjezd obsahu po lamelách.
+    // Třídu on sundává z odcházejícího pohledu tahle funkce, ne kód nad
+    // ní: kdyby zmizel dřív, neměl by odchod co animovat.
+    P.prechod(stary, cil, dozadu);
+    slotyPrepni(cil, stary);
+    hranyPohledu(cil);
 
     try { location.hash = jmeno + (arg ? ':' + arg : ''); } catch (e) {}
     document.title = 'Etalon, ' + (cil.dataset.nazev || jmeno);
@@ -17939,21 +19771,55 @@ window.Etalon = window.Etalon || {};
     if (!aktualni) return;
     vykresli(aktualni);
     slotyKresli();
+    var pohled = pohledy[aktualni];
+    if (!vstupDorovnano && Date.now() - vstupKdy < VSTUP_OKNO) {
+      vstupDorovnano = true;
+      P.najezd(pohled);
+    }
+    // Obsahu přibylo nebo ubylo, takže se změnilo i to, kolik ho zůstalo
+    // pod hranou.
+    hranyPohledu(pohled);
   }
 
   // ============================================================
   // HLÁŠKA
+  //
+  // Štítek, který přístroj vyplázne zpod lišty a po chvíli zatáhne
+  // zpátky stejnou dráhou. Nezhasíná na místě: zhasnutí na místě je
+  // prolnutí a to v appce nic nedělá. Klíčové snímky jsou v pohyb.css,
+  // odsud se jen nasazují a hlavně sundávají, protože odchod má výplň
+  // both a bez úklidu by štítek zůstal viset zaparkovaný pod lištou.
   // ============================================================
 
   var hlaska = document.getElementById('hlaska');
   var casovacHlasky = null;
+  var casovacUklidu = null;
+  var HLASKA_STOJI = 1900;
+  var HLASKA_ZPET = 240;   // 0.2 s zatažení v pohyb.css a rezerva
+
+  function schovejHlasku() {
+    hlaska.classList.remove('on');
+    hlaska.classList.add('pryc');
+    clearTimeout(casovacUklidu);
+    casovacUklidu = setTimeout(function () { hlaska.classList.remove('pryc'); }, HLASKA_ZPET);
+  }
 
   function rekni(text) {
     if (!hlaska) return;
-    hlaska.textContent = text;
-    hlaska.classList.add('on');
     clearTimeout(casovacHlasky);
-    casovacHlasky = setTimeout(function () { hlaska.classList.remove('on'); }, 1900);
+    clearTimeout(casovacUklidu);
+    // Štítek, který je zrovna venku, se kvůli další větě nezatahuje.
+    // Vyjede znovu, protože je to pořád jeden a týž štítek, jen se
+    // přesadil. Zatáhnout ho a hned zase vysunout by byl blik.
+    var venku = hlaska.classList.contains('on');
+    hlaska.classList.remove('pryc');
+    hlaska.textContent = text;
+    if (venku) {
+      hlaska.classList.remove('on');
+      void hlaska.offsetWidth;   // bez přepočtu by se příchod nespustil znovu
+    }
+    hlaska.classList.add('on');
+    casovacHlasky = setTimeout(schovejHlasku, HLASKA_STOJI);
   }
 
   // ============================================================
@@ -17980,7 +19846,14 @@ window.Etalon = window.Etalon || {};
       '</div>';
     plocha.classList.add('on');
     Z.cvak('mechanika');
-    return plocha.querySelector('.telo');
+    // Deska vyjíždí zespodu (pohyb.css) a obsah na ní dosedá po lamelách,
+    // jako když se na vytahovaný tácek sesypou papíry. Jeden kus se po
+    // sobě skládat nedá, takže u něj příchod nasadí až ten, kdo desku
+    // naplní: u výběru je to teprve seznam řádků.
+    var telo = plocha.querySelector('.telo');
+    if (telo.children.length > 1) P.lamely(telo);
+    hrany(plocha.querySelector('.stage'));
+    return telo;
   }
 
   /** Jeden řádek textu. Nejčastější případ, tak má vlastní zkratku. */
@@ -18013,6 +19886,10 @@ window.Etalon = window.Etalon || {};
       return '<div class="row" data-i="' + i + '"><span class="k">' + p.nadpis + '</span>' +
         (p.pod ? '<span class="v muted">' + p.pod + '</span>' : '') + '</div>';
     }).join('') || '<div class="txt muted mt2">Není z čeho vybrat.</div>';
+    // Řádky se do seznamu sypou po sobě, ne najednou. Deska si příchod
+    // sama nenasadila, protože nese jediný kus, takže je to tady.
+    P.lamely(seznam);
+    hrany(plocha.querySelector('.stage'));
     seznam.addEventListener('click', function (e) {
       var r = e.target.closest('[data-i]');
       if (!r) return;
@@ -18026,6 +19903,11 @@ window.Etalon = window.Etalon || {};
   // MEDAILON
   // Stisk nabídka, podržení zápis, otočení skok mezi moduly,
   // dvojité ťuknutí přepne mezi posledními dvěma moduly.
+  //
+  // Podržení neskáče, roste. Medailon se po celou dobu prahu zamačkává
+  // (třída drzi v pohyb.css, doba --t-drzeni sedí na těch 420 ms níž),
+  // takže je vidět, jak se zápis plní, a kdo pustí dřív, ví, že ho
+  // nespustil. Když se práh naplní, západka cvakne přes klidovou polohu.
   // ============================================================
 
   var nahravani = null;
@@ -18045,14 +19927,28 @@ window.Etalon = window.Etalon || {};
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     }
 
+    /** Zamáčknutí pod prstem. Cvakne jen tehdy, když se práh naplnil,
+        protože západka, která nepřeskočila, nemá co cvaknout. */
+    function pust(naplnilo) {
+      m.classList.remove('drzi');
+      if (!naplnilo) return;
+      m.classList.remove('cvaklo');
+      void m.offsetWidth;
+      m.classList.add('cvaklo');
+      clearTimeout(m.__cvak);
+      m.__cvak = setTimeout(function () { m.classList.remove('cvaklo'); }, 240);
+    }
+
     m.addEventListener('pointerdown', function (e) {
       drzeno = false;
       var s = stred();
       uhelOd = Math.atan2(e.clientY - s.y, e.clientX - s.x);
       otoceno = 0;
       clearTimeout(casovac);
+      m.classList.add('drzi');
       casovac = setTimeout(function () {
         drzeno = true;
+        pust(true);
         Z.cvak('medailon');
         spustZapis();
       }, 420);
@@ -18071,6 +19967,9 @@ window.Etalon = window.Etalon || {};
       // Po zubech. Jeden zub je pětina otáčky, tedy skok o modul dál.
       if (Math.abs(otoceno) >= Math.PI * 0.4) {
         clearTimeout(casovac);
+        // Ruka se rozjela po kruhu, takže tohle není držení. Zamáčknutí
+        // padá, jinak by se medailon při otáčení pořád scvrkával.
+        pust(false);
         skoc(otoceno > 0 ? 1 : -1);
         otoceno = 0;
       }
@@ -18079,6 +19978,7 @@ window.Etalon = window.Etalon || {};
     function konec() {
       clearTimeout(casovac);
       uhelOd = null;
+      pust(false);
       if (drzeno) { drzeno = false; ukonciZapis(); return true; }
       return false;
     }
@@ -18111,8 +20011,13 @@ window.Etalon = window.Etalon || {};
     if (!zapnute.length) return;
     var i = zapnute.indexOf(aktualni);
     if (i < 0) i = 0;
+    var kam = (i + smer + zapnute.length) % zapnute.length;
     Z.cvak('tik');
-    jdi(zapnute[(i + smer + zapnute.length) % zapnute.length]);
+    jdi(zapnute[kam]);
+    // Kotouč přeskočil přes konec seznamu zpátky na začátek. Je to
+    // jediná hrana, kterou otáčení má, tak o ní medailon dá vědět
+    // cuknutím, jako když páčka projede přes doraz.
+    if ((smer > 0 && kam < i) || (smer < 0 && kam > i)) cukni();
   }
 
   // ============================================================
@@ -18454,11 +20359,25 @@ window.Etalon = window.Etalon || {};
 
   var zamek = document.getElementById('zamek');
 
+  /** Krytka se neodbarvuje na místě, odklápí se nahoru a teprve pak
+      zmizí ze scény. Skrytí je display, to se animovat nedá, takže se
+      odklopení odjezdí napřed a třída padá až po něm. Oba vypínače
+      pohybu srazí přechod na nulu, takže v nich zámek zmizí rovnou. */
   function odemkni() {
     if (!zamek) return;
-    zamek.classList.remove('on');
     Z.cvak('mechanika');
     P.povolNaklon();
+    zamek.style.transition =
+      'opacity var(--t-prichod, 0.34s) var(--ease), transform var(--t-prichod, 0.34s) var(--ease)';
+    zamek.style.opacity = '0';
+    zamek.style.transform = 'translate3d(0, -18px, 0)';
+    clearTimeout(zamek.__pryc);
+    zamek.__pryc = setTimeout(function () {
+      zamek.classList.remove('on');
+      zamek.style.transition = '';
+      zamek.style.opacity = '';
+      zamek.style.transform = '';
+    }, P.bezPohybu() ? 0 : 360);
   }
   if (zamek) zamek.addEventListener('click', odemkni);
 
@@ -18501,6 +20420,12 @@ window.Etalon = window.Etalon || {};
     jdi(prvni ? 'uvod' : (pohledy[zacatek[0]] ? zacatek[0] : 'panel'), zacatek[1]);
 
     if (start) {
+      // Zákryt se nerozpouští na místě, zvedne se jako clona. Průhlednost
+      // k tomu patří, protože pod ní je tentýž panel, ale samotné
+      // odbarvení by bylo prolnutí a to tady nic nedělá.
+      start.style.transition =
+        'opacity 0.36s var(--ease), transform 0.36s var(--ease)';
+      start.style.transform = 'translate3d(0, -12px, 0)';
       start.classList.add('pryc');
       setTimeout(function () { if (start.parentNode) start.remove(); }, 400);
     }

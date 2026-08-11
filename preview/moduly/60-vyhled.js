@@ -21,9 +21,14 @@ window.Etalon = window.Etalon || {};
   var D = window.Etalon.data;
 
   // Pohyb je volitelná vrstva, plochý režim ji smí celou vypnout.
-  // Když chybí, počítadlo jen zapíše text a obrazovka stojí dál.
+  // Když chybí, počítadlo jen zapíše text a obrazovka stojí dál. Náhrady
+  // proto končí ve stejném stavu jako pohyb, jen okamžitě.
   var P = window.Etalon.pohyb || {
-    odometr: function (el, text) { if (el) el.textContent = text; }
+    odometr: function (el, text) { if (el) el.textContent = text; },
+    cislo: function (el, text) { if (el) el.textContent = text; },
+    zmena: function (el, text) { if (el) el.textContent = text; },
+    kontrolka: function (el, sviti) { if (el) el.classList.toggle('off', !sviti); },
+    bezPohybu: function () { return true; }
   };
 
   // Výška plochy pro sloupce a odsazení základny od dna grafu. Obojí
@@ -58,13 +63,94 @@ window.Etalon = window.Etalon || {};
     return x;
   }
 
-  /** Zapíše obsah, jen když se opravdu změnil. Přepis naslepo by shodil
-      stisk pod prstem a rozjel nájezd řádků znovu. */
-  function slozeni(x, kod) {
-    if (!x || x.dataset.slozeno === kod) return x;
-    x.innerHTML = kod;
-    x.dataset.slozeno = kod;
+  /** Číslo se nepřepisuje, ale přestaví: dosedne jen ta část zápisu,
+      která se opravdu změnila, a podle toho, jestli hodnota roste nebo
+      klesá. Číslo, které zůstalo, se nehne, a to je tady důležitější než
+      pohyb sám: kresli běží při každé změně dat. */
+  function pisCislo(el, klic, text) {
+    var x = q(el, klic);
+    if (x) P.zmena(x, text);
     return x;
+  }
+
+  // ============================================================
+  // POHYB OBRAZOVKY
+  //
+  // Dvě věci, které CSS samo nespustí: rozjezd ukazatele při příchodu
+  // a přírůstek v seznamu, který se skládá jedním zápisem.
+  // ============================================================
+
+  /** Co se má rozjet, až obrazovka dosedne, ne při každém překreslení.
+      Rám kreslí a příchod obrazovky pouští hned za kreslením, takže se
+      v kresli() o něm ještě neví. Fronta mikroúloh se vyprázdní na konci
+      téhož kroku, tedy už po příchodu a ještě před vykreslením snímku:
+      třída příchodu v tu chvíli na ploše leží a nic mezitím neproblikne. */
+  function priPrichodu(el, co) {
+    if (!window.Promise) return;
+    Promise.resolve().then(function () {
+      var plocha = el.querySelector('.stage') || el;
+      if (plocha.classList.contains('najezd')) co();
+    });
+  }
+
+  /** Postaví prvek na začátek dráhy a hned ho pustí na hodnotu, kterou už
+      má zapsanou. Skok na začátek nesmí být vidět, proto se dělá bez
+      přechodu a s vynuceným přepočtem mezi tím. Dojezd si drží styl
+      prvku, tady se ukazatel jen vrátí na začátek dráhy. */
+  function rozjedZe(x, vlastnost, zacatek) {
+    if (!x || P.bezPohybu()) return;
+    var cil = x.style[vlastnost];
+    if (!cil) return;
+    x.style.transition = 'none';
+    x.style[vlastnost] = zacatek;
+    void x.offsetHeight;
+    x.style.transition = '';
+    x.style[vlastnost] = cil;
+  }
+
+  // Kolik řádků smí přibýt po jednom. Když se seznam vymění celý, není to
+  // přírůstek, ale jiný obsah, a ten přijíždí jako deska, viz najezd().
+  var PRIRUSTKU = 3;
+
+  /** Seznam, který ví, co v něm přibylo. Skládá se pořád jedním zápisem,
+      protože přepis naslepo by shodil stisk pod prstem, ale k zápisu si
+      drží klíče řádků. Co v seznamu od minule není, se do něj zasune;
+      co v něm bylo, stojí. */
+  function seznam(host, radky) {
+    if (!host) return;
+    var kod = radky.map(function (r) { return r.kod; }).join('');
+    if (host.dataset.slozeno === kod) return;
+
+    // Poprvé se nic nezasouvá. V ploše do té chvíle leží obsah z fragmentu,
+    // tedy návrhová pravda, a ta se vyměňuje celá.
+    var prvni = host.dataset.klice === undefined;
+    var stare = host.dataset.klice ? host.dataset.klice.split('\n') : [];
+    var nove = radky.map(function (r) { return r.klic; });
+
+    host.innerHTML = kod;
+    host.dataset.slozeno = kod;
+    host.dataset.klice = nove.join('\n');
+    if (prvni || P.bezPohybu()) return;
+
+    var pribylo = [];
+    var zustalo = 0;
+    nove.forEach(function (klic, i) {
+      if (stare.indexOf(klic) < 0) pribylo.push(i);
+      else zustalo++;
+    });
+    if (!pribylo.length || pribylo.length > PRIRUSTKU) return;
+    // Vyměnily se všechny řádky, tedy je to jiný obsah, ne přírůstek.
+    if (!zustalo && stare.length) return;
+    pribylo.forEach(function (i) { zasun(host.children[i]); });
+  }
+
+  /** Nová položka se do seznamu zasune shora. Třídu si nasazuje modul,
+      takže si ji taky musí sundat, jinak by na řádku zůstala ležet
+      výplň animace a příští přírůstek by se nespustil. */
+  function zasun(radek) {
+    if (!radek || P.bezPohybu()) return;
+    radek.classList.add('prirustek');
+    setTimeout(function () { radek.classList.remove('prirustek'); }, 380);
   }
 
   /** Jména zakázek a klientů píše uživatel, do značek se nesmí dostat
@@ -126,9 +212,11 @@ window.Etalon = window.Etalon || {};
     var jiste = cislo(v.jisteCelkem);
     var vazene = cislo(v.vazeneCelkem);
     var odtok = cislo(v.odtok.celkem);
-    pis(el, 'jiste', jiste);
-    pis(el, 'vazene', vazene);
-    pis(el, 'odtok', odtok);
+    // Tři čísla, která se hýbou samostatně. Zaplacená faktura zvedne jisté
+    // a pipeline ubere, takže každé z nich dosedne svým směrem.
+    pisCislo(el, 'jiste', jiste);
+    pisCislo(el, 'vazene', vazene);
+    pisCislo(el, 'odtok', odtok);
 
     // Tři čísla v šířce panelu. Nad milion se zmenší tisk, ne panel.
     var staty = q(el, 'staty');
@@ -170,6 +258,10 @@ window.Etalon = window.Etalon || {};
 
   function kresliSloupce(el, v, pod) {
     var host = q(el, 'sloupce');
+    // Sloupce se nepřestavují zápisem, ale po dílech. Výška dílu se pak
+    // mění přechodem z pohyb.css, tedy hladina stoupá a neskáče, a při
+    // příchodu obrazovky sloupce vyrostou ze základny, protože najezd()
+    // pustí rozjezd na celou řadu.
     if (!host) return;
     var odtok = v.odtok.celkem;
     // Stupnice jde po nejvyšší hodnotu, kterou má graf ukázat. Odtok je
@@ -214,10 +306,16 @@ window.Etalon = window.Etalon || {};
 
     // Linka odtoku. Měří se od základny stupnice, ne od dna grafu, pod
     // kterým leží ještě popisky měsíců.
+    //
+    // Je to ryska mezní hodnoty na stupnici, tedy totéž, co dělá rys
+    // u budíku: při příchodu vyjede od základny na svou hodnotu a pak už
+    // se hýbe, jen když se odtok opravdu změní. Dojezd si drží fragment,
+    // tady se ryska jen postaví na začátek dráhy.
     var linka = q(el, 'linka');
     if (linka) {
       var vyska = ZAKLAD + Math.min(VYSKA, Math.round(odtok / nej * VYSKA));
       linka.style.bottom = vyska + 'px';
+      priPrichodu(el, function () { rozjedZe(linka, 'bottom', ZAKLAD + 'px'); });
     }
 
     var popis = 'Dvanáct měsíců dopředu, příjem proti odtoku ' + kc(odtok) +
@@ -254,8 +352,9 @@ window.Etalon = window.Etalon || {};
     }
 
     pis(el, 'dira', text);
-    var lampa = q(el, 'lampa');
-    if (lampa) lampa.classList.toggle('off', !hori);
+    // Kontrolka nemá skákat: vlákno naběhne a dohasne, a jen tehdy, když
+    // se stav opravdu obrátil. Hlídá si to kontrolka() sama.
+    P.kontrolka(q(el, 'lampa'), hori);
   }
 
   // ============================================================
@@ -311,9 +410,16 @@ window.Etalon = window.Etalon || {};
     pis(el, 'pocet', kusy(polozky.length, 'položka', 'položky', 'položek'));
     ukaz(el, 'prazdno', polozky.length === 0);
 
-    var kod = polozky.slice(0, STROP).map(polozka).join('');
-    if (polozky.length > STROP) kod += zbytek(polozky.slice(STROP));
-    slozeni(q(el, 'pipeline'), kod);
+    // Klíč je druh a id, ne pořadí. Podle něj se pozná, co v seznamu
+    // opravdu přibylo: zaplacená faktura zmizí a položky se posunou, ale
+    // zasunout se má jen ta jedna, která je nová.
+    var radky = polozky.slice(0, STROP).map(function (x) {
+      return { klic: x.druh + ':' + x.id, kod: polozka(x) };
+    });
+    if (polozky.length > STROP) {
+      radky.push({ klic: 'zbytek', kod: zbytek(polozky.slice(STROP)) });
+    }
+    seznam(q(el, 'pipeline'), radky);
   }
 
   /** Odkud je váha. Když je vlastní, řekne se z čeho, když není, řekne

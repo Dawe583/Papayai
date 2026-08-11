@@ -38,7 +38,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     odeber: function (el, hotovo) {
       if (el && el.parentNode) el.parentNode.removeChild(el);
       if (hotovo) hotovo();
-    }
+    },
+    zmena: function (el, t) { if (el) el.textContent = t; },
+    lamely: function () {},
+    tikni: function () {},
+    bezPohybu: function () { return true; }
   };
   var Z = window.Etalon.zvuk || { cvak: function () {} };
 
@@ -72,6 +76,80 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     el.innerHTML = kod;
     el.dataset.slozeno = kod;
     return el;
+  }
+
+  /** Počet, který se nepřepisuje celý. Přestaví se jen ta číslice, která se
+      opravdu změnila, a dosedne podle směru: v Inboxu ubývá zdola, protože
+      se zápis vytáhl ze štosu, a přibývá seshora, jak na něj padá další. */
+  function pisPocet(el, klic, text) {
+    var x = p(el, klic);
+    if (x) P.zmena(x, text);
+    return x;
+  }
+
+  // ============================================================
+  // POHYB OBRAZOVKY
+  //
+  // Dvě věci, které si CSS samo nespustí: příchod plochy po řádcích a
+  // řádek, který v seznamu opravdu přibyl.
+  // ============================================================
+
+  /** Co se má rozjet, až obrazovka dosedne, ne při každém překreslení.
+      Rám kreslí a příchod obrazovky pouští hned za kreslením, takže se
+      v kresli() o něm ještě neví. Fronta mikroúloh doběhne na konci téhož
+      kroku, tedy už po příchodu a ještě před vykreslením snímku: třída
+      příchodu v tu chvíli na ploše leží a nic mezitím neproblikne. */
+  function priPrichodu(el, co) {
+    if (!window.Promise) return;
+    Promise.resolve().then(function () {
+      var plocha = el.querySelector('.stage') || el;
+      if (plocha.classList.contains('najezd')) co();
+    });
+  }
+
+  /** Nová položka se do seznamu zasune shora. Třídu si nasazuje modul,
+      takže si ji musí i sundat: výplň animace by na řádku zůstala ležet
+      a příští přírůstek by se nespustil. */
+  function zasun(radek) {
+    if (!radek || P.bezPohybu()) return;
+    radek.classList.add('prirustek');
+    setTimeout(function () { radek.classList.remove('prirustek'); }, 380);
+  }
+
+  // Kolik řádků smí přibýt po jednom. Když se vymění celý seznam, není to
+  // přírůstek, ale jiný obsah, a ten přijede jako deska, viz najezd().
+  var PRIRUSTKU = 3;
+
+  /** Seznam, který ví, co v něm přibylo. Skládá se jedním zápisem, protože
+      přepisovat DOM po řádcích při každé změně dat by zahodilo stisk pod
+      prstem, ale k zápisu si drží klíče řádků: nový zápis se pak do Inboxu
+      zasune a zbytek stojí. */
+  function seznam(host, radky, prazdneKod) {
+    if (!host) return;
+    var kod = radky.map(function (r) { return r.kod; }).join('') || prazdneKod || '';
+    if (host.dataset.slozeno === kod) return;
+
+    // Poprvé se nic nezasouvá. V ploše do té chvíle leží obsah z fragmentu,
+    // tedy návrhová pravda, a ta se vyměňuje celá.
+    var prvni = host.dataset.klice === undefined;
+    var stare = host.dataset.klice ? host.dataset.klice.split('\n') : [];
+    var nove = radky.map(function (r) { return r.klic; });
+
+    host.innerHTML = kod;
+    host.dataset.slozeno = kod;
+    host.dataset.klice = nove.join('\n');
+    if (prvni || P.bezPohybu()) return;
+
+    var pribylo = [];
+    var zustalo = 0;
+    nove.forEach(function (klic, i) {
+      if (stare.indexOf(klic) < 0) pribylo.push(i);
+      else zustalo++;
+    });
+    if (!pribylo.length || pribylo.length > PRIRUSTKU) return;
+    // Vyměnily se všechny řádky, tedy je to jiný obsah, ne přírůstek.
+    if (!zustalo && stare.length) return;
+    pribylo.forEach(function (i) { zasun(host.children[i]); });
   }
 
   /** Zápisy píše člověk a přepis diktuje mikrofon, takže se do značek
@@ -159,7 +237,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** Ovladač jednoho přepisu. start() nasadí rozpoznávání, stop(hotovo)
       si vyžádá výsledek. Výsledek chodí zpětným voláním, protože poslední
       věta dojde až po puštění, a průběžná slova chodí do prubezne(),
-      aby bylo vidět, že přístroj slyší. */
+      aby bylo vidět, že přístroj slyší.
+
+      Druhý argument prubezne() říká, jestli se právě uzavřela věta. Je to
+      rozdíl mezi domněnkou a hotovým slovem, a obrazovka na něm staví
+      pohyb: rozepsaná slova se jen píšou, potvrzená dosednou. */
   function prepis(prubezne) {
     var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
     var rec = null;
@@ -196,13 +278,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       rec.onresult = function (e) {
         var rozepsane = '';
+        var dosedlo = false;
         for (var i = e.resultIndex; i < e.results.length; i++) {
           var r = e.results[i];
-          if (r.isFinal) text += r[0].transcript;
+          if (r.isFinal) { text += r[0].transcript; dosedlo = true; }
           else rozepsane += r[0].transcript;
         }
         if (!prubezne) return;
-        try { prubezne((text + ' ' + rozepsane).trim()); } catch (x) {}
+        try { prubezne((text + ' ' + rozepsane).trim(), dosedlo); } catch (x) {}
       };
 
       // Chyba se nehlásí. Nahrávka je uložená tak jako tak a hláška
@@ -272,8 +355,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return !!(med && med.classList.contains('nahrava'));
   }
 
-  function ukazSlova(el, slova) {
-    pis(el, 'slova', slova || '');
+  /** Slova, jak je přepis chytá. Rozepsaná věta se jen píše, protože
+      přístroj zatím jen hádá, co slyší, a rozepsaná slova chodí několikrát
+      za vteřinu: hýbat s nimi by bylo blikání, ne mechanika. Potvrzená věta
+      dosedne shora, stejně jako číslice na vodoměru. Pohyb tak nese
+      sdělení, že přístroj rozuměl, ne že se něco přepsalo. */
+  function ukazSlova(el, slova, dosedlo) {
+    var x = pis(el, 'slova', slova || '');
+    if (x && dosedlo) P.tikni(x);
   }
 
   function zacniPrepis(el) {
@@ -282,7 +371,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // povolení mikrofonu je přesně ta věc, kterou si osobní nástroj
     // nesmí vzít sám.
     if (D.db.nastaveni.mikrofon !== true) return;
-    var sluzba = prepis(function (slova) { ukazSlova(el, slova); });
+    var sluzba = prepis(function (slova, dosedlo) { ukazSlova(el, slova, dosedlo); });
     nahravka.sluzba = sluzba;
     nahravka.prepisuje = sluzba.start();
   }
@@ -462,17 +551,45 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
-  function potvrdVse() {
+  // Rozestup, se kterým odcházejí řádky při hromadném zařazení, a strop
+  // na počet kroků. Čtyři kroky po 32 ms a k tomu 0.3 s odchodu je 0.43 s,
+  // tedy pod stropem doktríny i pro plný Inbox. Bez stropu by dvacátý
+  // řádek odjížděl ještě za vteřinu.
+  var SMET_KROK = 32;
+  var SMET_STROP = 4;
+
+  /** Smete seznam ze stolu. Řádky odcházejí po sobě, ne naráz, jako když
+      ruka srovná štos a odsune ho stranou. Data se zapíšou až potom:
+      kdyby se zapsala dřív, překreslení by řádky zahodilo dřív, než by se
+      stačily hnout. */
+  function smet(el, hotovo) {
+    var host = p(el, 'seznam');
+    var radky = host ? [].slice.call(host.children) : [];
+    if (!radky.length || P.bezPohybu()) { hotovo(); return; }
+    var zbyva = radky.length;
+    radky.forEach(function (r, i) {
+      setTimeout(function () {
+        P.odeber(r, function () {
+          zbyva--;
+          if (!zbyva) hotovo();
+        });
+      }, Math.min(i, SMET_STROP) * SMET_KROK);
+    });
+  }
+
+  function potvrdVse(el) {
     var ceka = D.nezarazene();
     if (!ceka.length) { rekni('Inbox je prázdný'); return; }
     var slepych = ceka.filter(function (w) { return !w.navrh; }).length;
-    var n = D.zaradVse();
     Z.cvak('cedule');
-    // Zápis bez návrhu se zařadí bez zakázky. Není to chyba, ale appka
-    // to musí říct, jinak by tvrdila, že roztřídila i to, co netušila.
-    rekni(slepych
-      ? 'Zařazeno ' + n + ', z toho ' + slepych + ' bez zakázky'
-      : 'Zařazeno ' + kusy(n, 'zápis', 'zápisy', 'zápisů'));
+    smet(el, function () {
+      var n = D.zaradVse();
+      // Zápis bez návrhu se zařadí bez zakázky. Není to chyba, ale appka
+      // to musí říct, jinak by tvrdila, že roztřídila i to, co netušila.
+      rekni(slepych
+        ? 'Zařazeno ' + n + ', z toho ' + slepych + ' bez zakázky'
+        : 'Zařazeno ' + kusy(n, 'zápis', 'zápisy', 'zápisů'));
+    });
   }
 
   function psatRukou() {
@@ -492,8 +609,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function kresliOtevreny(el) {
     var a = A();
     var w = a && a.arg ? zapisPodle(a.arg) : null;
-    ukaz(el, 'otevreny', !!w);
+    var blok = ukaz(el, 'otevreny', !!w);
+    // Otevřený zápis je jiný kus papíru, ne přepsaný řádek: když se vymění,
+    // dosedne po řádcích. Při stejném zápisu se nehne, jinak by se text
+    // sesypával při každé změně dat, tedy jednou za vteřinu.
+    var jiny = blok && blok.dataset.zapis !== (w ? w.id : '');
+    if (blok) blok.dataset.zapis = w ? w.id : '';
     if (!w) return;
+    if (jiny) P.lamely(blok);
     pis(el, 'otevrenyText', w.prepis || w.text);
     var z = w.vazba ? D.zakazka(w.vazba) : null;
     var kde = z ? 'Zařazeno k ' + stitek(z)
@@ -508,7 +631,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (!b) return;
         var akce = b.dataset.akce;
         if (akce === 'zarad') { zarad(b); return; }
-        if (akce === 'potvrdit') { potvrdVse(); return; }
+        if (akce === 'potvrdit') { potvrdVse(el); return; }
         if (akce === 'rucne') psatRukou();
       });
     },
@@ -516,10 +639,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     kresli: function (el) {
       var ceka = D.nezarazene().slice().sort(function (a, b) { return b.cas - a.cas; });
 
-      pis(el, 'pocet', String(ceka.length));
-      slozeni(p(el, 'seznam'), ceka.length
-        ? ceka.map(polozkaZapisu).join('')
-        : prazdno('Je uklizeno', 'Podrž medailon a namluv, co se nesmí ztratit.'));
+      pisPocet(el, 'pocet', String(ceka.length));
+      seznam(p(el, 'seznam'), ceka.map(function (w) {
+        return { klic: w.id, kod: polozkaZapisu(w) };
+      }), prazdno('Je uklizeno', 'Podrž medailon a namluv, co se nesmí ztratit.'));
+
+      // Štos dosedne po řádcích, ale jen při vstupu na obrazovku. Při
+      // aktualizaci se hýbe to, co se změnilo, ne celý Inbox.
+      priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
 
       // Potvrdit vše nemá co potvrzovat, když je Inbox prázdný.
       // Psaní rukou zůstává, to je jediná cesta, jak sem něco dostat
@@ -675,7 +802,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       });
     },
 
-    kresli: kresliHledani
+    /** Nálezy se při psaní překreslují po každém znaku, takže se hýbat
+        nesmí: rozsypat je při každém písmenu by nebylo hledání, ale
+        blikání. Po skupinách dosednou jen při vstupu na obrazovku, tedy
+        když deska přijede a kartotéka na ni spadne. */
+    kresli: function (el) {
+      kresliHledani(el);
+      priPrichodu(el, function () { P.lamely(p(el, 'nalezy')); });
+    }
   };
 
   // Přepis je služba, ne obrazovka: sahá na něj i nastavení, až se bude

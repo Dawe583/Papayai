@@ -16,6 +16,23 @@
    Ten patří ke komponentě a je v etalon.css, u materiálu, který se mačká.
    Kdyby se opsal sem, měla by jedna pravda dvě místa a rozešly by se.
 
+   Slovník tříd, po kterých se sahá zvenčí. Kdo staví obrazovku, bere
+   je, ne klíčové snímky, protože snímek se dá přejmenovat, ale třída
+   je smlouva:
+     .najezd  .lamely            příchod plochy po lamelách
+     .stisk                      prst leží na prvku, drží se, dokud drží
+     .zamacknuto                 zamáčknutí naslepo, bez prstu
+     .drzi  .cvaklo              dlouhý stisk, jak roste a jak cvakne
+     .odchazi  .odchazi-zpet     obrazovka, která odjíždí
+     .roste  .klesa  .tika       změna čísla, se směrem i bez něj
+     .chyba                      pole, do kterého se napsalo špatně
+     .odrazil                    seznam na dorazu
+     .nabiha  .hasne             kontrolka, jak se rozsvítí a dohasne
+     .zamitnuto                  nemožný úkon
+     .prirustek  .ubytek         řádek přibyl nebo zmizel
+     .doskok  .klape  .hleda  .prave  .odklopena  .poplach  .nahrava
+   Nasazuje je pohyb.js. Kdo si je nasadí ručně, musí je taky sundat.
+
    Vypínače, obojí platí na celý dokument:
      .plochy                    plochý režim, viz přístupnost
      prefers-reduced-motion     systémové snížení pohybu
@@ -40,9 +57,17 @@
   --t-prichod: 0.34s;
   --t-vysun: 0.42s;
 
-  /* Rozestup mezi řádky při nájezdu. Menší už splyne v jeden skok,
+  /* Rozestup mezi lamelami při příchodu. Menší už splyne v jeden skok,
      větší se protáhne přes rozpočet 0.45 s. */
   --t-radek: 32ms;
+  /* Dojezd jedné lamely. Pět kroků po 32 ms a k tomu 0.28 s dojezdu je
+     0.44 s, tedy těsně pod stropem doktríny. Strop na počet kroků drží
+     pohyb.js, aby se dvacátý řádek nepřidával k rozpočtu. */
+  --t-lamela: 0.28s;
+  /* Práh dlouhého stisku. Zamáčknutí trvá přesně tak dlouho, aby
+     dosedlo v okamžiku, kdy se úkon spustí. Konkrétní gesto si číslo
+     může přepsat, drzeni() ho zapisuje přímo na prvek. */
+  --t-drzeni: 0.42s;
 }
 
 /* ============================================================
@@ -67,11 +92,61 @@
 }
 
 /* ============================================================
-   NÁJEZD OBSAHU
-   Řádky nenaskočí naráz. Přijedou postupně shora dolů, s malým
-   posunem, jako když se sesype štos papírů na desku. Pořadí drží --i,
-   které nastaví pohyb.js. Strop na ně dává taky pohyb.js, jinak by
-   dvacátý řádek přijel za vteřinu a půl.
+   ODCHOD OBRAZOVKY
+   Druhá lamela k příchodu. Stará karta nemizí prolnutím, ta odjede
+   stejným směrem, kterým přijíždí nová, takže se celý štos posune
+   naráz: hlouběji nahoru, zpátky dolů. Kdo se dívá, vidí seřazené
+   karty, ne dva obrázky přes sebe.
+
+   Průhlednost drží na jedničce až do 62 % a teprve pak spadne. Do té
+   doby je vidět skutečná karta, jak se posouvá a vzdaluje, ne slábnoucí
+   obrázek. Je to zrcadlo příchodu, kde se průhlednost dobírá do
+   34 % a zbytek dráhy je čistý pohyb.
+
+   Odcházející karta leží nahoře. Kdyby ležela dole, přikryla by ji
+   neprůhledná nová a nebylo by po ní vidět ani stopu. Ovládání jí
+   ale bere pointer-events, aby ťuknutí do půlky přechodu spadlo na
+   novou obrazovku a ne na tu, která zrovna odjíždí.
+   ============================================================ */
+@keyframes odchod {
+  from { opacity: 1; transform: none; }
+  62% { opacity: 1; }
+  to { opacity: 0; transform: translate3d(0, -26px, 0) scale(0.99); }
+}
+@keyframes odchod-zpet {
+  from { opacity: 1; transform: none; }
+  62% { opacity: 1; }
+  to { opacity: 0; transform: translate3d(0, 30px, 0) scale(0.99); }
+}
+/* Odcházející pohled už nemá třídu on, tedy je schovaný. Na dobu
+   odchodu se musí vrátit do kresby, jinak by nebylo co animovat. */
+.view.odchazi,
+.view.odchazi-zpet {
+  display: block;
+  z-index: 5;
+  pointer-events: none;
+}
+.view.odchazi > .screen { animation: odchod var(--t-prichod) var(--ease) both; }
+.view.odchazi-zpet > .screen { animation: odchod-zpet var(--t-prichod) var(--ease) both; }
+
+/* ============================================================
+   PŘÍCHOD PO LAMELÁCH
+   Prvky plochy nedorazí naráz. Dosednou po sobě shora dolů, s malým
+   posunem, jako když pod sebe zapadne několik lamel žaluzie nebo když
+   se sesype štos papírů na desku. Pořadí nese --i, zpoždění si
+   dopočítá CSS.
+
+   Rozpočet, spočítaný a ne odhadnutý: krok 32 ms, nejvýš pět kroků,
+   dojezd 0.28 s. Dohromady 0.44 s i pro dvacet řádků, protože strop na
+   počet kroků nastaví pohyb.js a zbytek prvků přijede spolu s pátým.
+   Bez stropu by dvacátý řádek dorazil za vteřinu a půl, což už je
+   atrakce, ne mechanika.
+
+   Dvě spouštěcí třídy, jedna mechanika:
+     .najezd   celá obrazovka, nasazuje ji najezd() při vstupu
+     .lamely   libovolná plocha uvnitř, nasazuje ji lamely()
+   Na jednu plochu patří jen jedna z nich, jinak by se prvkům sešly
+   dvě animace téhož a poslední pravidlo by tu první umlčelo.
    ============================================================ */
 @keyframes najezd {
   from { opacity: 0; transform: translate3d(0, 9px, 0); }
@@ -81,8 +156,9 @@
    dvanáct značek naskočilo jedním skokem. Pořadí pokračuje v číslování
    rodiče, aby se řada nepředběhla. */
 .najezd > *:not(.mods),
-.najezd .mods > * {
-  animation: najezd 0.34s var(--ease) both;
+.najezd .mods > *,
+.lamely > * {
+  animation: najezd var(--t-lamela) var(--ease) both;
   animation-delay: calc(var(--i, 0) * var(--t-radek));
 }
 
@@ -91,9 +167,10 @@
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
 }
-.najezd .rule {
+.najezd .rule,
+.lamely > .rule {
   transform-origin: left center;
-  animation: rytina 0.4s var(--ease) both;
+  animation: rytina var(--t-lamela) var(--ease) both;
   animation-delay: calc(var(--i, 0) * var(--t-radek));
 }
 
@@ -143,6 +220,41 @@
   100% { transform: none; }
 }
 .doskok { animation: doskok 0.2s var(--spring); }
+
+/* ============================================================
+   TICHÉ ČÍSLO
+   Odometr je na hlavní číslo obrazovky. Číslo, které se mění každou
+   vteřinu, by se protáčelo pořád dokola a z přístroje by byl kolotoč,
+   takže má tišší variantu: přestaví se jen ta část zápisu, která se
+   opravdu změnila, a ta dosedne shora jako číslice na vodoměru.
+
+   Když se pozná směr, dosedne podle něj. Rostoucí číslo přijede
+   zespodu, protože kolo se otočilo nahoru, klesající shora. Je to
+   totéž sdělení jako přírůstek a úbytek v seznamu, jen na jedné
+   číslici: kde se v seznamu zasune řádek, tady se otočí kolo.
+
+   Číslo, které se nezměnilo, se nehýbe vůbec. Hlídá to pohyb.js
+   porovnáním se zapsanou hodnotou, ne CSS.
+   ============================================================ */
+/* Změněný kus nese <i>, protože je to nejkratší obal, který nic
+   neznamená. Kurzívu po něm nechceme a posun jde jen na blokovém
+   prvku, řádkový by transform zahodil. */
+i.tika,
+i.roste,
+i.klesa {
+  display: inline-block;
+  font-style: normal;
+}
+@keyframes roste {
+  from { opacity: 0.55; transform: translate3d(0, 0.18em, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes klesa {
+  from { opacity: 0.55; transform: translate3d(0, -0.18em, 0); }
+  to { opacity: 1; transform: none; }
+}
+.roste { animation: roste 0.16s var(--ease); }
+.klesa { animation: klesa 0.16s var(--ease); }
 
 /* ============================================================
    KLAPKOVÉ POČÍTADLO
@@ -229,9 +341,12 @@
   transform-origin: bottom center;
   transition: height 0.42s var(--ease);
 }
+/* Sloupce jedou po lamelách jako řádky, jen hustěji: dvanáct měsíců
+   vedle sebe je řada, ne seznam. Krok 26 ms a strop pěti kroků z
+   pohyb.js drží i tuhle řadu pod 0.45 s, konkrétně na 0.43 s. */
 .bars.rozjezd .bar i {
-  animation: vyrust 0.4s var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 38ms);
+  animation: vyrust 0.3s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 26ms);
 }
 
 .gauge .hladina { transition: height 0.42s var(--ease), width 0.42s var(--ease); }
@@ -249,7 +364,7 @@
 .phases.rozjezd i.now {
   transform-origin: left center;
   animation: zaplneni 0.28s var(--snap) both;
-  animation-delay: calc(var(--i, 0) * 48ms);
+  animation-delay: calc(var(--i, 0) * 36ms);
 }
 
 /* ============================================================
@@ -258,6 +373,16 @@
    otáčení prstence jsou v etalon.css, protože bez nich by komponenta
    nebyla celá. Tady přibývají jen dva stavy navíc.
    ============================================================ */
+
+/* Kontrolka se nerozsvěcí a nezhasíná skokem, protože vlákno má hmotu:
+   při zapnutí naběhne, při vypnutí dohasne. Doba je krátká, je to
+   doutnavka, ne žárovka na jeviště. Třídu nasazuje kontrolka() v
+   pohyb.js a jen tehdy, když se stav opravdu změnil: jinak by
+   kontrolka dohasínala při každém překreslení obrazovky. */
+@keyframes nabeh { from { opacity: 0.22; } to { opacity: 1; } }
+@keyframes hasnuti { from { opacity: 1; } to { opacity: 0.22; } }
+.lamp.nabiha { animation: nabeh 0.22s var(--ease); }
+.lamp.hasne { animation: hasnuti 0.3s var(--ease) both; }
 
 /* Poplach je rychlejší a tvrdší, ne jiná barva. Kroková křivka dělá
    z plynulého dýchání přerušovaný záblesk, jako u relé. */
@@ -305,22 +430,138 @@
 .wave i { transition: height 0.09s linear; }
 
 /* ============================================================
-   STISK ŘÁDKU
-   Řádek seznamu není předmět, takže nemá co zapadnout. Zamáčkne se
-   do desky: na okamžik ztmavne, jako když se do smaltu opře prst.
+   ODEZVA NA DOTEK
+   Nejčastěji mačkaná věc v celé appce je řádek seznamu. Řádek není
+   předmět, takže nemá co zapadnout: zamáčkne se do desky. Pod prstem
+   ztmavne a sedne o bod hned, za --t-stisk, a po zvednutí se vrací
+   pomaleji, za --t-navrat. Tak se chová guma, do které se opře prst.
+
+   Stav dává třída .stisk z delegace v pohyb.js, ne :active. Prohlížeč
+   drží :active i při rolování a na dotykovém displeji ho pouští
+   nespolehlivě, takže by prst jedoucí po seznamu nechával za sebou
+   rozsvícené řádky. :active tady zůstává jako záloha pro myš a pro
+   galerii, kde žádný skript neběží. Obojí končí ve stejném stavu.
+
+   Materiálové ovládání, tedy tlačítko, páčka, knoflík, medailon a
+   značka modulu, se takhle nemačká: ztmavnutí desky nedává na oceli
+   smysl a stisk materiálu patří k materiálu, tedy do etalon.css.
+   Delegace jim .stisk nasadí taky, aby si ho materiál mohl vzít.
    ============================================================ */
+.row[data-go],
+.row[data-akce],
+.row[data-i],
+.item[data-go],
+.item[data-akce],
+.item[data-i],
+.chk[data-akce],
+.chk[data-i] {
+  border-radius: 8px;
+  transition: background-color var(--t-navrat) var(--press),
+              transform var(--t-navrat) var(--press);
+}
+.row[data-go].stisk,
+.row[data-akce].stisk,
+.row[data-i].stisk,
+.item[data-go].stisk,
+.item[data-akce].stisk,
+.item[data-i].stisk,
+.chk[data-akce].stisk,
+.chk[data-i].stisk,
+.row[data-go]:active,
+.row[data-akce]:active,
+.row[data-i]:active,
+.item[data-go]:active,
+.item[data-akce]:active,
+.item[data-i]:active,
+.chk[data-akce]:active,
+.chk[data-i]:active {
+  background-color: var(--rule-d);
+  transform: translate3d(0, 1px, 0);
+  transition-duration: var(--t-stisk);
+}
+
+/* Zamáčknutí naslepo, tedy bez prstu. Když appka potvrzuje řádek sama,
+   třeba po odškrtnutí slibu nebo po uložení z vysouvací plochy, projede
+   řádkem totéž ztmavnutí jako pod prstem, jen samo od sebe. Nasazuje
+   ho zamackni() v pohyb.js. */
 @keyframes zamacknuti {
   0% { background: transparent; }
   25% { background: var(--rule-d); }
   100% { background: transparent; }
 }
-.list > .row[data-go]:active,
-.list > .row[data-akce]:active,
-.item[data-go]:active,
-.item[data-akce]:active {
+.zamacknuto {
   animation: zamacknuti 0.3s var(--ease);
   border-radius: 8px;
 }
+
+/* ============================================================
+   DRŽENÍ
+   Dlouhý stisk neskáče. Prst tlačí a materiál pod ním po celou dobu
+   prahu povoluje, takže je vidět, jak se úkon plní: kdo pustí dřív,
+   ví, že ho nespustil. Když se práh naplní, západka přeskočí a prvek
+   cvakne zpátky přes klidovou polohu.
+
+   Zmenšení jede vlastností scale, ne transformem. Medailon si totiž
+   drží střed posunem v transformu a druhý zápis téhož by ho odhodil
+   o půl šířky vlevo. Samostatné scale se s ním skládá, takže držení
+   funguje na čemkoli, aniž by se komponenty musely znát.
+
+   Dobu držení zapisuje drzeni() přímo na prvek, aby zamáčknutí dosedlo
+   přesně v okamžiku, kdy se úkon spustí. Přesahuje strop 0.45 s jen
+   proto, že tady čas neurčuje animace, ale ruka.
+   ============================================================ */
+.drzi {
+  scale: 0.965;
+  transition: scale var(--t-drzeni) linear;
+}
+@keyframes cvaknuti {
+  0% { scale: 0.965; }
+  45% { scale: 1.02; }
+  100% { scale: 1; }
+}
+.cvaklo { animation: cvaknuti 0.2s var(--snap); }
+
+/* ============================================================
+   STAV POLE
+   Zaostřené pole ožije. Drážka se prohloubí, jako když se do smaltu
+   opře hrot pera, a psací řádka pod textem ztmavne z ryté na plnou.
+   Samo pole při zaostření dosedne o bod, tedy pero se dotklo papíru.
+
+   Chybné pole se značí trvale, ne blikáním: linka zůstane plná, dokud
+   se do pole nesáhne. Zavrtění hlavou k tomu dodá zamitni().
+   ============================================================ */
+@keyframes zaostreni {
+  0% { transform: none; }
+  45% { transform: translate3d(0, 1px, 0); }
+  100% { transform: none; }
+}
+.groove { transition: box-shadow 0.18s var(--press); }
+.groove:focus-within {
+  box-shadow: inset 6px 6px 13px var(--sh), inset -5px -5px 11px var(--hi),
+              inset 0 0 0 1px var(--ink-2);
+}
+.psaci { transition: border-color 0.22s var(--ease), box-shadow 0.18s var(--ease); }
+.psaci:focus {
+  box-shadow: 0 1px 0 var(--ink);
+  animation: zaostreni 0.18s var(--press);
+}
+.psaci.chyba {
+  border-bottom-color: var(--ink);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+/* ============================================================
+   ODRAZ NA KONCI
+   Seznam má setrvačnost a na konci se odrazí, viz doktrína. Když gesto
+   dojede na doraz, obsah cukne proti směru a vrátí se, jako když
+   zásuvka narazí na zadní stěnu. Směr nese --odraz, tedy 1 dolů
+   a -1 nahoru, protože zadní stěna je jednou nahoře a jednou dole.
+   ============================================================ */
+@keyframes odraz {
+  0%, 100% { transform: none; }
+  35% { transform: translate3d(0, calc(var(--odraz, 1) * 7px), 0); }
+}
+.odrazil { animation: odraz 0.26s var(--snap); }
 
 /* Odškrtnutí. Rámeček se zaplní a cvakne, jako razítko. */
 @keyframes odskrtnuti {
@@ -379,6 +620,14 @@
   from { opacity: 0; transform: translateX(-50%) translateY(10px); }
   to { opacity: 1; transform: translateX(-50%); }
 }
+/* Zpátky pod lištu stejnou dráhou, ne prolnutím na místě. Štítek se
+   zatáhne, nezmizí. Kratší než příchod, protože zatažení pružinou je
+   vždycky rychlejší než vysunutí. */
+@keyframes hlaska-zpet {
+  from { opacity: 1; transform: translateX(-50%); }
+  to { opacity: 0; transform: translateX(-50%) translateY(10px); }
+}
+.hlaska.pryc { animation: hlaska-zpet 0.2s var(--ease) both; }
 
 /* ============================================================
    PŘÍRŮSTEK A ÚBYTEK V SEZNAMU
@@ -415,7 +664,11 @@
   60% { transform: translateX(-3px); }
   80% { transform: translateX(2px); }
 }
-.zamitnuto { animation: zamitnuti 0.34s var(--snap); }
+/* Dvojitá třída je tu schválně. Nejčastěji se zamítá vyplnění pole,
+   a to pole je v tu chvíli zaostřené, takže by ho jinak přebilo
+   zaostření svým dosednutím a chyba by proběhla beze slova. Zamítnutí
+   je poslední slovo, tak musí přebít cokoliv, co na prvku zrovna leží. */
+.zamitnuto.zamitnuto { animation: zamitnuti 0.34s var(--snap); }
 
 /* Číslice, která právě tikla. Ne blik, jen dosednutí shora. */
 @keyframes tik {
@@ -504,6 +757,13 @@ body.plochy::after { display: none; }
   outline-offset: -1px;
 }
 
+/* Zaostření pole tady schválně nic nepřebírá. Prohloubení drážky je
+   stín a stíny jdou pryč, ale protějšek už existuje jinde a je
+   silnější: etalon.css kreslí zaostřenému poli obrys s !important
+   a psací řádce ztmavuje spodní hranu, což není stín. Naplocho tedy
+   zůstane obrys a hrana, tedy stejné sdělení bez hloubky. Kdyby se to
+   opsalo sem, bylo by to pravidlo, které nikdy nic neudělá. */
+
 /* Vroubkování je taky přechod. Zbude z něj čárkovaný prstenec, tedy
    to, jak se vroubkování kreslí ve výkresu. Otáčení tím neztratíme,
    a na otáčení stojí informace, že běží zápis. */
@@ -541,16 +801,20 @@ body.plochy::after { display: none; }
 /* Stavové animace zůstávají v obou režimech. Pulz kontrolky, otáčení
    prstence a rozkmitaná ručička nejsou ozdoba: nesou stav, který se
    jinak nedá přečíst. Doba je delší a amplituda menší, aby to bylo
-   spíš dýchání než blikání. */
+   spíš dýchání než blikání.
+
+   Zhasnutá kontrolka se sem nepočítá. Ta žádný stav nedrží pulzem,
+   ta ho drží tím, že je tmavá, a rozsvítit ji tady natvrdo by z
+   vypnutého stavu udělalo zapnutý. Proto :not(.off). */
 @media (prefers-reduced-motion: reduce) {
-  .lamp { animation: pulse 4s var(--ease) infinite !important; }
+  .lamp:not(.off) { animation: pulse 4s var(--ease) infinite !important; }
   .lamp.poplach { animation: pulse-poplach 1.6s steps(1, end) infinite !important; }
   .phases i.now { animation: pulse 4s var(--ease) infinite !important; }
   .medallion.nahrava .ring { animation: spin 8s linear infinite !important; }
   .dial-hand.hleda { animation: hleda 1.8s ease-in-out infinite !important; }
   .start .znak { animation: dychani 3s ease-in-out infinite !important; }
 }
-.plochy .lamp { animation: pulse 2.6s var(--ease) infinite !important; }
+.plochy .lamp:not(.off) { animation: pulse 2.6s var(--ease) infinite !important; }
 .plochy .lamp.poplach { animation: pulse-poplach 0.9s steps(1, end) infinite !important; }
 .plochy .phases i.now { animation: pulse 2.6s var(--ease) infinite !important; }
 .plochy .medallion.nahrava .ring { animation: spin 5s linear infinite !important; }
