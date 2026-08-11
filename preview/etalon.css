@@ -533,11 +533,22 @@ body::after {
   .medallion:hover { box-shadow: -7px -7px 17px var(--hi), 8px 10px 22px var(--sh); }
   .lever:hover::after { box-shadow: -3px -3px 6px var(--hi), 4px 5px 10px var(--sh), 0 0 0 1px var(--ink-3); }
 
-  /* Slot a zpětná šipka nemají plochu, kterou by šlo zastínit, tak se
-     rozsvítí jejich popisek. Je to totéž, co udělá slot, když dosedne. */
+  /* Slot, značka v nabídce a zpětná šipka nemají plochu, kterou by šlo
+     zastínit, tak se rozsvítí jejich popisek. Je to totéž, co udělá slot,
+     když dosedne.
+     Značka v nabídce to podle výčtu výjimek výš měla dostat od začátku,
+     jenže pravidlo chybělo, takže mřížka šestnácti modulů byla jediné
+     místo v appce, kde myš nedostala žádnou odpověď. Na telefonu se tím
+     nemění nic, celý oddíl platí jen pro skutečné ukazovátko. */
   .slot:hover .nm,
+  .mod:hover .lbl,
   .back:hover { color: var(--ink); }
   .back:hover svg { stroke: var(--ink); }
+  /* Rozsvícení a pohasnutí trvá stejně dlouho jako u slotu. Stojí to
+     tady, a ne u komponenty, protože bez ukazovátka se to nikdy
+     nespustí. Oba vypínače pohybu dobu srazí na nulu a značka skončí
+     ve stejném stavu, jen okamžitě. */
+  .mod .lbl { transition: color var(--t-navrat, 0.24s) var(--ease); }
 
   /* Pole přizná, že se do něj dá psát, o tón dřív, než se do něj sáhne.
      Řádku k vypsání ztmavne linka pod textem, drážce její obrys. Obojí

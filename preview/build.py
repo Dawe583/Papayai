@@ -18,6 +18,13 @@ SCREENS = PREVIEW / "screens"
 
 SESTAVENI = "100"
 
+# Jména z ukázkové databáze v preview/ukazka.js. V galerii být musí,
+# je to referenční list a na prázdných obrazovkách se nedá posoudit nic.
+# V appce být nesmí ani jedno: appka je ostrá a otevírá se prázdná.
+# Kdyby se ukázka do appky vrátila, sestavení skončí nenulově.
+UKAZKOVE = ("Galochrom", "MedicalStore", "Ippa Caffe",
+            "Autoservis Topinka", "Ergosenc")
+
 # ============================================================
 # SPOLEČNÉ
 # ============================================================
@@ -193,11 +200,138 @@ def zkontroluj_nabidku() -> list:
     return chyby
 
 
+def klice_databaze(soubor: str, funkce: str) -> tuple:
+    """Klíče databáze, kterou funkce vrací: nejdřív horní patro, pak
+    nastavení. Čte se to ze zdroje, protože build.py nemá jak pustit
+    JavaScript, a stačí to: obojí je psané jako literál."""
+    zdroj = (PREVIEW / soubor).read_text(encoding="utf-8")
+    m = re.search(r"function %s\(\) \{(.*?)\n  \}" % funkce, zdroj, flags=re.S)
+    if not m:
+        return (), ()
+    vrat = re.search(r"\n    return \{(.*)\n    \};", m.group(1), flags=re.S)
+    if not vrat:
+        return (), ()
+    # Odsazení dělá patro: šest mezer je klíč databáze, osm je klíč
+    # v nastavení. Vnořené literály sedí hlouběji, takže se nepletou.
+    horni = tuple(re.findall(r"^      ([A-Za-z]\w*):", vrat.group(1), flags=re.M))
+    nast = re.search(r"\n      nastaveni: \{(.*?)\n      \},", vrat.group(1), flags=re.S)
+    if not nast:
+        return horni, ()
+    return horni, tuple(re.findall(r"^        ([A-Za-z]\w*):", nast.group(1), flags=re.M))
+
+
+def zkontroluj_tvar() -> list:
+    """Prázdná databáze v data.js a ukázková v ukazka.js musí mít stejný
+    tvar, klíč po klíči. Kdyby se rozešly, nasazená ukázka by byla něco
+    jiného než appka a poznalo by se to až na cizím výpočtu nad db."""
+    if not (PREVIEW / "ukazka.js").exists():
+        return ["preview/ukazka.js chybí, ukázková data se nemají odkud vzít"]
+    prazdna, ukazka = klice_databaze("data.js", "osivo"), klice_databaze("ukazka.js", "ukazka")
+    if not prazdna[0] or not ukazka[0]:
+        return ["tvar databáze se ve zdroji nenašel, kontrola neproběhla"]
+    chyby = []
+    for patro, a, b in (("databáze", prazdna[0], ukazka[0]),
+                        ("nastavení", prazdna[1], ukazka[1])):
+        if a != b:
+            chyby.append("tvar %s se rozešel, data.js %s, ukazka.js %s"
+                         % (patro, list(a), list(b)))
+    return chyby
+
+
 def propoj(stem: str, frag: str) -> str:
     """Z fragmentu galerie udělá obrazovku appky."""
     t = frag.replace('<i class="notch"></i>\n', "")
     t = re.sub(r'\s*<div class="statusbar">.*?</div>\s*\n', "\n", t, flags=re.S)
     return rozbal_listu(t, True)
+
+
+def telo_znacky(frag: str, od: int):
+    """Rozsah vnitřku elementu, jehož značka začíná na indexu od.
+    Vrací (začátek, konec), nebo None, když se konec nenajde."""
+    m = re.compile(r"<([a-zA-Z][\w-]*)").match(frag, od)
+    if not m:
+        return None
+    konec_znacky = frag.find(">", od)
+    if konec_znacky < 0:
+        return None
+    vzor = re.compile(r"<(/?)%s\b" % re.escape(m.group(1)), re.I)
+    hloubka, i = 1, konec_znacky + 1
+    while True:
+        k = vzor.search(frag, i)
+        if not k:
+            return None
+        hloubka += -1 if k.group(1) else 1
+        if hloubka == 0:
+            return konec_znacky + 1, k.start()
+        i = k.end()
+
+
+def psane_sloty() -> set:
+    """Klíče slotů, do kterých moduly píšou obsah.
+
+    Čte se to ze zdroje modulů, protože jedině tam je vidět, co je obsah
+    a co konstrukce. Slot, který se jen ukazuje a schovává, tedy výzva
+    na Runway nebo prázdný stav, musí zůstat i s textem: kdyby se
+    vyprázdnil, appka by na jeho místě neměla co ukázat.
+
+    Stejně tak slot, ze kterého si modul text zase čte. To není ukázka,
+    ale výchozí hodnota: typ práce a způsob ceny ve formuláři nové
+    zakázky stojí ve fragmentu proto, že se z nich zakázka zakládá."""
+    zdroje = sorted((PREVIEW / "moduly").glob("*.js")) if (PREVIEW / "moduly").exists() else []
+    zdroj = "".join(p.read_text(encoding="utf-8") for p in zdroje)
+    if (PREVIEW / "app.js").exists():
+        zdroj += (PREVIEW / "app.js").read_text(encoding="utf-8")
+    klice = set()
+    for vzor in (r"pis\w*\(\s*[\w.]+\s*,\s*'([^']+)'",
+                 r"(?:slozeni|seznam)\(\s*[pq]\(\s*(?:[\w.]+\s*,\s*)?'([^']+)'",
+                 r"[pq]\(\s*(?:[\w.]+\s*,\s*)?'([^']+)'\s*\)\s*\.\s*(?:textContent|innerHTML)\s*="):
+        klice |= set(re.findall(vzor, zdroj, flags=re.S))
+    ctene = set(re.findall(r"[pq]\(\s*(?:[\w.]+\s*,\s*)?'([^']+)'\s*\)\s*\.\s*textContent(?!\s*=)",
+                           zdroj, flags=re.S))
+    return klice - ctene
+
+
+def bez_ukazky(frag: str, psane: set) -> str:
+    """Vypíchne z obrazovky ukázkový obsah, ale jen pro appku.
+
+    Fragmenty v preview/screens jsou psané s obsahem schválně: galerie je
+    referenční list a prázdná obrazovka se posoudit nedá. Appka je ostrá
+    a otevírá se prázdná, takže tam ukázka nesmí ani probliknout, než se
+    moduly stačí vykreslit.
+
+    Vyprazdňují se jen sloty, do kterých modul prokazatelně píše, a k nim
+    předvyplněná políčka. Slot, ve kterém je zanořený další slot, drží
+    konstrukci, ne obsah, a slot bez jediného písmene je kresba (třeba
+    čárky průběhu zvuku), takže se obojí nechává být."""
+    def bez_ukazkovych_atributu(m):
+        # Ukázka není jen text mezi značkami. Předvyplněná políčka nesou
+        # hodnotu v atributu a odkaz na klienta má v href jeho adresu,
+        # obojí si modul stejně dopisuje sám.
+        znacka = m.group(0)
+        if 'data-pole="' in znacka:
+            znacka = re.sub(r'\svalue="[^"]*"', "", znacka)
+        if 'data-p="' in znacka:
+            znacka = re.sub(r'\s(?:href|src)="[^"]*"', "", znacka)
+        return znacka
+
+    frag = re.sub(r"<[a-zA-Z][^>]*>", bez_ukazkovych_atributu, frag)
+
+    zmeny = []
+    for m in re.finditer(r'<[a-zA-Z][^>]*\sdata-p="([^"]+)"', frag):
+        if m.group(1) not in psane:
+            continue
+        rozsah = telo_znacky(frag, m.start())
+        if not rozsah:
+            continue
+        vnitrek = frag[rozsah[0]:rozsah[1]]
+        if 'data-p="' in vnitrek:
+            continue
+        if not re.sub(r"<[^>]*>", "", vnitrek).strip():
+            continue
+        zmeny.append(rozsah)
+    for zacatek, konec in reversed(zmeny):
+        frag = frag[:zacatek] + frag[konec:]
+    return frag
 
 
 def vyrez_obrazovku(frag: str):
@@ -242,11 +376,12 @@ START = """<div class="start" id="start"><i class="znak"></i></div>"""
 
 def sestav_appku(css: str) -> str:
     styly, pohledy = [], []
+    psane = psane_sloty()
     for stem, jmeno, nazev in OBRAZOVKY:
         frag = nacti(stem)
         if not frag:
             continue
-        styl, obrazovka = vyrez_obrazovku(propoj(stem, frag))
+        styl, obrazovka = vyrez_obrazovku(propoj(stem, bez_ukazky(frag, psane)))
         if styl.strip():
             styly.append(styl.strip())
         pohledy.append('<div class="view" data-view="%s" data-nazev="%s">\n%s\n</div>'
@@ -266,6 +401,7 @@ def sestav_appku(css: str) -> str:
 
     # Pořadí je závazné: data jsou smlouva, pohyb a zvuk jsou nářadí,
     # moduly kreslí obrazovky a app.js je rám, který to spustí.
+    # ukazka.js tu schválně není a nikdy být nesmí, viz UKAZKOVE dole.
     moduly = sorted((PREVIEW / "moduly").glob("*.js")) if (PREVIEW / "moduly").exists() else []
     skripty = "\n".join(
         [cti(j) for j in ("data.js", "zvuk.js", "pohyb.js", "qr.js", "sablony.js")] +
@@ -541,6 +677,19 @@ def sestav_galerii(css: str) -> str:
   <div class="note">%s</div>
 </div>
 <script>
+%s
+</script>
+<script>
+  // Ukázková data nasazená do galerie. Obsah obrazovek je psaný přímo
+  // ve fragmentech v preview/screens, tohle je tatáž ukázka v datové
+  // podobě: sáhne po ní, kdo si galerii prochází nástrojem, a rozbitá
+  // ukázka se pozná hned tady, protože check.js hlídá konzoli.
+  // Do úložiště se nesahá. Galerie bydlí na stejném původu jako appka
+  // a zápis by přepsal skutečná data v telefonu.
+  window.Etalon = window.Etalon || {};
+  if (window.Etalon.ukazka) window.Etalon.db = window.Etalon.ukazka();
+</script>
+<script>
   document.addEventListener('click', function (e) {
     var u = e.target.closest('.drawer > .uchop');
     if (u) u.parentNode.classList.toggle('ven');
@@ -558,7 +707,9 @@ def sestav_galerii(css: str) -> str:
 </html>
 """ % (css, (PREVIEW / "pohyb.css").read_text(encoding="utf-8")
        if (PREVIEW / "pohyb.css").exists() else "",
-       GALERIE_CSS, DEFS, "\n\n".join(kusy), POZNAMKY)
+       GALERIE_CSS, DEFS, "\n\n".join(kusy), POZNAMKY,
+       (PREVIEW / "ukazka.js").read_text(encoding="utf-8")
+       if (PREVIEW / "ukazka.js").exists() else "")
 
 
 # ============================================================
@@ -597,6 +748,21 @@ def main() -> int:
         if p:
             print("POZOR, v %s jsou pomlčky: %r" % (jmeno, p))
             return 1
+
+    rozpor = zkontroluj_tvar()
+    if rozpor:
+        print("POZOR, %s" % "\n".join(rozpor))
+        return 1
+
+    nalezene = [j for j in UKAZKOVE if j in app]
+    if nalezene:
+        print("POZOR, v appce jsou ukázková data: %s" % ", ".join(nalezene))
+        return 1
+    if not [j for j in UKAZKOVE if j in galerie]:
+        print("POZOR, galerie je bez ukázkových dat, referenční list "
+              "se na prázdných obrazovkách posoudit nedá")
+        return 1
+    print("ukázková data: v appce ne, v galerii ano")
     return 0
 
 

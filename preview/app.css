@@ -183,3 +183,251 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 }
 .zamek.on { display: flex; }
 .zamek .lbl { text-align: center; }
+
+/* ============================================================
+   PC. PŘÍSTROJ NA DESCE
+
+   Práh je 900 bodů šířky. Pod ním se nesmí změnit ani bod: appka na
+   telefonu je hotová věc a galerie i průchod na ní měří rozpočty.
+   Celý desktopový rám proto leží tady, v app.css, a ne v etalon.css.
+   Galerie se z etalon.css skládá taky, jenže ji prohlížeč kreslí
+   v okně přes tisíc bodů, takže by si každé pravidlo na širokou
+   plochu vzala i ona a rámečky telefonů by se rozpadly.
+
+   Nad prahem se rozvržení telefonu neroztahuje. Přístroj zůstává
+   přístrojem: dostane pevnou největší šířku, postaví se na střed
+   a kolem něj je vidět deska stolu. Šířka navíc jde do desky, ne do
+   řádků. Rozvržení uvnitř se mění na dvou místech, kde měření
+   ukázalo skutečnou vadu: lišta jde nabok a obsah dostane sloupec.
+
+   ODKUD SE VZALA ČÍSLA. Měřeno v sestavené appce přes Playwright,
+   ne od oka. Řádka o pětasedmdesáti znacích měří v písmu, kterým
+   appka sází souvislý text:
+     .txt      14.5px   541 bodů
+     tělo      15px     560 bodů
+     .txt.lg   16px     597 bodů
+   Sloupec o 520 bodech tedy drží 72, 70 a 65 znaků, tedy všechny tři
+   velikosti uvnitř pásma 60 až 75 znaků. Užší sloupec by rozházel
+   dlouhé popisky do dvou řádků, širší by odtrhl hodnotu od popisku,
+   což je právě ta nejviditelnější vada dnešní široké plochy.
+
+   Z toho se sečte šířka přístroje:
+     28 okraj + 520 sloupec + 100 vzduch + 104 lišta + 28 okraj = 780
+   Vzduch mezi sloupcem a lištou není zbytek, je to okraj desky mezi
+   textem a ovládáním, a je to místo, kam se smí rozlézt to málo, co
+   ze šířky opravdu těží (mřížka modulů, linka přes celou plochu).
+   780 je dvakrát tolik co telefon, takže to není telefon v rámečku,
+   a zároveň se na displeji 1440 vejde deska 330 bodů po každé straně.
+   ============================================================ */
+@media (min-width: 900px) {
+
+  body.app {
+    --deska-okraj: 28px;      /* kolik desky zbude nad přístrojem a vedle něj */
+    --deska-sirka: 780px;
+    /* Výška je nejnižší, která ještě uživí nejdelší obrazovky. Čelo je
+       pevné, na každé obrazovce stejné, takže se řídí tou nejplnější,
+       ne průměrem: menší číslo by rozrolovalo Settings a Timesheet,
+       větší by na dvaceti třech ostatních přidalo prázdný smalt pod
+       obsahem. 860 dá ploše 816 bodů, tedy o 128 víc, než má appka
+       na telefonu 390x844, kde se lišta bere z výšky. */
+    --deska-vyska: 860px;
+    --deska-lista: 104px;     /* svislá lišta, vejde se do ní lůžko medailonu (72) */
+    --deska-sloupec: 520px;   /* čitelná řádka, viz měření výš */
+    --deska-r: 22px;
+
+    /* Kolik desky zbude po stranách a nad přístrojem. Míra okna, ne
+       procenta: procento se dosazuje až v místě použití a v transformu
+       se počítá z prvku, ne z okna, takže by zavřená vysouvací plocha
+       zajela o kus míň a dole by koukala. Naměřeno na 1920x1080. */
+    --deska-bok: max(var(--deska-okraj), calc((100vw - var(--deska-sirka)) / 2));
+    --deska-vrch: max(var(--deska-okraj), calc((100vh - var(--deska-vyska)) / 2));
+
+    /* Deska stolu. Materiál je z týchž tokenů jako přístroj, jen o stupeň
+       tmavší a bez lesku: smalt panelu končí u well, tedy u zapuštěné
+       plochy, a přes to leží stín od okrajů. V Noci z toho vyjde skoro
+       černá deska a přístroj na ní drží hranu vnitřní vlasovou linkou,
+       ne kontrastem podkladu. */
+    background:
+      radial-gradient(120% 96% at 50% 38%, rgba(0, 0, 0, 0) 28%, var(--sh) 100%),
+      linear-gradient(145deg, var(--panel-b), var(--well-a));
+  }
+
+  /* Přístroj stojí na desce na střed. Odcházející obrazovka se musí
+     stavět stejně, jinak by v půlce přechodu na okamžik přeskočila
+     zpátky přes celou plochu. */
+  .app .view.on,
+  .app .view.odchazi,
+  .app .view.odchazi-zpet {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Čelo přístroje. Stín je stupeň e3, tedy nejhlubší v systému, protože
+     tohle je jediná věc na desce, ale odlesk má kratší dosah než e3:
+     token --hi je počítaný na předmět ležící na panelu, a rozmazaný přes
+     sedmadvacet bodů z něj na desce udělal bílou svatozář místo hrany.
+     Vnitřní vlasová linka je hrana čela. Bez ní by se v Noci ztratil
+     pravý dolní roh, kde je panel i deska černá. */
+  .app .screen {
+    width: min(var(--deska-sirka), calc(100vw - 2 * var(--deska-okraj)));
+    height: min(var(--deska-vyska), calc(100vh - 2 * var(--deska-okraj)));
+    flex-direction: row;
+    align-items: stretch;
+    border-radius: var(--deska-r);
+    padding: var(--pad-t) var(--pad-x);
+    box-shadow:
+      -4px -4px 14px var(--hi),
+      16px 19px 38px var(--sh),
+      inset 0 0 0 1px var(--hi);
+  }
+
+  /* Plochý režim zahazuje stíny, a s nimi hranu čela i tón desky.
+     Na desce je hrana poprvé nositelem informace (tady končí přístroj),
+     takže se s ní musí naložit stejně jako s ostatními prvky, kterým
+     plochý režim vzal hloubku: dostane obrys, kreslený dovnitř, aby se
+     nezměnila geometrie, a deska pod ním plnou barvu zapuštěné plochy.
+     Bez toho by v Noci ležel černý přístroj na černé desce bez hranice. */
+  body.app.plochy {
+    background-image: none;
+    background-color: var(--well-a);
+  }
+  .app.plochy .screen {
+    outline: 1px solid var(--ink-3);
+    outline-offset: -1px;
+  }
+
+  /* ===== PLOCHA =====
+     Plocha si bere celou zbylou šířku, ale obsah v ní stojí ve sloupci
+     u levého okraje, ne roztažený od kraje ke kraji. Nejde to udělat
+     zúžením plochy: linka přes celou plochu a mřížka modulů mají
+     naopak šířku využít, a ty by za užší plochou zůstaly. Strop se
+     proto dává jednotlivým blokům, ne jejich rodiči. */
+  .app .stage { min-width: 0; }
+  .app .stage > * { max-width: var(--deska-sloupec); }
+  .app .stage .rule.bleed { max-width: none; }
+
+  /* Obrazovka bez lišty. Capture a První spuštění jsou celoplošné okamžiky,
+     ne seznamy, a skládají se na osu. Sloupec u levého okraje by na nich
+     visel mimo střed, protože ho nemá co vyvážit: lišta na nich není.
+     Posadí se proto doprostřed čela a obsah v něm zůstane zarovnaný
+     stejně jako všude jinde. Kdo :has() neumí, dostane sloupec vlevo,
+     tedy tam, kde stojí na zbylých čtyřiadvaceti obrazovkách. */
+  .app .screen:not(:has(.dock)) > .stage {
+    padding-inline: calc((100% - var(--deska-sloupec)) / 2);
+  }
+
+  /* Mřížka modulů je jediné místo, kde šířka opravdu pomůže obsahu:
+     šestnáct značek se ze dvou sloupců srovná do tří, tedy z osmi řádků
+     na šest, a nabídka se přestane rolovat. Dva sloupce byly mez malého
+     displeje, ne rozhodnutí o mřížce, viz poznámka ve fragmentu. */
+  .app .s-nabidka .mods {
+    max-width: none;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* ===== LIŠTA NABOK =====
+     Dole je lišta na širokém displeji nesmysl: mezi krajními sloty bylo
+     naměřeno 400 bodů, takže z lišty byly čtyři ikony rozeseté po metru
+     šířky. Ve svislém pruhu u pravého okraje jsou sloty pod sebou na
+     dosah jednoho pohybu myší.
+
+     Pruh je vpravo schválně. Ve značkách stojí lišta až za plochou
+     a tabulátor jde po značkách, takže vpravo se pořadí na displeji
+     kryje s pořadím v dokumentu. Vlevo by se rozešlo a na PC se hodně
+     chodí klávesnicí. Značky ani data-go se nemění, mění se jen směr
+     sloupce, takže app.js o tom nemusí vědět. */
+  .app .screen > .dock {
+    flex: none;
+    width: var(--deska-lista);
+    margin: 0 0 0 auto;
+    padding: 0;
+  }
+
+  /* Linka pod lištou se postaví a je z ní zárubeň mezi plochou
+     a ovládáním. Přetažení o horní okraj na obě strany ji protáhne přes
+     celé čelo, useknou ji až zaoblené rohy panelu. Světlá hrana rytiny
+     jde doprava, protože světlo je vlevo nahoře, stejně jako u svislé
+     dělící linky ve statistikách. */
+  .app .dock .dock-rule {
+    position: absolute;
+    left: 0;
+    top: calc(var(--pad-t) * -1);
+    bottom: calc(var(--pad-t) * -1);
+    width: 1px;
+    height: auto;
+    margin: 0;
+    box-shadow: 1px 0 0 var(--rule-l);
+  }
+
+  /* Sloty pod sebou, dva nad medailonem a dva pod ním, tedy stejná
+     sestava jako na telefonu, jen otočená. Slot si bere celou šířku
+     pruhu, aby delší jméno modulu (Scenarios, Timesheet) mělo kam
+     sáhnout a nepřetékalo přes hranu. */
+  .app .dock .slots {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--s4);
+    height: 100%;
+    padding-top: 0;
+  }
+  .app .dock .slot { width: 100%; }
+  .app .dock .hole { width: auto; height: 48px; }
+
+  /* Kolík dosednutého slotu. Ve svislém pruhu by pod slotem stál mezi
+     dvěma sousedy a nebylo by poznat, ke kterému patří, tak se přesune
+     k zárubni: dosednutý slot zapadne do linky, kterou je lišta
+     oddělená. Poloha jde přes left a margin, ne přes transform, protože
+     transform nese pružinu, kterou kolík zapadá. */
+  .app .dock .slot::after {
+    top: 50%;
+    bottom: auto;
+    left: 5px;
+    margin-top: -1.5px;
+  }
+
+  /* Medailon zůstává uprostřed lišty, tedy v dírce mezi druhým a třetím
+     slotem, jako na telefonu. Posun na střed jde přes top, aby zůstal
+     nedotčený transform: ten drží translateX(-50%) a jede po něm
+     i stisk a cuknutí z pohyb.css. */
+  .app .dock .well-round { top: calc(50% - 36px); }
+  .app .dock .medallion { top: calc(50% - 30px); }
+
+  /* ===== CO LEŽÍ PŘES PŘÍSTROJ =====
+     Vysouvací plocha, zámek i úvodní značka jsou části přístroje, ne
+     okna prohlížeče, takže se drží v jeho obrysu a deska zůstane vidět. */
+  .app .plocha,
+  .app .zamek,
+  .app .start {
+    inset: var(--deska-vrch) var(--deska-bok);
+    border-radius: var(--deska-r);
+  }
+  .app .plocha { overflow: hidden; }
+  /* Zavřená plocha musí zajet ještě o okraj desky níž, jinak by jí pod
+     přístrojem koukal proužek. Tažení si polohu přepisuje přímo ve
+     značce, takže mu tohle pravidlo nepřekáží. */
+  .app .plocha:not(.on) {
+    transform: translate3d(0, calc(100% + var(--deska-vrch)), 0);
+  }
+
+  /* Štítek se vyplázne u dolní hrany přístroje, ne u dolní hrany okna. */
+  .app .hlaska {
+    bottom: calc(var(--deska-vrch) + var(--s3));
+    max-width: calc(var(--deska-sirka) - 2 * var(--s4));
+  }
+
+  /* ===== UKAZOVÁTKO =====
+     Najetí má celý systém v etalon.css, tady přibývá jen to, co si
+     vynutila nová geometrie lišty. Slot ve svislém pruhu je pruh, ne
+     mřížka kolem znaku, takže za ním zastínění nevypadá jako nalepený
+     štítek a smí ho dostat: je to větší cíl a myš na něj najede dřív,
+     než rozezná popisek. Rozsvícení popisku z etalon.css platí dál,
+     obojí je jedno znamení ve dvou kanálech. */
+  @media (hover: hover) and (pointer: fine) {
+    .app .dock .slot:hover {
+      background-color: var(--dotek);
+      border-radius: 10px;
+    }
+  }
+}

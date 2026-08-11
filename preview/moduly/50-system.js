@@ -972,6 +972,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // než ho nemít.
     ukaz(el, 'fakturoid', jdeFakturoid());
 
+    // Ukázková data se do ostré appky nesestavují, jsou jen v galerii.
+    // Tlačítko by tedy vrátilo prázdný přístroj a k tomu zahlásilo, že
+    // jsou data zpátky, což je lež, a navíc by dělalo přesně totéž co
+    // Vyčistit vedle něj. Ze stejného důvodu se neschovává jen popisek:
+    // úkon, který nemá co vykonat, nemá být vidět.
+    var ukazkaJe = typeof window.Etalon.ukazka === 'function';
+    var tlacitko = el.querySelector('[data-akce="ukazka"]');
+    if (tlacitko) {
+      var radek = tlacitko.closest('.row') || tlacitko;
+      radek.hidden = !ukazkaJe;
+    }
+
     // Krytka se po každém úkonu sklopí sama. Odkrytý nevratný spínač
     // je nepořádek a druhý stisk už by nemusel být úmysl.
     var krytka = el.querySelector('.krytka');
@@ -988,6 +1000,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'import') { vyberSoubor(el, 'zaloha'); return; }
         if (akce === 'fakturoid') { vyberSoubor(el, 'faktury'); return; }
         if (akce === 'ukazka') {
+          // Druhý zámek k tomu schování v kresliData(). Kdo se sem
+          // dostane jinudy, ať dostane pravdu, ne vyprázdněný přístroj
+          // s hláškou, že jsou data zpátky.
+          if (typeof window.Etalon.ukazka !== 'function') {
+            rekni('Ukázková data v ostré appce nejsou');
+            return;
+          }
           D.znovu();
           Z.cvak('mechanika');
           rekni('Ukázková data jsou zpátky');

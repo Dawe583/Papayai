@@ -1,8 +1,17 @@
 /* Závěrečná kontrola složeného náhledu.
    Použití:  python3 preview/build.py && node preview/check.js
-   Projde všechny obrazovky v index.html najednou a vypíše tabulku.
+   Projde všechny obrazovky v nahled/index.html najednou a vypíše tabulku.
    Kontroluje přetečení, místo nad lištou, rozpočet vystouplých ploch
-   a kontrast textu proti panelu v obou skinech. */
+   a kontrast textu proti panelu v obou skinech.
+
+   Galerie je referenční list návrhu, takže na rozdíl od appky data mít
+   musí: prázdná obrazovka se posoudit nedá. Obsah je psaný přímo ve
+   fragmentech v preview/screens a k tomu si galerie nasazuje ukázkovou
+   databázi z preview/ukazka.js. Že tam obojí doopravdy je, se kontroluje
+   dole, jinak by tabulka jednoho dne měřila 26 prázdných rámečků a nikdo
+   by si toho nevšiml. */
+
+'use strict';
 
 const path = require('path');
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
@@ -60,8 +69,35 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   const p = await b.newPage({ viewport: { width: 1240, height: 1000 }, deviceScaleFactor: 2 });
   const errs = [];
   p.on('pageerror', e => errs.push(String(e)));
+  // Konzole se hlídá od chvíle, kdy si galerie začala nasazovat ukázkovou
+  // databázi. Chyba uvnitř ukázky se sama neohlásí, jen se tiše vytiskne,
+  // a galerie by pak vypadala celá, jen bez dat.
+  p.on('console', m => {
+    if (m.type() === 'error' && !/service|sw\.js|manifest|favicon|icon/i.test(m.text())) {
+      errs.push('konzole: ' + m.text());
+    }
+  });
   await p.goto(file);
   await p.waitForTimeout(500);
+
+  // Ukázková data v galerii. Bez nich je referenční list k ničemu, tak
+  // se na to musí zeptat, ne to předpokládat.
+  const ukazka = await p.evaluate(() => {
+    const E = window.Etalon || {};
+    if (typeof E.ukazka !== 'function') return null;
+    const d = E.db || {};
+    return {
+      zakazky: (d.zakazky || []).length,
+      klienti: (d.klienti || []).length,
+      zaznamy: (d.zaznamy || []).length
+    };
+  });
+  if (!ukazka) {
+    errs.push('galerie je bez ukázkových dat, preview/ukazka.js se do ní nevložil');
+  } else if (!ukazka.zakazky || !ukazka.klienti) {
+    errs.push('ukázková databáze je prázdná: ' + ukazka.zakazky + ' zakázek, ' +
+              ukazka.klienti + ' klientů');
+  }
 
   const den = await p.evaluate(zmer);
   await p.evaluate(() => { document.body.className = 'skin-noc'; });
@@ -139,7 +175,11 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   }
   await b.close();
 
-  console.log('\nchyby v konzoli: ' + (errs.length ? errs.join(' | ') : 'žádné'));
+  console.log('\nukázková data v galerii: ' + (ukazka
+    ? ukazka.zakazky + ' zakázek, ' + ukazka.klienti + ' klientů, ' +
+      ukazka.zaznamy + ' záznamů času'
+    : 'žádná, preview/ukazka.js se do galerie nevložil'));
+  console.log('chyby v konzoli: ' + (errs.length ? errs.join(' | ') : 'žádné'));
   console.log('obrazovek: ' + den.length + ', problémových: ' + spatne +
               ', rolujících se s výjimkou: ' + vyjimek);
   console.log('snímky sekcí:\n  ' + shots.join('\n  '));

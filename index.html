@@ -552,11 +552,22 @@ body::after {
   .medallion:hover { box-shadow: -7px -7px 17px var(--hi), 8px 10px 22px var(--sh); }
   .lever:hover::after { box-shadow: -3px -3px 6px var(--hi), 4px 5px 10px var(--sh), 0 0 0 1px var(--ink-3); }
 
-  /* Slot a zpětná šipka nemají plochu, kterou by šlo zastínit, tak se
-     rozsvítí jejich popisek. Je to totéž, co udělá slot, když dosedne. */
+  /* Slot, značka v nabídce a zpětná šipka nemají plochu, kterou by šlo
+     zastínit, tak se rozsvítí jejich popisek. Je to totéž, co udělá slot,
+     když dosedne.
+     Značka v nabídce to podle výčtu výjimek výš měla dostat od začátku,
+     jenže pravidlo chybělo, takže mřížka šestnácti modulů byla jediné
+     místo v appce, kde myš nedostala žádnou odpověď. Na telefonu se tím
+     nemění nic, celý oddíl platí jen pro skutečné ukazovátko. */
   .slot:hover .nm,
+  .mod:hover .lbl,
   .back:hover { color: var(--ink); }
   .back:hover svg { stroke: var(--ink); }
+  /* Rozsvícení a pohasnutí trvá stejně dlouho jako u slotu. Stojí to
+     tady, a ne u komponenty, protože bez ukazovátka se to nikdy
+     nespustí. Oba vypínače pohybu dobu srazí na nulu a značka skončí
+     ve stejném stavu, jen okamžitě. */
+  .mod .lbl { transition: color var(--t-navrat, 0.24s) var(--ease); }
 
   /* Pole přizná, že se do něj dá psát, o tón dřív, než se do něj sáhne.
      Řádku k vypsání ztmavne linka pod textem, drážce její obrys. Obojí
@@ -2082,6 +2093,254 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 }
 .zamek.on { display: flex; }
 .zamek .lbl { text-align: center; }
+
+/* ============================================================
+   PC. PŘÍSTROJ NA DESCE
+
+   Práh je 900 bodů šířky. Pod ním se nesmí změnit ani bod: appka na
+   telefonu je hotová věc a galerie i průchod na ní měří rozpočty.
+   Celý desktopový rám proto leží tady, v app.css, a ne v etalon.css.
+   Galerie se z etalon.css skládá taky, jenže ji prohlížeč kreslí
+   v okně přes tisíc bodů, takže by si každé pravidlo na širokou
+   plochu vzala i ona a rámečky telefonů by se rozpadly.
+
+   Nad prahem se rozvržení telefonu neroztahuje. Přístroj zůstává
+   přístrojem: dostane pevnou největší šířku, postaví se na střed
+   a kolem něj je vidět deska stolu. Šířka navíc jde do desky, ne do
+   řádků. Rozvržení uvnitř se mění na dvou místech, kde měření
+   ukázalo skutečnou vadu: lišta jde nabok a obsah dostane sloupec.
+
+   ODKUD SE VZALA ČÍSLA. Měřeno v sestavené appce přes Playwright,
+   ne od oka. Řádka o pětasedmdesáti znacích měří v písmu, kterým
+   appka sází souvislý text:
+     .txt      14.5px   541 bodů
+     tělo      15px     560 bodů
+     .txt.lg   16px     597 bodů
+   Sloupec o 520 bodech tedy drží 72, 70 a 65 znaků, tedy všechny tři
+   velikosti uvnitř pásma 60 až 75 znaků. Užší sloupec by rozházel
+   dlouhé popisky do dvou řádků, širší by odtrhl hodnotu od popisku,
+   což je právě ta nejviditelnější vada dnešní široké plochy.
+
+   Z toho se sečte šířka přístroje:
+     28 okraj + 520 sloupec + 100 vzduch + 104 lišta + 28 okraj = 780
+   Vzduch mezi sloupcem a lištou není zbytek, je to okraj desky mezi
+   textem a ovládáním, a je to místo, kam se smí rozlézt to málo, co
+   ze šířky opravdu těží (mřížka modulů, linka přes celou plochu).
+   780 je dvakrát tolik co telefon, takže to není telefon v rámečku,
+   a zároveň se na displeji 1440 vejde deska 330 bodů po každé straně.
+   ============================================================ */
+@media (min-width: 900px) {
+
+  body.app {
+    --deska-okraj: 28px;      /* kolik desky zbude nad přístrojem a vedle něj */
+    --deska-sirka: 780px;
+    /* Výška je nejnižší, která ještě uživí nejdelší obrazovky. Čelo je
+       pevné, na každé obrazovce stejné, takže se řídí tou nejplnější,
+       ne průměrem: menší číslo by rozrolovalo Settings a Timesheet,
+       větší by na dvaceti třech ostatních přidalo prázdný smalt pod
+       obsahem. 860 dá ploše 816 bodů, tedy o 128 víc, než má appka
+       na telefonu 390x844, kde se lišta bere z výšky. */
+    --deska-vyska: 860px;
+    --deska-lista: 104px;     /* svislá lišta, vejde se do ní lůžko medailonu (72) */
+    --deska-sloupec: 520px;   /* čitelná řádka, viz měření výš */
+    --deska-r: 22px;
+
+    /* Kolik desky zbude po stranách a nad přístrojem. Míra okna, ne
+       procenta: procento se dosazuje až v místě použití a v transformu
+       se počítá z prvku, ne z okna, takže by zavřená vysouvací plocha
+       zajela o kus míň a dole by koukala. Naměřeno na 1920x1080. */
+    --deska-bok: max(var(--deska-okraj), calc((100vw - var(--deska-sirka)) / 2));
+    --deska-vrch: max(var(--deska-okraj), calc((100vh - var(--deska-vyska)) / 2));
+
+    /* Deska stolu. Materiál je z týchž tokenů jako přístroj, jen o stupeň
+       tmavší a bez lesku: smalt panelu končí u well, tedy u zapuštěné
+       plochy, a přes to leží stín od okrajů. V Noci z toho vyjde skoro
+       černá deska a přístroj na ní drží hranu vnitřní vlasovou linkou,
+       ne kontrastem podkladu. */
+    background:
+      radial-gradient(120% 96% at 50% 38%, rgba(0, 0, 0, 0) 28%, var(--sh) 100%),
+      linear-gradient(145deg, var(--panel-b), var(--well-a));
+  }
+
+  /* Přístroj stojí na desce na střed. Odcházející obrazovka se musí
+     stavět stejně, jinak by v půlce přechodu na okamžik přeskočila
+     zpátky přes celou plochu. */
+  .app .view.on,
+  .app .view.odchazi,
+  .app .view.odchazi-zpet {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Čelo přístroje. Stín je stupeň e3, tedy nejhlubší v systému, protože
+     tohle je jediná věc na desce, ale odlesk má kratší dosah než e3:
+     token --hi je počítaný na předmět ležící na panelu, a rozmazaný přes
+     sedmadvacet bodů z něj na desce udělal bílou svatozář místo hrany.
+     Vnitřní vlasová linka je hrana čela. Bez ní by se v Noci ztratil
+     pravý dolní roh, kde je panel i deska černá. */
+  .app .screen {
+    width: min(var(--deska-sirka), calc(100vw - 2 * var(--deska-okraj)));
+    height: min(var(--deska-vyska), calc(100vh - 2 * var(--deska-okraj)));
+    flex-direction: row;
+    align-items: stretch;
+    border-radius: var(--deska-r);
+    padding: var(--pad-t) var(--pad-x);
+    box-shadow:
+      -4px -4px 14px var(--hi),
+      16px 19px 38px var(--sh),
+      inset 0 0 0 1px var(--hi);
+  }
+
+  /* Plochý režim zahazuje stíny, a s nimi hranu čela i tón desky.
+     Na desce je hrana poprvé nositelem informace (tady končí přístroj),
+     takže se s ní musí naložit stejně jako s ostatními prvky, kterým
+     plochý režim vzal hloubku: dostane obrys, kreslený dovnitř, aby se
+     nezměnila geometrie, a deska pod ním plnou barvu zapuštěné plochy.
+     Bez toho by v Noci ležel černý přístroj na černé desce bez hranice. */
+  body.app.plochy {
+    background-image: none;
+    background-color: var(--well-a);
+  }
+  .app.plochy .screen {
+    outline: 1px solid var(--ink-3);
+    outline-offset: -1px;
+  }
+
+  /* ===== PLOCHA =====
+     Plocha si bere celou zbylou šířku, ale obsah v ní stojí ve sloupci
+     u levého okraje, ne roztažený od kraje ke kraji. Nejde to udělat
+     zúžením plochy: linka přes celou plochu a mřížka modulů mají
+     naopak šířku využít, a ty by za užší plochou zůstaly. Strop se
+     proto dává jednotlivým blokům, ne jejich rodiči. */
+  .app .stage { min-width: 0; }
+  .app .stage > * { max-width: var(--deska-sloupec); }
+  .app .stage .rule.bleed { max-width: none; }
+
+  /* Obrazovka bez lišty. Capture a První spuštění jsou celoplošné okamžiky,
+     ne seznamy, a skládají se na osu. Sloupec u levého okraje by na nich
+     visel mimo střed, protože ho nemá co vyvážit: lišta na nich není.
+     Posadí se proto doprostřed čela a obsah v něm zůstane zarovnaný
+     stejně jako všude jinde. Kdo :has() neumí, dostane sloupec vlevo,
+     tedy tam, kde stojí na zbylých čtyřiadvaceti obrazovkách. */
+  .app .screen:not(:has(.dock)) > .stage {
+    padding-inline: calc((100% - var(--deska-sloupec)) / 2);
+  }
+
+  /* Mřížka modulů je jediné místo, kde šířka opravdu pomůže obsahu:
+     šestnáct značek se ze dvou sloupců srovná do tří, tedy z osmi řádků
+     na šest, a nabídka se přestane rolovat. Dva sloupce byly mez malého
+     displeje, ne rozhodnutí o mřížce, viz poznámka ve fragmentu. */
+  .app .s-nabidka .mods {
+    max-width: none;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* ===== LIŠTA NABOK =====
+     Dole je lišta na širokém displeji nesmysl: mezi krajními sloty bylo
+     naměřeno 400 bodů, takže z lišty byly čtyři ikony rozeseté po metru
+     šířky. Ve svislém pruhu u pravého okraje jsou sloty pod sebou na
+     dosah jednoho pohybu myší.
+
+     Pruh je vpravo schválně. Ve značkách stojí lišta až za plochou
+     a tabulátor jde po značkách, takže vpravo se pořadí na displeji
+     kryje s pořadím v dokumentu. Vlevo by se rozešlo a na PC se hodně
+     chodí klávesnicí. Značky ani data-go se nemění, mění se jen směr
+     sloupce, takže app.js o tom nemusí vědět. */
+  .app .screen > .dock {
+    flex: none;
+    width: var(--deska-lista);
+    margin: 0 0 0 auto;
+    padding: 0;
+  }
+
+  /* Linka pod lištou se postaví a je z ní zárubeň mezi plochou
+     a ovládáním. Přetažení o horní okraj na obě strany ji protáhne přes
+     celé čelo, useknou ji až zaoblené rohy panelu. Světlá hrana rytiny
+     jde doprava, protože světlo je vlevo nahoře, stejně jako u svislé
+     dělící linky ve statistikách. */
+  .app .dock .dock-rule {
+    position: absolute;
+    left: 0;
+    top: calc(var(--pad-t) * -1);
+    bottom: calc(var(--pad-t) * -1);
+    width: 1px;
+    height: auto;
+    margin: 0;
+    box-shadow: 1px 0 0 var(--rule-l);
+  }
+
+  /* Sloty pod sebou, dva nad medailonem a dva pod ním, tedy stejná
+     sestava jako na telefonu, jen otočená. Slot si bere celou šířku
+     pruhu, aby delší jméno modulu (Scenarios, Timesheet) mělo kam
+     sáhnout a nepřetékalo přes hranu. */
+  .app .dock .slots {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--s4);
+    height: 100%;
+    padding-top: 0;
+  }
+  .app .dock .slot { width: 100%; }
+  .app .dock .hole { width: auto; height: 48px; }
+
+  /* Kolík dosednutého slotu. Ve svislém pruhu by pod slotem stál mezi
+     dvěma sousedy a nebylo by poznat, ke kterému patří, tak se přesune
+     k zárubni: dosednutý slot zapadne do linky, kterou je lišta
+     oddělená. Poloha jde přes left a margin, ne přes transform, protože
+     transform nese pružinu, kterou kolík zapadá. */
+  .app .dock .slot::after {
+    top: 50%;
+    bottom: auto;
+    left: 5px;
+    margin-top: -1.5px;
+  }
+
+  /* Medailon zůstává uprostřed lišty, tedy v dírce mezi druhým a třetím
+     slotem, jako na telefonu. Posun na střed jde přes top, aby zůstal
+     nedotčený transform: ten drží translateX(-50%) a jede po něm
+     i stisk a cuknutí z pohyb.css. */
+  .app .dock .well-round { top: calc(50% - 36px); }
+  .app .dock .medallion { top: calc(50% - 30px); }
+
+  /* ===== CO LEŽÍ PŘES PŘÍSTROJ =====
+     Vysouvací plocha, zámek i úvodní značka jsou části přístroje, ne
+     okna prohlížeče, takže se drží v jeho obrysu a deska zůstane vidět. */
+  .app .plocha,
+  .app .zamek,
+  .app .start {
+    inset: var(--deska-vrch) var(--deska-bok);
+    border-radius: var(--deska-r);
+  }
+  .app .plocha { overflow: hidden; }
+  /* Zavřená plocha musí zajet ještě o okraj desky níž, jinak by jí pod
+     přístrojem koukal proužek. Tažení si polohu přepisuje přímo ve
+     značce, takže mu tohle pravidlo nepřekáží. */
+  .app .plocha:not(.on) {
+    transform: translate3d(0, calc(100% + var(--deska-vrch)), 0);
+  }
+
+  /* Štítek se vyplázne u dolní hrany přístroje, ne u dolní hrany okna. */
+  .app .hlaska {
+    bottom: calc(var(--deska-vrch) + var(--s3));
+    max-width: calc(var(--deska-sirka) - 2 * var(--s4));
+  }
+
+  /* ===== UKAZOVÁTKO =====
+     Najetí má celý systém v etalon.css, tady přibývá jen to, co si
+     vynutila nová geometrie lišty. Slot ve svislém pruhu je pruh, ne
+     mřížka kolem znaku, takže za ním zastínění nevypadá jako nalepený
+     štítek a smí ho dostat: je to větší cíl a myš na něj najede dřív,
+     než rozezná popisek. Rozsvícení popisku z etalon.css platí dál,
+     obojí je jedno znamení ve dvou kanálech. */
+  @media (hover: hover) and (pointer: fine) {
+    .app .dock .slot:hover {
+      background-color: var(--dotek);
+      border-radius: 10px;
+    }
+  }
+}
 
 /* Značka. Maska, ne obrázek, aby se obarvila tuší podle skinu.
      Stejná cesta jako na medailonu a na startovní obrazovce.
@@ -3616,20 +3875,20 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <div class="row">
           <span class="k">Hodinová sazba, Kč</span>
           <span class="v"><input class="psaci hodnota tab" data-pole="sazba"
-                inputmode="numeric" value="1 200" aria-label="Hodinová sazba v korunách"></span>
+                inputmode="numeric" aria-label="Hodinová sazba v korunách"></span>
         </div>
         <div class="row">
           <span class="k">Zůstatek na účtu, Kč</span>
           <span class="v"><input class="psaci hodnota tab" data-pole="zustatek"
-                inputmode="numeric" value="" aria-label="Zůstatek na účtu v korunách"></span>
+                inputmode="numeric" aria-label="Zůstatek na účtu v korunách"></span>
         </div>
         <div class="row">
           <span class="k">Osobní odběr, Kč</span>
           <span class="v"><input class="psaci hodnota tab" data-pole="osobniOdber"
-                inputmode="numeric" value="45 000" aria-label="Osobní odběr za měsíc"></span>
+                inputmode="numeric" aria-label="Osobní odběr za měsíc"></span>
         </div>
       </div>
-      <div class="txt dim mt1" data-p="pod">Sazba drží cenu času, zůstatek a odběr runway.</div>
+      <div class="txt dim mt1" data-p="pod"></div>
 
       <div class="center mt3">
         <button class="pill solid" data-akce="zacni">Spustit přístroj</button>
@@ -3644,31 +3903,31 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 <div class="screen s-panel">
     <div class="stage">
 
-      <span class="lbl mt3" data-p="datum" data-go="tyden">Pondělí 4. srpna</span>
+      <span class="lbl mt3" data-p="datum" data-go="tyden"></span>
 
       <div class="pair mt3">
         <span class="lbl">Tento měsíc</span>
-        <div class="hero"><span data-p="mesic">68 400</span><span class="unit">Kč</span></div>
+        <div class="hero"><span data-p="mesic"></span><span class="unit">Kč</span></div>
       </div>
 
       <div class="stats mt3">
         <div class="stat">
-          <div class="n" data-p="tyden">31,5</div>
+          <div class="n" data-p="tyden"></div>
           <span class="lbl">Za týden</span>
         </div>
         <div class="stat">
-          <div class="n" data-p="faktura">42 000</div>
+          <div class="n" data-p="faktura"></div>
           <span class="lbl">K faktuře</span>
         </div>
         <div class="stat">
-          <div class="n" data-p="lhuta">0</div>
+          <div class="n" data-p="lhuta"></div>
           <span class="lbl">Po lhůtě</span>
         </div>
       </div>
 
       <div class="hstack mt2" data-p="horiRadek" data-go="nabidky">
         <i class="lamp" data-p="lampa"></i>
-        <span class="txt dim" data-p="hori">Nabídka MedicalStore, 7 dní</span>
+        <span class="txt dim" data-p="hori"></span>
       </div>
 
       <div class="rule bleed mt3"></div>
@@ -3676,25 +3935,16 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
       <div class="pair mt3">
         <div class="hstack between">
           <span class="lbl">Hodiny dnes</span>
-          <span class="lbl" data-p="zapisStav">Dnes zapsáno 2,5 h</span>
+          <span class="lbl" data-p="zapisStav"></span>
         </div>
         <div class="hstack between">
           <input class="psaci tab" data-pole="hodiny" inputmode="decimal"
                  placeholder="0,0" aria-label="Hodiny dnes">
-          <span class="lbl tuk" data-akce="naco" data-p="zapisKam">Galochrom</span>
+          <span class="lbl tuk" data-akce="naco" data-p="zapisKam"></span>
         </div>
       </div>
 
-      <div class="list tight mt2" data-p="dnesek">
-        <div class="row">
-          <span class="k">Podklad k faktuře 024</span>
-          <span class="v muted">dnes</span>
-        </div>
-        <div class="row">
-          <span class="k">V Inboxu</span>
-          <span class="v muted">3 zápisy</span>
-        </div>
-      </div>
+      <div class="list tight mt2" data-p="dnesek"></div>
 
     </div>
 
@@ -3718,11 +3968,11 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 <div class="screen s-tyden">
     <div class="stage">
 
-      <span class="lbl mt3" data-p="rozsah">29. července až 4. srpna</span>
+      <span class="lbl mt3" data-p="rozsah"></span>
 
       <div class="pair mt4">
         <span class="lbl">Odpracováno</span>
-        <div class="hero"><span data-p="hodin">31,5</span><span class="unit">hodiny</span></div>
+        <div class="hero"><span data-p="hodin"></span><span class="unit">hodiny</span></div>
       </div>
 
       <div class="bars mt4" data-p="sloupce">
@@ -3737,27 +3987,22 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div class="stats mt5">
         <div class="stat">
-          <div class="n" data-p="placeno">24,0</div>
+          <div class="n" data-p="placeno"></div>
           <span class="lbl">Placeno</span>
         </div>
         <div class="stat">
-          <div class="n" data-p="rezie">7,5</div>
+          <div class="n" data-p="rezie"></div>
           <span class="lbl">Režie</span>
         </div>
         <div class="stat">
-          <div class="n" data-p="hodnota">28 800</div>
+          <div class="n" data-p="hodnota"></div>
           <span class="lbl">Hodnota</span>
         </div>
       </div>
 
       <div class="rule bleed mt4"></div>
 
-      <div class="list" data-p="udalosti">
-        <div class="row">
-          <span class="k">Posun fáze</span>
-          <span class="v">Galochrom, stavba</span>
-        </div>
-      </div>
+      <div class="list" data-p="udalosti"></div>
 
     </div>
 
@@ -3795,132 +4040,11 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
            Nápověda patří k úpravě, prázdno k nabídce, ze které se všechno
            vypnulo. Kdyby to byly dva bloky, obrazovka by se mezi režimy
            poskočila o výšku toho druhého. -->
-      <div class="txt dim mt1" data-p="napoveda" hidden>Ťuknutí modul vypne a zapne.</div>
+      <div class="txt dim mt1" data-p="napoveda" hidden></div>
 
       <div class="txt dim mt1" data-p="prazdno" hidden>Vypnuto je vše, ťuknutím vrátíš.</div>
 
-      <div class="mods mt3" data-p="mods">
-
-        <button class="mod" data-go="zakazky">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg>
-            <i class="wait">3</i>
-          </span>
-          <span class="lbl">Jobs</span>
-        </button>
-
-        <button class="mod" data-go="vyhled">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg>
-            <i class="wait">1</i>
-          </span>
-          <span class="lbl">Runway</span>
-        </button>
-
-        <button class="mod" data-go="kasa">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
-            <i class="wait">2</i>
-          </span>
-          <span class="lbl">Cash</span>
-        </button>
-
-        <button class="mod" data-go="hromadka">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg>
-            <i class="wait">3</i>
-          </span>
-          <span class="lbl">Capture</span>
-        </button>
-
-        <button class="mod" data-go="klienti">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 10.5h17v10h-17z"/><path d="M3.5 10.5l2.5-4h12l2.5 4"/><path d="M9.5 14h5"/></svg>
-          </span>
-          <span class="lbl">Clients</span>
-        </button>
-
-        <button class="mod" data-go="nabidky">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
-            <i class="wait">1</i>
-          </span>
-          <span class="lbl">Proposals</span>
-        </button>
-
-        <button class="mod" data-go="sliby">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M5.5 3.5h13v17l-6.5-3.5-6.5 3.5z"/><path d="M9 10l2.5 2.5 4-4"/></svg>
-            <i class="wait">2</i>
-          </span>
-          <span class="lbl">Promises</span>
-        </button>
-
-        <button class="mod" data-go="terminy">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 6.5h17v14h-17z"/><path d="M3.5 11h17"/><path d="M8 3.5v4M16 3.5v4"/><path d="M7.5 15h3"/></svg>
-          </span>
-          <span class="lbl">Deadlines</span>
-        </button>
-
-        <button class="mod" data-go="vykaz">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5h4"/></svg>
-          </span>
-          <span class="lbl">Timesheet</span>
-        </button>
-
-        <button class="mod" data-go="revize">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M15.5 15.5l5 5"/><path d="M7.5 10.5l2 2 4-4"/></svg>
-          </span>
-          <span class="lbl">Audit</span>
-        </button>
-
-        <button class="mod" data-go="radar">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg>
-            <i class="wait">2</i>
-          </span>
-          <span class="lbl">Radar</span>
-        </button>
-
-        <button class="mod" data-go="outreach">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 6.5h17v11h-17z"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
-          </span>
-          <span class="lbl">Outreach</span>
-        </button>
-
-        <button class="mod" data-go="scenarios">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 20.5V9"/><path d="M12 9L6.5 3.5"/><path d="M12 9l5.5-5.5"/><circle cx="12" cy="20.5" r="1.4"/></svg>
-          </span>
-          <span class="lbl">Scenarios</span>
-        </button>
-
-        <button class="mod" data-go="hledani">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>
-          </span>
-          <span class="lbl">Search</span>
-        </button>
-
-        <button class="mod" data-go="data">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 6.5c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 6.5v11c0 1.7 3.6 3 8 3s8-1.3 8-3v-11"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
-          </span>
-          <span class="lbl">Data</span>
-        </button>
-
-        <button class="mod" data-go="nastaveni">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8h6M14.5 8h6M3.5 16h4M12.5 16h8"/><circle cx="12" cy="8" r="2.5"/><circle cx="10" cy="16" r="2.5"/></svg>
-          </span>
-          <span class="lbl">Settings</span>
-        </button>
-
-      </div>
+      <div class="mods mt3" data-p="mods"></div>
 
     </div>
 
@@ -3946,48 +4070,20 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div class="head-line mt3">
         <span class="lbl">Na stole</span>
-        <span class="num tab" data-p="soucet">150 000 Kč</span>
+        <span class="num tab" data-p="soucet"></span>
       </div>
 
       <div class="rule bleed mt3"></div>
 
-      <div class="list" data-p="seznam">
-        <div class="item" data-go="zakazka" data-id="z023">
-          <div>
-            <div class="txt">023 Galochrom</div>
-            <div class="sub">Akviziční pipeline, stavba</div>
-          </div>
-          <span class="side txt tab">86 000</span>
-        </div>
-
-        <div class="item prohnuta" data-go="zakazka" data-id="z024">
-          <div>
-            <div class="txt">024 MedicalStore</div>
-            <div class="sub">AI akvizice, nabídka, 46 z 44 hodin</div>
-          </div>
-          <span class="side txt tab">64 000</span>
-        </div>
-
-        <div class="item muted" data-go="zakazka" data-id="z019">
-          <div>
-            <div class="txt">019 Autoservis Topinka</div>
-            <div class="sub">Web, péče</div>
-          </div>
-        </div>
-      </div>
+      <div class="list" data-p="seznam"></div>
 
       <div class="drawer mt3" data-p="zasuvka">
         <button class="uchop">
-          <span class="lbl" data-p="zasuvkaPopis">Zásuvka, 11 doplacených</span>
+          <span class="lbl" data-p="zasuvkaPopis"></span>
           <i class="rukojet"></i>
         </button>
         <div class="obsah">
-          <div class="list tight" data-p="archiv">
-            <div class="row">
-              <span class="k">018 Automat na faktury</span>
-              <span class="v tab">70 000</span>
-            </div>
-          </div>
+          <div class="list tight" data-p="archiv"></div>
         </div>
       </div>
 
@@ -4019,7 +4115,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <button class="back mt3" data-back>
         <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
-        <span class="lbl" data-p="hlavicka">Zakázka 023, Galochrom</span>
+        <span class="lbl" data-p="hlavicka"></span>
       </button>
 
       <div data-p="chybi" hidden>
@@ -4032,11 +4128,11 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
       <div data-p="telo">
 
         <div class="title sm mt2">
-          <input class="psaci" data-pole="nazev" value="Akviziční pipeline" aria-label="Název zakázky">
+          <input class="psaci" data-pole="nazev" aria-label="Název zakázky">
         </div>
 
         <div class="fazovka mt2">
-          <span class="lbl" data-p="faze">Stavba</span>
+          <span class="lbl" data-p="faze"></span>
           <div class="phases" data-akce="faze" data-p="pasek">
             <i class="done"></i>
             <i class="done"></i>
@@ -4053,29 +4149,29 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
         <div class="list tight">
           <div class="row">
-            <span class="k" data-p="zaplacenoLbl">Zaplaceno 43 000</span>
-            <span class="v"><input class="psaci hodnota tab" data-pole="cena" inputmode="numeric" value="86 000" aria-label="Cena"></span>
+            <span class="k" data-p="zaplacenoLbl"></span>
+            <span class="v"><input class="psaci hodnota tab" data-pole="cena" inputmode="numeric" aria-label="Cena"></span>
           </div>
           <div class="row">
-            <span class="k" data-p="terminLbl">Termín, za 12 dní</span>
-            <span class="v"><input class="psaci hodnota" type="date" data-pole="termin" value="2025-08-16" aria-label="Termín"></span>
+            <span class="k" data-p="terminLbl"></span>
+            <span class="v"><input class="psaci hodnota" type="date" data-pole="termin" aria-label="Termín"></span>
           </div>
           <div class="row">
-            <span class="k" data-p="hodinyLbl">Hodiny, 38,5 z</span>
-            <span class="v"><input class="psaci hodnota tab" data-pole="odhad" inputmode="numeric" value="60" aria-label="Odhad hodin"></span>
+            <span class="k" data-p="hodinyLbl"></span>
+            <span class="v"><input class="psaci hodnota tab" data-pole="odhad" inputmode="numeric" aria-label="Odhad hodin"></span>
           </div>
           <div class="row">
-            <span class="k" data-p="sazbaLbl">Skutečná sazba</span>
-            <span class="v" data-p="sazba">2 234 Kč/h</span>
+            <span class="k" data-p="sazbaLbl"></span>
+            <span class="v" data-p="sazba"></span>
           </div>
         </div>
 
         <div class="pair mt2">
           <div class="hstack between">
             <span class="lbl">Další krok</span>
-            <span class="lbl tuk" data-akce="checklist" data-p="seznam">Seznam 3 z 5</span>
+            <span class="lbl tuk" data-akce="checklist" data-p="seznam"></span>
           </div>
-          <input class="psaci" data-pole="krok" value="Poslat náhled ke schválení." aria-label="Další krok">
+          <input class="psaci" data-pole="krok" aria-label="Další krok">
         </div>
 
         <div class="hstack between mt2">
@@ -4118,8 +4214,8 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
       <div class="hstack between mt3">
         <div class="pair">
           <span class="lbl">Klient</span>
-          <input class="psaci" data-pole="klient" placeholder="Jméno" value="Galochrom" aria-label="Klient">
-          <span class="lbl mt1" data-p="klientHint" data-akce="klient">Známý klient</span>
+          <input class="psaci" data-pole="klient" placeholder="Jméno" aria-label="Klient">
+          <span class="lbl mt1" data-p="klientHint" data-akce="klient"></span>
         </div>
         <div class="pair right">
           <span class="lbl">Typ</span>
@@ -4129,13 +4225,13 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div class="pair mt3">
         <span class="lbl">Co to je</span>
-        <input class="psaci" data-pole="nazev" placeholder="Krátký název" value="Akviziční pipeline" aria-label="Název">
+        <input class="psaci" data-pole="nazev" placeholder="Krátký název" aria-label="Název">
       </div>
 
       <div class="pair mt3">
         <span class="lbl">Cena</span>
         <div class="hstack">
-          <input class="psaci tab" data-pole="cena" inputmode="numeric" placeholder="0" value="86 000" aria-label="Cena">
+          <input class="psaci tab" data-pole="cena" inputmode="numeric" placeholder="0" aria-label="Cena">
           <div class="txt psaci volba-ceny" data-akce="cenaTyp" data-p="cenaTyp">pevná</div>
         </div>
       </div>
@@ -4143,11 +4239,11 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
       <div class="hstack between mt3">
         <div class="pair">
           <span class="lbl">Odhad hodin</span>
-          <input class="psaci tab" data-pole="odhad" inputmode="numeric" placeholder="0" value="60" aria-label="Odhad hodin">
+          <input class="psaci tab" data-pole="odhad" inputmode="numeric" placeholder="0" aria-label="Odhad hodin">
         </div>
         <div class="pair right">
           <span class="lbl">Termín</span>
-          <input class="psaci" type="date" data-pole="termin" value="2025-08-16" aria-label="Termín">
+          <input class="psaci" type="date" data-pole="termin" aria-label="Termín">
         </div>
       </div>
 
@@ -4187,8 +4283,8 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
           <div class="hstack" data-p="cislo">
             <div class="hero" data-p="tydnu">14</div>
             <div>
-              <span class="lbl" data-p="jednotka">týdnů</span>
-              <div class="txt dim mt1" data-p="doKdy">do 12. ledna</div>
+              <span class="lbl" data-p="jednotka"></span>
+              <div class="txt dim mt1" data-p="doKdy"></div>
             </div>
           </div>
           <div data-p="prekrok" hidden>
@@ -4213,15 +4309,15 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div class="stats mt3" data-p="staty">
         <div class="stat">
-          <div class="n" data-p="jiste">186 000</div>
+          <div class="n" data-p="jiste"></div>
           <span class="lbl" title="Vystavené faktury a zaplacené zálohy">Jisté</span>
         </div>
         <div class="stat">
-          <div class="n" data-p="vazene">92 400</div>
+          <div class="n" data-p="vazene"></div>
           <span class="lbl" title="Pipeline po vynásobení vahou fáze">Vážené</span>
         </div>
         <div class="stat">
-          <div class="n" data-p="odtok">57 704</div>
+          <div class="n" data-p="odtok"></div>
           <span class="lbl" title="Provoz, osobní odběr a daň za měsíc">Odtok</span>
         </div>
       </div>
@@ -4272,31 +4368,15 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div class="hstack mt2">
         <i class="lamp" data-p="lampa"></i>
-        <span class="txt grow" data-p="dira">Od prosince chybí 33 920 Kč.</span>
+        <span class="txt grow" data-p="dira"></span>
       </div>
 
       <div class="head-line mt2">
         <span class="lbl">Co přijde</span>
-        <span class="lbl" data-p="pocet">9 položek</span>
+        <span class="lbl" data-p="pocet"></span>
       </div>
 
-      <div class="list" data-p="pipeline">
-        <div class="item" data-go="zakazka" data-id="z023">
-          <div>
-            <div class="txt">Faktura 2026034</div>
-            <div class="sub">Galochrom, 12. září</div>
-          </div>
-          <span class="side txt tab">43 000</span>
-        </div>
-
-        <div class="item" data-go="zakazka" data-id="z025">
-          <div>
-            <div class="txt">025 Web</div>
-            <div class="sub">Ippa Caffe, nabídka, 21. října</div>
-          </div>
-          <span class="side txt tab">25 600<span class="sub">40 %</span></span>
-        </div>
-      </div>
+      <div class="list" data-p="pipeline"></div>
 
       <div class="prazdno" data-p="prazdno" hidden>
         <b>Nic se neblíží</b>
@@ -4304,9 +4384,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         odtok a runway se krátí sám.
       </div>
 
-      <div class="pod mt2" data-p="puvod">
-        Váhy fází jsou cizí odhad, ne tvoje čísla. Vlastní bude u nabídky.
-      </div>
+      <div class="pod mt2" data-p="puvod"></div>
 
     </div>
 
@@ -4332,7 +4410,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div class="head-line mt3">
         <span class="lbl">Scenarios</span>
-        <span class="lbl" data-p="zatez">61,6 h týdně</span>
+        <span class="lbl" data-p="zatez"></span>
       </div>
 
       <!-- Přístroj. Schová se celý, když není zůstatek: runway se bez
@@ -4347,7 +4425,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
           </div>
           <div class="stred">
             <div class="hero sm" data-p="rozdil">+23</div>
-            <span class="lbl" data-p="jednotka">týdnů</span>
+            <span class="lbl" data-p="jednotka"></span>
           </div>
           <div class="kraj p">
             <span class="lbl">Po</span>
@@ -4363,7 +4441,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
              schválně stejně vysoký jako měřidlo: přepnutí stavu nesmí
              posunout pult, na který míří palec. -->
         <div class="center mt2" data-p="obzor" hidden>
-          <div class="hero sm" data-p="obzorSlovo">Přes rok</div>
+          <div class="hero sm" data-p="obzorSlovo"></div>
           <span class="lbl" data-p="obzorLbl">runway po scénáři</span>
         </div>
 
@@ -4380,12 +4458,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
           <span class="lbl kraj p">Rok</span>
         </div>
 
-        <div class="pod mt1" data-p="reci">
-          <div class="veta dopad">Do roka přiteče o 332 000 Kč víc.</div>
-          <div class="veta dlouha">Paušál se do runway počítá jako jistý příjem.
-            Dokud není podepsaný, je to slib, a slib se dá vypovědět mailem.</div>
-          <div class="veta vic" data-akce="vice">Celé znění, 2 poznámky</div>
-        </div>
+        <div class="pod mt1" data-p="reci"></div>
 
       </div>
 
@@ -4491,25 +4564,25 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
           <button class="krok" data-akce="mesic-zpet" aria-label="Předchozí měsíc">
             <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
           </button>
-          <span class="lbl" data-p="mesic">Srpen</span>
+          <span class="lbl" data-p="mesic"></span>
           <button class="krok" data-akce="mesic-vpred" aria-label="Další měsíc">
             <svg width="14" height="14" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
           </button>
         </div>
-        <div class="hero"><span data-p="hodin">12,5</span><span class="unit">hodiny</span></div>
+        <div class="hero"><span data-p="hodin"></span><span class="unit">hodiny</span></div>
       </div>
 
       <div class="stats mt4">
         <div class="stat">
-          <div class="n" data-p="fakturace">9,0</div>
+          <div class="n" data-p="fakturace"></div>
           <span class="lbl">K fakturaci</span>
         </div>
         <div class="stat">
-          <div class="n" data-p="rezie">3,5</div>
+          <div class="n" data-p="rezie"></div>
           <span class="lbl">Režie</span>
         </div>
         <div class="stat">
-          <div class="n" data-p="koruny">10 800</div>
+          <div class="n" data-p="koruny"></div>
           <span class="lbl">Korun</span>
         </div>
       </div>
@@ -4519,9 +4592,9 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
       <div class="pair mt3">
         <div class="hstack between">
           <span class="lbl">Zapsat hodiny</span>
-          <span class="lbl tuk" data-akce="druh" data-p="druh">Zakázka</span>
+          <span class="lbl tuk" data-akce="druh" data-p="druh"></span>
         </div>
-        <div class="txt psaci volba" data-akce="naco" data-p="cil">023 Galochrom</div>
+        <div class="txt psaci volba" data-akce="naco" data-p="cil"></div>
       </div>
 
       <div class="hstack between mt3">
@@ -4532,7 +4605,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         </div>
         <div class="pair right">
           <span class="lbl">Den</span>
-          <input class="psaci" type="date" data-pole="den" value="2026-08-04" aria-label="Den">
+          <input class="psaci" type="date" data-pole="den" aria-label="Den">
         </div>
       </div>
 
@@ -4542,16 +4615,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div class="rule bleed mt4"></div>
 
-      <div class="list tight" data-p="rozpis">
-        <div class="row">
-          <span class="k">4. 8. Galochrom</span>
-          <span class="v">2,5</span>
-        </div>
-        <div class="row">
-          <span class="k">2. 8. MedicalStore, režie</span>
-          <span class="v">3,5</span>
-        </div>
-      </div>
+      <div class="list tight" data-p="rozpis"></div>
 
       <div class="center mt3">
         <button class="pill ghost" data-go="faktura">Podklad k faktuře</button>
@@ -4580,7 +4644,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     <div class="stage">
 
       <div class="pair mt3">
-        <span class="lbl" data-p="mesic">Hotovo, srpen</span>
+        <span class="lbl" data-p="mesic"></span>
         <div class="hstack">
           <div class="flaps" data-p="hotovo">
             <i class="flap">6</i>
@@ -4599,19 +4663,19 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
       <div class="list tight" data-p="rozpad">
         <div class="row">
           <span class="k">Zaplaceno</span>
-          <span class="v" data-p="zaplaceno">26 400</span>
+          <span class="v" data-p="zaplaceno"></span>
         </div>
         <div class="row">
           <span class="k">Nefakturováno</span>
-          <span class="v" data-p="nefakturovano">43 000</span>
+          <span class="v" data-p="nefakturovano"></span>
         </div>
         <div class="row" data-p="radekCeka">
           <span class="k">Čeká</span>
-          <span class="v muted" data-p="ceka">0</span>
+          <span class="v muted" data-p="ceka"></span>
         </div>
         <div class="row propadla" data-p="radekPoSplatnosti">
           <span class="k">Po splatnosti</span>
-          <span class="v" data-p="poSplatnosti">11 600</span>
+          <span class="v" data-p="poSplatnosti"></span>
         </div>
       </div>
 
@@ -4627,7 +4691,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
             <i class="lamp off" data-p="dphLampa"></i>
             <span class="lbl">DPH, letos</span>
           </span>
-          <span class="lbl dph-cislo" data-p="dphCislo">708 400 / 2 000 000</span>
+          <span class="lbl dph-cislo" data-p="dphCislo"></span>
         </div>
         <div class="gauge pasek mt1" role="img"
              aria-label="Obrat proti limitu pro plátcovství DPH">
@@ -4644,18 +4708,18 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
           <i class="hladina" data-p="danHladina" style="height:30%"></i>
         </div>
         <div class="grow">
-          <span class="lbl" data-p="danNazev">Paušální daň</span>
-          <div class="txt tab" data-p="dan">9 984 Kč</div>
-          <div class="pod" data-p="danRezim">Pevná částka, provoz 2 720 Kč</div>
+          <span class="lbl" data-p="danNazev"></span>
+          <div class="txt tab" data-p="dan"></div>
+          <div class="pod" data-p="danRezim"></div>
         </div>
       </div>
 
       <div class="mt1" data-p="pausalBlok">
         <div class="head-line pausal-hlava">
           <span class="lbl">Paušály z péče</span>
-          <span class="lbl tab nowrap cislo" data-p="pausal">10 000 Kč měsíčně</span>
+          <span class="lbl tab nowrap cislo" data-p="pausal"></span>
         </div>
-        <div class="pod" data-p="pausalPece">2 klienti v péči nemají paušál.</div>
+        <div class="pod" data-p="pausalPece"></div>
       </div>
 
       <div class="head-line mt1">
@@ -4694,7 +4758,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
       <div class="pair mt3">
         <span class="lbl">Posledních dvanáct měsíců</span>
         <div class="hstack">
-          <div class="hero sm" data-p="soucet">1 131 000</div>
+          <div class="hero sm" data-p="soucet"></div>
           <span class="lbl">Kč</span>
         </div>
       </div>
@@ -4716,15 +4780,15 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div class="stats mt2" data-p="staty">
         <div class="stat">
-          <div class="n" data-p="prumer">94 250</div>
+          <div class="n" data-p="prumer"></div>
           <span class="lbl" title="Průměr na měsíc">Měsíčně</span>
         </div>
         <div class="stat">
-          <div class="n" data-p="nejlepsi">189 000</div>
+          <div class="n" data-p="nejlepsi"></div>
           <span class="lbl" data-p="nejlepsiPopis" title="Nejlepší měsíc">Nejlepší</span>
         </div>
         <div class="stat">
-          <div class="n" data-p="zakazka">84 833</div>
+          <div class="n" data-p="zakazka"></div>
           <span class="lbl" title="Průměrná doplacená zakázka">Zakázka</span>
         </div>
       </div>
@@ -4739,7 +4803,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div class="head-line predpoved-hlava mt3">
         <span class="lbl">Předpověď, šest měsíců</span>
-        <span class="lbl tab cislo" data-p="predpovedSoucet">Jisté 131 000 Kč</span>
+        <span class="lbl tab cislo" data-p="predpovedSoucet"></span>
       </div>
 
       <div class="list tight predpoved" data-p="predpoved">
@@ -4759,9 +4823,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         nula a runway se krátí sama.
       </div>
 
-      <div class="pod mt1" data-p="predpovedPod">
-        Vážené je odhad podle fáze, nesčítá se.
-      </div>
+      <div class="pod mt1" data-p="predpovedPod"></div>
 
       <div class="mt2">
         <button class="odkaz" data-go="vyhled">
@@ -4805,33 +4867,24 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
       <div data-p="telo">
 
         <div class="head-line mt3">
-          <div class="title sm" data-p="klient">Galochrom</div>
+          <div class="title sm" data-p="klient"></div>
           <span class="num tab"><span data-p="castka">43 000</span> Kč</span>
         </div>
 
-        <span class="lbl mt2" data-p="pod">Zakázka 023, pevná cena</span>
+        <span class="lbl mt2" data-p="pod"></span>
 
         <div class="rule bleed mt3"></div>
 
-        <div class="list tight" data-p="rozpis">
-          <div class="row">
-            <span class="k">Akviziční pipeline<span class="muted">doplatek</span></span>
-            <span class="v">43 000</span>
-          </div>
-          <div class="row">
-            <span class="k">Odpracováno</span>
-            <span class="v">38,5 h, 2 234 Kč/h</span>
-          </div>
-        </div>
+        <div class="list tight" data-p="rozpis"></div>
 
         <div class="center mt3">
           <div class="qr" data-p="qr" role="img" aria-label="QR platba"></div>
         </div>
 
-        <span class="lbl center mt1" data-p="splatnost">Splatnost 19. srpna, za 14 dní</span>
+        <span class="lbl center mt1" data-p="splatnost"></span>
 
         <div class="center mt2">
-          <button class="pill solid" data-akce="hlavni" data-p="akce">Vystavit</button>
+          <button class="pill solid" data-akce="hlavni" data-p="akce"></button>
         </div>
 
       </div>
@@ -4865,8 +4918,8 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     <div class="stage">
 
       <div class="pair center push">
-        <span class="lbl" data-p="stav">Nahrávám</span>
-        <div class="hero" data-p="cas">00:12</div>
+        <span class="lbl" data-p="stav"></span>
+        <div class="hero" data-p="cas"></div>
       </div>
 
       <div class="wave mt4" data-p="vlna">
@@ -4877,7 +4930,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <i></i>
       </div>
 
-      <div class="txt muted center slova mt3" data-p="slova">do pipeline přidat scoring leadů podle oboru a velikosti firmy</div>
+      <div class="txt muted center slova mt3" data-p="slova"></div>
 
       <div class="mid push">
         <button class="medallion static nahrava" aria-label="Nahrávání zápisu">
@@ -4886,7 +4939,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         </button>
       </div>
 
-      <div class="txt muted center mt3" data-p="napoveda">Pusť a uloží se</div>
+      <div class="txt muted center mt3" data-p="napoveda"></div>
 
       <div class="center mt3" data-p="zpatky" hidden>
         <button class="pill ghost" data-back>Zpátky</button>
@@ -4903,41 +4956,19 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div class="head-line mt3">
         <span class="lbl">Inbox</span>
-        <span class="num" data-p="pocet">3</span>
+        <span class="num" data-p="pocet"></span>
       </div>
 
-      <div class="txt muted cely mt2" data-p="naposled" data-go="zakazka" hidden>Naposled psáno na 023 Galochrom, tam míří návrhy.</div>
+      <div class="txt muted cely mt2" data-p="naposled" data-go="zakazka" hidden></div>
 
       <div data-p="otevreny" hidden>
         <span class="lbl mt4">Otevřený zápis</span>
-        <div class="txt cely mt2" data-p="otevrenyText">Do pipeline přidat scoring leadů podle oboru a velikosti firmy.</div>
-        <div class="txt muted cely mt1" data-p="otevrenyKde">Zařazeno k 023 Galochrom, z hlasu, před 2 h</div>
+        <div class="txt cely mt2" data-p="otevrenyText"></div>
+        <div class="txt muted cely mt1" data-p="otevrenyKde"></div>
         <div class="rule bleed mt3"></div>
       </div>
 
-      <div class="list mt4" data-p="seznam">
-        <div class="item" data-akce="zarad" data-id="w1">
-          <div>
-            <div class="txt">Scoring do pipeline</div>
-            <div class="sub">vypadá to na 023 Galochrom</div>
-          </div>
-          <span class="side sub">před 2 h</span>
-        </div>
-        <div class="item" data-akce="zarad" data-id="w2">
-          <div>
-            <div class="txt">Ozvat se v pátek</div>
-            <div class="sub">vypadá to na 026 Ergosenc</div>
-          </div>
-          <span class="side sub">před 4 h</span>
-        </div>
-        <div class="item" data-akce="zarad" data-id="w3">
-          <div>
-            <div class="txt">Fotky z provozu</div>
-            <div class="sub">vypadá to na 025 Ippa Caffe</div>
-          </div>
-          <span class="side sub">včera</span>
-        </div>
-      </div>
+      <div class="list mt4" data-p="seznam"></div>
 
       <div class="center mt5">
         <button class="pill ghost" data-akce="rucne">Psát rukou</button>
@@ -4969,45 +5000,12 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 <div class="screen s-hledani">
     <div class="stage">
 
-      <input class="groove mt3" data-pole="dotaz" type="text" value="Galochrom"
+      <input class="groove mt3" data-pole="dotaz" type="text"
              placeholder="Hledat" aria-label="Hledat"
              inputmode="search" enterkeyhint="search"
              autocomplete="off" autocapitalize="off" spellcheck="false">
 
-      <div data-p="nalezy">
-
-        <span class="lbl mt4">Jobs</span>
-        <div class="list">
-          <div class="item" data-go="zakazka" data-id="z023">
-            <div>
-              <div class="txt">023 Galochrom</div>
-              <div class="sub">Akviziční pipeline, stavba</div>
-            </div>
-            <span class="side txt tab">86 000</span>
-          </div>
-        </div>
-
-        <span class="lbl mt4">Clients</span>
-        <div class="list">
-          <div class="item" data-go="klient" data-id="k1">
-            <div>
-              <div class="txt">Galochrom</div>
-              <div class="sub">1 zakázka, 38,5 hodiny</div>
-            </div>
-          </div>
-        </div>
-
-        <span class="lbl mt4">Capture</span>
-        <div class="list">
-          <div class="item" data-go="hromadka" data-id="w4">
-            <div>
-              <div class="txt">Rozsah pipeline</div>
-              <div class="sub">z hovoru, před 7 dny</div>
-            </div>
-          </div>
-        </div>
-
-      </div>
+      <div data-p="nalezy"></div>
 
     </div>
 
@@ -5033,54 +5031,12 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div class="head-line mt3">
         <span class="lbl">Clients</span>
-        <span class="num tab" data-p="pocet">5</span>
+        <span class="num tab" data-p="pocet"></span>
       </div>
 
       <div class="rule bleed mt3"></div>
 
-      <div class="mt1" data-p="seznam">
-
-        <div class="karta pece" data-go="klient" data-id="k4">
-          <div class="hlava">
-            <span class="jmeno">Autoservis Topinka</span>
-            <span class="kdy">před 180 dny</span>
-          </div>
-          <div class="odkud">Doporučení, Kuřim</div>
-          <div class="gauge teplomer mt1" role="img"
-               aria-label="Teploměr vztahu, poslední kontakt před 180 dny">
-            <i class="hladina" style="width:0%"></i>
-          </div>
-          <button class="pausal" data-akce="pausal" data-id="k4">
-            <span class="co">Péče bez paušálu</span>
-            <span class="lbl">Sjednat</span>
-          </button>
-        </div>
-
-        <div class="karta" data-go="klient" data-id="k5">
-          <div class="hlava">
-            <span class="jmeno">Ergosenc</span>
-            <span class="kdy">před 5 dny</span>
-          </div>
-          <div class="odkud">LinkedIn, Olomouc</div>
-          <div class="gauge teplomer mt1" role="img"
-               aria-label="Teploměr vztahu, poslední kontakt před 5 dny">
-            <i class="hladina" style="width:94%"></i>
-          </div>
-        </div>
-
-        <div class="karta" data-go="klient" data-id="k1">
-          <div class="hlava">
-            <span class="jmeno">Galochrom</span>
-            <span class="kdy">dnes</span>
-          </div>
-          <div class="odkud">Doporučení, Brno</div>
-          <div class="gauge teplomer mt1" role="img"
-               aria-label="Teploměr vztahu, poslední kontakt dnes">
-            <i class="hladina" style="width:100%"></i>
-          </div>
-        </div>
-
-      </div>
+      <div class="mt1" data-p="seznam"></div>
 
       <div class="center mt3">
         <button class="pill solid" data-akce="novy">Nový klient</button>
@@ -5122,11 +5078,11 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div data-p="telo">
 
-        <div class="title mt2" data-p="jmeno">Galochrom</div>
+        <div class="title mt2" data-p="jmeno"></div>
 
         <div class="head-line mt2">
-          <span class="lbl" data-p="odkud">Doporučení, Brno</span>
-          <span class="lbl" data-p="plati">Platí včas</span>
+          <span class="lbl" data-p="odkud"></span>
+          <span class="lbl" data-p="plati"></span>
         </div>
 
         <div class="hstack mt2">
@@ -5134,43 +5090,38 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
                aria-label="Teploměr vztahu, poslední kontakt dnes">
             <i class="hladina" style="width:100%"></i>
           </div>
-          <span class="lbl nowrap" data-p="kontakt">Dnes</span>
+          <span class="lbl nowrap" data-p="kontakt"></span>
         </div>
 
         <div class="rule bleed mt3"></div>
 
         <div class="stats divided mt3">
           <div class="stat">
-            <div class="n tab" data-p="utratil">43 000</div>
+            <div class="n tab" data-p="utratil"></div>
             <span class="lbl">Utratil</span>
           </div>
           <div class="stat">
-            <div class="n tab" data-p="zakazek">1</div>
+            <div class="n tab" data-p="zakazek"></div>
             <span class="lbl">Zakázky</span>
           </div>
           <div class="stat">
-            <div class="n tab" data-p="hodin">38,5</div>
+            <div class="n tab" data-p="hodin"></div>
             <span class="lbl">Hodin</span>
           </div>
         </div>
 
         <div class="pair mt3">
           <span class="lbl">Další krok</span>
-          <div class="txt" data-p="krok">Poslat náhled Galochromu, zítra</div>
+          <div class="txt" data-p="krok"></div>
         </div>
 
         <span class="lbl mt2">Zakázky</span>
-        <div class="list tight" data-p="zakazky">
-          <div class="row" data-go="zakazka" data-id="z023">
-            <span class="k">023 Akviziční pipeline</span>
-            <span class="v tab">86 000</span>
-          </div>
-        </div>
+        <div class="list tight" data-p="zakazky"></div>
 
         <div class="hstack between mt3">
-          <a class="kontaktni" data-p="mail" href="mailto:pavel@galochrom.cz">
+          <a class="kontaktni" data-p="mail">
             <span class="lbl">Napsat</span>
-            <span class="adresa" data-p="adresa">pavel@galochrom.cz</span>
+            <span class="adresa" data-p="adresa"></span>
           </a>
           <button class="pill solid" data-akce="slib">Slíbit</button>
         </div>
@@ -5204,44 +5155,26 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
           <span class="lbl">Čeká na odpověď</span>
           <span class="znak">
             <i class="lamp" data-p="lampa"></i>
-            <span class="lbl" data-p="ticho">1 mlčí 7 dní</span>
+            <span class="lbl" data-p="ticho"></span>
           </span>
         </div>
         <div class="hstack">
-          <div class="hero sm tab" data-p="ceka">64 000</div>
+          <div class="hero sm tab" data-p="ceka"></div>
           <span class="lbl">Kč</span>
         </div>
       </div>
 
       <div class="rule bleed mt3"></div>
 
-      <div class="list" data-p="seznam">
-
-        <div class="item" data-akce="posun" data-id="n1">
-          <div>
-            <div class="txt">MedicalStore</div>
-            <div class="sub"><i class="lamp"></i>Odeslaná před 7 dny, ticho</div>
-          </div>
-          <span class="side txt tab">64 000</span>
-        </div>
-
-        <div class="item muted" data-akce="posun" data-id="n4">
-          <div>
-            <div class="txt">Ergosenc</div>
-            <div class="sub">Odmítnutá, cena</div>
-          </div>
-          <span class="side txt tab">18 000</span>
-        </div>
-
-      </div>
+      <div class="list" data-p="seznam"></div>
 
       <div class="stats divided mt2">
         <div class="stat">
-          <div class="n tab" data-p="uspesnost">50 %</div>
+          <div class="n tab" data-p="uspesnost"></div>
           <span class="lbl" title="Podíl přijatých z rozhodnutých nabídek">Úspěšnost</span>
         </div>
         <div class="stat">
-          <div class="n" data-p="duvod">Cena</div>
+          <div class="n" data-p="duvod"></div>
           <span class="lbl" title="Nejčastější důvod odmítnutí">Padá na</span>
         </div>
       </div>
@@ -5252,13 +5185,10 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
              aria-label="Vzorek pro Runway, 2 z 5 odpovězených nabídek, váha je cizí odhad">
           <i class="done"></i><i class="done"></i><i></i><i></i><i></i>
         </div>
-        <span class="lbl nowrap" data-p="vzorek">2 z 5</span>
+        <span class="lbl nowrap" data-p="vzorek"></span>
       </div>
 
-      <div class="pod mt2" data-p="proc">
-        Runway zatím váží nabídky cizím odhadem, 40 %. Tvoje číslo nastoupí
-        od pěti odpovědí, chybí 3 odpovědi.
-      </div>
+      <div class="pod mt2" data-p="proc"></div>
 
       <div class="center mt3">
         <button class="pill solid" data-akce="nova">Zapsat nabídku</button>
@@ -5288,41 +5218,12 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div class="head-line mt3">
         <span class="lbl">Slíbeno</span>
-        <span class="num tab" data-p="pocet">3</span>
+        <span class="num tab" data-p="pocet"></span>
       </div>
 
       <div class="rule bleed mt3"></div>
 
-      <div data-p="seznam">
-
-        <div class="chk hori" data-akce="splnit" data-id="s2">
-          <i class="box"></i>
-          <span class="co">Připomenout nabídku<i class="komu">MedicalStore</i></span>
-          <i class="lamp"></i>
-          <span class="kdy">dnes</span>
-        </div>
-
-        <div class="chk hori" data-akce="splnit" data-id="s3">
-          <i class="box"></i>
-          <span class="co">Podklad k faktuře 024</span>
-          <i class="lamp"></i>
-          <span class="kdy">dnes</span>
-        </div>
-
-        <div class="chk hori" data-akce="splnit" data-id="s1">
-          <i class="box"></i>
-          <span class="co">Poslat náhled<i class="komu">Galochrom</i></span>
-          <i class="lamp"></i>
-          <span class="kdy">zítra</span>
-        </div>
-
-        <div class="chk done" data-akce="splnit" data-id="s4">
-          <i class="box"></i>
-          <span class="co">Poslat rozpis hodin za červenec</span>
-          <span class="kdy">splněno</span>
-        </div>
-
-      </div>
+      <div data-p="seznam"></div>
 
       <div class="center mt3">
         <button class="pill solid" data-akce="novy">Slíbit</button>
@@ -5353,38 +5254,17 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
       <div class="pair mt3">
         <div class="head-line">
           <span class="lbl">Deadlines</span>
-          <span class="lbl" data-p="dalsi">Další za 16 měsíců</span>
+          <span class="lbl" data-p="dalsi"></span>
         </div>
         <div class="hstack">
-          <div class="hero tab" data-p="pocet">5</div>
-          <span class="lbl" data-p="popis">povinností už platí</span>
+          <div class="hero tab" data-p="pocet"></div>
+          <span class="lbl" data-p="popis"></span>
         </div>
       </div>
 
       <div class="rule bleed mt3"></div>
 
-      <div data-p="seznam">
-
-        <div class="item" data-akce="otevri" data-kdy="2026-08-02">
-          <div>
-            <div class="radka"><i class="lamp"></i>
-              <span class="txt">AI Act, článek 50: povinnost transparentnosti</span></div>
-            <div class="sub">Platí od 2. 8. 2026, kdo nasazuje chatboty a generovaný obsah, dozor ČTÚ</div>
-            <div class="prodam">Audit označení výstupů a úprava chatbotů.</div>
-            <div class="sub slibeno">Slíbeno, za 6 dní</div>
-          </div>
-        </div>
-
-        <div class="item dalek muted" data-akce="otevri" data-kdy="2027-12-02">
-          <div>
-            <div class="radka"><i class="lamp off"></i>
-              <span class="txt">AI Act: vysoce rizikové systémy, první vlna</span></div>
-            <div class="sub">Od 2. 12. 2027, za 16 měsíců, provozovatele vysoce rizikových systémů, dozor ČTÚ</div>
-            <div class="prodam">Zatím nic, je to daleko. Neprodávej naléhavost, která není.</div>
-          </div>
-        </div>
-
-      </div>
+      <div data-p="seznam"></div>
 
     </div>
 
@@ -5410,7 +5290,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div class="head-line mt3">
         <span class="lbl">Audit</span>
-        <span class="lbl" data-p="pocet">3 nálezy</span>
+        <span class="lbl" data-p="pocet"></span>
       </div>
 
       <div data-p="nalezeno">
@@ -5419,22 +5299,22 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <!-- Věta se musí vejít na jeden řádek. Na dva se seznam posune
              o půl řádku dolů a poslední nález si sedne na lištu, tedy
              přesně to, co měří preview/check.js jako místo nad lištou. -->
-        <div class="txt dim mt2" data-p="veta">Ztráta, peníze, které nedorazí.</div>
+        <div class="txt dim mt2" data-p="veta"></div>
 
         <div class="rule bleed mt3"></div>
 
         <span class="lbl mt3">Do součtu nejde</span>
         <div class="stats mt2" data-p="staty">
           <div class="stat">
-            <div class="n tab" data-p="posun">7 200</div>
+            <div class="n tab" data-p="posun"></div>
             <span class="lbl" title="Peníze, které dorazí později">Posun</span>
           </div>
           <div class="stat">
-            <div class="n tab" data-p="riziko">0</div>
+            <div class="n tab" data-p="riziko"></div>
             <span class="lbl" title="Expozice, může a nemusí">Riziko</span>
           </div>
           <div class="stat">
-            <div class="n tab" data-p="prilezitost">120 000</div>
+            <div class="n tab" data-p="prilezitost"></div>
             <span class="lbl" title="Co není sjednané">Příležitost</span>
           </div>
         </div>
@@ -5444,33 +5324,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
           <span class="lbl">12 měsíců zpět</span>
         </div>
 
-        <div data-p="seznam">
-
-          <div class="item" data-akce="nalez" data-id="R8-k4">
-            <div>
-              <div class="txt">Péče bez paušálu</div>
-              <div class="sub">Galochrom, 8 hodin za rok</div>
-            </div>
-            <span class="side txt tab">120 000<span class="sub">příležitost</span></span>
-          </div>
-
-          <div class="item" data-akce="nalez" data-id="R9-zapis">
-            <div>
-              <div class="txt">Díry v zápisu času</div>
-              <div class="sub">15 z 20 dnů bez zápisu</div>
-            </div>
-            <span class="side txt tab">41 200<span class="sub">ztráta</span></span>
-          </div>
-
-          <div class="item" data-akce="nalez" data-id="R5-z020">
-            <div>
-              <div class="txt">Nevyfakturovaná práce</div>
-              <div class="sub">Topinka, leží 18 dní</div>
-            </div>
-            <span class="side txt tab">7 200<span class="sub">posun</span></span>
-          </div>
-
-        </div>
+        <div data-p="seznam"></div>
 
       </div>
 
@@ -5505,7 +5359,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div class="head-line mt3">
         <span class="lbl">Radar</span>
-        <span class="lbl" data-p="pocet">2 nálezy</span>
+        <span class="lbl" data-p="pocet"></span>
       </div>
 
       <div class="radar mt2">
@@ -5546,31 +5400,13 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
       </div>
 
       <!-- Popisek k přístroji, tedy dvojice, ne další sekce. Proto s1. -->
-      <div class="txt dim center mt1" data-p="beh">Lovec běžel před 3 dny, 6. srpna.</div>
+      <div class="txt dim center mt1" data-p="beh"></div>
 
       <div class="rule bleed mt3"></div>
 
       <!-- Seřazené podle lhůty, nejbližší nahoře. Seznam pak čte totéž
            co přístroj nad ním, tedy od středu ven. -->
-      <div data-p="seznam">
-
-        <div class="item" data-akce="nalez" data-id="hs-2026-08-04-mmp-agenda">
-          <div>
-            <div class="txt">Automatizace agendy, město Plzeň</div>
-            <div class="sub">Hlídač státu, do 28. srpna</div>
-          </div>
-          <span class="side txt tab">240 000<span class="sub">přijato</span></span>
-        </div>
-
-        <div class="item" data-akce="nalez" data-id="hs-2026-08-03-zsplzen">
-          <div>
-            <div class="txt">Web a rezervace pro ZŠ Plzeň sever</div>
-            <div class="sub">Hlídač státu, do 15. září</div>
-          </div>
-          <span class="side txt tab">180 000</span>
-        </div>
-
-      </div>
+      <div data-p="seznam"></div>
 
       <div class="prazdno" data-p="prazdno" hidden>
         <b>Nic na obzoru</b>
@@ -5581,7 +5417,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <!-- Kolik jsem jich schoval. Hlásí se jen v prázdnu, kde to je
            odpověď na otázku, proč je radar prázdný. -->
-      <div class="txt muted mt2" data-p="schovane" hidden>2 nálezy je schovaných, zpátky se nevrátí.</div>
+      <div class="txt muted mt2" data-p="schovane" hidden></div>
 
       <div class="pod mt2" data-p="legenda">
         Blíž ke středu je kratší lhůta, větší tečka vyšší částka.
@@ -5612,57 +5448,28 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div class="head-line mt3">
         <span class="lbl">Outreach</span>
-        <span class="lbl" data-p="teplota">Studený kontakt</span>
+        <span class="lbl" data-p="teplota"></span>
       </div>
 
       <div class="cil" data-p="cil">
 
-        <div class="title sm kdo mt2" data-p="jmeno">Automatizace agendy, město Plzeň</div>
-        <div class="txt dim mt1" data-p="odkud">Radar, automatizace procesů</div>
+        <div class="title sm kdo mt2" data-p="jmeno"></div>
+        <div class="txt dim mt1" data-p="odkud"></div>
 
-        <div class="prep mt3" data-p="kanaly">
-          <span data-akce="kanal" data-id="formular" class="on">Formulář</span>
-          <span data-akce="kanal" data-id="linkedin">LinkedIn</span>
-          <span data-akce="kanal" data-id="telefon">Telefon</span>
-        </div>
+        <div class="prep mt3" data-p="kanaly"></div>
 
         <!-- Věta, kvůli které v řadě nahoře chybí jeden kanál. Stojí hned
              pod ní, protože jinde by vysvětlovala něco, co není vidět. -->
-        <div class="pod mt1" data-p="pravo">
-          E-mail tady není: bez souhlasu je protiprávní i vůči firmě (480/2004 Sb.).
-        </div>
+        <div class="pod mt1" data-p="pravo"></div>
 
-        <div class="prep mt2" data-p="varianty">
-          <span data-akce="varianta" data-id="kratka">Krátká</span>
-          <span data-akce="varianta" data-id="konkretni" class="on">Konkrétní</span>
-          <span data-akce="varianta" data-id="navazani">Po týdnu</span>
-        </div>
+        <div class="prep mt2" data-p="varianty"></div>
 
         <div class="rule bleed mt1"></div>
 
         <div class="navrh mt2" data-p="navrh">
           <div class="predmet" data-akce="predmet" data-p="predmet"
-               title="Ťukni a předmět se zkopíruje">Předmět: Automatizace procesů</div>
-          <div class="telo" data-p="text">Dobrý den,
-
-jsem David Sak, vývojář na volné noze z Plzně.
-Moje práce: automatizace procesů.
-
-Podle toho, co je veřejně dostupné, jde o tohle:
-Zakázka malého rozsahu na propojení spisové služby s formuláři, termín podání za tři týdny.
-Jestli to čtu špatně, tím spíš má smysl si zavolat.
-
-Zdroj: https://www.hlidacstatu.cz/
-
-Jak to dělám:
-1. Půl hodiny hovoru na zadání. Zdarma.
-2. Krátké shrnutí toho, co jsem pochopil, ať se to dá opravit dřív, než začnu.
-3. Teprve pak rozsah a cena. Žádné vícepráce bez schválení.
-
-Prvních třicet minut hovoru je zdarma a k ničemu nezavazuje.
-
-David Sak
-dsak.tech</div>
+               title="Ťukni a předmět se zkopíruje"></div>
+          <div class="telo" data-p="text"></div>
         </div>
 
         <div class="konec">
@@ -5717,29 +5524,10 @@ dsak.tech</div>
 
       <div class="head-line mt3">
         <span class="lbl">V přístroji</span>
-        <span class="lbl" data-p="odkdy">Od 12. září 2024</span>
+        <span class="lbl" data-p="odkdy"></span>
       </div>
 
-      <div data-p="pocty">
-        <div class="stats mt3">
-          <div class="stat">
-            <div class="n tab">16</div>
-            <span class="lbl">Zakázky</span>
-          </div>
-          <div class="stat">
-            <div class="n tab">148</div>
-            <span class="lbl">Záznamy</span>
-          </div>
-          <div class="stat">
-            <div class="n tab">15</div>
-            <span class="lbl">Platby</span>
-          </div>
-          <div class="stat">
-            <div class="n tab">5</div>
-            <span class="lbl">Klienti</span>
-          </div>
-        </div>
-      </div>
+      <div data-p="pocty"></div>
 
       <div class="center mt3">
         <button class="pill solid" data-akce="export">Uložit zálohu</button>
@@ -5797,53 +5585,52 @@ dsak.tech</div>
         <div class="row">
           <span class="k">Zůstatek na účtu, Kč</span>
           <span class="v"><input class="psaci hodnota tab" data-pole="zustatek"
-                inputmode="numeric" value="128 400" aria-label="Zůstatek na účtu"></span>
+                inputmode="numeric" aria-label="Zůstatek na účtu"></span>
         </div>
         <div class="row">
           <span class="k">Platí ke dni</span>
           <span class="v"><input class="psaci hodnota tab" type="date" data-pole="zustatekKdy"
-                value="2026-08-05" aria-label="Ke kterému dni zůstatek platí"></span>
+                aria-label="Ke kterému dni zůstatek platí"></span>
         </div>
         <div class="row">
           <span class="k">Osobní odběr, Kč</span>
           <span class="v"><input class="psaci hodnota tab" data-pole="osobniOdber"
-                inputmode="numeric" value="45 000" aria-label="Osobní odběr za měsíc"></span>
+                inputmode="numeric" aria-label="Osobní odběr za měsíc"></span>
         </div>
       </div>
-      <div class="txt mt1" data-p="zustatekPod">Zapsáno dnes. Appka do banky nevidí.</div>
+      <div class="txt mt1" data-p="zustatekPod"></div>
 
       <span class="lbl mt2">Daň</span>
       <div class="list tight">
         <div class="row packa">
           <span class="k">Paušální daň</span>
-          <span class="zdroj" data-p="rezimPopis">pevná částka měsíčně</span>
+          <span class="zdroj" data-p="rezimPopis"></span>
           <button class="lever on" role="switch" aria-checked="true"
                   data-akce="rezim" aria-label="Paušální daň"></button>
         </div>
         <div class="row" data-p="radekPausal">
           <span class="k">Částka měsíčně, Kč</span>
           <span class="v"><input class="psaci hodnota tab" data-pole="pausalniDan"
-                inputmode="numeric" value="9 984" aria-label="Paušální daň za měsíc"></span>
+                inputmode="numeric" aria-label="Paušální daň za měsíc"></span>
         </div>
         <div class="row" data-p="radekRezerva" hidden>
           <span class="k">Rezerva na daně, %</span>
           <span class="v"><input class="psaci hodnota tab" data-pole="rezerva"
-                inputmode="numeric" value="30" aria-label="Rezerva na daně"></span>
+                inputmode="numeric" aria-label="Rezerva na daně"></span>
         </div>
       </div>
-      <div class="txt dim mt1" data-p="odtokPopis">Odteče 57 704 Kč měsíčně,
-        z toho daň 9 984.</div>
+      <div class="txt dim mt1" data-p="odtokPopis"></div>
 
       <div class="drawer mt2">
         <button class="uchop">
-          <span class="lbl" data-p="pristrojPopis">Přístroj, skin podle systému</span>
+          <span class="lbl" data-p="pristrojPopis"></span>
           <i class="rukojet"></i>
         </button>
         <div class="obsah">
           <div class="list tight">
             <div class="row packa">
               <span class="k">Tmavý skin</span>
-              <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">podle systému</span>
+              <span class="zdroj tuk" data-akce="auto" data-p="skinPopis"></span>
               <button class="lever" role="switch" aria-checked="false"
                       data-akce="packa" data-klic="tma" aria-label="Tmavý skin"></button>
             </div>
@@ -5878,7 +5665,7 @@ dsak.tech</div>
 
       <div class="drawer">
         <button class="uchop">
-          <span class="lbl" data-p="sazbyPopis">Sazby, 1 200 Kč za hodinu</span>
+          <span class="lbl" data-p="sazbyPopis"></span>
           <i class="rukojet"></i>
         </button>
         <div class="obsah">
@@ -5886,51 +5673,51 @@ dsak.tech</div>
             <div class="row">
               <span class="k">Hodinová sazba, Kč</span>
               <span class="v"><input class="psaci hodnota tab" data-pole="sazba"
-                    inputmode="numeric" value="1 200" aria-label="Hodinová sazba"></span>
+                    inputmode="numeric" aria-label="Hodinová sazba"></span>
             </div>
             <div class="row">
               <span class="k">Limit DPH, Kč</span>
               <span class="v"><input class="psaci hodnota tab" data-pole="limitDPH"
-                    inputmode="numeric" value="2 000 000" aria-label="Limit pro plátcovství DPH"></span>
+                    inputmode="numeric" aria-label="Limit pro plátcovství DPH"></span>
             </div>
             <div class="row">
               <span class="k">Týdenní strop, h</span>
               <span class="v"><input class="psaci hodnota tab" data-pole="tydenniStrop"
-                    inputmode="numeric" value="45" aria-label="Týdenní strop hodin"></span>
+                    inputmode="numeric" aria-label="Týdenní strop hodin"></span>
             </div>
           </div>
 
-          <span class="lbl mt2" data-p="cenikPopis">Ceník, web od 12 000 Kč</span>
+          <span class="lbl mt2" data-p="cenikPopis"></span>
           <div class="list tight">
             <div class="row">
               <span class="k">Web, od</span>
               <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Web"
-                    inputmode="numeric" value="12 000" aria-label="Web, cena od"></span>
+                    inputmode="numeric" aria-label="Web, cena od"></span>
             </div>
             <div class="row">
               <span class="k">Automatizace, od</span>
               <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Automatizace"
-                    inputmode="numeric" value="25 000" aria-label="Automatizace, cena od"></span>
+                    inputmode="numeric" aria-label="Automatizace, cena od"></span>
             </div>
             <div class="row">
               <span class="k">Agent, od</span>
               <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Agent"
-                    inputmode="numeric" value="25 000" aria-label="Agent, cena od"></span>
+                    inputmode="numeric" aria-label="Agent, cena od"></span>
             </div>
             <div class="row">
               <span class="k">Reklamy, od</span>
               <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Reklamy"
-                    inputmode="numeric" value="15 000" aria-label="Reklamy, cena od"></span>
+                    inputmode="numeric" aria-label="Reklamy, cena od"></span>
             </div>
             <div class="row">
               <span class="k">Školení, od</span>
               <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Školení"
-                    inputmode="numeric" value="12 000" aria-label="Školení, cena od"></span>
+                    inputmode="numeric" aria-label="Školení, cena od"></span>
             </div>
             <div class="row">
               <span class="k">Audit, od</span>
               <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Audit"
-                    inputmode="numeric" value="" aria-label="Audit, cena od"></span>
+                    inputmode="numeric" aria-label="Audit, cena od"></span>
             </div>
           </div>
           <div class="txt dim mt1">Prázdný řádek znamená, že ten typ práce pevnou
@@ -5940,52 +5727,24 @@ dsak.tech</div>
 
       <div class="drawer">
         <button class="uchop">
-          <span class="lbl" data-p="modulyPopis">Moduly a lišta, 10 zapnutých</span>
+          <span class="lbl" data-p="modulyPopis"></span>
           <i class="rukojet"></i>
         </button>
         <div class="obsah">
-          <div class="list tight" data-p="moduly">
-            <div class="row packa">
-              <span class="k">Jobs</span>
-              <button class="lever on" role="switch" aria-checked="true"
-                      data-akce="modul" data-jm="Jobs" aria-label="Modul Jobs"></button>
-            </div>
-            <div class="row packa">
-              <span class="k">Runway</span>
-              <button class="lever on" role="switch" aria-checked="true"
-                      data-akce="modul" data-jm="Runway" aria-label="Modul Runway"></button>
-            </div>
-          </div>
+          <div class="list tight" data-p="moduly"></div>
           <span class="lbl mt2">Čtyři sloty v liště</span>
-          <div class="list tight" data-p="sloty">
-            <div class="row" data-akce="slot" data-i="0">
-              <span class="k">První zleva</span>
-              <span class="v">Jobs</span>
-            </div>
-            <div class="row" data-akce="slot" data-i="1">
-              <span class="k">Druhý</span>
-              <span class="v">Runway</span>
-            </div>
-            <div class="row" data-akce="slot" data-i="2">
-              <span class="k">Třetí</span>
-              <span class="v">Cash</span>
-            </div>
-            <div class="row" data-akce="slot" data-i="3">
-              <span class="k">Čtvrtý</span>
-              <span class="v">Capture</span>
-            </div>
-          </div>
+          <div class="list tight" data-p="sloty"></div>
         </div>
       </div>
 
       <div class="list tight odkazy mt2">
         <div class="row" data-go="data">
           <span class="k">Data a záloha</span>
-          <span class="v muted" data-p="dataPod">16 zakázek</span>
+          <span class="v muted" data-p="dataPod"></span>
         </div>
         <div class="row" data-go="rejstrik">
           <span class="k">Rejstřík obrazovek</span>
-          <span class="v muted" data-p="rejstrikPod">22 obrazovek</span>
+          <span class="v muted" data-p="rejstrikPod"></span>
         </div>
       </div>
 
@@ -6082,8 +5841,9 @@ window.Etalon.sestaveni = "100";
    podle data. Stejně tak Panel, Kasa a Výkaz: nedrží žádná vlastní čísla,
    všechno se počítá ze záznamů, plateb a zakázek.
 
-   Osivo je vázané na dnešek, ne na pevné datum. Appka je proto živá
-   i za rok: zakázka rozdělaná dneska je rozdělaná i zítra.
+   Osivo je prázdné. Appka se otevírá jako čerstvě vybalený přístroj,
+   protože ostrá data jsou Davidova, ne vymyšlená. Ukázková databáze
+   bydlí v preview/ukazka.js a do sestavení appky se nevkládá.
    ============================================================ */
 
 window.Etalon = window.Etalon || {};
@@ -6173,341 +5933,25 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
-  // OSIVO
-  // Konzistentní s náhledem: 023 Galochrom ve stavbě, 024 MedicalStore
-  // v nabídce, 025 Ippa Caffe po hovoru, 019 v péči, 026 poptávka.
+  // PRÁZDNÁ DATABÁZE
+  //
+  // Appka se otevírá prázdná, jako čerstvě vybalený přístroj. Zůstává
+  // jen to, co je nastavení, tedy jak přístroj počítá, ne co v něm je:
+  // sazba, ceník, daňový režim, limity, strop týdne a šablony
+  // checklistů. Zakázky, klienti, hodiny a peníze počkají, až je někdo
+  // zapíše.
+  //
+  // Ukázková databáze se odstěhovala do preview/ukazka.js a do appky
+  // se nevkládá vůbec. Bere si ji galerie a zkoušky, tedy ten, kdo
+  // potřebuje vidět obrazovky s obsahem.
+  //
+  // Tvar se nesmí zmenšit ani o klíč. Prázdná tabulka je pole s nulou
+  // řádků, ne chybějící pole: půl appky nad db počítá bez ptaní
+  // a migrace doplňuje jen nastavení.
   // ============================================================
 
   function osivo() {
     var d0 = dnes();
-    var zacatekMesice = new Date(d0.getFullYear(), d0.getMonth(), 1);
-    var po = pondeli(d0);
-
-    var klienti = [
-      { id: 'k1', jmeno: 'Galochrom', ico: '27082541', kontakt: 'pavel@galochrom.cz',
-        odkud: 'doporučení', mesto: 'Brno', poznamka: 'Rozhoduje majitel, mailem odpovídá do hodiny.',
-        prvni: den(posun(d0, -96)) },
-      { id: 'k2', jmeno: 'MedicalStore', ico: '04455211', kontakt: 'nakup@medicalstore.cz',
-        odkud: 'formulář na webu', mesto: 'Praha', poznamka: 'Chtějí AI akvizici, rozpočet zatím neřekli.',
-        prvni: den(posun(d0, -34)) },
-      { id: 'k3', jmeno: 'Ippa Caffe', ico: '19274830', kontakt: 'tereza@ippacaffe.cz',
-        odkud: 'osobně', mesto: 'Brno', poznamka: 'Malý web, rychlé rozhodování, platí hned.',
-        prvni: den(posun(d0, -12)) },
-      { id: 'k4', jmeno: 'Autoservis Topinka', ico: '63482910', kontakt: 'topinka@autotopinka.cz',
-        odkud: 'doporučení', mesto: 'Kuřim', poznamka: 'Web běží, jednou za čtvrt roku drobná úprava.',
-        prvni: den(posun(d0, -420)) },
-      { id: 'k5', jmeno: 'Ergosenc', ico: '08812774', kontakt: 'info@ergosenc.cz',
-        odkud: 'LinkedIn', mesto: 'Olomouc', poznamka: 'Zatím jen poptávka, nekvalifikováno.',
-        prvni: den(posun(d0, -5)) }
-    ];
-
-    var zakazky = [
-      {
-        id: 'z023', cislo: '023', klient: 'k1', nazev: 'Akviziční pipeline',
-        typ: 'Automatizace', faze: 4, cenaTyp: 'pevná', cena: 86000, zaloha: 43000,
-        termin: den(posun(d0, 12)), odhad: 60,
-        dalsiKrok: 'Poslat náhled ke schválení.',
-        odkazy: [
-          { nazev: 'Repozitář', kam: 'github' },
-          { nazev: 'Náhled', kam: 'vercel' }
-        ],
-        checklist: 'web',
-        historie: [
-          { faze: 0, kdy: den(posun(d0, -96)) },
-          { faze: 1, kdy: den(posun(d0, -89)) },
-          { faze: 2, kdy: den(posun(d0, -81)) },
-          { faze: 3, kdy: den(posun(d0, -66)) },
-          { faze: 4, kdy: den(posun(d0, -41)) }
-        ]
-      },
-      {
-        id: 'z024', cislo: '024', klient: 'k2', nazev: 'AI akvizice',
-        typ: 'Agent', faze: 2, cenaTyp: 'pevná', cena: 64000, zaloha: 0,
-        termin: den(posun(d0, 38)), odhad: 44,
-        dalsiKrok: 'Připomenout nabídku, leží 7 dní.',
-        odkazy: [],
-        checklist: 'agent',
-        historie: [
-          { faze: 0, kdy: den(posun(d0, -34)) },
-          { faze: 1, kdy: den(posun(d0, -21)) },
-          { faze: 2, kdy: den(posun(d0, -7)) }
-        ]
-      },
-      {
-        id: 'z025', cislo: '025', klient: 'k3', nazev: 'Web',
-        typ: 'Web', faze: 1, cenaTyp: 'pevná', cena: 24000, zaloha: 0,
-        termin: den(posun(d0, 54)), odhad: 18,
-        dalsiKrok: 'Sepsat rozsah z hovoru a poslat nabídku.',
-        odkazy: [],
-        checklist: 'web',
-        historie: [
-          { faze: 0, kdy: den(posun(d0, -12)) },
-          { faze: 1, kdy: den(posun(d0, -1)) }
-        ]
-      },
-      {
-        id: 'z019', cislo: '019', klient: 'k4', nazev: 'Web',
-        typ: 'Web', faze: 7, cenaTyp: 'pevná', cena: 38000, zaloha: 19000,
-        termin: den(posun(d0, -180)), odhad: 26,
-        dalsiKrok: 'Čtvrtletní kontrola, nic nehoří.',
-        // Nula znamená, že paušál není sjednaný. Je to nejtučnější řádek
-        // z 08-cim-nahradit-cas.md: dva klienti po pěti tisících měsíčně
-        // jsou 120 000 Kč jistého ročně, tedy víc než celá úspora appky.
-        pausal: 0,
-        odkazy: [{ nazev: 'Web', kam: 'safari' }],
-        checklist: 'web',
-        historie: [
-          { faze: 0, kdy: den(posun(d0, -420)) },
-          { faze: 4, kdy: den(posun(d0, -300)) },
-          { faze: 6, kdy: den(posun(d0, -190)) },
-          { faze: 7, kdy: den(posun(d0, -180)) }
-        ]
-      },
-      {
-        // Hotová práce, která čeká na vystavení. Bez ní by osivo nikdy
-        // neprošlo cestu Výkaz, podklad k faktuře, Kasa, a zkouška by
-        // hlásila "nic k fakturaci". Etapa dvě z 07-dodelani.md stojí
-        // právě na téhle cestě, tak musí být čím ji projít.
-        id: 'z020', cislo: '020', klient: 'k4', nazev: 'Úprava webu',
-        typ: 'Web', faze: 5, cenaTyp: 'hodinová', cena: 0, zaloha: 0,
-        termin: den(posun(d0, -2)), odhad: 6,
-        dalsiKrok: 'Vystavit fakturu, práce je předaná.',
-        odkazy: [], checklist: 'web',
-        historie: [
-          { faze: 0, kdy: den(posun(d0, -21)) },
-          { faze: 4, kdy: den(posun(d0, -14)) },
-          { faze: 5, kdy: den(posun(d0, -2)) }
-        ]
-      },
-      {
-        id: 'z026', cislo: '026', klient: 'k5', nazev: 'Poptávka',
-        typ: 'Audit', faze: 0, cenaTyp: 'hodinová', cena: 0, zaloha: 0,
-        termin: '', odhad: 0,
-        dalsiKrok: 'Kvalifikovat, nebo slušně odmítnout.',
-        odkazy: [],
-        checklist: 'audit',
-        historie: [{ faze: 0, kdy: den(posun(d0, -5)) }]
-      }
-    ];
-
-    // Záznamy času. Rozložené tak, aby tenhle týden vyšlo kolem 31,5 hodiny
-    // a měsíc dával čísla, která sedí na Panel a na Kasu.
-    var zaznamy = [];
-    var poradi = 0;
-    function zapisCas(datum, zakazka, minuty, kategorie, popis, fakt, hotovo) {
-      zaznamy.push({
-        id: 'c' + (++poradi),
-        zakazka: zakazka,
-        den: den(datum),
-        zacatek: 9 * 60 + (poradi * 37) % 300,
-        minuty: minuty,
-        kategorie: kategorie,
-        popis: popis,
-        fakturovatelne: fakt !== false,
-        fakturovano: hotovo === true
-      });
-    }
-
-    // Tenhle týden, den po dni od pondělí po dnešek.
-    var tydenPlan = [
-      [z(4, 55), z(1, 5)],
-      [z(5, 10), z(0, 50)],
-      [z(4, 45), z(1, 15)],
-      [z(4, 50), z(1, 10)],
-      [z(2, 30), z(0, 30)],
-      [z(0, 0), z(0, 0)],
-      [z(1, 50), z(0, 30)]
-    ];
-    function z(h, m) { return h * 60 + m; }
-
-    var dnuVTydnu = Math.floor((d0 - po) / DEN);
-    for (var i = 0; i <= dnuVTydnu; i++) {
-      var dd = posun(po, i);
-      var plan = tydenPlan[i] || [0, 0];
-      if (plan[0] > 0) {
-        zapisCas(dd, i % 3 === 1 ? 'z024' : 'z023', plan[0], 'zakázka',
-                 i % 3 === 1 ? 'Rozpis nabídky' : 'Stavba pipeline');
-      }
-      if (plan[1] > 0) {
-        zapisCas(dd, null, plan[1], 'režie', 'Mail a papíry', false);
-      }
-    }
-
-    // Zbytek měsíce zpětně, aby výkaz nebyl prázdný a součty byly poctivé.
-    for (var j = 1; j <= 26; j++) {
-      var dz = posun(po, -j);
-      if (dz < zacatekMesice) break;
-      var vikend = dz.getDay() === 0 || dz.getDay() === 6;
-      if (vikend) continue;
-      zapisCas(dz, j % 4 === 0 ? 'z024' : 'z023', 240 + (j * 23) % 180, 'zakázka',
-               'Stavba pipeline');
-      if (j % 3 === 0) zapisCas(dz, null, 45, 'obchod', 'Hovor a poznámky', false);
-    }
-
-    // Minulé měsíce, jen souhrnně, kvůli ročnímu přehledu a limitu DPH.
-    // Zásuvka. Doplacené zakázky mizí z ponku, ale zůstávají v hledání
-    // a ve statistikách, protože z nich se počítá obrat, průměrná zakázka
-    // i limit pro plátcovství DPH. Jedna na každý uplynulý měsíc.
-    var archivniNazvy = ['Import objednávek', 'Školení k AI Actu', 'Web na míru',
-                         'Napojení skladu', 'Audit procesů', 'Reklamy, správa',
-                         'Chatbot na web', 'Rozpis směn', 'Export do CRM',
-                         'Web na míru', 'Automat na faktury'];
-    var platbyArchiv = [];
-    for (var m = 1; m <= 11; m++) {
-      var stred = new Date(d0.getFullYear(), d0.getMonth() - m, 14);
-      var minutArchiv = 60 * (58 + (m * 13) % 34);
-      var idA = 'z' + String(19 - m).padStart(3, '0');
-      var cenaA = Math.round(minutArchiv / 60 * 1200 / 1000) * 1000;
-      zakazky.push({
-        id: idA, cislo: String(19 - m).padStart(3, '0'),
-        klient: klienti[m % 4].id,
-        nazev: archivniNazvy[m - 1],
-        typ: m % 3 === 0 ? 'Automatizace' : (m % 3 === 1 ? 'Web' : 'Školení'),
-        faze: 6, cenaTyp: 'pevná', cena: cenaA, zaloha: Math.round(cenaA / 2),
-        termin: den(posun(stred, 8)), odhad: Math.round(minutArchiv / 60),
-        dalsiKrok: '', odkazy: [], checklist: 'web',
-        historie: [
-          { faze: 0, kdy: den(posun(stred, -34)) },
-          { faze: 4, kdy: den(posun(stred, -14)) },
-          { faze: 6, kdy: den(posun(stred, 8)) }
-        ]
-      });
-      zapisCas(stred, idA, minutArchiv, 'zakázka', 'Stavba', true, true);
-      platbyArchiv.push({
-        id: 'pa' + m, zakazka: idA,
-        cislo: posun(stred, 8).getFullYear() + '/' + String(120 - m * 3).padStart(3, '0'),
-        castka: cenaA, druh: 'doplatek',
-        vystaveno: den(posun(stred, 8)), splatnost: den(posun(stred, 22)),
-        zaplaceno: den(posun(stred, 16))
-      });
-    }
-
-    // Dorovnání na odpracovaný čas, který zakázka podle svého stáří má mít.
-    // Bez tohohle by zakázka založená před třemi měsíci vypadala jako nová,
-    // protože smyčky výš sahají jen do začátku tohohle měsíce.
-    var doted = { z023: 38.5 * 60, z024: 9 * 60, z025: 1.5 * 60, z020: 6 * 60 };
-    Object.keys(doted).forEach(function (id) {
-      var uz = zaznamy.reduce(function (a, c) {
-        return c.zakazka === id ? a + c.minuty : a;
-      }, 0);
-      var chybi = doted[id] - uz;
-      if (chybi < 30) return;
-      var kdy = zakazky.filter(function (x) { return x.id === id; })[0].historie[0].kdy;
-      // Rozdělaná a předaná práce zůstává nevyfakturovaná, ostatní je
-      // dávno na faktuře. Bez toho rozdílu by Panel neměl co ukázat
-      // v čísle K faktuře a Výkaz by neměl co vystavit.
-      var uzNaFakture = ['z023', 'z020'].indexOf(id) < 0;
-      zapisCas(posun(zDne(kdy), 3), id, chybi, 'zakázka', 'Práce před tímhle měsícem',
-               true, uzNaFakture);
-    });
-
-    var platby = [
-      { id: 'p1', zakazka: 'z023', cislo: '2024/018', castka: 43000, druh: 'záloha',
-        vystaveno: den(posun(d0, -66)), splatnost: den(posun(d0, -52)),
-        zaplaceno: den(posun(d0, -60)) },
-      { id: 'p2', zakazka: 'z019', cislo: '2024/021', castka: 26400, druh: 'doplatek',
-        vystaveno: den(zacatekMesice), splatnost: den(posun(zacatekMesice, 14)),
-        zaplaceno: den(posun(zacatekMesice, 6)) },
-      { id: 'p3', zakazka: 'z023', cislo: '', castka: 43000, druh: 'doplatek',
-        vystaveno: '', splatnost: den(posun(d0, 26)), zaplaceno: null },
-      { id: 'p4', zakazka: 'z019', cislo: '2024/019', castka: 11600, druh: 'doplatek',
-        vystaveno: den(posun(d0, -22)), splatnost: den(posun(d0, -8)), zaplaceno: null }
-    ].concat(platbyArchiv);
-
-    var nabidky = [
-      { id: 'n1', klient: 'k2', zakazka: 'z024', cena: 64000, stav: 'odeslaná',
-        odeslano: den(posun(d0, -7)), odpoved: null, duvod: '',
-        polozky: [
-          { nazev: 'Analýza a rozsah', mnozstvi: 1, cena: 12000 },
-          { nazev: 'Stavba agenta', mnozstvi: 1, cena: 42000 },
-          { nazev: 'Zaškolení', mnozstvi: 1, cena: 10000 }
-        ] },
-      { id: 'n2', klient: 'k3', zakazka: 'z025', cena: 24000, stav: 'rozepsaná',
-        odeslano: '', odpoved: null, duvod: '',
-        polozky: [{ nazev: 'Web na míru', mnozstvi: 1, cena: 24000 }] },
-      { id: 'n3', klient: 'k1', zakazka: 'z023', cena: 86000, stav: 'přijatá',
-        odeslano: den(posun(d0, -81)), odpoved: den(posun(d0, -70)), duvod: '',
-        polozky: [{ nazev: 'Akviziční pipeline', mnozstvi: 1, cena: 86000 }] },
-      { id: 'n4', klient: 'k5', zakazka: null, cena: 18000, stav: 'odmítnutá',
-        odeslano: den(posun(d0, -140)), odpoved: den(posun(d0, -128)),
-        duvod: 'cena', polozky: [{ nazev: 'Technický audit', mnozstvi: 1, cena: 18000 }] }
-    ];
-
-    var zapisy = [
-      { id: 'w1', text: 'Scoring do pipeline', prepis: 'Do pipeline přidat scoring leadů podle oboru a velikosti firmy.',
-        zdroj: 'hlas', vazba: null, navrh: 'z023', zarazeno: false, cas: posun(d0, 0).getTime() - 2 * 3600000 },
-      { id: 'w2', text: 'Ozvat se v pátek', prepis: 'Ergosenc se chtěl ozvat sám, ale radši zavolat v pátek dopoledne.',
-        zdroj: 'hlas', vazba: null, navrh: 'z026', zarazeno: false, cas: posun(d0, 0).getTime() - 4 * 3600000 },
-      { id: 'w3', text: 'Fotky z provozu', prepis: 'Tereza pošle fotky z kavárny, půjdou na web místo stocku.',
-        zdroj: 'sdílení', vazba: null, navrh: 'z025', zarazeno: false, cas: posun(d0, -1).getTime() + 16 * 3600000 },
-      { id: 'w4', text: 'Rozsah pipeline', prepis: 'Rozsah: import leadů, obohacení z ARES, scoring, export do CRM.',
-        zdroj: 'hovor', vazba: 'z023', navrh: null, zarazeno: true, cas: posun(d0, -7).getTime() }
-    ];
-
-    var sliby = [
-      { id: 's1', text: 'Poslat náhled Galochromu', komu: 'k1',
-        termin: den(posun(d0, 1)), splneno: false },
-      { id: 's2', text: 'Připomenout nabídku MedicalStore', komu: 'k2',
-        termin: den(d0), splneno: false },
-      { id: 's3', text: 'Podklad k faktuře 024', komu: null,
-        termin: den(d0), splneno: false },
-      { id: 's4', text: 'Poslat rozpis hodin za červenec', komu: 'k4',
-        termin: den(posun(d0, -3)), splneno: true }
-    ];
-
-    var rozhodnuti = [
-      { id: 'r1', zakazka: 'z023', co: 'Middleware místo migrace',
-        proc: 'Klient nechce sahat do CRM, které používá obchod denně. Middleware jde nasadit bez výpadku a dá se vypnout.',
-        zavrzeno: 'Přímá migrace dat do nového CRM.', datum: den(posun(d0, -58)) },
-      { id: 'r2', zakazka: 'z024', co: 'Vlastní scoring, ne hotové řešení',
-        proc: 'Hotová služba počítá skóre z dat, která nemáme. Vlastní pravidla jsou hloupá, ale vysvětlitelná.',
-        zavrzeno: 'Nákup skóre od třetí strany.', datum: den(posun(d0, -18)) },
-      { id: 'r3', zakazka: null, co: 'Fixní cena u webů, hodinovka u agentů',
-        proc: 'U webu znám rozsah dopředu. U agenta se rozsah mění po prvním týdnu, fixní cena tam vždycky prodělá.',
-        zavrzeno: 'Fixní cena na všechno.', datum: den(posun(d0, -120)) }
-    ];
-
-    var checklisty = [
-      { id: 'web', nazev: 'Spuštění webu', polozky: [
-        { text: 'Přesměrování ze staré adresy', done: true },
-        { text: 'Certifikát a doména', done: true },
-        { text: 'Měření návštěvnosti', done: true },
-        { text: 'Formulář posílá kam má', done: false },
-        { text: 'Záloha a přístupy předané', done: false }
-      ] },
-      { id: 'agent', nazev: 'Nasazení agenta', polozky: [
-        { text: 'Rozsah písemně odsouhlasený', done: true },
-        { text: 'Testovací data od klienta', done: true },
-        { text: 'Limity a náklady na tokeny', done: false },
-        { text: 'Zaškolení obsluhy', done: false },
-        { text: 'Co dělat, když agent selže', done: false }
-      ] },
-      { id: 'audit', nazev: 'Technický audit', polozky: [
-        { text: 'Přístupy do systémů', done: false },
-        { text: 'Rozhovor s obsluhou', done: false },
-        { text: 'Zpráva a doporučení', done: false }
-      ] }
-    ];
-
-    var cenik = [
-      { id: 'c1', nazev: 'Konzultace', cena: 1800, jednotka: 'hodina' },
-      { id: 'c2', nazev: 'Web', cena: 24000, jednotka: 'od' },
-      { id: 'c3', nazev: 'Automatizace a agenti', cena: 48000, jednotka: 'od' },
-      { id: 'c4', nazev: 'Reklamy, správa', cena: 9000, jednotka: 'měsíc' },
-      { id: 'c5', nazev: 'Školení', cena: 18000, jednotka: 'den' },
-      { id: 'c6', nazev: 'Technický audit', cena: 18000, jednotka: 'od' }
-    ];
-
-    var naklady = [
-      { id: 'x1', nazev: 'Vercel', castka: 480, perioda: 'měsíc' },
-      { id: 'x2', nazev: 'Adobe', castka: 690, perioda: 'měsíc' },
-      { id: 'x3', nazev: 'Apple Developer', castka: 200, perioda: 'měsíc' },
-      { id: 'x4', nazev: 'Doména a mail', castka: 150, perioda: 'měsíc' },
-      { id: 'x5', nazev: 'Účetní', castka: 1200, perioda: 'měsíc' }
-    ];
-
-
-
 
     return {
       verze: VERZE,
@@ -6550,17 +5994,54 @@ window.Etalon = window.Etalon || {};
         sloty: ['zakazky', 'vyhled', 'kasa', 'hromadka'],
         vypnute: []
       },
-      klienti: klienti,
-      zakazky: zakazky,
-      zaznamy: zaznamy,
-      platby: platby,
-      nabidky: nabidky,
-      zapisy: zapisy,
-      sliby: sliby,
-      rozhodnuti: rozhodnuti,
-      checklisty: checklisty,
-      cenik: cenik,
-      naklady: naklady
+      klienti: [],
+      zakazky: [],
+      zaznamy: [],
+      platby: [],
+      nabidky: [],
+      zapisy: [],
+      sliby: [],
+      rozhodnuti: [],
+      // Checklisty zůstávají. Je to nářadí, ne obsah: šablony úkonů,
+      // které nenesou jméno zakázky ani klienta a na které se nová
+      // zakázka v novaZakazka() rovnou odkazuje. Odškrtnutí je ale na
+      // nule, protože odškrtnutá položka je už postup konkrétní práce.
+      checklisty: [
+        { id: 'web', nazev: 'Spuštění webu', polozky: [
+          { text: 'Přesměrování ze staré adresy', done: false },
+          { text: 'Certifikát a doména', done: false },
+          { text: 'Měření návštěvnosti', done: false },
+          { text: 'Formulář posílá kam má', done: false },
+          { text: 'Záloha a přístupy předané', done: false }
+        ] },
+        { id: 'agent', nazev: 'Nasazení agenta', polozky: [
+          { text: 'Rozsah písemně odsouhlasený', done: false },
+          { text: 'Testovací data od klienta', done: false },
+          { text: 'Limity a náklady na tokeny', done: false },
+          { text: 'Zaškolení obsluhy', done: false },
+          { text: 'Co dělat, když agent selže', done: false }
+        ] },
+        { id: 'audit', nazev: 'Technický audit', polozky: [
+          { text: 'Přístupy do systémů', done: false },
+          { text: 'Rozhovor s obsluhou', done: false },
+          { text: 'Zpráva a doporučení', done: false }
+        ] }
+      ],
+      // Ceník je můj skutečný, ne vymyšlený, a je to nastavení: říká,
+      // za kolik se počítá, ne co se udělalo.
+      cenik: [
+        { id: 'c1', nazev: 'Konzultace', cena: 1800, jednotka: 'hodina' },
+        { id: 'c2', nazev: 'Web', cena: 24000, jednotka: 'od' },
+        { id: 'c3', nazev: 'Automatizace a agenti', cena: 48000, jednotka: 'od' },
+        { id: 'c4', nazev: 'Reklamy, správa', cena: 9000, jednotka: 'měsíc' },
+        { id: 'c5', nazev: 'Školení', cena: 18000, jednotka: 'den' },
+        { id: 'c6', nazev: 'Technický audit', cena: 18000, jednotka: 'od' }
+      ],
+      // Náklady prázdné. Vypadají jako konfigurace, ale jsou to zápisy:
+      // částky se mění, každý má jiné a jejich součet jde rovnou do
+      // odtoku, ze kterého se počítá runway. Vymyšlených pět položek by
+      // znamenalo vymyšlenou runway hned po instalaci.
+      naklady: []
     };
   }
 
@@ -6732,8 +6213,12 @@ window.Etalon = window.Etalon || {};
 
   function pri(zmena) { posluchaci.push(zmena); }
 
+  /** Návrat na začátek. Ukázková data v appce nejsou, takže se přístroj
+      vrátí do stavu po vybalení. Když si někdo preview/ukazka.js načte
+      sám, třeba při ladění obrazovek, nasadí se místo prázdna ukázka:
+      jinak by tlačítko "Ukázková data" nemělo co vrátit. */
   function znovu() {
-    db = osivo();
+    db = (window.Etalon.ukazka ? window.Etalon.ukazka() : osivo());
     zmen();
   }
 
@@ -16546,6 +16031,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // než ho nemít.
     ukaz(el, 'fakturoid', jdeFakturoid());
 
+    // Ukázková data se do ostré appky nesestavují, jsou jen v galerii.
+    // Tlačítko by tedy vrátilo prázdný přístroj a k tomu zahlásilo, že
+    // jsou data zpátky, což je lež, a navíc by dělalo přesně totéž co
+    // Vyčistit vedle něj. Ze stejného důvodu se neschovává jen popisek:
+    // úkon, který nemá co vykonat, nemá být vidět.
+    var ukazkaJe = typeof window.Etalon.ukazka === 'function';
+    var tlacitko = el.querySelector('[data-akce="ukazka"]');
+    if (tlacitko) {
+      var radek = tlacitko.closest('.row') || tlacitko;
+      radek.hidden = !ukazkaJe;
+    }
+
     // Krytka se po každém úkonu sklopí sama. Odkrytý nevratný spínač
     // je nepořádek a druhý stisk už by nemusel být úmysl.
     var krytka = el.querySelector('.krytka');
@@ -16562,6 +16059,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'import') { vyberSoubor(el, 'zaloha'); return; }
         if (akce === 'fakturoid') { vyberSoubor(el, 'faktury'); return; }
         if (akce === 'ukazka') {
+          // Druhý zámek k tomu schování v kresliData(). Kdo se sem
+          // dostane jinudy, ať dostane pravdu, ne vyprázdněný přístroj
+          // s hláškou, že jsou data zpátky.
+          if (typeof window.Etalon.ukazka !== 'function') {
+            rekni('Ukázková data v ostré appce nejsou');
+            return;
+          }
           D.znovu();
           Z.cvak('mechanika');
           rekni('Ukázková data jsou zpátky');
