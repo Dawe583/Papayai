@@ -50,6 +50,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function A() { return window.Etalon.app || null; }
   function rekni(text) { var a = A(); if (a) a.rekni(text); }
 
+  /** Překreslení bez zápisu do dat. Přehození filtru nic neukládá, je to
+      poloha oka, ne stav přístroje, takže se o něm posluchači zmen()
+      nedozvědí a obrazovku musí požádat sama. */
+  function projev() { var a = A(); if (a) a.prekresli(); }
+
   // ============================================================
   // NÁŘADÍ
   // ============================================================
@@ -499,11 +504,62 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return 'zatím bez návrhu';
   }
 
+  /** Řádek Inboxu. Cizí zápis se přizná v podřádku, ten vlastní ne:
+      pod filtrem Já by "David" stálo u každého řádku a neneslo by to
+      žádnou informaci. Kdo zápis pořídil, se dá přepsat v otevřeném
+      zápisu nahoře, tedy tam, kde je vidět celý. */
   function polozkaZapisu(w) {
+    var cizi = !D.moje(w) ? ', ' + D.jmenoCloveka(w.kdo) : '';
     return '<div class="item" data-akce="zarad" data-id="' + esc(w.id) + '">' +
       '<div><div class="txt">' + esc(w.text) + '</div>' +
-      '<div class="sub">' + esc(popisNavrhu(w)) + '</div></div>' +
+      '<div class="sub">' + esc(popisNavrhu(w) + cizi) + '</div></div>' +
       '<span class="side sub">' + esc(D.pred(w.cas)) + '</span></div>';
+  }
+
+  // Filtr Já a Všichni. Je to rytina nad seznamem, ne předmět, a kreslí
+  // se jen tehdy, když je v Inboxu víc lidí než jeden. Nad prázdnou
+  // appkou se proto nekreslí vůbec: přepínač nad nulou řádků je šum.
+  // Slot zůstane prázdný a .filtr:empty ve fragmentu ho složí na nulu,
+  // takže hlavička drží stejnou výšku jako bez lidí.
+  //
+  // Poloha se do značek nepíše, přehazuje se až třídou. Kdyby ji nesl
+  // zápis, přepnutí by slova přepsalo a zaostření by spadlo z tlačítka,
+  // které se právě stisklo.
+  var KOD_FILTRU =
+    '<button class="kdo" type="button" data-akce="kdo" data-kdo="ja">Já</button>' +
+    '<button class="kdo" type="button" data-akce="kdo" data-kdo="vsichni">Všichni</button>';
+
+  function kresliFiltr(el, kresli) {
+    var host = slozeni(p(el, 'filtr'), kresli ? KOD_FILTRU : '');
+    if (!host) return;
+    var ted = D.filtr('hromadka');
+    host.querySelectorAll('[data-kdo]').forEach(function (b) {
+      var on = b.dataset.kdo === ted;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  /** Kdo zápis pořídil. Výběr z lidí, ne formulář: je to stejné gesto
+      jako změna cíle zápisu na Panelu, tedy ťuknutí na popisek. Nikomu
+      je poctivá volba, protože zápis z Inboxu majitele mít nemusí. */
+  function zeptejSeNaMajitele(id) {
+    var a = A();
+    var w = zapisPodle(id);
+    if (!a || !w) return;
+    var volby = D.lide().map(function (c) {
+      return {
+        nadpis: esc(c.jm),
+        pod: c.id === w.kdo ? 'pořídil to on' : (c.id === D.ja() ? 'to jsem já' : ''),
+        kdo: c.id
+      };
+    });
+    volby.push({ nadpis: 'Nikomu', pod: 'zápis zůstane nepřiřazený', kdo: '' });
+    a.vyber('Kdo zápis pořídil', volby, function (v) {
+      D.prirad('zapisy', id, v.kdo);
+      Z.cvak('kov');
+      rekni(v.kdo ? 'Zápis je ' + D.jmenoCloveka(v.kdo) : 'Zápis je bez majitele');
+    });
   }
 
   /** Nabídka pro zařazení. Návrh stojí první a je označený jako návrh:
@@ -578,12 +634,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function potvrdVse(el) {
-    var ceka = D.nezarazene();
+    // Jen to, co je pod filtrem vidět. Zařadit jedním ťuknutím i cizí
+    // zápisy, které nejsou na obrazovce, by znamenalo rozhodnout za
+    // někoho jiného o něčem, co nevidím.
+    var ceka = D.podleFiltru('hromadka', D.nezarazene());
     if (!ceka.length) { rekni('Inbox je prázdný'); return; }
     var slepych = ceka.filter(function (w) { return !w.navrh; }).length;
+    var ids = ceka.map(function (w) { return w.id; });
     Z.cvak('cedule');
     smet(el, function () {
-      var n = D.zaradVse();
+      var n = D.zaradVse(ids);
       // Zápis bez návrhu se zařadí bez zakázky. Není to chyba, ale appka
       // to musí říct, jinak by tvrdila, že roztřídila i to, co netušila.
       rekni(slepych
@@ -622,6 +682,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var kde = z ? 'Zařazeno k ' + stitek(z)
                 : (w.zarazeno ? 'Zařazeno bez zakázky' : 'Čeká v Inboxu');
     pis(el, 'otevrenyKde', kde + ', ' + odkud(w.zdroj) + ', ' + D.pred(w.cas));
+    // Majitel je vidět u otevřeného zápisu vždycky, i když je všechno
+    // moje: je to jediné místo, odkud se dá zápis přiřadit, a cíl, který
+    // se objeví až ve chvíli, kdy je potřeba, se nedá najít.
+    var radekKdo = pis(el, 'otevrenyKdo', w.kdo
+      ? 'Zapsal ' + D.jmenoCloveka(w.kdo)
+      : 'Bez majitele');
+    if (radekKdo) radekKdo.dataset.id = w.id;
   }
 
   O.hromadka = {
@@ -631,18 +698,39 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (!b) return;
         var akce = b.dataset.akce;
         if (akce === 'zarad') { zarad(b); return; }
+        if (akce === 'prirad') { zeptejSeNaMajitele(b.dataset.id); return; }
+        if (akce === 'kdo') {
+          D.nastavFiltr('hromadka', b.dataset.kdo);
+          Z.cvak('kov');
+          projev();
+          return;
+        }
         if (akce === 'potvrdit') { potvrdVse(el); return; }
         if (akce === 'rucne') psatRukou();
       });
     },
 
     kresli: function (el) {
-      var ceka = D.nezarazene().slice().sort(function (a, b) { return b.cas - a.cas; });
+      // Filtr se ptá celého Inboxu, ne toho vyfiltrovaného: jinak by
+      // zmizel v tu chvíli, kdy by se jím schoval poslední cizí zápis,
+      // a nebylo by se čím vrátit zpátky.
+      var vse = D.nezarazene();
+      var ceka = D.podleFiltru('hromadka', vse)
+        .slice().sort(function (a, b) { return b.cas - a.cas; });
 
       pisPocet(el, 'pocet', String(ceka.length));
+      kresliFiltr(el, D.jsouCizi(vse));
+      // Prázdno má dvě příčiny a každá si zaslouží jinou větu. Uklizeno
+      // je jen tehdy, když je prázdný celý Inbox: pod filtrem Já může
+      // hromádka ležet dál, jen není moje.
+      var uklizeno = (!vse.length || D.filtr('hromadka') === 'vsichni')
+        ? prazdno('Je uklizeno', 'Podrž medailon a namluv, co se nesmí ztratit.')
+        : prazdno('Nic tvého tu neleží',
+                  'Pod filtrem Já je hromádka prázdná. Přepnutím na Všichni ' +
+                  'je vidět, co nasbírali ostatní.');
       seznam(p(el, 'seznam'), ceka.map(function (w) {
         return { klic: w.id, kod: polozkaZapisu(w) };
-      }), prazdno('Je uklizeno', 'Podrž medailon a namluv, co se nesmí ztratit.'));
+      }), uklizeno);
 
       // Štos dosedne po řádcích, ale jen při vstupu na obrazovku. Při
       // aktualizaci se hýbe to, co se změnilo, ne celý Inbox.

@@ -34,9 +34,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var O = window.Etalon.obrazovky;
 
   // Pohyb a zvuk jsou volitelné vrstvy. Bez nich má obrazovka fungovat
-  // celá, jen tiše a bez dojezdu.
+  // celá, jen tiše a bez dojezdu. Náhrady proto končí ve stejném stavu
+  // jako pohyb, jen okamžitě: odložený nález zmizí, číslo se přepíše.
   var P = window.Etalon.pohyb || {
-    odometr: function (el, text) { if (el) el.textContent = text; }
+    odometr: function (el, text) { if (el) el.textContent = text; },
+    zmena: function (el, text) { if (el) el.textContent = text; },
+    lamely: function () {},
+    odeber: function (prvek, hotovo) {
+      if (prvek && prvek.parentNode) prvek.parentNode.removeChild(prvek);
+      if (hotovo) hotovo();
+    },
+    bezPohybu: function () { return true; }
   };
   var Z = window.Etalon.zvuk || { cvak: function () {} };
 
@@ -70,13 +78,128 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return x;
   }
 
-  /** Zapíše obsah, jen když se opravdu změnil. Přepis naslepo by shodil
-      stisk pod prstem a rozjel nájezd řádků znovu. */
-  function slozeni(x, kod) {
-    if (!x || x.dataset.slozeno === kod) return x;
-    x.innerHTML = kod;
-    x.dataset.slozeno = kod;
+  /** Číslo pod čarou. Nepřepisuje se celé, přestaví se jen ta část
+      zápisu, která se opravdu změnila, a dosedne podle toho, jestli
+      hodnota roste nebo klesá. Číslo, které zůstalo, se nehne, a to je
+      tady důležitější než pohyb sám: kresli běží při každé změně dat. */
+  function pisCislo(el, klic, text) {
+    var x = q(el, klic);
+    if (x) P.zmena(x, text);
     return x;
+  }
+
+  // ============================================================
+  // POHYB SEZNAMU
+  //
+  // Tři věci, které si CSS samo nespustí: příchod nálezů po řádcích,
+  // nález, který v seznamu opravdu přibyl, a odložený nález, který
+  // ze seznamu odjíždí.
+  //
+  // Odložení je proti překreslení: zápis do dat se vrátí zpátky jako
+  // kresli() dřív, než řádek stihne odjet. Seznam se proto na dobu
+  // odchodu zamkne, viz odsun().
+  // ============================================================
+
+  /** Co se má rozjet, až obrazovka dosedne, ne při každém překreslení.
+      Rám kreslí a příchod obrazovky pouští hned za kreslením, takže se
+      v kresli() o něm ještě neví. Fronta mikroúloh doběhne na konci
+      téhož kroku, tedy už po příchodu a ještě před vykreslením snímku:
+      třída příchodu v tu chvíli na ploše leží a nic mezitím neproblikne. */
+  function priPrichodu(el, co) {
+    if (!window.Promise) return;
+    Promise.resolve().then(function () {
+      var plocha = el.querySelector('.stage') || el;
+      if (plocha.classList.contains('najezd')) co();
+    });
+  }
+
+  /** Nový nález se do seznamu zasune shora. Třídu si nasazuje modul,
+      takže si ji musí i sundat: výplň animace by na řádku zůstala ležet
+      a příští přírůstek by se nespustil. */
+  function zasun(radek) {
+    if (!radek || P.bezPohybu()) return;
+    radek.classList.add('prirustek');
+    setTimeout(function () { radek.classList.remove('prirustek'); }, 380);
+  }
+
+  // Kolik řádků smí přibýt po jednom. Když se vymění celý seznam, není
+  // to přírůstek, ale jiný obsah, a ten přijede jako deska, viz najezd().
+  var PRIRUSTKU = 3;
+
+  /** Seznam, který ví, co v něm přibylo. Skládá se pořád jedním zápisem,
+      protože přepis naslepo by shodil stisk pod prstem, ale k zápisu si
+      drží klíče řádků. Co v seznamu od minule není, se do něj zasune,
+      co v něm bylo, stojí. Bez klíčů je přepsaný seznam jen jiný obrázek
+      a nedá se poznat, jestli nález přibyl, nebo se jen posunul. */
+  function seznam(host, radky) {
+    if (!host) return;
+    var kod = radky.map(function (r) { return r.kod; }).join('');
+    if (host.dataset.slozeno === kod) return;
+
+    // Poprvé se nic nezasouvá. V ploše do té chvíle leží obsah
+    // z fragmentu, tedy návrhová pravda, a ta se vyměňuje celá.
+    var prvni = host.dataset.klice === undefined;
+    var stare = host.dataset.klice ? host.dataset.klice.split('\n') : [];
+    var nove = radky.map(function (r) { return r.klic; });
+
+    host.innerHTML = kod;
+    host.dataset.slozeno = kod;
+    host.dataset.klice = nove.join('\n');
+    if (prvni || P.bezPohybu()) return;
+
+    var pribylo = [];
+    var zustalo = 0;
+    nove.forEach(function (klic, i) {
+      if (stare.indexOf(klic) < 0) pribylo.push(i);
+      else zustalo++;
+    });
+    if (!pribylo.length || pribylo.length > PRIRUSTKU) return;
+    // Vyměnily se všechny řádky, tedy je to jiný obsah, ne přírůstek.
+    if (!zustalo && stare.length) return;
+    pribylo.forEach(function (i) { zasun(host.children[i]); });
+  }
+
+  // Jak dlouho řádek odjíždí. Musí sedět na úbytku v pohyb.css, protože
+  // se s tím časem čeká na přepis seznamu.
+  var ODCHOD = 320;
+
+  /** Odjíždí zrovna odložený nález? */
+  function odchod(el) { return el.__odchod > Date.now(); }
+
+  /** Odložený nález ze seznamu vyjede stranou. Rozhodnutí se zapisuje
+      hned, protože odložení je věc dat a ne pohybu, ale seznam se na
+      dobu odchodu zamkne: kdyby se přepsal, řádek by z obrazovky skokem
+      zmizel a ruka by nevěděla, kterého nálezu se úkon týkal.
+
+      Odjíždějící řádek přestává být nálezem v okamžiku ťuknutí, ne až
+      když zmizí z dokumentu. Značka úkonu se proto přepíše na odchod:
+      nedá se do něj ťuknout, klávesnice a odečítač ho přeskočí a kdo
+      počítá nálezy na obrazovce, napočítá je správně, i když se jeden
+      ještě hýbe. Značka zůstává, jen s jiným jménem, protože na ní
+      visí vodorovné odsazení řádku z app.css: bez ní by text v půlce
+      odchodu uskočil o deset bodů doleva.
+
+      Když se řádek nenajde nebo je pohyb vypnutý, nezamyká se nic.
+      Konec je stejný, jen okamžitý. */
+  function odsun(el, id) {
+    var radek = el
+      ? el.querySelector('[data-akce="nalez"][data-id="' + id + '"]')
+      : null;
+    if (!radek || P.bezPohybu()) return;
+
+    radek.setAttribute('data-akce', 'odchod');
+    radek.removeAttribute('data-id');
+    radek.setAttribute('tabindex', '-1');
+    radek.setAttribute('aria-hidden', 'true');
+
+    el.__odchod = Date.now() + ODCHOD;
+    P.odeber(radek, function () {
+      el.__odchod = 0;
+      // Seznam se dokreslí, až když je po řádku uklizeno. Do té chvíle
+      // v něm stojí o jeden nález víc, než kolik jich je v datech.
+      var a = A();
+      if (a) a.prekresli();
+    });
   }
 
   /** Jména zakázek a klientů píše uživatel a nález je nese ve větě,
@@ -291,7 +414,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       'o 30 procent. To už není tenhle nález, to je nový.</div></div></div>';
   }
 
-  function detail(id) {
+  function detail(el, id) {
     var a = A();
     if (!a) return;
     var x = nalez(id);
@@ -324,9 +447,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     var odloz = telo.querySelector('[data-akce="odloz"]');
     if (odloz) odloz.addEventListener('click', function () {
-      D.odlozNalez(x.id);
       Z.cvak('mechanika');
       a.zavriPlochu();
+      // Napřed se řádek rozjede, teprve pak se zapíše. Obojí je v témže
+      // kroku běhu, takže se nic nemihne, ale pořadí je důležité: zápis
+      // se vrátí zpátky jako kresli() a ta už musí vědět, že seznam je
+      // na dobu odchodu zamčený.
+      odsun(el, x.id);
+      D.odlozNalez(x.id);
       rekni('Odloženo na 90 dní');
     });
   }
@@ -342,13 +470,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // ozvěny po jednom doteku znějí jako porucha.
       el.addEventListener('click', function (e) {
         var r = e.target.closest('[data-akce="nalez"]');
-        if (r) detail(r.dataset.id);
+        if (r) detail(el, r.dataset.id);
       });
     },
 
     kresli: function (el) {
       var N = nalezy();
       var s = souhrn();
+      var odjizdi = odchod(el);
+
+      // Odjíždí poslední nález. Obrazovka zůstane stát tak, jak je:
+      // prázdno by přiklaplo přes řádek, který se zrovna hýbe, a nula
+      // nad ním by tvrdila, že se nic neztrácí. Za okamžik tu prázdno
+      // bude a řekne to pořádně.
+      if (!N.length && odjizdi) return;
 
       // Prázdno je stav, ne chyba. Mizí celý obsazený stav i s hlavním
       // číslem: nula by tvrdila, že se nic neztrácí, a appka ví jen to,
@@ -373,9 +508,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var posun = cislo(s.posun);
       var riziko = cislo(s.riziko);
       var prilezitost = cislo(s.prilezitost);
-      pis(el, 'posun', posun);
-      pis(el, 'riziko', riziko);
-      pis(el, 'prilezitost', prilezitost);
+      // Tři čísla pod čarou se hýbou každé zvlášť. Zapsaná hodina zvedne
+      // posun a riziku neudělá nic, takže se hnout smí jen to jedno.
+      pisCislo(el, 'posun', posun);
+      pisCislo(el, 'riziko', riziko);
+      pisCislo(el, 'prilezitost', prilezitost);
 
       // Tři čísla v šířce panelu. Nad statisíce se zmenší tisk, ne panel.
       var staty = q(el, 'staty');
@@ -384,7 +521,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         staty.classList.toggle('uzke', dlouhe);
       }
 
-      slozeni(q(el, 'seznam'), N.map(radekNalezu).join(''));
+      // Klíč je id nálezu, ne pořadí. Podle něj se pozná, co v seznamu
+      // opravdu přibylo: odložený nález zmizí a zbytek se posune, ale
+      // zasunout se má jen ten, který je nový.
+      //
+      // Dokud odložený nález odjíždí, seznam se nepřepisuje. Stojí v něm
+      // proto o řádek víc, než kolik je nálezů v datech, ale ten řádek
+      // už nálezem není, viz odsun(). Dokreslí se, až bude uklizeno.
+      if (!odjizdi) {
+        seznam(q(el, 'seznam'), N.map(function (x) {
+          return { klic: x.id, kod: radekNalezu(x) };
+        }));
+      }
+
+      // Nálezy dosednou po sobě, ale jen při vstupu na obrazovku. Při
+      // aktualizaci by seznam poskakoval pod rukama, a kresli() běží
+      // při každé změně dat.
+      priPrichodu(el, function () { P.lamely(q(el, 'seznam')); });
     }
   };
 

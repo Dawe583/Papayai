@@ -10,6 +10,9 @@
      tvar i text v podřádku, ne barva: barva tu žádná není.
      Doplacené zakázky nemizí, jdou do zásuvky. Počítá se z nich obrat
      i limit DPH, takže se nesmí zahodit, ale na ponku už nemají co dělat.
+     Nad seznamem stojí filtr Já a Všichni, ve výchozí poloze Já: otázka,
+     se kterou se ponk otevírá, zní co mám dnes udělat, ne co dělá tým.
+     Kreslí se, jen když na ponku leží práce víc lidí.
      Statický výpis je jen ukázka, v appce ho kreslí data. -->
 <style>
   /* Přeplnění. Dlouhé jméno klienta se zalomí uvnitř svého sloupce
@@ -18,6 +21,31 @@
   .s-zakazky .item > div { min-width: 0; }
   .s-zakazky .item .txt,
   .s-zakazky .item .sub { overflow-wrap: anywhere; }
+
+  /* Filtr Já a Všichni. Rytina nad seznamem, ne předmět: dvě slova vedle
+     sebe, stav nese kontrast tuše. Sedí pod popiskem v hlavičce, tedy ve
+     volném místě vedle součtu, aby ponku neubral celý řádek. Stejný kus
+     mají Promises a Inbox, ale každá obrazovka si ho kreslí sama,
+     protože sdílený je jen pohyb, ne geometrie.
+     Prázdný filtr mizí docela. Když na ponku leží práce jediného člověka,
+     modul do slotu nic nezapíše: přepínač, který nic nepřepíná, je šum,
+     a v čerstvě vybaleném přístroji by stál nad prázdným seznamem. */
+  .s-zakazky .celo { min-width: 0; }
+  .s-zakazky .filtr { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+  .s-zakazky .filtr:empty { display: none; }
+  .s-zakazky .filtr .kdo {
+    padding: 9px 4px;
+    margin: -9px -4px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 11px;
+    line-height: 1;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+    cursor: pointer;
+  }
+  .s-zakazky .filtr .kdo.on { color: var(--ink); }
 
   /* Přetížená police. Zakázka, která přelezla odhad hodin, se prohne:
      linka pod ní se uprostřed propadne. Následující řádek proto svou
@@ -77,7 +105,15 @@
     <div class="stage">
 
       <div class="head-line mt3">
-        <span class="lbl">Na stole</span>
+        <div class="celo">
+          <span class="lbl">Na stole</span>
+          <span class="filtr" data-p="filtr">
+            <button class="kdo on" type="button" data-akce="kdo" data-kdo="ja"
+                    aria-pressed="true">Já</button>
+            <button class="kdo" type="button" data-akce="kdo" data-kdo="vsichni"
+                    aria-pressed="false">Všichni</button>
+          </span>
+        </div>
         <span class="num tab" data-p="soucet">150 000 Kč</span>
       </div>
 

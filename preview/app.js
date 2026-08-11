@@ -1323,14 +1323,19 @@ window.Etalon = window.Etalon || {};
     if (zamek && zamek.classList.contains('on')) mimoDosah(true);
 
     if (start) {
-      // Zákryt se nerozpouští na místě, zvedne se jako clona. Průhlednost
-      // k tomu patří, protože pod ní je tentýž panel, ale samotné
-      // odbarvení by bylo prolnutí a to tady nic nedělá.
-      start.style.transition =
-        'opacity 0.36s var(--ease), transform 0.36s var(--ease)';
-      start.style.transform = 'translate3d(0, -12px, 0)';
+      // Zákryt se nerozpouští na místě, odjede jako odcházející karta,
+      // tedy tím samým pohybem, jakým se střídají obrazovky. Volá se to
+      // hned po jdi(), takže první obrazovka pod ním najíždí v tu samou
+      // chvíli: dvě lamely jednoho pohybu, ne dvě animace za sebou.
+      //
+      // Nečeká se tu na nic. Zákryt odchází v okamžiku, kdy je appka
+      // připravená, klidně uprostřed vlastního rozjezdu, protože
+      // načítání, které se nechá dojet, je zdržení a ne informace.
+      //
+      // Pohyb je celý v etalon.css, tady se jen nasadí třída. Uklízí
+      // časovač a ne animationend: ten se neozve, když je pohyb vypnutý.
       start.classList.add('pryc');
-      setTimeout(function () { if (start.parentNode) start.remove(); }, 400);
+      setTimeout(function () { if (start.parentNode) start.remove(); }, 380);
     }
   }
 

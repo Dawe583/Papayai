@@ -1065,3 +1065,146 @@ textarea.psaci { resize: none; line-height: 1.55; }
   box-shadow: -2px -2px 5px var(--hi), 2px 3px 7px var(--sh), inset 0 0 0 1px var(--ink-3); }
 .bars .bar.hi i { background: var(--ink); box-shadow: none; }
 .bars .bar span { font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+
+/* ============================================================
+   NÁBĚH PŘÍSTROJE
+   Zákryt, který leží přes appku, než doběhne úložiště. Značky jsou
+   v build.py, konstanta START.
+
+   Tři pravidla, ze kterých se tady všechno odvozuje:
+
+   1. Rychlý náběh nesmí stát nic. Appka je použitelná zhruba za 100 ms
+      a načítací obrazovka to nesmí protáhnout ani o milisekundu. Proto
+      se tu nikde nečeká na dojetí animace, zákryt odchází v tu chvíli,
+      kdy je appka připravená, a odejít umí i uprostřed rozjezdu.
+   2. Co se nestihne ukázat, ať se neukáže vůbec. Součástky mají
+      zpoždění delší, než je obvyklý náběh, takže při rychlém startu
+      nedoběhne ani první snímek a z celé obrazovky zbude deska, která
+      se zvedne. Půl vteřiny bliknuté značky je horší než čistý přechod.
+   3. Odchod není druhý pohyb. Zákryt odjíždí klíčovými snímky odchod,
+      tedy tím samým, čím odjíždí každá obrazovka, a první obrazovka pod
+      ním zároveň najíždí. Jsou to dvě lamely jednoho pohybu, ne dvě
+      animace za sebou.
+   ============================================================ */
+
+/* Zpoždění, po kterém se přístroj začne probouzet. Delší než obvyklý
+   náběh, tedy se při normálním startu nikdy nepoužije. Kratší by
+   blikalo, delší by u pomalého zařízení nechalo prázdnou desku. */
+.start.probouzeni {
+  --probuzeni: 0.24s;
+  /* Mřížka z app.css by z medailonu a jména udělala dva pruhy, každý
+     vystředěný ve své půlce desky. Jsou to ale dvě části jedné
+     součástky, tedy jeden sloupec vystředěný jako celek. */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+}
+
+/* Medailon je zvětšený, ne přestavěný: přepisují se jen rozměry, které
+   etalon.css u lišty napsal v bodech. Stíny rostou s ním, jinak by
+   velký kotouč ležel na desce jako nálepka. */
+.start.probouzeni .medallion {
+  width: 104px;
+  height: 104px;
+  cursor: default;
+  box-shadow: -10px -10px 24px var(--hi), 11px 14px 30px var(--sh);
+  animation: najezd var(--t-lamela, 0.28s) var(--ease) var(--probuzeni) both;
+}
+.start.probouzeni .medallion .face {
+  width: 73px;
+  height: 73px;
+  box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi);
+}
+.start.probouzeni .medallion .logo {
+  width: 36px;
+  height: 36px;
+  animation: none;
+}
+/* Vroubkování je maska s dírou uprostřed. Poloměr díry drží stejný
+   poměr ke kotouči jako v liště, tedy dvě třetiny. */
+.start.probouzeni .medallion .ring {
+  -webkit-mask: radial-gradient(circle, transparent 0 34px, #000 35px);
+  mask: radial-gradient(circle, transparent 0 34px, #000 35px);
+  animation: spin 1.1s var(--ease) var(--probuzeni) both;
+}
+
+/* Prstenec, který doběhne kolem kotouče. Je to výseč, ne kroužek dokola,
+   takže má hlavu a konec a je poznat, že jede. Otáčí se pořád dokola
+   ze stejného důvodu, z jakého se točí prstenec při nahrávání: nese
+   stav, který se jinak nedá přečíst. Kdyby se po jednom kole zastavil,
+   vypadal by pomalý náběh jako zamrzlý přístroj.
+
+   Kreslí se obarvenou hranou kroužku, ne výsečí z kuželového přechodu
+   s maskou. Vypadá to stejně, ale maska je vlastní vrstva navíc a tu
+   by si prohlížeč chystal i pro neviditelný prvek, tedy přesně v tu
+   chvíli, kdy má náběh na práci něco jiného. */
+.start.probouzeni .beh {
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  /* Dráha je rytá linka, po ní jede tmavý úsek. Bez dráhy by kolem
+     medailonu obíhal osamocený vous a nebylo by poznat, kudy jede. */
+  border: 2px solid var(--rule-d);
+  border-top-color: var(--ink);
+  box-shadow: 0 1px 0 var(--rule-l);
+  animation:
+    najezd var(--t-lamela, 0.28s) var(--ease) var(--probuzeni) both,
+    spin 1.5s linear var(--probuzeni) infinite;
+}
+
+/* Jméno přístroje se do desky vyryje: rydlo jede zleva doprava, tedy
+   klíčové snímky rytina, a písmo dosedne o snímek později. Zpoždění se
+   počítá od probuzení, aby to byla jedna řada a ne tři začátky. */
+.start.probouzeni .ryty {
+  width: 132px;
+  margin-top: 26px;
+  text-align: center;
+}
+.start.probouzeni .ryty .jm {
+  display: block;
+  margin-bottom: 9px;
+  font-family: "Instrument Serif", "Times New Roman", serif;
+  font-size: 21px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  text-shadow: var(--engrave);
+  animation: najezd var(--t-lamela, 0.28s) var(--ease)
+             calc(var(--probuzeni) + var(--t-radek, 32ms)) both;
+}
+.start.probouzeni .ryty .rule {
+  display: block;
+  transform-origin: left center;
+  animation: rytina var(--t-lamela, 0.28s) var(--ease)
+             calc(var(--probuzeni) + var(--t-radek, 32ms) * 2) both;
+}
+
+/* Odchod. Zákryt odjede nahoru jako odcházející karta, tedy klíčovými
+   snímky odchod, a první obrazovka pod ním v tu samou chvíli najíždí.
+   Průhlednost drží do 62 %, takže je do té doby vidět skutečná deska,
+   jak se vzdaluje, ne slábnoucí obrázek. Vyhazuje ho app.js. */
+.start.probouzeni.pryc {
+  animation: odchod var(--t-prichod, 0.34s) var(--ease) both;
+  pointer-events: none;
+}
+
+/* Co se točí, se ve sníženém pohybu nekreslí vůbec. Zbytek appky
+   se v tomhle režimu jen sesadí do koncového stavu, ale rozjetý
+   kotouč koncový stav nemá: je to čekání, a to se místo kreslení
+   přeskočí rovnou na obrazovku. Dýchající značka uvnitř medailonu
+   zůstává, tu drží pohyb.css a je to jediný ukazatel, který v tomhle
+   režimu zbyde. */
+@media (prefers-reduced-motion: reduce) {
+  .start.probouzeni .beh { display: none; }
+  .start.probouzeni .medallion .ring { animation: none; }
+}
+/* Plochý režim točení nechává, stejně jako u nahrávání: nese stav.
+   Rytá dráha ale stojí na stínu, a ten je naplocho pryč, tak se
+   překreslí na plnou slabou linku. */
+.plochy .start.probouzeni .beh {
+  border-color: var(--ink-3);
+  border-top-color: var(--ink);
+  box-shadow: none;
+}

@@ -283,6 +283,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function rekni(text) { var a = A(); if (a) a.rekni(text); }
 
+  /** Překreslení bez zápisu do dat. Přehození filtru nic neukládá, je to
+      poloha oka, ne stav přístroje, takže se o něm posluchači zmen()
+      nedozvědí a obrazovku musí požádat sama. */
+  function projev() { var a = A(); if (a) a.prekresli(); }
+
   /** Zamítnutí. Prvek zavrtí hlavou, ozve se chyba a řekne se proč.
       Tiché nic by znamenalo, že appka neví, co se stalo. */
   function odmitni(x, text) {
@@ -328,7 +333,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var id = noveId('n');
       d.nabidky.push({
         id: id, klient: klientId, zakazka: null, cena: cena,
-        stav: 'rozepsaná', odeslano: '', odpoved: null, duvod: '', polozky: []
+        stav: 'rozepsaná', odeslano: '', odpoved: null, duvod: '', polozky: [],
+        // Nabídku posílá ten, kdo ji zakládá. Klient majitele nemá,
+        // ten patří firmě, ne člověku, viz docs/14-tym.md.
+        kdo: D.ja()
       });
       return id;
     });
@@ -355,7 +363,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function novySlib(text, termin, komu) {
     return D.zmen(function (d) {
       var id = noveId('s');
-      d.sliby.push({ id: id, text: text, komu: komu || null, termin: termin, splneno: false });
+      // Slíbil to ten, kdo u přístroje sedí. Ptát se na to při zápisu by
+      // přidalo třetí krok tam, kde jsou schválně jen dva, a spadlo by
+      // to na majitele stejně: přiřadit jinému se dá z řádku.
+      d.sliby.push({ id: id, text: text, komu: komu || null, termin: termin,
+                     splneno: false, kdo: D.ja() });
       return id;
     });
   }
@@ -1161,29 +1173,75 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // odškrtnutý slib je doklad, ne obsah, na který se dívám každý den.
   var SPLNENYCH_STROP = 4;
 
-  function polozkaSlibu(s) {
+  /** Majitel na řádku. Kreslí se, jen když přístroj o víc lidech opravdu
+      ví: dokud je všechno moje, je jméno u každého řádku stejný šum jako
+      filtr, který nemá co přepínat. Ťuknutím se slib přiřadí, což je
+      totéž gesto jako změna cíle zápisu na Panelu, tedy ťuknutí na
+      popisek, ne formulář. */
+  function znackaMajitele(s) {
+    return '<b class="majitel" data-akce="prirad" data-id="' + esc(s.id) + '">' +
+      esc(D.jmenoCloveka(s.kdo) || 'nikdo') + '</b>';
+  }
+
+  function polozkaSlibu(s, tym) {
     var st = stavSlibu(s);
     var komu = s.komu ? D.jmenoKlienta(s.komu) : '';
+    var pod = tym
+      ? (komu ? esc(komu) + ', ' : '') + znackaMajitele(s)
+      : (komu ? esc(komu) : '');
     var tridy = 'chk' + (s.splneno ? ' done' : '') + (st.hori ? ' hori' : '');
     return '<div class="' + tridy + '" data-akce="splnit" data-id="' + esc(s.id) + '">' +
       '<i class="box"></i>' +
       '<span class="co">' + esc(veta(s.text) || 'Slib') +
-      (komu ? '<i class="komu">' + esc(komu) + '</i>' : '') + '</span>' +
+      (pod ? '<i class="komu">' + pod + '</i>' : '') + '</span>' +
       (st.hori ? '<i class="lamp' + (st.proslo ? ' poplach' : '') + '"></i>' : '') +
       '<span class="kdy">' + esc(st.text) + '</span></div>';
   }
 
-  function seznamSlibu() {
-    var vse = poradiSlibu();
+  // Filtr Já a Všichni. Je to rytina nad seznamem, ne předmět, a kreslí
+  // se jen tehdy, když je v seznamu víc lidí než jeden. Nad prázdnou
+  // appkou se proto nekreslí vůbec, a to je záměr: přepínač nad nulou
+  // řádků je šum. Slot se v takovém případě nechá prázdný, protože
+  // geometrie prázdného filtru je nula, viz .filtr:empty ve fragmentu.
+  //
+  // Poloha se do značek nepíše, přehazuje se až třídou. Kdyby ji nesl
+  // zápis, přepnutí by slova přepsalo a prstu by to bylo jedno, ale
+  // klávesnici ne: zaostření by spadlo z tlačítka, které se právě
+  // stisklo, na začátek obrazovky.
+  var KOD_FILTRU =
+    '<button class="kdo" type="button" data-akce="kdo" data-kdo="ja">Já</button>' +
+    '<button class="kdo" type="button" data-akce="kdo" data-kdo="vsichni">Všichni</button>';
+
+  function kresliFiltr(el, klic, kresli) {
+    var host = slozeni(p(el, 'filtr'), kresli ? KOD_FILTRU : '');
+    if (!host) return;
+    var ted = D.filtr(klic);
+    host.querySelectorAll('[data-kdo]').forEach(function (b) {
+      var on = b.dataset.kdo === ted;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function seznamSlibu(vse) {
+    var tym = D.jsouCizi(D.db.sliby);
     var otevrene = vse.filter(function (s) { return !s.splneno; });
     var splnene = vse.filter(function (s) { return s.splneno; });
     if (!vse.length) {
-      return prazdno('Nikomu nic nedlužíš',
-        'Prázdný seznam slibů je dobrá zpráva, ne nedodělek. Až něco slíbíš, ' +
-        'zapiš to hned, ať to nemusí držet hlava.');
+      // Prázdno má dvě příčiny a každá si zaslouží jinou větu. Nad
+      // filtrem Já je prázdno jenom moje, tým může mít práce dost.
+      return D.filtr('sliby') === 'ja' && D.db.sliby.length
+        ? prazdno('Ty nikomu nic nedlužíš',
+            'Pod filtrem Já je prázdno. Přepnutím na Všichni je vidět, ' +
+            'co slíbili ostatní.')
+        : prazdno('Nikomu nic nedlužíš',
+            'Prázdný seznam slibů je dobrá zpráva, ne nedodělek. Až něco slíbíš, ' +
+            'zapiš to hned, ať to nemusí držet hlava.');
     }
-    var kod = otevrene.map(polozkaSlibu).join('') +
-      splnene.slice(0, SPLNENYCH_STROP).map(polozkaSlibu).join('');
+    var kod = otevrene.map(function (s) { return polozkaSlibu(s, tym); }).join('') +
+      splnene.slice(0, SPLNENYCH_STROP).map(function (s) {
+        return polozkaSlibu(s, tym);
+      }).join('');
     if (splnene.length > SPLNENYCH_STROP) {
       kod += '<div class="vic">a dalších ' + (splnene.length - SPLNENYCH_STROP) +
         ' splněných</div>';
@@ -1193,6 +1251,27 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         'Nic nevisí. Splněné leží pod tím, kdyby ses chtěl podívat, co bylo.') + kod;
     }
     return kod;
+  }
+
+  /** Přiřazení slibu. Výběr z lidí, ne formulář, a nepřiřazeno je
+      poctivá volba: slib, který nikomu nespadl, je vidět všem. */
+  function zeptejSeNaMajitele(id) {
+    var a = A();
+    var s = D.db.sliby.filter(function (x) { return x.id === id; })[0];
+    if (!a || !s) return;
+    var volby = D.lide().map(function (c) {
+      return {
+        nadpis: esc(c.jm),
+        pod: c.id === s.kdo ? 'drží to teď' : (c.id === D.ja() ? 'to jsem já' : ''),
+        kdo: c.id
+      };
+    });
+    volby.push({ nadpis: 'Nikomu', pod: 'slib zůstane nepřiřazený', kdo: '' });
+    a.vyber('Kdo to slíbil', volby, function (v) {
+      D.prirad('sliby', id, v.kdo);
+      Z.cvak('kov');
+      rekni(v.kdo ? 'Slib je ' + D.jmenoCloveka(v.kdo) : 'Slib je bez majitele');
+    });
   }
 
   /** Nový slib ve dvou krocích, věta a lhůta. Zavřením druhého kroku slib
@@ -1217,10 +1296,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   O.sliby = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
+        // Vnitřní cíl vyhrává. Jméno majitele leží uvnitř řádku, který
+        // odškrtává, a closest vrátí ten bližší, takže se ťuknutím na
+        // jméno slib nesplní.
         var b = e.target.closest('[data-akce]');
         if (!b) return;
-        if (b.dataset.akce === 'novy') { zeptejSeNaSlib(null, ''); return; }
-        if (b.dataset.akce !== 'splnit') return;
+        var akce = b.dataset.akce;
+        if (akce === 'novy') { zeptejSeNaSlib(null, ''); return; }
+        if (akce === 'prirad') { zeptejSeNaMajitele(b.dataset.id); return; }
+        if (akce === 'kdo') {
+          D.nastavFiltr('sliby', b.dataset.kdo);
+          Z.cvak('kov');
+          projev();
+          return;
+        }
+        if (akce !== 'splnit') return;
         // Odškrtnutí se dá vzít zpátky, proto je to přepínač a ne úkon.
         // Splněný slib je doklad, ne smazaný řádek.
         var splneno = b.classList.contains('done');
@@ -1231,9 +1321,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     },
 
     kresli: function (el) {
-      var otevrenych = D.db.sliby.filter(function (s) { return !s.splneno; }).length;
+      // Filtr se ptá celého seznamu, ne toho vyfiltrovaného: jinak by
+      // zmizel v tu chvíli, kdy by se jím schovala poslední cizí položka,
+      // a nebylo by se čím vrátit.
+      var vsechny = poradiSlibu();
+      var vidim = D.podleFiltru('sliby', vsechny);
+      // Počet je počet otevřených slibů v tom, na co se dívám. Číslo nad
+      // seznamem musí sedět s tím, co je pod ním.
+      var otevrenych = vidim.filter(function (s) { return !s.splneno; }).length;
       pis(el, 'pocet', String(otevrenych));
-      slozeni(p(el, 'seznam'), seznamSlibu());
+      kresliFiltr(el, 'sliby', D.jsouCizi(D.db.sliby));
+      slozeni(p(el, 'seznam'), seznamSlibu(vidim));
     }
   };
 })();

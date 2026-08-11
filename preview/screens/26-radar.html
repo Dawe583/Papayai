@@ -71,8 +71,20 @@
 
   /* Tečka je nález. Plná je nález, se kterým jsem nic neudělal, prázdný
      kroužek je přijatý: z cíle se stala práce, tak přestane svítit.
-     Je to druhý kanál k popisku v seznamu, ne jediný. */
-  .s-radar .tecka { fill: var(--ink); }
+     Je to druhý kanál k popisku v seznamu, ne jediný.
+
+     Nový nález naskočí a dokmitá, tedy stejně jako ručička budíku
+     v pohyb.css: tatáž doba, tatáž pružina. Řádek v seznamu se zasune
+     shora, ale tečka na ciferníku nemá odkud přijet, ta se na svém
+     místě rozvine. Hýbe se jenom transform, souřadnice ani poloměr
+     tečky se nemění, takže je přístroj v klidu pořád stejný. Modul
+     tečku postaví na začátek dráhy zápisem do stylu, viz naskoc(). */
+  .s-radar .tecka {
+    fill: var(--ink);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.42s var(--spring);
+  }
   /* Kroužek má slabší tuš než plná tečka. Přijatý nález už nehledám,
      takže nemá být to nejhlasitější na ciferníku. */
   .s-radar .tecka.prijata { fill: none; stroke: var(--ink-2); stroke-width: 1.2; }

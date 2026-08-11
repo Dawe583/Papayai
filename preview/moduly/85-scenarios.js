@@ -40,8 +40,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   // Pohyb a zvuk jsou volitelné vrstvy, plochý režim je smí celé
   // vypnout. Když chybí, počítadlo jen zapíše text a pult je tichý.
+  // Náhrady proto končí ve stejném stavu jako pohyb, jen okamžitě.
   var P = window.Etalon.pohyb || {
-    odometr: function (el, text) { if (el) el.textContent = text; }
+    odometr: function (el, text) { if (el) el.textContent = text; },
+    zmena: function (el, text) { if (el) el.textContent = text; },
+    lamely: function () {},
+    bezPohybu: function () { return true; }
   };
   var Z = window.Etalon.zvuk || { cvak: function () {} };
 
@@ -117,6 +121,59 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function tydnu(n) { return n + ' ' + tydny(n); }
 
   function mez(x, od, doKam) { return Math.max(od, Math.min(doKam, x)); }
+
+  // ============================================================
+  // POHYB OBRAZOVKY
+  //
+  // Dvě věci, které si CSS samo nespustí: příchod pák po řádcích
+  // a dosednutí čísla na měřidle.
+  //
+  // Přes obojí platí totéž: kresli() běží při každém pohybu prstu po
+  // páce, takže se hýbe jen to, co se opravdu změnilo, a nejvýš tak
+  // často, aby se to dalo přečíst.
+  // ============================================================
+
+  /** Co se má rozjet, až obrazovka dosedne, ne při každém překreslení.
+      Rám kreslí a příchod obrazovky pouští hned za kreslením, takže se
+      v kresli() o něm ještě neví. Fronta mikroúloh doběhne na konci
+      téhož kroku, tedy už po příchodu a ještě před vykreslením snímku. */
+  function priPrichodu(el, co) {
+    if (!window.Promise) return;
+    Promise.resolve().then(function () {
+      var plocha = el.querySelector('.stage') || el;
+      if (plocha.classList.contains('najezd')) co();
+    });
+  }
+
+  // Nejkratší rozestup mezi dvěma dosednutími čísla na měřidle. Páka se
+  // dá táhnout i držet šipkou rychleji, než se stačí číst, a dosedání
+  // při každém kroku by z čísla udělalo blikání. Doktrína pohybu říká,
+  // že nic neproblikává, viz docs/03-design.md, a hranice, za kterou se
+  // opakovaný pohyb čte jako záblesk, jsou tři změny za vteřinu.
+  var KLID = 340;
+
+  /** Číslo na kraji měřidla. Nepřepisuje se celé, přestaví se jen ta část
+      zápisu, která se opravdu změnila, a dosedne podle znaménka: když
+      runway roste, přijede číslice zespodu, protože kolo se otočilo
+      nahoru, když klesá, shora. Runway PŘED se přitom nehne vůbec, ta
+      na scénáři nezávisí, a to je tady důležitější než pohyb sám.
+
+      Dokud jede ruka, číslo hodnotu jen tiše převezme, takže pod prstem
+      pořád ukazuje pravdu. Dosedne, jakmile se ruka na okamžik zastaví. */
+  function pisMeridlo(el, x, text) {
+    if (!x || x.dataset.cislo === text) return;
+    var ted = Date.now();
+    if (ted - (el.__dosedlo || 0) >= KLID) {
+      el.__dosedlo = ted;
+      P.zmena(x, text);
+      return;
+    }
+    x.textContent = text;
+    // Zápis naslepo by tiché číslo rozešel s tím, co na obrazovce stojí,
+    // a příští dosednutí by se pak spustilo na celé číslo místo na tu
+    // číslici, která se opravdu změnila.
+    x.dataset.cislo = text;
+  }
 
   // ============================================================
   // PÁKY
@@ -286,8 +343,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (x) {
       var slovo = r.tydnu === null;
       x.classList.toggle('slovo', slovo);
-      var t = slovo ? 'přes rok' : String(r.tydnu);
-      if (x.textContent !== t) x.textContent = t;
+      pisMeridlo(el, x, slovo ? 'přes rok' : String(r.tydnu));
     }
     pis(el, kdo + 'Kdy', r.datum ? 'do ' + D.datumKratce(D.den(r.datum)) : '');
   }
@@ -602,6 +658,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ukaz(el, 'zatez', maZustatek);
 
     kresliPaky(el, s);
+
+    // Páky dosednou na desku po sobě, ale jen při vstupu na obrazovku.
+    // Deska se přitom nepřepisuje, takže tažení, které na ní zrovna
+    // drží, se o nic nepřijde. Při aktualizaci by pult poskakoval pod
+    // rukama, a kresli() běží při každém pohybu prstu po páce.
+    priPrichodu(el, function () { P.lamely(el.querySelector('.pult')); });
+
     if (!maZustatek) return;
 
     pis(el, 'zatez', D.hodiny(v.hodinTyden * 60) + ' h týdně');

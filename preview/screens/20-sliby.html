@@ -17,6 +17,12 @@
      a lhůta, a bez vybrané lhůty nevznikne. Kdyby šel termín přeskočit, vznikl
      by seznam přání, ne seznam závazků.
 
+     Nad seznamem stojí filtr Já a Všichni, ve výchozí poloze Já: otázka, se
+     kterou se seznam otevírá, zní co mám dnes udělat, ne co dlužíme. Kreslí
+     se, jen když přístroj o víc lidech opravdu ví, a tehdy nese každý řádek
+     i majitele vedle klienta. Ťuknutím na jméno se slib přiřadí někomu
+     jinému, ťuknutím na zbytek řádku se odškrtne.
+
      Prázdno je tady dobrá zpráva a musí tak i znít. -->
 <style>
   /* Řádek slibu. Zaškrtávátko je z etalon.css, přibývá jen sloupec termínu
@@ -37,6 +43,51 @@
   /* Hoří: kontrolka svítí a termín ztmavne na plnou tuš. Číslo se nezvětšuje,
      jen nabere kontrast, stejně jako řádek po splatnosti na Cash. */
   .s-sliby .chk.hori .kdy { color: var(--ink); }
+
+  /* Filtr Já a Všichni. Rytina nad seznamem, ne předmět: dvě slova vedle
+     sebe, stav nese kontrast tuše. Sedí pod popiskem v hlavičce, tedy ve
+     volném místě vedle čísla, aby seznamu neubral celý řádek. Stejný kus
+     mají Jobs a Inbox, ale každá obrazovka si ho kreslí sama, protože
+     sdílený je jen pohyb, ne geometrie.
+     Prázdný filtr mizí docela. Když je v seznamu jen jeden člověk, modul
+     do slotu nic nezapíše a přepínač, který nic nepřepíná, je šum. */
+  .s-sliby .celo { min-width: 0; }
+  .s-sliby .filtr { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+  .s-sliby .filtr:empty { display: none; }
+  .s-sliby .filtr .kdo {
+    padding: 9px 4px;
+    margin: -9px -4px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 11px;
+    line-height: 1;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+    cursor: pointer;
+  }
+  .s-sliby .filtr .kdo.on { color: var(--ink); }
+
+  /* Majitel slibu. Stojí na řádku komu, tedy vedle klienta, ne na
+     vlastním: slib má nejvýš dvě jména a druhý řádek by seznam natáhl.
+     Ťuknutím se slib přiřadí někomu jinému, takže je to vlastní cíl
+     uvnitř řádku a odsazení mu dělá plochu pro palec, aniž by řádek
+     narostl. Vnější cíl řádku, tedy odškrtnutí, zůstává nedotčený:
+     closest v obsluze najde ten vnitřní dřív.
+     V appce je majitel vidět, jen když přístroj o víc lidech opravdu ví.
+     Když je všechno moje, je jméno u každého řádku šum, stejně jako
+     filtr, který nemá co přepínat. */
+  .s-sliby .komu .majitel {
+    display: inline-block;
+    padding: 7px 3px;
+    margin: -7px -3px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 400;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
 
   /* Zbytek splněných. Když jich je moc, nemá smysl je vypisovat, ale ani
      zamlčet, kolik jich je. Je to rytý řádek, ne položka seznamu. */
@@ -59,7 +110,15 @@
     <div class="stage">
 
       <div class="head-line mt3">
-        <span class="lbl">Slíbeno</span>
+        <div class="celo">
+          <span class="lbl">Slíbeno</span>
+          <span class="filtr" data-p="filtr">
+            <button class="kdo on" type="button" data-akce="kdo" data-kdo="ja"
+                    aria-pressed="true">Já</button>
+            <button class="kdo" type="button" data-akce="kdo" data-kdo="vsichni"
+                    aria-pressed="false">Všichni</button>
+          </span>
+        </div>
         <span class="num tab" data-p="pocet">3</span>
       </div>
 
@@ -69,28 +128,32 @@
 
         <div class="chk hori" data-akce="splnit" data-id="s2">
           <i class="box"></i>
-          <span class="co">Připomenout nabídku<i class="komu">MedicalStore</i></span>
+          <span class="co">Připomenout nabídku<i class="komu">MedicalStore,
+            <b class="majitel" data-akce="prirad" data-id="s2">David</b></i></span>
           <i class="lamp"></i>
           <span class="kdy">dnes</span>
         </div>
 
         <div class="chk hori" data-akce="splnit" data-id="s3">
           <i class="box"></i>
-          <span class="co">Podklad k faktuře 024</span>
+          <span class="co">Podklad k faktuře 024<i class="komu"><b class="majitel"
+            data-akce="prirad" data-id="s3">David</b></i></span>
           <i class="lamp"></i>
           <span class="kdy">dnes</span>
         </div>
 
         <div class="chk hori" data-akce="splnit" data-id="s1">
           <i class="box"></i>
-          <span class="co">Poslat náhled<i class="komu">Galochrom</i></span>
+          <span class="co">Poslat náhled<i class="komu">Galochrom,
+            <b class="majitel" data-akce="prirad" data-id="s1">Max</b></i></span>
           <i class="lamp"></i>
           <span class="kdy">zítra</span>
         </div>
 
         <div class="chk done" data-akce="splnit" data-id="s4">
           <i class="box"></i>
-          <span class="co">Poslat rozpis hodin za červenec</span>
+          <span class="co">Poslat rozpis hodin za červenec<i class="komu"><b class="majitel"
+            data-akce="prirad" data-id="s4">David</b></i></span>
           <span class="kdy">splněno</span>
         </div>
 

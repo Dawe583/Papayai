@@ -551,6 +551,39 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).join('');
   }
 
+  /** Lidé v přístroji. Páčka na řádek, jako u modulů, ale vzájemně
+      výlučné: u přístroje sedí právě jeden člověk. Přehodit se dá jen
+      páčka, která je dole, zhasnout tu svítící nejde, protože přístroj
+      bez profilu není stav, do kterého by se dalo dojít.
+
+      Řádek nese zobrazované jméno, páčka vnitřní id. Kdyby se
+      přejmenováním člověka měnilo i to, co stojí v datech, zůstal by
+      v poli kdo viset mrtvý řetězec, přesně jako u vypnutých modulů
+      v nastaveni.vypnute. */
+  function radkyLidi() {
+    var kdo = D.ja();
+    return D.lide().map(function (c) {
+      var on = c.id === kdo;
+      return '<div class="row packa"><span class="k">' + esc(c.jm) + '</span>' +
+        '<button class="lever' + (on ? ' on' : '') + '" role="switch"' +
+        ' aria-checked="' + (on ? 'true' : 'false') + '"' +
+        ' data-akce="ja" data-kdo="' + esc(c.id) + '"' +
+        ' aria-label="U přístroje ' + esc(c.jm) + '"></button></div>';
+    }).join('');
+  }
+
+  function prepniJa(id, prvek) {
+    if (id === D.ja()) {
+      P.zamitni(prvek);
+      Z.cvak('chyba');
+      rekni('U přístroje musí někdo sedět');
+      return;
+    }
+    if (!D.prepniJa(id)) return;
+    Z.cvak('kov');
+    rekni('U přístroje ' + D.jmenoCloveka(id));
+  }
+
   function radkySlotu() {
     return slotyPole().map(function (kam, i) {
       var m = modulPodle(kam);
@@ -658,6 +691,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // jen skin: je to jediná páčka, kterou je vidět na první pohled.
     pis(el, 'pristrojPopis', 'Přístroj, skin ' +
       (stavPacky('auto') ? 'podle systému' : (stavPacky('tma') ? 'tmavý' : 'světlý')));
+    // Zavřený šuplík lidí nese to jediné, co je uvnitř podstatné, tedy
+    // kdo u přístroje sedí. Jinak by se kvůli téhle jedné odpovědi
+    // muselo otevírat.
+    pis(el, 'lidePopis', 'Lidé, u přístroje ' + D.jmenoCloveka(D.ja()));
+    slozeni(p(el, 'lide'), radkyLidi());
+
     var zap = zapnuteModuly().length;
     pis(el, 'modulyPopis', 'Moduly a lišta, ' + zap + ' z ' + D.MODULY.length + ' zapnutých');
     slozeni(p(el, 'moduly'), radkyModulu());
@@ -678,6 +717,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'packa') { prehodPacku(b); return; }
         if (akce === 'rezim') { prehodRezim(); return; }
         if (akce === 'auto') { skinPodleSystemu(); return; }
+        if (akce === 'ja') { prepniJa(b.dataset.kdo, b); return; }
         if (akce === 'modul') { prepniModul(b.dataset.jm, b); return; }
         if (akce === 'slot') obsadSlot(Number(b.dataset.i));
       });

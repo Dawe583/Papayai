@@ -40,6 +40,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var S = window.Etalon.sablony;
   var O = window.Etalon.obrazovky;
 
+  // Pohyb a zvuk jsou volitelné vrstvy, plochý režim je smí celé vypnout.
+  // Bez nich má obrazovka fungovat celá, jen tiše a bez dojezdu. Náhrady
+  // proto končí ve stejném stavu jako pohyb, jen okamžitě.
+  var P = window.Etalon.pohyb || {
+    lamely: function () {},
+    zamitni: function () {},
+    bezPohybu: function () { return true; }
+  };
   var Z = window.Etalon.zvuk || { cvak: function () {} };
 
   // Rám se skládá až za moduly, takže se hledá při každém použití.
@@ -86,6 +94,57 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return String(s === null || s === undefined ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // ============================================================
+  // POHYB OBRAZOVKY
+  //
+  // Dvě věci, které si CSS samo nespustí: přehození listu při přepnutí
+  // kanálu nebo varianty a cuknutí, kterým se potvrdí zkopírování.
+  //
+  // Obojí se pouští z doteku, ne z kreslení. kresli() běží při každé
+  // změně dat a text návrhu se přitom nemění, takže by pás jinak
+  // přeskakoval pokaždé, když se v appce zapíše hodina.
+  // ============================================================
+
+  /** Co se má rozjet, až obrazovka dosedne, ne při každém překreslení.
+      Rám kreslí a příchod obrazovky pouští hned za kreslením, takže se
+      v kresli() o něm ještě neví. Fronta mikroúloh doběhne na konci
+      téhož kroku, tedy už po příchodu a ještě před vykreslením snímku. */
+  function priPrichodu(el, co) {
+    if (!window.Promise) return;
+    Promise.resolve().then(function () {
+      var plocha = el.querySelector('.stage') || el;
+      if (plocha.classList.contains('najezd')) co();
+    });
+  }
+
+  /** Přehození listu. Starý návrh je pryč naráz a nový dosedne na desku,
+      napřed předmět a za ním text: dvě lamely, ne prolnutí. Prolnutí by
+      z toho udělalo dva texty přes sebe a chvíli by nebyl čitelný ani
+      jeden, přitom se tady vyměňuje celý list.
+
+      Zbytek přístroje se nehýbe. Řada kanálů nahoře a Zkopírovat dole
+      musí zůstat na svém místě, jinak palec pokaždé hledá znovu. */
+  function prehodList(pas, predtim) {
+    // Přehodí se, jen když je na listu opravdu něco jiného. Kanály se
+    // dnes v textu shodují, obrazovka na to nesmí spoléhat ani obráceně,
+    // a co se nezměnilo, se nesmí hnout.
+    if (!pas || pas.textContent === predtim) return;
+    P.lamely(pas);
+  }
+
+  /** Cuknutí, kterým se potvrdí zkopírování. Je to západka: dosedne přes
+      klidovou polohu a vrátí se, tedy stejné cvaknutí, jaké dělá dlouhý
+      stisk, když se naplní práh. Třídu si nasazuje modul, takže si ji
+      musí i sundat, jinak by na tlačítku zůstala ležet a druhé cvaknutí
+      by se nespustilo. */
+  function cvakni(x) {
+    if (!x || P.bezPohybu()) return;
+    x.classList.remove('cvaklo');
+    void x.offsetWidth;
+    x.classList.add('cvaklo');
+    setTimeout(function () { x.classList.remove('cvaklo'); }, 240);
   }
 
   // ============================================================
@@ -264,10 +323,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     hotovo(nouzovka(text));
   }
 
-  function zkopiruj(text, co) {
+  /** Prvek, ze kterého se kopírovalo, potvrdí úkon sám: schránka je
+      neviditelná a bez odpovědi na místě doteku by ruka nevěděla, jestli
+      se něco stalo. Když to nešlo, zavrtí místo cuknutí hlavou, protože
+      to je v celé appce znamení nemožného úkonu. */
+  function zkopiruj(x, text, co) {
     Z.cvak('guma');
     doSchranky(text, function (ok) {
-      if (!ok) { rekni('Do schránky to nešlo, vyber text prstem'); return; }
+      if (!ok) {
+        P.zamitni(x);
+        rekni('Do schránky to nešlo, vyber text prstem');
+        return;
+      }
+      cvakni(x);
       // Připomínka, ne oslava. Zkopírováno neznamená odesláno a appka
       // to za nikoho neudělá.
       rekni(co + ' ve schránce, odesíláš ty');
@@ -299,14 +367,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           // odrolovaný na místě, kde končila předchozí varianta,
           // a začátek zprávy je schovaný nad hranou.
           var pas = q(el, 'navrh');
+          var predtim = pas ? pas.textContent : '';
           if (pas) pas.scrollTop = 0;
           Z.cvak('tik');
           if (a) a.prekresli();
+          prehodList(pas, predtim);
           return;
         }
 
         if (akce === 'predmet') {
-          zkopiruj(t.dataset.text || '', 'Předmět');
+          zkopiruj(t, t.dataset.text || '', 'Předmět');
           return;
         }
 
@@ -316,7 +386,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           // ruční úpravy. Druhé zavolání šablony by mohlo vydat něco
           // jiného a nikdo by si toho nevšiml.
           var telo = q(el, 'text');
-          zkopiruj(telo ? telo.textContent : '', 'Text');
+          zkopiruj(t, telo ? telo.textContent : '', 'Text');
         }
       });
     },
@@ -338,6 +408,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // a tvrdila by něco o seznamu, ve kterém jsou obojí.
         pis(el, 'teplota', '');
         slozeni(q(el, 'seznam'), seznam.map(radekCile).join(''));
+        // Rozcestí dosedne po řádcích, ale jen při vstupu na obrazovku.
+        // Při aktualizaci by seznam poskakoval pod rukama, a kresli()
+        // běží při každé změně dat.
+        priPrichodu(el, function () { P.lamely(q(el, 'seznam')); });
         return;
       }
 

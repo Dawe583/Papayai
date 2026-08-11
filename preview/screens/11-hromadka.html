@@ -8,6 +8,11 @@
      jsou dlouhé a stín plného tlačítka by lezl do ghostu.
      Vedlejší úkon stojí před hlavním. Plné tlačítko tak zůstane ve stejné
      výšce jako na ostatních obrazovkách, tedy hned nad lištou.
+     Nad seznamem stojí filtr Já a Všichni, ve výchozí poloze Já. Kreslí se,
+     jen když v hromádce leží zápisy víc lidí, a sedí pod popiskem hlavičky,
+     tedy ve volném místě vedle počtu. Hromádka se k němu o krok přisunula,
+     z mt4 na mt3: filtr k ní patří, a nad lištou zbývalo po jeho přidání
+     přesně 24 bodů, tedy nula rezervy na delší text.
      Dva stavy jsou schované, protože galerie ukazuje běžnou práci:
      řádek se zakázkou z posledního zápisu hodin, který vysvětluje, odkud
      se berou návrhy, a otevřený zápis, se kterým se sem chodí z hledání. -->
@@ -18,6 +23,43 @@
   .s-hromadka .item .txt,
   .s-hromadka .item .sub,
   .s-hromadka .cely { overflow-wrap: anywhere; }
+
+  /* Filtr Já a Všichni. Je to rytina, ne předmět: dvě slova vedle sebe,
+     stav nese kontrast tuše, ne rámeček ani poloha páčky. Sedí pod
+     popiskem v hlavičce, tedy ve volném místě vedle čísla, protože jinak
+     by seznamu ubral celý řádek a Inboxu zbývá nad lištou nejmíň místa
+     ze všech tří seznamů.
+     Cíl pro palec je přes celou výšku slova i s odsazením, ale záporný
+     okraj ho z rozvržení zase odečte, takže hlavička nenaroste.
+     Prázdný filtr mizí docela. Když je v seznamu jen jeden člověk, modul
+     do slotu nic nezapíše, a přepínač, který nic nepřepíná, je šum. */
+  .s-hromadka .celo { min-width: 0; }
+  .s-hromadka .filtr { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+  .s-hromadka .filtr:empty { display: none; }
+  .s-hromadka .filtr .kdo {
+    padding: 9px 4px;
+    margin: -9px -4px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 11px;
+    line-height: 1;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+    cursor: pointer;
+  }
+  .s-hromadka .filtr .kdo.on { color: var(--ink); }
+
+  /* Kdo zápis pořídil. Je to jediné místo, odkud se dá zápis přiřadit
+     někomu jinému, tak tu stojí i tehdy, když je všechno moje: cíl,
+     který se objeví teprve ve chvíli, kdy je potřeba, se nedá najít.
+     Ťuknutí otevře výběr lidí, takže má řádek plochu pro palec, kterou
+     mu záporný okraj zase odečte z rozvržení. */
+  .s-hromadka .majitel {
+    padding: 8px 0;
+    margin: -4px 0 -8px;
+    cursor: pointer;
+  }
 </style>
 <div class="phone">
   <div class="screen s-hromadka" data-slot="hromadka">
@@ -30,7 +72,15 @@
     <div class="stage">
 
       <div class="head-line mt3">
-        <span class="lbl">Inbox</span>
+        <div class="celo">
+          <span class="lbl">Inbox</span>
+          <span class="filtr" data-p="filtr">
+            <button class="kdo on" type="button" data-akce="kdo" data-kdo="ja"
+                    aria-pressed="true">Já</button>
+            <button class="kdo" type="button" data-akce="kdo" data-kdo="vsichni"
+                    aria-pressed="false">Všichni</button>
+          </span>
+        </div>
         <span class="num" data-p="pocet">3</span>
       </div>
 
@@ -40,10 +90,11 @@
         <span class="lbl mt4">Otevřený zápis</span>
         <div class="txt cely mt2" data-p="otevrenyText">Do pipeline přidat scoring leadů podle oboru a velikosti firmy.</div>
         <div class="txt muted cely mt1" data-p="otevrenyKde">Zařazeno k 023 Galochrom, z hlasu, před 2 h</div>
+        <div class="txt muted cely majitel" data-p="otevrenyKdo" data-akce="prirad">Zapsal David</div>
         <div class="rule bleed mt3"></div>
       </div>
 
-      <div class="list mt4" data-p="seznam">
+      <div class="list mt3" data-p="seznam">
         <div class="item" data-akce="zarad" data-id="w1">
           <div>
             <div class="txt">Scoring do pipeline</div>

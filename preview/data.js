@@ -22,9 +22,11 @@ window.Etalon = window.Etalon || {};
   var KLIC = 'etalon-data';
   // Verze 2 přidala odložené nálezy Revize a ceník v nastavení.
   // Verze 3 přidala db.radar, tedy moje rozhodnutí o nálezech Lovce.
+  // Verze 4 přidala lidi, tedy nastaveni.lide, nastaveni.ja a pole kdo
+  // u zakázek, slibů, zápisů, záznamů a nabídek, viz docs/14-tym.md.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
-  var VERZE = 3;
+  var VERZE = 4;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -214,6 +216,143 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // LIDÉ
+  //
+  // Tři profily v jednom přístroji, viz docs/14-tym.md. Není to
+  // synchronizace: data dál leží v IndexedDB na zařízení, appka dál nic
+  // neodesílá a tři lidé na třech zařízeních uvidí tři různé databáze.
+  // Profil říká, čí je která práce, ne odkud se čte.
+  //
+  // Identifikátor je vnitřní a neměnný, zobrazované jméno se přejmenovat
+  // smí. Je to stejný rozdíl jako u modulů v docs/11-pojmenovani.md, jen
+  // obráceně než u nastaveni.vypnute: tam se drží zobrazované jméno
+  // a po přejmenování zůstal v datech viset mrtvý řetězec. U lidí proto
+  // pole kdo drží id, nikdy jméno.
+  //
+  // Tři lidé jsou výchozí stav, ne strop. Nic pod tímhle oddílem nesmí
+  // předpokládat, že jsou právě tři, ani že se jmenují takhle.
+  //
+  // Seznam nestojí v literálu osivo(), a je to jediné místo v souboru,
+  // kde se od tvaru databáze couvá. Sestavení porovnává klíč po klíči
+  // osivo() z data.js proti ukazka() z preview/ukazka.js, a ten soubor
+  // patří někomu jinému: klíč navíc jen na jedné straně by shodil
+  // python3 preview/build.py. Dokud lide a ja nepřibudou i do ukázky,
+  // drží je vychoziLide() a JA, migrace je zapisuje do dat a čtení jde
+  // výhradně přes lide() a ja(), takže se prázdného nastavení nikdo
+  // nedotkne. Až se ukázka srovná, patří obě hodnoty do osiva.
+  // ============================================================
+
+  var JA = 'david';
+
+  /** Nová kopie při každém volání, aby přejmenování člověka v jednom
+      přístroji nepřepsalo výchozí seznam pro všechny ostatní. Stejný
+      důvod jako u cenikOd(). */
+  function vychoziLide() {
+    return [
+      { id: 'max', jm: 'Max' },
+      { id: 'david', jm: 'David' },
+      { id: 'oliver', jm: 'Oliver' }
+    ];
+  }
+
+  // Druhy záznamů, které nesou majitele. Klienti, platby, rozhodnutí,
+  // checklisty, ceník a náklady ho vědomě nemají: klient patří firmě,
+  // ne člověku, a platba patří zakázce, ze které se majitel přečte.
+  var S_MAJITELEM = ['zakazky', 'sliby', 'zapisy', 'zaznamy', 'nabidky'];
+
+  function lide() {
+    var l = db && db.nastaveni ? db.nastaveni.lide : null;
+    return (Array.isArray(l) && l.length) ? l : vychoziLide();
+  }
+
+  function clovek(id) {
+    var out = null;
+    lide().forEach(function (c) { if (c && c.id === id) out = c; });
+    return out;
+  }
+
+  /** Zobrazované jméno. Neznámé id se ukáže tak, jak stojí v datech:
+      mrtvý odkaz po smazaném člověku musí být vidět, ne se tvářit jako
+      nepřiřazeno. */
+  function jmenoCloveka(id) {
+    if (!id) return '';
+    var c = clovek(id);
+    return c ? c.jm : String(id);
+  }
+
+  /** Kdo sedí u přístroje. Uložená hodnota platí, jen když někomu ze
+      seznamu opravdu patří, jinak se spadne na Davida: přístroj bez
+      profilu je pořád přístroj, ve kterém leží Davidova data. */
+  function ja() {
+    var id = db && db.nastaveni ? db.nastaveni.ja : '';
+    if (clovek(id)) return id;
+    return clovek(JA) ? JA : lide()[0].id;
+  }
+
+  function prepniJa(id) {
+    if (!clovek(id) || id === ja()) return null;
+    zmen(function (d) {
+      // Seznam se doplní i tady, ne jenom v migraci. Přepnout profil jde
+      // i v přístroji, který zatím žádnou migrací neprošel, tedy
+      // v čerstvě vybaleném.
+      if (!Array.isArray(d.nastaveni.lide) || !d.nastaveni.lide.length) {
+        d.nastaveni.lide = vychoziLide();
+      }
+      d.nastaveni.ja = id;
+    });
+    return id;
+  }
+
+  /** Je ten záznam můj? Nepřiřazené se počítá mezi moje. Prázdný majitel
+      je platný stav, ne chyba, a schovat ho pod výchozím filtrem by
+      znamenalo, že zápis bez majitele neuvidí nikdo nikdy. */
+  function moje(z) {
+    return !z || !z.kdo || z.kdo === ja();
+  }
+
+  /** Je v seznamu někdo jiný než já? Podle toho se filtr kreslí, nebo
+      ne: přepínač, který nic nepřepíná, je šum. Prázdný seznam vrací
+      nepravdu, takže se nad prázdnou appkou filtr nekreslí sám od sebe. */
+  function jsouCizi(pole) {
+    var kdo = ja();
+    return (pole || []).some(function (z) { return z && z.kdo && z.kdo !== kdo; });
+  }
+
+  // Poloha filtru nad seznamem, tedy Já nebo Všichni. Není to nastavení
+  // přístroje, je to způsob, jakým se na seznam zrovna koukám, tak se
+  // neukládá: appka se otevírá na Já, protože otázka nad seznamem zní
+  // "co mám dnes udělat", ne "co dělá tým".
+  var filtry = {};
+
+  function filtr(klic) { return filtry[klic] === 'vsichni' ? 'vsichni' : 'ja'; }
+
+  function nastavFiltr(klic, hodnota) {
+    filtry[klic] = hodnota === 'vsichni' ? 'vsichni' : 'ja';
+    return filtry[klic];
+  }
+
+  /** Seznam podle polohy filtru. Nad Všichni se nefiltruje vůbec. */
+  function podleFiltru(klic, pole) {
+    if (filtr(klic) === 'vsichni') return pole || [];
+    return (pole || []).filter(moje);
+  }
+
+  /** Přiřazení majitele. Druh je jméno tabulky, ať se kvůli pěti
+      seznamům nepíše pět skoro stejných úkonů. Prázdný řetězec je
+      povolený, znamená nepřiřazeno. */
+  function prirad(druh, id, kdo) {
+    if (S_MAJITELEM.indexOf(druh) < 0) return null;
+    if (kdo && !clovek(kdo)) return null;
+    return zmen(function (d) {
+      var nalezeno = null;
+      (d[druh] || []).forEach(function (z) {
+        if (z && z.id === id) { z.kdo = kdo || ''; nalezeno = z; }
+      });
+      return nalezeno;
+    });
+  }
+
+  // ============================================================
   // ÚLOŽIŠTĚ
   //
   // IndexedDB, jak žádá 07-dodelani.md. Data musí přežít zavření
@@ -310,6 +449,32 @@ window.Etalon = window.Etalon || {};
       x.radar = objekt(x.radar);
       x.radar.prijate = objekt(x.radar.prijate);
       x.radar.schovane = objekt(x.radar.schovane);
+      return x;
+    },
+
+    // 4: Lidé. Dvě hodnoty do nastavení a majitel ke každému záznamu,
+    // který ho podle docs/14-tym.md nést má.
+    //
+    // Druhý krok je ten podstatný a nesmí se ošidit na prázdný řetězec.
+    // Co v přístroji do téhle chvíle leželo, je Davidovo, takže to
+    // Davidovo má i zůstat. Kdyby se doplnilo prázdno, byla by po
+    // zapnutí filtru celá historie najednou ničí, a při výchozí poloze
+    // Já by uživateli zmizela z očí.
+    //
+    // Prázdný majitel se od téhle chvíle zapisovat smí, ale až u nových
+    // záznamů. Tady žádný být nemůže, verze 3 pole kdo neznala.
+    4: function (x) {
+      x.nastaveni = objekt(x.nastaveni);
+      if (!Array.isArray(x.nastaveni.lide) || !x.nastaveni.lide.length) {
+        x.nastaveni.lide = vychoziLide();
+      }
+      if (!x.nastaveni.ja) x.nastaveni.ja = JA;
+      S_MAJITELEM.forEach(function (druh) {
+        if (!Array.isArray(x[druh])) return;
+        x[druh].forEach(function (z) {
+          if (z && typeof z === 'object' && !z.kdo) z.kdo = JA;
+        });
+      });
       return x;
     }
   };
@@ -586,9 +751,24 @@ window.Etalon = window.Etalon || {};
     return minuty(function (c) { return c.zakazka === id; });
   }
 
+  // Hodiny jsou jediná výjimka z pravidla, že čísla platí za celý
+  // přístroj, viz docs/14-tym.md. Den, týden i měsíc ukazují hodiny
+  // toho, kdo je přihlášený, protože týdenní strop je osobní: kdyby se
+  // do něj počítaly i Maxovy hodiny, hlásil by přetažení někomu, kdo nic
+  // nepřetáhl. Vede to jen na Panel, Týdenní pohled a Timesheet, tedy
+  // na obrazovky, kde stojí odpracovaný čas.
+  //
+  // Všechny čtyři musí mít stejný rozsah, jinak vyjde nesmysl: režie se
+  // počítá jako všechny hodiny minus placené, a kdyby jeden ze sčítanců
+  // byl za tým a druhý za mě, vyšla by záporná režie.
+  //
+  // Peníze osobní nejsou a být nesmí. Runway počítá s tím, co teče
+  // z účtu, a účet je společný. Zakázka taky ne: na jedné dělají klidně
+  // dva a fakturuje se celá, proto minutyZakazky a nevyfakturovaneMinuty
+  // zůstávají za celý přístroj.
   function minutyDne(d) {
     var s = den(d);
-    return minuty(function (c) { return c.den === s; });
+    return minuty(function (c) { return c.den === s && moje(c); });
   }
 
   function minutyTydne(odkdy) {
@@ -596,19 +776,19 @@ window.Etalon = window.Etalon || {};
     var do_ = posun(od, 7);
     return minuty(function (c) {
       var x = zDne(c.den);
-      return x >= od && x < do_;
+      return x >= od && x < do_ && moje(c);
     });
   }
 
   function minutyMesice(datumVMesici) {
     var m = datumVMesici || dnes();
-    return minuty(function (c) { return stejnyMesic(zDne(c.den), m); });
+    return minuty(function (c) { return stejnyMesic(zDne(c.den), m) && moje(c); });
   }
 
   function minutyPlacene(od, do_) {
     return minuty(function (c) {
       var x = zDne(c.den);
-      return c.fakturovatelne && x >= od && x < do_;
+      return c.fakturovatelne && x >= od && x < do_ && moje(c);
     });
   }
 
@@ -2621,7 +2801,10 @@ window.Etalon = window.Etalon || {};
         kategorie: kategorie || 'zakázka',
         popis: popis || '',
         fakturovatelne: kategorie !== 'režie',
-        fakturovano: false
+        fakturovano: false,
+        // Hodiny se zapisují tomu, kdo u přístroje sedí. Ptát se na to
+        // při každém zápisu by z nejčastějšího úkonu udělalo formulář.
+        kdo: ja()
       });
     });
   }
@@ -2646,7 +2829,9 @@ window.Etalon = window.Etalon || {};
         dalsiKrok: pole.dalsiKrok || 'Ozvat se a domluvit hovor.',
         odkazy: [],
         checklist: (pole.typ || 'web').toLowerCase().indexOf('agent') >= 0 ? 'agent' : 'web',
-        historie: [{ faze: 0, kdy: den(dnes()) }]
+        historie: [{ faze: 0, kdy: den(dnes()) }],
+        // Zakázku vede ten, kdo ji zakládá, dokud ji někdo nepřepíše.
+        kdo: ja()
       });
       return id;
     });
@@ -2688,7 +2873,9 @@ window.Etalon = window.Etalon || {};
         vazba: null,
         navrh: navrh,
         zarazeno: false,
-        cas: Date.now()
+        cas: Date.now(),
+        // Zápis pořídil ten, kdo drží medailon. Přepsat se dá v Inboxu.
+        kdo: ja()
       });
       return id;
     });
@@ -2704,11 +2891,15 @@ window.Etalon = window.Etalon || {};
     });
   }
 
-  function zaradVse() {
+  /** Zařadí naslepo. Bez seznamu id zařadí všechno nezařazené, se
+      seznamem jen to, co je v něm. Filtr nad Inboxem je důvod, proč
+      seznam existuje: co není vidět, se nesmí zařadit jedním ťuknutím. */
+  function zaradVse(ids) {
     return zmen(function (d) {
       var n = 0;
       d.zapisy.forEach(function (w) {
         if (w.zarazeno) return;
+        if (ids && ids.indexOf(w.id) < 0) return;
         w.vazba = w.navrh;
         w.zarazeno = true;
         n++;
@@ -2827,6 +3018,13 @@ window.Etalon = window.Etalon || {};
     peceBezPausalu: peceBezPausalu, terminovnik: terminovnik, sedmDni: sedmDni, hori: hori, dnesek: dnesek,
     nezarazene: nezarazene, hledej: hledej, zdravi: zdravi,
     historieFazi: historieFazi,
+
+    // Lidé. Profil se čte přes ja(), nikdy z db.nastaveni.ja přímo:
+    // v přístroji, který ještě neprošel migrací, tam nic nestojí.
+    S_MAJITELEM: S_MAJITELEM,
+    lide: lide, clovek: clovek, jmenoCloveka: jmenoCloveka, ja: ja,
+    prepniJa: prepniJa, moje: moje, jsouCizi: jsouCizi, prirad: prirad,
+    filtr: filtr, nastavFiltr: nastavFiltr, podleFiltru: podleFiltru,
 
     // Revize. Počítá se tady, obrazovka 80-revize.js jen kreslí.
     nalezy: nalezy, nalez: nalez, odlozNalez: odlozNalez,

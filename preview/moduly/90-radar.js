@@ -36,8 +36,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var D = window.Etalon.data;
   var O = window.Etalon.obrazovky;
 
-  // Zvuk je volitelná vrstva a defaultně je vypnutý. Bez něj má
-  // obrazovka fungovat celá, jen tiše.
+  // Pohyb a zvuk jsou volitelné vrstvy, zvuk je defaultně vypnutý. Bez
+  // nich má obrazovka fungovat celá, jen tiše a bez dojezdu. Náhrady
+  // proto končí ve stejném stavu jako pohyb, jen okamžitě.
+  var P = window.Etalon.pohyb || {
+    hleda: function (el, stav) { if (el) el.classList.toggle('hleda', !!stav); },
+    lamely: function () {},
+    bezPohybu: function () { return true; }
+  };
   var Z = window.Etalon.zvuk || { cvak: function () {} };
 
   // Rám se skládá až za moduly, takže se hledá při každém použití.
@@ -119,13 +125,73 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return x;
   }
 
-  /** Zapíše obsah, jen když se opravdu změnil. Přepis naslepo by shodil
-      stisk pod prstem a rozjel nájezd řádků znovu. */
-  function slozeni(x, kod) {
-    if (!x || x.dataset.slozeno === kod) return x;
-    x.innerHTML = kod;
-    x.dataset.slozeno = kod;
-    return x;
+  // ============================================================
+  // POHYB OBRAZOVKY
+  //
+  // Tři věci, které si CSS samo nespustí: příchod seznamu po řádcích,
+  // nález, který v seznamu opravdu přibyl, a tečka, která na ciferníku
+  // právě naskočila.
+  //
+  // Přes všechny tři platí totéž: kresli() běží při každé změně dat,
+  // takže se hýbe jen to, co se opravdu změnilo. Bez toho by se radar
+  // přeskládal pokaždé, když se v appce zapíše hodina.
+  // ============================================================
+
+  /** Co se má rozjet, až obrazovka dosedne, ne při každém překreslení.
+      Rám kreslí a příchod obrazovky pouští hned za kreslením, takže se
+      v kresli() o něm ještě neví. Fronta mikroúloh doběhne na konci
+      téhož kroku, tedy už po příchodu a ještě před vykreslením snímku. */
+  function priPrichodu(el, co) {
+    if (!window.Promise) return;
+    Promise.resolve().then(function () {
+      var plocha = el.querySelector('.stage') || el;
+      if (plocha.classList.contains('najezd')) co();
+    });
+  }
+
+  /** Nový nález se do seznamu zasune shora. Třídu si nasazuje modul,
+      takže si ji musí i sundat: výplň animace by na řádku zůstala ležet
+      a příští přírůstek by se nespustil. */
+  function zasun(radek) {
+    if (!radek || P.bezPohybu()) return;
+    radek.classList.add('prirustek');
+    setTimeout(function () { radek.classList.remove('prirustek'); }, 380);
+  }
+
+  // Kolik řádků smí přibýt po jednom. Když se vymění celý seznam, není
+  // to přírůstek, ale jiný soubor zvenku, a ten přijede jako deska.
+  var PRIRUSTKU = 3;
+
+  /** Seznam, který ví, co v něm přibylo. Skládá se pořád jedním zápisem,
+      protože přepis naslepo by shodil stisk pod prstem, ale k zápisu si
+      drží klíče řádků. Bez nich je přepsaný seznam jen jiný obrázek
+      a nedá se poznat, jestli nález přibyl, nebo se jen posunul. */
+  function seznam(host, radky) {
+    if (!host) return;
+    var kod = radky.map(function (r) { return r.kod; }).join('');
+    if (host.dataset.slozeno === kod) return;
+
+    // Poprvé se nic nezasouvá. V ploše do té chvíle leží obsah
+    // z fragmentu, tedy návrhová pravda, a ta se vyměňuje celá.
+    var prvni = host.dataset.klice === undefined;
+    var stare = host.dataset.klice ? host.dataset.klice.split('\n') : [];
+    var nove = radky.map(function (r) { return r.klic; });
+
+    host.innerHTML = kod;
+    host.dataset.slozeno = kod;
+    host.dataset.klice = nove.join('\n');
+    if (prvni || P.bezPohybu()) return;
+
+    var pribylo = [];
+    var zustalo = 0;
+    nove.forEach(function (klic, i) {
+      if (stare.indexOf(klic) < 0) pribylo.push(i);
+      else zustalo++;
+    });
+    if (!pribylo.length || pribylo.length > PRIRUSTKU) return;
+    // Vyměnily se všechny řádky, tedy je to jiný obsah, ne přírůstek.
+    if (!zustalo && stare.length) return;
+    pribylo.forEach(function (i) { zasun(host.children[i]); });
   }
 
   /** Nadpis, věta i jméno zdroje přišly ze souboru, který psal agent
@@ -182,8 +248,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Seřazené podle lhůty, nejbližší nahoře, bez lhůty na konci.
       Seznam pak čte totéž co přístroj nad ním, tedy zvenku dovnitř. */
-  function serazene(seznam) {
-    return seznam.slice().sort(function (a, b) {
+  function serazene(vsechny) {
+    return vsechny.slice().sort(function (a, b) {
       var x = dnuDoLhuty(a);
       var y = dnuDoLhuty(b);
       if (x === null && y === null) return 0;
@@ -256,20 +322,51 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return c;
   }
 
-  function kresliTecky(el, seznam) {
+  /** Nález na kruhu naskočí. Tečka vyroste z ničeho na svou velikost,
+      o kousek přejede a dokmitá, jako ručička na pružině. Kreslí se to
+      transformem, takže souřadnice tečky zůstanou, kde jsou, a přístroj
+      se v klidu nezmění ani o desetinu jednotky.
+
+      Skok na začátek dráhy nesmí být vidět, proto se dělá bez přechodu
+      a s vynuceným přepočtem mezi tím. Bez toho by se začátek s dojezdem
+      slil a nebylo by vidět nic. */
+  function naskoc(c) {
+    if (!c || P.bezPohybu()) return;
+    c.style.transition = 'none';
+    c.style.transform = 'scale(0)';
+    void c.getBoundingClientRect();
+    c.style.transition = '';
+    c.style.transform = '';
+  }
+
+  function kresliTecky(el, nalezene) {
     var host = q(el, 'tecky');
     if (!host) return;
-    // Vlastní podpis místo slozeni(): tečky se skládají přes DOM, ne
+    // Vlastní podpis místo seznamu řádků: tečky se skládají přes DOM, ne
     // spojováním řetězců, protože innerHTML nad SVG je jediné místo
     // v appce, kde by se to opíralo o novější prohlížeč než všechno
     // ostatní. Přepisovat naslepo se ale nemá stejně jako jinde.
-    var kod = seznam.map(function (n) {
+    var kod = nalezene.map(function (n) {
       return [n.id, n.prijato ? 1 : 0, n.castka, n['do'] || ''].join('|');
     }).join(';');
     if (host.getAttribute('data-slozeno') === kod) return;
+
+    // Poprvé nenaskakuje nic. V přístroji do té chvíle leží tečky
+    // z fragmentu, tedy návrhová pravda, a ta se vyměňuje celá. Naskočit
+    // má nález, který venku opravdu přibyl, ne první vykreslení.
+    var prvni = host.getAttribute('data-klice') === null;
+    var stare = (host.getAttribute('data-klice') || '').split(';');
+    var nove = nalezene.map(function (n) { return n.id; });
+
     host.setAttribute('data-slozeno', kod);
+    host.setAttribute('data-klice', nove.join(';'));
     while (host.firstChild) host.removeChild(host.firstChild);
-    seznam.forEach(function (n, i) { host.appendChild(tecka(n, i)); });
+    nalezene.forEach(function (n, i) { host.appendChild(tecka(n, i)); });
+    if (prvni) return;
+
+    nove.forEach(function (id, i) {
+      if (stare.indexOf(id) < 0) naskoc(host.children[i]);
+    });
   }
 
   /** Sahá se právě teď pro soubor? Když je doma, nesahá. Když není síť
@@ -283,11 +380,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return ted() - odkdy < OKNO;
   }
 
+  /** Paprsek je hledající ručička ze slovníku pohybu, jen na kruhu:
+      hleda() nasazuje a sundává tutéž třídu, jakou má přístroj, který
+      shání signál. Otáčení místo kmitání si kreslí fragment, protože
+      radar hledá dokola a ne mezi dvěma krajními polohami.
+
+      Volá se každou vteřinu z tik(). Nasazení třídy, která už na prvku
+      leží, ji nesundá a nenasadí znovu, takže se otáčení nerestartuje
+      a paprsek nezačíná pořád dokola od nuly. */
   function kresliPaprsek(el, s) {
-    var g = q(el, 'paprsek');
-    if (!g) return;
-    var chce = hleda(s);
-    if (g.classList.contains('hleda') !== chce) g.classList.toggle('hleda', chce);
+    P.hleda(q(el, 'paprsek'), hleda(s));
   }
 
   // ============================================================
@@ -503,20 +605,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     kresli: function (el) {
       var s = stav();
-      var seznam = serazene(s.nalezy);
+      var nalezene = serazene(s.nalezy);
 
-      pis(el, 'pocet', seznam.length
-        ? kusy(seznam.length, 'nález', 'nálezy', 'nálezů')
+      pis(el, 'pocet', nalezene.length
+        ? kusy(nalezene.length, 'nález', 'nálezy', 'nálezů')
         : 'žádný nález');
       pis(el, 'beh', vetaBehu(s));
 
-      kresliTecky(el, seznam);
+      kresliTecky(el, nalezene);
       kresliPaprsek(el, s);
 
       var pristroj = q(el, 'pristroj');
       if (pristroj) {
-        var popis = seznam.length
-          ? 'Radar, ' + kusy(seznam.length, 'nález', 'nálezy', 'nálezů') +
+        var popis = nalezene.length
+          ? 'Radar, ' + kusy(nalezene.length, 'nález', 'nálezy', 'nálezů') +
             ', blíž ke středu je kratší lhůta'
           : 'Radar, žádný nález';
         if (pristroj.getAttribute('aria-label') !== popis) {
@@ -524,11 +626,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         }
       }
 
-      ukaz(el, 'prazdno', seznam.length === 0);
+      ukaz(el, 'prazdno', nalezene.length === 0);
       // Legenda vysvětluje tečky. Bez teček není co vysvětlovat a byl
       // by to jen text na prázdné desce.
-      ukaz(el, 'legenda', seznam.length > 0);
-      slozeni(q(el, 'seznam'), seznam.map(radekNalezu).join(''));
+      ukaz(el, 'legenda', nalezene.length > 0);
+
+      // Klíč je id nálezu, ne pořadí. Nález z jednoho zdroje se posune
+      // dolů, jakmile přibude něco s bližší lhůtou, a zasunout se má
+      // jen ten nový, ne celý přeskládaný seznam.
+      seznam(q(el, 'seznam'), nalezene.map(function (n) {
+        return { klic: n.id, kod: radekNalezu(n) };
+      }));
+
+      // Nálezy dosednou po sobě, ale jen při vstupu na obrazovku. Při
+      // aktualizaci by seznam poskakoval pod rukama, a kresli() běží
+      // při každé změně dat.
+      priPrichodu(el, function () { P.lamely(q(el, 'seznam')); });
 
       // Kolik jsem jich schoval, se hlásí jen v prázdnu. Tam je to
       // odpověď na otázku, proč je radar prázdný. U obsazené obrazovky
@@ -536,7 +649,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Počítají se schované z toho souboru, který venku právě leží,
       // ne za celou historii: jinak by číslo rostlo navždycky a
       // neodpovídalo by na nic.
-      var schovanych = seznam.length === 0 && s.schovanych > 0;
+      var schovanych = nalezene.length === 0 && s.schovanych > 0;
       ukaz(el, 'schovane', schovanych);
       if (schovanych) {
         pis(el, 'schovane', kusy(s.schovanych, 'nález', 'nálezy', 'nálezů') +

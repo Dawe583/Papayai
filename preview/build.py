@@ -371,7 +371,26 @@ ZAMEK = """<div class="zamek" id="zamek">
 </div>"""
 
 # Než doběhne úložiště. Jediný ukazatel načítání v celé appce.
-START = """<div class="start" id="start"><i class="znak"></i></div>"""
+#
+# Kryt se kreslí hned, ale součástky na něm mají zpoždění, viz etalon.css.
+# Když appka naběhne dřív, než zpoždění doběhne, neukáže se z nich nic
+# a kryt se jen zvedne. Načítání je tak vidět jen tehdy, když se opravdu
+# čeká, a rychlý náběh nestojí ani milisekundu navíc.
+#
+# Medailon je tatáž součástka, jakou appka nese v liště, jen zvětšená:
+# stejné značky, stejné třídy, velikost přepisuje etalon.css. Kdyby se
+# tady kreslil vlastní kroužek, měl by přístroj dva různé medailony.
+START = """<div class="start probouzeni" id="start" aria-hidden="true">
+  <div class="medallion static">
+    <i class="beh"></i>
+    <i class="ring"></i>
+    <i class="face"><i class="logo znak"></i></i>
+  </div>
+  <div class="ryty">
+    <span class="jm">Etalon</span>
+    <i class="rule"></i>
+  </div>
+</div>"""
 
 
 def sestav_appku(css: str) -> str:

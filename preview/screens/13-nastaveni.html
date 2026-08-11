@@ -18,6 +18,11 @@
      Daňový režim je páčka, ne dvě pole vedle sebe. Paušální daň je pevná
      částka měsíčně, zálohy jsou procento z příjmu, a dohromady nedávají
      smysl: vidět je vždycky jen to jedno.
+     Lidé jsou v šuplíku, ne na desce. Profil se přehodí jednou za čas, ne
+     denně, a páčky jsou tu vzájemně výlučné: u přístroje sedí právě jeden
+     člověk, takže poslední zapnutá páčka se vypnout nedá. Pod nimi stojí,
+     že profil nic nesynchronizuje, protože jinak by ho někdo četl jako
+     sdílenou databázi.
      Skin drží jediná páčka. Dokud se jí nesáhne, jde podle systému a stojí
      to v popisku vedle ní. Přehozením se poloha zamkne ručně a ťuknutím na
      popisek se vrátí zpátky pod systém. Dvě páčky na jednu věc by znamenaly,
@@ -182,6 +187,35 @@
                       data-akce="packa" data-klic="mikrofon" aria-label="Mikrofon a přepis"></button>
             </div>
           </div>
+        </div>
+      </div>
+
+      <div class="drawer">
+        <button class="uchop">
+          <span class="lbl" data-p="lidePopis">Lidé, u přístroje David</span>
+          <i class="rukojet"></i>
+        </button>
+        <div class="obsah">
+          <div class="list tight" data-p="lide">
+            <div class="row packa">
+              <span class="k">Max</span>
+              <button class="lever" role="switch" aria-checked="false"
+                      data-akce="ja" data-kdo="max" aria-label="U přístroje Max"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">David</span>
+              <button class="lever on" role="switch" aria-checked="true"
+                      data-akce="ja" data-kdo="david" aria-label="U přístroje David"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Oliver</span>
+              <button class="lever" role="switch" aria-checked="false"
+                      data-akce="ja" data-kdo="oliver" aria-label="U přístroje Oliver"></button>
+            </div>
+          </div>
+          <div class="txt dim mt1">Profil říká, čí je která práce. Data zůstávají
+            v tomhle přístroji: nic se nikam neodesílá a jiný notebook uvidí
+            vlastní databázi.</div>
         </div>
       </div>
 
