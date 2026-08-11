@@ -359,6 +359,10 @@ window.Etalon = window.Etalon || {};
       return;
     }
     if (jmeno === aktualni && id === arg) return;
+    // Odkud se odchází. Potřebuje to zaostření: při návratu se má
+    // posadit na řádek, kterým se odsud odešlo, ne na začátek plochy.
+    var zPohledu = aktualni;
+    var zArg = arg;
     arg = (id === undefined || id === null) ? null : id;
 
     var stary = aktualni ? pohledy[aktualni] : null;
@@ -394,6 +398,9 @@ window.Etalon = window.Etalon || {};
     P.prechod(stary, cil, dozadu);
     slotyPrepni(cil, stary);
     hranyPohledu(cil);
+    // Zaostření se stěhuje jen tomu, kdo přišel klávesnicí. Prst ani myš
+    // ho nepotřebují a skok by jim odrolil plochu.
+    if (klavesnice) usadZaostreni(cil, dozadu, zPohledu, zArg);
 
     try { location.hash = jmeno + (arg ? ':' + arg : ''); } catch (e) {}
     document.title = 'Etalon, ' + (cil.dataset.nazev || jmeno);
@@ -404,11 +411,20 @@ window.Etalon = window.Etalon || {};
   function vykresli(jmeno) {
     var el = pohledy[jmeno];
     var o = O()[jmeno];
-    if (!el || !o) return;
+    if (!el) return;
+    // Obrazovka bez modulu se nekreslí, ale ovládání na ní stojí ve
+    // značkách a klávesnice se k němu musí dostat stejně jako jinde.
+    // Je to případ rejstříku, tedy rozcestníku, který nese šestadvacet
+    // odkazů psaných rovnou v sestavení.
+    if (!o) { dosah(el); return; }
     try {
       if (o.sestav && !sestavene[jmeno]) { o.sestav(el); sestavene[jmeno] = true; }
       if (o.kresli) o.kresli(el);
       if (o.tik) o.tik(el);
+      // Modul právě přepsal obsah, takže se role a tabulátor dopisují
+      // znovu. Bez toho by se čerstvě vykreslený seznam klávesnicí
+      // přeskočil, viz oddíl Dosah klávesnice.
+      dosah(el);
       el.classList.remove('rozbite');
     } catch (e) {
       el.classList.add('rozbite');
@@ -486,15 +502,46 @@ window.Etalon = window.Etalon || {};
   // ============================================================
 
   var plocha = document.getElementById('plocha');
+  if (plocha && 'inert' in HTMLElement.prototype) plocha.inert = true;
+
+  // Odkud se plocha vysunula. Zaostření se tam po zavření vrátí, jinak
+  // by spadlo na tělo dokumentu a tabulátor by začínal znovu od kraje
+  // obrazovky.
+  var plochaOdkud = null;
+
+  /** Obrazovka pod vysunutou plochou nebo pod zámkem se vypne pro
+      klávesnici i pro odečítač. Bez toho tabulátor z desky vypadl na
+      tlačítka, která jsou pod ní schovaná, a psalo se naslepo do
+      obrazovky, kterou není vidět. Přes zámek se dalo protabulátorovat
+      do celé appky, tedy do všech čísel, kvůli kterým zámek je.
+      Prohlížeč bez inert dostane aspoň Escape a tažení dolů, tedy
+      stav před touhle úpravou. */
+  function mimoDosah(vypnuto) {
+    if (!('inert' in HTMLElement.prototype)) return;
+    document.querySelectorAll('.view').forEach(function (v) { v.inert = vypnuto; });
+  }
 
   function zavriPlochu() {
-    if (plocha) plocha.classList.remove('on');
+    if (!plocha || !plocha.classList.contains('on')) return;
+    plocha.classList.remove('on');
+    // Zatažená deska zajede pod spodní hranu přístroje, ale obsah si
+    // nechá, protože se nikdy nemaže, jen přepisuje. Tabulátor by se
+    // do něj dostal a psalo by se do desky, která není vidět.
+    if ('inert' in HTMLElement.prototype) plocha.inert = true;
+    mimoDosah(false);
+    var kam = plochaOdkud;
+    plochaOdkud = null;
+    if (kam && kam.isConnected && kam.offsetParent !== null) {
+      try { kam.focus(); } catch (e) {}
+    }
   }
 
   /** Vysune plochu s libovolným obsahem. Vrací prvek, do kterého se
       dá dopsat cokoli. Zavírá se tažením dolů nebo tlačítkem. */
   function plachta(nadpis, obsahHtml) {
     if (!plocha) return null;
+    if (!plocha.classList.contains('on')) plochaOdkud = document.activeElement;
+    if ('inert' in HTMLElement.prototype) plocha.inert = false;
     plocha.innerHTML =
       '<i class="uchyt"></i>' +
       '<div class="stage">' +
@@ -510,6 +557,21 @@ window.Etalon = window.Etalon || {};
     var telo = plocha.querySelector('.telo');
     if (telo.children.length > 1) P.lamely(telo);
     hrany(plocha.querySelector('.stage'));
+    mimoDosah(true);
+    // Volající desku teprve naplní, tedy až po návratu z téhle funkce.
+    // Role, tabulátor a zaostření se proto nasazují o úkol později, kdy
+    // už na desce něco je. Uvnitř běhu prohlížeče je to pořád tentýž
+    // snímek, takže se nic nemihne.
+    setTimeout(function () {
+      if (!plocha.classList.contains('on')) return;
+      dosah(plocha);
+      // Deska, na které se jen čte, nemá co zaostřit. Zaostří se tedy
+      // sama, aby odečítač přečetl, co se vysunulo, a Escape měl kde
+      // začít. Bez toho zůstane zaostření na těle dokumentu.
+      var prvni = plocha.querySelector(OSTRE);
+      if (!prvni) { plocha.setAttribute('tabindex', '-1'); prvni = plocha; }
+      try { prvni.focus(); } catch (e) {}
+    }, 0);
     return telo;
   }
 
@@ -539,8 +601,11 @@ window.Etalon = window.Etalon || {};
     var telo = plachta(nadpis, '<div class="list"></div>');
     if (!telo) return;
     var seznam = telo.querySelector('.list');
+    // Řádek výběru je div, ne tlačítko, protože vystouplý materiál by
+    // z desky udělal seznam předmětů. Roli a tabulátor proto dostane
+    // rovnou tady, aby se dalo vybírat i klávesnicí.
     seznam.innerHTML = polozky.map(function (p, i) {
-      return '<div class="row" data-i="' + i + '"><span class="k">' + p.nadpis + '</span>' +
+      return '<div class="row" role="button" tabindex="0" data-i="' + i + '"><span class="k">' + p.nadpis + '</span>' +
         (p.pod ? '<span class="v muted">' + p.pod + '</span>' : '') + '</div>';
     }).join('') || '<div class="txt muted mt2">Není z čeho vybrat.</div>';
     // Řádky se do seznamu sypou po sobě, ne najednou. Deska si příchod
@@ -658,6 +723,22 @@ window.Etalon = window.Etalon || {};
 
     m.addEventListener('pointercancel', konec);
     m.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+    // Medailon z klávesnice. Celý je postavený na ukazovátku, tedy na
+    // pointerdown a pointerup, a ta klávesnice nikdy neposílá, takže na
+    // stole byl medailon zaostřitelný, ale mrtvý: Enter neudělal nic
+    // a nabídka se klávesnicí otevřít nedala vůbec.
+    //
+    // Dostane jen stisk, tedy nabídku. Podržení, otáčení a dvojité
+    // ťuknutí jsou gesta ruky a náhradu na klávesnici nemají, ale ani ji
+    // nepotřebují: zápis i skok mezi moduly vedou i jinudy, zápis přes
+    // slot v liště a skok šipkami vlevo a vpravo.
+    m.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+      e.preventDefault();
+      Z.cvak('medailon');
+      jdi(aktualni === 'nabidka' ? (predchoziModul || 'panel') : 'nabidka');
+    });
   }
 
   /** Skok mezi moduly po zubech, bez otevírání nabídky. */
@@ -719,6 +800,123 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // DOSAH KLÁVESNICE
+  //
+  // Na telefonu se do všeho ťuká prstem, takže bylo jedno, že řádek
+  // seznamu je div a ne tlačítko. Na stole se chodí tabulátorem a div
+  // se tabulátorem přeskočí, takže se na PC nedalo doklikat na zakázku,
+  // na klienta ani na krytku smazání: klávesnice o nich nevěděla.
+  //
+  // Řeší se to dopsáním role a tabulátoru, ne přepsáním obrazovek na
+  // tlačítka. Tlačítko má vlastní materiál (etalon.css) a z řádku
+  // seznamu by udělalo předmět, což je proti pravidlu o jednom
+  // vystouplém předmětu. Role říká, co to je, tabulátor kudy se tam
+  // dojde, a vzhled zůstává rytina.
+  //
+  // Dopisuje se po každém kreslení, protože moduly obsah přepisují
+  // celý (innerHTML) a s ním by atributy zmizely.
+  //
+  // Zaostření je vidět: obrys má etalon.css a je to jediné !important
+  // v celém souboru, takže ho nemá co přebít.
+  // ============================================================
+
+  // Co reaguje na dotek. Rám i moduly značí ovládání těmihle atributy,
+  // takže stačí jeden seznam na celou appku.
+  var TAHATKA = '[data-go], [data-akce], [data-back], .krytka .viko, [role="button"][tabindex]';
+  // Co už klávesnice umí samo. Tomu se role ani tabulátor nedopisuje,
+  // jinak by se Enter obsloužil dvakrát.
+  var VLASTNI = 'button, a[href], input, textarea, select, summary';
+  // Co se dá zaostřit. Používá se při hledání, kam posadit zaostření
+  // po přepnutí obrazovky.
+  var OSTRE = 'button, a[href], input, textarea, select, [tabindex]:not([tabindex="-1"])';
+
+  function jeVlastni(el) {
+    return !!(el && el.matches && el.matches(VLASTNI));
+  }
+
+  /** Zavřená zásuvka a sklopená krytka nejsou vidět, ale v dokumentu
+      jsou: zásuvka je zaražená na nulovou výšku a krytka leží přes
+      spínač. Prstu to nevadí, ten se do nich netrefí. Tabulátoru vadí
+      hodně: bez tohohle projde jedenáct řádků zavřené zásuvky, které
+      nikdo nevidí, a hlavně dojde na spínač "Ano, smazat" pod sklopenou
+      krytkou, tedy na nevratnou akci, kterou má krytka chránit.
+
+      Vypnutá větev dokumentu se pořád kreslí, jen se do ní nedá stoupnout,
+      takže se pohyb otevírání nemění ani o snímek. Prohlížeč bez inert
+      zůstává tam, kde byl. */
+  function kryty(koren) {
+    if (!koren || !koren.querySelectorAll) return;
+    var lze = 'inert' in HTMLElement.prototype;
+    koren.querySelectorAll('.drawer').forEach(function (s) {
+      var ven = s.classList.contains('ven');
+      var obsah = s.querySelector('.obsah');
+      var uchop = s.querySelector('.uchop');
+      if (obsah && lze) obsah.inert = !ven;
+      if (uchop) uchop.setAttribute('aria-expanded', ven ? 'true' : 'false');
+    });
+    koren.querySelectorAll('.krytka').forEach(function (k) {
+      var odklopena = k.classList.contains('odklopena');
+      var spinac = k.querySelector('.spinac');
+      var viko = k.querySelector('.viko');
+      if (spinac && lze) spinac.inert = !odklopena;
+      if (viko) viko.setAttribute('aria-expanded', odklopena ? 'true' : 'false');
+    });
+  }
+
+  /** Dopíše roli a tabulátor všemu, co reaguje na dotek, ale není
+      tlačítko. Volá se na obrazovku i na vysouvací plochu. */
+  function dosah(koren) {
+    if (!koren || !koren.querySelectorAll) return;
+    koren.querySelectorAll(TAHATKA).forEach(function (el) {
+      if (jeVlastni(el)) return;
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+      if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+    });
+    kryty(koren);
+  }
+
+  // Ovládá se zrovna klávesnice, nebo myš? Zaostření se po přepnutí
+  // obrazovky přesazuje jen tomu, kdo chodí klávesnicí. Myši by skok
+  // zaostření odrolovával seznam pod rukou a nikdo by nevěděl proč.
+  var klavesnice = false;
+  var KLAVESY = { Tab: 1, Enter: 1, ' ': 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Home: 1, End: 1 };
+
+  document.addEventListener('keydown', function (e) {
+    if (KLAVESY[e.key]) klavesnice = true;
+  }, true);
+  document.addEventListener('pointerdown', function () { klavesnice = false; }, true);
+
+  /** První prvek na ploše, na který se dá stoupnout. */
+  function prvniOstre(pohled) {
+    var plocha = pohled && pohled.querySelector('.stage');
+    if (!plocha) return null;
+    var vse = plocha.querySelectorAll(OSTRE);
+    for (var i = 0; i < vse.length; i++) {
+      if (vse[i].offsetParent !== null) return vse[i];
+    }
+    return null;
+  }
+
+  /** Kam posadit zaostření po přepnutí obrazovky.
+
+      Zpátky ze seznamu se vrací na řádek, ze kterého se odešlo, ne na
+      začátek plochy. Bez toho stálo otevření třetí zakázky v seznamu
+      tři tabulátory znovu a znovu, tedy přesně to chození tam a zpátky,
+      kvůli kterému se detail chtěl vedle seznamu. Dopředu se zaostření
+      posadí na první prvek obsahu, tedy na detailu na tlačítko zpět. */
+  function usadZaostreni(cil, dozadu, zPohledu, zArg) {
+    var kam = null;
+    if (dozadu && zPohledu && zArg) {
+      try {
+        kam = cil.querySelector('[data-go="' + zPohledu + '"][data-id="' + zArg + '"]');
+      } catch (e) { kam = null; }
+      if (kam && kam.offsetParent === null) kam = null;
+    }
+    if (!kam) kam = prvniOstre(cil);
+    if (kam) { try { kam.focus(); } catch (e) {} }
+  }
+
+  // ============================================================
   // KLIKÁNÍ
   // ============================================================
 
@@ -726,11 +924,25 @@ window.Etalon = window.Etalon || {};
     var b = e.target.closest('[data-back]');
     if (b) { e.preventDefault(); Z.cvak('guma'); zpet(); return; }
 
+    // Kde se to stalo. Zásuvka i krytka stojí na obrazovce, ale někdy
+    // taky na vysouvací ploše, a přepočítat se musí ta správná.
+    function kde(el) { return el.closest('.view, #plocha') || document; }
+
     var u = e.target.closest('.drawer > .uchop');
-    if (u) { u.parentNode.classList.toggle('ven'); Z.cvak('mechanika'); return; }
+    if (u) { u.parentNode.classList.toggle('ven'); kryty(kde(u)); Z.cvak('mechanika'); return; }
 
     var v = e.target.closest('.krytka .viko');
-    if (v) { v.closest('.krytka').classList.add('odklopena'); Z.cvak('mechanika'); return; }
+    if (v) {
+      var kr = v.closest('.krytka');
+      kr.classList.add('odklopena');
+      kryty(kde(v));
+      // Odklopená krytka odkryla spínač, tedy jedinou nevratnou akci
+      // v celé appce. Kdo krytku odklopil klávesnicí, má stát na tom,
+      // co odkryl, ne na krytce, kterou už nemá co dělat.
+      if (klavesnice) { var s = kr.querySelector('.spinac'); if (s) { try { s.focus(); } catch (err) {} } }
+      Z.cvak('mechanika');
+      return;
+    }
 
     var g = e.target.closest('[data-go]');
     if (!g) return;
@@ -771,10 +983,36 @@ window.Etalon = window.Etalon || {};
     }
   }, { passive: true });
 
-  // Klávesnice, kvůli zkoušení na stole. Na telefonu se neuplatní.
+  // Klávesnice. Na telefonu se neuplatní, na stole se jí chodí všude.
   document.addEventListener('keydown', function (e) {
-    if (e.target.matches('input, textarea, select')) return;
-    if (e.key === 'Escape') { if (plocha && plocha.classList.contains('on')) zavriPlochu(); else zpet(); }
+    // V psacím poli patří klávesy poli, jinak by se lomítko nedalo
+    // napsat a šipky by místo kurzoru přepínaly modul. Escape je
+    // výjimka: vysouvací plocha zaostřuje rovnou do pole, takže by se
+    // bez něj deska, na které se píše, nedala klávesnicí zavřít vůbec.
+    if (e.target.matches('input, textarea, select')) {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      if (plocha && plocha.classList.contains('on')) zavriPlochu();
+      else e.target.blur();
+      return;
+    }
+
+    // Enter a mezerník na rytém ovládání. Tlačítko si klávesu obslouží
+    // samo, tomuhle ji musí obsloužit rám: je to div s dopsanou rolí,
+    // ne tlačítko, viz oddíl Dosah klávesnice. Mezerník se musí zastavit,
+    // jinak by kromě stisku ještě odrolil plochu o obrazovku dolů.
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+      var t = e.target.closest ? e.target.closest(TAHATKA) : null;
+      if (t && !jeVlastni(t)) { e.preventDefault(); t.click(); return; }
+    }
+
+    if (e.key === 'Escape') { if (plocha && plocha.classList.contains('on')) zavriPlochu(); else zpet(); return; }
+
+    // Přes vysunutou desku se nepřepíná obrazovka. Rozhodnutí, kvůli
+    // kterému se deska vysunula, se má dodělat nebo zrušit, ne opustit
+    // šipkou: opuštěná deska by zůstala ležet přes jinou obrazovku.
+    if (plocha && plocha.classList.contains('on')) return;
+
     if (e.key === 'ArrowRight') skoc(1);
     if (e.key === 'ArrowLeft') skoc(-1);
     if (e.key === '/') { e.preventDefault(); jdi('hledani'); }
@@ -1023,6 +1261,8 @@ window.Etalon = window.Etalon || {};
   function odemkni() {
     if (!zamek) return;
     Z.cvak('mechanika');
+    // Zámek padá, appka je zase na dosah klávesnice.
+    mimoDosah(false);
     P.povolNaklon();
     zamek.style.transition =
       'opacity var(--t-prichod, 0.34s) var(--ease), transform var(--t-prichod, 0.34s) var(--ease)';
@@ -1075,6 +1315,12 @@ window.Etalon = window.Etalon || {};
 
     var zacatek = (location.hash || '').replace('#', '').split(':');
     jdi(prvni ? 'uvod' : (pohledy[zacatek[0]] ? zacatek[0] : 'panel'), zacatek[1]);
+
+    // Zamčená appka se odemyká medailonem, takže do ní klávesnice
+    // nesmí. Nasazuje se to až po jdi(), protože ta obrazovku kreslí
+    // a vypnutá větev dokumentu se kreslí stejně, jen se do ní nedá
+    // stoupnout.
+    if (zamek && zamek.classList.contains('on')) mimoDosah(true);
 
     if (start) {
       // Zákryt se nerozpouští na místě, zvedne se jako clona. Průhlednost

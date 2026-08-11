@@ -45,6 +45,26 @@
   .s-kasa .flaps.drobne .flap { min-width: 18px; padding: 4px 3px 5px; font-size: 19px; }
   .s-kasa .flaps.drobne .flap.gap { min-width: 5px; }
 
+  /* Nad prahem stojí rozpad vedle počítadla, ne pod ním. Mechanika je
+     ve vlastním stylu Panelu, tady je jen značka a důvod: počítadlo měří
+     184 bodů a v ploše široké 620 vedle něj zbývalo 436 bodů prázdna,
+     zatímco čtyři řádky rozpadu, tedy tytéž peníze rozebrané na části,
+     ležely pod ním. Bok o 344 bodech uveze "Nefakturováno" i s částkou
+     na jednom řádku. Linka přes celou plochu, která mezi nimi na
+     telefonu je, se nad prahem posune pod obojí, takže odděluje hlavu
+     od zbytku obrazovky, ne číslo od jeho rozpadu. */
+  @media (min-width: 900px) {
+    .app .s-kasa .stage > .deska-bok {
+      /* Na telefonu navazuje rozpad rovnou na linku a horní mezeru
+         nemá. Vedle počítadla ji potřebuje, jinak by první řádek začal
+         o krok výš než popisek počítadla. */
+      margin-top: var(--s3);
+      /* Rozpad je vyšší než počítadlo, takže řádek měří podle něj
+         a zarovnává se na horní hranu, ne na spodní. */
+      align-self: start;
+    }
+  }
+
   /* Řádek po splatnosti. Kontrast místo barvy: plná tuš proti potlačené
      šedé zbytku rozpadu. Číslo se nezvětšuje, jen ztmavne. */
   .s-kasa .row.propadla .k,
@@ -151,7 +171,7 @@
 
     <div class="stage">
 
-      <div class="pair mt3">
+      <div class="pair mt3 deska-hlava">
         <span class="lbl" data-p="mesic">Hotovo, srpen</span>
         <div class="hstack">
           <div class="flaps" data-p="hotovo">
@@ -168,7 +188,7 @@
 
       <div class="rule bleed mt3"></div>
 
-      <div class="list tight" data-p="rozpad">
+      <div class="list tight deska-bok" data-p="rozpad">
         <div class="row">
           <span class="k">Zaplaceno</span>
           <span class="v" data-p="zaplaceno">26 400</span>

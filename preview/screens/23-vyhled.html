@@ -43,6 +43,35 @@
   .s-vyhled .stats.uzke .stat .n { font-size: 15px; }
   .s-vyhled .stats .stat .lbl { white-space: nowrap; }
 
+  /* Nad prahem stojí tři čísla vedle runwaye, ne pod ním. Mechanika je
+     ve vlastním stylu Panelu, tady je značka a dvě čísla: hlava měří
+     165 bodů, takže vedle ní zbývalo 455 bodů prázdna, a Runway je
+     přitom z obrazovek s hlavním číslem ta nejplnější, pod obsahem jí
+     nad prahem zbývalo jen 136 bodů. Přesunutím tří čísel nahoru se
+     uvolní řádek pro graf, který je tady to hlavní.
+
+     Bez zůstatku se runway spočítat nedá a místo čísla stojí výzva
+     s větou a tlačítkem. Věta ani tlačítko se do úzké dráhy hlavy,
+     která se měří podle čísla, nevejdou, tak se
+     v tom stavu mřížka ruší celá a obrazovka se skládá pod sebe jako
+     na telefonu. Prohlížeč, který :has() neumí, dostane totéž, tedy
+     jeden sloupec, což je stav před touhle úpravou. */
+  @media (min-width: 900px) {
+    /* Tři čísla stojí uprostřed hlavy, ne na její spodní hraně. Odtok
+       má svůj popisek podruhé i v grafu hned pod hlavou, u linky odtoku,
+       a při dosednutí na spodní hranu stály dva stejné popisky patnáct
+       bodů od sebe a četlo se to jako překlep. Na střed je mezi nimi
+       čtyřiatřicet bodů a hranice grafu, takže je jasné, že jeden patří
+       k číslu a druhý k lince. */
+    .app .s-vyhled .stage > .deska-bok { align-self: center; }
+
+    .app .s-vyhled .stage:has([data-p="vyzva"]:not([hidden])) { display: flex; }
+    /* Zrušit se musí i dosednutí boku na spodní hranu hlavy. V mřížce
+       je to svislé zarovnání, ve sloupci vodorovné, takže by tři čísla
+       odjela k pravému okraji plochy. */
+    .app .s-vyhled .stage:has([data-p="vyzva"]:not([hidden])) > .deska-bok { align-self: stretch; }
+  }
+
   /* Graf. Sloupce jsou komponenta .bars z etalon.css, tady přibývá druhý
      díl sloupce, základna a linka odtoku. Plocha pro sloupce je 68 minus
      popisek 12 minus jeho odsazení 8, tedy 48, a stejné číslo má modul
@@ -147,7 +176,7 @@
 
     <div class="stage">
 
-      <div class="mt3">
+      <div class="mt3 deska-hlava">
         <span class="lbl">Runway</span>
 
         <div data-p="runway">
@@ -181,7 +210,7 @@
         </div>
       </div>
 
-      <div class="stats mt3" data-p="staty">
+      <div class="stats mt3 deska-bok" data-p="staty">
         <div class="stat">
           <div class="n" data-p="jiste">186 000</div>
           <span class="lbl" title="Vystavené faktury a zaplacené zálohy">Jisté</span>

@@ -48,6 +48,35 @@
     align-content: safe center;
     margin-bottom: var(--s3);
   }
+
+  /* Nad prahem čtyři sloupce, ne tři.
+
+     Rám v app.css dal mřížce nad prahem tři sloupce, aby se nabídka
+     přestala rolovat. To sedí, ale nechává na displeji šestnáct modulů
+     v šesti řadách, z toho poslední řada je jediná osamocená značka:
+     pět řádků po třech je patnáct a šestnáctý zbyde sám vlevo dole.
+     Rozházená poslední řada je na klidné desce vidět víc než o řádek
+     větší výška.
+
+     Změřeno v sestavené appce, ne od oka. Plocha přístroje měří 620
+     bodů a mezera mezi sloupci je krok --s5, tedy 54:
+       tři sloupce   (620 - 2 * 54) / 3 = 171 bodů na sloupec, 6 řad
+       čtyři sloupce (620 - 3 * 54) / 4 = 114 bodů na sloupec, 4 řady
+       pět sloupců   (620 - 4 * 54) / 5 = 81 bodů na sloupec
+     Nejširší popisek je PROPOSALS a měří 77 bodů. Čtyři sloupce ho
+     uvezou s rezervou 37 bodů, tedy mezi sousedními popisky zbývá
+     54 + 37 = 91 bodů vzduchu. Pět sloupců je pod mezí použitelnosti:
+     rezerva 4 body a šestnáct modulů by stejně skončilo řadou o jedné
+     značce. Šestnáct na čtyři jsou přesně čtyři řady bez zbytku, což
+     je z těch tří možností jediné, které nikde nekulhá.
+
+     Bloku značek to ubere 114 bodů výšky (314 na 200), ale o výšku tu
+     nejde: mřížka stojí v ploše na středu, takže se ušetřená výška
+     rozdělí nad ni a pod ni. Jde o to, že šestnáct značek stojí ve
+     čtyřech řadách po čtyřech a žádná nezbyde. */
+  @media (min-width: 900px) {
+    .app .s-nabidka .mods { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
   /* Značka v nabídce se chová stejně jako slot v liště: je to rytina do desky,
      ne předmět, takže se pod prstem zatlačí o bod a jen naznačí zesvětlání. */
   .s-nabidka .mod {
