@@ -1,0 +1,23 @@
+# Repozitáře navíc, ze kterých Tým sbírá činnost.
+#
+# Jeden na řádek, ve tvaru vlastnik/jmeno. Prázdné řádky a všechno za
+# mřížkou se přeskočí. Strop je osm repozitářů včetně toho vlastního.
+#
+# VLASTNÍ REPOZITÁŘ SE SEM NEPÍŠE. Bere se z prostředí (GITHUB_REPOSITORY,
+# dává ho Actions samo), je vždycky první a je povinný: když se nepovede
+# přečíst, běh skončí a nic se nepřepíše. Tenhle soubor je na ty ostatní
+# a ty jsou dobrovolné: co se nepřečte, má v tym.json stav chybi a běh
+# jde dál.
+#
+# NA CIZÍ REPOZITÁŘ TOKEN NEDOSÁHNE. GITHUB_TOKEN, který Actions dává
+# sám, platí jen na repozitář, ve kterém běh běží, a na veřejné čtení.
+# Kdo sem dopíše privátní repozitář, musí zároveň založit tajemství
+# TYM_TOKEN, viz tym/README.md, oddíl Víc repozitářů. Bez něj se nic
+# nerozbije, jen ten řádek v tym.json bude mít stav chybi.
+#
+# Pro jeden běh z ruky se dá seznam přebít proměnnou:
+#   TYM_REPA=vlastnik/jmeno,vlastnik/druhy node tym/sber.js
+#
+# Příklad, jak by to vypadalo se dvěma repozitáři navíc:
+#   DavidSak/etalon-ios
+#   DavidSak/etalon-web

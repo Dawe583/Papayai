@@ -19,12 +19,15 @@
    2. Hodiny a commity stojí vedle sebe, protože to je ta zajímavá
       dvojice. Hodina bez výstupu i commit bez hodiny jsou obojí
       podezřelé a poznat se to dá jedině tak, že jsou obě čísla naráz
-      vidět. Když se rozejdou, jedna rytá věta to pojmenuje jménem.
+      vidět. Když se rozejdou, jedna rytá věta to pojmenuje jménem, ale
+      pojmenuje k tomu obě období, a když se ta období nepotkají, mlčí.
    3. Commity jsou za JINÉ období než hodiny. Práce v Actions sbírá
       posledních zhruba třicet dní, kdežto report je za týden nebo za
       měsíc, a nedá se to sesadit: soubor nese součet za člověka, ne
-      commity po dnech. Proto to u čísla i v textu stojí napsané. Tvrdit,
-      že je to za totéž období, by byla lež o cizí práci.
+      commity po dnech. Proto to u čísla, v nadpisu oddílu i v té ryté
+      větě stojí napsané. Tvrdit, že je to za totéž období, by byla lež
+      o cizí práci, a obvinit z ní jménem konkrétního člověka je z těch
+      lží ta nejdražší.
    4. Výstup je text, ne obrázek. Text se dá opravit, než se odešle, a do
       schránky jde přesně to, co je vidět na displeji. Appka ho nikdy
       neodesílá sama, ten zámek platí dál.
@@ -174,70 +177,136 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // HODINY PROTI COMMITŮM
   //
-  // Jedna řádka na člověka: kolik zapsal hodin za období a kolik má
-  // commitů na GitHubu. Sesadit se to dá jen přes nepovinné pole gh
-  // v nastaveni.lide, viz docs/15. Kdo gh nemá, v téhle části prostě
-  // nefiguruje a není to chyba.
+  // JEDNO PRAVIDLO NA CELÝ tym.json, TOTÉŽ, KTERÉ MÁ BOARD:
   //
-  // Počítá se JEN když soubor zvenku doopravdy je. Bez něj by to byl
-  // sloupec nul vedle hodin, a k tomu report() jednou za člověka navíc,
-  // tedy práce za nic.
+  //   Řádek je účet z GitHubu, ne člověk. Účet se pojmenuje jménem
+  //   člověka, když se najde přes nepovinné pole gh v nastaveni.lide,
+  //   a jinak se ukáže pod svým holým přihlašovacím jménem. Nikdo
+  //   z toho souboru nevypadne jen proto, že se ho nepodařilo spárovat.
+  //
+  // Proč takhle a ne opačně, tedy proč se nespárovaný účet nezamlčí:
+  // je to táž zásada jako u jmenoCloveka() v data.js, kde se neznámé id
+  // ukáže tak, jak stojí v datech, protože mrtvý odkaz musí být vidět.
+  // Zamlčením by se ztratila práce, která se opravdu stala, a hlavně by
+  // z jednoho souboru vycházely dva různé týmy: Board vypisuje účty,
+  // Report by je ignoroval, a nikdo by nepoznal, který z nich lže.
+  // Spárovat účet se dnes navíc nedá odnikud z appky, viz poslední
+  // oddíl docs/15, takže by přísnější pravidlo umlčelo celou tuhle část.
+  //
+  // Filtr Já je otázka na jednoho člověka z přístroje, ne druhé pravidlo
+  // o souboru: cizí účet žádný z lidí v přístroji není, tak se pod ním
+  // nekreslí. Pod Všichni je seznam týž jako na Boardu.
+  //
+  // Hodiny nese jen řádek člověka z přístroje. U cizího účtu nula hodin
+  // neznamená, že jeho majitel nedělal, ale že tenhle přístroj jeho
+  // hodiny nemá, a proto se z ní nikdy nic nevyvozuje, viz podezrele().
+  //
+  // report() se pouští jen za spárované lidi, tedy nikdy za nikoho,
+  // koho by stejně nebylo s čím srovnat.
   // ============================================================
 
   function dvojice(ob, kdoId, t) {
     if (!t.lide.length) return [];
 
-    var podleGh = {};
-    t.lide.forEach(function (x) {
-      if (x.gh) podleGh[x.gh.toLowerCase()] = x;
+    // Účty podle přihlašovacího jména malými písmeny: Dawe583 i dawe583
+    // je tentýž účet, stejně jako v clovekPodleGh().
+    var ucty = {};
+    t.lide.forEach(function (u) {
+      if (u.gh) ucty[u.gh.toLowerCase()] = u;
     });
-
-    // Soubor zvenku sice je, ale nikdo z lidí v přístroji nemá gh, takže
-    // se ta dvě čísla nemají jak potkat. Bez téhle zkratky by se kvůli
-    // tomu pustil report() jednou za člověka navíc, a to za nic.
-    var sedi = D.lide().some(function (c) {
-      return !!(c && c.gh && podleGh[String(c.gh).toLowerCase()]);
-    });
-    if (!sedi) return [];
 
     var out = [];
+    var vzato = {};
+
     D.lide().forEach(function (c) {
-      if (!c) return;
-      // Filtr Já je jeden člověk, filtr Všichni jsou všichni ze seznamu.
+      if (!c || !c.gh) return;
       if (kdoId && c.id !== kdoId) return;
-      var g = (c.gh && podleGh[String(c.gh).toLowerCase()]) || null;
-      var minut = D.report(ob.od, ob.do, c.id).minut;
-      // Kdo za období nemá ani hodinu a na GitHubu vůbec nefiguruje,
-      // do srovnání nepatří: prázdná řádka nic neříká.
-      if (!minut && !g) return;
+      var klic = String(c.gh).toLowerCase();
+      var u = ucty[klic];
+      if (!u) return;
+      vzato[klic] = true;
       out.push({
         jm: c.jm,
-        minut: minut,
-        // gh říká, jestli se ten člověk vůbec dá s GitHubem sesadit.
-        // Bez něj nula commitů neznamená, že nic neudělal, jen že se to
-        // nedá zjistit, a nesmí se z toho nic vyvozovat.
-        gh: !!g,
-        commitu: g ? g.commitu : 0,
-        pr: g ? g.pr : 0
+        minut: D.report(ob.od, ob.do, c.id).minut,
+        // Vlastní znamená člověk z tohohle přístroje, tedy řádek, u
+        // kterého hodiny něco znamenají.
+        vlastni: true,
+        commitu: u.commitu,
+        pr: u.pr
       });
     });
+
+    if (!kdoId) {
+      t.lide.forEach(function (u) {
+        var klic = u.gh ? u.gh.toLowerCase() : '';
+        if (!klic || vzato[klic]) return;
+        out.push({
+          jm: u.gh, minut: 0, vlastni: false, commitu: u.commitu, pr: u.pr
+        });
+      });
+    }
+
     return out;
+  }
+
+  /** Okno, za které se venku počítaly commity: končí dnem snímku a je
+      tak dlouhé, kolik říká dnu. Prázdno znamená, že se okno neví, a to
+      je poctivý stav, ne chyba, viz tymDnu() v app.js. */
+  function oknoCommitu(t) {
+    if (!t.kdy || !t.dnu) return null;
+    return { od: D.den(D.posun(D.zDne(t.kdy), -(t.dnu - 1))), do: t.kdy };
+  }
+
+  /** Potkávají se období reportu a okno commitů aspoň jedním dnem? Dny
+      jsou YYYY-MM-DD, takže se porovnávají jako řetězce. Prázdná hranice
+      reportu znamená bez hranice. */
+  function potkajiSe(r, okno) {
+    if (!okno) return false;
+    var od = r.od || '0000-00-00';
+    var do_ = r.do || '9999-99-99';
+    return od <= okno.do && okno.od <= do_;
   }
 
   /** Věta o tom, že se hodiny a commity rozešly. Kreslí se jen tehdy,
       když se opravdu rozešly: věta, která pokaždé říká, že je všechno
-      v pořádku, se přestane číst. Mluví se jen o lidech, kteří gh mají,
-      protože u ostatních není nula commitů zpráva, ale neznalost. */
-  function podezrele(dv) {
+      v pořádku, se přestane číst.
+
+      DVĚ ČÍSLA V NÍ NEJSOU ZA TOTÉŽ OBDOBÍ. Hodiny jsou za období
+      reportu, commity za okno, které si zvolila práce venku, tedy
+      zhruba za třicet dní. Věta to proto nese na sobě, obě období
+      pojmenovaná: "Hodiny za období, ale žádné commity za 30 dní"
+      jsou dva doložené fakty vedle sebe, kdežto původní "Hodiny bez
+      commitu" byl rozsudek o období, které se neměřilo, a padal na
+      člověka, který commitoval, jen jindy.
+
+      Když se ta dvě období nepotkají ani jedním dnem, nebo když se
+      okno commitů vůbec neví, věta se vypustí celá. Nula commitů za
+      okno, které do reportu nezasahuje, není zpráva o tom, co se za
+      report udělalo, a mlčení je tam jediná pravdivá odpověď.
+
+      Mluví se jen o lidech z tohohle přístroje. U cizího účtu nula
+      hodin není zpráva, ale neznalost. */
+  function podezrele(dv, r, t) {
+    var okno = oknoCommitu(t);
+    if (!potkajiSe(r, okno)) return '';
+
+    var zaDny = D.dnu(t.dnu);
     var bezHodin = [], bezCommitu = [];
     dv.forEach(function (x) {
-      if (!x.gh) return;
+      if (!x.vlastni) return;
       if (x.commitu && !x.minut) bezHodin.push(x.jm);
       if (x.minut && !x.commitu) bezCommitu.push(x.jm);
     });
+
     var veta = [];
-    if (bezHodin.length) veta.push('Commity bez hodin: ' + bezHodin.join(', ') + '.');
-    if (bezCommitu.length) veta.push('Hodiny bez commitu: ' + bezCommitu.join(', ') + '.');
+    if (bezHodin.length) {
+      veta.push('Commity za ' + zaDny + ', ale žádné hodiny za období: ' +
+        bezHodin.join(', ') + '.');
+    }
+    if (bezCommitu.length) {
+      veta.push('Hodiny za období, ale žádné commity za ' + zaDny + ': ' +
+        bezCommitu.join(', ') + '.');
+    }
     return veta.join(' ');
   }
 
@@ -269,8 +338,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function oddilGithub(dv, t) {
-    var sGh = dv.filter(function (x) { return x.gh; });
-    if (!sGh.length) return [];
+    if (!dv.length) return [];
 
     // Období commitů se do nadpisu píše proto, že NENÍ stejné jako období
     // reportu. Bez toho by řádka tvrdila, že se devět commitů stalo za
@@ -279,18 +347,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ? 'HODINY ZA OBDOBÍ PROTI COMMITŮM ZA ' + D.dnu(t.dnu).toUpperCase()
       : 'HODINY ZA OBDOBÍ PROTI COMMITŮM NA GITHUBU'];
 
-    sGh.forEach(function (x) {
-      var h = x.minut ? D.hodiny(x.minut) + ' h' : 'bez hodin';
+    var cizi = false;
+    dv.forEach(function (x) {
       var c = x.commitu
         ? x.commitu + ' ' + kusy(x.commitu, 'commit', 'commity', 'commitů')
         : 'bez commitu';
+      // U účtu bez člověka se nepíše "bez hodin". Nebyla by to pravda
+      // o jeho práci, ale o tomhle přístroji, tak na řádku zůstane jen
+      // to, co se opravdu ví, a proč tam hodiny nejsou, řekne oddíl
+      // jednou dole. Na řádku by se to opakovalo u každého z nich.
+      if (!x.vlastni) { cizi = true; radky.push('  ' + x.jm + ', ' + c); return; }
+      var h = x.minut ? D.hodiny(x.minut) + ' h' : 'bez hodin';
       radky.push('  ' + x.jm + ', ' + h + ' a ' + c);
     });
+    if (cizi) {
+      radky.push('  Hodiny jsou jen u lidí z tohohle přístroje, ' +
+        'ostatní účty nesou jen commity.');
+    }
 
     // Pull requesty jsou stav, ne období: kolik jich právě teď leží
     // otevřených. Proto jen počet a na jednom řádku, ne seznam nadpisů.
     // Cizí text z GitHubu se do reportu, který jde klientovi, nepřepisuje.
-    var otevrene = sGh.filter(function (x) { return x.pr; });
+    var otevrene = dv.filter(function (x) { return x.pr; });
     if (otevrene.length) {
       radky.push('  Otevřené pull requesty: ' + otevrene.map(function (x) {
         return x.jm + ' ' + x.pr;
@@ -553,7 +631,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       // Bez souboru zvenku se sloupec s commity nekreslí. Nula by tvrdila,
       // že se nic nenacommitovalo, kdežto pravda je, že se to neví.
-      ukaz(el, 'git', dv.some(function (x) { return x.gh; }));
+      ukaz(el, 'git', dv.length > 0);
       pisTise(el, 'commity', D.cislo(commitu));
       var slovo = kusy(commitu, 'commit', 'commity', 'commitů');
       pis(el, 'commityPod', t.dnu ? slovo + ', ' + D.dnu(t.dnu) : slovo);
@@ -561,7 +639,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Který den a který člověk se na displej zvlášť nepíše: stojí to na
       // prvních dvou řádcích textu hned pod linkou. Do textu to patří,
       // protože ten se posílá sám, na displej podruhé ne.
-      var veta = podezrele(dv);
+      var veta = podezrele(dv, r, t);
       ukaz(el, 'podezrele', !!veta);
       pis(el, 'podezrele', veta);
 

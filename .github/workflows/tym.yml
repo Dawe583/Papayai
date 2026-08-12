@@ -16,8 +16,25 @@
 # Mezi pracemi se předává jen soubor přes artefakt a poslední práce ho
 # pustí do repozitáře, teprve když projde schématem. Cizí text se do něj
 # nedostane ani tak: nadpis a odkaz skládá kód z čísla a ze jména
-# repozitáře, texty issues a zprávy commitů se nečtou vůbec.
-# Viz hlavičku tym/sber.js.
+# repozitáře, texty issues, zprávy commitů ani texty revizí se nečtou
+# vůbec. Viz hlavičku tym/sber.js.
+#
+# VÍC REPOZITÁŘŮ. GITHUB_TOKEN, který Actions dává samo, platí JEN na
+# repozitář, ve kterém běh běží (a na veřejné čtení). Na další jsou dvě
+# cesty a obě jsou tady připravené:
+#
+#   1. vlastní token jen ke čtení v tajemství TYM_TOKEN. Práce sber si ho
+#      vezme přednostně. Má to být jemný token s právy metadata, contents,
+#      pull requests a issues, všechno JEN KE ČTENÍ, protože přesně tenhle
+#      proces čte cizí text a nesmí umět nic zapsat. Když tajemství není,
+#      je prázdné a sber se vrátí ke GITHUB_TOKEN, takže nic nerozbije.
+#   2. pustit tuhle práci v tom druhém repozitáři zvlášť. Pak má každý
+#      svůj tym.json a appka čte ten svůj.
+#
+# Seznam repozitářů je konfigurace, ne kód: tym/repa.txt, jeden na řádek.
+# Vlastní repozitář se tam nepíše, ten je vždycky první a povinný.
+# Repozitář, na který se nedosáhne, běh nepoloží: dostane v tym.json stav
+# chybi, ať se z jeho nul nedá vyčíst, že se tam nedělá.
 
 name: Tým
 
@@ -50,8 +67,10 @@ jobs:
   sber:
     name: Sběr činnosti z GitHubu
     runs-on: ubuntu-latest
-    # Pár set commitů, jeden seznam pull requestů, jeden issues a špičky
-    # větví. Vteřiny. Deset minut je strop pro den, kdy API zlobí.
+    # Pár set commitů, seznamy pull requestů a issues, špičky větví,
+    # statistika řádků a podrobnosti k dvaceti pull requestům. Nižší
+    # desítky vteřin na repozitář. Deset minut je strop pro den, kdy API
+    # zlobí, a pro seznam repozitářů, který někdo natáhne na osm.
     timeout-minutes: 10
     # Čtení stačí. Zápis tahle práce mít nesmí, viz hlavička.
     permissions:
@@ -70,11 +89,16 @@ jobs:
         with:
           node-version: '22'
 
-      # GITHUB_TOKEN dává GitHub sám, žádné nové tajemství se nezakládá.
-      # Platí na něj oprávnění téhle práce, tedy jen čtení.
+      # GITHUB_TOKEN dává GitHub sám, žádné nové tajemství se nezakládá
+      # a platí na něj oprávnění téhle práce, tedy jen čtení. TYM_TOKEN je
+      # nepovinný a je jen pro repozitáře navíc, viz hlavička: když
+      # tajemství neexistuje, je to prázdný řetězec a sber si vezme ten
+      # první. Oba jdou do prostředí jednoho jediného kroku, ne do celé
+      # práce, ať se s nimi nepotká checkout ani upload.
       - name: Přečti činnost
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          TYM_TOKEN: ${{ secrets.TYM_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: node tym/sber.js
 

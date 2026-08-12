@@ -246,12 +246,18 @@ window.Etalon = window.Etalon || {};
 
   /** Nová kopie při každém volání, aby přejmenování člověka v jednom
       přístroji nepřepsalo výchozí seznam pro všechny ostatní. Stejný
-      důvod jako u cenikOd(). */
+      důvod jako u cenikOd().
+
+      Pole gh stojí ve výchozím seznamu prázdné, ne aby chybělo. Vyplní
+      ho člověk v Settings a jméno na GitHubu se nedá uhodnout: David
+      v přístroji a Dawe583 na GitHubu spolu souvisí jen tím, že to
+      někdo napsal. Prázdno je platný stav a znamená, že tenhle člověk
+      v části z GitHubu prostě nefiguruje. */
   function vychoziLide() {
     return [
-      { id: 'max', jm: 'Max' },
-      { id: 'david', jm: 'David' },
-      { id: 'oliver', jm: 'Oliver' }
+      { id: 'max', jm: 'Max', gh: '' },
+      { id: 'david', jm: 'David', gh: '' },
+      { id: 'oliver', jm: 'Oliver', gh: '' }
     ];
   }
 
@@ -260,9 +266,39 @@ window.Etalon = window.Etalon || {};
   // ne člověku, a platba patří zakázce, ze které se majitel přečte.
   var S_MAJITELEM = ['zakazky', 'sliby', 'zapisy', 'zaznamy', 'nabidky'];
 
+  /** Lidé v přístroji, vždycky použitelný seznam.
+
+      Ven jde jen záznam, který má id. Do nastavení se dá dostat i ze
+      zálohy z ruky nebo z rozbitého zápisu, a tam na místě člověka leží
+      klidně null. Jediný takový prvek shodí všechno, co se nad seznamem
+      počítá: rozdělovník si z něj skládá sloupce a čte c.id, takže z něj
+      byla TypeError a Board se nenakreslil vůbec. Ostatní funkce nad
+      seznamem se proti tomu brání každá zvlášť přes c &&, tady se ta
+      obrana udělá jednou pro všechny.
+
+      Prázdný výsledek padá na výchozí seznam ze stejného důvodu, proč
+      ja() nesmí číst z prázdna: přístroj bez lidí není stav, do kterého
+      by se dalo dojít, a nabídnout místo něj prázdnou tabulku by
+      znamenalo, že práci nemá kdo dělat. */
   function lide() {
     var l = db && db.nastaveni ? db.nastaveni.lide : null;
-    return (Array.isArray(l) && l.length) ? l : vychoziLide();
+    if (!Array.isArray(l)) return vychoziLide();
+    var cisti = l.filter(function (c) { return !!c && typeof c === 'object' && !!c.id; });
+    return cisti.length ? cisti : vychoziLide();
+  }
+
+  /** Týž seznam, ale připravený na zápis. Čtení smí couvnout na výchozí
+      seznam, zápis ne: kdyby se zapsalo do kopie z vychoziLide(), byla
+      by hodnota při prvním přečtení zase pryč. */
+  function lideProZapis(d) {
+    d.nastaveni = d.nastaveni || {};
+    var l = d.nastaveni.lide;
+    var nekdo = Array.isArray(l) && l.some(function (c) { return !!c && !!c.id; });
+    // Seznam se doplní i tady, ne jenom v migraci. Přepnout profil nebo
+    // napsat jméno na GitHubu jde i v přístroji, který zatím žádnou
+    // migrací neprošel, tedy v čerstvě vybaleném.
+    if (!nekdo) d.nastaveni.lide = vychoziLide();
+    return d.nastaveni.lide;
   }
 
   function clovek(id) {
@@ -277,7 +313,9 @@ window.Etalon = window.Etalon || {};
   function jmenoCloveka(id) {
     if (!id) return '';
     var c = clovek(id);
-    return c ? c.jm : String(id);
+    // Člověk bez jména se ukáže pod svým id. Vypsat prázdno by z řádku
+    // udělalo nepřiřazenou práci a undefined by se dostalo na displej.
+    return (c && c.jm) ? c.jm : String(id);
   }
 
   /** Člověk podle přihlašovacího jména na GitHubu. Pole gh je nepovinné,
@@ -298,18 +336,21 @@ window.Etalon = window.Etalon || {};
 
   /** Zápis toho jména. Ostrouhá se na to, co GitHub jako jméno dovolí,
       tedy písmena, číslice a spojovník, nejvýš 39 znaků. Prázdno je
-      platná hodnota a znamená "tenhle člověk GitHub nemá". */
+      platná hodnota a znamená "tenhle člověk GitHub nemá".
+
+      Jedno jméno patří jednomu člověku. Kdyby ho měli dva, sesadil by se
+      tentýž řádek zvenku s oběma a report by tvrdil, že se tytéž commity
+      staly dvakrát. Obsazené jméno se proto nevezme a vrátí se nic,
+      stejně jako u člověka, který v seznamu není. Prázdno obsadit nejde,
+      lidí bez GitHubu smí být kolik chce. */
   function nastavGh(id, gh) {
     if (!clovek(id)) return null;
     var cisty = String(gh || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 39);
+    var jiny = cisty ? clovekPodleGh(cisty) : null;
+    if (jiny && jiny.id !== id) return null;
     return zmen(function (d) {
-      // Seznam se doplní i tady, ze stejného důvodu jako v prepniJa:
-      // přístroj nemusel projít migrací a pořád se v něm dá nastavovat.
-      if (!Array.isArray(d.nastaveni.lide) || !d.nastaveni.lide.length) {
-        d.nastaveni.lide = vychoziLide();
-      }
       var nalezeno = null;
-      d.nastaveni.lide.forEach(function (c) {
+      lideProZapis(d).forEach(function (c) {
         if (c && c.id === id) { c.gh = cisty; nalezeno = c; }
       });
       return nalezeno;
@@ -322,18 +363,17 @@ window.Etalon = window.Etalon || {};
   function ja() {
     var id = db && db.nastaveni ? db.nastaveni.ja : '';
     if (clovek(id)) return id;
-    return clovek(JA) ? JA : lide()[0].id;
+    if (clovek(JA)) return JA;
+    // lide() prázdno nevrací, ale sáhnout naslepo do prvního prvku je
+    // přesně ta řádka, která spadne až u někoho v telefonu.
+    var prvni = lide()[0];
+    return prvni ? prvni.id : JA;
   }
 
   function prepniJa(id) {
     if (!clovek(id) || id === ja()) return null;
     zmen(function (d) {
-      // Seznam se doplní i tady, ne jenom v migraci. Přepnout profil jde
-      // i v přístroji, který zatím žádnou migrací neprošel, tedy
-      // v čerstvě vybaleném.
-      if (!Array.isArray(d.nastaveni.lide) || !d.nastaveni.lide.length) {
-        d.nastaveni.lide = vychoziLide();
-      }
+      lideProZapis(d);
       d.nastaveni.ja = id;
     });
     return id;
@@ -501,9 +541,10 @@ window.Etalon = window.Etalon || {};
     // záznamů. Tady žádný být nemůže, verze 3 pole kdo neznala.
     4: function (x) {
       x.nastaveni = objekt(x.nastaveni);
-      if (!Array.isArray(x.nastaveni.lide) || !x.nastaveni.lide.length) {
-        x.nastaveni.lide = vychoziLide();
-      }
+      // Stejnou cestou jako zápis z Settings, aby se seznam doplňoval
+      // na jednom místě. Záloha z ruky může mít na místě člověka null
+      // a seznam ze samých nulových prvků není seznam lidí.
+      lideProZapis(x);
       if (!x.nastaveni.ja) x.nastaveni.ja = JA;
       S_MAJITELEM.forEach(function (druh) {
         if (!Array.isArray(x[druh])) return;
@@ -2900,7 +2941,14 @@ window.Etalon = window.Etalon || {};
       return { id: id, jm: jm, gh: gh || '', hori: [], dela: [], ceka: [], kolik: 0 };
     }
 
-    var sloupce = lide().map(function (c) { return prihradka(c.id, c.jm, c.gh); });
+    // Sloupec dostane jen člověk, který má id. Seznam čistí už lide(),
+    // ale sloupce se skládají mimo ni a čtou se z nich tři pole naráz,
+    // takže se to tady ověří ještě jednou, stejně jako v clovek():
+    // rozbité nastavení nesmí shodit celou obrazovku.
+    var sloupce = [];
+    lide().forEach(function (c) {
+      if (c && c.id) sloupce.push(prihradka(c.id, c.jm || String(c.id), c.gh));
+    });
     // Nepřiřazená práce je vlastní sloupec, ne chyba. Čerstvá zakázka
     // ani zápis z Inboxu majitele mít nemusí a schovat je znamená, že je
     // neuvidí nikdo. Sem spadne i práce člověka, který už v seznamu není:

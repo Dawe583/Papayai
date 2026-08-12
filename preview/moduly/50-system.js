@@ -458,6 +458,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var klic = pole.dataset.pole;
     if (klic === 'zustatekKdy') { ulozDatum(el, pole); return; }
     if (klic.indexOf(CENIK) === 0) { ulozCenu(el, pole, klic.slice(CENIK.length)); return; }
+    if (klic.indexOf(GH) === 0) { ulozGh(el, pole, klic.slice(GH.length)); return; }
     var mez = POLE[klic];
     if (!mez) return;
     // Vymazaný zůstatek je odpověď, ne chyba: nevím, kolik mám. Nula se
@@ -551,6 +552,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).join('');
   }
 
+  // ============================================================
+  // LIDÉ
+  //
+  // Dvě věci na jednom řádku, protože obě odpovídají na otázku o témž
+  // člověku: kdo sedí u přístroje, a jak se ten člověk jmenuje na
+  // GitHubu. Druhé pole je jediná cesta, jak se v appce dá zapnout
+  // půlka z docs/15: bez něj Board u společné části ukáže holé
+  // přihlašovací jméno a Report oddíl s commity vůbec nenakreslí,
+  // protože se hodiny nemají s čím sesadit.
+  //
+  // Prázdné pole je platný stav a je to stav výchozí. Znamená, že ten
+  // člověk GitHub nemá, a v části z GitHubu prostě nefiguruje. Nic se
+  // tím nikam neodesílá: appka soubor /tym.json jenom čte, tok je
+  // jednosměrný dovnitř.
+  //
+  // Klíč pole je gh:id, stejnou cestou jako cenik:Typ. Kvůli třem
+  // řádkům nemá smysl mít druhý obsluhovač, který se za půl roku
+  // rozejde s prvním.
+  // ============================================================
+
+  var GH = 'gh:';
+
   /** Lidé v přístroji. Páčka na řádek, jako u modulů, ale vzájemně
       výlučné: u přístroje sedí právě jeden člověk. Přehodit se dá jen
       páčka, která je dole, zhasnout tu svítící nejde, protože přístroj
@@ -559,17 +582,67 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       Řádek nese zobrazované jméno, páčka vnitřní id. Kdyby se
       přejmenováním člověka měnilo i to, co stojí v datech, zůstal by
       v poli kdo viset mrtvý řetězec, přesně jako u vypnutých modulů
-      v nastaveni.vypnute. */
+      v nastaveni.vypnute.
+
+      Zapsané jméno na GitHubu ve značkách schválně nestojí, i když ho
+      řádek nese. Složení se přepisuje jen při změně kódu, takže by se
+      pole přepsalo pod rukou pokaždé, když se v přístroji hne cokoli
+      jiného. Hodnotu tam dosadí kresliLidi() přes doPole(). */
   function radkyLidi() {
     var kdo = D.ja();
     return D.lide().map(function (c) {
       var on = c.id === kdo;
-      return '<div class="row packa"><span class="k">' + esc(c.jm) + '</span>' +
+      var jm = c.jm || String(c.id);
+      return '<div class="row packa"><span class="k">' + esc(jm) + '</span>' +
+        '<span class="v"><input class="psaci hodnota" type="text"' +
+        ' data-pole="' + esc(GH + c.id) + '" maxlength="39"' +
+        ' autocomplete="off" autocapitalize="off" spellcheck="false"' +
+        ' placeholder="GitHub"' +
+        ' aria-label="Jméno na GitHubu, ' + esc(jm) + '"></span>' +
         '<button class="lever' + (on ? ' on' : '') + '" role="switch"' +
         ' aria-checked="' + (on ? 'true' : 'false') + '"' +
         ' data-akce="ja" data-kdo="' + esc(c.id) + '"' +
-        ' aria-label="U přístroje ' + esc(c.jm) + '"></button></div>';
+        ' aria-label="U přístroje ' + esc(jm) + '"></button></div>';
     }).join('');
+  }
+
+  /** Zápis jména na GitHubu. Co GitHub jako jméno nedovolí, ostrouhá
+      data.js, a do pole se hned vrátí přesně to, co se uložilo: dvě
+      různá jména, jedno na displeji a druhé v datech, by znamenala, že
+      přístroj ukazuje něco jiného, než čím počítá.
+
+      Vymazané pole se ukládá taky. Je to odpověď "tenhle člověk GitHub
+      nemá", ne nevyplněný formulář, a musí jít vzít zpátky. */
+  function ulozGh(el, pole, id) {
+    var zadane = String(pole.value).trim();
+    var c = D.nastavGh(id, zadane);
+    if (!c) {
+      // Dvě příčiny a poznají se z dat: buď ten člověk ze seznamu
+      // zmizel, nebo jméno už patří někomu jinému. Druhá se musí říct
+      // nahlas, protože z prázdného pole by nebylo poznat, co se stalo.
+      odmitni(el, pole);
+      if (D.clovek(id)) rekni('Tohle jméno na GitHubu už někdo má');
+      return;
+    }
+    pole.value = c.gh || '';
+    Z.cvak('tik');
+    // Sesazení s GitHubem se projeví na Boardu a v Reportu, tedy jinde,
+    // než kde se zapsalo. Bez překreslení by se změna ukázala až po
+    // příštím otevření appky.
+    projev();
+    if (c.gh !== zadane) rekni(c.gh ? 'Zapsáno jako ' + c.gh : 'Bez GitHubu');
+  }
+
+  /** Lidé na displej. Popisek zavřené zásuvky nese to, kdo u přístroje
+      sedí, protože kvůli téhle jedné odpovědi by se jinak muselo
+      otevírat. Jméno na GitHubu tam nepatří: je to údaj, který se
+      nastaví jednou a pak se na něj nekouká. */
+  function kresliLidi(el) {
+    pis(el, 'lidePopis', 'Lidé, u přístroje ' + D.jmenoCloveka(D.ja()));
+    slozeni(p(el, 'lide'), radkyLidi());
+    D.lide().forEach(function (c) {
+      if (c && c.id) doPole(el, GH + c.id, c.gh || '');
+    });
   }
 
   function prepniJa(id, prvek) {
@@ -691,11 +764,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // jen skin: je to jediná páčka, kterou je vidět na první pohled.
     pis(el, 'pristrojPopis', 'Přístroj, skin ' +
       (stavPacky('auto') ? 'podle systému' : (stavPacky('tma') ? 'tmavý' : 'světlý')));
-    // Zavřený šuplík lidí nese to jediné, co je uvnitř podstatné, tedy
-    // kdo u přístroje sedí. Jinak by se kvůli téhle jedné odpovědi
-    // muselo otevírat.
-    pis(el, 'lidePopis', 'Lidé, u přístroje ' + D.jmenoCloveka(D.ja()));
-    slozeni(p(el, 'lide'), radkyLidi());
+    kresliLidi(el);
 
     var zap = zapnuteModuly().length;
     pis(el, 'modulyPopis', 'Moduly a lišta, ' + zap + ' z ' + D.MODULY.length + ' zapnutých');

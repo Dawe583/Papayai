@@ -21,10 +21,13 @@ const DATA = path.join(__dirname, 'data');
 const VZOREK = path.join(__dirname, 'vzorek');
 
 /* Mezikrok a cíl. Návrh do repozitáře nepatří (viz tym/.gitignore), je to
-   jen předávka mezi dvěma pracemi, které si nesmí předat nic jiného. */
+   jen předávka mezi dvěma pracemi, které si nesmí předat nic jiného.
+   Repa je naopak konfigurace, ta v repozitáři být má: je to seznam
+   repozitářů, ze kterých se sbírá, a patří k němu historie změn. */
 const SOUBORY = {
   navrh: path.join(DATA, 'navrh.json'),
   cil: path.join(KOREN, 'tym.json'),
+  repa: path.join(__dirname, 'repa.txt'),
 };
 
 function nacti(soubor) {
@@ -59,6 +62,14 @@ function posun(datum, dnu) {
   return new Date(datum.getTime() + dnu * 86400000);
 }
 
+/** Den z času v milisekundách, počítaný v UTC. Je to schválně jiná funkce
+    než den(): ta bere místní části data a hodí se na dnešek, kdežto tahle
+    se používá tam, kde se s dny počítá (týdny, posuny), a tam by se místní
+    půlnoc při přechodu na letní čas jednou za rok posunula o den. */
+function denZUtc(ms) {
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
 /** Kolik dní je mezi dvěma dny zapsanými jako YYYY-MM-DD. Počítá se přes
     Date.UTC schválně: půlnoc v místním pásmu se v den přechodu na letní
     čas posune o hodinu a stáří pull requestu by pak jednou za rok skočilo
@@ -90,5 +101,5 @@ function konec(zprava) {
 
 module.exports = {
   KOREN, DATA, VZOREK, SOUBORY,
-  nacti, uloz, den, denZApi, posun, rozdilDnu, zDne, spi, konec,
+  nacti, uloz, den, denZApi, denZUtc, posun, rozdilDnu, zDne, spi, konec,
 };

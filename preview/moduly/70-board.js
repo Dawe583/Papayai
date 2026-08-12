@@ -270,6 +270,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Nic se odsud nikam neposílá a nic se neukládá. Text zvenku je cizí
   // text: app.js ho už umyl a ostrouhal, tady projde ještě přes esc(),
   // protože se skládá do značek.
+  //
+  // JEDNO PRAVIDLO NA CELÝ tym.json, TOTÉŽ, KTERÉ MÁ REPORT:
+  //
+  //   Řádek je účet z GitHubu, ne člověk. Účet se pojmenuje jménem
+  //   člověka, když se najde přes nepovinné pole gh v nastaveni.lide,
+  //   a jinak se ukáže pod svým holým přihlašovacím jménem. Nikdo
+  //   z toho souboru nevypadne jen proto, že se ho nepodařilo spárovat.
+  //
+  // Platí to proto, že je to táž zásada jako u jmenoCloveka() v data.js:
+  // neznámé id se ukáže tak, jak stojí v datech, protože mrtvý odkaz
+  // musí být vidět. Zamlčený účet by znamenal ztracenou práci, která se
+  // opravdu stala, a hlavně by z jednoho souboru vycházely dva různé
+  // týmy, tady jeden a v Reportu druhý. Spárovat účet se dnes navíc nedá
+  // odnikud z appky, viz poslední oddíl docs/15, takže by přísnější
+  // pravidlo umlčelo celou tuhle část obrazovky.
+  //
+  // Hodiny se tady nekreslí vůbec, takže se z účtu bez člověka nedá nic
+  // vyvodit ani omylem. V Reportu, kde hodiny vedle commitů stojí, je to
+  // ošetřené zvlášť: nula hodin u cizího účtu není zpráva o jeho práci,
+  // ale o tomhle přístroji.
   // ============================================================
 
   function tymZvenku() {

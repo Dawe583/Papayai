@@ -1386,6 +1386,11 @@ window.Etalon = window.Etalon || {};
   var TYM_STROP = 20;     // pull requestů a issues do seznamu
   var TYM_TEXT = 120;     // znaků, nadpis je řádek, ne článek
   var TYM_CISLO = 99999;  // strop na počty, pokažený běh venku nesmí psát miliony
+  // Okno, za které se venku počítaly commity, ve dnech. NENÍ to počet
+  // věcí, je to popis období, a tvar souboru (tym/schema.json) ho drží
+  // nejvýš na roce. Kdyby se sem pustil TYM_CISLO, napsala by obrazovka
+  // "commitů, 99999 dní", tedy období, které nikdo nikdy neměřil.
+  var TYM_DNU = 365;
 
   var tym = null;
   var tymBezi = false;
@@ -1397,6 +1402,19 @@ window.Etalon = window.Etalon || {};
     var n = Math.round(Number(x));
     if (!isFinite(n) || n <= 0) return 0;
     return Math.min(n, TYM_CISLO);
+  }
+
+  /** Délka okna, za které se venku počítaly commity. Mimo rozsah, který
+      dovolí tym/schema.json, se vrací nula, tedy "období se neví", a ne
+      useknutý strop: useknutím by z pokaženého běhu venku vznikl údaj
+      o období, které nikdo neměřil, a obrazovka by ho napsala k číslu
+      jako fakt. Nula je stav, se kterým Board i Report počítají, a
+      znamená, že se období commitů prostě nenapíše a nic se s ním
+      nesrovnává. */
+  function tymDnu(x) {
+    var n = Math.round(Number(x));
+    if (!isFinite(n) || n < 1 || n > TYM_DNU) return 0;
+    return n;
   }
 
   /** Přihlašovací jméno na GitHubu. Písmena, číslice a spojovník, nejvýš
@@ -1463,7 +1481,9 @@ window.Etalon = window.Etalon || {};
       return out;
     }
 
-    var ven = { kdy: vzniklo, dnu: tymCislo(d.dnu), lide: [], pr: [], issues: [] };
+    // Počty položek drží TYM_CISLO, ale okno commitů má vlastní strop:
+    // je to období, ne počet, viz tymDnu().
+    var ven = { kdy: vzniklo, dnu: tymDnu(d.dnu), lide: [], pr: [], issues: [] };
 
     var lide = Array.isArray(d.lide) ? d.lide : [];
     var videni = {};

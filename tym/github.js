@@ -17,7 +17,8 @@
        na server, který jsem si nevybral,
      token jde v hlavičce, nikdy v adrese, protože adresy končí v logu,
      odpověď má strop na velikost, dotazy mají strop na počet,
-     na 429 a na pětistovku se čeká a zkouší znovu, na čtyřstovku ne.
+     na 429 a na pětistovku se čeká a zkouší znovu, na čtyřstovku ne,
+     na 202 se čeká taky (statistika se teprve počítá) a 204 je prázdno.
 
    Dá se celý podstrčit, viz tym/nasucho.js: klient bere stahni() jako
    volbu, takže zkouška nasucho projede stejný kód bez sítě a bez tokenu. */
@@ -122,6 +123,23 @@ function klient(volby) {
         if (pokus === POKUSU) break;
         await spi(pauza * pokus);
         continue;
+      }
+      if (odpoved.status === 202) {
+        // Statistiku přispěvatelů si GitHub počítá až na první zeptání
+        // a do té doby odpovídá dvěstědvojkou s prázdným tělem. Není to
+        // chyba, je to "zeptej se za chvíli", takže se čeká jako u sazby.
+        // Když ani na poslední pokus nic, je to chyba pro volajícího:
+        // statistika je doplněk, ne povinný zdroj, a sber.js z toho
+        // udělá stav repozitáře, ne konec běhu.
+        posledni = 'HTTP 202, statistika se teprve počítá';
+        if (pokus === POKUSU) break;
+        await spi(pauza * pokus);
+        continue;
+      }
+      if (odpoved.status === 204) {
+        // Prázdný repozitář. Tělo žádné, takže parsovat není co, a null
+        // je poctivější odpověď než výjimka: prázdno je stav.
+        return null;
       }
       if (!odpoved.ok) {
         // Čtyřstovka je chyba na mé straně: špatné jméno repozitáře,
