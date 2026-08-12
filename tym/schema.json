@@ -1,0 +1,166 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "tym.json",
+  "description": "Tvar souboru, který práce Tým zapisuje do kořene repozitáře a appka jen čte. Kdo mění tenhle soubor, mění smlouvu se čtenářem v preview/app.js a s obrazovkami Board a Report. Vzory u řetězců nejsou úklid, ale zámek: každé pole je buď číslo, nebo řetězec, který se dá složit z čísla a ze jména repozitáře. Jediná výjimka je jméno větve. Cizí věta se proto do souboru nedostane ani tehdy, když se sber.js splete.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verze", "vzniklo", "dnu", "lide", "pr", "issues"],
+  "properties": {
+    "verze": {
+      "const": 1,
+      "description": "Zvedá se, až se změní tvar. Appka podle toho pozná soubor, kterému nerozumí, a chová se, jako by činnost z GitHubu nebyla. Kdo ji zvedne, musí sáhnout i do čtenáře v preview/app.js."
+    },
+    "vzniklo": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Den běhu, stejný tvar jako den() v preview/data.js. Appka soubor starší než týden zahodí, protože to není zásoba, ale důkaz, že se venku něco zaseklo."
+    },
+    "dnu": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 365,
+      "description": "Za kolik dní zpátky se počítaly commity. Obrazovka to píše k číslu, protože období reportu je jiné a tvrdit, že je stejné, by byla lež o cizí práci."
+    },
+    "lide": {
+      "type": "array",
+      "maxItems": 24,
+      "description": "Řádek na účet, ne na člověka: appka si účet spojí s člověkem přes nepovinné pole gh v nastaveni.lide. Kdo gh nemá, v téhle části nefiguruje. Strop je tentýž jako TYM_LIDI ve čtenáři.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["gh", "commitu", "pr", "issues", "vetev", "repo", "kdy"],
+        "properties": {
+          "gh": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{1,39}$",
+            "description": "Přihlašovací jméno na GitHubu, tedy přesně to, co GitHub jako jméno dovolí. Roboti se sem nedostanou: hranaté závorky v dependabot[bot] vzoru nevyhoví."
+          },
+          "commitu": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99999,
+            "description": "Kolik commitů za období. Strop je tentýž jako TYM_CISLO ve čtenáři: pokažený běh venku nesmí psát miliony."
+          },
+          "pr": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99999,
+            "description": "Kolik má právě teď otevřených pull requestů. Je to stav, ne období."
+          },
+          "issues": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99999,
+            "description": "Kolik otevřených issues má přiřazených."
+          },
+          "vetev": {
+            "type": "string",
+            "pattern": "^$|^[A-Za-z0-9._/-]{1,80}$",
+            "description": "Poslední větev, na kterou ten člověk sáhl, tedy odpověď na otázku, na čem dělá. Jediný cizí řetězec v celém souboru. Prázdno je platný stav a znamená, že se za období nic nenašlo."
+          },
+          "repo": {
+            "type": "string",
+            "pattern": "^$|^[A-Za-z0-9._-]{1,39}/[A-Za-z0-9._-]{1,100}$",
+            "description": "Repozitář poslední práce ve tvaru vlastník/jméno. Prázdno je platný stav."
+          },
+          "kdy": {
+            "type": "string",
+            "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Den poslední práce. Prázdno znamená, že za období nic nebylo, tedy že ten člověk je v seznamu jen kvůli otevřenému pull requestu nebo issue."
+          }
+        }
+      }
+    },
+    "pr": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "Otevřené pull requesty, od nejstaršího. Strop je tentýž jako TYM_STROP ve čtenáři.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "nadpis", "kdo", "revize", "dnu", "repo", "url"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,39}/[A-Za-z0-9._-]{1,100}#[0-9]{1,7}$",
+            "description": "Repozitář a číslo. Musí být stabilní mezi běhy, jinak by se týden starý pull request tvářil jako nový."
+          },
+          "nadpis": {
+            "type": "string",
+            "pattern": "^PR #[0-9]{1,7}$",
+            "description": "Skládá se z čísla, neopisuje se z GitHubu. Nadpis pull requestu píše člověk a je to cizí text, tedy vstupní brána pro pokyn, který v appce nemá co dělat. Tenhle vzor je ten zámek: cizí věta jím neprojde."
+          },
+          "kdo": {
+            "type": "string",
+            "pattern": "^$|^[A-Za-z0-9-]{1,39}$",
+            "description": "Kdo pull request otevřel. Prázdno znamená, že to byl robot nebo účet, který už neexistuje."
+          },
+          "revize": {
+            "type": "string",
+            "pattern": "^$|^[A-Za-z0-9-]{1,39}$",
+            "description": "Kdo má revidovat. Když je vyžádaných víc, je tu první podle abecedy, protože appka má na revizi jedno pole. Prázdno znamená, že revizi nikdo nemá."
+          },
+          "dnu": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99999,
+            "description": "Jak je starý, ve dnech."
+          },
+          "repo": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,39}/[A-Za-z0-9._-]{1,100}$",
+            "description": "Repozitář ve tvaru vlastník/jméno."
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://github\\.com/[A-Za-z0-9._-]{1,39}/[A-Za-z0-9._-]{1,100}/pull/[0-9]{1,7}$",
+            "description": "Odkaz se skládá z repozitáře a čísla, neopisuje se z API. Je to jediné místo souboru, na které se dá na obrazovce kliknout, takže musí vést tam, kam patří, a nikam jinam."
+          }
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "Otevřené issues, které někdo má, od nejstaršího. Bez přiřazení se do rozdělovníku nemají jak dostat, tak se ani nesbírají.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "nadpis", "kdo", "dnu", "repo", "url"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,39}/[A-Za-z0-9._-]{1,100}#[0-9]{1,7}$",
+            "description": "Repozitář a číslo, stejně jako u pull requestu."
+          },
+          "nadpis": {
+            "type": "string",
+            "pattern": "^Issue #[0-9]{1,7}$",
+            "description": "Skládá se z čísla. Text issue se nesbírá vůbec, viz hlavička tym/sber.js."
+          },
+          "kdo": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{1,39}$",
+            "description": "Komu je přiřazené. Když je přiřazených víc, je tu první podle abecedy."
+          },
+          "dnu": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99999,
+            "description": "Jak je staré, ve dnech."
+          },
+          "repo": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,39}/[A-Za-z0-9._-]{1,100}$",
+            "description": "Repozitář ve tvaru vlastník/jméno."
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://github\\.com/[A-Za-z0-9._-]{1,39}/[A-Za-z0-9._-]{1,100}/issues/[0-9]{1,7}$",
+            "description": "Odkaz se skládá z repozitáře a čísla, neopisuje se z API."
+          }
+        }
+      }
+    }
+  }
+}

@@ -280,6 +280,42 @@ window.Etalon = window.Etalon || {};
     return c ? c.jm : String(id);
   }
 
+  /** Člověk podle přihlašovacího jména na GitHubu. Pole gh je nepovinné,
+      viz docs/15-rozdelovnik-reporty-github.md: kdo ho nemá, v činnosti
+      z GitHubu prostě nefiguruje a tahle funkce vrátí nic.
+
+      Porovnává se malými písmeny, protože GitHub na velikosti jména
+      nezáleží a Dawe583 i dawe583 je tentýž člověk. */
+  function clovekPodleGh(gh) {
+    if (!gh) return null;
+    var hledane = String(gh).toLowerCase();
+    var out = null;
+    lide().forEach(function (c) {
+      if (c && c.gh && String(c.gh).toLowerCase() === hledane) out = c;
+    });
+    return out;
+  }
+
+  /** Zápis toho jména. Ostrouhá se na to, co GitHub jako jméno dovolí,
+      tedy písmena, číslice a spojovník, nejvýš 39 znaků. Prázdno je
+      platná hodnota a znamená "tenhle člověk GitHub nemá". */
+  function nastavGh(id, gh) {
+    if (!clovek(id)) return null;
+    var cisty = String(gh || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 39);
+    return zmen(function (d) {
+      // Seznam se doplní i tady, ze stejného důvodu jako v prepniJa:
+      // přístroj nemusel projít migrací a pořád se v něm dá nastavovat.
+      if (!Array.isArray(d.nastaveni.lide) || !d.nastaveni.lide.length) {
+        d.nastaveni.lide = vychoziLide();
+      }
+      var nalezeno = null;
+      d.nastaveni.lide.forEach(function (c) {
+        if (c && c.id === id) { c.gh = cisty; nalezeno = c; }
+      });
+      return nalezeno;
+    });
+  }
+
   /** Kdo sedí u přístroje. Uložená hodnota platí, jen když někomu ze
       seznamu opravdu patří, jinak se spadne na Davida: přístroj bez
       profilu je pořád přístroj, ve kterém leží Davidova data. */
@@ -634,6 +670,19 @@ window.Etalon = window.Etalon || {};
     // hned za sebou. Šipka do dvou směrů je rozcestí, ne graf.
     { jm: 'Scenarios', kam: 'scenarios',
       ico: '<path d="M12 20.5V9"/><path d="M12 9L6.5 3.5"/><path d="M12 9l5.5-5.5"/><circle cx="12" cy="20.5" r="1.4"/>' },
+    // Board a Report jsou tým, viz docs/15-rozdelovnik-reporty-github.md.
+    // Board je rozdělovník, tedy tabulka kdo co dělá, Report je souhrn
+    // za období. Nejsou to nové entity: obojí se počítá z toho, co už
+    // v přístroji leží, viz rozdelovnik() a report() níž.
+    //
+    // Stojí za prací a před rámem, tedy před Search, Data a Settings,
+    // protože je to práce, ne nastavení přístroje. Actions v nabídce
+    // schválně nejsou: úkony se otevírají tažením medailonu nahoru,
+    // rozcestník je na místa, ne na úkony.
+    { jm: 'Board', kam: 'board',
+      ico: '<path d="M3.5 6.5h17v13h-17z"/><path d="M3.5 10.5h17"/><path d="M9.5 10.5v9"/><path d="M15 10.5v9"/>' },
+    { jm: 'Report', kam: 'report',
+      ico: '<path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/>' },
     // Search a Data se do téhle chvíle daly otevřít jen gestem nebo
     // z Nastavení. Gesto se dá zapomenout, položka v nabídce ne.
     { jm: 'Search', kam: 'hledani',
@@ -2780,6 +2829,389 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // ROZDĚLOVNÍK A REPORT
+  //
+  // Návrh je v docs/15-rozdelovnik-reporty-github.md. Obojí je čtení
+  // nad tím, co v přístroji už leží. Rozdělovník nezakládá novou entitu:
+  // skládá se ze zakázek a nesplněných slibů, které majitele mají podle
+  // docs/14-tym.md. Report jen sečte, co se za období stalo.
+  //
+  // Jsou to čisté funkce nad db. Nic se neukládá, nikam se neklepe a nic
+  // se nekreslí, takže se dají zkoušet bez displeje a obrazovka si bere
+  // hotový výsledek.
+  //
+  // Činnost z GitHubu tady schválně není. Ta přichází zvenku ze souboru
+  // /tym.json a bydlí v app.js pod window.Etalon.zvenku.tym(). Ať je
+  // poznat, které číslo je z přístroje a které od někoho jiného, a ať
+  // se report spočítá i v letadle.
+  //
+  // Prázdná databáze je hlavní stav, ne výjimka: nad prázdnem vrací
+  // každá funkce prázdný výsledek se všemi klíči, nikdy null, nikdy NaN
+  // a nikdy nespadne.
+  // ============================================================
+
+  // Stav v průsečíku rozdělovníku. Tři, ne osm fází: sloupec je úzký
+  // a otázka nad tabulkou zní, jestli se na tom dělá, ne v jaké je to
+  // fázi. Pořadí je pořadí naléhavosti, tak se podle něj řadí i řádky.
+  var STAVY = ['hori', 'dela', 'ceka'];
+
+  function nazvyStavu() {
+    return { hori: 'hoří', dela: 'dělá se', ceka: 'čeká' };
+  }
+
+  // Od zálohy dál se na zakázce pracuje. Před ní se čeká na klienta,
+  // tedy na odpověď na poptávku, na hovor nebo na nabídku.
+  var FAZE_PRACE = FAZE.indexOf('záloha');
+
+  /** Stav zakázky v rozdělovníku. Termín přebíjí fázi: co má termín
+      dnes nebo v minulosti, hoří, ať je to rozdělané, nebo ne. */
+  function stavZakazky(z, dnesek) {
+    if (!z) return 'ceka';
+    var d = dnesek || den(dnes());
+    if (z.termin && z.termin <= d) return 'hori';
+    return z.faze >= FAZE_PRACE ? 'dela' : 'ceka';
+  }
+
+  /** Stav slibu. Slib se nedělá, slib se drží, takže má jen dva stavy:
+      buď je po termínu nebo na dnešek, nebo čeká. */
+  function stavSlibu(s, dnesek) {
+    if (!s) return 'ceka';
+    var d = dnesek || den(dnes());
+    return (s.termin && s.termin <= d) ? 'hori' : 'ceka';
+  }
+
+  /** Rozdělovník, tedy to, z čeho se skládá tabulka kdo co dělá.
+
+      Vrací tři pohledy na tutéž práci, ať si obrazovka vybere:
+        lide         sloupce tabulky, každý s prací po stavech
+        nepriradeno  sloupec pro práci bez majitele, vždycky, klidně prázdný
+        radky        řádky tabulky, jeden kus práce, seřazené podle naléhavosti
+
+      Práce je rozdělaná zakázka a nesplněný slib. Doplacené a péče
+      v rozdělovníku nejsou: na nich se nic nedělí, viz zive(). */
+  function rozdelovnik() {
+    var dnesek = den(dnes());
+
+    // Jméno na GitHubu jde do sloupce s sebou, aby si obrazovka mohla
+    // vedle rozdělené práce postavit činnost z window.Etalon.zvenku.tym()
+    // a nemusela kvůli tomu chodit do nastavení. Prázdné je běžný stav:
+    // pole gh je nepovinné.
+    function prihradka(id, jm, gh) {
+      return { id: id, jm: jm, gh: gh || '', hori: [], dela: [], ceka: [], kolik: 0 };
+    }
+
+    var sloupce = lide().map(function (c) { return prihradka(c.id, c.jm, c.gh); });
+    // Nepřiřazená práce je vlastní sloupec, ne chyba. Čerstvá zakázka
+    // ani zápis z Inboxu majitele mít nemusí a schovat je znamená, že je
+    // neuvidí nikdo. Sem spadne i práce člověka, který už v seznamu není:
+    // jeho jméno zůstane na řádku, aby byl mrtvý odkaz vidět.
+    var nikoho = prihradka('', 'Nepřiřazeno');
+
+    function kam(kdo) {
+      var out = null;
+      sloupce.forEach(function (s) { if (s.id === kdo) out = s; });
+      return out || nikoho;
+    }
+
+    function popis(kusy) {
+      return kusy.filter(function (x) { return !!x; }).join(', ');
+    }
+
+    var radky = [];
+
+    zive().forEach(function (z) {
+      radky.push({
+        id: z.id,
+        druh: 'zakazka',
+        cislo: z.cislo || '',
+        nazev: z.nazev || '',
+        popis: popis([jmenoKlienta(z.klient), FAZE[z.faze]]),
+        kdo: z.kdo || '',
+        jmeno: jmenoCloveka(z.kdo),
+        stav: stavZakazky(z, dnesek),
+        termin: z.termin || '',
+        kdy: zbyva(z.termin),
+        // Kam řádek vede. Obrazovka si to dá do data-go a data-id
+        // a nemusí vědět, ze které tabulky ten řádek pochází.
+        kam: 'zakazka',
+        arg: z.id
+      });
+    });
+
+    db.sliby.forEach(function (s) {
+      if (!s || s.splneno) return;
+      radky.push({
+        id: s.id,
+        druh: 'slib',
+        cislo: '',
+        nazev: s.text || '',
+        popis: popis([s.komu ? jmenoKlienta(s.komu) : '', zbyva(s.termin)]),
+        kdo: s.kdo || '',
+        jmeno: jmenoCloveka(s.kdo),
+        stav: stavSlibu(s, dnesek),
+        termin: s.termin || '',
+        kdy: zbyva(s.termin),
+        // Slib se otevírá v seznamu, detail nemá, tak se nepředává nic.
+        kam: 'sliby',
+        arg: ''
+      });
+    });
+
+    radky.sort(function (a, b) {
+      var s = STAVY.indexOf(a.stav) - STAVY.indexOf(b.stav);
+      if (s) return s;
+      // Práce bez termínu stojí za tou s termínem. Nedatované není
+      // naléhavější než datované, i když je ve stejném stavu.
+      if (!a.termin !== !b.termin) return a.termin ? -1 : 1;
+      if (a.termin !== b.termin) return a.termin < b.termin ? -1 : 1;
+      return a.nazev.localeCompare(b.nazev, 'cs');
+    });
+
+    // Přihrádky se plní až po seřazení, aby byl každý sloupec seřazený
+    // stejně jako celá tabulka a nemusel se řadit podruhé.
+    radky.forEach(function (r) {
+      var p = kam(r.kdo);
+      p[r.stav].push(r);
+      p.kolik++;
+    });
+
+    return {
+      lide: sloupce,
+      nepriradeno: nikoho,
+      radky: radky,
+      kolik: radky.length,
+      stavy: STAVY.slice(),
+      nazvyStavu: nazvyStavu(),
+      // Kdo sedí u přístroje. Na telefonu se ukazuje jeden sloupec
+      // a tohle je ten výchozí, viz docs/15.
+      ja: ja()
+    };
+  }
+
+  /** Od a do pro report. Tři možnosti, ne kalendář: kalendář znamená
+      dvě obrazovky a rozhodování, tohle je jedno ťuknutí.
+
+        tyden       minulý celý týden, pondělí až neděle
+        mesic       minulý celý kalendářní měsíc
+        odFaktury   ode dne poslední vystavené faktury po dnešek
+
+      Vrací dny jako YYYY-MM-DD, tedy tak, jak jsou zapsané v datech:
+      řetězce se dají porovnávat přímo a nehrozí u toho posun o pásmo.
+      Neznámé jméno období spadne na týden, protože obrazovka musí mít
+      co ukázat. */
+  function obdobi(jake) {
+    var d0 = dnes();
+
+    if (jake === 'mesic') {
+      var prvni = new Date(d0.getFullYear(), d0.getMonth() - 1, 1);
+      var posledni = new Date(d0.getFullYear(), d0.getMonth(), 0);
+      return { jake: 'mesic', nazev: 'Minulý měsíc',
+               od: den(prvni), do: den(posledni), faktura: '' };
+    }
+
+    if (jake === 'odFaktury') {
+      var faktura = '';
+      db.platby.forEach(function (p) {
+        if (p && p.vystaveno && p.vystaveno > faktura) faktura = p.vystaveno;
+      });
+      // Bez jediné faktury se počítá od založení přístroje. Tvrdit
+      // "od poslední faktury" tam, kde žádná není, by byla lež, tak se
+      // to i jinak jmenuje a den poslední faktury zůstane prázdný.
+      var dnesek = den(d0);
+      var od = faktura || db.zalozeno || dnesek;
+      if (od > dnesek) od = dnesek;
+      return { jake: 'odFaktury',
+               nazev: faktura ? 'Od poslední faktury' : 'Od začátku',
+               od: od, do: dnesek, faktura: faktura };
+    }
+
+    var po = posun(pondeli(d0), -7);
+    return { jake: 'tyden', nazev: 'Minulý týden',
+             od: den(po), do: den(posun(po, 6)), faktura: '' };
+  }
+
+  var DEN_OD = '0000-00-00';   // dřív než jakýkoli zapsaný den
+  var DEN_DO = '9999-99-99';   // později než jakýkoli zapsaný den
+
+  /** Patří ten záznam tomu člověku? Prázdné kdo znamená za všechny.
+
+      Záznam bez majitele se počítá tomu, kdo sedí u přístroje, stejně
+      jako v moje(). Jinak by v přístroji, který neprošel migrací, vyšel
+      report za mě prázdný, i když je v něm samá moje práce. */
+  function patri(z, kdo) {
+    if (!kdo) return true;
+    if (z && z.kdo) return z.kdo === kdo;
+    return kdo === ja();
+  }
+
+  /** Report za období a člověka: co se udělalo.
+
+      Prázdné kdo počítá za všechny. Dny jsou YYYY-MM-DD, prázdný od
+      znamená od začátku a prázdné do znamená doteď, takže se dá zeptat
+      i na všechno.
+
+      Sliby nenesou den splnění odjakživa, viz splnSlib(). Kde chybí,
+      řadí se slib podle termínu a řádek to přizná polem odhad, protože
+      termín a den splnění nejsou totéž.
+
+      Faktury a fáze majitele nemají, ten se čte ze zakázky: platba patří
+      zakázce, viz docs/14-tym.md. */
+  function report(od, do_, kdo) {
+    var zadaneOd = String(od || '');
+    var zadaneDo = String(do_ || '');
+    // Obrácené období se otočí. Z překlepu v pořadí polí nemá být
+    // prázdný report, ze kterého se nepozná, že je něco špatně.
+    if (zadaneOd && zadaneDo && zadaneOd > zadaneDo) {
+      var x = zadaneOd; zadaneOd = zadaneDo; zadaneDo = x;
+    }
+    // Chybějící hranice znamená bez hranice. Zarážky jsou dřív a později
+    // než jakýkoli zapsaný den, takže se porovnání nemusí větvit.
+    var o = zadaneOd || DEN_OD;
+    var d = zadaneDo || DEN_DO;
+    var kdoId = kdo ? String(kdo) : '';
+    var vDobe = function (den_) { return !!den_ && den_ >= o && den_ <= d; };
+
+    // Odpracované minuty podle zakázky.
+    var podle = {};
+    var zakazkyVen = [];
+    var minut = 0, minutPlacenych = 0, minutRezie = 0, zaznamu = 0;
+
+    db.zaznamy.forEach(function (c) {
+      if (!c || !vDobe(c.den) || !patri(c, kdoId)) return;
+      // Číslo z dat, ne z důvěry. Poškozený záznam by jinak protekl do
+      // součtu jako NaN a shodil by celý report.
+      var m = Number(c.minuty);
+      if (!isFinite(m) || m < 0) m = 0;
+      var id = c.zakazka || '';
+      if (!podle[id]) {
+        var z = id ? zakazka(id) : null;
+        podle[id] = {
+          id: id,
+          cislo: z ? (z.cislo || '') : '',
+          // Režie a hodiny bez zakázky mají vlastní řádek, ať se
+          // v součtu neztratí a ať je vidět, kolik jich je.
+          nazev: z ? (z.nazev || '') : 'Bez zakázky',
+          klient: z ? jmenoKlienta(z.klient) : '',
+          // Repozitář je u zakázky nepovinný, viz docs/15. Bez něj report
+          // ukáže hodiny, s ním se k nim dá přiložit i práce z GitHubu.
+          repo: (z && z.repo) ? String(z.repo) : '',
+          minut: 0, minutPlacenych: 0, zaznamu: 0
+        };
+        zakazkyVen.push(podle[id]);
+      }
+      var r = podle[id];
+      r.minut += m;
+      r.zaznamu++;
+      minut += m;
+      zaznamu++;
+      if (c.fakturovatelne !== false) { r.minutPlacenych += m; minutPlacenych += m; }
+      if (c.kategorie === 'režie') minutRezie += m;
+    });
+
+    zakazkyVen.sort(function (a, b) {
+      if (b.minut !== a.minut) return b.minut - a.minut;
+      return a.nazev.localeCompare(b.nazev, 'cs');
+    });
+
+    // Posuny fází, tedy co se pohnulo.
+    var faze = [];
+    db.zakazky.forEach(function (z) {
+      if (!z || !patri(z, kdoId)) return;
+      (z.historie || []).forEach(function (h, i) {
+        if (!h || !vDobe(h.kdy)) return;
+        faze.push({
+          id: z.id,
+          cislo: z.cislo || '',
+          nazev: z.nazev || '',
+          klient: jmenoKlienta(z.klient),
+          faze: FAZE[h.faze] || '',
+          kdy: h.kdy,
+          // První řádek historie není posun, je to založení zakázky.
+          zalozeno: i === 0
+        });
+      });
+    });
+    faze.sort(function (a, b) { return a.kdy < b.kdy ? -1 : (a.kdy > b.kdy ? 1 : 0); });
+
+    // Splněné sliby.
+    var sliby = [];
+    db.sliby.forEach(function (s) {
+      if (!s || !s.splneno || !patri(s, kdoId)) return;
+      var kdy = s.splnenoKdy || s.termin || '';
+      if (!vDobe(kdy)) return;
+      sliby.push({
+        id: s.id,
+        text: s.text || '',
+        komu: s.komu ? jmenoKlienta(s.komu) : '',
+        kdy: kdy,
+        // Den je jen termín, ne den splnění. Starý slib den splnění
+        // nemá a vymyslet si ho by byla lež o cizí práci.
+        odhad: !s.splnenoKdy
+      });
+    });
+    sliby.sort(function (a, b) { return a.kdy < b.kdy ? -1 : (a.kdy > b.kdy ? 1 : 0); });
+
+    // Vystavené faktury.
+    var faktury = [];
+    var fakturovano = 0;
+    db.platby.forEach(function (p) {
+      if (!p || !vDobe(p.vystaveno)) return;
+      var z = p.zakazka ? zakazka(p.zakazka) : null;
+      if (!patri(z, kdoId)) return;
+      var castka = Number(p.castka);
+      if (!isFinite(castka)) castka = 0;
+      fakturovano += castka;
+      faktury.push({
+        id: p.id,
+        cislo: p.cislo || '',
+        castka: castka,
+        druh: p.druh || '',
+        vystaveno: p.vystaveno,
+        splatnost: p.splatnost || '',
+        zaplaceno: p.zaplaceno || null,
+        zakazka: z ? z.id : '',
+        nazev: z ? (z.nazev || '') : '',
+        klient: z ? jmenoKlienta(z.klient) : ''
+      });
+    });
+    faktury.sort(function (a, b) {
+      return a.vystaveno < b.vystaveno ? -1 : (a.vystaveno > b.vystaveno ? 1 : 0);
+    });
+
+    // Délka období se počítá jen z opravdových dnů. Bez hranice se
+    // vrací nula, protože "od začátku do konce" žádný počet dní nemá
+    // a smyšlené číslo by se sečetlo do průměru na den.
+    var celyDen = /^\d{4}-\d{2}-\d{2}$/;
+    var dnu_ = (celyDen.test(zadaneOd) && celyDen.test(zadaneDo))
+      ? Math.round((zDne(zadaneDo) - zDne(zadaneOd)) / DEN) + 1 : 0;
+
+    return {
+      // Období se vrací tak, jak se počítalo, tedy i s otočením.
+      // Prázdno znamená bez hranice a obrazovka to má napsat.
+      od: zadaneOd,
+      do: zadaneDo,
+      dnu: dnu_,
+      kdo: kdoId,
+      jmeno: kdoId ? jmenoCloveka(kdoId) : '',
+      // Jméno na GitHubu, když ho ten člověk má. Podle něj se k reportu
+      // dají přiložit commity z window.Etalon.zvenku.tym().
+      gh: (kdoId && clovek(kdoId) && clovek(kdoId).gh) ? clovek(kdoId).gh : '',
+      minut: minut,
+      minutPlacenych: minutPlacenych,
+      minutRezie: minutRezie,
+      zaznamu: zaznamu,
+      zakazky: zakazkyVen,
+      faze: faze,
+      sliby: sliby,
+      faktury: faktury,
+      fakturovano: fakturovano,
+      // Za období se nestalo nic. Prázdný report je platný výsledek,
+      // ne chyba, a obrazovka na něj má mít vlastní větu.
+      prazdny: !minut && !faze.length && !sliby.length && !faktury.length
+    };
+  }
+
+  // ============================================================
   // ÚKONY. Všechno, co appka umí udělat s daty.
   // ============================================================
 
@@ -2915,9 +3347,18 @@ window.Etalon = window.Etalon || {};
     });
   }
 
+  /** Splnění se zapisuje i s dnem. Report se ptá, co se stalo za období,
+      a bez dne splnění by se splněný slib musel řadit podle termínu,
+      tedy podle dne, kdy se to slíbilo na, ne kdy se to udělalo.
+      Odškrtnutí zpátky den zase smaže, aby v datech nezůstalo tvrzení
+      o splnění, které už neplatí. */
   function splnSlib(id) {
     zmen(function (d) {
-      d.sliby.forEach(function (s) { if (s.id === id) s.splneno = !s.splneno; });
+      d.sliby.forEach(function (s) {
+        if (s.id !== id) return;
+        s.splneno = !s.splneno;
+        s.splnenoKdy = s.splneno ? den(dnes()) : '';
+      });
     });
   }
 
@@ -3025,6 +3466,14 @@ window.Etalon = window.Etalon || {};
     lide: lide, clovek: clovek, jmenoCloveka: jmenoCloveka, ja: ja,
     prepniJa: prepniJa, moje: moje, jsouCizi: jsouCizi, prirad: prirad,
     filtr: filtr, nastavFiltr: nastavFiltr, podleFiltru: podleFiltru,
+    clovekPodleGh: clovekPodleGh, nastavGh: nastavGh,
+
+    // Rozdělovník a report. Čisté funkce nad db, viz docs/15.
+    // Činnost z GitHubu k nim patří, ale nechodí odsud: ta je
+    // v window.Etalon.zvenku.tym() v app.js.
+    STAVY: STAVY, nazvyStavu: nazvyStavu,
+    rozdelovnik: rozdelovnik, stavZakazky: stavZakazky, stavSlibu: stavSlibu,
+    obdobi: obdobi, report: report,
 
     // Revize. Počítá se tady, obrazovka 80-revize.js jen kreslí.
     nalezy: nalezy, nalez: nalez, odlozNalez: odlozNalez,

@@ -63,6 +63,12 @@ OBRAZOVKY = [
     ("25-revize", "revize", "Audit"),
     ("26-radar", "radar", "Radar"),
     ("27-outreach", "outreach", "Outreach"),
+    # Tým, viz docs/15-rozdelovnik-reporty-github.md. Board a Report jsou
+    # moduly a stojí v nabídce, Actions ne: ty se otevírají tažením
+    # medailonu nahoru, protože rozcestník vede na místa, ne na úkony.
+    ("29-board", "board", "Board"),
+    ("30-report", "report", "Report"),
+    ("31-ukony", "ukony", "Actions"),
     ("22-data", "data", "Data a záloha"),
     ("13-nastaveni", "nastaveni", "Settings"),
 ]
@@ -88,6 +94,10 @@ SEKCE = [
     ("Obchod", "Etapa čtyři. Kdo to je, co jsem slíbil a která nabídka leží "
                "bez odpovědi.",
      ["17-klienti", "18-klient", "19-nabidky", "20-sliby", "26-radar", "27-outreach"]),
+    ("Tým", "Rozdělovník, kdo co dělá, report za období a úkony na jedno "
+            "ťuknutí. Tabulka i report se skládají z práce, která už "
+            "v přístroji leží, nová data pro ně nevznikají.",
+     ["29-board", "30-report", "31-ukony"]),
     ("Rám", "První spuštění, záloha dat a nastavení. Tohle není modul, "
             "je to rám kolem všeho ostatního.",
      ["21-uvod", "22-data", "13-nastaveni"]),
@@ -135,7 +145,10 @@ def slot(kam, jmeno, ikona, aktivni, prochozi):
 
 def dock(aktivni: str, prochozi: bool) -> str:
     kusy = [slot(k, j, i, aktivni, prochozi) for k, j, i in SLOTY]
-    medailon = ('<button%s class="medallion" aria-label="Hlavní nabídka">'
+    # Popisek nese i druhou tvář medailonu, tedy tažení nahoru na úkony.
+    # Musí být stejný jako ten, který si lišta překresluje v app.js.
+    medailon = ('<button%s class="medallion" '
+                'aria-label="Hlavní nabídka, šipkou nahoru úkony">'
                 '<i class="ring"></i><i class="face"><i class="logo"></i></i>'
                 '</button>' % (' data-medailon' if prochozi else ''))
     return ('<div class="dock"%s>\n'
@@ -176,28 +189,50 @@ def moduly_z_fragmentu() -> list:
         mrizka.group(1), flags=re.S)]
 
 
-def zkontroluj_nabidku() -> list:
+def zkontroluj_nabidku() -> tuple:
     """Nabídka se v appce kreslí z MODULY, v galerii ze statického opisu.
     Dva seznamy téhož se rozejdou vždycky, tak ať se to pozná při sestavení
-    a ne až na snímku, kde v nabídce chybí obrazovka, která tam patří."""
+    a ne až na snímku, kde v nabídce chybí obrazovka, která tam patří.
+
+    Rozejít se dají dvěma způsoby a každý znamená něco jiného:
+
+      * Ve fragmentu stojí modul, který v MODULY není, nebo mají společné
+        moduly jiné pořadí. To je vada. Galerie je referenční list a
+        ukazovala by nabídku, kterou appka nemá, tedy snímek, který lže.
+        Sestavení se zastaví.
+
+      * V MODULY je modul, který ve fragmentu ještě není. To není vada,
+        to je opis, který zaostal. Appka je v pořádku, protože si mřížku
+        kreslí z MODULY sama, jen galerie o modulu zatím neví. Sestavení
+        doběhne a vypíše, co komu do fragmentu dopsat.
+
+    Rozdíl je v tom, kdo tu opravu má udělat. Modul přibývá v data.js,
+    obrazovka nabídky patří někomu jinému, a zastavit kvůli tomu celé
+    sestavení znamená, že do sejití dvou lidí nad dvěma soubory nesestaví
+    nikdo nic.
+
+    Vrací (chyby, zaostává)."""
     data, frag = moduly_z_dat(), moduly_z_fragmentu()
     if not data:
-        return ["MODULY se v data.js nenašly, nabídka se nezkontrolovala"]
+        return (["MODULY se v data.js nenašly, nabídka se nezkontrolovala"], [])
     if not frag:
-        return ["mřížka .mods se v 02-nabidka.html nenašla"]
-    if data == frag:
-        return []
-    chyby = ["nabídka v galerii nesedí s Etalon.data.MODULY"]
-    for jm, kam in data:
-        if (jm, kam) not in frag:
-            chyby.append("  chybí ve fragmentu: %s (%s)" % (jm, kam))
-    for jm, kam in frag:
-        if (jm, kam) not in data:
-            chyby.append("  přebývá ve fragmentu: %s (%s)" % (jm, kam))
-    if len(chyby) == 1:
-        chyby.append("  stejné položky, jiné pořadí: %s vs %s"
-                     % ([j for j, _ in data], [j for j, _ in frag]))
-    return chyby
+        return (["mřížka .mods se v 02-nabidka.html nenašla"], [])
+
+    chyby = ["přebývá ve fragmentu: %s (%s)" % (jm, kam)
+             for jm, kam in frag if (jm, kam) not in data]
+
+    # Pořadí se porovnává jen na tom, co mají oba seznamy. Modul, který
+    # ve fragmentu ještě není, pořadí zbytku nemíchá.
+    spolecne_data = [m for m in data if m in frag]
+    spolecne_frag = [m for m in frag if m in data]
+    if spolecne_data != spolecne_frag:
+        chyby.append("stejné položky, jiné pořadí: %s vs %s"
+                     % ([j for j, _ in spolecne_data], [j for j, _ in spolecne_frag]))
+    if chyby:
+        chyby.insert(0, "nabídka v galerii nesedí s Etalon.data.MODULY")
+
+    zaostava = [m for m in data if m not in frag]
+    return (chyby, zaostava)
 
 
 def klice_databaze(soubor: str, funkce: str) -> tuple:
@@ -755,11 +790,16 @@ def main() -> int:
     if navic:
         print("fragmenty mimo pořadí: %s" % ", ".join(navic))
 
-    rozpor = zkontroluj_nabidku()
+    rozpor, zaostava = zkontroluj_nabidku()
     if rozpor:
-        print("POZOR, %s" % "\n".join(rozpor))
+        print("POZOR, %s" % "\n  ".join(rozpor))
         return 1
     print("moduly v nabídce: %d" % len(moduly_z_dat()))
+    if zaostava:
+        print("opis nabídky v 02-nabidka.html zaostává o: %s"
+              % ", ".join("%s (%s)" % (jm, kam) for jm, kam in zaostava))
+        print("  appka je v pořádku, mřížku si kreslí z MODULY. Doplnit "
+              "to patří k obrazovce nabídky, ne k datům.")
 
     zakazane = [chr(c) for c in (0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2015, 0x2212)]
     for jmeno, obsah in (("appka", app), ("galerie", galerie)):

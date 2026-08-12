@@ -1,0 +1,261 @@
+<!-- Report, tedy co kdo udělal za období. Návrh je
+     v docs/15-rozdelovnik-reporty-github.md, oddíl 2, datový model týmu
+     v docs/14-tym.md.
+
+     Obrazovka odpovídá na jedinou otázku: co se za období udělalo a dej
+     mi to ven. Nic se tady nepočítá, počítá to Etalon.data.report(od, do,
+     kdo) a období k tomu dá Etalon.data.obdobi(). Modul 75-report.js z
+     toho jen skládá text a kreslí.
+
+     Období jsou tři možnosti, ne kalendář: minulý týden, minulý měsíc,
+     od poslední faktury. Kalendář znamená dvě obrazovky a rozhodování,
+     tohle je jedno ťuknutí. Člověk jsou dvě: já a všichni.
+
+     Přepínače jsou rytina, ne tlačítka. Aktivní volba má plnou tuš a pod
+     sebou tečku, tedy stejné znamení jako zapnutý slot v liště. Kdyby to
+     byla tlačítka, měla by obrazovka vystouplých předmětů šest a rozpočet
+     plochy by se rozsypal. Ťuknutím se přepínají a tabulátorem se na ně
+     dá dojít, protože na PC se chodí klávesnicí.
+
+     Dvojice čísel nahoře je celý smysl obrazovky: hodiny z přístroje
+     vedle commitů z GitHubu. Hodina bez výstupu i commit bez hodiny jsou
+     obojí podezřelé, a poznat se to dá jen tak, že ta dvě čísla stojí
+     vedle sebe. Pod nimi to jedna rytá věta pojmenuje, když se rozejdou.
+
+     Commity jsou zvenku, z window.Etalon.zvenku.tym(), a jsou za jiné
+     období než hodiny: práce v Actions sbírá posledních třicet dní,
+     kdežto report je za týden nebo za měsíc. Proto to u čísla stojí
+     napsané. Tvrdit, že je to za totéž období, by byla lež o cizí práci.
+     Chybějící soubor není chyba, jen se ten sloupec nekreslí.
+
+     Výstup je TEXT, ne obrázek a ne PDF, protože text se dá opravit, než
+     se odešle. Stojí v pásu, který se roluje sám v sobě, takže se zbytek
+     přístroje nehýbe, a do schránky jde přesně to, co je vidět. Appka ho
+     nikdy neodesílá sama, zámek ze sablony.js platí dál.
+
+     Prázdný stav je hlavní stav. Za období, ve kterém se nic nestalo,
+     obrazovka řekne, že se nic nestalo, a neukáže tabulku nul. Přepínač
+     období přitom zůstává, protože další krok je podívat se jinam.
+
+     Text ve fragmentu je návrhová pravda, tedy jak report vypadá nad
+     ukázkovou databází. V appce ho přepíše modul. -->
+<style>
+  .s-report [hidden] { display: none !important; }
+
+  /* Tělo reportu je sloupec, který si bere zbytek plochy. Bez toho by se
+     pružnost pásu s textem zastavila na téhle obálce a text by vytekl na
+     lištu. Spodní mezera drží vzduch nad lištou: sloupec sahá až na dno
+     plochy, takže si ho musí odsadit sám. */
+  .s-report .telo {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 26px;
+  }
+
+  /* Přepínač období a člověka. Rytina do desky, ne řada tlačítek.
+     Aktivní volba má plnou tuš a pod sebou tečku, stejně jako zapnutý
+     slot v liště: jedno znamení pro jednu věc v celé appce. */
+  .s-report .prep {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .s-report .prep span {
+    position: relative;
+    /* Odsazení dělá z desetibodového popisku cíl pro palec. Bez něj je to
+       pruh o výšce písmene a trefit se dá jen nehtem. */
+    padding: 7px 2px 10px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+  .s-report .prep span.on { color: var(--ink); }
+  .s-report .prep span.on::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    /* Tečka drží u svého popisku, ne uprostřed mezery pod řadou. Kdyby
+       spadla níž, četla by se jako odrážka řádku pod ní. */
+    bottom: 6px;
+    width: 3px;
+    height: 3px;
+    margin-left: -1.5px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  /* Druhá řada stojí těsně pod první. Jsou to dvě otázky k jedné věci,
+     ne dva oddíly, tak mezi nimi nemá být mezera navíc. */
+  .s-report .prep + .prep { margin-top: -6px; }
+
+  /* Dvojice čísel. Hodiny z přístroje a commity z GitHubu vedle sebe,
+     protože jedině tak je vidět, že se rozešly. Sloupce si dělí plochu
+     napůl, aby delší popisek neodstrčil to druhé číslo z displeje. */
+  .s-report .dvojice { display: flex; gap: 20px; }
+  .s-report .dvojice > div { flex: 1 1 0; min-width: 0; }
+  .s-report .dvojice .num { line-height: 1; }
+  .s-report .dvojice .sub {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--ink-3);
+    overflow-wrap: anywhere;
+  }
+
+  /* Rytá věta o rozejití hodin a commitů. Je to věta, ne štítek, tak
+     nemá verzálky ani prostrkání, jen rytinu do desky. */
+  .s-report .pod {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+
+  /* Pás s textem. Roluje se sám v sobě, aby se kvůli délce reportu
+     nehýbal zbytek přístroje: přepínače nahoře a Zkopírovat dole musí
+     zůstat na svém místě, jinak palec pokaždé hledá znovu. Lišta
+     prohlížeče je pryč, protože do panelu přístroje nepatří, a že text
+     pokračuje, se pozná useknutým řádkem u spodní linky. */
+  .s-report .pas {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .s-report .pas::-webkit-scrollbar { display: none; }
+
+  /* Samotný report. Odřádkování se musí zachovat, jinak se ze souhrnu
+     stane jeden odstavec. Písmo je o kousek menší než běžný text appky:
+     je to koncept ke zkopírování, ne obsah k dlouhému čtení, a každý
+     ušetřený řádek je jeden řádek navíc vidět. */
+  .s-report .pas .text {
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* Prázdno je taky konec plochy, tak si vzduch nad lištou drží samo. */
+  .s-report .prazdno { margin-bottom: 26px; }
+</style>
+<div class="phone">
+  <div class="screen s-report">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <span class="lbl">Report</span>
+        <span class="lbl" data-p="nazev">Minulý týden</span>
+      </div>
+
+      <div class="prep mt1" data-rada="obdobi">
+        <span data-akce="obdobi" data-id="tyden" role="button" tabindex="0"
+              aria-pressed="true" class="on">Týden</span>
+        <span data-akce="obdobi" data-id="mesic" role="button" tabindex="0"
+              aria-pressed="false">Měsíc</span>
+        <span data-akce="obdobi" data-id="odFaktury" role="button" tabindex="0"
+              aria-pressed="false">Od faktury</span>
+      </div>
+
+      <!-- V galerii stojí obrazovka na Všech, i když výchozí v appce je Já.
+           Dvojice hodin a commitů je celý smysl téhle obrazovky a na jednom
+           člověku není poznat, že se dvě čísla můžou rozejít. -->
+      <div class="prep" data-rada="kdo">
+        <span data-akce="kdo" data-id="ja" role="button" tabindex="0"
+              aria-pressed="false">Já</span>
+        <span data-akce="kdo" data-id="vsichni" role="button" tabindex="0"
+              aria-pressed="true" class="on">Všichni</span>
+      </div>
+
+      <div class="telo" data-p="telo">
+
+        <div class="rule bleed mt1"></div>
+
+        <div class="dvojice mt3">
+          <div>
+            <div class="num" data-p="hodiny">12,5</div>
+            <div class="sub" data-p="hodinyPod">hodin, 3 zakázky</div>
+          </div>
+          <div data-p="git">
+            <div class="num" data-p="commity">27</div>
+            <div class="sub" data-p="commityPod">commitů, 30 dní</div>
+          </div>
+        </div>
+
+        <!-- Věta, kvůli které ta dvě čísla stojí vedle sebe. Kreslí se jen
+             tehdy, když se hodiny a commity opravdu rozešly: věta, která
+             pokaždé říká, že je všechno v pořádku, se přestane číst.
+
+             Který den a který člověk, tady schválně NENÍ. Stojí to na
+             prvních dvou řádcích textu hned pod linkou, a napsat totéž
+             dvakrát pod sebou je horší než to nenapsat vůbec. Text to
+             nést musí, protože se posílá sám a v mailu už žádná obrazovka
+             kolem něj nebude. -->
+        <div class="pod mt2" data-p="podezrele">Commity bez hodin: Max.</div>
+
+        <div class="rule bleed mt2"></div>
+
+        <div class="pas mt2">
+          <div class="text" data-p="text">Report, minulý týden
+3. až 9. srpna 2026, všichni
+
+HODINY
+Celkem 12,5 h, z toho 10,5 h k fakturaci, režie 2,0 h.
+  023 Akviziční pipeline (Galochrom), 6,0 h
+  024 AI akvizice (MedicalStore), 3,0 h
+  025 Web (Ippa Caffe), 1,5 h
+  Bez zakázky, 2,0 h
+
+HODINY ZA OBDOBÍ PROTI COMMITŮM ZA 30 DNÍ
+  Max, bez hodin a 9 commitů
+  David, 12,5 h a 18 commitů
+  Otevřené pull requesty: David 2.
+  Snímek z GitHubu z 11. srpna 2026.
+
+POSUNY FÁZÍ
+  5. 8. 024 AI akvizice (MedicalStore), nabídka
+  7. 8. 026 Poptávka (Ergosenc), založeno
+
+SPLNĚNÉ SLIBY
+  9. 8. Poslat rozpis hodin za červenec, Autoservis Topinka
+
+VYSTAVENÉ FAKTURY
+  6. 8. 2026/014, 43 000 Kč, záloha, 023 Akviziční pipeline (Galochrom)
+  Celkem 43 000 Kč.</div>
+        </div>
+
+        <div class="konec">
+          <div class="rule bleed"></div>
+          <div class="center mt2">
+            <button class="pill solid" data-akce="kopiruj">Zkopírovat</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Za období, ve kterém se nic nestalo. Není to chyba a nejsou to
+           nuly v tabulce: je to věta, která říká, co se dá udělat dál. -->
+      <div class="prazdno" data-p="prazdno" hidden>
+        <b>Nic se nestalo</b>
+        <span data-p="prazdnoVeta">Za minulý týden není v přístroji zapsaná
+        ani hodina, žádný posun fáze, splněný slib ani vystavená faktura.
+        Zkus delší období, nebo zapiš hodiny v Timesheetu.</span>
+      </div>
+
+    </div>
+
+    <div class="dock"></div>
+
+  </div>
+</div>

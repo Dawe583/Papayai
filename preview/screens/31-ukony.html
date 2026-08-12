@@ -1,0 +1,159 @@
+<!-- Actions, česky úkony. Šest věcí, které se dělají denně, každá na jedno
+     ťuknutí. Návrh je v docs/15-rozdelovnik-reporty-github.md, oddíl 4,
+     obsah sem píše preview/moduly/78-ukony.js.
+
+     ŠEST, NE ŠESTNÁCT. Seznam úkonů, který se musí louskat, není zkratka.
+     Rozcestník pod medailonem vede na šestnáct MÍST, tahle deska nese to
+     druhé, tedy co se dá UDĚLAT. Proto tu není nic, co se dělá jednou za
+     čtvrt roku, a proto jsou úkony pořád stejné a pořád ve stejném pořadí:
+     zkratka je k něčemu jen tehdy, když si na ni ruka zvykne.
+
+     Šestice je proti návrhu o jeden řádek jinde. Místo "přiřadit práci"
+     tu stojí "zařadit Inbox". Přiřazení potřebuje dvě rozhodnutí, co a
+     komu, takže z něj jedno ťuknutí neudělá nikdo, a v přístroji, kde má
+     každý svoje data, se tím u druhého člověka stejně nic nepohne, viz
+     docs/14-tym.md. Rozdělovník na to má celou obrazovku a stojí v
+     nabídce. Inbox se naproti tomu vysypává každý den a je to jedno
+     ťuknutí bez jediné otázky.
+
+     JEDNO ŤUKNUTÍ SE MYSLÍ VÁŽNĚ. Úkon nesmí být cesta na obrazovku, kde
+     se teprve něco vyplňuje. Kde se to bez psaní neobejde, tedy u hodin,
+     u zápisu a u nové zakázky, otevře úkon rovnou pole s kurzorem v něm.
+     Zbytek se udělá celý: Inbox se zařadí na místě, podklad k faktuře i
+     report se otevřou hotové.
+
+     ÚKON, KTERÝ NEJDE UDĚLAT, SE NENABÍZÍ. Report bez dat a faktura bez
+     hotové práce se ztlumí na tón potlačeného textu a místo údaje řeknou
+     důvod. Neztrácejí se: řádek, který jednou zmizí, se příště hledá.
+     Ztlumení dělá barva, ne průhlednost. Průhledností by ink-3 spadl pod
+     4,5:1, což měří check.js.
+
+     ŠUPLÍK. Deska se otevírá tažením medailonu nahoru a zavírá tažením
+     dolů, takže přijde zdola a zmizí dolů. Obojí umí rám sám: příchod
+     karty jde zespodu a návrat ji posílá zpátky dolů, viz prichod a
+     odchod-zpet v pohyb.css. Úkony, které vedou na jinou obrazovku, si
+     proto v modulu říkají o návrat, ne o cestu dál, jinak by šuplík
+     odjel nahoru a zůstal viset v historii.
+
+     ŘÁDKY JSOU PŘÍMO NA PLOŠE, ne v obálce. Nájezd rozdává pořadí dětem
+     plochy, takže se takhle šest úkonů sesype po sobě jako papíry na
+     vytažený tácek, a nemusí se na to psát ani řádek CSS navíc.
+
+     PRÁZDNÝ STAV JE HLAVNÍ STAV. V čerstvě nainstalovaném přístroji jdou
+     tři úkony ze šesti udělat hned, protože hodiny se dají zapsat na
+     režii, zápis nepotřebuje nic a zakázka se právě zakládá. Zbylé tři
+     stojí ztlumené a říkají, co jim chybí.
+
+     Údaje pod názvy jsou návrhová pravda nad ukázkovou databází, tedy co
+     na téhle desce stojí ve středu 12. srpna 2026. V appce je přepíše
+     modul, ve dvou řádcích, které se nikdy nemění, stojí text natvrdo. -->
+<style>
+  /* Řádek úkonu. Užší než obecná položka seznamu: šest úkonů, popisek
+     a vzduch nad lištou se musí vejít do plochy galerie, tedy do 507
+     bodů, a to na jeden zátah bez rolování. Změřeno, ne odhadnuto.
+
+     Sahá se jen na výšku, ne na zkratku padding. Řádek, který někam
+     vede, má v appce zápornou mezeru po stranách a vyrovnané odsazení,
+     aby ztmavnutí pod prstem přeteklo přes text (app.css). Zkratka by
+     to odsazení srazila na nulu a text by přelezl přes okraj plochy,
+     kde ho ustřihne rolování. */
+  .s-ukony .item { padding-top: 11px; padding-bottom: 11px; }
+
+  /* Název úkonu. Vlastní řádek s vlastním řádkováním: jako řádka v textu
+     by si nesl výšku po rodiči, tedy o pět bodů víc, a šestkrát pět bodů
+     je řádek navíc, který se do plochy galerie nevejde. Je to jméno
+     úkonu na jednu řádku, ne odstavec. */
+  .s-ukony .item .txt { display: block; line-height: 1.3; }
+
+  /* Co ten jeden ťuk udělá, nebo proč nejde udělat. Dlouhé jméno klienta
+     se radši zalomí, než aby se useklo: v appce se plocha roluje, v
+     galerii je text krátký. */
+  .s-ukony .item .sub {
+    margin-top: 3px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  /* Úkon, který teď nejde udělat. Ztlumí se název na tón potlačeného
+     textu, doplněk už ho má, a důvod stojí místo údaje. Stejný postup
+     jako u vzdáleného termínu v Deadlines. */
+  .s-ukony .item.nelze .txt { color: var(--ink-3); }
+</style>
+<div class="phone">
+  <div class="screen s-ukony">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <span class="lbl mt3">Úkony</span>
+      <div class="rule bleed mt2"></div>
+
+      <!-- Nejčastější nahoře. Hodiny a zápis se dělají několikrát denně,
+           Inbox jednou denně, podklad a report jednou za týden, zakázka
+           jednou za čas. -->
+      <div class="item" data-akce="ukon" data-ukon="hodiny">
+        <div>
+          <span class="txt">Zapsat hodiny</span>
+          <div class="sub" data-p="kam">Dnes na 023 Galochrom</div>
+        </div>
+      </div>
+
+      <!-- Hlas má medailon pod prstem, tenhle řádek je ta druhá cesta,
+           tedy psaní. Proto v doplňku stojí rukou, ať se nezdá, že jsou
+           to dvě jména pro totéž. -->
+      <div class="item" data-akce="ukon" data-ukon="zapis">
+        <div>
+          <span class="txt">Nový zápis</span>
+          <div class="sub">Rukou do Inboxu</div>
+        </div>
+      </div>
+
+      <div class="item" data-akce="ukon" data-ukon="zaradit">
+        <div>
+          <span class="txt">Zařadit Inbox</span>
+          <div class="sub" data-p="hromadka">3 zápisy podle návrhu</div>
+        </div>
+      </div>
+
+      <!-- Nabízí se to, co jde vystavit, ne to, kde je nejvíc peněz.
+           Nad ukázkou proto v řádku stojí hodinovka za 7 200 Kč, a ne
+           rozdělaná zakázka za 43 000: pevná cena se fakturuje až po
+           předání a podklad, ze kterého by vypadla nula, není podklad. -->
+      <div class="item" data-akce="ukon" data-ukon="faktura">
+        <div>
+          <span class="txt">Podklad k faktuře</span>
+          <div class="sub" data-p="podklad">020 Autoservis Topinka, 7 200 Kč</div>
+        </div>
+      </div>
+
+      <div class="item" data-akce="ukon" data-ukon="report">
+        <div>
+          <span class="txt">Report za týden</span>
+          <div class="sub" data-p="obdobi">3. až 9. srpna</div>
+        </div>
+      </div>
+
+      <div class="item" data-akce="ukon" data-ukon="zakazka">
+        <div>
+          <span class="txt">Nová zakázka</span>
+          <div class="sub">Kurzor rovnou v klientovi</div>
+        </div>
+      </div>
+
+      <!-- Jediná cesta ven, tak musí být napsaná. Gesto se nedá nahmatat
+           ani přečíst z desky a nabídka o úkonech neví, protože vede na
+           místa. Popisek stojí hned pod posledním úkonem a zbytek plochy
+           zůstane prázdný: přišpendlit ho ke spodní hraně by mu vzalo
+           vzduch nad lištou, který se v téhle appce měří. -->
+      <span class="lbl mt3">Tažením medailonu dolů zpátky</span>
+
+    </div>
+
+    <div class="dock"></div>
+
+  </div>
+</div>

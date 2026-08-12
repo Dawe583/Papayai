@@ -74,8 +74,37 @@
      nejde: mřížka stojí v ploše na středu, takže se ušetřená výška
      rozdělí nad ni a pod ni. Jde o to, že šestnáct značek stojí ve
      čtyřech řadách po čtyřech a žádná nezbyde. */
+  /* Na skutečném telefonu tři sloupce, ne dva.
+
+     S osmnácti moduly dva sloupce nestačí: je z toho devět řad a ty se
+     nevejdou na iPhone SE (přetéká o 13 bodů) ani do rámečku galerie
+     (o 48). Tři sloupce dělají z osmnácti přesně šest řad bez zbytku.
+
+     Mez je 360 bodů šířky a je změřená, ne odhadnutá. Plocha je šířka
+     displeje bez 56 bodů okrajů, mezi sloupci je krok --s2, tedy 16:
+       302 (rámeček galerie)  (246 - 32) / 3 = 71 bodů, POD MEZÍ
+       360                    (304 - 32) / 3 = 91 bodů
+       375 (iPhone SE)        (319 - 32) / 3 = 96 bodů
+       390                    (334 - 32) / 3 = 101 bodů
+     Nejširší popisek je PROPOSALS a měří 77 bodů. Od 360 bodů výš tedy
+     zbývá aspoň 14 bodů rezervy, pod tím by se sousední popisky dotkly,
+     a proto tam zůstávají dva sloupce, i za cenu rolování.
+
+     Rámeček galerie měří 302 bodů, což není žádný iPhone: nejužší, který
+     iOS ještě obsluhuje, má 375. Nabídka se proto v galerii roluje a je
+     to přiznané ve VYJIMKY v check.js. */
+  @media (min-width: 360px) {
+    .app .s-nabidka .mods {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--s2);
+    }
+  }
+
   @media (min-width: 900px) {
-    .app .s-nabidka .mods { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .app .s-nabidka .mods {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: var(--s5);
+    }
   }
   /* Značka v nabídce se chová stejně jako slot v liště: je to rytina do desky,
      ne předmět, takže se pod prstem zatlačí o bod a jen naznačí zesvětlání. */
@@ -271,6 +300,20 @@
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 20.5V9"/><path d="M12 9L6.5 3.5"/><path d="M12 9l5.5-5.5"/><circle cx="12" cy="20.5" r="1.4"/></svg>
           </span>
           <span class="lbl">Scenarios</span>
+        </button>
+
+        <button class="mod" data-go="board">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 6.5h17v13h-17z"/><path d="M3.5 10.5h17"/><path d="M9.5 10.5v9"/><path d="M15 10.5v9"/></svg>
+          </span>
+          <span class="lbl">Board</span>
+        </button>
+
+        <button class="mod" data-go="report">
+          <span class="ico">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg>
+          </span>
+          <span class="lbl">Report</span>
         </button>
 
         <button class="mod" data-go="hledani">

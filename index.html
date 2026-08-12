@@ -2653,8 +2653,37 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
      nejde: mřížka stojí v ploše na středu, takže se ušetřená výška
      rozdělí nad ni a pod ni. Jde o to, že šestnáct značek stojí ve
      čtyřech řadách po čtyřech a žádná nezbyde. */
+  /* Na skutečném telefonu tři sloupce, ne dva.
+
+     S osmnácti moduly dva sloupce nestačí: je z toho devět řad a ty se
+     nevejdou na iPhone SE (přetéká o 13 bodů) ani do rámečku galerie
+     (o 48). Tři sloupce dělají z osmnácti přesně šest řad bez zbytku.
+
+     Mez je 360 bodů šířky a je změřená, ne odhadnutá. Plocha je šířka
+     displeje bez 56 bodů okrajů, mezi sloupci je krok --s2, tedy 16:
+       302 (rámeček galerie)  (246 - 32) / 3 = 71 bodů, POD MEZÍ
+       360                    (304 - 32) / 3 = 91 bodů
+       375 (iPhone SE)        (319 - 32) / 3 = 96 bodů
+       390                    (334 - 32) / 3 = 101 bodů
+     Nejširší popisek je PROPOSALS a měří 77 bodů. Od 360 bodů výš tedy
+     zbývá aspoň 14 bodů rezervy, pod tím by se sousední popisky dotkly,
+     a proto tam zůstávají dva sloupce, i za cenu rolování.
+
+     Rámeček galerie měří 302 bodů, což není žádný iPhone: nejužší, který
+     iOS ještě obsluhuje, má 375. Nabídka se proto v galerii roluje a je
+     to přiznané ve VYJIMKY v check.js. */
+  @media (min-width: 360px) {
+    .app .s-nabidka .mods {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--s2);
+    }
+  }
+
   @media (min-width: 900px) {
-    .app .s-nabidka .mods { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .app .s-nabidka .mods {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: var(--s5);
+    }
   }
   /* Značka v nabídce se chová stejně jako slot v liště: je to rytina do desky,
      ne předmět, takže se pod prstem zatlačí o bod a jen naznačí zesvětlání. */
@@ -4144,6 +4173,308 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   .s-outreach .item .txt,
   .s-outreach .item .sub { overflow-wrap: anywhere; }
   .s-outreach .item .txt { line-height: 1.3; }
+/* Přepínač člověka. Rytina nad tabulkou, ne řada tlačítek: stav nese
+     kontrast tuše, stejně jako filtr Já a Všichni na Jobs a Promises.
+     Sedí pod popiskem v hlavičce, tedy ve volném místě vedle počtu, aby
+     tabulce neubral celý řádek. Odsazení dělá z jedenáctibodového
+     popisku cíl pro palec, aniž by řádek narostl, a záporný okraj to
+     zase sebere ploše.
+     Prázdný přepínač mizí docela. V prázdné appce není co přepínat
+     a přepínač nad nulou řádků je šum. */
+  .s-board .celo { min-width: 0; }
+  .s-board .prepinac {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 4px;
+  }
+  .s-board .prepinac:empty { display: none; }
+  .s-board .prepinac .kdo {
+    padding: 9px 4px;
+    margin: -9px -4px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 11px;
+    line-height: 1;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+    cursor: pointer;
+  }
+  .s-board .prepinac .kdo.on { color: var(--ink); }
+
+  /* Věta o tom, odkud se tabulka plní. Není to štítek, je to věta, tak
+     nemá verzálky ani prostrkání. Menší písmo než běžný text proto, že
+     se čte jednou a pak už jen leží. */
+  .s-board .zdroj { font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
+
+  /* MŘÍŽKA. Hlavička i řádek jsou tentýž rastr, aby popisek sloupce stál
+     přesně nad průsečíkem. Sloupce drží proměnná, takže se rozvržení
+     mění na jednom místě a řádky o něm nemusí vědět.
+
+     Na telefonu jsou tracky dva: jméno práce a jeden průsečík. Ostatní
+     průsečíky jsou display none, takže do rastru vůbec nevstupují. */
+  .s-board .mrizka { --mrizka: minmax(0, 1fr) minmax(77px, auto); }
+  .s-board .hlava,
+  .s-board .radek {
+    display: grid;
+    grid-template-columns: var(--mrizka);
+    column-gap: 14px;
+    align-items: start;
+  }
+  .s-board .hlava { padding: 11px 0 9px; }
+  .s-board .radek { padding: 13px 0; }
+  /* Vlasová linka mezi řádky, tedy druhá volba po vzduchu. Svislá linka
+     tu žádná není: sloupce dělí vzduch, ne mříž. */
+  .s-board .radek {
+    border-top: 1px solid var(--rule-d);
+    box-shadow: inset 0 1px 0 var(--rule-l);
+  }
+
+  /* Jméno práce. Je to cesta do detailu, tedy jediné místo, odkud se
+     zakázka otevře i klávesnicí, tak je to tlačítko, ne odstavec. */
+  .s-board .co {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+  }
+  .s-board .co .txt { display: block; overflow-wrap: anywhere; }
+  .s-board .co .sub {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--ink-3);
+    overflow-wrap: anywhere;
+  }
+
+  /* Průsečík. Stav nese slovo a kontrast tuše, ne barva: barva tu žádná
+     není. Prázdný průsečík drží tečku, aby bylo poznat, že se do něj dá
+     ťuknout, a aby měl řádek podle čeho oči vést. */
+  .s-board .bunka {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 12.5px;
+    line-height: 1.5;
+    text-align: right;
+    color: var(--ink-2);
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .s-board .bunka.hori { color: var(--ink); }
+  .s-board .bunka.dela { color: var(--ink-2); }
+  .s-board .bunka.ceka { color: var(--ink-3); }
+  /* Prázdno v průsečíku. Tečka nese jen to, že tu místo je, ne že se
+     v něm něco děje, takže je v nejsvětlejší tuši. Průhlednost by to
+     zesvětlila pod laťku kontrastu, tak tu žádná není: lehkost dělá
+     velikost znaku, ne vyblednutí. */
+  .s-board .bunka.nic { color: var(--ink-3); }
+  /* Popisek sloupce. Delší jméno se ostrouhá, aby sloupec nikdy nespadl
+     pod naměřených 77 bodů a popisky se nedotkly. Celé jméno drží
+     aria-label, který dopisuje modul. */
+  .s-board .hlava .lbl { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .s-board .hlava .lbl.prace { text-align: left; }
+
+  /* Telefon: jeden člověk naráz. Nevybrané průsečíky se nekreslí, takže
+     ani nepřekáží tabulátoru. */
+  .s-board .bunka:not(.on),
+  .s-board .hlava .lbl.kdo:not(.on) { display: none; }
+
+  /* Rytý řádek pod tabulkou, tedy co gesta dělají. Mizí s tabulkou. */
+  .s-board .napoveda:empty { display: none; }
+
+  /* PC, PŘÍSTROJ NA DESCE. Nad 900 body má plocha 620 bodů, takže se
+     celá tabulka vejde a přepínač je zbytečný. Práh i celý desktopový
+     rám sedí v preview/app.css, tohle je jen to, co si vynutila tabulka.
+
+     Podmínka body.app je nutná: galerie se skládá z týchž fragmentů a
+     prohlížeč ji kreslí v okně přes tisíc bodů, takže by si pravidlo pro
+     širokou plochu vzala i ona a rámečky telefonů by se rozpadly.
+
+     ODKUD SE VZALA ČÍSLA. Změřeno v sestavené appce, ne od oka:
+       plocha nad 900 body        620 bodů
+       vzduch k liště              16 bodů, takže tabulce zbyde 604
+       nejširší popisek v appce    77 bodů  (Proposals v nabídce, 77,4)
+       jméno práce, nejmíň        120 bodů
+       mezera mezi sloupci         14 bodů
+     Z toho plyne strop pěti sloupců: 120 + 5 * (77 + 14) = 575 <= 604.
+     Při čtyřech sloupcích, tedy třech lidech a nepřiřazeno, vyjde jméno
+     práce na 180 bodů a sloupec na 91, tedy o čtrnáct nad mezí.
+     Kdo má lidí víc, než se vejde, dostane i na desce jeden sloupec
+     naráz a přepínač zůstane: tabulka, ve které se popisky dotýkají,
+     je horší než tabulka po částech. Rozhoduje o tom modul, který
+     v takovém případě nasadí obrazovce třídu jeden. */
+  @media (min-width: 900px) {
+    body.app .s-board:not(.jeden) .mrizka {
+      --mrizka: minmax(120px, 2fr) repeat(var(--sloupcu, 3), minmax(77px, 1fr));
+    }
+    body.app .s-board:not(.jeden) .bunka:not(.on),
+    body.app .s-board:not(.jeden) .hlava .lbl.kdo:not(.on) { display: block; }
+    /* Sloupců je víc, tak se čte odshora dolů, ne od kraje ke kraji. */
+    body.app .s-board:not(.jeden) .bunka,
+    body.app .s-board:not(.jeden) .hlava .lbl { text-align: left; }
+    /* Přepínač je odpověď na úzkou plochu. Na desce se celá tabulka
+       vejde, takže nemá co přepínat. */
+    body.app .s-board:not(.jeden) .prepinac { display: none; }
+    /* Tabulka si bere celou plochu, ne sloupec pro souvislý text. Je to
+       stejná výjimka, jakou má mřížka modulů v nabídce: podle app.css je
+       vzduch mezi sloupcem a lištou místo, kam se smí rozlézt to málo,
+       co ze šířky opravdu těží, a tabulka o čtyřech sloupcích to je.
+
+       Šestnáct bodů si nechává, aby se lišty nedotkla. Zárubeň mezi
+       plochou a ovládáním musí zůstat vidět, jinak vypadá tabulka
+       přivařená k liště.
+
+       Popisek a počet nahoře i věta o tom, odkud se tabulka plní,
+       zůstávají v úzkém sloupci: to je souvislý text a čísla, která
+       na všech ostatních obrazovkách stojí právě tam. */
+    body.app .s-board .tabulka,
+    body.app .s-board .napoveda { max-width: none; margin-right: var(--s2); }
+  }
+.s-report [hidden] { display: none !important; }
+
+  /* Tělo reportu je sloupec, který si bere zbytek plochy. Bez toho by se
+     pružnost pásu s textem zastavila na téhle obálce a text by vytekl na
+     lištu. Spodní mezera drží vzduch nad lištou: sloupec sahá až na dno
+     plochy, takže si ho musí odsadit sám. */
+  .s-report .telo {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 26px;
+  }
+
+  /* Přepínač období a člověka. Rytina do desky, ne řada tlačítek.
+     Aktivní volba má plnou tuš a pod sebou tečku, stejně jako zapnutý
+     slot v liště: jedno znamení pro jednu věc v celé appce. */
+  .s-report .prep {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .s-report .prep span {
+    position: relative;
+    /* Odsazení dělá z desetibodového popisku cíl pro palec. Bez něj je to
+       pruh o výšce písmene a trefit se dá jen nehtem. */
+    padding: 7px 2px 10px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+  .s-report .prep span.on { color: var(--ink); }
+  .s-report .prep span.on::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    /* Tečka drží u svého popisku, ne uprostřed mezery pod řadou. Kdyby
+       spadla níž, četla by se jako odrážka řádku pod ní. */
+    bottom: 6px;
+    width: 3px;
+    height: 3px;
+    margin-left: -1.5px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  /* Druhá řada stojí těsně pod první. Jsou to dvě otázky k jedné věci,
+     ne dva oddíly, tak mezi nimi nemá být mezera navíc. */
+  .s-report .prep + .prep { margin-top: -6px; }
+
+  /* Dvojice čísel. Hodiny z přístroje a commity z GitHubu vedle sebe,
+     protože jedině tak je vidět, že se rozešly. Sloupce si dělí plochu
+     napůl, aby delší popisek neodstrčil to druhé číslo z displeje. */
+  .s-report .dvojice { display: flex; gap: 20px; }
+  .s-report .dvojice > div { flex: 1 1 0; min-width: 0; }
+  .s-report .dvojice .num { line-height: 1; }
+  .s-report .dvojice .sub {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--ink-3);
+    overflow-wrap: anywhere;
+  }
+
+  /* Rytá věta o rozejití hodin a commitů. Je to věta, ne štítek, tak
+     nemá verzálky ani prostrkání, jen rytinu do desky. */
+  .s-report .pod {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+
+  /* Pás s textem. Roluje se sám v sobě, aby se kvůli délce reportu
+     nehýbal zbytek přístroje: přepínače nahoře a Zkopírovat dole musí
+     zůstat na svém místě, jinak palec pokaždé hledá znovu. Lišta
+     prohlížeče je pryč, protože do panelu přístroje nepatří, a že text
+     pokračuje, se pozná useknutým řádkem u spodní linky. */
+  .s-report .pas {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .s-report .pas::-webkit-scrollbar { display: none; }
+
+  /* Samotný report. Odřádkování se musí zachovat, jinak se ze souhrnu
+     stane jeden odstavec. Písmo je o kousek menší než běžný text appky:
+     je to koncept ke zkopírování, ne obsah k dlouhému čtení, a každý
+     ušetřený řádek je jeden řádek navíc vidět. */
+  .s-report .pas .text {
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* Prázdno je taky konec plochy, tak si vzduch nad lištou drží samo. */
+  .s-report .prazdno { margin-bottom: 26px; }
+/* Řádek úkonu. Užší než obecná položka seznamu: šest úkonů, popisek
+     a vzduch nad lištou se musí vejít do plochy galerie, tedy do 507
+     bodů, a to na jeden zátah bez rolování. Změřeno, ne odhadnuto.
+
+     Sahá se jen na výšku, ne na zkratku padding. Řádek, který někam
+     vede, má v appce zápornou mezeru po stranách a vyrovnané odsazení,
+     aby ztmavnutí pod prstem přeteklo přes text (app.css). Zkratka by
+     to odsazení srazila na nulu a text by přelezl přes okraj plochy,
+     kde ho ustřihne rolování. */
+  .s-ukony .item { padding-top: 11px; padding-bottom: 11px; }
+
+  /* Název úkonu. Vlastní řádek s vlastním řádkováním: jako řádka v textu
+     by si nesl výšku po rodiči, tedy o pět bodů víc, a šestkrát pět bodů
+     je řádek navíc, který se do plochy galerie nevejde. Je to jméno
+     úkonu na jednu řádku, ne odstavec. */
+  .s-ukony .item .txt { display: block; line-height: 1.3; }
+
+  /* Co ten jeden ťuk udělá, nebo proč nejde udělat. Dlouhé jméno klienta
+     se radši zalomí, než aby se useklo: v appce se plocha roluje, v
+     galerii je text krátký. */
+  .s-ukony .item .sub {
+    margin-top: 3px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  /* Úkon, který teď nejde udělat. Ztlumí se název na tón potlačeného
+     textu, doplněk už ho má, a důvod stojí místo údaje. Stejný postup
+     jako u vzdáleného termínu v Deadlines. */
+  .s-ukony .item.nelze .txt { color: var(--ink-3); }
 /* Řádek seznamu má vlastní display, a ten by přebil systémové skrytí.
      Bez tohohle by se řádek Fakturoidu ukazoval i bez modulu Peníze. */
   .s-data [hidden] { display: none !important; }
@@ -4377,7 +4708,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -4435,7 +4766,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -4477,7 +4808,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -4525,7 +4856,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -4618,7 +4949,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -4685,7 +5016,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -4820,7 +5151,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -4971,7 +5302,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -5055,7 +5386,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -5167,7 +5498,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -5266,7 +5597,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -5329,7 +5660,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -5416,7 +5747,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -5445,7 +5776,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -5480,7 +5811,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -5566,7 +5897,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -5632,7 +5963,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -5670,7 +6001,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -5707,7 +6038,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -5776,7 +6107,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -5865,7 +6196,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -5936,7 +6267,226 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+
+  </div>
+</div>
+
+<div class="view" data-view="board" data-nazev="Board">
+<div class="screen s-board">
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <div class="celo">
+          <span class="lbl">Rozdělovník</span>
+          <span class="prepinac" data-p="kdo"></span>
+        </div>
+        <span class="num tab" data-p="pocet"></span>
+      </div>
+
+      <div class="zdroj mt1">Tabulka se plní z toho, co leží v tomhle
+        přístroji: Max u sebe uvidí svoje zakázky, ne tvoje.</div>
+
+      <div class="rule bleed mt2"></div>
+
+      <div class="tabulka" data-p="tabulka"></div>
+
+      <div class="lbl napoveda mt3" data-p="napoveda"></div>
+
+      <div data-p="spolecne"></div>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
+        <span class="hole"></span>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      </div>
+      <i class="well-round"></i>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+
+  </div>
+</div>
+
+<div class="view" data-view="report" data-nazev="Report">
+<div class="screen s-report">
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <span class="lbl">Report</span>
+        <span class="lbl" data-p="nazev"></span>
+      </div>
+
+      <div class="prep mt1" data-rada="obdobi">
+        <span data-akce="obdobi" data-id="tyden" role="button" tabindex="0"
+              aria-pressed="true" class="on">Týden</span>
+        <span data-akce="obdobi" data-id="mesic" role="button" tabindex="0"
+              aria-pressed="false">Měsíc</span>
+        <span data-akce="obdobi" data-id="odFaktury" role="button" tabindex="0"
+              aria-pressed="false">Od faktury</span>
+      </div>
+
+      <!-- V galerii stojí obrazovka na Všech, i když výchozí v appce je Já.
+           Dvojice hodin a commitů je celý smysl téhle obrazovky a na jednom
+           člověku není poznat, že se dvě čísla můžou rozejít. -->
+      <div class="prep" data-rada="kdo">
+        <span data-akce="kdo" data-id="ja" role="button" tabindex="0"
+              aria-pressed="false">Já</span>
+        <span data-akce="kdo" data-id="vsichni" role="button" tabindex="0"
+              aria-pressed="true" class="on">Všichni</span>
+      </div>
+
+      <div class="telo" data-p="telo">
+
+        <div class="rule bleed mt1"></div>
+
+        <div class="dvojice mt3">
+          <div>
+            <div class="num" data-p="hodiny"></div>
+            <div class="sub" data-p="hodinyPod"></div>
+          </div>
+          <div data-p="git">
+            <div class="num" data-p="commity"></div>
+            <div class="sub" data-p="commityPod"></div>
+          </div>
+        </div>
+
+        <!-- Věta, kvůli které ta dvě čísla stojí vedle sebe. Kreslí se jen
+             tehdy, když se hodiny a commity opravdu rozešly: věta, která
+             pokaždé říká, že je všechno v pořádku, se přestane číst.
+
+             Který den a který člověk, tady schválně NENÍ. Stojí to na
+             prvních dvou řádcích textu hned pod linkou, a napsat totéž
+             dvakrát pod sebou je horší než to nenapsat vůbec. Text to
+             nést musí, protože se posílá sám a v mailu už žádná obrazovka
+             kolem něj nebude. -->
+        <div class="pod mt2" data-p="podezrele"></div>
+
+        <div class="rule bleed mt2"></div>
+
+        <div class="pas mt2">
+          <div class="text" data-p="text"></div>
+        </div>
+
+        <div class="konec">
+          <div class="rule bleed"></div>
+          <div class="center mt2">
+            <button class="pill solid" data-akce="kopiruj">Zkopírovat</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Za období, ve kterém se nic nestalo. Není to chyba a nejsou to
+           nuly v tabulce: je to věta, která říká, co se dá udělat dál. -->
+      <div class="prazdno" data-p="prazdno" hidden>
+        <b>Nic se nestalo</b>
+        <span data-p="prazdnoVeta"></span>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
+        <span class="hole"></span>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      </div>
+      <i class="well-round"></i>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+
+  </div>
+</div>
+
+<div class="view" data-view="ukony" data-nazev="Actions">
+<div class="screen s-ukony">
+    <div class="stage">
+
+      <span class="lbl mt3">Úkony</span>
+      <div class="rule bleed mt2"></div>
+
+      <!-- Nejčastější nahoře. Hodiny a zápis se dělají několikrát denně,
+           Inbox jednou denně, podklad a report jednou za týden, zakázka
+           jednou za čas. -->
+      <div class="item" data-akce="ukon" data-ukon="hodiny">
+        <div>
+          <span class="txt">Zapsat hodiny</span>
+          <div class="sub" data-p="kam"></div>
+        </div>
+      </div>
+
+      <!-- Hlas má medailon pod prstem, tenhle řádek je ta druhá cesta,
+           tedy psaní. Proto v doplňku stojí rukou, ať se nezdá, že jsou
+           to dvě jména pro totéž. -->
+      <div class="item" data-akce="ukon" data-ukon="zapis">
+        <div>
+          <span class="txt">Nový zápis</span>
+          <div class="sub">Rukou do Inboxu</div>
+        </div>
+      </div>
+
+      <div class="item" data-akce="ukon" data-ukon="zaradit">
+        <div>
+          <span class="txt">Zařadit Inbox</span>
+          <div class="sub" data-p="hromadka"></div>
+        </div>
+      </div>
+
+      <!-- Nabízí se to, co jde vystavit, ne to, kde je nejvíc peněz.
+           Nad ukázkou proto v řádku stojí hodinovka za 7 200 Kč, a ne
+           rozdělaná zakázka za 43 000: pevná cena se fakturuje až po
+           předání a podklad, ze kterého by vypadla nula, není podklad. -->
+      <div class="item" data-akce="ukon" data-ukon="faktura">
+        <div>
+          <span class="txt">Podklad k faktuře</span>
+          <div class="sub" data-p="podklad"></div>
+        </div>
+      </div>
+
+      <div class="item" data-akce="ukon" data-ukon="report">
+        <div>
+          <span class="txt">Report za týden</span>
+          <div class="sub" data-p="obdobi"></div>
+        </div>
+      </div>
+
+      <div class="item" data-akce="ukon" data-ukon="zakazka">
+        <div>
+          <span class="txt">Nová zakázka</span>
+          <div class="sub">Kurzor rovnou v klientovi</div>
+        </div>
+      </div>
+
+      <!-- Jediná cesta ven, tak musí být napsaná. Gesto se nedá nahmatat
+           ani přečíst z desky a nabídka o úkonech neví, protože vede na
+           místa. Popisek stojí hned pod posledním úkonem a zbytek plochy
+           zůstane prázdný: přišpendlit ho ke spodní hraně by mu vzalo
+           vzduch nad lištou, který se v téhle appce měří. -->
+      <span class="lbl mt3">Tažením medailonu dolů zpátky</span>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
+        <span class="hole"></span>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      </div>
+      <i class="well-round"></i>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -5999,7 +6549,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -6202,7 +6752,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 
   </div>
@@ -6239,8 +6789,11 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <div class="row" data-go="revize"><span class="k"><i class="cislo">22</i>Audit</span></div>
         <div class="row" data-go="radar"><span class="k"><i class="cislo">23</i>Radar</span></div>
         <div class="row" data-go="outreach"><span class="k"><i class="cislo">24</i>Outreach</span></div>
-        <div class="row" data-go="data"><span class="k"><i class="cislo">25</i>Data a záloha</span></div>
-        <div class="row" data-go="nastaveni"><span class="k"><i class="cislo">26</i>Settings</span></div>
+        <div class="row" data-go="board"><span class="k"><i class="cislo">25</i>Board</span></div>
+        <div class="row" data-go="report"><span class="k"><i class="cislo">26</i>Report</span></div>
+        <div class="row" data-go="ukony"><span class="k"><i class="cislo">27</i>Actions</span></div>
+        <div class="row" data-go="data"><span class="k"><i class="cislo">28</i>Data a záloha</span></div>
+        <div class="row" data-go="nastaveni"><span class="k"><i class="cislo">29</i>Settings</span></div>
       </div>
     </div>
     <span class="lbl mt5">Rozcestník náhledu, ne obrazovka appky.
@@ -6256,7 +6809,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Hlavní nabídka"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
     </div>
 </div>
 </div>
@@ -6562,6 +7115,42 @@ window.Etalon = window.Etalon || {};
     if (!id) return '';
     var c = clovek(id);
     return c ? c.jm : String(id);
+  }
+
+  /** Člověk podle přihlašovacího jména na GitHubu. Pole gh je nepovinné,
+      viz docs/15-rozdelovnik-reporty-github.md: kdo ho nemá, v činnosti
+      z GitHubu prostě nefiguruje a tahle funkce vrátí nic.
+
+      Porovnává se malými písmeny, protože GitHub na velikosti jména
+      nezáleží a Dawe583 i dawe583 je tentýž člověk. */
+  function clovekPodleGh(gh) {
+    if (!gh) return null;
+    var hledane = String(gh).toLowerCase();
+    var out = null;
+    lide().forEach(function (c) {
+      if (c && c.gh && String(c.gh).toLowerCase() === hledane) out = c;
+    });
+    return out;
+  }
+
+  /** Zápis toho jména. Ostrouhá se na to, co GitHub jako jméno dovolí,
+      tedy písmena, číslice a spojovník, nejvýš 39 znaků. Prázdno je
+      platná hodnota a znamená "tenhle člověk GitHub nemá". */
+  function nastavGh(id, gh) {
+    if (!clovek(id)) return null;
+    var cisty = String(gh || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 39);
+    return zmen(function (d) {
+      // Seznam se doplní i tady, ze stejného důvodu jako v prepniJa:
+      // přístroj nemusel projít migrací a pořád se v něm dá nastavovat.
+      if (!Array.isArray(d.nastaveni.lide) || !d.nastaveni.lide.length) {
+        d.nastaveni.lide = vychoziLide();
+      }
+      var nalezeno = null;
+      d.nastaveni.lide.forEach(function (c) {
+        if (c && c.id === id) { c.gh = cisty; nalezeno = c; }
+      });
+      return nalezeno;
+    });
   }
 
   /** Kdo sedí u přístroje. Uložená hodnota platí, jen když někomu ze
@@ -6918,6 +7507,19 @@ window.Etalon = window.Etalon || {};
     // hned za sebou. Šipka do dvou směrů je rozcestí, ne graf.
     { jm: 'Scenarios', kam: 'scenarios',
       ico: '<path d="M12 20.5V9"/><path d="M12 9L6.5 3.5"/><path d="M12 9l5.5-5.5"/><circle cx="12" cy="20.5" r="1.4"/>' },
+    // Board a Report jsou tým, viz docs/15-rozdelovnik-reporty-github.md.
+    // Board je rozdělovník, tedy tabulka kdo co dělá, Report je souhrn
+    // za období. Nejsou to nové entity: obojí se počítá z toho, co už
+    // v přístroji leží, viz rozdelovnik() a report() níž.
+    //
+    // Stojí za prací a před rámem, tedy před Search, Data a Settings,
+    // protože je to práce, ne nastavení přístroje. Actions v nabídce
+    // schválně nejsou: úkony se otevírají tažením medailonu nahoru,
+    // rozcestník je na místa, ne na úkony.
+    { jm: 'Board', kam: 'board',
+      ico: '<path d="M3.5 6.5h17v13h-17z"/><path d="M3.5 10.5h17"/><path d="M9.5 10.5v9"/><path d="M15 10.5v9"/>' },
+    { jm: 'Report', kam: 'report',
+      ico: '<path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/>' },
     // Search a Data se do téhle chvíle daly otevřít jen gestem nebo
     // z Nastavení. Gesto se dá zapomenout, položka v nabídce ne.
     { jm: 'Search', kam: 'hledani',
@@ -9064,6 +9666,389 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // ROZDĚLOVNÍK A REPORT
+  //
+  // Návrh je v docs/15-rozdelovnik-reporty-github.md. Obojí je čtení
+  // nad tím, co v přístroji už leží. Rozdělovník nezakládá novou entitu:
+  // skládá se ze zakázek a nesplněných slibů, které majitele mají podle
+  // docs/14-tym.md. Report jen sečte, co se za období stalo.
+  //
+  // Jsou to čisté funkce nad db. Nic se neukládá, nikam se neklepe a nic
+  // se nekreslí, takže se dají zkoušet bez displeje a obrazovka si bere
+  // hotový výsledek.
+  //
+  // Činnost z GitHubu tady schválně není. Ta přichází zvenku ze souboru
+  // /tym.json a bydlí v app.js pod window.Etalon.zvenku.tym(). Ať je
+  // poznat, které číslo je z přístroje a které od někoho jiného, a ať
+  // se report spočítá i v letadle.
+  //
+  // Prázdná databáze je hlavní stav, ne výjimka: nad prázdnem vrací
+  // každá funkce prázdný výsledek se všemi klíči, nikdy null, nikdy NaN
+  // a nikdy nespadne.
+  // ============================================================
+
+  // Stav v průsečíku rozdělovníku. Tři, ne osm fází: sloupec je úzký
+  // a otázka nad tabulkou zní, jestli se na tom dělá, ne v jaké je to
+  // fázi. Pořadí je pořadí naléhavosti, tak se podle něj řadí i řádky.
+  var STAVY = ['hori', 'dela', 'ceka'];
+
+  function nazvyStavu() {
+    return { hori: 'hoří', dela: 'dělá se', ceka: 'čeká' };
+  }
+
+  // Od zálohy dál se na zakázce pracuje. Před ní se čeká na klienta,
+  // tedy na odpověď na poptávku, na hovor nebo na nabídku.
+  var FAZE_PRACE = FAZE.indexOf('záloha');
+
+  /** Stav zakázky v rozdělovníku. Termín přebíjí fázi: co má termín
+      dnes nebo v minulosti, hoří, ať je to rozdělané, nebo ne. */
+  function stavZakazky(z, dnesek) {
+    if (!z) return 'ceka';
+    var d = dnesek || den(dnes());
+    if (z.termin && z.termin <= d) return 'hori';
+    return z.faze >= FAZE_PRACE ? 'dela' : 'ceka';
+  }
+
+  /** Stav slibu. Slib se nedělá, slib se drží, takže má jen dva stavy:
+      buď je po termínu nebo na dnešek, nebo čeká. */
+  function stavSlibu(s, dnesek) {
+    if (!s) return 'ceka';
+    var d = dnesek || den(dnes());
+    return (s.termin && s.termin <= d) ? 'hori' : 'ceka';
+  }
+
+  /** Rozdělovník, tedy to, z čeho se skládá tabulka kdo co dělá.
+
+      Vrací tři pohledy na tutéž práci, ať si obrazovka vybere:
+        lide         sloupce tabulky, každý s prací po stavech
+        nepriradeno  sloupec pro práci bez majitele, vždycky, klidně prázdný
+        radky        řádky tabulky, jeden kus práce, seřazené podle naléhavosti
+
+      Práce je rozdělaná zakázka a nesplněný slib. Doplacené a péče
+      v rozdělovníku nejsou: na nich se nic nedělí, viz zive(). */
+  function rozdelovnik() {
+    var dnesek = den(dnes());
+
+    // Jméno na GitHubu jde do sloupce s sebou, aby si obrazovka mohla
+    // vedle rozdělené práce postavit činnost z window.Etalon.zvenku.tym()
+    // a nemusela kvůli tomu chodit do nastavení. Prázdné je běžný stav:
+    // pole gh je nepovinné.
+    function prihradka(id, jm, gh) {
+      return { id: id, jm: jm, gh: gh || '', hori: [], dela: [], ceka: [], kolik: 0 };
+    }
+
+    var sloupce = lide().map(function (c) { return prihradka(c.id, c.jm, c.gh); });
+    // Nepřiřazená práce je vlastní sloupec, ne chyba. Čerstvá zakázka
+    // ani zápis z Inboxu majitele mít nemusí a schovat je znamená, že je
+    // neuvidí nikdo. Sem spadne i práce člověka, který už v seznamu není:
+    // jeho jméno zůstane na řádku, aby byl mrtvý odkaz vidět.
+    var nikoho = prihradka('', 'Nepřiřazeno');
+
+    function kam(kdo) {
+      var out = null;
+      sloupce.forEach(function (s) { if (s.id === kdo) out = s; });
+      return out || nikoho;
+    }
+
+    function popis(kusy) {
+      return kusy.filter(function (x) { return !!x; }).join(', ');
+    }
+
+    var radky = [];
+
+    zive().forEach(function (z) {
+      radky.push({
+        id: z.id,
+        druh: 'zakazka',
+        cislo: z.cislo || '',
+        nazev: z.nazev || '',
+        popis: popis([jmenoKlienta(z.klient), FAZE[z.faze]]),
+        kdo: z.kdo || '',
+        jmeno: jmenoCloveka(z.kdo),
+        stav: stavZakazky(z, dnesek),
+        termin: z.termin || '',
+        kdy: zbyva(z.termin),
+        // Kam řádek vede. Obrazovka si to dá do data-go a data-id
+        // a nemusí vědět, ze které tabulky ten řádek pochází.
+        kam: 'zakazka',
+        arg: z.id
+      });
+    });
+
+    db.sliby.forEach(function (s) {
+      if (!s || s.splneno) return;
+      radky.push({
+        id: s.id,
+        druh: 'slib',
+        cislo: '',
+        nazev: s.text || '',
+        popis: popis([s.komu ? jmenoKlienta(s.komu) : '', zbyva(s.termin)]),
+        kdo: s.kdo || '',
+        jmeno: jmenoCloveka(s.kdo),
+        stav: stavSlibu(s, dnesek),
+        termin: s.termin || '',
+        kdy: zbyva(s.termin),
+        // Slib se otevírá v seznamu, detail nemá, tak se nepředává nic.
+        kam: 'sliby',
+        arg: ''
+      });
+    });
+
+    radky.sort(function (a, b) {
+      var s = STAVY.indexOf(a.stav) - STAVY.indexOf(b.stav);
+      if (s) return s;
+      // Práce bez termínu stojí za tou s termínem. Nedatované není
+      // naléhavější než datované, i když je ve stejném stavu.
+      if (!a.termin !== !b.termin) return a.termin ? -1 : 1;
+      if (a.termin !== b.termin) return a.termin < b.termin ? -1 : 1;
+      return a.nazev.localeCompare(b.nazev, 'cs');
+    });
+
+    // Přihrádky se plní až po seřazení, aby byl každý sloupec seřazený
+    // stejně jako celá tabulka a nemusel se řadit podruhé.
+    radky.forEach(function (r) {
+      var p = kam(r.kdo);
+      p[r.stav].push(r);
+      p.kolik++;
+    });
+
+    return {
+      lide: sloupce,
+      nepriradeno: nikoho,
+      radky: radky,
+      kolik: radky.length,
+      stavy: STAVY.slice(),
+      nazvyStavu: nazvyStavu(),
+      // Kdo sedí u přístroje. Na telefonu se ukazuje jeden sloupec
+      // a tohle je ten výchozí, viz docs/15.
+      ja: ja()
+    };
+  }
+
+  /** Od a do pro report. Tři možnosti, ne kalendář: kalendář znamená
+      dvě obrazovky a rozhodování, tohle je jedno ťuknutí.
+
+        tyden       minulý celý týden, pondělí až neděle
+        mesic       minulý celý kalendářní měsíc
+        odFaktury   ode dne poslední vystavené faktury po dnešek
+
+      Vrací dny jako YYYY-MM-DD, tedy tak, jak jsou zapsané v datech:
+      řetězce se dají porovnávat přímo a nehrozí u toho posun o pásmo.
+      Neznámé jméno období spadne na týden, protože obrazovka musí mít
+      co ukázat. */
+  function obdobi(jake) {
+    var d0 = dnes();
+
+    if (jake === 'mesic') {
+      var prvni = new Date(d0.getFullYear(), d0.getMonth() - 1, 1);
+      var posledni = new Date(d0.getFullYear(), d0.getMonth(), 0);
+      return { jake: 'mesic', nazev: 'Minulý měsíc',
+               od: den(prvni), do: den(posledni), faktura: '' };
+    }
+
+    if (jake === 'odFaktury') {
+      var faktura = '';
+      db.platby.forEach(function (p) {
+        if (p && p.vystaveno && p.vystaveno > faktura) faktura = p.vystaveno;
+      });
+      // Bez jediné faktury se počítá od založení přístroje. Tvrdit
+      // "od poslední faktury" tam, kde žádná není, by byla lež, tak se
+      // to i jinak jmenuje a den poslední faktury zůstane prázdný.
+      var dnesek = den(d0);
+      var od = faktura || db.zalozeno || dnesek;
+      if (od > dnesek) od = dnesek;
+      return { jake: 'odFaktury',
+               nazev: faktura ? 'Od poslední faktury' : 'Od začátku',
+               od: od, do: dnesek, faktura: faktura };
+    }
+
+    var po = posun(pondeli(d0), -7);
+    return { jake: 'tyden', nazev: 'Minulý týden',
+             od: den(po), do: den(posun(po, 6)), faktura: '' };
+  }
+
+  var DEN_OD = '0000-00-00';   // dřív než jakýkoli zapsaný den
+  var DEN_DO = '9999-99-99';   // později než jakýkoli zapsaný den
+
+  /** Patří ten záznam tomu člověku? Prázdné kdo znamená za všechny.
+
+      Záznam bez majitele se počítá tomu, kdo sedí u přístroje, stejně
+      jako v moje(). Jinak by v přístroji, který neprošel migrací, vyšel
+      report za mě prázdný, i když je v něm samá moje práce. */
+  function patri(z, kdo) {
+    if (!kdo) return true;
+    if (z && z.kdo) return z.kdo === kdo;
+    return kdo === ja();
+  }
+
+  /** Report za období a člověka: co se udělalo.
+
+      Prázdné kdo počítá za všechny. Dny jsou YYYY-MM-DD, prázdný od
+      znamená od začátku a prázdné do znamená doteď, takže se dá zeptat
+      i na všechno.
+
+      Sliby nenesou den splnění odjakživa, viz splnSlib(). Kde chybí,
+      řadí se slib podle termínu a řádek to přizná polem odhad, protože
+      termín a den splnění nejsou totéž.
+
+      Faktury a fáze majitele nemají, ten se čte ze zakázky: platba patří
+      zakázce, viz docs/14-tym.md. */
+  function report(od, do_, kdo) {
+    var zadaneOd = String(od || '');
+    var zadaneDo = String(do_ || '');
+    // Obrácené období se otočí. Z překlepu v pořadí polí nemá být
+    // prázdný report, ze kterého se nepozná, že je něco špatně.
+    if (zadaneOd && zadaneDo && zadaneOd > zadaneDo) {
+      var x = zadaneOd; zadaneOd = zadaneDo; zadaneDo = x;
+    }
+    // Chybějící hranice znamená bez hranice. Zarážky jsou dřív a později
+    // než jakýkoli zapsaný den, takže se porovnání nemusí větvit.
+    var o = zadaneOd || DEN_OD;
+    var d = zadaneDo || DEN_DO;
+    var kdoId = kdo ? String(kdo) : '';
+    var vDobe = function (den_) { return !!den_ && den_ >= o && den_ <= d; };
+
+    // Odpracované minuty podle zakázky.
+    var podle = {};
+    var zakazkyVen = [];
+    var minut = 0, minutPlacenych = 0, minutRezie = 0, zaznamu = 0;
+
+    db.zaznamy.forEach(function (c) {
+      if (!c || !vDobe(c.den) || !patri(c, kdoId)) return;
+      // Číslo z dat, ne z důvěry. Poškozený záznam by jinak protekl do
+      // součtu jako NaN a shodil by celý report.
+      var m = Number(c.minuty);
+      if (!isFinite(m) || m < 0) m = 0;
+      var id = c.zakazka || '';
+      if (!podle[id]) {
+        var z = id ? zakazka(id) : null;
+        podle[id] = {
+          id: id,
+          cislo: z ? (z.cislo || '') : '',
+          // Režie a hodiny bez zakázky mají vlastní řádek, ať se
+          // v součtu neztratí a ať je vidět, kolik jich je.
+          nazev: z ? (z.nazev || '') : 'Bez zakázky',
+          klient: z ? jmenoKlienta(z.klient) : '',
+          // Repozitář je u zakázky nepovinný, viz docs/15. Bez něj report
+          // ukáže hodiny, s ním se k nim dá přiložit i práce z GitHubu.
+          repo: (z && z.repo) ? String(z.repo) : '',
+          minut: 0, minutPlacenych: 0, zaznamu: 0
+        };
+        zakazkyVen.push(podle[id]);
+      }
+      var r = podle[id];
+      r.minut += m;
+      r.zaznamu++;
+      minut += m;
+      zaznamu++;
+      if (c.fakturovatelne !== false) { r.minutPlacenych += m; minutPlacenych += m; }
+      if (c.kategorie === 'režie') minutRezie += m;
+    });
+
+    zakazkyVen.sort(function (a, b) {
+      if (b.minut !== a.minut) return b.minut - a.minut;
+      return a.nazev.localeCompare(b.nazev, 'cs');
+    });
+
+    // Posuny fází, tedy co se pohnulo.
+    var faze = [];
+    db.zakazky.forEach(function (z) {
+      if (!z || !patri(z, kdoId)) return;
+      (z.historie || []).forEach(function (h, i) {
+        if (!h || !vDobe(h.kdy)) return;
+        faze.push({
+          id: z.id,
+          cislo: z.cislo || '',
+          nazev: z.nazev || '',
+          klient: jmenoKlienta(z.klient),
+          faze: FAZE[h.faze] || '',
+          kdy: h.kdy,
+          // První řádek historie není posun, je to založení zakázky.
+          zalozeno: i === 0
+        });
+      });
+    });
+    faze.sort(function (a, b) { return a.kdy < b.kdy ? -1 : (a.kdy > b.kdy ? 1 : 0); });
+
+    // Splněné sliby.
+    var sliby = [];
+    db.sliby.forEach(function (s) {
+      if (!s || !s.splneno || !patri(s, kdoId)) return;
+      var kdy = s.splnenoKdy || s.termin || '';
+      if (!vDobe(kdy)) return;
+      sliby.push({
+        id: s.id,
+        text: s.text || '',
+        komu: s.komu ? jmenoKlienta(s.komu) : '',
+        kdy: kdy,
+        // Den je jen termín, ne den splnění. Starý slib den splnění
+        // nemá a vymyslet si ho by byla lež o cizí práci.
+        odhad: !s.splnenoKdy
+      });
+    });
+    sliby.sort(function (a, b) { return a.kdy < b.kdy ? -1 : (a.kdy > b.kdy ? 1 : 0); });
+
+    // Vystavené faktury.
+    var faktury = [];
+    var fakturovano = 0;
+    db.platby.forEach(function (p) {
+      if (!p || !vDobe(p.vystaveno)) return;
+      var z = p.zakazka ? zakazka(p.zakazka) : null;
+      if (!patri(z, kdoId)) return;
+      var castka = Number(p.castka);
+      if (!isFinite(castka)) castka = 0;
+      fakturovano += castka;
+      faktury.push({
+        id: p.id,
+        cislo: p.cislo || '',
+        castka: castka,
+        druh: p.druh || '',
+        vystaveno: p.vystaveno,
+        splatnost: p.splatnost || '',
+        zaplaceno: p.zaplaceno || null,
+        zakazka: z ? z.id : '',
+        nazev: z ? (z.nazev || '') : '',
+        klient: z ? jmenoKlienta(z.klient) : ''
+      });
+    });
+    faktury.sort(function (a, b) {
+      return a.vystaveno < b.vystaveno ? -1 : (a.vystaveno > b.vystaveno ? 1 : 0);
+    });
+
+    // Délka období se počítá jen z opravdových dnů. Bez hranice se
+    // vrací nula, protože "od začátku do konce" žádný počet dní nemá
+    // a smyšlené číslo by se sečetlo do průměru na den.
+    var celyDen = /^\d{4}-\d{2}-\d{2}$/;
+    var dnu_ = (celyDen.test(zadaneOd) && celyDen.test(zadaneDo))
+      ? Math.round((zDne(zadaneDo) - zDne(zadaneOd)) / DEN) + 1 : 0;
+
+    return {
+      // Období se vrací tak, jak se počítalo, tedy i s otočením.
+      // Prázdno znamená bez hranice a obrazovka to má napsat.
+      od: zadaneOd,
+      do: zadaneDo,
+      dnu: dnu_,
+      kdo: kdoId,
+      jmeno: kdoId ? jmenoCloveka(kdoId) : '',
+      // Jméno na GitHubu, když ho ten člověk má. Podle něj se k reportu
+      // dají přiložit commity z window.Etalon.zvenku.tym().
+      gh: (kdoId && clovek(kdoId) && clovek(kdoId).gh) ? clovek(kdoId).gh : '',
+      minut: minut,
+      minutPlacenych: minutPlacenych,
+      minutRezie: minutRezie,
+      zaznamu: zaznamu,
+      zakazky: zakazkyVen,
+      faze: faze,
+      sliby: sliby,
+      faktury: faktury,
+      fakturovano: fakturovano,
+      // Za období se nestalo nic. Prázdný report je platný výsledek,
+      // ne chyba, a obrazovka na něj má mít vlastní větu.
+      prazdny: !minut && !faze.length && !sliby.length && !faktury.length
+    };
+  }
+
+  // ============================================================
   // ÚKONY. Všechno, co appka umí udělat s daty.
   // ============================================================
 
@@ -9199,9 +10184,18 @@ window.Etalon = window.Etalon || {};
     });
   }
 
+  /** Splnění se zapisuje i s dnem. Report se ptá, co se stalo za období,
+      a bez dne splnění by se splněný slib musel řadit podle termínu,
+      tedy podle dne, kdy se to slíbilo na, ne kdy se to udělalo.
+      Odškrtnutí zpátky den zase smaže, aby v datech nezůstalo tvrzení
+      o splnění, které už neplatí. */
   function splnSlib(id) {
     zmen(function (d) {
-      d.sliby.forEach(function (s) { if (s.id === id) s.splneno = !s.splneno; });
+      d.sliby.forEach(function (s) {
+        if (s.id !== id) return;
+        s.splneno = !s.splneno;
+        s.splnenoKdy = s.splneno ? den(dnes()) : '';
+      });
     });
   }
 
@@ -9309,6 +10303,14 @@ window.Etalon = window.Etalon || {};
     lide: lide, clovek: clovek, jmenoCloveka: jmenoCloveka, ja: ja,
     prepniJa: prepniJa, moje: moje, jsouCizi: jsouCizi, prirad: prirad,
     filtr: filtr, nastavFiltr: nastavFiltr, podleFiltru: podleFiltru,
+    clovekPodleGh: clovekPodleGh, nastavGh: nastavGh,
+
+    // Rozdělovník a report. Čisté funkce nad db, viz docs/15.
+    // Činnost z GitHubu k nim patří, ale nechodí odsud: ta je
+    // v window.Etalon.zvenku.tym() v app.js.
+    STAVY: STAVY, nazvyStavu: nazvyStavu,
+    rozdelovnik: rozdelovnik, stavZakazky: stavZakazky, stavSlibu: stavSlibu,
+    obdobi: obdobi, report: report,
 
     // Revize. Počítá se tady, obrazovka 80-revize.js jen kreslí.
     nalezy: nalezy, nalez: nalez, odlozNalez: odlozNalez,
@@ -13654,7 +14656,7 @@ window.Etalon = window.Etalon || {};
    Tři obrazovky a jedna služba:
      zapis                nahrávání, tedy co je vidět, dokud držím medailon
      hromadka             Inbox, tedy nezařazené zápisy a potvrzení, kam patří
-     hledani              Search, hledání přes všechno, při psaní
+     hledani              Search, hledání přes všechno a příkazy, při psaní
      Etalon.zapis.prepis  rozpoznávání řeči v prohlížeči
 
    07-dodelani.md říká, že nejdůležitější funkce není žádný modul, ale
@@ -13667,7 +14669,8 @@ window.Etalon = window.Etalon || {};
    2. Zařazení je rozhodnutí, ne domněnka. Appka umí hádat, ale hádání
       musí potvrdit prst, proto ťuknutí na položku otevře výběr.
    3. Search nemá tlačítko Hledat. Každý úkon navíc je důvod appku
-      neotevřít.
+      neotevřít. Hledá se přitom v obou směrech: v datech, tedy v tom,
+      co v přístroji leží, a mezi úkony, tedy v tom, co se dá udělat.
 
    Nic se tu nepočítá podruhé. Čísla i návrhy zařazení chodí z data.js,
    tenhle soubor je jen kreslí a ptá se prstu.
@@ -14493,22 +15496,166 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).join('');
   }
 
+  // ============================================================
+  // PŘÍKAZY
+  //
+  // Search hledá v datech a od téhle chvíle nabízí i to, co se dá
+  // UDĚLAT. Kdo napíše hodiny, dostane kromě nálezů řádek Zapsat
+  // hodiny. Tím je úkon na dvě ťuknutí odkudkoli, i ten, na který se
+  // pod medailonem nedostalo: šestice na desce Actions je zkratka pro
+  // ruku, tohle je zkratka pro toho, kdo ví, co chce, a umí to
+  // pojmenovat. Oddíl 4 v docs/15-rozdelovnik-reporty-github.md.
+  //
+  // SEZNAM ÚKONŮ SE TU NEOPISUJE. Stojí na desce Actions a čte se z ní,
+  // celý řádek i s místem pro údaj pod názvem. Druhý seznam by se s tím
+  // prvním rozešel v den, kdy někdo úkon přidá nebo přejmenuje, a nikdo
+  // by si toho nevšiml: obě obrazovky by dál vypadaly správně.
+  //
+  // POUŠTÍ JE MODUL ÚKONŮ, ne tenhle soubor. Obslouží ťuknutí na
+  // libovolný řádek s data-ukon uvnitř plochy, kterou dostane, takže se
+  // mu podá i plocha nálezů. Sem se tím nedostane ani kus toho, co úkon
+  // dělá, ani kus toho, kdy se dá udělat: hodiny se zapíšou stejně jako
+  // na desce, ztlumí se stejně a stejně řeknou, proč zrovna teď nejdou.
+  //
+  // PŘÍKAZY JSOU POZNAT OD NÁLEZŮ. Mají vlastní skupinu s vlastním
+  // popiskem a stojí nad nálezy. Nález někam vede, příkaz něco udělá,
+  // a to je větší rozdíl než mezi dvěma druhy nálezu. Nahoře jsou proto,
+  // že je jich pár řádků: pod stovkou nálezů a větou "ještě šedesát,
+  // zpřesni dotaz" by se k nim nikdo nedostal.
+  // ============================================================
+
+  // Kratší dotaz než dvě písmena se za příkaz nepovažuje. Jedno písmeno
+  // sedí na půlku úkonů a byl by z toho seznam, který se musí louskat,
+  // tedy přesně to, čemu se deska Actions vyhýbá.
+  var PRIKAZ_OD = 2;
+
+  // Kolik písmen ze slova se srovnává. Čeština skloňuje a název úkonu je
+  // věta, ne heslo: na desce stojí "Podklad k faktuře", ale člověk píše
+  // faktura. Pět písmen je kořen, na kterém se ty dva tvary potkají
+  // (faktu), a přitom to ještě nespojí dvě různá slova: zápis a zakázka
+  // se rozejdou na třetím. Změřeno na těch šesti názvech, co na desce
+  // jsou, ne odhadnuto.
+  var KOREN = 5;
+
+  /** Slovo bez háčků a bez velkých písmen. Příkazů je pár a jsou to
+      česká slova: kdo na počítači píše zakazka nebo faktura, musí je
+      najít, jinak zkratka není zkratka. Nálezy se takhle nesrovnávají,
+      ty srovnává hledej() v data.js, a cizí text se ohýbat nemá. */
+  function proste(s) {
+    var t = String(s === null || s === undefined ? '' : s).toLowerCase();
+    // Prohlížeč bez normalize() hledá dál, jen s háčky. Výjimka
+    // uprostřed psaní by byla horší než přísnější hledání.
+    if (!t.normalize) return t;
+    return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  /** Úkony tak, jak stojí na desce Actions: klíč, jméno a hotový řádek.
+      Čte se to jednou, protože obrazovky v appce leží vedle sebe od
+      začátku a žádná další už nepřibude.
+
+      Kopie se čistí. Údaj pod názvem a ztlumení dopisuje modul úkonů při
+      kreslení, takže co v ní zůstalo z desky, je z jiné chvíle a lhalo by
+      do chvíle, než se přepíše. Zaostření a roli dopíše rám sám, viz
+      dosah() v app.js. */
+  var ukonyDesky = (function () {
+    var mam = null;
+    return function () {
+      if (mam) return mam;
+      var deska = document.querySelector('.view[data-view="ukony"]');
+      // Bez desky nebo bez modulu úkonů se příkazy nenabízejí. Není to
+      // chyba: appka se dá sestavit i bez Actions a Search v ní musí dál
+      // hledat v datech. Nic se v tu chvíli nezapamatuje, ať se to dá
+      // ještě jednou zkusit.
+      if (!deska || !O.ukony) return [];
+      var out = [];
+      deska.querySelectorAll('[data-ukon]').forEach(function (radek) {
+        var jm = radek.querySelector('.txt');
+        var nazev = jm ? jm.textContent.trim() : '';
+        if (!radek.dataset.ukon || !nazev) return;
+        var kopie = radek.cloneNode(true);
+        kopie.classList.remove('nelze');
+        kopie.removeAttribute('aria-disabled');
+        kopie.removeAttribute('tabindex');
+        kopie.removeAttribute('role');
+        kopie.querySelectorAll('[data-p]').forEach(function (s) { s.textContent = ''; });
+        out.push({ klic: radek.dataset.ukon, nazev: nazev, kod: kopie.outerHTML });
+      });
+      mam = out;
+      return mam;
+    };
+  })();
+
+  /** Sedí dotaz na název úkonu? Srovnávají se začátky slov, ne kus
+      textu kdekoli uvnitř: název úkonu je krátká věta a hledá se v něm
+      sloveso nebo podstatné jméno, ne slabika. Napsaných slov musí sedět
+      každé, takže "zapsat hodiny" najde jediný úkon, kdežto "hodiny"
+      najde všechny, kde se o hodinách mluví. */
+  function sediPrikaz(nazev, slova) {
+    var vNazvu = proste(nazev).split(/\s+/);
+    return slova.every(function (q) {
+      var koren = q.slice(0, KOREN);
+      return vNazvu.some(function (s) { return s.indexOf(koren) === 0; });
+    });
+  }
+
+  function prikazy(dotaz) {
+    var slova = proste(dotaz).split(/\s+/).filter(function (s) { return s; });
+    // Krátí se to podle písmen, ne podle počtu slov: dvě jednopísmenná
+    // slova jsou pořád jen dvě písmena a nabídnout na ně půlku desky
+    // by bylo hádání.
+    if (slova.join('').length < PRIKAZ_OD) return [];
+    return ukonyDesky().filter(function (u) {
+      return sediPrikaz(u.nazev, slova);
+    });
+  }
+
+  /** Skupina příkazů. Nekrátí se jako nálezy: úkonů je šest, celá
+      skupina se vejde, a zamlčený příkaz by se hledal na desce, tedy
+      právě tou cestou, kterou má Search nahradit.
+
+      Obal nese jméno desky úkonů schválně. Řádky jsou její řádky, takže
+      si berou i její sazbu, včetně toho, jak vypadá ztlumený úkon.
+      Opsat tu sazbu sem by znamenalo druhou a ty dvě se jednoho dne
+      rozejdou. Pravidla jsou psaná na potomky, ne na obrazovku, takže
+      se tím nepřenáší nic z jejího rozvržení. */
+  function kodPrikazu(prik) {
+    if (!prik.length) return '';
+    return '<span class="lbl mt4">Příkazy</span>' +
+      '<div class="s-ukony"><div class="list">' +
+      prik.map(function (u) { return u.kod; }).join('') +
+      '</div></div>';
+  }
+
   function kresliHledani(el) {
     var pole = poleDotazu(el);
     var dotaz = pole ? pole.value.trim() : '';
     var nalezy = (dotaz ? D.hledej(dotaz) : posledniZakazky()).map(opravZdroj);
-    var kod;
+    // Bez dotazu se příkazy nenabízejí. Prázdná drážka ukazuje poslední
+    // zakázky, tedy kde jsem, a vysypat pod to celou desku úkonů by z ní
+    // udělalo druhé Actions. Příkaz je odpověď na napsané slovo.
+    var prik = dotaz ? prikazy(dotaz) : [];
+    var kod = kodPrikazu(prik);
 
-    if (nalezy.length) kod = kodNalezu(nalezy);
+    if (nalezy.length) kod += kodNalezu(nalezy);
     else if (dotaz) {
-      kod = prazdno('Nic k tomuhle není',
+      // Když nad tím stojí příkaz, není pravda, že k dotazu nic není.
+      // Něco tu je, jen se to nedá najít v datech, a to je jiná věta.
+      kod += prazdno(prik.length ? 'V datech k tomu nic není' : 'Nic k tomuhle není',
         'Hledá se v zakázkách, klientech, zápisech, rozhodnutích i nabídkách. ' +
         'Zkus kratší slovo nebo číslo zakázky.');
     } else {
-      kod = prazdno('Zatím není co hledat',
+      kod += prazdno('Zatím není co hledat',
         'Založ zakázku, nebo si namluv zápis. Hledat se pak dá přes všechno naráz.');
     }
-    slozeni(p(el, 'nalezy'), kod);
+    var host = slozeni(p(el, 'nalezy'), kod);
+
+    // Údaj pod názvem příkazu a ztlumení nemožného úkonu počítá modul
+    // úkonů, ať na obou místech stojí totéž slovo. Čte se to při každém
+    // kreslení, protože se mezitím mohla změnit data: Inbox se vysypal
+    // jinde a příkaz Zařadit Inbox už nemá co dělat.
+    if (host && prik.length && O.ukony && O.ukony.kresli) {
+      try { O.ukony.kresli(host); } catch (x) {}
+    }
   }
 
   O.hledani = {
@@ -14518,8 +15665,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Appka začíná prázdná.
       if (pole) pole.value = '';
 
+      // Ťuknutí na příkaz obsluhuje modul úkonů, i když se na něj ťuklo
+      // tady. Umí obsloužit libovolný řádek s data-ukon uvnitř plochy,
+      // kterou dostane, takže mu stačí podat plochu nálezů: pak se úkon
+      // spustí, ztlumí i odmítne přesně tak jako na desce Actions, a to
+      // včetně zavrtění hlavou, které dostane ten řádek, na který prst
+      // opravdu sáhl. Kdyby se to psalo znovu tady, byly by z jednoho
+      // úkonu dva a v den, kdy se jeden změní, by se rozešly.
+      var host = p(el, 'nalezy');
+      if (host && O.ukony && O.ukony.sestav) {
+        try { O.ukony.sestav(host); } catch (x) {}
+      }
+
       el.addEventListener('input', function (e) {
-        if (e.target.closest('[data-pole="dotaz"]')) kresliHledani(el);
+        if (!e.target.closest('[data-pole="dotaz"]')) return;
+        // Překresluje rám, ne tenhle soubor rovnou. Rám za kreslením
+        // dopisuje roli a tabulátor (dosah() v app.js) a bez toho by se
+        // na čerstvě vypsané nálezy a příkazy nedalo stoupnout
+        // klávesnicí: na PC se chodí tabulátorem a hledání se dělá
+        // hlavně na PC.
+        projev();
       });
 
       el.addEventListener('click', function (e) {
@@ -17442,6 +18607,501 @@ window.Etalon = window.Etalon || {};
 })();
 
 /* ============================================================
+   Etalon, rozdělovník. Obrazovka Board, oddíl 1 v docs/15.
+
+   Tabulka, kdo co dělá. Řádek je kus práce, sloupec je člověk,
+   v průsečíku stojí stav. Nová data pro to nevznikají: skládá se to
+   z rozdělané zakázky a nesplněného slibu, tedy z toho, co majitele
+   má už podle docs/14-tym.md. Počítá to Etalon.data.rozdelovnik(),
+   tenhle soubor kreslí a obsluhuje dvě gesta.
+
+   TO NEJDŮLEŽITĚJŠÍ, CO O TÉHLE OBRAZOVCE MUSÍ BÝT VIDĚT: tabulka se
+   plní z dat, která leží v tomhle přístroji, ne v týmu. Max u sebe
+   uvidí svoje zakázky, ne Davidovy, protože appka nemá server a mít ho
+   nemá. Stojí to na obrazovce větou, ne jen tady v komentáři, jinak by
+   si každý druhý myslel, že se dívá na celý tým. Jediná část, která
+   opravdu společná je, je činnost z GitHubu, a ta se kreslí zvlášť
+   a pod vlastním popiskem.
+
+   DVĚ GESTA, ŽÁDNÝ FORMULÁŘ:
+
+     ťuknutí do prázdného průsečíku   práce spadne tomu sloupci
+     ťuknutí do obsazeného průsečíku  výběr, kdo to dělá, i s nikým
+     podržení obsazeného průsečíku    práce se posune dál
+
+   Prázdný průsečík se držet nedá schválně. Držení posouvá práci a práce
+   je vlastnost řádku, ne sloupce, takže tu má být jediná úchytka: ta
+   buňka, ve které stav opravdu stojí. Zamáčknutí, které skončí nic,
+   je horší než gesto, které se nespustí.
+
+   POSUN DÁL je u každého druhu něco jiného, protože stav je odvozený,
+   ne uložený. Zakázka se posune o fázi (posunFazi), slib se odškrtne
+   (splnSlib) a tím z rozdělovníku odejde. U zakázky s termínem na dnešek
+   zůstane stav hoří i po posunu, protože termín přebíjí fázi, viz
+   stavZakazky() v data.js. Není to vada, jen se posunulo to, co se
+   posunout dá, a řekne se to nahlas.
+
+   Klávesnicí se posouvá v detailu zakázky, ne odsud: dlouhý stisk
+   klávesnice nemá. Proto je jméno práce tlačítko a vede do detailu.
+
+   Kresli() se smí spustit kolikrát chce a musí skončit vždycky stejně.
+   Obsah se proto skládá do řetězce a zapisuje se, jen když se změnil.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+window.Etalon.obrazovky = window.Etalon.obrazovky || {};
+
+(function () {
+  'use strict';
+
+  var D = window.Etalon.data;
+  var O = window.Etalon.obrazovky;
+
+  // Pohyb a zvuk jsou volitelné vrstvy. V sestavení jsou vždycky, ale
+  // obrazovka se o ně nesmí opřít: bez nich musí stav naskočit, ne
+  // zmizet. Náhrady proto končí ve stejném stavu, jen okamžitě.
+  var P = window.Etalon.pohyb || {
+    zamitni: function () {},
+    bezPohybu: function () { return true; }
+  };
+  var Z = window.Etalon.zvuk || { cvak: function () {} };
+
+  // Rám se skládá až za moduly, takže se hledá při každém použití.
+  function A() { return window.Etalon.app; }
+
+  function rekni(text) { var a = A(); if (a) a.rekni(text); }
+
+  /** Překreslení bez zápisu do dat. Přepnutí sloupce nic neukládá, je to
+      poloha oka, ne stav přístroje, takže se o něm posluchači zmen()
+      nedozvědí a obrazovku musí požádat sama. */
+  function projev() { var a = A(); if (a) a.prekresli(); }
+
+  // ============================================================
+  // NÁŘADÍ
+  // ============================================================
+
+  function p(el, klic) { return el.querySelector('[data-p="' + klic + '"]'); }
+
+  function pis(el, klic, text) {
+    var x = p(el, klic);
+    if (x && x.textContent !== text) x.textContent = text;
+    return x;
+  }
+
+  /** Zapíše obsah, jen když se opravdu změnil. Kresli() běží při každé
+      změně dat a přepisování DOM naslepo by shodilo stisk pod prstem. */
+  function slozeni(el, kod) {
+    if (!el || el.dataset.slozeno === kod) return el;
+    el.innerHTML = kod;
+    el.dataset.slozeno = kod;
+    return el;
+  }
+
+  /** Do značek nesmí nic syrového. Jména lidí i názvy zakázek se píšou
+      rukou a majitel se navíc může jmenovat po značce, kterou by
+      prohlížeč vzal vážně. */
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function kusy(n, jedna, dve, pet) {
+    if (n === 1) return jedna;
+    if (n >= 2 && n <= 4) return dve;
+    return pet;
+  }
+
+  function prazdno(nadpis, veta) {
+    return '<div class="prazdno"><b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+  }
+
+  // ============================================================
+  // SLOUPCE
+  //
+  // Sloupec je člověk a k lidem patří ještě jeden na práci bez majitele.
+  // Kreslí se vždycky, i prázdný: prázdno je platný stav, ne chyba, a bez
+  // toho sloupce by se práce nedala odebrat zpátky nikomu.
+  //
+  // STROP SLOUPCŮ. Naměřeno v sestavené appce, ne odhadnuto:
+  //   plocha nad 900 body       620 bodů, tabulce z toho zbyde 604
+  //   nejširší popisek v appce   77 bodů  (Proposals v nabídce, 77,4)
+  //   jméno práce, nejmíň       120 bodů
+  //   mezera mezi sloupci        14 bodů
+  // 120 + 5 * (77 + 14) = 575, tedy pět sloupců se vejde a šestý ne.
+  // Kdo má lidí víc, dostane i na desce jeden sloupec naráz a přepínač
+  // zůstane: tabulka, ve které se popisky dotýkají, je horší než tabulka
+  // po částech. Nic v kódu nesmí předpokládat, že jsou lidi tři.
+  // ============================================================
+
+  var STROP_SLOUPCU = 5;
+
+  // Který sloupec je vidět na úzké ploše. Není to nastavení přístroje,
+  // je to způsob, jakým se na tabulku zrovna koukám, tak se neukládá:
+  // obrazovka se otevírá na tom, kdo u přístroje sedí.
+  var vidim = null;
+
+  function jmenoSloupce(s) {
+    // Sloupec bez majitele se v hlavičce a v přepínači jmenuje krátce.
+    // Nepřiřazeno je jedenáct znaků verzálkami, tedy přes devadesát bodů,
+    // a to je nad naměřenou mezí sloupce.
+    return s.id ? s.jm : 'Nikdo';
+  }
+
+  function dlouheJmeno(s) { return s.id ? s.jm : 'Nepřiřazeno'; }
+
+  function sloupce(r) {
+    return r.lide.concat([r.nepriradeno]);
+  }
+
+  /** Do kterého sloupce ten řádek patří. Musí to počítat stejně jako
+      rozdelovnik() v data.js: práce člověka, který už v seznamu není,
+      spadne mezi nepřiřazenou, aby ji bylo vidět. Kdyby se to tady
+      počítalo jen porovnáním kdo a id sloupce, zmizela by z tabulky
+      docela. */
+  function kamPatri(radek, sl) {
+    var kam = '';
+    sl.forEach(function (s) { if (s.id && s.id === radek.kdo) kam = s.id; });
+    return kam;
+  }
+
+  // ============================================================
+  // TABULKA
+  // ============================================================
+
+  /** Podřádek k jménu práce. Mrtvý odkaz po smazaném člověku se dopisuje
+      sem, protože ve sloupci nepřiřazeno by se tvářil jako práce, kterou
+      nikdo nikdy neměl. */
+  function podRadek(radek, patri) {
+    var casti = [radek.popis];
+    if (radek.kdo && !patri) casti.push('zbylo po ' + radek.jmeno);
+    return casti.filter(function (x) { return !!x; }).join(', ');
+  }
+
+  function bunka(radek, s, patri, nazvy) {
+    var ma = s.id === patri;
+    var stav = ma ? (nazvy[radek.stav] || '') : '';
+    var popis = radek.nazev + ', ' + dlouheJmeno(s) + ', ' +
+      (ma ? stav : 'volné');
+    return '<button class="bunka' + (s.id === vidim ? ' on' : '') +
+      (ma ? ' ' + radek.stav : ' nic') + '" type="button"' +
+      ' data-akce="cil" data-druh="' + esc(radek.druh === 'slib' ? 'sliby' : 'zakazky') + '"' +
+      ' data-id="' + esc(radek.id) + '" data-kdo="' + esc(s.id) + '"' +
+      (ma ? ' data-ma="ano"' : '') +
+      ' aria-label="' + esc(popis) + '">' +
+      // Prázdný průsečík drží tečku. Je to znamení, že tu místo je,
+      // ne že se v něm něco děje, takže je v nejsvětlejší tuši a lehkost
+      // jí dělá velikost znaku, ne vyblednutí.
+      (ma ? esc(stav) : '&middot;') + '</button>';
+  }
+
+  function radek(x, sl, nazvy) {
+    var patri = kamPatri(x, sl);
+    var pod = podRadek(x, patri);
+    // Kam řádek vede, ví data.js. Slib detail nemá, tak se jde do seznamu
+    // slibů a nepředává se nic.
+    var cil = ' data-go="' + esc(x.kam) + '"' +
+      (x.arg ? ' data-id="' + esc(x.arg) + '"' : '');
+    var jm = (x.cislo ? x.cislo + ' ' : '') + x.nazev;
+    return '<div class="radek">' +
+      '<button class="co" type="button"' + cil + '>' +
+      '<span class="txt">' + esc(jm) + '</span>' +
+      (pod ? '<span class="sub">' + esc(pod) + '</span>' : '') +
+      '</button>' +
+      sl.map(function (s) { return bunka(x, s, patri, nazvy); }).join('') +
+      '</div>';
+  }
+
+  function hlava(sl) {
+    return '<div class="hlava"><span class="lbl prace">Práce</span>' +
+      sl.map(function (s) {
+        return '<span class="lbl kdo' + (s.id === vidim ? ' on' : '') +
+          '" aria-label="' + esc(dlouheJmeno(s)) + '">' +
+          esc(jmenoSloupce(s)) + '</span>';
+      }).join('') + '</div>';
+  }
+
+  function tabulka(r, sl) {
+    if (!r.kolik) {
+      // Prázdno je hlavní stav, protože appka se otevírá prázdná.
+      // Musí říct, odkud se práce bere, a nabídnout první krok: ručně
+      // se do rozdělovníku nepíše, tak by rada "přidej řádek" lhala.
+      return prazdno('Není co dělit',
+        'Rozdělovník se plní sám z rozdělaných zakázek a z nesplněných ' +
+        'slibů, ručně se do něj nezapisuje. Až nějaké budou, objeví se tu ' +
+        'řádky.') +
+        '<div class="center mt3">' +
+        '<button class="pill solid" data-go="nova">Nová zakázka</button></div>';
+    }
+    return '<div class="mrizka" style="--sloupcu:' + sl.length + '">' +
+      hlava(sl) +
+      r.radky.map(function (x) { return radek(x, sl, r.nazvyStavu); }).join('') +
+      '</div>';
+  }
+
+  /** Přepínač sloupce. Rytina nad tabulkou, ne řada tlačítek, a kreslí
+      se jen tehdy, když je co přepínat. Nad prázdnou appkou se proto
+      nekreslí vůbec. Na desce ho schová CSS, tam je vidět celá tabulka.
+
+      Poloha se do značek nepíše, přehazuje se až třídou, aby přepnutí
+      nesmazalo tlačítko, které se právě stisklo, a nespadlo z něj
+      zaostření klávesnice. */
+  function prepinac(r, sl) {
+    if (!r.kolik) return '';
+    return sl.map(function (s) {
+      return '<button class="kdo" type="button" data-akce="kdo"' +
+        ' data-kdo="' + esc(s.id) + '"' +
+        ' aria-label="' + esc(dlouheJmeno(s)) + '">' +
+        esc(jmenoSloupce(s)) + '</button>';
+    }).join('');
+  }
+
+  function poloha(el) {
+    var host = p(el, 'kdo');
+    if (!host) return;
+    host.querySelectorAll('[data-kdo]').forEach(function (b) {
+      var on = b.dataset.kdo === vidim;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  // ============================================================
+  // SPOLEČNÁ ČÁST, TEDY ČINNOST Z GITHUBU
+  //
+  // Tohle je jediné místo na obrazovce, které je pro celý tým stejné,
+  // a proto stojí pod vlastním popiskem a pod vlastní linkou. Data jdou
+  // z window.Etalon.zvenku.tym(), tedy ze statického souboru, který
+  // venku skládá práce v Actions. Chybějící soubor není chyba, jen se
+  // ta část nekreslí, a to je dnes běžný stav.
+  //
+  // Nic se odsud nikam neposílá a nic se neukládá. Text zvenku je cizí
+  // text: app.js ho už umyl a ostrouhal, tady projde ještě přes esc(),
+  // protože se skládá do značek.
+  // ============================================================
+
+  function tymZvenku() {
+    var z = window.Etalon && window.Etalon.zvenku;
+    if (!z || typeof z.tym !== 'function') return null;
+    var t = z.tym();
+    return (t && t.lide && t.lide.length) ? t : null;
+  }
+
+  function spolecne() {
+    var t = tymZvenku();
+    if (!t) return '';
+    var radky = t.lide.map(function (c) {
+      var clo = D.clovekPodleGh(c.gh);
+      var jm = clo ? clo.jm : c.gh;
+      var pocet = c.commitu || 0;
+      return '<div class="row"><span class="k">' + esc(jm) +
+        (c.vetev ? ', ' + esc(c.vetev) : '') + '</span>' +
+        '<span class="v tab">' + pocet + ' ' +
+        kusy(pocet, 'commit', 'commity', 'commitů') + '</span></div>';
+    }).join('');
+    var kdy = t.kdy ? ', sebráno ' + D.datum(t.kdy) : '';
+    // Linka tady není přetažená přes celou plochu jako nad tabulkou:
+    // na desce leží tenhle oddíl v úzkém sloupci a přetažení by ho
+    // useklo o kus dřív, než končí poslední sloupec tabulky.
+    return '<div class="rule mt4"></div>' +
+      '<span class="lbl mt3">Společné, z GitHubu' + esc(kdy) + '</span>' +
+      '<div class="list tight mt2">' + radky + '</div>' +
+      '<span class="lbl mt2">Tahle část je pro celý tým stejná, ' +
+      'na rozdíl od tabulky nad ní</span>';
+  }
+
+  // ============================================================
+  // ÚKONY
+  // ============================================================
+
+  /** Přiřazení do sloupce. Prázdný průsečík je cíl, ťuknutí do něj práci
+      přesune. Prázdné kdo je poctivá volba, ne chyba: znamená nikomu. */
+  function prirad(b) {
+    var kdo = b.dataset.kdo || '';
+    var zmenene = D.prirad(b.dataset.druh, b.dataset.id, kdo);
+    if (!zmenene) { P.zamitni(b); Z.cvak('chyba'); rekni('Tohle se přiřadit nedá'); return; }
+    Z.cvak('kov');
+    rekni(kdo ? 'Má to ' + D.jmenoCloveka(kdo) : 'Bez majitele');
+  }
+
+  /** Obsazený průsečík je úchytka práce, ne cíl. Ťuknutím se otevře
+      výběr, protože jedině z něj vede cesta ke komukoli, i k nikomu,
+      a to i tehdy, když se sloupec nikoho zrovna nevejde na displej. */
+  function zeptejSeKdo(b) {
+    var a = A();
+    if (!a) return;
+    var druh = b.dataset.druh;
+    var id = b.dataset.id;
+    var ted = b.dataset.kdo || '';
+    var volby = D.lide().map(function (c) {
+      return {
+        nadpis: c.jm,
+        pod: c.id === ted ? 'dělá to teď' : (c.id === D.ja() ? 'to jsem já' : ''),
+        kdo: c.id
+      };
+    });
+    volby.push({ nadpis: 'Nikomu', pod: 'práce zůstane nepřiřazená', kdo: '' });
+    a.vyber('Kdo to dělá', volby, function (v) {
+      if (v.kdo === ted) return;
+      D.prirad(druh, id, v.kdo);
+      Z.cvak('kov');
+      rekni(v.kdo ? 'Má to ' + D.jmenoCloveka(v.kdo) : 'Bez majitele');
+    });
+  }
+
+  /** Posun dál. Zakázka o fázi, slib do splněných. Obojí se dá vzít
+      zpátky, zakázka v detailu a slib odškrtnutím v Slibech, takže je
+      to posun, ne nevratný úkon. */
+  function posunDal(b) {
+    if (b.dataset.druh === 'sliby') {
+      D.splnSlib(b.dataset.id);
+      Z.cvak('cedule');
+      rekni('Splněno');
+      return;
+    }
+    var faze = D.posunFazi(b.dataset.id, 1);
+    if (!faze) { P.zamitni(b); Z.cvak('chyba'); rekni('Dál už to nejde'); return; }
+    Z.cvak('mechanika');
+    rekni('Posunuto na ' + faze);
+  }
+
+  // ============================================================
+  // DLOUHÝ STISK
+  //
+  // Obsluhuje se delegací, protože tabulka se překresluje při každé
+  // změně dat a vázat gesto na každou buňku zvlášť by znamenalo vázat
+  // ho pokaždé znovu. Třídy jsou ze slovníku v pohyb.css, tedy drzi
+  // a cvaklo, ne vlastní animace.
+  //
+  // Práh je stejných 420 ms jako u medailonu a u nabídky, aby mělo
+  // držení v celé appce jednu délku. Tah držení ruší: prst, který se
+  // rozjel, chce rolovat, a to není dlouhý stisk.
+  // ============================================================
+
+  var DRZENI = 420;
+  var POSUN_ZRUSI = 10;
+
+  function navazDrzeni(host) {
+    var casovac = null;
+    var drzena = null;
+    var drzeno = false;
+    var x0 = 0;
+    var y0 = 0;
+
+    function pust(cvaklo) {
+      clearTimeout(casovac);
+      var co = drzena;
+      drzena = null;
+      if (!co) return;
+      co.classList.remove('drzi');
+      if (!cvaklo || P.bezPohybu()) return;
+      co.classList.remove('cvaklo');
+      void co.offsetWidth;
+      co.classList.add('cvaklo');
+      setTimeout(function () { co.classList.remove('cvaklo'); }, 240);
+    }
+
+    host.addEventListener('pointerdown', function (e) {
+      // Nový stisk vždycky zruší minulý. Když se tabulka překreslila
+      // ještě pod prstem, kliknutí za podržením nemusí vůbec přijít
+      // a příznak by jinak zůstal viset a snědl první opravdové ťuknutí.
+      drzeno = false;
+      pust(false);
+      if (e.button > 0) return;
+      // Držet se dá jen průsečík, ve kterém stav opravdu stojí. Prázdný
+      // se drží nadarmo, tak se nezamáčkne ani nespustí.
+      var b = e.target.closest('.bunka[data-ma]');
+      if (!b) return;
+      drzena = b;
+      x0 = e.clientX;
+      y0 = e.clientY;
+      b.style.setProperty('--t-drzeni', DRZENI + 'ms');
+      b.classList.add('drzi');
+      casovac = setTimeout(function () {
+        var cil = drzena;
+        drzeno = true;
+        pust(true);
+        if (cil) posunDal(cil);
+      }, DRZENI);
+    });
+
+    host.addEventListener('pointermove', function (e) {
+      if (!drzena) return;
+      if (Math.abs(e.clientX - x0) > POSUN_ZRUSI ||
+          Math.abs(e.clientY - y0) > POSUN_ZRUSI) pust(false);
+    }, { passive: true });
+
+    host.addEventListener('pointerup', function () { pust(false); });
+    host.addEventListener('pointercancel', function () { pust(false); });
+
+    // Podržení končí puštěním a to prohlížeč pošle ještě jako kliknutí.
+    // Kdyby prošlo dál, otevřelo by výběr nad prací, která se právě
+    // posunula.
+    host.addEventListener('click', function (e) {
+      if (!drzeno) return;
+      drzeno = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+
+    // Podržení na dotykovém displeji jinak vyvolá systémovou nabídku.
+    host.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+
+  // ============================================================
+  // OBRAZOVKA
+  // ============================================================
+
+  O.board = {
+
+    sestav: function (el) {
+      var host = p(el, 'tabulka');
+      if (host) navazDrzeni(host);
+
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-akce]');
+        if (!b) return;
+        if (b.dataset.akce === 'kdo') {
+          vidim = b.dataset.kdo || '';
+          Z.cvak('kov');
+          projev();
+          return;
+        }
+        if (b.dataset.akce !== 'cil') return;
+        if (b.dataset.ma) zeptejSeKdo(b);
+        else prirad(b);
+      });
+    },
+
+    kresli: function (el) {
+      var r = D.rozdelovnik();
+      var sl = sloupce(r);
+
+      // Kdo je vidět na úzké ploše. Uložená volba platí, jen když
+      // takový sloupec pořád existuje: člověk se dá v Nastavení
+      // přejmenovat i odebrat a tabulka po něm nesmí zůstat prázdná.
+      var znamy = false;
+      sl.forEach(function (s) { if (s.id === vidim) znamy = true; });
+      if (!znamy) vidim = r.ja;
+
+      // Jeden sloupec naráz i na desce, když se lidí vejde míň, než jich
+      // je. Rozhoduje se tady, protože počet lidí zná modul, ne CSS.
+      var obrazovka = el.querySelector('.s-board');
+      if (obrazovka) obrazovka.classList.toggle('jeden', sl.length > STROP_SLOUPCU);
+
+      pis(el, 'pocet', String(r.kolik));
+      slozeni(p(el, 'kdo'), prepinac(r, sl));
+      poloha(el);
+      slozeni(p(el, 'tabulka'), tabulka(r, sl));
+      slozeni(p(el, 'napoveda'), r.kolik
+        ? 'Ťuknutím se práce přiřadí, podržením stavu posune dál'
+        : '');
+      slozeni(p(el, 'spolecne'), spolecne());
+    }
+  };
+})();
+
+/* ============================================================
    Etalon, termínovník povinností, v liště Deadlines.
 
    Oddíl A z docs/08-cim-nahradit-cas.md. Ze všech prověřených nápadů
@@ -17716,6 +19376,1049 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'dalsi', dalsi ? 'Další ' + lhuta(dalsi) : 'Dál nic');
 
       slozeni(p(el, 'seznam'), seznam(vse));
+    }
+  };
+})();
+
+/* ============================================================
+   Etalon, Report, tedy co kdo udělal za období.
+
+   Návrh je v docs/15-rozdelovnik-reporty-github.md, oddíl 2, datový
+   model týmu v docs/14-tym.md.
+
+   Nic se tady nepočítá. Období dá Etalon.data.obdobi(), souhrn nad
+   přístrojem dá Etalon.data.report(od, do, kdo), činnost z GitHubu dá
+   window.Etalon.zvenku.tym(). Tenhle soubor z toho jen skládá text
+   a kreslí. Stejný vzor jako 70-terminy.js: když se změní pravidlo,
+   mění se v datech, ne tady.
+
+   Čtyři věci, na kterých obrazovka stojí:
+
+   1. Období jsou tři možnosti, ne kalendář. Kalendář znamená dvě
+      obrazovky a rozhodování, tohle je jedno ťuknutí. Člověk jsou dvě
+      možnosti, já a všichni, výchozí je já, protože otázka zní, co jsem
+      udělal, ne co dělá tým.
+   2. Hodiny a commity stojí vedle sebe, protože to je ta zajímavá
+      dvojice. Hodina bez výstupu i commit bez hodiny jsou obojí
+      podezřelé a poznat se to dá jedině tak, že jsou obě čísla naráz
+      vidět. Když se rozejdou, jedna rytá věta to pojmenuje jménem.
+   3. Commity jsou za JINÉ období než hodiny. Práce v Actions sbírá
+      posledních zhruba třicet dní, kdežto report je za týden nebo za
+      měsíc, a nedá se to sesadit: soubor nese součet za člověka, ne
+      commity po dnech. Proto to u čísla i v textu stojí napsané. Tvrdit,
+      že je to za totéž období, by byla lež o cizí práci.
+   4. Výstup je text, ne obrázek. Text se dá opravit, než se odešle, a do
+      schránky jde přesně to, co je vidět na displeji. Appka ho nikdy
+      neodesílá sama, ten zámek platí dál.
+
+   Prázdný stav je hlavní stav. Appka se otevírá prázdná a většina
+   období v ní nic nemá, takže report nad prázdnem musí říct, že se nic
+   nestalo, ne ukázat tabulku nul. Přepínač období přitom zůstane, aby
+   se dalo jedním ťuknutím podívat jinam.
+
+   Chybějící /tym.json není chyba. Bez něj se sloupec s commity nekreslí
+   a report je jen z přístroje, tedy přesně to, co appka umí i v letadle.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+window.Etalon.obrazovky = window.Etalon.obrazovky || {};
+
+(function () {
+  'use strict';
+
+  var D = window.Etalon.data;
+  var O = window.Etalon.obrazovky;
+
+  // Pohyb a zvuk jsou volitelné vrstvy, plochý režim je smí celé vypnout.
+  // Bez nich má obrazovka fungovat celá, jen tiše a bez dojezdu. Náhrady
+  // proto končí ve stejném stavu jako pohyb, jen okamžitě.
+  var P = window.Etalon.pohyb || {
+    cislo: function (el, text) { if (el) el.textContent = text; },
+    lamely: function () {},
+    zamitni: function () {},
+    bezPohybu: function () { return true; }
+  };
+  var Z = window.Etalon.zvuk || { cvak: function () {} };
+
+  // Rám se skládá až za moduly, takže se hledá při každém použití.
+  function A() { return window.Etalon.app || null; }
+  function rekni(text) { var a = A(); if (a) a.rekni(text); }
+
+  /** Činnost z GitHubu. Čtenář bydlí v app.js, který se skládá až za
+      moduly, takže se na něj nesmí sáhnout dřív než při kreslení. Když
+      tam ještě není, je to totéž jako chybějící soubor: prázdno. */
+  function tym() {
+    var z = window.Etalon.zvenku;
+    if (z && typeof z.tym === 'function') return z.tym();
+    return { kdy: '', dnu: 0, lide: [], pr: [], issues: [] };
+  }
+
+  // ============================================================
+  // NÁŘADÍ
+  // ============================================================
+
+  function q(el, klic) { return el ? el.querySelector('[data-p="' + klic + '"]') : null; }
+
+  /** Zápis textu jen tehdy, když se opravdu liší. Kresli() běží při každé
+      změně dat a zbytečný zápis by shodil výběr textu pod prstem. */
+  function pis(el, klic, text) {
+    var x = q(el, klic);
+    if (x && x.textContent !== text) x.textContent = text;
+    return x;
+  }
+
+  function ukaz(el, klic, stav) {
+    var x = q(el, klic);
+    if (x) x.hidden = !stav;
+    return x;
+  }
+
+  /** Číslo bez směru, tedy stav, u kterého nahoru a dolů nic neznamená.
+      Změněný kus dosedne shora jako číslice na vodoměru. Hodiny ani
+      commity nerostou a neklesají, ty se přepnutím období vymění za
+      jiné, takže by šipka nahoru nebo dolů tvrdila něco, co se nestalo. */
+  function pisTise(el, klic, text) {
+    var x = q(el, klic);
+    if (x) P.cislo(x, text);
+    return x;
+  }
+
+  function kusy(n, jedna, dve, pet) {
+    if (n === 1) return jedna;
+    if (n >= 2 && n <= 4) return dve;
+    return pet;
+  }
+
+  /** Den i s rokem. Report se dělá i za loňský měsíc a "7. srpna" bez
+      roku by u něj tvrdilo něco jiného, než co se počítalo. */
+  function denRok(s) {
+    if (!s) return '';
+    return D.datum(s) + ' ' + D.zDne(s).getFullYear();
+  }
+
+  /** Od a do jednou větou. Rok se píše jednou a měsíc taky, když je
+      stejný: "1. až 7. srpna 2026" se čte líp než dvakrát celé datum.
+      Prázdná hranice znamená bez hranice, tak se to i napíše. */
+  function rozsahDnu(od, do_) {
+    if (!od && !do_) return 'celá historie přístroje';
+    if (!od) return 'do ' + denRok(do_);
+    if (!do_) return 'od ' + denRok(od);
+    if (od === do_) return denRok(od);
+    var a = D.zDne(od), b = D.zDne(do_);
+    if (a.getFullYear() !== b.getFullYear()) return denRok(od) + ' až ' + denRok(do_);
+    if (a.getMonth() === b.getMonth()) return a.getDate() + '. až ' + denRok(do_);
+    return D.datum(od) + ' až ' + denRok(do_);
+  }
+
+  /** Kus práce jedním řádkem: číslo, název a v závorce klient. Sedne na
+      zakázku i na posun fáze, protože obojí nese stejná tři pole. Řádek
+      bez zakázky nemá číslo ani klienta a zůstane z něj jen název. */
+  function popisKusu(x) {
+    var s = ((x.cislo ? x.cislo + ' ' : '') + (x.nazev || '')).trim();
+    if (x.klient) s += ' (' + x.klient + ')';
+    return s;
+  }
+
+  // ============================================================
+  // STAV OBRAZOVKY
+  //
+  // Volba období a člověka leží na obrazovce, ne v datech. Je to otázka,
+  // na kterou se člověk ptá teď, ne nastavení přístroje, a uložená volba
+  // by příště odpovídala na něco, na co se nikdo neptal.
+  // ============================================================
+
+  var OBDOBI = ['tyden', 'mesic', 'odFaktury'];
+  var KDO = ['ja', 'vsichni'];
+
+  function volba(el, rada, moznosti) {
+    var x = el.dataset[rada];
+    if (moznosti.indexOf(x) < 0) {
+      x = moznosti[0];
+      el.dataset[rada] = x;
+    }
+    return x;
+  }
+
+  /** Vybraná volba dostane plnou tuš a tečku pod sebou. Přepínač se
+      nepřestavuje z kódu, jen se na něm přehazuje značka: přepsat ho
+      naslepo by shodilo zaostření z klávesnice zrovna na té volbě,
+      kterou právě někdo zmáčkl. */
+  function znacka(el, rada, vybrane) {
+    var vse = el.querySelectorAll('[data-akce="' + rada + '"]');
+    [].forEach.call(vse, function (x) {
+      var on = x.dataset.id === vybrane;
+      if (x.classList.contains('on') !== on) x.classList.toggle('on', on);
+      var stav = on ? 'true' : 'false';
+      if (x.getAttribute('aria-pressed') !== stav) x.setAttribute('aria-pressed', stav);
+    });
+  }
+
+  // ============================================================
+  // HODINY PROTI COMMITŮM
+  //
+  // Jedna řádka na člověka: kolik zapsal hodin za období a kolik má
+  // commitů na GitHubu. Sesadit se to dá jen přes nepovinné pole gh
+  // v nastaveni.lide, viz docs/15. Kdo gh nemá, v téhle části prostě
+  // nefiguruje a není to chyba.
+  //
+  // Počítá se JEN když soubor zvenku doopravdy je. Bez něj by to byl
+  // sloupec nul vedle hodin, a k tomu report() jednou za člověka navíc,
+  // tedy práce za nic.
+  // ============================================================
+
+  function dvojice(ob, kdoId, t) {
+    if (!t.lide.length) return [];
+
+    var podleGh = {};
+    t.lide.forEach(function (x) {
+      if (x.gh) podleGh[x.gh.toLowerCase()] = x;
+    });
+
+    // Soubor zvenku sice je, ale nikdo z lidí v přístroji nemá gh, takže
+    // se ta dvě čísla nemají jak potkat. Bez téhle zkratky by se kvůli
+    // tomu pustil report() jednou za člověka navíc, a to za nic.
+    var sedi = D.lide().some(function (c) {
+      return !!(c && c.gh && podleGh[String(c.gh).toLowerCase()]);
+    });
+    if (!sedi) return [];
+
+    var out = [];
+    D.lide().forEach(function (c) {
+      if (!c) return;
+      // Filtr Já je jeden člověk, filtr Všichni jsou všichni ze seznamu.
+      if (kdoId && c.id !== kdoId) return;
+      var g = (c.gh && podleGh[String(c.gh).toLowerCase()]) || null;
+      var minut = D.report(ob.od, ob.do, c.id).minut;
+      // Kdo za období nemá ani hodinu a na GitHubu vůbec nefiguruje,
+      // do srovnání nepatří: prázdná řádka nic neříká.
+      if (!minut && !g) return;
+      out.push({
+        jm: c.jm,
+        minut: minut,
+        // gh říká, jestli se ten člověk vůbec dá s GitHubem sesadit.
+        // Bez něj nula commitů neznamená, že nic neudělal, jen že se to
+        // nedá zjistit, a nesmí se z toho nic vyvozovat.
+        gh: !!g,
+        commitu: g ? g.commitu : 0,
+        pr: g ? g.pr : 0
+      });
+    });
+    return out;
+  }
+
+  /** Věta o tom, že se hodiny a commity rozešly. Kreslí se jen tehdy,
+      když se opravdu rozešly: věta, která pokaždé říká, že je všechno
+      v pořádku, se přestane číst. Mluví se jen o lidech, kteří gh mají,
+      protože u ostatních není nula commitů zpráva, ale neznalost. */
+  function podezrele(dv) {
+    var bezHodin = [], bezCommitu = [];
+    dv.forEach(function (x) {
+      if (!x.gh) return;
+      if (x.commitu && !x.minut) bezHodin.push(x.jm);
+      if (x.minut && !x.commitu) bezCommitu.push(x.jm);
+    });
+    var veta = [];
+    if (bezHodin.length) veta.push('Commity bez hodin: ' + bezHodin.join(', ') + '.');
+    if (bezCommitu.length) veta.push('Hodiny bez commitu: ' + bezCommitu.join(', ') + '.');
+    return veta.join(' ');
+  }
+
+  // ============================================================
+  // TEXT
+  //
+  // To hlavní, co obrazovka vyrábí. Skládá se z pevných vět a z čísel,
+  // která spočítal data.js, takže stejný přístroj a stejné období dají
+  // vždycky stejný text. Oddíl, ve kterém nic není, se nepíše: nadpis
+  // s prázdnem pod sebou je šum, ne informace.
+  // ============================================================
+
+  function oddilHodiny(r) {
+    var radky = ['', 'HODINY'];
+    if (!r.minut) {
+      radky.push('Za období není zapsaná ani hodina.');
+      return radky;
+    }
+    var veta = 'Celkem ' + D.hodiny(r.minut) + ' h';
+    if (r.minutPlacenych !== r.minut) {
+      veta += ', z toho ' + D.hodiny(r.minutPlacenych) + ' h k fakturaci';
+    }
+    if (r.minutRezie) veta += ', režie ' + D.hodiny(r.minutRezie) + ' h';
+    radky.push(veta + '.');
+    r.zakazky.forEach(function (z) {
+      radky.push('  ' + popisKusu(z) + ', ' + D.hodiny(z.minut) + ' h');
+    });
+    return radky;
+  }
+
+  function oddilGithub(dv, t) {
+    var sGh = dv.filter(function (x) { return x.gh; });
+    if (!sGh.length) return [];
+
+    // Období commitů se do nadpisu píše proto, že NENÍ stejné jako období
+    // reportu. Bez toho by řádka tvrdila, že se devět commitů stalo za
+    // minulý týden, a to nikdo neví.
+    var radky = ['', t.dnu
+      ? 'HODINY ZA OBDOBÍ PROTI COMMITŮM ZA ' + D.dnu(t.dnu).toUpperCase()
+      : 'HODINY ZA OBDOBÍ PROTI COMMITŮM NA GITHUBU'];
+
+    sGh.forEach(function (x) {
+      var h = x.minut ? D.hodiny(x.minut) + ' h' : 'bez hodin';
+      var c = x.commitu
+        ? x.commitu + ' ' + kusy(x.commitu, 'commit', 'commity', 'commitů')
+        : 'bez commitu';
+      radky.push('  ' + x.jm + ', ' + h + ' a ' + c);
+    });
+
+    // Pull requesty jsou stav, ne období: kolik jich právě teď leží
+    // otevřených. Proto jen počet a na jednom řádku, ne seznam nadpisů.
+    // Cizí text z GitHubu se do reportu, který jde klientovi, nepřepisuje.
+    var otevrene = sGh.filter(function (x) { return x.pr; });
+    if (otevrene.length) {
+      radky.push('  Otevřené pull requesty: ' + otevrene.map(function (x) {
+        return x.jm + ' ' + x.pr;
+      }).join(', ') + '.');
+    }
+    if (t.kdy) radky.push('  Snímek z GitHubu z ' + denRok(t.kdy) + '.');
+    return radky;
+  }
+
+  function oddilFaze(r) {
+    if (!r.faze.length) return [];
+    var radky = ['', 'POSUNY FÁZÍ'];
+    r.faze.forEach(function (f) {
+      // První řádek historie není posun, je to založení zakázky, a v
+      // reportu je to jiná zpráva než že se něco pohnulo.
+      radky.push('  ' + D.datumKratce(f.kdy) + ' ' + popisKusu(f) + ', ' +
+        (f.zalozeno ? 'založeno' : f.faze));
+    });
+    return radky;
+  }
+
+  function oddilSliby(r) {
+    if (!r.sliby.length) return [];
+    var radky = ['', 'SPLNĚNÉ SLIBY'];
+    r.sliby.forEach(function (s) {
+      var radek = '  ' + D.datumKratce(s.kdy) + ' ' + (s.text || 'Slib');
+      if (s.komu) radek += ', ' + s.komu;
+      // Starý slib den splnění nenese, tak je ten den jen termín.
+      // Vydávat termín za den splnění by byla lež o vlastní práci.
+      if (s.odhad) radek += ', den podle termínu';
+      radky.push(radek);
+    });
+    return radky;
+  }
+
+  function oddilFaktury(r) {
+    if (!r.faktury.length) return [];
+    var radky = ['', 'VYSTAVENÉ FAKTURY'];
+    r.faktury.forEach(function (f) {
+      var radek = '  ' + D.datumKratce(f.vystaveno) + ' ' +
+        (f.cislo || 'bez čísla') + ', ' + D.cislo(f.castka) + ' Kč';
+      if (f.druh) radek += ', ' + f.druh;
+      if (f.nazev) radek += ', ' + f.nazev + (f.klient ? ' (' + f.klient + ')' : '');
+      radky.push(radek);
+    });
+    radky.push('  Celkem ' + D.cislo(r.fakturovano) + ' Kč.');
+    return radky;
+  }
+
+  function textReportu(ob, r, dv, t) {
+    var radky = [
+      'Report, ' + ob.nazev.toLowerCase(),
+      rozsahDnu(r.od, r.do) + ', ' + (r.jmeno || 'všichni')
+    ];
+    radky = radky
+      .concat(oddilHodiny(r))
+      .concat(oddilGithub(dv, t))
+      .concat(oddilFaze(r))
+      .concat(oddilSliby(r))
+      .concat(oddilFaktury(r));
+    return radky.join('\n');
+  }
+
+  /** Věta pro období, ve kterém se nic nestalo. Období se v ní jmenuje
+      dny, ne názvem: "od poslední faktury" se do věty nedá vsadit tak,
+      aby to byla čeština, a den je stejně to, na co se člověk ptá. */
+  function vetaPrazdna(r, kdoId) {
+    return 'V období ' + rozsahDnu(r.od, r.do) + ' není zapsaná ani hodina, ' +
+      'žádný posun fáze, splněný slib ani vystavená faktura.' +
+      (kdoId
+        ? ' Zkus delší období, nebo přepni na všechny.'
+        : ' Zkus delší období, nebo zapiš hodiny v Timesheetu.');
+  }
+
+  // ============================================================
+  // SCHRÁNKA
+  //
+  // Jediný úkon celé obrazovky a jediné místo, kde text opouští appku.
+  // Odchází do schránky téhle jedné hlavy, ne na síť. Odeslat ho musí
+  // člověk sám, a to je celý ten zámek: ven odsud nevede cesta.
+  // ============================================================
+
+  /** Náhrada pro prostředí, kde schránka přes rozhraní nejde. Průchod
+      i galerie běží přes file://, kde ji Chromium zamyká, a stará pole
+      výběrem projdou pořád. Když neprojde ani to, řekne se to nahlas:
+      tvářit se, že text ve schránce je, je horší než přiznat, že není. */
+  function nouzovka(text) {
+    try {
+      var pole = document.createElement('textarea');
+      pole.value = text;
+      pole.setAttribute('readonly', '');
+      pole.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+      document.body.appendChild(pole);
+      pole.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(pole);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function doSchranky(text, hotovo) {
+    if (!text) { hotovo(false); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { hotovo(true); },
+        function () { hotovo(nouzovka(text)); }
+      );
+      return;
+    }
+    hotovo(nouzovka(text));
+  }
+
+  /** Cuknutí, kterým se potvrdí zkopírování. Je to západka: dosedne přes
+      klidovou polohu a vrátí se. Třídu si nasazuje modul, takže si ji
+      musí i sundat, jinak by na tlačítku zůstala ležet a druhé cvaknutí
+      by se nespustilo. */
+  function cvakni(x) {
+    if (!x || P.bezPohybu()) return;
+    x.classList.remove('cvaklo');
+    void x.offsetWidth;
+    x.classList.add('cvaklo');
+    setTimeout(function () { x.classList.remove('cvaklo'); }, 240);
+  }
+
+  /** Prvek, ze kterého se kopírovalo, potvrdí úkon sám: schránka je
+      neviditelná a bez odpovědi na místě doteku by ruka nevěděla, jestli
+      se něco stalo. Když to nešlo, zavrtí místo cuknutí hlavou, protože
+      to je v celé appce znamení nemožného úkonu. */
+  function zkopiruj(x, text) {
+    Z.cvak('guma');
+    doSchranky(text, function (ok) {
+      if (!ok) {
+        P.zamitni(x);
+        rekni('Do schránky to nešlo, vyber text prstem');
+        return;
+      }
+      cvakni(x);
+      // Připomínka, ne oslava. Zkopírováno neznamená odesláno a appka
+      // to za nikoho neudělá.
+      rekni('Report ve schránce, odesíláš ty');
+    });
+  }
+
+  // ============================================================
+  // POHYB
+  //
+  // Jediná věc, kterou si CSS samo nespustí: přehození listu, když se
+  // přepne období nebo člověk. Pouští se z doteku, ne z kreslení.
+  // Kresli() běží při každé změně dat a text se přitom nemění, takže by
+  // pás jinak přeskakoval pokaždé, když se v appce zapíše hodina.
+  // ============================================================
+
+  /** Nájezd po lamelách se nasazuje na PÁS, ne na text v něm: lamely()
+      rozhýbe děti té plochy, na kterou se nasadí, a text sám žádné děti
+      nemá. Kdyby se dal na něj, nestalo by se nic a nikdo by si toho
+      nevšiml, protože je to jen pohyb. */
+  function prehodList(pas, text, predtim) {
+    if (!pas || !text || text.textContent === predtim) return;
+    P.lamely(pas);
+  }
+
+  function prepni(el, rada, id) {
+    // Co se nemění, se nehýbe. Druhé ťuknutí do zapnuté volby nesmí
+    // přehodit list ani cvaknout: nic se nestalo.
+    if (!id || el.dataset[rada] === id) return;
+    el.dataset[rada] = id;
+
+    var pas = el.querySelector('.pas');
+    var text = q(el, 'text');
+    var predtim = text ? text.textContent : '';
+    // Nový report se čte odshora. Bez tohohle zůstane pás odrolovaný
+    // tam, kde končil ten předchozí, a začátek je schovaný nad hranou.
+    if (pas) pas.scrollTop = 0;
+
+    Z.cvak('tik');
+    var a = A();
+    if (a) a.prekresli();
+    prehodList(pas, q(el, 'text'), predtim);
+  }
+
+  // ============================================================
+  // OBRAZOVKA
+  // ============================================================
+
+  O.report = {
+
+    sestav: function (el) {
+      el.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-akce]');
+        if (!t) return;
+        var akce = t.dataset.akce;
+        if (akce === 'obdobi' || akce === 'kdo') { prepni(el, akce, t.dataset.id); return; }
+        if (akce === 'kopiruj') {
+          // Text se bere z displeje, ne ze skládání znovu. Do schránky
+          // pak jde přesně to, co je vidět. Druhé skládání by mohlo
+          // vydat něco jiného a nikdo by si toho nevšiml.
+          var text = q(el, 'text');
+          zkopiruj(t, text ? text.textContent : '');
+        }
+      });
+
+      // Přepínač je rytina, ne tlačítko, takže si obsluhu klávesnice musí
+      // nasadit sám. Na PC se chodí tabulátorem a volba, na kterou se dá
+      // dojít, ale nedá se zmáčknout, je horší než žádná.
+      el.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var t = e.target && e.target.closest
+          ? e.target.closest('[data-akce="obdobi"], [data-akce="kdo"]') : null;
+        if (!t) return;
+        // Mezerník by jinak odrolil plochu pod prstem.
+        e.preventDefault();
+        prepni(el, t.dataset.akce, t.dataset.id);
+      });
+    },
+
+    kresli: function (el) {
+      var jakeObdobi = volba(el, 'obdobi', OBDOBI);
+      var jakyKdo = volba(el, 'kdo', KDO);
+      znacka(el, 'obdobi', jakeObdobi);
+      znacka(el, 'kdo', jakyKdo);
+
+      // Přepínač, který nic nepřepíná, je šum, viz docs/14-tym.md.
+      // U jednoho člověka v přístroji nemá filtr co dělit.
+      var lidi = D.lide().length;
+      var rada = el.querySelector('[data-rada="kdo"]');
+      if (rada) rada.hidden = lidi < 2;
+
+      var ob = D.obdobi(jakeObdobi);
+      var kdoId = (jakyKdo === 'ja' && lidi > 1) ? D.ja() : '';
+      var r = D.report(ob.od, ob.do, kdoId);
+      var t = tym();
+      var dv = dvojice(ob, kdoId, t);
+
+      var commitu = dv.reduce(function (a, x) { return a + x.commitu; }, 0);
+
+      pis(el, 'nazev', ob.nazev);
+
+      // Prázdno je stav, ne chyba. Commity ho ale ruší: když v přístroji
+      // není ani hodina a na GitHubu přitom něco je, tak se něco stalo
+      // a je to zrovna ten případ, kvůli kterému ta dvě čísla stojí vedle
+      // sebe. Zamlčet ho větou "nic se nestalo" by bylo to nejhorší.
+      var nic = r.prazdny && !commitu;
+      ukaz(el, 'telo', !nic);
+      ukaz(el, 'prazdno', nic);
+
+      if (nic) {
+        pis(el, 'prazdnoVeta', vetaPrazdna(r, kdoId));
+        return;
+      }
+
+      pisTise(el, 'hodiny', D.hodiny(r.minut));
+      // Řádek bez zakázky se do počtu zakázek nepočítá: režie a hodiny
+      // mimo zakázku mají v rozpadu vlastní řádek, ale zakázka to není.
+      var kolikZakazek = r.zakazky.filter(function (z) { return !!z.id; }).length;
+      pis(el, 'hodinyPod', kolikZakazek
+        ? 'hodin, ' + kolikZakazek + ' ' + kusy(kolikZakazek, 'zakázka', 'zakázky', 'zakázek')
+        : 'hodin');
+
+      // Bez souboru zvenku se sloupec s commity nekreslí. Nula by tvrdila,
+      // že se nic nenacommitovalo, kdežto pravda je, že se to neví.
+      ukaz(el, 'git', dv.some(function (x) { return x.gh; }));
+      pisTise(el, 'commity', D.cislo(commitu));
+      var slovo = kusy(commitu, 'commit', 'commity', 'commitů');
+      pis(el, 'commityPod', t.dnu ? slovo + ', ' + D.dnu(t.dnu) : slovo);
+
+      // Který den a který člověk se na displej zvlášť nepíše: stojí to na
+      // prvních dvou řádcích textu hned pod linkou. Do textu to patří,
+      // protože ten se posílá sám, na displej podruhé ne.
+      var veta = podezrele(dv);
+      ukaz(el, 'podezrele', !!veta);
+      pis(el, 'podezrele', veta);
+
+      pis(el, 'text', textReportu(ob, r, dv, t));
+    }
+  };
+})();
+
+/* ============================================================
+   Etalon, úkony. Obrazovka Actions, oddíl 4 v docs/15.
+
+   Medailon má dvě tváře: ťuknutí otevře nabídku MÍST, tažení nahoru
+   tuhle desku, tedy to, co se dá UDĚLAT. Šest úkonů, ne šestnáct.
+   Seznam, který se musí louskat, není zkratka.
+
+   ŠESTICE A PROČ PRÁVĚ TAHLE. Návrh v docs/15 jmenuje zapsat hodiny,
+   nový zápis, novou zakázku, podklad k faktuře, report za týden a
+   přiřadit práci. Prvních pět zůstalo, šesté je místo přiřazení
+   zařazení Inboxu, a to ze tří důvodů:
+
+     1. Přiřazení potřebuje dvě rozhodnutí, co a komu. Z toho jedno
+        ťuknutí neudělá nikdo, byl by to výběr a po něm druhý výběr.
+     2. Data jsou podle docs/14-tym.md u každého svoje, takže přiřazením
+        se u druhého člověka nepohne nic. Rozdělovník to říká na sobě
+        a má na to celou obrazovku, do zkratky se to nevejde.
+     3. Inbox se vysypává každý den, je to jeden ťuk bez jediné otázky
+        a hromádka je podle 01-konceptu nejpoužívanější věc v appce.
+
+   JEDNO ŤUKNUTÍ SE MYSLÍ VÁŽNĚ. Úkon nesmí být cesta na obrazovku, kde
+   se teprve něco vyplňuje. Tři úkony se udělají celé (Inbox se zařadí
+   na místě, podklad i report se otevřou hotové) a tři se bez psaní
+   neobejdou, takže otevřou rovnou pole s kurzorem v něm: hodiny a zápis
+   na vysouvací desce, nová zakázka v prvním poli svého formuláře.
+
+   ÚKON, KTERÝ NEJDE UDĚLAT, SE NENABÍZÍ JAKO AKTIVNÍ. Stav se počítá při
+   každém kreslení, a znovu při ťuknutí: mezi vykreslením a prstem se
+   data mohla změnit a šuplík nesmí slíbit něco, co už neplatí. Ztlumený
+   řádek nezmizí, jen řekne důvod. Řádek, který jednou zmizí, se příště
+   hledá, a zkratka se hledat nemá.
+
+   ŠUPLÍK. Úkon, který vede na jinou obrazovku, se hlásí jako návrat
+   (jdi s příznakem zpět). Deska pak odjede dolů, tedy tou cestou,
+   kterou přišla, a nezůstane ležet v historii. Bez toho by šuplík
+   odjel nahoru jako karta a z nové zakázky by se chodilo zpátky do
+   něj, tedy jinam, než odkud se tažení začalo.
+
+   PRÁZDNÝ PŘÍSTROJ. Tři úkony ze šesti jdou udělat i v appce, ve které
+   ještě nic není: hodiny spadnou na režii, zápis nepotřebuje nic a
+   zakázka se právě zakládá. Nic tady nesmí předpokládat, že v přístroji
+   jsou zakázky, lidé nebo záznamy.
+
+   Počítá se v data.js, tenhle soubor jen kreslí a pouští úkony. Kde už
+   úkon v appce jinde je, používá se tatáž funkce a tatáž věta, aby to
+   nebyla druhá appka vedle první.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+window.Etalon.obrazovky = window.Etalon.obrazovky || {};
+
+(function () {
+  'use strict';
+
+  var D = window.Etalon.data;
+  var O = window.Etalon.obrazovky;
+
+  // Pohyb a zvuk jsou volitelné vrstvy, plochý režim je smí celé vypnout.
+  // Bez nich musí obrazovka fungovat celá, jen tiše a bez dojezdu, takže
+  // náhrady končí ve stejném stavu, jen okamžitě.
+  var P = window.Etalon.pohyb || {
+    zamitni: function () {},
+    zamackni: function () {},
+    bezPohybu: function () { return true; }
+  };
+  var Z = window.Etalon.zvuk || { cvak: function () {} };
+
+  // Rám se skládá až za moduly, takže se hledá při každém použití.
+  function A() { return window.Etalon.app || null; }
+  function rekni(text) { var a = A(); if (a) a.rekni(text); }
+
+  /** Činnost z GitHubu. Čtenář bydlí v app.js, který se skládá až za
+      moduly, takže se na něj nesmí sáhnout dřív než při kreslení.
+      Chybějící soubor není chyba, je to prázdno. */
+  function tym() {
+    var z = window.Etalon.zvenku;
+    if (z && typeof z.tym === 'function') return z.tym();
+    return { kdy: '', dnu: 0, lide: [], pr: [], issues: [] };
+  }
+
+  // ============================================================
+  // NÁŘADÍ
+  // ============================================================
+
+  function q(el, klic) { return el ? el.querySelector('[data-p="' + klic + '"]') : null; }
+
+  /** Zápis textu jen tehdy, když se opravdu liší. Kresli() běží při každé
+      změně dat a zbytečný zápis by shodil výběr textu pod prstem. */
+  function pis(el, klic, text) {
+    var x = q(el, klic);
+    if (x && x.textContent !== text) x.textContent = text;
+    return x;
+  }
+
+  /** Do značek nesmí nic syrového. Jméno klienta se píše rukou a může se
+      jmenovat po značce, kterou by prohlížeč vzal vážně. */
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function kusy(n, jeden, dva, pet) {
+    if (n === 1) return n + ' ' + jeden;
+    if (n >= 2 && n <= 4) return n + ' ' + dva;
+    return n + ' ' + pet;
+  }
+
+  /** Zamítnutí. Prvek zavrtí hlavou, ozve se chyba a řekne se proč.
+      Stejné gesto jako v Timesheetu: tiché nic by znamenalo, že appka
+      neví, co se stalo. */
+  function odmitni(x, veta) {
+    P.zamitni(x);
+    Z.cvak('chyba');
+    rekni(veta);
+  }
+
+  // ============================================================
+  // STAV JEDNOTLIVÝCH ÚKONŮ
+  //
+  // Každý vrací lze a pod, tedy jestli se to teď dá udělat a co má stát
+  // pod názvem. U možného úkonu je to údaj, který slibuje, co ten jeden
+  // ťuk provede, u nemožného důvod, proč nejde. Jsou to čisté funkce nad
+  // db, takže se dají zavolat při kreslení i znovu při ťuknutí.
+  // ============================================================
+
+  function vzdy() { return { lze: true }; }
+
+  /** Zapisovat se dá na cokoli, co ještě není doplacené. Stejné pravidlo
+      jako v Timesheetu: péče je odvedená práce, i když se na ní nestaví. */
+  function lzeZapsat(z) { return !!z && z.faze !== 6; }
+
+  /** Kam hodiny spadnou. Poslední zakázka, na kterou něco přibylo, jinak
+      první rozdělaná, a v prázdném přístroji režie. Rozhoduje den, ne
+      pořadí v poli, protože záznamy se dopisují i zpětně.
+
+      Ruční cíl, který se dá přehodit na Panelu a v Timesheetu, sem
+      nevidí: drží si ho ten modul u sebe. Proto řádek nese jméno cíle
+      napsané, ať je vidět, kam to půjde, ještě než se ťukne.
+
+      Jméno se vrací i s předložkou, tedy na číslo zakázky a klienta,
+      nebo na režii. Vsadí se do řádku, do popisku desky i do hlášky,
+      a ve všech třech to musí být čeština, ne slepenec z prvního pádu. */
+  function kamHodiny() {
+    var nej = null;
+    var nejDen = '';
+    D.db.zaznamy.forEach(function (c) {
+      if (!c || !c.zakazka || c.den < nejDen) return;
+      var z = D.zakazka(c.zakazka);
+      if (!lzeZapsat(z)) return;
+      nej = z;
+      nejDen = c.den;
+    });
+    if (!nej) nej = D.zive()[0] || D.vPeci()[0] || null;
+    if (nej) {
+      return {
+        zakazka: nej.id,
+        kategorie: 'zakázka',
+        kam: 'na ' + (nej.cislo ? nej.cislo + ' ' : '') + (D.jmenoKlienta(nej.klient) || nej.nazev)
+      };
+    }
+    // Prázdný přístroj. Hodiny se zapsat dají pořád, jen nemají na co,
+    // takže jdou do režie a nefakturují se. Je to tentýž ústup, jaký
+    // dělá rychlý zápis na Panelu.
+    return { zakazka: null, kategorie: 'režie', kam: 'na režii' };
+  }
+
+  function stavHodin() {
+    return { lze: true, pod: 'Dnes ' + kamHodiny().kam };
+  }
+
+  /** Co je v Inboxu vidět. Bere se to přes filtr Inboxu, ne přes celou
+      hromádku: zařadit jedním ťuknutím i cizí zápisy, které nejsou na
+      obrazovce, by znamenalo rozhodnout za někoho jiného o něčem, co
+      nevidím. Je to stejné pravidlo jako u Potvrdit vše. */
+  function cekaVInboxu() {
+    return D.podleFiltru('hromadka', D.nezarazene());
+  }
+
+  function stavInboxu() {
+    var ceka = cekaVInboxu();
+    if (!ceka.length) return { lze: false, pod: 'Inbox je prázdný' };
+    return { lze: true, pod: kusy(ceka.length, 'zápis', 'zápisy', 'zápisů') + ' podle návrhu' };
+  }
+
+  /** Zakázka, ze které jde vystavit nejvíc. Podklad se otevírá s ní
+      v ruce, ne s tou, kterou by si obrazovka vybrala sama: řádek slíbil
+      konkrétní číslo a musí ho dodržet. */
+  function naFakturu() {
+    var nej = null;
+    D.db.zakazky.forEach(function (z) {
+      if (!z) return;
+      var castka = D.kFakturaci(z);
+      if (castka <= 0) return;
+      if (nej && castka <= nej.castka) return;
+      nej = { z: z, castka: castka };
+    });
+    return nej;
+  }
+
+  function stavFaktury() {
+    var k = naFakturu();
+    // Rozpracovaná práce podklad neudělá. Fakturuje se hotová práce
+    // u hodinovky a předaná u pevné ceny, takže tady nesmí stát nabídka,
+    // ze které by vypadla nula.
+    if (!k) return { lze: false, pod: 'Není hotová práce k vystavení' };
+    var jmeno = D.jmenoKlienta(k.z.klient) || k.z.nazev || 'Bez názvu';
+    return {
+      lze: true,
+      pod: (k.z.cislo ? k.z.cislo + ' ' : '') + jmeno + ', ' + D.cislo(k.castka) + ' Kč'
+    };
+  }
+
+  /** Období reportu. Tři možnosti má obrazovka Report, zkratka nabízí
+      tu jedinou, která se dělá pravidelně, tedy minulý týden. */
+  function tydenReportu() { return D.obdobi('tyden'); }
+
+  /** Kdo se do reportu počítá. Musí to vyjít stejně jako na obrazovce
+      Report, jinak by zkratka ztlumila úkon, který by tam obsah měl.
+      U jednoho člověka v přístroji filtr nic nedělí. */
+  function kdoDoReportu() {
+    return D.lide().length > 1 ? D.ja() : '';
+  }
+
+  /** Od a do jednou větou. Rok se nepíše, minulý týden je vždycky letos,
+      a měsíc jen jednou, když je stejný: "3. až 9. srpna" se čte líp než
+      dvakrát celé datum. */
+  function rozsah(ob) {
+    if (!ob.od || !ob.do) return '';
+    var a = D.zDne(ob.od);
+    var b = D.zDne(ob.do);
+    if (a.getMonth() === b.getMonth()) return a.getDate() + '. až ' + D.datum(ob.do);
+    return D.datum(ob.od) + ' až ' + D.datum(ob.do);
+  }
+
+  function stavReportu() {
+    var ob = tydenReportu();
+    var r = D.report(ob.od, ob.do, kdoDoReportu());
+    // Commity ruší prázdno stejně jako na obrazovce Report: když
+    // v přístroji není ani hodina a na GitHubu přitom něco je, tak se
+    // něco stalo a report to má co říct. Bez souboru zvenku je to
+    // prázdno prostě prázdno.
+    var venku = tym().lide.some(function (x) { return x && x.commitu; });
+    if (r.prazdny && !venku) {
+      return { lze: false, pod: 'Minulý týden se nic nestalo' };
+    }
+    return { lze: true, pod: rozsah(ob) };
+  }
+
+  // ============================================================
+  // SAMOTNÉ ÚKONY
+  // ============================================================
+
+  var MAX_HODIN = 24;
+
+  /** Hodiny z pole na minuty. Píšou se desetinnou čárkou, protože tak je
+      má člověk v hlavě, tečka projde taky. Nula znamená prázdno, záporná
+      hodnota překlep: přes čtyřiadvacet není dlouhý den. Stejné meze
+      jako v Timesheetu, ať se stejné pole nechová dvakrát jinak. */
+  function minutyZPole(pole) {
+    var h = parseFloat(String(pole.value).replace(',', '.'));
+    if (!(h > 0)) return 0;
+    if (h > MAX_HODIN) return -1;
+    return Math.round(h * 60);
+  }
+
+  /** Jedno pole a jedno tlačítko. Den se nenabízí schválně: zkratka
+      zapisuje dnešek, protože přesně kvůli tomu se dělá denně. Zpětný
+      zápis a jiná zakázka patří do Timesheetu, kde je na ně místo.
+
+      Kurzor do pole sázet nemusím, vysouvací deska ho posadí do prvního
+      místa, na které se dá stoupnout, a to je tohle pole. */
+  function formularHodin() {
+    var a = A();
+    if (!a) return;
+    var cil = kamHodiny();
+    var telo = a.plachta('Zapsat hodiny',
+      '<div class="pair"><span class="lbl">Kolik hodin ' + esc(cil.kam) + '</span>' +
+      '<input class="psaci tab" data-h inputmode="decimal" placeholder="1,5"' +
+      ' aria-label="Kolik hodin"></div>' +
+      '<div class="center mt4"><button class="pill solid" data-ok>Zapsat</button></div>');
+    if (!telo) return;
+
+    var pole = telo.querySelector('[data-h]');
+
+    function uloz() {
+      var minut = minutyZPole(pole);
+      if (minut === 0) { odmitni(pole, 'Napiš, kolik hodin'); pole.focus(); return; }
+      if (minut < 0) { odmitni(pole, 'Den má jen 24 hodin'); pole.focus(); return; }
+      D.pridejZaznam(cil.zakazka, minut, cil.kategorie, '', D.den(D.dnes()));
+      a.zavriPlochu();
+      Z.cvak('cedule');
+      rekni('Zapsáno ' + D.hodiny(minut) + ' h ' + cil.kam);
+    }
+
+    telo.querySelector('[data-ok]').addEventListener('click', uloz);
+    // Enter v poli. Rám ho na desce neobsluhuje, protože v psacím poli
+    // patří klávesy poli, a bez tohohle by se od klávesnice muselo na
+    // tlačítko tabulátorem. Na telefonu je to klávesa hotovo.
+    pole.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      uloz();
+    });
+  }
+
+  /** Zápis rukou. Tatáž deska a tatáž věta jako v Inboxu a jako po
+      puštění medailonu bez nahrávky: je to jeden úkon appky, ne tři. */
+  function novyZapis() {
+    var a = A();
+    if (!a) return;
+    a.dialog('Capture', 'Co si mám zapamatovat', function (text) {
+      if (!text) return;
+      D.novyZapis(text, 'psaní');
+      Z.cvak('cedule');
+      rekni('V Inboxu');
+    });
+  }
+
+  /** Hromádka se zařadí podle návrhu, tedy přesně to, co dělá Potvrdit
+      vše v Inboxu. Zápis bez návrhu se zařadí bez zakázky, a musí se to
+      říct: jinak by appka tvrdila, že roztřídila i to, co netušila. */
+  function zaradInbox(radek) {
+    var ceka = cekaVInboxu();
+    var slepych = ceka.filter(function (w) { return !w.navrh; }).length;
+    var n = D.zaradVse(ceka.map(function (w) { return w.id; }));
+    Z.cvak('cedule');
+    // Řádek se zamáčkne sám. Úkon se stal na místě, obrazovka se nikam
+    // nepřepnula, takže bez toho není na desce vidět, že se něco událo.
+    P.zamackni(radek);
+    rekni(slepych
+      ? 'Zařazeno ' + n + ', z toho ' + slepych + ' bez zakázky'
+      : 'Zařazeno ' + kusy(n, 'zápis', 'zápisy', 'zápisů'));
+  }
+
+  /** Odchod ze šuplíku. Hlásí se jako návrat, ne jako cesta dál: deska
+      pak odjede dolů, tedy tou cestou, kterou přišla, a nezůstane ležet
+      v historii. Kdo se z nové zakázky vrací, má skončit tam, odkud
+      tažení začalo, ne v šuplíku. */
+  function odejdi(kam, id) {
+    var a = A();
+    if (!a) return;
+    Z.cvak('kov');
+    a.jdi(kam, id, true);
+  }
+
+  function naPodklad() {
+    var k = naFakturu();
+    if (!k) return;
+    odejdi('faktura', k.z.id);
+  }
+
+  function naReport() {
+    // Obrazovka Report si pamatuje, na jaké období se na ní někdo
+    // naposled díval. Zkratka slibuje týden a datum toho týdne má
+    // napsané pod sebou, takže ho musí i přestavit: otevřít minulý
+    // měsíc pod nadpisem Report za týden by byla lež o vlastní práci.
+    // Přepínač na obrazovce zůstává, kdyby se chtěl někdo podívat jinam,
+    // a volba člověka se nechává, jak si ji kdo nastavil: toho řádek
+    // neslibuje.
+    var pohled = document.querySelector('.view[data-view="report"]');
+    if (pohled) pohled.dataset.obdobi = 'tyden';
+    odejdi('report', null);
+  }
+
+  // Dojezd karty, po kterém se dá zaostřit. 0,34 s má příchod v
+  // pohyb.css a k tomu rezerva: zaostřit dřív znamená odrolovat plochu
+  // uprostřed pohybu.
+  var DOJEZD = 380;
+
+  /** Nová zakázka je jediný úkon, který se bez psaní neobejde a nemá pro
+      něj desku: formulář má vlastní obrazovku. Kurzor se proto posadí do
+      prvního pole, tedy do klienta. Bez toho by to nebyl úkon, ale odkaz.
+
+      Pole se hledá v tom jednom pohledu, ne v celém dokumentu: v appce
+      leží všechny obrazovky vedle sebe a stejně pojmenované pole může
+      jednou přibýt i jinde. Když se mezitím odešlo jinam, nezaostřuje se
+      nic, jinak by kurzor skočil do obrazovky, na kterou se nikdo nedívá. */
+  function novaZakazka() {
+    odejdi('nova', null);
+    setTimeout(function () {
+      var pohled = document.querySelector('.view[data-view="nova"]');
+      if (!pohled || !pohled.classList.contains('on')) return;
+      var pole = pohled.querySelector('[data-pole="klient"]');
+      if (pole) { try { pole.focus(); } catch (e) {} }
+    }, DOJEZD);
+  }
+
+  // ============================================================
+  // TABULKA ÚKONŮ
+  //
+  // Klíč sedí na data-ukon ve fragmentu. Pořadí řádků drží obrazovka,
+  // ne tenhle soubor: je to sazba, ne chování.
+  // ============================================================
+
+  var UKONY = {
+    hodiny: { stav: stavHodin, udelej: formularHodin },
+    zapis: { stav: vzdy, udelej: novyZapis },
+    zaradit: { stav: stavInboxu, udelej: zaradInbox },
+    faktura: { stav: stavFaktury, udelej: naPodklad },
+    report: { stav: stavReportu, udelej: naReport },
+    zakazka: { stav: vzdy, udelej: novaZakazka }
+  };
+
+  /** Ztlumení řádku. Značka se přehazuje, ne přepisuje: sáhnout na řádek
+      naslepo při každém kreslení by shodilo zaostření zrovna z toho
+      úkonu, na kterém někdo stojí klávesnicí. */
+  function oznac(el, klic, s) {
+    var radek = el.querySelector('[data-ukon="' + klic + '"]');
+    if (!radek) return;
+    var nelze = !s.lze;
+    if (radek.classList.contains('nelze') !== nelze) radek.classList.toggle('nelze', nelze);
+    var stav = nelze ? 'true' : 'false';
+    if (radek.getAttribute('aria-disabled') !== stav) radek.setAttribute('aria-disabled', stav);
+  }
+
+  function spust(radek) {
+    var u = UKONY[radek.dataset.ukon];
+    if (!u) return;
+    // Stav se čte znovu, ne z posledního kreslení: mezi vykreslením
+    // a prstem se data mohla změnit a šuplík nesmí udělat něco, co už
+    // neplatí. Nemožný úkon zavrtí hlavou a řekne důvod, nespadne.
+    var s = u.stav();
+    if (!s.lze) { odmitni(radek, s.pod); return; }
+    u.udelej(radek);
+  }
+
+  // ============================================================
+  // OBRAZOVKA
+  // ============================================================
+
+  O.ukony = {
+
+    sestav: function (el) {
+      // Enter a mezerník dělá z rytého řádku ťuknutí rám, viz dosah()
+      // v app.js, takže tady stačí jeden posluchač na ťuknutí.
+      el.addEventListener('click', function (e) {
+        var radek = e.target.closest ? e.target.closest('[data-ukon]') : null;
+        if (radek) spust(radek);
+      });
+    },
+
+    kresli: function (el) {
+      // Klíče slotů stojí napsané celé schválně. build.py z nich pozná,
+      // do kterých míst modul píše, a v ostré appce je vyprázdní, aby
+      // ukázkový obsah z fragmentu ani neproblikl.
+      var s;
+
+      s = stavHodin();
+      pis(el, 'kam', s.pod);
+      oznac(el, 'hodiny', s);
+
+      oznac(el, 'zapis', vzdy());
+
+      s = stavInboxu();
+      pis(el, 'hromadka', s.pod);
+      oznac(el, 'zaradit', s);
+
+      s = stavFaktury();
+      pis(el, 'podklad', s.pod);
+      oznac(el, 'faktura', s);
+
+      s = stavReportu();
+      pis(el, 'obdobi', s.pod);
+      oznac(el, 'report', s);
+
+      oznac(el, 'zakazka', vzdy());
     }
   };
 })();
@@ -20239,7 +22942,10 @@ window.Etalon = window.Etalon || {};
         sloty.slice(2, 4).map(tlacitko).join('') +
         '</div>' +
         '<i class="well-round"></i>' +
-        '<button class="medallion" data-medailon aria-label="Hlavní nabídka">' +
+        // Popisek nese i druhou tvář medailonu. Tažení nahoru se nedá
+        // nahmatat ani přečíst, takže by o úkonech jinak nikdo nevěděl.
+        '<button class="medallion" data-medailon' +
+        ' aria-label="Hlavní nabídka, šipkou nahoru úkony">' +
         '<i class="ring"></i><i class="face"><i class="logo"></i></i></button>';
       if (dock.dataset.hotovo !== novy) {
         dock.innerHTML = novy;
@@ -20750,7 +23456,14 @@ window.Etalon = window.Etalon || {};
   // ============================================================
   // MEDAILON
   // Stisk nabídka, podržení zápis, otočení skok mezi moduly,
-  // dvojité ťuknutí přepne mezi posledními dvěma moduly.
+  // dvojité ťuknutí přepne mezi posledními dvěma moduly, tažení nahoru
+  // otevře úkony a tažení dolů zavírá.
+  //
+  // Medailon má dvě tváře, viz docs/15-rozdelovnik-reporty-github.md:
+  // ťuknutí vede na místa, tedy na rozcestník modulů, tažení nahoru na
+  // úkony, tedy na to, co se dá udělat. Šestnáct míst a šest úkonů se
+  // do jedné nabídky nevejde a seznam, který se musí louskat, není
+  // zkratka.
   //
   // Podržení neskáče, roste. Medailon se po celou dobu prahu zamačkává
   // (třída drzi v pohyb.css, doba --t-drzeni sedí na těch 420 ms níž),
@@ -20760,19 +23473,76 @@ window.Etalon = window.Etalon || {};
 
   var nahravani = null;
 
+  // Tažení. Svislá dráha od místa stisku, po které se z pohybu stane
+  // úkon. Změřeno na sestavené appce, ne odhadem: medailon má 60 bodů,
+  // tedy 30 na poloměr, a prohlížeč pouští ťuknutí i po posunu asi
+  // deseti bodů. Práh 22 bodů leží mezi tím: víc, než je rozklepaný
+  // palec při ťuknutí, a míň, než je poloměr, takže prst nemusí
+  // z medailonu sjet, aby gesto prošlo.
+  //
+  // Otáčení má práh na úhlu, ne na dráze, a při poloměru r se naplní
+  // dráhou 1,26 * r. Ve středu je proto úhel šum: pět bodů pohybu tam
+  // znamená čtvrt otáčky. Uvnitř PRAH_STRED se úhel nesčítá vůbec,
+  // takže se otáčí okrajem, jako se otáčí knoflíkem. Tím se ty dva
+  // prahy nepotkají: na okraji (r = 18) potřebuje zub 23 bodů a tah 22,
+  // dál od středu je ten rozdíl větší, takže rovný tah nahoru vyhraje
+  // vždycky a obloukem se pořád otáčí.
+  var PRAH_TAH = 22;
+  var PRAH_STRED = 18;
+
   function navazMedailon(m) {
     if (!m || m.dataset.navazano) return;
     m.dataset.navazano = '1';
+    // Dotek si bere medailon celý. Bez toho by svislý tah na telefonu
+    // sebral prohlížeč na rolování a gesto by se napůl ztrácelo.
+    m.style.touchAction = 'none';
 
     var casovac = null;
     var drzeno = false;
     var uhelOd = null;
     var otoceno = 0;
     var posledniTuk = 0;
+    var x0 = 0, y0 = 0;
+    var tazeno = false;
+    var zub = false;
 
     function stred() {
       var r = m.getBoundingClientRect();
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+
+    /** Co udělá tažení. Nahoru otevře úkony, dolů zavírá. Vrací úkon
+        k provedení, nebo nic, když není co dělat.
+
+        Nahoru je druhá tvář medailonu: ťuknutí otevře nabídku míst,
+        tažení nahoru nabídku úkonů, viz docs/15.
+
+        Dolů zavírá to, co medailon otevřel, a každá z těch dvou desek
+        se zavírá po svém. Nabídka přesně tak, jak ji zavírá ťuknutí,
+        protože tažení dolů je jeho druhá půlka, ne nová cesta. Úkony
+        zpátky tam, odkud se otevřely: tah nahoru jde odkudkoli, i
+        z detailu, a vracet se z něj na poslední modul by znamenalo,
+        že gesto tam a zpátky skončí jinde, než začalo.
+
+        Z modulu není co zavírat, tam tažení dolů neudělá nic. Zpátky se
+        z modulu chodí lištou, a to je jiné gesto. */
+    function tahUdela(smer) {
+      if (smer < 0) return function () { jdi('ukony'); };
+      if (aktualni === 'ukony') return zpet;
+      if (aktualni === 'nabidka') return function () { jdi(predchoziModul || 'panel'); };
+      return null;
+    }
+
+    function tah(smer) {
+      tazeno = true;
+      clearTimeout(casovac);
+      var udelej = tahUdela(smer);
+      // Západka cvakne jen tehdy, když se něco stalo. Cvaknutí do
+      // prázdna by tvrdilo, že appka udělala úkon, který neudělala.
+      pust(!!udelej);
+      if (!udelej) return;
+      Z.cvak('medailon');
+      udelej();
     }
 
     /** Zamáčknutí pod prstem. Cvakne jen tehdy, když se práh naplnil,
@@ -20789,8 +23559,12 @@ window.Etalon = window.Etalon || {};
 
     m.addEventListener('pointerdown', function (e) {
       drzeno = false;
+      tazeno = false;
+      zub = false;
       var s = stred();
       uhelOd = Math.atan2(e.clientY - s.y, e.clientX - s.x);
+      x0 = e.clientX;
+      y0 = e.clientY;
       otoceno = 0;
       clearTimeout(casovac);
       m.classList.add('drzi');
@@ -20804,16 +23578,37 @@ window.Etalon = window.Etalon || {};
     });
 
     m.addEventListener('pointermove', function (e) {
-      if (uhelOd === null || drzeno) return;
+      if (uhelOd === null || drzeno || tazeno) return;
       var s = stred();
       var uhel = Math.atan2(e.clientY - s.y, e.clientX - s.x);
       var d = uhel - uhelOd;
       while (d > Math.PI) d -= 2 * Math.PI;
       while (d < -Math.PI) d += 2 * Math.PI;
-      otoceno += d;
+      // Úhel se přepisuje pokaždé, i když se zrovna nesčítá. Kdyby se
+      // držel starý, první krok po opuštění středu by byl skok o všechno,
+      // co se mezitím nasbíralo.
       uhelOd = uhel;
+
+      // Tažení. Rozhoduje svislá dráha od místa stisku a to, že je
+      // svislá: šikmý tah je začátek oblouku, tedy otáčení. Jakmile
+      // jednou přeskočil zub, je gesto otáčení až do puštění a tah se
+      // už nechytá, aby dojezd ruky nahoru neotevřel úkony.
+      var dx = e.clientX - x0;
+      var dy = e.clientY - y0;
+      if (!zub && Math.abs(dy) >= PRAH_TAH && Math.abs(dy) >= 2 * Math.abs(dx)) {
+        tah(dy < 0 ? -1 : 1);
+        return;
+      }
+
+      // Blízko středu se úhel nesčítá, viz PRAH_STRED výš.
+      var rx = e.clientX - s.x;
+      var ry = e.clientY - s.y;
+      if (rx * rx + ry * ry < PRAH_STRED * PRAH_STRED) return;
+
+      otoceno += d;
       // Po zubech. Jeden zub je pětina otáčky, tedy skok o modul dál.
       if (Math.abs(otoceno) >= Math.PI * 0.4) {
+        zub = true;
         clearTimeout(casovac);
         // Ruka se rozjela po kruhu, takže tohle není držení. Zamáčknutí
         // padá, jinak by se medailon při otáčení pořád scvrkával.
@@ -20833,7 +23628,12 @@ window.Etalon = window.Etalon || {};
 
     m.addEventListener('pointerup', function (e) {
       var bylDrzeny = konec();
-      if (bylDrzeny || Math.abs(otoceno) > 0.25) return;
+      // Tažení už svoje odvedlo při překročení prahu. Puštění po něm
+      // není ťuknutí, jinak by tah nahoru otevřel úkony a hned na to
+      // nabídku přes ně. Totéž platí po přeskočeném zubu: otáčení se
+      // po každém zubu nuluje, takže se ruka, která zastavila přesně na
+      // něm, počítala jako ťuknutí a ke skoku o modul přidala nabídku.
+      if (bylDrzeny || tazeno || zub || Math.abs(otoceno) > 0.25) return;
       e.preventDefault();
       var ted = Date.now();
       if (ted - posledniTuk < 320 && predchoziModul) {
@@ -20855,15 +23655,44 @@ window.Etalon = window.Etalon || {};
     // stole byl medailon zaostřitelný, ale mrtvý: Enter neudělal nic
     // a nabídka se klávesnicí otevřít nedala vůbec.
     //
-    // Dostane jen stisk, tedy nabídku. Podržení, otáčení a dvojité
-    // ťuknutí jsou gesta ruky a náhradu na klávesnici nemají, ale ani ji
-    // nepotřebují: zápis i skok mezi moduly vedou i jinudy, zápis přes
-    // slot v liště a skok šipkami vlevo a vpravo.
+    // Dostane stisk, tedy nabídku, a šipky nahoru a dolů, tedy tažení.
+    // Podržení, otáčení a dvojité ťuknutí jsou gesta ruky a náhradu na
+    // klávesnici nemají, ale ani ji nepotřebují: zápis i skok mezi
+    // moduly vedou i jinudy, zápis přes slot v liště a skok šipkami
+    // vlevo a vpravo.
+    //
+    // Úkony jsou jiný případ a šipku mít musí. V nabídce schválně
+    // nejsou, takže tažení je jediná cesta, a gesto, které se nedá
+    // udělat klávesnicí, by na stole obrazovku zavřelo úplně.
+    // Šipky nahoru a dolů jinde v appce rolují plochu, tady je bere
+    // zaostřený medailon, tedy jen když na něm stojí kurzor.
+    //
+    // Po přepnutí se zaostří medailon té nové obrazovky. Každá karta má
+    // vlastní lištu, stará se schová a prohlížeč z ní zaostření sundá na
+    // tělo stránky. Kdo přišel klávesnicí, by tím ztratil místo, kde
+    // stál, a k medailonu by se musel vracet tabulátorem přes celou
+    // lištu. Ruky se to netýká, tohle je jen v obsluze kláves.
+    function zaostriMedailon() {
+      var cil = pohledy[aktualni];
+      var novy = cil ? cil.querySelector('.dock .medallion') : null;
+      if (novy) { try { novy.focus(); } catch (err) {} }
+    }
+
     m.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        var udelej = tahUdela(e.key === 'ArrowUp' ? -1 : 1);
+        if (!udelej) return;
+        e.preventDefault();
+        Z.cvak('medailon');
+        udelej();
+        zaostriMedailon();
+        return;
+      }
       if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
       e.preventDefault();
       Z.cvak('medailon');
       jdi(aktualni === 'nabidka' ? (predchoziModul || 'panel') : 'nabidka');
+      zaostriMedailon();
     });
   }
 
@@ -21345,12 +24174,216 @@ window.Etalon = window.Etalon || {};
       .then(konec, konec);
   }
 
+  // ============================================================
+  // ČINNOST Z GITHUBU
+  //
+  // Druhý čtenář zvenku, zamčený stejně jako ten na nálezy. Postup je
+  // opsaný od Lovce, viz docs/15-rozdelovnik-reporty-github.md: práce
+  // v GitHub Actions sbírá, appka jen čte statický soubor ze stejného
+  // původu, jedním směrem dovnitř. Appka nedostane žádný token a na
+  // GitHub API nesahá.
+  //
+  // Chybějící soubor NENÍ chyba. Bez něj appka běží dál, jen bez
+  // činnosti z GitHubu, a nikde se to nehlásí: prázdno je stav.
+  //
+  // Tvar, který se čte (/tym.json):
+  //   { verze: 1, vzniklo: 'YYYY-MM-DD', dnu: 30,
+  //     lide:   [ { gh, commitu, pr, issues, vetev, repo, kdy } ],
+  //     pr:     [ { id, nadpis, kdo, revize, dnu, repo, url } ],
+  //     issues: [ { id, nadpis, kdo, dnu, repo, url } ] }
+  //
+  // Člověk se s profilem spojí přes nepovinné pole gh v nastaveni.lide,
+  // na to je v data.js clovekPodleGh(). Kdo gh nemá, v téhle části
+  // nefiguruje, a to je v pořádku.
+  //
+  // Do souboru jde souhrn a odkaz, nikdy obsah commitů, diffy ani texty
+  // issues. Co přesto přijde, je cizí text: umyje se, ostrouhá na délku
+  // řádku a na obrazovku patří jako textContent, nikdy jako innerHTML
+  // a nikdy jako pokyn. Odkaz projde jen jako https.
+  //
+  // Obrazovka si to bere přes window.Etalon.zvenku.tym(). Vždycky je to
+  // objekt se všemi klíči, klidně prázdný, takže se nikdo nemusí ptát,
+  // jestli se to stihlo načíst.
+  // ============================================================
+
+  var TYM_KDE = '/tym.json';
+  // Práce venku běží každou hodinu a po každém push. Týden starý soubor
+  // proto není zásoba, je to důkaz, že se venku něco zaseklo, a tvrdit,
+  // že na tom někdo pořád dělá, by byla lež o cizí práci.
+  var TYM_STARI = 7;
+  var TYM_LIDI = 24;      // sloupců v tabulce, víc se stejně nevejde
+  var TYM_STROP = 20;     // pull requestů a issues do seznamu
+  var TYM_TEXT = 120;     // znaků, nadpis je řádek, ne článek
+  var TYM_CISLO = 99999;  // strop na počty, pokažený běh venku nesmí psát miliony
+
+  var tym = null;
+  var tymBezi = false;
+
+  /** Počet z cizího souboru. Záporné, nečíslo i nesmyslně velké padá na
+      nulu nebo na strop: číslo z venku se kreslí vedle mých hodin a musí
+      se dát srovnat, ne přetéct přes displej. */
+  function tymCislo(x) {
+    var n = Math.round(Number(x));
+    if (!isFinite(n) || n <= 0) return 0;
+    return Math.min(n, TYM_CISLO);
+  }
+
+  /** Přihlašovací jméno na GitHubu. Písmena, číslice a spojovník, nejvýš
+      39 znaků, tedy přesně to, co GitHub jako jméno dovolí. */
+  function tymJmeno(x) {
+    if (typeof x !== 'string') return '';
+    return x.replace(/[^A-Za-z0-9-]/g, '').slice(0, 39);
+  }
+
+  /** Repozitář ve tvaru vlastník/jméno, jinak prázdno. */
+  function tymRepo(x) {
+    if (typeof x !== 'string') return '';
+    return /^[A-Za-z0-9._-]{1,39}\/[A-Za-z0-9._-]{1,100}$/.test(x) ? x : '';
+  }
+
+  /** Jméno větve. Je to odpověď na otázku, na čem kdo dělá, takže se
+      kreslí, ale je to pořád cizí řetězec: projde jen to, z čeho se
+      jméno větve skládá. */
+  function tymVetev(x) {
+    if (typeof x !== 'string') return '';
+    return x.replace(/[^A-Za-z0-9._/-]/g, '').slice(0, 80);
+  }
+
+  /** Nadpis pull requestu nebo issue. Stejná myčka jako u nálezů, jen
+      kratší: tohle je řádek v tabulce, ne věta o zakázce. */
+  function tymText(x) {
+    return zvenkuText(x).slice(0, TYM_TEXT);
+  }
+
+  function tymZpracuj(d) {
+    if (!d || typeof d !== 'object') return null;
+    // Neznámá verze znamená jiný tvar. Hádat ho je horší než mlčet.
+    if (Number(d.verze || 1) > 1) return null;
+
+    var vzniklo = zvenkuDen(d.vzniklo);
+    if (!vzniklo || vzniklo < D.den(D.posun(D.dnes(), -TYM_STARI))) return null;
+
+    function seznam(zdroj, sRevizi) {
+      var pole = Array.isArray(zdroj) ? zdroj : [];
+      var znam = {};
+      var out = [];
+      for (var i = 0; i < pole.length && out.length < TYM_STROP; i++) {
+        var x = pole[i];
+        if (!x || typeof x !== 'object') continue;
+        var id = tymText(x.id);
+        var nadpis = tymText(x.nadpis);
+        // Bez id by nešlo položku odlišit a bez nadpisu není co napsat
+        // na řádek. Dvakrát totéž se zahodí.
+        if (!id || !nadpis || znam[id]) continue;
+        znam[id] = true;
+        var polozka = {
+          id: id,
+          nadpis: nadpis,
+          kdo: tymJmeno(x.kdo),
+          dnu: tymCislo(x.dnu),
+          repo: tymRepo(x.repo),
+          url: zvenkuOdkaz(x.url)
+        };
+        // Revizi má jen pull request. Issue ji nemá a prázdné pole navíc
+        // by svádělo k tomu, aby se kreslilo.
+        if (sRevizi) polozka.revize = tymJmeno(x.revize);
+        out.push(polozka);
+      }
+      return out;
+    }
+
+    var ven = { kdy: vzniklo, dnu: tymCislo(d.dnu), lide: [], pr: [], issues: [] };
+
+    var lide = Array.isArray(d.lide) ? d.lide : [];
+    var videni = {};
+    for (var i = 0; i < lide.length && ven.lide.length < TYM_LIDI; i++) {
+      var c = lide[i];
+      if (!c || typeof c !== 'object') continue;
+      var gh = tymJmeno(c.gh);
+      // Bez jména se řádek nemá ke komu přiřadit. Na velikosti písmen
+      // GitHubu nezáleží, takže se i duplicita hledá malými písmeny.
+      if (!gh || videni[gh.toLowerCase()]) continue;
+      videni[gh.toLowerCase()] = true;
+      ven.lide.push({
+        gh: gh,
+        commitu: tymCislo(c.commitu),
+        pr: tymCislo(c.pr),
+        issues: tymCislo(c.issues),
+        vetev: tymVetev(c.vetev),
+        repo: tymRepo(c.repo),
+        kdy: zvenkuDen(c.kdy)
+      });
+    }
+
+    ven.pr = seznam(d.pr, true);
+    ven.issues = seznam(d.issues, false);
+    return ven;
+  }
+
+  function tymNacti() {
+    // Jednou za spuštění stačí. Práce venku běží po hodinách, ale appka
+    // se otevírá na minuty, a překreslit tabulku uprostřed čtení je
+    // horší než mít čísla o hodinu starší.
+    if (tymBezi || tym || !window.fetch) return;
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+    if (navigator.onLine === false) return;
+    tymBezi = true;
+
+    var rizeni = window.AbortController ? new AbortController() : null;
+    var vzdej = rizeni ? setTimeout(function () { rizeni.abort(); }, ZVENKU_CEKANI) : null;
+
+    function konec() {
+      if (vzdej) clearTimeout(vzdej);
+      tymBezi = false;
+    }
+
+    fetch(TYM_KDE, {
+      method: 'GET',
+      credentials: 'omit',        // ani cookie ven, tok je jednosměrný dovnitř
+      mode: 'same-origin',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+      signal: rizeni ? rizeni.signal : undefined
+    })
+      .then(function (r) {
+        if (!r.ok) return null;
+        if (Number(r.headers.get('content-length') || 0) > ZVENKU_BAJTU) return null;
+        return r.json();
+      })
+      .then(function (d) {
+        var novy = tymZpracuj(d);
+        if (!novy) return;
+        tym = novy;
+        // Jen překreslení obrazovky, na kterou se právě dívám. Žádný skok
+        // jinam, žádná hláška, žádná notifikace.
+        prekresli();
+      })
+      .catch(function () {})      // ticho je tady správná odpověď, ne chyba
+      .then(konec, konec);
+  }
+
+  /** Kopie řádku, ať si obrazovka nemůže přepsat, co se přečetlo. Cizí
+      soubor se čte jednou za spuštění a druhé čtení by pak vracelo něco
+      jiného než první. */
+  function tymKopie(x) {
+    var out = {};
+    for (var k in x) {
+      if (Object.prototype.hasOwnProperty.call(x, k)) out[k] = x[k];
+    }
+    return out;
+  }
+
   /** Až na volnoběh, tedy až bude appka hotová a nebude mít nic lepšího
       na práci. Kdyby se sahalo pro soubor rovnou, soutěžil by o hlavní
       vlákno s vykreslením, a vykreslení má přednost vždycky. */
+  function zvenkuVse() {
+    zvenkuNacti();
+    tymNacti();
+  }
+
   function zvenkuNaplanuj() {
-    if (window.requestIdleCallback) window.requestIdleCallback(zvenkuNacti, { timeout: 4000 });
-    else setTimeout(zvenkuNacti, 1500);
+    if (window.requestIdleCallback) window.requestIdleCallback(zvenkuVse, { timeout: 4000 });
+    else setTimeout(zvenkuVse, 1500);
   }
 
   // Síť se vrátila. Zkusí se to ještě jednou a pořád potichu.
@@ -21368,7 +24401,21 @@ window.Etalon = window.Etalon || {};
     nalezy: function () { return zvenku.slice(); },
     // Den, kdy soubor venku vznikl, nebo prázdno. Aby šlo napsat, jak
     // je to staré, protože nález bez data je jen dojem.
-    kdy: function () { return zvenkuKdy; }
+    kdy: function () { return zvenkuKdy; },
+    // Činnost z GitHubu. Vždycky objekt se všemi klíči, klidně prázdný,
+    // takže Board ani Report nemusí řešit, jestli soubor je: bez něj se
+    // ta část obrazovky prostě nekreslí. Kdy je den, kdy soubor venku
+    // vznikl, a prázdné kdy znamená, že se nic nenačetlo.
+    tym: function () {
+      if (!tym) return { kdy: '', dnu: 0, lide: [], pr: [], issues: [] };
+      return {
+        kdy: tym.kdy,
+        dnu: tym.dnu,
+        lide: tym.lide.map(tymKopie),
+        pr: tym.pr.map(tymKopie),
+        issues: tym.issues.map(tymKopie)
+      };
+    }
   };
 
   // ============================================================

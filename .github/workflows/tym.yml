@@ -1,0 +1,148 @@
+# Tým, činnost z GitHubu pro rozdělovník a reporty.
+# Návrh je v docs/15-rozdelovnik-reporty-github.md, oddíl 3.
+#
+# Tři práce, tři různá oprávnění. To je celý smysl tohohle souboru
+# a je to ten samý postup, který v repozitáři rok funguje u Lovce.
+#
+#   sber     čte GitHub API     drží token     bez práva zápisu
+#   nasucho  projede řetěz      žádný token    bez práva zápisu
+#   zapis    ověří a commitne   žádný token    právo zápisu
+#
+# Proces, který čte cizí data, nesmí být proces, který commituje. Do
+# repozitáře přispívá kdokoli s pull requestem a jméno větve, nadpis
+# issue i jméno účtu píše člověk zvenku. Kdyby ta práce měla zároveň
+# token se zápisem, stačilo by pojmenovat větev jako pokyn.
+#
+# Mezi pracemi se předává jen soubor přes artefakt a poslední práce ho
+# pustí do repozitáře, teprve když projde schématem. Cizí text se do něj
+# nedostane ani tak: nadpis a odkaz skládá kód z čísla a ze jména
+# repozitáře, texty issues a zprávy commitů se nečtou vůbec.
+# Viz hlavičku tym/sber.js.
+
+name: Tým
+
+on:
+  # Každou hodinu, ne každou minutu. Rozdělovník odpovídá na otázku, na
+  # čem se dělá, a ta se za hodinu nezmění. Ne v celou: v tu se u GitHubu
+  # tlačí fronta a běh se stejně odloží.
+  schedule:
+    - cron: '23 * * * *'
+  # A po každém push, ať je čerstvý commit vidět hned.
+  push:
+    branches: [main]
+    # Vlastní zápis nesmí spustit další běh. GitHub běh po commitu
+    # z GITHUB_TOKEN nespouští, tohle je druhý zámek: kdyby se ten první
+    # jednou změnil, ať se to nepozná až na tisícovce běhů.
+    paths-ignore:
+      - 'tym.json'
+  workflow_dispatch:
+
+# Výchozí stav je nic. Každá práce si přidá jen to, bez čeho se neobejde.
+permissions: {}
+
+# Dva běhy najednou by si přepsaly commit. Čekat je levnější než řešit
+# konflikt, a hodinový běh na to má času dost.
+concurrency:
+  group: tym
+  cancel-in-progress: false
+
+jobs:
+  sber:
+    name: Sběr činnosti z GitHubu
+    runs-on: ubuntu-latest
+    # Pár set commitů, jeden seznam pull requestů, jeden issues a špičky
+    # větví. Vteřiny. Deset minut je strop pro den, kdy API zlobí.
+    timeout-minutes: 10
+    # Čtení stačí. Zápis tahle práce mít nesmí, viz hlavička.
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Token se nesmí nechat ležet v .git/config procesu, který za
+          # chvíli přečte, co napsal někdo cizí. Tady se nic nepushuje,
+          # tak ať tam vůbec není.
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # GITHUB_TOKEN dává GitHub sám, žádné nové tajemství se nezakládá.
+      # Platí na něj oprávnění téhle práce, tedy jen čtení.
+      - name: Přečti činnost
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node tym/sber.js
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tym-navrh
+          path: tym/data/navrh.json
+          # Je to souhrn, ne osobní údaje, ale ležet věčně nemusí.
+          retention-days: 3
+
+  nasucho:
+    name: Zkouška nasucho
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Bez sítě, bez tokenu, jen checkout. Kdyby se zámek v ověření
+    # jednou rozbil, ať se to pozná dřív, než se něco zapíše.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Projeď řetěz na uložených odpovědích
+        run: node tym/nasucho.js
+
+  zapis:
+    name: Ověření a zápis
+    needs: [sber, nasucho]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Jediná práce s právem zápisu. Nedostane GITHUB_TOKEN do prostředí
+    # skriptu a nesahá na síť, takže nikdy nevidí ani řádek cizího textu.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: tym-navrh
+          path: tym/data
+
+      # Ověření je samostatný krok, i když si ho zapis.js dělá znovu.
+      # Když spadne tenhle, je z běhu hned vidět, že vinu nese návrh,
+      # a ne zápis.
+      - name: Ověřit návrh proti schématu
+        run: node tym/overit.js tym/data/navrh.json
+
+      - name: Zapsat tym.json
+        run: node tym/zapis.js tym/data/navrh.json
+
+      - name: Commitnout, když se něco změnilo
+        run: |
+          git config user.name "Tym"
+          git config user.email "tym@users.noreply.github.com"
+          git add tym.json
+          if git diff --cached --quiet; then
+            echo "Beze změny, není co commitnout."
+          else
+            git commit -m "Tým: činnost z $(date -u +%Y-%m-%d)"
+            git push
+          fi

@@ -49,7 +49,7 @@ const POHLEDY = [
   'uvod', 'panel', 'tyden', 'nabidka', 'zakazky', 'zakazka', 'nova', 'vyhled',
   'scenarios', 'vykaz', 'kasa', 'kasa-rok', 'faktura', 'zapis', 'hromadka',
   'hledani', 'klienti', 'klient', 'nabidky', 'sliby', 'terminy', 'revize',
-  'radar', 'outreach', 'data', 'nastaveni', 'rejstrik'
+  'radar', 'outreach', 'board', 'report', 'ukony', 'data', 'nastaveni', 'rejstrik'
 ];
 
 // Klíč úložiště se čte ze zdroje data.js, ne opisuje. Kdyby se

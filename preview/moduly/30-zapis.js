@@ -4,7 +4,7 @@
    Tři obrazovky a jedna služba:
      zapis                nahrávání, tedy co je vidět, dokud držím medailon
      hromadka             Inbox, tedy nezařazené zápisy a potvrzení, kam patří
-     hledani              Search, hledání přes všechno, při psaní
+     hledani              Search, hledání přes všechno a příkazy, při psaní
      Etalon.zapis.prepis  rozpoznávání řeči v prohlížeči
 
    07-dodelani.md říká, že nejdůležitější funkce není žádný modul, ale
@@ -17,7 +17,8 @@
    2. Zařazení je rozhodnutí, ne domněnka. Appka umí hádat, ale hádání
       musí potvrdit prst, proto ťuknutí na položku otevře výběr.
    3. Search nemá tlačítko Hledat. Každý úkon navíc je důvod appku
-      neotevřít.
+      neotevřít. Hledá se přitom v obou směrech: v datech, tedy v tom,
+      co v přístroji leží, a mezi úkony, tedy v tom, co se dá udělat.
 
    Nic se tu nepočítá podruhé. Čísla i návrhy zařazení chodí z data.js,
    tenhle soubor je jen kreslí a ptá se prstu.
@@ -843,22 +844,166 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).join('');
   }
 
+  // ============================================================
+  // PŘÍKAZY
+  //
+  // Search hledá v datech a od téhle chvíle nabízí i to, co se dá
+  // UDĚLAT. Kdo napíše hodiny, dostane kromě nálezů řádek Zapsat
+  // hodiny. Tím je úkon na dvě ťuknutí odkudkoli, i ten, na který se
+  // pod medailonem nedostalo: šestice na desce Actions je zkratka pro
+  // ruku, tohle je zkratka pro toho, kdo ví, co chce, a umí to
+  // pojmenovat. Oddíl 4 v docs/15-rozdelovnik-reporty-github.md.
+  //
+  // SEZNAM ÚKONŮ SE TU NEOPISUJE. Stojí na desce Actions a čte se z ní,
+  // celý řádek i s místem pro údaj pod názvem. Druhý seznam by se s tím
+  // prvním rozešel v den, kdy někdo úkon přidá nebo přejmenuje, a nikdo
+  // by si toho nevšiml: obě obrazovky by dál vypadaly správně.
+  //
+  // POUŠTÍ JE MODUL ÚKONŮ, ne tenhle soubor. Obslouží ťuknutí na
+  // libovolný řádek s data-ukon uvnitř plochy, kterou dostane, takže se
+  // mu podá i plocha nálezů. Sem se tím nedostane ani kus toho, co úkon
+  // dělá, ani kus toho, kdy se dá udělat: hodiny se zapíšou stejně jako
+  // na desce, ztlumí se stejně a stejně řeknou, proč zrovna teď nejdou.
+  //
+  // PŘÍKAZY JSOU POZNAT OD NÁLEZŮ. Mají vlastní skupinu s vlastním
+  // popiskem a stojí nad nálezy. Nález někam vede, příkaz něco udělá,
+  // a to je větší rozdíl než mezi dvěma druhy nálezu. Nahoře jsou proto,
+  // že je jich pár řádků: pod stovkou nálezů a větou "ještě šedesát,
+  // zpřesni dotaz" by se k nim nikdo nedostal.
+  // ============================================================
+
+  // Kratší dotaz než dvě písmena se za příkaz nepovažuje. Jedno písmeno
+  // sedí na půlku úkonů a byl by z toho seznam, který se musí louskat,
+  // tedy přesně to, čemu se deska Actions vyhýbá.
+  var PRIKAZ_OD = 2;
+
+  // Kolik písmen ze slova se srovnává. Čeština skloňuje a název úkonu je
+  // věta, ne heslo: na desce stojí "Podklad k faktuře", ale člověk píše
+  // faktura. Pět písmen je kořen, na kterém se ty dva tvary potkají
+  // (faktu), a přitom to ještě nespojí dvě různá slova: zápis a zakázka
+  // se rozejdou na třetím. Změřeno na těch šesti názvech, co na desce
+  // jsou, ne odhadnuto.
+  var KOREN = 5;
+
+  /** Slovo bez háčků a bez velkých písmen. Příkazů je pár a jsou to
+      česká slova: kdo na počítači píše zakazka nebo faktura, musí je
+      najít, jinak zkratka není zkratka. Nálezy se takhle nesrovnávají,
+      ty srovnává hledej() v data.js, a cizí text se ohýbat nemá. */
+  function proste(s) {
+    var t = String(s === null || s === undefined ? '' : s).toLowerCase();
+    // Prohlížeč bez normalize() hledá dál, jen s háčky. Výjimka
+    // uprostřed psaní by byla horší než přísnější hledání.
+    if (!t.normalize) return t;
+    return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  /** Úkony tak, jak stojí na desce Actions: klíč, jméno a hotový řádek.
+      Čte se to jednou, protože obrazovky v appce leží vedle sebe od
+      začátku a žádná další už nepřibude.
+
+      Kopie se čistí. Údaj pod názvem a ztlumení dopisuje modul úkonů při
+      kreslení, takže co v ní zůstalo z desky, je z jiné chvíle a lhalo by
+      do chvíle, než se přepíše. Zaostření a roli dopíše rám sám, viz
+      dosah() v app.js. */
+  var ukonyDesky = (function () {
+    var mam = null;
+    return function () {
+      if (mam) return mam;
+      var deska = document.querySelector('.view[data-view="ukony"]');
+      // Bez desky nebo bez modulu úkonů se příkazy nenabízejí. Není to
+      // chyba: appka se dá sestavit i bez Actions a Search v ní musí dál
+      // hledat v datech. Nic se v tu chvíli nezapamatuje, ať se to dá
+      // ještě jednou zkusit.
+      if (!deska || !O.ukony) return [];
+      var out = [];
+      deska.querySelectorAll('[data-ukon]').forEach(function (radek) {
+        var jm = radek.querySelector('.txt');
+        var nazev = jm ? jm.textContent.trim() : '';
+        if (!radek.dataset.ukon || !nazev) return;
+        var kopie = radek.cloneNode(true);
+        kopie.classList.remove('nelze');
+        kopie.removeAttribute('aria-disabled');
+        kopie.removeAttribute('tabindex');
+        kopie.removeAttribute('role');
+        kopie.querySelectorAll('[data-p]').forEach(function (s) { s.textContent = ''; });
+        out.push({ klic: radek.dataset.ukon, nazev: nazev, kod: kopie.outerHTML });
+      });
+      mam = out;
+      return mam;
+    };
+  })();
+
+  /** Sedí dotaz na název úkonu? Srovnávají se začátky slov, ne kus
+      textu kdekoli uvnitř: název úkonu je krátká věta a hledá se v něm
+      sloveso nebo podstatné jméno, ne slabika. Napsaných slov musí sedět
+      každé, takže "zapsat hodiny" najde jediný úkon, kdežto "hodiny"
+      najde všechny, kde se o hodinách mluví. */
+  function sediPrikaz(nazev, slova) {
+    var vNazvu = proste(nazev).split(/\s+/);
+    return slova.every(function (q) {
+      var koren = q.slice(0, KOREN);
+      return vNazvu.some(function (s) { return s.indexOf(koren) === 0; });
+    });
+  }
+
+  function prikazy(dotaz) {
+    var slova = proste(dotaz).split(/\s+/).filter(function (s) { return s; });
+    // Krátí se to podle písmen, ne podle počtu slov: dvě jednopísmenná
+    // slova jsou pořád jen dvě písmena a nabídnout na ně půlku desky
+    // by bylo hádání.
+    if (slova.join('').length < PRIKAZ_OD) return [];
+    return ukonyDesky().filter(function (u) {
+      return sediPrikaz(u.nazev, slova);
+    });
+  }
+
+  /** Skupina příkazů. Nekrátí se jako nálezy: úkonů je šest, celá
+      skupina se vejde, a zamlčený příkaz by se hledal na desce, tedy
+      právě tou cestou, kterou má Search nahradit.
+
+      Obal nese jméno desky úkonů schválně. Řádky jsou její řádky, takže
+      si berou i její sazbu, včetně toho, jak vypadá ztlumený úkon.
+      Opsat tu sazbu sem by znamenalo druhou a ty dvě se jednoho dne
+      rozejdou. Pravidla jsou psaná na potomky, ne na obrazovku, takže
+      se tím nepřenáší nic z jejího rozvržení. */
+  function kodPrikazu(prik) {
+    if (!prik.length) return '';
+    return '<span class="lbl mt4">Příkazy</span>' +
+      '<div class="s-ukony"><div class="list">' +
+      prik.map(function (u) { return u.kod; }).join('') +
+      '</div></div>';
+  }
+
   function kresliHledani(el) {
     var pole = poleDotazu(el);
     var dotaz = pole ? pole.value.trim() : '';
     var nalezy = (dotaz ? D.hledej(dotaz) : posledniZakazky()).map(opravZdroj);
-    var kod;
+    // Bez dotazu se příkazy nenabízejí. Prázdná drážka ukazuje poslední
+    // zakázky, tedy kde jsem, a vysypat pod to celou desku úkonů by z ní
+    // udělalo druhé Actions. Příkaz je odpověď na napsané slovo.
+    var prik = dotaz ? prikazy(dotaz) : [];
+    var kod = kodPrikazu(prik);
 
-    if (nalezy.length) kod = kodNalezu(nalezy);
+    if (nalezy.length) kod += kodNalezu(nalezy);
     else if (dotaz) {
-      kod = prazdno('Nic k tomuhle není',
+      // Když nad tím stojí příkaz, není pravda, že k dotazu nic není.
+      // Něco tu je, jen se to nedá najít v datech, a to je jiná věta.
+      kod += prazdno(prik.length ? 'V datech k tomu nic není' : 'Nic k tomuhle není',
         'Hledá se v zakázkách, klientech, zápisech, rozhodnutích i nabídkách. ' +
         'Zkus kratší slovo nebo číslo zakázky.');
     } else {
-      kod = prazdno('Zatím není co hledat',
+      kod += prazdno('Zatím není co hledat',
         'Založ zakázku, nebo si namluv zápis. Hledat se pak dá přes všechno naráz.');
     }
-    slozeni(p(el, 'nalezy'), kod);
+    var host = slozeni(p(el, 'nalezy'), kod);
+
+    // Údaj pod názvem příkazu a ztlumení nemožného úkonu počítá modul
+    // úkonů, ať na obou místech stojí totéž slovo. Čte se to při každém
+    // kreslení, protože se mezitím mohla změnit data: Inbox se vysypal
+    // jinde a příkaz Zařadit Inbox už nemá co dělat.
+    if (host && prik.length && O.ukony && O.ukony.kresli) {
+      try { O.ukony.kresli(host); } catch (x) {}
+    }
   }
 
   O.hledani = {
@@ -868,8 +1013,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Appka začíná prázdná.
       if (pole) pole.value = '';
 
+      // Ťuknutí na příkaz obsluhuje modul úkonů, i když se na něj ťuklo
+      // tady. Umí obsloužit libovolný řádek s data-ukon uvnitř plochy,
+      // kterou dostane, takže mu stačí podat plochu nálezů: pak se úkon
+      // spustí, ztlumí i odmítne přesně tak jako na desce Actions, a to
+      // včetně zavrtění hlavou, které dostane ten řádek, na který prst
+      // opravdu sáhl. Kdyby se to psalo znovu tady, byly by z jednoho
+      // úkonu dva a v den, kdy se jeden změní, by se rozešly.
+      var host = p(el, 'nalezy');
+      if (host && O.ukony && O.ukony.sestav) {
+        try { O.ukony.sestav(host); } catch (x) {}
+      }
+
       el.addEventListener('input', function (e) {
-        if (e.target.closest('[data-pole="dotaz"]')) kresliHledani(el);
+        if (!e.target.closest('[data-pole="dotaz"]')) return;
+        // Překresluje rám, ne tenhle soubor rovnou. Rám za kreslením
+        // dopisuje roli a tabulátor (dosah() v app.js) a bez toho by se
+        // na čerstvě vypsané nálezy a příkazy nedalo stoupnout
+        // klávesnicí: na PC se chodí tabulátorem a hledání se dělá
+        // hlavně na PC.
+        projev();
       });
 
       el.addEventListener('click', function (e) {

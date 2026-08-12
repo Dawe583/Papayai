@@ -113,7 +113,10 @@ window.Etalon = window.Etalon || {};
         sloty.slice(2, 4).map(tlacitko).join('') +
         '</div>' +
         '<i class="well-round"></i>' +
-        '<button class="medallion" data-medailon aria-label="Hlavní nabídka">' +
+        // Popisek nese i druhou tvář medailonu. Tažení nahoru se nedá
+        // nahmatat ani přečíst, takže by o úkonech jinak nikdo nevěděl.
+        '<button class="medallion" data-medailon' +
+        ' aria-label="Hlavní nabídka, šipkou nahoru úkony">' +
         '<i class="ring"></i><i class="face"><i class="logo"></i></i></button>';
       if (dock.dataset.hotovo !== novy) {
         dock.innerHTML = novy;
@@ -624,7 +627,14 @@ window.Etalon = window.Etalon || {};
   // ============================================================
   // MEDAILON
   // Stisk nabídka, podržení zápis, otočení skok mezi moduly,
-  // dvojité ťuknutí přepne mezi posledními dvěma moduly.
+  // dvojité ťuknutí přepne mezi posledními dvěma moduly, tažení nahoru
+  // otevře úkony a tažení dolů zavírá.
+  //
+  // Medailon má dvě tváře, viz docs/15-rozdelovnik-reporty-github.md:
+  // ťuknutí vede na místa, tedy na rozcestník modulů, tažení nahoru na
+  // úkony, tedy na to, co se dá udělat. Šestnáct míst a šest úkonů se
+  // do jedné nabídky nevejde a seznam, který se musí louskat, není
+  // zkratka.
   //
   // Podržení neskáče, roste. Medailon se po celou dobu prahu zamačkává
   // (třída drzi v pohyb.css, doba --t-drzeni sedí na těch 420 ms níž),
@@ -634,19 +644,76 @@ window.Etalon = window.Etalon || {};
 
   var nahravani = null;
 
+  // Tažení. Svislá dráha od místa stisku, po které se z pohybu stane
+  // úkon. Změřeno na sestavené appce, ne odhadem: medailon má 60 bodů,
+  // tedy 30 na poloměr, a prohlížeč pouští ťuknutí i po posunu asi
+  // deseti bodů. Práh 22 bodů leží mezi tím: víc, než je rozklepaný
+  // palec při ťuknutí, a míň, než je poloměr, takže prst nemusí
+  // z medailonu sjet, aby gesto prošlo.
+  //
+  // Otáčení má práh na úhlu, ne na dráze, a při poloměru r se naplní
+  // dráhou 1,26 * r. Ve středu je proto úhel šum: pět bodů pohybu tam
+  // znamená čtvrt otáčky. Uvnitř PRAH_STRED se úhel nesčítá vůbec,
+  // takže se otáčí okrajem, jako se otáčí knoflíkem. Tím se ty dva
+  // prahy nepotkají: na okraji (r = 18) potřebuje zub 23 bodů a tah 22,
+  // dál od středu je ten rozdíl větší, takže rovný tah nahoru vyhraje
+  // vždycky a obloukem se pořád otáčí.
+  var PRAH_TAH = 22;
+  var PRAH_STRED = 18;
+
   function navazMedailon(m) {
     if (!m || m.dataset.navazano) return;
     m.dataset.navazano = '1';
+    // Dotek si bere medailon celý. Bez toho by svislý tah na telefonu
+    // sebral prohlížeč na rolování a gesto by se napůl ztrácelo.
+    m.style.touchAction = 'none';
 
     var casovac = null;
     var drzeno = false;
     var uhelOd = null;
     var otoceno = 0;
     var posledniTuk = 0;
+    var x0 = 0, y0 = 0;
+    var tazeno = false;
+    var zub = false;
 
     function stred() {
       var r = m.getBoundingClientRect();
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+
+    /** Co udělá tažení. Nahoru otevře úkony, dolů zavírá. Vrací úkon
+        k provedení, nebo nic, když není co dělat.
+
+        Nahoru je druhá tvář medailonu: ťuknutí otevře nabídku míst,
+        tažení nahoru nabídku úkonů, viz docs/15.
+
+        Dolů zavírá to, co medailon otevřel, a každá z těch dvou desek
+        se zavírá po svém. Nabídka přesně tak, jak ji zavírá ťuknutí,
+        protože tažení dolů je jeho druhá půlka, ne nová cesta. Úkony
+        zpátky tam, odkud se otevřely: tah nahoru jde odkudkoli, i
+        z detailu, a vracet se z něj na poslední modul by znamenalo,
+        že gesto tam a zpátky skončí jinde, než začalo.
+
+        Z modulu není co zavírat, tam tažení dolů neudělá nic. Zpátky se
+        z modulu chodí lištou, a to je jiné gesto. */
+    function tahUdela(smer) {
+      if (smer < 0) return function () { jdi('ukony'); };
+      if (aktualni === 'ukony') return zpet;
+      if (aktualni === 'nabidka') return function () { jdi(predchoziModul || 'panel'); };
+      return null;
+    }
+
+    function tah(smer) {
+      tazeno = true;
+      clearTimeout(casovac);
+      var udelej = tahUdela(smer);
+      // Západka cvakne jen tehdy, když se něco stalo. Cvaknutí do
+      // prázdna by tvrdilo, že appka udělala úkon, který neudělala.
+      pust(!!udelej);
+      if (!udelej) return;
+      Z.cvak('medailon');
+      udelej();
     }
 
     /** Zamáčknutí pod prstem. Cvakne jen tehdy, když se práh naplnil,
@@ -663,8 +730,12 @@ window.Etalon = window.Etalon || {};
 
     m.addEventListener('pointerdown', function (e) {
       drzeno = false;
+      tazeno = false;
+      zub = false;
       var s = stred();
       uhelOd = Math.atan2(e.clientY - s.y, e.clientX - s.x);
+      x0 = e.clientX;
+      y0 = e.clientY;
       otoceno = 0;
       clearTimeout(casovac);
       m.classList.add('drzi');
@@ -678,16 +749,37 @@ window.Etalon = window.Etalon || {};
     });
 
     m.addEventListener('pointermove', function (e) {
-      if (uhelOd === null || drzeno) return;
+      if (uhelOd === null || drzeno || tazeno) return;
       var s = stred();
       var uhel = Math.atan2(e.clientY - s.y, e.clientX - s.x);
       var d = uhel - uhelOd;
       while (d > Math.PI) d -= 2 * Math.PI;
       while (d < -Math.PI) d += 2 * Math.PI;
-      otoceno += d;
+      // Úhel se přepisuje pokaždé, i když se zrovna nesčítá. Kdyby se
+      // držel starý, první krok po opuštění středu by byl skok o všechno,
+      // co se mezitím nasbíralo.
       uhelOd = uhel;
+
+      // Tažení. Rozhoduje svislá dráha od místa stisku a to, že je
+      // svislá: šikmý tah je začátek oblouku, tedy otáčení. Jakmile
+      // jednou přeskočil zub, je gesto otáčení až do puštění a tah se
+      // už nechytá, aby dojezd ruky nahoru neotevřel úkony.
+      var dx = e.clientX - x0;
+      var dy = e.clientY - y0;
+      if (!zub && Math.abs(dy) >= PRAH_TAH && Math.abs(dy) >= 2 * Math.abs(dx)) {
+        tah(dy < 0 ? -1 : 1);
+        return;
+      }
+
+      // Blízko středu se úhel nesčítá, viz PRAH_STRED výš.
+      var rx = e.clientX - s.x;
+      var ry = e.clientY - s.y;
+      if (rx * rx + ry * ry < PRAH_STRED * PRAH_STRED) return;
+
+      otoceno += d;
       // Po zubech. Jeden zub je pětina otáčky, tedy skok o modul dál.
       if (Math.abs(otoceno) >= Math.PI * 0.4) {
+        zub = true;
         clearTimeout(casovac);
         // Ruka se rozjela po kruhu, takže tohle není držení. Zamáčknutí
         // padá, jinak by se medailon při otáčení pořád scvrkával.
@@ -707,7 +799,12 @@ window.Etalon = window.Etalon || {};
 
     m.addEventListener('pointerup', function (e) {
       var bylDrzeny = konec();
-      if (bylDrzeny || Math.abs(otoceno) > 0.25) return;
+      // Tažení už svoje odvedlo při překročení prahu. Puštění po něm
+      // není ťuknutí, jinak by tah nahoru otevřel úkony a hned na to
+      // nabídku přes ně. Totéž platí po přeskočeném zubu: otáčení se
+      // po každém zubu nuluje, takže se ruka, která zastavila přesně na
+      // něm, počítala jako ťuknutí a ke skoku o modul přidala nabídku.
+      if (bylDrzeny || tazeno || zub || Math.abs(otoceno) > 0.25) return;
       e.preventDefault();
       var ted = Date.now();
       if (ted - posledniTuk < 320 && predchoziModul) {
@@ -729,15 +826,44 @@ window.Etalon = window.Etalon || {};
     // stole byl medailon zaostřitelný, ale mrtvý: Enter neudělal nic
     // a nabídka se klávesnicí otevřít nedala vůbec.
     //
-    // Dostane jen stisk, tedy nabídku. Podržení, otáčení a dvojité
-    // ťuknutí jsou gesta ruky a náhradu na klávesnici nemají, ale ani ji
-    // nepotřebují: zápis i skok mezi moduly vedou i jinudy, zápis přes
-    // slot v liště a skok šipkami vlevo a vpravo.
+    // Dostane stisk, tedy nabídku, a šipky nahoru a dolů, tedy tažení.
+    // Podržení, otáčení a dvojité ťuknutí jsou gesta ruky a náhradu na
+    // klávesnici nemají, ale ani ji nepotřebují: zápis i skok mezi
+    // moduly vedou i jinudy, zápis přes slot v liště a skok šipkami
+    // vlevo a vpravo.
+    //
+    // Úkony jsou jiný případ a šipku mít musí. V nabídce schválně
+    // nejsou, takže tažení je jediná cesta, a gesto, které se nedá
+    // udělat klávesnicí, by na stole obrazovku zavřelo úplně.
+    // Šipky nahoru a dolů jinde v appce rolují plochu, tady je bere
+    // zaostřený medailon, tedy jen když na něm stojí kurzor.
+    //
+    // Po přepnutí se zaostří medailon té nové obrazovky. Každá karta má
+    // vlastní lištu, stará se schová a prohlížeč z ní zaostření sundá na
+    // tělo stránky. Kdo přišel klávesnicí, by tím ztratil místo, kde
+    // stál, a k medailonu by se musel vracet tabulátorem přes celou
+    // lištu. Ruky se to netýká, tohle je jen v obsluze kláves.
+    function zaostriMedailon() {
+      var cil = pohledy[aktualni];
+      var novy = cil ? cil.querySelector('.dock .medallion') : null;
+      if (novy) { try { novy.focus(); } catch (err) {} }
+    }
+
     m.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        var udelej = tahUdela(e.key === 'ArrowUp' ? -1 : 1);
+        if (!udelej) return;
+        e.preventDefault();
+        Z.cvak('medailon');
+        udelej();
+        zaostriMedailon();
+        return;
+      }
       if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
       e.preventDefault();
       Z.cvak('medailon');
       jdi(aktualni === 'nabidka' ? (predchoziModul || 'panel') : 'nabidka');
+      zaostriMedailon();
     });
   }
 
@@ -1219,12 +1345,216 @@ window.Etalon = window.Etalon || {};
       .then(konec, konec);
   }
 
+  // ============================================================
+  // ČINNOST Z GITHUBU
+  //
+  // Druhý čtenář zvenku, zamčený stejně jako ten na nálezy. Postup je
+  // opsaný od Lovce, viz docs/15-rozdelovnik-reporty-github.md: práce
+  // v GitHub Actions sbírá, appka jen čte statický soubor ze stejného
+  // původu, jedním směrem dovnitř. Appka nedostane žádný token a na
+  // GitHub API nesahá.
+  //
+  // Chybějící soubor NENÍ chyba. Bez něj appka běží dál, jen bez
+  // činnosti z GitHubu, a nikde se to nehlásí: prázdno je stav.
+  //
+  // Tvar, který se čte (/tym.json):
+  //   { verze: 1, vzniklo: 'YYYY-MM-DD', dnu: 30,
+  //     lide:   [ { gh, commitu, pr, issues, vetev, repo, kdy } ],
+  //     pr:     [ { id, nadpis, kdo, revize, dnu, repo, url } ],
+  //     issues: [ { id, nadpis, kdo, dnu, repo, url } ] }
+  //
+  // Člověk se s profilem spojí přes nepovinné pole gh v nastaveni.lide,
+  // na to je v data.js clovekPodleGh(). Kdo gh nemá, v téhle části
+  // nefiguruje, a to je v pořádku.
+  //
+  // Do souboru jde souhrn a odkaz, nikdy obsah commitů, diffy ani texty
+  // issues. Co přesto přijde, je cizí text: umyje se, ostrouhá na délku
+  // řádku a na obrazovku patří jako textContent, nikdy jako innerHTML
+  // a nikdy jako pokyn. Odkaz projde jen jako https.
+  //
+  // Obrazovka si to bere přes window.Etalon.zvenku.tym(). Vždycky je to
+  // objekt se všemi klíči, klidně prázdný, takže se nikdo nemusí ptát,
+  // jestli se to stihlo načíst.
+  // ============================================================
+
+  var TYM_KDE = '/tym.json';
+  // Práce venku běží každou hodinu a po každém push. Týden starý soubor
+  // proto není zásoba, je to důkaz, že se venku něco zaseklo, a tvrdit,
+  // že na tom někdo pořád dělá, by byla lež o cizí práci.
+  var TYM_STARI = 7;
+  var TYM_LIDI = 24;      // sloupců v tabulce, víc se stejně nevejde
+  var TYM_STROP = 20;     // pull requestů a issues do seznamu
+  var TYM_TEXT = 120;     // znaků, nadpis je řádek, ne článek
+  var TYM_CISLO = 99999;  // strop na počty, pokažený běh venku nesmí psát miliony
+
+  var tym = null;
+  var tymBezi = false;
+
+  /** Počet z cizího souboru. Záporné, nečíslo i nesmyslně velké padá na
+      nulu nebo na strop: číslo z venku se kreslí vedle mých hodin a musí
+      se dát srovnat, ne přetéct přes displej. */
+  function tymCislo(x) {
+    var n = Math.round(Number(x));
+    if (!isFinite(n) || n <= 0) return 0;
+    return Math.min(n, TYM_CISLO);
+  }
+
+  /** Přihlašovací jméno na GitHubu. Písmena, číslice a spojovník, nejvýš
+      39 znaků, tedy přesně to, co GitHub jako jméno dovolí. */
+  function tymJmeno(x) {
+    if (typeof x !== 'string') return '';
+    return x.replace(/[^A-Za-z0-9-]/g, '').slice(0, 39);
+  }
+
+  /** Repozitář ve tvaru vlastník/jméno, jinak prázdno. */
+  function tymRepo(x) {
+    if (typeof x !== 'string') return '';
+    return /^[A-Za-z0-9._-]{1,39}\/[A-Za-z0-9._-]{1,100}$/.test(x) ? x : '';
+  }
+
+  /** Jméno větve. Je to odpověď na otázku, na čem kdo dělá, takže se
+      kreslí, ale je to pořád cizí řetězec: projde jen to, z čeho se
+      jméno větve skládá. */
+  function tymVetev(x) {
+    if (typeof x !== 'string') return '';
+    return x.replace(/[^A-Za-z0-9._/-]/g, '').slice(0, 80);
+  }
+
+  /** Nadpis pull requestu nebo issue. Stejná myčka jako u nálezů, jen
+      kratší: tohle je řádek v tabulce, ne věta o zakázce. */
+  function tymText(x) {
+    return zvenkuText(x).slice(0, TYM_TEXT);
+  }
+
+  function tymZpracuj(d) {
+    if (!d || typeof d !== 'object') return null;
+    // Neznámá verze znamená jiný tvar. Hádat ho je horší než mlčet.
+    if (Number(d.verze || 1) > 1) return null;
+
+    var vzniklo = zvenkuDen(d.vzniklo);
+    if (!vzniklo || vzniklo < D.den(D.posun(D.dnes(), -TYM_STARI))) return null;
+
+    function seznam(zdroj, sRevizi) {
+      var pole = Array.isArray(zdroj) ? zdroj : [];
+      var znam = {};
+      var out = [];
+      for (var i = 0; i < pole.length && out.length < TYM_STROP; i++) {
+        var x = pole[i];
+        if (!x || typeof x !== 'object') continue;
+        var id = tymText(x.id);
+        var nadpis = tymText(x.nadpis);
+        // Bez id by nešlo položku odlišit a bez nadpisu není co napsat
+        // na řádek. Dvakrát totéž se zahodí.
+        if (!id || !nadpis || znam[id]) continue;
+        znam[id] = true;
+        var polozka = {
+          id: id,
+          nadpis: nadpis,
+          kdo: tymJmeno(x.kdo),
+          dnu: tymCislo(x.dnu),
+          repo: tymRepo(x.repo),
+          url: zvenkuOdkaz(x.url)
+        };
+        // Revizi má jen pull request. Issue ji nemá a prázdné pole navíc
+        // by svádělo k tomu, aby se kreslilo.
+        if (sRevizi) polozka.revize = tymJmeno(x.revize);
+        out.push(polozka);
+      }
+      return out;
+    }
+
+    var ven = { kdy: vzniklo, dnu: tymCislo(d.dnu), lide: [], pr: [], issues: [] };
+
+    var lide = Array.isArray(d.lide) ? d.lide : [];
+    var videni = {};
+    for (var i = 0; i < lide.length && ven.lide.length < TYM_LIDI; i++) {
+      var c = lide[i];
+      if (!c || typeof c !== 'object') continue;
+      var gh = tymJmeno(c.gh);
+      // Bez jména se řádek nemá ke komu přiřadit. Na velikosti písmen
+      // GitHubu nezáleží, takže se i duplicita hledá malými písmeny.
+      if (!gh || videni[gh.toLowerCase()]) continue;
+      videni[gh.toLowerCase()] = true;
+      ven.lide.push({
+        gh: gh,
+        commitu: tymCislo(c.commitu),
+        pr: tymCislo(c.pr),
+        issues: tymCislo(c.issues),
+        vetev: tymVetev(c.vetev),
+        repo: tymRepo(c.repo),
+        kdy: zvenkuDen(c.kdy)
+      });
+    }
+
+    ven.pr = seznam(d.pr, true);
+    ven.issues = seznam(d.issues, false);
+    return ven;
+  }
+
+  function tymNacti() {
+    // Jednou za spuštění stačí. Práce venku běží po hodinách, ale appka
+    // se otevírá na minuty, a překreslit tabulku uprostřed čtení je
+    // horší než mít čísla o hodinu starší.
+    if (tymBezi || tym || !window.fetch) return;
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+    if (navigator.onLine === false) return;
+    tymBezi = true;
+
+    var rizeni = window.AbortController ? new AbortController() : null;
+    var vzdej = rizeni ? setTimeout(function () { rizeni.abort(); }, ZVENKU_CEKANI) : null;
+
+    function konec() {
+      if (vzdej) clearTimeout(vzdej);
+      tymBezi = false;
+    }
+
+    fetch(TYM_KDE, {
+      method: 'GET',
+      credentials: 'omit',        // ani cookie ven, tok je jednosměrný dovnitř
+      mode: 'same-origin',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+      signal: rizeni ? rizeni.signal : undefined
+    })
+      .then(function (r) {
+        if (!r.ok) return null;
+        if (Number(r.headers.get('content-length') || 0) > ZVENKU_BAJTU) return null;
+        return r.json();
+      })
+      .then(function (d) {
+        var novy = tymZpracuj(d);
+        if (!novy) return;
+        tym = novy;
+        // Jen překreslení obrazovky, na kterou se právě dívám. Žádný skok
+        // jinam, žádná hláška, žádná notifikace.
+        prekresli();
+      })
+      .catch(function () {})      // ticho je tady správná odpověď, ne chyba
+      .then(konec, konec);
+  }
+
+  /** Kopie řádku, ať si obrazovka nemůže přepsat, co se přečetlo. Cizí
+      soubor se čte jednou za spuštění a druhé čtení by pak vracelo něco
+      jiného než první. */
+  function tymKopie(x) {
+    var out = {};
+    for (var k in x) {
+      if (Object.prototype.hasOwnProperty.call(x, k)) out[k] = x[k];
+    }
+    return out;
+  }
+
   /** Až na volnoběh, tedy až bude appka hotová a nebude mít nic lepšího
       na práci. Kdyby se sahalo pro soubor rovnou, soutěžil by o hlavní
       vlákno s vykreslením, a vykreslení má přednost vždycky. */
+  function zvenkuVse() {
+    zvenkuNacti();
+    tymNacti();
+  }
+
   function zvenkuNaplanuj() {
-    if (window.requestIdleCallback) window.requestIdleCallback(zvenkuNacti, { timeout: 4000 });
-    else setTimeout(zvenkuNacti, 1500);
+    if (window.requestIdleCallback) window.requestIdleCallback(zvenkuVse, { timeout: 4000 });
+    else setTimeout(zvenkuVse, 1500);
   }
 
   // Síť se vrátila. Zkusí se to ještě jednou a pořád potichu.
@@ -1242,7 +1572,21 @@ window.Etalon = window.Etalon || {};
     nalezy: function () { return zvenku.slice(); },
     // Den, kdy soubor venku vznikl, nebo prázdno. Aby šlo napsat, jak
     // je to staré, protože nález bez data je jen dojem.
-    kdy: function () { return zvenkuKdy; }
+    kdy: function () { return zvenkuKdy; },
+    // Činnost z GitHubu. Vždycky objekt se všemi klíči, klidně prázdný,
+    // takže Board ani Report nemusí řešit, jestli soubor je: bez něj se
+    // ta část obrazovky prostě nekreslí. Kdy je den, kdy soubor venku
+    // vznikl, a prázdné kdy znamená, že se nic nenačetlo.
+    tym: function () {
+      if (!tym) return { kdy: '', dnu: 0, lide: [], pr: [], issues: [] };
+      return {
+        kdy: tym.kdy,
+        dnu: tym.dnu,
+        lide: tym.lide.map(tymKopie),
+        pr: tym.pr.map(tymKopie),
+        issues: tym.issues.map(tymKopie)
+      };
+    }
   };
 
   // ============================================================
