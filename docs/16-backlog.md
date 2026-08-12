@@ -121,3 +121,28 @@ David zadal smazat všechna fiktivní data. V appce žádná nejsou od
 commitu `a1eb281`, zbývají jen v galerii `/nahled/` a ve zkouškách, kde
 drží měření rozpočtů 29 obrazovek a 18 úkonů průchodu. Smazat je znamená
 přijít o ně. Čeká na Davidovo rozhodnutí, ptát se až nad hotovou appkou.
+
+## 10. Stropy ve čtenáři tym.json přestaly sedět se schématem
+
+Sběr nově vrací víc druhů čísel a každé má ve schématu vlastní strop,
+ale `preview/app.js` je pouští jedním společným `TYM_CISLO` (99999).
+Dvě chyby naráz: `pridano` smí být až 9999999, takže ho společný strop
+usekne, a `dnu` smí být nejvýš 182, takže ho naopak pustí příliš vysoko.
+Stropy patří po polích. Celá tabulka je v `tym/README.md`.
+
+Projeví se to, teprve až Report ta nová čísla začne kreslit, takže to
+patří k té práci, ne před ni.
+
+## 11. Report má ukázat, co sběr nově umí
+
+Nový tvar `tym.json` je popsaný klíč po klíči v `tym/README.md`. Report
+z něj dnes čte jen commity a otevřené pull requesty. Nově je k dispozici
+objem (přidané a ubrané řádky, soubory, aktivní dny), rozpad po týdnech,
+rozpad po repozitářích, sloučené a zavřené pull requesty, revize
+a zavřené issues.
+
+Čtyři věci, které Report nesmí splést, jsou vypsané v `tym/README.md`.
+Nejdůležitější: řádky u člověka jsou jen z výchozí větve, kdežto řádky
+u pull requestu jsou i z větve. Stejné jméno, dva rozsahy. A nula má tři
+významy: nedělo se nic, statistika se teprve počítá, nebo se na
+repozitář nedosáhlo. Tvářit se, že jsou to tytéž nuly, je lež o cizí práci.
