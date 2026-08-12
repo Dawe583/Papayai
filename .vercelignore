@@ -7,4 +7,9 @@ README.md
 # výstup, tedy /nalezy.json v kořeni. Nasadit i zdroj by znamenalo
 # vystavit na veřejnou adresu prompt a seznam zdrojů, ze kterých čte.
 lovec/
+# Sběr týmu běží ve stejném režimu jako Lovec, tedy v GitHub Actions, ne
+# v prohlížeči. Na web patří jenom jeho výstup, tedy /tym.json v kořeni.
+# Nasadit i zdroj by znamenalo vystavit na veřejnou adresu dotazy na
+# GitHub API a pravidla, podle kterých se z nich skládá souhrn.
+tym/
 .github/

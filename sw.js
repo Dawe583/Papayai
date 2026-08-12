@@ -8,10 +8,13 @@
 
 /* Verze se zvedá při každé změně téhle obsluhy. Aktivace maže všechny
    keše, které se nejmenují jako KES, takže právě tím se z telefonu, kde
-   už appka běží, odinstaluje i zamrazený /nalezy.json po verzi v1.
-   Bez zvednutí verze by stará obsluha běžela dál a oprava níž by se
-   projevila jen na zařízeních, která appku ještě neviděla. */
-const KES = 'etalon-v2';
+   už appka běží, odinstaluje zamrazený /nalezy.json po verzi v1
+   a zamrazený /tym.json po verzi v2.
+   Bez zvednutí verze by stará obsluha běžela dál i se svým starým
+   seznamem ZVENKU, ta níž doplněná cesta by se do ní nikdy nedostala
+   a oprava by se projevila jen na zařízeních, která appku ještě
+   neviděla. Právě proto se verze zvedá spolu se seznamem, ne zvlášť. */
+const KES = 'etalon-v3';
 
 const ZAKLAD = [
   '/',
@@ -21,7 +24,9 @@ const ZAKLAD = [
   '/icons/icon-512.png',
 ];
 
-/* Soubory, které vyrábí Lovec venku (docs/09-agent.md) a appka je jen čte.
+/* Soubory, které vyrábí práce venku a appka je jenom čte, každý jedním
+   směrem dovnitř: /nalezy.json od Lovce (docs/09-agent.md) a /tym.json
+   ze sběru na GitHubu (docs/15-rozdelovnik-reporty-github.md).
    Obsluha se jich nedotkne a nechá je jít rovnou na síť.
 
    Proč zrovna výjimka na cestu, a ne zbylé dvě možnosti: cache first bez
@@ -39,8 +44,15 @@ const ZAKLAD = [
      (V appce je stejně, ale jako druhý zámek, ne jako ten hlavní.)
 
    Zbývá výjimka na cestu. Je to jediná z těch tří, po které je nová verze
-   souboru vidět hned a stará kopie nikde nezbyde. */
-const ZVENKU = ['/nalezy.json'];
+   souboru vidět hned a stará kopie nikde nezbyde.
+
+   U /tym.json platí totéž, a ještě ostřeji, protože sběr venku běží
+   každou hodinu. Zamrazená kopie nejdřív tiše ukazuje staré počty, což
+   je lež o cizí práci (změřeno: appka hlásila 5 commitů, venku jich
+   bylo 42), a po sedmi dnech ji kontrola stáří v app.js zahodí, takže
+   GitHubová část na tom zařízení zmizí nadobro a už se nemá odkud
+   vrátit. Chybějící cesta v tomhle seznamu je proto vada, ne detail. */
+const ZVENKU = ['/nalezy.json', '/tym.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(KES).then((k) => k.addAll(ZAKLAD)).then(() => self.skipWaiting()));
