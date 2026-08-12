@@ -7,7 +7,7 @@
     {
       "repo": "Dawe583/dsakapp",
       "stav": "bezStatistiky",
-      "commitu": 65,
+      "commitu": 67,
       "pridano": 0,
       "ubrano": 0,
       "pr": 0,
@@ -23,7 +23,7 @@
   "lide": [
     {
       "gh": "claude",
-      "commitu": 50,
+      "commitu": 51,
       "dnuPrace": 7,
       "pridano": 0,
       "ubrano": 0,
@@ -68,7 +68,7 @@
         },
         {
           "od": "2026-08-09",
-          "commitu": 23,
+          "commitu": 24,
           "dnu": 4,
           "pridano": 0,
           "ubrano": 0
@@ -77,7 +77,7 @@
       "repa": [
         {
           "repo": "Dawe583/dsakapp",
-          "commitu": 50,
+          "commitu": 51,
           "pridano": 0,
           "ubrano": 0,
           "kdy": "2026-08-12"
@@ -86,7 +86,7 @@
     },
     {
       "gh": "tym",
-      "commitu": 15,
+      "commitu": 16,
       "dnuPrace": 1,
       "pridano": 0,
       "ubrano": 0,
@@ -131,7 +131,7 @@
         },
         {
           "od": "2026-08-09",
-          "commitu": 15,
+          "commitu": 16,
           "dnu": 1,
           "pridano": 0,
           "ubrano": 0
@@ -140,7 +140,7 @@
       "repa": [
         {
           "repo": "Dawe583/dsakapp",
-          "commitu": 15,
+          "commitu": 16,
           "pridano": 0,
           "ubrano": 0,
           "kdy": "2026-08-12"
@@ -234,7 +234,7 @@
     },
     {
       "od": "2026-08-09",
-      "commitu": 38,
+      "commitu": 40,
       "pridano": 0,
       "ubrano": 0,
       "lidi": 2
