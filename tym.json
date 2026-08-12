@@ -1,0 +1,18 @@
+{
+  "verze": 1,
+  "vzniklo": "2026-08-12",
+  "dnu": 30,
+  "lide": [
+    {
+      "gh": "claude",
+      "commitu": 47,
+      "pr": 0,
+      "issues": 0,
+      "vetev": "main",
+      "repo": "Dawe583/dsakapp",
+      "kdy": "2026-08-12"
+    }
+  ],
+  "pr": [],
+  "issues": []
+}
