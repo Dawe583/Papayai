@@ -7,9 +7,9 @@
     {
       "repo": "Dawe583/dsakapp",
       "stav": "ok",
-      "commitu": 79,
-      "pridano": 99057,
-      "ubrano": 18491,
+      "commitu": 80,
+      "pridano": 99081,
+      "ubrano": 18515,
       "pr": 0,
       "prSloucenych": 1,
       "prZavrenych": 0,
@@ -86,10 +86,10 @@
     },
     {
       "gh": "tym",
-      "commitu": 25,
+      "commitu": 26,
       "dnuPrace": 2,
-      "pridano": 464,
-      "ubrano": 204,
+      "pridano": 488,
+      "ubrano": 228,
       "souboru": 0,
       "pr": 0,
       "prSloucenych": 0,
@@ -131,18 +131,18 @@
         },
         {
           "od": "2026-08-09",
-          "commitu": 25,
+          "commitu": 26,
           "dnu": 2,
-          "pridano": 464,
-          "ubrano": 204
+          "pridano": 488,
+          "ubrano": 228
         }
       ],
       "repa": [
         {
           "repo": "Dawe583/dsakapp",
-          "commitu": 25,
-          "pridano": 464,
-          "ubrano": 204,
+          "commitu": 26,
+          "pridano": 488,
+          "ubrano": 228,
           "kdy": "2026-08-13"
         }
       ]
@@ -234,9 +234,9 @@
     },
     {
       "od": "2026-08-09",
-      "commitu": 52,
-      "pridano": 48508,
-      "ubrano": 6219,
+      "commitu": 53,
+      "pridano": 48532,
+      "ubrano": 6243,
       "lidi": 2
     }
   ],
