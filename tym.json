@@ -7,9 +7,9 @@
     {
       "repo": "Dawe583/dsakapp",
       "stav": "ok",
-      "commitu": 77,
-      "pridano": 98134,
-      "ubrano": 17011,
+      "commitu": 79,
+      "pridano": 99057,
+      "ubrano": 18491,
       "pr": 0,
       "prSloucenych": 1,
       "prZavrenych": 0,
@@ -23,10 +23,10 @@
   "lide": [
     {
       "gh": "claude",
-      "commitu": 53,
+      "commitu": 54,
       "dnuPrace": 8,
-      "pridano": 97698,
-      "ubrano": 16835,
+      "pridano": 98593,
+      "ubrano": 18287,
       "souboru": 0,
       "pr": 0,
       "prSloucenych": 0,
@@ -68,28 +68,28 @@
         },
         {
           "od": "2026-08-09",
-          "commitu": 26,
+          "commitu": 27,
           "dnu": 5,
-          "pridano": 47149,
-          "ubrano": 4563
+          "pridano": 48044,
+          "ubrano": 6015
         }
       ],
       "repa": [
         {
           "repo": "Dawe583/dsakapp",
-          "commitu": 53,
-          "pridano": 97698,
-          "ubrano": 16835,
+          "commitu": 54,
+          "pridano": 98593,
+          "ubrano": 18287,
           "kdy": "2026-08-13"
         }
       ]
     },
     {
       "gh": "tym",
-      "commitu": 24,
+      "commitu": 25,
       "dnuPrace": 2,
-      "pridano": 436,
-      "ubrano": 176,
+      "pridano": 464,
+      "ubrano": 204,
       "souboru": 0,
       "pr": 0,
       "prSloucenych": 0,
@@ -131,18 +131,18 @@
         },
         {
           "od": "2026-08-09",
-          "commitu": 24,
+          "commitu": 25,
           "dnu": 2,
-          "pridano": 436,
-          "ubrano": 176
+          "pridano": 464,
+          "ubrano": 204
         }
       ],
       "repa": [
         {
           "repo": "Dawe583/dsakapp",
-          "commitu": 24,
-          "pridano": 436,
-          "ubrano": 176,
+          "commitu": 25,
+          "pridano": 464,
+          "ubrano": 204,
           "kdy": "2026-08-13"
         }
       ]
@@ -234,9 +234,9 @@
     },
     {
       "od": "2026-08-09",
-      "commitu": 50,
-      "pridano": 47585,
-      "ubrano": 4739,
+      "commitu": 52,
+      "pridano": 48508,
+      "ubrano": 6219,
       "lidi": 2
     }
   ],
