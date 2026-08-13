@@ -6928,14 +6928,20 @@ window.Etalon = window.Etalon || {};
       Ceník patří do nastavení, ne do kódu: hýbe se rychleji než appka.
       Audit má nulu, protože cenu "od" nemá, a nula znamená "neporovnávej",
       ne "je zadarmo". */
+  /* Ceník začíná na nulách. Ty částky tu chvíli stály jako "Davidovy
+     skutečné ceny", jenže skutečné nebyly, byl to můj odhad. Cena, kterou
+     si appka vymyslí, se dostane do odhadu zakázky a odtud do nabídky
+     klientovi, což je ta nejdražší možná chyba z těch, které tahle appka
+     umí udělat. Klíče zůstávají, protože na ně ukazuje typ práce
+     u zakázky, hodnoty vyplní člověk v Settings. */
   function cenikOd() {
     return {
-      'Web': 12000,
-      'Automatizace': 25000,
-      'Agent': 25000,
+      'Web': 0,
+      'Automatizace': 0,
+      'Agent': 0,
       'Audit': 0,
-      'Školení': 12000,
-      'Reklamy': 15000
+      'Školení': 0,
+      'Reklamy': 0
     };
   }
 
@@ -6980,20 +6986,24 @@ window.Etalon = window.Etalon || {};
         // protože appka nemá a nebude mít přístup k bankovnímu účtu.
         zustatek: 0,
         zustatekKdy: '',
-        osobniOdber: 45000,
+        // Nula, ne odhad. Kolik si David měsíčně vyplácí, appka vědět
+        // nemůže, a číslo vycucané z prstu jde rovnou do odtoku, ze
+        // kterého se počítá runway. Vymyšlená runway hned po instalaci
+        // je horší než žádná, protože vypadá jako pravda.
+        osobniOdber: 0,
         // Paušální daň je pevná částka, ne procento. Zálohy na daň
         // a pojistné jsou procento z příjmu. Tvar odtoku je jiný,
         // tak se to musí rozlišit, ne odhadnout.
         danovyRezim: 'pausalni',
         pausalniDan: 9984,
-        rezerva: 30,
+        rezerva: 0,
         limitDPH: 2000000,
         limitDPHihned: 2536500,
         skin: 'auto',
         zvuk: false,
         plochy: false,
         zamek: true,
-        tydenniStrop: 45,
+        tydenniStrop: 0,
         probuzeno: '',
         uvidel: false,
         svetlo: true,
