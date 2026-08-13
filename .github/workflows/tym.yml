@@ -44,14 +44,11 @@ on:
   # tlačí fronta a běh se stejně odloží.
   schedule:
     - cron: '23 * * * *'
-  # A po každém push, ať je čerstvý commit vidět hned.
-  push:
-    branches: [main]
-    # Vlastní zápis nesmí spustit další běh. GitHub běh po commitu
-    # z GITHUB_TOKEN nespouští, tohle je druhý zámek: kdyby se ten první
-    # jednou změnil, ať se to nepozná až na tisícovce běhů.
-    paths-ignore:
-      - 'tym.json'
+  # Spouštění po push je pryč, a je to rozhodnutí, ne přehlédnutí.
+  # Za jediný den z něj přibylo přes deset commitů "Tým: činnost"
+  # a historie repozitáře se tím stala nečitelnou. Otázka, na čem se
+  # dělá, se za hodinu nezmění, takže hodinový rozvrh stačí. Kdo to
+  # bude vracet, ať nejdřív vyřeší ten hluk.
   workflow_dispatch:
 
 # Výchozí stav je nic. Každá práce si přidá jen to, bez čeho se neobejde.
