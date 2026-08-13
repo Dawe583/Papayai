@@ -71,14 +71,137 @@ window.Etalon = window.Etalon || {};
   function MODULY() { return D.MODULY; }
 
   // ============================================================
-  // LIŠTA
-  // Čtyři sloty a medailon, vždycky stejně. Vypnutý modul ze slotu
-  // vypadne a nahradí ho první zapnutý, aby zůstaly čtyři.
+  // STŮL
+  //
+  // Práh je 900 bodů šířky, stejný jako v app.css, a je to jediné místo
+  // v appce, kde se ptám na velikost okna ze skriptu. Pod prahem se
+  // nesmí změnit ani bod: telefon je hotová věc a galerie na něm měří
+  // rozpočty. Nad prahem je monitor, kde je místo, klávesnice a myš.
+  //
+  // Ptá se to matchMedia a ne innerWidth, protože změna prahu má vlastní
+  // událost. Na resize se lišta překreslovat nesmí: ta chodí při každém
+  // tažení za roh okna a překreslení osmnácti položek na třiceti
+  // obrazovkách je práce, kterou nikdo neuvidí. Mez se přejde jednou
+  // a jednou se překreslí.
+  // ============================================================
+
+  var STUL = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
+
+  function naStole() { return !!(STUL && STUL.matches); }
+
+  if (STUL && STUL.addEventListener) {
+    STUL.addEventListener('change', function () {
+      // Překreslí se i obsah, ne jen lišta. Věty o gestech se na stole
+      // přepisují při kreslení (stulTexty), takže by po zúžení okna
+      // zůstalo na telefonu napsané jméno řádku, který tam není.
+      if (aktualni) prekresli();
+      else slotyKresli();
+    });
+  }
+
+  // ============================================================
+  // LIŠTA A POSTRANNÍ SEZNAM
+  //
+  // Jedna značka, dvě podoby. Na telefonu je to lišta dole: čtyři sloty
+  // a medailon, protože palec dosáhne na čtyři cíle a víc se do šířky
+  // displeje nevejde. Na stole je to svislý seznam VŠECH zapnutých
+  // modulů u levého okraje, pojmenovaných, pořád viditelných, protože
+  // na monitoru je místo a schovávat na něm rozcestník pod knoflík je
+  // ztráta, ne úspora.
+  //
+  // Položka si v obou podobách nechává třídu slot. Na ní visí dosednutí
+  // (slotyPrepni), kolík, stisk i najetí z etalon.css, a nic z toho se
+  // nemění: mění se směr seznamu a velikost popisku, ne mechanika.
+  //
+  // Medailon se na stole nekreslí vůbec. Je to jediný trvale vystouplý
+  // předmět appky a na telefonu nese tři gesta, protože tam není kam
+  // dát ovládání. Na monitoru je celý sloupec místa, takže jsou ta tři
+  // gesta vypsaná jako tři řádky v patě seznamu a knoflík uprostřed už
+  // nemá co dělat. Kudy se odsud jde všude, viz bokPata níž.
   // ============================================================
 
   function modulPodle(kam) {
     var m = MODULY().filter(function (x) { return x.kam === kam; });
     return m[0] || null;
+  }
+
+  /** Který modul má v liště dosednout, když se dívám na tuhle obrazovku.
+
+      Na telefonu je to slot zapsaný ve značce obrazovky, tedy modul, pod
+      který obrazovka patří: detail zakázky rozsvítí Jobs. Obrazovky mimo
+      ty čtyři sloty žádný nemají, a to je na telefonu správně, protože
+      v liště stejně nestojí.
+
+      Na stole stojí v seznamu všechny moduly, takže dosedne i ten, který
+      na telefonu slot nemá: na obrazovce Clients svítí Clients. Bez toho
+      by u poloviny modulů nebylo poznat, kde stojím, a to je právě to,
+      kvůli čemu se trvalý seznam kreslí. */
+  function slotPohledu(pohled) {
+    var dock = pohled ? pohled.querySelector('.dock') : null;
+    if (!dock) return '';
+    if (dock.dataset.slot) return dock.dataset.slot;
+    var jm = pohled.dataset.view;
+    return (naStole() && jeVSeznamu(jm)) ? jm : '';
+  }
+
+  /** Stojí tahle obrazovka v postranním seznamu? Moduly ano, a k nim
+      ta místa z paty, tedy Menu a Actions. Record ne, to není místo. */
+  function jeVSeznamu(jm) {
+    if (jeModul(jm)) return true;
+    return PATA.some(function (p) { return p.kam === jm; });
+  }
+
+  /** Jedna položka seznamu, v obou podobách stejná značka.
+      Na stole je seznam jedna zastávka tabulátoru a uvnitř se chodí
+      šipkami, proto ta jedna zastávka: nese ji dosednutá položka, viz
+      oddíl Seznam modulů z klávesnice. Na telefonu jsou sloty čtyři
+      a každý je vlastní zastávka, tak jak to bylo. */
+  function slotZnacka(kam, m, on, stul, prvni) {
+    var tab = stul ? ' tabindex="' + (on || prvni ? '0' : '-1') + '"' : '';
+    return '<button data-go="' + kam + '" class="slot' + (stul ? ' bok-p' : '') +
+      (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + tab + '>' +
+      '<svg width="20" height="20" viewBox="0 0 24 24">' + m.ico + '</svg>' +
+      '<span class="nm">' + m.jm + '</span></button>';
+  }
+
+  // Pata seznamu, tedy tři gesta medailonu vypsaná slovy.
+  //
+  // Ťuknutí na medailon otevíralo nabídku, tažení nahoru úkony a
+  // podržení spouštělo nahrávání. Žádná z těch tří cest nevedla nikam
+  // jinam, takže by s medailonem zmizely tři obrazovky. Tady jsou
+  // všechny tři jako řádky: Menu, Actions, Record.
+  //
+  // Značky jsou ze stejné mřížky jako moduly, tedy živá plocha 3,5 až
+  // 20,5 z 24 a tah 1.5. Mřížka je rozcestník, tácek je šuplík úkonů,
+  // který se na telefonu vytahoval nahoru, a vlna je to, co na obrazovce
+  // nahrávání běží pod prstem.
+  var PATA = [
+    { kam: 'nabidka', jm: 'Menu', klic: 'm',
+      ico: '<path d="M3.5 3.5h7v7h-7z"/><path d="M13.5 3.5h7v7h-7z"/>' +
+        '<path d="M3.5 13.5h7v7h-7z"/><path d="M13.5 13.5h7v7h-7z"/>' },
+    { kam: 'ukony', jm: 'Actions', klic: 'a',
+      ico: '<path d="M3.5 14.5v6h17v-6"/><path d="M12 3.5v10"/><path d="M8 7.5L12 3.5l4 4"/>' },
+    // Nahrávání není cesta na obrazovku, je to držení, takže nemá
+    // data-go. Obsluhuje ho navazNahravani, stejnou mechanikou, jakou
+    // mělo podržení medailonu.
+    { kam: null, jm: 'Record', klic: null,
+      ico: '<path d="M3.5 10v4"/><path d="M8 6.5v11"/><path d="M12 3.5v17"/>' +
+        '<path d="M16 6.5v11"/><path d="M20.5 10v4"/>' }
+  ];
+
+  function bokPata(aktivni) {
+    return PATA.map(function (p) {
+      var on = !!p.kam && p.kam === aktivni;
+      var cil = p.kam ? ' data-go="' + p.kam + '"' : ' data-nahraj';
+      var popis = p.kam
+        ? (p.klic ? ' aria-keyshortcuts="' + p.klic + '"' : '')
+        : ' aria-label="Nahrát zápis, drž"';
+      return '<button class="slot bok-p' + (on ? ' on' : '') + '"' + cil +
+        (on ? ' aria-current="page"' : '') +
+        ' tabindex="' + (on ? '0' : '-1') + '"' + popis + '>' +
+        '<svg width="20" height="20" viewBox="0 0 24 24">' + p.ico + '</svg>' +
+        '<span class="nm">' + p.jm + '</span></button>';
+    }).join('');
   }
 
   function slotyKresli() {
@@ -87,6 +210,7 @@ window.Etalon = window.Etalon || {};
       return n.vypnute.indexOf(x.jm) < 0;
     });
     if (!zapnute.length) return;
+    var stul = naStole();
 
     var sloty = (n.sloty || []).slice(0, 4).map(function (kam) {
       var m = modulPodle(kam);
@@ -96,37 +220,183 @@ window.Etalon = window.Etalon || {};
     while (sloty.length < 4) sloty.push(zapnute[sloty.length % zapnute.length].kam);
 
     document.querySelectorAll('.dock').forEach(function (dock) {
-      var aktivniSlot = dock.dataset.slot || '';
-      function tlacitko(kam) {
-        var m = modulPodle(kam) || zapnute[0];
-        var on = kam === aktivniSlot;
-        return '<button data-go="' + kam + '" class="slot' + (on ? ' on' : '') + '"' +
-          (on ? ' aria-current="page"' : '') + '>' +
-          '<svg width="20" height="20" viewBox="0 0 24 24">' + m.ico + '</svg>' +
-          '<span class="nm">' + m.jm + '</span></button>';
+      var pohled = dock.closest ? dock.closest('.view') : null;
+      var aktivniSlot = dock.dataset.slot ||
+        (stul && pohled && jeModul(pohled.dataset.view) ? pohled.dataset.view : '');
+      var novy;
+
+      if (stul) {
+        // Zastávku tabulátoru dostane dosednutý modul. Když na téhle
+        // obrazovce žádný nedosedl, tedy na Panelu, v nabídce a na
+        // rejstříku, vezme ji první v seznamu: seznam bez zastávky by
+        // se klávesnicí nedal otevřít vůbec.
+        var maDosed = jeVSeznamu(aktivniSlot);
+        novy =
+          '<i class="dock-rule"></i>' +
+          '<div class="bok">' +
+          '<span class="bok-znak lbl">' + (window.Etalon.jmeno || 'Etalon') + '</span>' +
+          '<nav class="slots" aria-label="Moduly">' +
+          zapnute.map(function (m, i) {
+            return slotZnacka(m.kam, m, m.kam === aktivniSlot, true, !maDosed && i === 0);
+          }).join('') +
+          '</nav>' +
+          '<i class="rule bok-rule"></i>' +
+          '<div class="bok-pata">' + bokPata(aktivniSlot) + '</div>' +
+          '</div>';
+      } else {
+        novy =
+          '<i class="dock-rule"></i>' +
+          '<div class="slots">' +
+          sloty.slice(0, 2).map(function (kam) {
+            return slotZnacka(kam, modulPodle(kam) || zapnute[0], kam === aktivniSlot, false, false);
+          }).join('') +
+          '<span class="hole"></span>' +
+          sloty.slice(2, 4).map(function (kam) {
+            return slotZnacka(kam, modulPodle(kam) || zapnute[0], kam === aktivniSlot, false, false);
+          }).join('') +
+          '</div>' +
+          '<i class="well-round"></i>' +
+          // Popisek nese i druhou tvář medailonu. Tažení nahoru se nedá
+          // nahmatat ani přečíst, takže by o úkonech jinak nikdo nevěděl.
+          '<button class="medallion" data-medailon' +
+          ' aria-label="Hlavní nabídka, šipkou nahoru úkony">' +
+          '<i class="ring"></i><i class="face"><i class="logo"></i></i></button>';
       }
-      var novy =
-        '<i class="dock-rule"></i>' +
-        '<div class="slots">' +
-        sloty.slice(0, 2).map(tlacitko).join('') +
-        '<span class="hole"></span>' +
-        sloty.slice(2, 4).map(tlacitko).join('') +
-        '</div>' +
-        '<i class="well-round"></i>' +
-        // Popisek nese i druhou tvář medailonu. Tažení nahoru se nedá
-        // nahmatat ani přečíst, takže by o úkonech jinak nikdo nevěděl.
-        '<button class="medallion" data-medailon' +
-        ' aria-label="Hlavní nabídka, šipkou nahoru úkony">' +
-        '<i class="ring"></i><i class="face"><i class="logo"></i></i></button>';
+
       if (dock.dataset.hotovo !== novy) {
         dock.innerHTML = novy;
         dock.dataset.hotovo = novy;
         navazMedailon(dock.querySelector('[data-medailon]'));
+        navazNahravani(dock.querySelector('[data-nahraj]'));
         // Nová lišta má nový medailon, tedy i nový prstenec, a ten by
         // stál na nule, i když je kotouč zrovna otočený na nabídku.
         usadPrstenec(dock.querySelector('.medallion .ring'));
       }
+      usadDock(dock, stul);
     });
+  }
+
+  // ============================================================
+  // CO NA STOLE PŘESTALO PLATIT
+  //
+  // Dvě obrazovky učí gesta medailonu: První spuštění je vypisuje jako
+  // tabulku a Actions píše, že se zavírají tažením dolů. Na stole žádný
+  // medailon není, takže obojí je nepravda, a nepravdivý popisek je
+  // horší než žádný: člověk podle něj hledá knoflík, který tam není.
+  //
+  // Text stojí ve fragmentech v preview/screens, ty patří jinému rozpisu
+  // a nesahá se do nich. Přepisuje se proto tady, v rámu, který o stole
+  // ví: rám medailon na stole nenakreslil, tak si po sobě uklidí i to,
+  // co o něm bylo napsané.
+  //
+  // Původní věta se nemaže, jen se schová třídou, a vedle ní se vloží
+  // stolní. Přepnout se to dá tedy zpátky samotným CSS a telefon nemá
+  // o čem vědět: pod prahem se schová ta stolní a svítí původní.
+  //
+  // Hledá se podle slova, ne podle pořadí prvku. Když fragment větu
+  // změní, tohle se tiše vypne a nic nerozbije.
+  // ============================================================
+
+  var STUL_TEXTY = {
+    uvod: {
+      popis: 'Ovládání na stole',
+      radky: [
+        ['Seznam vlevo', 'Modul'],
+        ['Šipky vlevo a vpravo', 'Modul vedle'],
+        ['Lomítko, M, A', 'Search, Menu, Actions'],
+        ['Record, držet', 'Capture hlasem']
+      ]
+    },
+    ukony: { popis: 'Klávesou Escape zpátky', radky: null }
+  };
+
+  // Věty, které moduly skládají za běhu a posílají do prázdných stavů
+  // a nápověd. Ty se vyměnit celé nedají, mění se v nich jen jméno
+  // gesta. Delší dvojice musí stát dřív, jinak by ji ta kratší ukousla.
+  var STUL_SLOVA = [
+    ['Podrž medailon na liště', 'Drž Record v seznamu'],
+    ['Podrž medailon', 'Drž Record']
+  ];
+
+  /** Přepíše jméno gesta v textu, který obrazovka právě vypsala.
+      Chodí se po textových uzlech, protože věta bývá uvnitř odstavce
+      spolu s jiným textem a vyměnit se má jen kus. */
+  function stulSlova(el) {
+    var chodec = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    var uzel;
+    while ((uzel = chodec.nextNode())) {
+      if (uzel.nodeValue.indexOf('edailon') < 0) continue;
+      var t = uzel.nodeValue;
+      STUL_SLOVA.forEach(function (d) { t = t.split(d[0]).join(d[1]); });
+      uzel.nodeValue = t;
+    }
+  }
+
+  function stulTexty(el, jmeno) {
+    if (!naStole() || !el) return;
+    stulSlova(el);
+    var recept = STUL_TEXTY[jmeno];
+    if (!recept) return;
+
+    // Hotový kus se pozná podle třídy, ne podle příznaku na obrazovce:
+    // moduly si obsah přepisují celý, takže by příznak na obrazovce
+    // přežil zmizení toho, co značí. Původní věta zůstává v dokumentu
+    // schovaná, tak se musí přeskočit taky, jinak se stolní vloží
+    // znovu při každém vykreslení.
+    var lbl = null;
+    el.querySelectorAll('.lbl').forEach(function (x) {
+      if (lbl || x.classList.contains('jen-stul') || x.classList.contains('jen-telefon')) return;
+      if (x.textContent.indexOf('edailon') >= 0) lbl = x;
+    });
+    if (!lbl) return;
+
+    lbl.classList.add('jen-telefon');
+    var za = lbl;                          // poslední schovaný kus
+    var kusy = document.createDocumentFragment();
+
+    var nadpis = document.createElement('span');
+    nadpis.className = lbl.className.replace('jen-telefon', '').trim() + ' jen-stul';
+    nadpis.textContent = recept.popis;
+    kusy.appendChild(nadpis);
+
+    // Tabulka gest patří k popisku, takže se schovává s ním. Je to
+    // sousední seznam, nic mezi nimi nestojí.
+    var stary = recept.radky ? lbl.nextElementSibling : null;
+    if (stary && stary.classList.contains('list')) {
+      stary.classList.add('jen-telefon');
+      za = stary;
+      var novy = document.createElement('div');
+      novy.className = stary.className.replace('jen-telefon', '').trim() + ' jen-stul';
+      novy.innerHTML = recept.radky.map(function (r) {
+        return '<div class="row"><span class="k">' + r[0] +
+          '</span><span class="v">' + r[1] + '</span></div>';
+      }).join('');
+      kusy.appendChild(novy);
+    }
+
+    za.parentNode.insertBefore(kusy, za.nextSibling);
+  }
+
+  /** Kde v čele obrazovky lišta stojí, a hlavně kolikátá je na řadě
+      v tabulátoru.
+
+      Na telefonu je poslední, tedy pod obsahem, a tak to má být: obsah
+      je to hlavní a čtyři sloty se za ním přejdou. Na stole je seznam
+      dvacet jedna položek dlouhý a na displeji stojí vlevo, tedy před
+      obsahem. Kdyby zůstal ve značkách poslední, rozešlo by se pořadí
+      na displeji s pořadím tabulátoru a klávesnice by se k seznamu
+      dostala až přes celý obsah obrazovky. Proto se přesouvá, ne otáčí
+      vlastností order: order kreslí, ale tabulátoru nelže se dá.
+
+      Uvnitř seznamu je pak jedna zastávka a chodí se šipkami, takže
+      obsah je z klávesnice na dosah jednoho tabulátoru. */
+  function usadDock(dock, stul) {
+    var celo = dock.parentNode;
+    if (!celo) return;
+    var kde = stul ? celo.firstElementChild : celo.lastElementChild;
+    if (kde === dock) return;
+    if (stul) celo.insertBefore(dock, celo.firstElementChild);
+    else celo.appendChild(dock);
   }
 
   // ============================================================
@@ -152,22 +422,33 @@ window.Etalon = window.Etalon || {};
   // problikl, a nic v téhle appce neproblikává.
   // ============================================================
 
-  function slotDocku(pohled) {
-    var dock = pohled ? pohled.querySelector('.dock') : null;
-    return dock ? (dock.dataset.slot || '') : '';
-  }
-
   function nastavSlot(slot, dole) {
     slot.classList.toggle('on', dole);
     if (dole) slot.setAttribute('aria-current', 'page');
     else slot.removeAttribute('aria-current');
+    // Na stole je seznam jedna zastávka tabulátoru a nese ji ten modul,
+    // na kterém stojím. Bez tohohle by zastávka zůstala viset na modulu,
+    // ze kterého jsem odešel, a tabulátor by vracel jinam, než kam se
+    // člověk dívá.
+    if (slot.classList.contains('bok-p')) slot.tabIndex = dole ? 0 : -1;
+  }
+
+  /** Seznam na stole musí mít zastávku tabulátoru vždycky, i na
+      obrazovkách, kde žádný modul nedosedl, tedy na Panelu, v nabídce
+      a na rejstříku. Bez ní by tabulátor celý seznam přeskočil a jediná
+      cesta k navigaci by vedla myší. Bere ji první položka. */
+  function bokZastavka(dock) {
+    var p = dock ? dock.querySelectorAll('.bok-p') : [];
+    if (!p.length) return;
+    for (var i = 0; i < p.length; i++) if (p[i].tabIndex === 0) return;
+    p[0].tabIndex = 0;
   }
 
   function slotyPrepni(novy, stary) {
-    var kamN = slotDocku(novy);
-    var kamS = slotDocku(stary);
-    if (kamN === kamS) return;
+    var kamN = slotPohledu(novy);
+    var kamS = slotPohledu(stary);
     var dock = novy.querySelector('.dock');
+    if (kamN === kamS) { bokZastavka(dock); return; }
     if (!dock) return;
 
     var dolu = null;
@@ -197,6 +478,7 @@ window.Etalon = window.Etalon || {};
       s.style.removeProperty('--t-navrat');
       nastavSlot(s, s === dolu);
     });
+    bokZastavka(dock);
   }
 
   // ============================================================
@@ -366,6 +648,11 @@ window.Etalon = window.Etalon || {};
     // posadit na řádek, kterým se odsud odešlo, ne na začátek plochy.
     var zPohledu = aktualni;
     var zArg = arg;
+    // Kolikátá položka seznamu modulů je zaostřená, nebo minus jedna.
+    // Musí se přečíst teď, protože za chvíli se stará lišta schová.
+    var zaostreny = document.activeElement;
+    var vBoku = (zaostreny && zaostreny.closest) ? zaostreny.closest('.bok-p') : null;
+    var zBoku = vBoku ? bokPolozky(vBoku).indexOf(vBoku) : -1;
     arg = (id === undefined || id === null) ? null : id;
 
     var stary = aktualni ? pohledy[aktualni] : null;
@@ -403,7 +690,13 @@ window.Etalon = window.Etalon || {};
     hranyPohledu(cil);
     // Zaostření se stěhuje jen tomu, kdo přišel klávesnicí. Prst ani myš
     // ho nepotřebují a skok by jim odrolil plochu.
-    if (klavesnice) usadZaostreni(cil, dozadu, zPohledu, zArg);
+    //
+    // Kdo přišel ze seznamu modulů, v něm zůstane. Seznam je na stole
+    // trvalý a člověk v něm právě chodí, takže ho vyhodit do obsahu by
+    // znamenalo se do něj vracet po každém kroku. Obsah je odtud na
+    // jeden tabulátor, protože seznam stojí ve značkách první.
+    if (klavesnice && zBoku >= 0) zaostriBok(zBoku);
+    else if (klavesnice) usadZaostreni(cil, dozadu, zPohledu, zArg);
 
     try { location.hash = jmeno + (arg ? ':' + arg : ''); } catch (e) {}
     document.title = 'Etalon, ' + (cil.dataset.nazev || jmeno);
@@ -419,7 +712,7 @@ window.Etalon = window.Etalon || {};
     // značkách a klávesnice se k němu musí dostat stejně jako jinde.
     // Je to případ rejstříku, tedy rozcestníku, který nese šestadvacet
     // odkazů psaných rovnou v sestavení.
-    if (!o) { dosah(el); return; }
+    if (!o) { dosah(el); stulTexty(el, jmeno); return; }
     try {
       if (o.sestav && !sestavene[jmeno]) { o.sestav(el); sestavene[jmeno] = true; }
       if (o.kresli) o.kresli(el);
@@ -428,6 +721,7 @@ window.Etalon = window.Etalon || {};
       // znovu. Bez toho by se čerstvě vykreslený seznam klávesnicí
       // přeskočil, viz oddíl Dosah klávesnice.
       dosah(el);
+      stulTexty(el, jmeno);
       el.classList.remove('rozbite');
     } catch (e) {
       el.classList.add('rozbite');
@@ -867,6 +1161,128 @@ window.Etalon = window.Etalon || {};
     });
   }
 
+  // ============================================================
+  // NAHRÁVÁNÍ NA STOLE
+  //
+  // Podržení medailonu spouštělo zápis a puštění ho ukládalo. Byla to
+  // jediná cesta na obrazovku Capture, takže by s medailonem zmizela.
+  // Řádek Record v patě seznamu ji nese dál a nese ji stejně: drž a mluv,
+  // pusť a uloží se. Kdyby to bylo ťuknutí, změnila by se i obrazovka
+  // pod ním, protože ta říká "Pusť a uloží se" a čeká na puštění.
+  //
+  // Klávesnice drží mezerníkem nebo Enterem. Držená klávesa se opakuje,
+  // proto e.repeat: bez toho by se zápis spouštěl padesátkrát za vteřinu.
+  // Puštění klávesy zápis uloží, stejně jako zvednutí prstu.
+  //
+  // Práh 420 ms tady není. U medailonu odděluje podržení od ťuknutí,
+  // otočení a tažení, protože ten jeden knoflík nese čtyři gesta. Řádek
+  // Record nese jedno jediné, takže se čekat nemá na co: zápis běží od
+  // stisku a krátký stisk ukládá ukonciZapis sám, ten pod vteřinu otevře
+  // psaní místo prázdné nahrávky.
+  // ============================================================
+
+  function navazNahravani(b) {
+    if (!b || b.dataset.navazano) return;
+    b.dataset.navazano = '1';
+    b.style.touchAction = 'none';
+
+    var drzi = false;
+
+    // Puštění se poslouchá na okně, ne na tlačítku. Stisk totiž přepne
+    // obrazovku na Capture a ta seznam modulů nemá, takže tlačítko,
+    // kterým se drží, je v tu chvíli schované a žádnou další událost
+    // by nedostalo. Zápis by se nikdy neuložil a běžel by pořád.
+    function konec(e) {
+      if (e && e.type === 'keyup' &&
+          e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+      pust();
+    }
+
+    function chyt() {
+      if (drzi) return;
+      drzi = true;
+      b.classList.add('drzi');
+      window.addEventListener('pointerup', konec, true);
+      window.addEventListener('pointercancel', konec, true);
+      window.addEventListener('keyup', konec, true);
+      Z.cvak('medailon');
+      spustZapis();
+    }
+
+    function pust() {
+      if (!drzi) return;
+      drzi = false;
+      b.classList.remove('drzi');
+      window.removeEventListener('pointerup', konec, true);
+      window.removeEventListener('pointercancel', konec, true);
+      window.removeEventListener('keyup', konec, true);
+      ukonciZapis();
+    }
+
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); chyt(); });
+    b.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+      e.preventDefault();
+      if (e.repeat) return;   // držená klávesa se opakuje, zápis je jeden
+      chyt();
+    });
+  }
+
+  // ============================================================
+  // SEZNAM MODULŮ Z KLÁVESNICE
+  //
+  // Dvacet jedna položek by bylo dvacet jedna zastávek tabulátoru a na
+  // každé obrazovce by se přes ně muselo přejít, než se dojde k obsahu.
+  // Seznam je proto jedna zastávka a uvnitř se chodí šipkami, jako se
+  // chodí v každém svislém seznamu na stole: zastávku nese modul, na
+  // kterém stojím, šipky posunou zaostření o položku, Home a End na
+  // kraje. Enter a mezerník obslouží tlačítko samo.
+  //
+  // Šipky nahoru a dolů jinde v appce rolují plochu. Tady je bere
+  // seznam, ale jen když v něm zaostření opravdu stojí, takže se
+  // rolování nikde jinde nemění.
+  //
+  // Zaostření se po přepnutí obrazovky přestěhuje na tutéž položku nové
+  // lišty. Každá obrazovka má vlastní kopii, stará se schová a prohlížeč
+  // z ní zaostření sundá na tělo stránky, takže by se člověk po každém
+  // kroku propadl na začátek dokumentu. Je to tentýž důvod, proč se
+  // stěhuje zaostření medailonu na telefonu.
+  // ============================================================
+
+  function bokPolozky(el) {
+    var dock = el ? el.closest('.dock') : null;
+    return dock ? [].slice.call(dock.querySelectorAll('.bok-p')) : [];
+  }
+
+  /** Po přepnutí obrazovky posadí zaostření na stejně pořadovou položku
+      lišty té nové. Volá se jen z klávesnice. */
+  function zaostriBok(poradi) {
+    var cil = pohledy[aktualni];
+    var dock = cil ? cil.querySelector('.dock') : null;
+    var p = dock ? dock.querySelectorAll('.bok-p') : [];
+    var novy = p[Math.min(poradi, p.length - 1)];
+    if (novy) { try { novy.focus(); } catch (e) {} }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    var b = e.target.closest ? e.target.closest('.bok-p') : null;
+    if (!b) return;
+    var vse = bokPolozky(b);
+    var i = vse.indexOf(b);
+    if (i < 0) return;
+
+    var kam = -1;
+    if (e.key === 'ArrowDown') kam = (i + 1) % vse.length;
+    else if (e.key === 'ArrowUp') kam = (i - 1 + vse.length) % vse.length;
+    else if (e.key === 'Home') kam = 0;
+    else if (e.key === 'End') kam = vse.length - 1;
+    if (kam < 0) return;
+
+    e.preventDefault();
+    Z.cvak('tik');
+    try { vse[kam].focus(); } catch (err) {}
+  });
+
   /** Skok mezi moduly po zubech, bez otevírání nabídky. */
   function skoc(smer) {
     var zapnute = MODULY().filter(function (x) {
@@ -1142,6 +1558,30 @@ window.Etalon = window.Etalon || {};
     if (e.key === 'ArrowRight') skoc(1);
     if (e.key === 'ArrowLeft') skoc(-1);
     if (e.key === '/') { e.preventDefault(); jdi('hledani'); }
+
+    // Zkratky. Jen na stole, protože na telefonu není klávesnice a znak
+    // by se stejně nedal napsat jinam než do pole, ze kterého se sem
+    // nedojde. Písmeno bez modifikátoru je na stole zvyk, ne vynález,
+    // a modifikátory se schválně nepoužívají: appka žádnou nezabírá,
+    // takže by jen přidaly druhý prst k jednomu úkonu.
+    //
+    // Tři zkratky, ne třicet. Vedou na tři místa, která na stole ztratila
+    // gesto medailonu, a víc jich není: seznam modulů je pořád vidět
+    // a ťuknutí do něj je kratší cesta než hledání v tabulce zkratek.
+    // Číslice míří do seznamu, tedy tam, kde ten modul opravdu stojí.
+    if (!naStole() || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'm') { e.preventDefault(); jdi('nabidka'); return; }
+    if (e.key === 'a') { e.preventDefault(); jdi('ukony'); return; }
+    if (e.key >= '1' && e.key <= '9') {
+      var zap = MODULY().filter(function (x) {
+        return D.db.nastaveni.vypnute.indexOf(x.jm) < 0;
+      });
+      var m = zap[Number(e.key) - 1];
+      if (!m) return;
+      e.preventDefault();
+      Z.cvak('kov');
+      jdi(m.kam);
+    }
   });
 
   // ============================================================
