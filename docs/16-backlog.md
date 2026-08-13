@@ -14,34 +14,22 @@ stav. Povinné brány: `build.py`, `check.js` (nula problémových),
 `projdi.js` (nula k opravě, nula chyb, prázdná appka nula potíží),
 `lovec/nasucho.js`, `tym/nasucho.js`. Vše rovnou na `main`.
 
-## 1. Přejmenovat Etalon na QuantX. Hotovo na displeji, zbytek dole
+## 1. Přejmenovat Etalon na QuantX. Hotovo
 
 Jméno vybral David. Platí pro displej, dokumentaci i jméno v načítací
 obrazovce.
 
-**Stav:** přejmenováno je sestavení (`preview/build.py`, konstanta `JMENO`),
-načítací obrazovka, `<title>`, jméno na ploše telefonu, manifest PWA, první
-spuštění, řádek zálohy na obrazovce Data, `preview/data.js`, docs a README.
-Identifikátory zůstaly schválně, viz `11-pojmenovani.md`.
-
-**Zbývá**, protože to leží v souborech, na které tahle práce nesměla sáhnout:
-
-Řádky se hýbou, jak na těch souborech pracuje někdo jiný, tak se hledá podle
-kódu, ne podle čísla. Čísla platí k 13. srpnu.
-
-| Soubor | Co hledat | Co je vidět | Čím nahradit |
-| --- | --- | --- | --- |
-| `preview/app.js` (r. 588) | `document.title = 'Etalon, '` | Přepíše titulek při každém přepnutí obrazovky. Změřeno v prohlížeči: `<title>` ze sestavení říká QuantX, ale hned po náběhu je v záložce "Etalon, První spuštění" a po přepnutí "Etalon, Panel". Titulek ze sestavení tedy nevydrží ani do prvního vykreslení. | `window.Etalon.jmeno` |
-| `preview/moduly/50-system.js` (r. 971) | `'etalon-' + D.den(` | Jméno stahované zálohy. Změřeno: soubor se stáhne jako `etalon-2026-08-13.json` a hláška na obrazovce zní "Uloženo do etalon-2026-08-13.json". Jeden řádek, dvě viditelná místa. | `window.Etalon.jmeno` malými písmeny |
-| `preview/moduly/50-system.js` (r. 1011 a 1018) | `není z Etalonu` | Hláška po načtení cizího souboru. | "Tenhle soubor není z QuantX" |
-
-Funkce `jeEtalon()` ve stejném souboru se nepřejmenovává, je to identifikátor
-a vidět není. Stejně tak hlavičkové komentáře "Etalon, peníze" a podobné:
-můžou se srovnat, až se ty soubory beztak upravují, ale nikomu nevadí.
-
-`window.Etalon.jmeno` nastavuje `build.py` v hlavičce skriptů, tedy dřív, než
-se `data.js` a moduly vůbec načtou. Je to jediné místo, odkud se má jméno pro
-člověka brát, aby se příště neměnilo na sedmi místech.
+**Stav: hotovo celé, 14. srpna.** Přejmenované je sestavení
+(`preview/build.py`, konstanta `JMENO`), načítací obrazovka, `<title>`,
+jméno na ploše telefonu, manifest PWA, první spuštění, řádek zálohy na
+obrazovce Data, `preview/data.js`, docs a README. Dodělaná jsou i tři
+místa, která zbývala: titulek při přepnutí obrazovky v `preview/app.js`,
+jméno stahované zálohy a hláška po načtení cizího souboru
+v `preview/moduly/50-system.js`. Všechna tři berou jméno
+z `window.Etalon.jmeno`, které nastavuje `build.py` v hlavičce skriptů;
+je to jediné místo, odkud se jméno pro člověka bere.
+Identifikátory (`etalon-data`, `window.Etalon`, `jeEtalon()`, hlavičkové
+komentáře) zůstaly schválně, viz `11-pojmenovani.md`.
 
 **Past, na kterou se nesmí zapomenout:** klíč úložiště je `etalon-data`
 (`var KLIC` v `preview/data.js`). Kdo ho přejmenuje bez migrace, osiří
@@ -55,6 +43,10 @@ napříč všemi soubory. Buď to udělat celé naráz a změřit, nebo nechat
 vnitřní jméno a měnit jen viditelné texty.
 
 ## 2. Nastavení má moc obrazovek
+
+**Stav: rozpracované, šestihodinová smyčka na prvním účtu, běh ze 14. 8.
+v noci.** Kdo čte tenhle řádek z jiného běhu, ať bere další položku,
+ať se práce nedělá dvakrát; řádek zmizí s dokončením.
 
 David: "aby appka nemela v settings 30 obrazovek, je to uplne zbytecne
 moc". Settings dnes nesou devět hodnot, tři šuplíky a seznam všech

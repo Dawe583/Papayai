@@ -699,7 +699,7 @@ window.Etalon = window.Etalon || {};
     else if (klavesnice) usadZaostreni(cil, dozadu, zPohledu, zArg);
 
     try { location.hash = jmeno + (arg ? ':' + arg : ''); } catch (e) {}
-    document.title = 'Etalon, ' + (cil.dataset.nazev || jmeno);
+    document.title = (window.Etalon.jmeno || 'QuantX') + ', ' + (cil.dataset.nazev || jmeno);
   }
 
   /** Vykreslení jedné obrazovky. Chyba v modulu nesmí položit celou appku,
@@ -1697,8 +1697,10 @@ window.Etalon = window.Etalon || {};
 
   function zvenkuZpracuj(d) {
     if (!d || typeof d !== 'object') return [];
-    // Neznámá verze znamená jiný tvar. Hádat ho je horší než mlčet.
-    if (Number(d.verze || 1) > 1) return [];
+    // Dvojka přidala k nálezům návrhy oslovení, pole, která tahle čtečka
+    // zatím nekreslí, takže se čte stejně jako jednička. Neznámá vyšší
+    // verze znamená jiný tvar. Hádat ho je horší než mlčet.
+    if (Number(d.verze || 1) > 2) return [];
 
     var vzniklo = zvenkuDen(d.vzniklo);
     var dnesek = D.den(D.dnes());

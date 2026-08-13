@@ -968,7 +968,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       dvanáct a bez data se v nich nedá vybrat ta poslední. */
   function ulozZalohu() {
     var text = D.export();
-    var jmeno = 'etalon-' + D.den(D.dnes()) + '.json';
+    var jmeno = (window.Etalon.jmeno || 'QuantX').toLowerCase() + '-' + D.den(D.dnes()) + '.json';
     try {
       var odkaz = document.createElement('a');
       var url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -1008,14 +1008,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var text = String(ctecka.result);
       if (!jeEtalon(text)) {
         Z.cvak('chyba');
-        rekni('Tenhle soubor není z Etalonu');
+        rekni('Tenhle soubor není z ' + (window.Etalon.jmeno || 'QuantX'));
         return;
       }
       try {
         D.import(text);
       } catch (e) {
         Z.cvak('chyba');
-        rekni('Tenhle soubor není z Etalonu');
+        rekni('Tenhle soubor není z ' + (window.Etalon.jmeno || 'QuantX'));
         return;
       }
       // Záloha si nese i skin, plochý režim a zvuk, takže se režimy

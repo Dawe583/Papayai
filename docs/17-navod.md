@@ -28,7 +28,7 @@ odložit o měsíc a nic se nestane.
 | 9 | `TYM_TOKEN` a `tym/repa.txt` | tajemství a soubor | 10 minut | ne, jen pro cizí repozitáře |
 | 10 | Kontrola nastavení Actions | GitHub, Settings | 5 minut | ano, jinak si Lovec nesmí commitnout |
 | 11 | Nářadí na stole (Node, Python, Playwright) | vlastní notebook | půl hodiny | jen když chceš sestavovat sám |
-| 12 | Úklid starých nálezů v `nalezy.json` | repozitář | 5 minut | ano, jsou vymyšlené |
+| 12 | Úklid starých nálezů v `nalezy.json` | repozitář | hotovo 14. 8. | už ne, uklizeno |
 
 Body 1 až 5 jsou appka a jdou udělat hned, i offline. Body 6 až 10 jsou
 provoz venku. Bod 11 potřebuješ, jen když chceš sám měnit zdroje a pouštět
@@ -417,16 +417,14 @@ z Fakturoidu.
 
 ## 20. Vymyšlené nálezy v `nalezy.json`
 
-V kořeni repozitáře leží `nalezy.json` se dvěma nálezy ("Web a rezervace pro
-ZŠ Plzeň sever" a "Automatizace agendy, město Plzeň"). **Jsou vymyšlené**,
-zbyly z dřívější etapy a přežily úklid, ve kterém šla fiktivní data
-z repozitáře pryč.
+**Stav: uklizeno 14. srpna.** Pole `nalezy` je prázdné a soubor má verzi 2
+podle aktuálního schématu. Radar po nasazení neukazuje nic vymyšleného,
+jen čeká na první ostrý běh Lovce, který soubor přepíše skutečnými nálezy.
 
-Dokud tam jsou, ukazuje Radar po nasazení dva nálezy, které neexistují,
-a to je přesně ta lež, kterou se appka jinde snaží nedělat. Soubor je datovaný
-6. 8. 2026 a appka nálezy starší než třicet dní ignoruje, takže sami zmizí
-na začátku září. Do té doby buď smaž pole `nalezy` na prázdné a commitni,
-nebo nech proběhnout první ostrý běh Lovce, který soubor přepíše.
+Při úklidu se našla a opravila i vada čtečky: appka odmítala soubory
+s verzí vyšší než 1, takže by nálezy z ostrého Lovce, který píše verzi 2,
+tiše zahodila a Radar by lhal, že se Lovec neozval. Čtečka v `preview/app.js`
+teď bere verzi 1 i 2; návrhy oslovení z dvojky zatím nekreslí, jen je nezahazuje.
 
 ---
 
