@@ -120,9 +120,21 @@ Konkrétně, ať to není mlha:
 - rozdělovník a report snesou víc přístroje a míň tabulky
 - animace i na obrazovky, které je dostaly naposled
 
-Pořád platí doktrína z `03-design.md`: hmota, dojezdy, nic přes 0,45 s,
-nejvýš jeden vystouplý předmět, rozpočet vystouplých ploch do 18 procent
-a snížený pohyb končí ve stejném stavu.
+**Nové zadání od Davida ze 14. srpna v noci, rozšiřuje tuhle položku:**
+- víc ikonek napříč appkou
+- hezčí a futurističtější písmo; musí být přibalené v repozitáři,
+  appka běží offline a pro font nesmí sahat na síť
+- lépe rozložit některé sekce aplikace
+- animace a efekty všude, na PC i na mobilu, bez omezení a výjimek.
+  David tím vědomě ruší dosavadní vypínání pohybu přes snížení pohybu
+  v systému a přes plochý režim; doktrína v `03-design.md` a README se
+  při té práci srovná se skutečností
+- na PC plynulé rolování knihovnou Lenis; licence MIT dovoluje přibalit
+  ji do repozitáře jako zdroj, žádné CDN a žádná závislost na síti
+
+Z původní doktríny `03-design.md` dál platí: hmota, dojezdy, nic přes
+0,45 s, nejvýš jeden vystouplý předmět a rozpočet vystouplých ploch do
+18 procent.
 
 ## 8. Hluk v historii od sběru
 
