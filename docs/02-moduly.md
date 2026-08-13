@@ -273,7 +273,7 @@ Co modul umí:
 
 **Fáze 2**
 
-Smaltovaná cedule s cenami zavěšená nad etalonem, pod ní blok nabídek.
+Smaltovaná cedule s cenami zavěšená nad přístrojem, pod ní blok nabídek.
 
 - **Ceník** je uložený jako data, ne jako text: konzultace za hodinu, web od,
   automatizace a agenti od, reklamy od, školení od. Ceník se mění na jednom

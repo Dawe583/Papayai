@@ -65,6 +65,9 @@ Kdo dnes volá mozek:
 | Briefing | `brief.js` | Opus | low | jmenovitý seznam, hledání |
 | Návrhy oslovení | `pisar.js` | Opus | medium | žádné |
 
+Ve sloupci Model stojí jméno, o které si řekne kód. Na jiném poskytovateli
+se překládá na jeho jméno, viz oddíl "Jména modelů se musí přeložit".
+
 Briefing je nový krok. Ke každému nálezu sežene pár veřejných fakt
 o organizaci, která zakázku vypsala, a uloží je do `lovec/data/brief.json`.
 Bez něj má Pisař jen nadpis, větu, částku a lhůtu, a z toho se konkrétní
@@ -75,8 +78,40 @@ Nové proměnné prostředí, všechny volitelné:
 | Proměnná | K čemu |
 | --- | --- |
 | `PRIME_AGENT_BIN` | jiná binárka než `prime-agent`, používá běh nasucho |
-| `PRIME_PROVIDER` | jiný poskytovatel než `anthropic` |
+| `PRIME_PROVIDER` | poskytovatel, výchozí je `anthropic` |
 | `PRIME_MODEL` | model, když ho volající neurčí |
+| `PRIME_MODEL_MAPA` | překlad jmen modelů, viz oddíl o OpenRouteru |
+
+---
+
+## Poskytovatel a klíč
+
+Poskytovatele určuje `PRIME_PROVIDER` a `mozek.js` ho posílá Prime Agentovi
+vždycky, i toho výchozího. Kdyby ho neposílal, vzal by si Prime Agent toho,
+kterého má zrovna v `auth.json`, a běh v CI by závisel na tom, čím se kdo
+naposledy přihlásil na stole.
+
+Ke každému poskytovateli patří jedna proměnná s klíčem. Tabulka je
+v `mozek.js` pod jménem `KLICE_POSKYTOVATELU` a je to jediné místo v Lovci,
+kde se jména těch proměnných opisují z dokumentace Prime Agenta:
+
+| `PRIME_PROVIDER` | proměnná s klíčem |
+| --- | --- |
+| `anthropic`, výchozí | `ANTHROPIC_API_KEY` |
+| `openrouter` | `OPENROUTER_API_KEY` |
+| `openai` | `OPENAI_API_KEY` |
+| `google` | `GEMINI_API_KEY` |
+| `prime-inference` | `PRIME_API_KEY` |
+
+Tabulka dělá dvě věci naráz. **Pouští klíč potomkovi**, a to jen ten jeden,
+který k poskytovateli patří: kdo jede na OpenRouteru, nemá v procesu
+s modelem co dělat s anthropickým klíčem. A **jmenuje ho v hlášce**, když
+chybí, takže se OpenRouteru neradí, ať si nastaví `ANTHROPIC_API_KEY`.
+
+Přidat dalšího poskytovatele znamená přidat do té tabulky jeden řádek.
+Poskytovatel, který v ní není, se nezakazuje, Prime Agent umí i vlastní
+poskytovatele z `models.json`. Jen k němu Lovec neposílá žádný klíč a řekne
+to nahlas.
 
 ---
 
@@ -84,10 +119,9 @@ Nové proměnné prostředí, všechny volitelné:
 
 Vedou tam dvě cesty a stačí jedna.
 
-**V CI není co dělat.** `ANTHROPIC_API_KEY` je už uložený jako tajemství
-repozitáře a workflow ho posílá do prostředí kroku. Prime Agent čte tu samou
-proměnnou, jakou četlo staré volání API, takže přechod na téhle straně
-nevyžaduje ani řádek.
+**V CI stačí jedno tajemství ze dvou.** Buď `OPENROUTER_API_KEY`, nebo
+`ANTHROPIC_API_KEY`. Obě jsou nepovinná, a když jsou nastavená obě, vyhraje
+OpenRouter. Vybírá to první práce v běhu, viz oddíl o OpenRouteru níž.
 
 **Lokálně se dá přihlásit přes `/login`.** Spusť `prime-agent`, v relaci
 napiš `/login` a vyber poskytovatele. Nabízí se dvě věci:
@@ -102,15 +136,204 @@ Přihlášení se uloží do `~/.prime/agent/auth.json` a obnovuje se samo.
 Předplatné v cizím nástroji se chová jinak, než člověk čeká. Použití
 z aplikace třetí strany, a Lovec i Prime Agent jsou třetí strana, čerpá
 z **extra usage** a **účtuje se po tokenech, ne proti limitům předplatného.**
-Kdo si to plete, čeká paušál a dostane fakturu.
+Kdo si to plete, čeká paušál a dostane fakturu. Podrobně je to v oddílu
+"Proč se předplatné Claude Max do CI použít nedá".
 
 Pořadí zdrojů přihlášení je: `--api-key`, potom `auth.json`, teprve potom
 proměnná prostředí. Kdo se jednou přihlásil přes `/login`, jede na tom, i když
-má vedle nastavený `ANTHROPIC_API_KEY`. Na stole to obvykle nevadí, při hledání
+má vedle nastavený klíč v prostředí. Na stole to obvykle nevadí, při hledání
 příčiny divné faktury to vadí hodně.
 
 Když klíč chybí úplně, `mozek.js` to pozná a hlásí to jednou větou, ať už to
 Prime Agent oznámí na chybovém výstupu, nebo jako událost s kódem nula.
+Hláška jmenuje tu proměnnou, která opravdu chybí.
+
+---
+
+## OpenRouter
+
+Zadání od Davida zní: neplatit Anthropicu za tokeny. OpenRouter je jedna
+brána k modelům od desítek výrobců, platí se z kreditu a účet je jeden.
+Prime Agent ho umí nativně, takže v Lovci nejde o výjimku, ale o druhou
+plnohodnotnou cestu vedle Anthropicu.
+
+### Jak se zapne
+
+**V CI.** Nastav v repozitáři tajemství `OPENROUTER_API_KEY` (Settings,
+Secrets and variables, Actions). Nic dalšího není potřeba. První práce
+běhu, `volba`, se podívá, které tajemství existuje, a zbytku běhu pošle
+`PRIME_PROVIDER`:
+
+- je `OPENROUTER_API_KEY`: jede se přes OpenRouter,
+- není, ale je `ANTHROPIC_API_KEY`: jede se přes Anthropic,
+- není ani jedno: běh **skončí hned a s hláškou**, ne pádem uprostřed.
+
+Ta první práce trvá vteřiny a je schválně před sběrem. Bez klíče k modelu
+by jinak nejdřív proběhlo dvacet minut stahování registru ekonomických
+subjektů a teprve pak by se ukázalo, že není čím ta data posoudit.
+
+Proč vlastní práce a ne podmínka `if` u ostatních: tajemství se v GitHub
+Actions nedají číst v podmínce práce ani kroku, jsou vidět jen v prostředí
+běžícího kroku. Volba se tedy musí udělat v kroku a předat výstupem práce.
+
+**Na stole.** Stačí dvě proměnné:
+
+```bash
+export PRIME_PROVIDER=openrouter
+export OPENROUTER_API_KEY=sk-or-...
+node lovec/posud.js
+```
+
+### Jména modelů se musí přeložit
+
+`posud.js`, `brief.js` a `pisar.js` si říkají o model jménem, jak ho zná
+Anthropic, tedy `claude-opus-5`. Na OpenRouteru se ten samý model jmenuje
+`anthropic/claude-opus-5` a jméno bez předpony poskytovatel odmítne.
+
+Překlad proto dělá `mozek.js` podle proměnné `PRIME_MODEL_MAPA`, ve tvaru
+`puvodni=novy,dalsi=novy2`. Tvar je opsaný z Prime Agenta, který totéž dělá
+s `AZURE_OPENAI_DEPLOYMENT_NAME_MAP`. Bez mapy se nepřekládá nic a chování
+je stejné jako dosud. Překlep v mapě není tichá chyba, `mozek.js` na něj
+spadne: platit za jiný model, než o kterém si všichni myslí, že běží, je
+horší než spadnout.
+
+V CI se mapa bere z proměnné repozitáře `PRIME_MODEL_MAPA` (Settings,
+Secrets and variables, Actions, záložka Variables). Není to tajemství,
+je to nastavení, a v logu má být vidět. Na stole je to obyčejný export:
+
+```bash
+export PRIME_MODEL_MAPA='claude-haiku-4-5-20251001=google/gemini-2.5-flash-lite,claude-opus-5=openai/gpt-5.2'
+```
+
+Levá strana je jméno, které si řekne kód Lovce. Ta dvě jsou celkem
+(`MODEL_TRIDENI` a `MODEL_POSUDEK` v `posud.js`, briefing i Pisař používají
+to druhé). Pravá strana je, co se pošle OpenRouteru.
+
+### Doporučené modely
+
+Lovec má dvě role a každá chce něco jiného.
+
+**Třídění.** Poteče jím všechno, co sběr nasbírá, po dvacetikusových
+dávkách. Nezáleží tu na úsudku, jen na tom, aby model nevyhodil zjevně
+dobrého kandidáta. Chce to nejlevnější rozumný model s velkým kontextem
+a spolehlivým JSONem.
+
+**Posudek, briefing a psaní.** Deset kandidátů týdně, pár briefů, pár
+textů. Tady se rozhoduje, jestli nález za něco stojí, a ušetřených pár
+korun nestojí za to, aby se David dozvěděl o zakázce nesmysl.
+
+Ceny níž jsou v dolarech za milion tokenů a jsou **opsané z veřejného
+ceníku OpenRouteru ke dni 13. 8. 2026.** Modely i ceny se mění, ověř si je
+před nastavením, viz odstavec "Kde se cena zjistí".
+
+| Role | Model na OpenRouteru | Vstup | Výstup | Proč |
+| --- | --- | --- | --- | --- |
+| Třídění | `google/gemini-2.5-flash-lite` | 0,10 | 0,40 | první volba: levné, kontext přes milion tokenů, na trhu déle než rok, tedy odzkoušené |
+| Třídění | `openai/gpt-5-nano` | 0,05 | 0,40 | levnější na vstupu, jinak totéž |
+| Třídění | `qwen/qwen3.7-flash` | 0,03 | 0,13 | nejlevnější z rozumných, ale mladý model, u češtiny to chce zkusit na vzorku |
+| Úsudek | `openai/gpt-5.2` | 1,75 | 14,00 | první volba: silný model, na trhu od prosince 2025, tedy usazený |
+| Úsudek | `deepseek/deepseek-v4-pro` | 1,17 | 2,34 | čtyřikrát až šestkrát levnější, hlavně na výstupu, kterého je u úsudku nejvíc |
+| Úsudek | `google/gemini-3.7-flash` | 0,38 | 1,88 | nejlepší poměr, ale vyšel den před psaním tohohle řádku, na týdenní běh bez dozoru je to čerstvé |
+| Úsudek | `anthropic/claude-sonnet-4.6` | 3,00 | 15,00 | když má být kvalita jako dosud, ale platit se má z kreditu OpenRouteru |
+
+Dvě věci, na které se dá naletět:
+
+- **Modely se jménem `preview` do týdenního běhu nepatří.** Zmizí bez
+  ohlášení a Lovec pak jednou za týden spadne na neexistujícím modelu.
+- **Varianty `:batch` jsou za polovinu, ale jsou asynchronní.** Lovec čeká
+  na odpověď v jednom procesu, takže je použít neumí.
+- **Modely se jménem `:free` jsou zdarma za cenu dat.** Do nástroje, který
+  čte cizí text a píše texty Davidovi, se nehodí.
+
+### Kolik to bude stát
+
+Řádový výpočet, ne účet. Měřené je jen to první:
+
+- jedna zakázka zabere v promptu **359 znaků** v průměru (změřeno na sedmi
+  zakázkách ve vzorku `lovec/vzorek/hlidac.json`, rozsah 301 až 394),
+- dávka třídění je 20 zakázek, tedy asi 7 200 znaků,
+- k tomu systémový prompt, dohromady řádově 10 000 znaků na dotaz,
+- česky to je zhruba **4 000 tokenů na vstupu**, k tomu 700 na výstupu
+  u třídění a 2 000 u úsudku, protože přemýšlení se účtuje jako výstup.
+
+Za tisíc dotazů to dělá:
+
+| Model | Tisíc dotazů |
+| --- | --- |
+| `qwen/qwen3.7-flash`, třídění | asi 0,2 USD |
+| `openai/gpt-5-nano`, třídění | asi 0,5 USD |
+| `google/gemini-2.5-flash-lite`, třídění | asi 0,7 USD |
+| `anthropic/claude-haiku-4.5`, třídění, dnešní stav | asi 8 USD |
+| `google/gemini-3.7-flash`, úsudek | asi 5 USD |
+| `deepseek/deepseek-v4-pro`, úsudek | asi 9 USD |
+| `openai/gpt-5.2`, úsudek | asi 35 USD |
+| `anthropic/claude-opus-5`, úsudek, dnešní stav | asi 70 USD |
+
+**Tisíc dotazů je zhruba rok provozu**, ne měsíc. Lovec běží jednou týdně
+a udělá za běh řádově dvacet dotazů na třídění, jeden na posudek a pár na
+briefing a psaní. Ročně je to tedy pořád v řádu stokorun, ať se vybere
+cokoli z toho seznamu. Cena není důvod, proč tady přemýšlet nad
+optimalizací, ale je důvod, proč nemuset platit Anthropicu.
+
+### Kde se cena zjistí
+
+Ceník je veřejný a strojově čitelný, klíč k němu není potřeba:
+
+```bash
+curl -s https://openrouter.ai/api/v1/models |
+  python3 -c "import json,sys
+for m in json.load(sys.stdin)['data']:
+    c = m['pricing']
+    print('%-45s %8.3f %8.3f' % (m['id'], float(c['prompt'])*1e6, float(c['completion'])*1e6))"
+```
+
+Ceny v odpovědi jsou **za jeden token**, proto to násobení milionem.
+V prohlížeči je totéž na [openrouter.ai/models](https://openrouter.ai/models).
+
+Co v tomhle dokumentu schválně **není**: kolik si OpenRouter účtuje za
+dobití kreditu. Poplatek existuje a je v řádu procent, ale mění se a psát
+sem číslo, které za půl roku nebude platit, je horší než neříct nic.
+Aktuální hodnota je na [openrouter.ai/credits](https://openrouter.ai/credits).
+
+---
+
+## Proč se předplatné Claude Max do CI použít nedá
+
+Nabízí se to samo: předplatné je zaplacené, tak proč ho nepustit i do
+Lovce. Nejde to, a jsou tři důvody. Poslední z nich je ten, který rozhoduje.
+
+**1. Přihlášení je interaktivní.** Prime Agent se k předplatnému dostane
+jedině přes `/login` v běžící relaci: vybere se poskytovatel, otevře se
+prohlížeč, potvrdí se přístup. Runner GitHub Actions nemá prohlížeč ani
+člověka, který by klikl. Bezhlavá varianta téhle cesty neexistuje.
+
+**2. Token by se musel vozit v tajemství.** Po přihlášení leží pověření
+v `~/.prime/agent/auth.json`. Do CI by se muselo dostat tak, že by ho
+David zkopíroval do tajemství repozitáře a workflow by ho před během
+zapsal na disk. Tři důsledky, každý sám o sobě dost špatný:
+
+- **Není to klíč k API, je to přístup k účtu.** Klíč k API se dá vydat na
+  míru a zrušit, aniž by se cokoli dalšího dělo. Tohle je pověření
+  k Davidovu účtu Anthropicu.
+- **Obnovuje se samo, ale jen v tom souboru.** Prime Agent si token
+  obnovuje a zapisuje zpátky. Kopie v tajemství repozitáře se neobnoví,
+  takže jednou za čas Lovec spadne a bude se hledat proč. Aby to fungovalo
+  dál, musel by běh psát obnovený token zpátky do tajemství, tedy mít
+  právo měnit tajemství repozitáře. To by byla ta nejhorší kombinace
+  v celém Lovci: proces, který čte cizí web, s právem měnit tajemství.
+- **Podmínky.** Předplatné je pro práci člověka v nástroji, ne pro robota,
+  který běží v pondělí ve čtyři ráno bez dozoru.
+
+**3. Nebylo by to zadarmo, a to je ten hlavní důvod.** Dokumentace Prime
+Agenta to říká rovnou: použití předplatného Claude Pro nebo Max z nástroje
+třetí strany čerpá z **extra usage** a **účtuje se po tokenech, ne proti
+limitům předplatného.** Lovec i Prime Agent jsou třetí strana. Celý ten
+kotrmelec s vožením tokenu by tedy skončil fakturou po tokenech, tedy
+přesně tím, čemu se má vyhnout. Klíč k API dělá to samé, jen bez rizika
+a bez klikání.
+
+Závěr: do CI patří klíč k API. Buď od Anthropicu, nebo, a to je od
+téhle změny plnohodnotná cesta, od OpenRouteru.
 
 ---
 
@@ -166,6 +389,14 @@ povolených proměnných, ne z `process.env`: na runneru jinak leží
 `GITHUB_PATH`, kterými se dá podstrčit další krok běhu. A pracovní
 adresář je pokaždé nový a prázdný, aby kernel neseděl v repozitáři.
 Klíč `SERPER_API_KEY` navíc dostane jen běh, který opravdu hledá.
+
+**Jeden běh, jeden klíč.** Do procesu s modelem jde jen klíč zvoleného
+poskytovatele, ne všechny, které zrovna leží v prostředí. Práce v CI drží
+obě tajemství, protože dopředu neví, které z nich je nastavené, ale Node
+kód podle cizího textu nespouští. Prime Agent to při zapnutých nástrojích
+umí, a proto dostane přesně jeden klíč. Ke stejnému pravidlu patří i to,
+že jmenná oblast `PRIME_` pouští volby, ne klíče: kdyby pouštěla i je,
+prošel by tudy `PRIME_API_KEY` i při běhu na OpenRouteru.
 
 Do stejné kategorie patří i to, co `mozek.js` posílá vždycky:
 `--no-session`, `--no-context-files`, `--no-extensions`,
@@ -276,6 +507,40 @@ viz `lovec/README.md`, oddíl "Po prvním ostrém běhu".
 Jedna zakázka za 25 000 Kč pořád zaplatí desítky let provozu. Cena není
 důvod, proč tady přemýšlet nad optimalizací.
 
+Tabulka výš platí pro běh přes Anthropic. Přes OpenRouter je to při
+doporučených modelech řádově levnější, viz oddíl "Kolik to bude stát".
+
+---
+
+## Co ještě zbývá
+
+Poctivě: běh na OpenRouteru je hotový v `mozek.js` a ve workflow, ale ve
+dvou skriptech, které `mozek.js` volají, zbývá jeden řádek. Oba se ptají
+jmenovitě na `ANTHROPIC_API_KEY`, ještě než zaplatí první dotaz, a na
+OpenRouteru je tedy klíč po ruce a skript ho nevidí:
+
+| Soubor | Co dělá dnes | Následek na OpenRouteru |
+| --- | --- | --- |
+| `lovec/pisar.js` | `if (!process.env.ANTHROPIC_API_KEY) konec(...)` | práce `pisar` spadne, i když klíč je |
+| `lovec/brief.js` | `if (!process.env.ANTHROPIC_API_KEY) return` | briefing se přeskočí, řetěz běží dál bez briefu |
+
+`mozek.js` na to vyváží dvě funkce, takže oprava je v obou souborech
+jeden řádek a nikde se neopisuje jméno proměnné:
+
+```js
+const { maKlic, radaKeKlici } = require('./mozek');
+
+if (!maKlic()) konec('chybí klíč k modelu. ' + radaKeKlici());
+```
+
+`maKlic()` se ptá na klíč toho poskytovatele, který je zrovna zvolený.
+Odpověď "ne" neznamená jistotu, že model nepojede: přihlášení může ležet
+v `auth.json`, o kterém `mozek.js` neví. Pro běh v CI to ale stačí, tam
+žádný `auth.json` není.
+
+Oba soubory patří jinému agentovi, proto tu zůstává jen popis a připravená
+funkce, ne hotová oprava.
+
 ---
 
 ## Když to nefunguje
@@ -283,7 +548,10 @@ důvod, proč tady přemýšlet nad optimalizací.
 | Hláška v logu | Co s tím |
 | --- | --- |
 | `prime-agent nejde spustit, binárka ... není v PATH` | nainstalovat Prime Agenta, nebo nastavit `PRIME_AGENT_BIN` |
-| `prime-agent nemá přístup k modelu` | chybí `ANTHROPIC_API_KEY`, nebo je potřeba `/login` |
+| `prime-agent nemá přístup k modelu` | hláška jmenuje proměnnou, která chybí, podle zvoleného poskytovatele. Nebo je potřeba `/login` |
+| `Lovec nemá klíč k modelu` v běhu Actions | není nastavené ani `OPENROUTER_API_KEY`, ani `ANTHROPIC_API_KEY`. Běh skončil hned, nic se nestáhlo |
+| `PRIME_MODEL_MAPA má nesrozumitelný kus` | překlep v mapě modelů, čeká se `puvodni=novy,dalsi=novy2` |
+| model neexistuje, hlásí to poskytovatel | na OpenRouteru mají modely jiná jména, chybí nebo je špatně `PRIME_MODEL_MAPA` |
 | `odpověď neprošla tvarem` | samo se opraví, dvakrát. Když se to opakuje pořád, je špatně prompt nebo schéma |
 | `model nevrátil platný tvar ani po 3 pokusech` | běh se zastavil schválně, nic se nezapsalo |
 | `prime-agent nestihl odpovědět do ... ms` | lhůta je u každého volajícího, briefing má nejdelší |

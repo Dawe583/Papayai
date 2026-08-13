@@ -2,31 +2,31 @@
 
 ## Jedna věta
 
-Etalon je osobní přístroj pro člověka, který dělá zakázky sám: na jednom místě
+QuantX je osobní přístroj pro člověka, který dělá zakázky sám: na jednom místě
 drží čas, peníze, zakázky, klienty, sliby a provoz nasazených věcí, a odpoví na
 otázku "jak na tom jsem" dřív, než ji stihnu doformulovat.
 
 ## Jméno
 
-**Etalon.** Etalon je referenční míra, tedy ten jeden kus uložený v trezoru,
-podle kterého se poměřuje všechno ostatní. Přesně to má appka dělat: být
-jediné místo, kde je pravda o tom, jak na tom jsem.
+**QuantX.** Jméno vybral David a je závazné. Skloňuje se tak, že se
+neskloňuje: píše se "v QuantX", "rozsah QuantX", a kde to česky drhne,
+přeformuluje se věta nebo se předřadí obecné slovo, tedy "appka QuantX".
+Stejné pravidlo jako u názvů sekcí, viz `11-pojmenovani.md`.
 
-Proč zrovna tohle jméno:
+### Dřív se to jmenovalo Etalon
 
-- Sedí k designu. Celá appka je měřicí přístroj, etalon je jeho vrchol.
-- Je to české slovo, kterému rozumí každý, ale nikdo ho neomílá.
-- Funguje i mimo Česko, francouzsky a anglicky je to étalon a standard.
-- Nezavírá dveře. Kdyby se z osobního nástroje jednou stal produkt pro
-  ostatní na volné noze, zní to jako profesionální nástroj, ne jako hobby.
+Původní jméno bylo **Etalon**, tedy referenční míra: ten jeden kus uložený
+v trezoru, podle kterého se poměřuje všechno ostatní. Sedělo k designu,
+protože celá appka je měřicí přístroj. Zavržené varianty tehdy byly
+**Ponk** (mimo dílnu nikomu nic neřekne), **Kalibr** (plete se s Calibre),
+**Nonius** (nejpřesnější, ale obskurní) a **Strojek**, **Verk**, **Panel**
+(měkké nebo bez obsahu).
 
-Zavržené varianty a proč: **Ponk** (pracovní stůl v dílně) byl první pokus,
-ale je to slovo, které mimo dílnu nikomu nic neřekne. **Kalibr** je dobrý,
-ale plete se s Calibre. **Nonius** je nejpřesnější (je to stupnice na
-posuvném měřítku), ale příliš obskurní. **Strojek**, **Verk** a **Panel**
-byly buď měkké, nebo bez obsahu.
-
-Přejmenovat je otázka jednoho příkazu, takže jméno není zabetonované.
+Tenhle odstavec tu není z nostalgie. Je tu proto, že se změnil jen displej,
+ne vnitřek: klíč úložiště je pořád `etalon-data`, databáze se jmenuje
+`etalon`, jmenná oblast je `window.Etalon` a design systém je
+`preview/etalon.css`. Kdo narazí na slovo Etalon v kódu, ať ví, že to není
+opomenutí, ale úmysl, a proč. Důvod je rozepsaný v `11-pojmenovani.md`.
 
 ## Proč to má existovat
 
@@ -149,7 +149,7 @@ Na tyhle se potřebuji rozhodnout, než začne kód.
 1. **Jádro:** má být appka primárně pracovní kokpit (zakázky, čas, peníze),
    nebo osobní panel na celý život (práce jen jako jeden modul)? Návrh počítá
    s prvním, osobní část je modul 12.
-2. **Fakturace:** má Etalon umět vystavit fakturu, nebo jen připravit podklad
+2. **Fakturace:** má QuantX umět vystavit fakturu, nebo jen připravit podklad
    a předat ho do nástroje, kde fakturuji dneska?
 3. **Sync:** stačí jedno zařízení a záloha, nebo chci iPhone, iPad i Mac?
    To rozhoduje, jestli je potřeba placený Apple Developer účet hned.

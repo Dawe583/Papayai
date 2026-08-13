@@ -1,8 +1,8 @@
-# Pojmenování sekcí
+# Pojmenování appky a sekcí
 
 Zadavatel: názvy sekcí mají být srozumitelné, klidně anglické, a "Kasa" je
-špatně. Tenhle dokument je závazná mapa. Platí pro viditelné popisky, ne pro
-vnitřní identifikátory.
+špatně. Appka se jmenuje **QuantX**. Tenhle dokument je závazná mapa. Platí
+pro viditelné popisky, ne pro vnitřní identifikátory.
 
 ## Zásada
 
@@ -38,8 +38,64 @@ v nabídce, v mikropopisku obrazovky i v galerii.
 | nová sekce | **Scenarios** | co se stane, když. Runway odpovídá za dnešek, tohle za "kdyby" |
 | Data a záloha | **Data** | v nabídce je krátký tvar, uvnitř zůstal celý nadpis |
 
-Appka se dál jmenuje **Etalon**. Složka `lovec/` a jména skriptů v ní
+Appka se jmenuje **QuantX**. Složka `lovec/` a jména skriptů v ní
 zůstávají česky, jsou vnitřní.
+
+## Proč se jméno appky mění jen na displeji
+
+Appka se dřív jmenovala Etalon a od té doby je to slovo na dvou různých
+místech, která spolu nesouvisí. Na displeji je to jméno, které čte člověk.
+V kódu je to identifikátor, tedy řetězec, podle kterého se něco najde.
+**Přejmenovala se jen ta první skupina.** Tenhle oddíl je tu proto, aby to
+za rok nikdo "nedodělal".
+
+### Co se přejmenovalo
+
+| Kde | Jak se to změnilo |
+| --- | --- |
+| `<title>` obou výstupů | QuantX |
+| jméno na ploše telefonu (`apple-mobile-web-app-title`) | QuantX |
+| manifest PWA, `name` a `short_name` | QuantX |
+| načítací obrazovka, rytý nápis pod medailonem | QuantX |
+| první spuštění, nadpis pod značkou | QuantX |
+| řádek "Zálohu QuantX" na obrazovce Data | QuantX |
+| hlavička galerie `/nahled` | QuantX |
+| docs a README | QuantX |
+
+Jedno místo, odkud se to bere: konstanta `JMENO` v `preview/build.py`.
+Za běhu je totéž ve `window.Etalon.jmeno`, které `build.py` nastaví dřív,
+než se načte `data.js` a moduly. Kdo píše text pro člověka, ať sáhne tam,
+ne aby si jméno psal do řetězce znovu.
+
+### Co zůstalo a proč přesně
+
+| Identifikátor | Kde | Co se stane, když se přejmenuje |
+| --- | --- | --- |
+| `etalon-data` | `var KLIC` v `preview/data.js` | Záloha na localStorage se hledá pod novým klíčem, starý zůstane ležet. Appka se otevře prázdná. |
+| `etalon` | `var DB_JMENO` v `preview/data.js` | Hlavní úložiště. `indexedDB.open()` na neznámé jméno **nespadne**, tiše založí prázdnou databázi. Appka se otevře prázdná. |
+| `window.Etalon` | všechny soubory | Jmenná oblast. Rozpadne se, jakmile se jeden soubor přejmenuje a druhý ne. |
+| `preview/etalon.css` | design systém | Jméno souboru. Odkazy v `build.py`, `dev.js`, `check.js` a `icons.js`. |
+| `etalon-v3` | `const KES` v `sw.js` | Jméno keše. Přejmenování jen zahodí uloženou keš, škoda je malá, ale užitek žádný. |
+| `EtalonUI` | `ios/` | Jméno Swift Package. Mění se až s prvním překladem, ne dřív. |
+
+Dvě věci, které z tabulky plynou a které nejsou samozřejmé.
+
+**Za prvé, prázdná appka je tady nejhorší možná vada, ne ta nejmírnější.**
+Prázdný stav je hlavní stav, takže appka po přejmenování klíče vypadá úplně
+správně: otevře se čistá, nabídne první spuštění, nic nehlásí. Chyba se
+neprojeví jako chyba. Projeví se jako ztracená data u člověka, který je
+tam měl, a ten si toho všimne dřív než kdokoli, kdo appku staví.
+
+**Za druhé, `DB_JMENO` je horší past než `KLIC`.** Backlog v `16-backlog.md`
+varoval jen před klíčem `etalon-data`, což je ale jen záchrana pro případ,
+že IndexedDB není. Skutečné úložiště je databáze `etalon`. Kdyby se někdo
+řídil jen backlogem, přejmenoval by to nebezpečnější z obou jmen.
+
+Kdyby se identifikátory jednou opravdu měnit měly, není to práce na
+přepsání řetězce. Je to migrace: přečíst staré jméno, zapsat pod nové,
+staré uklidit až potom, a to celé jedním krokem v `MIGRACE` v `data.js`,
+společně se zvednutím `VERZE`. Do té doby platí, že slovo Etalon v kódu
+je úmysl, ne opomenutí.
 
 ## Proč Jobs a ne Projects
 
@@ -89,6 +145,13 @@ Skupina Rozhodnutí v Search zůstává česky, protože vlastní sekci nemá.
 4. Dokumentace používá nové názvy, u první zmínky s českým vysvětlením.
 5. `check.js` drží přiznané výjimky pod jménem obrazovky z `POPISKY`,
    takže se s ním musí přejmenovat, jinak výjimka tiše přestane platit.
+6. Jméno appky se po přejmenování počítá ve složeném výstupu, ne ve
+   zdrojích. Zbylé výskyty se roztřídí na identifikátory (`etalon.css`,
+   `window.Etalon`, `etalon-data`, `EtalonUI`) a na ostatní, a ty ostatní
+   musí být nula, nebo sepsané i s tím, proč tam ještě jsou. Titulek
+   v prohlížeči se kontroluje po přepnutí obrazovky, ne po načtení:
+   `app.js` ho přepisuje a `<title>` ze sestavení vydrží jen do prvního
+   vykreslení.
 
 ## Co se přejmenováním rozbilo a ví se o tom
 

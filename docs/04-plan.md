@@ -102,7 +102,7 @@ v prohlížeči neřekne nic o tom, jak se chová zrno na OLED, jestli je medail
 pod palcem tam, kde má být, a jestli odlesk podle náklonu působí fyzicky nebo
 lacině. Dokud tohle neproběhne, nemá smysl psát obrazovky.
 
-**Fáze 1, MVP.** Panel, Etalon, Stopky, Kasa v základu, Diktafon, hledání,
+**Fáze 1, MVP.** Panel, Jobs, Stopky, Kasa v základu, Diktafon, hledání,
 nastavení. Widget se stopkami a počítadlem měsíce. Zkratky na start měření.
 SwiftData bez syncu. Od téhle chvíle appku používám denně a další fáze se
 plánují podle toho, co mi v ní chybí, ne podle tohohle dokumentu.

@@ -14,10 +14,34 @@ stav. Povinné brány: `build.py`, `check.js` (nula problémových),
 `projdi.js` (nula k opravě, nula chyb, prázdná appka nula potíží),
 `lovec/nasucho.js`, `tym/nasucho.js`. Vše rovnou na `main`.
 
-## 1. Přejmenovat Etalon na QuantX
+## 1. Přejmenovat Etalon na QuantX. Hotovo na displeji, zbytek dole
 
 Jméno vybral David. Platí pro displej, dokumentaci i jméno v načítací
 obrazovce.
+
+**Stav:** přejmenováno je sestavení (`preview/build.py`, konstanta `JMENO`),
+načítací obrazovka, `<title>`, jméno na ploše telefonu, manifest PWA, první
+spuštění, řádek zálohy na obrazovce Data, `preview/data.js`, docs a README.
+Identifikátory zůstaly schválně, viz `11-pojmenovani.md`.
+
+**Zbývá**, protože to leží v souborech, na které tahle práce nesměla sáhnout:
+
+Řádky se hýbou, jak na těch souborech pracuje někdo jiný, tak se hledá podle
+kódu, ne podle čísla. Čísla platí k 13. srpnu.
+
+| Soubor | Co hledat | Co je vidět | Čím nahradit |
+| --- | --- | --- | --- |
+| `preview/app.js` (r. 588) | `document.title = 'Etalon, '` | Přepíše titulek při každém přepnutí obrazovky. Změřeno v prohlížeči: `<title>` ze sestavení říká QuantX, ale hned po náběhu je v záložce "Etalon, První spuštění" a po přepnutí "Etalon, Panel". Titulek ze sestavení tedy nevydrží ani do prvního vykreslení. | `window.Etalon.jmeno` |
+| `preview/moduly/50-system.js` (r. 971) | `'etalon-' + D.den(` | Jméno stahované zálohy. Změřeno: soubor se stáhne jako `etalon-2026-08-13.json` a hláška na obrazovce zní "Uloženo do etalon-2026-08-13.json". Jeden řádek, dvě viditelná místa. | `window.Etalon.jmeno` malými písmeny |
+| `preview/moduly/50-system.js` (r. 1011 a 1018) | `není z Etalonu` | Hláška po načtení cizího souboru. | "Tenhle soubor není z QuantX" |
+
+Funkce `jeEtalon()` ve stejném souboru se nepřejmenovává, je to identifikátor
+a vidět není. Stejně tak hlavičkové komentáře "Etalon, peníze" a podobné:
+můžou se srovnat, až se ty soubory beztak upravují, ale nikomu nevadí.
+
+`window.Etalon.jmeno` nastavuje `build.py` v hlavičce skriptů, tedy dřív, než
+se `data.js` a moduly vůbec načtou. Je to jediné místo, odkud se má jméno pro
+člověka brát, aby se příště neměnilo na sedmi místech.
 
 **Past, na kterou se nesmí zapomenout:** klíč úložiště je `etalon-data`
 (`var KLIC` v `preview/data.js`). Kdo ho přejmenuje bez migrace, osiří

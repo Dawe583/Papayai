@@ -1,4 +1,4 @@
-# Etalon
+# QuantX
 
 Osobní přístroj pro sólo práci. Jedno místo, kde jsou zakázky, výhled peněz,
 klienti, poznámky, termíny a provoz věcí, které mám nasazené. Není to produkt
@@ -12,7 +12,7 @@ proklikat na skutečném telefonu dřív, než vznikne první řádek Swiftu.
 
 | Adresa | Co to je |
 | --- | --- |
-| `/` | Etalon jako web appka. Živá: drží vlastní data a počítá z nich. Na celý displej, dá se přidat na plochu telefonu a funguje offline. |
+| `/` | QuantX jako web appka. Živá: drží vlastní data a počítá z nich. Na celý displej, dá se přidat na plochu telefonu a funguje offline. |
 | `/nahled` | Galerie všech 22 obrazovek v rámečcích telefonu, na jednu stránku, s katalogem komponent. |
 
 Lokálně stačí otevřít soubor, oba výstupy jsou samonosné:
@@ -134,6 +134,15 @@ Dokud běží nahrávání zápisu, prstenec medailonu se pomalu otáčí.
 ## Jak se to skládá
 
 `index.html` i `nahled/index.html` jsou složené soubory, needitují se ručně.
+
+Appka se jmenuje **QuantX**, ale v kódu je pořád vidět slovo **Etalon**: tak
+se jmenovala dřív a zůstalo v identifikátorech, tedy v `preview/etalon.css`,
+ve jmenné oblasti `window.Etalon`, v klíči úložiště `etalon-data` a ve jméně
+databáze `etalon`. Není to nedodělek. Přejmenovat je znamená osiřet data,
+která lidem v prohlížeči už leží, a poznalo by se to až u nich. Podrobně
+v `docs/11-pojmenovani.md`. Jméno pro člověka je jedna konstanta `JMENO`
+v `preview/build.py` a za běhu `window.Etalon.jmeno`.
+
 Zdroje jsou:
 
 | Cesta | Co to je |
@@ -212,9 +221,8 @@ jak dlouho je appka použitelná od otevření: **91 až 98 ms**.
 Co zbývá: etapa 5, tedy nativní iOS, a etapa 6, tedy moduly, které jsou
 zatím škrtnuté. Ze zbytku `08-cim-nahradit-cas.md` čeká registr smluv
 a radar; obojí má v dokumentu podmínku, která zatím není splněná. Kód ve
-SwiftUI je pořád jen základ komponent a nikdo ho nezkompiloval. Jméno
-Etalon je pracovní. Otevřené otázky jsou na konci souboru
-`docs/01-koncept.md`.
+SwiftUI je pořád jen základ komponent a nikdo ho nezkompiloval. Otevřené
+otázky jsou na konci souboru `docs/01-koncept.md`.
 
 Co web appka neumí a umět nebude, protože to stojí na iOS: Live Activity
 a Dynamic Island, widgety, Siri a zkratky, Face ID (zámek je tu krytka

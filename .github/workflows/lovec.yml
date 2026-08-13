@@ -1,15 +1,17 @@
 # Lovec, agent A z docs/09-agent.md.
 #
-# Čtyři práce, čtyři různá oprávnění. To je celý smysl tohohle souboru.
+# Práce mají různá oprávnění. To je celý smysl tohohle souboru.
 #
 # Proces, který čte cizí web, nesmí být proces, který commituje. Agent čte
 # stránky, které psal někdo cizí, a kdyby měl zároveň token se zápisem do
 # repozitáře, stačilo by do popisu zakázky napsat pokyn. Proto se práce dělí:
 #
-#   sber   čte Hlídač státu     token k Hlídači      bez práva zápisu
-#   posud  mluví s modelem      klíč k modelu        bez práva zápisu
-#   pisar  mluví s modelem      klíč k modelu        bez práva zápisu
-#   zapis  ověří a commitne     bez jediného klíče   právo zápisu
+#   volba  vybere poskytovatele  jen se podívá, jestli klíč je   bez práv
+#   sber   čte Hlídač státu      token k Hlídači                 bez zápisu
+#   posud  mluví s modelem       klíč k modelu                   bez zápisu
+#   brief  mluví s modelem       klíč k modelu a k hledání       bez zápisu
+#   pisar  mluví s modelem       klíč k modelu                   bez zápisu
+#   zapis  ověří a commitne      bez jediného klíče              právo zápisu
 #
 # Mezi pracemi se předává jen soubor přes artefakt. Do poslední práce se
 # nedostane ani surový text z webu, jen návrh, který musí projít schématem.
@@ -40,8 +42,56 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # První práce v běhu, a je schválně první. Bez klíče k modelu je celý
+  # Lovec k ničemu a nemá cenu kvůli tomu stahovat čtvrt gigabajtu registru
+  # ekonomických subjektů. Tahle práce trvá vteřiny a když klíč nikde není,
+  # skončí celý běh hned a s hláškou, ne za dvacet minut pádem uprostřed.
+  #
+  # Obě tajemství jsou nepovinná a stačí jedno. Když je nastavené
+  # OPENROUTER_API_KEY, jede se přes OpenRouter, protože o to David stál:
+  # nechce platit Anthropicu za tokeny. Když je jen ANTHROPIC_API_KEY, jede
+  # se jako dosud.
+  #
+  # Proč vlastní práce a ne podmínka u ostatních: tajemství se v GitHub
+  # Actions nedají číst v podmínce "if" u práce ani u kroku, jsou vidět jen
+  # v prostředí běžícího kroku. Volba se tedy musí udělat v kroku, a její
+  # výsledek se ostatním předá výstupem práce.
+  volba:
+    name: Který poskytovatel modelu
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Tahle práce nepotřebuje ani checkout. Jen se podívá do prostředí.
+    permissions: {}
+    outputs:
+      poskytovatel: ${{ steps.vyber.outputs.poskytovatel }}
+    steps:
+      - name: Vyber poskytovatele podle klíče, který je po ruce
+        id: vyber
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          set -euo pipefail
+          # Klíč se sem dostane jen jako "je, nebo není". Hodnota se nikam
+          # nevypisuje a GitHub ji v logu stejně maskuje.
+          if [ -n "${OPENROUTER_API_KEY}" ]; then
+            echo 'poskytovatel=openrouter' >> "$GITHUB_OUTPUT"
+            echo 'Lovec jede přes OpenRouter, tajemství OPENROUTER_API_KEY je nastavené.'
+            echo 'Modely se překládají podle proměnné repozitáře PRIME_MODEL_MAPA.'
+          elif [ -n "${ANTHROPIC_API_KEY}" ]; then
+            echo 'poskytovatel=anthropic' >> "$GITHUB_OUTPUT"
+            echo 'Lovec jede přes Anthropic, tajemství ANTHROPIC_API_KEY je nastavené.'
+          else
+            echo '::error title=Lovec nemá klíč k modelu::Nastav v repozitáři jedno ze dvou tajemství, OPENROUTER_API_KEY, nebo ANTHROPIC_API_KEY. Settings, Secrets and variables, Actions. Když jsou nastavená obě, použije se OpenRouter. Podrobnosti jsou v docs/13-prime-agent.md.'
+            exit 1
+          fi
+
   sber:
     name: Sběr ze čtyř otevřených zdrojů
+    # Sběr sám o sobě klíč k modelu nepotřebuje, ale bez něj by nikdo
+    # nezpracoval, co nasbírá. Čekat pár vteřin na volbu je levnější než
+    # stáhnout stovky mebibajtů pro běh, který stejně skončí.
+    needs: volba
     runs-on: ubuntu-latest
     # Zdroje jsou čtyři a jeden z nich je CSV registru ekonomických subjektů,
     # tedy stovky mebibajtů. Deset minut byl strop z časů, kdy byl zdroj jeden.
@@ -87,7 +137,7 @@ jobs:
 
   posud:
     name: Posudek modelem
-    needs: sber
+    needs: [volba, sber]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -109,7 +159,7 @@ jobs:
       # Prime Agent, natvrdo připnutá verze a ověřený otisk.
       # SCHVÁLNĚ SE NEPOUŠTÍ curl | sh, i když to tak výrobce nabízí.
       # Instalační skript se stahuje při každém běhu znovu, takže by se
-      # v úloze, která drží ANTHROPIC_API_KEY, spouštělo to, co je na té
+      # v úloze, která drží klíč k modelu, spouštělo to, co je na té
       # adrese zrovna teď. Tady se stahuje jeden konkrétní balík, jehož
       # otisk leží v tomhle souboru, a když nesedí, běh spadne dřív,
       # než se cokoli spustí. Nová verze se nasazuje změnou obou řádků,
@@ -126,9 +176,18 @@ jobs:
           npm install -g --no-fund --no-audit --loglevel=error /tmp/prime-agent.tgz
           prime-agent --version
 
+      # Obě tajemství jdou do prostředí, nastavené je ale vždycky jen jedno,
+      # to podle volby výš. Modelu se navíc předá jen ten klíč, který patří
+      # zvolenému poskytovateli: mozek.js skládá prostředí podprocesu ze
+      # seznamu povolených, viz jeho prostredi(). Node u sebe klíč mít může,
+      # nespouští kód podle cizího textu, prime-agent to při zapnutých
+      # nástrojích umí, a proto dostane jen jeden.
       - name: Protřídit a posoudit
         env:
+          PRIME_PROVIDER: ${{ needs.volba.outputs.poskytovatel }}
+          PRIME_MODEL_MAPA: ${{ vars.PRIME_MODEL_MAPA }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: node lovec/posud.js
 
       - uses: actions/upload-artifact@v4
@@ -148,7 +207,7 @@ jobs:
   # Kdo sem přidá contents: write nebo stažení surových dat, ruší tohle celé.
   brief:
     name: Briefing, dohledání veřejných faktů
-    needs: posud
+    needs: [volba, posud]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -165,7 +224,7 @@ jobs:
       # Prime Agent, natvrdo připnutá verze a ověřený otisk.
       # SCHVÁLNĚ SE NEPOUŠTÍ curl | sh, i když to tak výrobce nabízí.
       # Instalační skript se stahuje při každém běhu znovu, takže by se
-      # v úloze, která drží ANTHROPIC_API_KEY, spouštělo to, co je na té
+      # v úloze, která drží klíč k modelu, spouštělo to, co je na té
       # adrese zrovna teď. Tady se stahuje jeden konkrétní balík, jehož
       # otisk leží v tomhle souboru, a když nesedí, běh spadne dřív,
       # než se cokoli spustí. Nová verze se nasazuje změnou obou řádků,
@@ -189,9 +248,17 @@ jobs:
 
       # Bez SERPER_API_KEY skill nemá čím hledat. Briefing to pozná, skončí
       # nulou a soubor nezaloží: je to vylepšení textů, ne podmínka běhu.
+      #
+      # POZOR: brief.js se dnes ptá jmenovitě na ANTHROPIC_API_KEY, takže na
+      # OpenRouteru se briefing přeskočí, i když klíč po ruce je. Řetěz běží
+      # dál bez briefu, nic nespadne. Oprava je jeden řádek v brief.js,
+      # viz docs/13-prime-agent.md, oddíl "Co ještě zbývá".
       - name: Dohledat veřejná fakta
         env:
+          PRIME_PROVIDER: ${{ needs.volba.outputs.poskytovatel }}
+          PRIME_MODEL_MAPA: ${{ vars.PRIME_MODEL_MAPA }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
         run: node lovec/brief.js
 
@@ -204,7 +271,7 @@ jobs:
 
   pisar:
     name: Návrhy oslovení
-    needs: [posud, brief]
+    needs: [volba, posud, brief]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -229,7 +296,7 @@ jobs:
       # Prime Agent, natvrdo připnutá verze a ověřený otisk.
       # SCHVÁLNĚ SE NEPOUŠTÍ curl | sh, i když to tak výrobce nabízí.
       # Instalační skript se stahuje při každém běhu znovu, takže by se
-      # v úloze, která drží ANTHROPIC_API_KEY, spouštělo to, co je na té
+      # v úloze, která drží klíč k modelu, spouštělo to, co je na té
       # adrese zrovna teď. Tady se stahuje jeden konkrétní balík, jehož
       # otisk leží v tomhle souboru, a když nesedí, běh spadne dřív,
       # než se cokoli spustí. Nová verze se nasazuje změnou obou řádků,
@@ -254,9 +321,17 @@ jobs:
           name: lovec-brief
           path: lovec/data
 
+      # POZOR: pisar.js se dnes ptá jmenovitě na ANTHROPIC_API_KEY a bez něj
+      # končí chybou, takže na OpenRouteru spadne tahle práce, i když klíč
+      # po ruce je. Na rozdíl od briefingu to není vylepšení, ale krok, na
+      # kterém řetěz stojí. Oprava je jeden řádek v pisar.js,
+      # viz docs/13-prime-agent.md, oddíl "Co ještě zbývá".
       - name: Napsat návrhy oslovení
         env:
+          PRIME_PROVIDER: ${{ needs.volba.outputs.poskytovatel }}
+          PRIME_MODEL_MAPA: ${{ vars.PRIME_MODEL_MAPA }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: node lovec/pisar.js
 
       - uses: actions/upload-artifact@v4
@@ -270,7 +345,7 @@ jobs:
     needs: pisar
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Jediná práce s právem zápisu. Nemá HLIDAC_TOKEN ani ANTHROPIC_API_KEY
+    # Jediná práce s právem zápisu. Nemá HLIDAC_TOKEN ani klíč k modelu
     # a nestahuje surová data, takže nikdy nevidí ani řádek cizího textu.
     permissions:
       contents: write

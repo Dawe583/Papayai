@@ -177,7 +177,7 @@ vyšší než u cizince z Redditu a nestojí to ani korunu měsíčně.
 
 Konkrétně: zakázky ve fázi **péče** (`vPeci()`) existují v datech a nedělají
 nic. Dva klienti na paušálu po 5 000 Kč měsíčně je **120 000 Kč jistého
-ročně** (odhad), tedy víc než celá úspora, kterou má Etalon přinést. A řeší
+ročně** (odhad), tedy víc než celá úspora, kterou má QuantX přinést. A řeší
 to přímo těch 63,20 % výkyvů příjmů, místo aby je Výhled jen měřil.
 
 **Nula hodin kódu.** Je to obchodní rozhodnutí, ne funkce. Appka na něm může

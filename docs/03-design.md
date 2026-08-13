@@ -7,7 +7,7 @@ přístroj, ne jako appka s efekty. To je rozdíl mezi nadčasovým a rokem 2012
 
 ## Metafora
 
-Etalon je **měřicí přístroj z dílny**. Tělo z černě eloxovaného hliníku, čelní
+QuantX je **měřicí přístroj z dílny**. Tělo z černě eloxovaného hliníku, čelní
 panel z bílého smaltu, gravírované popisky, sklo nad ciferníky, vroubkované
 knoflíky, kovové páčky. Někde mezi kalkulačkou od Brauna, magnetofonem Nagra
 a mechanickými stopkami.

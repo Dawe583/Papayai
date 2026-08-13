@@ -25,6 +25,8 @@
       žádnou takovou cestu nemá, protože se nikde neparsuje.
    2. Klíč k modelu jde jen v prostředí potomka, nikdy do argv. Argv je na
       Linuxu čitelné z /proc pro každého na stroji, prostředí procesu ne.
+      A jde jen jeden klíč, ten zvoleného poskytovatele: kdo jede na
+      OpenRouteru, nemá v procesu co dělat s anthropickým klíčem.
    3. Nástroje jsou ve výchozím stavu vypnuté, tedy --no-tools. Prime Agent umí
       spouštět Python v IPythonu a skill websearch přes něj taky běží. Pustit
       nástroje na cizí text znamená dát autorovi toho textu kernel. Kdo je
@@ -68,6 +70,51 @@ const USILI_POVOLENE = ['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max
    prostředí a prázdný pracovní adresář níž. */
 const NASTROJE_POVOLENE = ['ipython'];
 
+/* ----------------------------------------------------------------
+   Poskytovatel, model, klíč.
+   ---------------------------------------------------------------- */
+
+/* Poskytovatelé, které Lovec zná jménem, a proměnná, ve které má každý
+   z nich klíč. Jména proměnných jsou opsaná z dokumentace Prime Agenta
+   (docs/providers.md v jeho balíku) a tahle tabulka je jediné místo
+   v Lovci, kde se opisují.
+
+   Tabulka dělá dvě věci naráz. Pouští klíč potomkovi, viz prostredi(),
+   a jmenuje ho v hlášce, když chybí. Bez ní radí Lovec ANTHROPIC_API_KEY
+   i tomu, kdo jede na OpenRouteru, a ten ho pak hledá marně. Přidat
+   dalšího poskytovatele znamená přidat sem jeden řádek, nic jiného. */
+const KLICE_POSKYTOVATELU = {
+  anthropic: 'ANTHROPIC_API_KEY',
+  openrouter: 'OPENROUTER_API_KEY',
+  openai: 'OPENAI_API_KEY',
+  google: 'GEMINI_API_KEY',
+  'prime-inference': 'PRIME_API_KEY',
+};
+
+/* Výchozí je pořád Anthropic, aby běh bez nastavení dopadl jako dosud.
+   Kdo chce jinam, řekne si o to proměnnou, ne změnou kódu. */
+const VYCHOZI_POSKYTOVATEL = 'anthropic';
+
+/** Zvolený poskytovatel. Malá písmena a bez mezer okolo: jméno se
+    porovnává s tabulkou výš a jde do argumentu pro Prime Agenta.
+    Neznámé jméno se nezakazuje, Prime Agent umí i vlastní poskytovatele
+    z models.json a Lovec jim nemá stát v cestě. */
+function poskytovatel() {
+  const jmeno = String(process.env.PRIME_PROVIDER || '').trim().toLowerCase();
+  return jmeno || VYCHOZI_POSKYTOVATEL;
+}
+
+/** Je klíč zvoleného poskytovatele v prostředí? Pro volající, kteří se
+    ptají dřív, než zaplatí první dotaz.
+
+    Odpověď "ne" neznamená, že model nepojede: přihlášení může ležet
+    v ~/.prime/agent/auth.json, o kterém odsud nevíme. Znamená jen, že
+    v prostředí klíč není, a to je to, na co se ptá běh v CI. */
+function maKlic() {
+  const klic = KLICE_POSKYTOVATELU[poskytovatel()];
+  return !!klic && typeof process.env[klic] === 'string' && process.env[klic] !== '';
+}
+
 /* Proměnné prostředí, které potomek dostane. Je to seznam povolených,
    ne zakázaných, a je to schválně: na runneru GitHub Actions leží
    v prostředí ACTIONS_RUNTIME_TOKEN, GITHUB_TOKEN a cesty GITHUB_ENV
@@ -75,13 +122,15 @@ const NASTROJE_POVOLENE = ['ipython'];
    je tam celý Davidův shell. Předat potomkovi process.env znamená dát
    tohle všechno procesu, který si při zapnutých nástrojích umí spustit
    kód podle textu z cizí stránky. Seznam zakázaných by se musel
-   doplňovat s každou novou proměnnou, seznam povolených ne. */
+   doplňovat s každou novou proměnnou, seznam povolených ne.
+
+   Klíč k modelu v tomhle seznamu schválně není. Přidává se až v
+   prostredi(), a jen jeden: ten, který patří zvolenému poskytovateli. */
 const PROMENNE_VZDY = [
   'PATH', 'HOME', 'TMPDIR', 'LANG', 'LC_ALL', 'TZ',
-  // Klíč k modelu. Bez něj Prime Agent neodpoví.
-  'ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'GEMINI_API_KEY', 'PRIME_API_KEY',
-  // Volba poskytovatele a modelu.
-  'PRIME_PROVIDER', 'PRIME_MODEL',
+  // Volba poskytovatele a modelu. Prefix níž je pustí taky, ale vypsané
+  // jsou tu proto, aby bylo z jednoho místa vidět, čím se běh řídí.
+  'PRIME_PROVIDER', 'PRIME_MODEL', 'PRIME_MODEL_MAPA',
   // Odchozí spojení přes proxy a vlastní certifikáty.
   'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY',
   'https_proxy', 'http_proxy', 'no_proxy',
@@ -96,21 +145,81 @@ const PROMENNE_S_NASTROJI = ['SERPER_API_KEY'];
    sám (PRIME_PROVIDER, PRIME_MODEL, PRIME_AGENT_BIN a jeho volby) a pod
    kterým si nasucho.js konfiguruje podstrčenou binárku. Vypsat je po jednom
    by znamenalo, že každá nová volba Prime Agenta tiše přestane fungovat,
-   a hledalo by se to zle. Nic citlivého z runneru tímhle prefixem
-   nezačíná, klíč PRIME_API_KEY je ve výčtu výš schválně zvlášť. */
+   a hledalo by se to zle. */
 const PROMENNE_PREFIX = /^PRIME_/;
 
-/** Sestaví prostředí potomka ze seznamu povolených. */
+/* Prefix pouští volby, ne klíče. Jinak by tudy zadními vrátky prošel
+   PRIME_API_KEY i tehdy, když se jede na OpenRouteru, a pravidlo
+   "jeden běh, jeden klíč" by neplatilo. Kdo přidá PRIME_NECO_TOKEN,
+   narazí na totéž a je to tak správně. */
+const PROMENNE_PREFIX_NE = /_(API_)?KEY$|_TOKEN$/;
+
+/** Sestaví prostředí potomka ze seznamu povolených. Klíč k modelu jde
+    jen jeden, ten zvoleného poskytovatele: co proces nemá, to nemůže
+    vynést, a při běhu na OpenRouteru nemá anthropický klíč co dělat
+    v procesu, který si při zapnutých nástrojích umí spustit kód. */
 function prostredi(sNastroji) {
-  const jmena = sNastroji ? PROMENNE_VZDY.concat(PROMENNE_S_NASTROJI) : PROMENNE_VZDY;
+  const klic = KLICE_POSKYTOVATELU[poskytovatel()];
+  const jmena = PROMENNE_VZDY
+    .concat(klic ? [klic] : [])
+    .concat(sNastroji ? PROMENNE_S_NASTROJI : []);
+
   const ven = {};
   for (const jm of jmena) {
     if (typeof process.env[jm] === 'string') ven[jm] = process.env[jm];
   }
   for (const jm of Object.keys(process.env)) {
-    if (PROMENNE_PREFIX.test(jm) && typeof process.env[jm] === 'string') ven[jm] = process.env[jm];
+    if (!PROMENNE_PREFIX.test(jm) || PROMENNE_PREFIX_NE.test(jm)) continue;
+    if (typeof process.env[jm] === 'string') ven[jm] = process.env[jm];
   }
   return ven;
+}
+
+/* Překlad jmen modelů. Volající v posud.js, brief.js a pisar.js si říkají
+   o model jménem, jak ho zná Anthropic, tedy claude-opus-5. Na OpenRouteru
+   se ten samý model jmenuje anthropic/claude-opus-4.1 a jméno z Anthropicu
+   by poskytovatel odmítl. Přepsat kvůli tomu volající by znamenalo, že se
+   volba poskytovatele rozleze po celém Lovci, a přitom je to nastavení
+   běhu, ne vlastnost kroku.
+
+   Mapa se proto podstrkuje prostředím, ve tvaru puvodni=novy,dalsi=novy2.
+   Tvar je opsaný z Prime Agenta, který totéž dělá s proměnnou
+   AZURE_OPENAI_DEPLOYMENT_NAME_MAP. Když mapa není, nepřekládá se nic
+   a chování je stejné jako dosud. */
+function mapaModelu() {
+  const text = String(process.env.PRIME_MODEL_MAPA || '').trim();
+  if (!text) return null;
+
+  // Bez prototypu schválně: jméno modelu je klíč do objektu a "constructor"
+  // je taky jméno. Prázdný objekt bez prototypu žádné takové překvapení nemá.
+  const mapa = Object.create(null);
+
+  for (const kus of text.split(',')) {
+    const dvojice = kus.trim();
+    if (!dvojice) continue;
+
+    const rovnitko = dvojice.indexOf('=');
+    const zleva = rovnitko > 0 ? dvojice.slice(0, rovnitko).trim() : '';
+    const zprava = rovnitko > 0 ? dvojice.slice(rovnitko + 1).trim() : '';
+
+    // Hlasitá chyba schválně. Překlep v mapě by jinak znamenal, že se tiše
+    // zaplatí jiný model, než o kterém si všichni myslí, že běží.
+    if (!zleva || !zprava) {
+      throw new Error('mozek: PRIME_MODEL_MAPA má nesrozumitelný kus ' +
+        JSON.stringify(dvojice) + ', čekám tvar puvodni=novy,dalsi=novy2.');
+    }
+    mapa[zleva] = zprava;
+  }
+
+  return mapa;
+}
+
+/** Jméno modelu, jak ho má dostat zvolený poskytovatel. */
+function prelozModel(model) {
+  if (!model) return model;
+  const mapa = mapaModelu();
+  if (mapa && typeof mapa[model] === 'string') return mapa[model];
+  return model;
 }
 
 /* Linux nepustí jeden argument delší než 128 KiB (MAX_ARG_STRLEN) a spawn
@@ -176,9 +285,12 @@ function sestavArgumenty(p) {
     argumenty.push('--no-tools');
   }
 
-  argumenty.push('--provider', process.env.PRIME_PROVIDER || 'anthropic');
+  // Poskytovatel se posílá vždycky, i ten výchozí. Prime Agent by si jinak
+  // vzal toho, kterého má zrovna v auth.json, a běh v CI by pak závisel na
+  // tom, čím se kdo naposledy přihlásil na stole.
+  argumenty.push('--provider', poskytovatel());
 
-  const model = p.model || process.env.PRIME_MODEL;
+  const model = prelozModel(p.model || process.env.PRIME_MODEL);
   if (model) argumenty.push('--model', model);
 
   if (p.usili) {
@@ -227,7 +339,10 @@ function spustProces(argumenty, zprava, cekaniMs, sNastroji) {
     pracovni = null;
   }
 
-  const uklid = () => {
+  /* Adresář po sobě uklidí ten, kdo ho založil. Jméno je schválně jiné než
+     u úklidu časovačů níž: dokud se obojí jmenovalo uklid(), zastínila
+     vnitřní funkce tuhle vnější a adresáře v tmp zůstávaly ležet. */
+  const uklidAdresare = () => {
     if (!pracovni) return;
     try { fs.rmSync(pracovni, { recursive: true, force: true }); } catch (e) { /* nevadí */ }
     pracovni = null;
@@ -274,14 +389,14 @@ function spustProces(argumenty, zprava, cekaniMs, sNastroji) {
     dite.stdout.on('data', sber('out'));
     dite.stderr.on('data', sber('err'));
 
-    const uklid = () => {
+    const uklidCasovacu = () => {
       clearTimeout(casovac);
       if (dorazil) clearTimeout(dorazil);
     };
 
     dite.on('error', (e) => {
-      uklid();
-      uklid();
+      uklidCasovacu();
+      uklidAdresare();
       if (preteklo) { chyba(new Error('mozek: prime-agent vypsal víc než ' + MEZ_VYSTUPU + ' bajtů, ukončuji ho')); return; }
       if (vyprselo) { chyba(new Error('mozek: prime-agent nestihl odpovědět do ' + cekaniMs + ' ms')); return; }
       if (e.code === 'ENOENT') {
@@ -296,8 +411,8 @@ function spustProces(argumenty, zprava, cekaniMs, sNastroji) {
     });
 
     dite.on('close', (kod) => {
-      uklid();
-      uklid();
+      uklidCasovacu();
+      uklidAdresare();
       if (preteklo) { chyba(new Error('mozek: prime-agent vypsal víc než ' + MEZ_VYSTUPU + ' bajtů, ukončuji ho')); return; }
       if (vyprselo) { chyba(new Error('mozek: prime-agent nestihl odpovědět do ' + cekaniMs + ' ms')); return; }
       hotovo({ kod, stdout, stderr });
@@ -429,9 +544,29 @@ function vyjmiJson(text) {
    Jeden dotaz.
    ---------------------------------------------------------------- */
 
-const BEZ_KLICE = /No API key found|Run \/login|authentication_error|invalid x-api-key/i;
+/* Každý poskytovatel hlásí chybějící klíč po svém. První čtyři vzory jsou
+   od Prime Agenta a od Anthropicu, zbytek od OpenRouteru a OpenAI. Sem
+   patří jen to, co se opakováním nespraví: chybějící a neplatný klíč.
+   Přetížení ani výpadek sem nepatří, ty se zkoušejí znovu. */
+const BEZ_KLICE = new RegExp([
+  'No API key found', 'Run /login', 'authentication_error', 'invalid x-api-key',
+  'No auth credentials found', 'User not found', 'invalid_api_key', 'Incorrect API key',
+].map((v) => v.replace(/[/]/g, '\\/')).join('|'), 'i');
 
-const RADA_KE_KLICI = 'Nastav ANTHROPIC_API_KEY, nebo spusť prime-agent a přihlas se přes /login.';
+/** Rada k chybějícímu klíči. Jmenuje tu proměnnou, která opravdu chybí,
+    protože radit ANTHROPIC_API_KEY tomu, kdo jede na OpenRouteru, je horší
+    než neradit nic: hledal by ji marně. */
+function radaKeKlici() {
+  const kdo = poskytovatel();
+  const klic = KLICE_POSKYTOVATELU[kdo];
+  if (klic) {
+    return 'Poskytovatel je ' + kdo + ', nastav tedy ' + klic +
+      ', nebo spusť prime-agent a přihlas se přes /login.';
+  }
+  return 'Poskytovatel je ' + kdo + ' a ten nemá v mozek.js zapsanou proměnnou ' +
+    's klíčem, takže mu žádný neposílám. Doplň řádek do KLICE_POSKYTOVATELU, ' +
+    'nebo spusť prime-agent a přihlas se přes /login.';
+}
 
 /** Pošle dotaz a vrátí text odpovědi. Opakuje jen to, co má smysl opakovat:
     spadlý proces a výpadek na druhé straně. Chybějící klíč se neopakuje,
@@ -466,7 +601,7 @@ async function zeptejSe(p, zprava) {
     // přihlášení naopak projde jako událost s kódem nula. Obojí je tentýž
     // problém pro toho, kdo běh spustil, tak ať dostane tutéž radu.
     if (BEZ_KLICE.test(stderr)) {
-      throw new Error('mozek: prime-agent nemá přístup k modelu. ' + RADA_KE_KLICI);
+      throw new Error('mozek: prime-agent nemá přístup k modelu. ' + radaKeKlici());
     }
 
     if (kod !== 0) {
@@ -479,7 +614,7 @@ async function zeptejSe(p, zprava) {
 
     if (chyba) {
       if (BEZ_KLICE.test(chyba)) {
-        throw new Error('mozek: prime-agent nemá přístup k modelu. ' + RADA_KE_KLICI);
+        throw new Error('mozek: prime-agent nemá přístup k modelu. ' + radaKeKlici());
       }
       posledni = new Error('mozek: model odpověděl chybou: ' + chyba.slice(0, 300));
       continue;
@@ -574,4 +709,12 @@ async function volej(p) {
     posledniChyby.slice(0, 5).join('; '));
 }
 
-module.exports = { volej, vyjmiJson, precti, sestavArgumenty };
+/* maKlic() a radaKeKlici() jsou tu pro volající, kteří se na klíč ptají
+   dřív, než zaplatí první dotaz, tedy brief.js a pisar.js. Dokud se ptají
+   přímo na ANTHROPIC_API_KEY, běh na OpenRouteru jim spadne nebo se
+   přeskočí, i když klíč po ruce je. Viz docs/13-prime-agent.md, oddíl
+   "Co ještě zbývá". */
+module.exports = {
+  volej, vyjmiJson, precti, sestavArgumenty,
+  poskytovatel, maKlic, radaKeKlici, prelozModel,
+};

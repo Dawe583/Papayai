@@ -1,6 +1,6 @@
 # Průzkum: trh a konkurence
 
-Podklad ke dvěma otázkám: pro kolik lidí je Etalon relevantní a co už existuje.
+Podklad ke dvěma otázkám: pro kolik lidí je QuantX relevantní a co už existuje.
 Data sebrána 5. 8. 2026 ze dvou samostatných rešerší, jedna na trh, druhá na
 konkurenční nástroje. U každého čísla je odkaz na zdroj.
 
@@ -17,12 +17,12 @@ Značky jistoty se používají v celém dokumentu:
 ## Shrnutí
 
 Trh lidí přesně jako David je malý, horní odhad je 31 200 OSVČ mezi ICT
-specialisty, takže Etalon obstojí jako osobní nástroj, ne jako produkt pro masu
+specialisty, takže QuantX obstojí jako osobní nástroj, ne jako produkt pro masu
 živnostníků. Freelanceři sami jako hlavní bolest neuvádějí papírování, ale
 výkyvy příjmů (63,20 %) a hledání klientů (42,12 %), takže těžiště appky patří
 k předvídatelnosti peněz, ne k fakturaci. Ani jeden z pěti prověřených českých
 fakturačních nástrojů neměří čas a ani jeden zahraniční měřič času nezná český
-limit pro plátcovství DPH, což jsou dvě reálné díry. Mezera pro Etalon tedy
+limit pro plátcovství DPH, což jsou dvě reálné díry. Mezera pro QuantX tedy
 existuje, ale je úzká: z asi 24 prověřených nástrojů nemá žádný zároveň nativní
 iOS, data na zařízení, hlasový zápis, jednoho uživatele bez registrace a české
 daňové počítadlo. Ekonomicky se stavba neobhájí, úspora na předplatném je blízko
@@ -91,7 +91,7 @@ ověřeno):
 
 Administrativa a papírování se na předních místech tohohle žebříčku vůbec
 neobjevily. To je nejsilnější zjištění celého průzkumu a míří přímo do jádra
-Etalonu: hlavní bolest je předvídatelnost peněz, ne fakturace.
+appky QuantX: hlavní bolest je předvídatelnost peněz, ne fakturace.
 
 ### Legislativa, kterou musí appka znát
 
@@ -156,14 +156,14 @@ tabulka roční cenu vyšší než měsíční, což je nejspíš chyba parsová
 nejsou ceny na ceníkové stránce vidět bez JavaScriptu, čísla jsou z popisu
 v App Store.
 
-Tyme je z téhle skupiny nejblíž Etalonu platformou: jedno předplatné pokrývá
+Tyme je z téhle skupiny platformou nejblíž k QuantX: jedno předplatné pokrývá
 Mac, iPhone, iPad i Apple Watch včetně widgetů a komplikací.
 
 ### Nástroje pro freelancery, všechno v jednom
 
 | Nástroj | Cena za měsíc | Nativní iOS | Poznámka | Zdroj |
 | --- | --- | --- | --- | --- |
-| Moxie (dříve Hectic) | Starter 12 USD (10 USD ročně), Pro 25 (20), Teams 40 (32) | nezjištěno | Nejlevnější tarif pokrývá skoro celý rozsah Etalonu: klienti, projekty, fakturace, nabídky, smlouvy, čas, pipeline | [ceník](https://www.withmoxie.com/pricing) |
+| Moxie (dříve Hectic) | Starter 12 USD (10 USD ročně), Pro 25 (20), Teams 40 (32) | nezjištěno | Nejlevnější tarif pokrývá skoro celý rozsah QuantX: klienti, projekty, fakturace, nabídky, smlouvy, čas, pipeline | [ceník](https://www.withmoxie.com/pricing) |
 | Bonsai | 15, 25, 39, 59 USD (ročně 9, 19, 29, 49) | ano, ve všech tarifech | Fakturace až od druhého tarifu | [ceník](https://www.hellobonsai.com/pricing) |
 | HoneyBook | 29, 59 (49 ročně), 129 (109) USD, plus 2,7 % a 10 centů z karty a 1,5 % z převodu | nezjištěno | Bere si podíl z plateb, pro fakturaci v korunách přes vlastní s.r.o. nepoužitelné | [ceník](https://www.honeybook.com/pricing) |
 | Dubsado | 335 nebo 525 USD za rok, jen roční platba | ano | Zkušební verze 21 dní bez karty | [ceník](https://www.dubsado.com/pricing) |
@@ -176,9 +176,9 @@ Mac, iPhone, iPad i Apple Watch včetně widgetů a komplikací.
 | Nástroj | Cena | Forma | Poznámka | Zdroj |
 | --- | --- | --- | --- | --- |
 | Caflou | asi 250 Kč měsíčně jednotlivec, 500 Kč neomezený účet, 125 Kč neziskovky | nativní mobilní appka | Jediný český nástroj, který spojuje zakázky, čas, peníze i CRM. Ceník je kalkulačka, čísla nejdou přečíst bez JavaScriptu, proto pravděpodobné | [blog](https://www.caflou.cz/blog/co-nas-caflou-naucilo-ii-je-to-skoro-vzdy-o-penezich), [ceník](https://www.caflou.cz/co-ktere-polozky-ceniku-znamenaji) |
-| Wumo | nezjištěno, ceníková stránka vrací 404 | PWA, ne nativní appka, instaluje se mimo App Store | Nejblíž Etalonu obsahem: CRM, fakturace s QR platbou dle SPAYD, stopky s Pomodorem, cash flow, daňové podklady | [web](https://wumo.app/) |
+| Wumo | nezjištěno, ceníková stránka vrací 404 | PWA, ne nativní appka, instaluje se mimo App Store | Nejblíž k QuantX obsahem: CRM, fakturace s QR platbou dle SPAYD, stopky s Pomodorem, cash flow, daňové podklady | [web](https://wumo.app/) |
 | Obsidian | appka 0 USD, Sync 4 nebo 5 USD, Publish 8 nebo 10 USD, komerční licence 50 USD za rok, Catalyst 25 USD jednorázově | nativní, data lokálně | Zdarma pro osobní použití, důkaz, že publikum pro lokální data existuje | [ceník](https://obsidian.md/pricing) |
-| Amie | 0 USD (25 kreditů), 10 (6 ročně), 25 (20), 30 (21) USD | iOS ano, Android ne | Nejblíž Etalonu vizuálním nárokem a hlasovým vstupem, ale řeší kalendář a úkoly, ne peníze | [přehled cen](https://ellieplanner.com/productivity-copilot/amie-app-pricing), [výrobce](https://amie.so/pricing) |
+| Amie | 0 USD (25 kreditů), 10 (6 ročně), 25 (20), 30 (21) USD | iOS ano, Android ne | Nejblíž k QuantX vizuálním nárokem a hlasovým vstupem, ale řeší kalendář a úkoly, ne peníze | [přehled cen](https://ellieplanner.com/productivity-copilot/amie-app-pricing), [výrobce](https://amie.so/pricing) |
 | Notion šablony pro freelancery | 0 až 19 USD jednorázově | tabulka | Nejlevnější existující náhrada. Bez stopek, bez notifikací, bez hlasu | [Notion](https://www.notion.com/templates/category/freelance), [Gumroad](https://easymarket1.gumroad.com/l/freelancertracker) |
 
 ### Čeho se nedotýká nikdo
@@ -187,7 +187,7 @@ Mac, iPhone, iPad i Apple Watch včetně widgetů a komplikací.
 | --- | --- | --- |
 | České fakturační nástroje, které měří čas | 0 z 5 | ověřeno |
 | Zahraniční nástroje, které hlídají český limit pro plátcovství DPH | 0 | ověřeno |
-| Nástroje, které mají zároveň všech pět vlastností Etalonu | 0 z asi 24 prověřených | ověřeno |
+| Nástroje, které mají zároveň všech pět vlastností QuantX | 0 z asi 24 prověřených | ověřeno |
 
 Těch pět vlastností: nativní iOS, offline s daty na zařízení, hlasový zápis jako
 hlavní vstup, jeden uživatel bez registrace, český daňový kontext.
@@ -210,12 +210,12 @@ pravděpodobné) a to je číslo, které se nepodařilo potvrdit. Prázdné mís
 trhu není důkaz poptávky, může to znamenat, že se do něj nikomu nevyplatí jít.
 Nejbližší konkurenti jsou navíc blízko: HeyGopher umí zakázky, čas, peníze
 i hlas za 9 USD měsíčně ([ceník](https://heygopher.ai/pricing), ověřeno), Moxie
-skoro celý rozsah Etalonu za 12 USD ([ceník](https://www.withmoxie.com/pricing),
+skoro celý rozsah QuantX za 12 USD ([ceník](https://www.withmoxie.com/pricing),
 ověřeno) a Wumo dělá skoro totéž česky, jen jako PWA ([web](https://wumo.app/)).
 
 ### Ekonomika stavby nevychází
 
-Náhrada Etalonu sestavená z dnešních nástrojů:
+Náhrada QuantX sestavená z dnešních nástrojů:
 
 | Položka | Cena | Zdroj |
 | --- | --- | --- |
@@ -224,7 +224,7 @@ Náhrada Etalonu sestavená z dnešních nástrojů:
 | Obsidian pro osobní použití | 0 Kč | [ceník](https://obsidian.md/pricing) |
 | **Celkem** | **151 Kč měsíčně, tedy 1 812 Kč ročně** | vlastní výpočet |
 
-Etalon fakturaci vědomě nenahrazuje (zásada 5 v `01-koncept.md`), takže Fakturoid
+QuantX fakturaci vědomě nenahrazuje (zásada 5 v `01-koncept.md`), takže Fakturoid
 poběží dál a reálná úspora předplatného je 0 až 250 Kč měsíčně (odhad).
 
 Proti tomu stojí oportunitní náklad stavby. Při 80 hodinách práce (odhad, v žádném
@@ -241,7 +241,7 @@ odpovídá zhruba 53 letům Fakturoidu Na lehko.
 
 ---
 
-## 4. Co z toho plyne pro Etalon
+## 4. Co z toho plyne pro QuantX
 
 Rozdělení funkcí podle toho, jestli mají oporu v datech, nebo jsou to Davidova
 osobní rozhodnutí. Osobní rozhodnutí není špatně, u nástroje pro jednoho člověka
@@ -256,7 +256,7 @@ neobhajovala trhem.
 | Podklad k faktuře místo faktury | silná | Fakturoid stojí 151 Kč měsíčně a má statisíce faktur měsíčně, konkurovat mu nedává smysl |
 | Sazby a limity v konfiguraci, ne v kódu | silná | Zálohy v roce 2026 skočily nahoru a od 1. 7. 2026 zase dolů |
 | Počítadlo limitu DPH | střední | Žádný zahraniční nástroj to nemá, ale přes 2 miliony se reálně dostane 9,12 % freelancerů. Pro Davida je při sazbě 1 200 Kč za hodinu dosažitelné |
-| Kartotéka a Sazebník | střední | Hledání klientů je pátá největší bolest, 42,12 %. Etalon ale leady neshání, jen je eviduje |
+| Kartotéka a Sazebník | střední | Hledání klientů je pátá největší bolest, 42,12 %. QuantX ale leady neshání, jen je eviduje |
 | Hlasový zápis jako hlavní vstup | slabá | Dělá to HeyGopher a Amie, takže to není bláznivé. Data o poptávce ale nejsou, opora je Davidova bolest č. 3 z konceptu |
 | Nativní iOS, offline, data na zařízení | slabá | Wumo ukazuje, že PWA stačí. Obsidian ukazuje, že publikum pro lokální data existuje, čísla ale nemáme |
 | Monitor | žádná | Průzkum tuhle kategorii vůbec neprověřoval |

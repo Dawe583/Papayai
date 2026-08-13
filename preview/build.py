@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Složí dva výstupy ze sdíleného etalon.css a fragmentů v preview/screens/.
 
-  /index.html         Etalon jako web appka, průchozí, na celý displej
+  /index.html         QuantX jako web appka, průchozí, na celý displej
   /nahled/index.html  galerie všech obrazovek v rámečcích telefonu
 
 Obojí je jeden soubor, který funguje i po otevření z disku, bez serveru.
@@ -17,6 +17,15 @@ PREVIEW = ROOT / "preview"
 SCREENS = PREVIEW / "screens"
 
 SESTAVENI = "100"
+
+# Jméno appky tak, jak ho vidí člověk. Jediné místo v sestavení, odkud se
+# bere: v title, v jméně na ploše telefonu, v načítací obrazovce i v hlavičce
+# galerie. Soubor etalon.css, jmenná oblast window.Etalon, klíč úložiště
+# 'etalon-data' a jméno databáze 'etalon' se tím NEMĚNÍ, jsou to
+# identifikátory a jejich přejmenování by osiřelo lidem data. Proč to tak
+# je, stojí v docs/11-pojmenovani.md, oddíl Proč se jméno appky mění jen
+# na displeji.
+JMENO = "QuantX"
 
 # Jména vymyšlených klientů, která v repozitáři bývala. Seznam tu zůstává
 # jako zákaz, ne jako očekávání: dřív se hlídalo, že v appce nejsou a
@@ -399,7 +408,7 @@ START = """<div class="start probouzeni" id="start" aria-hidden="true">
     <i class="face"><i class="logo znak"></i></i>
   </div>
   <div class="ryty">
-    <span class="jm">Etalon</span>
+    <span class="jm">""" + JMENO + """</span>
     <i class="rule"></i>
   </div>
 </div>"""
@@ -445,14 +454,14 @@ def sestav_appku(css: str) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Etalon</title>
+<title>%s</title>
 <meta name="description" content="Osobní přístroj pro sólo práci. Zakázky, čas, peníze a zápisky na jednom místě.">
 <meta name="theme-color" content="#ececec">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Etalon">
+<meta name="apple-mobile-web-app-title" content="%s">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/icon-180.png">
@@ -475,12 +484,16 @@ def sestav_appku(css: str) -> str:
 <script>
 window.Etalon = window.Etalon || {};
 window.Etalon.sestaveni = "%s";
+// Jméno na displeji. Jmenná oblast zůstává window.Etalon, protože je to
+// identifikátor, na kterém stojí všechny soubory. Kdo píše text pro
+// člověka, ať sáhne sem, ne aby si jméno psal do řetězce znovu.
+window.Etalon.jmeno = "%s";
 %s
 </script>
 </body>
 </html>
-""" % (css, cti("pohyb.css"), cti("app.css"), "\n".join(styly),
-       DEFS, "\n\n".join(pohledy), PLOCHA, ZAMEK, START, SESTAVENI, skripty)
+""" % (JMENO, JMENO, css, cti("pohyb.css"), cti("app.css"), "\n".join(styly),
+       DEFS, "\n\n".join(pohledy), PLOCHA, ZAMEK, START, SESTAVENI, JMENO, skripty)
 
 
 # ============================================================
@@ -678,7 +691,7 @@ def sestav_galerii(css: str) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Etalon, vizuální náhled</title>
+<title>%s, vizuální náhled</title>
 <meta name="robots" content="noindex">
 <style>
 /* Složeno skriptem preview/build.py. Needituj tenhle soubor, uprav zdroje. */
@@ -692,7 +705,7 @@ def sestav_galerii(css: str) -> str:
 <div class="wrap">
   <header class="head">
     <i class="mark"></i>
-    <h1>Etalon</h1>
+    <h1>%s</h1>
     <p>Osobní přístroj pro sólo práci. Skeuomorfismus v čisté černobílé,
        jedno světlo vlevo nahoře, hloubka jen z materiálu a stínu.</p>
     <br><a class="odkaz" href="/">Otevřít průchozí appku</a>
@@ -731,9 +744,9 @@ def sestav_galerii(css: str) -> str:
 </script>
 </body>
 </html>
-""" % (css, (PREVIEW / "pohyb.css").read_text(encoding="utf-8")
+""" % (JMENO, css, (PREVIEW / "pohyb.css").read_text(encoding="utf-8")
        if (PREVIEW / "pohyb.css").exists() else "",
-       GALERIE_CSS, DEFS, "\n\n".join(kusy), POZNAMKY)
+       GALERIE_CSS, DEFS, JMENO, "\n\n".join(kusy), POZNAMKY)
 
 
 # ============================================================

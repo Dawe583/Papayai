@@ -137,7 +137,7 @@ a vyfakturovat. Chybí minimálně:
 Appka bude mít cenu jen tehdy, když do ní data tečou sama nebo skoro sama.
 Bez toho ji po měsíci přestanu otevírat.
 
-- **Import z fakturačního nástroje.** Fakturoid má API. Když z něj Etalon
+- **Import z fakturačního nástroje.** Fakturoid má API. Když z něj QuantX
   natáhne faktury a platby, Kasa se plní sama a nemusím nic přepisovat.
 - **Kalendář.** Hovory a schůzky se mají objevit v dnešku samy.
 - **Sdílení z jiných appek.** Odkaz, PDF, e-mail padne do hromádky.
@@ -192,7 +192,7 @@ zkouškou, další nezačíná.
 **Etapa 1: web appka, která opravdu měří čas.**
 Datová vrstva v IndexedDB, funkční stopky, seznam a detail zakázky, ruční zápis
 hodin, výkaz, export dat do JSON. Nic víc.
-*Zkouška: čtrnáct dní měřím veškerou práci jen v Etalonu.*
+*Zkouška: čtrnáct dní měřím veškerou práci jen v QuantX.*
 
 **Etapa 2: peníze.**
 Platby, splatnosti, výpočet Kasy z dat, limit DPH, podklad k faktuře,
@@ -285,7 +285,7 @@ mění tenhle plán:
 3. **Freelanceři jako hlavní bolest neuvádějí papírování, ale výkyvy příjmů.**
    Kdyby se z toho jednou dělal produkt, těžiště nepatří k fakturaci, ale
    k předvídatelnosti peněz, tedy k předpovědi a k tomu, co je nasmlouvané.
-   V Etalonu to dnes je jeden řádek na Kase. Je to ten nejpodceněnější kus
+   V QuantX to dnes je jeden řádek na Kase. Je to ten nejpodceněnější kus
    celého návrhu.
 
 Jedna věcná oprava, kterou průzkum vynutil hned: limit pro plátcovství DPH je
