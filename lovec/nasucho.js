@@ -1218,7 +1218,82 @@ async function main() {
   }
 
   // ============================================================
-  // 8. Zásada zadavatele platí i na kód a na vzorky.
+  // 8. Překlad jmen modelů. Kontrola, která v běhu Actions stojí úplně
+  //    vepředu, protože běh přes cizího poskytovatele bez mapy spadne
+  //    na neznámém modelu, a to až v posudku, tedy po sběru. Zkouší se
+  //    tady proto, že je to jediné místo, kde se dá projet nastavení,
+  //    které naostro nastat nemá.
+  // ============================================================
+  console.log('\nPřeklad jmen modelů');
+  const mapa = require('./mapa');
+
+  const puvodniProstredi = {
+    PRIME_PROVIDER: process.env.PRIME_PROVIDER,
+    PRIME_MODEL_MAPA: process.env.PRIME_MODEL_MAPA,
+  };
+
+  /** Kolik potíží vyjde na daném nastavení. Prostředí se vrací zpátky,
+      protože zbytek běhu nasucho na něm stojí. */
+  function naNastaveni(kdo, text) {
+    if (kdo === undefined) delete process.env.PRIME_PROVIDER;
+    else process.env.PRIME_PROVIDER = kdo;
+    if (text === undefined) delete process.env.PRIME_MODEL_MAPA;
+    else process.env.PRIME_MODEL_MAPA = text;
+    try {
+      return mapa.potize(mapa.stav());
+    } finally {
+      for (const [k, v] of Object.entries(puvodniProstredi)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
+  }
+
+  const PLNA = 'claude-haiku-4-5-20251001=google/gemini-2.5-flash-lite,' +
+    'claude-opus-5=openai/gpt-5.2';
+
+  overit('Lovec si říká o dva různé modely',
+    mapa.zadanaJmena().length === 2, mapa.zadanaJmena().join(', '));
+
+  overit('u Anthropicu se nepřekládá a nic to nevadí',
+    naNastaveni('anthropic', undefined).length === 0);
+
+  overit('OpenRouter bez mapy neprojde',
+    naNastaveni('openrouter', undefined).length > 0);
+
+  overit('OpenRouter s mapou na půl modelů neprojde',
+    naNastaveni('openrouter', 'claude-opus-5=openai/gpt-5.2').length > 0);
+
+  overit('jméno bez lomítka neprojde', naNastaveni('openrouter',
+    'claude-haiku-4-5-20251001=gemini-2.5-flash-lite,claude-opus-5=openai/gpt-5.2')
+    .length > 0);
+
+  overit('plná mapa projde', naNastaveni('openrouter', PLNA).length === 0);
+
+  // Cizí poskytovatel má vlastní jmenné zvyklosti, tak se u něj lomítko
+  // nevyžaduje. Chybějící překlad ale ano: jméno z ceníku Anthropicu
+  // nezná ani jeden z nich.
+  overit('u jiného poskytovatele se hlídá jen překlad, ne lomítko',
+    naNastaveni('openai', 'claude-haiku-4-5-20251001=gpt-5-nano,claude-opus-5=gpt-5.2')
+      .length === 0 &&
+    naNastaveni('openai', undefined).length > 0);
+
+  // Levá strana s překlepem je ta nejzákeřnější možnost: mapa vypadá
+  // vyplněně, model se ale nepřeloží. Musí se to poznat i tehdy, když
+  // je zbytek mapy v pořádku, tedy když běh jinak projde.
+  overit('překlep na levé straně se vypíše, i když běh projde',
+    naNastaveni('openrouter', 'claude-haiku-4-5=x/y,' + PLNA).length === 0 &&
+    mapa.nepouzite({ mapa: { 'claude-haiku-4-5': 'x/y' } }).length === 1);
+
+  overit('vzor k vložení nese obě jména', mapa.vzorHodnoty().split(',').length === 2 &&
+    mapa.vzorHodnoty().indexOf('claude-opus-5=') >= 0, mapa.vzorHodnoty());
+
+  overit('prostředí zůstalo, jak bylo',
+    process.env.PRIME_PROVIDER === puvodniProstredi.PRIME_PROVIDER &&
+    process.env.PRIME_MODEL_MAPA === puvodniProstredi.PRIME_MODEL_MAPA);
+
+  // ============================================================
+  // 9. Zásada zadavatele platí i na kód a na vzorky.
   // ============================================================
   console.log('\nPsaní');
   const spomlckou = souboryLovce().filter((s) => POMLCKY.test(fs.readFileSync(s, 'utf8')));

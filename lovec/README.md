@@ -205,30 +205,29 @@ a otisk dumpu v `lovec/data/zdroje-stav.json`:
 je každý běh čistý stroj, takže aby paměť přežila, musí ji držet keš, viz
 níž.
 
-### Co ještě chybí ve workflow
+### Jak je workflow poskládané
 
-`.github/workflows/lovec.yml` je z etapy s jedním zdrojem a jedním ručním
-voláním API. Než se to pustí naostro, patří do něj pět věcí:
+`.github/workflows/lovec.yml` má šest prací a pořadí není náhoda:
 
-1. **Instalace Prime Agenta** v každé práci, která mluví s modelem, tedy
-   `posud`, `brief` a `pisar`. Runner ho v obrazu nemá a bez něj skončí krok
-   hláškou, že binárka není v PATH. Jeden krok navíc, `npm install -g
-   prime-agent`, a je to.
-2. **Vlastní práce `brief`** mezi `posud` a `pisar`, s `contents: read`, se
-   stažením artefaktu s návrhem a **bez** artefaktu se surovými daty. Přesně
-   jako `pisar`. Kdo ji přilepí k posudku, ruší tím oddělení kroku
-   s nástroji od kroku, který má u sebe surová data.
-3. **Tajemství `SERPER_API_KEY`** do práce `brief`. Bez něj briefing napíše
-   jednu větu do logu a řetěz jde dál, takže to není překážka spuštění.
-4. **Keš na `lovec/data/zdroje-stav.json`** v práci `sber` (`actions/cache`,
-   klíč třeba `lovec-stav`). Bez ní si Lovec nemá kde pamatovat, co už četl,
-   a stahuje 541 MB každý týden místo dvakrát za měsíc.
-5. **Vyšší `timeout-minutes` u práce `sber`.** Deset minut stačilo na jedno
-   API, ne na 541 MB z ČSÚ a 125 MB z registru smluv. Třicet je bezpečné.
+| Práce | Co dělá | Proč je zvlášť |
+| --- | --- | --- |
+| `volba` | vybere poskytovatele modelu a ověří překlad jmen | trvá vteřiny a bez klíče nebo bez mapy zastaví běh dřív, než se stáhne půl gigabajtu |
+| `sber` | přečte čtyři zdroje | jako jediná drží `HLIDAC_TOKEN` a surová data |
+| `posud` | protřídí a posoudí | má klíč k modelu, ale nemá zapnuté nástroje |
+| `brief` | dohledá veřejná fakta | **jediná** práce s nástroji, a proto bez surových dat |
+| `pisar` | napíše návrhy oslovení | čte návrh, ne surová data |
+| `zapis` | zapíše `nalezy.json` | jediná se zápisem do repozitáře, a nevidí nic cizího |
 
-Práce s modelem si zaslouží i vyšší strop času než dvacet minut. Briefing má
-na jeden nález čtyři minuty, protože hledání je několik kol s nástroji,
-a k tomu můžou přijít opravné pokusy na tvar odpovědi.
+Prime Agenta si instaluje každá ze tří prací s modelem sama, z připnuté
+verze s ověřeným otiskem. Paměť zdrojů drží `actions/cache` v `sber`,
+takže se registr ekonomických subjektů netahá každý týden celý.
+
+Jedna věc je změřená jako těsná a zatím se nechává být. **Briefing má
+`timeout-minutes: 20` a na jeden nález potřebuje kolem čtyř minut**,
+protože hledání je několik kol s nástroji a k tomu můžou přijít opravné
+pokusy na tvar odpovědi. Při pěti nálezech je to na hraně. Ověří se to
+prvním ostrým během, ne odhadem: až bude vidět skutečný čas, strop se
+zvedne podle něj.
 
 Do té doby se dá běh omezit proměnnou `LOVEC_ZDROJE`, třeba
 `LOVEC_ZDROJE=rss`. Povinný zdroj z výběru vypadnout nemůže.
@@ -238,26 +237,35 @@ Do té doby se dá běh omezit proměnnou `LOVEC_ZDROJE`, třeba
 1. **Token k Hlídači státu.** Registrace na
    [hlidacstatu.cz](https://www.hlidacstatu.cz), token je zdarma. Přihlášený
    uživatel ho najde ve svém profilu. Ostatní tři zdroje token nepotřebují.
-2. **Klíč k modelu.** [console.anthropic.com](https://console.anthropic.com),
-   API keys. Prime Agent čte tu samou proměnnou, jakou četlo staré volání
-   API, takže na téhle straně se přechodem nic nemění.
+2. **Klíč k modelu.** Doporučená cesta je
+   [openrouter.ai](https://openrouter.ai), jeden účet k modelům od desítek
+   výrobců a platí se z předplaceného kreditu. Druhá možnost je
+   [console.anthropic.com](https://console.anthropic.com), API keys.
+   Stačí jeden z těch dvou a když jsou nastavené oba, použije se OpenRouter.
 3. **Klíč k hledání.** Zdarma na [serper.dev](https://serper.dev). Potřebuje
    ho jen briefing. Bez něj běží všechno ostatní dál.
-4. **Uložit všechny tři jako tajné klíče repozitáře.** Settings, Secrets and
-   variables, Actions, New repository secret:
+4. **Uložit klíče jako tajemství repozitáře.** Settings, Secrets and
+   variables, Actions, záložka Secrets, New repository secret:
    - `HLIDAC_TOKEN`
-   - `ANTHROPIC_API_KEY`
+   - `OPENROUTER_API_KEY`, nebo `ANTHROPIC_API_KEY`
    - `SERPER_API_KEY`
 
    Do souborů v repozitáři nepatří ani jeden, a to ani do soukromého.
-5. **Prime Agent v runneru.** Workflow ho musí nainstalovat, viz "Co ještě
-   chybí ve workflow". Na svém stroji stačí `npm install -g prime-agent`
-   a pak buď `ANTHROPIC_API_KEY` v prostředí, nebo `prime-agent` a v něm
-   `/login`. Přes `/login` se dá přihlásit i předplatným Claude Pro a Max,
-   pozor ale na účtování, viz `docs/13-prime-agent.md`.
-6. **Zapnout workflow.** Soubor `.github/workflows/lovec.yml` běží sám každé
+5. **Uložit překlad jmen modelů, jen na OpenRouteru.** Ta samá stránka,
+   ale záložka **Variables**, ne Secrets. Jméno `PRIME_MODEL_MAPA`, tvar
+   `puvodni=novy,dalsi=novy2`. Není to nepovinná ozdoba: Lovec si říká
+   o modely jmény z ceníku Anthropicu a OpenRouter je bez předpony odmítne.
+   Které modely vybrat a kolik stojí, je v `docs/13-prime-agent.md`.
+   Ověřit se to dá bez sítě a bez klíče:
+   `PRIME_PROVIDER=openrouter node lovec/mapa.js`.
+6. **Prime Agent.** V Actions se instaluje sám, z připnuté verze
+   s ověřeným otiskem. Na svém stroji stačí `npm install -g prime-agent`
+   a pak buď klíč v prostředí, nebo `prime-agent` a v něm `/login`. Přes
+   `/login` se dá přihlásit i předplatným Claude Pro a Max, pozor ale na
+   účtování, viz `docs/13-prime-agent.md`.
+7. **Zapnout workflow.** Soubor `.github/workflows/lovec.yml` běží sám každé
    pondělí ráno. Ručně jde spustit v Actions, Lovec, Run workflow.
-7. **Zkontrolovat první ostrý běh.** Co hledat, je v oddílu "Po prvním
+8. **Zkontrolovat první ostrý běh.** Co hledat, je v oddílu "Po prvním
    ostrém běhu" níž.
 
 Bez tajných klíčů se nic nestane, jen sběr skončí hláškou, že chybí token,
@@ -579,8 +587,8 @@ dokumentace, ne podle živé odpovědi, takže se tvar může lišit.
 
 **Actions**
 
-- **Čas práce `sber`.** S 541 MB a 125 MB se deset minut nemusí stihnout,
-  viz "Co ještě chybí ve workflow".
+- **Čas práce `sber`.** Strop je 25 minut, do kterých se má vejít 541 MB
+  z ČSÚ a 125 MB z registru smluv. Naostro to změřené není.
 - **Čas prací s modelem.** Briefing má na jeden nález čtyři minuty a k tomu
   můžou přijít opravné pokusy. Dvacet minut na práci je při pěti nálezech
   málo.

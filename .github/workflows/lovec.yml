@@ -60,8 +60,10 @@ jobs:
     name: Který poskytovatel modelu
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # Tahle práce nepotřebuje ani checkout. Jen se podívá do prostředí.
-    permissions: {}
+    # Čtení stačí na checkout skriptů. Zápis tahle práce mít nesmí, a klíč
+    # k modelu se sem taky nedostane: ptá se jen na to, jestli existuje.
+    permissions:
+      contents: read
     outputs:
       poskytovatel: ${{ steps.vyber.outputs.poskytovatel }}
     steps:
@@ -85,6 +87,26 @@ jobs:
             echo '::error title=Lovec nemá klíč k modelu::Nastav v repozitáři jedno ze dvou tajemství, OPENROUTER_API_KEY, nebo ANTHROPIC_API_KEY. Settings, Secrets and variables, Actions. Když jsou nastavená obě, použije se OpenRouter. Podrobnosti jsou v docs/13-prime-agent.md.'
             exit 1
           fi
+
+      # Druhá půlka té samé otázky. Klíč sám nestačí: Lovec si říká o modely
+      # jmény z ceníku Anthropicu a jinému poskytovateli se musí přeložit,
+      # jinak běh spadne na neznámém modelu. Bez téhle kontroly by spadl až
+      # v posudku, tedy po sběru, tedy po dvaceti pěti minutách stahování
+      # registru ekonomických subjektů. Kontrola nesahá na síť ani na klíč,
+      # jen porovná PRIME_MODEL_MAPA s tím, o co si moduly Lovce říkají.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Umí se jména modelů přeložit zvolenému poskytovateli
+        env:
+          PRIME_PROVIDER: ${{ steps.vyber.outputs.poskytovatel }}
+          PRIME_MODEL_MAPA: ${{ vars.PRIME_MODEL_MAPA }}
+        run: node lovec/mapa.js
 
   sber:
     name: Sběr ze čtyř otevřených zdrojů

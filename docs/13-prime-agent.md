@@ -159,10 +159,19 @@ plnohodnotnou cestu vedle Anthropicu.
 
 ### Jak se zapne
 
-**V CI.** Nastav v repozitáři tajemství `OPENROUTER_API_KEY` (Settings,
-Secrets and variables, Actions). Nic dalšího není potřeba. První práce
-běhu, `volba`, se podívá, které tajemství existuje, a zbytku běhu pošle
-`PRIME_PROVIDER`:
+**V CI.** Jsou potřeba dvě věci, tajemství a nastavení, a obojí je
+v Settings, Secrets and variables, Actions:
+
+1. tajemství `OPENROUTER_API_KEY` (záložka Secrets),
+2. proměnná `PRIME_MODEL_MAPA` (záložka Variables), viz oddíl níž.
+
+Ta druhá není nepovinná, i když to tak v tomhle dokumentu dřív stálo.
+Bez ní si Lovec řekne o `claude-opus-5`, což je jméno z ceníku Anthropicu,
+a OpenRouter ho odmítne. Hlídá to `lovec/mapa.js`, viz "Kontrola, která
+tomu předchází".
+
+První práce běhu, `volba`, se podívá, které tajemství existuje, a zbytku
+běhu pošle `PRIME_PROVIDER`:
 
 - je `OPENROUTER_API_KEY`: jede se přes OpenRouter,
 - není, ale je `ANTHROPIC_API_KEY`: jede se přes Anthropic,
@@ -208,6 +217,44 @@ export PRIME_MODEL_MAPA='claude-haiku-4-5-20251001=google/gemini-2.5-flash-lite,
 Levá strana je jméno, které si řekne kód Lovce. Ta dvě jsou celkem
 (`MODEL_TRIDENI` a `MODEL_POSUDEK` v `posud.js`, briefing i Pisař používají
 to druhé). Pravá strana je, co se pošle OpenRouteru.
+
+### Kontrola, která tomu předchází
+
+Chybějící mapa je nepříjemná tím, kdy se projeví. Klíč je nastavený, běh
+se rozjede, sběr stáhne registr ekonomických subjektů, a teprve pak se
+posudek zeptá na `claude-opus-5` a dostane odpověď, že takový model není.
+Dvacet pět minut práce do koše kvůli jednomu chybějícímu řádku
+v nastavení.
+
+Proto stojí `lovec/mapa.js` v první práci běhu, hned vedle volby
+poskytovatele. Nesahá na síť ani na klíč, jen se zeptá modulů Lovce, o jaké
+modely si říkají, a porovná to s mapou. Trvá to vteřinu:
+
+```bash
+PRIME_PROVIDER=openrouter node lovec/mapa.js
+```
+
+Vypíše tabulku role, zadané jméno a jméno, které doopravdy odejde, a to
+i tehdy, když je všechno v pořádku. Za model se platí a v logu má být
+vidět, za který.
+
+Neprojde trojí nastavení:
+
+| Co je špatně | Jak se to pozná |
+| --- | --- |
+| mapa chybí celá | `PRIME_MODEL_MAPA nepřekládá claude-haiku-4-5-20251001 ani claude-opus-5` |
+| mapa chybí u jednoho modelu | totéž, jmenovitě u toho jednoho |
+| pravá strana je bez lomítka | `OpenRouter chce jméno ve tvaru vyrobce/model` |
+
+Zvlášť stojí za zmínku čtvrtý případ, protože běh nepoloží: **překlep na
+levé straně**. Mapa vypadá vyplněně, jenže `claude-haiku-4-5=...` je jiné
+jméno než `claude-haiku-4-5-20251001`, takže se model nepřeloží. Kontrola
+takovou položku vypíše jako "o ten model si ale nikdo neřekne", a když
+je zbytek mapy v pořádku, běh pustí dál.
+
+U Anthropicu se nekontroluje nic, protože se nepřekládá. U jiného
+poskytovatele než OpenRouteru se hlídá jen to, že se překlad provedl:
+lomítko je zvyklost OpenRouteru, ne pravidlo všech.
 
 ### Doporučené modely
 

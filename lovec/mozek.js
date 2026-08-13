@@ -714,7 +714,11 @@ async function volej(p) {
    přímo na ANTHROPIC_API_KEY, běh na OpenRouteru jim spadne nebo se
    přeskočí, i když klíč po ruce je. Viz docs/13-prime-agent.md, oddíl
    "Co ještě zbývá". */
+/* mapaModelu() je ven kvůli mapa.js, který se ptá, jestli je model v mapě,
+   ne na co se přeloží. Rozdíl je vidět na zápisu claude-opus-5=claude-opus-5:
+   přeložený a nepřeložený model z něj vypadnou stejně, ale první je vědomé
+   rozhodnutí a druhý je zapomenuté nastavení. */
 module.exports = {
   volej, vyjmiJson, precti, sestavArgumenty,
-  poskytovatel, maKlic, radaKeKlici, prelozModel,
+  poskytovatel, maKlic, radaKeKlici, prelozModel, mapaModelu,
 };
