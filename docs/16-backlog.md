@@ -132,6 +132,16 @@ Konkrétně, ať to není mlha:
 - na PC plynulé rolování knihovnou Lenis; licence MIT dovoluje přibalit
   ji do repozitáře jako zdroj, žádné CDN a žádná závislost na síti
 
+**Připravené podklady, ať se práce neopakuje:**
+- Lenis 1.3.26 už je přibalený v `preview/lenis/` i s licencí, otisk
+  ověřený proti registru npm, viz `preview/lenis/README.md`; zbývá
+  zapojit do sestavení pro PC rozvržení
+- kandidáti na písmo, všichni s kompletní češtinou a licencí OFL
+  z repozitáře google/fonts (cesta `ofl/<rodina>`): Space Grotesk
+  (proměnná osa vah, 137 kB), Exo 2 (proměnná osa, 304 kB), Chakra
+  Petch (statické řezy, 78 kB na řez); Orbitron je VYŘAZENÝ, chybí mu
+  ěčřůďťň, česky s ním psát nejde
+
 Z původní doktríny `03-design.md` dál platí: hmota, dojezdy, nic přes
 0,45 s, nejvýš jeden vystouplý předmět a rozpočet vystouplých ploch do
 18 procent.
