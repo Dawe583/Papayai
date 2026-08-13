@@ -6,27 +6,27 @@
   "repa": [
     {
       "repo": "Dawe583/dsakapp",
-      "stav": "bezStatistiky",
-      "commitu": 84,
-      "pridano": 0,
-      "ubrano": 0,
+      "stav": "ok",
+      "commitu": 92,
+      "pridano": 103090,
+      "ubrano": 19406,
       "pr": 0,
       "prSloucenych": 1,
       "prZavrenych": 0,
       "revizi": 0,
       "issues": 0,
       "issuesZavrenych": 0,
-      "lidi": 2,
+      "lidi": 3,
       "kdy": "2026-08-13"
     }
   ],
   "lide": [
     {
       "gh": "claude",
-      "commitu": 55,
+      "commitu": 57,
       "dnuPrace": 8,
-      "pridano": 0,
-      "ubrano": 0,
+      "pridano": 102013,
+      "ubrano": 18982,
       "souboru": 0,
       "pr": 0,
       "prSloucenych": 0,
@@ -63,33 +63,33 @@
           "od": "2026-08-02",
           "commitu": 27,
           "dnu": 3,
-          "pridano": 0,
-          "ubrano": 0
+          "pridano": 50549,
+          "ubrano": 12272
         },
         {
           "od": "2026-08-09",
-          "commitu": 28,
+          "commitu": 30,
           "dnu": 5,
-          "pridano": 0,
-          "ubrano": 0
+          "pridano": 51464,
+          "ubrano": 6710
         }
       ],
       "repa": [
         {
           "repo": "Dawe583/dsakapp",
-          "commitu": 55,
-          "pridano": 0,
-          "ubrano": 0,
+          "commitu": 57,
+          "pridano": 102013,
+          "ubrano": 18982,
           "kdy": "2026-08-13"
         }
       ]
     },
     {
       "gh": "tym",
-      "commitu": 29,
+      "commitu": 30,
       "dnuPrace": 2,
-      "pridano": 0,
-      "ubrano": 0,
+      "pridano": 562,
+      "ubrano": 302,
       "souboru": 0,
       "pr": 0,
       "prSloucenych": 0,
@@ -131,28 +131,28 @@
         },
         {
           "od": "2026-08-09",
-          "commitu": 29,
+          "commitu": 30,
           "dnu": 2,
-          "pridano": 0,
-          "ubrano": 0
+          "pridano": 562,
+          "ubrano": 302
         }
       ],
       "repa": [
         {
           "repo": "Dawe583/dsakapp",
-          "commitu": 29,
-          "pridano": 0,
-          "ubrano": 0,
+          "commitu": 30,
+          "pridano": 562,
+          "ubrano": 302,
           "kdy": "2026-08-13"
         }
       ]
     },
     {
       "gh": "Dawe583",
-      "commitu": 0,
-      "dnuPrace": 0,
-      "pridano": 0,
-      "ubrano": 0,
+      "commitu": 5,
+      "dnuPrace": 1,
+      "pridano": 515,
+      "ubrano": 122,
       "souboru": 49,
       "pr": 0,
       "prSloucenych": 1,
@@ -160,9 +160,9 @@
       "revizi": 0,
       "issues": 0,
       "issuesZavrenych": 0,
-      "vetev": "",
-      "repo": "",
-      "kdy": "",
+      "vetev": "main",
+      "repo": "Dawe583/dsakapp",
+      "kdy": "2026-08-13",
       "tydny": [
         {
           "od": "2026-07-12",
@@ -194,13 +194,21 @@
         },
         {
           "od": "2026-08-09",
-          "commitu": 0,
-          "dnu": 0,
-          "pridano": 0,
-          "ubrano": 0
+          "commitu": 5,
+          "dnu": 1,
+          "pridano": 515,
+          "ubrano": 122
         }
       ],
-      "repa": []
+      "repa": [
+        {
+          "repo": "Dawe583/dsakapp",
+          "commitu": 5,
+          "pridano": 515,
+          "ubrano": 122,
+          "kdy": "2026-08-13"
+        }
+      ]
     }
   ],
   "tydny": [
@@ -228,16 +236,16 @@
     {
       "od": "2026-08-02",
       "commitu": 27,
-      "pridano": 0,
-      "ubrano": 0,
+      "pridano": 50549,
+      "ubrano": 12272,
       "lidi": 1
     },
     {
       "od": "2026-08-09",
-      "commitu": 57,
-      "pridano": 0,
-      "ubrano": 0,
-      "lidi": 2
+      "commitu": 65,
+      "pridano": 52541,
+      "ubrano": 7134,
+      "lidi": 3
     }
   ],
   "pr": [],
