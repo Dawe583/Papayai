@@ -5400,10 +5400,10 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <span class="lbl" data-p="mesic"></span>
         <div class="hstack">
           <div class="flaps" data-p="hotovo">
-            <i class="flap">6</i>
-            <i class="flap">9</i>
+            <i class="flap">5</i>
+            <i class="flap">0</i>
             <i class="flap gap"></i>
-            <i class="flap">4</i>
+            <i class="flap">0</i>
             <i class="flap">0</i>
             <i class="flap">0</i>
           </div>
@@ -5448,7 +5448,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         </div>
         <div class="gauge pasek mt1" role="img"
              aria-label="Obrat proti limitu pro plátcovství DPH">
-          <i class="hladina" data-p="dphHladina" style="width:27.93%"></i>
+          <i class="hladina" data-p="dphHladina" style="width:19.71%"></i>
           <i class="rys mez" data-p="dphMez" title="2 000 000 Kč, plátcem od dalšího roku"
              style="transform:translateX(-21.15%)"></i>
           <i class="rys" title="2 536 500 Kč, plátcem hned"></i>
@@ -5562,7 +5562,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
       <div class="list tight predpoved" data-p="predpoved">
         <div class="row">
           <span class="k">Srpen</span>
-          <span class="v">43 000<i class="vaz">+ 12 800 vážené</i></span>
+          <span class="v">30 000<i class="vaz">+ 10 000 vážené</i></span>
         </div>
         <div class="row">
           <span class="k">Září</span>
@@ -5621,7 +5621,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
         <div class="head-line mt3">
           <div class="title sm" data-p="klient"></div>
-          <span class="num tab"><span data-p="castka">43 000</span> Kč</span>
+          <span class="num tab"><span data-p="castka">30 000</span> Kč</span>
         </div>
 
         <span class="lbl mt2" data-p="pod"></span>
@@ -6055,7 +6055,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div data-p="nalezeno">
 
-        <div class="hero mt1"><span data-p="ztrata">41 200</span><span class="unit">Kč ročně</span></div>
+        <div class="hero mt1"><span data-p="ztrata">40 000</span><span class="unit">Kč ročně</span></div>
         <!-- Věta se musí vejít na jeden řádek. Na dva se seznam posune
              o půl řádku dolů a poslední nález si sedne na lištu, tedy
              přesně to, co měří preview/check.js jako místo nad lištou. -->
@@ -6145,10 +6145,10 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
                  a úhly jdou po zlatém úhlu, aby se dvě tečky nesešly. -->
             <g data-p="tecky">
               <circle class="tecka prijata" cx="80.3" cy="45.1" r="5">
-                <title>Automatizace agendy, město Plzeň</title>
+                <title>Automatizace agendy, zadavatel A</title>
               </circle>
               <circle class="tecka" cx="71.3" cy="103.5" r="4.6">
-                <title>Web a rezervace pro ZŠ Plzeň sever</title>
+                <title>Web a rezervace, zadavatel B</title>
               </circle>
             </g>
 
@@ -6443,8 +6443,8 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
       </div>
 
       <!-- Nabízí se to, co jde vystavit, ne to, kde je nejvíc peněz.
-           Nad ukázkou proto v řádku stojí hodinovka za 7 200 Kč, a ne
-           rozdělaná zakázka za 43 000: pevná cena se fakturuje až po
+           V řádku proto stojí hodinovka, a ne rozdělaná zakázka
+           s vyšší cenou: pevná cena se fakturuje až po
            předání a podklad, ze kterého by vypadla nula, není podklad. -->
       <div class="item" data-akce="ukon" data-ukon="faktura">
         <div>
@@ -6526,7 +6526,12 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div class="krytka mt3">
         <div class="spinace">
-          <button class="spinac" data-akce="ukazka">Vrátit ukázková data</button>
+          <!-- Ukázková data nejsou. Byla vymyšlená, tak jsou pryč i se
+               souborem, ze kterého se braly, a tlačítko nemá co vrátit.
+               Značka tu zůstává, protože 50-system.js si ji hledá a sám
+               ji schovává, když zdroj dat chybí. Hidden je tady proto,
+               aby galerie kreslila totéž co appka, tedy nic. -->
+          <button class="spinac" data-akce="ukazka" hidden>Vrátit ukázková data</button>
           <button class="spinac" data-akce="vycisti">Vyčistit na prázdno</button>
         </div>
         <i class="viko"><span class="lbl">Nevratné, odklop</span></i>

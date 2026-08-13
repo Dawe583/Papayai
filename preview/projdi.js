@@ -4,20 +4,25 @@
 
    Průchody jsou dva a každý se ptá na něco jiného:
 
-     s ukázkou   appka s nasazenými daty z preview/ukazka.js. Zkouší
-                 úkony, tedy co appka doopravdy dělá: zápis hodin,
-                 fakturaci, hledání, posun fáze. Bez dat by nebylo
-                 nad čím počítat.
+     se zkušebními daty   appka s daty, která si tenhle skript vyrobí
+                 sám, v paměti, při každém spuštění. Zkouší úkony, tedy
+                 co appka doopravdy dělá: zápis hodin, fakturaci,
+                 hledání, posun fáze. Bez dat by nebylo nad čím počítat.
      prázdná     appka tak, jak se otevře po instalaci, bez jediného
                  řádku dat. Tenhle stav uživatel uvidí jako první
-                 a do teď se nezkoušel, protože osivo v appce bývalo
-                 vždycky. Hledá se v něm dělení nulou a čtení
-                 z prázdného pole.
+                 a hledá se v něm dělení nulou a čtení z prázdného pole.
 
-   Ukázková data v appce nejsou a nebudou, appka je ostrá. Průchod si
-   je proto nasazuje sám, do localStorage, ještě než stránka spustí
-   svoje skripty. Appka čte úložiště při startu synchronně, takže data
-   stojí dřív, než se vykreslí první obrazovka.
+   Vymyšlená data v repozitáři nejsou žádná, ani v appce, ani v galerii,
+   ani v souboru vedle. Zkušební vstup vzniká za běhu ve vyrobData()
+   níž a po doběhnutí zmizí s oknem prohlížeče. Je to rozdíl, na kterém
+   celý tenhle soubor stojí: co se commituje, tvrdí, že to je pravda,
+   co vznikne za běhu, tvrdí jen, že se nad tím dá počítat. Proto jsou
+   jména v datech "Klient A" a zakázky "Zakázka 001": aby ani omylem
+   nešly přečíst jako někdo skutečný.
+
+   Data se nasazují do localStorage ještě než stránka spustí svoje
+   skripty. Appka čte úložiště při startu synchronně, takže stojí dřív,
+   než se vykreslí první obrazovka.
 
    Appka kreslí hned z toho, co se přečte synchronně, a IndexedDB jen
    dorovná. Průchod proto čeká na window.Etalon.app, ne na úložiště,
@@ -43,7 +48,6 @@ const skin = process.argv[2] === 'noc' ? 'skin-noc' : 'skin-den';
 const jen = process.argv[3] || null;
 
 const ADRESA = 'file://' + path.join(root, 'index.html');
-const UKAZKA = path.join(__dirname, 'ukazka.js');
 
 const POHLEDY = [
   'uvod', 'panel', 'tyden', 'nabidka', 'zakazky', 'zakazka', 'nova', 'vyhled',
@@ -52,22 +56,34 @@ const POHLEDY = [
   'radar', 'outreach', 'board', 'report', 'ukony', 'data', 'nastaveni', 'rejstrik'
 ];
 
-// Klíč úložiště se čte ze zdroje data.js, ne opisuje. Kdyby se
-// přejmenoval, nasazení ukázky by jinak tiše minulo cíl a průchod by
-// zkoušel úkony nad prázdnou appkou.
-const KLIC = (fs.readFileSync(path.join(__dirname, 'data.js'), 'utf8')
-  .match(/var KLIC = '([^']+)'/) || [])[1] || null;
+// Klíč úložiště a číslo verze se čtou ze zdroje data.js, neopisují se.
+// Kdyby se klíč přejmenoval, nasazení by tiše minulo cíl a průchod by
+// zkoušel úkony nad prázdnou appkou. Kdyby zaostalo číslo verze, pustila
+// by se nad zkušebními daty migrace a zkoušelo by se něco jiného, než co
+// vyrobData() vyrobilo.
+const ZDROJ_DAT = fs.readFileSync(path.join(__dirname, 'data.js'), 'utf8');
+const KLIC = (ZDROJ_DAT.match(/var KLIC = '([^']+)'/) || [])[1] || null;
+const VERZE = Number((ZDROJ_DAT.match(/var VERZE = (\d+)/) || [])[1]) || null;
 
 // Tabulky, které v čerstvě nainstalované appce plné být smějí. Je to
 // nářadí, ne obsah: šablony checklistů a ceník říkají, jak přístroj
 // počítá, ne co se v něm stalo. Cokoli jiného musí být na nule.
 const NARADI = ['checklisty', 'cenik'];
 
-// Jména z ukázkové databáze. V prázdné appce nesmí být vidět ani jedno,
-// jinak ukázka někudy prosákla zpátky do sestavení. Hledá se bez ohledu
-// na velikost písmen: nadpisy jsou verzálkami z CSS a innerText je vrací
-// tak, jak stojí na displeji, tedy velké.
-const UKAZKOVE = /Galochrom|MedicalStore|Ippa Caffe|Autoservis Topinka|Ergosenc/i;
+// Vymyšlení klienti, kteří v repozitáři byli a už nejsou. Seznam tu
+// zůstává jako zákaz, ne jako očekávání: kdyby se kterékoli z těch jmen
+// objevilo na displeji, znamená to, že se fikce vrátila do sestavení.
+// Stejný seznam a ze stejného důvodu drží UKAZKOVE v preview/build.py.
+const FIKCE = /Galochrom|MedicalStore|Ippa Caffe|Autoservis Topinka|Ergosenc/i;
+
+// Jména ze zkušebních dat vyrobených ve vyrobData(). Do prázdné appky
+// nesmí prosáknout ani ta: prázdný průchod běží ve vlastním okně a když
+// v něm zkušební data uvidí, netěsní izolace mezi průchody a měřilo by
+// se něco jiného než prázdno.
+const ZKUSEBNI = /Klient [A-Z]\b|Zakázka \d{3}/i;
+
+// Obojí se hledá bez ohledu na velikost písmen: nadpisy jsou verzálkami
+// z CSS a innerText je vrací tak, jak stojí na displeji, tedy velké.
 
 // Co na displeji prozradí výpočet nad prázdnem. NaN a Infinity jsou
 // dělení nulou, undefined a [object Object] je čtení z prázdného pole.
@@ -114,38 +130,349 @@ async function okno(b, chyby) {
   return p;
 }
 
-/** Ukázková data do stránky, dřív než se vykreslí první obrazovka.
+// ============================================================
+// ZKUŠEBNÍ DATA
+//
+// Vyrábějí se tady a nikde jinde. Do repozitáře se nic z toho neukládá:
+// funkce se pošle do stránky jako text, spustí se před appkou, výsledek
+// si sedne do localStorage toho jednoho okna a s oknem zmizí.
+//
+// Vyrábí se ve stránce, ne v Node, ze dvou důvodů. Data jsou vázaná na
+// dnešek, ne na pevné datum, takže musí vzniknout tam, kde běží appka,
+// jinak by průchod přes půlnoc počítal s včerejškem. A localStorage se
+// musí naplnit dřív, než appka přečte úložiště, což je při startu
+// synchronní: kdyby se data podstrčila až po spuštění, průchod by
+// nafotil prázdné obrazovky.
+//
+// Do IndexedDB se nesahá. Ta je v čerstvém okně prázdná a appka si ji
+// z nasazených dat dorovná sama při prvním uložení.
+//
+// Co ta data musí umět, není nahodilé, plyne to ze zkoušených úkonů:
+// živá zakázka na zápis hodin, zakázka v péči bez paušálu, hodinová
+// práce k vyfakturování, díry v zápisu času kvůli nálezu Revize,
+// a klient, jehož jméno se dá najít hledáním. Kdo sem sahá, ať se dívá
+// na úkony dole: rozejít se to umí tiše.
+// ============================================================
 
-    Data se čtou z preview/ukazka.js z disku a spouštějí se ve stránce,
-    protože ukázka je vázaná na dnešek a musí se dopočítat až tam.
-    Nasazují se do localStorage: appka z něj čte při startu synchronně,
-    takže první obrazovka už je kreslí. Kdyby se data podstrčila až po
-    spuštění, průchod by nafotil prázdné obrazovky.
+/** Zkušební databáze, vyrobená ve stránce. Musí mít tvar osiva z data.js,
+    klíč po klíči. Hlídá to porovnání s prázdnou appkou dole, protože
+    prázdná appka je osivo a nic jiného.
 
-    Do IndexedDB se nesahá. Ta je v čerstvém okně prázdná a appka si ji
-    z nasazených dat dorovná sama při prvním uložení. */
-async function nasadUkazku(p, chyby) {
-  if (!fs.existsSync(UKAZKA)) {
-    chyby.push('CHYBA: preview/ukazka.js chybí, ukázková data se nemají odkud vzít');
-    return;
+    Funkce je schválně jeden kus bez odkazů ven: posílá se do prohlížeče
+    jako text, takže by na cokoli mimo sebe nedosáhla. */
+function vyrobData(vstup) {
+  window.__osivo = null;
+  try {
+    localStorage.setItem(vstup.klic, JSON.stringify(data(vstup.verze)));
+  } catch (e) {
+    window.__osivo = 'výroba zkušebních dat selhala: ' + e.message;
   }
-  if (!KLIC) {
-    chyby.push('CHYBA: klíč úložiště se v data.js nenašel, ukázka se nemá kam nasadit');
-    return;
-  }
-  await p.addInitScript({ path: UKAZKA });
-  await p.addInitScript(klic => {
-    window.__osivo = null;
-    try {
-      if (typeof window.Etalon.ukazka !== 'function') {
-        window.__osivo = 'ukazka.js se načetl, ale window.Etalon.ukazka nevystavil';
-        return;
-      }
-      localStorage.setItem(klic, JSON.stringify(window.Etalon.ukazka()));
-    } catch (e) {
-      window.__osivo = 'nasazení ukázky selhalo: ' + e.message;
+
+  function data(verze) {
+    var DEN = 86400000;
+    var SAZBA = 1200;
+    var d0 = new Date();
+    d0.setHours(0, 0, 0, 0);
+
+    function posun(d, n) { return new Date(d.getTime() + n * DEN); }
+    function den(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') +
+        '-' + String(d.getDate()).padStart(2, '0');
     }
-  }, KLIC);
+    function dne(n) { return den(posun(d0, n)); }
+    function pracovni(d) { var w = d.getDay(); return w !== 0 && w !== 6; }
+    function faktura(n) { return posun(d0, n).getFullYear() + '/' + String(100 + n % 90).padStart(3, '0'); }
+
+    // Klienti. Jméno je zástupné a má být na první pohled zástupné:
+    // podle "Klient A" nikdo nikdy nepozná firmu, která neexistuje.
+    var klienti = [
+      { id: 'k1', jmeno: 'Klient A', ico: '00000001', kontakt: 'a@priklad.test',
+        odkud: 'zkouška', mesto: 'Město A', prvni: dne(-260),
+        poznamka: 'Zástupný záznam, vyrobený průchodem. Není to nikdo skutečný.' },
+      { id: 'k2', jmeno: 'Klient B', ico: '00000002', kontakt: 'b@priklad.test',
+        odkud: 'zkouška', mesto: 'Město B', prvni: dne(-120),
+        poznamka: 'Zástupný záznam, vyrobený průchodem. Není to nikdo skutečný.' },
+      { id: 'k3', jmeno: 'Klient C', ico: '00000003', kontakt: 'c@priklad.test',
+        odkud: 'zkouška', mesto: 'Město C', prvni: dne(-30),
+        poznamka: 'Zástupný záznam, vyrobený průchodem. Není to nikdo skutečný.' }
+    ];
+
+    // Zakázky. Pořadí je závazné: 001 musí stát první, protože úkony
+    // sahají na zive()[0]. Fáze jsou rozesazené tak, aby každá obrazovka
+    // měla co kreslit a aby přitom mlčela pravidla Revize, která na
+    // zkušebních datech svítit nemají.
+    var zakazky = [
+      // Ve stavbě. Hodiny na ní jsou dávno vyfakturované, takže
+      // nespouští R5, a hodinovka drží nad sazbou, takže ani R1.
+      { id: 'z001', cislo: '001', klient: 'k1', nazev: 'Zakázka 001', typ: 'Web',
+        faze: 4, cenaTyp: 'pevná', cena: 60000, zaloha: 30000, termin: dne(14),
+        odhad: 40, dalsiKrok: 'Zkušební zakázka ve stavbě.', odkazy: [],
+        checklist: 'web', kdo: 'david',
+        historie: [{ faze: 0, kdy: dne(-90) }, { faze: 1, kdy: dne(-84) },
+                   { faze: 2, kdy: dne(-70) }, { faze: 3, kdy: dne(-56) },
+                   { faze: 4, kdy: dne(-40) }] },
+      // V nabídce, cizí. Bez jediné cizí zakázky by se nad seznamy
+      // nekreslil filtr Já a Všichni a Board by měl jeden sloupec.
+      // Cena sedí na ceníkovou "od" níž, jinak by sedlo R13.
+      { id: 'z002', cislo: '002', klient: 'k2', nazev: 'Zakázka 002', typ: 'Agent',
+        faze: 2, cenaTyp: 'pevná', cena: 48000, zaloha: 0, termin: dne(45),
+        odhad: 30, dalsiKrok: 'Zkušební zakázka v nabídce.', odkazy: [],
+        checklist: 'agent', kdo: 'max',
+        historie: [{ faze: 0, kdy: dne(-30) }, { faze: 1, kdy: dne(-20) },
+                   { faze: 2, kdy: dne(-10) }] },
+      // Předaná hodinovka. Jediná zakázka, ze které se dá fakturovat,
+      // a jediné místo, kde leží nevyfakturované hodiny. Všechny jsou
+      // mladší dvou týdnů, jinak by na ni sedlo R5.
+      { id: 'z003', cislo: '003', klient: 'k3', nazev: 'Zakázka 003', typ: 'Web',
+        faze: 5, cenaTyp: 'hodinová', cena: 0, zaloha: 0, termin: dne(-3),
+        odhad: 10, dalsiKrok: 'Vystavit podklad, práce je předaná.', odkazy: [],
+        checklist: 'web', kdo: 'david',
+        historie: [{ faze: 0, kdy: dne(-24) }, { faze: 4, kdy: dne(-12) },
+                   { faze: 5, kdy: dne(-3) }] },
+      // V péči a bez paušálu, což je přesně to, co zkouší úkon
+      // s pausalniPrijem(). Vyfakturovaná do koruny, aby mlčelo R5.
+      { id: 'z004', cislo: '004', klient: 'k1', nazev: 'Zakázka 004', typ: 'Web',
+        faze: 7, cenaTyp: 'pevná', cena: 30000, zaloha: 15000, termin: dne(-200),
+        odhad: 20, dalsiKrok: 'Čtvrtletní kontrola.', odkazy: [], pausal: 0,
+        checklist: 'web', kdo: 'david',
+        historie: [{ faze: 0, kdy: dne(-260) }, { faze: 4, kdy: dne(-230) },
+                   { faze: 6, kdy: dne(-210) }, { faze: 7, kdy: dne(-200) }] },
+      // Čerstvá poptávka, aby měl Radar a Board co ukázat na začátku
+      // trychtýře.
+      { id: 'z005', cislo: '005', klient: 'k2', nazev: 'Zakázka 005', typ: 'Audit',
+        faze: 0, cenaTyp: 'hodinová', cena: 0, zaloha: 0, termin: '', odhad: 0,
+        dalsiKrok: 'Kvalifikovat, nebo odmítnout.', odkazy: [],
+        checklist: 'audit', kdo: 'david',
+        historie: [{ faze: 0, kdy: dne(-6) }] }
+    ];
+
+    // Zásuvka. Tři doplacené zakázky, každá jiného typu a jiného klienta:
+    // R2 potřebuje tři téhož typu a R3 pět dohromady, takže takhle mlčí
+    // obě. Roční přehled a limit DPH přitom mají z čeho počítat.
+    var hotove = [
+      { id: 'z006', cislo: '006', klient: 'k1', typ: 'Web', cena: 40000, kdy: -110 },
+      { id: 'z007', cislo: '007', klient: 'k2', typ: 'Automatizace', cena: 50000, kdy: -80 },
+      { id: 'z008', cislo: '008', klient: 'k3', typ: 'Školení', cena: 20000, kdy: -50 }
+    ];
+    hotove.forEach(function (h) {
+      zakazky.push({
+        id: h.id, cislo: h.cislo, klient: h.klient, nazev: 'Zakázka ' + h.cislo,
+        typ: h.typ, faze: 6, cenaTyp: 'pevná', cena: h.cena,
+        zaloha: Math.round(h.cena / 2), termin: dne(h.kdy), odhad: 20,
+        dalsiKrok: '', odkazy: [], checklist: 'web', kdo: 'david',
+        historie: [{ faze: 0, kdy: dne(h.kdy - 40) }, { faze: 4, kdy: dne(h.kdy - 20) },
+                   { faze: 6, kdy: dne(h.kdy) }]
+      });
+    });
+
+    // Záznamy času. Zapisuje se jen na každý třetí pracovní den, a je to
+    // schválně: díry v zápisu jsou to, co zkušebním datům vyrobí nález
+    // R9, tedy jediný nález, přes který jde projít celý Audit. Zápis
+    // každý den by Revizi umlčel a s ní i úkon, který ji zkouší.
+    var zaznamy = [];
+    var poradi = 0;
+    function cas(d, zakazka, minut, kategorie, popis, fakturovano) {
+      zaznamy.push({
+        id: 'c' + (++poradi), zakazka: zakazka, den: den(d),
+        zacatek: 9 * 60 + (poradi * 37) % 240, minuty: minut,
+        kategorie: kategorie, popis: popis,
+        fakturovatelne: kategorie !== 'režie', fakturovano: fakturovano === true,
+        kdo: 'david'
+      });
+    }
+
+    var pracovniDny = [];
+    for (var i = 27; i >= 0; i--) {
+      var d = posun(d0, -i);
+      if (pracovni(d)) pracovniDny.push(d);
+    }
+    pracovniDny.forEach(function (d, idx) {
+      if (idx % 3 !== 0) return;
+      var stari = Math.round((d0 - d) / DEN);
+      // Poslední dva týdny jdou na hodinovku a zůstávají nevyfakturované,
+      // starší práce na pevnou cenu a je dávno na faktuře.
+      if (stari <= 10) cas(d, 'z003', 240, 'zakázka', 'Zkušební práce', false);
+      else cas(d, 'z001', 300, 'zakázka', 'Zkušební práce', true);
+    });
+    // Režie bez zakázky. Musí sedět na den, na kterém se už pracovalo:
+    // den se samotnou režií je zapsaný den s nulou a rozředil by medián,
+    // ze kterého R9 počítá.
+    if (pracovniDny.length) cas(pracovniDny[0], null, 60, 'režie', 'Papíry', false);
+
+    // Práce před tímhle oknem, aby zakázky neměly nula hodin a aby měl
+    // roční přehled co sečíst.
+    cas(posun(d0, -35), 'z001', 900, 'zakázka', 'Práce z minulého měsíce', true);
+    hotove.forEach(function (h) {
+      cas(posun(d0, h.kdy - 5), h.id, Math.round(h.cena / SAZBA * 60), 'zakázka', 'Zkušební práce', true);
+    });
+
+    // Platby. Všechny zaplacené před splatností, aby mlčelo R4, a hotové
+    // zakázky vyfakturované do koruny, aby mlčelo R5.
+    var platby = [
+      { id: 'p1', zakazka: 'z001', cislo: faktura(-56), castka: 30000, druh: 'záloha',
+        vystaveno: dne(-56), splatnost: dne(-42), zaplaceno: dne(-48) },
+      { id: 'p2', zakazka: 'z004', cislo: faktura(-230), castka: 15000, druh: 'záloha',
+        vystaveno: dne(-230), splatnost: dne(-216), zaplaceno: dne(-220) },
+      { id: 'p3', zakazka: 'z004', cislo: faktura(-205), castka: 10000, druh: 'doplatek',
+        vystaveno: dne(-205), splatnost: dne(-191), zaplaceno: dne(-196) },
+      // Čerstvá platba, aby Kasa za tenhle měsíc nebyla na nule.
+      { id: 'p4', zakazka: 'z004', cislo: faktura(-12), castka: 5000, druh: 'doplatek',
+        vystaveno: dne(-12), splatnost: dne(2), zaplaceno: dne(-5) }
+    ];
+    hotove.forEach(function (h, n) {
+      platby.push({
+        id: 'ph' + n, zakazka: h.id, cislo: faktura(h.kdy), castka: h.cena,
+        druh: 'doplatek', vystaveno: dne(h.kdy), splatnost: dne(h.kdy + 14),
+        zaplaceno: dne(h.kdy + 8)
+      });
+    });
+
+    var nabidky = [
+      { id: 'n1', klient: 'k2', zakazka: 'z002', cena: 48000, stav: 'odeslaná',
+        odeslano: dne(-10), odpoved: null, duvod: '', kdo: 'max',
+        polozky: [{ nazev: 'Zkušební položka', mnozstvi: 1, cena: 48000 }] },
+      { id: 'n2', klient: 'k3', zakazka: null, cena: 20000, stav: 'rozepsaná',
+        odeslano: '', odpoved: null, duvod: '', kdo: 'david',
+        polozky: [{ nazev: 'Zkušební položka', mnozstvi: 1, cena: 20000 }] },
+      { id: 'n3', klient: 'k1', zakazka: 'z001', cena: 60000, stav: 'přijatá',
+        odeslano: dne(-70), odpoved: dne(-60), duvod: '', kdo: 'david',
+        polozky: [{ nazev: 'Zkušební položka', mnozstvi: 1, cena: 60000 }] }
+    ];
+
+    var zapisy = [
+      { id: 'w1', text: 'Zkušební zápis k zakázce 001',
+        prepis: 'Zkušební zápis, který čeká na zařazení.', zdroj: 'hlas',
+        vazba: null, navrh: 'z001', zarazeno: false,
+        cas: d0.getTime() + 9 * 3600000, kdo: 'david' },
+      { id: 'w2', text: 'Zkušební zápis bez návrhu',
+        prepis: 'Zkušební zápis, ke kterému appka nemá co navrhnout.', zdroj: 'psaní',
+        vazba: null, navrh: null, zarazeno: false,
+        cas: d0.getTime() + 7 * 3600000, kdo: 'david' },
+      { id: 'w3', text: 'Zkušební zápis zařazený',
+        prepis: 'Zkušební zápis, který už zařazený je.', zdroj: 'hovor',
+        vazba: 'z001', navrh: null, zarazeno: true,
+        cas: posun(d0, -1).getTime() + 14 * 3600000, kdo: 'david' }
+    ];
+
+    var sliby = [
+      { id: 's1', text: 'Zkušební slib do zítřka', komu: 'k1', termin: dne(1),
+        splneno: false, kdo: 'david' },
+      { id: 's2', text: 'Zkušební slib na dnešek', komu: 'k2', termin: dne(0),
+        splneno: false, kdo: 'david' },
+      { id: 's3', text: 'Zkušební slib splněný', komu: null, termin: dne(-3),
+        splneno: true, kdo: 'david' }
+    ];
+
+    var rozhodnuti = [
+      { id: 'r1', zakazka: 'z001', co: 'Zkušební rozhodnutí',
+        proc: 'Zástupný text, aby měl Deník rozhodnutí co vykreslit.',
+        zavrzeno: 'Zástupná zavržená varianta.', datum: dne(-30) }
+    ];
+
+    // Nářadí zůstává tak, jak ho appka má z výroby: šablony checklistů
+    // a ceník neříkají, co se stalo, ale jak přístroj počítá.
+    var checklisty = [
+      { id: 'web', nazev: 'Spuštění webu', polozky: [
+        { text: 'Přesměrování ze staré adresy', done: true },
+        { text: 'Certifikát a doména', done: true },
+        { text: 'Měření návštěvnosti', done: false },
+        { text: 'Formulář posílá kam má', done: false },
+        { text: 'Záloha a přístupy předané', done: false }
+      ] },
+      { id: 'agent', nazev: 'Nasazení agenta', polozky: [
+        { text: 'Rozsah písemně odsouhlasený', done: true },
+        { text: 'Testovací data od klienta', done: false },
+        { text: 'Limity a náklady na tokeny', done: false },
+        { text: 'Zaškolení obsluhy', done: false },
+        { text: 'Co dělat, když agent selže', done: false }
+      ] },
+      { id: 'audit', nazev: 'Technický audit', polozky: [
+        { text: 'Přístupy do systémů', done: false },
+        { text: 'Rozhovor s obsluhou', done: false },
+        { text: 'Zpráva a doporučení', done: false }
+      ] }
+    ];
+
+    var cenik = [
+      { id: 'c1', nazev: 'Konzultace', cena: 1800, jednotka: 'hodina' },
+      { id: 'c2', nazev: 'Web', cena: 24000, jednotka: 'od' },
+      { id: 'c3', nazev: 'Automatizace a agenti', cena: 48000, jednotka: 'od' },
+      { id: 'c4', nazev: 'Reklamy, správa', cena: 9000, jednotka: 'měsíc' },
+      { id: 'c5', nazev: 'Školení', cena: 18000, jednotka: 'den' },
+      { id: 'c6', nazev: 'Technický audit', cena: 18000, jednotka: 'od' }
+    ];
+
+    // Kulaté a zástupné. Odtok tady být musí, protože bez něj runway
+    // nikdy nedojde a tři úkony kolem Runway by neměly co porovnat.
+    var naklady = [
+      { id: 'x1', nazev: 'Náklad A', castka: 5000, perioda: 'měsíc' },
+      { id: 'x2', nazev: 'Náklad B', castka: 2000, perioda: 'měsíc' }
+    ];
+
+    // Tvar musí sedět s osivo() z data.js, klíč po klíči, i v nastavení.
+    // Klíč navíc nebo chybějící klíč ohlásí porovnání s prázdnou appkou.
+    return {
+      verze: verze,
+      zalozeno: dne(-260),
+      odlozeneNalezy: {},
+      radar: { prijate: {}, schovane: {} },
+      nastaveni: {
+        sazba: SAZBA,
+        // Klíče podle cenikOd() z data.js, hodnoty na nule a stejně jako
+        // tam schválně: ceny "od" vyplňuje člověk v Settings a cena, kterou
+        // si vymyslí zkouška, by se jinak protlačila do nálezu R13 a hlásila
+        // slevu proti ceníku, který nikdo nesjednal.
+        cenik: { 'Web': 0, 'Automatizace': 0, 'Agent': 0,
+                 'Audit': 0, 'Školení': 0, 'Reklamy': 0 },
+        // Zůstatek zůstává na nule. Runway se z něj nepočítá a úkony si
+        // ho vyplňují samy, protože právě to, co se stane po vyplnění,
+        // je na nich to zkoušené.
+        zustatek: 0,
+        zustatekKdy: '',
+        osobniOdber: 30000,
+        danovyRezim: 'pausalni',
+        pausalniDan: 9984,
+        rezerva: 30,
+        limitDPH: 2000000,
+        limitDPHihned: 2536500,
+        skin: 'auto',
+        zvuk: false,
+        plochy: false,
+        zamek: true,
+        tydenniStrop: 40,
+        probuzeno: '',
+        uvidel: false,
+        svetlo: true,
+        mikrofon: false,
+        sloty: ['zakazky', 'vyhled', 'kasa', 'hromadka'],
+        vypnute: []
+      },
+      klienti: klienti,
+      zakazky: zakazky,
+      zaznamy: zaznamy,
+      platby: platby,
+      nabidky: nabidky,
+      zapisy: zapisy,
+      sliby: sliby,
+      rozhodnuti: rozhodnuti,
+      checklisty: checklisty,
+      cenik: cenik,
+      naklady: naklady
+    };
+  }
+}
+
+/** Zkušební data do stránky, dřív než se vykreslí první obrazovka. */
+async function nasadZkusebni(p, chyby) {
+  if (!KLIC) {
+    chyby.push('CHYBA: klíč úložiště se v data.js nenašel, data se nemají kam nasadit');
+    return;
+  }
+  if (!VERZE) {
+    chyby.push('CHYBA: číslo verze se v data.js nenašlo, nad daty by se pustila migrace');
+    return;
+  }
+  await p.addInitScript(vyrobData, { klic: KLIC, verze: VERZE });
 }
 
 /** Úvod a zámek jsou při prvním spuštění přes celou obrazovku a stojí
@@ -202,12 +529,21 @@ async function prazdnaAppka(b) {
   // Že je appka doopravdy prázdná. Bez tohohle by se dal celý průchod
   // odbýt tím, že se data odněkud přece jen vzala, a zkouška by měřila
   // něco jiného, než co se tvrdí v jejím nadpisu.
+  // Prázdná appka je osivo z data.js a nic jiného, takže je to jediné
+  // místo, kde se dá zjistit, jaký tvar databáze appka doopravdy čeká.
+  // Bere se odtud i proto, aby se dal porovnat s tvarem zkušebních dat:
+  // dokud ukázka bydlela v souboru, srovnávalo je sestavení nad zdrojem,
+  // a to je po jejím zrušení bezpředmětné.
   const stav = await p.evaluate(naradi => {
     const d = window.Etalon.data.db;
     const plne = Object.keys(d)
       .filter(k => Array.isArray(d[k]) && d[k].length && naradi.indexOf(k) < 0)
       .map(k => k + ' ' + d[k].length);
-    return { plne: plne, klienti: (d.klienti || []).length, zakazky: (d.zakazky || []).length };
+    return {
+      plne: plne,
+      klice: Object.keys(d).sort(),
+      kliceNastaveni: Object.keys(d.nastaveni || {}).sort()
+    };
   }, NARADI);
   if (stav.plne.length) {
     potize.push('appka není prázdná, data drží: ' + stav.plne.join(', '));
@@ -290,18 +626,23 @@ async function prazdnaAppka(b) {
     if (m.text.length < 12) { potize.push('pohled ' + v + ' zůstal holý, prázdný stav chybí'); }
     const nesmysl = m.text.match(NESMYSL);
     if (nesmysl) potize.push('pohled ' + v + ' píše na displej ' + nesmysl[0]);
-    const ukazkove = m.text.match(UKAZKOVE);
-    if (ukazkove) potize.push('pohled ' + v + ' ukazuje ukázková data (' + ukazkove[0] + '), appka není ostrá');
+    const fikce = m.text.match(FIKCE);
+    if (fikce) potize.push('pohled ' + v + ' ukazuje vymyšlená data (' + fikce[0] + '), fikce se vrátila do sestavení');
+    const zkusebni = m.text.match(ZKUSEBNI);
+    if (zkusebni) potize.push('pohled ' + v + ' ukazuje zkušební data (' + zkusebni[0] + '), okna průchodů netěsní');
 
     await p.screenshot({ path: path.join(OUT, 'prazdna-' + v + '-' + skin.slice(5) + '.png') });
   }
 
   await p.close();
-  return { pohledu: pohledy.length, vypoctu: vypocty.kolik, pouzitelna, potize, chyby, nezname, zmizele };
+  return {
+    pohledu: pohledy.length, vypoctu: vypocty.kolik, pouzitelna, potize, chyby,
+    nezname, zmizele, klice: stav.klice, kliceNastaveni: stav.kliceNastaveni
+  };
 }
 
 // ============================================================
-// PRŮCHOD S UKÁZKOU
+// PRŮCHOD SE ZKUŠEBNÍMI DATY
 // ============================================================
 
 (async () => {
@@ -310,7 +651,7 @@ async function prazdnaAppka(b) {
 
   const chyby = [];
   const p = await okno(b, chyby);
-  await nasadUkazku(p, chyby);
+  await nasadZkusebni(p, chyby);
   await p.goto(ADRESA);
 
   // Rám stojí hned, kreslí se z toho, co data.js přečetlo synchronně.
@@ -325,18 +666,20 @@ async function prazdnaAppka(b) {
   await p.waitForSelector('#start', { state: 'detached', timeout: 15000 })
     .catch(() => chyby.push('CHYBA: ukazatel .start nezmizel, úložiště se neozvalo'));
 
-  // Nasazení se musí potvrdit. Kdyby ukázka nedorazila, průchod by dál
+  // Nasazení se musí potvrdit. Kdyby data nedorazila, průchod by dál
   // běžel nad prázdnou appkou a úkony by padaly na "nemám nad čím
   // počítat", což vypadá jako vada appky, a přitom je to vada průchodu.
   const nasazeno = await p.evaluate(() => ({
     zakazky: window.Etalon.data.db.zakazky.length,
     klienti: window.Etalon.data.db.klienti.length,
     zaznamy: window.Etalon.data.db.zaznamy.length,
+    klice: Object.keys(window.Etalon.data.db).sort(),
+    kliceNastaveni: Object.keys(window.Etalon.data.db.nastaveni || {}).sort(),
     chyba: window.__osivo || null
   }));
   if (nasazeno.chyba) chyby.push('CHYBA: ' + nasazeno.chyba);
   if (!nasazeno.zakazky) {
-    chyby.push('CHYBA: ukázka se nenasadila, appka běží prázdná a úkony nemají nad čím počítat');
+    chyby.push('CHYBA: zkušební data se nenasadila, appka běží prázdná a úkony nemají nad čím počítat');
   }
 
   await odkliz(p, skin);
@@ -491,11 +834,17 @@ async function prazdnaAppka(b) {
     return nova && D.zakazka(z.id).historie.length === pred + 1 ? nova : false;
   });
 
+  // Text zápisu nese jméno klienta schválně: appka z něj hádá, ke které
+  // zakázce zápis patří, a tenhle úkon je jediné místo, kde se to hádání
+  // zkouší. Kdyby v textu žádné jméno nebylo, spadlo by se na náhradní
+  // cestu přes poslední zapsanou hodinu a nikdo by si toho nevšiml.
   await zkus('zápis se zařadí z Inboxu', () => {
     const D = window.Etalon.data;
-    D.novyZapis('Galochrom potřebuje scoring', 'psaní');
+    const id = D.novyZapis('Klient A chce doplnit rozsah', 'psaní');
+    const w = D.db.zapisy.filter(x => x.id === id)[0];
+    if (!w || !w.navrh) return false;
     const n = D.zaradVse();
-    return D.nezarazene().length === 0 ? 'zařazeno ' + n : false;
+    return D.nezarazene().length === 0 ? 'zařazeno ' + n + ', hádáno na ' + w.navrh : false;
   });
 
   await zkus('fakturace vytvoří platbu', () => {
@@ -507,9 +856,14 @@ async function prazdnaAppka(b) {
     return D.db.platby.length === pred + 1 && c > 0 ? c + ' Kč' : false;
   });
 
+  // Hledá se přes jméno klienta, protože to je jediný dotaz, který musí
+  // vrátit dvě různé skupiny naráz: kartu klienta a jeho zakázky.
   await zkus('hledání najde zakázku i klienta', () => {
-    const r = window.Etalon.data.hledej('galo');
-    return r.length >= 2 ? r.length + ' nálezů' : false;
+    const r = window.Etalon.data.hledej('Klient A');
+    const skupiny = {};
+    r.forEach(x => { skupiny[x.skupina] = true; });
+    return r.length >= 2 && skupiny.Jobs && skupiny.Clients
+      ? r.length + ' nálezů' : false;
   });
 
   await zkus('QR platba se spočítá', () => {
@@ -600,6 +954,12 @@ async function prazdnaAppka(b) {
   // rytý řádek na Runway, detail nálezu v plachtě, odložení. Zkouší se
   // proto celá cesta, ne jen výpočet. Rozejít se to umí přesně na těch
   // švech, protože každý konec drží jiný soubor.
+  //
+  // Zkušební data jsou schválně poskládaná tak, aby ze čtrnácti pravidel
+  // sedlo jediné, R9 na díry v zápisu času. Odložením se tak seznam
+  // vyprázdní, a právě prázdný seznam je to místo, kvůli kterému úkon
+  // vznikl: schovaný obsazený stav nechává uzly ležet v DOM a napočítat
+  // je znovu je snadné. Kdyby nálezů bylo víc, tahle cesta se neprojde.
   await zkus('z Runway na nález a odložení ho schová', async () => {
     const D = window.Etalon.data;
     const A = window.Etalon.app;
@@ -652,13 +1012,32 @@ async function prazdnaAppka(b) {
 
   await p.close();
 
-  // Prázdná appka. Zkouší se až tady, v čerstvém okně, protože ukázka
-  // z prvního průchodu leží v jeho úložišti a do prázdna nesmí.
+  // Prázdná appka. Zkouší se až tady, v čerstvém okně, protože zkušební
+  // data z prvního průchodu leží v jeho úložišti a do prázdna nesmí.
   // Při zkoušení jedné obrazovky se přeskakuje, to je práce na minutu
   // a prázdný průchod by ji protáhl na dvě.
   const prazdna = jen ? null : await prazdnaAppka(b);
 
   await b.close();
+
+  // Tvar zkušebních dat proti tvaru osiva, klíč po klíči. Dokud ukázka
+  // bydlela v souboru, porovnávalo to sestavení nad zdrojem obou
+  // souborů. Ukázka je pryč, tak se to porovnává tady a nad živou appkou,
+  // což je poctivější: čte se, co appka doopravdy má, ne co se dá vyčíst
+  // z literálu. Rozejít se to umí tiše, protože klíč navíc nikde nespadne,
+  // jen se nad ním počítá něco jiného, než co appka čeká.
+  const tvar = [];
+  if (prazdna) {
+    const porovnej = (patro, a, b2) => {
+      const chybi = b2.filter(k => a.indexOf(k) < 0);
+      const navic = a.filter(k => b2.indexOf(k) < 0);
+      if (chybi.length) tvar.push('zkušebním datům chybí v ' + patro + ': ' + chybi.join(', '));
+      if (navic.length) tvar.push('zkušební data mají v ' + patro + ' navíc: ' + navic.join(', '));
+    };
+    porovnej('databázi', nasazeno.klice, prazdna.klice);
+    porovnej('nastavení', nasazeno.kliceNastaveni, prazdna.kliceNastaveni);
+  }
+  tvar.forEach(x => chyby.push('CHYBA: ' + x));
 
   // Přiznané výjimky. Obojí je výjimka z metafory, ne z pohodlnosti,
   // a je popsaná v hlavičce příslušného fragmentu.
@@ -691,8 +1070,12 @@ async function prazdnaAppka(b) {
   }
 
   console.log('');
-  console.log('ukázka nasazená do appky: ' + nasazeno.zakazky + ' zakázek, ' +
+  console.log('zkušební data vyrobená za běhu: ' + nasazeno.zakazky + ' zakázek, ' +
               nasazeno.klienti + ' klientů, ' + nasazeno.zaznamy + ' záznamů času');
+  console.log('v repozitáři z nich neleží ani řádek, vznikla ve vyrobData() a zmizí s oknem');
+  if (prazdna) {
+    console.log('tvar proti osivu: ' + (tvar.length ? tvar.join('; ') : 'sedí, klíč po klíči'));
+  }
   console.log('');
   ukony.forEach(u => console.log(u));
 
@@ -730,7 +1113,8 @@ async function prazdnaAppka(b) {
   // Kdyby se čekalo na IndexedDB, bylo by tu skoro o vteřinu víc.
   console.log('použitelná za ' + pouzitelna + ' ms od otevření');
   console.log('obrazovek ' + radky.length + ', k opravě ' + spatne +
-              ', úkonů selhalo ' + selhalo + ', chyb ' + chyby.length +
+              ', úkonů ' + ukony.length + ', z toho selhalo ' + selhalo +
+              ', chyb ' + chyby.length +
               (prazdna ? ', v prázdné appce potíží ' + prazdnePotize : ''));
   console.log('snímky v ' + OUT);
   process.exit(chyby.length || selhalo || spatne || prazdnePotize ? 1 : 0);

@@ -2,9 +2,9 @@
      Řádky leží přímo na panelu, dělí je jen vlasová linka. Žádná karta na položku.
      Zápis položky je stejný jako v Search: číslo a klient nahoře, popis a fáze v podřádku.
      Součet nahoře je hodnota všeho, co leží na stole, tedy i nabídky a hovory.
-     Nasmlouvaná je z toho zatím jen 023, proto ten popisek neříká nasmlouváno.
+     Nasmlouvaná je z toho zatím jen 001, proto ten popisek neříká nasmlouváno.
      Zakázky bez ceny, tedy péče a poptávka, do součtu nic nepřidají, proto
-     je součet 150 000 a ne víc, i když jsou na stole tři řádky.
+     je součet jen ze dvou řádků, i když jsou na stole tři.
      Péče je potlačená, protože se na ní nic nedělá, jen se hlídá.
      Zakázka přes odhad hodin se prohne jako přetížená police. Stav nese
      tvar i text v podřádku, ne barva: barva tu žádná není.
@@ -114,31 +114,31 @@
                     aria-pressed="false">Všichni</button>
           </span>
         </div>
-        <span class="num tab" data-p="soucet">150 000 Kč</span>
+        <span class="num tab" data-p="soucet">100 000 Kč</span>
       </div>
 
       <div class="rule bleed mt3"></div>
 
       <div class="list" data-p="seznam">
-        <div class="item" data-go="zakazka" data-id="z023">
+        <div class="item" data-go="zakazka" data-id="z001">
           <div>
-            <div class="txt">023 Galochrom</div>
-            <div class="sub">Akviziční pipeline, stavba</div>
+            <div class="txt">001 Klient A</div>
+            <div class="sub">Zakázka 001, stavba</div>
           </div>
-          <span class="side txt tab">86 000</span>
+          <span class="side txt tab">60 000</span>
         </div>
 
-        <div class="item prohnuta" data-go="zakazka" data-id="z024">
+        <div class="item prohnuta" data-go="zakazka" data-id="z002">
           <div>
-            <div class="txt">024 MedicalStore</div>
-            <div class="sub">AI akvizice, nabídka, 46 z 44 hodin</div>
+            <div class="txt">002 Klient B</div>
+            <div class="sub">Zakázka 002, nabídka, 46 z 44 hodin</div>
           </div>
-          <span class="side txt tab">64 000</span>
+          <span class="side txt tab">40 000</span>
         </div>
 
-        <div class="item muted" data-go="zakazka" data-id="z019">
+        <div class="item muted" data-go="zakazka" data-id="z004">
           <div>
-            <div class="txt">019 Autoservis Topinka</div>
+            <div class="txt">004 Klient D</div>
             <div class="sub">Web, péče</div>
           </div>
         </div>
@@ -152,8 +152,8 @@
         <div class="obsah">
           <div class="list tight" data-p="archiv">
             <div class="row">
-              <span class="k">018 Automat na faktury</span>
-              <span class="v tab">70 000</span>
+              <span class="k">008 Zakázka 008</span>
+              <span class="v tab">50 000</span>
             </div>
           </div>
         </div>

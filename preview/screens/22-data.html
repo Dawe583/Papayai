@@ -115,7 +115,12 @@
 
       <div class="krytka mt3">
         <div class="spinace">
-          <button class="spinac" data-akce="ukazka">Vrátit ukázková data</button>
+          <!-- Ukázková data nejsou. Byla vymyšlená, tak jsou pryč i se
+               souborem, ze kterého se braly, a tlačítko nemá co vrátit.
+               Značka tu zůstává, protože 50-system.js si ji hledá a sám
+               ji schovává, když zdroj dat chybí. Hidden je tady proto,
+               aby galerie kreslila totéž co appka, tedy nic. -->
+          <button class="spinac" data-akce="ukazka" hidden>Vrátit ukázková data</button>
           <button class="spinac" data-akce="vycisti">Vyčistit na prázdno</button>
         </div>
         <i class="viko"><span class="lbl">Nevratné, odklop</span></i>

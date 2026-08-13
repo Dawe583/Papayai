@@ -18,10 +18,16 @@ SCREENS = PREVIEW / "screens"
 
 SESTAVENI = "100"
 
-# Jména z ukázkové databáze v preview/ukazka.js. V galerii být musí,
-# je to referenční list a na prázdných obrazovkách se nedá posoudit nic.
-# V appce být nesmí ani jedno: appka je ostrá a otevírá se prázdná.
-# Kdyby se ukázka do appky vrátila, sestavení skončí nenulově.
+# Jména vymyšlených klientů, která v repozitáři bývala. Seznam tu zůstává
+# jako zákaz, ne jako očekávání: dřív se hlídalo, že v appce nejsou a
+# v galerii jsou, protože referenční list se na prázdných obrazovkách
+# posoudit nedal. Vymyšlená data jsou pryč celá, tak platí jedno pravidlo
+# pro obojí: ani v appce, ani v galerii, ani jedno jméno. Kdyby se
+# kterékoli vrátilo, sestavení skončí nenulově.
+#
+# Galerie tím zchudla a je to skutečná ztráta, přiznaná v preview/check.js.
+# Zkušební data ke zkouškám se vyrábějí za běhu ve vyrobData()
+# v preview/projdi.js a do žádného sestavení se nedostanou.
 UKAZKOVE = ("Galochrom", "MedicalStore", "Ippa Caffe",
             "Autoservis Topinka", "Ergosenc")
 
@@ -235,42 +241,13 @@ def zkontroluj_nabidku() -> tuple:
     return (chyby, zaostava)
 
 
-def klice_databaze(soubor: str, funkce: str) -> tuple:
-    """Klíče databáze, kterou funkce vrací: nejdřív horní patro, pak
-    nastavení. Čte se to ze zdroje, protože build.py nemá jak pustit
-    JavaScript, a stačí to: obojí je psané jako literál."""
-    zdroj = (PREVIEW / soubor).read_text(encoding="utf-8")
-    m = re.search(r"function %s\(\) \{(.*?)\n  \}" % funkce, zdroj, flags=re.S)
-    if not m:
-        return (), ()
-    vrat = re.search(r"\n    return \{(.*)\n    \};", m.group(1), flags=re.S)
-    if not vrat:
-        return (), ()
-    # Odsazení dělá patro: šest mezer je klíč databáze, osm je klíč
-    # v nastavení. Vnořené literály sedí hlouběji, takže se nepletou.
-    horni = tuple(re.findall(r"^      ([A-Za-z]\w*):", vrat.group(1), flags=re.M))
-    nast = re.search(r"\n      nastaveni: \{(.*?)\n      \},", vrat.group(1), flags=re.S)
-    if not nast:
-        return horni, ()
-    return horni, tuple(re.findall(r"^        ([A-Za-z]\w*):", nast.group(1), flags=re.M))
-
-
-def zkontroluj_tvar() -> list:
-    """Prázdná databáze v data.js a ukázková v ukazka.js musí mít stejný
-    tvar, klíč po klíči. Kdyby se rozešly, nasazená ukázka by byla něco
-    jiného než appka a poznalo by se to až na cizím výpočtu nad db."""
-    if not (PREVIEW / "ukazka.js").exists():
-        return ["preview/ukazka.js chybí, ukázková data se nemají odkud vzít"]
-    prazdna, ukazka = klice_databaze("data.js", "osivo"), klice_databaze("ukazka.js", "ukazka")
-    if not prazdna[0] or not ukazka[0]:
-        return ["tvar databáze se ve zdroji nenašel, kontrola neproběhla"]
-    chyby = []
-    for patro, a, b in (("databáze", prazdna[0], ukazka[0]),
-                        ("nastavení", prazdna[1], ukazka[1])):
-        if a != b:
-            chyby.append("tvar %s se rozešel, data.js %s, ukazka.js %s"
-                         % (patro, list(a), list(b)))
-    return chyby
+# Tvar databáze se tady už nekontroluje. Dřív se porovnávalo osivo()
+# z data.js proti ukazka() z preview/ukazka.js, klíč po klíči, čtením
+# obou literálů ze zdroje. Ukázkový soubor je pryč, takže tady není co
+# s čím srovnávat, a stejná kontrola se přestěhovala do preview/projdi.js,
+# kde běží nad živou appkou: prázdná appka je osivo, a proti jejím klíčům
+# se poměřuje tvar zkušebních dat vyrobených za běhu. Je to poctivější
+# než regulární výraz nad zdrojem, protože se čte, co appka doopravdy má.
 
 
 def propoj(stem: str, frag: str) -> str:
@@ -455,7 +432,7 @@ def sestav_appku(css: str) -> str:
 
     # Pořadí je závazné: data jsou smlouva, pohyb a zvuk jsou nářadí,
     # moduly kreslí obrazovky a app.js je rám, který to spustí.
-    # ukazka.js tu schválně není a nikdy být nesmí, viz UKAZKOVE dole.
+    # Vymyšlená data tu nejsou žádná a nikdy být nesmí, viz UKAZKOVE dole.
     moduly = sorted((PREVIEW / "moduly").glob("*.js")) if (PREVIEW / "moduly").exists() else []
     skripty = "\n".join(
         [cti(j) for j in ("data.js", "zvuk.js", "pohyb.js", "qr.js", "sablony.js")] +
@@ -731,17 +708,12 @@ def sestav_galerii(css: str) -> str:
   <div class="note">%s</div>
 </div>
 <script>
-%s
-</script>
-<script>
-  // Ukázková data nasazená do galerie. Obsah obrazovek je psaný přímo
-  // ve fragmentech v preview/screens, tohle je tatáž ukázka v datové
-  // podobě: sáhne po ní, kdo si galerii prochází nástrojem, a rozbitá
-  // ukázka se pozná hned tady, protože check.js hlídá konzoli.
-  // Do úložiště se nesahá. Galerie bydlí na stejném původu jako appka
-  // a zápis by přepsal skutečná data v telefonu.
+  // Galerie nemá žádná data a nemá je odkud vzít. Bývala tu ukázková
+  // databáze z preview/ukazka.js, aby si ji mohl přečíst, kdo si galerii
+  // prochází nástrojem. Byla vymyšlená, tak je pryč i s ní. Obrazovky
+  // ukazují svůj tvar z fragmentů v preview/screens a nic za nimi
+  // nepočítá.
   window.Etalon = window.Etalon || {};
-  if (window.Etalon.ukazka) window.Etalon.db = window.Etalon.ukazka();
 </script>
 <script>
   document.addEventListener('click', function (e) {
@@ -761,9 +733,7 @@ def sestav_galerii(css: str) -> str:
 </html>
 """ % (css, (PREVIEW / "pohyb.css").read_text(encoding="utf-8")
        if (PREVIEW / "pohyb.css").exists() else "",
-       GALERIE_CSS, DEFS, "\n\n".join(kusy), POZNAMKY,
-       (PREVIEW / "ukazka.js").read_text(encoding="utf-8")
-       if (PREVIEW / "ukazka.js").exists() else "")
+       GALERIE_CSS, DEFS, "\n\n".join(kusy), POZNAMKY)
 
 
 # ============================================================
@@ -808,20 +778,22 @@ def main() -> int:
             print("POZOR, v %s jsou pomlčky: %r" % (jmeno, p))
             return 1
 
-    rozpor = zkontroluj_tvar()
-    if rozpor:
-        print("POZOR, %s" % "\n".join(rozpor))
+    # Jedno pravidlo pro obojí: vymyšlená data nesmí být nikde. Dřív se
+    # galerii dovolovalo, ba přikazovalo, mít je, protože bez nich není
+    # co posoudit. Ta výjimka padla i s daty, tak se tu prochází appka
+    # i galerie stejným seznamem.
+    spatne = 0
+    for jmeno, obsah in (("appce", app), ("galerii", galerie)):
+        nalezene = [j for j in UKAZKOVE if j in obsah]
+        if nalezene:
+            print("POZOR, v %s jsou vymyšlená data: %s" % (jmeno, ", ".join(nalezene)))
+            spatne = 1
+    if spatne:
         return 1
-
-    nalezene = [j for j in UKAZKOVE if j in app]
-    if nalezene:
-        print("POZOR, v appce jsou ukázková data: %s" % ", ".join(nalezene))
+    if (PREVIEW / "ukazka.js").exists():
+        print("POZOR, preview/ukazka.js je zpátky, vymyšlená databáze do repozitáře nepatří")
         return 1
-    if not [j for j in UKAZKOVE if j in galerie]:
-        print("POZOR, galerie je bez ukázkových dat, referenční list "
-              "se na prázdných obrazovkách posoudit nedá")
-        return 1
-    print("ukázková data: v appce ne, v galerii ano")
+    print("vymyšlená data: ani v appce, ani v galerii")
     return 0
 
 

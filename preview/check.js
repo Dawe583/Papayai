@@ -1,15 +1,38 @@
 /* Závěrečná kontrola složeného náhledu.
-   Použití:  python3 preview/build.py && node preview/check.js
    Projde všechny obrazovky v nahled/index.html najednou a vypíše tabulku.
    Kontroluje přetečení, místo nad lištou, rozpočet vystouplých ploch
    a kontrast textu proti panelu v obou skinech.
 
-   Galerie je referenční list návrhu, takže na rozdíl od appky data mít
-   musí: prázdná obrazovka se posoudit nedá. Obsah je psaný přímo ve
-   fragmentech v preview/screens a k tomu si galerie nasazuje ukázkovou
-   databázi z preview/ukazka.js. Že tam obojí doopravdy je, se kontroluje
-   dole, jinak by tabulka jednoho dne měřila 26 prázdných rámečků a nikdo
-   by si toho nevšiml. */
+   CO TENHLE SOUBOR OD TEĎ NEMĚŘÍ
+
+   Galerie bývala referenční list nad daty: fragmenty v preview/screens
+   nesly jména klientů a částky natvrdo a k tomu si galerie nasazovala
+   ukázkovou databázi z preview/ukazka.js. Obojí bylo vymyšlené, obojí je
+   pryč. V rámečcích zůstal zástupný obsah, tedy "Klient A", "Zakázka 001"
+   a kulaté částky.
+
+   Je to skutečná ztráta a má se přiznat, ne zamlčet. Rozpočty dole,
+   tedy přetečení, místo nad lištou a podíl vystouplých ploch, se od téhle
+   chvíle měří na kratším a chudším obsahu, než jaký na obrazovku
+   doopravdy přijde. Zástupný text se vejde skoro vždycky: "Klient A" je
+   osm znaků, skutečné jméno firmy jich má klidně třicet a zalomí se na
+   dva řádky, kulatá stovka tisíc je o dvě číslice kratší než částka
+   s haléři, a seznam o dvou řádcích se do rámečku vejde i tam, kde se
+   deset řádků nevejde. Odpověď na otázku "vejde se plná obrazovka" tady
+   tedy už nestojí. Kdo ji potřebuje, musí ji položit jinde.
+
+   Co galerie hlídá dál, a hlídá to poctivě, je tvar a kontrast: že
+   obrazovka vůbec vznikne, že se rozvrh nerozsype, že vystouplé předměty
+   nesnědí plochu, že text drží kontrast proti panelu v obou skinech
+   a že se nic nekreslí přes lištu. To jsou vlastnosti návrhu, ne dat,
+   a ty se na zástupném obsahu posoudit dají.
+
+   Chování nad plnými daty se zkouší v preview/projdi.js, který si data
+   vyrábí za běhu a pouští je do živé appky. I ta jsou zástupná, takže
+   otázka "jak dlouhé jméno ještě unese řádek" nemá v tuhle chvíli
+   odpověď nikde. Až budou skutečná data, odpoví na ni appka sama.
+
+   Použití:  python3 preview/build.py && node preview/check.js */
 
 'use strict';
 
@@ -78,9 +101,9 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   const p = await b.newPage({ viewport: { width: 1240, height: 1000 }, deviceScaleFactor: 2 });
   const errs = [];
   p.on('pageerror', e => errs.push(String(e)));
-  // Konzole se hlídá od chvíle, kdy si galerie začala nasazovat ukázkovou
-  // databázi. Chyba uvnitř ukázky se sama neohlásí, jen se tiše vytiskne,
-  // a galerie by pak vypadala celá, jen bez dat.
+  // Konzole se hlídá dál, i když v galerii žádná data nejsou. Skript
+  // v ní pořád je a chyba uvnitř něj se sama neohlásí, jen se tiše
+  // vytiskne, a galerie by pak vypadala celá, jen rozbitá.
   p.on('console', m => {
     if (m.type() === 'error' && !/service|sw\.js|manifest|favicon|icon/i.test(m.text())) {
       errs.push('konzole: ' + m.text());
@@ -89,24 +112,31 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   await p.goto(file);
   await p.waitForTimeout(500);
 
-  // Ukázková data v galerii. Bez nich je referenční list k ničemu, tak
-  // se na to musí zeptat, ne to předpokládat.
-  const ukazka = await p.evaluate(() => {
+  // Že v galerii nezůstala vymyšlená data. Dřív se tady kontrolovalo
+  // přesně obrácené tvrzení, tedy že ukázková databáze dorazila, a byl
+  // to tehdy správný požadavek. Teď platí opak a hlídá se stejně
+  // důsledně: sestavení hlídá jména ve zdroji, tohle hlídá to, co
+  // z galerie doopravdy vyleze do prohlížeče.
+  const data = await p.evaluate(() => {
     const E = window.Etalon || {};
-    if (typeof E.ukazka !== 'function') return null;
     const d = E.db || {};
     return {
-      zakazky: (d.zakazky || []).length,
-      klienti: (d.klienti || []).length,
-      zaznamy: (d.zaznamy || []).length
+      dbJe: !!E.db,
+      ukazkaJe: typeof E.ukazka === 'function',
+      radku: ['zakazky', 'klienti', 'zaznamy', 'platby']
+        .reduce((a, k) => a + (d[k] || []).length, 0)
     };
   });
-  if (!ukazka) {
-    errs.push('galerie je bez ukázkových dat, preview/ukazka.js se do ní nevložil');
-  } else if (!ukazka.zakazky || !ukazka.klienti) {
-    errs.push('ukázková databáze je prázdná: ' + ukazka.zakazky + ' zakázek, ' +
-              ukazka.klienti + ' klientů');
+  if (data.ukazkaJe || data.dbJe || data.radku) {
+    errs.push('v galerii jsou data, a být tam nemají: ' + data.radku + ' řádků');
   }
+
+  // Prázdný rámeček se vejde vždycky, takže by tabulka dole mohla být
+  // samá nula a nikdo by nepoznal, že se měří nic. Tvar se posuzovat
+  // musí, tak se aspoň spočítá, kolik obrazovek má na sobě text.
+  const psane = await p.evaluate(() =>
+    [...document.querySelectorAll('.phone-slot .screen')]
+      .filter(e => e.innerText.trim().length >= 12).length);
 
   const den = await p.evaluate(zmer);
   await p.evaluate(() => { document.body.className = 'skin-noc'; });
@@ -184,10 +214,11 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   }
   await b.close();
 
-  console.log('\nukázková data v galerii: ' + (ukazka
-    ? ukazka.zakazky + ' zakázek, ' + ukazka.klienti + ' klientů, ' +
-      ukazka.zaznamy + ' záznamů času'
-    : 'žádná, preview/ukazka.js se do galerie nevložil'));
+  console.log('\ndata v galerii: žádná, a tak to má být. Obrazovky nesou zástupný');
+  console.log('obsah z fragmentů, ' + psane + ' z ' + den.length + ' má na sobě text.');
+  console.log('Rozpočty níž se tedy měří na kratším obsahu, než jaký na obrazovku');
+  console.log('doopravdy přijde. Hlídá se tvar a kontrast, ne jestli se vejde plná');
+  console.log('obrazovka: zástupný text se vejde skoro vždycky. Viz hlavičku souboru.');
   console.log('chyby v konzoli: ' + (errs.length ? errs.join(' | ') : 'žádné'));
   console.log('obrazovek: ' + den.length + ', problémových: ' + spatne +
               ', rolujících se s výjimkou: ' + vyjimek);

@@ -1,8 +1,8 @@
 <!-- Timesheet, česky výkaz hodin. Jediné místo, kde hodiny vznikají,
      a rozpis za měsíc.
      Stopky jsou pryč (08-cim-nahradit-cas.md), takže se čas nikde neměří,
-     jen zapisuje. Na denním zápisu stojí položka 43 200 Kč z 06-penize.md,
-     skutečná hodinová sazba u pevné ceny i podklad k faktuře, a spočítá se
+     jen zapisuje. Na denním zápisu stojí položka z 06-penize.md, skutečná
+     hodinová sazba u pevné ceny i podklad k faktuře, a spočítá se
      jen tehdy, když se zapisuje každý den. Proto je zápis hlavní úkon
      nahoře, ne řádek pod výpisem.
      Shora dolů: měsíc a součty, tedy proč jsem tady, pak zápis, pak dny.
@@ -16,8 +16,8 @@
      Dny jsou obyčejné řádky .list.tight, žádné vlastní CSS. Součty sedí
      na Týdenní pohled: 2. 8. je 3,5 a 4. 8. je 2,5, tedy stejné hodnoty,
      jaké mají sloupečky So a Po. Starší dny jsou pod nimi, výpis se roluje.
-     Devět hodin k fakturaci je Galochrom, tři a půl je nabídka pro
-     MedicalStore, a ta se nefakturuje, proto je u řádku napsané režie.
+     Devět hodin k fakturaci je Klient A, tři a půl je nabídka pro
+     Klienta B, a ta se nefakturuje, proto je u řádku napsané režie.
      Koruny jsou hodnota placených hodin při sazbě z nastavení, ne
      vystavené faktury. -->
 <style>
@@ -74,7 +74,7 @@
           <span class="lbl">Režie</span>
         </div>
         <div class="stat">
-          <div class="n" data-p="koruny">10 800</div>
+          <div class="n" data-p="koruny">10 000</div>
           <span class="lbl">Korun</span>
         </div>
       </div>
@@ -86,7 +86,7 @@
           <span class="lbl">Zapsat hodiny</span>
           <span class="lbl tuk" data-akce="druh" data-p="druh">Zakázka</span>
         </div>
-        <div class="txt psaci volba" data-akce="naco" data-p="cil">023 Galochrom</div>
+        <div class="txt psaci volba" data-akce="naco" data-p="cil">001 Klient A</div>
       </div>
 
       <div class="hstack between mt3">
@@ -109,11 +109,11 @@
 
       <div class="list tight" data-p="rozpis">
         <div class="row">
-          <span class="k">4. 8. Galochrom</span>
+          <span class="k">4. 8. Klient A</span>
           <span class="v">2,5</span>
         </div>
         <div class="row">
-          <span class="k">2. 8. MedicalStore, režie</span>
+          <span class="k">2. 8. Klient B, režie</span>
           <span class="v">3,5</span>
         </div>
       </div>
