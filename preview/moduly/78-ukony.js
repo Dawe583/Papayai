@@ -55,7 +55,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var D = window.Etalon.data;
   var O = window.Etalon.obrazovky;
 
-  // Pohyb a zvuk jsou volitelné vrstvy, plochý režim je smí celé vypnout.
+  // Pohyb a zvuk jsou volitelné vrstvy sestavení, obrazovka se o ně nesmí opřít.
   // Bez nich musí obrazovka fungovat celá, jen tiše a bez dojezdu, takže
   // náhrady končí ve stejném stavu, jen okamžitě.
   var P = window.Etalon.pohyb || {

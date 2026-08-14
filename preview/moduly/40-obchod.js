@@ -245,8 +245,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function cislo(n) { return D.cislo(n || 0); }
   function kc(n) { return cislo(n) + ' Kč'; }
 
-  function prazdno(nadpis, veta) {
-    return '<div class="prazdno"><b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+  /** Prázdný stav se značkou vlastního modulu. Třetí parametr kam je
+      nepovinný: značka se bere doslova z D.MODULY, jen se zvětší,
+      takže je to týž aparát jako v nabídce a liště. */
+  function prazdno(nadpis, veta, kam) {
+    var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
+    return '<div class="prazdno">' +
+      (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">' +
+        m.ico + '</svg>' : '') +
+      '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
 
   function radek(k, v, atr) {
@@ -667,7 +674,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       }), prazdno(
         'Zatím tu není žádný klient',
         'Karta vznikne sama, když založíš zakázku. Přidat se dá i tady, ' +
-        'třeba když je zatím jen o čem mluvit.'));
+        'třeba když je zatím jen o čem mluvit.', 'klienti'));
 
       // Karty dosednou po sobě jen při vstupu na obrazovku. Při aktualizaci
       // se hýbe ta, které se úkon týkal, ne celá krabice.
@@ -807,7 +814,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'krok', dalsiKrok(k));
       seznam(p(el, 'zakazky'), radkyZakazek(k),
         prazdno('Zatím žádná zakázka',
-          'Klienta už znám, práce ještě ne. Nová zakázka se zakládá v sekci Jobs.'));
+          'Klienta už znám, práce ještě ne. Nová zakázka se zakládá v sekci Jobs.',
+          'zakazky'));
       kresliKontakt(el, k);
 
       priPrichodu(el, function () { P.lamely(p(el, 'zakazky')); });
@@ -1115,7 +1123,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         return { klic: x.n.id, kod: polozkaNabidky(x) };
       }), prazdno(
         'Žádná nabídka',
-        'Zapiš tu, kterou jsi poslal, ať víš, jak dlouho leží bez odpovědi.'));
+        'Zapiš tu, kterou jsi poslal, ať víš, jak dlouho leží bez odpovědi.',
+        'nabidky'));
 
       var u = uspesnost();
       var duvod = nejcastejsiDuvod();
@@ -1233,10 +1242,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return D.filtr('sliby') === 'ja' && D.db.sliby.length
         ? prazdno('Ty nikomu nic nedlužíš',
             'Pod filtrem Já je prázdno. Přepnutím na Všichni je vidět, ' +
-            'co slíbili ostatní.')
+            'co slíbili ostatní.', 'sliby')
         : prazdno('Nikomu nic nedlužíš',
             'Prázdný seznam slibů je dobrá zpráva, ne nedodělek. Až něco slíbíš, ' +
-            'zapiš to hned, ať to nemusí držet hlava.');
+            'zapiš to hned, ať to nemusí držet hlava.', 'sliby');
     }
     var kod = otevrene.map(function (s) { return polozkaSlibu(s, tym); }).join('') +
       splnene.slice(0, SPLNENYCH_STROP).map(function (s) {
@@ -1248,7 +1257,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     if (!otevrene.length) {
       kod = prazdno('Všechno splněno',
-        'Nic nevisí. Splněné leží pod tím, kdyby ses chtěl podívat, co bylo.') + kod;
+        'Nic nevisí. Splněné leží pod tím, kdyby ses chtěl podívat, co bylo.',
+        'sliby') + kod;
     }
     return kod;
   }

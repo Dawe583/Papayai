@@ -71,7 +71,12 @@
 
       <div data-p="nalezeno">
 
-        <div class="hero mt1"><span data-p="ztrata">40 000</span><span class="unit">Kč ročně</span></div>
+        <!-- Menší řez hlavního čísla. Jednotka je tu dvě slova, Kč ročně,
+             a s přibaleným Space Groteskem, který je širší než býval
+             fallback, se plný řez s jednotkou na řádek nevešel: jednotka
+             se zalomila a přidala celý řádek výšky hlavního čísla.
+             Zmenší se tisk, ne panel, stejné pravidlo jako u statistik. -->
+        <div class="hero sm mt1"><span data-p="ztrata">40 000</span><span class="unit">Kč ročně</span></div>
         <!-- Věta se musí vejít na jeden řádek. Na dva se seznam posune
              o půl řádku dolů a poslední nález si sedne na lištu, tedy
              přesně to, co měří preview/check.js jako místo nad lištou. -->
@@ -131,6 +136,8 @@
       </div>
 
       <div class="prazdno" data-p="prazdno" hidden>
+        <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M15.5 15.5l5 5"/><path d="M7.5 10.5l2 2 4-4"/></svg>
         <b>Uklizeno</b>
         Za dvanáct měsíců zpátky se nenašel vzorec, kterým by utíkaly peníze.
         Prahy jsou nastavené vysoko schválně: nález, který svítí pořád,

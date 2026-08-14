@@ -184,15 +184,25 @@ Konkrétně, ať to není mlha:
 - na PC plynulé rolování knihovnou Lenis; licence MIT dovoluje přibalit
   ji do repozitáře jako zdroj, žádné CDN a žádná závislost na síti
 
-**Připravené podklady, ať se práce neopakuje:**
-- Lenis 1.3.26 už je přibalený v `preview/lenis/` i s licencí, otisk
-  ověřený proti registru npm, viz `preview/lenis/README.md`; zbývá
-  zapojit do sestavení pro PC rozvržení
-- kandidáti na písmo, všichni s kompletní češtinou a licencí OFL
-  z repozitáře google/fonts (cesta `ofl/<rodina>`): Space Grotesk
-  (proměnná osa vah, 137 kB), Exo 2 (proměnná osa, 304 kB), Chakra
-  Petch (statické řezy, 78 kB na řez); Orbitron je VYŘAZENÝ, chybí mu
-  ěčřůďťň, česky s ním psát nejde
+**Stav ze 14. srpna odpoledne, šestihodinová smyčka na prvním účtu:**
+- HOTOVO písmo: Space Grotesk, jednomyslná volba poroty tří pohledů
+  (rytá doktrína, futuristický charakter, tabulkové číslice). Subset
+  s češtinou leží v `preview/pismo/` (WOFF2, 33 kB) i s licencí OFL
+  a receptem, do sestavení jde jako base64 v `etalon.css`. Kandidáti
+  Exo 2 a Chakra Petch prohráli, Orbitron byl vyřazený bez hlasování,
+  chybí mu ěčřůďťň
+- HOTOVO Lenis: zapojený do sestavení appky, zapíná se jen nad 900
+  body, respektuje přepínání obrazovek, viz `preview/lenis/README.md`
+- HOTOVO animace bez výjimek: vypínání přes snížení pohybu a plochý
+  režim je pryč, nájezdy dostaly i obrazovky, které je neměly,
+  `03-design.md` a README mluví pravdu a nesou Davidovo rozhodnutí
+- HOTOVO první dávka rytých ikonek (šuplíky Settings, odkazy Data
+  a rejstřík, prázdné stavy se značkou modulu)
+- ZBÝVÁ z téhle položky: průběhy čísel (týdenní sloupce, commity
+  v čase, runway v čase), lépe rozložit některé sekce (Davidovo
+  zadání, zatím nekonkretizované, chce to návrh s porotou),
+  rozdělovník a report víc přístroje a míň tabulky, další dávky
+  ikonek
 
 Z původní doktríny `03-design.md` dál platí: hmota, dojezdy, nic přes
 0,45 s, nejvýš jeden vystouplý předmět a rozpočet vystouplých ploch do

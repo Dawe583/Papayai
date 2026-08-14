@@ -164,8 +164,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function cislo(n) { return D.cislo(n || 0); }
 
-  function prazdno(nadpis, veta) {
-    return '<div class="prazdno"><b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+  /** Prázdný stav se značkou vlastního modulu. Třetí parametr kam je
+      nepovinný: značka se bere doslova z D.MODULY, jen se zvětší,
+      takže je to týž aparát jako v nabídce a liště. */
+  function prazdno(nadpis, veta, kam) {
+    var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
+    return '<div class="prazdno">' +
+      (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">' +
+        m.ico + '</svg>' : '') +
+      '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
 
   function radek(k, v, atr) {
@@ -498,7 +505,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         });
       }
       seznam(p(el, 'dnesek'), radky, prazdno('Dnes nic nečeká',
-        'Žádný slib na dnešek ani nezařazený zápis. Prázdno tady znamená uklizeno.'));
+        'Žádný slib na dnešek ani nezařazený zápis. Prázdno tady znamená uklizeno.',
+        'sliby'));
     }
   };
 
@@ -622,7 +630,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       seznam(p(el, 'udalosti'), u.slice(0, 4).map(function (x) {
         return { klic: D.den(x.kdy) + '|' + x.text, kod: radek('Posun fáze', esc(x.text)) };
       }), prazdno(minut ? 'Klidný týden' : 'Za tenhle týden nic',
-                  'Žádný posun fáze. Zapsaný čas je výš ve sloupečcích.'));
+                  'Žádný posun fáze. Zapsaný čas je výš ve sloupečcích.', 'vykaz'));
     }
   };
 
@@ -663,7 +671,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       seznam(p(el, 'seznam'), zive.concat(pece).map(function (z) {
         return { klic: z.id, kod: polozkaZakazky(z) };
       }), prazdno('Na stole nic neleží',
-        'Založ první zakázku. Bez ní se nedá zapsat čas ani nic vyfakturovat.'));
+        'Založ první zakázku. Bez ní se nedá zapsat čas ani nic vyfakturovat.',
+        'zakazky'));
 
       var archiv = D.archiv();
       var zasuvka = p(el, 'zasuvka');
@@ -756,7 +765,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ? hist.map(function (h) {
           return radek(esc(velke(h.faze)), esc(D.datum(h.kdy) + ', ' + D.dnu(h.dnu)));
         }).join('')
-      : prazdno('Zatím nic', 'Historie se zapisuje při každém posunu fáze.');
+      : prazdno('Zatím nic', 'Historie se zapisuje při každém posunu fáze.',
+                'zakazky');
 
     // Vysunutá deska nepřijede s hotovým obsahem. Řádky na ni dosednou po
     // sobě, jak jede ven, jako když se na vytaženou desku sesype štos.
@@ -792,7 +802,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
             return '<div class="chk' + (x.done ? ' done' : '') + '" data-i="' + i + '">' +
               '<i class="box"></i><span>' + esc(x.text) + '</span></div>';
           }).join('')
-        : prazdno('Žádný seznam', 'Pro tenhle typ práce zatím není co odškrtávat.');
+        : prazdno('Žádný seznam', 'Pro tenhle typ práce zatím není co odškrtávat.',
+                  'zakazky');
     }
     nakresli();
     // Položky dosednou po sobě, jak deska jede ven. Jen při otevření:
@@ -1128,7 +1139,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (z && !x.fakturovatelne) text += ', ' + x.kategorie;
         return { klic: x.id, kod: radek(esc(text), D.hodiny(x.minuty)) };
       }), prazdno('Za tenhle měsíc nic',
-                  'Hodiny se zapisují nahoře, nejlíp večer toho dne, kdy vznikly.'));
+                  'Hodiny se zapisují nahoře, nejlíp večer toho dne, kdy vznikly.',
+                  'vykaz'));
     }
   };
 })();

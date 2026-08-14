@@ -175,8 +175,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return n + ' ' + pet;
   }
 
-  function prazdno(nadpis, veta) {
-    return '<div class="prazdno"><b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+  /** Prázdný stav se značkou vlastního modulu. Třetí parametr kam je
+      nepovinný: značka se bere doslova z D.MODULY, jen se zvětší,
+      takže je to týž aparát jako v nabídce a liště. */
+  function prazdno(nadpis, veta, kam) {
+    var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
+    return '<div class="prazdno">' +
+      (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">' +
+        m.ico + '</svg>' : '') +
+      '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
 
   function zapisPodle(id) {
@@ -725,10 +732,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // je jen tehdy, když je prázdný celý Inbox: pod filtrem Já může
       // hromádka ležet dál, jen není moje.
       var uklizeno = (!vse.length || D.filtr('hromadka') === 'vsichni')
-        ? prazdno('Je uklizeno', 'Podrž medailon a namluv, co se nesmí ztratit.')
+        ? prazdno('Je uklizeno', 'Podrž medailon a namluv, co se nesmí ztratit.',
+                  'hromadka')
         : prazdno('Nic tvého tu neleží',
                   'Pod filtrem Já je hromádka prázdná. Přepnutím na Všichni ' +
-                  'je vidět, co nasbírali ostatní.');
+                  'je vidět, co nasbírali ostatní.', 'hromadka');
       seznam(p(el, 'seznam'), ceka.map(function (w) {
         return { klic: w.id, kod: polozkaZapisu(w) };
       }), uklizeno);
@@ -990,10 +998,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Něco tu je, jen se to nedá najít v datech, a to je jiná věta.
       kod += prazdno(prik.length ? 'V datech k tomu nic není' : 'Nic k tomuhle není',
         'Hledá se v zakázkách, klientech, zápisech, rozhodnutích i nabídkách. ' +
-        'Zkus kratší slovo nebo číslo zakázky.');
+        'Zkus kratší slovo nebo číslo zakázky.', 'hledani');
     } else {
       kod += prazdno('Zatím není co hledat',
-        'Založ zakázku, nebo si namluv zápis. Hledat se pak dá přes všechno naráz.');
+        'Založ zakázku, nebo si namluv zápis. Hledat se pak dá přes všechno naráz.',
+        'hledani');
     }
     var host = slozeni(p(el, 'nalezy'), kod);
 

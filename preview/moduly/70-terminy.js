@@ -27,7 +27,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var D = window.Etalon.data;
   var O = window.Etalon.obrazovky;
 
-  // Zvuk je volitelná vrstva. Bez něj má obrazovka fungovat celá, jen tiše.
+  // Pohyb a zvuk jsou volitelné vrstvy sestavení, obrazovka se o ně
+  // nesmí opřít. Náhrady končí ve stejném stavu, jen okamžitě.
+  var P = window.Etalon.pohyb || {
+    lamely: function () {},
+    zmena: function (el, t) { if (el) el.textContent = t; }
+  };
   var Z = window.Etalon.zvuk || { cvak: function () {} };
 
   // Rám se skládá až za moduly, takže se hledá při každém použití.
@@ -74,8 +79,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return pet;
   }
 
-  function prazdno(nadpis, veta) {
-    return '<div class="prazdno"><b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+  /** Prázdný stav se značkou vlastního modulu. Třetí parametr kam je
+      nepovinný: značka se bere doslova z D.MODULY, jen se zvětší,
+      takže je to týž aparát jako v nabídce a liště. */
+  function prazdno(nadpis, veta, kam) {
+    var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
+    return '<div class="prazdno">' +
+      (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">' +
+        m.ico + '</svg>' : '') +
+      '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+  }
+
+  /** Co se má rozjet, až obrazovka dosedne, ne při každém překreslení.
+      Rám kreslí a příchod obrazovky pouští hned za kreslením, takže se
+      v kresli() o něm ještě neví. Fronta mikroúloh doběhne na konci téhož
+      kroku, tedy už po příchodu a ještě před vykreslením snímku: třída
+      příchodu v tu chvíli na ploše leží a nic mezitím neproblikne. */
+  function priPrichodu(el, co) {
+    if (!window.Promise) return;
+    Promise.resolve().then(function () {
+      var plocha = el.querySelector('.stage') || el;
+      if (plocha.classList.contains('najezd')) co();
+    });
   }
 
   /** Datum i s rokem. Deadlines sahají přes čtyři roky, takže samotný
@@ -155,7 +180,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<div class="radka"><i class="lamp' + (x.plati ? '' : ' off') + '"></i>' +
       '<span class="txt">' + esc(x.co) + '</span></div>' +
       '<div class="sub">' + esc(pod) + '</div>' +
-      '<div class="prodam">' + esc(x.prodam) + '</div>' +
+      // Rytá visačka před větou o prodeji, doslova značka modulu
+      // Proposals: věta o prodeji JE nabídka a jedno znamení má
+      // v appce znamenat jednu věc. U dalekého řádku ji ztlumí
+      // zděděná opacita .muted.
+      '<div class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>' +
+      '</svg> ' + esc(x.prodam) + '</div>' +
       (slib ? '<div class="sub slibeno">Slíbeno, ' + esc(D.zbyva(slib.termin)) + '</div>' : '') +
       '</div></div>';
   }
@@ -164,7 +195,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!vse.length) {
       return prazdno('Deadlines jsou prázdné',
         'Povinnosti jsou psané v datech, ne stahované ze sítě. Až přibude ' +
-        'zákon s datem a dozorem, přibude řádek.');
+        'zákon s datem a dozorem, přibude řádek.', 'terminy');
     }
     return vse.map(radekPovinnosti).join('');
   }
@@ -261,8 +292,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var plati = vse.filter(function (x) { return x.plati; }).length;
 
       // Hlavní číslo je počet povinností, které už platí, protože z nich
-      // plyne práce teď. Ostatní jsou kalendář, ne úkol.
-      pis(el, 'pocet', String(plati));
+      // plyne práce teď. Ostatní jsou kalendář, ne úkol. Změněný kus
+      // dosedne jako číslice na vodoměru, nezměněné číslo se nehne.
+      var poc = p(el, 'pocet');
+      if (poc) P.zmena(poc, String(plati));
       pis(el, 'popis', plati
         ? kusy(plati, 'povinnost už platí', 'povinnosti už platí', 'povinností už platí')
         : 'zatím nic neplatí');
@@ -273,6 +306,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'dalsi', dalsi ? 'Další ' + lhuta(dalsi) : 'Dál nic');
 
       slozeni(p(el, 'seznam'), seznam(vse));
+
+      // Povinnosti dosednou po řádcích, ale jen při vstupu na obrazovku.
+      // Při aktualizaci se přepíše jen to, co se změnilo, a seznam se
+      // pod rukama nerozsype.
+      priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
   };
 })();

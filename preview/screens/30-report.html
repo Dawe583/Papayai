@@ -108,6 +108,18 @@
     overflow-wrap: anywhere;
   }
 
+  /* Ryté značky nad dvojicí. K hodinám doslova značka modulu Timesheet,
+     ke commitům značka commitu na téže mřížce: tečka na svislé dráze. */
+  .s-report .dvojice svg {
+    display: block;
+    margin-bottom: 6px;
+    stroke: var(--ink-3);
+    stroke-width: 1.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
   /* Rytá věta o rozejití hodin a commitů. Je to věta, ne štítek, tak
      nemá verzálky ani prostrkání, jen rytinu do desky. */
   .s-report .pod {
@@ -182,12 +194,18 @@
 
         <div class="rule bleed mt1"></div>
 
+        <!-- Ryté značky nad dvojicí: k hodinám doslova značka modulu
+             Timesheet, ke commitům značka commitu na téže mřížce. Do
+             textového pásu níž žádná značka nepatří, ten jde do
+             schránky a v mailu by z ní zbyl binec. -->
         <div class="dvojice mt3">
           <div>
+            <svg width="16" height="16" viewBox="0 0 24 24" class="zn" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5h4"/></svg>
             <div class="num" data-p="hodiny">12,5</div>
             <div class="sub" data-p="hodinyPod">hodin, 3 zakázky</div>
           </div>
           <div data-p="git">
+            <svg width="16" height="16" viewBox="0 0 24 24" class="zn" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5"/></svg>
             <div class="num" data-p="commity">27</div>
             <div class="sub" data-p="commityPod">commitů, 30 dní</div>
           </div>
@@ -206,7 +224,7 @@
 
         <div class="rule bleed mt2"></div>
 
-        <div class="pas mt2">
+        <div class="pas mt2" data-lenis-prevent>
           <div class="text" data-p="text">Report, minulý týden
 3. až 9. srpna 2026, všichni
 
@@ -247,6 +265,8 @@ VYSTAVENÉ FAKTURY
       <!-- Za období, ve kterém se nic nestalo. Není to chyba a nejsou to
            nuly v tabulce: je to věta, která říká, co se dá udělat dál. -->
       <div class="prazdno" data-p="prazdno" hidden>
+        <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg>
         <b>Nic se nestalo</b>
         <span data-p="prazdnoVeta">Za minulý týden není v přístroji zapsaná
         ani hodina, žádný posun fáze, splněný slib ani vystavená faktura.

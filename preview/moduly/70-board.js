@@ -54,6 +54,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // zmizet. Náhrady proto končí ve stejném stavu, jen okamžitě.
   var P = window.Etalon.pohyb || {
     zamitni: function () {},
+    lamely: function () {},
+    zmena: function (el, t) { if (el) el.textContent = t; },
     bezPohybu: function () { return true; }
   };
   var Z = window.Etalon.zvuk || { cvak: function () {} };
@@ -89,6 +91,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return el;
   }
 
+  /** Co se má rozjet, až obrazovka dosedne, ne při každém překreslení.
+      Rám kreslí a příchod obrazovky pouští hned za kreslením, takže se
+      v kresli() o něm ještě neví. Fronta mikroúloh doběhne na konci téhož
+      kroku, tedy už po příchodu a ještě před vykreslením snímku: třída
+      příchodu v tu chvíli na ploše leží a nic mezitím neproblikne. */
+  function priPrichodu(el, co) {
+    if (!window.Promise) return;
+    Promise.resolve().then(function () {
+      var plocha = el.querySelector('.stage') || el;
+      if (plocha.classList.contains('najezd')) co();
+    });
+  }
+
   /** Do značek nesmí nic syrového. Jména lidí i názvy zakázek se píšou
       rukou a majitel se navíc může jmenovat po značce, kterou by
       prohlížeč vzal vážně. */
@@ -104,8 +119,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return pet;
   }
 
-  function prazdno(nadpis, veta) {
-    return '<div class="prazdno"><b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+  /** Prázdný stav se značkou vlastního modulu. Třetí parametr kam je
+      nepovinný: značka se bere doslova z D.MODULY, jen se zvětší,
+      takže je to týž aparát jako v nabídce a liště. */
+  function prazdno(nadpis, veta, kam) {
+    var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
+    return '<div class="prazdno">' +
+      (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">' +
+        m.ico + '</svg>' : '') +
+      '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
 
   // ============================================================
@@ -221,7 +243,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return prazdno('Není co dělit',
         'Rozdělovník se plní sám z rozdělaných zakázek a z nesplněných ' +
         'slibů, ručně se do něj nezapisuje. Až nějaké budou, objeví se tu ' +
-        'řádky.') +
+        'řádky.', 'board') +
         '<div class="center mt3">' +
         '<button class="pill solid" data-go="nova">Nová zakázka</button></div>';
     }
@@ -501,7 +523,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var obrazovka = el.querySelector('.s-board');
       if (obrazovka) obrazovka.classList.toggle('jeden', sl.length > STROP_SLOUPCU);
 
-      pis(el, 'pocet', String(r.kolik));
+      // Změněný kus čísla dosedne jako číslice na vodoměru, nezměněné
+      // číslo se nehne.
+      var poc = p(el, 'pocet');
+      if (poc) P.zmena(poc, String(r.kolik));
       slozeni(p(el, 'kdo'), prepinac(r, sl));
       poloha(el);
       slozeni(p(el, 'tabulka'), tabulka(r, sl));
@@ -509,6 +534,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         ? 'Ťuknutím se práce přiřadí, podržením stavu posune dál'
         : '');
       slozeni(p(el, 'spolecne'), spolecne());
+
+      // Mřížka dosedne po řádcích, ale jen při vstupu na obrazovku.
+      // Při aktualizaci se hýbe průsečík, kterého se úkon týkal, ne
+      // celá tabulka. Prázdná deska nemá mřížku a nehýbe se nic.
+      priPrichodu(el, function () {
+        P.lamely(el.querySelector('[data-p="tabulka"] .mrizka'));
+      });
     }
   };
 })();

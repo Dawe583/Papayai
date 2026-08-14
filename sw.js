@@ -13,8 +13,13 @@
    Bez zvednutí verze by stará obsluha běžela dál i se svým starým
    seznamem ZVENKU, ta níž doplněná cesta by se do ní nikdy nedostala
    a oprava by se projevila jen na zařízeních, která appku ještě
-   neviděla. Právě proto se verze zvedá spolu se seznamem, ne zvlášť. */
-const KES = 'etalon-v3';
+   neviděla. Právě proto se verze zvedá spolu se seznamem, ne zvlášť.
+
+   Verze v4 seznam nemění: zvedla se s přibalením písma Space Grotesk
+   do index.html, aby se předkešovaná stránka '/' v ZAKLAD na zařízeních
+   obnovila hned při instalaci nové obsluhy, ne až první online
+   návštěvou. */
+const KES = 'etalon-v4';
 
 const ZAKLAD = [
   '/',

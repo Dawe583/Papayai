@@ -894,6 +894,24 @@ async function prazdnaAppka(b) {
     return s === 'none';
   });
 
+  // Plochý režim je od 14. srpna čistě vzhledový přepínač (rozhodnutí
+  // Davida, docs/16-backlog.md položka 7): stíny zahodí, ale pohyb
+  // nechává. Kdyby se do CSS vrátil zabiják animation-duration nebo by
+  // bezPohybu() zase začalo vracet true, tahle zkouška to řekne nahlas.
+  await zkus('animace běží i v plochém režimu', () => {
+    document.body.classList.add('plochy');
+    const el = document.createElement('i');
+    el.className = 'lamp';
+    document.body.appendChild(el);
+    const s = getComputedStyle(el);
+    const jmeno = s.animationName;
+    const doba = parseFloat(s.animationDuration);
+    el.remove();
+    document.body.classList.remove('plochy');
+    if (window.Etalon.pohyb.bezPohybu() !== false) return false;
+    return jmeno === 'pulse' && doba > 1 ? jmeno + ' ' + doba + 's' : false;
+  });
+
   // Tři zkoušky na Runway jako obrazovku, ne jako výpočet. Číslo bez
   // stavu účtu je nejdražší lež, jakou umí appka vyrobit: vypadá jako
   // údaj a rozhoduje se podle ní o penězích.

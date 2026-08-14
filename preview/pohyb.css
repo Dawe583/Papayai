@@ -33,12 +33,11 @@
      .doskok  .klape  .hleda  .prave  .odklopena  .poplach  .nahrava
    Nasazuje je pohyb.js. Kdo si je nasadí ručně, musí je taky sundat.
 
-   Vypínače, obojí platí na celý dokument:
-     .plochy                    plochý režim, viz přístupnost
-     prefers-reduced-motion     systémové snížení pohybu
-   Obojí končí ve stejném stavu, jen okamžitě. Výjimka jsou stavové
-   animace, tedy pulz kontrolky, otáčení prstence a hledající ručička:
-   nesou informaci a bez druhého kanálu by se ztratila.
+   Vypínač pohybu žádný není. Plochý režim (.plochy na body) je čistě
+   vzhledový přepínač: zahodí stíny, přechody a zrno, pohyb nechává.
+   Systémové snížení pohybu appka vědomě ignoruje, je to rozhodnutí
+   Davida ze 14. srpna (docs/16-backlog.md, položka 7): animace
+   a efekty běží všude, na PC i na mobilu, bez omezení a výjimek.
    ============================================================ */
 
 :root {
@@ -682,12 +681,13 @@ i.klesa {
    Vlastní přepínač z 03-design.md. Zachová geometrii a rozvržení,
    zahodí přechody, stíny a zrno. Užitečné i na starším zařízení.
 
-   Dva zásahy navíc oproti prvnímu návrhu:
-   1. Pohyb se zkrátí na nulu, protože plochý režim je i úsporný.
-   2. Prvky, které nesly netextový kontrast stínem, dostanou obrys.
-      Bez toho by po zahození stínů spadl sloupec grafu na 1.02:1
-      a drážka hledání na 1.68:1, tedy přesně tam, kde byly před
-      opravou popsanou v 03-design.md.
+   Pohyb naplocho běží dál v plné době: plochý režim býval i vypínačem
+   pohybu, ale to Davidovo zadání ze 14. srpna ruší (docs/16-backlog.md,
+   položka 7), animace jedou všude bez výjimek. Zásah navíc oproti
+   prvnímu návrhu zůstává jeden: prvky, které nesly netextový kontrast
+   stínem, dostanou obrys. Bez toho by po zahození stínů spadl sloupec
+   grafu na 1.02:1 a drážka hledání na 1.68:1, tedy přesně tam, kde
+   byly před opravou popsanou v 03-design.md.
    ============================================================ */
 body.plochy::after { display: none; }
 
@@ -696,10 +696,6 @@ body.plochy::after { display: none; }
 .plochy *::after {
   box-shadow: none !important;
   text-shadow: none !important;
-  animation-duration: 0.001s !important;
-  animation-delay: 0s !important;
-  transition-duration: 0.001s !important;
-  transition-delay: 0s !important;
 }
 
 .plochy .screen { background-image: none; background-color: var(--panel-a); }
@@ -781,42 +777,10 @@ body.plochy::after { display: none; }
 .plochy .flap::after { top: 50%; height: 1px; background: var(--page); }
 .plochy .flap.gap { background: none; }
 
-/* ============================================================
-   SNÍŽENÍ POHYBU
-   Systémové nastavení. Všechno skončí ve stejném stavu, jen okamžitě.
-   Ne že se nestane nic.
-   ============================================================ */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001s !important;
-    animation-delay: 0s !important;
-    transition-duration: 0.001s !important;
-    transition-delay: 0s !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* Stavové animace zůstávají v obou režimech. Pulz kontrolky, otáčení
-   prstence a rozkmitaná ručička nejsou ozdoba: nesou stav, který se
-   jinak nedá přečíst. Doba je delší a amplituda menší, aby to bylo
-   spíš dýchání než blikání.
-
-   Zhasnutá kontrolka se sem nepočítá. Ta žádný stav nedrží pulzem,
-   ta ho drží tím, že je tmavá, a rozsvítit ji tady natvrdo by z
-   vypnutého stavu udělalo zapnutý. Proto :not(.off). */
-@media (prefers-reduced-motion: reduce) {
-  .lamp:not(.off) { animation: pulse 4s var(--ease) infinite !important; }
-  .lamp.poplach { animation: pulse-poplach 1.6s steps(1, end) infinite !important; }
-  .phases i.now { animation: pulse 4s var(--ease) infinite !important; }
-  .medallion.nahrava .ring { animation: spin 8s linear infinite !important; }
-  .dial-hand.hleda { animation: hleda 1.8s ease-in-out infinite !important; }
-  .start .znak { animation: dychani 3s ease-in-out infinite !important; }
-}
-.plochy .lamp:not(.off) { animation: pulse 2.6s var(--ease) infinite !important; }
-.plochy .lamp.poplach { animation: pulse-poplach 0.9s steps(1, end) infinite !important; }
-.plochy .phases i.now { animation: pulse 2.6s var(--ease) infinite !important; }
-.plochy .medallion.nahrava .ring { animation: spin 5s linear infinite !important; }
-.plochy .dial-hand.hleda { animation: hleda 0.9s ease-in-out infinite !important; }
-.plochy .start .znak { animation: dychani 1.8s ease-in-out infinite !important; }
+/* Blok snížení pohybu tady býval a už není. Systémové
+   prefers-reduced-motion appka vědomě ignoruje, rozhodnutí Davida ze
+   14. srpna (docs/16-backlog.md, položka 7): animace a efekty všude,
+   bez omezení a výjimek. Stavové animace tím přišly o zpomalené
+   varianty a platí jen jejich základní doby, tedy pulz kontrolky
+   a fázového pásku v etalon.css, poplach, prstenec nahrávání
+   a hledající ručička výš v tomhle souboru a dýchání značky v app.css. */

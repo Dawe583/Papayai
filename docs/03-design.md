@@ -170,7 +170,9 @@ Detaily:
   bodů. Musí to být na hranici vnímatelnosti, jinak je to atrakce.
 - Reaguje jen sklo, leštěný kov a hrany. Papír a guma ne, protože ty se
   v realitě nelesknou.
-- Vypíná se v režimu snížení pohybu a v úsporném režimu.
+- Vypnout se dá jedině páčkou Pohyblivé světlo v Nastavení, tedy volbou
+  člověka přímo v appce. Na systémové snížení pohybu appka vědomě
+  nereaguje, viz oddíl Přístupnost, bod 4.
 
 Tohle je věc, kterou skeuomorfismus v roce 2013 neuměl, protože se kreslil do
 obrázků. Dneska je z toho shader a je to přesně ten prvek, kvůli kterému bude
@@ -256,11 +258,16 @@ pravidla:
 
 ## Typografie
 
-Přebírá se z webu, kvůli konzistenci a proto, že to už je vyladěné.
+Od položky 7 backlogu (Davidovo zadání ze 14. srpna) nese celou appku
+jedno přibalené písmo: **Space Grotesk**, proměnná osa vah 300 až 700,
+subset s původem a otiskem v `preview/pismo/README.md`. Appka běží
+offline a pro písmo nesmí sahat na síť, proto je vložené jako base64
+v `preview/etalon.css`.
 
-- **Instrument Serif** na velká čísla, nadpisy a gravírované popisky. Působí
-  jako rytina do kovu, což je přesně ta nadčasová poloha.
-- **Google Sans Flex** (nebo Inter) na rozhraní, seznamy, text.
+- **Váha 500** na velká čísla, nadpisy a gravírované popisky, tedy na
+  všechno vyryté. Dřívější dvojici Instrument Serif a Google Sans Flex
+  nahradila jedna rodina, hierarchii drží váha a velikost.
+- **Váha 400** na rozhraní, seznamy, text. Jiné váhy se nepoužívají.
 - **Všechna čísla tabulková.** V přístroji se číslice nesmí kývat.
 - Popisky na panelu **verzálkami s prostrkáním 0.08 em**, jako ražba do kovu.
 - Velikosti: číslo na panelu 64 bodů, nadpis modulu 28, řádek seznamu 17,
@@ -299,10 +306,14 @@ Odlesk podle náklonu jde do jediné proměnné `--tilt`, kterou už drží
 sám, pohyb do něj jen tlumeně zapisuje. Bez tlumení by odlesk kmital
 s chvěním ruky.
 
-Vypínače platí na celý dokument a musí končit ve **stejném stavu, jen
-okamžitě**, ne že se nestane nic: snížení pohybu a plochý režim. Výjimka
-jsou stavové animace, tedy pulz kontrolky a otáčení prstence při běžících
-stopkách. Ty nesou informaci a bez druhého kanálu by se ztratila.
+Vypínač pohybu žádný není, animace a efekty běží všude, na PC i na
+mobilu, bez omezení a výjimek. Je to vědomé rozhodnutí Davida ze
+14. srpna (`16-backlog.md`, položka 7): dřívější vypínání přes systémové
+snížení pohybu a přes plochý režim je zrušené. Plochý režim zůstal jako
+čistě vzhledový přepínač (zahodí přechody, stíny a zrno), pohyb nechává
+běžet v plné době. Stavové animace, tedy pulz kontrolky, otáčení
+prstence a hledající ručička, tím přestaly být výjimkou a jsou prostě
+součástí jednoho pravidla.
 
 ---
 
@@ -340,7 +351,8 @@ věc v celé appce, takže stojí za to ji tam mít.
 ## Přístupnost
 
 Skeuomorfismus umí být nepřístupný, když se hloubka plete s informací. Pravidla,
-která to hlídají. Web má prohlášení podle WCAG 2.2 AA, appka by neměla být horší.
+která to hlídají. Web má prohlášení podle WCAG 2.2 AA, appka by neměla být horší,
+s jednou vědomou a přiznanou výjimkou: zastavení pohybu, viz bod 4.
 
 1. **Kontrast textu minimálně 4.5:1** vůči skutečnému podkladu v místě textu,
    ne vůči průměru přechodu. Měří se na nejsvětlejším i nejtmavším místě
@@ -349,12 +361,23 @@ která to hlídají. Web má prohlášení podle WCAG 2.2 AA, appka by neměla b
    polohu, kontrolka má i text stavu.
 3. **Dynamický typ** až do největší velikosti. Panely rostou, text se nikdy
    neořezává. Klapkové počítadlo se při velkém písmu mění na obyčejné číslo.
-4. **Snížení pohybu** vypne světlo podle náklonu, překlápění, setrvačnost
-   ručiček a probuzení panelu.
+4. **Snížení pohybu** appka vědomě ignoruje a pohyb nechává běžet.
+   Je to rozhodnutí Davida ze 14. srpna (`16-backlog.md`, položka 7):
+   animace a efekty všude, bez omezení a výjimek. Kdo chce klidnější
+   přístroj, má v Nastavení páčku Pohyblivé světlo a plochý režim.
+   Tenhle bod je zároveň jediné místo, kde appka vědomě nesplňuje
+   úroveň AA: kritérium 2.2.2 (Pause, Stop, Hide) žádá u samospouštěného
+   pohybu delšího než pět vteřin mechanismus zastavení, a ten v appce
+   není. Nekonečné animace (pulz kontrolky, otáčení prstence, hledající
+   ručička, dýchání značky) ani setrvačnost plynulého rolování se
+   vypnout nedají: páčka Pohyblivé světlo řídí jen odlesk podle náklonu
+   a plochý režim pohyb nezastavuje. Prohlášení o shodě proto platí
+   jen s touhle výjimkou.
 5. **Snížení průhlednosti** zploští sklo na plnou plochu.
 6. **Zvýšení kontrastu** přidá prvkům jednobodovou obrysovou linku.
 7. **Plochý režim** jako vlastní přepínač: zachová geometrii a rozvržení,
-   zahodí přechody, stíny a zrno. Užitečné i na starším zařízení.
+   zahodí přechody, stíny a zrno. Užitečné i na starším zařízení. Pohyb
+   nezastavuje, od 14. srpna je to čistě vzhledový přepínač.
 8. **VoiceOver** popisuje prvky funkčně, tedy "páčka stopek, vypnuto", ne
    "obrázek".
 9. **Cíle dotyku minimálně 44 bodů**, i když je knoflík vizuálně menší.
@@ -469,7 +492,8 @@ Ikona je vlastně medailon z lišty, jen bez vroubkovaného prstence.
 - Systém stínů z neumorfismu, zbavený modrého nádechu (viz `--neu-out`,
   `--neu-in` v `style.css`).
 - Úhel přechodu 145 stupňů.
-- Písma Instrument Serif a Google Sans Flex, obě self hostovaná a pod OFL.
+- Písma se od položky 7 backlogu nepřebírají: appka nese vlastní
+  přibalený Space Grotesk pod OFL, viz `preview/pismo/README.md`.
 - Křivka pohybu `cubic-bezier(0.16, 1, 0.3, 1)` jako výchozí pro dojezdy.
 - Zdrženlivý tón textů: krátké věty, žádné superlativy, žádné pomlčky.
 

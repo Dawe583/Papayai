@@ -64,6 +64,19 @@
   }
   /* Daleká povinnost. Potlačená celá, i s tím, co by z ní šlo prodat. */
   .s-terminy .item.dalek .prodam { color: inherit; }
+
+  /* Rytá visačka před větou o prodeji, doslova značka modulu Proposals:
+     věta o prodeji JE nabídka. U dalekého řádku ji ztlumí zděděná
+     opacita .muted, nic navíc. */
+  .s-terminy .prodam svg {
+    stroke: var(--ink-3);
+    stroke-width: 1.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: -1px;
+    margin-right: 4px;
+  }
 </style>
 <div class="phone">
   <div class="screen s-terminy">
@@ -95,7 +108,7 @@
             <div class="radka"><i class="lamp"></i>
               <span class="txt">AI Act, článek 50: povinnost transparentnosti</span></div>
             <div class="sub">Platí od 2. 8. 2026, kdo nasazuje chatboty a generovaný obsah, dozor ČTÚ</div>
-            <div class="prodam">Audit označení výstupů a úprava chatbotů.</div>
+            <div class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg> Audit označení výstupů a úprava chatbotů.</div>
             <div class="sub slibeno">Slíbeno, za 6 dní</div>
           </div>
         </div>
@@ -105,7 +118,7 @@
             <div class="radka"><i class="lamp off"></i>
               <span class="txt">AI Act: vysoce rizikové systémy, první vlna</span></div>
             <div class="sub">Od 2. 12. 2027, za 16 měsíců, provozovatele vysoce rizikových systémů, dozor ČTÚ</div>
-            <div class="prodam">Zatím nic, je to daleko. Neprodávej naléhavost, která není.</div>
+            <div class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg> Zatím nic, je to daleko. Neprodávej naléhavost, která není.</div>
           </div>
         </div>
 

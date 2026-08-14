@@ -439,11 +439,19 @@ def sestav_appku(css: str) -> str:
         c = PREVIEW / jmeno
         return c.read_text(encoding="utf-8") if c.exists() else ""
 
-    # Pořadí je závazné: data jsou smlouva, pohyb a zvuk jsou nářadí,
-    # moduly kreslí obrazovky a app.js je rám, který to spustí.
+    # Pořadí je závazné: knihovna Lenis jde přede vším, aby window.Lenis
+    # existoval, než ho app.js zapne. Pak data jako smlouva, pohyb a zvuk
+    # jako nářadí, moduly kreslí obrazovky a app.js je rám, který to spustí.
     # Vymyšlená data tu nejsou žádná a nikdy být nesmí, viz UKAZKOVE dole.
+    #
+    # Lenis je přibalený v preview/lenis/ (viz tamní README.md), žádné CDN:
+    # appka je offline a pro kód nesmí na síť. Odkaz na mapu se odřízne,
+    # mapa v sestavení není a devtools by ji marně hledaly.
+    lenis = "\n".join(r for r in cti("lenis/lenis.min.js").splitlines()
+                      if not r.startswith("//# sourceMappingURL"))
     moduly = sorted((PREVIEW / "moduly").glob("*.js")) if (PREVIEW / "moduly").exists() else []
     skripty = "\n".join(
+        [lenis] +
         [cti(j) for j in ("data.js", "zvuk.js", "pohyb.js", "qr.js", "sablony.js")] +
         [m.read_text(encoding="utf-8") for m in moduly] +
         [cti("app.js")]
@@ -505,7 +513,7 @@ GALERIE_CSS = """
 .head { text-align: center; margin-bottom: 96px; }
 .head .mark { width: 46px; height: 46px; margin: 0 auto 26px; background: var(--ink);
   -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
-.head h1 { font-family: "Instrument Serif", "Times New Roman", serif; font-weight: 400;
+.head h1 { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500;
   font-size: clamp(44px, 7vw, 68px); line-height: 1.02; letter-spacing: -0.015em; text-shadow: var(--engrave); }
 .head p { color: var(--ink-2); max-width: 520px; margin: 20px auto 0; font-size: 15px; }
 .head .odkaz { display: inline-block; margin-top: 26px; font-size: 12.5px; color: var(--ink-2);
@@ -513,7 +521,7 @@ GALERIE_CSS = """
 .skin-switch { display: inline-flex; align-items: center; gap: 16px; margin-top: 30px; }
 .skin-switch span { font-size: 9.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-3); }
 .sect { margin-top: 110px; }
-.sect > h2 { font-family: "Instrument Serif", "Times New Roman", serif; font-weight: 400;
+.sect > h2 { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500;
   font-size: 34px; text-align: center; text-shadow: var(--engrave); }
 .sect > .sub { text-align: center; color: var(--ink-2); font-size: 14px; margin: 14px auto 0; max-width: 520px; }
 .sect > .line { height: 1px; max-width: 120px; margin: 44px auto 0;
@@ -654,8 +662,9 @@ POZNAMKY = """
   <li>Chybí tu tři věci, které v nativní appce ponesou většinu dojmu: zrno generované
       shaderem, broušený kov s podélným vláknem a hlavně odlesk, který se hýbe
       podle náklonu telefonu.</li>
-  <li>Písma jsou nahrazená systémovými. V appce to je Instrument Serif na čísla
-      a nadpisy a Google Sans Flex na rozhraní, obě už jsou self hostovaná na webu.</li>
+  <li>Písmo je přibalené Space Grotesk, proměnná osa vah a tabulkové číslice,
+      subset s původem a otiskem v <b>preview/pismo/README.md</b>. Nese displej
+      i rozhraní, rozdíl hlídá váha: 500 na vyrytém, 400 na textu.</li>
   <li>Zdroj: <b>preview/etalon.css</b> a fragmenty v <b>preview/screens/</b>.
       Skládá se to příkazem <b>python3 preview/build.py</b>.</li>
 </ul>

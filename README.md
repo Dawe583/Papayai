@@ -87,9 +87,10 @@ a `preview/pohyb.js`:
 - načítání je rozkmitaná ručička, nic neproblikává,
 - nic netrvá přes 0.45 s.
 
-Snížení pohybu i plochý režim to všechno vypnou. Stavové animace, tedy pulz
-kontrolky a otáčení prstence při nahrávání zápisu, se ale nevypínají: nesou
-informaci a bez druhého kanálu by se ztratila.
+Animace běží vždy a všude, na PC i na mobilu, bez omezení a výjimek.
+Systémové snížení pohybu appka vědomě ignoruje a plochý režim mění jen
+vzhled, ne pohyb. Je to rozhodnutí Davida ze 14. srpna, zapsané
+v `docs/16-backlog.md` u položky 7.
 
 ## Design
 

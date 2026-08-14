@@ -45,11 +45,13 @@
   /* Odometr nad deset milionů. Zmenší se počítadlo, ne panel. */
   .s-kasa-rok .hero.uzke { font-size: 34px; }
 
-  /* Předpověď nese víc váhy než běžný seznam, tak má číslo v rytém serifu.
+  /* Předpověď nese víc váhy než běžný seznam, tak má číslo v řezu
+     displeje, tedy ve váze 500 jako hlavní číslo a nadpisy.
      Šest měsíců místo tří ale znamená šest řádků, tak se musí přitáhnout,
      jinak předpověď nedosedne nad lištu. */
   .s-kasa-rok .predpoved .v {
-    font-family: "Instrument Serif", "Times New Roman", serif;
+    font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+    font-weight: 500;
     font-size: 19px;
     line-height: 1.2;
     text-align: right;
@@ -60,12 +62,13 @@
   .s-kasa-rok .predpoved > .row { padding-top: 8px; padding-bottom: 8px; }
 
   /* Vážený díl. Stejná veličina, menší jistota, tak stojí pod jistým
-     číslem a v potlačené tuši a v písmu rozhraní, ne v serifu. Rozdíl
-     nese materiál a velikost, ne barva. */
+     číslem v potlačené tuši a v běžné váze textu, ne v řezu displeje.
+     Rozdíl nese materiál a velikost, ne barva. */
   .s-kasa-rok .predpoved .vaz {
     display: block;
     margin-top: 2px;
-    font-family: "Google Sans Flex", Inter, system-ui, sans-serif;
+    font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+    font-weight: 400;
     font-style: normal;
     font-size: 11.5px;
     line-height: 1.2;
@@ -155,6 +158,8 @@
       </div>
 
       <div class="prazdno" data-p="prazdno" hidden>
+        <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
         <b>Rok je zatím prázdný</b>
         Žádná zaplacená faktura ani zapsaná hodina. Sloupečky se objeví, jakmile
         se sečte první měsíc.
@@ -179,6 +184,8 @@
       </div>
 
       <div class="prazdno" data-p="predpovedPrazdno" hidden>
+        <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
         <b>Nic se nečeká</b>
         Žádná vystavená faktura ani rozdělaná zakázka. V předpovědi je pak
         nula a runway se krátí sama.

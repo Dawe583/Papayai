@@ -95,15 +95,6 @@
   .s-radar .dial-lift,
   .s-radar .rant { pointer-events: none; }
 
-  /* Paprsek nese stav, tedy že se venku právě sahá pro soubor. Stavové
-     animace zůstávají i ve sníženém pohybu a v plochém režimu, jen
-     pomaleji, stejně jako pulz kontrolky v pohyb.css. Bez toho by
-     hledání a klid vypadaly úplně stejně. */
-  @media (prefers-reduced-motion: reduce) {
-    .s-radar .paprsek.hleda { animation: spin 5s linear infinite !important; }
-  }
-  .plochy .s-radar .paprsek.hleda { animation: spin 3.6s linear infinite !important; }
-
   /* Řádek nálezu. Nižší než ponk zakázek, protože nad ním stojí přístroj.
      Dlouhý nadpis se zalomí uvnitř svého sloupce, částka si drží vlastní.
      Nic nepřeteče ven. */
@@ -215,6 +206,8 @@
       </div>
 
       <div class="prazdno" data-p="prazdno" hidden>
+        <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg>
         <b>Nic na obzoru</b>
         Lovec čte veřejné zakázky a nové firmy jednou týdně. Deset nálezů
         za týden by znamenalo, že jsou špatně prahy, ne že se daří.

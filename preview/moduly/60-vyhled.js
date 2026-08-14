@@ -20,7 +20,7 @@ window.Etalon = window.Etalon || {};
 
   var D = window.Etalon.data;
 
-  // Pohyb je volitelná vrstva, plochý režim ji smí celou vypnout.
+  // Pohyb je volitelná vrstva sestavení, obrazovka se o ni nesmí opřít.
   // Když chybí, počítadlo jen zapíše text a obrazovka stojí dál. Náhrady
   // proto končí ve stejném stavu jako pohyb, jen okamžitě.
   var P = window.Etalon.pohyb || {

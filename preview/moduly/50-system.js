@@ -96,8 +96,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return n + ' ' + pet;
   }
 
-  function prazdno(nadpis, veta) {
-    return '<div class="prazdno"><b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
+  /** Prázdný stav se značkou vlastního modulu. Třetí parametr kam je
+      nepovinný: značka se bere doslova z D.MODULY, jen se zvětší,
+      takže je to týž aparát jako v nabídce a liště. */
+  function prazdno(nadpis, veta, kam) {
+    var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
+    return '<div class="prazdno">' +
+      (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">' +
+        m.ico + '</svg>' : '') +
+      '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
 
   /** Číslo z pole. Bere se tabulkový zápis s mezerami v tisících, protože
@@ -1188,7 +1195,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     slozeni(p(el, 'pocty'), prazdny
       ? prazdno('Zatím není co zálohovat',
-                'Založ zakázku nebo změř čas. Záloha se hodí, až v přístroji něco bude.')
+                'Založ zakázku nebo změř čas. Záloha se hodí, až v přístroji něco bude.',
+                'data')
       : pocty());
     pis(el, 'odkdy', prazdny ? 'Čerstvá instalace' : 'Od ' + datumSRokem(odkdy()));
 

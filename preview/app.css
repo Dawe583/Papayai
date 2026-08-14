@@ -98,14 +98,9 @@ body.app textarea { user-select: text; -webkit-user-select: text; }
   color: var(--ink-2);
 }
 
-/* Prázdno je stav, ne chyba. Používá se všude, kde seznam nemá řádky. */
-.prazdno {
-  margin-top: var(--s3);
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-.prazdno b { display: block; color: var(--ink); font-weight: 500; margin-bottom: 4px; }
+/* Styl prázdného stavu (.prazdno) je v etalon.css u seznamů. Prázdné
+   stavy se značkou nesou i statické fragmenty, takže na něj musí
+   dosáhnout galerie a vývojová smyčka, které app.css nepřibalují. */
 
 /* Věta, která platí jen na stole. Vkládá ji stulTexty() v app.js vedle
    té původní, aby se telefonu nic nemazalo a přepínalo se to samotným

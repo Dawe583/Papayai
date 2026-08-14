@@ -27,10 +27,10 @@ window.Etalon = window.Etalon || {};
 
   var D = window.Etalon.data;
 
-  // Pohyb a zvuk jsou volitelné vrstvy. Zvuk je podle návrhu defaultně
-  // vypnutý a pohyb se dá celý vypnout plochým režimem, takže jejich
-  // nepřítomnost nesmí položit start appky. Když chybí, zaskočí je
-  // prázdné náhrady a appka běží dál, jen tiše a bez dojezdů.
+  // Pohyb a zvuk jsou volitelné vrstvy sestavení. Zvuk je podle návrhu
+  // defaultně vypnutý, takže jejich nepřítomnost nesmí položit start
+  // appky. Když chybí, zaskočí je prázdné náhrady a appka běží dál,
+  // jen tiše a bez dojezdů.
   var TICHO = { cvak: function () {}, nastavZvuk: function () {} };
   var STUJ = {
     odometr: function (el, t) { if (el) el.textContent = t; },
@@ -96,8 +96,65 @@ window.Etalon = window.Etalon || {};
       // zůstalo na telefonu napsané jméno řádku, který tam není.
       if (aktualni) prekresli();
       else slotyKresli();
+      // Přejezd mezí nasadí nebo uklidí plynulé rolování: zapni se pod
+      // prahem sám postará o zničení instance, telefon zůstane netknutý.
+      Plynule.zapni(aktualni ? pohledy[aktualni] : null);
+      // Totéž pro vysouvací desku. zapniDesku začíná úklidem staré
+      // instance a pod prahem novou nevytvoří, takže jedno volání řeší
+      // oba směry: zúžení s otevřenou plachtou desku zbaví Lenisu,
+      // roztažení jí ho na otevřené plachtě zase nasadí.
+      Plynule.zapniDesku(plocha && plocha.classList.contains('on')
+        ? plocha.querySelector('.stage') : null);
     });
   }
+
+  // ============================================================
+  // PLYNULÉ ROLOVÁNÍ (jen na stole)
+  //
+  // Přibalená knihovna Lenis (preview/lenis/, vkládá ji build.py) řídí
+  // kolečko myši na hlavní ploše obrazovky a na vysouvací desce. Nad
+  // prahem stolu, a jen tam: telefon roluje systémem a nesmí se změnit
+  // ani bod. Instance žije vždy jen jedna na aktivní ploše a jedna na
+  // desce; vzniká až po vynulování scrollTop v jdi(), takže si přečte
+  // klidový stav a přímé zápisy scrollTop nikdy nespadnou do rozjeté
+  // setrvačnosti. Klávesy a dotek Lenis neodchytává, zůstávají nativní.
+  // ============================================================
+
+  var Plynule = (function () {
+    var hlavni = null;
+    var deska = null;
+    function udelej(stage) {
+      return new Lenis({
+        wrapper: stage,
+        content: stage,
+        // Obsah přepisují moduly kdykoli, limit se musí číst živě
+        // z scrollHeight, žádná zastaralá cache po překreslení.
+        naiveDimensions: true,
+        autoResize: false,      // s naiveDimensions není ResizeObserver potřeba
+        autoRaf: true,
+        allowNestedScroll: true, // pás reportu a outreache si roluje sám
+        // Davidovo slovo: žádné vypínání pohybu, ani přes snížení
+        // pohybu v systému. Default knihovny je true, proto natvrdo.
+        respectReducedMotion: false
+      });
+    }
+    /** Nasadí plynulost na plochu právě příchozího pohledu. Stará
+        instance se zničí i s rozjetou setrvačností; odcházející pohled
+        dojede svůj přechod bez Lenisu, rolovat se v něm stejně nedá. */
+    function zapni(pohled) {
+      if (hlavni) { hlavni.destroy(); hlavni = null; }
+      var stage = pohled && pohled.querySelector('.screen > .stage');
+      if (naStole() && window.Lenis && stage) hlavni = udelej(stage);
+    }
+    function zapniDesku(stage) {
+      vypniDesku();
+      if (naStole() && window.Lenis && stage) deska = udelej(stage);
+    }
+    function vypniDesku() {
+      if (deska) { deska.destroy(); deska = null; }
+    }
+    return { zapni: zapni, zapniDesku: zapniDesku, vypniDesku: vypniDesku };
+  })();
 
   // ============================================================
   // LIŠTA A POSTRANNÍ SEZNAM
@@ -550,9 +607,9 @@ window.Etalon = window.Etalon || {};
   // se maska nepřepisovala každý snímek. Uprostřed dlouhého seznamu
   // jsou obě hrany plné a nepíše se nic.
   //
-  // Není to animace, je to poloha papíru, takže to zůstává i ve snížení
-  // pohybu a v plochém režimu: bez toho se ztratí sdělení, že obsah
-  // pokračuje, a jiný kanál pro něj v appce není.
+  // Není to animace, je to poloha papíru, takže to zůstává i v plochém
+  // režimu: bez toho se ztratí sdělení, že obsah pokračuje, a jiný
+  // kanál pro něj v appce není.
   // ============================================================
 
   var HRANA = 20;       // bodů, na kterých obsah zajíždí pod hranu
@@ -688,6 +745,9 @@ window.Etalon = window.Etalon || {};
     P.prechod(stary, cil, dozadu);
     slotyPrepni(cil, stary);
     hranyPohledu(cil);
+    // Až po vynulování scrollTop výš: čerstvá instance se probudí na už
+    // vynulované ploše a stará zemře i s případnou setrvačností.
+    Plynule.zapni(cil);
     // Zaostření se stěhuje jen tomu, kdo přišel klávesnicí. Prst ani myš
     // ho nepotřebují a skok by jim odrolil plochu.
     //
@@ -821,6 +881,7 @@ window.Etalon = window.Etalon || {};
   function zavriPlochu() {
     if (!plocha || !plocha.classList.contains('on')) return;
     plocha.classList.remove('on');
+    Plynule.vypniDesku();
     // Zatažená deska zajede pod spodní hranu přístroje, ale obsah si
     // nechá, protože se nikdy nemaže, jen přepisuje. Tabulátor by se
     // do něj dostal a psalo by se do desky, která není vidět.
@@ -839,6 +900,9 @@ window.Etalon = window.Etalon || {};
     if (!plocha) return null;
     if (!plocha.classList.contains('on')) plochaOdkud = document.activeElement;
     if ('inert' in HTMLElement.prototype) plocha.inert = false;
+    // Instance plynulosti se musí zničit dřív, než innerHTML její plochu
+    // vyhodí z dokumentu. Plachta obsah přepisuje při každém otevření.
+    Plynule.vypniDesku();
     plocha.innerHTML =
       '<i class="uchyt"></i>' +
       '<div class="stage">' +
@@ -854,6 +918,7 @@ window.Etalon = window.Etalon || {};
     var telo = plocha.querySelector('.telo');
     if (telo.children.length > 1) P.lamely(telo);
     hrany(plocha.querySelector('.stage'));
+    Plynule.zapniDesku(plocha.querySelector('.stage'));
     mimoDosah(true);
     // Volající desku teprve naplní, tedy až po návratu z téhle funkce.
     // Role, tabulátor a zaostření se proto nasazují o úkol později, kdy
@@ -1471,7 +1536,17 @@ window.Etalon = window.Etalon || {};
     function kde(el) { return el.closest('.view, #plocha') || document; }
 
     var u = e.target.closest('.drawer > .uchop');
-    if (u) { u.parentNode.classList.toggle('ven'); kryty(kde(u)); Z.cvak('mechanika'); return; }
+    if (u) {
+      var zasuvka = u.parentNode;
+      zasuvka.classList.toggle('ven');
+      // Vysunutá zásuvka nepřijede s hotovým obsahem. Řádky na ni
+      // dosednou po sobě, jak jede ven, stejně jako na vysouvací ploše.
+      // Při zavírání se nehýbe nic, obsah jen zajede pod čelo.
+      if (zasuvka.classList.contains('ven')) P.lamely(zasuvka.querySelector('.obsah'));
+      kryty(kde(u));
+      Z.cvak('mechanika');
+      return;
+    }
 
     var v = e.target.closest('.krytka .viko');
     if (v) {

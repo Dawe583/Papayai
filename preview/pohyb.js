@@ -6,9 +6,10 @@
    o vypočítaný úhel, rozložit zpoždění po řádcích a přečíst náklon
    telefonu. Nic tady nekreslí obsah, jen s ním hýbe.
 
-   Pravidlo, které platí na celý soubor: když je zapnuté snížení pohybu
-   nebo plochý režim, každá funkce tady skončí ve stejném stavu, jen
-   okamžitě. Ne že se nestane nic, ale že se to stane hned.
+   Pravidlo, které platí na celý soubor: pohyb se nikdy nevypíná.
+   Systémové snížení pohybu appka vědomě ignoruje a plochý režim je jen
+   vzhled, rozhodnutí Davida ze 14. srpna (docs/16-backlog.md, položka
+   7): animace a efekty běží všude, bez omezení a výjimek.
 
    Druhé pravidlo: každá funkce se smí spustit kolikrát chce. Moduly
    volají kresli() při každé změně dat, takže odometr i klapky nejdřív
@@ -37,7 +38,7 @@
      dojed(od, kam, ms, krok) plynulé počítadlo čehokoli
      vlna(el)                 průběh zvuku, vrací start a stop
      svetlo(zapnout)          odlesk podle náklonu
-     bezPohybu()              platí zrovna některý z vypínačů?
+     bezPohybu()              vždycky false, vypínače pohybu už nejsou
 
    Odezva na dotek se nevolá. Sedí na dokumentu jako delegace a chytá
    všechno, co se dá zmáčknout, i to, co v DOM vznikne až za hodinu.
@@ -48,13 +49,13 @@ window.Etalon = window.Etalon || {};
 (function () {
   'use strict';
 
-  var mensiPohyb = window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  function bezPohybu() {
-    return !!((mensiPohyb && mensiPohyb.matches) ||
-              document.body.classList.contains('plochy'));
-  }
+  // Brána zkratek zůstala kvůli 21 místům, která se jí ptají, ale je
+  // trvale otevřená: dřív hlídala systémové snížení pohybu a plochý
+  // režim, dnes pohyb nevypíná nic. Rozhodnutí Davida ze 14. srpna
+  // (docs/16-backlog.md, položka 7). Záhlazovací stuby v modulech
+  // (bezPohybu: return true) se schválně nemění: použijí se, jen když
+  // pohyb.js v sestavení chybí, a pak je zkratka jediné, co dává smysl.
+  function bezPohybu() { return false; }
 
   function jeCifra(z) { return z >= '0' && z <= '9'; }
 
@@ -450,8 +451,8 @@ window.Etalon = window.Etalon || {};
   // Odcházející pohled už nemá třídu on, takže je schovaný. Třída
   // odchazi ho na dobu odchodu vrátí do kresby a pak se musí sundat,
   // jinak by zůstal ležet přes appku napořád. Úklid dělá časovač,
-  // ne animationend: ten se neozve, když je pohyb vypnutý nebo když
-  // se mezitím přepne obrazovka znovu.
+  // ne animationend: ten se neozve, když se mezitím obrazovka přepne
+  // znovu a animace se restartuje nebo utne.
   // ============================================================
 
   var ODCHOD = 340;   // musí sedět na --t-prichod v pohyb.css
@@ -525,9 +526,8 @@ window.Etalon = window.Etalon || {};
   // a nikoho se na nic neptá. Odmítnutý mikrofon není chyba, jen se
   // o něm mlčí: nahrávání běží dál.
   //
-  // Průběh je stav, ne přechod, takže se ani při sníženém pohybu
-  // nevypíná. Je to jediná zpráva o tom, že přístroj slyší. Zpomalí se
-  // ale tak, aby to bylo počítadlo hlasitosti a ne blikání.
+  // Průběh je stav, ne přechod: je to jediná zpráva o tom, že přístroj
+  // slyší, a nikdy se nevypíná.
   // ============================================================
 
   function vlna(hostitel) {
@@ -665,8 +665,7 @@ window.Etalon = window.Etalon || {};
       window.removeEventListener('pointermove', zMysi);
       cil = 0;
       ted = 0;
-      // Proměnná se nevynuluje, ale vrátí stylu. Ten ji drží na nule
-      // a při sníženém pohybu ji tam zamkne.
+      // Proměnná se nevynuluje, ale vrátí stylu, který ji drží na nule.
       document.body.style.removeProperty('--tilt');
       return;
     }
@@ -687,13 +686,9 @@ window.Etalon = window.Etalon || {};
     }
   }
 
-  // Systémové nastavení se dá přepnout za běhu. Když se přepne,
-  // světlo zhasne, ať se nemusí appka restartovat.
-  if (mensiPohyb && mensiPohyb.addEventListener) {
-    mensiPohyb.addEventListener('change', function () {
-      if (bezPohybu()) svetlo(false);
-    });
-  }
+  // Posluchač na přepnutí systémového snížení pohybu tady býval a už
+  // není: appka na to nastavení vědomě nereaguje. Světlo vypíná jen
+  // páčka Pohyblivé světlo v Nastavení, to je volba člověka v appce.
 
   // ============================================================
   // ODEZVA NA DOTEK
