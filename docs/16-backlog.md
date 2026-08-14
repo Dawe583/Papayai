@@ -227,6 +227,19 @@ Konkrétně, ať to není mlha:
   rozdělovník a report víc přístroje a míň tabulky, další dávky
   ikonek
 
+**Nové zadání od Davida ze 14. srpna večer, rozšiřuje tuhle položku:**
+- vylepšit design celé aplikace
+- viditelný přepínač světlého a tmavého vzhledu (skiny Den a Noc už
+  existují, ale přepínají se jen v Settings; David chce přepínač po
+  ruce, k tomu se nabízí výchozí vzhled podle systému s ručním
+  přebitím)
+- využít komponenty z uiverse.io: knihovna je MIT (ověřeno v LICENCE
+  jejich repozitáře uiverse-io/galaxy, kopie leží v
+  /workspace/uiverse-io/galaxy: 260 přepínačů, tlačítka, karty,
+  loadery, checkboxy, tooltips), komponenty se ale nepřebírají
+  doslova, adaptují se do rytého černobílého jazyka přístroje,
+  u převzatých kusů se do komentáře zapíše autor a zdroj
+
 Z původní doktríny `03-design.md` dál platí: hmota, dojezdy, nic přes
 0,45 s, nejvýš jeden vystouplý předmět a rozpočet vystouplých ploch do
 18 procent.
