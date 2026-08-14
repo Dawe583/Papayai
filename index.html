@@ -4914,9 +4914,132 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     text-shadow: var(--engrave);
   }
 
+  /* ============================================================
+     MŘÍŽKA PŘÍSPĚVKŮ
+
+     53 sloupců na 7 řádků se na displej telefonu vejde jedině tehdy,
+     když se nekreslí v bodech, ale v soustavě viewBoxu a nechá se
+     zmenšit. Rozteč 13, buňka 10, takže mezera 3: v poměru je to táž
+     mřížka jako na profilu GitHubu. Při šířce plochy kolem 346 bodů
+     vyjde buňka na 4,9 bodu a celá mřížka na 43 bodů na výšku.
+
+     Kreslí se rytinou, ne barvou. Prázdný den je obrys vlasovou
+     linkou, tedy zářez bez tuše; čtyři stupně nad ním jsou táž tuš
+     v houstnoucí sytosti. Zelená z GitHubu tady nemá co dělat: appka
+     je černobílá a jeden barevný ostrůvek by z přístroje udělal
+     web. Sytost nese hodnotu stejně dobře jako odstín a v obou
+     skinech se obrátí sama, protože --ink je proměnná skinu.
+     ============================================================ */
+  .s-github .mrizka { display: block; width: 100%; height: auto; }
+  .s-github .mrizka .u0 {
+    fill: none;
+    stroke: var(--rule-d);
+    stroke-width: 1.6;
+  }
+  .s-github .mrizka .u1 { fill: var(--ink); fill-opacity: 0.20; }
+  .s-github .mrizka .u2 { fill: var(--ink); fill-opacity: 0.42; }
+  .s-github .mrizka .u3 { fill: var(--ink); fill-opacity: 0.68; }
+  .s-github .mrizka .u4 { fill: var(--ink); fill-opacity: 1; }
+  .s-github .mrizka text {
+    fill: var(--ink-3);
+    font-family: inherit;
+    font-size: 17px;
+    letter-spacing: 0.04em;
+  }
+
+  /* Legenda má vlastní malou mřížku, tak si drží pevnou velikost
+     a nesmí se roztáhnout přes celou šířku jako ta velká. */
+  .s-github .legenda { display: flex; align-items: center; gap: 7px; }
+  .s-github .legenda .mrizka { width: 62px; flex: none; }
+
+  /* Výzva k připojení. Týž tvar jako prázdný stav, jen s tlačítkem:
+     je to prázdno, které má jedinou smysluplnou akci. */
+  .s-github .vyzva { text-align: center; }
+  .s-github .vyzva svg {
+    display: block;
+    margin: 0 auto 10px;
+    fill: none;
+    stroke: var(--ink-3);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .s-github .vyzva b {
+    display: block;
+    color: var(--ink);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .s-github .vyzva span {
+    display: block;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
   /* Konec plochy si drží vzduch nad lištou sám. */
   .s-github .telo { margin-bottom: 26px; }
   .s-github .prazdno { margin-bottom: 26px; }
+.s-pripojeni [hidden] { display: none !important; }
+
+  /* Rytý mikropopisek pod čísly a pod poli. Stejné rozměry jako na
+     ostatních obrazovkách, definuje si ho každá zvlášť. */
+  .s-pripojeni .pod {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+
+  /* Pole na token. Zapuštěné lůžko jako ostatní pole appky, jen přes
+     celou šířku a s písmem, ve kterém se dá poznat nula od O. */
+  .s-pripojeni .token {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 14px 12px;
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    background: linear-gradient(145deg, var(--well-a), var(--well-b));
+    box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi);
+  }
+  .s-pripojeni .token::placeholder { color: var(--ink-3); letter-spacing: 0.02em; }
+
+  /* Průběh importu. Není to ukazatel procent, je to věta: import má
+     nestejně dlouhé kroky a falešné procento by lhalo přesněji než
+     věta, která říká, co se zrovna děje. */
+  .s-pripojeni .prubeh {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 20px;
+  }
+  /* Značka, která dýchá, dokud import běží. Nic neproblikává (doktrína
+     pohybu, bod 3): dýchání je pomalé natolik, aby bylo poznat, že
+     přístroj žije, a málo na to, aby to tahalo oko. Keyframes dychani
+     jsou v pohyb.css a jsou globální. */
+  .s-pripojeni .prubeh i {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ink-2);
+    animation: dychani 1.5s ease-in-out infinite;
+  }
+
+  /* Řádek člověka. Kdo je já, má rytou tečku před jménem, stejnou
+     známkou jako aktivní slot v liště. */
+  .s-pripojeni .kdo .row .k { display: flex; align-items: center; gap: 7px; }
+  .s-pripojeni .kdo .tecka {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
 /* Řádek seznamu má vlastní display, a ten by přebil systémové skrytí.
      Bez tohohle by se řádek Fakturoidu ukazoval i bez modulu Peníze. */
   .s-data [hidden] { display: none !important; }
@@ -5532,16 +5655,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
         <!-- Bez zůstatku se runway spočítat nedá. Místo čísla stojí výzva,
              protože doplnit jedno pole je tady jediná smysluplná akce. -->
-        <div data-p="vyzva" hidden>
-          <div class="title mt1">Nevím, co máš na účtu</div>
-          <div class="txt dim mt2">
-            Runway je zůstatek, ze kterého se každý měsíc odečte odtok
-            a přičte příjem. Bez zůstatku je to graf, ne odpověď.
-          </div>
-          <div class="mt3">
-            <button class="pill solid" data-go="nastaveni">Doplnit stav účtu</button>
-          </div>
-        </div>
+        <div data-p="vyzva" hidden></div>
       </div>
 
       <div class="stats mt3 deska-bok" data-p="staty">
@@ -5704,17 +5818,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
       <!-- Bez zůstatku. Jediná smysluplná akce je doplnit jedno pole,
            tak je tady jediné tlačítko celé appky na téhle obrazovce
            a pult je pryč. Dvě vystouplé věci naráz nikdy. -->
-      <div data-p="vyzva" hidden>
-        <div class="title mt3">Nevím, co máš na účtu</div>
-        <div class="txt dim mt2">
-          Scénář počítá, o kolik se runway posune. Runway je zůstatek,
-          ze kterého se každý měsíc odečte odtok a přičte příjem. Bez
-          zůstatku není od čeho měřit posun.
-        </div>
-        <div class="mt3">
-          <button class="pill solid" data-go="nastaveni">Doplnit stav účtu</button>
-        </div>
-      </div>
+      <div data-p="vyzva" hidden></div>
 
       <div class="push spodni" data-p="spodni">
 
@@ -7035,6 +7139,104 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <span class="lbl" data-p="okno"></span>
       </div>
 
+      <!-- ============================================================
+           MŮJ ROK
+           Vlastní snímek z GitHubu, stažený přes obrazovku Připojení
+           (db.github, plní ho preview/gh.js). Je to jiná otázka než
+           celý zbytek obrazovky: tohle je MOJE práce za ROK, dole je
+           práce TÝMU za okno souboru z Actions. Dvě období, dva
+           zdroje, a proto dvě oddělené části s vlastními popisky.
+
+           Stojí to nahoře schválně. Rok po dnech je to, na co se
+           člověk na GitHubu dívá první, a hero patří tomu, kvůli
+           čemu se obrazovka otevírá. Hero týmu níž se proto zmenší
+           na .hero.sm, jakmile je tenhle blok vidět: dvě stejně
+           velká čísla vedle sebe by se hádala o to, které je hlavní.
+           ============================================================ -->
+      <div data-p="mujRok" hidden>
+
+        <div class="hstack mt2">
+          <div class="hero" data-p="rokCelkem" role="img" aria-label="502 příspěvků za rok"></div>
+          <span class="lbl" data-p="rokJednotka" aria-hidden="true"></span>
+        </div>
+
+        <!-- Mřížka. Sloupec je týden, řádek den v týdnu, neděle nahoře,
+             stejně jako na profilu GitHubu a stejně jako začátek týdne
+             v tym.json. Kreslí ji modul do tohohle hostitele; je to
+             jediná kresba na obrazovce, která má vlastní stupnici,
+             takže si legendu nese s sebou. -->
+        <div class="mrizka-host mt3" data-p="mrizka"></div>
+
+        <div class="legenda mt1">
+          <span class="lbl">Míň</span>
+          <svg width="62" height="10" viewBox="0 0 62 10" aria-hidden="true" class="mrizka">
+            <rect class="u0" x="0.8" y="0.8" width="8.4" height="8.4" rx="2"/>
+            <rect class="u1" x="13" y="0" width="10" height="10" rx="2"/>
+            <rect class="u2" x="26" y="0" width="10" height="10" rx="2"/>
+            <rect class="u3" x="39" y="0" width="10" height="10" rx="2"/>
+            <rect class="u4" x="52" y="0" width="10" height="10" rx="2"/>
+          </svg>
+          <span class="lbl">Víc</span>
+        </div>
+
+        <!-- Odkud denní čísla jsou. Musí to tu stát vždycky: kalendář
+             příspěvků a spočítané commity nejsou totéž číslo a tvářit
+             se, že jsou, by byla lež o vlastní práci. Viz hlavička
+             preview/gh.js, oddíl o dvou cestách. -->
+        <div class="pod mt1" data-p="rokZdroj"></div>
+
+        <div class="stats divided mt3">
+          <div class="stat">
+            <div class="n" data-p="rokSerie"></div>
+            <span class="lbl">Nejdelší série</span>
+          </div>
+          <div class="stat">
+            <div class="n" data-p="rokDnu"></div>
+            <span class="lbl">Aktivních dnů</span>
+          </div>
+          <div class="stat">
+            <div class="n" data-p="rokNej"></div>
+            <span class="lbl">Nejsilnější den</span>
+          </div>
+        </div>
+
+        <div data-p="rokJazykyBlok" hidden>
+          <span class="lbl mt3">Čím to je psané</span>
+          <div class="list tight" data-p="rokJazyky"></div>
+        </div>
+
+        <div data-p="rokRepaBlok" hidden>
+          <span class="lbl mt3">Moje repozitáře</span>
+          <div class="list tight" data-p="rokRepa"></div>
+          <div class="pod mt1" data-p="rokRepaPod"></div>
+        </div>
+
+        <div class="center mt3">
+          <button class="pill" data-go="pripojeni">Aktualizovat z GitHubu</button>
+        </div>
+
+        <!-- Předěl mezi mým rokem a týmem. Je vidět jedině tehdy, když
+             je pod ním doopravdy tělo týmu: nadpis nad prázdnem slibuje
+             obsah, který nepřijde. -->
+        <div data-p="predelTym" hidden>
+          <i class="rule mt4"></i>
+          <span class="lbl mt3">Tým, ze souboru v Actions</span>
+        </div>
+      </div>
+
+      <!-- Připojit se dá odsud, ne jen ze Settings: kdo se dívá na
+           obrazovku GitHub, ten právě teď chce svoje čísla. Věta říká,
+           co se stane, ne jen kam to vede. -->
+      <div class="vyzva mt3" data-p="vyzvaPripoj" hidden>
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5"/></svg>
+        <b>Tvůj rok tady zatím není</b>
+        <span>Připoj GitHub a appka stáhne tvoji mřížku příspěvků za rok,
+          repozitáře a commity. Token zůstane v přístroji.</span>
+        <div class="center mt2">
+          <button class="pill solid" data-go="pripojeni">Připojit GitHub</button>
+        </div>
+      </div>
+
       <div class="telo" data-p="telo">
 
         <!-- Hero: commity za okno za tým, jedině součet kořenových
@@ -7196,6 +7398,166 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5"/></svg>
         <b>Bez snímku z GitHubu</b>
         <span>Sbírá ho práce v Actions jednou denně; jak se pustí, stojí v tym/README.md.</span>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button data-go="zakazky" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button data-go="vyhled" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
+        <span class="hole"></span>
+        <button data-go="kasa" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      </div>
+      <i class="well-round"></i>
+      <button data-medailon class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+
+  </div>
+</div>
+
+<div class="view" data-view="pripojeni" data-nazev="Připojení k GitHubu">
+<div class="screen s-pripojeni">
+    <div class="stage">
+
+      <button class="back mt3" data-back>
+        <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        <span class="lbl">Připojení</span>
+      </button>
+
+      <div class="head-line mt3">
+        <span class="lbl">GitHub</span>
+        <span class="lbl" data-p="stav"></span>
+      </div>
+
+      <!-- ============================================================
+           NEPŘIPOJENO
+           ============================================================ -->
+      <div data-p="odpojeno">
+
+        <div class="title mt2" data-p="vyzva"></div>
+        <div class="txt dim mt2">Token zůstane v tomhle přístroji a nikam se
+          neodesílá. Appka se s ním ptá GitHubu na tvoje čísla, nic
+          nezapisuje.</div>
+
+        <label class="lbl mt3" for="gh-token">Token</label>
+        <input class="token mt1" id="gh-token" type="password" inputmode="text"
+               autocomplete="off" autocapitalize="off" spellcheck="false"
+               data-pole="token" placeholder="github_pat_ nebo ghp_">
+
+        <div class="center mt2">
+          <button class="pill solid" data-akce="pripoj">Připojit</button>
+        </div>
+
+        <div class="pod mt1 center" data-p="chyba" role="alert"></div>
+
+        <!-- Slib zůstává na desce, podrobnost je za ťuknutím. Schovat
+             za rozbalení se smí to, co si člověk přečte jednou (jak
+             vyrobit token), ne to, k čemu tímhle tlačítkem svoluje.
+             Proto tahle věta nahoře stojí vždycky a nedá se sbalit. -->
+        <div class="pod mt3">Stáhne se tvoje mřížka příspěvků za rok,
+          repozitáře a tvoje commity. Nestahuje se obsah commitů, diffy,
+          texty issues ani cizí osobní údaje. Odesílá se jedině token,
+          a jedině GitHubu.</div>
+
+        <div class="list mt2">
+          <div class="item" data-akce="podrobnost" role="button" tabindex="0" aria-expanded="false">
+            <div><span class="txt">Co přesně a jaký token vyrobit</span></div>
+            <span class="side txt tab" data-p="podrobnostZnak"></span>
+          </div>
+        </div>
+
+        <div class="rozbal" data-p="podrobnostVypis" hidden>
+          <div class="list tight">
+            <div class="row">
+              <span class="k">Mřížka příspěvků</span>
+              <span class="v muted">rok po dnech</span>
+            </div>
+            <div class="row">
+              <span class="k">Repozitáře</span>
+              <span class="v muted">všechny, na které token dosáhne</span>
+            </div>
+            <div class="row">
+              <span class="k">Commity a řádky</span>
+              <span class="v muted">jen tvoje</span>
+            </div>
+          </div>
+          <span class="lbl mt3">Jaký token vyrobit</span>
+          <div class="txt dim mt1">Na GitHubu v Settings, Developer settings,
+            Fine-grained tokens. Dej mu <b>jen práva ke čtení</b>: Metadata,
+            Contents, Pull requests, Issues. Klasický token se scope repo umí
+            i zapisovat, tomu se vyhni.</div>
+        </div>
+
+      </div>
+
+      <!-- ============================================================
+           PŘIPOJENO
+           ============================================================ -->
+      <div data-p="pripojeno" hidden>
+
+        <!-- Účet je jméno, ne číslo, takže titulek a ne hero: hero má
+             62 bodů a delší přezdívka by z něj vytekla ven. -->
+        <div class="title mt2" data-p="ucet"></div>
+        <div class="pod mt1" data-p="odkdy"></div>
+
+        <div class="center mt3">
+          <button class="pill solid" data-akce="import">Importovat data</button>
+        </div>
+
+        <div class="prubeh mt2 center" data-p="prubeh" hidden>
+          <i class="tep"></i>
+          <span class="txt dim" data-p="prubehText"></span>
+        </div>
+
+        <div class="pod mt1 center" data-p="chyba2" role="alert"></div>
+
+        <div data-p="snimek" hidden>
+          <span class="lbl mt4">Poslední snímek</span>
+          <div class="stats divided mt1">
+            <div class="stat">
+              <div class="n tab" data-p="snPrispevku"></div>
+              <span class="lbl" data-p="snPrispevkuLbl"></span>
+            </div>
+            <div class="stat">
+              <div class="n tab" data-p="snRepa"></div>
+              <span class="lbl">Repozitářů</span>
+            </div>
+            <div class="stat">
+              <div class="n tab" data-p="snDnu"></div>
+              <span class="lbl">Aktivních dnů</span>
+            </div>
+          </div>
+          <div class="pod mt1" data-p="snZdroj"></div>
+        </div>
+
+        <!-- Odhlášení je řádek, ne tlačítko. Vystouplý předmět smí být
+             na desce jeden (03-design.md) a je jím Importovat: to je
+             věc, kvůli které se sem chodí. Odhlášení je úkon jednou za
+             život přístroje a řádek na něj stačí. -->
+        <div class="list tight mt4">
+          <div class="row" data-akce="odhlas" role="button" tabindex="0">
+            <span class="k">Odhlásit a smazat token</span>
+            <span class="v muted">nevratné</span>
+          </div>
+        </div>
+        <div class="pod mt1">Smaže token z tohohle přístroje i stažený snímek.
+          Na GitHubu token dál platí, tam ho zruš zvlášť.</div>
+
+      </div>
+
+      <!-- ============================================================
+           KDO JE PŘIPOJENÝ
+           Vidět mají být všichni, ne jen já: token drží trezor pod id
+           člověka, takže se přístroj dá podat dál a stav ostatních je
+           odpověď na otázku, jestli už se připojili.
+           ============================================================ -->
+      <div class="kdo" data-p="kdoBlok" hidden>
+        <span class="lbl mt4">Kdo je připojený</span>
+        <div class="list tight" data-p="kdoSeznam"></div>
+        <div class="pod mt1">Přepnout, kdo u přístroje sedí, jde v Settings.</div>
       </div>
 
     </div>
@@ -7477,6 +7839,13 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
           <span class="k"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 6.5v11c0 1.7 3.6 3 8 3s8-1.3 8-3v-11"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Data a záloha</span>
           <span class="v muted" data-p="dataPod"></span>
         </div>
+        <!-- Připojení k GitHubu je jediné místo, po kterém z appky
+             něco odejde ven, takže patří sem k datům, ne mezi moduly.
+             Stav vpravo píše 50-system.js z trezoru v gh.js. -->
+        <div class="row" data-go="pripojeni">
+          <span class="k"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5"/></svg>Připojení k GitHubu</span>
+          <span class="v muted" data-p="ghPod"></span>
+        </div>
         <div class="row" data-go="rejstrik">
           <span class="k"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h7v7h-7z"/><path d="M13.5 3.5h7v7h-7z"/><path d="M3.5 13.5h7v7h-7z"/><path d="M13.5 13.5h7v7h-7z"/></svg>Rejstřík obrazovek</span>
           <span class="v muted" data-p="rejstrikPod"></span>
@@ -7536,8 +7905,9 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <div class="row" data-go="report"><span class="k"><i class="cislo">26</i>Report</span></div>
         <div class="row" data-go="ukony"><span class="k"><i class="cislo">27</i>Actions</span></div>
         <div class="row" data-go="github"><span class="k"><i class="cislo">28</i>GitHub</span></div>
-        <div class="row" data-go="data"><span class="k"><i class="cislo">29</i>Data a záloha</span></div>
-        <div class="row" data-go="nastaveni"><span class="k"><i class="cislo">30</i>Settings</span></div>
+        <div class="row" data-go="pripojeni"><span class="k"><i class="cislo">29</i>Připojení k GitHubu</span></div>
+        <div class="row" data-go="data"><span class="k"><i class="cislo">30</i>Data a záloha</span></div>
+        <div class="row" data-go="nastaveni"><span class="k"><i class="cislo">31</i>Settings</span></div>
       </div>
     </div>
     <span class="lbl mt5">Rozcestník náhledu, ne obrazovka appky.
@@ -7621,7 +7991,7 @@ window.Etalon = window.Etalon || {};
   // zaniklo a uložená nula by už nešla opravit.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
-  var VERZE = 5;
+  var VERZE = 6;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -7736,6 +8106,13 @@ window.Etalon = window.Etalon || {};
       // co jsem přijal a co schoval, klíč je id nálezu. Kopie cizího
       // souboru v telefonu by stárla a nikdo by ji neopravil.
       radar: { prijate: {}, schovane: {} },
+      // Snímek z GitHubu, který si člověk sám naimportoval po připojení
+      // (preview/gh.js, obrazovka Připojení). null znamená nepřipojeno
+      // nebo neimportováno, tedy "neví se", ne "nic se nedělo". Token
+      // tady NENÍ a nikdy tu být nesmí, ten leží ve vlastním klíči
+      // localStorage mimo db, aby neodešel se zálohou. Proč to tak je,
+      // stojí v hlavičce preview/gh.js.
+      github: null,
       nastaveni: {
         sazba: 1200,
         cenik: cenikOd(),
@@ -8188,6 +8565,24 @@ window.Etalon = window.Etalon || {};
     5: function (x) {
       x.nastaveni = objekt(x.nastaveni);
       if (!x.nastaveni.tydenniStrop) x.nastaveni.tydenniStrop = 40;
+      return x;
+    },
+
+    // 6: Snímek z GitHubu. Jedno nové pole na kořeni a nic jiného.
+    //
+    // Výchozí hodnota je null, ne prázdný objekt, a je to rozdíl, na
+    // kterém stojí celá obrazovka: prázdný objekt by znamenal snímek
+    // se samými nulami, tedy tvrzení "nic se nedělo", kdežto null
+    // znamená "neví se, nikdo se nepřipojil". Táž zásada jako tři
+    // významy nuly v tym/README.md.
+    //
+    // Token se sem NEDOPLŇUJE. Migrace běží i na importu zálohy, takže
+    // kdyby token někdy v db byl, roznesl by se každou zálohou dál.
+    // Trezor je mimo db schválně, viz hlavička preview/gh.js.
+    6: function (x) {
+      if (!x.github || typeof x.github !== 'object' || Array.isArray(x.github)) {
+        x.github = null;
+      }
       return x;
     }
   };
@@ -11096,6 +11491,19 @@ window.Etalon = window.Etalon || {};
     zmen(function (d) { d.nastaveni[klic] = hodnota; });
   }
 
+  /** Uložení snímku z GitHubu. Zapisuje se celý naráz, protože je to
+      jeden import a půlka snímku by lhala o období. Token se sem
+      nedostane, ten do db nepatří, viz hlavička preview/gh.js. */
+  function githubUloz(snimek) {
+    zmen(function (d) { d.github = snimek || null; });
+  }
+
+  /** Zpátky na "neví se". Volá odhlášení: nechat po odhlášení ležet
+      čísla z cizího účtu by znamenalo, že odhlášení nic neudělalo. */
+  function githubSmaz() {
+    zmen(function (d) { d.github = null; });
+  }
+
   function prepniModul(jmeno) {
     zmen(function (d) {
       var i = d.nastaveni.vypnute.indexOf(jmeno);
@@ -11182,10 +11590,605 @@ window.Etalon = window.Etalon || {};
     novyZapis: novyZapis, zarad: zarad, zaradVse: zaradVse, odskrtni: odskrtni,
     splnSlib: splnSlib, fakturuj: fakturuj, zaplat: zaplat,
     nastav: nastav, prepniModul: prepniModul,
+    githubUloz: githubUloz, githubSmaz: githubSmaz,
 
     zmen: zmen, pri: pri, znovu: znovu, vycisti: vycisti,
     uloz: uloz, pripoj: pripoj,
     export: export_, import: import_
+  };
+})();
+
+/* ============================================================
+   Připojení k GitHubu: trezor na token a tenký klient nad API.
+
+   Položka 5 z docs/16-backlog.md. Tohle je vědomá architektonická
+   změna a musí se číst celá, protože ruší jednu z původních zásad.
+
+   CO SE TÍMHLE SOUBOREM MĚNÍ
+
+   Do téhle chvíle platilo, že appka nikdy nic neodesílá a nedrží žádný
+   token: jediné, co uměla zvenku, bylo přečíst dva statické soubory
+   ze svého vlastního původu (nalezy.json, tym.json), jedním směrem
+   dovnitř. Od téhle chvíle to platí jen do chvíle, než se člověk
+   vědomě připojí. Kdo se připojí, ten na svém zařízení drží token
+   a appka se z jeho prohlížeče ptá GitHub API.
+
+   David si to vyžádal dvakrát, naposledy s větou o přihlášení a
+   importu pro každého z nás. Není to tedy nedopatření, je to
+   rozhodnutí, a jako rozhodnutí je zapsané tady, v README a
+   v docs/16-backlog.md.
+
+   TŘI VĚCI, KTERÉ Z TOHO PLYNOU A NESMÍ SE OŠIDIT
+
+   1. TOKEN NEPATŘÍ DO ZÁLOHY. Záloha v Data je celý objekt db
+      serializovaný do JSONu, který si člověk stáhne, pošle mailem
+      nebo hodí na disk. Token v ní by odtud odešel s ní a platil by
+      dál. Proto má trezor VLASTNÍ klíč v localStorage (KLIC_GH),
+      nikdy se nesahá do db a export ho nemá jak vidět. Kdo sem
+      někdy sáhne a token do db přesune, ať ví, co dělá.
+   2. TOKEN MÁ BÝT JEN KE ČTENÍ. Klasický token se scope repo umí
+      i zapisovat a odvolat se nedá jinak než smazáním. Jemný token
+      (fine-grained) umí Read-only doopravdy, a proto ho obrazovka
+      doporučuje jako první volbu. Appka to nemá jak vynutit, umí to
+      jen napsat a nikdy sama nepošle jiný dotaz než GET a POST na
+      /graphql; žádné PATCH, PUT ani DELETE v tomhle souboru nejsou
+      a být nesmí.
+   3. CO PŘIJDE ZVENKU, JE CIZÍ TEXT. Jména repozitářů, účtů, větví
+      a jazyků píše člověk zvenku. Umyjí se stejně jako v čtečce
+      tym.json v app.js: ostrouhají na délku, propustí se jen
+      neškodné znaky a na obrazovku jdou vždycky jako textContent.
+      Čísla se ořežou o stropy. Nikdy se odsud nevrací nic, co by
+      šlo do innerHTML.
+
+   ODKUD SE BEROU DENNÍ ČÍSLA, A PROČ DVĚ CESTY
+
+   Mřížka příspěvků potřebuje počet na každý den za rok. To umí jedině
+   GraphQL (contributionsCollection.contributionCalendar) a je to
+   přesně to číslo, které GitHub ukazuje na profilu, tedy commity,
+   založené issues a pull requesty a revize dohromady, i ze
+   soukromých repozitářů.
+
+   Jenže na GraphQL nemusí token dosáhnout: jemný token bez práva na
+   profil ho odmítne a firemní politika ho může zavřít úplně. Pak se
+   mřížka nedopočítá z ničeho, co by REST vrátil jedním dotazem, ale
+   dá se složit z výpisu commitů po repozitářích. To ale NENÍ totéž
+   číslo: jsou to jen commity, bez issues a revizí, a jen z
+   repozitářů, na které token dosáhne.
+
+   Proto se zdroj ukládá do dat (klíč zdroj) a obrazovka ho VŽDYCKY
+   napíše k mřížce. Tvářit se, že spočítané commity jsou totéž co
+   příspěvky na profilu, by byla lež o cizí práci, přesně ta, kterou
+   tym/README.md zakazuje u tří významů nuly.
+
+   POČET DOTAZŮ
+
+   Přihlášený token má 5000 dotazů za hodinu. Jeden import udělá
+   1 (kdo jsem) + 1 (kalendář) + nejvýš 3 (seznam repozitářů) +
+   nejvýš REPA_STATY (statistika po repozitářích), tedy do čtyřiceti.
+   Když kalendář selže, přibude nejvýš REPA_STATY * COMMITY_STRAN.
+   I nejhorší případ je hluboko pod stropem a člověk import pouští
+   ručně, ne na časovač.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+
+(function () {
+  'use strict';
+
+  // ============================================================
+  // TREZOR
+  //
+  // Vlastní klíč v localStorage, schválně jiný než etalon-data.
+  // Tvar: { verze: 1, kdo: { '<id člověka>': { token, gh, kdy } } }
+  //
+  // Klíčem je id člověka z nastaveni.lide, ne prostý jeden token na
+  // zařízení. David chtěl přihlášení "pro každého z nás" a datový
+  // model appky lidi zná, takže když si přístroj půjčí Max, přihlásí
+  // se pod sebou a Davidův token mu nepřepíše.
+  // ============================================================
+
+  var KLIC_GH = 'etalon-gh';
+  var VERZE_GH = 1;
+
+  function precti() {
+    try {
+      var s = localStorage.getItem(KLIC_GH);
+      if (!s) return { verze: VERZE_GH, kdo: {} };
+      var x = JSON.parse(s);
+      if (!x || typeof x !== 'object' || Array.isArray(x)) {
+        return { verze: VERZE_GH, kdo: {} };
+      }
+      if (!x.kdo || typeof x.kdo !== 'object' || Array.isArray(x.kdo)) x.kdo = {};
+      return x;
+    } catch (e) {
+      // Rozbitý nebo nedostupný trezor je totéž jako prázdný. Spadnout
+      // tady by znamenalo, že se kvůli tokenu nespustí celá appka.
+      return { verze: VERZE_GH, kdo: {} };
+    }
+  }
+
+  function zapis(x) {
+    try {
+      localStorage.setItem(KLIC_GH, JSON.stringify(x));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /** Token člověka, nebo prázdno. Nikdy se nevrací cizí tvar: co v
+      trezoru leží jako číslo nebo objekt, je totéž jako nic. */
+  function token(id) {
+    if (!id) return '';
+    var z = precti().kdo[id];
+    return (z && typeof z.token === 'string') ? z.token : '';
+  }
+
+  /** Účet, pod kterým se člověk naposledy ověřil. Drží se vedle tokenu,
+      aby obrazovka uměla říct kdo jsi, aniž by se musela ptát sítě. */
+  function ucet(id) {
+    if (!id) return '';
+    var z = precti().kdo[id];
+    return (z && typeof z.gh === 'string') ? z.gh : '';
+  }
+
+  function pripojen(id) { return !!token(id); }
+
+  function uloz(id, tok, gh) {
+    if (!id || !tok) return false;
+    var x = precti();
+    x.verze = VERZE_GH;
+    x.kdo[id] = { token: String(tok), gh: String(gh || ''), kdy: dnesText() };
+    return zapis(x);
+  }
+
+  /** Odhlášení. Musí token doopravdy smazat, ne jen schovat: obrazovka
+      to člověku slibuje a slib, který se nedodrží u tokenu, je horší
+      než žádný slib. Když v trezoru nikdo nezbyde, zmizí i klíč. */
+  function smaz(id) {
+    var x = precti();
+    if (x.kdo[id]) delete x.kdo[id];
+    if (!Object.keys(x.kdo).length) {
+      try { localStorage.removeItem(KLIC_GH); return true; } catch (e) { return false; }
+    }
+    return zapis(x);
+  }
+
+  function dnesText() {
+    var d = new Date();
+    return d.getFullYear() + '-' + dvaMista(d.getMonth() + 1) + '-' + dvaMista(d.getDate());
+  }
+
+  function dvaMista(n) { return (n < 10 ? '0' : '') + n; }
+
+  // ============================================================
+  // MYTÍ CIZÍCH HODNOT
+  //
+  // Táž doktrína jako čtečka tym.json v app.js: souboru se nevěří.
+  // Tady se nevěří síti, což je totéž o stupeň hlasitěji.
+  // ============================================================
+
+  var TEXT_MAX = 64;
+  var POCET_MAX = 999999;
+
+  /** Cizí řetězec. Propustí jen znaky, ze kterých se dá složit jméno
+      účtu, repozitáře, větve nebo jazyka. Řídicí znaky, lomítka do
+      jiných směrů, špičaté závorky a všechno ostatní jde pryč, ne
+      proto, že by textContent uměl uškodit, ale aby se do rozhraní
+      nedostal řádek, který vypadá jako něco jiného, než je. */
+  function text(x, max) {
+    if (typeof x !== 'string') return '';
+    var out = x.replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ')
+      .replace(/[^0-9A-Za-zÀ-ſ _.,:/@#+-]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return out.slice(0, max || TEXT_MAX);
+  }
+
+  /** Jméno repozitáře. Musí mít tvar vlastnik/jmeno, jinak je to
+      prázdno: napůl přečtené jméno by se dole v seznamu tvářilo jako
+      repozitář, který neexistuje. */
+  function repoText(x) {
+    var t = text(x, 80);
+    return /^[0-9A-Za-z._-]+\/[0-9A-Za-z._-]+$/.test(t) ? t : '';
+  }
+
+  function cislo(x, strop) {
+    var n = Number(x);
+    if (!isFinite(n) || n < 0) return 0;
+    n = Math.floor(n);
+    var s = strop || POCET_MAX;
+    return n > s ? s : n;
+  }
+
+  /** Den ve tvaru YYYY-MM-DD, nebo prázdno. Nic jiného se dál nepustí,
+      protože na dnech stojí celá mřížka a špatný den by ji posunul. */
+  function den(x) {
+    if (typeof x !== 'string') return '';
+    var t = x.slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : '';
+  }
+
+  // ============================================================
+  // SÍŤ
+  //
+  // Jediné místo v celé appce, které posílá dotaz s tokenem. Každý
+  // dotaz má lhůtu, protože bez ní by se import na mrtvé síti
+  // zasekl navěky a člověk by koukal na běžící kolečko.
+  // ============================================================
+
+  var LHUTA = 20000;
+  var API = 'https://api.github.com';
+
+  function dotaz(cesta, tok, volby) {
+    var v = volby || {};
+    var hlavicky = {
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+    if (tok) hlavicky.Authorization = 'Bearer ' + tok;
+    if (v.telo) hlavicky['Content-Type'] = 'application/json';
+
+    var ovladac = (typeof AbortController === 'function') ? new AbortController() : null;
+    var casovac = setTimeout(function () { if (ovladac) ovladac.abort(); }, LHUTA);
+
+    var nastaveni = {
+      method: v.telo ? 'POST' : 'GET',
+      headers: hlavicky,
+      // Token se nesmí přilepit na cizí přesměrování. GitHub API
+      // nepřesměrovává, takže follow tady nic nestojí, a kdyby někdy
+      // začalo, je lepší chyba než odeslaný token jinam.
+      redirect: 'error',
+      cache: 'no-store'
+    };
+    if (v.telo) nastaveni.body = JSON.stringify(v.telo);
+    if (ovladac) nastaveni.signal = ovladac.signal;
+
+    return fetch((cesta.indexOf('http') === 0 ? '' : API) + cesta, nastaveni)
+      .then(function (r) {
+        clearTimeout(casovac);
+        // 202 u statistik znamená, že GitHub počítá. Není to chyba a
+        // nesmí vypadat jako nula, viz tři významy nuly v tym/README.md.
+        if (r.status === 202) return { stav: 202, data: null };
+        if (r.status === 401) throw chyba('Token neplatí. Vypršel, byl smazaný, nebo je opsaný jen zčásti.');
+        if (r.status === 403 || r.status === 429) {
+          var zbyva = r.headers.get('X-RateLimit-Remaining');
+          if (zbyva === '0') throw chyba('GitHub na tuhle hodinu došel. Zkus to za hodinu.');
+          throw chyba('GitHub dotaz odmítl. Token nejspíš nemá právo na tuhle věc.');
+        }
+        if (r.status === 404) return { stav: 404, data: null };
+        if (!r.ok) throw chyba('GitHub odpověděl ' + r.status + '.');
+        return r.json().then(function (d) { return { stav: r.status, data: d, hlava: r.headers }; });
+      })
+      .catch(function (e) {
+        clearTimeout(casovac);
+        if (e && e.jePojmenovana) throw e;
+        if (e && e.name === 'AbortError') throw chyba('GitHub se neozval do dvaceti vteřin.');
+        throw chyba('Na GitHub se nedá dosáhnout. Zkontroluj připojení.');
+      });
+  }
+
+  /** Chyba s větou pro člověka. Pojmenovaná proto, aby ji ocas
+      catch nepřepsal obecnou hláškou o připojení. */
+  function chyba(veta) {
+    var e = new Error(veta);
+    e.jePojmenovana = true;
+    return e;
+  }
+
+  /** Kdo jsem. První dotaz každého připojení: ověří token a zároveň
+      řekne účet, se kterým se pak spojuje řádek člověka. */
+  function kdoJsem(tok) {
+    return dotaz('/user', tok).then(function (o) {
+      var d = o.data || {};
+      var login = text(d.login, 40);
+      if (!login) throw chyba('GitHub neřekl, komu token patří.');
+      return { gh: login, jm: text(d.name, 60) };
+    });
+  }
+
+  // ============================================================
+  // KALENDÁŘ PŘÍSPĚVKŮ
+  // ============================================================
+
+  var DOTAZ_KALENDAR =
+    'query($od:DateTime!,$do:DateTime!){viewer{login ' +
+    'contributionsCollection(from:$od,to:$do){contributionCalendar{' +
+    'totalContributions weeks{contributionDays{date contributionCount}}}}}}';
+
+  /** Denní příspěvky za rok z GraphQL. Vrací null, ne chybu, když na
+      GraphQL token nedosáhne: import má pokračovat a jen změnit zdroj
+      denních čísel, ne spadnout. Skutečné selhání sítě se propustí. */
+  function kalendar(tok, odDne, doDne) {
+    return dotaz('/graphql', tok, {
+      telo: {
+        query: DOTAZ_KALENDAR,
+        variables: { od: odDne + 'T00:00:00Z', do: doDne + 'T23:59:59Z' }
+      }
+    }).then(function (o) {
+      var d = o.data;
+      if (!d || d.errors || !d.data || !d.data.viewer) return null;
+      var k = d.data.viewer.contributionsCollection;
+      k = k && k.contributionCalendar;
+      if (!k || !Array.isArray(k.weeks)) return null;
+      var mapa = {};
+      k.weeks.forEach(function (t) {
+        if (!t || !Array.isArray(t.contributionDays)) return;
+        t.contributionDays.forEach(function (c) {
+          if (!c) return;
+          var dd = den(c.date);
+          if (dd) mapa[dd] = cislo(c.contributionCount, 9999);
+        });
+      });
+      return { mapa: mapa, celkem: cislo(k.totalContributions, POCET_MAX) };
+    }).catch(function (e) {
+      // Token bez práva na profil je 401 nebo 403. To není konec
+      // importu, jen konec téhle cesty.
+      if (e && e.jePojmenovana && /neplatí/.test(e.message)) throw e;
+      return null;
+    });
+  }
+
+  // ============================================================
+  // REPOZITÁŘE
+  // ============================================================
+
+  var REPA_STRAN = 3;      // 100 na stránku, tedy nejvýš 300 repozitářů
+  var REPA_STATY = 30;     // u kolika z nich se ptáme na statistiku
+  var COMMITY_STRAN = 3;   // záložní cesta, nejvýš 300 commitů na repozitář
+
+  /** Všechny repozitáře, na které token dosáhne. Řadí se podle
+      poslední práce, takže useknutí na REPA_STRAN odřízne to
+      nejstarší, ne náhodu. */
+  function repozitare(tok) {
+    var ven = [];
+    function stranka(i) {
+      if (i > REPA_STRAN) return Promise.resolve(ven);
+      return dotaz('/user/repos?per_page=100&sort=pushed&affiliation=owner,collaborator,organization_member&page=' + i, tok)
+        .then(function (o) {
+          var d = Array.isArray(o.data) ? o.data : [];
+          d.forEach(function (r) {
+            if (!r) return;
+            var jm = repoText(r.full_name);
+            if (!jm) return;
+            ven.push({
+              repo: jm,
+              jazyk: text(r.language, 30),
+              soukromy: !!r.private,
+              kdy: den(r.pushed_at),
+              vetev: text(r.default_branch, 40)
+            });
+          });
+          return d.length === 100 ? stranka(i + 1) : ven;
+        });
+    }
+    return stranka(1);
+  }
+
+  /** Můj podíl na jednom repozitáři. /stats/contributors dává týdenní
+      řádky za každého přispěvatele; bereme jen svoje a jen týdny uvnitř
+      okna. Stav se drží stejný jako v tym.json, protože obrazovka na
+      něj už umí reagovat a tři významy nuly platí i tady:
+        ok             poctivá čísla
+        bezStatistiky  GitHub počítá (202), čísla se nevypisují
+        chybi          nedosáhli jsme, nedá se říct nic */
+  function repoStatistika(tok, repo, gh, odMs) {
+    return dotaz('/repos/' + repo + '/stats/contributors', tok)
+      .then(function (o) {
+        if (o.stav === 202) return { stav: 'bezStatistiky', commitu: 0, pridano: 0, ubrano: 0 };
+        if (o.stav === 404) return { stav: 'chybi', commitu: 0, pridano: 0, ubrano: 0 };
+        var d = Array.isArray(o.data) ? o.data : [];
+        var muj = null;
+        d.forEach(function (r) {
+          if (r && r.author && text(r.author.login, 40).toLowerCase() === gh.toLowerCase()) muj = r;
+        });
+        if (!muj || !Array.isArray(muj.weeks)) {
+          return { stav: 'ok', commitu: 0, pridano: 0, ubrano: 0 };
+        }
+        var c = 0, p = 0, u = 0;
+        muj.weeks.forEach(function (t) {
+          if (!t || Number(t.w) * 1000 < odMs) return;
+          c += cislo(t.c, 99999);
+          p += cislo(t.a, 9999999);
+          u += cislo(t.d, 9999999);
+        });
+        return { stav: 'ok', commitu: c, pridano: p, ubrano: u };
+      })
+      .catch(function () {
+        // Jeden nedosažitelný repozitář nesmí shodit celý import.
+        return { stav: 'chybi', commitu: 0, pridano: 0, ubrano: 0 };
+      });
+  }
+
+  /** Záložní cesta k denním číslům: vypsat vlastní commity a spočítat
+      je po dnech. Není to totéž co kalendář a volající to musí označit
+      jinak, viz hlavička souboru. */
+  function commityPoDnech(tok, repo, gh, odDne) {
+    var mapa = {};
+    function stranka(i) {
+      if (i > COMMITY_STRAN) return Promise.resolve(mapa);
+      return dotaz('/repos/' + repo + '/commits?author=' + encodeURIComponent(gh) +
+        '&since=' + odDne + 'T00:00:00Z&per_page=100&page=' + i, tok)
+        .then(function (o) {
+          var d = Array.isArray(o.data) ? o.data : [];
+          d.forEach(function (c) {
+            var dd = '';
+            if (c && c.commit && c.commit.author) dd = den(c.commit.author.date);
+            if (dd) mapa[dd] = (mapa[dd] || 0) + 1;
+          });
+          return d.length === 100 ? stranka(i + 1) : mapa;
+        })
+        .catch(function () { return mapa; });
+    }
+    return stranka(1);
+  }
+
+  // ============================================================
+  // DNY A MŘÍŽKA
+  // ============================================================
+
+  var DEN_MS = 86400000;
+
+  function naDen(d) {
+    return d.getUTCFullYear() + '-' + dvaMista(d.getUTCMonth() + 1) + '-' + dvaMista(d.getUTCDate());
+  }
+
+  function zDne(s) {
+    var c = s.split('-');
+    return Date.UTC(Number(c[0]), Number(c[1]) - 1, Number(c[2]));
+  }
+
+  /** Okno mřížky. Končí dneškem a začíná nedělí, aby sloupec byl týden
+      a řádek den v týdnu, přesně jako mřížka na profilu GitHubu.
+      Neděle je začátek týdne i v tym.json, takže si přístroj v jedné
+      appce neprotiřečí. */
+  function okno() {
+    var dnes = new Date();
+    var doDne = Date.UTC(dnes.getFullYear(), dnes.getMonth(), dnes.getDate());
+    var zacatek = doDne - 364 * DEN_MS;
+    var d = new Date(zacatek);
+    zacatek -= d.getUTCDay() * DEN_MS;   // zpátky na neděli
+    return {
+      od: naDen(new Date(zacatek)),
+      doDne: naDen(new Date(doDne)),
+      dnu: Math.round((doDne - zacatek) / DEN_MS) + 1
+    };
+  }
+
+  /** Z mapy den => počet udělá souvislé pole od prvního dne okna po
+      dnešek. Souvislé pole proto, že mřížka je mřížka: díra v datech
+      je nula, ne posunutý sloupec. */
+  function rada(mapa, o) {
+    var ven = [];
+    var t = zDne(o.od);
+    for (var i = 0; i < o.dnu; i++) {
+      ven.push(cislo(mapa[naDen(new Date(t + i * DEN_MS))], 9999));
+    }
+    return ven;
+  }
+
+  // ============================================================
+  // IMPORT
+  // ============================================================
+
+  /** Celý import na jedno zavolání. hlas(veta) dostává průběh, aby
+      obrazovka mohla říkat, co se zrovna děje; import trvá i deset
+      vteřin a mlčící přístroj vypadá rozbitě.
+
+      Vrací objekt pro db.github. Nic neukládá: uložení je věc modulu,
+      který o data požádal, aby se dalo importovat i nanečisto. */
+  function importuj(tok, hlas) {
+    var rec = hlas || function () {};
+    var o = okno();
+    var vysledek = {
+      verze: 1,
+      kdy: dnesText(),
+      gh: '',
+      zdroj: '',
+      od: o.od,
+      dnu: o.dnu,
+      pocty: [],
+      celkem: 0,
+      repaVidenych: 0,
+      repa: [],
+      jazyky: []
+    };
+
+    rec('Ptám se, komu token patří');
+    return kdoJsem(tok).then(function (kdo) {
+      vysledek.gh = kdo.gh;
+
+      rec('Beru mřížku příspěvků');
+      return kalendar(tok, o.od, o.doDne).then(function (kal) {
+
+        rec('Beru seznam repozitářů');
+        return repozitare(tok).then(function (repa) {
+          vysledek.repaVidenych = repa.length;
+
+          // Jazyky za všechny viděné repozitáře, ne jen za ty se
+          // statistikou: je to zadarmo, přišlo to v témž seznamu.
+          var poJazyku = {};
+          repa.forEach(function (r) {
+            if (r.jazyk) poJazyku[r.jazyk] = (poJazyku[r.jazyk] || 0) + 1;
+          });
+          vysledek.jazyky = Object.keys(poJazyku).map(function (j) {
+            return { jm: j, repu: poJazyku[j] };
+          }).sort(function (a, b) { return b.repu - a.repu || (a.jm < b.jm ? -1 : 1); }).slice(0, 8);
+
+          // Statistika jen u repozitářů, na kterých se v okně vůbec
+          // pracovalo, a nejvýš u REPA_STATY nejčerstvějších. Ptát se
+          // na repozitář, kam se rok nesáhlo, je dotaz za nic.
+          var vybrane = repa.filter(function (r) { return !r.kdy || r.kdy >= o.od; })
+            .slice(0, REPA_STATY);
+          var odMs = zDne(o.od);
+
+          return poRade(vybrane, function (r, i) {
+            rec('Statistika ' + (i + 1) + ' z ' + vybrane.length);
+            return repoStatistika(tok, r.repo, vysledek.gh, odMs)
+              .then(function (s) {
+                return {
+                  repo: r.repo, jazyk: r.jazyk, soukromy: r.soukromy,
+                  kdy: r.kdy, stav: s.stav,
+                  commitu: s.commitu, pridano: s.pridano, ubrano: s.ubrano
+                };
+              });
+          }).then(function (sStaty) {
+            vysledek.repa = sStaty.filter(function (r) {
+              return r.stav !== 'ok' || r.commitu > 0;
+            }).sort(function (a, b) { return b.commitu - a.commitu; }).slice(0, 12);
+
+            if (kal) {
+              vysledek.zdroj = 'kalendar';
+              vysledek.pocty = rada(kal.mapa, o);
+              vysledek.celkem = kal.celkem;
+              return vysledek;
+            }
+
+            // Kalendář nedosažitelný: mřížka se složí z commitů a
+            // obrazovka to musí říct. Zdroj nese tuhle pravdu dál.
+            rec('Na kalendář se nedosáhlo, počítám commity');
+            var sVybranymi = vybrane.filter(function (r) {
+              var s = null;
+              sStaty.forEach(function (x) { if (x.repo === r.repo) s = x; });
+              return s && s.stav !== 'chybi';
+            });
+            return poRade(sVybranymi, function (r) {
+              return commityPoDnech(tok, r.repo, vysledek.gh, o.od);
+            }).then(function (mapy) {
+              var spolu = {};
+              mapy.forEach(function (m) {
+                Object.keys(m).forEach(function (d) { spolu[d] = (spolu[d] || 0) + m[d]; });
+              });
+              vysledek.zdroj = 'commity';
+              vysledek.pocty = rada(spolu, o);
+              vysledek.celkem = vysledek.pocty.reduce(function (a, b) { return a + b; }, 0);
+              return vysledek;
+            });
+          });
+        });
+      });
+    });
+  }
+
+  /** Sliby po jednom za sebou. Naráz by to bylo rychlejší, jenže
+      třicet souběžných dotazů je přesně to, co GitHub počítá jako
+      nápor, a rozdíl pár vteřin za to nestojí. */
+  function poRade(pole, prace) {
+    var ven = [];
+    return pole.reduce(function (retez, kus, i) {
+      return retez.then(function () {
+        return prace(kus, i).then(function (v) { ven.push(v); });
+      });
+    }, Promise.resolve()).then(function () { return ven; });
+  }
+
+  window.Etalon.gh = {
+    // trezor
+    token: token, ucet: ucet, pripojen: pripojen, uloz: uloz, smaz: smaz,
+    // síť
+    kdoJsem: kdoJsem, importuj: importuj,
+    // pro čtečku importovaných dat v app.js
+    text: text, repoText: repoText, cislo: cislo, den: den, okno: okno
   };
 })();
 
@@ -18842,6 +19845,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'dataPod', pocet ? kusy(pocet, 'zakázka', 'zakázky', 'zakázek') : 'zatím prázdno');
     var a = A();
     pis(el, 'rejstrikPod', a ? kusy(a.pocetObrazovek(), 'obrazovka', 'obrazovky', 'obrazovek') : '');
+
+    // Stav připojení k GitHubu. Účet se vypisuje, token nikdy, ani
+    // zkrácený: v trezoru je schválně mimo db a z obrazovky se číst
+    // nedá, viz hlavička preview/gh.js.
+    var g = window.Etalon.gh;
+    pis(el, 'ghPod', g && g.pripojen(D.ja())
+      ? (g.ucet(D.ja()) || 'připojeno')
+      : 'nepřipojeno');
   }
 
   O.nastaveni = {
@@ -20717,6 +21728,209 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
+  // MŮJ ROK: SNÍMEK Z GITHUBU
+  //
+  // Druhý zdroj obrazovky, docela jiný než tym.json. Ten je za tým
+  // a za okno souboru z Actions, tenhle je za jednoho člověka a za
+  // rok, a stáhl si ho ten člověk sám přes obrazovku Připojení.
+  //
+  // Data leží v db.github, plní je preview/gh.js. Uložená data se
+  // čtou stejně nedůvěřivě jako soubor zvenku: mezi zápisem a
+  // čtením je localStorage, záloha z ruky a migrace, takže se tvar
+  // ověřuje znovu. Odvozená čísla (série, aktivní dny, nejsilnější
+  // den) se schválně NEUKLÁDAJÍ a počítají se tady z pole pocty:
+  // dvě uložená čísla o téže věci si dřív nebo později začnou
+  // protiřečit.
+  // ============================================================
+
+  var MRIZKA_ROZTEC = 13;   // rozteč sloupců i řádků v soustavě viewBoxu
+  var MRIZKA_BUNKA = 10;    // hrana buňky, zbytek je mezera
+  var MRIZKA_VLEVO = 26;    // pruh na popisky dnů
+  var MRIZKA_NAHORE = 20;   // pruh na popisky měsíců
+  var MRIZKA_TYDNU = 53;
+
+  var MESICE_ZKR = ['I', 'II', 'III', 'IV', 'V', 'VI',
+    'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+
+  /** Snímek z dat, nebo null. Null znamená "neví se", ne "nic se
+      nedělo": prázdný objekt se samými nulami by tvrdil druhé. */
+  function snimek() {
+    var s = D.db ? D.db.github : null;
+    if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+    if (!Array.isArray(s.pocty) || !s.pocty.length) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s.od || ''))) return null;
+    return s;
+  }
+
+  /** Nejdelší série dnů po sobě, ve kterých se něco stalo. Počítá se
+      z pole, ne z uloženého čísla. */
+  function serie(pocty) {
+    var nej = 0, ted = 0;
+    for (var i = 0; i < pocty.length; i++) {
+      if (pocty[i] > 0) { ted++; if (ted > nej) nej = ted; } else ted = 0;
+    }
+    return nej;
+  }
+
+  function aktivnich(pocty) {
+    var n = 0;
+    for (var i = 0; i < pocty.length; i++) if (pocty[i] > 0) n++;
+    return n;
+  }
+
+  function nejvic(pocty) {
+    var n = 0;
+    for (var i = 0; i < pocty.length; i++) if (pocty[i] > n) n = pocty[i];
+    return n;
+  }
+
+  /** Stupeň sytosti buňky. Nula je vlastní stupeň, ne nejsvětlejší
+      z těch ostatních: prázdný den má být poznat od dne s jedním
+      commitem na první pohled, ne po zaostření. Zbytek je čtvrtina
+      rozsahu na stupeň, tedy táž stupnice, jakou má GitHub. */
+  function stupen(n, nej) {
+    if (!n) return 0;
+    var krok = nej / 4;
+    if (krok <= 0) return 1;
+    var u = Math.ceil(n / krok);
+    return u < 1 ? 1 : (u > 4 ? 4 : u);
+  }
+
+  /** Celá mřížka jedním řetězcem. Skládá se jen z čísel a z pevného
+      seznamu měsíců, nic cizího do ní nevstupuje.
+
+      Sloupec je týden, řádek den v týdnu, neděle nahoře. Okno začíná
+      nedělí (zařizuje gh.js), takže první buňka sedí na řádek 0 a
+      mřížka se nikde neposouvá. Dny za dneškem se nekreslí vůbec:
+      prázdná buňka by tvrdila, že se ten den nic nedělo, kdežto ten
+      den ještě nebyl. */
+  function mrizkaSvg(s) {
+    var pocty = s.pocty;
+    var nej = nejvic(pocty);
+    var sirka = MRIZKA_VLEVO + MRIZKA_TYDNU * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
+    var vyska = MRIZKA_NAHORE + 7 * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
+    var kod = '';
+
+    // Popisky dnů. Jen pondělí, středa a pátek, jinak by se řádky
+    // slily do šedého pruhu. Řádek 0 je neděle.
+    ['', 'Po', '', 'St', '', 'Pá', ''].forEach(function (jm, r) {
+      if (!jm) return;
+      kod += '<text x="0" y="' + (MRIZKA_NAHORE + r * MRIZKA_ROZTEC + MRIZKA_BUNKA - 1) +
+        '">' + jm + '</text>';
+    });
+
+    var zacatek = D.zDne(s.od);
+    var poslednyMesic = -1;
+    var poslednyPopisek = -99;
+
+    for (var i = 0; i < pocty.length; i++) {
+      var sloupec = Math.floor(i / 7);
+      var radek = i % 7;
+      if (sloupec >= MRIZKA_TYDNU) break;
+      var x = MRIZKA_VLEVO + sloupec * MRIZKA_ROZTEC;
+      var y = MRIZKA_NAHORE + radek * MRIZKA_ROZTEC;
+      var u = stupen(pocty[i], nej);
+
+      // Prázdná buňka je obrys, tedy zářez. Kreslí se o půl tahu
+      // menší, aby linka nepřelezla rastr a mřížka držela rozteč.
+      if (u === 0) {
+        kod += '<rect class="u0" x="' + (x + 0.8) + '" y="' + (y + 0.8) +
+          '" width="' + (MRIZKA_BUNKA - 1.6) + '" height="' + (MRIZKA_BUNKA - 1.6) + '" rx="2"/>';
+      } else {
+        kod += '<rect class="u' + u + '" x="' + x + '" y="' + y +
+          '" width="' + MRIZKA_BUNKA + '" height="' + MRIZKA_BUNKA + '" rx="2"/>';
+      }
+
+      // Popisek měsíce nad prvním sloupcem, který do něj spadl.
+      // Dva popisky blíž než tři sloupce od sebe by se dotkly, tak
+      // se druhý vynechá: mřížka má být čitelná, ne úplná.
+      if (radek === 0) {
+        var d = new Date(zacatek.getTime() + i * 86400000);
+        var m = d.getMonth();
+        // Popisek se nesmí vysypat za pravý okraj mřížky. Nejdelší
+        // značka měsíce má čtyři znaky (VIII) a v soustavě viewBoxu
+        // zabere kolem 34 jednotek, takže se poslední sloupce
+        // popisují jen tehdy, když se to tam vejde celé.
+        var vejdeSe = x + 34 <= sirka;
+        if (m !== poslednyMesic && sloupec - poslednyPopisek >= 3 && vejdeSe) {
+          kod += '<text x="' + x + '" y="' + (MRIZKA_NAHORE - 7) + '">' + MESICE_ZKR[m] + '</text>';
+          poslednyPopisek = sloupec;
+        }
+        poslednyMesic = m;
+      }
+    }
+
+    return '<svg class="mrizka" viewBox="0 0 ' + sirka + ' ' + vyska + '" role="img" ' +
+      'aria-label="' + esc(popisMrizky(s)) + '">' + kod + '</svg>';
+  }
+
+  function popisMrizky(s) {
+    var jednotka = s.zdroj === 'kalendar' ? 'příspěvků' : 'commitů';
+    return 'Rok po dnech, ' + (s.celkem || 0) + ' ' + jednotka +
+      ', nejdelší série ' + serie(s.pocty) + ' ' +
+      kusy(serie(s.pocty), 'den', 'dny', 'dnů') + '.';
+  }
+
+  function radekJazyka(j) {
+    return '<div class="row"><span class="k">' + esc(j.jm) + '</span>' +
+      '<span class="v muted">' + j.repu + ' ' +
+      kusy(j.repu, 'repozitář', 'repozitáře', 'repozitářů') + '</span></div>';
+  }
+
+  /** Řádek repozitáře v Mém roce. Tři významy nuly platí i tady,
+      protože stav přišel ze stejné mechaniky jako v tym.json:
+      bezStatistiky nesmí vypsat nuly řádků jako čísla a chybi nesmí
+      vypadat jako repozitář, kde se nic nedělo. */
+  function radekMehoRepa(r) {
+    var vpravo;
+    if (r.stav === 'chybi') vpravo = 'nedosaženo';
+    else if (r.stav === 'bezStatistiky') vpravo = r.commitu + ' ' +
+      kusy(r.commitu, 'commit', 'commity', 'commitů') + ', řádky se počítají';
+    else vpravo = r.commitu + ' ' + kusy(r.commitu, 'commit', 'commity', 'commitů') +
+      (r.pridano || r.ubrano
+        ? ', ' + D.cislo(r.pridano) + ' přidaných, ' + D.cislo(r.ubrano) + ' ubraných'
+        : '');
+    return '<div class="row"><span class="k">' + esc(r.repo) + '</span>' +
+      '<span class="v muted">' + esc(vpravo) + '</span></div>';
+  }
+
+  function kresliMujRok(el, s) {
+    var kalendar = s.zdroj === 'kalendar';
+    var celkem = s.celkem || 0;
+
+    pisOdometrem(el, 'rokCelkem', String(celkem));
+    var h = q(el, 'rokCelkem');
+    if (h) h.setAttribute('aria-label', celkem + ' ' +
+      (kalendar ? kusy(celkem, 'příspěvek', 'příspěvky', 'příspěvků')
+        : kusy(celkem, 'commit', 'commity', 'commitů')) + ' za rok');
+    pis(el, 'rokJednotka', kalendar ? 'příspěvků za rok' : 'commitů za rok');
+
+    seznam(q(el, 'mrizka'), mrizkaSvg(s));
+
+    pis(el, 'rokZdroj', kalendar
+      ? 'Kalendář příspěvků z GitHubu, tedy commity, issues, pull requesty i revize. Snímek z ' + D.datum(s.kdy) + '.'
+      : 'Na kalendář příspěvků token nedosáhl, tak jsou v mřížce spočítané commity z repozitářů, na které dosáhl. Není to totéž číslo, jaké ukazuje profil. Snímek z ' + D.datum(s.kdy) + '.');
+
+    pisTise(el, 'rokSerie', String(serie(s.pocty)));
+    pisTise(el, 'rokDnu', String(aktivnich(s.pocty)));
+    pisTise(el, 'rokNej', String(nejvic(s.pocty)));
+
+    var jazyky = Array.isArray(s.jazyky) ? s.jazyky : [];
+    ukaz(el, 'rokJazykyBlok', jazyky.length > 0);
+    if (jazyky.length) seznam(q(el, 'rokJazyky'), jazyky.map(radekJazyka).join(''));
+
+    var repa = Array.isArray(s.repa) ? s.repa : [];
+    ukaz(el, 'rokRepaBlok', repa.length > 0);
+    if (repa.length) {
+      seznam(q(el, 'rokRepa'), repa.map(radekMehoRepa).join(''));
+      var kolik = s.repaVidenych || repa.length;
+      pis(el, 'rokRepaPod', 'Řádky jen z výchozí větve, commity jen tvoje. '
+        + 'Token vidí ' + kolik + ' ' + kusy(kolik, 'repozitář', 'repozitáře', 'repozitářů')
+        + ', tady jsou ty, na kterých jsi v roce pracoval.');
+    }
+  }
+
+  // ============================================================
   // STAV OBRAZOVKY
   //
   // Jediná volba je náboj sloupců, commity nebo řádky. Leží na
@@ -21223,11 +22437,32 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var rezim = rezimObrazovky(el);
       znacka(el, rezim);
 
+      // Můj rok stojí nahoře a je to vlastní zdroj: kdo si stáhl
+      // svoje čísla, ten je vidí i tehdy, když soubor z Actions
+      // není, a naopak. Dvě části, dva zdroje, dvě období.
+      var s = snimek();
+      ukaz(el, 'mujRok', !!s);
+      ukaz(el, 'vyzvaPripoj', !s);
+      if (s) kresliMujRok(el, s);
+
       // Prázdný stav je hlavní stav: bez souboru se kreslí značka a
       // věta, žádné nuly a žádná tabulka. Stáří a verzi hlídá čtečka.
+      //
+      // Když je Můj rok na desce, tělo týmu chybět smí a prázdno se
+      // nekreslí: obrazovka prázdná není a druhá značka s druhou
+      // větou o prázdnu by z ní udělala seznam výmluv.
       var maSnimek = !!t.kdy;
       ukaz(el, 'telo', maSnimek);
-      ukaz(el, 'prazdno', !maSnimek);
+      ukaz(el, 'prazdno', !maSnimek && !s);
+      ukaz(el, 'predelTym', maSnimek && !!s);
+
+      // Hero patří tomu, kvůli čemu se obrazovka otevírá. Když je
+      // Můj rok vidět, hlavní číslo je jeho a číslo týmu se zmenší
+      // na .hero.sm: dvě stejně velká čísla vedle sebe se hádají
+      // o to, které z nich je hlavní, a obě prohrají.
+      var heroTymu = q(el, 'hero');
+      if (heroTymu) heroTymu.classList.toggle('sm', !!s);
+
       if (!maSnimek) return;
 
       var pocita = pocitane(t);
@@ -21242,6 +22477,325 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     },
 
     tik: function () {}
+  };
+})();
+
+/* ============================================================
+   Etalon, Připojení k GitHubu.
+
+   Položka 5 z docs/16-backlog.md. Síť a trezor dělá preview/gh.js,
+   tenhle soubor je obrazovka nad ním: sebere token, ověří ho, pustí
+   import a ukáže, co z něj vyšlo.
+
+   PROČ SE PŘIHLAŠUJE ČLOVĚK, NE PŘÍSTROJ
+
+   Trezor drží token pod id člověka z nastaveni.lide. David zadal
+   přihlášení "pro každého z nás" a datový model appky lidi zná, takže
+   se přístroj dá podat dál a dva lidé si token nepřepíšou. Ten, kdo se
+   zrovna přihlašuje, je D.ja(), tedy člověk nastavený v Settings.
+
+   TŘI VĚCI, KTERÉ SE TADY NESMÍ POKAZIT
+
+   1. Token se nikdy nevypisuje zpátky. Ani zkrácený, ani do popisku,
+      ani do hlášky. Kdo ho jednou uloží, ten ho z obrazovky nepřečte.
+      Pole se po uložení maže a zůstává prázdné.
+   2. Kresli() běží při každé změně dat, ale během importu se do
+      průběhu nesmí sáhnout. Proto bezi: běžící import si obrazovku
+      drží sám a překreslení mu nesmí přepsat větu pod tlačítkem.
+   3. Odhlášení maže obojí, token i snímek. Nechat po odhlášení ležet
+      čísla z cizího účtu by znamenalo, že odhlášení nic neudělalo.
+
+   Prázdný stav je hlavní stav: nepřipojeno není chyba a nikde se to
+   nehlásí červeně. Je to výchozí poloha přístroje.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+window.Etalon.obrazovky = window.Etalon.obrazovky || {};
+
+(function () {
+  'use strict';
+
+  var D = window.Etalon.data;
+  var O = window.Etalon.obrazovky;
+
+  var Z = window.Etalon.zvuk || { cvak: function () {} };
+
+  function A() { return window.Etalon.app || null; }
+  function rekni(t) { var a = A(); if (a) a.rekni(t); }
+
+  /** Klient a trezor. Sestavení bez gh.js je legitimní: appka pak umí
+      všechno kromě připojení a obrazovka to řekne větou místo pádu. */
+  function G() { return window.Etalon.gh || null; }
+
+  function p(el, klic) { return el.querySelector('[data-p="' + klic + '"]'); }
+
+  function pis(el, klic, text) {
+    var x = p(el, klic);
+    if (x && x.textContent !== text) x.textContent = text;
+    return x;
+  }
+
+  function ukaz(el, klic, ano) {
+    var x = p(el, klic);
+    if (x) x.hidden = !ano;
+    return x;
+  }
+
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function slozeni(el, kod) {
+    if (!el || el.dataset.slozeno === kod) return el;
+    el.innerHTML = kod;
+    el.dataset.slozeno = kod;
+    return el;
+  }
+
+  function kusy(n, jedna, dve, pet) {
+    if (n === 1) return jedna;
+    if (n >= 2 && n <= 4) return dve;
+    return pet;
+  }
+
+  // Běžící import. Modulová proměnná, ne stav v datech: je to vlastnost
+  // téhle chvíle, ne přístroje, a do zálohy nepatří.
+  var bezi = false;
+
+  // ============================================================
+  // PŘIPOJENÍ
+  // ============================================================
+
+  function pripoj(el) {
+    var g = G();
+    if (!g) { chyba(el, 'chyba', 'Tohle sestavení appky neumí připojení.'); return; }
+    if (bezi) return;
+
+    var pole = el.querySelector('[data-pole="token"]');
+    var tok = pole ? String(pole.value || '').trim() : '';
+    if (!tok) {
+      chyba(el, 'chyba', 'Vlož token. Vyrobíš ho na GitHubu podle návodu níž.');
+      if (pole) pole.focus();
+      return;
+    }
+
+    bezi = true;
+    chyba(el, 'chyba', '');
+    pis(el, 'stav', 'Ověřuji');
+    Z.cvak();
+
+    g.kdoJsem(tok).then(function (kdo) {
+      var id = D.ja();
+      g.uloz(id, tok, kdo.gh);
+
+      // Účet se rovnou dopíše člověku do nastaveni.lide, protože přes
+      // pole gh se řádek člověka spojuje s daty z tym.json. Kdo se
+      // přihlásil, ten svůj účet právě dokázal, takže se nehádá
+      // s ničím, co by tam bylo zapsané ručně.
+      D.zmen(function (d) {
+        var l = d.nastaveni && d.nastaveni.lide;
+        if (!Array.isArray(l)) return;
+        l.forEach(function (c) { if (c && c.id === id) c.gh = kdo.gh; });
+      });
+
+      // Token z pole ven, hned. V DOM nemá co dělat ani vteřinu déle,
+      // než je potřeba.
+      if (pole) pole.value = '';
+      bezi = false;
+      rekni('Připojeno jako ' + kdo.gh);
+      kresli(el);
+      // Import se nespouští sám. Je to desítky dotazů na cizí server
+      // a člověk má vědět, že si o ně řekl.
+    }).catch(function (e) {
+      bezi = false;
+      chyba(el, 'chyba', (e && e.message) || 'Připojení se nepovedlo.');
+      kresli(el);
+    });
+  }
+
+  // ============================================================
+  // IMPORT
+  // ============================================================
+
+  function importuj(el) {
+    var g = G();
+    if (!g || bezi) return;
+    var id = D.ja();
+    var tok = g.token(id);
+    if (!tok) { kresli(el); return; }
+
+    bezi = true;
+    chyba(el, 'chyba2', '');
+    ukaz(el, 'prubeh', true);
+    pis(el, 'prubehText', 'Ptám se, komu token patří');
+    Z.cvak();
+
+    g.importuj(tok, function (veta) {
+      pis(el, 'prubehText', veta);
+    }).then(function (snimek) {
+      D.githubUloz(snimek);
+      bezi = false;
+      ukaz(el, 'prubeh', false);
+      rekni('Staženo, ' + snimek.celkem + ' ' +
+        (snimek.zdroj === 'kalendar'
+          ? kusy(snimek.celkem, 'příspěvek', 'příspěvky', 'příspěvků')
+          : kusy(snimek.celkem, 'commit', 'commity', 'commitů')));
+      kresli(el);
+    }).catch(function (e) {
+      bezi = false;
+      ukaz(el, 'prubeh', false);
+      chyba(el, 'chyba2', (e && e.message) || 'Import se nepovedl.');
+      kresli(el);
+    });
+  }
+
+  function odhlas(el) {
+    var g = G();
+    if (!g || bezi) return;
+    g.smaz(D.ja());
+    D.githubSmaz();
+    Z.cvak();
+    rekni('Odhlášeno, token smazaný');
+    kresli(el);
+  }
+
+  /** Rozbalení podrobností. Stejná mechanika jako fronty na obrazovce
+      GitHub: stav drží aria-expanded na položce, aby ho odečítač znal
+      dřív, než do rozbalení vleze. */
+  function podrobnost(el, polozka) {
+    var vypis = p(el, 'podrobnostVypis');
+    if (!vypis) return;
+    var otevrene = vypis.hidden;
+    vypis.hidden = !otevrene;
+    polozka.setAttribute('aria-expanded', otevrene ? 'true' : 'false');
+    // Slovo, ne znaménko. Znaménko plus a minus by se v rytém písmu
+    // pletlo s číslem a odečítač by přečetl "minus".
+    pis(el, 'podrobnostZnak', otevrene ? 'Skrýt' : 'Ukázat');
+    Z.cvak();
+  }
+
+  function chyba(el, klic, veta) {
+    var x = pis(el, klic, veta || '');
+    if (x) x.hidden = !veta;
+  }
+
+  // ============================================================
+  // KRESLENÍ
+  // ============================================================
+
+  /** Seznam lidí a jejich stav připojení. Cizí řádky jsou jen ke čtení:
+      přihlásit se dá jedině za sebe, protože token se vkládá z ruky
+      a člověk u přístroje je vždycky jeden. */
+  function seznamLidi(g) {
+    var ja = D.ja();
+    return D.lide().map(function (c) {
+      var pripojen = g ? g.pripojen(c.id) : false;
+      var ucet = g ? g.ucet(c.id) : '';
+      return '<div class="row">' +
+        '<span class="k">' +
+        (c.id === ja ? '<i class="tecka" aria-hidden="true"></i>' : '') +
+        esc(D.jmenoCloveka(c.id)) + '</span>' +
+        '<span class="v muted">' +
+        (pripojen ? esc(ucet || 'připojen') : 'nepřipojeno') +
+        '</span></div>';
+    }).join('');
+  }
+
+  /** Kolik dnů v roce se aspoň jednou něco stalo. Počítá se z pole
+      pocty, ne z uloženého čísla: odvozené číslo se nikdy neukládá,
+      aby si dvě místa v appce nemohla protiřečit. */
+  function aktivnichDnu(s) {
+    if (!s || !Array.isArray(s.pocty)) return 0;
+    var n = 0;
+    s.pocty.forEach(function (x) { if (x > 0) n++; });
+    return n;
+  }
+
+  function kresli(el) {
+    var g = G();
+    var id = D.ja();
+    var pripojen = g ? g.pripojen(id) : false;
+    var s = D.db.github;
+
+    ukaz(el, 'odpojeno', !pripojen);
+    ukaz(el, 'pripojeno', pripojen);
+
+    // Seznam lidí je vidět vždycky: je to odpověď na otázku, kdo z nás
+    // už se připojil, a ta platí v obou stavech.
+    ukaz(el, 'kdoBlok', !!g);
+    if (g) slozeni(p(el, 'kdoSeznam'), seznamLidi(g));
+
+    if (!g) {
+      pis(el, 'stav', 'Není v sestavení');
+      return;
+    }
+
+    if (!pripojen) {
+      pis(el, 'stav', 'Nepřipojeno');
+      pis(el, 'vyzva', 'Přihlas se, ' + osloveni(D.jmenoCloveka(id)));
+      return;
+    }
+
+    pis(el, 'stav', 'Připojeno');
+    pis(el, 'ucet', g.ucet(id) || 'neznámý účet');
+
+    if (!s) {
+      pis(el, 'odkdy', 'Token uložený. Data se ještě nestahovala.');
+      ukaz(el, 'snimek', false);
+      return;
+    }
+
+    pis(el, 'odkdy', 'Snímek z ' + D.datum(s.kdy) + '.');
+    ukaz(el, 'snimek', true);
+    pis(el, 'snPrispevku', String(s.celkem || 0));
+    pis(el, 'snPrispevkuLbl', s.zdroj === 'kalendar' ? 'Příspěvků' : 'Commitů');
+    pis(el, 'snRepa', String((s.repa || []).length));
+    pis(el, 'snDnu', String(aktivnichDnu(s)));
+    pis(el, 'snZdroj', s.zdroj === 'kalendar'
+      ? 'Mřížka je kalendář příspěvků z GitHubu, tedy commity, issues, pull requesty i revize, včetně soukromých repozitářů.'
+      : 'Na kalendář příspěvků token nedosáhl, tak jsou v mřížce spočítané commity z repozitářů, na které dosáhl. Není to totéž číslo, jaké má profil na GitHubu.');
+  }
+
+  /** Páté pádem, když to jde. Jméno je z nastavení a může být cokoli,
+      takže se skloňuje jen to, co má poznatelný tvar, a zbytek zůstane
+      v prvním pádě. Komolit člověku jméno je horší než ho neoslovit. */
+  function osloveni(jm) {
+    if (!jm) return 'ty';
+    if (/[dtnmvsbpzlrk]$/i.test(jm)) return jm + 'e';
+    return jm;
+  }
+
+  O.pripojeni = {
+
+    sestav: function (el) {
+      el.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-akce]');
+        if (!t) return;
+        var akce = t.dataset.akce;
+        if (akce === 'podrobnost') { podrobnost(el, t); return; }
+        if (akce === 'pripoj') { pripoj(el); return; }
+        if (akce === 'import') { importuj(el); return; }
+        if (akce === 'odhlas') { odhlas(el); return; }
+      });
+
+      // Enter v poli tokenu dělá totéž co tlačítko. Token se vkládá
+      // vložením ze schránky a hned potom je ruka na klávesnici.
+      el.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        if (!e.target.closest('[data-pole="token"]')) return;
+        e.preventDefault();
+        pripoj(el);
+      });
+    },
+
+    kresli: function (el) {
+      // Během importu se překresluje všechno kromě průběhu: běžící
+      // import si větu pod tlačítkem drží sám.
+      if (bezi) return;
+      kresli(el);
+    }
   };
 })();
 

@@ -165,6 +165,209 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
+  // MŮJ ROK: SNÍMEK Z GITHUBU
+  //
+  // Druhý zdroj obrazovky, docela jiný než tym.json. Ten je za tým
+  // a za okno souboru z Actions, tenhle je za jednoho člověka a za
+  // rok, a stáhl si ho ten člověk sám přes obrazovku Připojení.
+  //
+  // Data leží v db.github, plní je preview/gh.js. Uložená data se
+  // čtou stejně nedůvěřivě jako soubor zvenku: mezi zápisem a
+  // čtením je localStorage, záloha z ruky a migrace, takže se tvar
+  // ověřuje znovu. Odvozená čísla (série, aktivní dny, nejsilnější
+  // den) se schválně NEUKLÁDAJÍ a počítají se tady z pole pocty:
+  // dvě uložená čísla o téže věci si dřív nebo později začnou
+  // protiřečit.
+  // ============================================================
+
+  var MRIZKA_ROZTEC = 13;   // rozteč sloupců i řádků v soustavě viewBoxu
+  var MRIZKA_BUNKA = 10;    // hrana buňky, zbytek je mezera
+  var MRIZKA_VLEVO = 26;    // pruh na popisky dnů
+  var MRIZKA_NAHORE = 20;   // pruh na popisky měsíců
+  var MRIZKA_TYDNU = 53;
+
+  var MESICE_ZKR = ['I', 'II', 'III', 'IV', 'V', 'VI',
+    'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+
+  /** Snímek z dat, nebo null. Null znamená "neví se", ne "nic se
+      nedělo": prázdný objekt se samými nulami by tvrdil druhé. */
+  function snimek() {
+    var s = D.db ? D.db.github : null;
+    if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+    if (!Array.isArray(s.pocty) || !s.pocty.length) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s.od || ''))) return null;
+    return s;
+  }
+
+  /** Nejdelší série dnů po sobě, ve kterých se něco stalo. Počítá se
+      z pole, ne z uloženého čísla. */
+  function serie(pocty) {
+    var nej = 0, ted = 0;
+    for (var i = 0; i < pocty.length; i++) {
+      if (pocty[i] > 0) { ted++; if (ted > nej) nej = ted; } else ted = 0;
+    }
+    return nej;
+  }
+
+  function aktivnich(pocty) {
+    var n = 0;
+    for (var i = 0; i < pocty.length; i++) if (pocty[i] > 0) n++;
+    return n;
+  }
+
+  function nejvic(pocty) {
+    var n = 0;
+    for (var i = 0; i < pocty.length; i++) if (pocty[i] > n) n = pocty[i];
+    return n;
+  }
+
+  /** Stupeň sytosti buňky. Nula je vlastní stupeň, ne nejsvětlejší
+      z těch ostatních: prázdný den má být poznat od dne s jedním
+      commitem na první pohled, ne po zaostření. Zbytek je čtvrtina
+      rozsahu na stupeň, tedy táž stupnice, jakou má GitHub. */
+  function stupen(n, nej) {
+    if (!n) return 0;
+    var krok = nej / 4;
+    if (krok <= 0) return 1;
+    var u = Math.ceil(n / krok);
+    return u < 1 ? 1 : (u > 4 ? 4 : u);
+  }
+
+  /** Celá mřížka jedním řetězcem. Skládá se jen z čísel a z pevného
+      seznamu měsíců, nic cizího do ní nevstupuje.
+
+      Sloupec je týden, řádek den v týdnu, neděle nahoře. Okno začíná
+      nedělí (zařizuje gh.js), takže první buňka sedí na řádek 0 a
+      mřížka se nikde neposouvá. Dny za dneškem se nekreslí vůbec:
+      prázdná buňka by tvrdila, že se ten den nic nedělo, kdežto ten
+      den ještě nebyl. */
+  function mrizkaSvg(s) {
+    var pocty = s.pocty;
+    var nej = nejvic(pocty);
+    var sirka = MRIZKA_VLEVO + MRIZKA_TYDNU * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
+    var vyska = MRIZKA_NAHORE + 7 * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
+    var kod = '';
+
+    // Popisky dnů. Jen pondělí, středa a pátek, jinak by se řádky
+    // slily do šedého pruhu. Řádek 0 je neděle.
+    ['', 'Po', '', 'St', '', 'Pá', ''].forEach(function (jm, r) {
+      if (!jm) return;
+      kod += '<text x="0" y="' + (MRIZKA_NAHORE + r * MRIZKA_ROZTEC + MRIZKA_BUNKA - 1) +
+        '">' + jm + '</text>';
+    });
+
+    var zacatek = D.zDne(s.od);
+    var poslednyMesic = -1;
+    var poslednyPopisek = -99;
+
+    for (var i = 0; i < pocty.length; i++) {
+      var sloupec = Math.floor(i / 7);
+      var radek = i % 7;
+      if (sloupec >= MRIZKA_TYDNU) break;
+      var x = MRIZKA_VLEVO + sloupec * MRIZKA_ROZTEC;
+      var y = MRIZKA_NAHORE + radek * MRIZKA_ROZTEC;
+      var u = stupen(pocty[i], nej);
+
+      // Prázdná buňka je obrys, tedy zářez. Kreslí se o půl tahu
+      // menší, aby linka nepřelezla rastr a mřížka držela rozteč.
+      if (u === 0) {
+        kod += '<rect class="u0" x="' + (x + 0.8) + '" y="' + (y + 0.8) +
+          '" width="' + (MRIZKA_BUNKA - 1.6) + '" height="' + (MRIZKA_BUNKA - 1.6) + '" rx="2"/>';
+      } else {
+        kod += '<rect class="u' + u + '" x="' + x + '" y="' + y +
+          '" width="' + MRIZKA_BUNKA + '" height="' + MRIZKA_BUNKA + '" rx="2"/>';
+      }
+
+      // Popisek měsíce nad prvním sloupcem, který do něj spadl.
+      // Dva popisky blíž než tři sloupce od sebe by se dotkly, tak
+      // se druhý vynechá: mřížka má být čitelná, ne úplná.
+      if (radek === 0) {
+        var d = new Date(zacatek.getTime() + i * 86400000);
+        var m = d.getMonth();
+        // Popisek se nesmí vysypat za pravý okraj mřížky. Nejdelší
+        // značka měsíce má čtyři znaky (VIII) a v soustavě viewBoxu
+        // zabere kolem 34 jednotek, takže se poslední sloupce
+        // popisují jen tehdy, když se to tam vejde celé.
+        var vejdeSe = x + 34 <= sirka;
+        if (m !== poslednyMesic && sloupec - poslednyPopisek >= 3 && vejdeSe) {
+          kod += '<text x="' + x + '" y="' + (MRIZKA_NAHORE - 7) + '">' + MESICE_ZKR[m] + '</text>';
+          poslednyPopisek = sloupec;
+        }
+        poslednyMesic = m;
+      }
+    }
+
+    return '<svg class="mrizka" viewBox="0 0 ' + sirka + ' ' + vyska + '" role="img" ' +
+      'aria-label="' + esc(popisMrizky(s)) + '">' + kod + '</svg>';
+  }
+
+  function popisMrizky(s) {
+    var jednotka = s.zdroj === 'kalendar' ? 'příspěvků' : 'commitů';
+    return 'Rok po dnech, ' + (s.celkem || 0) + ' ' + jednotka +
+      ', nejdelší série ' + serie(s.pocty) + ' ' +
+      kusy(serie(s.pocty), 'den', 'dny', 'dnů') + '.';
+  }
+
+  function radekJazyka(j) {
+    return '<div class="row"><span class="k">' + esc(j.jm) + '</span>' +
+      '<span class="v muted">' + j.repu + ' ' +
+      kusy(j.repu, 'repozitář', 'repozitáře', 'repozitářů') + '</span></div>';
+  }
+
+  /** Řádek repozitáře v Mém roce. Tři významy nuly platí i tady,
+      protože stav přišel ze stejné mechaniky jako v tym.json:
+      bezStatistiky nesmí vypsat nuly řádků jako čísla a chybi nesmí
+      vypadat jako repozitář, kde se nic nedělo. */
+  function radekMehoRepa(r) {
+    var vpravo;
+    if (r.stav === 'chybi') vpravo = 'nedosaženo';
+    else if (r.stav === 'bezStatistiky') vpravo = r.commitu + ' ' +
+      kusy(r.commitu, 'commit', 'commity', 'commitů') + ', řádky se počítají';
+    else vpravo = r.commitu + ' ' + kusy(r.commitu, 'commit', 'commity', 'commitů') +
+      (r.pridano || r.ubrano
+        ? ', ' + D.cislo(r.pridano) + ' přidaných, ' + D.cislo(r.ubrano) + ' ubraných'
+        : '');
+    return '<div class="row"><span class="k">' + esc(r.repo) + '</span>' +
+      '<span class="v muted">' + esc(vpravo) + '</span></div>';
+  }
+
+  function kresliMujRok(el, s) {
+    var kalendar = s.zdroj === 'kalendar';
+    var celkem = s.celkem || 0;
+
+    pisOdometrem(el, 'rokCelkem', String(celkem));
+    var h = q(el, 'rokCelkem');
+    if (h) h.setAttribute('aria-label', celkem + ' ' +
+      (kalendar ? kusy(celkem, 'příspěvek', 'příspěvky', 'příspěvků')
+        : kusy(celkem, 'commit', 'commity', 'commitů')) + ' za rok');
+    pis(el, 'rokJednotka', kalendar ? 'příspěvků za rok' : 'commitů za rok');
+
+    seznam(q(el, 'mrizka'), mrizkaSvg(s));
+
+    pis(el, 'rokZdroj', kalendar
+      ? 'Kalendář příspěvků z GitHubu, tedy commity, issues, pull requesty i revize. Snímek z ' + D.datum(s.kdy) + '.'
+      : 'Na kalendář příspěvků token nedosáhl, tak jsou v mřížce spočítané commity z repozitářů, na které dosáhl. Není to totéž číslo, jaké ukazuje profil. Snímek z ' + D.datum(s.kdy) + '.');
+
+    pisTise(el, 'rokSerie', String(serie(s.pocty)));
+    pisTise(el, 'rokDnu', String(aktivnich(s.pocty)));
+    pisTise(el, 'rokNej', String(nejvic(s.pocty)));
+
+    var jazyky = Array.isArray(s.jazyky) ? s.jazyky : [];
+    ukaz(el, 'rokJazykyBlok', jazyky.length > 0);
+    if (jazyky.length) seznam(q(el, 'rokJazyky'), jazyky.map(radekJazyka).join(''));
+
+    var repa = Array.isArray(s.repa) ? s.repa : [];
+    ukaz(el, 'rokRepaBlok', repa.length > 0);
+    if (repa.length) {
+      seznam(q(el, 'rokRepa'), repa.map(radekMehoRepa).join(''));
+      var kolik = s.repaVidenych || repa.length;
+      pis(el, 'rokRepaPod', 'Řádky jen z výchozí větve, commity jen tvoje. '
+        + 'Token vidí ' + kolik + ' ' + kusy(kolik, 'repozitář', 'repozitáře', 'repozitářů')
+        + ', tady jsou ty, na kterých jsi v roce pracoval.');
+    }
+  }
+
+  // ============================================================
   // STAV OBRAZOVKY
   //
   // Jediná volba je náboj sloupců, commity nebo řádky. Leží na
@@ -671,11 +874,32 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var rezim = rezimObrazovky(el);
       znacka(el, rezim);
 
+      // Můj rok stojí nahoře a je to vlastní zdroj: kdo si stáhl
+      // svoje čísla, ten je vidí i tehdy, když soubor z Actions
+      // není, a naopak. Dvě části, dva zdroje, dvě období.
+      var s = snimek();
+      ukaz(el, 'mujRok', !!s);
+      ukaz(el, 'vyzvaPripoj', !s);
+      if (s) kresliMujRok(el, s);
+
       // Prázdný stav je hlavní stav: bez souboru se kreslí značka a
       // věta, žádné nuly a žádná tabulka. Stáří a verzi hlídá čtečka.
+      //
+      // Když je Můj rok na desce, tělo týmu chybět smí a prázdno se
+      // nekreslí: obrazovka prázdná není a druhá značka s druhou
+      // větou o prázdnu by z ní udělala seznam výmluv.
       var maSnimek = !!t.kdy;
       ukaz(el, 'telo', maSnimek);
-      ukaz(el, 'prazdno', !maSnimek);
+      ukaz(el, 'prazdno', !maSnimek && !s);
+      ukaz(el, 'predelTym', maSnimek && !!s);
+
+      // Hero patří tomu, kvůli čemu se obrazovka otevírá. Když je
+      // Můj rok vidět, hlavní číslo je jeho a číslo týmu se zmenší
+      // na .hero.sm: dvě stejně velká čísla vedle sebe se hádají
+      // o to, které z nich je hlavní, a obě prohrají.
+      var heroTymu = q(el, 'hero');
+      if (heroTymu) heroTymu.classList.toggle('sm', !!s);
+
       if (!maSnimek) return;
 
       var pocita = pocitane(t);

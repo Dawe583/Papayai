@@ -109,19 +109,22 @@ jakmile se objevitelnost prokazatelně nepovede: měřitelný signál je,
 zůstane vypnutý, ačkoli ho člověk chtěl zpátky. Návrat 18 páček
 není cesta v žádném případě.
 
-## 3. PC verze: celá obrazovka a pryč s medailonem
+## 3. PC verze: celá obrazovka a pryč s medailonem. Hotovo
 
 David: appka má být na PC vidět přes celou obrazovku a **medailon
 uprostřed tam nemá být, je zbytečný**.
 
-Dnes je nad 900 body přístroj na desce s maximální šířkou 620 bodů
-a lištou svisle po straně, medailon v ní zůstal. Na myši je ale medailon
-zbytečný: nabídka i úkony se dají dát do svislé lišty rovnou, protože na
-desce je místo.
+**Stav: hotovo, 13. srpna, commit `fb4610f` "PC verze od základu: přes
+celou obrazovku a bez medailonu".** Nad 900 body je svislá lišta vlevo
+se všemi moduly i s rytými značkami, obsah přes celou obrazovku
+a medailon je pryč. Past, která tu byla popsaná, je vyřešená: nabídka
+a úkony vedou ze samostatných řádků v patě lišty (`bokPata` v
+`preview/app.js`), takže se ani jedna obrazovka nestala nedosažitelnou.
 
-Pozor: medailon je jediná cesta na `nabidka` a na `ukony`. Než zmizí,
-musí obojí vést odjinud, jinak se dvě obrazovky stanou nedosažitelnými.
-Změřit tabulátorem, ne odhadnout.
+**Tenhle odstavec ležel v backlogu jako otevřený ještě 15. srpna,
+i když byl hotový od 13.** Zapsat hotovou práci je součást práce:
+smyčka bere položky odshora a na tuhle by spálila celý běh, než by
+zjistila, že není co dělat.
 
 ## 4. Zvláštní sekce na GitHub. Hotovo
 
@@ -152,26 +155,85 @@ obrazovce GitHub, tedy jeho `repa[]` a objem (přidáno, ubráno,
 už čte, kreslit se zatím nekreslí; přidat až po ověření, že se
 galerijní ukázka dál vejde.
 
-## 5. Přihlášení do GitHubu z appky a import všech repozitářů
+## 5. Přihlášení do GitHubu z appky a import všech repozitářů. Hotovo
 
 David chce tlačítko, kde se každý přihlásí, a aby se natáhla data ze
 všech repozitářů.
 
-**Tohle je architektonická změna a musí se rozhodnout vědomě.** Dnes
-platí, že appka nikdy nic neodesílá a nedrží žádný token. Přihlášení
-znamená opak: token na zařízení a dotazy na GitHub API přímo z prohlížeče.
+**Byla to architektonická změna a je udělaná vědomě.** Do 14. srpna
+platilo, že appka nikdy nic neodesílá a nedrží žádný token. Od 15. srpna
+to platí jen do chvíle, než se člověk sám připojí. Rozhodnutí je
+Davidovo, vyžádal si ho dvakrát, a je zapsané v hlavičce
+`preview/gh.js`, v `docs/15-rozdelovnik-reporty-github.md` a v README.
 
-Cesty, které existují bez serveru:
-1. **Osobní token vložený do Settings.** Funguje hned, GitHub API pouští
-   dotazy z prohlížeče. Token leží v úložišti zařízení, takže se musí
-   napsat, co to znamená, a musí jít jedním ťuknutím smazat.
-2. **Zůstat u sběru v Actions** a přihlášení vůbec nedělat. Uvidí se jen
-   repozitáře, na které dosáhne token v Actions.
-GitHub OAuth device flow se z čistého prohlížeče nedá dokončit, jeho
-tokenový koncový bod nepouští dotazy z jiného původu.
+Zvolila se cesta 1 z původního rozboru, tedy osobní token na zařízení.
+Cesta 2 (zůstat jen u Actions) neodpovídala na zadání a OAuth device
+flow se z čistého prohlížeče dokončit nedá, jeho tokenový koncový bod
+nepouští dotazy z jiného původu.
 
-Doporučení: udělat 1, ale s tokenem jen pro čtení, s viditelným seznamem
-toho, co se stahuje, a s tlačítkem Odhlásit, které token opravdu smaže.
+**Stav: hotovo, 15. srpna.** Nová obrazovka Připojení
+(`preview/screens/33-pripojeni.html`, modul `73-pripojeni.js`), klient
+a trezor v `preview/gh.js`, vstup z obrazovky GitHub i ze Settings.
+Přihlašuje se **člověk, ne přístroj**: trezor drží token pod id člověka
+z `nastaveni.lide`, takže se přístroj dá podat dál a dva lidé si token
+nepřepíšou. Seznam lidí i s tím, kdo už se připojil, je na obrazovce
+vidět, protože zadání znělo "pro každého z nás".
+
+**Čtyři věci, které se u toho nesmí rozbít, a hlídá je průchod:**
+
+1. **Token nepatří do zálohy.** Trezor má vlastní klíč v localStorage
+   (`etalon-gh`), do `db` se nikdy nesahá, takže ho export nemá jak
+   vidět. Průchod to zkouší z obou stran: že token v záloze není a že
+   ho podvržená záloha nedokáže do trezoru podstrčit.
+2. **Odhlášení maže doopravdy.** Token i stažený snímek, a když
+   v trezoru nikdo nezbyde, i celý klíč. Nechat po odhlášení ležet čísla
+   z cizího účtu by znamenalo, že odhlášení nic neudělalo.
+3. **Token se nikdy nevypisuje zpátky**, ani zkrácený, ani do popisku.
+   Pole je password a po uložení se maže.
+4. **Doporučuje se jemný token jen ke čtení.** Klasický token se scope
+   `repo` umí i zapisovat. Appka to nemá jak vynutit, umí to jen napsat,
+   a sama neposílá jiný dotaz než GET a POST na `/graphql`.
+
+**Co se stahuje:** kalendář příspěvků za rok po dnech, seznam všech
+repozitářů, na které token dosáhne (až 300), a statistika u těch, na
+kterých se v roce pracovalo (až 30). Jeden import je do čtyřiceti
+dotazů, strop je 5000 za hodinu.
+
+**Dvě cesty k denním číslům a proč se musí rozlišit.** Kalendář
+příspěvků umí jedině GraphQL a je to přesně to číslo, co ukazuje profil,
+tedy commity, issues, pull requesty i revize včetně soukromých
+repozitářů. Když na GraphQL token nedosáhne, mřížka se složí z výpisu
+commitů po repozitářích. To **není totéž číslo** a obrazovka to musí
+říct: zdroj se ukládá do dat a věta pod mřížkou ho vždycky jmenuje.
+Tvářit se, že spočítané commity jsou příspěvky z profilu, je táž lež
+jako splést tři významy nuly.
+
+## 5b. Mřížka příspěvků a Můj rok na obrazovce GitHub. Hotovo
+
+Davidovo zadání z 15. srpna: "ten github chci udelat lepe tu celou
+sekci, aby tam byl graf a dalsi dulezite veci", s obrázkem mřížky
+příspěvků z profilu GitHubu.
+
+**Stav: hotovo, 15. srpna.** Obrazovka GitHub má nahoře nový blok Můj
+rok nad `db.github`: hero s počtem příspěvků za rok, mřížka 53 na 7
+(sloupec je týden, řádek den, neděle nahoře, stejně jako `tym.json`),
+legenda, věta o zdroji, tři odvozená čísla (nejdelší série, aktivní dny,
+nejsilnější den), rozpad po jazycích a po vlastních repozitářích se
+třemi významy nuly. Pod tím zůstává beze změny tým ze souboru v Actions.
+
+Mřížka je rytina, ne barva: prázdný den je obrys vlasovou linkou, čtyři
+stupně nad ním jsou táž tuš v houstnoucí sytosti. Zelená z GitHubu by
+z černobílého přístroje udělala web a sytost nese hodnotu stejně dobře.
+Kreslí se v soustavě viewBoxu, takže se zmenší na každý displej: při
+šířce 346 bodů vyjde buňka na 4,9 bodu.
+
+Hierarchii drží jedno pravidlo: **hlavní číslo smí být na desce jedno.**
+Jakmile je Můj rok vidět, hero týmu se zmenší na `.hero.sm`. Dvě stejně
+velká čísla vedle sebe se hádají o to, které je hlavní, a obě prohrají.
+
+Odvozená čísla se **neukládají** a počítají se z pole `pocty` při
+každém kreslení. Dvě uložená čísla o téže věci si dřív nebo později
+začnou protiřečit.
 
 ## 6. Reporty do PDF
 
@@ -221,11 +283,23 @@ Konkrétně, ať to není mlha:
   `03-design.md` a README mluví pravdu a nesou Davidovo rozhodnutí
 - HOTOVO první dávka rytých ikonek (šuplíky Settings, odkazy Data
   a rejstřík, prázdné stavy se značkou modulu)
-- ZBÝVÁ z téhle položky: průběhy čísel (týdenní sloupce, commity
-  v čase, runway v čase), lépe rozložit některé sekce (Davidovo
+- HOTOVO průběhy čísel, a byla to chyba v zápisu, ne v práci:
+  odstavec je níž vedl jako zbývající ještě 15. srpna, ačkoli
+  sloupce má Týdenní pohled, Cash za měsíc i za rok, Runway
+  s linkou odtoku, Report i GitHub. Runway v čase je v
+  `60-vyhled.js`, commity v čase v `72-github.js` a v `75-report.js`
+- HOTOVO mřížka příspěvků za rok po dnech, viz položka 5b
+- ZBÝVÁ z téhle položky: lépe rozložit některé sekce (Davidovo
   zadání, zatím nekonkretizované, chce to návrh s porotou),
   rozdělovník a report víc přístroje a míň tabulky, další dávky
   ikonek
+
+**Poctivá míra prázdna, změřená 15. srpna.** Nad prázdnou appkou
+zůstane na 22 obrazovkách v průměru 39 % desky nad lištou nevyužitých.
+Nejhůř GitHub 75 %, Audit a Outreach 69 %, Board 54 %. Na 14 z 23
+obrazovek je v těle jediná ikonka, ta u prázdného stavu, a Scenarios
+nemá ani tu. Mřížka příspěvků z položky 5b GitHub spravila, zbytek
+seznamu platí dál a tohle jsou čísla, proti kterým se to má měřit.
 
 **Nové zadání od Davida ze 14. srpna večer, rozšiřuje tuhle položku:**
 - vylepšit design celé aplikace

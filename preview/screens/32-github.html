@@ -229,6 +229,69 @@
     text-shadow: var(--engrave);
   }
 
+  /* ============================================================
+     MŘÍŽKA PŘÍSPĚVKŮ
+
+     53 sloupců na 7 řádků se na displej telefonu vejde jedině tehdy,
+     když se nekreslí v bodech, ale v soustavě viewBoxu a nechá se
+     zmenšit. Rozteč 13, buňka 10, takže mezera 3: v poměru je to táž
+     mřížka jako na profilu GitHubu. Při šířce plochy kolem 346 bodů
+     vyjde buňka na 4,9 bodu a celá mřížka na 43 bodů na výšku.
+
+     Kreslí se rytinou, ne barvou. Prázdný den je obrys vlasovou
+     linkou, tedy zářez bez tuše; čtyři stupně nad ním jsou táž tuš
+     v houstnoucí sytosti. Zelená z GitHubu tady nemá co dělat: appka
+     je černobílá a jeden barevný ostrůvek by z přístroje udělal
+     web. Sytost nese hodnotu stejně dobře jako odstín a v obou
+     skinech se obrátí sama, protože --ink je proměnná skinu.
+     ============================================================ */
+  .s-github .mrizka { display: block; width: 100%; height: auto; }
+  .s-github .mrizka .u0 {
+    fill: none;
+    stroke: var(--rule-d);
+    stroke-width: 1.6;
+  }
+  .s-github .mrizka .u1 { fill: var(--ink); fill-opacity: 0.20; }
+  .s-github .mrizka .u2 { fill: var(--ink); fill-opacity: 0.42; }
+  .s-github .mrizka .u3 { fill: var(--ink); fill-opacity: 0.68; }
+  .s-github .mrizka .u4 { fill: var(--ink); fill-opacity: 1; }
+  .s-github .mrizka text {
+    fill: var(--ink-3);
+    font-family: inherit;
+    font-size: 17px;
+    letter-spacing: 0.04em;
+  }
+
+  /* Legenda má vlastní malou mřížku, tak si drží pevnou velikost
+     a nesmí se roztáhnout přes celou šířku jako ta velká. */
+  .s-github .legenda { display: flex; align-items: center; gap: 7px; }
+  .s-github .legenda .mrizka { width: 62px; flex: none; }
+
+  /* Výzva k připojení. Týž tvar jako prázdný stav, jen s tlačítkem:
+     je to prázdno, které má jedinou smysluplnou akci. */
+  .s-github .vyzva { text-align: center; }
+  .s-github .vyzva svg {
+    display: block;
+    margin: 0 auto 10px;
+    fill: none;
+    stroke: var(--ink-3);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .s-github .vyzva b {
+    display: block;
+    color: var(--ink);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .s-github .vyzva span {
+    display: block;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
   /* Konec plochy si drží vzduch nad lištou sám. */
   .s-github .telo { margin-bottom: 26px; }
   .s-github .prazdno { margin-bottom: 26px; }
@@ -250,6 +313,104 @@
         <!-- Tvrdé mezery uvnitř údajů: popisek se smí lámat mezi
              údaji, ne uprostřed data. -->
         <span class="lbl" data-p="okno">od&nbsp;12.&nbsp;7., 34&nbsp;dní, snímek&nbsp;14.&nbsp;8.</span>
+      </div>
+
+      <!-- ============================================================
+           MŮJ ROK
+           Vlastní snímek z GitHubu, stažený přes obrazovku Připojení
+           (db.github, plní ho preview/gh.js). Je to jiná otázka než
+           celý zbytek obrazovky: tohle je MOJE práce za ROK, dole je
+           práce TÝMU za okno souboru z Actions. Dvě období, dva
+           zdroje, a proto dvě oddělené části s vlastními popisky.
+
+           Stojí to nahoře schválně. Rok po dnech je to, na co se
+           člověk na GitHubu dívá první, a hero patří tomu, kvůli
+           čemu se obrazovka otevírá. Hero týmu níž se proto zmenší
+           na .hero.sm, jakmile je tenhle blok vidět: dvě stejně
+           velká čísla vedle sebe by se hádala o to, které je hlavní.
+           ============================================================ -->
+      <div data-p="mujRok" hidden>
+
+        <div class="hstack mt2">
+          <div class="hero" data-p="rokCelkem" role="img" aria-label="502 příspěvků za rok">502</div>
+          <span class="lbl" data-p="rokJednotka" aria-hidden="true">příspěvků<br>za rok</span>
+        </div>
+
+        <!-- Mřížka. Sloupec je týden, řádek den v týdnu, neděle nahoře,
+             stejně jako na profilu GitHubu a stejně jako začátek týdne
+             v tym.json. Kreslí ji modul do tohohle hostitele; je to
+             jediná kresba na obrazovce, která má vlastní stupnici,
+             takže si legendu nese s sebou. -->
+        <div class="mrizka-host mt3" data-p="mrizka"></div>
+
+        <div class="legenda mt1">
+          <span class="lbl">Míň</span>
+          <svg width="62" height="10" viewBox="0 0 62 10" aria-hidden="true" class="mrizka">
+            <rect class="u0" x="0.8" y="0.8" width="8.4" height="8.4" rx="2"/>
+            <rect class="u1" x="13" y="0" width="10" height="10" rx="2"/>
+            <rect class="u2" x="26" y="0" width="10" height="10" rx="2"/>
+            <rect class="u3" x="39" y="0" width="10" height="10" rx="2"/>
+            <rect class="u4" x="52" y="0" width="10" height="10" rx="2"/>
+          </svg>
+          <span class="lbl">Víc</span>
+        </div>
+
+        <!-- Odkud denní čísla jsou. Musí to tu stát vždycky: kalendář
+             příspěvků a spočítané commity nejsou totéž číslo a tvářit
+             se, že jsou, by byla lež o vlastní práci. Viz hlavička
+             preview/gh.js, oddíl o dvou cestách. -->
+        <div class="pod mt1" data-p="rokZdroj">Kalendář příspěvků z GitHubu, snímek ze 14. srpna.</div>
+
+        <div class="stats divided mt3">
+          <div class="stat">
+            <div class="n" data-p="rokSerie">12</div>
+            <span class="lbl">Nejdelší série</span>
+          </div>
+          <div class="stat">
+            <div class="n" data-p="rokDnu">140</div>
+            <span class="lbl">Aktivních dnů</span>
+          </div>
+          <div class="stat">
+            <div class="n" data-p="rokNej">17</div>
+            <span class="lbl">Nejsilnější den</span>
+          </div>
+        </div>
+
+        <div data-p="rokJazykyBlok" hidden>
+          <span class="lbl mt3">Čím to je psané</span>
+          <div class="list tight" data-p="rokJazyky"></div>
+        </div>
+
+        <div data-p="rokRepaBlok" hidden>
+          <span class="lbl mt3">Moje repozitáře</span>
+          <div class="list tight" data-p="rokRepa"></div>
+          <div class="pod mt1" data-p="rokRepaPod">Řádky jen z výchozí větve.</div>
+        </div>
+
+        <div class="center mt3">
+          <button class="pill" data-go="pripojeni">Aktualizovat z GitHubu</button>
+        </div>
+
+        <!-- Předěl mezi mým rokem a týmem. Je vidět jedině tehdy, když
+             je pod ním doopravdy tělo týmu: nadpis nad prázdnem slibuje
+             obsah, který nepřijde. -->
+        <div data-p="predelTym" hidden>
+          <i class="rule mt4"></i>
+          <span class="lbl mt3">Tým, ze souboru v Actions</span>
+        </div>
+      </div>
+
+      <!-- Připojit se dá odsud, ne jen ze Settings: kdo se dívá na
+           obrazovku GitHub, ten právě teď chce svoje čísla. Věta říká,
+           co se stane, ne jen kam to vede. -->
+      <div class="vyzva mt3" data-p="vyzvaPripoj" hidden>
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5"/></svg>
+        <b>Tvůj rok tady zatím není</b>
+        <span>Připoj GitHub a appka stáhne tvoji mřížku příspěvků za rok,
+          repozitáře a commity. Token zůstane v přístroji.</span>
+        <div class="center mt2">
+          <button class="pill solid" data-go="pripojeni">Připojit GitHub</button>
+        </div>
       </div>
 
       <div class="telo" data-p="telo">

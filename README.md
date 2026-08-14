@@ -13,7 +13,7 @@ proklikat na skutečném telefonu dřív, než vznikne první řádek Swiftu.
 | Adresa | Co to je |
 | --- | --- |
 | `/` | QuantX jako web appka. Živá: drží vlastní data a počítá z nich. Na celý displej, dá se přidat na plochu telefonu a funguje offline. |
-| `/nahled` | Galerie všech 22 obrazovek v rámečcích telefonu, na jednu stránku, s katalogem komponent. |
+| `/nahled` | Galerie všech 31 obrazovek v rámečcích telefonu, na jednu stránku, s katalogem komponent. |
 
 Lokálně stačí otevřít soubor, oba výstupy jsou samonosné:
 
@@ -30,6 +30,13 @@ je deset až patnáct procent cesty. Tohle je zbytek jádra:
 - **Data** jsou v telefonu, v IndexedDB, a nikam se neposílají. Žádný účet,
   žádný server. Když IndexedDB není, spadne se na localStorage. Appka se
   kreslí ze synchronního snímku hned, takže je použitelná pod sto milisekundami.
+- **GitHub** je jediná výjimka z předchozí věty a je vědomá. Kdo se na
+  obrazovce Připojení přihlásí vlastním tokenem, tomu se appka z jeho
+  prohlížeče ptá GitHub API a stáhne mřížku příspěvků za rok, repozitáře
+  a jeho commity. Kdo se nepřipojí, tomu appka ven nepošle nic. Token leží
+  ve vlastním klíči úložiště mimo data, takže **neodchází se zálohou**, do
+  appky se nikdy nevypisuje zpátky a odhlášení ho doopravdy smaže. Proč to
+  tak je, stojí v hlavičce `preview/gh.js`.
 - **Runway**, česky výhled, je hlavní obrazovka o penězích dopředu: runway v týdnech
   a datum, dvanáct měsíců po sloupcích s linkou odtoku, první měsíc pod
   linkou a vážená pipeline. Runway se počítá simulací, ne hotovostí dělenou
@@ -153,6 +160,7 @@ Zdroje jsou:
 | `preview/screens/*.html` | Jedna obrazovka na soubor, jen fragment s `.phone` a `.screen`. |
 | `preview/data.js` | Datová vrstva. IndexedDB, migrace, všechny výpočty. Nic z toho není v obrazovkách. |
 | `preview/moduly/*.js` | Chování obrazovek po modulech. Každý zapisuje do `Etalon.obrazovky`. |
+| `preview/gh.js` | Jediné místo, které posílá dotaz s tokenem. Trezor na token mimo data a tenký klient nad GitHub API. |
 | `preview/zvuk.js` a `preview/qr.js` | Cvaknutí ovladačů a vlastní generátor QR platby podle SPD 1.0. |
 | `preview/app.css` a `preview/app.js` | Co z obrazovek dělá appku: celá plocha, přepínání, gesta. |
 | `preview/build.py` | Složí oba výstupy. |

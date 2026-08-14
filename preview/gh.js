@@ -1,0 +1,593 @@
+/* ============================================================
+   Připojení k GitHubu: trezor na token a tenký klient nad API.
+
+   Položka 5 z docs/16-backlog.md. Tohle je vědomá architektonická
+   změna a musí se číst celá, protože ruší jednu z původních zásad.
+
+   CO SE TÍMHLE SOUBOREM MĚNÍ
+
+   Do téhle chvíle platilo, že appka nikdy nic neodesílá a nedrží žádný
+   token: jediné, co uměla zvenku, bylo přečíst dva statické soubory
+   ze svého vlastního původu (nalezy.json, tym.json), jedním směrem
+   dovnitř. Od téhle chvíle to platí jen do chvíle, než se člověk
+   vědomě připojí. Kdo se připojí, ten na svém zařízení drží token
+   a appka se z jeho prohlížeče ptá GitHub API.
+
+   David si to vyžádal dvakrát, naposledy s větou o přihlášení a
+   importu pro každého z nás. Není to tedy nedopatření, je to
+   rozhodnutí, a jako rozhodnutí je zapsané tady, v README a
+   v docs/16-backlog.md.
+
+   TŘI VĚCI, KTERÉ Z TOHO PLYNOU A NESMÍ SE OŠIDIT
+
+   1. TOKEN NEPATŘÍ DO ZÁLOHY. Záloha v Data je celý objekt db
+      serializovaný do JSONu, který si člověk stáhne, pošle mailem
+      nebo hodí na disk. Token v ní by odtud odešel s ní a platil by
+      dál. Proto má trezor VLASTNÍ klíč v localStorage (KLIC_GH),
+      nikdy se nesahá do db a export ho nemá jak vidět. Kdo sem
+      někdy sáhne a token do db přesune, ať ví, co dělá.
+   2. TOKEN MÁ BÝT JEN KE ČTENÍ. Klasický token se scope repo umí
+      i zapisovat a odvolat se nedá jinak než smazáním. Jemný token
+      (fine-grained) umí Read-only doopravdy, a proto ho obrazovka
+      doporučuje jako první volbu. Appka to nemá jak vynutit, umí to
+      jen napsat a nikdy sama nepošle jiný dotaz než GET a POST na
+      /graphql; žádné PATCH, PUT ani DELETE v tomhle souboru nejsou
+      a být nesmí.
+   3. CO PŘIJDE ZVENKU, JE CIZÍ TEXT. Jména repozitářů, účtů, větví
+      a jazyků píše člověk zvenku. Umyjí se stejně jako v čtečce
+      tym.json v app.js: ostrouhají na délku, propustí se jen
+      neškodné znaky a na obrazovku jdou vždycky jako textContent.
+      Čísla se ořežou o stropy. Nikdy se odsud nevrací nic, co by
+      šlo do innerHTML.
+
+   ODKUD SE BEROU DENNÍ ČÍSLA, A PROČ DVĚ CESTY
+
+   Mřížka příspěvků potřebuje počet na každý den za rok. To umí jedině
+   GraphQL (contributionsCollection.contributionCalendar) a je to
+   přesně to číslo, které GitHub ukazuje na profilu, tedy commity,
+   založené issues a pull requesty a revize dohromady, i ze
+   soukromých repozitářů.
+
+   Jenže na GraphQL nemusí token dosáhnout: jemný token bez práva na
+   profil ho odmítne a firemní politika ho může zavřít úplně. Pak se
+   mřížka nedopočítá z ničeho, co by REST vrátil jedním dotazem, ale
+   dá se složit z výpisu commitů po repozitářích. To ale NENÍ totéž
+   číslo: jsou to jen commity, bez issues a revizí, a jen z
+   repozitářů, na které token dosáhne.
+
+   Proto se zdroj ukládá do dat (klíč zdroj) a obrazovka ho VŽDYCKY
+   napíše k mřížce. Tvářit se, že spočítané commity jsou totéž co
+   příspěvky na profilu, by byla lež o cizí práci, přesně ta, kterou
+   tym/README.md zakazuje u tří významů nuly.
+
+   POČET DOTAZŮ
+
+   Přihlášený token má 5000 dotazů za hodinu. Jeden import udělá
+   1 (kdo jsem) + 1 (kalendář) + nejvýš 3 (seznam repozitářů) +
+   nejvýš REPA_STATY (statistika po repozitářích), tedy do čtyřiceti.
+   Když kalendář selže, přibude nejvýš REPA_STATY * COMMITY_STRAN.
+   I nejhorší případ je hluboko pod stropem a člověk import pouští
+   ručně, ne na časovač.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+
+(function () {
+  'use strict';
+
+  // ============================================================
+  // TREZOR
+  //
+  // Vlastní klíč v localStorage, schválně jiný než etalon-data.
+  // Tvar: { verze: 1, kdo: { '<id člověka>': { token, gh, kdy } } }
+  //
+  // Klíčem je id člověka z nastaveni.lide, ne prostý jeden token na
+  // zařízení. David chtěl přihlášení "pro každého z nás" a datový
+  // model appky lidi zná, takže když si přístroj půjčí Max, přihlásí
+  // se pod sebou a Davidův token mu nepřepíše.
+  // ============================================================
+
+  var KLIC_GH = 'etalon-gh';
+  var VERZE_GH = 1;
+
+  function precti() {
+    try {
+      var s = localStorage.getItem(KLIC_GH);
+      if (!s) return { verze: VERZE_GH, kdo: {} };
+      var x = JSON.parse(s);
+      if (!x || typeof x !== 'object' || Array.isArray(x)) {
+        return { verze: VERZE_GH, kdo: {} };
+      }
+      if (!x.kdo || typeof x.kdo !== 'object' || Array.isArray(x.kdo)) x.kdo = {};
+      return x;
+    } catch (e) {
+      // Rozbitý nebo nedostupný trezor je totéž jako prázdný. Spadnout
+      // tady by znamenalo, že se kvůli tokenu nespustí celá appka.
+      return { verze: VERZE_GH, kdo: {} };
+    }
+  }
+
+  function zapis(x) {
+    try {
+      localStorage.setItem(KLIC_GH, JSON.stringify(x));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /** Token člověka, nebo prázdno. Nikdy se nevrací cizí tvar: co v
+      trezoru leží jako číslo nebo objekt, je totéž jako nic. */
+  function token(id) {
+    if (!id) return '';
+    var z = precti().kdo[id];
+    return (z && typeof z.token === 'string') ? z.token : '';
+  }
+
+  /** Účet, pod kterým se člověk naposledy ověřil. Drží se vedle tokenu,
+      aby obrazovka uměla říct kdo jsi, aniž by se musela ptát sítě. */
+  function ucet(id) {
+    if (!id) return '';
+    var z = precti().kdo[id];
+    return (z && typeof z.gh === 'string') ? z.gh : '';
+  }
+
+  function pripojen(id) { return !!token(id); }
+
+  function uloz(id, tok, gh) {
+    if (!id || !tok) return false;
+    var x = precti();
+    x.verze = VERZE_GH;
+    x.kdo[id] = { token: String(tok), gh: String(gh || ''), kdy: dnesText() };
+    return zapis(x);
+  }
+
+  /** Odhlášení. Musí token doopravdy smazat, ne jen schovat: obrazovka
+      to člověku slibuje a slib, který se nedodrží u tokenu, je horší
+      než žádný slib. Když v trezoru nikdo nezbyde, zmizí i klíč. */
+  function smaz(id) {
+    var x = precti();
+    if (x.kdo[id]) delete x.kdo[id];
+    if (!Object.keys(x.kdo).length) {
+      try { localStorage.removeItem(KLIC_GH); return true; } catch (e) { return false; }
+    }
+    return zapis(x);
+  }
+
+  function dnesText() {
+    var d = new Date();
+    return d.getFullYear() + '-' + dvaMista(d.getMonth() + 1) + '-' + dvaMista(d.getDate());
+  }
+
+  function dvaMista(n) { return (n < 10 ? '0' : '') + n; }
+
+  // ============================================================
+  // MYTÍ CIZÍCH HODNOT
+  //
+  // Táž doktrína jako čtečka tym.json v app.js: souboru se nevěří.
+  // Tady se nevěří síti, což je totéž o stupeň hlasitěji.
+  // ============================================================
+
+  var TEXT_MAX = 64;
+  var POCET_MAX = 999999;
+
+  /** Cizí řetězec. Propustí jen znaky, ze kterých se dá složit jméno
+      účtu, repozitáře, větve nebo jazyka. Řídicí znaky, lomítka do
+      jiných směrů, špičaté závorky a všechno ostatní jde pryč, ne
+      proto, že by textContent uměl uškodit, ale aby se do rozhraní
+      nedostal řádek, který vypadá jako něco jiného, než je. */
+  function text(x, max) {
+    if (typeof x !== 'string') return '';
+    var out = x.replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ')
+      .replace(/[^0-9A-Za-zÀ-ſ _.,:/@#+-]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return out.slice(0, max || TEXT_MAX);
+  }
+
+  /** Jméno repozitáře. Musí mít tvar vlastnik/jmeno, jinak je to
+      prázdno: napůl přečtené jméno by se dole v seznamu tvářilo jako
+      repozitář, který neexistuje. */
+  function repoText(x) {
+    var t = text(x, 80);
+    return /^[0-9A-Za-z._-]+\/[0-9A-Za-z._-]+$/.test(t) ? t : '';
+  }
+
+  function cislo(x, strop) {
+    var n = Number(x);
+    if (!isFinite(n) || n < 0) return 0;
+    n = Math.floor(n);
+    var s = strop || POCET_MAX;
+    return n > s ? s : n;
+  }
+
+  /** Den ve tvaru YYYY-MM-DD, nebo prázdno. Nic jiného se dál nepustí,
+      protože na dnech stojí celá mřížka a špatný den by ji posunul. */
+  function den(x) {
+    if (typeof x !== 'string') return '';
+    var t = x.slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : '';
+  }
+
+  // ============================================================
+  // SÍŤ
+  //
+  // Jediné místo v celé appce, které posílá dotaz s tokenem. Každý
+  // dotaz má lhůtu, protože bez ní by se import na mrtvé síti
+  // zasekl navěky a člověk by koukal na běžící kolečko.
+  // ============================================================
+
+  var LHUTA = 20000;
+  var API = 'https://api.github.com';
+
+  function dotaz(cesta, tok, volby) {
+    var v = volby || {};
+    var hlavicky = {
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+    if (tok) hlavicky.Authorization = 'Bearer ' + tok;
+    if (v.telo) hlavicky['Content-Type'] = 'application/json';
+
+    var ovladac = (typeof AbortController === 'function') ? new AbortController() : null;
+    var casovac = setTimeout(function () { if (ovladac) ovladac.abort(); }, LHUTA);
+
+    var nastaveni = {
+      method: v.telo ? 'POST' : 'GET',
+      headers: hlavicky,
+      // Token se nesmí přilepit na cizí přesměrování. GitHub API
+      // nepřesměrovává, takže follow tady nic nestojí, a kdyby někdy
+      // začalo, je lepší chyba než odeslaný token jinam.
+      redirect: 'error',
+      cache: 'no-store'
+    };
+    if (v.telo) nastaveni.body = JSON.stringify(v.telo);
+    if (ovladac) nastaveni.signal = ovladac.signal;
+
+    return fetch((cesta.indexOf('http') === 0 ? '' : API) + cesta, nastaveni)
+      .then(function (r) {
+        clearTimeout(casovac);
+        // 202 u statistik znamená, že GitHub počítá. Není to chyba a
+        // nesmí vypadat jako nula, viz tři významy nuly v tym/README.md.
+        if (r.status === 202) return { stav: 202, data: null };
+        if (r.status === 401) throw chyba('Token neplatí. Vypršel, byl smazaný, nebo je opsaný jen zčásti.');
+        if (r.status === 403 || r.status === 429) {
+          var zbyva = r.headers.get('X-RateLimit-Remaining');
+          if (zbyva === '0') throw chyba('GitHub na tuhle hodinu došel. Zkus to za hodinu.');
+          throw chyba('GitHub dotaz odmítl. Token nejspíš nemá právo na tuhle věc.');
+        }
+        if (r.status === 404) return { stav: 404, data: null };
+        if (!r.ok) throw chyba('GitHub odpověděl ' + r.status + '.');
+        return r.json().then(function (d) { return { stav: r.status, data: d, hlava: r.headers }; });
+      })
+      .catch(function (e) {
+        clearTimeout(casovac);
+        if (e && e.jePojmenovana) throw e;
+        if (e && e.name === 'AbortError') throw chyba('GitHub se neozval do dvaceti vteřin.');
+        throw chyba('Na GitHub se nedá dosáhnout. Zkontroluj připojení.');
+      });
+  }
+
+  /** Chyba s větou pro člověka. Pojmenovaná proto, aby ji ocas
+      catch nepřepsal obecnou hláškou o připojení. */
+  function chyba(veta) {
+    var e = new Error(veta);
+    e.jePojmenovana = true;
+    return e;
+  }
+
+  /** Kdo jsem. První dotaz každého připojení: ověří token a zároveň
+      řekne účet, se kterým se pak spojuje řádek člověka. */
+  function kdoJsem(tok) {
+    return dotaz('/user', tok).then(function (o) {
+      var d = o.data || {};
+      var login = text(d.login, 40);
+      if (!login) throw chyba('GitHub neřekl, komu token patří.');
+      return { gh: login, jm: text(d.name, 60) };
+    });
+  }
+
+  // ============================================================
+  // KALENDÁŘ PŘÍSPĚVKŮ
+  // ============================================================
+
+  var DOTAZ_KALENDAR =
+    'query($od:DateTime!,$do:DateTime!){viewer{login ' +
+    'contributionsCollection(from:$od,to:$do){contributionCalendar{' +
+    'totalContributions weeks{contributionDays{date contributionCount}}}}}}';
+
+  /** Denní příspěvky za rok z GraphQL. Vrací null, ne chybu, když na
+      GraphQL token nedosáhne: import má pokračovat a jen změnit zdroj
+      denních čísel, ne spadnout. Skutečné selhání sítě se propustí. */
+  function kalendar(tok, odDne, doDne) {
+    return dotaz('/graphql', tok, {
+      telo: {
+        query: DOTAZ_KALENDAR,
+        variables: { od: odDne + 'T00:00:00Z', do: doDne + 'T23:59:59Z' }
+      }
+    }).then(function (o) {
+      var d = o.data;
+      if (!d || d.errors || !d.data || !d.data.viewer) return null;
+      var k = d.data.viewer.contributionsCollection;
+      k = k && k.contributionCalendar;
+      if (!k || !Array.isArray(k.weeks)) return null;
+      var mapa = {};
+      k.weeks.forEach(function (t) {
+        if (!t || !Array.isArray(t.contributionDays)) return;
+        t.contributionDays.forEach(function (c) {
+          if (!c) return;
+          var dd = den(c.date);
+          if (dd) mapa[dd] = cislo(c.contributionCount, 9999);
+        });
+      });
+      return { mapa: mapa, celkem: cislo(k.totalContributions, POCET_MAX) };
+    }).catch(function (e) {
+      // Token bez práva na profil je 401 nebo 403. To není konec
+      // importu, jen konec téhle cesty.
+      if (e && e.jePojmenovana && /neplatí/.test(e.message)) throw e;
+      return null;
+    });
+  }
+
+  // ============================================================
+  // REPOZITÁŘE
+  // ============================================================
+
+  var REPA_STRAN = 3;      // 100 na stránku, tedy nejvýš 300 repozitářů
+  var REPA_STATY = 30;     // u kolika z nich se ptáme na statistiku
+  var COMMITY_STRAN = 3;   // záložní cesta, nejvýš 300 commitů na repozitář
+
+  /** Všechny repozitáře, na které token dosáhne. Řadí se podle
+      poslední práce, takže useknutí na REPA_STRAN odřízne to
+      nejstarší, ne náhodu. */
+  function repozitare(tok) {
+    var ven = [];
+    function stranka(i) {
+      if (i > REPA_STRAN) return Promise.resolve(ven);
+      return dotaz('/user/repos?per_page=100&sort=pushed&affiliation=owner,collaborator,organization_member&page=' + i, tok)
+        .then(function (o) {
+          var d = Array.isArray(o.data) ? o.data : [];
+          d.forEach(function (r) {
+            if (!r) return;
+            var jm = repoText(r.full_name);
+            if (!jm) return;
+            ven.push({
+              repo: jm,
+              jazyk: text(r.language, 30),
+              soukromy: !!r.private,
+              kdy: den(r.pushed_at),
+              vetev: text(r.default_branch, 40)
+            });
+          });
+          return d.length === 100 ? stranka(i + 1) : ven;
+        });
+    }
+    return stranka(1);
+  }
+
+  /** Můj podíl na jednom repozitáři. /stats/contributors dává týdenní
+      řádky za každého přispěvatele; bereme jen svoje a jen týdny uvnitř
+      okna. Stav se drží stejný jako v tym.json, protože obrazovka na
+      něj už umí reagovat a tři významy nuly platí i tady:
+        ok             poctivá čísla
+        bezStatistiky  GitHub počítá (202), čísla se nevypisují
+        chybi          nedosáhli jsme, nedá se říct nic */
+  function repoStatistika(tok, repo, gh, odMs) {
+    return dotaz('/repos/' + repo + '/stats/contributors', tok)
+      .then(function (o) {
+        if (o.stav === 202) return { stav: 'bezStatistiky', commitu: 0, pridano: 0, ubrano: 0 };
+        if (o.stav === 404) return { stav: 'chybi', commitu: 0, pridano: 0, ubrano: 0 };
+        var d = Array.isArray(o.data) ? o.data : [];
+        var muj = null;
+        d.forEach(function (r) {
+          if (r && r.author && text(r.author.login, 40).toLowerCase() === gh.toLowerCase()) muj = r;
+        });
+        if (!muj || !Array.isArray(muj.weeks)) {
+          return { stav: 'ok', commitu: 0, pridano: 0, ubrano: 0 };
+        }
+        var c = 0, p = 0, u = 0;
+        muj.weeks.forEach(function (t) {
+          if (!t || Number(t.w) * 1000 < odMs) return;
+          c += cislo(t.c, 99999);
+          p += cislo(t.a, 9999999);
+          u += cislo(t.d, 9999999);
+        });
+        return { stav: 'ok', commitu: c, pridano: p, ubrano: u };
+      })
+      .catch(function () {
+        // Jeden nedosažitelný repozitář nesmí shodit celý import.
+        return { stav: 'chybi', commitu: 0, pridano: 0, ubrano: 0 };
+      });
+  }
+
+  /** Záložní cesta k denním číslům: vypsat vlastní commity a spočítat
+      je po dnech. Není to totéž co kalendář a volající to musí označit
+      jinak, viz hlavička souboru. */
+  function commityPoDnech(tok, repo, gh, odDne) {
+    var mapa = {};
+    function stranka(i) {
+      if (i > COMMITY_STRAN) return Promise.resolve(mapa);
+      return dotaz('/repos/' + repo + '/commits?author=' + encodeURIComponent(gh) +
+        '&since=' + odDne + 'T00:00:00Z&per_page=100&page=' + i, tok)
+        .then(function (o) {
+          var d = Array.isArray(o.data) ? o.data : [];
+          d.forEach(function (c) {
+            var dd = '';
+            if (c && c.commit && c.commit.author) dd = den(c.commit.author.date);
+            if (dd) mapa[dd] = (mapa[dd] || 0) + 1;
+          });
+          return d.length === 100 ? stranka(i + 1) : mapa;
+        })
+        .catch(function () { return mapa; });
+    }
+    return stranka(1);
+  }
+
+  // ============================================================
+  // DNY A MŘÍŽKA
+  // ============================================================
+
+  var DEN_MS = 86400000;
+
+  function naDen(d) {
+    return d.getUTCFullYear() + '-' + dvaMista(d.getUTCMonth() + 1) + '-' + dvaMista(d.getUTCDate());
+  }
+
+  function zDne(s) {
+    var c = s.split('-');
+    return Date.UTC(Number(c[0]), Number(c[1]) - 1, Number(c[2]));
+  }
+
+  /** Okno mřížky. Končí dneškem a začíná nedělí, aby sloupec byl týden
+      a řádek den v týdnu, přesně jako mřížka na profilu GitHubu.
+      Neděle je začátek týdne i v tym.json, takže si přístroj v jedné
+      appce neprotiřečí. */
+  function okno() {
+    var dnes = new Date();
+    var doDne = Date.UTC(dnes.getFullYear(), dnes.getMonth(), dnes.getDate());
+    var zacatek = doDne - 364 * DEN_MS;
+    var d = new Date(zacatek);
+    zacatek -= d.getUTCDay() * DEN_MS;   // zpátky na neděli
+    return {
+      od: naDen(new Date(zacatek)),
+      doDne: naDen(new Date(doDne)),
+      dnu: Math.round((doDne - zacatek) / DEN_MS) + 1
+    };
+  }
+
+  /** Z mapy den => počet udělá souvislé pole od prvního dne okna po
+      dnešek. Souvislé pole proto, že mřížka je mřížka: díra v datech
+      je nula, ne posunutý sloupec. */
+  function rada(mapa, o) {
+    var ven = [];
+    var t = zDne(o.od);
+    for (var i = 0; i < o.dnu; i++) {
+      ven.push(cislo(mapa[naDen(new Date(t + i * DEN_MS))], 9999));
+    }
+    return ven;
+  }
+
+  // ============================================================
+  // IMPORT
+  // ============================================================
+
+  /** Celý import na jedno zavolání. hlas(veta) dostává průběh, aby
+      obrazovka mohla říkat, co se zrovna děje; import trvá i deset
+      vteřin a mlčící přístroj vypadá rozbitě.
+
+      Vrací objekt pro db.github. Nic neukládá: uložení je věc modulu,
+      který o data požádal, aby se dalo importovat i nanečisto. */
+  function importuj(tok, hlas) {
+    var rec = hlas || function () {};
+    var o = okno();
+    var vysledek = {
+      verze: 1,
+      kdy: dnesText(),
+      gh: '',
+      zdroj: '',
+      od: o.od,
+      dnu: o.dnu,
+      pocty: [],
+      celkem: 0,
+      repaVidenych: 0,
+      repa: [],
+      jazyky: []
+    };
+
+    rec('Ptám se, komu token patří');
+    return kdoJsem(tok).then(function (kdo) {
+      vysledek.gh = kdo.gh;
+
+      rec('Beru mřížku příspěvků');
+      return kalendar(tok, o.od, o.doDne).then(function (kal) {
+
+        rec('Beru seznam repozitářů');
+        return repozitare(tok).then(function (repa) {
+          vysledek.repaVidenych = repa.length;
+
+          // Jazyky za všechny viděné repozitáře, ne jen za ty se
+          // statistikou: je to zadarmo, přišlo to v témž seznamu.
+          var poJazyku = {};
+          repa.forEach(function (r) {
+            if (r.jazyk) poJazyku[r.jazyk] = (poJazyku[r.jazyk] || 0) + 1;
+          });
+          vysledek.jazyky = Object.keys(poJazyku).map(function (j) {
+            return { jm: j, repu: poJazyku[j] };
+          }).sort(function (a, b) { return b.repu - a.repu || (a.jm < b.jm ? -1 : 1); }).slice(0, 8);
+
+          // Statistika jen u repozitářů, na kterých se v okně vůbec
+          // pracovalo, a nejvýš u REPA_STATY nejčerstvějších. Ptát se
+          // na repozitář, kam se rok nesáhlo, je dotaz za nic.
+          var vybrane = repa.filter(function (r) { return !r.kdy || r.kdy >= o.od; })
+            .slice(0, REPA_STATY);
+          var odMs = zDne(o.od);
+
+          return poRade(vybrane, function (r, i) {
+            rec('Statistika ' + (i + 1) + ' z ' + vybrane.length);
+            return repoStatistika(tok, r.repo, vysledek.gh, odMs)
+              .then(function (s) {
+                return {
+                  repo: r.repo, jazyk: r.jazyk, soukromy: r.soukromy,
+                  kdy: r.kdy, stav: s.stav,
+                  commitu: s.commitu, pridano: s.pridano, ubrano: s.ubrano
+                };
+              });
+          }).then(function (sStaty) {
+            vysledek.repa = sStaty.filter(function (r) {
+              return r.stav !== 'ok' || r.commitu > 0;
+            }).sort(function (a, b) { return b.commitu - a.commitu; }).slice(0, 12);
+
+            if (kal) {
+              vysledek.zdroj = 'kalendar';
+              vysledek.pocty = rada(kal.mapa, o);
+              vysledek.celkem = kal.celkem;
+              return vysledek;
+            }
+
+            // Kalendář nedosažitelný: mřížka se složí z commitů a
+            // obrazovka to musí říct. Zdroj nese tuhle pravdu dál.
+            rec('Na kalendář se nedosáhlo, počítám commity');
+            var sVybranymi = vybrane.filter(function (r) {
+              var s = null;
+              sStaty.forEach(function (x) { if (x.repo === r.repo) s = x; });
+              return s && s.stav !== 'chybi';
+            });
+            return poRade(sVybranymi, function (r) {
+              return commityPoDnech(tok, r.repo, vysledek.gh, o.od);
+            }).then(function (mapy) {
+              var spolu = {};
+              mapy.forEach(function (m) {
+                Object.keys(m).forEach(function (d) { spolu[d] = (spolu[d] || 0) + m[d]; });
+              });
+              vysledek.zdroj = 'commity';
+              vysledek.pocty = rada(spolu, o);
+              vysledek.celkem = vysledek.pocty.reduce(function (a, b) { return a + b; }, 0);
+              return vysledek;
+            });
+          });
+        });
+      });
+    });
+  }
+
+  /** Sliby po jednom za sebou. Naráz by to bylo rychlejší, jenže
+      třicet souběžných dotazů je přesně to, co GitHub počítá jako
+      nápor, a rozdíl pár vteřin za to nestojí. */
+  function poRade(pole, prace) {
+    var ven = [];
+    return pole.reduce(function (retez, kus, i) {
+      return retez.then(function () {
+        return prace(kus, i).then(function (v) { ven.push(v); });
+      });
+    }, Promise.resolve()).then(function () { return ven; });
+  }
+
+  window.Etalon.gh = {
+    // trezor
+    token: token, ucet: ucet, pripojen: pripojen, uloz: uloz, smaz: smaz,
+    // síť
+    kdoJsem: kdoJsem, importuj: importuj,
+    // pro čtečku importovaných dat v app.js
+    text: text, repoText: repoText, cislo: cislo, den: den, okno: okno
+  };
+})();

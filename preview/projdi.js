@@ -61,7 +61,8 @@ const POHLEDY = [
   'uvod', 'panel', 'tyden', 'nabidka', 'zakazky', 'zakazka', 'nova', 'vyhled',
   'scenarios', 'vykaz', 'kasa', 'kasa-rok', 'faktura', 'zapis', 'hromadka',
   'hledani', 'klienti', 'klient', 'nabidky', 'sliby', 'terminy', 'revize',
-  'radar', 'outreach', 'board', 'report', 'ukony', 'github', 'data', 'nastaveni', 'rejstrik'
+  'radar', 'outreach', 'board', 'report', 'ukony', 'github', 'pripojeni',
+  'data', 'nastaveni', 'rejstrik'
 ];
 
 // Klíč úložiště a číslo verze se čtou ze zdroje data.js, neopisují se.
@@ -424,6 +425,44 @@ function vyrobData(vstup) {
       zalozeno: dne(-260),
       odlozeneNalezy: {},
       radar: { prijate: {}, schovane: {} },
+      // Snímek z GitHubu tak, jak ho po importu zapíše preview/gh.js.
+      // Vyrábí se tady proto, aby průchod kreslil mřížku příspěvků nad
+      // plným rokem, ne nad prázdnem: mřížka je jediná kresba v appce
+      // se 371 díly a chyba v ní se na prázdnu nepozná.
+      //
+      // Zdroj je schválně kalendar, tedy ta cesta, která odpovídá číslu
+      // na profilu. Druhá cesta (commity) se liší jen popiskem a zkouší
+      // ji jiný úkon.
+      github: (function () {
+        var konec = Date.UTC(d0.getFullYear(), d0.getMonth(), d0.getDate());
+        var zac = konec - 364 * DEN;
+        zac -= new Date(zac).getUTCDay() * DEN;   // zpátky na neděli
+        var dnu = Math.round((konec - zac) / DEN) + 1;
+        var pocty = [];
+        for (var i = 0; i < dnu; i++) {
+          // Nic náhodného: průchod musí dopadnout dvakrát stejně.
+          // Poslední třetina roku je hustší, aby měla stupnice co
+          // rozlišovat a nejdelší série vyšla nenulová.
+          var w = new Date(zac + i * DEN).getUTCDay();
+          var vikend = w === 0 || w === 6;
+          pocty.push(i > dnu * 0.66 && !vikend ? (i % 7) : 0);
+        }
+        return {
+          verze: 1, kdy: den(d0), gh: 'ucet-a', zdroj: 'kalendar',
+          od: den(new Date(zac)), dnu: dnu, pocty: pocty,
+          celkem: pocty.reduce(function (a, b) { return a + b; }, 0),
+          repaVidenych: 6,
+          repa: [
+            { repo: 'vlastnik/repo-a', jazyk: 'JavaScript', soukromy: false,
+              kdy: dne(-1), stav: 'ok', commitu: 120, pridano: 9000, ubrano: 2000 },
+            { repo: 'vlastnik/repo-b', jazyk: 'CSS', soukromy: false,
+              kdy: dne(-9), stav: 'bezStatistiky', commitu: 14, pridano: 0, ubrano: 0 },
+            { repo: 'vlastnik/repo-c', jazyk: '', soukromy: true,
+              kdy: '', stav: 'chybi', commitu: 0, pridano: 0, ubrano: 0 }
+          ],
+          jazyky: [{ jm: 'JavaScript', repu: 4 }, { jm: 'CSS', repu: 2 }]
+        };
+      })(),
       nastaveni: {
         sazba: SAZBA,
         // Klíče podle cenikOd() z data.js, hodnoty na nule a stejně jako
@@ -754,6 +793,156 @@ async function githubNadDaty(b, chyby, ukony) {
       el.querySelector('[data-akce="rezim"][data-id="commity"]').click();
       if (el.dataset.rezim !== 'commity' || !q('vetaRadky').hidden) return false;
       return 'Řádky i zpět, věty a šrafování sedí';
+    });
+
+    await zkusTym('mřížka příspěvků kreslí rok po dnech a pět stupňů sytosti', () => {
+      const el = document.querySelector('.view[data-view="github"]');
+      const q = k => el.querySelector('[data-p="' + k + '"]');
+      if (q('mujRok').hidden || !q('vyzvaPripoj').hidden) return false;
+
+      const s = window.Etalon.data.db.github;
+      // Hero je součet z pole pocty, ne uložené číslo: kdyby se ta dvě
+      // čísla rozešla, obrazovka by lhala o vlastní práci.
+      const soucet = s.pocty.reduce((a, b) => a + b, 0);
+      if (q('rokCelkem').dataset.odo !== String(soucet)) return false;
+      if (q('rokCelkem').getAttribute('aria-label') !== soucet + ' příspěvků za rok') return false;
+
+      const svg = q('mrizka').querySelector('svg.mrizka');
+      if (!svg) return false;
+      // Jedna buňka na každý den okna, ani o jednu víc: den navíc by
+      // posunul celý rastr a mřížka by ukazovala jiné dny než data.
+      const bunky = svg.querySelectorAll('rect');
+      if (bunky.length !== s.pocty.length) return false;
+      // Nula je vlastní stupeň, ne nejsvětlejší z ostatních.
+      const nula = [...bunky].filter(r => r.classList.contains('u0')).length;
+      const prazdnych = s.pocty.filter(n => n === 0).length;
+      if (nula !== prazdnych) return false;
+      // Nejsilnější den má plnou tuš, jinak by stupnice nic neměřila.
+      if (![...bunky].some(r => r.classList.contains('u4'))) return false;
+      // Popisky měsíců se nesmí vysypat za pravý okraj mřížky.
+      const sirka = svg.viewBox.baseVal.width;
+      const ven = [...svg.querySelectorAll('text')]
+        .filter(t => t.getBBox().x + t.getBBox().width > sirka + 0.5);
+      if (ven.length) return false;
+
+      // Odvozená čísla se počítají z pole, ne z dat.
+      let nej = 0, ted = 0;
+      s.pocty.forEach(n => { if (n > 0) { ted++; if (ted > nej) nej = ted; } else ted = 0; });
+      if (q('rokSerie').textContent !== String(nej)) return false;
+      if (q('rokDnu').textContent !== String(s.pocty.filter(n => n > 0).length)) return false;
+
+      // Tři významy nuly platí i v Mém roce.
+      const radky = [...q('rokRepa').querySelectorAll('.row')].map(r => r.textContent);
+      if (radky.length !== 3) return false;
+      if (!/řádky se počítají/.test(radky[1]) || /přidaných/.test(radky[1])) return false;
+      if (!/nedosaženo/.test(radky[2])) return false;
+      return bunky.length + ' buněk, ' + nula + ' prázdných, série ' + nej;
+    });
+
+    await zkusTym('hero týmu se zmenší, když je na desce Můj rok', () => {
+      const el = document.querySelector('.view[data-view="github"]');
+      // Dvě stejně velká čísla vedle sebe se hádají o to, které je
+      // hlavní. Se snímkem je hlavní Můj rok, tým jde na .hero.sm.
+      if (!el.querySelector('[data-p="hero"]').classList.contains('sm')) return false;
+      if (el.querySelector('[data-p="rokCelkem"]').classList.contains('sm')) return false;
+      // Předěl s nadpisem týmu je vidět jen tehdy, když pod ním tělo
+      // týmu doopravdy je.
+      if (el.querySelector('[data-p="predelTym"]').hidden) return false;
+      return 'tým na .hero.sm, Můj rok v plné velikosti, předěl stojí';
+    });
+
+    await zkusTym('token nikdy neodejde se zálohou a odhlášení ho doopravdy smaže', () => {
+      const G = window.Etalon.gh;
+      if (!G) return false;
+      const id = window.Etalon.data.ja();
+      G.uloz(id, 'ghp_zkouska_nikdy_do_zalohy', 'ucet-a');
+      if (!G.pripojen(id) || G.ucet(id) !== 'ucet-a') return false;
+
+      // Tohle je celý důvod, proč trezor bydlí mimo db. Záloha je
+      // soubor, který si člověk stáhne a pošle dál; token v ní by
+      // odešel s ní a platil by dál.
+      const zaloha = window.Etalon.data.export();
+      if (zaloha.indexOf('ghp_zkouska_nikdy_do_zalohy') >= 0) return false;
+      if (zaloha.indexOf('etalon-gh') >= 0) return false;
+
+      // A obrácený směr: import cizí zálohy nesmí umět token podstrčit.
+      const podvrh = JSON.parse(zaloha);
+      podvrh.github = { token: 'ghp_podvrzeny', verze: 1 };
+      window.Etalon.data.import(JSON.stringify(podvrh));
+      if (G.token(id) !== 'ghp_zkouska_nikdy_do_zalohy') return false;
+
+      G.smaz(id);
+      if (G.pripojen(id) || G.token(id) !== '') return false;
+      if (localStorage.getItem('etalon-gh')) return false;
+      return 'v záloze není, import ho nepodstrčí, odhlášení maže i klíč';
+    });
+
+    await p.evaluate(() => window.Etalon.app.jdi('pripojeni'));
+    await p.waitForTimeout(420);
+
+    await zkusTym('Připojení: obě polohy, podrobnost za ťuknutím, token se nevypisuje', () => {
+      const el = document.querySelector('.view[data-view="pripojeni"]');
+      const q = k => el.querySelector('[data-p="' + k + '"]');
+      const G = window.Etalon.gh;
+      const id = window.Etalon.data.ja();
+
+      // Odhlášená poloha: výzva, pole a jedno vystouplé tlačítko.
+      if (q('odpojeno').hidden || !q('pripojeno').hidden) return false;
+      if (!/^Přihlas se, /.test(q('vyzva').textContent)) return false;
+      const pole = el.querySelector('[data-pole="token"]');
+      if (!pole || pole.type !== 'password') return false;
+
+      // Podrobnost je za ťuknutím, ale věta o tom, co se odesílá, ne.
+      const polozka = el.querySelector('[data-akce="podrobnost"]');
+      if (!q('podrobnostVypis').hidden) return false;
+      polozka.click();
+      if (q('podrobnostVypis').hidden) return false;
+      if (polozka.getAttribute('aria-expanded') !== 'true') return false;
+      polozka.click();
+      if (!q('podrobnostVypis').hidden) return false;
+
+      // Seznam lidí je vidět v obou polohách: je to odpověď na otázku,
+      // kdo z nás už se připojil.
+      const lidi = q('kdoSeznam').querySelectorAll('.row');
+      if (lidi.length !== window.Etalon.data.lide().length) return false;
+
+      // Připojená poloha. Trezor se plní přímo, síť tady není.
+      G.uloz(id, 'ghp_prubeh', 'ucet-a');
+      window.Etalon.app.prekresli();
+      if (q('pripojeno').hidden || !q('odpojeno').hidden) return false;
+      if (q('ucet').textContent !== 'ucet-a') return false;
+      if (q('snimek').hidden) return false;
+
+      // Token se z obrazovky nedá přečíst, ani zkrácený.
+      if (el.innerText.indexOf('ghp_') >= 0) return false;
+      if (el.innerText.indexOf('prubeh') >= 0) return false;
+
+      // Odhlášení maže token i snímek, jinak by po něm na desce
+      // zůstala čísla z cizího účtu.
+      el.querySelector('[data-akce="odhlas"]').click();
+      if (G.pripojen(id)) return false;
+      if (window.Etalon.data.db.github) return false;
+      if (q('odpojeno').hidden) return false;
+      return lidi.length + ' lidí, token se nevypisuje, odhlášení maže token i snímek';
+    });
+
+    await p.evaluate(() => window.Etalon.app.jdi('github'));
+    await p.waitForTimeout(420);
+
+    await zkusTym('bez snímku ukáže GitHub výzvu k připojení, ne prázdno', () => {
+      const el = document.querySelector('.view[data-view="github"]');
+      const q = k => el.querySelector('[data-p="' + k + '"]');
+      // Snímek smazalo odhlášení v předchozím úkonu.
+      if (!q('mujRok').hidden || q('vyzvaPripoj').hidden) return false;
+      // Tělo týmu ze souboru zůstává, takže prázdno se nekreslí: dvě
+      // značky se dvěma větami o prázdnu ze zbytku obrazovky nezmizí.
+      if (q('telo').hidden || !q('prazdno').hidden) return false;
+      if (!q('predelTym').hidden) return false;
+      // Hero se vrátilo do plné velikosti, když už nemá s čím soupeřit.
+      if (q('hero').classList.contains('sm')) return false;
+      const kam = q('vyzvaPripoj').querySelector('[data-go]');
+      if (!kam || kam.dataset.go !== 'pripojeni') return false;
+      return 'výzva místo mřížky, tělo týmu stojí, hero zpátky velké';
     });
 
     await zkusTym('cíle dotyku na GitHubu drží 44 bodů', () => {

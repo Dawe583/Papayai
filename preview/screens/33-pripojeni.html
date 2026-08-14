@@ -1,0 +1,245 @@
+<!-- Připojení k GitHubu, položka 5 z docs/16-backlog.md. Obsah sem píše
+     73-pripojeni.js, síť a trezor obsluhuje preview/gh.js.
+
+     Tohle je jediná obrazovka v appce, po které něco odejde ven. Do
+     téhle chvíle uměla appka zvenku jen číst dva statické soubory ze
+     svého vlastního původu. Kdo se tady připojí, drží na svém zařízení
+     token a appka se z jeho prohlížeče ptá GitHub API. Rozhodnutí je
+     Davidovo a je zapsané v hlavičce preview/gh.js.
+
+     Anatomie shora dolů, ve stavu nepřipojeno: hlava, věta o tom, co se
+     stane, pole na token s jediným vystouplým tlačítkem Připojit, návod
+     na vyrobení tokenu jen ke čtení a rytý seznam toho, co se stáhne
+     a co se nestáhne. Ve stavu připojeno: účet a den připojení, tlačítko
+     Importovat s průběhem, čísla posledního snímku a odhlášení.
+
+     Přihlašuje se člověk, ne přístroj. Trezor drží token pod id člověka
+     z nastaveni.lide, takže si přístroj můžou podat dva lidi a token si
+     nepřepíšou. Řádky ostatních lidí jsou proto vidět: David chtěl
+     přihlášení pro každého z nás a stav ostatních má být čitelný, ne
+     schovaný.
+
+     Token se do pole píše jako password a nikdy se nikam nevypisuje
+     zpátky, ani zkrácený. Po uložení pole zmizí: co je v trezoru, se
+     z obrazovky číst nedá.
+
+     Nevystupuje nic než jedno tlačítko naráz (Připojit NEBO Importovat),
+     rozpočet vystouplých ploch podle 03-design.md tím zůstává hluboko
+     pod 18 procenty. -->
+<style>
+  .s-pripojeni [hidden] { display: none !important; }
+
+  /* Rytý mikropopisek pod čísly a pod poli. Stejné rozměry jako na
+     ostatních obrazovkách, definuje si ho každá zvlášť. */
+  .s-pripojeni .pod {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+
+  /* Pole na token. Zapuštěné lůžko jako ostatní pole appky, jen přes
+     celou šířku a s písmem, ve kterém se dá poznat nula od O. */
+  .s-pripojeni .token {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 14px 12px;
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    background: linear-gradient(145deg, var(--well-a), var(--well-b));
+    box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi);
+  }
+  .s-pripojeni .token::placeholder { color: var(--ink-3); letter-spacing: 0.02em; }
+
+  /* Průběh importu. Není to ukazatel procent, je to věta: import má
+     nestejně dlouhé kroky a falešné procento by lhalo přesněji než
+     věta, která říká, co se zrovna děje. */
+  .s-pripojeni .prubeh {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 20px;
+  }
+  /* Značka, která dýchá, dokud import běží. Nic neproblikává (doktrína
+     pohybu, bod 3): dýchání je pomalé natolik, aby bylo poznat, že
+     přístroj žije, a málo na to, aby to tahalo oko. Keyframes dychani
+     jsou v pohyb.css a jsou globální. */
+  .s-pripojeni .prubeh i {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ink-2);
+    animation: dychani 1.5s ease-in-out infinite;
+  }
+
+  /* Řádek člověka. Kdo je já, má rytou tečku před jménem, stejnou
+     známkou jako aktivní slot v liště. */
+  .s-pripojeni .kdo .row .k { display: flex; align-items: center; gap: 7px; }
+  .s-pripojeni .kdo .tecka {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+</style>
+
+<div class="phone">
+  <div class="screen s-pripojeni">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <button class="back mt3" data-back>
+        <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        <span class="lbl">Připojení</span>
+      </button>
+
+      <div class="head-line mt3">
+        <span class="lbl">GitHub</span>
+        <span class="lbl" data-p="stav">Nepřipojeno</span>
+      </div>
+
+      <!-- ============================================================
+           NEPŘIPOJENO
+           ============================================================ -->
+      <div data-p="odpojeno">
+
+        <div class="title mt2" data-p="vyzva">Přihlas se, Davide</div>
+        <div class="txt dim mt2">Token zůstane v tomhle přístroji a nikam se
+          neodesílá. Appka se s ním ptá GitHubu na tvoje čísla, nic
+          nezapisuje.</div>
+
+        <label class="lbl mt3" for="gh-token">Token</label>
+        <input class="token mt1" id="gh-token" type="password" inputmode="text"
+               autocomplete="off" autocapitalize="off" spellcheck="false"
+               data-pole="token" placeholder="github_pat_ nebo ghp_">
+
+        <div class="center mt2">
+          <button class="pill solid" data-akce="pripoj">Připojit</button>
+        </div>
+
+        <div class="pod mt1 center" data-p="chyba" role="alert"></div>
+
+        <!-- Slib zůstává na desce, podrobnost je za ťuknutím. Schovat
+             za rozbalení se smí to, co si člověk přečte jednou (jak
+             vyrobit token), ne to, k čemu tímhle tlačítkem svoluje.
+             Proto tahle věta nahoře stojí vždycky a nedá se sbalit. -->
+        <div class="pod mt3">Stáhne se tvoje mřížka příspěvků za rok,
+          repozitáře a tvoje commity. Nestahuje se obsah commitů, diffy,
+          texty issues ani cizí osobní údaje. Odesílá se jedině token,
+          a jedině GitHubu.</div>
+
+        <div class="list mt2">
+          <div class="item" data-akce="podrobnost" role="button" tabindex="0" aria-expanded="false">
+            <div><span class="txt">Co přesně a jaký token vyrobit</span></div>
+            <span class="side txt tab" data-p="podrobnostZnak">Ukázat</span>
+          </div>
+        </div>
+
+        <div class="rozbal" data-p="podrobnostVypis" hidden>
+          <div class="list tight">
+            <div class="row">
+              <span class="k">Mřížka příspěvků</span>
+              <span class="v muted">rok po dnech</span>
+            </div>
+            <div class="row">
+              <span class="k">Repozitáře</span>
+              <span class="v muted">všechny, na které token dosáhne</span>
+            </div>
+            <div class="row">
+              <span class="k">Commity a řádky</span>
+              <span class="v muted">jen tvoje</span>
+            </div>
+          </div>
+          <span class="lbl mt3">Jaký token vyrobit</span>
+          <div class="txt dim mt1">Na GitHubu v Settings, Developer settings,
+            Fine-grained tokens. Dej mu <b>jen práva ke čtení</b>: Metadata,
+            Contents, Pull requests, Issues. Klasický token se scope repo umí
+            i zapisovat, tomu se vyhni.</div>
+        </div>
+
+      </div>
+
+      <!-- ============================================================
+           PŘIPOJENO
+           ============================================================ -->
+      <div data-p="pripojeno" hidden>
+
+        <!-- Účet je jméno, ne číslo, takže titulek a ne hero: hero má
+             62 bodů a delší přezdívka by z něj vytekla ven. -->
+        <div class="title mt2" data-p="ucet">dawe583</div>
+        <div class="pod mt1" data-p="odkdy">Připojeno 14. srpna.</div>
+
+        <div class="center mt3">
+          <button class="pill solid" data-akce="import">Importovat data</button>
+        </div>
+
+        <div class="prubeh mt2 center" data-p="prubeh" hidden>
+          <i class="tep"></i>
+          <span class="txt dim" data-p="prubehText">Beru mřížku příspěvků</span>
+        </div>
+
+        <div class="pod mt1 center" data-p="chyba2" role="alert"></div>
+
+        <div data-p="snimek" hidden>
+          <span class="lbl mt4">Poslední snímek</span>
+          <div class="stats divided mt1">
+            <div class="stat">
+              <div class="n tab" data-p="snPrispevku">502</div>
+              <span class="lbl" data-p="snPrispevkuLbl">Příspěvků</span>
+            </div>
+            <div class="stat">
+              <div class="n tab" data-p="snRepa">12</div>
+              <span class="lbl">Repozitářů</span>
+            </div>
+            <div class="stat">
+              <div class="n tab" data-p="snDnu">140</div>
+              <span class="lbl">Aktivních dnů</span>
+            </div>
+          </div>
+          <div class="pod mt1" data-p="snZdroj">Mřížka z kalendáře příspěvků GitHubu.</div>
+        </div>
+
+        <!-- Odhlášení je řádek, ne tlačítko. Vystouplý předmět smí být
+             na desce jeden (03-design.md) a je jím Importovat: to je
+             věc, kvůli které se sem chodí. Odhlášení je úkon jednou za
+             život přístroje a řádek na něj stačí. -->
+        <div class="list tight mt4">
+          <div class="row" data-akce="odhlas" role="button" tabindex="0">
+            <span class="k">Odhlásit a smazat token</span>
+            <span class="v muted">nevratné</span>
+          </div>
+        </div>
+        <div class="pod mt1">Smaže token z tohohle přístroje i stažený snímek.
+          Na GitHubu token dál platí, tam ho zruš zvlášť.</div>
+
+      </div>
+
+      <!-- ============================================================
+           KDO JE PŘIPOJENÝ
+           Vidět mají být všichni, ne jen já: token drží trezor pod id
+           člověka, takže se přístroj dá podat dál a stav ostatních je
+           odpověď na otázku, jestli už se připojili.
+           ============================================================ -->
+      <div class="kdo" data-p="kdoBlok" hidden>
+        <span class="lbl mt4">Kdo je připojený</span>
+        <div class="list tight" data-p="kdoSeznam"></div>
+        <div class="pod mt1">Přepnout, kdo u přístroje sedí, jde v Settings.</div>
+      </div>
+
+    </div>
+
+    <div class="dock"></div>
+
+  </div>
+</div>

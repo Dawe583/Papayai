@@ -35,7 +35,7 @@ window.Etalon = window.Etalon || {};
   // zaniklo a uložená nula by už nešla opravit.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
-  var VERZE = 5;
+  var VERZE = 6;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -150,6 +150,13 @@ window.Etalon = window.Etalon || {};
       // co jsem přijal a co schoval, klíč je id nálezu. Kopie cizího
       // souboru v telefonu by stárla a nikdo by ji neopravil.
       radar: { prijate: {}, schovane: {} },
+      // Snímek z GitHubu, který si člověk sám naimportoval po připojení
+      // (preview/gh.js, obrazovka Připojení). null znamená nepřipojeno
+      // nebo neimportováno, tedy "neví se", ne "nic se nedělo". Token
+      // tady NENÍ a nikdy tu být nesmí, ten leží ve vlastním klíči
+      // localStorage mimo db, aby neodešel se zálohou. Proč to tak je,
+      // stojí v hlavičce preview/gh.js.
+      github: null,
       nastaveni: {
         sazba: 1200,
         cenik: cenikOd(),
@@ -602,6 +609,24 @@ window.Etalon = window.Etalon || {};
     5: function (x) {
       x.nastaveni = objekt(x.nastaveni);
       if (!x.nastaveni.tydenniStrop) x.nastaveni.tydenniStrop = 40;
+      return x;
+    },
+
+    // 6: Snímek z GitHubu. Jedno nové pole na kořeni a nic jiného.
+    //
+    // Výchozí hodnota je null, ne prázdný objekt, a je to rozdíl, na
+    // kterém stojí celá obrazovka: prázdný objekt by znamenal snímek
+    // se samými nulami, tedy tvrzení "nic se nedělo", kdežto null
+    // znamená "neví se, nikdo se nepřipojil". Táž zásada jako tři
+    // významy nuly v tym/README.md.
+    //
+    // Token se sem NEDOPLŇUJE. Migrace běží i na importu zálohy, takže
+    // kdyby token někdy v db byl, roznesl by se každou zálohou dál.
+    // Trezor je mimo db schválně, viz hlavička preview/gh.js.
+    6: function (x) {
+      if (!x.github || typeof x.github !== 'object' || Array.isArray(x.github)) {
+        x.github = null;
+      }
       return x;
     }
   };
@@ -3510,6 +3535,19 @@ window.Etalon = window.Etalon || {};
     zmen(function (d) { d.nastaveni[klic] = hodnota; });
   }
 
+  /** Uložení snímku z GitHubu. Zapisuje se celý naráz, protože je to
+      jeden import a půlka snímku by lhala o období. Token se sem
+      nedostane, ten do db nepatří, viz hlavička preview/gh.js. */
+  function githubUloz(snimek) {
+    zmen(function (d) { d.github = snimek || null; });
+  }
+
+  /** Zpátky na "neví se". Volá odhlášení: nechat po odhlášení ležet
+      čísla z cizího účtu by znamenalo, že odhlášení nic neudělalo. */
+  function githubSmaz() {
+    zmen(function (d) { d.github = null; });
+  }
+
   function prepniModul(jmeno) {
     zmen(function (d) {
       var i = d.nastaveni.vypnute.indexOf(jmeno);
@@ -3596,6 +3634,7 @@ window.Etalon = window.Etalon || {};
     novyZapis: novyZapis, zarad: zarad, zaradVse: zaradVse, odskrtni: odskrtni,
     splnSlib: splnSlib, fakturuj: fakturuj, zaplat: zaplat,
     nastav: nastav, prepniModul: prepniModul,
+    githubUloz: githubUloz, githubSmaz: githubSmaz,
 
     zmen: zmen, pri: pri, znovu: znovu, vycisti: vycisti,
     uloz: uloz, pripoj: pripoj,

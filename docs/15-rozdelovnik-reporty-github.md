@@ -36,6 +36,12 @@ Co se tím získalo: nula nákladů, nula účtů navíc, appka dál nic
 neodesílá a dál funguje offline. Co se tím neztratilo: nic z toho, co
 appka uměla dřív.
 
+**Doplněk z 15. srpna.** Věta "appka dál nic neodesílá" platí pro tuhle
+cestu a pro appku, ve které se nikdo nepřipojil. Kdo se na obrazovce
+Připojení přihlásí vlastním tokenem, ten odesílá: dotazy na GitHub API
+z vlastního prohlížeče. Offline appka funguje dál, jen se do ní nová
+data nestáhnou. Podrobně v hlavičce `preview/gh.js`.
+
 Co to naopak neumí: sdílet zakázky, hodiny a peníze. Ty zůstávají u
 každého svoje, přesně jak určuje `14-tym.md`. GitHub ukáže **práci na
 kódu**, ne obchodní data.
@@ -212,10 +218,30 @@ výjimka je jméno větve.
 
 ### Čtenář v appce
 
-`preview/app.js`, oddíl Činnost z GitHubu. Appka nedostane žádný token a
-na GitHub API nesahá. Čte statický `/tym.json` ze stejného původu, tedy
-stejnou cestou jako `nalezy.json`, jednou za spuštění, na volnoběhu a
-potichu. Chybějící soubor není chyba, jen se ta část obrazovky nekreslí.
+`preview/app.js`, oddíl Činnost z GitHubu. Tenhle čtenář žádný token
+nedostane a na GitHub API nesahá. Čte statický `/tym.json` ze stejného
+původu, tedy stejnou cestou jako `nalezy.json`, jednou za spuštění, na
+volnoběhu a potichu. Chybějící soubor není chyba, jen se ta část
+obrazovky nekreslí.
+
+**Od 15. srpna to ale není jediná cesta k datům z GitHubu.** Vedle
+tohohle čtenáře stojí druhá, docela jiná: obrazovka Připojení
+(`preview/screens/33-pripojeni.html`, klient `preview/gh.js`), kde se
+člověk přihlásí vlastním tokenem a stáhne si svoje čísla přímo z GitHub
+API. Zadal to David, oddíl 5 v `16-backlog.md`. Rozdíl je podstatný a
+nesmí se slít dohromady:
+
+| | soubor z Actions | Připojení |
+| --- | --- | --- |
+| co ukazuje | práci **týmu** | práci **jednoho člověka** |
+| období | okno souboru, zhruba pět týdnů | rok po dnech |
+| kdo to stáhl | práce v Actions, jednou denně | člověk sám, ručně |
+| token v appce | žádný | vlastní, na zařízení |
+| kde bydlí | `/tym.json` | `db.github` plus trezor mimo db |
+
+Obrazovka GitHub proto kreslí obojí pod sebou a každé s vlastním
+popiskem období. Míchat ta čísla do jednoho součtu se nesmí: jsou to
+dvě různá období a dva různé rozsahy.
 
 Zámky na čtení:
 

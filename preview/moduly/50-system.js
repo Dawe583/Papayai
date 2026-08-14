@@ -899,6 +899,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'dataPod', pocet ? kusy(pocet, 'zakázka', 'zakázky', 'zakázek') : 'zatím prázdno');
     var a = A();
     pis(el, 'rejstrikPod', a ? kusy(a.pocetObrazovek(), 'obrazovka', 'obrazovky', 'obrazovek') : '');
+
+    // Stav připojení k GitHubu. Účet se vypisuje, token nikdy, ani
+    // zkrácený: v trezoru je schválně mimo db a z obrazovky se číst
+    // nedá, viz hlavička preview/gh.js.
+    var g = window.Etalon.gh;
+    pis(el, 'ghPod', g && g.pripojen(D.ja())
+      ? (g.ucet(D.ja()) || 'připojeno')
+      : 'nepřipojeno');
   }
 
   O.nastaveni = {

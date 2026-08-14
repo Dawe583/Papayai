@@ -54,6 +54,20 @@ const OUT = process.env.ETALON_OUT || '/tmp/etalon-dev';
 const VYJIMKY = {
   'Settings': 'hodnoty pro runway na desce, čtyři šuplíky a dva odkazy; '
     + 'runway podle pravidla 4 do šuplíku nesmí a seznam roste s funkcemi appky',
+  // Přetečení změřené v appce, ne v rámečku: iPhone 16 (402 na 874)
+  // 27 bodů nepřipojený a 0 připojený, iPhone 14 (390 na 844) 57 a 40,
+  // iPhone SE (375 na 667) 234 a 232. Rámeček galerie je 302 na 648,
+  // tedy užší i nižší než každý skutečný telefon, a přetéká víc.
+  //
+  // Co se nevejde: souhlas a formulář na jedné desce. Nahoře musí stát
+  // věta o tom, co se stáhne a co se neodesílá, pod ní pole na token
+  // a tlačítko, dole seznam lidí, tedy odpověď na otázku, kdo z nás už
+  // se připojil. Návod na vyrobení tokenu jen ke čtení už za rozbalením
+  // je (ušetřil 224 bodů) a dál se sbalit nedá: schovat se smí to, co
+  // si člověk přečte jednou, ne to, k čemu tlačítkem svoluje.
+  'Připojení k GitHubu': 'souhlas, pole na token a seznam lidí na jedné '
+    + 'desce; návod k tokenu už je za rozbalením a věta o tom, co se '
+    + 'odesílá, se schovat nesmí',
   'Timesheet': 'přehled, ruční zápis hodin a výpis dnů na jedné ploše',
   'První spuštění': 'čtyři gesta a tři čísla, bez nich se přístroj neuvede do provozu',
   // Jediná výjimka, která platí JEN pro tenhle rámeček a ne pro appku.
