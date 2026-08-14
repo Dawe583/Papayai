@@ -42,20 +42,72 @@ Přejmenovat je potřeba i `window.Etalon`, což je globální jmenná oblast
 napříč všemi soubory. Buď to udělat celé naráz a změřit, nebo nechat
 vnitřní jméno a měnit jen viditelné texty.
 
-## 2. Nastavení má moc obrazovek
-
-**Stav: rozpracované, šestihodinová smyčka na prvním účtu, běh ze 14. 8.
-v noci.** Kdo čte tenhle řádek z jiného běhu, ať bere další položku,
-ať se práce nedělá dvakrát; řádek zmizí s dokončením.
+## 2. Nastavení má moc obrazovek. Otevřené, přestavba hotová jen zčásti
 
 David: "aby appka nemela v settings 30 obrazovek, je to uplne zbytecne
-moc". Settings dnes nesou devět hodnot, tři šuplíky a seznam všech
-modulů, a jsou jediná obrazovka s přiznanou výjimkou na rolování.
+moc". Settings před přestavbou nesly na desce dva oddíly, k tomu čtyři
+šuplíky (v jednom z nich 18 páček modulů a pole Limit DPH a Týdenní
+strop), a jsou jediná obrazovka appky s přiznanou výjimkou na rolování.
 
-Úkol: zkrátit je na to, co se opravdu nastavuje. Vodítko: co se nastaví
-jednou za rok, patří do šuplíku, co se nenastaví nikdy, patří pryč.
-Hodnoty, na kterých stojí runway (zůstatek, odběr, daňový režim), musí
-zůstat na desce, ne v šuplíku, viz pravidlo 4 v `50-system.js`.
+**Stav: přestavba ze 14. srpna je nasazená, ale položku nezavírá.**
+Vůči původní stížnosti je změřený výsledek slabý (viz poctivá míra níž),
+takže položka zůstává otevřená, dokud se Settings měřitelně nezkrátí
+nebo se se stížností nevyrovná David sám. Co přestavba udělala: deska
+má jediný oddíl Peníze a odtok a hodnoty pro runway zůstaly na desce
+podle pravidla 4 v `50-system.js`. Podskupinu daně uvádí rytý
+mikropopisek Daň; přestavba ho původně smazala, ale revize ho vrátila,
+protože hranice podskupiny s pouhou mezerou s2 nedržela (s2 je podle
+stupnice krok mezi řádky JEDNÉ skupiny a od rytmu řádků seznamu byla
+k nerozeznání) a hierarchii má nést typografie.
+Pole Limit DPH a Týdenní strop zůstala v zásuvce Sazby: limit se musí
+podle návodu jednou za rok srovnat se zákonem a migrace to za člověka
+udělat neumí, takže na to člověk musí mít nástroj po ruce, ne chirurgii
+JSONu přes export v Data. Strop nově bere i nulu, která znamená, že se
+přetažený týden nehlídá; osivo `tydenniStrop` je srovnané na 40 a migrace
+5 opraví starou nedotčenou nulu (přes staré UI se zapsat nedala) uloženou
+v prohlížečích. Osmnáct páček modulů ze Settings zmizelo, moduly přepíná
+jedině nabídka podržením značky (420 ms, `prepniModul`, pojistka
+posledního zapnutého modulu žije tam). Šuplík Moduly a lišta se zúžil na
+Lištu se čtyřmi sloty a šuplíky jdou v pořadí podle četnosti nastavování:
+Sazby a ceník, Lidé, Přístroj, Lišta.
+
+**Poctivá míra zkrácení, a proč položka zůstává otevřená.** Přetečení
+se zavřenými šuplíky bylo před přestavbou změřených 266 bodů a po ní
+240, tedy úspora ~10 %: zkrátil se hlavně obsah otevřených šuplíků,
+který se do zavřené výšky nepočítá. Obrazovka se roluje dál, výjimka
+v `check.js` trvá s pravdivým textem a srovnávací číslo v návodu zůstává
+4. Počet šuplíků se nezměnil (4 → 4, jen přeskládané a přejmenované).
+Zbytek je přesun, ne smazání: 18 páček se přestěhovalo do nabídky za
+gesto podržení, které si vyžádalo ~120 nových řádků v `50-system.js`
+(klávesová emulace podržení, obnova fokusu po překreslení, skryté
+tlačítko pro čtečky), nový perzistentní stav `naselUpravy`, migraci dat
+č. 5 a nový CSS aparát v `02-nabidka.html`; celý diff přestavby je
++831/−358 řádků. Systém jako celek je tedy měřitelně SLOŽITĚJŠÍ, ne
+jednodušší, a tvrdit opak by bylo klamání sebe sama. Věta "Dají se
+přeobsadit v nastavení" v `docs/02-moduly.md` platí dál; kdyby se sloty
+někdy stěhovaly, musí se přepsat i ona.
+
+**Objevitelnost a dostupnost přepínání modulů.** Přepínání je za
+podržením značky v nabídce. Prvním lékem je řádek nápovědy v nabídce
+(`napoveda` v `50-system.js`): svítí na rozcestníku, kde říká, že
+podržení značky moduly zapíná a vypíná, a zhasne až po prvním
+skutečném přepnutí modulu (`naselUpravy`, zapisuje `prepniModul`),
+aby na desce nesvítil tutoriál navěky; samotný vstup do úpravy
+nestačí, protože se dá vyvolat i omylem (dlouhý dotyk při rolování
+mřížky) a věta by zhasla dřív, než co řekla. V úpravě nápověda říká,
+že ťuknutí přepíná. Druhá stopa je věta v šuplíku Lišta v Settings.
+Podržení má klávesovou obdobu, držený Enter nebo mezerník na značce,
+a pro čtečky a spínačové ovládání, které žádné podržení nesvedou,
+je na rozcestníku vizuálně schované tlačítko Upravit nabídku, tedy
+cesta čistým klikem; při zaostření z klávesnice se odkrývá jako
+skip-link, aby indikátor fokusu nemizel z displeje (WCAG 2.4.7).
+Záložním hotovým plánem zůstává mřížka rytých značek přes
+`znackaModulu(m, true)` v Settings, se změřenými omezeními: dva sloupce
+pod 360 body a písmeno stavu O/I na značce kvůli kontrastu. Nasadí se,
+jakmile se objevitelnost prokazatelně nepovede: měřitelný signál je,
+že se někdo zeptá, jak zapnout vypnutý modul, nebo že vypnutý modul
+zůstane vypnutý, ačkoli ho člověk chtěl zpátky. Návrat 18 páček
+není cesta v žádném případě.
 
 ## 3. PC verze: celá obrazovka a pryč s medailonem
 

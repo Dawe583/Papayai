@@ -94,8 +94,9 @@ Dvanáct modulů, každý je v metafoře fyzická věc na dílně. Sloupec "kdy"
 | 11 | **Nástroje** | nářadí | Kalkulačky, ARES, QR platba, převodníky | 3 |
 | 12 | **Osobní** | děrovací karta | Osobní část: návyky, spánek, čtení, sport, osobní peníze | 4 |
 
-Moduly se dají v nastavení vypnout. Vypnutý modul zmizí z hlavní nabídky
-i z lišty, takže appka může začít jako čtyři obrazovky a růst.
+Moduly se zapínají a vypínají přímo v hlavní nabídce, podržením značky;
+v nastavení se přeobsazují jen sloty lišty. Vypnutý modul zmizí z hlavní
+nabídky i z lišty, takže appka může začít jako čtyři obrazovky a růst.
 
 ## Jak se to ovládá
 

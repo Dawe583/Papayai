@@ -31,9 +31,11 @@ window.Etalon = window.Etalon || {};
   // Verze 3 přidala db.radar, tedy moje rozhodnutí o nálezech Lovce.
   // Verze 4 přidala lidi, tedy nastaveni.lide, nastaveni.ja a pole kdo
   // u zakázek, slibů, zápisů, záznamů a nabídek, viz docs/14-tym.md.
+  // Verze 5 srovnala tydenniStrop z nuly na 40, protože pole v Settings
+  // zaniklo a uložená nula by už nešla opravit.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
-  var VERZE = 4;
+  var VERZE = 5;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -173,9 +175,18 @@ window.Etalon = window.Etalon || {};
         zvuk: false,
         plochy: false,
         zamek: true,
-        tydenniStrop: 0,
+        // Strop čte jediné místo, varování kapacity ve Scenarios u zakázky
+        // navíc. Výchozí je poctivých 40 hodin. Pole v šuplíku Sazby bere
+        // i nulu, a ta znamená, že se přetažený týden nehlídá: varování
+        // kapacity na ní schválně mlčí, viz scénáře níže.
+        tydenniStrop: 40,
         probuzeno: '',
         uvidel: false,
+        // Jednorázová nápověda gesta v nabídce. Jakmile člověk poprvé
+        // doopravdy přepne modul (ne jen vstoupí do úpravy, to se dá
+        // vyvolat i omylem), věta na rozcestníku zhasne, protože trvalý
+        // tutoriál je výplň.
+        naselUpravy: false,
         svetlo: true,
         mikrofon: false,
         sloty: ['zakazky', 'vyhled', 'kasa', 'hromadka'],
@@ -575,6 +586,22 @@ window.Etalon = window.Etalon || {};
           if (z && typeof z === 'object' && !z.kdo) z.kdo = JA;
         });
       });
+      return x;
+    },
+
+    // 5: týdenní strop ze staré nuly na 40. Osivo se srovnalo na 40,
+    // jenže uložená data nesou nulu dál a nepodmíněný ocas migruj()
+    // doplňuje jen chybějící klíče, nulu by nikdy neopravil. Nula tu
+    // jednoznačně znamená nenastaveno: staré meze pole měly min 1, takže
+    // se přes UI zapsat nedala, byla to jen nedotčená výchozí hodnota
+    // a Scenarios na ní psaly "proti stropu 0 h". Vědomá nula, tedy
+    // "týden se nehlídá", se dá od verze 5 zapsat polem v šuplíku Sazby
+    // (min 0) a migrace se jí už nedotkne, protože data i export nesou
+    // verzi 5 a tenhle krok se podruhé nespustí.
+    // Migrace běží i na importu, takže se srovnají i staré zálohy.
+    5: function (x) {
+      x.nastaveni = objekt(x.nastaveni);
+      if (!x.nastaveni.tydenniStrop) x.nastaveni.tydenniStrop = 40;
       return x;
     }
   };
@@ -1650,7 +1677,11 @@ window.Etalon = window.Etalon || {};
       varuj(varovani, 'neznama', 'Změnu "' + z.co + '" neumím, do čísla se nepromítla.');
     });
 
-    if (zakazekNavic && hodinTyden > db.nastaveni.tydenniStrop) {
+    // Strop nula znamená, že se přetažený týden nehlídá (návod, bod 5).
+    // Bez té podmínky by varování pálilo na každou zakázku navíc a psalo
+    // "proti stropu 0 h", což není informace, ale porucha.
+    if (zakazekNavic && db.nastaveni.tydenniStrop > 0 &&
+        hodinTyden > db.nastaveni.tydenniStrop) {
       varuj(varovani, 'kapacita', 'Vychází ' + hodiny(hodinTyden * 60) +
         ' hodiny týdně proti stropu ' + db.nastaveni.tydenniStrop +
         ' h. Do týdne se to nevejde, takže se posune buď termín, nebo víkend.');

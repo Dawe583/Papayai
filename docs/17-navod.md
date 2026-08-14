@@ -99,7 +99,7 @@ odhady téhož.
 daň má appka předvyplněnou na 9 984 Kč měsíčně, což je jen výchozí číslo:
 zkontroluj si své pásmo a aktuální rok, částka se každý rok mění.
 
-**Kam to vložit.** Settings, oddíl **Daň**. Páčka "Paušální daň" zapnutá
+**Kam to vložit.** Settings, v témže oddílu **Peníze a odtok**. Páčka "Paušální daň" zapnutá
 znamená pevnou částku a pod ní se objeví pole "Částka měsíčně, Kč". Páčka
 vypnutá znamená zálohy a místo částky se ukáže pole "Rezerva na daně, %".
 
@@ -151,8 +151,8 @@ appka vymyslela, by ti prošla do odhadu zakázky a odtud do nabídky klientovi.
 s tím samým, co je na webu.
 
 **Kam to vložit.** Settings, zásuvka **Sazby** (táhne se za drážku pod
-popiskem). Nahoře "Hodinová sazba, Kč", pod tím "Limit DPH" a "Týdenní strop",
-a níž šest polí ceníku.
+popiskem). Nahoře "Hodinová sazba, Kč", pod tím "Limit DPH" a "Týdenní
+strop", a níž šest polí ceníku.
 
 **Povinné.** Sazba ano, ceník skoro.
 
@@ -162,9 +162,18 @@ Prázdný ceník znamená, že se nikdy neozve nález Revize "Sleva proti vlastn
 ceníku": appka nemá s čím porovnat, takže mlčí i u zakázky za polovinu.
 
 **Ještě dvě drobnosti v téže zásuvce.** Limit DPH je předvyplněný na
-2 000 000 Kč a appka počítá i s hranicí 2 536 500 Kč pro okamžité plátcovství.
-Obojí zkontroluj jednou za rok. Týdenní strop hodin je na nule, což znamená,
-že appka nehlídá přetažený týden.
+2 000 000 Kč a appka počítá i s hranicí 2 536 500 Kč pro okamžité
+plátcovství (ta jediná pole nemá a mění se cestou z bodu 4). Týdenní strop
+je předvyplněný na 40 h a čte ho varování kapacity ve Scenarios; na nule
+appka přetažený týden nehlídá.
+
+**Limit DPH si jednou za rok zkontroluj proti zákonu.** Změna hranice
+v kódu se projeví jen v čerstvé instalaci: tvoje data si nesou hodnotu
+uloženou a appka nemá jak poznat, jestli je zastaralá, nebo ponechaná
+schválně, takže ji žádná budoucí migrace opravit nesmí. Musíš to udělat
+ty, a právě proto má limit vlastní pole: když se hranice pohne, přepiš
+si ji přímo v zásuvce Sazby, jinak varování o plátcovství v Cash zabere
+pozdě.
 
 ## 6. Jména na GitHubu u tří lidí
 

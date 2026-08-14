@@ -126,8 +126,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // MODULY
   //
-  // Jeden zdroj pravdy pro nabídku i pro šuplík v nastavení. Obojí se ptá
-  // na totéž: co je zapnuté, kolik toho kde čeká a co drží lišta.
+  // Jeden zdroj pravdy pro nabídku i pro šuplík Lišta v nastavení. Obojí
+  // se ptá na totéž: co je zapnuté a co drží lišta. Přepínají se ale
+  // jedině v nabídce, podržením značky: v nastavení na to páčky nejsou,
+  // dvě místa na tutéž akci by se rozešla.
   // ============================================================
 
   function zapnuty(m) { return D.db.nastaveni.vypnute.indexOf(m.jm) < 0; }
@@ -217,6 +219,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return;
     }
     D.prepniModul(jm);
+    // Kdo modul poprvé doopravdy přepnul, ten gesto našel a nápověda
+    // na rozcestníku už svítit nemusí. Samotný vstup do úpravy nestačí:
+    // podržení se vyvolá i omylem (dlouhý dotyk při rolování mřížky)
+    // a jednorázová věta by zhasla navždy, aniž co stihla říct.
+    if (D.db.nastaveni.naselUpravy !== true) D.nastav('naselUpravy', true);
     Z.cvak('kov');
   }
 
@@ -228,6 +235,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   //
   // Podržení značky přepne do úpravy. Je to stav ruky, ne stav přístroje,
   // takže odchodem z nabídky končí a nikde se neukládá.
+  //
+  // Klávesnice pointer události negeneruje, takže podržení má klávesovou
+  // obdobu: držený Enter nebo mezerník na značce, stejných 420 ms. Krátký
+  // stisk se dohraje jako ťuknutí. Stejná konvence jako u medailonu, který
+  // má k podržení šipku nahoru.
+  //
+  // Čtečky obrazovky a spínačové ovládání posílají jediný syntetický klik
+  // bez délky, takže žádné podržení nesvedou. Pro ně je na rozcestníku
+  // vizuálně schované tlačítko Upravit nabídku: obyčejný klik, stejný cíl.
   // ============================================================
 
   var upravy = false;
@@ -271,8 +287,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Prázdno a nápověda sedí ve stejném řádku pod hlavičkou a nikdy
     // nesvítí obě: kdo vypnul všechno, potřebuje slyšet, jak si to vrátit,
     // ne jak se to vypíná.
+    // Nápověda gesta svítí na rozcestníku, ne až v úpravě, protože podržení
+    // značky se jinak objevit nedá: nápověda, která se ukáže až tomu, kdo
+    // gesto našel, by na objevitelnost nebyla lék, ale kruh. Jenže trvalý
+    // tutoriál je výplň, tak věta zhasne, jakmile člověk poprvé doopravdy
+    // přepne modul (naselUpravy, zapisuje prepniModul): samotný vstup do
+    // úpravy nestačí, ten se dá vyvolat i omylem a věta by zhasla dřív,
+    // než co řekla. V úpravě je to popis stavu, ten svítí vždycky.
     ukaz(el, 'prazdno', !zap.length);
-    ukaz(el, 'napoveda', edit && !!zap.length);
+    pis(el, 'napoveda', edit
+      ? 'Ťuknutí modul vypne a zapne.'
+      : 'Podržením značky zapneš a vypneš moduly.');
+    ukaz(el, 'napoveda', !!zap.length &&
+      (edit || D.db.nastaveni.naselUpravy !== true));
+    // Cesta do úpravy pro toho, kdo podržení nesvede: čtečky a spínače
+    // posílají jen prostý klik. Tlačítko je vizuálně schované a v úpravě
+    // zhasne, protože už není kam vést.
+    ukaz(el, 'uprava', !edit);
   }
 
   function konecUprav(el) {
@@ -287,9 +318,25 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var mrizka = p(el, 'mods');
       var casovac = null;
       var drzeno = false;
+      var klavesa = false;
       var x0 = 0, y0 = 0;
 
       function pust() { clearTimeout(casovac); }
+
+      function zacniUpravy(kam) {
+        upravy = true;
+        // naselUpravy se tu nezapisuje. Vstup do úpravy může být omyl
+        // (dlouhý dotyk při rolování) a nápověda gesta smí zhasnout až
+        // po prvním skutečném přepnutí modulu, viz prepniModul.
+        Z.cvak('mechanika');
+        kresliNabidku(el);
+        // Překreslení zahodilo značku, na které stál fokus. Klávesnici se
+        // musí vrátit na tutéž značku, teď už jako přepínač, jinak fokus
+        // spadne na tělo stránky a keyup nedoletí.
+        var m = kam ? modulPodle(kam) : null;
+        var novy = m && mrizka.querySelector('[data-jm="' + m.jm + '"]');
+        if (novy) novy.focus();
+      }
 
       if (mrizka) {
         mrizka.addEventListener('pointerdown', function (e) {
@@ -302,11 +349,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           if (!e.target.closest('.mod') || upravy) return;
           x0 = e.clientX;
           y0 = e.clientY;
+          // Podržení končí puštěním a to přijde ještě jako kliknutí,
+          // tak se před vstupem do úpravy zvedne příznak drzeno.
           casovac = setTimeout(function () {
             drzeno = true;
-            upravy = true;
-            Z.cvak('mechanika');
-            kresliNabidku(el);
+            zacniUpravy(null);
           }, DRZENI);
         });
 
@@ -329,6 +376,61 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
         // Podržení na dotykovém displeji jinak vyvolá systémovou nabídku.
         mrizka.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+        // Klávesová obdoba podržení. Enter i mezerník by značku nativně
+        // ťukly hned (Enter dokonce opakovaně, dokud se drží), takže se
+        // obojí zadrží a krátký stisk se dohraje až na keyup. Čerstvý
+        // stisk v úpravě se nezadržuje: značky jsou přepínače a nativní
+        // klik je přesně to, co mají dělat. Jeho auto-repeat ale ano,
+        // viz níž.
+        mrizka.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          // Držení trvá až do keyup, i když mezitím začala úprava. Enter
+          // klika na každý auto-repeat keydownu, takže repeat, který by
+          // prošel, by nativním klikem vypnul modul, na kterém se zrovna
+          // drží. Dokud tedy visí klavesa, zadržuje se všechno; nový
+          // stisk bez repeat při visícím příznaku znamená ztracený keyup,
+          // tak se příznak srovná a stisk se vezme jako čerstvý.
+          if (klavesa) {
+            e.preventDefault();
+            if (e.repeat) return;
+            klavesa = false;
+            pust();
+          }
+          // V úpravě projde jen první stisk, auto-repeat se zadržuje
+          // i tady: Enter klika na KAŽDÉ opakování keydownu, takže
+          // držený Enter by modul pod fokusem mnohokrát za sekundu
+          // zapínal a vypínal, pokaždé s překreslením mřížky, obnovou
+          // fokusu a kovovým cvaknutím.
+          if (upravy) {
+            if (e.repeat) e.preventDefault();
+            return;
+          }
+          var b = e.target.closest('.mod');
+          if (!b) return;
+          e.preventDefault();
+          if (e.repeat) return;
+          klavesa = true;
+          drzeno = false;
+          pust();
+          var kam = b.dataset.go;
+          casovac = setTimeout(function () {
+            drzeno = true;
+            zacniUpravy(kam);
+          }, DRZENI);
+        });
+
+        mrizka.addEventListener('keyup', function (e) {
+          if (!klavesa) return;
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          klavesa = false;
+          pust();
+          // Puštění po vstupu do úpravy není ťuknutí, jinak by se modul,
+          // na kterém se drželo, hned přepnul.
+          if (drzeno) { drzeno = false; return; }
+          var b = e.target.closest('.mod');
+          if (b) b.click();
+        });
       }
 
       // Úprava končí, jakmile prst sáhne jinam než na značku. Chová se to
@@ -345,7 +447,25 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       el.addEventListener('click', function (e) {
         var b = e.target.closest('[data-akce]');
         if (!b) return;
-        if (b.dataset.akce === 'prepni') { prepniModul(b.dataset.jm, b); return; }
+        if (b.dataset.akce === 'prepni') {
+          prepniModul(b.dataset.jm, b);
+          // Přepnutí překreslilo mřížku a přepínač pod fokusem zanikl.
+          // Fokus se musí vrátit na tutéž značku, jinak by se klávesnicí
+          // po každém jednom přepnutí tabulátorovalo znovu od začátku
+          // obrazovky. Stejný vzor jako v zacniUpravy.
+          var novy = mrizka && mrizka.querySelector('[data-jm="' + b.dataset.jm + '"]');
+          if (novy) novy.focus();
+          return;
+        }
+        if (b.dataset.akce === 'uprava') {
+          // Klik bez měřené délky, pro čtečky a spínačové ovládání.
+          zacniUpravy(null);
+          // Tlačítko se vstupem do úpravy schovalo, tak fokus přejde na
+          // první přepínač v mřížce, ať je odkud pokračovat.
+          var prvni = mrizka && mrizka.querySelector('.mod');
+          if (prvni) prvni.focus();
+          return;
+        }
         if (b.dataset.akce === 'hotovo') { Z.cvak('guma'); konecUprav(el); }
       });
     },
@@ -419,12 +539,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     Z.cvak('kov');
   }
 
-  // Meze hodnot. Nejsou to formality: sazba nula udělá z celého Cash nuly
-  // a strop nula by hlásil přetažení pořád.
+  // Meze hodnot. Nejsou to formality: sazba nula udělá z celého Cash nuly.
   //
   // Zůstatek a odběr smí být nula. U zůstatku to není hodnota, ale
   // nevyplněno, a tak se to i kreslí. Nula odběru je poctivá odpověď
   // pro toho, kdo si zatím nic nebere.
+  //
+  // Limit DPH a týdenní strop mají pole v šuplíku Sazby. Limit se mění
+  // se zákonem, jenže změna osiva se existujících instalací nedotkne
+  // a migrace neumí odlišit zastaralou hodnotu od vědomé volby. Opravit
+  // to tedy musí člověk, a právě proto má mít po ruce pole, ne chirurgii
+  // JSONu přes export v Data: návod (bod 5) káže limit jednou za rok
+  // zkontrolovat proti zákonu. Strop smí být nula a znamená, že se
+  // přetažený týden nehlídá, viz varování kapacity ve Scenarios.
   var POLE = {
     sazba: { min: 1, max: 1000000 },
     zustatek: { min: 0, max: 1000000000 },
@@ -432,7 +559,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pausalniDan: { min: 0, max: 200000 },
     rezerva: { min: 0, max: 90 },
     limitDPH: { min: 1, max: 100000000 },
-    tydenniStrop: { min: 1, max: 120 }
+    tydenniStrop: { min: 0, max: 120 }
   };
 
   function odmitni(el, pole) {
@@ -539,17 +666,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     D.nastav('danovyRezim', pausalni ? 'zalohy' : 'pausalni');
     Z.cvak('kov');
     projev();
-  }
-
-  function radkyModulu() {
-    return D.MODULY.map(function (m) {
-      var on = zapnuty(m);
-      return '<div class="row packa"><span class="k">' + esc(m.jm) + '</span>' +
-        '<button class="lever' + (on ? ' on' : '') + '" role="switch"' +
-        ' aria-checked="' + (on ? 'true' : 'false') + '"' +
-        ' data-akce="modul" data-jm="' + esc(m.jm) + '"' +
-        ' aria-label="Modul ' + esc(m.jm) + '"></button></div>';
-    }).join('');
   }
 
   // ============================================================
@@ -766,9 +882,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       (stavPacky('auto') ? 'podle systému' : (stavPacky('tma') ? 'tmavý' : 'světlý')));
     kresliLidi(el);
 
-    var zap = zapnuteModuly().length;
-    pis(el, 'modulyPopis', 'Moduly a lišta, ' + zap + ' z ' + D.MODULY.length + ' zapnutých');
-    slozeni(p(el, 'moduly'), radkyModulu());
+    // Lišta nese v popisku první slot zleva. Moduly se tu nepřepínají,
+    // to dělá jedině nabídka podržením značky, viz oddíl NABÍDKA.
+    var prvni = modulPodle(slotyPole()[0]);
+    pis(el, 'listaPopis', 'Lišta, první ' + (prvni ? prvni.jm : ''));
     slozeni(p(el, 'sloty'), radkySlotu());
 
     var pocet = D.db.zakazky.length;
@@ -787,7 +904,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'rezim') { prehodRezim(); return; }
         if (akce === 'auto') { skinPodleSystemu(); return; }
         if (akce === 'ja') { prepniJa(b.dataset.kdo, b); return; }
-        if (akce === 'modul') { prepniModul(b.dataset.jm, b); return; }
         if (akce === 'slot') obsadSlot(Number(b.dataset.i));
       });
 

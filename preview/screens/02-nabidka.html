@@ -12,6 +12,13 @@
      a zapínat. Vypnutý modul z nabídky zmizí, ale lišta si vždycky vezme
      čtyři, které zůstaly, takže se palec nemá kde ztratit. Vypíná se to
      tady, na místě, kde je modul vidět, ne v seznamu o dvě obrazovky dál.
+     Protože se podržení nedá objevit jinak, říká ho nahlas řádek nápovědy
+     už na rozcestníku, ne až v úpravě; zhasne ale po prvním úspěšném
+     vstupu do úpravy (naselUpravy), trvalý tutoriál by byl výplň. Na
+     klávesnici má podržení obdobu: držený Enter nebo mezerník na značce
+     (50-system.js, oddíl NABÍDKA). Čtečky a spínačové ovládání podržení
+     nesvedou vůbec, posílají jen prostý klik, a pro ně je tu vizuálně
+     schované tlačítko Upravit nabídku.
      Cesta z úpravy stojí v hlavičce vedle jejího názvu, ne pod mřížkou:
      šestnáct modulů dosahuje k liště a tlačítko pod nimi by se schovalo
      pod okraj. Vedle názvu je vidět vždycky.
@@ -24,6 +31,48 @@
   /* Nápověda a tlačítko úpravy se skrývají atributem. Kdyby jim někdo
      přidal vlastní display, přebil by systémové skrytí, tak je pojištěné. */
   .s-nabidka [hidden] { display: none !important; }
+
+  /* Rytmus mezer: první prvek pod stavovým řádkem dostává krok s3.
+     Na rozcestníku je hlavička schovaná a první stojí řádek nápovědy,
+     v úpravě je první hlavička (mt3) a nápověda drží s1 pod ní, proto
+     nemůže mít s3 natvrdo ve třídě. */
+  .s-nabidka [data-p="hlavicka"][hidden] + [data-p="napoveda"] { margin-top: var(--s3); }
+
+  /* Vstup do úpravy pro toho, kdo neumí podržet: čtečky obrazovky
+     a spínačové ovládání posílají jediný klik bez délky. Tlačítko je
+     schované očím, ale ne stromu přístupnosti, takže žádné display:none,
+     jen ořez na bod. V úpravě dostane hidden a zmizí docela. */
+  .s-nabidka .jenCtecka {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Zaostření ořez ruší, stejný vzor jako skip-link. Tlačítko je
+     v pořadí tabulátoru, a vidící ruce na klávesnici by jinak indikátor
+     zaostření beze stopy zmizel z displeje na bodu 1x1 (WCAG 2.4.7)
+     a Enter by ji bez varování přepnul do úpravy. Odkryté tlačítko si
+     obkreslí společný obrys z etalon.css. */
+  .s-nabidka .jenCtecka:focus-visible {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: var(--s1) 0 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    background: none;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
 
   /* Dva sloupce rytých značek. Vzduch mezi nimi dělá mřížku, ne linky.
      Tři sloupce se zkoušely a nejdou: nejširší popisek PROPOSALS měří
@@ -147,13 +196,15 @@
      stejné, jaké má knoflík páčky, ne jen tón. */
   .s-nabidka .mod.vyp { opacity: 0.6; }
 
-  /* Na krátkém displeji jde místo modulům, ne nápovědě. Šestnáct značek
-     s hlavičkou úpravy vyjde na 667 bodů přesně, řádek navíc už ne, takže
-     by se spodní řada schovala pod lištu. Nápověda je vlídnost, modul je
-     obsah, a když se musí ustoupit, ustupuje vlídnost. Mez je nad iPhonem
+  /* Na krátkém displeji jde místo modulům, ne nápovědě, ale jen v úpravě:
+     značky s hlavičkou úpravy vycházejí na 667 bodů přesně, řádek navíc už
+     ne, takže by se spodní řada schovala pod lištu. Na rozcestníku hlavička
+     nesvítí, řádek nápovědy sedí v jejím místě a vejde se, a hlavně je to
+     jediné místo, kde se dá podržení značky objevit: v úpravě už člověk
+     gesto našel, tam smí vlídnost ustoupit obsahu. Mez je nad iPhonem
      SE (667) a pod nejmenším současným displejem (812). */
   @media (max-height: 740px) {
-    .s-nabidka [data-p="napoveda"] { display: none; }
+    .s-nabidka [data-p="hlavicka"]:not([hidden]) ~ [data-p="napoveda"] { display: none; }
   }
 
   /* Cesta z úpravy. Je to popisek, ne předmět: úprava je stav nabídky,
@@ -195,12 +246,25 @@
       </div>
 
       <!-- Jeden řádek pod hlavičkou, dvě možné věty a nikdy obě naráz.
-           Nápověda patří k úpravě, prázdno k nabídce, ze které se všechno
-           vypnulo. Kdyby to byly dva bloky, obrazovka by se mezi režimy
-           poskočila o výšku toho druhého. -->
-      <div class="txt dim mt1" data-p="napoveda" hidden>Ťuknutí modul vypne a zapne.</div>
+           Na rozcestníku nápověda říká, že podržení vede do úpravy (jinak
+           by se to gesto nedalo objevit), a zhasne, jakmile člověk poprvé
+           doopravdy přepne modul (naselUpravy): trvalý tutoriál je výplň,
+           ale samotný vstup do úpravy může být i omyl. V úpravě
+           říká, že ťuknutí přepíná, a svítí vždycky, je to popis stavu.
+           Prázdno patří nabídce, ze které se všechno vypnulo. Kdyby to
+           byly dva bloky, obrazovka by se mezi režimy poskočila o výšku
+           toho druhého. Text dosazuje za běhu kresliNabidku, tenhle opis
+           je stav rozcestníku pro galerii, tedy čerstvé instalace. -->
+      <div class="txt dim mt1" data-p="napoveda">Podržením značky zapneš a vypneš moduly.</div>
 
       <div class="txt dim mt1" data-p="prazdno" hidden>Vypnuto je vše, ťuknutím vrátíš.</div>
+
+      <!-- Klik bez délky vede do úpravy taky. Kdo neumí podržet, tedy
+           čtečka nebo spínač, by se jinak k přepínání modulů nedostal
+           nikdy. Očím je tlačítko v klidu schované (.jenCtecka), při
+           zaostření z klávesnice se odkryje jako skip-link a v úpravě
+           zhasne atributem. -->
+      <button class="jenCtecka" data-p="uprava" data-akce="uprava">Upravit nabídku</button>
 
       <div class="mods mt3" data-p="mods">
 

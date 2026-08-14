@@ -2772,6 +2772,48 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
      přidal vlastní display, přebil by systémové skrytí, tak je pojištěné. */
   .s-nabidka [hidden] { display: none !important; }
 
+  /* Rytmus mezer: první prvek pod stavovým řádkem dostává krok s3.
+     Na rozcestníku je hlavička schovaná a první stojí řádek nápovědy,
+     v úpravě je první hlavička (mt3) a nápověda drží s1 pod ní, proto
+     nemůže mít s3 natvrdo ve třídě. */
+  .s-nabidka [data-p="hlavicka"][hidden] + [data-p="napoveda"] { margin-top: var(--s3); }
+
+  /* Vstup do úpravy pro toho, kdo neumí podržet: čtečky obrazovky
+     a spínačové ovládání posílají jediný klik bez délky. Tlačítko je
+     schované očím, ale ne stromu přístupnosti, takže žádné display:none,
+     jen ořez na bod. V úpravě dostane hidden a zmizí docela. */
+  .s-nabidka .jenCtecka {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Zaostření ořez ruší, stejný vzor jako skip-link. Tlačítko je
+     v pořadí tabulátoru, a vidící ruce na klávesnici by jinak indikátor
+     zaostření beze stopy zmizel z displeje na bodu 1x1 (WCAG 2.4.7)
+     a Enter by ji bez varování přepnul do úpravy. Odkryté tlačítko si
+     obkreslí společný obrys z etalon.css. */
+  .s-nabidka .jenCtecka:focus-visible {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: var(--s1) 0 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    background: none;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+
   /* Dva sloupce rytých značek. Vzduch mezi nimi dělá mřížku, ne linky.
      Tři sloupce se zkoušely a nejdou: nejširší popisek PROPOSALS měří
      75 bodů a na tři sloupce zbývá po 76, takže by se sousední popisky
@@ -2894,13 +2936,15 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
      stejné, jaké má knoflík páčky, ne jen tón. */
   .s-nabidka .mod.vyp { opacity: 0.6; }
 
-  /* Na krátkém displeji jde místo modulům, ne nápovědě. Šestnáct značek
-     s hlavičkou úpravy vyjde na 667 bodů přesně, řádek navíc už ne, takže
-     by se spodní řada schovala pod lištu. Nápověda je vlídnost, modul je
-     obsah, a když se musí ustoupit, ustupuje vlídnost. Mez je nad iPhonem
+  /* Na krátkém displeji jde místo modulům, ne nápovědě, ale jen v úpravě:
+     značky s hlavičkou úpravy vycházejí na 667 bodů přesně, řádek navíc už
+     ne, takže by se spodní řada schovala pod lištu. Na rozcestníku hlavička
+     nesvítí, řádek nápovědy sedí v jejím místě a vejde se, a hlavně je to
+     jediné místo, kde se dá podržení značky objevit: v úpravě už člověk
+     gesto našel, tam smí vlídnost ustoupit obsahu. Mez je nad iPhonem
      SE (667) a pod nejmenším současným displejem (812). */
   @media (max-height: 740px) {
-    .s-nabidka [data-p="napoveda"] { display: none; }
+    .s-nabidka [data-p="hlavicka"]:not([hidden]) ~ [data-p="napoveda"] { display: none; }
   }
 
   /* Cesta z úpravy. Je to popisek, ne předmět: úprava je stav nabídky,
@@ -4747,6 +4791,11 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     overflow: hidden;
     transition: max-height 0.42s var(--ease);
   }
+  /* Strop vysunutého obsahu. Overflow hidden ořezává tiše: co se do 900
+     bodů nevejde, prostě není vidět a nikdo se to nedozví. Dnes se všechny
+     otevřené šuplíky vejdou s rezervou, ale při každém růstu obsahu se to
+     musí přeměřit: Lidé porostou s položkami 4 a 5 backlogu a výběr slotů
+     roste s každým modulem přidaným do D.MODULY. */
   .s-nastaveni .drawer.ven .obsah { max-height: 900px; }
 </style>
 </head>
@@ -4955,12 +5004,25 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
       </div>
 
       <!-- Jeden řádek pod hlavičkou, dvě možné věty a nikdy obě naráz.
-           Nápověda patří k úpravě, prázdno k nabídce, ze které se všechno
-           vypnulo. Kdyby to byly dva bloky, obrazovka by se mezi režimy
-           poskočila o výšku toho druhého. -->
-      <div class="txt dim mt1" data-p="napoveda" hidden></div>
+           Na rozcestníku nápověda říká, že podržení vede do úpravy (jinak
+           by se to gesto nedalo objevit), a zhasne, jakmile člověk poprvé
+           doopravdy přepne modul (naselUpravy): trvalý tutoriál je výplň,
+           ale samotný vstup do úpravy může být i omyl. V úpravě
+           říká, že ťuknutí přepíná, a svítí vždycky, je to popis stavu.
+           Prázdno patří nabídce, ze které se všechno vypnulo. Kdyby to
+           byly dva bloky, obrazovka by se mezi režimy poskočila o výšku
+           toho druhého. Text dosazuje za běhu kresliNabidku, tenhle opis
+           je stav rozcestníku pro galerii, tedy čerstvé instalace. -->
+      <div class="txt dim mt1" data-p="napoveda"></div>
 
       <div class="txt dim mt1" data-p="prazdno" hidden>Vypnuto je vše, ťuknutím vrátíš.</div>
+
+      <!-- Klik bez délky vede do úpravy taky. Kdo neumí podržet, tedy
+           čtečka nebo spínač, by se jinak k přepínání modulů nedostal
+           nikdy. Očím je tlačítko v klidu schované (.jenCtecka), při
+           zaostření z klávesnice se odkryje jako skip-link a v úpravě
+           zhasne atributem. -->
+      <button class="jenCtecka" data-p="uprava" data-akce="uprava">Upravit nabídku</button>
 
       <div class="mods mt3" data-p="mods"></div>
 
@@ -6752,6 +6814,13 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
       </div>
       <div class="txt mt1" data-p="zustatekPod"></div>
 
+      <!-- Hranici podskupiny drží rytý mikropopisek, ne mezera. Samotný
+           krok s2 nad seznamem to neumí: rytmus řádků uvnitř seznamu
+           (7+7 bodů odsazení a vlasová linka) dělá vizuálně ~15 bodů,
+           takže by hranice byla k nerozeznání od mezery mezi řádky,
+           a stupnice definuje s2 jako krok mezi řádky JEDNÉ skupiny.
+           Hierarchii nese typografie (docs/03-design.md), proto se nadpis
+           při přestavbě neměl mazat a je zpátky. -->
       <span class="lbl mt2">Daň</span>
       <div class="list tight">
         <div class="row packa">
@@ -6774,61 +6843,6 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
       <div class="txt dim mt1" data-p="odtokPopis"></div>
 
       <div class="drawer mt2">
-        <button class="uchop">
-          <span class="lbl" data-p="pristrojPopis"></span>
-          <i class="rukojet"></i>
-        </button>
-        <div class="obsah">
-          <div class="list tight">
-            <div class="row packa">
-              <span class="k">Tmavý skin</span>
-              <span class="zdroj tuk" data-akce="auto" data-p="skinPopis"></span>
-              <button class="lever" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="tma" aria-label="Tmavý skin"></button>
-            </div>
-            <div class="row packa">
-              <span class="k">Pohyblivé světlo</span>
-              <button class="lever on" role="switch" aria-checked="true"
-                      data-akce="packa" data-klic="svetlo" aria-label="Pohyblivé světlo"></button>
-            </div>
-            <div class="row packa">
-              <span class="k">Zvuky ovládání</span>
-              <button class="lever" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="zvuk" aria-label="Zvuky ovládání"></button>
-            </div>
-            <div class="row packa">
-              <span class="k">Plochý režim</span>
-              <button class="lever" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="plochy" aria-label="Plochý režim"></button>
-            </div>
-            <div class="row packa">
-              <span class="k">Zámek při otevření</span>
-              <button class="lever on" role="switch" aria-checked="true"
-                      data-akce="packa" data-klic="zamek" aria-label="Zámek při otevření"></button>
-            </div>
-            <div class="row packa">
-              <span class="k">Mikrofon a přepis</span>
-              <button class="lever" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="mikrofon" aria-label="Mikrofon a přepis"></button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="drawer">
-        <button class="uchop">
-          <span class="lbl" data-p="lidePopis"></span>
-          <i class="rukojet"></i>
-        </button>
-        <div class="obsah">
-          <div class="list tight" data-p="lide"></div>
-          <div class="txt dim mt1">Profil říká, čí je která práce. Data zůstávají
-            v tomhle přístroji: nic se nikam neodesílá a jiný notebook uvidí
-            vlastní databázi.</div>
-        </div>
-      </div>
-
-      <div class="drawer">
         <button class="uchop">
           <span class="lbl" data-p="sazbyPopis"></span>
           <i class="rukojet"></i>
@@ -6892,13 +6906,71 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div class="drawer">
         <button class="uchop">
-          <span class="lbl" data-p="modulyPopis"></span>
+          <span class="lbl" data-p="lidePopis"></span>
           <i class="rukojet"></i>
         </button>
         <div class="obsah">
-          <div class="list tight" data-p="moduly"></div>
-          <span class="lbl mt2">Čtyři sloty v liště</span>
+          <div class="list tight" data-p="lide"></div>
+          <div class="txt dim mt1">Profil říká, čí je která práce. Data zůstávají
+            v tomhle přístroji: nic se nikam neodesílá a jiný notebook uvidí
+            vlastní databázi.</div>
+        </div>
+      </div>
+
+      <div class="drawer">
+        <button class="uchop">
+          <span class="lbl" data-p="pristrojPopis"></span>
+          <i class="rukojet"></i>
+        </button>
+        <div class="obsah">
+          <div class="list tight">
+            <div class="row packa">
+              <span class="k">Tmavý skin</span>
+              <span class="zdroj tuk" data-akce="auto" data-p="skinPopis"></span>
+              <button class="lever" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="tma" aria-label="Tmavý skin"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Pohyblivé světlo</span>
+              <button class="lever on" role="switch" aria-checked="true"
+                      data-akce="packa" data-klic="svetlo" aria-label="Pohyblivé světlo"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Zvuky ovládání</span>
+              <button class="lever" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="zvuk" aria-label="Zvuky ovládání"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Plochý režim</span>
+              <button class="lever" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="plochy" aria-label="Plochý režim"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Zámek při otevření</span>
+              <button class="lever on" role="switch" aria-checked="true"
+                      data-akce="packa" data-klic="zamek" aria-label="Zámek při otevření"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Mikrofon a přepis</span>
+              <button class="lever" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="mikrofon" aria-label="Mikrofon a přepis"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer">
+        <button class="uchop">
+          <span class="lbl" data-p="listaPopis"></span>
+          <i class="rukojet"></i>
+        </button>
+        <div class="obsah">
           <div class="list tight" data-p="sloty"></div>
+          <!-- Jediná stopa v Settings, kde se moduly zapínají. Výběr slotu
+               nabízí jen zapnuté moduly, takže kdo tu hledá vypnutý, musí
+               odsud vědět kam. -->
+          <div class="txt dim mt1">Do slotu jde jen zapnutý modul. Moduly se
+            zapínají a vypínají v nabídce, podržením značky.</div>
         </div>
       </div>
 
@@ -7045,9 +7117,11 @@ window.Etalon = window.Etalon || {};
   // Verze 3 přidala db.radar, tedy moje rozhodnutí o nálezech Lovce.
   // Verze 4 přidala lidi, tedy nastaveni.lide, nastaveni.ja a pole kdo
   // u zakázek, slibů, zápisů, záznamů a nabídek, viz docs/14-tym.md.
+  // Verze 5 srovnala tydenniStrop z nuly na 40, protože pole v Settings
+  // zaniklo a uložená nula by už nešla opravit.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
-  var VERZE = 4;
+  var VERZE = 5;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -7187,9 +7261,18 @@ window.Etalon = window.Etalon || {};
         zvuk: false,
         plochy: false,
         zamek: true,
-        tydenniStrop: 0,
+        // Strop čte jediné místo, varování kapacity ve Scenarios u zakázky
+        // navíc. Výchozí je poctivých 40 hodin. Pole v šuplíku Sazby bere
+        // i nulu, a ta znamená, že se přetažený týden nehlídá: varování
+        // kapacity na ní schválně mlčí, viz scénáře níže.
+        tydenniStrop: 40,
         probuzeno: '',
         uvidel: false,
+        // Jednorázová nápověda gesta v nabídce. Jakmile člověk poprvé
+        // doopravdy přepne modul (ne jen vstoupí do úpravy, to se dá
+        // vyvolat i omylem), věta na rozcestníku zhasne, protože trvalý
+        // tutoriál je výplň.
+        naselUpravy: false,
         svetlo: true,
         mikrofon: false,
         sloty: ['zakazky', 'vyhled', 'kasa', 'hromadka'],
@@ -7589,6 +7672,22 @@ window.Etalon = window.Etalon || {};
           if (z && typeof z === 'object' && !z.kdo) z.kdo = JA;
         });
       });
+      return x;
+    },
+
+    // 5: týdenní strop ze staré nuly na 40. Osivo se srovnalo na 40,
+    // jenže uložená data nesou nulu dál a nepodmíněný ocas migruj()
+    // doplňuje jen chybějící klíče, nulu by nikdy neopravil. Nula tu
+    // jednoznačně znamená nenastaveno: staré meze pole měly min 1, takže
+    // se přes UI zapsat nedala, byla to jen nedotčená výchozí hodnota
+    // a Scenarios na ní psaly "proti stropu 0 h". Vědomá nula, tedy
+    // "týden se nehlídá", se dá od verze 5 zapsat polem v šuplíku Sazby
+    // (min 0) a migrace se jí už nedotkne, protože data i export nesou
+    // verzi 5 a tenhle krok se podruhé nespustí.
+    // Migrace běží i na importu, takže se srovnají i staré zálohy.
+    5: function (x) {
+      x.nastaveni = objekt(x.nastaveni);
+      if (!x.nastaveni.tydenniStrop) x.nastaveni.tydenniStrop = 40;
       return x;
     }
   };
@@ -8664,7 +8763,11 @@ window.Etalon = window.Etalon || {};
       varuj(varovani, 'neznama', 'Změnu "' + z.co + '" neumím, do čísla se nepromítla.');
     });
 
-    if (zakazekNavic && hodinTyden > db.nastaveni.tydenniStrop) {
+    // Strop nula znamená, že se přetažený týden nehlídá (návod, bod 5).
+    // Bez té podmínky by varování pálilo na každou zakázku navíc a psalo
+    // "proti stropu 0 h", což není informace, ale porucha.
+    if (zakazekNavic && db.nastaveni.tydenniStrop > 0 &&
+        hodinTyden > db.nastaveni.tydenniStrop) {
       varuj(varovani, 'kapacita', 'Vychází ' + hodiny(hodinTyden * 60) +
         ' hodiny týdně proti stropu ' + db.nastaveni.tydenniStrop +
         ' h. Do týdne se to nevejde, takže se posune buď termín, nebo víkend.');
@@ -17434,8 +17537,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // MODULY
   //
-  // Jeden zdroj pravdy pro nabídku i pro šuplík v nastavení. Obojí se ptá
-  // na totéž: co je zapnuté, kolik toho kde čeká a co drží lišta.
+  // Jeden zdroj pravdy pro nabídku i pro šuplík Lišta v nastavení. Obojí
+  // se ptá na totéž: co je zapnuté a co drží lišta. Přepínají se ale
+  // jedině v nabídce, podržením značky: v nastavení na to páčky nejsou,
+  // dvě místa na tutéž akci by se rozešla.
   // ============================================================
 
   function zapnuty(m) { return D.db.nastaveni.vypnute.indexOf(m.jm) < 0; }
@@ -17525,6 +17630,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return;
     }
     D.prepniModul(jm);
+    // Kdo modul poprvé doopravdy přepnul, ten gesto našel a nápověda
+    // na rozcestníku už svítit nemusí. Samotný vstup do úpravy nestačí:
+    // podržení se vyvolá i omylem (dlouhý dotyk při rolování mřížky)
+    // a jednorázová věta by zhasla navždy, aniž co stihla říct.
+    if (D.db.nastaveni.naselUpravy !== true) D.nastav('naselUpravy', true);
     Z.cvak('kov');
   }
 
@@ -17536,6 +17646,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   //
   // Podržení značky přepne do úpravy. Je to stav ruky, ne stav přístroje,
   // takže odchodem z nabídky končí a nikde se neukládá.
+  //
+  // Klávesnice pointer události negeneruje, takže podržení má klávesovou
+  // obdobu: držený Enter nebo mezerník na značce, stejných 420 ms. Krátký
+  // stisk se dohraje jako ťuknutí. Stejná konvence jako u medailonu, který
+  // má k podržení šipku nahoru.
+  //
+  // Čtečky obrazovky a spínačové ovládání posílají jediný syntetický klik
+  // bez délky, takže žádné podržení nesvedou. Pro ně je na rozcestníku
+  // vizuálně schované tlačítko Upravit nabídku: obyčejný klik, stejný cíl.
   // ============================================================
 
   var upravy = false;
@@ -17579,8 +17698,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Prázdno a nápověda sedí ve stejném řádku pod hlavičkou a nikdy
     // nesvítí obě: kdo vypnul všechno, potřebuje slyšet, jak si to vrátit,
     // ne jak se to vypíná.
+    // Nápověda gesta svítí na rozcestníku, ne až v úpravě, protože podržení
+    // značky se jinak objevit nedá: nápověda, která se ukáže až tomu, kdo
+    // gesto našel, by na objevitelnost nebyla lék, ale kruh. Jenže trvalý
+    // tutoriál je výplň, tak věta zhasne, jakmile člověk poprvé doopravdy
+    // přepne modul (naselUpravy, zapisuje prepniModul): samotný vstup do
+    // úpravy nestačí, ten se dá vyvolat i omylem a věta by zhasla dřív,
+    // než co řekla. V úpravě je to popis stavu, ten svítí vždycky.
     ukaz(el, 'prazdno', !zap.length);
-    ukaz(el, 'napoveda', edit && !!zap.length);
+    pis(el, 'napoveda', edit
+      ? 'Ťuknutí modul vypne a zapne.'
+      : 'Podržením značky zapneš a vypneš moduly.');
+    ukaz(el, 'napoveda', !!zap.length &&
+      (edit || D.db.nastaveni.naselUpravy !== true));
+    // Cesta do úpravy pro toho, kdo podržení nesvede: čtečky a spínače
+    // posílají jen prostý klik. Tlačítko je vizuálně schované a v úpravě
+    // zhasne, protože už není kam vést.
+    ukaz(el, 'uprava', !edit);
   }
 
   function konecUprav(el) {
@@ -17595,9 +17729,25 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var mrizka = p(el, 'mods');
       var casovac = null;
       var drzeno = false;
+      var klavesa = false;
       var x0 = 0, y0 = 0;
 
       function pust() { clearTimeout(casovac); }
+
+      function zacniUpravy(kam) {
+        upravy = true;
+        // naselUpravy se tu nezapisuje. Vstup do úpravy může být omyl
+        // (dlouhý dotyk při rolování) a nápověda gesta smí zhasnout až
+        // po prvním skutečném přepnutí modulu, viz prepniModul.
+        Z.cvak('mechanika');
+        kresliNabidku(el);
+        // Překreslení zahodilo značku, na které stál fokus. Klávesnici se
+        // musí vrátit na tutéž značku, teď už jako přepínač, jinak fokus
+        // spadne na tělo stránky a keyup nedoletí.
+        var m = kam ? modulPodle(kam) : null;
+        var novy = m && mrizka.querySelector('[data-jm="' + m.jm + '"]');
+        if (novy) novy.focus();
+      }
 
       if (mrizka) {
         mrizka.addEventListener('pointerdown', function (e) {
@@ -17610,11 +17760,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           if (!e.target.closest('.mod') || upravy) return;
           x0 = e.clientX;
           y0 = e.clientY;
+          // Podržení končí puštěním a to přijde ještě jako kliknutí,
+          // tak se před vstupem do úpravy zvedne příznak drzeno.
           casovac = setTimeout(function () {
             drzeno = true;
-            upravy = true;
-            Z.cvak('mechanika');
-            kresliNabidku(el);
+            zacniUpravy(null);
           }, DRZENI);
         });
 
@@ -17637,6 +17787,61 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
         // Podržení na dotykovém displeji jinak vyvolá systémovou nabídku.
         mrizka.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+        // Klávesová obdoba podržení. Enter i mezerník by značku nativně
+        // ťukly hned (Enter dokonce opakovaně, dokud se drží), takže se
+        // obojí zadrží a krátký stisk se dohraje až na keyup. Čerstvý
+        // stisk v úpravě se nezadržuje: značky jsou přepínače a nativní
+        // klik je přesně to, co mají dělat. Jeho auto-repeat ale ano,
+        // viz níž.
+        mrizka.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          // Držení trvá až do keyup, i když mezitím začala úprava. Enter
+          // klika na každý auto-repeat keydownu, takže repeat, který by
+          // prošel, by nativním klikem vypnul modul, na kterém se zrovna
+          // drží. Dokud tedy visí klavesa, zadržuje se všechno; nový
+          // stisk bez repeat při visícím příznaku znamená ztracený keyup,
+          // tak se příznak srovná a stisk se vezme jako čerstvý.
+          if (klavesa) {
+            e.preventDefault();
+            if (e.repeat) return;
+            klavesa = false;
+            pust();
+          }
+          // V úpravě projde jen první stisk, auto-repeat se zadržuje
+          // i tady: Enter klika na KAŽDÉ opakování keydownu, takže
+          // držený Enter by modul pod fokusem mnohokrát za sekundu
+          // zapínal a vypínal, pokaždé s překreslením mřížky, obnovou
+          // fokusu a kovovým cvaknutím.
+          if (upravy) {
+            if (e.repeat) e.preventDefault();
+            return;
+          }
+          var b = e.target.closest('.mod');
+          if (!b) return;
+          e.preventDefault();
+          if (e.repeat) return;
+          klavesa = true;
+          drzeno = false;
+          pust();
+          var kam = b.dataset.go;
+          casovac = setTimeout(function () {
+            drzeno = true;
+            zacniUpravy(kam);
+          }, DRZENI);
+        });
+
+        mrizka.addEventListener('keyup', function (e) {
+          if (!klavesa) return;
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          klavesa = false;
+          pust();
+          // Puštění po vstupu do úpravy není ťuknutí, jinak by se modul,
+          // na kterém se drželo, hned přepnul.
+          if (drzeno) { drzeno = false; return; }
+          var b = e.target.closest('.mod');
+          if (b) b.click();
+        });
       }
 
       // Úprava končí, jakmile prst sáhne jinam než na značku. Chová se to
@@ -17653,7 +17858,25 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       el.addEventListener('click', function (e) {
         var b = e.target.closest('[data-akce]');
         if (!b) return;
-        if (b.dataset.akce === 'prepni') { prepniModul(b.dataset.jm, b); return; }
+        if (b.dataset.akce === 'prepni') {
+          prepniModul(b.dataset.jm, b);
+          // Přepnutí překreslilo mřížku a přepínač pod fokusem zanikl.
+          // Fokus se musí vrátit na tutéž značku, jinak by se klávesnicí
+          // po každém jednom přepnutí tabulátorovalo znovu od začátku
+          // obrazovky. Stejný vzor jako v zacniUpravy.
+          var novy = mrizka && mrizka.querySelector('[data-jm="' + b.dataset.jm + '"]');
+          if (novy) novy.focus();
+          return;
+        }
+        if (b.dataset.akce === 'uprava') {
+          // Klik bez měřené délky, pro čtečky a spínačové ovládání.
+          zacniUpravy(null);
+          // Tlačítko se vstupem do úpravy schovalo, tak fokus přejde na
+          // první přepínač v mřížce, ať je odkud pokračovat.
+          var prvni = mrizka && mrizka.querySelector('.mod');
+          if (prvni) prvni.focus();
+          return;
+        }
         if (b.dataset.akce === 'hotovo') { Z.cvak('guma'); konecUprav(el); }
       });
     },
@@ -17727,12 +17950,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     Z.cvak('kov');
   }
 
-  // Meze hodnot. Nejsou to formality: sazba nula udělá z celého Cash nuly
-  // a strop nula by hlásil přetažení pořád.
+  // Meze hodnot. Nejsou to formality: sazba nula udělá z celého Cash nuly.
   //
   // Zůstatek a odběr smí být nula. U zůstatku to není hodnota, ale
   // nevyplněno, a tak se to i kreslí. Nula odběru je poctivá odpověď
   // pro toho, kdo si zatím nic nebere.
+  //
+  // Limit DPH a týdenní strop mají pole v šuplíku Sazby. Limit se mění
+  // se zákonem, jenže změna osiva se existujících instalací nedotkne
+  // a migrace neumí odlišit zastaralou hodnotu od vědomé volby. Opravit
+  // to tedy musí člověk, a právě proto má mít po ruce pole, ne chirurgii
+  // JSONu přes export v Data: návod (bod 5) káže limit jednou za rok
+  // zkontrolovat proti zákonu. Strop smí být nula a znamená, že se
+  // přetažený týden nehlídá, viz varování kapacity ve Scenarios.
   var POLE = {
     sazba: { min: 1, max: 1000000 },
     zustatek: { min: 0, max: 1000000000 },
@@ -17740,7 +17970,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pausalniDan: { min: 0, max: 200000 },
     rezerva: { min: 0, max: 90 },
     limitDPH: { min: 1, max: 100000000 },
-    tydenniStrop: { min: 1, max: 120 }
+    tydenniStrop: { min: 0, max: 120 }
   };
 
   function odmitni(el, pole) {
@@ -17847,17 +18077,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     D.nastav('danovyRezim', pausalni ? 'zalohy' : 'pausalni');
     Z.cvak('kov');
     projev();
-  }
-
-  function radkyModulu() {
-    return D.MODULY.map(function (m) {
-      var on = zapnuty(m);
-      return '<div class="row packa"><span class="k">' + esc(m.jm) + '</span>' +
-        '<button class="lever' + (on ? ' on' : '') + '" role="switch"' +
-        ' aria-checked="' + (on ? 'true' : 'false') + '"' +
-        ' data-akce="modul" data-jm="' + esc(m.jm) + '"' +
-        ' aria-label="Modul ' + esc(m.jm) + '"></button></div>';
-    }).join('');
   }
 
   // ============================================================
@@ -18074,9 +18293,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       (stavPacky('auto') ? 'podle systému' : (stavPacky('tma') ? 'tmavý' : 'světlý')));
     kresliLidi(el);
 
-    var zap = zapnuteModuly().length;
-    pis(el, 'modulyPopis', 'Moduly a lišta, ' + zap + ' z ' + D.MODULY.length + ' zapnutých');
-    slozeni(p(el, 'moduly'), radkyModulu());
+    // Lišta nese v popisku první slot zleva. Moduly se tu nepřepínají,
+    // to dělá jedině nabídka podržením značky, viz oddíl NABÍDKA.
+    var prvni = modulPodle(slotyPole()[0]);
+    pis(el, 'listaPopis', 'Lišta, první ' + (prvni ? prvni.jm : ''));
     slozeni(p(el, 'sloty'), radkySlotu());
 
     var pocet = D.db.zakazky.length;
@@ -18095,7 +18315,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'rezim') { prehodRezim(); return; }
         if (akce === 'auto') { skinPodleSystemu(); return; }
         if (akce === 'ja') { prepniJa(b.dataset.kdo, b); return; }
-        if (akce === 'modul') { prepniModul(b.dataset.jm, b); return; }
         if (akce === 'slot') obsadSlot(Number(b.dataset.i));
       });
 

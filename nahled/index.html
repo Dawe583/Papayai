@@ -2424,6 +2424,13 @@ body.plochy::after { display: none; }
      a zapínat. Vypnutý modul z nabídky zmizí, ale lišta si vždycky vezme
      čtyři, které zůstaly, takže se palec nemá kde ztratit. Vypíná se to
      tady, na místě, kde je modul vidět, ne v seznamu o dvě obrazovky dál.
+     Protože se podržení nedá objevit jinak, říká ho nahlas řádek nápovědy
+     už na rozcestníku, ne až v úpravě; zhasne ale po prvním úspěšném
+     vstupu do úpravy (naselUpravy), trvalý tutoriál by byl výplň. Na
+     klávesnici má podržení obdobu: držený Enter nebo mezerník na značce
+     (50-system.js, oddíl NABÍDKA). Čtečky a spínačové ovládání podržení
+     nesvedou vůbec, posílají jen prostý klik, a pro ně je tu vizuálně
+     schované tlačítko Upravit nabídku.
      Cesta z úpravy stojí v hlavičce vedle jejího názvu, ne pod mřížkou:
      šestnáct modulů dosahuje k liště a tlačítko pod nimi by se schovalo
      pod okraj. Vedle názvu je vidět vždycky.
@@ -2436,6 +2443,48 @@ body.plochy::after { display: none; }
   /* Nápověda a tlačítko úpravy se skrývají atributem. Kdyby jim někdo
      přidal vlastní display, přebil by systémové skrytí, tak je pojištěné. */
   .s-nabidka [hidden] { display: none !important; }
+
+  /* Rytmus mezer: první prvek pod stavovým řádkem dostává krok s3.
+     Na rozcestníku je hlavička schovaná a první stojí řádek nápovědy,
+     v úpravě je první hlavička (mt3) a nápověda drží s1 pod ní, proto
+     nemůže mít s3 natvrdo ve třídě. */
+  .s-nabidka [data-p="hlavicka"][hidden] + [data-p="napoveda"] { margin-top: var(--s3); }
+
+  /* Vstup do úpravy pro toho, kdo neumí podržet: čtečky obrazovky
+     a spínačové ovládání posílají jediný klik bez délky. Tlačítko je
+     schované očím, ale ne stromu přístupnosti, takže žádné display:none,
+     jen ořez na bod. V úpravě dostane hidden a zmizí docela. */
+  .s-nabidka .jenCtecka {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Zaostření ořez ruší, stejný vzor jako skip-link. Tlačítko je
+     v pořadí tabulátoru, a vidící ruce na klávesnici by jinak indikátor
+     zaostření beze stopy zmizel z displeje na bodu 1x1 (WCAG 2.4.7)
+     a Enter by ji bez varování přepnul do úpravy. Odkryté tlačítko si
+     obkreslí společný obrys z etalon.css. */
+  .s-nabidka .jenCtecka:focus-visible {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: var(--s1) 0 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    background: none;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
 
   /* Dva sloupce rytých značek. Vzduch mezi nimi dělá mřížku, ne linky.
      Tři sloupce se zkoušely a nejdou: nejširší popisek PROPOSALS měří
@@ -2559,13 +2608,15 @@ body.plochy::after { display: none; }
      stejné, jaké má knoflík páčky, ne jen tón. */
   .s-nabidka .mod.vyp { opacity: 0.6; }
 
-  /* Na krátkém displeji jde místo modulům, ne nápovědě. Šestnáct značek
-     s hlavičkou úpravy vyjde na 667 bodů přesně, řádek navíc už ne, takže
-     by se spodní řada schovala pod lištu. Nápověda je vlídnost, modul je
-     obsah, a když se musí ustoupit, ustupuje vlídnost. Mez je nad iPhonem
+  /* Na krátkém displeji jde místo modulům, ne nápovědě, ale jen v úpravě:
+     značky s hlavičkou úpravy vycházejí na 667 bodů přesně, řádek navíc už
+     ne, takže by se spodní řada schovala pod lištu. Na rozcestníku hlavička
+     nesvítí, řádek nápovědy sedí v jejím místě a vejde se, a hlavně je to
+     jediné místo, kde se dá podržení značky objevit: v úpravě už člověk
+     gesto našel, tam smí vlídnost ustoupit obsahu. Mez je nad iPhonem
      SE (667) a pod nejmenším současným displejem (812). */
   @media (max-height: 740px) {
-    .s-nabidka [data-p="napoveda"] { display: none; }
+    .s-nabidka [data-p="hlavicka"]:not([hidden]) ~ [data-p="napoveda"] { display: none; }
   }
 
   /* Cesta z úpravy. Je to popisek, ne předmět: úprava je stav nabídky,
@@ -2607,12 +2658,25 @@ body.plochy::after { display: none; }
       </div>
 
       <!-- Jeden řádek pod hlavičkou, dvě možné věty a nikdy obě naráz.
-           Nápověda patří k úpravě, prázdno k nabídce, ze které se všechno
-           vypnulo. Kdyby to byly dva bloky, obrazovka by se mezi režimy
-           poskočila o výšku toho druhého. -->
-      <div class="txt dim mt1" data-p="napoveda" hidden>Ťuknutí modul vypne a zapne.</div>
+           Na rozcestníku nápověda říká, že podržení vede do úpravy (jinak
+           by se to gesto nedalo objevit), a zhasne, jakmile člověk poprvé
+           doopravdy přepne modul (naselUpravy): trvalý tutoriál je výplň,
+           ale samotný vstup do úpravy může být i omyl. V úpravě
+           říká, že ťuknutí přepíná, a svítí vždycky, je to popis stavu.
+           Prázdno patří nabídce, ze které se všechno vypnulo. Kdyby to
+           byly dva bloky, obrazovka by se mezi režimy poskočila o výšku
+           toho druhého. Text dosazuje za běhu kresliNabidku, tenhle opis
+           je stav rozcestníku pro galerii, tedy čerstvé instalace. -->
+      <div class="txt dim mt1" data-p="napoveda">Podržením značky zapneš a vypneš moduly.</div>
 
       <div class="txt dim mt1" data-p="prazdno" hidden>Vypnuto je vše, ťuknutím vrátíš.</div>
+
+      <!-- Klik bez délky vede do úpravy taky. Kdo neumí podržet, tedy
+           čtečka nebo spínač, by se jinak k přepínání modulů nedostal
+           nikdy. Očím je tlačítko v klidu schované (.jenCtecka), při
+           zaostření z klávesnice se odkryje jako skip-link a v úpravě
+           zhasne atributem. -->
+      <button class="jenCtecka" data-p="uprava" data-akce="uprava">Upravit nabídku</button>
 
       <div class="mods mt3" data-p="mods">
 
@@ -7806,30 +7870,50 @@ VYSTAVENÉ FAKTURY
      Není tu tlačítko Uložit. Páčka drží polohu sama, tak se ukládá v okamžiku
      přehození a hned se to i projeví. Uložit by znamenalo, že přístroj má
      dvě pravdy, jednu na obrazovce a druhou uvnitř.
-     Na desce je jen to, na co sahám často. Peníze a odtok jsou nahoře, protože
-     bez nich se runway nespočítá a zůstatek se přepisuje ručně jednou za
-     čas. Do šuplíku patří to, co se nastaví jednou: přístroj, sazby, moduly
-     a obsazení lišty. Šest páček přístroje leželo dřív na desce a od Runway
-     se tam s penězi nevejdou obojí, a jsou to ony, na které sahám míň.
-     Ceník sedí v šuplíku sazeb, ne ve vlastním. Hodinovka a ceny "od" jsou
-     odpověď na jednu otázku, tedy co moje práce stojí, a druhá zásuvka by
-     přidala řádek na desku, která už je plná. Je to zároveň jediné místo,
-     kde appka ceník zná: bez něj Audit nepozná slevu proti vlastní ceně,
-     protože dvě různé ceny na dvou místech nejsou chyba dat, ale nález.
-     Zavřená zásuvka z desky nevystupuje, je to jen rytá linka s úchytem,
-     a nese na sobě to hlavní, co je uvnitř.
+     Na desce je jediný oddíl Peníze a odtok, tedy to, na čem stojí runway:
+     zůstatek, odběr a tvar daně (pravidlo 4 v 50-system.js). Podskupinu
+     daně uvádí rytý mikropopisek Daň: bez něj by hranici skupiny nesla
+     jen mezera s2, která je k nerozeznání od rytmu řádků uvnitř seznamu
+     (podrobně v komentáři u ní), a hierarchii má nést typografie.
      Daňový režim je páčka, ne dvě pole vedle sebe. Paušální daň je pevná
      částka měsíčně, zálohy jsou procento z příjmu, a dohromady nedávají
      smysl: vidět je vždycky jen to jedno.
+     Do šuplíku patří to, co se nastaví jednou: sazby s ceníkem, lidé,
+     přístroj a obsazení lišty, v pořadí podle toho, jak často se na ně
+     sahá.
+     Ceník sedí v šuplíku sazeb, ne ve vlastním. Hodinovka a ceny "od" jsou
+     odpověď na jednu otázku, tedy co moje práce stojí, a druhá zásuvka by
+     přidala řádek na desku. Je to zároveň jediné místo, kde appka ceník
+     zná: bez něj Audit nepozná slevu proti vlastní ceně, protože dvě různé
+     ceny na dvou místech nejsou chyba dat, ale nález.
+     Limit DPH a Týdenní strop mají pole v zásuvce Sazby. Limit se mění se
+     zákonem a migrace neumí odlišit zastaralou hodnotu od vědomé volby
+     (podrobně u POLE v 50-system.js), takže ho musí umět opravit člověk,
+     a to přímo tady, ne chirurgií JSONu přes export v Data; návod káže
+     limit jednou za rok zkontrolovat. Strop na nule znamená, že se
+     přetažený týden nehlídá. Bez pole zůstává jen hranice limitDPHihned
+     a ta se mění cestou přes export v Data. Zavřenou desku ta dvě pole
+     nestojí ani bod, ušetřit by šla jen výška otevřené zásuvky.
+     Moduly se tu nepřepínají. Zapínání a vypínání dělá jedině nabídka,
+     podržením značky (420 ms): jeden zdroj pravdy, jede to přes
+     prepniModul a pojistka, že poslední zapnutý modul se vypnout nedá,
+     žije tam, ne tady. Šuplík Lišta nese už jen čtyři sloty a větu, kde
+     se moduly zapínají, aby po vypnutém modulu zůstala v Settings stopa.
+     Zavřená zásuvka z desky nevystupuje, je to jen rytá linka s úchytem,
+     a popisek nese to hlavní, co je uvnitř: Sazby hodinovku, Lidé toho,
+     kdo u přístroje sedí, Přístroj skin a Lišta první modul zleva
+     (listaPopis). Proto uvnitř Lišty nestojí ještě nadpis o čtyřech
+     slotech, jen by opisoval uchop.
      Lidé jsou v šuplíku, ne na desce. Profil se přehodí jednou za čas, ne
      denně, a páčky jsou tu vzájemně výlučné: u přístroje sedí právě jeden
-     člověk, takže poslední zapnutá páčka se vypnout nedá. Pod nimi stojí,
-     že profil nic nesynchronizuje, protože jinak by ho někdo četl jako
-     sdílenou databázi.
+     člověk, takže poslední zapnutá páčka se vypnout nedá.
      Skin drží jediná páčka. Dokud se jí nesáhne, jde podle systému a stojí
      to v popisku vedle ní. Přehozením se poloha zamkne ručně a ťuknutím na
-     popisek se vrátí zpátky pod systém. Dvě páčky na jednu věc by znamenaly,
-     že se jedna z nich musí přebíjet, a to na panelu přístroje nedává smysl.
+     popisek se vrátí zpátky pod systém.
+     Statický opis v tomhle fragmentu je zástupný a build.py ho nehlídá:
+     proti D.MODULY kontroluje jen 02-nabidka.html. Zástupné řádky se proto
+     nesmí tvářit jako úplný seznam, skutečný obsah dodává za běhu
+     50-system.js.
      Dole jsou dvě cesty ven z nastavení, tedy k datům a do rejstříku. -->
 <style>
   /* Skrytý řádek. Seznam si vynucuje flex, a ten by přebil skrytí
@@ -7896,6 +7980,11 @@ VYSTAVENÉ FAKTURY
     overflow: hidden;
     transition: max-height 0.42s var(--ease);
   }
+  /* Strop vysunutého obsahu. Overflow hidden ořezává tiše: co se do 900
+     bodů nevejde, prostě není vidět a nikdo se to nedozví. Dnes se všechny
+     otevřené šuplíky vejdou s rezervou, ale při každém růstu obsahu se to
+     musí přeměřit: Lidé porostou s položkami 4 a 5 backlogu a výběr slotů
+     roste s každým modulem přidaným do D.MODULY. */
   .s-nastaveni .drawer.ven .obsah { max-height: 900px; }
 </style>
 
@@ -7929,6 +8018,13 @@ VYSTAVENÉ FAKTURY
       </div>
       <div class="txt mt1" data-p="zustatekPod">Zapsáno dnes. Appka do banky nevidí.</div>
 
+      <!-- Hranici podskupiny drží rytý mikropopisek, ne mezera. Samotný
+           krok s2 nad seznamem to neumí: rytmus řádků uvnitř seznamu
+           (7+7 bodů odsazení a vlasová linka) dělá vizuálně ~15 bodů,
+           takže by hranice byla k nerozeznání od mezery mezi řádky,
+           a stupnice definuje s2 jako krok mezi řádky JEDNÉ skupiny.
+           Hierarchii nese typografie (docs/03-design.md), proto se nadpis
+           při přestavbě neměl mazat a je zpátky. -->
       <span class="lbl mt2">Daň</span>
       <div class="list tight">
         <div class="row packa">
@@ -7952,77 +8048,6 @@ VYSTAVENÉ FAKTURY
         z toho daň 9 984.</div>
 
       <div class="drawer mt2">
-        <button class="uchop">
-          <span class="lbl" data-p="pristrojPopis">Přístroj, skin podle systému</span>
-          <i class="rukojet"></i>
-        </button>
-        <div class="obsah">
-          <div class="list tight">
-            <div class="row packa">
-              <span class="k">Tmavý skin</span>
-              <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">podle systému</span>
-              <button class="lever" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="tma" aria-label="Tmavý skin"></button>
-            </div>
-            <div class="row packa">
-              <span class="k">Pohyblivé světlo</span>
-              <button class="lever on" role="switch" aria-checked="true"
-                      data-akce="packa" data-klic="svetlo" aria-label="Pohyblivé světlo"></button>
-            </div>
-            <div class="row packa">
-              <span class="k">Zvuky ovládání</span>
-              <button class="lever" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="zvuk" aria-label="Zvuky ovládání"></button>
-            </div>
-            <div class="row packa">
-              <span class="k">Plochý režim</span>
-              <button class="lever" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="plochy" aria-label="Plochý režim"></button>
-            </div>
-            <div class="row packa">
-              <span class="k">Zámek při otevření</span>
-              <button class="lever on" role="switch" aria-checked="true"
-                      data-akce="packa" data-klic="zamek" aria-label="Zámek při otevření"></button>
-            </div>
-            <div class="row packa">
-              <span class="k">Mikrofon a přepis</span>
-              <button class="lever" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="mikrofon" aria-label="Mikrofon a přepis"></button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="drawer">
-        <button class="uchop">
-          <span class="lbl" data-p="lidePopis">Lidé, u přístroje David</span>
-          <i class="rukojet"></i>
-        </button>
-        <div class="obsah">
-          <div class="list tight" data-p="lide">
-            <div class="row packa">
-              <span class="k">Max</span>
-              <button class="lever" role="switch" aria-checked="false"
-                      data-akce="ja" data-kdo="max" aria-label="U přístroje Max"></button>
-            </div>
-            <div class="row packa">
-              <span class="k">David</span>
-              <button class="lever on" role="switch" aria-checked="true"
-                      data-akce="ja" data-kdo="david" aria-label="U přístroje David"></button>
-            </div>
-            <div class="row packa">
-              <span class="k">Oliver</span>
-              <button class="lever" role="switch" aria-checked="false"
-                      data-akce="ja" data-kdo="oliver" aria-label="U přístroje Oliver"></button>
-            </div>
-          </div>
-          <div class="txt dim mt1">Profil říká, čí je která práce. Data zůstávají
-            v tomhle přístroji: nic se nikam neodesílá a jiný notebook uvidí
-            vlastní databázi.</div>
-        </div>
-      </div>
-
-      <div class="drawer">
         <button class="uchop">
           <span class="lbl" data-p="sazbyPopis">Sazby, 1 200 Kč za hodinu</span>
           <i class="rukojet"></i>
@@ -8086,23 +8111,81 @@ VYSTAVENÉ FAKTURY
 
       <div class="drawer">
         <button class="uchop">
-          <span class="lbl" data-p="modulyPopis">Moduly a lišta, 10 zapnutých</span>
+          <span class="lbl" data-p="lidePopis">Lidé, u přístroje David</span>
           <i class="rukojet"></i>
         </button>
         <div class="obsah">
-          <div class="list tight" data-p="moduly">
+          <div class="list tight" data-p="lide">
             <div class="row packa">
-              <span class="k">Jobs</span>
-              <button class="lever on" role="switch" aria-checked="true"
-                      data-akce="modul" data-jm="Jobs" aria-label="Modul Jobs"></button>
+              <span class="k">Max</span>
+              <button class="lever" role="switch" aria-checked="false"
+                      data-akce="ja" data-kdo="max" aria-label="U přístroje Max"></button>
             </div>
             <div class="row packa">
-              <span class="k">Runway</span>
+              <span class="k">David</span>
               <button class="lever on" role="switch" aria-checked="true"
-                      data-akce="modul" data-jm="Runway" aria-label="Modul Runway"></button>
+                      data-akce="ja" data-kdo="david" aria-label="U přístroje David"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Oliver</span>
+              <button class="lever" role="switch" aria-checked="false"
+                      data-akce="ja" data-kdo="oliver" aria-label="U přístroje Oliver"></button>
             </div>
           </div>
-          <span class="lbl mt2">Čtyři sloty v liště</span>
+          <div class="txt dim mt1">Profil říká, čí je která práce. Data zůstávají
+            v tomhle přístroji: nic se nikam neodesílá a jiný notebook uvidí
+            vlastní databázi.</div>
+        </div>
+      </div>
+
+      <div class="drawer">
+        <button class="uchop">
+          <span class="lbl" data-p="pristrojPopis">Přístroj, skin podle systému</span>
+          <i class="rukojet"></i>
+        </button>
+        <div class="obsah">
+          <div class="list tight">
+            <div class="row packa">
+              <span class="k">Tmavý skin</span>
+              <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">podle systému</span>
+              <button class="lever" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="tma" aria-label="Tmavý skin"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Pohyblivé světlo</span>
+              <button class="lever on" role="switch" aria-checked="true"
+                      data-akce="packa" data-klic="svetlo" aria-label="Pohyblivé světlo"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Zvuky ovládání</span>
+              <button class="lever" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="zvuk" aria-label="Zvuky ovládání"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Plochý režim</span>
+              <button class="lever" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="plochy" aria-label="Plochý režim"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Zámek při otevření</span>
+              <button class="lever on" role="switch" aria-checked="true"
+                      data-akce="packa" data-klic="zamek" aria-label="Zámek při otevření"></button>
+            </div>
+            <div class="row packa">
+              <span class="k">Mikrofon a přepis</span>
+              <button class="lever" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="mikrofon" aria-label="Mikrofon a přepis"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer">
+        <button class="uchop">
+          <span class="lbl" data-p="listaPopis">Lišta, první Jobs</span>
+          <i class="rukojet"></i>
+        </button>
+        <div class="obsah">
           <div class="list tight" data-p="sloty">
             <div class="row" data-akce="slot" data-i="0">
               <span class="k">První zleva</span>
@@ -8121,6 +8204,11 @@ VYSTAVENÉ FAKTURY
               <span class="v">Capture</span>
             </div>
           </div>
+          <!-- Jediná stopa v Settings, kde se moduly zapínají. Výběr slotu
+               nabízí jen zapnuté moduly, takže kdo tu hledá vypnutý, musí
+               odsud vědět kam. -->
+          <div class="txt dim mt1">Do slotu jde jen zapnutý modul. Moduly se
+            zapínají a vypínají v nabídce, podržením značky.</div>
         </div>
       </div>
 
