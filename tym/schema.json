@@ -81,7 +81,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 99999,
-            "description": "Kolik commitů za okno, ze všech větví. Je to součet přes tydny a přes repa, takže se to ze souboru dá i přepočítat. Strop je tentýž jako TYM_CISLO ve čtenáři."
+            "description": "Kolik commitů za okno, ze všech větví. Je to součet přes tydny a přes repa, takže se to ze souboru dá i přepočítat. Strop je tentýž jako TYM_POCET ve čtenáři."
           },
           "dnuPrace": {
             "type": "integer",

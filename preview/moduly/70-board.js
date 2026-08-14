@@ -337,9 +337,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Linka tady není přetažená přes celou plochu jako nad tabulkou:
     // na desce leží tenhle oddíl v úzkém sloupci a přetažení by ho
     // useklo o kus dřív, než končí poslední sloupec tabulky.
+    //
+    // Pruh je zároveň vstup na celou obrazovku GitHub: tady je jen
+    // jméno, větev a počet, celý přístroj (týdny, repozitáře, fronty)
+    // je jedno ťuknutí odsud, viz 72-github.js.
     return '<div class="rule mt4"></div>' +
       '<span class="lbl mt3">Společné, z GitHubu' + esc(kdy) + '</span>' +
-      '<div class="list tight mt2">' + radky + '</div>' +
+      '<div class="list tight mt2" data-go="github">' + radky + '</div>' +
       '<span class="lbl mt2">Tahle část je pro celý tým stejná, ' +
       'na rozdíl od tabulky nad ní</span>';
   }

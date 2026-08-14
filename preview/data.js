@@ -774,6 +774,12 @@ window.Etalon = window.Etalon || {};
       ico: '<path d="M3.5 6.5h17v13h-17z"/><path d="M3.5 10.5h17"/><path d="M9.5 10.5v9"/><path d="M15 10.5v9"/>' },
     { jm: 'Report', kam: 'report',
       ico: '<path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/>' },
+    // GitHub je měřicí přístroj nad souborem tym.json ze sběru
+    // v Actions, viz tym/README.md a 72-github.js. Stojí u Boardu
+    // a Reportu, protože je to táž práce týmu, jen viděná z commitů.
+    // Značka je commit z 30-report.html: tečka na svislé dráze.
+    { jm: 'GitHub', kam: 'github',
+      ico: '<circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5"/>' },
     // Search a Data se do téhle chvíle daly otevřít jen gestem nebo
     // z Nastavení. Gesto se dá zapomenout, položka v nabídce ne.
     { jm: 'Search', kam: 'hledani',

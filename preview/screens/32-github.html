@@ -1,0 +1,507 @@
+<!-- GitHub, tedy co sběr v Actions posbírá, položka 4 z docs/16-backlog.md.
+     Datový tvar je závazně v tym/README.md a tym/schema.json, čtečka
+     v app.js (oddíl ČINNOST Z GITHUBU), obsah sem píše 72-github.js.
+
+     Obrazovka je měřicí přístroj nad cizím souborem, ne tabulka. Celá je
+     rytina, jediné vystouplé nic: sloupce jsou podle doktríny rytina,
+     takže se do rozpočtu 18 % nepočítají.
+
+     Anatomie shora dolů: hlava s oknem souboru (období stojí napsané u
+     čísel, ne v tooltipu, pravidlo 5 z tym/README.md), hero s commity za
+     okno odometrem, čtyři tichá čísla z repa[] s rytou větou o původu,
+     týdenní sloupce za tým, přepínač Commity/Řádky, matice pruhů po
+     lidech nad společnou stupnicí, řádky po repozitářích se třemi
+     významy nuly, dvě fronty za ťuknutím a pata s původem dat.
+
+     Hero je vždy a jedině součet kořenových tydny[].commitu, tedy lidé
+     v souboru, nikdy repa[]: sloupce pod ním jsou z týchž týdnů a
+     přístroj si nesmí protiřečit. Řada tichých čísel je naopak z repa[]
+     a rytá věta hned pod ní říká, že jsou to čísla za celé repozitáře,
+     i za účty, které se do souboru nevešly.
+
+     Tři významy nuly (repa[].stav) nesou materiály: ok je poctivé
+     prázdno s čísly, bezStatistiky nechá commity a místo řádků řekne
+     větu (nuly řádků se NIKDY nevypíšou jako čísla), chybi je čárkovaný
+     rytý rám bez pulzu a místo všech čísel věta. Nedosažitelný
+     repozitář nesmí vypadat jako repozitář, kde se nic neděje.
+
+     Commity a řádky se nikdy nekreslí do jednoho grafu, mají různou
+     stupnici. Přepínač je proto přehodí celé: v poloze Řádky je sloupec
+     dvoudílný, dole plný díl přidáno, nad ním šrafovaný díl ubráno
+     (materiály z 23-vyhled.html), a pod grafem vždy stojí rytá věta o
+     výchozí větvi (pravidlo 1 z tym/README.md).
+
+     Prázdný stav je hlavní stav: bez souboru se kreslí značka modulu a
+     věta, žádné nuly a žádná tabulka.
+
+     Ukázka je návrhová pravda pro galerii, schválně malá: tři lidé,
+     tři repozitáře ve třech stavech, pět týdnů. V appce ji přepíše
+     modul. -->
+<style>
+  .s-github [hidden] { display: none !important; }
+
+  /* Přepínač Commity/Řádky. Rytina do desky, ne tlačítka, opsané
+     z 30-report.html: aktivní volba má plnou tuš a tečku pod sebou,
+     stejné znamení jako zapnutý slot v liště. */
+  .s-github .prep {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .s-github .prep span {
+    position: relative;
+    box-sizing: border-box;
+    /* Cíl dotyku minimálně 44 bodů (03-design.md, Přístupnost bod 9),
+       i když je popisek vizuálně menší. Rytina nemá viditelný okraj,
+       takže roste jen plocha pro prst, ne kresba. */
+    min-width: 44px;
+    min-height: 44px;
+    padding: 13px 2px 15px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+  .s-github .prep span.on { color: var(--ink); }
+  /* Zamčená poloha Řádky: když řádky teprve počítá každý repozitář,
+     graf by v ní kreslil jen nulové sloupce, tak se volba ztlumí a
+     neláká do slepé polohy. Zámek drží modul přes aria-disabled. */
+  .s-github .prep span[aria-disabled="true"] {
+    color: var(--ink-3);
+    opacity: 0.45;
+    cursor: default;
+  }
+  .s-github .prep span.on::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    /* Tečka drží těsně pod svým popiskem i ve vyšším cíli dotyku. */
+    bottom: 11px;
+    width: 3px;
+    height: 3px;
+    margin-left: -1.5px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  /* Okno souboru je dlouhý popisek a bez mezery by se slil se jménem
+     obrazovky. */
+  .s-github .head-line { gap: 14px; }
+
+  /* Čtyři tichá čísla v šířce panelu. Menší tisk než výchozí .stats,
+     jako na Runway, a popisky v drobném písmu sloupcových popisků:
+     čtyři čísla vedle sebe by se jinak nevešla a čtvrté by vyteklo
+     z desky ven. Popisek se smí zalomit, číslo ne. */
+  .s-github .stats { gap: 8px; }
+  .s-github .stats.divided .stat + .stat { padding-left: 10px; }
+  .s-github .stats .stat .n { font-size: 17px; white-space: nowrap; }
+  .s-github .stats .stat .lbl { font-size: 8.5px; letter-spacing: 0.1em; }
+
+  /* Hlavní graf. Sloupce jsou komponenta .bars z etalon.css, materiály
+     z 23-vyhled.html. Plocha pro sloupce je 68 minus popisek 12 minus
+     jeho odsazení 8, tedy 48, a stejné číslo má modul v konstantě
+     VYSKA. Když se změní jedno, musí se druhé taky. */
+  .s-github .graf { position: relative; }
+  .s-github .graf .bars { height: 68px; gap: 4px; }
+  .s-github .bars .bar { gap: 0; }
+  .s-github .graf .bars .bar span { height: 12px; margin-top: 8px; white-space: nowrap; }
+
+  /* Plný díl nese commity, v poloze Řádky přidané řádky. Šrafovaný
+     obrys nad ním jsou ubrané řádky: stejná veličina, opačný směr,
+     rozdíl nese materiál a ne barva. */
+  .s-github .bars .bar i.pl { border-radius: 0; }
+  .s-github .bars .bar.plny i.pl { border-radius: 3px 3px 0 0; }
+  .s-github .bars .bar i.ub {
+    border-radius: 3px 3px 0 0;
+    background: repeating-linear-gradient(135deg, var(--ink-3) 0 1px, transparent 1px 4px);
+    box-shadow: inset 0 0 0 1px var(--ink-3);
+  }
+
+  /* Základna je rytá čára, sedí nad popisky, tedy na ZAKLAD = 20
+     bodech (popisek 12 plus odsazení 8), stejně jako na Runway. */
+  .s-github .graf .zaklad {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 20px;
+    height: 0;
+    border-bottom: 1px solid var(--rule-d);
+    box-shadow: 0 1px 0 var(--rule-l);
+  }
+
+  /* Nízké pruhy po lidech: 32 bodů čistých sloupců bez popisků, modul
+     drží totéž ve VYSKA_LIDE. Když se změní jedno, musí se druhé taky.
+     Týdny všech lidí jsou tytéž a ve stejném pořadí jako kořenové
+     (tym/README.md), takže pruhy stojí ve svislém zákrytu a čtou se
+     jako matice bez párování. Popisky týdnů jen jednou, v řadě .osy
+     pod posledním pruhem. */
+  .s-github .nizke { height: 32px; gap: 4px; margin-top: 8px; }
+  .s-github .osy { display: flex; gap: 4px; margin-top: 4px; }
+  .s-github .osy span {
+    flex: 1;
+    text-align: center;
+    font-size: 8.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  /* Řádek člověka. Užší než obecná položka: nad sebou má hlavní graf
+     a pod sebou pruh, deska nese matici, ne seznam. Dělí je vlasová
+     linka, nikdy karta. */
+  .s-github .clovek { padding: 8px 0 4px; }
+  .s-github .clovek + .clovek { border-top: 1px solid var(--rule-d); box-shadow: inset 0 1px 0 var(--rule-l); }
+  .s-github .clovek .radek { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+  .s-github .clovek .radek .txt { line-height: 1.3; }
+  .s-github .clovek .sub {
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--ink-3);
+    overflow-wrap: anywhere;
+  }
+
+  /* Položky repozitářů, těsnější než obecná .item. */
+  .s-github .item { padding-top: 9px; padding-bottom: 9px; }
+  /* Rozbalovací řádky front se ťukají, takže jsou to cíle dotyku
+     a drží minimálně 44 bodů (03-design.md, Přístupnost bod 9). */
+  .s-github .item[data-akce="fronta"] {
+    box-sizing: border-box;
+    min-height: 44px;
+    align-items: center;
+  }
+  /* Známku "dá se ťuknout" musí nést kresba sama, na dotykovém
+     displeji hover není: drobný rytý trojúhelníček polohy za
+     souhrnem, v duchu tečky u přepínače. Otevřený řádek ho obrací,
+     zavřený ukazuje dolů k výpisu. */
+  .s-github .item[data-akce="fronta"]::after {
+    content: "▾";
+    flex: none;
+    margin-left: -6px;
+    font-size: 11px;
+    line-height: 1;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+  .s-github .item[data-akce="fronta"][aria-expanded="true"]::after { content: "▴"; }
+  .s-github .item > div { min-width: 0; }
+  .s-github .item .txt { line-height: 1.3; overflow-wrap: anywhere; }
+  .s-github .item .sub { margin-top: 2px; line-height: 1.35; overflow-wrap: anywhere; }
+
+  /* Repozitář, na který se nedosáhlo: čárkovaný rytý rám, materiál
+     .dira z 23-vyhled.html, ale bez pulzu, není to poplach, je to
+     chybějící údaj. Nedosažitelný repozitář nesmí vypadat jako
+     repozitář, kde se nic neděje. */
+  .s-github .item.dira {
+    border: 1px dashed var(--ink-2);
+    border-radius: 6px;
+    padding: 9px 12px;
+    margin-top: 8px;
+    box-shadow: none;
+  }
+
+  /* Rozbalené fronty. Odkaz na PR je jediná cesta ven a nese jen to,
+     co prošlo myčkou zvenkuOdkaz, tedy https na GitHub. Podtržení je
+     vidět pořád, ne až na :hover: na dotykovém displeji žádný hover
+     není a informaci "dá se ťuknout a vede na GitHub" musí nést
+     kresba sama, ne hloubka ani vzhled okolí. */
+  .s-github .rozbal .item { padding-top: 7px; padding-bottom: 7px; }
+  .s-github .rozbal a.txt {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--ink-3);
+    text-underline-offset: 2px;
+  }
+  .s-github .rozbal a.txt:hover { text-decoration-color: var(--ink); }
+
+  /* Rytá věta. Je to věta, ne štítek, tak nemá verzálky ani
+     prostrkání, jen rytinu do desky. */
+  .s-github .pod {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+
+  /* Konec plochy si drží vzduch nad lištou sám. */
+  .s-github .telo { margin-bottom: 26px; }
+  .s-github .prazdno { margin-bottom: 26px; }
+</style>
+<div class="phone">
+  <div class="screen s-github">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <!-- Okno souboru stojí napsané u čísel, ne v tooltipu: období
+           souboru není období reportu, pravidlo 5 z tym/README.md. -->
+      <div class="head-line mt3">
+        <span class="lbl">GitHub</span>
+        <!-- Tvrdé mezery uvnitř údajů: popisek se smí lámat mezi
+             údaji, ne uprostřed data. -->
+        <span class="lbl" data-p="okno">od&nbsp;12.&nbsp;7., 34&nbsp;dní, snímek&nbsp;14.&nbsp;8.</span>
+      </div>
+
+      <div class="telo" data-p="telo">
+
+        <!-- Hero: commity za okno za tým, jedině součet kořenových
+             tydny[].commitu, nikdy repa[]. Sloupce níž jsou z týchž
+             týdnů a přístroj si nesmí protiřečit. -->
+        <!-- Odometr z pohyb.js rozkládá číslo na kotouče číslic, které
+             by odečítač obrazovky přečetl po jednom. Role img s aria
+             popiskem řekne hodnotu funkčně (doktrína, Přístupnost bod
+             8), popisek drží modul u čísla. Jednotka je v popisku,
+             takže se odečítači podruhé nečte. -->
+        <div class="hstack mt2">
+          <div class="hero" data-p="hero" role="img" aria-label="105 commitů">105</div>
+          <span class="lbl" data-p="heroJednotka" aria-hidden="true">commitů</span>
+        </div>
+
+        <!-- Čtyři tichá čísla z repa[]. Otevřené PR jsou stav, ne
+             období, popisek to říká. Málo čísel na desce, ostatní
+             za ťuknutím ve frontách dole. -->
+        <div class="stats divided mt2">
+          <div class="stat">
+            <div class="n" data-p="stSloucene">3</div>
+            <span class="lbl">Sloučené PR</span>
+          </div>
+          <div class="stat">
+            <div class="n" data-p="stOtevrene">2</div>
+            <span class="lbl">Otevřené teď</span>
+          </div>
+          <div class="stat">
+            <div class="n" data-p="stRevize">6</div>
+            <span class="lbl">Revize</span>
+          </div>
+          <div class="stat">
+            <div class="n" data-p="stIssues">1</div>
+            <span class="lbl">Issues zavřené</span>
+          </div>
+        </div>
+        <div class="pod mt1">Čísla za celé repozitáře, i za účty, které se do souboru nevešly.</div>
+
+        <div data-p="pristroj">
+          <!-- Hlavní přístroj: týdenní sloupce za tým z kořenových
+               tydny[]. Poslední týden plná tuš jako dnešek v Týdnu.
+               Nula kreslí 0 bodů, minimum 2 body má jen nenulová
+               hodnota. -->
+          <div class="graf mt3">
+            <div class="bars" data-p="sloupce" role="img"
+                 aria-label="Pět týdnů okna, commity týmu po týdnech, poslední týden plnou tuší">
+              <div class="bar plny" title="týden od 12. 7., 12 commitů, 800 přidaných, 200 ubraných, 1 člověk">
+                <i class="ub"></i><i class="pl" style="height:19px"></i><span>12. 7.</span>
+              </div>
+              <div class="bar plny" title="týden od 19. 7., 30 commitů, 2 400 přidaných, 700 ubraných, 2 lidé">
+                <i class="ub"></i><i class="pl" style="height:48px"></i><span>19. 7.</span>
+              </div>
+              <div class="bar plny" title="týden od 26. 7., 8 commitů, 300 přidaných, 100 ubraných, 1 člověk">
+                <i class="ub"></i><i class="pl" style="height:13px"></i><span>26. 7.</span>
+              </div>
+              <div class="bar plny" title="týden od 2. 8., 27 commitů, 1 200 přidaných, 340 ubraných, 2 lidé">
+                <i class="ub"></i><i class="pl" style="height:43px"></i><span>2. 8.</span>
+              </div>
+              <div class="bar plny hi" title="týden od 9. 8., 28 commitů, 900 přidaných, 260 ubraných, 2 lidé">
+                <i class="ub"></i><i class="pl" style="height:45px"></i><span>9. 8.</span>
+              </div>
+            </div>
+            <i class="zaklad"></i>
+          </div>
+
+          <!-- Přepínač náboje sloupců, tady i v pruzích po lidech.
+               Commity a řádky mají různou stupnici a nikdy se nekreslí
+               do jednoho grafu. -->
+          <div class="prep mt1" data-rada="rezim">
+            <span data-akce="rezim" data-id="commity" role="button" tabindex="0"
+                  aria-pressed="true" class="on">Commity</span>
+            <span data-akce="rezim" data-id="radky" role="button" tabindex="0"
+                  aria-pressed="false">Řádky</span>
+          </div>
+
+          <!-- Obě věty jen v poloze Řádky. První je pravidlo 1
+               z tym/README.md, druhá jmenuje repozitáře, kde GitHub
+               řádky teprve počítá: nuly, které nic neříkají, se nesmí
+               kreslit jako poctivé prázdno. -->
+          <div class="pod" data-p="vetaRadky" hidden>Řádky jen z výchozí větve; práce na neslité větvi má commity a nulu řádků.</div>
+          <div class="pod mt1" data-p="vetaPocita" hidden>Řádky z acme/api GitHub teprve počítá, commity platí; příští běh to obvykle spraví.</div>
+        </div>
+
+        <!-- Po lidech: matice pruhů nad SPOLEČNOU stupnicí (jedno nej
+             za celou sekci, jinak pruhy lžou o poměru práce). Řádek je
+             účet ze souboru, spárovaný přes gh v nastaveni.lide, jinak
+             holé jméno. Nulové položky se do subu nepíšou; revize se
+             píšou i u člověka s nulou commitů, kdo čte cizí kód, je
+             vidět tady. -->
+        <div data-p="sekceLide">
+          <span class="lbl mt3">Po lidech</span>
+          <div class="mt1" data-p="lide">
+            <div class="clovek">
+              <div class="radek">
+                <span class="txt">David</span>
+                <span class="side txt tab">57</span>
+              </div>
+              <div class="sub">naposledy 14. 8., větev main v acme/web, 2 PR sloučené, 2 revize, 1 issue zavřené, 9 dní práce</div>
+              <div class="bars nizke" aria-hidden="true">
+                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:12px"></i></div>
+                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:32px"></i></div>
+                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:4px"></i></div>
+                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:17px"></i></div>
+                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:17px"></i></div>
+              </div>
+            </div>
+            <div class="clovek">
+              <div class="radek">
+                <span class="txt">Max</span>
+                <span class="side txt tab">48</span>
+              </div>
+              <div class="sub">naposledy 13. 8., větev api-limity v acme/api, 1 PR sloučený, 6 dní práce</div>
+              <div class="bars nizke" aria-hidden="true">
+                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:6px"></i></div>
+                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:12px"></i></div>
+                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:7px"></i></div>
+                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:22px"></i></div>
+                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:23px"></i></div>
+              </div>
+            </div>
+            <div class="clovek">
+              <div class="radek">
+                <span class="txt">mkralova</span>
+                <span class="side txt tab">0</span>
+              </div>
+              <div class="sub">4 revize</div>
+              <div class="bars nizke" aria-hidden="true">
+                <div class="bar plny"><i class="ub"></i><i class="pl"></i></div>
+                <div class="bar plny"><i class="ub"></i><i class="pl"></i></div>
+                <div class="bar plny"><i class="ub"></i><i class="pl"></i></div>
+                <div class="bar plny"><i class="ub"></i><i class="pl"></i></div>
+                <div class="bar plny"><i class="ub"></i><i class="pl"></i></div>
+              </div>
+            </div>
+            <div class="osy" aria-hidden="true">
+              <span>12. 7.</span><span>19. 7.</span><span>26. 7.</span><span>2. 8.</span><span>9. 8.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Po repozitářích: čísla za celý repozitář, tři významy nuly
+             po materiálech. Řádky u repozitáře jsou jen z výchozí
+             větve, stejně jako u člověka. -->
+        <div data-p="sekceRepa">
+          <span class="lbl mt3">Po repozitářích</span>
+          <div class="list" data-p="repa">
+            <div class="item">
+              <div>
+                <span class="txt">acme/web</span>
+                <div class="sub">3 100 přidaných, 940 ubraných, 2 lidé, naposledy 14. 8.</div>
+              </div>
+              <span class="side txt tab">62 commitů</span>
+            </div>
+            <div class="item">
+              <div>
+                <span class="txt">acme/api</span>
+                <div class="sub">2 lidé, naposledy 13. 8.</div>
+                <div class="sub">řádky GitHub teprve počítá, commity platí; příští běh to obvykle spraví</div>
+              </div>
+              <span class="side txt tab">43 commitů</span>
+            </div>
+            <div class="item dira">
+              <div>
+                <span class="txt">acme/mobil</span>
+                <div class="sub">nedosáhlo se, čísla nejsou</div>
+              </div>
+            </div>
+          </div>
+          <div class="pod mt1">Čísla za celý repozitář, i za účty, které se do souboru nevešly.</div>
+        </div>
+
+        <!-- Fronty za ťuknutím. V rozbalení jde hotová práce první:
+             sloučené PR od nejčerstvějšího, pak otevřené od
+             nejstaršího. Nadpisy jsou skládané z čísla, PR #412,
+             nikdy opsaný cizí text. -->
+        <div class="list mt2">
+          <div class="item" data-akce="fronta" data-id="pr" role="button" tabindex="0" aria-expanded="false">
+            <div><span class="txt">Pull requesty</span></div>
+            <span class="side txt tab" data-p="prSouhrn">3 sloučené, 2 otevřené</span>
+          </div>
+        </div>
+        <div class="rozbal" data-p="prVypis" hidden>
+          <div class="item">
+            <div>
+              <a class="txt" href="https://github.com/acme/web/pull/412" target="_blank" rel="noreferrer noopener">PR #412, acme/web</a>
+              <div class="sub">David, sloučený 11. 8., revizí: 2</div>
+              <div class="sub">1 240 přidaných, 180 ubraných z PR včetně větve</div>
+            </div>
+          </div>
+          <div class="item">
+            <div>
+              <a class="txt" href="https://github.com/acme/api/pull/398" target="_blank" rel="noreferrer noopener">PR #398, acme/api</a>
+              <div class="sub">Max, sloučený 6. 8., sloučil si sám</div>
+              <div class="sub">420 přidaných, 60 ubraných z PR včetně větve</div>
+            </div>
+          </div>
+          <div class="item">
+            <div>
+              <a class="txt" href="https://github.com/acme/web/pull/391" target="_blank" rel="noreferrer noopener">PR #391, acme/web</a>
+              <div class="sub">David, sloučený 28. 7., revizí: 1</div>
+              <div class="sub">2 020 přidaných, 310 ubraných z PR včetně větve</div>
+            </div>
+          </div>
+          <div class="item">
+            <div>
+              <a class="txt" href="https://github.com/acme/web/pull/405" target="_blank" rel="noreferrer noopener">PR #405, acme/web</a>
+              <div class="sub">Max, čeká na revizi: David, 8 dní</div>
+              <div class="sub">300 přidaných, 40 ubraných z PR včetně větve</div>
+            </div>
+          </div>
+          <div class="item">
+            <div>
+              <a class="txt" href="https://github.com/acme/api/pull/416" target="_blank" rel="noreferrer noopener">PR #416, acme/api</a>
+              <div class="sub">David, čeká na revizi: mkralova, 2 dny</div>
+              <div class="sub">160 přidaných, 20 ubraných z PR včetně větve</div>
+            </div>
+          </div>
+        </div>
+        <div class="list">
+          <div class="item" data-akce="fronta" data-id="issues" role="button" tabindex="0" aria-expanded="false">
+            <div><span class="txt">Issues</span></div>
+            <span class="side txt tab" data-p="issuesSouhrn">žádné otevřené</span>
+          </div>
+        </div>
+        <div class="rozbal" data-p="issuesVypis" hidden>
+          <div class="item"><div><div class="sub">žádné přiřazené issue</div></div></div>
+        </div>
+
+        <!-- Pata: původ dat plus dynamické věty, které jmenují
+             repozitáře ve stavech bezStatistiky a chybi, jen když
+             nějaké platí. -->
+        <div class="pod mt3" data-p="pata">Čísla sbírá práce v Actions jednou denně, appka na GitHub nesahá. Řádky z acme/api GitHub teprve počítá, commity platí. Na acme/mobil se nedosáhlo, jeho čísla v souhrnu nejsou.</div>
+
+      </div>
+
+      <!-- Bez souboru, se souborem starším sedmi dní nebo s verzí nad
+           1 se kreslí prázdno se značkou modulu. Žádné nuly, žádná
+           tabulka: nula by tvrdila, že se nic neděje, kdežto pravda
+           je, že se to neví. -->
+      <div class="prazdno" data-p="prazdno" hidden>
+        <!-- Rytá značka modulu, táž kresba jako v nabídce: tečka
+             commitu na svislé dráze. -->
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5"/></svg>
+        <b>Bez snímku z GitHubu</b>
+        <span>Sbírá ho práce v Actions jednou denně; jak se pustí, stojí v tym/README.md.</span>
+      </div>
+
+    </div>
+
+    <div class="dock"></div>
+
+  </div>
+</div>

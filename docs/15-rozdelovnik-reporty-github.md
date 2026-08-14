@@ -225,7 +225,12 @@ Zámky na čtení:
 | `TYM_LIDI` | 24 | víc sloupců se stejně nevejde |
 | `TYM_STROP` | 20 | pull requestů a issues do seznamu |
 | `TYM_TEXT` | 120 znaků | nadpis je řádek, ne článek |
-| `TYM_CISLO` | 99999 | pokažený běh venku nesmí psát miliony |
+| `TYM_POCET` | 99999 | počty (commity, PR, revize, issues, soubory, stáří), pokažený běh venku nesmí psát miliony |
+| `TYM_RADKY` | 9999999 | přidané a ubrané řádky, těch je poctivě víc než počtů |
+| `TYM_LIDI_MAX` | 999 | lidí v týdnu a v repozitáři |
+| `TYM_REPA` | 8 | repozitářů v rozpadu |
+| `TYM_TYDNU` | 26 | týdnů v rozpadu |
+| `TYM_DNU` | 182 | okno a období jsou popis, ne počet: mimo rozsah se neví, neusekává se |
 | `ZVENKU_BAJTU` | 256 kB | co je větší, nemá telefon co parsovat |
 
 Text zvenku projde myčkou (`zvenkuText`), ze které vypadnou řídicí znaky

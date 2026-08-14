@@ -84,6 +84,7 @@ OBRAZOVKY = [
     ("29-board", "board", "Board"),
     ("30-report", "report", "Report"),
     ("31-ukony", "ukony", "Actions"),
+    ("32-github", "github", "GitHub"),
     ("22-data", "data", "Data a záloha"),
     ("13-nastaveni", "nastaveni", "Settings"),
 ]
@@ -112,7 +113,7 @@ SEKCE = [
     ("Tým", "Rozdělovník, kdo co dělá, report za období a úkony na jedno "
             "ťuknutí. Tabulka i report se skládají z práce, která už "
             "v přístroji leží, nová data pro ně nevznikají.",
-     ["29-board", "30-report", "31-ukony"]),
+     ["29-board", "30-report", "31-ukony", "32-github"]),
     ("Rám", "První spuštění, záloha dat a nastavení. Tohle není modul, "
             "je to rám kolem všeho ostatního.",
      ["21-uvod", "22-data", "13-nastaveni"]),

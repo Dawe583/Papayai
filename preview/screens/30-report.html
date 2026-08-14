@@ -28,6 +28,11 @@
      napsané. Tvrdit, že je to za totéž období, by byla lež o cizí práci.
      Chybějící soubor není chyba, jen se ten sloupec nekreslí.
 
+     Pod dvojicí stojí týdny okna souboru: sloupce jsou commity za celé
+     okno a plnou tuš mají jen týdny protnuté obdobím reportu. Okno je
+     stupnice, období reportu značka na ní, takže rozdíl těch dvou
+     období je vidět jako mechanika přístroje, ne jen jako věta.
+
      Výstup je TEXT, ne obrázek a ne PDF, protože text se dá opravit, než
      se odešle. Stojí v pásu, který se roluje sám v sobě, takže se zbytek
      přístroje nehýbe, a do schránky jde přesně to, co je vidět. Appka ho
@@ -120,6 +125,18 @@
     stroke-linejoin: round;
   }
 
+  /* Týdny okna souboru pod dvojicí. Sloupce jsou commity za CELÉ okno
+     souboru a plnou tuš mají jen týdny protnuté obdobím reportu: okno
+     je stupnice, období reportu značka na ní, takže rozdíl dvou období
+     (pravidlo 5 z tym/README.md) není jen věta, ale mechanika
+     přístroje. Plocha je 40 bodů: sloupce 28 plus popisek 9 plus jeho
+     odsazení 3, popisky v drobném písmu sloupcových popisků z
+     etalon.css. Stejných 28 drží modul 75-report.js v konstantě
+     VYSKA_OKNA, když se změní jedno, musí se druhé taky. */
+  .s-report .okno { height: 40px; gap: 4px; }
+  .s-report .okno .bar { gap: 0; }
+  .s-report .okno .bar span { height: 9px; margin-top: 3px; white-space: nowrap; }
+
   /* Rytá věta o rozejití hodin a commitů. Je to věta, ne štítek, tak
      nemá verzálky ani prostrkání, jen rytinu do desky. */
   .s-report .pod {
@@ -207,9 +224,26 @@
           <div data-p="git">
             <svg width="16" height="16" viewBox="0 0 24 24" class="zn" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5"/></svg>
             <div class="num" data-p="commity">27</div>
-            <div class="sub" data-p="commityPod">commitů, 30 dní</div>
+            <div class="sub" data-p="commityPod">commitů, okno 34 dní, řádky jen z výchozí větve: 1&nbsp;200 přidaných, 340 ubraných</div>
           </div>
         </div>
+
+        <!-- Týdny okna souboru. Sloupce ukazují celé okno, plnou tuš
+             mají jen týdny protnuté obdobím reportu, a když se období
+             s oknem nepotkává ani jedním dnem, žádný týden tuš nemá a
+             řekne to rytá věta pod grafem. Nula kreslí 0 bodů, minimum
+             2 body má jen nenulová hodnota. -->
+        <div class="bars okno mt2" data-p="okno" role="img"
+             aria-label="Commity po týdnech okna souboru, plnou tuší týdny protnuté obdobím reportu">
+          <div class="bar" title="týden od 12. 7., 3 commity"><i style="height:9px"></i><span>12. 7.</span></div>
+          <div class="bar" title="týden od 19. 7., 6 commitů"><i style="height:19px"></i><span>19. 7.</span></div>
+          <div class="bar" title="týden od 26. 7., 2 commity"><i style="height:6px"></i><span>26. 7.</span></div>
+          <div class="bar hi" title="týden od 2. 8., 9 commitů"><i style="height:28px"></i><span>2. 8.</span></div>
+          <div class="bar hi" title="týden od 9. 8., 7 commitů"><i style="height:22px"></i><span>9. 8.</span></div>
+        </div>
+        <div class="pod mt1" data-p="oknoVeta" hidden>Období reportu se
+        s oknem souboru nepotkává ani jedním dnem, plnou tuš proto nemá
+        žádný týden.</div>
 
         <!-- Věta, kvůli které ta dvě čísla stojí vedle sebe. Kreslí se jen
              tehdy, když se hodiny a commity opravdu rozešly: věta, která
@@ -220,7 +254,7 @@
              dvakrát pod sebou je horší než to nenapsat vůbec. Text to
              nést musí, protože se posílá sám a v mailu už žádná obrazovka
              kolem něj nebude. -->
-        <div class="pod mt2" data-p="podezrele">Commity bez hodin: Max.</div>
+        <div class="pod mt2" data-p="podezrele">Commity za 34 dní, ale žádné hodiny za období: Max.</div>
 
         <div class="rule bleed mt2"></div>
 
@@ -235,11 +269,17 @@ Celkem 12,5 h, z toho 10,5 h k fakturaci, režie 2,0 h.
   003 Zakázka 003 (Klient C), 1,5 h
   Bez zakázky, 2,0 h
 
-HODINY ZA OBDOBÍ PROTI COMMITŮM ZA 30 DNÍ
-  Max, bez hodin a 9 commitů
-  David, 12,5 h a 18 commitů
+SLOUČENÉ PULL REQUESTY
+  8. 8. PR #412, acme/web, David, revizí: 2, 1 240 přidaných a 180 ubraných z PR včetně větve
+  6. 8. PR #398, acme/api, Max, sloučil si sám, 420 přidaných a 60 ubraných z PR včetně větve
+
+HODINY ZA OBDOBÍ PROTI COMMITŮM ZA 34 DNÍ
+  Max, bez hodin a 9 commitů, 1 revize
+  David, 12,5 h a 18 commitů, 2 revize, 1 issue zavřené
+  Objem, řádky jen z výchozí větve: 1 200 přidaných, 340 ubraných; dny práce: David 8, Max 6.
+  Na acme/mobil se nedosáhlo, jeho čísla v souhrnu nejsou.
   Otevřené pull requesty: David 2.
-  Snímek z GitHubu z 11. srpna 2026.
+  Snímek z GitHubu z 14. srpna 2026, okno od 12. 7., 34 dní.
 
 POSUNY FÁZÍ
   5. 8. 002 Zakázka 002 (Klient B), nabídka

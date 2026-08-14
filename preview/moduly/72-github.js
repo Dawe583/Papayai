@@ -1,0 +1,694 @@
+/* ============================================================
+   Etalon, GitHub, tedy co sběr v Actions posbírá.
+
+   Položka 4 z docs/16-backlog.md, datový tvar závazně v tym/README.md
+   a tym/schema.json. Nic se tady nepočítá podruhé: soubor čte čtečka
+   v app.js (oddíl ČINNOST Z GITHUBU) a tenhle soubor z výsledku jen
+   kreslí. Data jdou vždycky přes window.Etalon.zvenku.tym(), které
+   vrací objekt se všemi klíči, klidně prázdný.
+
+   Čtyři věci, které se nesmí splést (tym/README.md, oddíl "Co musí
+   obrazovka vědět, aby nelhala"):
+
+   1. Řádky (pridano/ubrano) u člověka a u repozitáře jsou JEN z výchozí
+      větve; u pr[] a sloucene[] jsou naopak z celého pull requestu,
+      tedy i z větve. Dvě různá čísla pod stejným jménem, každé na svém
+      objektu, nikdy se nesčítají ani nestaví vedle sebe bez dovětku.
+   2. Nula může být stav, ne výsledek. repa[].stav má tři významy:
+      ok je poctivé prázdno, bezStatistiky znamená, že GitHub řádky
+      teprve počítá (commity a PR přitom platí a nuly řádků se NIKDY
+      nevypíšou jako čísla), chybi znamená, že se na repozitář
+      nedosáhlo a nedá se říct nic.
+   3. Týden začíná NEDĚLÍ, tak ho dává GitHub. Kořenové tydny[] a
+      lide[].tydny mají zaručeně stejný počet a pořadí týdnů, takže se
+      pruhy kreslí ve svislém zákrytu bez párování.
+   4. Součty sedí, ledaže něco useklo o strop: useknuté číslo se rovná
+      přesně stropu a rovnost součtů se pak nikde netvrdí.
+
+   A pravidla 5 až 7 z téhož oddílu: (5) období souboru není období
+   reportu a stojí napsané u čísel (okno v hlavě z od + dnu + vzniklo);
+   (6) stropy jdou po polích, drží je čtečka; (7) souboru není počet
+   různých souborů, týž soubor ve dvou PR se počítá dvakrát.
+
+   Hero je vždy a jedině součet kořenových tydny[].commitu, nikdy
+   repa[]: přístroj si nesmí protiřečit se sloupci pod heroem. Řada
+   tichých čísel je z repa[] a rytá věta ve fragmentu hned pod ní
+   říká, že jsou to čísla za celé repozitáře.
+
+   Pohybová disciplína: na jedné ploše jen jedna spouštěcí třída
+   (najezd NEBO lamely). Přepnutí Commity/Řádky volá P.lamely a mění
+   jen style.height po dílech, nikdy nepřestavuje innerHTML celé
+   plochy; přestavba je jen při jiném počtu sloupců, vzor
+   kresliSloupce() z 60-vyhled.js. Společné nej sekce Po lidech se
+   přepočítává při každém přepnutí režimu i při každé změně dat,
+   s ochranou proti dělení nulou.
+
+   Prázdný stav je hlavní stav: bez souboru značka modulu a věta,
+   žádné nuly a žádná tabulka.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+window.Etalon.obrazovky = window.Etalon.obrazovky || {};
+
+(function () {
+  'use strict';
+
+  var D = window.Etalon.data;
+  var O = window.Etalon.obrazovky;
+
+  // Pohyb a zvuk jsou volitelné vrstvy sestavení, obrazovka se o ně
+  // nesmí opřít. Náhrady končí ve stejném stavu jako pohyb, jen hned.
+  var P = window.Etalon.pohyb || {
+    odometr: function (el, text) { if (el) el.textContent = text; },
+    cislo: function (el, text) { if (el) el.textContent = text; },
+    lamely: function () {},
+    bezPohybu: function () { return true; }
+  };
+  var Z = window.Etalon.zvuk || { cvak: function () {} };
+
+  // Rám se skládá až za moduly, takže se hledá při každém použití.
+  function A() { return window.Etalon.app || null; }
+
+  /** Činnost z GitHubu. Čtečka bydlí v app.js, který se skládá až za
+      moduly, takže se na ni nesmí sáhnout dřív než při kreslení. Když
+      tam ještě není, je to totéž jako chybějící soubor: prázdno. */
+  function tym() {
+    var z = window.Etalon.zvenku;
+    if (z && typeof z.tym === 'function') return z.tym();
+    return { kdy: '', od: '', dnu: 0, repa: [], lide: [], tydny: [],
+      pr: [], sloucene: [], issues: [] };
+  }
+
+  // Výška plochy pro sloupce hlavního grafu. Musí sedět s <style> ve
+  // fragmentu 32-github.html: bars 68, popisek 12, jeho odsazení 8.
+  // Když se změní jedno, musí se druhé taky.
+  var VYSKA = 48;
+  // Nízké pruhy po lidech, bez popisků. Fragment drží tutéž hodnotu
+  // ve třídě .nizke (height 32px).
+  var VYSKA_LIDE = 32;
+
+  // ============================================================
+  // NÁŘADÍ
+  // ============================================================
+
+  function q(el, klic) { return el ? el.querySelector('[data-p="' + klic + '"]') : null; }
+
+  /** Zápis textu jen tehdy, když se opravdu liší. Kresli() běží při
+      každé změně dat a zbytečný zápis by rozhýbal, co se hýbat nemá. */
+  function pis(el, klic, text) {
+    var x = q(el, klic);
+    if (x && x.textContent !== text) x.textContent = text;
+    return x;
+  }
+
+  function ukaz(el, klic, stav) {
+    var x = q(el, klic);
+    if (x) x.hidden = !stav;
+    return x;
+  }
+
+  /** Tiché číslo: dosedne shora jako číslice na vodoměru, bez směru.
+      Počty z GitHubu nerostou a neklesají, vyměňují se za jiné. */
+  function pisTise(el, klic, text) {
+    var x = q(el, klic);
+    if (x) P.cislo(x, text);
+    return x;
+  }
+
+  /** Hlavní číslo odometrem. Jmenuje se pis*, aby psane_sloty()
+      v build.py poznalo, že do slotu píše modul, a ukázka z galerie
+      nepronikla do appky. */
+  function pisOdometrem(el, klic, text) {
+    var x = q(el, klic);
+    if (x) P.odometr(x, text);
+    return x;
+  }
+
+  /** Složení seznamu jedním zápisem, jen když se opravdu změnil.
+      Jmenuje se seznam, aby psane_sloty() v build.py poznalo psaný
+      slot, stejný vzor jako v 60-vyhled.js. */
+  function seznam(host, kod) {
+    if (!host) return;
+    if (host.dataset.slozeno === kod) return;
+    host.innerHTML = kod;
+    host.dataset.slozeno = kod;
+  }
+
+  /** Cizí text se do značek nesmí dostat syrový. Čtečka ho už umyla
+      a ostrouhala, tady projde ještě přes esc(), protože se skládá
+      do innerHTML. */
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function kusy(n, jedna, dve, pet) {
+    if (n === 1) return jedna;
+    if (n >= 2 && n <= 4) return dve;
+    return pet;
+  }
+
+  /** Účet se pojmenuje jménem člověka, když se najde přes gh
+      v nastaveni.lide, jinak se ukáže pod holým přihlašovacím
+      jménem. Totéž pravidlo jako Board a Report: nikdo ze souboru
+      nevypadne jen proto, že se ho nepodařilo spárovat. */
+  function jmeno(gh) {
+    var c = gh ? D.clovekPodleGh(gh) : null;
+    return c ? c.jm : (gh || '');
+  }
+
+  /** Výčet repozitářů do věty: "a/b", "a/b a c/d", "a/b, c/d a e/f". */
+  function vycet(pole) {
+    if (pole.length < 2) return pole.join('');
+    return pole.slice(0, -1).join(', ') + ' a ' + pole[pole.length - 1];
+  }
+
+  // ============================================================
+  // STAV OBRAZOVKY
+  //
+  // Jediná volba je náboj sloupců, commity nebo řádky. Leží na
+  // obrazovce, ne v datech: je to otázka, na kterou se člověk ptá
+  // teď, ne nastavení přístroje.
+  // ============================================================
+
+  var REZIMY = ['commity', 'radky'];
+
+  function rezimObrazovky(el) {
+    var x = el.dataset.rezim;
+    if (REZIMY.indexOf(x) < 0) {
+      x = REZIMY[0];
+      el.dataset.rezim = x;
+    }
+    return x;
+  }
+
+  /** Vybraná volba dostane plnou tuš a tečku pod sebou, stejný aparát
+      jako přepínače Reportu. Přepínač se nepřestavuje, jen se na něm
+      přehazuje značka. */
+  function znacka(el, vybrane) {
+    var vse = el.querySelectorAll('[data-akce="rezim"]');
+    [].forEach.call(vse, function (x) {
+      var on = x.dataset.id === vybrane;
+      if (x.classList.contains('on') !== on) x.classList.toggle('on', on);
+      var stav = on ? 'true' : 'false';
+      if (x.getAttribute('aria-pressed') !== stav) x.setAttribute('aria-pressed', stav);
+    });
+  }
+
+  /** Zámek polohy Řádky. Když řádky teprve počítá každý repozitář
+      v souboru, poloha Řádky by kreslila samé nulové sloupce: nuly,
+      které nic neříkají, by se tvářily jako poctivé prázdno. Volba se
+      proto ztlumí a nedá se do ní přepnout, dokud čísla nejsou. */
+  function zamkniRadky(el, stav) {
+    var x = el.querySelector('[data-akce="rezim"][data-id="radky"]');
+    if (!x) return;
+    var a = stav ? 'true' : 'false';
+    if (x.getAttribute('aria-disabled') !== a) x.setAttribute('aria-disabled', a);
+  }
+
+  function prepni(el, id) {
+    // Co se nemění, se nehýbe. Druhé ťuknutí do zapnuté volby nesmí
+    // nic přehodit ani cvaknout: nic se nestalo.
+    if (!id || el.dataset.rezim === id) return;
+    // Zamčená poloha se nepřehodí ani necvakne: graf by v ní ukázal
+    // jen nulové sloupce, viz zamkniRadky().
+    if (id === 'radky' && el.dataset.radkyZamceno === '1') return;
+    el.dataset.rezim = id;
+    Z.cvak('tik');
+    var a = A();
+    if (a) a.prekresli();
+    // Pruhy po lidech vyměnily náboj, deska to řekne pohybem. Výšky
+    // sloupců hlavního grafu jedou přechodem z pohyb.css samy.
+    P.lamely(q(el, 'lide'));
+  }
+
+  /** Rozbalení fronty. Souhrn je na řádku vždycky, výpis až za
+      ťuknutím: málo čísel na desce, ostatní za ťuknutím. */
+  function rozbal(el, radek) {
+    var vypis = q(el, radek.dataset.id === 'pr' ? 'prVypis' : 'issuesVypis');
+    if (!vypis) return;
+    var otevrit = !!vypis.hidden;
+    vypis.hidden = !otevrit;
+    radek.setAttribute('aria-expanded', otevrit ? 'true' : 'false');
+    Z.cvak('tik');
+    if (otevrit) P.lamely(vypis);
+  }
+
+  // ============================================================
+  // SLOUPCE
+  //
+  // Jeden aparát pro týmový graf i nízké pruhy lidí, vzor
+  // kresliSloupce() z 60-vyhled.js: sloupce se nepřestavují zápisem,
+  // ale mění se výšky dílů po kusech, takže změna dat i přepnutí
+  // režimu jede přechodem. Přestavba jen při jiném počtu sloupců.
+  //
+  // V poloze Commity nese sloupec commity týdne, v poloze Řádky je
+  // dvoudílný: dole plný díl přidáno, nad ním šrafovaný díl ubráno.
+  // Commity a řádky se nikdy nekreslí do jednoho grafu, mají různou
+  // stupnici. Nula kreslí 0 bodů, minimum 2 body má jen nenulová
+  // hodnota.
+  // ============================================================
+
+  /** Nejvyšší hodnota, kterou má graf ukázat. Volající si ji přes
+      všechny své řady spočítá sám a ohlídá nulu, tady se jen měří
+      jeden pruh. */
+  function nejTydne(tydny, rezim) {
+    return tydny.reduce(function (a, t) {
+      return Math.max(a, rezim === 'radky' ? t.pridano + t.ubrano : t.commitu);
+    }, 0);
+  }
+
+  function novySloupec(sPopisky) {
+    var bar = document.createElement('div');
+    bar.className = 'bar';
+    ['ub', 'pl'].forEach(function (dil) {
+      var i = document.createElement('i');
+      i.className = dil;
+      bar.appendChild(i);
+    });
+    if (sPopisky) bar.appendChild(document.createElement('span'));
+    return bar;
+  }
+
+  /** Titulek sloupce nese plná čísla. Když nějaký repozitář stojí ve
+      stavu bezStatistiky, řádky se zamlčí celé: byly by to nuly,
+      které nic neříkají, a vypsat je jako čísla je lež. */
+  function titulek(t, zamlcRadky) {
+    var s = 'týden od ' + D.datumKratce(t.od) + ', ' + t.commitu + ' ' +
+      kusy(t.commitu, 'commit', 'commity', 'commitů');
+    if (!zamlcRadky) {
+      s += ', ' + D.cislo(t.pridano) + ' přidaných, ' + D.cislo(t.ubrano) + ' ubraných';
+    }
+    if (typeof t.lidi === 'number') {
+      s += ', ' + t.lidi + ' ' + kusy(t.lidi, 'člověk', 'lidé', 'lidí');
+    }
+    return s;
+  }
+
+  function kresliTydny(host, tydny, rezim, nej, vyska, sPopisky, zamlcRadky) {
+    if (!host) return;
+
+    function dil(hodnota) {
+      return hodnota > 0 ? Math.max(2, Math.round(hodnota / nej * vyska)) : 0;
+    }
+
+    var stavba = host.childElementCount !== tydny.length;
+    if (stavba) host.textContent = '';
+
+    // Při víc než osmi týdnech se popisky vejdou jen ob sloupec.
+    var obSloupec = tydny.length > 8;
+
+    tydny.forEach(function (t, i) {
+      var bar = stavba ? null : host.children[i];
+      if (!bar) { bar = novySloupec(sPopisky); host.appendChild(bar); }
+
+      var plny = rezim === 'radky' ? t.pridano : t.commitu;
+      var ubrano = rezim === 'radky' ? t.ubrano : 0;
+      bar.children[0].style.height = dil(ubrano) + 'px';
+      bar.children[1].style.height = dil(plny) + 'px';
+
+      // Zaoblená hlava patří hornímu dílu. Bez šrafovaného dílu ji
+      // dědí plný, jinak by sloupec končil useknutě.
+      bar.classList.toggle('plny', dil(ubrano) === 0);
+      // Poslední týden plnou tuší jako dnešek v Týdnu, ale jen u
+      // commitů: v poloze Řádky by plná tuš slila oba díly do sebe.
+      bar.classList.toggle('hi', rezim === 'commity' && i === tydny.length - 1);
+
+      if (sPopisky) {
+        var popisek = (!obSloupec || i % 2 === 0) ? D.datumKratce(t.od) : '';
+        if (bar.children[2].textContent !== popisek) bar.children[2].textContent = popisek;
+      }
+
+      var tt = titulek(t, zamlcRadky);
+      if (bar.title !== tt) bar.title = tt;
+    });
+  }
+
+  // ============================================================
+  // HLAVA, HERO A TICHÁ ČÍSLA
+  // ============================================================
+
+  /** Okno souboru jednou větou: od + dnu + den snímku. Období stojí
+      napsané u čísel, ne v tooltipu, a co se neví, se nenapíše.
+      Uvnitř každého kusu jsou tvrdé mezery, aby se popisek lámal mezi
+      údaji a ne uprostřed data: "14." na jednom a "8." na druhém
+      řádku by se četlo jako dvě čísla. */
+  function oknoVeta(t) {
+    var casti = [];
+    if (t.od) casti.push('od ' + D.datumKratce(t.od));
+    if (t.dnu) casti.push(D.dnu(t.dnu));
+    if (t.kdy) casti.push('snímek ' + D.datumKratce(t.kdy));
+    return casti.map(function (s) {
+      return s.replace(/ /g, '\u00a0');
+    }).join(', ');
+  }
+
+  function kresliHero(el, t) {
+    // Jedině součet kořenových tydny[].commitu, tedy lidé v souboru.
+    // Nikdy repa[]: sloupce pod heroem jsou z týchž týdnů a přístroj
+    // si nesmí protiřečit.
+    var soucet = t.tydny.reduce(function (a, x) { return a + x.commitu; }, 0);
+    var jednotka = kusy(soucet, 'commit', 'commity', 'commitů');
+    pisOdometrem(el, 'hero', D.cislo(soucet));
+    pis(el, 'heroJednotka', jednotka);
+    // Odometr rozkládá číslo na kotouče číslic a odečítač obrazovky by
+    // četl textContent všech kotoučů za sebou. Popisek proto říká
+    // hodnotu funkčně (doktrína, Přístupnost bod 8); role img s aria
+    // popiskem nese fragment, tady se popisek jen drží u čísla.
+    var x = q(el, 'hero');
+    var popis = D.cislo(soucet) + ' ' + jednotka;
+    if (x && x.getAttribute('aria-label') !== popis) x.setAttribute('aria-label', popis);
+  }
+
+  function kresliStaty(el, t) {
+    var s = { prSloucenych: 0, pr: 0, revizi: 0, issuesZavrenych: 0 };
+    t.repa.forEach(function (r) {
+      s.prSloucenych += r.prSloucenych || 0;
+      s.pr += r.pr || 0;
+      s.revizi += r.revizi || 0;
+      s.issuesZavrenych += r.issuesZavrenych || 0;
+    });
+    pisTise(el, 'stSloucene', D.cislo(s.prSloucenych));
+    pisTise(el, 'stOtevrene', D.cislo(s.pr));
+    pisTise(el, 'stRevize', D.cislo(s.revizi));
+    pisTise(el, 'stIssues', D.cislo(s.issuesZavrenych));
+  }
+
+  // ============================================================
+  // HLAVNÍ PŘÍSTROJ
+  // ============================================================
+
+  function kresliGraf(el, t, rezim, pocita) {
+    var host = q(el, 'sloupce');
+    ukaz(el, 'pristroj', t.tydny.length > 0);
+    if (!host || !t.tydny.length) return;
+
+    var nej = nejTydne(t.tydny, rezim) || 1;
+    kresliTydny(host, t.tydny, rezim, nej, VYSKA, true, pocita.length > 0);
+
+    var popis = rezim === 'radky'
+      ? 'Řádky týmu po týdnech, jen z výchozí větve, dole přidané a nad nimi ubrané'
+      : 'Commity týmu po týdnech, poslední týden plnou tuší';
+    if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
+
+    // Obě věty jen v poloze Řádky: pravidlo o výchozí větvi vždycky,
+    // věta o počítaných řádcích jen když nějaký repozitář ve stavu
+    // bezStatistiky opravdu je. Nuly, které nic neříkají, se nesmí
+    // tvářit jako poctivé prázdno.
+    ukaz(el, 'vetaRadky', rezim === 'radky');
+    var maPocita = rezim === 'radky' && pocita.length > 0;
+    ukaz(el, 'vetaPocita', maPocita);
+    if (maPocita) {
+      pis(el, 'vetaPocita', 'Řádky z ' + vycet(pocita) +
+        ' GitHub teprve počítá, commity platí; příští běh to obvykle spraví.');
+    }
+  }
+
+  // ============================================================
+  // PO LIDECH
+  //
+  // Matice: řádek na účet v řazení ze souboru, pod ním nízký pruh
+  // z lide[].tydny. Týdny všech lidí jsou tytéž a ve stejném pořadí
+  // jako kořenové, takže pruhy stojí ve svislém zákrytu bez párování.
+  // Stupnice je SPOLEČNÁ pro celou sekci: jedno nej, jinak pruhy lžou
+  // o poměru práce. Popisky týdnů jen jednou, pod posledním pruhem.
+  // ============================================================
+
+  /** Sub řádku člověka: poslední práce a počty. Nulové položky se
+      nepíšou a prázdný sub odpadne. Revize se píšou i u člověka
+      s nulou commitů: kdo čte cizí kód, je vidět tady. */
+  function subCloveka(c) {
+    var casti = [];
+    if (c.kdy) {
+      var s = 'naposledy ' + D.datumKratce(c.kdy);
+      if (c.vetev) s += ', větev ' + c.vetev;
+      if (c.repo) s += ' v ' + c.repo;
+      casti.push(s);
+    }
+    if (c.prSloucenych) {
+      casti.push(c.prSloucenych + ' ' +
+        kusy(c.prSloucenych, 'PR sloučený', 'PR sloučené', 'PR sloučených'));
+    }
+    if (c.revizi) {
+      casti.push(c.revizi + ' ' + kusy(c.revizi, 'revize', 'revize', 'revizí'));
+    }
+    if (c.issuesZavrenych) {
+      casti.push(c.issuesZavrenych + ' ' +
+        kusy(c.issuesZavrenych, 'issue zavřené', 'issues zavřené', 'issues zavřených'));
+    }
+    if (c.dnuPrace) casti.push(D.dnu(c.dnuPrace) + ' práce');
+    return casti.join(', ');
+  }
+
+  function radekCloveka(c, i) {
+    var sub = subCloveka(c);
+    return '<div class="clovek">' +
+      '<div class="radek"><span class="txt">' + esc(jmeno(c.gh)) + '</span>' +
+      '<span class="side txt tab">' + esc(D.cislo(c.commitu)) + '</span></div>' +
+      (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') +
+      (c.tydny.length
+        ? '<div class="bars nizke" data-pruh="' + i + '" aria-hidden="true"></div>'
+        : '') +
+      '</div>';
+  }
+
+  /** Řada popisků týdnů, jednou pod posledním pruhem. Stejný počet a
+      stejné mezery jako pruhy, takže popisek stojí pod svým sloupcem. */
+  function osy(tydny) {
+    if (!tydny.length) return '';
+    var obSloupec = tydny.length > 8;
+    return '<div class="osy" aria-hidden="true">' + tydny.map(function (t, i) {
+      var popisek = (!obSloupec || i % 2 === 0) ? D.datumKratce(t.od) : '';
+      return '<span>' + esc(popisek) + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function kresliLidi(el, t, rezim, pocita) {
+    ukaz(el, 'sekceLide', t.lide.length > 0);
+    var host = q(el, 'lide');
+    if (!host || !t.lide.length) return;
+
+    // Kostra řádků se skládá jedním zápisem a jen při změně dat.
+    // Přepnutí režimu ji nechává stát a mění jen výšky dílů níž.
+    var maPruhy = t.lide.some(function (c) { return c.tydny.length > 0; });
+    seznam(host, t.lide.map(radekCloveka).join('') + (maPruhy ? osy(t.tydny) : ''));
+
+    // Společné nej za celou sekci, přepočítané při každém kreslení,
+    // tedy i při každém přepnutí režimu a každé změně dat. Nula by
+    // dělila nulou, tak se stupnice zvedne na jedničku.
+    var nej = t.lide.reduce(function (a, c) {
+      return Math.max(a, nejTydne(c.tydny, rezim));
+    }, 0) || 1;
+
+    var pruhy = host.querySelectorAll('[data-pruh]');
+    [].forEach.call(pruhy, function (pruh) {
+      var c = t.lide[Number(pruh.dataset.pruh)];
+      if (c) kresliTydny(pruh, c.tydny, rezim, nej, VYSKA_LIDE, false, pocita.length > 0);
+    });
+  }
+
+  // ============================================================
+  // PO REPOZITÁŘÍCH
+  //
+  // Čísla za celý repozitář, i za účty, které se do souboru nevešly.
+  // Tři významy nuly po materiálech: ok vypíše čísla (poctivé
+  // prázdno je taky číslo), bezStatistiky nechá commity a místo
+  // řádků řekne větu, chybi dostane čárkovaný rám a místo všech
+  // čísel větu.
+  // ============================================================
+
+  function pocitane(t) {
+    return t.repa.filter(function (r) { return r.stav === 'bezStatistiky'; })
+      .map(function (r) { return r.repo; });
+  }
+
+  function nedosazene(t) {
+    return t.repa.filter(function (r) { return r.stav === 'chybi'; })
+      .map(function (r) { return r.repo; });
+  }
+
+  function radekRepa(r) {
+    if (r.stav === 'chybi') {
+      return '<div class="item dira"><div>' +
+        '<span class="txt">' + esc(r.repo) + '</span>' +
+        '<div class="sub">nedosáhlo se, čísla nejsou</div>' +
+        '</div></div>';
+    }
+    var casti = [];
+    if (r.stav === 'ok') {
+      casti.push(D.cislo(r.pridano) + ' ' + kusy(r.pridano, 'přidaný', 'přidané', 'přidaných'));
+      casti.push(D.cislo(r.ubrano) + ' ' + kusy(r.ubrano, 'ubraný', 'ubrané', 'ubraných'));
+    }
+    if (r.lidi) casti.push(r.lidi + ' ' + kusy(r.lidi, 'člověk', 'lidé', 'lidí'));
+    if (r.kdy) casti.push('naposledy ' + D.datumKratce(r.kdy));
+    return '<div class="item"><div>' +
+      '<span class="txt">' + esc(r.repo) + '</span>' +
+      (casti.length ? '<div class="sub">' + esc(casti.join(', ')) + '</div>' : '') +
+      (r.stav === 'bezStatistiky'
+        ? '<div class="sub">řádky GitHub teprve počítá, commity platí; příští běh to obvykle spraví</div>'
+        : '') +
+      '</div>' +
+      '<span class="side txt tab">' + esc(D.cislo(r.commitu) + ' ' +
+        kusy(r.commitu, 'commit', 'commity', 'commitů')) + '</span>' +
+      '</div>';
+  }
+
+  function kresliRepa(el, t) {
+    ukaz(el, 'sekceRepa', t.repa.length > 0);
+    var host = q(el, 'repa');
+    if (!host || !t.repa.length) return;
+    seznam(host, t.repa.map(radekRepa).join(''));
+  }
+
+  // ============================================================
+  // FRONTY ZA ŤUKNUTÍM
+  //
+  // Dva rozbalovací řádky, na desce jen souhrn. Hotová práce první:
+  // sloučené PR od nejčerstvějšího, pak otevřené od nejstaršího.
+  // Nadpisy jsou skládané z čísla, PR #412, nikdy opsaný cizí text,
+  // a objem u obou druhů PR nese dovětek "z PR včetně větve",
+  // protože je to jiné číslo než řádky u člověka.
+  // ============================================================
+
+  function hlavaPolozky(x) {
+    var text = esc(x.nadpis) + (x.repo ? ', ' + esc(x.repo) : '');
+    // Odkaz prošel myčkou zvenkuOdkaz, tedy jen https na GitHub.
+    return x.url
+      ? '<a class="txt" href="' + esc(x.url) + '" target="_blank" rel="noreferrer noopener">' + text + '</a>'
+      : '<span class="txt">' + text + '</span>';
+  }
+
+  function objemPolozky(x) {
+    if (!x.pridano && !x.ubrano) return '';
+    return '<div class="sub">' + esc(D.cislo(x.pridano) + ' přidaných, ' +
+      D.cislo(x.ubrano) + ' ubraných z PR včetně větve') + '</div>';
+  }
+
+  function radekSlouceneho(x) {
+    var casti = [];
+    if (x.kdo) casti.push(jmeno(x.kdo));
+    casti.push('sloučený ' + D.datumKratce(x.kdy));
+    casti.push(x.revizi ? 'revizí: ' + x.revizi : 'sloučil si sám');
+    return '<div class="item"><div>' + hlavaPolozky(x) +
+      '<div class="sub">' + esc(casti.join(', ')) + '</div>' +
+      objemPolozky(x) + '</div></div>';
+  }
+
+  function radekOtevreneho(x) {
+    var casti = [];
+    if (x.kdo) casti.push(jmeno(x.kdo));
+    if (x.revize) casti.push('čeká na revizi: ' + jmeno(x.revize));
+    if (x.dnu) casti.push(D.dnu(x.dnu));
+    return '<div class="item"><div>' + hlavaPolozky(x) +
+      (casti.length ? '<div class="sub">' + esc(casti.join(', ')) + '</div>' : '') +
+      objemPolozky(x) + '</div></div>';
+  }
+
+  function radekIssue(x) {
+    var casti = [];
+    if (x.kdo) casti.push(jmeno(x.kdo));
+    if (x.dnu) casti.push(D.dnu(x.dnu));
+    return '<div class="item"><div>' + hlavaPolozky(x) +
+      (casti.length ? '<div class="sub">' + esc(casti.join(', ')) + '</div>' : '') +
+      '</div></div>';
+  }
+
+  function kresliFronty(el, t) {
+    var casti = [];
+    if (t.sloucene.length) {
+      casti.push(t.sloucene.length + ' ' +
+        kusy(t.sloucene.length, 'sloučený', 'sloučené', 'sloučených'));
+    }
+    if (t.pr.length) {
+      casti.push(t.pr.length + ' ' +
+        kusy(t.pr.length, 'otevřený', 'otevřené', 'otevřených'));
+    }
+    pis(el, 'prSouhrn', casti.length ? casti.join(', ') : 'žádné');
+    seznam(q(el, 'prVypis'),
+      t.sloucene.map(radekSlouceneho).join('') + t.pr.map(radekOtevreneho).join('') ||
+      '<div class="item"><div><div class="sub">žádný pull request v okně</div></div></div>');
+
+    pis(el, 'issuesSouhrn', t.issues.length
+      ? t.issues.length + ' ' + kusy(t.issues.length, 'otevřené', 'otevřené', 'otevřených')
+      : 'žádné otevřené');
+    seznam(q(el, 'issuesVypis'),
+      t.issues.map(radekIssue).join('') ||
+      '<div class="item"><div><div class="sub">žádné přiřazené issue</div></div></div>');
+  }
+
+  // ============================================================
+  // PATA
+  // ============================================================
+
+  function pataVeta(t) {
+    var vety = ['Čísla sbírá práce v Actions jednou denně, appka na GitHub nesahá.'];
+    var pocita = pocitane(t);
+    var chybi = nedosazene(t);
+    if (pocita.length) {
+      vety.push('Řádky z ' + vycet(pocita) + ' GitHub teprve počítá, commity platí.');
+    }
+    if (chybi.length) {
+      vety.push('Na ' + vycet(chybi) + ' se nedosáhlo, ' +
+        (chybi.length === 1 ? 'jeho' : 'jejich') + ' čísla v souhrnu nejsou.');
+    }
+    return vety.join(' ');
+  }
+
+  // ============================================================
+  // OBRAZOVKA
+  // ============================================================
+
+  O.github = {
+
+    sestav: function (el) {
+      el.addEventListener('click', function (e) {
+        var cil = e.target.closest('[data-akce]');
+        if (!cil) return;
+        if (cil.dataset.akce === 'rezim') { prepni(el, cil.dataset.id); return; }
+        if (cil.dataset.akce === 'fronta') rozbal(el, cil);
+      });
+
+      // Klávesnici obsluhuje rám: na Enter a mezerník nad [data-akce]
+      // syntetizuje click() (app.js, oddíl Dosah klávesnice), takže
+      // stačí obsluha kliknutí výš. Vlastní keydown tady byl a je to
+      // vada: klávesa se obsloužila dvakrát a rozbal() není
+      // idempotentní, takže jeden Enter frontu otevřel a hned zavřel.
+    },
+
+    kresli: function (el) {
+      var t = tym();
+
+      // Když řádky teprve počítá každý repozitář v souboru, poloha
+      // Řádky se zamkne a případný dřívější výběr se vrátí na Commity:
+      // graf samých nulových sloupců by se tvářil jako poctivé
+      // prázdno, kdežto pravda je, že se ještě neví.
+      var zamceno = t.repa.length > 0 && pocitane(t).length === t.repa.length;
+      el.dataset.radkyZamceno = zamceno ? '1' : '';
+      if (zamceno && el.dataset.rezim === 'radky') el.dataset.rezim = 'commity';
+      zamkniRadky(el, zamceno);
+
+      var rezim = rezimObrazovky(el);
+      znacka(el, rezim);
+
+      // Prázdný stav je hlavní stav: bez souboru se kreslí značka a
+      // věta, žádné nuly a žádná tabulka. Stáří a verzi hlídá čtečka.
+      var maSnimek = !!t.kdy;
+      ukaz(el, 'telo', maSnimek);
+      ukaz(el, 'prazdno', !maSnimek);
+      if (!maSnimek) return;
+
+      var pocita = pocitane(t);
+      pis(el, 'okno', oknoVeta(t));
+      kresliHero(el, t);
+      kresliStaty(el, t);
+      kresliGraf(el, t, rezim, pocita);
+      kresliLidi(el, t, rezim, pocita);
+      kresliRepa(el, t);
+      kresliFronty(el, t);
+      pis(el, 'pata', pataVeta(t));
+    },
+
+    tik: function () {}
+  };
+})();

@@ -75,7 +75,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function tym() {
     var z = window.Etalon.zvenku;
     if (z && typeof z.tym === 'function') return z.tym();
-    return { kdy: '', dnu: 0, lide: [], pr: [], issues: [] };
+    return { kdy: '', od: '', dnu: 0, repa: [], lide: [], tydny: [],
+      pr: [], sloucene: [], issues: [] };
   }
 
   // ============================================================

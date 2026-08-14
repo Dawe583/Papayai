@@ -150,10 +150,11 @@ počítají u člověka a u repozitáře.
 5. **Období souboru není období reportu.** Soubor je za posledních zhruba
    pět týdnů, report za týden nebo za měsíc. Musí to být napsané u čísla,
    a `od` s `dnu` jsou přesně na to.
-6. **Stropy hlídej po polích.** Čtenář v `preview/app.js` má jedno číslo
-   `TYM_CISLO` (99999) na všechno, jenže `pridano` smí být až 9999999
-   a `dnu` nejvýš 182. Jeden společný strop obojí pokazí: řádky usekne
-   a nesmyslný počet dní pustí.
+6. **Stropy hlídej po polích.** Čtenář v `preview/app.js` na to má
+   pojmenované stropy zrcadlící tohle schéma: `TYM_POCET` (99999) na
+   počty, `TYM_RADKY` (9999999) na přidané a ubrané řádky, `TYM_LIDI_MAX`
+   (999) na lidi, `TYM_DNU` (182) na okno a období. Jedno společné číslo
+   by obojí pokazilo: řádky useklo a nesmyslný počet dní pustilo.
 7. **`souboru` není počet různých souborů.** Kdo sáhne na týž soubor ve
    dvou pull requestech, má ho dvakrát.
 

@@ -1874,10 +1874,20 @@ window.Etalon = window.Etalon || {};
   // Chybějící soubor NENÍ chyba. Bez něj appka běží dál, jen bez
   // činnosti z GitHubu, a nikde se to nehlásí: prázdno je stav.
   //
-  // Tvar, který se čte (/tym.json):
-  //   { verze: 1, vzniklo: 'YYYY-MM-DD', dnu: 30,
-  //     lide:   [ { gh, commitu, pr, issues, vetev, repo, kdy } ],
-  //     pr:     [ { id, nadpis, kdo, revize, dnu, repo, url } ],
+  // Tvar, který se čte (/tym.json), klíč po klíči v tym/README.md:
+  //   { verze: 1, vzniklo: 'YYYY-MM-DD', od: 'YYYY-MM-DD', dnu: 34,
+  //     repa:   [ { repo, stav, commitu, pridano, ubrano, pr, prSloucenych,
+  //                 prZavrenych, revizi, issues, issuesZavrenych, lidi, kdy } ],
+  //     lide:   [ { gh, commitu, dnuPrace, pridano, ubrano, souboru, pr,
+  //                 prSloucenych, prZavrenych, revizi, issues, issuesZavrenych,
+  //                 vetev, repo, kdy,
+  //                 tydny: [ { od, commitu, dnu, pridano, ubrano } ],
+  //                 repa:  [ { repo, commitu, pridano, ubrano, kdy } ] } ],
+  //     tydny:  [ { od, commitu, pridano, ubrano, lidi } ],
+  //     pr:     [ { id, nadpis, kdo, revize, revizi, dnu, pridano, ubrano,
+  //                 souboru, repo, url } ],
+  //     sloucene: [ { id, nadpis, kdo, kdy, dnu, revizi, pridano, ubrano,
+  //                 souboru, repo, url } ],
   //     issues: [ { id, nadpis, kdo, dnu, repo, url } ] }
   //
   // Člověk se s profilem spojí přes nepovinné pole gh v nastaveni.lide,
@@ -1902,36 +1912,57 @@ window.Etalon = window.Etalon || {};
   var TYM_LIDI = 24;      // sloupců v tabulce, víc se stejně nevejde
   var TYM_STROP = 20;     // pull requestů a issues do seznamu
   var TYM_TEXT = 120;     // znaků, nadpis je řádek, ne článek
-  var TYM_CISLO = 99999;  // strop na počty, pokažený běh venku nesmí psát miliony
+  // Stropy na počty jdou po polích a zrcadlí tym/schema.json, protože
+  // jedno společné číslo by lhalo dvakrát naráz: řádky by useklo (těch
+  // je poctivě víc než čehokoli jiného) a pokažený počet by pustilo
+  // tam, kam nepatří. Pokažený běh venku nesmí psát miliony, číslo
+  // z venku se kreslí vedle mých hodin.
+  var TYM_POCET = 99999;    // commity, PR, revize, issues, soubory a stáří ve dnech
+  var TYM_RADKY = 9999999;  // přidané a ubrané řádky
+  var TYM_LIDI_MAX = 999;   // lidí v týdnu a v repozitáři
+  var TYM_REPA = 8;         // repozitářů v rozpadu
+  var TYM_TYDNU = 26;       // týdnů v rozpadu
   // Okno, za které se venku počítaly commity, ve dnech. NENÍ to počet
   // věcí, je to popis období, a tvar souboru (tym/schema.json) ho drží
-  // nejvýš na roce. Kdyby se sem pustil TYM_CISLO, napsala by obrazovka
-  // "commitů, 99999 dní", tedy období, které nikdo nikdy neměřil.
-  var TYM_DNU = 365;
+  // nejvýš na 182 dnech: nejdelší okno, které sběr pustí, plus posun
+  // začátku na neděli. Kdyby se sem pustil TYM_POCET, napsala by
+  // obrazovka "commitů, 99999 dní", tedy období, které nikdo nikdy
+  // neměřil.
+  var TYM_DNU = 182;
 
   var tym = null;
   var tymBezi = false;
 
   /** Počet z cizího souboru. Záporné, nečíslo i nesmyslně velké padá na
-      nulu nebo na strop: číslo z venku se kreslí vedle mých hodin a musí
-      se dát srovnat, ne přetéct přes displej. */
-  function tymCislo(x) {
+      nulu nebo na strop svého pole: číslo z venku se kreslí vedle mých
+      hodin a musí se dát srovnat, ne přetéct přes displej. Useknuté
+      číslo se rovná přesně stropu a součty pak sedět nemusí, viz
+      pravidlo 4 v tym/README.md: čtečka jen usekává, nedopočítává. */
+  function tymCislo(x, strop) {
     var n = Math.round(Number(x));
     if (!isFinite(n) || n <= 0) return 0;
-    return Math.min(n, TYM_CISLO);
+    return Math.min(n, strop);
   }
 
-  /** Délka okna, za které se venku počítaly commity. Mimo rozsah, který
-      dovolí tym/schema.json, se vrací nula, tedy "období se neví", a ne
-      useknutý strop: useknutím by z pokaženého běhu venku vznikl údaj
-      o období, které nikdo neměřil, a obrazovka by ho napsala k číslu
-      jako fakt. Nula je stav, se kterým Board i Report počítají, a
-      znamená, že se období commitů prostě nenapíše a nic se s ním
+  /** Délka období ve dnech: okno souboru, dny práce člověka, dny týdne.
+      Mimo rozsah, který dovolí tym/schema.json, se vrací nula, tedy
+      "období se neví", a ne useknutý strop: useknutím by z pokaženého
+      běhu venku vznikl údaj o období, které nikdo neměřil, a obrazovka
+      by ho napsala k číslu jako fakt. Nula je stav, se kterým obrazovky
+      počítají, a znamená, že se období prostě nenapíše a nic se s ním
       nesrovnává. */
-  function tymDnu(x) {
+  function tymDnu(x, strop) {
     var n = Math.round(Number(x));
-    if (!isFinite(n) || n < 1 || n > TYM_DNU) return 0;
+    if (!isFinite(n) || n < 1 || n > strop) return 0;
     return n;
+  }
+
+  /** Stav čtení repozitáře, jen tři slova ze schématu. Cokoli jiného je
+      neznámý stav a volající celý řádek zahodí, protože bez stavu se
+      nedá vyložit nula: nedělo se nic, statistika se teprve počítá,
+      nebo se na repozitář nedosáhlo (tři významy nuly, tym/README.md). */
+  function tymStav(x) {
+    return (x === 'ok' || x === 'bezStatistiky' || x === 'chybi') ? x : '';
   }
 
   /** Přihlašovací jméno na GitHubu. Písmena, číslice a spojovník, nejvýš
@@ -1969,7 +2000,96 @@ window.Etalon = window.Etalon || {};
     var vzniklo = zvenkuDen(d.vzniklo);
     if (!vzniklo || vzniklo < D.den(D.posun(D.dnes(), -TYM_STARI))) return null;
 
-    function seznam(zdroj, sRevizi) {
+    // Okno souboru. Je to období, ne počet, viz tymDnu(), a čte se
+    // napřed, protože dny práce člověka se s ním níž porovnávají.
+    var okno = tymDnu(d.dnu, TYM_DNU);
+
+    /** Rozpad po týdnech, stejný tvar u týmu i u člověka: tým má navíc
+        lidi, člověk dny. Týden bez neděle od se zahodí celý, protože
+        sloupec, o kterém se neví, kdy stojí, se nedá kreslit. */
+    function tydny(zdroj, sLidmi) {
+      var pole = Array.isArray(zdroj) ? zdroj : [];
+      var out = [];
+      for (var i = 0; i < pole.length && out.length < TYM_TYDNU; i++) {
+        var t = pole[i];
+        if (!t || typeof t !== 'object') continue;
+        var od = zvenkuDen(t.od);
+        if (!od) continue;
+        var radek = {
+          od: od,
+          commitu: tymCislo(t.commitu, TYM_POCET),
+          pridano: tymCislo(t.pridano, TYM_RADKY),
+          ubrano: tymCislo(t.ubrano, TYM_RADKY)
+        };
+        // Dny v týdnu jsou období: víc než sedm jich týden nemá a mimo
+        // rozsah se neví, ne useká.
+        if (sLidmi) radek.lidi = tymCislo(t.lidi, TYM_LIDI_MAX);
+        else radek.dnu = tymDnu(t.dnu, 7);
+        out.push(radek);
+      }
+      return out;
+    }
+
+    /** Rozpad po repozitářích. Týmový nese i stav a počty kolem PR a
+        issues, u člověka jsou jen commity a řádky. Řádek bez repozitáře
+        se nemá jak jmenovat a týmový řádek bez platného stavu se zahodí
+        celý: bez stavu se nedá vyložit nula, viz tymStav(). */
+    function repa(zdroj, seStavem) {
+      var pole = Array.isArray(zdroj) ? zdroj : [];
+      var out = [];
+      for (var i = 0; i < pole.length && out.length < TYM_REPA; i++) {
+        var r = pole[i];
+        if (!r || typeof r !== 'object') continue;
+        var repo = tymRepo(r.repo);
+        if (!repo) continue;
+        var radek = {
+          repo: repo,
+          commitu: tymCislo(r.commitu, TYM_POCET),
+          pridano: tymCislo(r.pridano, TYM_RADKY),
+          ubrano: tymCislo(r.ubrano, TYM_RADKY),
+          kdy: zvenkuDen(r.kdy)
+        };
+        if (seStavem) {
+          var stav = tymStav(r.stav);
+          if (!stav) continue;
+          radek.stav = stav;
+          radek.pr = tymCislo(r.pr, TYM_POCET);
+          radek.prSloucenych = tymCislo(r.prSloucenych, TYM_POCET);
+          radek.prZavrenych = tymCislo(r.prZavrenych, TYM_POCET);
+          radek.revizi = tymCislo(r.revizi, TYM_POCET);
+          radek.issues = tymCislo(r.issues, TYM_POCET);
+          radek.issuesZavrenych = tymCislo(r.issuesZavrenych, TYM_POCET);
+          radek.lidi = tymCislo(r.lidi, TYM_LIDI_MAX);
+          // Repozitář, na který se nedosáhlo, musí být celý na nule.
+          // README to slibuje a producentský overit.js hlídá, jenže
+          // doktrína čtečky je souboru nevěřit: pokažený nebo podvržený
+          // soubor by jinak dostal čísla do souhrnu tichých čísel,
+          // zatímco pata na téže obrazovce tvrdí, že tam nejsou.
+          if (stav === 'chybi') {
+            radek.commitu = 0;
+            radek.pridano = 0;
+            radek.ubrano = 0;
+            radek.kdy = '';
+            radek.pr = 0;
+            radek.prSloucenych = 0;
+            radek.prZavrenych = 0;
+            radek.revizi = 0;
+            radek.issues = 0;
+            radek.issuesZavrenych = 0;
+            radek.lidi = 0;
+          }
+        }
+        out.push(radek);
+      }
+      return out;
+    }
+
+    /** Seznamy pull requestů a issues. Druh říká, co má položka navíc:
+        'pr' jméno revizenta a objem, 'sloucene' den sloučení a objem,
+        'issue' nic. Objem u obou druhů PR je z celého pull requestu,
+        tedy včetně větve, na rozdíl od řádků u člověka: dvě různá čísla
+        pod stejným jménem, viz tym/README.md. */
+    function seznam(zdroj, druh) {
       var pole = Array.isArray(zdroj) ? zdroj : [];
       var znam = {};
       var out = [];
@@ -1981,26 +2101,64 @@ window.Etalon = window.Etalon || {};
         // Bez id by nešlo položku odlišit a bez nadpisu není co napsat
         // na řádek. Dvakrát totéž se zahodí.
         if (!id || !nadpis || znam[id]) continue;
+        // Sloučený pull request bez dne sloučení se zahodí celý: bez
+        // něj se nedá protnout s obdobím reportu a hádat den je horší
+        // než řádek nemít.
+        var kdy = druh === 'sloucene' ? zvenkuDen(x.kdy) : '';
+        if (druh === 'sloucene' && !kdy) continue;
         znam[id] = true;
         var polozka = {
           id: id,
           nadpis: nadpis,
           kdo: tymJmeno(x.kdo),
-          dnu: tymCislo(x.dnu),
+          dnu: tymCislo(x.dnu, TYM_POCET),
           repo: tymRepo(x.repo),
           url: zvenkuOdkaz(x.url)
         };
-        // Revizi má jen pull request. Issue ji nemá a prázdné pole navíc
-        // by svádělo k tomu, aby se kreslilo.
-        if (sRevizi) polozka.revize = tymJmeno(x.revize);
+        if (druh !== 'issue') {
+          polozka.revizi = tymCislo(x.revizi, TYM_POCET);
+          polozka.pridano = tymCislo(x.pridano, TYM_RADKY);
+          polozka.ubrano = tymCislo(x.ubrano, TYM_RADKY);
+          polozka.souboru = tymCislo(x.souboru, TYM_POCET);
+        }
+        // Revizenta má jen otevřený pull request. Issue ani sloučený PR
+        // ho nemají a prázdné pole navíc by svádělo k tomu, aby se
+        // kreslilo.
+        if (druh === 'pr') polozka.revize = tymJmeno(x.revize);
+        if (druh === 'sloucene') polozka.kdy = kdy;
         out.push(polozka);
       }
       return out;
     }
 
-    // Počty položek drží TYM_CISLO, ale okno commitů má vlastní strop:
-    // je to období, ne počet, viz tymDnu().
-    var ven = { kdy: vzniklo, dnu: tymDnu(d.dnu), lide: [], pr: [], issues: [] };
+    var ven = {
+      kdy: vzniklo,
+      od: zvenkuDen(d.od),
+      dnu: okno,
+      repa: repa(d.repa, true),
+      lide: [],
+      tydny: tydny(d.tydny, true),
+      pr: [],
+      sloucene: [],
+      issues: []
+    };
+
+    /** Zákryt týdnů člověka s kořenovými. Obrazovky (72-github.js,
+        75-report.js) kreslí pruhy lidí ve svislém zákrytu s osami
+        z kořenových tydny[] bez párování a spoléhají na to, že
+        lide[].tydny mají stejný počet a pořadí týdnů. Producentský
+        tym/overit.js to sice hlídá, ale doktrína čtečky je souboru
+        nevěřit: soubor, kterému po myčce týden vypadl, přebyl nebo
+        se posunul, dostane místo pruhu prázdno. Prázdno je stav, ne
+        nuly, a pruh se prostě nenakreslí; kreslit ho roztažený na
+        jiný počet sloupců by lhalo o tom, ve kterém týdnu se dělalo. */
+    function vZakrytu(sloupce) {
+      if (sloupce.length !== ven.tydny.length) return [];
+      for (var j = 0; j < sloupce.length; j++) {
+        if (sloupce[j].od !== ven.tydny[j].od) return [];
+      }
+      return sloupce;
+    }
 
     var lide = Array.isArray(d.lide) ? d.lide : [];
     var videni = {};
@@ -2014,17 +2172,30 @@ window.Etalon = window.Etalon || {};
       videni[gh.toLowerCase()] = true;
       ven.lide.push({
         gh: gh,
-        commitu: tymCislo(c.commitu),
-        pr: tymCislo(c.pr),
-        issues: tymCislo(c.issues),
+        commitu: tymCislo(c.commitu, TYM_POCET),
+        // Dny práce jsou období: nikdy víc než okno souboru, protože
+        // delší práce, než okno měří, neexistuje. Mimo rozsah se neví.
+        dnuPrace: tymDnu(c.dnuPrace, okno || TYM_DNU),
+        pridano: tymCislo(c.pridano, TYM_RADKY),
+        ubrano: tymCislo(c.ubrano, TYM_RADKY),
+        souboru: tymCislo(c.souboru, TYM_POCET),
+        pr: tymCislo(c.pr, TYM_POCET),
+        prSloucenych: tymCislo(c.prSloucenych, TYM_POCET),
+        prZavrenych: tymCislo(c.prZavrenych, TYM_POCET),
+        revizi: tymCislo(c.revizi, TYM_POCET),
+        issues: tymCislo(c.issues, TYM_POCET),
+        issuesZavrenych: tymCislo(c.issuesZavrenych, TYM_POCET),
         vetev: tymVetev(c.vetev),
         repo: tymRepo(c.repo),
-        kdy: zvenkuDen(c.kdy)
+        kdy: zvenkuDen(c.kdy),
+        tydny: vZakrytu(tydny(c.tydny, false)),
+        repa: repa(c.repa, false)
       });
     }
 
-    ven.pr = seznam(d.pr, true);
-    ven.issues = seznam(d.issues, false);
+    ven.pr = seznam(d.pr, 'pr');
+    ven.sloucene = seznam(d.sloucene, 'sloucene');
+    ven.issues = seznam(d.issues, 'issue');
     return ven;
   }
 
@@ -2070,15 +2241,14 @@ window.Etalon = window.Etalon || {};
       .then(konec, konec);
   }
 
-  /** Kopie řádku, ať si obrazovka nemůže přepsat, co se přečetlo. Cizí
+  /** Kopie pro obrazovku, ať si nemůže přepsat, co se přečetlo. Cizí
       soubor se čte jednou za spuštění a druhé čtení by pak vracelo něco
-      jiného než první. */
+      jiného než první. Kopie musí být hluboká: lide nesou vnořená pole
+      tydny a repa a mělká kopie by je nechala sdílená mezi obrazovkami.
+      Data jsou po myčkách čistý JSON, takže okruh přes text je poctivá
+      hluboká kopie bez vlastního procházení. */
   function tymKopie(x) {
-    var out = {};
-    for (var k in x) {
-      if (Object.prototype.hasOwnProperty.call(x, k)) out[k] = x[k];
-    }
-    return out;
+    return JSON.parse(JSON.stringify(x));
   }
 
   /** Až na volnoběh, tedy až bude appka hotová a nebude mít nic lepšího
@@ -2115,14 +2285,11 @@ window.Etalon = window.Etalon || {};
     // ta část obrazovky prostě nekreslí. Kdy je den, kdy soubor venku
     // vznikl, a prázdné kdy znamená, že se nic nenačetlo.
     tym: function () {
-      if (!tym) return { kdy: '', dnu: 0, lide: [], pr: [], issues: [] };
-      return {
-        kdy: tym.kdy,
-        dnu: tym.dnu,
-        lide: tym.lide.map(tymKopie),
-        pr: tym.pr.map(tymKopie),
-        issues: tym.issues.map(tymKopie)
-      };
+      if (!tym) {
+        return { kdy: '', od: '', dnu: 0, repa: [], lide: [], tydny: [],
+          pr: [], sloucene: [], issues: [] };
+      }
+      return tymKopie(tym);
     }
   };
 

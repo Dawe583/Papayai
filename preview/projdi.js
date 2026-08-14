@@ -2,12 +2,19 @@
    na každém počká, změří přetečení a uloží snímek. Cokoli, co spadne
    do konzole, je chyba a skript to vypíše.
 
-   Průchody jsou dva a každý se ptá na něco jiného:
+   Průchody jsou tři a každý se ptá na něco jiného:
 
      se zkušebními daty   appka s daty, která si tenhle skript vyrobí
                  sám, v paměti, při každém spuštění. Zkouší úkony, tedy
                  co appka doopravdy dělá: zápis hodin, fakturaci,
                  hledání, posun fáze. Bez dat by nebylo nad čím počítat.
+     s daty z GitHubu   appka nad zkušebním /tym.json přes malý http
+                 server: čtečka v app.js na file:// soubor schválně
+                 nečte, takže hlavní průchod vidí GitHub a Report jen
+                 prázdné. Zkouší se čtečka a zákryt týdnů, obrazovka
+                 GitHub s daty, přepínač Commity/Řádky, tři významy
+                 nuly, fronty i z klávesnice a v Reportu pruh týdnů
+                 okna a filtr Já.
      prázdná     appka tak, jak se otevře po instalaci, bez jediného
                  řádku dat. Tenhle stav uživatel uvidí jako první
                  a hledá se v něm dělení nulou a čtení z prázdného pole.
@@ -39,6 +46,7 @@
 'use strict';
 
 const fs = require('fs');
+const http = require('http');
 const path = require('path');
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 
@@ -53,7 +61,7 @@ const POHLEDY = [
   'uvod', 'panel', 'tyden', 'nabidka', 'zakazky', 'zakazka', 'nova', 'vyhled',
   'scenarios', 'vykaz', 'kasa', 'kasa-rok', 'faktura', 'zapis', 'hromadka',
   'hledani', 'klienti', 'klient', 'nabidky', 'sliby', 'terminy', 'revize',
-  'radar', 'outreach', 'board', 'report', 'ukony', 'data', 'nastaveni', 'rejstrik'
+  'radar', 'outreach', 'board', 'report', 'ukony', 'github', 'data', 'nastaveni', 'rejstrik'
 ];
 
 // Klíč úložiště a číslo verze se čtou ze zdroje data.js, neopisují se.
@@ -494,6 +502,336 @@ async function odkliz(p, jakySkin) {
 function pohledyVAppce(p) {
   return p.evaluate(() =>
     [...document.querySelectorAll('.view[data-view]')].map(v => v.dataset.view));
+}
+
+// ============================================================
+// ČINNOST Z GITHUBU NAD DATY
+//
+// Appka čte /tym.json jen přes http (čtečka v app.js na file:// ani na
+// síť bez spojení nesáhne), takže hlavní průchod po file:// vidí
+// obrazovky GitHub a Report jen bez souboru. Tenhle průchod proto
+// zvedne malý http server nad kořenem repozitáře, /tym.json mu podstrčí
+// vyrobený za běhu (stejná zásada jako u vyrobData: v repozitáři z něj
+// neleží ani řádek a zmizí s procesem) a zkouší, co se dá zkoušet
+// jedině nad daty: čtečku a zákryt týdnů, hero s aria popiskem,
+// přepínač Commity/Řádky, tři významy nuly po repozitářích, fronty
+// ťuknutím i z klávesnice, cíle dotyku a v Reportu pruh týdnů okna
+// a filtr Já včetně oddílu sloučených PR.
+//
+// Data jdou celou produkční cestou: fetch, myčky a stropy čtečky,
+// kopie pro obrazovku. Nic se nepodstrkává rovnou do paměti appky,
+// protože pak by se zkoušelo něco jiného, než co se v telefonu stane.
+// ============================================================
+
+/** Zkušební /tym.json, tvar po tym/schema.json. Vzniká v Node, protože
+    ho servíruje server, ale dny se počítají od dneška stejně jako ve
+    vyrobData(): server i prohlížeč běží na stejném stroji. Jména účtů
+    jsou zástupná stejně jako Klient A: zkouska-* se nedá přečíst jako
+    někdo skutečný. */
+function vyrobTymJson() {
+  const DEN = 86400000;
+  const d0 = new Date();
+  d0.setHours(0, 0, 0, 0);
+  const posun = (d, n) => new Date(d.getTime() + n * DEN);
+  const den = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') +
+    '-' + String(d.getDate()).padStart(2, '0');
+
+  // Týden dává GitHub od NEDĚLE. Pět týdnů, poslední je ten dnešní,
+  // okno běží od první neděle po dnešek.
+  const nedele = posun(d0, -d0.getDay());
+  const OD = [4, 3, 2, 1, 0].map(n => den(posun(nedele, -7 * n)));
+  const okno = Math.round((d0 - posun(nedele, -28)) / DEN) + 1;
+
+  // Minulý týden pondělím, stejně jako D.obdobi('tyden'): dva sloučené
+  // PR se kladou dovnitř a třetí schválně mimo, aby se dal chytit filtr
+  // období, a dva různí autoři, aby se dal chytit filtr Já.
+  const pondeli = posun(d0, -((d0.getDay() + 6) % 7));
+  const vTydnu = n => den(posun(pondeli, -7 + n));
+
+  const tyden = (od, commitu, pridano, ubrano) => ({ od, commitu, pridano, ubrano });
+
+  return {
+    verze: 1,
+    vzniklo: den(d0),
+    od: OD[0],
+    dnu: okno,
+    repa: [
+      // Tři významy nuly: ok s čísly, bezStatistiky s větou místo
+      // řádků, chybi s větou místo všech čísel.
+      { repo: 'zkouska/web', stav: 'ok', commitu: 62, pridano: 3100, ubrano: 940,
+        pr: 1, prSloucenych: 2, prZavrenych: 0, revizi: 5, issues: 2,
+        issuesZavrenych: 1, lidi: 2, kdy: den(d0) },
+      { repo: 'zkouska/api', stav: 'bezStatistiky', commitu: 43, pridano: 0, ubrano: 0,
+        pr: 1, prSloucenych: 1, prZavrenych: 0, revizi: 1, issues: 0,
+        issuesZavrenych: 0, lidi: 2, kdy: den(posun(d0, -1)) },
+      { repo: 'zkouska/mobil', stav: 'chybi', commitu: 0, pridano: 0, ubrano: 0,
+        pr: 0, prSloucenych: 0, prZavrenych: 0, revizi: 0, issues: 0,
+        issuesZavrenych: 0, lidi: 0, kdy: '' }
+    ],
+    lide: [
+      { gh: 'zkouska-david', commitu: 57, dnuPrace: 9, pridano: 2100, ubrano: 640,
+        souboru: 30, pr: 1, prSloucenych: 2, prZavrenych: 0, revizi: 2, issues: 1,
+        issuesZavrenych: 1, vetev: 'main', repo: 'zkouska/web', kdy: den(d0),
+        tydny: [tyden(OD[0], 7, 500, 120), tyden(OD[1], 18, 1400, 400),
+                tyden(OD[2], 5, 100, 30), tyden(OD[3], 13, 400, 120),
+                tyden(OD[4], 14, 200, 100)],
+        repa: [{ repo: 'zkouska/web', commitu: 57, pridano: 2100, ubrano: 640, kdy: den(d0) }] },
+      { gh: 'zkouska-max', commitu: 41, dnuPrace: 6, pridano: 900, ubrano: 260,
+        souboru: 12, pr: 1, prSloucenych: 1, prZavrenych: 0, revizi: 1, issues: 0,
+        issuesZavrenych: 0, vetev: 'api-limity', repo: 'zkouska/api', kdy: den(posun(d0, -1)),
+        tydny: [tyden(OD[0], 5, 300, 80), tyden(OD[1], 12, 700, 150),
+                tyden(OD[2], 3, 60, 10), tyden(OD[3], 11, 300, 90),
+                tyden(OD[4], 10, 140, 60)],
+        repa: [{ repo: 'zkouska/api', commitu: 41, pridano: 900, ubrano: 260, kdy: den(posun(d0, -1)) }] },
+      // Účet s rozbitým týdnem: nevalidní od čtečka zahodí, takže
+      // týdnů zbude míň než kořenových a svislý zákryt je pryč. Čtečka
+      // musí vrátit prázdno, ne pruh roztažený na jiný počet sloupců.
+      { gh: 'zkouska-cizi', commitu: 7, dnuPrace: 2, pridano: 80, ubrano: 10,
+        souboru: 3, pr: 0, prSloucenych: 0, prZavrenych: 0, revizi: 4, issues: 0,
+        issuesZavrenych: 0, vetev: '', repo: '', kdy: den(posun(d0, -3)),
+        tydny: [tyden(OD[0], 1, 10, 0), tyden('pokazeny-den', 2, 20, 5),
+                tyden(OD[2], 1, 10, 0), tyden(OD[3], 2, 30, 5),
+                tyden(OD[4], 1, 10, 0)],
+        repa: [] }
+    ],
+    // Součet commitů 105: na něm stojí kontrola hera i aria popisku.
+    tydny: [
+      { od: OD[0], commitu: 12, pridano: 800, ubrano: 200, lidi: 1 },
+      { od: OD[1], commitu: 30, pridano: 2100, ubrano: 550, lidi: 2 },
+      { od: OD[2], commitu: 8, pridano: 160, ubrano: 40, lidi: 2 },
+      { od: OD[3], commitu: 27, pridano: 700, ubrano: 210, lidi: 3 },
+      { od: OD[4], commitu: 28, pridano: 340, ubrano: 160, lidi: 3 }
+    ],
+    pr: [
+      { id: 'PR #405', nadpis: 'PR #405', kdo: 'zkouska-max', revize: 'zkouska-david',
+        revizi: 0, dnu: 8, pridano: 300, ubrano: 40, souboru: 4,
+        repo: 'zkouska/web', url: 'https://github.com/zkouska/web/pull/405' },
+      { id: 'PR #416', nadpis: 'PR #416', kdo: 'zkouska-david', revize: 'zkouska-max',
+        revizi: 1, dnu: 2, pridano: 160, ubrano: 20, souboru: 2,
+        repo: 'zkouska/api', url: 'https://github.com/zkouska/api/pull/416' }
+    ],
+    sloucene: [
+      { id: 'PR #101', nadpis: 'PR #101', kdo: 'zkouska-david', kdy: vTydnu(4),
+        dnu: 3, revizi: 2, pridano: 1240, ubrano: 180, souboru: 6,
+        repo: 'zkouska/web', url: 'https://github.com/zkouska/web/pull/101' },
+      { id: 'PR #202', nadpis: 'PR #202', kdo: 'zkouska-max', kdy: vTydnu(2),
+        dnu: 5, revizi: 0, pridano: 420, ubrano: 60, souboru: 3,
+        repo: 'zkouska/api', url: 'https://github.com/zkouska/api/pull/202' },
+      { id: 'PR #303', nadpis: 'PR #303', kdo: 'zkouska-david', kdy: den(posun(d0, -40)),
+        dnu: 2, revizi: 1, pridano: 90, ubrano: 15, souboru: 1,
+        repo: 'zkouska/web', url: 'https://github.com/zkouska/web/pull/303' }
+    ],
+    issues: [
+      { id: 'Issue #77', nadpis: 'Issue #77', kdo: 'zkouska-david', dnu: 3,
+        repo: 'zkouska/web', url: 'https://github.com/zkouska/web/issues/77' }
+    ]
+  };
+}
+
+/** Malý statický server nad kořenem repozitáře, /tym.json vrací
+    zkušební obsah. Servíruje se všechno včetně sw.js, protože appka
+    nad http žije celá a chybějící soubor by dělal chyby v konzoli,
+    které s tímhle průchodem nesouvisí. */
+function malyServer(tymJson) {
+  const TYPY = {
+    '.html': 'text/html; charset=utf-8',
+    '.js': 'text/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
+    '.webmanifest': 'application/manifest+json',
+    '.png': 'image/png',
+    '.svg': 'image/svg+xml'
+  };
+  return http.createServer((req, res) => {
+    const cesta = decodeURIComponent((req.url || '/').split('?')[0]);
+    if (cesta === '/tym.json') {
+      res.writeHead(200, { 'Content-Type': TYPY['.json'] });
+      res.end(JSON.stringify(tymJson));
+      return;
+    }
+    const soubor = path.normalize(path.join(root, cesta === '/' ? 'index.html' : '.' + cesta));
+    if (!soubor.startsWith(root + path.sep)) { res.writeHead(403); res.end(); return; }
+    fs.readFile(soubor, (e, data) => {
+      if (e) { res.writeHead(404); res.end(); return; }
+      res.writeHead(200, { 'Content-Type': TYPY[path.extname(soubor)] || 'application/octet-stream' });
+      res.end(data);
+    });
+  });
+}
+
+async function githubNadDaty(b, chyby, ukony) {
+  const server = malyServer(vyrobTymJson());
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const p = await okno(b, chyby);
+
+  async function zkusTym(popis, fn) {
+    try {
+      const r = await p.evaluate(fn);
+      ukony.push((r === false ? 'SELHALO ' : 'ok      ') + popis + (r && r !== true ? ' -> ' + r : ''));
+    } catch (e) {
+      ukony.push('SELHALO ' + popis + ' -> ' + e.message);
+    }
+  }
+
+  try {
+    // Stejná zkušební databáze jako hlavní průchod: Report potřebuje
+    // hodiny, aby měl proti commitům co postavit.
+    await nasadZkusebni(p, chyby);
+    await p.goto('http://127.0.0.1:' + server.address().port + '/index.html');
+
+    await p.waitForFunction(() => !!(window.Etalon && window.Etalon.app), null, { timeout: 15000 })
+      .catch(() => chyby.push('CHYBA: appka nad http nenaběhla, window.Etalon.app chybí'));
+    await p.waitForSelector('#start', { state: 'detached', timeout: 15000 }).catch(() => {});
+    await odkliz(p, skin);
+
+    // Spárování lidí s účty ze zkušebního souboru, stejná cesta, jakou
+    // jde Settings. Bez gh by filtr Já neměl koho vybrat.
+    await p.evaluate(() => {
+      const D = window.Etalon.data;
+      D.nastavGh('david', 'zkouska-david');
+      D.nastavGh('max', 'zkouska-max');
+    });
+
+    // Soubor jde na volnoběhu, tak se na něj počká.
+    const nacteno = await p.waitForFunction(() => window.Etalon.zvenku.tym().kdy !== '',
+      null, { timeout: 15000 }).then(() => true).catch(() => false);
+    if (!nacteno) {
+      chyby.push('CHYBA: /tym.json se do appky nenačetl a průchod nad daty z GitHubu nemá nad čím zkoušet');
+      return;
+    }
+
+    await zkusTym('čtečka tym.json drží zákryt týdnů lidí s kořenovými', () => {
+      const t = window.Etalon.zvenku.tym();
+      if (t.tydny.length !== 5) return false;
+      const david = t.lide[0], cizi = t.lide[2];
+      if (!david || david.tydny.length !== 5) return false;
+      if (!david.tydny.every((x, i) => x.od === t.tydny[i].od)) return false;
+      // Účet s rozbitým týdnem nesmí dostat pruh na jiném počtu
+      // sloupců: čtečka vrací prázdno, ne posunuté týdny.
+      if (!cizi || cizi.tydny.length !== 0) return false;
+      return t.lide.length + ' účty, zákryt drží, rozbitému zůstalo prázdno';
+    });
+
+    await p.evaluate(() => window.Etalon.app.jdi('github'));
+    await p.waitForTimeout(420);
+
+    await zkusTym('obrazovka GitHub kreslí data: hero s aria, lidé, tři významy nuly', () => {
+      const el = document.querySelector('.view[data-view="github"]');
+      const q = k => el.querySelector('[data-p="' + k + '"]');
+      if (q('telo').hidden || !q('prazdno').hidden) return false;
+      const hero = q('hero');
+      if (hero.dataset.odo !== '105') return false;
+      // Odometr rozkládá číslo na kotouče a odečítač by je četl po
+      // jednom, popisek musí říct hodnotu funkčně.
+      if (hero.getAttribute('aria-label') !== '105 commitů') return false;
+      if (el.querySelectorAll('[data-p="lide"] .clovek').length !== 3) return false;
+      // Pruh jen pro účty v zákrytu, rozbitý účet je bez pruhu.
+      if (el.querySelectorAll('[data-p="lide"] [data-pruh]').length !== 2) return false;
+      const repa = el.querySelectorAll('[data-p="repa"] .item');
+      if (repa.length !== 3) return false;
+      const texty = [...repa].map(r => r.textContent);
+      // Tisíce dělí D.cislo() tvrdou mezerou, ne obyčejnou.
+      if (!/3\u00a0100 přidaných/.test(texty[0])) return false;
+      if (!/teprve počítá/.test(texty[1]) || /\d přidaných/.test(texty[1])) return false;
+      if (!texty[2].includes('nedosáhlo se') || !repa[2].classList.contains('dira')) return false;
+      return 'hero 105 s aria, 3 účty a 2 pruhy, repa ok/počítá/chybí';
+    });
+
+    await zkusTym('přepínač Commity/Řádky přehodí graf i věty', () => {
+      const el = document.querySelector('.view[data-view="github"]');
+      const q = k => el.querySelector('[data-p="' + k + '"]');
+      const radky = el.querySelector('[data-akce="rezim"][data-id="radky"]');
+      radky.click();
+      if (el.dataset.rezim !== 'radky') return false;
+      if (radky.getAttribute('aria-pressed') !== 'true') return false;
+      if (q('vetaRadky').hidden) return false;
+      // bezStatistiky v souboru je, takže se v poloze Řádky jmenuje.
+      if (q('vetaPocita').hidden) return false;
+      // Šrafovaný díl ubraných řádků dostal výšku.
+      const ub = [...q('sloupce').querySelectorAll('i.ub')]
+        .some(i => parseInt(i.style.height, 10) > 0);
+      if (!ub) return false;
+      el.querySelector('[data-akce="rezim"][data-id="commity"]').click();
+      if (el.dataset.rezim !== 'commity' || !q('vetaRadky').hidden) return false;
+      return 'Řádky i zpět, věty a šrafování sedí';
+    });
+
+    await zkusTym('cíle dotyku na GitHubu drží 44 bodů', () => {
+      const el = document.querySelector('.view[data-view="github"]');
+      const cile = [...el.querySelectorAll('[data-akce="rezim"], [data-akce="fronta"]')];
+      if (!cile.length) return false;
+      const male = cile.map(c => c.getBoundingClientRect())
+        .filter(r => r.width < 44 || r.height < 44);
+      return male.length === 0 ? cile.length + ' cílů, všechny aspoň 44 bodů' : false;
+    });
+
+    await zkusTym('fronta PR se otevře ťuknutím i jedním Enterem', () => {
+      const el = document.querySelector('.view[data-view="github"]');
+      const radek = el.querySelector('[data-akce="fronta"][data-id="pr"]');
+      const vypis = el.querySelector('[data-p="prVypis"]');
+      if (!radek || !vypis || !vypis.hidden) return false;
+      const enter = () => radek.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      // Klávesnici obsluhuje rám syntetizovaným klikem. Jeden Enter
+      // otevře, druhý zavře; druhá obsluha v modulu by frontu otevřela
+      // a hned zavřela a z klávesnice by se nedala otevřít vůbec.
+      enter();
+      if (vypis.hidden || radek.getAttribute('aria-expanded') !== 'true') return false;
+      enter();
+      if (!vypis.hidden || radek.getAttribute('aria-expanded') !== 'false') return false;
+      radek.click();
+      if (vypis.hidden) return false;
+      // V rozbalení jsou odkazy ven jen https na GitHub a podtržení
+      // nese informaci "dá se ťuknout" i bez hoveru.
+      const odkazy = [...vypis.querySelectorAll('a.txt')];
+      if (odkazy.length !== 5) return false;
+      if (!odkazy.every(a => a.href.indexOf('https://github.com/') === 0)) return false;
+      if (getComputedStyle(odkazy[0]).textDecorationLine !== 'underline') return false;
+      radek.click();
+      if (!vypis.hidden) return false;
+      return 'Enter jednou přepne, klik jednou přepne, 5 odkazů podtržených';
+    });
+
+    await p.evaluate(() => window.Etalon.app.jdi('report'));
+    await p.waitForTimeout(420);
+
+    await zkusTym('Report pod Já: pruh týdnů člověka a jen jeho sloučené PR', () => {
+      const el = document.querySelector('.view[data-view="report"]');
+      const q = k => el.querySelector('[data-p="' + k + '"]');
+      if (el.dataset.kdo !== 'ja') return false;
+      // Pruh týdnů okna: pod Já týdny účtu vybraného člověka.
+      const okno = q('okno');
+      if (okno.hidden || okno.children.length !== 5) return false;
+      const text = q('text').textContent;
+      if (!text.includes('SLOUČENÉ PULL REQUESTY')) return false;
+      // Hlavička jmenuje jednoho člověka, tak v oddílu smí být jen
+      // jeho PR z období: cizí PR #202 ani starý PR #303 tam nesmí.
+      if (!text.includes('PR #101')) return false;
+      if (text.includes('PR #202') || text.includes('PR #303')) return false;
+      return 'okno 5 týdnů, sloučené jen vybraného člověka a za období';
+    });
+
+    await zkusTym('Report pod Všichni: kořenové týdny s tuší a sloučené všech', () => {
+      const el = document.querySelector('.view[data-view="report"]');
+      const q = k => el.querySelector('[data-p="' + k + '"]');
+      el.querySelector('[data-akce="kdo"][data-id="vsichni"]').click();
+      if (el.dataset.kdo !== 'vsichni') return false;
+      const okno = q('okno');
+      if (okno.hidden || okno.children.length !== 5) return false;
+      // Aspoň jeden týden protnutý obdobím reportu má plnou tuš.
+      if (!okno.querySelector('.bar.hi')) return false;
+      const text = q('text').textContent;
+      if (!text.includes('PR #101') || !text.includes('PR #202')) return false;
+      if (text.includes('PR #303')) return false;
+      if (!text.includes('HODINY ZA OBDOBÍ PROTI COMMITŮM')) return false;
+      return 'okno 5 týdnů s tuší, sloučené obou, oddíl GitHubu stojí';
+    });
+
+    await p.screenshot({ path: path.join(OUT, 'tym-github-' + skin.slice(5) + '.png') });
+  } finally {
+    await p.close().catch(() => {});
+    await new Promise(r => server.close(r));
+  }
 }
 
 // ============================================================
@@ -1030,6 +1368,11 @@ async function prazdnaAppka(b) {
 
   await p.close();
 
+  // Činnost z GitHubu nad daty, ve vlastním okně a přes vlastní http
+  // server: file:// soubor zvenku nečte. Při zkoušení jedné obrazovky
+  // se přeskakuje stejně jako prázdný průchod.
+  if (!jen) await githubNadDaty(b, chyby, ukony);
+
   // Prázdná appka. Zkouší se až tady, v čerstvém okně, protože zkušební
   // data z prvního průchodu leží v jeho úložišti a do prázdna nesmí.
   // Při zkoušení jedné obrazovky se přeskakuje, to je práce na minutu
@@ -1091,6 +1434,10 @@ async function prazdnaAppka(b) {
   console.log('zkušební data vyrobená za běhu: ' + nasazeno.zakazky + ' zakázek, ' +
               nasazeno.klienti + ' klientů, ' + nasazeno.zaznamy + ' záznamů času');
   console.log('v repozitáři z nich neleží ani řádek, vznikla ve vyrobData() a zmizí s oknem');
+  if (!jen) {
+    console.log('k tomu zkušební /tym.json z vyrobTymJson() přes malý http server, v repozitáři');
+    console.log('z něj taky neleží ani řádek; zkouší se jím GitHub a Report nad daty');
+  }
   if (prazdna) {
     console.log('tvar proti osivu: ' + (tvar.length ? tvar.join('; ') : 'sedí, klíč po klíči'));
   }

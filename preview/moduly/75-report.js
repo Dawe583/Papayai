@@ -32,6 +32,29 @@
       schránky jde přesně to, co je vidět na displeji. Appka ho nikdy
       neodesílá sama, ten zámek platí dál.
 
+   K tomu čtyři věci z tym/README.md (oddíl "Co musí obrazovka vědět,
+   aby nelhala"), které se nesmí splést:
+
+   1. Řádky (pridano/ubrano) u člověka jsou JEN z výchozí větve; u pr[]
+      a sloucene[] jsou naopak z celého pull requestu, tedy i z větve.
+      Dvě různá čísla pod stejným jménem, každé na svém objektu, nikdy
+      se nesčítají ani nestaví vedle sebe bez dovětku.
+   2. Nula může být stav, ne výsledek. repa[].stav má tři významy: ok
+      je poctivé prázdno, bezStatistiky znamená, že GitHub řádky teprve
+      počítá (commity a PR přitom platí a nuly řádků se NIKDY nevypíšou
+      jako čísla), chybi znamená, že se na repozitář nedosáhlo a nedá
+      se říct nic.
+   3. Týden začíná NEDĚLÍ, tak ho dává GitHub. Popisky sloupců okna
+      jsou neděle a lide[].tydny mají zaručeně stejný počet a pořadí
+      týdnů jako kořenové tydny[].
+   4. Součty sedí, ledaže něco useklo o strop: useknuté číslo se rovná
+      přesně stropu a rovnost součtů se pak nikde netvrdí.
+
+   A pravidla 5 až 7 z téhož oddílu: (5) období souboru není období
+   reportu a stojí napsané u čísel i v textu do schránky; (6) stropy
+   jdou po polích, drží je čtečka v app.js; (7) souboru není počet
+   různých souborů, týž soubor ve dvou PR se počítá dvakrát.
+
    Prázdný stav je hlavní stav. Appka se otevírá prázdná a většina
    období v ní nic nemá, takže report nad prázdnem musí říct, že se nic
    nestalo, ne ukázat tabulku nul. Přepínač období přitom zůstane, aby
@@ -71,8 +94,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function tym() {
     var z = window.Etalon.zvenku;
     if (z && typeof z.tym === 'function') return z.tym();
-    return { kdy: '', dnu: 0, lide: [], pr: [], issues: [] };
+    return { kdy: '', od: '', dnu: 0, repa: [], lide: [], tydny: [],
+      pr: [], sloucene: [], issues: [] };
   }
+
+  // Výška sloupců v pruhu týdnů okna. Musí sedět s <style> ve fragmentu
+  // 30-report.html: plocha .okno 40, popisek 9 a jeho odsazení 3. Když
+  // se změní jedno, musí se druhé taky.
+  var VYSKA_OKNA = 28;
 
   // ============================================================
   // NÁŘADÍ
@@ -138,6 +167,37 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var s = ((x.cislo ? x.cislo + ' ' : '') + (x.nazev || '')).trim();
     if (x.klient) s += ' (' + x.klient + ')';
     return s;
+  }
+
+  /** Účet se pojmenuje jménem člověka, když se najde přes gh
+      v nastaveni.lide, jinak zůstane holé přihlašovací jméno. Totéž
+      pravidlo jako v dvojici: nikdo ze souboru nevypadne jen proto,
+      že se ho nepodařilo spárovat. */
+  function jmenoUctu(gh) {
+    var c = gh ? D.clovekPodleGh(gh) : null;
+    return c ? c.jm : (gh || '');
+  }
+
+  /** Výčet repozitářů do věty: "a/b", "a/b a c/d", "a/b, c/d a e/f". */
+  function vycet(pole) {
+    if (pole.length < 2) return pole.join('');
+    return pole.slice(0, -1).join(', ') + ' a ' + pole[pole.length - 1];
+  }
+
+  /** Repozitáře, kterým GitHub řádky teprve počítá. Jejich nuly
+      pridano/ubrano nic neříkají a přenášejí se i do čísel u lidí,
+      takže se řádky v tom stavu zamlčí celé a řekne se věta. */
+  function pocitane(t) {
+    return t.repa.filter(function (r) { return r.stav === 'bezStatistiky'; })
+      .map(function (r) { return r.repo; });
+  }
+
+  /** Repozitáře, na které se nedosáhlo. Nedá se o nich říct nic a
+      v mailu už kolem čísel žádná obrazovka nebude, tak je věta
+      jmenuje. */
+  function nedosazene(t) {
+    return t.repa.filter(function (r) { return r.stav === 'chybi'; })
+      .map(function (r) { return r.repo; });
   }
 
   // ============================================================
@@ -232,7 +292,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // kterého hodiny něco znamenají.
         vlastni: true,
         commitu: u.commitu,
-        pr: u.pr
+        pr: u.pr,
+        // Objem a počty kolem PR, revizí a issues. Řádky jsou JEN
+        // z výchozí větve, viz hlavička, a dny práce jsou období:
+        // nula znamená, že se neví nebo se nedělo.
+        pridano: u.pridano,
+        ubrano: u.ubrano,
+        dnuPrace: u.dnuPrace,
+        prSloucenych: u.prSloucenych,
+        revizi: u.revizi,
+        issuesZavrenych: u.issuesZavrenych
       });
     });
 
@@ -241,7 +310,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var klic = u.gh ? u.gh.toLowerCase() : '';
         if (!klic || vzato[klic]) return;
         out.push({
-          jm: u.gh, minut: 0, vlastni: false, commitu: u.commitu, pr: u.pr
+          jm: u.gh, minut: 0, vlastni: false, commitu: u.commitu, pr: u.pr,
+          pridano: u.pridano, ubrano: u.ubrano, dnuPrace: u.dnuPrace,
+          prSloucenych: u.prSloucenych, revizi: u.revizi,
+          issuesZavrenych: u.issuesZavrenych
         });
       });
     }
@@ -249,11 +321,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return out;
   }
 
-  /** Okno, za které se venku počítaly commity: končí dnem snímku a je
-      tak dlouhé, kolik říká dnu. Prázdno znamená, že se okno neví, a to
-      je poctivý stav, ne chyba, viz tymDnu() v app.js. */
+  /** Okno, za které se venku počítaly commity. Kořenové od ho dává
+      rovnou (první den okna je vždycky neděle) a dopočet z kdy a dnu
+      zůstává jako záloha pro soubor, který od nenese: okno pak končí
+      dnem snímku a je tak dlouhé, kolik říká dnu. Prázdno znamená, že
+      se okno neví, a to je poctivý stav, ne chyba, viz tymDnu()
+      v app.js. */
   function oknoCommitu(t) {
-    if (!t.kdy || !t.dnu) return null;
+    if (!t.dnu) return null;
+    if (t.od) return { od: t.od, do: D.den(D.posun(D.zDne(t.od), t.dnu - 1)) };
+    if (!t.kdy) return null;
     return { od: D.den(D.posun(D.zDne(t.kdy), -(t.dnu - 1))), do: t.kdy };
   }
 
@@ -311,6 +388,96 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
+  // TÝDNY OKNA SOUBORU
+  //
+  // Jeden pruh sloupců pod dvojicí, aparát z 60-vyhled.js: sloupce se
+  // nepřestavují zápisem, mění se jen výšky dílů, takže přepnutí
+  // období i člověka jede přechodem z pohyb.css a růst při příchodu
+  // dá najezd na .bars zadarmo.
+  //
+  // Sloupce ukazují CELÉ okno souboru a plnou tuš .hi dostanou jen
+  // týdny protnuté obdobím reportu: okno je stupnice, období reportu
+  // značka na ní, a rozdíl dvou období (pravidlo 5 z tym/README.md)
+  // se tak stane viditelnou mechanikou přístroje. Když se období
+  // s oknem nepotkává ani jedním dnem, žádná tuš není a řekne to
+  // rytá věta: nula commitů za okno mimo report není zpráva o reportu.
+  // ============================================================
+
+  /** Čí týdny se kreslí: kořenové tydny pro všechny, tydny účtu
+      vybraného člověka pro Já. Člověk bez spárovaného účtu žádné
+      týdny nemá a pruh se nekreslí: prázdno je stav, ne nuly. */
+  function tydnyOkna(t, kdoId) {
+    if (!kdoId) return t.tydny;
+    var gh = '';
+    D.lide().forEach(function (c) {
+      if (c && c.id === kdoId && c.gh) gh = String(c.gh).toLowerCase();
+    });
+    var ven = [];
+    if (gh) {
+      t.lide.forEach(function (u) {
+        if (u.gh && u.gh.toLowerCase() === gh) ven = u.tydny;
+      });
+    }
+    return ven;
+  }
+
+  function novySloupecOkna() {
+    var bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.appendChild(document.createElement('i'));
+    bar.appendChild(document.createElement('span'));
+    return bar;
+  }
+
+  function kresliOkno(el, t, kdoId, r) {
+    var tydny = tydnyOkna(t, kdoId);
+    var host = ukaz(el, 'okno', tydny.length > 0);
+    if (!host || !tydny.length) { ukaz(el, 'oknoVeta', false); return; }
+
+    // Stupnice po nejvyšší hodnotě. Nula by dělila nulou, tak se
+    // zvedne na jedničku; nula pak kreslí 0 bodů a minimum 2 body má
+    // jen nenulová hodnota, vzor dil() z 60-vyhled.js.
+    var nej = tydny.reduce(function (a, x) { return Math.max(a, x.commitu); }, 0) || 1;
+
+    var stavba = host.childElementCount !== tydny.length;
+    if (stavba) host.textContent = '';
+
+    // Při víc než osmi týdnech se popisky vejdou jen ob sloupec.
+    var obSloupec = tydny.length > 8;
+    var protnuto = 0;
+
+    tydny.forEach(function (x, i) {
+      var bar = stavba ? null : host.children[i];
+      if (!bar) { bar = novySloupecOkna(); host.appendChild(bar); }
+
+      bar.children[0].style.height =
+        (x.commitu > 0 ? Math.max(2, Math.round(x.commitu / nej * VYSKA_OKNA)) : 0) + 'px';
+
+      // Týden jde od neděle od šest dní dopředu. Protíná se s obdobím
+      // reportu stejným pravidlem jako okno celé, viz potkajiSe().
+      var hi = potkajiSe(r, { od: x.od, do: D.den(D.posun(D.zDne(x.od), 6)) });
+      if (hi) protnuto++;
+      bar.classList.toggle('hi', hi);
+
+      var popisek = (!obSloupec || i % 2 === 0) ? D.datumKratce(x.od) : '';
+      if (bar.children[1].textContent !== popisek) bar.children[1].textContent = popisek;
+
+      var titulek = 'týden od ' + D.datumKratce(x.od) + ', ' + x.commitu + ' ' +
+        kusy(x.commitu, 'commit', 'commity', 'commitů');
+      if (bar.title !== titulek) bar.title = titulek;
+    });
+
+    var popis = 'Commity po týdnech okna souboru, plnou tuší týdny protnuté obdobím reportu';
+    if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
+
+    ukaz(el, 'oknoVeta', !protnuto);
+    if (!protnuto) {
+      pis(el, 'oknoVeta', 'Období reportu se s oknem souboru nepotkává ' +
+        'ani jedním dnem, plnou tuš proto nemá žádný týden.');
+    }
+  }
+
+  // ============================================================
   // TEXT
   //
   // To hlavní, co obrazovka vyrábí. Skládá se z pevných vět a z čísel,
@@ -337,6 +504,73 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return radky;
   }
 
+  /** Sloučené pull requesty za období reportu. Jediný seznam ze
+      souboru, který se s obdobím dá protnout poctivě: nese den
+      sloučení. Jde od nejčerstvějšího, jak leží v souboru, nadpisy
+      jsou skládané z čísla (PR #412), nikdy opsaný cizí text, a objem
+      je z celého PR včetně větve, tedy jiné číslo než řádky u člověka
+      (pravidlo 1 z hlavičky). Hotová práce jde první, proto oddíl
+      stojí před zmínkou otevřených PR v oddílu GitHubu.
+
+      Pod filtrem Já se oddíl protíná i s člověkem, ne jen s obdobím:
+      hlavička reportu jmenuje, čí práce v něm je, a cizí sloučené PR
+      by z ní dělaly lež. Účet se bere z r.gh (report() ho nese) a
+      porovnává se malými písmeny jako všude. Člověk bez spárovaného
+      gh v části z GitHubu nefiguruje, takže se oddíl vynechá celý,
+      stejně jako se mu vynechává oddíl GitHubu. */
+  function oddilSloucene(r, t) {
+    var gh = r.gh ? String(r.gh).toLowerCase() : '';
+    if (r.kdo && !gh) return [];
+    var vObdobi = t.sloucene.filter(function (x) {
+      if (gh && (!x.kdo || x.kdo.toLowerCase() !== gh)) return false;
+      return (!r.od || r.od <= x.kdy) && (!r.do || x.kdy <= r.do);
+    });
+    if (!vObdobi.length) return [];
+    var radky = ['', 'SLOUČENÉ PULL REQUESTY'];
+    vObdobi.forEach(function (x) {
+      var radek = '  ' + D.datumKratce(x.kdy) + ' ' + x.nadpis;
+      if (x.repo) radek += ', ' + x.repo;
+      if (x.kdo) radek += ', ' + jmenoUctu(x.kdo);
+      // Nula revizí u sloučeného PR je zpráva, ne prázdno: sloučil si
+      // ho sám a nikdo cizí ho nečetl.
+      radek += ', ' + (x.revizi ? 'revizí: ' + x.revizi : 'sloučil si sám');
+      if (x.pridano || x.ubrano) {
+        radek += ', ' + D.cislo(x.pridano) + ' přidaných a ' +
+          D.cislo(x.ubrano) + ' ubraných z PR včetně větve';
+      }
+      radky.push(radek);
+    });
+    return radky;
+  }
+
+  /** Pododdíl OBJEM: přidané a ubrané řádky a dny práce. Řádky u
+      člověka jsou JEN z výchozí větve (pravidlo 1 z hlavičky) a věta
+      to nese povinně. Při bezStatistiky jsou nuly řádků nuly, které
+      nic neříkají, tak se místo čísel řekne věta a jmenují se
+      repozitáře: v mailu už kolem čísel žádná obrazovka nebude. */
+  function pododdilObjem(dv, t) {
+    var pocita = pocitane(t);
+    var casti;
+    if (pocita.length) {
+      casti = ['Objem: řádky z ' + vycet(pocita) + ' GitHub teprve počítá, ' +
+        'commity platí; příští běh to obvykle spraví'];
+    } else {
+      var pridano = 0, ubrano = 0;
+      dv.forEach(function (x) { pridano += x.pridano; ubrano += x.ubrano; });
+      casti = ['Objem, řádky jen z výchozí větve: ' + D.cislo(pridano) +
+        ' přidaných, ' + D.cislo(ubrano) + ' ubraných'];
+    }
+    // Dny práce jen u lidí, kteří nějaké mají. Nula je stav (neví se,
+    // nebo se nedělo), ne výsledek, tak se jako číslo nepíše.
+    var dny = dv.filter(function (x) { return x.dnuPrace; });
+    if (dny.length) {
+      casti.push('dny práce: ' + dny.map(function (x) {
+        return x.jm + ' ' + x.dnuPrace;
+      }).join(', '));
+    }
+    return ['  ' + casti.join('; ') + '.'];
+  }
+
   function oddilGithub(dv, t) {
     if (!dv.length) return [];
 
@@ -352,6 +586,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var c = x.commitu
         ? x.commitu + ' ' + kusy(x.commitu, 'commit', 'commity', 'commitů')
         : 'bez commitu';
+      // Revize a zavřené issues, tedy práce, která v commitech vidět
+      // není: kdo čte cizí kód, má klidně nulu commitů. Nulové položky
+      // se nepíšou.
+      if (x.revizi) {
+        c += ', ' + x.revizi + ' ' + kusy(x.revizi, 'revize', 'revize', 'revizí');
+      }
+      if (x.issuesZavrenych) {
+        c += ', ' + x.issuesZavrenych + ' ' + kusy(x.issuesZavrenych,
+          'issue zavřené', 'issues zavřené', 'issues zavřených');
+      }
       // U účtu bez člověka se nepíše "bez hodin". Nebyla by to pravda
       // o jeho práci, ale o tomhle přístroji, tak na řádku zůstane jen
       // to, co se opravdu ví, a proč tam hodiny nejsou, řekne oddíl
@@ -365,6 +609,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         'ostatní účty nesou jen commity.');
     }
 
+    radky = radky.concat(pododdilObjem(dv, t));
+
+    // Repozitáře, na které se nedosáhlo, jmenuje věta: jejich čísla
+    // v souhrnu nejsou a nedosažitelný repozitář nesmí vypadat jako
+    // repozitář, kde se nic neděje.
+    var chybi = nedosazene(t);
+    if (chybi.length) {
+      radky.push('  Na ' + vycet(chybi) + ' se nedosáhlo, ' +
+        (chybi.length === 1 ? 'jeho' : 'jejich') + ' čísla v souhrnu nejsou.');
+    }
+
     // Pull requesty jsou stav, ne období: kolik jich právě teď leží
     // otevřených. Proto jen počet a na jednom řádku, ne seznam nadpisů.
     // Cizí text z GitHubu se do reportu, který jde klientovi, nepřepisuje.
@@ -374,7 +629,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         return x.jm + ' ' + x.pr;
       }).join(', ') + '.');
     }
-    if (t.kdy) radky.push('  Snímek z GitHubu z ' + denRok(t.kdy) + '.');
+    // Okno souboru stojí i v textu: v mailu už kolem čísel nebude
+    // obrazovka, která by ho nesla, pravidlo 5 z hlavičky.
+    if (t.kdy) {
+      var snimek = '  Snímek z GitHubu z ' + denRok(t.kdy);
+      if (t.od && t.dnu) snimek += ', okno od ' + D.datumKratce(t.od) + ', ' + D.dnu(t.dnu);
+      radky.push(snimek + '.');
+    }
     return radky;
   }
 
@@ -423,8 +684,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       'Report, ' + ob.nazev.toLowerCase(),
       rozsahDnu(r.od, r.do) + ', ' + (r.jmeno || 'všichni')
     ];
+    // Hotová práce první: sloučené PR jsou za období reportu a stojí
+    // před oddílem GitHubu, ve kterém se zmiňují otevřené PR.
     radky = radky
       .concat(oddilHodiny(r))
+      .concat(oddilSloucene(r, t))
       .concat(oddilGithub(dv, t))
       .concat(oddilFaze(r))
       .concat(oddilSliby(r))
@@ -633,8 +897,31 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // že se nic nenacommitovalo, kdežto pravda je, že se to neví.
       ukaz(el, 'git', dv.length > 0);
       pisTise(el, 'commity', D.cislo(commitu));
-      var slovo = kusy(commitu, 'commit', 'commity', 'commitů');
-      pis(el, 'commityPod', t.dnu ? slovo + ', ' + D.dnu(t.dnu) : slovo);
+      // Sub nese okno souboru a objem. Řádky jsou JEN z výchozí větve
+      // a věta to říká; při bezStatistiky jsou to nuly, které nic
+      // neříkají, tak se místo čísel řekne, že se řádky teprve
+      // počítají. Nikdy se nevypíšou jako čísla.
+      var sub = [kusy(commitu, 'commit', 'commity', 'commitů')];
+      if (t.dnu) sub.push('okno ' + D.dnu(t.dnu));
+      if (dv.length) {
+        if (pocitane(t).length) {
+          sub.push('řádky GitHub teprve počítá');
+        } else {
+          var pridano = 0, ubrano = 0;
+          dv.forEach(function (x) { pridano += x.pridano; ubrano += x.ubrano; });
+          // Tvrdá mezera uvnitř čísla: sub se smí lámat mezi údaji, ne
+          // uprostřed tisíců, "1" na jednom a "200" na druhém řádku by
+          // se četlo jako dvě čísla.
+          sub.push('řádky jen z výchozí větve: ' +
+            D.cislo(pridano).replace(/ /g, '\u00a0') + ' přidaných, ' +
+            D.cislo(ubrano).replace(/ /g, '\u00a0') + ' ubraných');
+        }
+      }
+      pis(el, 'commityPod', sub.join(', '));
+
+      // Týdny okna souboru pod dvojicí: pruh za všechny z kořenových
+      // tydny, pod filtrem Já z týdnů účtu vybraného člověka.
+      kresliOkno(el, t, kdoId, r);
 
       // Který den a který člověk se na displej zvlášť nepíše: stojí to na
       // prvních dvou řádcích textu hned pod linkou. Do textu to patří,

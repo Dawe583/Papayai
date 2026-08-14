@@ -123,11 +123,34 @@ Pozor: medailon je jediná cesta na `nabidka` a na `ukony`. Než zmizí,
 musí obojí vést odjinud, jinak se dvě obrazovky stanou nedosažitelnými.
 Změřit tabulátorem, ne odhadnout.
 
-## 4. Zvláštní sekce na GitHub
+## 4. Zvláštní sekce na GitHub. Hotovo
 
 Vlastní obrazovka, ne jen pruh pod rozdělovníkem. Má ukázat, co sběr
 posbírá: kolik commitů, PR, revizí a issues kdo má, kolik toho přidal
 a ubral, jak to jde v čase po týdnech a na kterých repozitářích.
+
+**Stav: hotovo, 14. srpna.** Nová obrazovka `github` (fragment
+`preview/screens/32-github.html`, modul `preview/moduly/72-github.js`),
+celá rytina nad `window.Etalon.zvenku.tym()`: hlava s oknem souboru,
+hero s commity za okno (jedině součet kořenových `tydny[].commitu`),
+čtyři tichá čísla z `repa[]` s rytou větou o původu, týdenní sloupce
+za tým s přepínačem Commity/Řádky (materiály z Runway, různé stupnice
+se nikdy nekreslí do jednoho grafu), matice pruhů po lidech nad
+společnou stupnicí, řádky po repozitářích se třemi významy nuly
+(bezStatistiky říká větu místo nul, chybi má čárkovaný rám), dvě
+fronty za ťuknutím (sloučené PR první, nadpisy skládané z čísla)
+a pata s původem dat. Prázdný stav je hlavní stav. Vstup je dvojí:
+položka GitHub v hlavní nabídce (`D.MODULY` v `preview/data.js`
+a opis v `02-nabidka.html`, značka commitu z 30-report.html) a pruh
+Společné na Boardu (`data-go="github"`). Obrazovka se roluje, výjimka
+s důvodem je v `check.js`: matice lidí a repozitářů se na jednu desku
+poctivě nevejde, hlava s oknem souboru zůstává nahoře.
+
+**Navazující připravená položka:** akordeonový detail člověka na
+obrazovce GitHub, tedy jeho `repa[]` a objem (přidáno, ubráno,
+`souboru` s větou, že to není počet různých souborů). Čtečka ta data
+už čte, kreslit se zatím nekreslí; přidat až po ověření, že se
+galerijní ukázka dál vejde.
 
 ## 5. Přihlášení do GitHubu z appky a import všech repozitářů
 
@@ -222,18 +245,28 @@ commitu `a1eb281`, zbývají jen v galerii `/nahled/` a ve zkouškách, kde
 drží měření rozpočtů 29 obrazovek a 18 úkonů průchodu. Smazat je znamená
 přijít o ně. Čeká na Davidovo rozhodnutí, ptát se až nad hotovou appkou.
 
-## 10. Stropy ve čtenáři tym.json přestaly sedět se schématem
+## 10. Stropy ve čtenáři tym.json přestaly sedět se schématem. Hotovo
 
 Sběr nově vrací víc druhů čísel a každé má ve schématu vlastní strop,
-ale `preview/app.js` je pouští jedním společným `TYM_CISLO` (99999).
+ale `preview/app.js` je pouštěl jedním společným `TYM_CISLO` (99999).
 Dvě chyby naráz: `pridano` smí být až 9999999, takže ho společný strop
-usekne, a `dnu` smí být nejvýš 182, takže ho naopak pustí příliš vysoko.
+usekl, a `dnu` smí být nejvýš 182, takže ho naopak pustil příliš vysoko.
 Stropy patří po polích. Celá tabulka je v `tym/README.md`.
 
-Projeví se to, teprve až Report ta nová čísla začne kreslit, takže to
-patří k té práci, ne před ni.
+**Stav: hotovo, 14. srpna.** Čtečka má stropy po polích zrcadlící
+`tym/schema.json`: `TYM_POCET` 99999, `TYM_RADKY` 9999999,
+`TYM_LIDI_MAX` 999, `TYM_REPA` 8, `TYM_TYDNU` 26; `tymCislo()` dostává
+strop parametrem, období jdou přes `tymDnu()` (mimo rozsah nula, tedy
+"neví se": okno 1 až 182, `dnuPrace` nejvýš okno, `tydny[].dnu` 0 až 7)
+a `repa[].stav` čte nová myčka `tymStav` (řádek s jiným stavem se celý
+zahodí). Vědomá změna chování: `TYM_DNU` spadl z 365 na 182, takže
+pokažený soubor se `dnu` 183 a víc nově dává 0 = "období se neví",
+dřív se kreslil. `tymZpracuj` zároveň čte celý nový tvar souboru
+(`od`, `repa`, `tydny`, `sloucene`, objem a počty u lidí i u PR),
+`tymKopie` je hluboká a prázdný objekt se všemi klíči je na třech
+místech naráz (`app.js`, `75-report.js`, `78-ukony.js`).
 
-## 11. Report má ukázat, co sběr nově umí
+## 11. Report má ukázat, co sběr nově umí. Hotovo
 
 Nový tvar `tym.json` je popsaný klíč po klíči v `tym/README.md`. Report
 z něj dnes čte jen commity a otevřené pull requesty. Nově je k dispozici
@@ -246,3 +279,16 @@ Nejdůležitější: řádky u člověka jsou jen z výchozí větve, kdežto ř
 u pull requestu jsou i z větve. Stejné jméno, dva rozsahy. A nula má tři
 významy: nedělo se nic, statistika se teprve počítá, nebo se na
 repozitář nedosáhlo. Tvářit se, že jsou to tytéž nuly, je lež o cizí práci.
+
+**Stav: hotovo, 14. srpna.** Report kreslí pod dvojicí týdny okna
+souboru: sloupce jsou commity za celé okno (kořenové `tydny` pro
+Všechny, `lide[].tydny` vybraného člověka pro Já) a plnou tuš mají jen
+týdny protnuté obdobím reportu, takže rozdíl dvou období je viditelná
+mechanika přístroje; když se období s oknem nepotkává, řekne to rytá
+věta. Sub pod commity nese okno a objem (řádky jen z výchozí větve, při
+bezStatistiky větu místo čísel) a `oknoCommitu()` bere přednostně
+kořenové `od`. Text do schránky má nový oddíl SLOUČENÉ PULL REQUESTY
+protnutý dnem sloučení s obdobím reportu (hotová práce první, stojí
+před zmínkou otevřených PR), na řádcích lidí revize a zavřené issues,
+pododdíl Objem s povinnou větou o výchozí větvi, věty jmenující
+repozitáře ve stavech bezStatistiky a chybi a okno souboru u snímku.
