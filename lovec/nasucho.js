@@ -510,6 +510,25 @@ async function main() {
   overit('u každé položky je zdrojová URL a datum', sUrl);
 
   // ------------------------------------------------------------
+  /* Osobní údaje z odpovědi zdroje. Ve vzorku je schválně kontaktní osoba
+     se jménem, e-mailem a telefonem, protože přesně to Hlídač u zakázek
+     posílá. Lovec je k ničemu nepotřebuje, takže nemají co dělat ani
+     v surove.json: kdo má ten soubor na disku, měl by jinak na disku
+     jména úředníků, kteří zakázku vypsali. */
+  console.log('\nOsobní údaje');
+  const surovaText = JSON.stringify(surova);
+  for (const udaj of ['Jana Dvořáková', 'jana.dvorakova@priklad.cz', '377 123 456']) {
+    overit('ze sběru nevyšlo ' + udaj, surovaText.indexOf(udaj) < 0);
+  }
+  overit('a je vidět, co se vyhodilo',
+    surova.osobniSmazano.join(', ') === 'KontaktniEmail, KontaktniOsoba, KontaktniTelefon',
+    surova.osobniSmazano.join(', '));
+  // Zadavatel je organizace, ne člověk, a Hlídač ho posílá v poli Jmeno.
+  // Kdyby vzor vyhazoval i jmeno, zmizel by s osobními údaji i název úřadu.
+  overit('název zadavatele zůstal',
+    surova.zaznamy[0].Zadavatel.Jmeno === 'Městská knihovna Rokycany',
+    JSON.stringify(surova.zaznamy[0].Zadavatel));
+
   console.log('\nZdroj 1, Hlídač státu');
   overit('zakázky jsou vyzvednuté nahoru, jak je čeká posud.js', surova.zaznamy.length === 7,
     'je jich ' + surova.zaznamy.length);

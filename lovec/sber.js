@@ -140,12 +140,23 @@ async function sber(volby) {
 
   const zakazky = zdroje[hlidac.jmeno] || { polozky: [], dotaz: null };
 
+  /* Osobní údaje ven, a to tady, ne až v main(). Kdyby se čistilo až před
+     zápisem, platila by ta záruka jen pro běh z příkazové řádky a každý
+     další volající, včetně zkoušek, by dostal data se jmény. Záruka, která
+     platí jen na jedné ze dvou cest, se dřív nebo později obejde. */
+  const ocistene = bezOsobnich({ zdroje, zaznamy: zakazky.polozky || [] });
+
   return {
     verze: VERZE,
     stazeno: new Date().toISOString(),
     uvedeniZdroju,
     chybejici,
-    zdroje,
+    zdroje: ocistene.data.zdroje,
+
+    /* Co z odpovědi vypadlo jako osobní údaj. Je to v datech schválně:
+       kdyby se to jednou přestalo plnit, je to signál, že zdroj pole
+       přejmenoval, ne že přestal osobní údaje posílat. */
+    osobniSmazano: [...new Set(ocistene.smazano)].sort(),
 
     /* Zakázky z Hlídače vyzvednuté nahoru, protože přesně tohle čte posud.js
        a jeho tvar se touhle etapou nemění. Nálezy do appky plynou zatím
@@ -157,8 +168,47 @@ async function sber(volby) {
     uvedeniZdroje: hlidac.uvedeniZdroje,
     dotaz: zakazky.dotaz || null,
     pocet: (zakazky.polozky || []).length,
-    zaznamy: zakazky.polozky || [],
+    zaznamy: ocistene.data.zaznamy,
   };
+}
+
+/* Jména polí, která nesou osobní údaj. Je to seznam zakázaných, ne
+   povolených, a to je jeho slabina: kdyby Hlídač pole přejmenoval na něco,
+   co sem nesedí, projde. Seznam povolených by ale znamenal ukládat jen to,
+   co dnes čte normalizuj(), a tím by se ztratil celý smysl surového
+   souboru, tedy že se v něm dá po změně API najít, kam se pole
+   přestěhovalo. Proto seznam zakázaných a proto se hlásí, co vyhodil:
+   když se jednou nevypíše nic, je to důvod se podívat, ne se uklidnit.
+
+   Slovo jmeno ve vzoru schválně NENÍ. Česky se jméno říká i organizaci
+   a normalizuj() čte zadavatele mimo jiné z pole Zadavatel.Jmeno, takže
+   by se s osobními údaji vyhodil i název úřadu. Příjmení je proti tomu
+   vždycky člověk, to ve vzoru zůstává. */
+const OSOBNI = /kontakt|e-?mail|telefon|phone|osoba|prijmeni/i;
+
+/** Kopie dat bez polí, jejichž jméno vypadá na osobní údaj. Vrací i seznam
+    toho, co vyhodila, aby se to dalo vypsat do logu. */
+function bezOsobnich(uzel, smazano) {
+  const nalezena = smazano || [];
+
+  if (Array.isArray(uzel)) {
+    const pole = uzel.map((u) => bezOsobnich(u, nalezena).data);
+    return { data: pole, smazano: nalezena };
+  }
+
+  if (uzel && typeof uzel === 'object') {
+    const vysledek = {};
+    for (const klic of Object.keys(uzel)) {
+      if (OSOBNI.test(klic)) {
+        nalezena.push(klic);
+        continue;
+      }
+      vysledek[klic] = bezOsobnich(uzel[klic], nalezena).data;
+    }
+    return { data: vysledek, smazano: nalezena };
+  }
+
+  return { data: uzel, smazano: nalezena };
 }
 
 async function main() {
@@ -169,12 +219,19 @@ async function main() {
     konec('sběr se nepovedl: ' + e.message);
   }
 
-  // Surová odpověď se ukládá tak, jak přišla, včetně polí, která nikdo dál
-  // nepotřebuje. Kontaktní osoba u zakázky je jméno konkrétního člověka
-  // a končí právě tady: do modelu ani do nalezy.json se nedostane
-  // (posud.js posílá dál jen vyjmenovaná pole). Artefakt s tímhle souborem
-  // proto v Actions žije jen pár dní, viz retention-days ve workflow.
+  // Osobní údaje se z odpovědi vyhazují dřív, než se cokoli uloží.
+  // Do téhle změny se surová odpověď ukládala tak, jak přišla, a spoléhalo
+  // se na to, že dál stejně nepoteče, protože posud.js posílá do modelu jen
+  // vyjmenovaná pole. To ale chrání jen model, ne soubor: kdo měl na disku
+  // surove.json, měl na disku jména, e-maily a telefony úředníků, kteří
+  // zakázku vypsali. Lovec je k ničemu nepotřebuje, tak je nemá držet.
+  // Je to zároveň podmínka pro jakýkoli běh, kde by cizí text četlo něco,
+  // co má zároveň síť, viz docs/13-prime-agent.md.
   uloz(SOUBORY.surove, surova);
+  if (surova.osobniSmazano.length) {
+    console.log('Lovec: osobní pole ze zdroje vyhozena před uložením (' +
+      surova.osobniSmazano.join(', ') + ').');
+  }
 
   const pocetZdroju = Object.keys(surova.zdroje).length;
   console.log('Lovec: hotovo, ' + pocetZdroju + ' zdrojů, ' + surova.pocet +
@@ -188,4 +245,4 @@ async function main() {
 
 if (require.main === module) main();
 
-module.exports = { sber, vyber, ZDROJE, VERZE };
+module.exports = { sber, vyber, bezOsobnich, ZDROJE, VERZE };
