@@ -129,6 +129,35 @@ Pět zámků, každý drží sám o sobě:
    z živého cizího webu: doména místo odkazu, žádná role člověka, žádná
    věta, která něco přikazuje.
 
+Tři z těch zámků měly do 14. 8. 2026 díru. Všechny tři se našly
+oponenturou, všechny tři se změřily spuštěním a všechny tři jsou opravené.
+Píše se to sem, a ne jen do historie commitů, protože jsou to přesně ty
+případy, kdy zámek vypadá, že drží, a nedrží.
+
+- **Id se skládalo do promptu neořezané.** Ostatní pole jdou přes
+  `orizni()`, který vyhazuje ostré závorky, ale `id` se vkládá do atributu
+  značky v `doPromptu()`. Změřeno: id s uvozovkou a ostrou závorkou uzavře
+  blok `zakazka` a vloží za něj celý další, vymyšlený, takže si autor
+  cizího textu napíše do promptu zakázku, která ve zdroji není. Opraveno
+  v `normalizuj()`: id musí odpovídat `^[A-Za-z0-9._:-]{1,64}$`, tedy tomu
+  samému vzoru, jaký o čtyři kroky dál vyžaduje `schema.json`. Vadné id
+  nemá co dělat ani v promptu, nejen ve výsledku.
+- **Odkaz se neměřil vůbec.** Schéma na `url` drží jen předponu
+  `https://www.hlidacstatu.cz/` a délku 30 až 300, takže za doménou
+  propustilo cokoli. Změřeno: nález s adresou nesoucí uvozovku, `onmouseover`
+  a `<script>` prošel `overit.js` s kódem 0. Na obrazovce to zastavila
+  appka, jenže `nalezy.json` je veřejný soubor a čte ho i něco jiného než
+  appka. Opraveno funkcí `zkontrolujOdkaz()`: uvozovka, apostrof, ostrá
+  závorka, zpětné lomítko, mezera ani řídicí znak v adrese být nesmí.
+- **Prázdný návrh přepsal neprázdné nálezy.** Prázdný týden je legitimní
+  výsledek, jenže úplně stejně vypadá běh, kterému se zdroj rozbil pod
+  rukama: filtr propustí nula z N, řetěz projde s kódem 0, model se
+  nezavolá ani jednou a do souboru se zapíše prázdno. Povinnost Hlídače
+  v `sber.js` tomu bránila jen tehdy, když zdroj spadne, ne když odpoví
+  200 s prázdnou obálkou, což se stane pokaždé, až se v API přejmenuje
+  pole. Opraveno v `zapis.js`: prázdno přes neprázdno se nezapíše, dokud
+  se běh nepustí s `LOVEC_PRAZDNO=ano`.
+
 Šestý zámek přibyl s Prime Agentem a je jiného druhu: **tvar odpovědi si
 hlídá `mozek.js` sám.** Dřív ho vynucovalo API přes JSON Schema, teď je
 schéma jen prosba v promptu a odpověď se ověřuje až u nás, s dvěma opravnými

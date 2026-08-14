@@ -57,6 +57,28 @@ function main() {
       console.log('Lovec: nálezy jsou stejné jako minule, nechávám soubor být.');
       return;
     }
+
+    /* Prázdno přes neprázdno je jediná změna, která maže, a je to zároveň
+       ta, kterou nejspíš nikdo nechtěl. Prázdný týden je legitimní výsledek,
+       jenže stejně vypadá i běh, kterému se zdroj rozbil pod rukama: filtr
+       propustí nula z N, řetěz projde s kódem 0, model se nezavolá ani
+       jednou a do souboru se zapíše prázdno. Změřeno spuštěním řetězu se
+       zaznamy [], skončil kódem 0 a smazal minulý týden.
+
+       Povinnost Hlídače v sber.js tomu bránila jen zvenku, a to jen když
+       zdroj spadne. Když odpoví 200 a v odpovědi nic není, což se stane
+       pokaždé, až se přejmenuje pole v API, povinnost nepomůže.
+
+       Rozhodnout se to nedá odsud, tak se to nerozhoduje: soubor zůstane,
+       jak byl, a kdo prázdno chce, řekne si o něj. */
+    const bylo = stary && Array.isArray(stary.nalezy) ? stary.nalezy.length : 0;
+    if (bylo > 0 && navrh.nalezy.length === 0 && process.env.LOVEC_PRAZDNO !== 'ano') {
+      console.warn('Lovec: návrh je prázdný, ale v ' + cil + ' leží ' + bylo +
+        ' nálezů. Nechávám je být, protože prázdný běh a rozbitý zdroj ' +
+        'vypadají stejně. Když je prázdno správně, pusť to znovu ' +
+        's LOVEC_PRAZDNO=ano.');
+      return;
+    }
   }
 
   uloz(cil, navrh);

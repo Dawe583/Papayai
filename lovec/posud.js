@@ -79,9 +79,20 @@ function orizni(hodnota, nejvic) {
     .slice(0, nejvic);
 }
 
+/* Id smí být jen tohle, a je to ten samý vzor, jaký o čtyři kroky dál
+   vyžaduje schema.json. Tady je proto, že id je jediné pole, které jde do
+   promptu neořezané: orizni() z ostatních polí vyhazuje ostré závorky, ale
+   id se skládá do atributu značky v doPromptu(). Změřeno na podstrčeném
+   záznamu: id s uvozovkou a ostrou závorkou uzavře blok zakazka a vloží za
+   něj celý další, vymyšlený, takže si autor cizího textu do promptu napíše
+   zakázku, která ve zdroji není. Ověřuje se to tady, u vstupu, ne až
+   ověřovačem na konci: co má vadné id, nemá co dělat ani v promptu. */
+const ID_TVAR = /^[A-Za-z0-9._:-]{1,64}$/;
+
 function normalizuj(zaznam) {
   const id = vezmi(zaznam, ['Id', 'evidencniCisloZakazky', 'ZakazkaId']);
   if (!id) return null;
+  if (!ID_TVAR.test(String(id))) return null;
 
   const castka = cislo(vezmi(zaznam, [
     'KonecnaHodnotaBezDPH', 'konecnaHodnotaBezDph',

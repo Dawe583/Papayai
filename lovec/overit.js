@@ -200,6 +200,27 @@ function zkontrolujText(text, misto, chyby, viceradkovy) {
   if (text.trim() !== text) chyby.push(misto + ': začíná nebo končí mezerou');
 }
 
+/* Znaky, které v adrese nemají co dělat. Schéma na url drží jen předponu
+   a délku, takže za doménou propustí cokoli, včetně uvozovky a ostré
+   závorky. Změřeno: nález s url ve tvaru
+   https://www.hlidacstatu.cz/x" onmouseover="alert(1)" data-x="<script>
+   prošel ověřovačem s kódem 0. Na obrazovce to dnes zastaví appka, která si
+   odkaz zvenku prohání vlastní kontrolou, jenže nalezy.json je veřejný
+   soubor a čte ho i něco jiného než appka. Zámek patří sem, kde se
+   rozhoduje o zápisu, ne jen tam, kde se to zrovna vykresluje.
+
+   Kontrola je záměrně užší než zkontrolujText(): ta by odkaz zahodila celý,
+   protože hledá odkazy v textu. Tady se hledá jen to, čím se dá z adresy
+   vystoupit. */
+const V_ODKAZU_NE = /["'<>\\\s`]/;
+
+function zkontrolujOdkaz(url, misto, chyby) {
+  if (V_ODKAZU_NE.test(url)) {
+    chyby.push(misto + ': adresa obsahuje uvozovku, ostrou závorku nebo mezeru');
+  }
+  if (RIDICI.test(url)) chyby.push(misto + ': adresa obsahuje řídicí znak');
+}
+
 /* ----------------------------------------------------------------
    Zámky na kvalitu textu.
 
@@ -533,6 +554,8 @@ function pravidla(data, chyby) {
       if (typeof text !== 'string') continue;
       zkontrolujText(text, kde + '.' + pole, chyby, false);
     }
+
+    if (typeof n.url === 'string') zkontrolujOdkaz(n.url, kde + '.url', chyby);
 
     // Návrhy oslovení jsou volitelné, ale když jsou, projdou tou samou
     // baterií. Jinak by stačilo napsat jméno člověka o pole vedle.
