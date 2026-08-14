@@ -44,8 +44,9 @@
 
 const fs = require('fs');
 const path = require('path');
-const { DATA, SOUBORY, nacti, uloz, spi, konec } = require('./spolecne');
-const { volej } = require('./mozek');
+const { DATA, SOUBORY, nacti, uloz, spi, konec, konecCekam } = require('./spolecne');
+const mozek = require('./mozek');
+const { volej } = mozek;
 const { over } = require('./overit');
 const { ZADANI_PISARE, ZADANI_KRITIKA, SCHEMA_KRITIKA, prikladyDoPromptu, anchorSlova } = require('./psani');
 const brief = require('./brief');
@@ -151,6 +152,7 @@ async function pokritikuj(zprava, texty, volej) {
   let posudek;
   try {
     posudek = await volej({
+      krok: 'kritik',
       model: MODEL,
       system: ZADANI_KRITIKA,
       uziv: [zprava, '', '<navrhy>', navrhyDoPromptu, '</navrhy>'].join('\n'),
@@ -161,6 +163,10 @@ async function pokritikuj(zprava, texty, volej) {
       cekaniMs: 180000,
     });
   } catch (e) {
+    // Čekání na odpověď se nesmí spolknout jako porucha: kdyby se spolklo,
+    // zapsal by se text, který kritikem neprošel, a druhé kolo by se už
+    // nikdy nekonalo, protože soubor by byl hotový.
+    if (mozek.jeCekani(e)) throw e;
     console.warn('Lovec: kritik se nepovedl, beru původní návrh. (' + e.message + ')');
     return texty;
   }
@@ -185,6 +191,7 @@ async function navrhyProNalez(n, volej, fakta) {
   const zprava = doPromptu(n, fakta);
 
   const odpoved = await volej({
+    krok: 'psani',
     model: MODEL,
     system: SYSTEM,
     uziv: zprava,
@@ -223,6 +230,8 @@ async function pis(navrh, volej, fakta) {
   const nalezy = [];
   const podleId = fakta instanceof Map ? fakta : new Map();
 
+  let ceka = false;
+
   for (const n of navrh.nalezy || []) {
     if (nalezy.length > 0) await spi(1000);
 
@@ -230,6 +239,11 @@ async function pis(navrh, volej, fakta) {
     try {
       navrhy = await navrhyProNalez(n, volej, podleId.get(n.id));
     } catch (e) {
+      // Čekání na odpověď není porucha. Poznamená se a pokračuje se na
+      // další nález, aby se otázky posbíraly všechny naráz. Zapisovat se
+      // pak nebude nic, o to se stará main().
+      if (mozek.jeCekani(e)) { ceka = true; continue; }
+
       // Technická porucha není útok. Návrhy jsou ve schématu volitelné, takže
       // nález projde bez nich a Outreach nabídne šablonu ze zařízení. Kvůli
       // jednomu spadlému dotazu se nezahazuje celý týdenní běh.
@@ -246,6 +260,12 @@ async function pis(navrh, volej, fakta) {
     }
 
     nalezy.push(navrhy ? Object.assign({}, n, { navrhy }) : Object.assign({}, n));
+  }
+
+  if (ceka) {
+    const e = new Error('Pisař čeká na odpovědi');
+    e.ceka = true;
+    throw e;
   }
 
   return { verze: 2, vzniklo: navrh.vzniklo, nalezy };
@@ -338,7 +358,12 @@ async function main() {
     return;
   }
 
-  if (!process.env.ANTHROPIC_API_KEY) konec('chybí ANTHROPIC_API_KEY, viz lovec/README.md');
+  /* Na klíč se ptá mozek, ne tenhle soubor. Dokud se tu ptalo natvrdo na
+     ANTHROPIC_API_KEY, spadl Pisař i běhu, který má klíč k OpenRouteru,
+     a v režimu bez klíče by nespustil vůbec nic. */
+  if (mozek.rezim() !== mozek.REZIM_SOUBOR && !mozek.maKlic()) {
+    konec(mozek.radaKeKlici());
+  }
 
   // Fakta se berou až tady, po ověření vstupu: zámek na návrhu je levnější
   // a nemá cenu číst brief k souboru, který stejně neprojde.
@@ -348,7 +373,11 @@ async function main() {
   try {
     vysledek = await pis(navrh, volej, fakta);
   } catch (e) {
-    konec('psaní návrhů se nepovedlo: ' + e.message);
+    if (!mozek.jeCekani(e)) konec('psaní návrhů se nepovedlo: ' + e.message);
+
+    const ceka = mozek.cekaSe();
+    konecCekam('Pisař čeká na ' + ceka.length + ' odpovědí, otázky leží v ' +
+      SOUBORY.mozek + '. Nic se nezapisuje, viz lovec/ODPOVIDAC.md.');
   }
 
   const chyby = over(vysledek);

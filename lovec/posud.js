@@ -20,7 +20,7 @@
 
 'use strict';
 
-const { SOUBORY, nacti, uloz, den, denZApi, spi, konec } = require('./spolecne');
+const { SOUBORY, nacti, uloz, den, denZApi, spi, konec, konecCekam } = require('./spolecne');
 const mozek = require('./mozek');
 
 
@@ -257,6 +257,9 @@ const SCHEMA_POSUDKU = {
 
 async function volejModel(p) {
   return mozek.volej({
+    // Krok jde dál kvůli režimu bez klíče: podle něj se jmenují soubory
+    // s otázkami, takže je v adresáři poznat, co je třídění a co posudek.
+    krok: p.krok,
     system: p.system,
     uziv: p.uziv,
     schema: p.schema,
@@ -282,14 +285,24 @@ async function trideni(zaznamy, volej) {
     const davka = zaznamy.slice(i, i + DAVKA);
     if (i > 0) await spi(1000);
 
-    const odpoved = await volej({
-      model: MODEL_TRIDENI,
-      system: SYSTEM_TRIDENI,
-      uziv: davka.map(doPromptu).join('\n\n'),
-      schema: SCHEMA_TRIDENI,
-      maxTokens: 2000,
-      cekaniMs: 60000,
-    });
+    /* V režimu bez klíče se na chybějící odpověď nečeká po jedné dávce.
+       Sesbírají se otázky ze všech dávek naráz, jinak by každá dávka
+       stála vlastní kolo a týdenní běh by se protáhl na dny. */
+    let odpoved;
+    try {
+      odpoved = await volej({
+        krok: 'trideni',
+        model: MODEL_TRIDENI,
+        system: SYSTEM_TRIDENI,
+        uziv: davka.map(doPromptu).join('\n\n'),
+        schema: SCHEMA_TRIDENI,
+        maxTokens: 2000,
+        cekaniMs: 60000,
+      });
+    } catch (e) {
+      if (mozek.jeCekani(e)) continue;
+      throw e;
+    }
 
     for (const k of odpoved.kandidati || []) {
       // Id, které nepřišlo ze sběru, model vymyslel. Zahodit a hlásit.
@@ -310,6 +323,7 @@ async function posudek(kandidati, volej) {
 
   const znama = new Map(kandidati.map((z) => [z.id, z]));
   const odpoved = await volej({
+    krok: 'posudek',
     model: MODEL_POSUDEK,
     system: SYSTEM_POSUDKU,
     uziv: kandidati.map(doPromptu).join('\n\n'),
@@ -381,8 +395,22 @@ async function main() {
   try {
     navrh = await posud(surova, volejModel);
   } catch (e) {
-    konec('posudek se nepovedl: ' + e.message);
+    /* Čekání na odpověď není porucha. Sem se dostane čekání z posudku,
+       protože ten se na rozdíl od třídění ptá jednou a pokračovat bez
+       odpovědi nemá jak. Návrh se nezapisuje: půlka posudku je horší než
+       žádný, protože by vypadala jako hotová. */
+    if (mozek.jeCekani(e)) navrh = null;
+    else konec('posudek se nepovedl: ' + e.message);
   }
+
+  const ceka = mozek.cekaSe();
+  if (ceka.length) {
+    konecCekam('čekám na ' + ceka.length + ' odpovědí, otázky leží v ' +
+      SOUBORY.mozek + '. Odpovědi se čtou podle lovec/ODPOVIDAC.md, ' +
+      'pak pusť tenhle skript znovu.');
+  }
+
+  if (!navrh) konec('posudek nedoběhl a nečeká se na žádnou odpověď.');
 
   uloz(SOUBORY.navrh, navrh);
 

@@ -38,7 +38,8 @@
 
 const path = require('path');
 const { DATA, SOUBORY, nacti, uloz, spi, konec } = require('./spolecne');
-const { volej } = require('./mozek');
+const mozek = require('./mozek');
+const { volej } = mozek;
 const { over } = require('./overit');
 
 /* Předávka dalšímu kroku. Nezakládá se ve spolecne.js ze stejného důvodu
@@ -449,6 +450,20 @@ async function main() {
     return;
   }
 
+  /* Briefing je jediný krok Lovce, který si zapíná nástroje, a přes ně
+     čte živý cizí web. V režimu bez klíče odpovídá na otázky session,
+     která má u sebe síť i repozitář, a dát jí do rukou hledání po cizích
+     stránkách je ta nejhorší kombinace, jaká v Lovci jde poskládat.
+     Proto se tam briefing nespouští vůbec. Řetěz to nepoloží: fakta jsou
+     vylepšení textů, ne podmínka, a bez nich běží stejně jako dnes bez
+     klíče k hledání. */
+  if (mozek.rezim() === mozek.REZIM_SOUBOR) {
+    console.log('Lovec: briefing přeskočen, v režimu ' + mozek.REZIM_SOUBOR +
+      ' se nepouští, protože jako jediný krok čte živý cizí web. ' +
+      'Řetěz běží dál bez briefu.');
+    return;
+  }
+
   // Klíče se hlídají tady, ne uvnitř. Chybějící klíč k hledání pozná skript
   // dřív, než zaplatí první dotaz, a hláška o něm je pak jedna, ne pět.
   if (!process.env.SERPER_API_KEY) {
@@ -456,9 +471,9 @@ async function main() {
       'nemá kde hledat. Řetěz běží dál bez briefu.');
     return;
   }
-  if (!process.env.ANTHROPIC_API_KEY) {
-    console.log('Lovec: briefing přeskočen, chybí ANTHROPIC_API_KEY, viz lovec/README.md. ' +
-      'Řetěz běží dál bez briefu.');
+  if (!mozek.maKlic()) {
+    console.log('Lovec: briefing přeskočen, ' + mozek.radaKeKlici() +
+      ' Řetěz běží dál bez briefu.');
     return;
   }
 

@@ -471,6 +471,38 @@ vady v kódu, který na `main` běžel už předtím, a ty se opravily: neošet�
 `id` v promptu, neměřený odkaz v `overit.js` a prázdný návrh, který přepsal
 neprázdné `nalezy.json`. Podrobnosti jsou v `lovec/README.md`.
 
+### A přesto se to postavilo, protože David to tak chtěl
+
+Zadavatel dostal rozbor výš i s tím, co se ztrácí, a vybral si tuhle cestu.
+Je to jeho appka, jeho data a jeho rozhodnutí, takže se postavila. Postavila
+se ale tak, aby se ta ztráta co nejvíc zmenšila, a tohle je seznam toho, co
+se kvůli tomu udělalo:
+
+1. **Osobní údaje pryč u zdroje.** Tohle byl ten jeden nález, který cestu
+   předtím zamítl, a odstranil se úplně. `sber.js` vyhazuje jména, e-maily
+   a telefony dřív, než cokoli uloží, takže vstříknutý pokyn nemá co odnést.
+   Platí to i pro placený běh.
+2. **Brána bez klíče odmítá nástroje.** Není to jen tím, že se o ně nikdo
+   neřekne: `mozek.js` na požadavek s nástroji v tomhle režimu spadne.
+3. **Briefing se v tom režimu nespustí.** Je to jediný krok, který čte živý
+   cizí web, a v uspořádání, kde odpovídá session s repozitářem po ruce, je
+   to nejhorší možná kombinace. Řetěz běží bez něj, fakta jsou vylepšení,
+   ne podmínka.
+4. **Zadání pro odpovídající session je v repozitáři**, v `lovec/ODPOVIDAC.md`,
+   ne v hlavě toho, kdo ji pouští. Je v něm i to, že cizí text je data, že se
+   sahá jen na vlastní soubor s odpovědí, že se kvůli otázce nechodí na web
+   a že se commituje jen `nalezy.json`.
+5. **Pokus o vstřiknutí patří do shrnutí**, i když se nic nestalo. Mlčení se
+   jinak nedá odlišit od toho, že se na to zapomnělo.
+
+Co se tím nevyřešilo a ví se o tom: pravidla 2 až 5 jsou pravidla, ne
+hranice. Hranicí zůstává jen to, co se měří na výsledku, tedy `schema.json`
+a `overit.js`, a k tomu fakt, že z odpovědi se bere jen text, zatímco id,
+částku, lhůtu i odkaz doplní kód z dat. Skutečná obrana proti session, která
+by pokyn poslechla a chtěla si změkčit vlastní zámky, je nastavení na
+GitHubu, tedy ochrana větve `main`, ne soubor v repozitáři. To je jediná věc
+z tohohle seznamu, kterou musí zapnout David sám.
+
 ### Co z toho plyne pro zadání
 
 Úplně bez klíčů to nejde. Nejlevnější poctivá cesta je jeden klíč

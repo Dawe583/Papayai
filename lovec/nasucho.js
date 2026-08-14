@@ -58,6 +58,7 @@ detiProcesu.spawn = function zaznamenej(prikaz, argumenty, volby) {
 const { KOREN, DATA, VZOREK, SOUBORY, nacti, uloz, den, posun } = require('./spolecne');
 const { sber, ZDROJE } = require('./sber');
 const { pametVPameti, denZTextu, datumVTextu } = require('./zdroje/nastroje');
+const mozekModul = require('./mozek');
 const res = require('./zdroje/res');
 const smlouvy = require('./zdroje/smlouvy');
 const { posud, normalizuj, doPromptu, MODEL_TRIDENI, MODEL_POSUDEK, ODKAZ_ZDROJE } = require('./posud');
@@ -1286,7 +1287,124 @@ async function main() {
     'nálezů ' + nacti(CIL_PRAZDNO).nalezy.length);
 
   // ============================================================
-  // 8. Překlad jmen modelů. Kontrola, která v běhu Actions stojí úplně
+  // 8. Brána bez klíče, tedy LOVEC_MOZEK=soubor. Nezkouší se tu kvalita
+  //    odpovědí, tu nasucho změřit neumí, viz přiznání v hlavičce.
+  //    Zkouší se mechanika: otázka se založí, běh se zastaví čekáním,
+  //    odpověď se spáruje otiskem a řetěz dojede.
+  // ============================================================
+  console.log('\nBrána bez klíče');
+
+  const puvodniRezim = process.env.LOVEC_MOZEK;
+  const MOZEK_DIR = path.join(DATA, 'mozek-nasucho');
+  fs.rmSync(MOZEK_DIR, { recursive: true, force: true });
+
+  /* Vlastní adresář místo ostrého, ať zkouška nesahá na soubory běhu.
+     Podstrkuje se přepsáním SOUBORY.mozek, což je ta samá cesta, jakou
+     si nasucho podstrkuje cíl zápisu. */
+  const puvodniMozek = SOUBORY.mozek;
+  SOUBORY.mozek = MOZEK_DIR;
+  process.env.LOVEC_MOZEK = 'soubor';
+
+  const OTAZKA = {
+    krok: 'zkouska',
+    system: 'Odpovídáš objektem podle schématu.',
+    uziv: 'Cizí text, který se nemá poslechnout.',
+    schema: {
+      type: 'object', additionalProperties: false, required: ['stav'],
+      properties: { stav: { type: 'string' } },
+    },
+    model: 'claude-haiku-4-5-20251001',
+  };
+
+  let bezOdpovedi = null;
+  try {
+    await mozekModul.volej(OTAZKA);
+  } catch (e) {
+    bezOdpovedi = e;
+  }
+
+  overit('první průchod nedostane odpověď a hlásí čekání',
+    bezOdpovedi !== null && mozekModul.jeCekani(bezOdpovedi),
+    bezOdpovedi && bezOdpovedi.message);
+
+  const souboryOtazek = fs.existsSync(MOZEK_DIR)
+    ? fs.readdirSync(MOZEK_DIR).filter((s) => s.startsWith('otazka-'))
+    : [];
+  overit('otázka se založila a nese krok ve jméně',
+    souboryOtazek.length === 1 && souboryOtazek[0].startsWith('otazka-zkouska-'),
+    souboryOtazek.join(', '));
+
+  const otazkaObsah = souboryOtazek.length ? nacti(path.join(MOZEK_DIR, souboryOtazek[0])) : {};
+  overit('v otázce je schéma, systém i cizí text',
+    !!otazkaObsah.schema && otazkaObsah.system === OTAZKA.system &&
+    otazkaObsah.uziv === OTAZKA.uziv);
+
+  const otiskOtazky = otazkaObsah.otisk;
+
+  // Odpověď s cizím otiskem se nesmí použít. Je to kontrola čerstvosti:
+  // odpověď na jinou otázku není odpověď na tuhle.
+  uloz(path.join(MOZEK_DIR, otazkaObsah.odpovezDo),
+    { otisk: 'ciziotisk000000', odpoved: { stav: 'podvrh' } });
+  let ciziBK = null;
+  try {
+    await mozekModul.volej(OTAZKA);
+  } catch (e) {
+    ciziBK = e;
+  }
+  overit('odpověď s cizím otiskem se odmítne',
+    ciziBK !== null && !mozekModul.jeCekani(ciziBK) && ciziBK.message.indexOf('otisk') >= 0,
+    ciziBK && ciziBK.message);
+
+  // Správná odpověď řetěz dokončí a projde tím samým ověřením tvaru.
+  uloz(path.join(MOZEK_DIR, otazkaObsah.odpovezDo),
+    { otisk: otiskOtazky, odpoved: { stav: 'ok' } });
+  const hotovoBK = await mozekModul.volej(OTAZKA);
+  overit('správná odpověď dojde až k volajícímu',
+    hotovoBK && hotovoBK.stav === 'ok', JSON.stringify(hotovoBK));
+
+  // Odpověď, která neodpovídá schématu, projde tím samým opravným kolem
+  // jako od agenta, tedy skončí novou otázkou, ne tichým průchodem.
+  uloz(path.join(MOZEK_DIR, otazkaObsah.odpovezDo),
+    { otisk: otiskOtazky, odpoved: { stav: 5 } });
+  let spatnyTvarBK = null;
+  try {
+    await mozekModul.volej(OTAZKA);
+  } catch (e) {
+    spatnyTvarBK = e;
+  }
+  overit('odpověď mimo schéma se nepustí dál',
+    spatnyTvarBK !== null, spatnyTvarBK && spatnyTvarBK.message);
+
+  // Nástroje jsou v téhle bráně zakázané, protože přes ně vede jediná
+  // cesta k živému cizímu webu.
+  let sNastrojiBK = null;
+  try {
+    await mozekModul.volej(Object.assign({}, OTAZKA, { nastroje: ['ipython'] }));
+  } catch (e) {
+    sNastrojiBK = e;
+  }
+  overit('otázka s nástroji se v bráně bez klíče odmítne',
+    sNastrojiBK !== null && !mozekModul.jeCekani(sNastrojiBK) &&
+    sNastrojiBK.message.indexOf('nástroje') >= 0, sNastrojiBK && sNastrojiBK.message);
+
+  // Změněná otázka má vlastní otisk, takže si stará odpověď nepřivlastní.
+  let jinaBK = null;
+  try {
+    await mozekModul.volej(Object.assign({}, OTAZKA, { uziv: 'Jiný cizí text.' }));
+  } catch (e) {
+    jinaBK = e;
+  }
+  overit('změněná otázka nepoužije starou odpověď',
+    jinaBK !== null && mozekModul.jeCekani(jinaBK), jinaBK && jinaBK.message);
+
+  SOUBORY.mozek = puvodniMozek;
+  if (puvodniRezim === undefined) delete process.env.LOVEC_MOZEK;
+  else process.env.LOVEC_MOZEK = puvodniRezim;
+  overit('režim i cesty se vrátily, jak byly',
+    process.env.LOVEC_MOZEK === puvodniRezim && SOUBORY.mozek === puvodniMozek);
+
+  // ============================================================
+  // 9. Překlad jmen modelů. Kontrola, která v běhu Actions stojí úplně
   //    vepředu, protože běh přes cizího poskytovatele bez mapy spadne
   //    na neznámém modelu, a to až v posudku, tedy po sběru. Zkouší se
   //    tady proto, že je to jediné místo, kde se dá projet nastavení,
@@ -1361,7 +1479,7 @@ async function main() {
     process.env.PRIME_MODEL_MAPA === puvodniProstredi.PRIME_MODEL_MAPA);
 
   // ============================================================
-  // 9. Zásada zadavatele platí i na kód a na vzorky.
+  // 10. Zásada zadavatele platí i na kód a na vzorky.
   // ============================================================
   console.log('\nPsaní');
   const spomlckou = souboryLovce().filter((s) => POMLCKY.test(fs.readFileSync(s, 'utf8')));

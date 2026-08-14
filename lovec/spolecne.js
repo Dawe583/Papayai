@@ -23,7 +23,16 @@ const SOUBORY = {
   surove: path.join(DATA, 'surove.json'),
   navrh: path.join(DATA, 'navrh.json'),
   cil: path.join(KOREN, 'nalezy.json'),
+  // Otázky pro model a odpovědi na ně, jen v režimu bez klíče. Viz
+  // mozek.js a lovec/ODPOVIDAC.md.
+  mozek: path.join(DATA, 'mozek'),
 };
+
+/* Kód, kterým běh říká "nespadl jsem, jen čekám na odpovědi". Jednička
+   znamená rozbitý běh a čekání rozbitý běh není: řetěz došel, kam mohl,
+   a pokračovat se dá, jakmile někdo odpoví. Číslo je 75, tedy EX_TEMPFAIL
+   z sysexits.h, kde znamená přesně tohle, zkus to znovu později. */
+const CEKAM = 75;
 
 function nacti(soubor) {
   return JSON.parse(fs.readFileSync(soubor, 'utf8'));
@@ -67,7 +76,14 @@ function konec(zprava) {
   process.exit(1);
 }
 
+/** Konec čekáním, ne pádem. Vypisuje na standardní výstup, ne na chybový:
+    není to porucha a v logu to nemá vypadat jako porucha. */
+function konecCekam(zprava) {
+  console.log('Lovec: ' + zprava);
+  process.exit(CEKAM);
+}
+
 module.exports = {
-  KOREN, DATA, VZOREK, SOUBORY,
-  nacti, uloz, den, denZApi, posun, spi, konec,
+  KOREN, DATA, VZOREK, SOUBORY, CEKAM,
+  nacti, uloz, den, denZApi, posun, spi, konec, konecCekam,
 };
