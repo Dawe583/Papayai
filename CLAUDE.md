@@ -30,10 +30,21 @@ není po ruce:
 pip install graphifyy      # nebo: uv tool install graphifyy
 ```
 
-Do grafu je zatím zanesený jenom kód, tedy 72 souborů přes tree-sitter.
-Dokumenty v `docs/` a obrázky v grafu nejsou, ty potřebují sémantický
-průchod modelem. Pravidla, jak graf používat, drží následující oddíl.
-Ten píše `graphify install`, takže se do něj neškrábej ručně, přepíše se.
+V grafu je 138 souborů: kód přes tree-sitter a dokumenty, obrazovky
+i obrázky přes model. Chybí `index.html` a `nahled/index.html`, což jsou
+výstupy `preview/build.py`, jejichž zdroje v grafu jsou, a
+`preview/pismo/OFL.txt`. Manifest je drží označené jako nezpracované,
+takže je příští běh nabídne znovu.
+
+Kódová a dokumentová vrstva jsou skoro oddělené. Sémantický průchod si
+pro symboly zmiňované v dokumentech vyrábí vlastní uzly místo toho, aby
+ukázal na uzly z AST, takže mezi vrstvami nevznikla ani jedna hrana.
+Spojuje je `graphify-out/most.py`, který se pouští po sémantickém
+průchodu a před stavbou grafu; dneska drží 38 hran. Když graf stavíš
+znovu od začátku, pusť ho taky, jinak budeš mít dvě samostatné hromady.
+
+Pravidla, jak graf používat, drží následující oddíl. Ten píše
+`graphify install`, takže se do něj neškrábej ručně, přepíše se.
 
 ## graphify
 
