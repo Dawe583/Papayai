@@ -705,19 +705,54 @@ body.plochy::after { display: none; }
 .plochy .instrument,
 .plochy .knob,
 .plochy .lever::after,
+.plochy .lever.skinPrepinac .kotouc,
+.plochy .volic .jezdec,
 .plochy .bars .bar i {
   background-image: none;
   background-color: var(--surf-a);
 }
 /* Zapuštěné plochy zůstávají tmavší i naplocho, jinak by knoflík páčky
-   splynul s dráhou a čelo medailonu s jeho tělem. */
+   splynul s dráhou a čelo medailonu s jeho tělem. Patří sem i drážky
+   voliče a data a měsíc na kotouči páčky skinu: všechny tři nesly
+   linear-gradient studny a plochý režim přechody zahazuje.
+   Psací pole v drážce data (.datum .rucne) tady schválně není: drážku
+   kreslí obal a pole je průhledné (background: none v etalon.css),
+   takže by to bylo pravidlo, které nikdy nic neudělá, stejně jako
+   opsané zaostření pole níž. Změřeno v prohlížeči: naplocho hlásí
+   background-image "none" v obou skinech i bez něj. */
 .plochy .well,
 .plochy .groove,
 .plochy .lever,
+.plochy .volic,
+.plochy .datum,
+.plochy .datum .kalendar,
+.plochy .lever.skinPrepinac .mesic,
 .plochy .medallion .face,
+/* Rámeček zaškrtnutí je studna jako každá jiná a přechod studny má taky.
+   Do tohohle výčtu chyběl, i když v obrysovém výčtu níž stál, takže mu
+   plochý režim vzal hloubku a přechod nechal. Našla to zkouška plochého
+   režimu v preview/projdi.js, jakmile začala obcházet celou appku. */
+.plochy .chk .box,
+/* Studny, které si obrazovky kreslí samy, mimo sdílené třídy: úchop
+   zásuvky v Settings a v Jobs a spínač pod krytkou na Datech a na
+   Zakázce. Přechod studny nesou stejný jako .well, jen jim ho dává
+   vlastní <style> fragmentu, takže je výčty nahoře minuly a naplocho
+   jim zbyl přechod bez hloubky, tedy přesně ta vada, kterou tenhle
+   soubor popisuje u zaškrtávátka. Selektor musí mít čtyři třídy: styl
+   fragmentu (.s-nastaveni .drawer .rukojet) stojí v sestavené appce AŽ
+   ZA tímhle souborem, takže by shodná síla prohrála pořadím. Proto tu
+   je .screen navíc, ne pro obrazovku, ale pro sílu. */
+.plochy .screen .drawer .rukojet,
+.plochy .screen .krytka .spinac,
 .plochy .dock .well-round {
   background-image: none;
   background-color: var(--well-a);
+}
+/* Víko krytky je povrch, ne studna: přechod má z --surf-a do --surf-b.
+   Táž vada o vrstvu vedle a týž důvod pro čtyři třídy. */
+.plochy .screen .krytka .viko {
+  background-image: none;
+  background-color: var(--surf-a);
 }
 .plochy .pill.solid { background-color: var(--ink); }
 .plochy .pill.ghost { background-color: transparent; }
@@ -736,7 +771,32 @@ body.plochy::after { display: none; }
 .plochy .medallion::before,
 .plochy .medallion .face::before { display: none; }
 
-/* Obrys místo hloubky. Kreslí dovnitř, aby se nezměnila geometrie. */
+/* Obrys místo hloubky. Kreslí dovnitř, aby se nezměnila geometrie.
+   Kotouč páčky skinu a jezdec voliče nesou obrys --ink-3 jen ve svém
+   box-shadow a bez náhrady by z nich zbyla ocel na drážce (1.19:1,
+   resp. ~1.26:1, hluboko pod 3:1); papír reportu má v box-shadow celou
+   svou hranici, naplocho by zmizela docela.
+   Drážky voliče a data jsou studny jako .groove, platí pro ně totéž.
+   Sklenice na Kase je táž vada o obrazovku vedle: stěna je rytá čára
+   vedená v inset box-shadow, takže naplocho ze sklenice zbyla jenom
+   hladina a nádoba kolem ní žádná (změřeno 1:1, laťka 3:1). Ryté pole
+   .rys tady nic nepotřebuje, kreslí se plnou tuší.
+   Úchop zásuvky, spínač pod krytkou a samo víko krytky jsou tytéž
+   případy na obrazovkách, které si je kreslí samy: úchop nese celý
+   tvar hloubkou (naplocho by z něj zbyl pruh proti panelu za 1.25:1
+   ve Dni a 1.18:1 v Noci) a víko má hranu v inset box-shadow jako
+   papír reportu. O čtyřech třídách v selektoru viz výčet studen výš.
+
+   MĚSÍC NA KOTOUČI PÁČKY SKINU JE TU KVŮLI PŘEKRYTÍ, NE KVŮLI SOBĚ.
+   Obrys se kreslí dovnitř rámečku (outline-offset -1px) a absolutně
+   posazený potomek s inset 0 přes něj kreslí, takže obrys kotouče je
+   ve skinu Noc, tedy v jediné poloze, ve které měsíc jede do zákrytu,
+   celý schovaný pod měsícem. Naplocho k tomu měsíc i drážka nesou touž
+   --well-a, takže z kotouče nezbylo nic: změřeno na vykreslených
+   pixelech 1.08:1 proti laťce 3:1, kdežto po schování měsíce 5.64:1.
+   Vlastní obrys měsíce kreslí tentýž kruh o vrstvu výš a hranice je
+   zpátky. Spočtený styl na tohle nestačí a nikdy nestačil, proto to
+   zkouška plochého režimu v preview/projdi.js měří na pixelech. */
 .plochy .obj,
 .plochy .pill,
 .plochy .medallion,
@@ -746,10 +806,28 @@ body.plochy::after { display: none; }
 .plochy .groove,
 .plochy .lever,
 .plochy .lever::after,
+.plochy .lever.skinPrepinac .kotouc,
+.plochy .lever.skinPrepinac .mesic,
+.plochy .volic,
+.plochy .volic .jezdec,
+.plochy .datum,
+.plochy .s-report .papir,
+.plochy .s-kasa .gauge.sklo,
 .plochy .chk .box,
+.plochy .screen .drawer .rukojet,
+.plochy .screen .krytka .spinac,
+.plochy .screen .krytka .viko,
 .plochy .dock .well-round,
 .plochy .bars .bar i {
   outline: 1px solid var(--ink-3);
+  outline-offset: -1px;
+}
+
+/* Vzorek JÁ v legendě grafu na Reportu je jen vnitřní prstenec
+   v box-shadow: bez náhrady by legenda naplocho ukazovala dva pojmy
+   a jeden vzorek. Obrys je plnou tuší jako prstenec, který nahrazuje. */
+.plochy .s-report .legenda .obrys {
+  outline: 1px solid var(--ink);
   outline-offset: -1px;
 }
 

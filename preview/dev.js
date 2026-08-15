@@ -24,7 +24,9 @@ const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="t
 <linearGradient id="glassBand" x1="0" y1="0.08" x2="1" y2="0.62">
 <stop offset="0" class="gb-0"/><stop offset="0.5" class="gb-1"/><stop offset="1" class="gb-2"/></linearGradient>
 <linearGradient id="glassLift" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" class="gl-0"/><stop offset="1" class="gl-1"/></linearGradient></defs></svg>`;
+<stop offset="0" class="gl-0"/><stop offset="1" class="gl-1"/></linearGradient>
+<mask id="skinSrpek" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+<rect width="24" height="24" fill="#fff"/><circle class="srpek" cx="22" cy="1" r="7" fill="#000"/></mask></defs></svg>`;
 
 const page = `<!doctype html><html lang="cs"><head><meta charset="utf-8">
 <title>${name}</title><style>${css}

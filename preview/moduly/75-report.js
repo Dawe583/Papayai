@@ -220,18 +220,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return x;
   }
 
-  /** Vybraná volba dostane plnou tuš a tečku pod sebou. Přepínač se
-      nepřestavuje z kódu, jen se na něm přehazuje značka: přepsat ho
-      naslepo by shodilo zaostření z klávesnice zrovna na té volbě,
-      kterou právě někdo zmáčkl. */
+  /** Vybraný segment dostane plnou tuš a jezdec voliče dojede pod něj.
+      Volič se nepřestavuje z kódu, jen se na něm přehazuje značka
+      a poloha jezdce: přepsat ho naslepo by shodilo zaostření
+      z klávesnice zrovna na tom segmentu, který právě někdo zmáčkl. */
   function znacka(el, rada, vybrane) {
-    var vse = el.querySelectorAll('[data-akce="' + rada + '"]');
-    [].forEach.call(vse, function (x) {
+    var host = el.querySelector('[data-rada="' + rada + '"]');
+    if (!host) return;
+    var vse = host.querySelectorAll('[data-akce="' + rada + '"]');
+    var kde = 0;
+    [].forEach.call(vse, function (x, i) {
       var on = x.dataset.id === vybrane;
+      if (on) kde = i;
       if (x.classList.contains('on') !== on) x.classList.toggle('on', on);
       var stav = on ? 'true' : 'false';
       if (x.getAttribute('aria-pressed') !== stav) x.setAttribute('aria-pressed', stav);
     });
+    // Geometrie drážky: kolik segmentů se o ni dělí a pod kterým jezdec
+    // stojí. Čte ji transform jezdce v etalon.css.
+    host.style.setProperty('--segu', String(vse.length));
+    host.style.setProperty('--seg', String(kde));
   }
 
   // ============================================================
@@ -390,27 +398,35 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // TÝDNY OKNA SOUBORU
   //
-  // Jeden pruh sloupců pod dvojicí, aparát z 60-vyhled.js: sloupce se
-  // nepřestavují zápisem, mění se jen výšky dílů, takže přepnutí
-  // období i člověka jede přechodem z pohyb.css a růst při příchodu
-  // dá najezd na .bars zadarmo.
+  // Graf leží na panelu, oddělený vlasovou linkou a vzduchem, ne na
+  // vlastní ploše: jediný vystouplý předmět obrazovky je pilulka
+  // ZKOPÍROVAT, viz 30-report.html.
+  // Sloupce se nepřestavují zápisem, mění se jen výšky dílů, takže
+  // přepnutí období i člověka jede přechodem z pohyb.css a růst při
+  // příchodu dá najezd na .bars zadarmo.
   //
-  // Sloupce ukazují CELÉ okno souboru a plnou tuš .hi dostanou jen
-  // týdny protnuté obdobím reportu: okno je stupnice, období reportu
-  // značka na ní, a rozdíl dvou období (pravidlo 5 z tym/README.md)
-  // se tak stane viditelnou mechanikou přístroje. Když se období
-  // s oknem nepotkává ani jedním dnem, žádná tuš není a řekne to
-  // rytá věta: nula commitů za okno mimo report není zpráva o reportu.
+  // Dva sloupce na týden: VŠICHNI z kořenových tydny plnou výplní, JÁ
+  // z týdnů účtu člověka u přístroje obrysem, říká to legenda štítkem
+  // nad grafem. Graf se filtrem Já a Všichni nepřehazuje: obě řady jsou
+  // vidět naráz a rozejití je vidět jako mezera mezi výplní a obrysem.
+  //
+  // Sloupce ukazují CELÉ okno souboru a plnou tuš dostanou jen POPISKY
+  // týdnů protnutých obdobím reportu (třída hi na sloupci): okno je
+  // stupnice, období reportu značka na ní, a rozdíl dvou období
+  // (pravidlo 5 z tym/README.md) se tak stane viditelnou mechanikou
+  // přístroje. Když se období s oknem nepotkává ani jedním dnem,
+  // žádná tuš není a řekne to rytá věta: nula commitů za okno mimo
+  // report není zpráva o reportu.
   // ============================================================
 
-  /** Čí týdny se kreslí: kořenové tydny pro všechny, tydny účtu
-      vybraného člověka pro Já. Člověk bez spárovaného účtu žádné
-      týdny nemá a pruh se nekreslí: prázdno je stav, ne nuly. */
-  function tydnyOkna(t, kdoId) {
-    if (!kdoId) return t.tydny;
+  /** Týdny účtu člověka u přístroje, tedy řada JÁ. Člověk bez
+      spárovaného účtu žádné týdny nemá a obrys se nekreslí: prázdno
+      je stav, ne nuly. Zákryt s kořenovými tydny drží čtečka souboru
+      (stejný počet a pořadí), viz pravidlo 3 v hlavičce. */
+  function tydnyJa(t) {
     var gh = '';
     D.lide().forEach(function (c) {
-      if (c && c.id === kdoId && c.gh) gh = String(c.gh).toLowerCase();
+      if (c && c.id === D.ja() && c.gh) gh = String(c.gh).toLowerCase();
     });
     var ven = [];
     if (gh) {
@@ -424,20 +440,43 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function novySloupecOkna() {
     var bar = document.createElement('div');
     bar.className = 'bar';
-    bar.appendChild(document.createElement('i'));
-    bar.appendChild(document.createElement('span'));
+    var duo = document.createElement('span');
+    duo.className = 'duo';
+    duo.appendChild(document.createElement('i'));
+    var ja = document.createElement('i');
+    ja.className = 'ja';
+    duo.appendChild(ja);
+    bar.appendChild(duo);
+    var pop = document.createElement('span');
+    pop.className = 'pop';
+    bar.appendChild(pop);
     return bar;
   }
 
-  function kresliOkno(el, t, kdoId, r) {
-    var tydny = tydnyOkna(t, kdoId);
+  function kresliOkno(el, t, r) {
+    var tydny = t.tydny;
     var host = ukaz(el, 'okno', tydny.length > 0);
+    ukaz(el, 'graf', tydny.length > 0);
     if (!host || !tydny.length) { ukaz(el, 'oknoVeta', false); return; }
 
-    // Stupnice po nejvyšší hodnotě. Nula by dělila nulou, tak se
-    // zvedne na jedničku; nula pak kreslí 0 bodů a minimum 2 body má
-    // jen nenulová hodnota, vzor dil() z 60-vyhled.js.
-    var nej = tydny.reduce(function (a, x) { return Math.max(a, x.commitu); }, 0) || 1;
+    var moje = tydnyJa(t);
+    // Obrys JÁ jen tehdy, když má co říct: v přístroji je víc lidí
+    // a účet člověka u přístroje týdny má. Sólo přístroj by kreslil
+    // tutéž řadu dvakrát a legenda by lhala o rozdílu.
+    var sJa = D.lide().length > 1 && moje.length === tydny.length;
+    host.classList.toggle('bezJa', !sJa);
+    ukaz(el, 'legenda', sJa);
+
+    // Stupnice po nejvyšší hodnotě obou řad. Nula by dělila nulou, tak
+    // se zvedne na jedničku; nula pak kreslí 0 bodů a minimum 2 body
+    // má jen nenulová hodnota, vzor dil() z 60-vyhled.js.
+    var nej = tydny.reduce(function (a, x, i) {
+      return Math.max(a, x.commitu, sJa ? moje[i].commitu : 0);
+    }, 0) || 1;
+
+    function dil(n) {
+      return (n > 0 ? Math.max(2, Math.round(n / nej * VYSKA_OKNA)) : 0) + 'px';
+    }
 
     var stavba = host.childElementCount !== tydny.length;
     if (stavba) host.textContent = '';
@@ -450,8 +489,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var bar = stavba ? null : host.children[i];
       if (!bar) { bar = novySloupecOkna(); host.appendChild(bar); }
 
-      bar.children[0].style.height =
-        (x.commitu > 0 ? Math.max(2, Math.round(x.commitu / nej * VYSKA_OKNA)) : 0) + 'px';
+      var duo = bar.children[0];
+      duo.children[0].style.height = dil(x.commitu);
+      duo.children[1].style.height = sJa ? dil(moje[i].commitu) : '0px';
 
       // Týden jde od neděle od šest dní dopředu. Protíná se s obdobím
       // reportu stejným pravidlem jako okno celé, viz potkajiSe().
@@ -462,12 +502,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var popisek = (!obSloupec || i % 2 === 0) ? D.datumKratce(x.od) : '';
       if (bar.children[1].textContent !== popisek) bar.children[1].textContent = popisek;
 
-      var titulek = 'týden od ' + D.datumKratce(x.od) + ', ' + x.commitu + ' ' +
-        kusy(x.commitu, 'commit', 'commity', 'commitů');
+      var titulek = 'týden od ' + D.datumKratce(x.od) + ', všichni ' + x.commitu +
+        ' ' + kusy(x.commitu, 'commit', 'commity', 'commitů') +
+        (sJa ? ', já ' + moje[i].commitu : '');
       if (bar.title !== titulek) bar.title = titulek;
     });
 
-    var popis = 'Commity po týdnech okna souboru, plnou tuší týdny protnuté obdobím reportu';
+    var popis = sJa
+      ? 'Commity po týdnech okna souboru, všichni výplní a já obrysem, ' +
+        'plnou tuší popisky týdnů protnutých obdobím reportu'
+      : 'Commity po týdnech okna souboru, plnou tuší popisky týdnů ' +
+        'protnutých obdobím reportu';
     if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
 
     ukaz(el, 'oknoVeta', !protnuto);
@@ -787,7 +832,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // pás jinak přeskakoval pokaždé, když se v appce zapíše hodina.
   // ============================================================
 
-  /** Nájezd po lamelách se nasazuje na PÁS, ne na text v něm: lamely()
+  /** Nájezd po lamelách se nasazuje na PAPÍR, ne na text v něm: lamely()
       rozhýbe děti té plochy, na kterou se nasadí, a text sám žádné děti
       nemá. Kdyby se dal na něj, nestalo by se nic a nikdo by si toho
       nevšiml, protože je to jen pohyb. */
@@ -797,15 +842,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function prepni(el, rada, id) {
-    // Co se nemění, se nehýbe. Druhé ťuknutí do zapnuté volby nesmí
-    // přehodit list ani cvaknout: nic se nestalo.
+    // Co se nemění, se nehýbe. Druhé ťuknutí do zapnutého segmentu
+    // nesmí přehodit list ani cvaknout: nic se nestalo.
     if (!id || el.dataset[rada] === id) return;
     el.dataset[rada] = id;
 
-    var pas = el.querySelector('.pas');
+    var pas = el.querySelector('.papir');
     var text = q(el, 'text');
     var predtim = text ? text.textContent : '';
-    // Nový report se čte odshora. Bez tohohle zůstane pás odrolovaný
+    // Nový report se čte odshora. Bez tohohle zůstane papír odrolovaný
     // tam, kde končil ten předchozí, a začátek je schovaný nad hranou.
     if (pas) pas.scrollTop = 0;
 
@@ -836,18 +881,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         }
       });
 
-      // Přepínač je rytina, ne tlačítko, takže si obsluhu klávesnice musí
-      // nasadit sám. Na PC se chodí tabulátorem a volba, na kterou se dá
-      // dojít, ale nedá se zmáčknout, je horší než žádná.
-      el.addEventListener('keydown', function (e) {
-        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
-        var t = e.target && e.target.closest
-          ? e.target.closest('[data-akce="obdobi"], [data-akce="kdo"]') : null;
-        if (!t) return;
-        // Mezerník by jinak odrolil plochu pod prstem.
-        e.preventDefault();
-        prepni(el, t.dataset.akce, t.dataset.id);
-      });
+      // Klávesnici obsluhovat netřeba: segmenty voličů jsou skutečná
+      // tlačítka, takže Enter i mezerník pouštějí click sami a tabulátor
+      // na ně dojde. Na PC se chodí klávesnicí, proto tlačítka, ne spany.
     },
 
     kresli: function (el) {
@@ -897,31 +933,53 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // že se nic nenacommitovalo, kdežto pravda je, že se to neví.
       ukaz(el, 'git', dv.length > 0);
       pisTise(el, 'commity', D.cislo(commitu));
-      // Sub nese okno souboru a objem. Řádky jsou JEN z výchozí větve
-      // a věta to říká; při bezStatistiky jsou to nuly, které nic
+      // Mikropopisek vedlejší dvojice nese počet a objem. Že jsou řádky
+      // JEN z výchozí větve, říká mikropopisek pod grafem, který nese
+      // i okno; při bezStatistiky jsou nuly řádků nuly, které nic
       // neříkají, tak se místo čísel řekne, že se řádky teprve
       // počítají. Nikdy se nevypíšou jako čísla.
       var sub = [kusy(commitu, 'commit', 'commity', 'commitů')];
-      if (t.dnu) sub.push('okno ' + D.dnu(t.dnu));
+      var pocita = dv.length > 0 && pocitane(t).length > 0;
       if (dv.length) {
-        if (pocitane(t).length) {
-          sub.push('řádky GitHub teprve počítá');
+        if (pocita) {
+          sub.push('řádky se teprve počítají');
         } else {
           var pridano = 0, ubrano = 0;
           dv.forEach(function (x) { pridano += x.pridano; ubrano += x.ubrano; });
-          // Tvrdá mezera uvnitř čísla: sub se smí lámat mezi údaji, ne
-          // uprostřed tisíců, "1" na jednom a "200" na druhém řádku by
-          // se četlo jako dvě čísla.
-          sub.push('řádky jen z výchozí větve: ' +
-            D.cislo(pridano).replace(/ /g, '\u00a0') + ' přidaných, ' +
+          // Tvrdá mezera uvnitř čísla: popisek se smí lámat mezi údaji,
+          // ne uprostřed tisíců, "1" na jednom a "200" na druhém řádku
+          // by se četlo jako dvě čísla.
+          sub.push(D.cislo(pridano).replace(/ /g, '\u00a0') + ' přidaných, ' +
             D.cislo(ubrano).replace(/ /g, '\u00a0') + ' ubraných');
         }
       }
       pis(el, 'commityPod', sub.join(', '));
 
-      // Týdny okna souboru pod dvojicí: pruh za všechny z kořenových
-      // tydny, pod filtrem Já z týdnů účtu vybraného člověka.
-      kresliOkno(el, t, kdoId, r);
+      // Vysvětlení okna jedním mikropopiskem pod grafem: jak dlouhé
+      // okno je, odkdy, a že řádky u lidí jsou JEN z výchozí větve.
+      // Období souboru není období reportu (pravidlo 5 z hlavičky)
+      // a stojí to napsané hned u stupnice, které se to týká.
+      var oknoPod = [];
+      if (t.dnu) {
+        oknoPod.push('Okno souboru ' + D.dnu(t.dnu) +
+          (t.od ? ' od ' + D.datumKratce(t.od) : ''));
+      }
+      if (dv.length && !pocita) oknoPod.push('řádky jen z výchozí větve');
+      ukaz(el, 'oknoPod', oknoPod.length > 0);
+      if (oknoPod.length) {
+        // Tečka se dopisuje jen tomu, kdo ji nemá. Krátké datum
+        // z D.datumKratce si tečku nese samo ("12. 7."), takže když
+        // věta o výchozí větvi vypadne (soubor bez řádků nebo řádky,
+        // které se teprve počítají), končil mikropopisek dvojitou
+        // tečkou: "Okno souboru 35 dní od 12. 7..". Statický opis
+        // v preview/screens/30-report.html druhou větu má vždycky,
+        // takže to nechytila ani galerie, ani preview/check.js.
+        var veta = oknoPod.join(', ');
+        pis(el, 'oknoPod', veta + (/\.$/.test(veta) ? '' : '.'));
+      }
+
+      // Týdny okna souboru na panelu: všichni výplní, já obrysem.
+      kresliOkno(el, t, r);
 
       // Který den a který člověk se na displej zvlášť nepíše: stojí to na
       // prvních dvou řádcích textu hned pod linkou. Do textu to patří,

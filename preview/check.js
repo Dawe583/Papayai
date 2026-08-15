@@ -37,6 +37,7 @@
 'use strict';
 
 const path = require('path');
+const zlib = require('zlib');
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 
 const root = path.resolve(__dirname, '..');
@@ -85,6 +86,189 @@ const VYJIMKY = {
   // z nich se nedá vypustit, aniž by referenční list lhal.
   'GitHub': 'matice lidí a repozitářů se na jednu desku poctivě '
     + 'nevejde, hlava s oknem souboru zůstává nahoře'
+};
+
+/* Rozbalení PNG ze snímku. Playwright vrací obrázek jako PNG a měřit se
+   musí na pixelech, ne na tokenech, takže se musí rozbalit tady: knihovna
+   na to v tomhle prostředí není a náhled na síť nesahá. Snímek z prohlížeče
+   je vždycky osmibitový RGB nebo RGBA bez prokládání, jiný tvar je chyba
+   a řekne to nahlas. */
+function dekodujPng(buf) {
+  let i = 8, w = 0, h = 0, typ = 0;
+  const kusy = [];
+  while (i + 8 <= buf.length) {
+    const delka = buf.readUInt32BE(i);
+    const znacka = buf.toString('ascii', i + 4, i + 8);
+    const telo = buf.slice(i + 8, i + 8 + delka);
+    if (znacka === 'IHDR') {
+      w = telo.readUInt32BE(0);
+      h = telo.readUInt32BE(4);
+      typ = telo[9];
+      if (telo[8] !== 8 || (typ !== 2 && typ !== 6) || telo[12] !== 0) {
+        throw new Error('neočekávaný tvar PNG ze snímku');
+      }
+    } else if (znacka === 'IDAT') kusy.push(telo);
+    else if (znacka === 'IEND') break;
+    i += 12 + delka;
+  }
+  const kan = typ === 6 ? 4 : 3;
+  const syrove = zlib.inflateSync(Buffer.concat(kusy));
+  const px = Buffer.alloc(w * h * kan);
+  const radek = w * kan;
+  for (let y = 0; y < h; y++) {
+    const filtr = syrove[y * (radek + 1)];
+    const zdroj = y * (radek + 1) + 1;
+    const cil = y * radek;
+    for (let x = 0; x < radek; x++) {
+      const a = x >= kan ? px[cil + x - kan] : 0;
+      const b = y > 0 ? px[cil - radek + x] : 0;
+      const c = (x >= kan && y > 0) ? px[cil - radek + x - kan] : 0;
+      const s = syrove[zdroj + x];
+      let v;
+      if (filtr === 0) v = s;
+      else if (filtr === 1) v = s + a;
+      else if (filtr === 2) v = s + b;
+      else if (filtr === 3) v = s + ((a + b) >> 1);
+      else {
+        const p = a + b - c;
+        const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+        v = s + (pa <= pb && pa <= pc ? a : (pb <= pc ? b : c));
+      }
+      px[cil + x] = v & 255;
+    }
+  }
+  return { w, h, kan, px };
+}
+
+const jasKanalu = (r, g, b) => {
+  const v = [r, g, b].map(x => x / 255)
+    .map(x => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)));
+  return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+};
+const pomerJasu = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+/* Kde se drobný text nesmí měřit proti tokenu. Sklo a povrch předmětu
+   (--surf-a) i drážka (--well-a se stínem uvnitř) jsou jiný podklad než
+   panel, a právě proti panelu je tuš 3 změřená. Přesně tahle past je
+   popsaná v 03-design.md, oddíl Druhé měření: "jakmile přes panel jde
+   jakákoliv další vrstva, token lže ve prospěch návrhu".
+
+   Podklad se pojmenovává podle toho, který vzor sedl, ne podle první
+   třídy prvku: drážka data stojí v řádku Settings jako span s třídami
+   v a datum a podle třídy by se hlásila jako "v". */
+const PODKLADY = [
+  ['.s-report .papir', 'papír reportu'],
+  ['.datum', 'drážka data'],
+  ['.volic', 'drážka voliče'],
+  ['.groove', 'drážka pole'],
+  ['.lever', 'drážka páčky'],
+  ['.well', 'studna'],
+  ['.obj', 'předmět'],
+  ['.instrument', 'přístroj'],
+  ['.gauge', 'ukazatel'],
+  ['.flap', 'klapka'],
+  ['.medallion', 'medailon']
+];
+
+/* Sběr políček drobného textu, který na panelu neleží. Vrací je
+   v souřadnicích stránky, aby se daly vyfotit.
+
+   Políčko textu je rámeček řádku, ne box prvku: box segmentu voliče je
+   44 bodů vysoký kvůli neviditelnému rozšíření cíle ťuknutí a sahá tedy
+   devět bodů nad i pod písmena, do cizího obsahu. Bere se proto rámeček
+   z Range přes obsah prvku, u polí řádek vystředěný v jejich výplni,
+   a ještě se ořízne tím, co prvek ořezává: text na papíru reportu se
+   roluje a jeho box pokračuje daleko pod hranu papíru. */
+const SBER_TEXTU = (podklady) => {
+  const orezano = el => {
+    const r = el.getBoundingClientRect();
+    const box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
+    let n = el.parentElement;
+    while (n) {
+      const s = getComputedStyle(n);
+      if (s.overflowX !== 'visible' || s.overflowY !== 'visible') {
+        const q = n.getBoundingClientRect();
+        box.l = Math.max(box.l, q.left);
+        box.t = Math.max(box.t, q.top);
+        box.r = Math.min(box.r, q.right);
+        box.b = Math.min(box.b, q.bottom);
+      }
+      n = n.parentElement;
+    }
+    return box;
+  };
+  // Co není vidět, se neměří: opticky schované nativní datum leží pod
+  // drážkou s nulovou průhledností a měřit jeho tisk by byl nesmysl.
+  const videt = el => {
+    let n = el;
+    while (n && n.nodeType === 1) {
+      const s = getComputedStyle(n);
+      if (s.visibility === 'hidden' || parseFloat(s.opacity) === 0) return false;
+      n = n.parentElement;
+    }
+    return true;
+  };
+
+  const out = [];
+  let poradi = 0;
+  document.querySelectorAll('.phone-slot').forEach(slot => {
+    const cap = slot.querySelector('.slot-cap');
+    const scr = slot.querySelector('.screen');
+    if (!scr) return;
+    scr.querySelectorAll('*').forEach(el => {
+      let jmenoPodkladu = null;
+      for (const dvojice of podklady) {
+        if (el.matches(dvojice[0]) || el.closest(dvojice[0])) { jmenoPodkladu = dvojice[1]; break; }
+      }
+      if (!jmenoPodkladu) return;
+      const pole = el.tagName === 'INPUT' || el.tagName === 'TEXTAREA';
+      const text = pole
+        ? (el.value || el.placeholder || '')
+        : [...el.childNodes].filter(n => n.nodeType === 3)
+            .map(n => n.textContent.trim()).join('');
+      if (!text) return;
+      if (!videt(el)) return;
+      const s = getComputedStyle(el);
+      // Drobný text je popisek a řádek seznamu, tedy do 14,5 bodu
+      // (03-design.md, Typografie: řádek 17, popisek 12). Velká čísla
+      // a klapky mají vlastní laťku a měří se jinde.
+      const px = parseFloat(s.fontSize);
+      if (px > 14.5) return;
+      const clip = orezano(el);
+      let radky;
+      if (pole) {
+        const r = el.getBoundingClientRect();
+        const stred = (r.top + r.bottom) / 2;
+        radky = [{ left: r.left + parseFloat(s.paddingLeft),
+                   right: r.right - parseFloat(s.paddingRight),
+                   top: stred - px * 0.62, bottom: stred + px * 0.62 }];
+      } else {
+        const rg = document.createRange();
+        rg.selectNodeContents(el);
+        radky = [...rg.getClientRects()];
+      }
+      let vzato = false;
+      radky.forEach(q => {
+        const x = Math.max(q.left, clip.l), y = Math.max(q.top, clip.t);
+        const w = Math.min(q.right, clip.r) - x;
+        const h = Math.min(q.bottom, clip.b) - y;
+        if (w < 2 || h < 2) return;
+        vzato = true;
+        out.push({
+          obrazovka: cap ? cap.textContent.trim() : '?',
+          podklad: jmenoPodkladu,
+          znacka: el.tagName.toLowerCase() +
+            (typeof el.className === 'string' && el.className ? '.' + el.className.split(' ')[0] : ''),
+          text: text.slice(0, 20),
+          px,
+          tus: s.color,
+          x: x + window.scrollX, y: y + window.scrollY, w, h
+        });
+      });
+      if (vzato) el.dataset.mereno = String(poradi++);
+    });
+  });
+  return out;
 };
 
 const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
@@ -221,6 +405,81 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
     (k.nejhorsi < 4.5 ? (k.nejhorsi < 3 ? '   pod 3:1' : '   pod 4.5:1, jen na velký text') : '   ok')
   ));
 
+  /* DROBNÝ TEXT, KTERÝ NELEŽÍ NA PANELU.
+     Tabulka výš je tokenový výpočet: tuš proti tokenu panelu. Neříká nic
+     o textu, pod kterým panel není, tedy o skle a povrchu předmětu
+     (--surf-a) a o drážce (--well-a plus vnitřní stín). Právě tam token
+     lže, a je to past pojmenovaná v 03-design.md, oddíl Druhé měření:
+     tokenový výpočet hlásil mikropopisku 4.54:1 a pixely pod ním 4.40:1.
+     Designový balík ze 14. srpna kvůli tomu zavedl vlastní tuš segmentu
+     voliče (--ink-volic), ale brána, která ten rozdíl umí najít, tu do
+     teď nebyla: kdo by tuš segmentu vrátil na tuš 3, nedozvěděl by se
+     nic.
+
+     Měří se stejně, jako to popisuje doktrína: písmu se sebere barva
+     i rytina, stránka se vyfotí a v políčku textu se najde nejsvětlejší
+     a nejtmavší vykreslený pixel podkladu. Platí ten horší z obou, laťka
+     je 4.5:1 (03-design.md, Přístupnost bod 1).
+
+     Rámeček galerie obrazovku zmenšuje, ale poměrům to nevadí: zmenšuje
+     se s ní i dosah vnitřního stínu drážky, takže stín leží pod textem
+     ve stejném poměru jako v appce. Co galerie neukáže, je obsah, který
+     do fragmentu nikdo nenapsal, viz hlavičku souboru. */
+  const textNaPodkladu = [];
+  for (const skin of ['skin-den', 'skin-noc']) {
+    await p.evaluate(s => {
+      document.body.className = s;
+      document.querySelectorAll('[data-mereno]').forEach(n => n.removeAttribute('data-mereno'));
+    }, skin);
+    await p.waitForTimeout(350);
+    const policka = await p.evaluate(SBER_TEXTU, PODKLADY);
+    // Barvu písma i rytinu je nutné sebrat naráz: rytina je text-shadow
+    // a kreslila by se dál i pod průhledným písmem.
+    const skryv = await p.addStyleTag({ content:
+      '[data-mereno], [data-mereno]::placeholder {' +
+      ' color: transparent !important; -webkit-text-fill-color: transparent !important;' +
+      ' text-shadow: none !important; caret-color: transparent !important; }' });
+    await p.waitForTimeout(200);
+    for (const k of policka) {
+      const snimek = await p.screenshot({ fullPage: true,
+        clip: { x: k.x, y: k.y, width: Math.max(1, k.w), height: Math.max(1, k.h) } });
+      const d = dekodujPng(snimek);
+      let nejtmavsi = 2, nejsvetlejsi = -1;
+      for (let i = 0; i < d.w * d.h; i++) {
+        const o = i * d.kan;
+        const L = jasKanalu(d.px[o], d.px[o + 1], d.px[o + 2]);
+        if (L < nejtmavsi) nejtmavsi = L;
+        if (L > nejsvetlejsi) nejsvetlejsi = L;
+      }
+      const m = String(k.tus).match(/[\d.]+/g).map(Number);
+      const Lt = jasKanalu(m[0], m[1], m[2]);
+      textNaPodkladu.push({ skin: skin.slice(5), ...k,
+        nejhorsi: Math.min(pomerJasu(Lt, nejtmavsi), pomerJasu(Lt, nejsvetlejsi)) });
+    }
+    await skryv.evaluate(n => n.remove());
+  }
+  await p.evaluate(() =>
+    document.querySelectorAll('[data-mereno]').forEach(n => n.removeAttribute('data-mereno')));
+
+  const propadlo = textNaPodkladu.filter(t => t.nejhorsi < 4.5);
+  console.log('\nkontrast drobného textu na skle a v drážce, měřený na vykreslených pixelech:');
+  console.log('  políček ' + textNaPodkladu.length + ' na obou skinech, laťka 4.5:1');
+  const ukaz = (propadlo.length ? [...propadlo].sort((a, b) => a.nejhorsi - b.nejhorsi) : [...textNaPodkladu].sort((a, b) => a.nejhorsi - b.nejhorsi).slice(0, 5));
+  ukaz.forEach(t => console.log(
+    '  ' + t.nejhorsi.toFixed(2).padStart(6) + ':1  ' + t.skin.padEnd(4) + ' ' +
+    (t.px + 'px').padStart(7) + '  ' + t.obrazovka.padEnd(16) + ' ' +
+    t.podklad.padEnd(15) + ' ' + t.znacka.padEnd(16) + ' ' + JSON.stringify(t.text) +
+    (t.nejhorsi < 4.5 ? '   POD LAŤKOU' : '')));
+  if (!propadlo.length) console.log('  nic pod laťkou, výš je pět nejtěsnějších');
+  // Prázdný sběr by prošel tiše, a přesně tím brány pustily balík.
+  // Volič, drážka data a papír reportu na obrazovkách jsou, tak se musí
+  // najít; kdyby zmizely, není co měřit a je to chyba, ne úspěch.
+  const podklady = new Set(textNaPodkladu.map(t => t.podklad));
+  const chybi = ['drážka voliče', 'drážka data', 'papír reportu', 'předmět']
+    .filter(x => !podklady.has(x));
+  if (chybi.length) console.log('  POTÍŽ: měření nenašlo podklad: ' + chybi.join(', '));
+  const kontrastPotizi = propadlo.length + chybi.length;
+
   // Snímky po sekcích, ať se dá výsledek prohlédnout po částech.
   const shots = [];
   for (const skin of ['skin-den', 'skin-noc']) {
@@ -242,7 +501,8 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   console.log('obrazovka: zástupný text se vejde skoro vždycky. Viz hlavičku souboru.');
   console.log('chyby v konzoli: ' + (errs.length ? errs.join(' | ') : 'žádné'));
   console.log('obrazovek: ' + den.length + ', problémových: ' + spatne +
-              ', rolujících se s výjimkou: ' + vyjimek);
+              ', rolujících se s výjimkou: ' + vyjimek +
+              ', drobného textu pod laťkou: ' + kontrastPotizi);
   console.log('snímky sekcí:\n  ' + shots.join('\n  '));
-  process.exit(spatne || errs.length ? 1 : 0);
+  process.exit(spatne || errs.length || kontrastPotizi ? 1 : 0);
 })();

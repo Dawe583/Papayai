@@ -10,10 +10,16 @@
    TO NEJDŮLEŽITĚJŠÍ, CO O TÉHLE OBRAZOVCE MUSÍ BÝT VIDĚT: tabulka se
    plní z dat, která leží v tomhle přístroji, ne v týmu. Max u sebe
    uvidí svoje zakázky, ne Davidovy, protože appka nemá server a mít ho
-   nemá. Stojí to na obrazovce větou, ne jen tady v komentáři, jinak by
-   si každý druhý myslel, že se dívá na celý tým. Jediná část, která
-   opravdu společná je, je činnost z GitHubu, a ta se kreslí zvlášť
-   a pod vlastním popiskem.
+   nemá. Ta věta stojí v prázdném stavu obrazovky, kde ji čte ten, kdo
+   tabulku vidí poprvé; trvalý odstavec nad plnou tabulkou bral desce
+   vzduch (backlog 7, polish). Jediná část, která opravdu společná je,
+   je činnost z GitHubu, a ta se kreslí zvlášť a pod vlastním popiskem.
+
+   Stav nese doutnavka před názvem práce a slovo v průsečíku, obojí
+   naráz: hoří pulzuje, dělá se svítí plně, čeká žhne matně, řádek bez
+   majitele má kontrolku zhasnutou. Jas sám informaci nést nesmí,
+   proto slovo zůstává. Volič osob je zapuštěný segmentový volič,
+   stejný vzor .volic jako v Reportu.
 
    DVĚ GESTA, ŽÁDNÝ FORMULÁŘ:
 
@@ -192,6 +198,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return casti.filter(function (x) { return !!x; }).join(', ');
   }
 
+  /** Jas doutnavky před názvem práce. Stejné čtyři stavy jako slovo
+      v průsečíku: hoří pulzuje (základní .lamp), dělá se svítí plně,
+      čeká žhne matně a práce bez majitele má kontrolku zhasnutou.
+      Slovo vedle zůstává vždycky, jas sám informaci nenese. */
+  function doutnavka(radek, patri) {
+    var jas = patri
+      ? ({ hori: '', dela: ' plna', ceka: ' matna' })[radek.stav] || ' matna'
+      : ' off';
+    return '<i class="lamp' + jas + '" aria-hidden="true"></i>';
+  }
+
   function bunka(radek, s, patri, nazvy) {
     var ma = s.id === patri;
     var stav = ma ? (nazvy[radek.stav] || '') : '';
@@ -219,8 +236,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var jm = (x.cislo ? x.cislo + ' ' : '') + x.nazev;
     return '<div class="radek">' +
       '<button class="co" type="button"' + cil + '>' +
+      doutnavka(x, patri) +
+      '<span class="texty">' +
       '<span class="txt">' + esc(jm) + '</span>' +
       (pod ? '<span class="sub">' + esc(pod) + '</span>' : '') +
+      '</span>' +
       '</button>' +
       sl.map(function (s) { return bunka(x, s, patri, nazvy); }).join('') +
       '</div>';
@@ -240,10 +260,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Prázdno je hlavní stav, protože appka se otevírá prázdná.
       // Musí říct, odkud se práce bere, a nabídnout první krok: ručně
       // se do rozdělovníku nepíše, tak by rada "přidej řádek" lhala.
+      // Sem patří i věta o tom, čí data to jsou: čte ji ten, kdo
+      // tabulku vidí poprvé, a plné desce nebere vzduch.
       return prazdno('Není co dělit',
         'Rozdělovník se plní sám z rozdělaných zakázek a z nesplněných ' +
-        'slibů, ručně se do něj nezapisuje. Až nějaké budou, objeví se tu ' +
-        'řádky.', 'board') +
+        'slibů, ručně se do něj nezapisuje. Plní se z toho, co leží ' +
+        'v tomhle přístroji: Max u sebe uvidí svoje zakázky, ne tvoje. ' +
+        'Až nějaká práce bude, objeví se tu řádky.', 'board') +
         '<div class="center mt3">' +
         '<button class="pill solid" data-go="nova">Nová zakázka</button></div>';
     }
@@ -253,31 +276,39 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '</div>';
   }
 
-  /** Přepínač sloupce. Rytina nad tabulkou, ne řada tlačítek, a kreslí
-      se jen tehdy, když je co přepínat. Nad prázdnou appkou se proto
-      nekreslí vůbec. Na desce ho schová CSS, tam je vidět celá tabulka.
+  /** Volič sloupce. Zapuštěný segmentový volič nad tabulkou (vzor
+      .volic v etalon.css), kreslí se jen tehdy, když je co přepínat.
+      Nad prázdnou appkou se proto nekreslí vůbec. Na desce ho schová
+      CSS, tam je vidět celá tabulka.
 
-      Poloha se do značek nepíše, přehazuje se až třídou, aby přepnutí
-      nesmazalo tlačítko, které se právě stisklo, a nespadlo z něj
-      zaostření klávesnice. */
+      Poloha se do značek nepíše, přehazuje se až třídou a jezdcem, aby
+      přepnutí nesmazalo tlačítko, které se právě stisklo, a nespadlo
+      z něj zaostření klávesnice. */
   function prepinac(r, sl) {
     if (!r.kolik) return '';
-    return sl.map(function (s) {
-      return '<button class="kdo" type="button" data-akce="kdo"' +
-        ' data-kdo="' + esc(s.id) + '"' +
-        ' aria-label="' + esc(dlouheJmeno(s)) + '">' +
-        esc(jmenoSloupce(s)) + '</button>';
-    }).join('');
+    return '<i class="jezdec" aria-hidden="true"></i>' +
+      sl.map(function (s) {
+        return '<button class="seg" type="button" data-akce="kdo"' +
+          ' data-kdo="' + esc(s.id) + '"' +
+          ' aria-label="' + esc(dlouheJmeno(s)) + '">' +
+          esc(jmenoSloupce(s)) + '</button>';
+      }).join('');
   }
 
   function poloha(el) {
     var host = p(el, 'kdo');
     if (!host) return;
-    host.querySelectorAll('[data-kdo]').forEach(function (b) {
+    var vse = host.querySelectorAll('[data-kdo]');
+    var kde = 0;
+    [].forEach.call(vse, function (b, i) {
       var on = b.dataset.kdo === vidim;
+      if (on) kde = i;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    // Geometrie drážky pro jezdce: kolik segmentů a pod kterým stojí.
+    host.style.setProperty('--segu', String(vse.length));
+    host.style.setProperty('--seg', String(kde));
   }
 
   // ============================================================
@@ -528,14 +559,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (obrazovka) obrazovka.classList.toggle('jeden', sl.length > STROP_SLOUPCU);
 
       // Změněný kus čísla dosedne jako číslice na vodoměru, nezměněné
-      // číslo se nehne.
+      // číslo se nehne. Mikropopisek pod ním říká, čeho je to počet
+      // a čí sloupec je vidět; na desce s celou tabulkou schová CSS
+      // druhou půlku, tam by lhala.
       var poc = p(el, 'pocet');
       if (poc) P.zmena(poc, String(r.kolik));
+      pis(el, 'pocetPod', kusy(r.kolik, 'práce', 'práce', 'prací'));
+      // Jméno se neskloňuje: "u Davida" by u jména psaného rukou
+      // vyžadovalo pád, který appka neumí poctivě utvořit.
+      var uKoho = '';
+      if (r.kolik) {
+        sl.forEach(function (s) {
+          if (s.id === vidim) uKoho = s.id ? ', sloupec ' + s.jm : ', bez majitele';
+        });
+      }
+      pis(el, 'pocetKdo', uKoho);
       slozeni(p(el, 'kdo'), prepinac(r, sl));
       poloha(el);
       slozeni(p(el, 'tabulka'), tabulka(r, sl));
+      // Návod je jeden řádek mikropopisku, ne odstavec: gesta se čtou
+      // jednou a pak už jen leží.
       slozeni(p(el, 'napoveda'), r.kolik
-        ? 'Ťuknutím se práce přiřadí, podržením stavu posune dál'
+        ? 'Ťuknutím přiřadíš, podržením posuneš dál'
         : '');
       slozeni(p(el, 'spolecne'), spolecne());
 

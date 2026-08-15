@@ -6,8 +6,14 @@
      který opravdu něco má. Nula se nepíše, prázdno je stav, ne číslo.
      Drážka na hledání tady byla, dokud Search nebyl modul. Teď je v mřížce
      jako všechny ostatní obrazovky, takže by drážka vedla na stejné místo
-     dvakrát a byla by to jediná vystouplá věc na rozcestníku. Nabídka je
-     tím celá rytá, žádný předmět na ní nestojí.
+     dvakrát. Dlouho platilo, že na nabídce nestojí žádný předmět a je celá
+     rytá; od backlogu 7 tu stojí jeden, páčka Den a Noc v řádku nápovědy.
+     Je to vědomá výměna: medailon je jediné všudypřítomné ťuknutí appky,
+     takže je skin odsud na dvě ťuknutí odkudkoli, a rozcestník do té doby
+     žádný vystouplý předmět neměl, tedy rozpočet jednoho předmětu byl
+     volný. Páčka čte a píše týž stav jako ta v Settings (50-system.js,
+     stavPacky), ťuknutí na popisek vedle ní i její podržení vrací skin
+     pod systém.
      Podržením značky se nabídka přepne do úpravy a moduly se dají vypínat
      a zapínat. Vypnutý modul z nabídky zmizí, ale lišta si vždycky vezme
      čtyři, které zůstaly, takže se palec nemá kde ztratit. Vypíná se to
@@ -33,10 +39,10 @@
   .s-nabidka [hidden] { display: none !important; }
 
   /* Rytmus mezer: první prvek pod stavovým řádkem dostává krok s3.
-     Na rozcestníku je hlavička schovaná a první stojí řádek nápovědy,
-     v úpravě je první hlavička (mt3) a nápověda drží s1 pod ní, proto
-     nemůže mít s3 natvrdo ve třídě. */
-  .s-nabidka [data-p="hlavicka"][hidden] + [data-p="napoveda"] { margin-top: var(--s3); }
+     Na rozcestníku je hlavička schovaná a první stojí řádek nápovědy
+     s páčkou skinu, v úpravě je první hlavička (mt3) a řádek drží s1
+     pod ní, proto nemůže mít s3 natvrdo ve třídě. */
+  .s-nabidka [data-p="hlavicka"][hidden] + .skinRadek { margin-top: var(--s3); }
 
   /* Vstup do úpravy pro toho, kdo neumí podržet: čtečky obrazovky
      a spínačové ovládání posílají jediný klik bez délky. Tlačítko je
@@ -202,9 +208,15 @@
      nesvítí, řádek nápovědy sedí v jejím místě a vejde se, a hlavně je to
      jediné místo, kde se dá podržení značky objevit: v úpravě už člověk
      gesto našel, tam smí vlídnost ustoupit obsahu. Mez je nad iPhonem
-     SE (667) a pod nejmenším současným displejem (812). */
+     SE (667) a pod nejmenším současným displejem (812).
+     Páčka skinu na krátkém displeji zůstává, ale v kompaktní podobě bez
+     dekorů, tedy jen kotouč v drážce: hvězdičky v dráze jsou ozdoba
+     a o řádek modulů se s nimi nesmlouvá. V úpravě páčka není vůbec
+     (viz .skinOvladani níž), takže tam odchází celý řádek, jak odcházel
+     před designovým balíkem. */
   @media (max-height: 740px) {
-    .s-nabidka [data-p="hlavicka"]:not([hidden]) ~ [data-p="napoveda"] { display: none; }
+    .s-nabidka [data-p="hlavicka"]:not([hidden]) ~ .skinRadek { display: none; }
+    .s-nabidka .skinPrepinac .dekor { display: none; }
   }
 
   /* Cesta z úpravy. Je to popisek, ne předmět: úprava je stav nabídky,
@@ -216,6 +228,53 @@
     cursor: pointer;
     padding: 17px 0 17px 20px;
     margin: -17px 0 -17px -20px;
+  }
+  /* Přesah cíle ťuknutí si musí držet vrch, viz .lever v etalon.css.
+     HOTOVO sahá patnáct bodů pod řádek hlavičky, do vzduchu nad řádkem
+     nápovědy, a text toho řádku mu ty body pro hit test bral: prstem
+     mělo 45 na 37 bodů místo celého rámečku 74x45. Vlastní z-index ho
+     dává nad to, co jde v obrazovce za ním. Platí jen pro HOTOVO, ne
+     pro celé .tuk: popisek zdroje skinu leží pod páčkou schválně a
+     kdyby si vzal vrch, ukradl by 44 bodů zase jí. */
+  .s-nabidka [data-akce="hotovo"] {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Vpravo v řádku nápovědy stojí páčka Den a Noc s popiskem zdroje.
+     Popisek je stejný drobný rytý údaj jako v Settings: odkud se skin
+     bere, protože hloubka ani poloha páčky to samy neunesou. Stojí pod
+     páčkou, ne vedle ní: vedle by si s nápovědou rozdělil řádek tak,
+     že by z ní zbylo slovo na řádek. Šířky se skupina vzdává ve
+     prospěch nápovědy vlevo. */
+  .s-nabidka .skinOvladani {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+  }
+  .s-nabidka .zdroj { font-size: 12px; color: var(--ink-3); }
+
+  /* V ÚPRAVĚ PÁČKA NENÍ. Není to úklid, je to spor o body pod prstem.
+     HOTOVO je popisek s cílem ťuknutí kolem sebe (.tuk výš), takže jeho
+     rámeček sahá patnáct bodů POD řádek hlavičky, a páčka si bere osm
+     bodů NAD svou drážku (.lever::before v etalon.css). Mezi hlavičkou
+     a řádkem je krok s1, tedy osm bodů, takže se ty dva cíle o patnáct
+     bodů překrývají a páčka je vyhrává vlastním z-indexem: změřeno na
+     390x844 (stejně na 375x667 i 320x568) mělo HOTOVO rámeček 74x45,
+     ale prstem jen 61x30, a ťuknutí čtyři body nad jeho spodní hranou
+     přehodilo skin místo ukončení úpravy. Doktrína (03-design.md,
+     Přístupnost bod 9) žádá 44 bodů oběma, a 44 bodů se nedá dát dvěma
+     ovládáním na týchž bodech: rozestup by musel narůst o patnáct bodů
+     a na iPhonu SE (375x667) mřížka modulů v úpravě přetéká už teď.
+
+     Odchází páčka, ne HOTOVO, protože HOTOVO je jediná cesta z úpravy,
+     kdežto skin je odsud pořád na dvě ťuknutí: úprava se opouští jedním
+     ťuknutím a na rozcestníku pod ním páčka stojí. Zároveň se tím vrací
+     řádek modulům na krátkém displeji, viz @media výš. */
+  .s-nabidka [data-p="hlavicka"]:not([hidden]) ~ .skinRadek .skinOvladani {
+    display: none;
   }
 
   /* Nabídka je otevřená, medailon je proto zamáčknutý do lůžka. */
@@ -254,10 +313,27 @@
            Prázdno patří nabídce, ze které se všechno vypnulo. Kdyby to
            byly dva bloky, obrazovka by se mezi režimy poskočila o výšku
            toho druhého. Text dosazuje za běhu kresliNabidku, tenhle opis
-           je stav rozcestníku pro galerii, tedy čerstvé instalace. -->
-      <div class="txt dim mt1" data-p="napoveda">Podržením značky zapneš a vypneš moduly.</div>
-
-      <div class="txt dim mt1" data-p="prazdno" hidden>Vypnuto je vše, ťuknutím vrátíš.</div>
+           je stav rozcestníku pro galerii, tedy čerstvé instalace.
+           Vpravo v témže řádku stojí páčka Den a Noc, viz komentář
+           v hlavičce souboru: dvě ťuknutí odkudkoli přes medailon.
+           Stav a zápis drží 50-system.js (stavPacky, prehodPacku,
+           skinPodleSystemu), ťuknutí na popisek i podržení páčky vrací
+           skin pod systém. Opis je stav čerstvé instalace: Den, podle
+           systému. -->
+      <div class="hstack between mt1 skinRadek">
+        <div class="grow">
+          <div class="txt dim" data-p="napoveda">Podržením značky zapneš a vypneš moduly.</div>
+          <div class="txt dim" data-p="prazdno" hidden>Vypnuto je vše, ťuknutím vrátíš.</div>
+        </div>
+        <div class="skinOvladani">
+          <button class="lever skinPrepinac" role="switch" aria-checked="false"
+                  data-akce="packa" data-klic="tma" aria-label="Tmavý skin">
+            <span class="dekor" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="kotouc" aria-hidden="true"><i class="slunce"></i><i class="mesic"></i></span>
+          </button>
+          <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">podle systému</span>
+        </div>
+      </div>
 
       <!-- Klik bez délky vede do úpravy taky. Kdo neumí podržet, tedy
            čtečka nebo spínač, by se jinak k přepínání modulů nedostal

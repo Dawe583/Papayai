@@ -93,6 +93,23 @@
      tmavší konec přechodu se ztmavením smaltu k okraji. Měřeno na
      pixelech, ne na tokenech: #646464 tam dávalo 4.48:1, tohle 4.67:1. */
   --ink-3: #606060;
+  /* Tuš nevybraného segmentu voliče. Vnitřní stín drážky (inset 3px 3px
+     8px) podklad pod desetibodovým textem ztmavuje, takže tuš 3 tam má
+     jen tolik, co jí zbude: měřeno na pixelech pod písmeny v živé appce
+     4.72 až 4.90:1 ve Dni a 4.59 až 4.99:1 v Noci, tedy nad laťkou
+     4.5:1, ale bez jediné desetiny rezervy. Vlastní tuš je tam kvůli té
+     rezervě a kvůli tomu, aby nevybraný segment nesl i váhu volby, ne
+     jen polohu jezdce; s ní je to 7.7 až 9.4:1.
+     První znění tohohle komentáře tvrdilo, že tuš 3 tam padá na 2.9:1
+     proti podkladu kolem #B0B0B0. To číslo se neopakovalo: stín drážky
+     k řádku písmen takhle hluboko nedosáhne. Hlídá to preview/check.js
+     měřením drobného textu na vykreslených pixelech, ne token. */
+  --ink-volic: #3e3e3e;
+  /* Tuš potlačeného textu na povrchu předmětu, tedy na skle a na oceli
+     (--surf-a až --surf-b), ne na panelu. Ve Dni je povrch světlejší než
+     panel, takže tuš 3 na něm drží (změřeno 5.13 až 5.62:1 na pultu
+     Scenarios) a hodnota je táž. V Noci je to obráceně, viz skin Noc. */
+  --ink-3-surf: #606060;
   --rule-d: rgba(0, 0, 0, 0.13);
   --rule-l: rgba(255, 255, 255, 0.92);
   /* Nepopsaná dráha ukazatele. Vlasová linka na to nestačí, musí projít
@@ -158,6 +175,18 @@
      v nejhorším bodě zesvětlí. Naměřeno 4.40:1, což je pod laťkou.
      #878787 vrací 4.64:1. */
   --ink-3: #878787;
+  /* Tuš nevybraného segmentu voliče, viz Den. V Noci drážku uvnitř
+     nezhoršuje stín, ale vnitřní světlo (inset -3px -3px 8px --hi),
+     a rezerva vychází stejně těsně. */
+  --ink-volic: #b4b4b4;
+  /* Tuš potlačeného textu na povrchu předmětu. Táž past jako u voliče,
+     jen o vrstvu vedle: povrch v Noci je světlejší než panel (--surf-a
+     #262626 proti --panel-a #1b1b1b), takže tuš 3 tam měla na popiscích
+     pultu Scenarios jen 4.10 až 4.48:1, tedy pod laťkou 4.5:1. Token
+     proti panelu přitom hlásil 4.79:1, což je přesně to "token lže ve
+     prospěch návrhu" z 03-design.md. Měřeno na pixelech pod písmeny
+     v galerii, tohle proti nejsvětlejšímu místu vrací kolem 5:1. */
+  --ink-3-surf: #979797;
   --rule-d: rgba(0, 0, 0, 0.8);
   --rule-l: rgba(255, 255, 255, 0.07);
   --track: #626262;
@@ -460,6 +489,13 @@ body::after {
   background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
   box-shadow: -9px -9px 20px var(--hi), 11px 13px 27px var(--sh);
 }
+/* Na povrchu předmětu není panel, takže tuš 3 změřená proti panelu tam
+   neplatí. Materiálové pravidlo, ne záplata na jednu obrazovku: přebíjí
+   se rovnou proměnná, takže si správnou tuš vezme každý potlačený text,
+   který na předmětu leží, i ten, co teprve přibude. Přístroj je z téhož
+   povrchu, tak platí totéž. Hlídá to preview/check.js měřením drobného
+   textu na vykreslených pixelech. */
+.obj, .instrument { --ink-3: var(--ink-3-surf); }
 .well {
   border-radius: 20px;
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
@@ -546,7 +582,7 @@ body::after {
    nesmí mít dvě pravdy.
    Pole ven padají proto, že se do nich píše: pole se nemačká, pole se
    zaostřuje, viz .psaci a .groove dole. */
-:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever),
+:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever, .seg),
 .slot {
   transition:
     opacity var(--t-navrat, 0.24s) var(--ease),
@@ -568,7 +604,7 @@ body::after {
      tady. Ven jde naopak značka v nabídce a slot v liště: obojí stojí
      na mřížce kolem znaku, takže by za ním zastínění vypadalo jako
      nalepený štítek. Ty se pod ukazovátkem rozsvítí popiskem. */
-  :is([data-go], [data-akce], [data-back]):not(input, textarea, .pill, .knob, .medallion, .lever, .mod, .slot):hover {
+  :is([data-go], [data-akce], [data-back]):not(input, textarea, .pill, .knob, .medallion, .lever, .mod, .slot, .seg):hover {
     background-color: var(--dotek);
     border-radius: 8px;
   }
@@ -579,6 +615,14 @@ body::after {
   .knob:hover { box-shadow: -6px -6px 14px var(--hi), 7px 9px 18px var(--sh); }
   .medallion:hover { box-shadow: -7px -7px 17px var(--hi), 8px 10px 22px var(--sh); }
   .lever:hover::after { box-shadow: -3px -3px 6px var(--hi), 4px 5px 10px var(--sh), 0 0 0 1px var(--ink-3); }
+  /* Páčka skinu nemá knoflík v ::after, kotouč je vlastní prvek, tak se
+     mu totéž povyrostení píše zvlášť. Haló prstence zůstávají. */
+  .lever.skinPrepinac:hover .kotouc { box-shadow: -3px -3px 6px var(--hi), 4px 5px 10px var(--sh), 0 0 0 1px var(--ink-3), 0 0 0 5px var(--dotek), 0 0 0 9px var(--dotek); }
+  /* Segment voliče nemá plochu k zastínění, rozsvítí se popisek plnou
+     tuší, stejně jako slot v liště. Vybraný už plnou tuš má. Tuš 2 by
+     tu byla krok ŠPATNÝM směrem: klidová tuš segmentu je kvůli stínu
+     drážky tmavší než tuš 2, viz --ink-volic u skinů. */
+  .volic .seg:hover:not(.on) { color: var(--ink); }
 
   /* Slot, značka v nabídce a zpětná šipka nemají plochu, kterou by šlo
      zastínit, tak se rozsvítí jejich popisek. Je to totéž, co udělá slot,
@@ -606,7 +650,7 @@ body::after {
 
 /* Stisk rytiny. O bod hlouběji a náznak zesvětlání, nic víc. Kdyby se
    rytina zvedla nebo zvětšila, přestala by to být rytina. */
-:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever):is(.stisk, :active),
+:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever, .seg):is(.stisk, :active),
 .slot:is(.stisk, :active) {
   opacity: 0.78;
   transform: translateY(1px);
@@ -666,9 +710,23 @@ body::after {
 .pill.ghost:is(.stisk, :active) { box-shadow: inset 0 0 0 1px var(--ink-3), inset 3px 3px 7px var(--sh); }
 .pill.wide { width: 100%; }
 
-/* ===== Páčka ===== */
+/* ===== Páčka =====
+   PŘESAH CÍLE ŤUKNUTÍ SI MUSÍ DRŽET VRCH. Páčka, volič a drážka data
+   berou prstu doktrinálních 44 bodů (03-design.md, Přístupnost bod 9)
+   neviditelným přesahem přes svou vlastní hranu: páčka pseudoprvkem,
+   segment voliče průhledným rámem, drážka data záporným okrajem. Přesah
+   nic nekreslí, takže se na něj snadno zapomene, a to, co v obrazovce
+   stojí pod ním, ho zakryje pro hit test, i když ho nezakryje pro oko.
+   Stalo se to na Reportu: příchod obrazovky dává každému kusu plochy
+   animaci najezd (pohyb.css) a s ní vlastní stohovací kontext, takže
+   .telo hned pod voličem přebilo šest bodů jeho segmentů a spodní volič
+   měl prstem 38 bodů místo 44. Vlastní z-index tomu dělá konec: prvek
+   s přesahem leží nad tím, co jde v obrazovce za ním. Hlídá to
+   preview/projdi.js úkonem o cílech dotyku, který dosah měří
+   elementFromPoint, ne velikostí boxu. */
 .lever {
   position: relative;
+  z-index: 1;
   width: 52px;
   height: 28px;
   flex: none;
@@ -678,6 +736,16 @@ body::after {
   border-radius: 999px;
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
   box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi);
+}
+/* Neviditelné rozšíření cíle ťuknutí. Drážka měří 52x28 bodů a doktrína
+   (03-design.md, Přístupnost bod 9) žádá cíle dotyku minimálně 44 bodů,
+   i když je knoflík vizuálně menší: obdélník bez zaoblení přidá 8 bodů
+   nad i pod drážku a pokryje i rohy useknuté zaoblením. Kreslí se nic,
+   prst dostane celých 52x44. */
+.lever::before {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
 }
 /* Knoflík páčky. Nese značku O a I, aby stav držel i tvarem, ne jen polohou.
    Obrys je tam kvůli netextovému kontrastu, samotná hloubka dává 1.19:1. */
@@ -714,6 +782,274 @@ body::after {
   box-shadow: -1px -1px 3px var(--hi), 1px 2px 4px var(--sh), 0 0 0 1px var(--ink-3);
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press, var(--ease));
+}
+
+/* ===== Páčka skinu, Den a Noc =====
+   Jediná páčka s vlastním kotoučem místo knoflíku O a I: na kotouči je
+   gravírované slunce a přes ně ve skinu Noc přejede měsíc. Drážka, dráha
+   i stisk zůstávají z .lever, takže se rozpočet vystouplých ploch v galerii
+   nemění (.lever se nepočítá). Stav nese poloha, glyf a popisek zdroje
+   vedle páčky, hloubka sama nikdy.
+
+   Adaptováno z Uiverse.io, všechno MIT:
+   Galahhad, soubor Toggle-switches/Galahhad_strong-squid-82.html: měsíc
+   nezhasíná slunce prolnutím, zakrývá ho přejezdem translateX uvnitř
+   ořezaného kruhu, a kolem kotouče je haló z vrstvených stínů, tady
+   převedené na černobílé valéry.
+   JkHuger, soubor Toggle-switches/JkHuger_itchy-turtle-45.html: squash
+   a stretch kotouče na cestě drážkou, kapka rtuti mezi dorazy.
+   mobinkakei, soubor Toggle-switches/mobinkakei_strong-lizard-79.html:
+   hvězdičky naskakující s odstupňovaným zpožděním; předloha měla 200,
+   300 a 400 ms, tady jsou zpoždění 100, 165 a 230 ms, aby se s dobou
+   naskočení 220 ms i poslední hvězdička vešla do 0,45 s (backlog 7).
+
+   Jeden zdroj světla vlevo nahoře, žádná barva. Klíčové snímky cesty
+   běží jen pod třídou skin-prehoz na body: nasazuje ji app.js na dobu
+   skutečného přehození a časovač ji vždycky uklidí, jinak by kotouč
+   cvakl naprázdno už při prvním vykreslení obrazovky. */
+.lever.skinPrepinac { --lx: 0px; --lsc: 1; }
+.lever.skinPrepinac.on { --lx: 24px; }
+.lever.skinPrepinac::after { content: none; }
+
+.lever.skinPrepinac .kotouc {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--steel);
+  /* Kotouč E1 s obrysem kvůli netextovému kontrastu a k tomu haló:
+     dva prstence zastínění v drážce kolem kotouče (Galahhad), držené
+     na hranici viditelnosti, aby to bylo světlo a ne barva. */
+  box-shadow:
+    -2px -2px 5px var(--hi),
+    3px 4px 8px var(--sh),
+    0 0 0 1px var(--ink-3),
+    0 0 0 5px var(--dotek),
+    0 0 0 9px var(--dotek);
+  transform: translateX(var(--lx)) scale(var(--lsc));
+  transition:
+    transform var(--t-navrat, 0.24s) var(--snap, var(--ease)),
+    box-shadow var(--t-navrat, 0.24s) var(--ease);
+}
+.lever.skinPrepinac:is(.stisk, :active) { --lsc: 0.9; }
+.lever.skinPrepinac:is(.stisk, :active) .kotouc {
+  box-shadow:
+    -1px -1px 3px var(--hi),
+    1px 2px 4px var(--sh),
+    0 0 0 1px var(--ink-3),
+    0 0 0 5px var(--dotek),
+    0 0 0 9px var(--dotek);
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press, var(--ease));
+}
+
+.lever.skinPrepinac .slunce,
+.lever.skinPrepinac .mesic {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 50%;
+}
+
+/* Gravírované slunce: důlek uprostřed a paprsky rytými čárkami, tedy
+   mezikruží z repeating-conic-gradient oříznuté maskou. Rytinu dělá
+   světlá spodní hrana, stejná fyzika jako --engrave. */
+.lever.skinPrepinac .slunce::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  box-shadow: inset 1px 1px 2px var(--sh), inset -1px -1px 1px var(--hi);
+}
+.lever.skinPrepinac .slunce::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--ink-3) 0deg 12deg, rgba(0, 0, 0, 0) 12deg 45deg);
+  -webkit-mask: radial-gradient(circle closest-side, rgba(0, 0, 0, 0) 0 6.5px, #000 6.5px 8.5px, rgba(0, 0, 0, 0) 8.5px);
+  mask: radial-gradient(circle closest-side, rgba(0, 0, 0, 0) 0 6.5px, #000 6.5px 8.5px, rgba(0, 0, 0, 0) 8.5px);
+  filter: drop-shadow(0 1px 0 var(--hi));
+}
+
+/* Měsíc přijede zprava uvnitř ořezaného kotouče a slunce zajde do
+   zákrytu (Galahhad). Tělo je z tmavší studny, krátery jsou gravírované
+   důlky, tedy zase jen světlo. */
+.lever.skinPrepinac .mesic {
+  background: linear-gradient(145deg, var(--well-b), var(--well-a));
+  box-shadow: inset 1px 1px 2px var(--hi), inset -1px -2px 3px var(--sh);
+  transform: translateX(102%);
+  transition: transform var(--t-navrat, 0.24s) var(--snap, var(--ease));
+}
+.lever.skinPrepinac.on .mesic { transform: translateX(0); }
+.lever.skinPrepinac .mesic::before,
+.lever.skinPrepinac .mesic::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  box-shadow: inset 1px 1px 1.5px var(--sh), inset -1px -1px 1px var(--hi);
+}
+.lever.skinPrepinac .mesic::before { top: 5px; left: 5px; width: 6px; height: 6px; }
+.lever.skinPrepinac .mesic::after { top: 12px; left: 11px; width: 4px; height: 4px; }
+
+/* Hvězdičky v drážce, jen s Nocí. Naskočí po dojezdu kotouče
+   s odstupňovaným zpožděním (mobinkakei), zpátky zhasnou hned. */
+.lever.skinPrepinac .dekor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lever.skinPrepinac .dekor i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--ink-2);
+  box-shadow: 0 1px 0 var(--rule-l);
+  opacity: 0;
+  transform: scale(0);
+  transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
+}
+.lever.skinPrepinac .dekor i:nth-child(1) { top: 8px; left: 9px; }
+.lever.skinPrepinac .dekor i:nth-child(2) { top: 17px; left: 15px; width: 2px; height: 2px; }
+.lever.skinPrepinac .dekor i:nth-child(3) { top: 6px; left: 19px; width: 2px; height: 2px; }
+.lever.skinPrepinac.on .dekor i { opacity: 1; transform: scale(1); }
+.lever.skinPrepinac.on .dekor i:nth-child(1) { transition-delay: 0.1s; }
+.lever.skinPrepinac.on .dekor i:nth-child(2) { transition-delay: 0.165s; }
+.lever.skinPrepinac.on .dekor i:nth-child(3) { transition-delay: 0.23s; }
+
+/* Cesta kotouče se squash a stretch (JkHuger). Bezier s přestřelem
+   nechá kapku dojet a přejet doraz; pouští se jen pod bránou
+   skin-prehoz, viz komentář nahoře, takže vůči zkouškám nevisí. */
+@keyframes skinPrehozTam {
+  0% { transform: translateX(0) scale(1); }
+  50% { transform: translateX(12px) scale(1.22, 0.84); }
+  100% { transform: translateX(24px) scale(1); }
+}
+@keyframes skinPrehozZpet {
+  0% { transform: translateX(24px) scale(1); }
+  50% { transform: translateX(12px) scale(1.22, 0.84); }
+  100% { transform: translateX(0) scale(1); }
+}
+.skin-prehoz .lever.skinPrepinac.on .kotouc {
+  animation: skinPrehozTam 0.3s cubic-bezier(0.8, 0.5, 0.2, 1.4);
+}
+.skin-prehoz .lever.skinPrepinac:not(.on) .kotouc {
+  animation: skinPrehozZpet 0.3s cubic-bezier(0.8, 0.5, 0.2, 1.4);
+}
+
+/* ===== Zapuštěný volič =====
+   Přepínač z několika pojmenovaných poloh: drážka EIN zapuštěná do
+   desky a v ní kovový jezdec E1, který dojede pod vybraný segment.
+   Jedna otázka, jeden jezdec: dva nezávislé stavy nese poctivě jen
+   dvojice voličů, ne dvě značky v jedné drážce.
+
+   Značka: <div class="volic" style="--segu:3">
+             <i class="jezdec" aria-hidden="true"></i>
+             <button class="seg on" ...>Volba</button>...
+           </div>
+   Segmenty jsou stejně široké, --segu je jejich počet a --seg pořadí
+   vybraného (od nuly); obojí nastavuje modul nebo statický opis.
+   Volič je zapuštěný, do rozpočtu vystouplých ploch se nepočítá,
+   jezdec je součást drážky jako knoflík páčky.
+
+   Stisk segmentu nehne ani bodem, jen obrátí světlo: vržený stín se
+   přestěhuje dovnitř a pod spodní hranou se objeví světlo desky, do
+   které se segment zamáčkl. Přechod 50 ms, mechanicky ostrý.
+   Adaptováno z Uiverse.io, autor Afacanc38, soubor
+   Buttons/Afacanc38_polite-chipmunk-64.html, MIT. */
+.volic {
+  --segu: 2;
+  --seg: 0;
+  position: relative;
+  /* Přesah cíle ťuknutí si musí držet vrch, viz .lever výš. */
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  padding: 3px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, var(--well-a), var(--well-b));
+  box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi);
+}
+/* Odstup dvou voličů pod sebou. Segment přesahuje drážku o šest bodů
+   nahoru i dolů, protože tam leží neviditelné rozšíření cíle ťuknutí
+   na 44 (viz .volic .seg níž), takže dvě drážky pod sebou si okrajové
+   body cíle berou navzájem: na Reportu měřila horní drážka v prohlížeči
+   jen 40 dosažitelných bodů místo 44, spodní volič jí čtyři sebral.
+   Dvanáct bodů je přesně šest a šest, tedy nejmenší mezera, při které
+   mají obě drážky celý cíl a ani jedna nesahá do druhé.
+   Je to mez daná doktrínou (03-design.md, Přístupnost bod 9), ne
+   odsazení podle oka, a proto tady přebíjí .mt1 na Reportu: třída .mt
+   se sází podle vzhledu a o neviditelném rozšíření nic neví. Kdo bude
+   chtít mezi dvěma voliči vzduchu víc, musí to říct tímhle pravidlem,
+   ne třídou na obrazovce. Táž povinnost jako u řádku s páčkou
+   v Settings, viz .row.packa v 13-nastaveni.html. */
+.volic + .volic { margin-top: 12px; }
+.volic .jezdec {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--segu));
+  border-radius: 999px;
+  background: var(--steel);
+  /* Jezdec E1 s obrysem kvůli netextovému kontrastu, jako knoflík páčky. */
+  box-shadow: -2px -2px 5px var(--hi), 3px 4px 8px var(--sh), 0 0 0 1px var(--ink-3);
+  transform: translateX(calc(var(--seg) * 100%));
+  /* Dojezd pod segment je dosednutí, ne prolnutí, proto --snap. */
+  transition: transform var(--t-navrat, 0.24s) var(--snap, var(--ease));
+  pointer-events: none;
+}
+.volic .seg {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  /* Neviditelné rozšíření cíle ťuknutí na 44 bodů (03-design.md,
+     Přístupnost bod 9), stejná povinnost jako u .lever::before.
+     Segment měří 26 bodů a pseudoprvek by tu nepomohl, protože ořez
+     kvůli výpustce ořezává i cíle dotyku. Rozšíření proto nesou
+     průhledné vodorovné rámy: rám patří k prvku a ořez obsahu na něj
+     nedosáhne. Záporný svislý okraj vrací řádku původních 26 bodů,
+     takže drážka zůstává na 32 a geometrie se nemění. */
+  border: 9px solid rgba(0, 0, 0, 0);
+  border-left: 0;
+  border-right: 0;
+  margin: -9px 0;
+  background-clip: padding-box;
+  padding: 8px 6px;
+  border-radius: 999px;
+  background: none;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  /* Tuš segmentu je vlastní token, ne tuš 3: v drážce nemá tuš 3 proti
+     vykreslenému podkladu žádnou rezervu, viz --ink-volic u skinů. */
+  color: var(--ink-volic);
+  cursor: pointer;
+  transition:
+    color var(--t-navrat, 0.24s) var(--ease),
+    box-shadow 50ms ease-out,
+    filter 50ms ease-out;
+}
+.volic .seg.on { color: var(--ink); }
+/* Obrácené světlo ve stisku (Afacanc38, viz hlavičku voliče). Světlo
+   desky pod spodní hranou je vnitřní, ne vržené: vržený stín by se
+   kreslil na hraně rámu rozšiřujícího cíl dotyku, devět bodů pod
+   viditelnou hranou segmentu. Vnitřní stíny drží na vnitřku rámu. */
+.volic .seg:is(.stisk, :active) {
+  box-shadow: inset 0 -1px 0 0 var(--hi), inset 0 1px 2px 1px var(--sh);
+  filter: brightness(0.96);
 }
 
 /* ===== Vroubkovaný knoflík ===== */
@@ -756,7 +1092,15 @@ body::after {
   transition-duration: var(--t-stisk, 0.08s);
 }
 
-/* ===== Kontrolka ===== */
+/* ===== Kontrolka =====
+   Doutnavka za sklem (03-design.md, katalog): nesvítí barvou, ale jasem
+   a pulzem. Čtyři jasy pro čtyři stavy, od netrpělivosti po klid:
+     .lamp          pulzuje, hoří to
+     .lamp.plna     svítí plně, dělá se na tom
+     .lamp.matna    žhne matně, čeká to
+     .lamp.off      zhasnutá, nic tam není
+   Jas nikdy nenese stav sám, vedle kontrolky vždycky stojí slovo nebo
+   hodnota; matná a zhasnutá proto smí pod laťku kontrastu. */
 .lamp {
   width: 8px;
   height: 8px;
@@ -766,6 +1110,8 @@ body::after {
   box-shadow: 0 0 0 3px var(--sh), inset 0 1px 1px var(--hi);
   animation: pulse 2.6s var(--ease) infinite;
 }
+.lamp.plna { animation: none; }
+.lamp.matna { animation: none; opacity: 0.45; }
 .lamp.off { animation: none; opacity: 0.22; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.32; } }
 
@@ -1105,6 +1451,121 @@ textarea.psaci { resize: none; line-height: 1.55; }
    Datum je nejširší hodnota ze čtyř, tak dostane o kousek víc místa. */
 .psaci.hodnota[type="date"] { width: 100px; }
 .psaci.hodnota[type="date"]::-webkit-calendar-picker-indicator { display: none; }
+
+/* ===== Datum v drážce =====
+   Vlastní datumové pole místo nativního: nativní input kreslí americký
+   tvar se systémovou ikonou kalendáře, což trhá metaforu přístroje
+   i českou lokalizaci. Píše se do zapuštěné drážky v českém tvaru
+   31. 12. 2026, s číselnou klávesnicí; tvar a meze hlídá modul,
+   a protože číselná klávesnice na telefonu tečku ani mezeru mít nemusí,
+   bere i zápis bez nich, viz ctiCeskyDen v 50-system.js. Pole má proto
+   inputmode="decimal", ne "numeric": decimal je táž klávesnice plus
+   oddělovač desetin, takže tečku nebo čárku nabídne, kdežto numeric je
+   holých deset číslic.
+
+   Značka: <span class="datum">
+             <input class="rucne tab" type="text" inputmode="decimal" ...>
+             <button class="klic" data-akce="kalendar">ciferník</button>
+             <input class="kalendar" type="date" ...>
+           </span>
+   Nativní pole je záloha přístupnosti: opticky schované, ale v pořadí
+   tabulátoru hned za drážkou, takže systémový kalendář a čtečky o datum
+   nepřijdou. Při zaostření se vyklopí přes drážku a je vidět celé.
+   Obě pole drží týž den, synchronizuje je modul.
+
+   Schované pole nebere ťuknutí (pointer-events: none), takže samo o sobě
+   je cesta jen pro tabulátor a čtečku. Prst k němu vede přes .klic, tedy
+   rytý ciferník na kraji drážky: je to plnohodnotný 44bodový cíl a modul
+   na něj věší zaostření schovaného pole a showPicker(). Bez klíče by
+   člověk s telefonem o systémový kalendář přišel celý, a to je jediná
+   cesta, jak datum zadat bez psaní.
+
+   Sdílený vzor, zatím nasazený jen v Settings. Detail zakázky, Nová
+   zakázka a Timesheet přijdou na řadu až po ověření validace
+   a přístupnosti (backlog 7), proto nativní datum o kus výš zůstává. */
+/* Drážku kreslí obal, ne pole: pole je průhledné a vyšší, než drážka
+   vypadá, protože nese neviditelné rozšíření cíle ťuknutí na 44 bodů
+   (03-design.md, Přístupnost bod 9). Drážka měří 26 bodů a input
+   pseudoprvek na rozšíření nemá, tak se roztáhne sám a záporný okraj
+   ho vrátí do řádku: prst dostane 44, oko i rozvržení vidí 26. */
+.datum {
+  position: relative;
+  /* Přesah cíle ťuknutí si musí držet vrch, viz .lever výš. */
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: linear-gradient(145deg, var(--well-a), var(--well-b));
+  box-shadow: inset 2px 2px 5px var(--sh), inset -2px -2px 5px var(--hi), inset 0 0 0 1px var(--ink-3);
+  transition: box-shadow var(--t-navrat, 0.24s) var(--ease);
+}
+/* Zaostření prohloubí drážku a dotáhne obrys na inkoust, stejná řeč
+   jako u .groove. Drážka je na obalu, tak stav hlídá :focus-within;
+   chytá i zaostřený nativní kalendář, ten ale drážku stejně celou
+   zakryje vlastní. */
+.datum:focus-within {
+  box-shadow: inset 3px 3px 7px var(--sh), inset -2px -2px 5px var(--hi), inset 0 0 0 1px var(--ink);
+}
+.datum .rucne {
+  width: 96px;
+  height: 44px;
+  margin: -9px 0;
+  padding: 0 4px 0 11px;
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: right;
+  color: var(--ink);
+  background: none;
+}
+.datum .rucne:focus { outline: none; }
+.datum .rucne::placeholder { color: var(--ink-3); }
+/* Klíč ke kalendáři. Na výšku táž lest jako u drážky, tedy prstu 44
+   bodů a záporný okraj vrátí řádek na 26. Na šířku se ale nekrátí:
+   44 bodů je celých, protože zúžit cíl zápornými okraji by ubralo
+   z textového pole vedle a ťuknutí na konec data by místo klávesnice
+   otevřelo kalendář. Ciferník uvnitř zůstává rytý a drobný. */
+.datum .klic {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -9px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  color: var(--ink-2);
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.datum .klic svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.datum .klic:focus-visible { outline: none; color: var(--ink); }
+.datum .klic:active { color: var(--ink); }
+.datum .kalendar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0 11px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  border-radius: 999px;
+  background: linear-gradient(145deg, var(--well-a), var(--well-b));
+  /* Schované opticky, ne z dokumentu: tabulátor i čtečka ho najdou. */
+  opacity: 0;
+  pointer-events: none;
+}
+.datum .kalendar:focus {
+  opacity: 1;
+  pointer-events: auto;
+  outline: none;
+  box-shadow: inset 3px 3px 7px var(--sh), inset -2px -2px 5px var(--hi), inset 0 0 0 1px var(--ink);
+}
+.datum .kalendar::-webkit-calendar-picker-indicator { display: none; }
 
 /* Sloupečkový graf z rytých čar, bez pozadí */
 .bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 7px; height: 84px; }
@@ -1955,19 +2416,54 @@ body.plochy::after { display: none; }
 .plochy .instrument,
 .plochy .knob,
 .plochy .lever::after,
+.plochy .lever.skinPrepinac .kotouc,
+.plochy .volic .jezdec,
 .plochy .bars .bar i {
   background-image: none;
   background-color: var(--surf-a);
 }
 /* Zapuštěné plochy zůstávají tmavší i naplocho, jinak by knoflík páčky
-   splynul s dráhou a čelo medailonu s jeho tělem. */
+   splynul s dráhou a čelo medailonu s jeho tělem. Patří sem i drážky
+   voliče a data a měsíc na kotouči páčky skinu: všechny tři nesly
+   linear-gradient studny a plochý režim přechody zahazuje.
+   Psací pole v drážce data (.datum .rucne) tady schválně není: drážku
+   kreslí obal a pole je průhledné (background: none v etalon.css),
+   takže by to bylo pravidlo, které nikdy nic neudělá, stejně jako
+   opsané zaostření pole níž. Změřeno v prohlížeči: naplocho hlásí
+   background-image "none" v obou skinech i bez něj. */
 .plochy .well,
 .plochy .groove,
 .plochy .lever,
+.plochy .volic,
+.plochy .datum,
+.plochy .datum .kalendar,
+.plochy .lever.skinPrepinac .mesic,
 .plochy .medallion .face,
+/* Rámeček zaškrtnutí je studna jako každá jiná a přechod studny má taky.
+   Do tohohle výčtu chyběl, i když v obrysovém výčtu níž stál, takže mu
+   plochý režim vzal hloubku a přechod nechal. Našla to zkouška plochého
+   režimu v preview/projdi.js, jakmile začala obcházet celou appku. */
+.plochy .chk .box,
+/* Studny, které si obrazovky kreslí samy, mimo sdílené třídy: úchop
+   zásuvky v Settings a v Jobs a spínač pod krytkou na Datech a na
+   Zakázce. Přechod studny nesou stejný jako .well, jen jim ho dává
+   vlastní <style> fragmentu, takže je výčty nahoře minuly a naplocho
+   jim zbyl přechod bez hloubky, tedy přesně ta vada, kterou tenhle
+   soubor popisuje u zaškrtávátka. Selektor musí mít čtyři třídy: styl
+   fragmentu (.s-nastaveni .drawer .rukojet) stojí v sestavené appce AŽ
+   ZA tímhle souborem, takže by shodná síla prohrála pořadím. Proto tu
+   je .screen navíc, ne pro obrazovku, ale pro sílu. */
+.plochy .screen .drawer .rukojet,
+.plochy .screen .krytka .spinac,
 .plochy .dock .well-round {
   background-image: none;
   background-color: var(--well-a);
+}
+/* Víko krytky je povrch, ne studna: přechod má z --surf-a do --surf-b.
+   Táž vada o vrstvu vedle a týž důvod pro čtyři třídy. */
+.plochy .screen .krytka .viko {
+  background-image: none;
+  background-color: var(--surf-a);
 }
 .plochy .pill.solid { background-color: var(--ink); }
 .plochy .pill.ghost { background-color: transparent; }
@@ -1986,7 +2482,32 @@ body.plochy::after { display: none; }
 .plochy .medallion::before,
 .plochy .medallion .face::before { display: none; }
 
-/* Obrys místo hloubky. Kreslí dovnitř, aby se nezměnila geometrie. */
+/* Obrys místo hloubky. Kreslí dovnitř, aby se nezměnila geometrie.
+   Kotouč páčky skinu a jezdec voliče nesou obrys --ink-3 jen ve svém
+   box-shadow a bez náhrady by z nich zbyla ocel na drážce (1.19:1,
+   resp. ~1.26:1, hluboko pod 3:1); papír reportu má v box-shadow celou
+   svou hranici, naplocho by zmizela docela.
+   Drážky voliče a data jsou studny jako .groove, platí pro ně totéž.
+   Sklenice na Kase je táž vada o obrazovku vedle: stěna je rytá čára
+   vedená v inset box-shadow, takže naplocho ze sklenice zbyla jenom
+   hladina a nádoba kolem ní žádná (změřeno 1:1, laťka 3:1). Ryté pole
+   .rys tady nic nepotřebuje, kreslí se plnou tuší.
+   Úchop zásuvky, spínač pod krytkou a samo víko krytky jsou tytéž
+   případy na obrazovkách, které si je kreslí samy: úchop nese celý
+   tvar hloubkou (naplocho by z něj zbyl pruh proti panelu za 1.25:1
+   ve Dni a 1.18:1 v Noci) a víko má hranu v inset box-shadow jako
+   papír reportu. O čtyřech třídách v selektoru viz výčet studen výš.
+
+   MĚSÍC NA KOTOUČI PÁČKY SKINU JE TU KVŮLI PŘEKRYTÍ, NE KVŮLI SOBĚ.
+   Obrys se kreslí dovnitř rámečku (outline-offset -1px) a absolutně
+   posazený potomek s inset 0 přes něj kreslí, takže obrys kotouče je
+   ve skinu Noc, tedy v jediné poloze, ve které měsíc jede do zákrytu,
+   celý schovaný pod měsícem. Naplocho k tomu měsíc i drážka nesou touž
+   --well-a, takže z kotouče nezbylo nic: změřeno na vykreslených
+   pixelech 1.08:1 proti laťce 3:1, kdežto po schování měsíce 5.64:1.
+   Vlastní obrys měsíce kreslí tentýž kruh o vrstvu výš a hranice je
+   zpátky. Spočtený styl na tohle nestačí a nikdy nestačil, proto to
+   zkouška plochého režimu v preview/projdi.js měří na pixelech. */
 .plochy .obj,
 .plochy .pill,
 .plochy .medallion,
@@ -1996,10 +2517,28 @@ body.plochy::after { display: none; }
 .plochy .groove,
 .plochy .lever,
 .plochy .lever::after,
+.plochy .lever.skinPrepinac .kotouc,
+.plochy .lever.skinPrepinac .mesic,
+.plochy .volic,
+.plochy .volic .jezdec,
+.plochy .datum,
+.plochy .s-report .papir,
+.plochy .s-kasa .gauge.sklo,
 .plochy .chk .box,
+.plochy .screen .drawer .rukojet,
+.plochy .screen .krytka .spinac,
+.plochy .screen .krytka .viko,
 .plochy .dock .well-round,
 .plochy .bars .bar i {
   outline: 1px solid var(--ink-3);
+  outline-offset: -1px;
+}
+
+/* Vzorek JÁ v legendě grafu na Reportu je jen vnitřní prstenec
+   v box-shadow: bez náhrady by legenda naplocho ukazovala dva pojmy
+   a jeden vzorek. Obrys je plnou tuší jako prstenec, který nahrazuje. */
+.plochy .s-report .legenda .obrys {
+  outline: 1px solid var(--ink);
   outline-offset: -1px;
 }
 
@@ -2096,7 +2635,9 @@ body.plochy::after { display: none; }
 <linearGradient id="glassBand" x1="0" y1="0.08" x2="1" y2="0.62">
 <stop offset="0" class="gb-0"/><stop offset="0.5" class="gb-1"/><stop offset="1" class="gb-2"/></linearGradient>
 <linearGradient id="glassLift" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" class="gl-0"/><stop offset="1" class="gl-1"/></linearGradient></defs></svg>
+<stop offset="0" class="gl-0"/><stop offset="1" class="gl-1"/></linearGradient>
+<mask id="skinSrpek" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+<rect width="24" height="24" fill="#fff"/><circle class="srpek" cx="22" cy="1" r="7" fill="#000"/></mask></defs></svg>
 <div class="wrap">
   <header class="head">
     <i class="mark"></i>
@@ -2412,8 +2953,14 @@ body.plochy::after { display: none; }
      který opravdu něco má. Nula se nepíše, prázdno je stav, ne číslo.
      Drážka na hledání tady byla, dokud Search nebyl modul. Teď je v mřížce
      jako všechny ostatní obrazovky, takže by drážka vedla na stejné místo
-     dvakrát a byla by to jediná vystouplá věc na rozcestníku. Nabídka je
-     tím celá rytá, žádný předmět na ní nestojí.
+     dvakrát. Dlouho platilo, že na nabídce nestojí žádný předmět a je celá
+     rytá; od backlogu 7 tu stojí jeden, páčka Den a Noc v řádku nápovědy.
+     Je to vědomá výměna: medailon je jediné všudypřítomné ťuknutí appky,
+     takže je skin odsud na dvě ťuknutí odkudkoli, a rozcestník do té doby
+     žádný vystouplý předmět neměl, tedy rozpočet jednoho předmětu byl
+     volný. Páčka čte a píše týž stav jako ta v Settings (50-system.js,
+     stavPacky), ťuknutí na popisek vedle ní i její podržení vrací skin
+     pod systém.
      Podržením značky se nabídka přepne do úpravy a moduly se dají vypínat
      a zapínat. Vypnutý modul z nabídky zmizí, ale lišta si vždycky vezme
      čtyři, které zůstaly, takže se palec nemá kde ztratit. Vypíná se to
@@ -2439,10 +2986,10 @@ body.plochy::after { display: none; }
   .s-nabidka [hidden] { display: none !important; }
 
   /* Rytmus mezer: první prvek pod stavovým řádkem dostává krok s3.
-     Na rozcestníku je hlavička schovaná a první stojí řádek nápovědy,
-     v úpravě je první hlavička (mt3) a nápověda drží s1 pod ní, proto
-     nemůže mít s3 natvrdo ve třídě. */
-  .s-nabidka [data-p="hlavicka"][hidden] + [data-p="napoveda"] { margin-top: var(--s3); }
+     Na rozcestníku je hlavička schovaná a první stojí řádek nápovědy
+     s páčkou skinu, v úpravě je první hlavička (mt3) a řádek drží s1
+     pod ní, proto nemůže mít s3 natvrdo ve třídě. */
+  .s-nabidka [data-p="hlavicka"][hidden] + .skinRadek { margin-top: var(--s3); }
 
   /* Vstup do úpravy pro toho, kdo neumí podržet: čtečky obrazovky
      a spínačové ovládání posílají jediný klik bez délky. Tlačítko je
@@ -2608,9 +3155,15 @@ body.plochy::after { display: none; }
      nesvítí, řádek nápovědy sedí v jejím místě a vejde se, a hlavně je to
      jediné místo, kde se dá podržení značky objevit: v úpravě už člověk
      gesto našel, tam smí vlídnost ustoupit obsahu. Mez je nad iPhonem
-     SE (667) a pod nejmenším současným displejem (812). */
+     SE (667) a pod nejmenším současným displejem (812).
+     Páčka skinu na krátkém displeji zůstává, ale v kompaktní podobě bez
+     dekorů, tedy jen kotouč v drážce: hvězdičky v dráze jsou ozdoba
+     a o řádek modulů se s nimi nesmlouvá. V úpravě páčka není vůbec
+     (viz .skinOvladani níž), takže tam odchází celý řádek, jak odcházel
+     před designovým balíkem. */
   @media (max-height: 740px) {
-    .s-nabidka [data-p="hlavicka"]:not([hidden]) ~ [data-p="napoveda"] { display: none; }
+    .s-nabidka [data-p="hlavicka"]:not([hidden]) ~ .skinRadek { display: none; }
+    .s-nabidka .skinPrepinac .dekor { display: none; }
   }
 
   /* Cesta z úpravy. Je to popisek, ne předmět: úprava je stav nabídky,
@@ -2622,6 +3175,53 @@ body.plochy::after { display: none; }
     cursor: pointer;
     padding: 17px 0 17px 20px;
     margin: -17px 0 -17px -20px;
+  }
+  /* Přesah cíle ťuknutí si musí držet vrch, viz .lever v etalon.css.
+     HOTOVO sahá patnáct bodů pod řádek hlavičky, do vzduchu nad řádkem
+     nápovědy, a text toho řádku mu ty body pro hit test bral: prstem
+     mělo 45 na 37 bodů místo celého rámečku 74x45. Vlastní z-index ho
+     dává nad to, co jde v obrazovce za ním. Platí jen pro HOTOVO, ne
+     pro celé .tuk: popisek zdroje skinu leží pod páčkou schválně a
+     kdyby si vzal vrch, ukradl by 44 bodů zase jí. */
+  .s-nabidka [data-akce="hotovo"] {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Vpravo v řádku nápovědy stojí páčka Den a Noc s popiskem zdroje.
+     Popisek je stejný drobný rytý údaj jako v Settings: odkud se skin
+     bere, protože hloubka ani poloha páčky to samy neunesou. Stojí pod
+     páčkou, ne vedle ní: vedle by si s nápovědou rozdělil řádek tak,
+     že by z ní zbylo slovo na řádek. Šířky se skupina vzdává ve
+     prospěch nápovědy vlevo. */
+  .s-nabidka .skinOvladani {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+  }
+  .s-nabidka .zdroj { font-size: 12px; color: var(--ink-3); }
+
+  /* V ÚPRAVĚ PÁČKA NENÍ. Není to úklid, je to spor o body pod prstem.
+     HOTOVO je popisek s cílem ťuknutí kolem sebe (.tuk výš), takže jeho
+     rámeček sahá patnáct bodů POD řádek hlavičky, a páčka si bere osm
+     bodů NAD svou drážku (.lever::before v etalon.css). Mezi hlavičkou
+     a řádkem je krok s1, tedy osm bodů, takže se ty dva cíle o patnáct
+     bodů překrývají a páčka je vyhrává vlastním z-indexem: změřeno na
+     390x844 (stejně na 375x667 i 320x568) mělo HOTOVO rámeček 74x45,
+     ale prstem jen 61x30, a ťuknutí čtyři body nad jeho spodní hranou
+     přehodilo skin místo ukončení úpravy. Doktrína (03-design.md,
+     Přístupnost bod 9) žádá 44 bodů oběma, a 44 bodů se nedá dát dvěma
+     ovládáním na týchž bodech: rozestup by musel narůst o patnáct bodů
+     a na iPhonu SE (375x667) mřížka modulů v úpravě přetéká už teď.
+
+     Odchází páčka, ne HOTOVO, protože HOTOVO je jediná cesta z úpravy,
+     kdežto skin je odsud pořád na dvě ťuknutí: úprava se opouští jedním
+     ťuknutím a na rozcestníku pod ním páčka stojí. Zároveň se tím vrací
+     řádek modulům na krátkém displeji, viz @media výš. */
+  .s-nabidka [data-p="hlavicka"]:not([hidden]) ~ .skinRadek .skinOvladani {
+    display: none;
   }
 
   /* Nabídka je otevřená, medailon je proto zamáčknutý do lůžka. */
@@ -2660,10 +3260,27 @@ body.plochy::after { display: none; }
            Prázdno patří nabídce, ze které se všechno vypnulo. Kdyby to
            byly dva bloky, obrazovka by se mezi režimy poskočila o výšku
            toho druhého. Text dosazuje za běhu kresliNabidku, tenhle opis
-           je stav rozcestníku pro galerii, tedy čerstvé instalace. -->
-      <div class="txt dim mt1" data-p="napoveda">Podržením značky zapneš a vypneš moduly.</div>
-
-      <div class="txt dim mt1" data-p="prazdno" hidden>Vypnuto je vše, ťuknutím vrátíš.</div>
+           je stav rozcestníku pro galerii, tedy čerstvé instalace.
+           Vpravo v témže řádku stojí páčka Den a Noc, viz komentář
+           v hlavičce souboru: dvě ťuknutí odkudkoli přes medailon.
+           Stav a zápis drží 50-system.js (stavPacky, prehodPacku,
+           skinPodleSystemu), ťuknutí na popisek i podržení páčky vrací
+           skin pod systém. Opis je stav čerstvé instalace: Den, podle
+           systému. -->
+      <div class="hstack between mt1 skinRadek">
+        <div class="grow">
+          <div class="txt dim" data-p="napoveda">Podržením značky zapneš a vypneš moduly.</div>
+          <div class="txt dim" data-p="prazdno" hidden>Vypnuto je vše, ťuknutím vrátíš.</div>
+        </div>
+        <div class="skinOvladani">
+          <button class="lever skinPrepinac" role="switch" aria-checked="false"
+                  data-akce="packa" data-klic="tma" aria-label="Tmavý skin">
+            <span class="dekor" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="kotouc" aria-hidden="true"><i class="slunce"></i><i class="mesic"></i></span>
+          </button>
+          <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">podle systému</span>
+        </div>
+      </div>
 
       <!-- Klik bez délky vede do úpravy taky. Kdo neumí podržet, tedy
            čtečka nebo spínač, by se jinak k přepínání modulů nedostal
@@ -6876,19 +7493,35 @@ dsak.tech</div>
      Řádek je kus práce, sloupec je člověk, v průsečíku stojí stav. Rytina
      do desky: žádné rámečky ani dlaždice, mřížku dělá vzduch a jedna
      vlasová linka mezi řádky, přesně jako v každém jiném seznamu appky.
+     Hlavička tu na telefonu žádná není: kdo je vidět, říká volič nahoře,
+     a mřížku uvede první vlasová linka. Popisky sloupců se kreslí jen na
+     desce, kde stojí sloupců víc a bez jmen by se nedaly rozeznat.
 
      Nová data pro to nevznikají. Skládá se to z rozdělané zakázky
      a nesplněného slibu, tedy z toho, co majitele má už podle 14-tym.md,
      a počítá to Etalon.data.rozdelovnik(). Tenhle fragment i modul
      70-board.js to jen kreslí.
 
+     STAV NESE DOUTNAVKA PŘED NÁZVEM PRÁCE a slovo v průsečíku, obojí
+     naráz: hoří pulzuje, dělá se svítí plně, čeká žhne matně a řádek bez
+     majitele má kontrolku zhasnutou. Jas nikdy nenese stav sám (hloubka
+     ani jas nesmí nést informaci bez slova), proto slovo v průsečíku
+     zůstává. Kontrolka je .lamp z etalon.css, tatáž doutnavka jako na
+     Panelu, jen se čtyřmi jasy.
+
      PROČ JE NA TELEFONU JEDEN ČLOVĚK NARÁZ. Změřeno, ne odhadnuto:
      nejširší popisek v appce je Proposals v nabídce a měří 77,4 bodu.
      Plocha telefonu má 334 bodů, v rámečku galerie 246. Na tři sloupce
      a jméno práce by tedy zbylo pod osmdesát bodů na sloupec a popisky
      stavů by se dotkly. Proto se do 900 bodů šířky kreslí jeden sloupec
-     a přepíná se nahoře, výchozí je ten, kdo sedí u přístroje. Nad 900
-     body má plocha 620 a celá tabulka se vejde, viz styl níž.
+     a přepíná se voličem nahoře, výchozí je ten, kdo sedí u přístroje.
+     Nad 900 body má plocha 620 a celá tabulka se vejde, viz styl níž.
+
+     Volič osob je zapuštěný segmentový volič, stejný vzor .volic jako
+     v Reportu (etalon.css; stisk segmentu obrácením světla podle
+     Afacanc38, Uiverse.io, MIT). Je zapuštěný, do rozpočtu vystouplých
+     ploch se nepočítá; jediné, co na obrazovce svítí, jsou doutnavky,
+     a ty jsou za sklem desky, ne nad ní.
 
      Značky jsou v obou režimech tytéž: modul vypíše průsečík pro každého
      člověka a pod 900 body schová CSS ty, které nejsou vybrané. Jedno
@@ -6901,59 +7534,35 @@ dsak.tech</div>
      zápisu na Panelu.
 
      CO JE ODKUD. Tabulka se plní z dat, která leží v tomhle přístroji,
-     ne v týmu: Max u sebe uvidí svoje zakázky, ne Davidovy. Stojí to na
-     obrazovce větou hned pod nadpisem, aby si nikdo nemyslel, že vidí
-     celý tým. Činnost z GitHubu, která opravdu společná je, si modul
-     bere z window.Etalon.zvenku.tym() a kreslí ji až pod tabulkou pod
-     vlastním popiskem. Chybějící soubor není chyba, jen se ta část
-     nekreslí, a to je dnes běžný stav.
+     ne v týmu: Max u sebe uvidí svoje zakázky, ne Davidovy. Ta věta
+     bývala trvalým odstavcem pod nadpisem; teď stojí v prázdném stavu,
+     kde ji čte ten, kdo tabulku vidí poprvé, a plné desce nebere vzduch.
+     Je to vědomá výměna za klidnější obrazovku. Činnost z GitHubu, která
+     opravdu společná je, si modul bere z window.Etalon.zvenku.tym()
+     a kreslí ji až pod tabulkou pod vlastním popiskem. Chybějící soubor
+     není chyba, jen se ta část nekreslí, a to je dnes běžný stav.
 
      PRÁZDNÝ STAV JE HLAVNÍ STAV. Appka se otevírá prázdná, takže bez
-     jediné zakázky tu nestojí ani přepínač, ani hlavička tabulky, jen
-     věta o tom, odkud se práce bere, a cesta k první zakázce.
+     jediné zakázky tu nestojí ani volič, ani mřížka, jen věta o tom,
+     odkud se práce bere, a cesta k první zakázce.
 
      Statický výpis níž je ukázka telefonního režimu, tedy jeden vybraný
      sloupec, a jsou v něm tři řádky: hoří, dělá se a prázdný průsečík.
      Třetí stav, čeká, vypadá stejně jako dělá se, jen o stupeň světlejší
-     tuší. Víc řádků se do rámečku galerie, tedy do 302 na 648 bodů,
-     nevejde. V appce výpis přepíše modul a řádků je tam tolik, kolik je
-     rozdělané práce. -->
+     tuší a s matnou kontrolkou. Víc řádků se do rámečku galerie, tedy do
+     302 na 648 bodů, nevejde. V appce výpis přepíše modul a řádků je tam
+     tolik, kolik je rozdělané práce. -->
 <style>
-  /* Přepínač člověka. Rytina nad tabulkou, ne řada tlačítek: stav nese
-     kontrast tuše, stejně jako filtr Já a Všichni na Jobs a Promises.
-     Sedí pod popiskem v hlavičce, tedy ve volném místě vedle počtu, aby
-     tabulce neubral celý řádek. Odsazení dělá z jedenáctibodového
-     popisku cíl pro palec, aniž by řádek narostl, a záporný okraj to
-     zase sebere ploše.
-     Prázdný přepínač mizí docela. V prázdné appce není co přepínat
-     a přepínač nad nulou řádků je šum. */
-  .s-board .celo { min-width: 0; }
-  .s-board .prepinac {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 14px;
-    margin-top: 4px;
-  }
+  /* Volič osob. Zapuštěná drážka s jezdcem pod hlavičkou, přes celou
+     šířku plochy. Prázdný volič mizí docela: v prázdné appce není co
+     přepínat a volič nad nulou řádků je šum. */
+  .s-board .prepinac { max-width: 360px; }
   .s-board .prepinac:empty { display: none; }
-  .s-board .prepinac .kdo {
-    padding: 9px 4px;
-    margin: -9px -4px;
-    border: 0;
-    background: none;
-    font: inherit;
-    font-size: 11px;
-    line-height: 1;
-    color: var(--ink-3);
-    text-shadow: var(--engrave);
-    cursor: pointer;
-  }
-  .s-board .prepinac .kdo.on { color: var(--ink); }
 
-  /* Věta o tom, odkud se tabulka plní. Není to štítek, je to věta, tak
-     nemá verzálky ani prostrkání. Menší písmo než běžný text proto, že
-     se čte jednou a pak už jen leží. */
-  .s-board .zdroj { font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
+  /* Číslo vpravo nahoře s mikropopiskem: kolik práce se dělí a čí
+     sloupec je vidět. Bez popisku to bylo holé číslo a hádanka. */
+  .s-board .pocet { text-align: right; flex: none; }
+  .s-board .pocet .lbl { margin-top: 4px; }
 
   /* MŘÍŽKA. Hlavička i řádek jsou tentýž rastr, aby popisek sloupce stál
      přesně nad průsečíkem. Sloupce drží proměnná, takže se rozvržení
@@ -6972,16 +7581,27 @@ dsak.tech</div>
   .s-board .hlava { padding: 11px 0 9px; }
   .s-board .radek { padding: 13px 0; }
   /* Vlasová linka mezi řádky, tedy druhá volba po vzduchu. Svislá linka
-     tu žádná není: sloupce dělí vzduch, ne mříž. */
+     tu žádná není: sloupce dělí vzduch, ne mříž. Na telefonu uvádí
+     mřížku linka prvního řádku, hlavička se nekreslí: kdo je vidět,
+     říká volič, a PRÁCE nad seznamem práce je opis. */
   .s-board .radek {
     border-top: 1px solid var(--rule-d);
     box-shadow: inset 0 1px 0 var(--rule-l);
   }
+  .s-board .hlava { display: none; }
+  /* Pod schovanou hlavičkou by linka prvního řádku zdvojila přetaženou
+     linku nad tabulkou. Na desce s hlavičkou se vrací, viz media níž. */
+  .s-board .hlava + .radek { border-top: 0; box-shadow: none; }
 
-  /* Jméno práce. Je to cesta do detailu, tedy jediné místo, odkud se
-     zakázka otevře i klávesnicí, tak je to tlačítko, ne odstavec. */
+  /* Jméno práce s doutnavkou. Je to cesta do detailu, tedy jediné místo,
+     odkud se zakázka otevře i klávesnicí, tak je to tlačítko, ne
+     odstavec. Kontrolka sedí na účaří prvního řádku a nese jas stavu,
+     slovo stavu zůstává v průsečíku. */
   .s-board .co {
-    display: block;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 9px;
+    align-items: start;
     min-width: 0;
     padding: 0;
     border: 0;
@@ -6991,6 +7611,7 @@ dsak.tech</div>
     color: inherit;
     cursor: pointer;
   }
+  .s-board .co .lamp { margin-top: 6px; }
   .s-board .co .txt { display: block; overflow-wrap: anywhere; }
   .s-board .co .sub {
     display: block;
@@ -7026,22 +7647,21 @@ dsak.tech</div>
      zesvětlila pod laťku kontrastu, tak tu žádná není: lehkost dělá
      velikost znaku, ne vyblednutí. */
   .s-board .bunka.nic { color: var(--ink-3); }
-  /* Popisek sloupce. Delší jméno se ostrouhá, aby sloupec nikdy nespadl
-     pod naměřených 77 bodů a popisky se nedotkly. Celé jméno drží
-     aria-label, který dopisuje modul. */
+  /* Popisek sloupce na desce. Delší jméno se ostrouhá, aby sloupec nikdy
+     nespadl pod naměřených 77 bodů a popisky se nedotkly. Celé jméno
+     drží aria-label, který dopisuje modul. */
   .s-board .hlava .lbl { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .s-board .hlava .lbl.prace { text-align: left; }
 
   /* Telefon: jeden člověk naráz. Nevybrané průsečíky se nekreslí, takže
      ani nepřekáží tabulátoru. */
-  .s-board .bunka:not(.on),
-  .s-board .hlava .lbl.kdo:not(.on) { display: none; }
+  .s-board .bunka:not(.on) { display: none; }
 
   /* Rytý řádek pod tabulkou, tedy co gesta dělají. Mizí s tabulkou. */
   .s-board .napoveda:empty { display: none; }
 
   /* PC, PŘÍSTROJ NA DESCE. Nad 900 body má plocha 620 bodů, takže se
-     celá tabulka vejde a přepínač je zbytečný. Práh i celý desktopový
+     celá tabulka vejde a volič je zbytečný. Práh i celý desktopový
      rám sedí v preview/app.css, tohle je jen to, co si vynutila tabulka.
 
      Podmínka body.app je nutná: galerie se skládá z týchž fragmentů a
@@ -7058,19 +7678,27 @@ dsak.tech</div>
      Při čtyřech sloupcích, tedy třech lidech a nepřiřazeno, vyjde jméno
      práce na 180 bodů a sloupec na 91, tedy o čtrnáct nad mezí.
      Kdo má lidí víc, než se vejde, dostane i na desce jeden sloupec
-     naráz a přepínač zůstane: tabulka, ve které se popisky dotýkají,
+     naráz a volič zůstane: tabulka, ve které se popisky dotýkají,
      je horší než tabulka po částech. Rozhoduje o tom modul, který
      v takovém případě nasadí obrazovce třídu jeden. */
   @media (min-width: 900px) {
     body.app .s-board:not(.jeden) .mrizka {
       --mrizka: minmax(120px, 2fr) repeat(var(--sloupcu, 3), minmax(77px, 1fr));
     }
-    body.app .s-board:not(.jeden) .bunka:not(.on),
-    body.app .s-board:not(.jeden) .hlava .lbl.kdo:not(.on) { display: block; }
+    body.app .s-board:not(.jeden) .bunka:not(.on) { display: block; }
+    /* Hlavička se vrací jen na desce s víc sloupci: bez jmen nad
+       průsečíky by se sloupce nedaly rozeznat. Mikropopisek "u koho"
+       u čísla naopak zhasne, na desce je vidět všech naráz. */
+    body.app .s-board:not(.jeden) .hlava { display: grid; }
+    body.app .s-board:not(.jeden) .hlava + .radek {
+      border-top: 1px solid var(--rule-d);
+      box-shadow: inset 0 1px 0 var(--rule-l);
+    }
+    body.app .s-board:not(.jeden) .pocet .uKoho { display: none; }
     /* Sloupců je víc, tak se čte odshora dolů, ne od kraje ke kraji. */
     body.app .s-board:not(.jeden) .bunka,
     body.app .s-board:not(.jeden) .hlava .lbl { text-align: left; }
-    /* Přepínač je odpověď na úzkou plochu. Na desce se celá tabulka
+    /* Volič je odpověď na úzkou plochu. Na desce se celá tabulka
        vejde, takže nemá co přepínat. */
     body.app .s-board:not(.jeden) .prepinac { display: none; }
     /* Tabulka si bere celou plochu, ne sloupec pro souvislý text. Je to
@@ -7082,9 +7710,9 @@ dsak.tech</div>
        plochou a ovládáním musí zůstat vidět, jinak vypadá tabulka
        přivařená k liště.
 
-       Popisek a počet nahoře i věta o tom, odkud se tabulka plní,
-       zůstávají v úzkém sloupci: to je souvislý text a čísla, která
-       na všech ostatních obrazovkách stojí právě tam. */
+       Popisek, počet a volič nahoře zůstávají v úzkém sloupci: to jsou
+       čísla a ovládání, která na všech ostatních obrazovkách stojí
+       právě tam. */
     body.app .s-board .tabulka,
     body.app .s-board .napoveda { max-width: none; margin-right: var(--s2); }
   }
@@ -7100,24 +7728,27 @@ dsak.tech</div>
     <div class="stage">
 
       <div class="head-line mt3">
-        <div class="celo">
-          <span class="lbl">Rozdělovník</span>
-          <span class="prepinac" data-p="kdo">
-            <button class="kdo" type="button" data-akce="kdo" data-kdo="max"
-                    aria-pressed="false" aria-label="Max">Max</button>
-            <button class="kdo on" type="button" data-akce="kdo" data-kdo="david"
-                    aria-pressed="true" aria-label="David">David</button>
-            <button class="kdo" type="button" data-akce="kdo" data-kdo="oliver"
-                    aria-pressed="false" aria-label="Oliver">Oliver</button>
-            <button class="kdo" type="button" data-akce="kdo" data-kdo=""
-                    aria-pressed="false" aria-label="Nepřiřazeno">Nikdo</button>
-          </span>
+        <span class="lbl">Rozdělovník</span>
+        <div class="pocet">
+          <span class="num tab" data-p="pocet">3</span>
+          <span class="lbl"><span data-p="pocetPod">práce</span><span
+            class="uKoho" data-p="pocetKdo">, sloupec David</span></span>
         </div>
-        <span class="num tab" data-p="pocet">3</span>
       </div>
 
-      <div class="zdroj mt1">Tabulka se plní z toho, co leží v tomhle
-        přístroji: Max u sebe uvidí svoje zakázky, ne tvoje.</div>
+      <!-- Volič osob pod hlavičkou, přes celou šířku: v drážce musí být
+           čitelná všechna jména, tak se s číslem o řádek nedělí. -->
+      <div class="volic prepinac mt2" data-p="kdo" style="--segu:4;--seg:1">
+        <i class="jezdec" aria-hidden="true"></i>
+        <button class="seg" type="button" data-akce="kdo" data-kdo="max"
+                aria-pressed="false" aria-label="Max">Max</button>
+        <button class="seg on" type="button" data-akce="kdo" data-kdo="david"
+                aria-pressed="true" aria-label="David">David</button>
+        <button class="seg" type="button" data-akce="kdo" data-kdo="oliver"
+                aria-pressed="false" aria-label="Oliver">Oliver</button>
+        <button class="seg" type="button" data-akce="kdo" data-kdo=""
+                aria-pressed="false" aria-label="Nepřiřazeno">Nikdo</button>
+      </div>
 
       <div class="rule bleed mt2"></div>
 
@@ -7131,8 +7762,11 @@ dsak.tech</div>
 
           <div class="radek">
             <button class="co" data-go="zakazka" data-id="z006">
-              <span class="txt">006 Zakázka 006</span>
-              <span class="sub">Klient D, předání</span>
+              <i class="lamp" aria-hidden="true"></i>
+              <span class="texty">
+                <span class="txt">006 Zakázka 006</span>
+                <span class="sub">Klient D, předání</span>
+              </span>
             </button>
             <button class="bunka on hori" data-akce="cil" data-druh="zakazky"
                     data-id="z006" data-kdo="david" data-ma="ano"
@@ -7141,8 +7775,11 @@ dsak.tech</div>
 
           <div class="radek">
             <button class="co" data-go="zakazka" data-id="z002">
-              <span class="txt">002 Zakázka 002</span>
-              <span class="sub">Klient B, nabídka</span>
+              <i class="lamp plna" aria-hidden="true"></i>
+              <span class="texty">
+                <span class="txt">002 Zakázka 002</span>
+                <span class="sub">Klient B, nabídka</span>
+              </span>
             </button>
             <button class="bunka on dela" data-akce="cil" data-druh="zakazky"
                     data-id="z002" data-kdo="david" data-ma="ano"
@@ -7151,8 +7788,11 @@ dsak.tech</div>
 
           <div class="radek">
             <button class="co" data-go="sliby">
-              <span class="txt">Poslat náhled</span>
-              <span class="sub">Klient A, zítra</span>
+              <i class="lamp off" aria-hidden="true"></i>
+              <span class="texty">
+                <span class="txt">Poslat náhled</span>
+                <span class="sub">Klient A, zítra</span>
+              </span>
             </button>
             <button class="bunka on nic" data-akce="cil" data-druh="sliby"
                     data-id="s1" data-kdo="david"
@@ -7162,8 +7802,8 @@ dsak.tech</div>
         </div>
       </div>
 
-      <div class="lbl napoveda mt3" data-p="napoveda">Ťuknutím se práce
-        přiřadí, podržením stavu posune dál</div>
+      <div class="lbl napoveda mt3" data-p="napoveda">Ťuknutím přiřadíš,
+        podržením posuneš dál</div>
 
       <div data-p="spolecne"></div>
 
@@ -7200,35 +7840,52 @@ dsak.tech</div>
      od poslední faktury. Kalendář znamená dvě obrazovky a rozhodování,
      tohle je jedno ťuknutí. Člověk jsou dvě: já a všichni.
 
-     Přepínače jsou rytina, ne tlačítka. Aktivní volba má plnou tuš a pod
-     sebou tečku, tedy stejné znamení jako zapnutý slot v liště. Kdyby to
-     byla tlačítka, měla by obrazovka vystouplých předmětů šest a rozpočet
-     plochy by se rozsypal. Ťuknutím se přepínají a tabulátorem se na ně
-     dá dojít, protože na PC se chodí klávesnicí.
+     Dva zapuštěné voliče, ne dvě řady rytých slov. Období a člověk jsou
+     dvě nezávislé otázky a jeden jezdec nemůže poctivě nést dva stavy,
+     tak má každá otázka vlastní drážku s jezdcem (vzor .volic
+     v etalon.css, stisk segmentu obrácením světla podle Afacanc38,
+     Uiverse.io, MIT). Voliče jsou zapuštěné, do rozpočtu vystouplých
+     ploch se nepočítají, a segmenty jsou tlačítka, takže na ně dojde
+     i tabulátor: na PC se chodí klávesnicí.
 
-     Dvojice čísel nahoře je celý smysl obrazovky: hodiny z přístroje
-     vedle commitů z GitHubu. Hodina bez výstupu i commit bez hodiny jsou
-     obojí podezřelé, a poznat se to dá jen tak, že ta dvě čísla stojí
-     vedle sebe. Pod nimi to jedna rytá věta pojmenuje, když se rozejdou.
+     Hodiny jsou JEDINÉ hlavní číslo obrazovky, commity vedlejší dvojice
+     s mikropopiskem. Dřív tu stála dvě stejně velká čísla a prala se
+     o pozornost; hierarchii má nést typografie, tak ji nese. Že se
+     hodiny a commity rozešly, říká pořád jedna rytá věta pod grafem,
+     a kvůli ní stojí obě čísla na jedné obrazovce.
 
      Commity jsou zvenku, z window.Etalon.zvenku.tym(), a jsou za jiné
      období než hodiny: práce v Actions sbírá posledních třicet dní,
-     kdežto report je za týden nebo za měsíc. Proto to u čísla stojí
-     napsané. Tvrdit, že je to za totéž období, by byla lež o cizí práci.
-     Chybějící soubor není chyba, jen se ten sloupec nekreslí.
+     kdežto report je za týden nebo za měsíc. Proto okno souboru stojí
+     napsané v mikropopisku pod grafem. Tvrdit, že je to za totéž
+     období, by byla lež o cizí práci. Chybějící soubor není chyba,
+     jen se commity ani graf nekreslí.
 
-     Pod dvojicí stojí týdny okna souboru: sloupce jsou commity za celé
-     okno a plnou tuš mají jen týdny protnuté obdobím reportu. Okno je
-     stupnice, období reportu značka na ní, takže rozdíl těch dvou
-     období je vidět jako mechanika přístroje, ne jen jako věta.
+     Týdny okna souboru leží rovnou na panelu, oddělené vlasovou linkou
+     a vzduchem, ne na vlastní ploše. Obrazovka má JEDEN vystouplý
+     předmět a je to tlačítko ZKOPÍROVAT: doktrína (03-design.md,
+     Vzduch, pravidlo 2) připouští nejvýš jeden a hlavní tlačítko ve
+     svém výčtu vystouplých předmětů jmenuje. Sklo s třídou .obj, které
+     tu chvíli stálo, bylo vedle té trvalé pilulky druhé, a plocha pod
+     grafem po něm byla třetí stupeň dělení tam, kde stačí první dva
+     (pravidlo 3: mezera, linka, teprve pak plocha). Sloupce jsou dva na
+     týden: VŠICHNI výplní, JÁ obrysem, říká to legenda štítkem nad
+     grafem. Okno je stupnice a období reportu značka na ní: plnou tuš
+     mají popisky týdnů protnutých obdobím reportu, a když se období
+     s oknem nepotkává ani jedním dnem, řekne to rytá věta.
 
      Výstup je TEXT, ne obrázek a ne PDF, protože text se dá opravit, než
-     se odešle. Stojí v pásu, který se roluje sám v sobě, takže se zbytek
-     přístroje nehýbe, a do schránky jde přesně to, co je vidět. Appka ho
-     nikdy neodesílá sama, zámek ze sablony.js platí dál.
+     se odešle. Leží na papíru: linkovaná rytá plocha s hranou, tisk
+     černou. Papír se roluje sám v sobě, takže se zbytek přístroje
+     nehýbe, a do schránky jde přesně to, co je vidět. ZKOPÍROVAT je
+     ukotvené hned pod hranou papíru, ne v prázdnu. Papír je schválně
+     rytá plocha, ne předmět s třídou .obj: jediný vystouplý předmět
+     obrazovky je pilulka ZKOPÍROVAT a druhý by porušil pravidlo
+     jednoho předmětu. Appka text nikdy neodesílá sama, zámek ze
+     sablony.js platí dál.
 
      Prázdný stav je hlavní stav. Za období, ve kterém se nic nestalo,
-     obrazovka řekne, že se nic nestalo, a neukáže tabulku nul. Přepínač
+     obrazovka řekne, že se nic nestalo, a neukáže tabulku nul. Volič
      období přitom zůstává, protože další krok je podívat se jinam.
 
      Text ve fragmentu je návrhová pravda, tedy jak report vypadá nad
@@ -7237,9 +7894,9 @@ dsak.tech</div>
   .s-report [hidden] { display: none !important; }
 
   /* Tělo reportu je sloupec, který si bere zbytek plochy. Bez toho by se
-     pružnost pásu s textem zastavila na téhle obálce a text by vytekl na
-     lištu. Spodní mezera drží vzduch nad lištou: sloupec sahá až na dno
-     plochy, takže si ho musí odsadit sám. */
+     pružnost papíru s textem zastavila na téhle obálce a text by vytekl
+     na lištu. Spodní mezera drží vzduch nad lištou: sloupec sahá až na
+     dno plochy, takže si ho musí odsadit sám. */
   .s-report .telo {
     flex: 1;
     min-height: 0;
@@ -7247,87 +7904,103 @@ dsak.tech</div>
     flex-direction: column;
     margin-bottom: 26px;
   }
+  /* Pružit smí jedině papír. Bez tohohle by si nedostatek místa vzal
+     první poddajný kus, tedy graf týdnů, a ořízl by sloupce
+     i popisky. */
+  .s-report .telo > * { flex: none; }
 
-  /* Přepínač období a člověka. Rytina do desky, ne řada tlačítek.
-     Aktivní volba má plnou tuš a pod sebou tečku, stejně jako zapnutý
-     slot v liště: jedno znamení pro jednu věc v celé appce. */
-  .s-report .prep {
+  /* Hlavní číslo a vedlejší dvojice. Hodiny 64 bodů, protože jsou to
+     jediné hlavní číslo obrazovky; commity o dvě třídy menší
+     s mikropopiskem. Zarovnané na účaří, aby obě čísla stála na jedné
+     lince a bylo vidět, že patří k sobě. */
+  .s-report .dvojice {
     display: flex;
-    align-items: flex-start;
-    gap: 18px;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
   }
-  .s-report .prep span {
-    position: relative;
-    /* Odsazení dělá z desetibodového popisku cíl pro palec. Bez něj je to
-       pruh o výšce písmene a trefit se dá jen nehtem. */
-    padding: 7px 2px 10px;
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    cursor: pointer;
-    color: var(--ink-3);
-    text-shadow: var(--engrave);
-  }
-  .s-report .prep span.on { color: var(--ink); }
-  .s-report .prep span.on::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    /* Tečka drží u svého popisku, ne uprostřed mezery pod řadou. Kdyby
-       spadla níž, četla by se jako odrážka řádku pod ní. */
-    bottom: 6px;
-    width: 3px;
-    height: 3px;
-    margin-left: -1.5px;
-    border-radius: 50%;
-    background: var(--ink);
-  }
-  /* Druhá řada stojí těsně pod první. Jsou to dvě otázky k jedné věci,
-     ne dva oddíly, tak mezi nimi nemá být mezera navíc. */
-  .s-report .prep + .prep { margin-top: -6px; }
-
-  /* Dvojice čísel. Hodiny z přístroje a commity z GitHubu vedle sebe,
-     protože jedině tak je vidět, že se rozešly. Sloupce si dělí plochu
-     napůl, aby delší popisek neodstrčil to druhé číslo z displeje. */
-  .s-report .dvojice { display: flex; gap: 20px; }
-  .s-report .dvojice > div { flex: 1 1 0; min-width: 0; }
-  .s-report .dvojice .num { line-height: 1; }
-  .s-report .dvojice .sub {
+  .s-report .dvojice .hero { font-size: 64px; }
+  .s-report .dvojice .vedlejsi { text-align: right; min-width: 0; }
+  .s-report .dvojice .lbl {
     margin-top: 6px;
-    font-size: 12px;
-    line-height: 1.35;
-    color: var(--ink-3);
-    overflow-wrap: anywhere;
+    text-transform: none;
+    letter-spacing: 0.06em;
+    font-size: 10.5px;
   }
 
-  /* Ryté značky nad dvojicí. K hodinám doslova značka modulu Timesheet,
-     ke commitům značka commitu na téže mřížce: tečka na svislé dráze. */
-  .s-report .dvojice svg {
-    display: block;
-    margin-bottom: 6px;
-    stroke: var(--ink-3);
-    stroke-width: 1.5;
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  /* Graf týdnů okna leží na panelu, ne na vlastní ploše. Nahoře ho
+     odděluje vlasová linka a kolem ní vzduch, tedy první dva stupně
+     dělení z doktríny (03-design.md, Vzduch, pravidlo 3); plocha je
+     třetí a tady se bez ní obejde. Vlastní plocha by tu dělala dvě
+     škody naráz: byla by druhý předmět vedle pilulky ZKOPÍROVAT a
+     odsadila by mikropopisky na povrch --surf-a, proti kterému tuš 3
+     měřená není: v Noci na něm štítek, legenda i popisky týdnů drží
+     jen 4.16 až 4.27:1, tedy pod laťkou 4.5:1 pro drobný text. Na
+     panelu je to 5.21 až 5.34:1, protože v těch místech je panel
+     tmavší než povrch (kolem #101010 proti #262626), a ve Dni 5.13
+     až 5.27:1. Lokální tuš 3 tady proto žádná není. Změřeno
+     v Chromiu na obou skinech, pozadí odečtené z místa písma. */
+  /* Vzduch kolem linky je týž jako u linky nad dvojicí čísel: s1 nad ní
+     a s2 pod ní. Víc by graf sesunulo pod hranu displeje, hlídá to
+     preview/check.js sloupcem plocha. */
+  .s-report .graf { margin-top: var(--s1); }
+  /* Legenda je štítek nad grafem, ne věta: dva vzorky sloupců a slova. */
+  .s-report .graf .legenda { display: inline-flex; align-items: center; gap: 5px; }
+  .s-report .graf .legenda i {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 2px;
   }
+  .s-report .graf .legenda .plny { background: var(--ink); }
+  .s-report .graf .legenda .obrys { box-shadow: inset 0 0 0 1px var(--ink); }
 
-  /* Týdny okna souboru pod dvojicí. Sloupce jsou commity za CELÉ okno
-     souboru a plnou tuš mají jen týdny protnuté obdobím reportu: okno
-     je stupnice, období reportu značka na ní, takže rozdíl dvou období
-     (pravidlo 5 z tym/README.md) není jen věta, ale mechanika
-     přístroje. Plocha je 40 bodů: sloupce 28 plus popisek 9 plus jeho
-     odsazení 3, popisky v drobném písmu sloupcových popisků z
-     etalon.css. Stejných 28 drží modul 75-report.js v konstantě
-     VYSKA_OKNA, když se změní jedno, musí se druhé taky. */
+  /* Týdny okna souboru. Dva sloupce na týden: VŠICHNI plnou
+     tuší, JÁ obrysem. Okno je stupnice a období reportu značka na ní:
+     plnou tuš mají popisky týdnů protnutých obdobím (třída hi), takže
+     rozdíl dvou období (pravidlo 5 z tym/README.md) je mechanika
+     přístroje, ne jen věta. Plocha sloupců je 28 bodů a stejných 28
+     drží modul 75-report.js v konstantě VYSKA_OKNA: když se změní
+     jedno, musí se druhé taky. Číslice popisků jsou tabulkové, aby
+     data stála ve sloupci pod sebou. */
   .s-report .okno { height: 40px; gap: 4px; }
   .s-report .okno .bar { gap: 0; }
-  .s-report .okno .bar span { height: 9px; margin-top: 3px; white-space: nowrap; }
+  /* Delší popisek segmentu (Od faktury) se musí vejít i do rámečku
+     galerie, který je užší než každý skutečný telefon. */
+  .s-report .volic .seg { padding: 8px 2px; letter-spacing: 0.07em; }
+  .s-report .okno .duo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    width: 100%;
+    height: 28px;
+  }
+  .s-report .okno .duo i {
+    width: calc(50% - 2px);
+    max-width: 11px;
+    border-radius: 2px 2px 0 0;
+    background: var(--ink);
+    box-shadow: none;
+  }
+  .s-report .okno .duo i.ja {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  /* Bez spárovaného účtu já žádné týdny nemá a obrys by lhal nulou. */
+  .s-report .okno.bezJa .duo i.ja { display: none; }
+  /* Popisek týdne má vlastní třídu pop: holé "span" by chytilo i obal
+     duo a srazilo sloupce na výšku popisku. */
+  .s-report .okno .bar .pop {
+    height: 9px;
+    margin-top: 3px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .s-report .okno .bar.hi .pop { color: var(--ink); }
 
-  /* Rytá věta o rozejití hodin a commitů. Je to věta, ne štítek, tak
-     nemá verzálky ani prostrkání, jen rytinu do desky. */
+  /* Rytá věta a mikropopisky pod grafem. Věta, ne štítek, tak nemá
+     verzálky ani prostrkání, jen rytinu do desky. */
   .s-report .pod {
     font-size: 12px;
     line-height: 1.45;
@@ -7335,32 +8008,72 @@ dsak.tech</div>
     text-shadow: var(--engrave);
   }
 
-  /* Pás s textem. Roluje se sám v sobě, aby se kvůli délce reportu
-     nehýbal zbytek přístroje: přepínače nahoře a Zkopírovat dole musí
-     zůstat na svém místě, jinak palec pokaždé hledá znovu. Lišta
-     prohlížeče je pryč, protože do panelu přístroje nepatří, a že text
-     pokračuje, se pozná useknutým řádkem u spodní linky. */
-  .s-report .pas {
-    flex: 1;
+  /* Papír s textem reportu. Rytá plocha s hranou, ne předmět: vlasový
+     obrys, světlá spodní hrana karty a linkování po řádcích, tisk
+     černou. Roluje se sám v sobě, aby se kvůli délce reportu nehýbal
+     zbytek přístroje: voliče nahoře a Zkopírovat dole musí zůstat na
+     svém místě, jinak palec pokaždé hledá znovu. Že text pokračuje,
+     se pozná useknutým řádkem u spodní hrany. */
+  .s-report .papir {
+    flex: 1 1 0;
     min-height: 0;
     overflow-y: auto;
     scrollbar-width: none;
+    padding: 12px 14px;
+    border-radius: 4px;
+    background: var(--surf-a);
+    box-shadow: inset 0 0 0 1px var(--rule-d), 0 1px 0 var(--rule-l);
   }
-  .s-report .pas::-webkit-scrollbar { display: none; }
+  .s-report .papir::-webkit-scrollbar { display: none; }
 
-  /* Samotný report. Odřádkování se musí zachovat, jinak se ze souhrnu
+  /* Samotný tisk. Odřádkování se musí zachovat, jinak se ze souhrnu
      stane jeden odstavec. Písmo je o kousek menší než běžný text appky:
-     je to koncept ke zkopírování, ne obsah k dlouhému čtení, a každý
-     ušetřený řádek je jeden řádek navíc vidět. */
-  .s-report .pas .text {
+     je to koncept ke zkopírování, ne obsah k dlouhému čtení. Řádek je
+     rovných 20 bodů a linky papíru jedou po stejném kroku na textu
+     samotném, takže rolují spolu s ním jako na linkovaném bloku. */
+  .s-report .papir .text {
     font-size: 13px;
-    line-height: 1.55;
+    line-height: 20px;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    background: repeating-linear-gradient(180deg,
+      rgba(0, 0, 0, 0) 0 19px,
+      var(--rule-d) 19px 20px);
   }
 
   /* Prázdno je taky konec plochy, tak si vzduch nad lištou drží samo. */
   .s-report .prazdno { margin-bottom: 26px; }
+
+  /* NA KRÁTKÉM DISPLEJI JDE MÍSTO TEXTU, NE GRAFU. Papír je jediný
+     pružný kus obrazovky, takže co si vezme hlava, vezme si z počtu
+     vidět řádků, a smysl Reportu je text ke zkopírování, ne stupnice
+     vedle něj. Změřeno na iPhonu SE (375x667) nad týmiž daty: hlava
+     s grafem nechala papíru 77 bodů, tedy necelé čtyři řádky
+     z patnáctiřádkového reportu (řádek je 20 bodů). Graf i s linkou,
+     štítkem a vzduchem stojí 88 bodů, což je přesně těch pár řádků.
+     Na 390x844 se nic neschovává, tam papír unese dvanáct řádků.
+
+     Odchází graf, ne dvojice čísel: hodiny s commity jsou důvod, proč
+     obrazovka existuje, kdežto graf je stupnice k oknu souboru a to,
+     co říká slovy, zůstane v mikropopisku pod ním. Věta o tom, že se
+     období s oknem nepotkává, se schválně NESCHOVÁVÁ: je to varování
+     a varování se nezahazuje kvůli místu.
+
+     S grafem odchází i o velikost hlavního čísla: 44 bodů je krok
+     .hero.sm z etalon.css, tedy hodnota, která na stupnici písma už
+     je, ne číslo podle oka. Hodiny zůstávají i tak jediné hlavní číslo
+     obrazovky, protože commity vedle nich měří 21 bodů. S tím a s
+     krokem s1 nad dvojicí unese papír na iPhonu SE osm řádků i v tom
+     nejtěsnějším stavu, tedy pod filtrem Všichni a s větou o rozejití
+     hodin a commitů; hlídá to úkon v preview/projdi.js.
+
+     Mez je táž jako na nabídce: nad iPhonem SE (667) a pod nejmenším
+     současným displejem (812). */
+  @media (max-height: 740px) {
+    .s-report .graf { display: none; }
+    .s-report .dvojice { margin-top: var(--s1); }
+    .s-report .dvojice .hero { font-size: 44px; }
+  }
 </style>
 <div class="phone">
   <div class="screen s-report">
@@ -7377,59 +8090,79 @@ dsak.tech</div>
         <span class="lbl" data-p="nazev">Minulý týden</span>
       </div>
 
-      <div class="prep mt1" data-rada="obdobi">
-        <span data-akce="obdobi" data-id="tyden" role="button" tabindex="0"
-              aria-pressed="true" class="on">Týden</span>
-        <span data-akce="obdobi" data-id="mesic" role="button" tabindex="0"
-              aria-pressed="false">Měsíc</span>
-        <span data-akce="obdobi" data-id="odFaktury" role="button" tabindex="0"
-              aria-pressed="false">Od faktury</span>
+      <div class="volic mt2" data-rada="obdobi" style="--segu:3"
+           role="group" aria-label="Období reportu">
+        <i class="jezdec" aria-hidden="true"></i>
+        <button class="seg on" type="button" data-akce="obdobi" data-id="tyden"
+                aria-pressed="true">Týden</button>
+        <button class="seg" type="button" data-akce="obdobi" data-id="mesic"
+                aria-pressed="false">Měsíc</button>
+        <button class="seg" type="button" data-akce="obdobi" data-id="odFaktury"
+                aria-pressed="false">Od faktury</button>
       </div>
 
       <!-- V galerii stojí obrazovka na Všech, i když výchozí v appce je Já.
            Dvojice hodin a commitů je celý smysl téhle obrazovky a na jednom
            člověku není poznat, že se dvě čísla můžou rozejít. -->
-      <div class="prep" data-rada="kdo">
-        <span data-akce="kdo" data-id="ja" role="button" tabindex="0"
-              aria-pressed="false">Já</span>
-        <span data-akce="kdo" data-id="vsichni" role="button" tabindex="0"
-              aria-pressed="true" class="on">Všichni</span>
+      <div class="volic mt1" data-rada="kdo" style="--segu:2;--seg:1"
+           role="group" aria-label="Čí práce">
+        <i class="jezdec" aria-hidden="true"></i>
+        <button class="seg" type="button" data-akce="kdo" data-id="ja"
+                aria-pressed="false">Já</button>
+        <button class="seg on" type="button" data-akce="kdo" data-id="vsichni"
+                aria-pressed="true">Všichni</button>
       </div>
 
       <div class="telo" data-p="telo">
 
         <div class="rule bleed mt1"></div>
 
-        <!-- Ryté značky nad dvojicí: k hodinám doslova značka modulu
-             Timesheet, ke commitům značka commitu na téže mřížce. Do
-             textového pásu níž žádná značka nepatří, ten jde do
-             schránky a v mailu by z ní zbyl binec. -->
-        <div class="dvojice mt3">
+        <!-- Hodiny velké, commity vedlejší. Do textu na papíru žádná
+             značka ani hierarchie nepatří, ten jde do schránky a v mailu
+             by z ní zbyl binec. -->
+        <div class="dvojice mt2">
           <div>
-            <svg width="16" height="16" viewBox="0 0 24 24" class="zn" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5h4"/></svg>
-            <div class="num" data-p="hodiny">12,5</div>
-            <div class="sub" data-p="hodinyPod">hodin, 3 zakázky</div>
+            <div class="hero"><span data-p="hodiny">12,5</span></div>
+            <span class="lbl" data-p="hodinyPod">hodin, 3 zakázky</span>
           </div>
-          <div data-p="git">
-            <svg width="16" height="16" viewBox="0 0 24 24" class="zn" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5"/></svg>
-            <div class="num" data-p="commity">27</div>
-            <div class="sub" data-p="commityPod">commitů, okno 34 dní, řádky jen z výchozí větve: 1&nbsp;200 přidaných, 340 ubraných</div>
+          <div class="vedlejsi" data-p="git">
+            <div class="num tab" data-p="commity">27</div>
+            <span class="lbl" data-p="commityPod">commitů, 1&nbsp;200 přidaných, 340 ubraných</span>
           </div>
         </div>
 
-        <!-- Týdny okna souboru. Sloupce ukazují celé okno, plnou tuš
-             mají jen týdny protnuté obdobím reportu, a když se období
-             s oknem nepotkává ani jedním dnem, žádný týden tuš nemá a
-             řekne to rytá věta pod grafem. Nula kreslí 0 bodů, minimum
-             2 body má jen nenulová hodnota. -->
-        <div class="bars okno mt2" data-p="okno" role="img"
-             aria-label="Commity po týdnech okna souboru, plnou tuší týdny protnuté obdobím reportu">
-          <div class="bar" title="týden od 12. 7., 3 commity"><i style="height:9px"></i><span>12. 7.</span></div>
-          <div class="bar" title="týden od 19. 7., 6 commitů"><i style="height:19px"></i><span>19. 7.</span></div>
-          <div class="bar" title="týden od 26. 7., 2 commity"><i style="height:6px"></i><span>26. 7.</span></div>
-          <div class="bar hi" title="týden od 2. 8., 9 commitů"><i style="height:28px"></i><span>2. 8.</span></div>
-          <div class="bar hi" title="týden od 9. 8., 7 commitů"><i style="height:22px"></i><span>9. 8.</span></div>
+        <!-- Týdny okna souboru na panelu, oddělené linkou a vzduchem.
+             Sloupce ukazují celé okno, VŠICHNI výplní a JÁ obrysem,
+             plnou tuš mají popisky týdnů protnutých obdobím reportu.
+             Když se období s oknem nepotkává ani jedním dnem, žádný
+             popisek tuš nemá a řekne to rytá věta pod grafem. Nula
+             kreslí 0 bodů, minimum 2 body má jen nenulová hodnota.
+             Linka je uvnitř obalu, aby odešla s grafem: bez sloupců
+             by dělila dvojici čísel od mikropopisku, který k ní
+             nepatří. -->
+        <div class="graf" data-p="graf">
+          <div class="rule bleed"></div>
+          <div class="hstack between mt2">
+            <span class="lbl">Týdny okna</span>
+            <span class="lbl legenda" data-p="legenda"><i class="plny"></i>všichni
+              <i class="obrys"></i>já</span>
+          </div>
+          <div class="bars okno mt1" data-p="okno" role="img"
+               aria-label="Commity po týdnech okna souboru, všichni výplní a já obrysem, plnou tuší popisky týdnů protnutých obdobím reportu">
+            <div class="bar" title="týden od 12. 7., všichni 3 commity, já 2"><span class="duo"><i style="height:9px"></i><i class="ja" style="height:6px"></i></span><span class="pop">12. 7.</span></div>
+            <div class="bar" title="týden od 19. 7., všichni 6 commitů, já 4"><span class="duo"><i style="height:19px"></i><i class="ja" style="height:12px"></i></span><span class="pop">19. 7.</span></div>
+            <div class="bar" title="týden od 26. 7., všichni 2 commity, já 1"><span class="duo"><i style="height:6px"></i><i class="ja" style="height:3px"></i></span><span class="pop">26. 7.</span></div>
+            <div class="bar hi" title="týden od 2. 8., všichni 9 commitů, já 6"><span class="duo"><i style="height:28px"></i><i class="ja" style="height:19px"></i></span><span class="pop">2. 8.</span></div>
+            <div class="bar hi" title="týden od 9. 8., všichni 7 commitů, já 5"><span class="duo"><i style="height:22px"></i><i class="ja" style="height:16px"></i></span><span class="pop">9. 8.</span></div>
+          </div>
         </div>
+
+        <!-- Vysvětlení okna jedním mikropopiskem pod grafem: jak dlouhé
+             okno je a že řádky u lidí jsou JEN z výchozí větve
+             (pravidlo 1 z tym/README.md). Pětiřádkový odstavec, který
+             tu stával, se nečetl a bral hlavnímu číslu vzduch. -->
+        <div class="pod mt1" data-p="oknoPod">Okno souboru 34 dní od
+        12. 7., řádky jen z výchozí větve.</div>
         <div class="pod mt1" data-p="oknoVeta" hidden>Období reportu se
         s oknem souboru nepotkává ani jedním dnem, plnou tuš proto nemá
         žádný týden.</div>
@@ -7439,15 +8172,13 @@ dsak.tech</div>
              pokaždé říká, že je všechno v pořádku, se přestane číst.
 
              Který den a který člověk, tady schválně NENÍ. Stojí to na
-             prvních dvou řádcích textu hned pod linkou, a napsat totéž
-             dvakrát pod sebou je horší než to nenapsat vůbec. Text to
-             nést musí, protože se posílá sám a v mailu už žádná obrazovka
-             kolem něj nebude. -->
-        <div class="pod mt2" data-p="podezrele">Commity za 34 dní, ale žádné hodiny za období: Max.</div>
+             prvních dvou řádcích textu hned pod hranou papíru, a napsat
+             totéž dvakrát pod sebou je horší než to nenapsat vůbec. Text
+             to nést musí, protože se posílá sám a v mailu už žádná
+             obrazovka kolem něj nebude. -->
+        <div class="pod mt1" data-p="podezrele">Commity za 34 dní, ale žádné hodiny za období: Max.</div>
 
-        <div class="rule bleed mt2"></div>
-
-        <div class="pas mt2" data-lenis-prevent>
+        <div class="papir mt1" data-lenis-prevent>
           <div class="text" data-p="text">Report, minulý týden
 3. až 9. srpna 2026, všichni
 
@@ -7482,9 +8213,10 @@ VYSTAVENÉ FAKTURY
   Celkem 30 000 Kč.</div>
         </div>
 
+        <!-- Zkopírovat sedí hned pod hranou papíru, ne v prázdnu:
+             tlačítko patří k předmětu, ze kterého bere text. -->
         <div class="konec">
-          <div class="rule bleed"></div>
-          <div class="center mt2">
+          <div class="center mt1">
             <button class="pill solid" data-akce="kopiruj">Zkopírovat</button>
           </div>
         </div>
@@ -8963,9 +9695,21 @@ VYSTAVENÉ FAKTURY
      Lidé jsou v šuplíku, ne na desce. Profil se přehodí jednou za čas, ne
      denně, a páčky jsou tu vzájemně výlučné: u přístroje sedí právě jeden
      člověk, takže poslední zapnutá páčka se vypnout nedá.
-     Skin drží jediná páčka. Dokud se jí nesáhne, jde podle systému a stojí
-     to v popisku vedle ní. Přehozením se poloha zamkne ručně a ťuknutím na
-     popisek se vrátí zpátky pod systém.
+     Skin v šuplíku drží jediná páčka a od backlogu 7 má gravírované
+     kotouče slunce a měsíce, tedy touž adaptaci .lever.skinPrepinac jako
+     páčka na rozcestníku (Galahhad, Uiverse.io, MIT, viz etalon.css).
+     Dokud se jí nesáhne, jde skin podle systému a stojí to v popisku
+     vedle ní. Přehozením se poloha zamkne ručně, ťuknutím na popisek
+     nebo podržením páčky se vrátí zpátky pod systém.
+     Datum "Platí ke dni" se píše do vlastní zapuštěné drážky v českém
+     tvaru (vzor .datum v etalon.css): nativní pole kreslilo americký
+     tvar se systémovou ikonou a trhalo metaforu přístroje i lokalizaci.
+     Nativní datum zůstává hned za drážkou jako opticky schovaná záloha
+     přístupnosti, tvar a meze hlídá 50-system.js. Detail zakázky, Nová
+     zakázka a Timesheet přejdou na týž vzor až po ověření validace.
+     Oddíly desky dělí mezera s4 a vlasová linka přes celou šířku: peníze
+     s daní, šuplíky, odkazy ven. Hranice skupiny uvnitř oddílu nese dál
+     jen typografie.
      Statický opis v tomhle fragmentu je zástupný a build.py ho nehlídá:
      proti D.MODULY kontroluje jen 02-nabidka.html. Zástupné řádky se proto
      nesmí tvářit jako úplný seznam, skutečný obsah dodává za běhu
@@ -8986,8 +9730,11 @@ VYSTAVENÉ FAKTURY
   .s-nastaveni .list > .row .psaci.hodnota { width: 104px; }
 
   /* Řádek s páčkou. Při běžném odsazení by narostl na 50 bodů a šest páček
-     by zabralo celou desku. Vlastní cíl páčky se tím nemění, ten je v ní. */
-  .s-nastaveni .row.packa { padding: 7px 0; gap: 10px; }
+     by zabralo celou desku. Osm bodů, ne sedm: páčka měří 28 a nese
+     neviditelné rozšíření cíle na 44 bodů (.lever::before v etalon.css,
+     8 bodů nad i pod drážkou), takže řádek musí měřit aspoň 44, jinak by
+     si sousední páčky v seznamu okrajové body cíle braly navzájem. */
+  .s-nastaveni .row.packa { padding: 8px 0; gap: 10px; }
 
   /* Údaj, na který se ťuká. Cíl pro palec je přes celou výšku řádku,
      ale do rozvržení se nepočítá, jinak by řádek narostl. */
@@ -8999,11 +9746,13 @@ VYSTAVENÉ FAKTURY
      popisek zalomil. */
   .s-nastaveni .zdroj { font-size: 12px; color: var(--ink-3); }
 
-  /* Poslední skupina jsou odkazy pryč z nastavení. Nese linku i navrch,
-     aby stála v seznamu, ne pod ním. */
-  .s-nastaveni .odkazy > .row:first-child {
-    border-top: 1px solid var(--rule-d);
-    box-shadow: inset 0 1px 0 var(--rule-l);
+  /* Hranici oddílu nese vlasová linka přes celou šířku s mezerou s4.
+     Co stojí hned pod ní, si vlastní horní linku nekreslí, jinak by
+     pod hranicí ležely dvě čáry nad sebou. */
+  .s-nastaveni .rule.bleed + .drawer .uchop,
+  .s-nastaveni .rule.bleed + .odkazy > .row:first-child {
+    border-top: 0;
+    box-shadow: none;
   }
 
   /* Zásuvka. Táhne se za úchyt, tedy za vyfrézovanou drážku pod popiskem.
@@ -9083,10 +9832,33 @@ VYSTAVENÉ FAKTURY
           <span class="v"><input class="psaci hodnota tab" data-pole="zustatek"
                 inputmode="numeric" value="100 000" aria-label="Zůstatek na účtu"></span>
         </div>
+        <!-- Datum v české drážce, vzor .datum z etalon.css. Nativní pole
+             na konci je opticky schovaná záloha přístupnosti: drží týž
+             den, systémový kalendář a čtečky o něj nepřijdou.
+             Zapisuje se z číselné klávesnice, proto inputmode="decimal"
+             a ne "numeric": decimal na iPhonu přidá do číselné klávesnice
+             oddělovač desetin, tedy tečku nebo čárku, kdežto numeric je
+             holých deset číslic a české datum by se do něj nevešlo.
+             Na tvar to nespoléhá, tečky i čárky i mezery jsou volné a
+             projdou i samotné číslice, viz ctiCeskyDen v 50-system.js.
+             Klíč s ciferníkem vedle drážky otevírá nativní kalendář.
+             Bez něj by se k němu dalo dostat jedině tabulátorem, protože
+             schované pole nebere ťuknutí, a člověk s telefonem by tak
+             přišel o výběr ze systémového kalendáře celý. -->
         <div class="row">
           <span class="k">Platí ke dni</span>
-          <span class="v"><input class="psaci hodnota tab" type="date" data-pole="zustatekKdy"
-                value="2026-08-05" aria-label="Ke kterému dni zůstatek platí"></span>
+          <span class="v datum">
+            <input class="rucne tab" type="text" inputmode="decimal" data-pole="zustatekKdy"
+                  placeholder="D. M. RRRR" value="5. 8. 2026"
+                  aria-label="Ke kterému dni zůstatek platí, zápis po česku">
+            <button class="klic" type="button" data-akce="kalendar"
+                  aria-label="Vybrat den z kalendáře"><svg width="15" height="15"
+                  viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v14H4z"/><path
+                  d="M4 10.5h16"/><path d="M8.5 3.5v4M15.5 3.5v4"/></svg></button>
+            <input class="kalendar" type="date" data-pole="zustatekKdyKalendar"
+                  value="2026-08-05"
+                  aria-label="Ke kterému dni zůstatek platí, výběr z kalendáře">
+          </span>
         </div>
         <div class="row">
           <span class="k">Osobní odběr, Kč</span>
@@ -9125,7 +9897,11 @@ VYSTAVENÉ FAKTURY
       <div class="txt dim mt1" data-p="odtokPopis">Odteče 46 984 Kč měsíčně,
         z toho daň 9 984.</div>
 
-      <div class="drawer mt2">
+      <!-- Hranice oddílu: mezera s4 a vlasová linka přes celou šířku.
+           Nad ní deska s penězi a daní, pod ní šuplíky. -->
+      <div class="rule bleed mt4"></div>
+
+      <div class="drawer">
         <button class="uchop">
           <span class="jmeno"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12l4.5-3"/></svg><span
             class="lbl" data-p="sazbyPopis">Sazby, 1 200 Kč za hodinu</span></span>
@@ -9226,11 +10002,18 @@ VYSTAVENÉ FAKTURY
         </button>
         <div class="obsah">
           <div class="list tight">
+            <!-- Páčka skinu s gravírovanými kotouči slunce a měsíce,
+                 táž adaptace .lever.skinPrepinac jako na rozcestníku
+                 (Galahhad, Uiverse.io, MIT). Stav a zápis drží jediná
+                 cesta v 50-system.js, podržení vrací pod systém. -->
             <div class="row packa">
               <span class="k">Tmavý skin</span>
               <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">podle systému</span>
-              <button class="lever" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="tma" aria-label="Tmavý skin"></button>
+              <button class="lever skinPrepinac" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="tma" aria-label="Tmavý skin">
+                <span class="dekor" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="kotouc" aria-hidden="true"><i class="slunce"></i><i class="mesic"></i></span>
+              </button>
             </div>
             <div class="row packa">
               <span class="k">Pohyblivé světlo</span>
@@ -9294,7 +10077,10 @@ VYSTAVENÉ FAKTURY
         </div>
       </div>
 
-      <div class="list tight odkazy mt2">
+      <!-- Hranice oddílu: šuplíky nahoře, odkazy pryč z nastavení dole. -->
+      <div class="rule bleed mt4"></div>
+
+      <div class="list tight odkazy">
         <div class="row" data-go="data">
           <span class="k"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 6.5v11c0 1.7 3.6 3 8 3s8-1.3 8-3v-11"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Data a záloha</span>
           <span class="v muted" data-p="dataPod">16 zakázek</span>

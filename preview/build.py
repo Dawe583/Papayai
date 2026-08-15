@@ -44,13 +44,19 @@ UKAZKOVE = ("Galochrom", "MedicalStore", "Ippa Caffe",
 # SPOLEČNÉ
 # ============================================================
 
+# Sdílené SVG definice. Přechody nese sklo ciferníků; maska skinSrpek
+# patří značce Skin v patě boku (PATA v app.js): krytka masky ve skinu
+# Noc přejede do kola a ukousne z něj srpek, pohyb řeší app.css.
+# Kopie těchhle definic je v preview/dev.js a musí sedět, viz tam.
 DEFS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="dialGrad" x1="0" y1="0" x2="1" y2="1">
 <stop offset="0" class="grad-a"/><stop offset="1" class="grad-b"/></linearGradient>
 <linearGradient id="glassBand" x1="0" y1="0.08" x2="1" y2="0.62">
 <stop offset="0" class="gb-0"/><stop offset="0.5" class="gb-1"/><stop offset="1" class="gb-2"/></linearGradient>
 <linearGradient id="glassLift" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" class="gl-0"/><stop offset="1" class="gl-1"/></linearGradient></defs></svg>"""
+<stop offset="0" class="gl-0"/><stop offset="1" class="gl-1"/></linearGradient>
+<mask id="skinSrpek" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+<rect width="24" height="24" fill="#fff"/><circle class="srpek" cx="22" cy="1" r="7" fill="#000"/></mask></defs></svg>"""
 
 # Pořadí obrazovek. Klíč souboru, jméno pohledu v appce, popisek.
 OBRAZOVKY = [
@@ -416,6 +422,44 @@ START = """<div class="start probouzeni" id="start" aria-hidden="true">
 </div>"""
 
 
+def skript_skinu() -> str:
+    """Synchronní nasazení skinu, dřív než se cokoli vykreslí.
+
+    Kostra má natvrdo skin-den a skripty appky jedou až na konci body,
+    takže tmavý systém na okamžik blýskl Dnem. Tenhle kousek přečte
+    localStorage synchronně hned za <body>: ruční volba platí, jinak
+    rozhodne systém, tedy stejná pravidla jako nastavRezimy() v app.js.
+    Tokeny Noci se do žádného @media v etalon.css nekopírují, to by byla
+    druhá pravda o barvách; tady se jen dřív nasadí táž třída.
+
+    Klíč úložiště se vytahuje ze zdroje data.js regexem, stejně jako to
+    dělá projdi.js, aby řetězec nežil dvakrát. Když ho regex nenajde,
+    sestavení spadne nahlas: tichý špatný klíč by znamenal záblesk pro
+    každého a nikdo by nevěděl proč.
+
+    Skript musí přežít prázdný i rozbitý localStorage, proto try/catch
+    a žádná další práce; projdi.js třídu stejně přepisuje v odkliz(),
+    takže mu tohle nevadí."""
+    zdroj = (PREVIEW / "data.js").read_text(encoding="utf-8")
+    klic = re.search(r"var KLIC = '([^']+)'", zdroj)
+    if not klic:
+        raise SystemExit("build.py: klíč úložiště nejde vytáhnout z preview/data.js "
+                         "(hledá se \"var KLIC = '...'\"), inline skript skinu by mířil vedle")
+    return """<script>
+(function () {
+  try {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem('%s')).nastaveni.skin; } catch (e) { s = null; }
+    if (s !== 'skin-den' && s !== 'skin-noc') {
+      s = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'skin-noc' : 'skin-den';
+    }
+    document.body.className = 'app ' + s;
+  } catch (e) {}
+})();
+</script>""" % klic.group(1)
+
+
 def sestav_appku(css: str) -> str:
     styly, pohledy = [], []
     psane = psane_sloty()
@@ -487,6 +531,7 @@ def sestav_appku(css: str) -> str:
 <body class="app skin-den">
 %s
 %s
+%s
 <div class="hlaska" id="hlaska"></div>
 %s
 %s
@@ -503,7 +548,8 @@ window.Etalon.jmeno = "%s";
 </body>
 </html>
 """ % (JMENO, JMENO, css, cti("pohyb.css"), cti("app.css"), "\n".join(styly),
-       DEFS, "\n\n".join(pohledy), PLOCHA, ZAMEK, START, SESTAVENI, JMENO, skripty)
+       skript_skinu(), DEFS, "\n\n".join(pohledy), PLOCHA, ZAMEK, START,
+       SESTAVENI, JMENO, skripty)
 
 
 # ============================================================

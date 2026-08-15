@@ -221,12 +221,15 @@ window.Etalon = window.Etalon || {};
       '<span class="nm">' + m.jm + '</span></button>';
   }
 
-  // Pata seznamu, tedy tři gesta medailonu vypsaná slovy.
+  // Pata seznamu, tedy tři gesta medailonu vypsaná slovy, a k nim Skin.
   //
   // Ťuknutí na medailon otevíralo nabídku, tažení nahoru úkony a
   // podržení spouštělo nahrávání. Žádná z těch tří cest nevedla nikam
   // jinam, takže by s medailonem zmizely tři obrazovky. Tady jsou
-  // všechny tři jako řádky: Menu, Actions, Record.
+  // všechny tři jako řádky: Menu, Actions, Record. Čtvrtý řádek je
+  // přepínač Den a Noc: na telefonu stojí na rozcestníku pod
+  // medailonem, na stole medailon není a pata je jeho náhrada,
+  // takže je skin odsud na jeden klik, trvale viditelný.
   //
   // Značky jsou ze stejné mřížky jako moduly, tedy živá plocha 3,5 až
   // 20,5 z 24 a tah 1.5. Mřížka je rozcestník, tácek je šuplík úkonů,
@@ -243,11 +246,50 @@ window.Etalon = window.Etalon || {};
     // mělo podržení medailonu.
     { kam: null, jm: 'Record', klic: null,
       ico: '<path d="M3.5 10v4"/><path d="M8 6.5v11"/><path d="M12 3.5v17"/>' +
-        '<path d="M16 6.5v11"/><path d="M20.5 10v4"/>' }
+        '<path d="M16 6.5v11"/><path d="M20.5 10v4"/>' },
+    // Skin taky není cesta, přehodí se na místě (navazSkin) a popisek
+    // řádku nese stav, viz bokPata. Na telefonu tenhle řádek není,
+    // tam páčka Den a Noc stojí na rozcestníku pod medailonem.
+    //
+    // Značka je slunce, ze kterého v Noci maska ukousne srpek: kruh
+    // krytky masky (skinSrpek v DEFS, build.py) přejede rohem do
+    // ciferníku a paprsky naskočí zpátky s odstupňovaným zpožděním.
+    // Všechno currentColor rytina, pohyb řeší app.css.
+    // Adaptováno z Uiverse.io, autor Type-Delta, soubor
+    // Toggle-switches/Type-Delta_happy-mule-45.html, MIT; předloha je
+    // čistě CSS klon přepínače z joshwcomeau.com.
+    { kam: null, jm: 'Skin', klic: null, skin: true,
+      ico: '<circle class="skin-kolo" cx="12" cy="12" r="5" mask="url(#skinSrpek)"/>' +
+        '<g class="skin-paprsky">' +
+        '<path d="M12 2.5v2.2"/><path d="M12 19.3v2.2"/>' +
+        '<path d="M2.5 12h2.2"/><path d="M19.3 12h2.2"/>' +
+        '<path d="M5.2 5.2l1.6 1.6"/><path d="M17.2 17.2l1.6 1.6"/>' +
+        '<path d="M5.2 18.8l1.6-1.6"/><path d="M17.2 6.8l1.6-1.6"/>' +
+        '</g>' }
   ];
 
   function bokPata(aktivni) {
     return PATA.map(function (p) {
+      // Řádek Skin nese v popisku stav: co je nasazené a kdo o tom
+      // rozhodl. Popisek se kreslí z týchž dvou pravd jako páčka
+      // v Settings (třída na body a D.db.nastaveni.skin), takže se
+      // s ní nemůže rozjet; slotyKresli ho po každém přehození složí
+      // znovu, protože přehození jde přes D.nastav a ta překresluje.
+      // Slovo je "systém", ne "podle systému": změřeno, plné sousloví
+      // se do řádku boku nevejde ani se staženým prostrkáním (147 bodů
+      // na 120) a useknutý popisek by lhal hůř než krátký. Celou větu
+      // nese aria-label a popisek v Settings.
+      if (p.skin) {
+        var noc = document.body.classList.contains('skin-noc');
+        var auto = D.db.nastaveni.skin !== 'skin-den' && D.db.nastaveni.skin !== 'skin-noc';
+        return '<button class="slot bok-p skin-radek" data-skin tabindex="-1"' +
+          ' role="switch" aria-checked="' + (noc ? 'true' : 'false') + '"' +
+          ' aria-label="Tmavý skin, teď ' + (auto ? 'podle systému' : 'ručně') +
+          ', podržením zpátky pod systém">' +
+          '<svg width="20" height="20" viewBox="0 0 24 24">' + p.ico + '</svg>' +
+          '<span class="nm">' + (noc ? 'Noc' : 'Den') +
+          ', ' + (auto ? 'systém' : 'ručně') + '</span></button>';
+      }
       var on = !!p.kam && p.kam === aktivni;
       var cil = p.kam ? ' data-go="' + p.kam + '"' : ' data-nahraj';
       var popis = p.kam
@@ -321,13 +363,26 @@ window.Etalon = window.Etalon || {};
       }
 
       if (dock.dataset.hotovo !== novy) {
+        // Přehození skinu z paty boku mění popisek řádku Skin, takže se
+        // lišta přepisuje, a přepsání by shodilo zaostření z klávesnice
+        // zrovna z řádku, který právě někdo Enterem zmáčkl (stejný
+        // princip jako v 70-board.js a 75-report.js). Zapamatuje se to
+        // a po překreslení se zaostření vrátí na nový [data-skin].
+        var skinMelZaostreni = document.activeElement &&
+          dock.contains(document.activeElement) &&
+          document.activeElement.hasAttribute('data-skin');
         dock.innerHTML = novy;
         dock.dataset.hotovo = novy;
         navazMedailon(dock.querySelector('[data-medailon]'));
         navazNahravani(dock.querySelector('[data-nahraj]'));
+        navazSkin(dock.querySelector('[data-skin]'));
         // Nová lišta má nový medailon, tedy i nový prstenec, a ten by
         // stál na nule, i když je kotouč zrovna otočený na nabídku.
         usadPrstenec(dock.querySelector('.medallion .ring'));
+        if (skinMelZaostreni) {
+          var zpetSkin = dock.querySelector('[data-skin]');
+          if (zpetSkin) { try { zpetSkin.focus(); } catch (e) {} }
+        }
       }
       usadDock(dock, stul);
     });
@@ -1663,12 +1718,33 @@ window.Etalon = window.Etalon || {};
   // SKIN A REŽIMY
   // ============================================================
 
+  // Brána stavových animací přepínače skinu. Kotouč se sluncem a měsícem
+  // má klíčové snímky (squash na cestě drážkou, viz etalon.css) a ty by
+  // se pustily i při prvním vykreslení obrazovky: selektor by seděl
+  // a páčka by cvakla naprázdno. Třída se proto nasazuje až na dobu
+  // skutečného přehození a časovač ji po dojezdu vždycky uklidí, takže
+  // vůči projdi.js nemůže žádná animace zůstat viset.
+  var prehozCasovac = null;
+  function ohlasPrehoz() {
+    document.body.classList.add('skin-prehoz');
+    clearTimeout(prehozCasovac);
+    prehozCasovac = setTimeout(function () {
+      document.body.classList.remove('skin-prehoz');
+    }, 700);
+  }
+
+  /** Ruční přebití skinu. Jen zapíše volbu a nechá nastavRezimy nasadit
+      třídu i barvu lišty prohlížeče. Dřív metu přepisovala tahle funkce
+      sama, jenže návrat pod systém chodí mimo ni, takže po ruční Noci
+      a návratu pod světlý systém zůstávala lišta tmavá. */
   function skin(s) {
-    document.body.classList.remove('skin-den', 'skin-noc');
-    document.body.classList.add(s);
+    ohlasPrehoz();
     D.nastav('skin', s);
-    var m = document.querySelector('meta[name="theme-color"]:not([media])');
-    if (m) m.setAttribute('content', s === 'skin-noc' ? '#0b0b0b' : '#ececec');
+    nastavRezimy();
+    // Zápis výš zavolal posluchače ještě nad starou třídou na body,
+    // takže se páčky a popisek Den a Noc v patě kreslily o krok pozadu.
+    // Až teď je třída nasazená a kreslí se pravda.
+    prekresli();
   }
 
   function nastavRezimy() {
@@ -1680,9 +1756,85 @@ window.Etalon = window.Etalon || {};
       var tma = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       document.body.classList.add(tma ? 'skin-noc' : 'skin-den');
     }
+    // Barva lišty prohlížeče jde podle skutečně nasazené třídy, ne podle
+    // toho, kdo o skinu rozhodl. Jedno místo pravdy pro ruční přebití
+    // i pro návrat pod systém.
+    var meta = document.querySelector('meta[name="theme-color"]:not([media])');
+    if (meta) {
+      meta.setAttribute('content',
+        document.body.classList.contains('skin-noc') ? '#0b0b0b' : '#ececec');
+    }
     document.body.classList.toggle('plochy', !!n.plochy);
     Z.nastavZvuk(n.zvuk);
     if (n.svetlo !== false) P.svetlo(true);
+  }
+
+  // Živé sledování systému. Bez posluchače se auto vyhodnotilo jen při
+  // volání nastavRezimy, tedy při startu a importu, takže západ slunce
+  // appka za běhu nechytila. Ptá se matchMedia se stejným vzorem jako
+  // STUL výš; addListener je povinný fallback pro starší WebKit, bez
+  // něj by živé přepínání na části zařízení mlčky nefungovalo.
+  var TMA = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  if (TMA) {
+    var tmaZmena = function () {
+      var s = D.db.nastaveni.skin;
+      // Ruční poloha je zámek, systém se poslouchá jen v auto.
+      if (s === 'skin-den' || s === 'skin-noc') return;
+      nastavRezimy();
+      // Popisek Den a Noc v patě boku i páčky na obrazovkách nesou stav,
+      // tak se překreslí všechno, co je zrovna vidět.
+      prekresli();
+    };
+    if (TMA.addEventListener) TMA.addEventListener('change', tmaZmena);
+    else if (TMA.addListener) TMA.addListener(tmaZmena);
+  }
+
+  /** Návrat pod systém z paty boku. Táž mechanika, jakou má ťuknutí na
+      popisek v Settings (50-system.js, skinPodleSystemu): žádný nový
+      stav, jen se smaže ruční zámek a režimy se vyhodnotí znovu. */
+  function skinPodSystem() {
+    var s = D.db.nastaveni.skin;
+    if (s !== 'skin-den' && s !== 'skin-noc') { rekni('Skin už jde podle systému'); return; }
+    D.nastav('skin', 'auto');
+    nastavRezimy();
+    // Stejný důvod jako ve skin(): posluchači zápisu kreslili nad
+    // starou třídou.
+    prekresli();
+    Z.cvak('kov');
+    rekni('Skin podle systému');
+  }
+
+  /** Řádek Skin v patě boku. Ťuknutí je ruční přebití proti tomu, co je
+      zrovna nasazené, podržení (420 ms, jedna délka držení v celé appce)
+      vrátí skin pod systém. Čte se třída na body a píše přes skin(),
+      tedy stejnou jedinou cestou jako páčka v Settings, takže popisky
+      nikde nelžou. Jako Record nevede na obrazovku, děje se na místě. */
+  function navazSkin(b) {
+    if (!b || b.dataset.navazano) return;
+    b.dataset.navazano = '1';
+    var casovac = null;
+    var drzeno = false;
+    function pust() { clearTimeout(casovac); }
+    b.addEventListener('pointerdown', function () {
+      drzeno = false;
+      pust();
+      casovac = setTimeout(function () {
+        drzeno = true;
+        skinPodSystem();
+      }, 420);
+    });
+    b.addEventListener('pointerup', pust);
+    b.addEventListener('pointercancel', pust);
+    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    b.addEventListener('click', function (e) {
+      // Podržení končí puštěním a to přijde ještě jako kliknutí. Kdyby
+      // prošlo, hned by zase zamklo skin, který se právě odemkl.
+      if (drzeno) { drzeno = false; e.preventDefault(); e.stopPropagation(); return; }
+      var slo = D.db.nastaveni.skin !== 'skin-den' && D.db.nastaveni.skin !== 'skin-noc';
+      skin(document.body.classList.contains('skin-noc') ? 'skin-den' : 'skin-noc');
+      Z.cvak('kov');
+      if (slo) rekni('Skin ručně, podržením zpátky pod systém');
+    });
   }
 
   // ============================================================

@@ -14,7 +14,9 @@
                  prázdné. Zkouší se čtečka a zákryt týdnů, obrazovka
                  GitHub s daty, přepínač Commity/Řádky, tři významy
                  nuly, fronty i z klávesnice a v Reportu pruh týdnů
-                 okna a filtr Já.
+                 okna, filtr Já a kolik řádků unese papír na malém
+                 telefonu, protože nejvyšší hlavu má Report právě
+                 nad daty.
      prázdná     appka tak, jak se otevře po instalaci, bez jediného
                  řádku dat. Tenhle stav uživatel uvidí jako první
                  a hledá se v něm dělení nulou a čtení z prázdného pole.
@@ -712,6 +714,17 @@ async function githubNadDaty(b, chyby, ukony) {
     }
   }
 
+  /** Zkouška, která si sama sáhne na okno, ne jen do stránky. Hlásí se
+      stejně jako zkusTym(), jen si běh řídí sama. */
+  async function zkusTymSam(popis, fn) {
+    try {
+      const r = await fn();
+      ukony.push((r === false ? 'SELHALO ' : 'ok      ') + popis + (r && r !== true ? ' -> ' + r : ''));
+    } catch (e) {
+      ukony.push('SELHALO ' + popis + ' -> ' + e.message);
+    }
+  }
+
   try {
     // Stejná zkušební databáze jako hlavní průchod: Report potřebuje
     // hodiny, aby měl proti commitům co postavit.
@@ -1016,6 +1029,49 @@ async function githubNadDaty(b, chyby, ukony) {
       return 'okno 5 týdnů s tuší, sloučené obou, oddíl GitHubu stojí';
     });
 
+    // Papír na malém telefonu. Report je obrazovka, jejímž smyslem je
+    // text ke zkopírování, a papír je jediný pružný kus jejího
+    // rozvržení: cokoli si přibere hlava, ubere z počtu vidět řádků.
+    // Žádná jiná brána to nevidí, protože papír roluje sám v sobě a
+    // přetečení plochy je tím pádem nula, i kdyby z něj zbyly dva
+    // řádky. Přesně to se stalo: s hlavou po designovém balíku měl na
+    // iPhonu SE 77 bodů, tedy necelé čtyři řádky z patnáctiřádkového
+    // reportu. Laťka je osm řádků, tedy tolik, kolik unese oddíl
+    // reportu i s nadpisem; řádek je 20 bodů, drží to CSS obrazovky
+    // v .s-report .papir .text. Měří se nad daty z GitHubu, protože
+    // tam je hlava nejvyšší, a v obou filtrech: Já a Všichni kreslí
+    // jinak vysoké mikropopisky.
+    await zkusTymSam('papír reportu unese na malém telefonu aspoň osm řádků', async () => {
+      const RADEK = 20, LATKA = 8;
+      await p.setViewportSize({ width: 375, height: 667 });
+      await p.waitForTimeout(420);
+      try {
+        const potize = [];
+        let nejmene = 999;
+        for (const kdo of ['ja', 'vsichni']) {
+          await p.evaluate(k => {
+            const b = document.querySelector('.view.on [data-akce="kdo"][data-id="' + k + '"]');
+            if (b) b.click();
+          }, kdo);
+          await p.waitForTimeout(360);
+          const vyska = await p.evaluate(() => {
+            const pap = document.querySelector('.view.on .s-report .papir');
+            return pap ? Math.round(pap.getBoundingClientRect().height) : 0;
+          });
+          const radku = Math.floor(vyska / RADEK);
+          if (radku < nejmene) nejmene = radku;
+          if (radku < LATKA) {
+            potize.push('pod filtrem ' + kdo + ' jen ' + vyska + ' bodů, tedy ' + radku + ' řádků');
+          }
+        }
+        if (potize.length) throw new Error(potize.join('; '));
+        return 'na 375x667 nejmíň ' + nejmene + ' řádků';
+      } finally {
+        await p.setViewportSize({ width: 390, height: 844 });
+        await p.waitForTimeout(320);
+      }
+    });
+
     await p.screenshot({ path: path.join(OUT, 'tym-github-' + skin.slice(5) + '.png') });
   } finally {
     await p.close().catch(() => {});
@@ -1271,6 +1327,72 @@ async function prazdnaAppka(b) {
     }
   }
 
+  /** Úkon, který si s jedním p.evaluate nevystačí, protože musí obejít
+      víc obrazovek. Hlásí se stejně jako zkus(), jen si obchůzku řídí
+      sám. */
+  async function zkusObchuzkou(popis, fn) {
+    try {
+      const r = await fn();
+      ukony.push((r === false ? 'SELHALO ' : 'ok      ') + popis + (r && r !== true ? ' -> ' + r : ''));
+    } catch (e) {
+      ukony.push('SELHALO ' + popis + ' -> ' + e.message);
+    }
+  }
+
+  /** Obejde pohledy a na každém spustí měření v prohlížeči. Zásuvky se
+      cestou vysunou, jinak by se do měření nedostalo nic, co v nich
+      leží: v Settings je za čelem zásuvky deset páček a kotouč páčky
+      skinu. Vysunuté zásuvky se po sobě zase zavřou, aby další úkon
+      nezastihl obrazovku v jiném stavu, než v jakém ji našel.
+
+      Argument měření smí být funkce. Měření, které si musí ke každé
+      obrazovce přinést něco z Node, si to tak vyrobí až na místě:
+      plochý režim tudy posílá snímek obrazovky, protože netextový
+      kontrast se měří na vykreslených pixelech, ne na tokenech.
+
+      Obrazovka, která má druhý režim, se měří v obou. Nabídka v úpravě
+      je jiná obrazovka než rozcestník, přibývá v ní hlavička s HOTOVO,
+      a právě tam se srazily dva cíle ťuknutí: dokud tam obchůzka
+      nechodila, mohla si páčka brát body tlačítku HOTOVO a žádná brána
+      to neviděla. */
+  async function obejdi(pohledy, mereni, argument) {
+    const kSobe = async () => (typeof argument === 'function' ? await argument() : argument);
+    const sebrano = [];
+    for (const v of pohledy) {
+      await p.evaluate(x => window.Etalon.app.jdi(x), v);
+      await p.waitForTimeout(320);
+      const zasuvek = await p.evaluate(() => {
+        const d = [...document.querySelectorAll('.view.on .drawer:not(.ven) > .uchop')];
+        d.forEach(u => u.click());
+        return d.length;
+      });
+      if (zasuvek) await p.waitForTimeout(420);
+      sebrano.push({ pohled: v, nalezy: await p.evaluate(mereni, await kSobe()) });
+      if (zasuvek) {
+        await p.evaluate(() => {
+          document.querySelectorAll('.view.on .drawer.ven > .uchop').forEach(u => u.click());
+        });
+        await p.waitForTimeout(240);
+      }
+      const vUprave = await p.evaluate(() => {
+        const u = document.querySelector('.view.on [data-akce="uprava"]:not([hidden])');
+        if (!u) return false;
+        u.click();
+        return true;
+      });
+      if (vUprave) {
+        await p.waitForTimeout(320);
+        sebrano.push({ pohled: v + ' v úpravě', nalezy: await p.evaluate(mereni, await kSobe()) });
+        await p.evaluate(() => {
+          const h = document.querySelector('.view.on [data-akce="hotovo"]');
+          if (h) h.click();
+        });
+        await p.waitForTimeout(320);
+      }
+    }
+    return sebrano;
+  }
+
   // Čas se neměří, dopisuje se. Zkouška je proto zápis hodin, ne stopky.
   await zkus('ruční zápis hodin přidá záznam', () => {
     const D = window.Etalon.data;
@@ -1413,12 +1535,393 @@ async function prazdnaAppka(b) {
     return skryto;
   });
 
-  await zkus('plochý režim zahodí stíny', () => {
-    document.body.classList.add('plochy');
-    const el = document.querySelector('.view.on .pill') || document.querySelector('.medallion');
-    const s = el ? getComputedStyle(el).boxShadow : 'none';
-    document.body.classList.remove('plochy');
-    return s === 'none';
+  // Plochý režim, obchůzkou přes celou appku. Dřív se tenhle úkon ptal
+  // jediného prvku (.pill, jinak medailonu), jestli mu zmizel stín, a to
+  // je málo ve dvou směrech naráz.
+  //
+  // Za prvé se ptal jen dvou komponent. Designový balík ze 14. srpna
+  // přinesl další, které hloubku nesou: kotouč páčky skinu, jezdec
+  // voliče, drážku voliče a data a papír reportu. Každá z nich má svou
+  // hranici jen v box-shadow, takže jim ji plochý režim jediným
+  // !important pravidlem sebere; náhradní obrys jim dává pohyb.css a
+  // tenhle úkon je to jediné, co tu náhradu drží. Dokud se ptal
+  // pilulky, mohla zmizet a nic by nespadlo.
+  //
+  // Za druhé se ptal na špatnou věc. "Stín je pryč" není doktrína,
+  // doktrína je 03-design.md, Přístupnost bod 7 (plochý režim zachová
+  // geometrii, zahodí přechody, stíny a zrno) a přes ni bod o hloubce:
+  // co nesla hloubka, musí po zahození hloubky nést něco jiného, a to
+  // s netextovým kontrastem aspoň 3:1. Proto se měří tři věci najednou:
+  // že stín zmizel, že zmizel přechod, a že prvek je pořád vidět.
+  //
+  // Za třetí se ptal na špatném místě. Kontrast se dřív počítal ze
+  // spočtených barev s odůvodněním, že naplocho je spočtená hodnota ta
+  // vykreslená. NENÍ, a stálo to nález: obrys se kreslí dovnitř rámečku
+  // (outline-offset -1px) a absolutně posazený POTOMEK s inset 0 přes
+  // něj kreslí. Kotouč páčky skinu hlásil obrys --ink-3 na výplni
+  // --surf-a, tedy přes 3:1, a na snímku měl ve skinu Noc 1.08:1,
+  // protože přes celý jeho obrys ležel měsíc. Spočtený styl o překrytí
+  // neví a vědět nemůže. Netextový kontrast se proto měří na pixelech:
+  // ke každé obrazovce se pořídí snímek, pošle se do stránky a čte se
+  // z něj, co je doopravdy vidět, stejně jako to dělá check.js
+  // s drobným textem. Stín, přechod a zrno se dál čtou ze spočtených
+  // stylů, to jsou vlastnosti, ne vzhled.
+  //
+  // Co je zakryté cizím prvkem, se neměří. Spínač pod zaklopenou
+  // krytkou na Datech není vidět a měřit jeho hranici by znamenalo
+  // měřit pixely víka nad ním. Zakrytí dělá jenom CIZÍ prvek, tedy ani
+  // předek, ani potomek: měsíc na kotouči je potomek a jeho pixely JSOU
+  // vzhled kotouče, takže se kotouč měří dál, i když ho měsíc celý
+  // překreslí. Přesně o tom ten nález je.
+  //
+  // A za čtvrté se ptal jen v jednom skinu. Páčka skinu je v poloze ON
+  // jedině se skinem Noc, takže obchůzka po Dni ji vždycky zastihla
+  // vypnutou a poloha, ve které se vada projeví, se neměřila nikdy.
+  // Obchůzka proto jde dvakrát, jednou v každém skinu.
+  //
+  // Přechodem se rozumí STÍNOVÁNÍ, ne kresba. Plochý režim zahazuje
+  // materiál, tedy plynulé přechody mezi tokeny (linear-gradient(145deg,
+  // --surf-a, --surf-b) a spol.). Nezahazuje vzory z opakovaných
+  // gradientů s ostrými zlomy, protože ty nesou informaci a kreslí se
+  // plnou tuší: šrafa váženého sloupce na Runway, linkování papíru,
+  // paprsky slunce na kotouči páčky skinu. V appce to jde rozeznat
+  // podle jména funkce, a je to tak i zamýšlené: každé stínování
+  // v etalon.css je prostý gradient, každý vzor je repeating-.
+  // Pozadí se čte z vlastní vrstvy prvku, ne z pseudoprvků: rytina
+  // v ::before a ::after je kresba, ne materiál.
+  const PLOCHE_KOMPONENTY = [
+    ['.pill', 'pilulka'],
+    ['.medallion', 'medailon'],
+    // Vroubkovaný knoflík je zatím jen v katalogu etalon.css, v žádné
+    // obrazovce nestojí. Nechává se tu, aby ho obchůzka změřila hned,
+    // jak se objeví, ne aby se na něj čekalo v seznamu povinných.
+    ['.knob', 'knoflík'],
+    ['.obj', 'předmět'],
+    ['.instrument', 'přístroj'],
+    ['.well', 'studna'],
+    ['.groove', 'drážka pole'],
+    ['.chk .box', 'zaškrtávátko'],
+    ['.bars .bar i', 'sloupec grafu'],
+    ['.s-kasa .gauge.sklo', 'sklenice'],
+    ['.lever', 'drážka páčky'],
+    ['.lever.skinPrepinac .kotouc', 'kotouč páčky skinu'],
+    ['.volic', 'drážka voliče'],
+    ['.volic .jezdec', 'jezdec voliče'],
+    ['.datum', 'drážka data'],
+    ['.s-report .papir', 'papír reportu'],
+    ['.s-report .legenda .obrys', 'vzorek já v legendě'],
+    // Studny a povrchy, které si obrazovky kreslí samy, mimo sdílené
+    // třídy. Do seznamu přibyly proto, že jim plochý režim dlouho bral
+    // hloubku a přechod nechával: sdílené třídy tenhle úkon hlídal a
+    // vlastní kresba obrazovek nebyla nikde.
+    ['.drawer .rukojet', 'úchop zásuvky'],
+    ['.krytka .spinac', 'spínač pod krytkou'],
+    ['.krytka .viko', 'víko krytky']
+  ];
+
+  // Komponenty, které obchůzka MUSÍ potkat. Bez tohohle seznamu by
+  // zkouška prošla i tehdy, kdyby se páčka skinu nebo volič z appky
+  // ztratily: nic by nenašla a nic by nespadlo. Právě takhle tiše
+  // pustily brány designový balík.
+  const PLOCHE_POVINNE = ['pilulka', 'medailon', 'drážka páčky',
+    'kotouč páčky skinu', 'drážka voliče', 'jezdec voliče', 'drážka data',
+    'papír reportu'];
+
+  /** Měření jedné obrazovky naplocho. Běží v prohlížeči. Dostane seznam
+      komponent (aby se nemusel opisovat dvakrát) a snímek téže
+      obrazovky jako data URI, protože netextový kontrast se čte
+      z vykreslených pixelů. Snímek se ve stránce vykreslí do plátna
+      a čte se z něj getImageData: knihovna na PNG tu není a plátno
+      obrázek rozbalí samo. */
+  const PLOCHE_MERENI = async (vstup) => {
+    const obraz = new Image();
+    obraz.src = vstup.snimek;
+    await obraz.decode();
+    const platno = document.createElement('canvas');
+    platno.width = obraz.width;
+    platno.height = obraz.height;
+    const kontext = platno.getContext('2d', { willReadFrequently: true });
+    kontext.drawImage(obraz, 0, 0);
+    const data = kontext.getImageData(0, 0, platno.width, platno.height).data;
+    // Snímek je v hustotě zařízení, rozvržení v bodech. Poměr se bere
+    // ze snímku samotného, ne z devicePixelRatio, aby se to nerozešlo.
+    const husto = obraz.width / window.innerWidth;
+    const pixel = (x, y) => {
+      const i = ((Math.round(y * husto) * platno.width) + Math.round(x * husto)) * 4;
+      return [data[i], data[i + 1], data[i + 2]];
+    };
+    const jas = c => {
+      const v = c.map(x => x / 255)
+        .map(x => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)));
+      return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+    };
+    const pomer = (a, b) => {
+      const x = jas(a), y = jas(b);
+      return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    };
+
+    const view = document.querySelector('.view.on');
+    const displej = view.querySelector('.screen').getBoundingClientRect();
+    const out = [];
+    vstup.seznam.forEach(dvojice => {
+      const sel = dvojice[0], jmeno = dvojice[1];
+      [...view.querySelectorAll(sel)].forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) return;
+        const s = getComputedStyle(el);
+        if (s.visibility === 'hidden' || parseFloat(s.opacity) === 0) return;
+
+        // Vzor z opakovaného gradientu je kresba, ne stínování, viz
+        // komentář nad seznamem komponent.
+        const vrstvy = [];
+        let hloubka = 0, kus = '';
+        for (const znak of s.backgroundImage) {
+          if (znak === '(') hloubka++;
+          else if (znak === ')') hloubka--;
+          if (znak === ',' && hloubka === 0) { vrstvy.push(kus.trim()); kus = ''; }
+          else kus += znak;
+        }
+        vrstvy.push(kus.trim());
+        const stinovani = vrstvy
+          .filter(x => x && x !== 'none' && !/^repeating-/.test(x));
+        const nalez = {
+          jmeno,
+          stin: s.boxShadow,
+          prechod: stinovani.length ? stinovani.join(', ') : 'none',
+          kontrast: null
+        };
+        out.push(nalez);
+
+        // Kontrast se měří jen tomu, co je na snímku doopravdy vidět
+        // a celé. Co leží mimo displej nebo je zarovnané s jeho hranou,
+        // nemá kolem sebe pixel pozadí, proti kterému by se dalo měřit.
+        if (r.left - 3 < displej.left || r.right + 3 > displej.right ||
+            r.top - 3 < displej.top || r.bottom + 3 > displej.bottom) return;
+        // Zaostřené pole se neměří. Jeho hranici nese zaostřovací obrys,
+        // který etalon.css kreslí s !important a VEN z rámečku, tedy
+        // jiná hranice v jiném stavu, ne náhrada za hloubku. Obchůzka
+        // proto před snímkem fokus sundává; tohle je pojistka pro
+        // případ, že si ho obrazovka vezme zpátky.
+        if (el === document.activeElement) return;
+        const sx = (r.left + r.right) / 2, sy = (r.top + r.bottom) / 2;
+        // Zakryté prvky se neměří, viz komentář nad seznamem komponent.
+        // Zakrývá jedině CIZÍ prvek s neprůhledným pozadím, a jedině
+        // ten, který leží NAD měřeným: elementsFromPoint vrací celý
+        // sloupec odshora dolů, tedy i to, co je pod ním. Prvek, který
+        // se hit testu neúčastní (jezdec voliče má pointer-events:
+        // none), se v sloupci nenajde a bere se místo něj jeho
+        // nejbližší předek.
+        const sloupec = document.elementsFromPoint(sx, sy);
+        let mez = sloupec.indexOf(el);
+        if (mez < 0) mez = sloupec.findIndex(x => x.contains(el));
+        if (mez < 0) mez = sloupec.length;
+        const zakryto = sloupec.slice(0, mez).some(x => {
+          if (x === el || el.contains(x) || x.contains(el)) return false;
+          const q = getComputedStyle(x);
+          if (q.backgroundImage !== 'none') return true;
+          const m = String(q.backgroundColor).match(/[\d.]+/g);
+          return !!m && (m.length < 4 || +m[3] === 1);
+        });
+        if (zakryto) { nalez.zakryto = true; return; }
+
+        // Hranice prvku na pixelech. U každé ze čtyř hran se proti sobě
+        // postaví plocha VEDLE prvku a pás tří pixelů OD hrany dovnitř:
+        // obrys se kreslí do prvního bodu uvnitř a kulatý tvar ho
+        // vyhlazením roztáhne, výplň leží hned za ním. Platí ta nejlepší
+        // hrana, protože aby byl tvar vidět, stačí jedna poctivá.
+        //
+        // Plocha vedle prvku se čte ze dvou vzdáleností a musí souhlasit
+        // sama se sebou. Bez toho by za pozadí mohla projít čára cizího
+        // prvku, která běží těsně kolem: kotouč páčky skinu sedí tři
+        // body od hrany drážky a její obrys mu leží pod spodní hranou,
+        // takže se měřil proti němu a vycházel z toho pěkný poměr, i
+        // když sám vidět nebyl. Hrana bez klidné plochy vedle sebe se
+        // proto neměří, a když takové jsou všechny čtyři, nemá prvek
+        // kontrast žádný a hlásí se jako nezměřený.
+        //
+        // Střed prvku se do pásu schválně nepočítá: uprostřed drážky
+        // stojí text a jeho tah není hranice prvku. Výplň se stejně
+        // změří, pás tří bodů na ni dosáhne u každého prvku.
+        const hrany = [
+          [d => [r.left - d, sy], k => [r.left + k, sy]],
+          [d => [r.right - 1 + d, sy], k => [r.right - 1 - k, sy]],
+          [d => [sx, r.top - d], k => [sx, r.top + k]],
+          [d => [sx, r.bottom - 1 + d], k => [sx, r.bottom - 1 - k]]
+        ];
+        let nej = null;
+        hrany.forEach(h => {
+          const blizko = pixel(...h[0](1));
+          const dal = pixel(...h[0](2));
+          if (pomer(blizko, dal) > 1.15) return;
+          let m = 0;
+          for (let k = 0; k <= 2; k++) m = Math.max(m, pomer(pixel(...h[1](k)), dal));
+          if (nej === null || m > nej) nej = m;
+        });
+        if (nej === null) return;
+        nalez.kontrast = Math.round(nej * 100) / 100;
+      });
+    });
+    return {
+      nalezy: out,
+      // Zrno je třetí věc, kterou má plochý režim zahodit. Leží
+      // v body::after a spočtený styl pseudoprvku se dá přečíst.
+      zrno: getComputedStyle(document.body, '::after').display
+    };
+  };
+
+  await zkusObchuzkou('plochý režim zahodí přechody, stíny i zrno a nechá netextový kontrast', async () => {
+    const potize = [];
+    const videno = {};
+    let nejhorsi = 99, kusu = 0, merenych = 0, zrno = null;
+    // Ke každé obrazovce vlastní snímek, protože kontrast se měří na
+    // pixelech. Vyrábí se až na místě, viz obejdi().
+    const kSnimku = async () => {
+      // Fokus dolů ještě před snímkem. Hledání si zaostřuje drážku samo
+      // a zaostřovací obrys je jiná hranice v jiném stavu: kdyby
+      // zůstala zaostřená, nezměřila by se drážka hledání nikde.
+      await p.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
+      await p.waitForTimeout(120);
+      return {
+        seznam: PLOCHE_KOMPONENTY,
+        snimek: 'data:image/png;base64,' + (await p.screenshot()).toString('base64')
+      };
+    };
+    try {
+      // Obě polohy páčky skinu naráz nejdou: poloha ON nastane jedině se
+      // skinem Noc. Obchůzka proto jde dvakrát, jednou v každém skinu.
+      for (const jaky of ['skin-den', 'skin-noc']) {
+        await p.evaluate(x => { document.body.className = 'app ' + x + ' plochy'; }, jaky);
+        await p.waitForTimeout(320);
+        const sebrano = await obejdi(POHLEDY.filter(v => v !== 'rejstrik'),
+          PLOCHE_MERENI, kSnimku);
+        sebrano.forEach(o => {
+          if (o.nalezy.zrno !== 'none') zrno = o.nalezy.zrno;
+          o.nalezy.nalezy.forEach(n => {
+            kusu++;
+            videno[n.jmeno] = (videno[n.jmeno] || 0) + 1;
+            const kde = jaky.slice(5) + ' ' + o.pohled + ' ' + n.jmeno;
+            if (n.stin !== 'none') potize.push(kde + ' má pořád stín');
+            if (n.prechod !== 'none') potize.push(kde + ' má pořád přechod ' + n.prechod.slice(0, 40));
+            // Kontrast má jen to, co bylo na snímku celé a nezakryté.
+            if (n.kontrast === null) return;
+            merenych++;
+            if (n.kontrast < 3) potize.push(kde + ' má na pixelech netextový kontrast jen ' + n.kontrast.toFixed(2) + ':1');
+            if (n.kontrast < nejhorsi) nejhorsi = n.kontrast;
+          });
+        });
+      }
+    } finally {
+      await p.evaluate(x => { document.body.className = 'app ' + x; }, skin);
+      await p.waitForTimeout(200);
+    }
+    if (zrno) potize.push('zrno pod body::after se naplocho pořád kreslí (' + zrno + ')');
+    const chybi = PLOCHE_POVINNE.filter(j => !videno[j]);
+    if (chybi.length) potize.push('obchůzka vůbec nepotkala: ' + chybi.join(', '));
+    // Výčtem potíží, ne holým false: hlášení musí říct, co a kde,
+    // jinak se po něm hledá ručně.
+    if (potize.length) throw new Error(potize.slice(0, 6).join('; '));
+    return kusu + ' kusů na ' + Object.keys(videno).length +
+      ' druzích komponent v obou skinech, z toho ' + merenych +
+      ' změřených na pixelech, nejhorší netextový kontrast ' + nejhorsi.toFixed(2) + ':1';
+  });
+
+  // Cíle dotyku napříč appkou. Dřív se 44 bodů měřilo jen na obrazovce
+  // GitHub, takže segmentové voliče a drážka data, které přišly
+  // s designovým balíkem, prošly bez jediného měření.
+  //
+  // Neměří se box prvku, ale kudy se dá prstem trefit. Je to jediné
+  // poctivé čtení doktríny (03-design.md, Přístupnost bod 9: cíle dotyku
+  // minimálně 44 bodů, i když je knoflík vizuálně menší): páčka měří
+  // 52 na 28 a čtyřiačtyřicítku jí dělá neviditelný pseudoprvek,
+  // segment voliče má na to průhledné rámy a drážka data záporné
+  // okraje. Pouhá velikost boxu by u páčky lhala dolů a u segmentu
+  // nahoru, protože o kus jeho boxu se může přetahovat soused.
+  //
+  // Měří se od středu ven po celých bodech, do každé strany zvlášť, a
+  // sečte se to i se středem: cíl vysoký 44 bodů dá 22 nahoru, 21 dolů
+  // a střed, tedy 44 míst po bodu. Dolní a pravá hrana boxu už do prvku
+  // nepatří, takže dvaadvacátý bod dolů padne sousedovi, a je to tak
+  // správně: dva cíle po 44 bodech na sebe navazují bez překryvu.
+  // Zloděj, kterého tahle zkouška hledá, bere body po čtyřech (viz
+  // .volic + .volic v etalon.css), ne po jednom.
+  const DOTYKOVE_CILE = [
+    ['.volic .seg', 'segment voliče'],
+    ['.datum .rucne', 'drážka data'],
+    ['.datum .klic', 'klíč kalendáře'],
+    ['.lever', 'páčka'],
+    ['.knob', 'knoflík'],
+    ['.pill', 'pilulka'],
+    ['.medallion', 'medailon'],
+    // HOTOVO na nabídce. Není to předmět, je to popisek s cílem ťuknutí
+    // kolem sebe, a přesně proto tu musí být: jediná cesta z úpravy
+    // nabídky vede přes něj a jeho cíl sahá patnáct bodů pod řádek
+    // hlavičky, tedy do vzduchu, o který se dá přetahovat. Přetáhla se
+    // o něj páčka skinu a ťuknutí nad spodní hranou HOTOVO přehazovalo
+    // skin místo ukončení úpravy. Obchůzka kvůli tomuhle cíli chodí
+    // i do úpravy, viz obejdi().
+    ['[data-akce="hotovo"]', 'tlačítko Hotovo']
+  ];
+  const DOTYKOVE_POVINNE = ['segment voliče', 'drážka data', 'klíč kalendáře',
+    'páčka', 'tlačítko Hotovo'];
+
+  const DOTYKOVE_MERENI = (seznam) => {
+    const view = document.querySelector('.view.on');
+    const out = [];
+    seznam.forEach(dvojice => {
+      const sel = dvojice[0], jmeno = dvojice[1];
+      [...view.querySelectorAll(sel)].forEach(el => {
+        // Co je pod hranou displeje, se elementFromPoint neptá, tak se
+        // to nejdřív přiveze doprostřed plochy.
+        el.scrollIntoView({ block: 'center' });
+        const r = el.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) return;
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const moje = h => !!h && (h === el || el.contains(h) || h.closest(sel) === el);
+        // Cíl, na který se nedá trefit ani doprostřed, tady není: leží
+        // pod zavřenou zásuvkou nebo pod jinou obrazovkou. Měřit ho
+        // nemá smysl, chybějící druh ohlásí seznam povinných níž.
+        if (!moje(document.elementFromPoint(cx, cy))) return;
+        const dosah = (dx, dy) => {
+          let d = 0;
+          for (let k = 1; k <= 22; k++) {
+            if (!moje(document.elementFromPoint(cx + dx * k, cy + dy * k))) break;
+            d = k;
+          }
+          return d;
+        };
+        out.push({
+          jmeno,
+          sirka: dosah(-1, 0) + dosah(1, 0) + 1,
+          vyska: dosah(0, -1) + dosah(0, 1) + 1,
+          box: Math.round(r.width) + 'x' + Math.round(r.height)
+        });
+      });
+    });
+    return out;
+  };
+
+  await zkusObchuzkou('cíle dotyku drží 44 bodů napříč appkou', async () => {
+    const potize = [];
+    const videno = {};
+    let nejmensi = 999, kusu = 0;
+    const sebrano = await obejdi(POHLEDY.filter(v => v !== 'rejstrik'),
+      DOTYKOVE_MERENI, DOTYKOVE_CILE);
+    sebrano.forEach(o => o.nalezy.forEach(n => {
+      kusu++;
+      videno[n.jmeno] = (videno[n.jmeno] || 0) + 1;
+      const nej = Math.min(n.sirka, n.vyska);
+      if (nej < nejmensi) nejmensi = nej;
+      if (nej < 44) {
+        potize.push(o.pohled + ' ' + n.jmeno + ' box ' + n.box +
+          ', prstem jen ' + n.sirka + ' na ' + n.vyska + ' bodů');
+      }
+    }));
+    const chybi = DOTYKOVE_POVINNE.filter(j => !videno[j]);
+    if (chybi.length) potize.push('obchůzka vůbec nepotkala: ' + chybi.join(', '));
+    if (potize.length) throw new Error(potize.slice(0, 6).join('; '));
+    return kusu + ' cílů na ' + Object.keys(videno).length +
+      ' druzích, z toho segmentů ' + videno['segment voliče'] +
+      ', nejmenší ' + nejmensi + ' bodů';
   });
 
   // Plochý režim je od 14. srpna čistě vzhledový přepínač (rozhodnutí
@@ -1475,6 +1978,89 @@ async function prazdnaAppka(b) {
     if (!q('vyzva').hidden || q('runway').hidden) return false;
     const kdy = q('doKdy').textContent;
     return /^do /.test(kdy) ? D.vyhled().runwayTydnu + ' týdnů, ' + kdy : false;
+  });
+
+  // Datum "Platí ke dni" se zapisuje z telefonu, kde je pod prstem
+  // číselná klávesnice. Ta podle jazyka nabídne tečku, čárku, nebo ani
+  // jedno, a mezeru nemá nikdy, takže trvat na českém tvaru s tečkami
+  // znamená, že se zůstatek na iPhonu nedatuje vůbec. Runway na tom
+  // datu stojí, tak se hlídá obojí: že projdou všechny tvary, které
+  // z číselné klávesnice můžou vyjít, a že je nativní kalendář
+  // dosažitelný prstem, ne jenom tabulátorem.
+  await zkus('datum jde zapsat z číselné klávesnice a kalendář se otevře prstem', () => {
+    const D = window.Etalon.data;
+    const A = window.Etalon.app;
+    const byl = D.db.nastaveni.zustatekKdy;
+    A.jdi('nastaveni');
+    const nast = document.querySelector('.view[data-view="nastaveni"]');
+    const pole = nast.querySelector('[data-pole="zustatekKdy"]');
+    const klic = nast.querySelector('[data-akce="kalendar"]');
+    const nativni = nast.querySelector('[data-pole="zustatekKdyKalendar"]');
+    if (!pole || !klic || !nativni) return false;
+    if (pole.getAttribute('inputmode') !== 'decimal') return false;
+
+    const zapis = (t) => {
+      D.nastav('zustatekKdy', '');
+      pole.value = t;
+      pole.dispatchEvent(new Event('change', { bubbles: true }));
+      return D.db.nastaveni.zustatekKdy;
+    };
+
+    // Den se bere včerejší: budoucí se schválně nebere, účet se nedá
+    // odečíst dopředu. Do slitého tvaru jde s nulou, protože holé
+    // číslice jsou u jednociferného dne dvojznačné a hladové čtení
+    // je pak rozsoudí jinak, viz ctiCeskyDen v 50-system.js.
+    const vcera = new Date(D.dnes().getTime() - 86400000);
+    const d = vcera.getDate(), m = vcera.getMonth() + 1, r = vcera.getFullYear();
+    const dva = (n) => (n < 10 ? '0' : '') + n;
+    const cekam = D.den(vcera);
+    const tvary = [
+      dva(d) + dva(m) + r,                  // slité číslice, klávesnice bez interpunkce
+      d + ' ' + m + ' ' + r,                // mezery
+      d + '.' + m + '.' + r,                // tečky bez mezer
+      d + '. ' + m + '. ' + r,              // plný český tvar
+      d + ',' + m + ',' + r,                // čárka, oddělovač desetin v češtině
+      d + '/' + m + '/' + r                 // lomítko
+    ];
+    for (const t of tvary) {
+      if (zapis(t) !== cekam) { D.nastav('zustatekKdy', byl); return false; }
+    }
+    // Hladové čtení slitého zápisu je dvouciferný den napřed, ať je
+    // podle čeho psát, když to na tvaru záleží.
+    if (zapis('1122026') !== '2026-02-11') { D.nastav('zustatekKdy', byl); return false; }
+
+    // Co dnem není, se zamítne a uložený den zůstane, jaký byl.
+    const zitra = new Date(D.dnes().getTime() + 86400000);
+    const spatne = ['3122026', '14. 8. 26', 'nesmysl',
+      zitra.getDate() + '. ' + (zitra.getMonth() + 1) + '. ' + zitra.getFullYear()];
+    for (const t of spatne) {
+      D.nastav('zustatekKdy', cekam);
+      pole.value = t;
+      pole.dispatchEvent(new Event('change', { bubbles: true }));
+      if (D.db.nastaveni.zustatekKdy !== cekam) { D.nastav('zustatekKdy', byl); return false; }
+    }
+
+    // Nativní kalendář ťuknutí nebere, cesta k němu vede jedině přes
+    // klíč. Ten musí být plný cíl dotyku a nesmí ho nic překrývat.
+    D.nastav('zustatekKdy', cekam);
+    if (getComputedStyle(nativni).pointerEvents !== 'none') { D.nastav('zustatekKdy', byl); return false; }
+    const box = klic.getBoundingClientRect();
+    if (box.width < 44 || box.height < 44) { D.nastav('zustatekKdy', byl); return false; }
+    const naKlici = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    if (!naKlici || !naKlici.closest('[data-akce="kalendar"]')) { D.nastav('zustatekKdy', byl); return false; }
+    klic.click();
+    const otevreno = document.activeElement === nativni &&
+      getComputedStyle(nativni).pointerEvents === 'auto';
+    nativni.blur();
+    if (!otevreno) { D.nastav('zustatekKdy', byl); return false; }
+
+    // Den vybraný v kalendáři se propíše do drážky, obě pole drží týž.
+    nativni.value = cekam;
+    nativni.dispatchEvent(new Event('change', { bubbles: true }));
+    const vDrazce = pole.value;
+    D.nastav('zustatekKdy', byl);
+    if (D.db.nastaveni.zustatekKdy !== byl) return false;
+    return tvary.length + ' tvarů z klávesnice, klíč ' + Math.round(box.width) + ' bodů, kalendář do drážky ' + vDrazce;
   });
 
   await zkus('daňový režim změní odtok i runway', () => {

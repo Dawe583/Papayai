@@ -84,6 +84,23 @@
      tmavší konec přechodu se ztmavením smaltu k okraji. Měřeno na
      pixelech, ne na tokenech: #646464 tam dávalo 4.48:1, tohle 4.67:1. */
   --ink-3: #606060;
+  /* Tuš nevybraného segmentu voliče. Vnitřní stín drážky (inset 3px 3px
+     8px) podklad pod desetibodovým textem ztmavuje, takže tuš 3 tam má
+     jen tolik, co jí zbude: měřeno na pixelech pod písmeny v živé appce
+     4.72 až 4.90:1 ve Dni a 4.59 až 4.99:1 v Noci, tedy nad laťkou
+     4.5:1, ale bez jediné desetiny rezervy. Vlastní tuš je tam kvůli té
+     rezervě a kvůli tomu, aby nevybraný segment nesl i váhu volby, ne
+     jen polohu jezdce; s ní je to 7.7 až 9.4:1.
+     První znění tohohle komentáře tvrdilo, že tuš 3 tam padá na 2.9:1
+     proti podkladu kolem #B0B0B0. To číslo se neopakovalo: stín drážky
+     k řádku písmen takhle hluboko nedosáhne. Hlídá to preview/check.js
+     měřením drobného textu na vykreslených pixelech, ne token. */
+  --ink-volic: #3e3e3e;
+  /* Tuš potlačeného textu na povrchu předmětu, tedy na skle a na oceli
+     (--surf-a až --surf-b), ne na panelu. Ve Dni je povrch světlejší než
+     panel, takže tuš 3 na něm drží (změřeno 5.13 až 5.62:1 na pultu
+     Scenarios) a hodnota je táž. V Noci je to obráceně, viz skin Noc. */
+  --ink-3-surf: #606060;
   --rule-d: rgba(0, 0, 0, 0.13);
   --rule-l: rgba(255, 255, 255, 0.92);
   /* Nepopsaná dráha ukazatele. Vlasová linka na to nestačí, musí projít
@@ -149,6 +166,18 @@
      v nejhorším bodě zesvětlí. Naměřeno 4.40:1, což je pod laťkou.
      #878787 vrací 4.64:1. */
   --ink-3: #878787;
+  /* Tuš nevybraného segmentu voliče, viz Den. V Noci drážku uvnitř
+     nezhoršuje stín, ale vnitřní světlo (inset -3px -3px 8px --hi),
+     a rezerva vychází stejně těsně. */
+  --ink-volic: #b4b4b4;
+  /* Tuš potlačeného textu na povrchu předmětu. Táž past jako u voliče,
+     jen o vrstvu vedle: povrch v Noci je světlejší než panel (--surf-a
+     #262626 proti --panel-a #1b1b1b), takže tuš 3 tam měla na popiscích
+     pultu Scenarios jen 4.10 až 4.48:1, tedy pod laťkou 4.5:1. Token
+     proti panelu přitom hlásil 4.79:1, což je přesně to "token lže ve
+     prospěch návrhu" z 03-design.md. Měřeno na pixelech pod písmeny
+     v galerii, tohle proti nejsvětlejšímu místu vrací kolem 5:1. */
+  --ink-3-surf: #979797;
   --rule-d: rgba(0, 0, 0, 0.8);
   --rule-l: rgba(255, 255, 255, 0.07);
   --track: #626262;
@@ -451,6 +480,13 @@ body::after {
   background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
   box-shadow: -9px -9px 20px var(--hi), 11px 13px 27px var(--sh);
 }
+/* Na povrchu předmětu není panel, takže tuš 3 změřená proti panelu tam
+   neplatí. Materiálové pravidlo, ne záplata na jednu obrazovku: přebíjí
+   se rovnou proměnná, takže si správnou tuš vezme každý potlačený text,
+   který na předmětu leží, i ten, co teprve přibude. Přístroj je z téhož
+   povrchu, tak platí totéž. Hlídá to preview/check.js měřením drobného
+   textu na vykreslených pixelech. */
+.obj, .instrument { --ink-3: var(--ink-3-surf); }
 .well {
   border-radius: 20px;
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
@@ -537,7 +573,7 @@ body::after {
    nesmí mít dvě pravdy.
    Pole ven padají proto, že se do nich píše: pole se nemačká, pole se
    zaostřuje, viz .psaci a .groove dole. */
-:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever),
+:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever, .seg),
 .slot {
   transition:
     opacity var(--t-navrat, 0.24s) var(--ease),
@@ -559,7 +595,7 @@ body::after {
      tady. Ven jde naopak značka v nabídce a slot v liště: obojí stojí
      na mřížce kolem znaku, takže by za ním zastínění vypadalo jako
      nalepený štítek. Ty se pod ukazovátkem rozsvítí popiskem. */
-  :is([data-go], [data-akce], [data-back]):not(input, textarea, .pill, .knob, .medallion, .lever, .mod, .slot):hover {
+  :is([data-go], [data-akce], [data-back]):not(input, textarea, .pill, .knob, .medallion, .lever, .mod, .slot, .seg):hover {
     background-color: var(--dotek);
     border-radius: 8px;
   }
@@ -570,6 +606,14 @@ body::after {
   .knob:hover { box-shadow: -6px -6px 14px var(--hi), 7px 9px 18px var(--sh); }
   .medallion:hover { box-shadow: -7px -7px 17px var(--hi), 8px 10px 22px var(--sh); }
   .lever:hover::after { box-shadow: -3px -3px 6px var(--hi), 4px 5px 10px var(--sh), 0 0 0 1px var(--ink-3); }
+  /* Páčka skinu nemá knoflík v ::after, kotouč je vlastní prvek, tak se
+     mu totéž povyrostení píše zvlášť. Haló prstence zůstávají. */
+  .lever.skinPrepinac:hover .kotouc { box-shadow: -3px -3px 6px var(--hi), 4px 5px 10px var(--sh), 0 0 0 1px var(--ink-3), 0 0 0 5px var(--dotek), 0 0 0 9px var(--dotek); }
+  /* Segment voliče nemá plochu k zastínění, rozsvítí se popisek plnou
+     tuší, stejně jako slot v liště. Vybraný už plnou tuš má. Tuš 2 by
+     tu byla krok ŠPATNÝM směrem: klidová tuš segmentu je kvůli stínu
+     drážky tmavší než tuš 2, viz --ink-volic u skinů. */
+  .volic .seg:hover:not(.on) { color: var(--ink); }
 
   /* Slot, značka v nabídce a zpětná šipka nemají plochu, kterou by šlo
      zastínit, tak se rozsvítí jejich popisek. Je to totéž, co udělá slot,
@@ -597,7 +641,7 @@ body::after {
 
 /* Stisk rytiny. O bod hlouběji a náznak zesvětlání, nic víc. Kdyby se
    rytina zvedla nebo zvětšila, přestala by to být rytina. */
-:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever):is(.stisk, :active),
+:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever, .seg):is(.stisk, :active),
 .slot:is(.stisk, :active) {
   opacity: 0.78;
   transform: translateY(1px);
@@ -657,9 +701,23 @@ body::after {
 .pill.ghost:is(.stisk, :active) { box-shadow: inset 0 0 0 1px var(--ink-3), inset 3px 3px 7px var(--sh); }
 .pill.wide { width: 100%; }
 
-/* ===== Páčka ===== */
+/* ===== Páčka =====
+   PŘESAH CÍLE ŤUKNUTÍ SI MUSÍ DRŽET VRCH. Páčka, volič a drážka data
+   berou prstu doktrinálních 44 bodů (03-design.md, Přístupnost bod 9)
+   neviditelným přesahem přes svou vlastní hranu: páčka pseudoprvkem,
+   segment voliče průhledným rámem, drážka data záporným okrajem. Přesah
+   nic nekreslí, takže se na něj snadno zapomene, a to, co v obrazovce
+   stojí pod ním, ho zakryje pro hit test, i když ho nezakryje pro oko.
+   Stalo se to na Reportu: příchod obrazovky dává každému kusu plochy
+   animaci najezd (pohyb.css) a s ní vlastní stohovací kontext, takže
+   .telo hned pod voličem přebilo šest bodů jeho segmentů a spodní volič
+   měl prstem 38 bodů místo 44. Vlastní z-index tomu dělá konec: prvek
+   s přesahem leží nad tím, co jde v obrazovce za ním. Hlídá to
+   preview/projdi.js úkonem o cílech dotyku, který dosah měří
+   elementFromPoint, ne velikostí boxu. */
 .lever {
   position: relative;
+  z-index: 1;
   width: 52px;
   height: 28px;
   flex: none;
@@ -669,6 +727,16 @@ body::after {
   border-radius: 999px;
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
   box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi);
+}
+/* Neviditelné rozšíření cíle ťuknutí. Drážka měří 52x28 bodů a doktrína
+   (03-design.md, Přístupnost bod 9) žádá cíle dotyku minimálně 44 bodů,
+   i když je knoflík vizuálně menší: obdélník bez zaoblení přidá 8 bodů
+   nad i pod drážku a pokryje i rohy useknuté zaoblením. Kreslí se nic,
+   prst dostane celých 52x44. */
+.lever::before {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
 }
 /* Knoflík páčky. Nese značku O a I, aby stav držel i tvarem, ne jen polohou.
    Obrys je tam kvůli netextovému kontrastu, samotná hloubka dává 1.19:1. */
@@ -705,6 +773,274 @@ body::after {
   box-shadow: -1px -1px 3px var(--hi), 1px 2px 4px var(--sh), 0 0 0 1px var(--ink-3);
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press, var(--ease));
+}
+
+/* ===== Páčka skinu, Den a Noc =====
+   Jediná páčka s vlastním kotoučem místo knoflíku O a I: na kotouči je
+   gravírované slunce a přes ně ve skinu Noc přejede měsíc. Drážka, dráha
+   i stisk zůstávají z .lever, takže se rozpočet vystouplých ploch v galerii
+   nemění (.lever se nepočítá). Stav nese poloha, glyf a popisek zdroje
+   vedle páčky, hloubka sama nikdy.
+
+   Adaptováno z Uiverse.io, všechno MIT:
+   Galahhad, soubor Toggle-switches/Galahhad_strong-squid-82.html: měsíc
+   nezhasíná slunce prolnutím, zakrývá ho přejezdem translateX uvnitř
+   ořezaného kruhu, a kolem kotouče je haló z vrstvených stínů, tady
+   převedené na černobílé valéry.
+   JkHuger, soubor Toggle-switches/JkHuger_itchy-turtle-45.html: squash
+   a stretch kotouče na cestě drážkou, kapka rtuti mezi dorazy.
+   mobinkakei, soubor Toggle-switches/mobinkakei_strong-lizard-79.html:
+   hvězdičky naskakující s odstupňovaným zpožděním; předloha měla 200,
+   300 a 400 ms, tady jsou zpoždění 100, 165 a 230 ms, aby se s dobou
+   naskočení 220 ms i poslední hvězdička vešla do 0,45 s (backlog 7).
+
+   Jeden zdroj světla vlevo nahoře, žádná barva. Klíčové snímky cesty
+   běží jen pod třídou skin-prehoz na body: nasazuje ji app.js na dobu
+   skutečného přehození a časovač ji vždycky uklidí, jinak by kotouč
+   cvakl naprázdno už při prvním vykreslení obrazovky. */
+.lever.skinPrepinac { --lx: 0px; --lsc: 1; }
+.lever.skinPrepinac.on { --lx: 24px; }
+.lever.skinPrepinac::after { content: none; }
+
+.lever.skinPrepinac .kotouc {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--steel);
+  /* Kotouč E1 s obrysem kvůli netextovému kontrastu a k tomu haló:
+     dva prstence zastínění v drážce kolem kotouče (Galahhad), držené
+     na hranici viditelnosti, aby to bylo světlo a ne barva. */
+  box-shadow:
+    -2px -2px 5px var(--hi),
+    3px 4px 8px var(--sh),
+    0 0 0 1px var(--ink-3),
+    0 0 0 5px var(--dotek),
+    0 0 0 9px var(--dotek);
+  transform: translateX(var(--lx)) scale(var(--lsc));
+  transition:
+    transform var(--t-navrat, 0.24s) var(--snap, var(--ease)),
+    box-shadow var(--t-navrat, 0.24s) var(--ease);
+}
+.lever.skinPrepinac:is(.stisk, :active) { --lsc: 0.9; }
+.lever.skinPrepinac:is(.stisk, :active) .kotouc {
+  box-shadow:
+    -1px -1px 3px var(--hi),
+    1px 2px 4px var(--sh),
+    0 0 0 1px var(--ink-3),
+    0 0 0 5px var(--dotek),
+    0 0 0 9px var(--dotek);
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press, var(--ease));
+}
+
+.lever.skinPrepinac .slunce,
+.lever.skinPrepinac .mesic {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 50%;
+}
+
+/* Gravírované slunce: důlek uprostřed a paprsky rytými čárkami, tedy
+   mezikruží z repeating-conic-gradient oříznuté maskou. Rytinu dělá
+   světlá spodní hrana, stejná fyzika jako --engrave. */
+.lever.skinPrepinac .slunce::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  box-shadow: inset 1px 1px 2px var(--sh), inset -1px -1px 1px var(--hi);
+}
+.lever.skinPrepinac .slunce::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--ink-3) 0deg 12deg, rgba(0, 0, 0, 0) 12deg 45deg);
+  -webkit-mask: radial-gradient(circle closest-side, rgba(0, 0, 0, 0) 0 6.5px, #000 6.5px 8.5px, rgba(0, 0, 0, 0) 8.5px);
+  mask: radial-gradient(circle closest-side, rgba(0, 0, 0, 0) 0 6.5px, #000 6.5px 8.5px, rgba(0, 0, 0, 0) 8.5px);
+  filter: drop-shadow(0 1px 0 var(--hi));
+}
+
+/* Měsíc přijede zprava uvnitř ořezaného kotouče a slunce zajde do
+   zákrytu (Galahhad). Tělo je z tmavší studny, krátery jsou gravírované
+   důlky, tedy zase jen světlo. */
+.lever.skinPrepinac .mesic {
+  background: linear-gradient(145deg, var(--well-b), var(--well-a));
+  box-shadow: inset 1px 1px 2px var(--hi), inset -1px -2px 3px var(--sh);
+  transform: translateX(102%);
+  transition: transform var(--t-navrat, 0.24s) var(--snap, var(--ease));
+}
+.lever.skinPrepinac.on .mesic { transform: translateX(0); }
+.lever.skinPrepinac .mesic::before,
+.lever.skinPrepinac .mesic::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  box-shadow: inset 1px 1px 1.5px var(--sh), inset -1px -1px 1px var(--hi);
+}
+.lever.skinPrepinac .mesic::before { top: 5px; left: 5px; width: 6px; height: 6px; }
+.lever.skinPrepinac .mesic::after { top: 12px; left: 11px; width: 4px; height: 4px; }
+
+/* Hvězdičky v drážce, jen s Nocí. Naskočí po dojezdu kotouče
+   s odstupňovaným zpožděním (mobinkakei), zpátky zhasnou hned. */
+.lever.skinPrepinac .dekor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lever.skinPrepinac .dekor i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--ink-2);
+  box-shadow: 0 1px 0 var(--rule-l);
+  opacity: 0;
+  transform: scale(0);
+  transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
+}
+.lever.skinPrepinac .dekor i:nth-child(1) { top: 8px; left: 9px; }
+.lever.skinPrepinac .dekor i:nth-child(2) { top: 17px; left: 15px; width: 2px; height: 2px; }
+.lever.skinPrepinac .dekor i:nth-child(3) { top: 6px; left: 19px; width: 2px; height: 2px; }
+.lever.skinPrepinac.on .dekor i { opacity: 1; transform: scale(1); }
+.lever.skinPrepinac.on .dekor i:nth-child(1) { transition-delay: 0.1s; }
+.lever.skinPrepinac.on .dekor i:nth-child(2) { transition-delay: 0.165s; }
+.lever.skinPrepinac.on .dekor i:nth-child(3) { transition-delay: 0.23s; }
+
+/* Cesta kotouče se squash a stretch (JkHuger). Bezier s přestřelem
+   nechá kapku dojet a přejet doraz; pouští se jen pod bránou
+   skin-prehoz, viz komentář nahoře, takže vůči zkouškám nevisí. */
+@keyframes skinPrehozTam {
+  0% { transform: translateX(0) scale(1); }
+  50% { transform: translateX(12px) scale(1.22, 0.84); }
+  100% { transform: translateX(24px) scale(1); }
+}
+@keyframes skinPrehozZpet {
+  0% { transform: translateX(24px) scale(1); }
+  50% { transform: translateX(12px) scale(1.22, 0.84); }
+  100% { transform: translateX(0) scale(1); }
+}
+.skin-prehoz .lever.skinPrepinac.on .kotouc {
+  animation: skinPrehozTam 0.3s cubic-bezier(0.8, 0.5, 0.2, 1.4);
+}
+.skin-prehoz .lever.skinPrepinac:not(.on) .kotouc {
+  animation: skinPrehozZpet 0.3s cubic-bezier(0.8, 0.5, 0.2, 1.4);
+}
+
+/* ===== Zapuštěný volič =====
+   Přepínač z několika pojmenovaných poloh: drážka EIN zapuštěná do
+   desky a v ní kovový jezdec E1, který dojede pod vybraný segment.
+   Jedna otázka, jeden jezdec: dva nezávislé stavy nese poctivě jen
+   dvojice voličů, ne dvě značky v jedné drážce.
+
+   Značka: <div class="volic" style="--segu:3">
+             <i class="jezdec" aria-hidden="true"></i>
+             <button class="seg on" ...>Volba</button>...
+           </div>
+   Segmenty jsou stejně široké, --segu je jejich počet a --seg pořadí
+   vybraného (od nuly); obojí nastavuje modul nebo statický opis.
+   Volič je zapuštěný, do rozpočtu vystouplých ploch se nepočítá,
+   jezdec je součást drážky jako knoflík páčky.
+
+   Stisk segmentu nehne ani bodem, jen obrátí světlo: vržený stín se
+   přestěhuje dovnitř a pod spodní hranou se objeví světlo desky, do
+   které se segment zamáčkl. Přechod 50 ms, mechanicky ostrý.
+   Adaptováno z Uiverse.io, autor Afacanc38, soubor
+   Buttons/Afacanc38_polite-chipmunk-64.html, MIT. */
+.volic {
+  --segu: 2;
+  --seg: 0;
+  position: relative;
+  /* Přesah cíle ťuknutí si musí držet vrch, viz .lever výš. */
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  padding: 3px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, var(--well-a), var(--well-b));
+  box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi);
+}
+/* Odstup dvou voličů pod sebou. Segment přesahuje drážku o šest bodů
+   nahoru i dolů, protože tam leží neviditelné rozšíření cíle ťuknutí
+   na 44 (viz .volic .seg níž), takže dvě drážky pod sebou si okrajové
+   body cíle berou navzájem: na Reportu měřila horní drážka v prohlížeči
+   jen 40 dosažitelných bodů místo 44, spodní volič jí čtyři sebral.
+   Dvanáct bodů je přesně šest a šest, tedy nejmenší mezera, při které
+   mají obě drážky celý cíl a ani jedna nesahá do druhé.
+   Je to mez daná doktrínou (03-design.md, Přístupnost bod 9), ne
+   odsazení podle oka, a proto tady přebíjí .mt1 na Reportu: třída .mt
+   se sází podle vzhledu a o neviditelném rozšíření nic neví. Kdo bude
+   chtít mezi dvěma voliči vzduchu víc, musí to říct tímhle pravidlem,
+   ne třídou na obrazovce. Táž povinnost jako u řádku s páčkou
+   v Settings, viz .row.packa v 13-nastaveni.html. */
+.volic + .volic { margin-top: 12px; }
+.volic .jezdec {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--segu));
+  border-radius: 999px;
+  background: var(--steel);
+  /* Jezdec E1 s obrysem kvůli netextovému kontrastu, jako knoflík páčky. */
+  box-shadow: -2px -2px 5px var(--hi), 3px 4px 8px var(--sh), 0 0 0 1px var(--ink-3);
+  transform: translateX(calc(var(--seg) * 100%));
+  /* Dojezd pod segment je dosednutí, ne prolnutí, proto --snap. */
+  transition: transform var(--t-navrat, 0.24s) var(--snap, var(--ease));
+  pointer-events: none;
+}
+.volic .seg {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  /* Neviditelné rozšíření cíle ťuknutí na 44 bodů (03-design.md,
+     Přístupnost bod 9), stejná povinnost jako u .lever::before.
+     Segment měří 26 bodů a pseudoprvek by tu nepomohl, protože ořez
+     kvůli výpustce ořezává i cíle dotyku. Rozšíření proto nesou
+     průhledné vodorovné rámy: rám patří k prvku a ořez obsahu na něj
+     nedosáhne. Záporný svislý okraj vrací řádku původních 26 bodů,
+     takže drážka zůstává na 32 a geometrie se nemění. */
+  border: 9px solid rgba(0, 0, 0, 0);
+  border-left: 0;
+  border-right: 0;
+  margin: -9px 0;
+  background-clip: padding-box;
+  padding: 8px 6px;
+  border-radius: 999px;
+  background: none;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  /* Tuš segmentu je vlastní token, ne tuš 3: v drážce nemá tuš 3 proti
+     vykreslenému podkladu žádnou rezervu, viz --ink-volic u skinů. */
+  color: var(--ink-volic);
+  cursor: pointer;
+  transition:
+    color var(--t-navrat, 0.24s) var(--ease),
+    box-shadow 50ms ease-out,
+    filter 50ms ease-out;
+}
+.volic .seg.on { color: var(--ink); }
+/* Obrácené světlo ve stisku (Afacanc38, viz hlavičku voliče). Světlo
+   desky pod spodní hranou je vnitřní, ne vržené: vržený stín by se
+   kreslil na hraně rámu rozšiřujícího cíl dotyku, devět bodů pod
+   viditelnou hranou segmentu. Vnitřní stíny drží na vnitřku rámu. */
+.volic .seg:is(.stisk, :active) {
+  box-shadow: inset 0 -1px 0 0 var(--hi), inset 0 1px 2px 1px var(--sh);
+  filter: brightness(0.96);
 }
 
 /* ===== Vroubkovaný knoflík ===== */
@@ -747,7 +1083,15 @@ body::after {
   transition-duration: var(--t-stisk, 0.08s);
 }
 
-/* ===== Kontrolka ===== */
+/* ===== Kontrolka =====
+   Doutnavka za sklem (03-design.md, katalog): nesvítí barvou, ale jasem
+   a pulzem. Čtyři jasy pro čtyři stavy, od netrpělivosti po klid:
+     .lamp          pulzuje, hoří to
+     .lamp.plna     svítí plně, dělá se na tom
+     .lamp.matna    žhne matně, čeká to
+     .lamp.off      zhasnutá, nic tam není
+   Jas nikdy nenese stav sám, vedle kontrolky vždycky stojí slovo nebo
+   hodnota; matná a zhasnutá proto smí pod laťku kontrastu. */
 .lamp {
   width: 8px;
   height: 8px;
@@ -757,6 +1101,8 @@ body::after {
   box-shadow: 0 0 0 3px var(--sh), inset 0 1px 1px var(--hi);
   animation: pulse 2.6s var(--ease) infinite;
 }
+.lamp.plna { animation: none; }
+.lamp.matna { animation: none; opacity: 0.45; }
 .lamp.off { animation: none; opacity: 0.22; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.32; } }
 
@@ -1096,6 +1442,121 @@ textarea.psaci { resize: none; line-height: 1.55; }
    Datum je nejširší hodnota ze čtyř, tak dostane o kousek víc místa. */
 .psaci.hodnota[type="date"] { width: 100px; }
 .psaci.hodnota[type="date"]::-webkit-calendar-picker-indicator { display: none; }
+
+/* ===== Datum v drážce =====
+   Vlastní datumové pole místo nativního: nativní input kreslí americký
+   tvar se systémovou ikonou kalendáře, což trhá metaforu přístroje
+   i českou lokalizaci. Píše se do zapuštěné drážky v českém tvaru
+   31. 12. 2026, s číselnou klávesnicí; tvar a meze hlídá modul,
+   a protože číselná klávesnice na telefonu tečku ani mezeru mít nemusí,
+   bere i zápis bez nich, viz ctiCeskyDen v 50-system.js. Pole má proto
+   inputmode="decimal", ne "numeric": decimal je táž klávesnice plus
+   oddělovač desetin, takže tečku nebo čárku nabídne, kdežto numeric je
+   holých deset číslic.
+
+   Značka: <span class="datum">
+             <input class="rucne tab" type="text" inputmode="decimal" ...>
+             <button class="klic" data-akce="kalendar">ciferník</button>
+             <input class="kalendar" type="date" ...>
+           </span>
+   Nativní pole je záloha přístupnosti: opticky schované, ale v pořadí
+   tabulátoru hned za drážkou, takže systémový kalendář a čtečky o datum
+   nepřijdou. Při zaostření se vyklopí přes drážku a je vidět celé.
+   Obě pole drží týž den, synchronizuje je modul.
+
+   Schované pole nebere ťuknutí (pointer-events: none), takže samo o sobě
+   je cesta jen pro tabulátor a čtečku. Prst k němu vede přes .klic, tedy
+   rytý ciferník na kraji drážky: je to plnohodnotný 44bodový cíl a modul
+   na něj věší zaostření schovaného pole a showPicker(). Bez klíče by
+   člověk s telefonem o systémový kalendář přišel celý, a to je jediná
+   cesta, jak datum zadat bez psaní.
+
+   Sdílený vzor, zatím nasazený jen v Settings. Detail zakázky, Nová
+   zakázka a Timesheet přijdou na řadu až po ověření validace
+   a přístupnosti (backlog 7), proto nativní datum o kus výš zůstává. */
+/* Drážku kreslí obal, ne pole: pole je průhledné a vyšší, než drážka
+   vypadá, protože nese neviditelné rozšíření cíle ťuknutí na 44 bodů
+   (03-design.md, Přístupnost bod 9). Drážka měří 26 bodů a input
+   pseudoprvek na rozšíření nemá, tak se roztáhne sám a záporný okraj
+   ho vrátí do řádku: prst dostane 44, oko i rozvržení vidí 26. */
+.datum {
+  position: relative;
+  /* Přesah cíle ťuknutí si musí držet vrch, viz .lever výš. */
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: linear-gradient(145deg, var(--well-a), var(--well-b));
+  box-shadow: inset 2px 2px 5px var(--sh), inset -2px -2px 5px var(--hi), inset 0 0 0 1px var(--ink-3);
+  transition: box-shadow var(--t-navrat, 0.24s) var(--ease);
+}
+/* Zaostření prohloubí drážku a dotáhne obrys na inkoust, stejná řeč
+   jako u .groove. Drážka je na obalu, tak stav hlídá :focus-within;
+   chytá i zaostřený nativní kalendář, ten ale drážku stejně celou
+   zakryje vlastní. */
+.datum:focus-within {
+  box-shadow: inset 3px 3px 7px var(--sh), inset -2px -2px 5px var(--hi), inset 0 0 0 1px var(--ink);
+}
+.datum .rucne {
+  width: 96px;
+  height: 44px;
+  margin: -9px 0;
+  padding: 0 4px 0 11px;
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: right;
+  color: var(--ink);
+  background: none;
+}
+.datum .rucne:focus { outline: none; }
+.datum .rucne::placeholder { color: var(--ink-3); }
+/* Klíč ke kalendáři. Na výšku táž lest jako u drážky, tedy prstu 44
+   bodů a záporný okraj vrátí řádek na 26. Na šířku se ale nekrátí:
+   44 bodů je celých, protože zúžit cíl zápornými okraji by ubralo
+   z textového pole vedle a ťuknutí na konec data by místo klávesnice
+   otevřelo kalendář. Ciferník uvnitř zůstává rytý a drobný. */
+.datum .klic {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -9px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  color: var(--ink-2);
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.datum .klic svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.datum .klic:focus-visible { outline: none; color: var(--ink); }
+.datum .klic:active { color: var(--ink); }
+.datum .kalendar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0 11px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  border-radius: 999px;
+  background: linear-gradient(145deg, var(--well-a), var(--well-b));
+  /* Schované opticky, ne z dokumentu: tabulátor i čtečka ho najdou. */
+  opacity: 0;
+  pointer-events: none;
+}
+.datum .kalendar:focus {
+  opacity: 1;
+  pointer-events: auto;
+  outline: none;
+  box-shadow: inset 3px 3px 7px var(--sh), inset -2px -2px 5px var(--hi), inset 0 0 0 1px var(--ink);
+}
+.datum .kalendar::-webkit-calendar-picker-indicator { display: none; }
 
 /* Sloupečkový graf z rytých čar, bez pozadí */
 .bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 7px; height: 84px; }

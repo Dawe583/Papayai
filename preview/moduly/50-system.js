@@ -307,6 +307,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       : 'Podržením značky zapneš a vypneš moduly.');
     ukaz(el, 'napoveda', !!zap.length &&
       (edit || D.db.nastaveni.naselUpravy !== true));
+    // Páčka Den a Noc vedle nápovědy. Stejná jediná cesta stavu jako
+    // v Settings: čte stavPacky, píše prehodPacku a skinPodleSystemu,
+    // takže se popisky obou míst nemají jak rozjet. Kreslí se při
+    // každém vykreslení, protože skin může mezitím přehodit systém.
+    var packa = el.querySelector('[data-akce="packa"][data-klic="tma"]');
+    if (packa) {
+      var noc = stavPacky('tma');
+      packa.classList.toggle('on', noc);
+      packa.setAttribute('aria-checked', noc ? 'true' : 'false');
+    }
+    pis(el, 'skinPopis', stavPacky('auto') ? 'podle systému' : 'ručně');
     // Cesta do úpravy pro toho, kdo podržení nesvede: čtečky a spínače
     // posílají jen prostý klik. Tlačítko je vizuálně schované a v úpravě
     // zhasne, protože už není kam vést.
@@ -473,8 +484,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           if (prvni) prvni.focus();
           return;
         }
-        if (b.dataset.akce === 'hotovo') { Z.cvak('guma'); konecUprav(el); }
+        if (b.dataset.akce === 'hotovo') { Z.cvak('guma'); konecUprav(el); return; }
+        // Páčka skinu a její popisek. Delegují na tytéž funkce jako
+        // v Settings; překreslení přijde samo, zápis jde přes D.nastav
+        // a na té visí prekresli() rámu.
+        if (b.dataset.akce === 'packa') { prehodPacku(b); return; }
+        if (b.dataset.akce === 'auto') skinPodleSystemu();
       });
+
+      // Dlouhé podržení páčky = zpátky pod systém, viz navazDrzeniSkinu.
+      navazDrzeniSkinu(el);
     },
 
     kresli: kresliNabidku
@@ -490,6 +509,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // to v popisku vedle ní. Přehození polohu zamkne ručně, ťuknutí na popisek
   // ji vrátí pod systém. Dvě páčky na jednu věc by znamenaly, že se jedna
   // z nich musí přebíjet, a to na panelu přístroje nedává smysl.
+  //
+  // Ovládání skinu jsou od backlogu 7 tři: páčka tady v Settings, páčka
+  // na rozcestníku pod medailonem a řádek Skin v patě boku na stole.
+  // Doktrína jedné páčky tím neumírá, protože stav i zápis drží jediná
+  // cesta: všechno čte stavPacky() a píše přes prehodPacku() nebo
+  // skinPodleSystemu(), takže se tři ovládání nemají jak rozjet. Tři
+  // polohy do jedné kolébky se necpou dál, viz odstavec výš. Druhá
+  // cesta zpátky pod systém je dlouhé podržení kterékoli páčky skinu,
+  // viz navazDrzeniSkinu níž.
   // ============================================================
 
   function skinNoci() { return document.body.classList.contains('skin-noc'); }
@@ -509,8 +537,55 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     D.nastav('skin', 'auto');
     var a = A();
     if (a) a.nastavRezimy();
+    // Zápis výš překreslil obrazovku ještě nad starou třídou na body,
+    // takže by poloha páčky a popisky Den a Noc zůstaly o krok pozadu.
+    // Po nasazení režimů se kreslí znovu, teď už pravda.
+    projev();
     Z.cvak('kov');
     rekni('Skin podle systému');
+  }
+
+  /** Dlouhé podržení páčky skinu vrátí skin pod systém. Druhá cesta
+      vedle ťuknutí na popisek, protože popisek je drobný cíl a na
+      rozcestníku nemusí být zrovna vidět. Stejných 420 ms jako každé
+      držení v appce a stejný idiom jako podržení značky v nabídce:
+      časovač od pointerdown, pohyb nebo puštění ho zruší a kliknutí,
+      které z podržení vzniklo, se spolkne, jinak by hned zase zamklo
+      skin, který se právě odemkl. Žádný nový stav nevzniká, volá se
+      skinPodleSystemu. Naváže se na celou obrazovku, páčka se hledá
+      selektorem, takže přežije každé překreslení. */
+  function navazDrzeniSkinu(el) {
+    var PACKA = '[data-akce="packa"][data-klic="tma"]';
+    var casovac = null;
+    var drzeno = false;
+    var x0 = 0, y0 = 0;
+    function pust() { clearTimeout(casovac); }
+    el.addEventListener('pointerdown', function (e) {
+      drzeno = false;
+      pust();
+      if (!e.target.closest(PACKA)) return;
+      x0 = e.clientX;
+      y0 = e.clientY;
+      casovac = setTimeout(function () {
+        drzeno = true;
+        skinPodleSystemu();
+      }, DRZENI);
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10) pust();
+    });
+    el.addEventListener('pointerup', pust);
+    el.addEventListener('pointercancel', pust);
+    el.addEventListener('click', function (e) {
+      if (!drzeno || !e.target.closest(PACKA)) return;
+      drzeno = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+    // Podržení na dotykovém displeji jinak vyvolá systémovou nabídku.
+    el.addEventListener('contextmenu', function (e) {
+      if (e.target.closest(PACKA)) e.preventDefault();
+    });
   }
 
   function prehodPacku(b) {
@@ -573,16 +648,78 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Zamítnutí, ne tichá oprava. Přístroj musí říct, že hodnotu nevzal.
     P.zamitni(pole);
     Z.cvak('chyba');
+    // Zamítnuté pole se musí i opustit. Textová pole sem chodí už
+    // opuštěná, protože change přijde až po blur, jenže nativní kalendář
+    // ohlásí vybraný den hned a zůstane zaostřený. Zaostřenému poli se
+    // doPole vyhýbá, takže by v něm vyprázdnění zůstalo, a při dalším
+    // opuštění by prohlížeč ohlásil další change, tentokrát s prázdnou
+    // hodnotou: zamítnutý budoucí den by tím smazal ten uložený.
+    // Blur je dřív než vyprázdnění schválně, aby z něj nevyšel druhý
+    // change ještě se zamítnutým textem.
+    if (document.activeElement === pole) pole.blur();
     pole.value = '';
     kresliNastaveni(el);
   }
 
+  /** Český zápis data z drážky: "5. 8. 2026". Oddělovač je celý
+      nepovinný a je jedno jaký: tečka, čárka, lomítko, mezera, nic.
+      Volnost tu není pohodlí, je to podmínka, aby se datum dalo zapsat
+      na telefonu. Pole má inputmode="decimal", takže číselná klávesnice
+      nabízí oddělovač desetin, jenže ten je podle jazyka telefonu jednou
+      tečka a jednou čárka a mezeru nemá ani jedna. Kdyby se trvalo na
+      tečkách, člověk s iPhonem by zůstatek nedatoval vůbec.
+      Platí tedy "5. 8. 2026", "14 8 2026", "14,8,2026", "14/8/2026"
+      i slité "1482026". Slitý zápis se čte hladově, nejdřív dvouciferný
+      den: "1122026" je 11. 2. 2026, kdo myslí 1. prosinec, zapíše den
+      s nulou "01122026". Tečky se při psaní schválně nedoplňují: dokud
+      není dopsaný rok, nedá se poznat, jestli "148" je 14. 8. nebo
+      1. 4. 8..., a průběžná domněnka by lhala. Po uložení se pole
+      překreslí na tvar s tečkami, takže je hned vidět, jak přístroj
+      zápis přečetl. Vrací den YYYY-MM-DD, prázdný řetězec pro prázdné
+      pole a null pro zápis, který dnem není: 31. 2. se neopraví tiše,
+      zamítne se nahlas jako každá jiná nevzatá hodnota. */
+  function ctiCeskyDen(s) {
+    var t = String(s || '').trim();
+    if (!t) return '';
+    var m = t.match(/^(\d{1,2})\s*[.,\/]?\s*(\d{1,2})\s*[.,\/]?\s*(\d{4})\s*\.?$/);
+    if (!m) return null;
+    var d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    if (d.getFullYear() !== Number(m[3]) || d.getMonth() !== Number(m[2]) - 1 ||
+        d.getDate() !== Number(m[1])) return null;
+    return D.den(d);
+  }
+
+  /** Den do drážky, česky a s rokem: 5. 8. 2026. Bez roku by loňský
+      zůstatek vypadal jako letošní. */
+  function ceskyDen(s) {
+    if (!s) return '';
+    var d = D.zDne(s);
+    return d.getDate() + '. ' + (d.getMonth() + 1) + '. ' + d.getFullYear();
+  }
+
+  /** Klíč ke kalendáři: otevře nativní výběr dne, který leží v drážce
+      opticky schovaný. Schované pole má pointer-events: none, takže
+      samo o sobě vede jedině tabulátor a čtečka, a člověk s telefonem
+      by se do systémového kalendáře nedostal. Zaostřením se pole podle
+      etalon.css vyklopí přes drážku a je vidět celé; showPicker() pak
+      vytáhne systémový výběr rovnou, kde ho prohlížeč umí. Kde neumí,
+      zůstane vyklopené pole, do kterého se dá ťukat, takže cesta
+      prstem vede vždycky. Volá se z ťuknutí, jinak by showPicker()
+      spadl na chybějící gesto. */
+  function otevriKalendar(b) {
+    var k = b.parentNode && b.parentNode.querySelector('.kalendar');
+    if (!k) return;
+    Z.cvak('guma');
+    k.focus();
+    if (k.showPicker) { try { k.showPicker(); } catch (e) {} }
+  }
+
   /** Den, ke kterému zůstatek platí. Není to číslo, tak jde vedle mezí.
       Prázdné pole datum smaže, budoucí den se nebere: účet se nedá
-      odečíst dopředu. */
-  function ulozDatum(el, pole) {
-    var v = String(pole.value || '');
-    if (v && !(D.zDne(v) <= D.dnes())) { odmitni(el, pole); return; }
+      odečíst dopředu. Sem tečou obě pole, drážka i nativní kalendář,
+      takže se po zápisu obě překreslí na týž den. */
+  function ulozDen(el, pole, v) {
+    if (v === null || (v && !(D.zDne(v) <= D.dnes()))) { odmitni(el, pole); return; }
     D.nastav('zustatekKdy', v);
     Z.cvak('tik');
     projev();
@@ -590,7 +727,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function ulozHodnotu(el, pole) {
     var klic = pole.dataset.pole;
-    if (klic === 'zustatekKdy') { ulozDatum(el, pole); return; }
+    if (klic === 'zustatekKdy') { ulozDen(el, pole, ctiCeskyDen(pole.value)); return; }
+    if (klic === 'zustatekKdyKalendar') { ulozDen(el, pole, String(pole.value || '')); return; }
     if (klic.indexOf(CENIK) === 0) { ulozCenu(el, pole, klic.slice(CENIK.length)); return; }
     if (klic.indexOf(GH) === 0) { ulozGh(el, pole, klic.slice(GH.length)); return; }
     var mez = POLE[klic];
@@ -821,7 +959,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       říká jen to, jak je starý: číslo z března je v srpnu k ničemu. */
   function kresliPenize(el, n) {
     doPole(el, 'zustatek', n.zustatek ? D.cislo(n.zustatek) : '');
-    doPole(el, 'zustatekKdy', n.zustatekKdy || '');
+    // Datum drží dvě pole: drážka česky, nativní kalendář ve svém
+    // strojovém tvaru. Obě kreslí tentýž uložený den, viz ulozDen().
+    doPole(el, 'zustatekKdy', ceskyDen(n.zustatekKdy));
+    doPole(el, 'zustatekKdyKalendar', n.zustatekKdy || '');
     doPole(el, 'osobniOdber', D.cislo(n.osobniOdber));
     doPole(el, 'pausalniDan', D.cislo(n.pausalniDan));
     doPole(el, 'rezerva', D.cislo(n.rezerva));
@@ -919,8 +1060,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'rezim') { prehodRezim(); return; }
         if (akce === 'auto') { skinPodleSystemu(); return; }
         if (akce === 'ja') { prepniJa(b.dataset.kdo, b); return; }
+        if (akce === 'kalendar') { otevriKalendar(b); return; }
         if (akce === 'slot') obsadSlot(Number(b.dataset.i));
       });
+
+      // Dlouhé podržení páčky skinu = zpátky pod systém, druhá cesta
+      // vedle ťuknutí na popisek. Viz navazDrzeniSkinu.
+      navazDrzeniSkinu(el);
 
       // Hodnota se bere, až když je dopsaná. Ukládat po znacích by
       // znamenalo, že sazba je chvíli 1, pak 12, pak 120.

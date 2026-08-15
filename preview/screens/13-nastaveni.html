@@ -40,9 +40,21 @@
      Lidé jsou v šuplíku, ne na desce. Profil se přehodí jednou za čas, ne
      denně, a páčky jsou tu vzájemně výlučné: u přístroje sedí právě jeden
      člověk, takže poslední zapnutá páčka se vypnout nedá.
-     Skin drží jediná páčka. Dokud se jí nesáhne, jde podle systému a stojí
-     to v popisku vedle ní. Přehozením se poloha zamkne ručně a ťuknutím na
-     popisek se vrátí zpátky pod systém.
+     Skin v šuplíku drží jediná páčka a od backlogu 7 má gravírované
+     kotouče slunce a měsíce, tedy touž adaptaci .lever.skinPrepinac jako
+     páčka na rozcestníku (Galahhad, Uiverse.io, MIT, viz etalon.css).
+     Dokud se jí nesáhne, jde skin podle systému a stojí to v popisku
+     vedle ní. Přehozením se poloha zamkne ručně, ťuknutím na popisek
+     nebo podržením páčky se vrátí zpátky pod systém.
+     Datum "Platí ke dni" se píše do vlastní zapuštěné drážky v českém
+     tvaru (vzor .datum v etalon.css): nativní pole kreslilo americký
+     tvar se systémovou ikonou a trhalo metaforu přístroje i lokalizaci.
+     Nativní datum zůstává hned za drážkou jako opticky schovaná záloha
+     přístupnosti, tvar a meze hlídá 50-system.js. Detail zakázky, Nová
+     zakázka a Timesheet přejdou na týž vzor až po ověření validace.
+     Oddíly desky dělí mezera s4 a vlasová linka přes celou šířku: peníze
+     s daní, šuplíky, odkazy ven. Hranice skupiny uvnitř oddílu nese dál
+     jen typografie.
      Statický opis v tomhle fragmentu je zástupný a build.py ho nehlídá:
      proti D.MODULY kontroluje jen 02-nabidka.html. Zástupné řádky se proto
      nesmí tvářit jako úplný seznam, skutečný obsah dodává za běhu
@@ -63,8 +75,11 @@
   .s-nastaveni .list > .row .psaci.hodnota { width: 104px; }
 
   /* Řádek s páčkou. Při běžném odsazení by narostl na 50 bodů a šest páček
-     by zabralo celou desku. Vlastní cíl páčky se tím nemění, ten je v ní. */
-  .s-nastaveni .row.packa { padding: 7px 0; gap: 10px; }
+     by zabralo celou desku. Osm bodů, ne sedm: páčka měří 28 a nese
+     neviditelné rozšíření cíle na 44 bodů (.lever::before v etalon.css,
+     8 bodů nad i pod drážkou), takže řádek musí měřit aspoň 44, jinak by
+     si sousední páčky v seznamu okrajové body cíle braly navzájem. */
+  .s-nastaveni .row.packa { padding: 8px 0; gap: 10px; }
 
   /* Údaj, na který se ťuká. Cíl pro palec je přes celou výšku řádku,
      ale do rozvržení se nepočítá, jinak by řádek narostl. */
@@ -76,11 +91,13 @@
      popisek zalomil. */
   .s-nastaveni .zdroj { font-size: 12px; color: var(--ink-3); }
 
-  /* Poslední skupina jsou odkazy pryč z nastavení. Nese linku i navrch,
-     aby stála v seznamu, ne pod ním. */
-  .s-nastaveni .odkazy > .row:first-child {
-    border-top: 1px solid var(--rule-d);
-    box-shadow: inset 0 1px 0 var(--rule-l);
+  /* Hranici oddílu nese vlasová linka přes celou šířku s mezerou s4.
+     Co stojí hned pod ní, si vlastní horní linku nekreslí, jinak by
+     pod hranicí ležely dvě čáry nad sebou. */
+  .s-nastaveni .rule.bleed + .drawer .uchop,
+  .s-nastaveni .rule.bleed + .odkazy > .row:first-child {
+    border-top: 0;
+    box-shadow: none;
   }
 
   /* Zásuvka. Táhne se za úchyt, tedy za vyfrézovanou drážku pod popiskem.
@@ -160,10 +177,33 @@
           <span class="v"><input class="psaci hodnota tab" data-pole="zustatek"
                 inputmode="numeric" value="100 000" aria-label="Zůstatek na účtu"></span>
         </div>
+        <!-- Datum v české drážce, vzor .datum z etalon.css. Nativní pole
+             na konci je opticky schovaná záloha přístupnosti: drží týž
+             den, systémový kalendář a čtečky o něj nepřijdou.
+             Zapisuje se z číselné klávesnice, proto inputmode="decimal"
+             a ne "numeric": decimal na iPhonu přidá do číselné klávesnice
+             oddělovač desetin, tedy tečku nebo čárku, kdežto numeric je
+             holých deset číslic a české datum by se do něj nevešlo.
+             Na tvar to nespoléhá, tečky i čárky i mezery jsou volné a
+             projdou i samotné číslice, viz ctiCeskyDen v 50-system.js.
+             Klíč s ciferníkem vedle drážky otevírá nativní kalendář.
+             Bez něj by se k němu dalo dostat jedině tabulátorem, protože
+             schované pole nebere ťuknutí, a člověk s telefonem by tak
+             přišel o výběr ze systémového kalendáře celý. -->
         <div class="row">
           <span class="k">Platí ke dni</span>
-          <span class="v"><input class="psaci hodnota tab" type="date" data-pole="zustatekKdy"
-                value="2026-08-05" aria-label="Ke kterému dni zůstatek platí"></span>
+          <span class="v datum">
+            <input class="rucne tab" type="text" inputmode="decimal" data-pole="zustatekKdy"
+                  placeholder="D. M. RRRR" value="5. 8. 2026"
+                  aria-label="Ke kterému dni zůstatek platí, zápis po česku">
+            <button class="klic" type="button" data-akce="kalendar"
+                  aria-label="Vybrat den z kalendáře"><svg width="15" height="15"
+                  viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v14H4z"/><path
+                  d="M4 10.5h16"/><path d="M8.5 3.5v4M15.5 3.5v4"/></svg></button>
+            <input class="kalendar" type="date" data-pole="zustatekKdyKalendar"
+                  value="2026-08-05"
+                  aria-label="Ke kterému dni zůstatek platí, výběr z kalendáře">
+          </span>
         </div>
         <div class="row">
           <span class="k">Osobní odběr, Kč</span>
@@ -202,7 +242,11 @@
       <div class="txt dim mt1" data-p="odtokPopis">Odteče 46 984 Kč měsíčně,
         z toho daň 9 984.</div>
 
-      <div class="drawer mt2">
+      <!-- Hranice oddílu: mezera s4 a vlasová linka přes celou šířku.
+           Nad ní deska s penězi a daní, pod ní šuplíky. -->
+      <div class="rule bleed mt4"></div>
+
+      <div class="drawer">
         <button class="uchop">
           <span class="jmeno"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12l4.5-3"/></svg><span
             class="lbl" data-p="sazbyPopis">Sazby, 1 200 Kč za hodinu</span></span>
@@ -303,11 +347,18 @@
         </button>
         <div class="obsah">
           <div class="list tight">
+            <!-- Páčka skinu s gravírovanými kotouči slunce a měsíce,
+                 táž adaptace .lever.skinPrepinac jako na rozcestníku
+                 (Galahhad, Uiverse.io, MIT). Stav a zápis drží jediná
+                 cesta v 50-system.js, podržení vrací pod systém. -->
             <div class="row packa">
               <span class="k">Tmavý skin</span>
               <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">podle systému</span>
-              <button class="lever" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="tma" aria-label="Tmavý skin"></button>
+              <button class="lever skinPrepinac" role="switch" aria-checked="false"
+                      data-akce="packa" data-klic="tma" aria-label="Tmavý skin">
+                <span class="dekor" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="kotouc" aria-hidden="true"><i class="slunce"></i><i class="mesic"></i></span>
+              </button>
             </div>
             <div class="row packa">
               <span class="k">Pohyblivé světlo</span>
@@ -371,7 +422,10 @@
         </div>
       </div>
 
-      <div class="list tight odkazy mt2">
+      <!-- Hranice oddílu: šuplíky nahoře, odkazy pryč z nastavení dole. -->
+      <div class="rule bleed mt4"></div>
+
+      <div class="list tight odkazy">
         <div class="row" data-go="data">
           <span class="k"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 6.5v11c0 1.7 3.6 3 8 3s8-1.3 8-3v-11"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Data a záloha</span>
           <span class="v muted" data-p="dataPod">16 zakázek</span>

@@ -314,6 +314,29 @@ seznamu platí dál a tohle jsou čísla, proti kterým se to má měřit.
   doslova, adaptují se do rytého černobílého jazyka přístroje,
   u převzatých kusů se do komentáře zapíše autor a zdroj
 
+**Stav večerního zadání k 15. srpnu ráno, šestihodinová smyčka:**
+- HOTOVO přepínač Den a Noc jako páčka přístroje, k tomu výchozí
+  vzhled podle systému s ručním přebitím a živým posluchačem
+  `prefers-color-scheme`, takže appka jde s telefonem, dokud si
+  člověk vzhled nevybere sám
+- HOTOVO adaptace šesti komponent z uiverse do rytého černobílého
+  jazyka; leží v `preview/etalon.css`, aby na ně dosáhla appka,
+  galerie i vývojová smyčka, a každá nese v komentáři autora
+  a zdrojový soubor knihovny
+- HOTOVO polish tří obrazovek z auditu: Report, Rozdělovník, Settings
+- OPRAVENO, co našla adversariální revize, protože to brány tiše
+  pustily: zápis data v Settings z číselné klávesnice (bez opravy by
+  člověk s iPhonem nedatoval zůstatek vůbec, a na tom stojí runway),
+  plochý režim novým komponentám bral obrysy, cíle dotyku
+  segmentových voličů byly pod 44 body, popisky nevybraných segmentů
+  a drobný text na skle nedržely 4.5:1 měřeno na pixelech, a Report
+  měl dva vystouplé předměty proti doktríně
+- ZPŘÍSNĚNÉ ZKOUŠKY, ať tyhle vady příště spadnou samy: `projdi.js`
+  měří plochý režim i na nových komponentách a cíle dotyku napříč
+  appkou (úkonů je 29 místo 26), `check.js` nově měří drobný text
+  na skle a v drážce na vykreslených pixelech, ne proti tokenu
+- ZBÝVÁ: další dávky ikonek a průběhů čísel, viz seznam výš
+
 Z původní doktríny `03-design.md` dál platí: hmota, dojezdy, nic přes
 0,45 s, nejvýš jeden vystouplý předmět a rozpočet vystouplých ploch do
 18 procent.

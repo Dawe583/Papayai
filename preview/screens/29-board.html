@@ -4,19 +4,35 @@
      Řádek je kus práce, sloupec je člověk, v průsečíku stojí stav. Rytina
      do desky: žádné rámečky ani dlaždice, mřížku dělá vzduch a jedna
      vlasová linka mezi řádky, přesně jako v každém jiném seznamu appky.
+     Hlavička tu na telefonu žádná není: kdo je vidět, říká volič nahoře,
+     a mřížku uvede první vlasová linka. Popisky sloupců se kreslí jen na
+     desce, kde stojí sloupců víc a bez jmen by se nedaly rozeznat.
 
      Nová data pro to nevznikají. Skládá se to z rozdělané zakázky
      a nesplněného slibu, tedy z toho, co majitele má už podle 14-tym.md,
      a počítá to Etalon.data.rozdelovnik(). Tenhle fragment i modul
      70-board.js to jen kreslí.
 
+     STAV NESE DOUTNAVKA PŘED NÁZVEM PRÁCE a slovo v průsečíku, obojí
+     naráz: hoří pulzuje, dělá se svítí plně, čeká žhne matně a řádek bez
+     majitele má kontrolku zhasnutou. Jas nikdy nenese stav sám (hloubka
+     ani jas nesmí nést informaci bez slova), proto slovo v průsečíku
+     zůstává. Kontrolka je .lamp z etalon.css, tatáž doutnavka jako na
+     Panelu, jen se čtyřmi jasy.
+
      PROČ JE NA TELEFONU JEDEN ČLOVĚK NARÁZ. Změřeno, ne odhadnuto:
      nejširší popisek v appce je Proposals v nabídce a měří 77,4 bodu.
      Plocha telefonu má 334 bodů, v rámečku galerie 246. Na tři sloupce
      a jméno práce by tedy zbylo pod osmdesát bodů na sloupec a popisky
      stavů by se dotkly. Proto se do 900 bodů šířky kreslí jeden sloupec
-     a přepíná se nahoře, výchozí je ten, kdo sedí u přístroje. Nad 900
-     body má plocha 620 a celá tabulka se vejde, viz styl níž.
+     a přepíná se voličem nahoře, výchozí je ten, kdo sedí u přístroje.
+     Nad 900 body má plocha 620 a celá tabulka se vejde, viz styl níž.
+
+     Volič osob je zapuštěný segmentový volič, stejný vzor .volic jako
+     v Reportu (etalon.css; stisk segmentu obrácením světla podle
+     Afacanc38, Uiverse.io, MIT). Je zapuštěný, do rozpočtu vystouplých
+     ploch se nepočítá; jediné, co na obrazovce svítí, jsou doutnavky,
+     a ty jsou za sklem desky, ne nad ní.
 
      Značky jsou v obou režimech tytéž: modul vypíše průsečík pro každého
      člověka a pod 900 body schová CSS ty, které nejsou vybrané. Jedno
@@ -29,59 +45,35 @@
      zápisu na Panelu.
 
      CO JE ODKUD. Tabulka se plní z dat, která leží v tomhle přístroji,
-     ne v týmu: Max u sebe uvidí svoje zakázky, ne Davidovy. Stojí to na
-     obrazovce větou hned pod nadpisem, aby si nikdo nemyslel, že vidí
-     celý tým. Činnost z GitHubu, která opravdu společná je, si modul
-     bere z window.Etalon.zvenku.tym() a kreslí ji až pod tabulkou pod
-     vlastním popiskem. Chybějící soubor není chyba, jen se ta část
-     nekreslí, a to je dnes běžný stav.
+     ne v týmu: Max u sebe uvidí svoje zakázky, ne Davidovy. Ta věta
+     bývala trvalým odstavcem pod nadpisem; teď stojí v prázdném stavu,
+     kde ji čte ten, kdo tabulku vidí poprvé, a plné desce nebere vzduch.
+     Je to vědomá výměna za klidnější obrazovku. Činnost z GitHubu, která
+     opravdu společná je, si modul bere z window.Etalon.zvenku.tym()
+     a kreslí ji až pod tabulkou pod vlastním popiskem. Chybějící soubor
+     není chyba, jen se ta část nekreslí, a to je dnes běžný stav.
 
      PRÁZDNÝ STAV JE HLAVNÍ STAV. Appka se otevírá prázdná, takže bez
-     jediné zakázky tu nestojí ani přepínač, ani hlavička tabulky, jen
-     věta o tom, odkud se práce bere, a cesta k první zakázce.
+     jediné zakázky tu nestojí ani volič, ani mřížka, jen věta o tom,
+     odkud se práce bere, a cesta k první zakázce.
 
      Statický výpis níž je ukázka telefonního režimu, tedy jeden vybraný
      sloupec, a jsou v něm tři řádky: hoří, dělá se a prázdný průsečík.
      Třetí stav, čeká, vypadá stejně jako dělá se, jen o stupeň světlejší
-     tuší. Víc řádků se do rámečku galerie, tedy do 302 na 648 bodů,
-     nevejde. V appce výpis přepíše modul a řádků je tam tolik, kolik je
-     rozdělané práce. -->
+     tuší a s matnou kontrolkou. Víc řádků se do rámečku galerie, tedy do
+     302 na 648 bodů, nevejde. V appce výpis přepíše modul a řádků je tam
+     tolik, kolik je rozdělané práce. -->
 <style>
-  /* Přepínač člověka. Rytina nad tabulkou, ne řada tlačítek: stav nese
-     kontrast tuše, stejně jako filtr Já a Všichni na Jobs a Promises.
-     Sedí pod popiskem v hlavičce, tedy ve volném místě vedle počtu, aby
-     tabulce neubral celý řádek. Odsazení dělá z jedenáctibodového
-     popisku cíl pro palec, aniž by řádek narostl, a záporný okraj to
-     zase sebere ploše.
-     Prázdný přepínač mizí docela. V prázdné appce není co přepínat
-     a přepínač nad nulou řádků je šum. */
-  .s-board .celo { min-width: 0; }
-  .s-board .prepinac {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 14px;
-    margin-top: 4px;
-  }
+  /* Volič osob. Zapuštěná drážka s jezdcem pod hlavičkou, přes celou
+     šířku plochy. Prázdný volič mizí docela: v prázdné appce není co
+     přepínat a volič nad nulou řádků je šum. */
+  .s-board .prepinac { max-width: 360px; }
   .s-board .prepinac:empty { display: none; }
-  .s-board .prepinac .kdo {
-    padding: 9px 4px;
-    margin: -9px -4px;
-    border: 0;
-    background: none;
-    font: inherit;
-    font-size: 11px;
-    line-height: 1;
-    color: var(--ink-3);
-    text-shadow: var(--engrave);
-    cursor: pointer;
-  }
-  .s-board .prepinac .kdo.on { color: var(--ink); }
 
-  /* Věta o tom, odkud se tabulka plní. Není to štítek, je to věta, tak
-     nemá verzálky ani prostrkání. Menší písmo než běžný text proto, že
-     se čte jednou a pak už jen leží. */
-  .s-board .zdroj { font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
+  /* Číslo vpravo nahoře s mikropopiskem: kolik práce se dělí a čí
+     sloupec je vidět. Bez popisku to bylo holé číslo a hádanka. */
+  .s-board .pocet { text-align: right; flex: none; }
+  .s-board .pocet .lbl { margin-top: 4px; }
 
   /* MŘÍŽKA. Hlavička i řádek jsou tentýž rastr, aby popisek sloupce stál
      přesně nad průsečíkem. Sloupce drží proměnná, takže se rozvržení
@@ -100,16 +92,27 @@
   .s-board .hlava { padding: 11px 0 9px; }
   .s-board .radek { padding: 13px 0; }
   /* Vlasová linka mezi řádky, tedy druhá volba po vzduchu. Svislá linka
-     tu žádná není: sloupce dělí vzduch, ne mříž. */
+     tu žádná není: sloupce dělí vzduch, ne mříž. Na telefonu uvádí
+     mřížku linka prvního řádku, hlavička se nekreslí: kdo je vidět,
+     říká volič, a PRÁCE nad seznamem práce je opis. */
   .s-board .radek {
     border-top: 1px solid var(--rule-d);
     box-shadow: inset 0 1px 0 var(--rule-l);
   }
+  .s-board .hlava { display: none; }
+  /* Pod schovanou hlavičkou by linka prvního řádku zdvojila přetaženou
+     linku nad tabulkou. Na desce s hlavičkou se vrací, viz media níž. */
+  .s-board .hlava + .radek { border-top: 0; box-shadow: none; }
 
-  /* Jméno práce. Je to cesta do detailu, tedy jediné místo, odkud se
-     zakázka otevře i klávesnicí, tak je to tlačítko, ne odstavec. */
+  /* Jméno práce s doutnavkou. Je to cesta do detailu, tedy jediné místo,
+     odkud se zakázka otevře i klávesnicí, tak je to tlačítko, ne
+     odstavec. Kontrolka sedí na účaří prvního řádku a nese jas stavu,
+     slovo stavu zůstává v průsečíku. */
   .s-board .co {
-    display: block;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 9px;
+    align-items: start;
     min-width: 0;
     padding: 0;
     border: 0;
@@ -119,6 +122,7 @@
     color: inherit;
     cursor: pointer;
   }
+  .s-board .co .lamp { margin-top: 6px; }
   .s-board .co .txt { display: block; overflow-wrap: anywhere; }
   .s-board .co .sub {
     display: block;
@@ -154,22 +158,21 @@
      zesvětlila pod laťku kontrastu, tak tu žádná není: lehkost dělá
      velikost znaku, ne vyblednutí. */
   .s-board .bunka.nic { color: var(--ink-3); }
-  /* Popisek sloupce. Delší jméno se ostrouhá, aby sloupec nikdy nespadl
-     pod naměřených 77 bodů a popisky se nedotkly. Celé jméno drží
-     aria-label, který dopisuje modul. */
+  /* Popisek sloupce na desce. Delší jméno se ostrouhá, aby sloupec nikdy
+     nespadl pod naměřených 77 bodů a popisky se nedotkly. Celé jméno
+     drží aria-label, který dopisuje modul. */
   .s-board .hlava .lbl { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .s-board .hlava .lbl.prace { text-align: left; }
 
   /* Telefon: jeden člověk naráz. Nevybrané průsečíky se nekreslí, takže
      ani nepřekáží tabulátoru. */
-  .s-board .bunka:not(.on),
-  .s-board .hlava .lbl.kdo:not(.on) { display: none; }
+  .s-board .bunka:not(.on) { display: none; }
 
   /* Rytý řádek pod tabulkou, tedy co gesta dělají. Mizí s tabulkou. */
   .s-board .napoveda:empty { display: none; }
 
   /* PC, PŘÍSTROJ NA DESCE. Nad 900 body má plocha 620 bodů, takže se
-     celá tabulka vejde a přepínač je zbytečný. Práh i celý desktopový
+     celá tabulka vejde a volič je zbytečný. Práh i celý desktopový
      rám sedí v preview/app.css, tohle je jen to, co si vynutila tabulka.
 
      Podmínka body.app je nutná: galerie se skládá z týchž fragmentů a
@@ -186,19 +189,27 @@
      Při čtyřech sloupcích, tedy třech lidech a nepřiřazeno, vyjde jméno
      práce na 180 bodů a sloupec na 91, tedy o čtrnáct nad mezí.
      Kdo má lidí víc, než se vejde, dostane i na desce jeden sloupec
-     naráz a přepínač zůstane: tabulka, ve které se popisky dotýkají,
+     naráz a volič zůstane: tabulka, ve které se popisky dotýkají,
      je horší než tabulka po částech. Rozhoduje o tom modul, který
      v takovém případě nasadí obrazovce třídu jeden. */
   @media (min-width: 900px) {
     body.app .s-board:not(.jeden) .mrizka {
       --mrizka: minmax(120px, 2fr) repeat(var(--sloupcu, 3), minmax(77px, 1fr));
     }
-    body.app .s-board:not(.jeden) .bunka:not(.on),
-    body.app .s-board:not(.jeden) .hlava .lbl.kdo:not(.on) { display: block; }
+    body.app .s-board:not(.jeden) .bunka:not(.on) { display: block; }
+    /* Hlavička se vrací jen na desce s víc sloupci: bez jmen nad
+       průsečíky by se sloupce nedaly rozeznat. Mikropopisek "u koho"
+       u čísla naopak zhasne, na desce je vidět všech naráz. */
+    body.app .s-board:not(.jeden) .hlava { display: grid; }
+    body.app .s-board:not(.jeden) .hlava + .radek {
+      border-top: 1px solid var(--rule-d);
+      box-shadow: inset 0 1px 0 var(--rule-l);
+    }
+    body.app .s-board:not(.jeden) .pocet .uKoho { display: none; }
     /* Sloupců je víc, tak se čte odshora dolů, ne od kraje ke kraji. */
     body.app .s-board:not(.jeden) .bunka,
     body.app .s-board:not(.jeden) .hlava .lbl { text-align: left; }
-    /* Přepínač je odpověď na úzkou plochu. Na desce se celá tabulka
+    /* Volič je odpověď na úzkou plochu. Na desce se celá tabulka
        vejde, takže nemá co přepínat. */
     body.app .s-board:not(.jeden) .prepinac { display: none; }
     /* Tabulka si bere celou plochu, ne sloupec pro souvislý text. Je to
@@ -210,9 +221,9 @@
        plochou a ovládáním musí zůstat vidět, jinak vypadá tabulka
        přivařená k liště.
 
-       Popisek a počet nahoře i věta o tom, odkud se tabulka plní,
-       zůstávají v úzkém sloupci: to je souvislý text a čísla, která
-       na všech ostatních obrazovkách stojí právě tam. */
+       Popisek, počet a volič nahoře zůstávají v úzkém sloupci: to jsou
+       čísla a ovládání, která na všech ostatních obrazovkách stojí
+       právě tam. */
     body.app .s-board .tabulka,
     body.app .s-board .napoveda { max-width: none; margin-right: var(--s2); }
   }
@@ -228,24 +239,27 @@
     <div class="stage">
 
       <div class="head-line mt3">
-        <div class="celo">
-          <span class="lbl">Rozdělovník</span>
-          <span class="prepinac" data-p="kdo">
-            <button class="kdo" type="button" data-akce="kdo" data-kdo="max"
-                    aria-pressed="false" aria-label="Max">Max</button>
-            <button class="kdo on" type="button" data-akce="kdo" data-kdo="david"
-                    aria-pressed="true" aria-label="David">David</button>
-            <button class="kdo" type="button" data-akce="kdo" data-kdo="oliver"
-                    aria-pressed="false" aria-label="Oliver">Oliver</button>
-            <button class="kdo" type="button" data-akce="kdo" data-kdo=""
-                    aria-pressed="false" aria-label="Nepřiřazeno">Nikdo</button>
-          </span>
+        <span class="lbl">Rozdělovník</span>
+        <div class="pocet">
+          <span class="num tab" data-p="pocet">3</span>
+          <span class="lbl"><span data-p="pocetPod">práce</span><span
+            class="uKoho" data-p="pocetKdo">, sloupec David</span></span>
         </div>
-        <span class="num tab" data-p="pocet">3</span>
       </div>
 
-      <div class="zdroj mt1">Tabulka se plní z toho, co leží v tomhle
-        přístroji: Max u sebe uvidí svoje zakázky, ne tvoje.</div>
+      <!-- Volič osob pod hlavičkou, přes celou šířku: v drážce musí být
+           čitelná všechna jména, tak se s číslem o řádek nedělí. -->
+      <div class="volic prepinac mt2" data-p="kdo" style="--segu:4;--seg:1">
+        <i class="jezdec" aria-hidden="true"></i>
+        <button class="seg" type="button" data-akce="kdo" data-kdo="max"
+                aria-pressed="false" aria-label="Max">Max</button>
+        <button class="seg on" type="button" data-akce="kdo" data-kdo="david"
+                aria-pressed="true" aria-label="David">David</button>
+        <button class="seg" type="button" data-akce="kdo" data-kdo="oliver"
+                aria-pressed="false" aria-label="Oliver">Oliver</button>
+        <button class="seg" type="button" data-akce="kdo" data-kdo=""
+                aria-pressed="false" aria-label="Nepřiřazeno">Nikdo</button>
+      </div>
 
       <div class="rule bleed mt2"></div>
 
@@ -259,8 +273,11 @@
 
           <div class="radek">
             <button class="co" data-go="zakazka" data-id="z006">
-              <span class="txt">006 Zakázka 006</span>
-              <span class="sub">Klient D, předání</span>
+              <i class="lamp" aria-hidden="true"></i>
+              <span class="texty">
+                <span class="txt">006 Zakázka 006</span>
+                <span class="sub">Klient D, předání</span>
+              </span>
             </button>
             <button class="bunka on hori" data-akce="cil" data-druh="zakazky"
                     data-id="z006" data-kdo="david" data-ma="ano"
@@ -269,8 +286,11 @@
 
           <div class="radek">
             <button class="co" data-go="zakazka" data-id="z002">
-              <span class="txt">002 Zakázka 002</span>
-              <span class="sub">Klient B, nabídka</span>
+              <i class="lamp plna" aria-hidden="true"></i>
+              <span class="texty">
+                <span class="txt">002 Zakázka 002</span>
+                <span class="sub">Klient B, nabídka</span>
+              </span>
             </button>
             <button class="bunka on dela" data-akce="cil" data-druh="zakazky"
                     data-id="z002" data-kdo="david" data-ma="ano"
@@ -279,8 +299,11 @@
 
           <div class="radek">
             <button class="co" data-go="sliby">
-              <span class="txt">Poslat náhled</span>
-              <span class="sub">Klient A, zítra</span>
+              <i class="lamp off" aria-hidden="true"></i>
+              <span class="texty">
+                <span class="txt">Poslat náhled</span>
+                <span class="sub">Klient A, zítra</span>
+              </span>
             </button>
             <button class="bunka on nic" data-akce="cil" data-druh="sliby"
                     data-id="s1" data-kdo="david"
@@ -290,8 +313,8 @@
         </div>
       </div>
 
-      <div class="lbl napoveda mt3" data-p="napoveda">Ťuknutím se práce
-        přiřadí, podržením stavu posune dál</div>
+      <div class="lbl napoveda mt3" data-p="napoveda">Ťuknutím přiřadíš,
+        podržením posuneš dál</div>
 
       <div data-p="spolecne"></div>
 

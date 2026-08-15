@@ -443,6 +443,48 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     background-color: var(--dotek);
   }
 
+  /* Řádek Skin v patě, značka slunce a měsíce. Kolo je rytina jako
+     ostatní značky seznamu, jen mu ve skinu Noc maska ukousne srpek:
+     krytka masky (skinSrpek v DEFS, build.py) přejede rohem do kola,
+     kolo se přitom kousek pootočí a smrskne na měsíc a paprsky zajedou.
+     Zpátky do Dne paprsky naskakují s odstupňovaným zpožděním. Všechno
+     jede na currentColor a přechodech, žádné klíčové snímky, takže se
+     při prvním vykreslení nic nehne.
+     Adaptováno z Uiverse.io, autor Type-Delta, soubor
+     Toggle-switches/Type-Delta_happy-mule-45.html, MIT; předloha je
+     čistě CSS klon přepínače z joshwcomeau.com. */
+  .app .dock .bok-p .skin-kolo {
+    transform-origin: 12px 12px;
+    transition: transform 0.4s var(--ease);
+  }
+  .app.skin-noc .dock .bok-p .skin-kolo { transform: rotate(-20deg) scale(0.92); }
+  .app .dock .bok-p .skin-paprsky path {
+    transform-origin: 12px 12px;
+    opacity: 1;
+    transform: scale(1);
+    transition: transform 0.3s var(--ease), opacity 0.3s var(--ease);
+  }
+  .app.skin-noc .dock .bok-p .skin-paprsky path {
+    opacity: 0;
+    transform: scale(0.4);
+    transition-delay: 0s;
+  }
+  /* Paprsky naskakují po jednom, jak slunce vychází. Zpoždění jsou
+     sražená tak, aby i poslední paprsek s dobou 0,3 s doběhl do 0,45 s,
+     tedy pod stropem doktríny (03-design.md, backlog 7). */
+  .app .dock .bok-p .skin-paprsky path:nth-child(2) { transition-delay: 0.02s; }
+  .app .dock .bok-p .skin-paprsky path:nth-child(3) { transition-delay: 0.04s; }
+  .app .dock .bok-p .skin-paprsky path:nth-child(4) { transition-delay: 0.06s; }
+  .app .dock .bok-p .skin-paprsky path:nth-child(5) { transition-delay: 0.09s; }
+  .app .dock .bok-p .skin-paprsky path:nth-child(6) { transition-delay: 0.11s; }
+  .app .dock .bok-p .skin-paprsky path:nth-child(7) { transition-delay: 0.13s; }
+  .app .dock .bok-p .skin-paprsky path:nth-child(8) { transition-delay: 0.15s; }
+  /* Krytka masky, která ze slunce ukusuje srpek. V Dni parkuje za rohem
+     ciferníku, v Noci přejede dovnitř; pružný dojezd je z předlohy,
+     doba je sražená na strop doktríny 0,45 s (03-design.md, backlog 7). */
+  #skinSrpek .srpek { transition: transform 0.45s cubic-bezier(0.41, 0.64, 0.32, 1.575); }
+  .app.skin-noc #skinSrpek .srpek { transform: translate(-7px, 7px); }
+
   /* ===== PLOCHA =====
      Bere si celou zbylou šířku okna. Obsah v ní stojí ve sloupcích
      u levého okraje, ne roztažený od kraje ke kraji: šířka jde do
