@@ -31,10 +31,46 @@ pip install graphifyy      # nebo: uv tool install graphifyy
 ```
 
 V grafu je 138 souborů: kód přes tree-sitter a dokumenty, obrazovky
-i obrázky přes model. Chybí `index.html` a `nahled/index.html`, což jsou
-výstupy `preview/build.py`, jejichž zdroje v grafu jsou, a
-`preview/pismo/OFL.txt`. Manifest je drží označené jako nezpracované,
-takže je příští běh nabídne znovu.
+i obrázky přes model. Co se do grafu nezanáší, drží `.graphifyignore`:
+vlastní skill, výstupy grafu, sestavené `index.html` a `nahled/index.html`
+a licence písma.
+
+### Kdy se graf používá
+
+Hooky v `.claude/settings.json` ho drží pod rukou pořád:
+
+| Kdy | Co udělá |
+| --- | --- |
+| start session | řekne, kde graf je a jestli není starší než kód |
+| před grepem | připomene, že odpověď možná leží v grafu |
+| před čtením souboru | totéž, a poprvé za session i zablokuje |
+| po dokončení odpovědi | `graphify update .`, přejmenování komunit, `reflect` |
+
+Obsluhuje je `.claude/graphify.sh`. Když graphify na stroji není, každý
+hook skončí tiše nulou; hook, který rozbije čtení souborů kvůli chybějícímu
+balíčku, je horší než žádný hook.
+
+Graf nenahrazuje čtení souborů a nemá to dělat. Vrací mapu, tedy jména
+uzlů, vztahy a `soubor:řádek`; vrací kde se to děje, ne co tam je napsáno.
+Na úpravu kódu se soubor pořád musí přečíst. Šetří se hledání, ne čtení.
+
+### Paměť mezi sezeními
+
+Odpověď, která něco stála, patří zpátky do grafu:
+
+```
+graphify save-result --question "..." --answer "..." \
+    --nodes "simulace()" "odtok()" --outcome useful
+```
+
+Zapíše se do `graphify-out/memory/`, `graphify reflect` z toho složí
+`reflections/LESSONS.md` a překryv `.graphify_learning.json`, který se
+pak sám objevuje v `graphify explain` jako řádek `Lesson:`. `reflect`
+pouští hook, `save-result` ne: uložit odpověď je rozhodnutí, ne událost,
+kterou by šlo odchytit. Když se nezavolá, paměť se neplní.
+
+Do paměti nejde průběh rozhovoru. Graf drží kód, dokumenty a uložené
+dotazy, ne přepis sezení.
 
 Kódová a dokumentová vrstva jsou skoro oddělené. Sémantický průchod si
 pro symboly zmiňované v dokumentech vyrábí vlastní uzly místo toho, aby
