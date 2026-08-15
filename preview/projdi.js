@@ -901,7 +901,7 @@ async function githubNadDaty(b, chyby, ukony) {
 
       // Odhlášená poloha: výzva, pole a jedno vystouplé tlačítko.
       if (q('odpojeno').hidden || !q('pripojeno').hidden) return false;
-      if (!/^Přihlas se, /.test(q('vyzva').textContent)) return false;
+      if (!/^Přihlas se, /.test(q('pozdrav').textContent)) return false;
       const pole = el.querySelector('[data-pole="token"]');
       if (!pole || pole.type !== 'password') return false;
 

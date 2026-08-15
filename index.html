@@ -6376,7 +6376,16 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
         <!-- Bez zůstatku se runway spočítat nedá. Místo čísla stojí výzva,
              protože doplnit jedno pole je tady jediná smysluplná akce. -->
-        <div data-p="vyzva" hidden></div>
+        <div data-p="vyzva" hidden>
+          <div class="title mt1">Nevím, co máš na účtu</div>
+          <div class="txt dim mt2">
+            Runway je zůstatek, ze kterého se každý měsíc odečte odtok
+            a přičte příjem. Bez zůstatku je to graf, ne odpověď.
+          </div>
+          <div class="mt3">
+            <button class="pill solid" data-go="nastaveni">Doplnit stav účtu</button>
+          </div>
+        </div>
       </div>
 
       <div class="stats mt3 deska-bok" data-p="staty">
@@ -6539,7 +6548,17 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
       <!-- Bez zůstatku. Jediná smysluplná akce je doplnit jedno pole,
            tak je tady jediné tlačítko celé appky na téhle obrazovce
            a pult je pryč. Dvě vystouplé věci naráz nikdy. -->
-      <div data-p="vyzva" hidden></div>
+      <div data-p="vyzva" hidden>
+        <div class="title mt3">Nevím, co máš na účtu</div>
+        <div class="txt dim mt2">
+          Scénář počítá, o kolik se runway posune. Runway je zůstatek,
+          ze kterého se každý měsíc odečte odtok a přičte příjem. Bez
+          zůstatku není od čeho měřit posun.
+        </div>
+        <div class="mt3">
+          <button class="pill solid" data-go="nastaveni">Doplnit stav účtu</button>
+        </div>
+      </div>
 
       <div class="push spodni" data-p="spodni">
 
@@ -8178,7 +8197,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
            ============================================================ -->
       <div data-p="odpojeno">
 
-        <div class="title mt2" data-p="vyzva"></div>
+        <div class="title mt2" data-p="pozdrav"></div>
         <div class="txt dim mt2">Token zůstane v tomhle přístroji a nikam se
           neodesílá. Appka se s ním ptá GitHubu na tvoje čísla, nic
           nezapisuje.</div>
@@ -23703,7 +23722,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     if (!pripojen) {
       pis(el, 'stav', 'Nepřipojeno');
-      pis(el, 'vyzva', 'Přihlas se, ' + osloveni(D.jmenoCloveka(id)));
+      pis(el, 'pozdrav', 'Přihlas se, ' + osloveni(D.jmenoCloveka(id)));
       return;
     }
 
