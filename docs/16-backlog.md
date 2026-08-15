@@ -1,11 +1,25 @@
 # Backlog: co zbývá udělat
 
 Zadání od Davida z 12. srpna, rozepsané na kusy, které se dají vzít
-jeden po druhém. **Tenhle soubor je vstup pro dvanáctihodinovou smyčku**
-(Routine `trig_01NSkGZbKmiPZn5aaSS9f6GU`, běží v 7:00 a v 19:00, Opus 5).
+jeden po druhém, a průběžně doplňované o novější zadání.
+
+**Tenhle soubor je vstup pro dvě smyčky, které jedou proti sobě
+proložené a domlouvají se jedině přes tenhle repozitář:**
+
+| Smyčka | Kdy běží (náš čas) | Model |
+| --- | --- | --- |
+| první účet, `trig_018zC64icggbQ3bKMerbGBE6` | 6:17, 12:17, 18:17, 0:17 | Opus 5 |
+| druhý účet | 2:38, 8:38, 14:38, 20:38 | Opus 5 |
+
+Obě startují v čerstvé session bez paměti předchozích běhů, takže
+**stav se zapisuje sem**: rozpracovanou položku označ, hotovou uzavři
+poznámkou Stav a jednou větou co se udělalo. Zapsat hotovou práci je
+součást práce: bez toho druhá smyčka spálí běh na něčem, co už stojí,
+nebo si obě sáhnou na tytéž soubory.
 
 Priorita číslo jedna je Lovec, dokud nebude hotový. Teprve pak se bere
-odsud, shora dolů.
+odsud, shora dolů, s přeskočením položek označených Stav: hotovo
+a položek, které čekají na Davidovo rozhodnutí.
 
 ## Pravidla, která platí u všeho
 
