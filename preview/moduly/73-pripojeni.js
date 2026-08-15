@@ -252,7 +252,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     if (!pripojen) {
       pis(el, 'stav', 'Nepřipojeno');
-      pis(el, 'vyzva', 'Přihlas se, ' + osloveni(D.jmenoCloveka(id)));
+      pis(el, 'pozdrav', 'Přihlas se, ' + osloveni(D.jmenoCloveka(id)));
       return;
     }
 

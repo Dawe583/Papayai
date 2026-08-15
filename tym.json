@@ -7,7 +7,7 @@
     {
       "repo": "Dawe583/dsakapp",
       "stav": "bezStatistiky",
-      "commitu": 140,
+      "commitu": 146,
       "pridano": 0,
       "ubrano": 0,
       "pr": 0,
@@ -21,6 +21,69 @@
     }
   ],
   "lide": [
+    {
+      "gh": "Dawe583",
+      "commitu": 59,
+      "dnuPrace": 3,
+      "pridano": 0,
+      "ubrano": 0,
+      "souboru": 49,
+      "pr": 0,
+      "prSloucenych": 1,
+      "prZavrenych": 0,
+      "revizi": 0,
+      "issues": 0,
+      "issuesZavrenych": 0,
+      "vetev": "claude/graphify-install-setup-vjir16",
+      "repo": "Dawe583/dsakapp",
+      "kdy": "2026-08-15",
+      "tydny": [
+        {
+          "od": "2026-07-12",
+          "commitu": 0,
+          "dnu": 0,
+          "pridano": 0,
+          "ubrano": 0
+        },
+        {
+          "od": "2026-07-19",
+          "commitu": 0,
+          "dnu": 0,
+          "pridano": 0,
+          "ubrano": 0
+        },
+        {
+          "od": "2026-07-26",
+          "commitu": 0,
+          "dnu": 0,
+          "pridano": 0,
+          "ubrano": 0
+        },
+        {
+          "od": "2026-08-02",
+          "commitu": 0,
+          "dnu": 0,
+          "pridano": 0,
+          "ubrano": 0
+        },
+        {
+          "od": "2026-08-09",
+          "commitu": 59,
+          "dnu": 3,
+          "pridano": 0,
+          "ubrano": 0
+        }
+      ],
+      "repa": [
+        {
+          "repo": "Dawe583/dsakapp",
+          "commitu": 59,
+          "pridano": 0,
+          "ubrano": 0,
+          "kdy": "2026-08-15"
+        }
+      ]
+    },
     {
       "gh": "claude",
       "commitu": 57,
@@ -81,69 +144,6 @@
           "pridano": 0,
           "ubrano": 0,
           "kdy": "2026-08-13"
-        }
-      ]
-    },
-    {
-      "gh": "Dawe583",
-      "commitu": 53,
-      "dnuPrace": 3,
-      "pridano": 0,
-      "ubrano": 0,
-      "souboru": 49,
-      "pr": 0,
-      "prSloucenych": 1,
-      "prZavrenych": 0,
-      "revizi": 0,
-      "issues": 0,
-      "issuesZavrenych": 0,
-      "vetev": "main",
-      "repo": "Dawe583/dsakapp",
-      "kdy": "2026-08-15",
-      "tydny": [
-        {
-          "od": "2026-07-12",
-          "commitu": 0,
-          "dnu": 0,
-          "pridano": 0,
-          "ubrano": 0
-        },
-        {
-          "od": "2026-07-19",
-          "commitu": 0,
-          "dnu": 0,
-          "pridano": 0,
-          "ubrano": 0
-        },
-        {
-          "od": "2026-07-26",
-          "commitu": 0,
-          "dnu": 0,
-          "pridano": 0,
-          "ubrano": 0
-        },
-        {
-          "od": "2026-08-02",
-          "commitu": 0,
-          "dnu": 0,
-          "pridano": 0,
-          "ubrano": 0
-        },
-        {
-          "od": "2026-08-09",
-          "commitu": 53,
-          "dnu": 3,
-          "pridano": 0,
-          "ubrano": 0
-        }
-      ],
-      "repa": [
-        {
-          "repo": "Dawe583/dsakapp",
-          "commitu": 53,
-          "pridano": 0,
-          "ubrano": 0,
-          "kdy": "2026-08-15"
         }
       ]
     },
@@ -242,7 +242,7 @@
     },
     {
       "od": "2026-08-09",
-      "commitu": 113,
+      "commitu": 119,
       "pridano": 0,
       "ubrano": 0,
       "lidi": 3

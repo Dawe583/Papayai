@@ -39,11 +39,27 @@
 name: Tým
 
 on:
-  # Každou hodinu, ne každou minutu. Rozdělovník odpovídá na otázku, na
-  # čem se dělá, a ta se za hodinu nezmění. Ne v celou: v tu se u GitHubu
-  # tlačí fronta a běh se stejně odloží.
-  schedule:
-    - cron: '23 * * * *'
+  # HODINOVÝ ROZVRH JE VYPNUTÝ OD 16. SRPNA. Zadal to David: "odteď už
+  # nedělej žádné commity, nic co se potom zobrazuje na Vercelu jako
+  # tym: činnost a datum".
+  #
+  # Důvod je změřený, ne dojmový: sběr tvořil 69 ze 100 posledních
+  # commitů, za poslední čtyři dny 17, 14, 17 a 21 commitů denně.
+  # Obsah přitom jen blikal, protože GitHub na statistiku občas odpoví
+  # 202 a do souboru se uloží nuly místo posledních známých čísel.
+  # Pojistka proti prázdným commitům v tym/zapis.js je tím obejitá.
+  #
+  # CO TO STOJÍ: rozdělovník a společná část Reportu zůstanou stát na
+  # posledním snímku, dokud se sběr nepřepíše na zápis do Supabase.
+  # To je okruh 1 přestavby, viz docs/16-backlog.md. Do té doby se dá
+  # sběr spustit ručně přes workflow_dispatch, ale commit z něj pořád
+  # bude, takže to není náhrada, jen nouzový ventil.
+  #
+  # Kdo tenhle rozvrh vrátí, ať nejdřív vyřeší ten hluk i to blikání.
+  #
+  # schedule:
+  #   - cron: '23 * * * *'
+  #
   # Spouštění po push je pryč, a je to rozhodnutí, ne přehlédnutí.
   # Za jediný den z něj přibylo přes deset commitů "Tým: činnost"
   # a historie repozitáře se tím stala nečitelnou. Otázka, na čem se

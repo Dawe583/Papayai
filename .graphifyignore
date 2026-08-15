@@ -1,0 +1,22 @@
+# Co se do znalostního grafu nezanáší.
+#
+# Syntaxe je gitignore. Graphify k tomu sám čte i .gitignore, takže tady
+# stojí jenom to, co v repozitáři zůstat má, ale v grafu nemá co dělat.
+
+# Vlastní nářadí. Skill graphify je návod, jak graf stavět, ne obsah
+# projektu. Bez tohohle si graphify nasaje vlastní dokumentaci a začne
+# tvrdit, že tenhle repozitář je o znalostních grafech.
+.claude/
+
+# Výstupy grafu. Snímky a zálohy z `graphify update`, i graf sám.
+graphify-out/
+
+# Sestavené soubory. Obojí staví preview/build.py z preview/, jehož
+# zdroje v grafu jsou. Mají spolu 1,8 MB a nesou jenom to, co je jinde:
+# přečíst je znamená zaplatit statisíce tokenů za data, která tam už
+# jednou jsou.
+/index.html
+/nahled/index.html
+
+# Licence přibaleného písma. Právní text, ne projekt.
+preview/pismo/OFL.txt
