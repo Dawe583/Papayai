@@ -1,3 +1,12 @@
 # Překlad Pythonu, není to zdroj.
 __pycache__/
 *.pyc
+
+# Znalostní graf. Do repozitáře jde graph.json, GRAPH_REPORT.md a
+# manifest.json, protože z nich se ptá a přírůstkově aktualizuje. Zbytek
+# je buď stroji vlastní, nebo se dopočítá jedním příkazem:
+# graph.html z graph.json přes `graphify export html`.
+graphify-out/graph.html
+graphify-out/cache/
+graphify-out/.graphify_*
+graphify-out/memory/
