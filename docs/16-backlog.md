@@ -1,5 +1,41 @@
 # Backlog: co zbývá udělat
 
+## STOP, běží velká přestavba. Platí od 16. srpna 0:05
+
+**Když čteš tohle jako smyčka: nesahej na appku a skonči.** Nezakládej
+práci na položkách níž, necommituj do `preview/`, `docs/` ani do
+sestavených souborů. Napiš do shrnutí jednou větou, že jsi stál kvůli
+přestavbě, a nic dalšího nedělej.
+
+Důvod: David zadal 16. srpna v noci přestavbu, která sahá skoro na
+všechno naráz, a rozdělaná práce dvou smyček by se s ní přepisovala.
+Zadání je doslova tohle:
+
+- pryč všechna vymyšlená data, žádné faktury zatím nemají
+- pryč všichni klienti kromě jednoho, Sebastian Fencl
+- pryč evidence hodin a fakturace podle hodin, celá
+- z 32 obrazovek udělat nejvýš 15, aby to dávalo smysl
+- kompletní přihlašování, aby se přihlásil každý z týmu
+- data ukládat do Supabase, ne do repozitáře, protože hodinový sběr
+  zaplavuje historii commity a brání nasazení na Vercel
+
+Rozhodnutí, která David potvrdil 16. srpna:
+1. Supabase je zdroj pravdy, IndexedDB zůstává jako místní kopie,
+   takže appka jede dál i bez signálu.
+2. Fakturace jako funkce zůstává, jen se odřízne od hodin a vyprázdní
+   se vymyšlená data.
+3. Obě smyčky spí, dokud přestavba neskončí.
+
+Smyčka na druhém účtu (`trig_01NSkGZbKmiPZn5aaSS9f6GU`) je uspaná od
+16. srpna 0:00. Smyčku na prvním účtu
+(`trig_018zC64icggbQ3bKMerbGBE6`) uspává David ručně, na její účet
+nedosáhnu, a proto tahle stopka stojí tady v souboru: kdyby přece
+vyjela, přečte si ji dřív, než něco udělá.
+
+**Tenhle oddíl smí smazat jedině ten, kdo přestavbu dokončí.**
+
+## Původní zadání, po přestavbě se k němu vrátí
+
 Zadání od Davida z 12. srpna, rozepsané na kusy, které se dají vzít
 jeden po druhém, a průběžně doplňované o novější zadání.
 
