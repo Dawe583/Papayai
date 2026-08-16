@@ -35,7 +35,7 @@ window.Etalon = window.Etalon || {};
   // zaniklo a uložená nula by už nešla opravit.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
-  var VERZE = 6;
+  var VERZE = 7;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -240,7 +240,11 @@ window.Etalon = window.Etalon || {};
         { id: 'c3', nazev: 'Automatizace a agenti', cena: 48000, jednotka: 'od' },
         { id: 'c4', nazev: 'Reklamy, správa', cena: 9000, jednotka: 'měsíc' },
         { id: 'c5', nazev: 'Školení', cena: 18000, jednotka: 'den' },
-        { id: 'c6', nazev: 'Technický audit', cena: 18000, jednotka: 'od' }
+        { id: 'c6', nazev: 'Technický audit', cena: 18000, jednotka: 'od' },
+        // Tvorba aplikací, zadal David 16. srpna. Jednotka "od" jako
+        // u webu a automatizace: appka se nedá nacenit dřív, než se ví,
+        // co má umět, takže je to spodní hranice, ne cena.
+        { id: 'c7', nazev: 'Tvorba aplikací', cena: 96000, jednotka: 'od' }
       ],
       // Náklady prázdné. Vypadají jako konfigurace, ale jsou to zápisy:
       // částky se mění, každý má jiné a jejich součet jde rovnou do
@@ -627,6 +631,27 @@ window.Etalon = window.Etalon || {};
       if (!x.github || typeof x.github !== 'object' || Array.isArray(x.github)) {
         x.github = null;
       }
+      return x;
+    },
+
+    // 7: Tvorba aplikací do ceníku. Zadal David 16. srpna: chce umět
+    // fakturovat a zakládat zakázky na tvorbu aplikací.
+    //
+    // Proč to musí být migrace a ne jen řádek v osivu: osivo se nasadí
+    // JEDINĚ do prázdného úložiště (viz db = migruj(zLocalStorage()) ||
+    // osivo()). Kdo appku už používá, ten nové osivo nikdy neuvidí,
+    // protože se nezavolá. Přesně tímhle mechanismem si David dodneška
+    // nese vymyšlená data z doby před 13. srpnem.
+    //
+    // Přidává se jen tehdy, když položka s tím jménem ještě není, a
+    // nesahá se na ceny, které si člověk přepsal. Migrace netvrdí nic,
+    // co v datech nebylo.
+    7: function (x) {
+      if (!Array.isArray(x.cenik)) x.cenik = cenikOd();
+      var uz = x.cenik.some(function (p) {
+        return p && (p.id === 'c7' || p.nazev === 'Tvorba aplikací');
+      });
+      if (!uz) x.cenik.push({ id: 'c7', nazev: 'Tvorba aplikací', cena: 96000, jednotka: 'od' });
       return x;
     }
   };

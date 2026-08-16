@@ -8885,7 +8885,7 @@ window.Etalon = window.Etalon || {};
   // zaniklo a uložená nula by už nešla opravit.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
-  var VERZE = 6;
+  var VERZE = 7;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -9090,7 +9090,11 @@ window.Etalon = window.Etalon || {};
         { id: 'c3', nazev: 'Automatizace a agenti', cena: 48000, jednotka: 'od' },
         { id: 'c4', nazev: 'Reklamy, správa', cena: 9000, jednotka: 'měsíc' },
         { id: 'c5', nazev: 'Školení', cena: 18000, jednotka: 'den' },
-        { id: 'c6', nazev: 'Technický audit', cena: 18000, jednotka: 'od' }
+        { id: 'c6', nazev: 'Technický audit', cena: 18000, jednotka: 'od' },
+        // Tvorba aplikací, zadal David 16. srpna. Jednotka "od" jako
+        // u webu a automatizace: appka se nedá nacenit dřív, než se ví,
+        // co má umět, takže je to spodní hranice, ne cena.
+        { id: 'c7', nazev: 'Tvorba aplikací', cena: 96000, jednotka: 'od' }
       ],
       // Náklady prázdné. Vypadají jako konfigurace, ale jsou to zápisy:
       // částky se mění, každý má jiné a jejich součet jde rovnou do
@@ -9477,6 +9481,27 @@ window.Etalon = window.Etalon || {};
       if (!x.github || typeof x.github !== 'object' || Array.isArray(x.github)) {
         x.github = null;
       }
+      return x;
+    },
+
+    // 7: Tvorba aplikací do ceníku. Zadal David 16. srpna: chce umět
+    // fakturovat a zakládat zakázky na tvorbu aplikací.
+    //
+    // Proč to musí být migrace a ne jen řádek v osivu: osivo se nasadí
+    // JEDINĚ do prázdného úložiště (viz db = migruj(zLocalStorage()) ||
+    // osivo()). Kdo appku už používá, ten nové osivo nikdy neuvidí,
+    // protože se nezavolá. Přesně tímhle mechanismem si David dodneška
+    // nese vymyšlená data z doby před 13. srpnem.
+    //
+    // Přidává se jen tehdy, když položka s tím jménem ještě není, a
+    // nesahá se na ceny, které si člověk přepsal. Migrace netvrdí nic,
+    // co v datech nebylo.
+    7: function (x) {
+      if (!Array.isArray(x.cenik)) x.cenik = cenikOd();
+      var uz = x.cenik.some(function (p) {
+        return p && (p.id === 'c7' || p.nazev === 'Tvorba aplikací');
+      });
+      if (!uz) x.cenik.push({ id: 'c7', nazev: 'Tvorba aplikací', cena: 96000, jednotka: 'od' });
       return x;
     }
   };
@@ -16258,14 +16283,56 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!z) return;
     var id = z.id;
     var popis = z.cislo;
+    var smazanoPlateb = 0;
+    var odvazanoPlateb = 0;
     D.zmen(function (d) {
       d.zakazky = d.zakazky.filter(function (x) { return x.id !== id; });
       // Záznamy času se nemažou, jen se odvážou. Odpracovaná hodina se
       // stala, i když zakázka zmizela, a musí zůstat ve výkazu.
       d.zaznamy.forEach(function (c) { if (c.zakazka === id) c.zakazka = null; });
+
+      // Platby se do téhle chvíle nechávaly ležet úplně, a byla to vada.
+      // penize() prochází db.platby bez ptaní, jestli zakázka ještě
+      // existuje, takže po smazané zakázce zůstaly faktury, které dál
+      // plnily Panel. Poznalo se to na Davidově přístroji: hodiny 0,0
+      // a K faktuře 0, protože zakázky i záznamy byly pryč, ale
+      // Tento měsíc a Po lhůtě dál svítily z osiřelých plateb.
+      //
+      // Dělí se to podle toho, jestli se ta věc stala, stejnou zásadou
+      // jako u hodin výš:
+      //   ZAPLACENÁ faktura je fakt. Peníze přišly, i když zakázka
+      //   zmizela, takže zůstává a jen se odváže.
+      //   NEZAPLACENÁ je závazek, který se váže na práci. Když práce
+      //   zmizí, zmizí i on, jinak by v Po lhůtě strašila pohledávka
+      //   za něco, co v přístroji není, a nešla by odstranit: appka
+      //   fakturu smazat neumí.
+      d.platby = (d.platby || []).filter(function (p) {
+        if (!p || p.zakazka !== id) return true;
+        if (p.zaplaceno) { p.zakazka = null; odvazanoPlateb++; return true; }
+        smazanoPlateb++;
+        return false;
+      });
+
+      // Nabídky, sliby a zápisy se jen odvazují. Nabídka je historie
+      // obchodu, slib se dal člověku a zápis je surová myšlenka.
+      ['nabidky', 'sliby', 'zapisy'].forEach(function (druh) {
+        if (!Array.isArray(d[druh])) return;
+        d[druh].forEach(function (x) { if (x && x.zakazka === id) x.zakazka = null; });
+      });
     });
     Z.cvak('mechanika');
-    A().rekni('Zakázka ' + popis + ' smazána');
+    // Co se stalo s penězi, se říká nahlas. Tiché smazání faktury je
+    // přesně ta věc, kterou člověk objeví až za měsíc na Cash.
+    var veta = 'Zakázka ' + popis + ' smazána';
+    if (smazanoPlateb) {
+      veta += ', s ní ' + smazanoPlateb + ' ' +
+        (smazanoPlateb === 1 ? 'nezaplacená faktura' :
+         smazanoPlateb < 5 ? 'nezaplacené faktury' : 'nezaplacených faktur');
+    }
+    if (odvazanoPlateb) {
+      veta += ', zaplacené zůstávají v Cash';
+    }
+    A().rekni(veta);
     A().zpet();
   }
 

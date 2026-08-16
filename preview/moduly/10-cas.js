@@ -835,14 +835,56 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!z) return;
     var id = z.id;
     var popis = z.cislo;
+    var smazanoPlateb = 0;
+    var odvazanoPlateb = 0;
     D.zmen(function (d) {
       d.zakazky = d.zakazky.filter(function (x) { return x.id !== id; });
       // Záznamy času se nemažou, jen se odvážou. Odpracovaná hodina se
       // stala, i když zakázka zmizela, a musí zůstat ve výkazu.
       d.zaznamy.forEach(function (c) { if (c.zakazka === id) c.zakazka = null; });
+
+      // Platby se do téhle chvíle nechávaly ležet úplně, a byla to vada.
+      // penize() prochází db.platby bez ptaní, jestli zakázka ještě
+      // existuje, takže po smazané zakázce zůstaly faktury, které dál
+      // plnily Panel. Poznalo se to na Davidově přístroji: hodiny 0,0
+      // a K faktuře 0, protože zakázky i záznamy byly pryč, ale
+      // Tento měsíc a Po lhůtě dál svítily z osiřelých plateb.
+      //
+      // Dělí se to podle toho, jestli se ta věc stala, stejnou zásadou
+      // jako u hodin výš:
+      //   ZAPLACENÁ faktura je fakt. Peníze přišly, i když zakázka
+      //   zmizela, takže zůstává a jen se odváže.
+      //   NEZAPLACENÁ je závazek, který se váže na práci. Když práce
+      //   zmizí, zmizí i on, jinak by v Po lhůtě strašila pohledávka
+      //   za něco, co v přístroji není, a nešla by odstranit: appka
+      //   fakturu smazat neumí.
+      d.platby = (d.platby || []).filter(function (p) {
+        if (!p || p.zakazka !== id) return true;
+        if (p.zaplaceno) { p.zakazka = null; odvazanoPlateb++; return true; }
+        smazanoPlateb++;
+        return false;
+      });
+
+      // Nabídky, sliby a zápisy se jen odvazují. Nabídka je historie
+      // obchodu, slib se dal člověku a zápis je surová myšlenka.
+      ['nabidky', 'sliby', 'zapisy'].forEach(function (druh) {
+        if (!Array.isArray(d[druh])) return;
+        d[druh].forEach(function (x) { if (x && x.zakazka === id) x.zakazka = null; });
+      });
     });
     Z.cvak('mechanika');
-    A().rekni('Zakázka ' + popis + ' smazána');
+    // Co se stalo s penězi, se říká nahlas. Tiché smazání faktury je
+    // přesně ta věc, kterou člověk objeví až za měsíc na Cash.
+    var veta = 'Zakázka ' + popis + ' smazána';
+    if (smazanoPlateb) {
+      veta += ', s ní ' + smazanoPlateb + ' ' +
+        (smazanoPlateb === 1 ? 'nezaplacená faktura' :
+         smazanoPlateb < 5 ? 'nezaplacené faktury' : 'nezaplacených faktur');
+    }
+    if (odvazanoPlateb) {
+      veta += ', zaplacené zůstávají v Cash';
+    }
+    A().rekni(veta);
     A().zpet();
   }
 
