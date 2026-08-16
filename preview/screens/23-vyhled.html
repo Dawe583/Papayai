@@ -77,7 +77,11 @@
      popisek 12 minus jeho odsazení 8, tedy 48, a stejné číslo má modul
      v konstantě VYSKA. Když se změní jedno, musí se druhé taky. */
   .s-vyhled .graf { position: relative; }
-  .s-vyhled .bars { height: 68px; gap: 4px; }
+  /* Výšku pásu i polohu základny drží komponenta .bars z etalon.css.
+     Popisek leží uvnitř pásu, proto základna sedí 20 bodů nade dnem,
+     ne na dně. Modul už žádnou z těch dvou hodnot nezná: píše
+     procenta, takže se rovnice mezi CSS a JS zrušila. */
+  .s-vyhled .bars { --pas: 68px; --zaklad: 20px; gap: 4px; }
   /* Mezera mezi díly by z jedné hodnoty udělala dvě, tak je nula.
      Odsazený je jen popisek pod sloupcem. */
   .s-vyhled .bars .bar { gap: 0; }
@@ -108,17 +112,9 @@
   }
   .s-vyhled .bars .bar.dira span { color: var(--ink); }
 
-  /* Základna je rytá čára, linka odtoku je tuš. Jedna je papír, druhá mez,
-     tak nemůžou vypadat stejně. Linka jde přes sloupce, ne pod nimi. */
-  .s-vyhled .graf .zaklad {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 20px;
-    height: 0;
-    border-bottom: 1px solid var(--rule-d);
-    box-shadow: 0 1px 0 var(--rule-l);
-  }
+  /* Základnu kreslí komponenta .bars. Zůstává tu jen linka odtoku,
+     ta je vlastní: základna je papír, linka je mez, a musí jít přes
+     sloupce, ne pod nimi. */
   .s-vyhled .graf .linka {
     position: absolute;
     left: 0;
@@ -265,7 +261,6 @@
             <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:3px"></i><span>VII</span>
           </div>
         </div>
-        <i class="zaklad"></i>
         <i class="linka" data-p="linka" style="bottom:40px"><b>Odtok</b></i>
       </div>
 

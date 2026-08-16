@@ -1577,13 +1577,107 @@ textarea.psaci { resize: none; line-height: 1.55; }
 }
 .datum .kalendar::-webkit-calendar-picker-indicator { display: none; }
 
-/* Sloupečkový graf z rytých čar, bez pozadí */
-.bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 7px; height: 84px; }
-.bars .bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; height: 100%; }
-.bars .bar i { width: 100%; border-radius: 3px 3px 0 0; background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
-  box-shadow: -2px -2px 5px var(--hi), 2px 3px 7px var(--sh), inset 0 0 0 1px var(--ink-3); }
-.bars .bar.hi i { background: var(--ink); box-shadow: none; }
-.bars .bar span { font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+/* ============================================================
+   GRAF
+   Krok 1 z přestavby grafů. Do téhle chvíle si graf vymyslela každá
+   z pěti obrazovek po svém, protože v katalogu komponent žádný nebyl.
+
+   SLOUPEC PŘESTAL BÝT VYSTOUPLÝ PŘEDMĚT, a je to oprava, ne vkus.
+   Dřív měl linear-gradient a vnější stín, tedy hmotu. Tři důsledky:
+   rozpočet vystouplých ploch platil za dvanáct sloupců naráz, doktrína
+   přitom povoluje na desce jeden vystouplý předmět; v plochém režimu
+   sloupci zůstal netextový kontrast 1,71:1 proti požadovaným 3:1
+   (změřeno na pixelech, zkouška v projdi.js to hlásila); a docs
+   03-design.md:393 už jednou nařídil sloupci rytý obrys, protože proti
+   panelu měřil 1,02:1.
+
+   Plná tuš měří proti panelu kolem 17:1 a žádnou berličku nepotřebuje.
+   Dvě úrovně nesou dva tokeny, ne dva materiály: běžný sloupec --ink-2,
+   zdůrazněný (dnešek, tenhle měsíc, poslední týden) --ink.
+
+   VÝŠKA SE PÍŠE V PROCENTECH, ne v bodech. Výšku pásu drží jedině tenhle
+   soubor přes --pas. Dřív ji modul znal z komentáře a když se rozešly,
+   flex to tiše dorovnal: změřeno, modul zapsal 50 bodů do pásu 48.
+
+   STOPA je značka prázdné pozice. Měsíc bez hodnoty dřív nekreslil nic,
+   takže nad prázdnou appkou zmizelo 11 z 12 sloupců a zbyly popisky,
+   které nad sebou neměly nic. Stopa říká tady ten měsíc je a je prázdný.
+   Není to malá hodnota, je to rytina na základně, a je zřetelně nižší
+   než nejmenší skutečný díl, aby se prázdno nedalo splést s částkou.
+   ============================================================ */
+.bars {
+  --pas: 84px;
+  /* Kde leží základna, měřeno ode dna komponenty. Runway má popisek
+     uvnitř pásu, takže tam základna sedí nad ním, ne na dně. */
+  --zaklad: 0px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 7px;
+  height: var(--pas);
+}
+
+/* Základna. Papír, ne tuš: je to hrana stupnice, ne hodnota. Kreslí ji
+   komponenta, aby si ji nemusela opisovat každá obrazovka zvlášť. */
+.bars::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: var(--zaklad);
+  border-bottom: 1px solid var(--rule-d);
+  box-shadow: 0 1px 0 var(--rule-l);
+  pointer-events: none;
+}
+
+.bars .bar {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+}
+
+/* Stopa prázdné pozice. Leží na základně a kreslí se jen tehdy, když
+   sloupec nemá ani jeden díl, tedy když je měsíc opravdu prázdný. */
+.bars .bar.pusto::before {
+  content: "";
+  position: absolute;
+  left: 18%; right: 18%;
+  bottom: var(--zaklad);
+  height: 2px;
+  background: var(--rule-d);
+  border-radius: 1px;
+}
+
+.bars .bar i {
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+  background: var(--ink-2);
+}
+.bars .bar.hi i { background: var(--ink); }
+
+/* Useknutá hlava. Hodnota nad stropem stupnice se neškáluje dolů, protože
+   jinak by jedna velká zakázka srazila zbytek grafu na nerozeznatelné
+   dvoubodové dlaždice (změřeno: 900 000 proti 60 000 udělalo sloupce
+   3, 2 a 2 body). Místo toho se usekne a přizná se to zoubkem. */
+.bars .bar.pretekla i:last-of-type {
+  border-radius: 0;
+  clip-path: polygon(0 0, 8% 4px, 16% 0, 24% 4px, 32% 0, 40% 4px, 48% 0,
+    56% 4px, 64% 0, 72% 4px, 80% 0, 88% 4px, 96% 0, 100% 3px, 100% 100%, 0 100%);
+}
+
+.bars .bar span {
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  /* Rytina. Popisky grafu ji jako jediné mikropopisky v appce neměly,
+     takže ležely na desce místo v ní (proti .lbl výš v tomhle souboru). */
+  text-shadow: var(--engrave);
+}
 
 /* ============================================================
    NÁBĚH PŘÍSTROJE
@@ -2427,11 +2521,15 @@ body.plochy::after { display: none; }
 .plochy .knob,
 .plochy .lever::after,
 .plochy .lever.skinPrepinac .kotouc,
-.plochy .volic .jezdec,
-.plochy .bars .bar i {
+.plochy .volic .jezdec {
   background-image: none;
   background-color: var(--surf-a);
 }
+/* Sloupec grafu tu dřív byl taky a byla to závada. Naplocho se přebarvil
+   na --surf-a, tedy na světlou plochu proti světlému panelu, a zůstal mu
+   netextový kontrast 1,71:1 ve dne a 1,74:1 v noci proti požadovaným
+   3:1. Zkouška plochého režimu v projdi.js to hlásila. Sloupec je nově
+   plná tuš, žádný přechod nemá, takže tady nemá co vypínat. */
 /* Zapuštěné plochy zůstávají tmavší i naplocho, jinak by knoflík páčky
    splynul s dráhou a čelo medailonu s jeho tělem. Patří sem i drážky
    voliče a data a měsíc na kotouči páčky skinu: všechny tři nesly
@@ -2477,7 +2575,8 @@ body.plochy::after { display: none; }
 }
 .plochy .pill.solid { background-color: var(--ink); }
 .plochy .pill.ghost { background-color: transparent; }
-.plochy .bars .bar.hi i { background-color: var(--ink); }
+/* Zdůrazněný sloupec už je plná tuš i za normálu, tak tu není co
+   dorovnávat. */
 
 /* Sklo je taky přechod. Naplocho zůstane jen ciferník, stejně jako při
    snížené průhlednosti. */
@@ -2538,11 +2637,14 @@ body.plochy::after { display: none; }
 .plochy .screen .drawer .rukojet,
 .plochy .screen .krytka .spinac,
 .plochy .screen .krytka .viko,
-.plochy .dock .well-round,
-.plochy .bars .bar i {
+.plochy .dock .well-round {
   outline: 1px solid var(--ink-3);
   outline-offset: -1px;
 }
+/* Sloupec grafu tu byl kvůli tomu, že naplocho splynul s panelem a
+   potřeboval obrys jako berličku. Plná tuš měří proti panelu kolem 17:1,
+   takže obrys nepotřebuje ani naplocho. Ověřeno zkouškou plochého režimu
+   v projdi.js, která kontrast měří na vykreslených pixelech. */
 
 /* Vzorek JÁ v legendě grafu na Reportu je jen vnitřní prstenec
    v box-shadow: bez náhrady by legenda naplocho ukazovala dva pojmy
@@ -3764,7 +3866,11 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
      popisek 12 minus jeho odsazení 8, tedy 48, a stejné číslo má modul
      v konstantě VYSKA. Když se změní jedno, musí se druhé taky. */
   .s-vyhled .graf { position: relative; }
-  .s-vyhled .bars { height: 68px; gap: 4px; }
+  /* Výšku pásu i polohu základny drží komponenta .bars z etalon.css.
+     Popisek leží uvnitř pásu, proto základna sedí 20 bodů nade dnem,
+     ne na dně. Modul už žádnou z těch dvou hodnot nezná: píše
+     procenta, takže se rovnice mezi CSS a JS zrušila. */
+  .s-vyhled .bars { --pas: 68px; --zaklad: 20px; gap: 4px; }
   /* Mezera mezi díly by z jedné hodnoty udělala dvě, tak je nula.
      Odsazený je jen popisek pod sloupcem. */
   .s-vyhled .bars .bar { gap: 0; }
@@ -3795,17 +3901,9 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   }
   .s-vyhled .bars .bar.dira span { color: var(--ink); }
 
-  /* Základna je rytá čára, linka odtoku je tuš. Jedna je papír, druhá mez,
-     tak nemůžou vypadat stejně. Linka jde přes sloupce, ne pod nimi. */
-  .s-vyhled .graf .zaklad {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 20px;
-    height: 0;
-    border-bottom: 1px solid var(--rule-d);
-    box-shadow: 0 1px 0 var(--rule-l);
-  }
+  /* Základnu kreslí komponenta .bars. Zůstává tu jen linka odtoku,
+     ta je vlastní: základna je papír, linka je mez, a musí jít přes
+     sloupce, ne pod nimi. */
   .s-vyhled .graf .linka {
     position: absolute;
     left: 0;
@@ -6443,7 +6541,6 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
             <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:3px"></i><span>VII</span>
           </div>
         </div>
-        <i class="zaklad"></i>
         <i class="linka" data-p="linka" style="bottom:40px"><b>Odtok</b></i>
       </div>
 
@@ -15177,6 +15274,154 @@ window.Etalon = window.Etalon || {};
 })();
 
 /* ============================================================
+   QuantX, sdílené nářadí grafů.
+
+   Krok 2 z plánu přestavby grafů. Do téhle chvíle si měřítko počítala
+   každá z pěti obrazovek sama a pokaždé jinak, a každá si k tomu držela
+   vlastní konstantu výšky, která musela ručně sedět s <style> ve svém
+   fragmentu. Byly to čtyři rovnice mezi CSS a JS (60-vyhled.js VYSKA 48,
+   20-penize.js 380, 75-report.js VYSKA_OKNA 28, 72-github.js 85) a jedna
+   z nich už byla rozejitá.
+
+   TŘI VADY, KTERÉ TOHLE OPRAVUJE. Všechny tři jsou změřené, ne tušené.
+
+   1. NULA SE NEKRESLILA VŮBEC. Sloupec s nulovou částkou dostal výšku 0,
+      takže po něm nezbylo nic. Nad prázdnou appkou zmizelo 11 z 12
+      sloupců, nad běžnými daty freelancera 6 z 12, protože pipeline je
+      napravo vždycky prázdná. Výsledek byl graf o třech dlaždicích vlevo
+      a dvou stech bodech prázdna vpravo, pod kterým visely popisky, co
+      nad sebou neměly nic. Tohle je to divné prázdné místo, na které si
+      David stěžoval, a nebyla to smůla na data.
+
+      Oprava není kreslit nulu jako čáru nahoře. Nula není malá hodnota,
+      nula je nic a lhát by se nemělo. Kreslí se STOPA: krátká rytina na
+      základně, která říká tady ten měsíc je a je prázdný. Dvanáct pozic
+      se pak čte jako stupnice, ne jako tři osamocené sloupce.
+
+   2. JEDNA VELKÁ HODNOTA SRAZILA CELÝ GRAF. Měřítko šlo po maximum, takže
+      zakázka za 900 000 proti měsícům za 60, 40 a 30 tisíc udělala sloupce
+      vysoké 3, 2 a 2 body: šedesát tisíc a třicet tisíc vypadaly stejně.
+      Strop se proto bere z 95. percentilu a hlava, která přes něj přeteče,
+      se usekne a označí. Useknutá hlava je poctivější než graf, ve kterém
+      se nedají rozeznat čísla, která se rozeznat mají.
+
+   3. VÝŠKA SE PSALA V BODECH. Modul zapisoval px do plochy, jejíž výšku
+      znal jen z komentáře. Když se rozešly, CSS to tiše dorovnalo flexem
+      a slíbené minimum přestalo platit: změřeno, modul zapsal 50 bodů do
+      pásu vysokého 48. Píšou se proto procenta a výšku pásu drží jedině
+      CSS, přes --pas.
+
+   Co tenhle soubor NEDĚLÁ: nekreslí. Kreslení zůstává v modulech
+   obrazovek, protože každá má jiný tvar dat. Tady je jen počítání, které
+   bylo pětkrát opsané.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+
+(function () {
+  'use strict';
+
+  // Nejmenší viditelná výška dílu v procentech pásu. Pod tímhle se
+  // sloupec čte jako smítko, ne jako hodnota. Při pásu 96 bodů jsou to
+  // necelé dva body, což je nejtenčí věc, kterou rytina unese.
+  var MIN_DIL = 1.8;
+
+  // Kolik procent pásu si bere stopa prázdného měsíce. Není to hodnota,
+  // je to značka pozice, tak musí být zřetelně menší než nejmenší
+  // skutečný díl, jinak by se prázdno četlo jako malá částka.
+  var STOPA = 0.9;
+
+  // Hezké kroky stupnice. Graf, jehož strop je 137 480, se nedá přečíst.
+  // Strop se proto zvedne na nejbližší hezké číslo, aby se dal odhadnout
+  // i bez popisku osy.
+  var KROKY = [1, 2, 2.5, 5, 10];
+
+  /** Percentil z pole čísel. Bere jen kladné hodnoty: nuly by percentil
+      stáhly dolů a strop by pak usekával i běžné měsíce. */
+  function percentil(hodnoty, p) {
+    var kladne = hodnoty.filter(function (x) {
+      return typeof x === 'number' && isFinite(x) && x > 0;
+    }).sort(function (a, b) { return a - b; });
+    if (!kladne.length) return 0;
+    var i = (kladne.length - 1) * p;
+    var dolni = Math.floor(i);
+    var horni = Math.ceil(i);
+    if (dolni === horni) return kladne[dolni];
+    return kladne[dolni] + (kladne[horni] - kladne[dolni]) * (i - dolni);
+  }
+
+  /** Zaokrouhlení nahoru na hezký krok. 137 480 dá 150 000, 4 200 dá
+      5 000. Bez tohohle by strop byl pokaždé jiné ošklivé číslo a osa by
+      se nedala odhadnout. */
+  function hezky(x) {
+    if (!(x > 0)) return 0;
+    var rad = Math.pow(10, Math.floor(Math.log(x) / Math.LN10));
+    var podil = x / rad;
+    for (var i = 0; i < KROKY.length; i++) {
+      if (podil <= KROKY[i] + 1e-9) return KROKY[i] * rad;
+    }
+    return 10 * rad;
+  }
+
+  /**
+   * Strop stupnice pro řadu hodnot.
+   *
+   * @param hodnoty pole čísel, klidně s nulami a s undefined
+   * @param mez     hodnota, která se do grafu MUSÍ vejít, i kdyby byla
+   *                nad percentilem. Runway sem dává odtok: kdyby linka
+   *                odtoku utekla nad plochu, obrazovka by lhala o tom,
+   *                co je hlavní sdělení.
+   *
+   * Vrací { strop, useknuto }, kde useknuto je počet hodnot, které přes
+   * strop přetekly a budou mít useknutou hlavu.
+   */
+  function stupnice(hodnoty, mez) {
+    var pole = Array.isArray(hodnoty) ? hodnoty : [];
+    var horni = percentil(pole, 0.95);
+    var m = (typeof mez === 'number' && isFinite(mez) && mez > 0) ? mez : 0;
+    // Mez se do stropu počítá vždycky, percentil ji nesmí useknout.
+    var strop = hezky(Math.max(horni, m));
+    if (!strop) strop = 1;
+    var useknuto = 0;
+    pole.forEach(function (x) {
+      if (typeof x === 'number' && isFinite(x) && x > strop) useknuto++;
+    });
+    return { strop: strop, useknuto: useknuto };
+  }
+
+  /**
+   * Díl sloupce v procentech pásu.
+   *
+   * Nula vrací nula, a je to schválně: prázdný měsíc kreslí stopu, ne
+   * dílek. Kdyby se nula kreslila jako nejmenší dílek, nedal by se
+   * prázdný měsíc odlišit od měsíce za pár stovek.
+   *
+   * Hodnota nad stropem se ořízne na sto procent. Že přetekla, se pozná
+   * z příznaku useknuto ze stupnice(), ne z výšky.
+   */
+  function pomer(castka, strop) {
+    if (!(castka > 0) || !(strop > 0)) return 0;
+    var p = castka / strop * 100;
+    if (p > 100) return 100;
+    return Math.max(MIN_DIL, p);
+  }
+
+  /** Přeteklo tohle číslo přes strop? Podle toho se sloupci nasadí
+      useknutá hlava, tedy zoubkovaný horní okraj. */
+  function pretekla(castka, strop) {
+    return castka > 0 && strop > 0 && castka > strop;
+  }
+
+  window.Etalon.graf = {
+    stupnice: stupnice,
+    pomer: pomer,
+    pretekla: pretekla,
+    MIN_DIL: MIN_DIL,
+    STOPA: STOPA
+  };
+})();
+
+/* ============================================================
    Etalon, čas. Co z modulu zbylo po škrtu z docs/08-cim-nahradit-cas.md.
 
    Šest obrazovek: Panel, Týden, Jobs, Detail zakázky, Nová zakázka
@@ -21200,9 +21445,11 @@ window.Etalon = window.Etalon || {};
     bezPohybu: function () { return true; }
   };
 
-  // Výška plochy pro sloupce a odsazení základny od dna grafu. Obojí
-  // musí sedět s <style> ve fragmentu 23-vyhled.html: bars 68, popisek
-  // 12, jeho odsazení 8. Když se změní jedno, musí se druhé taky.
+  // Sloupce si výšku počítají v procentech přes Etalon.graf, takže tuhle
+  // rovnici s fragmentem nemají. Zbyla jedině pro LINKU ODTOKU: ta je
+  // absolutně umístěná v .graf, ne uvnitř pásu, takže se musí posadit
+  // v bodech. Když se ve fragmentu změní --pas nebo --zaklad, musí se
+  // změnit i tyhle dvě čísla, a nic jiného v modulu už na nich nevisí.
   var VYSKA = 48;
   var ZAKLAD = 20;
 
@@ -21433,14 +21680,25 @@ window.Etalon = window.Etalon || {};
     // pustí rozjezd na celou řadu.
     if (!host) return;
     var odtok = v.odtok.celkem;
-    // Stupnice jde po nejvyšší hodnotu, kterou má graf ukázat. Odtok je
-    // v ní vždycky, jinak by linka utekla z plochy ven.
-    var nej = v.mesice.reduce(function (a, m) {
-      return Math.max(a, m.prijem);
-    }, odtok) || 1;
+    // Stupnice se počítá sdíleným nářadím z 05-graf.js. Dřív šla po
+    // nejvyšší hodnotu, což znamenalo, že jedna velká zakázka srazila
+    // zbytek grafu na nerozeznatelné dvoubodové dlaždice: změřeno,
+    // 900 000 proti 60 000 udělalo sloupce 3, 2 a 2 body, takže šedesát
+    // tisíc a třicet tisíc vypadaly stejně. Strop teď jde po 95.
+    // percentil zaokrouhlený na hezké číslo a hlava, která přeteče, se
+    // usekne a přizná.
+    //
+    // Odtok je v mezi vždycky, jinak by linka utekla z plochy ven.
+    var G = window.Etalon.graf;
+    var s = G.stupnice(v.mesice.map(function (m) { return m.prijem; }), odtok);
+    var nej = s.strop;
 
+    // Vrací procenta pásu, ne body. Výšku pásu drží jedině CSS přes
+    // --pas, takže se rovnice mezi fragmentem a modulem zrušila. Dřív
+    // se rozešly a flex to tiše dorovnal: modul zapsal 50 bodů do pásu
+    // vysokého 48 a slíbené minimum přestalo platit.
     function dil(castka) {
-      return castka > 0 ? Math.max(2, Math.round(castka / nej * VYSKA)) : 0;
+      return G.pomer(castka, nej);
     }
 
     var stavba = host.childElementCount !== v.mesice.length;
@@ -21451,14 +21709,24 @@ window.Etalon = window.Etalon || {};
       if (!bar) { bar = novySloupec(); host.appendChild(bar); }
 
       var vazene = dil(m.vazene);
-      bar.children[1].style.height = vazene + 'px';
-      bar.children[2].style.height = dil(m.jiste) + 'px';
+      var jiste = dil(m.jiste);
+      bar.children[1].style.height = vazene + '%';
+      bar.children[2].style.height = jiste + '%';
       // Chybějící díl se kreslí jen u prvního sloupce pod linkou. U všech
       // by z grafu byla mříž a první pád by v ní zanikl.
       bar.children[0].style.height =
-        (i === pod ? Math.max(2, Math.round((odtok - m.prijem) / nej * VYSKA)) : 0) + 'px';
+        (i === pod ? dil(odtok - m.prijem) : 0) + '%';
 
       bar.classList.toggle('dira', i === pod);
+      // Prázdný měsíc kreslí stopu, tedy rytinu na základně. Dřív
+      // nekreslil nic, takže nad prázdnou appkou zmizelo 11 z 12 sloupců
+      // a zbyly popisky, které nad sebou neměly nic. Právě tohle bylo to
+      // divné prázdné místo napravo od grafu: pipeline je napravo prázdná
+      // vždycky, není to smůla na data.
+      bar.classList.toggle('pusto', vazene === 0 && jiste === 0 && i !== pod);
+      // Useknutá hlava. Sloupec nad stropem se neškáluje dolů, usekne se
+      // a zoubek to přizná.
+      bar.classList.toggle('pretekla', G.pretekla(m.prijem, nej));
       // Zaoblená hlava patří hornímu dílu. Když vážený díl chybí, dědí ji
       // jistý, jinak by sloupec končil useknutě.
       bar.classList.toggle('plny', vazene === 0);

@@ -1558,13 +1558,107 @@ textarea.psaci { resize: none; line-height: 1.55; }
 }
 .datum .kalendar::-webkit-calendar-picker-indicator { display: none; }
 
-/* Sloupečkový graf z rytých čar, bez pozadí */
-.bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 7px; height: 84px; }
-.bars .bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; height: 100%; }
-.bars .bar i { width: 100%; border-radius: 3px 3px 0 0; background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
-  box-shadow: -2px -2px 5px var(--hi), 2px 3px 7px var(--sh), inset 0 0 0 1px var(--ink-3); }
-.bars .bar.hi i { background: var(--ink); box-shadow: none; }
-.bars .bar span { font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+/* ============================================================
+   GRAF
+   Krok 1 z přestavby grafů. Do téhle chvíle si graf vymyslela každá
+   z pěti obrazovek po svém, protože v katalogu komponent žádný nebyl.
+
+   SLOUPEC PŘESTAL BÝT VYSTOUPLÝ PŘEDMĚT, a je to oprava, ne vkus.
+   Dřív měl linear-gradient a vnější stín, tedy hmotu. Tři důsledky:
+   rozpočet vystouplých ploch platil za dvanáct sloupců naráz, doktrína
+   přitom povoluje na desce jeden vystouplý předmět; v plochém režimu
+   sloupci zůstal netextový kontrast 1,71:1 proti požadovaným 3:1
+   (změřeno na pixelech, zkouška v projdi.js to hlásila); a docs
+   03-design.md:393 už jednou nařídil sloupci rytý obrys, protože proti
+   panelu měřil 1,02:1.
+
+   Plná tuš měří proti panelu kolem 17:1 a žádnou berličku nepotřebuje.
+   Dvě úrovně nesou dva tokeny, ne dva materiály: běžný sloupec --ink-2,
+   zdůrazněný (dnešek, tenhle měsíc, poslední týden) --ink.
+
+   VÝŠKA SE PÍŠE V PROCENTECH, ne v bodech. Výšku pásu drží jedině tenhle
+   soubor přes --pas. Dřív ji modul znal z komentáře a když se rozešly,
+   flex to tiše dorovnal: změřeno, modul zapsal 50 bodů do pásu 48.
+
+   STOPA je značka prázdné pozice. Měsíc bez hodnoty dřív nekreslil nic,
+   takže nad prázdnou appkou zmizelo 11 z 12 sloupců a zbyly popisky,
+   které nad sebou neměly nic. Stopa říká tady ten měsíc je a je prázdný.
+   Není to malá hodnota, je to rytina na základně, a je zřetelně nižší
+   než nejmenší skutečný díl, aby se prázdno nedalo splést s částkou.
+   ============================================================ */
+.bars {
+  --pas: 84px;
+  /* Kde leží základna, měřeno ode dna komponenty. Runway má popisek
+     uvnitř pásu, takže tam základna sedí nad ním, ne na dně. */
+  --zaklad: 0px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 7px;
+  height: var(--pas);
+}
+
+/* Základna. Papír, ne tuš: je to hrana stupnice, ne hodnota. Kreslí ji
+   komponenta, aby si ji nemusela opisovat každá obrazovka zvlášť. */
+.bars::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: var(--zaklad);
+  border-bottom: 1px solid var(--rule-d);
+  box-shadow: 0 1px 0 var(--rule-l);
+  pointer-events: none;
+}
+
+.bars .bar {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+}
+
+/* Stopa prázdné pozice. Leží na základně a kreslí se jen tehdy, když
+   sloupec nemá ani jeden díl, tedy když je měsíc opravdu prázdný. */
+.bars .bar.pusto::before {
+  content: "";
+  position: absolute;
+  left: 18%; right: 18%;
+  bottom: var(--zaklad);
+  height: 2px;
+  background: var(--rule-d);
+  border-radius: 1px;
+}
+
+.bars .bar i {
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+  background: var(--ink-2);
+}
+.bars .bar.hi i { background: var(--ink); }
+
+/* Useknutá hlava. Hodnota nad stropem stupnice se neškáluje dolů, protože
+   jinak by jedna velká zakázka srazila zbytek grafu na nerozeznatelné
+   dvoubodové dlaždice (změřeno: 900 000 proti 60 000 udělalo sloupce
+   3, 2 a 2 body). Místo toho se usekne a přizná se to zoubkem. */
+.bars .bar.pretekla i:last-of-type {
+  border-radius: 0;
+  clip-path: polygon(0 0, 8% 4px, 16% 0, 24% 4px, 32% 0, 40% 4px, 48% 0,
+    56% 4px, 64% 0, 72% 4px, 80% 0, 88% 4px, 96% 0, 100% 3px, 100% 100%, 0 100%);
+}
+
+.bars .bar span {
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  /* Rytina. Popisky grafu ji jako jediné mikropopisky v appce neměly,
+     takže ležely na desce místo v ní (proti .lbl výš v tomhle souboru). */
+  text-shadow: var(--engrave);
+}
 
 /* ============================================================
    NÁBĚH PŘÍSTROJE

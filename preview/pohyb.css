@@ -706,11 +706,15 @@ body.plochy::after { display: none; }
 .plochy .knob,
 .plochy .lever::after,
 .plochy .lever.skinPrepinac .kotouc,
-.plochy .volic .jezdec,
-.plochy .bars .bar i {
+.plochy .volic .jezdec {
   background-image: none;
   background-color: var(--surf-a);
 }
+/* Sloupec grafu tu dřív byl taky a byla to závada. Naplocho se přebarvil
+   na --surf-a, tedy na světlou plochu proti světlému panelu, a zůstal mu
+   netextový kontrast 1,71:1 ve dne a 1,74:1 v noci proti požadovaným
+   3:1. Zkouška plochého režimu v projdi.js to hlásila. Sloupec je nově
+   plná tuš, žádný přechod nemá, takže tady nemá co vypínat. */
 /* Zapuštěné plochy zůstávají tmavší i naplocho, jinak by knoflík páčky
    splynul s dráhou a čelo medailonu s jeho tělem. Patří sem i drážky
    voliče a data a měsíc na kotouči páčky skinu: všechny tři nesly
@@ -756,7 +760,8 @@ body.plochy::after { display: none; }
 }
 .plochy .pill.solid { background-color: var(--ink); }
 .plochy .pill.ghost { background-color: transparent; }
-.plochy .bars .bar.hi i { background-color: var(--ink); }
+/* Zdůrazněný sloupec už je plná tuš i za normálu, tak tu není co
+   dorovnávat. */
 
 /* Sklo je taky přechod. Naplocho zůstane jen ciferník, stejně jako při
    snížené průhlednosti. */
@@ -817,11 +822,14 @@ body.plochy::after { display: none; }
 .plochy .screen .drawer .rukojet,
 .plochy .screen .krytka .spinac,
 .plochy .screen .krytka .viko,
-.plochy .dock .well-round,
-.plochy .bars .bar i {
+.plochy .dock .well-round {
   outline: 1px solid var(--ink-3);
   outline-offset: -1px;
 }
+/* Sloupec grafu tu byl kvůli tomu, že naplocho splynul s panelem a
+   potřeboval obrys jako berličku. Plná tuš měří proti panelu kolem 17:1,
+   takže obrys nepotřebuje ani naplocho. Ověřeno zkouškou plochého režimu
+   v projdi.js, která kontrast měří na vykreslených pixelech. */
 
 /* Vzorek JÁ v legendě grafu na Reportu je jen vnitřní prstenec
    v box-shadow: bez náhrady by legenda naplocho ukazovala dva pojmy

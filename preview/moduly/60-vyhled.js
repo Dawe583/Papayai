@@ -31,9 +31,11 @@ window.Etalon = window.Etalon || {};
     bezPohybu: function () { return true; }
   };
 
-  // Výška plochy pro sloupce a odsazení základny od dna grafu. Obojí
-  // musí sedět s <style> ve fragmentu 23-vyhled.html: bars 68, popisek
-  // 12, jeho odsazení 8. Když se změní jedno, musí se druhé taky.
+  // Sloupce si výšku počítají v procentech přes Etalon.graf, takže tuhle
+  // rovnici s fragmentem nemají. Zbyla jedině pro LINKU ODTOKU: ta je
+  // absolutně umístěná v .graf, ne uvnitř pásu, takže se musí posadit
+  // v bodech. Když se ve fragmentu změní --pas nebo --zaklad, musí se
+  // změnit i tyhle dvě čísla, a nic jiného v modulu už na nich nevisí.
   var VYSKA = 48;
   var ZAKLAD = 20;
 
@@ -264,14 +266,25 @@ window.Etalon = window.Etalon || {};
     // pustí rozjezd na celou řadu.
     if (!host) return;
     var odtok = v.odtok.celkem;
-    // Stupnice jde po nejvyšší hodnotu, kterou má graf ukázat. Odtok je
-    // v ní vždycky, jinak by linka utekla z plochy ven.
-    var nej = v.mesice.reduce(function (a, m) {
-      return Math.max(a, m.prijem);
-    }, odtok) || 1;
+    // Stupnice se počítá sdíleným nářadím z 05-graf.js. Dřív šla po
+    // nejvyšší hodnotu, což znamenalo, že jedna velká zakázka srazila
+    // zbytek grafu na nerozeznatelné dvoubodové dlaždice: změřeno,
+    // 900 000 proti 60 000 udělalo sloupce 3, 2 a 2 body, takže šedesát
+    // tisíc a třicet tisíc vypadaly stejně. Strop teď jde po 95.
+    // percentil zaokrouhlený na hezké číslo a hlava, která přeteče, se
+    // usekne a přizná.
+    //
+    // Odtok je v mezi vždycky, jinak by linka utekla z plochy ven.
+    var G = window.Etalon.graf;
+    var s = G.stupnice(v.mesice.map(function (m) { return m.prijem; }), odtok);
+    var nej = s.strop;
 
+    // Vrací procenta pásu, ne body. Výšku pásu drží jedině CSS přes
+    // --pas, takže se rovnice mezi fragmentem a modulem zrušila. Dřív
+    // se rozešly a flex to tiše dorovnal: modul zapsal 50 bodů do pásu
+    // vysokého 48 a slíbené minimum přestalo platit.
     function dil(castka) {
-      return castka > 0 ? Math.max(2, Math.round(castka / nej * VYSKA)) : 0;
+      return G.pomer(castka, nej);
     }
 
     var stavba = host.childElementCount !== v.mesice.length;
@@ -282,14 +295,24 @@ window.Etalon = window.Etalon || {};
       if (!bar) { bar = novySloupec(); host.appendChild(bar); }
 
       var vazene = dil(m.vazene);
-      bar.children[1].style.height = vazene + 'px';
-      bar.children[2].style.height = dil(m.jiste) + 'px';
+      var jiste = dil(m.jiste);
+      bar.children[1].style.height = vazene + '%';
+      bar.children[2].style.height = jiste + '%';
       // Chybějící díl se kreslí jen u prvního sloupce pod linkou. U všech
       // by z grafu byla mříž a první pád by v ní zanikl.
       bar.children[0].style.height =
-        (i === pod ? Math.max(2, Math.round((odtok - m.prijem) / nej * VYSKA)) : 0) + 'px';
+        (i === pod ? dil(odtok - m.prijem) : 0) + '%';
 
       bar.classList.toggle('dira', i === pod);
+      // Prázdný měsíc kreslí stopu, tedy rytinu na základně. Dřív
+      // nekreslil nic, takže nad prázdnou appkou zmizelo 11 z 12 sloupců
+      // a zbyly popisky, které nad sebou neměly nic. Právě tohle bylo to
+      // divné prázdné místo napravo od grafu: pipeline je napravo prázdná
+      // vždycky, není to smůla na data.
+      bar.classList.toggle('pusto', vazene === 0 && jiste === 0 && i !== pod);
+      // Useknutá hlava. Sloupec nad stropem se neškáluje dolů, usekne se
+      // a zoubek to přizná.
+      bar.classList.toggle('pretekla', G.pretekla(m.prijem, nej));
       // Zaoblená hlava patří hornímu dílu. Když vážený díl chybí, dědí ji
       // jistý, jinak by sloupec končil useknutě.
       bar.classList.toggle('plny', vazene === 0);
