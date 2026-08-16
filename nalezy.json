@@ -1,5 +1,46 @@
 {
   "verze": 2,
-  "vzniklo": "2026-08-14",
-  "nalezy": []
+  "vzniklo": "2026-08-16",
+  "nalezy": [
+    {
+      "id": "720fa1a7b16341798187349873afe0b9",
+      "nadpis": "Migrace databáze pro Národní knihovnu",
+      "veta": "Ohraničený technický úkol na pár týdnů pro jednoho člověka, riziko je znalost cizí digitalizační soustavy, do které se migruje.",
+      "castka": 213900,
+      "zdroj": "Hlídač státu",
+      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/720fa1a7b16341798187349873afe0b9",
+      "do": null,
+      "navrhy": {
+        "formular": {
+          "text": "Dobrý den,\n\nvypsali jste migraci databáze subsystému digitalizačního workflow. Vím o tom z veřejného seznamu zakázek.\n\nZaujalo mě, že je to ohraničený úkol, ne otevřená podpora. Dělám webové aplikace a automatizace sám. U migrace chci nejdřív pochopit zadání, teprve pak stavět.\n\nJe v zadání popsané, z jaké databáze a do jaké se migruje?\n\nKdyby to dávalo smysl, nabízím třicetiminutový hovor.\n\nDavid Sak"
+        },
+        "linkedin": {
+          "text": "U migrace databáze rozhoduje, co všechno na tom subsystému digitalizačního workflow ještě visí. Právě to z veřejného seznamu zakázek vyčíst nejde. Víte už, které navazující části se budou muset přepojit? Nabízím k tomu třicetiminutový hovor."
+        },
+        "telefon": {
+          "text": "Začni tím, že voláš kvůli vypsané migraci databáze digitalizačního workflow, o které víš z veřejného seznamu zakázek.\nZeptej se, z jaké databáze a do jaké se migruje a jestli je to v zadání popsané.\nZjisti, co na tom subsystému ještě visí a co se bude muset přepojit.\nO sobě řekni jen to, že děláš webové aplikace a automatizace sám.\nNic neslibuj, ani termín, dokud nevíš, co v té databázi je.\nSkonči tím, že si na podrobnosti domluvíte třicet minut."
+        }
+      }
+    },
+    {
+      "id": "dd3827e9ff0245d188b4a6b3138fca50",
+      "nadpis": "Provoz a rozvoj webu pro Národní muzeum",
+      "veta": "Weby jsou Davidova hlavní práce, riziko je slovo provoz, tedy dlouhodobá dostupnost, a nároky na reference u velké instituce.",
+      "castka": 1000000,
+      "zdroj": "Hlídač státu",
+      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/dd3827e9ff0245d188b4a6b3138fca50",
+      "do": null,
+      "navrhy": {
+        "formular": {
+          "text": "Dobrý den,\n\nvypsali jste provoz a rozvoj webových stránek. Vím o tom z veřejného seznamu zakázek.\n\nWeby jsou moje hlavní práce a dělám je sám. Slovo provoz ale čtu jako dlouhodobou dostupnost, a to je jiný závazek než rozvoj. Nechci to zamluvit, radši se zeptám.\n\nJe v zadání popsané, jaká dostupnost se u provozu čeká?\n\nKdyby to dávalo smysl, nabízím třicetiminutový hovor.\n\nDavid Sak"
+        },
+        "linkedin": {
+          "text": "Provoz a rozvoj jsou v zadání spojené do jedné zakázky, ale jsou to dvě různé práce s jiným závazkem. U velké instituce navíc rozhoduje, jaké reference po dodavateli chcete. Podle veřejného seznamu zakázek se to vyčíst nedá. Nabízím k tomu třicetiminutový hovor."
+        },
+        "telefon": {
+          "text": "Začni tím, že voláš kvůli vypsanému provozu a rozvoji webových stránek, o kterém víš z veřejného seznamu zakázek.\nZeptej se, jaká dostupnost se u provozu čeká a jestli je to v zadání popsané.\nZjisti, jestli jde o jeden web nebo o víc a co z toho je rozvoj.\nZeptej se, jaké reference po dodavateli chtějí, je to velká instituce.\nO sobě řekni jen to, že weby jsou tvoje hlavní práce a děláš je sám.\nSkonči tím, že si na podrobnosti domluvíte třicet minut."
+        }
+      }
+    }
+  ]
 }
