@@ -1,38 +1,129 @@
 # Backlog: co zbývá udělat
 
-## STOP, běží velká přestavba. Platí od 16. srpna 0:05
+## Kde přestavba stojí. Platí od 16. srpna
 
-**Když čteš tohle jako smyčka: nesahej na appku a skonči.** Nezakládej
-práci na položkách níž, necommituj do `preview/`, `docs/` ani do
-sestavených souborů. Napiš do shrnutí jednou větou, že jsi stál kvůli
-přestavbě, a nic dalšího nedělej.
+Smyčky zase běží. Tenhle oddíl je pro ně a je závazný: říká, co je
+hotové, v jakém pořadí se smí brát zbytek, a co čeká na Davida.
+**Pořadí není doporučení.** Schéma databáze postavené nad tabulkami,
+které mají za týden zaniknout, je práce na vyhození, a stejně tak
+design obrazovky, která se má sloučit.
 
-Důvod: David zadal 16. srpna v noci přestavbu, která sahá skoro na
-všechno naráz, a rozdělaná práce dvou smyček by se s ní přepisovala.
-Zadání je doslova tohle:
+### Davidovo zadání ze 16. srpna, celé
 
 - pryč všechna vymyšlená data, žádné faktury zatím nemají
 - pryč všichni klienti kromě jednoho, Sebastian Fencl
 - pryč evidence hodin a fakturace podle hodin, celá
-- z 32 obrazovek udělat nejvýš 15, aby to dávalo smysl
+- z 32 obrazovek udělat nejvýš 15
 - kompletní přihlašování, aby se přihlásil každý z týmu
-- data ukládat do Supabase, ne do repozitáře, protože hodinový sběr
-  zaplavuje historii commity a brání nasazení na Vercel
+- data ukládat do Supabase, ne do repozitáře
+- vylepšit design všech obrazovek i na mobilu, cílem je iPhone Air
+  (402 na 874), nikde zbytečné rozestupy a prázdná místa,
+  skeuomorfismus zachovat
+- hodně vylepšit všechny grafy
+- umět fakturovat a zakládat zakázky na tvorbu aplikací
 
-Rozhodnutí, která David potvrdil 16. srpna:
-1. Supabase je zdroj pravdy, IndexedDB zůstává jako místní kopie,
-   takže appka jede dál i bez signálu.
-2. Fakturace jako funkce zůstává, jen se odřízne od hodin a vyprázdní
-   se vymyšlená data.
-3. Obě smyčky spí, dokud přestavba neskončí.
+### Rozhodnutí, která David potvrdil. Nediskutují se znovu.
 
-Smyčka na druhém účtu (`trig_01NSkGZbKmiPZn5aaSS9f6GU`) je uspaná od
-16. srpna 0:00. Smyčku na prvním účtu
-(`trig_018zC64icggbQ3bKMerbGBE6`) uspává David ručně, na její účet
-nedosáhnu, a proto tahle stopka stojí tady v souboru: kdyby přece
-vyjela, přečte si ji dřív, než něco udělá.
+1. **Supabase je zdroj pravdy, IndexedDB zůstává jako plnohodnotná
+   místní kopie**, takže appka jede dál i bez signálu. Varianta
+   "jen Supabase" byla zvážená a je neproveditelná: datová vrstva je
+   celá synchronní, 115 vyvážených jmen, 391 volání a 99 přímých
+   sáhnutí na `db`.
+2. **Fakturace jako funkce zůstává**, jen se odřízne od hodin a
+   vyprázdní se vymyšlená data.
+3. **Obrazovky se slučují na 11** podle mapy v položce 12 níž.
 
-**Tenhle oddíl smí smazat jedině ten, kdo přestavbu dokončí.**
+### Co je hotové a nemá se dělat znovu
+
+- **Kolize jmen slotů** (`5ea563f`). Runway a Scenarios měly prázdný
+  stav bez tlačítka, protože `psane_sloty()` počítá množinu ze všech
+  modulů naráz. Slot na obrazovce Připojení se jmenuje `pozdrav`.
+- **Hodinový sběr přestal commitovat** (`626979d`). Rozvrh v `tym.yml`
+  je vypnutý, ruční spuštění zůstalo. Tvořil 69 ze 100 posledních
+  commitů. **Rozdělovník a společná část Reportu tím zamrzly** na
+  posledním snímku, dokud nebude okruh 1 databáze.
+- **Základ grafů** (`73f8940`). Nový modul `preview/moduly/05-graf.js`
+  s `window.Etalon.graf`, komponenta `.bars` v `etalon.css` umí `--pas`,
+  `--zaklad`, stopu prázdné pozice a useknutou hlavu. Sloupec je plná
+  tuš, ne vystouplý předmět. Runway na tom stojí jako první.
+- **Tvorba aplikací v ceníku**, migrace 7, `VERZE` je 7.
+- **Mazání zakázky nechávalo faktury ležet**, opraveno v `10-cas.js`.
+
+### Pořadí zbývající práce. NEPŘESKAKOVAT.
+
+**1. Okruh 0, a se Supabase to nemá společného nic.**
+Opravit blikání v `tym/sber.js:526 az 535`: když GitHub na statistiku
+odpoví 202, uloží se nuly místo posledních známých čísel a hodinu po
+hodině se to přepíná tam a zpět. Pojistka proti prázdným commitům
+v `tym/zapis.js:71` je tím obejitá. **Přesun do Supabase tenhle problém
+přestěhuje, neopraví.**
+
+**2. Úklid Davidových dat.** Vymyšlená data NEJSOU v repozitáři, ten je
+čistý. Leží v jeho prohlížeči, protože osivo se nasadí jedině do
+prázdného úložiště a migrace záznamy nikdy nemažou. Potřebuje to
+migraci, která cíleně smaže staré vymyšlené id (`k1` az `k5`,
+`z013` az `z025`, `p1` az `p4`, `pa1` az `pa11`), a **zálohu předem**.
+Appka dnes neumí smazat klienta vůbec: jediná mazací akce v celé appce
+je smaz na detailu zakázky. To se musí doplnit, jinak Davidovi zůstane
+Sebastian Fencl jako jediný a nepůjde přidat ani ubrat.
+
+**3. Škrt hodin.** Dvě obrazovky zanikají celé (Timesheet, Týdenní
+pohled), sedm se oseká, šest z patnácti pravidel Auditu zmizí, sedm
+dokumentů se přepíše. **Past:** `odtok()` na `data.js:1353` volá
+`penize()` a to sčítá `rozpracovano()`, které hodiny čte. Runway ani
+odtok na hodinách nezávisí, ale naivní smazání je shodí na výjimce.
+`docs/08-cim-nahradit-cas.md` se musí přepsat, ne nechat lhát.
+
+**4. Sloučení obrazovek na 11**, viz mapa v položce 12.
+
+**5. Design a mobil.** Až po sloučení. Designovat obrazovku, která má
+zaniknout, je práce na vyhození.
+
+**6. Okruh 1 databáze, data týmu.** Nejlevnější vítězství. Appka
+`tym.json` a `nalezy.json` jen čte, nikdy do nich nezapisuje, takže
+žádný konflikt a žádná migrace uživatelských dat. Dvě tabulky, čtení
+jen pro přihlášené, Action píše vlastním klíčem. Tím se sběr vrátí
+k životu bez commitů.
+
+**7. Přihlášení.** E-mail a heslo přes Supabase Auth. Proti magic linku
+i GitHub OAuth mluví totéž: appka je nainstalovaná PWA a přesměrování
+skončí v systémovém prohlížeči mimo ni. Účet `david@dsak.tech` už
+existuje, id `008cf553-2b95-4299-a9b0-a9a9f2dd4171`.
+
+**8. Okruh 2 databáze, sdílená provozní data.** Až po bodech 2 az 4,
+schéma se staví nad tvarem, který zůstane. Pět podmínek: migrace doplní
+každému řádku čas změny a příznak smazání; čísla faktur přejdou na
+sekvenci v databázi (dnes se počítají jako maximum plus jedna
+v prohlížeči, takže dva lidé vyrobí totéž číslo); doplnit vlastníka do
+tabulek, které ho nemají (dnes ho nese pět z jedenácti); první běh je
+jednosměrný push s ručním potvrzením.
+
+**9. Okruh 3 databáze, rozdělit nastavení** na firemní (sdílené) a
+přístrojové (jen v telefonu). Zabrání to tomu, že si Max přepnutím
+vzhledu přepíše Davidovi lištu.
+
+### Co čeká na Davida, agent to neudělá
+
+- **`HLIDAC_TOKEN`.** Bez něj Lovec nemá odkud vzít zakázky. Agent to
+  nesmí obcházet ani hádat.
+- **Potvrzovací mail** na `david@dsak.tech` a změna hesla.
+- **Vypnout veřejnou registraci** v Supabase. Dnes si účet může založit
+  kdokoli, kdo najde veřejný klíč v appce, a ten je v commitnutém
+  `index.html` z principu.
+- **Dashboard Vercelu.** Sběr commity nasazení neblokovaly, měřením se
+  v repozitáři žádná brzda nenašla. Zbývají dvě příčiny, které
+  z repozitáře ověřit nejde: pozastavený účet Hobby kvůli komerčnímu
+  použití (`docs/09-agent.md:330`), nebo push změn v `preview/` bez
+  spuštění sestavení.
+
+### Poctivá poznámka, která se nesmí smazat
+
+Sloučení obrazovek **není úspora kódu**. Sedm az čtrnáct obrazovek
+přestane být obrazovkou, ale nezmizí ani o řádek kódu, jen se mění
+velikost okna, kterým se na ně člověk dívá. Skutečně zaniká obsah jen
+u Timesheetu (130 řádků), Týdenního pohledu, Rejstříku a Prvního
+spuštění, a to hlavně díky škrtu hodin. Kdo bude počítat úspory,
+ať počítá tyhle.
 
 ## Původní zadání, po přestavbě se k němu vrátí
 
@@ -452,3 +543,45 @@ protnutý dnem sloučení s obdobím reportu (hotová práce první, stojí
 před zmínkou otevřených PR), na řádcích lidí revize a zavřené issues,
 pododdíl Objem s povinnou větou o výchozí větvi, věty jmenující
 repozitáře ve stavech bezStatistiky a chybi a okno souboru u snímku.
+
+## 12. Mapa sloučení obrazovek, z 32 na 11
+
+Vybrala ji porota ze tří nezávislých návrhů, každý z jiného hlediska.
+Vyhrál ten, který jako jediný pojmenoval nejlépe doloženou duplicitu
+v celé appce: **hlavní číslo Panelu a hlavní číslo Cash je tatáž
+hodnota z téže funkce** (`10-cas.js:457` a `20-penize.js:327`, obě nad
+`D.penize()`), a hlavička Panelu to o sobě sama píše
+(`01-panel.html:5`). Panel proto zaniká a Cash se stává domovskou
+obrazovkou appky.
+
+| Zůstane | Pohltí | Jak |
+| --- | --- | --- |
+| Cash | Cash měsíc, Cash rok, Podklad k faktuře, Panel | domovská obrazovka místo Panelu, klapkové počítadlo zůstává jediný vystouplý předmět |
+| Runway | Runway, Scenarios, Audit | deska beze změny, Scenarios jako vysunutá plocha z ryté řádky pod grafem |
+| Jobs | Jobs, Nová zakázka, Board | seznam beze změny i se zásuvkou doplacených |
+| Zakázka | Detail zakázky | jediný detail, který zůstává obrazovkou: má pět polí k psaní, sklopnou krytku na mazání a dvě vlastní plachty |
+| Inbox | Inbox, Capture, Search | deska beze změny |
+| Clients | Clients, Detail klienta | karta se rozbalí na místě, rozbalená je vždy nejvýš jedna |
+| Pending | Promises, Proposals, Dnešek z Panelu | volič o dvou polohách, jedno tlačítko dole |
+| Radar | Radar, Deadlines, Outreach | volič Zvenku a Termíny |
+| Report | Report, GitHub | papír s textem roluje sám, jak už dnes roluje |
+| Settings | Settings, Data a záloha, Připojení, První spuštění | jeden oddíl a šest zavřených zásuvek |
+| Nabídka | Hlavní nabídka | z devatenácti značek zbyde deset |
+
+**Detail zakázky se do plachty dát nedá**, a není to riziko, je to
+známá vlastnost kódu: v `index.html` je právě jeden uzel `id="plocha"`
+a `plachta()` přepisuje `plocha.innerHTML` (`app.js:953 az 961`).
+Detail si přitom dnes otevírá dvě další plachty ze sebe
+(`10-cas.js:750` a `:794`). V plachtě by se fázový pásek ani kontrolní
+seznam neotevřely vůbec.
+
+**Nerolování není v appce absolutní** a kdo bude slučovat, ať s tím
+počítá: `.app .stage` se rolovat smí (`app.css:37 az 42`) a `VYJIMKY`
+v `check.js:55 az 88` nese šest přiznaných obrazovek. Platí slabší, ale
+měřitelné pravidlo: hlava obrazovky (popisek, hlavní číslo, přístroj,
+volič) drží nad ohybem, pod ohyb smí jen seznam.
+
+**Dvě vady, na které se přišlo cestou** a se sloučením nesouvisí:
+hlavička `27-outreach.html:557` tvrdí cestu z karty klienta, která
+v kódu neexistuje, a prázdný stav Deadlines (`70-terminy.js:196`) je
+mrtvý kód, protože `terminovnik()` vrací vždycky sedm řádků.
