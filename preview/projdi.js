@@ -1021,7 +1021,10 @@ async function githubNadDaty(b, chyby, ukony) {
       const okno = q('okno');
       if (okno.hidden || okno.children.length !== 5) return false;
       // Aspoň jeden týden protnutý obdobím reportu má plnou tuš.
-      if (!okno.querySelector('.bar.hi')) return false;
+      // Třída se jmenuje protnuty, ne hi: na obrazovce GitHub znamená hi
+      // poslední týden, tady protnutý obdobím, a dvě obrazovky si nesmí
+      // pod jedním jménem myslet dvě různé věci.
+      if (!okno.querySelector('.bar.protnuty')) return false;
       const text = q('text').textContent;
       if (!text.includes('PR #101') || !text.includes('PR #202')) return false;
       if (text.includes('PR #303')) return false;

@@ -4243,8 +4243,6 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   .s-kasa .row.propadla .k,
   .s-kasa .row.propadla .v { color: var(--ink); }
 
-  /* Hladina k limitu DPH. Dráha má vlastní token, aby prošla 3:1 jako
-     netextový prvek, stejně jako nesplněná část fázového pásku. */
   /* Popisek a stav na jedné lince. Čísla mají užší prostrkání než ražba
      popisku, jinak se dvojice do šířky panelu nevejde. Když je obrat
      v miliónech, ustoupí popisek, ne číslo. */
@@ -4257,24 +4255,61 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     font-variant-numeric: tabular-nums;
   }
   .s-kasa .gauge { position: relative; }
+  /* Dráha limitu DPH. Dvacet bodů, ne čtyři: vejde se do nich kumulovaná
+     čára roku, takže z pruhu je stupnice s průběhem. Hloubka je pryč
+     docela. Čtyřbodový pruh nesl 0 1px 0 var(--rule-l), tedy zapuštění
+     na prvku hluboko pod čtyřiadvaceti body, a přesně to má docs
+     03-design.md:446 na seznamu věcí, ze kterých je laciné retro: pod
+     dvaceti čtyřmi body se hloubka nepozná a jen to zašpiní. Hranice
+     dráhy je proto rytá čára, ne studna. Sama dráha má vlastní token,
+     aby prošla 3:1 jako netextový prvek, stejně jako nesplněná část
+     fázového pásku. */
   .s-kasa .gauge.pasek {
-    height: 4px;
-    border-radius: 999px;
+    height: 8px;
+    border-radius: 3px;
     background: var(--track);
-    box-shadow: 0 1px 0 var(--rule-l);
+    border: 1px solid var(--rule-d);
   }
   .s-kasa .gauge.pasek .hladina {
     position: absolute;
     left: 0;
     top: 0;
     bottom: 0;
-    border-radius: 999px;
+    border-radius: 2px;
     background: var(--ink);
+  }
+  /* Useknutá hlava hladiny. Nad limitem se hladina neškáluje dolů, dojede
+     na doraz a zoubek přizná, že stupnice končí dřív než hodnota. Táž
+     mluva jako u sloupce grafu v etalon.css, jen svisle. */
+  .s-kasa .gauge.pasek.pretekla .hladina {
+    border-radius: 2px 0 0 2px;
+    clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 12%, calc(100% - 4px) 25%,
+      100% 37%, calc(100% - 4px) 50%, 100% 62%, calc(100% - 4px) 75%,
+      100% 87%, calc(100% - 4px) 100%, 0 100%);
+  }
+  /* Kumulovaná čára roku. Celá leží uvnitř hladiny, protože poslední schod
+     končí přesně na obratu, tedy na pravé hraně hladiny. Potlačená tuš na
+     plné měří 3,2:1 v obou skinech, tedy nad laťkou 3:1 pro netextový
+     prvek. Tah se nesmí táhnout s deformací boxu, jinak by svislé kusy
+     byly vlas a vodorovné pruh. */
+  .s-kasa .gauge.pasek .schody {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .s-kasa .gauge.pasek .schody path {
+    fill: none;
+    stroke: var(--ink-3);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
   }
   /* Ryska je vrstva přes celou dráhu se značkou u pravé hrany. Posouvá se
      procentem šířky dráhy, takže jde animovat transformem a nemusí se
-     počítat v bodech. */
-  .s-kasa .gauge .rys { position: absolute; inset: -5px 0; pointer-events: none; }
+     počítat v bodech. Přes čáru roku, ne pod ní: je to mez stupnice. */
+  .s-kasa .gauge .rys { position: absolute; inset: -3px 0; z-index: 2; pointer-events: none; }
   .s-kasa .gauge .rys::after {
     content: "";
     position: absolute;
@@ -4284,7 +4319,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     width: 1px;
     background: var(--ink);
   }
-  .s-kasa .gauge .rys.mez::after { top: 3px; bottom: 3px; background: var(--ink-3); }
+  .s-kasa .gauge .rys.mez::after { top: 6px; bottom: 6px; background: var(--ink-3); }
 
   /* Sklenice. Stěna je rytá čára, ne zapuštěná plocha: na obrazovce smí
      vystupovat jenom počítadlo. Dno je zaoblené, hrdlo ne, aby se poznalo,
@@ -4305,6 +4340,56 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     background: var(--ink);
     box-shadow: inset 0 1px 0 var(--hi);
   }
+  /* Provoz je druhá hladina nad daní. Táž veličina, jiné peníze, tak je
+     rozdíl v materiálu: daň plná tuš, provoz šrafa, stejně jako jisté
+     a vážené na Runway. Vlastní přechod na bottom tu je proto, že
+     pohyb.css umí u hladiny jen výšku a šířku, a druhá hladina se hýbe
+     i tím, kam ji posadí ta první. */
+  .s-kasa .gauge.sklo .hladina.provoz {
+    bottom: auto;
+    background: repeating-linear-gradient(135deg,
+      var(--ink) 0 1px, transparent 1px 4px);
+    box-shadow: none;
+    transition: height 0.42s var(--ease), bottom 0.42s var(--ease);
+  }
+  /* Ryté dílky po čtvrtinách. Jsou na stěně, tedy nad hladinou i pod ní:
+     potlačená tuš měří na plné hladině 3,2:1 a na panelu je to běžný tón
+     mikropopisku, takže jedna vrstva stačí na obojí. Půlka má delší
+     rysku, jako na odměrce. */
+  .s-kasa .gauge.sklo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--ink-3), var(--ink-3)) 0 25% / 34% 1px no-repeat,
+      linear-gradient(var(--ink-3), var(--ink-3)) 0 50% / 58% 1px no-repeat,
+      linear-gradient(var(--ink-3), var(--ink-3)) 0 75% / 34% 1px no-repeat;
+  }
+  /* Prázdné sklo. Bez příjmu se díl spočítat nedá, tak sklenice nezůstane
+     plná, ale prázdná, a hrdlo se rozčárkuje. Čárka je v appce značka
+     "tady to teprve bude", ne "tady je nula". Stěna zůstává rytá čára,
+     přeruší se jen horní hrana, proto tři směrové stíny místo prstence. */
+  .s-kasa .gauge.sklo.prazdne {
+    box-shadow:
+      inset 1px 0 0 var(--ink-3),
+      inset -1px 0 0 var(--ink-3),
+      inset 0 -1px 0 var(--ink-3);
+  }
+  .s-kasa .gauge.sklo.prazdne::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    z-index: 2;
+    background: repeating-linear-gradient(to right,
+      var(--ink-3) 0 2px, transparent 2px 5px);
+  }
+
+
   .s-kasa .pod { font-size: 12px; line-height: 1.4; color: var(--ink-3); }
 
   /* Paušály. Když je částka dlouhá, ustoupí popisek, ne číslo: číslo je
@@ -4333,13 +4418,144 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     font-family: inherit;
   }
   .s-kasa .odkaz svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none; }
-/* Dvanáct sloupečků místo sedmi. Rozteč se musí zúžit, jinak by na sloupec
-     zbylo míň místa než na jeho obrys. Graf je nižší než na Týdnu, protože
-     pod ním musí zůstat celá předpověď. */
-  .s-kasa-rok .bars { gap: 5px; height: 74px; }
-  /* Popisek má pevnou výšku i tam, kde je prázdný. Bez toho by nepopsané
-     sloupečky sedly níž a základna stupnice by se zvlnila. */
-  .s-kasa-rok .bars .bar span { height: 12px; white-space: nowrap; }
+/* Rozměry grafu. Jedno místo pro obojí: výšku pásu i to, kde leží
+     základna. Pás drží komponenta .bars z etalon.css přes --pas, modul
+     píše procenta, takže mezi CSS a JS žádná rovnice není. Základna sedí
+     dvacet bodů nade dnem, protože popisek měsíce leží uvnitř pásu, tedy
+     dvanáct bodů písma a osm bodů odsazení pod čárou. */
+  /* Pás byl 74 bodů a obrazovka se vešla. Agent ho zvedl na 128, spočítal
+     si 847 z 874 dostupných a nezměřil to: check.js naměřil přetečení
+     o 53 bodů. Zisk téhle přestavby nese druhá řada, ryska průměru
+     a procenta, ne holá výška, tak se výška vrací blíž k původní. */
+  .s-kasa-rok { --graf-pas: 74px; --graf-zaklad: 20px; }
+
+  /* Dvanáct sloupečků místo sedmi. Rozteč se musí zúžit, jinak by na sloupec
+     zbylo míň místa než na jeho obrys. Pás je vyšší než býval: čtyřiasedmdesát
+     bodů na dvanáct dvojic znamenalo, že na sloupce zbylo čtyřiapadesát bodů,
+     běžný měsíc měl přes dvacet a slabý pět, tedy rozdíl, který se nedá
+     odhadnout. */
+  .s-kasa-rok .bars { --pas: var(--graf-pas); --zaklad: var(--graf-zaklad); gap: 5px; }
+
+  /* Mezera mezi dvojicí a popiskem by z jednoho sloupce udělala dva, tak je
+     nula. Odsazený je jen popisek, a ten leží pod základnou, tedy ve výplni:
+     v toku by odečítal z plochy dvojice a procenta by přestala platit. */
+  .s-kasa-rok .bars .bar { gap: 0; padding-bottom: var(--graf-zaklad); }
+  .s-kasa-rok .bars .bar .duo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    height: 100%;
+  }
+  .s-kasa-rok .bars .bar .duo i {
+    width: calc(50% - 1px);
+    max-width: 11px;
+    border-radius: 2px 2px 0 0;
+  }
+  /* Hodiny jsou obrys, ne výplň: je to druhá veličina na vlastní stupnici
+     a nesmí se číst jako další peníze. Obrys je pravý rámeček, ne vnitřní
+     prstenec ve stínu: plochý režim z pohyb.css stíny zahazuje a z hodin
+     by nezbylo nic. */
+  .s-kasa-rok .bars .bar .duo i.hod {
+    background: none;
+    border: 1px solid var(--ink-2);
+  }
+  .s-kasa-rok .bars .bar.hi .duo i.hod { background: none; border-color: var(--ink); }
+
+  /* Useknutá hlava. Komponenta ji v .bars věší na poslední díl sloupce, tedy
+     by ji tady dostaly vždycky hodiny. Přetéct ale může každá řada zvlášť,
+     tak si zoubek nese ta, které se to opravdu stalo. Zoubek je hrubší než
+     v komponentě: sloupec je tu půlka dvojice, tedy kolem jedenácti bodů,
+     a osm procent by na něm nebylo ani bod. */
+  .s-kasa-rok .bars .bar .duo i.usek {
+    border-radius: 0;
+    clip-path: polygon(0 0, 25% 3px, 50% 0, 75% 3px, 100% 0,
+      100% 100%, 0 100%);
+  }
+
+  /* Prázdný měsíc kreslí stopu na základně, tedy značku pozice, a nic
+     jiného. Obrys hodin nese rámeček, takže i s nulovou výškou by po něm
+     zbyly dva body čáry a prázdno by se pak četlo jako malá hodnota. */
+  .s-kasa-rok .bars .bar.pusto .duo i { display: none; }
+
+  /* Popisek má pevnou výšku i tam, kde je prázdný, jinak by se základna
+     stupnice zvlnila. Vlastní třída, ne holé span: span chytá i obal
+     dvojice a srazil by sloupce na výšku popisku. */
+  .s-kasa-rok .bars .bar .pop {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 12px;
+    line-height: 12px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* Ryska měsíčního průměru. Základnu i sloupce kreslí komponenta, tohle je
+     mez na stupnici, takže musí jít přes sloupce, ne pod nimi. Vlastní box
+     má dolní hranu na základně a výšku celé plochy pásu, takže ho modul
+     posouvá procenty vlastní výšky a žádnou z těch dvou hodnot nezná. */
+  .s-kasa-rok .graf { position: relative; }
+  .s-kasa-rok .graf .ref {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--graf-zaklad);
+    height: calc(var(--graf-pas) - var(--graf-zaklad));
+    z-index: 2;
+    pointer-events: none;
+    transition: transform 0.42s var(--ease);
+  }
+  .s-kasa-rok .graf .ref::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-top: 1px dashed var(--ink-3);
+  }
+  .s-kasa-rok .graf .ref b {
+    position: absolute;
+    right: 0;
+    bottom: 2px;
+    font-style: normal;
+    font-size: 8.5px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  /* Legenda je štítek na řádku popisku, ne vlastní řádek: dva vzorky a dvě
+     slova. Vlastní řádek by graf posunul o dalších čtrnáct bodů dolů
+     a předpověď by nedosedla nad lištu. Prostrkání je užší než u ražby
+     popisku, jinak se dvojice do šířky panelu nevejde. */
+  .s-kasa-rok .graf-hlava { gap: var(--s1); min-width: 0; }
+  .s-kasa-rok .graf-hlava > .lbl:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .s-kasa-rok .legenda {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    letter-spacing: 0.1em;
+  }
+  .s-kasa-rok .legenda i {
+    width: 6px;
+    height: 8px;
+    flex: none;
+    border-radius: 1px;
+    background: var(--ink-2);
+  }
+  .s-kasa-rok .legenda i.obrys { background: none; border: 1px solid var(--ink-2); }
+  /* Popisek uvnitř páru dostává odsazení od prvního .lbl. Hlavička je tady
+     řádek se dvěma štítky, tedy .lbl v ní není přímý potomek. */
+  .s-kasa-rok .pair > .graf-hlava + * { margin-top: 10px; }
 
   /* Tři čísla vedle sebe v šířce panelu. Popisek se do třetiny šířky vejde
      jen na jeden řádek, tak je krátký. Číslo se nezalomí nikdy. */
@@ -5329,27 +5545,78 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
      a s2 pod ní. Víc by graf sesunulo pod hranu displeje, hlídá to
      preview/check.js sloupcem plocha. */
   .s-report .graf { margin-top: var(--s1); }
-  /* Legenda je štítek nad grafem, ne věta: dva vzorky sloupců a slova. */
-  .s-report .graf .legenda { display: inline-flex; align-items: center; gap: 5px; }
-  .s-report .graf .legenda i {
-    width: 7px;
-    height: 7px;
-    flex: none;
-    border-radius: 2px;
-  }
-  .s-report .graf .legenda .plny { background: var(--ink); }
-  .s-report .graf .legenda .obrys { box-shadow: inset 0 0 0 1px var(--ink); }
 
-  /* Týdny okna souboru. Dva sloupce na týden: VŠICHNI plnou
-     tuší, JÁ obrysem. Okno je stupnice a období reportu značka na ní:
-     plnou tuš mají popisky týdnů protnutých obdobím (třída hi), takže
-     rozdíl dvou období (pravidlo 5 z tym/README.md) je mechanika
-     přístroje, ne jen věta. Plocha sloupců je 28 bodů a stejných 28
-     drží modul 75-report.js v konstantě VYSKA_OKNA: když se změní
-     jedno, musí se druhé taky. Číslice popisků jsou tabulkové, aby
-     data stála ve sloupci pod sebou. */
-  .s-report .okno { height: 40px; gap: 4px; }
-  .s-report .okno .bar { gap: 0; }
+  /* Legenda leží POD grafem u pravé hrany, ne v jeho hlavičce. V
+     hlavičce stála naproti štítku a mezi dvěma kousky textu zbývalo
+     175 bodů prázdna na jednom řádku. Teď nese pravou stranu hlavičky
+     štítek o dvou stupnicích a legenda sedí hned pod tím, co
+     vysvětluje. Vzorky jsou tvarem sloupce, ne čtvercem 7 na 7: vzorek
+     má vypadat jako to, co pojmenovává. */
+  .s-report .graf .legenda {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    /* Legenda pod grafem stála deset bodů výšky a obrazovka o tolik
+       přetékala. Řádek se srovnal na výšku vzorku, aby zisk z přesunu
+       (175 bodů mrtvého místa v hlavičce) nezaplatila deska rolováním. */
+    line-height: 1;
+  }
+  .s-report .graf .legenda .cast {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .s-report .graf .legenda i {
+    width: 5px;
+    height: 8px;
+    flex: none;
+    border-radius: 2px 2px 0 0;
+  }
+  /* Materiál nese původ čísla: hodiny měří tenhle přístroj, tak jsou
+     plná plocha, commity jsou zvenku z GitHubu, tak jsou obrys. Vzorek
+     JÁ je obrys s vyplněnou spodní částí, protože přesně tak je JÁ
+     nakreslené i v grafu.
+
+     Obrys je pravý rámeček, ne vnitřní prstenec ve stínu: plochý režim
+     z pohyb.css zahazuje stíny všem prvkům (.plochy * box-shadow none),
+     takže z vnitřního prstence nezbude nic. Stálo to tu předtím a
+     vzorek JÁ v plochém režimu mizel, i když ho preview/projdi.js má
+     v seznamu měřených ploch. Týž důvod jako na Kase za rok, viz
+     14-kasa-rok.html. */
+  .s-report .graf .legenda .plny { background: var(--ink-2); }
+  .s-report .graf .legenda .obrys { border: 1px solid var(--ink); }
+  .s-report .graf .legenda .podil {
+    border: 1px solid var(--ink);
+    background: linear-gradient(to top, var(--ink) 45%, rgba(0, 0, 0, 0) 45%);
+  }
+
+  /* Týdny okna souboru. Dva sloupce na týden a jsou to dvě nezávislé
+     veličiny, ne dvakrát totéž: vlevo hodiny z přístroje, vpravo
+     commity z GitHubu. JÁ leží uvnitř sloupce commitů, protože je to
+     jeho podmnožina. Okno je stupnice a období reportu značka na ní:
+     plnou tuš mají popisky týdnů protnutých obdobím (třída protnuty),
+     takže rozdíl dvou období (pravidlo 5 z tym/README.md) je mechanika
+     přístroje, ne jen věta.
+
+     VÝŠKU PÁSU DRŽÍ JEDINĚ TENHLE SOUBOR přes --pas a modul píše
+     procenta, viz preview/moduly/05-graf.js. Rovnice mezi fragmentem
+     a modulem tím zmizela: dřív držel modul konstantu VYSKA_OKNA 28,
+     která musela ručně sedět se <style> tady. Pás je 64 bodů, z toho
+     15 pod základnou (12 na popisek a 3 vzduchu) a 49 na sloupce, dřív
+     28. Těch 15 je --zaklad: popisek leží uvnitř pásu, tak základna
+     sedí nad ním, ne na dně komponenty. Základnu kreslí .bars::after
+     sama; tahle obrazovka ji jako jediná neměla a po prázdném týdnu
+     zbývalo datum viset ve vzduchu. */
+  /* Pás byl 28 bodů. Agent ho zvedl na 64 a k tomu přestěhoval legendu
+     pod graf, což je dohromady víc, než na desce bylo: check.js naměřil
+     přetečení o 46 bodů. Zpátky na 40, což je pořád o 12 víc než dřív,
+     a zbytek zisku nese měřítko a patka nulového týdne. */
+  .s-report .okno { --pas: 24px; --zaklad: 12px; gap: 4px; }
+  /* Popisek leží pod základnou, tedy ve výplni sloupce, ne v jeho toku:
+     v toku by z plochy dvojice odečítal a procenta výšek by přestala
+     platit. Týž postup jako na Kase za rok (14-kasa-rok.html). */
+  .s-report .okno .bar { gap: 0; padding-bottom: var(--zaklad); }
   /* Delší popisek segmentu (Od faktury) se musí vejít i do rámečku
      galerie, který je užší než každý skutečný telefon. */
   .s-report .volic .seg { padding: 8px 2px; letter-spacing: 0.07em; }
@@ -5359,30 +5626,92 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     justify-content: center;
     gap: 3px;
     width: 100%;
-    height: 28px;
+    height: 100%;
   }
+  /* Díl je 22 bodů široký. Strop max-width 11 bodů, který tu stál,
+     nechával i v tom nejlepším sloupci 62 procent šířky prázdných,
+     tedy 41 bodů vzduchu na týden. Při hodně týdnech se díl zúží sám,
+     protože flex zmenšuje: 22 je v praxi horní mez, ne pevná šířka. */
   .s-report .okno .duo i {
-    width: calc(50% - 2px);
-    max-width: 11px;
+    position: relative;
+    width: 22px;
     border-radius: 2px 2px 0 0;
-    background: var(--ink);
-    box-shadow: none;
   }
-  .s-report .okno .duo i.ja {
+  /* Materiál nese původ čísla: hodiny měří tenhle přístroj, tak jsou
+     plná plocha, commity jsou zvenku z GitHubu, tak jsou obrys. Obrys
+     je pravý rámeček, ne vnitřní prstenec ve stínu: plochý režim
+     z pohyb.css stíny zahazuje a z celé řady commitů by nezbylo nic.
+     Týž důvod jako u hodin na Kase za rok, viz 14-kasa-rok.html. */
+  .s-report .okno .duo i.hod { background: var(--ink-2); }
+  .s-report .okno .duo i.git {
     background: none;
-    box-shadow: inset 0 0 0 1px var(--ink);
+    border: 1px solid var(--ink);
   }
-  /* Bez spárovaného účtu já žádné týdny nemá a obrys by lhal nulou. */
-  .s-report .okno.bezJa .duo i.ja { display: none; }
+  /* JÁ jako sloupec ve sloupci. Měří se z výšky sloupce commitů, do
+     kterého patří, ne ze stropu stupnice, takže vyplněná část je
+     doslova podíl. */
+  .s-report .okno .duo i.git b {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    border-radius: 0;
+    background: var(--ink);
+  }
+  /* Bez spárovaného účtu já žádné týdny nemá a výplň by lhala nulou. */
+  .s-report .okno.bezJa .duo i.git b { display: none; }
+  /* Patka prázdné pozice, tedy rytina na základně. Týden bez hodnoty
+     dřív nekreslil nic, a tři z pěti týdnů v tym.json mají nula
+     commitů: z grafu zbývaly dva osamocené sloupce a popisky, které
+     nad sebou neměly nic. Patku má KAŽDÝ DÍL ZVLÁŠŤ, ne celý týden,
+     protože hodiny a commity jsou dvě veličiny a prázdná může být jen
+     jedna z nich. Díl s nulovou výškou stojí na základně, takže patka
+     leží přesně na ní.
+
+     Prázdný díl přitom musí přijít o svůj materiál: obrys nese rámeček
+     a ten by i s nulovou výškou nechal po sobě dva body čáry, takže by
+     se prázdno četlo jako malá hodnota. */
+  .s-report .okno .duo i.pusto {
+    background: none;
+    border-color: transparent;
+  }
+  .s-report .okno .duo i.pusto::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--rule-d);
+  }
+  /* Useknutá hlava. Týž zoubek, jaký kreslí komponenta v etalon.css,
+     jenže ta ho věší na poslední díl celého sloupce (.bar.pretekla
+     i:last-of-type), takže by ho tady dostaly vždycky commity.
+     Přetéct může každá řada zvlášť, tak si zoubek nese ta, které se to
+     opravdu stalo. Vlastní jméno usek, stejné jako na Kase za rok
+     (14-kasa-rok.html), aby se nepletlo s třídou komponenty. */
+  .s-report .okno .duo i.usek {
+    border-radius: 0;
+    clip-path: polygon(0 0, 8% 4px, 16% 0, 24% 4px, 32% 0, 40% 4px, 48% 0,
+      56% 4px, 64% 0, 72% 4px, 80% 0, 88% 4px, 96% 0, 100% 3px, 100% 100%, 0 100%);
+  }
   /* Popisek týdne má vlastní třídu pop: holé "span" by chytilo i obal
-     duo a srazilo sloupce na výšku popisku. */
+     duo a srazilo sloupce na výšku popisku. Je mimo tok, viz výplň
+     sloupce výš, a má pevnou výšku i tam, kde je prázdný, jinak by se
+     základna stupnice zvlnila. Číslice jsou tabulkové, aby data stála
+     ve sloupci pod sebou. */
   .s-report .okno .bar .pop {
-    height: 9px;
-    margin-top: 3px;
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 12px;
+    line-height: 12px;
+    text-align: center;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
-  .s-report .okno .bar.hi .pop { color: var(--ink); }
+  /* Protnutý týden, tedy ten, do kterého sahá období reportu. Vlastní
+     jméno, ne hi: hi znamená v komponentě zdůrazněný sloupec a na
+     Boardu (72-github.js) poslední týden, kdežto tady se barví popisek,
+     ne sloupec. Dvě obrazovky si pod jednou třídou nesmí tvrdit dvě
+     různé věci. */
+  .s-report .okno .bar.protnuty .pop { color: var(--ink); }
 
   /* Rytá věta a mikropopisky pod grafem. Věta, ne štítek, tak nemá
      verzálky ani prostrkání, jen rytinu do desky. */
@@ -5435,8 +5764,11 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
      vedle něj. Změřeno na iPhonu SE (375x667) nad týmiž daty: hlava
      s grafem nechala papíru 77 bodů, tedy necelé čtyři řádky
      z patnáctiřádkového reportu (řádek je 20 bodů). Graf i s linkou,
-     štítkem a vzduchem stojí 88 bodů, což je přesně těch pár řádků.
-     Na 390x844 se nic neschovává, tam papír unese dvanáct řádků.
+     štítkem a vzduchem stál tehdy 88 bodů, což je přesně těch pár
+     řádků; po přestavbě pásu ze 40 na 64 bodů a po přesunu legendy
+     pod graf (vzduch s1 a řádek štítku, dohromady 21 bodů) je to
+     133 bodů, tedy o důvod víc ho na krátkém displeji neukazovat.
+     Na 390x844 se nic neschovává, tam papír unese deset řádků.
 
      Odchází graf, ne dvojice čísel: hodiny s commity jsou důvod, proč
      obrazovka existuje, kdežto graf je stupnice k oknu souboru a to,
@@ -5570,13 +5902,32 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   .s-github .stats .stat .lbl { font-size: 8.5px; letter-spacing: 0.1em; }
 
   /* Hlavní graf. Sloupce jsou komponenta .bars z etalon.css, materiály
-     z 23-vyhled.html. Plocha pro sloupce je 68 minus popisek 12 minus
-     jeho odsazení 8, tedy 48, a stejné číslo má modul v konstantě
-     VYSKA. Když se změní jedno, musí se druhé taky. */
-  .s-github .graf { position: relative; }
-  .s-github .graf .bars { height: 68px; gap: 4px; }
+     z 23-vyhled.html. Výšku pásu drží jedině tahle deklarace přes --pas
+     a modul píše procenta: rovnice mezi fragmentem a modulem tu bývala
+     dvakrát (VYSKA 48 a VYSKA_LIDE 32) a taková rovnice se dřív nebo
+     později rozejde.
+
+     Popisek týdne visí POD základnou, ne uvnitř pásu. Uvnitř pásu je
+     ze všech dílů flexový sourozenec popisku, takže je flex srazí, aby
+     se vešly i s ním, a srazí je nestejně: změřeno, díl na 50 % pásu
+     vyšel na 34 bodů místo 24 a nižší sloupce byly až o dvě pětiny
+     vyšší, než měly být. Takhle je pás 48 bodů celý pro data a dvacet
+     bodů pod ním patří popiskům, dohromady týchž 68 jako dřív. Pruh na
+     popisky drží odsazení plochy .graf, ne spodní okraj pásu: okraj by
+     se slil s okrajem další součástky a popisky by se ocitly v cizím
+     vzduchu. */
+  .s-github .graf { padding-bottom: 20px; }
+  .s-github .graf .bars { --pas: 48px; --zaklad: 0px; gap: 4px; }
   .s-github .bars .bar { gap: 0; }
-  .s-github .graf .bars .bar span { height: 12px; margin-top: 8px; white-space: nowrap; }
+  .s-github .graf .bars .bar span {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 8px;
+    height: 12px;
+    white-space: nowrap;
+  }
 
   /* Plný díl nese commity, v poloze Řádky přidané řádky. Šrafovaný
      obrys nad ním jsou ubrané řádky: stejná veličina, opačný směr,
@@ -5589,35 +5940,50 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     box-shadow: inset 0 0 0 1px var(--ink-3);
   }
 
-  /* Základna je rytá čára, sedí nad popisky, tedy na ZAKLAD = 20
-     bodech (popisek 12 plus odsazení 8), stejně jako na Runway. */
-  .s-github .graf .zaklad {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 20px;
-    height: 0;
-    border-bottom: 1px solid var(--rule-d);
-    box-shadow: 0 1px 0 var(--rule-l);
+  /* Useknutá hlava patří hornímu dílu. Komponenta ji dává poslednímu
+     dílu ve značkách a to je tady ten spodní, přidané řádky; nahoře
+     leží ubrané. V poloze Commity je horní díl plný a pravidlo
+     z etalon.css platí beze změny, v poloze Řádky se zoubek přehodí
+     na šrafovaný díl, jinak by se hlava usekla uprostřed sloupce. */
+  .s-github .bars .bar.pretekla:not(.plny) i.pl { border-radius: 0; clip-path: none; }
+  .s-github .bars .bar.pretekla:not(.plny) i.ub {
+    clip-path: polygon(0 0, 8% 4px, 16% 0, 24% 4px, 32% 0, 40% 4px, 48% 0,
+      56% 4px, 64% 0, 72% 4px, 80% 0, 88% 4px, 96% 0, 100% 3px, 100% 100%, 0 100%);
   }
 
-  /* Nízké pruhy po lidech: 32 bodů čistých sloupců bez popisků, modul
-     drží totéž ve VYSKA_LIDE. Když se změní jedno, musí se druhé taky.
+  /* Řada týdnů po lidech je .spark, tedy táž nízká řada, jakou nese
+     počítadlo na Kase (09-kasa.html): osmnáct bodů, dílek na týden,
+     bez popisků a bez vlastní osy. Dřív to byly plné sloupce .bars
+     vysoké 32 bodů a pod poslední řadou ještě jednou popisky týdnů,
+     takže sekce nesla padesát bodů kresby, která říká totéž co graf
+     nad ní, jen o jednom člověku.
+
      Týdny všech lidí jsou tytéž a ve stejném pořadí jako kořenové
-     (tym/README.md), takže pruhy stojí ve svislém zákrytu a čtou se
-     jako matice bez párování. Popisky týdnů jen jednou, v řadě .osy
-     pod posledním pruhem. */
-  .s-github .nizke { height: 32px; gap: 4px; margin-top: 8px; }
-  .s-github .osy { display: flex; gap: 4px; margin-top: 4px; }
-  .s-github .osy span {
-    flex: 1;
-    text-align: center;
-    font-size: 8.5px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-    white-space: nowrap;
+     (tym/README.md), takže řady stojí ve svislém zákrytu a čtou se
+     jako matice bez párování.
+
+     Materiály jsou opsané z Kasy, protože .spark v etalon.css zatím
+     není: je to druhé místo v appce, kde ta řada stojí, a druhé místo
+     je zrovna ta chvíle, kdy se součástka stěhuje do katalogu. Až se
+     přestěhuje, zůstane tady jen výška, rozestup a odsazení. */
+  .s-github .spark {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 18px;
+    margin-top: 6px;
   }
+  .s-github .spark i {
+    flex: 1;
+    min-height: 2px;
+    border-radius: 1px 1px 0 0;
+    background: var(--ink-2);
+    transition: height 0.42s var(--ease);
+  }
+  .s-github .spark i.hi { background: var(--ink); }
+  /* Prázdný týden kreslí stopu, tedy značku pozice na základně. Táž
+     mluva jako .bar.pusto v etalon.css a .spark i.pusto na Kase. */
+  .s-github .spark i.pusto { height: 2px; background: var(--rule-d); }
 
   /* Řádek člověka. Užší než obecná položka: nad sebou má hlavní graf
      a pod sebou pruh, deska nese matici, ne seznam. Dělí je vlasová
@@ -5699,18 +6065,26 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   /* ============================================================
      MŘÍŽKA PŘÍSPĚVKŮ
 
-     53 sloupců na 7 řádků se na displej telefonu vejde jedině tehdy,
+     Až 53 sloupců na 7 řádků se na displej telefonu vejde jedině tehdy,
      když se nekreslí v bodech, ale v soustavě viewBoxu a nechá se
      zmenšit. Rozteč 13, buňka 10, takže mezera 3: v poměru je to táž
      mřížka jako na profilu GitHubu. Při šířce plochy kolem 346 bodů
-     vyjde buňka na 4,9 bodu a celá mřížka na 43 bodů na výšku.
+     vyjde buňka na 4,9 bodu a celá mřížka na 43 bodů na výšku. Kolik
+     sloupců se opravdu nakreslí, řídí délka řady dnů, ne konstanta:
+     kratší snímek dostane užší mřížku, ne mřížku plnou bílých týdnů,
+     které v souboru vůbec nejsou.
 
      Kreslí se rytinou, ne barvou. Prázdný den je obrys vlasovou
      linkou, tedy zářez bez tuše; čtyři stupně nad ním jsou táž tuš
-     v houstnoucí sytosti. Zelená z GitHubu tady nemá co dělat: appka
-     je černobílá a jeden barevný ostrůvek by z přístroje udělal
-     web. Sytost nese hodnotu stejně dobře jako odstín a v obou
-     skinech se obrátí sama, protože --ink je proměnná skinu.
+     v houstnoucí sytosti a každý z nich má k tomu rytý obrys. Zelená
+     z GitHubu tady nemá co dělat: appka je černobílá a jeden barevný
+     ostrůvek by z přístroje udělal web. Sytost nese hodnotu stejně
+     dobře jako odstín a v obou skinech se obrátí sama, protože --ink
+     je proměnná skinu.
+
+     Hranice stupňů nejdou po čtvrtinách maxima, ale po kvantilech
+     nenulových dnů (modul, funkce prahy). Jeden den se čtyřiceti
+     commity jinak posadil celý zbytek roku do prvního stupně.
      ============================================================ */
   .s-github .mrizka { display: block; width: 100%; height: auto; }
   .s-github .mrizka .u0 {
@@ -5718,10 +6092,26 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     stroke: var(--rule-d);
     stroke-width: 1.6;
   }
-  .s-github .mrizka .u1 { fill: var(--ink); fill-opacity: 0.20; }
-  .s-github .mrizka .u2 { fill: var(--ink); fill-opacity: 0.42; }
-  .s-github .mrizka .u3 { fill: var(--ink); fill-opacity: 0.68; }
-  .s-github .mrizka .u4 { fill: var(--ink); fill-opacity: 1; }
+  /* Stupně nad nulou nesou tuš v houstnoucí sytosti a k tomu rytý
+     obrys. Sytost sama na spodních stupních na látku nedosáhla:
+     změřeno 1,55:1 u prvního a 2,78:1 u druhého proti požadovaným
+     3:1, a docs/03-design.md:393 tutéž vadu u sloupců jednou opravil
+     právě obrysem (1,02:1 na 4,92:1). Obrys drží tuš 3, tedy 5,1:1
+     v Dni i v Noci, a nechává sytost dál nést hodnotu. Spodní hranice
+     řady se proto zvedla z 0,20 na 0,34: pod tím je den s jedním
+     commitem skoro k nerozeznání od prázdného. */
+  .s-github .mrizka .u1,
+  .s-github .mrizka .u2,
+  .s-github .mrizka .u3,
+  .s-github .mrizka .u4 {
+    fill: var(--ink);
+    stroke: var(--ink-3);
+    stroke-width: 0.8;
+  }
+  .s-github .mrizka .u1 { fill-opacity: 0.34; }
+  .s-github .mrizka .u2 { fill-opacity: 0.56; }
+  .s-github .mrizka .u3 { fill-opacity: 0.78; }
+  .s-github .mrizka .u4 { fill-opacity: 1; }
   .s-github .mrizka text {
     fill: var(--ink-3);
     font-family: inherit;
@@ -5729,10 +6119,28 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     letter-spacing: 0.04em;
   }
 
-  /* Legenda má vlastní malou mřížku, tak si drží pevnou velikost
-     a nesmí se roztáhnout přes celou šířku jako ta velká. */
-  .s-github .legenda { display: flex; align-items: center; gap: 7px; }
-  .s-github .legenda .mrizka { width: 62px; flex: none; }
+  /* Legenda mřížky. Vzorek je stejně velká buňka, jakou má mřížka nad
+     ním, tedy kolem pěti bodů: vzorek z deseti bodů byl dvakrát větší
+     než věc, kterou popisuje, a srovnání spíš pletl. Řada drží celou
+     šířku plochy, protože nalepená vlevo nechávala 227 bodů prázdna
+     vpravo pod mřížkou, která je široká celá. Popisky píše modul a jsou
+     to skutečné hranice stupňů, ne slova Míň a Víc. */
+  .s-github .legenda {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .s-github .legenda .kus { display: flex; align-items: center; gap: 4px; }
+  .s-github .legenda .mrizka { width: 5px; flex: none; }
+  .s-github .legenda i {
+    font-style: normal;
+    font-size: 8.5px;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+    white-space: nowrap;
+    text-shadow: var(--engrave);
+  }
 
   /* Výzva k připojení. Týž tvar jako prázdný stav, jen s tlačítkem:
      je to prázdno, které má jedinou smysluplnou akci. */
@@ -6836,6 +7244,9 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
           </div>
           <span class="lbl">Kč</span>
         </div>
+        <!-- Dvanáct měsíců zpátky, tenhle měsíc plnou tuší. Devátý dílek je
+             stopa, tedy měsíc, ve kterém nebylo nic: prázdno je stav, ne
+             díra v grafu. -->
       </div>
 
       <div class="rule bleed mt3"></div>
@@ -6875,19 +7286,26 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
           </span>
           <span class="lbl dph-cislo" data-p="dphCislo"></span>
         </div>
-        <div class="gauge pasek mt1" role="img"
-             aria-label="Obrat proti limitu pro plátcovství DPH">
-          <i class="hladina" data-p="dphHladina" style="width:19.71%"></i>
-          <i class="rys mez" data-p="dphMez" title="2 000 000 Kč, plátcem od dalšího roku"
-             style="transform:translateX(-21.15%)"></i>
-          <i class="rys" title="2 536 500 Kč, plátcem hned"></i>
+        <div class="gauge pasek mt1" data-p="dphPasek" role="img"
+             aria-label="Obrat proti limitu pro plátcovství DPH, schodová čára je průběh roku po měsících">
+          <i class="hladina" data-p="dphHladina" style="width:25.00%"></i>
+          <svg class="schody" viewBox="0 0 100 100" preserveAspectRatio="none"
+               aria-hidden="true">
+            <!-- Leden až srpen. Šestý schod nemá šířku, tedy měsíc, ve kterém
+                 nepřišlo nic, a osmý taky: srpen běží a zatím je prázdný. -->
+            <path data-p="dphSchody" d="M0 100 L0.00 91.67 L4.20 91.67 L4.20 83.33 L9.80 83.33 L9.80 75.00 L11.40 75.00 L11.40 66.67 L16.90 66.67 L16.90 58.33 L21.30 58.33 L21.30 50.00 L21.30 50.00 L21.30 41.67 L25.00 41.67 L25.00 33.33 L25.00 33.33"/>
+          </svg>
+          <i class="rys mez" data-p="dphMez" title="80 % limitu, tady se rozsvítí kontrolka"
+             style="transform:translateX(-20%)"></i>
+          <i class="rys" title="2 000 000 Kč, limit pro plátcovství DPH"></i>
         </div>
       </div>
 
       <div class="hstack mt2">
-        <div class="gauge sklo" role="img"
-             aria-label="Díl měsíčního příjmu, který patří státu">
+        <div class="gauge sklo" data-p="danSklo" role="img"
+             aria-label="Díl měsíčního příjmu, který nezůstane: daň plnou tuší, provoz šrafou">
           <i class="hladina" data-p="danHladina" style="height:30%"></i>
+          <i class="hladina provoz" data-p="danProvoz" style="height:23%;bottom:30%"></i>
         </div>
         <div class="grow">
           <span class="lbl" data-p="danNazev"></span>
@@ -6938,26 +7356,37 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     <div class="stage">
 
       <div class="pair mt3">
-        <span class="lbl">Posledních dvanáct měsíců</span>
+        <div class="head-line graf-hlava">
+          <span class="lbl">Posledních dvanáct měsíců</span>
+          <span class="lbl legenda"><i></i>Kč<i class="obrys"></i>hodiny</span>
+        </div>
         <div class="hstack">
           <div class="hero sm" data-p="soucet"></div>
           <span class="lbl">Kč</span>
         </div>
       </div>
 
-      <div class="bars mt3" data-p="sloupce">
-        <div class="bar"><i style="height:21px"></i><span></span></div>
-        <div class="bar"><i style="height:28px"></i><span>X</span></div>
-        <div class="bar"><i style="height:24px"></i><span></span></div>
-        <div class="bar"><i style="height:20px"></i><span></span></div>
-        <div class="bar"><i style="height:27px"></i><span>I</span></div>
-        <div class="bar"><i style="height:22px"></i><span></span></div>
-        <div class="bar"><i style="height:52px"></i><span></span></div>
-        <div class="bar"><i style="height:25px"></i><span>IV</span></div>
-        <div class="bar"><i style="height:21px"></i><span></span></div>
-        <div class="bar"><i style="height:40px"></i><span></span></div>
-        <div class="bar"><i style="height:23px"></i><span>VII</span></div>
-        <div class="bar hi"><i style="height:7px"></i><span></span></div>
+      <!-- Dvojice na měsíc: vlevo peníze plnou tuší, vpravo hodiny obrysem.
+           Sedmý sloupec ukazuje useknutou hlavu, tedy měsíc nad stropem
+           stupnice, devátý stopu, tedy měsíc, ve kterém nebylo nic. Obojí
+           je stav, ne chyba, a proto stojí i v návrhové pravdě. -->
+      <div class="graf mt3" data-p="graf">
+        <div class="bars" data-p="sloupce" role="img"
+             aria-label="Dvanáct měsíců zpátky, příjem výplní a odpracované hodiny obrysem, čárkovaná ryska je měsíční průměr">
+          <div class="bar"><span class="duo"><i class="kc" style="height:29%"></i><i class="hod" style="height:34%"></i></span><span class="pop"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:38%"></i><i class="hod" style="height:41%"></i></span><span class="pop">X</span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:33%"></i><i class="hod" style="height:30%"></i></span><span class="pop"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:27%"></i><i class="hod" style="height:25%"></i></span><span class="pop"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:36%"></i><i class="hod" style="height:39%"></i></span><span class="pop">I</span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:30%"></i><i class="hod" style="height:28%"></i></span><span class="pop"></span></div>
+          <div class="bar"><span class="duo"><i class="kc usek" style="height:100%"></i><i class="hod" style="height:62%"></i></span><span class="pop"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:34%"></i><i class="hod" style="height:37%"></i></span><span class="pop">IV</span></div>
+          <div class="bar pusto"><span class="duo"><i class="kc"></i><i class="hod"></i></span><span class="pop"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:54%"></i><i class="hod" style="height:48%"></i></span><span class="pop"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:31%"></i><i class="hod" style="height:35%"></i></span><span class="pop">VII</span></div>
+          <div class="bar hi"><span class="duo"><i class="kc" style="height:9%"></i><i class="hod" style="height:12%"></i></span><span class="pop"></span></div>
+        </div>
+        <i class="ref" data-p="ref" style="transform:translateY(-32%)"><b>Průměr</b></i>
       </div>
 
       <div class="stats mt2" data-p="staty">
@@ -7815,23 +8244,33 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         </div>
 
         <!-- Týdny okna souboru na panelu, oddělené linkou a vzduchem.
-             Sloupce ukazují celé okno, VŠICHNI výplní a JÁ obrysem,
-             plnou tuš mají popisky týdnů protnutých obdobím reportu.
-             Když se období s oknem nepotkává ani jedním dnem, žádný
-             popisek tuš nemá a řekne to rytá věta pod grafem. Nula
-             kreslí 0 bodů, minimum 2 body má jen nenulová hodnota.
-             Linka je uvnitř obalu, aby odešla s grafem: bez sloupců
-             by dělila dvojici čísel od mikropopisku, který k ní
-             nepatří. -->
+             Sloupce ukazují celé okno a v každém týdnu stojí dvě
+             veličiny vedle sebe: hodiny z přístroje plnou plochou a
+             commity z GitHubu obrysem, ve kterém je vyplněný podíl
+             člověka u přístroje. Každá řada má vlastní stupnici, jinak
+             by se srovnávaly hodiny s commity. Prázdná pozice kreslí
+             patku na základně, ne nic. Plnou tuš mají popisky týdnů
+             protnutých obdobím reportu; když se období s oknem
+             nepotkává ani jedním dnem, žádný popisek tuš nemá a řekne
+             to rytá věta pod grafem. Výšky jsou v procentech pásu,
+             pás drží <style> výš přes --pas.
+
+             Linka je uvnitř obalu, aby odešla s grafem: bez sloupců by
+             dělila dvojici čísel od mikropopisku, který k ní nepatří.
+             Ze stejného důvodu je uvnitř i legenda. -->
         <div class="graf" data-p="graf">
           <div class="rule bleed"></div>
           <div class="hstack between mt2">
             <span class="lbl">Týdny okna</span>
-            <span class="lbl legenda" data-p="legenda"><i class="plny"></i>všichni
-              <i class="obrys"></i>já</span>
+            <span class="lbl">Dvě stupnice</span>
           </div>
           <div class="bars okno mt1" data-p="okno" role="img"
-               aria-label="Commity po týdnech okna souboru, všichni výplní a já obrysem, plnou tuší popisky týdnů protnutých obdobím reportu"></div>
+               aria-label="Týdny okna souboru, u každého hodiny z přístroje plnou plochou a commity z GitHubu obrysem, každá řada má vlastní stupnici, vyplněná část obrysu jsou commity člověka u přístroje, plnou tuší popisky týdnů protnutých obdobím reportu"></div>
+          <div class="legenda lbl mt1">
+            <span class="cast"><i class="plny"></i>hodiny</span>
+            <span class="cast"><i class="obrys"></i>commity</span>
+            <span class="cast" data-p="legendaJa"><i class="podil"></i>já</span>
+          </div>
         </div>
 
         <!-- Vysvětlení okna jedním mikropopiskem pod grafem: jak dlouhé
@@ -8024,17 +8463,12 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
              takže si legendu nese s sebou. -->
         <div class="mrizka-host mt3" data-p="mrizka"></div>
 
-        <div class="legenda mt1">
-          <span class="lbl">Míň</span>
-          <svg width="62" height="10" viewBox="0 0 62 10" aria-hidden="true" class="mrizka">
-            <rect class="u0" x="0.8" y="0.8" width="8.4" height="8.4" rx="2"/>
-            <rect class="u1" x="13" y="0" width="10" height="10" rx="2"/>
-            <rect class="u2" x="26" y="0" width="10" height="10" rx="2"/>
-            <rect class="u3" x="39" y="0" width="10" height="10" rx="2"/>
-            <rect class="u4" x="52" y="0" width="10" height="10" rx="2"/>
-          </svg>
-          <span class="lbl">Víc</span>
-        </div>
+        <!-- Legenda. Popisky jsou skutečné hranice stupňů z prahů, které
+             modul spočítal pro mřížku nad ní: slovo Víc neřeklo, jestli
+             je nejtmavší den za pět commitů, nebo za padesát, a přitom
+             to číslo modul zná. Odečítači obrazovky říká hodnotu popisek
+             mřížky, tahle řada je kresba. -->
+        <div class="legenda mt1" data-p="rokLegenda" aria-hidden="true"></div>
 
         <!-- Odkud denní čísla jsou. Musí to tu stát vždycky: kalendář
              příspěvků a spočítané commity nejsou totéž číslo a tvářit
@@ -8138,25 +8572,28 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
                Nula kreslí 0 bodů, minimum 2 body má jen nenulová
                hodnota. -->
           <div class="graf mt3">
+            <!-- Výšky dílů jsou v procentech pásu, ne v bodech: pás drží
+                 CSS přes --pas a stupnice jde po 95. percentil (strop 50
+                 nad těmihle pěti týdny), sdíleným nářadím z 05-graf.js.
+                 Základnu kreslí komponenta .bars sama. -->
             <div class="bars" data-p="sloupce" role="img"
                  aria-label="Pět týdnů okna, commity týmu po týdnech, poslední týden plnou tuší">
               <div class="bar plny" title="týden od 12. 7., 12 commitů, 800 přidaných, 200 ubraných, 1 člověk">
-                <i class="ub"></i><i class="pl" style="height:19px"></i><span>12. 7.</span>
+                <i class="ub"></i><i class="pl" style="height:24.0%"></i><span>12. 7.</span>
               </div>
               <div class="bar plny" title="týden od 19. 7., 30 commitů, 2 400 přidaných, 700 ubraných, 2 lidé">
-                <i class="ub"></i><i class="pl" style="height:48px"></i><span>19. 7.</span>
+                <i class="ub"></i><i class="pl" style="height:60.0%"></i><span>19. 7.</span>
               </div>
               <div class="bar plny" title="týden od 26. 7., 8 commitů, 300 přidaných, 100 ubraných, 1 člověk">
-                <i class="ub"></i><i class="pl" style="height:13px"></i><span>26. 7.</span>
+                <i class="ub"></i><i class="pl" style="height:16.0%"></i><span>26. 7.</span>
               </div>
               <div class="bar plny" title="týden od 2. 8., 27 commitů, 1 200 přidaných, 340 ubraných, 2 lidé">
-                <i class="ub"></i><i class="pl" style="height:43px"></i><span>2. 8.</span>
+                <i class="ub"></i><i class="pl" style="height:54.0%"></i><span>2. 8.</span>
               </div>
               <div class="bar plny hi" title="týden od 9. 8., 28 commitů, 900 přidaných, 260 ubraných, 2 lidé">
-                <i class="ub"></i><i class="pl" style="height:45px"></i><span>9. 8.</span>
+                <i class="ub"></i><i class="pl" style="height:56.0%"></i><span>9. 8.</span>
               </div>
             </div>
-            <i class="zaklad"></i>
           </div>
 
           <!-- Přepínač náboje sloupců, tady i v pruzích po lidech.
@@ -8177,12 +8614,13 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
           <div class="pod mt1" data-p="vetaPocita" hidden></div>
         </div>
 
-        <!-- Po lidech: matice pruhů nad SPOLEČNOU stupnicí (jedno nej
-             za celou sekci, jinak pruhy lžou o poměru práce). Řádek je
-             účet ze souboru, spárovaný přes gh v nastaveni.lide, jinak
+        <!-- Po lidech: matice nízkých řad nad SPOLEČNOU stupnicí (jeden
+             strop za celou sekci, jinak řady lžou o poměru práce). Řádek
+             je účet ze souboru, spárovaný přes gh v nastaveni.lide, jinak
              holé jméno. Nulové položky se do subu nepíšou; revize se
              píšou i u člověka s nulou commitů, kdo čte cizí kód, je
-             vidět tady. -->
+             vidět tady. Popisky týdnů nese hlavní graf výš nad týmiž
+             týdny ve stejném pořadí, tady se už podruhé nepíšou. -->
         <div data-p="sekceLide">
           <span class="lbl mt3">Po lidech</span>
           <div class="mt1" data-p="lide"></div>
@@ -16822,25 +17260,59 @@ window.Etalon = window.Etalon || {};
     P.klapky(host, text);
   }
 
-  /** Hladina k limitu DPH. Stupnice jde od nuly po druhou hranici, tedy
-      po 2 536 500 Kč. Kratší ryska sedí na prvním limitu (2 000 000),
-      kde plátcovství začíná od dalšího roku, delší na konci stupnice,
-      kde platí okamžitě. Obě jsou rysky na jedné stupnici, protože obě
-      hlídají tutéž veličinu, jen jinak přísně. */
+  // Kdy se rozsvítí kontrolka limitu DPH, jako podíl limitu. Osmdesát
+  // procent je poslední chvíle, kdy se s tím dá něco dělat: přesunout
+  // fakturaci přes Nový rok jde jenom dopředu. Dřív se rozsvěcela až po
+  // překročení, tedy ve chvíli, kdy je rozhodnuto, a kontrolka, která se
+  // rozsvítí po nehodě, je ozdoba, ne přístroj.
+  var VAROVANI = 0.8;
+
+  /** Hladina k limitu DPH. Stupnice jde od nuly po limit, tedy po
+      2 000 000 Kč, a je to TÝŽ jmenovatel, jaký hlásí číslo nad ní.
+
+      Dřív měla stupnice konec na druhé hranici (2 536 500) a číslo dělilo
+      limitem, takže si přístroj odporoval se svým vlastním štítkem:
+      změřeno, při obratu 1 950 000 hlásil text 97,5 procenta a hladina
+      měla 76,88 procenta šířky. Jmenovatel je proto jeden a bere se
+      z dat, kde už hotový je: obratRok() vrací podil jako
+      min(1, obrat / limit). Tady se nedělí podruhé.
+
+      Druhá hranice na stupnici není. Není to dílek, ale stav za jejím
+      koncem: dokud se limit nepřekročí, nemá význam, a jakmile se
+      překročí, hladina dojede na doraz, useknutá hlava to přizná
+      a číslo řekne, který z obou případů nastal.
+
+      Kratší ryska sedí na osmdesáti procentech limitu, tedy tam, kde se
+      rozsvítí kontrolka. Ukazatel tak říká, kdy se rozsvítí, ne teprve
+      že svítí. */
   function kresliDPH(el, o) {
-    var konec = Math.max(o.ihned, o.limit * 1.05);
+    // Bez vyplněného limitu je podíl neznámo, ne nula. Prázdná dráha se
+    // pak čte jako začátek roku, což je poslední pravdivá věta, kterou
+    // ukazatel v takovém stavu má.
+    var podil = isFinite(o.podil) ? Math.max(0, Math.min(1, o.podil)) : 0;
+
     // Hladina je nádrž, tedy stoupá a nikdy neskáče. Dojezd si drží
     // pohyb.css, tady se jen zapíše hodnota, a to jen když se změnila.
     // Při příchodu obrazovky se nádrž nalije od nuly, protože ukazatel se
     // po zapnutí přístroje rozjede, ne že se objeví plný.
     var hladina = q(el, 'dphHladina');
     if (hladina) {
-      hladina.style.width = (Math.min(1, o.obrat / konec) * 100).toFixed(2) + '%';
+      hladina.style.width = (podil * 100).toFixed(2) + '%';
       priPrichodu(el, function () { rozjedZe(hladina, 'width', '0%'); });
     }
+    // Přes limit se hladina neškáluje dolů, dojede na doraz a zoubek
+    // přizná, že stupnice končí dřív než hodnota.
+    var pasek = q(el, 'dphPasek');
+    if (pasek) pasek.classList.toggle('pretekla', o.prekrocen);
+
     // Ryska mezní hodnoty dojede jako ručička, s pružinou z pohyb.css.
+    // Kam sedne, ví jediná konstanta, a je to táž, podle které se
+    // rozsvěcí kontrolka: mez na stupnici a práh kontrolky se nesmějí
+    // rozejít, jinak by ukazatel ukazoval na jiné místo, než hlídá.
     var mez = q(el, 'dphMez');
-    if (mez) mez.style.transform = 'translateX(' + (o.limit / konec * 100 - 100).toFixed(2) + '%)';
+    if (mez) mez.style.transform = 'translateX(' + (VAROVANI * 100 - 100).toFixed(2) + '%)';
+
+    kresliSchody(el, o);
 
     var stav = D.cislo(o.obrat) + ' / ' + D.cislo(o.limit);
     if (o.prekrocenIhned) stav = 'plátcem hned';
@@ -16852,14 +17324,82 @@ window.Etalon = window.Etalon || {};
       // Kontrolka naběhne a dohasne, ale jen když se stav obrátil. Poplach
       // je jiný pulz téže kontrolky, ne druhá kontrolka, tak se přepíná
       // zvlášť a nesmí se rozsvěcet znovu při každém překreslení.
-      P.kontrolka(lampa, o.prekrocen);
+      // Práh se čte z téhož podílu, jaký kreslí hladina. Kdyby se počítal
+      // znovu z obratu a limitu, byla by to druhá rovnice nad týmiž čísly
+      // a kontrolka by mohla svítit jinde, než kam ukazuje ryska.
+      P.kontrolka(lampa, podil >= VAROVANI);
       lampa.classList.toggle('poplach', o.prekrocenIhned);
     }
   }
 
-  /** Daň jako sklenice. Plná sklenice je to, co za měsíc přišlo, hladina
-      je díl, který není můj. Procento by se přečetlo hůř: hladina se
+  /** Kumulovaná schodová čára v dráze limitu. Vodorovně jsou koruny, tedy
+      táž stupnice jako u hladiny, svisle měsíce kalendářního roku. Schod
+      za měsíc je tak široký, kolik ten měsíc přinesl, a leží tak vysoko,
+      kolikátý v roce je. Čára, která stoupá strměji, než jde doprava,
+      znamená rok, který limit nedožene; čára, která utíká doprava,
+      znamená limit dřív než prosinec.
+
+      Kreslí se jen po dnešní měsíc. Měsíce, které ještě nebyly, mají
+      nulový přírůstek a čára by z nich udělala svislý tah k stropu, tedy
+      tvrzení o budoucnosti, které data nemají.
+
+      PROČ SE TU POČÍTÁ. Roční součet vrací data.js, jeho průběh ne, a vzít
+      ho z rok() nejde ze dvou důvodů: rok() je dvanáct měsíců zpátky, ne
+      kalendářní rok, a do částky počítá i nevyfakturované hodiny, kdežto
+      do obratu jde jedině zaplacená faktura. Pravidlo je proto opsané
+      z obratRok() a musí s ním zůstat v kroku: mění se v datech, tady se
+      jen dělí na měsíce. */
+  function kresliSchody(el, o) {
+    var cesta = q(el, 'dphSchody');
+    if (!cesta) return;
+
+    var poMesicich = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    D.db.platby.forEach(function (p) {
+      if (!p.zaplaceno) return;
+      var kdy = D.zDne(p.zaplaceno);
+      if (kdy.getFullYear() !== o.rok) return;
+      poMesicich[kdy.getMonth()] += p.castka;
+    });
+
+    var posledni = D.dnes().getMonth();
+    var kum = 0;
+    var x = 0;
+    var d = 'M0 100';
+    for (var i = 0; i <= posledni; i++) {
+      // Svisle napřed, vodorovně potom: měsíc nejdřív nastane a teprve
+      // pak přinese peníze. Měsíc bez jediné koruny tak zůstane svislým
+      // skokem, tedy výškou bez šířky, a na čáře je vidět, ne vynechaný.
+      var y = 100 - (i + 1) / 12 * 100;
+      d += ' L' + x.toFixed(2) + ' ' + y.toFixed(2);
+      kum += poMesicich[i];
+      x = o.limit > 0 ? Math.min(100, kum / o.limit * 100) : 0;
+      d += ' L' + x.toFixed(2) + ' ' + y.toFixed(2);
+    }
+    // Bez jediné koruny není co kreslit. Svislá čára nalepená na levé
+    // hraně by se z poloviny ořízla a nic by neřekla: prázdnou dráhu
+    // a nulu nad ní přečte člověk rychleji.
+    if (kum <= 0) d = '';
+    if (cesta.getAttribute('d') !== d) cesta.setAttribute('d', d);
+  }
+
+  /** Daň jako sklenice. Plná sklenice je to, co za měsíc přišlo, hladiny
+      jsou díl, který nezůstane. Procento by se přečetlo hůř: hladina se
       pozná bez čtení.
+
+      DVĚ HLADINY, ne jedna. Dole daň plnou tuší, nad ní provoz šrafou.
+      Jsou to dvoje peníze, které přišly a nezůstanou, a rozdíl mezi nimi
+      nese materiál, ne barva, stejně jako jisté a vážené na Runway.
+      Provoz stál dosud jen slovem v řádku pod sklenicí, takže hlavní
+      údaj obrazovky říkal míň, než kolik appka věděla.
+
+      PRÁZDNÁ SKLENICE V MĚSÍCI BEZ PŘÍJMU. Nula dělená nulou je neznámo,
+      ne celek. Dřív se v takovém měsíci sklenice nalila celá: změřeno,
+      třicet na šestačtyřiceti bodech plné tuše, tedy nejtmavší předmět
+      obrazovky, nad appkou, do které ještě nikdo nic nezapsal, a tvrdil,
+      že celý měsíc patří státu. Paušální daň se v takovém měsíci opravdu
+      platí, jenže to je částka vedle sklenice, ne díl v ní: podíl
+      z ničeho neexistuje. Sklenice proto zůstane prázdná a čárkované
+      hrdlo řekne, že se díl nedá spočítat, ne že je nulový.
 
       Tvar daně je v každém režimu jiný a je to věcný rozdíl, ne detail.
       Paušální daň je pevná částka, která přijde i v měsíci bez příjmu.
@@ -16870,17 +17410,38 @@ window.Etalon = window.Etalon || {};
     var n = D.db.nastaveni;
     var pausalni = n.danovyRezim === 'pausalni';
 
-    // Když příjem nepokryje ani pevnou daň, je sklenice plná. Prázdná by
-    // tvrdila, že státu z měsíce nepatří nic, a to u paušální daně neplatí.
-    var podil = p.zaplaceno > 0
-      ? Math.min(1, o.dan / p.zaplaceno)
-      : (o.dan > 0 ? 1 : 0);
+    var jePrijem = p.zaplaceno > 0;
+    var dilDan = jePrijem ? Math.min(1, o.dan / p.zaplaceno) : 0;
+    // Provoz se usekne o to, co ve sklenici zabrala daň. Dvě hladiny přes
+    // sto procent by lhaly o tom, kolik z měsíce zbývá, a přetečení má
+    // v appce jinou mluvu než tichý překryv.
+    var dilProvoz = jePrijem
+      ? Math.max(0, Math.min(1 - dilDan, o.provoz / p.zaplaceno))
+      : 0;
+
+    var sklo = q(el, 'danSklo');
+    if (sklo) {
+      sklo.classList.toggle('prazdne', !jePrijem);
+      var popis = jePrijem
+        ? 'Z příjmu ' + kc(p.zaplaceno) + ' nezůstane daň ' + kc(o.dan) +
+          ' a provoz ' + kc(o.provoz)
+        : 'Bez příjmu se díl, který nezůstane, spočítat nedá';
+      if (sklo.getAttribute('aria-label') !== popis) sklo.setAttribute('aria-label', popis);
+    }
+
     // Sklenice se nalévá zdola, stejně jako pásek limitu. Při příchodu od
-    // dna, pak už jen tehdy, když se díl státu opravdu změnil.
+    // dna, pak už jen tehdy, když se díl opravdu změnil.
     var h = q(el, 'danHladina');
     if (h) {
-      h.style.height = (podil * 100).toFixed(1) + '%';
+      h.style.height = (dilDan * 100).toFixed(1) + '%';
       priPrichodu(el, function () { rozjedZe(h, 'height', '0%'); });
+    }
+    // Druhá hladina plave na první, tedy se hýbe i tím, kam ji posadí daň.
+    var hp = q(el, 'danProvoz');
+    if (hp) {
+      hp.style.height = (dilProvoz * 100).toFixed(1) + '%';
+      hp.style.bottom = (dilDan * 100).toFixed(1) + '%';
+      priPrichodu(el, function () { rozjedZe(hp, 'height', '0%'); });
     }
 
     pis(el, 'danNazev', pausalni ? 'Paušální daň' : 'Rezerva na daně');
@@ -16888,6 +17449,15 @@ window.Etalon = window.Etalon || {};
     pis(el, 'danRezim', (pausalni ? 'Pevná částka' : n.rezerva + ' % z příjmu') +
       ', provoz ' + kc(o.provoz));
   }
+
+  /** Dvanáct měsíců pod počítadlem. Počítadlo umí říct jedno číslo a to
+      samo o sobě neřekne, jestli je měsíc dobrý, nebo špatný. Řada dvanácti
+      dílků to řekne bez jediného slova a bez druhého čísla na desce.
+
+      Měřítko a nula jdou přes sdílené nářadí z 05-graf.js, tedy stejně
+      jako na všech ostatních grafech: strop po 95. percentil, prázdný
+      měsíc kreslí stopu. Vlastní rovnice tady žádná není, výšku pásu drží
+      jedině CSS a modul píše procenta. */
 
   /** Paušály z péče. Jeden řádek: kolik jistého chodí každý měsíc a kolik
       klientů v péči paušál sjednaný nemá.
@@ -16985,6 +17555,9 @@ window.Etalon = window.Etalon || {};
       kresliDPH(el, o);
       kresliDan(el, p);
       kresliPausaly(el);
+      // Řada dvanácti měsíců zůstává i nad prázdnou appkou: dvanáct stop
+      // říká, že se měří rok a je zatím prázdný, kdežto schovaná řada by
+      // tvrdila, že se rok neměří vůbec.
     }
   };
 
@@ -17009,41 +17582,115 @@ window.Etalon = window.Etalon || {};
     return Math.round(soucet / hotove.length);
   }
 
-  function kresliSloupce(el, mesice) {
+  /** Sloupec je dvojice: vlevo peníze plnou tuší, vpravo odpracované
+      hodiny obrysem. Struktura sedí s návrhovou pravdou ve fragmentu,
+      protože sloupce se při dvanácti měsících nepřestavují, jen se do
+      nich zapisuje. */
+  function novySloupec() {
+    var bar = document.createElement('div');
+    bar.className = 'bar';
+    var duo = document.createElement('span');
+    duo.className = 'duo';
+    ['kc', 'hod'].forEach(function (rada) {
+      var i = document.createElement('i');
+      i.className = rada;
+      duo.appendChild(i);
+    });
+    var pop = document.createElement('span');
+    pop.className = 'pop';
+    bar.appendChild(duo);
+    bar.appendChild(pop);
+    return bar;
+  }
+
+  /** Dvanáct měsíců zpátky.
+
+      TŘI VĚCI, KTERÉ TOHLE OPRAVUJE, a všechny tři jsou změřené.
+
+      1. VÝŠKA SE PSALA V BODECH, a to do konstanty, která neodpovídala
+         ploše. Modul držel vyska 52, kdežto pás měl 74 bodů, z toho
+         dvanáct na popisek a osm na jeho odsazení, tedy 54 dostupných.
+         Rovnice mezi CSS a JS se rozešla o dva body a nikdo se to
+         nedozvěděl, protože flex to tiše dorovnal. Teď se píšou procenta
+         a výšku pásu drží jedině CSS přes --pas.
+
+      2. NULA MĚLA TŘI BODY, tedy přesně tolik, kolik měl měsíc za 20 000
+         Kč při stropu kolem 350 000. Prázdný měsíc se pak nedal odlišit
+         od slabého, což je z těch dvou ta horší lež: slabý měsíc je věc
+         k řešení, prázdný měsíc je věc k vysvětlení. Nula proto kreslí
+         stopu, tedy rytinu na základně, přes třídu pusto.
+
+      3. MĚŘÍTKO ŠLO PO MAXIMUM. Jedna doplacená zakázka za 900 000 proti
+         běžným měsícům srazila zbytek roku na nerozeznatelné dlaždice.
+         Strop teď jde po 95. percentil zaokrouhlený na hezké číslo a
+         hlava, která přeteče, se usekne a přizná.
+
+      Nová je druhá řada, tedy odpracované hodiny obrysem. rok() je
+      počítala odjakživa a zahazovaly se. Přitom právě ony vysvětlují
+      sloupec peněz: měsíc s hodinami a bez peněz je odvedená
+      a nevyfakturovaná práce, měsíc s penězi a bez hodin je doplatek za
+      práci dřívější. Každá řada má vlastní stupnici, protože koruny
+      a hodiny nejsou táž veličina, a míchat je do jedné by znamenalo, že
+      se hodinová sazba tváří jako fakt grafu. Říká to legenda nad grafem
+      a titulek sloupce. */
+  function kresliSloupce(el, mesice, prumer) {
     var host = q(el, 'sloupce');
     if (!host) return;
-    var nej = mesice.reduce(function (a, m) { return Math.max(a, m.castka); }, 0);
-    // Nejvyšší sloupec plus mezera a popisek se musí vejít do výšky grafu.
-    var vyska = 52;
+    var G = window.Etalon.graf;
+    var sKc = G.stupnice(mesice.map(function (m) { return m.castka; }));
+    var sHod = G.stupnice(mesice.map(function (m) { return m.minuty; }));
     var ted = D.dnes();
     var stavba = host.childElementCount !== mesice.length;
     if (stavba) host.textContent = '';
 
     mesice.forEach(function (m, i) {
       var sloupec = stavba ? null : host.children[i];
-      if (!sloupec) {
-        sloupec = document.createElement('div');
-        sloupec.className = 'bar';
-        sloupec.appendChild(document.createElement('i'));
-        sloupec.appendChild(document.createElement('span'));
-        host.appendChild(sloupec);
-      }
+      if (!sloupec) { sloupec = novySloupec(); host.appendChild(sloupec); }
+      var duo = sloupec.children[0];
+      // Výška se zapisuje do stávajícího dílu, ne do nového uzlu. Díl pak
+      // dojede přechodem z pohyb.css, a při příchodu obrazovky vyrostou
+      // sloupce ze základny po sobě zleva doprava, protože najezd() pustí
+      // na celou řadu rozjezd. Přestavěná řada by obojí zahodila.
+      var dilKc = G.pomer(m.castka, sKc.strop);
+      var dilHod = G.pomer(m.minuty, sHod.strop);
+      duo.children[0].style.height = dilKc.toFixed(1) + '%';
+      duo.children[1].style.height = dilHod.toFixed(1) + '%';
+      // Useknutou hlavu nese ta řada, které se to opravdu stalo. Každá má
+      // vlastní strop, takže přetéct může kterákoliv z nich sama.
+      duo.children[0].classList.toggle('usek', G.pretekla(m.castka, sKc.strop));
+      duo.children[1].classList.toggle('usek', G.pretekla(m.minuty, sHod.strop));
+      // Prázdný měsíc je prázdný v obojím. Měsíc s hodinami a bez peněz
+      // není prázdný, jen ještě nevyfakturovaný, a stopa by to zakryla.
+      sloupec.classList.toggle('pusto', dilKc === 0 && dilHod === 0);
+      sloupec.classList.toggle('hi', D.stejnyMesic(m.mesic, ted));
+
       // Popisek jen u čtvrtletí. Dvanáct popisků vedle sebe se na šířku
       // panelu nevejde a slilo by se to v šedý pruh, tak jsou popsané
       // jen hlavní dílky stupnice, stejně jako na skutečné stupnici.
       var mesic = m.mesic.getMonth();
       var popisek = mesic % 3 === 0 ? D.MESICE_3[mesic] : '';
-      // Výška se zapisuje do stávajícího dílu, ne do nového uzlu. Díl pak
-      // dojede přechodem z pohyb.css, a při příchodu obrazovky vyrostou
-      // sloupce ze základny po sobě zleva doprava, protože najezd() pustí
-      // na celou řadu rozjezd. Přestavěná řada by obojí zahodila.
-      var vyskaSloupce = nej > 0 ? Math.max(3, Math.round(m.castka / nej * vyska)) : 3;
-      var titulek = m.nazev + ', ' + kc(m.castka);
-      sloupec.classList.toggle('hi', D.stejnyMesic(m.mesic, ted));
-      sloupec.firstChild.style.height = vyskaSloupce + 'px';
-      if (sloupec.firstChild.title !== titulek) sloupec.firstChild.title = titulek;
-      if (sloupec.lastChild.textContent !== popisek) sloupec.lastChild.textContent = popisek;
+      if (sloupec.children[1].textContent !== popisek) {
+        sloupec.children[1].textContent = popisek;
+      }
+      var titulek = m.nazev + ', ' + kc(m.castka) + ', ' + D.hodiny(m.minuty) + ' h';
+      if (sloupec.title !== titulek) sloupec.title = titulek;
     });
+
+    // Ryska měsíčního průměru. Průměr stál dosud jen číslem pod grafem,
+    // takže se nedalo poznat, které měsíce byly nad ním a které pod ním,
+    // a přitom je to jediná otázka, kvůli které se na dvanáct sloupečků
+    // dívá. Posouvá se procentem vlastní výšky, tedy plochy pásu, takže
+    // ani ona nezná jedinou hodnotu v bodech.
+    var ref = q(el, 'ref');
+    if (ref) {
+      var dil = G.pomer(prumer, sKc.strop);
+      ref.hidden = !(dil > 0);
+      if (dil > 0) ref.style.transform = 'translateY(-' + dil.toFixed(1) + '%)';
+    }
+
+    var popis = 'Dvanáct měsíců zpátky, příjem výplní a odpracované hodiny ' +
+      'obrysem, čárkovaná ryska je měsíční průměr ' + kc(prumer);
+    if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
   }
 
   /** Předpověď po měsících. Jisté a vážené stojí každé zvlášť, protože
@@ -17136,14 +17783,17 @@ window.Etalon = window.Etalon || {};
 
       // Prázdno je stav, ne chyba. Graf a čísla se počítají tak jako tak,
       // jen se schovají: kresli musí skončit vždycky stejně, ať se pustí
-      // v jakémkoliv pořadí.
+      // v jakémkoliv pořadí. Schovává se celý graf i s ryskou průměru,
+      // ne jen řada sloupců: samotná ryska nad prázdnem by byla čára,
+      // která nemá co protínat.
       var prazdno = soucet === 0;
-      ukaz(el, 'sloupce', !prazdno);
+      ukaz(el, 'graf', !prazdno);
       ukaz(el, 'staty', !prazdno);
       ukaz(el, 'prazdno', prazdno);
 
-      kresliSloupce(el, mesice);
-      pisCislo(el, 'prumer', D.cislo(Math.round(soucet / mesice.length)));
+      var prumer = mesice.length ? Math.round(soucet / mesice.length) : 0;
+      kresliSloupce(el, mesice, prumer);
+      pisCislo(el, 'prumer', D.cislo(prumer));
       pisCislo(el, 'nejlepsi', D.cislo(nejlepsi.castka));
       pisCislo(el, 'zakazka', D.cislo(prumernaZakazka()));
       // Který měsíc to byl, se do třetiny šířky panelu nevejde. Popisek
@@ -22907,7 +23557,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       nedosáhlo a nedá se říct nic.
    3. Týden začíná NEDĚLÍ, tak ho dává GitHub. Kořenové tydny[] a
       lide[].tydny mají zaručeně stejný počet a pořadí týdnů, takže se
-      pruhy kreslí ve svislém zákrytu bez párování.
+      řady kreslí ve svislém zákrytu bez párování.
    4. Součty sedí, ledaže něco useklo o strop: useknuté číslo se rovná
       přesně stropu a rovnost součtů se pak nikde netvrdí.
 
@@ -22925,9 +23575,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
    (najezd NEBO lamely). Přepnutí Commity/Řádky volá P.lamely a mění
    jen style.height po dílech, nikdy nepřestavuje innerHTML celé
    plochy; přestavba je jen při jiném počtu sloupců, vzor
-   kresliSloupce() z 60-vyhled.js. Společné nej sekce Po lidech se
+   kresliSloupce() z 60-vyhled.js. Společná stupnice sekce Po lidech se
    přepočítává při každém přepnutí režimu i při každé změně dat,
    s ochranou proti dělení nulou.
+
+   Stupnice, díly i prázdno počítá sdílené nářadí z 05-graf.js: strop
+   jde po 95. percentil zaokrouhlený na hezké číslo, díl se píše
+   v PROCENTECH pásu, prázdný týden kreslí stopu a hodnota nad stropem
+   useknutou hlavu. Výšku pásu drží jedině CSS přes --pas, takže tady
+   žádná konstanta v bodech není. Dvě jich tu stály, VYSKA 48 a
+   VYSKA_LIDE 32, a obě jen proto, aby ručně seděly s <style> ve
+   fragmentu; taková rovnice mezi dvěma soubory se dřív nebo později
+   rozejde a flex ji tiše dorovná.
 
    Prázdný stav je hlavní stav: bez souboru značka modulu a věta,
    žádné nuly a žádná tabulka.
@@ -22955,6 +23614,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Rám se skládá až za moduly, takže se hledá při každém použití.
   function A() { return window.Etalon.app || null; }
 
+  // Sdílené nářadí grafů. Hledá se při použití, ne teď: pořadí modulů
+  // drží build.py podle jména souboru a obrazovka se o něj nemá opírat.
+  function G() { return window.Etalon.graf; }
+
   /** Činnost z GitHubu. Čtečka bydlí v app.js, který se skládá až za
       moduly, takže se na ni nesmí sáhnout dřív než při kreslení. Když
       tam ještě není, je to totéž jako chybějící soubor: prázdno. */
@@ -22964,14 +23627,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return { kdy: '', od: '', dnu: 0, repa: [], lide: [], tydny: [],
       pr: [], sloucene: [], issues: [] };
   }
-
-  // Výška plochy pro sloupce hlavního grafu. Musí sedět s <style> ve
-  // fragmentu 32-github.html: bars 68, popisek 12, jeho odsazení 8.
-  // Když se změní jedno, musí se druhé taky.
-  var VYSKA = 48;
-  // Nízké pruhy po lidech, bez popisků. Fragment drží tutéž hodnotu
-  // ve třídě .nizke (height 32px).
-  var VYSKA_LIDE = 32;
 
   // ============================================================
   // NÁŘADÍ
@@ -23070,10 +23725,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var MRIZKA_BUNKA = 10;    // hrana buňky, zbytek je mezera
   var MRIZKA_VLEVO = 26;    // pruh na popisky dnů
   var MRIZKA_NAHORE = 20;   // pruh na popisky měsíců
-  var MRIZKA_TYDNU = 53;
+  // Nejvíc týdnů, které se do mřížky vejdou. Kolik se jich doopravdy
+  // nakreslí, řekne délka pocty[]: napevno 53 nechalo při kratší řadě
+  // roztaženou mřížku na celý rok, tedy 73 % šířky bílých.
+  var MRIZKA_MAX = 53;
 
-  var MESICE_ZKR = ['I', 'II', 'III', 'IV', 'V', 'VI',
-    'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+  // Měsíce arabsky. Římská zkratka je na čtyři znaky (VIII) a čte se
+  // pomaleji než číslo, přitom celý zbytek appky píše datum číslicemi.
+  var MESICE_CIS = ['1.', '2.', '3.', '4.', '5.', '6.',
+    '7.', '8.', '9.', '10.', '11.', '12.'];
+
+  // Kolik nenulových dnů musí být, aby měly kvantily co dělit. Pod
+  // tímhle počtem skáčou prahy mezi dvěma návštěvami: u devíti dnů
+  // posune jediný commit medián o celý stupeň a mřížka se přebarví,
+  // aniž by se v roce cokoli změnilo.
+  var MRIZKA_DOST = 20;
+
+  // Pevné hranice pro krátkou řadu. Jsou to zdvojnásobující se kroky,
+  // tedy táž stupnice, jakou má člověk v hlavě: jeden commit, pár,
+  // hodně, celý den.
+  var MRIZKA_PEVNE = [1, 2, 4, 8];
 
   /** Snímek z dat, nebo null. Null znamená "neví se", ne "nic se
       nedělo": prázdný objekt se samými nulami by tvrdil druhé. */
@@ -23107,16 +23778,91 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return n;
   }
 
+  /** Kvantil ze setříděné řady, lineárně mezi sousedy. */
+  function kvantil(serazene, p) {
+    if (!serazene.length) return 0;
+    var i = (serazene.length - 1) * p;
+    var dolni = Math.floor(i);
+    var horni = Math.ceil(i);
+    if (dolni === horni) return serazene[dolni];
+    return serazene[dolni] + (serazene[horni] - serazene[dolni]) * (i - dolni);
+  }
+
+  /** Čtyři hranice stupňů, tedy od kolika commitů začíná který stupeň.
+      Jdou po KVANTILECH nenulových dnů, ne po čtvrtinách maxima: jeden
+      den se čtyřiceti commity jinak posadil všechny ostatní dny do
+      prvního stupně a z celého roku byla jednolitá světlá plocha.
+      Čtvrtiny rozdělení naopak drží ve všech čtyřech stupních zhruba
+      stejně dnů, takže je v mřížce vidět tvar roku.
+
+      Krátká řada kvantily neunese, tak dostane pevné hranice: pod
+      dvaceti nenulovými dny by prahy skákaly mezi dvěma návštěvami. */
+  function prahy(pocty) {
+    var kladne = pocty.filter(function (x) {
+      return typeof x === 'number' && isFinite(x) && x > 0;
+    }).sort(function (a, b) { return a - b; });
+    if (kladne.length < MRIZKA_DOST) return MRIZKA_PEVNE.slice();
+    // První stupeň začíná vždycky na jedničce: den s jedním commitem
+    // není prázdný den a nesmí spadnout pod stupnici.
+    var p = [1,
+      Math.ceil(kvantil(kladne, 0.25)),
+      Math.ceil(kvantil(kladne, 0.5)),
+      Math.ceil(kvantil(kladne, 0.75))];
+    // Řada musí růst. Když se kvantily potkají (spousta dnů po jednom
+    // commitu), rozestoupí se po jedničce, jinak by dva stupně
+    // znamenaly totéž a jeden z nich by v legendě lhal.
+    for (var i = 1; i < p.length; i++) {
+      if (p[i] <= p[i - 1]) p[i] = p[i - 1] + 1;
+    }
+    return p;
+  }
+
   /** Stupeň sytosti buňky. Nula je vlastní stupeň, ne nejsvětlejší
       z těch ostatních: prázdný den má být poznat od dne s jedním
-      commitem na první pohled, ne po zaostření. Zbytek je čtvrtina
-      rozsahu na stupeň, tedy táž stupnice, jakou má GitHub. */
-  function stupen(n, nej) {
-    if (!n) return 0;
-    var krok = nej / 4;
-    if (krok <= 0) return 1;
-    var u = Math.ceil(n / krok);
-    return u < 1 ? 1 : (u > 4 ? 4 : u);
+      commitem na první pohled, ne po zaostření. */
+  function stupen(n, p) {
+    if (!(n > 0)) return 0;
+    for (var i = p.length - 1; i >= 0; i--) if (n >= p[i]) return i + 1;
+    return 1;
+  }
+
+  /** Hranice stupňů slovy, pro legendu. Stupeň drží celá čísla, takže
+      se rozsah píše po jednotkách: 2 až 3, ne 2 až 4. */
+  function meze(p) {
+    var vse = ['0'];
+    for (var i = 0; i < p.length; i++) {
+      if (i + 1 === p.length) vse.push(p[i] + ' a víc');
+      else if (p[i + 1] - 1 <= p[i]) vse.push(String(p[i]));
+      else vse.push(p[i] + ' až ' + (p[i + 1] - 1));
+    }
+    return vse;
+  }
+
+  /** Jedna buňka mřížky. Prázdný den je obrys, tedy zářez bez tuše.
+      Stupně nad nulou jsou tuš v houstnoucí sytosti a k tomu rytý
+      obrys: samotná sytost na spodních stupních nedosáhla na látku
+      3:1 (změřeno 1,55:1 a 2,78:1) a docs/03-design.md:393 tutéž vadu
+      u sloupců jednou opravil právě obrysem. Kresba se odsadí o půl
+      tahu, takže vnější hrana tahu leží přesně na rastru a mřížka drží
+      rozteč, ať je buňka plná nebo prázdná. */
+  function bunka(u, x, y) {
+    var tah = u === 0 ? 0.8 : 0.4;
+    var hrana = MRIZKA_BUNKA - 2 * tah;
+    return '<rect class="u' + u + '" x="' + (x + tah) + '" y="' + (y + tah) +
+      '" width="' + hrana + '" height="' + hrana + '" rx="2"/>';
+  }
+
+  /** Legenda mřížky. Vzorek je stejně velká buňka jako v mřížce nad ním
+      a popisky jsou SKUTEČNÉ hranice stupňů, ne slova Míň a Víc: slovo
+      Víc neřekne, jestli je nejtmavší den za pět commitů, nebo za
+      padesát, a přitom to číslo modul zná. */
+  function legendaHtml(p) {
+    return meze(p).map(function (text, u) {
+      return '<span class="kus">' +
+        '<svg class="mrizka" viewBox="0 0 ' + MRIZKA_BUNKA + ' ' + MRIZKA_BUNKA +
+        '" aria-hidden="true">' + bunka(u, 0, 0) + '</svg>' +
+        '<i>' + esc(text) + '</i></span>';
+    }).join('');
   }
 
   /** Celá mřížka jedním řetězcem. Skládá se jen z čísel a z pevného
@@ -23127,10 +23873,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       mřížka se nikde neposouvá. Dny za dneškem se nekreslí vůbec:
       prázdná buňka by tvrdila, že se ten den nic nedělo, kdežto ten
       den ještě nebyl. */
-  function mrizkaSvg(s) {
+  function mrizkaSvg(s, p) {
     var pocty = s.pocty;
-    var nej = nejvic(pocty);
-    var sirka = MRIZKA_VLEVO + MRIZKA_TYDNU * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
+    // Kolik týdnů se doopravdy kreslí. Napevno 53 nechalo při kratší
+    // řadě mřížku roztaženou na celý rok: u tříměsíčního snímku zbylo
+    // 73 % šířky bílých a mřížka tvrdila, že se tři čtvrtiny roku
+    // nedělo nic, přitom ty dny v souboru vůbec nejsou.
+    var tydnu = Math.min(MRIZKA_MAX, Math.ceil(pocty.length / 7)) || 1;
+    var sirka = MRIZKA_VLEVO + tydnu * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
     var vyska = MRIZKA_NAHORE + 7 * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
     var kod = '';
 
@@ -23143,48 +23893,53 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
 
     var zacatek = D.zDne(s.od);
-    var poslednyMesic = -1;
     var poslednyPopisek = -99;
 
     for (var i = 0; i < pocty.length; i++) {
       var sloupec = Math.floor(i / 7);
       var radek = i % 7;
-      if (sloupec >= MRIZKA_TYDNU) break;
+      if (sloupec >= tydnu) break;
       var x = MRIZKA_VLEVO + sloupec * MRIZKA_ROZTEC;
       var y = MRIZKA_NAHORE + radek * MRIZKA_ROZTEC;
-      var u = stupen(pocty[i], nej);
+      kod += bunka(stupen(pocty[i], p), x, y);
 
-      // Prázdná buňka je obrys, tedy zářez. Kreslí se o půl tahu
-      // menší, aby linka nepřelezla rastr a mřížka držela rozteč.
-      if (u === 0) {
-        kod += '<rect class="u0" x="' + (x + 0.8) + '" y="' + (y + 0.8) +
-          '" width="' + (MRIZKA_BUNKA - 1.6) + '" height="' + (MRIZKA_BUNKA - 1.6) + '" rx="2"/>';
-      } else {
-        kod += '<rect class="u' + u + '" x="' + x + '" y="' + y +
-          '" width="' + MRIZKA_BUNKA + '" height="' + MRIZKA_BUNKA + '" rx="2"/>';
-      }
-
-      // Popisek měsíce nad prvním sloupcem, který do něj spadl.
-      // Dva popisky blíž než tři sloupce od sebe by se dotkly, tak
-      // se druhý vynechá: mřížka má být čitelná, ne úplná.
-      if (radek === 0) {
-        var d = new Date(zacatek.getTime() + i * 86400000);
-        var m = d.getMonth();
-        // Popisek se nesmí vysypat za pravý okraj mřížky. Nejdelší
-        // značka měsíce má čtyři znaky (VIII) a v soustavě viewBoxu
-        // zabere kolem 34 jednotek, takže se poslední sloupce
-        // popisují jen tehdy, když se to tam vejde celé.
-        var vejdeSe = x + 34 <= sirka;
-        if (m !== poslednyMesic && sloupec - poslednyPopisek >= 3 && vejdeSe) {
-          kod += '<text x="' + x + '" y="' + (MRIZKA_NAHORE - 7) + '">' + MESICE_ZKR[m] + '</text>';
+      // Popisek měsíce patří sloupci, ve kterém měsíc ZAČÍNÁ, ne
+      // neděli, která ten sloupec otevírá. Neděle leží před prvním
+      // dnem měsíce klidně o šest dní, takže popisek dřív ukazoval na
+      // týden, ve kterém ten měsíc ještě nebyl. Dva popisky blíž než
+      // tři sloupce od sebe by se dotkly, tak se druhý vynechá:
+      // mřížka má být čitelná, ne úplná.
+      var d = new Date(zacatek.getTime() + i * 86400000);
+      if (d.getDate() === 1 && sloupec - poslednyPopisek >= 3) {
+        var znacka = MESICE_CIS[d.getMonth()];
+        // Šířka značky v soustavě viewBoxu: číslice zabere kolem 9,5
+        // jednotky, tečka 5. Dřív se rezervovalo napevno 34 jednotek
+        // na římskou VIII, a ta rezerva brala popisek posledním dvěma
+        // týdnům roku, i když by se arabské číslo vešlo. Popisek se
+        // smí posunout doleva nejvýš o půl sloupce, tedy do mezery
+        // mezi buňkami; větší posun by ukazoval na cizí týden a to je
+        // horší než žádný popisek.
+        var sirkaZnacky = 9.5 * (znacka.length - 1) + 5;
+        var xz = Math.min(x, sirka - sirkaZnacky);
+        if (xz >= x - MRIZKA_ROZTEC / 2) {
+          kod += '<text x="' + (Math.round(xz * 10) / 10) + '" y="' +
+            (MRIZKA_NAHORE - 7) + '">' + znacka + '</text>';
           poslednyPopisek = sloupec;
         }
-        poslednyMesic = m;
       }
     }
 
-    return '<svg class="mrizka" viewBox="0 0 ' + sirka + ' ' + vyska + '" role="img" ' +
-      'aria-label="' + esc(popisMrizky(s)) + '">' + kod + '</svg>';
+    // Mřížka se smí zúžit, ne zvětšit. Kratší snímek má míň sloupců,
+    // ale buňka musí zůstat stejně velká jako v legendě a jako na
+    // jakémkoli jiném snímku: bez tohohle by se čtvrtletní snímek
+    // roztáhl na plnou šířku a jeho buňka by byla pětkrát větší než
+    // táž buňka o snímek vedle, takže by dvě mřížky nešly porovnat.
+    var plna = MRIZKA_VLEVO + MRIZKA_MAX * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
+    var podil = Math.round(1000 * sirka / plna) / 10;
+
+    return '<svg class="mrizka" style="max-width:' + podil + '%" ' +
+      'viewBox="0 0 ' + sirka + ' ' + vyska + '" preserveAspectRatio="xMinYMid meet" ' +
+      'role="img" aria-label="' + esc(popisMrizky(s)) + '">' + kod + '</svg>';
   }
 
   function popisMrizky(s) {
@@ -23228,7 +23983,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         : kusy(celkem, 'commit', 'commity', 'commitů')) + ' za rok');
     pis(el, 'rokJednotka', kalendar ? 'příspěvků za rok' : 'commitů za rok');
 
-    seznam(q(el, 'mrizka'), mrizkaSvg(s));
+    // Hranice stupňů se počítají jednou a kreslí dvakrát, do mřížky
+    // i do legendy. Dvě sady prahů o téže mřížce by si dřív nebo
+    // později začaly protiřečit.
+    var p = prahy(s.pocty);
+    seznam(q(el, 'mrizka'), mrizkaSvg(s, p));
+    seznam(q(el, 'rokLegenda'), legendaHtml(p));
 
     pis(el, 'rokZdroj', kalendar
       ? 'Kalendář příspěvků z GitHubu, tedy commity, issues, pull requesty i revize. Snímek z ' + D.datum(s.kdy) + '.'
@@ -23327,25 +24087,27 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // SLOUPCE
   //
-  // Jeden aparát pro týmový graf i nízké pruhy lidí, vzor
-  // kresliSloupce() z 60-vyhled.js: sloupce se nepřestavují zápisem,
-  // ale mění se výšky dílů po kusech, takže změna dat i přepnutí
-  // režimu jede přechodem. Přestavba jen při jiném počtu sloupců.
+  // Dvě kresby, jedno počítání. Hlavní graf je komponenta .bars
+  // z etalon.css, vzor kresliSloupce() z 60-vyhled.js; řady po lidech
+  // jsou .spark, tedy táž nízká řada, jakou nese počítadlo na Kase.
+  // Ani jedna se nepřestavuje zápisem, mění se výšky dílů po kusech,
+  // takže změna dat i přepnutí režimu jede přechodem. Přestavba je jen
+  // při jiném počtu sloupců.
   //
   // V poloze Commity nese sloupec commity týdne, v poloze Řádky je
   // dvoudílný: dole plný díl přidáno, nad ním šrafovaný díl ubráno.
   // Commity a řádky se nikdy nekreslí do jednoho grafu, mají různou
-  // stupnici. Nula kreslí 0 bodů, minimum 2 body má jen nenulová
-  // hodnota.
+  // stupnici. Nula nekreslí díl, kreslí stopu na základně: prázdný
+  // týden je stav, ne díra v grafu.
   // ============================================================
 
-  /** Nejvyšší hodnota, kterou má graf ukázat. Volající si ji přes
-      všechny své řady spočítá sám a ohlídá nulu, tady se jen měří
-      jeden pruh. */
-  function nejTydne(tydny, rezim) {
-    return tydny.reduce(function (a, t) {
-      return Math.max(a, rezim === 'radky' ? t.pridano + t.ubrano : t.commitu);
-    }, 0);
+  /** Hodnoty jedné řady týdnů podle polohy přepínače. Řádky se sčítají
+      obě, protože sloupec je v té poloze dvoudílný a stupnice měří celý
+      pohyb řádků, ne jen přidané. */
+  function hodnotyTydnu(tydny, rezim) {
+    return tydny.map(function (t) {
+      return rezim === 'radky' ? t.pridano + t.ubrano : t.commitu;
+    });
   }
 
   function novySloupec(sPopisky) {
@@ -23375,12 +24137,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return s;
   }
 
-  function kresliTydny(host, tydny, rezim, nej, vyska, sPopisky, zamlcRadky) {
-    if (!host) return;
+  /** Hlavní graf. Výšku pásu drží CSS přes --pas, tady se píšou jen
+      procenta: rovnice mezi fragmentem a modulem se tím ruší.
 
-    function dil(hodnota) {
-      return hodnota > 0 ? Math.max(2, Math.round(hodnota / nej * vyska)) : 0;
-    }
+      Sloupec je v poloze Řádky dvoudílný a oba díly se počítají proti
+      témuž stropu. Když týden přeteče, ukrojí se z HORNÍHO dílu, tedy
+      z ubraných: useknutá hlava má být useknutá shora, ne dorovnaná
+      dolů, jinak by spodní díl ukazoval míň, než kolik ho je. */
+  function kresliSloupce(host, tydny, rezim, strop, zamlcRadky) {
+    if (!host) return;
+    var g = G();
 
     var stavba = host.childElementCount !== tydny.length;
     if (stavba) host.textContent = '';
@@ -23390,27 +24156,66 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     tydny.forEach(function (t, i) {
       var bar = stavba ? null : host.children[i];
-      if (!bar) { bar = novySloupec(sPopisky); host.appendChild(bar); }
+      if (!bar) { bar = novySloupec(true); host.appendChild(bar); }
 
       var plny = rezim === 'radky' ? t.pridano : t.commitu;
       var ubrano = rezim === 'radky' ? t.ubrano : 0;
-      bar.children[0].style.height = dil(ubrano) + 'px';
-      bar.children[1].style.height = dil(plny) + 'px';
+      var dPl = g.pomer(plny, strop);
+      var dUb = Math.min(g.pomer(ubrano, strop), Math.max(0, 100 - dPl));
+      bar.children[0].style.height = dUb.toFixed(1) + '%';
+      bar.children[1].style.height = dPl.toFixed(1) + '%';
 
       // Zaoblená hlava patří hornímu dílu. Bez šrafovaného dílu ji
       // dědí plný, jinak by sloupec končil useknutě.
-      bar.classList.toggle('plny', dil(ubrano) === 0);
+      bar.classList.toggle('plny', dUb === 0);
+      // Prázdný týden kreslí stopu, tedy rytinu na základně. Nula není
+      // malá hodnota, ale řada týdnů se má číst jako stupnice, ne jako
+      // dva osamocené sloupce.
+      bar.classList.toggle('pusto', dUb === 0 && dPl === 0);
+      // Useknutá hlava: týden nad stropem se neškáluje dolů, usekne se
+      // a zoubek to přizná.
+      bar.classList.toggle('pretekla',
+        g.pretekla(rezim === 'radky' ? t.pridano + t.ubrano : t.commitu, strop));
       // Poslední týden plnou tuší jako dnešek v Týdnu, ale jen u
       // commitů: v poloze Řádky by plná tuš slila oba díly do sebe.
       bar.classList.toggle('hi', rezim === 'commity' && i === tydny.length - 1);
 
-      if (sPopisky) {
-        var popisek = (!obSloupec || i % 2 === 0) ? D.datumKratce(t.od) : '';
-        if (bar.children[2].textContent !== popisek) bar.children[2].textContent = popisek;
-      }
+      var popisek = (!obSloupec || i % 2 === 0) ? D.datumKratce(t.od) : '';
+      if (bar.children[2].textContent !== popisek) bar.children[2].textContent = popisek;
 
       var tt = titulek(t, zamlcRadky);
       if (bar.title !== tt) bar.title = tt;
+    });
+  }
+
+  /** Řada týdnů u jednoho člověka. Je to .spark, tedy táž nízká řada,
+      jakou nese počítadlo na Kase: osmnáct bodů, jeden dílek na týden,
+      bez popisků a bez vlastní osy.
+
+      Dvoudílný sloupec sem nepatří. Na osmnácti bodech by ze šrafování
+      byl šedý flek, tak dílek v poloze Řádky nese celý pohyb řádků
+      a přesná čísla drží titulek. Řada je popisek řádku, ne měřidlo. */
+  function kresliSpark(host, tydny, rezim, strop, zamlcRadky) {
+    if (!host) return;
+    var g = G();
+
+    var stavba = host.childElementCount !== tydny.length;
+    if (stavba) host.textContent = '';
+
+    var hodnoty = hodnotyTydnu(tydny, rezim);
+    tydny.forEach(function (t, i) {
+      var dil = stavba ? null : host.children[i];
+      if (!dil) { dil = document.createElement('i'); host.appendChild(dil); }
+
+      var vyska = g.pomer(hodnoty[i], strop);
+      // Prázdný týden si výšku nepíše: stopu kreslí třída a inline
+      // zápis by ji přebil, protože styl prvku je silnější než pravidlo.
+      dil.style.height = vyska > 0 ? vyska.toFixed(1) + '%' : '';
+      dil.classList.toggle('pusto', vyska === 0);
+      dil.classList.toggle('hi', rezim === 'commity' && i === tydny.length - 1);
+
+      var tt = titulek(t, zamlcRadky);
+      if (dil.title !== tt) dil.title = tt;
     });
   }
 
@@ -23473,8 +24278,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ukaz(el, 'pristroj', t.tydny.length > 0);
     if (!host || !t.tydny.length) return;
 
-    var nej = nejTydne(t.tydny, rezim) || 1;
-    kresliTydny(host, t.tydny, rezim, nej, VYSKA, true, pocita.length > 0);
+    // Strop po 95. percentil zaokrouhlený na hezké číslo, sdíleným
+    // nářadím z 05-graf.js. Dřív šla stupnice po nejvyšší hodnotu,
+    // takže jeden týden se zavedením repozitáře srazil zbytek okna na
+    // dvoubodové dlaždice a týdny za deset a za tři commity vypadaly
+    // stejně. Co přeteče, dostane useknutou hlavu a přizná to.
+    var s = G().stupnice(hodnotyTydnu(t.tydny, rezim));
+    kresliSloupce(host, t.tydny, rezim, s.strop, pocita.length > 0);
 
     var popis = rezim === 'radky'
       ? 'Řádky týmu po týdnech, jen z výchozí větve, dole přidané a nad nimi ubrané'
@@ -23497,11 +24307,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // PO LIDECH
   //
-  // Matice: řádek na účet v řazení ze souboru, pod ním nízký pruh
+  // Matice: řádek na účet v řazení ze souboru, pod ním nízká řada
   // z lide[].tydny. Týdny všech lidí jsou tytéž a ve stejném pořadí
-  // jako kořenové, takže pruhy stojí ve svislém zákrytu bez párování.
-  // Stupnice je SPOLEČNÁ pro celou sekci: jedno nej, jinak pruhy lžou
-  // o poměru práce. Popisky týdnů jen jednou, pod posledním pruhem.
+  // jako kořenové, takže řady stojí ve svislém zákrytu bez párování.
+  // Stupnice je SPOLEČNÁ pro celou sekci: jeden strop, jinak řady lžou
+  // o poměru práce.
+  //
+  // Vlastní osu sekce nemá. Popisky týdnů stály pod poslední řadou
+  // ještě jednou, přitom je nese hlavní graf o kus výš nad týmiž týdny
+  // ve stejném pořadí: druhá osa nic nepřidala a brala sedmnáct bodů
+  // desky. Kdo hledá týden, najde ho v titulku dílku.
   // ============================================================
 
   /** Sub řádku člověka: poslední práce a počty. Nulové položky se
@@ -23530,27 +24345,31 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return casti.join(', ');
   }
 
+  /** Má člověk v okně vůbec co ukázat? Ptá se na SOUČET, ne na délku
+      pole: týdny má stejné jako všichni ostatní, takže pole je plné
+      i tomu, kdo za celé okno neudělal nic, a jeho řada pak byla řada
+      samých stop, tedy osmnáct bodů prázdna na řádek.
+
+      Ptá se přes obě veličiny naráz, ne podle polohy přepínače. Kostra
+      řádků se skládá jedním zápisem a přepnutí Commity/Řádky ji musí
+      nechat stát, jinak by se při každém ťuknutí přestavěla celá sekce
+      a řádky by poskočily. */
+  function maCoUkazat(c) {
+    return c.tydny.some(function (t) {
+      return t.commitu > 0 || t.pridano > 0 || t.ubrano > 0;
+    });
+  }
+
   function radekCloveka(c, i) {
     var sub = subCloveka(c);
     return '<div class="clovek">' +
       '<div class="radek"><span class="txt">' + esc(jmeno(c.gh)) + '</span>' +
       '<span class="side txt tab">' + esc(D.cislo(c.commitu)) + '</span></div>' +
       (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') +
-      (c.tydny.length
-        ? '<div class="bars nizke" data-pruh="' + i + '" aria-hidden="true"></div>'
+      (maCoUkazat(c)
+        ? '<div class="spark" data-pruh="' + i + '" aria-hidden="true"></div>'
         : '') +
       '</div>';
-  }
-
-  /** Řada popisků týdnů, jednou pod posledním pruhem. Stejný počet a
-      stejné mezery jako pruhy, takže popisek stojí pod svým sloupcem. */
-  function osy(tydny) {
-    if (!tydny.length) return '';
-    var obSloupec = tydny.length > 8;
-    return '<div class="osy" aria-hidden="true">' + tydny.map(function (t, i) {
-      var popisek = (!obSloupec || i % 2 === 0) ? D.datumKratce(t.od) : '';
-      return '<span>' + esc(popisek) + '</span>';
-    }).join('') + '</div>';
   }
 
   function kresliLidi(el, t, rezim, pocita) {
@@ -23559,21 +24378,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!host || !t.lide.length) return;
 
     // Kostra řádků se skládá jedním zápisem a jen při změně dat.
-    // Přepnutí režimu ji nechává stát a mění jen výšky dílů níž.
-    var maPruhy = t.lide.some(function (c) { return c.tydny.length > 0; });
-    seznam(host, t.lide.map(radekCloveka).join('') + (maPruhy ? osy(t.tydny) : ''));
+    // Přepnutí režimu ji nechává stát a mění jen výšky dílků níž.
+    seznam(host, t.lide.map(radekCloveka).join(''));
 
-    // Společné nej za celou sekci, přepočítané při každém kreslení,
-    // tedy i při každém přepnutí režimu a každé změně dat. Nula by
-    // dělila nulou, tak se stupnice zvedne na jedničku.
-    var nej = t.lide.reduce(function (a, c) {
-      return Math.max(a, nejTydne(c.tydny, rezim));
-    }, 0) || 1;
+    // Společná stupnice za celou sekci, přepočítaná při každém kreslení,
+    // tedy i při každém přepnutí režimu a každé změně dat. Strop se bere
+    // ze VŠECH lidí naráz: dvě stupnice vedle sebe by z matice udělaly
+    // dva grafy a poměr práce by zmizel.
+    var vsechny = [];
+    t.lide.forEach(function (c) {
+      vsechny = vsechny.concat(hodnotyTydnu(c.tydny, rezim));
+    });
+    var s = G().stupnice(vsechny);
 
     var pruhy = host.querySelectorAll('[data-pruh]');
     [].forEach.call(pruhy, function (pruh) {
       var c = t.lide[Number(pruh.dataset.pruh)];
-      if (c) kresliTydny(pruh, c.tydny, rezim, nej, VYSKA_LIDE, false, pocita.length > 0);
+      if (c) kresliSpark(pruh, c.tydny, rezim, s.strop, pocita.length > 0);
     });
   }
 
@@ -24222,10 +25043,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pr: [], sloucene: [], issues: [] };
   }
 
-  // Výška sloupců v pruhu týdnů okna. Musí sedět s <style> ve fragmentu
-  // 30-report.html: plocha .okno 40, popisek 9 a jeho odsazení 3. Když
-  // se změní jedno, musí se druhé taky.
-  var VYSKA_OKNA = 28;
+  // Výšku pásu týdnů tenhle soubor nezná a znát nemá. Stála tu
+  // konstanta VYSKA_OKNA 28, která musela ručně sedět se <style> ve
+  // fragmentu, tedy pátá rovnice mezi CSS a JS z těch, které ruší
+  // 05-graf.js. Sloupce se teď píšou v procentech pásu a pás drží
+  // jedině .s-report .okno přes --pas.
 
   // ============================================================
   // NÁŘADÍ
@@ -24529,24 +25351,45 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // přepnutí období i člověka jede přechodem z pohyb.css a růst při
   // příchodu dá najezd na .bars zadarmo.
   //
-  // Dva sloupce na týden: VŠICHNI z kořenových tydny plnou výplní, JÁ
-  // z týdnů účtu člověka u přístroje obrysem, říká to legenda štítkem
-  // nad grafem. Graf se filtrem Já a Všichni nepřehazuje: obě řady jsou
-  // vidět naráz a rozejití je vidět jako mezera mezi výplní a obrysem.
+  // DVĚ VELIČINY NA TÝDEN, ne dvakrát jedna. Vlevo hodiny z přístroje
+  // plnou plochou, vpravo commity z GitHubu obrysem, tedy táž dvojice,
+  // jaká nad grafem stojí čísly. Hlavní číslo obrazovky jsou hodiny a
+  // do téhle chvíle mělo průběh jedině to vedlejší: graf uměl commity
+  // a hodiny ne, takže se stupnice týkala vždycky toho menšího z těch
+  // dvou čísel.
+  //
+  // JÁ JE PODMNOŽINA VŠECH, tak se kreslí UVNITŘ sloupce commitů jako
+  // vyplněná část obrysu. Dřív stálo vedle něj jako druhý díl, a dva
+  // díly vedle sebe tvrdí, že jsou to dvě nezávislé veličiny; nejsou,
+  // JÁ se ve VŠECH počítá podruhé. Podíl se měří z výšky sloupce, do
+  // kterého patří, ne ze stropu stupnice: jinak by klamal tam, kde se
+  // sloupec opřel o nejmenší viditelnou výšku z 05-graf.js.
+  //
+  // KAŽDÁ ŘADA MÁ VLASTNÍ STUPNICI. Hodina a commit nejsou tatáž
+  // jednotka a společná stupnice by je srovnávala, což není srovnání,
+  // ale nesmysl. Stojí to napsané štítkem nad grafem, protože z
+  // obrázku samotného se to poznat nedá.
   //
   // Sloupce ukazují CELÉ okno souboru a plnou tuš dostanou jen POPISKY
-  // týdnů protnutých obdobím reportu (třída hi na sloupci): okno je
-  // stupnice, období reportu značka na ní, a rozdíl dvou období
+  // týdnů protnutých obdobím reportu (třída protnuty na sloupci): okno
+  // je stupnice, období reportu značka na ní, a rozdíl dvou období
   // (pravidlo 5 z tym/README.md) se tak stane viditelnou mechanikou
   // přístroje. Když se období s oknem nepotkává ani jedním dnem,
   // žádná tuš není a řekne to rytá věta: nula commitů za okno mimo
   // report není zpráva o reportu.
+  //
+  // Třída se jmenuje protnuty, ne hi. Komponenta .bars v etalon.css má
+  // hi na zdůrazněný sloupec (plná tuš místo --ink-2) a Board si tím
+  // v 72-github.js značí poslední týden, kdežto tady by šlo o popisek
+  // protnutého týdne. Dvě obrazovky si pod jednou třídou nesmí tvrdit
+  // dvě různé věci.
   // ============================================================
 
-  /** Týdny účtu člověka u přístroje, tedy řada JÁ. Člověk bez
-      spárovaného účtu žádné týdny nemá a obrys se nekreslí: prázdno
-      je stav, ne nuly. Zákryt s kořenovými tydny drží čtečka souboru
-      (stejný počet a pořadí), viz pravidlo 3 v hlavičce. */
+  /** Týdny účtu člověka u přístroje, tedy podíl JÁ. Člověk bez
+      spárovaného účtu žádné týdny nemá a výplň uvnitř sloupce se
+      nekreslí: prázdno je stav, ne nuly. Zákryt s kořenovými tydny
+      drží čtečka souboru (stejný počet a pořadí), viz pravidlo 3
+      v hlavičce. */
   function tydnyJa(t) {
     var gh = '';
     D.lide().forEach(function (c) {
@@ -24561,15 +25404,41 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return ven;
   }
 
+  /** Poslední den týdne okna. Týden jde od neděle šest dní dopředu,
+      viz pravidlo 3 v hlavičce. */
+  function konecTydne(od) {
+    return D.den(D.posun(D.zDne(od), 6));
+  }
+
+  /** Odpracované minuty za jeden týden okna, tedy průběh hlavního čísla
+      obrazovky.
+
+      Bere se z report(), ne z D.minutyTydne(): minutyTydne() počítá jen
+      hodiny toho, kdo sedí u přístroje (moje() v data.js, a je to tam
+      schválně, viz komentář u minutyDne), kdežto číslo nad grafem se
+      řídí filtrem Já a Všichni. Pod filtrem Všichni by průběh ukazoval
+      jinou veličinu, než jaká nad ním stojí číslem, a to je přesně ten
+      druh lži, kvůli kterému tahle obrazovka existuje. report() se ptá
+      týmž pravidlem (patri()), takže hodiny v grafu a hodiny v hlavě
+      jsou totéž číslo, jen za jiné dny. */
+  function minutyZaTyden(od, kdoId) {
+    return D.report(od, konecTydne(od), kdoId).minut;
+  }
+
   function novySloupecOkna() {
     var bar = document.createElement('div');
     bar.className = 'bar';
     var duo = document.createElement('span');
     duo.className = 'duo';
-    duo.appendChild(document.createElement('i'));
-    var ja = document.createElement('i');
-    ja.className = 'ja';
-    duo.appendChild(ja);
+    var hod = document.createElement('i');
+    hod.className = 'hod';
+    duo.appendChild(hod);
+    // Commity nesou uvnitř sebe podíl JÁ, protože je to jejich
+    // podmnožina, ne druhá veličina.
+    var git = document.createElement('i');
+    git.className = 'git';
+    git.appendChild(document.createElement('b'));
+    duo.appendChild(git);
     bar.appendChild(duo);
     var pop = document.createElement('span');
     pop.className = 'pop';
@@ -24577,30 +25446,31 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return bar;
   }
 
-  function kresliOkno(el, t, r) {
+  function kresliOkno(el, t, r, kdoId) {
     var tydny = t.tydny;
     var host = ukaz(el, 'okno', tydny.length > 0);
     ukaz(el, 'graf', tydny.length > 0);
     if (!host || !tydny.length) { ukaz(el, 'oknoVeta', false); return; }
 
     var moje = tydnyJa(t);
-    // Obrys JÁ jen tehdy, když má co říct: v přístroji je víc lidí
-    // a účet člověka u přístroje týdny má. Sólo přístroj by kreslil
-    // tutéž řadu dvakrát a legenda by lhala o rozdílu.
+    // Podíl JÁ jen tehdy, když má co říct: v přístroji je víc lidí
+    // a účet člověka u přístroje týdny má. Sólo přístroj by vyplnil
+    // každý sloupec celý a legenda by lhala o rozdílu.
     var sJa = D.lide().length > 1 && moje.length === tydny.length;
     host.classList.toggle('bezJa', !sJa);
-    ukaz(el, 'legenda', sJa);
+    ukaz(el, 'legendaJa', sJa);
 
-    // Stupnice po nejvyšší hodnotě obou řad. Nula by dělila nulou, tak
-    // se zvedne na jedničku; nula pak kreslí 0 bodů a minimum 2 body
-    // má jen nenulová hodnota, vzor dil() z 60-vyhled.js.
-    var nej = tydny.reduce(function (a, x, i) {
-      return Math.max(a, x.commitu, sJa ? moje[i].commitu : 0);
-    }, 0) || 1;
-
-    function dil(n) {
-      return (n > 0 ? Math.max(2, Math.round(n / nej * VYSKA_OKNA)) : 0) + 'px';
-    }
+    // Dvě veličiny, dvě jednotky, tedy dvě stupnice. Obě se počítají
+    // sdíleným nářadím z 05-graf.js: strop jde po 95. percentil
+    // zaokrouhlený na hezké číslo, ne po maximum. Dřív šlo měřítko po
+    // nejvyšší hodnotu obou řad naráz a při nejvyšším týdnu 119 vyšel
+    // týden s 27 commity na 6 bodů z 28, tedy vedle plného sloupce
+    // vypadal jako zaokrouhlovací chyba.
+    var G = window.Etalon.graf;
+    var minuty = tydny.map(function (x) { return minutyZaTyden(x.od, kdoId); });
+    var commity = tydny.map(function (x) { return x.commitu; });
+    var sHod = G.stupnice(minuty);
+    var sGit = G.stupnice(commity);
 
     var stavba = host.childElementCount !== tydny.length;
     if (stavba) host.textContent = '';
@@ -24614,29 +25484,55 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (!bar) { bar = novySloupecOkna(); host.appendChild(bar); }
 
       var duo = bar.children[0];
-      duo.children[0].style.height = dil(x.commitu);
-      duo.children[1].style.height = sJa ? dil(moje[i].commitu) : '0px';
+      var hod = duo.children[0];
+      var git = duo.children[1];
 
-      // Týden jde od neděle od šest dní dopředu. Protíná se s obdobím
-      // reportu stejným pravidlem jako okno celé, viz potkajiSe().
-      var hi = potkajiSe(r, { od: x.od, do: D.den(D.posun(D.zDne(x.od), 6)) });
-      if (hi) protnuto++;
-      bar.classList.toggle('hi', hi);
+      // Procenta pásu, ne body. Výšku pásu drží jedině <style> ve
+      // fragmentu přes --pas, takže se rovnice mezi CSS a JS zrušila.
+      var vysHod = G.pomer(minuty[i], sHod.strop);
+      var vysGit = G.pomer(commity[i], sGit.strop);
+      hod.style.height = vysHod + '%';
+      git.style.height = vysGit + '%';
+
+      // Prázdná pozice kreslí patku, ne nic. Tři z pěti týdnů v
+      // tym.json mají nula commitů, takže po nich dřív nezbývalo nic
+      // a nad popiskem visel vzduch.
+      hod.classList.toggle('pusto', vysHod === 0);
+      git.classList.toggle('pusto', vysGit === 0);
+      // Useknutá hlava. Hodnota nad stropem se neškáluje dolů, usekne
+      // se a zoubek to přizná. Třída je usek, ne pretekla: pretekla
+      // věší komponenta na poslední díl celého sloupce, kdežto tady
+      // přetéká každá řada zvlášť, viz 30-report.html.
+      hod.classList.toggle('usek', G.pretekla(minuty[i], sHod.strop));
+      git.classList.toggle('usek', G.pretekla(commity[i], sGit.strop));
+
+      // Podíl JÁ z výšky sloupce commitů, do kterého patří. Ze stropu
+      // stupnice by se měřit nesměl: u sloupce, který se opřel o
+      // nejmenší viditelnou výšku, by výplň přetekla ven.
+      var podil = (sJa && commity[i] > 0)
+        ? Math.min(100, moje[i].commitu / commity[i] * 100) : 0;
+      git.children[0].style.height = podil + '%';
+
+      // Protíná se ten týden s obdobím reportu? Stejné pravidlo jako
+      // u okna celého, viz potkajiSe().
+      var vObdobi = potkajiSe(r, { od: x.od, do: konecTydne(x.od) });
+      if (vObdobi) protnuto++;
+      bar.classList.toggle('protnuty', vObdobi);
 
       var popisek = (!obSloupec || i % 2 === 0) ? D.datumKratce(x.od) : '';
       if (bar.children[1].textContent !== popisek) bar.children[1].textContent = popisek;
 
-      var titulek = 'týden od ' + D.datumKratce(x.od) + ', všichni ' + x.commitu +
-        ' ' + kusy(x.commitu, 'commit', 'commity', 'commitů') +
-        (sJa ? ', já ' + moje[i].commitu : '');
+      var titulek = 'týden od ' + D.datumKratce(x.od) + ', ' +
+        D.hodiny(minuty[i]) + ' h, ' + x.commitu + ' ' +
+        kusy(x.commitu, 'commit', 'commity', 'commitů') +
+        (sJa ? ', z toho já ' + moje[i].commitu : '');
       if (bar.title !== titulek) bar.title = titulek;
     });
 
-    var popis = sJa
-      ? 'Commity po týdnech okna souboru, všichni výplní a já obrysem, ' +
-        'plnou tuší popisky týdnů protnutých obdobím reportu'
-      : 'Commity po týdnech okna souboru, plnou tuší popisky týdnů ' +
-        'protnutých obdobím reportu';
+    var popis = 'Týdny okna souboru, u každého hodiny z přístroje plnou ' +
+      'plochou a commity z GitHubu obrysem, každá řada má vlastní stupnici' +
+      (sJa ? ', vyplněná část obrysu jsou commity člověka u přístroje' : '') +
+      ', plnou tuší popisky týdnů protnutých obdobím reportu';
     if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
 
     ukaz(el, 'oknoVeta', !protnuto);
@@ -25102,8 +25998,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         pis(el, 'oknoPod', veta + (/\.$/.test(veta) ? '' : '.'));
       }
 
-      // Týdny okna souboru na panelu: všichni výplní, já obrysem.
-      kresliOkno(el, t, r);
+      // Týdny okna souboru na panelu: hodiny plochou, commity obrysem
+      // a v něm podíl JÁ. Filtr se předává, protože hodiny v grafu
+      // musí být tytéž hodiny, jaké stojí číslem nad ním.
+      kresliOkno(el, t, r, kdoId);
 
       // Který den a který člověk se na displej zvlášť nepíše: stojí to na
       // prvních dvou řádcích textu hned pod linkou. Do textu to patří,

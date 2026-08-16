@@ -13,17 +13,34 @@
      které si žádá reakci.
 
      Limit DPH se od 1. 1. 2025 počítá za kalendářní rok, ne za klouzavých
-     dvanáct měsíců, proto u popisku stojí "letos". Hranice jsou dvě a obě jsou
-     na stupnici: kratší ryska sedí na 2 000 000 Kč, kde plátcovství začíná od
-     dalšího roku, delší na konci stupnice, tedy na 2 536 500 Kč, kde platí hned.
-     Kontrolka vlevo od popisku nesvítí, dokud je pod první ryskou.
+     dvanáct měsíců, proto u popisku stojí "letos". Stupnice jde od nuly po
+     limit, tedy po 2 000 000 Kč, a je to týž jmenovatel, jaký hlásí číslo nad
+     ní. Kratší ryska sedí na osmdesáti procentech limitu, tedy tam, kde se
+     rozsvítí kontrolka, delší na konci stupnice, tedy na limitu samotném.
+     Druhá hranice, 2 536 500 Kč a plátcovství okamžitě, na stupnici není:
+     není to dílek, ale stav za jejím koncem. Dokud se limit nepřekročí, nemá
+     význam, a jakmile se překročí, hladina dojede na doraz, useknutá hlava to
+     přizná a číslo řekne, který z obou případů nastal.
 
-     Daň je sklenice: plná sklenice je to, co za měsíc přišlo, hladina je díl,
-     který není můj. Hladina se přečte bez čtení, procento ne. Popisek říká,
-     který režim se počítá, protože sklenice sama to nepozná: paušální daň je
-     pevná částka i v měsíci bez příjmu, zálohy jsou podíl z toho, co přišlo.
-     Na stejném řádku stojí provoz, protože je to totéž: peníze, které přišly
-     a nezůstanou.
+     V dráze leží kumulovaná schodová čára po měsících. Vodorovně jsou koruny,
+     tedy táž stupnice jako u hladiny, svisle měsíce kalendářního roku: schod
+     za měsíc je tak široký, kolik ten měsíc přinesl, a leží tak vysoko,
+     kolikátý v roce je. Čára stoupající strměji než jde doprava znamená rok,
+     který limit nedožene, čára utíkající doprava znamená limit dřív než
+     prosinec. Kvůli téhle čáře je dráha dvacet bodů vysoká místo čtyř.
+
+     Daň je sklenice: plná sklenice je to, co za měsíc přišlo, hladiny jsou díl,
+     který nezůstane. Hladina se přečte bez čtení, procento ne. Dole daň plnou
+     tuší, nad ní provoz šrafou: dvoje peníze, které přišly a nezůstanou, a
+     rozdíl mezi nimi nese materiál, ne barva. Ryté dílky po čtvrtinách jsou na
+     stěně, takže se hladina dá odhadnout bez čísla. Popisek říká, který režim
+     se počítá, protože sklenice sama to nepozná: paušální daň je pevná částka
+     i v měsíci bez příjmu, zálohy jsou podíl z toho, co přišlo.
+
+     V měsíci bez příjmu je sklenice prázdná a hrdlo se rozčárkuje. Nula dělená
+     nulou je neznámo, ne celek: podíl z ničeho neexistuje. Paušální daň se
+     v takovém měsíci opravdu platí, ale to je částka vedle sklenice, ne díl
+     v ní.
 
      Poslední řádek jsou paušály z péče. Jistý příjem, který chodí každý měsíc,
      a počet klientů v péči, kteří paušál sjednaný nemají. Je to obchodní
@@ -70,8 +87,6 @@
   .s-kasa .row.propadla .k,
   .s-kasa .row.propadla .v { color: var(--ink); }
 
-  /* Hladina k limitu DPH. Dráha má vlastní token, aby prošla 3:1 jako
-     netextový prvek, stejně jako nesplněná část fázového pásku. */
   /* Popisek a stav na jedné lince. Čísla mají užší prostrkání než ražba
      popisku, jinak se dvojice do šířky panelu nevejde. Když je obrat
      v miliónech, ustoupí popisek, ne číslo. */
@@ -84,24 +99,61 @@
     font-variant-numeric: tabular-nums;
   }
   .s-kasa .gauge { position: relative; }
+  /* Dráha limitu DPH. Dvacet bodů, ne čtyři: vejde se do nich kumulovaná
+     čára roku, takže z pruhu je stupnice s průběhem. Hloubka je pryč
+     docela. Čtyřbodový pruh nesl 0 1px 0 var(--rule-l), tedy zapuštění
+     na prvku hluboko pod čtyřiadvaceti body, a přesně to má docs
+     03-design.md:446 na seznamu věcí, ze kterých je laciné retro: pod
+     dvaceti čtyřmi body se hloubka nepozná a jen to zašpiní. Hranice
+     dráhy je proto rytá čára, ne studna. Sama dráha má vlastní token,
+     aby prošla 3:1 jako netextový prvek, stejně jako nesplněná část
+     fázového pásku. */
   .s-kasa .gauge.pasek {
-    height: 4px;
-    border-radius: 999px;
+    height: 8px;
+    border-radius: 3px;
     background: var(--track);
-    box-shadow: 0 1px 0 var(--rule-l);
+    border: 1px solid var(--rule-d);
   }
   .s-kasa .gauge.pasek .hladina {
     position: absolute;
     left: 0;
     top: 0;
     bottom: 0;
-    border-radius: 999px;
+    border-radius: 2px;
     background: var(--ink);
+  }
+  /* Useknutá hlava hladiny. Nad limitem se hladina neškáluje dolů, dojede
+     na doraz a zoubek přizná, že stupnice končí dřív než hodnota. Táž
+     mluva jako u sloupce grafu v etalon.css, jen svisle. */
+  .s-kasa .gauge.pasek.pretekla .hladina {
+    border-radius: 2px 0 0 2px;
+    clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 12%, calc(100% - 4px) 25%,
+      100% 37%, calc(100% - 4px) 50%, 100% 62%, calc(100% - 4px) 75%,
+      100% 87%, calc(100% - 4px) 100%, 0 100%);
+  }
+  /* Kumulovaná čára roku. Celá leží uvnitř hladiny, protože poslední schod
+     končí přesně na obratu, tedy na pravé hraně hladiny. Potlačená tuš na
+     plné měří 3,2:1 v obou skinech, tedy nad laťkou 3:1 pro netextový
+     prvek. Tah se nesmí táhnout s deformací boxu, jinak by svislé kusy
+     byly vlas a vodorovné pruh. */
+  .s-kasa .gauge.pasek .schody {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .s-kasa .gauge.pasek .schody path {
+    fill: none;
+    stroke: var(--ink-3);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
   }
   /* Ryska je vrstva přes celou dráhu se značkou u pravé hrany. Posouvá se
      procentem šířky dráhy, takže jde animovat transformem a nemusí se
-     počítat v bodech. */
-  .s-kasa .gauge .rys { position: absolute; inset: -5px 0; pointer-events: none; }
+     počítat v bodech. Přes čáru roku, ne pod ní: je to mez stupnice. */
+  .s-kasa .gauge .rys { position: absolute; inset: -3px 0; z-index: 2; pointer-events: none; }
   .s-kasa .gauge .rys::after {
     content: "";
     position: absolute;
@@ -111,7 +163,7 @@
     width: 1px;
     background: var(--ink);
   }
-  .s-kasa .gauge .rys.mez::after { top: 3px; bottom: 3px; background: var(--ink-3); }
+  .s-kasa .gauge .rys.mez::after { top: 6px; bottom: 6px; background: var(--ink-3); }
 
   /* Sklenice. Stěna je rytá čára, ne zapuštěná plocha: na obrazovce smí
      vystupovat jenom počítadlo. Dno je zaoblené, hrdlo ne, aby se poznalo,
@@ -132,6 +184,56 @@
     background: var(--ink);
     box-shadow: inset 0 1px 0 var(--hi);
   }
+  /* Provoz je druhá hladina nad daní. Táž veličina, jiné peníze, tak je
+     rozdíl v materiálu: daň plná tuš, provoz šrafa, stejně jako jisté
+     a vážené na Runway. Vlastní přechod na bottom tu je proto, že
+     pohyb.css umí u hladiny jen výšku a šířku, a druhá hladina se hýbe
+     i tím, kam ji posadí ta první. */
+  .s-kasa .gauge.sklo .hladina.provoz {
+    bottom: auto;
+    background: repeating-linear-gradient(135deg,
+      var(--ink) 0 1px, transparent 1px 4px);
+    box-shadow: none;
+    transition: height 0.42s var(--ease), bottom 0.42s var(--ease);
+  }
+  /* Ryté dílky po čtvrtinách. Jsou na stěně, tedy nad hladinou i pod ní:
+     potlačená tuš měří na plné hladině 3,2:1 a na panelu je to běžný tón
+     mikropopisku, takže jedna vrstva stačí na obojí. Půlka má delší
+     rysku, jako na odměrce. */
+  .s-kasa .gauge.sklo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--ink-3), var(--ink-3)) 0 25% / 34% 1px no-repeat,
+      linear-gradient(var(--ink-3), var(--ink-3)) 0 50% / 58% 1px no-repeat,
+      linear-gradient(var(--ink-3), var(--ink-3)) 0 75% / 34% 1px no-repeat;
+  }
+  /* Prázdné sklo. Bez příjmu se díl spočítat nedá, tak sklenice nezůstane
+     plná, ale prázdná, a hrdlo se rozčárkuje. Čárka je v appce značka
+     "tady to teprve bude", ne "tady je nula". Stěna zůstává rytá čára,
+     přeruší se jen horní hrana, proto tři směrové stíny místo prstence. */
+  .s-kasa .gauge.sklo.prazdne {
+    box-shadow:
+      inset 1px 0 0 var(--ink-3),
+      inset -1px 0 0 var(--ink-3),
+      inset 0 -1px 0 var(--ink-3);
+  }
+  .s-kasa .gauge.sklo.prazdne::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    z-index: 2;
+    background: repeating-linear-gradient(to right,
+      var(--ink-3) 0 2px, transparent 2px 5px);
+  }
+
+
   .s-kasa .pod { font-size: 12px; line-height: 1.4; color: var(--ink-3); }
 
   /* Paušály. Když je částka dlouhá, ustoupí popisek, ne číslo: číslo je
@@ -184,6 +286,9 @@
           </div>
           <span class="lbl">Kč</span>
         </div>
+        <!-- Dvanáct měsíců zpátky, tenhle měsíc plnou tuší. Devátý dílek je
+             stopa, tedy měsíc, ve kterém nebylo nic: prázdno je stav, ne
+             díra v grafu. -->
       </div>
 
       <div class="rule bleed mt3"></div>
@@ -223,19 +328,26 @@
           </span>
           <span class="lbl dph-cislo" data-p="dphCislo">500 000 / 2 000 000</span>
         </div>
-        <div class="gauge pasek mt1" role="img"
-             aria-label="Obrat proti limitu pro plátcovství DPH">
-          <i class="hladina" data-p="dphHladina" style="width:19.71%"></i>
-          <i class="rys mez" data-p="dphMez" title="2 000 000 Kč, plátcem od dalšího roku"
-             style="transform:translateX(-21.15%)"></i>
-          <i class="rys" title="2 536 500 Kč, plátcem hned"></i>
+        <div class="gauge pasek mt1" data-p="dphPasek" role="img"
+             aria-label="Obrat proti limitu pro plátcovství DPH, schodová čára je průběh roku po měsících">
+          <i class="hladina" data-p="dphHladina" style="width:25.00%"></i>
+          <svg class="schody" viewBox="0 0 100 100" preserveAspectRatio="none"
+               aria-hidden="true">
+            <!-- Leden až srpen. Šestý schod nemá šířku, tedy měsíc, ve kterém
+                 nepřišlo nic, a osmý taky: srpen běží a zatím je prázdný. -->
+            <path data-p="dphSchody" d="M0 100 L0.00 91.67 L4.20 91.67 L4.20 83.33 L9.80 83.33 L9.80 75.00 L11.40 75.00 L11.40 66.67 L16.90 66.67 L16.90 58.33 L21.30 58.33 L21.30 50.00 L21.30 50.00 L21.30 41.67 L25.00 41.67 L25.00 33.33 L25.00 33.33"/>
+          </svg>
+          <i class="rys mez" data-p="dphMez" title="80 % limitu, tady se rozsvítí kontrolka"
+             style="transform:translateX(-20%)"></i>
+          <i class="rys" title="2 000 000 Kč, limit pro plátcovství DPH"></i>
         </div>
       </div>
 
       <div class="hstack mt2">
-        <div class="gauge sklo" role="img"
-             aria-label="Díl měsíčního příjmu, který patří státu">
+        <div class="gauge sklo" data-p="danSklo" role="img"
+             aria-label="Díl měsíčního příjmu, který nezůstane: daň plnou tuší, provoz šrafou">
           <i class="hladina" data-p="danHladina" style="height:30%"></i>
+          <i class="hladina provoz" data-p="danProvoz" style="height:23%;bottom:30%"></i>
         </div>
         <div class="grow">
           <span class="lbl" data-p="danNazev">Paušální daň</span>

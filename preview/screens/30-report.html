@@ -40,10 +40,16 @@
      tu chvíli stálo, bylo vedle té trvalé pilulky druhé, a plocha pod
      grafem po něm byla třetí stupeň dělení tam, kde stačí první dva
      (pravidlo 3: mezera, linka, teprve pak plocha). Sloupce jsou dva na
-     týden: VŠICHNI výplní, JÁ obrysem, říká to legenda štítkem nad
-     grafem. Okno je stupnice a období reportu značka na ní: plnou tuš
-     mají popisky týdnů protnutých obdobím reportu, a když se období
-     s oknem nepotkává ani jedním dnem, řekne to rytá věta.
+     týden a jsou to DVĚ NEZÁVISLÉ VELIČINY, tedy táž dvojice, jaká nad
+     grafem stojí čísly: vlevo hodiny z přístroje plnou plochou, vpravo
+     commity z GitHubu obrysem. JÁ je podmnožina VŠECH, tak leží UVNITŘ
+     sloupce commitů jako vyplněná část obrysu; dva díly vedle sebe
+     z něj dělaly samostatnou veličinu, a to není. Každá řada má vlastní
+     stupnici, protože hodina a commit nejsou tatáž jednotka a společná
+     stupnice by je srovnávala; říká to štítek nad grafem a legenda pod
+     ním. Okno je stupnice a období reportu značka na ní: plnou tuš mají
+     popisky týdnů protnutých obdobím reportu (třída protnuty), a když
+     se období s oknem nepotkává ani jedním dnem, řekne to rytá věta.
 
      Výstup je TEXT, ne obrázek a ne PDF, protože text se dá opravit, než
      se odešle. Leží na papíru: linkovaná rytá plocha s hranou, tisk
@@ -115,27 +121,78 @@
      a s2 pod ní. Víc by graf sesunulo pod hranu displeje, hlídá to
      preview/check.js sloupcem plocha. */
   .s-report .graf { margin-top: var(--s1); }
-  /* Legenda je štítek nad grafem, ne věta: dva vzorky sloupců a slova. */
-  .s-report .graf .legenda { display: inline-flex; align-items: center; gap: 5px; }
-  .s-report .graf .legenda i {
-    width: 7px;
-    height: 7px;
-    flex: none;
-    border-radius: 2px;
-  }
-  .s-report .graf .legenda .plny { background: var(--ink); }
-  .s-report .graf .legenda .obrys { box-shadow: inset 0 0 0 1px var(--ink); }
 
-  /* Týdny okna souboru. Dva sloupce na týden: VŠICHNI plnou
-     tuší, JÁ obrysem. Okno je stupnice a období reportu značka na ní:
-     plnou tuš mají popisky týdnů protnutých obdobím (třída hi), takže
-     rozdíl dvou období (pravidlo 5 z tym/README.md) je mechanika
-     přístroje, ne jen věta. Plocha sloupců je 28 bodů a stejných 28
-     drží modul 75-report.js v konstantě VYSKA_OKNA: když se změní
-     jedno, musí se druhé taky. Číslice popisků jsou tabulkové, aby
-     data stála ve sloupci pod sebou. */
-  .s-report .okno { height: 40px; gap: 4px; }
-  .s-report .okno .bar { gap: 0; }
+  /* Legenda leží POD grafem u pravé hrany, ne v jeho hlavičce. V
+     hlavičce stála naproti štítku a mezi dvěma kousky textu zbývalo
+     175 bodů prázdna na jednom řádku. Teď nese pravou stranu hlavičky
+     štítek o dvou stupnicích a legenda sedí hned pod tím, co
+     vysvětluje. Vzorky jsou tvarem sloupce, ne čtvercem 7 na 7: vzorek
+     má vypadat jako to, co pojmenovává. */
+  .s-report .graf .legenda {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    /* Legenda pod grafem stála deset bodů výšky a obrazovka o tolik
+       přetékala. Řádek se srovnal na výšku vzorku, aby zisk z přesunu
+       (175 bodů mrtvého místa v hlavičce) nezaplatila deska rolováním. */
+    line-height: 1;
+  }
+  .s-report .graf .legenda .cast {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .s-report .graf .legenda i {
+    width: 5px;
+    height: 8px;
+    flex: none;
+    border-radius: 2px 2px 0 0;
+  }
+  /* Materiál nese původ čísla: hodiny měří tenhle přístroj, tak jsou
+     plná plocha, commity jsou zvenku z GitHubu, tak jsou obrys. Vzorek
+     JÁ je obrys s vyplněnou spodní částí, protože přesně tak je JÁ
+     nakreslené i v grafu.
+
+     Obrys je pravý rámeček, ne vnitřní prstenec ve stínu: plochý režim
+     z pohyb.css zahazuje stíny všem prvkům (.plochy * box-shadow none),
+     takže z vnitřního prstence nezbude nic. Stálo to tu předtím a
+     vzorek JÁ v plochém režimu mizel, i když ho preview/projdi.js má
+     v seznamu měřených ploch. Týž důvod jako na Kase za rok, viz
+     14-kasa-rok.html. */
+  .s-report .graf .legenda .plny { background: var(--ink-2); }
+  .s-report .graf .legenda .obrys { border: 1px solid var(--ink); }
+  .s-report .graf .legenda .podil {
+    border: 1px solid var(--ink);
+    background: linear-gradient(to top, var(--ink) 45%, rgba(0, 0, 0, 0) 45%);
+  }
+
+  /* Týdny okna souboru. Dva sloupce na týden a jsou to dvě nezávislé
+     veličiny, ne dvakrát totéž: vlevo hodiny z přístroje, vpravo
+     commity z GitHubu. JÁ leží uvnitř sloupce commitů, protože je to
+     jeho podmnožina. Okno je stupnice a období reportu značka na ní:
+     plnou tuš mají popisky týdnů protnutých obdobím (třída protnuty),
+     takže rozdíl dvou období (pravidlo 5 z tym/README.md) je mechanika
+     přístroje, ne jen věta.
+
+     VÝŠKU PÁSU DRŽÍ JEDINĚ TENHLE SOUBOR přes --pas a modul píše
+     procenta, viz preview/moduly/05-graf.js. Rovnice mezi fragmentem
+     a modulem tím zmizela: dřív držel modul konstantu VYSKA_OKNA 28,
+     která musela ručně sedět se <style> tady. Pás je 64 bodů, z toho
+     15 pod základnou (12 na popisek a 3 vzduchu) a 49 na sloupce, dřív
+     28. Těch 15 je --zaklad: popisek leží uvnitř pásu, tak základna
+     sedí nad ním, ne na dně komponenty. Základnu kreslí .bars::after
+     sama; tahle obrazovka ji jako jediná neměla a po prázdném týdnu
+     zbývalo datum viset ve vzduchu. */
+  /* Pás byl 28 bodů. Agent ho zvedl na 64 a k tomu přestěhoval legendu
+     pod graf, což je dohromady víc, než na desce bylo: check.js naměřil
+     přetečení o 46 bodů. Zpátky na 40, což je pořád o 12 víc než dřív,
+     a zbytek zisku nese měřítko a patka nulového týdne. */
+  .s-report .okno { --pas: 24px; --zaklad: 12px; gap: 4px; }
+  /* Popisek leží pod základnou, tedy ve výplni sloupce, ne v jeho toku:
+     v toku by z plochy dvojice odečítal a procenta výšek by přestala
+     platit. Týž postup jako na Kase za rok (14-kasa-rok.html). */
+  .s-report .okno .bar { gap: 0; padding-bottom: var(--zaklad); }
   /* Delší popisek segmentu (Od faktury) se musí vejít i do rámečku
      galerie, který je užší než každý skutečný telefon. */
   .s-report .volic .seg { padding: 8px 2px; letter-spacing: 0.07em; }
@@ -145,30 +202,92 @@
     justify-content: center;
     gap: 3px;
     width: 100%;
-    height: 28px;
+    height: 100%;
   }
+  /* Díl je 22 bodů široký. Strop max-width 11 bodů, který tu stál,
+     nechával i v tom nejlepším sloupci 62 procent šířky prázdných,
+     tedy 41 bodů vzduchu na týden. Při hodně týdnech se díl zúží sám,
+     protože flex zmenšuje: 22 je v praxi horní mez, ne pevná šířka. */
   .s-report .okno .duo i {
-    width: calc(50% - 2px);
-    max-width: 11px;
+    position: relative;
+    width: 22px;
     border-radius: 2px 2px 0 0;
-    background: var(--ink);
-    box-shadow: none;
   }
-  .s-report .okno .duo i.ja {
+  /* Materiál nese původ čísla: hodiny měří tenhle přístroj, tak jsou
+     plná plocha, commity jsou zvenku z GitHubu, tak jsou obrys. Obrys
+     je pravý rámeček, ne vnitřní prstenec ve stínu: plochý režim
+     z pohyb.css stíny zahazuje a z celé řady commitů by nezbylo nic.
+     Týž důvod jako u hodin na Kase za rok, viz 14-kasa-rok.html. */
+  .s-report .okno .duo i.hod { background: var(--ink-2); }
+  .s-report .okno .duo i.git {
     background: none;
-    box-shadow: inset 0 0 0 1px var(--ink);
+    border: 1px solid var(--ink);
   }
-  /* Bez spárovaného účtu já žádné týdny nemá a obrys by lhal nulou. */
-  .s-report .okno.bezJa .duo i.ja { display: none; }
+  /* JÁ jako sloupec ve sloupci. Měří se z výšky sloupce commitů, do
+     kterého patří, ne ze stropu stupnice, takže vyplněná část je
+     doslova podíl. */
+  .s-report .okno .duo i.git b {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    border-radius: 0;
+    background: var(--ink);
+  }
+  /* Bez spárovaného účtu já žádné týdny nemá a výplň by lhala nulou. */
+  .s-report .okno.bezJa .duo i.git b { display: none; }
+  /* Patka prázdné pozice, tedy rytina na základně. Týden bez hodnoty
+     dřív nekreslil nic, a tři z pěti týdnů v tym.json mají nula
+     commitů: z grafu zbývaly dva osamocené sloupce a popisky, které
+     nad sebou neměly nic. Patku má KAŽDÝ DÍL ZVLÁŠŤ, ne celý týden,
+     protože hodiny a commity jsou dvě veličiny a prázdná může být jen
+     jedna z nich. Díl s nulovou výškou stojí na základně, takže patka
+     leží přesně na ní.
+
+     Prázdný díl přitom musí přijít o svůj materiál: obrys nese rámeček
+     a ten by i s nulovou výškou nechal po sobě dva body čáry, takže by
+     se prázdno četlo jako malá hodnota. */
+  .s-report .okno .duo i.pusto {
+    background: none;
+    border-color: transparent;
+  }
+  .s-report .okno .duo i.pusto::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--rule-d);
+  }
+  /* Useknutá hlava. Týž zoubek, jaký kreslí komponenta v etalon.css,
+     jenže ta ho věší na poslední díl celého sloupce (.bar.pretekla
+     i:last-of-type), takže by ho tady dostaly vždycky commity.
+     Přetéct může každá řada zvlášť, tak si zoubek nese ta, které se to
+     opravdu stalo. Vlastní jméno usek, stejné jako na Kase za rok
+     (14-kasa-rok.html), aby se nepletlo s třídou komponenty. */
+  .s-report .okno .duo i.usek {
+    border-radius: 0;
+    clip-path: polygon(0 0, 8% 4px, 16% 0, 24% 4px, 32% 0, 40% 4px, 48% 0,
+      56% 4px, 64% 0, 72% 4px, 80% 0, 88% 4px, 96% 0, 100% 3px, 100% 100%, 0 100%);
+  }
   /* Popisek týdne má vlastní třídu pop: holé "span" by chytilo i obal
-     duo a srazilo sloupce na výšku popisku. */
+     duo a srazilo sloupce na výšku popisku. Je mimo tok, viz výplň
+     sloupce výš, a má pevnou výšku i tam, kde je prázdný, jinak by se
+     základna stupnice zvlnila. Číslice jsou tabulkové, aby data stála
+     ve sloupci pod sebou. */
   .s-report .okno .bar .pop {
-    height: 9px;
-    margin-top: 3px;
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 12px;
+    line-height: 12px;
+    text-align: center;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
-  .s-report .okno .bar.hi .pop { color: var(--ink); }
+  /* Protnutý týden, tedy ten, do kterého sahá období reportu. Vlastní
+     jméno, ne hi: hi znamená v komponentě zdůrazněný sloupec a na
+     Boardu (72-github.js) poslední týden, kdežto tady se barví popisek,
+     ne sloupec. Dvě obrazovky si pod jednou třídou nesmí tvrdit dvě
+     různé věci. */
+  .s-report .okno .bar.protnuty .pop { color: var(--ink); }
 
   /* Rytá věta a mikropopisky pod grafem. Věta, ne štítek, tak nemá
      verzálky ani prostrkání, jen rytinu do desky. */
@@ -221,8 +340,11 @@
      vedle něj. Změřeno na iPhonu SE (375x667) nad týmiž daty: hlava
      s grafem nechala papíru 77 bodů, tedy necelé čtyři řádky
      z patnáctiřádkového reportu (řádek je 20 bodů). Graf i s linkou,
-     štítkem a vzduchem stojí 88 bodů, což je přesně těch pár řádků.
-     Na 390x844 se nic neschovává, tam papír unese dvanáct řádků.
+     štítkem a vzduchem stál tehdy 88 bodů, což je přesně těch pár
+     řádků; po přestavbě pásu ze 40 na 64 bodů a po přesunu legendy
+     pod graf (vzduch s1 a řádek štítku, dohromady 21 bodů) je to
+     133 bodů, tedy o důvod víc ho na krátkém displeji neukazovat.
+     Na 390x844 se nic neschovává, tam papír unese deset řádků.
 
      Odchází graf, ne dvojice čísel: hodiny s commity jsou důvod, proč
      obrazovka existuje, kdežto graf je stupnice k oknu souboru a to,
@@ -303,28 +425,38 @@
         </div>
 
         <!-- Týdny okna souboru na panelu, oddělené linkou a vzduchem.
-             Sloupce ukazují celé okno, VŠICHNI výplní a JÁ obrysem,
-             plnou tuš mají popisky týdnů protnutých obdobím reportu.
-             Když se období s oknem nepotkává ani jedním dnem, žádný
-             popisek tuš nemá a řekne to rytá věta pod grafem. Nula
-             kreslí 0 bodů, minimum 2 body má jen nenulová hodnota.
-             Linka je uvnitř obalu, aby odešla s grafem: bez sloupců
-             by dělila dvojici čísel od mikropopisku, který k ní
-             nepatří. -->
+             Sloupce ukazují celé okno a v každém týdnu stojí dvě
+             veličiny vedle sebe: hodiny z přístroje plnou plochou a
+             commity z GitHubu obrysem, ve kterém je vyplněný podíl
+             člověka u přístroje. Každá řada má vlastní stupnici, jinak
+             by se srovnávaly hodiny s commity. Prázdná pozice kreslí
+             patku na základně, ne nic. Plnou tuš mají popisky týdnů
+             protnutých obdobím reportu; když se období s oknem
+             nepotkává ani jedním dnem, žádný popisek tuš nemá a řekne
+             to rytá věta pod grafem. Výšky jsou v procentech pásu,
+             pás drží <style> výš přes --pas.
+
+             Linka je uvnitř obalu, aby odešla s grafem: bez sloupců by
+             dělila dvojici čísel od mikropopisku, který k ní nepatří.
+             Ze stejného důvodu je uvnitř i legenda. -->
         <div class="graf" data-p="graf">
           <div class="rule bleed"></div>
           <div class="hstack between mt2">
             <span class="lbl">Týdny okna</span>
-            <span class="lbl legenda" data-p="legenda"><i class="plny"></i>všichni
-              <i class="obrys"></i>já</span>
+            <span class="lbl">Dvě stupnice</span>
           </div>
           <div class="bars okno mt1" data-p="okno" role="img"
-               aria-label="Commity po týdnech okna souboru, všichni výplní a já obrysem, plnou tuší popisky týdnů protnutých obdobím reportu">
-            <div class="bar" title="týden od 12. 7., všichni 3 commity, já 2"><span class="duo"><i style="height:9px"></i><i class="ja" style="height:6px"></i></span><span class="pop">12. 7.</span></div>
-            <div class="bar" title="týden od 19. 7., všichni 6 commitů, já 4"><span class="duo"><i style="height:19px"></i><i class="ja" style="height:12px"></i></span><span class="pop">19. 7.</span></div>
-            <div class="bar" title="týden od 26. 7., všichni 2 commity, já 1"><span class="duo"><i style="height:6px"></i><i class="ja" style="height:3px"></i></span><span class="pop">26. 7.</span></div>
-            <div class="bar hi" title="týden od 2. 8., všichni 9 commitů, já 6"><span class="duo"><i style="height:28px"></i><i class="ja" style="height:19px"></i></span><span class="pop">2. 8.</span></div>
-            <div class="bar hi" title="týden od 9. 8., všichni 7 commitů, já 5"><span class="duo"><i style="height:22px"></i><i class="ja" style="height:16px"></i></span><span class="pop">9. 8.</span></div>
+               aria-label="Týdny okna souboru, u každého hodiny z přístroje plnou plochou a commity z GitHubu obrysem, každá řada má vlastní stupnici, vyplněná část obrysu jsou commity člověka u přístroje, plnou tuší popisky týdnů protnutých obdobím reportu">
+            <div class="bar" title="týden od 12. 7., 0,0 h, 3 commity, z toho já 2"><span class="duo"><i class="hod pusto" style="height:0"></i><i class="git" style="height:30%"><b style="height:67%"></b></i></span><span class="pop">12. 7.</span></div>
+            <div class="bar" title="týden od 19. 7., 6,5 h, 6 commitů, z toho já 4"><span class="duo"><i class="hod" style="height:39%"></i><i class="git" style="height:60%"><b style="height:67%"></b></i></span><span class="pop">19. 7.</span></div>
+            <div class="bar" title="týden od 26. 7., 0,0 h, 0 commitů, z toho já 0"><span class="duo"><i class="hod pusto" style="height:0"></i><i class="git pusto" style="height:0"><b style="height:0"></b></i></span><span class="pop">26. 7.</span></div>
+            <div class="bar protnuty" title="týden od 2. 8., 12,5 h, 9 commitů, z toho já 6"><span class="duo"><i class="hod" style="height:75%"></i><i class="git" style="height:90%"><b style="height:67%"></b></i></span><span class="pop">2. 8.</span></div>
+            <div class="bar protnuty" title="týden od 9. 8., 9,0 h, 7 commitů, z toho já 5"><span class="duo"><i class="hod" style="height:54%"></i><i class="git" style="height:70%"><b style="height:71%"></b></i></span><span class="pop">9. 8.</span></div>
+          </div>
+          <div class="legenda lbl mt1">
+            <span class="cast"><i class="plny"></i>hodiny</span>
+            <span class="cast"><i class="obrys"></i>commity</span>
+            <span class="cast" data-p="legendaJa"><i class="podil"></i>já</span>
           </div>
         </div>
 

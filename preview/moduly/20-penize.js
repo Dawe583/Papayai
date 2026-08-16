@@ -185,25 +185,59 @@ window.Etalon = window.Etalon || {};
     P.klapky(host, text);
   }
 
-  /** Hladina k limitu DPH. Stupnice jde od nuly po druhou hranici, tedy
-      po 2 536 500 Kč. Kratší ryska sedí na prvním limitu (2 000 000),
-      kde plátcovství začíná od dalšího roku, delší na konci stupnice,
-      kde platí okamžitě. Obě jsou rysky na jedné stupnici, protože obě
-      hlídají tutéž veličinu, jen jinak přísně. */
+  // Kdy se rozsvítí kontrolka limitu DPH, jako podíl limitu. Osmdesát
+  // procent je poslední chvíle, kdy se s tím dá něco dělat: přesunout
+  // fakturaci přes Nový rok jde jenom dopředu. Dřív se rozsvěcela až po
+  // překročení, tedy ve chvíli, kdy je rozhodnuto, a kontrolka, která se
+  // rozsvítí po nehodě, je ozdoba, ne přístroj.
+  var VAROVANI = 0.8;
+
+  /** Hladina k limitu DPH. Stupnice jde od nuly po limit, tedy po
+      2 000 000 Kč, a je to TÝŽ jmenovatel, jaký hlásí číslo nad ní.
+
+      Dřív měla stupnice konec na druhé hranici (2 536 500) a číslo dělilo
+      limitem, takže si přístroj odporoval se svým vlastním štítkem:
+      změřeno, při obratu 1 950 000 hlásil text 97,5 procenta a hladina
+      měla 76,88 procenta šířky. Jmenovatel je proto jeden a bere se
+      z dat, kde už hotový je: obratRok() vrací podil jako
+      min(1, obrat / limit). Tady se nedělí podruhé.
+
+      Druhá hranice na stupnici není. Není to dílek, ale stav za jejím
+      koncem: dokud se limit nepřekročí, nemá význam, a jakmile se
+      překročí, hladina dojede na doraz, useknutá hlava to přizná
+      a číslo řekne, který z obou případů nastal.
+
+      Kratší ryska sedí na osmdesáti procentech limitu, tedy tam, kde se
+      rozsvítí kontrolka. Ukazatel tak říká, kdy se rozsvítí, ne teprve
+      že svítí. */
   function kresliDPH(el, o) {
-    var konec = Math.max(o.ihned, o.limit * 1.05);
+    // Bez vyplněného limitu je podíl neznámo, ne nula. Prázdná dráha se
+    // pak čte jako začátek roku, což je poslední pravdivá věta, kterou
+    // ukazatel v takovém stavu má.
+    var podil = isFinite(o.podil) ? Math.max(0, Math.min(1, o.podil)) : 0;
+
     // Hladina je nádrž, tedy stoupá a nikdy neskáče. Dojezd si drží
     // pohyb.css, tady se jen zapíše hodnota, a to jen když se změnila.
     // Při příchodu obrazovky se nádrž nalije od nuly, protože ukazatel se
     // po zapnutí přístroje rozjede, ne že se objeví plný.
     var hladina = q(el, 'dphHladina');
     if (hladina) {
-      hladina.style.width = (Math.min(1, o.obrat / konec) * 100).toFixed(2) + '%';
+      hladina.style.width = (podil * 100).toFixed(2) + '%';
       priPrichodu(el, function () { rozjedZe(hladina, 'width', '0%'); });
     }
+    // Přes limit se hladina neškáluje dolů, dojede na doraz a zoubek
+    // přizná, že stupnice končí dřív než hodnota.
+    var pasek = q(el, 'dphPasek');
+    if (pasek) pasek.classList.toggle('pretekla', o.prekrocen);
+
     // Ryska mezní hodnoty dojede jako ručička, s pružinou z pohyb.css.
+    // Kam sedne, ví jediná konstanta, a je to táž, podle které se
+    // rozsvěcí kontrolka: mez na stupnici a práh kontrolky se nesmějí
+    // rozejít, jinak by ukazatel ukazoval na jiné místo, než hlídá.
     var mez = q(el, 'dphMez');
-    if (mez) mez.style.transform = 'translateX(' + (o.limit / konec * 100 - 100).toFixed(2) + '%)';
+    if (mez) mez.style.transform = 'translateX(' + (VAROVANI * 100 - 100).toFixed(2) + '%)';
+
+    kresliSchody(el, o);
 
     var stav = D.cislo(o.obrat) + ' / ' + D.cislo(o.limit);
     if (o.prekrocenIhned) stav = 'plátcem hned';
@@ -215,14 +249,82 @@ window.Etalon = window.Etalon || {};
       // Kontrolka naběhne a dohasne, ale jen když se stav obrátil. Poplach
       // je jiný pulz téže kontrolky, ne druhá kontrolka, tak se přepíná
       // zvlášť a nesmí se rozsvěcet znovu při každém překreslení.
-      P.kontrolka(lampa, o.prekrocen);
+      // Práh se čte z téhož podílu, jaký kreslí hladina. Kdyby se počítal
+      // znovu z obratu a limitu, byla by to druhá rovnice nad týmiž čísly
+      // a kontrolka by mohla svítit jinde, než kam ukazuje ryska.
+      P.kontrolka(lampa, podil >= VAROVANI);
       lampa.classList.toggle('poplach', o.prekrocenIhned);
     }
   }
 
-  /** Daň jako sklenice. Plná sklenice je to, co za měsíc přišlo, hladina
-      je díl, který není můj. Procento by se přečetlo hůř: hladina se
+  /** Kumulovaná schodová čára v dráze limitu. Vodorovně jsou koruny, tedy
+      táž stupnice jako u hladiny, svisle měsíce kalendářního roku. Schod
+      za měsíc je tak široký, kolik ten měsíc přinesl, a leží tak vysoko,
+      kolikátý v roce je. Čára, která stoupá strměji, než jde doprava,
+      znamená rok, který limit nedožene; čára, která utíká doprava,
+      znamená limit dřív než prosinec.
+
+      Kreslí se jen po dnešní měsíc. Měsíce, které ještě nebyly, mají
+      nulový přírůstek a čára by z nich udělala svislý tah k stropu, tedy
+      tvrzení o budoucnosti, které data nemají.
+
+      PROČ SE TU POČÍTÁ. Roční součet vrací data.js, jeho průběh ne, a vzít
+      ho z rok() nejde ze dvou důvodů: rok() je dvanáct měsíců zpátky, ne
+      kalendářní rok, a do částky počítá i nevyfakturované hodiny, kdežto
+      do obratu jde jedině zaplacená faktura. Pravidlo je proto opsané
+      z obratRok() a musí s ním zůstat v kroku: mění se v datech, tady se
+      jen dělí na měsíce. */
+  function kresliSchody(el, o) {
+    var cesta = q(el, 'dphSchody');
+    if (!cesta) return;
+
+    var poMesicich = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    D.db.platby.forEach(function (p) {
+      if (!p.zaplaceno) return;
+      var kdy = D.zDne(p.zaplaceno);
+      if (kdy.getFullYear() !== o.rok) return;
+      poMesicich[kdy.getMonth()] += p.castka;
+    });
+
+    var posledni = D.dnes().getMonth();
+    var kum = 0;
+    var x = 0;
+    var d = 'M0 100';
+    for (var i = 0; i <= posledni; i++) {
+      // Svisle napřed, vodorovně potom: měsíc nejdřív nastane a teprve
+      // pak přinese peníze. Měsíc bez jediné koruny tak zůstane svislým
+      // skokem, tedy výškou bez šířky, a na čáře je vidět, ne vynechaný.
+      var y = 100 - (i + 1) / 12 * 100;
+      d += ' L' + x.toFixed(2) + ' ' + y.toFixed(2);
+      kum += poMesicich[i];
+      x = o.limit > 0 ? Math.min(100, kum / o.limit * 100) : 0;
+      d += ' L' + x.toFixed(2) + ' ' + y.toFixed(2);
+    }
+    // Bez jediné koruny není co kreslit. Svislá čára nalepená na levé
+    // hraně by se z poloviny ořízla a nic by neřekla: prázdnou dráhu
+    // a nulu nad ní přečte člověk rychleji.
+    if (kum <= 0) d = '';
+    if (cesta.getAttribute('d') !== d) cesta.setAttribute('d', d);
+  }
+
+  /** Daň jako sklenice. Plná sklenice je to, co za měsíc přišlo, hladiny
+      jsou díl, který nezůstane. Procento by se přečetlo hůř: hladina se
       pozná bez čtení.
+
+      DVĚ HLADINY, ne jedna. Dole daň plnou tuší, nad ní provoz šrafou.
+      Jsou to dvoje peníze, které přišly a nezůstanou, a rozdíl mezi nimi
+      nese materiál, ne barva, stejně jako jisté a vážené na Runway.
+      Provoz stál dosud jen slovem v řádku pod sklenicí, takže hlavní
+      údaj obrazovky říkal míň, než kolik appka věděla.
+
+      PRÁZDNÁ SKLENICE V MĚSÍCI BEZ PŘÍJMU. Nula dělená nulou je neznámo,
+      ne celek. Dřív se v takovém měsíci sklenice nalila celá: změřeno,
+      třicet na šestačtyřiceti bodech plné tuše, tedy nejtmavší předmět
+      obrazovky, nad appkou, do které ještě nikdo nic nezapsal, a tvrdil,
+      že celý měsíc patří státu. Paušální daň se v takovém měsíci opravdu
+      platí, jenže to je částka vedle sklenice, ne díl v ní: podíl
+      z ničeho neexistuje. Sklenice proto zůstane prázdná a čárkované
+      hrdlo řekne, že se díl nedá spočítat, ne že je nulový.
 
       Tvar daně je v každém režimu jiný a je to věcný rozdíl, ne detail.
       Paušální daň je pevná částka, která přijde i v měsíci bez příjmu.
@@ -233,17 +335,38 @@ window.Etalon = window.Etalon || {};
     var n = D.db.nastaveni;
     var pausalni = n.danovyRezim === 'pausalni';
 
-    // Když příjem nepokryje ani pevnou daň, je sklenice plná. Prázdná by
-    // tvrdila, že státu z měsíce nepatří nic, a to u paušální daně neplatí.
-    var podil = p.zaplaceno > 0
-      ? Math.min(1, o.dan / p.zaplaceno)
-      : (o.dan > 0 ? 1 : 0);
+    var jePrijem = p.zaplaceno > 0;
+    var dilDan = jePrijem ? Math.min(1, o.dan / p.zaplaceno) : 0;
+    // Provoz se usekne o to, co ve sklenici zabrala daň. Dvě hladiny přes
+    // sto procent by lhaly o tom, kolik z měsíce zbývá, a přetečení má
+    // v appce jinou mluvu než tichý překryv.
+    var dilProvoz = jePrijem
+      ? Math.max(0, Math.min(1 - dilDan, o.provoz / p.zaplaceno))
+      : 0;
+
+    var sklo = q(el, 'danSklo');
+    if (sklo) {
+      sklo.classList.toggle('prazdne', !jePrijem);
+      var popis = jePrijem
+        ? 'Z příjmu ' + kc(p.zaplaceno) + ' nezůstane daň ' + kc(o.dan) +
+          ' a provoz ' + kc(o.provoz)
+        : 'Bez příjmu se díl, který nezůstane, spočítat nedá';
+      if (sklo.getAttribute('aria-label') !== popis) sklo.setAttribute('aria-label', popis);
+    }
+
     // Sklenice se nalévá zdola, stejně jako pásek limitu. Při příchodu od
-    // dna, pak už jen tehdy, když se díl státu opravdu změnil.
+    // dna, pak už jen tehdy, když se díl opravdu změnil.
     var h = q(el, 'danHladina');
     if (h) {
-      h.style.height = (podil * 100).toFixed(1) + '%';
+      h.style.height = (dilDan * 100).toFixed(1) + '%';
       priPrichodu(el, function () { rozjedZe(h, 'height', '0%'); });
+    }
+    // Druhá hladina plave na první, tedy se hýbe i tím, kam ji posadí daň.
+    var hp = q(el, 'danProvoz');
+    if (hp) {
+      hp.style.height = (dilProvoz * 100).toFixed(1) + '%';
+      hp.style.bottom = (dilDan * 100).toFixed(1) + '%';
+      priPrichodu(el, function () { rozjedZe(hp, 'height', '0%'); });
     }
 
     pis(el, 'danNazev', pausalni ? 'Paušální daň' : 'Rezerva na daně');
@@ -251,6 +374,15 @@ window.Etalon = window.Etalon || {};
     pis(el, 'danRezim', (pausalni ? 'Pevná částka' : n.rezerva + ' % z příjmu') +
       ', provoz ' + kc(o.provoz));
   }
+
+  /** Dvanáct měsíců pod počítadlem. Počítadlo umí říct jedno číslo a to
+      samo o sobě neřekne, jestli je měsíc dobrý, nebo špatný. Řada dvanácti
+      dílků to řekne bez jediného slova a bez druhého čísla na desce.
+
+      Měřítko a nula jdou přes sdílené nářadí z 05-graf.js, tedy stejně
+      jako na všech ostatních grafech: strop po 95. percentil, prázdný
+      měsíc kreslí stopu. Vlastní rovnice tady žádná není, výšku pásu drží
+      jedině CSS a modul píše procenta. */
 
   /** Paušály z péče. Jeden řádek: kolik jistého chodí každý měsíc a kolik
       klientů v péči paušál sjednaný nemá.
@@ -348,6 +480,9 @@ window.Etalon = window.Etalon || {};
       kresliDPH(el, o);
       kresliDan(el, p);
       kresliPausaly(el);
+      // Řada dvanácti měsíců zůstává i nad prázdnou appkou: dvanáct stop
+      // říká, že se měří rok a je zatím prázdný, kdežto schovaná řada by
+      // tvrdila, že se rok neměří vůbec.
     }
   };
 
@@ -372,41 +507,115 @@ window.Etalon = window.Etalon || {};
     return Math.round(soucet / hotove.length);
   }
 
-  function kresliSloupce(el, mesice) {
+  /** Sloupec je dvojice: vlevo peníze plnou tuší, vpravo odpracované
+      hodiny obrysem. Struktura sedí s návrhovou pravdou ve fragmentu,
+      protože sloupce se při dvanácti měsících nepřestavují, jen se do
+      nich zapisuje. */
+  function novySloupec() {
+    var bar = document.createElement('div');
+    bar.className = 'bar';
+    var duo = document.createElement('span');
+    duo.className = 'duo';
+    ['kc', 'hod'].forEach(function (rada) {
+      var i = document.createElement('i');
+      i.className = rada;
+      duo.appendChild(i);
+    });
+    var pop = document.createElement('span');
+    pop.className = 'pop';
+    bar.appendChild(duo);
+    bar.appendChild(pop);
+    return bar;
+  }
+
+  /** Dvanáct měsíců zpátky.
+
+      TŘI VĚCI, KTERÉ TOHLE OPRAVUJE, a všechny tři jsou změřené.
+
+      1. VÝŠKA SE PSALA V BODECH, a to do konstanty, která neodpovídala
+         ploše. Modul držel vyska 52, kdežto pás měl 74 bodů, z toho
+         dvanáct na popisek a osm na jeho odsazení, tedy 54 dostupných.
+         Rovnice mezi CSS a JS se rozešla o dva body a nikdo se to
+         nedozvěděl, protože flex to tiše dorovnal. Teď se píšou procenta
+         a výšku pásu drží jedině CSS přes --pas.
+
+      2. NULA MĚLA TŘI BODY, tedy přesně tolik, kolik měl měsíc za 20 000
+         Kč při stropu kolem 350 000. Prázdný měsíc se pak nedal odlišit
+         od slabého, což je z těch dvou ta horší lež: slabý měsíc je věc
+         k řešení, prázdný měsíc je věc k vysvětlení. Nula proto kreslí
+         stopu, tedy rytinu na základně, přes třídu pusto.
+
+      3. MĚŘÍTKO ŠLO PO MAXIMUM. Jedna doplacená zakázka za 900 000 proti
+         běžným měsícům srazila zbytek roku na nerozeznatelné dlaždice.
+         Strop teď jde po 95. percentil zaokrouhlený na hezké číslo a
+         hlava, která přeteče, se usekne a přizná.
+
+      Nová je druhá řada, tedy odpracované hodiny obrysem. rok() je
+      počítala odjakživa a zahazovaly se. Přitom právě ony vysvětlují
+      sloupec peněz: měsíc s hodinami a bez peněz je odvedená
+      a nevyfakturovaná práce, měsíc s penězi a bez hodin je doplatek za
+      práci dřívější. Každá řada má vlastní stupnici, protože koruny
+      a hodiny nejsou táž veličina, a míchat je do jedné by znamenalo, že
+      se hodinová sazba tváří jako fakt grafu. Říká to legenda nad grafem
+      a titulek sloupce. */
+  function kresliSloupce(el, mesice, prumer) {
     var host = q(el, 'sloupce');
     if (!host) return;
-    var nej = mesice.reduce(function (a, m) { return Math.max(a, m.castka); }, 0);
-    // Nejvyšší sloupec plus mezera a popisek se musí vejít do výšky grafu.
-    var vyska = 52;
+    var G = window.Etalon.graf;
+    var sKc = G.stupnice(mesice.map(function (m) { return m.castka; }));
+    var sHod = G.stupnice(mesice.map(function (m) { return m.minuty; }));
     var ted = D.dnes();
     var stavba = host.childElementCount !== mesice.length;
     if (stavba) host.textContent = '';
 
     mesice.forEach(function (m, i) {
       var sloupec = stavba ? null : host.children[i];
-      if (!sloupec) {
-        sloupec = document.createElement('div');
-        sloupec.className = 'bar';
-        sloupec.appendChild(document.createElement('i'));
-        sloupec.appendChild(document.createElement('span'));
-        host.appendChild(sloupec);
-      }
+      if (!sloupec) { sloupec = novySloupec(); host.appendChild(sloupec); }
+      var duo = sloupec.children[0];
+      // Výška se zapisuje do stávajícího dílu, ne do nového uzlu. Díl pak
+      // dojede přechodem z pohyb.css, a při příchodu obrazovky vyrostou
+      // sloupce ze základny po sobě zleva doprava, protože najezd() pustí
+      // na celou řadu rozjezd. Přestavěná řada by obojí zahodila.
+      var dilKc = G.pomer(m.castka, sKc.strop);
+      var dilHod = G.pomer(m.minuty, sHod.strop);
+      duo.children[0].style.height = dilKc.toFixed(1) + '%';
+      duo.children[1].style.height = dilHod.toFixed(1) + '%';
+      // Useknutou hlavu nese ta řada, které se to opravdu stalo. Každá má
+      // vlastní strop, takže přetéct může kterákoliv z nich sama.
+      duo.children[0].classList.toggle('usek', G.pretekla(m.castka, sKc.strop));
+      duo.children[1].classList.toggle('usek', G.pretekla(m.minuty, sHod.strop));
+      // Prázdný měsíc je prázdný v obojím. Měsíc s hodinami a bez peněz
+      // není prázdný, jen ještě nevyfakturovaný, a stopa by to zakryla.
+      sloupec.classList.toggle('pusto', dilKc === 0 && dilHod === 0);
+      sloupec.classList.toggle('hi', D.stejnyMesic(m.mesic, ted));
+
       // Popisek jen u čtvrtletí. Dvanáct popisků vedle sebe se na šířku
       // panelu nevejde a slilo by se to v šedý pruh, tak jsou popsané
       // jen hlavní dílky stupnice, stejně jako na skutečné stupnici.
       var mesic = m.mesic.getMonth();
       var popisek = mesic % 3 === 0 ? D.MESICE_3[mesic] : '';
-      // Výška se zapisuje do stávajícího dílu, ne do nového uzlu. Díl pak
-      // dojede přechodem z pohyb.css, a při příchodu obrazovky vyrostou
-      // sloupce ze základny po sobě zleva doprava, protože najezd() pustí
-      // na celou řadu rozjezd. Přestavěná řada by obojí zahodila.
-      var vyskaSloupce = nej > 0 ? Math.max(3, Math.round(m.castka / nej * vyska)) : 3;
-      var titulek = m.nazev + ', ' + kc(m.castka);
-      sloupec.classList.toggle('hi', D.stejnyMesic(m.mesic, ted));
-      sloupec.firstChild.style.height = vyskaSloupce + 'px';
-      if (sloupec.firstChild.title !== titulek) sloupec.firstChild.title = titulek;
-      if (sloupec.lastChild.textContent !== popisek) sloupec.lastChild.textContent = popisek;
+      if (sloupec.children[1].textContent !== popisek) {
+        sloupec.children[1].textContent = popisek;
+      }
+      var titulek = m.nazev + ', ' + kc(m.castka) + ', ' + D.hodiny(m.minuty) + ' h';
+      if (sloupec.title !== titulek) sloupec.title = titulek;
     });
+
+    // Ryska měsíčního průměru. Průměr stál dosud jen číslem pod grafem,
+    // takže se nedalo poznat, které měsíce byly nad ním a které pod ním,
+    // a přitom je to jediná otázka, kvůli které se na dvanáct sloupečků
+    // dívá. Posouvá se procentem vlastní výšky, tedy plochy pásu, takže
+    // ani ona nezná jedinou hodnotu v bodech.
+    var ref = q(el, 'ref');
+    if (ref) {
+      var dil = G.pomer(prumer, sKc.strop);
+      ref.hidden = !(dil > 0);
+      if (dil > 0) ref.style.transform = 'translateY(-' + dil.toFixed(1) + '%)';
+    }
+
+    var popis = 'Dvanáct měsíců zpátky, příjem výplní a odpracované hodiny ' +
+      'obrysem, čárkovaná ryska je měsíční průměr ' + kc(prumer);
+    if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
   }
 
   /** Předpověď po měsících. Jisté a vážené stojí každé zvlášť, protože
@@ -499,14 +708,17 @@ window.Etalon = window.Etalon || {};
 
       // Prázdno je stav, ne chyba. Graf a čísla se počítají tak jako tak,
       // jen se schovají: kresli musí skončit vždycky stejně, ať se pustí
-      // v jakémkoliv pořadí.
+      // v jakémkoliv pořadí. Schovává se celý graf i s ryskou průměru,
+      // ne jen řada sloupců: samotná ryska nad prázdnem by byla čára,
+      // která nemá co protínat.
       var prazdno = soucet === 0;
-      ukaz(el, 'sloupce', !prazdno);
+      ukaz(el, 'graf', !prazdno);
       ukaz(el, 'staty', !prazdno);
       ukaz(el, 'prazdno', prazdno);
 
-      kresliSloupce(el, mesice);
-      pisCislo(el, 'prumer', D.cislo(Math.round(soucet / mesice.length)));
+      var prumer = mesice.length ? Math.round(soucet / mesice.length) : 0;
+      kresliSloupce(el, mesice, prumer);
+      pisCislo(el, 'prumer', D.cislo(prumer));
       pisCislo(el, 'nejlepsi', D.cislo(nejlepsi.castka));
       pisCislo(el, 'zakazka', D.cislo(prumernaZakazka()));
       // Který měsíc to byl, se do třetiny šířky panelu nevejde. Popisek

@@ -21,7 +21,7 @@
       nedosáhlo a nedá se říct nic.
    3. Týden začíná NEDĚLÍ, tak ho dává GitHub. Kořenové tydny[] a
       lide[].tydny mají zaručeně stejný počet a pořadí týdnů, takže se
-      pruhy kreslí ve svislém zákrytu bez párování.
+      řady kreslí ve svislém zákrytu bez párování.
    4. Součty sedí, ledaže něco useklo o strop: useknuté číslo se rovná
       přesně stropu a rovnost součtů se pak nikde netvrdí.
 
@@ -39,9 +39,18 @@
    (najezd NEBO lamely). Přepnutí Commity/Řádky volá P.lamely a mění
    jen style.height po dílech, nikdy nepřestavuje innerHTML celé
    plochy; přestavba je jen při jiném počtu sloupců, vzor
-   kresliSloupce() z 60-vyhled.js. Společné nej sekce Po lidech se
+   kresliSloupce() z 60-vyhled.js. Společná stupnice sekce Po lidech se
    přepočítává při každém přepnutí režimu i při každé změně dat,
    s ochranou proti dělení nulou.
+
+   Stupnice, díly i prázdno počítá sdílené nářadí z 05-graf.js: strop
+   jde po 95. percentil zaokrouhlený na hezké číslo, díl se píše
+   v PROCENTECH pásu, prázdný týden kreslí stopu a hodnota nad stropem
+   useknutou hlavu. Výšku pásu drží jedině CSS přes --pas, takže tady
+   žádná konstanta v bodech není. Dvě jich tu stály, VYSKA 48 a
+   VYSKA_LIDE 32, a obě jen proto, aby ručně seděly s <style> ve
+   fragmentu; taková rovnice mezi dvěma soubory se dřív nebo později
+   rozejde a flex ji tiše dorovná.
 
    Prázdný stav je hlavní stav: bez souboru značka modulu a věta,
    žádné nuly a žádná tabulka.
@@ -69,6 +78,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Rám se skládá až za moduly, takže se hledá při každém použití.
   function A() { return window.Etalon.app || null; }
 
+  // Sdílené nářadí grafů. Hledá se při použití, ne teď: pořadí modulů
+  // drží build.py podle jména souboru a obrazovka se o něj nemá opírat.
+  function G() { return window.Etalon.graf; }
+
   /** Činnost z GitHubu. Čtečka bydlí v app.js, který se skládá až za
       moduly, takže se na ni nesmí sáhnout dřív než při kreslení. Když
       tam ještě není, je to totéž jako chybějící soubor: prázdno. */
@@ -78,14 +91,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return { kdy: '', od: '', dnu: 0, repa: [], lide: [], tydny: [],
       pr: [], sloucene: [], issues: [] };
   }
-
-  // Výška plochy pro sloupce hlavního grafu. Musí sedět s <style> ve
-  // fragmentu 32-github.html: bars 68, popisek 12, jeho odsazení 8.
-  // Když se změní jedno, musí se druhé taky.
-  var VYSKA = 48;
-  // Nízké pruhy po lidech, bez popisků. Fragment drží tutéž hodnotu
-  // ve třídě .nizke (height 32px).
-  var VYSKA_LIDE = 32;
 
   // ============================================================
   // NÁŘADÍ
@@ -184,10 +189,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var MRIZKA_BUNKA = 10;    // hrana buňky, zbytek je mezera
   var MRIZKA_VLEVO = 26;    // pruh na popisky dnů
   var MRIZKA_NAHORE = 20;   // pruh na popisky měsíců
-  var MRIZKA_TYDNU = 53;
+  // Nejvíc týdnů, které se do mřížky vejdou. Kolik se jich doopravdy
+  // nakreslí, řekne délka pocty[]: napevno 53 nechalo při kratší řadě
+  // roztaženou mřížku na celý rok, tedy 73 % šířky bílých.
+  var MRIZKA_MAX = 53;
 
-  var MESICE_ZKR = ['I', 'II', 'III', 'IV', 'V', 'VI',
-    'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+  // Měsíce arabsky. Římská zkratka je na čtyři znaky (VIII) a čte se
+  // pomaleji než číslo, přitom celý zbytek appky píše datum číslicemi.
+  var MESICE_CIS = ['1.', '2.', '3.', '4.', '5.', '6.',
+    '7.', '8.', '9.', '10.', '11.', '12.'];
+
+  // Kolik nenulových dnů musí být, aby měly kvantily co dělit. Pod
+  // tímhle počtem skáčou prahy mezi dvěma návštěvami: u devíti dnů
+  // posune jediný commit medián o celý stupeň a mřížka se přebarví,
+  // aniž by se v roce cokoli změnilo.
+  var MRIZKA_DOST = 20;
+
+  // Pevné hranice pro krátkou řadu. Jsou to zdvojnásobující se kroky,
+  // tedy táž stupnice, jakou má člověk v hlavě: jeden commit, pár,
+  // hodně, celý den.
+  var MRIZKA_PEVNE = [1, 2, 4, 8];
 
   /** Snímek z dat, nebo null. Null znamená "neví se", ne "nic se
       nedělo": prázdný objekt se samými nulami by tvrdil druhé. */
@@ -221,16 +242,91 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return n;
   }
 
+  /** Kvantil ze setříděné řady, lineárně mezi sousedy. */
+  function kvantil(serazene, p) {
+    if (!serazene.length) return 0;
+    var i = (serazene.length - 1) * p;
+    var dolni = Math.floor(i);
+    var horni = Math.ceil(i);
+    if (dolni === horni) return serazene[dolni];
+    return serazene[dolni] + (serazene[horni] - serazene[dolni]) * (i - dolni);
+  }
+
+  /** Čtyři hranice stupňů, tedy od kolika commitů začíná který stupeň.
+      Jdou po KVANTILECH nenulových dnů, ne po čtvrtinách maxima: jeden
+      den se čtyřiceti commity jinak posadil všechny ostatní dny do
+      prvního stupně a z celého roku byla jednolitá světlá plocha.
+      Čtvrtiny rozdělení naopak drží ve všech čtyřech stupních zhruba
+      stejně dnů, takže je v mřížce vidět tvar roku.
+
+      Krátká řada kvantily neunese, tak dostane pevné hranice: pod
+      dvaceti nenulovými dny by prahy skákaly mezi dvěma návštěvami. */
+  function prahy(pocty) {
+    var kladne = pocty.filter(function (x) {
+      return typeof x === 'number' && isFinite(x) && x > 0;
+    }).sort(function (a, b) { return a - b; });
+    if (kladne.length < MRIZKA_DOST) return MRIZKA_PEVNE.slice();
+    // První stupeň začíná vždycky na jedničce: den s jedním commitem
+    // není prázdný den a nesmí spadnout pod stupnici.
+    var p = [1,
+      Math.ceil(kvantil(kladne, 0.25)),
+      Math.ceil(kvantil(kladne, 0.5)),
+      Math.ceil(kvantil(kladne, 0.75))];
+    // Řada musí růst. Když se kvantily potkají (spousta dnů po jednom
+    // commitu), rozestoupí se po jedničce, jinak by dva stupně
+    // znamenaly totéž a jeden z nich by v legendě lhal.
+    for (var i = 1; i < p.length; i++) {
+      if (p[i] <= p[i - 1]) p[i] = p[i - 1] + 1;
+    }
+    return p;
+  }
+
   /** Stupeň sytosti buňky. Nula je vlastní stupeň, ne nejsvětlejší
       z těch ostatních: prázdný den má být poznat od dne s jedním
-      commitem na první pohled, ne po zaostření. Zbytek je čtvrtina
-      rozsahu na stupeň, tedy táž stupnice, jakou má GitHub. */
-  function stupen(n, nej) {
-    if (!n) return 0;
-    var krok = nej / 4;
-    if (krok <= 0) return 1;
-    var u = Math.ceil(n / krok);
-    return u < 1 ? 1 : (u > 4 ? 4 : u);
+      commitem na první pohled, ne po zaostření. */
+  function stupen(n, p) {
+    if (!(n > 0)) return 0;
+    for (var i = p.length - 1; i >= 0; i--) if (n >= p[i]) return i + 1;
+    return 1;
+  }
+
+  /** Hranice stupňů slovy, pro legendu. Stupeň drží celá čísla, takže
+      se rozsah píše po jednotkách: 2 až 3, ne 2 až 4. */
+  function meze(p) {
+    var vse = ['0'];
+    for (var i = 0; i < p.length; i++) {
+      if (i + 1 === p.length) vse.push(p[i] + ' a víc');
+      else if (p[i + 1] - 1 <= p[i]) vse.push(String(p[i]));
+      else vse.push(p[i] + ' až ' + (p[i + 1] - 1));
+    }
+    return vse;
+  }
+
+  /** Jedna buňka mřížky. Prázdný den je obrys, tedy zářez bez tuše.
+      Stupně nad nulou jsou tuš v houstnoucí sytosti a k tomu rytý
+      obrys: samotná sytost na spodních stupních nedosáhla na látku
+      3:1 (změřeno 1,55:1 a 2,78:1) a docs/03-design.md:393 tutéž vadu
+      u sloupců jednou opravil právě obrysem. Kresba se odsadí o půl
+      tahu, takže vnější hrana tahu leží přesně na rastru a mřížka drží
+      rozteč, ať je buňka plná nebo prázdná. */
+  function bunka(u, x, y) {
+    var tah = u === 0 ? 0.8 : 0.4;
+    var hrana = MRIZKA_BUNKA - 2 * tah;
+    return '<rect class="u' + u + '" x="' + (x + tah) + '" y="' + (y + tah) +
+      '" width="' + hrana + '" height="' + hrana + '" rx="2"/>';
+  }
+
+  /** Legenda mřížky. Vzorek je stejně velká buňka jako v mřížce nad ním
+      a popisky jsou SKUTEČNÉ hranice stupňů, ne slova Míň a Víc: slovo
+      Víc neřekne, jestli je nejtmavší den za pět commitů, nebo za
+      padesát, a přitom to číslo modul zná. */
+  function legendaHtml(p) {
+    return meze(p).map(function (text, u) {
+      return '<span class="kus">' +
+        '<svg class="mrizka" viewBox="0 0 ' + MRIZKA_BUNKA + ' ' + MRIZKA_BUNKA +
+        '" aria-hidden="true">' + bunka(u, 0, 0) + '</svg>' +
+        '<i>' + esc(text) + '</i></span>';
+    }).join('');
   }
 
   /** Celá mřížka jedním řetězcem. Skládá se jen z čísel a z pevného
@@ -241,10 +337,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       mřížka se nikde neposouvá. Dny za dneškem se nekreslí vůbec:
       prázdná buňka by tvrdila, že se ten den nic nedělo, kdežto ten
       den ještě nebyl. */
-  function mrizkaSvg(s) {
+  function mrizkaSvg(s, p) {
     var pocty = s.pocty;
-    var nej = nejvic(pocty);
-    var sirka = MRIZKA_VLEVO + MRIZKA_TYDNU * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
+    // Kolik týdnů se doopravdy kreslí. Napevno 53 nechalo při kratší
+    // řadě mřížku roztaženou na celý rok: u tříměsíčního snímku zbylo
+    // 73 % šířky bílých a mřížka tvrdila, že se tři čtvrtiny roku
+    // nedělo nic, přitom ty dny v souboru vůbec nejsou.
+    var tydnu = Math.min(MRIZKA_MAX, Math.ceil(pocty.length / 7)) || 1;
+    var sirka = MRIZKA_VLEVO + tydnu * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
     var vyska = MRIZKA_NAHORE + 7 * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
     var kod = '';
 
@@ -257,48 +357,53 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
 
     var zacatek = D.zDne(s.od);
-    var poslednyMesic = -1;
     var poslednyPopisek = -99;
 
     for (var i = 0; i < pocty.length; i++) {
       var sloupec = Math.floor(i / 7);
       var radek = i % 7;
-      if (sloupec >= MRIZKA_TYDNU) break;
+      if (sloupec >= tydnu) break;
       var x = MRIZKA_VLEVO + sloupec * MRIZKA_ROZTEC;
       var y = MRIZKA_NAHORE + radek * MRIZKA_ROZTEC;
-      var u = stupen(pocty[i], nej);
+      kod += bunka(stupen(pocty[i], p), x, y);
 
-      // Prázdná buňka je obrys, tedy zářez. Kreslí se o půl tahu
-      // menší, aby linka nepřelezla rastr a mřížka držela rozteč.
-      if (u === 0) {
-        kod += '<rect class="u0" x="' + (x + 0.8) + '" y="' + (y + 0.8) +
-          '" width="' + (MRIZKA_BUNKA - 1.6) + '" height="' + (MRIZKA_BUNKA - 1.6) + '" rx="2"/>';
-      } else {
-        kod += '<rect class="u' + u + '" x="' + x + '" y="' + y +
-          '" width="' + MRIZKA_BUNKA + '" height="' + MRIZKA_BUNKA + '" rx="2"/>';
-      }
-
-      // Popisek měsíce nad prvním sloupcem, který do něj spadl.
-      // Dva popisky blíž než tři sloupce od sebe by se dotkly, tak
-      // se druhý vynechá: mřížka má být čitelná, ne úplná.
-      if (radek === 0) {
-        var d = new Date(zacatek.getTime() + i * 86400000);
-        var m = d.getMonth();
-        // Popisek se nesmí vysypat za pravý okraj mřížky. Nejdelší
-        // značka měsíce má čtyři znaky (VIII) a v soustavě viewBoxu
-        // zabere kolem 34 jednotek, takže se poslední sloupce
-        // popisují jen tehdy, když se to tam vejde celé.
-        var vejdeSe = x + 34 <= sirka;
-        if (m !== poslednyMesic && sloupec - poslednyPopisek >= 3 && vejdeSe) {
-          kod += '<text x="' + x + '" y="' + (MRIZKA_NAHORE - 7) + '">' + MESICE_ZKR[m] + '</text>';
+      // Popisek měsíce patří sloupci, ve kterém měsíc ZAČÍNÁ, ne
+      // neděli, která ten sloupec otevírá. Neděle leží před prvním
+      // dnem měsíce klidně o šest dní, takže popisek dřív ukazoval na
+      // týden, ve kterém ten měsíc ještě nebyl. Dva popisky blíž než
+      // tři sloupce od sebe by se dotkly, tak se druhý vynechá:
+      // mřížka má být čitelná, ne úplná.
+      var d = new Date(zacatek.getTime() + i * 86400000);
+      if (d.getDate() === 1 && sloupec - poslednyPopisek >= 3) {
+        var znacka = MESICE_CIS[d.getMonth()];
+        // Šířka značky v soustavě viewBoxu: číslice zabere kolem 9,5
+        // jednotky, tečka 5. Dřív se rezervovalo napevno 34 jednotek
+        // na římskou VIII, a ta rezerva brala popisek posledním dvěma
+        // týdnům roku, i když by se arabské číslo vešlo. Popisek se
+        // smí posunout doleva nejvýš o půl sloupce, tedy do mezery
+        // mezi buňkami; větší posun by ukazoval na cizí týden a to je
+        // horší než žádný popisek.
+        var sirkaZnacky = 9.5 * (znacka.length - 1) + 5;
+        var xz = Math.min(x, sirka - sirkaZnacky);
+        if (xz >= x - MRIZKA_ROZTEC / 2) {
+          kod += '<text x="' + (Math.round(xz * 10) / 10) + '" y="' +
+            (MRIZKA_NAHORE - 7) + '">' + znacka + '</text>';
           poslednyPopisek = sloupec;
         }
-        poslednyMesic = m;
       }
     }
 
-    return '<svg class="mrizka" viewBox="0 0 ' + sirka + ' ' + vyska + '" role="img" ' +
-      'aria-label="' + esc(popisMrizky(s)) + '">' + kod + '</svg>';
+    // Mřížka se smí zúžit, ne zvětšit. Kratší snímek má míň sloupců,
+    // ale buňka musí zůstat stejně velká jako v legendě a jako na
+    // jakémkoli jiném snímku: bez tohohle by se čtvrtletní snímek
+    // roztáhl na plnou šířku a jeho buňka by byla pětkrát větší než
+    // táž buňka o snímek vedle, takže by dvě mřížky nešly porovnat.
+    var plna = MRIZKA_VLEVO + MRIZKA_MAX * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
+    var podil = Math.round(1000 * sirka / plna) / 10;
+
+    return '<svg class="mrizka" style="max-width:' + podil + '%" ' +
+      'viewBox="0 0 ' + sirka + ' ' + vyska + '" preserveAspectRatio="xMinYMid meet" ' +
+      'role="img" aria-label="' + esc(popisMrizky(s)) + '">' + kod + '</svg>';
   }
 
   function popisMrizky(s) {
@@ -342,7 +447,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         : kusy(celkem, 'commit', 'commity', 'commitů')) + ' za rok');
     pis(el, 'rokJednotka', kalendar ? 'příspěvků za rok' : 'commitů za rok');
 
-    seznam(q(el, 'mrizka'), mrizkaSvg(s));
+    // Hranice stupňů se počítají jednou a kreslí dvakrát, do mřížky
+    // i do legendy. Dvě sady prahů o téže mřížce by si dřív nebo
+    // později začaly protiřečit.
+    var p = prahy(s.pocty);
+    seznam(q(el, 'mrizka'), mrizkaSvg(s, p));
+    seznam(q(el, 'rokLegenda'), legendaHtml(p));
 
     pis(el, 'rokZdroj', kalendar
       ? 'Kalendář příspěvků z GitHubu, tedy commity, issues, pull requesty i revize. Snímek z ' + D.datum(s.kdy) + '.'
@@ -441,25 +551,27 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // SLOUPCE
   //
-  // Jeden aparát pro týmový graf i nízké pruhy lidí, vzor
-  // kresliSloupce() z 60-vyhled.js: sloupce se nepřestavují zápisem,
-  // ale mění se výšky dílů po kusech, takže změna dat i přepnutí
-  // režimu jede přechodem. Přestavba jen při jiném počtu sloupců.
+  // Dvě kresby, jedno počítání. Hlavní graf je komponenta .bars
+  // z etalon.css, vzor kresliSloupce() z 60-vyhled.js; řady po lidech
+  // jsou .spark, tedy táž nízká řada, jakou nese počítadlo na Kase.
+  // Ani jedna se nepřestavuje zápisem, mění se výšky dílů po kusech,
+  // takže změna dat i přepnutí režimu jede přechodem. Přestavba je jen
+  // při jiném počtu sloupců.
   //
   // V poloze Commity nese sloupec commity týdne, v poloze Řádky je
   // dvoudílný: dole plný díl přidáno, nad ním šrafovaný díl ubráno.
   // Commity a řádky se nikdy nekreslí do jednoho grafu, mají různou
-  // stupnici. Nula kreslí 0 bodů, minimum 2 body má jen nenulová
-  // hodnota.
+  // stupnici. Nula nekreslí díl, kreslí stopu na základně: prázdný
+  // týden je stav, ne díra v grafu.
   // ============================================================
 
-  /** Nejvyšší hodnota, kterou má graf ukázat. Volající si ji přes
-      všechny své řady spočítá sám a ohlídá nulu, tady se jen měří
-      jeden pruh. */
-  function nejTydne(tydny, rezim) {
-    return tydny.reduce(function (a, t) {
-      return Math.max(a, rezim === 'radky' ? t.pridano + t.ubrano : t.commitu);
-    }, 0);
+  /** Hodnoty jedné řady týdnů podle polohy přepínače. Řádky se sčítají
+      obě, protože sloupec je v té poloze dvoudílný a stupnice měří celý
+      pohyb řádků, ne jen přidané. */
+  function hodnotyTydnu(tydny, rezim) {
+    return tydny.map(function (t) {
+      return rezim === 'radky' ? t.pridano + t.ubrano : t.commitu;
+    });
   }
 
   function novySloupec(sPopisky) {
@@ -489,12 +601,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return s;
   }
 
-  function kresliTydny(host, tydny, rezim, nej, vyska, sPopisky, zamlcRadky) {
-    if (!host) return;
+  /** Hlavní graf. Výšku pásu drží CSS přes --pas, tady se píšou jen
+      procenta: rovnice mezi fragmentem a modulem se tím ruší.
 
-    function dil(hodnota) {
-      return hodnota > 0 ? Math.max(2, Math.round(hodnota / nej * vyska)) : 0;
-    }
+      Sloupec je v poloze Řádky dvoudílný a oba díly se počítají proti
+      témuž stropu. Když týden přeteče, ukrojí se z HORNÍHO dílu, tedy
+      z ubraných: useknutá hlava má být useknutá shora, ne dorovnaná
+      dolů, jinak by spodní díl ukazoval míň, než kolik ho je. */
+  function kresliSloupce(host, tydny, rezim, strop, zamlcRadky) {
+    if (!host) return;
+    var g = G();
 
     var stavba = host.childElementCount !== tydny.length;
     if (stavba) host.textContent = '';
@@ -504,27 +620,66 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     tydny.forEach(function (t, i) {
       var bar = stavba ? null : host.children[i];
-      if (!bar) { bar = novySloupec(sPopisky); host.appendChild(bar); }
+      if (!bar) { bar = novySloupec(true); host.appendChild(bar); }
 
       var plny = rezim === 'radky' ? t.pridano : t.commitu;
       var ubrano = rezim === 'radky' ? t.ubrano : 0;
-      bar.children[0].style.height = dil(ubrano) + 'px';
-      bar.children[1].style.height = dil(plny) + 'px';
+      var dPl = g.pomer(plny, strop);
+      var dUb = Math.min(g.pomer(ubrano, strop), Math.max(0, 100 - dPl));
+      bar.children[0].style.height = dUb.toFixed(1) + '%';
+      bar.children[1].style.height = dPl.toFixed(1) + '%';
 
       // Zaoblená hlava patří hornímu dílu. Bez šrafovaného dílu ji
       // dědí plný, jinak by sloupec končil useknutě.
-      bar.classList.toggle('plny', dil(ubrano) === 0);
+      bar.classList.toggle('plny', dUb === 0);
+      // Prázdný týden kreslí stopu, tedy rytinu na základně. Nula není
+      // malá hodnota, ale řada týdnů se má číst jako stupnice, ne jako
+      // dva osamocené sloupce.
+      bar.classList.toggle('pusto', dUb === 0 && dPl === 0);
+      // Useknutá hlava: týden nad stropem se neškáluje dolů, usekne se
+      // a zoubek to přizná.
+      bar.classList.toggle('pretekla',
+        g.pretekla(rezim === 'radky' ? t.pridano + t.ubrano : t.commitu, strop));
       // Poslední týden plnou tuší jako dnešek v Týdnu, ale jen u
       // commitů: v poloze Řádky by plná tuš slila oba díly do sebe.
       bar.classList.toggle('hi', rezim === 'commity' && i === tydny.length - 1);
 
-      if (sPopisky) {
-        var popisek = (!obSloupec || i % 2 === 0) ? D.datumKratce(t.od) : '';
-        if (bar.children[2].textContent !== popisek) bar.children[2].textContent = popisek;
-      }
+      var popisek = (!obSloupec || i % 2 === 0) ? D.datumKratce(t.od) : '';
+      if (bar.children[2].textContent !== popisek) bar.children[2].textContent = popisek;
 
       var tt = titulek(t, zamlcRadky);
       if (bar.title !== tt) bar.title = tt;
+    });
+  }
+
+  /** Řada týdnů u jednoho člověka. Je to .spark, tedy táž nízká řada,
+      jakou nese počítadlo na Kase: osmnáct bodů, jeden dílek na týden,
+      bez popisků a bez vlastní osy.
+
+      Dvoudílný sloupec sem nepatří. Na osmnácti bodech by ze šrafování
+      byl šedý flek, tak dílek v poloze Řádky nese celý pohyb řádků
+      a přesná čísla drží titulek. Řada je popisek řádku, ne měřidlo. */
+  function kresliSpark(host, tydny, rezim, strop, zamlcRadky) {
+    if (!host) return;
+    var g = G();
+
+    var stavba = host.childElementCount !== tydny.length;
+    if (stavba) host.textContent = '';
+
+    var hodnoty = hodnotyTydnu(tydny, rezim);
+    tydny.forEach(function (t, i) {
+      var dil = stavba ? null : host.children[i];
+      if (!dil) { dil = document.createElement('i'); host.appendChild(dil); }
+
+      var vyska = g.pomer(hodnoty[i], strop);
+      // Prázdný týden si výšku nepíše: stopu kreslí třída a inline
+      // zápis by ji přebil, protože styl prvku je silnější než pravidlo.
+      dil.style.height = vyska > 0 ? vyska.toFixed(1) + '%' : '';
+      dil.classList.toggle('pusto', vyska === 0);
+      dil.classList.toggle('hi', rezim === 'commity' && i === tydny.length - 1);
+
+      var tt = titulek(t, zamlcRadky);
+      if (dil.title !== tt) dil.title = tt;
     });
   }
 
@@ -587,8 +742,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ukaz(el, 'pristroj', t.tydny.length > 0);
     if (!host || !t.tydny.length) return;
 
-    var nej = nejTydne(t.tydny, rezim) || 1;
-    kresliTydny(host, t.tydny, rezim, nej, VYSKA, true, pocita.length > 0);
+    // Strop po 95. percentil zaokrouhlený na hezké číslo, sdíleným
+    // nářadím z 05-graf.js. Dřív šla stupnice po nejvyšší hodnotu,
+    // takže jeden týden se zavedením repozitáře srazil zbytek okna na
+    // dvoubodové dlaždice a týdny za deset a za tři commity vypadaly
+    // stejně. Co přeteče, dostane useknutou hlavu a přizná to.
+    var s = G().stupnice(hodnotyTydnu(t.tydny, rezim));
+    kresliSloupce(host, t.tydny, rezim, s.strop, pocita.length > 0);
 
     var popis = rezim === 'radky'
       ? 'Řádky týmu po týdnech, jen z výchozí větve, dole přidané a nad nimi ubrané'
@@ -611,11 +771,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // PO LIDECH
   //
-  // Matice: řádek na účet v řazení ze souboru, pod ním nízký pruh
+  // Matice: řádek na účet v řazení ze souboru, pod ním nízká řada
   // z lide[].tydny. Týdny všech lidí jsou tytéž a ve stejném pořadí
-  // jako kořenové, takže pruhy stojí ve svislém zákrytu bez párování.
-  // Stupnice je SPOLEČNÁ pro celou sekci: jedno nej, jinak pruhy lžou
-  // o poměru práce. Popisky týdnů jen jednou, pod posledním pruhem.
+  // jako kořenové, takže řady stojí ve svislém zákrytu bez párování.
+  // Stupnice je SPOLEČNÁ pro celou sekci: jeden strop, jinak řady lžou
+  // o poměru práce.
+  //
+  // Vlastní osu sekce nemá. Popisky týdnů stály pod poslední řadou
+  // ještě jednou, přitom je nese hlavní graf o kus výš nad týmiž týdny
+  // ve stejném pořadí: druhá osa nic nepřidala a brala sedmnáct bodů
+  // desky. Kdo hledá týden, najde ho v titulku dílku.
   // ============================================================
 
   /** Sub řádku člověka: poslední práce a počty. Nulové položky se
@@ -644,27 +809,31 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return casti.join(', ');
   }
 
+  /** Má člověk v okně vůbec co ukázat? Ptá se na SOUČET, ne na délku
+      pole: týdny má stejné jako všichni ostatní, takže pole je plné
+      i tomu, kdo za celé okno neudělal nic, a jeho řada pak byla řada
+      samých stop, tedy osmnáct bodů prázdna na řádek.
+
+      Ptá se přes obě veličiny naráz, ne podle polohy přepínače. Kostra
+      řádků se skládá jedním zápisem a přepnutí Commity/Řádky ji musí
+      nechat stát, jinak by se při každém ťuknutí přestavěla celá sekce
+      a řádky by poskočily. */
+  function maCoUkazat(c) {
+    return c.tydny.some(function (t) {
+      return t.commitu > 0 || t.pridano > 0 || t.ubrano > 0;
+    });
+  }
+
   function radekCloveka(c, i) {
     var sub = subCloveka(c);
     return '<div class="clovek">' +
       '<div class="radek"><span class="txt">' + esc(jmeno(c.gh)) + '</span>' +
       '<span class="side txt tab">' + esc(D.cislo(c.commitu)) + '</span></div>' +
       (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') +
-      (c.tydny.length
-        ? '<div class="bars nizke" data-pruh="' + i + '" aria-hidden="true"></div>'
+      (maCoUkazat(c)
+        ? '<div class="spark" data-pruh="' + i + '" aria-hidden="true"></div>'
         : '') +
       '</div>';
-  }
-
-  /** Řada popisků týdnů, jednou pod posledním pruhem. Stejný počet a
-      stejné mezery jako pruhy, takže popisek stojí pod svým sloupcem. */
-  function osy(tydny) {
-    if (!tydny.length) return '';
-    var obSloupec = tydny.length > 8;
-    return '<div class="osy" aria-hidden="true">' + tydny.map(function (t, i) {
-      var popisek = (!obSloupec || i % 2 === 0) ? D.datumKratce(t.od) : '';
-      return '<span>' + esc(popisek) + '</span>';
-    }).join('') + '</div>';
   }
 
   function kresliLidi(el, t, rezim, pocita) {
@@ -673,21 +842,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!host || !t.lide.length) return;
 
     // Kostra řádků se skládá jedním zápisem a jen při změně dat.
-    // Přepnutí režimu ji nechává stát a mění jen výšky dílů níž.
-    var maPruhy = t.lide.some(function (c) { return c.tydny.length > 0; });
-    seznam(host, t.lide.map(radekCloveka).join('') + (maPruhy ? osy(t.tydny) : ''));
+    // Přepnutí režimu ji nechává stát a mění jen výšky dílků níž.
+    seznam(host, t.lide.map(radekCloveka).join(''));
 
-    // Společné nej za celou sekci, přepočítané při každém kreslení,
-    // tedy i při každém přepnutí režimu a každé změně dat. Nula by
-    // dělila nulou, tak se stupnice zvedne na jedničku.
-    var nej = t.lide.reduce(function (a, c) {
-      return Math.max(a, nejTydne(c.tydny, rezim));
-    }, 0) || 1;
+    // Společná stupnice za celou sekci, přepočítaná při každém kreslení,
+    // tedy i při každém přepnutí režimu a každé změně dat. Strop se bere
+    // ze VŠECH lidí naráz: dvě stupnice vedle sebe by z matice udělaly
+    // dva grafy a poměr práce by zmizel.
+    var vsechny = [];
+    t.lide.forEach(function (c) {
+      vsechny = vsechny.concat(hodnotyTydnu(c.tydny, rezim));
+    });
+    var s = G().stupnice(vsechny);
 
     var pruhy = host.querySelectorAll('[data-pruh]');
     [].forEach.call(pruhy, function (pruh) {
       var c = t.lide[Number(pruh.dataset.pruh)];
-      if (c) kresliTydny(pruh, c.tydny, rezim, nej, VYSKA_LIDE, false, pocita.length > 0);
+      if (c) kresliSpark(pruh, c.tydny, rezim, s.strop, pocita.length > 0);
     });
   }
 

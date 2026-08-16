@@ -9,8 +9,8 @@
      Anatomie shora dolů: hlava s oknem souboru (období stojí napsané u
      čísel, ne v tooltipu, pravidlo 5 z tym/README.md), hero s commity za
      okno odometrem, čtyři tichá čísla z repa[] s rytou větou o původu,
-     týdenní sloupce za tým, přepínač Commity/Řádky, matice pruhů po
-     lidech nad společnou stupnicí, řádky po repozitářích se třemi
+     týdenní sloupce za tým, přepínač Commity/Řádky, matice nízkých řad
+     po lidech nad společnou stupnicí, řádky po repozitářích se třemi
      významy nuly, dvě fronty za ťuknutím a pata s původem dat.
 
      Hero je vždy a jedině součet kořenových tydny[].commitu, tedy lidé
@@ -103,13 +103,32 @@
   .s-github .stats .stat .lbl { font-size: 8.5px; letter-spacing: 0.1em; }
 
   /* Hlavní graf. Sloupce jsou komponenta .bars z etalon.css, materiály
-     z 23-vyhled.html. Plocha pro sloupce je 68 minus popisek 12 minus
-     jeho odsazení 8, tedy 48, a stejné číslo má modul v konstantě
-     VYSKA. Když se změní jedno, musí se druhé taky. */
-  .s-github .graf { position: relative; }
-  .s-github .graf .bars { height: 68px; gap: 4px; }
+     z 23-vyhled.html. Výšku pásu drží jedině tahle deklarace přes --pas
+     a modul píše procenta: rovnice mezi fragmentem a modulem tu bývala
+     dvakrát (VYSKA 48 a VYSKA_LIDE 32) a taková rovnice se dřív nebo
+     později rozejde.
+
+     Popisek týdne visí POD základnou, ne uvnitř pásu. Uvnitř pásu je
+     ze všech dílů flexový sourozenec popisku, takže je flex srazí, aby
+     se vešly i s ním, a srazí je nestejně: změřeno, díl na 50 % pásu
+     vyšel na 34 bodů místo 24 a nižší sloupce byly až o dvě pětiny
+     vyšší, než měly být. Takhle je pás 48 bodů celý pro data a dvacet
+     bodů pod ním patří popiskům, dohromady týchž 68 jako dřív. Pruh na
+     popisky drží odsazení plochy .graf, ne spodní okraj pásu: okraj by
+     se slil s okrajem další součástky a popisky by se ocitly v cizím
+     vzduchu. */
+  .s-github .graf { padding-bottom: 20px; }
+  .s-github .graf .bars { --pas: 48px; --zaklad: 0px; gap: 4px; }
   .s-github .bars .bar { gap: 0; }
-  .s-github .graf .bars .bar span { height: 12px; margin-top: 8px; white-space: nowrap; }
+  .s-github .graf .bars .bar span {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 8px;
+    height: 12px;
+    white-space: nowrap;
+  }
 
   /* Plný díl nese commity, v poloze Řádky přidané řádky. Šrafovaný
      obrys nad ním jsou ubrané řádky: stejná veličina, opačný směr,
@@ -122,35 +141,50 @@
     box-shadow: inset 0 0 0 1px var(--ink-3);
   }
 
-  /* Základna je rytá čára, sedí nad popisky, tedy na ZAKLAD = 20
-     bodech (popisek 12 plus odsazení 8), stejně jako na Runway. */
-  .s-github .graf .zaklad {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 20px;
-    height: 0;
-    border-bottom: 1px solid var(--rule-d);
-    box-shadow: 0 1px 0 var(--rule-l);
+  /* Useknutá hlava patří hornímu dílu. Komponenta ji dává poslednímu
+     dílu ve značkách a to je tady ten spodní, přidané řádky; nahoře
+     leží ubrané. V poloze Commity je horní díl plný a pravidlo
+     z etalon.css platí beze změny, v poloze Řádky se zoubek přehodí
+     na šrafovaný díl, jinak by se hlava usekla uprostřed sloupce. */
+  .s-github .bars .bar.pretekla:not(.plny) i.pl { border-radius: 0; clip-path: none; }
+  .s-github .bars .bar.pretekla:not(.plny) i.ub {
+    clip-path: polygon(0 0, 8% 4px, 16% 0, 24% 4px, 32% 0, 40% 4px, 48% 0,
+      56% 4px, 64% 0, 72% 4px, 80% 0, 88% 4px, 96% 0, 100% 3px, 100% 100%, 0 100%);
   }
 
-  /* Nízké pruhy po lidech: 32 bodů čistých sloupců bez popisků, modul
-     drží totéž ve VYSKA_LIDE. Když se změní jedno, musí se druhé taky.
+  /* Řada týdnů po lidech je .spark, tedy táž nízká řada, jakou nese
+     počítadlo na Kase (09-kasa.html): osmnáct bodů, dílek na týden,
+     bez popisků a bez vlastní osy. Dřív to byly plné sloupce .bars
+     vysoké 32 bodů a pod poslední řadou ještě jednou popisky týdnů,
+     takže sekce nesla padesát bodů kresby, která říká totéž co graf
+     nad ní, jen o jednom člověku.
+
      Týdny všech lidí jsou tytéž a ve stejném pořadí jako kořenové
-     (tym/README.md), takže pruhy stojí ve svislém zákrytu a čtou se
-     jako matice bez párování. Popisky týdnů jen jednou, v řadě .osy
-     pod posledním pruhem. */
-  .s-github .nizke { height: 32px; gap: 4px; margin-top: 8px; }
-  .s-github .osy { display: flex; gap: 4px; margin-top: 4px; }
-  .s-github .osy span {
-    flex: 1;
-    text-align: center;
-    font-size: 8.5px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-    white-space: nowrap;
+     (tym/README.md), takže řady stojí ve svislém zákrytu a čtou se
+     jako matice bez párování.
+
+     Materiály jsou opsané z Kasy, protože .spark v etalon.css zatím
+     není: je to druhé místo v appce, kde ta řada stojí, a druhé místo
+     je zrovna ta chvíle, kdy se součástka stěhuje do katalogu. Až se
+     přestěhuje, zůstane tady jen výška, rozestup a odsazení. */
+  .s-github .spark {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 18px;
+    margin-top: 6px;
   }
+  .s-github .spark i {
+    flex: 1;
+    min-height: 2px;
+    border-radius: 1px 1px 0 0;
+    background: var(--ink-2);
+    transition: height 0.42s var(--ease);
+  }
+  .s-github .spark i.hi { background: var(--ink); }
+  /* Prázdný týden kreslí stopu, tedy značku pozice na základně. Táž
+     mluva jako .bar.pusto v etalon.css a .spark i.pusto na Kase. */
+  .s-github .spark i.pusto { height: 2px; background: var(--rule-d); }
 
   /* Řádek člověka. Užší než obecná položka: nad sebou má hlavní graf
      a pod sebou pruh, deska nese matici, ne seznam. Dělí je vlasová
@@ -232,18 +266,26 @@
   /* ============================================================
      MŘÍŽKA PŘÍSPĚVKŮ
 
-     53 sloupců na 7 řádků se na displej telefonu vejde jedině tehdy,
+     Až 53 sloupců na 7 řádků se na displej telefonu vejde jedině tehdy,
      když se nekreslí v bodech, ale v soustavě viewBoxu a nechá se
      zmenšit. Rozteč 13, buňka 10, takže mezera 3: v poměru je to táž
      mřížka jako na profilu GitHubu. Při šířce plochy kolem 346 bodů
-     vyjde buňka na 4,9 bodu a celá mřížka na 43 bodů na výšku.
+     vyjde buňka na 4,9 bodu a celá mřížka na 43 bodů na výšku. Kolik
+     sloupců se opravdu nakreslí, řídí délka řady dnů, ne konstanta:
+     kratší snímek dostane užší mřížku, ne mřížku plnou bílých týdnů,
+     které v souboru vůbec nejsou.
 
      Kreslí se rytinou, ne barvou. Prázdný den je obrys vlasovou
      linkou, tedy zářez bez tuše; čtyři stupně nad ním jsou táž tuš
-     v houstnoucí sytosti. Zelená z GitHubu tady nemá co dělat: appka
-     je černobílá a jeden barevný ostrůvek by z přístroje udělal
-     web. Sytost nese hodnotu stejně dobře jako odstín a v obou
-     skinech se obrátí sama, protože --ink je proměnná skinu.
+     v houstnoucí sytosti a každý z nich má k tomu rytý obrys. Zelená
+     z GitHubu tady nemá co dělat: appka je černobílá a jeden barevný
+     ostrůvek by z přístroje udělal web. Sytost nese hodnotu stejně
+     dobře jako odstín a v obou skinech se obrátí sama, protože --ink
+     je proměnná skinu.
+
+     Hranice stupňů nejdou po čtvrtinách maxima, ale po kvantilech
+     nenulových dnů (modul, funkce prahy). Jeden den se čtyřiceti
+     commity jinak posadil celý zbytek roku do prvního stupně.
      ============================================================ */
   .s-github .mrizka { display: block; width: 100%; height: auto; }
   .s-github .mrizka .u0 {
@@ -251,10 +293,26 @@
     stroke: var(--rule-d);
     stroke-width: 1.6;
   }
-  .s-github .mrizka .u1 { fill: var(--ink); fill-opacity: 0.20; }
-  .s-github .mrizka .u2 { fill: var(--ink); fill-opacity: 0.42; }
-  .s-github .mrizka .u3 { fill: var(--ink); fill-opacity: 0.68; }
-  .s-github .mrizka .u4 { fill: var(--ink); fill-opacity: 1; }
+  /* Stupně nad nulou nesou tuš v houstnoucí sytosti a k tomu rytý
+     obrys. Sytost sama na spodních stupních na látku nedosáhla:
+     změřeno 1,55:1 u prvního a 2,78:1 u druhého proti požadovaným
+     3:1, a docs/03-design.md:393 tutéž vadu u sloupců jednou opravil
+     právě obrysem (1,02:1 na 4,92:1). Obrys drží tuš 3, tedy 5,1:1
+     v Dni i v Noci, a nechává sytost dál nést hodnotu. Spodní hranice
+     řady se proto zvedla z 0,20 na 0,34: pod tím je den s jedním
+     commitem skoro k nerozeznání od prázdného. */
+  .s-github .mrizka .u1,
+  .s-github .mrizka .u2,
+  .s-github .mrizka .u3,
+  .s-github .mrizka .u4 {
+    fill: var(--ink);
+    stroke: var(--ink-3);
+    stroke-width: 0.8;
+  }
+  .s-github .mrizka .u1 { fill-opacity: 0.34; }
+  .s-github .mrizka .u2 { fill-opacity: 0.56; }
+  .s-github .mrizka .u3 { fill-opacity: 0.78; }
+  .s-github .mrizka .u4 { fill-opacity: 1; }
   .s-github .mrizka text {
     fill: var(--ink-3);
     font-family: inherit;
@@ -262,10 +320,28 @@
     letter-spacing: 0.04em;
   }
 
-  /* Legenda má vlastní malou mřížku, tak si drží pevnou velikost
-     a nesmí se roztáhnout přes celou šířku jako ta velká. */
-  .s-github .legenda { display: flex; align-items: center; gap: 7px; }
-  .s-github .legenda .mrizka { width: 62px; flex: none; }
+  /* Legenda mřížky. Vzorek je stejně velká buňka, jakou má mřížka nad
+     ním, tedy kolem pěti bodů: vzorek z deseti bodů byl dvakrát větší
+     než věc, kterou popisuje, a srovnání spíš pletl. Řada drží celou
+     šířku plochy, protože nalepená vlevo nechávala 227 bodů prázdna
+     vpravo pod mřížkou, která je široká celá. Popisky píše modul a jsou
+     to skutečné hranice stupňů, ne slova Míň a Víc. */
+  .s-github .legenda {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .s-github .legenda .kus { display: flex; align-items: center; gap: 4px; }
+  .s-github .legenda .mrizka { width: 5px; flex: none; }
+  .s-github .legenda i {
+    font-style: normal;
+    font-size: 8.5px;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+    white-space: nowrap;
+    text-shadow: var(--engrave);
+  }
 
   /* Výzva k připojení. Týž tvar jako prázdný stav, jen s tlačítkem:
      je to prázdno, které má jedinou smysluplnou akci. */
@@ -343,16 +419,17 @@
              takže si legendu nese s sebou. -->
         <div class="mrizka-host mt3" data-p="mrizka"></div>
 
-        <div class="legenda mt1">
-          <span class="lbl">Míň</span>
-          <svg width="62" height="10" viewBox="0 0 62 10" aria-hidden="true" class="mrizka">
-            <rect class="u0" x="0.8" y="0.8" width="8.4" height="8.4" rx="2"/>
-            <rect class="u1" x="13" y="0" width="10" height="10" rx="2"/>
-            <rect class="u2" x="26" y="0" width="10" height="10" rx="2"/>
-            <rect class="u3" x="39" y="0" width="10" height="10" rx="2"/>
-            <rect class="u4" x="52" y="0" width="10" height="10" rx="2"/>
-          </svg>
-          <span class="lbl">Víc</span>
+        <!-- Legenda. Popisky jsou skutečné hranice stupňů z prahů, které
+             modul spočítal pro mřížku nad ní: slovo Víc neřeklo, jestli
+             je nejtmavší den za pět commitů, nebo za padesát, a přitom
+             to číslo modul zná. Odečítači obrazovky říká hodnotu popisek
+             mřížky, tahle řada je kresba. -->
+        <div class="legenda mt1" data-p="rokLegenda" aria-hidden="true">
+          <span class="kus"><svg class="mrizka" viewBox="0 0 10 10" aria-hidden="true"><rect class="u0" x="0.8" y="0.8" width="8.4" height="8.4" rx="2"/></svg><i>0</i></span>
+          <span class="kus"><svg class="mrizka" viewBox="0 0 10 10" aria-hidden="true"><rect class="u1" x="0.4" y="0.4" width="9.2" height="9.2" rx="2"/></svg><i>1</i></span>
+          <span class="kus"><svg class="mrizka" viewBox="0 0 10 10" aria-hidden="true"><rect class="u2" x="0.4" y="0.4" width="9.2" height="9.2" rx="2"/></svg><i>2 až 3</i></span>
+          <span class="kus"><svg class="mrizka" viewBox="0 0 10 10" aria-hidden="true"><rect class="u3" x="0.4" y="0.4" width="9.2" height="9.2" rx="2"/></svg><i>4 až 7</i></span>
+          <span class="kus"><svg class="mrizka" viewBox="0 0 10 10" aria-hidden="true"><rect class="u4" x="0.4" y="0.4" width="9.2" height="9.2" rx="2"/></svg><i>8 a víc</i></span>
         </div>
 
         <!-- Odkud denní čísla jsou. Musí to tu stát vždycky: kalendář
@@ -457,25 +534,28 @@
                Nula kreslí 0 bodů, minimum 2 body má jen nenulová
                hodnota. -->
           <div class="graf mt3">
+            <!-- Výšky dílů jsou v procentech pásu, ne v bodech: pás drží
+                 CSS přes --pas a stupnice jde po 95. percentil (strop 50
+                 nad těmihle pěti týdny), sdíleným nářadím z 05-graf.js.
+                 Základnu kreslí komponenta .bars sama. -->
             <div class="bars" data-p="sloupce" role="img"
                  aria-label="Pět týdnů okna, commity týmu po týdnech, poslední týden plnou tuší">
               <div class="bar plny" title="týden od 12. 7., 12 commitů, 800 přidaných, 200 ubraných, 1 člověk">
-                <i class="ub"></i><i class="pl" style="height:19px"></i><span>12. 7.</span>
+                <i class="ub"></i><i class="pl" style="height:24.0%"></i><span>12. 7.</span>
               </div>
               <div class="bar plny" title="týden od 19. 7., 30 commitů, 2 400 přidaných, 700 ubraných, 2 lidé">
-                <i class="ub"></i><i class="pl" style="height:48px"></i><span>19. 7.</span>
+                <i class="ub"></i><i class="pl" style="height:60.0%"></i><span>19. 7.</span>
               </div>
               <div class="bar plny" title="týden od 26. 7., 8 commitů, 300 přidaných, 100 ubraných, 1 člověk">
-                <i class="ub"></i><i class="pl" style="height:13px"></i><span>26. 7.</span>
+                <i class="ub"></i><i class="pl" style="height:16.0%"></i><span>26. 7.</span>
               </div>
               <div class="bar plny" title="týden od 2. 8., 27 commitů, 1 200 přidaných, 340 ubraných, 2 lidé">
-                <i class="ub"></i><i class="pl" style="height:43px"></i><span>2. 8.</span>
+                <i class="ub"></i><i class="pl" style="height:54.0%"></i><span>2. 8.</span>
               </div>
               <div class="bar plny hi" title="týden od 9. 8., 28 commitů, 900 přidaných, 260 ubraných, 2 lidé">
-                <i class="ub"></i><i class="pl" style="height:45px"></i><span>9. 8.</span>
+                <i class="ub"></i><i class="pl" style="height:56.0%"></i><span>9. 8.</span>
               </div>
             </div>
-            <i class="zaklad"></i>
           </div>
 
           <!-- Přepínač náboje sloupců, tady i v pruzích po lidech.
@@ -496,12 +576,13 @@
           <div class="pod mt1" data-p="vetaPocita" hidden>Řádky z acme/api GitHub teprve počítá, commity platí; příští běh to obvykle spraví.</div>
         </div>
 
-        <!-- Po lidech: matice pruhů nad SPOLEČNOU stupnicí (jedno nej
-             za celou sekci, jinak pruhy lžou o poměru práce). Řádek je
-             účet ze souboru, spárovaný přes gh v nastaveni.lide, jinak
+        <!-- Po lidech: matice nízkých řad nad SPOLEČNOU stupnicí (jeden
+             strop za celou sekci, jinak řady lžou o poměru práce). Řádek
+             je účet ze souboru, spárovaný přes gh v nastaveni.lide, jinak
              holé jméno. Nulové položky se do subu nepíšou; revize se
              píšou i u člověka s nulou commitů, kdo čte cizí kód, je
-             vidět tady. -->
+             vidět tady. Popisky týdnů nese hlavní graf výš nad týmiž
+             týdny ve stejném pořadí, tady se už podruhé nepíšou. -->
         <div data-p="sekceLide">
           <span class="lbl mt3">Po lidech</span>
           <div class="mt1" data-p="lide">
@@ -511,12 +592,12 @@
                 <span class="side txt tab">57</span>
               </div>
               <div class="sub">naposledy 14. 8., větev main v acme/web, 2 PR sloučené, 2 revize, 1 issue zavřené, 9 dní práce</div>
-              <div class="bars nizke" aria-hidden="true">
-                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:12px"></i></div>
-                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:32px"></i></div>
-                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:4px"></i></div>
-                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:17px"></i></div>
-                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:17px"></i></div>
+              <div class="spark" aria-hidden="true">
+                <i style="height:45.0%" title="týden od 12. 7., 9 commitů"></i>
+                <i style="height:100.0%" title="týden od 19. 7., 20 commitů"></i>
+                <i style="height:20.0%" title="týden od 26. 7., 4 commity"></i>
+                <i style="height:60.0%" title="týden od 2. 8., 12 commitů"></i>
+                <i class="hi" style="height:60.0%" title="týden od 9. 8., 12 commitů"></i>
               </div>
             </div>
             <div class="clovek">
@@ -525,30 +606,24 @@
                 <span class="side txt tab">48</span>
               </div>
               <div class="sub">naposledy 13. 8., větev api-limity v acme/api, 1 PR sloučený, 6 dní práce</div>
-              <div class="bars nizke" aria-hidden="true">
-                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:6px"></i></div>
-                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:12px"></i></div>
-                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:7px"></i></div>
-                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:22px"></i></div>
-                <div class="bar plny"><i class="ub"></i><i class="pl" style="height:23px"></i></div>
+              <div class="spark" aria-hidden="true">
+                <i style="height:20.0%" title="týden od 12. 7., 4 commity"></i>
+                <i style="height:40.0%" title="týden od 19. 7., 8 commitů"></i>
+                <i style="height:25.0%" title="týden od 26. 7., 5 commitů"></i>
+                <i style="height:75.0%" title="týden od 2. 8., 15 commitů"></i>
+                <i class="hi" style="height:80.0%" title="týden od 9. 8., 16 commitů"></i>
               </div>
             </div>
+            <!-- Účet se samými nulami řadu nedostane. Týdny má stejné
+                 jako všichni ostatní, takže by to bylo pět stop pod
+                 sebou, tedy osmnáct bodů prázdna na řádek. Revize se
+                 přitom píšou dál: kdo čte cizí kód, je vidět tady. -->
             <div class="clovek">
               <div class="radek">
                 <span class="txt">mkralova</span>
                 <span class="side txt tab">0</span>
               </div>
               <div class="sub">4 revize</div>
-              <div class="bars nizke" aria-hidden="true">
-                <div class="bar plny"><i class="ub"></i><i class="pl"></i></div>
-                <div class="bar plny"><i class="ub"></i><i class="pl"></i></div>
-                <div class="bar plny"><i class="ub"></i><i class="pl"></i></div>
-                <div class="bar plny"><i class="ub"></i><i class="pl"></i></div>
-                <div class="bar plny"><i class="ub"></i><i class="pl"></i></div>
-              </div>
-            </div>
-            <div class="osy" aria-hidden="true">
-              <span>12. 7.</span><span>19. 7.</span><span>26. 7.</span><span>2. 8.</span><span>9. 8.</span>
             </div>
           </div>
         </div>

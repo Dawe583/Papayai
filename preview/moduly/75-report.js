@@ -98,10 +98,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pr: [], sloucene: [], issues: [] };
   }
 
-  // Výška sloupců v pruhu týdnů okna. Musí sedět s <style> ve fragmentu
-  // 30-report.html: plocha .okno 40, popisek 9 a jeho odsazení 3. Když
-  // se změní jedno, musí se druhé taky.
-  var VYSKA_OKNA = 28;
+  // Výšku pásu týdnů tenhle soubor nezná a znát nemá. Stála tu
+  // konstanta VYSKA_OKNA 28, která musela ručně sedět se <style> ve
+  // fragmentu, tedy pátá rovnice mezi CSS a JS z těch, které ruší
+  // 05-graf.js. Sloupce se teď píšou v procentech pásu a pás drží
+  // jedině .s-report .okno přes --pas.
 
   // ============================================================
   // NÁŘADÍ
@@ -405,24 +406,45 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // přepnutí období i člověka jede přechodem z pohyb.css a růst při
   // příchodu dá najezd na .bars zadarmo.
   //
-  // Dva sloupce na týden: VŠICHNI z kořenových tydny plnou výplní, JÁ
-  // z týdnů účtu člověka u přístroje obrysem, říká to legenda štítkem
-  // nad grafem. Graf se filtrem Já a Všichni nepřehazuje: obě řady jsou
-  // vidět naráz a rozejití je vidět jako mezera mezi výplní a obrysem.
+  // DVĚ VELIČINY NA TÝDEN, ne dvakrát jedna. Vlevo hodiny z přístroje
+  // plnou plochou, vpravo commity z GitHubu obrysem, tedy táž dvojice,
+  // jaká nad grafem stojí čísly. Hlavní číslo obrazovky jsou hodiny a
+  // do téhle chvíle mělo průběh jedině to vedlejší: graf uměl commity
+  // a hodiny ne, takže se stupnice týkala vždycky toho menšího z těch
+  // dvou čísel.
+  //
+  // JÁ JE PODMNOŽINA VŠECH, tak se kreslí UVNITŘ sloupce commitů jako
+  // vyplněná část obrysu. Dřív stálo vedle něj jako druhý díl, a dva
+  // díly vedle sebe tvrdí, že jsou to dvě nezávislé veličiny; nejsou,
+  // JÁ se ve VŠECH počítá podruhé. Podíl se měří z výšky sloupce, do
+  // kterého patří, ne ze stropu stupnice: jinak by klamal tam, kde se
+  // sloupec opřel o nejmenší viditelnou výšku z 05-graf.js.
+  //
+  // KAŽDÁ ŘADA MÁ VLASTNÍ STUPNICI. Hodina a commit nejsou tatáž
+  // jednotka a společná stupnice by je srovnávala, což není srovnání,
+  // ale nesmysl. Stojí to napsané štítkem nad grafem, protože z
+  // obrázku samotného se to poznat nedá.
   //
   // Sloupce ukazují CELÉ okno souboru a plnou tuš dostanou jen POPISKY
-  // týdnů protnutých obdobím reportu (třída hi na sloupci): okno je
-  // stupnice, období reportu značka na ní, a rozdíl dvou období
+  // týdnů protnutých obdobím reportu (třída protnuty na sloupci): okno
+  // je stupnice, období reportu značka na ní, a rozdíl dvou období
   // (pravidlo 5 z tym/README.md) se tak stane viditelnou mechanikou
   // přístroje. Když se období s oknem nepotkává ani jedním dnem,
   // žádná tuš není a řekne to rytá věta: nula commitů za okno mimo
   // report není zpráva o reportu.
+  //
+  // Třída se jmenuje protnuty, ne hi. Komponenta .bars v etalon.css má
+  // hi na zdůrazněný sloupec (plná tuš místo --ink-2) a Board si tím
+  // v 72-github.js značí poslední týden, kdežto tady by šlo o popisek
+  // protnutého týdne. Dvě obrazovky si pod jednou třídou nesmí tvrdit
+  // dvě různé věci.
   // ============================================================
 
-  /** Týdny účtu člověka u přístroje, tedy řada JÁ. Člověk bez
-      spárovaného účtu žádné týdny nemá a obrys se nekreslí: prázdno
-      je stav, ne nuly. Zákryt s kořenovými tydny drží čtečka souboru
-      (stejný počet a pořadí), viz pravidlo 3 v hlavičce. */
+  /** Týdny účtu člověka u přístroje, tedy podíl JÁ. Člověk bez
+      spárovaného účtu žádné týdny nemá a výplň uvnitř sloupce se
+      nekreslí: prázdno je stav, ne nuly. Zákryt s kořenovými tydny
+      drží čtečka souboru (stejný počet a pořadí), viz pravidlo 3
+      v hlavičce. */
   function tydnyJa(t) {
     var gh = '';
     D.lide().forEach(function (c) {
@@ -437,15 +459,41 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return ven;
   }
 
+  /** Poslední den týdne okna. Týden jde od neděle šest dní dopředu,
+      viz pravidlo 3 v hlavičce. */
+  function konecTydne(od) {
+    return D.den(D.posun(D.zDne(od), 6));
+  }
+
+  /** Odpracované minuty za jeden týden okna, tedy průběh hlavního čísla
+      obrazovky.
+
+      Bere se z report(), ne z D.minutyTydne(): minutyTydne() počítá jen
+      hodiny toho, kdo sedí u přístroje (moje() v data.js, a je to tam
+      schválně, viz komentář u minutyDne), kdežto číslo nad grafem se
+      řídí filtrem Já a Všichni. Pod filtrem Všichni by průběh ukazoval
+      jinou veličinu, než jaká nad ním stojí číslem, a to je přesně ten
+      druh lži, kvůli kterému tahle obrazovka existuje. report() se ptá
+      týmž pravidlem (patri()), takže hodiny v grafu a hodiny v hlavě
+      jsou totéž číslo, jen za jiné dny. */
+  function minutyZaTyden(od, kdoId) {
+    return D.report(od, konecTydne(od), kdoId).minut;
+  }
+
   function novySloupecOkna() {
     var bar = document.createElement('div');
     bar.className = 'bar';
     var duo = document.createElement('span');
     duo.className = 'duo';
-    duo.appendChild(document.createElement('i'));
-    var ja = document.createElement('i');
-    ja.className = 'ja';
-    duo.appendChild(ja);
+    var hod = document.createElement('i');
+    hod.className = 'hod';
+    duo.appendChild(hod);
+    // Commity nesou uvnitř sebe podíl JÁ, protože je to jejich
+    // podmnožina, ne druhá veličina.
+    var git = document.createElement('i');
+    git.className = 'git';
+    git.appendChild(document.createElement('b'));
+    duo.appendChild(git);
     bar.appendChild(duo);
     var pop = document.createElement('span');
     pop.className = 'pop';
@@ -453,30 +501,31 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return bar;
   }
 
-  function kresliOkno(el, t, r) {
+  function kresliOkno(el, t, r, kdoId) {
     var tydny = t.tydny;
     var host = ukaz(el, 'okno', tydny.length > 0);
     ukaz(el, 'graf', tydny.length > 0);
     if (!host || !tydny.length) { ukaz(el, 'oknoVeta', false); return; }
 
     var moje = tydnyJa(t);
-    // Obrys JÁ jen tehdy, když má co říct: v přístroji je víc lidí
-    // a účet člověka u přístroje týdny má. Sólo přístroj by kreslil
-    // tutéž řadu dvakrát a legenda by lhala o rozdílu.
+    // Podíl JÁ jen tehdy, když má co říct: v přístroji je víc lidí
+    // a účet člověka u přístroje týdny má. Sólo přístroj by vyplnil
+    // každý sloupec celý a legenda by lhala o rozdílu.
     var sJa = D.lide().length > 1 && moje.length === tydny.length;
     host.classList.toggle('bezJa', !sJa);
-    ukaz(el, 'legenda', sJa);
+    ukaz(el, 'legendaJa', sJa);
 
-    // Stupnice po nejvyšší hodnotě obou řad. Nula by dělila nulou, tak
-    // se zvedne na jedničku; nula pak kreslí 0 bodů a minimum 2 body
-    // má jen nenulová hodnota, vzor dil() z 60-vyhled.js.
-    var nej = tydny.reduce(function (a, x, i) {
-      return Math.max(a, x.commitu, sJa ? moje[i].commitu : 0);
-    }, 0) || 1;
-
-    function dil(n) {
-      return (n > 0 ? Math.max(2, Math.round(n / nej * VYSKA_OKNA)) : 0) + 'px';
-    }
+    // Dvě veličiny, dvě jednotky, tedy dvě stupnice. Obě se počítají
+    // sdíleným nářadím z 05-graf.js: strop jde po 95. percentil
+    // zaokrouhlený na hezké číslo, ne po maximum. Dřív šlo měřítko po
+    // nejvyšší hodnotu obou řad naráz a při nejvyšším týdnu 119 vyšel
+    // týden s 27 commity na 6 bodů z 28, tedy vedle plného sloupce
+    // vypadal jako zaokrouhlovací chyba.
+    var G = window.Etalon.graf;
+    var minuty = tydny.map(function (x) { return minutyZaTyden(x.od, kdoId); });
+    var commity = tydny.map(function (x) { return x.commitu; });
+    var sHod = G.stupnice(minuty);
+    var sGit = G.stupnice(commity);
 
     var stavba = host.childElementCount !== tydny.length;
     if (stavba) host.textContent = '';
@@ -490,29 +539,55 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (!bar) { bar = novySloupecOkna(); host.appendChild(bar); }
 
       var duo = bar.children[0];
-      duo.children[0].style.height = dil(x.commitu);
-      duo.children[1].style.height = sJa ? dil(moje[i].commitu) : '0px';
+      var hod = duo.children[0];
+      var git = duo.children[1];
 
-      // Týden jde od neděle od šest dní dopředu. Protíná se s obdobím
-      // reportu stejným pravidlem jako okno celé, viz potkajiSe().
-      var hi = potkajiSe(r, { od: x.od, do: D.den(D.posun(D.zDne(x.od), 6)) });
-      if (hi) protnuto++;
-      bar.classList.toggle('hi', hi);
+      // Procenta pásu, ne body. Výšku pásu drží jedině <style> ve
+      // fragmentu přes --pas, takže se rovnice mezi CSS a JS zrušila.
+      var vysHod = G.pomer(minuty[i], sHod.strop);
+      var vysGit = G.pomer(commity[i], sGit.strop);
+      hod.style.height = vysHod + '%';
+      git.style.height = vysGit + '%';
+
+      // Prázdná pozice kreslí patku, ne nic. Tři z pěti týdnů v
+      // tym.json mají nula commitů, takže po nich dřív nezbývalo nic
+      // a nad popiskem visel vzduch.
+      hod.classList.toggle('pusto', vysHod === 0);
+      git.classList.toggle('pusto', vysGit === 0);
+      // Useknutá hlava. Hodnota nad stropem se neškáluje dolů, usekne
+      // se a zoubek to přizná. Třída je usek, ne pretekla: pretekla
+      // věší komponenta na poslední díl celého sloupce, kdežto tady
+      // přetéká každá řada zvlášť, viz 30-report.html.
+      hod.classList.toggle('usek', G.pretekla(minuty[i], sHod.strop));
+      git.classList.toggle('usek', G.pretekla(commity[i], sGit.strop));
+
+      // Podíl JÁ z výšky sloupce commitů, do kterého patří. Ze stropu
+      // stupnice by se měřit nesměl: u sloupce, který se opřel o
+      // nejmenší viditelnou výšku, by výplň přetekla ven.
+      var podil = (sJa && commity[i] > 0)
+        ? Math.min(100, moje[i].commitu / commity[i] * 100) : 0;
+      git.children[0].style.height = podil + '%';
+
+      // Protíná se ten týden s obdobím reportu? Stejné pravidlo jako
+      // u okna celého, viz potkajiSe().
+      var vObdobi = potkajiSe(r, { od: x.od, do: konecTydne(x.od) });
+      if (vObdobi) protnuto++;
+      bar.classList.toggle('protnuty', vObdobi);
 
       var popisek = (!obSloupec || i % 2 === 0) ? D.datumKratce(x.od) : '';
       if (bar.children[1].textContent !== popisek) bar.children[1].textContent = popisek;
 
-      var titulek = 'týden od ' + D.datumKratce(x.od) + ', všichni ' + x.commitu +
-        ' ' + kusy(x.commitu, 'commit', 'commity', 'commitů') +
-        (sJa ? ', já ' + moje[i].commitu : '');
+      var titulek = 'týden od ' + D.datumKratce(x.od) + ', ' +
+        D.hodiny(minuty[i]) + ' h, ' + x.commitu + ' ' +
+        kusy(x.commitu, 'commit', 'commity', 'commitů') +
+        (sJa ? ', z toho já ' + moje[i].commitu : '');
       if (bar.title !== titulek) bar.title = titulek;
     });
 
-    var popis = sJa
-      ? 'Commity po týdnech okna souboru, všichni výplní a já obrysem, ' +
-        'plnou tuší popisky týdnů protnutých obdobím reportu'
-      : 'Commity po týdnech okna souboru, plnou tuší popisky týdnů ' +
-        'protnutých obdobím reportu';
+    var popis = 'Týdny okna souboru, u každého hodiny z přístroje plnou ' +
+      'plochou a commity z GitHubu obrysem, každá řada má vlastní stupnici' +
+      (sJa ? ', vyplněná část obrysu jsou commity člověka u přístroje' : '') +
+      ', plnou tuší popisky týdnů protnutých obdobím reportu';
     if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
 
     ukaz(el, 'oknoVeta', !protnuto);
@@ -978,8 +1053,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         pis(el, 'oknoPod', veta + (/\.$/.test(veta) ? '' : '.'));
       }
 
-      // Týdny okna souboru na panelu: všichni výplní, já obrysem.
-      kresliOkno(el, t, r);
+      // Týdny okna souboru na panelu: hodiny plochou, commity obrysem
+      // a v něm podíl JÁ. Filtr se předává, protože hodiny v grafu
+      // musí být tytéž hodiny, jaké stojí číslem nad ním.
+      kresliOkno(el, t, r, kdoId);
 
       // Který den a který člověk se na displej zvlášť nepíše: stojí to na
       // prvních dvou řádcích textu hned pod linkou. Do textu to patří,
