@@ -31,6 +31,12 @@
      výhled a neví, čí čísla čte.
 
      Vystouplý předmět je jeden, tlačítko dole. Čísla i řádky jsou rytina.
+
+     Deska se dělí na tři pásma: hlavní číslo, seznam, spodní skupina
+     s úspěšností a vzorkem. Zbylé místo padá dvě ku jedné do seznamu a pod
+     tlačítko, takže tlačítko sedí nízko u palce a nad lištou zůstává
+     vzduch, ne díra.
+
      Dvě nabídky ve fragmentu jsou ukázka tvaru, ne celý seznam. -->
 <style>
   /* Seznam nabídek je hustší než ponk zakázek. Řádky jsou kratší, protože
@@ -83,6 +89,20 @@
     color: var(--ink-3);
     text-shadow: var(--engrave);
   }
+
+  /* Zbylé místo na desce. Nabídek je málo a displej vysoký, takže pod
+     tlačítkem zůstávala díra přes čtvrtinu desky. Dělí se dvě ku jedné,
+     dvě třetiny do seznamu a třetina pod ovládání. Roste se jen do plusu:
+     při dlouhém seznamu flex-grow nedělá nic a pravidlo stojí nula bodů.
+     Tentýž kus má kartotéka, sliby i ponk zakázek. */
+  .s-nabidky .roste2 { flex-grow: 2; }
+  .s-nabidky .roste1 { flex-grow: 1; }
+
+  /* Prázdný seznam nabídek. Sloupec kvůli tomu, aby si prázdno vzalo
+     mezeru nad sebou i pod sebou a stálo uprostřed volného místa. Řádky
+     v něm sedí odshora jako dřív. */
+  .s-nabidky [data-p="seznam"] { display: flex; flex-direction: column; }
+  .s-nabidky [data-p="seznam"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
 </style>
 <div class="phone">
   <div class="screen s-nabidky">
@@ -110,7 +130,7 @@
 
       <div class="rule bleed mt3"></div>
 
-      <div class="list" data-p="seznam">
+      <div class="list roste2" data-p="seznam">
 
         <div class="item" data-akce="posun" data-id="n1">
           <div>
@@ -130,7 +150,11 @@
 
       </div>
 
-      <div class="stats divided mt2">
+      <!-- Odsazení s3, ne s2. Poslední řádek seznamu pod sebou linku nemá,
+           takže dvě čísla šestnáct bodů pod ním četlo oko jako třetí řádek
+           seznamu. Deset bodů navíc bere spodní skupina o kus níž, kde je
+           mezi páskem vzorku a jeho větou naopak o deset bodů míň. -->
+      <div class="stats divided mt3">
         <div class="stat">
           <div class="n tab" data-p="uspesnost">50 %</div>
           <span class="lbl" title="Podíl přijatých z rozhodnutých nabídek">Úspěšnost</span>
@@ -141,7 +165,10 @@
         </div>
       </div>
 
-      <div class="hstack mt3">
+      <!-- Úspěšnost, vzorek a věta pod ním jsou jedna spodní skupina, ne
+           tři sekce. Uvnitř skupiny se tedy dělí s2 a pásek s větou, tedy
+           hodnota s popiskem, jen s1. -->
+      <div class="hstack mt2">
         <span class="lbl nowrap">Vzorek</span>
         <div class="phases vzorek grow" data-p="pasek" role="img"
              aria-label="Vzorek pro Runway, 2 z 5 odpovězených nabídek, váha je cizí odhad">
@@ -150,12 +177,12 @@
         <span class="lbl nowrap" data-p="vzorek">2 z 5</span>
       </div>
 
-      <div class="pod mt2" data-p="proc">
+      <div class="pod mt1" data-p="proc">
         Runway zatím váží nabídky cizím odhadem, 40 %. Tvoje číslo nastoupí
         od pěti odpovědí, chybí 3 odpovědi.
       </div>
 
-      <div class="center mt3">
+      <div class="center mt3 roste1">
         <button class="pill solid" data-akce="nova">Zapsat nabídku</button>
       </div>
 

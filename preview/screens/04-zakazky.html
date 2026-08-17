@@ -10,9 +10,16 @@
      tvar i text v podřádku, ne barva: barva tu žádná není.
      Doplacené zakázky nemizí, jdou do zásuvky. Počítá se z nich obrat
      i limit DPH, takže se nesmí zahodit, ale na ponku už nemají co dělat.
-     Nad seznamem stojí filtr Já a Všichni, ve výchozí poloze Já: otázka,
-     se kterou se ponk otevírá, zní co mám dnes udělat, ne co dělá tým.
-     Kreslí se, jen když na ponku leží práce víc lidí.
+     Nad seznamem je slot na filtr Já a Všichni, ale prázdný. Stála v něm
+     natvrdo dvě tlačítka a nic je neobsluhovalo: O.zakazky v modulu
+     moduly/10-cas.js do slotu nepíše a na akci kdo nereaguje, takže
+     to byl přepínač, který nic nepřepíná, a v čerstvě vybaleném přístroji
+     stál nad seznamem jediného člověka. Vyhozená jsou tlačítka, ne
+     přípojka: slot i styl zůstaly stejné jako v Inboxu, takže až modul
+     začne psát do data-p="filtr" a číst D.filtr('zakazky') nad polem
+     z.kdo, filtr se rozsvítí sám. Do té doby ho .filtr:empty drží na nule.
+     Součet je jediné velké číslo obrazovky, proto stojí ve velikosti
+     nadpisu modulu a ne v drobném čísle vedle popisku.
      Statický výpis je jen ukázka, v appce ho kreslí data. -->
 <style>
   /* Přeplnění. Dlouhé jméno klienta se zalomí uvnitř svého sloupce
@@ -22,20 +29,50 @@
   .s-zakazky .item .txt,
   .s-zakazky .item .sub { overflow-wrap: anywhere; }
 
+  /* Součet je hlavní číslo obrazovky, tak má jeho velikost: 27 bodů,
+     stejně jako nadpis modulu. Na desce iPhonu Air se drobné číslo vedle
+     popisku ztratilo a hlavička vypadala jako titulek tabulky.
+     Řádka se tím nezvedla, popisek vedle něj je nižší a výšku hlavičky
+     nese to vyšší z obou. Přes milion se číslo nezalomí, ustoupí popisek:
+     zalomená částka je horší vada než utažený popisek. */
+  .s-zakazky .head-line .num {
+    font-size: 27px;
+    line-height: 1;
+    font-weight: 500;
+    white-space: nowrap;
+    text-shadow: var(--engrave);
+  }
+
+  /* Zbylé místo na desce. Displej je vyšší, než kolik obsah potřebuje,
+     a přebytek se nemá vysypat na jedno místo pod poslední prvek: pak
+     obrazovka vypadá nedokreslená. Rozdělí se proto dvě ku jedné, dvě
+     třetiny do seznamu a jedna třetina pod ovládání.
+     V seznamu je z toho prázdné, ale uklizené pole zakončené linkou
+     zásuvky, tedy ponk, na kterém zbývá místo. Pod tlačítkem je z toho
+     spodní okraj panelu, aby tlačítko nesedělo medailonu na hlavě.
+     Roste se jen do plusu. Když se obsah nevejde, flex-grow nedělá nic
+     a smršťování zůstává takové, jaké bylo, takže v úzké desce tohle
+     pravidlo stojí přesně nula bodů. */
+  .s-zakazky .roste2 { flex-grow: 2; }
+  .s-zakazky .roste1 { flex-grow: 1; }
+
   /* Filtr Já a Všichni. Rytina nad seznamem, ne předmět: dvě slova vedle
      sebe, stav nese kontrast tuše. Sedí pod popiskem v hlavičce, tedy ve
      volném místě vedle součtu, aby ponku neubral celý řádek. Stejný kus
      mají Promises a Inbox, ale každá obrazovka si ho kreslí sama,
      protože sdílený je jen pohyb, ne geometrie.
-     Prázdný filtr mizí docela. Když na ponku leží práce jediného člověka,
-     modul do slotu nic nezapíše: přepínač, který nic nepřepíná, je šum,
-     a v čerstvě vybaleném přístroji by stál nad prázdným seznamem. */
+     Slot je tady schválně prázdný, viz poznámka nahoře: kreslit ho smí
+     jedině modul, a to jen tehdy, když na ponku leží práce víc lidí.
+     Prázdný filtr mizí docela, tedy .filtr:empty ho složí na nulu. */
   .s-zakazky .celo { min-width: 0; }
   .s-zakazky .filtr { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
   .s-zakazky .filtr:empty { display: none; }
   .s-zakazky .filtr .kdo {
-    padding: 9px 4px;
-    margin: -9px -4px;
+    /* Cíl pro palec má 45 bodů, tedy nad spodní mezí 44. Odsazení hned
+       zase odečte záporný okraj, takže hlavička nenaroste. Platí to pro
+       kus, který sem jednou napíše modul, stejně jako v Inboxu. */
+    padding: 17px 4px;
+    margin: -17px -4px;
     border: 0;
     background: none;
     font: inherit;
@@ -72,7 +109,11 @@
     justify-content: space-between;
     width: 100%;
     gap: 14px;
-    padding: 13px 0;
+    /* 16 bodů nahoře i dole, aby měl úchyt celých 44 na palec. Při 13
+       jich měl 38 a zásuvka se tahala hůř než kterékoliv tlačítko.
+       Šest bodů na to obrazovka má: hlavička jich po vyhození mrtvého
+       filtru devět vrátila. */
+    padding: 16px 0;
     border: 0;
     border-top: 1px solid var(--rule-d);
     box-shadow: inset 0 1px 0 var(--rule-l);
@@ -107,19 +148,14 @@
       <div class="head-line mt3">
         <div class="celo">
           <span class="lbl">Na stole</span>
-          <span class="filtr" data-p="filtr">
-            <button class="kdo on" type="button" data-akce="kdo" data-kdo="ja"
-                    aria-pressed="true">Já</button>
-            <button class="kdo" type="button" data-akce="kdo" data-kdo="vsichni"
-                    aria-pressed="false">Všichni</button>
-          </span>
+          <span class="filtr" data-p="filtr"></span>
         </div>
         <span class="num tab" data-p="soucet">100 000 Kč</span>
       </div>
 
       <div class="rule bleed mt3"></div>
 
-      <div class="list" data-p="seznam">
+      <div class="list roste2" data-p="seznam">
         <div class="item" data-go="zakazka" data-id="z001">
           <div>
             <div class="txt">001 Klient A</div>
@@ -159,7 +195,7 @@
         </div>
       </div>
 
-      <div class="center mt3">
+      <div class="center mt3 roste1">
         <button class="pill solid" data-go="nova">Nová zakázka</button>
       </div>
 

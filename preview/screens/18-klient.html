@@ -19,8 +19,26 @@
      Další krok je jedna věta. Slib s termínem má přednost před krokem zakázky,
      protože slib je závazek vůči člověku, kdežto krok je poznámka pro mě.
      Dole vlevo kontakt jako odkaz do pošty, vpravo jediný vystouplý předmět
-     obrazovky, tedy tlačítko, kterým slib vzniká. -->
+     obrazovky, tedy tlačítko, kterým slib vzniká.
+
+     Karta je rozdělená na dvě pásma. Nahoře hlavička, tedy kdo to je,
+     jak platí a jak dávno bylo ticho, a ta drží pohromadě uvnitř sebe.
+     Pod linkou sekce v jednom kroku: čísla, další krok, zakázky, kontakt.
+     Zbylé místo padá dvě ku jedné do seznamu zakázek a pod spodní řádek,
+     takže tlačítko sedí nízko u palce a nad lištou zůstává vzduch.
+
+     Psát se tady zatím nedá nic, jediný úkon je Slíbit. Až se karta
+     sloučí do rozbalené karty v kartotéce, přenese se tělo celé: nic
+     uvnitř nevisí na výšce displeje, jen tři třídy růstu, které se
+     v seznamu zahodí. -->
 <style>
+  /* Chybějící karta proti obsazenému stavu. Ruční značku hidden systém
+     nemá, a tady na ní visí víc než jinde: tělo i hláška o chybějící kartě
+     dostávají níž vlastní display, a ten by prostou značku hidden přebil.
+     Bez tohohle řádku svítí obojí naráz a deska přeteče. Táž pojistka je
+     na Radaru a v Outreachi. */
+  .s-klient [hidden] { display: none !important; }
+
   /* Tři čísla vedle sebe v šířce panelu. Popisek se do třetiny šířky vejde jen
      na jeden řádek, tak je krátký a nezalamuje se. */
   .s-klient .stats .stat .n { font-size: 20px; white-space: nowrap; }
@@ -61,6 +79,27 @@
      drží svůj a nepřeteče z řádku ven. */
   .s-klient .list .k { min-width: 0; overflow-wrap: anywhere; }
   .s-klient .list .v { flex: none; }
+
+  /* Tělo karty je jeden kus, ne pět kusů na desce. Sloupec proto, aby si
+     zbylé místo rozdělil uvnitř sebe: bez toho zůstala celá čtvrtina desky
+     jako díra pod kontaktem. Rozdělí se dvě ku jedné, dvě třetiny do
+     seznamu zakázek a třetina pod spodní řádek, aby tlačítko nesedělo
+     medailonu na hlavě.
+
+     Držet to uvnitř těla je zároveň příprava na sloučení do rozbalené
+     karty v kartotéce: až karta přestane být obrazovkou, jde tělo přenést
+     celé a jediné, co se zahodí, jsou tyhle tři třídy růstu. Nic z pořadí
+     ani z odsazení uvnitř na výšce displeje nevisí. Roste se jen do plusu,
+     takže u klienta s dvaceti zakázkami tohle pravidlo stojí nula bodů. */
+  .s-klient [data-p="telo"],
+  .s-klient [data-p="chybi"] { display: flex; flex-direction: column; flex-grow: 1; }
+  .s-klient [data-p="zakazky"] { flex-grow: 2; }
+  /* Spodní řádek roste taky, ale obsah si drží u horní hrany. Bez toho by
+     se kontakt s tlačítkem svezly doprostřed vlastní mezery a od seznamu
+     zakázek by se odtrhly. */
+  .s-klient .pata { flex-grow: 1; align-items: flex-start; }
+  /* Chybějící karta je celá zpráva, tak stojí uprostřed volné desky. */
+  .s-klient [data-p="chybi"] > .prazdno { margin-top: auto; margin-bottom: auto; }
 </style>
 <div class="phone">
   <div class="screen s-klient">
@@ -90,12 +129,17 @@
 
         <div class="title mt2" data-p="jmeno">Klient A</div>
 
-        <div class="head-line mt2">
+        <!-- Jméno, odkud přišel, jak platí a teploměr jsou jedna hlavička,
+             ne čtyři sekce: všechno čtyři říká, kdo to je. Uvnitř hlavičky
+             se proto dělí s1, tedy popisek k hodnotě, ne s2. Šestnáct
+             ušetřených bodů platí větší odstup u popisku Zakázky níž, aby
+             všechny sekce pod linkou dělil stejný krok. -->
+        <div class="head-line mt1">
           <span class="lbl" data-p="odkud">Doporučení, Brno</span>
           <span class="lbl" data-p="plati">Platí včas</span>
         </div>
 
-        <div class="hstack mt2">
+        <div class="hstack mt1">
           <div class="gauge teplomer grow" data-p="teplomer" role="img"
                aria-label="Teploměr vztahu, poslední kontakt dnes">
             <i class="hladina" style="width:100%"></i>
@@ -125,7 +169,10 @@
           <div class="txt" data-p="krok">Poslat náhled Klientovi A, zítra</div>
         </div>
 
-        <span class="lbl mt2">Zakázky</span>
+        <!-- Sekce pod linkou drží jeden krok, tedy s3: čísla, další krok,
+             zakázky, kontakt. Šestnáct bodů tady dřív dělalo ze Zakázek
+             přílepek Dalšího kroku, ačkoliv je to samostatná sekce. -->
+        <span class="lbl mt3">Zakázky</span>
         <div class="list tight" data-p="zakazky">
           <div class="row" data-go="zakazka" data-id="z001">
             <span class="k">001 Zakázka 001</span>
@@ -133,7 +180,7 @@
           </div>
         </div>
 
-        <div class="hstack between mt3">
+        <div class="hstack between pata mt3">
           <a class="kontaktni" data-p="mail" href="mailto:pavel@galochrom.cz">
             <span class="lbl">Napsat</span>
             <span class="adresa" data-p="adresa">pavel@galochrom.cz</span>

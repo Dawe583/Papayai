@@ -7,7 +7,10 @@
      Tlačítka stojí pod sebou na střed. Vedle sebe se nevejdou, oba popisky
      jsou dlouhé a stín plného tlačítka by lezl do ghostu.
      Vedlejší úkon stojí před hlavním. Plné tlačítko tak zůstane ve stejné
-     výšce jako na ostatních obrazovkách, tedy hned nad lištou.
+     výšce jako na ostatních obrazovkách, tedy ve spodní třetině desky.
+     Mezera nad dvojicí byla s5, tedy krok kolem hlavního čísla. Tady
+     žádné hlavní číslo nestojí, je to předěl mezi sekcemi, takže je z ní
+     s3 a zbylých 28 bodů se vrátilo do rozpočtu obrazovky.
      Nad seznamem stojí filtr Já a Všichni, ve výchozí poloze Já. Kreslí se,
      jen když v hromádce leží zápisy víc lidí, a sedí pod popiskem hlavičky,
      tedy ve volném místě vedle počtu. Hromádka se k němu o krok přisunula,
@@ -24,6 +27,28 @@
   .s-hromadka .item .sub,
   .s-hromadka .cely { overflow-wrap: anywhere; }
 
+  /* Počet nezařazených je hlavní číslo obrazovky, tak má jeho velikost:
+     27 bodů, stejně jako nadpis modulu a jako součet v Jobs. Na desce
+     iPhonu Air se drobné číslo v rohu ztrácelo. Hlavička se tím nezvedla,
+     vedle čísla stojí popisek s filtrem a ten je vyšší z obou. */
+  .s-hromadka .head-line .num {
+    font-size: 27px;
+    line-height: 1;
+    font-weight: 500;
+    white-space: nowrap;
+    text-shadow: var(--engrave);
+  }
+
+  /* Zbylé místo na desce, stejné pravidlo jako v Jobs. Displej je vyšší,
+     než kolik obsah potřebuje, a přebytek se nemá vysypat pod poslední
+     prvek: obrazovka pak vypadá nedokreslená. Dělí se dvě ku jedné, dvě
+     třetiny nad dvojici tlačítek a jedna třetina pod ni, aby plné
+     tlačítko nesedělo medailonu na hlavě.
+     Roste se jen do plusu. Když se obsah nevejde, flex-grow nedělá nic,
+     takže v úzké desce tohle pravidlo stojí přesně nula bodů. */
+  .s-hromadka .roste2 { flex-grow: 2; }
+  .s-hromadka .roste1 { flex-grow: 1; }
+
   /* Filtr Já a Všichni. Je to rytina, ne předmět: dvě slova vedle sebe,
      stav nese kontrast tuše, ne rámeček ani poloha páčky. Sedí pod
      popiskem v hlavičce, tedy ve volném místě vedle čísla, protože jinak
@@ -37,8 +62,13 @@
   .s-hromadka .filtr { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
   .s-hromadka .filtr:empty { display: none; }
   .s-hromadka .filtr .kdo {
-    padding: 9px 4px;
-    margin: -9px -4px;
+    /* Cíl pro palec má 45 bodů, tedy nad spodní mezí 44. Slovo samo měří
+       jedenáct, zbytek dělá odsazení, které záporný okraj hned zase
+       odečte z rozvržení: hlavička o tom neví a mezera pod ní je 26,
+       takže se pole nepotká s prvním řádkem seznamu. Dřív jich měl 29
+       a byl to nejmenší cíl na obrazovce. */
+    padding: 17px 4px;
+    margin: -17px -4px;
     border: 0;
     background: none;
     font: inherit;
@@ -94,7 +124,7 @@
         <div class="rule bleed mt3"></div>
       </div>
 
-      <div class="list mt3" data-p="seznam">
+      <div class="list mt3 roste2" data-p="seznam">
         <div class="item" data-akce="zarad" data-id="w1">
           <div>
             <div class="txt">Scoring do pipeline</div>
@@ -118,11 +148,11 @@
         </div>
       </div>
 
-      <div class="center mt5">
+      <div class="center mt3">
         <button class="pill ghost" data-akce="rucne">Psát rukou</button>
       </div>
 
-      <div class="center mt2" data-p="potvrdit">
+      <div class="center mt2 roste1" data-p="potvrdit">
         <button class="pill solid" data-akce="potvrdit">Potvrdit vše</button>
       </div>
 

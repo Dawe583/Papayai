@@ -41,6 +41,11 @@
      v seznamu. Nález bez ceny a bez lhůty se do dvou řádků nevešel,
      přestože běžný je: zakázky malého rozsahu se s cenou nezveřejňují.
      Píše se jako "bez ceny", ne jako nula, a stará se o to modul.
+
+     Zbylé místo na desce si vezme pásmo nad legendou, takže rytá legenda
+     dosedne k patě panelu, kam na přístroji patří, a nezůstane po ní díra
+     přes třetinu desky.
+
      V appce čísla i tečky přepíše kresli(). -->
 <style>
   /* Prázdno proti obsazenému stavu. Ruční značku hidden systém nemá. */
@@ -118,13 +123,27 @@
   .plocha a.item { color: inherit; text-decoration: none; }
 
   /* Rytý mikropopisek. Je to věta, ne štítek, tak nemá verzálky ani
-     prostrkání, jen rytinu do desky. */
+     prostrkání, jen rytinu do desky. Nese ho legenda pod seznamem
+     i řádek o posledním běhu Lovce pod přístrojem: obojí je poznámka
+     k přístroji, ne obsah, tak to má mít jedno písmo. Dřív byl řádek
+     o běhu v běžné velikosti textu a byl po hlavním seznamu to
+     nejhlasitější na desce. */
   .s-radar .pod {
     font-size: 12px;
     line-height: 1.45;
     color: var(--ink-3);
     text-shadow: var(--engrave);
   }
+
+  /* Zbylé místo na desce. Nálezů je málo schválně, jeden dobrý tip měsíčně
+     je cíl, takže pod legendou zůstávala díra přes třetinu desky a legenda
+     visela uprostřed ničeho. Volné místo si vezme celé seznam, tedy pásmo
+     nad legendou, a legenda tím dosedne k patě panelu, kam rytá legenda na
+     přístroji patří. Jinak než u seznamů s tlačítkem: tlačítko je ovládání
+     a chce mít pod sebou vzduch, legenda je popis a patří na kraj desky.
+     Roste se jen do plusu: při delším seznamu flex-grow nedělá nic
+     a pravidlo stojí přesně nula bodů. */
+  .s-radar .roste { flex-grow: 1; }
 </style>
 <div class="phone">
   <div class="screen s-radar" data-slot="radar">
@@ -178,14 +197,16 @@
         </div>
       </div>
 
-      <!-- Popisek k přístroji, tedy dvojice, ne další sekce. Proto s1. -->
-      <div class="txt dim center mt1" data-p="beh">Lovec běžel před 3 dny, 6. srpna.</div>
+      <!-- Popisek k přístroji, tedy dvojice, ne další sekce. Proto s1.
+           A protože je to poznámka k přístroji, nese rytinu legendy, ne
+           velikost běžného textu: pod ciferníkem má být popisek, ne věta. -->
+      <div class="pod center mt1" data-p="beh">Lovec běžel před 3 dny, 6. srpna.</div>
 
       <div class="rule bleed mt3"></div>
 
       <!-- Seřazené podle lhůty, nejbližší nahoře. Seznam pak čte totéž
            co přístroj nad ním, tedy od středu ven. -->
-      <div data-p="seznam">
+      <div class="roste" data-p="seznam">
 
         <div class="item" data-akce="nalez" data-id="hs-2026-08-04-mmp-agenda">
           <div>
@@ -205,7 +226,7 @@
 
       </div>
 
-      <div class="prazdno" data-p="prazdno" hidden>
+      <div class="prazdno roste" data-p="prazdno" hidden>
         <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg>
         <b>Nic na obzoru</b>

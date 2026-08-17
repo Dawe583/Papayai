@@ -1,9 +1,16 @@
 <!-- Nová zakázka. Formulář není sloupec krabiček ani tabulka.
      Každé pole je rytý mikropopisek a pod ním hodnota, pole dělí jen vzduch.
-     Pole jsou řádky jednoho formuláře, ne samostatné sekce, proto je mezi
-     nimi mt3 a uvnitř pole 10 bodů.
+     Šest polí jsou dvě skupiny, ne šest samostatných řádků: nahoře co to
+     je (Klient, Typ, Co to je), dole za kolik a do kdy (Cena, Odhad,
+     Termín). Uvnitř skupiny je proto s2, mezi skupinami s4 a uvnitř pole
+     10 bodů. Dřív měla všechna čtyři místa stejné s3 a formulář se četl
+     jako jedna nerozlišená hromada. Přeskupení je o 20 bodů levnější,
+     takže se za ně nikde neplatí.
      Klient s Typem a Odhad hodin s Termínem stojí vedle sebe, aby se šest
-     hodnot vešlo na plochu bez stlačování rozestupů.
+     hodnot vešlo na plochu bez stlačování rozestupů. Dvojice se rovnají
+     podle horní hrany: pod Klientem visí ještě popisek kartotéky, takže
+     na střed by popisek Typu klesl o řádek níž než popisek Klienta
+     a dva popisky jedné řádky by nestály ve stejné výšce.
      Klient se píše jménem. Když ho kartotéka zná, řekne to popisek pod polem,
      když ne, založí se při uložení nový. Ťuknutím na popisek se vybírá
      z těch, které už tam jsou, takže se jméno nemusí psát podruhé.
@@ -17,8 +24,62 @@
      Tady se jen srovnají do dvojic vedle sebe. */
   .s-nova .hstack.between > .pair { flex: 1; min-width: 0; }
   .s-nova .pair.right .psaci { text-align: right; }
+  /* Dvojice polí v jedné řádce se rovnají podle horní hrany, ne na střed.
+     Pod Klientem stojí ještě popisek kartotéky, takže je jeho sloupec
+     vyšší, a na střed by popisek Typu sjel o kus níž než popisek Klienta.
+     Rytý popisek je vodicí linka formuláře a ta musí být vodorovná.
+     Výšku řádky to nemění, tu nese vyšší z obou sloupců tak jako tak. */
+  .s-nova .hstack.between { align-items: flex-start; }
   /* Druh ceny stojí vedle částky a nesmí ji utlačit. */
   .s-nova .volba-ceny { width: 88px; flex: none; text-align: right; }
+
+  /* Odpověď kartotéky pod polem Klient. Není to popisek pole, je to věta:
+     modul sem píše Známý klient, Nový klient založí se, nebo Vybrat ze
+     známých a počet. Rytým mikropopiskem to být nesmí ze dvou důvodů.
+     Rytina patří na popisky a štítky, ne na běžný text, a hlavně: nad
+     polem Co to je stojí skutečný popisek a dva stejně vypadající řádky
+     nad sebou se čtou jako dva popisky jednoho pole.
+     Věta je proto drobná a potlačená, tedy tak, jak vypadá podřádek
+     v seznamech. Ťuká se na ni, takže si pod sebou drží cíl pro palec
+     mimo tok: padding by odsunul následující pole. */
+  .s-nova .napoveda {
+    font-size: 12px;
+    line-height: 1.35;
+    cursor: pointer;
+    position: relative;
+  }
+  .s-nova .napoveda::before {
+    content: "";
+    position: absolute;
+    top: -14px;
+    bottom: -14px;
+    left: -8px;
+    right: -8px;
+  }
+
+  /* Zpátky je 14 bodů vysoké, protože je to jen šipka a rytý popisek.
+     Cíl pro palec ale musí mít 44, tak si ho roztáhne neviditelným polem
+     mimo tok. Padding by odsunul první pole formuláře a záporný okraj by
+     přebil třídu mt3, tohle nestojí ani bod. Stejný kus má Detail. */
+  .s-nova .back { position: relative; }
+  .s-nova .back::before {
+    content: "";
+    position: absolute;
+    top: -15px;
+    bottom: -15px;
+    left: -12px;
+    right: -12px;
+  }
+
+  /* Zbylé místo na desce, stejné pravidlo jako v Jobs a v Inboxu.
+     Formulář drží u horní hrany, tlačítko sedí ve spodní třetině desky
+     na dosah palce a přebytek se dělí dvě ku jedné: dvě třetiny mezi
+     poslední pole a tlačítko, jedna třetina pod tlačítko, aby nesedělo
+     medailonu na hlavě.
+     Roste se jen do plusu. Když se obsah nevejde, flex-grow nedělá nic,
+     takže v úzké desce tohle pravidlo stojí přesně nula bodů. */
+  .s-nova .roste2 { flex-grow: 2; }
+  .s-nova .roste1 { flex-grow: 1; }
 </style>
 <div class="phone">
   <div class="screen s-nova" data-slot="zakazky">
@@ -39,7 +100,7 @@
         <div class="pair">
           <span class="lbl">Klient</span>
           <input class="psaci" data-pole="klient" placeholder="Jméno" value="Klient A" aria-label="Klient">
-          <span class="lbl mt1" data-p="klientHint" data-akce="klient">Známý klient</span>
+          <span class="txt muted napoveda mt1" data-p="klientHint" data-akce="klient">Známý klient</span>
         </div>
         <div class="pair right">
           <span class="lbl">Typ</span>
@@ -47,12 +108,12 @@
         </div>
       </div>
 
-      <div class="pair mt3">
+      <div class="pair mt2">
         <span class="lbl">Co to je</span>
         <input class="psaci" data-pole="nazev" placeholder="Krátký název" value="Zakázka 001" aria-label="Název">
       </div>
 
-      <div class="pair mt3">
+      <div class="pair mt4">
         <span class="lbl">Cena</span>
         <div class="hstack">
           <input class="psaci tab" data-pole="cena" inputmode="numeric" placeholder="0" value="60 000" aria-label="Cena">
@@ -60,7 +121,7 @@
         </div>
       </div>
 
-      <div class="hstack between mt3">
+      <div class="hstack between mt2 roste2">
         <div class="pair">
           <span class="lbl">Odhad hodin</span>
           <input class="psaci tab" data-pole="odhad" inputmode="numeric" placeholder="0" value="60" aria-label="Odhad hodin">
@@ -71,7 +132,7 @@
         </div>
       </div>
 
-      <div class="center mt4">
+      <div class="center mt3 roste1">
         <button class="pill solid" data-akce="zaloz">Založit</button>
       </div>
 

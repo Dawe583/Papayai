@@ -101,7 +101,13 @@
        leze přes oba okraje a horní řádek by se odrolovat nedal. */
     flex: 1;
     align-content: safe center;
-    margin-bottom: var(--s3);
+    /* Vzduch pod mřížkou. Krok s2 stačí: appka pod něj přidává ještě
+       vlastních 24 bodů (.app .stage::after v app.css), takže spodní řada
+       značek má nad lištou čtyřicet bodů, a lišta si drží vlastních 38
+       nad rytou linkou. Krok s3 tu byl o deset bodů víc, než na co se
+       kdokoliv dívá, a deset bodů zaplatilo přechod značek na přibalené
+       písmo, které je o kousek širší než systémové. */
+    margin-bottom: var(--s2);
   }
 
   /* Nad prahem čtyři sloupce, ne tři.
@@ -153,6 +159,8 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       column-gap: var(--s2);
     }
+    .app .s-nabidka .mods > .mod:last-child:nth-child(2n + 1) { grid-column: auto; }
+    .app .s-nabidka .mods > .mod:last-child:nth-child(3n + 1) { grid-column: 2; }
   }
 
   @media (min-width: 900px) {
@@ -160,6 +168,8 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
       column-gap: var(--s5);
     }
+    .app .s-nabidka .mods > .mod:last-child:nth-child(3n + 1) { grid-column: auto; }
+    .app .s-nabidka .mods > .mod:last-child:nth-child(4n + 1) { grid-column: 2 / span 2; }
   }
   /* Značka v nabídce se chová stejně jako slot v liště: je to rytina do desky,
      ne předmět, takže se pod prstem zatlačí o bod a jen naznačí zesvětlání. */
@@ -167,12 +177,31 @@
     border: 0;
     padding: 0;
     background: none;
+    /* Písmo v tlačítku se nedědí, prohlížeč mu dosadí svoje. Značka je
+       tlačítko, takže devatenáct jmen modulů se dosud kreslilo systémovým
+       bezpatkovým písmem, ne přibaleným Space Groteskem, a rozcestník byl
+       jediné místo appky, kde stálo devatenáct slov cizím písmem. Vidět
+       to nebylo, protože jsou to verzálky o 9,5 bodu s prostrkáním.
+       Patří to opravit v etalon.css u tlačítek bez vlastního písma
+       (.back, .slot), viz výsledek; tady je to zatím na obrazovce. */
+    font-family: inherit;
     cursor: pointer;
     display: grid;
     justify-items: center;
     gap: var(--s1);
     transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
   }
+
+  /* Osamělá značka v poslední řadě. Devatenáct modulů na tři sloupce je
+     šest řad po třech a jedna značka navíc, a ta by stála vlevo dole sama
+     u kraje. Rozházená poslední řada je na klidné desce vidět, přesně
+     z téhož důvodu, pro který se nad prahem 900 kreslí čtyři sloupce
+     místo tří. Nestojí to ani bod: značka se jen posune do prostředního
+     sloupce, tedy na osu mřížky.
+     Počet modulů se mění vypínáním v úpravě, tak je pravidlo psané na
+     počet, ne na devatenáctku: platí, kdykoliv poslední značka zbyde
+     v řadě sama. Pro každou šířku zvlášť, protože sloupců je jinak. */
+  .s-nabidka .mods > .mod:last-child:nth-child(2n + 1) { grid-column: 1 / -1; }
   .s-nabidka .mod:active { opacity: 0.78; transform: translateY(1px); transition-duration: 0.07s; }
   /* Stejné zakončení tahu jako v liště. Celá sada ikon leží na jedné
      mřížce a musí mít i stejné rohy, jinak se hranaté značky vedle
@@ -225,6 +254,7 @@
   .s-nabidka .tuk {
     border: 0;
     background: none;
+    font-family: inherit;
     cursor: pointer;
     padding: 17px 0 17px 20px;
     margin: -17px 0 -17px -20px;

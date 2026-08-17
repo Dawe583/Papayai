@@ -1,8 +1,16 @@
 <!-- Outreach, návrhy prvního oslovení. Rozhraní je v docs/12-smlouva-radar-outreach.md,
      právní rámec v docs/09-agent.md, oddíl Cold e-mail: nikdy.
 
-     Otevírá se z nálezu na Radaru a z karty klienta. Odpovídá na jedinou
-     otázku: co mám napsat jako první, aby to nebylo trapné ani protiprávní.
+     Otevírá se z nálezu na Radaru a z hlavní nabídky. Z karty klienta
+     cesta nevede, ačkoliv to tady dřív stálo: obrazovka klienta na
+     Outreach neodkazuje a v appce žádné takové tlačítko není. Klient se
+     sem dostane jinudy, totiž rozcestím: bez zadaného protějšku nabídne
+     obrazovka kandidáty z Clients a ťuknutím na jméno se otevře návrh
+     pro něj. Vede to přes kontextOsloveni() v data.js, viz kandidati()
+     v moduly/95-outreach.js.
+
+     Odpovídá na jedinou otázku: co mám napsat jako první, aby to nebylo
+     trapné ani protiprávní.
 
      Nejdůležitější věc na téhle obrazovce je, co na ní není. U studeného
      kontaktu, tedy u firmy, která o mně neví, chybí v řadě kanálů e-mail.
@@ -147,6 +155,27 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
+
+  /* Zbylé místo na desce ve dvou stavech bez návrhu. S návrhem si ho vezme
+     pás s textem, protože .cil roste. Bez návrhu ale zůstávala pod krátkým
+     odstavcem díra přes dvě třetiny desky, tedy nejhorší prázdno v celé
+     appce, a vypadalo to jako nedokreslená obrazovka, ne jako uklizeno.
+
+     Prázdno si proto vezme volné místo celé a svůj text v něm vystředí,
+     takže stojí uprostřed desky, ne zaražené pod hlavičkou. Vzduch nad
+     lištou drží pseudoprvek plochy, stejných 24 bodů jako všude jinde.
+     Rozcestí roste stejně, jen svůj obsah nestředí: je to seznam a ten
+     se čte odshora.
+
+     Roste se jen do plusu. Když je kandidátů moc, flex-grow nedělá nic
+     a obě pravidla stojí přesně nula bodů. */
+  .s-outreach [data-p="prazdno"] {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .s-outreach [data-p="vyber"] { flex-grow: 1; }
 
   /* Nabídka cílů, když se obrazovka otevře bez zadaného protějšku. */
   .s-outreach .item { padding-top: 10px; padding-bottom: 10px; }

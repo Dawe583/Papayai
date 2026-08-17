@@ -38,10 +38,51 @@
   .s-vyhled [hidden] { display: none !important; }
 
   /* Tři čísla vedle sebe v šířce panelu. Popisek se do třetiny šířky vejde
-     jen na jeden řádek, tak je krátký. Nad milion se zmenší tisk, ne panel. */
-  .s-vyhled .stats .stat .n { font-size: 17px; white-space: nowrap; }
-  .s-vyhled .stats.uzke .stat .n { font-size: 15px; }
+     jen na jeden řádek, tak je krátký. Nad milion se zmenší tisk, ne panel.
+     Velikost je táž jako u tří čísel na Cash, rok: jsou to tytéž
+     druhotné údaje na téže desce a neměly by se lišit obrazovku od
+     obrazovky. */
+  .s-vyhled .stats .stat .n { font-size: 20px; white-space: nowrap; }
+  .s-vyhled .stats.uzke .stat .n { font-size: 17px; }
   .s-vyhled .stats .stat .lbl { white-space: nowrap; }
+
+  /* Tři čísla jsou legenda grafu pod nimi, ne tři volné údaje. Každé nese
+     značku toho, čím je v grafu nakreslené: jisté plným dílem sloupce,
+     vážené šrafovaným obrysem, odtok vodorovnou linkou. Táž mluva jako
+     legenda nad grafem roku na Cash, rok.
+
+     Tím taky zmizel popisek, který na desce stál dvakrát. Slovo ODTOK
+     bylo jednou popiskem statistiky a podruhé štítkem u linky v grafu,
+     obojí zarovnané na pravou hranu desky a jen jednatřicet bodů od
+     sebe, takže se dvojice četla jako překlep. Číslo si žádá plnou
+     velikost, tak zůstalo ve statistice, a z grafu je štítek pryč:
+     linku vysvětlí značka u popisku, stejně jako sloupce. */
+  .s-vyhled .stats .stat .lbl { display: flex; align-items: center; gap: 5px; }
+  .s-vyhled .stats .stat .lbl i {
+    width: 6px;
+    height: 8px;
+    flex: none;
+    border-radius: 1px;
+    background: var(--ink-2);
+  }
+  .s-vyhled .stats .stat .lbl i.vaz {
+    background: repeating-linear-gradient(135deg, var(--ink-3) 0 1px, transparent 1px 4px);
+    box-shadow: inset 0 0 0 1px var(--ink-3);
+  }
+  /* Odtok je v grafu vodorovná linka, tak je i jeho značka linka a ne
+     dlaždice. Táž tuš a táž tloušťka jako linka samotná. */
+  .s-vyhled .stats .stat .lbl i.mez {
+    width: 9px;
+    height: 0;
+    border-radius: 0;
+    background: none;
+    border-top: 1px solid var(--ink-2);
+  }
+
+  /* Prázdný stav sedí ve stejné dráze jako seznam, který nahrazuje, tedy
+     krok pod hlavičkou. Komponenta si nese s3, protože jinde v appce nad
+     ní hlavička nestojí. */
+  .s-vyhled .stage > .prazdno { margin-top: var(--s2); }
 
   /* Nad prahem stojí tři čísla vedle runwaye, ne pod ním. Mechanika je
      ve vlastním stylu Panelu, tady je značka a dvě čísla: hlava měří
@@ -57,12 +98,10 @@
      na telefonu. Prohlížeč, který :has() neumí, dostane totéž, tedy
      jeden sloupec, což je stav před touhle úpravou. */
   @media (min-width: 900px) {
-    /* Tři čísla stojí uprostřed hlavy, ne na její spodní hraně. Odtok
-       má svůj popisek podruhé i v grafu hned pod hlavou, u linky odtoku,
-       a při dosednutí na spodní hranu stály dva stejné popisky patnáct
-       bodů od sebe a četlo se to jako překlep. Na střed je mezi nimi
-       čtyřiatřicet bodů a hranice grafu, takže je jasné, že jeden patří
-       k číslu a druhý k lince. */
+    /* Tři čísla stojí uprostřed hlavy, ne na její spodní hraně. Hlava je
+       vysoká podle číslice runwaye a tři nízké údaje dosednuté na její
+       spodní hranu vypadaly, jako by spadly. Na střed drží řádek pohromadě
+       a legenda je pak stejně daleko od grafu, jako je od čísla. */
     .app .s-vyhled .stage > .deska-bok { align-self: center; }
 
     .app .s-vyhled .stage:has([data-p="vyzva"]:not([hidden])) { display: flex; }
@@ -114,7 +153,8 @@
 
   /* Základnu kreslí komponenta .bars. Zůstává tu jen linka odtoku,
      ta je vlastní: základna je papír, linka je mez, a musí jít přes
-     sloupce, ne pod nimi. */
+     sloupce, ne pod nimi. Štítek u ní žádný není, jméno i číslo nese
+     legenda ve statistikách nad grafem, viz poznámka u ní. */
   .s-vyhled .graf .linka {
     position: absolute;
     left: 0;
@@ -124,17 +164,6 @@
     border-top: 1px solid var(--ink-2);
     pointer-events: none;
     transition: bottom 0.42s var(--ease);
-  }
-  .s-vyhled .graf .linka b {
-    position: absolute;
-    right: 0;
-    top: -13px;
-    font-style: normal;
-    font-size: 8.5px;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--ink-3);
   }
 
   /* Položky pipeline. Řádek je nižší než jinde v appce, protože nad ním
@@ -209,15 +238,15 @@
       <div class="stats mt3 deska-bok" data-p="staty">
         <div class="stat">
           <div class="n" data-p="jiste">100 000</div>
-          <span class="lbl" title="Vystavené faktury a zaplacené zálohy">Jisté</span>
+          <span class="lbl" title="Vystavené faktury a zaplacené zálohy"><i></i>Jisté</span>
         </div>
         <div class="stat">
           <div class="n" data-p="vazene">50 000</div>
-          <span class="lbl" title="Pipeline po vynásobení vahou fáze">Vážené</span>
+          <span class="lbl" title="Pipeline po vynásobení vahou fáze"><i class="vaz"></i>Vážené</span>
         </div>
         <div class="stat">
           <div class="n" data-p="odtok">46 984</div>
-          <span class="lbl" title="Provoz, osobní odběr a daň za měsíc">Odtok</span>
+          <span class="lbl" title="Provoz, osobní odběr a daň za měsíc"><i class="mez"></i>Odtok</span>
         </div>
       </div>
 
@@ -261,15 +290,19 @@
             <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:3px"></i><span>VII</span>
           </div>
         </div>
-        <i class="linka" data-p="linka" style="bottom:40px"><b>Odtok</b></i>
+        <i class="linka" data-p="linka" style="bottom:40px"></i>
       </div>
 
-      <div class="hstack mt2">
+      <!-- Věta pod grafem je jeho závěr, ne další sekce, tak k němu
+           patří nejtěsnější mezerou. -->
+      <div class="hstack mt1">
         <i class="lamp" data-p="lampa"></i>
         <span class="txt grow" data-p="dira">Od prosince chybí 30 000 Kč.</span>
       </div>
 
-      <div class="head-line mt2">
+      <!-- Odsud začíná jiná věc: ne výhled, ale jeho zdroj. Sekce se
+           dělí krokem a půl, uvnitř sekcí je krok nebo míň. -->
+      <div class="head-line mt3">
         <span class="lbl">Co přijde</span>
         <span class="lbl" data-p="pocet">9 položek</span>
       </div>
@@ -300,7 +333,7 @@
         odtok a runway se krátí sám.
       </div>
 
-      <div class="pod mt2" data-p="puvod">
+      <div class="pod mt1" data-p="puvod">
         Váhy fází jsou cizí odhad, ne tvoje čísla. Vlastní bude u nabídky.
       </div>
 

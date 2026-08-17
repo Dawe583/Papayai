@@ -4,7 +4,13 @@
      co se tu dá udělat, je nejdůležitější.
      Nahoře je stav přístroje, tedy kolik čeho v datech je a odkdy jsou.
      Počty stojí vedle sebe bez krabiček, protože je to jedna skupina čísel,
-     ne čtyři samostatné údaje.
+     ne čtyři samostatné údaje. Hlavička je jeden řádek, tedy šipka zpátky
+     se jménem obrazovky vlevo a odkdy jsou data vpravo: dva řádky rytých
+     popisků nad sebou říkaly totéž dvakrát a stály 41 bodů.
+     Zbytek desky, na iPhonu Air asi 220 bodů, se nedrží vespod. Rozdělí
+     se mezi dvě hranice, a to nestejným dílem podle toho, co která nese
+     (vzor .vzduch níž), takže deska nemá jednu díru dole, ale rytmus
+     odshora dolů, a nevratné spínače sedí u spodní hrany.
      Načítání jsou ryté řádky: záloha QuantX a export z Fakturoidu. Import
      je čtení souboru, ne stahování, takže funguje i v letadle. Řádek
      Fakturoidu je vidět jen tehdy, když modul Peníze v sestavení je.
@@ -18,11 +24,37 @@
      Bez tohohle by se řádek Fakturoidu ukazoval i bez modulu Peníze. */
   .s-data [hidden] { display: none !important; }
 
+  /* Písmo v tlačítku se nedědí, prohlížeč mu dosadí svoje. Popisek
+     u šipky zpátky proto celou dobu stál systémovým bezpatkovým, ne
+     přibaleným písmem appky. Patří to opravit v etalon.css u .back,
+     viz výsledek; tady je to zatím na obrazovce. */
+  .s-data .back { font-family: inherit; }
+
+  /* Vzduch, který se dělí o zbytek desky.
+     Deska měří na iPhonu Air 640 bodů a tahle obrazovka jich potřebuje
+     420, takže 220 zbyde. Když zbytek zůstane vespod, obrazovka vypadá
+     jako useknutá uprostřed a pod krytkou zeje třetina desky. Když se
+     rozpustí do pevných mezer, obrazovka se v rámečku galerie, který je
+     nižší, přetáhne přes lištu.
+     Proto je vzduch pružný a nemá vlastní výšku: flex-basis je nula,
+     takže na krátké desce nezabere nic a na dlouhé si vezme, co zbylo.
+     Váhy nejsou stejné, protože ty dvě mezery nenesou totéž. Nad
+     seznamem Načíst je hranice mezi tím, co se s daty dělá, a tím, co
+     se do nich načítá. Nad krytkou je hranice mezi vratným a nevratným,
+     a ta je silnější, takže má váhu 1,6. Nevratné spínače tím sedí u
+     spodní hrany desky, jak sedí kryté spínače na skutečném panelu. */
+  .s-data .vzduch { flex: 1 1 0; min-height: 0; }
+  .s-data .vzduch.dolni { flex-grow: 1.6; }
+
   /* Sklopná krytka nad dvojicí spínačů. Na skutečném panelu kryje jeden
      plech celou skupinu nevratných věcí, ne každý spínač zvlášť.
      Krytka je plech přiléhající k desce, ne vystouplý předmět: hloubku nese
-     hrana a zapuštěná lůžka pod ní. Pohyb víka je v pohyb.css. */
-  .s-data .krytka { position: relative; flex: none; }
+     hrana a zapuštěná lůžka pod ní. Pohyb víka je v pohyb.css.
+     Stojí na spodní hraně desky, ale nedosedá na lištu: deset bodů pod ní
+     je vzduch, který se nemá čím vyplnit. Bez nich by spodní hrana krytky
+     splynula s rytou linkou lišty. Deset bodů je z těch 41, které ušetřila
+     hlavička, takže deska celkem nenarostla. */
+  .s-data .krytka { position: relative; flex: none; margin-bottom: 10px; }
   .s-data .krytka .spinace { display: flex; gap: 10px; }
   .s-data .krytka .spinac {
     flex: 1;
@@ -66,13 +98,17 @@
 
     <div class="stage">
 
-      <button class="back mt3" data-back>
-        <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
-        <span class="lbl">Data</span>
-      </button>
-
+      <!-- Hlavička je jeden řádek, ne dva. Šipka zpátky s názvem obrazovky
+           vlevo, odkdy jsou data vpravo. Dřív pod sebou stály dva řádky
+           rytých popisků, DATA a pod ním V PŘÍSTROJI, a druhý z nich jen
+           opisoval, co je vidět z počtů pod ním. Jeden řádek hlavičky je
+           i to, co žádá Apple HIG: název obrazovky a k němu doplňkový
+           údaj vpravo, ne dvě hlavičky nad sebou. Ušetří to 41 bodů. -->
       <div class="head-line mt3">
-        <span class="lbl">V přístroji</span>
+        <button class="back" data-back>
+          <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+          <span class="lbl">Data</span>
+        </button>
         <span class="lbl" data-p="odkdy">Od 12. září 2024</span>
       </div>
 
@@ -101,6 +137,8 @@
         <button class="pill solid" data-akce="export">Uložit zálohu</button>
       </div>
 
+      <i class="vzduch"></i>
+
       <span class="lbl mt4">Načíst</span>
       <div class="list tight">
         <div class="row" data-akce="import">
@@ -112,6 +150,8 @@
           <span class="v muted">export faktur</span>
         </div>
       </div>
+
+      <i class="vzduch dolni"></i>
 
       <div class="krytka mt3">
         <div class="spinace">

@@ -23,6 +23,13 @@
      protože zmizelý řádek by vypadal, jako by se nic nestalo.
 
      Pořadí není abeceda. Nahoře je ten, u koho ticho stojí nejvíc.
+
+     Zbylé místo na desce se nesype pod poslední prvek. Dělí se dvě ku
+     jedné mezi krabici s kartami a pás pod tlačítkem, takže tlačítko sedí
+     nízko u palce a nad lištou zůstává vzduch, ne díra. V prázdné
+     kartotéce stojí prázdno uprostřed volné desky, protože prázdno je
+     hlavní stav: uklizeno, ne nedodělek.
+
      Karty ve fragmentu jsou návrhová pravda, v appce je kreslí data. -->
 <style>
   /* Karta klienta. Otisk do papíru: tmavá hrana nahoře vlevo, světlá dole
@@ -129,6 +136,25 @@
      přidá jediné, ztlumí svůj tisk, aby bylo poznat, co se mačká. */
   .s-klienti .pausal:active .co,
   .s-klienti .pausal:active .lbl { color: var(--ink-3); }
+
+  /* Zbylé místo na desce. Displej je vyšší, než kolik mám karet, a přebytek
+     se nemá vysypat na jedno místo pod tlačítko: tam z něj je díra a deska
+     vypadá nedokreslená. Dělí se proto dvě ku jedné, dvě třetiny do krabice
+     s kartami a třetina pod ovládání, aby tlačítko nesedělo medailonu na
+     hlavě. Roste se jen do plusu: když se karty nevejdou, flex-grow nedělá
+     nic, smršťování zůstává, jaké bylo, a tohle pravidlo stojí přesně nula
+     bodů. Tentýž kus má ponk zakázek, protože řeší totéž. */
+  .s-klienti .roste2 { flex-grow: 2; }
+  .s-klienti .roste1 { flex-grow: 1; }
+
+  /* Prázdná kartotéka. Prázdno je hlavní stav, ne nedodělek, takže nestojí
+     zaražené pod linkou s prázdnou deskou pod sebou, ale uprostřed volného
+     místa, kterým je obklopené. Krabice je proto sloupec: karty v něm sedí
+     odshora jako dřív, prázdno si vezme mezeru nad sebou i pod sebou.
+     Nestojí to nic, jen se přerozdělí místo, které tam beztak bylo, a
+     v úzké desce, kde žádné volné není, se obě mezery srazí na nulu. */
+  .s-klienti [data-p="seznam"] { display: flex; flex-direction: column; }
+  .s-klienti [data-p="seznam"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
 </style>
 <div class="phone">
   <div class="screen s-klienti">
@@ -147,7 +173,7 @@
 
       <div class="rule bleed mt3"></div>
 
-      <div class="mt1" data-p="seznam">
+      <div class="mt1 roste2" data-p="seznam">
 
         <div class="karta pece" data-go="klient" data-id="k4">
           <div class="hlava">
@@ -191,7 +217,7 @@
 
       </div>
 
-      <div class="center mt3">
+      <div class="center mt3 roste1">
         <button class="pill solid" data-akce="novy">Nový klient</button>
       </div>
 

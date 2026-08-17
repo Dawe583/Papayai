@@ -23,7 +23,10 @@
      i majitele vedle klienta. Ťuknutím na jméno se slib přiřadí někomu
      jinému, ťuknutím na zbytek řádku se odškrtne.
 
-     Prázdno je tady dobrá zpráva a musí tak i znít. -->
+     Prázdno je tady dobrá zpráva a musí tak i znít, takže stojí uprostřed
+     volné desky, ne zaražené pod linkou. Zbylé místo se dělí dvě ku jedné
+     mezi seznam a pás pod tlačítkem: tlačítko sedí nízko u palce a nad
+     lištou zůstává vzduch, ne díra. -->
 <style>
   /* Řádek slibu. Zaškrtávátko je z etalon.css, přibývá jen sloupec termínu
      a druhý řádek s tím, komu jsem to slíbil. Řádky se rovnají podle horní
@@ -89,6 +92,26 @@
     cursor: pointer;
   }
 
+  /* Zbylé místo na desce. Slibů bývá málo a displej je vysoký, takže pod
+     posledním řádkem zůstávala díra přes půl desky. Dělí se proto dvě ku
+     jedné, dvě třetiny do seznamu a třetina pod tlačítko, aby nesedělo
+     medailonu na hlavě. Roste se jen do plusu: při dlouhém seznamu
+     flex-grow nedělá nic a pravidlo stojí přesně nula bodů. Tentýž kus má
+     kartotéka i ponk zakázek. */
+  .s-sliby .roste2 { flex-grow: 2; }
+  .s-sliby .roste1 { flex-grow: 1; }
+
+  /* Prázdno je tady dobrá zpráva, tak ji obrazovka nedrží zaraženou pod
+     linkou s prázdnou deskou pod sebou. Seznam je sloupec: řádky v něm
+     sedí odshora, prázdno si vezme mezeru nad sebou i pod sebou a stojí
+     uprostřed. Nestojí to nic, jen se přerozdělí místo, které tam bylo.
+
+     Jen když je prázdno v seznamu samo. Hláška Všechno splněno stojí nad
+     splněnými řádky, tedy prázdno tam má pod sebou obsah, a volná mezera
+     pod ním by ty řádky odstřelila na dno desky. */
+  .s-sliby [data-p="seznam"] { display: flex; flex-direction: column; }
+  .s-sliby [data-p="seznam"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
+
   /* Zbytek splněných. Když jich je moc, nemá smysl je vypisovat, ale ani
      zamlčet, kolik jich je. Je to rytý řádek, ne položka seznamu. */
   .s-sliby .vic {
@@ -124,7 +147,7 @@
 
       <div class="rule bleed mt3"></div>
 
-      <div data-p="seznam">
+      <div class="roste2" data-p="seznam">
 
         <div class="chk hori" data-akce="splnit" data-id="s2">
           <i class="box"></i>
@@ -159,7 +182,7 @@
 
       </div>
 
-      <div class="center mt3">
+      <div class="center mt3 roste1">
         <button class="pill solid" data-akce="novy">Slíbit</button>
       </div>
 

@@ -176,7 +176,17 @@
     border-radius: 1px;
     background: var(--ink-2);
   }
-  .s-kasa-rok .legenda i.obrys { background: none; border: 1px solid var(--ink-2); }
+  /* Vzorek patří ke svému slovu, ne k tomu vedle. Při jedné mezeře na
+     všechny čtyři kusy stálo "Kč" stejně daleko od svého vzorku jako od
+     cizího a legenda se četla jako čtyři samostatné značky. Druhá dvojice
+     proto odstoupí, uvnitř dvojice zůstává mezera nejmenší. */
+  .s-kasa-rok .legenda i.obrys { background: none; border: 1px solid var(--ink-2); margin-left: 7px; }
+
+  /* Legenda bez grafu je popisek nad prázdnem. Když v roce nic není,
+     modul graf schová a legenda by zůstala vysvětlovat kresbu, která na
+     desce není. Schová se s ním. */
+  .s-kasa-rok .stage:has([data-p="graf"][hidden]) .legenda { display: none; }
+
   /* Popisek uvnitř páru dostává odsazení od prvního .lbl. Hlavička je tady
      řádek se dvěma štítky, tedy .lbl v ní není přímý potomek. */
   .s-kasa-rok .pair > .graf-hlava + * { margin-top: 10px; }
@@ -233,6 +243,11 @@
     letter-spacing: 0.08em;
     white-space: nowrap;
   }
+
+  /* Prázdná předpověď sedí ve stejné dráze jako její seznam, tedy krok
+     pod hlavičkou, ne krok a půl. Je to totéž místo na desce, mění se
+     jen to, co v něm leží. */
+  .s-kasa-rok [data-p="predpovedPrazdno"] { margin-top: var(--s2); }
 
   /* Rytá poznámka pod předpovědí. Je to věta, ne štítek, tak nemá verzálky
      ani prostrkání. */
@@ -322,7 +337,10 @@
 
       <div class="rule bleed mt3"></div>
 
-      <div class="head-line predpoved-hlava mt3">
+      <!-- Linka nese sekci, kterou otevírá, takže k ní má blíž než k tomu,
+           co uzavírá: nad ní krok a půl, pod ní krok. Tentýž rozestup má
+           linka nad rozpadem na Cash. -->
+      <div class="head-line predpoved-hlava mt2">
         <span class="lbl">Předpověď, šest měsíců</span>
         <span class="lbl tab cislo" data-p="predpovedSoucet">Jisté 100 000 Kč</span>
       </div>
@@ -338,9 +356,11 @@
         </div>
       </div>
 
+      <!-- Bez značky, schválně. Značka modulu už na téhle desce jednou je,
+           o kus výš u prázdného roku, a je to táž kresba. Dvakrát tentýž
+           znak na jedné obrazovce není rytina, je to překlep. Nadpis
+           prázdného stavu ho tady zastane sám. -->
       <div class="prazdno" data-p="predpovedPrazdno" hidden>
-        <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
-        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
         <b>Nic se nečeká</b>
         Žádná vystavená faktura ani rozdělaná zakázka. V předpovědi je pak
         nula a runway se krátí sama.
@@ -350,7 +370,7 @@
         Vážené je odhad podle fáze, nesčítá se.
       </div>
 
-      <div class="mt2">
+      <div class="mt3">
         <button class="odkaz" data-go="vyhled">
           <span class="lbl">Runway, dvanáct měsíců</span>
           <svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
