@@ -1700,6 +1700,34 @@ async function prazdnaAppka(b) {
         // nemá kolem sebe pixel pozadí, proti kterému by se dalo měřit.
         if (r.left - 3 < displej.left || r.right + 3 > displej.right ||
             r.top - 3 < displej.top || r.bottom + 3 > displej.bottom) return;
+        // A totéž vůči ROLUJÍCÍM PŘEDKŮM, ne jen vůči displeji.
+        //
+        // Tohle chybělo a vyrábělo to falešný poplach, který zablokoval
+        // smyčku. Obrysová pilulka Podklad k faktuře na Timesheetu leží
+        // nad daty na y 797, tedy uvnitř displeje, ale plocha té
+        // obrazovky přetéká o 213 bodů a roluje se, takže je pilulka
+        // odrolovaná a ořízlá svým předkem. Na snímku po ní nezbude nic:
+        // změřeno, venku i uvnitř hrany je čistý panel 244,244,244,
+        // z čehož vyjde kontrast 1,00:1 a hlášení, že je prvek
+        // neviditelný. Neviditelný ale není, jen tam v tu chvíli není.
+        // Nad prázdnou appkou, kde se obrazovka neroluje, měří tatáž
+        // pilulka 4,20:1.
+        //
+        // Falešný poplach je horší než žádná kontrola, protože se
+        // člověk naučí výstup přeskakovat, a tady navíc zastavil
+        // automatickou smyčku, která má zakázáno commitovat na červenou.
+        var orezan = false;
+        for (var predek = el.parentElement;
+             predek && predek !== document.body && !orezan;
+             predek = predek.parentElement) {
+          var stylPredka = getComputedStyle(predek);
+          if (stylPredka.overflowY === 'visible' &&
+              stylPredka.overflowX === 'visible') continue;
+          var ramPredka = predek.getBoundingClientRect();
+          if (r.left < ramPredka.left - 1 || r.right > ramPredka.right + 1 ||
+              r.top < ramPredka.top - 1 || r.bottom > ramPredka.bottom + 1) orezan = true;
+        }
+        if (orezan) return;
         // Zaostřené pole se neměří. Jeho hranici nese zaostřovací obrys,
         // který etalon.css kreslí s !important a VEN z rámečku, tedy
         // jiná hranice v jiném stavu, ne náhrada za hloubku. Obchůzka

@@ -8,6 +8,7 @@ Obojí je jeden soubor, který funguje i po otevření z disku, bez serveru.
 Spouští se z kořene repozitáře:  python3 preview/build.py
 """
 
+import hashlib
 import pathlib
 import re
 import sys
@@ -807,17 +808,51 @@ def sestav_galerii(css: str) -> str:
 
 
 # ============================================================
+def orazitkuj_obsluhu(app: str) -> str:
+    """Jméno keše servisní obsluhy odvodí z obsahu appky.
+
+    PROČ TO VZNIKLO. Jméno bylo napsané v sw.js natvrdo jako 'etalon-v4'
+    a zvedalo se RUČNĚ. Komentář nad ním to i přiznává: verze se zvedla,
+    když do index.html přibylo písmo, aby se předkešovaná '/' na
+    zařízeních obnovila hned. Od té doby ji nikdo nezvedl.
+
+    Co to dělá: install se pustí jedině tehdy, když se změní SOUBOR
+    sw.js. Když se nezmění, addAll(ZAKLAD) se znovu nepustí a v keši
+    zůstane ta '/', která se tam dostala kdysi. Na telefonu s appkou na
+    ploše to znamená, že člověk může koukat na týden starou appku,
+    přestože je nasazená nová, a nepozná to.
+
+    Ruční krok, na který se zapomíná, není pojistka, je to vada. Jméno
+    keše proto nese otisk sestavené appky: změní se obsah, změní se
+    jméno, změní se sw.js, pustí se install a stará keš se v activate
+    smaže, protože se jmenuje jinak. Nezmění se nic, nezmění se ani
+    otisk, takže sestavení nedělá zbytečné změny v gitu.
+    """
+    sw = ROOT / "sw.js"
+    if not sw.exists():
+        return ""
+    otisk = hashlib.sha256(app.encode("utf-8")).hexdigest()[:12]
+    puvodni = sw.read_text(encoding="utf-8")
+    novy = re.sub(r"const KES = '[^']*';",
+                  "const KES = 'etalon-%s';" % otisk, puvodni, count=1)
+    if novy != puvodni:
+        sw.write_text(novy, encoding="utf-8")
+    return otisk
+
+
 def main() -> int:
     css = (PREVIEW / "etalon.css").read_text(encoding="utf-8")
 
     app = sestav_appku(css)
     (ROOT / "index.html").write_text(app, encoding="utf-8")
+    razitko = orazitkuj_obsluhu(app)
 
     galerie = sestav_galerii(css)
     (ROOT / "nahled").mkdir(exist_ok=True)
     (ROOT / "nahled" / "index.html").write_text(galerie, encoding="utf-8")
 
     print("appka:   /index.html, %d znaků" % len(app))
+    print("keš obsluhy: etalon-%s" % razitko)
     print("galerie: /nahled/index.html, %d znaků" % len(galerie))
     print("obrazovek: %d" % len(OBRAZOVKY))
 
