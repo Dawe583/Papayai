@@ -10,7 +10,10 @@
      Řádek v CLIENTS ukazuje součet za klienta, tedy počet zakázek a odpracované
      hodiny. Cenu neopisuje, ta už stojí o kus výš u zakázky.
      Bez dotazu tu stojí poslední zakázky, protože prázdná drážka není důvod
-     k prázdné desce. -->
+     k prázdné desce. V čerstvé appce ale ještě žádné zakázky nejsou, a tehdy
+     zůstane jen věta o tom, co se sem teprve dostane. Ta stojí uprostřed
+     volného místa, ne přilepená pod drážkou: deska, na které visí dva řádky
+     u horní hrany a pod nimi sedm set bodů nic, vypadá jako porucha. -->
 <style>
   /* Drážka je vstupní pole, ne obrázek pole. Materiál si drží systém,
      tady se z něj jen sundá výbava, kterou prohlížeč přidává inputům.
@@ -34,6 +37,18 @@
   .s-hledani .item > div { min-width: 0; }
   .s-hledani .item .txt,
   .s-hledani .item .sub { overflow-wrap: anywhere; }
+
+  /* Nálezy si berou volné místo pod drážkou. Se skupinami se tím nehne
+     nic, protože se roste jen do plusu, ale prázdno se v tom místě
+     vystředí místo toho, aby se drželo drážky.
+
+     Změřeno na iPhonu Air (402 na 874): v čerstvé appce zůstávalo pod
+     dvouřádkovou větou 544 bodů holé desky, tedy 72 procent, a vypadalo
+     to jako obrazovka, která se nedokreslila. Stojí to nula bodů, bere
+     se jen místo, které stejně nikdo nevyužil. Stejný úchop jako
+     na Radaru a v Outreach. */
+  .s-hledani [data-p="nalezy"] { flex-grow: 1; display: flex; flex-direction: column; }
+  .s-hledani [data-p="nalezy"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
 </style>
 <div class="phone">
   <div class="screen s-hledani">

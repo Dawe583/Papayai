@@ -19,7 +19,7 @@
    do index.html, aby se předkešovaná stránka '/' v ZAKLAD na zařízeních
    obnovila hned při instalaci nové obsluhy, ne až první online
    návštěvou. */
-const KES = 'etalon-e7f2a337fa1e';
+const KES = 'etalon-ea65a69f2520';
 
 const ZAKLAD = [
   '/',

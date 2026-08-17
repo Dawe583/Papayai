@@ -22,6 +22,17 @@
      Prázdno je stav. Když nálezy nejsou, zmizí i hlavní číslo, protože nula
      by tvrdila, že se nic neztrácí. To appka neví. Ví jen, že nenašla vzorec.
 
+     PRÁZDNO SI BERE VOLNÉ MÍSTO. Změřeno na iPhonu Air (402 na 874): pod
+     krátkým odstavcem zůstávalo 533 bodů holé desky, tedy 69 procent, a
+     obrazovka vypadala jako nedokreslená, ne jako uklizená. Odstavec se
+     proto v tom volném místě vystředí, stejně jako to od 14. srpna dělá
+     Radar, Outreach, Clients, Proposals a Promises. Stojí to nula bodů:
+     automatické okraje se berou jen z místa, které stejně nikdo nevyužil,
+     a jakmile je deska plná nálezů, nedělají vůbec nic.
+
+     Věta prázdna říká i to, co se hledalo. Bez toho je "uklizeno" tvrzení
+     bez důkazu a člověk neví, jestli přístroj měřil, nebo jen mlčí.
+
      Tři řádky ve fragmentu jsou návrhová pravda a jsou schválně seřazené
      podle částky, takže nahoře stojí příležitost, která se do hlavního čísla
      nepočítá. Věta nálezu je krátká schválně: na řádek se vejde zhruba třicet
@@ -30,6 +41,12 @@
 <style>
   /* Prázdno proti obsazenému stavu. Ruční značku hidden systém nemá. */
   .s-revize [hidden] { display: none !important; }
+
+  /* Prázdno uprostřed desky, ne zaražené pod hlavičkou. Plocha je sloupec
+     s pružným rozvržením, takže automatické okraje snědí volné místo nad
+     odstavcem i pod ním a rozdělí ho napůl. V galerii je prázdno schované,
+     tam tohle pravidlo nestojí ani bod. */
+  .s-revize .stage > [data-p="prazdno"] { margin-top: auto; margin-bottom: auto; }
 
   /* Tři čísla vedle sebe v šířce panelu. Popisek Příležitost je nejdelší
      slovo v celé appce a v základním prostrkání se zalomí, tak ho má menší.
@@ -139,8 +156,9 @@
         <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M15.5 15.5l5 5"/><path d="M7.5 10.5l2 2 4-4"/></svg>
         <b>Uklizeno</b>
-        Za dvanáct měsíců zpátky se nenašel vzorec, kterým by utíkaly peníze.
-        Prahy jsou nastavené vysoko schválně: nález, který svítí pořád,
+        Audit projel dvanáct měsíců zpátky a nenašel vzorec, kterým by utíkaly
+        peníze. Hledá je od hodin nad pevnou cenou po nabídku, na kterou nikdo
+        neodpověděl. Prahy jsou schválně vysoko: nález, který svítí pořád,
         není nález.
       </div>
 

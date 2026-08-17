@@ -39,7 +39,15 @@
   /* Jen svislé odsazení. Vodorovné patří rámu: řádek, na který se dá
      ťuknout, si v app.css bere deset bodů na každou stranu jako cíl pro
      palec. Zkratka padding by je smazala a text by vylezl z panelu ven. */
-  .s-terminy .item { padding-top: 13px; padding-bottom: 13px; }
+  /* Odsazení řádku je 10 bodů, ne 13. Sedm povinností po třech pruzích
+     měřilo na iPhonu Air (402 na 874) 869 bodů proti 749 bodům plochy,
+     tedy 144 bodů přes. Tři body na každé straně řádku, dva body pod
+     větou o prodeji a sražené řádkování potlačeného pruhu z toho udělaly
+     63 bodů, přetečení je 81 a nad hranu se dostal ještě jeden řádek.
+     Vzduch uvnitř řádku (4 a 6 bodů) zůstal menší než vzduch mezi řádky
+     (20 bodů), takže pořadí dělení podle docs/03-design.md drží: nejdřív
+     mezera, pak vlasová linka. */
+  .s-terminy .item { padding-top: 10px; padding-bottom: 10px; }
   .s-terminy .item > div { min-width: 0; }
 
   /* Kontrolka před názvem. Mimo flex by rozměr nedostala, tak je řádek
@@ -47,7 +55,9 @@
   .s-terminy .radka { display: flex; align-items: baseline; gap: 10px; }
   .s-terminy .radka .lamp { flex: none; }
   .s-terminy .radka .txt { line-height: 1.3; }
-  .s-terminy .sub { line-height: 1.35; }
+  /* Termín, adresát a dozor v jednom odstavci se skoro vždy zalomí na dva
+     řádky, takže se sražené řádkování počítá dvakrát na řádek tabulky. */
+  .s-terminy .sub { line-height: 1.3; }
   /* Názvy zákonů jsou dlouhé a nezkracují se. Radši zalomit uprostřed
      slova než useknout paragraf. */
   .s-terminy .txt,
@@ -57,7 +67,7 @@
   /* Věta o prodeji. Jediný řádek v tabulce s plnou tuší, protože je to
      jediný důvod, proč tahle obrazovka existuje. */
   .s-terminy .prodam {
-    margin-top: var(--s1);
+    margin-top: 6px;
     font-size: 13.5px;
     line-height: 1.35;
     color: var(--ink);

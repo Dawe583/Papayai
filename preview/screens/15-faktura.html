@@ -86,6 +86,14 @@
     cursor: pointer;
     font-family: inherit;
   }
+
+  /* Prázdno uprostřed desky. Když není co fakturovat, je celá plocha
+     jen hlavička a čtyři řádky věty, tedy 214 bodů z 749 na iPhonu Air:
+     71 procent holé desky pod odstavcem přilepeným k hlavičce. Odstavec
+     se v tom volném místě vystředí. Automatické okraje si berou jen
+     nevyužité místo, takže to stojí nula bodů a ve stavu s podkladem
+     nedělají nic. */
+  .s-faktura .stage > [data-p="prazdno"] { margin-top: auto; margin-bottom: auto; }
 </style>
 <div class="phone">
   <div class="screen s-faktura" data-slot="kasa">

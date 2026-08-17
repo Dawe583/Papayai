@@ -55,7 +55,11 @@
 
      PRÁZDNÝ STAV JE HLAVNÍ STAV. Appka se otevírá prázdná, takže bez
      jediné zakázky tu nestojí ani volič, ani mřížka, jen věta o tom,
-     odkud se práce bere, a cesta k první zakázce.
+     odkud se práce bere, a cesta k první zakázce. Od téhle úpravy k ní
+     přibyla druhá cesta, do Slibů, protože věta mluví o dvou zdrojích
+     a nabízela jen jeden. Skupina stojí uprostřed desky a počet nad ní
+     zhasne: nula s popiskem nad prázdnou tabulkou je jen velké číslo
+     o ničem. Změřeno na 402 na 874: nevyužité desky bylo 54 procent.
 
      Statický výpis níž je ukázka telefonního režimu, tedy jeden vybraný
      sloupec, a jsou v něm tři řádky: hoří, dělá se a prázdný průsečík.
@@ -71,9 +75,69 @@
   .s-board .prepinac:empty { display: none; }
 
   /* Číslo vpravo nahoře s mikropopiskem: kolik práce se dělí a čí
-     sloupec je vidět. Bez popisku to bylo holé číslo a hádanka. */
-  .s-board .pocet { text-align: right; flex: none; }
-  .s-board .pocet .lbl { margin-top: 4px; }
+     sloupec je vidět. Bez popisku to bylo holé číslo a hádanka.
+
+     Číslo a popisek stojí na jedné účaří vedle sebe, ne pod sebou. Je to
+     tentýž úchop jako hlavní číslo na Deadlines a ušetří 21 bodů výšky
+     hlavičky (změřeno na 402 bodech: 44 na 23). Když se to na úzkou desku
+     nevejde, zalomí se popisek pod číslo, tedy zpátky do dvou řádků. */
+  .s-board .head-line { gap: 14px; }
+  .s-board .pocet {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 8px;
+    text-align: right;
+    /* Smrsknout se smí, natáhnout ne. Bez toho by si skupina držela
+       šířku svého nejdelšího tvaru a na úzké desce by dosedla na
+       popisek vlevo. Když se vedle sebe nevejdou, zalomí se popisek
+       pod číslo, tedy zpátky do dvou řádků. */
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .s-board .pocet .lbl { margin-top: 0; }
+
+  /* PRÁZDNÁ DESKA. Appka se otevírá prázdná, takže tohle je stav, který
+     je vidět nejčastěji, a měřilo se v něm 54 procent nevyužité desky.
+     Dvě věci se s tím dělají, obojí jen na prázdné desce:
+
+     Počet zmizí. Nad prázdnou tabulkou je to nula s popiskem, tedy velké
+     číslo, které říká totéž co odstavec pod ním, jen hůř. Ušetří 29 bodů
+     a hlavička zůstane sama, jako na Actions.
+
+     Prázdno si vezme volné místo a vystředí se v něm i s cestami ven.
+     Automatické okraje na obou koncích skupiny rozdělí místo napůl,
+     takže to stojí nula bodů: bere se jen to, co nikdo nevyužil. */
+  .s-board:has([data-p="tabulka"] .prazdno) .pocet { display: none; }
+  .s-board:has([data-p="tabulka"] .prazdno) [data-p="tabulka"] { margin-top: auto; }
+  .s-board:has([data-p="tabulka"] .prazdno) .druha-cesta { margin-bottom: auto; }
+
+  /* Druhá cesta do rozdělovníku. Prázdno vypisuje modul a nabízí z něj
+     jedinou cestu, novou zakázku, ačkoliv tatáž věta říká, že se deska
+     plní ze dvou zdrojů. Druhý zdroj je nesplněný slib a bez řádku níž
+     by k němu odsud nevedlo nic.
+
+     Je to rytina, ne tlačítko: vystouplý předmět na desce už jeden je
+     a je to plné tlačítko modulu. Stojí 31 bodů (řádek 15 a mezera 16)
+     a jsou z těch 29, které ušetřilo schované číslo, tedy plus dva body
+     na stavu, kde je jich 400 volných.
+
+     Mimo prázdno se nekreslí vůbec. V galerii je tabulka plná, takže se
+     tenhle řádek do referenčního listu ani nedostane. */
+  .s-board .druha-cesta {
+    display: none;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+  .s-board:has([data-p="tabulka"] .prazdno) .druha-cesta { display: block; }
+  .s-board .druha-cesta .cesta {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 
   /* MŘÍŽKA. Hlavička i řádek jsou tentýž rastr, aby popisek sloupce stál
      přesně nad průsečíkem. Sloupce drží proměnná, takže se rozvržení
@@ -312,6 +376,12 @@
 
         </div>
       </div>
+
+      <!-- Druhý zdroj řádků, viditelný jen nad prázdnou deskou. Modul
+           o něm neví a nemusí: je to statická cesta, kterou obslouží rám
+           přes data-go, a ten jí zároveň dopíše roli i tabulátor. -->
+      <div class="druha-cesta center mt2">Řádek sem přidá i nesplněný slib.
+        <span class="cesta" data-go="sliby">Otevřít sliby</span></div>
 
       <div class="lbl napoveda mt3" data-p="napoveda">Ťuknutím přiřadíš,
         podržením posuneš dál</div>

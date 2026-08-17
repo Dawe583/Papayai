@@ -85,6 +85,10 @@
      tácku Actions z paty. */
   .s-ukony .item { display: flex; align-items: flex-start; justify-content: flex-start; gap: 12px; }
   .s-ukony .item > div { min-width: 0; }
+  /* Rytá poznámka na patě desky. Viz značky níž, proč tam a ne pod
+     poslední úkon. */
+  .s-ukony .stage > .lbl.pata { margin-top: auto; }
+
   .s-ukony .item svg {
     flex: none;
     margin-top: 2px;
@@ -168,10 +172,18 @@
 
       <!-- Jediná cesta ven, tak musí být napsaná. Gesto se nedá nahmatat
            ani přečíst z desky a nabídka o úkonech neví, protože vede na
-           místa. Popisek stojí hned pod posledním úkonem a zbytek plochy
-           zůstane prázdný: přišpendlit ho ke spodní hraně by mu vzalo
-           vzduch nad lištou, který se v téhle appce měří. -->
-      <span class="lbl mt3">Tažením medailonu dolů zpátky</span>
+           místa.
+
+           Popisek dosedne k patě desky, ne pod poslední úkon. Šest úkonů
+           končí na iPhonu Air (402 na 874) ve 423 bodech a pod nimi visel
+           popisek s 285 body prázdna za sebou, tedy rytý řádek uprostřed
+           ničeho. Rytá poznámka patří na kraj desky, stejně jako legenda
+           na Radaru. Vzduch nad lištou tím nezmizí, drží ho pseudoprvek
+           plochy vlastními 24 body (.app .stage::after v app.css, v rámu
+           galerie .ram .stage::after), takže se popisek lišty nedotkne.
+           Stojí to nula bodů: automatický okraj bere jen volné místo,
+           a když se šest úkonů na desku nevejde, nedělá nic. -->
+      <span class="lbl mt3 pata">Tažením medailonu dolů zpátky</span>
 
     </div>
 

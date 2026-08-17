@@ -4,16 +4,50 @@
   "description": "Osobní přístroj pro sólo práci. Zakázky, čas, peníze a zápisky na jednom místě.",
   "lang": "cs",
   "dir": "ltr",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
-  "id": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
   "background_color": "#0b0b0b",
   "theme_color": "#0b0b0b",
+  "categories": ["productivity", "finance", "business"],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/favicon-32.png", "sizes": "32x32", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Zápis",
+      "short_name": "Zápis",
+      "description": "Rovnou psát nebo namluvit zápis, bez hledání obrazovky.",
+      "url": "/#zapis"
+    },
+    {
+      "name": "Jobs",
+      "short_name": "Jobs",
+      "description": "Seznam rozdělaných zakázek.",
+      "url": "/#zakazky"
+    },
+    {
+      "name": "Cash",
+      "short_name": "Cash",
+      "description": "Peníze, tedy co přišlo a co ještě přijde.",
+      "url": "/#kasa"
+    },
+    {
+      "name": "Runway",
+      "short_name": "Runway",
+      "description": "Na kolik měsíců dopředu je vyděláno.",
+      "url": "/#vyhled"
+    }
   ]
 }

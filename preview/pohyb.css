@@ -26,7 +26,7 @@
      .odchazi  .odchazi-zpet     obrazovka, která odjíždí
      .roste  .klesa  .tika       změna čísla, se směrem i bez něj
      .chyba                      pole, do kterého se napsalo špatně
-     .odrazil                    seznam na dorazu
+     .odrazil                    seznam na dorazu, nasazuje se sám
      .nabiha  .hasne             kontrolka, jak se rozsvítí a dohasne
      .zamitnuto                  nemožný úkon
      .prirustek  .ubytek         řádek přibyl nebo zmizel
@@ -146,6 +146,22 @@
      .lamely   libovolná plocha uvnitř, nasazuje ji lamely()
    Na jednu plochu patří jen jedna z nich, jinak by se prvkům sešly
    dvě animace téhož a poslední pravidlo by tu první umlčelo.
+
+   VÝPLŇ JE BACKWARDS, NE BOTH, A JE TO OPRAVA. Výplň both drží po
+   dojezdu poslední snímek napořád, a zápis do animace přebíjí každý
+   obyčejný zápis ve stylu. Poslední snímek lamely je přitom klidový
+   stav, tedy plný jas a žádný posun, takže to nic nekreslí, zato to
+   umlčí všechno, co by prvek chtěl udělat potom. Nejvíc stisk: dokud
+   animace držela svůj poslední snímek, neměl stisk značky v nabídce
+   kam sednout a prst nedostal odpověď.
+
+   Změřeno na sestavené appce, ne odhadnuto: po přechodu na Nabídku
+   trvalo 527 ms, než ťuknutí do značky modulu vůbec něco změnilo,
+   ačkoliv samotná animace dojela ve 370 ms. Zbytek byla výplň, kterou
+   pak sundal úklid v pohyb.js. S backwards drží animace styl jen
+   dokud opravdu jede, a klidový stav si po ní vezme prvek sám. Výplň
+   dopředu si nechávají jen animace, které nekončí v klidovém stavu,
+   tedy odchod obrazovky, úbytek řádku a dohasnutí kontrolky.
    ============================================================ */
 @keyframes najezd {
   from { opacity: 0; transform: translate3d(0, 9px, 0); }
@@ -157,7 +173,7 @@
 .najezd > *:not(.mods),
 .najezd .mods > *,
 .lamely > * {
-  animation: najezd var(--t-lamela) var(--ease) both;
+  animation: najezd var(--t-lamela) var(--ease) backwards;
   animation-delay: calc(var(--i, 0) * var(--t-radek));
 }
 
@@ -169,7 +185,7 @@
 .najezd .rule,
 .lamely > .rule {
   transform-origin: left center;
-  animation: rytina var(--t-lamela) var(--ease) both;
+  animation: rytina var(--t-lamela) var(--ease) backwards;
   animation-delay: calc(var(--i, 0) * var(--t-radek));
 }
 
@@ -344,7 +360,7 @@ i.klesa {
    vedle sebe je řada, ne seznam. Krok 26 ms a strop pěti kroků z
    pohyb.js drží i tuhle řadu pod 0.45 s, konkrétně na 0.43 s. */
 .bars.rozjezd .bar i {
-  animation: vyrust 0.3s var(--ease) both;
+  animation: vyrust 0.3s var(--ease) backwards;
   animation-delay: calc(var(--i, 0) * 26ms);
 }
 
@@ -362,7 +378,7 @@ i.klesa {
 .phases.rozjezd i.done,
 .phases.rozjezd i.now {
   transform-origin: left center;
-  animation: zaplneni 0.28s var(--snap) both;
+  animation: zaplneni 0.28s var(--snap) backwards;
   animation-delay: calc(var(--i, 0) * 36ms);
 }
 
@@ -423,10 +439,21 @@ i.klesa {
 
 /* ============================================================
    PRŮBĚH ZVUKU
-   Řada rytých čárek. Výšku každé nastavuje pohyb.js podle hlasitosti,
+   Řada rytých čárek. Měřítko každé nastavuje pohyb.js podle hlasitosti,
    přechod jen srovná skoky mezi dvěma měřeními.
+
+   Čárka se natahuje transformem, ne výškou. Vykreslená výška vyjde na
+   bod stejně, protože pohyb.js si klidovou výšku každé čárky změří
+   a měřítko z ní dopočítá, ale prohlížeč kvůli tomu nepřepočítává
+   rozložení čtyřicetkrát za vteřinu po celou dobu nahrávání. Osa je
+   uprostřed, protože řada je svisle vystředěná a čárka rostla dřív na
+   obě strany. Zápis výšky tu zůstává jako záloha pro případ, že plocha
+   zrovna není v kresbě a změřit se nedá.
    ============================================================ */
-.wave i { transition: height 0.09s linear; }
+.wave i {
+  transform-origin: center;
+  transition: transform 0.09s linear, height 0.09s linear;
+}
 
 /* ============================================================
    ODEZVA NA DOTEK
@@ -483,10 +510,13 @@ i.klesa {
    třeba po odškrtnutí slibu nebo po uložení z vysouvací plochy, projede
    řádkem totéž ztmavnutí jako pod prstem, jen samo od sebe. Nasazuje
    ho zamackni() v pohyb.js. */
+/* Mění se barva podkladu, ne celá zkratka background. Zkratka by
+   s sebou brala i obrázek a polohu, tedy věci, které řádek nemá a
+   prohlížeč by je stejně počítal snímek co snímek. */
 @keyframes zamacknuti {
-  0% { background: transparent; }
-  25% { background: var(--rule-d); }
-  100% { background: transparent; }
+  0% { background-color: transparent; }
+  25% { background-color: var(--rule-d); }
+  100% { background-color: transparent; }
 }
 .zamacknuto {
   animation: zamacknuti 0.3s var(--ease);
@@ -633,23 +663,49 @@ i.klesa {
    Nová položka se do seznamu zasune shora, smazaná vyjede stranou.
    Ven jde do strany schválně: kdyby zmizela nahoru, splynulo by to
    s příchodem a nebylo by poznat, co se stalo.
+
+   Pohyb a místo jsou dvě animace, ne jedna, a je to kvůli telefonu.
+   Posun a průhlednost umí prohlížeč složit na grafické kartě, kdežto
+   výška si vynutí přepočet celého rozložení v každém snímku. Dokud
+   byla výška ve stejných snímcích jako posun, platilo se rozložení po
+   celou dobu. Teď se místo dělá jen tak dlouho, jak dlouho je opravdu
+   vidět: křivka --ease je vpředu strmá, takže řádek stejně dorazí na
+   plnou výšku v první desetině a zbytek dráhy už je čistý posun.
+   Odečteno ze snímků, ne odhadnuto: přírůstek platí rozložení 0.12 s
+   místo 0.34 s, úbytek 0.2 s místo 0.3 s.
+
+   Úbytek si výplň dopředu nechává. Nekončí v klidovém stavu, končí
+   složený a neviditelný, a musí tak zůstat, dokud ho odeber() nesundá
+   z dokumentu. Přírůstek naopak končí přesně tam, kde řádek normálně
+   stojí, takže výplň dopředu nepotřebuje a bez ní jde nový řádek
+   zmáčknout hned, ne až po dojezdu.
    ============================================================ */
 @keyframes prirustek {
-  from { opacity: 0; transform: translate3d(0, -12px, 0); max-height: 0; }
-  to { opacity: 1; transform: none; max-height: 400px; }
+  from { opacity: 0; transform: translate3d(0, -12px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes prirustek-misto {
+  from { max-height: 0; }
+  to { max-height: 400px; }
 }
 @keyframes ubytek {
-  from { opacity: 1; transform: none; max-height: 400px; }
-  to {
-    opacity: 0;
-    transform: translate3d(64px, 0, 0);
-    max-height: 0;
-    padding-top: 0;
-    padding-bottom: 0;
-  }
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translate3d(64px, 0, 0); }
 }
-.prirustek { animation: prirustek 0.34s var(--ease) both; overflow: hidden; }
-.ubytek { animation: ubytek 0.3s var(--ease) both; overflow: hidden; }
+@keyframes ubytek-misto {
+  from { max-height: 400px; }
+  to { max-height: 0; padding-top: 0; padding-bottom: 0; }
+}
+.prirustek {
+  animation: prirustek 0.34s var(--ease) backwards,
+             prirustek-misto 0.12s var(--ease) backwards;
+  overflow: hidden;
+}
+.ubytek {
+  animation: ubytek 0.3s var(--ease) both,
+             ubytek-misto 0.2s var(--ease) both;
+  overflow: hidden;
+}
 
 /* ============================================================
    ZAMÍTNUTÍ

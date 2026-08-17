@@ -146,6 +146,14 @@
   /* Rytina do desky: tmavá hrana nahoře, světlá dole. Světlo je vlevo
      nahoře, takže stěna zářezu odvrácená od světla je nahoře. */
   --engrave: 0 -1px 1px rgba(0, 0, 0, 0.26), 0 1px 0 rgba(255, 255, 255, 0.95);
+  /* Táž rytina pro kresbu, ne pro písmo. Text si spodní světlou hranu
+     zářezu bere text-shadow, kresba ji musí vzít filtrem, protože stín
+     má kopírovat tahy, ne rámeček prvku. Jediný průchod schválně:
+     nese ho čtveřice značek v liště a značka prázdného stavu na každé
+     obrazovce, tedy věci, co se překreslují, a druhý průchod by je
+     stál rastrování navíc. Ze dvojice v --engrave se proto bere ta
+     hrana, která na svém podkladu vůbec je vidět. */
+  --ryt-kresba: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.95));
   /* Tentýž zářez v okamžiku, kdy do něj něco dosedne. Není hlubší
      natrvalo, jen na tu chvíli chytne horní stěna delší stín. Nese ho
      číslo, které právě dojelo, viz odezva na změnu hodnoty. */
@@ -215,6 +223,9 @@
   /* Stejná fyzika jako v Dni: stín nahoře, světlo dole. Neobrací se,
      obrací se jen materiál. */
   --engrave: 0 -1px 0 rgba(0, 0, 0, 0.92), 0 1px 0 rgba(255, 255, 255, 0.11);
+  /* Viz Den. V Noci je panel u lišty skoro černý, takže tmavá horní
+     hrana zářezu na něm nemá co ztmavit a nese kresbu světlá spodní. */
+  --ryt-kresba: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.14));
   --engrave-2: 0 -2px 2px rgba(0, 0, 0, 1), 0 1px 0 rgba(255, 255, 255, 0.17);
   --dotek: rgba(0, 0, 0, 0.32);
   --page: #0b0b0b;
@@ -240,7 +251,37 @@
   }
 }
 
+/* Plochý režim zahazuje přechody, stíny a zrno (03-design.md,
+   Přístupnost bod 7). Sráží je pohyb.css, ale jen box-shadow
+   a text-shadow; rytina kresby je filtr, a na ten to pravidlo nesahá,
+   takže by naplocho zůstal jediný stín v celé appce. Vypíná se proto
+   tady, u tokenu, který ho drží. Sílu má selektor dost: skiny sázejí
+   token na tělo jednou třídou (.skin-den, .skin-noc), tenhle přidává
+   ke třídě ještě jméno prvku, takže je o krok silnější a přebije je
+   bez ohledu na pořadí v souboru. */
+body.plochy { --ryt-kresba: none; }
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* V appce je <i> nosič součástky, ne kurzíva. Drží ho klapka počítadla,
+   kontrolka, prstenec medailonu, rámeček zaškrtávátka, dílek grafu,
+   vlasová linka lišty i krytka nad spínačem: je to nejmenší vložený
+   prvek, který se nabízí, a tak si ho vzaly všechny obrazovky.
+
+   Prohlížeč do něj ale dosadí kurzívu, a appka nese jediné písmo
+   (Space Grotesk, osa vah, žádný skloněný řez), takže z toho není
+   kurzíva, ale zkosení vyrobené prohlížečem. Změřeno na složené appce:
+   číslice klapkového počítadla v Cash a na náběhové obrazovce běžely
+   zkosené a popisek Smazat pod krytkou v Detailu zakázky taky. To je
+   proti doktríně dvakrát: 03-design.md říká u typografie, že se číslice
+   v přístroji nesmí kývat, a u čeho se vyvarovat, že se nepoužívá nic
+   než dvě váhy jednoho písma.
+
+   Sráží se to jedním pravidlem, ne u každé součástky zvlášť, protože
+   příště si <i> vezme někdo další a spadne do téhož. Kdo bude chtít
+   skutečně skloněný text, musí ho vzít z písma, ne z výchozího stylu
+   prohlížeče. */
+i { font-style: normal; }
 
 body {
   background: var(--page);
@@ -249,7 +290,43 @@ body {
   font-size: 15px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  /* Safari na iPhonu si u některých rozvržení nafoukne písmo sám
+     (text autosizing). Appka staví na pevných bodech a rozpočet výšky
+     na obrazovce 402 na 874 nemá ani bod rezervy, takže by z nafouknutí
+     bylo přetečení, které se v prohlížeči na stole nikdy neukáže.
+     Sto procent znamená ber velikost tak, jak je napsaná. Dynamický typ
+     tím netrpí, ten jde jinou cestou (03-design.md, Přístupnost bod 3):
+     tohle vypíná jen samovolné zvětšování, ne volbu člověka. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   transition: background 0.4s var(--ease), color 0.4s var(--ease);
+}
+
+/* ===== Systémové barvy, které si appka nevyžádala =====
+   Appka je černobílá (03-design.md, Barva: nulová sytost). Prohlížeč
+   ale do ní tři barvy dosadí sám a všechny tři jsou vidět jen na
+   telefonu, protože jsou to systémové barvy iOS: kurzor v poli,
+   označený text a doplňková barva formulářových prvků. Na stole
+   v Chrome je kurzor černý a označení šedomodré, takže se na tuhle
+   vadu při zkoušení v prohlížeči nepřijde.
+
+   Tady se přebijí tuší. Není to efekt navíc, je to odebrání barvy,
+   která do přístroje nepatří.
+
+   Sází se to na pole, ne na kořen dokumentu, a je to podstatný rozdíl.
+   Tuš --ink drží skin, tedy třída na těle, a var() se vyhodnotí na tom
+   prvku, kde deklarace stojí. Kdyby tohle stálo na :root, spočítala by
+   se tuš Dne a jako hotová barva by se zdědila i do Noci, takže by na
+   černé desce blikal černý kurzor. Na poli se tuš vezme z nejbližšího
+   skinu nad ním a v obou skinech vyjde správně. Výběr textu tuhle past
+   nemá: ::selection dědí vlastnosti z prvku, ke kterému patří. */
+input, textarea, select {
+  accent-color: var(--ink);
+  caret-color: var(--ink);
+}
+::selection {
+  background: var(--ink);
+  color: var(--page);
 }
 
 /* Zrno, brání pruhům na přechodech.
@@ -467,6 +544,10 @@ body::after {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
+  /* Rytina, viz .slot svg. Prázdný stav je hlavní stav appky
+     (03-design.md, Prázdno je stav), takže tahle značka je ta, kterou
+     je v čerstvé appce vidět nejčastěji, a ležela na desce naplocho. */
+  filter: var(--ryt-kresba);
 }
 
 /* ============================================================
@@ -694,10 +775,22 @@ body::after {
     transform var(--t-navrat, 0.24s) var(--ease),
     filter var(--t-navrat, 0.24s) var(--ease);
 }
-/* Guma: stisk je okamžitý a zapadne, návrat je pomalejší. */
+/* Guma: stisk je okamžitý a zapadne, návrat je pomalejší.
+
+   Tlačítko se pod prstem stlačí, ne zmenší. Dřív tu stálo scale(0.988),
+   tedy stejný úbytek na výšku i na šířku: na tlačítku 160 na 46 bodů to
+   ubralo 1,9 bodu ze šířky a 0,55 z výšky, tedy přesně obráceně, než se
+   chová guma. Gumový kus se zploští a o kousek se rozšíří, protože se
+   nemá kam ztratit. Poměr je proto svislý 0,955 a vodorovný 1,004:
+   na plné šířce (.pill.wide, 346 bodů) je to necelý bod a půl přes
+   okraje, tedy pod hranicí, kde by tlačítko doteklo k hraně displeje.
+   Squash a stretch je adaptovaný z Uiverse.io, autor JkHuger, soubor
+   Toggle-switches/JkHuger_itchy-turtle-45.html, MIT, tedy z téže
+   předlohy jako kotouč páčky skinu níž. Rozvržení se tím nehne,
+   transform neúčtuje ani bod. */
 .pill:is(.stisk, :active) {
   box-shadow: inset 6px 6px 13px var(--sh), inset -4px -4px 10px var(--hi);
-  transform: translateY(2px) scale(0.988);
+  transform: translateY(2px) scale(1.004, 0.955);
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press, var(--ease));
 }
@@ -1100,14 +1193,30 @@ body::after {
      .lamp.matna    žhne matně, čeká to
      .lamp.off      zhasnutá, nic tam není
    Jas nikdy nenese stav sám, vedle kontrolky vždycky stojí slovo nebo
-   hodnota; matná a zhasnutá proto smí pod laťku kontrastu. */
+   hodnota; matná a zhasnutá proto smí pod laťku kontrastu.
+
+   Baňka je kulatá, ne plochá. Dřív to byl plný kotouč s jedním světlem
+   nahoře, tedy puntík; doutnavka za sklem je kulička, na které je vidět
+   přivrácená a odvrácená strana. Kouli dělá jediná dvojice vnitřních
+   stínů, adaptováno z Uiverse.io, autor Admin12121, soubor
+   loaders/Admin12121_white-husky-41.html, MIT: předloha si tvar planety
+   nekreslí, jen do kotouče posadí posunutý vnitřní stín. Tady jde světlo
+   zleva nahoře jako všude jinde, takže přisvětlení sedí vlevo nahoře
+   a zastínění vpravo dole.
+
+   Jedna hodnota pro oba skiny schválně: ve Dni je baňka tuš na světlé
+   desce, takže z dvojice pracuje přisvětlení, v Noci je to obráceně
+   a pracuje zastínění. Rozměr se nemění, kulatost nese jen světlo. */
 .lamp {
   width: 8px;
   height: 8px;
   flex: none;
   border-radius: 50%;
   background: var(--ink);
-  box-shadow: 0 0 0 3px var(--sh), inset 0 1px 1px var(--hi);
+  box-shadow:
+    0 0 0 3px var(--sh),
+    inset 1.2px 1.2px 1.6px rgba(255, 255, 255, 0.34),
+    inset -1.4px -1.4px 2.2px rgba(0, 0, 0, 0.45);
   animation: pulse 2.6s var(--ease) infinite;
 }
 .lamp.plna { animation: none; }
@@ -1115,10 +1224,28 @@ body::after {
 .lamp.off { animation: none; opacity: 0.22; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.32; } }
 
-/* ===== Zaškrtávátko ===== */
+/* ===== Zaškrtávátko =====
+   Odškrtnutí není přepnutí obrázku, je to zářez, který se udělá.
+   Rámeček v klidu leží ve studni; odškrtnutý vystoupí jako razítko,
+   které z ní vyskočilo, a do jeho čela se vede háček.
+
+   Háček se vede ze dvou tahů, ne naráz: napřed krátký, pak dlouhý.
+   Dohromady 0,21 s, tedy hluboko pod stropem 0,45 s (03-design.md,
+   oddíl Pohyb). Zpátky se to odebírá opačně, dlouhý tah první.
+
+   Adaptováno z Uiverse.io, obojí MIT:
+   LeonKohli, soubor Checkboxes/LeonKohli_wise-puma-87.html: háček se
+   nerozsvítí prolnutím, kreslí se tahem (předloha vede stroke-dashoffset
+   po SVG cestě; tady není žádné SVG, takže tah nese délka ramene).
+   Shoh2008, soubor Checkboxes/Shoh2008_perfect-mouse-3.html: dvoufázové
+   načasování, kratší náběh a delší dojezd, a rozdílná doba tam a zpět.
+
+   Barvu to nepřidává: háček je tuš desky (--page) na tuši razítka,
+   tedy táž dvojice, jakou má plné tlačítko. */
 .chk { display: flex; align-items: center; gap: 12px; padding: 14px 0; font-size: 14px; }
 .chk + .chk { border-top: 1px solid var(--rule-d); box-shadow: inset 0 1px 0 var(--rule-l); }
 .chk .box {
+  position: relative;
   width: 15px;
   height: 15px;
   flex: none;
@@ -1126,7 +1253,36 @@ body::after {
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
   box-shadow: inset 2px 2px 4px var(--sh), inset -2px -2px 4px var(--hi);
 }
+/* Háček. Dvě ramena jednoho rohu: dolní hrana je krátký tah, pravá
+   hrana dlouhý. Roh drží na místě, protože prvek je ukotvený zprava
+   a zdola a otáčí se kolem té samé rohové osy, takže rostou jen ramena
+   a špička zářezu se nehýbe. Délka ramen je 0 v klidu, takže odškrtnuté
+   políčko nemá co kreslit a nic neproblikne ani při vykreslení seznamu:
+   je to přechod, ne klíčové snímky, a ten při vzniku prvku neběží. */
+.chk .box::after {
+  content: "";
+  position: absolute;
+  right: 8.5px;
+  bottom: 4.4px;
+  box-sizing: content-box;
+  width: 0;
+  height: 0;
+  border-right: 1.7px solid var(--page);
+  border-bottom: 1.7px solid var(--page);
+  transform-origin: 100% 100%;
+  transform: rotate(45deg);
+  transition:
+    height 0.07s var(--ease),
+    width 0.1s var(--ease) 0.07s;
+}
 .chk.done .box { background: var(--ink); box-shadow: -1px -1px 2px var(--hi), 1px 2px 3px var(--sh); }
+.chk.done .box::after {
+  width: 3.6px;
+  height: 7.4px;
+  transition:
+    width 0.07s var(--ease),
+    height 0.14s var(--ease) 0.07s;
+}
 .chk.done span { color: var(--ink-3); }
 /* Rámeček se pod prstem zamáčkne do desky dřív, než se stihne zaplnit.
    Platí i pro odškrtnutý: razítko jde taky zatlačit. */
@@ -1273,8 +1429,13 @@ body::after {
 /* Slot nemá plochu, je to rytina do desky, takže se mačká společným
    pravidlem z oddílu Odezva na dotek. Hlavní znamení je pohyb,
    ne pohasnutí: samotné zesvětlání by nebylo chování hmoty. */
+/* Značka slotu je rytina do desky, ne kresba na ní (03-design.md,
+   Čeho se vyvarovat: ikony jsou rytina, tedy jednobodová linka).
+   Popisek pod ní rytinu měl od začátku přes --engrave, kresba nad ním
+   ne, takže lišta míchala dvě hloubky. Filtr to srovnává. */
 .slot svg { stroke: var(--ink); stroke-width: 1.5; fill: none;
-  stroke-linecap: round; stroke-linejoin: round; }
+  stroke-linecap: round; stroke-linejoin: round;
+  filter: var(--ryt-kresba); }
 .slot .nm { font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); text-shadow: var(--engrave);
   transition: color var(--t-navrat, 0.24s) var(--ease); }
 .slot.on .nm { color: var(--ink); }
@@ -1426,6 +1587,14 @@ body::after {
   border-radius: 0;
   background: none;
   box-shadow: 0 1px 0 var(--rule-l);
+  /* Safari na iPhonu kreslí polím vlastní vzhled i tam, kde se rámeček
+     a pozadí vypnuly: pole typu date dostane systémovou destičku
+     s vlastním zaoblením a zarovnáním, textarea vnitřní stín. Na stole
+     v Chrome se to neprojeví, takže se na tom dá snadno spálit.
+     Vlastní vzhled se proto odmítá výslovně. Prefix zůstává kvůli
+     starším WebKitům, které bezprefixovou podobu neznají. */
+  -webkit-appearance: none;
+  appearance: none;
   transition: border-color var(--t-navrat, 0.24s) var(--ease);
 }
 /* Zaostření dotáhne rytou linku pod textem až na inkoust. Zbytek stavu
@@ -1555,6 +1724,11 @@ textarea.psaci { resize: none; line-height: 1.55; }
   color: var(--ink);
   border-radius: 999px;
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
+  /* Systémový vzhled pole se odmítá, viz .psaci. Tady na tom záleží
+     dvakrát: je to pole typu date a právě těm Safari na iPhonu kreslí
+     vlastní destičku. */
+  -webkit-appearance: none;
+  appearance: none;
   /* Schované opticky, ne z dokumentu: tabulátor i čtečka ho najdou. */
   opacity: 0;
   pointer-events: none;
@@ -1831,7 +2005,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
      .odchazi  .odchazi-zpet     obrazovka, která odjíždí
      .roste  .klesa  .tika       změna čísla, se směrem i bez něj
      .chyba                      pole, do kterého se napsalo špatně
-     .odrazil                    seznam na dorazu
+     .odrazil                    seznam na dorazu, nasazuje se sám
      .nabiha  .hasne             kontrolka, jak se rozsvítí a dohasne
      .zamitnuto                  nemožný úkon
      .prirustek  .ubytek         řádek přibyl nebo zmizel
@@ -1951,6 +2125,22 @@ textarea.psaci { resize: none; line-height: 1.55; }
      .lamely   libovolná plocha uvnitř, nasazuje ji lamely()
    Na jednu plochu patří jen jedna z nich, jinak by se prvkům sešly
    dvě animace téhož a poslední pravidlo by tu první umlčelo.
+
+   VÝPLŇ JE BACKWARDS, NE BOTH, A JE TO OPRAVA. Výplň both drží po
+   dojezdu poslední snímek napořád, a zápis do animace přebíjí každý
+   obyčejný zápis ve stylu. Poslední snímek lamely je přitom klidový
+   stav, tedy plný jas a žádný posun, takže to nic nekreslí, zato to
+   umlčí všechno, co by prvek chtěl udělat potom. Nejvíc stisk: dokud
+   animace držela svůj poslední snímek, neměl stisk značky v nabídce
+   kam sednout a prst nedostal odpověď.
+
+   Změřeno na sestavené appce, ne odhadnuto: po přechodu na Nabídku
+   trvalo 527 ms, než ťuknutí do značky modulu vůbec něco změnilo,
+   ačkoliv samotná animace dojela ve 370 ms. Zbytek byla výplň, kterou
+   pak sundal úklid v pohyb.js. S backwards drží animace styl jen
+   dokud opravdu jede, a klidový stav si po ní vezme prvek sám. Výplň
+   dopředu si nechávají jen animace, které nekončí v klidovém stavu,
+   tedy odchod obrazovky, úbytek řádku a dohasnutí kontrolky.
    ============================================================ */
 @keyframes najezd {
   from { opacity: 0; transform: translate3d(0, 9px, 0); }
@@ -1962,7 +2152,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .najezd > *:not(.mods),
 .najezd .mods > *,
 .lamely > * {
-  animation: najezd var(--t-lamela) var(--ease) both;
+  animation: najezd var(--t-lamela) var(--ease) backwards;
   animation-delay: calc(var(--i, 0) * var(--t-radek));
 }
 
@@ -1974,7 +2164,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .najezd .rule,
 .lamely > .rule {
   transform-origin: left center;
-  animation: rytina var(--t-lamela) var(--ease) both;
+  animation: rytina var(--t-lamela) var(--ease) backwards;
   animation-delay: calc(var(--i, 0) * var(--t-radek));
 }
 
@@ -2149,7 +2339,7 @@ i.klesa {
    vedle sebe je řada, ne seznam. Krok 26 ms a strop pěti kroků z
    pohyb.js drží i tuhle řadu pod 0.45 s, konkrétně na 0.43 s. */
 .bars.rozjezd .bar i {
-  animation: vyrust 0.3s var(--ease) both;
+  animation: vyrust 0.3s var(--ease) backwards;
   animation-delay: calc(var(--i, 0) * 26ms);
 }
 
@@ -2167,7 +2357,7 @@ i.klesa {
 .phases.rozjezd i.done,
 .phases.rozjezd i.now {
   transform-origin: left center;
-  animation: zaplneni 0.28s var(--snap) both;
+  animation: zaplneni 0.28s var(--snap) backwards;
   animation-delay: calc(var(--i, 0) * 36ms);
 }
 
@@ -2228,10 +2418,21 @@ i.klesa {
 
 /* ============================================================
    PRŮBĚH ZVUKU
-   Řada rytých čárek. Výšku každé nastavuje pohyb.js podle hlasitosti,
+   Řada rytých čárek. Měřítko každé nastavuje pohyb.js podle hlasitosti,
    přechod jen srovná skoky mezi dvěma měřeními.
+
+   Čárka se natahuje transformem, ne výškou. Vykreslená výška vyjde na
+   bod stejně, protože pohyb.js si klidovou výšku každé čárky změří
+   a měřítko z ní dopočítá, ale prohlížeč kvůli tomu nepřepočítává
+   rozložení čtyřicetkrát za vteřinu po celou dobu nahrávání. Osa je
+   uprostřed, protože řada je svisle vystředěná a čárka rostla dřív na
+   obě strany. Zápis výšky tu zůstává jako záloha pro případ, že plocha
+   zrovna není v kresbě a změřit se nedá.
    ============================================================ */
-.wave i { transition: height 0.09s linear; }
+.wave i {
+  transform-origin: center;
+  transition: transform 0.09s linear, height 0.09s linear;
+}
 
 /* ============================================================
    ODEZVA NA DOTEK
@@ -2288,10 +2489,13 @@ i.klesa {
    třeba po odškrtnutí slibu nebo po uložení z vysouvací plochy, projede
    řádkem totéž ztmavnutí jako pod prstem, jen samo od sebe. Nasazuje
    ho zamackni() v pohyb.js. */
+/* Mění se barva podkladu, ne celá zkratka background. Zkratka by
+   s sebou brala i obrázek a polohu, tedy věci, které řádek nemá a
+   prohlížeč by je stejně počítal snímek co snímek. */
 @keyframes zamacknuti {
-  0% { background: transparent; }
-  25% { background: var(--rule-d); }
-  100% { background: transparent; }
+  0% { background-color: transparent; }
+  25% { background-color: var(--rule-d); }
+  100% { background-color: transparent; }
 }
 .zamacknuto {
   animation: zamacknuti 0.3s var(--ease);
@@ -2438,23 +2642,49 @@ i.klesa {
    Nová položka se do seznamu zasune shora, smazaná vyjede stranou.
    Ven jde do strany schválně: kdyby zmizela nahoru, splynulo by to
    s příchodem a nebylo by poznat, co se stalo.
+
+   Pohyb a místo jsou dvě animace, ne jedna, a je to kvůli telefonu.
+   Posun a průhlednost umí prohlížeč složit na grafické kartě, kdežto
+   výška si vynutí přepočet celého rozložení v každém snímku. Dokud
+   byla výška ve stejných snímcích jako posun, platilo se rozložení po
+   celou dobu. Teď se místo dělá jen tak dlouho, jak dlouho je opravdu
+   vidět: křivka --ease je vpředu strmá, takže řádek stejně dorazí na
+   plnou výšku v první desetině a zbytek dráhy už je čistý posun.
+   Odečteno ze snímků, ne odhadnuto: přírůstek platí rozložení 0.12 s
+   místo 0.34 s, úbytek 0.2 s místo 0.3 s.
+
+   Úbytek si výplň dopředu nechává. Nekončí v klidovém stavu, končí
+   složený a neviditelný, a musí tak zůstat, dokud ho odeber() nesundá
+   z dokumentu. Přírůstek naopak končí přesně tam, kde řádek normálně
+   stojí, takže výplň dopředu nepotřebuje a bez ní jde nový řádek
+   zmáčknout hned, ne až po dojezdu.
    ============================================================ */
 @keyframes prirustek {
-  from { opacity: 0; transform: translate3d(0, -12px, 0); max-height: 0; }
-  to { opacity: 1; transform: none; max-height: 400px; }
+  from { opacity: 0; transform: translate3d(0, -12px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes prirustek-misto {
+  from { max-height: 0; }
+  to { max-height: 400px; }
 }
 @keyframes ubytek {
-  from { opacity: 1; transform: none; max-height: 400px; }
-  to {
-    opacity: 0;
-    transform: translate3d(64px, 0, 0);
-    max-height: 0;
-    padding-top: 0;
-    padding-bottom: 0;
-  }
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translate3d(64px, 0, 0); }
 }
-.prirustek { animation: prirustek 0.34s var(--ease) both; overflow: hidden; }
-.ubytek { animation: ubytek 0.3s var(--ease) both; overflow: hidden; }
+@keyframes ubytek-misto {
+  from { max-height: 400px; }
+  to { max-height: 0; padding-top: 0; padding-bottom: 0; }
+}
+.prirustek {
+  animation: prirustek 0.34s var(--ease) backwards,
+             prirustek-misto 0.12s var(--ease) backwards;
+  overflow: hidden;
+}
+.ubytek {
+  animation: ubytek 0.3s var(--ease) both,
+             ubytek-misto 0.2s var(--ease) both;
+  overflow: hidden;
+}
 
 /* ============================================================
    ZAMÍTNUTÍ
@@ -5326,6 +5556,14 @@ body.plochy::after { display: none; }
     cursor: pointer;
     font-family: inherit;
   }
+
+  /* Prázdno uprostřed desky. Když není co fakturovat, je celá plocha
+     jen hlavička a čtyři řádky věty, tedy 214 bodů z 749 na iPhonu Air:
+     71 procent holé desky pod odstavcem přilepeným k hlavičce. Odstavec
+     se v tom volném místě vystředí. Automatické okraje si berou jen
+     nevyužité místo, takže to stojí nula bodů a ve stavu s podkladem
+     nedělají nic. */
+  .s-faktura .stage > [data-p="prazdno"] { margin-top: auto; margin-bottom: auto; }
 </style>
 <div class="phone">
   <div class="screen s-faktura" data-slot="kasa">
@@ -6005,6 +6243,18 @@ body.plochy::after { display: none; }
      když je za co: jinak by pult vypadal, že je pět scénářů zapnutých. */
   .s-scenarios .paka.nula .hod { color: var(--ink-3); }
 
+  /* KDE SEDÍ POLOHA PÁKY. Ve značkách páky, ne v jejích dětech. Modul
+     zapisuje --p, --a a --b na řádek s data-paka a náplň i hlavice si
+     je odtamtud dědí. Dokud ta tři čísla stála jako vlastní styl přímo
+     na náplni a na hlavici, dědění se k nim nedostalo a vyhrála ukázka:
+     v sestavené appce ležel pult napořád v poloze z galerie, hlásil dvě
+     zatažené páky, přestože všechny stály na nule, a při tažení se
+     nehnul o jediný bod. Změřeno v appce: hodnota přeskočila na
+     10 000 Kč, hlavice zůstala na 200 z 300 bodů dráhy.
+
+     Kdo sem sahá, ať drží pravidlo: ukázková poloha patří na .paka,
+     nikdy na .napln ani na .hlavice. */
+
   /* Dráha. Zapuštěná rýha, konce odsazené o polovinu hlavice, aby
      poloha hlavice a poloha náplně měřily po téže stupnici. */
   .s-scenarios .paka .draha {
@@ -6061,6 +6311,12 @@ body.plochy::after { display: none; }
      vzduch nad ní, ne poloha pák: ovladač, který uskakuje podle toho,
      kolik je nad ním textu, se nedá trefit poslepu. */
   .s-scenarios .spodni { padding-top: var(--s1); margin-bottom: 25px; }
+
+  /* Výzva bez zůstatku uprostřed desky, ne zaražená pod hlavičkou. Pult
+     je v tom stavu schovaný, takže pod odstavcem zbývalo 478 bodů holé
+     desky (změřeno na 402 na 874, 64 procent). Automatické okraje si
+     berou jen volné místo, takže to stojí nula bodů. */
+  .s-scenarios .stage > [data-p="vyzva"] { margin-top: auto; margin-bottom: auto; }
   .s-scenarios .cesta { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 </style>
 <div class="phone">
@@ -6151,48 +6407,53 @@ body.plochy::after { display: none; }
 
         <div class="obj pult">
           <div class="paka" data-paka="zakazka" role="slider" tabindex="0"
+               style="--p:0.667;--a:0;--b:0.667"
                aria-label="Vezmu zakázku" aria-valuemin="0" aria-valuemax="300000"
                aria-valuenow="200000" aria-valuetext="200 000 Kč">
             <span class="lbl">Zakázka</span>
             <span class="hod">200 000 Kč</span>
-            <i class="draha"><i class="napln" style="--a:0;--b:0.667"></i></i>
-            <i class="hlavice" style="--p:0.667"></i>
+            <i class="draha"><i class="napln"></i></i>
+            <i class="hlavice"></i>
           </div>
 
           <div class="paka nula" data-paka="sazba" role="slider" tabindex="0"
+               style="--p:0.333;--a:0.333;--b:0.333"
                aria-label="Zdražím" aria-valuemin="-20" aria-valuemax="40"
                aria-valuenow="0" aria-valuetext="beze změny">
             <span class="lbl">Zdražení</span>
             <span class="hod">beze změny</span>
-            <i class="draha"><i class="napln" style="--a:0.333;--b:0.333"></i></i>
-            <i class="hlavice" style="--p:0.333"></i>
+            <i class="draha"><i class="napln"></i></i>
+            <i class="hlavice"></i>
           </div>
 
           <div class="paka nula" data-paka="klient" role="slider" tabindex="0"
+               style="--p:0;--a:0;--b:0"
                aria-label="Ztratím klienta" aria-valuemin="0" aria-valuemax="3"
                aria-valuenow="0" aria-valuetext="nikdo">
             <span class="lbl">Ztráta klienta</span>
             <span class="hod">nikdo</span>
-            <i class="draha"><i class="napln" style="--a:0;--b:0"></i></i>
-            <i class="hlavice" style="--p:0"></i>
+            <i class="draha"><i class="napln"></i></i>
+            <i class="hlavice"></i>
           </div>
 
           <div class="paka" data-paka="pausal" role="slider" tabindex="0"
+               style="--p:0.4;--a:0;--b:0.4"
                aria-label="Sjednám paušál" aria-valuemin="0" aria-valuemax="30000"
                aria-valuenow="12000" aria-valuetext="12 000 Kč měsíčně">
             <span class="lbl">Měsíční paušál</span>
             <span class="hod">12 000 Kč</span>
-            <i class="draha"><i class="napln" style="--a:0;--b:0.4"></i></i>
-            <i class="hlavice" style="--p:0.4"></i>
+            <i class="draha"><i class="napln"></i></i>
+            <i class="hlavice"></i>
           </div>
 
           <div class="paka nula" data-paka="volno" role="slider" tabindex="0"
+               style="--p:0;--a:0;--b:0"
                aria-label="Vezmu si volno" aria-valuemin="0" aria-valuemax="8"
                aria-valuenow="0" aria-valuetext="žádné">
             <span class="lbl">Volno</span>
             <span class="hod">žádné</span>
-            <i class="draha"><i class="napln" style="--a:0;--b:0"></i></i>
-            <i class="hlavice" style="--p:0"></i>
+            <i class="draha"><i class="napln"></i></i>
+            <i class="hlavice"></i>
           </div>
         </div>
 
@@ -6268,7 +6529,15 @@ body.plochy::after { display: none; }
   /* Jen svislé odsazení. Vodorovné patří rámu: řádek, na který se dá
      ťuknout, si v app.css bere deset bodů na každou stranu jako cíl pro
      palec. Zkratka padding by je smazala a text by vylezl z panelu ven. */
-  .s-terminy .item { padding-top: 13px; padding-bottom: 13px; }
+  /* Odsazení řádku je 10 bodů, ne 13. Sedm povinností po třech pruzích
+     měřilo na iPhonu Air (402 na 874) 869 bodů proti 749 bodům plochy,
+     tedy 144 bodů přes. Tři body na každé straně řádku, dva body pod
+     větou o prodeji a sražené řádkování potlačeného pruhu z toho udělaly
+     63 bodů, přetečení je 81 a nad hranu se dostal ještě jeden řádek.
+     Vzduch uvnitř řádku (4 a 6 bodů) zůstal menší než vzduch mezi řádky
+     (20 bodů), takže pořadí dělení podle docs/03-design.md drží: nejdřív
+     mezera, pak vlasová linka. */
+  .s-terminy .item { padding-top: 10px; padding-bottom: 10px; }
   .s-terminy .item > div { min-width: 0; }
 
   /* Kontrolka před názvem. Mimo flex by rozměr nedostala, tak je řádek
@@ -6276,7 +6545,9 @@ body.plochy::after { display: none; }
   .s-terminy .radka { display: flex; align-items: baseline; gap: 10px; }
   .s-terminy .radka .lamp { flex: none; }
   .s-terminy .radka .txt { line-height: 1.3; }
-  .s-terminy .sub { line-height: 1.35; }
+  /* Termín, adresát a dozor v jednom odstavci se skoro vždy zalomí na dva
+     řádky, takže se sražené řádkování počítá dvakrát na řádek tabulky. */
+  .s-terminy .sub { line-height: 1.3; }
   /* Názvy zákonů jsou dlouhé a nezkracují se. Radši zalomit uprostřed
      slova než useknout paragraf. */
   .s-terminy .txt,
@@ -6286,7 +6557,7 @@ body.plochy::after { display: none; }
   /* Věta o prodeji. Jediný řádek v tabulce s plnou tuší, protože je to
      jediný důvod, proč tahle obrazovka existuje. */
   .s-terminy .prodam {
-    margin-top: var(--s1);
+    margin-top: 6px;
     font-size: 13.5px;
     line-height: 1.35;
     color: var(--ink);
@@ -6397,6 +6668,17 @@ body.plochy::after { display: none; }
      Prázdno je stav. Když nálezy nejsou, zmizí i hlavní číslo, protože nula
      by tvrdila, že se nic neztrácí. To appka neví. Ví jen, že nenašla vzorec.
 
+     PRÁZDNO SI BERE VOLNÉ MÍSTO. Změřeno na iPhonu Air (402 na 874): pod
+     krátkým odstavcem zůstávalo 533 bodů holé desky, tedy 69 procent, a
+     obrazovka vypadala jako nedokreslená, ne jako uklizená. Odstavec se
+     proto v tom volném místě vystředí, stejně jako to od 14. srpna dělá
+     Radar, Outreach, Clients, Proposals a Promises. Stojí to nula bodů:
+     automatické okraje se berou jen z místa, které stejně nikdo nevyužil,
+     a jakmile je deska plná nálezů, nedělají vůbec nic.
+
+     Věta prázdna říká i to, co se hledalo. Bez toho je "uklizeno" tvrzení
+     bez důkazu a člověk neví, jestli přístroj měřil, nebo jen mlčí.
+
      Tři řádky ve fragmentu jsou návrhová pravda a jsou schválně seřazené
      podle částky, takže nahoře stojí příležitost, která se do hlavního čísla
      nepočítá. Věta nálezu je krátká schválně: na řádek se vejde zhruba třicet
@@ -6405,6 +6687,12 @@ body.plochy::after { display: none; }
 <style>
   /* Prázdno proti obsazenému stavu. Ruční značku hidden systém nemá. */
   .s-revize [hidden] { display: none !important; }
+
+  /* Prázdno uprostřed desky, ne zaražené pod hlavičkou. Plocha je sloupec
+     s pružným rozvržením, takže automatické okraje snědí volné místo nad
+     odstavcem i pod ním a rozdělí ho napůl. V galerii je prázdno schované,
+     tam tohle pravidlo nestojí ani bod. */
+  .s-revize .stage > [data-p="prazdno"] { margin-top: auto; margin-bottom: auto; }
 
   /* Tři čísla vedle sebe v šířce panelu. Popisek Příležitost je nejdelší
      slovo v celé appce a v základním prostrkání se zalomí, tak ho má menší.
@@ -6514,8 +6802,9 @@ body.plochy::after { display: none; }
         <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M15.5 15.5l5 5"/><path d="M7.5 10.5l2 2 4-4"/></svg>
         <b>Uklizeno</b>
-        Za dvanáct měsíců zpátky se nenašel vzorec, kterým by utíkaly peníze.
-        Prahy jsou nastavené vysoko schválně: nález, který svítí pořád,
+        Audit projel dvanáct měsíců zpátky a nenašel vzorec, kterým by utíkaly
+        peníze. Hledá je od hodin nad pevnou cenou po nabídku, na kterou nikdo
+        neodpověděl. Prahy jsou schválně vysoko: nález, který svítí pořád,
         není nález.
       </div>
 
@@ -6835,7 +7124,10 @@ body.plochy::after { display: none; }
      Řádek v CLIENTS ukazuje součet za klienta, tedy počet zakázek a odpracované
      hodiny. Cenu neopisuje, ta už stojí o kus výš u zakázky.
      Bez dotazu tu stojí poslední zakázky, protože prázdná drážka není důvod
-     k prázdné desce. -->
+     k prázdné desce. V čerstvé appce ale ještě žádné zakázky nejsou, a tehdy
+     zůstane jen věta o tom, co se sem teprve dostane. Ta stojí uprostřed
+     volného místa, ne přilepená pod drážkou: deska, na které visí dva řádky
+     u horní hrany a pod nimi sedm set bodů nic, vypadá jako porucha. -->
 <style>
   /* Drážka je vstupní pole, ne obrázek pole. Materiál si drží systém,
      tady se z něj jen sundá výbava, kterou prohlížeč přidává inputům.
@@ -6859,6 +7151,18 @@ body.plochy::after { display: none; }
   .s-hledani .item > div { min-width: 0; }
   .s-hledani .item .txt,
   .s-hledani .item .sub { overflow-wrap: anywhere; }
+
+  /* Nálezy si berou volné místo pod drážkou. Se skupinami se tím nehne
+     nic, protože se roste jen do plusu, ale prázdno se v tom místě
+     vystředí místo toho, aby se drželo drážky.
+
+     Změřeno na iPhonu Air (402 na 874): v čerstvé appce zůstávalo pod
+     dvouřádkovou větou 544 bodů holé desky, tedy 72 procent, a vypadalo
+     to jako obrazovka, která se nedokreslila. Stojí to nula bodů, bere
+     se jen místo, které stejně nikdo nevyužil. Stejný úchop jako
+     na Radaru a v Outreach. */
+  .s-hledani [data-p="nalezy"] { flex-grow: 1; display: flex; flex-direction: column; }
+  .s-hledani [data-p="nalezy"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
 </style>
 <div class="phone">
   <div class="screen s-hledani">
@@ -8436,7 +8740,11 @@ dsak.tech</div>
 
      PRÁZDNÝ STAV JE HLAVNÍ STAV. Appka se otevírá prázdná, takže bez
      jediné zakázky tu nestojí ani volič, ani mřížka, jen věta o tom,
-     odkud se práce bere, a cesta k první zakázce.
+     odkud se práce bere, a cesta k první zakázce. Od téhle úpravy k ní
+     přibyla druhá cesta, do Slibů, protože věta mluví o dvou zdrojích
+     a nabízela jen jeden. Skupina stojí uprostřed desky a počet nad ní
+     zhasne: nula s popiskem nad prázdnou tabulkou je jen velké číslo
+     o ničem. Změřeno na 402 na 874: nevyužité desky bylo 54 procent.
 
      Statický výpis níž je ukázka telefonního režimu, tedy jeden vybraný
      sloupec, a jsou v něm tři řádky: hoří, dělá se a prázdný průsečík.
@@ -8452,9 +8760,69 @@ dsak.tech</div>
   .s-board .prepinac:empty { display: none; }
 
   /* Číslo vpravo nahoře s mikropopiskem: kolik práce se dělí a čí
-     sloupec je vidět. Bez popisku to bylo holé číslo a hádanka. */
-  .s-board .pocet { text-align: right; flex: none; }
-  .s-board .pocet .lbl { margin-top: 4px; }
+     sloupec je vidět. Bez popisku to bylo holé číslo a hádanka.
+
+     Číslo a popisek stojí na jedné účaří vedle sebe, ne pod sebou. Je to
+     tentýž úchop jako hlavní číslo na Deadlines a ušetří 21 bodů výšky
+     hlavičky (změřeno na 402 bodech: 44 na 23). Když se to na úzkou desku
+     nevejde, zalomí se popisek pod číslo, tedy zpátky do dvou řádků. */
+  .s-board .head-line { gap: 14px; }
+  .s-board .pocet {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 8px;
+    text-align: right;
+    /* Smrsknout se smí, natáhnout ne. Bez toho by si skupina držela
+       šířku svého nejdelšího tvaru a na úzké desce by dosedla na
+       popisek vlevo. Když se vedle sebe nevejdou, zalomí se popisek
+       pod číslo, tedy zpátky do dvou řádků. */
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .s-board .pocet .lbl { margin-top: 0; }
+
+  /* PRÁZDNÁ DESKA. Appka se otevírá prázdná, takže tohle je stav, který
+     je vidět nejčastěji, a měřilo se v něm 54 procent nevyužité desky.
+     Dvě věci se s tím dělají, obojí jen na prázdné desce:
+
+     Počet zmizí. Nad prázdnou tabulkou je to nula s popiskem, tedy velké
+     číslo, které říká totéž co odstavec pod ním, jen hůř. Ušetří 29 bodů
+     a hlavička zůstane sama, jako na Actions.
+
+     Prázdno si vezme volné místo a vystředí se v něm i s cestami ven.
+     Automatické okraje na obou koncích skupiny rozdělí místo napůl,
+     takže to stojí nula bodů: bere se jen to, co nikdo nevyužil. */
+  .s-board:has([data-p="tabulka"] .prazdno) .pocet { display: none; }
+  .s-board:has([data-p="tabulka"] .prazdno) [data-p="tabulka"] { margin-top: auto; }
+  .s-board:has([data-p="tabulka"] .prazdno) .druha-cesta { margin-bottom: auto; }
+
+  /* Druhá cesta do rozdělovníku. Prázdno vypisuje modul a nabízí z něj
+     jedinou cestu, novou zakázku, ačkoliv tatáž věta říká, že se deska
+     plní ze dvou zdrojů. Druhý zdroj je nesplněný slib a bez řádku níž
+     by k němu odsud nevedlo nic.
+
+     Je to rytina, ne tlačítko: vystouplý předmět na desce už jeden je
+     a je to plné tlačítko modulu. Stojí 31 bodů (řádek 15 a mezera 16)
+     a jsou z těch 29, které ušetřilo schované číslo, tedy plus dva body
+     na stavu, kde je jich 400 volných.
+
+     Mimo prázdno se nekreslí vůbec. V galerii je tabulka plná, takže se
+     tenhle řádek do referenčního listu ani nedostane. */
+  .s-board .druha-cesta {
+    display: none;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+  .s-board:has([data-p="tabulka"] .prazdno) .druha-cesta { display: block; }
+  .s-board .druha-cesta .cesta {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 
   /* MŘÍŽKA. Hlavička i řádek jsou tentýž rastr, aby popisek sloupce stál
      přesně nad průsečíkem. Sloupce drží proměnná, takže se rozvržení
@@ -8693,6 +9061,12 @@ dsak.tech</div>
 
         </div>
       </div>
+
+      <!-- Druhý zdroj řádků, viditelný jen nad prázdnou deskou. Modul
+           o něm neví a nemusí: je to statická cesta, kterou obslouží rám
+           přes data-go, a ten jí zároveň dopíše roli i tabulátor. -->
+      <div class="druha-cesta center mt2">Řádek sem přidá i nesplněný slib.
+        <span class="cesta" data-go="sliby">Otevřít sliby</span></div>
 
       <div class="lbl napoveda mt3" data-p="napoveda">Ťuknutím přiřadíš,
         podržením posuneš dál</div>
@@ -9365,6 +9739,10 @@ VYSTAVENÉ FAKTURY
      tácku Actions z paty. */
   .s-ukony .item { display: flex; align-items: flex-start; justify-content: flex-start; gap: 12px; }
   .s-ukony .item > div { min-width: 0; }
+  /* Rytá poznámka na patě desky. Viz značky níž, proč tam a ne pod
+     poslední úkon. */
+  .s-ukony .stage > .lbl.pata { margin-top: auto; }
+
   .s-ukony .item svg {
     flex: none;
     margin-top: 2px;
@@ -9448,10 +9826,18 @@ VYSTAVENÉ FAKTURY
 
       <!-- Jediná cesta ven, tak musí být napsaná. Gesto se nedá nahmatat
            ani přečíst z desky a nabídka o úkonech neví, protože vede na
-           místa. Popisek stojí hned pod posledním úkonem a zbytek plochy
-           zůstane prázdný: přišpendlit ho ke spodní hraně by mu vzalo
-           vzduch nad lištou, který se v téhle appce měří. -->
-      <span class="lbl mt3">Tažením medailonu dolů zpátky</span>
+           místa.
+
+           Popisek dosedne k patě desky, ne pod poslední úkon. Šest úkonů
+           končí na iPhonu Air (402 na 874) ve 423 bodech a pod nimi visel
+           popisek s 285 body prázdna za sebou, tedy rytý řádek uprostřed
+           ničeho. Rytá poznámka patří na kraj desky, stejně jako legenda
+           na Radaru. Vzduch nad lištou tím nezmizí, drží ho pseudoprvek
+           plochy vlastními 24 body (.app .stage::after v app.css, v rámu
+           galerie .ram .stage::after), takže se popisek lišty nedotkne.
+           Stojí to nula bodů: automatický okraj bere jen volné místo,
+           a když se šest úkonů na desku nevejde, nedělá nic. -->
+      <span class="lbl mt3 pata">Tažením medailonu dolů zpátky</span>
 
     </div>
 

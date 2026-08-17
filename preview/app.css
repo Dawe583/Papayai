@@ -9,27 +9,107 @@ html, body {
   height: 100%;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
+  /* Safari na iPhonu nafukuje písmo, když usoudí, že je sloupec úzký.
+     V přístroji, kde velikosti drží stupnice a hierarchii nese
+     typografie, by se tím rozvržení rozešlo samo od sebe. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
+
+/* ============================================================
+   BEZPEČNÉ ZÓNY IPHONU
+
+   Appka běží přes celý displej (viewport-fit=cover v hlavičce), takže
+   si všechny čtyři okraje musí odsadit sama. Zóny mají jedno jméno
+   a čtou se na jediném místě; dál v souboru se sahá jen na ně.
+   Rozesetý env() se totiž nedá při měření nasadit ani zkontrolovat:
+   na čtyřech místech v souboru šly dvě strany ze čtyř a nebylo to
+   z ničeho vidět.
+
+   Náhradní hodnota 0px není zdvořilost. Bez ní je na prohlížeči bez
+   env() neplatný celý calc() a odsazení spadne na hodnotu z etalon.css.
+   ============================================================ */
+body.app {
+  --sa-t: env(safe-area-inset-top, 0px);
+  --sa-r: env(safe-area-inset-right, 0px);
+  --sa-b: env(safe-area-inset-bottom, 0px);
+  --sa-l: env(safe-area-inset-left, 0px);
+}
+
 body.app {
   background: var(--panel-b);
   overflow: hidden;
+  /* Dvojité ťuknutí na iPhonu přibližuje stránku a kvůli tomu se každé
+     ťuknutí posuzuje se zpožděním. Hodnota manipulation nechá rolování
+     i štípnutí prsty a zahodí jen zoom dvojitým ťuknutím, takže druhé
+     ťuknutí do medailonu je druhé ťuknutí a ne přiblížení. Vlastnost
+     se nedědí, ale prohlížeč ji hledá i u předků prvku pod prstem,
+     takže tohle platí pro celou appku. */
+  touch-action: manipulation;
+}
+
+/* ===== VÝBĚR TEXTU =====
+   Výběr měl vypnutý celý dokument, takže se z appky nedalo zkopírovat
+   jediné číslo: ani částka v reportu, ani jméno klienta, ani token
+   v Nastavení. To je u přístroje, který drží celý finanční přehled,
+   vada, ne ochrana.
+
+   Vypíná se proto jen na ovládání, tedy tam, kde je dlouhý stisk gesto
+   appky (medailon spouští podržením zápis, řádek Record v liště na
+   stole taky) nebo kde by vybraný popisek tlačítka vypadal jako
+   závada. Text, čísla, seznamy a pole zůstávají k vybrání.
+
+   -webkit-touch-callout musí být zvlášť: preventDefault na contextmenu
+   v app.js zastaví nabídku na myši, nabídku iOS po dlouhém stisku ne. */
+body.app { user-select: text; -webkit-user-select: text; }
+body.app :is(button, summary, [role="button"], .slot, .medallion, .mod,
+             .pill, .lever, .knob, .seg, .volic, .chk, .back, .dock) {
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
-/* Do polí se píše, takže v nich výběr textu zůstává. */
-body.app input,
-body.app textarea { user-select: text; -webkit-user-select: text; }
+/* Počítadla jsou mechanika, ne text. V odometru i v klapkové ceduli
+   leží pod sebou celý pás číslic a vidět je z něj jedna, takže výběr
+   přes ně vrátí "9 0 1 2 3 4 5 6 7 8 9 0" místo částky. Nic se tím
+   neztrácí: zkopírovat se nedalo nic ani předtím. Skutečná oprava je
+   dát počítadlu čitelnou hodnotu (aria-label nebo skrytý text vedle
+   pásu), a ta patří do app.js, viz žádost ve výsledku. */
+body.app :is(.odo, .flap) { user-select: none; -webkit-user-select: none; }
+
+/* Medailon si bere dotek celý: drží se, otáčí se jím a táhne se z něj
+   nahoru i dolů, takže z gesta nesmí být rolování. app.js totéž
+   nasazuje přímo na prvek, tady to je proto, aby to platilo od prvního
+   vykreslení a nezáleželo to na pořadí skriptů. */
+.app .medallion { touch-action: none; }
 
 /* Jedna obrazovka přes celé okno. Přepíná se třídou on. */
 .view { position: fixed; inset: 0; display: none; }
 .view.on { display: block; }
 
-/* Obrazovka už není v telefonu, takže bez rohů a s bezpečnými zónami. */
+/* Obrazovka už není v telefonu, takže bez rohů a s bezpečnými zónami.
+   Zóny jdou na všechny čtyři strany, ne jen nahoru a dolů. V portrétu
+   jsou boční zóny nulové, takže rozvržení telefonu tahle oprava nestojí
+   ani bod; v krajině drží obsah mimo pouzdro čidel a rohy displeje.
+   Změřeno na sestavené appce v 874 na 402 se zónami 59 vlevo i vpravo:
+   před opravou leželo v každé z nich 31 bodů obsahu, tedy krajní slot
+   lišty, rytiny a hodnoty vpravo, po opravě nula. */
 .app .screen {
   border-radius: 0;
   height: 100%;
-  padding-top: calc(var(--pad-t) + env(safe-area-inset-top));
-  padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  padding-top: calc(var(--pad-t) + var(--sa-t));
+  padding-bottom: calc(14px + var(--sa-b));
+  padding-left: calc(var(--pad-x) + var(--sa-l));
+  padding-right: calc(var(--pad-x) + var(--sa-r));
+}
+
+/* Rytá čára vedená přes celou desku končí u hrany displeje, ne u okraje
+   obsahu. Když okraj o bezpečnou zónu naroste, musí o tutéž zónu
+   narůst i záporný okraj čáry, jinak by čára v krajině skončila
+   59 bodů před hranou a vypadala jako nedotažená. */
+.app .rule.bleed,
+.app .dock .dock-rule {
+  margin-left: calc((var(--pad-x) + var(--sa-l)) * -1);
+  margin-right: calc((var(--pad-x) + var(--sa-r)) * -1);
 }
 
 /* Obsah se smí rolovat. Na malém displeji nebo při velkém písmu je to
@@ -38,6 +118,11 @@ body.app textarea { user-select: text; -webkit-user-select: text; }
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
+  /* Seznam si nechává setrvačnost i odraz na konci, ale nepředává ho
+     dál na dokument. Bez toho se na iPhonu za koncem seznamu odtáhne
+     celá appka i s lištou a za ní se ukáže prohlížeč, tedy přesně to,
+     co u nainstalovaného přístroje vypadá jako rozbitá stránka. */
+  overscroll-behavior: contain;
 }
 .app .stage::-webkit-scrollbar { display: none; }
 
@@ -74,6 +159,10 @@ body.app textarea { user-select: text; -webkit-user-select: text; }
   z-index: 70;
   display: grid;
   place-items: center;
+  /* Značka se vystřeďuje, takže ji zóna nahoře ani dole nezajímá.
+     Boční zóny ano: v krajině by rovné vystředění v okně posadilo
+     značku o kousek jinam, než kde ji člověk uvidí. */
+  padding-inline: var(--sa-l) var(--sa-r);
   background: linear-gradient(145deg, var(--panel-a), var(--panel-b));
   transition: opacity 0.36s var(--ease);
 }
@@ -129,7 +218,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 .hlaska {
   position: fixed;
   left: 50%;
-  bottom: calc(122px + env(safe-area-inset-bottom));
+  bottom: calc(122px + var(--sa-b));
   transform: translateX(-50%);
   z-index: 40;
   padding: 12px 20px;
@@ -141,7 +230,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s var(--ease);
-  max-width: calc(100vw - 40px);
+  max-width: calc(100vw - 40px - var(--sa-l) - var(--sa-r));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -156,14 +245,21 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   position: fixed;
   inset: 0;
   z-index: 45;
-  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  padding-bottom: calc(24px + var(--sa-b));
 }
 .plocha .stage {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: calc(var(--pad-t) + env(safe-area-inset-top)) var(--pad-x) 0;
+  /* Zóny na všechny strany: plocha vyjede přes celý displej, takže
+     otázka i tlačítka pod ní by v krajině ležely v pouzdru čidel.
+     Změřeno v 874 na 402: levý okraj obsahu byl 31 bodů uvnitř zóny,
+     po opravě 0. */
+  padding: calc(var(--pad-t) + var(--sa-t))
+           calc(var(--pad-x) + var(--sa-r)) 0
+           calc(var(--pad-x) + var(--sa-l));
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* ============================================================
@@ -180,6 +276,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   justify-content: center;
   gap: var(--s4);
   background: linear-gradient(145deg, var(--panel-a), var(--panel-b));
+  padding-inline: var(--sa-l) var(--sa-r);
 }
 .zamek.on { display: flex; }
 .zamek .lbl { text-align: center; }
@@ -255,8 +352,10 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
   /* ===== ČELO PŘES CELÉ OKNO =====
      Žádná deska, žádné rohy, žádný stín. Přístroj je celá obrazovka,
-     takže hrana čela je hrana okna a nemá co značit. Bezpečné zóny
-     iOS tady nejsou, tohle je monitor. */
+     takže hrana čela je hrana okna a nemá co značit. Odsazení čela je
+     proto nula včetně bezpečných zón: na monitoru žádné nejsou a na
+     iPadu je nese až obsah v obou drahách, viz seznam modulů a plocha
+     níž. Kdyby je nesl rám, odsadilo by se to dvakrát. */
   .app .screen {
     border-radius: 0;
     width: 100%;
@@ -333,7 +432,12 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     flex: none;
     width: var(--bok-sirka);
     margin: 0;
-    padding: var(--pad-t) var(--s3) var(--s3);
+    /* Stolní rám bezpečné zóny nemá, monitor je nemá. iPad v krajině
+       je ale taky stolní rám (1194 bodů) a domovský indikátor má,
+       takže pata seznamu modulů, tedy Record, Skin a Menu, by pod ním
+       skončila. Na PC je zóna nula a odsazení zůstává na var(--s3),
+       tedy stolní rozvržení se nehne ani o bod. */
+    padding: var(--pad-t) var(--s3) calc(var(--s3) + var(--sa-b));
     overflow-y: auto;
     scrollbar-width: none;
   }
@@ -493,7 +597,10 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
      celou plochu, která šířku využít má. */
   .app .stage {
     min-width: 0;
-    padding: var(--pad-t) var(--stul-r) 0 var(--stul-l);
+    /* Dole zóna, ne nula, ze stejného důvodu jako u seznamu modulů:
+       na monitoru je nulová, na iPadu v krajině je to domovský
+       indikátor a poslední řádek seznamu by ležel pod ním. */
+    padding: var(--pad-t) var(--stul-r) var(--sa-b) var(--stul-l);
   }
   .app .stage > * { max-width: var(--sloupec); }
   /* Řádek s hodnotou vpravo není próza, viz měření v hlavičce. Je jich
@@ -620,8 +727,8 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   /* Štítek se vyplázne u dolní hrany okna. Na telefonu ho zvedá lišta,
      tady žádná dole není. */
   .app .hlaska {
-    bottom: var(--s4);
-    max-width: calc(100vw - 2 * var(--s4));
+    bottom: calc(var(--s4) + var(--sa-b));
+    max-width: calc(100vw - 2 * var(--s4) - var(--sa-l) - var(--sa-r));
   }
 
   /* ===== UKAZOVÁTKO =====

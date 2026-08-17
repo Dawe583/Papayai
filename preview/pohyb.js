@@ -40,8 +40,16 @@
      svetlo(zapnout)          odlesk podle náklonu
      bezPohybu()              vždycky false, vypínače pohybu už nejsou
 
-   Odezva na dotek se nevolá. Sedí na dokumentu jako delegace a chytá
-   všechno, co se dá zmáčknout, i to, co v DOM vznikne až za hodinu.
+   Dvě věci se nevolají, ty se nasadí samy na dokument a chytají
+   i to, co v DOM vznikne až za hodinu:
+
+     odezva na dotek   třída stisk na cokoliv, co se dá zmáčknout
+     doraz seznamu     odraz na konci plochy, viz odraz() níž
+
+   Doraz se nasazuje sám od 17. srpna. Do té doby měla appka klíčové
+   snímky odrazu v pohyb.css a funkci odraz() tady, ale ani jedno volání
+   v celé appce, takže se seznam na konci nikdy neodrazil. Změřeno
+   v prohlížeči, ne odhadnuto.
    ============================================================ */
 
 window.Etalon = window.Etalon || {};
@@ -528,6 +536,19 @@ window.Etalon = window.Etalon || {};
   //
   // Průběh je stav, ne přechod: je to jediná zpráva o tom, že přístroj
   // slyší, a nikdy se nevypíná.
+  //
+  // Čárka se natahuje transformem, ne výškou. Vypadá to stejně, protože
+  // klidová výška každé čárky se změří a měřítko se dopočítá tak, aby
+  // vykreslená výška vyšla na bod stejně jako dřív. Rozdíl je v ceně:
+  // zápis výšky nutí prohlížeč přepočítat rozložení, a to čtyřicetkrát
+  // za vteřinu po celou dobu nahrávání. Změřeno na sestavené appce,
+  // dvě vteřiny průběhu: 124 přepočtů rozložení výškou, 4 transformem.
+  // Na stole je to jedno, na telefonu je to rozdíl mezi hladkým
+  // a trhaným.
+  //
+  // Když se výška změřit nedá, tedy plocha zrovna není v kresbě, píše
+  // se výška jako dřív. Průběh, který se nehýbe, je horší než průběh,
+  // který stojí na starší cestě.
   // ============================================================
 
   function vlna(hostitel) {
@@ -536,6 +557,24 @@ window.Etalon = window.Etalon || {};
     var ctx = null, analyzer = null, proud = null, data = null;
     var bezi = false, faze = 0, posledni = 0;
     var VYSKA = 26;
+    var zaklad = null;
+
+    /** Klidová výška každé čárky. Kreslí ji obrazovka Zápisu a je pro
+        každou jiná, takže se měřítko musí počítat z ní, ne z průměru. */
+    function zmerZaklad() {
+      var z = [];
+      for (var i = 0; i < carky.length; i++) {
+        var h = carky[i].getBoundingClientRect().height;
+        if (!(h > 0)) return null;
+        z.push(h);
+      }
+      return z;
+    }
+
+    function nastav(i, vyska) {
+      if (zaklad) carky[i].style.transform = 'scaleY(' + (vyska / zaklad[i]).toFixed(4) + ')';
+      else carky[i].style.height = vyska + 'px';
+    }
 
     function krok(t) {
       if (!bezi) return;
@@ -555,10 +594,10 @@ window.Etalon = window.Etalon || {};
       for (var j = 0; j < carky.length; j++) {
         var sum = Math.sin(faze + j * 0.7) * 0.5 + Math.sin(faze * 1.7 + j) * 0.3;
         var v = Math.abs(sum) * (analyzer ? hlasitost * 1.7 : 0.55 + Math.random() * 0.45);
-        // Výška se píše přímo do prvku. Obrazovka Zápisu si čárkám
+        // Měřítko se píše přímo do prvku. Obrazovka Zápisu si čárkám
         // předepisuje klidovou kresbu sama a pravidlo v pohyb.css by
         // ji nepřebilo.
-        carky[j].style.height = Math.max(2, Math.round(v * VYSKA)) + 'px';
+        nastav(j, Math.max(2, Math.round(v * VYSKA)));
       }
     }
 
@@ -584,6 +623,9 @@ window.Etalon = window.Etalon || {};
         if (bezi) return;
         bezi = true;
         posledni = 0;
+        // Měří se až tady. Při stavbě obsluhy obrazovka ještě nemusí
+        // být v kresbě a změřená nula by poslala měřítko do nekonečna.
+        zaklad = zmerZaklad();
         if (sMikrofonem) mikrofon();
         requestAnimationFrame(krok);
       },
@@ -595,7 +637,10 @@ window.Etalon = window.Etalon || {};
         if (ctx && ctx.close) { ctx.close().catch(function () {}); }
         ctx = null;
         // Zpátky na rytou klidovou kresbu, kterou drží obrazovka.
-        carky.forEach(function (c) { c.style.height = ''; });
+        carky.forEach(function (c) {
+          c.style.transform = '';
+          c.style.height = '';
+        });
       }
     };
   }
@@ -611,10 +656,28 @@ window.Etalon = window.Etalon || {};
   // Rozsah je zhruba -1 až 1 a je malý schválně. Plus minus dvanáct
   // stupňů náklonu je posun odlesku o pár bodů, tedy na hranici
   // vnímatelnosti. Kdyby to bylo víc, je to atrakce.
+  //
+  // PROČ SE NA IPHONU NEHÝBALO SVĚTLO. iOS se od verze 13 na čidlo
+  // náklonu ptá a odpoví jen na dotaz vyvolaný doteknutím. Posluchač
+  // šlo nasadit kdykoliv, ale bez povolení se neozval ani jednou.
+  // O povolení se přitom žádalo na dvou místech, obě mimo běžnou cestu:
+  // při odemčení zámku a při přehození páčky Pohyblivé světlo. Kdo
+  // appku odemčenou nezamyká a do Nastavení nejde, neviděl podpisový
+  // efekt celé appky nikdy. Změřeno na sestavené appce s podstrčeným
+  // iOS rozhraním: po svetlo(true) a doteku bylo requestPermission
+  // zavoláno nula krát.
+  //
+  // Nově se svetlo(true) o povolení přihlásí samo, u prvního doteku
+  // kdekoliv v appce. Dotek je podmínka iOS, ne naše: proto se čeká na
+  // gesto, a ne aby se přišlo o odpověď dotazem z nesprávné chvíle.
   // ============================================================
 
   var svetloBezi = false;
   var cil = 0, ted = 0, snimekBezi = false;
+  // Přišel aspoň jeden skutečný údaj z čidla. Do té doby vede odlesk
+  // ukazovátko, aby se na telefonu bez povolení hýbalo aspoň něco.
+  var naklonDosel = false;
+  var cekaNaGesto = false;
 
   function posun() {
     // Dojezd, ne skok. Bez tlumení by odlesk kmital s chvěním ruky.
@@ -647,15 +710,50 @@ window.Etalon = window.Etalon || {};
      pětačtyřicet stupňů. */
   function zNaklonu(e) {
     if (e.beta === null || e.beta === undefined) return;
+    naklonDosel = true;
     var pred = (e.beta - 45) / 14;
     var bok = (e.gamma || 0) / 14;
     novyCil(omez(pred * 0.7 + bok * 0.3));
   }
 
+  /* Ukazovátko je náhrada za čidlo, ne druhé čidlo. Na stole je to
+     jediný zdroj náklonu, na telefonu záloha do chvíle, než se ozve
+     gyroskop. Jakmile se ozve, prst odlesk netahá: světlo patří
+     poloze přístroje, ne tomu, kudy zrovna jede palec po seznamu. */
   function zMysi(e) {
+    if (naklonDosel && e.pointerType === 'touch') return;
     var svisle = (e.clientY / window.innerHeight - 0.5) * 2;
     var vodorovne = (e.clientX / window.innerWidth - 0.5) * 2;
     novyCil(omez(svisle * 0.7 + vodorovne * 0.3));
+  }
+
+  function ptaSeIOS() {
+    var D = window.DeviceOrientationEvent;
+    return !!(D && typeof D.requestPermission === 'function');
+  }
+
+  /** Dotaz na čidlo. Musí padnout uvnitř obsluhy doteku, jinak ho iOS
+      zamítne bez ptaní člověka. */
+  function zeptejSeNaCidlo() {
+    if (!ptaSeIOS()) return;
+    window.DeviceOrientationEvent.requestPermission().then(function (odpoved) {
+      if (odpoved !== 'granted') return;
+      // Posluchač už visí z svetlo(), tohle je jen jistota pro případ,
+      // že by ho mezitím vypnutí sundalo.
+      window.addEventListener('deviceorientation', zNaklonu, { passive: true });
+    }).catch(function () {});
+  }
+
+  /** Počká na první dotek kdekoliv v appce a teprve v něm se zeptá.
+      Jeden pokus za zapnutí: kdo povolení odmítne, nemá být zase
+      u dalšího ťuknutí dotazován. */
+  function pockejNaGesto() {
+    if (cekaNaGesto || naklonDosel || !ptaSeIOS()) return;
+    cekaNaGesto = true;
+    document.addEventListener('pointerup', function () {
+      cekaNaGesto = false;
+      if (svetloBezi) zeptejSeNaCidlo();
+    }, { once: true, capture: true, passive: true });
   }
 
   function svetlo(zapnout) {
@@ -671,19 +769,16 @@ window.Etalon = window.Etalon || {};
     }
     if (svetloBezi) return;
     svetloBezi = true;
-    window.addEventListener('deviceorientation', zNaklonu);
+    window.addEventListener('deviceorientation', zNaklonu, { passive: true });
     window.addEventListener('pointermove', zMysi, { passive: true });
+    pockejNaGesto();
   }
 
-  /** iOS se od verze 13 ptá na povolení a odpoví jen na dotaz vyvolaný
-      doteknutím. Posluchač je nasazený tak jako tak, bez povolení se
-      jen nikdy neozve a zůstane myš. */
+  /** Totéž vyvolané rukou, tedy páčkou v Nastavení nebo odemčením.
+      Tam dotek právě proběhl, takže se ptá rovnou a nečeká na další. */
   function povolNaklon() {
     svetlo(true);
-    var D = window.DeviceOrientationEvent;
-    if (D && typeof D.requestPermission === 'function') {
-      D.requestPermission().catch(function () {});
-    }
+    zeptejSeNaCidlo();
   }
 
   // Posluchač na přepnutí systémového snížení pohybu tady býval a už
@@ -730,6 +825,28 @@ window.Etalon = window.Etalon || {};
   var stiskX = 0;
   var stiskY = 0;
 
+  // Animace příchodu. Dokud některá z nich na prvku jede, drží si jeho
+  // posun a jas, protože zápis do animace přebíjí obyčejný styl, a
+  // stisk pod ní nemá kam sednout.
+  var PRICHODY = { najezd: 1, rytina: 1, vyrust: 1, zaplneni: 1, prirustek: 1 };
+
+  /** Prst dosedl, lamela dosedla s ním. Když se ťukne do prvku, který
+      zrovna přijíždí, příchod se dojede naráz a stisk se hned pozná.
+      Bez toho by mělo ťuknutí do čerstvé obrazovky mlčet celou dobu
+      příchodu, a to je nejpravděpodobnější ťuknutí v celé appce: kdo
+      přepnul obrazovku, ví, kam sáhne, a sahá hned.
+
+      Skok je nejvýš devět bodů a dvě desetiny vteřiny, tedy zlomek
+      dráhy, kterou by prvek stejně dojel. Kdo se prstem netrefí do
+      přijíždějícího prvku, nepozná to vůbec. */
+  function dosedni(el) {
+    if (!el || typeof el.getAnimations !== 'function') return;
+    var b = el.getAnimations();
+    for (var i = 0; i < b.length; i++) {
+      if (PRICHODY[b[i].animationName] && b[i].playState === 'running') b[i].finish();
+    }
+  }
+
   /** Dočkání zbytku minimální doby si drží každý prvek sám, na sobě.
       Jeden sdílený časovač by nestačil: kdo ťukne dvakrát rychle po
       sobě, zruší druhým stiskem úklid toho prvního a první prvek
@@ -759,6 +876,7 @@ window.Etalon = window.Etalon || {};
     stiskX = e.clientX;
     stiskY = e.clientY;
     clearTimeout(el.__pustit);   // jen svůj vlastní úklid, cizí ne
+    dosedni(el);
     el.classList.add('stisk');
   }
 
@@ -969,10 +1087,123 @@ window.Etalon = window.Etalon || {};
     requestAnimationFrame(snimek);
   }
 
-  // Odezva na dotek se nikde nevolá, ta se jen nasadí. Musí být na
-  // dokumentu dřív, než se objeví první obrazovka, jinak by první
-  // ťuknutí do appky nemělo pod prstem nic.
+  // ============================================================
+  // DORAZ SEZNAMU
+  //
+  // "Seznamy mají setrvačnost a odraz na konci," říká doktrína
+  // v docs/03-design.md. Klíčové snímky na to v pohyb.css jsou od
+  // začátku a odraz() tady taky, jenže ho v celé appce nikdo nevolal:
+  // změřeno v prohlížeči, na dorazu seznamu se třída odrazil
+  // nenasadila ani jednou. Spouští se to proto tady, jednou pro celou
+  // appku, stejně jako odezva na dotek.
+  //
+  // Plocha s obsahem je vždycky ta nejbližší, která má vlastní
+  // rolování, tedy .stage nebo deska vysouvací plochy. Hledá se od
+  // místa doteku nahoru, aby to nezáviselo na jménech obrazovek.
+  //
+  // Dvě spouště, a to schválně:
+  //
+  //   kolečko a rolování na stole   pružný doraz tam nemá kdo udělat,
+  //                                 Lenis ho nedělá a prohlížeč u
+  //                                 vnitřní plochy taky ne
+  //   prst na ploše bez rolování    prázdný stav je hlavní stav, takže
+  //                                 je to nejčastější obrazovka v celé
+  //                                 appce a dneska se pod prstem nehne
+  //                                 vůbec nic
+  //
+  // Když plocha rolovat jde, na dotek se odraz nepouští. Telefon má
+  // vlastní pružný doraz a dva přes sebe by byly atrakce, ne mechanika.
+  //
+  // Gesta, která něco vlastního tahají, jsou z toho venku: vysouvací
+  // plocha se stahuje dolů, medailon se otáčí, páčka se přehazuje.
+  // Odraz pod nimi by byl druhý pohyb na jeden prst.
+  // ============================================================
+
+  var DORAZ_TAH = 26;      // bodů tahu, než je z gesta doraz
+  var DORAZ_KLID = 500;    // než se odraz smí zopakovat
+  var NETAHAT = '.sheet,.medallion,.lever,.knob,.volic,.uchop,[data-paka]';
+
+  var deskaOd = null;
+  var deskaJe = null;
+
+  /** Nejbližší plocha s vlastním rolováním nad místem doteku. Kolečko
+      posílá desítky událostí za vteřinu nad tímtéž prvkem, tak se
+      poslední odpověď drží: bez toho by se spočtený styl každého
+      rodiče četl pořád dokola. Tělo a kořen stránky se nepočítají,
+      appka je má zaražené a odraz patří obsahu, ne celé stránce. */
+  function deska(el) {
+    if (el === deskaOd) return deskaJe;
+    var od = el;
+    var pl = null;
+    while (el && el.nodeType === 1 && el !== document.body && el !== document.documentElement) {
+      var ov = getComputedStyle(el).overflowY;
+      if (ov === 'auto' || ov === 'scroll') { pl = el; break; }
+      el = el.parentElement;
+    }
+    deskaOd = od;
+    deskaJe = pl;
+    return pl;
+  }
+
+  /** Směr -1 je snaha obsahu nahoru, tedy spodní konec. */
+  function naDorazu(pl, smer) {
+    if (smer < 0) return pl.scrollTop + pl.clientHeight >= pl.scrollHeight - 1;
+    return pl.scrollTop <= 0;
+  }
+
+  function cukni(pl, smer) {
+    if (!pl) return;
+    var ted = Date.now();
+    if (ted - (pl.__doraz || 0) < DORAZ_KLID) return;
+    pl.__doraz = ted;
+    odraz(pl, smer);
+  }
+
+  function zKolecka(e) {
+    if (!e.deltaY) return;
+    var pl = deska(e.target);
+    if (!pl) return;
+    var smer = e.deltaY > 0 ? -1 : 1;
+    if (naDorazu(pl, smer)) cukni(pl, smer);
+  }
+
+  var tahPl = null;
+  var tahOd = 0;
+  var tahHotov = false;
+
+  function dorazDolu(e) {
+    tahPl = null;
+    if (e.pointerType !== 'touch') return;
+    var kam = e.target;
+    if (!kam || !kam.closest || kam.closest(NETAHAT)) return;
+    var pl = deska(kam);
+    // Plocha, která má co rolovat, si pružný doraz udělá sama.
+    if (!pl || pl.scrollHeight - pl.clientHeight > 1) return;
+    tahPl = pl;
+    tahOd = e.clientY;
+    tahHotov = false;
+  }
+
+  function dorazTah(e) {
+    if (!tahPl || tahHotov) return;
+    var dy = e.clientY - tahOd;
+    if (Math.abs(dy) < DORAZ_TAH) return;
+    tahHotov = true;
+    cukni(tahPl, dy < 0 ? -1 : 1);
+  }
+
+  function nasadDoraz() {
+    var chytat = { passive: true, capture: true };
+    document.addEventListener('wheel', zKolecka, chytat);
+    document.addEventListener('pointerdown', dorazDolu, chytat);
+    document.addEventListener('pointermove', dorazTah, chytat);
+  }
+
+  // Odezva na dotek a doraz seznamu se nikde nevolají, ty se jen
+  // nasadí. Musí být na dokumentu dřív, než se objeví první obrazovka,
+  // jinak by první ťuknutí do appky nemělo pod prstem nic.
   nasadOdezvu();
+  nasadDoraz();
 
   window.Etalon.pohyb = {
     odometr: odometr,
