@@ -65,7 +65,16 @@ Za druhé, čtení minulého souboru je schválně tolerantní: chybějící neb
 rozbitý cíl je totéž jako prázdno, protože spadnout kvůli doplňku by
 znamenalo zahodit celý sběr.
 
-**2. Úklid Davidových dat.** Vymyšlená data NEJSOU v repozitáři, ten je
+**2. Úklid Davidových dat. HOTOVO.** Mazání karty klienta `bb09b82`,
+migrace 8 `5c8bdbf`, `VERZE` je 8. Změřeno na podstrčené databázi z doby
+před `a1eb281`, přes skutečnou cestu: smazáno 13 záznamů v devíti polích,
+ceník i checklisty nedotčené, záloha v localStorage pod klíčem
+`etalon-osivo-zaloha`, druhý průchod nemění nic.
+
+Podklad, na kterém to stálo, a hlavně obě pasti si nechávám níž, protože
+seznam id v původním znění neseděl a jedna past brala ceník.
+
+Vymyšlená data NEJSOU v repozitáři, ten je
 čistý. Leží v jeho prohlížeči, protože osivo se nasadí jedině do
 prázdného úložiště a migrace záznamy nikdy nemažou.
 
