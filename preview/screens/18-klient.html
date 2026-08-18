@@ -188,6 +188,24 @@
           <button class="pill solid" data-akce="slib">Slíbit</button>
         </div>
 
+        <!-- Smazat kartu. Do dneška to appka neuměla vůbec: jediná mazací
+             akce v celé appce byla na detailu zakázky, takže se karta dala
+             založit a nedala odstranit. Kdo si při zkoušení appky vyrobil
+             pět kartiček, měl je tam napořád.
+
+             Krytka je táž součástka jako na Zakázce, teď z etalonu, ne
+             opsaná. Nevratná akce se nepotvrzuje dialogem, ale odklopením
+             víka, jako u vypínače, který nesmí jít přehodit loktem.
+
+             Stojí to 44 bodů plus krok, a jsou kde vzít: na Detailu klienta
+             zůstávalo v čerstvé appce přes tři sta bodů volné desky. -->
+        <div class="hstack mt3">
+          <div class="krytka">
+            <button class="spinac" data-akce="smazKlienta">Ano, smazat</button>
+            <i class="viko"><span class="lbl">Smazat kartu</span></i>
+          </div>
+        </div>
+
       </div>
 
     </div>

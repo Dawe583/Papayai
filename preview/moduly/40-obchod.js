@@ -761,16 +761,68 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
+  /** Smazat kartu klienta.
+
+      Do dneška to appka neuměla vůbec. Jediná mazací akce v celé appce
+      byla smaz na detailu zakázky, takže se karta dala založit a nedala
+      odstranit, a kdo si při zkoušení vyrobil pět kartiček, měl je tam
+      napořád.
+
+      CO SE MAŽE A CO NE, stejnou zásadou jako u mazání zakázky
+      (preview/moduly/10-cas.js:833): maže se karta, nic víc. Zakázky
+      a nabídky se jen odvazují, protože ta práce se stala a to jednání
+      proběhlo, i když protějšek z přístroje zmizel. Smazat s klientem
+      i jeho zakázky by znamenalo, že jedno ťuknutí bere odpracované
+      hodiny, vystavené faktury a historii obchodu, a to je moc na
+      součástku, která se ovládá jedním spínačem.
+
+      Kolik věcí se odvázalo, se říká nahlas. Odvázaná zakázka je totiž
+      pořád v Jobs, jen bez jména klienta, a kdo to neví, hledá ji
+      zbytečně u karty. Tichý následek je ten, který člověk objeví
+      za měsíc a nepozná, co ho způsobilo. */
+  function smazKlienta() {
+    var k = klientVDetailu();
+    if (!k) return;
+    var id = k.id;
+    var jmeno = k.jmeno;
+    var zakazek = 0;
+    var nabidek = 0;
+    D.zmen(function (d) {
+      d.klienti = d.klienti.filter(function (x) { return x.id !== id; });
+      (d.zakazky || []).forEach(function (z) {
+        if (z && z.klient === id) { z.klient = ''; zakazek++; }
+      });
+      (d.nabidky || []).forEach(function (n) {
+        if (n && n.klient === id) { n.klient = ''; nabidek++; }
+      });
+    });
+    Z.cvak('mechanika');
+    var veta = 'Karta ' + jmeno + ' smazána';
+    if (zakazek) {
+      veta += ', ' + zakazek + ' ' +
+        (zakazek === 1 ? 'zakázka zůstala' :
+         zakazek < 5 ? 'zakázky zůstaly' : 'zakázek zůstalo') + ' bez klienta';
+    }
+    if (nabidek) {
+      veta += (zakazek ? ' a ' : ', ') + nabidek + ' ' +
+        (nabidek === 1 ? 'nabídka' : nabidek < 5 ? 'nabídky' : 'nabídek') + ' taky';
+    }
+    rekni(veta);
+    A().zpet();
+  }
+
   O.klient = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
         var odkaz = e.target.closest('[data-p="mail"]');
         if (odkaz && !odkaz.getAttribute('href')) { e.preventDefault(); dopisKontakt(); return; }
         var b = e.target.closest('[data-akce]');
-        if (b && b.dataset.akce === 'slib') {
+        if (!b) return;
+        if (b.dataset.akce === 'slib') {
           var k = klientVDetailu();
           if (k) zeptejSeNaSlib(k.id, k.jmeno);
         }
+        if (b.dataset.akce === 'smazKlienta') smazKlienta();
       });
     },
 

@@ -580,6 +580,79 @@ body::after {
 }
 
 /* ============================================================
+   KRYTKA NAD SPÍNAČEM. Nevratná akce se nepotvrzuje dialogem, ale
+   odklopením krytky, jako u vypínače, který nesmí jít přehodit loktem.
+
+   Leží v etalonu, ne v jedné obrazovce. Pohyb víka (.krytka .viko
+   v pohyb.css:611), plochý režim (pohyb.css:806 a 879) i výběr toho,
+   co se dá chytit prstem (TAHATKA v app.js:1487), na ni už dávno míří
+   obecně; jen kresba zůstala zamčená pod .s-zakazka, takže ji druhá
+   obrazovka nemohla použít, aniž by si opsala padesát řádků. Sundat
+   ten jeden prefix je celý rozdíl: pravidla jsou doslova ta samá.
+   ============================================================ */
+/* Sklopná krytka nad spínačem. Nevratná akce se nepotvrzuje dialogem,
+   ale odklopením krytky, jako u vypínače, který nesmí jít přehodit loktem.
+   Krytka je plech přiléhající k desce, ne vystouplý předmět: hloubku nese
+   hrana a zapuštěné lůžko pod ní. Pohyb víka je v pohyb.css. */
+.krytka { position: relative; width: 120px; height: 44px; flex: none; }
+.krytka .spinac {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  cursor: pointer;
+  background: linear-gradient(145deg, var(--well-a), var(--well-b));
+  box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi);
+}
+.krytka .viko {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  cursor: pointer;
+  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  box-shadow: inset 0 0 0 1px var(--rule-d), 0 1px 0 var(--rule-l);
+}
+/* Pant nahoře, zvedací okraj dole. Víko se odklápí kolem horní hrany
+   (transform-origin: top center v pohyb.css), takže kresba musí říct
+   dřív, než se na to sáhne, kde se to láme a kde se to chytá.
+   Obojí je rytina do plechu, leží mimo tok a mřížku s nápisem neruší,
+   tedy nula bodů výšky. Vroubkování má funkci: říká prstu, že se tím
+   dá hýbat. Pod 24 body se hloubka nekreslí, proto je to čára a rýhy,
+   ne zkosení. */
+.krytka .viko::before,
+.krytka .viko::after { content: ""; position: absolute; }
+/* Pant vede přes celou šířku, protože se víko láme po celé hraně. */
+.krytka .viko::before {
+  top: 6px;
+  left: 10px;
+  right: 10px;
+  height: 1px;
+  background: var(--rule-d);
+  box-shadow: 0 1px 0 var(--rule-l);
+}
+/* Zvedací okraj je naopak jen kousek uprostřed, tam se sahá palcem.
+   Přes celou šířku by z toho bylo šrafování, ne úchop. */
+.krytka .viko::after {
+  bottom: 7px;
+  left: 50%;
+  width: 46px;
+  margin-left: -23px;
+  height: 4px;
+  background: repeating-linear-gradient(90deg,
+    var(--rule-d) 0 1px, transparent 1px 5px);
+  opacity: 0.5;
+}
+
+/* ============================================================
    STATISTIKY. Čísla vedle sebe, bez krabiček, dělené vzduchem.
    ============================================================ */
 .stats { display: flex; justify-content: space-between; gap: 12px; }
@@ -4159,68 +4232,6 @@ body.plochy::after { display: none; }
      Na střed by se rozdělil nad i pod a tlačítko by se zvedlo doprostřed
      prázdné desky. */
   .s-zakazka .hstack.roste1 { align-items: flex-start; }
-
-  /* Sklopná krytka nad spínačem. Nevratná akce se nepotvrzuje dialogem,
-     ale odklopením krytky, jako u vypínače, který nesmí jít přehodit loktem.
-     Krytka je plech přiléhající k desce, ne vystouplý předmět: hloubku nese
-     hrana a zapuštěné lůžko pod ní. Pohyb víka je v pohyb.css. */
-  .s-zakazka .krytka { position: relative; width: 120px; height: 44px; flex: none; }
-  .s-zakazka .krytka .spinac {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    border: 0;
-    border-radius: 10px;
-    font: inherit;
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ink-2);
-    cursor: pointer;
-    background: linear-gradient(145deg, var(--well-a), var(--well-b));
-    box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi);
-  }
-  .s-zakazka .krytka .viko {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    border-radius: 10px;
-    cursor: pointer;
-    background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
-    box-shadow: inset 0 0 0 1px var(--rule-d), 0 1px 0 var(--rule-l);
-  }
-  /* Pant nahoře, zvedací okraj dole. Víko se odklápí kolem horní hrany
-     (transform-origin: top center v pohyb.css), takže kresba musí říct
-     dřív, než se na to sáhne, kde se to láme a kde se to chytá.
-     Obojí je rytina do plechu, leží mimo tok a mřížku s nápisem neruší,
-     tedy nula bodů výšky. Vroubkování má funkci: říká prstu, že se tím
-     dá hýbat. Pod 24 body se hloubka nekreslí, proto je to čára a rýhy,
-     ne zkosení. */
-  .s-zakazka .krytka .viko::before,
-  .s-zakazka .krytka .viko::after { content: ""; position: absolute; }
-  /* Pant vede přes celou šířku, protože se víko láme po celé hraně. */
-  .s-zakazka .krytka .viko::before {
-    top: 6px;
-    left: 10px;
-    right: 10px;
-    height: 1px;
-    background: var(--rule-d);
-    box-shadow: 0 1px 0 var(--rule-l);
-  }
-  /* Zvedací okraj je naopak jen kousek uprostřed, tam se sahá palcem.
-     Přes celou šířku by z toho bylo šrafování, ne úchop. */
-  .s-zakazka .krytka .viko::after {
-    bottom: 7px;
-    left: 50%;
-    width: 46px;
-    margin-left: -23px;
-    height: 4px;
-    background: repeating-linear-gradient(90deg,
-      var(--rule-d) 0 1px, transparent 1px 5px);
-    opacity: 0.5;
-  }
 </style>
 <div class="phone">
   <div class="screen s-zakazka" data-slot="zakazky">
@@ -7702,6 +7713,24 @@ body.plochy::after { display: none; }
             <span class="adresa" data-p="adresa">pavel@galochrom.cz</span>
           </a>
           <button class="pill solid" data-akce="slib">Slíbit</button>
+        </div>
+
+        <!-- Smazat kartu. Do dneška to appka neuměla vůbec: jediná mazací
+             akce v celé appce byla na detailu zakázky, takže se karta dala
+             založit a nedala odstranit. Kdo si při zkoušení appky vyrobil
+             pět kartiček, měl je tam napořád.
+
+             Krytka je táž součástka jako na Zakázce, teď z etalonu, ne
+             opsaná. Nevratná akce se nepotvrzuje dialogem, ale odklopením
+             víka, jako u vypínače, který nesmí jít přehodit loktem.
+
+             Stojí to 44 bodů plus krok, a jsou kde vzít: na Detailu klienta
+             zůstávalo v čerstvé appce přes tři sta bodů volné desky. -->
+        <div class="hstack mt3">
+          <div class="krytka">
+            <button class="spinac" data-akce="smazKlienta">Ano, smazat</button>
+            <i class="viko"><span class="lbl">Smazat kartu</span></i>
+          </div>
         </div>
 
       </div>

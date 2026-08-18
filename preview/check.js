@@ -69,6 +69,25 @@ const VYJIMKY = {
   'Připojení k GitHubu': 'souhlas, pole na token a seznam lidí na jedné '
     + 'desce; návod k tokenu už je za rozbalením a věta o tom, co se '
     + 'odesílá, se schovat nesmí',
+  // Detail klienta roste se seznamem zakázek, tedy je to rolující se
+  // obrazovka z podstaty a byla jí dřív, než na ni přibyla krytka
+  // Smazat kartu. Změřeno v appce, ne v rámečku, na kartě s jednou,
+  // čtyřmi a osmi zakázkami (přetečení v bodech, bez krytky a s ní):
+  //
+  //   iPhone Air 402 na 874     0 / 0 / 0        0 / 0 / 43
+  //   iPhone 14  390 na 844     0 / 0 / 3        0 / 0 / 73
+  //   iPhone SE  375 na 667     0 / 87 / 180    19 / 157 / 250
+  //
+  // Na SE tedy karta se čtyřmi zakázkami přetékala o 87 bodů už předtím.
+  // V galerii to nebylo vidět jen proto, že ukázka nese jednu zakázku.
+  //
+  // Co se nedá ubrat: čísla (kolik u mě utratil), další krok, seznam
+  // zakázek a kontakt odpovídají každý na jinou otázku, a mazání karty
+  // je jediná cesta, jak kartu z přístroje dostat. Do řádky u paty se
+  // krytka nevejde na šířku: rámeček galerie dává řádce 192 bodů a
+  // Napsat s adresou (109) plus Slíbit (72) z toho nechá jedenáct.
+  'Detail klienta': 'roste se seznamem zakázek, na iPhonu SE přetékal '
+    + 'o 87 bodů při čtyřech zakázkách už před krytkou Smazat kartu',
   'Timesheet': 'přehled, ruční zápis hodin a výpis dnů na jedné ploše',
   'První spuštění': 'čtyři gesta a tři čísla, bez nich se přístroj neuvede do provozu',
   // Jediná výjimka, která platí JEN pro tenhle rámeček a ne pro appku.
