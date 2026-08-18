@@ -2497,6 +2497,51 @@ window.Etalon = window.Etalon || {};
   }, 1000);
 
   // ============================================================
+  // PŘIHLÁŠENÍ
+  //
+  // Obrazovka i síťová vrstva jsou hotové (preview/ucet.js,
+  // preview/moduly/74-ucet.js), ale přihlášení ZATÍM NENÍ POVINNÁ BRÁNA.
+  // Je to rozhodnutí, ne nedodělek, a stojí na dvou důvodech:
+  //
+  //   1. Přihlášení dnes nic neodemyká. Synchronizace dat je položka 8
+  //      backlogu a neexistuje, takže appka ukazuje po přihlášení
+  //      přesně totéž co před ním. Zamknout přístroj kvůli tomu by
+  //      znamenalo vzít člověku vlastní data výměnou za nic.
+  //   2. Appka je offline first a je to její vlastnost, ne shoda
+  //      okolností. Kdo si ji nainstaluje v tunelu, musí do ní.
+  //
+  // Až data v databázi doopravdy poběží, přepne se BRANA na true a nic
+  // víc: první pohled se pak ptá trezoru, odhlášení vede zpátky na
+  // bránu a šipka zpátky se v ní skryje, protože historie je prázdná.
+  // Všechna tři místa jsou níž a žádné jiné o bráně neví.
+  // ============================================================
+
+  var BRANA = false;
+
+  function U() { return window.Etalon.ucet || null; }
+
+  /** Kam se appka podívá po startu. Bez brány je to jako dřív. */
+  function prvniPohled(prvni, zHashe) {
+    if (BRANA && U() && !U().mam()) return 'prihlaseni';
+    if (prvni) return 'uvod';
+    return pohledy[zHashe] ? zHashe : 'panel';
+  }
+
+  /** Tiché prodloužení relace. Nikdy se neodmítne a nikdy nic nehlásí:
+      přístupový token vyprší za hodinu a člověk o tom nemá vědět.
+      Vyhodit ho ven smí jedině výslovné odmítnutí serveru, ne mrtvá
+      síť. Ten rozdíl drží ucet.js, viz jeho hlavička. */
+  function obnovRelaci() {
+    var u = U();
+    if (!u || !u.mam()) return;
+    u.obnov().then(function (v) {
+      if (v === 'ticho') return;
+      prekresli();
+      if (v === 'konec' && BRANA) jdi('prihlaseni');
+    });
+  }
+
+  // ============================================================
   // START
   // Než doběhne úložiště, přístroj hledá signál. Je to jediný
   // ukazatel načítání v celé appce a je to schválně ten samý,
@@ -2514,7 +2559,7 @@ window.Etalon = window.Etalon || {};
     if (zamek && D.db.nastaveni.zamek && !prvni) zamek.classList.add('on');
 
     var zacatek = (location.hash || '').replace('#', '').split(':');
-    jdi(prvni ? 'uvod' : (pohledy[zacatek[0]] ? zacatek[0] : 'panel'), zacatek[1]);
+    jdi(prvniPohled(prvni, zacatek[0]), zacatek[1]);
 
     // Zamčená appka se odemyká medailonem, takže do ní klávesnice
     // nesmí. Nasazuje se to až po jdi(), protože ta obrazovku kreslí
@@ -2551,6 +2596,9 @@ window.Etalon = window.Etalon || {};
     var prvni = !D.db.nastaveni.uvidel;
     if (prvni && aktualni !== 'uvod') jdi('uvod');
     else prekresli();
+    // Až po úložišti, ne dřív: dotaz na síť při startu by soutěžil
+    // s vykreslením první obrazovky o tutéž chvíli.
+    obnovRelaci();
   });
 
   window.addEventListener('popstate', function () {
@@ -2576,6 +2624,17 @@ window.Etalon = window.Etalon || {};
     nastavRezimy: nastavRezimy,
     prekresli: prekresli,
     odemkni: odemkni,
+    // Volá je preview/moduly/74-ucet.js. Bez brány jen překreslí, aby
+    // Nastavení hned ukázalo nový stav; s bránou navíc pustí dovnitř
+    // a při odhlášení vrátí na bránu.
+    poPrihlaseni: function () {
+      prekresli();
+      if (BRANA) jdi('panel');
+    },
+    poOdhlaseni: function () {
+      prekresli();
+      if (BRANA) jdi('prihlaseni');
+    },
     get arg() { return arg; },
     get aktualni() { return aktualni; },
     pocetObrazovek: function () { return Object.keys(pohledy).length; }

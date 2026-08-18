@@ -1048,6 +1048,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'ghPod', g && g.pripojen(D.ja())
       ? (g.ucet(D.ja()) || 'připojeno')
       : 'nepřipojeno');
+
+    // Přihlášení k databázi. Sestavení bez ucet.js je legitimní, stejně
+    // jako sestavení bez gh.js, a řekne se to slovem místo pádu.
+    var u = window.Etalon.ucet || null;
+    pis(el, 'ucetPod', !u ? 'neumí tohle sestavení'
+      : u.mam() ? (u.kdo().mail || 'přihlášeno')
+      : 'nepřihlášeno');
   }
 
   O.nastaveni = {

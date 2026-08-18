@@ -64,7 +64,7 @@ const POHLEDY = [
   'scenarios', 'vykaz', 'kasa', 'kasa-rok', 'faktura', 'zapis', 'hromadka',
   'hledani', 'klienti', 'klient', 'nabidky', 'sliby', 'terminy', 'revize',
   'radar', 'outreach', 'board', 'report', 'ukony', 'github', 'pripojeni',
-  'data', 'nastaveni', 'rejstrik'
+  'prihlaseni', 'data', 'nastaveni', 'rejstrik'
 ];
 
 // Klíč úložiště a číslo verze se čtou ze zdroje data.js, neopisují se.

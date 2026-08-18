@@ -10975,6 +10975,244 @@ VYSTAVENÉ FAKTURY
 </div></div>
 <p class="slot-cap">Připojení k GitHubu</p>
 </div>
+<div class="phone-slot">
+<div class="ram"><!-- Přihlášení k Supabase, položka 7 z docs/16-backlog.md. Síť a trezor
+     obsluhuje preview/ucet.js, obsah sem píše preview/moduly/74-ucet.js.
+
+     E-mail a heslo, ne magic link a ne OAuth. Proti obojímu mluví totéž:
+     appka je nainstalovaná PWA a přesměrování z ní skončí v systémovém
+     prohlížeči, tedy mimo appku, ve které člověk před chvílí stál. Je to
+     rozhodnutí z backlogu, ne návrh téhle obrazovky.
+
+     Veřejná registrace je na serveru vypnutá, takže se tady nikde
+     nenabízí založení účtu. Dveře, které nejdou otevřít, jsou horší než
+     žádné dveře: účty se zakládají mimo appku a věta pod nadpisem to
+     říká rovnou, aby to člověk nehledal.
+
+     Heslo se do fragmentu nedostane nikdy, ani jako value. Pole je
+     prázdné ve zdroji, v galerii i v appce a modul ho po každém pokusu
+     maže. Ani výplň (placeholder) tu žádné pole nemá, a to z obou stran:
+     value se odklízí jen pro appku, v commitnutém nahled/index.html by
+     zůstala ležet, a šedá výplň v drážce propadá kontrastem, protože se
+     měří jako obsah. Popisek proto nese rytý .lbl nad polem.
+
+     Anatomie shora dolů, nikdo nepřihlášen: hlava se stavem vpravo,
+     nadpis, věta o tom, co se tady dělá, pole na e-mail a pole na heslo
+     s jediným vystouplým tlačítkem Přihlásit, pod ním místo na průběh
+     a na odmítnutý pokus a věta o tom, co v přístroji zůstane.
+     Přihlášen: hlava se šipkou zpátky, e-mail jako nadpis, den
+     přihlášení, rytý řádek Odhlásit a věta o tom, co se smaže.
+
+     Lišta tu není, stejně jako na Úvodu. Lišta je pozvánka odejít a brána
+     není místo, ze kterého se odchází bokem. -->
+<style>
+  .s-prihlaseni [hidden] { display: none !important; }
+
+  /* Písmo v tlačítku se nedědí, prohlížeč mu dosadí svoje. Táž záplata
+     jako v 33-pripojeni.html a ze stejného důvodu: popisek u šipky
+     zpátky by jinak celou dobu stál systémovým bezpatkovým písmem. */
+  .s-prihlaseni .back { font-family: inherit; }
+
+  /* Hlava drží stav vpravo v obou polohách. Šipka zpátky je vidět jedině
+     v přihlášené poloze, takže se se space-between stavem přeskočil při
+     každém přihlášení z levého okraje na pravý. Takhle stav stojí vpravo
+     vždycky a šipka si pod sebe bere zbytek řádku sama. */
+  .s-prihlaseni .head-line { justify-content: flex-end; }
+  .s-prihlaseni .head-line .back { margin-right: auto; }
+
+  /* Pole je drážka, ne krabice. Materiál drží etalon, tady se z něj jen
+     sundá výbava, kterou prohlížeč přidává inputům, a obsah se obarví
+     inkoustem, protože je to obsah. Vlastní třída pole se schválně
+     nevyrábí: .token z 33-pripojeni v seznamech, podle kterých se měří
+     podklad a plochý režim, není, takže se nikde nezměří a v plochém
+     režimu zmizí. Drážka projde obojím. */
+  .s-prihlaseni .groove {
+    width: 100%;
+    display: block;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    border: 0;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .s-prihlaseni .groove:focus { outline: none; }
+
+  /* Rytý mikropopisek pod poli a pod řádkem odhlášení. Stejné rozměry
+     jako na ostatních obrazovkách, definuje si ho každá zvlášť. */
+  .s-prihlaseni .pod {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+
+  /* Osamělý řádek seznamu. Seznam dělí řádky vlasovou linkou mezi nimi,
+     takže jediný řádek nemá linku žádnou a leží na desce nazdařbůh.
+     Odhlášení je ovládání a ovládání má mít v černobílé rytině hranu,
+     po které se pozná, kde začíná. Týž vzor jako v 33-pripojeni. */
+  .s-prihlaseni .list.samota > :first-child {
+    border-top: 1px solid var(--rule-d);
+    box-shadow: inset 0 1px 0 var(--rule-l);
+  }
+  /* Cíl doteku je 44 bodů, tedy číslo z Přístupnosti (bod 9
+     v 03-design.md a totéž v Apple HIG). Sazba řádku dělá 43, chybí
+     bod, a ten se doplní minimální výškou, ne odsazením: odsazením by
+     se řádek roztáhl na 54 a deset bodů navíc nenese nic.
+
+     Odsazení je psané nahoru a dolů zvlášť, ne zkratkou "11px 0".
+     Zkratka totiž dosadí i vodorovné odsazení, a to řádku, po kterém
+     se ťuká, dopisuje appka: v app.css si takový řádek bere deset bodů
+     na každou stranu do okraje desky, aby se dal trefit až u hrany
+     displeje, a vyrovnává si je odsazením. Zkratka srovná odsazení na
+     nulu, záporný okraj zůstane, a řádek pak přeteče o deset bodů ven
+     z desky. Změřeno na 402 na 874: vodorovné přetečení 10 bodů. */
+  .s-prihlaseni .list > .item,
+  .s-prihlaseni .list > .row {
+    box-sizing: border-box;
+    align-items: center;
+    min-height: 44px;
+    padding-top: 11px;
+    padding-bottom: 11px;
+  }
+
+  /* Průběh přihlášení. Není to ukazatel procent, je to věta: dotaz na
+     server trvá pokaždé jinak dlouho a falešné procento by lhalo
+     přesněji než věta. */
+  .s-prihlaseni .prubeh {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 20px;
+  }
+  /* Značka, která dýchá, dokud se čeká na odpověď. Nic neproblikává
+     (doktrína pohybu, bod 3): dýchání je pomalé natolik, aby bylo
+     poznat, že přístroj žije, a málo na to, aby to tahalo oko.
+     Keyframes dychani jsou v pohyb.css a jsou globální. */
+  .s-prihlaseni .prubeh i {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ink-2);
+    animation: dychani 1.5s ease-in-out infinite;
+  }
+
+  /* Vzduch, který si vezme, co na desce zbylo. Nemá vlastní výšku, takže
+     na krátké desce nezabere nic. Obě polohy jsou krátké a prázdno je
+     tady hlavní stav, tak ať zbytek desky patří někomu, kdo ho drží
+     schválně. */
+  .s-prihlaseni .vzduch { flex: 1 1 0; min-height: 0; }
+</style>
+
+<div class="phone">
+  <div class="screen s-prihlaseni">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <!-- Šipka zpátky je skrytá ve znamení a modul ji odkrývá. Dokud
+           přihlášení není povinná brána (viz BRANA v app.js), chodí se
+           sem z Nastavení a šipka je jediná cesta ven: obrazovka nemá
+           lištu, takže bez ní by to byla past. Až brána povinná bude,
+           bude při startu historie prázdná a šipka se skryje.
+           Stav vpravo sem píše 74-ucet.js. -->
+      <div class="head-line mt3">
+        <button class="back" data-back data-p="prihZpet" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+          <span class="lbl">Zpátky</span>
+        </button>
+        <span class="lbl" data-p="prihStav">Nepřihlášeno</span>
+      </div>
+
+      <!-- ============================================================
+           NIKDO NENÍ PŘIHLÁŠEN
+           Hlavní stav obrazovky, ne chyba. Nic červeného, žádný
+           vykřičník. Červený je až odmítnutý pokus.
+           ============================================================ -->
+      <div data-p="prihNikdo">
+
+        <div class="title mt2">Přihlášení</div>
+        <div class="txt dim mt2" data-p="prihVeta">Přihlas se e-mailem a heslem.
+          Účty se zakládají mimo appku, tady se jen přihlašuje.</div>
+
+        <!-- Popisek nese rytý .lbl nad polem, ne výplň v poli. Výplň by
+             se měřila jako obsah drážky a v systémové šedé propadne
+             kontrastem, prázdné pole bez výplně se neměří vůbec.
+             Typy a autocomplete jsou tu kvůli iOS: username a
+             current-password jsou dvojice, na kterou nabídne klíčenku. -->
+        <label class="lbl mt3" for="prih-mail">E-mail</label>
+        <input class="groove mt1" id="prih-mail" type="email" inputmode="email" enterkeyhint="next"
+               autocomplete="username" autocapitalize="off" spellcheck="false"
+               data-pole="prihMail" aria-label="E-mail">
+
+        <label class="lbl mt2" for="prih-heslo">Heslo</label>
+        <input class="groove mt1" id="prih-heslo" type="password" enterkeyhint="go"
+               autocomplete="current-password" autocapitalize="off" spellcheck="false"
+               data-pole="prihHeslo" aria-label="Heslo">
+
+        <div class="center mt3">
+          <button class="pill solid" data-akce="prihlas">Přihlásit</button>
+        </div>
+
+        <div class="prubeh mt2 center" data-p="prihPrubeh" hidden>
+          <i></i><span class="txt dim">Ověřuji u serveru</span>
+        </div>
+
+        <!-- Hlášení odmítnutého pokusu. Prázdné a skryté i ve statickém
+             opisu, a je to podmínka, ne úklid: modul do něj píše
+             pomocníkem, který se sestavení jako psaní slotu nejeví,
+             takže cokoli by tu stálo, projde do appky a zůstane tam
+             ležet jako chyba, která se nikdy nestala. -->
+        <div class="pod mt1 center" data-p="prihChyba" role="alert" hidden></div>
+
+        <div class="pod mt3">Heslo zůstává v tomhle přístroji jen do odeslání
+          a nikam se neukládá. Uloží se pouze přihlášení, tedy token, který
+          jde zrušit odhlášením.</div>
+
+      </div>
+
+      <!-- ============================================================
+           PŘIHLÁŠEN
+           Žádné pole, žádné heslo, žádný token na displeji. Co je
+           v trezoru, se z obrazovky číst nedá.
+           ============================================================ -->
+      <div data-p="prihUcet" hidden>
+
+        <!-- Účet je adresa, ne číslo, takže titulek a ne hero: hero má
+             62 bodů a delší adresa by z něj vytekla ven. -->
+        <div class="title mt2" data-p="prihKdo">jmeno@example.com</div>
+        <div class="pod mt1" data-p="prihOd">Přihlášeno 18. srpna.</div>
+
+        <!-- Odhlášení je řádek, ne tlačítko. Vystouplý předmět smí být na
+             desce jeden (03-design.md) a je jím Přihlásit, tedy věc,
+             kvůli které se sem chodí. -->
+        <div class="list tight samota mt4">
+          <div class="row" data-akce="odhlas" role="button" tabindex="0">
+            <span class="k">Odhlásit a smazat přihlášení</span>
+            <span class="v muted">nevratné</span>
+          </div>
+        </div>
+        <!-- Jinak než u GitHubu, kde token po odhlášení dál platí a musí
+             se zrušit zvlášť. Supabase odhlášení přijme a obnovovací
+             token zneplatní, takže se slibuje obojí. -->
+        <div class="pod mt1">Smaže přihlášení z tohohle přístroje a ukončí ho
+          i na serveru. Zápisky, zakázky a peníze v přístroji zůstanou.</div>
+
+      </div>
+
+      <i class="vzduch"></i>
+
+    </div>
+
+  </div>
+</div></div>
+<p class="slot-cap">Přihlášení</p>
+</div>
 </div>
 </section>
 
@@ -11842,6 +12080,14 @@ VYSTAVENÉ FAKTURY
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5"/></svg>
           <span class="lbl">Připojení</span>
           <span class="stav" data-p="ghPod">nepřipojeno</span>
+        </button>
+        <!-- Přihlášení k databázi. Patří sem ke Připojení ze stejného
+             důvodu: je to druhé místo, po kterém z appky něco odejde
+             ven. Stav píše 50-system.js z trezoru v ucet.js. -->
+        <button class="cesta" data-go="prihlaseni">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>
+          <span class="lbl">Přihlášení</span>
+          <span class="stav" data-p="ucetPod">nepřihlášeno</span>
         </button>
         <button class="cesta" data-go="rejstrik">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h7v7h-7z"/><path d="M13.5 3.5h7v7h-7z"/><path d="M3.5 13.5h7v7h-7z"/><path d="M13.5 13.5h7v7h-7z"/></svg>

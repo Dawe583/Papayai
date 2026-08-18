@@ -137,9 +137,11 @@
 
     <div class="stage">
 
-      <!-- Šipka zpátky je vidět jedině v přihlášené poloze. V bráně je
-           historie prázdná, takže by to bylo mrtvé tlačítko: nabídnout
-           odchod odtud, odkud se odejít nedá, je horší než ho nenabízet.
+      <!-- Šipka zpátky je skrytá ve znamení a modul ji odkrývá. Dokud
+           přihlášení není povinná brána (viz BRANA v app.js), chodí se
+           sem z Nastavení a šipka je jediná cesta ven: obrazovka nemá
+           lištu, takže bez ní by to byla past. Až brána povinná bude,
+           bude při startu historie prázdná a šipka se skryje.
            Stav vpravo sem píše 74-ucet.js. -->
       <div class="head-line mt3">
         <button class="back" data-back data-p="prihZpet" hidden>

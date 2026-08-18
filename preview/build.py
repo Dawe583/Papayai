@@ -93,6 +93,7 @@ OBRAZOVKY = [
     ("31-ukony", "ukony", "Actions"),
     ("32-github", "github", "GitHub"),
     ("33-pripojeni", "pripojeni", "Připojení k GitHubu"),
+    ("34-prihlaseni", "prihlaseni", "Přihlášení"),
     ("22-data", "data", "Data a záloha"),
     ("13-nastaveni", "nastaveni", "Settings"),
 ]
@@ -121,7 +122,8 @@ SEKCE = [
     ("Tým", "Rozdělovník, kdo co dělá, report za období a úkony na jedno "
             "ťuknutí. Tabulka i report se skládají z práce, která už "
             "v přístroji leží, nová data pro ně nevznikají.",
-     ["29-board", "30-report", "31-ukony", "32-github", "33-pripojeni"]),
+     ["29-board", "30-report", "31-ukony", "32-github", "33-pripojeni",
+      "34-prihlaseni"]),
     ("Rám", "První spuštění, záloha dat a nastavení. Tohle není modul, "
             "je to rám kolem všeho ostatního.",
      ["21-uvod", "22-data", "13-nastaveni"]),
@@ -499,7 +501,12 @@ def sestav_appku(css: str) -> str:
     moduly = sorted((PREVIEW / "moduly").glob("*.js")) if (PREVIEW / "moduly").exists() else []
     skripty = "\n".join(
         [lenis] +
-        [cti(j) for j in ("data.js", "gh.js", "zvuk.js", "pohyb.js", "qr.js", "sablony.js")] +
+        # ucet.js je nářadí vedle gh.js: síť a trezor, žádná kresba.
+        # Musí stát před moduly, protože 74-ucet.js se na window.Etalon.ucet
+        # ptá při prvním vykreslení, a před app.js, protože brána v něm
+        # se ptá hned po startu, jestli je relace.
+        [cti(j) for j in ("data.js", "gh.js", "ucet.js", "zvuk.js", "pohyb.js",
+                          "qr.js", "sablony.js")] +
         [m.read_text(encoding="utf-8") for m in moduly] +
         [cti("app.js")]
     )

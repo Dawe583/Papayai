@@ -7201,6 +7201,103 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     border-radius: 50%;
     background: var(--ink);
   }
+.s-prihlaseni [hidden] { display: none !important; }
+
+  /* Písmo v tlačítku se nedědí, prohlížeč mu dosadí svoje. Táž záplata
+     jako v 33-pripojeni.html a ze stejného důvodu: popisek u šipky
+     zpátky by jinak celou dobu stál systémovým bezpatkovým písmem. */
+  .s-prihlaseni .back { font-family: inherit; }
+
+  /* Hlava drží stav vpravo v obou polohách. Šipka zpátky je vidět jedině
+     v přihlášené poloze, takže se se space-between stavem přeskočil při
+     každém přihlášení z levého okraje na pravý. Takhle stav stojí vpravo
+     vždycky a šipka si pod sebe bere zbytek řádku sama. */
+  .s-prihlaseni .head-line { justify-content: flex-end; }
+  .s-prihlaseni .head-line .back { margin-right: auto; }
+
+  /* Pole je drážka, ne krabice. Materiál drží etalon, tady se z něj jen
+     sundá výbava, kterou prohlížeč přidává inputům, a obsah se obarví
+     inkoustem, protože je to obsah. Vlastní třída pole se schválně
+     nevyrábí: .token z 33-pripojeni v seznamech, podle kterých se měří
+     podklad a plochý režim, není, takže se nikde nezměří a v plochém
+     režimu zmizí. Drážka projde obojím. */
+  .s-prihlaseni .groove {
+    width: 100%;
+    display: block;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    border: 0;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .s-prihlaseni .groove:focus { outline: none; }
+
+  /* Rytý mikropopisek pod poli a pod řádkem odhlášení. Stejné rozměry
+     jako na ostatních obrazovkách, definuje si ho každá zvlášť. */
+  .s-prihlaseni .pod {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+
+  /* Osamělý řádek seznamu. Seznam dělí řádky vlasovou linkou mezi nimi,
+     takže jediný řádek nemá linku žádnou a leží na desce nazdařbůh.
+     Odhlášení je ovládání a ovládání má mít v černobílé rytině hranu,
+     po které se pozná, kde začíná. Týž vzor jako v 33-pripojeni. */
+  .s-prihlaseni .list.samota > :first-child {
+    border-top: 1px solid var(--rule-d);
+    box-shadow: inset 0 1px 0 var(--rule-l);
+  }
+  /* Cíl doteku je 44 bodů, tedy číslo z Přístupnosti (bod 9
+     v 03-design.md a totéž v Apple HIG). Sazba řádku dělá 43, chybí
+     bod, a ten se doplní minimální výškou, ne odsazením: odsazením by
+     se řádek roztáhl na 54 a deset bodů navíc nenese nic.
+
+     Odsazení je psané nahoru a dolů zvlášť, ne zkratkou "11px 0".
+     Zkratka totiž dosadí i vodorovné odsazení, a to řádku, po kterém
+     se ťuká, dopisuje appka: v app.css si takový řádek bere deset bodů
+     na každou stranu do okraje desky, aby se dal trefit až u hrany
+     displeje, a vyrovnává si je odsazením. Zkratka srovná odsazení na
+     nulu, záporný okraj zůstane, a řádek pak přeteče o deset bodů ven
+     z desky. Změřeno na 402 na 874: vodorovné přetečení 10 bodů. */
+  .s-prihlaseni .list > .item,
+  .s-prihlaseni .list > .row {
+    box-sizing: border-box;
+    align-items: center;
+    min-height: 44px;
+    padding-top: 11px;
+    padding-bottom: 11px;
+  }
+
+  /* Průběh přihlášení. Není to ukazatel procent, je to věta: dotaz na
+     server trvá pokaždé jinak dlouho a falešné procento by lhalo
+     přesněji než věta. */
+  .s-prihlaseni .prubeh {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 20px;
+  }
+  /* Značka, která dýchá, dokud se čeká na odpověď. Nic neproblikává
+     (doktrína pohybu, bod 3): dýchání je pomalé natolik, aby bylo
+     poznat, že přístroj žije, a málo na to, aby to tahalo oko.
+     Keyframes dychani jsou v pohyb.css a jsou globální. */
+  .s-prihlaseni .prubeh i {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ink-2);
+    animation: dychani 1.5s ease-in-out infinite;
+  }
+
+  /* Vzduch, který si vezme, co na desce zbylo. Nemá vlastní výšku, takže
+     na krátké desce nezabere nic. Obě polohy jsou krátké a prázdno je
+     tady hlavní stav, tak ať zbytek desky patří někomu, kdo ho drží
+     schválně. */
+  .s-prihlaseni .vzduch { flex: 1 1 0; min-height: 0; }
 /* Řádek seznamu má vlastní display, a ten by přebil systémové skrytí.
      Bez tohohle by se řádek Fakturoidu ukazoval i bez modulu Peníze. */
   .s-data [hidden] { display: none !important; }
@@ -10052,6 +10149,106 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   </div>
 </div>
 
+<div class="view" data-view="prihlaseni" data-nazev="Přihlášení">
+<div class="screen s-prihlaseni">
+    <div class="stage">
+
+      <!-- Šipka zpátky je skrytá ve znamení a modul ji odkrývá. Dokud
+           přihlášení není povinná brána (viz BRANA v app.js), chodí se
+           sem z Nastavení a šipka je jediná cesta ven: obrazovka nemá
+           lištu, takže bez ní by to byla past. Až brána povinná bude,
+           bude při startu historie prázdná a šipka se skryje.
+           Stav vpravo sem píše 74-ucet.js. -->
+      <div class="head-line mt3">
+        <button class="back" data-back data-p="prihZpet" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+          <span class="lbl">Zpátky</span>
+        </button>
+        <span class="lbl" data-p="prihStav"></span>
+      </div>
+
+      <!-- ============================================================
+           NIKDO NENÍ PŘIHLÁŠEN
+           Hlavní stav obrazovky, ne chyba. Nic červeného, žádný
+           vykřičník. Červený je až odmítnutý pokus.
+           ============================================================ -->
+      <div data-p="prihNikdo">
+
+        <div class="title mt2">Přihlášení</div>
+        <div class="txt dim mt2" data-p="prihVeta"></div>
+
+        <!-- Popisek nese rytý .lbl nad polem, ne výplň v poli. Výplň by
+             se měřila jako obsah drážky a v systémové šedé propadne
+             kontrastem, prázdné pole bez výplně se neměří vůbec.
+             Typy a autocomplete jsou tu kvůli iOS: username a
+             current-password jsou dvojice, na kterou nabídne klíčenku. -->
+        <label class="lbl mt3" for="prih-mail">E-mail</label>
+        <input class="groove mt1" id="prih-mail" type="email" inputmode="email" enterkeyhint="next"
+               autocomplete="username" autocapitalize="off" spellcheck="false"
+               data-pole="prihMail" aria-label="E-mail">
+
+        <label class="lbl mt2" for="prih-heslo">Heslo</label>
+        <input class="groove mt1" id="prih-heslo" type="password" enterkeyhint="go"
+               autocomplete="current-password" autocapitalize="off" spellcheck="false"
+               data-pole="prihHeslo" aria-label="Heslo">
+
+        <div class="center mt3">
+          <button class="pill solid" data-akce="prihlas">Přihlásit</button>
+        </div>
+
+        <div class="prubeh mt2 center" data-p="prihPrubeh" hidden>
+          <i></i><span class="txt dim">Ověřuji u serveru</span>
+        </div>
+
+        <!-- Hlášení odmítnutého pokusu. Prázdné a skryté i ve statickém
+             opisu, a je to podmínka, ne úklid: modul do něj píše
+             pomocníkem, který se sestavení jako psaní slotu nejeví,
+             takže cokoli by tu stálo, projde do appky a zůstane tam
+             ležet jako chyba, která se nikdy nestala. -->
+        <div class="pod mt1 center" data-p="prihChyba" role="alert" hidden></div>
+
+        <div class="pod mt3">Heslo zůstává v tomhle přístroji jen do odeslání
+          a nikam se neukládá. Uloží se pouze přihlášení, tedy token, který
+          jde zrušit odhlášením.</div>
+
+      </div>
+
+      <!-- ============================================================
+           PŘIHLÁŠEN
+           Žádné pole, žádné heslo, žádný token na displeji. Co je
+           v trezoru, se z obrazovky číst nedá.
+           ============================================================ -->
+      <div data-p="prihUcet" hidden>
+
+        <!-- Účet je adresa, ne číslo, takže titulek a ne hero: hero má
+             62 bodů a delší adresa by z něj vytekla ven. -->
+        <div class="title mt2" data-p="prihKdo"></div>
+        <div class="pod mt1" data-p="prihOd"></div>
+
+        <!-- Odhlášení je řádek, ne tlačítko. Vystouplý předmět smí být na
+             desce jeden (03-design.md) a je jím Přihlásit, tedy věc,
+             kvůli které se sem chodí. -->
+        <div class="list tight samota mt4">
+          <div class="row" data-akce="odhlas" role="button" tabindex="0">
+            <span class="k">Odhlásit a smazat přihlášení</span>
+            <span class="v muted">nevratné</span>
+          </div>
+        </div>
+        <!-- Jinak než u GitHubu, kde token po odhlášení dál platí a musí
+             se zrušit zvlášť. Supabase odhlášení přijme a obnovovací
+             token zneplatní, takže se slibuje obojí. -->
+        <div class="pod mt1">Smaže přihlášení z tohohle přístroje a ukončí ho
+          i na serveru. Zápisky, zakázky a peníze v přístroji zůstanou.</div>
+
+      </div>
+
+      <i class="vzduch"></i>
+
+    </div>
+
+  </div>
+</div>
+
 <div class="view" data-view="data" data-nazev="Data a záloha">
 <div class="screen s-data">
     <div class="stage">
@@ -10374,6 +10571,14 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
           <span class="lbl">Připojení</span>
           <span class="stav" data-p="ghPod"></span>
         </button>
+        <!-- Přihlášení k databázi. Patří sem ke Připojení ze stejného
+             důvodu: je to druhé místo, po kterém z appky něco odejde
+             ven. Stav píše 50-system.js z trezoru v ucet.js. -->
+        <button class="cesta" data-go="prihlaseni">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>
+          <span class="lbl">Přihlášení</span>
+          <span class="stav" data-p="ucetPod"></span>
+        </button>
         <button class="cesta" data-go="rejstrik">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h7v7h-7z"/><path d="M13.5 3.5h7v7h-7z"/><path d="M3.5 13.5h7v7h-7z"/><path d="M13.5 13.5h7v7h-7z"/></svg>
           <span class="lbl">Rejstřík</span>
@@ -10435,8 +10640,9 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         <div class="row" data-go="ukony"><span class="k"><i class="cislo">27</i>Actions</span></div>
         <div class="row" data-go="github"><span class="k"><i class="cislo">28</i>GitHub</span></div>
         <div class="row" data-go="pripojeni"><span class="k"><i class="cislo">29</i>Připojení k GitHubu</span></div>
-        <div class="row" data-go="data"><span class="k"><i class="cislo">30</i>Data a záloha</span></div>
-        <div class="row" data-go="nastaveni"><span class="k"><i class="cislo">31</i>Settings</span></div>
+        <div class="row" data-go="prihlaseni"><span class="k"><i class="cislo">30</i>Přihlášení</span></div>
+        <div class="row" data-go="data"><span class="k"><i class="cislo">31</i>Data a záloha</span></div>
+        <div class="row" data-go="nastaveni"><span class="k"><i class="cislo">32</i>Settings</span></div>
       </div>
     </div>
     <span class="lbl mt5">Rozcestník náhledu, ne obrazovka appky.
@@ -14823,6 +15029,397 @@ window.Etalon = window.Etalon || {};
     text: text, repoText: repoText, cislo: cislo, den: den, okno: okno
   };
 })();
+
+/* ============================================================
+   Etalon, přihlášení k Supabase: trezor na relaci a tenký klient
+   nad Auth API. Sourozenec preview/gh.js, psaný stejně schválně:
+   kdo zná jeden, zná druhý.
+
+   Obrazovka nad tímhle souborem je preview/moduly/74-ucet.js,
+   znamení preview/screens/34-prihlaseni.html. Tady není ani řádka,
+   která by kreslila: síť a trezor, nic víc.
+
+   E-MAIL A HESLO, NE MAGIC LINK A NE OAUTH. Je to rozhodnutí
+   z docs/16-backlog.md, položka 7, ne návrh téhle vrstvy. Proti obojímu
+   mluví totéž: appka je nainstalovaná PWA a přesměrování z ní skončí
+   v systémovém prohlížeči, tedy mimo appku, ve které člověk před chvílí
+   stál, a zpátky už ho nic nedonese.
+
+   VEŘEJNÝ KLÍČ V SOUBORU JE V POŘÁDKU a není to nedopatření. Publishable
+   klíč je k tomu určený, chrání ho RLS na straně serveru a v sestaveném
+   index.html je z principu vidět. Ověřeno měřením: veřejným klíčem bez
+   přihlášení vrátí každá z dvanácti tabulek prázdno a zápis vrátí 401
+   "new row violates row-level security policy". Servisní klíč tady
+   nikdy nebude, ten by RLS obešel a repozitář je veřejný.
+
+   HESLO SE NIKAM NEUKLÁDÁ. Drží se v argumentu po dobu jednoho volání,
+   odejde do těla dotazu a víc se ho nikdo nedotkne. Do trezoru se
+   nedostane, do konzole se nevypíše, do zálohy nepřejde.
+
+   ČTYŘI VĚCI, KTERÉ SE TADY NESMÍ POKAZIT
+
+   1. Rozdíl mezi "nedosáhl jsem na server" a "server mě odmítl". Na tom
+      stojí celé chování bez signálu: nedosažitelná síť není důkaz
+      o ničem, důkazem je jedině odpověď serveru. Kdo jednou přihlášený
+      byl, musí se do appky dostat i v tunelu.
+   2. mam() se nesmí dívat na platnost. Přístupový token vyprší za hodinu,
+      relace ne. Je to jediná otázka, kterou si klade brána v app.js,
+      a musí umět odpovědět bez signálu a bez čekání.
+   3. Odhlášení maže trezor DŘÍV, než se ptá serveru. Obrazovka slibuje
+      smazání z tohohle přístroje a ten slib nesmí padnout s mrtvou sítí.
+   4. Serverová hláška se nikdy neopisuje člověku. Mapuje se error_code
+      pevnou tabulkou na českou větu. Cizí text na displeji přístroje je
+      cizí text, ať přišel odkudkoliv.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+
+(function () {
+  'use strict';
+
+  // Projekt a veřejný klíč. Viz hlavička, proč tu klíč smí stát.
+  var URL_SUPABASE = 'https://bsjsrzrdryrltjoobqdv.supabase.co';
+  var KLIC_VEREJNY = 'sb_publishable_ADKkdYzj_LNOvRItw1TTPA_H9XneGsN';
+
+  // ============================================================
+  // TREZOR
+  //
+  // Vlastní klíč v localStorage, schválně jiný než etalon-data:
+  // relace nemá co dělat v zálohovaných datech a export by ji jinak
+  // odnesl s sebou.
+  //
+  // Tvar: { verze: 1, relace: { token, obnova, platnost, mail, uid, kdy } }
+  //
+  // Jedna relace na přístroj, ne jedna na člověka jako u GitHubu.
+  // Rozdíl je věcný: token GitHubu se vkládá z ruky a přístroj se dá
+  // podat dál, kdežto přihlášení k databázi rozhoduje o tom, čí data
+  // appka vůbec ukáže. Dva lidé na jednom přístroji se střídají
+  // odhlášením, ne dvěma relacemi vedle sebe.
+  // ============================================================
+
+  var KLIC = 'etalon-ucet';
+  var VERZE = 1;
+
+  // Strop na platnost přístupového tokenu. Server dnes posílá hodinu,
+  // ale expires_in je číslo z odpovědi a číslu z odpovědi se nevěří
+  // naslepo: bez stropu by stačilo jedno velké číslo a appka by se
+  // o obnovení nepokusila nikdy.
+  var STROP_PLATNOSTI = 24 * 60 * 60 * 1000;
+
+  // Kolik před vypršením se relace obnovuje. Pod pěti minutami už se
+  // obnovuje, nad nimi se nedělá nic: obnovovat token, který ještě
+  // hodinu platí, je dotaz navíc při každém spuštění.
+  var PRED_KONCEM = 5 * 60 * 1000;
+
+  var LHUTA = 20000;
+
+  function precti() {
+    try {
+      var s = localStorage.getItem(KLIC);
+      if (!s) return { verze: VERZE, relace: null };
+      var x = JSON.parse(s);
+      if (!x || typeof x !== 'object' || Array.isArray(x)) {
+        return { verze: VERZE, relace: null };
+      }
+      if (!x.relace || typeof x.relace !== 'object' || Array.isArray(x.relace)) {
+        x.relace = null;
+      }
+      return x;
+    } catch (e) {
+      // Rozbitý nebo nedostupný trezor je totéž jako prázdný. Spadnout
+      // tady by znamenalo, že se kvůli přihlášení nespustí celá appka,
+      // a v soukromém okně je localStorage nedostupná úplně běžně.
+      return { verze: VERZE, relace: null };
+    }
+  }
+
+  function zapis(x) {
+    try {
+      localStorage.setItem(KLIC, JSON.stringify(x));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function relace() { return precti().relace; }
+
+  function dvaMista(n) { return (n < 10 ? '0' : '') + n; }
+
+  function dnesText() {
+    var d = new Date();
+    return d.getFullYear() + '-' + dvaMista(d.getMonth() + 1) + '-' + dvaMista(d.getDate());
+  }
+
+  /** Uložení relace z odpovědi serveru. Vrací umytý tvar, který se dá
+      podat obrazovce, tedy nikdy ne token. */
+  function ulozRelaci(odpoved) {
+    var pristup = typeof odpoved.access_token === 'string' ? odpoved.access_token : '';
+    var obnova = typeof odpoved.refresh_token === 'string' ? odpoved.refresh_token : '';
+    if (!pristup || !obnova) return null;
+    var vteriny = Number(odpoved.expires_in);
+    if (!isFinite(vteriny) || vteriny <= 0) vteriny = 3600;
+    var doby = Math.min(vteriny * 1000, STROP_PLATNOSTI);
+    var u = (odpoved.user && typeof odpoved.user === 'object') ? odpoved.user : {};
+    var r = {
+      token: pristup,
+      obnova: obnova,
+      platnost: Date.now() + doby,
+      mail: typeof u.email === 'string' ? u.email : (relace() || {}).mail || '',
+      uid: typeof u.id === 'string' ? u.id : (relace() || {}).uid || '',
+      kdy: dnesText()
+    };
+    zapis({ verze: VERZE, relace: r });
+    return { mail: r.mail, uid: r.uid };
+  }
+
+  /** Přihlášení leží v trezoru. Schválně se NEDÍVÁ na platnost:
+      přístupový token vyprší za hodinu, relace ne. Viz hlavička, bod 2. */
+  function mam() {
+    var r = relace();
+    return !!(r && typeof r.obnova === 'string' && r.obnova);
+  }
+
+  /** Kdo je přihlášený. Vrací vždycky objekt se všemi klíči, aby se na
+      něj dalo sáhnout bez ptaní, a NIKDY nevrací token. Co je v trezoru,
+      se z obrazovky číst nedá. */
+  function kdo() {
+    var r = relace() || {};
+    return {
+      mail: typeof r.mail === 'string' ? r.mail : '',
+      uid: typeof r.uid === 'string' ? r.uid : '',
+      kdy: typeof r.kdy === 'string' ? r.kdy : ''
+    };
+  }
+
+  /** Přístupový token. Je tady kvůli synchronizaci dat z položky 8,
+      která bez něj nemá čím podepsat dotaz. Obrazovka ho nikdy nevolá. */
+  function token() {
+    var r = relace();
+    return (r && typeof r.token === 'string') ? r.token : '';
+  }
+
+  /** Odhlášení musí přihlášení doopravdy smazat, ne jen přepsat prázdnou
+      relací: obrazovka to člověku slibuje. Klíč mizí celý. */
+  function smaz() {
+    try {
+      localStorage.removeItem(KLIC);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Proč je obrazovka prázdná. Modulová proměnná, NEUKLÁDÁ se: vysvětluje
+  // něco, co se stalo v tomhle běhu appky před očima člověka, a po
+  // restartu je obrazovka zase jen prázdný hlavní stav. Uložený důvod by
+  // strašil ještě za týden.
+  var duvodStavu = '';
+
+  function duvod() { return duvodStavu; }
+
+  // ============================================================
+  // ČESKÉ VĚTY MÍSTO KÓDŮ
+  //
+  // Serverová hláška se člověku nikdy neopisuje. Mapuje se error_code
+  // pevnou tabulkou, a když kód nesedí na nic, mluví číslo stavu.
+  // ============================================================
+
+  var VETY = {
+    invalid_credentials: 'E-mail nebo heslo nesedí. Zkus to znovu.',
+    email_not_confirmed: 'Účet ještě není potvrzený. Klikni na odkaz ' +
+      'v potvrzovacím mailu a pak se přihlas.',
+    validation_failed: 'Vyplň e-mail i heslo.',
+    user_banned: 'Tenhle účet je zablokovaný.',
+    signup_disabled: 'Nové účty se tady nezakládají.',
+    over_request_rate_limit: 'Moc pokusů po sobě. Počkej minutu a zkus to znovu.',
+    over_email_send_rate_limit: 'Moc pokusů po sobě. Počkej minutu a zkus to znovu.'
+  };
+
+  /** Chyba s hotovou českou větou. Příznak jePojmenovana říká obrazovce,
+      že věta pojmenovává skutečný stav, ne že se jen nepovedlo. */
+  function chyba(veta, pojmenovana) {
+    var e = new Error(veta);
+    e.jePojmenovana = !!pojmenovana;
+    return e;
+  }
+
+  function vetaZeStavu(stav, kod) {
+    if (kod && VETY[kod]) return chyba(VETY[kod], true);
+    if (stav === 429) return chyba(VETY.over_request_rate_limit, true);
+    if (stav === 401 || stav === 403) {
+      return chyba('Appka se u serveru neohlásila správně. ' +
+        'Přihlášení tímhle sestavením nepůjde.', true);
+    }
+    if (stav === 500 || stav === 502 || stav === 503 || stav === 504) {
+      return chyba('Server má potíže. Zkus to za chvíli.', true);
+    }
+    if (stav === 400) return chyba('Přihlášení se nepovedlo. Zkus to znovu.', false);
+    return chyba('Server odpověděl ' + stav + '.', false);
+  }
+
+  // ============================================================
+  // SÍŤ
+  // ============================================================
+
+  function hlavicky(navic) {
+    var h = { apikey: KLIC_VEREJNY, 'Content-Type': 'application/json' };
+    if (navic) Object.keys(navic).forEach(function (k) { h[k] = navic[k]; });
+    return h;
+  }
+
+  /** Běží appka po síti? Ze souboru (file:) a z rozbaleného balíčku se
+      na Supabase nedovoláme a nemá smysl to zkoušet. */
+  function poSiti() {
+    return location.protocol === 'http:' || location.protocol === 'https:';
+  }
+
+  /** Dotaz s lhůtou. AbortController je jediná cesta, jak se ubránit
+      spojení, které se ani neodmítne, ani neodpoví: bez něj by tlačítko
+      Přihlásit zůstalo viset napořád. */
+  function posli(cesta, telo, navicHlavicky) {
+    var rizeni = new AbortController();
+    var casovac = setTimeout(function () { rizeni.abort(); }, LHUTA);
+    return fetch(URL_SUPABASE + cesta, {
+      method: 'POST',
+      headers: hlavicky(navicHlavicky),
+      body: JSON.stringify(telo),
+      signal: rizeni.signal,
+      cache: 'no-store',
+      redirect: 'error'
+    }).then(function (o) {
+      clearTimeout(casovac);
+      return o;
+    }, function (e) {
+      clearTimeout(casovac);
+      throw e;
+    });
+  }
+
+  /** Tělo odpovědi jako objekt, i když to není JSON. Prázdný objekt je
+      lepší než výjimka: chybu pak pojmenuje číslo stavu. */
+  function telo(o) {
+    return o.json().catch(function () { return {}; });
+  }
+
+  /** Přihlášení e-mailem a heslem.
+
+      Splní se { mail, uid }, odmítne se chybou, jejíž .message JE hotová
+      česká věta. Záměrně tu není závora na navigator.onLine: o dotaz si
+      člověk řekl tlačítkem, takže má dostat větu, ne ticho.
+
+      E-mail se ořízne o bílé místo, heslo NE. Mezera může být jeho
+      součástí a tiché ořezání hesla je vada, kterou nikdo nenajde. */
+  function prihlas(mail, heslo) {
+    var adresa = String(mail == null ? '' : mail).trim();
+    var tajne = String(heslo == null ? '' : heslo);
+    if (!adresa || !tajne) {
+      return Promise.reject(chyba('Vyplň e-mail i heslo.', true));
+    }
+    if (!poSiti()) {
+      return Promise.reject(chyba('Na server se nedá dosáhnout. ' +
+        'Zkontroluj připojení.', true));
+    }
+    return posli('/auth/v1/token?grant_type=password',
+      { email: adresa, password: tajne }
+    ).then(function (o) {
+      return telo(o).then(function (d) {
+        if (!o.ok) throw vetaZeStavu(o.status, d && d.error_code);
+        var umyty = ulozRelaci(d);
+        if (!umyty) throw chyba('Server poslal odpověď, které appka nerozumí.', false);
+        duvodStavu = '';
+        return umyty;
+      });
+    }, function (e) {
+      // Chyba, kterou jsme vyrobili sami, projde beze změny. Cizí výjimka
+      // je vždycky síť nebo lhůta: fetch se odmítne jedině tehdy, když
+      // dotaz vůbec neodešel nebo se přerušil.
+      if (e && e.message && e.jePojmenovana !== undefined) throw e;
+      if (e && e.name === 'AbortError') {
+        throw chyba('Server se neozval do dvaceti vteřin.', true);
+      }
+      throw chyba('Na server se nedá dosáhnout. Zkontroluj připojení.', true);
+    });
+  }
+
+  var obnovaBezi = false;
+
+  /** Tiché obnovení relace. NIKDY se neodmítne, splní se jedním ze tří
+      slov: ticho, ok, konec.
+
+      Rozdíl mezi ticho a konec je celé rozhodnutí o chování bez signálu.
+      Nedosažitelná síť není důkaz o ničem, takže se trezoru ani
+      nedotkneme a člověk zůstane uvnitř appky. Důkazem je jedině odpověď
+      serveru: teprve když server obnovovací token výslovně odmítne,
+      relace končí.
+
+      Neplatný obnovovací token vrací HTTP 400 s error_code
+      validation_failed, tedy s týmž kódem, jaký nese prázdné pole.
+      Proto se tady nespoléhá na výčet kódů, ale na číslo stavu. */
+  function obnov() {
+    var r = relace();
+    if (!r || !r.obnova) return Promise.resolve('ticho');
+    if (obnovaBezi) return Promise.resolve('ticho');
+    if (!poSiti()) return Promise.resolve('ticho');
+    if (navigator.onLine === false) return Promise.resolve('ticho');
+    var platnost = Number(r.platnost);
+    if (isFinite(platnost) && platnost - Date.now() > PRED_KONCEM) {
+      return Promise.resolve('ticho');
+    }
+    obnovaBezi = true;
+    return posli('/auth/v1/token?grant_type=refresh_token',
+      { refresh_token: r.obnova }
+    ).then(function (o) {
+      return telo(o).then(function (d) {
+        if (o.ok && ulozRelaci(d)) return 'ok';
+        if (o.status === 400 || o.status === 401 || o.status === 403) {
+          smaz();
+          duvodStavu = 'vyprsela';
+          return 'konec';
+        }
+        // Pětistovka je porucha serveru, ne odmítnutí relace. Vyhodit
+        // člověka z appky kvůli cizí odstávce by bylo to nejhorší,
+        // co se dá s přihlášením udělat.
+        return 'ticho';
+      });
+    }, function () {
+      return 'ticho';
+    }).then(function (v) {
+      obnovaBezi = false;
+      return v;
+    });
+  }
+
+  /** Odhlášení. NIKDY se neodmítne, vždycky se splní hodnotou true.
+
+      Pořadí je závazné a nesmí se prohodit: nejdřív se přečte token,
+      pak se smaže trezor, a teprve pak se ohlásí server. Obrazovka
+      slibuje smazání z tohohle přístroje a ten slib nesmí padnout
+      s mrtvou sítí. Výsledek dotazu se ignoruje úplně, včetně toho, že
+      neplatný token vrátí 403: na téhle odpovědi nic nestojí. */
+  function odhlas() {
+    var stary = token();
+    smaz();
+    duvodStavu = '';
+    if (!stary || !poSiti() || navigator.onLine === false) {
+      return Promise.resolve(true);
+    }
+    return posli('/auth/v1/logout', {},
+      { Authorization: 'Bearer ' + stary }
+    ).then(function () { return true; }, function () { return true; });
+  }
+
+  window.Etalon.ucet = {
+    mam: mam,
+    kdo: kdo,
+    token: token,
+    smaz: smaz,
+    duvod: duvod,
+    prihlas: prihlas,
+    obnov: obnov,
+    odhlas: odhlas
+  };
+}());
 
 /* ============================================================
    Etalon, zvuk a haptika.
@@ -23311,6 +23908,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'ghPod', g && g.pripojen(D.ja())
       ? (g.ucet(D.ja()) || 'připojeno')
       : 'nepřipojeno');
+
+    // Přihlášení k databázi. Sestavení bez ucet.js je legitimní, stejně
+    // jako sestavení bez gh.js, a řekne se to slovem místo pádu.
+    var u = window.Etalon.ucet || null;
+    pis(el, 'ucetPod', !u ? 'neumí tohle sestavení'
+      : u.mam() ? (u.kdo().mail || 'přihlášeno')
+      : 'nepřihlášeno');
   }
 
   O.nastaveni = {
@@ -26500,6 +27104,248 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
   };
 })();
+
+/* ============================================================
+   Etalon, Přihlášení. Položka 7 z docs/16-backlog.md.
+
+   Síť a trezor dělá preview/ucet.js, tenhle soubor je obrazovka nad ním:
+   sebere e-mail a heslo, pošle je, a řekne větou, co se stalo.
+   Znamení je preview/screens/34-prihlaseni.html.
+
+   TŘI VĚCI, KTERÉ SE TADY NESMÍ POKAZIT
+
+   1. Heslo se nikdy nevypisuje zpátky. Ani zkrácené, ani do popisku,
+      ani do hlášky, ani do konzole. Pole se po každém pokusu maže,
+      nejen po tom úspěšném: kdo se překlepl, má psát znovu, ne
+      opravovat neviditelný řetězec.
+   2. Kresli() běží při každé změně dat, ale během přihlašování se do
+      průběhu nesmí sáhnout. Proto bezi: běžící pokus si obrazovku drží
+      sám a překreslení mu nesmí přepsat větu pod tlačítkem.
+   3. Sestavení bez preview/ucet.js je legitimní, stejně jako je dnes
+      legitimní sestavení bez gh.js. Appka pak umí všechno kromě
+      přihlášení a obrazovka to řekne větou místo pádu.
+
+   PRÁZDNÝ STAV JE HLAVNÍ STAV. Nepřihlášeno není chyba a nikde se to
+   nehlásí červeně. Je to výchozí poloha přístroje. Červená je až
+   odmítnutý pokus, tedy něco, co se právě stalo.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+window.Etalon.obrazovky = window.Etalon.obrazovky || {};
+
+(function () {
+  'use strict';
+
+  var O = window.Etalon.obrazovky;
+  var Z = window.Etalon.zvuk || { cvak: function () {} };
+
+  function A() { return window.Etalon.app || null; }
+  function rekni(t) { var a = A(); if (a) a.rekni(t); }
+
+  /** Účet a trezor. Sestavení bez ucet.js je legitimní, viz hlavička. */
+  function U() { return window.Etalon.ucet || null; }
+
+  function p(el, klic) { return el.querySelector('[data-p="' + klic + '"]'); }
+
+  function pis(el, klic, text) {
+    var x = p(el, klic);
+    if (x && x.textContent !== text) x.textContent = text;
+    return x;
+  }
+
+  function ukaz(el, klic, ano) {
+    var x = p(el, klic);
+    if (x) x.hidden = !ano;
+    return x;
+  }
+
+  function pole(el, jmeno) { return el.querySelector('[data-pole="' + jmeno + '"]'); }
+
+  // Běžící pokus. Drží obrazovku, aby jí překreslení nepřepsalo průběh.
+  var bezi = false;
+
+  /** Hlášení odmítnutého pokusu. Píše se tudy, ne přes pis(): slot
+      prihChyba je ve znamení prázdný schválně a musí prázdný zůstat
+      i v sestavené appce. */
+  function chyba(el, veta) {
+    var x = p(el, 'prihChyba');
+    if (!x) return;
+    x.textContent = veta || '';
+    x.hidden = !veta;
+  }
+
+  /** Den z trezoru na větu, kterou přečte člověk. Trezor drží
+      YYYY-MM-DD, protože se to dá porovnat; obrazovka chce 18. srpna. */
+  var MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června',
+    'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
+
+  function denSlovy(kdy) {
+    if (typeof kdy !== 'string') return '';
+    var k = kdy.split('-');
+    if (k.length !== 3) return '';
+    var m = parseInt(k[1], 10);
+    var d = parseInt(k[2], 10);
+    if (!(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return '';
+    return d + '. ' + MESICE[m - 1];
+  }
+
+  function vycistiHeslo(el) {
+    var h = pole(el, 'prihHeslo');
+    if (h) h.value = '';
+  }
+
+  function prihlasSe(el) {
+    if (bezi) return;
+    var u = U();
+    if (!u) {
+      chyba(el, 'Tohle sestavení appky neumí přihlášení.');
+      return;
+    }
+    var m = pole(el, 'prihMail');
+    var h = pole(el, 'prihHeslo');
+    var adresa = m ? m.value : '';
+    var tajne = h ? h.value : '';
+    if (!String(adresa).trim() || !String(tajne)) {
+      chyba(el, 'Vyplň e-mail i heslo.');
+      return;
+    }
+
+    bezi = true;
+    chyba(el, '');
+    ukaz(el, 'prihPrubeh', true);
+    Z.cvak('mechanika');
+
+    u.prihlas(adresa, tajne).then(function (kdo) {
+      bezi = false;
+      // Heslo z pole mizí vždycky, ať to dopadlo jakkoliv.
+      vycistiHeslo(el);
+      ukaz(el, 'prihPrubeh', false);
+      rekni('Přihlášeno jako ' + kdo.mail);
+      kresli(el);
+      var a = A();
+      if (a && a.poPrihlaseni) a.poPrihlaseni();
+    }, function (e) {
+      bezi = false;
+      vycistiHeslo(el);
+      ukaz(el, 'prihPrubeh', false);
+      chyba(el, (e && e.message) || 'Přihlášení se nepovedlo.');
+    });
+  }
+
+  function odhlasSe(el) {
+    if (bezi) return;
+    var u = U();
+    if (!u) return;
+    bezi = true;
+    Z.cvak('mechanika');
+    u.odhlas().then(function () {
+      bezi = false;
+      rekni('Odhlášeno, přihlášení smazané');
+      kresli(el);
+      var a = A();
+      if (a && a.poOdhlaseni) a.poOdhlaseni();
+    });
+  }
+
+  function kresli(el) {
+    var u = U();
+
+    // Sestavení bez ucet.js. Obrazovka to řekne větou a pole nenabízí:
+    // vyplněný formulář, který nemá kam odejít, je horší než jeho
+    // nepřítomnost.
+    if (!u) {
+      ukaz(el, 'prihUcet', false);
+      ukaz(el, 'prihNikdo', true);
+      ukaz(el, 'prihZpet', false);
+      ukaz(el, 'prihPrubeh', false);
+      pis(el, 'prihStav', 'Nedostupné');
+      pis(el, 'prihVeta', 'Tohle sestavení appky přihlášení neumí. ' +
+        'Data zůstávají v přístroji a všechno ostatní funguje.');
+      chyba(el, '');
+      return;
+    }
+
+    // Běžící pokus si obrazovku drží sám, viz hlavička, bod 2.
+    if (bezi) return;
+
+    var prihlasen = u.mam();
+    ukaz(el, 'prihNikdo', !prihlasen);
+    ukaz(el, 'prihUcet', prihlasen);
+    ukaz(el, 'prihPrubeh', false);
+    // Šipka zpátky je vidět vždycky, i nepřihlášenému. Ve znamení se
+    // původně ukazovala jen přihlášenému, protože obrazovka byla
+    // navržená jako brána při startu, kde je historie prázdná. Dokud
+    // brána povinná není (viz BRANA v app.js), chodí se sem z Nastavení,
+    // a obrazovka bez lišty a bez šipky je past: dovnitř se dá, ven ne.
+    ukaz(el, 'prihZpet', true);
+
+    if (prihlasen) {
+      var k = u.kdo();
+      pis(el, 'prihStav', 'Přihlášeno');
+      pis(el, 'prihKdo', k.mail || 'účet bez adresy');
+      var den = denSlovy(k.kdy);
+      pis(el, 'prihOd', den ? 'Přihlášeno ' + den + '.' : 'Přihlášeno.');
+      chyba(el, '');
+      return;
+    }
+
+    pis(el, 'prihStav', 'Nepřihlášeno');
+
+    // Vypršelá relace se pojmenuje, ale jen v tomhle běhu appky. Po
+    // restartu je obrazovka zase jen prázdný hlavní stav, protože důvod
+    // se neukládá: vysvětluje něco, co člověk před chvílí viděl.
+    if (u.duvod() === 'vyprsela') {
+      pis(el, 'prihVeta', 'Přihlášení vypršelo a server ho neprodloužil. ' +
+        'Přihlas se znovu, data v přístroji zůstala.');
+    } else {
+      pis(el, 'prihVeta', 'Přihlas se e-mailem a heslem. ' +
+        'Účty se zakládají mimo appku, tady se jen přihlašuje.');
+    }
+  }
+
+  O.prihlaseni = {
+    sestav: function (el) {
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-akce]');
+        if (!b) return;
+        if (b.dataset.akce === 'prihlas') prihlasSe(el);
+        if (b.dataset.akce === 'odhlas') odhlasSe(el);
+      });
+
+      // Enter v poli dělá totéž co tlačítko. Z e-mailu se skáče na
+      // heslo, z hesla se odesílá: je to jediná cesta, jak se přihlásit
+      // bez sáhnutí na displej, a klávesnice iOS to slibuje popiskem
+      // enterkeyhint už ve znamení.
+      el.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        var m = e.target.closest('[data-pole="prihMail"]');
+        if (m) {
+          e.preventDefault();
+          var h = pole(el, 'prihHeslo');
+          if (h) h.focus();
+          return;
+        }
+        if (e.target.closest('[data-pole="prihHeslo"]')) {
+          e.preventDefault();
+          prihlasSe(el);
+        }
+      });
+
+      // Odhlášení je řádek, ne tlačítko, takže si klávesnici musí
+      // obsloužit samo. Bez toho by se na něj tabulátorem dalo dojet
+      // a nedalo zmáčknout.
+      el.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        var r = e.target.closest('[data-akce="odhlas"]');
+        if (!r) return;
+        e.preventDefault();
+        odhlasSe(el);
+      });
+    },
+
+    kresli: kresli
+  };
+}());
 
 /* ============================================================
    Etalon, Report, tedy co kdo udělal za období.
@@ -32948,6 +33794,51 @@ window.Etalon = window.Etalon || {};
   }, 1000);
 
   // ============================================================
+  // PŘIHLÁŠENÍ
+  //
+  // Obrazovka i síťová vrstva jsou hotové (preview/ucet.js,
+  // preview/moduly/74-ucet.js), ale přihlášení ZATÍM NENÍ POVINNÁ BRÁNA.
+  // Je to rozhodnutí, ne nedodělek, a stojí na dvou důvodech:
+  //
+  //   1. Přihlášení dnes nic neodemyká. Synchronizace dat je položka 8
+  //      backlogu a neexistuje, takže appka ukazuje po přihlášení
+  //      přesně totéž co před ním. Zamknout přístroj kvůli tomu by
+  //      znamenalo vzít člověku vlastní data výměnou za nic.
+  //   2. Appka je offline first a je to její vlastnost, ne shoda
+  //      okolností. Kdo si ji nainstaluje v tunelu, musí do ní.
+  //
+  // Až data v databázi doopravdy poběží, přepne se BRANA na true a nic
+  // víc: první pohled se pak ptá trezoru, odhlášení vede zpátky na
+  // bránu a šipka zpátky se v ní skryje, protože historie je prázdná.
+  // Všechna tři místa jsou níž a žádné jiné o bráně neví.
+  // ============================================================
+
+  var BRANA = false;
+
+  function U() { return window.Etalon.ucet || null; }
+
+  /** Kam se appka podívá po startu. Bez brány je to jako dřív. */
+  function prvniPohled(prvni, zHashe) {
+    if (BRANA && U() && !U().mam()) return 'prihlaseni';
+    if (prvni) return 'uvod';
+    return pohledy[zHashe] ? zHashe : 'panel';
+  }
+
+  /** Tiché prodloužení relace. Nikdy se neodmítne a nikdy nic nehlásí:
+      přístupový token vyprší za hodinu a člověk o tom nemá vědět.
+      Vyhodit ho ven smí jedině výslovné odmítnutí serveru, ne mrtvá
+      síť. Ten rozdíl drží ucet.js, viz jeho hlavička. */
+  function obnovRelaci() {
+    var u = U();
+    if (!u || !u.mam()) return;
+    u.obnov().then(function (v) {
+      if (v === 'ticho') return;
+      prekresli();
+      if (v === 'konec' && BRANA) jdi('prihlaseni');
+    });
+  }
+
+  // ============================================================
   // START
   // Než doběhne úložiště, přístroj hledá signál. Je to jediný
   // ukazatel načítání v celé appce a je to schválně ten samý,
@@ -32965,7 +33856,7 @@ window.Etalon = window.Etalon || {};
     if (zamek && D.db.nastaveni.zamek && !prvni) zamek.classList.add('on');
 
     var zacatek = (location.hash || '').replace('#', '').split(':');
-    jdi(prvni ? 'uvod' : (pohledy[zacatek[0]] ? zacatek[0] : 'panel'), zacatek[1]);
+    jdi(prvniPohled(prvni, zacatek[0]), zacatek[1]);
 
     // Zamčená appka se odemyká medailonem, takže do ní klávesnice
     // nesmí. Nasazuje se to až po jdi(), protože ta obrazovku kreslí
@@ -33002,6 +33893,9 @@ window.Etalon = window.Etalon || {};
     var prvni = !D.db.nastaveni.uvidel;
     if (prvni && aktualni !== 'uvod') jdi('uvod');
     else prekresli();
+    // Až po úložišti, ne dřív: dotaz na síť při startu by soutěžil
+    // s vykreslením první obrazovky o tutéž chvíli.
+    obnovRelaci();
   });
 
   window.addEventListener('popstate', function () {
@@ -33027,6 +33921,17 @@ window.Etalon = window.Etalon || {};
     nastavRezimy: nastavRezimy,
     prekresli: prekresli,
     odemkni: odemkni,
+    // Volá je preview/moduly/74-ucet.js. Bez brány jen překreslí, aby
+    // Nastavení hned ukázalo nový stav; s bránou navíc pustí dovnitř
+    // a při odhlášení vrátí na bránu.
+    poPrihlaseni: function () {
+      prekresli();
+      if (BRANA) jdi('panel');
+    },
+    poOdhlaseni: function () {
+      prekresli();
+      if (BRANA) jdi('prihlaseni');
+    },
     get arg() { return arg; },
     get aktualni() { return aktualni; },
     pocetObrazovek: function () { return Object.keys(pohledy).length; }

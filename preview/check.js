@@ -53,7 +53,10 @@ const OUT = process.env.ETALON_OUT || '/tmp/etalon-dev';
    se to nedá zmenšit, jinak se sem nesmí zapsat. Kdo obrazovku zkrátí
    tak, že se vejde, ať řádek smaže. */
 const VYJIMKY = {
-  'Settings': 'hodnoty pro runway na desce, čtyři šuplíky a dva odkazy; '
+  // Odkazů jsou čtyři, ne dva: Data, Připojení, Přihlášení a Rejstřík.
+  // Přihlášení přibylo a nestálo ani bod, mřížka .cesty měla volnou
+  // buňku. Změřeno: přetečení 261 bodů s odkazem i bez něj.
+  'Settings': 'hodnoty pro runway na desce, čtyři šuplíky a čtyři odkazy; '
     + 'runway podle pravidla 4 do šuplíku nesmí a seznam roste s funkcemi appky',
   // Přetečení změřené v appce, ne v rámečku: iPhone 16 (402 na 874)
   // 27 bodů nepřipojený a 0 připojený, iPhone 14 (390 na 844) 57 a 40,

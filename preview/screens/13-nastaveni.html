@@ -562,6 +562,14 @@
           <span class="lbl">Připojení</span>
           <span class="stav" data-p="ghPod">nepřipojeno</span>
         </button>
+        <!-- Přihlášení k databázi. Patří sem ke Připojení ze stejného
+             důvodu: je to druhé místo, po kterém z appky něco odejde
+             ven. Stav píše 50-system.js z trezoru v ucet.js. -->
+        <button class="cesta" data-go="prihlaseni">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>
+          <span class="lbl">Přihlášení</span>
+          <span class="stav" data-p="ucetPod">nepřihlášeno</span>
+        </button>
         <button class="cesta" data-go="rejstrik">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h7v7h-7z"/><path d="M13.5 3.5h7v7h-7z"/><path d="M3.5 13.5h7v7h-7z"/><path d="M13.5 13.5h7v7h-7z"/></svg>
           <span class="lbl">Rejstřík</span>
