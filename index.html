@@ -544,6 +544,35 @@ body::after {
   color: var(--ink-2);
 }
 .prazdno b { display: block; color: var(--ink); font-weight: 500; margin-bottom: 4px; }
+
+/* Prázdno, které je v desce samo, se v ní vystředí. Většina obrazovek
+   to dělala už dřív, protože plocha je sloupec a prázdno v ní roste;
+   dvě ne, a byly to zrovna ty dvě, které člověk v čerstvé appce otevře
+   první. Změřeno na iPhonu Air (402 na 874), čerstvá appka:
+
+     Inbox   seznam měřil 576 bodů, věta 83, takže pod větou zůstalo
+             493 bodů holé desky a teprve pod nimi tlačítko Psát rukou
+     Jobs    427 proti 105, tedy 322 bodů
+
+   Seznam je totiž blok, ne sloupec, a v bloku nemá svislé místo čím
+   rozdělit. Sloupec se z něj proto udělá, ale jen když v něm žádné
+   řádky nejsou: seznam s řádky zůstává blok, tedy tohle pravidlo
+   nemůže rozhodit ani jednu obrazovku s daty.
+
+   Středí se seznamem, ne automatickým okrajem na prázdnu samotném.
+   Ten okraj byl první pokus a přebil margin-top: var(--s3) výš, tedy
+   odsazení, kterým prázdno stojí pod jiným obsahem. V desce, kde se
+   nemá co rozdělovat, z něj vyjde nula: na obrazovce Data si tím
+   mezera pohoršila o 16 bodů, změřeno. Seznam ví, kolik místa mu
+   zbylo, prázdno v něm ne, takže rozděluje ten, kdo měří.
+
+   Stojí to nula bodů: rozděluje se jen místo, které stejně nikdo
+   nevyužil, a v seznamu bez volného místa se nerozděluje nic. */
+.list:has(> .prazdno:only-child) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
 /* Rytá značka modulu nad nadpisem prázdného stavu. Táž kresba jako
    v nabídce a liště, jen zvětšená: jeden aparát, čtvrtý vstup. */
 .prazdno svg {

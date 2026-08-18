@@ -1689,6 +1689,12 @@ async function prazdnaAppka(b) {
           .filter(x => x && x !== 'none' && !/^repeating-/.test(x));
         const nalez = {
           jmeno,
+          // Aby hlášení pojmenovalo kus, ne jen druh. Sloupců grafu je
+          // na obrazovce dvanáct a bez tohohle se hledalo, který
+          // z nich to je, ručním vzorkováním pixelů.
+          tvar: (el.className || el.tagName.toLowerCase()) + ' v ' +
+                (el.parentElement.className || el.parentElement.tagName.toLowerCase()) +
+                ', ' + Math.round(r.width) + ' na ' + Math.round(r.height),
           stin: s.boxShadow,
           prechod: stinovani.length ? stinovani.join(', ') : 'none',
           kontrast: null
@@ -1773,12 +1779,33 @@ async function prazdnaAppka(b) {
         // Střed prvku se do pásu schválně nepočítá: uprostřed drážky
         // stojí text a jeho tah není hranice prvku. Výplň se stejně
         // změří, pás tří bodů na ni dosáhne u každého prvku.
-        const hrany = [
-          [d => [r.left - d, sy], k => [r.left + k, sy]],
-          [d => [r.right - 1 + d, sy], k => [r.right - 1 - k, sy]],
-          [d => [sx, r.top - d], k => [sx, r.top + k]],
-          [d => [sx, r.bottom - 1 + d], k => [sx, r.bottom - 1 - k]]
-        ];
+        //
+        // Měří se PODÉL hrany, ne v jednom bodě uprostřed. Čárkovaný
+        // obrys má na hraně střídavě tuš a mezeru, takže jediný vzorek
+        // je hod mincí. Sloupec s dírou v předpovědi Runway je přesně
+        // takový: kreslí se čárkovaným obrysem bez výplně a záměrně,
+        // viz .s-vyhled .bars .bar.dira i.chybi. Sedmnáctého srpna se
+        // v okně předpovědi objevil první prázdný měsíc, vzorek padl
+        // na mezeru na všech čtyřech hranách a zkouška ohlásila
+        // 1,32:1, tedy neviditelný prvek. Vidět přitom je.
+        //
+        // Krajní pětiny hrany se vynechávají: u rohu leží kolmo vedle
+        // sebe druhá hrana a plocha vedle prvku tam není klidná.
+        // Sedm míst na hranu stačí i na nejjemnější čárkování, které
+        // appka kreslí (1 bod tuše na 4 body rozteče).
+        const PODEL = 7;
+        const hrany = [];
+        for (let n = 0; n < PODEL; n++) {
+          const t = 0.2 + 0.6 * (n / (PODEL - 1));
+          const py = r.top + r.height * t;
+          const px = r.left + r.width * t;
+          hrany.push(
+            [d => [r.left - d, py], k => [r.left + k, py]],
+            [d => [r.right - 1 + d, py], k => [r.right - 1 - k, py]],
+            [d => [px, r.top - d], k => [px, r.top + k]],
+            [d => [px, r.bottom - 1 + d], k => [px, r.bottom - 1 - k]]
+          );
+        }
         let nej = null;
         hrany.forEach(h => {
           const blizko = pixel(...h[0](1));
@@ -1814,7 +1841,22 @@ async function prazdnaAppka(b) {
       await p.waitForTimeout(120);
       return {
         seznam: PLOCHE_KOMPONENTY,
-        snimek: 'data:image/png;base64,' + (await p.screenshot()).toString('base64')
+        // Animace se na snímek zmrazí do prvního klíčového snímku.
+        // Bez toho je měření na pixelech hod mincí: stavové animace
+        // se v plochém režimu schválně nevypínají (viz úkon "animace
+        // běží i v plochém režimu"), takže pulz kontrolky i pulz
+        // chybějícího dílu v předpovědi Runway se na snímku chytnou
+        // v náhodné fázi. Pulz jde na 32 procent krytí, a čárkovaný
+        // obrys, který má proti desce 6,67:1, z toho na dně pulzu
+        // vyjde 1,78:1, tedy hlášení, že prvek není vidět. Je vidět,
+        // jen zrovna dýchá. První klíčový snímek pulzu je plné krytí,
+        // tedy stav, na který je součástka navržená.
+        //
+        // Že animace opravdu běží, hlídá vlastní úkon přes
+        // getAnimations, ne tenhle snímek. Zmrazení tady mu nesahá
+        // na to, co měří.
+        snimek: 'data:image/png;base64,' +
+          (await p.screenshot({ animations: 'disabled' })).toString('base64')
       };
     };
     try {
@@ -1836,7 +1878,7 @@ async function prazdnaAppka(b) {
             // Kontrast má jen to, co bylo na snímku celé a nezakryté.
             if (n.kontrast === null) return;
             merenych++;
-            if (n.kontrast < 3) potize.push(kde + ' má na pixelech netextový kontrast jen ' + n.kontrast.toFixed(2) + ':1');
+            if (n.kontrast < 3) potize.push(kde + ' má na pixelech netextový kontrast jen ' + n.kontrast.toFixed(2) + ':1 (' + n.tvar + ')');
             if (n.kontrast < nejhorsi) nejhorsi = n.kontrast;
           });
         });
