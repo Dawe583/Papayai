@@ -72,7 +72,7 @@
 const fs = require('fs');
 
 const {
-  SOUBORY, uloz, den, denZApi, denZUtc, posun, rozdilDnu, zDne, konec,
+  SOUBORY, nacti, uloz, den, denZApi, denZUtc, posun, rozdilDnu, zDne, konec,
 } = require('./spolecne');
 const { klient, repoJmeno } = require('./github');
 
@@ -776,7 +776,44 @@ function slozTydny(lide, okno) {
     Čísla jsou tady za celý repozitář, tedy i za lidi, kteří se do tabulky
     nevešli. Součet přes lidi proto může být nižší, nikdy vyšší, a ověření
     to takhle hlídá. */
-function slozRepa(sebrane) {
+/** Poslední známé řádky z tym.json, podle repozitáře.
+
+    PROČ TO TU JE. Statistiku řádků si GitHub počítá až na první zeptání
+    a do té doby odpovídá 202 bez dat. Repozitář pak dostane stav
+    bezStatistiky, ale čísla z něj vypadla jako nula, protože se skládají
+    ze seznamu, ve kterém ten repozitář prostě není. Příští běh už čísla
+    dostal, takže se soubor hodinu po hodině přepínal mezi nulou a
+    skutečností. Pojistka v zapis.js, která nezapisuje stejný obsah, se
+    tím obcházela: obsah stejný nebyl, jen se střídal.
+
+    Appka o tom neví a vědět nemusí, ta si při stavu bezStatistiky řádky
+    zamlčí celé (viz preview/moduly/72-github.js:590). Vada je v souboru,
+    ne na obrazovce, a přesunem do databáze by se přestěhovala, ne
+    opravila.
+
+    Chybějící nebo rozbitý cíl je totéž jako prázdno. Spadnout kvůli
+    tomu, že se nedá přečíst minulý běh, by znamenalo, že se kvůli
+    doplňku zahodí celý sběr. */
+function posledniZnamaCisla() {
+  const znamo = new Map();
+  try {
+    if (!fs.existsSync(SOUBORY.cil)) return znamo;
+    const stary = nacti(SOUBORY.cil);
+    if (!stary || !Array.isArray(stary.repa)) return znamo;
+    for (const r of stary.repa) {
+      if (!r || typeof r.repo !== 'string') continue;
+      const p = Number(r.pridano), u = Number(r.ubrano);
+      if (!Number.isFinite(p) || !Number.isFinite(u)) continue;
+      znamo.set(r.repo, { pridano: p, ubrano: u });
+    }
+  } catch (e) {
+    console.warn('Tým: minulý tym.json nejde přečíst, řádky se ponesou jako nula. (' +
+      String(e.message).slice(0, 120) + ')');
+  }
+  return znamo;
+}
+
+function slozRepa(sebrane, minule) {
   const podle = new Map();
   for (const r of sebrane.repa) {
     podle.set(r.repo, {
@@ -826,21 +863,33 @@ function slozRepa(sebrane) {
     if (r) r.issuesZavrenych++;
   }
 
-  return Array.from(podle.values()).map((r) => ({
-    repo: r.repo,
-    stav: r.stav,
-    commitu: cislo(r.commitu, CISLO_STROP),
-    pridano: cislo(r.pridano, RADKU_STROP),
-    ubrano: cislo(r.ubrano, RADKU_STROP),
-    pr: cislo(r.pr, CISLO_STROP),
-    prSloucenych: cislo(r.prSloucenych, CISLO_STROP),
-    prZavrenych: cislo(r.prZavrenych, CISLO_STROP),
-    revizi: cislo(r.revizi, CISLO_STROP),
-    issues: cislo(r.issues, CISLO_STROP),
-    issuesZavrenych: cislo(r.issuesZavrenych, CISLO_STROP),
-    lidi: cislo(r.lidi.size, LIDI_STROP),
-    kdy: r.kdy,
-  }));
+  return Array.from(podle.values()).map((r) => {
+    // Repozitář, kterému se statistika nedopočítala, si nechá poslední
+    // známá čísla místo nuly. Stav bezStatistiky u něj zůstává, takže
+    // se nic nepředstírá: appka podle něj řádky stejně zamlčí, a soubor
+    // se přestane přepínat tam a zpět.
+    let pridano = r.pridano, ubrano = r.ubrano;
+    if (r.stav === 'bezStatistiky' && minule && minule.has(r.repo)) {
+      const z = minule.get(r.repo);
+      pridano = z.pridano;
+      ubrano = z.ubrano;
+    }
+    return {
+      repo: r.repo,
+      stav: r.stav,
+      commitu: cislo(r.commitu, CISLO_STROP),
+      pridano: cislo(pridano, RADKU_STROP),
+      ubrano: cislo(ubrano, RADKU_STROP),
+      pr: cislo(r.pr, CISLO_STROP),
+      prSloucenych: cislo(r.prSloucenych, CISLO_STROP),
+      prZavrenych: cislo(r.prZavrenych, CISLO_STROP),
+      revizi: cislo(r.revizi, CISLO_STROP),
+      issues: cislo(r.issues, CISLO_STROP),
+      issuesZavrenych: cislo(r.issuesZavrenych, CISLO_STROP),
+      lidi: cislo(r.lidi.size, LIDI_STROP),
+      kdy: r.kdy,
+    };
+  });
 }
 
 /** Nadpis se skládá, neopisuje. Viz hlavička souboru. */
@@ -1054,7 +1103,7 @@ async function sber(volby) {
     vzniklo: dnesek,
     od: okno.od,
     dnu: okno.dnu,
-    repa: slozRepa(sebrane),
+    repa: slozRepa(sebrane, posledniZnamaCisla()),
     lide,
     tydny: slozTydny(lide, okno),
     pr: slozPr(sebrane),
@@ -1084,6 +1133,7 @@ module.exports = {
   sber, commity, statistiky, pullRequestyOtevrene, pullRequestyUzavrene,
   podrobnostiPr, revizePr, issuesOtevrene, issuesZavrene, vychoziVetev,
   slozLidi, slozTydny, slozRepa, slozPr, slozSloucene, slozIssues,
+  posledniZnamaCisla,
   repozitare, zeSouboru, hlaskaOPravu, ucet, vetevJmeno, cislo, nedele, tydnyOkna,
   VERZE, DNU, DNU_STROP, TYDNU_STROP,
   STROP_LIDI, STROP_PR, STROP_SLOUCENYCH, STROP_ISSUES, STROP_REPA, STROP_VETVI,

@@ -51,12 +51,19 @@ design obrazovky, která se má sloučit.
 
 ### Pořadí zbývající práce. NEPŘESKAKOVAT.
 
-**1. Okruh 0, a se Supabase to nemá společného nic.**
-Opravit blikání v `tym/sber.js:526 az 535`: když GitHub na statistiku
-odpoví 202, uloží se nuly místo posledních známých čísel a hodinu po
-hodině se to přepíná tam a zpět. Pojistka proti prázdným commitům
-v `tym/zapis.js:71` je tím obejitá. **Přesun do Supabase tenhle problém
-přestěhuje, neopraví.**
+**1. Okruh 0. HOTOVO.** Blikání v `tym/sber.js` opraveno: repozitář,
+kterému se statistika řádků nedopočítala (GitHub na ni odpoví 202 a počítá
+si ji až na první zeptání), si nechá poslední známá čísla z `tym.json`
+místo nuly. Stav `bezStatistiky` u něj zůstává, takže se nic nepředstírá,
+appka podle něj řádky stejně zamlčí (`preview/moduly/72-github.js:590`).
+Pojistka proti prázdným commitům v `tym/zapis.js:71` tím přestala být
+obcházená: obsah se přestal střídat.
+
+Pozor na dvě věci. Za prvé, `tym.json` je dnes zamrzlý na nulách, takže se
+poslední známá čísla naplní až prvním během, kterému statistika dojde.
+Za druhé, čtení minulého souboru je schválně tolerantní: chybějící nebo
+rozbitý cíl je totéž jako prázdno, protože spadnout kvůli doplňku by
+znamenalo zahodit celý sběr.
 
 **2. Úklid Davidových dat.** Vymyšlená data NEJSOU v repozitáři, ten je
 čistý. Leží v jeho prohlížeči, protože osivo se nasadí jedině do
