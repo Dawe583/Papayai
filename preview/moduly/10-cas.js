@@ -457,7 +457,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       hlavni(p(el, 'mesic'), cislo(pen.hotovo), probudit());
       // Tři statistiky, tři různé veličiny. Každá dosedne sama za sebe,
       // protože zapsaná hodina zvedne jednu a ostatních se netkne.
-      pisCislo(el, 'tyden', D.hodiny(D.minutyTydne()));
+      pisCislo(el, 'cekaPanel', cislo(pen.ceka));
       pisCislo(el, 'faktura', cislo(pen.nefakturovano));
       pisCislo(el, 'lhuta', cislo(pen.poSplatnosti));
 
@@ -477,16 +477,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (h.length) pruh.setAttribute('data-go', h[0].kam);
         else pruh.removeAttribute('data-go');
       }
-
-      // Rychlý zápis. Pod polem stojí dnešní součet, protože otázka před
-      // zápisem zní, jestli už jsem to dneska zapsal.
-      var minutDnes = D.minutyDne(d0);
-      pis(el, 'zapisKam', popisCile(cilZapisu()));
-      // Součet dne stojí hned pod polem, do kterého se píše, takže se po
-      // zápisu přestaví jen ta část věty, která se změnila, tedy číslo.
-      pisTise(el, 'zapisStav', minutDnes
-        ? 'Dnes zapsáno ' + D.hodiny(minutDnes) + ' h'
-        : 'Dnes zatím nic');
 
       // Dnešek. Sliby na dnes a čekající Inbox. Klíč nese slib sám, u Inboxu
       // stačí jeden: je to pořád tentýž řádek, jen s jiným počtem.

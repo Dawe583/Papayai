@@ -758,7 +758,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var z = posledni && posledni.zakazka ? D.zakazka(posledni.zakazka) : null;
       var radek = ukaz(el, 'naposled', !!z);
       if (z && radek) {
-        pis(el, 'naposled', 'Naposled psáno na ' + stitek(z) + ', tam míří návrhy.');
+        pis(el, 'naposled', 'Naposledy zapsáno na ' + stitek(z) + ', tam zamíří i další zápisy.');
         radek.dataset.id = z.id;
       }
 

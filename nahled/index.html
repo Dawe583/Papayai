@@ -3224,7 +3224,7 @@ body.plochy::after { display: none; }
 
     <div class="stage">
 
-      <span class="lbl mt3" data-p="datum" data-go="tyden">Pondělí 4. srpna</span>
+      <span class="lbl mt3" data-p="datum">Pondělí 4. srpna</span>
 
       <div class="pair mt3 deska-hlava">
         <span class="lbl">Tento měsíc</span>
@@ -3232,9 +3232,14 @@ body.plochy::after { display: none; }
       </div>
 
       <div class="stats mt3 deska-bok">
+        <!-- Vystavené a nezaplacené. Stála tu odpracovaná doba za týden
+             a bylo to na Panelu jediné číslo, které nebyly peníze: vedle
+             K faktuře a Po lhůtě to nesedělo a v prázdné appce svítilo
+             0,0. Trojice teď čte peníze jako cestu: co ještě nešlo na
+             fakturu, co je vystavené a čeká, a co je po splatnosti. -->
         <div class="stat">
-          <div class="n" data-p="tyden">32,5</div>
-          <span class="lbl">Za týden</span>
+          <div class="n tab" data-p="cekaPanel">40 000</div>
+          <span class="lbl">Čeká</span>
         </div>
         <div class="stat">
           <div class="n" data-p="faktura">30 000</div>
@@ -3252,18 +3257,6 @@ body.plochy::after { display: none; }
       </div>
 
       <div class="rule bleed mt3"></div>
-
-      <div class="pair mt3">
-        <div class="hstack between">
-          <span class="lbl">Hodiny dnes</span>
-          <span class="lbl" data-p="zapisStav">Dnes zapsáno 2,5 h</span>
-        </div>
-        <div class="hstack between">
-          <input class="psaci tab" data-pole="hodiny" inputmode="decimal"
-                 placeholder="0,0" aria-label="Hodiny dnes">
-          <span class="lbl tuk" data-akce="naco" data-p="zapisKam">Klient A</span>
-        </div>
-      </div>
 
       <div class="list tight mt2" data-p="dnesek">
         <div class="row">
@@ -7130,7 +7123,7 @@ body.plochy::after { display: none; }
         <span class="num" data-p="pocet">3</span>
       </div>
 
-      <div class="txt muted cely mt2" data-p="naposled" data-go="zakazka" hidden>Naposled psáno na 001 Klient A, tam míří návrhy.</div>
+      <div class="txt muted cely mt2" data-p="naposled" data-go="zakazka" hidden>Naposledy zapsáno na 001 Klient A, tam zamíří i další zápisy.</div>
 
       <div data-p="otevreny" hidden>
         <span class="lbl mt4">Otevřený zápis</span>
