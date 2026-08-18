@@ -67,12 +67,45 @@ znamenalo zahodit celý sběr.
 
 **2. Úklid Davidových dat.** Vymyšlená data NEJSOU v repozitáři, ten je
 čistý. Leží v jeho prohlížeči, protože osivo se nasadí jedině do
-prázdného úložiště a migrace záznamy nikdy nemažou. Potřebuje to
-migraci, která cíleně smaže staré vymyšlené id (`k1` az `k5`,
-`z013` az `z025`, `p1` az `p4`, `pa1` az `pa11`), a **zálohu předem**.
-Appka dnes neumí smazat klienta vůbec: jediná mazací akce v celé appce
-je smaz na detailu zakázky. To se musí doplnit, jinak Davidovi zůstane
-Sebastian Fencl jako jediný a nepůjde přidat ani ubrat.
+prázdného úložiště a migrace záznamy nikdy nemažou.
+
+Mazání klienta je HOTOVO (`bb09b82`), zbývá migrace. Seznam id, který
+tady stál dřív, byl nepřesný a migrace postavená na něm by buď minula
+polovinu vymyšlených dat, nebo smazala data živá. Následující seznam je
+ověřený proti skutečnému osivu z doby před `a1eb281`, tedy před
+commitem, který demo data z osiva vyhodil:
+
+| pole | vymyšlená id |
+| --- | --- |
+| klienti | k1 az k5 |
+| zakazky | z019 z020 z023 z024 z025 z026 |
+| platby | p1 az p4 |
+| nabidky | n1 az n4 |
+| zapisy | w1 az w4 |
+| sliby | s1 az s4 |
+| rozhodnuti | r1 az r3 |
+| naklady | x1 az x5 |
+| zaznamy | c1, c2, ... generované v cyklu, viz past níž |
+
+DVĚ PASTI, obě by sáhly na živá data.
+
+Za prvé, `checklisty` (web, agent, audit) a `cenik` (c1 az c7) vyrábí
+i DNEŠNÍ osivo. Ta se nemažou, jsou to živá data. Ceník navíc nese
+položku Tvorba aplikací pod id `c7`, kterou si David výslovně přál.
+
+Za druhé, a je to ta horší: vymyšlené záznamy hodin dostávaly v osivu
+id `'c' + (++poradi)`, tedy `c1`, `c2`, `c3`. Je to TÁŽ podoba id, jakou
+má ceník, jen v jiném poli. Migrace, která by mazala podle id bez ohledu
+na pole, smaže Davidovi ceník. V poli `zaznamy` se proto smí mazat jen
+podle tvaru `/^c\d{1,3}$/`, a jedině tam.
+
+Proč je mazání podle přesného id bezpečné: nová id vznikají jako
+`prefix + Date.now().toString(36) + tři číslice` (`data.js:3377`), tedy
+třeba `kmf3x9k2h451`. Base36 z dnešního času vždycky obsahuje písmena,
+takže skutečný záznam nemůže mít id `k1` ani `z019` ani `c2`.
+
+Pořád platí: **zálohu předem**. Migrace je jediné místo v appce, které
+umí sníst uživateli data, a exportu se odsud vynutit nedá.
 
 **3. Škrt hodin.** Dvě obrazovky zanikají celé (Timesheet, Týdenní
 pohled), sedm se oseká, šest z patnácti pravidel Auditu zmizí, sedm
