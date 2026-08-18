@@ -523,8 +523,16 @@ window.Etalon = window.Etalon || {};
     });
     var pop = document.createElement('span');
     pop.className = 'pop';
+    // Číslo nad sloupcem. Píše se jen tomu měsíci, na kterém zrovna
+    // stojíme, viz kresliSloupce: dvanáct čísel vedle sebe je tabulka,
+    // ne graf, a slilo by se to stejně jako dvanáct popisků.
+    var cif = document.createElement('span');
+    cif.className = 'cif';
     bar.appendChild(duo);
     bar.appendChild(pop);
+    // Až za dvojici a popisek. Kód níž sahá na děti indexem, takže uzel
+    // vložený dopředu posune duo i pop a obrazovka spadne. Stalo se to.
+    bar.appendChild(cif);
     return bar;
   }
 
@@ -597,9 +605,29 @@ window.Etalon = window.Etalon || {};
       if (sloupec.children[1].textContent !== popisek) {
         sloupec.children[1].textContent = popisek;
       }
+      // Číslo nese jedině tenhle měsíc. Bez něj se z výšky sloupce nedá
+      // vyčíst vůbec nic: graf ukazoval tvar roku, ale ani jednu hodnotu,
+      // a hodnota toho měsíce, ve kterém člověk stojí, je ta jediná,
+      // kvůli které se na graf většinou dívá.
+      var cifra = sloupec.querySelector('.cif');
+      var mam = D.stejnyMesic(m.mesic, ted) && m.castka > 0;
+      var text = mam ? D.cislo(m.castka) : '';
+      if (cifra && cifra.textContent !== text) cifra.textContent = text;
+
       var titulek = m.nazev + ', ' + kc(m.castka) + ', ' + D.hodiny(m.minuty) + ' h';
       if (sloupec.title !== titulek) sloupec.title = titulek;
     });
+
+    // Strop stupnice. Bez něj je pás bezrozměrný: sloupce se dají porovnat
+    // mezi sebou, ale ne s ničím jiným, takže z grafu nejde přečíst, jestli
+    // je nejvyšší měsíc padesát tisíc nebo půl milionu. Stojí to nula bodů,
+    // leží to v pásu.
+    var strop = q(el, 'strop');
+    if (strop) {
+      var t = sKc.strop > 0 ? D.cislo(sKc.strop) : '';
+      if (strop.textContent !== t) strop.textContent = t;
+      strop.hidden = !t;
+    }
 
     // Ryska měsíčního průměru. Průměr stál dosud jen číslem pod grafem,
     // takže se nedalo poznat, které měsíce byly nad ním a které pod ním,

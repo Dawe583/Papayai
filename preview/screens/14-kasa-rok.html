@@ -106,6 +106,41 @@
   /* Popisek má pevnou výšku i tam, kde je prázdný, jinak by se základna
      stupnice zvlnila. Vlastní třída, ne holé span: span chytá i obal
      dvojice a srazil by sloupce na výšku popisku. */
+  /* Číslo nad sloupcem, jen u měsíce, na kterém stojíme. Leží mimo tok
+     (absolutně), takže sloupci nebere ani bod výšky a nemůže ho srazit.
+     Vystředěné nad dvojicí, ryté jako každý popisek v přístroji. */
+  .s-kasa-rok .bars .bar { position: relative; }
+  .s-kasa-rok .bars .bar .cif {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--graf-zaklad) + 100%);
+    transform: translateX(-50%);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--ink);
+    text-shadow: var(--engrave);
+    pointer-events: none;
+  }
+  .s-kasa-rok .bars .bar .cif:empty { display: none; }
+
+  /* Strop stupnice u horní hrany pásu. Rytý a tichý: je to měřítko,
+     ne hodnota, takže nesmí přetáhnout pozornost sloupcům. */
+  .s-kasa-rok .graf { position: relative; }
+  .s-kasa-rok .strop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+    pointer-events: none;
+  }
+  .s-kasa-rok .strop[hidden] { display: none; }
+
   .s-kasa-rok .bars .bar .pop {
     position: absolute;
     left: 0;
@@ -296,19 +331,24 @@
       <div class="graf mt3" data-p="graf">
         <div class="bars" data-p="sloupce" role="img"
              aria-label="Dvanáct měsíců zpátky, příjem výplní a odpracované hodiny obrysem, čárkovaná ryska je měsíční průměr">
-          <div class="bar"><span class="duo"><i class="kc" style="height:29%"></i><i class="hod" style="height:34%"></i></span><span class="pop"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:38%"></i><i class="hod" style="height:41%"></i></span><span class="pop">X</span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:33%"></i><i class="hod" style="height:30%"></i></span><span class="pop"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:27%"></i><i class="hod" style="height:25%"></i></span><span class="pop"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:36%"></i><i class="hod" style="height:39%"></i></span><span class="pop">I</span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:30%"></i><i class="hod" style="height:28%"></i></span><span class="pop"></span></div>
-          <div class="bar"><span class="duo"><i class="kc usek" style="height:100%"></i><i class="hod" style="height:62%"></i></span><span class="pop"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:34%"></i><i class="hod" style="height:37%"></i></span><span class="pop">IV</span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:29%"></i><i class="hod" style="height:34%"></i></span><span class="pop"></span><span class="cif"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:38%"></i><i class="hod" style="height:41%"></i></span><span class="pop">X</span><span class="cif"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:33%"></i><i class="hod" style="height:30%"></i></span><span class="pop"></span><span class="cif"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:27%"></i><i class="hod" style="height:25%"></i></span><span class="pop"></span><span class="cif"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:36%"></i><i class="hod" style="height:39%"></i></span><span class="pop">I</span><span class="cif"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:30%"></i><i class="hod" style="height:28%"></i></span><span class="pop"></span><span class="cif"></span></div>
+          <div class="bar"><span class="duo"><i class="kc usek" style="height:100%"></i><i class="hod" style="height:62%"></i></span><span class="pop"></span><span class="cif"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:34%"></i><i class="hod" style="height:37%"></i></span><span class="pop">IV</span><span class="cif"></span></div>
           <div class="bar pusto"><span class="duo"><i class="kc"></i><i class="hod"></i></span><span class="pop"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:54%"></i><i class="hod" style="height:48%"></i></span><span class="pop"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:31%"></i><i class="hod" style="height:35%"></i></span><span class="pop">VII</span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:54%"></i><i class="hod" style="height:48%"></i></span><span class="pop"></span><span class="cif"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:31%"></i><i class="hod" style="height:35%"></i></span><span class="pop">VII</span><span class="cif"></span></div>
           <div class="bar hi"><span class="duo"><i class="kc" style="height:9%"></i><i class="hod" style="height:12%"></i></span><span class="pop"></span></div>
         </div>
+        <!-- Strop stupnice. Bez něj je pás bezrozměrný: sloupce se dají
+             porovnat mezi sebou, ale ne s ničím jiným, takže z grafu
+             nejde přečíst, jestli je nejvyšší měsíc padesát tisíc nebo
+             půl milionu. Leží uvnitř pásu, tedy nula bodů výšky. -->
+        <span class="strop" data-p="strop">100 000</span>
         <i class="ref" data-p="ref" style="transform:translateY(-32%)"><b>Průměr</b></i>
       </div>
 
