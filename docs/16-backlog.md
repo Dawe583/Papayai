@@ -173,10 +173,32 @@ zaniknout, je práce na vyhození.
 jen pro přihlášené, Action píše vlastním klíčem. Tím se sběr vrátí
 k životu bez commitů.
 
-**7. Přihlášení.** E-mail a heslo přes Supabase Auth. Proti magic linku
-i GitHub OAuth mluví totéž: appka je nainstalovaná PWA a přesměrování
-skončí v systémovém prohlížeči mimo ni. Účet `david@dsak.tech` už
-existuje, id `008cf553-2b95-4299-a9b0-a9a9f2dd4171`.
+**7. Přihlášení. HOTOVO** (`4855586` a `fb96098`). E-mail a heslo přes
+Supabase Auth. Proti magic linku i GitHub OAuth mluví totéž: appka je
+nainstalovaná PWA a přesměrování skončí v systémovém prohlížeči mimo ni.
+Účet `david@dsak.tech` existuje, id `008cf553-2b95-4299-a9b0-a9a9f2dd4171`.
+
+Čtyři kusy: `preview/screens/34-prihlaseni.html`, `preview/ucet.js`
+(síť a trezor, sourozenec `gh.js`), `preview/moduly/74-ucet.js`
+a cesta z Nastavení vedle Připojení.
+
+**Brána zatím není povinná, a je to rozhodnutí, ne nedodělek.**
+Přihlášení dnes nic neodemyká, protože synchronizace dat je položka 8
+a neexistuje: appka po přihlášení ukazuje přesně totéž co před ním.
+Zamknout přístroj by znamenalo vzít člověku vlastní data výměnou za nic,
+a appka je navíc offline first. V `app.js` je na to jediný přepínač
+`BRANA`. Přehodí se na `true` teprve tehdy, až data v databázi
+doopravdy poběží; první pohled, odhlášení a šipka zpátky jsou tři
+místa a žádné jiné o bráně neví.
+
+Změřeno: třináct cest chyby proti skutečným tvarům odpovědí Supabase
+a sedm stavů relace. Podstatné je, že nedosažitelná síť není důkaz
+o ničem: kdo jednou přihlášený byl, zůstane přihlášený i bez signálu,
+a ven ho pustí jedině to, že server obnovovací token výslovně odmítne.
+
+**Čeká na Davida:** potvrzovací mail. `mailer_autoconfirm` je vypnuté,
+takže do té doby vrací server `email_not_confirmed` a přihlásit se
+nepůjde. Obrazovka to řekne česky, ale dovnitř nepustí.
 
 **8. Okruh 2 databáze, sdílená provozní data.** Až po bodech 2 az 4,
 schéma se staví nad tvarem, který zůstane. Pět podmínek: migrace doplní
