@@ -785,7 +785,7 @@ async function githubNadDaty(b, chyby, ukony) {
       // Tisíce dělí D.cislo() tvrdou mezerou, ne obyčejnou.
       if (!/3\u00a0100 přidaných/.test(texty[0])) return false;
       if (!/teprve počítá/.test(texty[1]) || /\d přidaných/.test(texty[1])) return false;
-      if (!texty[2].includes('nedosáhlo se') || !repa[2].classList.contains('dira')) return false;
+      if (!texty[2].includes('nepodařilo se načíst') || !repa[2].classList.contains('dira')) return false;
       return 'hero 105 s aria, 3 účty a 2 pruhy, repa ok/počítá/chybí';
     });
 

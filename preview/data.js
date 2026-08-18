@@ -926,7 +926,12 @@ window.Etalon = window.Etalon || {};
                 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
   var MESICE_1 = ['Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen',
                   'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec'];
-  var MESICE_3 = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+  // Zkratky měsíců na osu grafu. Byly to římské číslice a byla to vada:
+  // na stupnici grafu je má kdo přečíst za desetinu vteřiny a VIII proti
+  // VII se od sebe pozná až po slabikování. Tři písmena z názvu měsíce
+  // se čtou rovnou, protože to není číslo k luštění, ale jméno.
+  var MESICE_3 = ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn',
+                  'čvc', 'srp', 'zář', 'říj', 'lis', 'pro'];
   var DNY = ['Neděle', 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota'];
   var DNY_2 = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'];
 

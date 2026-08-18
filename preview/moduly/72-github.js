@@ -430,7 +430,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       kusy(r.commitu, 'commit', 'commity', 'commitů') + ', řádky se počítají';
     else vpravo = r.commitu + ' ' + kusy(r.commitu, 'commit', 'commity', 'commitů') +
       (r.pridano || r.ubrano
-        ? ', ' + D.cislo(r.pridano) + ' přidaných, ' + D.cislo(r.ubrano) + ' ubraných'
+        ? ', ' + D.cislo(r.pridano) + ' řádků přidáno, ' + D.cislo(r.ubrano) + ' ubráno'
         : '');
     return '<div class="row"><span class="k">' + esc(r.repo) + '</span>' +
       '<span class="v muted">' + esc(vpravo) + '</span></div>';
@@ -593,7 +593,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var s = 'týden od ' + D.datumKratce(t.od) + ', ' + t.commitu + ' ' +
       kusy(t.commitu, 'commit', 'commity', 'commitů');
     if (!zamlcRadky) {
-      s += ', ' + D.cislo(t.pridano) + ' přidaných, ' + D.cislo(t.ubrano) + ' ubraných';
+      s += ', ' + D.cislo(t.pridano) + ' řádků přidáno, ' + D.cislo(t.ubrano) + ' ubráno';
     }
     if (typeof t.lidi === 'number') {
       s += ', ' + t.lidi + ' ' + kusy(t.lidi, 'člověk', 'lidé', 'lidí');
@@ -606,7 +606,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       Sloupec je v poloze Řádky dvoudílný a oba díly se počítají proti
       témuž stropu. Když týden přeteče, ukrojí se z HORNÍHO dílu, tedy
-      z ubraných: useknutá hlava má být useknutá shora, ne dorovnaná
+      z ubráno: useknutá hlava má být useknutá shora, ne dorovnaná
       dolů, jinak by spodní díl ukazoval míň, než kolik ho je. */
   function kresliSloupce(host, tydny, rezim, strop, zamlcRadky) {
     if (!host) return;
@@ -787,26 +787,38 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       nepíšou a prázdný sub odpadne. Revize se píšou i u člověka
       s nulou commitů: kdo čte cizí kód, je vidět tady. */
   function subCloveka(c) {
-    var casti = [];
+    // Dvě věty, ne řetěz čárek. Dřív to bylo všechno slepené do jedné
+    // řady oddělené čárkami a četlo se to jako telegram, ne jako česká
+    // věta: "naposledy 14. 8., větev main v acme/web, 2 PR sloučené,
+    // 2 revize, 1 issue zavřené, 9 dní práce". Kde se pracovalo a co
+    // se udělalo jsou dvě různé věci, tak jsou to dvě věty.
+    //
+    // Přívlastek stojí PŘED jménem, tedy "2 sloučené PR", ne "2 PR
+    // sloučené". To druhé je pořádek slov z angličtiny a je to ten
+    // hlavní důvod, proč obrazovka působila jako z překladače.
+    var kde = '';
     if (c.kdy) {
-      var s = 'naposledy ' + D.datumKratce(c.kdy);
-      if (c.vetev) s += ', větev ' + c.vetev;
-      if (c.repo) s += ' v ' + c.repo;
-      casti.push(s);
+      kde = 'Naposledy ' + D.datumKratce(c.kdy);
+      if (c.vetev) kde += ' ve větvi ' + c.vetev;
+      if (c.repo) kde += ' v ' + c.repo;
+      kde += '.';
     }
+    var pocty = [];
     if (c.prSloucenych) {
-      casti.push(c.prSloucenych + ' ' +
-        kusy(c.prSloucenych, 'PR sloučený', 'PR sloučené', 'PR sloučených'));
+      pocty.push(c.prSloucenych + ' ' +
+        kusy(c.prSloucenych, 'sloučený PR', 'sloučené PR', 'sloučených PR'));
     }
     if (c.revizi) {
-      casti.push(c.revizi + ' ' + kusy(c.revizi, 'revize', 'revize', 'revizí'));
+      pocty.push(c.revizi + ' ' + kusy(c.revizi, 'revize', 'revize', 'revizí'));
     }
     if (c.issuesZavrenych) {
-      casti.push(c.issuesZavrenych + ' ' +
-        kusy(c.issuesZavrenych, 'issue zavřené', 'issues zavřené', 'issues zavřených'));
+      pocty.push(c.issuesZavrenych + ' ' +
+        kusy(c.issuesZavrenych, 'zavřené issue', 'zavřená issues', 'zavřených issues'));
     }
-    if (c.dnuPrace) casti.push(D.dnu(c.dnuPrace) + ' práce');
-    return casti.join(', ');
+    if (c.dnuPrace) pocty.push(D.dnu(c.dnuPrace) + ' práce');
+    var veta = pocty.join(', ');
+    if (veta) veta = veta.charAt(0).toUpperCase() + veta.slice(1) + '.';
+    return [kde, veta].filter(Boolean).join(' ');
   }
 
   /** Má člověk v okně vůbec co ukázat? Ptá se na SOUČET, ne na délku
@@ -886,7 +898,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (r.stav === 'chybi') {
       return '<div class="item dira"><div>' +
         '<span class="txt">' + esc(r.repo) + '</span>' +
-        '<div class="sub">nedosáhlo se, čísla nejsou</div>' +
+        '<div class="sub">nepodařilo se načíst</div>' +
         '</div></div>';
     }
     var casti = [];
@@ -935,8 +947,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function objemPolozky(x) {
     if (!x.pridano && !x.ubrano) return '';
-    return '<div class="sub">' + esc(D.cislo(x.pridano) + ' přidaných, ' +
-      D.cislo(x.ubrano) + ' ubraných z PR včetně větve') + '</div>';
+    return '<div class="sub">' + esc(D.cislo(x.pridano) + ' řádků přidáno, ' +
+      D.cislo(x.ubrano) + ' ubráno, i z větví pull requestů') + '</div>';
   }
 
   function radekSlouceneho(x) {
