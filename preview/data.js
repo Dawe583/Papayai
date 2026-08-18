@@ -35,7 +35,7 @@ window.Etalon = window.Etalon || {};
   // zaniklo a uložená nula by už nešla opravit.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
-  var VERZE = 7;
+  var VERZE = 8;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -652,6 +652,84 @@ window.Etalon = window.Etalon || {};
         return p && (p.id === 'c7' || p.nazev === 'Tvorba aplikací');
       });
       if (!uz) x.cenik.push({ id: 'c7', nazev: 'Tvorba aplikací', cena: 96000, jednotka: 'od' });
+      return x;
+    },
+
+    /* 8: úklid vymyšlených dat z přístrojů, které se nainstalovaly dřív,
+       než osivo demo data pustilo (commit a1eb281). Repozitář je čistý
+       a byl vždycky; ta data leží v prohlížeči, protože osivo se nasadí
+       jedině do prázdného úložiště a migrace záznamy nikdy nemazaly.
+
+       PROČ JDE MAZAT PODLE PŘESNÉHO ID. Nová id vznikají jako
+       prefix + Date.now().toString(36) + tři číslice, viz noveId() níž,
+       tedy třeba kmf3x9k2h451. Base36 z dnešního času vždycky obsahuje
+       písmena, takže skutečný záznam nemůže mít id k1 ani z019 ani c2.
+       Bez toho by se muselo porovnávat podle obsahu a to je hádání.
+
+       DVĚ PASTI, obě by sáhly na živá data, a proto tu stojí každé pole
+       zvlášť a ne jeden seznam id přes celou databázi:
+
+       1. checklisty (web, agent, audit) a cenik (c1 az c7) vyrábí
+          i dnešní osivo. Jsou to živá data a nemažou se. Ceník navíc
+          nese Tvorbu aplikací pod c7, o kterou si David výslovně řekl.
+       2. Vymyšlené záznamy hodin dostávaly v osivu id 'c' + pořadí,
+          tedy c1, c2, c3. Je to TÁŽ podoba id, jakou má ceník, jen
+          v jiném poli. Mazání podle id bez ohledu na pole by Davidovi
+          smazalo ceník.
+
+       ZÁLOHA. Smazané se odkládá do localStorage pod vlastní klíč, ne
+       do dat appky: v datech by to zůstalo napořád a exportovalo by se
+       to s nimi. Takhle je to k dohledání, kdyby se ukázalo, že se
+       smazalo něco, co smazat nemělo, a nikomu to nepřekáží. */
+    8: function (x) {
+      var OSIVO = {
+        klienti: ['k1', 'k2', 'k3', 'k4', 'k5'],
+        zakazky: ['z019', 'z020', 'z023', 'z024', 'z025', 'z026'],
+        platby: ['p1', 'p2', 'p3', 'p4'],
+        nabidky: ['n1', 'n2', 'n3', 'n4'],
+        zapisy: ['w1', 'w2', 'w3', 'w4'],
+        sliby: ['s1', 's2', 's3', 's4'],
+        rozhodnuti: ['r1', 'r2', 'r3'],
+        naklady: ['x1', 'x2', 'x3', 'x4', 'x5']
+      };
+      // Vymyšlený záznam hodin. Jedině v poli zaznamy, viz past 2.
+      var HODINA_Z_OSIVA = /^c\d{1,3}$/;
+      var zaloha = {};
+      var smazano = 0;
+
+      Object.keys(OSIVO).forEach(function (pole) {
+        if (!Array.isArray(x[pole])) return;
+        var jde = OSIVO[pole];
+        var pryc = x[pole].filter(function (z) { return z && jde.indexOf(z.id) >= 0; });
+        if (!pryc.length) return;
+        zaloha[pole] = pryc;
+        smazano += pryc.length;
+        x[pole] = x[pole].filter(function (z) { return !z || jde.indexOf(z.id) < 0; });
+      });
+
+      if (Array.isArray(x.zaznamy)) {
+        var hodinyPryc = x.zaznamy.filter(function (c) {
+          return c && typeof c.id === 'string' && HODINA_Z_OSIVA.test(c.id);
+        });
+        if (hodinyPryc.length) {
+          zaloha.zaznamy = hodinyPryc;
+          smazano += hodinyPryc.length;
+          x.zaznamy = x.zaznamy.filter(function (c) {
+            return !c || typeof c.id !== 'string' || !HODINA_Z_OSIVA.test(c.id);
+          });
+        }
+      }
+
+      if (smazano) {
+        zaloha.kdy = new Date().toISOString();
+        zaloha.smazano = smazano;
+        try {
+          localStorage.setItem('etalon-osivo-zaloha', JSON.stringify(zaloha));
+        } catch (e) {
+          // Plné nebo nedostupné úložiště není důvod nechat vymyšlená
+          // data ležet dál. Záloha je pojistka, ne podmínka.
+        }
+      }
       return x;
     }
   };
