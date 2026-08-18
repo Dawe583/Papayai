@@ -117,11 +117,50 @@ Pořád platí: **zálohu předem**. Migrace je jediné místo v appce, které
 umí sníst uživateli data, a exportu se odsud vynutit nedá.
 
 **3. Škrt hodin.** Dvě obrazovky zanikají celé (Timesheet, Týdenní
-pohled), sedm se oseká, šest z patnácti pravidel Auditu zmizí, sedm
-dokumentů se přepíše. **Past:** `odtok()` na `data.js:1353` volá
-`penize()` a to sčítá `rozpracovano()`, které hodiny čte. Runway ani
-odtok na hodinách nezávisí, ale naivní smazání je shodí na výjimce.
+pohled), sedm se oseká, dokumenty se přepíšou.
 `docs/08-cim-nahradit-cas.md` se musí přepsat, ne nechat lhát.
+
+**PAST BYLA POPSANÁ ŠPATNĚ, a to v obou směrech.** Původně tu stálo, že
+`odtok()` volá `penize()`, které sčítá `rozpracovano()`, které čte
+hodiny, a že naivní smazání to shodí. Průzkum to rozkreslil celé a je to
+jinak.
+
+*Mělčí, než jak to znělo.* `odtok()` z `penize()` čte jedinou hodnotu,
+`zaplaceno` (`data.js:1456`), a ta se skládá výhradně z `db.platby`.
+Číslo, které z hodin přiteče, tedy `nefakturovano`, se v `odtok()`
+zahodí. **Runway se po škrtu hodin nezmění ani o korunu.**
+
+*Horší, než jak to znělo.* Větev s `penize()` se v `odtok()` spustí jen
+tehdy, když `danovyRezim !== 'pausalni'`. Výchozí hodnota je
+`'pausalni'` (`data.js:176`), takže na většině přístrojů se `penize()`
+z `odtok()` dnes nezavolá vůbec. Kdo `rozpracovano()` smaže a vyzkouší
+to na výchozím nastavení, nezjistí nic. Rozbije se to až člověku se
+zálohovým daňovým režimem, a naráz na Runway, na Panelu i v Settings.
+
+**Prázdné pole hodin nic neshodí, chybějící pole ano.** S
+`db.zaznamy = []` vrací všechno nulu a appka jede. Když ale pole zmizí
+úplně a funkce zůstanou, spadne `data.js:1019`, `1077`, `2013`, `2280`,
+`2391`, `2431`, `2475`, `2586` a `3315` na `undefined.reduce`. Škrt se
+proto dělá odshora dolů (obrazovky, moduly, pak datová vrstva), ne
+naopak.
+
+**Pravidla Auditu.** Ze čtrnácti umřou úplně R1, R2, R3, R8, R9, R10
+a polovina R11, R5 přijde o hodinovou větev. Přežijí R4, R6, R7, R12,
+R13, R14. Klesne tím `souhrnNalezu()` (`data.js:2741`) a s ním rytý
+řádek Revize na Runway.
+
+**Mrtvé věci, které odejdou s hodinami zadarmo:** `trvani()`
+(`data.js:942`) nikdo nevolá, `sedmDni()` (`data.js:1203`) se volá jen
+uvnitř `data.js`, `zacatek` u záznamu (`data.js:3466`) je zbytek stopek
+a čte ho jediné místo, `preview/moduly/10-cas.js:1171`.
+
+**Co NENÍ hodina, i když tak vypadá,** a nesmí se škrtnout: sazba
+v ceníku, paušál, `z.odhad`, a `z.cenaTyp === 'hodinová'`. To poslední
+je typ ceny, jehož jediný zdroj čísla jsou hodiny, takže se musí
+rozhodnout, čím se nahradí, ne jestli zmizí. Dnes na něm stojí
+`kFakturaci()` (`data.js:1086`) a bez náhrady by hodinová zakázka
+přestala jít vyfakturovat úplně (`fakturuj()` vrátí `null`,
+`data.js:3607`).
 
 **4. Sloučení obrazovek na 11**, viz mapa v položce 12.
 
