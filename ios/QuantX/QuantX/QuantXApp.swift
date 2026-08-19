@@ -84,9 +84,19 @@ final class Zdroj: NSObject, WKURLSchemeHandler {
 
 struct Obal: UIViewRepresentable {
 
+  // Obsluha schématu si musí někde držet silný odkaz. Kdyby se předala
+  // rovnou do konfigurace a nikdo si ji nedržel, uvolní se, a WebKit pak
+  // při prvním požadavku spadne na zavolání do prázdna. Drží ji Coordinator,
+  // který žije stejně dlouho jako pohled.
+  final class Coordinator {
+    let zdroj = Zdroj()
+  }
+
+  func makeCoordinator() -> Coordinator { Coordinator() }
+
   func makeUIView(context: Context) -> WKWebView {
     let nastaveni = WKWebViewConfiguration()
-    nastaveni.setURLSchemeHandler(Zdroj(), forURLScheme: "quantx")
+    nastaveni.setURLSchemeHandler(context.coordinator.zdroj, forURLScheme: "quantx")
     nastaveni.websiteDataStore = .default()
     nastaveni.allowsInlineMediaPlayback = true
     nastaveni.mediaTypesRequiringUserActionForPlayback = []
