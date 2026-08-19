@@ -1,4 +1,4 @@
-# QuantX pro iPhone, obal kolem sestavené appky
+# QuantX pro iPhone a pro Mac, obal kolem sestavené appky
 
 Tenhle projekt nedělá nic než to, že podá hotový `index.html` do WKWebView
 a přibalí ho do aplikace. Žádná logika, žádné vlastní obrazovky. Kdo chce
@@ -9,13 +9,26 @@ SwiftUI a je to dlouhá cesta. Tohle je krátká cesta k appce v telefonu.
 
 ## Co je potřeba
 
-Mac s Xcodem 15 nebo novějším. Cíl je iOS 17.
+Mac s Xcodem 15 nebo novějším. Cíle jsou iOS 17 a macOS 14.
+
+**Jeden cíl staví pro obojí.** Na iOS se WKWebView zabalí do
+`UIViewRepresentable`, na macOS do `NSViewRepresentable`, jinak je kód
+společný, protože WebKit je na obou stejný. V nastavení projektu to drží
+`SDKROOT = auto` a `SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx"`.
+Mac Catalyst je vědomě vypnutý: appka na Macu běží nativně, ne jako
+přenesený iPad.
+
+Na Macu to má smysl i věcný. Nová kompozice má na širokém okně **dvě
+dráhy**, čelo 564 bodů na hlavní čtení a bok 270 na kontext, a ty se na
+telefonu nikdy neukážou. Okno se proto otevírá na 1440 na 900 bodů, což
+je nejmenší šířka, kde je stůl celý vidět, a menší než 900 ho nepustí.
 
 ## Jak to spustit
 
 1. `python3 preview/build.py` v kořeni repozitáře, ať je `index.html` čerstvý.
 2. Poklepat na `ios/QuantX/QuantX.xcodeproj`.
-3. Vlevo nahoře vybrat cíl: iPhone simulátor, nebo připojený telefon.
+3. Vlevo nahoře vybrat cíl: **My Mac** pro Mac, nebo iPhone simulátor,
+   nebo připojený telefon. Tentýž cíl QuantX staví pro všechno.
 4. `Signing and Capabilities`, u `Team` vybrat svůj Apple ID. Xcode si sám
    vyrobí podpisový profil. Identifikátor `tech.dsak.quantx` klidně změň,
    když ho máš obsazený.

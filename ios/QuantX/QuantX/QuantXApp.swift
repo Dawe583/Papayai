@@ -1,4 +1,10 @@
-//  QuantX, obal pro iOS
+//  QuantX, obal pro iOS i pro macOS
+//
+//  Jeden cíl staví pro obojí. Na iOS se WKWebView zabalí do
+//  UIViewRepresentable, na macOS do NSViewRepresentable; jinak je kód
+//  společný, protože WebKit je na obou stejný. Na Macu to má navíc smysl
+//  věcný: nová kompozice má na širokém okně dvě dráhy, které se na
+//  telefonu nikdy neukážou.
 //
 //  Appka je jeden statický soubor index.html, který se skládá z preview/
 //  pomocí preview/build.py. Tenhle obal ho jen podá WKWebView a nic víc
@@ -21,6 +27,12 @@
 import SwiftUI
 import WebKit
 
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
+
 @main
 struct QuantXApp: App {
   var body: some Scene {
@@ -28,7 +40,17 @@ struct QuantXApp: App {
       Obal()
         .ignoresSafeArea()
         .preferredColorScheme(nil)
+        #if os(macOS)
+        // Na Macu se appka otevře v okně, které rovnou padne do dvou drah.
+        // Osm set padesát osm bodů je rám plochy, k tomu lišta modulů 240
+        // a okraje, tedy 1440 je nejmenší šířka, kde je stůl celý vidět.
+        .frame(minWidth: 900, idealWidth: 1440, minHeight: 600, idealHeight: 900)
+        #endif
     }
+    #if os(macOS)
+    .defaultSize(width: 1440, height: 900)
+    .windowResizability(.contentMinSize)
+    #endif
   }
 }
 
@@ -82,48 +104,65 @@ final class Zdroj: NSObject, WKURLSchemeHandler {
   func webView(_ webView: WKWebView, stop ukol: WKURLSchemeTask) {}
 }
 
-struct Obal: UIViewRepresentable {
+// Obsluha schématu si musí někde držet silný odkaz. Kdyby se předala
+// rovnou do konfigurace a nikdo si ji nedržel, uvolní se, a WebKit pak
+// při prvním požadavku spadne na zavolání do prázdna. Drží ji Coordinator,
+// který žije stejně dlouho jako pohled.
+final class Drzitel {
+  let zdroj = Zdroj()
+}
 
-  // Obsluha schématu si musí někde držet silný odkaz. Kdyby se předala
-  // rovnou do konfigurace a nikdo si ji nedržel, uvolní se, a WebKit pak
-  // při prvním požadavku spadne na zavolání do prázdna. Drží ji Coordinator,
-  // který žije stejně dlouho jako pohled.
-  final class Coordinator {
-    let zdroj = Zdroj()
-  }
-
-  func makeCoordinator() -> Coordinator { Coordinator() }
-
-  func makeUIView(context: Context) -> WKWebView {
+// Stavba pohledu je na obou systémech tatáž, liší se jen obal kolem ní,
+// proto stojí zvlášť a ne dvakrát opsaná.
+func postavWeb(_ drzitel: Drzitel) -> WKWebView {
     let nastaveni = WKWebViewConfiguration()
-    nastaveni.setURLSchemeHandler(context.coordinator.zdroj, forURLScheme: "quantx")
+    nastaveni.setURLSchemeHandler(drzitel.zdroj, forURLScheme: "quantx")
     nastaveni.websiteDataStore = .default()
+    #if canImport(UIKit)
     nastaveni.allowsInlineMediaPlayback = true
     nastaveni.mediaTypesRequiringUserActionForPlayback = []
+    #endif
 
     // Appka si zvuk pouští sama a nemá vlastní přehrávač, takže tady
     // stačí, aby se nespouštěl na celou obrazovku.
     nastaveni.defaultWebpagePreferences.allowsContentJavaScript = true
 
     let web = WKWebView(frame: .zero, configuration: nastaveni)
+
+    #if canImport(UIKit)
     web.isOpaque = false
     web.backgroundColor = .clear
-    web.scrollView.backgroundColor = .clear
 
     // Přístroj se netahá za okraje. Rolování řeší stránka sama a odpružení
-    // na konci by u ryté desky vypadalo jako vada.
+    // na konci by u ryté desky vypadalo jako vada. WKWebView na macOS
+    // vlastní scrollView nevystavuje, tam to řídí stránka sama.
+    web.scrollView.backgroundColor = .clear
     web.scrollView.bounces = false
     web.scrollView.contentInsetAdjustmentBehavior = .never
     web.scrollView.showsVerticalScrollIndicator = false
 
     // Šipky zpět a vpřed nemá appka kam vést, je jednostránková.
     web.allowsBackForwardNavigationGestures = false
+    #else
+    web.setValue(false, forKey: "drawsBackground")
+    #endif
 
     if let url = URL(string: "quantx://local/index.html") {
       web.load(URLRequest(url: url))
     }
     return web
-  }
+}
 
+#if canImport(UIKit)
+struct Obal: UIViewRepresentable {
+  func makeCoordinator() -> Drzitel { Drzitel() }
+  func makeUIView(context: Context) -> WKWebView { postavWeb(context.coordinator) }
   func updateUIView(_ web: WKWebView, context: Context) {}
 }
+#else
+struct Obal: NSViewRepresentable {
+  func makeCoordinator() -> Drzitel { Drzitel() }
+  func makeNSView(context: Context) -> WKWebView { postavWeb(context.coordinator) }
+  func updateNSView(_ web: WKWebView, context: Context) {}
+}
+#endif
