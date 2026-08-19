@@ -4281,14 +4281,6 @@ body.plochy::after { display: none; }
             <span class="k" data-p="terminLbl">Termín, za 12 dní</span>
             <span class="v"><input class="psaci hodnota" type="date" data-pole="termin" value="2025-08-16" aria-label="Termín"></span>
           </div>
-          <div class="row">
-            <span class="k" data-p="hodinyLbl">Hodiny, 40,0 z</span>
-            <span class="v"><input class="psaci hodnota tab" data-pole="odhad" inputmode="numeric" value="60" aria-label="Odhad hodin"></span>
-          </div>
-          <div class="row">
-            <span class="k" data-p="sazbaLbl">Skutečná sazba</span>
-            <span class="v" data-p="sazba">1 500 Kč/h</span>
-          </div>
         </div>
 
         <div class="pair mt2 roste2">
@@ -4304,7 +4296,10 @@ body.plochy::after { display: none; }
             <button class="spinac" data-akce="smaz">Ano, smazat</button>
             <i class="viko"><span class="lbl">Smazat</span></i>
           </div>
-          <button class="pill solid" data-akce="hodiny">Zapsat hodiny</button>
+          <!-- Hlavní akce zakázky je vystavit z ní podklad k faktuře.
+               Stálo tu Zapsat hodiny, což s hodinami odešlo, a bylo to
+               navíc tak dlouhé, že tlačítko vyteklo z desky ven. -->
+          <button class="pill solid" data-akce="fakturovat">Fakturovat</button>
         </div>
 
       </div>

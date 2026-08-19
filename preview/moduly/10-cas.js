@@ -896,7 +896,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var akce = b.dataset.akce;
         if (akce === 'faze') plochaFazi();
         if (akce === 'checklist') plochaSeznamu();
-        if (akce === 'hodiny') zapisNaZakazku();
+        // Podklad k faktuře pro tuhle zakázku. Obrazovka faktura si ho
+        // složí sama z toho, co na zakázce je, tedy z ceny, záloh a už
+        // vystavených faktur. Hodiny do toho nevstupují.
+        if (akce === 'fakturovat') {
+          var zf = zakazkaVDetailu();
+          if (zf) A().jdi('faktura', zf.id);
+        }
         if (akce === 'smaz') smazZakazku();
       });
     },
@@ -921,18 +927,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       vloz(el, 'cena', z.cena ? cislo(z.cena) : '');
       pis(el, 'terminLbl', z.termin ? 'Termín, ' + D.zbyva(z.termin) : 'Termín, není');
       vloz(el, 'termin', z.termin || '');
-      pis(el, 'hodinyLbl', 'Hodiny, ' + D.hodiny(zd.hodin * 60) + ' z');
-      vloz(el, 'odhad', z.odhad ? String(z.odhad) : '');
-      // U pevné ceny je zajímavá skutečná sazba, tedy cena dělená
-      // odpracovanými hodinami. Klesá s každou hodinou a je to jediné
-      // číslo, které řekne, jestli byla cena spočítaná dobře.
-      // U hodinovky je sazba domluvená a nemění se.
-      pis(el, 'sazbaLbl', z.cenaTyp === 'pevná' ? 'Skutečná sazba' : 'Sazba');
-      // Skutečná sazba klesá s každou zapsanou hodinou, takže se přestaví
-      // jen ta část zápisu, která se opravdu změnila.
-      pisTise(el, 'sazba', z.cenaTyp === 'pevná'
-        ? cislo(zd.sazba) + ' Kč/h' + (zd.podSazbou ? ', pod sazbou' : '')
-        : cislo(D.db.nastaveni.sazba) + ' Kč/h, hodinově');
 
       var c = seznamZakazky(z);
       pis(el, 'seznam', c
