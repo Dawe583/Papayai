@@ -8,14 +8,12 @@
 
 /* Begin PBXBuildFile section */
 		A100000000000000000000B1 /* QuantXApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000F1 /* QuantXApp.swift */; };
-		A100000000000000000000B2 /* Web in Resources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000F3 /* Web */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		A100000000000000000000E1 /* QuantX.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QuantX.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A100000000000000000000F1 /* QuantXApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantXApp.swift; sourceTree = "<group>"; };
 		A100000000000000000000F2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		A100000000000000000000F3 /* Web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Web; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -42,7 +40,6 @@
 			children = (
 				A100000000000000000000F1 /* QuantXApp.swift */,
 				A100000000000000000000F2 /* Info.plist */,
-				A100000000000000000000F3 /* Web */,
 			);
 			path = QuantX;
 			sourceTree = "<group>";
@@ -62,10 +59,10 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A10000000000000000000051 /* Build configuration list for PBXNativeTarget "QuantX" */;
 			buildPhases = (
-				A100000000000000000000C3 /* Přibalit index.html */,
 				A100000000000000000000C2 /* Sources */,
 				A100000000000000000000C1 /* Frameworks */,
 				A100000000000000000000C4 /* Resources */,
+				A100000000000000000000C3 /* Přibalit index.html */,
 			);
 			buildRules = (
 			);
@@ -114,7 +111,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A100000000000000000000B2 /* Web in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -123,18 +119,20 @@
 /* Begin PBXShellScriptBuildPhase section */
 		A100000000000000000000C3 /* Přibalit index.html */ = {
 			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputPaths = (
+				"$(SRCROOT)/pripravit.sh",
+				"$(SRCROOT)/../../index.html",
 			);
 			name = "Přibalit index.html";
 			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Web/index.html",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"$SRCROOT/pripravit.sh\"\n";
+			shellPath = /bin/bash;
+			shellScript = "set -euo pipefail\n\"$SRCROOT/pripravit.sh\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -195,6 +193,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -216,6 +215,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;

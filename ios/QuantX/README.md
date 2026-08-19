@@ -21,9 +21,21 @@ Mac s Xcodem 15 nebo novějším. Cíl je iOS 17.
    když ho máš obsazený.
 5. `Cmd R`.
 
-Kopírování `index.html` do aplikace řeší první krok buildu, skript
+Kopírování `index.html` do aplikace řeší poslední krok buildu, skript
 `pripravit.sh`. Do telefonu se tedy nikdy nedostane starší sestavení, než
 jaké leží v repozitáři, a ručně se na to nedá zapomenout.
+
+Skript zapisuje **rovnou do sestaveného balíčku**, ne do zdrojů. Xcode má
+od verze 15 zapnuté User Script Sandboxing a build, který si přepisuje
+vlastní zdroje, odmítne. Odmítá to právem: takový build není
+reprodukovatelný, protože při druhém spuštění pracuje s jiným vstupem než
+při prvním. Fáze má proto deklarované, co čte (`pripravit.sh` a
+`index.html` v kořeni) a co vyrábí (`Web/index.html` v balíčku), a běží
+až za kopírováním zdrojů, aby měla kam psát.
+
+Kdyby build i tak padal na `deny(1) file-read-data`, je to nouzová páka:
+v nastavení targetu přepnout `ENABLE_USER_SCRIPT_SANDBOXING` na `NO`.
+Je to ústupek, ne oprava, tak si k tomu poznamenej proč.
 
 ## Na co si dát pozor
 
@@ -35,9 +47,10 @@ dolarů ročně to protáhne na rok. Je to omezení Applu, ne téhle appky.
 VPN a správa zařízení, tam potvrdit svůj profil. Bez toho iOS aplikaci
 nespustí a napíše jen, že jí nedůvěřuje.
 
-**Složka `QuantX/Web/` se negeneruje do repozitáře.** Vyrábí ji
-`pripravit.sh` při každém buildu, protože přibalit půldruhého megabajtu
-sestaveného souboru podruhé do gitu nemá smysl.
+**Složka `QuantX/Web/` v projektu není a nemá být.** Sestavená appka jde
+do balíčku rovnou při buildu, do gitu nepatří a mezi zdroji projektu taky
+ne. Když skript spustíš ručně mimo Xcode, složku si vyrobí vedle projektu,
+aby sis výsledek mohl prohlédnout, ale build ji nepoužívá.
 
 ## Proč vlastní schéma quantx:// a ne file://
 
@@ -67,4 +80,8 @@ objektů je definovaných, nic neodkazuje do prázdna a závorky sedí, ale
 jestli build projde napoprvé, se z Linuxu zjistit nedá. Kdyby Xcode
 projekt odmítl otevřít, jde to obejít za pět minut: `File, New, Project,
 App`, jméno QuantX, rozhraní SwiftUI, pak do něj přetáhnout
-`QuantXApp.swift` a složku `Web` a smazat vygenerovaný `ContentView.swift`.
+`QuantXApp.swift` a smazat vygenerovaný `ContentView.swift`. Pak přidat
+build fázi `New Run Script Phase`, dát ji úplně dolů, do těla napsat
+`set -euo pipefail` a na další řádek `"$SRCROOT/pripravit.sh"`, a doplnit
+jí vstupy `$(SRCROOT)/pripravit.sh` a `$(SRCROOT)/../../index.html`
+a výstup `$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Web/index.html`.

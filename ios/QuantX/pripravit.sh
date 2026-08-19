@@ -1,26 +1,38 @@
-#!/bin/sh
-# Přibalí sestavenou appku do obalu pro iOS.
+#!/bin/bash
+# Přibalí sestavenou appku do balíčku aplikace.
 #
-# Spouští se sám jako první krok každého buildu v Xcode, takže se do
-# telefonu nikdy nedostane starší index.html, než jaký leží v repozitáři.
-# Ručně se dá pustit taky, ze složky ios/QuantX: ./pripravit.sh
-set -e
+# Spouští se jako poslední krok buildu v Xcode, takže se do telefonu nikdy
+# nedostane starší index.html, než jaký leží v repozitáři. Ručně se dá
+# pustit taky, ze složky ios/QuantX: ./pripravit.sh
+#
+# PROČ SE NEZAPISUJE DO ZDROJŮ. Dřív skript kopíroval do QuantX/Web/, tedy
+# do zdrojového stromu vedle projektu. Se zapnutým User Script Sandboxing
+# to Xcode odmítne, a odmítá to právem: build, který si přepisuje vlastní
+# zdroje, není reprodukovatelný a při druhém spuštění pracuje s jiným
+# vstupem než při prvním. Zapisuje se proto rovnou do sestaveného balíčku,
+# jehož cestu Xcode předává v TARGET_BUILD_DIR.
+set -euo pipefail
 
-KOREN=$(cd "$(dirname "$0")/../.." && pwd)
-CIL="$(cd "$(dirname "$0")" && pwd)/QuantX/Web"
+# Kořen repozitáře. V Xcode je SRCROOT složka s projektem, tedy ios/QuantX,
+# takže kořen leží o dvě patra výš. Při ručním spuštění se odvodí z cesty
+# ke skriptu, aby šlo obojí.
+ZAKLAD="${SRCROOT:-$(cd "$(dirname "$0")" && pwd)}"
+KOREN="$(cd "$ZAKLAD/../.." && pwd)"
 
 if [ ! -f "$KOREN/index.html" ]; then
   echo "error: $KOREN/index.html neexistuje. Spusť nejdřív python3 preview/build.py" >&2
   exit 1
 fi
 
+# Cíl. V Xcode přímo do balíčku, jinak do složky vedle projektu, aby si
+# ruční spuštění šlo výsledek prohlédnout.
+if [ -n "${TARGET_BUILD_DIR:-}" ] && [ -n "${UNLOCALIZED_RESOURCES_FOLDER_PATH:-}" ]; then
+  CIL="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Web"
+else
+  CIL="$ZAKLAD/QuantX/Web"
+fi
+
 mkdir -p "$CIL"
 cp "$KOREN/index.html" "$CIL/index.html"
-
-# Manifest a ikony appka v obalu nepotřebuje, ikonu jí dává Xcode.
-# Kopíruje se jen to, na co se index.html odkazuje relativně.
-for S in logo.png logo.svg; do
-  [ -f "$KOREN/$S" ] && cp "$KOREN/$S" "$CIL/$S"
-done
 
 echo "přibaleno: $(wc -c < "$CIL/index.html") znaků do $CIL"
