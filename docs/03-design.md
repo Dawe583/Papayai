@@ -77,8 +77,12 @@ skutečném panelu je rytá čára vedená přes celou desku.
 
 Součet vystouplých ploch (přístroje, tlačítka, počítadla) má zůstat **pod
 18 procenty plochy displeje**. Není to estetický pocit, je to měřitelné číslo
-a náhled ho hlídá skriptem `preview/dev.js`. Když číslo roste, znamená to, že
-se do rozvržení vrací krabičky.
+a hlídá ho `preview/projdi.js` na appce ve skutečné velikosti telefonu, 390 na
+844 bodů, proti obdélníku `.stage`. Rámečkové skripty `preview/dev.js`
+a `preview/check.js` totéž číslo jen vypisují pod jménem `vyvysRamec`: jejich
+rámeček měří 302 na 648 bodů, což není žádný telefon, a podíl v něm vychází
+zhruba dvojnásobný. Když číslo roste, znamená to, že se do rozvržení vracejí
+krabičky.
 
 ### Anatomie obrazovky
 

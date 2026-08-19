@@ -19,11 +19,11 @@
    do index.html, aby se předkešovaná stránka '/' v ZAKLAD na zařízeních
    obnovila hned při instalaci nové obsluhy, ne až první online
    návštěvou. */
-<<<<<<< HEAD
-const KES = 'etalon-350dc708cc52';
-=======
-const KES = 'etalon-855bd22b1918';
->>>>>>> 66a5446 (Evidence hodin je pryč celá, od obrazovek až po uložená data)
+/* Jméno keše sem píše preview/build.py z otisku sestavené appky, viz
+   orazitkuj_obsluhu(). Ručně se nemění a smí tu být PRÁVĚ JEDNOU:
+   přepis běží přes re.sub(count=1), takže druhá deklarace by si držela
+   starý otisk a stará keš by se v activate nikdy nesmazala. */
+const KES = 'etalon-41566b66e639';
 
 const ZAKLAD = [
   '/',

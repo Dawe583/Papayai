@@ -6,6 +6,10 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+// Seznam vyvýšených prvků je v repozitáři jednou a sdílejí ho čtyři brány,
+// viz preview/vyvysene.js. Do stránky se posílá argumentem, protože
+// funkce uvnitř $$eval běží v prohlížeči a na proměnné z Node nedosáhne.
+const { VYVYSENE } = require('./vyvysene');
 
 const OUT = process.env.ETALON_OUT || '/tmp/etalon-dev';
 const frag = process.argv[2];
@@ -45,7 +49,7 @@ fs.writeFileSync(html, page);
   await p.goto('file://' + html);
   await p.waitForTimeout(350);
 
-  const m = await p.$$eval('.screen', els => els.map(e => {
+  const m = await p.$$eval('.screen', (els, vyvysene) => els.map(e => {
     const over = e.scrollHeight - e.clientHeight;
     const stage = e.querySelector('.stage');
     // Plocha je pružná, takže obsah z ní může vytéct na lištu, aniž by
@@ -58,19 +62,60 @@ fs.writeFileSync(html, page);
       const last = kids[kids.length - 1];
       if (last) clear = Math.round(stage.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom);
     }
-    // kolik plochy zabírají vystupující předměty, hrubý odhad vzdušnosti
-    const raised = [...e.querySelectorAll('.obj, .instrument, .well, .pill, .flap, .groove')]
+    /* Kolik plochy zabírají vystupující předměty. Medailon v liště se
+       nepočítá, doktrína ho bere jako součást rámu appky; ve fragmentu
+       lišta obvykle není, ale filtr tu stojí, aby dev.js počítal totéž
+       co check.js a stul.js.
+
+       JMENOVATEL JE OBDÉLNÍK .stage, ne .screen, a je to změna z 19.
+       srpna. Doktrína měří rozpočet proti ploše displeje a na telefonu
+       to vypadá jako totéž, ale není: .screen nese nahoře stavový řádek
+       a dole lištu a kolem dokola výplň var(--pad-t) a var(--pad-x),
+       takže je o polovinu větší než rám obsahu. Změřeno v tomhle
+       rámečku na fragmentu 26-radar: .screen 302 na 648, .stage 246 na
+       558, tedy poměr ploch 1,426. V galerii vyjde 1,569, protože tam
+       pod plochou stojí ještě lišta a .stage měří 246 na 505; fragment
+       ji obvykle nemá. Na stole je rozdíl ještě větší, tam je .screen celé okno
+       včetně seznamu modulů 240 bodů a osmnáctiprocentní strop by proti
+       němu neměřil nic. Čísla proti .screen se s čísly proti .stage tedy
+       NEDAJÍ srovnávat, jsou zhruba o třetinu nižší.
+
+       DRUHÁ VĚC, KTEROU MÁ ČÍST KAŽDÝ, KOMU TU VYSKOČÍ POZOR: fragment
+       se tu kreslí v rámečku 302 na 648 bodů, což je užší i nižší než
+       každý skutečný telefon (nejužší, který iOS obsluhuje, má 375).
+       Plocha obsahu tu měří 246 na 558, v appce na iPhonu 16 měří 346
+       na 749, tedy 1,89 krát víc, a vyvýšený předmět je přitom v obou
+       stejně velký. Podíl tady proto vychází vyšší: Radar 18,6 % ve
+       fragmentu proti 9,9 % v appce a Přihlášení 19,8 % proti 13,4 %,
+       tedy zhruba dvojnásobek, a Scenarios 23,7 % proti 3,1 %, tedy
+       osminásobek, protože pult ve fragmentu drží zástupný obsah a
+       natáhne se přes celou šířku plochy. Naměřená tabulka z živé appky
+       na třech telefonech je v hlavičce preview/check.js.
+
+       PROTO SE TO JMENUJE vyvysRamec A NENÍ TO BRANA. Rozhodnuto 19.
+       srpna: osmnáctiprocentní strop z doktríny se měří tam, kde je
+       geometrie skutečná, tedy v preview/projdi.js nad appkou na 390 na
+       844 (tam je nejvýš 13,9 % a číslo jde do návratového kódu) a na
+       stole v preview/stul.js (nejvýš 6,4 %). Tady se číslo vypisuje
+       dál, protože ve vývojové smyčce je užitečné vidět, že plocha
+       fragmentu povyrostla, ale POZOR z něj nedělá: v rámečku 302 na
+       648 bodů, který není žádný telefon, by hlásilo poplach u tří
+       fragmentů, které v appce projdou s rezervou. Celý důvod je
+       v hlavičce preview/check.js, oddíl ROZHODNUTO. */
+    const raised = [...e.querySelectorAll(vyvysene)]
+      .filter(n => !n.closest('.dock'))
       .map(n => { const r = n.getBoundingClientRect(); return r.width * r.height; })
       .reduce((a, c) => a + c, 0);
-    const sr = e.getBoundingClientRect();
+    const st = stage ? stage.getBoundingClientRect() : null;
     return {
       overflow: over,
       stageOver,
       clear,
-      stageHeight: stage ? Math.round(stage.getBoundingClientRect().height) : null,
-      raisedPct: Math.round(100 * raised / (sr.width * sr.height))
+      stageHeight: stage ? Math.round(st.height) : null,
+      vyvysRamec: st && st.width * st.height
+        ? Math.round(1000 * raised / (st.width * st.height)) / 10 : null
     };
-  }));
+  }), VYVYSENE);
 
   const phone = await p.$('.phone');
   const den = path.join(OUT, name + '-den.png');
@@ -88,7 +133,7 @@ fs.writeFileSync(html, page);
     preteceniPlochy: r.stageOver,     // musí být 0
     mistoNadListou: r.clear,          // musí být aspoň 24
     vyskaPlochy: r.stageHeight,
-    vystoupleProcent: r.raisedPct,    // vystouplé předměty, drž pod 18
+    vyvysRamec: r.vyvysRamec,         // proti .stage RÁMEČKU, není brána, viz komentář výš
     chyby: errs
   }, null, 1));
   console.log('DEN: ' + den);
@@ -97,7 +142,10 @@ fs.writeFileSync(html, page);
   if (r.overflow > 0) bad.push('obrazovka přetéká o ' + r.overflow + ' bodů');
   if (r.stageOver > 0) bad.push('obsah vytéká z plochy o ' + r.stageOver + ' bodů a leze na lištu');
   if (r.clear !== null && r.clear < 24) bad.push('nad lištou je jen ' + r.clear + ' bodů místa, medailon do obsahu naráží');
-  if (r.raisedPct > 18) bad.push('vystouplé předměty zabírají ' + r.raisedPct + ' procent plochy, je to moc');
   if (bad.length) console.log('POZOR: ' + bad.join('; ') + '. Zkrať obsah nebo zvětš mezery.');
   else console.log('OK, obrazovka sedí.');
+  if (r.vyvysRamec !== null && r.vyvysRamec > 18) console.log(
+    'Vyvýšené plochy zabírají ' + r.vyvysRamec.toFixed(1) + ' procenta plochy RÁMEČKU. ' +
+    'Není to brána: rámeček je 302 na 648 bodů a podíl v něm vychází zhruba dvojnásobný ' +
+    'než v appce. Rozpočet z doktríny hlídá preview/projdi.js na 390 na 844.');
 })();

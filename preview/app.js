@@ -2608,7 +2608,14 @@ window.Etalon = window.Etalon || {};
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js').catch(function () {});
+      // Prázdný .catch tady stál od začátku a mlčel i tehdy, když se
+      // sw.js kvůli neuklizeným znakům sloučení nedal naparsovat:
+      // registrace spadla, appka přestala jet offline a v konzoli
+      // nebylo ani slovo. Chyba se proto vypisuje.
+      navigator.serviceWorker.register('/sw.js').catch(function (chyba) {
+        console.error('servisní obsluha se nezaregistrovala, appka ' +
+          'nepojede offline:', chyba);
+      });
     });
   }
 

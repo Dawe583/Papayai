@@ -51,6 +51,10 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+// Seznam vyvýšených prvků je v repozitáři jednou a sdílejí ho čtyři brány,
+// viz preview/vyvysene.js. Do stránky se posílá argumentem, protože měření
+// běží v prohlížeči a na proměnné z Node nedosáhne.
+const { VYVYSENE } = require('./vyvysene');
 
 const root = path.resolve(__dirname, '..');
 const OUT = process.env.ETALON_OUT || '/tmp/etalon-dev';
@@ -1261,16 +1265,63 @@ async function prazdnaAppka(b) {
     await p.evaluate(([v, id]) => window.Etalon.app.jdi(v, id), [v, ARG[v] || null]);
     await p.waitForTimeout(420);
 
-    const m = await p.evaluate(() => {
+    /* ROZPOČET VYVÝŠENÉ PLOCHY SE OD 19. SRPNA POČÍTÁ TADY A JE TO
+       JEDINÁ BRÁNA NAD SKUTEČNOU GEOMETRIÍ TELEFONU. Dvě věci se
+       změnily a obojí byla oprava, ne úprava.
+
+       Za prvé seznam prvků. Do 19. srpna měl tenhle skript vlastní sadu
+       devíti selektorů '.obj, .instrument, .pill, .flap, .groove,
+       .field, .card, .jar, .krytka', kdežto ostatní brány braly sedm
+       ze sdíleného preview/vyvysene.js. Ze zdejších devíti nemají
+       .field, .card ani .jar v sestavené appce jediný výskyt a v CSS
+       jediné pravidlo, tedy počítaly nulu; naopak .well a .medallion
+       tady chyběly. Sdílený seznam je proto přesnější, ne mírnější.
+       Změřeno na 390 na 844 (podíl proti .stage, stará sada vlevo):
+
+         Zápis            1,6 %  na  2,9 %   přibyly .well a .medallion
+         Detail zakázky   4,6 %  na  2,4 %   odešla .krytka
+         Detail klienta   3,9 %  na  1,7 %   odešla .krytka
+         Data             5,0 %  na  2,8 %   odešla .krytka
+
+       .krytka měří 120 na 44 bodů (etalon.css:588), tedy 2,2 % plochy
+       .stage, a v seznamu vědomě není: etalon.css u ní říká, že je to
+       plech přiléhající k desce, ne vystouplý předmět. Kdo ji tam bude
+       chtít vrátit, ať to udělá v preview/vyvysene.js, aby to platilo
+       pro všechny čtyři brány najednou.
+
+       Za druhé jmenovatel. Byl obdélník .screen, teď je .stage, stejně
+       jako v check.js, dev.js a stul.js. Plán tvrdil, že na telefonu
+       je to tatáž plocha; změřeno to tak není ani v appce. Na 390 na
+       844 měří .screen 390 na 844 a .stage 334 na 719, tedy poměr
+       ploch 1,371, a na obrazovkách bez lišty (Úvod, Zápis, Přihlášení)
+       334 na 808, tedy 1,220. Rozdíl proti .screen tudíž není nula
+       nikde a čísla proti .screen jsou zhruba o třetinu nižší.
+
+       PROČ JEDNO DESETINNÉ MÍSTO. Nejtěsnější obrazovka je Přihlášení
+       se 17,9 % na iPhonu SE. Celé číslo by ze 17,9 udělalo 18 a ze
+       18,4 taky 18, takže by podmínka "> 18" pustila obojí. Na desetině
+       procenta tady doopravdy záleží.
+
+       ZMĚŘENO PO ZÁSAHU, aby bylo proti čemu srovnávat. Na 390 na 844
+       je nejvýš Přihlášení 13,9 %, pak Radar 10,7, Hledání 6,7,
+       Hromádka 5,1 a GitHub 4,0; jedenáct obrazovek má nulu. Na 375 na
+       667 (iPhone SE, změřeno kopií tohohle skriptu s jiným viewportem)
+       je nejvýš Přihlášení 17,9 %, pak Radar 14,8 a Hledání 8,9. Strop
+       18 tedy drží na obou velikostech, na SE s rezervou desetiny
+       procenta. Kdo bude chtít SE přeměřit, stačí sed nad jediným
+       řádkem viewportu níž; trvale se tu druhá šířka neměří, protože
+       by to zdvojnásobilo běh, který je dnes zhruba tříminutový. */
+    const m = await p.evaluate((vyvysene) => {
       const el = document.querySelector('.view.on .screen');
       if (!el) return null;
       const stage = el.querySelector('.stage');
       const dock = el.querySelector('.dock');
-      const raised = [...el.querySelectorAll('.obj, .instrument, .pill, .flap, .groove, .field, .card, .jar, .krytka')]
+      const raised = [...el.querySelectorAll(vyvysene)]
         .filter(n => !n.closest('.dock'))
         .map(n => { const r = n.getBoundingClientRect(); return r.width * r.height; })
         .reduce((a, c) => a + c, 0);
-      const r = el.getBoundingClientRect();
+      const st = stage ? stage.getBoundingClientRect() : null;
+      const plocha = st ? st.width * st.height : 0;
       let clear = null;
       if (stage) {
         const kids = [...stage.children].filter(n => n.getBoundingClientRect().height > 0);
@@ -1280,11 +1331,11 @@ async function prazdnaAppka(b) {
       return {
         preteceni: stage ? Math.max(0, stage.scrollHeight - stage.clientHeight) : 0,
         nadListou: dock ? clear : null,
-        vystoupleProc: Math.round(100 * raised / (r.width * r.height)),
+        vystoupleProc: plocha ? Math.round(1000 * raised / plocha) / 10 : 0,
         prazdne: el.innerText.trim().length < 12,
         rozbite: el.closest('.view').classList.contains('rozbite')
       };
-    });
+    }, VYVYSENE);
 
     if (m) {
       radky.push({ pohled: v, ...m });
@@ -2180,6 +2231,148 @@ async function prazdnaAppka(b) {
     return napis + ', odloženo ' + id + ', zbylo ' + zbylo;
   });
 
+  /* OBĚ ZKOUŠKY KROKU 6 STOJÍ AŽ TADY, NA KONCI, A JE TO ZMĚŘENÝ DŮVOD.
+     Ťuknutí do řádku úkonu appku někam pošle a zaostřovací obchůzka
+     projde všechny obrazovky i s úpravou nabídky. Když stály uprostřed
+     seznamu úkonů, spadla po nich zkouška data ("datum jde zapsat
+     z číselné klávesnice"), která přijde o dva úkony později: sama si
+     obrazovku Nastavení nastavuje bez čekání a zastihla ji rozjetou.
+     Změřeno oběma směry: bez těchhle dvou zkoušek 33 úkonů a nula
+     selhání, s nimi uprostřed 35 úkonů a jedno selhání, s nimi na konci
+     35 úkonů a nula selhání. Úkony na sobě nemají záviset, ale dokud
+     závisí, patří nová zkouška na konec, ne doprostřed.
+     Po sobě obě uklízejí: fokus se sundá a appka se vrátí na Panel. */
+  /* ZAOSTŘENÍ NESMÍ POSUNOUT ANI BOD.
+     Od kroku 6 nese obrys každý ovládatelný prvek pořád a v klidu je
+     průhledný (etalon.css, oddíl Zaostření z klávesnice). Obrys se
+     kreslí mimo box a do rozvržení nikdy nemluví, ale zápis, který
+     vzniká až při :focus-visible, se dá přebít místním stylem, a pak
+     se posune to, co si prvek při zaostření dokreslí jinak. Tahle
+     zkouška se ptá měřením, ne čtením CSS.
+
+     Obdélník se bere PROTI RODIČI, ne proti oknu: zaostření může
+     rolovat plochu a posun celého okna není posun prvku. Měří se i
+     soused pod prvkem, protože přeskládání se pozná právě na něm.
+
+     Co se tu vědomě NEMĚŘÍ: jednobodové dosednutí psací řádky
+     (@keyframes zaostreni v pohyb.css). Je to transform, tedy pohyb
+     bez účtu v rozvržení, trvá 0,18 s a končí v klidové poloze; je to
+     doktrína (pero se dotklo papíru), ne vada. Kdyby se měřilo uvnitř
+     těch 180 ms, hlásilo by to jeden bod na psacích polích. */
+  const FOKUS_MERENI = () => {
+    const view = document.querySelector('.view.on');
+    const out = [];
+    const cile = [...view.querySelectorAll(
+      'button, input, textarea, select, [data-go], [data-akce], [data-back]')];
+    const drzelFokus = document.activeElement;
+    cile.forEach(el => {
+      const soused = el.nextElementSibling;
+      const ram = () => {
+        const r = el.getBoundingClientRect();
+        const q = el.parentElement.getBoundingClientRect();
+        const so = soused ? soused.getBoundingClientRect() : null;
+        return [r.left - q.left, r.top - q.top, r.width, r.height,
+                so ? so.left - q.left : 0, so ? so.top - q.top : 0];
+      };
+      const pred = ram();
+      if (pred[2] < 2 || pred[3] < 2) return;
+      el.focus({ preventScroll: true });
+      const po = ram();
+      const s = getComputedStyle(el);
+      out.push({
+        znacka: el.tagName.toLowerCase() +
+          (typeof el.className === 'string' && el.className
+            ? '.' + el.className.split(' ')[0] : ''),
+        posun: Math.max(...pred.map((v, i) => Math.abs(po[i] - v))),
+        vidi: el.matches(':focus-visible'),
+        obrys: s.outlineStyle + ' ' + s.outlineWidth + ' ' + s.outlineOffset,
+        vKlidu: null
+      });
+      el.blur();
+    });
+    // Obrys v klidu: musí existovat, ne vznikat až fokusem.
+    cile.slice(0, 1).forEach(el => {
+      const s = getComputedStyle(el);
+      if (out[0]) out[0].vKlidu = s.outlineStyle + ' ' + s.outlineWidth;
+    });
+    if (drzelFokus && drzelFokus.focus) drzelFokus.focus({ preventScroll: true });
+    return out;
+  };
+
+  await zkusObchuzkou('zaostření klávesnicí neposune ani bod', async () => {
+    const sebrano = await obejdi(POHLEDY.filter(v => v !== 'rejstrik'), FOKUS_MERENI);
+    let kusu = 0, nejvetsi = 0, kde = '', bezObrysu = [];
+    sebrano.forEach(o => o.nalezy.forEach(n => {
+      kusu++;
+      if (n.posun > nejvetsi) { nejvetsi = n.posun; kde = o.pohled + ' ' + n.znacka; }
+      // Obrys v klidu je průhledná dvojka s odsazením 2; kdo si ho
+      // zruší (outline: none), přijde o zaostření úplně.
+      if (/none/.test(n.obrys)) bezObrysu.push(o.pohled + ' ' + n.znacka);
+    }));
+    if (!kusu) throw new Error('obchůzka nenašla ani jeden ovládatelný prvek');
+    if (nejvetsi > 0.001) throw new Error('zaostření posunulo ' + kde + ' o ' +
+      nejvetsi.toFixed(3) + ' bodu');
+    if (bezObrysu.length) throw new Error('obrys v klidu chybí: ' +
+      [...new Set(bezObrysu)].slice(0, 4).join(', '));
+    await p.evaluate(() => {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    });
+    return kusu + ' prvků na ' + sebrano.length + ' obrazovkách, největší posun ' +
+      nejvetsi.toFixed(3) + ' bodu';
+  });
+
+  /* PO ŤUKNUTÍ NESMÍ ZŮSTAT PŘILEPENÉ ZVÝRAZNĚNÍ.
+     Na dotykové desce prohlížeč :hover po zvednutí prstu drží, dokud
+     se prst nedotkne něčeho jiného, takže by za sebou nechával
+     rozsvícené řádky. Proti tomu stojí dvě věci a obě se tu měří:
+     celé pravidlo najetí je obalené v @media (hover: hover) and
+     (pointer: fine), takže se v tomhle okně vůbec nevyhodnotí, a stav
+     zamáčknutí sundává pohyb.js sám, ne :active.
+
+     Okno průchodu je hasTouch a isMobile (viz okno() nahoře), tedy
+     přesně to zařízení, o kterém je řeč. */
+  await zkusObchuzkou('po ťuknutí nezůstává přilepené zvýraznění', async () => {
+    const najeti = await p.evaluate(() =>
+      matchMedia('(hover: hover) and (pointer: fine)').matches);
+    if (najeti) throw new Error('okno se hlásí jako ukazovátko, ne jako dotyková '
+      + 'deska; celý oddíl najetí by se v něm vyhodnotil');
+    await p.evaluate(() => window.Etalon.app.jdi('ukony'));
+    await p.waitForTimeout(420);
+    const cil = await p.evaluate(() => {
+      const r = document.querySelector('.view.on .item[data-akce], .view.on .row[data-akce]');
+      if (!r) return null;
+      r.dataset.tuknuto = '1';
+      const q = r.getBoundingClientRect();
+      return { x: q.left + q.width / 2, y: q.top + q.height / 2 };
+    });
+    if (!cil) throw new Error('na Actions není řádek s úkonem, není do čeho ťuknout');
+    await p.touchscreen.tap(cil.x, cil.y);
+    await p.waitForTimeout(600);
+    const zbylo = await p.evaluate(() => {
+      const vse = [...document.querySelectorAll('.row, .item, .chk')];
+      const sviti = vse.filter(r =>
+        parseFloat(getComputedStyle(r, '::before').opacity) > 0.01);
+      const podUkazovatkem = vse.filter(r => r.matches(':hover'));
+      const drziStisk = vse.filter(r => r.classList.contains('stisk'));
+      return { vse: vse.length, sviti: sviti.length,
+               podUkazovatkem: podUkazovatkem.length, drziStisk: drziStisk.length,
+               kde: sviti.slice(0, 3).map(r => r.className) };
+    });
+    if (zbylo.sviti) throw new Error('po ťuknutí svítí ' + zbylo.sviti +
+      ' řádků: ' + zbylo.kde.join(' / '));
+    if (zbylo.drziStisk) throw new Error('po ťuknutí drží třídu stisk ' +
+      zbylo.drziStisk + ' řádků');
+    return zbylo.vse + ' řádků, svítí 0, pod ukazovátkem ' + zbylo.podUkazovatkem +
+      ', se třídou stisk 0';
+  });
+
+  await p.evaluate(() => {
+    document.querySelectorAll('.plocha.on, .sheet.on').forEach(n => n.classList.remove('on'));
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    window.Etalon.app.jdi('panel');
+  });
+  await p.waitForTimeout(320);
+
   await p.close();
 
   // Činnost z GitHubu nad daty, ve vlastním okně a přes vlastní http
@@ -2232,11 +2425,18 @@ async function prazdnaAppka(b) {
       r.pohled.padEnd(sirka) +
       String(r.preteceni).padStart(8) +
       String(r.nadListou === null ? '.' : r.nadListou).padStart(11) +
-      String(r.vystoupleProc).padStart(15) +
+      r.vystoupleProc.toFixed(1).padStart(15) +
       (bad ? '   <<<' + (r.rozbite ? ' rozbitá' : '') + (r.prazdne ? ' prázdná' : '')
            : (vyjimka ? '   výjimka: ' + vyjimka : ''))
     );
   });
+  console.log('\nvystoupleProc je rozpočet z doktríny: podíl vyvýšených ploch proti');
+  console.log('obdélníku .stage na 390 na 844, tedy na velikosti telefonu, který');
+  console.log('existuje. Strop je 18 a počítá se do návratového kódu. Galerie');
+  console.log('(check.js) a fragment (dev.js) tutéž věc měří v rámečku 302 na 648,');
+  console.log('kde vychází zhruba dvojnásobek; jmenuje se tam proto vyvysRamec a');
+  console.log('branou není. Na stole ji vypisuje stul.js, tam je nejvýš 6,4 %.');
+
   const roluje = radky.filter(r => r.preteceni > 0 && !VYJIMKY[r.pohled]);
   if (roluje.length) {
     console.log('\nRoluje se na: ' + roluje.map(r => r.pohled + ' (+' + r.preteceni + ')').join(', '));

@@ -62,6 +62,33 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --tilt: 0;
 
+  /* ===== Doby a křivka pro stavy komponent =====
+
+     Doktrína drží strop 0.45 s a tvar pohybu (03-design.md, oddíl Pohyb);
+     tahle pětice říká, kolik má trvat KTERÝ stav, aby se doba nevybírala
+     citem u každého pravidla zvlášť. Čísla jsou převzatá, ne vymyšlená:
+     MUI 9.3.1, scratchpad/ui/_mui_material/package/styles/
+     createTransitions.js:27 až 39 (shortest 150, shorter 200, short 250,
+     standard 300, complex 375, enteringScreen 225, leavingScreen 195)
+     a řádek 18 pro křivku easeOut, tedy cubic-bezier(0.0, 0, 0.2, 1).
+
+     Proč easeOut a ne dosavadní --ease: --ease je
+     cubic-bezier(0.16, 1, 0.3, 1), tedy dojezd s dlouhým doběhem, a je
+     správný tam, kde něco DOJÍŽDÍ (ručička, jezdec, lamela). Stav se
+     nikam nedojíždí, ten se rozsvítí a zhasne, a k tomu patří křivka,
+     která vyrazí plnou rychlostí a zpomaluje. Obě křivky zůstávají,
+     každá u svého druhu pohybu.
+
+     Příchod je pomalejší než odchod (225 proti 195). Je to pravidlo
+     Material Designu a sedí na doktrínu: věc, která přijíždí, se musí
+     stihnout přečíst, věc, která odjíždí, už přečtená je. */
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --t-stav: 0.15s;      /* MUI shortest: pozadí a najetí */
+  --t-pole: 0.2s;       /* MUI shorter: popisek a stav pole */
+  --t-ovladac: 0.25s;   /* MUI short: tlačítko a jezdec voliče */
+  --t-plocha-in: 0.225s;  /* MUI enteringScreen: vysouvací plocha ven */
+  --t-plocha-out: 0.195s; /* MUI leavingScreen: vysouvací plocha zpět */
+
   /* Broušený kov. Podélné vlákno, ne přechod. Vodorovně nízká frekvence
      a svisle vysoká dá anizotropní šmouhy, tedy stopu po brusném kotouči.
      stitchTiles drží dlaždici bez švu, takže opakování není vidět.
@@ -69,22 +96,215 @@
      na tmavém hrana. Sílu řídí --brush-op podle skinu. */
   --brush: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='168' height='168'><filter id='s' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.004 0.45' numOctaves='3' stitchTiles='stitch' seed='5'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.6 -0.8'/></filter><filter id='t' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.004 0.45' numOctaves='3' stitchTiles='stitch' seed='5'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.6 0.8'/></filter><rect width='168' height='168' filter='url(%23s)'/><rect width='168' height='168' filter='url(%23t)'/></svg>");
 
-  /* Rytmus. Mezery se berou jen odsud, nic mezi tím. */
-  --s1: 8px;
-  --s2: 16px;
-  --s3: 26px;
-  --s4: 38px;
-  --s5: 54px;
-  --s6: 76px;
+  /* Rytmus. Mezery se berou jen odsud, nic mezi tím.
 
-  /* Okraje obrazovky */
-  --pad-x: 28px;
-  --pad-t: 22px;
+     JEDNOTKA JE OSM. Každá mezera je n krát --u. Vzorec není odhad,
+     je převzatý z MUI 9.3.0: createSpacing(spacingInput = 8) a jeho
+     transform(n) vrací 8 krát n, viz
+     scratchpad/ui/_mui_system/package/createTheme/createSpacing.js:11.
+     Stupnice níž je 1, 2, 3, 5, 6 a 9 krát --u.
+
+     Co se změnilo a proč: s3 z 26 na 24, s4 z 38 na 40, s5 z 54 na 48,
+     s6 ze 76 na 72. Čtyři z šesti kroků ležely mimo osmičku, takže se
+     mezera nedala poskládat ze dvou menších a každé rozvržení si pak
+     dopočítávalo vlastní číslo. Kolik to doopravdy stojí, změřeno
+     grepem přes preview/screens a preview/moduly: .mt1 61 užití,
+     .mt2 74, .mt3 121, .mt4 28, .mt5 nula, .mt6 nula. Přímých var(--s5)
+     je osm a var(--s6) jedno, a to jen ve vlastní definici .mt6, kterou
+     nic nepoužívá. Skutečně v sazbě jsou tedy dva kroky: s3 (121 užití,
+     o 2 body dolů) a s4 (28 užití, o 2 body nahoru). s5 se dotkne osmi
+     stolních zárubní a mezer, s6 nikoho. Zbytek je úklid, ne přestavba.
+
+     POZOR, docs/03-design.md má v tabulce Rytmus mezer pořád stará
+     čísla 26, 38, 54 a 76 a okraj 28. Doktrína se v tomhle kroku nesmí
+     přepisovat (krok sahá jedině na etalon.css), takže rozpor je
+     vědomý a patří do dalšího kroku, který na docs smí. */
+  --u: 8px;
+  --s1: 8px;   /* 1 krát --u, uvnitř dvojice, popisek k hodnotě */
+  --s2: 16px;  /* 2 krát --u, mezi řádky jedné skupiny */
+  --s3: 24px;  /* 3 krát --u, první prvek pod stavovým řádkem */
+  --s4: 40px;  /* 5 krát --u, mezi sekcemi */
+  --s5: 48px;  /* 6 krát --u, kolem hlavního čísla obrazovky */
+  --s6: 72px;  /* 9 krát --u, když má obrazovka dýchat úplně */
+
+  /* Okraje obrazovky.
+
+     Vodorovný okraj je MUI Container gutters: theme.spacing(2), tedy
+     16, a od bodu zlomu sm theme.spacing(3), tedy 24. Zdroj je
+     scratchpad/ui/_mui_system/package/Container/createContainer.js:67
+     až 72, kde paddingLeft a paddingRight začínají na spacing(2)
+     a v breakpoints.up('sm') přecházejí na spacing(3). Hodnota pro sm
+     je v @media níž, protože token se přepisuje, ne selektor.
+
+     Dřív tu stálo 28 na všech šířkách. To je číslo mimo osmičku a na
+     390bodovém telefonu ubíralo obsahu 56 bodů, tedy 14,4 procenta
+     šířky displeje; se šestnáctkou je to 32 bodů, tedy 8,2 procenta.
+     Rytá čára přes desku si to hlídá sama: .rule.bleed má záporný
+     okraj calc(var(--pad-x) * -1), takže se s okrajem posune s ním.
+
+     --pad-t z 22 na 24, tedy 3 krát --u. */
+  --pad-x: 16px;
+  --pad-t: 24px;
+
+  /* Typografie. Šest velikostí a nic mezi tím.
+
+     PROČ REM A NE BODY. Velikost se zapisuje v rem, tedy proti kořenové
+     velikosti dokumentu. Kdo si v prohlížeči zvedne výchozí písmo, zvedne
+     se mu celá sazba s ním; v px by se nezvedlo nic. Kořen si nepřepisuje
+     ani etalon.css, ani app.css (jediné pravidlo na html je app.css:8,
+     html, body { height: 100% }), takže 1rem = 16px, což je výchozí
+     velikost prohlížečů, a čísla v tabulce níž platí tak, jak jsou.
+     Přiznaná mez: rám appky zůstává v bodech, takže při hodně zvětšeném
+     kořeni poroste sazba do pevné plochy. Dynamický typ vede doktrína
+     jinou cestou (03-design.md, Přístupnost bod 3) a tenhle krok na to
+     nesahá.
+
+     PŘEVOD, ne odhad. Čísla jsou varianty MUI 9.3.1, viz
+     scratchpad/ui/_mui_material/package/styles/createTypography.js:63
+     až 76. Velikost: pxToRem(size) = size / htmlFontSize * coef, kde
+     htmlFontSize = 16 a coef = fontSize / 14 = 1 (tamtéž řádky 25, 33,
+     47 a 48). Prokládání: letterSpacing v em = round(hodnota_v_px /
+     velikost_písma) na pět desetinných míst (tamtéž řádky 9 až 11 a 58).
+
+     | krok | zdroj MUI |  px | rem      | řádek MUI | řádek tady | prokládání         |
+     | ---- | --------- | --- | -------- | --------- | ---------- | ------------------ |
+     | T1   | h2        |  60 | 3.75rem  | 1.2, 72   | 1, naplno  | -0.5/60 -0.00833em |
+     | T1s  | h3        |  48 | 3rem     | 1.167, 56 | 1, naplno  | 0                  |
+     | T2   | h5        |  24 | 1.5rem   | 1.334, 32 | 1.334, 32  | 0                  |
+     | T3   | h6        |  20 | 1.25rem  | 1.6, 32   | 1.6, 32    | 0.15/20 0.0075em   |
+     | T4   | body1     |  16 | 1rem     | 1.5, 24   | 1.5, 24    | žádné              |
+     | T5   | body2     |  14 | 0.875rem | 1.43, 20  | 1.25rem, 20| žádné              |
+     | T6   | overline  |  12 | 0.75rem  | 2.66, 32  | 1rem, 16   | 1/12 0.08333em     |
+
+     SAZBA NAPLNO U VELKÉHO ČÍSLA. Třetí vědomá odchylka od knihoven;
+     první dvě, prokládání a váhy, jsou popsané níž.
+     Řádkování je proklad kolem řádku textu a velké číslo není text: stojí
+     samo na řádku, vzduch kolem něj sází doktrína mezerou --s5 (48 bodů,
+     03-design.md, Anatomie obrazovky), ne prokladem. Repozitář to tak měl
+     všude: .hero mělo 0.94, .flap má 1, odometr v pohyb.css má 1,
+     statistické číslo mělo 1. Kolik MUI proklad stojí, změřeno v galerii,
+     ne odhadem: řádek .hero z 58,3 na 72 bodů (+13,7), .hero.sm z 41,4 na
+     56 (+14,6) a statistické číslo z 25 na 32 (+7), a to na každém ze tří
+     sloupců vedle sebe; kde si obrazovka velikost přepisuje na 20, jako
+     Cash rok, je to z 20 na 32. Runway a Cash rok tím v rámečku galerie
+     přestaly vycházet, Runway o 8 bodů a Cash rok o 20. Tokeny níž proto
+     nesou jedničku a v tabulce výš stojí obě čísla, takže se dá spor
+     rozhodnout přepsáním dvou řádků a znovusestavením.
+
+     ŘÁDKOVÁNÍ U T5 A T6 NENÍ Z MUI, je z HeroUI 2.4.26, viz
+     scratchpad/ui/_heroui_theme/package/dist/default-layout.js:37 až 42,
+     lineHeight.small 1.25rem a lineHeight.tiny 1rem. Důvod je měřitelný:
+     MUI dává variantě overline řádkování 2.66, tedy 31,9 bodu na
+     dvanáctibodový popisek, a rytý mikropopisek stojí těsně nad hodnotou,
+     ke které patří; s takovým řádkováním by mezi ně vlezlo šestnáct bodů,
+     které tam nikdo nesází. U T5 se obě knihovny skoro potkávají: MUI
+     body2 má 1.43, tedy 20,02 bodu, HeroUI rovných 20, rozdíl dvě setiny.
+
+     PROKLÁDÁNÍ SE U T4 A T5 NEZAVÁDÍ VŮBEC. MUI ho vypisuje jedině pro
+     výchozí rodinu Roboto: createTypography.js:57 má podmínku
+     fontFamily === defaultFontFamily a pro cizí písmo celou vlastnost
+     zahodí, aby nerozbila vyrovnávání párů. QuantX nese Space Grotesk.
+     Přísně vzato by tou podmínkou padlo prokládání i u T1, T3 a T6.
+     Systém si je tam nechává, protože nese význam (stažená hlava velkého
+     čísla, prostrkaný rytý popisek z doktríny), a zahazuje ho tam, kde by
+     jen roztahovalo souvislý text. První vědomá odchylka.
+
+     VÁHY. Appka bere z osy písma jen 400 a 500 (viz @font-face výš). MUI
+     má u h2 váhu 300 a u h3, h5 i overline 400; systém je vede na 500,
+     protože rytina v tenké váze ztratí na smaltu hranu. Druhá vědomá
+     odchylka.
+
+     CO SE TÍM PŘEPSALO, dnešní hodnota vlevo: body 15 na 16, .hero 62 na
+     60, .hero.sm 44 na 48, .title 27 na 24, .title.sm a .num 21 na 20,
+     .txt 14,5 na 14, .lbl 9,5 na 12 a jeho prokládání z 0.22em na
+     0.08333em, statistické číslo 25 na 20, klapka 31 na 24. Změřeno před
+     zásahem: v preview/*.css stálo 32 zápisů font-size v px o 18 různých
+     hodnotách (8, 8.5, 9.5, 10, 11, 12, 12.5, 13, 14, 14.5, 15, 16, 21,
+     25, 27, 31, 44 a 62), po zásahu tam není v px ani jeden. V místních
+     stylech fragmentů zůstává dalších 79 zápisů o 24 hodnotách; ty se
+     řeší až v obrazovkových dávkách a hlídat je bude brána z kroku 11. */
+  --t1: 3.75rem;
+  --t1-lh: 1;      /* MUI h2 má 1.2, viz sazba naplno výš */
+  --t1-ls: -0.00833em;
+  --t1s: 3rem;
+  --t1s-lh: 1;     /* MUI h3 má 1.167, viz sazba naplno výš */
+  --t1s-ls: 0;
+  --t2: 1.5rem;
+  --t2-lh: 1.334;
+  --t2-ls: 0;
+  --t3: 1.25rem;
+  --t3-lh: 1.6;
+  --t3-ls: 0.0075em;
+  --t4: 1rem;
+  --t4-lh: 1.5;
+  --t5: 0.875rem;
+  --t5-lh: 1.25rem;
+  --t6: 0.75rem;
+  --t6-lh: 1rem;
+  --t6-ls: 0.08333em;
 
   /* Logo z dsak.tech, vložené jako maska, aby se obarvilo podle skinu
      a aby náhled fungoval i po otevření z disku. Zdroj preview/logo.png. */
   --logo: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAALtElEQVR42t1ba2wc1RU+5947O7uzL+/a67Vjr53YsRMCtiEPJGiC85BRrDQQfqSEFhp+oDokbQUyaUBEdSP6o6JQtZUQjdT+aKAgpCLaqBWg0gZCVFAIdUlIm6wFjfOwHWI7sY3Xuzsz9/SHZ521vet9eO085pe9M3vnnu985zvnnnsXYP4vBgAixefCunfTXggAPEuA5g0IPo/vkYwx2rhxYz0APLJ48eL/XLhwIQYAuHXrVh6JRB5rWrZMnu/p6SUisr5DN4PnOQBAc3NzZXl5+X6HwxFVFIUqKyv9CY8jIihCdDnsdhkMBF5Zt25d7Tw7aM4ugYiwcOHCb9nt9ouWR4kz/lVVVZUvGQDO+ceJ+3a7/Up1dfWjiHhDgyAQEQKBwFOKUMgyLg4AknM+mAKAYwAgASAGACSEoIry8ueEEJBGNK9v2iMihEKhJzjnBAAGAJiWgTQDAJT0nC4Ep7Kysr0WE8QNFfPLli1bb7PZCAD0hOE5AJB4VuecU0VF1aYbRRMQANiLL77o0DStyzLESMR2AgAhxGBDQ8MkABjjn0wBYIINDoej59uPP+6zxsfrOu4BAILB4A8RMeF9ygAACiHA7XJ9ngIAAgAdEam0tPTHye8oZFVWSO+bx44dU4aHh39g5fKU41sxfXUSjIFQFGX83vQ5EhENDw21tbe3Oy2A8LqN/fr6+tVCiFSenGCAoiiDq1ev9l21n4HNZutMwwACAJNzTjU1NZsKzQJWoDHQMg76+/vXmoaRMDabiywAlBmekaZpUn9/f7P1f4IF7FoDwAFACiFo69atPkQE0zQbKQNFccptRAQhhJIhvFBK2cQYg/vvv99rsUzONjOwWQqe2dLSssjv9/+ls7NzPRFBNBotT5p0enOm0mBcM2b8BhKGEBGOnzy5pqSk5O+rVq2qt9jA5xsAAQBGQ0PDfUeOHDl6+fLlTS5X0SUAAF3XsxrAC96cX6qbus00TagoKxscGBhYf+LEiU/q6uq2McbMfHUhHwA4IhrV1dXbTp8+/eexsbESIYQZCpXzVAo/AwL5XAQA4Pf7uRDCjEaj7u7u7tfr6+t3AoDRnAcILI+YN5fetnTNxYsXX4vH4xIADCDghmFkny9xdlnMMAwgIg4AZjweN7u6ul6qqalp/WC86OJzBQACAO3cudN19suzr0SjUbSKHQYIIHIAHxHB682dAlJOSywMEdE0Tert7f39Aw88XGqxhM0FAAwR5cGDB5+JRCLVAGBYXgAiAgOMWXl1Zg28WjCl+B4DADM6NhY4+vGhfYgocymUWA7eN3fs2OEbHBjYkdSxSU5j8xYCqUKTAKh/sP+R1tbWslyqRZZD7MO7777bGovH/Vb+xWRpykUD8s0CKUJgkoN0Pe7s7Oy8L5eVI8vFa8PDw/eapknTenWYh/zmkQUSIZCObVISGYbRyjmHbPuJ2QJgIiJEo9HbUpagRLNUgBm9mzILpCvJI5HIEsMw0AqDggCAAEDHjx93IeKC1LVcbjGNc7OYQwvIQFtbmyfbiWUEoKOjAwEAzpw5U6ppmj+1iFHSX7l3srPJANmyxDRNped0j1LwNMg5lyQlpRGIiTogK+/mSQCW3XRpTIxRwQEAAKA06asQdUBWDMhqhY3ocDhwTgC4rptxKcJxfltiORBASin7+/tl7pWgtSrMcsU53z3BrK94PB4/fPiwkeyybKpDKcena7UP5x+AGb0k8uRgTosRKvjYBWEAEcHo6ChlOyYiYnFxMeYaAmiVglY1WpAaIzcRTE1T0nUdwuGwnYjQ6XAMw9VubnrCjPf0clE2EkJcJiIMh8NqurUHzakIpvYSSSlBGnItIpLT7X6TjSNFuUh1BgZIAECHqr6FiDQyMvIN0zQTn8+jBqQfg0a+Hv7u9u3bi5qaml51ezzHAECB8Z2hQuQXxe1ynalfuvTljo4O++jo6HYLsFmHsMgtBNICYEZjsbKDBw/+8sqVK4/eddfabSdOHPvbyMjIIsuAfDcyTAAQmqZdrl+y5MEjR45cPnny5C+i0egimKkbPDIHDDBNkyEyTNuQIDKHhoa2l5SU/PSjj97/YuXKleu8Xu9nlvFGnsZzt9t9fsWKFRs//fTTo4sWLWofGR5+kohmbIWP5IBA1gB4PJ4RXdcjMy0XpJTm4ODgs4FA4KXDhw93P/TYQ/cWFRV9ZIFg5mq8pmnhhoaGtR9++OHRioqKfefOnXvBGA9+NoNQk89XVfhUzDkHh8NxAtLv303s5jLGKBAIvMoYg6effrrY5/X+e3wpgbql5j2NjY3O5LE1TTuV/Iymad133nnnIiEElJWV/TrpoIVM814JAOR0Os+Gw2G10NU7Z4yB3+d7K2HkDAAQAMQZY1RaWvo6Yww2bNhQo2napQRwqQBwOBynEmOrqhpZ3rB8BQDAggULfmMZH8/wTgMAqKio6JDVESpolSsAAEKh0JNp9v3TglBWVvYzAIC6urptVu5PzQDHOAM4Y1RXW9sOABAMLtjNGMvG+IlzBOXl5c/lI/BZacWmTZtq7Koas+gmM0xIAoCuKArV1tauZYxBSUnJEQuAsy2NLVND4CQAkMfjOUFErLGx8Q7VppoZaD9pC11VVVqzZs3yXJqiOYdBMBj8Y5ZhMEFLj8fzLyLCJUuWbBacE+f8XEtLy9QQ+BwRqaampg0RwefzvQfTj9jM+B6/z/ePXOmfS5yQlBJDtaFnVVWNJ3qFmUADADk2NnbH7bfffvepU6fesalqhIhUVVUpucQmIptqs8nNmze/0dTUVBcZHV0P2W1/EwCQzWaD2oWLn7UqxDlrXXAAgMrKyh9lKUwTp8QqKipeVhQFvF7vUcH5SEdHhz1pXQCqzXbW7Xb/T1EUsI7GZa01iEjlweDP8zlYmatSmgDAe/v6nvf7fK8hYjblLgMAHB0dXYmAgIhnkDHh9/un7C2ggohfxuNxjEajq61SN5MndQBQiouL3+vp69tjbdXJuQQAAECahsG/unTpYbvN9ka2NX8sGisBBNDs9jjnHFpbW6fVMHbVPqZpGhFRdRZ5XAcAxefzfbBnz54tFmMkzNMBawTrfJ/Lpb1upaqUdLU2K8nj8V5yOp0QDJYe0DRnlIjUKSHQV15e/ldVVcHpdHZlKLjiiEiBQODQ/v37tdn0NvItFmh8BUssGos/VFxc/DtEnLHmn1hIUZq+AiJIKbNRL4Nzrvj9/jfffvvtTW1tbZGOjg5WiKXxrJhQFap6Ielo7DQGeL3jDPD5fAe8Hm+MiCaLoGrrCwaDmRigIyKVlJTsT+oLzqrim225mGAC7+3rfSoQCOxjjGVgAmIsHotO142MvjcYY6KoqOhXAwMDbbquJ35ZIq8lAAkQpK7roqen5yehUOj5DCCwWCwWRUQzh9ZLwviXh4aGniAikVRtXhdtcQIAk4jE+fPn9/h8vt+m0wTd1IExhlN1YHJLDKc1Rfx+/58GBga+L6XkSaFxXe0L0HjfxOT9/f3fc7vd76dshsjsG64WS7jL5fps165d37FSHUEBU12hN0YSwkdbtmx52OVyfZU4R5ToqRIRIOJ0g4mmnQEiInTYHV+vWrXqwX379kUKEfNzDUDCx/zAgQMXqhYs2K4oSmLSxBgDRVEcDJGmATCdAVIIIaoXVu86dOjQ6Ty6StcMgIm4/W9X1zt+v/8FBGBAFB8ZGUYhOENkKVR/nNXRaBStNQYr9vsPhLvCB2bRV7xmAIAliryvr+8Zzek8GtfjQU3TSEqSnLNJIUBEgICg63rcZrORYegBp+b84qndu3dKc0L04EYDIKEHRn1T/QOa5uxev359hd1m+xwAkGhyKCNjCiIeb29vL3Y5XWMVlRXf3L1792ihRW8+AUjoAev8Z2fPrbfe2goAvpLS0jeEovSapjkRB3v37hUuTRsoLi7+Q3d3d2DpLbfcFw6HTyX6CXATXJMCfvny5Wuam5snSuHGxkbnPXffs26enTPvV8LjmAEohJv8V+TpvHtNjP4/yQQUpoXD2zoAAAAASUVORK5CYII=");
 }
+
+/* ============================================================
+   BODY ZLOMU. Hodnoty jsou MUI createBreakpoints, výchozí sada, viz
+   scratchpad/ui/_mui_system/package/createBreakpoints/createBreakpoints.js:33
+   až 43. Jednotka px, step 5, takže horní mez odečítá step / 100,
+   tedy 0.05px, a dva sousední dotazy se nepřekrývají ani o setinu.
+
+   | klíč | od       | dolů, tedy max-width |
+   | ---- | -------- | -------------------- |
+   | xs   | 0        | 599.95px             |
+   | sm   | 600      | 899.95px             |
+   | md   | 900      | 1199.95px            |
+   | lg   | 1200     | 1535.95px            |
+   | xl   | 1536     | nic nad ním          |
+
+   Telefon je tedy @media (max-width: 899.95px) a stůl
+   @media (min-width: 900px). app.css:342 už na 900 stojí, jen bez
+   té setiny, protože pod ním žádný dotaz na max-width není.
+
+   Tenhle dotaz je jediný, který etalon.css má, a mění jedinou věc:
+   vodorovný okraj. Ptá se OKNA, ne plochy, protože je to okraj rámu
+   přístroje a rámem je okno.
+
+   PŘIZNANÝ DŮSLEDEK, změřený, ne odhadnutý: v galerii nahled/index.html
+   stojí telefonní rámečky široké 302 bodů v okně 1240, takže dostanou
+   okraj 24, kdežto týž displej v appce na telefonu dostane 16. Fragment
+   v preview/dev.js jede v okně 460 a dostane 16. Rámeček není telefon
+   (nejužší, který iOS obsluhuje, má 375), takže obojí je stejně
+   nepřesné jako dosavadních 28 na všech šířkách; rozdíl je jen v tom,
+   že se teď obě čísla dají odvodit z jednoho pravidla. Až krok 10
+   zavede container-type na .stage, může se dotaz zeptat plochy a rozdíl
+   zmizí. Do té doby se tady selektory nemění.
+   ============================================================ */
+@media (min-width: 600px) {
+  :root { --pad-x: 24px; }
+}
+/* RÁMEČEK JE TELEFON, NE OKNO. Dotaz výš se ptá okna, protože okraj patří
+   rámu přístroje. V galerii a ve vývojové smyčce ale rám přístroje kreslí
+   .phone, tedy pevných 322 bodů (displej 302), a ten o okně nic neví: při
+   okně 1240 dostával displej v rámečku okraj 24, kdežto týž displej na
+   telefonu dostane 16. Krok 3 ten rozpor našel, zapsal ho do komentáře výš
+   a nechal ho krokům, které smějí na selektory.
+
+   Tady se zavírá, protože měřicí brána nad galerií jinak měří užší displej
+   než jakýkoli telefon: obsah v rámečku měl 254 bodů proti 358 na iPhonu
+   390 na 844. ZMĚŘENO: hlavní číslo na Cash rok potřebuje na 48 bodech
+   (T1s) 234 bodů šířky, v rámečku mu jich zbývalo 223, takže se zalomilo
+   na dva řádky a obrazovka v galerii přetekla o 76 bodů; s okrajem 16 má
+   239 a zalomí se až nad milionem. Na telefonu se nezalomilo nikdy.
+   Vedlejší změřený zisk: jedna obrazovka přestala potřebovat výjimku
+   na rolování (šest na pět).
+
+   Není to obcházení brány, počet problémových se tím nemění (Cash rok
+   zůstává přes, jen o 8 bodů místo 56). Je to oprava toho, co brána měří.
+   Až krok 10 zavede container-type na .stage, může se okraj zeptat plochy
+   a tohle pravidlo zmizí; do té doby je pevná šířka rámečku jediná
+   spolehlivá odpověď na otázku, jak je displej v rámečku široký. */
+.phone { --pad-x: 16px; }
 
 /* Skin Den, bílý smalt */
 :root, .skin-den {
@@ -120,7 +340,21 @@
      panel, takže tuš 3 na něm drží (změřeno 5.13 až 5.62:1 na pultu
      Scenarios) a hodnota je táž. V Noci je to obráceně, viz skin Noc. */
   --ink-3-surf: #606060;
-  --rule-d: rgba(0, 0, 0, 0.13);
+  /* Vlasová linka. Hodnota je z HeroUI 2.4.26, semantická barva divider
+     ve světlém motivu, viz scratchpad/ui/_heroui_theme/package/dist/
+     colors.js:186 (rgba(17, 17, 17, 0.15)); tloušťku 1 bod má tamtéž
+     default-layout.js:29 jako dividerWeight.
+
+     Změna proti dosavadním rgba(0, 0, 0, 0.13) je malá a dá se spočítat:
+     na panelu #EDEDED dá stará linka 237 * 0,87 = 206, nová
+     0,15 * 17 + 0,85 * 237 = 204. Dva stupně šedi, tedy o 2,4 procenta
+     hustší rytina; není to nová barva, je to doladění.
+
+     V NOCI SE NESAHÁ, viz skin Noc níž. Tam je linka rgba(0, 0, 0, 0.8)
+     a model rytiny je obrácený (tmavá drážka se světlou hranou), kdežto
+     HeroUI kreslí v tmavém motivu světlou linku rgba(255, 255, 255, 0.15).
+     Převzetí té hodnoty by v Noci otočilo směr světla. */
+  --rule-d: rgba(17, 17, 17, 0.15);
   --rule-l: rgba(255, 255, 255, 0.92);
   /* Nepopsaná dráha ukazatele. Vlasová linka na to nestačí, musí projít
      3:1 jako netextový prvek, jinak není poznat, kde ukazatel končí. */
@@ -171,8 +405,23 @@
   /* Zastínění pod prstem a pod ukazovátkem. Ruka nad deskou vrhá stín,
      takže to v obou skinech ztmavuje, stejně jako vlasová linka
      --rule-d. Na Noci musí být hustší, protože na tmavém povrchu se
-     malý rozdíl ztratí. */
-  --dotek: rgba(0, 0, 0, 0.05);
+     malý rozdíl ztratí.
+
+     0.05 NA 0.04 A JE TO ZMĚŘENÉ, NE UHLAZENÉ. Hodnota je z MUI 9.3.1,
+     palette.action.hoverOpacity ve světlém motivu, viz
+     scratchpad/ui/_mui_material/package/styles/createPalette.js:47.
+     Důvod je kontrastní. Od kroku 6 leží stav řádku na vrstvě pod
+     obsahem a preview/check.js ji umí změřit i ve zvýrazněném stavu.
+     Změřeno v galerii na 286 políčkách textu ve dvou skinech: se
+     starými 0.05 padlo pod laťku 4.5:1 PĚT políček, která v klidu
+     prošla (Audit "posun" 4.90 na 4.37, Runway "40 %" 4.95 na 4.41,
+     Audit "ztráta" 4.95 na 4.41, Audit "příležitost" a Deadlines
+     5.04 na 4.50); se 0.04 padne jediné a chybí mu šestnáct
+     desetitisícin. Všechno jsou to podřádky tuší 3, která má nad
+     laťkou zhruba 0,40 rezervy.
+     V NOCI SE NESAHÁ. Tam je stav 0.32 a ztmavení podkladu kontrast
+     světlého textu ZVYŠUJE, takže v Noci nepadlo ani jedno políčko. */
+  --dotek: rgba(0, 0, 0, 0.04);
   --page: #ececec;
 }
 
@@ -297,8 +546,12 @@ body {
   background: var(--page);
   color: var(--ink);
   font-family: "Space Grotesk", Inter, -apple-system, system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.6;
+  /* Základ sazby je T4, tedy 16 bodů a řádkování 1.5. Dřív tu stálo 15
+     a 1.6: patnáctka není v žádné z obou knihoven a řádkování 1.6 patří
+     v MUI variantě h6, ne souvislému textu. Co dědí odsud, povyroste
+     o bod a řádek se mu o desetinu stáhne. */
+  font-size: var(--t4);
+  line-height: var(--t4-lh);
   -webkit-font-smoothing: antialiased;
   /* Safari na iPhonu si u některých rozvržení nafoukne písmo sám
      (text autosizing). Appka staví na pevných bodech a rozpočet výšky
@@ -401,7 +654,11 @@ body::after {
   justify-content: space-between;
   align-items: center;
   height: 16px;
-  font-size: 11px;
+  /* Stavový řádek je cizí sazba, kterou appka jen napodobuje, ale i tak
+     bere velikost ze stupnice: T6 a jeho řádkování 16 se rovná výšce
+     pruhu na bod, takže se řádek nemá kam posunout. */
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
   font-weight: 500;
   color: var(--ink-2);
   flex: none;
@@ -425,12 +682,36 @@ body::after {
    TYPOGRAFIE
    ============================================================ */
 
-/* Rytý mikropopisek. Nese hierarchii místo nadpisů v rámečcích. */
+/* Rytý mikropopisek. Nese hierarchii místo nadpisů v rámečcích.
+
+   T6. Dřív 9,5 bodu s prokládáním 0.22em, tedy dvaapůlkrát víc prostrkání
+   při třech čtvrtinách velikosti. Nová dvojice je 12 a 0.08333em, což je
+   1/12 z MUI varianty overline a zároveň to, co doktrína žádá slovy
+   (03-design.md: prostrkání 0.08 em).
+
+   CO TO STOJÍ NA ŠÍŘKU, spočteno z naměřených šířek znaků (viz
+   preview/pismo/README.md, verzálka při váze 500 měří 0.6171em): znak
+   stál 9,5 * 0.6171 + 2,09 = 7,95 bodu, teď stojí 12 * 0.6171 + 1,00 =
+   8,41, tedy o 5,8 procenta víc. Změřeno v galerii na popisku tlačítka
+   na Cash rok: 164 na 175 bodů, tedy o 6,7 procenta. Rozdíl proti výpočtu
+   dělají mezery, ty jsou 0.26em a prostrkání se na nich šetří stejně
+   jako na písmenech.
+
+   Na výšku to stojí 0,8 bodu v běžném textu (15,2 na 16), ale 4 body
+   uvnitř tlačítka: formulářové prvky mají od prohlížeče vlastní
+   line-height normal, takže tentýž popisek měl v textu 15,2 bodu a
+   v tlačítku 12. Od téhle chvíle má obojí 16, což je půlka toho, proč
+   pevné řádkování stojí za ty čtyři body.
+
+   Koupil se za to čitelný popisek: 9,5 bodu je pod hranicí, kterou brána
+   kontrastu v check.js vůbec měřila, a pod velikostí, kterou doktrína
+   u drobného textu připouští. */
 .lbl {
   display: block;
-  font-size: 9.5px;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
   font-weight: 500;
-  letter-spacing: 0.22em;
+  letter-spacing: var(--t6-ls);
   text-transform: uppercase;
   color: var(--ink-3);
   text-shadow: var(--engrave);
@@ -440,13 +721,20 @@ body::after {
 .hero {
   font-family: "Space Grotesk", Inter, system-ui, sans-serif;
   font-weight: 500;
-  font-size: 62px;
-  line-height: 0.94;
-  letter-spacing: -0.015em;
+  /* T1, sazba naplno. Řádek hlavního čísla měřil 62 * 0.94 = 58,3 bodu,
+     teď měří 60, tedy o 1,7 víc. S prokladem 1.2 z MUI h2 by měřil 72
+     a to se do rámečku galerie na dvou obrazovkách nevešlo; celý důvod
+     je v tokenech výš. Odometr v pohyb.css si drží vlastní line-height 1
+     a okno vysoké 1em, takže se válce nerozjedou ani tak, ani tak. */
+  font-size: var(--t1);
+  line-height: var(--t1-lh);
+  letter-spacing: var(--t1-ls);
   font-variant-numeric: tabular-nums;
   text-shadow: var(--engrave);
 }
-.hero.sm { font-size: 44px; }
+/* T1s. Menší hlava roste ze 44 na 48, protože 48 je MUI h3 a zároveň
+   6 krát --u; 44 nebylo ani jedno. */
+.hero.sm { font-size: var(--t1s); line-height: var(--t1s-lh); letter-spacing: var(--t1s-ls); }
 /* Hlavní číslo nereaguje na dotek, není to tlačítko. Reaguje na změnu
    hodnoty: až poslední kolo odometru dojede, posadí na ně pohyb.js
    .doskok a západka dosedne. Rytina v tu chvíli zhloubne, jako když
@@ -459,10 +747,14 @@ body::after {
   text-shadow: var(--engrave-2);
   transition-duration: var(--t-stisk, 0.08s);
 }
+/* Jednotka vedle hlavního čísla je slovo, ne číslo, takže bere T4.
+   Nedědí ho: .hero si nese vlastní řádkování i prokládání a jednotka by
+   je zdědila taky. */
 .hero .unit {
   font-family: "Space Grotesk", Inter, system-ui, sans-serif;
   font-weight: 400;
-  font-size: 15px;
+  font-size: var(--t4);
+  line-height: var(--t4-lh);
   letter-spacing: 0;
   color: var(--ink-3);
   margin-left: 8px;
@@ -472,19 +764,29 @@ body::after {
 /* Název obrazovky nebo věci. Je to štítek vyrytý do desky, stejně jako
    hlavní číslo a mikropopisek, tak nese stejnou rytinu. Bez ní ležel
    na panelu naplocho. */
+/* T2. Řádek nadpisu měřil 27 * 1.15 = 31,05 bodu, teď měří 24 * 1.334 =
+   32,02, tedy skoro totéž při menším písmu: nadpis se ztenčil, ne zvedl.
+   Stažené prokládání -0.01em odchází, MUI ho má u h5 na nule a na
+   čtyřiadvaceti bodech nemá co srovnávat. */
 .title {
   font-family: "Space Grotesk", Inter, system-ui, sans-serif;
   font-weight: 500;
-  font-size: 27px;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-size: var(--t2);
+  line-height: var(--t2-lh);
+  letter-spacing: var(--t2-ls);
   text-shadow: var(--engrave);
 }
-.title.sm { font-size: 21px; }
+/* T3, vedlejší číslo a menší nadpis. Váha 500 je u .num nová: MUI ji má
+   u h6 a bez ní stálo vedlejší číslo ve stejné váze jako běžný text,
+   takže je od něj odlišovala jen velikost. */
+.title.sm { font-size: var(--t3); line-height: var(--t3-lh); letter-spacing: var(--t3-ls); }
 
-.num { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-size: 21px; font-variant-numeric: tabular-nums; }
-.txt { font-size: 14.5px; line-height: 1.5; }
-.txt.lg { font-size: 16px; }
+.num { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-size: var(--t3); line-height: var(--t3-lh); letter-spacing: var(--t3-ls); font-weight: 500; font-variant-numeric: tabular-nums; }
+/* T5 je běžná sazba řádku, T4 souvislá próza. Řádkování T5 je pevných 20
+   bodů, ne poměr: řádek seznamu se z něj v kroku 7 skládá na 44 bodů
+   (12 + 20 + 12), a to se z poměru poskládat nedá. */
+.txt { font-size: var(--t5); line-height: var(--t5-lh); }
+.txt.lg { font-size: var(--t4); line-height: var(--t4-lh); }
 .dim { color: var(--ink-2); }
 .muted { color: var(--ink-3); }
 .tab { font-variant-numeric: tabular-nums; }
@@ -509,29 +811,300 @@ body::after {
    VLASOVÁ LINKA. Druhá volba po mezeře, nikdy ne první.
    Rytina do panelu: tmavá linka a pod ní světlá hrana.
    ============================================================ */
+/* LINKA JE BLOK, NE OKRAJ. Předloha je HeroUI Divider, který je
+   "shrink-0 bg-divider border-none" a rozměr bere z tříd w-full h-divider
+   (scratchpad/ui/_heroui_theme/package/dist/chunk-SSU66MWA.mjs:6 až 11).
+   Dva důvody, oba měřitelné:
+
+   1. flex-shrink: 0. Plocha je sloupec (display: flex u .stage) a linka
+      je v ní položka. Bez zákazu smršťování ji přeplněný sloupec stlačí:
+      jednobodová položka se smrskne na nulu a rytina z obrazovky zmizí
+      dřív než cokoliv jiného, protože je ze všech položek nejmenší.
+   2. border 0. Okraj se počítá do výšky prvku, takže linka jako okraj
+      mění geometrii toho, co ohraničuje. U řádků seznamu níž to bylo
+      vidět na číslech: každý druhý a další řádek byl o bod vyšší než
+      první.
+
+   width: 100 % je tu kvůli řádkovému kontejneru. V sloupci roztáhne
+   linku už align-items: stretch, ale v řádku (display: flex bez
+   flex-direction) by se linka o šířce auto smrskla na nulu. */
 .rule {
   height: 1px;
+  width: 100%;
+  flex-shrink: 0;
+  border: 0;
   background: var(--rule-d);
   box-shadow: 0 1px 0 var(--rule-l);
 }
-/* Linka přes celou šířku displeje, ne jen přes sloupec textu. */
-.rule.bleed { margin-left: calc(var(--pad-x) * -1); margin-right: calc(var(--pad-x) * -1); }
+/* Linka přes celou šířku displeje, ne jen přes sloupec textu.
+
+   ZÁPORNÉ OKRAJE POTŘEBUJÍ ŠÍŘKU AUTO a je to podmínka, ne kosmetika.
+   Šířka 100 % se počítá z obsahové šířky rodiče, takže by záporné okraje
+   čáru jen posunuly doleva o --pad-x a vpravo by zůstal pahýl stejné
+   délky. Se šířkou auto se pravidlo počítá obráceně, tedy šířka se
+   dopočítá z rodiče a okrajů, a čára se protáhne na obě strany. Měří to
+   preview/stul.js sloupci bleedL a bleedR. */
+.rule.bleed { width: auto; margin-left: calc(var(--pad-x) * -1); margin-right: calc(var(--pad-x) * -1); }
+/* Svislá varianta. Táž linka otočená o devadesát stupňů, tedy dělítko
+   uvnitř řádku. Světlá hrana jde vpravo, protože zdroj světla je vlevo
+   nahoře a drážka má odlesk na odvrácené stěně; totéž dnes ručně dělá
+   .stats.divided (inset 1px 0 0 var(--rule-l)).
+   V repozitáři ji zatím nic nepoužívá, dnes je uživatelů nula. Je to
+   slovník systému, ne nález: dokud dělítko neexistuje jako třída, kreslí
+   si každá obrazovka svislou čáru vlastním okrajem, a přesně tak vznikly
+   čtyři různé vodorovné linky, které tenhle krok slučuje. */
+.rule.svisla {
+  width: 1px;
+  height: 100%;
+  align-self: stretch;
+  box-shadow: 1px 0 0 var(--rule-l);
+}
 
 /* ============================================================
    SEZNAMY. Řádky dělí linka, ne stín. Žádná karta na řádek.
-   ============================================================ */
-.list > .row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 15px 0; }
-.list > .row + .row { border-top: 1px solid var(--rule-d); box-shadow: inset 0 1px 0 var(--rule-l); }
-.list > .row .k { font-size: 14px; color: var(--ink-2); }
-.list > .row .v { font-size: 14.5px; font-variant-numeric: tabular-nums; }
-.list.tight > .row { padding: 11px 0; }
-.list.loose > .row { padding: 20px 0; }
 
-/* Řádek seznamu se dvěma úrovněmi, název a pod ním doplněk. */
-.item { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 16px 0; }
-.item + .item { border-top: 1px solid var(--rule-d); box-shadow: inset 0 1px 0 var(--rule-l); }
-.item .sub { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+   HUSTOTA JE JEDEN PŘEPÍNAČ, NE ČTYŘI CITOVÉ HODNOTY.
+   Výšku řádku nedrží pevná výška, ale symetrické odsazení kolem řádku
+   textu, a přepínač hustoty mění VÝHRADNĚ svislé odsazení. Vodorovné
+   odsazení řádku tenhle krok NEMĚNÍ a zůstává nula; proč, stojí níž
+   v oddílu VODOROVNÁ ŠESTNÁCTKA JE ODLOŽENÁ DO KROKU 10.
+
+   Tři hustoty a nic mezi tím:
+     jednoúrovňový   12 + 20 + 12                  = 44   .list > .row, .chk
+     dvouúrovňový    12 + 20 + 16 + 12             = 60   .item
+     hustý            8 + 20 + 8                   = 36   .list.tight > .row
+   Dvacet je řádkování T5, šestnáct řádkování T6. Čtyřicet čtyři je
+   zároveň minimální cíl dotyku z doktríny (03-design.md, Přístupnost
+   bod 9), takže jednoúrovňový řádek je dotykový cíl z definice, ne
+   náhodou; hustý řádek 36 dotykový cíl NENÍ a nesmí se použít na to,
+   do čeho se ťuká (dnes ho nosí samé řádky popisek plus hodnota).
+   Svislá odsazení jsou tedy tři, 12, 8 a 6 (šestku bere hustý řádek
+   tabulky níž). Vodorovné je u řádku seznamu nula a u tabulky 16;
+   tabulku si tenhle krok zavádí od začátku, takže na ní žádné starší
+   odsazení neleží a šestnáctka tam platí hned.
+
+   CO TU BYLO DŘÍV. .list > .row 15, .list.tight 11, .list.loose 20,
+   .item 16, tedy čtyři čísla vybraná citem obrazovky a tři z nich mimo
+   mřížku osmi. Vodorovné odsazení bylo nula ve všech čtyřech a nula
+   zůstává.
+
+   VODOROVNÁ ŠESTNÁCTKA JE ODLOŽENÁ DO KROKU 10, KTERÝ VLASTNÍ APP.CSS.
+   Závazný popis systému ji žádá ve všech hustotách a tenhle soubor ji
+   zavést sám nedokáže, protože o levou svislici řádku se dělí se dvěma
+   soubory, na které nedosáhne. Změřeno v SESTAVENÉ appce na 402 bodech,
+   všech 30 obrazovek, 104 řádků, sledovaná veličina je x levé hrany
+   obsahu řádku proti obsahové hraně .stage (nadpis obrazovky stojí na
+   nule, .rule.bleed na -16):
+
+     dnešek, vodorovná nula          3 obrazovky mají víc než jednu
+                                     svislici, 24 obrazovek má vodorovné
+                                     přetečení uvnitř plochy
+     vodorovných 16 jen v etalonu    5 obrazovek má dvě až tři svislice
+                                     najednou a na 6 dalších stojí VŠECHNY
+                                     řádky o 16 uvnitř proti nadpisu
+                                     i proti ryté čáře nad nimi (První
+                                     spuštění 7 řádků, Detail zakázky 3,
+                                     Cash rok a předpověď 6, Podklad
+                                     k faktuře 1, Promises 3, GitHub 5)
+     16 v etalonu i v app.css        pořád 5 obrazovek se dvěma svislicemi.
+                                     Záporný okraj a odsazení se ruší:
+                                     margin -16 plus padding 16 nechá text
+                                     na nule, kdežto řádek, do kterého se
+                                     neťuká, zůstane na 16. Navíc se
+                                     Nastavení a Připojení posunou z -10
+                                     na -16, tedy text přesně na hranu
+                                     displeje
+     margin-inline -16 na všech      3 obrazovky, tedy stejně jako dnes,
+     řádcích etalonu                 ale 24 řádků skončí na -16 (Nastavení
+                                     22, Cash měsíc 2) a vodorovné
+                                     přetečení naroste z 24 obrazovek na 26
+
+   Poslední dva řádky tabulky vysvětlují, proč cesta vede jinudy. Ťukací řádek
+   si v preview/app.css:141 bere margin 0 -10px a padding 10, a ten
+   selektor má atribut navíc ([data-go], [data-akce]), tedy vyšší váhu
+   než cokoliv tady. A devět fragmentů si odsazení řádku přepisuje
+   v místním <style> zkratkou "padding: Npx 0", která vodorovné odsazení
+   nuluje, ale záporný okraj z etalonu jim nechá. Šestnáctka tedy nesmí
+   vzniknout dřív, než ta dvě čísla v app.css a těch devět místních
+   zkratek půjdou změnit jedním zásahem, a to je krok 10 a obrazovkové
+   dávky, ne tenhle krok.
+
+   CO SE TÍM ODKLADEM NEDĚLÁ. Vrstva stavu z kroku 6 (::before, inset 0,
+   zaoblení 8) se pořád dotýká písmen na obou koncích a zaoblený roh
+   nemá co ukrojit. Je to skutečná vada vzhledu a zůstává otevřená;
+   šestnáctka je její oprava a přijde s krokem 10. Půl na půl, tedy
+   šestnáctka jen tady, je horší než obojí: appka pak má víc svislic
+   než před zásahem, což je právě ten stav, který měření výš popisuje
+   ve druhém řádku.
+
+   .list.loose ODCHÁZÍ CELÁ. Grep přes preview/screens a preview/moduly
+   na "list loose" vrací nulu, jediný výskyt v repozitáři byl vlastní
+   definice tady. Týž grep přes zdroje počítá 29 zápisů .list.tight
+   a 14 holého .list; v sestavené galerii jich stojí míň, protože část
+   seznamů kreslí až modul nad daty.
+
+   HUSTÝ ŘÁDEK JE DNES JEDINÝ, KTERÝ SE V SEZNAMU DOOPRAVDY KRESLÍ.
+   Změřeno v sestavené galerii: .list je 36 kusů, z toho .list.tight 24,
+   .list > .row je 56 řádků a .list:not(.tight) > .row je NULA. Těch
+   dvanáct holých seznamů nese .item, ne .row. Jednoúrovňovou hustotu
+   44 tedy dnes drží jenom .chk, a je to výchozí hodnota pro řádky,
+   které teprve vzniknou, ne popis dnešního stavu.
+
+   CO TENHLE KROK NEUKLIDÍ, protože sahá jen do etalonu: svislé odsazení
+   řádku si přepisuje devět fragmentů v místním <style>, dohromady
+   jedenácti čísly. .item dostává 7 (32-github, rozbalený řádek), 9
+   (23-vyhled, 25-revize, 26-radar, 32-github), 10 (24-terminy,
+   27-outreach) a 11 (19-nabidky, 31-ukony); .row dostává 0 (09-kasa,
+   rozpadlé pole) a 8 (13-nastaveni packa, 14-kasa-rok predpoved).
+   Ta čísla přežijí, protože místní styl fragmentu stojí v sestaveném
+   souboru až za etalonem. Smazat je patří obrazovkovým dávkám, ne sem;
+   do té doby je hustota v etalonu pravidlo a v těch devíti výjimka.
+   ============================================================ */
+.list > .row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); padding: 12px 0; }
+/* Popisek i hodnota jedou T5. Dřív se lišily o půl bodu (14 proti 14,5),
+   což na řádku, kde stojí vedle sebe, není rozlišení, ale nepřesnost. */
+.list > .row .k { font-size: var(--t5); line-height: var(--t5-lh); color: var(--ink-2); }
+.list > .row .v { font-size: var(--t5); line-height: var(--t5-lh); font-variant-numeric: tabular-nums; }
+.list.tight > .row { padding: 8px 0; }
+
+/* Řádek seznamu se dvěma úrovněmi, název a pod ním doplněk.
+
+   Dvanáct bodů vzduchu nad dvouřádkovým blokem a dvanáct pod ním, tedy
+   táž dvanáctka jako u jednoúrovňového řádku: dvouúrovňový řádek není
+   jiná hustota, je to normální hustota se dvěma řádky textu. Podřádek
+   přiléhá k názvu bez mezery, stejně jako MUI staví v ListItemText
+   primary a secondary rovnou na sebe; dřív měl margin-top 4, takže dvě
+   úrovně držel od sebe vzduch a od okolí je nedrželo nic.
+
+   ZÁVAZNÝ POPIS SYSTÉMU TU ŽÁDÁ 64 (8 + 6 + 20 + 16 + 6 + 8) A JE TO
+   JEDINÉ ČÍSLO KROKU, KTERÉ TENHLE SOUBOR NEDRŽÍ. Důvod je změřený,
+   ne názorový. Ty čtyři body navíc, tedy dva na každou stranu, se dají
+   dát jen na dvě místa:
+     do odsazení řádku, tedy padding 14 místo 12. Čtrnáctka je ale
+       čtvrtá svislá hodnota a rozbíjí pravidlo "tři hustoty a nic mezi
+       tím" i bránu zakázaných hodnot z kroku 11 (není násobek osmi ani
+       hustotní hodnota 4, 6, 12).
+     do obsahu řádku, tedy margin-block 6 na potomcích. Tudy jsem šel
+       první a změřil, proč to nejde: devět fragmentů si svislé odsazení
+       .item přepisuje v místním <style> (7 až 11 bodů), takže vzduch
+       uvnitř obsahu se k jejich odsazení PŘIČTE místo aby ho nahradil.
+       Řádek tam vyrostl o 8 bodů a check.js spadl na třech obrazovkách:
+       Runway 36 bodů nad lištou na 12, Audit 49 na minus 6 (přetečení
+       30 bodů) a Radar 24 na 20.
+   Šedesát je proti dnešním 72 pořád o dvanáct méně a je to zároveň
+   výška dvouřádkové položky v MUI (8 + 24 + 20 + 8). Až obrazovkové
+   dávky těch devět místních odsazení smažou, je 64 na jeden řádek:
+   padding 12 na 14, nebo margin-block 6 zpátky na potomky. */
+.item { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s2); padding: 12px 0; }
+/* Podřádek bere velikost T6, ale ne jeho verzálky a prostrkání: je to
+   věta, ne rytý štítek. Řádkování 16 mu proti dosavadním 19,2 stahuje
+   dvouřádkový podřádek o 3,2 bodu. */
+.item .sub { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); margin-top: 0; }
 .item .side { text-align: right; white-space: nowrap; }
+
+/* ============================================================
+   ŘÁDEK SEZNAMU: JEDNA DĚLICÍ LINKA A JEDNA VRSTVA STAVU
+   Platí pro všechny tři druhy řádku najednou, tedy .row v seznamu,
+   dvouúrovňový .item a odškrtávací .chk. Do teď měl každý z nich linku
+   vlastním okrajem a stav vlastním pozadím, tedy šest pravidel na dvě
+   věci.
+
+   ZA PRVÉ, LINKA JE PSEUDOPRVEK, NE OKRAJ.
+   Dosud: border-top: 1px solid var(--rule-d) plus inset 0 1px 0
+   var(--rule-l). Okraj se ale počítá do výšky prvku, takže první řádek
+   seznamu byl o bod nižší než všechny další a seznam o deseti řádcích
+   měřil o devět bodů víc, než kolik je deset stejných řádků. Pseudoprvek
+   výšku nemění: řádky jsou od téhle chvíle stejné a linka leží v horní
+   hraně, tedy přesně tam, kde ležel okraj.
+   Druhý důvod je zlomkové měřítko. Galerie kreslí displej zmenšený
+   (302 na 390, tedy 0,774), a okraj je při zmenšení první, co se
+   zaokrouhlí pryč nebo zdvojnásobí, protože se počítá s rozměrem prvku
+   dohromady. Samostatný obdélník o výšce 1 se rasteruje sám za sebe.
+
+   ZA DRUHÉ, STAV LEŽÍ POD OBSAHEM.
+   Výběr, najetí, pruhování i zamáčknutí se od téhle chvíle nekreslí na
+   pozadí řádku, ale na pseudoprvku POD textem. Důvod je měrný, ne
+   estetický: kontrast se podle doktríny (03-design.md, oddíl Druhé
+   měření) měří na vykreslených pixelech pod písmenem, a když stav mění
+   pozadí řádku, mění tím i podklad pod textem, takže naměřený poměr
+   platí jen pro klidový stav. V Noci je --dotek rgba(0, 0, 0, 0.32),
+   tedy třetina černé přes panel, a to není zaokrouhlovací chyba.
+   S vrstvou pod obsahem platí kontrast změřený jednou ve všech stavech.
+   Měří to preview/check.js oddílem "kontrast textu na řádku seznamu".
+
+   Pruhování (sudý a lichý řádek) dnes v repozitáři NENÍ, grep přes
+   preview/*.css a přes fragmenty vrací nula výskytů nth-child(even).
+   Je jmenované proto, že je to třetí věc, která by na pozadí řádku
+   sáhla, a od téhle chvíle má kam sáhnout, aniž by rozbila kontrast.
+
+   Krytí se bere z dnešního tokenu --dotek, tedy stín ruky nad deskou.
+   Zaoblení 8 bodů je tady natrvalo, a je to proti dosavadnímu stavu
+   změna k lepšímu: dřív se muselo nasazovat až při najetí, protože
+   pozadí řádku a linka mezi řádky byly tentýž box a zaoblený roh by
+   ukrojil konce linky. Teď jsou to dva pseudoprvky a každý má svůj tvar.
+   ============================================================ */
+/* Výběr prvků je záměrně širší než u dělicí linky: linku kreslí
+   .list > .row + .row, tedy jen řádek v seznamu, ale stav dostane každý
+   .row, protože zamáčknutí v preview/pohyb.css se ptá taky jen na .row
+   a obojí musí mířit na tentýž prvek. Změřeno v galerii: .row je 56
+   a všech 56 stojí v .list, .item je 37 a v .list jich stojí 19,
+   takže rozdíl dnes nic nedělá a je to pojistka, ne nález. */
+.row,
+.item,
+.chk { position: relative; }
+
+.row::before,
+.item::before,
+.chk::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 8px;
+  background-color: var(--dotek);
+  transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+
+/* Obsah řádku jde nad vrstvu stavu. Bez tohohle řádku by průsvitná
+   vrstva ležela PŘES text, protože pseudoprvek s vlastní vrstvou se
+   kreslí až za řádkovým obsahem rodiče.
+   Změřeno, že to nic nepřevrství: .datum a .lever si vlastní z-index: 1
+   drží už dnes (kvůli neviditelnému rozšíření cíle ťuknutí na 44 bodů)
+   a v obou případech stojí ve značkách jako poslední potomek řádku,
+   takže při shodném z-index rozhoduje pořadí v dokumentu a zůstávají
+   nahoře. Přepsáno by to bylo jen tehdy, kdyby přesahující prvek stál
+   v řádku první. */
+.row > *,
+.item > *,
+.chk > * { position: relative; z-index: 1; }
+
+/* Vybraný řádek. Jediný stav z trojice, který nepatří ani prstu, ani
+   ukazovátku: drží se, dokud výběr platí. V repozitáři ho dnes nic
+   nenasazuje (grep na .vybrano vrací mimo tenhle soubor nulu), takže je
+   to zatím jen slovník a měřicí úchyt: preview/check.js si ho nasadí,
+   aby změřil kontrast textu na zvýrazněném řádku. Kdyby ho brána musela
+   předstírat vlastním stylem, měřila by svůj styl, ne appku. */
+.row.vybrano::before,
+.item.vybrano::before,
+.chk.vybrano::before { opacity: 1; }
+
+/* Dělicí linka mezi řádky. Kreslí ji vždy DRUHÝ z dvojice, tedy tentýž
+   výběr jako dosavadní .row + .row, jen jinou technikou. */
+.list > .row + .row::after,
+.item + .item::after,
+.chk + .chk::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+  background: var(--rule-d);
+  box-shadow: 0 1px 0 var(--rule-l);
+}
 
 /* Prázdno je stav, ne chyba. Používá se všude, kde seznam nemá řádky.
    Leží v etalonu, ne v app.css: statické fragmenty v preview/screens
@@ -539,8 +1112,8 @@ body::after {
    i galerie a vývojová smyčka, které app.css nepřibalují. */
 .prazdno {
   margin-top: var(--s3);
-  font-size: 14.5px;
-  line-height: 1.5;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
   color: var(--ink-2);
 }
 .prazdno b { display: block; color: var(--ink); font-weight: 500; margin-bottom: 4px; }
@@ -590,6 +1163,301 @@ body::after {
 }
 
 /* ============================================================
+   LEPIVÝ NADPIS SKUPINY. Jediná nová komponenta celého systému.
+
+   PROČ SE PŘIDÁVÁ PRÁVĚ TAHLE JEDNA. Systém "Osm a tři dráhy" jinak
+   nepřidává ani jednu novou součástku, jen srovnává čísla u těch, které
+   v repozitáři už jsou. Výjimka má změřený důvod, ne chuť:
+     Deadlines (24-terminy, preview/moduly/70-terminy.js, funkce seznam)
+     jedou jedním chodem bez jediného předělu. Povinnosti se řadí podle
+     data a nic v seznamu neříká, kde končí letošek.
+     Search (12-hledani, preview/moduly/30-zapis.js, funkce kodNalezu)
+     druhy nálezů oddělené má, ale nese je rytý mikropopisek .lbl, tedy
+     text, který se s prvním posunem prstu vyroluje pryč. U pátého řádku
+     už není z čeho poznat, jestli se čtou zakázky nebo klienti.
+   ZADÁNÍ KROKU TVRDÍ NĚCO JINÉHO a opravuje se to tady: stojí v něm, že
+   12-hledani "nemá u nálezů žádnou hlavičku". To dnes neplatí, hlavička
+   tam je (30-zapis.js, '<span class="lbl mt4">' plus jméno skupiny).
+   Chybí jí lepivost, ne existence.
+
+   KOMPONENTA LEŽÍ V ETALONU, NE V APP.CSS, aby na ni dosáhla appka,
+   galerie i vývojová smyčka. Sestavená galerie ji dnes nekreslí, protože
+   ji zatím nepoužívá žádná obrazovka: kroky 1 až 11 na fragmenty
+   a moduly vědomě nesahají a nasazení patří obrazovkovým dávkám.
+   Změřeno je to tedy vložením do sestavené appky za běhu, ne z galerie.
+
+   ODKUD JSOU ČÍSLA. Předloha je MUI 9.3.1, komponenta ListSubheader,
+   soubor scratchpad/ui/_mui_material/package/ListSubheader/
+   ListSubheader.js. Přebírá se celá, řádek po řádku:
+     46       lineHeight '48px'             calc(var(--u) * 6)
+     48       color palette.text.secondary  var(--ink-2)
+     50       fontWeight fontWeightMedium   500, viz createTypography.js:29
+     51       fontSize pxToRem(14)          var(--t5), tedy 0.875rem
+     71 a 72  paddingLeft/Right 16          var(--s2)
+     79       inset paddingLeft 72          16 + 40 + 16
+     86 až 89 sticky, top 0, zIndex, podklad
+   Čtyřicet osm je 6 krát --u, tedy číslo z mřížky osmi, ne z oka.
+   Sazba je T5, protože nadpis skupiny není nadpis obrazovky: ten je T2
+   a stojí nad celou deskou. Tuš 2 je totéž co MUI text.secondary a je
+   to zároveň to, co komponentu odlišuje od řádku pod ní, který jede
+   v téže velikosti, ale ve váze 400 a v plné tuši.
+
+   SEDMDESÁT DVĚ JE ZATÍM PRÁZDNÁ PŘIHRÁDKA, A JE TO TAK PŘIZNANÉ.
+   Odsazená varianta počítá 16 okraj plus 40 značka plus 16 mezera.
+   Značku 40 bodů ve sloupci před řádkem dnes v repozitáři nenese ani
+   jeden seznam. Grep na 40px přes preview/screens a preview/moduly
+   vrací tři zásahy a ani jeden z nich není sloupec značky: dvakrát je
+   to čtvercová značka appky na 21-uvod, která v seznamu nestojí,
+   a jednou svislá poloha linky na 23-vyhled. Třída .skupina.inset je
+   tedy přihrádka pro seznam se značkami, který teprve vznikne, ne popis
+   dnešního stavu.
+
+   VODOROVNÁ ŠESTNÁCTKA STOJÍ PROTI DNEŠNÍM ŘÁDKŮM O 16 UVNITŘ. Krok 7
+   nechal řádkům seznamu vodorovné odsazení nula a šestnáctku odložil do
+   kroku 10, protože o levou svislici řádku se dělí se dvěma soubory,
+   na které etalon nedosáhne (viz oddíl SEZNAMY výš). Nadpis ji bere
+   hned, jak žádá závazný popis systému. Nic se tím dnes nerozjede:
+   komponentu zatím nepoužívá žádná obrazovka a nasazovat se bude až po
+   kroku 10, kdy šestnáctku dostanou i řádky.
+
+   JE TO RYTINA, NE PLOCHA, a projde tím pořadím mezera, linka, plocha
+   z doktríny (03-design.md, Vzduch, bod 3). Nemá stín, nemá zaoblení,
+   nemá vlastní materiál: je to text a podklad té samé desky. Do rozpočtu
+   vyvýšené plochy proto nevstupuje a v seznamu vyvýšených prvků
+   (preview/vyvysene.js) není. ZMĚŘENO, ne odvozeno: dva nadpisy vložené
+   do plochy Settings mění podíl vyvýšených ploch o 0,000 procentního
+   bodu, a to na 402x874, 375x667, 1280x900 i 1920x900 v obou skinech,
+   tedy v osmi měřeních z osmi.
+
+   KONTRAST JE ZMĚŘENÝ DOPŘEDU, ne odhadnutý. Brána kontrastu v check.js
+   umí měřit jen to, co nějaká obrazovka doopravdy vykreslí, a .skupina
+   dnes nestojí na žádné. Změřeno proto tady, na pixelech, stejnou
+   metodou jako check.js: jádro písmen 83 až 84 proti podkladu 234 dává
+   ve Dni 6,29 až 6,39:1 a jádro 163 proti podkladu 17 dává v Noci
+   7,49:1, na 402 i na 1280. Laťka je 4,5:1, tedy s rezervou. Až nadpis
+   na obrazovku přijde, měří ho brána sama.
+
+   VRSTVENÍ: DVOJKA, NE JEDNIČKA, A JE TO ODCHYLKA OD ZÁVAZNÉHO POPISU.
+   Popis systému žádá z-index 1 a je to hodnota z ListSubheader.js:88.
+   V MUI stačí, protože obsah řádku tam žádný z-index nenese. V QuantX
+   ho nese: krok 6 dal vrstvu stavu pod obsah, tedy .row > *, .item > *
+   a .chk > * mají z-index 1 (viz oddíl výš). Nadpis a obsah řádku pak
+   stojí v témž patře a rozhoduje pořadí ve značkách, kde je nadpis
+   dřív, takže se kreslí POD řádek.
+   ZMĚŘENO na pixelech v sestavené appce po zarolování o 200 bodů:
+   obdélník nadpisu vpravo od jeho vlastního textu, tedy 13552 bodů na
+   402 a 21912 až 30712 na 1280, ve dvou zápisech (nadpis VEDLE seznamu
+   a nadpis UVNITŘ seznamu) a v obou skinech:
+     z-index 1   rozsah 9..240 ve Dni a 15..244 v Noci, tedy inkoust
+                 řádku nakreslený přes nadpis, a to v obou zápisech
+     z-index 2   rozsah 229..240 ve Dni a 15..26 v Noci, tedy jen
+                 rozkmit zrna (body::after, opacity 0.042), a taky
+                 v obou zápisech
+   Dvojka není vymyšlená: MUI ji sám používá na tutéž práci tam, kde
+   obsah pod nadpisem svoji vrstvu má, viz TableCell.js:149, stickyHeader.
+   DVĚ JINÉ CESTY BYLY ZMĚŘENY A ZAMÍTNUTY:
+     isolation: isolate na .row, .item a .chk překryv taky spraví, ale
+       zavře dovnitř řádku i zaostření z kroku 6 (z-index 10). Na
+       Settings sedí 26 z 29 zaostřitelných POTOMKŮ řádku přesně na jeho
+       hraně (rezerva 0,0 bodu), takže obrys 2 body se odsazením 2 by
+       jim ukrojil sousední řádek. To je přesně ta vada, kterou krok 6
+       opravoval.
+     isolation: isolate na .list překryv spraví jen v jednom ze dvou
+       zápisů. Změřeno: nadpis VEDLE seznamu 229..240, tedy čisto, ale
+       nadpis UVNITŘ seznamu zase 9..240, tedy tiché selhání. A uvnitř
+       je zrovna ten zápis, který má MUI (ListSubheader je <li> uvnitř
+       <ul>), takže by past čekala na prvního, kdo předlohu opíše.
+   POZNÁMKA KE KROKU 11: stupnice vrstvení systému zná 1, 1100, 1200,
+   1300, 1400 a 1500. Dvojka do ní nepatří a musí dostat zapsanou
+   výjimku s touhle větou jako důvodem, stejně jako desítka u zaostření.
+
+   PODKLAD: STŘED PŘECHODU, NE JEHO KONEC. Nadpis podklad mít musí, bez
+   něj by pod ním prosvítal rolující obsah. Jenže panel není barva, je to
+   přechod pod 145 stupni z --panel-a do --panel-b a přes něj ještě
+   radiální ztmavení k okrajům (.screen výš). Plochá barva se s ním tedy
+   nikde neshodne úplně a CSS nemá jak si sáhnout na to, co má vykreslený
+   předek pod sebou. Měří se proto, která plochá barva chybí nejmíň:
+   průměr přes celý obdélník nadpisu proti průměru pásu panelu vedle něj,
+   po zarolování o 260 bodů, čtyři velikosti krát dva skiny.
+
+     podklad                    šev vpravo        šev vlevo v okraji
+     var(--panel-a)             6,8 až 9,0        3,2 až 5,6
+     střed --panel-a a -b       0,1 až 2,7        3,7 až 4,6
+
+   Šev vlevo zůstává kolem čtyř bodů šedi a nespraví ho žádná plochá
+   barva: přechod jde našikmo, takže panel u levé hrany displeje je
+   o čtyři stupně světlejší než panel u pravé hrany téhož nadpisu.
+   Průměruje se přes tisíce bodů schválně, jednotlivý pixel kolísá zrnem
+   o víc (rozkmit 11 stupňů), než kolik je celý měřený šev.
+   Zápis je dvakrát, ne omylem: první řádek je záchrana pro prohlížeč
+   bez color-mix (Safari do 16.2), který by jinak zahodil celou
+   deklaraci a nadpis by zůstal průhledný, tedy nepoužitelný.
+   V PLOCHÉM REŽIMU SE VRACÍ --panel-a, protože tam panel žádný přechod
+   nemá (pohyb.css:822 sráží .screen na plnou barvu --panel-a) a střed
+   přechodu by šev naopak vyrobil. Změřeno: 0,0 ve Dni a 0,2 v Noci.
+
+   CO JE ZMĚŘENO A NEFUNGUJE, A PATŘÍ TO DO KROKU 10, KTERÝ VLASTNÍ
+   APP.CSS. Na telefonu drží nadpis přesně tak, jak má: po zarolování
+   o 260 bodů stojí 0 bodů od horní hrany plochy. Na stole ne, a jsou
+   to dvě samostatné vady, obě mimo dosah tohohle souboru:
+     1. Nadpis se zastaví 24 bodů POD horní hranou plochy. Lepivá krabice
+        nesmí opustit svůj obsahující blok, a tím je obsahová oblast
+        .stage, která má na stole padding-top var(--pad-t), tedy 24
+        (app.css:610). Vzduch nad ní se přitom roluje s obsahem, takže
+        v tom pásu jde obsah vidět: změřený rozsah pixelů 26..240 ve Dni
+        a 16..227 v Noci, tedy text. Spraví to jedině přesun horního
+        odsazení z rolující plochy jinam.
+     2. Nadpis je o 200 bodů užší než řádky pod ním. Přímý potomek plochy
+        má na stole strop --sloupec 560 (app.css:612), kdežto .list má
+        strop --sirka-list 760 (app.css:617 až 622). Změřeno na 1280
+        i 1920: nadpis 560, seznam pod ním 760. Buď .skupina do skupiny
+        se --sirka-list patří, nebo obojí přejde na CELO 564 z kroku 10.
+   ============================================================ */
+.skupina {
+  display: block;
+  position: sticky;
+  top: 0;
+  /* Dvojka, ne jednička. Důvod i měření jsou v hlavičce oddílu. */
+  z-index: 2;
+  line-height: calc(var(--u) * 6);
+  font-size: var(--t5);
+  font-weight: 500;
+  color: var(--ink-2);
+  padding: 0 var(--s2);
+  /* První řádek je záchrana bez color-mix, druhý je ten platný. */
+  background: var(--panel-a);
+  background: color-mix(in srgb, var(--panel-a), var(--panel-b));
+  /* Rytina do desky, táž jako u .title a .lbl. Bez ní by nadpis na
+     panelu ležel naplocho a byl by to jediný text na desce, který se
+     do ní nezaryl. */
+  text-shadow: var(--engrave);
+}
+/* Odsazená varianta pro seznam se značkou ve vlastním sloupci:
+   16 okraj plus 40 značka plus 16 mezera. Viz hlavičku, dnes ji nic
+   nepoužívá. */
+.skupina.inset { padding-left: calc(var(--s2) + 40px + var(--s2)); }
+/* Plochý režim, viz hlavičku: panel je tam jednolitý --panel-a. */
+body.plochy .skupina { background: var(--panel-a); }
+
+/* ============================================================
+   TABULKA. Vlastní dvojice hustot, protože tabulka není seznam.
+
+   Řádek seznamu má jednu hodnotu a přepíná se do dvou úrovní; řádek
+   tabulky má hodnot tolik, kolik je sloupců, a do dvou úrovní se
+   nepřepíná vůbec. Proto má vlastní pár a ne třetí hustotu seznamu:
+     hlavička       8 + 24 + 8   = 40   (HeroUI table th "h-10")
+     řádek klidový 16 + 20 + 16  = 52   (MUI TableCell padding: 16)
+     řádek hustý    6 + 20 + 6   = 32   (MUI TableCell size small,
+                                         padding: '6px 16px')
+   Vodorovné odsazení je 16 v obou hustotách, tedy stejné číslo jako
+   u řádku seznamu: v jedné obrazovce může stát tabulka i seznam pod
+   sebou a jejich levý sloupec musí začínat na téže svislici.
+   Hlavička nese T6 s prokládáním a vahou 500, tedy rytý popisek, ne
+   nadpis; řádkování 24 je jediné číslo, které si tenhle blok bere mimo
+   tabulku typografie, a je z HeroUI th (h-10 minus 2 krát 8).
+
+   MEZERA POD HLAVIČKOU 5 BODŮ, a je to jediná pětka v celém etalonu.
+   Přebírá se z HeroUI (theme 2.4.26, components/table.js:259, thead:
+   "after:content-[''] after:table-row after:h-[5px]"), tedy prázdný
+   pseudořádek za hlavičkou. Pětka není odsazení, je to předěl: v
+   opravdové tabulce se mezi řádky nedá dát mezera, protože table-row
+   žádnou nemá, takže se tam vsune prázdný řádek. Rozdělovník staví
+   mřížku z bloků, ne z <table>, takže tady dělá totéž margin-bottom
+   a stojí to nula bodů navíc. Kdyby se tabulka někdy stala opravdovou
+   <table>, mění se to na ::after s display: table-row.
+
+   PROČ TO DNES NIC NEPŘEKRESLÍ. Jediná tabulka v appce je Rozdělovník
+   a ten si celou mřížku drží v místním <style> fragmentu
+   (preview/screens/29-board.html:156 hlava 11/9, :157 řádek 13/0,
+   :202 buňka). Místní styl stojí v sestaveném souboru za etalonem a má
+   stejnou váhu jako pravidla tady, takže vyhrává on: hlava zůstává 36,
+   řádek 68 až 69. Tenhle blok je slovník, na který obrazovková dávka
+   ty tři řádky vymění, a je psaný tak, aby po jejich smazání vyšla
+   čísla přesně (40, 52, 32). Jména tříd jsou proto ta, která
+   Rozdělovník už nosí (.tabulka, .hlava, .radek, .bunka), ne nová.
+
+   ZMĚŘENO V PROHLÍŽEČI, ne dopočítáno: v řádku, který si buňky
+   rozkládá jako boxy (grid nebo flex, tedy tak, jak je tabulka
+   postavená), vyjde hlavička 40, klidový řádek 52 a hustý 32 na bod.
+   V holém bloku s inline buňkou vychází 56, protože o výšku řádku se
+   pak hlásí dědičné řádkování plochy (1,5 krát 16, tedy 24) a ne
+   dvacítka buňky. Tabulka bez rastru ale není tabulka, takže je to
+   poznámka pro toho, kdo si třídu nasadí na obyčejný odstavec.
+
+   DĚLICÍ LINKU TENHLE BLOK NEKRESLÍ ZÁMĚRNĚ. Rozdělovník ji dnes dělá
+   okrajem (border-top) a etalon by ji přidal pseudoprvkem, takže by na
+   téže hraně ležely dvě linky nad sebou. Mřížku tabulky drží vzduch,
+   svislá linka v ní žádná není a vodorovnou si obrazovka nese sama, než
+   ji dávka převede na .rule.
+   ============================================================ */
+/* Čtyřicet drží min-height, ne součet. HeroUI má na th pevné "h-10"
+   a je to správně: popisek sloupce bývá .lbl, a ten si nese vlastní
+   řádkování 16 (T6), takže by ze součtu 8 + 16 + 8 vyšlo 32 a hlavička
+   by se lišila podle toho, čím ji obrazovka vyplní. Řádkování 24 platí
+   pro text psaný do hlavičky přímo. Změřeno v appce: bez min-height
+   měřila zkušební hlavička s .lbl 32 bodů, s ním 40. */
+.tabulka .hlava {
+  min-height: 40px;
+  padding: 8px 16px;
+  margin-bottom: 5px;
+  font-size: var(--t6);
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: var(--t6-ls);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+/* Řádek nese jen odsazení, ne velikost písma. Sazbu si drží buňka:
+   Rozdělovník má v .co font: inherit, takže by mu font-size na řádku
+   přepsal jméno práce, a to je obsah obrazovky, ne hustota tabulky. */
+.tabulka .radek { padding: 16px; }
+.tabulka.husta .radek { padding: 6px 16px; }
+/* Sazba buňky, ne řádku. Padesát dva vyjde jen tehdy, když v řádku
+   stojí řádek textu vysoký 20, tedy T5; kdyby si výšku řádku určovalo
+   dědičné řádkování plochy (1.5 krát 16, tedy 24), měřil by řádek 56.
+   Sedí to na buňce a ne na řádku schválně: Rozdělovník má v .co
+   "font: inherit" a jméno práce si sazbu řídí samo. */
+.tabulka .bunka { font-size: var(--t5); line-height: var(--t5-lh); font-variant-numeric: tabular-nums; }
+
+/* ŘADICÍ BUŇKA. Směr řazení nese aria-sort, tedy jedna vlastnost, a
+   značku otáčí CSS podle ní. Dvě různé značky (šipka nahoru a šipka
+   dolů) by byly dvě pravdy o téže věci a čtečka by z nich nepřečetla
+   nic: aria-sort je jediné, co odečítač obrazovky o směru řazení ví.
+   Otočení jede 200 ms (MUI duration.shorter, createTransitions.js:33,
+   a MUI TableSortLabel otáčí týmž číslem, TableSortLabel.js:80 až 96),
+   tedy pod stropem 0.45 s z doktríny.
+
+   Značka je rytina, tedy tah, ne plocha: trojúhelník z ostrouhaného
+   okraje, 8 bodů na šířku, v tuši popisku. Sestupné řazení je klidová
+   poloha (rotate 0, hrot dolů), vzestupné je otočení o 180 stupňů,
+   přesně jako v MUI (rotate(0deg) pro descending, rotate(180deg) pro
+   ascending) i v HeroUI (sortIcon "data-[direction=ascending]:rotate-180").
+   Buňka bez aria-sort značku nemá vůbec, tedy ani průhlednou: sloupec,
+   podle kterého se neřadí, nemá o řazení co říct.
+
+   ZMĚŘENO: aria-sort má dnes v celém repozitáři nula výskytů a řadit se
+   v appce nedá vůbec, ani na Rozdělovníku. Tenhle blok je tedy připravené
+   místo, ne oprava nálezu, a samotný atribut musí dopsat značka. Aby ho
+   čtečka opravdu přečetla, musí buňka nést roli columnheader a tabulka
+   roli table nebo grid: aria-sort na obyčejném <span> v mřížce z divů
+   je pro odečítač obrazovky němý. Obojí je zásah do značek, tedy do
+   fragmentu nebo modulu, kam tenhle krok nesahá. */
+.tabulka .hlava [aria-sort] { display: inline-flex; align-items: center; gap: 8px; }
+.tabulka .hlava [aria-sort]::after {
+  content: "";
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 4px solid currentColor;
+  transform-origin: 50% 50%;
+  transform: rotate(0deg);
+  transition: transform var(--t-pole, 0.2s) var(--ease-out, ease);
+}
+.tabulka .hlava [aria-sort="ascending"]::after { transform: rotate(180deg); }
+.tabulka .hlava [aria-sort]:not([aria-sort="none"]) { color: var(--ink); }
+
+/* ============================================================
    KRYTKA NAD SPÍNAČEM. Nevratná akce se nepotvrzuje dialogem, ale
    odklopením krytky, jako u vypínače, který nesmí jít přehodit loktem.
 
@@ -612,8 +1480,11 @@ body::after {
   border: 0;
   border-radius: 10px;
   font: inherit;
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  /* Verzálky na spínači jsou týž rytý štítek jako .lbl, takže T6 i s jeho
+     prokládáním. Krytka měří 120 na 44 bodů a popisek se do ní vejde,
+     změřeno v prohlížeči, ne odhadem. */
+  font-size: var(--t6);
+  letter-spacing: var(--t6-ls);
   text-transform: uppercase;
   color: var(--ink-2);
   cursor: pointer;
@@ -669,7 +1540,16 @@ body::after {
 .stats .stat { flex: 1; }
 /* Číslo se nezalomí nikdy: Space Grotesk je širší než býval fallback,
    a zalomené číslo je horší vada než o pár bodů užší mezera vedle. */
-.stats .stat .n { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500; font-size: 25px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Statistické číslo je T3, tedy totéž co .num: dvě velikosti pro jednu
+   roli (25 tady, 21 v .num) byly dvě čísla vybraná okem.
+   ŘÁDKOVÁNÍ ZŮSTÁVÁ 1, tedy sazba naplno, ze stejného důvodu jako
+   u .hero (viz tokeny). T3 ho má 1.6, jenže to je proklad textu a tohle
+   je číslo na jednom řádku, pod kterým stojí rytý popisek na pevných
+   sedmi bodech. S 1.6 by se mezi číslo a popisek vsunulo dalších 6 bodů
+   půlprokladu, dvojice by se rozpadla a blok statistik by narostl
+   o 12,8 bodu (změřeno v galerii na Cash rok, Runway, Auditu
+   a Proposals, na každé ze tří obrazovek stejně). */
+.stats .stat .n { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500; font-size: var(--t3); line-height: 1; letter-spacing: var(--t3-ls); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .stats .stat .lbl { margin-top: 7px; }
 .stats.divided .stat + .stat { border-left: 1px solid var(--rule-d); box-shadow: inset 1px 0 0 var(--rule-l); padding-left: 14px; }
 
@@ -792,15 +1672,27 @@ body::after {
      Roh se zaoblí jen na tu chvíli. V klidu žádný roh není, jinak by se
      zaoblily i konce vlasové linky mezi řádky.
 
-     Výčet výjimek je jiný než u stisku, a to schválně. Řádek seznamu
-     najetí odjinud nedostane, pohyb.css řeší jen stisk, takže ho bere
-     tady. Ven jde naopak značka v nabídce a slot v liště: obojí stojí
-     na mřížce kolem znaku, takže by za ním zastínění vypadalo jako
-     nalepený štítek. Ty se pod ukazovátkem rozsvítí popiskem. */
-  :is([data-go], [data-akce], [data-back]):not(input, textarea, .pill, .knob, .medallion, .lever, .mod, .slot, .seg):hover {
+     Výčet výjimek je jiný než u stisku, a to schválně. Ven jde značka
+     v nabídce a slot v liště: obojí stojí na mřížce kolem znaku, takže
+     by za ním zastínění vypadalo jako nalepený štítek. Ty se pod
+     ukazovátkem rozsvítí popiskem.
+
+     ŘÁDKY SEZNAMU JSOU VE VÝJIMKÁCH NOVĚ, a není to odebrání najetí.
+     Najetí dostávají dál, jen ho kreslí na vrstvě pod obsahem, viz oddíl
+     "Řádek seznamu" výš a pravidlo hned pod tímhle. Zbytek světa (odkazy,
+     hlavička, značky v obsahu) žádnou vrstvu nemá a bere pozadí dál:
+     jsou to prvky bez textu pod sebou nebo s textem, který kontrastní
+     bránu nezajímá, a zavádět jim pseudoprvek by znamenalo hádat se
+     s pseudoprvky, které si kreslí obrazovky samy (jedenáct pravidel
+     v preview/screens). */
+  :is([data-go], [data-akce], [data-back]):not(input, textarea, .pill, .knob, .medallion, .lever, .mod, .slot, .seg, .row, .item, .chk):hover {
     background-color: var(--dotek);
     border-radius: 8px;
   }
+  /* Řádek: rozsvítí se vrstva pod obsahem, ne pozadí. Spouštěče jsou
+     tytéž tři značky jako v pravidle výš, aby se sadou pravidlo o řádcích
+     nelišilo od pravidla o zbytku. */
+  :is(.row, .item, .chk):is([data-go], [data-akce], [data-back]):hover::before { opacity: 1; }
 
   /* Předmět se nehne, jen se do něj opře víc světla: odlesk i stín
      povyrostou, jako když se kov natočí ke zdroji. */
@@ -857,22 +1749,64 @@ body::after {
    svých polích ruší výchozí obrys prohlížeče, a plochý režim, který
    obrys kreslí i v klidu. Přístupnost nesmí jít přebít omylem.
    Prvky s vlastním zaostřením, tedy páka v Scénářích, sem nepatří:
-   ta si značí hlavici, ne celou dráhu. */
+   ta si značí hlavici, ne celou dráhu.
+
+   OBRYS JE PŘÍTOMNÝ POŘÁD, V KLIDU PRŮHLEDNÝ. Do teď vznikal až při
+   zaostření. Obrys sice rozvržení nikdy neúčtuje (kreslí se mimo box
+   a do getBoundingClientRect nevstupuje), takže dosavadní zápis nic
+   neposouval; co ale vznikalo až při zaostření, byla hodnota
+   outline-offset, a ta se dá přebít. Když obrys existuje v klidu,
+   nemůže ho zaostření vyrobit ve špatné velikosti, a hlavně je vidět
+   ve spočteném stylu, tedy dá se změřit i bez fokusu. Změřeno v obou
+   skinech porovnáním obdélníku prvku před zaostřením a po něm: rozdíl
+   0,00 bodu na všech čtyřech hranách, viz preview/projdi.js. */
+:is(button, input, textarea, select, [data-go], [data-akce], [data-back]) {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+/* Zaostřený prvek jde nahoru, aby mu obrys nepodlezl soused. Dvojka
+   obrysu s odsazením 2 sahá čtyři body ven a v seznamu, kde je řádek na
+   řádku, by ho horní hrana dalšího řádku ukrojila.
+   POZNÁMKA KE KROKU 11: stupnice vrstvení systému zná 1, 1100, 1200,
+   1300, 1400 a 1500. Desítka do ní nepatří a patřit nemá; je to
+   krátkodobé nadzvednutí uvnitř seznamu, ne patro rozhraní. Až vznikne
+   brána zakázaných hodnot, musí tenhle řádek dostat zapsanou výjimku
+   s touhle větou jako důvodem. */
 :is(button, input, textarea, select, [data-go], [data-akce], [data-back]):focus-visible {
   outline: 2px solid var(--ink) !important;
   outline-offset: 2px !important;
+  z-index: 10;
 }
 
-/* ===== Tlačítko ===== */
+/* ===== Tlačítko =====
+   VÝŠKU DRŽÍ CÍL DOTYKU, NE ODSAZENÍ. Do 19. srpna tu stálo
+   padding: 14px 26px, tedy 14 + 16 + 14 = 44 na výšku a 26 do stran.
+   Čtyřicet čtyři je správně (doktrína, Přístupnost bod 9), ale vycházelo
+   ze součtu, takže každá změna řádkování popisku ho tiše rozhodila; to
+   se stalo v kroku 4, kdy popisek přešel na T6 a lišta musela vracet tři
+   body jinde. Od téhle chvíle je 44 zapsaných jako min-height, tedy jako
+   požadavek, a odsazení je 16 do stran, tedy hodnota systému (MUI Button
+   medium padding '6px 16px', HeroUI button md px-4). Šestadvacet nebylo
+   ani násobek osmi, ani hustotní hodnota.
+
+   ZMĚŘENÝ DŮSLEDEK je užší tlačítko o 20 bodů a menší rozpočet vystouplé
+   plochy: tlačítko je v seznamu vyvýšených prvků (preview/vyvysene.js),
+   takže dvě tlačítka na Inboxu ho jedla dvacetibodovými okraji. */
 .pill {
   border: 0;
   cursor: pointer;
-  padding: 14px 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
   border-radius: 999px;
   font-family: inherit;
-  font-size: 12.5px;
+  /* T6 i s prokládáním, tlačítko je ražený štítek. */
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--t6-ls);
   text-transform: uppercase;
   /* Ražba do jednoho řádku. Tlačítko je vylisovaný kus, ne odstavec:
      když stojí v řádku vedle krytky, smrskl by ho soused na dva řádky.
@@ -882,10 +1816,16 @@ body::after {
   color: var(--ink);
   background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
   box-shadow: -6px -6px 14px var(--hi), 7px 8px 18px var(--sh);
+  /* Návrat tlačítka jede 250 ms (MUI short, createTransitions.js:30).
+     Dosud to bylo --t-navrat, tedy 240 ms sdílených se vším ostatním;
+     rozdíl je deset milisekund a nejde o ně. Jde o to, že doba tlačítka
+     je od téhle chvíle rozhodnutí o tlačítku, ne vedlejší produkt
+     společného tokenu, takže se dá změnit bez toho, že by se s ní hnuly
+     ručičky, lamely a klapky. */
   transition:
-    box-shadow var(--t-navrat, 0.24s) var(--ease),
-    transform var(--t-navrat, 0.24s) var(--ease),
-    filter var(--t-navrat, 0.24s) var(--ease);
+    box-shadow var(--t-ovladac, 0.25s) var(--ease-out, ease),
+    transform var(--t-ovladac, 0.25s) var(--ease-out, ease),
+    filter var(--t-ovladac, 0.25s) var(--ease-out, ease);
 }
 /* Guma: stisk je okamžitý a zapadne, návrat je pomalejší.
 
@@ -914,6 +1854,55 @@ body::after {
    zůstat, nese netextový kontrast. */
 .pill.ghost:is(.stisk, :active) { box-shadow: inset 0 0 0 1px var(--ink-3), inset 3px 3px 7px var(--sh); }
 .pill.wide { width: 100%; }
+
+/* ===== Štítek s puntíkem, tedy pilulka bez plochy =====
+   Varianta dot z HeroUI (theme 2.4.26, components/chip.js:332
+   dot: ["w-2", "h-2", "ml-1", "rounded-full"], tedy puntík 8 bodů,
+   a size sm base "px-1 h-6 text-tiny", tedy výška 24 a písmo 12).
+   Stav nese puntík a slovo, ne plocha pod slovem: štítek s vlastním
+   podkladem je podle doktríny plocha, tedy třetí a poslední způsob, jak
+   něco oddělit (03-design.md, oddíl Vzduch, věta 3), a deset štítků na
+   jedné obrazovce je deset ploch tam, kde má vystupovat jeden přístroj.
+
+   PROČ TU TA TŘÍDA JE, KDYŽ JI DNES NIC NENOSÍ. V repozitáři není ani
+   jeden štítek: všech 23 .pill v galerii jsou tlačítka (19 .solid,
+   2 .ghost, 2 holé), i těch deset, o kterých mluví kompoziční systém
+   u Hromádky. Změřeno: Hromádka nese právě dvě .pill a obě jsou
+   tlačítka, "Psát rukou" a "Potvrdit vše". Štítek
+   jako slovník ale chybí, a dokud chybí, kreslí si každá obrazovka
+   stav vlastní plochou. Je to týž případ jako .rule.svisla z kroku 6.
+
+   POZOR NA ROZPOČET: dokud je v preview/vyvysene.js selektor .pill bez
+   výjimky, počítá se do rozpočtu vystouplé plochy i tenhle štítek a
+   .pill.ghost, ačkoliv ani jeden žádnou plochu nemá (background: none,
+   stín žádný, respektive jen rytá hranice). Změřeno na Inboxu v rámečku
+   galerie po tomhle kroku: obě tlačítka dohromady 7,58 % obdélníku
+   .stage, z toho ghost "Psát rukou" 3,61 % a plné "Potvrdit vše"
+   3,97 %; před zúžením to bylo 8,9 %. Oprava je jedno slovo
+   v preview/vyvysene.js (.pill:not(.ghost, .puntik)), ale ten soubor je
+   brána, ne etalon, a mění ho krok, který brány vlastní. */
+.pill.puntik {
+  min-height: 24px;
+  padding: 0;
+  gap: 8px;
+  background: none;
+  box-shadow: none;
+  color: var(--ink-2);
+  cursor: default;
+}
+.pill.puntik::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--ink);
+}
+/* Zhasnutý štítek. Jas nese stav, ne barva, protože barva v appce žádná
+   není; slovo vedle puntíku zůstává, aby stav nenesla sama hloubka
+   (doktrína, Přístupnost bod 2). */
+.pill.puntik.off::before { background: var(--ink-3); }
+.pill.puntik:is(.stisk, :active) { box-shadow: none; transform: none; filter: none; }
 
 /* ===== Páčka =====
    PŘESAH CÍLE ŤUKNUTÍ SI MUSÍ DRŽET VRCH. Páčka, volič a drážka data
@@ -966,7 +1955,10 @@ body::after {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 8px;
+  /* Značka O a I je rytina do knoflíku o průměru 22 bodů. Osm bodů bylo
+     pod vším, co brána kontrastu vůbec měří; T6 se do knoflíku vejde
+     (verzálka na dvanácti bodech měří kolem 8,4 bodu na výšku). */
+  font-size: var(--t6);
   font-weight: 500;
   line-height: 1;
   color: var(--ink-3);
@@ -1204,8 +2196,12 @@ body::after {
   /* Jezdec E1 s obrysem kvůli netextovému kontrastu, jako knoflík páčky. */
   box-shadow: -2px -2px 5px var(--hi), 3px 4px 8px var(--sh), 0 0 0 1px var(--ink-3);
   transform: translateX(calc(var(--seg) * 100%));
-  /* Dojezd pod segment je dosednutí, ne prolnutí, proto --snap. */
-  transition: transform var(--t-navrat, 0.24s) var(--snap, var(--ease));
+  /* Jezdec jede 250 ms jako tlačítko (MUI short, createTransitions.js:30).
+     KŘIVKA ZŮSTÁVÁ --snap, a je to vědomá odchylka od easeOut: dojezd
+     pod segment je dosednutí, ne prolnutí, tedy tvrdý dopad bez doznění.
+     easeOut by z cvaknutí udělal sklouznutí. Doba se řídí systémem,
+     tvar pohybu doktrínou (03-design.md: všechno má hmotu). */
+  transition: transform var(--t-ovladac, 0.25s) var(--snap, var(--ease));
   pointer-events: none;
 }
 .volic .seg {
@@ -1229,10 +2225,16 @@ body::after {
   border-radius: 999px;
   background: none;
   font-family: inherit;
-  font-size: 10px;
+  /* T6, ale s řádkováním 1: výšku segmentu drží odsazení kolem řádku,
+     ne řádkování, jinak by drážka narostla o dalších čtyři body.
+     ZMĚŘENÝ DŮSLEDEK: řádek segmentu je 8 + 12 + 8 = 28 bodů místo
+     dosavadních 26, takže drážka měří 34, ne 32. Přesah cíle ťuknutí to
+     nehne: nese ho průhledný rám 9 bodů proti odsazení 3, tedy 6 bodů nad
+     i pod drážku bez ohledu na písmo, a cíl je 28 + 18 = 46 bodů. */
+  font-size: var(--t6);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--t6-ls);
   text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
@@ -1354,8 +2356,12 @@ body::after {
 
    Barvu to nepřidává: háček je tuš desky (--page) na tuši razítka,
    tedy táž dvojice, jakou má plné tlačítko. */
-.chk { display: flex; align-items: center; gap: 12px; padding: 14px 0; font-size: 14px; }
-.chk + .chk { border-top: 1px solid var(--rule-d); box-shadow: inset 0 1px 0 var(--rule-l); }
+/* Odškrtávací řádek je jednoúrovňový řádek, tedy táž hustota jako
+   .list > .row: 12 + 20 + 12 = 44. Rámeček měří 15 bodů, takže o výšce
+   rozhoduje řádek textu, ne políčko, a ťuká se do celého řádku, ne do
+   políčka; čtyřicet čtyři bodů je proto povinnost, ne shoda okolností.
+   Dřív tu stálo 14, tedy 48. */
+.chk { display: flex; align-items: center; gap: 12px; padding: 12px 0; font-size: var(--t5); line-height: var(--t5-lh); }
 .chk .box {
   position: relative;
   width: 15px;
@@ -1422,7 +2428,13 @@ body::after {
   color: #fff;
   font-family: "Space Grotesk", Inter, system-ui, sans-serif;
   font-weight: 500;
-  font-size: 31px;
+  /* T2. Klapková číslice je předmět, ne sazba, ale i tak bere velikost ze
+     stupnice: 31 nebylo v žádné knihovně a v repozitáři stálo samo.
+     Řádkování zůstává 1, protože výšku klapky drží odsazení a spára
+     v polovině, ne řádek. Dopad je malý: jediná obrazovka s klapkami si
+     velikost přepisuje místním stylem (09-kasa.html, 26, 22 a 19 bodů),
+     a ten se řeší až v obrazovkové dávce. */
+  font-size: var(--t2);
   line-height: 1;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -1526,9 +2538,33 @@ body::after {
   background: var(--rule-d);
   box-shadow: 0 1px 0 var(--rule-l);
 }
-.dock .slots { display: flex; justify-content: space-between; align-items: flex-start; padding-top: 15px; }
+/* VZDUCH NAD SLOTY JE 12, NE 15, A JE TO NÁPRAVA PO TYPOGRAFICKÉ STUPNICI.
+   Popisek slotu vyrostl z 9 bodů na 12 (viz .slot .nm níž), takže lišta
+   povyrostla z 89 bodů na 92 a o ty tři body se ztenčila plocha nad ní.
+   Změřeno v galerii na obrazovce Cash, rok a předpověď: .stage 505 bodů
+   před stupnicí, 502 po ní. Tři body si popisek vzal na výšce písma, tady
+   je vrací vzduch nad sloty, takže lišta měří 89 bodů jako předtím a
+   stupnice nezaplatila výškou plochy ani bod. Dvanáctka není vybraná
+   citem: je to jedna z hustotních hodnot systému (4, 6, 12), kdežto
+   patnáctka nebyla ani násobek osmi, ani jedna z nich. */
+.dock .slots { display: flex; justify-content: space-between; align-items: flex-start; padding-top: 12px; }
 .slot {
-  width: 50px;
+  /* MĚKKÁ ŠÍŘKA, NE PEVNÁ. Dřív tu stálo width: 50px, a do padesáti bodů
+     se popisek na dvanácti nevejde ani u nejkratšího jména. Slot proto
+     roste podle svého popisku a padesátku nahradila dolní mez 48, což je
+     6 krát --u a zároveň nad dotykovým minimem 44 bodů z doktríny. Když se
+     čtyři dlouhá jména na displej nevejdou, sloty se srovnaně smrsknou
+     (flex-shrink) a popisek se zkrátí trojtečkou, viz .slot .nm.
+
+     SLOUPEC MŘÍŽKY MUSÍ BÝT minmax(0, 1fr), NE auto. Změřeno: se
+     sloupcem auto se slot sice smrskl, ale sloupec v něm zůstal na
+     max-content, takže popisek přetekl ven a trojtečka se neukázala
+     (čtyři nejdelší jména na 402 bodech: Proposals 14,5 až 97,6, tedy
+     půl druhého bodu před levou hranou lišty). Nulová dolní mez pouští
+     sloupec pod šířku slova a teprve pak má overflow na popisku co
+     ořezat. */
+  min-width: 48px;
+  grid-template-columns: minmax(0, 1fr);
   padding: 0;
   border: 0;
   background: none;
@@ -1548,7 +2584,56 @@ body::after {
 .slot svg { stroke: var(--ink); stroke-width: 1.5; fill: none;
   stroke-linecap: round; stroke-linejoin: round;
   filter: var(--ryt-kresba); }
-.slot .nm { font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); text-shadow: var(--engrave);
+/* Jméno slotu je rytý štítek, tedy T6. Osm bodů s prokládáním 0.14em
+   bylo nejmenší písmo v celém repozitáři a zároveň jediné místo, kde se
+   týž popisek sázel dvěma velikostmi: v liště 8, v bočním seznamu na
+   stole 11 (app.css).
+
+   ŘÁDKOVÁNÍ 1, ne T6. Slot je <button>, a prohlížeč dává formulářovým
+   prvkům vlastní line-height normal, takže popisek v liště měl 9 bodů,
+   ne 12,8 jako týž popisek v textu. S pevnými šestnácti by lišta vyrostla
+   o 7 bodů a o tolik by se ztenčila plocha nad ní; s jedničkou roste
+   o 3 (změřeno: lišta 89 na 92 bodů, plocha 505 na 502). Popisek pod
+   značkou je jeden řádek a proklad tam nemá co dělat. Ty tři body vrací
+   liště vzduch nad sloty, viz .dock .slots výš.
+
+   NA ŠÍŘKU SE MĚŘÍ NEJDELŠÍ POPISEK, NE NEJKRATŠÍ. Tady dřív stálo, že
+   popisek přeteče o 35 bodů proti 25 a že to lišta unese, protože mezi
+   sloty je přes 50 bodů vzduchu. Obojí bylo měřené na nejkratším ze čtyř
+   jmen (Jobs) a pro to nejdelší neplatilo. Změřeno v appce na Panelu,
+   sazba T6 verzálkami, jméno slotu Capture: 64,3 bodu proti 46,1 před
+   stupnicí. Do padesátibodového slotu se to nevešlo, a protože Capture
+   stojí ve space-between poslední, neměl vpravo žádný vzduch: popisek
+   končil na 402 bodech ve 400, tedy dva body od hrany displeje, zatímco
+   všechen ostatní obsah drží okraj 16. Táž chyba na 375, 360 i 320
+   bodech, vždy 14 bodů přes pravou hranu lišty.
+
+   Osmnáct jmen modulů měří v téhle sazbě od 34,2 (Data) do 83 (Proposals)
+   a slot si jméno vybírá člověk v Nastavení, takže žádná pevná šířka
+   nemůže platit pro všechny. Slot proto roste podle popisku (min-width
+   výš) a popisek dostává trojtečku, aby při čtyřech nejdelších jménech
+   nevylezl z lišty, ale zkrátil se. Změřeno po zásahu na Panelu, obdélníky
+   popisků na 402 bodech:
+   JOBS 16 až 64 | RUNWAY 85,4 až 143,4 | CASH 252,2 až 300,2 | CAPTURE 321,6 až 386
+   Krajní popisky tedy dosedají přesně na hrany lišty, tedy 16 bodů od
+   hrany displeje, a slovo v nich stojí uprostřed. Přetečení mimo lištu je
+   nula na 402, 375, 360 i 320.
+
+   POPISEK SE MUSÍ ROZTÁHNOUT NA SLOUPEC, ne se středit. Slot středí
+   obsah (justify-items: center) a značka to tak má mít, jenže vystředěná
+   buňka se v Chromiu sází na max-content i tehdy, když je sloupec užší,
+   takže popisek přetekl slot na obě strany a overflow neměl co ořezat
+   (změřeno: sloupec 80,1 bodu, popisek 83,0). Popisek proto bere celý
+   sloupec (justify-self: stretch) a středí se textem, ne buňkou.
+
+   Trojtečka se u dnešní čtveřice neukáže na žádné ze čtyř šířek. Nastupuje
+   u dlouhých jmen, změřeno se čtyřmi nejdelšími (Proposals, Scenarios,
+   Deadlines, Outreach) na Panelu: na 402 bodech se zkrátí všechny čtyři,
+   lišta drží 16 až 386 a přes hranu nejde ani bod. Zkrácené slovo je horší
+   než celé, ale lepší než popisek přes hranu přístroje. */
+.slot .nm { font-size: var(--t6); line-height: 1; letter-spacing: var(--t6-ls); text-transform: uppercase; color: var(--ink-3); text-shadow: var(--engrave);
+  justify-self: stretch; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   transition: color var(--t-navrat, 0.24s) var(--ease); }
 .slot.on .nm { color: var(--ink); }
 /* Kolík, kterým slot drží v dosednuté poloze. Stojí pod každým slotem,
@@ -1669,7 +2754,11 @@ body::after {
 .groove {
   border-radius: 999px;
   padding: 13px 18px;
-  font-size: 14px;
+  /* T5 i s pevným řádkováním, aby výška drážky nezávisela na tom, co jí
+     zvenčí spadne do dědičnosti: 13 + 20 + 13 = 46 bodů, tedy nad
+     minimálním cílem dotyku 44. */
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
   color: var(--ink-3);
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
   box-shadow: inset 4px 4px 9px var(--sh), inset -4px -4px 9px var(--hi), inset 0 0 0 1px var(--ink-3);
@@ -1707,7 +2796,11 @@ body::after {
      starším WebKitům, které bezprefixovou podobu neznají. */
   -webkit-appearance: none;
   appearance: none;
-  transition: border-color var(--t-navrat, 0.24s) var(--ease);
+  /* Pole odpovídá za 200 ms (MUI shorter, createTransitions.js:29, doba
+     popisku pole). QuantX plovoucí popisek nemá, popisek stojí nad polem
+     natrvalo, takže tu dobu bere jediná odpověď, kterou pole na sáhnutí
+     dává: ztmavnutí psací řádky pod textem. */
+  transition: border-color var(--t-pole, 0.2s) var(--ease-out, ease);
 }
 /* Zaostření dotáhne rytou linku pod textem až na inkoust. Zbytek stavu
    pole, tedy prohloubení drážky a dosednutí pera na papír, je v pohyb.css
@@ -1779,7 +2872,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
   border-radius: 999px;
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
   box-shadow: inset 2px 2px 5px var(--sh), inset -2px -2px 5px var(--hi), inset 0 0 0 1px var(--ink-3);
-  transition: box-shadow var(--t-navrat, 0.24s) var(--ease);
+  /* Drážka data je pole jako každé jiné, tedy 200 ms, viz .psaci. */
+  transition: box-shadow var(--t-pole, 0.2s) var(--ease-out, ease);
 }
 /* Zaostření prohloubí drážku a dotáhne obrys na inkoust, stejná řeč
    jako u .groove. Drážka je na obalu, tak stav hlídá :focus-within;
@@ -1795,7 +2889,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
   padding: 0 4px 0 11px;
   border: 0;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--t5);
   line-height: 1.4;
   text-align: right;
   color: var(--ink);
@@ -1833,7 +2927,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
   border: 0;
   padding: 0 11px;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--t5);
   color: var(--ink);
   border-radius: 999px;
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
@@ -1947,8 +3041,11 @@ textarea.psaci { resize: none; line-height: 1.55; }
 }
 
 .bars .bar span {
-  font-size: 8.5px;
-  letter-spacing: 0.1em;
+  /* T6. Popisek pod sloupcem je týž rytý štítek jako .lbl a osm a půl
+     bodu byla hodnota vybraná okem podle šířky sloupce. */
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  letter-spacing: var(--t6-ls);
   text-transform: uppercase;
   color: var(--ink-3);
   /* Rytina. Popisky grafu ji jako jediné mikropopisky v appce neměly,
@@ -2057,7 +3154,11 @@ textarea.psaci { resize: none; line-height: 1.55; }
   margin-bottom: 9px;
   font-family: "Space Grotesk", Inter, system-ui, sans-serif;
   font-weight: 500;
-  font-size: 21px;
+  /* T3. Prostrkání 0.16em zůstává: tohle není sazba, je to značka
+     přístroje vyrytá do desky, a u značky nese rozteč písmen tvar, ne
+     čitelnost. Vejde se: šest verzálek na dvaceti bodech měří kolem 97
+     bodů v poli širokém 132. */
+  font-size: var(--t3);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -2146,7 +3247,11 @@ textarea.psaci { resize: none; line-height: 1.55; }
   --t-stisk: 0.08s;
   --t-navrat: 0.24s;
   --t-prichod: 0.34s;
-  --t-vysun: 0.42s;
+  /* --t-vysun 0.42s tu bylo do 19. srpna a je pryč. Držela ho jediná
+     věc, vysouvací plocha .sheet, a ta si dobu bere ze systému
+     (--t-plocha-in a --t-plocha-out v etalon.css). Token, který nikdo
+     nepoužívá, se v tomhle souboru nenechává: pak se jednou nasadí na
+     něco jiného jen proto, že tu je. */
 
   /* Rozestup mezi lamelami při příchodu. Menší už splyne v jeden skok,
      větší se protáhne přes rozpočet 0.45 s. */
@@ -2565,6 +3670,16 @@ i.klesa {
    smysl a stisk materiálu patří k materiálu, tedy do etalon.css.
    Delegace jim .stisk nasadí taky, aby si ho materiál mohl vzít.
    ============================================================ */
+/* ZTMAVNUTÍ SE OD 19. SRPNA KRESLÍ POD OBSAHEM, NE NA POZADÍ ŘÁDKU.
+   Vrstvu drží etalon.css (oddíl "Řádek seznamu"), tady se jen rozsvítí.
+   Důvod je měrný: kontrast textu se měří na vykreslených pixelech pod
+   písmenem, a dokud stav barvil pozadí řádku, platil naměřený poměr jen
+   pro klidový stav. V Noci je --rule-d rgba(0, 0, 0, 0.8), tedy čtyři
+   pětiny černé pod textem; to se v čísle pozná.
+
+   Sednutí o bod ZŮSTÁVÁ NA ŘÁDKU. Je to pohyb, ne barva: kdyby se hnula
+   jen vrstva pod textem, text by stál a řádek by pod ním ujel, což je
+   přesně to, co guma nedělá. */
 .row[data-go],
 .row[data-akce],
 .row[data-i],
@@ -2573,9 +3688,7 @@ i.klesa {
 .item[data-i],
 .chk[data-akce],
 .chk[data-i] {
-  border-radius: 8px;
-  transition: background-color var(--t-navrat) var(--press),
-              transform var(--t-navrat) var(--press);
+  transition: transform var(--t-navrat) var(--press);
 }
 .row[data-go].stisk,
 .row[data-akce].stisk,
@@ -2593,8 +3706,19 @@ i.klesa {
 .item[data-i]:active,
 .chk[data-akce]:active,
 .chk[data-i]:active {
-  background-color: var(--rule-d);
   transform: translate3d(0, 1px, 0);
+  transition-duration: var(--t-stisk);
+}
+/* Prst tlačí hlouběji než ukazovátko, proto --rule-d a ne --dotek:
+   ve Dni 0,15 proti 0,05, v Noci 0,8 proti 0,32. Je to tentýž rozdíl,
+   jaký ta dvě pravidla měla před stěhováním, jen se teď zapisuje na
+   vrstvu. Zaoblení 8 bodů si nese vrstva sama, řádku ho brát nemusíme:
+   dřív bylo na řádku a týkalo se pozadí, které tam už není. */
+:is(.row[data-go], .row[data-akce], .row[data-i],
+    .item[data-go], .item[data-akce], .item[data-i],
+    .chk[data-akce], .chk[data-i]):is(.stisk, :active)::before {
+  background-color: var(--rule-d);
+  opacity: 1;
   transition-duration: var(--t-stisk);
 }
 
@@ -2610,9 +3734,23 @@ i.klesa {
   25% { background-color: var(--rule-d); }
   100% { background-color: transparent; }
 }
-.zamacknuto {
+/* Řádek zamáčkne vrstvu pod obsahem, cokoliv jiného pozadí. Dvě pravidla
+   proto, že zamackni() v pohyb.js se nasazuje na libovolný prvek (dnes
+   na řádek se značkou data-id v 40-obchod.js:225 a 78-ukony.js:226,
+   tedy v obou případech na řádek, ale funkce to nikde nevyžaduje).
+   Kdyby řádek dostal obojí, ztmavl by dvakrát. */
+.zamacknuto:not(.row, .item, .chk) {
   animation: zamacknuti 0.3s var(--ease);
   border-radius: 8px;
+}
+@keyframes zamacknuti-vrstva {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+:is(.row, .item, .chk).zamacknuto::before {
+  background-color: var(--rule-d);
+  animation: zamacknuti-vrstva 0.3s var(--ease);
 }
 
 /* ============================================================
@@ -2656,12 +3794,16 @@ i.klesa {
   45% { transform: translate3d(0, 1px, 0); }
   100% { transform: none; }
 }
-.groove { transition: box-shadow 0.18s var(--press); }
+/* Pole odpovídá za 200 ms, viz --t-pole v etalon.css (MUI shorter).
+   Dosud 180 ms u drážky a 220 u psací řádky, tedy dvě čísla na jednu
+   věc; rozdíl nebyl vidět a nikde se o něm nepsalo. */
+.groove { transition: box-shadow var(--t-pole, 0.2s) var(--press); }
 .groove:focus-within {
   box-shadow: inset 6px 6px 13px var(--sh), inset -5px -5px 11px var(--hi),
               inset 0 0 0 1px var(--ink-2);
 }
-.psaci { transition: border-color 0.22s var(--ease), box-shadow 0.18s var(--ease); }
+.psaci { transition: border-color var(--t-pole, 0.2s) var(--ease-out, ease),
+                     box-shadow var(--t-pole, 0.2s) var(--ease-out, ease); }
 .psaci:focus {
   box-shadow: 0 1px 0 var(--ink);
   animation: zaostreni 0.18s var(--press);
@@ -2714,12 +3856,36 @@ i.klesa {
    dolů zajede zpátky. Je to deska, kterou vytáhnu z přístroje, proto
    se za ni dá chytit a proto při tažení jde s prstem.
    ============================================================ */
+/* PŘÍCHOD JE POMALEJŠÍ NEŽ ODCHOD, 225 proti 195 ms. Čísla jsou z MUI
+   9.3.1, scratchpad/ui/_mui_material/package/styles/createTransitions.js
+   řádky 36 a 38 (enteringScreen a leavingScreen). Pravidlo dává smysl
+   i mechanicky: deska, která se vytahuje z přístroje, jde ven proti
+   vlastní váze, zpátky ji vede sklon a doraz.
+   Dvě doby se v CSS zapisují dvěma pravidly: základní stav platí, když
+   třída .on odchází, tedy pro zajíždění; pravidlo s .on platí pro
+   vyjíždění. Dosud tu stálo jediné --t-vysun 0.42 s pro oba směry,
+   tedy skoro dvojnásobek, a byl to jeden z mála pohybů v appce, který
+   se u stropu 0.45 s doopravdy tísnil.
+
+   PŘIZNÁNÍ: v dnešní appce to není vidět, protože .sheet nikdo
+   nepoužívá. Změřeno grepem přes celý repozitář: třída se mimo tenhle
+   soubor vyskytuje jedinkrát, a to v seznamu NETAHAT v pohyb.js:1124,
+   tedy jako výjimka z tažení, ne jako prvek na obrazovce. Vysouvací
+   plochu dnes hraje .drawer, který si každá obrazovka kreslí sama
+   (04-zakazky.html:118 a 13-nastaveni.html:207, obojí max-height
+   s dobou 0.42 s). Sjednotit je nejde odsud: doba je tam napsaná
+   v místním stylu fragmentu a fragmentů se tenhle krok nesmí dotknout.
+   Patří to do obrazovkových dávek a je to tady napsané proto, aby se
+   na to nezapomnělo. */
 .sheet {
   transform: translate3d(0, 100%, 0);
-  transition: transform var(--t-vysun) var(--ease);
+  transition: transform var(--t-plocha-out, 0.195s) var(--ease-out, ease);
   background: linear-gradient(145deg, var(--panel-a), var(--panel-b));
 }
-.sheet.on { transform: none; }
+.sheet.on {
+  transform: none;
+  transition-duration: var(--t-plocha-in, 0.225s);
+}
 /* Úchyt. Jediný důvod, proč se plocha dá tahat prstem, tak musí být vidět. */
 .sheet .uchyt {
   display: block;
@@ -3204,7 +4370,8 @@ body.app :is(.odo, .flap) { user-select: none; -webkit-user-select: none; }
   content: "Tohle se nepovedlo vykreslit. Zkus jinou obrazovku.";
   display: block;
   margin-top: var(--s3);
-  font-size: 14px;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
   color: var(--ink-2);
 }
 
@@ -3230,7 +4397,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
   margin-right: 12px;
-  font-size: 12px;
+  font-size: var(--t6);
 }
 
 /* ============================================================
@@ -3244,7 +4411,10 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   z-index: 40;
   padding: 12px 20px;
   border-radius: 999px;
-  font-size: 12.5px;
+  /* T6, ale bez jeho prokládání a bez verzálek: hláska je věta, ne štítek.
+     Vlastních 0.04em zůstává, drží tuš desky čitelnou na plné ploše. */
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
   letter-spacing: 0.04em;
   color: var(--page);
   background: var(--ink);
@@ -3330,45 +4500,49 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
      * obsah smí stát ve dvou drahách, tedy seznam a to, co k němu patří,
        vedle sebe.
 
-   ODKUD SE VZALA ČÍSLA. Měřeno v sestavené appce přes Playwright na
-   1440x900 a 1920x1080, ne od oka.
+   ODKUD SE VZALA ČÍSLA. Měřeno v sestavené appce přes Playwright
+   (preview/stul.js) na 1024, 1194, 1280, 1440 a 1920 při výšce 900,
+   v obou skinech, ne od oka.
 
    Seznam modulů měří 240 bodů. Osmnáct modulů a tři řádky paty se do
    něj vejdou na výšku (18 * 30 + 17 * 2 = 574 bodů na moduly), takže se
-   na obrazovce 900 bodů vysoké nic z navigace neschovává. Nejširší
-   popisek je PROPOSALS a v písmu seznamu (11 bodů, prostrkání 0,12 em)
-   měří 76 bodů; v řádku na něj zbývá 240 - 52 okraje - 34 značka
-   a mezera - 10 pravý okraj = 144 bodů, tedy rezerva 68.
+   na obrazovce 900 bodů vysoké nic z navigace neschovává.
 
-   Čtecí sloupec měří 560 bodů. Řádka o pětasedmdesáti znacích měří
-   v písmu, kterým appka sází souvislý text:
-     .txt      14.5px   541 bodů
-     tělo      15px     560 bodů
-     .txt.lg   16px     597 bodů
-   Sloupec o 560 bodech tedy drží 78, 75 a 70 znaků, tedy kolem horní
-   hrany pásma 60 až 75. Širší už ne: dlouhá řádka se čte hůř, i když
-   je na ni místo.
+   ČELO 564 a BOK 270 počítá vzorec MUI Gridu pro dvanáctisloupcovou
+   mřížku o vnitřku 1152 s columnSpacing 24: N sloupců měří
+   1152 * N / 12 minus (12 - N) * 2. N=6 dává 564, N=3 dává 270,
+   N=9 dává 858. Součet obou drah s mezerou je 564 + 24 + 270 = 858,
+   a to je zároveň --mera-deska, tedy strop tabulky, mřížky roku
+   a kartotéky.
 
-   Seznam řádků smí být širší, 760 bodů, protože to není próza. Řádek
-   má popisek vlevo a hodnotu vpravo a při 560 bodech se do něj delší
-   jméno klienta i částka vejdou natěsno. Přes 760 by se hodnota od
-   popisku odtrhla, což je ta nejviditelnější vada roztažené appky.
+   Práh drah je 858 a ptá se PLOCHY, ne okna. Plocha měří okno minus
+   240 minus 48 minus 40, tedy okno minus 328. Změřeno: 1024 dává 696,
+   1194 dává 866, 1280 dává 952, 1440 dává 1112, 1920 dává 1592. Dvě
+   dráhy tedy naskočí od iPadu v krajině (1194) výš a na 1024 zůstává
+   dráha jedna. Nad 1186 body okna se tvar už nemění a zbytek je smalt.
 
-   Druhá dráha měří 480 bodů. Dvě dráhy dohromady tedy 760 + 54 mezera
-   + 480 = 1294 bodů. Se seznamem modulů a okraji to je 240 + 54 + 1294
-   + 38 = 1626, tedy přesně to, co se vejde na 1920 se zbytkem 294 bodů
-   smaltu vpravo. Na 1440 se dráhy srazí samy: obě jsou minmax(0, X),
-   takže si rozdělí, co je, a druhá dráha si vezme svých 480 první.
+   Míra textu 444 je MUI Container maxWidth xs, tedy Math.max(0, 444).
+   Změřeno na preview/pismo/SpaceGrotesk.woff2: průměrná šířka znaku
+   české věty je 0.4749em při váze 400, tedy 7,6 bodu při šestnácti,
+   což je 58 znaků na řádku, uprostřed doporučeného pásma 60 až 75.
+
+   CO TU STÁLO DO KROKU 10 a proč to skončilo: čtecí sloupec 560,
+   seznam řádků 760 a druhá dráha 480, tedy tři čísla vybraná citem
+   obrazovky, a k nim ruční strop 1294 u Rozdělovníku, spočítaný ze
+   součtu těch tří. Nejdelší řádka prózy měřila 560 bodů a 81 znaků na
+   všech pěti šířkách, tedy nad horní hranou čitelného pásma.
    ============================================================ */
 @media (min-width: 900px) {
 
   body.app {
     --bok-sirka: 240px;      /* seznam modulů, viz měření výš */
-    --sloupec: 560px;        /* čtecí sloupec, souvislý text */
-    --sirka-list: 760px;     /* řádek s popiskem vlevo a hodnotou vpravo */
-    --pruh: 480px;           /* druhá dráha vedle seznamu */
-    --stul-l: var(--s5);     /* okraj plochy vlevo, od zárubně seznamu */
-    --stul-r: var(--s4);     /* okraj plochy vpravo, u hrany okna */
+    --stul-l: var(--s5);     /* okraj plochy vlevo, od zárubně seznamu, 48 */
+    --stul-r: var(--s4);     /* okraj plochy vpravo, u hrany okna, 40 */
+    --celo: 564px;           /* hlavní čtení, MUI Grid N=6 */
+    --bok-obsah: 270px;      /* kontext, MUI Grid N=3 */
+    --mezera-drah: 24px;     /* MUI Grid columnSpacing */
+    --mera-text: 444px;      /* souvislá próza, MUI Container maxWidth xs */
+    --mera-deska: 858px;     /* obě dráhy dohromady, MUI Grid N=9 */
   }
 
   /* ===== ČELO PŘES CELÉ OKNO =====
@@ -3523,11 +4697,14 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   }
   .app .dock .bok-p svg { flex: none; stroke: var(--ink-2); }
   .app .dock .bok-p.on svg { stroke: var(--ink); }
-  /* Jméno modulu se na stole čte, nepodepisuje značku, takže je o tři
-     body větší než v liště a s menším prostrkáním. Nezalamuje se:
-     zalomený popisek by rozházel výšku řádku a s ní celý seznam. */
+  /* Jméno modulu v bočním seznamu. Do kroku 4 tu stálo 11 bodů proti osmi
+     v liště, tedy dvě velikosti pro jeden popisek; obojí je teď T6 a rozdíl
+     nese jen prostrkání, protože v seznamu se jméno čte zleva doprava,
+     kdežto v liště podepisuje značku a potřebuje se roztáhnout na její
+     šířku. Nezalamuje se: zalomený popisek by rozházel výšku řádku a s ní
+     celý seznam. */
   .app .dock .bok-p .nm {
-    font-size: 11px;
+    font-size: var(--t6);
     letter-spacing: 0.12em;
     white-space: nowrap;
     overflow: hidden;
@@ -3610,130 +4787,255 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   #skinSrpek .srpek { transition: transform 0.45s cubic-bezier(0.41, 0.64, 0.32, 1.575); }
   .app.skin-noc #skinSrpek .srpek { transform: translate(-7px, 7px); }
 
-  /* ===== PLOCHA =====
-     Bere si celou zbylou šířku okna. Obsah v ní stojí ve sloupcích
-     u levého okraje, ne roztažený od kraje ke kraji: šířka jde do
-     rozvržení, ne do řádků. Strop se proto dává jednotlivým blokům,
-     ne jejich rodiči, jinak by za užší plochou zůstala i linka přes
-     celou plochu, která šířku využít má. */
-  .app .stage {
+  /* ===== PLOCHA, DVĚ DRÁHY A MÍRY TEXTU =====
+
+     ZÓNOVÁ DOKTRÍNA. Každá dráha má pevně daný úkol a obrazovka si ho
+     nesmí přepsat ani výjimkou.
+       ČELO (564) nese právě jedno hlavní číslo, právě jeden hlavní
+       seznam nebo formulář a právě jednu hlavní akci.
+       BOK (270) nese statistiky, archiv, předpověď, legendu, nápovědu
+       a větu o původu dat. Nikdy hlavní číslo, nikdy navigaci, nikdy
+       hlavní akci.
+     Důvod je měrný, ne citový: v místních <style> blocích uvnitř
+     fragmentů leží zhruba 3900 řádků CSS, tedy víc, než má celý
+     etalon.css, a jsou to skoro sama rozvržení, o kterých rozhodla
+     obrazovka sama za sebe. Bez pravidla o rolích drah se ty výjimky
+     do půl roku vrátí pod jinými jmény.
+
+     VE ZNAČKÁCH MUSÍ BOK STÁT AŽ ZA ČELEM. Mřížka mění polohu, ne
+     pořadí, takže tabulátor jde pořád značkami: hlava, ČELO, BOK.
+     Kdyby BOK stál ve značkách dřív, skákala by klávesnice z hlavičky
+     do kontextu a zpátky.
+
+     PRÁH DRAH SE PTÁ PLOCHY, NE OKNA. Plocha měří okno minus 240
+     (seznam modulů) minus 48 minus 40 (okraje), tedy okno minus 328.
+     Na 1280 je to o 26 procent míň, než kolik má okno, na 1920 o 17.
+     Kdyby se práh ptal okna, muselo by v pravidle stát 1186 a to číslo
+     o ploše nic neříká: na obrazovce bez seznamu modulů, tedy na
+     Capture, Prvním spuštění a Přihlášení, je plocha o 240 bodů širší.
+     Plocha se proto prohlašuje za dotazovaný kontejner jménem deska
+     a práh je 858, tedy obě dráhy dohromady. */
+  .app .screen > .stage {
     min-width: 0;
     /* Dole zóna, ne nula, ze stejného důvodu jako u seznamu modulů:
        na monitoru je nulová, na iPadu v krajině je to domovský
        indikátor a poslední řádek seznamu by ležel pod ním. */
     padding: var(--pad-t) var(--stul-r) var(--sa-b) var(--stul-l);
+    container-type: inline-size;
+    container-name: deska;
   }
-  .app .stage > * { max-width: var(--sloupec); }
-  /* Řádek s hodnotou vpravo není próza, viz měření v hlavičce. Je jich
-     v appce pět druhů a musí měřit všechny stejně: kdyby jeden stál na
-     560 a druhý na 760, měla by plocha roztřepený pravý okraj a hodnoty
-     pod sebou by se nesrovnaly do jednoho sloupce. */
-  .app .stage > .list,
-  .app .stage > .head-line,
-  .app .stage > .hstack.between,
-  .app .stage > .drawer,
-  .app .stage > [data-p="seznam"],
-  .app .stage > [data-p="rozpad"] { max-width: var(--sirka-list); }
-  /* Rytá čára je na skutečném panelu vedená přes celou desku, tedy tady
-     od zárubně seznamu k pravé hraně okna. */
-  .app .stage > .rule.bleed {
-    max-width: none;
+
+  /* PŘIZNANÁ ODCHYLKA OD PLÁNU, KTEROU VYNUTILA SPECIFIKACE. Plán říká
+     "dráhy zapínej přes @container deska (min-width: 858px)", tedy dát
+     ploše mřížku uvnitř dotazu. To nejde: dotaz na kontejner se ptá
+     kontejneru a smí obarvit jen jeho POTOMKY, ne jeho samotného.
+     Pravidlo pro .stage uvnitř @container deska se proto nikdy
+     neuplatní, ať je napsané jakkoli.
+
+     Mřížka tedy stojí venku a dotaz rozhoduje o tom, co plán rozhodnout
+     chtěl: kam který kus přijde. Pod prahem leží všechno přes obě dráhy
+     (grid-column 1 / -1), takže se dvě dráhy chovají jako jedna a šířka
+     řádku je celá plocha, tedy dnešní stav. Nad prahem jdou kusy do
+     ČELA a označené kusy do BOKU. Prohlížeč bez @container celý blok
+     přeskočí a zůstane mu ta jedna dráha, což je týž pád, jaký plán
+     žádá. Změřeno na pěti šířkách: pod prahem je součet drah přesně
+     obsahová šířka plochy (696 na 1024), nad prahem přesně 858.
+
+     PROČ JE V SELEKTORECH body A .view. Rozvržení plochy si dneska píšou
+     i fragmenty obrazovek a jejich <style> stojí v sestavení až za
+     app.css (preview/build.py, sestav_appku), takže při stejné váze
+     vyhrávají ony. Sestava body.app .view > .screen > .stage váží čtyři
+     třídy a jeden prvek, s dotazem :has() pět tříd a jeden prvek, a to
+     stačí i na nejtěžší z nich (23-vyhled.html váží pět tříd a nula
+     prvků). Přitom je to skutečná stavba appky, ne zdvojená třída:
+     plocha vždycky leží ve .view > .screen, kdežto vysouvací plocha
+     (#plocha) leží mimo .view a tímhle selektorem se jí nic nedotkne.
+
+     Přebíjí se to schválně a ze tří naměřených důvodů.
+       1. Runway si mřížku ruší celou (23-vyhled.html, display: flex ve
+          stavu, kdy místo runwaye stojí výzva doplnit zůstatek). Důvod,
+          který tam je napsaný, zanikl: dráha hlavy se dřív měřila podle
+          číslice (minmax(0, auto)) a věta ani tlačítko se do ní
+          nevešly, kdežto dnes měří 564 bodů vždycky.
+       2. Kdyby se mřížka zrušit nechala, zůstane po ní align-items:
+          start, které ve sloupci znamená vodorovné zarovnání, a všechny
+          bloky se srazí na šířku svého obsahu: naměřeno 444, 168, 317,
+          138, 220 a 100 bodů místo 564. Zrušená mřížka by obrazovku
+          nespravila, rozbila by ji.
+       3. Panel, Cash a Runway si ve vlastním stylu (01-panel.html)
+          určují i to, co je hlava a co bok, a to pravidlo neumí spadnout
+          na jednu dráhu. Změřeno vypnutím dotazu: než se do selektorů
+          doplnila .view, spadly na jednu dráhu jen Jobs a Inbox, kdežto
+          Panel a Runway drželi dvě dráhy i tam, kde se o ně nikdo
+          neptal. Po doplnění padá na jednu dráhu všech pět. */
+  body.app .view > .screen > .stage:has(> .deska-bok),
+  body.app .view > .screen > .stage:has(> .drawer[data-p="zasuvka"]),
+  body.app .view > .screen > .stage:has(> [data-p="otevreny"]) {
+    display: grid;
+    grid-template-columns: minmax(0, var(--celo)) minmax(0, var(--bok-obsah));
+    column-gap: var(--mezera-drah);
+    justify-content: start;
+    align-content: start;
+    align-items: start;
+  }
+  /* Tok mřížky se tu schválně nepředepisuje. Panel a Cash si drží
+     row dense, protože mezi jejich hlavou a bokem leží linka přes obě
+     dráhy a bez hustého toku by bok spadl až pod ni; Jobs a Inbox
+     naopak dense mít nesmějí, jinak by archiv vyskočil do prvního
+     řádku vedle hlavičky. Je to jediná vlastnost drah, o které
+     rozhoduje obsah obrazovky, a proto zůstává u ní. */
+
+  /* Šířka bloku je šířka dráhy. Řádek s popiskem vlevo a hodnotou
+     vpravo není próza a bere dráhu celou: kdyby jeden stál na 444
+     a druhý na 564, měla by plocha roztřepený pravý okraj a hodnoty
+     pod sebou by se nesrovnaly do jednoho pravého sloupce. */
+  body.app .view > .screen > .stage > * { max-width: var(--celo); }
+
+  /* Pád na jednu dráhu. Platí i pro obrazovky, které mřížku nedostaly,
+     kde je grid-column mrtvá deklarace bez následku. */
+  body.app .view > .screen > .stage > *,
+  body.app .view > .screen > .stage::before,
+  body.app .view > .screen > .stage::after { grid-column: 1 / -1; }
+
+  /* Souvislá próza má strop 444, tedy MUI Container maxWidth xs.
+     Změřeno na preview/pismo/SpaceGrotesk.woff2: průměrný znak české
+     věty měří 0.4749em při váze 400, tedy 7,6 bodu při šestnácti,
+     takže 444 bodů je 58 znaků na řádku. Do dneška stál strop na 560
+     a nejdelší řádka v appce měřila 560 bodů a 81 znaků (Scenarios
+     a Radar, změřeno na všech pěti stolních šířkách).
+
+     Nositelé prózy jsou vyjmenovaní, ne odhadnutí: sonda nad sestavenou
+     appkou hledala řádku delší než 400 bodů a našla ji na pěti třídách.
+     .txt, .pod a .prazdno jsou souvislé odstavce (Scenarios 560,
+     GitHub 558, Radar 560). .sub je druhý řádek položky seznamu a na
+     Deadlines nese celou větu: po zúžení seznamu ze 760 na 564 měřil
+     pořád 484 bodů. .napoveda je věta pod tabulkou Rozdělovníku, které
+     si vlastní styl obrazovky sundal strop úplně (max-width: none),
+     takže měřila 936 bodů, tedy víc než tabulka nad ní.
+
+     Strop se dává jim, ne přímým potomkům plochy, protože próza leží
+     i o dvě patra hlouběji (Runway ji má uvnitř .deska-hlava, GitHub
+     uvnitř dvou obalů). Zonová doktrína přitom nápovědu řadí do BOKU;
+     Rozdělovník BOK nemá, tak zůstává v ČELE, ale na míru věty. */
+  body.app .view > .screen > .stage .txt,
+  body.app .view > .screen > .stage .pod,
+  body.app .view > .screen > .stage .prazdno,
+  body.app .view > .screen > .stage .sub,
+  body.app .view > .screen > .stage .napoveda { max-width: var(--mera-text); }
+
+  /* Rytá čára je na skutečném panelu vedená přes celou desku. Deskou
+     jsou od téhle chvíle obě dráhy, ne okno: čára proto měří 858 plus
+     oba okraje, tedy 946 bodů, a končí tam, kde končí obsah. Do dneška
+     šla až k hraně okna, takže na 1920 měřila 1680 bodů a posledních
+     734 z nich vedla přes prázdný smalt. */
+  body.app .view > .screen > .stage > .rule.bleed {
+    max-width: calc(var(--mera-deska) + var(--stul-l) + var(--stul-r));
     margin-left: calc(var(--stul-l) * -1);
     margin-right: calc(var(--stul-r) * -1);
   }
 
-  /* Strop pro obsah, který si strop sundal sám.
-
-     Rozdělovník je jediná obrazovka, která si v svém fragmentu říká
-     o celou plochu (max-width: none), a měla pravdu: tabulka o čtyřech
-     sloupcích ze šířky opravdu těží a na přístroji o 620 bodech se
-     tísnila. Jenže "celá plocha" znamenala 620 bodů a teď znamená okno,
-     takže na 1920 by se čtyři sloupce s jednoslovnými buňkami roztáhly
-     přes 1620 bodů a od práce vlevo by je dělil metr smaltu.
-
-     Strop je šířka obou drah dohromady, tedy nejširší rozvržení, jaké
-     tahle appka má. Na 1440 se nic nemění, tam plocha stejně měří
-     1108 bodů. Na 1920 to tabulku srazí z 1620 na 1294. */
-  body.app .s-board .stage > .tabulka,
-  body.app .s-board .stage > .napoveda {
-    max-width: calc(var(--sirka-list) + var(--s5) + var(--pruh));
+  /* Široký obsah, tedy tabulka, mřížka roku a kartotéka. Není to próza
+     ani řádek s hodnotou, je to plocha k porovnávání, a bere obě dráhy
+     dohromady. Nahrazuje to ruční strop, který si Rozdělovník počítal
+     sám ze součtu tří jiných tokenů: psal se jako 1294 a po kroku 3
+     z něj vyšlo 1288, protože se pod ním hnuly mezery. Změřeno na 1920:
+     tabulka měřila 1288 bodů, teď měří 858. */
+  body.app .view > .screen > .stage > .tabulka,
+  body.app .view > .screen > .stage > .graf,
+  body.app .view > .screen > .stage > [data-p="seznam"]:has(> .karta) {
+    max-width: var(--mera-deska);
   }
 
-  /* Obrazovka bez seznamu. Capture a První spuštění jsou celoplošné
-     okamžiky, ne seznamy, a skládají se na osu. Sloupec u levého okraje
-     by na nich visel mimo střed, protože ho nemá co vyvážit: navigace
-     na nich není. Posadí se proto doprostřed okna. Kdo :has() neumí,
-     dostane sloupec vlevo, tedy tam, kde stojí na zbylých obrazovkách. */
-  .app .screen:not(:has(.dock)) > .stage {
-    padding-inline: max(var(--stul-l), calc((100% - var(--sloupec)) / 2));
-  }
-
-  /* ===== DVĚ DRÁHY =====
-     Obsah, který na telefonu stojí pod sebou, má na monitoru stát vedle
-     sebe, kde to dává smysl. Kde to smysl nedává, se nesahá na nic:
-     nástěnka ze čtyř sloupců by rozbila jediné hlavní čtení, které
-     každá obrazovka má.
-
-     Seznam a jeho detail vedle sebe nejdou. Detail je vlastní pohled
-     (.view), přepíná ho jdi() v app.js a jsou to dvě karty, ne dvě
-     poloviny jedné. Vedle sebe proto stojí seznam a to, co k němu na
-     téže obrazovce patří: u Jobs archiv, u Inboxu otevřený zápis.
-     Panel, Cash a Runway mají vlastní dvě dráhy už dřív, ty si drží
-     jejich obrazovky značkami .deska-hlava a .deska-bok.
-
-     Dráhy jsou minmax(0, X), takže si na užším okně rozdělí, co je,
-     a nikde nepřetečou. Zbytek za pravou dráhou je smalt, ne chyba:
-     rozvržení má strop, protože ho má i čitelná řádka. */
-  .app .s-zakazky .stage,
-  .app .s-hromadka .stage {
+  /* Kartotéka je krabice s kartami, ne seznam řádků, a karty se na
+     širokou plochu skládají vedle sebe. Tři sloupce po 270 s mezerou 24
+     dávají přesně 858, tedy tutéž desku jako tabulka. Auto-fill
+     s minimem 280, který tu stál dřív, si počet sloupců nebral z desky,
+     ale ze stropu --sirka-list 760, tedy z tokenu pro řádek s hodnotou
+     vpravo: změřeno na 1920 dva sloupce po 376 bodech, stejně jako na
+     1194. Šířka karty tak visela na čísle, které s kartotékou nemělo
+     nic společného. Teď měří karta 270 na všech šířkách od 1194 výš
+     a 216 na 1024, kde se celá deska nevejde. Prázdná kartotéka mřížku
+     nedostane: jedna věta ve sloupci o 270 bodech je zbytečně
+     nalámaná. */
+  body.app .view > .screen > .stage > [data-p="seznam"]:has(> .karta) {
     display: grid;
-    grid-template-columns: minmax(0, var(--sirka-list)) minmax(0, var(--pruh));
-    justify-content: start;
-    column-gap: var(--s5);
-    align-content: start;
-    align-items: start;
-  }
-  .app .s-zakazky .stage > *,
-  .app .s-hromadka .stage > * { grid-column: 1; }
-  .app .s-zakazky .stage > .rule.bleed,
-  .app .s-hromadka .stage > .rule.bleed,
-  .app .s-zakazky .stage::after,
-  .app .s-hromadka .stage::after { grid-column: 1 / -1; }
-
-  /* Jobs: seznam vlevo, zásuvka s doplacenými vpravo. Zásuvka je archiv,
-     tedy čtení k seznamu, ne jeho pokračování, a pod seznamem o dvaceti
-     zakázkách by se ocitla mimo obrazovku. */
-  .app .s-zakazky .stage > .drawer { grid-column: 2; max-width: var(--pruh); }
-
-  /* Inbox: seznam nezařazených vlevo, otevřený zápis vpravo. Zápis, na
-     který se člověk zrovna dívá, tak zůstane vidět i při zařazování
-     zbytku hromádky. Když otevřený není, dráha se nekreslí, protože
-     skrytý blok v mřížce místo nebere. */
-  .app .s-hromadka .stage > [data-p="otevreny"] {
-    grid-column: 2;
-    max-width: var(--pruh);
-  }
-
-  /* Clients: kartotéka je krabice s kartami, ne seznam řádků, a karty
-     se na širokou plochu skládají vedle sebe. Rozestup drží mřížka,
-     takže se svislý odstup mezi kartami zruší, jinak by byl mezi řadami
-     dvakrát. Prázdná kartotéka mřížku nedostane: jedna věta v dráze
-     o 280 bodech je zbytečně nalámaná. */
-  .app .s-klienti .stage > [data-p="seznam"]:has(> .karta) {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: var(--s1);
+    grid-template-columns: repeat(3, minmax(0, var(--bok-obsah)));
+    gap: var(--mezera-drah);
     /* Karta je papír a papír je tak vysoký, jak dlouhý je text na něm.
        Bez tohohle by mřížka srovnala výšku celé řady podle nejvyšší
        karty a pod kratšími by zbyl prázdný otisk. */
     align-items: start;
   }
-  .app .s-klienti .stage > [data-p="seznam"]:has(> .karta) > .karta + .karta {
+  body.app .view > .screen > .stage > [data-p="seznam"]:has(> .karta) > .karta + .karta {
     margin-top: 0;
   }
   /* Cesta k nové kartě stojí pod kartotékou, tedy na její ose, ne na ose
-     čtecího sloupce: kartotéka je širší než próza. */
-  .app .s-klienti .stage > .center { max-width: var(--sirka-list); }
+     ČELA: kartotéka měří 858 a akce vystředěná na 564 by pod ní visela
+     o 147 bodů vlevo. Do kroku 10 to říkalo pravidlo psané na obrazovku
+     (.s-klienti .center), teď se ptá obsahu: pod čím akce stojí, na tom
+     stojí. Ostatní široký obsah takové pravidlo nedostává, protože pod
+     tabulkou Rozdělovníku ani pod mřížkou roku žádná hlavní akce není. */
+  body.app .view > .screen > .stage > [data-p="seznam"]:has(> .karta) ~ .center {
+    max-width: var(--mera-deska);
+  }
+
+  /* Obrazovka bez seznamu. Capture, První spuštění a Přihlášení jsou
+     celoplošné okamžiky, ne seznamy, a skládají se na osu. Sloupec
+     u levého okraje by na nich visel mimo střed, protože ho nemá co
+     vyvážit: navigace na nich není. Posadí se proto doprostřed okna,
+     a to na míru prózy, ne na dráhu: na těchhle třech obrazovkách je
+     souvislá věta to hlavní, co na nich stojí. Připojení k GitHubu
+     lištu MÁ a mezi ně nepatří. Kdo :has() neumí, dostane sloupec
+     vlevo, tedy tam, kde stojí na zbylých obrazovkách. */
+  .app .screen:not(:has(.dock)) > .stage {
+    padding-inline: max(var(--stul-l), calc((100% - var(--mera-text)) / 2));
+  }
+
+  /* ===== CO KAM PATŘÍ, KDYŽ JSOU DRÁHY DVĚ =====
+     Tady a nikde jinde se rozhoduje, který kus obrazovky je BOK. Kdyby
+     to rozhodovaly fragmenty samy, vrátí se místní výjimky, které tenhle
+     krok právě zrušil: dvoudráhová mřížka Jobs a Inboxu, auto-fill
+     kartotéky a ruční strop tabulky.
+
+     Panel, Cash a Runway nesou značku .deska-bok, kterou si nasadily
+     samy a která přežije. Jobs má archiv v zásuvce, Inbox otevřený
+     zápis. Obojí je čtení K hlavnímu seznamu, ne jeho pokračování,
+     a pod seznamem o dvaceti položkách by se ocitlo mimo obrazovku. */
+  @container deska (min-width: 858px) {
+    body.app .view > .screen > .stage > * { grid-column: 1; }
+    /* Hlavička obrazovky stojí NAD oběma drahami, ne v ČELE. Je to
+       stavový řádek a mikropopisek z anatomie obrazovky (docs/03-design.md),
+       tedy "kde jsem", a to platí pro obě dráhy naráz. Vybírá je to, že
+       za nimi teprve přijde hlava s hlavním číslem.
+
+       Není to kosmetika, je to oprava naměřené vady. Panel má hustý tok
+       (row dense z 01-panel.html) a ten by do volného místa vedle
+       mikropopisku zasunul BOK: tři statistiky pak stály nahoře vpravo
+       vedle data, o 113 bodů výš než hlavní číslo, ke kterému patří.
+       Když nad drahami stojí popisek přes obě, dense nemá kam couvnout
+       a bok dosedne vedle čísla, jak to Panel a Cash myslely. */
+    body.app .view > .screen > .stage > :has(~ .deska-hlava) { grid-column: 1 / -1; }
+    body.app .view > .screen > .stage > .deska-bok,
+    body.app .view > .screen > .stage > .drawer[data-p="zasuvka"],
+    body.app .view > .screen > .stage > [data-p="otevreny"] { grid-column: 2; }
+    /* Čára a vzduch nad lištou jdou přes obě dráhy. */
+    body.app .view > .screen > .stage > .rule.bleed,
+    body.app .view > .screen > .stage::before,
+    body.app .view > .screen > .stage::after { grid-column: 1 / -1; }
+    /* Široký obsah taky, jinak by ho ČELO srazilo na 564. */
+    body.app .view > .screen > .stage > .tabulka,
+    body.app .view > .screen > .stage > .graf,
+    body.app .view > .screen > .stage > [data-p="seznam"]:has(> .karta) { grid-column: 1 / -1; }
+  }
+
+  /* Bok si šířku bere z dráhy, ne od sebe. Pravý okraj var(--s5), tedy
+     48 bodů, který si .deska-bok nese z vlastního stylu Panelu
+     (preview/screens/01-panel.html), by z boku o 270 bodech udělal bok
+     o 222 a tři statistiky v něm by se nesrovnaly se stejnou trojicí na
+     Runwayi. Ten místní blok je čtvrtá výjimka, na kterou tenhle krok
+     nedosáhne, protože nebydlí v app.css; zruší ho až obrazovková
+     dávka. */
+  body.app .view > .screen > .stage > .deska-bok { margin-right: 0; }
 
   /* ===== CO LEŽÍ PŘES APPKU =====
      Vysouvací plocha, zámek i úvodní značka jsou přes celé okno, protože
@@ -3741,9 +5043,9 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
      střed: deska přes 1920 bodů, na které je jedna otázka a dvě
      tlačítka, není deska, je to poušť. */
   .app .plocha .stage {
-    padding-inline: max(var(--pad-x), calc((100% - var(--sloupec)) / 2));
+    padding-inline: max(var(--pad-x), calc((100% - var(--celo)) / 2));
   }
-  .app .plocha .stage > * { max-width: var(--sloupec); }
+  .app .plocha .stage > * { max-width: var(--celo); }
 
   /* Štítek se vyplázne u dolní hrany okna. Na telefonu ho zvedá lišta,
      tady žádná dole není. */
@@ -32525,7 +33827,14 @@ window.Etalon = window.Etalon || {};
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js').catch(function () {});
+      // Prázdný .catch tady stál od začátku a mlčel i tehdy, když se
+      // sw.js kvůli neuklizeným znakům sloučení nedal naparsovat:
+      // registrace spadla, appka přestala jet offline a v konzoli
+      // nebylo ani slovo. Chyba se proto vypisuje.
+      navigator.serviceWorker.register('/sw.js').catch(function (chyba) {
+        console.error('servisní obsluha se nezaregistrovala, appka ' +
+          'nepojede offline:', chyba);
+      });
     });
   }
 

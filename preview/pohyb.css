@@ -54,7 +54,11 @@
   --t-stisk: 0.08s;
   --t-navrat: 0.24s;
   --t-prichod: 0.34s;
-  --t-vysun: 0.42s;
+  /* --t-vysun 0.42s tu bylo do 19. srpna a je pryč. Držela ho jediná
+     věc, vysouvací plocha .sheet, a ta si dobu bere ze systému
+     (--t-plocha-in a --t-plocha-out v etalon.css). Token, který nikdo
+     nepoužívá, se v tomhle souboru nenechává: pak se jednou nasadí na
+     něco jiného jen proto, že tu je. */
 
   /* Rozestup mezi lamelami při příchodu. Menší už splyne v jeden skok,
      větší se protáhne přes rozpočet 0.45 s. */
@@ -473,6 +477,16 @@ i.klesa {
    smysl a stisk materiálu patří k materiálu, tedy do etalon.css.
    Delegace jim .stisk nasadí taky, aby si ho materiál mohl vzít.
    ============================================================ */
+/* ZTMAVNUTÍ SE OD 19. SRPNA KRESLÍ POD OBSAHEM, NE NA POZADÍ ŘÁDKU.
+   Vrstvu drží etalon.css (oddíl "Řádek seznamu"), tady se jen rozsvítí.
+   Důvod je měrný: kontrast textu se měří na vykreslených pixelech pod
+   písmenem, a dokud stav barvil pozadí řádku, platil naměřený poměr jen
+   pro klidový stav. V Noci je --rule-d rgba(0, 0, 0, 0.8), tedy čtyři
+   pětiny černé pod textem; to se v čísle pozná.
+
+   Sednutí o bod ZŮSTÁVÁ NA ŘÁDKU. Je to pohyb, ne barva: kdyby se hnula
+   jen vrstva pod textem, text by stál a řádek by pod ním ujel, což je
+   přesně to, co guma nedělá. */
 .row[data-go],
 .row[data-akce],
 .row[data-i],
@@ -481,9 +495,7 @@ i.klesa {
 .item[data-i],
 .chk[data-akce],
 .chk[data-i] {
-  border-radius: 8px;
-  transition: background-color var(--t-navrat) var(--press),
-              transform var(--t-navrat) var(--press);
+  transition: transform var(--t-navrat) var(--press);
 }
 .row[data-go].stisk,
 .row[data-akce].stisk,
@@ -501,8 +513,19 @@ i.klesa {
 .item[data-i]:active,
 .chk[data-akce]:active,
 .chk[data-i]:active {
-  background-color: var(--rule-d);
   transform: translate3d(0, 1px, 0);
+  transition-duration: var(--t-stisk);
+}
+/* Prst tlačí hlouběji než ukazovátko, proto --rule-d a ne --dotek:
+   ve Dni 0,15 proti 0,05, v Noci 0,8 proti 0,32. Je to tentýž rozdíl,
+   jaký ta dvě pravidla měla před stěhováním, jen se teď zapisuje na
+   vrstvu. Zaoblení 8 bodů si nese vrstva sama, řádku ho brát nemusíme:
+   dřív bylo na řádku a týkalo se pozadí, které tam už není. */
+:is(.row[data-go], .row[data-akce], .row[data-i],
+    .item[data-go], .item[data-akce], .item[data-i],
+    .chk[data-akce], .chk[data-i]):is(.stisk, :active)::before {
+  background-color: var(--rule-d);
+  opacity: 1;
   transition-duration: var(--t-stisk);
 }
 
@@ -518,9 +541,23 @@ i.klesa {
   25% { background-color: var(--rule-d); }
   100% { background-color: transparent; }
 }
-.zamacknuto {
+/* Řádek zamáčkne vrstvu pod obsahem, cokoliv jiného pozadí. Dvě pravidla
+   proto, že zamackni() v pohyb.js se nasazuje na libovolný prvek (dnes
+   na řádek se značkou data-id v 40-obchod.js:225 a 78-ukony.js:226,
+   tedy v obou případech na řádek, ale funkce to nikde nevyžaduje).
+   Kdyby řádek dostal obojí, ztmavl by dvakrát. */
+.zamacknuto:not(.row, .item, .chk) {
   animation: zamacknuti 0.3s var(--ease);
   border-radius: 8px;
+}
+@keyframes zamacknuti-vrstva {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+:is(.row, .item, .chk).zamacknuto::before {
+  background-color: var(--rule-d);
+  animation: zamacknuti-vrstva 0.3s var(--ease);
 }
 
 /* ============================================================
@@ -564,12 +601,16 @@ i.klesa {
   45% { transform: translate3d(0, 1px, 0); }
   100% { transform: none; }
 }
-.groove { transition: box-shadow 0.18s var(--press); }
+/* Pole odpovídá za 200 ms, viz --t-pole v etalon.css (MUI shorter).
+   Dosud 180 ms u drážky a 220 u psací řádky, tedy dvě čísla na jednu
+   věc; rozdíl nebyl vidět a nikde se o něm nepsalo. */
+.groove { transition: box-shadow var(--t-pole, 0.2s) var(--press); }
 .groove:focus-within {
   box-shadow: inset 6px 6px 13px var(--sh), inset -5px -5px 11px var(--hi),
               inset 0 0 0 1px var(--ink-2);
 }
-.psaci { transition: border-color 0.22s var(--ease), box-shadow 0.18s var(--ease); }
+.psaci { transition: border-color var(--t-pole, 0.2s) var(--ease-out, ease),
+                     box-shadow var(--t-pole, 0.2s) var(--ease-out, ease); }
 .psaci:focus {
   box-shadow: 0 1px 0 var(--ink);
   animation: zaostreni 0.18s var(--press);
@@ -622,12 +663,36 @@ i.klesa {
    dolů zajede zpátky. Je to deska, kterou vytáhnu z přístroje, proto
    se za ni dá chytit a proto při tažení jde s prstem.
    ============================================================ */
+/* PŘÍCHOD JE POMALEJŠÍ NEŽ ODCHOD, 225 proti 195 ms. Čísla jsou z MUI
+   9.3.1, scratchpad/ui/_mui_material/package/styles/createTransitions.js
+   řádky 36 a 38 (enteringScreen a leavingScreen). Pravidlo dává smysl
+   i mechanicky: deska, která se vytahuje z přístroje, jde ven proti
+   vlastní váze, zpátky ji vede sklon a doraz.
+   Dvě doby se v CSS zapisují dvěma pravidly: základní stav platí, když
+   třída .on odchází, tedy pro zajíždění; pravidlo s .on platí pro
+   vyjíždění. Dosud tu stálo jediné --t-vysun 0.42 s pro oba směry,
+   tedy skoro dvojnásobek, a byl to jeden z mála pohybů v appce, který
+   se u stropu 0.45 s doopravdy tísnil.
+
+   PŘIZNÁNÍ: v dnešní appce to není vidět, protože .sheet nikdo
+   nepoužívá. Změřeno grepem přes celý repozitář: třída se mimo tenhle
+   soubor vyskytuje jedinkrát, a to v seznamu NETAHAT v pohyb.js:1124,
+   tedy jako výjimka z tažení, ne jako prvek na obrazovce. Vysouvací
+   plochu dnes hraje .drawer, který si každá obrazovka kreslí sama
+   (04-zakazky.html:118 a 13-nastaveni.html:207, obojí max-height
+   s dobou 0.42 s). Sjednotit je nejde odsud: doba je tam napsaná
+   v místním stylu fragmentu a fragmentů se tenhle krok nesmí dotknout.
+   Patří to do obrazovkových dávek a je to tady napsané proto, aby se
+   na to nezapomnělo. */
 .sheet {
   transform: translate3d(0, 100%, 0);
-  transition: transform var(--t-vysun) var(--ease);
+  transition: transform var(--t-plocha-out, 0.195s) var(--ease-out, ease);
   background: linear-gradient(145deg, var(--panel-a), var(--panel-b));
 }
-.sheet.on { transform: none; }
+.sheet.on {
+  transform: none;
+  transition-duration: var(--t-plocha-in, 0.225s);
+}
 /* Úchyt. Jediný důvod, proč se plocha dá tahat prstem, tak musí být vidět. */
 .sheet .uchyt {
   display: block;

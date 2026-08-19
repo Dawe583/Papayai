@@ -11,6 +11,7 @@ Spouští se z kořene repozitáře:  python3 preview/build.py
 import hashlib
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -879,6 +880,56 @@ def orazitkuj_obsluhu(app: str) -> str:
     return otisk
 
 
+def zkontroluj_zapsane(cesty) -> list:
+    """Sestavení nesmí končit nulou nad souborem, který se nedá spustit.
+
+    PROČ TO VZNIKLO. sw.js ležel od commitu f28d6ec s neuklizenými
+    znaky sloučení (<<<<<<< HEAD, =======, >>>>>>>) a se dvěma
+    deklaracemi const KES. `node --check sw.js` na něm končil
+    SyntaxError, servisní obsluha se nikdy nezaregistrovala a appka
+    přestala jet offline, což je základní požadavek projektu. Nikdo si
+    toho nevšiml ze dvou důvodů: registrace v preview/app.js měla
+    prázdný .catch, takže pád mlčel, a žádná z pěti bran (build.py,
+    check.js, stul.js, projdi.js, dev.js) se na sw.js nedívala.
+    Sestavení přitom do toho souboru samo píše (orazitkuj_obsluhu),
+    takže razítkovalo soubor, který se nedal naparsovat.
+
+    Co to kontroluje. Za prvé znaky sloučení v každém souboru, který
+    sestavení právě zapsalo: vzorek je řádek začínající přesně sedmi
+    znaky <, = nebo > a za nimi mezera nebo konec řádku, aby oddělovač
+    z osmi a víc rovnítek nebo komentář '# ====' nebyl falešný nález.
+    Za druhé, že sw.js je platný JavaScript, přes `node --check`.
+
+    Když node na stroji není, kontrola syntaxe se přizná, že neproběhla,
+    a nezastaví sestavení: build.py jinak node nepotřebuje. Hledání
+    znaků sloučení běží vždy, to je čistě textová práce.
+    """
+    potize = []
+    znacka = re.compile(r"^(<{7}|={7}|>{7})(\s|$)")
+    for cesta in cesty:
+        if not cesta.exists():
+            continue
+        for i, radek in enumerate(cesta.read_text(encoding="utf-8").splitlines(), 1):
+            if znacka.match(radek):
+                potize.append("%s:%d nese znak sloučení: %s"
+                              % (cesta.relative_to(ROOT), i, radek[:40]))
+
+    sw = ROOT / "sw.js"
+    if sw.exists():
+        try:
+            hotovo = subprocess.run(["node", "--check", str(sw)],
+                                    capture_output=True, text=True)
+        except (OSError, ValueError):
+            print("syntaxe sw.js: neověřeno, node na tomhle stroji není")
+        else:
+            if hotovo.returncode != 0:
+                prvni = (hotovo.stderr.strip().splitlines() or [""])[0]
+                potize.append("sw.js není platný JavaScript: %s" % prvni)
+            else:
+                print("syntaxe sw.js: node --check prošel")
+    return potize
+
+
 def main() -> int:
     css = (PREVIEW / "etalon.css").read_text(encoding="utf-8")
 
@@ -889,6 +940,13 @@ def main() -> int:
     galerie = sestav_galerii(css)
     (ROOT / "nahled").mkdir(exist_ok=True)
     (ROOT / "nahled" / "index.html").write_text(galerie, encoding="utf-8")
+
+    potize = zkontroluj_zapsane([ROOT / "index.html", ROOT / "sw.js",
+                                 ROOT / "nahled" / "index.html"])
+    if potize:
+        for veta in potize:
+            print("POZOR, %s" % veta)
+        return 1
 
     print("appka:   /index.html, %d znaků" % len(app))
     print("keš obsluhy: etalon-%s" % razitko)

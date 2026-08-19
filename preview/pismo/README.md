@@ -39,6 +39,63 @@ Co v subsetu je a proč:
 - em a en pomlčky v subsetu schválně NEJSOU, repozitář je zakazuje
   (brána v `preview/build.py`)
 
+## Změřené šířky znaků, váha 400 a 500
+
+Appka bere z osy vah jen 400 a 500 a od kroku 4 stojí sazba na
+stupnici T1 az T6 v jednotkách rem. Kdo bude psát míru v jednotce
+`ch`, musí vědět, že `ch` je podle CSS šířka nuly v tom řezu, který
+na prvku doopravdy je, a ta se s vahou mění. Proto se to změřilo,
+a ne odhadlo.
+
+Měřeno v Chromiu nad sestavenou appkou `/index.html` (tam už písmo
+je jako `@font-face`), velikost 100 bodů, šířka se dělila stem, takže
+čísla jsou v em. Skript čekal na `document.fonts.ready` a ověřoval
+`document.fonts.check('100px "Space Grotesk"')`; bez té kontroly měření
+tiše spadne na náhradní písmo a vrátí nulu přesně 0.5em a mezeru přesně
+0.25em v obou vahách.
+
+| co | váha 400 | váha 500 | poznámka |
+| --- | --- | --- | --- |
+| nula, výchozí číslice | 0.6400em | 0.6500em | tohle je `1ch` |
+| nula, `tabular-nums` | 0.6200em | 0.6200em | s vahou se nemění |
+| číslice průměr, výchozí | 0.5880em | 0.5920em | proporcionální |
+| číslice průměr, `tabular-nums` | 0.6200em | 0.6200em | všech deset stejně |
+| česká věta, průměr znaku | 0.4749em | 0.4775em | vzorek níž |
+| malá abeceda včetně háčků | 0.5510em | 0.5522em | 41 znaků |
+| verzálky včetně háčků | 0.6146em | 0.6171em | 42 znaků, sazba `.lbl` |
+| mezera | 0.2600em | 0.2600em | |
+
+Vzorek české věty: „Příliš žluťoučký kůň úpěl ďábelské ódy, a když se
+přeřídil, zůstal jen tichý povzdech nad zakázkou.“ (98 znaků). Průměr
+závisí na vzorku: kompoziční systém pracoval s 0.4927em z jiné věty,
+tady vychází 0.4749em. Rozdíl 3,6 procenta je rozdíl vzorku, ne písma,
+a při počítání délky řádku se s ním musí počítat.
+
+Co z toho plyne pro sazbu:
+
+- **`ch` se bez `tabular-nums` s vahou hýbe.** Nula měří 0.64em při 400
+  a 0.65em při 500, tedy o 1,6 procenta víc. Míra napsaná v `ch` u textu
+  váhy 400 bude u téhož textu ve váze 500 o 1,6 procenta užší, než se
+  čekalo. S `font-variant-numeric: tabular-nums` je nula 0.62em v obou
+  vahách a `ch` drží. Odometr, klapky a sloupce hodnot tabulkové číslice
+  mají, takže tam je `ch` bezpečné; jinde ne.
+- **Délka řádku prózy.** Při T4 (16 bodů) vyjde na míru 444 bodů
+  z kompozičního systému 444 / (0.4749 * 16) = 58,4 znaku na řádek, ne
+  56, jak se počítalo z 0.4927em. Při T5 (14 bodů) je to 66,8 znaku.
+- **Číslice jsou širší než písmena.** Tabulková číslice měří 0.62em proti
+  0.4749em průměru věty, tedy o 31 procent víc. Hlavní číslo v T1
+  (60 bodů) stojí 37,2 bodu na číslici, v T1s (48 bodů) 29,8 bodu.
+  Devítimístné „1 200 000“ proto v T1s zabere 234 bodů a v rámečku
+  galerie o šířce displeje 302 bodů se vejde jen s okrajem 16, ne 24.
+- **Váha 500 nesází o nic šířeji.** Rozdíl na větě je 0,5 procenta
+  a na verzálkách 0,4 procenta, takže přepnutí popisku nebo čísla
+  z 400 na 500 rozvržení nehne. Mění se jen nula, a to jen proporcionální.
+
+Změřit se to dá znovu skriptem, který u toho vznikl; není v repozitáři,
+protože je to jednorázové měření, ne brána. Postup je popsaný výš celý,
+takže jde zopakovat: otevřít `/index.html`, počkat na písmo, sázet
+vzorky do `<span>` o 100 bodech a číst `getBoundingClientRect().width`.
+
 Zapojení: `preview/etalon.css` nese tentýž soubor jako base64 data URI
 v jediném `@font-face`, takže se písmo dostane do obou sestavení
 (appka i galerie) a nic nesahá na síť. Kdo subset přegenerovává, musí

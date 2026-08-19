@@ -183,7 +183,8 @@ body.app :is(.odo, .flap) { user-select: none; -webkit-user-select: none; }
   content: "Tohle se nepovedlo vykreslit. Zkus jinou obrazovku.";
   display: block;
   margin-top: var(--s3);
-  font-size: 14px;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
   color: var(--ink-2);
 }
 
@@ -209,7 +210,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
   margin-right: 12px;
-  font-size: 12px;
+  font-size: var(--t6);
 }
 
 /* ============================================================
@@ -223,7 +224,10 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   z-index: 40;
   padding: 12px 20px;
   border-radius: 999px;
-  font-size: 12.5px;
+  /* T6, ale bez jeho prokládání a bez verzálek: hláska je věta, ne štítek.
+     Vlastních 0.04em zůstává, drží tuš desky čitelnou na plné ploše. */
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
   letter-spacing: 0.04em;
   color: var(--page);
   background: var(--ink);
@@ -309,45 +313,49 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
      * obsah smí stát ve dvou drahách, tedy seznam a to, co k němu patří,
        vedle sebe.
 
-   ODKUD SE VZALA ČÍSLA. Měřeno v sestavené appce přes Playwright na
-   1440x900 a 1920x1080, ne od oka.
+   ODKUD SE VZALA ČÍSLA. Měřeno v sestavené appce přes Playwright
+   (preview/stul.js) na 1024, 1194, 1280, 1440 a 1920 při výšce 900,
+   v obou skinech, ne od oka.
 
    Seznam modulů měří 240 bodů. Osmnáct modulů a tři řádky paty se do
    něj vejdou na výšku (18 * 30 + 17 * 2 = 574 bodů na moduly), takže se
-   na obrazovce 900 bodů vysoké nic z navigace neschovává. Nejširší
-   popisek je PROPOSALS a v písmu seznamu (11 bodů, prostrkání 0,12 em)
-   měří 76 bodů; v řádku na něj zbývá 240 - 52 okraje - 34 značka
-   a mezera - 10 pravý okraj = 144 bodů, tedy rezerva 68.
+   na obrazovce 900 bodů vysoké nic z navigace neschovává.
 
-   Čtecí sloupec měří 560 bodů. Řádka o pětasedmdesáti znacích měří
-   v písmu, kterým appka sází souvislý text:
-     .txt      14.5px   541 bodů
-     tělo      15px     560 bodů
-     .txt.lg   16px     597 bodů
-   Sloupec o 560 bodech tedy drží 78, 75 a 70 znaků, tedy kolem horní
-   hrany pásma 60 až 75. Širší už ne: dlouhá řádka se čte hůř, i když
-   je na ni místo.
+   ČELO 564 a BOK 270 počítá vzorec MUI Gridu pro dvanáctisloupcovou
+   mřížku o vnitřku 1152 s columnSpacing 24: N sloupců měří
+   1152 * N / 12 minus (12 - N) * 2. N=6 dává 564, N=3 dává 270,
+   N=9 dává 858. Součet obou drah s mezerou je 564 + 24 + 270 = 858,
+   a to je zároveň --mera-deska, tedy strop tabulky, mřížky roku
+   a kartotéky.
 
-   Seznam řádků smí být širší, 760 bodů, protože to není próza. Řádek
-   má popisek vlevo a hodnotu vpravo a při 560 bodech se do něj delší
-   jméno klienta i částka vejdou natěsno. Přes 760 by se hodnota od
-   popisku odtrhla, což je ta nejviditelnější vada roztažené appky.
+   Práh drah je 858 a ptá se PLOCHY, ne okna. Plocha měří okno minus
+   240 minus 48 minus 40, tedy okno minus 328. Změřeno: 1024 dává 696,
+   1194 dává 866, 1280 dává 952, 1440 dává 1112, 1920 dává 1592. Dvě
+   dráhy tedy naskočí od iPadu v krajině (1194) výš a na 1024 zůstává
+   dráha jedna. Nad 1186 body okna se tvar už nemění a zbytek je smalt.
 
-   Druhá dráha měří 480 bodů. Dvě dráhy dohromady tedy 760 + 54 mezera
-   + 480 = 1294 bodů. Se seznamem modulů a okraji to je 240 + 54 + 1294
-   + 38 = 1626, tedy přesně to, co se vejde na 1920 se zbytkem 294 bodů
-   smaltu vpravo. Na 1440 se dráhy srazí samy: obě jsou minmax(0, X),
-   takže si rozdělí, co je, a druhá dráha si vezme svých 480 první.
+   Míra textu 444 je MUI Container maxWidth xs, tedy Math.max(0, 444).
+   Změřeno na preview/pismo/SpaceGrotesk.woff2: průměrná šířka znaku
+   české věty je 0.4749em při váze 400, tedy 7,6 bodu při šestnácti,
+   což je 58 znaků na řádku, uprostřed doporučeného pásma 60 až 75.
+
+   CO TU STÁLO DO KROKU 10 a proč to skončilo: čtecí sloupec 560,
+   seznam řádků 760 a druhá dráha 480, tedy tři čísla vybraná citem
+   obrazovky, a k nim ruční strop 1294 u Rozdělovníku, spočítaný ze
+   součtu těch tří. Nejdelší řádka prózy měřila 560 bodů a 81 znaků na
+   všech pěti šířkách, tedy nad horní hranou čitelného pásma.
    ============================================================ */
 @media (min-width: 900px) {
 
   body.app {
     --bok-sirka: 240px;      /* seznam modulů, viz měření výš */
-    --sloupec: 560px;        /* čtecí sloupec, souvislý text */
-    --sirka-list: 760px;     /* řádek s popiskem vlevo a hodnotou vpravo */
-    --pruh: 480px;           /* druhá dráha vedle seznamu */
-    --stul-l: var(--s5);     /* okraj plochy vlevo, od zárubně seznamu */
-    --stul-r: var(--s4);     /* okraj plochy vpravo, u hrany okna */
+    --stul-l: var(--s5);     /* okraj plochy vlevo, od zárubně seznamu, 48 */
+    --stul-r: var(--s4);     /* okraj plochy vpravo, u hrany okna, 40 */
+    --celo: 564px;           /* hlavní čtení, MUI Grid N=6 */
+    --bok-obsah: 270px;      /* kontext, MUI Grid N=3 */
+    --mezera-drah: 24px;     /* MUI Grid columnSpacing */
+    --mera-text: 444px;      /* souvislá próza, MUI Container maxWidth xs */
+    --mera-deska: 858px;     /* obě dráhy dohromady, MUI Grid N=9 */
   }
 
   /* ===== ČELO PŘES CELÉ OKNO =====
@@ -502,11 +510,14 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   }
   .app .dock .bok-p svg { flex: none; stroke: var(--ink-2); }
   .app .dock .bok-p.on svg { stroke: var(--ink); }
-  /* Jméno modulu se na stole čte, nepodepisuje značku, takže je o tři
-     body větší než v liště a s menším prostrkáním. Nezalamuje se:
-     zalomený popisek by rozházel výšku řádku a s ní celý seznam. */
+  /* Jméno modulu v bočním seznamu. Do kroku 4 tu stálo 11 bodů proti osmi
+     v liště, tedy dvě velikosti pro jeden popisek; obojí je teď T6 a rozdíl
+     nese jen prostrkání, protože v seznamu se jméno čte zleva doprava,
+     kdežto v liště podepisuje značku a potřebuje se roztáhnout na její
+     šířku. Nezalamuje se: zalomený popisek by rozházel výšku řádku a s ní
+     celý seznam. */
   .app .dock .bok-p .nm {
-    font-size: 11px;
+    font-size: var(--t6);
     letter-spacing: 0.12em;
     white-space: nowrap;
     overflow: hidden;
@@ -589,130 +600,255 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   #skinSrpek .srpek { transition: transform 0.45s cubic-bezier(0.41, 0.64, 0.32, 1.575); }
   .app.skin-noc #skinSrpek .srpek { transform: translate(-7px, 7px); }
 
-  /* ===== PLOCHA =====
-     Bere si celou zbylou šířku okna. Obsah v ní stojí ve sloupcích
-     u levého okraje, ne roztažený od kraje ke kraji: šířka jde do
-     rozvržení, ne do řádků. Strop se proto dává jednotlivým blokům,
-     ne jejich rodiči, jinak by za užší plochou zůstala i linka přes
-     celou plochu, která šířku využít má. */
-  .app .stage {
+  /* ===== PLOCHA, DVĚ DRÁHY A MÍRY TEXTU =====
+
+     ZÓNOVÁ DOKTRÍNA. Každá dráha má pevně daný úkol a obrazovka si ho
+     nesmí přepsat ani výjimkou.
+       ČELO (564) nese právě jedno hlavní číslo, právě jeden hlavní
+       seznam nebo formulář a právě jednu hlavní akci.
+       BOK (270) nese statistiky, archiv, předpověď, legendu, nápovědu
+       a větu o původu dat. Nikdy hlavní číslo, nikdy navigaci, nikdy
+       hlavní akci.
+     Důvod je měrný, ne citový: v místních <style> blocích uvnitř
+     fragmentů leží zhruba 3900 řádků CSS, tedy víc, než má celý
+     etalon.css, a jsou to skoro sama rozvržení, o kterých rozhodla
+     obrazovka sama za sebe. Bez pravidla o rolích drah se ty výjimky
+     do půl roku vrátí pod jinými jmény.
+
+     VE ZNAČKÁCH MUSÍ BOK STÁT AŽ ZA ČELEM. Mřížka mění polohu, ne
+     pořadí, takže tabulátor jde pořád značkami: hlava, ČELO, BOK.
+     Kdyby BOK stál ve značkách dřív, skákala by klávesnice z hlavičky
+     do kontextu a zpátky.
+
+     PRÁH DRAH SE PTÁ PLOCHY, NE OKNA. Plocha měří okno minus 240
+     (seznam modulů) minus 48 minus 40 (okraje), tedy okno minus 328.
+     Na 1280 je to o 26 procent míň, než kolik má okno, na 1920 o 17.
+     Kdyby se práh ptal okna, muselo by v pravidle stát 1186 a to číslo
+     o ploše nic neříká: na obrazovce bez seznamu modulů, tedy na
+     Capture, Prvním spuštění a Přihlášení, je plocha o 240 bodů širší.
+     Plocha se proto prohlašuje za dotazovaný kontejner jménem deska
+     a práh je 858, tedy obě dráhy dohromady. */
+  .app .screen > .stage {
     min-width: 0;
     /* Dole zóna, ne nula, ze stejného důvodu jako u seznamu modulů:
        na monitoru je nulová, na iPadu v krajině je to domovský
        indikátor a poslední řádek seznamu by ležel pod ním. */
     padding: var(--pad-t) var(--stul-r) var(--sa-b) var(--stul-l);
+    container-type: inline-size;
+    container-name: deska;
   }
-  .app .stage > * { max-width: var(--sloupec); }
-  /* Řádek s hodnotou vpravo není próza, viz měření v hlavičce. Je jich
-     v appce pět druhů a musí měřit všechny stejně: kdyby jeden stál na
-     560 a druhý na 760, měla by plocha roztřepený pravý okraj a hodnoty
-     pod sebou by se nesrovnaly do jednoho sloupce. */
-  .app .stage > .list,
-  .app .stage > .head-line,
-  .app .stage > .hstack.between,
-  .app .stage > .drawer,
-  .app .stage > [data-p="seznam"],
-  .app .stage > [data-p="rozpad"] { max-width: var(--sirka-list); }
-  /* Rytá čára je na skutečném panelu vedená přes celou desku, tedy tady
-     od zárubně seznamu k pravé hraně okna. */
-  .app .stage > .rule.bleed {
-    max-width: none;
+
+  /* PŘIZNANÁ ODCHYLKA OD PLÁNU, KTEROU VYNUTILA SPECIFIKACE. Plán říká
+     "dráhy zapínej přes @container deska (min-width: 858px)", tedy dát
+     ploše mřížku uvnitř dotazu. To nejde: dotaz na kontejner se ptá
+     kontejneru a smí obarvit jen jeho POTOMKY, ne jeho samotného.
+     Pravidlo pro .stage uvnitř @container deska se proto nikdy
+     neuplatní, ať je napsané jakkoli.
+
+     Mřížka tedy stojí venku a dotaz rozhoduje o tom, co plán rozhodnout
+     chtěl: kam který kus přijde. Pod prahem leží všechno přes obě dráhy
+     (grid-column 1 / -1), takže se dvě dráhy chovají jako jedna a šířka
+     řádku je celá plocha, tedy dnešní stav. Nad prahem jdou kusy do
+     ČELA a označené kusy do BOKU. Prohlížeč bez @container celý blok
+     přeskočí a zůstane mu ta jedna dráha, což je týž pád, jaký plán
+     žádá. Změřeno na pěti šířkách: pod prahem je součet drah přesně
+     obsahová šířka plochy (696 na 1024), nad prahem přesně 858.
+
+     PROČ JE V SELEKTORECH body A .view. Rozvržení plochy si dneska píšou
+     i fragmenty obrazovek a jejich <style> stojí v sestavení až za
+     app.css (preview/build.py, sestav_appku), takže při stejné váze
+     vyhrávají ony. Sestava body.app .view > .screen > .stage váží čtyři
+     třídy a jeden prvek, s dotazem :has() pět tříd a jeden prvek, a to
+     stačí i na nejtěžší z nich (23-vyhled.html váží pět tříd a nula
+     prvků). Přitom je to skutečná stavba appky, ne zdvojená třída:
+     plocha vždycky leží ve .view > .screen, kdežto vysouvací plocha
+     (#plocha) leží mimo .view a tímhle selektorem se jí nic nedotkne.
+
+     Přebíjí se to schválně a ze tří naměřených důvodů.
+       1. Runway si mřížku ruší celou (23-vyhled.html, display: flex ve
+          stavu, kdy místo runwaye stojí výzva doplnit zůstatek). Důvod,
+          který tam je napsaný, zanikl: dráha hlavy se dřív měřila podle
+          číslice (minmax(0, auto)) a věta ani tlačítko se do ní
+          nevešly, kdežto dnes měří 564 bodů vždycky.
+       2. Kdyby se mřížka zrušit nechala, zůstane po ní align-items:
+          start, které ve sloupci znamená vodorovné zarovnání, a všechny
+          bloky se srazí na šířku svého obsahu: naměřeno 444, 168, 317,
+          138, 220 a 100 bodů místo 564. Zrušená mřížka by obrazovku
+          nespravila, rozbila by ji.
+       3. Panel, Cash a Runway si ve vlastním stylu (01-panel.html)
+          určují i to, co je hlava a co bok, a to pravidlo neumí spadnout
+          na jednu dráhu. Změřeno vypnutím dotazu: než se do selektorů
+          doplnila .view, spadly na jednu dráhu jen Jobs a Inbox, kdežto
+          Panel a Runway drželi dvě dráhy i tam, kde se o ně nikdo
+          neptal. Po doplnění padá na jednu dráhu všech pět. */
+  body.app .view > .screen > .stage:has(> .deska-bok),
+  body.app .view > .screen > .stage:has(> .drawer[data-p="zasuvka"]),
+  body.app .view > .screen > .stage:has(> [data-p="otevreny"]) {
+    display: grid;
+    grid-template-columns: minmax(0, var(--celo)) minmax(0, var(--bok-obsah));
+    column-gap: var(--mezera-drah);
+    justify-content: start;
+    align-content: start;
+    align-items: start;
+  }
+  /* Tok mřížky se tu schválně nepředepisuje. Panel a Cash si drží
+     row dense, protože mezi jejich hlavou a bokem leží linka přes obě
+     dráhy a bez hustého toku by bok spadl až pod ni; Jobs a Inbox
+     naopak dense mít nesmějí, jinak by archiv vyskočil do prvního
+     řádku vedle hlavičky. Je to jediná vlastnost drah, o které
+     rozhoduje obsah obrazovky, a proto zůstává u ní. */
+
+  /* Šířka bloku je šířka dráhy. Řádek s popiskem vlevo a hodnotou
+     vpravo není próza a bere dráhu celou: kdyby jeden stál na 444
+     a druhý na 564, měla by plocha roztřepený pravý okraj a hodnoty
+     pod sebou by se nesrovnaly do jednoho pravého sloupce. */
+  body.app .view > .screen > .stage > * { max-width: var(--celo); }
+
+  /* Pád na jednu dráhu. Platí i pro obrazovky, které mřížku nedostaly,
+     kde je grid-column mrtvá deklarace bez následku. */
+  body.app .view > .screen > .stage > *,
+  body.app .view > .screen > .stage::before,
+  body.app .view > .screen > .stage::after { grid-column: 1 / -1; }
+
+  /* Souvislá próza má strop 444, tedy MUI Container maxWidth xs.
+     Změřeno na preview/pismo/SpaceGrotesk.woff2: průměrný znak české
+     věty měří 0.4749em při váze 400, tedy 7,6 bodu při šestnácti,
+     takže 444 bodů je 58 znaků na řádku. Do dneška stál strop na 560
+     a nejdelší řádka v appce měřila 560 bodů a 81 znaků (Scenarios
+     a Radar, změřeno na všech pěti stolních šířkách).
+
+     Nositelé prózy jsou vyjmenovaní, ne odhadnutí: sonda nad sestavenou
+     appkou hledala řádku delší než 400 bodů a našla ji na pěti třídách.
+     .txt, .pod a .prazdno jsou souvislé odstavce (Scenarios 560,
+     GitHub 558, Radar 560). .sub je druhý řádek položky seznamu a na
+     Deadlines nese celou větu: po zúžení seznamu ze 760 na 564 měřil
+     pořád 484 bodů. .napoveda je věta pod tabulkou Rozdělovníku, které
+     si vlastní styl obrazovky sundal strop úplně (max-width: none),
+     takže měřila 936 bodů, tedy víc než tabulka nad ní.
+
+     Strop se dává jim, ne přímým potomkům plochy, protože próza leží
+     i o dvě patra hlouběji (Runway ji má uvnitř .deska-hlava, GitHub
+     uvnitř dvou obalů). Zonová doktrína přitom nápovědu řadí do BOKU;
+     Rozdělovník BOK nemá, tak zůstává v ČELE, ale na míru věty. */
+  body.app .view > .screen > .stage .txt,
+  body.app .view > .screen > .stage .pod,
+  body.app .view > .screen > .stage .prazdno,
+  body.app .view > .screen > .stage .sub,
+  body.app .view > .screen > .stage .napoveda { max-width: var(--mera-text); }
+
+  /* Rytá čára je na skutečném panelu vedená přes celou desku. Deskou
+     jsou od téhle chvíle obě dráhy, ne okno: čára proto měří 858 plus
+     oba okraje, tedy 946 bodů, a končí tam, kde končí obsah. Do dneška
+     šla až k hraně okna, takže na 1920 měřila 1680 bodů a posledních
+     734 z nich vedla přes prázdný smalt. */
+  body.app .view > .screen > .stage > .rule.bleed {
+    max-width: calc(var(--mera-deska) + var(--stul-l) + var(--stul-r));
     margin-left: calc(var(--stul-l) * -1);
     margin-right: calc(var(--stul-r) * -1);
   }
 
-  /* Strop pro obsah, který si strop sundal sám.
-
-     Rozdělovník je jediná obrazovka, která si v svém fragmentu říká
-     o celou plochu (max-width: none), a měla pravdu: tabulka o čtyřech
-     sloupcích ze šířky opravdu těží a na přístroji o 620 bodech se
-     tísnila. Jenže "celá plocha" znamenala 620 bodů a teď znamená okno,
-     takže na 1920 by se čtyři sloupce s jednoslovnými buňkami roztáhly
-     přes 1620 bodů a od práce vlevo by je dělil metr smaltu.
-
-     Strop je šířka obou drah dohromady, tedy nejširší rozvržení, jaké
-     tahle appka má. Na 1440 se nic nemění, tam plocha stejně měří
-     1108 bodů. Na 1920 to tabulku srazí z 1620 na 1294. */
-  body.app .s-board .stage > .tabulka,
-  body.app .s-board .stage > .napoveda {
-    max-width: calc(var(--sirka-list) + var(--s5) + var(--pruh));
+  /* Široký obsah, tedy tabulka, mřížka roku a kartotéka. Není to próza
+     ani řádek s hodnotou, je to plocha k porovnávání, a bere obě dráhy
+     dohromady. Nahrazuje to ruční strop, který si Rozdělovník počítal
+     sám ze součtu tří jiných tokenů: psal se jako 1294 a po kroku 3
+     z něj vyšlo 1288, protože se pod ním hnuly mezery. Změřeno na 1920:
+     tabulka měřila 1288 bodů, teď měří 858. */
+  body.app .view > .screen > .stage > .tabulka,
+  body.app .view > .screen > .stage > .graf,
+  body.app .view > .screen > .stage > [data-p="seznam"]:has(> .karta) {
+    max-width: var(--mera-deska);
   }
 
-  /* Obrazovka bez seznamu. Capture a První spuštění jsou celoplošné
-     okamžiky, ne seznamy, a skládají se na osu. Sloupec u levého okraje
-     by na nich visel mimo střed, protože ho nemá co vyvážit: navigace
-     na nich není. Posadí se proto doprostřed okna. Kdo :has() neumí,
-     dostane sloupec vlevo, tedy tam, kde stojí na zbylých obrazovkách. */
-  .app .screen:not(:has(.dock)) > .stage {
-    padding-inline: max(var(--stul-l), calc((100% - var(--sloupec)) / 2));
-  }
-
-  /* ===== DVĚ DRÁHY =====
-     Obsah, který na telefonu stojí pod sebou, má na monitoru stát vedle
-     sebe, kde to dává smysl. Kde to smysl nedává, se nesahá na nic:
-     nástěnka ze čtyř sloupců by rozbila jediné hlavní čtení, které
-     každá obrazovka má.
-
-     Seznam a jeho detail vedle sebe nejdou. Detail je vlastní pohled
-     (.view), přepíná ho jdi() v app.js a jsou to dvě karty, ne dvě
-     poloviny jedné. Vedle sebe proto stojí seznam a to, co k němu na
-     téže obrazovce patří: u Jobs archiv, u Inboxu otevřený zápis.
-     Panel, Cash a Runway mají vlastní dvě dráhy už dřív, ty si drží
-     jejich obrazovky značkami .deska-hlava a .deska-bok.
-
-     Dráhy jsou minmax(0, X), takže si na užším okně rozdělí, co je,
-     a nikde nepřetečou. Zbytek za pravou dráhou je smalt, ne chyba:
-     rozvržení má strop, protože ho má i čitelná řádka. */
-  .app .s-zakazky .stage,
-  .app .s-hromadka .stage {
+  /* Kartotéka je krabice s kartami, ne seznam řádků, a karty se na
+     širokou plochu skládají vedle sebe. Tři sloupce po 270 s mezerou 24
+     dávají přesně 858, tedy tutéž desku jako tabulka. Auto-fill
+     s minimem 280, který tu stál dřív, si počet sloupců nebral z desky,
+     ale ze stropu --sirka-list 760, tedy z tokenu pro řádek s hodnotou
+     vpravo: změřeno na 1920 dva sloupce po 376 bodech, stejně jako na
+     1194. Šířka karty tak visela na čísle, které s kartotékou nemělo
+     nic společného. Teď měří karta 270 na všech šířkách od 1194 výš
+     a 216 na 1024, kde se celá deska nevejde. Prázdná kartotéka mřížku
+     nedostane: jedna věta ve sloupci o 270 bodech je zbytečně
+     nalámaná. */
+  body.app .view > .screen > .stage > [data-p="seznam"]:has(> .karta) {
     display: grid;
-    grid-template-columns: minmax(0, var(--sirka-list)) minmax(0, var(--pruh));
-    justify-content: start;
-    column-gap: var(--s5);
-    align-content: start;
-    align-items: start;
-  }
-  .app .s-zakazky .stage > *,
-  .app .s-hromadka .stage > * { grid-column: 1; }
-  .app .s-zakazky .stage > .rule.bleed,
-  .app .s-hromadka .stage > .rule.bleed,
-  .app .s-zakazky .stage::after,
-  .app .s-hromadka .stage::after { grid-column: 1 / -1; }
-
-  /* Jobs: seznam vlevo, zásuvka s doplacenými vpravo. Zásuvka je archiv,
-     tedy čtení k seznamu, ne jeho pokračování, a pod seznamem o dvaceti
-     zakázkách by se ocitla mimo obrazovku. */
-  .app .s-zakazky .stage > .drawer { grid-column: 2; max-width: var(--pruh); }
-
-  /* Inbox: seznam nezařazených vlevo, otevřený zápis vpravo. Zápis, na
-     který se člověk zrovna dívá, tak zůstane vidět i při zařazování
-     zbytku hromádky. Když otevřený není, dráha se nekreslí, protože
-     skrytý blok v mřížce místo nebere. */
-  .app .s-hromadka .stage > [data-p="otevreny"] {
-    grid-column: 2;
-    max-width: var(--pruh);
-  }
-
-  /* Clients: kartotéka je krabice s kartami, ne seznam řádků, a karty
-     se na širokou plochu skládají vedle sebe. Rozestup drží mřížka,
-     takže se svislý odstup mezi kartami zruší, jinak by byl mezi řadami
-     dvakrát. Prázdná kartotéka mřížku nedostane: jedna věta v dráze
-     o 280 bodech je zbytečně nalámaná. */
-  .app .s-klienti .stage > [data-p="seznam"]:has(> .karta) {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: var(--s1);
+    grid-template-columns: repeat(3, minmax(0, var(--bok-obsah)));
+    gap: var(--mezera-drah);
     /* Karta je papír a papír je tak vysoký, jak dlouhý je text na něm.
        Bez tohohle by mřížka srovnala výšku celé řady podle nejvyšší
        karty a pod kratšími by zbyl prázdný otisk. */
     align-items: start;
   }
-  .app .s-klienti .stage > [data-p="seznam"]:has(> .karta) > .karta + .karta {
+  body.app .view > .screen > .stage > [data-p="seznam"]:has(> .karta) > .karta + .karta {
     margin-top: 0;
   }
   /* Cesta k nové kartě stojí pod kartotékou, tedy na její ose, ne na ose
-     čtecího sloupce: kartotéka je širší než próza. */
-  .app .s-klienti .stage > .center { max-width: var(--sirka-list); }
+     ČELA: kartotéka měří 858 a akce vystředěná na 564 by pod ní visela
+     o 147 bodů vlevo. Do kroku 10 to říkalo pravidlo psané na obrazovku
+     (.s-klienti .center), teď se ptá obsahu: pod čím akce stojí, na tom
+     stojí. Ostatní široký obsah takové pravidlo nedostává, protože pod
+     tabulkou Rozdělovníku ani pod mřížkou roku žádná hlavní akce není. */
+  body.app .view > .screen > .stage > [data-p="seznam"]:has(> .karta) ~ .center {
+    max-width: var(--mera-deska);
+  }
+
+  /* Obrazovka bez seznamu. Capture, První spuštění a Přihlášení jsou
+     celoplošné okamžiky, ne seznamy, a skládají se na osu. Sloupec
+     u levého okraje by na nich visel mimo střed, protože ho nemá co
+     vyvážit: navigace na nich není. Posadí se proto doprostřed okna,
+     a to na míru prózy, ne na dráhu: na těchhle třech obrazovkách je
+     souvislá věta to hlavní, co na nich stojí. Připojení k GitHubu
+     lištu MÁ a mezi ně nepatří. Kdo :has() neumí, dostane sloupec
+     vlevo, tedy tam, kde stojí na zbylých obrazovkách. */
+  .app .screen:not(:has(.dock)) > .stage {
+    padding-inline: max(var(--stul-l), calc((100% - var(--mera-text)) / 2));
+  }
+
+  /* ===== CO KAM PATŘÍ, KDYŽ JSOU DRÁHY DVĚ =====
+     Tady a nikde jinde se rozhoduje, který kus obrazovky je BOK. Kdyby
+     to rozhodovaly fragmenty samy, vrátí se místní výjimky, které tenhle
+     krok právě zrušil: dvoudráhová mřížka Jobs a Inboxu, auto-fill
+     kartotéky a ruční strop tabulky.
+
+     Panel, Cash a Runway nesou značku .deska-bok, kterou si nasadily
+     samy a která přežije. Jobs má archiv v zásuvce, Inbox otevřený
+     zápis. Obojí je čtení K hlavnímu seznamu, ne jeho pokračování,
+     a pod seznamem o dvaceti položkách by se ocitlo mimo obrazovku. */
+  @container deska (min-width: 858px) {
+    body.app .view > .screen > .stage > * { grid-column: 1; }
+    /* Hlavička obrazovky stojí NAD oběma drahami, ne v ČELE. Je to
+       stavový řádek a mikropopisek z anatomie obrazovky (docs/03-design.md),
+       tedy "kde jsem", a to platí pro obě dráhy naráz. Vybírá je to, že
+       za nimi teprve přijde hlava s hlavním číslem.
+
+       Není to kosmetika, je to oprava naměřené vady. Panel má hustý tok
+       (row dense z 01-panel.html) a ten by do volného místa vedle
+       mikropopisku zasunul BOK: tři statistiky pak stály nahoře vpravo
+       vedle data, o 113 bodů výš než hlavní číslo, ke kterému patří.
+       Když nad drahami stojí popisek přes obě, dense nemá kam couvnout
+       a bok dosedne vedle čísla, jak to Panel a Cash myslely. */
+    body.app .view > .screen > .stage > :has(~ .deska-hlava) { grid-column: 1 / -1; }
+    body.app .view > .screen > .stage > .deska-bok,
+    body.app .view > .screen > .stage > .drawer[data-p="zasuvka"],
+    body.app .view > .screen > .stage > [data-p="otevreny"] { grid-column: 2; }
+    /* Čára a vzduch nad lištou jdou přes obě dráhy. */
+    body.app .view > .screen > .stage > .rule.bleed,
+    body.app .view > .screen > .stage::before,
+    body.app .view > .screen > .stage::after { grid-column: 1 / -1; }
+    /* Široký obsah taky, jinak by ho ČELO srazilo na 564. */
+    body.app .view > .screen > .stage > .tabulka,
+    body.app .view > .screen > .stage > .graf,
+    body.app .view > .screen > .stage > [data-p="seznam"]:has(> .karta) { grid-column: 1 / -1; }
+  }
+
+  /* Bok si šířku bere z dráhy, ne od sebe. Pravý okraj var(--s5), tedy
+     48 bodů, který si .deska-bok nese z vlastního stylu Panelu
+     (preview/screens/01-panel.html), by z boku o 270 bodech udělal bok
+     o 222 a tři statistiky v něm by se nesrovnaly se stejnou trojicí na
+     Runwayi. Ten místní blok je čtvrtá výjimka, na kterou tenhle krok
+     nedosáhne, protože nebydlí v app.css; zruší ho až obrazovková
+     dávka. */
+  body.app .view > .screen > .stage > .deska-bok { margin-right: 0; }
 
   /* ===== CO LEŽÍ PŘES APPKU =====
      Vysouvací plocha, zámek i úvodní značka jsou přes celé okno, protože
@@ -720,9 +856,9 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
      střed: deska přes 1920 bodů, na které je jedna otázka a dvě
      tlačítka, není deska, je to poušť. */
   .app .plocha .stage {
-    padding-inline: max(var(--pad-x), calc((100% - var(--sloupec)) / 2));
+    padding-inline: max(var(--pad-x), calc((100% - var(--celo)) / 2));
   }
-  .app .plocha .stage > * { max-width: var(--sloupec); }
+  .app .plocha .stage > * { max-width: var(--celo); }
 
   /* Štítek se vyplázne u dolní hrany okna. Na telefonu ho zvedá lišta,
      tady žádná dole není. */
