@@ -6,7 +6,7 @@
      10 bodů. Dřív měla všechna čtyři místa stejné s3 a formulář se četl
      jako jedna nerozlišená hromada. Přeskupení je o 20 bodů levnější,
      takže se za ně nikde neplatí.
-     Klient s Typem a Odhad hodin s Termínem stojí vedle sebe, aby se šest
+     Klient s Typem a Odhad s Termínem stojí vedle sebe, aby se šest
      hodnot vešlo na plochu bez stlačování rozestupů. Dvojice se rovnají
      podle horní hrany: pod Klientem visí ještě popisek kartotéky, takže
      na střed by popisek Typu klesl o řádek níž než popisek Klienta
@@ -30,9 +30,6 @@
      Rytý popisek je vodicí linka formuláře a ta musí být vodorovná.
      Výšku řádky to nemění, tu nese vyšší z obou sloupců tak jako tak. */
   .s-nova .hstack.between { align-items: flex-start; }
-  /* Druh ceny stojí vedle částky a nesmí ji utlačit. */
-  .s-nova .volba-ceny { width: 88px; flex: none; text-align: right; }
-
   /* Odpověď kartotéky pod polem Klient. Není to popisek pole, je to věta:
      modul sem píše Známý klient, Nový klient založí se, nebo Vybrat ze
      známých a počet. Rytým mikropopiskem to být nesmí ze dvou důvodů.
@@ -113,18 +110,22 @@
         <input class="psaci" data-pole="nazev" placeholder="Krátký název" value="Zakázka 001" aria-label="Název">
       </div>
 
+      <!-- Cena je jedno pole a jedna částka. Vedle něj stávala páčka
+           druhu ceny, pevná proti hodinové; typ ceny zanikl se škrtem
+           hodin a pole zůstalo samo, tedy přímo v pair, ne v obalu
+           hstack, který by po něm nechal prázdné místo napravo. -->
       <div class="pair mt4">
         <span class="lbl">Cena</span>
-        <div class="hstack">
-          <input class="psaci tab" data-pole="cena" inputmode="numeric" placeholder="0" value="60 000" aria-label="Cena">
-          <div class="txt psaci volba-ceny" data-akce="cenaTyp" data-p="cenaTyp">pevná</div>
-        </div>
+        <input class="psaci tab" data-pole="cena" inputmode="numeric" placeholder="0" value="60 000" aria-label="Cena">
       </div>
 
       <div class="hstack between mt2 roste2">
+        <!-- Odhad je holé číslo. Býval to odhad hodin, jenže hodiny se
+             nezapisují ani neúčtují, takže se pole nemá s čím poměřovat;
+             čím se hodina nahradí, rozhodne datová vrstva. -->
         <div class="pair">
-          <span class="lbl">Odhad hodin</span>
-          <input class="psaci tab" data-pole="odhad" inputmode="numeric" placeholder="0" value="60" aria-label="Odhad hodin">
+          <span class="lbl">Odhad</span>
+          <input class="psaci tab" data-pole="odhad" inputmode="numeric" placeholder="0" value="60" aria-label="Odhad rozsahu práce">
         </div>
         <div class="pair right">
           <span class="lbl">Termín</span>

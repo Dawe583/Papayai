@@ -56,8 +56,10 @@ Nové pole `kdo` u těchto druhů:
 | `zakazky` | kdo tu zakázku vede |
 | `sliby` | kdo to slíbil a komu to spadne |
 | `zapisy` | kdo ten zápis pořídil |
-| `zaznamy` | čí jsou to odpracované hodiny |
 | `nabidky` | kdo nabídku poslal |
+
+V seznamu stávaly i `zaznamy`, tedy odpracované hodiny. Pole zaniklo
+se škrtem hodin: obojí, evidence i majitel u ní, odešlo migrací 10.
 
 Majitele **nedostanou**: `klienti` (klient patří firmě, ne člověku),
 `platby` (platba patří zakázce, majitel se čte z ní), `rozhodnuti`,
@@ -110,8 +112,11 @@ tedy za všechna data, která v něm leží. Runway počítá peníze, a peníze
 jsou společné, ne Maxovy nebo Oliverovy. Kdyby se runway počítala jen za
 mě, ukazovala by číslo, které neodpovídá ničemu skutečnému.
 
-Hodiny jsou výjimka: **Za týden** na Panelu a Timesheet ukazují hodiny
-toho, kdo je přihlášený, protože týdenní strop je osobní.
+Výjimkou bývaly hodiny: **Za týden** na Panelu a Timesheet ukazovaly
+hodiny toho, kdo je přihlášený, protože týdenní strop byl osobní. Se
+škrtem hodin výjimka zanikla a všechna čísla appky platí za celý
+přístroj. Osobní zůstává jedině filtr nad seznamy a report jednoho
+člověka, tedy pohled, ne výpočet.
 
 ## Co to nesmí rozbít
 

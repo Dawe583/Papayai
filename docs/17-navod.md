@@ -20,7 +20,7 @@ odložit o měsíc a nic se nestane.
 | 1 | Zůstatek na účtu a osobní odběr | Settings v appce | 5 minut | ano, jinak Runway mlčí |
 | 2 | Daňový režim a částka daně | Settings | 5 minut | ano |
 | 3 | Provozní náklady | soubor a import v Data | půl hodiny | ano, jinak je odtok podstřelený |
-| 4 | Hodinová sazba a ceník | Settings | 10 minut | ano |
+| 4 | Ceník po typech práce | Settings | 10 minut | ano, jinak Audit mlčí o slevách |
 | 5 | Jména na GitHubu u tří lidí | Settings, zásuvka Lidé | 5 minut | ne, ale bez nich je půlka Reportu mrtvá |
 | 6 | Nasazení na Vercel | vercel.com | půl hodiny poprvé, pak nic | ano, jinak to není na telefonu |
 | 7 | `HLIDAC_TOKEN` a `ANTHROPIC_API_KEY` | tajemství repozitáře | půl hodiny i s registrací | ano, jinak Lovec nikdy neběží |
@@ -64,7 +64,7 @@ appky slepá.
 
 **Když to chybí.** Runway neukáže žádné číslo. Místo něj je na obrazovce
 výzva a tlačítko do Settings. Nic se nerozbije a nikde nesvítí chyba, jen
-se ta obrazovka odmítne dohadovat. Zbytek appky (Jobs, Cash, Timesheet,
+se ta obrazovka odmítne dohadovat. Zbytek appky (Jobs, Cash, Inbox,
 Clients) funguje dál normálně.
 
 **Kdy to zopakovat.** Jednou za měsíc, nebo když se něco velkého zaplatí.
@@ -135,37 +135,46 @@ odběru a zapiš jedno číslo do pole Osobní odběr. Runway z toho vyjde sprá
 rozpad odtoku bude nepřesný. Je to horší řešení, ale pořád nekonečněkrát
 lepší než nula.
 
-## 5. Hodinová sazba a ceník
+## 5. Ceník po typech práce, a co je se sazbou
 
-**Co to je.** Dvě různé věci pod podobným jménem.
-
-*Hodinová sazba* je cena tvé hodiny. Počítá se z ní nevyfakturovaná práce,
-podklad k faktuře, nálezy Revize i odhady. Appka má předvyplněno 1 200 Kč
-a to je odhad, ne tvoje cena.
+**Co to je.** Dvě věci pod podobným jménem, a od škrtu hodin z nich počítá
+jen jedna.
 
 *Ceník po typech práce* jsou ceny "od" pro Web, Automatizaci, Agenta, Audit,
 Školení a Reklamy. Ty jsou schválně prázdné, na nulách: cena, kterou by si
 appka vymyslela, by ti prošla do odhadu zakázky a odtud do nabídky klientovi.
 
-**Kde to vezmeš.** Sazba z hlavy. Ceny "od" z dsak.tech, ať appka počítá
-s tím samým, co je na webu.
+*Hodinová sazba* je cena tvé hodiny a **appka z ní od 19. srpna nepočítá
+nic.** Se škrtem hodin odešli všichni její čtenáři: nevyfakturovaná práce,
+podklad k faktuře i nálezy Auditu stojí dnes na sjednané ceně zakázky.
+Pole v Settings zůstalo, uloží se a vypíše zpátky, ale žádné číslo v appce
+z něj nevzniká. Jedinkrát ho ještě přečetla migrace 9, když bývalé
+hodinovce dopočítávala cenu z odpracovaných minut, a to je za námi.
+
+**Kde to vezmeš.** Ceny "od" z dsak.tech, ať appka počítá s tím samým, co
+je na webu.
 
 **Kam to vložit.** Settings, zásuvka **Sazby** (táhne se za drážku pod
-popiskem). Nahoře "Hodinová sazba, Kč", pod tím "Limit DPH" a "Týdenní
-strop", a níž šest polí ceníku.
+popiskem). Nahoře "Hodinová sazba, Kč", pod tím "Limit DPH" a níž šest polí
+ceníku.
 
-**Povinné.** Sazba ano, ceník skoro.
+**Povinné.** Ceník skoro. Sazba ne, na ničem už nestojí, s jedinou
+výjimkou: obrazovka Prvního spuštění bez ní dál nepustí, i když z ní pak
+nic nepočítá. Je to zbytek po hodinách a čeká na rozhodnutí, co s polem
+dál, viz `16-backlog.md`, oddíl o tom, co čeká na Davida.
 
-**Když to chybí.** Sazba na 1 200 Kč znamená, že každá částka v appce, která
-vzniká z hodin, je špatně, a to bez varování, protože pole vypadá vyplněně.
-Prázdný ceník znamená, že se nikdy neozve nález Revize "Sleva proti vlastnímu
-ceníku": appka nemá s čím porovnat, takže mlčí i u zakázky za polovinu.
+**Když to chybí.** Prázdný ceník znamená, že se nikdy neozve nález Auditu
+"Sleva proti vlastnímu ceníku": appka nemá s čím porovnat, takže mlčí
+i u zakázky za polovinu. Prázdná sazba neudělá nic, protože z ní nic
+nevzniká; pole ji přesto nepustí pod jedničku, aby se stará data nedala
+rozbít nulou.
 
-**Ještě dvě drobnosti v téže zásuvce.** Limit DPH je předvyplněný na
+**Ještě jedna drobnost v téže zásuvce.** Limit DPH je předvyplněný na
 2 000 000 Kč a appka počítá i s hranicí 2 536 500 Kč pro okamžité
-plátcovství (ta jediná pole nemá a mění se cestou z bodu 4). Týdenní strop
-je předvyplněný na 40 h a čte ho varování kapacity ve Scenarios; na nule
-appka přetažený týden nehlídá.
+plátcovství (ta jediná pole nemá a mění se cestou z bodu 4). Vedle něj
+stávalo pole Týdenní strop; odešlo se škrtem hodin i s varováním kapacity
+ve Scenarios, takže scénář dnes odpovídá jen penězi, ne tím, jestli se
+práce do týdne vejde.
 
 **Limit DPH si jednou za rok zkontroluj proti zákonu.** Změna hranice
 v kódu se projeví jen v čerstvé instalaci: tvoje data si nesou hodnotu
@@ -192,7 +201,7 @@ GitHubu nefiguruje".
 
 **Když to chybí.** Board u společné části ukáže holé přihlašovací jméno
 místo jména člověka, a Report vůbec nenakreslí oddíl s commity, protože
-nemá s čím sesadit hodiny. Nic nespadne, ta část obrazovky prostě není.
+nemá komu je přiřadit. Nic nespadne, ta část obrazovky prostě není.
 
 **Pozor na jednu věc.** Přejmenovat Maxe, Davida a Olivera na jiná jména
 v appce zatím nejde, jde jen přepnout, kdo u přístroje sedí, a doplnit
@@ -473,8 +482,8 @@ node tym/nasucho.js
 | Osobní odběr | runway vyjde delší, než je, a tváří se správně | ne |
 | Provozní náklady | totéž, provoz se počítá jako nula | ne |
 | Rezerva na daně (v režimu záloh) | daň z odtoku zmizí úplně | ne |
-| Hodinová sazba | počítá se s 1 200 Kč, tedy s cizím číslem | ne |
-| Ceník po typech | Revize nikdy neohlásí slevu proti ceníku | ne |
+| Hodinová sazba | nic, appka z ní od škrtu hodin nepočítá | ne |
+| Ceník po typech | Audit nikdy neohlásí slevu proti ceníku | ne |
 | Jména na GitHubu | Report bez commitů, Board ukáže holé přihlašovací jméno | ne |
 | Nasazení na Vercel | Radar i Report zůstanou prázdné napořád | ne |
 | `HLIDAC_TOKEN` | běh Lovce červený hned v prvním kroku | ano |

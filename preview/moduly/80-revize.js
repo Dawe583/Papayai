@@ -52,10 +52,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function A() { return window.Etalon.app || null; }
   function rekni(text) { var a = A(); if (a) a.rekni(text); }
 
-  // Nejvýš pět nálezů. Šestý neznamená, že je potřeba delší seznam,
+  // Nejvýš tři nálezy. Čtvrtý neznamená, že je potřeba delší seznam,
   // ale že jsou špatně prahy. Data drží stejný strop, tady je proto,
   // že je to pravidlo obrazovky, ne výpočtu.
-  var STROP = 5;
+  //
+  // Bývalo jich pět. Pět bylo počítáno na čtrnáct pravidel, tedy zhruba
+  // třetinu z nich; po škrtu hodin jich zbylo osm a stejná třetina
+  // vychází na tři.
+  var STROP = 3;
 
   // ============================================================
   // NÁŘADÍ
@@ -272,39 +276,30 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   //
   // Prahy jsou psané poměrem k sazbě, ne v korunách. Kdo si zvedne
   // hodinovku, posune si tím i hranici, a věta má zůstat pravdivá.
+  //
+  // Vět je osm, stejně jako pravidel. R1, R2, R3, R8, R9 a R10 odešly
+  // se škrtem hodin celé a jejich věty s nimi, ve stejném kroku jako
+  // pravidlo, ne dřív: věta, ke které není pravidlo, je mrtvý text,
+  // ale pravidlo bez věty je nález, u kterého se nedá zjistit, proč
+  // se rozsvítil. R5 má nově práh od předání, ne od nejstarší hodiny,
+  // a R11 tvrdí, že je v sázce celá cena, což teď doopravdy platí.
   // ============================================================
 
   var PRAVIDLA = {
-    R1: { co: 'Zakázka za pevnou cenu, na které je odpracováno tolik hodin, ' +
-              'že cena za hodinu spadla pod sazbu.',
-          prah: 'Nejmíň osm hodin a cena za hodinu pod 0,8 sazby.' },
-    R2: { co: 'Typ práce, u kterého vychází cena za hodinu soustavně níž ' +
-              'než hodinová sazba.',
-          prah: 'Nejmíň tři doplacené zakázky a medián pod 0,85 sazby.' },
-    R3: { co: 'Odhad hodin, který se soustavně podstřeluje. U pevné ceny ' +
-              'se rozdíl neprodá.',
-          prah: 'Nejmíň pět zakázek a medián skutečnosti proti odhadu od 1,15.' },
     R4: { co: 'Klient, který platí po splatnosti pokaždé, ne jednou omylem.',
           prah: 'Nejmíň tři zaplacené faktury a medián zpoždění od sedmi dní.' },
     R5: { co: 'Hotová práce, na kterou ještě nešel podklad k faktuře. ' +
               'Peníze čekají na jeden úkon.',
-          prah: 'Od 5 000 Kč a nejstarší hodina stará aspoň 14 dní.' },
+          prah: 'Pevná cena od 5 000 Kč, předaná aspoň před 14 dny.' },
     R6: { co: 'Odeslaná nabídka, na kterou nikdo neodpověděl. Ve výhledu ' +
               'se přitom pořád počítá.',
           prah: 'Bez odpovědi aspoň 21 dní.' },
     R7: { co: 'Fáze, ve které zakázky nejdéle leží, než se pohnou dál.',
           prah: 'Nejmíň pět ukončených pobytů v té fázi.' },
-    R8: { co: 'Zakázka v péči, ke které není paušál. Hodiny po předání ' +
-              'se odpracují a nikdo je nezaplatí.',
-          prah: 'Doplacená zakázka ve fázi péče a hodiny zapsané po předání.' },
-    R9: { co: 'Pracovní dny bez jediného zápisu času. Co není zapsané, ' +
-              'se nevyfakturuje.',
-          prah: 'Nejmíň tři takové dny za poslední čtyři týdny.' },
-    R10: { co: 'Hodiny, které jsou ručně označené jako neplacené.',
-           prah: 'Nejmíň čtyři hodiny za posledních dvanáct měsíců.' },
-    R11: { co: 'Zakázka za pevnou cenu, která běží bez zaplacené zálohy. ' +
-               'Riziko je celá cena.',
-           prah: 'Cena od 30 000 Kč, fáze stavby nebo předání a záloha nula.' },
+    R11: { co: 'Zakázka, která běží bez zaplacené zálohy. ' +
+               'Riziko je celá sjednaná cena.',
+           prah: 'Cena od 30 000 Kč, fáze stavby nebo předání, záloha nula ' +
+                 'a aspoň 14 dní běhu.' },
     R12: { co: 'Klient, který má za sebou doplacenou práci a od té doby je ticho.',
            prah: 'Poslední stopa starší než 120 dní.' },
     R13: { co: 'Zakázka prodaná pod vlastní cenou od, tedy pod ceníkem z nastavení.',
@@ -508,7 +503,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var posun = cislo(s.posun);
       var riziko = cislo(s.riziko);
       var prilezitost = cislo(s.prilezitost);
-      // Tři čísla pod čarou se hýbou každé zvlášť. Zapsaná hodina zvedne
+      // Tři čísla pod čarou se hýbou každé zvlášť. Předaná zakázka zvedne
       // posun a riziku neudělá nic, takže se hnout smí jen to jedno.
       pisCislo(el, 'posun', posun);
       pisCislo(el, 'riziko', riziko);
@@ -584,6 +579,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // vypadá jako porucha, a přitom je to dobrá zpráva: peníze, na které
     // nálezy sáhly, leží pod čarou. Který druh to je, se pozná na Revizi,
     // sečíst je do jednoho čísla by byla ta lež směrem nahoru.
+    //
+    // Po škrtu hodin je to častý stav, ne výjimka: ztrátu počítá jediné
+    // zbylé pravidlo, R13. Řádek pak nese samotný počet nálezů a je to
+    // tak správně, protože právě tolik jich Audit našel.
     var z = souhrn().ztrata;
     var text = kusy(N.length, 'nález', 'nálezy', 'nálezů') +
       (z ? ', ' + kc(z) + ' ročně' : '');

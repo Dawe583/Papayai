@@ -6,8 +6,9 @@
      Zakázky bez ceny, tedy péče a poptávka, do součtu nic nepřidají, proto
      je součet jen ze dvou řádků, i když jsou na stole tři.
      Péče je potlačená, protože se na ní nic nedělá, jen se hlídá.
-     Zakázka přes odhad hodin se prohne jako přetížená police. Stav nese
-     tvar i text v podřádku, ne barva: barva tu žádná není.
+     Přetížená police, tedy prohnutý řádek u zakázky přes odhad, je pryč.
+     Stála výhradně na zapsaných hodinách proti odhadu a s evidencí hodin
+     nemá z čeho vzniknout.
      Doplacené zakázky nemizí, jdou do zásuvky. Počítá se z nich obrat
      i limit DPH, takže se nesmí zahodit, ale na ponku už nemají co dělat.
      Nad seznamem je slot na filtr Já a Všichni, ale prázdný. Stála v něm
@@ -84,22 +85,6 @@
   }
   .s-zakazky .filtr .kdo.on { color: var(--ink); }
 
-  /* Přetížená police. Zakázka, která přelezla odhad hodin, se prohne:
-     linka pod ní se uprostřed propadne. Následující řádek proto svou
-     rovnou linku vypustí, jinak by police měla dvě dna. */
-  .s-zakazky .item.prohnuta { position: relative; }
-  .s-zakazky .item.prohnuta::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -4px;
-    height: 8px;
-    border-bottom: 1px solid var(--rule-d);
-    border-radius: 0 0 46% 46% / 0 0 100% 100%;
-  }
-  .s-zakazky .item.prohnuta + .item { border-top-color: transparent; box-shadow: none; }
-
   /* Zásuvka. Táhne se za úchyt, tedy za vyfrézovanou drážku pod popiskem.
      Čelo zásuvky je jen rytá linka, protože zavřená zásuvka z ponku
      nevystupuje. Vysunutí je pohyb zásuvky, ne rozbalení seznamu. */
@@ -164,10 +149,10 @@
           <span class="side txt tab">60 000</span>
         </div>
 
-        <div class="item prohnuta" data-go="zakazka" data-id="z002">
+        <div class="item" data-go="zakazka" data-id="z002">
           <div>
             <div class="txt">002 Klient B</div>
-            <div class="sub">Zakázka 002, nabídka, 46 z 44 hodin</div>
+            <div class="sub">Zakázka 002, nabídka</div>
           </div>
           <span class="side txt tab">40 000</span>
         </div>

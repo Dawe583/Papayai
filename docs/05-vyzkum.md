@@ -252,7 +252,7 @@ neobhajovala trhem.
 | --- | --- | --- |
 | Panel s odpovědí "jak na tom jsem" | silná | Největší uváděná bolest jsou výkyvy příjmů, 63,20 % |
 | Kasa: nefakturováno, slíbeno, kdy dorazí | silná | Tamtéž. Předvídatelnost peněz, ne účetnictví |
-| Stopky navázané na zakázku a sazbu | silná | 0 z 5 českých fakturačních nástrojů čas neměří |
+| Stopky navázané na zakázku a sazbu | silná, ale **zahozená** | 0 z 5 českých fakturačních nástrojů čas neměří. QuantX ho od 19. srpna neměří taky: hodiny se nezapisují ani neúčtují, viz `08-cim-nahradit-cas.md` |
 | Podklad k faktuře místo faktury | silná | Fakturoid stojí 151 Kč měsíčně a má statisíce faktur měsíčně, konkurovat mu nedává smysl |
 | Sazby a limity v konfiguraci, ne v kódu | silná | Zálohy v roce 2026 skočily nahoru a od 1. 7. 2026 zase dolů |
 | Počítadlo limitu DPH | střední | Žádný zahraniční nástroj to nemá, ale přes 2 miliony se reálně dostane 9,12 % freelancerů. Pro Davida je při sazbě 1 200 Kč za hodinu dosažitelné |

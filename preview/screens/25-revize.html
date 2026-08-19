@@ -17,7 +17,9 @@
 
      V seznamu není jediný vystouplý předmět, řádky dělí vlasové linky.
      Tlačítko akce je až v plachtě detailu, tedy o vrstvu výš. Nálezů je
-     nejvýš pět: šestý znamená, že jsou špatně prahy, ne že chybí řádek.
+     nejvýš tři: čtvrtý znamená, že jsou špatně prahy, ne že chybí řádek.
+     Strop byl pět, dokud bylo pravidel čtrnáct. Po škrtu hodin jich je
+     osm a stejná třetina z nich vychází na tři.
 
      Prázdno je stav. Když nálezy nejsou, zmizí i hlavní číslo, protože nula
      by tvrdila, že se nic neztrácí. To appka neví. Ví jen, že nenašla vzorec.
@@ -33,11 +35,18 @@
      Věta prázdna říká i to, co se hledalo. Bez toho je "uklizeno" tvrzení
      bez důkazu a člověk neví, jestli přístroj měřil, nebo jen mlčí.
 
-     Tři řádky ve fragmentu jsou návrhová pravda a jsou schválně seřazené
-     podle částky, takže nahoře stojí příležitost, která se do hlavního čísla
-     nepočítá. Věta nálezu je krátká schválně: na řádek se vejde zhruba třicet
-     znaků, delší se zalomí a seznam naroste o půl řádku. V appce to přepíše
-     kresli(). -->
+     Tři řádky ve fragmentu jsou návrhová pravda, je jich přesně tolik, kolik
+     je strop, a jsou schválně seřazené podle částky, takže nahoře stojí
+     příležitost, která se do hlavního čísla nepočítá. Jsou to tři pravidla,
+     která škrt hodin přežila: ze čtrnácti jich šest odešlo celých a dvěma
+     dalším se osekala hodinová větev. Věta nálezu je krátká schválně: na
+     řádek se vejde zhruba třicet znaků, delší se zalomí a seznam naroste
+     o půl řádku. V appce to přepíše kresli().
+
+     ZTRÁTU POČÍTÁ JEDINÉ ZBYLÉ PRAVIDLO, R13. Hlavní číslo tady tedy stojí
+     na jednom řádku seznamu a u člověka, který nedává slevy proti vlastnímu
+     ceníku, bude nula. Ta možnost není porucha, obrazovka na ni má vlastní
+     větu, viz kresli() v 80-revize.js. -->
 <style>
   /* Prázdno proti obsazenému stavu. Ruční značku hidden systém nemá. */
   .s-revize [hidden] { display: none !important; }
@@ -124,26 +133,28 @@
 
         <div data-p="seznam">
 
-          <div class="item" data-akce="nalez" data-id="R8-k4">
+          <div class="item" data-akce="nalez" data-id="R12-k4">
             <div>
-              <div class="txt">Péče bez paušálu</div>
-              <div class="sub">Klient A, 8 hodin za rok</div>
+              <div class="txt">Klient se odmlčel</div>
+              <div class="sub">Klient A, ticho 7 měsíců</div>
             </div>
             <span class="side txt tab">60 000<span class="sub">příležitost</span></span>
           </div>
 
-          <div class="item" data-akce="nalez" data-id="R9-zapis">
+          <!-- R13 nemá u id předmět, je to jeden nález přes všechny
+               zakázky pod ceníkem. Tvar id je závazný, viz smlouvu. -->
+          <div class="item" data-akce="nalez" data-id="R13">
             <div>
-              <div class="txt">Díry v zápisu času</div>
-              <div class="sub">15 z 20 dnů bez zápisu</div>
+              <div class="txt">Sleva proti vlastnímu ceníku</div>
+              <div class="sub">2 zakázky pod ceníkem</div>
             </div>
             <span class="side txt tab">40 000<span class="sub">ztráta</span></span>
           </div>
 
-          <div class="item" data-akce="nalez" data-id="R5-z006">
+          <div class="item" data-akce="nalez" data-id="R4-k2">
             <div>
-              <div class="txt">Nevyfakturovaná práce</div>
-              <div class="sub">Klient D, leží 18 dní</div>
+              <div class="txt">Klient platí pozdě</div>
+              <div class="sub">Klient D, medián 18 dní pozdě</div>
             </div>
             <span class="side txt tab">10 000<span class="sub">posun</span></span>
           </div>
@@ -157,9 +168,10 @@
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M15.5 15.5l5 5"/><path d="M7.5 10.5l2 2 4-4"/></svg>
         <b>Uklizeno</b>
         Audit projel dvanáct měsíců zpátky a nenašel vzorec, kterým by utíkaly
-        peníze. Hledá je od hodin nad pevnou cenou po nabídku, na kterou nikdo
-        neodpověděl. Prahy jsou schválně vysoko: nález, který svítí pořád,
-        není nález.
+        peníze. Prošel osm pravidel: slevu proti vlastnímu ceníku, nezaplacené
+        zálohy, nevystavené podklady, nabídky bez odpovědi, klienty, kteří platí
+        pozdě nebo se odmlčeli, fázi, ve které se stojí, a limit DPH. Prahy jsou
+        schválně vysoko: nález, který svítí pořád, není nález.
       </div>
 
     </div>

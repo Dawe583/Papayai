@@ -2,13 +2,14 @@
    Etalon, úkony. Obrazovka Actions, oddíl 4 v docs/15.
 
    Medailon má dvě tváře: ťuknutí otevře nabídku MÍST, tažení nahoru
-   tuhle desku, tedy to, co se dá UDĚLAT. Šest úkonů, ne šestnáct.
+   tuhle desku, tedy to, co se dá UDĚLAT. Pět úkonů, ne šestnáct.
    Seznam, který se musí louskat, není zkratka.
 
-   ŠESTICE A PROČ PRÁVĚ TAHLE. Návrh v docs/15 jmenuje zapsat hodiny,
+   PĚTICE A PROČ PRÁVĚ TAHLE. Návrh v docs/15 jmenuje zapsat hodiny,
    nový zápis, novou zakázku, podklad k faktuře, report za týden a
-   přiřadit práci. Prvních pět zůstalo, šesté je místo přiřazení
-   zařazení Inboxu, a to ze tří důvodů:
+   přiřadit práci. Zapsat hodiny odešlo s evidencí hodin, protože nikdo
+   z týmu hodiny zapisovat nebude. Přiřazení nahradilo zařazení Inboxu,
+   a to ze tří důvodů:
 
      1. Přiřazení potřebuje dvě rozhodnutí, co a komu. Z toho jedno
         ťuknutí neudělá nikdo, byl by to výběr a po něm druhý výběr.
@@ -20,9 +21,9 @@
 
    JEDNO ŤUKNUTÍ SE MYSLÍ VÁŽNĚ. Úkon nesmí být cesta na obrazovku, kde
    se teprve něco vyplňuje. Tři úkony se udělají celé (Inbox se zařadí
-   na místě, podklad i report se otevřou hotové) a tři se bez psaní
-   neobejdou, takže otevřou rovnou pole s kurzorem v něm: hodiny a zápis
-   na vysouvací desce, nová zakázka v prvním poli svého formuláře.
+   na místě, podklad i report se otevřou hotové) a dva se bez psaní
+   neobejdou, takže otevřou rovnou pole s kurzorem v něm: zápis na
+   vysouvací desce, nová zakázka v prvním poli svého formuláře.
 
    ÚKON, KTERÝ NEJDE UDĚLAT, SE NENABÍZÍ JAKO AKTIVNÍ. Stav se počítá při
    každém kreslení, a znovu při ťuknutí: mezi vykreslením a prstem se
@@ -36,10 +37,9 @@
    odjel nahoru jako karta a z nové zakázky by se chodilo zpátky do
    něj, tedy jinam, než odkud se tažení začalo.
 
-   PRÁZDNÝ PŘÍSTROJ. Tři úkony ze šesti jdou udělat i v appce, ve které
-   ještě nic není: hodiny spadnou na režii, zápis nepotřebuje nic a
-   zakázka se právě zakládá. Nic tady nesmí předpokládat, že v přístroji
-   jsou zakázky, lidé nebo záznamy.
+   PRÁZDNÝ PŘÍSTROJ. Dva úkony z pěti jdou udělat i v appce, ve které
+   ještě nic není: zápis nepotřebuje nic a zakázka se právě zakládá.
+   Nic tady nesmí předpokládat, že v přístroji jsou zakázky nebo lidé.
 
    Počítá se v data.js, tenhle soubor jen kreslí a pouští úkony. Kde už
    úkon v appce jinde je, používá se tatáž funkce a tatáž věta, aby to
@@ -93,14 +93,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return x;
   }
 
-  /** Do značek nesmí nic syrového. Jméno klienta se píše rukou a může se
-      jmenovat po značce, kterou by prohlížeč vzal vážně. */
-  function esc(s) {
-    return String(s === null || s === undefined ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
   function kusy(n, jeden, dva, pet) {
     if (n === 1) return n + ' ' + jeden;
     if (n >= 2 && n <= 4) return n + ' ' + dva;
@@ -108,8 +100,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Zamítnutí. Prvek zavrtí hlavou, ozve se chyba a řekne se proč.
-      Stejné gesto jako v Timesheetu: tiché nic by znamenalo, že appka
-      neví, co se stalo. */
+      Tiché nic by znamenalo, že appka neví, co se stalo. */
   function odmitni(x, veta) {
     P.zamitni(x);
     Z.cvak('chyba');
@@ -126,49 +117,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
 
   function vzdy() { return { lze: true }; }
-
-  /** Zapisovat se dá na cokoli, co ještě není doplacené. Stejné pravidlo
-      jako v Timesheetu: péče je odvedená práce, i když se na ní nestaví. */
-  function lzeZapsat(z) { return !!z && z.faze !== 6; }
-
-  /** Kam hodiny spadnou. Poslední zakázka, na kterou něco přibylo, jinak
-      první rozdělaná, a v prázdném přístroji režie. Rozhoduje den, ne
-      pořadí v poli, protože záznamy se dopisují i zpětně.
-
-      Ruční cíl, který se dá přehodit na Panelu a v Timesheetu, sem
-      nevidí: drží si ho ten modul u sebe. Proto řádek nese jméno cíle
-      napsané, ať je vidět, kam to půjde, ještě než se ťukne.
-
-      Jméno se vrací i s předložkou, tedy na číslo zakázky a klienta,
-      nebo na režii. Vsadí se do řádku, do popisku desky i do hlášky,
-      a ve všech třech to musí být čeština, ne slepenec z prvního pádu. */
-  function kamHodiny() {
-    var nej = null;
-    var nejDen = '';
-    D.db.zaznamy.forEach(function (c) {
-      if (!c || !c.zakazka || c.den < nejDen) return;
-      var z = D.zakazka(c.zakazka);
-      if (!lzeZapsat(z)) return;
-      nej = z;
-      nejDen = c.den;
-    });
-    if (!nej) nej = D.zive()[0] || D.vPeci()[0] || null;
-    if (nej) {
-      return {
-        zakazka: nej.id,
-        kategorie: 'zakázka',
-        kam: 'na ' + (nej.cislo ? nej.cislo + ' ' : '') + (D.jmenoKlienta(nej.klient) || nej.nazev)
-      };
-    }
-    // Prázdný přístroj. Hodiny se zapsat dají pořád, jen nemají na co,
-    // takže jdou do režie a nefakturují se. Je to tentýž ústup, jaký
-    // dělá rychlý zápis na Panelu.
-    return { zakazka: null, kategorie: 'režie', kam: 'na režii' };
-  }
-
-  function stavHodin() {
-    return { lze: true, pod: 'Dnes ' + kamHodiny().kam };
-  }
 
   /** Co je v Inboxu vidět. Bere se to přes filtr Inboxu, ne přes celou
       hromádku: zařadit jedním ťuknutím i cizí zápisy, které nejsou na
@@ -201,9 +149,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function stavFaktury() {
     var k = naFakturu();
-    // Rozpracovaná práce podklad neudělá. Fakturuje se hotová práce
-    // u hodinovky a předaná u pevné ceny, takže tady nesmí stát nabídka,
-    // ze které by vypadla nula.
+    // Rozpracovaná práce podklad neudělá. Typ ceny zanikl, takže se
+    // fakturuje jedině předaná zakázka se sjednanou cenou a tady nesmí
+    // stát nabídka, ze které by vypadla nula.
     if (!k) return { lze: false, pod: 'Není hotová práce k vystavení' };
     var jmeno = D.jmenoKlienta(k.z.klient) || k.z.nazev || 'Bez názvu';
     return {
@@ -238,8 +186,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var ob = tydenReportu();
     var r = D.report(ob.od, ob.do, kdoDoReportu());
     // Commity ruší prázdno stejně jako na obrazovce Report: když
-    // v přístroji není ani hodina a na GitHubu přitom něco je, tak se
-    // něco stalo a report to má co říct. Bez souboru zvenku je to
+    // v přístroji za období nic není a na GitHubu přitom něco je, tak
+    // se něco stalo a report to má co říct. Bez souboru zvenku je to
     // prázdno prostě prázdno.
     var venku = tym().lide.some(function (x) { return x && x.commitu; });
     if (r.prazdny && !venku) {
@@ -251,59 +199,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // SAMOTNÉ ÚKONY
   // ============================================================
-
-  var MAX_HODIN = 24;
-
-  /** Hodiny z pole na minuty. Píšou se desetinnou čárkou, protože tak je
-      má člověk v hlavě, tečka projde taky. Nula znamená prázdno, záporná
-      hodnota překlep: přes čtyřiadvacet není dlouhý den. Stejné meze
-      jako v Timesheetu, ať se stejné pole nechová dvakrát jinak. */
-  function minutyZPole(pole) {
-    var h = parseFloat(String(pole.value).replace(',', '.'));
-    if (!(h > 0)) return 0;
-    if (h > MAX_HODIN) return -1;
-    return Math.round(h * 60);
-  }
-
-  /** Jedno pole a jedno tlačítko. Den se nenabízí schválně: zkratka
-      zapisuje dnešek, protože přesně kvůli tomu se dělá denně. Zpětný
-      zápis a jiná zakázka patří do Timesheetu, kde je na ně místo.
-
-      Kurzor do pole sázet nemusím, vysouvací deska ho posadí do prvního
-      místa, na které se dá stoupnout, a to je tohle pole. */
-  function formularHodin() {
-    var a = A();
-    if (!a) return;
-    var cil = kamHodiny();
-    var telo = a.plachta('Zapsat hodiny',
-      '<div class="pair"><span class="lbl">Kolik hodin ' + esc(cil.kam) + '</span>' +
-      '<input class="psaci tab" data-h inputmode="decimal" placeholder="1,5"' +
-      ' aria-label="Kolik hodin"></div>' +
-      '<div class="center mt4"><button class="pill solid" data-ok>Zapsat</button></div>');
-    if (!telo) return;
-
-    var pole = telo.querySelector('[data-h]');
-
-    function uloz() {
-      var minut = minutyZPole(pole);
-      if (minut === 0) { odmitni(pole, 'Napiš, kolik hodin'); pole.focus(); return; }
-      if (minut < 0) { odmitni(pole, 'Den má jen 24 hodin'); pole.focus(); return; }
-      D.pridejZaznam(cil.zakazka, minut, cil.kategorie, '', D.den(D.dnes()));
-      a.zavriPlochu();
-      Z.cvak('cedule');
-      rekni('Zapsáno ' + D.hodiny(minut) + ' h ' + cil.kam);
-    }
-
-    telo.querySelector('[data-ok]').addEventListener('click', uloz);
-    // Enter v poli. Rám ho na desce neobsluhuje, protože v psacím poli
-    // patří klávesy poli, a bez tohohle by se od klávesnice muselo na
-    // tlačítko tabulátorem. Na telefonu je to klávesa hotovo.
-    pole.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter') return;
-      e.preventDefault();
-      uloz();
-    });
-  }
 
   /** Zápis rukou. Tatáž deska a tatáž věta jako v Inboxu a jako po
       puštění medailonu bez nahrávky: je to jeden úkon appky, ne tři. */
@@ -395,7 +290,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
 
   var UKONY = {
-    hodiny: { stav: stavHodin, udelej: formularHodin },
     zapis: { stav: vzdy, udelej: novyZapis },
     zaradit: { stav: stavInboxu, udelej: zaradInbox },
     faktura: { stav: stavFaktury, udelej: naPodklad },
@@ -446,10 +340,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // do kterých míst modul píše, a v ostré appce je vyprázdní, aby
       // ukázkový obsah z fragmentu ani neproblikl.
       var s;
-
-      s = stavHodin();
-      pis(el, 'kam', s.pod);
-      oznac(el, 'hodiny', s);
 
       oznac(el, 'zapis', vzdy());
 

@@ -4,6 +4,16 @@ Rozpis toho, co appka umí. U každého modulu je metafora (jak vypadá), co je 
 obrazovce a co konkrétně dělá. Značka **MVP** znamená, že to patří do první
 použitelné verze.
 
+**Doplněno po škrtu hodin, 19. srpna.** Tenhle dokument je návrh, ne popis
+dneška, a evidence času se z appky celá odstranila: David zadal, že nikdo
+z týmu nebude do faktury zapisovat hodiny ani je účtovat. Neplatí proto
+nic, co v textu níž stojí o odpracovaných hodinách, o stopkách a o čase
+jako veličině: modul **03 Stopky** nevznikl a už nevznikne (proč, drží
+`08-cim-nahradit-cas.md`), pole `db.zaznamy` je pryč i z uložených dat
+(migrace 10) a hodinový typ ceny zanikl (migrace 9). Jednotlivé věty se
+tu nepřepisují, aby zůstalo vidět, co se navrhovalo a co se z toho
+neudělalo; místa, kde je rozdíl podstatný, mají vlastní odstavec.
+
 ---
 
 ## 01 Panel, domovská obrazovka
@@ -22,8 +32,9 @@ Na obrazovce, shora dolů:
 - **Datum**, rytý popisek. Žádná hlavička, žádný pruh.
 - **Hlavní číslo měsíce**: kolik je za tenhle měsíc hotovo v korunách. Jedno
   velké číslo na obrazovku, nikdy dvě.
-- **Tři statistiky** vedle sebe: odpracované hodiny tento týden, nefakturováno,
-  po splatnosti. Číslo a pod ním rytý popisek.
+- **Tři statistiky** vedle sebe: nefakturováno, po splatnosti a co je
+  na účtu. Číslo a pod ním rytý popisek. První z nich byly v návrhu
+  odpracované hodiny tenhle týden a odešly se škrtem hodin.
 - **Co hoří**: jeden řádek s kontrolkou. Termín do 24 hodin, faktura po
   splatnosti, spadlá služba. Když nic nehoří, kontrolka zhasne a na řádku je
   napsáno "čisto".
@@ -35,8 +46,9 @@ Chování:
 
 - Při prvním otevření dne se panel probudí: čísla naskočí po číslicích, jako
   když se rozbíhá přístroj. Jednou denně, pak už ne.
-- Panel se dá stáhnout dolů, pod ním je týdenní pohled: sedm sloupečků hodin,
-  peníze po dnech, splněné sliby.
+- Panel se dal stáhnout dolů, pod ním byl týdenní pohled: sedm sloupečků
+  hodin, peníze po dnech, splněné sliby. Obrazovka zanikla se škrtem
+  hodin celá.
 - Panel drží pevný tvar. Nic se na něm nepřeskládává, protože se má číst
   poslepu a vždycky stejně.
 
@@ -134,7 +146,7 @@ páčkou v detailu.
 Karta zakázky obsahuje:
 
 - klient, název, jednou větou rozsah
-- pevná cena, zaplacená záloha, zbývá doplatit
+- sjednaná cena, zaplacená záloha, zbývá doplatit
 - termín a kolik dní zbývá
 - odpracované hodiny a jestli se vejdu do odhadu
 - **další krok**, jedna věta, nejdůležitější pole na kartě
@@ -144,9 +156,15 @@ Co modul umí:
 
 - **Zdraví zakázky** jedním pohledem: odhad hodin proti skutečnosti. Když
   přeskočím odhad, karta se vizuálně prohne, jako přetížená police.
-- **Hodinovka proti fixní ceně**: u fixní ceny appka počítá reálnou hodinovou
-  sazbu, kolik mi ta zakázka vlastně vydělává za hodinu. Tvrdý ukazatel, který
-  se jinak nikdy nespočítá.
+  Neplatí od škrtu hodin: skutečnost se neměří, funkce `zdravi()` je
+  smazaná a police se neprohýbá. Pole Odhad u zakázky zůstává jako holé
+  číslo, které si člověk vede sám.
+- **Jedna cena u zakázky.** Typ ceny zanikl se škrtem hodin: hodinová
+  zakázka nemá z čeho vzniknout, když se hodiny nezapisují ani neúčtují.
+  K částce vede jediná cesta, pole Cena, a fakturuje se z ní od fáze
+  předání. Reálná hodinová sazba, tedy kolik zakázka vydělává za hodinu,
+  odešla s hodinami a náhradu nemá; byl to tvrdý ukazatel a je to
+  přiznaná ztráta, ne opomenutí.
 - **Kontrolní seznamy z Mozku**: zakázka si vezme checklist podle typu (web,
   agent, školení, audit) a odškrtává se v ní.
 - **Zápisy k zakázce**: všechno, co jsem do Diktafonu nadiktoval a co appka
@@ -161,7 +179,13 @@ Co modul umí:
 
 ## 03 Stopky, měření času
 
-**MVP**
+**ZRUŠENO.** Modul nikdy nevznikl a se škrtem hodin vzniknout nemůže:
+appka čas neměří ani nezapisuje. Rozbor, proč se z něj místo stopek stal
+ruční Timesheet a proč nakonec odešel i ten, drží
+`08-cim-nahradit-cas.md`. Odstavce níž jsou původní návrh, nechávají se
+kvůli historii.
+
+**MVP, nerealizováno**
 
 Mechanické stopky s velkou ručičkou, knoflíkem nahoře a bočním tlačítkem.
 Přes celý displej, čitelné na metr.
@@ -179,8 +203,9 @@ Co umí:
 - **Kategorie času**: práce na zakázce, obchod (hovory, nabídky), vlastní
   produkty, režie, školení. Bez kategorií nevím, kolik času sežere neplacená
   část, a to je u sólo práce ta nejdůležitější informace.
-- **Sazba**: hodinovka se bere ze zakázky, u fixní ceny se čas počítá, ale
-  nefakturuje. Vždycky vidím obě čísla.
+- **Sazba**: jedno číslo v Nastavení, ne pole u zakázky. Zakázka má cenu,
+  ne hodinovku, takže se čas počítá jen pro sebe a nefakturuje se z něj
+  nikdy.
 - **Denní a týdenní součet** s jednoduchým pravidlem: kolik hodin bylo placených
   a kolik ne.
 - **Export** měsíce jako podklad k faktuře (rozpis po dnech a činnostech).
@@ -208,8 +233,9 @@ Co je uvnitř:
   nejlepší a nejhorší měsíc.
 - **Předpověď**: co je nasmlouvané a ještě nevyfakturované, takže vidím, jak
   vypadají příští dva měsíce, i když nic nového nepřijde.
-- **Podklad k faktuře**: z hodin nebo z fáze zakázky se složí položkový rozpis,
+- **Podklad k faktuře**: z fáze zakázky se složí položkový rozpis,
   vygeneruje QR kód pro platbu a pošle se do nástroje, kde fakturuji.
+  Druhá cesta, tedy rozpis z odpracovaných hodin, odešla se škrtem hodin.
 - **Náklady**: pravidelné platby za nástroje a služby, měsíční součet, aby bylo
   vidět, kolik stojí samotný provoz.
 
@@ -281,8 +307,10 @@ Smaltovaná cedule s cenami zavěšená nad přístrojem, pod ní blok nabídek.
 - **Stavba nabídky na telefonu**: vyberu služby, doplním rozsah, appka spočítá
   cenu a termín, doplní platební podmínky (50 % záloha a 50 % po předání)
   a vygeneruje dokument.
-- **Odhad z minulosti**: u nové zakázky ukáže, kolik hodin reálně zabraly
-  podobné zakázky, takže cena nevzniká z pocitu.
+- **Odhad z minulosti**: u nové zakázky měl ukázat, kolik hodin reálně
+  zabraly podobné zakázky, takže by cena nevznikala z pocitu. Se škrtem
+  hodin nemá z čeho vzniknout a nevznikl; cena je dnes jediné číslo,
+  které člověk zapíše sám.
 - **Stav nabídky**: rozepsaná, odeslaná, otevřená, přijatá, odmítnutá.
   U odmítnuté se ptá na jeden důvod, protože po dvaceti nabídkách je z toho
   cenný přehled.
@@ -336,9 +364,10 @@ Archiv se šanony. Vysouvací šuplíky, na každém gravírovaný štítek.
 
 Linkovaná kniha se šitou vazbou. Píše se sama.
 
-- **Den**: co se stalo. Odpracované hodiny, změny fází, odeslané nabídky,
-  přijaté platby, zápisy. Bez psaní, appka to složí z toho, co se stalo.
-- **Týdenní souhrn** v neděli večer: hodiny, peníze, co se posunulo, co stojí
+- **Den**: co se stalo. Změny fází, odeslané nabídky, přijaté platby,
+  zápisy. Bez psaní, appka to složí z toho, co se stalo. Odpracované
+  hodiny v tom seznamu stály první a odešly se škrtem hodin.
+- **Týdenní souhrn** v neděli večer: peníze, co se posunulo, co stojí
   na místě od minulého týdne. Jedna obrazovka.
 - **Ruční řádek**: k automatickému zápisu se dá dopsat věta, jak to bylo.
 - **Zpětný pohled**: co jsem dělal přesně před rokem. U sólo práce je to

@@ -1,8 +1,12 @@
-<!-- Actions, česky úkony. Šest věcí, které se dělají denně, každá na jedno
+<!-- Actions, česky úkony. Pět věcí, které se dělají denně, každá na jedno
      ťuknutí. Návrh je v docs/15-rozdelovnik-reporty-github.md, oddíl 4,
      obsah sem píše preview/moduly/78-ukony.js.
 
-     ŠEST, NE ŠESTNÁCT. Seznam úkonů, který se musí louskat, není zkratka.
+     BYLO JICH ŠEST. Prvním býval Zapsat hodiny a odešel s evidencí hodin,
+     protože se hodiny nezapisují ani neúčtují. Zbylých pět je beze změny
+     a ve stejném pořadí.
+
+     PĚT, NE ŠESTNÁCT. Seznam úkonů, který se musí louskat, není zkratka.
      Rozcestník pod medailonem vede na šestnáct MÍST, tahle deska nese to
      druhé, tedy co se dá UDĚLAT. Proto tu není nic, co se dělá jednou za
      čtvrt roku, a proto jsou úkony pořád stejné a pořád ve stejném pořadí:
@@ -17,8 +21,8 @@
      ťuknutí bez jediné otázky.
 
      JEDNO ŤUKNUTÍ SE MYSLÍ VÁŽNĚ. Úkon nesmí být cesta na obrazovku, kde
-     se teprve něco vyplňuje. Kde se to bez psaní neobejde, tedy u hodin,
-     u zápisu a u nové zakázky, otevře úkon rovnou pole s kurzorem v něm.
+     se teprve něco vyplňuje. Kde se to bez psaní neobejde, tedy u zápisu
+     a u nové zakázky, otevře úkon rovnou pole s kurzorem v něm.
      Zbytek se udělá celý: Inbox se zařadí na místě, podklad k faktuře i
      report se otevřou hotové.
 
@@ -36,21 +40,21 @@
      odjel nahoru a zůstal viset v historii.
 
      ŘÁDKY JSOU PŘÍMO NA PLOŠE, ne v obálce. Nájezd rozdává pořadí dětem
-     plochy, takže se takhle šest úkonů sesype po sobě jako papíry na
+     plochy, takže se takhle pět úkonů sesype po sobě jako papíry na
      vytažený tácek, a nemusí se na to psát ani řádek CSS navíc.
 
      PRÁZDNÝ STAV JE HLAVNÍ STAV. V čerstvě nainstalovaném přístroji jdou
-     tři úkony ze šesti udělat hned, protože hodiny se dají zapsat na
-     režii, zápis nepotřebuje nic a zakázka se právě zakládá. Zbylé tři
-     stojí ztlumené a říkají, co jim chybí.
+     dva úkony z pěti udělat hned, protože zápis nepotřebuje nic a zakázka
+     se právě zakládá. Zbylé tři stojí ztlumené a říkají, co jim chybí.
 
      Údaje pod názvy jsou návrhová pravda nad ukázkovou databází, tedy co
      na téhle desce stojí ve středu 12. srpna 2026. V appce je přepíše
      modul, ve dvou řádcích, které se nikdy nemění, stojí text natvrdo. -->
 <style>
-  /* Řádek úkonu. Užší než obecná položka seznamu: šest úkonů, popisek
+  /* Řádek úkonu. Užší než obecná položka seznamu: úkony, popisek
      a vzduch nad lištou se musí vejít do plochy galerie, tedy do 507
-     bodů, a to na jeden zátah bez rolování. Změřeno, ne odhadnuto.
+     bodů, a to na jeden zátah bez rolování. Změřeno, ne odhadnuto,
+     a se šesti úkony; po škrtu prvního z nich je místa o řádek víc.
 
      Sahá se jen na výšku, ne na zkratku padding. Řádek, který někam
      vede, má v appce zápornou mezeru po stranách a vyrovnané odsazení,
@@ -79,10 +83,10 @@
      jako u vzdáleného termínu v Deadlines. */
   .s-ukony .item.nelze .txt { color: var(--ink-3); }
 
-  /* Rytá značka před úkonem. Čtyři jsou doslova značky modulů, kam úkon
-     míří (Timesheet, Cash, Report, Jobs), dvě nové sedí na téže mřížce:
-     pero pro zápis a tácek se šipkou dolů pro zařazení Inboxu, zrcadlo
-     tácku Actions z paty. */
+  /* Rytá značka před úkonem. Tři jsou doslova značky modulů, kam úkon
+     míří (Cash, Report, Jobs), dvě sedí na téže mřížce: pero pro zápis
+     a tácek se šipkou dolů pro zařazení Inboxu, zrcadlo tácku Actions
+     z paty. */
   .s-ukony .item { display: flex; align-items: flex-start; justify-content: flex-start; gap: 12px; }
   .s-ukony .item > div { min-width: 0; }
   /* Rytá poznámka na patě desky. Viz značky níž, proč tam a ne pod
@@ -112,16 +116,9 @@
       <span class="lbl mt3">Úkony</span>
       <div class="rule bleed mt2"></div>
 
-      <!-- Nejčastější nahoře. Hodiny a zápis se dělají několikrát denně,
-           Inbox jednou denně, podklad a report jednou za týden, zakázka
+      <!-- Nejčastější nahoře. Zápis se dělá několikrát denně, Inbox
+           jednou denně, podklad a report jednou za týden, zakázka
            jednou za čas. -->
-      <div class="item" data-akce="ukon" data-ukon="hodiny">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5h4"/></svg>
-        <div>
-          <span class="txt">Zapsat hodiny</span>
-          <div class="sub" data-p="kam">Dnes na 001 Klient A</div>
-        </div>
-      </div>
 
       <!-- Hlas má medailon pod prstem, tenhle řádek je ta druhá cesta,
            tedy psaní. Proto v doplňku stojí rukou, ať se nezdá, že jsou
@@ -142,10 +139,9 @@
         </div>
       </div>
 
-      <!-- Nabízí se to, co jde vystavit, ne to, kde je nejvíc peněz.
-           V řádku proto stojí hodinovka, a ne rozdělaná zakázka
-           s vyšší cenou: pevná cena se fakturuje až po
-           předání a podklad, ze kterého by vypadla nula, není podklad. -->
+      <!-- Nabízí se to, co jde vystavit, ne to, kde je nejvíc peněz:
+           fakturuje se až od fáze předání a podklad, ze kterého by
+           vypadla nula, není podklad. -->
       <div class="item" data-akce="ukon" data-ukon="faktura">
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
         <div>
@@ -175,14 +171,15 @@
            místa.
 
            Popisek dosedne k patě desky, ne pod poslední úkon. Šest úkonů
-           končí na iPhonu Air (402 na 874) ve 423 bodech a pod nimi visel
+           končilo na iPhonu Air (402 na 874) ve 423 bodech a pod nimi visel
            popisek s 285 body prázdna za sebou, tedy rytý řádek uprostřed
-           ničeho. Rytá poznámka patří na kraj desky, stejně jako legenda
+           ničeho; s pěti úkony je toho prázdna ještě o řádek víc.
+           Rytá poznámka patří na kraj desky, stejně jako legenda
            na Radaru. Vzduch nad lištou tím nezmizí, drží ho pseudoprvek
            plochy vlastními 24 body (.app .stage::after v app.css, v rámu
            galerie .ram .stage::after), takže se popisek lišty nedotkne.
            Stojí to nula bodů: automatický okraj bere jen volné místo,
-           a když se šest úkonů na desku nevejde, nedělá nic. -->
+           a když se úkony na desku nevejdou, nedělá nic. -->
       <span class="lbl mt3 pata">Tažením medailonu dolů zpátky</span>
 
     </div>

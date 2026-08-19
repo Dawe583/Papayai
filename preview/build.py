@@ -63,14 +63,12 @@ DEFS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true"
 OBRAZOVKY = [
     ("21-uvod", "uvod", "První spuštění"),
     ("01-panel", "panel", "Panel"),
-    ("03-tyden", "tyden", "Týdenní pohled"),
     ("02-nabidka", "nabidka", "Hlavní nabídka"),
     ("04-zakazky", "zakazky", "Jobs"),
     ("05-zakazka", "zakazka", "Detail zakázky"),
     ("06-nova-zakazka", "nova", "Nová zakázka"),
     ("23-vyhled", "vyhled", "Runway"),
     ("28-scenarios", "scenarios", "Scenarios"),
-    ("08-vykaz", "vykaz", "Timesheet"),
     ("09-kasa", "kasa", "Cash, měsíc"),
     ("14-kasa-rok", "kasa-rok", "Cash, rok a předpověď"),
     ("15-faktura", "faktura", "Podklad k faktuře"),
@@ -103,11 +101,11 @@ OBRAZOVKY = [
 SEKCE = [
     ("Denní provoz", "Kam se dívám každý den. Panel odpoví na otázku jak na tom jsem, "
                      "nabídka je pod medailonem.",
-     ["01-panel", "03-tyden", "02-nabidka"]),
-    ("Jobs a čas", "Zakázka se založí, posune fází a Timesheet sečte hodiny. "
-            "Stopky jsou pryč, hodiny se dopisují ručně, viz 08-cim-nahradit-cas.md.",
-     ["04-zakazky", "05-zakazka", "06-nova-zakazka", "08-vykaz"]),
-    ("Peníze", "Etapa dvě. Cash se počítá z plateb a hodin, limit DPH hlídá "
+     ["01-panel", "02-nabidka"]),
+    ("Jobs", "Zakázka se založí, posune fází a doplatí. Evidence hodin je "
+             "pryč celá, zakázka se řídí cenou, fází a termínem.",
+     ["04-zakazky", "05-zakazka", "06-nova-zakazka"]),
+    ("Peníze", "Etapa dvě. Cash se počítá z plateb, limit DPH hlídá "
                "kalendářní rok a podklad k faktuře z toho vypadne.",
      ["09-kasa", "14-kasa-rok", "15-faktura"]),
     ("Runway", "Předvídatelnost příjmů, tedy hlavní bolest podle 05-vyzkum.md. "
@@ -298,6 +296,39 @@ def telo_znacky(frag: str, od: int):
         i = k.end()
 
 
+def psane_pres_promennou(zdroj: str) -> set:
+    """Klíče slotů, do kterých modul píše až přes proměnnou.
+
+    Host se v modulech běžně nedrží v zápisu, ale v proměnné: nejdřív
+    var host = q(el, 'rozpis'), a teprve pak se do hosta skládají řádky.
+    Vzory nad zápisem takový slot neviděly, takže do množiny padal jen
+    tehdy, když se slot stejného jména psal ještě někde jinde přímo.
+    Rozpis faktury tak z množiny vypadl ve chvíli, kdy zanikl Timesheet,
+    a do sestavené appky se poprvé dostal vymyšlený řádek faktury.
+
+    Samotná vazba ale zápis není. Slot se do proměnné bere i kvůli
+    schování nebo kvůli třídě, a takový slot si musí text nechat, jinak
+    appka na jeho místě nemá co ukázat: přesně tím se prázdné stavy
+    rozbily v 5ea563f. Za psaný se proto počítá teprve ten slot, do
+    jehož proměnné se dál doopravdy píše obsah."""
+    VAZBA = re.compile(r"\b(?:var|let|const)\s+([A-Za-z_$][\w$]*)\s*=\s*"
+                       r"[pq]\(\s*[\w.]+\s*,\s*'([^']+)'\s*\)\s*;")
+    klice = set()
+    for m in VAZBA.finditer(zdroj):
+        jmeno, klic = m.group(1), m.group(2)
+        # Hledá se jen do konce funkce, ve které vazba stojí. Stejné jméno
+        # proměnné, typicky host, nese skoro každá kreslicí funkce v modulu.
+        konec = zdroj.find("\n  function ", m.end())
+        telo = zdroj[m.end():konec if konec > 0 else len(zdroj)]
+        n = re.escape(jmeno)
+        zapis = (r"\b%s\s*\.\s*(?:textContent|innerHTML)\s*=(?!=)"
+                 r"|(?:seznam|slozeni|radek)\(\s*%s\b"
+                 r"|\b%s\s*\.\s*(?:appendChild|insertAdjacentHTML|replaceChildren)\(") % (n, n, n)
+        if re.search(zapis, telo):
+            klice.add(klic)
+    return klice
+
+
 def psane_sloty() -> set:
     """Klíče slotů, do kterých moduly píšou obsah.
 
@@ -318,6 +349,7 @@ def psane_sloty() -> set:
                  r"(?:slozeni|seznam)\(\s*[pq]\(\s*(?:[\w.]+\s*,\s*)?'([^']+)'",
                  r"[pq]\(\s*(?:[\w.]+\s*,\s*)?'([^']+)'\s*\)\s*\.\s*(?:textContent|innerHTML)\s*="):
         klice |= set(re.findall(vzor, zdroj, flags=re.S))
+    klice |= psane_pres_promennou(zdroj)
     ctene = set(re.findall(r"[pq]\(\s*(?:[\w.]+\s*,\s*)?'([^']+)'\s*\)\s*\.\s*textContent(?!\s*=)",
                            zdroj, flags=re.S))
     return klice - ctene

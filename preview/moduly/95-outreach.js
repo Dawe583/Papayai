@@ -104,7 +104,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   //
   // Obojí se pouští z doteku, ne z kreslení. kresli() běží při každé
   // změně dat a text návrhu se přitom nemění, takže by pás jinak
-  // přeskakoval pokaždé, když se v appce zapíše hodina.
+  // přeskakoval pokaždé, když se v appce něco zapíše.
   // ============================================================
 
   /** Co se má rozjet, až obrazovka dosedne, ne při každém překreslení.

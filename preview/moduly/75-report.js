@@ -16,18 +16,18 @@
       obrazovky a rozhodování, tohle je jedno ťuknutí. Člověk jsou dvě
       možnosti, já a všichni, výchozí je já, protože otázka zní, co jsem
       udělal, ne co dělá tým.
-   2. Hodiny a commity stojí vedle sebe, protože to je ta zajímavá
-      dvojice. Hodina bez výstupu i commit bez hodiny jsou obojí
-      podezřelé a poznat se to dá jedině tak, že jsou obě čísla naráz
-      vidět. Když se rozejdou, jedna rytá věta to pojmenuje jménem, ale
-      pojmenuje k tomu obě období, a když se ta období nepotkají, mlčí.
-   3. Commity jsou za JINÉ období než hodiny. Práce v Actions sbírá
+   2. Hlavní číslo jsou commity. Vedle nich stávaly hodiny a nad nimi
+      rytá věta o tom, že se ty dvě veličiny rozešly; hodiny se ale
+      nezapisují ani neúčtují, takže z dvojice zbyla jedna veličina
+      a věta neměla co srovnávat. Odešla celá, a s ní i štítek o dvou
+      stupnicích.
+   3. Commity jsou za JINÉ období než report. Práce v Actions sbírá
       posledních zhruba třicet dní, kdežto report je za týden nebo za
       měsíc, a nedá se to sesadit: soubor nese součet za člověka, ne
-      commity po dnech. Proto to u čísla, v nadpisu oddílu i v té ryté
-      větě stojí napsané. Tvrdit, že je to za totéž období, by byla lež
-      o cizí práci, a obvinit z ní jménem konkrétního člověka je z těch
-      lží ta nejdražší.
+      commity po dnech. Proto to u čísla i v nadpisu oddílu stojí
+      napsané. Tvrdit, že je to za totéž období, by byla lež o cizí
+      práci, a obvinit z ní jménem konkrétního člověka je z těch lží
+      ta nejdražší.
    4. Výstup je text, ne obrázek. Text se dá opravit, než se odešle, a do
       schránky jde přesně to, co je vidět na displeji. Appka ho nikdy
       neodesílá sama, ten zámek platí dál.
@@ -125,9 +125,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Číslo bez směru, tedy stav, u kterého nahoru a dolů nic neznamená.
-      Změněný kus dosedne shora jako číslice na vodoměru. Hodiny ani
-      commity nerostou a neklesají, ty se přepnutím období vymění za
-      jiné, takže by šipka nahoru nebo dolů tvrdila něco, co se nestalo. */
+      Změněný kus dosedne shora jako číslice na vodoměru. Commity
+      nerostou a neklesají, ty se přepnutím období vymění za jiné,
+      takže by šipka nahoru nebo dolů tvrdila něco, co se nestalo. */
   function pisTise(el, klic, text) {
     var x = q(el, klic);
     if (x) P.cislo(x, text);
@@ -244,7 +244,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
-  // HODINY PROTI COMMITŮM
+  // ŘÁDKY ÚČTŮ Z GITHUBU
   //
   // JEDNO PRAVIDLO NA CELÝ tym.json, TOTÉŽ, KTERÉ MÁ BOARD:
   //
@@ -266,15 +266,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // o souboru: cizí účet žádný z lidí v přístroji není, tak se pod ním
   // nekreslí. Pod Všichni je seznam týž jako na Boardu.
   //
-  // Hodiny nese jen řádek člověka z přístroje. U cizího účtu nula hodin
-  // neznamená, že jeho majitel nedělal, ale že tenhle přístroj jeho
-  // hodiny nemá, a proto se z ní nikdy nic nevyvozuje, viz podezrele().
-  //
-  // report() se pouští jen za spárované lidi, tedy nikdy za nikoho,
-  // koho by stejně nebylo s čím srovnat.
+  // Řádek nese jen čísla z GitHubu. Dokud se v appce zapisovaly hodiny,
+  // stály u lidí z tohohle přístroje vedle commitů a rytá věta hlídala,
+  // jestli se ty dvě veličiny nerozešly; hodiny jsou pryč, tak je řádek
+  // u vlastního i cizího účtu stejný.
   // ============================================================
 
-  function dvojice(ob, kdoId, t) {
+  function dvojice(kdoId, t) {
     if (!t.lide.length) return [];
 
     // Účty podle přihlašovacího jména malými písmeny: Dawe583 i dawe583
@@ -296,10 +294,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       vzato[klic] = true;
       out.push({
         jm: c.jm,
-        minut: D.report(ob.od, ob.do, c.id).minut,
-        // Vlastní znamená člověk z tohohle přístroje, tedy řádek, u
-        // kterého hodiny něco znamenají.
-        vlastni: true,
         commitu: u.commitu,
         pr: u.pr,
         // Objem a počty kolem PR, revizí a issues. Řádky jsou JEN
@@ -319,7 +313,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var klic = u.gh ? u.gh.toLowerCase() : '';
         if (!klic || vzato[klic]) return;
         out.push({
-          jm: u.gh, minut: 0, vlastni: false, commitu: u.commitu, pr: u.pr,
+          jm: u.gh, commitu: u.commitu, pr: u.pr,
           pridano: u.pridano, ubrano: u.ubrano, dnuPrace: u.dnuPrace,
           prSloucenych: u.prSloucenych, revizi: u.revizi,
           issuesZavrenych: u.issuesZavrenych
@@ -328,19 +322,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
 
     return out;
-  }
-
-  /** Okno, za které se venku počítaly commity. Kořenové od ho dává
-      rovnou (první den okna je vždycky neděle) a dopočet z kdy a dnu
-      zůstává jako záloha pro soubor, který od nenese: okno pak končí
-      dnem snímku a je tak dlouhé, kolik říká dnu. Prázdno znamená, že
-      se okno neví, a to je poctivý stav, ne chyba, viz tymDnu()
-      v app.js. */
-  function oknoCommitu(t) {
-    if (!t.dnu) return null;
-    if (t.od) return { od: t.od, do: D.den(D.posun(D.zDne(t.od), t.dnu - 1)) };
-    if (!t.kdy) return null;
-    return { od: D.den(D.posun(D.zDne(t.kdy), -(t.dnu - 1))), do: t.kdy };
   }
 
   /** Potkávají se období reportu a okno commitů aspoň jedním dnem? Dny
@@ -353,49 +334,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return od <= okno.do && okno.od <= do_;
   }
 
-  /** Věta o tom, že se hodiny a commity rozešly. Kreslí se jen tehdy,
-      když se opravdu rozešly: věta, která pokaždé říká, že je všechno
-      v pořádku, se přestane číst.
-
-      DVĚ ČÍSLA V NÍ NEJSOU ZA TOTÉŽ OBDOBÍ. Hodiny jsou za období
-      reportu, commity za okno, které si zvolila práce venku, tedy
-      zhruba za třicet dní. Věta to proto nese na sobě, obě období
-      pojmenovaná: "Hodiny za období, ale žádné commity za 30 dní"
-      jsou dva doložené fakty vedle sebe, kdežto původní "Hodiny bez
-      commitu" byl rozsudek o období, které se neměřilo, a padal na
-      člověka, který commitoval, jen jindy.
-
-      Když se ta dvě období nepotkají ani jedním dnem, nebo když se
-      okno commitů vůbec neví, věta se vypustí celá. Nula commitů za
-      okno, které do reportu nezasahuje, není zpráva o tom, co se za
-      report udělalo, a mlčení je tam jediná pravdivá odpověď.
-
-      Mluví se jen o lidech z tohohle přístroje. U cizího účtu nula
-      hodin není zpráva, ale neznalost. */
-  function podezrele(dv, r, t) {
-    var okno = oknoCommitu(t);
-    if (!potkajiSe(r, okno)) return '';
-
-    var zaDny = D.dnu(t.dnu);
-    var bezHodin = [], bezCommitu = [];
-    dv.forEach(function (x) {
-      if (!x.vlastni) return;
-      if (x.commitu && !x.minut) bezHodin.push(x.jm);
-      if (x.minut && !x.commitu) bezCommitu.push(x.jm);
-    });
-
-    var veta = [];
-    if (bezHodin.length) {
-      veta.push('Commity za ' + zaDny + ', ale žádné hodiny za období: ' +
-        bezHodin.join(', ') + '.');
-    }
-    if (bezCommitu.length) {
-      veta.push('Hodiny za období, ale žádné commity za ' + zaDny + ': ' +
-        bezCommitu.join(', ') + '.');
-    }
-    return veta.join(' ');
-  }
-
   // ============================================================
   // TÝDNY OKNA SOUBORU
   //
@@ -406,12 +344,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // přepnutí období i člověka jede přechodem z pohyb.css a růst při
   // příchodu dá najezd na .bars zadarmo.
   //
-  // DVĚ VELIČINY NA TÝDEN, ne dvakrát jedna. Vlevo hodiny z přístroje
-  // plnou plochou, vpravo commity z GitHubu obrysem, tedy táž dvojice,
-  // jaká nad grafem stojí čísly. Hlavní číslo obrazovky jsou hodiny a
-  // do téhle chvíle mělo průběh jedině to vedlejší: graf uměl commity
-  // a hodiny ne, takže se stupnice týkala vždycky toho menšího z těch
-  // dvou čísel.
+  // JEDNA VELIČINA NA TÝDEN, tedy commity z GitHubu obrysem. Vedle nich
+  // stávaly plnou plochou hodiny z přístroje; ta řada odešla s evidencí
+  // hodin a s ní i legenda nad grafem a štítek o dvou stupnicích, který
+  // musel vysvětlovat, proč se hodina a commit nesměly měřit společně.
   //
   // JÁ JE PODMNOŽINA VŠECH, tak se kreslí UVNITŘ sloupce commitů jako
   // vyplněná část obrysu. Dřív stálo vedle něj jako druhý díl, a dva
@@ -419,11 +355,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // JÁ se ve VŠECH počítá podruhé. Podíl se měří z výšky sloupce, do
   // kterého patří, ne ze stropu stupnice: jinak by klamal tam, kde se
   // sloupec opřel o nejmenší viditelnou výšku z 05-graf.js.
-  //
-  // KAŽDÁ ŘADA MÁ VLASTNÍ STUPNICI. Hodina a commit nejsou tatáž
-  // jednotka a společná stupnice by je srovnávala, což není srovnání,
-  // ale nesmysl. Stojí to napsané štítkem nad grafem, protože z
-  // obrázku samotného se to poznat nedá.
   //
   // Sloupce ukazují CELÉ okno souboru a plnou tuš dostanou jen POPISKY
   // týdnů protnutých obdobím reportu (třída protnuty na sloupci): okno
@@ -465,29 +396,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return D.den(D.posun(D.zDne(od), 6));
   }
 
-  /** Odpracované minuty za jeden týden okna, tedy průběh hlavního čísla
-      obrazovky.
-
-      Bere se z report(), ne z D.minutyTydne(): minutyTydne() počítá jen
-      hodiny toho, kdo sedí u přístroje (moje() v data.js, a je to tam
-      schválně, viz komentář u minutyDne), kdežto číslo nad grafem se
-      řídí filtrem Já a Všichni. Pod filtrem Všichni by průběh ukazoval
-      jinou veličinu, než jaká nad ním stojí číslem, a to je přesně ten
-      druh lži, kvůli kterému tahle obrazovka existuje. report() se ptá
-      týmž pravidlem (patri()), takže hodiny v grafu a hodiny v hlavě
-      jsou totéž číslo, jen za jiné dny. */
-  function minutyZaTyden(od, kdoId) {
-    return D.report(od, konecTydne(od), kdoId).minut;
-  }
-
   function novySloupecOkna() {
     var bar = document.createElement('div');
     bar.className = 'bar';
+    // Obal .duo zbyl po druhé řadě, kterou byly hodiny z přístroje;
+    // ta odešla s evidencí hodin. Jméno drží fragment i styl, tak
+    // zůstává, i když v něm dnes stojí jediný díl.
     var duo = document.createElement('span');
     duo.className = 'duo';
-    var hod = document.createElement('i');
-    hod.className = 'hod';
-    duo.appendChild(hod);
     // Commity nesou uvnitř sebe podíl JÁ, protože je to jejich
     // podmnožina, ne druhá veličina.
     var git = document.createElement('i');
@@ -515,16 +431,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     host.classList.toggle('bezJa', !sJa);
     ukaz(el, 'legendaJa', sJa);
 
-    // Dvě veličiny, dvě jednotky, tedy dvě stupnice. Obě se počítají
-    // sdíleným nářadím z 05-graf.js: strop jde po 95. percentil
-    // zaokrouhlený na hezké číslo, ne po maximum. Dřív šlo měřítko po
-    // nejvyšší hodnotu obou řad naráz a při nejvyšším týdnu 119 vyšel
-    // týden s 27 commity na 6 bodů z 28, tedy vedle plného sloupce
-    // vypadal jako zaokrouhlovací chyba.
+    // Jedna veličina, jedna stupnice. Počítá ji sdílené nářadí
+    // z 05-graf.js: strop jde po 95. percentil zaokrouhlený na hezké
+    // číslo, ne po maximum, aby jeden vysoký týden nesrazil zbytek okna
+    // na nerozeznatelné dlaždice.
     var G = window.Etalon.graf;
-    var minuty = tydny.map(function (x) { return minutyZaTyden(x.od, kdoId); });
     var commity = tydny.map(function (x) { return x.commitu; });
-    var sHod = G.stupnice(minuty);
     var sGit = G.stupnice(commity);
 
     var stavba = host.childElementCount !== tydny.length;
@@ -539,26 +451,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (!bar) { bar = novySloupecOkna(); host.appendChild(bar); }
 
       var duo = bar.children[0];
-      var hod = duo.children[0];
-      var git = duo.children[1];
+      var git = duo.children[0];
 
       // Procenta pásu, ne body. Výšku pásu drží jedině <style> ve
       // fragmentu přes --pas, takže se rovnice mezi CSS a JS zrušila.
-      var vysHod = G.pomer(minuty[i], sHod.strop);
       var vysGit = G.pomer(commity[i], sGit.strop);
-      hod.style.height = vysHod + '%';
       git.style.height = vysGit + '%';
 
       // Prázdná pozice kreslí patku, ne nic. Tři z pěti týdnů v
       // tym.json mají nula commitů, takže po nich dřív nezbývalo nic
       // a nad popiskem visel vzduch.
-      hod.classList.toggle('pusto', vysHod === 0);
       git.classList.toggle('pusto', vysGit === 0);
       // Useknutá hlava. Hodnota nad stropem se neškáluje dolů, usekne
       // se a zoubek to přizná. Třída je usek, ne pretekla: pretekla
-      // věší komponenta na poslední díl celého sloupce, kdežto tady
-      // přetéká každá řada zvlášť, viz 30-report.html.
-      hod.classList.toggle('usek', G.pretekla(minuty[i], sHod.strop));
+      // věší komponenta na poslední díl celého sloupce, viz
+      // 30-report.html.
       git.classList.toggle('usek', G.pretekla(commity[i], sGit.strop));
 
       // Podíl JÁ z výšky sloupce commitů, do kterého patří. Ze stropu
@@ -578,14 +485,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (bar.children[1].textContent !== popisek) bar.children[1].textContent = popisek;
 
       var titulek = 'týden od ' + D.datumKratce(x.od) + ', ' +
-        D.hodiny(minuty[i]) + ' h, ' + x.commitu + ' ' +
-        kusy(x.commitu, 'commit', 'commity', 'commitů') +
+        x.commitu + ' ' + kusy(x.commitu, 'commit', 'commity', 'commitů') +
         (sJa ? ', z toho já ' + moje[i].commitu : '');
       if (bar.title !== titulek) bar.title = titulek;
     });
 
-    var popis = 'Týdny okna souboru, u každého hodiny z přístroje plnou ' +
-      'plochou a commity z GitHubu obrysem, každá řada má vlastní stupnici' +
+    var popis = 'Týdny okna souboru, u každého commity z GitHubu obrysem' +
       (sJa ? ', vyplněná část obrysu jsou commity člověka u přístroje' : '') +
       ', plnou tuší popisky týdnů protnutých obdobím reportu';
     if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
@@ -606,23 +511,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // s prázdnem pod sebou je šum, ne informace.
   // ============================================================
 
-  function oddilHodiny(r) {
-    var radky = ['', 'HODINY'];
-    if (!r.minut) {
-      radky.push('Za období není zapsaná ani hodina.');
-      return radky;
-    }
-    var veta = 'Celkem ' + D.hodiny(r.minut) + ' h';
-    if (r.minutPlacenych !== r.minut) {
-      veta += ', z toho ' + D.hodiny(r.minutPlacenych) + ' h k fakturaci';
-    }
-    if (r.minutRezie) veta += ', režie ' + D.hodiny(r.minutRezie) + ' h';
-    radky.push(veta + '.');
-    r.zakazky.forEach(function (z) {
-      radky.push('  ' + popisKusu(z) + ', ' + D.hodiny(z.minut) + ' h');
-    });
-    return radky;
-  }
+  // Oddíl HODINY, tedy součet za období a rozpad po zakázkách, je
+  // pryč. Report je to, co se posílá klientovi nebo do týmu, a hodiny
+  // se nezapisují ani neúčtují, takže by v něm stál nadpis nad nulami.
+  // report() minuty ani nepočítá, rozpad odešel s datovou vrstvou.
 
   /** Sloučené pull requesty za období reportu. Jediný seznam ze
       souboru, který se s obdobím dá protnout poctivě: nese den
@@ -698,10 +590,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // reportu. Bez toho by řádka tvrdila, že se devět commitů stalo za
     // minulý týden, a to nikdo neví.
     var radky = ['', t.dnu
-      ? 'HODINY ZA OBDOBÍ PROTI COMMITŮM ZA ' + D.dnu(t.dnu).toUpperCase()
-      : 'HODINY ZA OBDOBÍ PROTI COMMITŮM NA GITHUBU'];
+      ? 'COMMITY ZA ' + D.dnu(t.dnu).toUpperCase()
+      : 'COMMITY NA GITHUBU'];
 
-    var cizi = false;
     dv.forEach(function (x) {
       var c = x.commitu
         ? x.commitu + ' ' + kusy(x.commitu, 'commit', 'commity', 'commitů')
@@ -716,18 +607,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         c += ', ' + x.issuesZavrenych + ' ' + kusy(x.issuesZavrenych,
           'issue zavřené', 'issues zavřené', 'issues zavřených');
       }
-      // U účtu bez člověka se nepíše "bez hodin". Nebyla by to pravda
-      // o jeho práci, ale o tomhle přístroji, tak na řádku zůstane jen
-      // to, co se opravdu ví, a proč tam hodiny nejsou, řekne oddíl
-      // jednou dole. Na řádku by se to opakovalo u každého z nich.
-      if (!x.vlastni) { cizi = true; radky.push('  ' + x.jm + ', ' + c); return; }
-      var h = x.minut ? D.hodiny(x.minut) + ' h' : 'bez hodin';
-      radky.push('  ' + x.jm + ', ' + h + ' a ' + c);
+      radky.push('  ' + x.jm + ', ' + c);
     });
-    if (cizi) {
-      radky.push('  Hodiny jsou jen u lidí z tohohle přístroje, ' +
-        'ostatní účty nesou jen commity.');
-    }
 
     radky = radky.concat(pododdilObjem(dv, t));
 
@@ -807,7 +688,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Hotová práce první: sloučené PR jsou za období reportu a stojí
     // před oddílem GitHubu, ve kterém se zmiňují otevřené PR.
     radky = radky
-      .concat(oddilHodiny(r))
       .concat(oddilSloucene(r, t))
       .concat(oddilGithub(dv, t))
       .concat(oddilFaze(r))
@@ -820,11 +700,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       dny, ne názvem: "od poslední faktury" se do věty nedá vsadit tak,
       aby to byla čeština, a den je stejně to, na co se člověk ptá. */
   function vetaPrazdna(r, kdoId) {
-    return 'V období ' + rozsahDnu(r.od, r.do) + ' není zapsaná ani hodina, ' +
-      'žádný posun fáze, splněný slib ani vystavená faktura.' +
+    return 'V období ' + rozsahDnu(r.od, r.do) + ' není žádný posun fáze, ' +
+      'splněný slib ani vystavená faktura.' +
       (kdoId
         ? ' Zkus delší období, nebo přepni na všechny.'
-        : ' Zkus delší období, nebo zapiš hodiny v Timesheetu.');
+        : ' Zkus delší období, nebo posuň zakázku o fázi dál.');
   }
 
   // ============================================================
@@ -904,7 +784,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Jediná věc, kterou si CSS samo nespustí: přehození listu, když se
   // přepne období nebo člověk. Pouští se z doteku, ne z kreslení.
   // Kresli() běží při každé změně dat a text se přitom nemění, takže by
-  // pás jinak přeskakoval pokaždé, když se v appce zapíše hodina.
+  // pás jinak přeskakoval pokaždé, když se v appce cokoli zapíše.
   // ============================================================
 
   /** Nájezd po lamelách se nasazuje na PAPÍR, ne na text v něm: lamely()
@@ -977,16 +857,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var kdoId = (jakyKdo === 'ja' && lidi > 1) ? D.ja() : '';
       var r = D.report(ob.od, ob.do, kdoId);
       var t = tym();
-      var dv = dvojice(ob, kdoId, t);
+      var dv = dvojice(kdoId, t);
 
       var commitu = dv.reduce(function (a, x) { return a + x.commitu; }, 0);
 
       pis(el, 'nazev', ob.nazev);
 
       // Prázdno je stav, ne chyba. Commity ho ale ruší: když v přístroji
-      // není ani hodina a na GitHubu přitom něco je, tak se něco stalo
-      // a je to zrovna ten případ, kvůli kterému ta dvě čísla stojí vedle
-      // sebe. Zamlčet ho větou "nic se nestalo" by bylo to nejhorší.
+      // za období nic není a na GitHubu přitom něco je, tak se něco
+      // stalo. Zamlčet to větou "nic se nestalo" by bylo to nejhorší.
       var nic = r.prazdny && !commitu;
       ukaz(el, 'telo', !nic);
       ukaz(el, 'prazdno', nic);
@@ -995,14 +874,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         pis(el, 'prazdnoVeta', vetaPrazdna(r, kdoId));
         return;
       }
-
-      pisTise(el, 'hodiny', D.hodiny(r.minut));
-      // Řádek bez zakázky se do počtu zakázek nepočítá: režie a hodiny
-      // mimo zakázku mají v rozpadu vlastní řádek, ale zakázka to není.
-      var kolikZakazek = r.zakazky.filter(function (z) { return !!z.id; }).length;
-      pis(el, 'hodinyPod', kolikZakazek
-        ? 'hodin, ' + kolikZakazek + ' ' + kusy(kolikZakazek, 'zakázka', 'zakázky', 'zakázek')
-        : 'hodin');
 
       // Bez souboru zvenku se sloupec s commity nekreslí. Nula by tvrdila,
       // že se nic nenacommitovalo, kdežto pravda je, že se to neví.
@@ -1053,17 +924,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         pis(el, 'oknoPod', veta + (/\.$/.test(veta) ? '' : '.'));
       }
 
-      // Týdny okna souboru na panelu: hodiny plochou, commity obrysem
-      // a v něm podíl JÁ. Filtr se předává, protože hodiny v grafu
-      // musí být tytéž hodiny, jaké stojí číslem nad ním.
+      // Týdny okna souboru na panelu: commity obrysem a v něm podíl JÁ.
+      // Filtr se předává, protože sloupce v grafu musí patřit témuž
+      // člověku, jehož číslo stojí nad nimi.
       kresliOkno(el, t, r, kdoId);
-
-      // Který den a který člověk se na displej zvlášť nepíše: stojí to na
-      // prvních dvou řádcích textu hned pod linkou. Do textu to patří,
-      // protože ten se posílá sám, na displej podruhé ne.
-      var veta = podezrele(dv, r, t);
-      ukaz(el, 'podezrele', !!veta);
-      pis(el, 'podezrele', veta);
 
       pis(el, 'text', textReportu(ob, r, dv, t));
     }

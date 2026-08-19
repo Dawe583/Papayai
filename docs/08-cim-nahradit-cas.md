@@ -1,41 +1,61 @@
-# Čím nahradit modul Čas
+# Čím se nahradil modul Čas
 
-Podklad k rozhodnutí, ne seznam přání. Vzniklo z pěti nezávislých rešerší
-a jedné oponentury, 5. 8. 2026. Značky jistoty jsou stejné jako
-v `05-vyzkum.md`: **ověřeno** (primární zdroj nebo dva nezávislé),
-**pravděpodobné** (jeden zdroj), **odhad** (dopočet).
+Vzniklo 5. 8. 2026 jako podklad k rozhodnutí, ne jako seznam přání, z pěti
+nezávislých rešerší a jedné oponentury. Od 19. 8. 2026 je to k tomu záznam
+o tom, jak to dopadlo. Značky jistoty jsou stejné jako v `05-vyzkum.md`:
+**ověřeno** (primární zdroj nebo dva nezávislé), **pravděpodobné** (jeden
+zdroj), **odhad** (dopočet).
+
+**Dokument doporučil něco jiného, než se nakonec udělalo, a nepřepisuje se
+zpětně.** Doporučení znělo Čas nevyhazovat, jen ho zmenšit na ruční řádek.
+David rozhodl 16. srpna opačně: pryč všechno s hodinami, protože nikdo
+z týmu nebude do faktury zapisovat hodiny ani je účtovat. Škrt je hotový
+a naměřená čísla drží `16-backlog.md`, bod 3. Tady je vidět obojí, co se
+čekalo i co z toho vyšlo. Kde se v textu níž mluví o stopkách, o výkazu,
+o hodinové sazbě zakázky nebo o automatickém sběru času, je to rešerše
+z 5. srpna, tedy stav před škrtem; oddíly, které tím celé pozbyly
+platnosti, to mají napsané v nadpisu.
 
 ---
 
 ## Odpověď v jedné větě
 
-Čas nevyhazovat, ale **zmenšit na jeden řádek**, a uvolněné místo v liště dát
-**Výhledu**, tedy předvídatelnosti příjmů, protože to je podle vlastního
-průzkumu hlavní bolest (63,20 %) a v appce je dnes jeden řádek na Kase.
+Rešerše radila Čas nevyhazovat, ale **zmenšit na jeden řádek**, a uvolněné
+místo v liště dát **Výhledu**, tedy předvídatelnosti příjmů, protože to je
+podle vlastního průzkumu hlavní bolest (63,20 %) a v appce byl tehdy jeden
+řádek na Kase.
 
-Dvě věci, které se dají udělat dřív než cokoli z toho: **termínovník
+Jak to dopadlo: **lišta Výhled dostala, hodiny nezůstaly ani jako řádek.**
+Runway stojí a je z ní hlavní obrazovka o penězích dopředu. Ruční zápis
+hodin, Timesheet i týdenní pohled odešly o dva týdny později celé. Co se
+tím ztratilo, stojí v tabulce níž a nezastírá se to.
+
+Dvě věci, které se daly udělat dřív než cokoli z toho: **termínovník
 povinností** (4 hodiny, jediná položka v celé rešerši s datem, dozorem
 a fakturovatelným výstupem) a **paušál u zakázek ve fázi péče** (nula hodin
-kódu, řádově 120 000 Kč ročně).
+kódu, řádově 120 000 Kč ročně). První stojí, druhý je pořád obchodní
+rozhodnutí a čeká na Davida.
 
 ---
 
 ## Stav: co je z toho postavené
 
-Doporučené jádro je hotové a projde kontrolou. Zbytek dokumentu je pořád
-podklad k rozhodnutí, ne popis stavu, tak je tady rozdíl vypsaný natvrdo.
+Doporučené jádro je hotové a projde kontrolou, s jedinou výjimkou: jeho
+čtvrtá položka, tedy zmenšený Čas, se postavila a zase zrušila. Zbytek
+dokumentu je pořád podklad k rozhodnutí, ne popis stavu, tak je tady rozdíl
+vypsaný natvrdo.
 
 | Návrh | Stav | Kde to je |
 | --- | --- | --- |
 | A. Termínovník povinností | **hotovo**, 7 povinností, 5 z nich už platí | modul Termíny, `preview/moduly/70-terminy.js` |
 | B. Oprava předpovědi | **hotovo**, vážená, jisté a vážené odděleně, 6 měsíců | `predpoved()` v `data.js` |
 | C. Výhled místo Času | **hotovo**, druhý slot v liště | modul Výhled, `preview/moduly/60-vyhled.js` |
-| Zmenšení Času na ruční zápis | **hotovo**, stopky z jádra pryč | Výkaz a rychlý zápis na Panelu |
+| Zmenšení Času na ruční zápis | postaveno, **19. srpna zrušeno celé** | nikde, Timesheet i týdenní pohled zanikly |
 | Zrychlení startu | **hotovo**, 1 284 ms na 91 až 98 ms | `data.js`, snímek v localStorage |
 | Paušál u péče | **spočítaný v appce**, obchodní rozhodnutí zůstává na tobě | `pausalniPrijem()` |
 | D. Registr smluv | nepostavené, čeká na rozhodnutí | zatím nikde |
 | Radar přes Syften | nepostavené, chybí podmínka zabití | zatím nikde |
-| Automatický čas | nepostavené, nedá se před etapou 5 | zatím nikde |
+| Automatický čas | **bezpředmětné**, není kam čas zapisovat | zatím nikde a nejspíš nikdy |
 
 Tři věci, které si Výhled vyžádal a v datech nebyly: **zůstatek na účtu**
 s datem, **osobní odběr** (45 000 Kč) a **daňový režim**. Všechny tři jsou
@@ -52,42 +72,76 @@ u pipeline píše.
 
 ---
 
-## Nejdřív námitka: Čas není samostatný modul
+## Námitka, která se ukázala jako správná: Čas nebyl samostatný modul
 
-Tohle je nejdůležitější zjištění celé rešerše a je nepříjemné.
+Tohle bylo nejdůležitější zjištění celé rešerše a bylo nepříjemné. Škrt ho
+potvrdil do posledního řádku: hodiny nebyly obrazovka se stopkami, byly
+vstup do fakturace, do hlavního čísla měsíce a do půlky pravidel Auditu.
 
-Hodiny nejsou jen obrazovka se stopkami. Visí na nich tohle, ověřeno čtením
-kódu, ne odhadem:
+Tabulka má proto tři sloupce. Prostřední je odhad z 5. srpna, poslední je
+změřený stav po škrtu. Kde se ty dva rozcházejí, vyhrává poslední.
 
-| Co na hodinách visí | Náhrada, když Čas zmizí |
-| --- | --- |
-| `kFakturaci()` u hodinových zakázek | žádná, jen ruční přepis |
-| `rozpracovano()`, tedy Nefakt. na Panelu a v Kase | u pevné ceny do předání nula, Panel skáče schodem |
-| Hlavní číslo měsíce, `penize().hotovo` | žádná, obsahuje nefakturovanou práci |
-| `zdravi()`, skutečná hodinová sazba u pevné ceny | **žádná**, a je to ta tichá ztráta z `06-penize.md` |
-| Panel, hodiny za týden, `sedmDni()` | peníze po dnech: pět ze sedmi sloupců nula |
-| `rok()`, měsíce bez plateb dopočítané z hodin | meziroční srovnání se rozbije |
-| Sazebník, odhad z minulosti (`02-moduly.md`) | žádná, cena zase vzniká z pocitu |
-| Prstenec medailonu, Live Activity, widget, Watch | Watch bez stopek nemá důvod existovat |
-| Podmínka zabití z `06-penize.md` (20 hodin za 30 dní) | **žádná, a nová se nenapsala** |
+| Co na hodinách viselo | Náhrada podle rešerše | Jak to dopadlo, 19. srpna |
+| --- | --- | --- |
+| `kFakturaci()` u hodinových zakázek | žádná, jen ruční přepis ceny | **náhrada je**: `z.cenaTyp` zanikl, jediná cesta k částce je `z.cena` a migrace 9 ji bývalé hodinovce dopočetla z vystavených plateb a nevyfakturovaných minut |
+| `rozpracovano()`, tedy Nefakt. na Panelu a v Kase | u pevné ceny do předání nula, Panel skáče schodem | **zrušené celé**, Panel a Kasa proto neskáčou schodem, jen ukazují míň |
+| Hlavní číslo měsíce, `penize().hotovo` | žádná, obsahuje nefakturovanou práci | odhad platí, číslo je nově jen sjednané a vystavené |
+| `zdravi()`, skutečná hodinová sazba u pevné ceny | **žádná**, a je to ta tichá ztráta z `06-penize.md` | odhad platí beze změny, funkce je smazaná |
+| Panel, hodiny za týden, `sedmDni()` | peníze po dnech: pět ze sedmi sloupců nula | nezůstalo pět sloupců s nulou, ale žádný: sloupce dnů odešly s obrazovkou |
+| `rok()`, měsíce bez plateb dopočítané z hodin | meziroční srovnání se rozbije | nerozbilo se, zúžilo se: Cash rok ukazuje zaplacené peníze a nic jiného |
+| Sazebník, odhad z minulosti (`02-moduly.md`) | žádná, cena zase vzniká z pocitu | odhad platí, modul nevznikl a vzniknout nemůže |
+| Prstenec medailonu, Live Activity, widget, Watch | Watch bez stopek nemá důvod existovat | prstenec se točí při nahrávání zápisu, zbytek je iOS a etapa 5 |
+| Podmínka zabití z `06-penize.md` (20 hodin za 30 dní) | **žádná, a nová se nenapsala** | přestala být měřitelná a nová se pořád nenapsala, viz oddíl o automatickém času |
 
-Peněžně: z 75 000 až 85 000 Kč ročního přínosu odhadovaného v `06-penize.md`
-padá položka neevidovaného času (43 200 Kč) a zhruba 10 000 Kč z administrativy.
+Co se doopravdy smazalo, aby řádky výš nebyly jen jména: pole `db.zaznamy`
+je pryč z kódu i z uložených dat (migrace 10) a s ním `minuty()` a její
+čtyři osobní varianty, `minutyZakazky()`, `nevyfakturovaneMinuty()`,
+`zdravi()`, `sedmDni()`, `tydenniZatez()`, `pridejZaznam()`, rozpad minut
+v `report()`, formátovače `hodiny()` a `trvani()` a seznam `KATEGORIE`.
+Podrobnosti a naměřená čísla drží `16-backlog.md`, bod 3.
+
+Dvě věci u toho stojí za vypsání, protože se v tabulce ztratí:
+
+- **Fakturovat před předáním u bývalé hodinovky už nejde.** Stará hodinová
+  větev `kFakturaci()` fázovou bránu neměla, nová jde jedině od fáze
+  předání. Je to ztráta schopnosti, ne chyba, a spraví se jedním ťuknutím
+  do fázového pásku.
+- **Cash rok u měsíce bez zaplacené faktury nechává nulu.** Změřeno: měsíc
+  s osmdesáti zapsanými hodinami a bez faktury ukazoval 96 000 Kč, dnes
+  ukazuje nulu. Je to poctivější číslo, protože dopočet z hodin byl odhad
+  tržby, ne tržba, a stál vedle skutečných částek bez varování.
+
+Peněžně to platí a je to zaplacená cena, ne varování: z 75 000 až 85 000 Kč
+ročního přínosu odhadovaného v `06-penize.md` padá celá položka
+neevidovaného času (43 200 Kč) a zhruba 10 000 Kč z administrativy.
 **Zbude 22 000 až 32 000 Kč ročně** proti 150 až 250 hodinám vývoje (odhad,
-dopočet z rozvahy). Vyhozením Času se ruší víc než polovina důvodu, proč
-appka existuje.
+dopočet z rozvahy). Škrtem hodin se ruší víc než polovina původního důvodu,
+proč appka existuje.
 
-To neznamená, že se stopky musí nechat. Znamená to, že se **nemají vyhodit
-mlčky**, a že rozhodnutí zní "vzdávám se čísla o skutečné sazbě", ne
-"mažu jednu obrazovku".
+**Co se místo toho nespočítalo, a je to poctivé přiznat:** kolik je ročně
+v korunách předvídatelnost příjmu, kterou appka umí místo hodin, se
+z ničeho, co v repozitáři leží, spočítat nedá. Runway varuje dřív, ale
+o kolik peněz to je, nikdo nezměřil a tenhle dokument to nemá čím doložit.
+Rozvaha v `06-penize.md` proto zůstává nedopočítaná.
 
-### Střední cesta, kterou nikdo nenavrhl
+Rešerše k tomu psala, že rozhodnutí zní "vzdávám se čísla o skutečné
+sazbě", ne "mažu jednu obrazovku". To je jediná věta oddílu, kterou škrt
+nezměnil ani o slovo: appka od 19. srpna neumí říct, kolik zakázka vydělává
+za hodinu, a nemá to z čeho vzít.
 
-Smazat stopky, Live Activity a kategorie času. Nechat **ruční dopsání hodin
-na Panelu**, s předvyplněnou poslední zakázkou. Dvě hodiny mazání místo
-32 až 52 hodin automatiky (viz níž) a zůstane skoro všechno z tabulky výš.
-Zápis se posune z "měřím průběžně" na "večer dopíšu číslo", což je pořád
-levnější než tabulka a pořád to živí Kasu.
+### Střední cesta, kterou nikdo nenavrhl. POSTAVENA A ZASE ZRUŠENA
+
+Zněla takhle: smazat stopky, Live Activity a kategorie času, nechat **ruční
+dopsání hodin na Panelu**, s předvyplněnou poslední zakázkou. Dvě hodiny
+mazání místo 32 až 52 hodin automatiky a zůstane skoro všechno z tabulky
+výš. Zápis se posune z "měřím průběžně" na "večer dopíšu číslo", což je
+pořád levnější než tabulka a pořád to živí Kasu.
+
+**Tak se to postavilo a 19. srpna se to zase smazalo.** Ta poslední věta
+platila jen do chvíle, kdy se přestane zapisovat, a David řekl rovnou, že
+zapisovat nikdo nebude. Modul, do kterého se nepíše, počítá z prázdna a je
+horší než modul, který není: tváří se jako číslo. Střední cesta tedy není
+otevřená možnost, je to vyzkoušená a odmítnutá.
 
 ---
 
@@ -273,7 +327,10 @@ minus odtok(m), a runway je první měsíc, kdy zůstatek klesne pod nulu.
 spolehlivě spíš tři roky. Při zhruba dvanácti zakázkách ročně nese jeden
 měsíc jednu až dvě faktury, šum je větší než sezónní složka a vyjde
 z toho ukazatel, který se tváří chytře a je náhodný. Co varuje dřív a nic
-nestojí: **první týden dopředu, na který není nasmlouvaná ani jedna hodina.**
+nestojí: **první měsíc dopředu, na který nepadá ani jedna nasmlouvaná
+koruna.** V rešerši tu stál první týden bez nasmlouvané hodiny; hodiny
+zanikly, ale ukazatel se dá postavit i z pipeline a je to totéž varování,
+jen hrubší. Nepostavené.
 
 ### D. Registr smluv, 12 až 20 hodin, podmíněně
 
@@ -310,9 +367,14 @@ informace, se kterou dnes stejně nic neuděláš.
 
 ---
 
-## Automatický záznam času: rekonstruovat ano, sbírat ne
+## Automatický záznam času: rekonstruovat ano, sbírat ne. BEZPŘEDMĚTNÉ
 
-Prověřeno zvlášť, protože je to jediná cesta, jak si nechat čísla bez ťukání.
+Prověřeno zvlášť, protože to byla jediná cesta, jak si nechat čísla bez
+ťukání. **Po škrtu hodin je celý oddíl bezpředmětný a zůstává jako záznam.**
+Není kam čas rekonstruovat: pole `db.zaznamy` v appce není a ani jedna
+funkce nad ním. Kdyby se automat někdy stavěl, staví se od nuly a napřed
+se musí odpovědět na otázku, kterou dokument tehdy neřešil, protože se
+neptala: k čemu ta čísla budou, když se z nich nefakturuje.
 
 **Verdikt: čas se sám sbírat nedá, rekonstruovat se dá.** Kalendář dá délku
 a účastníky, commity stopu práce na projektu, deploye značku, že se na tom
@@ -330,9 +392,16 @@ Dvě věci, které to zabíjejí:
    se potvrzení dělá denně. Když se potvrzovat nebude, je automat stejná
    nula jako stopky, jen s padesáti hodinami práce navíc.
 
-Proto: **podmínku zabití z `06-penize.md` neměnit.** Když je za třicet dní
-ve výkazu míň než dvacet hodin, nemá smysl stavět ani stopky, ani automat,
-ani Výhled postavený na datech, která nevznikají.
+Proto tu stálo: **podmínku zabití z `06-penize.md` neměnit.** Zněla, že
+když je za třicet dní ve výkazu míň než dvacet hodin, nemá smysl stavět ani
+stopky, ani automat, ani Výhled postavený na datech, která nevznikají.
+
+**Po škrtu hodin ta podmínka přestala být měřitelná a nová se nenapsala.**
+Výkaz neexistuje, takže ji není z čeho vyhodnotit. Runway na hodinách
+nestojí a nikdy nestála, takže o ni nejde, ale je poctivé napsat, že appka
+je od 19. srpna bez jediné podmínky zabití. Kdo bude psát novou, ať ji
+opře o něco, co doopravdy vzniká: vystavené faktury, posunuté fáze
+a zařazené zápisy.
 
 ---
 
@@ -347,6 +416,13 @@ odpovídalo telefonu.
 | Appka použitelná | 1 284 ms | **91 až 98 ms** |
 | Přepnutí obrazovky | 32 až 158 ms | 32 až 158 ms |
 | Datová vrstva, nejdražší dotaz | 2 ms (`archiv()`) | 2 ms |
+
+**Doměřeno 19. srpna, po škrtu hodin, a s tabulkou výš to srovnatelné
+není**, protože appka mezitím dostala další moduly a měřilo se na jiném
+stroji. Sestavený `index.html` má 1 468 kB, po gzipu 472 kB; samotný škrt
+hodin z něj ubral 62 kB, po gzipu 15 kB, tedy 4 %. Použitelná je za 142 až
+146 ms, tři běhy, což je dnešní číslo, ne zlepšení ani zhoršení proti 91 až 98 ms
+výš. Průchod `projdi.js` má 33 úkonů a selhalo 0.
 
 Výpočty nikdy nebyly problém, všechno pod dvěma milisekundami. Zdržení bylo
 jinde a je opravené:
@@ -370,12 +446,12 @@ jinde a je opravené:
 | A. Termínovník povinností | 4 | 0 | hotovo |
 | B. Oprava předpovědi | 9 | 0 | hotovo |
 | C. Výhled místo Času | 20 až 30 | 0 | hotovo |
-| Zmenšení Času na ruční zápis | 2 | 0 | hotovo |
+| Zmenšení Času na ruční zápis | 2 | 0 | postaveno, 19. srpna zrušeno |
 | Zrychlení startu | 3 | 0 | hotovo |
 | **Doporučené jádro** | **38 až 48** | **0** | **hotovo** |
 | D. Registr smluv | 12 až 20 | 0 | čeká |
 | Radar přes Syften | 33 až 43 | 1 050 Kč | čeká |
-| Automatický čas | 32 až 52 | 0, ale až po etapě 5 | čeká |
+| Automatický čas | 32 až 52 | 0, ale až po etapě 5 | bezpředmětné |
 
 Kdyby se stavělo všechno, je to **107 až 161 hodin**, tedy jedenapůlkrát
 tolik, co bylo v `07-dodelani.md` odhadnuto na celé dosavadní jádro
@@ -385,12 +461,14 @@ tolik, co bylo v `07-dodelani.md` odhadnuto na celé dosavadní jádro
 
 ## Co rozhodnout
 
-Tři z pěti jsou rozhodnuté tím, co je postavené. Zbývají dvě.
+Tři z pěti jsou rozhodnuté tím, co je postavené, a první z nich rozhodl
+David proti doporučení tohohle dokumentu. Zbývají dvě.
 
-1. ~~**Vyhodit stopky, nebo je zmenšit na ruční řádek?**~~ Rozhodnuto:
-   zmenšeno. Stopky jsou z jádra pryč, hodiny se zapisují ručně na Panelu
-   a ve Výkazu, takže všechno, co na nich viselo (fakturace, rozpracované,
-   skutečná sazba), počítá dál.
+1. ~~**Vyhodit stopky, nebo je zmenšit na ruční řádek?**~~ Rozhodnuto, a
+   jinak, než dokument radil: **vyhozeno celé.** Nejdřív se zmenšilo, tedy
+   stopky pryč a ruční zápis zůstal, a 19. srpna odešel i ten zápis.
+   Fakturace zůstala a stojí na sjednané ceně; rozpracovanost a skutečná
+   hodinová sazba náhradu nemají.
 2. ~~**Přijmout, že Výhled potřebuje tři nová ruční pole?**~~ Rozhodnuto:
    přijato. Zůstatek, osobní odběr a daňový režim jsou v Nastavení a bez
    zůstatku Výhled runway neukáže.

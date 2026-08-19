@@ -91,16 +91,15 @@ const VYJIMKY = {
   // Napsat s adresou (109) plus Slíbit (72) z toho nechá jedenáct.
   'Detail klienta': 'roste se seznamem zakázek, na iPhonu SE přetékal '
     + 'o 87 bodů při čtyřech zakázkách už před krytkou Smazat kartu',
-  'Timesheet': 'přehled, ruční zápis hodin a výpis dnů na jedné ploše',
   'První spuštění': 'čtyři gesta a tři čísla, bez nich se přístroj neuvede do provozu',
   // Jediná výjimka, která platí JEN pro tenhle rámeček a ne pro appku.
   // Rámeček galerie měří 302 bodů na šířku, což není žádný iPhone: nejužší,
   // který iOS obsluhuje, má 375. Nabídka proto v galerii zůstává na dvou
-  // sloupcích a devatenáct modulů se do deseti řad nevejde. V appce se od
+  // sloupcích a osmnáct modulů se do devíti řad nevejde. V appce se od
   // 360 bodů výš kreslí ve třech sloupcích, tedy v šesti řadách, a vejde
   // se od iPhonu SE nahoru (změřeno: 375 na 667 přetečení 0, 390 na 844
   // přetečení 0, 1440 na 900 čtyři sloupce a přetečení 0).
-  'Hlavní nabídka': 'devatenáct modulů, rámeček galerie je užší než každý '
+  'Hlavní nabídka': 'osmnáct modulů, rámeček galerie je užší než každý '
     + 'skutečný telefon, v appce se od 360 bodů kreslí tři sloupce',
   // Ukázka je schválně malá (tři lidé, tři repozitáře, pět týdnů)
   // a stejně přetéká: hero, graf, matice pruhů po lidech a tři
@@ -350,7 +349,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
     return {
       dbJe: !!E.db,
       ukazkaJe: typeof E.ukazka === 'function',
-      radku: ['zakazky', 'klienti', 'zaznamy', 'platby']
+      radku: ['zakazky', 'klienti', 'platby', 'nabidky']
         .reduce((a, k) => a + (d[k] || []).length, 0)
     };
   });

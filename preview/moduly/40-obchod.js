@@ -406,13 +406,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }, 0);
   }
 
-  function minutyKlienta(id) {
-    var jeho = jehoZakazky(id);
-    return D.db.zaznamy.reduce(function (a, c) {
-      return jeho[c.zakazka] ? a + c.minuty : a;
-    }, 0);
-  }
-
   /** Jak platí. Otevřená faktura po splatnosti přebije všechno ostatní,
       protože to je stav, ne historie. Jinak rozhoduje průměrné zpoždění
       zaplacených faktur proti jejich splatnosti. */
@@ -441,9 +434,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Poslední kontakt. Nikde se neukládá, skládá se ze stop, které po sobě
-      klient v datech nechal: posun fáze, zapsaná hodina, faktura, nabídka,
-      zápis z hovoru. Vlastní pole by znamenalo další věc, kterou musím
-      ručně udržovat, a přesně na tom osobní nástroje umírají. */
+      klient v datech nechal: posun fáze, faktura, nabídka, zápis z hovoru.
+      Zapsaná hodina bývala pátou stopou a odešla s evidencí hodin.
+      Vlastní pole by znamenalo další věc, kterou musím ručně udržovat,
+      a přesně na tom osobní nástroje umírají. */
   function posledniKontakt(k) {
     var jeho = jehoZakazky(k.id);
     var kdy = k.prvni || '';
@@ -452,7 +446,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     zakazkyKlienta(k.id).forEach(function (z) {
       (z.historie || []).forEach(function (h) { novejsi(h.kdy); });
     });
-    D.db.zaznamy.forEach(function (c) { if (jeho[c.zakazka]) novejsi(c.den); });
     D.db.platby.forEach(function (x) {
       if (!jeho[x.zakazka]) return;
       novejsi(x.vystaveno);
@@ -716,7 +709,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return b.cislo.localeCompare(a.cislo);
     });
     var out = jeho.slice(0, ZAKAZEK_STROP).map(function (z) {
-      // U hodinovky a u čerstvé poptávky cena ještě není. Místo nuly,
+      // U čerstvé poptávky cena ještě není, a po škrtu hodin ji nemá ani
+      // bývalá hodinovka, které se nedalo z čeho dopočítat. Místo nuly,
       // která by vypadala jako práce zadarmo, stojí fáze.
       var hodnota = z.cena
         ? '<span class="tab">' + cislo(z.cena) + '</span>'
@@ -769,12 +763,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       napořád.
 
       CO SE MAŽE A CO NE, stejnou zásadou jako u mazání zakázky
-      (preview/moduly/10-cas.js:833): maže se karta, nic víc. Zakázky
-      a nabídky se jen odvazují, protože ta práce se stala a to jednání
-      proběhlo, i když protějšek z přístroje zmizel. Smazat s klientem
-      i jeho zakázky by znamenalo, že jedno ťuknutí bere odpracované
-      hodiny, vystavené faktury a historii obchodu, a to je moc na
-      součástku, která se ovládá jedním spínačem.
+      v 10-cas.js: maže se karta, nic víc. Zakázky a nabídky se jen
+      odvazují, protože ta práce se stala a to jednání proběhlo, i když
+      protějšek z přístroje zmizel. Smazat s klientem i jeho zakázky by
+      znamenalo, že jedno ťuknutí bere vystavené faktury a historii
+      obchodu, a to je moc na součástku, která se ovládá jedním
+      spínačem.
 
       Kolik věcí se odvázalo, se říká nahlas. Odvázaná zakázka je totiž
       pořád v Jobs, jen bez jména klienta, a kdo to neví, hledá ji
@@ -855,13 +849,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       // Utraceno roste, tak se přestaví jen ta část zápisu, která se
       // změnila, a dosedne zespodu: kolo se otočilo nahoru. Počet zakázek
-      // a hodin je stav, u něj nahoru a dolů nic neznamená.
+      // je stav, u něj nahoru a dolů nic neznamená. Třetí statistika
+      // Hodin odešla s evidencí hodin, statistiky jsou dvě.
       var utracenoText = cislo(utraceno);
       var cifer = utracenoText.replace(/[^0-9]/g, '').length;
       var pole = pisCislo(el, 'utratil', utracenoText);
       if (pole) pole.classList.toggle('uzke', cifer >= 7);
       pisTise(el, 'zakazek', String(zakazkyKlienta(k.id).length));
-      pisTise(el, 'hodin', D.hodiny(minutyKlienta(k.id)));
 
       pis(el, 'krok', dalsiKrok(k));
       seznam(p(el, 'zakazky'), radkyZakazek(k),

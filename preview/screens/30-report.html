@@ -19,18 +19,19 @@
      ploch se nepočítají, a segmenty jsou tlačítka, takže na ně dojde
      i tabulátor: na PC se chodí klávesnicí.
 
-     Hodiny jsou JEDINÉ hlavní číslo obrazovky, commity vedlejší dvojice
-     s mikropopiskem. Dřív tu stála dvě stejně velká čísla a prala se
-     o pozornost; hierarchii má nést typografie, tak ji nese. Že se
-     hodiny a commity rozešly, říká pořád jedna rytá věta pod grafem,
-     a kvůli ní stojí obě čísla na jedné obrazovce.
+     Commity jsou jediné hlavní číslo obrazovky. Vedle nich stávaly
+     hodiny z přístroje a byly to ony, kdo nesl velké písmo; odešly
+     s evidencí hodin a s nimi i rytá věta o tom, že se hodiny
+     a commity rozešly. Zbylo jedno číslo, tedy žádná dvě, která by se
+     o pozornost prala.
 
      Commity jsou zvenku, z window.Etalon.zvenku.tym(), a jsou za jiné
-     období než hodiny: práce v Actions sbírá posledních třicet dní,
-     kdežto report je za týden nebo za měsíc. Proto okno souboru stojí
-     napsané v mikropopisku pod grafem. Tvrdit, že je to za totéž
+     období než zbytek reportu: práce v Actions sbírá posledních třicet
+     dní, kdežto report je za týden nebo za měsíc. Proto okno souboru
+     stojí napsané v mikropopisku pod grafem. Tvrdit, že je to za totéž
      období, by byla lež o cizí práci. Chybějící soubor není chyba,
-     jen se commity ani graf nekreslí.
+     jen se commity ani graf nekreslí; text na papíru stojí i bez nich,
+     protože se skládá z posunů fází, slibů a faktur.
 
      Týdny okna souboru leží rovnou na panelu, oddělené vlasovou linkou
      a vzduchem, ne na vlastní ploše. Obrazovka má JEDEN vystouplý
@@ -39,15 +40,15 @@
      svém výčtu vystouplých předmětů jmenuje. Sklo s třídou .obj, které
      tu chvíli stálo, bylo vedle té trvalé pilulky druhé, a plocha pod
      grafem po něm byla třetí stupeň dělení tam, kde stačí první dva
-     (pravidlo 3: mezera, linka, teprve pak plocha). Sloupce jsou dva na
-     týden a jsou to DVĚ NEZÁVISLÉ VELIČINY, tedy táž dvojice, jaká nad
-     grafem stojí čísly: vlevo hodiny z přístroje plnou plochou, vpravo
-     commity z GitHubu obrysem. JÁ je podmnožina VŠECH, tak leží UVNITŘ
-     sloupce commitů jako vyplněná část obrysu; dva díly vedle sebe
-     z něj dělaly samostatnou veličinu, a to není. Každá řada má vlastní
-     stupnici, protože hodina a commit nejsou tatáž jednotka a společná
-     stupnice by je srovnávala; říká to štítek nad grafem a legenda pod
-     ním. Okno je stupnice a období reportu značka na ní: plnou tuš mají
+     (pravidlo 3: mezera, linka, teprve pak plocha). Sloupec je jeden na
+     týden a je to táž veličina, jaká nad
+     grafem stojí číslem: commity z GitHubu obrysem. Druhou řadou bývaly
+     hodiny z přístroje plnou plochou a odešly s evidencí hodin, takže
+     zbyla jedna veličina a jedna stupnice. JÁ je podmnožina VŠECH, tak
+     leží UVNITŘ sloupce commitů jako vyplněná část obrysu; dva díly
+     vedle sebe z něj dělaly samostatnou veličinu, a to není. Říká to
+     legenda pod grafem. Okno je stupnice a období reportu značka na ní:
+     plnou tuš mají
      popisky týdnů protnutých obdobím reportu (třída protnuty), a když
      se období s oknem nepotkává ani jedním dnem, řekne to rytá věta.
 
@@ -86,18 +87,12 @@
      i popisky. */
   .s-report .telo > * { flex: none; }
 
-  /* Hlavní číslo a vedlejší dvojice. Hodiny 64 bodů, protože jsou to
-     jediné hlavní číslo obrazovky; commity o dvě třídy menší
-     s mikropopiskem. Zarovnané na účaří, aby obě čísla stála na jedné
-     lince a bylo vidět, že patří k sobě. */
-  .s-report .dvojice {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 20px;
-  }
+  /* Hlavní číslo. Commity 64 bodů, protože jsou to jediné hlavní číslo
+     obrazovky. Býval to řádek dvou čísel, hodin a commitů, zarovnaných
+     na účaří; hodiny odešly s evidencí hodin a rozvržení do dvou
+     sloupců s nimi. Jméno třídy dvojice zůstalo, protože ho zná
+     i @media na krátký displej níž. */
   .s-report .dvojice .hero { font-size: 64px; }
-  .s-report .dvojice .vedlejsi { text-align: right; min-width: 0; }
   .s-report .dvojice .lbl {
     margin-top: 6px;
     text-transform: none;
@@ -149,28 +144,27 @@
     flex: none;
     border-radius: 2px 2px 0 0;
   }
-  /* Materiál nese původ čísla: hodiny měří tenhle přístroj, tak jsou
-     plná plocha, commity jsou zvenku z GitHubu, tak jsou obrys. Vzorek
-     JÁ je obrys s vyplněnou spodní částí, protože přesně tak je JÁ
-     nakreslené i v grafu.
+  /* Materiál nese původ čísla: commity jsou zvenku z GitHubu, tak jsou
+     obrys. Vzorek JÁ je obrys s vyplněnou spodní částí, protože přesně
+     tak je JÁ nakreslené i v grafu. Vzorek plné plochy patřil hodinám
+     z přístroje a odešel s nimi.
 
      Obrys je pravý rámeček, ne vnitřní prstenec ve stínu: plochý režim
      z pohyb.css zahazuje stíny všem prvkům (.plochy * box-shadow none),
      takže z vnitřního prstence nezbude nic. Stálo to tu předtím a
      vzorek JÁ v plochém režimu mizel, i když ho preview/projdi.js má
-     v seznamu měřených ploch. Týž důvod jako na Kase za rok, viz
-     14-kasa-rok.html. */
-  .s-report .graf .legenda .plny { background: var(--ink-2); }
+     v seznamu měřených ploch. */
   .s-report .graf .legenda .obrys { border: 1px solid var(--ink); }
   .s-report .graf .legenda .podil {
     border: 1px solid var(--ink);
     background: linear-gradient(to top, var(--ink) 45%, rgba(0, 0, 0, 0) 45%);
   }
 
-  /* Týdny okna souboru. Dva sloupce na týden a jsou to dvě nezávislé
-     veličiny, ne dvakrát totéž: vlevo hodiny z přístroje, vpravo
-     commity z GitHubu. JÁ leží uvnitř sloupce commitů, protože je to
-     jeho podmnožina. Okno je stupnice a období reportu značka na ní:
+  /* Týdny okna souboru. Jeden sloupec na týden a jsou to commity
+     z GitHubu. Druhý sloupec byly hodiny z přístroje a odešel s nimi;
+     obal .duo po něm zbyl a drží dnes jediný díl. JÁ leží uvnitř
+     sloupce commitů, protože je to jeho podmnožina. Okno je stupnice
+     a období reportu značka na ní:
      plnou tuš mají popisky týdnů protnutých obdobím (třída protnuty),
      takže rozdíl dvou období (pravidlo 5 z tym/README.md) je mechanika
      přístroje, ne jen věta.
@@ -213,12 +207,10 @@
     width: 22px;
     border-radius: 2px 2px 0 0;
   }
-  /* Materiál nese původ čísla: hodiny měří tenhle přístroj, tak jsou
-     plná plocha, commity jsou zvenku z GitHubu, tak jsou obrys. Obrys
-     je pravý rámeček, ne vnitřní prstenec ve stínu: plochý režim
-     z pohyb.css stíny zahazuje a z celé řady commitů by nezbylo nic.
-     Týž důvod jako u hodin na Kase za rok, viz 14-kasa-rok.html. */
-  .s-report .okno .duo i.hod { background: var(--ink-2); }
+  /* Materiál nese původ čísla: commity jsou zvenku z GitHubu, tak jsou
+     obrys. Obrys je pravý rámeček, ne vnitřní prstenec ve stínu: plochý
+     režim z pohyb.css stíny zahazuje a z celé řady commitů by nezbylo
+     nic. */
   .s-report .okno .duo i.git {
     background: none;
     border: 1px solid var(--ink);
@@ -237,10 +229,9 @@
   /* Patka prázdné pozice, tedy rytina na základně. Týden bez hodnoty
      dřív nekreslil nic, a tři z pěti týdnů v tym.json mají nula
      commitů: z grafu zbývaly dva osamocené sloupce a popisky, které
-     nad sebou neměly nic. Patku má KAŽDÝ DÍL ZVLÁŠŤ, ne celý týden,
-     protože hodiny a commity jsou dvě veličiny a prázdná může být jen
-     jedna z nich. Díl s nulovou výškou stojí na základně, takže patka
-     leží přesně na ní.
+     nad sebou neměly nic. Patku nese díl, ne celý
+     týden: díl s nulovou výškou stojí na základně, takže patka leží
+     přesně na ní.
 
      Prázdný díl přitom musí přijít o svůj materiál: obrys nese rámeček
      a ten by i s nulovou výškou nechal po sobě dva body čáry, takže by
@@ -257,12 +248,9 @@
     border-radius: 1px;
     background: var(--rule-d);
   }
-  /* Useknutá hlava. Týž zoubek, jaký kreslí komponenta v etalon.css,
-     jenže ta ho věší na poslední díl celého sloupce (.bar.pretekla
-     i:last-of-type), takže by ho tady dostaly vždycky commity.
-     Přetéct může každá řada zvlášť, tak si zoubek nese ta, které se to
-     opravdu stalo. Vlastní jméno usek, stejné jako na Kase za rok
-     (14-kasa-rok.html), aby se nepletlo s třídou komponenty. */
+  /* Useknutá hlava. Týž zoubek, jaký kreslí komponenta v etalon.css.
+     Vlastní jméno usek, stejné jako na Kase za rok (14-kasa-rok.html),
+     aby se nepletlo s třídou komponenty. */
   .s-report .okno .duo i.usek {
     border-radius: 0;
     clip-path: polygon(0 0, 8% 4px, 16% 0, 24% 4px, 32% 0, 40% 4px, 48% 0,
@@ -346,19 +334,14 @@
      133 bodů, tedy o důvod víc ho na krátkém displeji neukazovat.
      Na 390x844 se nic neschovává, tam papír unese deset řádků.
 
-     Odchází graf, ne dvojice čísel: hodiny s commity jsou důvod, proč
-     obrazovka existuje, kdežto graf je stupnice k oknu souboru a to,
+     Odchází graf, ne číslo: graf je stupnice k oknu souboru a to,
      co říká slovy, zůstane v mikropopisku pod ním. Věta o tom, že se
      období s oknem nepotkává, se schválně NESCHOVÁVÁ: je to varování
      a varování se nezahazuje kvůli místu.
 
      S grafem odchází i o velikost hlavního čísla: 44 bodů je krok
      .hero.sm z etalon.css, tedy hodnota, která na stupnici písma už
-     je, ne číslo podle oka. Hodiny zůstávají i tak jediné hlavní číslo
-     obrazovky, protože commity vedle nich měří 21 bodů. S tím a s
-     krokem s1 nad dvojicí unese papír na iPhonu SE osm řádků i v tom
-     nejtěsnějším stavu, tedy pod filtrem Všichni a s větou o rozejití
-     hodin a commitů; hlídá to úkon v preview/projdi.js.
+     je, ne číslo podle oka.
 
      Mez je táž jako na nabídce: nad iPhonem SE (667) a pod nejmenším
      současným displejem (812). */
@@ -395,8 +378,8 @@
       </div>
 
       <!-- V galerii stojí obrazovka na Všech, i když výchozí v appce je Já.
-           Dvojice hodin a commitů je celý smysl téhle obrazovky a na jednom
-           člověku není poznat, že se dvě čísla můžou rozejít. -->
+           Podíl JÁ uvnitř sloupce commitů má co ukázat teprve tehdy, když
+           je v přístroji víc lidí. -->
       <div class="volic mt1" data-rada="kdo" style="--segu:2;--seg:1"
            role="group" aria-label="Čí práce">
         <i class="jezdec" aria-hidden="true"></i>
@@ -410,51 +393,39 @@
 
         <div class="rule bleed mt1"></div>
 
-        <!-- Hodiny velké, commity vedlejší. Do textu na papíru žádná
-             značka ani hierarchie nepatří, ten jde do schránky a v mailu
-             by z ní zbyl binec. -->
-        <div class="dvojice mt2">
-          <div>
-            <div class="hero"><span data-p="hodiny">12,5</span></div>
-            <span class="lbl" data-p="hodinyPod">hodin, 3 zakázky</span>
-          </div>
-          <div class="vedlejsi" data-p="git">
-            <div class="num tab" data-p="commity">27</div>
-            <span class="lbl" data-p="commityPod">commitů, 1&nbsp;200 přidaných, 340 ubraných</span>
-          </div>
+        <!-- Commity velké. Do textu na papíru žádná značka ani hierarchie
+             nepatří, ten jde do schránky a v mailu by z ní zbyl binec.
+             Bez souboru zvenku se celý blok schová: nula by tvrdila, že se
+             nic nenacommitovalo, kdežto pravda je, že se to neví. -->
+        <div class="dvojice mt2" data-p="git">
+          <div class="hero"><span data-p="commity">27</span></div>
+          <span class="lbl" data-p="commityPod">commitů, 1&nbsp;200 přidaných, 340 ubraných</span>
         </div>
 
         <!-- Týdny okna souboru na panelu, oddělené linkou a vzduchem.
-             Sloupce ukazují celé okno a v každém týdnu stojí dvě
-             veličiny vedle sebe: hodiny z přístroje plnou plochou a
-             commity z GitHubu obrysem, ve kterém je vyplněný podíl
-             člověka u přístroje. Každá řada má vlastní stupnici, jinak
-             by se srovnávaly hodiny s commity. Prázdná pozice kreslí
-             patku na základně, ne nic. Plnou tuš mají popisky týdnů
-             protnutých obdobím reportu; když se období s oknem
-             nepotkává ani jedním dnem, žádný popisek tuš nemá a řekne
-             to rytá věta pod grafem. Výšky jsou v procentech pásu,
-             pás drží <style> výš přes --pas.
+             Sloupce ukazují celé okno a v každém týdnu stojí commity
+             z GitHubu obrysem, ve kterém je vyplněný podíl člověka
+             u přístroje. Prázdná pozice kreslí patku na základně, ne nic.
+             Plnou tuš mají popisky týdnů protnutých obdobím reportu;
+             když se období s oknem nepotkává ani jedním dnem, žádný
+             popisek tuš nemá a řekne to rytá věta pod grafem. Výšky jsou
+             v procentech pásu, pás drží <style> výš přes --pas.
 
              Linka je uvnitř obalu, aby odešla s grafem: bez sloupců by
-             dělila dvojici čísel od mikropopisku, který k ní nepatří.
+             dělila číslo od mikropopisku, který k němu nepatří.
              Ze stejného důvodu je uvnitř i legenda. -->
         <div class="graf" data-p="graf">
           <div class="rule bleed"></div>
-          <div class="hstack between mt2">
-            <span class="lbl">Týdny okna</span>
-            <span class="lbl">Dvě stupnice</span>
-          </div>
+          <span class="lbl mt2">Týdny okna</span>
           <div class="bars okno mt1" data-p="okno" role="img"
-               aria-label="Týdny okna souboru, u každého hodiny z přístroje plnou plochou a commity z GitHubu obrysem, každá řada má vlastní stupnici, vyplněná část obrysu jsou commity člověka u přístroje, plnou tuší popisky týdnů protnutých obdobím reportu">
-            <div class="bar" title="týden od 12. 7., 0,0 h, 3 commity, z toho já 2"><span class="duo"><i class="hod pusto" style="height:0"></i><i class="git" style="height:30%"><b style="height:67%"></b></i></span><span class="pop">12. 7.</span></div>
-            <div class="bar" title="týden od 19. 7., 6,5 h, 6 commitů, z toho já 4"><span class="duo"><i class="hod" style="height:39%"></i><i class="git" style="height:60%"><b style="height:67%"></b></i></span><span class="pop">19. 7.</span></div>
-            <div class="bar" title="týden od 26. 7., 0,0 h, 0 commitů, z toho já 0"><span class="duo"><i class="hod pusto" style="height:0"></i><i class="git pusto" style="height:0"><b style="height:0"></b></i></span><span class="pop">26. 7.</span></div>
-            <div class="bar protnuty" title="týden od 2. 8., 12,5 h, 9 commitů, z toho já 6"><span class="duo"><i class="hod" style="height:75%"></i><i class="git" style="height:90%"><b style="height:67%"></b></i></span><span class="pop">2. 8.</span></div>
-            <div class="bar protnuty" title="týden od 9. 8., 9,0 h, 7 commitů, z toho já 5"><span class="duo"><i class="hod" style="height:54%"></i><i class="git" style="height:70%"><b style="height:71%"></b></i></span><span class="pop">9. 8.</span></div>
+               aria-label="Týdny okna souboru, u každého commity z GitHubu obrysem, vyplněná část obrysu jsou commity člověka u přístroje, plnou tuší popisky týdnů protnutých obdobím reportu">
+            <div class="bar" title="týden od 12. 7., 3 commity, z toho já 2"><span class="duo"><i class="git" style="height:30%"><b style="height:67%"></b></i></span><span class="pop">12. 7.</span></div>
+            <div class="bar" title="týden od 19. 7., 6 commitů, z toho já 4"><span class="duo"><i class="git" style="height:60%"><b style="height:67%"></b></i></span><span class="pop">19. 7.</span></div>
+            <div class="bar" title="týden od 26. 7., 0 commitů, z toho já 0"><span class="duo"><i class="git pusto" style="height:0"><b style="height:0"></b></i></span><span class="pop">26. 7.</span></div>
+            <div class="bar protnuty" title="týden od 2. 8., 9 commitů, z toho já 6"><span class="duo"><i class="git" style="height:90%"><b style="height:67%"></b></i></span><span class="pop">2. 8.</span></div>
+            <div class="bar protnuty" title="týden od 9. 8., 7 commitů, z toho já 5"><span class="duo"><i class="git" style="height:70%"><b style="height:71%"></b></i></span><span class="pop">9. 8.</span></div>
           </div>
           <div class="legenda lbl mt1">
-            <span class="cast"><i class="plny"></i>hodiny</span>
             <span class="cast"><i class="obrys"></i>commity</span>
             <span class="cast" data-p="legendaJa"><i class="podil"></i>já</span>
           </div>
@@ -470,35 +441,21 @@
         s oknem souboru nepotkává ani jedním dnem, plnou tuš proto nemá
         žádný týden.</div>
 
-        <!-- Věta, kvůli které ta dvě čísla stojí vedle sebe. Kreslí se jen
-             tehdy, když se hodiny a commity opravdu rozešly: věta, která
-             pokaždé říká, že je všechno v pořádku, se přestane číst.
-
-             Který den a který člověk, tady schválně NENÍ. Stojí to na
-             prvních dvou řádcích textu hned pod hranou papíru, a napsat
-             totéž dvakrát pod sebou je horší než to nenapsat vůbec. Text
-             to nést musí, protože se posílá sám a v mailu už žádná
-             obrazovka kolem něj nebude. -->
-        <div class="pod mt1" data-p="podezrele">Commity za 34 dní, ale žádné hodiny za období: Max.</div>
+        <!-- Pod grafem stávala rytá věta o tom, že se hodiny a commity
+             rozešly. Odešla s hodinami: bez druhého čísla není co s čím
+             srovnávat. -->
 
         <div class="papir mt1" data-lenis-prevent>
           <div class="text" data-p="text">Report, minulý týden
 3. až 9. srpna 2026, všichni
 
-HODINY
-Celkem 12,5 h, z toho 10,5 h k fakturaci, režie 2,0 h.
-  001 Zakázka 001 (Klient A), 6,0 h
-  002 Zakázka 002 (Klient B), 3,0 h
-  003 Zakázka 003 (Klient C), 1,5 h
-  Bez zakázky, 2,0 h
-
 SLOUČENÉ PULL REQUESTY
   8. 8. PR #412, acme/web, David, revizí: 2, 1 240 přidaných a 180 ubraných z PR včetně větve
   6. 8. PR #398, acme/api, Max, sloučil si sám, 420 přidaných a 60 ubraných z PR včetně větve
 
-HODINY ZA OBDOBÍ PROTI COMMITŮM ZA 34 DNÍ
-  Max, bez hodin a 9 commitů, 1 revize
-  David, 12,5 h a 18 commitů, 2 revize, 1 issue zavřené
+COMMITY ZA 34 DNÍ
+  Max, 9 commitů, 1 revize
+  David, 18 commitů, 2 revize, 1 issue zavřené
   Objem, řádky jen z výchozí větve: 1 200 přidaných, 340 ubraných; dny práce: David 8, Max 6.
   Na acme/mobil se nedosáhlo, jeho čísla v souhrnu nejsou.
   Otevřené pull requesty: David 2.
@@ -509,7 +466,7 @@ POSUNY FÁZÍ
   7. 8. 005 Zakázka 005 (Klient E), založeno
 
 SPLNĚNÉ SLIBY
-  9. 8. Poslat rozpis hodin za červenec, Klient D
+  9. 8. Poslat podklad k faktuře za červenec, Klient D
 
 VYSTAVENÉ FAKTURY
   6. 8. 2026/014, 30 000 Kč, záloha, 001 Zakázka 001 (Klient A)
@@ -532,9 +489,9 @@ VYSTAVENÉ FAKTURY
         <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg>
         <b>Nic se nestalo</b>
-        <span data-p="prazdnoVeta">Za minulý týden není v přístroji zapsaná
-        ani hodina, žádný posun fáze, splněný slib ani vystavená faktura.
-        Zkus delší období, nebo zapiš hodiny v Timesheetu.</span>
+        <span data-p="prazdnoVeta">Za minulý týden není v přístroji žádný
+        posun fáze, splněný slib ani vystavená faktura. Zkus delší období,
+        nebo posuň zakázku o fázi dál.</span>
       </div>
 
     </div>

@@ -218,15 +218,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       klic: 'zakazka',
       min: 0, max: 300000, krok: 5000,
       slovy: function (v) { return v ? D.cislo(v) + ' Kč' : 'žádná'; },
-      // Hodiny se neptají zvlášť a je to rozhodnutí, ne úspora řádku.
-      // Odhad je cena dělená sazbou, tedy kolik hodin ta cena při mojí
-      // sazbě zaplatí. Je to jediný předpoklad, který appka o cizí
-      // zakázce zná, a stojí na čísle, které si David sám nastavil.
-      // Druhé šoupátko na hodiny by vypadalo přesněji a přesnější by
-      // nebylo: skutečný odhad se dělá až na Nové zakázce, kam odsud
-      // vede cesta.
+      // Páka nese jen cenu. Vedle ní se posílal ještě odhad hodin
+      // (cena dělená sazbou), ze kterého si scenar() dopočítával
+      // týdenní zátěž a varování o kapacitě. Hodiny se nezapisují,
+      // takže by to byl předpoklad postavený na veličině, kterou
+      // přístroj nesbírá, a modul si ho nemá z čeho vzít.
+      //
+      // Následek se nezamlčuje: varování kapacity ve scenar() zaniklo
+      // celé. Stálo na db.nastaveni.tydenniStrop a na zapsaných
+      // hodinách a obě ta čísla odešla s datovou vrstvou. Scénář tedy
+      // odpovídá jen penězi, ne tím, jestli se práce do týdne vejde.
       zmena: function (v) {
-        return v ? { co: 'zakazka', cena: v, hodin: v / (D.db.nastaveni.sazba || 1) } : null;
+        return v ? { co: 'zakazka', cena: v } : null;
       }
     },
     {
@@ -603,10 +606,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // CESTA VEN
   //
-  // Scénář sám nic nezaloží, ale nesmí být slepá ulička. Když z něj
-  // má něco vzniknout, přenese se cena a odhad hodin do Nové zakázky.
-  // Opisovat dvě čísla ručně z obrazovky, která je má spočítaná,
-  // je přesně ta otrava, na které osobní nástroje umírají.
+  // Scénář sám nic nezaloží, ale nesmí být slepá ulička. Když z něj má
+  // něco vzniknout, přenese se cena do Nové zakázky. Vedle ní se
+  // přenášel i odhad, tedy cena dělená hodinovou sazbou; odešel
+  // s evidencí hodin, protože to byl počet hodin, jen jinak pojmenovaný.
+  // Opisovat cenu ručně z obrazovky, která ji má spočítanou, je přesně
+  // ta otrava, na které osobní nástroje umírají.
   // ============================================================
 
   function doNoveZakazky(el) {
@@ -615,7 +620,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!a) return;
     if (!s.zakazka) { a.rekni('Zatáhni napřed za páku Zakázka'); return; }
 
-    var hodin = Math.round(s.zakazka / (D.db.nastaveni.sazba || 1));
     a.jdi('nova');
 
     // Vyplňuje se až po přepnutí. Formulář si při prvním otevření pole
@@ -625,10 +629,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var form = document.querySelector('.view[data-view="nova"]');
     if (!form) return;
     var cena = form.querySelector('[data-pole="cena"]');
-    var odhad = form.querySelector('[data-pole="odhad"]');
     if (cena) cena.value = D.cislo(s.zakazka);
-    if (odhad) odhad.value = String(hodin);
-    a.rekni('Cena a odhad hodin ze scénáře');
+    a.rekni('Cena ze scénáře');
   }
 
   function plachtaPoznamek(el) {
@@ -655,7 +657,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ukaz(el, 'pristroj', maZustatek);
     ukaz(el, 'spodni', maZustatek);
     ukaz(el, 'vyzva', !maZustatek);
-    ukaz(el, 'zatez', maZustatek);
 
     kresliPaky(el, s);
 
@@ -667,7 +668,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     if (!maZustatek) return;
 
-    pis(el, 'zatez', D.hodiny(v.hodinTyden * 60) + ' h týdně');
     kresliMiru(el, v);
     kresliPravitko(el, v);
     kresliReci(el, v, zm.length > 0);

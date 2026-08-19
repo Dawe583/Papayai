@@ -4,6 +4,29 @@ Tenhle dokument počítá, ne přesvědčuje. Kde nemám tvrdý zdroj, je to nap
 Kde je číslo můj odhad, je označené jako odhad. Všechny přepočty jsou přes
 sazbu 1 200 Kč za hodinu a kurz ČNB k 5. 8. 2026 (1 USD je 20,937 Kč).
 
+**Doplněno po škrtu hodin, 19. srpna, a rozvaha tím zůstala nedopočítaná.**
+Rozpočet níž stojí z velké části na tom, že appka měří čas. Neměří: David
+rozhodl, že hodiny nebude nikdo zapisovat ani účtovat, a evidence času
+z appky odešla celá. Co z toho plyne pro čísla v tomhle dokumentu:
+
+- **Položka neevidovaného času, 43 200 Kč ročně, padá celá**, a s ní zhruba
+  10 000 Kč z ušetřené administrativy. Z odhadovaných 75 000 až 85 000 Kč
+  ročního přínosu zbývá **22 000 až 32 000 Kč**. Návratnost proti 150 až
+  250 hodinám vývoje se tím prodlužuje zhruba trojnásobně a nikdo ji znovu
+  nespočítal.
+- **Podmínka zabití přestala být měřitelná.** Zněla "míň než dvacet hodin
+  ve výkazu za třicet dní" a výkaz neexistuje. Nová se nenapsala, takže je
+  appka od 19. srpna bez podmínky zabití. Je to jediná zásada odsud, kterou
+  škrt zrušil a nic nedal místo ní.
+- **Co appka umí místo hodin, se v korunách nespočítalo.** Předvídatelnost
+  příjmu z Runway varuje dřív než tabulka, ale o kolik peněz to ročně je,
+  z ničeho, co v repozitáři leží, spočítat nejde. Přepisovat kvůli tomu
+  součty níž by znamenalo dosadit číslo, které nikdo nezměřil.
+
+Zbytek dokumentu se nepřepisuje: je to rozvaha z 5. srpna a přepsat ji
+zpětně podle pozdějšího rozhodnutí by z ní udělalo padělek. Podrobnosti
+drží `08-cim-nahradit-cas.md` a `16-backlog.md`, bod 3.
+
 ---
 
 ## 1. Shrnutí

@@ -42,9 +42,9 @@ Připojení přihlásí vlastním tokenem, ten odesílá: dotazy na GitHub API
 z vlastního prohlížeče. Offline appka funguje dál, jen se do ní nová
 data nestáhnou. Podrobně v hlavičce `preview/gh.js`.
 
-Co to naopak neumí: sdílet zakázky, hodiny a peníze. Ty zůstávají u
-každého svoje, přesně jak určuje `14-tym.md`. GitHub ukáže **práci na
-kódu**, ne obchodní data.
+Co to naopak neumí: sdílet zakázky a peníze. Ty zůstávají u každého
+svoje, přesně jak určuje `14-tym.md`. GitHub ukáže **práci na kódu**,
+ne obchodní data.
 
 ## 1. Rozdělovník, obrazovka Board
 
@@ -126,22 +126,25 @@ výpočet `report(od, do, kdo)` a `obdobi(jake)` v `preview/data.js`.
 
 | Zdroj | Co dá | Odkud |
 | --- | --- | --- |
-| `zaznamy` | odpracované hodiny podle zakázky a člověka | přístroj |
 | `zakazky[].historie` | posuny fází, tedy co se pohnulo | přístroj |
 | `sliby` | co bylo slíbeno a splněno | přístroj |
 | `platby` | vystavené faktury za období | přístroj |
 | `tym.json` | commity a otevřené pull requesty | GitHub |
 
-Hodiny a commity vedle sebe jsou ta zajímavá dvojice. Hodiny říkají,
-kolik to stálo, commity říkají, co z toho vzniklo. Ani jedno samo o sobě
-nestačí, protože hodina bez výstupu i commit bez hodiny jsou obojí
-podezřelé.
+**Řádek `zaznamy`, tedy odpracované hodiny, v tabulce stával první
+a odešel se škrtem hodin.** Původní myšlenka byla, že hodiny a commity
+vedle sebe jsou ta zajímavá dvojice: hodiny říkají, kolik to stálo,
+commity co z toho vzniklo. David hodiny neúčtuje a nikdo je nezapisuje,
+takže by ten sloupec byl nula vedle čísla, a nula, která znamená "nikdo
+nic nezapsal", se od nuly "nic se nedělo" na displeji nepozná. Hlavní
+číslo Reportu jsou proto commity samotné a `report()` minuty ani
+nepočítá.
 
-**Commity jsou za jiné období než hodiny** a nedá se to sesadit: soubor
-zvenku nese součet za člověka za posledních zhruba třicet dní, kdežto
-report je za týden nebo za měsíc. Proto to stojí napsané u čísla i
-v nadpisu oddílu ("HODINY ZA OBDOBÍ PROTI COMMITŮM ZA 30 DNÍ"). Tvrdit,
-že je to za totéž období, by byla lež o cizí práci.
+**Commity jsou za jiné období než zbytek reportu** a nedá se to sesadit:
+soubor zvenku nese součet za člověka za posledních zhruba třicet dní,
+kdežto report je za týden nebo za měsíc. Proto to stojí napsané u čísla
+i v nadpisu oddílu ("COMMITY ZA 30 DNÍ"). Tvrdit, že je to za totéž
+období, by byla lež o cizí práci.
 
 ### Výstup
 
@@ -166,9 +169,10 @@ to otázka, na kterou se člověk ptá teď, ne nastavení přístroje.
 ### Prázdno
 
 Prázdný report je platný výsledek, ne chyba, a má vlastní větu.
-Commity ho ale ruší: když v přístroji není ani hodina a na GitHubu přitom
-něco je, tak se něco stalo, a je to zrovna ten případ, kvůli kterému ta
-dvě čísla stojí vedle sebe.
+Commity ho ale ruší: když se v přístroji za období nepohnula fáze,
+nesplnil slib ani nevystavila faktura, a na GitHubu přitom něco je, tak
+se něco stalo, a je to zrovna ten případ, kvůli kterému ta dvě čísla
+stojí vedle sebe.
 
 ## 3. Napojení na GitHub
 
@@ -307,9 +311,10 @@ desku úkonů. Zpátky se jede tažením dolů, takže deska přijde zdola a
 zmizí dolů, a úkony, které vedou jinam, se hlásí jako návrat, ne jako
 cesta dál.
 
-Šest úkonů, ne šestnáct: **zapsat hodiny, nový zápis, zařadit Inbox,
-podklad k faktuře, report za týden, nová zakázka.** Návrh měl místo
-zařazení Inboxu "přiřadit práci", a to jediné se změnilo. Důvod je
+Pět úkonů, ne šestnáct: **nový zápis, zařadit Inbox, podklad k faktuře,
+report za týden, nová zakázka.** Šestý, zapsat hodiny, odešel se škrtem
+hodin. Návrh měl místo zařazení Inboxu "přiřadit práci", a to jediné se
+změnilo proti němu. Důvod je
 trojí: přiřazení potřebuje dvě rozhodnutí (co a komu), takže z něj jedno
 ťuknutí neudělá nikdo, u druhého člověka se tím stejně nic nepohne,
 protože data jsou podle `14-tym.md` u každého svoje, a rozdělovník na to
@@ -317,19 +322,22 @@ má celou obrazovku. Inbox se naproti tomu vysypává každý den a je to
 jeden ťuk bez jediné otázky.
 
 Jedno ťuknutí se myslí vážně. Tři úkony se udělají celé (Inbox se zařadí
-na místě, podklad i report se otevřou hotové) a tři se bez psaní
+na místě, podklad i report se otevřou hotové) a dva se bez psaní
 neobejdou, takže otevřou rovnou pole s kurzorem v něm.
 
 Úkon, který teď nejde udělat, se neztrácí: ztlumí se na tón potlačeného
 textu a místo údaje řekne důvod. Stav se počítá při každém kreslení a
 znovu při ťuknutí, protože se mezi vykreslením a prstem mohla změnit
-data. V prázdném přístroji jdou tři úkony ze šesti udělat hned.
+data. V prázdném přístroji jdou dva úkony z pěti udělat hned.
 
 ### Příkazy v Search
 
 `preview/moduly/30-zapis.js`, oddíl Příkazy. Search hledal v datech a
-nově nabízí i úkony: kdo napíše "hodiny", dostane kromě nálezů řádek
-**Zapsat hodiny**. Tím je úkon na dvě ťuknutí odkudkoli.
+nově nabízí i úkony: kdo napíše "faktura", dostane kromě nálezů řádek
+**Podklad k faktuře**. Tím je úkon na dvě ťuknutí odkudkoli. Původní
+příklad v tomhle odstavci byl "hodiny" a **Zapsat hodiny**; ten úkon
+zanikl se škrtem hodin, takže by se podle něj příkazy zkoušely na
+řádku, který se nikdy nerozsvítí.
 
 Jak to je postavené:
 
@@ -423,7 +431,7 @@ jednoho je to seznam podle naléhavosti, pro tým poloviční) a **GitHub**
 
 **Co z toho plyne:** ta polovina rozdělovníku, která chybí, se nedá
 dostavět jinak než serverem, viz poslední oddíl `14-tym.md`. Do té doby
-je nejcennější částí celé téhle etapy ta nejmenší: šest úkonů na tažení
+je nejcennější částí celé téhle etapy ta nejmenší: pět úkonů na tažení
 medailonu a příkazy v Search.
 
 ### 3. Privátní repozitář a zveřejnění tym.json

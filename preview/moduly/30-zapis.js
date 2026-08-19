@@ -750,17 +750,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // bez hlasu.
       ukaz(el, 'potvrdit', ceka.length > 0);
 
-      // Odkud se berou návrhy. Když v zápisu není jméno klienta ani
-      // zakázky, novyZapis() sáhne po zakázce z posledního zápisu hodin.
-      // Je poctivé to napsat, ne to nechat vypadat jako věštba. Dřív to
-      // řekly běžící stopky, ty jsou pryč (08-cim-nahradit-cas.md).
-      var posledni = D.db.zaznamy[D.db.zaznamy.length - 1];
-      var z = posledni && posledni.zakazka ? D.zakazka(posledni.zakazka) : null;
-      var radek = ukaz(el, 'naposled', !!z);
-      if (z && radek) {
-        pis(el, 'naposled', 'Naposledy zapsáno na ' + stitek(z) + ', tam zamíří i další zápisy.');
-        radek.dataset.id = z.id;
-      }
+      // Pod počtem stával řádek "Naposledy zapsáno na 001 Klient A".
+      // Vysvětloval, odkud bere novyZapis() návrh, když v textu není
+      // jméno klienta ani zakázky: sáhl po zakázce z posledního zápisu
+      // hodin. Hodiny se nezapisují, takže ten řádek neměl co číst
+      // a odešel i s odkazem na zakázku pod ním.
+      //
+      // Záložní větev v novyZapis() odešla s datovou vrstvou a nic ji
+      // nenahradilo: zápis, ve kterém není jméno klienta ani zakázky,
+      // zůstane nezařazený a zařadí ho člověk. Uhodnout zakázku z toho,
+      // co appka sbírá dnes, není z čeho.
 
       kresliOtevreny(el);
     }
@@ -856,9 +855,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // PŘÍKAZY
   //
   // Search hledá v datech a od téhle chvíle nabízí i to, co se dá
-  // UDĚLAT. Kdo napíše hodiny, dostane kromě nálezů řádek Zapsat
-  // hodiny. Tím je úkon na dvě ťuknutí odkudkoli, i ten, na který se
-  // pod medailonem nedostalo: šestice na desce Actions je zkratka pro
+  // UDĚLAT. Kdo napíše faktura, dostane kromě nálezů řádek Podklad
+  // k faktuře. Tím je úkon na dvě ťuknutí odkudkoli, i ten, na který se
+  // pod medailonem nedostalo: pětice na desce Actions je zkratka pro
   // ruku, tohle je zkratka pro toho, kdo ví, co chce, a umí to
   // pojmenovat. Oddíl 4 v docs/15-rozdelovnik-reporty-github.md.
   //
@@ -870,8 +869,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // POUŠTÍ JE MODUL ÚKONŮ, ne tenhle soubor. Obslouží ťuknutí na
   // libovolný řádek s data-ukon uvnitř plochy, kterou dostane, takže se
   // mu podá i plocha nálezů. Sem se tím nedostane ani kus toho, co úkon
-  // dělá, ani kus toho, kdy se dá udělat: hodiny se zapíšou stejně jako
-  // na desce, ztlumí se stejně a stejně řeknou, proč zrovna teď nejdou.
+  // dělá, ani kus toho, kdy se dá udělat: podklad se vystaví stejně jako
+  // na desce, ztlumí se stejně a stejně řekne, proč zrovna teď nejde.
   //
   // PŘÍKAZY JSOU POZNAT OD NÁLEZŮ. Mají vlastní skupinu s vlastním
   // popiskem a stojí nad nálezy. Nález někam vede, příkaz něco udělá,
@@ -944,8 +943,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** Sedí dotaz na název úkonu? Srovnávají se začátky slov, ne kus
       textu kdekoli uvnitř: název úkonu je krátká věta a hledá se v něm
       sloveso nebo podstatné jméno, ne slabika. Napsaných slov musí sedět
-      každé, takže "zapsat hodiny" najde jediný úkon, kdežto "hodiny"
-      najde všechny, kde se o hodinách mluví. */
+      každé, takže "nová zakázka" najde jediný úkon, kdežto "nový"
+      najde všechny, které tím slovem začínají. */
   function sediPrikaz(nazev, slova) {
     var vNazvu = proste(nazev).split(/\s+/);
     return slova.every(function (q) {
@@ -965,7 +964,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
-  /** Skupina příkazů. Nekrátí se jako nálezy: úkonů je šest, celá
+  /** Skupina příkazů. Nekrátí se jako nálezy: úkonů je pět, celá
       skupina se vejde, a zamlčený příkaz by se hledal na desce, tedy
       právě tou cestou, kterou má Search nahradit.
 

@@ -1751,9 +1751,10 @@ textarea.psaci { resize: none; line-height: 1.55; }
    člověk s telefonem o systémový kalendář přišel celý, a to je jediná
    cesta, jak datum zadat bez psaní.
 
-   Sdílený vzor, zatím nasazený jen v Settings. Detail zakázky, Nová
-   zakázka a Timesheet přijdou na řadu až po ověření validace
-   a přístupnosti (backlog 7), proto nativní datum o kus výš zůstává. */
+   Sdílený vzor, zatím nasazený jen v Settings. Detail zakázky a Nová
+   zakázka přijdou na řadu až po ověření validace a přístupnosti
+   (backlog 7), proto nativní datum o kus výš zůstává. Timesheet tady
+   stával třetí a zanikl se škrtem evidence hodin. */
 /* Drážku kreslí obal, ne pole: pole je průhledné a vyšší, než drážka
    vypadá, protože nese neviditelné rozšíření cíle ťuknutí na 44 bodů
    (03-design.md, Přístupnost bod 9). Drážka měří 26 bodů a input
@@ -3095,45 +3096,23 @@ body.plochy::after { display: none; }
 <div class="ram"><!-- Panel. Domovská obrazovka, hlavní číslo a co je dnes.
      Mřížka modulů tu není, ta patří do hlavní nabídky pod medailonem.
      Na panelu schválně nevystupuje žádný předmět, všechno je rytina.
-     Hlavní číslo je měsíc, statistiky mají vlastní rozsah, proto ho nesou
-     v popisku: hodiny jsou za týden a sedí na Týdenní pohled, peníze jsou
-     stejné jako na obrazovce Cash. Kontrolka drží jednu věc, která čeká nejdéle,
-     a když nehoří nic, zhasne a řádek to napíše. Prázdná kontrolka je stav,
-     ne chyba: znamená uklizeno.
-     Datum vede na Týdenní pohled, protože týden je okno o řád větší.
+     Hlavní číslo je měsíc a stejné jako na obrazovce Cash, tři statistiky
+     vedle něj čtou peníze jako cestu. Kontrolka drží jednu věc, která čeká
+     nejdéle, a když nehoří nic, zhasne a řádek to napíše. Prázdná kontrolka
+     je stav, ne chyba: znamená uklizeno.
+     Datum je jen datum. Vedlo na Týdenní pohled, ta obrazovka byla celá
+     o zapsaných hodinách a zanikla s nimi.
      Hlavní číslo se protočí jednou denně, při prvním otevření dne. Je to
      probuzení přístroje, ne přechod mezi dvěma hodnotami, takže se při
      každém návratu na panel neopakuje.
-     Hodiny dnes jsou rychlý zápis, náhrada za stopky, které jsou pryč
-     (08-cim-nahradit-cas.md). Píše se na poslední použitou zakázku, tu
-     pojmenuje popisek vedle pole a ťuknutím se mění. Zápis končí odchodem
-     z pole, tlačítko tady není: byl by to druhý úkon a na panelu navíc
-     druhý předmět. Kolik dnes už je, stojí vedle popisku Hodiny dnes,
-     protože otázka před zápisem zní zapsal jsem to dneska. Vedle sebe,
-     ne pod sebou: samostatný řádek na každý údaj by z rychlého zápisu
-     udělal formulář o třech řádcích a Dnešek by spadl pod lištu.
+     Rychlý zápis hodin, tedy pole s cílem vedle popisku, je pryč celý:
+     hodiny se nezapisují ani neúčtují, takže na panelu není co sčítat.
      Dnešek pod tím drží sliby na dnešek a čekající Inbox. Když není
      ani jedna, stojí tu prázdno. -->
 <style>
-  /* Cíl zápisu se mění ťuknutím, takže potřebuje cíl pro palec. Záporný
-     okraj ho vrací zpátky do řádku popisku, aby se kvůli němu nerozjel
-     rytmus mezer. Delší jméno klienta se ořízne, řádek se kvůli němu
-     nesmí zalomit na dva. */
-  .s-panel .tuk {
-    padding: 12px 0 12px 20px;
-    margin: -12px 0 -12px -20px;
-    cursor: pointer;
-    max-width: 62%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  /* Řádek s polem pod dvojicí popisků. Uvnitř dvojice platí deset bodů,
-     ne krok ze stupnice: popisek a hodnota jsou jedna věc, ne dvě. */
-  .s-panel .pair > .hstack + .hstack { margin-top: 10px; }
-  /* Pole si nebere celou šířku, vedle něj stojí cíl zápisu. Drážka pod
-     číslem ale musí končit tam, kde končí text, ne u okraje panelu. */
-  .s-panel .pair .psaci { flex: 1; min-width: 0; }
+  /* Tři pravidla, která tu stála na rychlý zápis hodin (cíl pro palec
+     u popisku, řádek s polem pod dvojicí popisků a šířka drážky), odešla
+     s ním. Na panelu se od té doby nepíše nic. */
 
   /* ============================================================
      HLAVA VE DVOU DRAHÁCH. Platí na celou appku, ne jen na Panel.
@@ -3235,7 +3214,7 @@ body.plochy::after { display: none; }
         <!-- Vystavené a nezaplacené. Stála tu odpracovaná doba za týden
              a bylo to na Panelu jediné číslo, které nebyly peníze: vedle
              K faktuře a Po lhůtě to nesedělo a v prázdné appce svítilo
-             0,0. Trojice teď čte peníze jako cestu: co ještě nešlo na
+             0,0. Trojice čte peníze jako cestu: co ještě nešlo na
              fakturu, co je vystavené a čeká, a co je po splatnosti. -->
         <div class="stat">
           <div class="n tab" data-p="cekaPanel">40 000</div>
@@ -3287,89 +3266,6 @@ body.plochy::after { display: none; }
   </div>
 </div></div>
 <p class="slot-cap">Panel</p>
-</div>
-<div class="phone-slot">
-<div class="ram"><!-- Týdenní pohled. Stáhne se z Panelu dolů, patří tedy k Panelu, ne do modulu.
-     Proto nemá v liště žádný aktivní slot, stejně jako Panel a Nabídka.
-     Okno je kalendářní týden, od pondělí, dnešek stojí jako poslední sloupeček.
-     Budoucí dny se nekreslí, přístroj ukazuje jen to, co se stalo.
-     Jediný přístroj je sloupečkový graf, zbytek je rytina.
-     Sloupečky sedí na výkaz hodin: pátek 6,5, sobota 3,5, neděle nic,
-     pondělí 2,5. Placené hodiny jsou hodiny na zakázce, režie je obchod,
-     tedy hovory a nabídky. Hodnota práce je za těch sedm dní, ne
-     vystavené faktury, ty patří na obrazovku Cash. Pod linkou stojí jeden řádek s tím,
-     co se za týden stalo. Druhý se sem nevejde, plocha je plná.
-     Tažením do stran se listuje po týdnech zpátky. Dopředu ne: příští týden
-     se ještě nestal, takže se gesto zamítne a graf zavrtí hlavou. -->
-<div class="phone">
-  <div class="screen s-tyden">
-    <i class="notch"></i>
-    <div class="statusbar">
-      <span>9:41</span>
-      <span class="sig"><i></i><i></i><i></i><i></i></span>
-    </div>
-
-    <div class="stage">
-
-      <span class="lbl mt3" data-p="rozsah">29. července až 4. srpna</span>
-
-      <div class="pair mt4">
-        <span class="lbl">Odpracováno</span>
-        <div class="hero"><span data-p="hodin">32,5</span><span class="unit">hodiny</span></div>
-      </div>
-
-      <div class="bars mt4" data-p="sloupce">
-        <div class="bar"><i style="height:49px"></i><span>Út</span></div>
-        <div class="bar"><i style="height:62px"></i><span>St</span></div>
-        <div class="bar"><i style="height:58px"></i><span>Čt</span></div>
-        <div class="bar"><i style="height:58px"></i><span>Pá</span></div>
-        <div class="bar"><i style="height:31px"></i><span>So</span></div>
-        <div class="bar"><i style="height:3px"></i><span>Ne</span></div>
-        <div class="bar hi"><i style="height:22px"></i><span>Po</span></div>
-      </div>
-
-      <div class="stats mt5">
-        <div class="stat">
-          <div class="n" data-p="placeno">25,0</div>
-          <span class="lbl">Placeno</span>
-        </div>
-        <div class="stat">
-          <div class="n" data-p="rezie">7,5</div>
-          <span class="lbl">Režie</span>
-        </div>
-        <div class="stat">
-          <div class="n" data-p="hodnota">30 000</div>
-          <span class="lbl">Hodnota</span>
-        </div>
-      </div>
-
-      <div class="rule bleed mt4"></div>
-
-      <div class="list" data-p="udalosti">
-        <div class="row">
-          <span class="k">Posun fáze</span>
-          <span class="v">Klient A, stavba</span>
-        </div>
-      </div>
-
-    </div>
-
-    <div class="dock">
-      <i class="dock-rule"></i>
-      <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
-      </div>
-      <i class="well-round"></i>
-      <button class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
-    </div>
-
-  </div>
-</div></div>
-<p class="slot-cap">Týdenní pohled</p>
 </div>
 <div class="phone-slot">
 <div class="ram"><!-- Hlavní nabídka. Vysune se po stisku medailonu a je to rozcestník po
@@ -3511,9 +3407,9 @@ body.plochy::after { display: none; }
      čtyřech řadách po čtyřech a žádná nezbyde. */
   /* Na skutečném telefonu tři sloupce, ne dva.
 
-     S devatenácti moduly dva sloupce nestačí: je z toho deset řad a ty
+     S osmnácti moduly dva sloupce nestačí: je z toho devět řad a ty
      se nevejdou na iPhone SE ani do rámečku galerie. Tři sloupce
-     dělají z devatenácti sedm řad, poslední o jedné značce.
+     z nich dělají šest řad bez zbytku.
 
      Mez je 360 bodů šířky a je změřená, ne odhadnutá. Plocha je šířka
      displeje bez 56 bodů okrajů, mezi sloupci je krok --s2, tedy 16:
@@ -3552,9 +3448,9 @@ body.plochy::after { display: none; }
     padding: 0;
     background: none;
     /* Písmo v tlačítku se nedědí, prohlížeč mu dosadí svoje. Značka je
-       tlačítko, takže devatenáct jmen modulů se dosud kreslilo systémovým
+       tlačítko, takže jména modulů se dosud kreslila systémovým
        bezpatkovým písmem, ne přibaleným Space Groteskem, a rozcestník byl
-       jediné místo appky, kde stálo devatenáct slov cizím písmem. Vidět
+       jediné místo appky, kde stálo osmnáct slov cizím písmem. Vidět
        to nebylo, protože jsou to verzálky o 9,5 bodu s prostrkáním.
        Patří to opravit v etalon.css u tlačítek bez vlastního písma
        (.back, .slot), viz výsledek; tady je to zatím na obrazovce. */
@@ -3566,15 +3462,15 @@ body.plochy::after { display: none; }
     transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
   }
 
-  /* Osamělá značka v poslední řadě. Devatenáct modulů na tři sloupce je
-     šest řad po třech a jedna značka navíc, a ta by stála vlevo dole sama
-     u kraje. Rozházená poslední řada je na klidné desce vidět, přesně
-     z téhož důvodu, pro který se nad prahem 900 kreslí čtyři sloupce
-     místo tří. Nestojí to ani bod: značka se jen posune do prostředního
-     sloupce, tedy na osu mřížky.
-     Počet modulů se mění vypínáním v úpravě, tak je pravidlo psané na
-     počet, ne na devatenáctku: platí, kdykoliv poslední značka zbyde
-     v řadě sama. Pro každou šířku zvlášť, protože sloupců je jinak. */
+  /* Osamělá značka v poslední řadě. Osmnáct modulů se na tři sloupce
+     dělí beze zbytku, takže dnes žádná značka sama nezbývá, ale pravidlo
+     tu zůstává: počet modulů se mění vypínáním v úpravě a hned u
+     sedmnácti by poslední značka stála vlevo dole sama u kraje.
+     Rozházená poslední řada je na klidné desce vidět, přesně z téhož
+     důvodu, pro který se nad prahem 900 kreslí čtyři sloupce místo tří.
+     Nestojí to ani bod: značka se jen posune do prostředního sloupce,
+     tedy na osu mřížky. Pravidlo je proto psané na počet, ne na konkrétní
+     číslo, a pro každou šířku zvlášť, protože sloupců je jinak. */
   .s-nabidka .mods > .mod:last-child:nth-child(2n + 1) { grid-column: 1 / -1; }
   .s-nabidka .mod:active { opacity: 0.78; transform: translateY(1px); transition-duration: 0.07s; }
   /* Stejné zakončení tahu jako v liště. Celá sada ikon leží na jedné
@@ -3810,13 +3706,6 @@ body.plochy::after { display: none; }
           <span class="lbl">Deadlines</span>
         </button>
 
-        <button class="mod" data-go="vykaz">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5h4"/></svg>
-          </span>
-          <span class="lbl">Timesheet</span>
-        </button>
-
         <button class="mod" data-go="revize">
           <span class="ico">
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M15.5 15.5l5 5"/><path d="M7.5 10.5l2 2 4-4"/></svg>
@@ -3913,8 +3802,8 @@ body.plochy::after { display: none; }
 </section>
 
 <section class="sect">
-<h2>Jobs a čas</h2>
-<p class="sub">Zakázka se založí, posune fází a Timesheet sečte hodiny. Stopky jsou pryč, hodiny se dopisují ručně, viz 08-cim-nahradit-cas.md.</p>
+<h2>Jobs</h2>
+<p class="sub">Zakázka se založí, posune fází a doplatí. Evidence hodin je pryč celá, zakázka se řídí cenou, fází a termínem.</p>
 <div class="line"></div>
 <div class="phones">
 <div class="phone-slot">
@@ -3926,8 +3815,9 @@ body.plochy::after { display: none; }
      Zakázky bez ceny, tedy péče a poptávka, do součtu nic nepřidají, proto
      je součet jen ze dvou řádků, i když jsou na stole tři.
      Péče je potlačená, protože se na ní nic nedělá, jen se hlídá.
-     Zakázka přes odhad hodin se prohne jako přetížená police. Stav nese
-     tvar i text v podřádku, ne barva: barva tu žádná není.
+     Přetížená police, tedy prohnutý řádek u zakázky přes odhad, je pryč.
+     Stála výhradně na zapsaných hodinách proti odhadu a s evidencí hodin
+     nemá z čeho vzniknout.
      Doplacené zakázky nemizí, jdou do zásuvky. Počítá se z nich obrat
      i limit DPH, takže se nesmí zahodit, ale na ponku už nemají co dělat.
      Nad seznamem je slot na filtr Já a Všichni, ale prázdný. Stála v něm
@@ -4004,22 +3894,6 @@ body.plochy::after { display: none; }
   }
   .s-zakazky .filtr .kdo.on { color: var(--ink); }
 
-  /* Přetížená police. Zakázka, která přelezla odhad hodin, se prohne:
-     linka pod ní se uprostřed propadne. Následující řádek proto svou
-     rovnou linku vypustí, jinak by police měla dvě dna. */
-  .s-zakazky .item.prohnuta { position: relative; }
-  .s-zakazky .item.prohnuta::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -4px;
-    height: 8px;
-    border-bottom: 1px solid var(--rule-d);
-    border-radius: 0 0 46% 46% / 0 0 100% 100%;
-  }
-  .s-zakazky .item.prohnuta + .item { border-top-color: transparent; box-shadow: none; }
-
   /* Zásuvka. Táhne se za úchyt, tedy za vyfrézovanou drážku pod popiskem.
      Čelo zásuvky je jen rytá linka, protože zavřená zásuvka z ponku
      nevystupuje. Vysunutí je pohyb zásuvky, ne rozbalení seznamu. */
@@ -4084,10 +3958,10 @@ body.plochy::after { display: none; }
           <span class="side txt tab">60 000</span>
         </div>
 
-        <div class="item prohnuta" data-go="zakazka" data-id="z002">
+        <div class="item" data-go="zakazka" data-id="z002">
           <div>
             <div class="txt">002 Klient B</div>
-            <div class="sub">Zakázka 002, nabídka, 46 z 44 hodin</div>
+            <div class="sub">Zakázka 002, nabídka</div>
           </div>
           <span class="side txt tab">40 000</span>
         </div>
@@ -4149,11 +4023,16 @@ body.plochy::after { display: none; }
      Pásek je zároveň ovládání: ťuknutím se vysune plocha s posunem fáze
      a s historií, tedy s tím, jak dlouho zakázka ležela ve které fázi.
      Historie na panel nepatří, je to log, ne stav.
-     Čísla jsou čtyři a každé nese svůj údaj v popisku vlevo a přepisovatelnou
+     Čísla jsou tři a každé nese svůj údaj v popisku vlevo a přepisovatelnou
      hodnotu vpravo: co je spočítané, stojí u popisku, co se dá změnit, stojí
      jako hodnota. Jednotky se u nich nepíšou. Popisek říká, co to je, a bez
-     nich mají všechna čtyři pole stejně široký sloupec, tedy společnou hranu. Kontrolní seznam z Mozku visí na popisku Dalšího kroku,
-     protože pátý řádek by z výpisu čísel udělal tabulku. Otvírá se do plochy,
+     nich mají všechna pole stejně široký sloupec, tedy společnou hranu.
+     Řádky Hodiny a Skutečná sazba odešly s evidencí hodin: obojí se dalo
+     spočítat jedině ze zapsaných hodin. Odhad zůstává jako holé číslo,
+     protože je to pole, ze kterého se má stát míra rozsahu; čím se hodina
+     nahradí, rozhodne datová vrstva, ne tahle obrazovka.
+     Kontrolní seznam z Mozku visí na popisku Dalšího kroku,
+     protože čtvrtý řádek by z výpisu čísel udělal tabulku. Otvírá se do plochy,
      v odškrtávání se musí mít kde trefit.
      Smazání je nevratné, proto je pod sklopnou krytkou a ne v dialogu.
      Krytka se musí odklopit, takže se to nestane loktem. Pant má nahoře,
@@ -4178,19 +4057,6 @@ body.plochy::after { display: none; }
      pro palec. Záporný okraj ho vrací zpátky do řádku popisku. */
   .s-zakazka .pair > .hstack + .psaci { margin-top: 10px; }
   .s-zakazka .tuk { padding: 14px 0 14px 22px; margin: -14px 0 -14px -22px; cursor: pointer; }
-  /* Tlačítko je na téhle obrazovce užší, aby se pod čísla vešlo i s
-     krytkou vedle sebe, ale ne nižší: 44 bodů je spodní mez cíle pro
-     palec a krytka vedle něj je stejně vysoká, takže řádka o výšce
-     tlačítka nezávisí a srovnání na 44 nestojí ani bod. Obsah se musí
-     vystředit flexem, samotná minimální výška by nápis nechala nahoře. */
-  .s-zakazka .pill {
-    padding: 12px 22px;
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
   /* Zpátky je 14 bodů vysoké, protože je to jen šipka a rytý popisek.
      Cíl pro palec ale musí mít 44, tak si ho roztáhne neviditelným
      polem, které leží mimo tok. Padding se sem dát nedá, ten by přepsal
@@ -4281,6 +4147,10 @@ body.plochy::after { display: none; }
             <span class="k" data-p="terminLbl">Termín, za 12 dní</span>
             <span class="v"><input class="psaci hodnota" type="date" data-pole="termin" value="2025-08-16" aria-label="Termín"></span>
           </div>
+          <div class="row">
+            <span class="k">Odhad</span>
+            <span class="v"><input class="psaci hodnota tab" data-pole="odhad" inputmode="numeric" value="60" aria-label="Odhad rozsahu práce"></span>
+          </div>
         </div>
 
         <div class="pair mt2 roste2">
@@ -4291,14 +4161,17 @@ body.plochy::after { display: none; }
           <input class="psaci" data-pole="krok" value="Poslat náhled ke schválení." aria-label="Další krok">
         </div>
 
-        <div class="hstack between mt2 roste1">
+        <div class="hstack mt2 roste1">
           <div class="krytka">
             <button class="spinac" data-akce="smaz">Ano, smazat</button>
             <i class="viko"><span class="lbl">Smazat</span></i>
           </div>
           <!-- Hlavní akce zakázky je vystavit z ní podklad k faktuře.
                Stálo tu Zapsat hodiny, což s hodinami odešlo, a bylo to
-               navíc tak dlouhé, že tlačítko vyteklo z desky ven. -->
+               navíc tak dlouhé, že tlačítko vyteklo z desky ven.
+               Změřeno na skutečném telefonu: přesah je nula, rám
+               galerie má 246 bodů a krytka 120 plus tlačítko 126 je
+               přesně 246, takže se přetéká jen v tom rámu. -->
           <button class="pill solid" data-akce="fakturovat">Fakturovat</button>
         </div>
 
@@ -4332,7 +4205,7 @@ body.plochy::after { display: none; }
      10 bodů. Dřív měla všechna čtyři místa stejné s3 a formulář se četl
      jako jedna nerozlišená hromada. Přeskupení je o 20 bodů levnější,
      takže se za ně nikde neplatí.
-     Klient s Typem a Odhad hodin s Termínem stojí vedle sebe, aby se šest
+     Klient s Typem a Odhad s Termínem stojí vedle sebe, aby se šest
      hodnot vešlo na plochu bez stlačování rozestupů. Dvojice se rovnají
      podle horní hrany: pod Klientem visí ještě popisek kartotéky, takže
      na střed by popisek Typu klesl o řádek níž než popisek Klienta
@@ -4356,9 +4229,6 @@ body.plochy::after { display: none; }
      Rytý popisek je vodicí linka formuláře a ta musí být vodorovná.
      Výšku řádky to nemění, tu nese vyšší z obou sloupců tak jako tak. */
   .s-nova .hstack.between { align-items: flex-start; }
-  /* Druh ceny stojí vedle částky a nesmí ji utlačit. */
-  .s-nova .volba-ceny { width: 88px; flex: none; text-align: right; }
-
   /* Odpověď kartotéky pod polem Klient. Není to popisek pole, je to věta:
      modul sem píše Známý klient, Nový klient založí se, nebo Vybrat ze
      známých a počet. Rytým mikropopiskem to být nesmí ze dvou důvodů.
@@ -4439,18 +4309,22 @@ body.plochy::after { display: none; }
         <input class="psaci" data-pole="nazev" placeholder="Krátký název" value="Zakázka 001" aria-label="Název">
       </div>
 
+      <!-- Cena je jedno pole a jedna částka. Vedle něj stávala páčka
+           druhu ceny, pevná proti hodinové; typ ceny zanikl se škrtem
+           hodin a pole zůstalo samo, tedy přímo v pair, ne v obalu
+           hstack, který by po něm nechal prázdné místo napravo. -->
       <div class="pair mt4">
         <span class="lbl">Cena</span>
-        <div class="hstack">
-          <input class="psaci tab" data-pole="cena" inputmode="numeric" placeholder="0" value="60 000" aria-label="Cena">
-          <div class="txt psaci volba-ceny" data-akce="cenaTyp" data-p="cenaTyp">pevná</div>
-        </div>
+        <input class="psaci tab" data-pole="cena" inputmode="numeric" placeholder="0" value="60 000" aria-label="Cena">
       </div>
 
       <div class="hstack between mt2 roste2">
+        <!-- Odhad je holé číslo. Býval to odhad hodin, jenže hodiny se
+             nezapisují ani neúčtují, takže se pole nemá s čím poměřovat;
+             čím se hodina nahradí, rozhodne datová vrstva. -->
         <div class="pair">
-          <span class="lbl">Odhad hodin</span>
-          <input class="psaci tab" data-pole="odhad" inputmode="numeric" placeholder="0" value="60" aria-label="Odhad hodin">
+          <span class="lbl">Odhad</span>
+          <input class="psaci tab" data-pole="odhad" inputmode="numeric" placeholder="0" value="60" aria-label="Odhad rozsahu práce">
         </div>
         <div class="pair right">
           <span class="lbl">Termín</span>
@@ -4481,156 +4355,12 @@ body.plochy::after { display: none; }
 </div></div>
 <p class="slot-cap">Nová zakázka</p>
 </div>
-<div class="phone-slot">
-<div class="ram"><!-- Timesheet, česky výkaz hodin. Jediné místo, kde hodiny vznikají,
-     a rozpis za měsíc.
-     Stopky jsou pryč (08-cim-nahradit-cas.md), takže se čas nikde neměří,
-     jen zapisuje. Na denním zápisu stojí položka z 06-penize.md, skutečná
-     hodinová sazba u pevné ceny i podklad k faktuře, a spočítá se
-     jen tehdy, když se zapisuje každý den. Proto je zápis hlavní úkon
-     nahoře, ne řádek pod výpisem.
-     Shora dolů: měsíc a součty, tedy proč jsem tady, pak zápis, pak dny.
-     Měsíc se přepíná šipkami po stranách popisku. Dopředu jen po tenhle
-     měsíc: příští se ještě nestal, tam se listovat nedá.
-     Zapisuje se na poslední použitou zakázku, takže se ve všední den nic
-     nevybírá. Popisek vpravo přehazuje mezi zakázkou a režií, řádek pod
-     ním otevře výběr zakázky. Den je předvyplněný na dnešek.
-     Jediný vystouplý předmět je tlačítko Zapsat. Podklad k faktuře je jen
-     obtažený, protože je to odchod z obrazovky, ne její úkon.
-     Dny jsou obyčejné řádky .list.tight, žádné vlastní CSS. Součty sedí
-     na Týdenní pohled: 2. 8. je 3,5 a 4. 8. je 2,5, tedy stejné hodnoty,
-     jaké mají sloupečky So a Po. Starší dny jsou pod nimi, výpis se roluje.
-     Devět hodin k fakturaci je Klient A, tři a půl je nabídka pro
-     Klienta B, a ta se nefakturuje, proto je u řádku napsané režie.
-     Koruny jsou hodnota placených hodin při sazbě z nastavení, ne
-     vystavené faktury. -->
-<style>
-  /* Šipky měsíce. Rytina, ne tlačítka: plocha by tu byla druhý předmět.
-     Záporný okraj vrací velký dotykový cíl zpátky do řádku popisku,
-     aby se kvůli němu nerozjel rytmus mezer. */
-  .s-vykaz .krok { padding: 12px; margin: -12px; border: 0; background: none; cursor: pointer; line-height: 0; }
-  .s-vykaz .krok svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none; }
-  .s-vykaz .krok:active svg { stroke: var(--ink); }
-  /* Hodnota pod dvojicí popisků. Uvnitř dvojice platí deset bodů. */
-  .s-vykaz .pair > .hstack + .hero,
-  .s-vykaz .pair > .hstack + .psaci { margin-top: 10px; }
-  /* Přehození zakázka nebo režie je ovládání, tak musí mít cíl pro palec.
-     Záporný okraj ho vrací zpátky do řádku popisku. */
-  .s-vykaz .tuk { padding: 12px 0 12px 20px; margin: -12px 0 -12px -20px; cursor: pointer; }
-  /* Cíl zápisu je řádek k ťuknutí, ne k psaní, takže je vyšší než pole.
-     Dlouhé jméno zakázky se ořízne, řádek se nesmí zalomit na dva. */
-  .s-vykaz .volba { padding: 9px 0 10px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* Kolik a Den stojí vedle sebe, aby zápis byl jedna obrazovka bez
-     rolování. Den se zarovná doprava, na svou hranu. */
-  .s-vykaz .hstack.between > .pair { flex: 1; min-width: 0; }
-  .s-vykaz .pair.right .psaci { text-align: right; }
-</style>
-<div class="phone">
-  <div class="screen s-vykaz">
-    <i class="notch"></i>
-    <div class="statusbar">
-      <span>9:41</span>
-      <span class="sig"><i></i><i></i><i></i><i></i></span>
-    </div>
-
-    <div class="stage">
-
-      <div class="pair mt3">
-        <div class="hstack between">
-          <button class="krok" data-akce="mesic-zpet" aria-label="Předchozí měsíc">
-            <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
-          </button>
-          <span class="lbl" data-p="mesic">Srpen</span>
-          <button class="krok" data-akce="mesic-vpred" aria-label="Další měsíc">
-            <svg width="14" height="14" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
-          </button>
-        </div>
-        <div class="hero"><span data-p="hodin">12,5</span><span class="unit">hodiny</span></div>
-      </div>
-
-      <div class="stats mt4">
-        <div class="stat">
-          <div class="n" data-p="fakturace">9,0</div>
-          <span class="lbl">K fakturaci</span>
-        </div>
-        <div class="stat">
-          <div class="n" data-p="rezie">3,5</div>
-          <span class="lbl">Režie</span>
-        </div>
-        <div class="stat">
-          <div class="n" data-p="koruny">10 000</div>
-          <span class="lbl">Korun</span>
-        </div>
-      </div>
-
-      <div class="rule bleed mt4"></div>
-
-      <div class="pair mt3">
-        <div class="hstack between">
-          <span class="lbl">Zapsat hodiny</span>
-          <span class="lbl tuk" data-akce="druh" data-p="druh">Zakázka</span>
-        </div>
-        <div class="txt psaci volba" data-akce="naco" data-p="cil">001 Klient A</div>
-      </div>
-
-      <div class="hstack between mt3">
-        <div class="pair">
-          <span class="lbl">Kolik</span>
-          <input class="psaci tab" data-pole="hodiny" inputmode="decimal"
-                 placeholder="0,0" aria-label="Kolik hodin">
-        </div>
-        <div class="pair right">
-          <span class="lbl">Den</span>
-          <input class="psaci" type="date" data-pole="den" value="2026-08-04" aria-label="Den">
-        </div>
-      </div>
-
-      <div class="center mt3">
-        <button class="pill solid" data-akce="zapis">Zapsat</button>
-      </div>
-
-      <div class="rule bleed mt4"></div>
-
-      <div class="list tight" data-p="rozpis">
-        <div class="row">
-          <span class="k">4. 8. Klient A</span>
-          <span class="v">2,5</span>
-        </div>
-        <div class="row">
-          <span class="k">2. 8. Klient B, režie</span>
-          <span class="v">3,5</span>
-        </div>
-      </div>
-
-      <div class="center mt3">
-        <button class="pill ghost" data-go="faktura">Podklad k faktuře</button>
-      </div>
-
-    </div>
-
-    <div class="dock">
-      <i class="dock-rule"></i>
-      <div class="slots">
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
-        <span class="hole"></span>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
-        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
-      </div>
-      <i class="well-round"></i>
-      <button class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
-    </div>
-
-  </div>
-</div></div>
-<p class="slot-cap">Timesheet</p>
-</div>
 </div>
 </section>
 
 <section class="sect">
 <h2>Peníze</h2>
-<p class="sub">Etapa dvě. Cash se počítá z plateb a hodin, limit DPH hlídá kalendářní rok a podklad k faktuře z toho vypadne.</p>
+<p class="sub">Etapa dvě. Cash se počítá z plateb, limit DPH hlídá kalendářní rok a podklad k faktuře z toho vypadne.</p>
 <div class="line"></div>
 <div class="phones">
 <div class="phone-slot">
@@ -4640,15 +4370,19 @@ body.plochy::after { display: none; }
      je rytina, tedy typografie, vlasové linky a dvě hladiny. Kč je rytá značka
      jednotky vedle počítadla, jako štítek na stroji.
 
-     Rozpad pod linkou drží čtyři různé peníze, ne jednu sumu: zaplaceno je na
-     účtu, nefakturováno je odvedená práce bez faktury, po splatnosti je faktura,
-     která měla dorazit, a čeká je zbytek vystavených faktur, kterým splatnost
-     ještě neuběhla. Po splatnosti se nesčítá s čekáním, jinak by stejné peníze
-     stály na panelu dvakrát. Leží vedle sebe jako pole dvakrát dva, tedy rytý
-     popisek a pod ním hodnota, protože jsou to čtyři rovnocenné díly jednoho
-     čísla nad nimi a sloupec čtyř řádků z nich dělal žebřík. Díl po splatnosti
-     se při nenulové částce propadne na konec pole a nabere plnou tuš, protože
-     je to jediné číslo v rozpadu, které si žádá reakci.
+     Rozpad pod linkou drží troje různé peníze, ne jednu sumu: zaplaceno je na
+     účtu, po splatnosti je faktura, která měla dorazit, a čeká je zbytek
+     vystavených faktur, kterým splatnost ještě neuběhla. Po splatnosti se
+     nesčítá s čekáním, jinak by stejné peníze stály na panelu dvakrát. Čtvrtý
+     díl, nefakturováno, byla odvedená práce bez faktury a odešel s evidencí
+     hodin: jediné číslo, které ho uměl spočítat, byly zapsané hodiny krát sazba.
+     Zbylé tři leží v poli o dvou sloupcích, tedy rytý popisek a pod ním
+     hodnota, protože jsou to rovnocenné díly jednoho čísla nad nimi a sloupec
+     řádků z nich dělal žebřík. Třetí díl zbývá ve druhé řadě sám: pole se
+     čtvrtým dílem zarovnané bylo, se třemi je poslední buňka prázdná, a je
+     to menší škoda než držet na desce číslo, které se nemá z čeho spočítat. Díl po splatnosti se při nenulové částce propadne
+     na konec pole a nabere plnou tuš, protože je to jediné číslo v rozpadu,
+     které si žádá reakci.
 
      Limit DPH se od 1. 1. 2025 počítá za kalendářní rok, ne za klouzavých
      dvanáct měsíců, proto u popisku stojí "letos". Stupnice jde od nuly po
@@ -4700,16 +4434,17 @@ body.plochy::after { display: none; }
   .s-kasa .flaps.drobne .flap { min-width: 18px; padding: 4px 3px 5px; font-size: 19px; }
   .s-kasa .flaps.drobne .flap.gap { min-width: 5px; }
 
-  /* Rozpad je pole čtyř údajů, ne žebřík čtyř řádků.
+  /* Rozpad je pole údajů, ne žebřík řádků. Údaje byly čtyři, dnes tři:
+     nefakturováno se počítalo ze zapsaných hodin a odešlo s nimi.
 
-     Čtyři peníze jsou čtyři rovnocenné díly jednoho čísla nad nimi, tedy
-     pole na panelu: rytý popisek a pod ním hodnota, dvakrát dva. Sloupec
+     Peníze jsou rovnocenné díly jednoho čísla nad nimi, tedy pole na
+     panelu: rytý popisek a pod ním hodnota, dva sloupce. Sloupec
      řádků měřil 184 bodů a z 346 bodů šířky spotřeboval sotva dvě
-     třetiny, protože "Nefakturováno 30 000" je krátká dvojice a zbytek
+     třetiny, protože "Po splatnosti 10 000" je krátká dvojice a zbytek
      řádku byl prázdný smalt. Pole měří 91 bodů a šířku využije celou.
 
      Vlasové linky mezi díly jsou pryč. Oddělovat se má nejdřív mezerou
-     a teprve pak linkou (docs/03-design.md), a čtyři díly jednoho čísla
+     a teprve pak linkou (docs/03-design.md), a díly jednoho čísla
      k sobě patří, takže je nemá co rozřezávat. Linka nad polem zůstává:
      ta odděluje hlavu od zbytku desky, a to je jiná práce. */
   .s-kasa .list.rozpad-pole {
@@ -4753,8 +4488,8 @@ body.plochy::after { display: none; }
      ve vlastním stylu Panelu, tady je jen značka a důvod: počítadlo měří
      184 bodů a v ploše široké 620 vedle něj zbývalo 436 bodů prázdna,
      zatímco rozpad, tedy tytéž peníze rozebrané na části, ležel pod ním.
-     Do boku o 344 bodech se pole dvakrát dva vejde stejně jako na
-     telefon, jen je vedle počítadla a ne pod ním. Linka přes celou
+     Do boku o 344 bodech se pole vejde stejně jako na telefon, jen je
+     vedle počítadla a ne pod ním. Linka přes celou
      plochu, která mezi nimi na telefonu je, se nad prahem posune pod
      obojí, takže odděluje hlavu od zbytku obrazovky, ne číslo od jeho
      rozpadu. */
@@ -5000,10 +4735,6 @@ body.plochy::after { display: none; }
           <span class="k">Zaplaceno</span>
           <span class="v" data-p="zaplaceno">20 000</span>
         </div>
-        <div class="row">
-          <span class="k">Nefakturováno</span>
-          <span class="v" data-p="nefakturovano">30 000</span>
-        </div>
         <div class="row" data-p="radekCeka">
           <span class="k">Čeká</span>
           <span class="v muted" data-p="ceka">0</span>
@@ -5018,8 +4749,8 @@ body.plochy::after { display: none; }
         <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
         <b>V kase nic není</b>
-        Žádná platba ani rozdělaná práce. Až vystavíš první podklad k faktuře,
-        sečte se to sem samo.
+        Žádná zaplacená ani vystavená faktura. Až vystavíš první podklad
+        k faktuře, sečte se to sem samo.
       </div>
 
       <div class="pair mt3">
@@ -5125,13 +4856,10 @@ body.plochy::after { display: none; }
      hlavní dílky stupnice, jako na skutečné stupnici. Sloupeček tohoto měsíce
      je plný, protože ještě neskončil a není s ostatními srovnatelný.
 
-     Sloupeček je dvojice, ne jeden díl. Vlevo plnou tuší peníze, vpravo obrysem
-     odpracované hodiny. Hodiny se do rok() počítaly odjakživa a zahazovaly se,
-     přitom právě ony vysvětlují sloupec peněz: měsíc s hodinami a bez peněz je
-     odvedená a nevyfakturovaná práce, měsíc s penězi a bez hodin je doplatek za
-     práci dřívější. Bez druhé řady je z grafu jen výkyv bez důvodu. Každá řada
-     má vlastní stupnici, protože koruny a hodiny nejsou táž veličina, a říká to
-     legenda nad grafem.
+     Sloupeček je jeden díl a jsou to peníze. Druhou řadou bývaly odpracované
+     hodiny obrysem, které měly vysvětlit výkyv v penězích; s evidencí hodin
+     odešly celé a legenda nad grafem s nimi. Zbyla jedna veličina, jedna
+     stupnice a plná tuš.
 
      Čárkovaná ryska napříč grafem je měsíční průměr. Ten dřív stál jen číslem
      pod grafem, takže se nedalo poznat, které měsíce byly nad ním a které pod
@@ -5171,26 +4899,17 @@ body.plochy::after { display: none; }
     width: 100%;
     height: 100%;
   }
+  /* Obal .duo zůstal po dvojici řad a drží dnes jediný sloupec. Šířku si
+     bere podle pozice, ne celou: dvanáct plných dlaždic vedle sebe je pruh,
+     ne graf. */
   .s-kasa-rok .bars .bar .duo i {
-    width: calc(50% - 1px);
-    max-width: 11px;
+    width: 100%;
+    max-width: 14px;
     border-radius: 2px 2px 0 0;
   }
-  /* Hodiny jsou obrys, ne výplň: je to druhá veličina na vlastní stupnici
-     a nesmí se číst jako další peníze. Obrys je pravý rámeček, ne vnitřní
-     prstenec ve stínu: plochý režim z pohyb.css stíny zahazuje a z hodin
-     by nezbylo nic. */
-  .s-kasa-rok .bars .bar .duo i.hod {
-    background: none;
-    border: 1px solid var(--ink-2);
-  }
-  .s-kasa-rok .bars .bar.hi .duo i.hod { background: none; border-color: var(--ink); }
-
-  /* Useknutá hlava. Komponenta ji v .bars věší na poslední díl sloupce, tedy
-     by ji tady dostaly vždycky hodiny. Přetéct ale může každá řada zvlášť,
-     tak si zoubek nese ta, které se to opravdu stalo. Zoubek je hrubší než
-     v komponentě: sloupec je tu půlka dvojice, tedy kolem jedenácti bodů,
-     a osm procent by na něm nebylo ani bod. */
+  /* Useknutá hlava. Zoubek je hrubší než v komponentě: sloupec je tu užší
+     než celá pozice, tedy kolem čtrnácti bodů, a osm procent by na něm
+     nebylo ani bod. */
   .s-kasa-rok .bars .bar .duo i.usek {
     border-radius: 0;
     clip-path: polygon(0 0, 25% 3px, 50% 0, 75% 3px, 100% 0,
@@ -5198,8 +4917,7 @@ body.plochy::after { display: none; }
   }
 
   /* Prázdný měsíc kreslí stopu na základně, tedy značku pozice, a nic
-     jiného. Obrys hodin nese rámeček, takže i s nulovou výškou by po něm
-     zbyly dva body čáry a prázdno by se pak četlo jako malá hodnota. */
+     jiného. */
   .s-kasa-rok .bars .bar.pusto .duo i { display: none; }
 
   /* Popisek má pevnou výšku i tam, kde je prázdný, jinak by se základna
@@ -5286,44 +5004,10 @@ body.plochy::after { display: none; }
     color: var(--ink-3);
   }
 
-  /* Legenda je štítek na řádku popisku, ne vlastní řádek: dva vzorky a dvě
-     slova. Vlastní řádek by graf posunul o dalších čtrnáct bodů dolů
-     a předpověď by nedosedla nad lištu. Prostrkání je užší než u ražby
-     popisku, jinak se dvojice do šířky panelu nevejde. */
-  .s-kasa-rok .graf-hlava { gap: var(--s1); min-width: 0; }
-  .s-kasa-rok .graf-hlava > .lbl:first-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .s-kasa-rok .legenda {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    flex: none;
-    letter-spacing: 0.1em;
-  }
-  .s-kasa-rok .legenda i {
-    width: 6px;
-    height: 8px;
-    flex: none;
-    border-radius: 1px;
-    background: var(--ink-2);
-  }
-  /* Vzorek patří ke svému slovu, ne k tomu vedle. Při jedné mezeře na
-     všechny čtyři kusy stálo "Kč" stejně daleko od svého vzorku jako od
-     cizího a legenda se četla jako čtyři samostatné značky. Druhá dvojice
-     proto odstoupí, uvnitř dvojice zůstává mezera nejmenší. */
-  .s-kasa-rok .legenda i.obrys { background: none; border: 1px solid var(--ink-2); margin-left: 7px; }
-
-  /* Legenda bez grafu je popisek nad prázdnem. Když v roce nic není,
-     modul graf schová a legenda by zůstala vysvětlovat kresbu, která na
-     desce není. Schová se s ním. */
-  .s-kasa-rok .stage:has([data-p="graf"][hidden]) .legenda { display: none; }
-
-  /* Popisek uvnitř páru dostává odsazení od prvního .lbl. Hlavička je tady
-     řádek se dvěma štítky, tedy .lbl v ní není přímý potomek. */
-  .s-kasa-rok .pair > .graf-hlava + * { margin-top: 10px; }
+  /* Nad grafem stojí holý popisek. Býval to řádek se dvěma štítky, protože
+     vpravo v něm seděla legenda ke druhé řadě; ta odešla s hodinami a jedna
+     veličina plnou tuší se vysvětlovat nemusí. Odsazení pod popiskem tím
+     přešlo na obecné .pair > .lbl + * z etalon.css. */
 
   /* Tři čísla vedle sebe v šířce panelu. Popisek se do třetiny šířky vejde
      jen na jeden řádek, tak je krátký. Číslo se nezalomí nikdy. */
@@ -5413,35 +5097,32 @@ body.plochy::after { display: none; }
     <div class="stage">
 
       <div class="pair mt3">
-        <div class="head-line graf-hlava">
-          <span class="lbl">Posledních dvanáct měsíců</span>
-          <span class="lbl legenda"><i></i>Kč<i class="obrys"></i>hodiny</span>
-        </div>
+        <span class="lbl">Posledních dvanáct měsíců</span>
         <div class="hstack">
           <div class="hero sm" data-p="soucet">1 200 000</div>
           <span class="lbl">Kč</span>
         </div>
       </div>
 
-      <!-- Dvojice na měsíc: vlevo peníze plnou tuší, vpravo hodiny obrysem.
-           Sedmý sloupec ukazuje useknutou hlavu, tedy měsíc nad stropem
-           stupnice, devátý stopu, tedy měsíc, ve kterém nebylo nic. Obojí
-           je stav, ne chyba, a proto stojí i v návrhové pravdě. -->
+      <!-- Sloupec na měsíc, peníze plnou tuší. Sedmý ukazuje useknutou
+           hlavu, tedy měsíc nad stropem stupnice, devátý stopu, tedy měsíc,
+           ve kterém nebylo nic. Obojí je stav, ne chyba, a proto stojí
+           i v návrhové pravdě. -->
       <div class="graf mt3" data-p="graf">
         <div class="bars" data-p="sloupce" role="img"
-             aria-label="Dvanáct měsíců zpátky, příjem výplní a odpracované hodiny obrysem, čárkovaná ryska je měsíční průměr">
-          <div class="bar"><span class="duo"><i class="kc" style="height:29%"></i><i class="hod" style="height:34%"></i></span><span class="pop"></span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:38%"></i><i class="hod" style="height:41%"></i></span><span class="pop">říj</span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:33%"></i><i class="hod" style="height:30%"></i></span><span class="pop"></span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:27%"></i><i class="hod" style="height:25%"></i></span><span class="pop"></span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:36%"></i><i class="hod" style="height:39%"></i></span><span class="pop">led</span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:30%"></i><i class="hod" style="height:28%"></i></span><span class="pop"></span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc usek" style="height:100%"></i><i class="hod" style="height:62%"></i></span><span class="pop"></span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:34%"></i><i class="hod" style="height:37%"></i></span><span class="pop">dub</span><span class="cif"></span></div>
-          <div class="bar pusto"><span class="duo"><i class="kc"></i><i class="hod"></i></span><span class="pop"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:54%"></i><i class="hod" style="height:48%"></i></span><span class="pop"></span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:31%"></i><i class="hod" style="height:35%"></i></span><span class="pop">čvc</span><span class="cif"></span></div>
-          <div class="bar hi"><span class="duo"><i class="kc" style="height:9%"></i><i class="hod" style="height:12%"></i></span><span class="pop"></span></div>
+             aria-label="Dvanáct měsíců zpátky, příjem plnou tuší, čárkovaná ryska je měsíční průměr">
+          <div class="bar"><span class="duo"><i class="kc" style="height:29%"></i></span><span class="pop"></span><span class="cif"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:38%"></i></span><span class="pop">říj</span><span class="cif"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:33%"></i></span><span class="pop"></span><span class="cif"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:27%"></i></span><span class="pop"></span><span class="cif"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:36%"></i></span><span class="pop">led</span><span class="cif"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:30%"></i></span><span class="pop"></span><span class="cif"></span></div>
+          <div class="bar"><span class="duo"><i class="kc usek" style="height:100%"></i></span><span class="pop"></span><span class="cif"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:34%"></i></span><span class="pop">dub</span><span class="cif"></span></div>
+          <div class="bar pusto"><span class="duo"><i class="kc"></i></span><span class="pop"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:54%"></i></span><span class="pop"></span><span class="cif"></span></div>
+          <div class="bar"><span class="duo"><i class="kc" style="height:31%"></i></span><span class="pop">čvc</span><span class="cif"></span></div>
+          <div class="bar hi"><span class="duo"><i class="kc" style="height:9%"></i></span><span class="pop"></span></div>
         </div>
         <!-- Strop stupnice. Bez něj je pás bezrozměrný: sloupce se dají
              porovnat mezi sebou, ale ne s ničím jiným, takže z grafu
@@ -5470,8 +5151,8 @@ body.plochy::after { display: none; }
         <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
         <b>Rok je zatím prázdný</b>
-        Žádná zaplacená faktura ani zapsaná hodina. Sloupečky se objeví, jakmile
-        se sečte první měsíc.
+        Žádná zaplacená faktura. Sloupečky se objeví, jakmile se sečte
+        první měsíc.
       </div>
 
       <div class="rule bleed mt3"></div>
@@ -5536,21 +5217,27 @@ body.plochy::after { display: none; }
 <p class="slot-cap">Cash, rok a předpověď</p>
 </div>
 <div class="phone-slot">
-<div class="ram"><!-- Podklad k faktuře. Poslední krok etapy dvě: z hodin a fází vypadne částka,
-     splatnost a QR platba, a jedno tlačítko z toho udělá vystavenou fakturu.
+<div class="ram"><!-- Podklad k faktuře. Poslední krok etapy dvě: ze sjednané ceny a fáze
+     vypadne částka, splatnost a QR platba, a jedno tlačítko z toho udělá
+     vystavenou fakturu.
 
-     Obrazovka má tři stavy a všechny tři jsou normální provoz. Podklad, když je
-     co vystavit: rozpis, částka, splatnost za čtrnáct dní a tlačítko Vystavit.
+     Obrazovka má dva stavy a oba jsou normální provoz. Podklad, když je co
+     vystavit: rozpis, částka, splatnost za čtrnáct dní a tlačítko Vystavit.
      Vystaveno, když faktura leží u klienta a čeká na zaplacení: číslo faktury,
      její splatnost, tentýž QR kód, který se dá poslat jako upomínka, a tlačítko
-     Zaplaceno. Prázdno, když není co fakturovat: to se řekne, ne zamlčí, a
-     tlačítko úkon odmítne. Prázdná faktura se nevystaví nikdy.
+     Zaplaceno. K tomu prázdno, když není co fakturovat: to se řekne, ne zamlčí,
+     a tlačítko úkon odmítne. Prázdná faktura se nevystaví nikdy.
 
-     Rozpis se skládá podle toho, jak je zakázka placená. U hodinové sazby řádek
-     na každý popis práce, protože přesně tohle klient na podkladu čte. U pevné
-     ceny řádek s fází, pod ním odpracované hodiny a reálná sazba, protože bez
-     nich není vidět, jestli zakázka vydělala. Delší rozpis se nekrátí písmem,
-     ale počtem řádků: zbytek se sečte do jednoho.
+     Třetí stav, rozdělaná práce s hodnotou odvedené a ještě nevystavené práce,
+     tu stával a odešel se škrtem hodin. Appka nemá čím odvedenou práci měřit,
+     umí měřit jen sjednanou a vystavenou, a předstírat rozpracovanost podílem
+     z ceny by bylo vymýšlení čísla.
+
+     Rozpis je řádek s fází, tedy s tím, za co se platí, nebo s doplatkem, když
+     je na zakázce už něco vystaveno. Řádky s odpracovanou dobou a reálnou
+     sazbou odešly s evidencí hodin: kdo neúčtuje hodiny, nemá je co na
+     podkladu vypisovat. Delší rozpis se nekrátí písmem, ale počtem řádků:
+     zbytek se sečte do jednoho.
 
      QR kód je tisk na papíře, ne rytina do panelu. Čtečka potřebuje tmavé
      moduly na světlém podkladu a to platí i v Noci, takže štítek zůstane bílý
@@ -5559,7 +5246,7 @@ body.plochy::after { display: none; }
      právě proto: kód vzniká až v appce, ne ve statickém náhledu.
 
      Jediný vystouplý předmět je plné tlačítko dole, na stejném místě jako na
-     Nové zakázce, Timesheetu a Inboxu. -->
+     Nové zakázce a v Inboxu. -->
 <style>
   /* Jméno klienta může být dlouhé, částka se ale nesmí odsunout z panelu.
      Ořízne se jméno, protože to se pozná i z prvních slov. */
@@ -5660,7 +5347,7 @@ body.plochy::after { display: none; }
           <span class="num tab"><span data-p="castka">30 000</span> Kč</span>
         </div>
 
-        <span class="lbl mt2" data-p="pod">Zakázka 001, pevná cena</span>
+        <span class="lbl mt2" data-p="pod">Zakázka 001, předání</span>
 
         <div class="rule bleed mt3"></div>
 
@@ -5668,10 +5355,6 @@ body.plochy::after { display: none; }
           <div class="row">
             <span class="k">Zakázka 001<span class="muted">doplatek</span></span>
             <span class="v">30 000</span>
-          </div>
-          <div class="row">
-            <span class="k">Odpracováno</span>
-            <span class="v">40,0 h, 1 500 Kč/h</span>
           </div>
         </div>
 
@@ -5691,8 +5374,8 @@ body.plochy::after { display: none; }
         <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
         <b>Není co fakturovat</b>
-        Žádná zakázka nemá odvedenou práci bez faktury. Podklad se objeví sám,
-        jakmile se zapíšou hodiny nebo se zakázka posune do předání.
+        Žádná zakázka nemá nevyfakturovanou práci. Podklad se objeví sám,
+        jakmile se zakázka posune do předání.
       </div>
 
     </div>
@@ -6397,10 +6080,10 @@ body.plochy::after { display: none; }
 
     <div class="stage">
 
-      <div class="head-line mt3">
-        <span class="lbl">Scenarios</span>
-        <span class="lbl" data-p="zatez">61,6 h týdně</span>
-      </div>
+      <!-- Vpravo v hlavičce stával týdenní zátěž v hodinách, tedy průměr
+           ze čtyř uzavřených týdnů podle zapsaných hodin. Odešel
+           s evidencí hodin: bez zápisu se nemá z čeho spočítat. -->
+      <span class="lbl mt3">Scenarios</span>
 
       <!-- Přístroj. Schová se celý, když není zůstatek: runway se bez
            stavu účtu nepočítá a tahle obrazovka je celá o runwayi. -->
@@ -6731,7 +6414,9 @@ body.plochy::after { display: none; }
 
      V seznamu není jediný vystouplý předmět, řádky dělí vlasové linky.
      Tlačítko akce je až v plachtě detailu, tedy o vrstvu výš. Nálezů je
-     nejvýš pět: šestý znamená, že jsou špatně prahy, ne že chybí řádek.
+     nejvýš tři: čtvrtý znamená, že jsou špatně prahy, ne že chybí řádek.
+     Strop byl pět, dokud bylo pravidel čtrnáct. Po škrtu hodin jich je
+     osm a stejná třetina z nich vychází na tři.
 
      Prázdno je stav. Když nálezy nejsou, zmizí i hlavní číslo, protože nula
      by tvrdila, že se nic neztrácí. To appka neví. Ví jen, že nenašla vzorec.
@@ -6747,11 +6432,18 @@ body.plochy::after { display: none; }
      Věta prázdna říká i to, co se hledalo. Bez toho je "uklizeno" tvrzení
      bez důkazu a člověk neví, jestli přístroj měřil, nebo jen mlčí.
 
-     Tři řádky ve fragmentu jsou návrhová pravda a jsou schválně seřazené
-     podle částky, takže nahoře stojí příležitost, která se do hlavního čísla
-     nepočítá. Věta nálezu je krátká schválně: na řádek se vejde zhruba třicet
-     znaků, delší se zalomí a seznam naroste o půl řádku. V appce to přepíše
-     kresli(). -->
+     Tři řádky ve fragmentu jsou návrhová pravda, je jich přesně tolik, kolik
+     je strop, a jsou schválně seřazené podle částky, takže nahoře stojí
+     příležitost, která se do hlavního čísla nepočítá. Jsou to tři pravidla,
+     která škrt hodin přežila: ze čtrnácti jich šest odešlo celých a dvěma
+     dalším se osekala hodinová větev. Věta nálezu je krátká schválně: na
+     řádek se vejde zhruba třicet znaků, delší se zalomí a seznam naroste
+     o půl řádku. V appce to přepíše kresli().
+
+     ZTRÁTU POČÍTÁ JEDINÉ ZBYLÉ PRAVIDLO, R13. Hlavní číslo tady tedy stojí
+     na jednom řádku seznamu a u člověka, který nedává slevy proti vlastnímu
+     ceníku, bude nula. Ta možnost není porucha, obrazovka na ni má vlastní
+     větu, viz kresli() v 80-revize.js. -->
 <style>
   /* Prázdno proti obsazenému stavu. Ruční značku hidden systém nemá. */
   .s-revize [hidden] { display: none !important; }
@@ -6838,26 +6530,28 @@ body.plochy::after { display: none; }
 
         <div data-p="seznam">
 
-          <div class="item" data-akce="nalez" data-id="R8-k4">
+          <div class="item" data-akce="nalez" data-id="R12-k4">
             <div>
-              <div class="txt">Péče bez paušálu</div>
-              <div class="sub">Klient A, 8 hodin za rok</div>
+              <div class="txt">Klient se odmlčel</div>
+              <div class="sub">Klient A, ticho 7 měsíců</div>
             </div>
             <span class="side txt tab">60 000<span class="sub">příležitost</span></span>
           </div>
 
-          <div class="item" data-akce="nalez" data-id="R9-zapis">
+          <!-- R13 nemá u id předmět, je to jeden nález přes všechny
+               zakázky pod ceníkem. Tvar id je závazný, viz smlouvu. -->
+          <div class="item" data-akce="nalez" data-id="R13">
             <div>
-              <div class="txt">Díry v zápisu času</div>
-              <div class="sub">15 z 20 dnů bez zápisu</div>
+              <div class="txt">Sleva proti vlastnímu ceníku</div>
+              <div class="sub">2 zakázky pod ceníkem</div>
             </div>
             <span class="side txt tab">40 000<span class="sub">ztráta</span></span>
           </div>
 
-          <div class="item" data-akce="nalez" data-id="R5-z006">
+          <div class="item" data-akce="nalez" data-id="R4-k2">
             <div>
-              <div class="txt">Nevyfakturovaná práce</div>
-              <div class="sub">Klient D, leží 18 dní</div>
+              <div class="txt">Klient platí pozdě</div>
+              <div class="sub">Klient D, medián 18 dní pozdě</div>
             </div>
             <span class="side txt tab">10 000<span class="sub">posun</span></span>
           </div>
@@ -6871,9 +6565,10 @@ body.plochy::after { display: none; }
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M15.5 15.5l5 5"/><path d="M7.5 10.5l2 2 4-4"/></svg>
         <b>Uklizeno</b>
         Audit projel dvanáct měsíců zpátky a nenašel vzorec, kterým by utíkaly
-        peníze. Hledá je od hodin nad pevnou cenou po nabídku, na kterou nikdo
-        neodpověděl. Prahy jsou schválně vysoko: nález, který svítí pořád,
-        není nález.
+        peníze. Prošel osm pravidel: slevu proti vlastnímu ceníku, nezaplacené
+        zálohy, nevystavené podklady, nabídky bez odpovědi, klienty, kteří platí
+        pozdě nebo se odmlčeli, fázi, ve které se stojí, a limit DPH. Prahy jsou
+        schválně vysoko: nález, který svítí pořád, není nález.
       </div>
 
     </div>
@@ -7118,8 +6813,6 @@ body.plochy::after { display: none; }
         <span class="num" data-p="pocet">3</span>
       </div>
 
-      <div class="txt muted cely mt2" data-p="naposled" data-go="zakazka" hidden>Naposledy zapsáno na 001 Klient A, tam zamíří i další zápisy.</div>
-
       <div data-p="otevreny" hidden>
         <span class="lbl mt4">Otevřený zápis</span>
         <div class="txt cely mt2" data-p="otevrenyText">Do pipeline přidat scoring leadů podle oboru a velikosti firmy.</div>
@@ -7189,8 +6882,9 @@ body.plochy::after { display: none; }
      Ze skupiny je vidět prvních pět, sto nálezů by se vysypalo přes celou
      desku a nedalo by se v nich číst. Když se skupina nevejde celá, přibude
      u popisku počet a pod řádky věta, kolik jich zbývá.
-     Řádek v CLIENTS ukazuje součet za klienta, tedy počet zakázek a odpracované
-     hodiny. Cenu neopisuje, ta už stojí o kus výš u zakázky.
+     Řádek v CLIENTS ukazuje součet za klienta, tedy počet zakázek. Odpracované
+     hodiny z něj odešly s evidencí hodin, cenu neopisuje, ta už stojí o kus
+     výš u zakázky.
      Bez dotazu tu stojí poslední zakázky, protože prázdná drážka není důvod
      k prázdné desce. V čerstvé appce ale ještě žádné zakázky nejsou, a tehdy
      zůstane jen věta o tom, co se sem teprve dostane. Ta stojí uprostřed
@@ -7265,7 +6959,7 @@ body.plochy::after { display: none; }
           <div class="item" data-go="klient" data-id="k1">
             <div>
               <div class="txt">Klient A</div>
-              <div class="sub">1 zakázka, 38,5 hodiny</div>
+              <div class="sub">1 zakázka</div>
             </div>
           </div>
         </div>
@@ -7564,12 +7258,13 @@ body.plochy::after { display: none; }
      Pod tím teploměr vztahu, tentýž přístroj jako na kartách v krabici, a vedle
      něj počet dní od posledního kontaktu. Poslední kontakt se nikde neukládá,
      skládá se ze stop, které po sobě klient v datech nechal: posun fáze,
-     zapsaná hodina, faktura, nabídka, zápis z hovoru. Zvláštní pole by
-     znamenalo další věc, kterou musím ručně udržovat.
+     faktura, nabídka, zápis z hovoru. Zvláštní pole by znamenalo další věc,
+     kterou musím ručně udržovat.
 
-     Tři čísla pod rytou linkou jsou celý vztah v číslech: co u mě utratil,
-     kolik zakázek a kolik hodin. Utraceno se počítá ze zaplacených faktur, ne
-     z cen zakázek: cena je dohoda, zaplaceno je fakt.
+     Dvě čísla pod rytou linkou jsou celý vztah v číslech: co u mě utratil
+     a kolik zakázek. Utraceno se počítá ze zaplacených faktur, ne z cen
+     zakázek: cena je dohoda, zaplaceno je fakt. Třetí číslo bývaly
+     odpracované hodiny a odešlo s evidencí hodin.
 
      Další krok je jedna věta. Slib s termínem má přednost před krokem zakázky,
      protože slib je závazek vůči člověku, kdežto krok je poznámka pro mě.
@@ -7594,8 +7289,9 @@ body.plochy::after { display: none; }
      na Radaru a v Outreachi. */
   .s-klient [hidden] { display: none !important; }
 
-  /* Tři čísla vedle sebe v šířce panelu. Popisek se do třetiny šířky vejde jen
-     na jeden řádek, tak je krátký a nezalamuje se. */
+  /* Čísla vedle sebe v šířce panelu. Byla tři, po škrtu hodin jsou dvě.
+     Popisek se do svého sloupce vejde jen na jeden řádek, tak je krátký
+     a nezalamuje se. */
   .s-klient .stats .stat .n { font-size: 20px; white-space: nowrap; }
   .s-klient .stats .stat .lbl { white-space: nowrap; }
   /* Klient přes milion. Zmenší se číslice, ne sloupec: společná hrana čísel
@@ -7712,10 +7408,6 @@ body.plochy::after { display: none; }
           <div class="stat">
             <div class="n tab" data-p="zakazek">1</div>
             <span class="lbl">Zakázky</span>
-          </div>
-          <div class="stat">
-            <div class="n tab" data-p="hodin">38,5</div>
-            <span class="lbl">Hodin</span>
           </div>
         </div>
 
@@ -8168,7 +7860,7 @@ body.plochy::after { display: none; }
 
         <div class="chk done" data-akce="splnit" data-id="s4">
           <i class="box"></i>
-          <span class="co">Poslat rozpis hodin za červenec<i class="komu"><b class="majitel"
+          <span class="co">Poslat podklad k faktuře za červenec<i class="komu"><b class="majitel"
             data-akce="prirad" data-id="s4">David</b></i></span>
           <span class="kdy">splněno</span>
         </div>
@@ -9200,18 +8892,19 @@ dsak.tech</div>
      ploch se nepočítají, a segmenty jsou tlačítka, takže na ně dojde
      i tabulátor: na PC se chodí klávesnicí.
 
-     Hodiny jsou JEDINÉ hlavní číslo obrazovky, commity vedlejší dvojice
-     s mikropopiskem. Dřív tu stála dvě stejně velká čísla a prala se
-     o pozornost; hierarchii má nést typografie, tak ji nese. Že se
-     hodiny a commity rozešly, říká pořád jedna rytá věta pod grafem,
-     a kvůli ní stojí obě čísla na jedné obrazovce.
+     Commity jsou jediné hlavní číslo obrazovky. Vedle nich stávaly
+     hodiny z přístroje a byly to ony, kdo nesl velké písmo; odešly
+     s evidencí hodin a s nimi i rytá věta o tom, že se hodiny
+     a commity rozešly. Zbylo jedno číslo, tedy žádná dvě, která by se
+     o pozornost prala.
 
      Commity jsou zvenku, z window.Etalon.zvenku.tym(), a jsou za jiné
-     období než hodiny: práce v Actions sbírá posledních třicet dní,
-     kdežto report je za týden nebo za měsíc. Proto okno souboru stojí
-     napsané v mikropopisku pod grafem. Tvrdit, že je to za totéž
+     období než zbytek reportu: práce v Actions sbírá posledních třicet
+     dní, kdežto report je za týden nebo za měsíc. Proto okno souboru
+     stojí napsané v mikropopisku pod grafem. Tvrdit, že je to za totéž
      období, by byla lež o cizí práci. Chybějící soubor není chyba,
-     jen se commity ani graf nekreslí.
+     jen se commity ani graf nekreslí; text na papíru stojí i bez nich,
+     protože se skládá z posunů fází, slibů a faktur.
 
      Týdny okna souboru leží rovnou na panelu, oddělené vlasovou linkou
      a vzduchem, ne na vlastní ploše. Obrazovka má JEDEN vystouplý
@@ -9220,15 +8913,15 @@ dsak.tech</div>
      svém výčtu vystouplých předmětů jmenuje. Sklo s třídou .obj, které
      tu chvíli stálo, bylo vedle té trvalé pilulky druhé, a plocha pod
      grafem po něm byla třetí stupeň dělení tam, kde stačí první dva
-     (pravidlo 3: mezera, linka, teprve pak plocha). Sloupce jsou dva na
-     týden a jsou to DVĚ NEZÁVISLÉ VELIČINY, tedy táž dvojice, jaká nad
-     grafem stojí čísly: vlevo hodiny z přístroje plnou plochou, vpravo
-     commity z GitHubu obrysem. JÁ je podmnožina VŠECH, tak leží UVNITŘ
-     sloupce commitů jako vyplněná část obrysu; dva díly vedle sebe
-     z něj dělaly samostatnou veličinu, a to není. Každá řada má vlastní
-     stupnici, protože hodina a commit nejsou tatáž jednotka a společná
-     stupnice by je srovnávala; říká to štítek nad grafem a legenda pod
-     ním. Okno je stupnice a období reportu značka na ní: plnou tuš mají
+     (pravidlo 3: mezera, linka, teprve pak plocha). Sloupec je jeden na
+     týden a je to táž veličina, jaká nad
+     grafem stojí číslem: commity z GitHubu obrysem. Druhou řadou bývaly
+     hodiny z přístroje plnou plochou a odešly s evidencí hodin, takže
+     zbyla jedna veličina a jedna stupnice. JÁ je podmnožina VŠECH, tak
+     leží UVNITŘ sloupce commitů jako vyplněná část obrysu; dva díly
+     vedle sebe z něj dělaly samostatnou veličinu, a to není. Říká to
+     legenda pod grafem. Okno je stupnice a období reportu značka na ní:
+     plnou tuš mají
      popisky týdnů protnutých obdobím reportu (třída protnuty), a když
      se období s oknem nepotkává ani jedním dnem, řekne to rytá věta.
 
@@ -9267,18 +8960,12 @@ dsak.tech</div>
      i popisky. */
   .s-report .telo > * { flex: none; }
 
-  /* Hlavní číslo a vedlejší dvojice. Hodiny 64 bodů, protože jsou to
-     jediné hlavní číslo obrazovky; commity o dvě třídy menší
-     s mikropopiskem. Zarovnané na účaří, aby obě čísla stála na jedné
-     lince a bylo vidět, že patří k sobě. */
-  .s-report .dvojice {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 20px;
-  }
+  /* Hlavní číslo. Commity 64 bodů, protože jsou to jediné hlavní číslo
+     obrazovky. Býval to řádek dvou čísel, hodin a commitů, zarovnaných
+     na účaří; hodiny odešly s evidencí hodin a rozvržení do dvou
+     sloupců s nimi. Jméno třídy dvojice zůstalo, protože ho zná
+     i @media na krátký displej níž. */
   .s-report .dvojice .hero { font-size: 64px; }
-  .s-report .dvojice .vedlejsi { text-align: right; min-width: 0; }
   .s-report .dvojice .lbl {
     margin-top: 6px;
     text-transform: none;
@@ -9330,28 +9017,27 @@ dsak.tech</div>
     flex: none;
     border-radius: 2px 2px 0 0;
   }
-  /* Materiál nese původ čísla: hodiny měří tenhle přístroj, tak jsou
-     plná plocha, commity jsou zvenku z GitHubu, tak jsou obrys. Vzorek
-     JÁ je obrys s vyplněnou spodní částí, protože přesně tak je JÁ
-     nakreslené i v grafu.
+  /* Materiál nese původ čísla: commity jsou zvenku z GitHubu, tak jsou
+     obrys. Vzorek JÁ je obrys s vyplněnou spodní částí, protože přesně
+     tak je JÁ nakreslené i v grafu. Vzorek plné plochy patřil hodinám
+     z přístroje a odešel s nimi.
 
      Obrys je pravý rámeček, ne vnitřní prstenec ve stínu: plochý režim
      z pohyb.css zahazuje stíny všem prvkům (.plochy * box-shadow none),
      takže z vnitřního prstence nezbude nic. Stálo to tu předtím a
      vzorek JÁ v plochém režimu mizel, i když ho preview/projdi.js má
-     v seznamu měřených ploch. Týž důvod jako na Kase za rok, viz
-     14-kasa-rok.html. */
-  .s-report .graf .legenda .plny { background: var(--ink-2); }
+     v seznamu měřených ploch. */
   .s-report .graf .legenda .obrys { border: 1px solid var(--ink); }
   .s-report .graf .legenda .podil {
     border: 1px solid var(--ink);
     background: linear-gradient(to top, var(--ink) 45%, rgba(0, 0, 0, 0) 45%);
   }
 
-  /* Týdny okna souboru. Dva sloupce na týden a jsou to dvě nezávislé
-     veličiny, ne dvakrát totéž: vlevo hodiny z přístroje, vpravo
-     commity z GitHubu. JÁ leží uvnitř sloupce commitů, protože je to
-     jeho podmnožina. Okno je stupnice a období reportu značka na ní:
+  /* Týdny okna souboru. Jeden sloupec na týden a jsou to commity
+     z GitHubu. Druhý sloupec byly hodiny z přístroje a odešel s nimi;
+     obal .duo po něm zbyl a drží dnes jediný díl. JÁ leží uvnitř
+     sloupce commitů, protože je to jeho podmnožina. Okno je stupnice
+     a období reportu značka na ní:
      plnou tuš mají popisky týdnů protnutých obdobím (třída protnuty),
      takže rozdíl dvou období (pravidlo 5 z tym/README.md) je mechanika
      přístroje, ne jen věta.
@@ -9394,12 +9080,10 @@ dsak.tech</div>
     width: 22px;
     border-radius: 2px 2px 0 0;
   }
-  /* Materiál nese původ čísla: hodiny měří tenhle přístroj, tak jsou
-     plná plocha, commity jsou zvenku z GitHubu, tak jsou obrys. Obrys
-     je pravý rámeček, ne vnitřní prstenec ve stínu: plochý režim
-     z pohyb.css stíny zahazuje a z celé řady commitů by nezbylo nic.
-     Týž důvod jako u hodin na Kase za rok, viz 14-kasa-rok.html. */
-  .s-report .okno .duo i.hod { background: var(--ink-2); }
+  /* Materiál nese původ čísla: commity jsou zvenku z GitHubu, tak jsou
+     obrys. Obrys je pravý rámeček, ne vnitřní prstenec ve stínu: plochý
+     režim z pohyb.css stíny zahazuje a z celé řady commitů by nezbylo
+     nic. */
   .s-report .okno .duo i.git {
     background: none;
     border: 1px solid var(--ink);
@@ -9418,10 +9102,9 @@ dsak.tech</div>
   /* Patka prázdné pozice, tedy rytina na základně. Týden bez hodnoty
      dřív nekreslil nic, a tři z pěti týdnů v tym.json mají nula
      commitů: z grafu zbývaly dva osamocené sloupce a popisky, které
-     nad sebou neměly nic. Patku má KAŽDÝ DÍL ZVLÁŠŤ, ne celý týden,
-     protože hodiny a commity jsou dvě veličiny a prázdná může být jen
-     jedna z nich. Díl s nulovou výškou stojí na základně, takže patka
-     leží přesně na ní.
+     nad sebou neměly nic. Patku nese díl, ne celý
+     týden: díl s nulovou výškou stojí na základně, takže patka leží
+     přesně na ní.
 
      Prázdný díl přitom musí přijít o svůj materiál: obrys nese rámeček
      a ten by i s nulovou výškou nechal po sobě dva body čáry, takže by
@@ -9438,12 +9121,9 @@ dsak.tech</div>
     border-radius: 1px;
     background: var(--rule-d);
   }
-  /* Useknutá hlava. Týž zoubek, jaký kreslí komponenta v etalon.css,
-     jenže ta ho věší na poslední díl celého sloupce (.bar.pretekla
-     i:last-of-type), takže by ho tady dostaly vždycky commity.
-     Přetéct může každá řada zvlášť, tak si zoubek nese ta, které se to
-     opravdu stalo. Vlastní jméno usek, stejné jako na Kase za rok
-     (14-kasa-rok.html), aby se nepletlo s třídou komponenty. */
+  /* Useknutá hlava. Týž zoubek, jaký kreslí komponenta v etalon.css.
+     Vlastní jméno usek, stejné jako na Kase za rok (14-kasa-rok.html),
+     aby se nepletlo s třídou komponenty. */
   .s-report .okno .duo i.usek {
     border-radius: 0;
     clip-path: polygon(0 0, 8% 4px, 16% 0, 24% 4px, 32% 0, 40% 4px, 48% 0,
@@ -9527,19 +9207,14 @@ dsak.tech</div>
      133 bodů, tedy o důvod víc ho na krátkém displeji neukazovat.
      Na 390x844 se nic neschovává, tam papír unese deset řádků.
 
-     Odchází graf, ne dvojice čísel: hodiny s commity jsou důvod, proč
-     obrazovka existuje, kdežto graf je stupnice k oknu souboru a to,
+     Odchází graf, ne číslo: graf je stupnice k oknu souboru a to,
      co říká slovy, zůstane v mikropopisku pod ním. Věta o tom, že se
      období s oknem nepotkává, se schválně NESCHOVÁVÁ: je to varování
      a varování se nezahazuje kvůli místu.
 
      S grafem odchází i o velikost hlavního čísla: 44 bodů je krok
      .hero.sm z etalon.css, tedy hodnota, která na stupnici písma už
-     je, ne číslo podle oka. Hodiny zůstávají i tak jediné hlavní číslo
-     obrazovky, protože commity vedle nich měří 21 bodů. S tím a s
-     krokem s1 nad dvojicí unese papír na iPhonu SE osm řádků i v tom
-     nejtěsnějším stavu, tedy pod filtrem Všichni a s větou o rozejití
-     hodin a commitů; hlídá to úkon v preview/projdi.js.
+     je, ne číslo podle oka.
 
      Mez je táž jako na nabídce: nad iPhonem SE (667) a pod nejmenším
      současným displejem (812). */
@@ -9576,8 +9251,8 @@ dsak.tech</div>
       </div>
 
       <!-- V galerii stojí obrazovka na Všech, i když výchozí v appce je Já.
-           Dvojice hodin a commitů je celý smysl téhle obrazovky a na jednom
-           člověku není poznat, že se dvě čísla můžou rozejít. -->
+           Podíl JÁ uvnitř sloupce commitů má co ukázat teprve tehdy, když
+           je v přístroji víc lidí. -->
       <div class="volic mt1" data-rada="kdo" style="--segu:2;--seg:1"
            role="group" aria-label="Čí práce">
         <i class="jezdec" aria-hidden="true"></i>
@@ -9591,51 +9266,39 @@ dsak.tech</div>
 
         <div class="rule bleed mt1"></div>
 
-        <!-- Hodiny velké, commity vedlejší. Do textu na papíru žádná
-             značka ani hierarchie nepatří, ten jde do schránky a v mailu
-             by z ní zbyl binec. -->
-        <div class="dvojice mt2">
-          <div>
-            <div class="hero"><span data-p="hodiny">12,5</span></div>
-            <span class="lbl" data-p="hodinyPod">hodin, 3 zakázky</span>
-          </div>
-          <div class="vedlejsi" data-p="git">
-            <div class="num tab" data-p="commity">27</div>
-            <span class="lbl" data-p="commityPod">commitů, 1&nbsp;200 přidaných, 340 ubraných</span>
-          </div>
+        <!-- Commity velké. Do textu na papíru žádná značka ani hierarchie
+             nepatří, ten jde do schránky a v mailu by z ní zbyl binec.
+             Bez souboru zvenku se celý blok schová: nula by tvrdila, že se
+             nic nenacommitovalo, kdežto pravda je, že se to neví. -->
+        <div class="dvojice mt2" data-p="git">
+          <div class="hero"><span data-p="commity">27</span></div>
+          <span class="lbl" data-p="commityPod">commitů, 1&nbsp;200 přidaných, 340 ubraných</span>
         </div>
 
         <!-- Týdny okna souboru na panelu, oddělené linkou a vzduchem.
-             Sloupce ukazují celé okno a v každém týdnu stojí dvě
-             veličiny vedle sebe: hodiny z přístroje plnou plochou a
-             commity z GitHubu obrysem, ve kterém je vyplněný podíl
-             člověka u přístroje. Každá řada má vlastní stupnici, jinak
-             by se srovnávaly hodiny s commity. Prázdná pozice kreslí
-             patku na základně, ne nic. Plnou tuš mají popisky týdnů
-             protnutých obdobím reportu; když se období s oknem
-             nepotkává ani jedním dnem, žádný popisek tuš nemá a řekne
-             to rytá věta pod grafem. Výšky jsou v procentech pásu,
-             pás drží <style> výš přes --pas.
+             Sloupce ukazují celé okno a v každém týdnu stojí commity
+             z GitHubu obrysem, ve kterém je vyplněný podíl člověka
+             u přístroje. Prázdná pozice kreslí patku na základně, ne nic.
+             Plnou tuš mají popisky týdnů protnutých obdobím reportu;
+             když se období s oknem nepotkává ani jedním dnem, žádný
+             popisek tuš nemá a řekne to rytá věta pod grafem. Výšky jsou
+             v procentech pásu, pás drží <style> výš přes --pas.
 
              Linka je uvnitř obalu, aby odešla s grafem: bez sloupců by
-             dělila dvojici čísel od mikropopisku, který k ní nepatří.
+             dělila číslo od mikropopisku, který k němu nepatří.
              Ze stejného důvodu je uvnitř i legenda. -->
         <div class="graf" data-p="graf">
           <div class="rule bleed"></div>
-          <div class="hstack between mt2">
-            <span class="lbl">Týdny okna</span>
-            <span class="lbl">Dvě stupnice</span>
-          </div>
+          <span class="lbl mt2">Týdny okna</span>
           <div class="bars okno mt1" data-p="okno" role="img"
-               aria-label="Týdny okna souboru, u každého hodiny z přístroje plnou plochou a commity z GitHubu obrysem, každá řada má vlastní stupnici, vyplněná část obrysu jsou commity člověka u přístroje, plnou tuší popisky týdnů protnutých obdobím reportu">
-            <div class="bar" title="týden od 12. 7., 0,0 h, 3 commity, z toho já 2"><span class="duo"><i class="hod pusto" style="height:0"></i><i class="git" style="height:30%"><b style="height:67%"></b></i></span><span class="pop">12. 7.</span></div>
-            <div class="bar" title="týden od 19. 7., 6,5 h, 6 commitů, z toho já 4"><span class="duo"><i class="hod" style="height:39%"></i><i class="git" style="height:60%"><b style="height:67%"></b></i></span><span class="pop">19. 7.</span></div>
-            <div class="bar" title="týden od 26. 7., 0,0 h, 0 commitů, z toho já 0"><span class="duo"><i class="hod pusto" style="height:0"></i><i class="git pusto" style="height:0"><b style="height:0"></b></i></span><span class="pop">26. 7.</span></div>
-            <div class="bar protnuty" title="týden od 2. 8., 12,5 h, 9 commitů, z toho já 6"><span class="duo"><i class="hod" style="height:75%"></i><i class="git" style="height:90%"><b style="height:67%"></b></i></span><span class="pop">2. 8.</span></div>
-            <div class="bar protnuty" title="týden od 9. 8., 9,0 h, 7 commitů, z toho já 5"><span class="duo"><i class="hod" style="height:54%"></i><i class="git" style="height:70%"><b style="height:71%"></b></i></span><span class="pop">9. 8.</span></div>
+               aria-label="Týdny okna souboru, u každého commity z GitHubu obrysem, vyplněná část obrysu jsou commity člověka u přístroje, plnou tuší popisky týdnů protnutých obdobím reportu">
+            <div class="bar" title="týden od 12. 7., 3 commity, z toho já 2"><span class="duo"><i class="git" style="height:30%"><b style="height:67%"></b></i></span><span class="pop">12. 7.</span></div>
+            <div class="bar" title="týden od 19. 7., 6 commitů, z toho já 4"><span class="duo"><i class="git" style="height:60%"><b style="height:67%"></b></i></span><span class="pop">19. 7.</span></div>
+            <div class="bar" title="týden od 26. 7., 0 commitů, z toho já 0"><span class="duo"><i class="git pusto" style="height:0"><b style="height:0"></b></i></span><span class="pop">26. 7.</span></div>
+            <div class="bar protnuty" title="týden od 2. 8., 9 commitů, z toho já 6"><span class="duo"><i class="git" style="height:90%"><b style="height:67%"></b></i></span><span class="pop">2. 8.</span></div>
+            <div class="bar protnuty" title="týden od 9. 8., 7 commitů, z toho já 5"><span class="duo"><i class="git" style="height:70%"><b style="height:71%"></b></i></span><span class="pop">9. 8.</span></div>
           </div>
           <div class="legenda lbl mt1">
-            <span class="cast"><i class="plny"></i>hodiny</span>
             <span class="cast"><i class="obrys"></i>commity</span>
             <span class="cast" data-p="legendaJa"><i class="podil"></i>já</span>
           </div>
@@ -9651,35 +9314,21 @@ dsak.tech</div>
         s oknem souboru nepotkává ani jedním dnem, plnou tuš proto nemá
         žádný týden.</div>
 
-        <!-- Věta, kvůli které ta dvě čísla stojí vedle sebe. Kreslí se jen
-             tehdy, když se hodiny a commity opravdu rozešly: věta, která
-             pokaždé říká, že je všechno v pořádku, se přestane číst.
-
-             Který den a který člověk, tady schválně NENÍ. Stojí to na
-             prvních dvou řádcích textu hned pod hranou papíru, a napsat
-             totéž dvakrát pod sebou je horší než to nenapsat vůbec. Text
-             to nést musí, protože se posílá sám a v mailu už žádná
-             obrazovka kolem něj nebude. -->
-        <div class="pod mt1" data-p="podezrele">Commity za 34 dní, ale žádné hodiny za období: Max.</div>
+        <!-- Pod grafem stávala rytá věta o tom, že se hodiny a commity
+             rozešly. Odešla s hodinami: bez druhého čísla není co s čím
+             srovnávat. -->
 
         <div class="papir mt1" data-lenis-prevent>
           <div class="text" data-p="text">Report, minulý týden
 3. až 9. srpna 2026, všichni
 
-HODINY
-Celkem 12,5 h, z toho 10,5 h k fakturaci, režie 2,0 h.
-  001 Zakázka 001 (Klient A), 6,0 h
-  002 Zakázka 002 (Klient B), 3,0 h
-  003 Zakázka 003 (Klient C), 1,5 h
-  Bez zakázky, 2,0 h
-
 SLOUČENÉ PULL REQUESTY
   8. 8. PR #412, acme/web, David, revizí: 2, 1 240 přidaných a 180 ubraných z PR včetně větve
   6. 8. PR #398, acme/api, Max, sloučil si sám, 420 přidaných a 60 ubraných z PR včetně větve
 
-HODINY ZA OBDOBÍ PROTI COMMITŮM ZA 34 DNÍ
-  Max, bez hodin a 9 commitů, 1 revize
-  David, 12,5 h a 18 commitů, 2 revize, 1 issue zavřené
+COMMITY ZA 34 DNÍ
+  Max, 9 commitů, 1 revize
+  David, 18 commitů, 2 revize, 1 issue zavřené
   Objem, řádky jen z výchozí větve: 1 200 přidaných, 340 ubraných; dny práce: David 8, Max 6.
   Na acme/mobil se nedosáhlo, jeho čísla v souhrnu nejsou.
   Otevřené pull requesty: David 2.
@@ -9690,7 +9339,7 @@ POSUNY FÁZÍ
   7. 8. 005 Zakázka 005 (Klient E), založeno
 
 SPLNĚNÉ SLIBY
-  9. 8. Poslat rozpis hodin za červenec, Klient D
+  9. 8. Poslat podklad k faktuře za červenec, Klient D
 
 VYSTAVENÉ FAKTURY
   6. 8. 2026/014, 30 000 Kč, záloha, 001 Zakázka 001 (Klient A)
@@ -9713,9 +9362,9 @@ VYSTAVENÉ FAKTURY
         <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg>
         <b>Nic se nestalo</b>
-        <span data-p="prazdnoVeta">Za minulý týden není v přístroji zapsaná
-        ani hodina, žádný posun fáze, splněný slib ani vystavená faktura.
-        Zkus delší období, nebo zapiš hodiny v Timesheetu.</span>
+        <span data-p="prazdnoVeta">Za minulý týden není v přístroji žádný
+        posun fáze, splněný slib ani vystavená faktura. Zkus delší období,
+        nebo posuň zakázku o fázi dál.</span>
       </div>
 
     </div>
@@ -9738,11 +9387,15 @@ VYSTAVENÉ FAKTURY
 <p class="slot-cap">Report</p>
 </div>
 <div class="phone-slot">
-<div class="ram"><!-- Actions, česky úkony. Šest věcí, které se dělají denně, každá na jedno
+<div class="ram"><!-- Actions, česky úkony. Pět věcí, které se dělají denně, každá na jedno
      ťuknutí. Návrh je v docs/15-rozdelovnik-reporty-github.md, oddíl 4,
      obsah sem píše preview/moduly/78-ukony.js.
 
-     ŠEST, NE ŠESTNÁCT. Seznam úkonů, který se musí louskat, není zkratka.
+     BYLO JICH ŠEST. Prvním býval Zapsat hodiny a odešel s evidencí hodin,
+     protože se hodiny nezapisují ani neúčtují. Zbylých pět je beze změny
+     a ve stejném pořadí.
+
+     PĚT, NE ŠESTNÁCT. Seznam úkonů, který se musí louskat, není zkratka.
      Rozcestník pod medailonem vede na šestnáct MÍST, tahle deska nese to
      druhé, tedy co se dá UDĚLAT. Proto tu není nic, co se dělá jednou za
      čtvrt roku, a proto jsou úkony pořád stejné a pořád ve stejném pořadí:
@@ -9757,8 +9410,8 @@ VYSTAVENÉ FAKTURY
      ťuknutí bez jediné otázky.
 
      JEDNO ŤUKNUTÍ SE MYSLÍ VÁŽNĚ. Úkon nesmí být cesta na obrazovku, kde
-     se teprve něco vyplňuje. Kde se to bez psaní neobejde, tedy u hodin,
-     u zápisu a u nové zakázky, otevře úkon rovnou pole s kurzorem v něm.
+     se teprve něco vyplňuje. Kde se to bez psaní neobejde, tedy u zápisu
+     a u nové zakázky, otevře úkon rovnou pole s kurzorem v něm.
      Zbytek se udělá celý: Inbox se zařadí na místě, podklad k faktuře i
      report se otevřou hotové.
 
@@ -9776,21 +9429,21 @@ VYSTAVENÉ FAKTURY
      odjel nahoru a zůstal viset v historii.
 
      ŘÁDKY JSOU PŘÍMO NA PLOŠE, ne v obálce. Nájezd rozdává pořadí dětem
-     plochy, takže se takhle šest úkonů sesype po sobě jako papíry na
+     plochy, takže se takhle pět úkonů sesype po sobě jako papíry na
      vytažený tácek, a nemusí se na to psát ani řádek CSS navíc.
 
      PRÁZDNÝ STAV JE HLAVNÍ STAV. V čerstvě nainstalovaném přístroji jdou
-     tři úkony ze šesti udělat hned, protože hodiny se dají zapsat na
-     režii, zápis nepotřebuje nic a zakázka se právě zakládá. Zbylé tři
-     stojí ztlumené a říkají, co jim chybí.
+     dva úkony z pěti udělat hned, protože zápis nepotřebuje nic a zakázka
+     se právě zakládá. Zbylé tři stojí ztlumené a říkají, co jim chybí.
 
      Údaje pod názvy jsou návrhová pravda nad ukázkovou databází, tedy co
      na téhle desce stojí ve středu 12. srpna 2026. V appce je přepíše
      modul, ve dvou řádcích, které se nikdy nemění, stojí text natvrdo. -->
 <style>
-  /* Řádek úkonu. Užší než obecná položka seznamu: šest úkonů, popisek
+  /* Řádek úkonu. Užší než obecná položka seznamu: úkony, popisek
      a vzduch nad lištou se musí vejít do plochy galerie, tedy do 507
-     bodů, a to na jeden zátah bez rolování. Změřeno, ne odhadnuto.
+     bodů, a to na jeden zátah bez rolování. Změřeno, ne odhadnuto,
+     a se šesti úkony; po škrtu prvního z nich je místa o řádek víc.
 
      Sahá se jen na výšku, ne na zkratku padding. Řádek, který někam
      vede, má v appce zápornou mezeru po stranách a vyrovnané odsazení,
@@ -9819,10 +9472,10 @@ VYSTAVENÉ FAKTURY
      jako u vzdáleného termínu v Deadlines. */
   .s-ukony .item.nelze .txt { color: var(--ink-3); }
 
-  /* Rytá značka před úkonem. Čtyři jsou doslova značky modulů, kam úkon
-     míří (Timesheet, Cash, Report, Jobs), dvě nové sedí na téže mřížce:
-     pero pro zápis a tácek se šipkou dolů pro zařazení Inboxu, zrcadlo
-     tácku Actions z paty. */
+  /* Rytá značka před úkonem. Tři jsou doslova značky modulů, kam úkon
+     míří (Cash, Report, Jobs), dvě sedí na téže mřížce: pero pro zápis
+     a tácek se šipkou dolů pro zařazení Inboxu, zrcadlo tácku Actions
+     z paty. */
   .s-ukony .item { display: flex; align-items: flex-start; justify-content: flex-start; gap: 12px; }
   .s-ukony .item > div { min-width: 0; }
   /* Rytá poznámka na patě desky. Viz značky níž, proč tam a ne pod
@@ -9852,16 +9505,9 @@ VYSTAVENÉ FAKTURY
       <span class="lbl mt3">Úkony</span>
       <div class="rule bleed mt2"></div>
 
-      <!-- Nejčastější nahoře. Hodiny a zápis se dělají několikrát denně,
-           Inbox jednou denně, podklad a report jednou za týden, zakázka
+      <!-- Nejčastější nahoře. Zápis se dělá několikrát denně, Inbox
+           jednou denně, podklad a report jednou za týden, zakázka
            jednou za čas. -->
-      <div class="item" data-akce="ukon" data-ukon="hodiny">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5h4"/></svg>
-        <div>
-          <span class="txt">Zapsat hodiny</span>
-          <div class="sub" data-p="kam">Dnes na 001 Klient A</div>
-        </div>
-      </div>
 
       <!-- Hlas má medailon pod prstem, tenhle řádek je ta druhá cesta,
            tedy psaní. Proto v doplňku stojí rukou, ať se nezdá, že jsou
@@ -9882,10 +9528,9 @@ VYSTAVENÉ FAKTURY
         </div>
       </div>
 
-      <!-- Nabízí se to, co jde vystavit, ne to, kde je nejvíc peněz.
-           V řádku proto stojí hodinovka, a ne rozdělaná zakázka
-           s vyšší cenou: pevná cena se fakturuje až po
-           předání a podklad, ze kterého by vypadla nula, není podklad. -->
+      <!-- Nabízí se to, co jde vystavit, ne to, kde je nejvíc peněz:
+           fakturuje se až od fáze předání a podklad, ze kterého by
+           vypadla nula, není podklad. -->
       <div class="item" data-akce="ukon" data-ukon="faktura">
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
         <div>
@@ -9915,14 +9560,15 @@ VYSTAVENÉ FAKTURY
            místa.
 
            Popisek dosedne k patě desky, ne pod poslední úkon. Šest úkonů
-           končí na iPhonu Air (402 na 874) ve 423 bodech a pod nimi visel
+           končilo na iPhonu Air (402 na 874) ve 423 bodech a pod nimi visel
            popisek s 285 body prázdna za sebou, tedy rytý řádek uprostřed
-           ničeho. Rytá poznámka patří na kraj desky, stejně jako legenda
+           ničeho; s pěti úkony je toho prázdna ještě o řádek víc.
+           Rytá poznámka patří na kraj desky, stejně jako legenda
            na Radaru. Vzduch nad lištou tím nezmizí, drží ho pseudoprvek
            plochy vlastními 24 body (.app .stage::after v app.css, v rámu
            galerie .ram .stage::after), takže se popisek lišty nedotkne.
            Stojí to nula bodů: automatický okraj bere jen volné místo,
-           a když se šest úkonů na desku nevejde, nedělá nic. -->
+           a když se úkony na desku nevejdou, nedělá nic. -->
       <span class="lbl mt3 pata">Tažením medailonu dolů zpátky</span>
 
     </div>
@@ -11358,7 +11004,8 @@ VYSTAVENÉ FAKTURY
      co se tu dá udělat, je nejdůležitější.
      Nahoře je stav přístroje, tedy kolik čeho v datech je a odkdy jsou.
      Počty stojí vedle sebe bez krabiček, protože je to jedna skupina čísel,
-     ne čtyři samostatné údaje. Hlavička je jeden řádek, tedy šipka zpátky
+     ne tři samostatné údaje. Čtvrtý počet, Záznamy, byly zapsané hodiny
+     a odešel s evidencí hodin. Hlavička je jeden řádek, tedy šipka zpátky
      se jménem obrazovky vlevo a odkdy jsou data vpravo: dva řádky rytých
      popisků nad sebou říkaly totéž dvakrát a stály 41 bodů.
      Zbytek desky, na iPhonu Air asi 220 bodů, se nedrží vespod. Rozdělí
@@ -11473,10 +11120,6 @@ VYSTAVENÉ FAKTURY
             <span class="lbl">Zakázky</span>
           </div>
           <div class="stat">
-            <div class="n tab">148</div>
-            <span class="lbl">Záznamy</span>
-          </div>
-          <div class="stat">
             <div class="n tab">15</div>
             <span class="lbl">Platby</span>
           </div>
@@ -11566,14 +11209,16 @@ VYSTAVENÉ FAKTURY
      přidala řádek na desku. Je to zároveň jediné místo, kde appka ceník
      zná: bez něj Audit nepozná slevu proti vlastní ceně, protože dvě různé
      ceny na dvou místech nejsou chyba dat, ale nález.
-     Limit DPH a Týdenní strop mají pole v zásuvce Sazby. Limit se mění se
-     zákonem a migrace neumí odlišit zastaralou hodnotu od vědomé volby
-     (podrobně u POLE v 50-system.js), takže ho musí umět opravit člověk,
-     a to přímo tady, ne chirurgií JSONu přes export v Data; návod káže
-     limit jednou za rok zkontrolovat. Strop na nule znamená, že se
-     přetažený týden nehlídá. Bez pole zůstává jen hranice limitDPHihned
-     a ta se mění cestou přes export v Data. Zavřenou desku ta dvě pole
-     nestojí ani bod, ušetřit by šla jen výška otevřené zásuvky.
+     Limit DPH má pole v zásuvce Sazby. Mění se se zákonem a migrace neumí
+     odlišit zastaralou hodnotu od vědomé volby (podrobně u POLE
+     v 50-system.js), takže ho musí umět opravit člověk, a to přímo tady,
+     ne chirurgií JSONu přes export v Data; návod káže limit jednou za rok
+     zkontrolovat. Bez pole zůstává jen hranice limitDPHihned a ta se mění
+     cestou přes export v Data. Vedle limitu stával Týdenní strop, tedy
+     počet hodin týdně, nad kterým Scenarios varovaly, že se práce do týdne
+     nevejde; odešel s evidencí hodin, protože se počítal ze zapsaných hodin
+     za poslední čtyři týdny. Zavřenou desku to pole nestálo ani bod,
+     ušetřila se jen výška otevřené zásuvky.
      Moduly se tu nepřepínají. Zapínání a vypínání dělá jedině nabídka,
      podržením značky (420 ms): jeden zdroj pravdy, jede to přes
      prepniModul a pojistka, že poslední zapnutý modul se vypnout nedá,
@@ -11597,8 +11242,8 @@ VYSTAVENÉ FAKTURY
      tvaru (vzor .datum v etalon.css): nativní pole kreslilo americký
      tvar se systémovou ikonou a trhalo metaforu přístroje i lokalizaci.
      Nativní datum zůstává hned za drážkou jako opticky schovaná záloha
-     přístupnosti, tvar a meze hlídá 50-system.js. Detail zakázky, Nová
-     zakázka a Timesheet přejdou na týž vzor až po ověření validace.
+     přístupnosti, tvar a meze hlídá 50-system.js. Detail zakázky a Nová
+     zakázka přejdou na týž vzor až po ověření validace.
      Oddíly desky dělí mezera s3 a vlasová linka přes celou šířku: peníze
      s daní, šuplíky, cesty ven. Hranice skupiny uvnitř oddílu nese dál
      jen typografie.
@@ -11930,11 +11575,6 @@ VYSTAVENÉ FAKTURY
               <span class="v"><input class="psaci hodnota tab" data-pole="limitDPH"
                     inputmode="numeric" value="2 000 000" aria-label="Limit pro plátcovství DPH"></span>
             </div>
-            <div class="row">
-              <span class="k">Týdenní strop, h</span>
-              <span class="v"><input class="psaci hodnota tab" data-pole="tydenniStrop"
-                    inputmode="numeric" value="40" aria-label="Týdenní strop hodin"></span>
-            </div>
           </div>
 
           <span class="lbl mt2" data-p="cenikPopis">Ceník, zatím prázdný</span>
@@ -11970,8 +11610,8 @@ VYSTAVENÉ FAKTURY
                     inputmode="numeric" value="" aria-label="Audit, cena od"></span>
             </div>
           </div>
-          <div class="txt dim mt1">Prázdný řádek znamená, že ten typ práce pevnou
-            cenu nemá. Podle ceníku pozná Audit slevu proti vlastní ceně.</div>
+          <div class="txt dim mt1">Prázdný řádek znamená, že ten typ práce cenu
+            "od" nemá. Podle ceníku pozná Audit slevu proti vlastní ceně.</div>
         </div>
       </div>
 

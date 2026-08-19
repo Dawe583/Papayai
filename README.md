@@ -13,7 +13,7 @@ proklikat na skutečném telefonu dřív, než vznikne první řádek Swiftu.
 | Adresa | Co to je |
 | --- | --- |
 | `/` | QuantX jako web appka. Živá: drží vlastní data a počítá z nich. Na celý displej, dá se přidat na plochu telefonu a funguje offline. |
-| `/nahled` | Galerie všech 31 obrazovek v rámečcích telefonu, na jednu stránku, s katalogem komponent. |
+| `/nahled` | Galerie všech 30 obrazovek v rámečcích telefonu, na jednu stránku, s katalogem komponent. |
 
 Lokálně stačí otevřít soubor, oba výstupy jsou samonosné:
 
@@ -43,14 +43,18 @@ je deset až patnáct procent cesty. Tohle je zbytek jádra:
   odtokem, protože příjem není nula. Bez vyplněného zůstatku číslo nevymýšlí.
 - **Deadlines**, česky termíny, jsou termínovník povinností: AI Act, přístupnost, NIS2, účetní
   novela. U každé je datum, dozor a jedna věta, co se z toho dá prodat.
-- **Čas** se neměří stopkami, dopisuje se. Hodiny jdou zapsat jedním ťuknutím
-  z Panelu nebo v Timesheetu a všechno, co na nich viselo, počítá dál.
-- **Panel a Cash**, česky pokladna, neopisují čísla, sčítají je z odpracovaného času, plateb
-  a fází zakázek.
+- **Hodiny se nezapisují ani neúčtují a v appce nejsou.** Evidence času
+  odešla 19. srpna celá, i s dvěma obrazovkami. Fakturuje se ze sjednané
+  ceny, jakmile je zakázka ve fázi předání. Co se tím ztratilo, tedy
+  rozpracovanost a skutečná hodinová sazba zakázky, je vypsané
+  v `docs/08-cim-nahradit-cas.md`; náhradu to nemá a nepředstírá se, že má.
+- **Panel a Cash**, česky pokladna, neopisují čísla, sčítají je z plateb,
+  sjednaných cen a fází zakázek.
 - **Zakázka** se založí, upraví, posune fází a archivuje. Smazání je pod
   sklopnou krytkou, ne za dialogem.
-- **Podklad k faktuře** vypadne z hodin nebo z fáze a nese QR platbu podle
-  českého standardu SPD 1.0, spočítanou na zařízení.
+- **Podklad k faktuře** vypadne ze sjednané ceny zmenšené o už vystavené
+  faktury a nese QR platbu podle českého standardu SPD 1.0, spočítanou
+  na zařízení.
 - **Capture**, česky zápis, funguje gestem: podržím medailon, mluvím, pustím.
   Zápis padne do **Inboxu**, tedy na hromádku nezařazených, a zařadí se
   potvrzením, ne poslepu.
@@ -58,16 +62,18 @@ je deset až patnáct procent cesty. Tohle je zbytek jádra:
   i nabídky.
 - **Clients, Proposals a Promises**, česky kartotéka, nabídky a sliby, hlídají,
   co leží bez odpovědi a co jsem komu slíbil do kdy.
-- **Settings**, česky nastavení, se uloží a projeví: sazba se promítne do všech výpočtů,
-  vypnutý modul zmizí z nabídky i z lišty, plochý režim zahodí stíny.
+- **Settings**, česky nastavení, se uloží a projeví: zůstatek a odtok
+  přepočítají runway, vypnutý modul zmizí z nabídky i z lišty, plochý režim
+  zahodí stíny.
 - **Data ven a zpátky** jedním souborem JSON, plus čtečka exportu
   z Fakturoidu, aby se platby nepřepisovaly ručně.
 
 Rozsah je zúžený podle škrtů v `07-dodelani.md` a přerovnaný podle
 `08-cim-nahradit-cas.md`: jádro je Jobs, Runway, Cash, Capture, Clients,
-Proposals, Promises, Deadlines, Timesheet a Settings. Jména sekcí drží mapa
+Proposals, Promises, Deadlines a Settings. Jména sekcí drží mapa
 v `docs/11-pojmenovani.md`, vnitřní jména pohledů zůstala česká. Modul Čas
-se scvrknul na Timesheet a rychlý zápis, uvolněný slot v liště dostal Runway.
+se nejdřív scvrknul na ruční zápis a uvolněný slot v liště dostal Runway;
+19. srpna odešel i ten zápis a s ním Timesheet a týdenní pohled.
 Monitor, Mozek, Kronika, Šuplík a Kroužek jsou vědomě venku.
 
 ## Stavy
@@ -118,8 +124,7 @@ Ovládá se **lištou** dole a **medailonem s logem** uprostřed ní.
 | Stisk medailonu | hlavní nabídka |
 | Podržení medailonu | zápis, tedy diktafon |
 | Tažení od horní hrany | hledání |
-| Datum na panelu | týdenní pohled |
-| Sloty v liště | Jobs, Runway, Cash, Capture |
+| Sloty v liště | Jobs, Runway, Cash, Inbox, a dají se přehodit |
 
 Dokud běží nahrávání zápisu, prstenec medailonu se pomalu otáčí.
 
@@ -134,7 +139,7 @@ Dokud běží nahrávání zápisu, prstenec medailonu se pomalu otáčí.
 | [docs/05-vyzkum.md](docs/05-vyzkum.md) | Průzkum trhu a bolestí sólo pracovníků, se značkami jistoty |
 | [docs/06-penize.md](docs/06-penize.md) | Kolik ta appka vydělá a za co, včetně podmínky, kdy ji zabít |
 | [docs/07-dodelani.md](docs/07-dodelani.md) | Co chybělo k živé appce, škrty a etapy |
-| [docs/08-cim-nahradit-cas.md](docs/08-cim-nahradit-cas.md) | Čím nahradit modul Čas: co na hodinách visí, prověřené nápady, Runway a co je z něj postavené |
+| [docs/08-cim-nahradit-cas.md](docs/08-cim-nahradit-cas.md) | Čím se nahradil modul Čas: co na hodinách viselo a jak to po škrtu dopadlo, prověřené nápady, Runway |
 | [docs/09-agent.md](docs/09-agent.md) | Dva agenti: Audit uvnitř appky a Lovec venku, zdroje, právo, ceny |
 | [docs/11-pojmenovani.md](docs/11-pojmenovani.md) | Mapa jmen sekcí, co je vidět anglicky a co zůstává české |
 | [ios/README.md](ios/README.md) | Základ balíčku EtalonUI ve SwiftUI |
@@ -206,26 +211,28 @@ plochu**. Appka se spustí bez adresního řádku, na celý displej, a díky
 
 ## Stav
 
-Etapy 1 až 4 z `docs/07-dodelani.md` stojí a jsou průchozí: čas, peníze,
-zápis a obchod. Nad nimi je postavené doporučené jádro z
-`docs/08-cim-nahradit-cas.md`: Runway, Deadlines, vážená předpověď, Čas
-scvrknutý na ruční zápis a rychlý start. Nakreslených a živých je 22
-obrazovek, data jsou skutečná, pohyb běží, ikony sedí na jedné mřížce
-a značka má vektor.
+Etapy 1 až 4 z `docs/07-dodelani.md` stojí a jsou průchozí: peníze, zápis
+a obchod. Čtvrtá z nich byla čas a **19. srpna odešla celá**, viz
+`docs/16-backlog.md`, bod 3. Nad zbytkem je postavené doporučené jádro
+z `docs/08-cim-nahradit-cas.md`: Runway, Deadlines, vážená předpověď
+a rychlý start. Nakreslených a živých je 30 obrazovek, data jsou skutečná,
+pohyb běží, ikony sedí na jedné mřížce a značka má vektor.
 
 Kontrola je automatická a musí projít celá:
 
 ```
 python3 preview/build.py     # složí appku i galerii
 node preview/check.js        # galerie: rozvržení a kontrast v obou skinech
-node preview/projdi.js       # živá appka: všechny obrazovky a sedmnáct úkonů
+node preview/projdi.js       # živá appka: všechny obrazovky a 33 úkonů
 ```
 
-`projdi.js` nezkouší jen vzhled, ale co appka **dělá**: zapíše hodiny,
-spočítá runway na dvanáct měsíců, vytáhne termínovník, promítne paušál,
-založí zakázku, posune fázi, zařadí zápis, vystaví fakturu, vyhledá,
-spočítá QR kód, vyveze a načte data a přepne plochý režim. Měří taky, za
-jak dlouho je appka použitelná od otevření: **91 až 98 ms**.
+`projdi.js` nezkouší jen vzhled, ale co appka **dělá**: spočítá runway na
+dvanáct měsíců, vytáhne termínovník, promítne paušál, založí zakázku,
+posune fázi, zařadí zápis, vystaví fakturu, vyhledá, spočítá QR kód,
+vyveze a načte data, přepne daňový režim i plochý režim a projde nález
+Auditu. Měří taky, za jak dlouho je appka použitelná od otevření:
+naposled **142 až 146 ms** ve třech bězích. Dřív tu stálo 91 až 98 ms; měřilo se na jiném
+stroji, takže to není zhoršení, jen jiné číslo, a srovnávat se to nedá.
 
 Co zbývá: etapa 5, tedy nativní iOS, a etapa 6, tedy moduly, které jsou
 zatím škrtnuté. Ze zbytku `08-cim-nahradit-cas.md` čeká registr smluv

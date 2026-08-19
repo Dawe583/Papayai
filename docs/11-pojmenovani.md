@@ -29,7 +29,6 @@ v nabídce, v mikropopisku obrazovky i v galerii.
 | Nabídky | **Proposals** | nabídka ve smyslu dokumentu s cenou |
 | Sliby | **Promises** | drží osobitost, v angličtině je to stejně doslovné |
 | Termíny | **Deadlines** | regulatorní termíny s datem |
-| Výkaz | **Timesheet** | |
 | Revize | **Audit** | David audity prodává, symetrie se hodí |
 | Hledání | **Search** | |
 | Nastavení | **Settings** | |
@@ -37,6 +36,11 @@ v nabídce, v mikropopisku obrazovky i v galerii.
 | nová sekce | **Outreach** | návrhy oslovení z nálezu nebo z klienta |
 | nová sekce | **Scenarios** | co se stane, když. Runway odpovídá za dnešek, tohle za "kdyby" |
 | Data a záloha | **Data** | v nabídce je krátký tvar, uvnitř zůstal celý nadpis |
+
+V mapě stával i řádek Výkaz na **Timesheet**. Obrazovka zanikla se
+škrtem hodin (`16-backlog.md`, bod 3), takže jméno není co překládat.
+Kdyby se sem někdy vracelo, ať se vrátí i s měřením: do slotu v liště se
+TIMESHEET nevešel.
 
 Appka se jmenuje **QuantX**. Složka `lovec/` a jména skriptů v ní
 zůstávají česky, jsou vnitřní.
@@ -119,18 +123,18 @@ a v liště čitelné. Kdyby se lišta jednou nechala dýchat, tedy kdyby slot
 dostal víc místa nebo popisek menší prostrkání, dá se Projects vrátit.
 Do té doby ho sem nikdo nepiš zpátky bez nového měření.
 
-Do slotu se nevejdou ani PROPOSALS (59,4), TIMESHEET (55,9) a DEADLINES
-(55,4). Ve výchozí liště nejsou, do slotu se dostanou jen tak, že si je tam
-člověk dá sám, a přesně to samé dělaly předtím KARTOTÉKA (58,3) a NASTAVENÍ
-(54,2). Není to tedy nová vada, ale je to vada: až se bude lišta upravovat,
+Do slotu se nevejdou ani PROPOSALS (59,4) a DEADLINES (55,4), a nevešel
+se ani TIMESHEET (55,9), než obrazovka zanikla. Ve výchozí liště nejsou,
+do slotu se dostanou jen tak, že si je tam člověk dá sám, a přesně to samé
+dělaly předtím KARTOTÉKA (58,3) a NASTAVENÍ (54,2). Není to tedy nová vada, ale je to vada: až se bude lišta upravovat,
 opraví se to tam, ne dalším zkracováním jmen.
 
 ## Co zůstalo česky
 
 Anglicky je jméno sekce, ne jméno věci uvnitř ní. Řádek "Zakázka 023",
-počty záznamů na obrazovce Data a záloha, seznam zakázek na kartě klienta
-a přepínač Zakázka nebo Režie ve výkazu zůstávají české: počítají kusy
-práce, nepojmenovávají sekci.
+počty na obrazovce Data a záloha a seznam zakázek na kartě klienta
+zůstávají české: počítají kusy práce, nepojmenovávají sekci. Patřil sem
+i přepínač Zakázka nebo Režie ve výkazu, ten odešel s hodinami.
 
 Skupina Rozhodnutí v Search zůstává česky, protože vlastní sekci nemá.
 

@@ -151,10 +151,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ne kolik toho modul obsahuje: Clients mají pět klientů, ale žádný
       z nich nic nechce. Nula se v nabídce nekreslí.
 
-      Timesheet a Deadlines číslo nemají schválně. Odpracované hodiny jsou
-      podklad, ne úkol, a povinnosti s datem platí pořád, takže by to byla
-      značka, která nikdy nezhasne. U Runway je to naopak jediná věc,
-      která se dá dodělat a zmizí: bez zůstatku se runway nespočítá. */
+      Deadlines číslo nemají schválně: povinnosti s datem platí pořád,
+      takže by to byla značka, která nikdy nezhasne. U Runway je to
+      naopak jediná věc, která se dá dodělat a zmizí: bez zůstatku se
+      runway nespočítá. */
   function ceka(kam) {
     var d = D.db;
     if (kam === 'zakazky') return D.zive().length;
@@ -627,21 +627,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // nevyplněno, a tak se to i kreslí. Nula odběru je poctivá odpověď
   // pro toho, kdo si zatím nic nebere.
   //
-  // Limit DPH a týdenní strop mají pole v šuplíku Sazby. Limit se mění
-  // se zákonem, jenže změna osiva se existujících instalací nedotkne
-  // a migrace neumí odlišit zastaralou hodnotu od vědomé volby. Opravit
-  // to tedy musí člověk, a právě proto má mít po ruce pole, ne chirurgii
-  // JSONu přes export v Data: návod (bod 5) káže limit jednou za rok
-  // zkontrolovat proti zákonu. Strop smí být nula a znamená, že se
-  // přetažený týden nehlídá, viz varování kapacity ve Scenarios.
+  // Limit DPH má pole v šuplíku Sazby. Mění se se zákonem, jenže změna
+  // osiva se existujících instalací nedotkne a migrace neumí odlišit
+  // zastaralou hodnotu od vědomé volby. Opravit to tedy musí člověk,
+  // a právě proto má mít po ruce pole, ne chirurgii JSONu přes export
+  // v Data: návod (bod 5) káže limit jednou za rok zkontrolovat proti
+  // zákonu.
+  //
+  // Vedle limitu stávalo pole Týdenní strop, tedy kolik hodin týdně
+  // je ještě únosné. Odešlo s evidencí hodin a s ním i hodnota
+  // nastaveni.tydenniStrop, kterou z uložených dat maže migrace 10.
   var POLE = {
     sazba: { min: 1, max: 1000000 },
     zustatek: { min: 0, max: 1000000000 },
     osobniOdber: { min: 0, max: 1000000 },
     pausalniDan: { min: 0, max: 200000 },
     rezerva: { min: 0, max: 90 },
-    limitDPH: { min: 1, max: 100000000 },
-    tydenniStrop: { min: 0, max: 120 }
+    limitDPH: { min: 1, max: 100000000 }
   };
 
   function odmitni(el, pole) {
@@ -785,7 +787,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Ceník do polí. Nula se kreslí jako prázdno, protože to není cena,
-      ale odpověď "tenhle typ pevnou cenu nemá". Popisek zavřené zásuvky
+      ale odpověď "tenhle typ cenu od nemá". Popisek zavřené zásuvky
       nese cenu webu: je to nejčastější typ práce a zároveň je na první
       pohled vidět, jestli je ceník vůbec vyplněný. */
   function kresliCenik(el, n) {
@@ -821,7 +823,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // GitHubu. Druhé pole je jediná cesta, jak se v appce dá zapnout
   // půlka z docs/15: bez něj Board u společné části ukáže holé
   // přihlašovací jméno a Report oddíl s commity vůbec nenakreslí,
-  // protože se hodiny nemají s čím sesadit.
+  // protože nemá koho spárovat.
   //
   // Prázdné pole je platný stav a je to stav výchozí. Znamená, že ten
   // člověk GitHub nemá, a v části z GitHubu prostě nefiguruje. Nic se
@@ -1015,7 +1017,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     doPole(el, 'sazba', D.cislo(n.sazba));
     doPole(el, 'limitDPH', D.cislo(n.limitDPH));
-    doPole(el, 'tydenniStrop', D.cislo(n.tydenniStrop));
 
     kresliPenize(el, n);
     kresliCenik(el, n);
@@ -1201,7 +1202,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Tabulky, bez kterých by se appka na první obrazovce rozbila. Import
   // je kontroluje všechny: cizí nebo půlený soubor se odmítne celý,
   // protože chybějící tabulka se pozná až za týden, na nejhorším místě.
-  var TABULKY = ['zakazky', 'zaznamy', 'platby', 'klienti', 'nabidky',
+  var TABULKY = ['zakazky', 'platby', 'klienti', 'nabidky',
                  'zapisy', 'sliby', 'rozhodnuti', 'checklisty', 'cenik', 'naklady'];
 
   function jeEtalon(text) {
@@ -1220,12 +1221,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Nejstarší datum v datech. Odpovídá na otázku, jak dlouho už přístroj
       měří, což je jediné, co u zálohy opravdu zajímá. Dny se porovnávají
-      jako řetězce, protože tvar YYYY-MM-DD to dovolí. */
+      jako řetězce, protože tvar YYYY-MM-DD to dovolí. Nejstarší stopou
+      býval zápis hodin, ten je pryč, tak zbyly faktury a posuny fází. */
   function odkdy() {
     var d = D.db;
     var nej = d.zalozeno || '';
     function zkus(s) { if (s && (!nej || s < nej)) nej = s; }
-    d.zaznamy.forEach(function (c) { zkus(c.den); });
     d.platby.forEach(function (x) { zkus(x.vystaveno); });
     d.zakazky.forEach(function (z) {
       (z.historie || []).forEach(function (h) { zkus(h.kdy); });
@@ -1242,7 +1243,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var d = D.db;
     return '<div class="stats mt3">' +
       statistika(d.zakazky.length, 'Zakázky') +
-      statistika(d.zaznamy.length, 'Záznamy') +
       statistika(d.platby.length, 'Platby') +
       statistika(d.klienti.length, 'Klienti') +
       '</div>';
@@ -1351,12 +1351,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function kresliData(el) {
     var d = D.db;
-    var prazdny = !d.zakazky.length && !d.zaznamy.length &&
-                  !d.platby.length && !d.klienti.length;
+    var prazdny = !d.zakazky.length && !d.platby.length && !d.klienti.length;
 
     slozeni(p(el, 'pocty'), prazdny
       ? prazdno('Zatím není co zálohovat',
-                'Založ zakázku nebo změř čas. Záloha se hodí, až v přístroji něco bude.',
+                'Založ zakázku nebo klienta. Záloha se hodí, až v přístroji něco bude.',
                 'data')
       : pocty());
     pis(el, 'odkdy', prazdny ? 'Čerstvá instalace' : 'Od ' + datumSRokem(odkdy()));

@@ -6,8 +6,9 @@
    žádná analytika. Když spadne internet, appka funguje dál.
 
    Kronika se neukládá zvlášť, skládá se dotazem přes ostatní tabulky
-   podle data. Stejně tak Panel, Kasa a Výkaz: nedrží žádná vlastní čísla,
-   všechno se počítá ze záznamů, plateb a zakázek.
+   podle data. Stejně tak Panel a Kasa: nedrží žádná vlastní čísla,
+   všechno se počítá z plateb, zakázek a nákladů. Výkaz tady stával
+   třetí a zanikl se škrtem evidence hodin.
 
    Osivo je prázdné. Appka se otevírá jako čerstvě vybalený přístroj,
    protože ostrá data jsou Davidova, ne vymyšlená. Ukázková databáze
@@ -33,9 +34,14 @@ window.Etalon = window.Etalon || {};
   // u zakázek, slibů, zápisů, záznamů a nabídek, viz docs/14-tym.md.
   // Verze 5 srovnala tydenniStrop z nuly na 40, protože pole v Settings
   // zaniklo a uložená nula by už nešla opravit.
+  // Verze 9 zrušila typ ceny: pole cenaTyp zaniklo a hodinové zakázce
+  // se dopočetla cena z peněz, které v datech ležely. Viz krok 9.
+  // Verze 10 smazala evidenci hodin: pole zaznamy a nastaveni
+  // .tydenniStrop. Musí odejít až po devítce a v jednom vydání s ní,
+  // protože devítka je poslední, kdo zapsané minuty ještě potřebuje.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
-  var VERZE = 8;
+  var VERZE = 10;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -87,11 +93,6 @@ window.Etalon = window.Etalon || {};
   /** Od téhle fáze dál je práce hotová a dá se fakturovat. */
   var FAZE_PREDANO = FAZE.indexOf('předání');
 
-  // Stopky jsou pryč (viz 08-cim-nahradit-cas.md), takže z pěti kategorií
-  // zbyly dvě. Rozlišení, které něco mění, je jediné: počítá se ta hodina
-  // do fakturace, nebo je to režie? Zbytek byl třídění pro třídění.
-  var KATEGORIE = ['zakázka', 'režie'];
-
   /** Ceny "od" podle dsak.tech, tedy spodní hranice, pod kterou se nechodí.
       Vrací se nová kopie při každém volání, protože jinak by osivo
       a migrace sdílely jeden objekt a uživatelova úprava ceníku by se
@@ -122,9 +123,8 @@ window.Etalon = window.Etalon || {};
   //
   // Appka se otevírá prázdná, jako čerstvě vybalený přístroj. Zůstává
   // jen to, co je nastavení, tedy jak přístroj počítá, ne co v něm je:
-  // sazba, ceník, daňový režim, limity, strop týdne a šablony
-  // checklistů. Zakázky, klienti, hodiny a peníze počkají, až je někdo
-  // zapíše.
+  // sazba, ceník, daňový režim, limity a šablony checklistů. Zakázky,
+  // klienti a peníze počkají, až je někdo zapíše.
   //
   // Ukázková databáze se odstěhovala do preview/ukazka.js a do appky
   // se nevkládá vůbec. Bere si ji galerie a zkoušky, tedy ten, kdo
@@ -182,11 +182,6 @@ window.Etalon = window.Etalon || {};
         zvuk: false,
         plochy: false,
         zamek: true,
-        // Strop čte jediné místo, varování kapacity ve Scenarios u zakázky
-        // navíc. Výchozí je poctivých 40 hodin. Pole v šuplíku Sazby bere
-        // i nulu, a ta znamená, že se přetažený týden nehlídá: varování
-        // kapacity na ní schválně mlčí, viz scénáře níže.
-        tydenniStrop: 40,
         probuzeno: '',
         uvidel: false,
         // Jednorázová nápověda gesta v nabídce. Jakmile člověk poprvé
@@ -201,7 +196,6 @@ window.Etalon = window.Etalon || {};
       },
       klienti: [],
       zakazky: [],
-      zaznamy: [],
       platby: [],
       nabidky: [],
       zapisy: [],
@@ -303,7 +297,9 @@ window.Etalon = window.Etalon || {};
   // Druhy záznamů, které nesou majitele. Klienti, platby, rozhodnutí,
   // checklisty, ceník a náklady ho vědomě nemají: klient patří firmě,
   // ne člověku, a platba patří zakázce, ze které se majitel přečte.
-  var S_MAJITELEM = ['zakazky', 'sliby', 'zapisy', 'zaznamy', 'nabidky'];
+  // Záznamy hodin v seznamu stávaly taky a odešly s evidencí hodin,
+  // viz krok 10 v MIGRACE.
+  var S_MAJITELEM = ['zakazky', 'sliby', 'zapisy', 'nabidky'];
 
   /** Lidé v přístroji, vždycky použitelný seznam.
 
@@ -610,6 +606,11 @@ window.Etalon = window.Etalon || {};
     // (min 0) a migrace se jí už nedotkne, protože data i export nesou
     // verzi 5 a tenhle krok se podruhé nespustí.
     // Migrace běží i na importu, takže se srovnají i staré zálohy.
+    //
+    // Krok se nechává stát, i když pole tydenniStrop v kroku 10 zaniklo:
+    // migrace je záznam o tom, čím data prošla, ne popis dneška. Přepsat
+    // ho na prázdno by znamenalo, že se data z verze 4 přes pětku
+    // proženou jinak, než se kdy proháněla.
     5: function (x) {
       x.nastaveni = objekt(x.nastaveni);
       if (!x.nastaveni.tydenniStrop) x.nastaveni.tydenniStrop = 40;
@@ -731,6 +732,177 @@ window.Etalon = window.Etalon || {};
         }
       }
       return x;
+    },
+
+    /* 9: hodinový typ ceny zaniká. Pole cenaTyp mizí celé, ne jen jeho
+       hodnota "hodinová": jednohodnotový přepínač je pozvánka, aby někdo
+       hodinovou větev za půl roku napsal znovu. Ke sjednané částce vede
+       od téhle chvíle jediná cesta, z.cena.
+
+       PROČ TENHLE KROK MUSÍ MÍT NIŽŠÍ ČÍSLO NEŽ MIGRACE, KTERÁ
+       Z ULOŽENÝCH DAT SMAŽE POLE zaznamy. Je to poslední místo v appce,
+       které x.zaznamy ještě potřebuje: nevyfakturované minuty jsou to
+       jediné, z čeho se dá cena bývalé hodinovky dopočítat. Pole maže
+       krok 10 hned pod tímhle a obě změny odešly v jednom vydání. Kdyby
+       se pořadí prohodilo, přišel by člověk na verzi 8 nejdřív o hodiny
+       a teprve pak by se z nich měla počítat cena, tedy o peníze.
+
+       PRAVIDLO. Zakázka, která hodinová nebyla, se nesmí dotknout ani
+       o korunu, smaže se jí jen klíč cenaTyp. Hodinová dostane cenu
+       jedině tehdy, když žádnou nemá, a jedině z peněz, které už
+       v datech leží:
+
+         cena = součet castka u vystavených plateb té zakázky
+              + Math.round(nevyfakturované fakturovatelné minuty / 60 * sazba)
+
+       Zaokrouhluje se jednou, nad celým součinem, přesně jako to dělala
+       hodinová větev kFakturaci(). Fakturovatelná minuta je
+       c.fakturovatelne && !c.fakturovano, tak jako to měla
+       nevyfakturovaneMinuty(), dokud existovala.
+
+       ČTYŘI PŘÍPADY, každý je v kódu vidět:
+       A) pevná cena: smaže se cenaTyp a nic víc.
+       B) hodinová, cena je nula, jsou platby nebo nevyfakturované
+          hodiny: zapíše se cena podle vzorce.
+       C) hodinová, cena je nula a není z čeho počítat: zůstane nula.
+          Appka cenu neuhodne. z.odhad krát sazba je odhad, ne sjednaná
+          cena, a takové číslo by šlo rovnou do Runway.
+       D) hodinová a cena už není nula: NEPŘEPISUJE SE. Pole Cena na
+          obrazovce Zakázka bylo živé pro každý typ, takže tam číslo
+          napsané být mohlo a appka ho pro fakturaci ignorovala. Napsané
+          číslo je tvrzení člověka a vyhrává nad dopočteným.
+
+       PROČ SE TU NESMÍ ZAVOLAT kFakturaci() ani vystaveno() a proč se
+       nesahá na db: migruj() se volá na startu appky v okamžiku, kdy je
+       db ještě null, takže by to shodilo start. A na import_() je db sice vyplněné, jenže je to
+       STARÁ databáze, takže by se cena importované zálohy počítala
+       z cizích dat. To je horší než pád, protože si toho nikdo
+       nevšimne. Migrace proto počítá výhradně nad x, vlastními cykly.
+
+       IDEMPOTENCE. Hodinová zakázka se pozná jedině podle
+       cenaTyp === 'hodinová' a klíč se maže hned, takže druhý průchod
+       je bez účinku i při ručním zavolání MIGRACE[9] podruhé.
+       Rozlišovat podle "cena je nula" by při druhém běhu sáhlo
+       i na případ C.
+
+       ZÁLOHA jde do localStorage pod VLASTNÍ klíč, ne pod ten po
+       migraci 8: při jednom průchodu z verze 7 na 9 by druhá záloha
+       přemazala první. Ukládá se rozklad, ne jen výsledek, aby šlo
+       dohledat, jak částka vznikla. Do dat appky záloha nepatří, tam
+       by ležela napořád a exportovala se s nimi. */
+    9: function (x) {
+      if (!Array.isArray(x.zakazky)) return x;
+
+      // Sazba se čte tady a ne až z hotového nastavení schválně:
+      // doplňování výchozích hodnot nastavení běží v migruj() až PO
+      // smyčce migrací. Data z ruky sem přijdou i bez sazby a bez téhle
+      // pojistky by z nich vypadla nula, tedy tiché snědení hodnoty
+      // neodfakturované práce, nebo NaN v ceně.
+      var sazba = Number(x.nastaveni && x.nastaveni.sazba);
+      if (!isFinite(sazba) || sazba <= 0) sazba = osivo().nastaveni.sazba;
+
+      // Přes Array.isArray, protože do migrace chodí i zálohy z ruky.
+      var platby = Array.isArray(x.platby) ? x.platby : [];
+      var zaznamy = Array.isArray(x.zaznamy) ? x.zaznamy : [];
+      var zaloha = { kdy: new Date().toISOString(), sazba: sazba, zakazky: [] };
+
+      x.zakazky.forEach(function (z) {
+        if (!z || typeof z !== 'object') return;
+        var hodinova = z.cenaTyp === 'hodinová';
+        delete z.cenaTyp;
+        // A) pevná cena. Ani koruna se nemění.
+        if (!hodinova) return;
+
+        var vyst = 0;
+        platby.forEach(function (p) {
+          if (p && p.zakazka === z.id && p.vystaveno) vyst += Number(p.castka) || 0;
+        });
+        var minut = 0;
+        zaznamy.forEach(function (c) {
+          if (c && c.zakazka === z.id && c.fakturovatelne && !c.fakturovano) {
+            minut += Number(c.minuty) || 0;
+          }
+        });
+
+        var cenaPred = Number(z.cena) || 0;
+        var cenaPo = cenaPred;
+        if (cenaPred > 0) {
+          // D) člověk cenu napsal, dopočet ji nepřebije.
+          cenaPo = cenaPred;
+        } else if (vyst > 0 || minut > 0) {
+          // B) cena vznikne z peněz, které v datech leží.
+          cenaPo = vyst + Math.round(minut / 60 * sazba);
+          z.cena = cenaPo;
+        } else {
+          // C) není z čeho počítat, zůstane nula. Doplní ji člověk.
+          cenaPo = 0;
+        }
+
+        zaloha.zakazky.push({
+          id: z.id, cislo: z.cislo, faze: z.faze,
+          cenaPred: cenaPred, cenaPo: cenaPo, vystaveno: vyst, minuty: minut
+        });
+      });
+
+      if (zaloha.zakazky.length) {
+        try {
+          localStorage.setItem('etalon-cenatyp-zaloha', JSON.stringify(zaloha));
+        } catch (e) {
+          // Plné nebo nedostupné úložiště není důvod migraci zastavit,
+          // stejně jako u kroku 8. Záloha je pojistka, ne podmínka.
+        }
+      }
+      return x;
+    },
+
+    /* 10: evidence hodin zaniká i v datech. Mizí pole zaznamy a
+       nastaveni.tydenniStrop, tedy jediné dvě místa v uložené databázi,
+       která o hodinách byla. David to zadal jednou větou: nikdo z nás
+       nebude do faktury zapisovat hodiny ani je účtovat.
+
+       POŘADÍ. Krok musí běžet AŽ PO devítce a v jednom vydání s ní.
+       Devítka dopočítává bývalé hodinovce cenu z nevyfakturovaných
+       minut, takže je to poslední čtenář pole zaznamy; kdyby se pole
+       smazalo dřív, přišla by ta cena vniveč a lidem by zmizely peníze
+       z výhledu. Smyčka v migruj() jde od nejnižšího čísla nahoru, takže
+       na datech z verze 8 doběhne nejdřív 9 a teprve pak tenhle krok.
+
+       PROČ TO MUSÍ BÝT MIGRACE A NE JEN ŠKRT V OSIVU. Osivo se nasadí
+       jedině do prázdného úložiště. Kdo appku používá, ten nové osivo
+       nikdy neuvidí a záznamy hodin by mu v datech ležely napořád: nikdo
+       by je nečetl, ale exportovaly by se, synchronizovaly a při každém
+       čtení by zabíraly místo. Mrtvé pole v datech je horší než mrtvý
+       kód, protože mrtvý kód aspoň nikdo neposílá dál.
+
+       ZÁLOHA jde do localStorage pod vlastní klíč, ne pod ten po kroku 8
+       nebo 9: při jednom průchodu z verze 7 na 10 by se ty tři zálohy
+       přemazaly. Nezapisuje se do dat appky, tam by ležela napořád
+       a exportovala se s nimi. Ukládají se celé záznamy, ne jejich počet:
+       kdyby se ukázalo, že se z nich mělo něco dopočítat, je z čeho.
+
+       Prázdné pole se nezálohuje a klíč se maže i tak. Záloha prázdna je
+       jen řádek v úložišti navíc. Idempotence stojí na delete: druhý
+       průchod nemá co smazat, seznam je prázdný a záloha se nezapíše. */
+    10: function (x) {
+      var zaznamy = Array.isArray(x.zaznamy) ? x.zaznamy : [];
+      if (zaznamy.length) {
+        try {
+          localStorage.setItem('etalon-hodiny-zaloha', JSON.stringify({
+            kdy: new Date().toISOString(),
+            smazano: zaznamy.length,
+            tydenniStrop: (x.nastaveni && x.nastaveni.tydenniStrop),
+            zaznamy: zaznamy
+          }));
+        } catch (e) {
+          // Plné nebo nedostupné úložiště není důvod nechat mrtvé pole
+          // ležet dál, stejně jako u kroků 8 a 9.
+        }
+      }
+      delete x.zaznamy;
+      if (x.nastaveni && typeof x.nastaveni === 'object') {
+        delete x.nastaveni.tydenniStrop;
+      }
+      return x;
     }
   };
 
@@ -811,12 +983,11 @@ window.Etalon = window.Etalon || {};
   }
 
   /** Prázdný stav. Podle doktríny je prázdno stav, ne chyba, takže se
-      musí dát vyzkoušet: nula zakázek, nula záznamů, nula plateb. */
+      musí dát vyzkoušet: nula zakázek, nula klientů, nula plateb. */
   function vycisti() {
     db = osivo();
     db.klienti = [];
     db.zakazky = [];
-    db.zaznamy = [];
     db.platby = [];
     db.nabidky = [];
     db.zapisy = [];
@@ -871,11 +1042,9 @@ window.Etalon = window.Etalon || {};
     // nabídka školení nebo auditu. Není to feed, je to tabulka.
     { jm: 'Deadlines', kam: 'terminy',
       ico: '<path d="M3.5 6.5h17v14h-17z"/><path d="M3.5 11h17"/><path d="M8 3.5v4M16 3.5v4"/><path d="M7.5 15h3"/>' },
-    // Zbytek modulu Čas. Stopky, kategorie a Live Activity jsou pryč,
-    // zůstal výkaz s ručním zápisem, protože na hodinách visí skutečná
-    // hodinová sazba, podklad k faktuře a odhad z minulosti v Sazebníku.
-    { jm: 'Timesheet', kam: 'vykaz',
-      ico: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5h4"/>' },
+    // Modul Čas je pryč celý. Stopky a kategorie odešly dřív, Timesheet
+    // s ručním zápisem odešel s evidencí hodin: fakturuje se za práci,
+    // ne za hodiny, tak nemá co počítat.
     // Audit, Radar, Outreach a Scenarios v nabídce dlouho chyběly, i když
     // obrazovky existovaly. Modul, na který se nedá kliknout, není modul,
     // je to mrtvý kód, takže patří sem, ne do rejstříku náhledu.
@@ -937,20 +1106,6 @@ window.Etalon = window.Etalon || {};
 
   function cislo(n) {
     return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  }
-
-  function hodiny(minut) {
-    var h = minut / 60;
-    return (Math.round(h * 10) / 10).toFixed(1).replace('.', ',');
-  }
-
-  function trvani(ms) {
-    var s = Math.max(0, Math.floor(ms / 1000));
-    var h = Math.floor(s / 3600);
-    var m = Math.floor((s % 3600) / 60);
-    var v = s % 60;
-    return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') +
-           ':' + String(v).padStart(2, '0');
   }
 
   function datum(s) {
@@ -1019,58 +1174,6 @@ window.Etalon = window.Etalon || {};
     return z.nazev + ', ' + FAZE[z.faze];
   }
 
-  /** Součet minut ze záznamů, které projdou filtrem. */
-  function minuty(filtr) {
-    return db.zaznamy.reduce(function (a, c) {
-      return filtr(c) ? a + c.minuty : a;
-    }, 0);
-  }
-
-  function minutyZakazky(id) {
-    return minuty(function (c) { return c.zakazka === id; });
-  }
-
-  // Hodiny jsou jediná výjimka z pravidla, že čísla platí za celý
-  // přístroj, viz docs/14-tym.md. Den, týden i měsíc ukazují hodiny
-  // toho, kdo je přihlášený, protože týdenní strop je osobní: kdyby se
-  // do něj počítaly i Maxovy hodiny, hlásil by přetažení někomu, kdo nic
-  // nepřetáhl. Vede to jen na Panel, Týdenní pohled a Timesheet, tedy
-  // na obrazovky, kde stojí odpracovaný čas.
-  //
-  // Všechny čtyři musí mít stejný rozsah, jinak vyjde nesmysl: režie se
-  // počítá jako všechny hodiny minus placené, a kdyby jeden ze sčítanců
-  // byl za tým a druhý za mě, vyšla by záporná režie.
-  //
-  // Peníze osobní nejsou a být nesmí. Runway počítá s tím, co teče
-  // z účtu, a účet je společný. Zakázka taky ne: na jedné dělají klidně
-  // dva a fakturuje se celá, proto minutyZakazky a nevyfakturovaneMinuty
-  // zůstávají za celý přístroj.
-  function minutyDne(d) {
-    var s = den(d);
-    return minuty(function (c) { return c.den === s && moje(c); });
-  }
-
-  function minutyTydne(odkdy) {
-    var od = odkdy || pondeli(dnes());
-    var do_ = posun(od, 7);
-    return minuty(function (c) {
-      var x = zDne(c.den);
-      return x >= od && x < do_ && moje(c);
-    });
-  }
-
-  function minutyMesice(datumVMesici) {
-    var m = datumVMesici || dnes();
-    return minuty(function (c) { return stejnyMesic(zDne(c.den), m) && moje(c); });
-  }
-
-  function minutyPlacene(od, do_) {
-    return minuty(function (c) {
-      var x = zDne(c.den);
-      return c.fakturovatelne && x >= od && x < do_ && moje(c);
-    });
-  }
-
   /** Kolik už je u zakázky vystaveno, ať zaplaceno nebo ne. */
   function vystaveno(id) {
     return db.platby.reduce(function (a, p) {
@@ -1078,33 +1181,19 @@ window.Etalon = window.Etalon || {};
     }, 0);
   }
 
-  function nevyfakturovaneMinuty(id) {
-    return db.zaznamy.reduce(function (a, c) {
-      return (c.zakazka === id && c.fakturovatelne && !c.fakturovano) ? a + c.minuty : a;
-    }, 0);
-  }
+  /** Co se dá vystavit hned: sjednaná cena minus to, co už je na
+      zakázce vystaveno, a jedině od fáze předání. Dřív není co
+      fakturovat, protože appka o odvedené práci nic neví; typ ceny
+      zanikl s evidencí hodin a jediným zdrojem částky je z.cena.
 
-  /** Co se dá vystavit hned. U hodinovky odpracovaný čas, u pevné ceny
-      až od předání, protože dřív není co fakturovat. Záloha je výjimka,
-      ta se vystavuje ručně při posunu do fáze záloha. */
+      Fázová brána platí pro každou zakázku bez výjimky. Kdo vystavoval
+      průběžně za odpracované hodiny, posune fázi na předání, což je
+      jedno ťuknutí do pásku na obrazovce Zakázka. Zálohu appka sama
+      nevystavuje: z.zaloha se nikde nezapisuje jinak než nulou, jen se
+      čte v R11 a ve fakturuj(). */
   function kFakturaci(z) {
-    if (z.cenaTyp === 'hodinová') {
-      return Math.round(nevyfakturovaneMinuty(z.id) / 60 * db.nastaveni.sazba);
-    }
     if (z.faze < FAZE_PREDANO) return 0;
     return Math.max(0, z.cena - vystaveno(z.id));
-  }
-
-  /** Hodnota odvedené práce, která ještě není na faktuře. Tohle je číslo
-      Nefakt. na Panelu: u pevné ceny roste s odpracovanými hodinami, ale
-      nikdy nepřeleze to, co ze zakázky zbývá vystavit. */
-  function rozpracovano(z) {
-    var zbyvaVystavit = Math.max(0, z.cena - vystaveno(z.id));
-    if (z.cenaTyp === 'hodinová') return kFakturaci(z);
-    if (z.faze >= FAZE_PREDANO) return zbyvaVystavit;
-    if (z.faze < 4) return 0;
-    var prace = Math.round(nevyfakturovaneMinuty(z.id) / 60 * db.nastaveni.sazba);
-    return Math.min(prace, zbyvaVystavit);
   }
 
   /** Rozdělaná práce na ponku. Doplacené jde do zásuvky, péče zůstává
@@ -1133,7 +1222,12 @@ window.Etalon = window.Etalon || {};
         if (zDne(p.splatnost) < dnes()) poSplatnosti += p.castka;
       }
     });
-    var nefakturovano = db.zakazky.reduce(function (a, z) { return a + rozpracovano(z); }, 0);
+    // Hodnota odvedené, ale nevystavené práce. Dřív ji dopočítávalo
+    // rozpracovano() z odpracovaných hodin, to odešlo se škrtem hodin.
+    // Zbývá to, co je opravdu k vystavení, tedy sjednaná cena zakázky
+    // po předání minus vystavené faktury. Appka nemá čím měřit odvedenou
+    // práci ve stavbě, umí měřit jen sjednanou a vystavenou.
+    var nefakturovano = db.zakazky.reduce(function (a, z) { return a + kFakturaci(z); }, 0);
     return {
       hotovo: zaplaceno + nefakturovano,
       zaplaceno: zaplaceno,
@@ -1176,7 +1270,6 @@ window.Etalon = window.Etalon || {};
     var out = [];
     for (var i = 11; i >= 0; i--) {
       var m = new Date(d0.getFullYear(), d0.getMonth() - i, 1);
-      var min = minuty(function (c) { return stejnyMesic(zDne(c.den), m); });
       var pl = db.platby.reduce(function (a, p) {
         return (p.zaplaceno && stejnyMesic(zDne(p.zaplaceno), m)) ? a + p.castka : a;
       }, 0);
@@ -1184,8 +1277,7 @@ window.Etalon = window.Etalon || {};
         mesic: m,
         popisek: MESICE_3[m.getMonth()],
         nazev: MESICE_1[m.getMonth()],
-        minuty: min,
-        castka: pl || Math.round(min / 60 * db.nastaveni.sazba)
+        castka: pl
       });
     }
     return out;
@@ -1203,22 +1295,6 @@ window.Etalon = window.Etalon || {};
         castka: m.prijem, jiste: m.jiste, vazene: m.vazene
       };
     });
-  }
-
-  function sedmDni() {
-    var po = pondeli(dnes());
-    var out = [];
-    for (var i = 0; i < 7; i++) {
-      var d = posun(po, i);
-      if (d > dnes()) break;
-      out.push({
-        datum: d,
-        popisek: DNY_2[d.getDay()],
-        minuty: minutyDne(d),
-        dnes: den(d) === den(dnes())
-      });
-    }
-    return out;
   }
 
   /** Co hoří. Termín do 24 hodin, faktura po splatnosti, spadlá služba.
@@ -1273,19 +1349,16 @@ window.Etalon = window.Etalon || {};
     db.zakazky.forEach(function (z) {
       if (sedi(z.nazev) || sedi(jmenoKlienta(z.klient)) || sedi(z.cislo) || sedi(z.typ)) {
         out.push({ skupina: 'Jobs', nadpis: z.cislo + ' ' + jmenoKlienta(z.klient),
-                   pod: popisZakazky(z), strana: z.cenaTyp === 'pevná' ? cislo(z.cena) : '',
+                   pod: popisZakazky(z), strana: z.cena ? cislo(z.cena) : '',
                    kam: 'zakazka', id: z.id });
       }
     });
     db.klienti.forEach(function (k) {
       if (sedi(k.jmeno) || sedi(k.ico) || sedi(k.mesto) || sedi(k.poznamka)) {
         var pocet = db.zakazky.filter(function (z) { return z.klient === k.id; }).length;
-        var m = db.zaznamy.reduce(function (a, c) {
-          var z = c.zakazka ? zakazka(c.zakazka) : null;
-          return (z && z.klient === k.id) ? a + c.minuty : a;
-        }, 0);
         out.push({ skupina: 'Clients', nadpis: k.jmeno,
-                   pod: pocet + (pocet === 1 ? ' zakázka, ' : ' zakázky, ') + hodiny(m) + ' hodiny',
+                   pod: pocet + ' ' + (pocet === 1 ? 'zakázka'
+                        : (pocet < 5 ? 'zakázky' : 'zakázek')),
                    kam: 'klient', id: k.id });
       }
     });
@@ -1310,22 +1383,6 @@ window.Etalon = window.Etalon || {};
       }
     });
     return out;
-  }
-
-  /** Zdraví zakázky. Odhad hodin proti skutečnosti a reálná hodinovka. */
-  function zdravi(z) {
-    var m = minutyZakazky(z.id);
-    var h = m / 60;
-    var odhad = z.odhad || 0;
-    var realna = h > 0 && z.cenaTyp === 'pevná' ? Math.round(z.cena / h) : db.nastaveni.sazba;
-    return {
-      hodin: h,
-      odhad: odhad,
-      pretizeno: odhad > 0 && h > odhad,
-      podil: odhad > 0 ? Math.min(1.4, h / odhad) : 0,
-      sazba: realna,
-      podSazbou: realna < db.nastaveni.sazba * 0.8
-    };
   }
 
   /** Jak dlouho zakázka ležela ve které fázi. Po roce z toho vznikne číslo. */
@@ -1565,8 +1622,9 @@ window.Etalon = window.Etalon || {};
     };
   }
 
-  /** První týden dopředu, na který není nasmlouvaná ani jedna hodina.
-      Varuje dřív než sezónnost a nepotřebuje k tomu roky historie. */
+  /** První týden dopředu, na který nepadá termín ani jedné živé zakázky.
+      Varuje dřív než sezónnost a nepotřebuje k tomu roky historie.
+      Měří se termíny, ne odpracovaný čas: appka hodiny nesbírá. */
   function prvniVolnyTyden() {
     var po = pondeli(dnes());
     for (var t = 0; t < 26; t++) {
@@ -1605,28 +1663,19 @@ window.Etalon = window.Etalon || {};
   // strojem jako Runway. Proto se odpovědi nemůžou rozejít ani po pěti
   // změnách pravidel, které si nikdo nepamatuje.
   //
-  // Co se do čísla nevejde, drží varovani. Zakázka, která se do týdne
-  // nevejde, zdražení u klienta, se kterým dělám roky, a paušál, který
-  // zatím nikdo nepodepsal: runway o nich mlčí, a mlčení je tady lež,
-  // protože se člověk rozhoduje podle toho čísla.
+  // Co se do čísla nevejde, drží varovani. Zdražení u klienta, se kterým
+  // dělám roky, a paušál, který zatím nikdo nepodepsal: runway o nich
+  // mlčí, a mlčení je tady lež, protože se člověk rozhoduje podle toho
+  // čísla. Varování o kapacitě, tedy že se zakázka do týdne nevejde,
+  // odešlo se škrtem hodin: stálo na zapsaných minutách proti týdennímu
+  // stropu a appka ani jedno z těch dvou čísel už nemá.
   // ============================================================
 
   /** Nová zakázka ze scénáře se rozloží na čtyři týdny. Je to plánovací
-      jednotka, ne měření: appka neví, do kdy to klient chce. Ze stejného
-      čísla plyne i termín, od kterého se počítá platba, takže obě půlky
-      odpovědi, tedy kapacita i datum, stojí na jednom předpokladu.
-      Dva různé předpoklady by se dřív nebo později rozešly. */
+      jednotka, ne měření: appka neví, do kdy to klient chce. Plyne z toho
+      termín, od kterého se počítá platba. Kapacita, tedy druhá půlka
+      odpovědi, stávala na témž předpokladu a odešla se škrtem hodin. */
   var SCENAR_TYDNU = 4;
-
-  /** Kolik hodin týdně teď opravdu padne na práci. Průměr ze čtyř
-      uzavřených týdnů. Tenhle týden se do něj nepočítá, protože ještě
-      neskončil a v pondělí ráno by z něj vyšla skoro nula. */
-  function tydenniZatez() {
-    var po = pondeli(dnes());
-    var m = 0;
-    for (var i = 1; i <= 4; i++) m += minutyTydne(posun(po, -7 * i));
-    return m / 4 / 60;
-  }
 
   function kopiePolozky(x) {
     var out = {};
@@ -1697,7 +1746,7 @@ window.Etalon = window.Etalon || {};
   /** Scénář. Vezme seznam změn a vrátí runway před a po, aniž by cokoli
       uložil. Změna je { co: ... } a umí pět druhů:
 
-        { co: 'zakazka', cena, hodin, odKdy }   vezmu zakázku
+        { co: 'zakazka', cena, odKdy }          vezmu zakázku
         { co: 'sazba', procent }                zdražím
         { co: 'ztrataKlienta', klient }         ztratím klienta
         { co: 'pausal', castka }                sjednám paušál
@@ -1712,7 +1761,6 @@ window.Etalon = window.Etalon || {};
     var zaklad = pipeline();
     var upravena = zaklad.map(kopiePolozky);
     var varovani = [];
-    var hodinTyden = tydenniZatez();
     var zakazekNavic = 0;
     var tydnuVolna = 0;
 
@@ -1739,7 +1787,6 @@ window.Etalon = window.Etalon || {};
           castka: cena, vaha: 1, vazene: cena,
           kdy: ocekavanaPlatba({ termin: den(konec) }), jiste: true
         });
-        hodinTyden += Math.max(0, z.hodin || 0) / SCENAR_TYDNU;
         return;
       }
 
@@ -1816,16 +1863,6 @@ window.Etalon = window.Etalon || {};
       varuj(varovani, 'neznama', 'Změnu "' + z.co + '" neumím, do čísla se nepromítla.');
     });
 
-    // Strop nula znamená, že se přetažený týden nehlídá (návod, bod 5).
-    // Bez té podmínky by varování pálilo na každou zakázku navíc a psalo
-    // "proti stropu 0 h", což není informace, ale porucha.
-    if (zakazekNavic && db.nastaveni.tydenniStrop > 0 &&
-        hodinTyden > db.nastaveni.tydenniStrop) {
-      varuj(varovani, 'kapacita', 'Vychází ' + hodiny(hodinTyden * 60) +
-        ' hodiny týdně proti stropu ' + db.nastaveni.tydenniStrop +
-        ' h. Do týdne se to nevejde, takže se posune buď termín, nebo víkend.');
-    }
-
     upravena.sort(function (a, b) { return a.kdy - b.kdy; });
     var pred = simulace(zaklad, o, db.nastaveni.zustatek);
     var po = simulace(upravena, o, db.nastaveni.zustatek);
@@ -1870,11 +1907,10 @@ window.Etalon = window.Etalon || {};
       po: { tydnu: po.runwayTydnu, datum: po.doKdy },
       rozdilTydnu: rozdil,
       dopadKc: dopad,
-      hodinTyden: Math.round(hodinTyden * 10) / 10,
       varovani: varovani,
       // Bez zůstatku na účtu runway neexistuje, ale dopad v korunách
-      // a kapacita ano. Vrací se proto, co se spočítat dá, a duvod řekne,
-      // co chybí. Vymyslet zbytek by bylo horší než nevrátit nic.
+      // ano. Vrací se proto, co se spočítat dá, a duvod řekne, co chybí.
+      // Vymyslet zbytek by bylo horší než nevrátit nic.
       duvod: pred.maZustatek ? ''
         : 'Bez zůstatku na účtu se runway nepočítá. Dopad v korunách platí i tak.'
     };
@@ -1950,8 +1986,8 @@ window.Etalon = window.Etalon || {};
   //    sám směrem nahoru, a to je přesně ta chyba, kterou má modul najít.
   //
   // 2. Nález, který svítí vždycky, není nález. Prahy jsou proto vysoko
-  //    a na ukázkových datech se ze čtrnácti pravidel chytnou dvě.
-  //    Mlčení je tady výsledek, ne chyba.
+  //    a mlčení je tady výsledek, ne chyba. Po škrtu hodin zbylo osm
+  //    pravidel ze čtrnácti a mlčí o to častěji.
   //
   // 3. Revize nikdy nezvoní. Notifikace jsou tři (peníze po splatnosti,
   //    spadlá služba, slib do 24 h) a nález mezi ně nepatří. Dozví se
@@ -1959,13 +1995,21 @@ window.Etalon = window.Etalon || {};
   // ============================================================
 
   /** Prahy mlčení z docs/10-smlouva-revize.md, na jednom místě.
-      Když se hýbou, hýbou se tady, ne rozeseté po čtrnácti pravidlech.
+      Když se hýbou, hýbou se tady, ne rozeseté po osmi pravidlech.
 
-      r5Dnu je 14, ne 21 jako ve smlouvě. Tabulka v 09-agent.md říká
-      u R5 práh 21 dní a zároveň o stejném řádku tvrdí, že se na osivu
-      chytá s nejstarší hodinou starou 18 dní. Obojí naráz platit nemůže.
-      Vyhrálo 14 dní, což je obecná hranice kusového nálezu: dvacet jedna
-      dní by umlčelo jediný nález, kvůli kterému se modul staví. */
+      r5Dnu je 14, ne 21 jako ve smlouvě. Spor, který tu stál dřív, byl
+      celý o hodinách: tabulka v 09-agent.md tvrdí u R5 práh 21 dní
+      a zároveň o témž řádku, že se pravidlo chytá s nejstarší hodinou
+      starou 18 dní. Nejstarší hodina odešla se škrtem hodin a s ní ten
+      spor. Zůstává 14 dní, tedy obecná hranice kusového nálezu.
+      Posunout práh na 21 je dnes samostatná úvaha, ne úklid po hodinách.
+
+      strop je 3, ne 5. Pět řádků bylo počítáno na čtrnáct pravidel, tedy
+      zhruba třetinu z nich, a táž třetina z osmi vychází na tři. Na pět
+      se seznam dostat umí i po škrtu, protože R4, R5, R6, R11 a R12
+      vyrábějí nález na každý předmět zvlášť. Jenže to už není široký
+      záběr, to je jedna vada opsaná pětkrát. Tři řádky drží slib, že
+      seznam je výběr, ne výpis. */
   var PRAH = {
     kusovyDnu: 14,
     kusovaCastka: 10000,
@@ -1975,7 +2019,7 @@ window.Etalon = window.Etalon || {};
     vzorek: 2,
     odlozNa: 90,
     odlozRust: 1.3,
-    strop: 5
+    strop: 3
   };
 
   /** Medián, ne průměr. Jedna zakázka, která se vymkla trojnásobně,
@@ -1993,11 +2037,6 @@ window.Etalon = window.Etalon || {};
     return Math.round((dnes() - zDne(denS)) / DEN);
   }
 
-  function pracovniDen(d) {
-    var w = d.getDay();
-    return w !== 0 && w !== 6;
-  }
-
   /** Kdy zakázka poprvé dosáhla téhle fáze nebo vyšší. Historie fáze
       přeskakuje, zakázka může jít rovnou z poptávky do zálohy, takže
       hledat přesné číslo fáze by u půlky zakázek nenašlo nic. */
@@ -2007,30 +2046,6 @@ window.Etalon = window.Etalon || {};
     });
     for (var i = 0; i < h.length; i++) if (h[i].faze >= faze) return h[i].kdy;
     return '';
-  }
-
-  /** Minuty po zakázkách, jedním průchodem. minutyZakazky() volané na
-      každou zakázku zvlášť znamená projít všechny záznamy tolikrát,
-      kolik je zakázek. Revize se přepočítává při každém překreslení
-      a po pár letech dat by to bylo znát na plynulosti. */
-  function minutyPodleZakazek() {
-    var mapa = {};
-    db.zaznamy.forEach(function (c) {
-      if (!c.zakazka) return;
-      mapa[c.zakazka] = (mapa[c.zakazka] || 0) + c.minuty;
-    });
-    return mapa;
-  }
-
-  /** Doplacené zakázky za posledních dvanáct měsíců. Revize se dívá rok
-      zpátky, takže zakázka z předloňska do vzorku nepatří: sazba i rozsah
-      se za tu dobu pohnuly a starý průměr by pomlouval dnešní práci. */
-  function hotoveZakazky() {
-    return db.zakazky.filter(function (z) {
-      if (z.faze < 6) return false;
-      var kdy = kdyOdFaze(z, 6);
-      return !!kdy && stariDnu(kdy) <= 365;
-    });
   }
 
   /** Tvar nálezu je závazný, viz docs/10-smlouva-revize.md. Skládá se
@@ -2067,139 +2082,26 @@ window.Etalon = window.Etalon || {};
   function kc(n) { return cislo(n) + ' Kč'; }
 
   // ------------------------------------------------------------
-  // PRAVIDLA R1 až R14. Podmínky a prahy jsou z tabulky v 09-agent.md.
-  // Kde se podmínka rozešla se skutečnými daty, je to napsané u pravidla.
+  // PRAVIDLA. Podmínky a prahy jsou z tabulky v 09-agent.md. Kde se
+  // podmínka rozešla se skutečnými daty, je to napsané u pravidla.
+  //
+  // ZE ČTRNÁCTI PRAVIDEL ZBYLO OSM: R4, R5, R6, R7, R11, R12, R13, R14.
+  // Šest stálo výhradně na zapsaných hodinách a odešlo celé se škrtem
+  // hodin: R1 (zakázka přeplavala cenu), R2 (typ práce vydělává míň),
+  // R3 (odhad se podstřeluje), R8 (péče bez paušálu), R9 (díry v zápisu
+  // času) a R10 (hodiny na zakázce zdarma). R5 přišlo o hodinovou větev,
+  // R11 o expozici počítanou z odpracovaného.
+  //
+  // Nepřečíslovalo se. R7 je pořád R7, i když je čtvrté v pořadí: název
+  // pravidla nese id nálezu a odložené nálezy leží v datech uživatele,
+  // takže by se po přečíslování probudily pod cizím jménem.
+  //
+  // ZTRÁTU POČÍTÁ JEDINÉ PRAVIDLO, R13. Zbylých sedm je posun, riziko
+  // a příležitost, tedy pod čarou. Hlavní číslo Auditu proto bude
+  // častěji nula než dřív a rytý řádek na Runway se častěji obejde bez
+  // částky. Obojí obrazovka umí a říká to větou, ale je to nový normální
+  // stav, ne porucha.
   // ------------------------------------------------------------
-
-  /** R1, zakázka přeplavala cenu. Pevná cena, práce ve stavbě nebo po
-      předání, a odpracované hodiny už cenu snědly.
-
-      Práh 960 Kč/h z tabulky je 0,8 sazby, takže se počítá ze sazby,
-      ne z konstanty. Kdo si zvedne hodinovku, má se dozvědět o zakázkách,
-      které za ní zůstaly, a ne se dívat na číslo z loňska. Stejnou
-      hranici používá zdravi(), aby detail zakázky a Revize neříkaly
-      každý něco jiného. */
-  function r1() {
-    var sazba = db.nastaveni.sazba;
-    var out = [];
-    db.zakazky.forEach(function (z) {
-      if (z.cenaTyp !== 'pevná' || !z.cena) return;
-      if (z.faze < 4 || z.faze > 5) return;
-      var h = minutyZakazky(z.id) / 60;
-      if (h < 8) return;
-      var realna = z.cena / h;
-      if (realna >= sazba * 0.8) return;
-      var castka = h * sazba - z.cena;
-      var lezi = stariDnu(kdyOdFaze(z, 4));
-      if (lezi < PRAH.kusovyDnu || castka < PRAH.kusovaCastka) return;
-      out.push(slozNalez({
-        id: 'R1-' + z.id, pravidlo: 'R1', druh: 'ztráta',
-        nadpis: 'Zakázka přeplavala cenu',
-        veta: jmenoKlienta(z.klient) + ', ' + hodiny(h * 60) + ' hodiny za ' +
-              kc(z.cena) + ', tedy ' + kc(realna) + ' na hodinu',
-        castka: castka, kam: 'zakazka', co: z.id,
-        rozpad: [
-          radek('Odpracováno', hodiny(h * 60) + ' h'),
-          radek('Sjednaná cena', kc(z.cena)),
-          radek('Skutečná hodinovka', kc(realna)),
-          radek('Sazba', kc(sazba)),
-          radek('Práce nad cenou', kc(castka))
-        ]
-      }));
-    });
-    return out;
-  }
-
-  /** R2, typ práce vydělává míň než hodinovka. Medián skutečné hodinovky
-      podle typu, nejmíň tři doplacené zakázky.
-
-      Hodinovka se měří jen na pevné ceně. U hodinové zakázky je skutečná
-      hodinovka rovna sazbě z definice, takže by se do vzorku přidávaly
-      samé jedničky a medián by se rozředil.
-
-      Vypíše se jen nejhorší typ, i když jich pod sazbou leží víc. Kdo si
-      zvedne sazbu, spadne pod ni naráz se všemi typy, a tři řádky
-      s toutéž větou by snědly celý seznam pěti nálezů. Když jsou pod
-      sazbou všechny typy, není to o typu práce, je to o sazbě, a to je
-      jiná věta. Kolik typů je pod ní, se řekne ve větě. */
-  function r2() {
-    var sazba = db.nastaveni.sazba;
-    var min = minutyPodleZakazek();
-    var podleTypu = {};
-    hotoveZakazky().forEach(function (z) {
-      if (z.cenaTyp !== 'pevná' || !z.cena) return;
-      var h = (min[z.id] || 0) / 60;
-      if (h <= 0) return;
-      var t = z.typ || 'Bez typu';
-      if (!podleTypu[t]) podleTypu[t] = [];
-      podleTypu[t].push({ z: z, h: h, sazba: z.cena / h });
-    });
-    var pod = [];
-    Object.keys(podleTypu).forEach(function (t) {
-      var v = podleTypu[t];
-      if (v.length < 3 || v.length < PRAH.vzorek) return;
-      var m = median(v.map(function (x) { return x.sazba; }));
-      if (m >= sazba * 0.85) return;
-      pod.push({ typ: t, v: v, m: m });
-    });
-    if (!pod.length) return [];
-    pod.sort(function (a, b) { return a.m - b.m; });
-    var nej = pod[0];
-    var hodinCelkem = nej.v.reduce(function (a, x) { return a + x.h; }, 0);
-    var castka = (sazba - nej.m) * hodinCelkem;
-    var dalsi = pod.length - 1;
-    return [slozNalez({
-      id: 'R2-' + nej.typ, pravidlo: 'R2', druh: 'ztráta',
-      nadpis: 'Typ práce vydělává míň',
-      veta: nej.typ + ', medián ' + kc(nej.m) + ' na hodinu z ' + nej.v.length + ' zakázek' +
-            (dalsi ? ', pod sazbou ' + (dalsi === 1 ? 'je i další typ' : 'jsou i další ' + dalsi + ' typy') : ''),
-      castka: castka, zaRok: castka, vzorek: nej.v.length,
-      kam: 'zakazky',
-      rozpad: nej.v.map(function (x) {
-        return radek(x.z.cislo + ' ' + x.z.nazev, kc(x.sazba) + ' / h');
-      }).concat([
-        radek('Medián', kc(nej.m) + ' / h'),
-        radek('Sazba', kc(sazba) + ' / h'),
-        radek('Hodin za rok', hodiny(hodinCelkem * 60) + ' h')
-      ])
-    })];
-  }
-
-  /** R3, odhad se soustavně podstřeluje. Medián poměru hodin k odhadu
-      přes doplacené zakázky, nejmíň pět.
-
-      Peníze se počítají jen z pevných cen. U hodinovky se přesčas
-      vyfakturuje, takže špatný odhad tam bolí v kalendáři, ne v penězích,
-      a připočítat ho by znamenalo tvrdit ztrátu, která nenastala. */
-  function r3() {
-    var sazba = db.nastaveni.sazba;
-    var min = minutyPodleZakazek();
-    var v = [];
-    hotoveZakazky().forEach(function (z) {
-      var h = (min[z.id] || 0) / 60;
-      if (!z.odhad || h <= 0) return;
-      v.push({ z: z, h: h, koef: h / z.odhad });
-    });
-    if (v.length < 5 || v.length < PRAH.vzorek) return [];
-    var m = median(v.map(function (x) { return x.koef; }));
-    if (m < 1.15) return [];
-    var castka = v.reduce(function (a, x) {
-      if (x.z.cenaTyp !== 'pevná') return a;
-      return a + Math.max(0, x.h - x.z.odhad) * sazba;
-    }, 0);
-    return [slozNalez({
-      id: 'R3', pravidlo: 'R3', druh: 'ztráta',
-      nadpis: 'Odhad se podstřeluje',
-      veta: 'Medián ' + (Math.round(m * 100) / 100).toFixed(2).replace('.', ',') +
-            ' odhadu z ' + v.length + ' zakázek',
-      castka: castka, zaRok: castka, vzorek: v.length,
-      kam: 'zakazky',
-      rozpad: v.map(function (x) {
-        return radek(x.z.cislo + ' ' + x.z.nazev,
-                     hodiny(x.h * 60) + ' h proti ' + x.z.odhad + ' h');
-      })
-    })];
-  }
 
   /** R4, klient platí pozdě. Medián zpoždění proti splatnosti, nejmíň
       tři zaplacené faktury za rok.
@@ -2243,31 +2145,29 @@ window.Etalon = window.Etalon || {};
       nižším prahem: 5 000 Kč místo deseti, protože vystavit podklad je
       práce na dvě minuty a čekat s ní na desetitisíc je zbytečné.
 
-      Stáří se u hodinovky měří od nejstarší nevyfakturované hodiny,
-      u pevné ceny ode dne předání. U pevné ceny se hodiny nefakturují,
-      fakturuje se předání, takže stáří hodiny by tam neříkalo nic. */
+      Stáří se měří ode dne předání, a jedině tak. Druhá větev počítala
+      u hodinovky od nejstarší nevyfakturované hodiny a odešla se škrtem
+      hodin. Bývalá hodinovka, která v z.historie nemá záznam s fází 5
+      a vyšší, proto zůstane tichá: appka nemá čím ji datovat a nález bez
+      data by neuměl říct, jak dlouho ty peníze leží. Doplnit datum
+      předání, které v datech není, by bylo vymýšlení. Je to přiznaná
+      díra, ne rozhodnutí, že na takové zakázce nezáleží. */
   function r5() {
     var out = [];
     db.zakazky.forEach(function (z) {
       var castka = kFakturaci(z);
       if (castka < PRAH.r5Castka) return;
-      var hodinova = z.cenaTyp === 'hodinová';
       var lezi = stariKFakturaci(z);
       if (lezi < PRAH.r5Dnu) return;
-      var m = nevyfakturovaneMinuty(z.id);
       out.push(slozNalez({
         id: 'R5-' + z.id, pravidlo: 'R5', druh: 'posun',
         nadpis: 'Nevyfakturovaná práce',
-        veta: jmenoKlienta(z.klient) + ', ' + (hodinova
-              ? 'nejstarší hodina leží ' + dnu(lezi)
-              : 'předáno před ' + dnu(lezi)),
+        veta: jmenoKlienta(z.klient) + ', předáno před ' + dnu(lezi),
         castka: castka, kam: 'zakazka', co: z.id,
         akce: { text: 'Vystavit podklad', kam: 'faktura', co: z.id },
         rozpad: [
           radek('Zakázka', z.cislo + ' ' + z.nazev),
-          radek(hodinova ? 'Nevyfakturováno' : 'Zbývá vystavit',
-                hodinova ? hodiny(m) + ' h' : kc(castka)),
-          radek('Sazba', kc(db.nastaveni.sazba)),
+          radek('Zbývá vystavit', kc(castka)),
           radek('Leží', dnu(lezi))
         ]
       }));
@@ -2275,19 +2175,14 @@ window.Etalon = window.Etalon || {};
     return out;
   }
 
-  /** Jak dlouho hotová práce leží. */
+  /** Jak dlouho hotová práce leží. Měří se ode dne předání, protože to
+      je jediná událost s datem, kterou appka o dokončené práci má.
+      U hodinovky se datum bralo z nejstarší nevyfakturované hodiny a to
+      odešlo s hodinami; bývalá hodinovka bez fáze předání v historii
+      proto vyjde na nulu a nález nevyrobí. */
   function stariKFakturaci(z) {
-    if (z.cenaTyp === 'pevná') {
-      var predano = kdyOdFaze(z, FAZE_PREDANO);
-      return predano ? stariDnu(predano) : 0;
-    }
-    var nej = null;
-    db.zaznamy.forEach(function (c) {
-      if (c.zakazka !== z.id || !c.fakturovatelne || c.fakturovano) return;
-      var kdy = zDne(c.den);
-      if (nej === null || kdy < nej) nej = kdy;
-    });
-    return nej === null ? 0 : Math.round((dnes() - nej) / DEN);
+    var predano = kdyOdFaze(z, FAZE_PREDANO);
+    return predano ? stariDnu(predano) : 0;
   }
 
   /** R6, nabídka leží a nafukuje výhled. Tohle pravidlo se sem
@@ -2375,158 +2270,36 @@ window.Etalon = window.Etalon || {};
     })];
   }
 
-  /** R8, péče bez paušálu. Hodiny odvedené po doplacení jsou práce
-      zadarmo: cena je vyčerpaná, paušál sjednaný není, a přesto se dělá.
-
-      Tabulka má u prahu 120 000 Kč/rok. To je odhad příležitosti ze dvou
-      paušálů po pěti tisících, ne podmínka nálezu, a jako podmínka by
-      nedávala smysl: dokud se hodiny nezapíšou, není z čeho ji spočítat.
-      Nález se proto opírá o skutečné hodiny po doplacení. Bez toho by
-      svítil u každé zakázky v péči, i u té, která nic nestojí. */
-  function r8() {
-    var sazba = db.nastaveni.sazba;
-    var rok = posun(dnes(), -365);
-    var out = [];
-    peceBezPausalu().forEach(function (z) {
-      var odKdy = kdyOdFaze(z, 6);
-      if (!odKdy) return;
-      var od = zDne(odKdy);
-      if (od < rok) od = rok;
-      var m = 0;
-      db.zaznamy.forEach(function (c) {
-        if (c.zakazka !== z.id || c.fakturovano) return;
-        if (zDne(c.den) < od) return;
-        m += c.minuty;
-      });
-      if (m <= 0) return;
-      var castka = m / 60 * sazba;
-      out.push(slozNalez({
-        id: 'R8-' + z.id, pravidlo: 'R8', druh: 'příležitost',
-        nadpis: 'Péče bez paušálu',
-        veta: jmenoKlienta(z.klient) + ', ' + hodiny(m) + ' hodiny po doplacení zadarmo',
-        castka: castka, zaRok: castka,
-        kam: 'zakazka', co: z.id,
-        rozpad: [
-          radek('Zakázka', z.cislo + ' ' + z.nazev),
-          radek('V péči od', datum(odKdy)),
-          radek('Hodin po doplacení', hodiny(m) + ' h'),
-          radek('V sazbě', kc(castka)),
-          radek('Paušál', 'není sjednaný')
-        ]
-      }));
-    });
-    return out;
-  }
-
-  /** R9, díry v zápisu času. Okno je posledních 28 dní bez dneška:
-      dnešek se ještě dá dopsat, tak z něj díra být nemá.
-
-      Odhad hodin za chybějící den je polovina mediánu zapsaného dne.
-      Celý medián by tvrdil, že každý den bez zápisu byl plný pracovní
-      den, a to je přesně to lhaní směrem nahoru, které má tenhle modul
-      odhalovat. Polovina je odhad, ale odhad na správnou stranu.
-
-      zaRok zůstává nula, i když je R9 vzorcové pravidlo. Vynásobit
-      dvacet osm dní třinácti znamená tvrdit, že se stejně mizerně bude
-      zapisovat celý rok. To není měření, to je předpověď. */
-  function r9() {
-    var sazba = db.nastaveni.sazba;
-    // Jeden průchod záznamy místo jednoho na každý z dvaceti osmi dnů.
-    var podleDne = {};
-    db.zaznamy.forEach(function (c) {
-      if (!podleDne[c.den]) podleDne[c.den] = 0;
-      if (c.fakturovatelne) podleDne[c.den] += c.minuty;
-    });
-    var pracovnich = 0, chybi = 0;
-    var minutyDnu = [];
-    for (var i = 28; i >= 1; i--) {
-      var d = posun(dnes(), -i);
-      if (!pracovniDen(d)) continue;
-      pracovnich++;
-      var m = podleDne[den(d)];
-      // Den, ve kterém je jen režie, je zapsaný den s nulou fakturovatelných
-      // minut. Do mediánu patří, protože tak vypadá skutečnost.
-      if (m === undefined) chybi++;
-      else minutyDnu.push(m);
-    }
-    if (chybi < 3 || chybi < PRAH.vzorek || !minutyDnu.length) return [];
-    var typicky = median(minutyDnu) / 2;
-    var castka = chybi * typicky / 60 * sazba;
-    return [slozNalez({
-      id: 'R9', pravidlo: 'R9', druh: 'ztráta',
-      nadpis: 'Díry v zápisu času',
-      veta: chybi + ' pracovních dnů z ' + pracovnich + ' bez zápisu',
-      castka: castka, vzorek: pracovnich, kam: 'vykaz',
-      rozpad: [
-        radek('Pracovních dnů', String(pracovnich)),
-        radek('Bez zápisu', String(chybi)),
-        radek('Medián zapsaného dne', hodiny(median(minutyDnu)) + ' h'),
-        radek('Počítáno za den', hodiny(typicky) + ' h'),
-        radek('V sazbě', kc(castka))
-      ]
-    })];
-  }
-
-  /** R10, hodiny označené jako neplacené.
-
-      Tabulka počítá všechny hodiny s fakturovatelne === false. Tak by
-      pravidlo svítilo každému, kdo si píše režii: na osivu jsou to jen
-      maily a papíry, tedy provoz, ne ztráta. Počítají se proto jen
-      hodiny přiřazené k zakázce a označené jako neplacené, tedy práce
-      pro konkrétního klienta, kterou někdo vědomě nedal na fakturu. */
-  function r10() {
-    var sazba = db.nastaveni.sazba;
-    var m = 0, kusu = 0;
-    db.zaznamy.forEach(function (c) {
-      if (!c.zakazka || c.fakturovatelne !== false) return;
-      var star = stariDnu(c.den);
-      if (star < 0 || star > 365) return;
-      m += c.minuty;
-      kusu++;
-    });
-    var h = m / 60;
-    if (h < 4) return [];
-    var castka = h * sazba;
-    return [slozNalez({
-      id: 'R10', pravidlo: 'R10', druh: 'ztráta',
-      nadpis: 'Hodiny na zakázce zdarma',
-      veta: hodiny(m) + ' hodiny na zakázkách označených jako neplacené',
-      castka: castka, zaRok: castka, kam: 'vykaz',
-      rozpad: [
-        radek('Záznamů', String(kusu)),
-        radek('Hodin za rok', hodiny(m) + ' h'),
-        radek('Sazba', kc(sazba)),
-        radek('V sazbě', kc(castka))
-      ]
-    })];
-  }
-
-  /** R11, přeskočená záloha. Pevná cena od 30 000 Kč, práce běží
+  /** R11, přeskočená záloha. Sjednaná cena od 30 000 Kč, práce běží
       a nedorazila ani koruna.
 
-      Expozice není celá cena, ale to, co je z ní už odpracované. Kdo
-      nezaplatil zálohu, může odejít, a odchází s hotovou prací, ne s tou
-      budoucí. Riziko proto roste s hodinami, ne se sjednanou cenou. */
+      V sázce je celá sjednaná cena. Dřív to bylo jen to, co je z ní
+      odpracované, tedy hodiny krát sazba, a ta polovina pravidla odešla
+      se škrtem hodin. Číslo tím povyrostlo a je to hrubší odhad, zato
+      poctivější: appka o rozdělané práci bez hodin neví nic, takže
+      expozicí je to, co se slíbilo. Kolik z toho je udělané, ví jenom
+      člověk, a ten se dívá na zakázku, ne na Audit.
+
+      Kusová částka se nehlídá zvlášť. Cena od 30 000 Kč je nad prahem
+      deseti tisíc sama a druhá podmínka by byla jen na ozdobu. */
   function r11() {
     var out = [];
     db.zakazky.forEach(function (z) {
-      if (z.cenaTyp !== 'pevná' || z.cena < 30000) return;
+      if (z.cena < 30000) return;
       if (z.faze < 4 || z.faze > 5) return;
       if (z.zaloha > 0 || vystaveno(z.id) > 0) return;
-      var expozice = rozpracovano(z);
       var lezi = stariDnu(kdyOdFaze(z, 4));
-      if (lezi < PRAH.kusovyDnu || expozice < PRAH.kusovaCastka) return;
+      if (lezi < PRAH.kusovyDnu) return;
       out.push(slozNalez({
         id: 'R11-' + z.id, pravidlo: 'R11', druh: 'riziko',
         nadpis: 'Práce bez zálohy',
         veta: jmenoKlienta(z.klient) + ', ' + kc(z.cena) + ' bez jediné vystavené faktury',
-        castka: expozice, kam: 'zakazka', co: z.id,
+        castka: z.cena, kam: 'zakazka', co: z.id,
         rozpad: [
           radek('Zakázka', z.cislo + ' ' + z.nazev),
           radek('Sjednaná cena', kc(z.cena)),
           radek('Zaplaceno', kc(0)),
-          radek('Odpracováno', hodiny(minutyZakazky(z.id)) + ' h'),
-          radek('V sázce', kc(expozice))
+          radek('Bez zálohy', dnu(lezi))
         ]
       }));
     });
@@ -2570,9 +2343,14 @@ window.Etalon = window.Etalon || {};
   }
 
   /** Kolik dní je od poslední stopy klienta. Stopa je cokoli, co se dá
-      datovat: hodina, faktura, posun fáze, nabídka, slib. Kdyby se
-      koukalo jen na zakázky, vypadal by jako mrtvý i klient, se kterým
-      se včera telefonovalo a je z toho zápis. */
+      datovat: faktura, posun fáze, nabídka, slib. Kdyby se koukalo jen
+      na zakázky, vypadal by jako mrtvý i klient, se kterým se včera
+      telefonovalo a je z toho zápis.
+
+      Zapsaná hodina byla stopa taky a odešla se škrtem hodin. Ticho se
+      tím u klienta, na kterém se dělalo bez faktury, počítá od starší
+      události, takže R12 zazvoní o něco dřív. Je to posun směrem
+      k šumu, ne k mlčení, a nahradit tu stopu nemá čím. */
   function posledniStopa(k) {
     var nej = null;
     function stopa(s) {
@@ -2588,7 +2366,6 @@ window.Etalon = window.Etalon || {};
       mojeZakazky[z.id] = true;
       (z.historie || []).forEach(function (r) { stopa(r.kdy); });
     });
-    db.zaznamy.forEach(function (c) { if (mojeZakazky[c.zakazka]) stopa(c.den); });
     db.platby.forEach(function (p) {
       if (!mojeZakazky[p.zakazka]) return;
       stopa(p.vystaveno);
@@ -2611,7 +2388,7 @@ window.Etalon = window.Etalon || {};
     var cenik = (db.nastaveni && db.nastaveni.cenik) || {};
     var polozky = [], suma = 0;
     db.zakazky.forEach(function (z) {
-      if (z.cenaTyp !== 'pevná' || !z.cena) return;
+      if (!z.cena) return;
       var od = cenik[z.typ];
       if (!od) return;
       var zacatek = (z.historie && z.historie.length) ? z.historie[0].kdy : '';
@@ -2672,7 +2449,7 @@ window.Etalon = window.Etalon || {};
   // ROZHRANÍ REVIZE
   // ------------------------------------------------------------
 
-  var PRAVIDLA = [r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14];
+  var PRAVIDLA = [r4, r5, r6, r7, r11, r12, r13, r14];
 
   var DRUH_KLIC = {
     'ztráta': 'ztrata', 'posun': 'posun',
@@ -2704,9 +2481,10 @@ window.Etalon = window.Etalon || {};
     }).sort(function (a, b) { return b.castka - a.castka; });
   }
 
-  /** Nálezy po filtrech a prazích, sestupně podle částky, nejvýš pět.
-      Šestý řádek by neznamenal, že je potřeba delší seznam, ale že jsou
-      špatně prahy. */
+  /** Nálezy po filtrech a prazích, sestupně podle částky, nejvýš tři.
+      Čtvrtý řádek by neznamenal, že je potřeba delší seznam, ale že jsou
+      špatně prahy. Strop byl pět, dokud bylo pravidel čtrnáct; po škrtu
+      hodin je jich osm a stejná třetina vychází na tři. */
   function nalezy() {
     var odlozene = (db && db.odlozeneNalezy) || {};
     return vsechnyNalezy().filter(function (n) {
@@ -2742,7 +2520,12 @@ window.Etalon = window.Etalon || {};
 
   /** Souhrn pro hlavičku Revize a pro rytý řádek na Výhledu. Sčítá se
       to, co je vidět v seznamu, aby velké číslo nahoře odpovídalo
-      řádkům pod ním. Čtyři druhy peněz zvlášť, nikdy dohromady. */
+      řádkům pod ním. Čtyři druhy peněz zvlášť, nikdy dohromady.
+
+      pocet je proto nejvýš tři, ne pět: sčítá se přes nalezy(), tedy
+      přes seznam po stropu. Po škrtu hodin je ztráta nejčastěji nula,
+      protože ji počítá jediné pravidlo, R13. Obrazovka i rytý řádek to
+      umí říct větou a nula se v tom případě nikam nepíše. */
   function souhrnNalezu() {
     var s = { ztrata: 0, posun: 0, riziko: 0, prilezitost: 0, pocet: 0 };
     nalezy().forEach(function (n) {
@@ -3312,47 +3095,10 @@ window.Etalon = window.Etalon || {};
     var kdoId = kdo ? String(kdo) : '';
     var vDobe = function (den_) { return !!den_ && den_ >= o && den_ <= d; };
 
-    // Odpracované minuty podle zakázky.
-    var podle = {};
-    var zakazkyVen = [];
-    var minut = 0, minutPlacenych = 0, minutRezie = 0, zaznamu = 0;
-
-    db.zaznamy.forEach(function (c) {
-      if (!c || !vDobe(c.den) || !patri(c, kdoId)) return;
-      // Číslo z dat, ne z důvěry. Poškozený záznam by jinak protekl do
-      // součtu jako NaN a shodil by celý report.
-      var m = Number(c.minuty);
-      if (!isFinite(m) || m < 0) m = 0;
-      var id = c.zakazka || '';
-      if (!podle[id]) {
-        var z = id ? zakazka(id) : null;
-        podle[id] = {
-          id: id,
-          cislo: z ? (z.cislo || '') : '',
-          // Režie a hodiny bez zakázky mají vlastní řádek, ať se
-          // v součtu neztratí a ať je vidět, kolik jich je.
-          nazev: z ? (z.nazev || '') : 'Bez zakázky',
-          klient: z ? jmenoKlienta(z.klient) : '',
-          // Repozitář je u zakázky nepovinný, viz docs/15. Bez něj report
-          // ukáže hodiny, s ním se k nim dá přiložit i práce z GitHubu.
-          repo: (z && z.repo) ? String(z.repo) : '',
-          minut: 0, minutPlacenych: 0, zaznamu: 0
-        };
-        zakazkyVen.push(podle[id]);
-      }
-      var r = podle[id];
-      r.minut += m;
-      r.zaznamu++;
-      minut += m;
-      zaznamu++;
-      if (c.fakturovatelne !== false) { r.minutPlacenych += m; minutPlacenych += m; }
-      if (c.kategorie === 'režie') minutRezie += m;
-    });
-
-    zakazkyVen.sort(function (a, b) {
-      if (b.minut !== a.minut) return b.minut - a.minut;
-      return a.nazev.localeCompare(b.nazev, 'cs');
-    });
+    // Rozpad odpracovaných minut po zakázkách tady stával jako první
+    // a odešel s evidencí hodin. Zbylo, co se dá o období tvrdit
+    // z toho, co appka opravdu vede: co se pohnulo, co se slíbilo
+    // a co se vystavilo.
 
     // Posuny fází, tedy co se pohnulo.
     var faze = [];
@@ -3437,18 +3183,13 @@ window.Etalon = window.Etalon || {};
       // Jméno na GitHubu, když ho ten člověk má. Podle něj se k reportu
       // dají přiložit commity z window.Etalon.zvenku.tym().
       gh: (kdoId && clovek(kdoId) && clovek(kdoId).gh) ? clovek(kdoId).gh : '',
-      minut: minut,
-      minutPlacenych: minutPlacenych,
-      minutRezie: minutRezie,
-      zaznamu: zaznamu,
-      zakazky: zakazkyVen,
       faze: faze,
       sliby: sliby,
       faktury: faktury,
       fakturovano: fakturovano,
       // Za období se nestalo nic. Prázdný report je platný výsledek,
       // ne chyba, a obrazovka na něj má mít vlastní větu.
-      prazdny: !minut && !faze.length && !sliby.length && !faktury.length
+      prazdny: !faze.length && !sliby.length && !faktury.length
     };
   }
 
@@ -3463,25 +3204,6 @@ window.Etalon = window.Etalon || {};
 
 
 
-  function pridejZaznam(zakazkaId, minut, kategorie, popis, datumDne) {
-    zmen(function (d) {
-      d.zaznamy.push({
-        id: novaId('c'),
-        zakazka: zakazkaId || null,
-        den: datumDne || den(dnes()),
-        zacatek: 9 * 60,
-        minuty: minut,
-        kategorie: kategorie || 'zakázka',
-        popis: popis || '',
-        fakturovatelne: kategorie !== 'režie',
-        fakturovano: false,
-        // Hodiny se zapisují tomu, kdo u přístroje sedí. Ptát se na to
-        // při každém zápisu by z nejčastějšího úkonu udělalo formulář.
-        kdo: ja()
-      });
-    });
-  }
-
   function novaZakazka(pole) {
     return zmen(function (d) {
       var cisla = d.zakazky.map(function (z) { return parseInt(z.cislo, 10) || 0; });
@@ -3494,7 +3216,6 @@ window.Etalon = window.Etalon || {};
         nazev: pole.nazev || 'Bez názvu',
         typ: pole.typ || 'Web',
         faze: 0,
-        cenaTyp: pole.cenaTyp || 'pevná',
         cena: pole.cena || 0,
         zaloha: 0,
         termin: pole.termin || '',
@@ -3534,10 +3255,6 @@ window.Etalon = window.Etalon || {};
         if (k && t.indexOf(k.jmeno.toLowerCase()) >= 0) navrh = z.id;
         if (t.indexOf(z.nazev.toLowerCase()) >= 0) navrh = z.id;
       });
-      if (!navrh) {
-        var posledni = d.zaznamy[d.zaznamy.length - 1];
-        navrh = (posledni && posledni.zakazka) || null;
-      }
       d.zapisy.unshift({
         id: id,
         text: (text || 'Zápis').split('\n')[0].slice(0, 46),
@@ -3603,7 +3320,9 @@ window.Etalon = window.Etalon || {};
     });
   }
 
-  /** Podklad k faktuře. Z hodin nebo z fáze zakázky složí položkový rozpis. */
+  /** Podklad k faktuře. Částka je vždycky to, co vrátí kFakturaci(),
+      tedy sjednaná cena po předání minus už vystavené. Z hodin se
+      neskládá nic, typ ceny zanikl. */
   function fakturuj(zakazkaId) {
     return zmen(function (d) {
       var z = d.zakazky.filter(function (x) { return x.id === zakazkaId; })[0];
@@ -3623,9 +3342,6 @@ window.Etalon = window.Etalon || {};
         vystaveno: den(dnes()),
         splatnost: den(posun(dnes(), 14)),
         zaplaceno: null
-      });
-      d.zaznamy.forEach(function (c) {
-        if (c.zakazka === z.id) c.fakturovano = true;
       });
       return castka;
     });
@@ -3689,29 +3405,27 @@ window.Etalon = window.Etalon || {};
 
   window.Etalon.data = {
     get db() { return db; },
-    FAZE: FAZE, KATEGORIE: KATEGORIE, MODULY: MODULY, MESICE: MESICE, MESICE_1: MESICE_1,
+    FAZE: FAZE, MODULY: MODULY, MESICE: MESICE, MESICE_1: MESICE_1,
     MESICE_3: MESICE_3, DNY: DNY, DNY_2: DNY_2,
 
     dnes: dnes, den: den, zDne: zDne, posun: posun, pondeli: pondeli,
     stejnyMesic: stejnyMesic, DEN: DEN,
 
-    cislo: cislo, hodiny: hodiny, trvani: trvani, datum: datum,
+    cislo: cislo, datum: datum,
     datumKratce: datumKratce, zbyva: zbyva, pred: pred,
     dnu: dnu, predDny: predDny,
 
     zakazka: zakazka, klient: klient, jmenoKlienta: jmenoKlienta,
     popisZakazky: popisZakazky, zive: zive, vPeci: vPeci, archiv: archiv,
-    minuty: minuty, minutyZakazky: minutyZakazky, minutyDne: minutyDne,
-    minutyTydne: minutyTydne, minutyMesice: minutyMesice, minutyPlacene: minutyPlacene,
-    kFakturaci: kFakturaci, rozpracovano: rozpracovano, penize: penize, obratRok: obratRok, rok: rok,
+    kFakturaci: kFakturaci, penize: penize, obratRok: obratRok, rok: rok,
     predpoved: predpoved, vyhled: vyhled, pipeline: pipeline, odtok: odtok,
     // Scénáře. Stejná simulace jako Runway, jen nad upravenou pipeline,
     // a nic se neukládá.
-    scenar: scenar, tydenniZatez: tydenniZatez,
+    scenar: scenar,
     konverze: konverze, dobaDoZaplaceni: dobaDoZaplaceni, ocekavanaPlatba: ocekavanaPlatba,
     prvniVolnyTyden: prvniVolnyTyden, pausalniPrijem: pausalniPrijem,
-    peceBezPausalu: peceBezPausalu, terminovnik: terminovnik, sedmDni: sedmDni, hori: hori, dnesek: dnesek,
-    nezarazene: nezarazene, hledej: hledej, zdravi: zdravi,
+    peceBezPausalu: peceBezPausalu, terminovnik: terminovnik, hori: hori, dnesek: dnesek,
+    nezarazene: nezarazene, hledej: hledej,
     historieFazi: historieFazi,
 
     // Lidé. Profil se čte přes ja(), nikdy z db.nastaveni.ja přímo:
@@ -3738,7 +3452,7 @@ window.Etalon = window.Etalon || {};
     prijmiNalez: prijmiNalez, odmitniNalez: odmitniNalez, radarStav: radarStav,
     kontextOsloveni: kontextOsloveni,
 
-    pridejZaznam: pridejZaznam, novaZakazka: novaZakazka, posunFazi: posunFazi,
+    novaZakazka: novaZakazka, posunFazi: posunFazi,
     novyZapis: novyZapis, zarad: zarad, zaradVse: zaradVse, odskrtni: odskrtni,
     splnSlib: splnSlib, fakturuj: fakturuj, zaplat: zaplat,
     nastav: nastav, prepniModul: prepniModul,

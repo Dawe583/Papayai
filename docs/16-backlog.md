@@ -30,7 +30,8 @@ design obrazovky, která se má sloučit.
    celá synchronní, 115 vyvážených jmen, 391 volání a 99 přímých
    sáhnutí na `db`.
 2. **Fakturace jako funkce zůstává**, jen se odřízne od hodin a
-   vyprázdní se vymyšlená data.
+   vyprázdní se vymyšlená data. Obojí je hotové, viz body 2 a 3 níž:
+   fakturuje se ze sjednané ceny za fázovou branou předání.
 3. **Obrazovky se slučují na 11** podle mapy v položce 12 níž.
 
 ### Co je hotové a nemá se dělat znovu
@@ -38,6 +39,20 @@ design obrazovky, která se má sloučit.
 - **Kolize jmen slotů** (`5ea563f`). Runway a Scenarios měly prázdný
   stav bez tlačítka, protože `psane_sloty()` počítá množinu ze všech
   modulů naráz. Slot na obrazovce Připojení se jmenuje `pozdrav`.
+- **Táž past v opačném směru**, našla se při škrtu hodin. Modul si host
+  slotu běžně drží v proměnné (`var host = q(el, 'rozpis')`) a vzory nad
+  zdrojem takový zápis neviděly, takže `rozpis` byl v množině jen díky
+  stejnému jménu slotu na Timesheetu. Se zánikem Timesheetu z ní vypadl,
+  `bez_ukazky()` přestala ukázku v `15-faktura.html` vyprazdňovat a do
+  `/index.html` se dostal vymyšlený řádek faktury. `psane_sloty()` teď
+  vazbu přes proměnnou pozná, ale jen tehdy, když se do proměnné
+  doopravdy píše obsah: pouhá vazba zápis není, slot se do proměnné bere
+  i kvůli schování a takový si text nechat musí. Tím se zavřelo i pět
+  starších úniků, které tam ležely od začátku: `sloupce` na Runway,
+  Cash rok a GitHubu, `strop` na Cash rok, `tecky` na Radaru a `repa`
+  na GitHubu, tedy i vymyšlené repozitáře `acme/web`. Změřeno v obou
+  sestaveních: žádný z těch slotů nezůstal na displeji prázdný, protože
+  je modul kreslí, a kde data nejsou, je celý oddíl schovaný.
 - **Hodinový sběr přestal commitovat** (`626979d`). Rozvrh v `tym.yml`
   je vypnutý, ruční spuštění zůstalo. Tvořil 69 ze 100 posledních
   commitů. **Rozdělovník a společná část Reportu tím zamrzly** na
@@ -116,9 +131,65 @@ takže skutečný záznam nemůže mít id `k1` ani `z019` ani `c2`.
 Pořád platí: **zálohu předem**. Migrace je jediné místo v appce, které
 umí sníst uživateli data, a exportu se odsud vynutit nedá.
 
-**3. Škrt hodin.** Dvě obrazovky zanikají celé (Timesheet, Týdenní
-pohled), sedm se oseká, dokumenty se přepíšou.
-`docs/08-cim-nahradit-cas.md` se musí přepsat, ne nechat lhát.
+**3. Škrt hodin. HOTOVO, uzavřeno 19. srpna.** Hodiny nejsou v appce
+nikde: ani na obrazovce, ani v modulu, ani v pravidle Auditu, ani v poli
+`z.cenaTyp`, ani v datové vrstvě, ani v uložených datech. Dělalo se to
+odshora dolů v šesti krocích a v tomhle pořadí to stojí i níž: obrazovky,
+moduly, pravidla Auditu, typ ceny a migrace 9, datová vrstva a migrace 10,
+dokumenty.
+
+Co z toho vyšlo v číslech, všechno změřené, ne odhadnuté:
+
+| Co | Před | Po |
+| --- | --- | --- |
+| obrazovek (`build.py`) | 32 | 30 |
+| modulů v nabídce | 19 | 18 |
+| pravidel Auditu | 14 | 8 |
+| strop nálezů na obrazovce | 5 | 3 |
+| úkonů v šuplíku Actions | 6 | 5 |
+| `preview/data.js` | 3 751 řádků | 3 464 |
+| `preview/moduly/10-cas.js` | 1 178 řádků | 701 |
+| `preview/moduly/75-report.js` | 1 071 řádků | 935 |
+| `preview/moduly/78-ukony.js` | 471 řádků | 361 |
+| `index.html` | 1 529 698 B, po gzipu 486 102 B | 1 468 116 B, po gzipu 471 580 B |
+| `VERZE` | 8 | 10 |
+
+Ve zdrojích v `preview/` to je 988 přidaných a 2 189 smazaných řádků ve 35
+souborech, k tomu 199 řádků dvou smazaných obrazovek, tedy **o 1 400 řádků
+míň**. Sestavená appka se zmenšila o 61 582 bajtů, po gzipu o 14 522, tedy
+o 4 %, respektive o 3 %. Kdo bude počítat úsporu, ať počítá tahle dvě
+čísla, ne počet obrazovek. Čísla jsou o 125 bajtů vyšší, než stála
+v prvním zápisu: poslední kontrola před pushem opravila pět komentářů,
+které o zrušených věcech mluvily v přítomném čase, a komentáře jdou do
+sestavení taky.
+
+**Měřitelné kritérium ze zadání drží: runway se škrtem hodin nezměnila ani
+o korunu.** Změřeno v obou daňových režimech a dvakrát, nad podstrčenou
+databází i skutečnou cestou přes `migruj()`, viz tabulka v odstavci
+o datové vrstvě. Runway se pohnula jedině migrací 9, tedy tím, že bývalá
+hodinovka dostala sjednanou cenu, a i to je vypsané do koruny.
+
+**Brány jsou zelené:** `build.py` hlásí 30 obrazovek a 18 modulů a žádná
+vymyšlená data, `check.js` 30 obrazovek a 0 problémových, `projdi.js`
+31 pohledů, 33 úkonů, 0 selhalo, 0 chyb v konzoli a 0 potíží v prázdné
+appce. Použitelná je za 142 až 146 ms ve třech bězích; s údajem 91 až 98 ms v
+`08-cim-nahradit-cas.md` to srovnatelné není, měřilo se na jiném stroji.
+Poslední kontrola před pushem pustila všech pět bran znovu a dostala
+tatáž čísla, k tomu `lovec/nasucho.js` i `tym/nasucho.js` bez jediného
+selhání; použitelná vyšla na 130 ms.
+
+**Co poslední kontrola před pushem ještě našla a opravila.** Nic
+z toho nepočítá, všechno to jsou komentáře, které o zrušených věcech
+mluvily v přítomném čase, tedy přesně to, co za půl roku svede někoho
+hodinovou větev napsat znovu. V `30-zapis.js` stálo, že kdo do Search
+napíše "hodiny", dostane úkon Zapsat hodiny, a to je úkon, který
+zanikl; příklad u `sediPrikaz()` na něm stál taky. V hlavičce
+`data.js` se Výkaz jmenoval mezi obrazovkami, které se počítají ze
+záznamů, a záznamy ani Výkaz už nejsou. V `etalon.css` čekal Timesheet
+na nasazení sdílené drážky pro datum. Pět míst, tři soubory.
+
+Podrobnosti a naměřená čísla drží odstavce níž, v tomtéž pořadí, v jakém
+se to dělalo.
 
 **PAST BYLA POPSANÁ ŠPATNĚ, a to v obou směrech.** Původně tu stálo, že
 `odtok()` volá `penize()`, které sčítá `rozpracovano()`, které čte
@@ -138,29 +209,360 @@ to na výchozím nastavení, nezjistí nic. Rozbije se to až člověku se
 zálohovým daňovým režimem, a naráz na Runway, na Panelu i v Settings.
 
 **Prázdné pole hodin nic neshodí, chybějící pole ano.** S
-`db.zaznamy = []` vrací všechno nulu a appka jede. Když ale pole zmizí
-úplně a funkce zůstanou, spadne `data.js:1019`, `1077`, `2013`, `2280`,
-`2391`, `2431`, `2475`, `2586` a `3315` na `undefined.reduce`. Škrt se
-proto dělá odshora dolů (obrazovky, moduly, pak datová vrstva), ne
-naopak.
+`db.zaznamy = []` vracelo všechno nulu a appka jela. Když ale pole zmizí
+úplně a funkce zůstanou, spadne čtení na `undefined.reduce`. Míst bylo
+devět; po škrtu obrazovek, modulů a pravidel Auditu zbyla tři, všechna
+v `data.js` (`minuty()`, `nevyfakturovaneMinuty()`, `report()`), a krok
+s datovou vrstvou smazal i je. Škrt se proto dělal odshora dolů
+(obrazovky, moduly, pravidla, pak datová vrstva), ne naopak. Dnes je
+těch míst nula, protože není ani pole, ani jediná funkce nad ním.
 
-**Pravidla Auditu.** Ze čtrnácti umřou úplně R1, R2, R3, R8, R9, R10
-a polovina R11, R5 přijde o hodinovou větev. Přežijí R4, R6, R7, R12,
-R13, R14. Klesne tím `souhrnNalezu()` (`data.js:2741`) a s ním rytý
-řádek Revize na Runway.
+**Pravidla Auditu. HOTOVO.** Ze čtrnácti zbylo osm: R4, R5, R6, R7,
+R11, R12, R13, R14. R1, R2, R3, R8, R9 a R10 jsou smazané celé i s větami
+v `80-revize.js` a s nářadím, které je obsluhovalo (`minutyPodleZakazek()`,
+`hotoveZakazky()`, `pracovniDen()`). R5 měří stáří jedině ode dne předání
+a hodinovou zakázku do nálezu nepustí, `stariKFakturaci()` tím přišlo
+o větev, která četla `db.zaznamy`. R11 má v sázce celou sjednanou cenu,
+ne odpracované; číslo tím povyrostlo a je hrubší. Ze stopy klienta v R12
+odešla zapsaná hodina, takže ticho se počítá od starší události a R12
+zazvoní o něco dřív. Audit tím přestal číst `db.zaznamy` úplně.
 
-**Mrtvé věci, které odejdou s hodinami zadarmo:** `trvani()`
-(`data.js:942`) nikdo nevolá, `sedmDni()` (`data.js:1203`) se volá jen
-uvnitř `data.js`, `zacatek` u záznamu (`data.js:3466`) je zbytek stopek
-a čte ho jediné místo, `preview/moduly/10-cas.js:1171`.
+Strop seznamu klesl z pěti nálezů na tři, v datech (`PRAH.strop`),
+v modulu (`STROP`) i ve fragmentu. Pět bylo počítáno na čtrnáct pravidel,
+tedy zhruba třetinu z nich, a táž třetina z osmi jsou tři. `souhrnNalezu()`
+sčítá přes `nalezy()`, takže `pocet` je nově nejvýš tři a rytý řádek
+na Runway se s ním srovnal sám.
+
+**Ztrátu počítá jediné zbylé pravidlo, R13.** Hlavní číslo Auditu je proto
+častěji nula a rytý řádek na Runway se často obejde bez částky. Obrazovka
+to umí říct větou ("Bez ztráty, nálezy jsou pod čarou.") a řádek nese
+samotný počet, ale je to nový normální stav, ne porucha. Prázdný stav
+Auditu vyjmenovává, co osm zbylých pravidel hledá, aby "uklizeno" nebylo
+tvrzení bez důkazu.
+
+Změřeno v obou daňových režimech nad podstrčenými daty se šesti nálezy:
+seznam i `souhrnNalezu().pocet` drží tři, souhrn sedí s tím, co je vidět,
+Audit vychází v obou režimech totožný a runway se liší jen tím, čím se
+lišila vždycky (216 dní na paušálu, 278 na zálohách). Hodinová zakázka
+s dvaceti nevyfakturovanými hodinami staršími dvou měsíců nález R5
+nevyrobí, což je právě ta odstraněná větev.
+
+Průchod `preview/projdi.js` na to musel dostat jiná data: stál na tom,
+že ze čtrnácti pravidel sedne jediné, R9 na díry v zápisu času. Nález
+teď dělá nabídka `n1`, která leží odeslaná dvacet pět dní bez odpovědi,
+tedy R6, a s ní se posunula i historie zakázky `z002`, aby nabídka nebyla
+odeslaná dřív, než se zakázka do fáze nabídka dostala.
+
+**Mrtvé věci, které odešly s hodinami zadarmo, HOTOVO:** `trvani()`
+nevolal nikdo, `sedmDni()` se volalo jen uvnitř `data.js` a `zacatek`
+u záznamu byl zbytek stopek, který po škrtu modulů nečetl nikdo. Všechny
+tři jsou smazané, `zacatek` odešel i s celým polem `zaznamy`.
 
 **Co NENÍ hodina, i když tak vypadá,** a nesmí se škrtnout: sazba
-v ceníku, paušál, `z.odhad`, a `z.cenaTyp === 'hodinová'`. To poslední
-je typ ceny, jehož jediný zdroj čísla jsou hodiny, takže se musí
-rozhodnout, čím se nahradí, ne jestli zmizí. Dnes na něm stojí
-`kFakturaci()` (`data.js:1086`) a bez náhrady by hodinová zakázka
-přestala jít vyfakturovat úplně (`fakturuj()` vrátí `null`,
-`data.js:3607`).
+v ceníku, paušál a `z.odhad`. Patřil sem i `z.cenaTyp`, dokud nebylo
+rozhodnuto, čím se nahradí. Rozhodnuto je, viz oddíl níž, a otevřená
+otázka to být přestalo.
+
+**Typ ceny zanikl a je to HOTOVO.** Pole `z.cenaTyp` je pryč celé, ne
+jen jeho hodnota `hodinová`: jednohodnotový přepínač je pozvánka, aby
+někdo hodinovou větev za půl roku napsal znovu. Ke sjednané částce vede
+jediná cesta, `z.cena`. `kFakturaci()` (`data.js:1219`) je od téhle
+chvíle `Math.max(0, z.cena - vystaveno(z.id))` za fázovou branou
+předání, `rozpracovano()` je zrušené celé i s vývozem a `zdravi()`
+přestalo číst typ ceny. Z obrazovek zmizela páčka druhu ceny na Nové
+zakázce, řádek Sazba na detailu zakázky a třetí stav podkladu k faktuře;
+pole Cena zůstává živé, je to jediná cesta, jak číslo po migraci ručně
+opravit.
+
+**Migrace 9** zvedla `VERZE` z 8 na 9 a bývalé hodinovce dopočítá cenu
+jedině z peněz, které v datech už leží:
+
+    cena = součet castka u vystavených plateb té zakázky
+         + Math.round(nevyfakturované fakturovatelné minuty / 60 * sazba)
+
+Čtyři případy jsou v kódu vidět každý zvlášť. **A)** Zakázka, která
+hodinová nebyla, se nedotkne ani o korunu, přijde jen o klíč.
+**B)** Hodinová s nulovou cenou, ke které jsou platby nebo
+nevyfakturované hodiny, dostane cenu podle vzorce. **C)** Hodinová, ke
+které není z čeho počítat, zůstane na nule: `z.odhad * sazba` je odhad,
+ne sjednaná cena, a takové číslo by šlo rovnou do Runway. **D)**
+Hodinová, které někdo cenu napsal rukou, se NEPŘEPISUJE. Pole Cena bylo
+živé pro každý typ, appka ho u hodinovky pro fakturaci ignorovala, ale
+napsané číslo je tvrzení člověka a vyhrává nad dopočteným.
+
+Tři věci, které se u toho kroku nesmí zkazit, a proto stojí i v komentáři
+nad ním. Za prvé, **migrace 9 musí mít nižší číslo než jakákoli budoucí
+migrace, která z uložených dat smaže pole `zaznamy`**, a obě musí odejít
+v jednom vydání: je to poslední místo v appce, které `x.zaznamy` ještě
+potřebuje. Za druhé, **nesmí zavolat `kFakturaci()`, `vystaveno()` ani
+`nevyfakturovaneMinuty()` a nesmí sáhnout na `db`**: `migruj()` se volá
+na startu (`data.js:3550`) v okamžiku, kdy je `db` ještě `null`, takže by
+to shodilo start, a na `import_()` je `db` sice vyplněné, jenže je to
+stará databáze, takže by se cena importované zálohy počítala z cizích
+dat. To je horší než pád, protože si toho nikdo nevšimne. Za třetí,
+**sazba se čte jako `Number(x.nastaveni && x.nastaveni.sazba)`** a když
+to není konečné kladné číslo, dosadí se `osivo().nastaveni.sazba`:
+doplňování výchozích hodnot nastavení běží v `migruj()` až PO smyčce
+migrací, takže by z dat z ruky vypadla nula, tedy tiché snědení hodnoty
+neodfakturované práce, nebo NaN v ceně.
+
+Idempotence stojí na tom, že se hodinová zakázka pozná jedině podle
+`cenaTyp === 'hodinová'` a klíč se maže hned. Rozlišovat podle "cena je
+nula" by při druhém běhu sáhlo i na případ C. Záloha jde do
+`localStorage` pod VLASTNÍ klíč `etalon-cenatyp-zaloha`, ne pod ten po
+migraci 8: při jednom průchodu z verze 7 na 9 by druhá záloha přemazala
+první. Ukládá se rozklad (`cenaPred`, `cenaPo`, `vystaveno`, `minuty`),
+ne jen výsledek, aby šlo dohledat, jak částka vznikla.
+
+**Změřeno 19. srpna** na podstrčené databázi s `verze: 8`, která nesla
+všechny čtyři případy naráz, sazbu 1 200 Kč a zakázku bez klíče
+`cenaTyp` (záloha z ruky). Měřeno v OBOU daňových režimech, protože
+větev s `penize()` se v `odtok()` spustí jen při `danovyRezim !==
+'pausalni'`.
+
+| zakázka | fáze | cena před | cena po | případ |
+| --- | --- | --- | --- | --- |
+| pevná 60 000 | předání | 60 000 | 60 000 | A, jen klíč pryč |
+| hodinová, platba 30 000 a 300 min | předání | 0 | 36 000 | B |
+| hodinová, 600 min | stavba | 0 | 12 000 | B |
+| hodinová, 300 min | nabídka | 0 | 6 000 | B |
+| hodinová bez všeho | poptávka | 0 | 0 | C |
+| hodinová s napsanou cenou | předání | 50 000 | 50 000 | D |
+| bez klíče `cenaTyp` | předání | 25 000 | 25 000 | data z ruky |
+
+- **Idempotence.** `JSON.stringify(db)` po prvním a po druhém průchodu je
+  znak po znaku týž. Druhý průchod nezapíše ani zálohu, protože seznam
+  dotčených zakázek je prázdný. Zkoušeno i tak, že se hotová data
+  podstrčila znovu s `verze: 8`, tedy jako ruční `MIGRACE[9]` podruhé.
+- **`kFakturaci()` do koruny stejné** u zakázek ve fázi předání a dál:
+  40 000, 6 000 a 25 000 před i po (staré sestavení proti novému nad
+  týmiž daty). **Jediná výjimka je případ D**, 12 000 před a 50 000 po,
+  a je vyjmenovaná v záloze v `localStorage`.
+- **Runway se migrací prodloužila**, a to je ta změna, kterou nesmíme
+  zamlčet: **180 na 188 dní na paušálu, 214 na 225 dní na zálohách.**
+  Přírůstek do pipeline je 20 400 Kč a přesně sedí s váženým součtem nově
+  zapsaných cen: 6 000 krát 1,00 (fáze předání) + 12 000 krát 1,00 (fáze
+  stavba) + 6 000 krát 0,40 (fáze nabídka). Jisté 135 000 na 153 000,
+  vážené 0 na 2 400. Nic se nezapočítalo dvakrát: u případu B se cena
+  skládá z vystavených plateb a hodin, a `pipeline()` z ní odečítá
+  `vystaveno(z.id)`, takže vystavená faktura je ve výhledu jednou.
+- **Žádná zakázka, která měla `cena > 0`, nemá po migraci jinou cenu.**
+- **Bývalá hodinovka jde vyfakturovat.** `fakturuj()` nad migrovanou
+  zakázkou vystavil 6 000 Kč, tedy přesně `kFakturaci()`, číslo faktury
+  navázalo na řadu a po vystavení klesne `kFakturaci()` na nulu.
+  Zakázka bez ceny (případ C) vrátí `null` a podklad nevznikne.
+- Start s prázdným úložištěm proletí bez výjimky v konzoli, průchod
+  `preview/projdi.js` je zelený a zkouška "fakturace vytvoří platbu"
+  vrací 12 000 Kč, ne "přeskočeno".
+
+**Co se tím ztratilo, a je to ztráta schopnosti, ne chyba.** Fakturace
+před předáním u bývalé hodinovky končí: stará hodinová větev
+`kFakturaci()` fázovou bránu neměla vůbec, takže se dalo vystavit
+i ze stavby. Na téže podstrčené databázi to je vidět, zakázka ve stavbě
+šla dřív vyfakturovat na 12 000 Kč a dnes na nulu. Kdo vystavoval
+průběžně, musí posunout fázi na předání, což je jedno ťuknutí do pásku
+na obrazovce Zakázka. Kdyby David chtěl fakturovat i ze stavby, je to
+jedna změna brány v `kFakturaci()`, ale platila by pak pro každou
+zakázku, a to je jiné rozhodnutí, které má padnout na něm.
+
+**Panel a Kasa se hnou v obou směrech a záleží na datech.** Hlavní číslo
+`penize().hotovo` a řádek Nefakt. přišly o rozpracovanost počítanou
+z hodin (dolů, i u pevných cen ve stavbě, kde `kFakturaci()` nově vrací
+za fázovou branou nulu) a dostaly celou sjednanou cenu bývalých
+hodinovek (nahoru). Na podstrčené databázi vyšlo `nefakturovano`
+101 000 Kč na starém sestavení, 115 000 Kč na novém nad týmiž,
+nemigrovanými daty, a 121 000 Kč po migraci. Nahoru to tam šlo proto,
+že ta data nesla případ D, tedy hodinovku s napsanou cenou 50 000 Kč,
+kterou appka dřív pro fakturaci ignorovala. Na Davidových datech to může
+vyjít opačně a nesmí ho to překvapit.
+
+**Pět věcí, které si po tomhle kroku zaslouží pozornost:**
+
+1. **R13 může nově sednout** na migrovanou zakázku, jejíž dopočtená cena
+   spadne pod ceníkovou "od". Dnes je to neškodné, `cenikOd()`
+   (`data.js:111`) vrací samé nuly a pravidlo se vrací na `if (!od)
+   return`. Až si David ceník vyplní, nález se objeví u zakázek, kde
+   žádná sleva sjednaná nebyla.
+2. **R5 ztichne na bývalých hodinovkách**, které nemají v `z.historie`
+   záznam s fází 5 a vyšší: `stariKFakturaci()` měří jen ode dne předání.
+   Migrace to opravit nemůže, doplnit datum, které v datech není, je
+   vymýšlení.
+3. **Zakázky případu C zůstanou bez ceny** a appka na ně sama
+   neupozorní. Do poznámek k vydání patří věta: otevřít Zakázky
+   a doplnit prázdné ceny. Pravidlo Auditu "zakázka bez ceny" je nová
+   funkce, do škrtu nepatří.
+4. **Cena dopočtená z hodin závisí na sazbě v okamžiku běhu migrace.**
+   Zakázka odpracovaná při staré sazbě dostane cenu podle nové. Appka
+   sazbu nikdy neukládala k zakázce, lepší číslo v datech není.
+5. **`VERZE` je zároveň verzí IndexedDB** (`data.js:505`). Zvednutí
+   spustí `onupgradeneeded`, ten jen zakládá chybějící sklad, takže je
+   neškodný. Když má ale databázi otevřenou druhá karta na staré verzi,
+   přijde `onblocked` a appka spadne do localStorage. Platí to o každé
+   migraci, jen to dosud nikde nestálo napsané. A sešup na starší
+   sestavení je vadný: `migruj()` na datech s vyšší verzí neprovede žádný
+   krok a na konci zapíše `x.verze = VERZE`, tedy nižší číslo. Stará
+   appka data přijme a chybějící `cenaTyp` čte jako "není pevná".
+   Po migraci 10 už tichý není, viz odstavec o datové vrstvě níž: pole
+   `zaznamy` chybí a stará appka na něm spadne. Je to stará díra, ne
+   nová, ale tenhle škrt je první, kdy na ní záleží.
+
+**Vada v migraci 7, nesouvisí s hodinami, opravit samostatně.**
+`data.js:652` zní `if (!Array.isArray(x.cenik)) x.cenik = cenikOd();`
+a hned na dalším řádku volá `x.cenik.some(...)`, jenže `cenikOd()`
+(`data.js:111`) vrací OBJEKT, ne pole. Ověřeno v node: TypeError, "some
+is not a function". Spustí se to jedině nad daty, kde `cenik` není pole,
+tedy nad daty z ruky. Import je proti tomu chráněný (`jeEtalon()`
+v `50-system.js:1209` plus try/catch), start z localStorage
+(`data.js:3550`) chráněný NENÍ a výjimka tam znamená bílou appku. Oprava
+je jeden řádek: literál se sedmi položkami, nebo `osivo().cenik`.
+
+**Zbylo po hodinách v podkladu k faktuře:** appka nemá čím měřit
+odvedenou práci, umí měřit jen sjednanou a vystavenou. Třetí stav
+obrazovky Faktura, tedy rozdělaná práce, je smazaný, ne schovaný, a
+předstírat rozpracovanost podílem z ceny by bylo vymýšlení čísla. Je to
+skutečná ztráta stavu obrazovky a stojí to tady natvrdo, aby ji nikdo
+nehledal jako chybu.
+
+**Moduly jsou hotové.** Žádný modul už nesahá na
+`db.zaznamy` ani nic nepočítá z minut. Zaniklo `O.tyden` a `O.vykaz`
+celé, zápis hodin ze všech čtyř míst (Panel, Timesheet, detail zakázky,
+šuplík Actions), rozpad hodin v Reportu i rytá věta o rozejití hodin
+a commitů, statistika Hodin u klienta, počet Záznamy v Data, pole
+Týdenní strop v Settings a řádek "Naposledy zapsáno na" v Inboxu.
+`10-cas.js` klesl z 1 178 řádků na 701, `75-report.js` z 1 071 na 935,
+`78-ukony.js` ze 471 na 361; úkonů v šuplíku je pět místo šesti. Čísla
+sedí se stavem po všech šesti krocích, ne jen po tomhle: pozdější kroky
+z týchž souborů ubraly ještě pár řádků.
+
+Věty pravidel Auditu v `80-revize.js` tehdy úmyslně zůstaly, protože
+smazat větu dřív než pravidlo by nechalo na displeji nález bez
+vysvětlení; odešly ve stejném kroku jako pravidla, viz odstavec
+o Auditu výš.
+
+**Datová vrstva je HOTOVÁ a pole `db.zaznamy` neexistuje.** Ani v kódu,
+ani v uložených datech. Zaniklo:
+
+| co | kde stálo |
+| --- | --- |
+| `db.zaznamy` v osivu a ve `vycisti()` | `data.js` |
+| `minuty()` a s ní `minutyZakazky()`, `minutyDne()`, `minutyTydne()`, `minutyMesice()`, `minutyPlacene()` | součty přes záznamy |
+| `nevyfakturovaneMinuty()` | poslední čtenář hodin ve fakturaci |
+| `zdravi()` | odhad proti skutečnosti a reálná hodinovka |
+| `sedmDni()` | sloupce dnů pro Panel |
+| `tydenniZatez()` a varování kapacity ve `scenar()` | jediný čtenář `nastaveni.tydenniStrop` |
+| `pridejZaznam()` | jediný zapisovatel hodin |
+| `hodiny()`, `trvani()` | formátovače minut a stopek |
+| `KATEGORIE` | zakázka proti režii, dělení jen pro hodiny |
+| rozpad minut v `report()` | pole `minut`, `minutPlacenych`, `minutRezie`, `zaznamu`, `zakazky` |
+| náhradní částka v `rok()` | měsíc bez faktury dopočtený z minut |
+| `'zaznamy'` v `S_MAJITELEM` | majitel u záznamu hodin |
+| označování záznamů ve `fakturuj()` a záložní návrh v `novyZapis()` | dvě poslední sáhnutí na pole |
+
+Osiřelé volání nezůstalo žádné: `db.zaznamy` se v `data.js` vyskytuje
+jedině uvnitř migrací 8, 9 a 10, a ty čtou `x`, tedy uložená data, ne
+`db`. Průchod `preview/projdi.js` přestal hodiny podstrkovat i zkoušet;
+úkonů je 33, selhalo 0.
+
+**Migrace 10** zvedla `VERZE` z 9 na 10 a z uložených dat maže pole
+`zaznamy` a `nastaveni.tydenniStrop`. Musí běžet AŽ PO devítce a v jednom
+vydání s ní, protože devítka je poslední, kdo zapsané minuty ještě
+potřebuje; smyčka v `migruj()` jde od nejnižšího čísla nahoru, takže
+z verze 8 doběhne nejdřív 9 a teprve pak 10. Ověřeno na podstrčené
+databázi s `verze: 8`: bývalá hodinovka dostala cenu 48 000 Kč
+(30 000 Kč vystaveno plus 900 minut krát 1 200 Kč za hodinu) a teprve
+pak pole zmizelo. Záloha jde do `localStorage` pod vlastní klíč
+`etalon-hodiny-zaloha`, ne pod ten po migraci 8 nebo 9: při jednom
+průchodu z verze 7 na 10 by se tři zálohy přemazaly. Ukládají se celé
+záznamy i hodnota stropu, ne jejich počet. Idempotence stojí na `delete`:
+druhý průchod, podstrčený jednou s `verze: 9` a jednou s `verze: 10`,
+vrátil `JSON.stringify(db)` znak po znaku týž a zálohu nezapsal.
+
+**MĚŘENÍ, RUNWAY SE NEZMĚNILA ANI O KORUNU.** Měřeno v obou daňových
+režimech, protože větev s `penize()` se v `odtok()` spustí jen při
+`danovyRezim !== 'pausalni'`. Podstrčená databáze nesla čtyřicet záznamů
+hodin, tři zakázky, paušál z péče, tři platby z toho jednu zaplacenou
+v běžném měsíci (aby daň ze záloh nevyšla nula), nabídku a náklad.
+
+| | staré sestavení | nové sestavení |
+| --- | --- | --- |
+| runway na paušálu | 249 dní, 36 týdnů | 249 dní, 36 týdnů |
+| runway na zálohách | 267 dní, 38 týdnů | 267 dní, 38 týdnů |
+| `odtok()` na paušálu | 54 516 Kč | 54 516 Kč |
+| `odtok()` na zálohách | 51 200 Kč | 51 200 Kč |
+| `penize()` | celý objekt shodný | celý objekt shodný |
+| `kFakturaci()` u tří zakázek | 30 000 / 0 / 0 | 30 000 / 0 / 0 |
+| `pipeline()` | shodná položku po položce | shodná |
+| prvních šest měsíců simulace | shodných | shodných |
+
+Totéž změřeno ještě jednou přes SKUTEČNOU cestu, tedy z `localStorage`
+přes `migruj()`, na databázi s hodinami a `verze: 8`: staré sestavení
+skončí na verzi 9 s polem `zaznamy` v datech, nové na verzi 10 bez něj,
+a runway vyjde 191 dní na paušálu a 178 dní na zálohách v obou. Všech
+31 pohledů se v obou režimech vykreslilo bez jediné chyby v konzoli.
+
+**Co se změnilo a je to ztráta, ne chyba.** Cash rok u měsíce bez
+zaplacené faktury dopočítával částku z minut krát sazba. Změřeno: měsíc
+s osmdesáti zapsanými hodinami a bez faktury ukazoval 96 000 Kč, dnes
+ukazuje nulu. Cash rok napříště ukazuje zaplacené peníze a nic jiného.
+Je to poctivější číslo, protože dopočet z hodin byl odhad tržby, ne
+tržba, a stál vedle skutečných částek bez varování. Runway ani jedno
+z těch čísel nečte.
+
+Dál: varování kapacity ve `scenar()` zaniklo celé, takže scénář odpovídá
+jen penězi, ne tím, jestli se práce do týdne vejde. `novyZapis()` přišel
+o záložní návrh zařazení ze zakázky posledního zápisu hodin a nic ho
+nenahradilo: zápis bez jména klienta nebo zakázky v textu zůstane
+nezařazený a zařadí ho člověk. `report()` ztratil rozpad po zakázkách,
+takže `r.prazdny` je nově čistě "nepohnula se fáze, nesplnil slib,
+nevystavila faktura", což je přesně to, co obrazovka v prázdné větě
+odjakživa psala.
+
+**Sešup na starší sestavení přestal být tichý a začal být hlučný.**
+Bod 5 níž říká, že `migruj()` na datech s vyšší verzí neprovede žádný
+krok a na konci verzi srazí dolů, takže stará appka data přijme. Po
+migraci 10 je ale pole `zaznamy` pryč a stará appka na něm spadne:
+změřeno, Cash rok hodí `undefined.reduce` a Report `undefined.forEach`.
+Je to táž stará díra, jen se jinak projevuje, a je to lepší konec než
+tiché počítání nad chybějícím polem. Nová appka se starými daty problém
+nemá, to je běžný směr migrace.
+
+**Dokumenty jsou přepsané a to je poslední krok.** Žádný dokument
+v repozitáři už nemluví o hodinách jako o živé věci. Dělilo se to na dvě
+hromádky.
+
+Živé dokumenty, tedy ty, které popisují dnešek, mají opravené věty:
+`08-cim-nahradit-cas.md` (z podkladu k rozhodnutí je záznam o tom, jak to
+dopadlo, tabulka následků má nově třetí sloupec se změřeným stavem a oddíly
+o střední cestě i o automatickém sběru času nesou v nadpisu, že platnost
+pozbyly), `README.md`, `17-navod.md`, `11-pojmenovani.md` (řádek Výkaz na
+Timesheet z mapy jmen zmizel), `03-design.md` (prstenec se otáčí při
+nahrávání zápisu, ne při stopkách), `09-agent.md`, `10-smlouva-revize.md`,
+`02-moduly.md`, `14-tym.md`, `15-rozdelovnik-reporty-github.md` a tenhle
+soubor. Poslední čtyři byly srovnané už v dřívějších krocích.
+
+Dokumenty, které jsou samy o sobě historické (`01-koncept.md`,
+`04-plan.md`, `05-vyzkum.md`, `06-penize.md`, `07-dodelani.md`), se
+nepřepisují zpětně: dostaly nahoře odstavec, co z nich po škrtu neplatí.
+Přepsat rešerši podle pozdějšího rozhodnutí by z ní udělalo padělek.
+Výjimka je jediná věta v `01-koncept.md`, ta úvodní o tom, co appka drží;
+je to definice appky a nesmí lhát.
+
+`19-smycka.md` je zvláštní případ: je to doslovný opis textu, který
+spouštěč posílá smyčce, takže se tělo needituje. Nahoře přibyla poznámka,
+že bod 1 pořadí (škrt hodin) je hotový, že sloučení je z 30 na 11 a ne
+z 32, a že past popsaná u bodu 1 byla popsaná špatně. Do spouštěče to
+musí přenést David, viz oddíl o tom, co na něj čeká.
+
+Tři věci, které se v dokumentech přiznaly a nikde jinde nestojí. Za prvé,
+**podmínka zabití z `06-penize.md` přestala být měřitelná a nová se
+nenapsala**: zněla "míň než dvacet hodin ve výkazu za třicet dní" a výkaz
+neexistuje, takže appka je od 19. srpna bez jediné podmínky zabití.
+Za druhé, **položka 43 200 Kč ročně za neevidovaný čas padá celá** a s ní
+zhruba 10 000 Kč z administrativy, takže z odhadovaného přínosu 75 000 až
+85 000 Kč ročně zbývá 22 000 až 32 000 Kč. Za třetí, **kolik je v korunách
+předvídatelnost příjmu**, kterou appka umí místo hodin, **nikdo
+nespočítal** a z ničeho v repozitáři to spočítat nejde; rozvaha
+v `06-penize.md` proto zůstává nedopočítaná.
 
 **4. Sloučení obrazovek na 11**, viz mapa v položce 12.
 
@@ -217,6 +619,35 @@ vzhledu přepíše Davidovi lištu.
 - **`HLIDAC_TOKEN`.** Bez něj Lovec nemá odkud vzít zakázky. Agent to
   nesmí obcházet ani hádat.
 - **Potvrzovací mail** na `david@dsak.tech` a změna hesla.
+- **Export dat před vydáním migrací 9 a 10.** Obě odejdou v jednom
+  vydání a obě sahají na uložená data. Jeho data leží v jeho prohlížeči,
+  takže z repozitáře nejde zjistit, kolik zakázek spadá do případů B, C
+  a D. Migrace se na kopii pustí toutéž cestou přes `import_()`
+  a spočítá se případ D. Když je nula, riziko z prodloužení runway i ze
+  změny `kFakturaci()` je nulové. Zálohu udělat i tak: desítka pole
+  `zaznamy` maže a zpátky ho nedá nic.
+- **Sazba v Nastavení nemá po škrtu hodin jediného čtenáře.** Ověřeno
+  grepem přes celé `preview/`: `db.nastaveni.sazba` nečte žádný modul ani
+  žádná funkce v `data.js`. Zůstala tři místa a ani jedno z ní nepočítá:
+  pole v Settings a v Prvním spuštění, které ji uloží a vypíšou zpátky,
+  a migrace 9, která z ní jednorázově dopočetla cenu bývalým hodinovkám
+  a čte ji z uložených dat, ne z `db`. Páka Sazba na Scenarios je změna
+  ceny v procentech, ne hodinovka, a s tímhle polem nesouvisí. Škrtnout
+  ji backlog zakazuje, takže v Nastavení stojí číslo, které nikdo nečte,
+  a popisek Hodinová sazba je poslední hodina v appce. Rozhodnout musí
+  David: buď pole zmizí, nebo se přejmenuje na to, čím doopravdy je.
+  Souvisí s tím jedna věc, kterou krok s dokumenty vědomě nesáhl, protože
+  by měnila chování: **První spuštění bez sazby nepustí dál**
+  (`50-system.js:1120`, jediné povinné pole celé obrazovky) a komentář nad
+  tím to zdůvodňuje větou "bez sazby appka nespočítá cenu času, tedy ani
+  Panel, ani Kasu, ani podklad k faktuře". Po škrtu hodin ta věta neplatí
+  ani u jednoho ze tří jmenovaných. Opravit se to má spolu s rozhodnutím
+  o poli, ne dřív a ne zvlášť.
+- **Text spouštěče smyčky.** `docs/19-smycka.md` je doslovný opis toho, co
+  Routine posílá každých šest hodin, a jeho pořadí práce má na prvním místě
+  škrt hodin, tedy hotovou věc, plus sloučení "z 32 na 11" a past popsanou
+  špatně. V souboru to je nahoře přiznané, ale sám spouštěč o tom neví
+  a agent do cizí Routine sahat nemá. Přenést musí David.
 - **Vypnout veřejnou registraci** v Supabase. Dnes si účet může založit
   kdokoli, kdo najde veřejný klíč v appce, a ten je v commitnutém
   `index.html` z principu.
@@ -230,10 +661,13 @@ vzhledu přepíše Davidovi lištu.
 
 Sloučení obrazovek **není úspora kódu**. Sedm az čtrnáct obrazovek
 přestane být obrazovkou, ale nezmizí ani o řádek kódu, jen se mění
-velikost okna, kterým se na ně člověk dívá. Skutečně zaniká obsah jen
-u Timesheetu (130 řádků), Týdenního pohledu, Rejstříku a Prvního
-spuštění, a to hlavně díky škrtu hodin. Kdo bude počítat úspory,
-ať počítá tyhle.
+velikost okna, kterým se na ně člověk dívá. Poznámka vznikla, když ještě
+stál Timesheet, a mířila na něj: obsah doopravdy zaniká jen tam, kde
+zanikne důvod obrazovky, ne tam, kde se dvě obrazovky spojí do jedné.
+Škrt hodin to potvrdil, Timesheet (130 řádků) i týdenní pohled (69 řádků)
+zmizely celé právě proto, že jim odešel důvod. Ze sloučení zbývají takové
+dvě, Rejstřík a První spuštění. Kdo bude počítat úspory, ať počítá tyhle,
+a ne obrazovky, které se jen přestěhují do voliče.
 
 ## Původní zadání, po přestavbě se k němu vrátí
 
@@ -310,13 +744,16 @@ mikropopisek Daň; přestavba ho původně smazala, ale revize ho vrátila,
 protože hranice podskupiny s pouhou mezerou s2 nedržela (s2 je podle
 stupnice krok mezi řádky JEDNÉ skupiny a od rytmu řádků seznamu byla
 k nerozeznání) a hierarchii má nést typografie.
-Pole Limit DPH a Týdenní strop zůstala v zásuvce Sazby: limit se musí
-podle návodu jednou za rok srovnat se zákonem a migrace to za člověka
-udělat neumí, takže na to člověk musí mít nástroj po ruce, ne chirurgii
-JSONu přes export v Data. Strop nově bere i nulu, která znamená, že se
-přetažený týden nehlídá; osivo `tydenniStrop` je srovnané na 40 a migrace
-5 opraví starou nedotčenou nulu (přes staré UI se zapsat nedala) uloženou
-v prohlížečích. Osmnáct páček modulů ze Settings zmizelo, moduly přepíná
+Pole Limit DPH zůstalo v zásuvce Sazby: limit se musí podle návodu
+jednou za rok srovnat se zákonem a migrace to za člověka udělat neumí,
+takže na to člověk musí mít nástroj po ruce, ne chirurgii JSONu přes
+export v Data. Vedle něj tehdy stálo pole Týdenní strop, které bralo
+i nulu, tedy "přetažený týden nehlídej", a migrace 5 mu opravovala starou
+nedotčenou nulu. **Se škrtem hodin obojí odešlo:** pole zmizelo ze
+Settings, jediný čtenář `tydenniZatez()` je smazaný a migrace 10 maže
+`nastaveni.tydenniStrop` i z uložených dat. Migrace 5 zůstává, opravuje
+klíč, který po ní desítka stejně smaže, a přepisovat starou migraci
+zpětně je horší než ji nechat doběhnout naprázdno. Osmnáct páček modulů ze Settings zmizelo, moduly přepíná
 jedině nabídka podržením značky (420 ms, `prepniModul`, pojistka
 posledního zapnutého modulu žije tam). Šuplík Moduly a lišta se zúžil na
 Lištu se čtyřmi sloty a šuplíky jdou v pořadí podle četnosti nastavování:
@@ -654,7 +1091,7 @@ před zmínkou otevřených PR), na řádcích lidí revize a zavřené issues,
 pododdíl Objem s povinnou větou o výchozí větvi, věty jmenující
 repozitáře ve stavech bezStatistiky a chybi a okno souboru u snímku.
 
-## 12. Mapa sloučení obrazovek, z 32 na 11
+## 12. Mapa sloučení obrazovek, z 30 na 11
 
 Vybrala ji porota ze tří nezávislých návrhů, každý z jiného hlediska.
 Vyhrál ten, který jako jediný pojmenoval nejlépe doloženou duplicitu
@@ -676,7 +1113,7 @@ obrazovkou appky.
 | Radar | Radar, Deadlines, Outreach | volič Zvenku a Termíny |
 | Report | Report, GitHub | papír s textem roluje sám, jak už dnes roluje |
 | Settings | Settings, Data a záloha, Připojení, První spuštění | jeden oddíl a šest zavřených zásuvek |
-| Nabídka | Hlavní nabídka | z devatenácti značek zbyde deset |
+| Nabídka | Hlavní nabídka | z osmnácti značek zbyde deset |
 
 **Detail zakázky se do plachty dát nedá**, a není to riziko, je to
 známá vlastnost kódu: v `index.html` je právě jeden uzel `id="plocha"`

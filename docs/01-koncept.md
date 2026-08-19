@@ -1,10 +1,20 @@
 # Koncept
 
+**Doplněno po škrtu hodin, 19. srpna.** Tenhle dokument je koncept z doby
+před prvním řádkem kódu a zůstává, jak byl napsaný. Neplatí z něj nic, co
+mluví o měření času: David rozhodl, že hodiny nebude nikdo zapisovat ani
+účtovat, takže modul **03 Stopky** nevznikl a už nevznikne, prstenec
+medailonu se otáčí při nahrávání zápisu a ne při stopkách, a sazba 1 200 Kč
+za hodinu zůstala v Nastavení jako pole, ze kterého se nic nepočítá. Proč
+a co to stálo, drží `08-cim-nahradit-cas.md`, co se doopravdy smazalo,
+`16-backlog.md`, bod 3. Přepsaná je jediná věta, ta úvodní: appka čas
+nedrží.
+
 ## Jedna věta
 
 QuantX je osobní přístroj pro člověka, který dělá zakázky sám: na jednom místě
-drží čas, peníze, zakázky, klienty, sliby a provoz nasazených věcí, a odpoví na
-otázku "jak na tom jsem" dřív, než ji stihnu doformulovat.
+drží peníze, zakázky, klienty, sliby, termíny a provoz nasazených věcí, a odpoví
+na otázku "jak na tom jsem" dřív, než ji stihnu doformulovat.
 
 ## Jméno
 

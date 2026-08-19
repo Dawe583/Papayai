@@ -19,14 +19,16 @@
      přidala řádek na desku. Je to zároveň jediné místo, kde appka ceník
      zná: bez něj Audit nepozná slevu proti vlastní ceně, protože dvě různé
      ceny na dvou místech nejsou chyba dat, ale nález.
-     Limit DPH a Týdenní strop mají pole v zásuvce Sazby. Limit se mění se
-     zákonem a migrace neumí odlišit zastaralou hodnotu od vědomé volby
-     (podrobně u POLE v 50-system.js), takže ho musí umět opravit člověk,
-     a to přímo tady, ne chirurgií JSONu přes export v Data; návod káže
-     limit jednou za rok zkontrolovat. Strop na nule znamená, že se
-     přetažený týden nehlídá. Bez pole zůstává jen hranice limitDPHihned
-     a ta se mění cestou přes export v Data. Zavřenou desku ta dvě pole
-     nestojí ani bod, ušetřit by šla jen výška otevřené zásuvky.
+     Limit DPH má pole v zásuvce Sazby. Mění se se zákonem a migrace neumí
+     odlišit zastaralou hodnotu od vědomé volby (podrobně u POLE
+     v 50-system.js), takže ho musí umět opravit člověk, a to přímo tady,
+     ne chirurgií JSONu přes export v Data; návod káže limit jednou za rok
+     zkontrolovat. Bez pole zůstává jen hranice limitDPHihned a ta se mění
+     cestou přes export v Data. Vedle limitu stával Týdenní strop, tedy
+     počet hodin týdně, nad kterým Scenarios varovaly, že se práce do týdne
+     nevejde; odešel s evidencí hodin, protože se počítal ze zapsaných hodin
+     za poslední čtyři týdny. Zavřenou desku to pole nestálo ani bod,
+     ušetřila se jen výška otevřené zásuvky.
      Moduly se tu nepřepínají. Zapínání a vypínání dělá jedině nabídka,
      podržením značky (420 ms): jeden zdroj pravdy, jede to přes
      prepniModul a pojistka, že poslední zapnutý modul se vypnout nedá,
@@ -50,8 +52,8 @@
      tvaru (vzor .datum v etalon.css): nativní pole kreslilo americký
      tvar se systémovou ikonou a trhalo metaforu přístroje i lokalizaci.
      Nativní datum zůstává hned za drážkou jako opticky schovaná záloha
-     přístupnosti, tvar a meze hlídá 50-system.js. Detail zakázky, Nová
-     zakázka a Timesheet přejdou na týž vzor až po ověření validace.
+     přístupnosti, tvar a meze hlídá 50-system.js. Detail zakázky a Nová
+     zakázka přejdou na týž vzor až po ověření validace.
      Oddíly desky dělí mezera s3 a vlasová linka přes celou šířku: peníze
      s daní, šuplíky, cesty ven. Hranice skupiny uvnitř oddílu nese dál
      jen typografie.
@@ -383,11 +385,6 @@
               <span class="v"><input class="psaci hodnota tab" data-pole="limitDPH"
                     inputmode="numeric" value="2 000 000" aria-label="Limit pro plátcovství DPH"></span>
             </div>
-            <div class="row">
-              <span class="k">Týdenní strop, h</span>
-              <span class="v"><input class="psaci hodnota tab" data-pole="tydenniStrop"
-                    inputmode="numeric" value="40" aria-label="Týdenní strop hodin"></span>
-            </div>
           </div>
 
           <span class="lbl mt2" data-p="cenikPopis">Ceník, zatím prázdný</span>
@@ -423,8 +420,8 @@
                     inputmode="numeric" value="" aria-label="Audit, cena od"></span>
             </div>
           </div>
-          <div class="txt dim mt1">Prázdný řádek znamená, že ten typ práce pevnou
-            cenu nemá. Podle ceníku pozná Audit slevu proti vlastní ceně.</div>
+          <div class="txt dim mt1">Prázdný řádek znamená, že ten typ práce cenu
+            "od" nemá. Podle ceníku pozná Audit slevu proti vlastní ceně.</div>
         </div>
       </div>
 

@@ -1,18 +1,24 @@
-<!-- Podklad k faktuře. Poslední krok etapy dvě: z hodin a fází vypadne částka,
-     splatnost a QR platba, a jedno tlačítko z toho udělá vystavenou fakturu.
+<!-- Podklad k faktuře. Poslední krok etapy dvě: ze sjednané ceny a fáze
+     vypadne částka, splatnost a QR platba, a jedno tlačítko z toho udělá
+     vystavenou fakturu.
 
-     Obrazovka má tři stavy a všechny tři jsou normální provoz. Podklad, když je
-     co vystavit: rozpis, částka, splatnost za čtrnáct dní a tlačítko Vystavit.
+     Obrazovka má dva stavy a oba jsou normální provoz. Podklad, když je co
+     vystavit: rozpis, částka, splatnost za čtrnáct dní a tlačítko Vystavit.
      Vystaveno, když faktura leží u klienta a čeká na zaplacení: číslo faktury,
      její splatnost, tentýž QR kód, který se dá poslat jako upomínka, a tlačítko
-     Zaplaceno. Prázdno, když není co fakturovat: to se řekne, ne zamlčí, a
-     tlačítko úkon odmítne. Prázdná faktura se nevystaví nikdy.
+     Zaplaceno. K tomu prázdno, když není co fakturovat: to se řekne, ne zamlčí,
+     a tlačítko úkon odmítne. Prázdná faktura se nevystaví nikdy.
 
-     Rozpis se skládá podle toho, jak je zakázka placená. U hodinové sazby řádek
-     na každý popis práce, protože přesně tohle klient na podkladu čte. U pevné
-     ceny řádek s fází, pod ním odpracované hodiny a reálná sazba, protože bez
-     nich není vidět, jestli zakázka vydělala. Delší rozpis se nekrátí písmem,
-     ale počtem řádků: zbytek se sečte do jednoho.
+     Třetí stav, rozdělaná práce s hodnotou odvedené a ještě nevystavené práce,
+     tu stával a odešel se škrtem hodin. Appka nemá čím odvedenou práci měřit,
+     umí měřit jen sjednanou a vystavenou, a předstírat rozpracovanost podílem
+     z ceny by bylo vymýšlení čísla.
+
+     Rozpis je řádek s fází, tedy s tím, za co se platí, nebo s doplatkem, když
+     je na zakázce už něco vystaveno. Řádky s odpracovanou dobou a reálnou
+     sazbou odešly s evidencí hodin: kdo neúčtuje hodiny, nemá je co na
+     podkladu vypisovat. Delší rozpis se nekrátí písmem, ale počtem řádků:
+     zbytek se sečte do jednoho.
 
      QR kód je tisk na papíře, ne rytina do panelu. Čtečka potřebuje tmavé
      moduly na světlém podkladu a to platí i v Noci, takže štítek zůstane bílý
@@ -21,7 +27,7 @@
      právě proto: kód vzniká až v appce, ne ve statickém náhledu.
 
      Jediný vystouplý předmět je plné tlačítko dole, na stejném místě jako na
-     Nové zakázce, Timesheetu a Inboxu. -->
+     Nové zakázce a v Inboxu. -->
 <style>
   /* Jméno klienta může být dlouhé, částka se ale nesmí odsunout z panelu.
      Ořízne se jméno, protože to se pozná i z prvních slov. */
@@ -122,7 +128,7 @@
           <span class="num tab"><span data-p="castka">30 000</span> Kč</span>
         </div>
 
-        <span class="lbl mt2" data-p="pod">Zakázka 001, pevná cena</span>
+        <span class="lbl mt2" data-p="pod">Zakázka 001, předání</span>
 
         <div class="rule bleed mt3"></div>
 
@@ -130,10 +136,6 @@
           <div class="row">
             <span class="k">Zakázka 001<span class="muted">doplatek</span></span>
             <span class="v">30 000</span>
-          </div>
-          <div class="row">
-            <span class="k">Odpracováno</span>
-            <span class="v">40,0 h, 1 500 Kč/h</span>
           </div>
         </div>
 
@@ -153,8 +155,8 @@
         <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
         <b>Není co fakturovat</b>
-        Žádná zakázka nemá odvedenou práci bez faktury. Podklad se objeví sám,
-        jakmile se zapíšou hodiny nebo se zakázka posune do předání.
+        Žádná zakázka nemá nevyfakturovanou práci. Podklad se objeví sám,
+        jakmile se zakázka posune do předání.
       </div>
 
     </div>

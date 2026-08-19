@@ -137,9 +137,9 @@
      čtyřech řadách po čtyřech a žádná nezbyde. */
   /* Na skutečném telefonu tři sloupce, ne dva.
 
-     S devatenácti moduly dva sloupce nestačí: je z toho deset řad a ty
+     S osmnácti moduly dva sloupce nestačí: je z toho devět řad a ty
      se nevejdou na iPhone SE ani do rámečku galerie. Tři sloupce
-     dělají z devatenácti sedm řad, poslední o jedné značce.
+     z nich dělají šest řad bez zbytku.
 
      Mez je 360 bodů šířky a je změřená, ne odhadnutá. Plocha je šířka
      displeje bez 56 bodů okrajů, mezi sloupci je krok --s2, tedy 16:
@@ -178,9 +178,9 @@
     padding: 0;
     background: none;
     /* Písmo v tlačítku se nedědí, prohlížeč mu dosadí svoje. Značka je
-       tlačítko, takže devatenáct jmen modulů se dosud kreslilo systémovým
+       tlačítko, takže jména modulů se dosud kreslila systémovým
        bezpatkovým písmem, ne přibaleným Space Groteskem, a rozcestník byl
-       jediné místo appky, kde stálo devatenáct slov cizím písmem. Vidět
+       jediné místo appky, kde stálo osmnáct slov cizím písmem. Vidět
        to nebylo, protože jsou to verzálky o 9,5 bodu s prostrkáním.
        Patří to opravit v etalon.css u tlačítek bez vlastního písma
        (.back, .slot), viz výsledek; tady je to zatím na obrazovce. */
@@ -192,15 +192,15 @@
     transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
   }
 
-  /* Osamělá značka v poslední řadě. Devatenáct modulů na tři sloupce je
-     šest řad po třech a jedna značka navíc, a ta by stála vlevo dole sama
-     u kraje. Rozházená poslední řada je na klidné desce vidět, přesně
-     z téhož důvodu, pro který se nad prahem 900 kreslí čtyři sloupce
-     místo tří. Nestojí to ani bod: značka se jen posune do prostředního
-     sloupce, tedy na osu mřížky.
-     Počet modulů se mění vypínáním v úpravě, tak je pravidlo psané na
-     počet, ne na devatenáctku: platí, kdykoliv poslední značka zbyde
-     v řadě sama. Pro každou šířku zvlášť, protože sloupců je jinak. */
+  /* Osamělá značka v poslední řadě. Osmnáct modulů se na tři sloupce
+     dělí beze zbytku, takže dnes žádná značka sama nezbývá, ale pravidlo
+     tu zůstává: počet modulů se mění vypínáním v úpravě a hned u
+     sedmnácti by poslední značka stála vlevo dole sama u kraje.
+     Rozházená poslední řada je na klidné desce vidět, přesně z téhož
+     důvodu, pro který se nad prahem 900 kreslí čtyři sloupce místo tří.
+     Nestojí to ani bod: značka se jen posune do prostředního sloupce,
+     tedy na osu mřížky. Pravidlo je proto psané na počet, ne na konkrétní
+     číslo, a pro každou šířku zvlášť, protože sloupců je jinak. */
   .s-nabidka .mods > .mod:last-child:nth-child(2n + 1) { grid-column: 1 / -1; }
   .s-nabidka .mod:active { opacity: 0.78; transform: translateY(1px); transition-duration: 0.07s; }
   /* Stejné zakončení tahu jako v liště. Celá sada ikon leží na jedné
@@ -434,13 +434,6 @@
             <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 6.5h17v14h-17z"/><path d="M3.5 11h17"/><path d="M8 3.5v4M16 3.5v4"/><path d="M7.5 15h3"/></svg>
           </span>
           <span class="lbl">Deadlines</span>
-        </button>
-
-        <button class="mod" data-go="vykaz">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5h4"/></svg>
-          </span>
-          <span class="lbl">Timesheet</span>
         </button>
 
         <button class="mod" data-go="revize">

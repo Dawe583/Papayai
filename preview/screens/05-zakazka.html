@@ -8,11 +8,16 @@
      Pásek je zároveň ovládání: ťuknutím se vysune plocha s posunem fáze
      a s historií, tedy s tím, jak dlouho zakázka ležela ve které fázi.
      Historie na panel nepatří, je to log, ne stav.
-     Čísla jsou čtyři a každé nese svůj údaj v popisku vlevo a přepisovatelnou
+     Čísla jsou tři a každé nese svůj údaj v popisku vlevo a přepisovatelnou
      hodnotu vpravo: co je spočítané, stojí u popisku, co se dá změnit, stojí
      jako hodnota. Jednotky se u nich nepíšou. Popisek říká, co to je, a bez
-     nich mají všechna čtyři pole stejně široký sloupec, tedy společnou hranu. Kontrolní seznam z Mozku visí na popisku Dalšího kroku,
-     protože pátý řádek by z výpisu čísel udělal tabulku. Otvírá se do plochy,
+     nich mají všechna pole stejně široký sloupec, tedy společnou hranu.
+     Řádky Hodiny a Skutečná sazba odešly s evidencí hodin: obojí se dalo
+     spočítat jedině ze zapsaných hodin. Odhad zůstává jako holé číslo,
+     protože je to pole, ze kterého se má stát míra rozsahu; čím se hodina
+     nahradí, rozhodne datová vrstva, ne tahle obrazovka.
+     Kontrolní seznam z Mozku visí na popisku Dalšího kroku,
+     protože čtvrtý řádek by z výpisu čísel udělal tabulku. Otvírá se do plochy,
      v odškrtávání se musí mít kde trefit.
      Smazání je nevratné, proto je pod sklopnou krytkou a ne v dialogu.
      Krytka se musí odklopit, takže se to nestane loktem. Pant má nahoře,
@@ -37,19 +42,6 @@
      pro palec. Záporný okraj ho vrací zpátky do řádku popisku. */
   .s-zakazka .pair > .hstack + .psaci { margin-top: 10px; }
   .s-zakazka .tuk { padding: 14px 0 14px 22px; margin: -14px 0 -14px -22px; cursor: pointer; }
-  /* Tlačítko je na téhle obrazovce užší, aby se pod čísla vešlo i s
-     krytkou vedle sebe, ale ne nižší: 44 bodů je spodní mez cíle pro
-     palec a krytka vedle něj je stejně vysoká, takže řádka o výšce
-     tlačítka nezávisí a srovnání na 44 nestojí ani bod. Obsah se musí
-     vystředit flexem, samotná minimální výška by nápis nechala nahoře. */
-  .s-zakazka .pill {
-    padding: 12px 22px;
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
   /* Zpátky je 14 bodů vysoké, protože je to jen šipka a rytý popisek.
      Cíl pro palec ale musí mít 44, tak si ho roztáhne neviditelným
      polem, které leží mimo tok. Padding se sem dát nedá, ten by přepsal
@@ -140,6 +132,10 @@
             <span class="k" data-p="terminLbl">Termín, za 12 dní</span>
             <span class="v"><input class="psaci hodnota" type="date" data-pole="termin" value="2025-08-16" aria-label="Termín"></span>
           </div>
+          <div class="row">
+            <span class="k">Odhad</span>
+            <span class="v"><input class="psaci hodnota tab" data-pole="odhad" inputmode="numeric" value="60" aria-label="Odhad rozsahu práce"></span>
+          </div>
         </div>
 
         <div class="pair mt2 roste2">
@@ -150,14 +146,17 @@
           <input class="psaci" data-pole="krok" value="Poslat náhled ke schválení." aria-label="Další krok">
         </div>
 
-        <div class="hstack between mt2 roste1">
+        <div class="hstack mt2 roste1">
           <div class="krytka">
             <button class="spinac" data-akce="smaz">Ano, smazat</button>
             <i class="viko"><span class="lbl">Smazat</span></i>
           </div>
           <!-- Hlavní akce zakázky je vystavit z ní podklad k faktuře.
                Stálo tu Zapsat hodiny, což s hodinami odešlo, a bylo to
-               navíc tak dlouhé, že tlačítko vyteklo z desky ven. -->
+               navíc tak dlouhé, že tlačítko vyteklo z desky ven.
+               Změřeno na skutečném telefonu: přesah je nula, rám
+               galerie má 246 bodů a krytka 120 plus tlačítko 126 je
+               přesně 246, takže se přetéká jen v tom rámu. -->
           <button class="pill solid" data-akce="fakturovat">Fakturovat</button>
         </div>
 

@@ -13,6 +13,22 @@ v historii, co se změnilo a proč, a teprve pak to přenese do spouštěče.
 **Když upravíš text níž, musíš ho přenést i do spouštěče**, jinak se
 změna nikde neprojeví. Soubor sám nic nespouští.
 
+**Co v textu níž od 19. srpna neplatí, a ve spouštěči to pořád stojí.**
+Text je doslovný opis toho, co spouštěč posílá, takže se do něj nesahá
+jinak než vědomě a s přenesením. Tyhle tři věci ale přestaly platit dřív,
+než se text přenesl, a kdo podle nich pojede, spálí běh:
+
+- **Bod 1 pořadí, škrt hodin, je HOTOVÝ** (`16-backlog.md`, bod 3). Prvním
+  nehotovým bodem je sloučení obrazovek.
+- **Sloučení není z 32 na 11, ale z 30 na 11.** Dvě obrazovky zanikly se
+  škrtem hodin, Timesheet a týdenní pohled.
+- **Past popsaná u bodu 1 byla popsaná špatně v obou směrech.** `odtok()`
+  z `penize()` čte jedinou hodnotu, `zaplaceno`, takže runway se škrtem
+  hodin nezměnila ani o korunu; zato se větev s `penize()` v `odtok()`
+  spustí jen při `danovyRezim !== 'pausalni'`, a výchozí je paušální, takže
+  se to na výchozím nastavení nedalo vyzkoušet vůbec. Rozepsané to je
+  v backlogu.
+
 ---
 
 Jsi na projektu QuantX v repozitáři Dawe583/dsakapp, větev main. Osobní i týmový přístroj pro Davida Saka: statický web na Vercelu, vanilla JS bez knihoven, data v IndexedDB, offline first. Běžíš každých 6 hodin s jedním úkolem: posunout appku o kus dopředu a doložit to čísly.

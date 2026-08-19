@@ -338,11 +338,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // týmy, tady jeden a v Reportu druhý. Spárovat účet se dnes navíc nedá
   // odnikud z appky, viz poslední oddíl docs/15, takže by přísnější
   // pravidlo umlčelo celou tuhle část obrazovky.
-  //
-  // Hodiny se tady nekreslí vůbec, takže se z účtu bez člověka nedá nic
-  // vyvodit ani omylem. V Reportu, kde hodiny vedle commitů stojí, je to
-  // ošetřené zvlášť: nula hodin u cizího účtu není zpráva o jeho práci,
-  // ale o tomhle přístroji.
   // ============================================================
 
   function tymZvenku() {

@@ -1,5 +1,13 @@
 # Technické řešení a plán
 
+**Doplněno po škrtu hodin, 19. srpna.** Plán zůstává, jak byl napsaný, ale
+čtyři jeho místa už neplatí: modul **Stopky** ve fázi 1 nevznikl a nevznikne,
+widget se stopkami a zkratky na start měření odpadají s ním, entita `Zaznam`
+zanikla celá (i z uložených dat, migrace 10) a u entity `Zakazka` odešel typ
+ceny; `odhad hodin` zůstal jako holé číslo `odhad` bez jednotky. Hodiny se
+nebudou zapisovat ani účtovat, viz `08-cim-nahradit-cas.md`
+a `16-backlog.md`, bod 3.
+
 ---
 
 ## Stack

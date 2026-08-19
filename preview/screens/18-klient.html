@@ -9,12 +9,13 @@
      Pod tím teploměr vztahu, tentýž přístroj jako na kartách v krabici, a vedle
      něj počet dní od posledního kontaktu. Poslední kontakt se nikde neukládá,
      skládá se ze stop, které po sobě klient v datech nechal: posun fáze,
-     zapsaná hodina, faktura, nabídka, zápis z hovoru. Zvláštní pole by
-     znamenalo další věc, kterou musím ručně udržovat.
+     faktura, nabídka, zápis z hovoru. Zvláštní pole by znamenalo další věc,
+     kterou musím ručně udržovat.
 
-     Tři čísla pod rytou linkou jsou celý vztah v číslech: co u mě utratil,
-     kolik zakázek a kolik hodin. Utraceno se počítá ze zaplacených faktur, ne
-     z cen zakázek: cena je dohoda, zaplaceno je fakt.
+     Dvě čísla pod rytou linkou jsou celý vztah v číslech: co u mě utratil
+     a kolik zakázek. Utraceno se počítá ze zaplacených faktur, ne z cen
+     zakázek: cena je dohoda, zaplaceno je fakt. Třetí číslo bývaly
+     odpracované hodiny a odešlo s evidencí hodin.
 
      Další krok je jedna věta. Slib s termínem má přednost před krokem zakázky,
      protože slib je závazek vůči člověku, kdežto krok je poznámka pro mě.
@@ -39,8 +40,9 @@
      na Radaru a v Outreachi. */
   .s-klient [hidden] { display: none !important; }
 
-  /* Tři čísla vedle sebe v šířce panelu. Popisek se do třetiny šířky vejde jen
-     na jeden řádek, tak je krátký a nezalamuje se. */
+  /* Čísla vedle sebe v šířce panelu. Byla tři, po škrtu hodin jsou dvě.
+     Popisek se do svého sloupce vejde jen na jeden řádek, tak je krátký
+     a nezalamuje se. */
   .s-klient .stats .stat .n { font-size: 20px; white-space: nowrap; }
   .s-klient .stats .stat .lbl { white-space: nowrap; }
   /* Klient přes milion. Zmenší se číslice, ne sloupec: společná hrana čísel
@@ -157,10 +159,6 @@
           <div class="stat">
             <div class="n tab" data-p="zakazek">1</div>
             <span class="lbl">Zakázky</span>
-          </div>
-          <div class="stat">
-            <div class="n tab" data-p="hodin">38,5</div>
-            <span class="lbl">Hodin</span>
           </div>
         </div>
 

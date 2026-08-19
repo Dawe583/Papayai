@@ -1,45 +1,23 @@
 <!-- Panel. Domovská obrazovka, hlavní číslo a co je dnes.
      Mřížka modulů tu není, ta patří do hlavní nabídky pod medailonem.
      Na panelu schválně nevystupuje žádný předmět, všechno je rytina.
-     Hlavní číslo je měsíc, statistiky mají vlastní rozsah, proto ho nesou
-     v popisku: hodiny jsou za týden a sedí na Týdenní pohled, peníze jsou
-     stejné jako na obrazovce Cash. Kontrolka drží jednu věc, která čeká nejdéle,
-     a když nehoří nic, zhasne a řádek to napíše. Prázdná kontrolka je stav,
-     ne chyba: znamená uklizeno.
-     Datum vede na Týdenní pohled, protože týden je okno o řád větší.
+     Hlavní číslo je měsíc a stejné jako na obrazovce Cash, tři statistiky
+     vedle něj čtou peníze jako cestu. Kontrolka drží jednu věc, která čeká
+     nejdéle, a když nehoří nic, zhasne a řádek to napíše. Prázdná kontrolka
+     je stav, ne chyba: znamená uklizeno.
+     Datum je jen datum. Vedlo na Týdenní pohled, ta obrazovka byla celá
+     o zapsaných hodinách a zanikla s nimi.
      Hlavní číslo se protočí jednou denně, při prvním otevření dne. Je to
      probuzení přístroje, ne přechod mezi dvěma hodnotami, takže se při
      každém návratu na panel neopakuje.
-     Hodiny dnes jsou rychlý zápis, náhrada za stopky, které jsou pryč
-     (08-cim-nahradit-cas.md). Píše se na poslední použitou zakázku, tu
-     pojmenuje popisek vedle pole a ťuknutím se mění. Zápis končí odchodem
-     z pole, tlačítko tady není: byl by to druhý úkon a na panelu navíc
-     druhý předmět. Kolik dnes už je, stojí vedle popisku Hodiny dnes,
-     protože otázka před zápisem zní zapsal jsem to dneska. Vedle sebe,
-     ne pod sebou: samostatný řádek na každý údaj by z rychlého zápisu
-     udělal formulář o třech řádcích a Dnešek by spadl pod lištu.
+     Rychlý zápis hodin, tedy pole s cílem vedle popisku, je pryč celý:
+     hodiny se nezapisují ani neúčtují, takže na panelu není co sčítat.
      Dnešek pod tím drží sliby na dnešek a čekající Inbox. Když není
      ani jedna, stojí tu prázdno. -->
 <style>
-  /* Cíl zápisu se mění ťuknutím, takže potřebuje cíl pro palec. Záporný
-     okraj ho vrací zpátky do řádku popisku, aby se kvůli němu nerozjel
-     rytmus mezer. Delší jméno klienta se ořízne, řádek se kvůli němu
-     nesmí zalomit na dva. */
-  .s-panel .tuk {
-    padding: 12px 0 12px 20px;
-    margin: -12px 0 -12px -20px;
-    cursor: pointer;
-    max-width: 62%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  /* Řádek s polem pod dvojicí popisků. Uvnitř dvojice platí deset bodů,
-     ne krok ze stupnice: popisek a hodnota jsou jedna věc, ne dvě. */
-  .s-panel .pair > .hstack + .hstack { margin-top: 10px; }
-  /* Pole si nebere celou šířku, vedle něj stojí cíl zápisu. Drážka pod
-     číslem ale musí končit tam, kde končí text, ne u okraje panelu. */
-  .s-panel .pair .psaci { flex: 1; min-width: 0; }
+  /* Tři pravidla, která tu stála na rychlý zápis hodin (cíl pro palec
+     u popisku, řádek s polem pod dvojicí popisků a šířka drážky), odešla
+     s ním. Na panelu se od té doby nepíše nic. */
 
   /* ============================================================
      HLAVA VE DVOU DRAHÁCH. Platí na celou appku, ne jen na Panel.
@@ -141,7 +119,7 @@
         <!-- Vystavené a nezaplacené. Stála tu odpracovaná doba za týden
              a bylo to na Panelu jediné číslo, které nebyly peníze: vedle
              K faktuře a Po lhůtě to nesedělo a v prázdné appce svítilo
-             0,0. Trojice teď čte peníze jako cestu: co ještě nešlo na
+             0,0. Trojice čte peníze jako cestu: co ještě nešlo na
              fakturu, co je vystavené a čeká, a co je po splatnosti. -->
         <div class="stat">
           <div class="n tab" data-p="cekaPanel">40 000</div>

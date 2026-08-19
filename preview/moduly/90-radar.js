@@ -134,7 +134,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   //
   // Přes všechny tři platí totéž: kresli() běží při každé změně dat,
   // takže se hýbe jen to, co se opravdu změnilo. Bez toho by se radar
-  // přeskládal pokaždé, když se v appce zapíše hodina.
+  // přeskládal pokaždé, když se v appce něco zapíše.
   // ============================================================
 
   /** Co se má rozjet, až obrazovka dosedne, ne při každém překreslení.
@@ -351,9 +351,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).join(';');
     if (host.getAttribute('data-slozeno') === kod) return;
 
-    // Poprvé nenaskakuje nic. V přístroji do té chvíle leží tečky
-    // z fragmentu, tedy návrhová pravda, a ta se vyměňuje celá. Naskočit
-    // má nález, který venku opravdu přibyl, ne první vykreslení.
+    // Poprvé nenaskakuje nic. V appce je terč do prvního vykreslení
+    // prázdný, tečky z fragmentu drží jen galerie, takže první kresba
+    // není přírůstek, ale výchozí stav. Naskočit má nález, který venku
+    // opravdu přibyl.
     var prvni = host.getAttribute('data-klice') === null;
     var stare = (host.getAttribute('data-klice') || '').split(';');
     var nove = nalezene.map(function (n) { return n.id; });

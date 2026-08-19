@@ -270,7 +270,7 @@ window.Etalon = window.Etalon || {};
 
       PROČ SE TU POČÍTÁ. Roční součet vrací data.js, jeho průběh ne, a vzít
       ho z rok() nejde ze dvou důvodů: rok() je dvanáct měsíců zpátky, ne
-      kalendářní rok, a do částky počítá i nevyfakturované hodiny, kdežto
+      kalendářní rok, a do částky počítá i nevyfakturovanou práci, kdežto
       do obratu jde jedině zaplacená faktura. Pravidlo je proto opsané
       z obratRok() a musí s ním zůstat v kroku: mění se v datech, tady se
       jen dělí na měsíce. */
@@ -458,19 +458,18 @@ window.Etalon = window.Etalon || {};
       pis(el, 'mesic', 'Hotovo, ' + D.MESICE_1[m.getMonth()]);
       hlavniCislo(el, p.hotovo);
 
-      // Prázdno je stav, ne chyba: žádná platba a žádná rozdělaná práce
-      // znamená uklizeno, ne rozbito. Limit DPH a rezerva zůstávají,
-      // protože nula z dvou milionů je pořád platná odpověď.
-      var prazdno = D.db.platby.length === 0 && p.nefakturovano === 0;
+      // Prázdno je stav, ne chyba: žádná faktura znamená uklizeno, ne
+      // rozbito. Podmínku dřív zjemňovala ještě rozdělaná práce
+      // (p.nefakturovano), ta ale stála na zapsaných hodinách a díl
+      // Nefakturováno odešel z rozpadu s nimi. Limit DPH a rezerva
+      // zůstávají, protože nula z dvou milionů je pořád platná odpověď.
+      var prazdno = D.db.platby.length === 0;
       ukaz(el, 'rozpad', !prazdno);
       ukaz(el, 'prazdno', prazdno);
 
-      // Čtvery peníze, každé se hýbe samo za sebe. Zaplacená faktura
+      // Troje peníze, každé se hýbe samo za sebe. Zaplacená faktura
       // jedny zvedne a druhé ubere, tak dosedne každé svým směrem.
       pisCislo(el, 'zaplaceno', D.cislo(p.zaplaceno));
-      // Hodiny se zapisují ručně, takže nefakturované je hotové číslo
-      // a mezi dvěma zápisy se nemění. Cash proto netiká.
-      pisCislo(el, 'nefakturovano', D.cislo(p.nefakturovano));
       pisCislo(el, 'poSplatnosti', D.cislo(p.poSplatnosti));
       // Po splatnosti je součástí čekajících peněz. Kdyby se ukázalo
       // obojí v plné výši, stálo by na panelu dvakrát totéž.
@@ -507,20 +506,18 @@ window.Etalon = window.Etalon || {};
     return Math.round(soucet / hotove.length);
   }
 
-  /** Sloupec je dvojice: vlevo peníze plnou tuší, vpravo odpracované
-      hodiny obrysem. Struktura sedí s návrhovou pravdou ve fragmentu,
-      protože sloupce se při dvanácti měsících nepřestavují, jen se do
-      nich zapisuje. */
+  /** Sloupec jsou peníze plnou tuší. Obal .duo zůstal po druhé řadě,
+      kterou byly odpracované hodiny obrysem; ta odešla s evidencí hodin.
+      Struktura sedí s návrhovou pravdou ve fragmentu, protože sloupce se
+      při dvanácti měsících nepřestavují, jen se do nich zapisuje. */
   function novySloupec() {
     var bar = document.createElement('div');
     bar.className = 'bar';
     var duo = document.createElement('span');
     duo.className = 'duo';
-    ['kc', 'hod'].forEach(function (rada) {
-      var i = document.createElement('i');
-      i.className = rada;
-      duo.appendChild(i);
-    });
+    var kc = document.createElement('i');
+    kc.className = 'kc';
+    duo.appendChild(kc);
     var pop = document.createElement('span');
     pop.className = 'pop';
     // Číslo nad sloupcem. Píše se jen tomu měsíci, na kterém zrovna
@@ -558,20 +555,13 @@ window.Etalon = window.Etalon || {};
          Strop teď jde po 95. percentil zaokrouhlený na hezké číslo a
          hlava, která přeteče, se usekne a přizná.
 
-      Nová je druhá řada, tedy odpracované hodiny obrysem. rok() je
-      počítala odjakživa a zahazovaly se. Přitom právě ony vysvětlují
-      sloupec peněz: měsíc s hodinami a bez peněz je odvedená
-      a nevyfakturovaná práce, měsíc s penězi a bez hodin je doplatek za
-      práci dřívější. Každá řada má vlastní stupnici, protože koruny
-      a hodiny nejsou táž veličina, a míchat je do jedné by znamenalo, že
-      se hodinová sazba tváří jako fakt grafu. Říká to legenda nad grafem
-      a titulek sloupce. */
+      Druhá řada, tedy odpracované hodiny obrysem, tu chvíli stála a odešla
+      s evidencí hodin. Zbyla jedna veličina, jedna stupnice a plná tuš. */
   function kresliSloupce(el, mesice, prumer) {
     var host = q(el, 'sloupce');
     if (!host) return;
     var G = window.Etalon.graf;
     var sKc = G.stupnice(mesice.map(function (m) { return m.castka; }));
-    var sHod = G.stupnice(mesice.map(function (m) { return m.minuty; }));
     var ted = D.dnes();
     var stavba = host.childElementCount !== mesice.length;
     if (stavba) host.textContent = '';
@@ -585,16 +575,10 @@ window.Etalon = window.Etalon || {};
       // sloupce ze základny po sobě zleva doprava, protože najezd() pustí
       // na celou řadu rozjezd. Přestavěná řada by obojí zahodila.
       var dilKc = G.pomer(m.castka, sKc.strop);
-      var dilHod = G.pomer(m.minuty, sHod.strop);
       duo.children[0].style.height = dilKc.toFixed(1) + '%';
-      duo.children[1].style.height = dilHod.toFixed(1) + '%';
-      // Useknutou hlavu nese ta řada, které se to opravdu stalo. Každá má
-      // vlastní strop, takže přetéct může kterákoliv z nich sama.
+      // Hodnota nad stropem se neškáluje dolů, usekne se a zoubek to přizná.
       duo.children[0].classList.toggle('usek', G.pretekla(m.castka, sKc.strop));
-      duo.children[1].classList.toggle('usek', G.pretekla(m.minuty, sHod.strop));
-      // Prázdný měsíc je prázdný v obojím. Měsíc s hodinami a bez peněz
-      // není prázdný, jen ještě nevyfakturovaný, a stopa by to zakryla.
-      sloupec.classList.toggle('pusto', dilKc === 0 && dilHod === 0);
+      sloupec.classList.toggle('pusto', dilKc === 0);
       sloupec.classList.toggle('hi', D.stejnyMesic(m.mesic, ted));
 
       // Popisek jen u čtvrtletí. Dvanáct popisků vedle sebe se na šířku
@@ -614,7 +598,7 @@ window.Etalon = window.Etalon || {};
       var text = mam ? D.cislo(m.castka) : '';
       if (cifra && cifra.textContent !== text) cifra.textContent = text;
 
-      var titulek = m.nazev + ', ' + kc(m.castka) + ', ' + D.hodiny(m.minuty) + ' h';
+      var titulek = m.nazev + ', ' + kc(m.castka);
       if (sloupec.title !== titulek) sloupec.title = titulek;
     });
 
@@ -641,8 +625,8 @@ window.Etalon = window.Etalon || {};
       if (dil > 0) ref.style.transform = 'translateY(-' + dil.toFixed(1) + '%)';
     }
 
-    var popis = 'Dvanáct měsíců zpátky, příjem výplní a odpracované hodiny ' +
-      'obrysem, čárkovaná ryska je měsíční průměr ' + kc(prumer);
+    var popis = 'Dvanáct měsíců zpátky, příjem plnou tuší, ' +
+      'čárkovaná ryska je měsíční průměr ' + kc(prumer);
     if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
   }
 
@@ -794,28 +778,42 @@ window.Etalon = window.Etalon || {};
   }
 
   /** Pořadí, ve kterém se nabízí zakázka k fakturaci. Nahoře to, co jde
-      vystavit hned, pak to, co u klienta leží nezaplacené, a nakonec
-      rozdělaná práce, ze které faktura teprve bude. */
+      vystavit hned, pak to, co u klienta leží nezaplacené.
+
+      Třetí patro, tedy rozdělaná práce, ze které faktura teprve bude,
+      odešlo se škrtem hodin. Stálo na D.rozpracovano(), a to počítalo
+      hodnotu odvedené práce z odpracovaných hodin. Appka po škrtu nemá
+      čím odvedenou práci měřit, umí měřit jen sjednanou a vystavenou,
+      a předstírat rozpracovanost podílem z ceny by bylo vymýšlení čísla. */
   function kandidati() {
     return D.db.zakazky.map(function (z) {
       var castka = D.kFakturaci(z);
       var otevrena = otevrenaPlatba(z.id);
-      var rozpracovano = D.rozpracovano(z);
       return {
         z: z,
         castka: castka,
         otevrena: otevrena,
-        rozpracovano: rozpracovano,
-        vaha: castka > 0 ? 0 : (otevrena ? 1 : (rozpracovano > 0 ? 2 : 3))
+        vaha: castka > 0 ? 0 : (otevrena ? 1 : 3)
       };
     }).filter(function (k) {
       return k.vaha < 3;
     }).sort(function (a, b) {
       if (a.vaha !== b.vaha) return a.vaha - b.vaha;
-      return b.castka + b.rozpracovano - (a.castka + a.rozpracovano);
+      return b.castka - a.castka;
     });
   }
 
+  /** Která zakázka je na podkladu. Přednost má ta, na kterou se někdo
+      ptá jménem, jinak první v pořadí.
+
+      Zakázka, ze které vystavit nejde a nic po ní u klienta neleží, se
+      sem nedostane ani na jméno. Dřív se pro takovou skládala náhradní
+      položka s vahou 2 a obrazovka na ni měla třetí stav, rozdělanou
+      práci z hodin; s hodinami odešlo obojí a náhradní položka by dnes
+      znamenala obrazovku bez částky, bez rozpisu a bez splatnosti. Tudy
+      se navíc nikdo nechodí: na podklad vede zkratka Vystavit podklad
+      a nález R5, a obě nabízejí jedině zakázku, ze které je co
+      vystavit. */
   function vyberZakazku() {
     var a = A();
     var id = (a && a.arg) || drzena;
@@ -823,46 +821,21 @@ window.Etalon = window.Etalon || {};
     if (id) {
       var nalez = moznosti.filter(function (k) { return k.z.id === id; })[0];
       if (nalez) return nalez;
-      var z = D.zakazka(id);
-      if (z) {
-        return { z: z, castka: D.kFakturaci(z), otevrena: otevrenaPlatba(z.id),
-                 rozpracovano: D.rozpracovano(z), vaha: 2 };
-      }
     }
     return moznosti[0] || null;
   }
 
-  /** Rozpis z hodin. Řádek na každý popis práce, protože přesně tohle
-      klient na podkladu čte: co se dělalo a jak dlouho. */
-  function rozpisZHodin(z) {
-    var mapa = {};
-    var poradi = [];
-    D.db.zaznamy.forEach(function (c) {
-      if (c.zakazka !== z.id || !c.fakturovatelne || c.fakturovano) return;
-      var klic = c.popis || c.kategorie || 'Práce';
-      if (mapa[klic] === undefined) { mapa[klic] = 0; poradi.push(klic); }
-      mapa[klic] += c.minuty;
-    });
-    return poradi.map(function (k) {
-      return {
-        nazev: k,
-        pod: D.hodiny(mapa[k]) + ' h',
-        castka: Math.round(mapa[k] / 60 * D.db.nastaveni.sazba)
-      };
-    });
-  }
-
-  /** Rozpis z fáze. U pevné ceny není co počítat po hodinách, faktura
-      stojí na tom, že je předáno. Hodiny a skutečná sazba se stejně
-      ukážou, protože bez nich není vidět, jestli zakázka vydělala.
-      Vejdou se na jeden řádek, tak na jednom řádku stojí. */
+  /** Rozpis z fáze. Jediný rozpis, který podklad zná, a je to řádek
+      s tím, za co se platí: fáze, nebo doplatek, když už je na zakázce
+      něco vystaveno. Vedle stával rozpis z hodin, řádek na každý popis
+      práce s odpracovanou dobou a sazbou; odešel s evidencí hodin,
+      protože kdo hodiny neúčtuje, nemá je co klientovi na podkladu
+      vypisovat. Částka je od téhle chvíle jediná: sjednaná cena
+      zakázky po předání minus to, co už je vystaveno. */
   function rozpisZFaze(z, castka) {
-    var zdravi = D.zdravi(z);
     var uz = vystavenoZakazky(z.id);
     return [
-      { nazev: z.nazev, pod: uz > 0 ? 'doplatek' : D.FAZE[z.faze], castka: castka },
-      { nazev: 'Odpracováno', pod: '',
-        text: D.hodiny(zdravi.hodin * 60) + ' h, ' + D.cislo(zdravi.sazba) + ' Kč/h' }
+      { nazev: z.nazev, pod: uz > 0 ? 'doplatek' : D.FAZE[z.faze], castka: castka }
     ];
   }
 
@@ -995,10 +968,10 @@ window.Etalon = window.Etalon || {};
       if (k.castka > 0) {
         // Podklad. Je co vystavit, tlačítko to udělá.
         hlavniCastka(el, D.cislo(k.castka));
-        pis(el, 'pod', 'Zakázka ' + z.cislo + ', ' +
-          (z.cenaTyp === 'hodinová' ? 'hodinová sazba' : 'pevná cena'));
-        kresliRozpis(el, z.cenaTyp === 'hodinová'
-          ? rozpisZHodin(z) : rozpisZFaze(z, k.castka));
+        // Typ ceny zanikl, tak se nepíše. Zůstává fáze, tedy to, za co
+        // se platí, stejným tvarem jako u vystavené faktury.
+        pis(el, 'pod', 'Zakázka ' + z.cislo + ', ' + D.FAZE[z.faze]);
+        kresliRozpis(el, rozpisZFaze(z, k.castka));
         pis(el, 'splatnost', 'Splatnost ' + D.datum(dnesPlus(14)) + ', za 14 dní');
         kresliQR(el, k.castka, 'Zakazka ' + z.cislo);
         pis(el, 'akce', 'Vystavit');
@@ -1012,16 +985,12 @@ window.Etalon = window.Etalon || {};
         pis(el, 'splatnost', 'Splatnost ' + D.datum(p.splatnost) + ', ' + D.zbyva(p.splatnost));
         kresliQR(el, p.castka, 'Faktura ' + p.cislo);
         pis(el, 'akce', 'Zaplaceno');
-      } else {
-        // Rozdělaná práce. Hodnota už je, faktura ještě ne.
-        hlavniCastka(el, D.cislo(k.rozpracovano));
-        pis(el, 'pod', 'Zakázka ' + z.cislo + ', ' + D.FAZE[z.faze]);
-        kresliRozpis(el, z.cenaTyp === 'hodinová'
-          ? rozpisZHodin(z) : rozpisZFaze(z, k.rozpracovano));
-        pis(el, 'splatnost', 'K vystavení až po předání');
-        kresliQR(el, 0, '');
-        pis(el, 'akce', 'Vystavit');
       }
+      // Třetí stav, rozdělaná práce, tady stával a je smazaný, ne
+      // schovaný. Po zrušení rozpracovano() by byl nedosažitelný:
+      // nenulové rozpracováno by znamenalo nenulové kFakturaci a to
+      // chytne první větev. Obrazovka je dvoustavová, podklad
+      // a vystaveno, plus prázdno.
     }
   };
 
@@ -1032,8 +1001,7 @@ window.Etalon = window.Etalon || {};
     if (!moznosti.length) { rekni('Není co fakturovat'); return; }
     a.vyber('Ke které zakázce', moznosti.map(function (k) {
       var stav = k.castka > 0 ? D.cislo(k.castka) + ' Kč'
-        : (k.otevrena ? 'vystaveno ' + D.cislo(k.otevrena.castka)
-                      : 'rozpracováno ' + D.cislo(k.rozpracovano));
+        : 'vystaveno ' + D.cislo(k.otevrena.castka);
       return {
         nadpis: k.z.cislo + ' ' + (D.jmenoKlienta(k.z.klient) || k.z.nazev),
         pod: stav,

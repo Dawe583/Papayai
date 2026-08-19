@@ -2068,7 +2068,7 @@ window.Etalon = window.Etalon || {};
   // jedno společné číslo by lhalo dvakrát naráz: řádky by useklo (těch
   // je poctivě víc než čehokoli jiného) a pokažený počet by pustilo
   // tam, kam nepatří. Pokažený běh venku nesmí psát miliony, číslo
-  // z venku se kreslí vedle mých hodin.
+  // z venku se kreslí na mém displeji.
   var TYM_POCET = 99999;    // commity, PR, revize, issues, soubory a stáří ve dnech
   var TYM_RADKY = 9999999;  // přidané a ubrané řádky
   var TYM_LIDI_MAX = 999;   // lidí v týdnu a v repozitáři
@@ -2086,8 +2086,8 @@ window.Etalon = window.Etalon || {};
   var tymBezi = false;
 
   /** Počet z cizího souboru. Záporné, nečíslo i nesmyslně velké padá na
-      nulu nebo na strop svého pole: číslo z venku se kreslí vedle mých
-      hodin a musí se dát srovnat, ne přetéct přes displej. Useknuté
+      nulu nebo na strop svého pole: číslo z venku se kreslí na mém
+      displeji a musí se dát srovnat, ne přetéct přes něj. Useknuté
       číslo se rovná přesně stropu a součty pak sedět nemusí, viz
       pravidlo 4 v tym/README.md: čtečka jen usekává, nedopočítává. */
   function tymCislo(x, strop) {

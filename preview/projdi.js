@@ -6,7 +6,7 @@
 
      se zkušebními daty   appka s daty, která si tenhle skript vyrobí
                  sám, v paměti, při každém spuštění. Zkouší úkony, tedy
-                 co appka doopravdy dělá: zápis hodin, fakturaci,
+                 co appka doopravdy dělá: zápis do Inboxu, fakturaci,
                  hledání, posun fáze. Bez dat by nebylo nad čím počítat.
      s daty z GitHubu   appka nad zkušebním /tym.json přes malý http
                  server: čtečka v app.js na file:// soubor schválně
@@ -60,8 +60,8 @@ const jen = process.argv[3] || null;
 const ADRESA = 'file://' + path.join(root, 'index.html');
 
 const POHLEDY = [
-  'uvod', 'panel', 'tyden', 'nabidka', 'zakazky', 'zakazka', 'nova', 'vyhled',
-  'scenarios', 'vykaz', 'kasa', 'kasa-rok', 'faktura', 'zapis', 'hromadka',
+  'uvod', 'panel', 'nabidka', 'zakazky', 'zakazka', 'nova', 'vyhled',
+  'scenarios', 'kasa', 'kasa-rok', 'faktura', 'zapis', 'hromadka',
   'hledani', 'klienti', 'klient', 'nabidky', 'sliby', 'terminy', 'revize',
   'radar', 'outreach', 'board', 'report', 'ukony', 'github', 'pripojeni',
   'prihlaseni', 'data', 'nastaveni', 'rejstrik'
@@ -159,10 +159,10 @@ async function okno(b, chyby) {
 // z nasazených dat dorovná sama při prvním uložení.
 //
 // Co ta data musí umět, není nahodilé, plyne to ze zkoušených úkonů:
-// živá zakázka na zápis hodin, zakázka v péči bez paušálu, hodinová
-// práce k vyfakturování, díry v zápisu času kvůli nálezu Revize,
-// a klient, jehož jméno se dá najít hledáním. Kdo sem sahá, ať se dívá
-// na úkony dole: rozejít se to umí tiše.
+// živá zakázka na posun fáze, zakázka v péči bez paušálu, předaná
+// zakázka s cenou k vyfakturování, nabídka ležící bez odpovědi kvůli nálezu
+// Auditu, a klient, jehož jméno se dá najít hledáním. Kdo sem sahá,
+// ať se dívá na úkony dole: rozejít se to umí tiše.
 // ============================================================
 
 /** Zkušební databáze, vyrobená ve stránce. Musí mít tvar osiva z data.js,
@@ -213,10 +213,10 @@ function vyrobData(vstup) {
     // měla co kreslit a aby přitom mlčela pravidla Revize, která na
     // zkušebních datech svítit nemají.
     var zakazky = [
-      // Ve stavbě. Hodiny na ní jsou dávno vyfakturované, takže
-      // nespouští R5, a hodinovka drží nad sazbou, takže ani R1.
+      // Ve stavbě. Zálohu má vystavenou, takže mlčí R11, a do fáze
+      // předání ještě nedošla, takže z ní není co fakturovat.
       { id: 'z001', cislo: '001', klient: 'k1', nazev: 'Zakázka 001', typ: 'Web',
-        faze: 4, cenaTyp: 'pevná', cena: 60000, zaloha: 30000, termin: dne(14),
+        faze: 4, cena: 60000, zaloha: 30000, termin: dne(14),
         odhad: 40, dalsiKrok: 'Zkušební zakázka ve stavbě.', odkazy: [],
         checklist: 'web', kdo: 'david',
         historie: [{ faze: 0, kdy: dne(-90) }, { faze: 1, kdy: dne(-84) },
@@ -225,17 +225,26 @@ function vyrobData(vstup) {
       // V nabídce, cizí. Bez jediné cizí zakázky by se nad seznamy
       // nekreslil filtr Já a Všichni a Board by měl jeden sloupec.
       // Cena sedí na ceníkovou "od" níž, jinak by sedlo R13.
+      //
+      // Do fáze nabídka se dostala před čtyřmi týdny, ne před deseti
+      // dny. Je to kvůli nálezu R6: nabídka n1 na ni musí ležet přes
+      // tři týdny bez odpovědi a odeslat ji dřív, než zakázka do té
+      // fáze došla, by bylo pořadí naruby.
       { id: 'z002', cislo: '002', klient: 'k2', nazev: 'Zakázka 002', typ: 'Agent',
-        faze: 2, cenaTyp: 'pevná', cena: 48000, zaloha: 0, termin: dne(45),
+        faze: 2, cena: 48000, zaloha: 0, termin: dne(45),
         odhad: 30, dalsiKrok: 'Zkušební zakázka v nabídce.', odkazy: [],
         checklist: 'agent', kdo: 'max',
-        historie: [{ faze: 0, kdy: dne(-30) }, { faze: 1, kdy: dne(-20) },
-                   { faze: 2, kdy: dne(-10) }] },
-      // Předaná hodinovka. Jediná zakázka, ze které se dá fakturovat,
-      // a jediné místo, kde leží nevyfakturované hodiny. Všechny jsou
-      // mladší dvou týdnů, jinak by na ni sedlo R5.
+        historie: [{ faze: 0, kdy: dne(-45) }, { faze: 1, kdy: dne(-35) },
+                   { faze: 2, kdy: dne(-28) }] },
+      // Předaná zakázka. Jediná, ze které se dá fakturovat, protože
+      // jako jediná stojí ve fázi předání a nic na ní není vystavené.
+      //
+      // Cena je natvrdo. Bývala to hodinovka s cenou nula a částka
+      // vznikala z minut, takže by zkouška fakturace měla jinou částku
+      // podle toho, který je dnes den v týdnu. Do fáze předání došla
+      // před třemi dny, takže na ni nesedne R5 (práh je čtrnáct dní).
       { id: 'z003', cislo: '003', klient: 'k3', nazev: 'Zakázka 003', typ: 'Web',
-        faze: 5, cenaTyp: 'hodinová', cena: 0, zaloha: 0, termin: dne(-3),
+        faze: 5, cena: 12000, zaloha: 0, termin: dne(-3),
         odhad: 10, dalsiKrok: 'Vystavit podklad, práce je předaná.', odkazy: [],
         checklist: 'web', kdo: 'david',
         historie: [{ faze: 0, kdy: dne(-24) }, { faze: 4, kdy: dne(-12) },
@@ -243,15 +252,16 @@ function vyrobData(vstup) {
       // V péči a bez paušálu, což je přesně to, co zkouší úkon
       // s pausalniPrijem(). Vyfakturovaná do koruny, aby mlčelo R5.
       { id: 'z004', cislo: '004', klient: 'k1', nazev: 'Zakázka 004', typ: 'Web',
-        faze: 7, cenaTyp: 'pevná', cena: 30000, zaloha: 15000, termin: dne(-200),
+        faze: 7, cena: 30000, zaloha: 15000, termin: dne(-200),
         odhad: 20, dalsiKrok: 'Čtvrtletní kontrola.', odkazy: [], pausal: 0,
         checklist: 'web', kdo: 'david',
         historie: [{ faze: 0, kdy: dne(-260) }, { faze: 4, kdy: dne(-230) },
                    { faze: 6, kdy: dne(-210) }, { faze: 7, kdy: dne(-200) }] },
       // Čerstvá poptávka, aby měl Radar a Board co ukázat na začátku
-      // trychtýře.
+      // trychtýře. Zůstává bez ceny: je to případ C z migrace 9, tedy
+      // zakázka, kterou appka nemá z čeho ocenit a cenu doplní člověk.
       { id: 'z005', cislo: '005', klient: 'k2', nazev: 'Zakázka 005', typ: 'Audit',
-        faze: 0, cenaTyp: 'hodinová', cena: 0, zaloha: 0, termin: '', odhad: 0,
+        faze: 0, cena: 0, zaloha: 0, termin: '', odhad: 0,
         dalsiKrok: 'Kvalifikovat, nebo odmítnout.', odkazy: [],
         checklist: 'audit', kdo: 'david',
         historie: [{ faze: 0, kdy: dne(-6) }] }
@@ -268,7 +278,7 @@ function vyrobData(vstup) {
     hotove.forEach(function (h) {
       zakazky.push({
         id: h.id, cislo: h.cislo, klient: h.klient, nazev: 'Zakázka ' + h.cislo,
-        typ: h.typ, faze: 6, cenaTyp: 'pevná', cena: h.cena,
+        typ: h.typ, faze: 6, cena: h.cena,
         zaloha: Math.round(h.cena / 2), termin: dne(h.kdy), odhad: 20,
         dalsiKrok: '', odkazy: [], checklist: 'web', kdo: 'david',
         historie: [{ faze: 0, kdy: dne(h.kdy - 40) }, { faze: 4, kdy: dne(h.kdy - 20) },
@@ -276,46 +286,9 @@ function vyrobData(vstup) {
       });
     });
 
-    // Záznamy času. Zapisuje se jen na každý třetí pracovní den, a je to
-    // schválně: díry v zápisu jsou to, co zkušebním datům vyrobí nález
-    // R9, tedy jediný nález, přes který jde projít celý Audit. Zápis
-    // každý den by Revizi umlčel a s ní i úkon, který ji zkouší.
-    var zaznamy = [];
-    var poradi = 0;
-    function cas(d, zakazka, minut, kategorie, popis, fakturovano) {
-      zaznamy.push({
-        id: 'c' + (++poradi), zakazka: zakazka, den: den(d),
-        zacatek: 9 * 60 + (poradi * 37) % 240, minuty: minut,
-        kategorie: kategorie, popis: popis,
-        fakturovatelne: kategorie !== 'režie', fakturovano: fakturovano === true,
-        kdo: 'david'
-      });
-    }
-
-    var pracovniDny = [];
-    for (var i = 27; i >= 0; i--) {
-      var d = posun(d0, -i);
-      if (pracovni(d)) pracovniDny.push(d);
-    }
-    pracovniDny.forEach(function (d, idx) {
-      if (idx % 3 !== 0) return;
-      var stari = Math.round((d0 - d) / DEN);
-      // Poslední dva týdny jdou na hodinovku a zůstávají nevyfakturované,
-      // starší práce na pevnou cenu a je dávno na faktuře.
-      if (stari <= 10) cas(d, 'z003', 240, 'zakázka', 'Zkušební práce', false);
-      else cas(d, 'z001', 300, 'zakázka', 'Zkušební práce', true);
-    });
-    // Režie bez zakázky. Musí sedět na den, na kterém se už pracovalo:
-    // den se samotnou režií je zapsaný den s nulou a rozředil by medián,
-    // ze kterého R9 počítá.
-    if (pracovniDny.length) cas(pracovniDny[0], null, 60, 'režie', 'Papíry', false);
-
-    // Práce před tímhle oknem, aby zakázky neměly nula hodin a aby měl
-    // roční přehled co sečíst.
-    cas(posun(d0, -35), 'z001', 900, 'zakázka', 'Práce z minulého měsíce', true);
-    hotove.forEach(function (h) {
-      cas(posun(d0, h.kdy - 5), h.id, Math.round(h.cena / SAZBA * 60), 'zakázka', 'Zkušební práce', true);
-    });
+    // Záznamy času tady stávaly a odešly se škrtem hodin. Appka
+    // hodiny nesbírá, takže není co podstrčit: co se za období stalo,
+    // říká posun fáze, splněný slib a vystavená faktura.
 
     // Platby. Všechny zaplacené před splatností, aby mlčelo R4, a hotové
     // zakázky vyfakturované do koruny, aby mlčelo R5.
@@ -338,9 +311,13 @@ function vyrobData(vstup) {
       });
     });
 
+    // Nabídka n1 leží odeslaná dvacet pět dní bez odpovědi, a je to
+    // schválně: je to jediný nález, který se na zkušebních datech
+    // rozsvítí, tedy R6, a bez něj by úkon kolem Auditu neměl co projít.
+    // Práh R6 je jedenadvacet dní, tedy přísnější než obecných čtrnáct.
     var nabidky = [
       { id: 'n1', klient: 'k2', zakazka: 'z002', cena: 48000, stav: 'odeslaná',
-        odeslano: dne(-10), odpoved: null, duvod: '', kdo: 'max',
+        odeslano: dne(-25), odpoved: null, duvod: '', kdo: 'max',
         polozky: [{ nazev: 'Zkušební položka', mnozstvi: 1, cena: 48000 }] },
       { id: 'n2', klient: 'k3', zakazka: null, cena: 20000, stav: 'rozepsaná',
         odeslano: '', odpoved: null, duvod: '', kdo: 'david',
@@ -488,7 +465,6 @@ function vyrobData(vstup) {
         zvuk: false,
         plochy: false,
         zamek: true,
-        tydenniStrop: 40,
         probuzeno: '',
         uvidel: false,
         svetlo: true,
@@ -498,7 +474,6 @@ function vyrobData(vstup) {
       },
       klienti: klienti,
       zakazky: zakazky,
-      zaznamy: zaznamy,
       platby: platby,
       nabidky: nabidky,
       zapisy: zapisy,
@@ -727,7 +702,7 @@ async function githubNadDaty(b, chyby, ukony) {
 
   try {
     // Stejná zkušební databáze jako hlavní průchod: Report potřebuje
-    // hodiny, aby měl proti commitům co postavit.
+    // posuny fází a faktury, aby měl proti commitům co postavit.
     await nasadZkusebni(p, chyby);
     await p.goto('http://127.0.0.1:' + server.address().port + '/index.html');
 
@@ -1028,7 +1003,7 @@ async function githubNadDaty(b, chyby, ukony) {
       const text = q('text').textContent;
       if (!text.includes('PR #101') || !text.includes('PR #202')) return false;
       if (text.includes('PR #303')) return false;
-      if (!text.includes('HODINY ZA OBDOBÍ PROTI COMMITŮM')) return false;
+      if (!text.includes('COMMITY ZA')) return false;
       return 'okno 5 týdnů s tuší, sloučené obou, oddíl GitHubu stojí';
     });
 
@@ -1258,7 +1233,7 @@ async function prazdnaAppka(b) {
   const nasazeno = await p.evaluate(() => ({
     zakazky: window.Etalon.data.db.zakazky.length,
     klienti: window.Etalon.data.db.klienti.length,
-    zaznamy: window.Etalon.data.db.zaznamy.length,
+    platby: window.Etalon.data.db.platby.length,
     klice: Object.keys(window.Etalon.data.db).sort(),
     kliceNastaveni: Object.keys(window.Etalon.data.db.nastaveni || {}).sort(),
     chyba: window.__osivo || null
@@ -1396,20 +1371,6 @@ async function prazdnaAppka(b) {
     return sebrano;
   }
 
-  // Čas se neměří, dopisuje se. Zkouška je proto zápis hodin, ne stopky.
-  await zkus('ruční zápis hodin přidá záznam', () => {
-    const D = window.Etalon.data;
-    const z = D.zive()[0];
-    const pred = D.db.zaznamy.length;
-    const predMin = D.minutyZakazky(z.id);
-    D.pridejZaznam(z.id, 90, 'zakázka', 'zkouška');
-    const zapsany = D.db.zaznamy[D.db.zaznamy.length - 1];
-    return D.db.zaznamy.length === pred + 1 &&
-      D.minutyZakazky(z.id) === predMin + 90 &&
-      zapsany.den === D.den(D.dnes())
-      ? 'zapsáno 90 min na ' + z.cislo : false;
-  });
-
   // Runway je hlavní číslo stejnojmenné obrazovky. Bez zůstatku se nesmí spočítat,
   // s vyplněným zůstatkem musí být dvanáct měsíců a odpověď.
   await zkus('vyhled() vrátí dvanáct měsíců a runway', () => {
@@ -1488,8 +1449,8 @@ async function prazdnaAppka(b) {
 
   // Text zápisu nese jméno klienta schválně: appka z něj hádá, ke které
   // zakázce zápis patří, a tenhle úkon je jediné místo, kde se to hádání
-  // zkouší. Kdyby v textu žádné jméno nebylo, spadlo by se na náhradní
-  // cestu přes poslední zapsanou hodinu a nikdo by si toho nevšiml.
+  // zkouší. Náhradní cesta přes poslední zapsanou hodinu odešla se
+  // škrtem hodin, takže zápis bez jména zůstane bez návrhu.
   await zkus('zápis se zařadí z Inboxu', () => {
     const D = window.Etalon.data;
     const id = D.novyZapis('Klient A chce doplnit rozsah', 'psaní');
@@ -2159,11 +2120,16 @@ async function prazdnaAppka(b) {
   // proto celá cesta, ne jen výpočet. Rozejít se to umí přesně na těch
   // švech, protože každý konec drží jiný soubor.
   //
-  // Zkušební data jsou schválně poskládaná tak, aby ze čtrnácti pravidel
-  // sedlo jediné, R9 na díry v zápisu času. Odložením se tak seznam
-  // vyprázdní, a právě prázdný seznam je to místo, kvůli kterému úkon
-  // vznikl: schovaný obsazený stav nechává uzly ležet v DOM a napočítat
-  // je znovu je snadné. Kdyby nálezů bylo víc, tahle cesta se neprojde.
+  // Zkušební data jsou schválně poskládaná tak, aby z osmi pravidel,
+  // která zbyla po škrtu hodin, sedlo jediné: R6 na nabídku ležící bez
+  // odpovědi. Odložením se tak seznam vyprázdní, a právě prázdný seznam
+  // je to místo, kvůli kterému úkon vznikl: schovaný obsazený stav
+  // nechává uzly ležet v DOM a napočítat je znovu je snadné. Kdyby
+  // nálezů bylo víc, tahle cesta se neprojde.
+  //
+  // R6 je posun, ne ztráta, takže hlavní číslo Auditu je nula a rytý
+  // řádek na Runway nese samotný počet nálezů bez částky. Po škrtu
+  // hodin je to běžný stav: ztrátu počítá jediné zbylé pravidlo, R13.
   await zkus('z Runway na nález a odložení ho schová', async () => {
     const D = window.Etalon.data;
     const A = window.Etalon.app;
@@ -2280,7 +2246,7 @@ async function prazdnaAppka(b) {
 
   console.log('');
   console.log('zkušební data vyrobená za běhu: ' + nasazeno.zakazky + ' zakázek, ' +
-              nasazeno.klienti + ' klientů, ' + nasazeno.zaznamy + ' záznamů času');
+              nasazeno.klienti + ' klientů, ' + nasazeno.platby + ' plateb');
   console.log('v repozitáři z nich neleží ani řádek, vznikla ve vyrobData() a zmizí s oknem');
   if (!jen) {
     console.log('k tomu zkušební /tym.json z vyrobTymJson() přes malý http server, v repozitáři');

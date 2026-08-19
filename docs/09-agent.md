@@ -36,8 +36,10 @@ funguje offline). Tímhle rozdělením se ten rozpor rozpouští, ne obchází.
 ## Proč to není agent
 
 Otázka "kde mi utíkají peníze" je **aritmetika, ne jazyk**. Faktura po
-splatnosti, efektivní hodinovka pod sazbou, ležící nabídka, klient, co platí
-pozdě: to je pár desítek řádků výpočtu nad daty, která appka už má.
+splatnosti, nezaplacená záloha, ležící nabídka, klient, co platí pozdě: to je
+pár desítek řádků výpočtu nad daty, která appka už má. (V původním výčtu tu
+stála i efektivní hodinovka pod sazbou; to pravidlo je R2 a odešlo se škrtem
+hodin, viz oddíl níž.)
 
 Model by tu nepřidal nic než závislost na síti, cenu a nutnost poslat data ven.
 Proto: **žádný model, žádná síť, běží to offline v telefonu.** Zásady zůstávají
@@ -45,28 +47,36 @@ nedotčené v silném čtení, ne jen formálně.
 
 ## Nálezy, které jde spočítat hned
 
-Z pětadvaceti prověřených jich čtrnáct stojí za obrazovku. U každého je
-podmínka nad daty a cena v korunách. Zkoušené proti ukázkovým datům v `data.js`,
-sloupec "na osivu" říká, jestli se nález chytí, nebo správně mlčí.
+Z pětadvaceti prověřených jich čtrnáct stálo za obrazovku. **Po škrtu hodin
+jich zbylo osm**, protože šest stálo výhradně na zapsaných hodinách a s nimi
+odešlo: R1 (zakázka přeplavala cenu), R2 (typ práce vydělává míň než
+hodinovka), R3 (odhad se podstřeluje), R8 (péče bez paušálu), R9 (díry
+v zápisu času) a R10 (hodiny na zakázce zdarma). Nepřečíslovalo se: id nálezu
+nese název pravidla a odložené nálezy leží v datech uživatele, po přečíslování
+by se probudily pod cizím jménem.
 
-| # | Nález | Podmínka | Práh | Na osivu |
+Tabulka níž je **stav kódu**, ne rešerše, a prahy v ní sedí s `PRAH`
+v `preview/data.js`. Sloupec "na osivu" z původní tabulky odešel: osivo demo
+data nevyrábí od commitu `a1eb281`, takže se nebylo s čím poměřovat.
+
+| # | Nález | Podmínka | Práh | Druh |
 | --- | --- | --- | --- | --- |
-| R1 | Zakázka přeplavala cenu | pevná cena, fáze 4 až 5, hodin >= 8, `cena / hodin < sazba` | 960 Kč/h | mlčí |
-| R2 | Typ práce vydělává míň než hodinovka | medián `cena / hodin` podle typu, n >= 3 | pod 0,85 sazby | mlčí, mediány 1 198 až 1 206 Kč |
-| R3 | Odhad se soustavně podstřeluje | medián `hodin / odhad`, n >= 5 | >= 1,15 | mlčí, koef 1,00 |
-| R4 | Klient platí pozdě | medián zpoždění plateb na klienta, n >= 3 | >= 7 dní | mlčí, medián minus 6 dní |
-| R5 | Hotová práce leží nevyfakturovaná | `kFakturaci(z) > 0` a stáří nejstarší hodiny | 5 000 Kč a 21 dní | **chytá**, Topinka 7 200 Kč, 18 dní |
-| R6 | Nabídka leží a nafukuje výhled | odeslaná, bez odpovědi | 21 dní | mlčí, MedicalStore 7 dní |
-| R7 | Fáze, ve které zakázky umírají | medián pobytu ve fázi, jen ukončené pobyty | n >= 5 | slabý vzorek |
-| R8 | Péče bez paušálu, hodiny zdarma | fáze 7 bez paušálu, hodiny na doplacené zakázce | 120 000 Kč/rok odhad | mlčí |
-| R9 | Díry v zápisu času | pracovní dny za 28 dní bez zápisu | >= 3 dny | **chytá**, 15 z 20 dnů |
-| R10 | Hodiny označené jako neplacené | `fakturovatelne === false` za rok | >= 4 h | mlčí |
-| R11 | Přeskočená záloha | pevná cena >= 30 000, fáze 4 až 5, záloha 0 | expozice v Kč | mlčí |
-| R12 | Klient se odmlčel | poslední stopa u doplaceného klienta | 120 dní | mlčí, max 5 dní |
-| R13 | Sleva proti vlastnímu ceníku | cena pod ceníkovou cenou "od" | za 365 dní | chybí pole, viz níž |
-| R14 | Trajektorie limitu DPH | obrat děleno podílem roku | 80 % z 2 000 000 Kč | mlčí, 60 % |
+| R4 | Klient platí pozdě | medián zpoždění zaplacených faktur klienta za rok, a něco u něj právě visí | n >= 3, medián >= 7 dní | posun |
+| R5 | Hotová práce leží nevyfakturovaná | `kFakturaci(z)` nad prahem a stáří ode dne předání | 5 000 Kč a 14 dní | posun |
+| R6 | Nabídka leží a nafukuje výhled | odeslaná, bez odpovědi | 21 dní a 10 000 Kč | posun |
+| R7 | Fáze, ve které se stojí | medián pobytu ve fázi, jen ukončené pobyty, proti mediánu ostatních fází | n >= 5, >= 21 dní a dvojnásobek | riziko |
+| R11 | Přeskočená záloha | cena od 30 000 Kč, fáze 4 až 5, záloha i vystaveno na nule | 14 dní ve fázi, v sázce celá cena | riziko |
+| R12 | Klient se odmlčel | poslední stopa u klienta, který už doplatil a nemá živou zakázku | 120 dní | příležitost |
+| R13 | Sleva proti vlastnímu ceníku | cena pod ceníkovou "od", zakázka mladší roku | ceník vyplněný, jinak mlčí | ztráta |
+| R14 | Trajektorie limitu DPH | obrat děleno uplynulou částí roku | 80 % limitu, nepočítá se do 15 % roku | riziko |
 
-Že jich většina na ukázkových datech mlčí, **není chyba, je to důkaz, že prahy
+Dvě věci, které se v tabulce změnily proti rešerši, a nejsou to překlepy.
+**U R5 je práh 14 dní, ne 21**, a stáří se měří ode dne předání, ne od
+nejstarší nevyfakturované hodiny: ta odešla se škrtem hodin. **U R11 je
+v sázce celá sjednaná cena**, ne expozice dopočítaná z odpracovaného; číslo
+tím povyrostlo a je hrubší.
+
+Že jich většina na skutečných datech mlčí, **není chyba, je to důkaz, že prahy
 fungují.** Nález, který svítí vždycky, není nález.
 
 ## Čtyři druhy peněz, které se nesmí sčítat
@@ -75,13 +85,17 @@ Tohle je nejdůležitější pravidlo celého modulu:
 
 | Druh | Co to je | Do hlavního čísla |
 | --- | --- | --- |
-| **Ztráta** | peníze, které nedorazí (R10, R13) | **ano** |
-| **Posun** | peníze, které dorazí později (R5, R6) | ne |
-| **Riziko** | expozice, může a nemusí (R11) | ne |
-| **Příležitost** | co není sjednané (R8) | ne |
+| **Ztráta** | peníze, které nedorazí (R13) | **ano** |
+| **Posun** | peníze, které dorazí později (R4, R5, R6) | ne |
+| **Riziko** | expozice, může a nemusí (R7, R11, R14) | ne |
+| **Příležitost** | co není sjednané (R12) | ne |
 
 Hlavní číslo sčítá **jen ztrátu**. Kdyby sčítalo všechno, lže si člověk sám
 směrem nahoru, a to je přesně ta chyba, kterou má modul odhalovat.
+
+Po škrtu hodin **počítá ztrátu jediné pravidlo, R13**, takže je hlavní číslo
+častěji nula než dřív a rytý řádek na Runway se často obejde bez částky.
+Obojí je nový normální stav, ne porucha, a obrazovka na to má vlastní větu.
 
 ## Kam to patří v appce
 
@@ -90,19 +104,23 @@ mám z čeho žít" a dívá se dopředu. Revize odpovídá na "proč je to čí
 malé" a dívá se dvanáct měsíců zpátky. Dvě velká čísla na jedné obrazovce
 porušují typografické pravidlo z `03-design.md`.
 
-- Na Výhledu jeden rytý řádek pod pipeline: `Revize, 3 nálezy, 41 200 Kč ročně`.
+- Na Výhledu jeden rytý řádek pod pipeline: `Revize, 3 nálezy, 41 200 Kč ročně`,
+  a bez částky, když ztráta vyjde nula.
   Je to typografie, ne karta, takže rozpočet vystouplé plochy zůstává netknutý.
 - Seznam nálezů bez jediného vystouplého předmětu, řádky dělí vlasové linky.
 - Jeden vystouplý předmět si nech na detail nálezu, kde je tlačítko akce.
 - Hlavní číslo je **odometr, ne klapky.** Klapky patří Kase a ta je v appce jedna.
-- **Nejvýš pět nálezů na obrazovce.** Šestý znamená, že jsou špatně prahy.
+- **Nejvýš tři nálezy na obrazovce.** Čtvrtý znamená, že jsou špatně prahy.
+  Pět jich bylo, dokud bylo pravidel čtrnáct: pět je zhruba třetina ze
+  čtrnácti a tři jsou táž třetina z osmi.
 
 ## Kdy agent mlčí
 
-- Vzorcový nález (R2, R3, R4, R7, R9) potřebuje aspoň dva nezávislé případy
-  a minimální vzorek.
-- Kusový nález (R1, R5, R6, R11) potřebuje stáří aspoň 14 dní a částku
-  aspoň 10 000 Kč.
+- Vzorcový nález (R4, R7) potřebuje aspoň dva nezávislé případy a minimální
+  vzorek.
+- Kusový nález (R5, R6, R11) potřebuje stáří aspoň 14 dní a částku aspoň
+  10 000 Kč. R5 má vlastní, nižší práh 5 000 Kč, protože vystavit podklad je
+  práce na dvě minuty.
 - Nic pod 3 000 Kč ročně se nezobrazí vůbec.
 - Odložený nález mlčí 90 dní a vrátí se dřív jen tehdy, když částka vyroste
   o 30 procent.

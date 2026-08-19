@@ -11,23 +11,31 @@ Tenhle dokument je zadání a zůstává, jak byl napsaný. Tohle je jediná
 dopsaná část a říká, co z něj je hotové.
 
 **Etapy 1 až 4 stojí a jsou průchozí ve web appce.** Datová vrstva je
-v IndexedDB s rámcem migrací a s pádem na localStorage, deset entit
-skutečně napsaných. Stopky měří a přežijí zavření appky, zakázka se založí,
-upraví a posune fází, Kasa se počítá z plateb a hodin, podklad k faktuře
-vypadne z hodin i z fáze a nese QR platbu spočítanou na zařízení, zápis
-se sebere gestem a zařadí potvrzením, hledání hledá při psaní, klienti,
-nabídky a sliby hlídají, co leží bez odpovědi. Nastavení se ukládá
-a projevuje.
+v IndexedDB s rámcem migrací a s pádem na localStorage, devět entit
+skutečně napsaných. Zakázka se založí, upraví a posune fází, Kasa se počítá
+z plateb a ze sjednaných cen, podklad k faktuře vypadne z ceny za fázovou
+branou předání a nese QR platbu spočítanou na zařízení, zápis se sebere
+gestem a zařadí potvrzením, hledání hledá při psaní, klienti, nabídky
+a sliby hlídají, co leží bez odpovědi. Nastavení se ukládá a projevuje.
+
+**Etapa 1, tedy čas, je 19. srpna zrušená celá.** David rozhodl, že hodiny
+nebude nikdo zapisovat ani účtovat. Stopky nikdy nevznikly, ruční zápis
+hodin i výkaz stály a jsou smazané, entita `Zaznam` zanikla i z uložených
+dat (migrace 10) a z deseti entit tím zbylo devět. Fakturace zůstala a je
+odříznutá od hodin. Co se tím ztratilo, drží `08-cim-nahradit-cas.md`, co
+se smazalo a co se změřilo, `16-backlog.md`, bod 3. Věty níž o stopkách,
+o výkazu a o hodinové sazbě zakázky jsou původní zadání, ne popis stavu.
 
 Z oddílu "Co dodělat na designu" je hotové: stavy (prázdno, přeplnění,
 načítání, chyba, offline, rozdělaný stav), pohyb (spuštěný, ne jen
 nakreslený), odlesk podle náklonu, ikony na jednotné mřížce, zvuk skládaný
 z oscilátoru a šumu a vektor značky.
 
-Ze seznamu chybějících obrazovek jsou dodělané všechny: editace zakázky,
-výběr zakázky při startu stopek, potvrzení zařazení zápisu, klient
-i seznam, nabídky se sledováním stavu, záloha a export, první spuštění
-s nastavením sazby a sklopná krytka před nevratnou akcí.
+Ze seznamu chybějících obrazovek jsou dodělané všechny až na jednu, která
+se škrtem hodin pozbyla smyslu: editace zakázky, potvrzení zařazení zápisu,
+klient i seznam, nabídky se sledováním stavu, záloha a export, první
+spuštění s nastavením sazby a sklopná krytka před nevratnou akcí. Výběr
+zakázky při startu stopek nevznikl, protože stopky nevznikly.
 
 **Zbývá etapa 5, tedy nativní iOS, a etapa 6, tedy škrtnuté moduly.**
 Zbývá taky to, co tenhle dokument říká o zkoušce: třicet dní používání.

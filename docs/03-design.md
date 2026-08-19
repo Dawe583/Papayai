@@ -120,7 +120,7 @@ K00 #000000   K10 #0A0A0A   K20 #141414   K30 #1E1E1E   K40 #2E2E2E
 K50 #6B6B6B   K60 #A8A8A8   K70 #D6D6D6   K80 #EDEDED   K90 #F7F7F7   K100 #FFFFFF
 ```
 
-Sytost je vždy 0. Když bude potřeba zvýraznit stav (chyba, běžící stopky),
+Sytost je vždy 0. Když bude potřeba zvýraznit stav (chyba, běžící nahrávání),
 řeší se to **kontrastem a pohybem**, ne barvou. Červená kontrolka je tady
 černá kontrolka, která svítí, tedy tmavne a pulzuje.
 
@@ -251,8 +251,10 @@ pravidla:
   se slije do šedé.
 - Logo je vždy plná černá nebo plná bílá podle skinu, nikdy šedá, nikdy
   s vlastním stínem. Rytina se dělá lůžkem kolem loga, ne stínem pod ním.
-- Otáčení prstence při běžících stopkách je pomalé, jedna otáčka za zhruba
-  půl minuty. Rychlejší už je atrakce.
+- Otáčení prstence při nahrávání zápisu je pomalé, jedna otáčka za zhruba
+  půl minuty. Rychlejší už je atrakce. Dřív tu stály běžící stopky; ty
+  v appce nejsou od škrtu hodin a prstenec zůstal jedinému ději, který
+  doopravdy běží na pozadí.
 
 ---
 

@@ -1742,9 +1742,10 @@ textarea.psaci { resize: none; line-height: 1.55; }
    člověk s telefonem o systémový kalendář přišel celý, a to je jediná
    cesta, jak datum zadat bez psaní.
 
-   Sdílený vzor, zatím nasazený jen v Settings. Detail zakázky, Nová
-   zakázka a Timesheet přijdou na řadu až po ověření validace
-   a přístupnosti (backlog 7), proto nativní datum o kus výš zůstává. */
+   Sdílený vzor, zatím nasazený jen v Settings. Detail zakázky a Nová
+   zakázka přijdou na řadu až po ověření validace a přístupnosti
+   (backlog 7), proto nativní datum o kus výš zůstává. Timesheet tady
+   stával třetí a zanikl se škrtem evidence hodin. */
 /* Drážku kreslí obal, ne pole: pole je průhledné a vyšší, než drážka
    vypadá, protože nese neviditelné rozšíření cíle ťuknutí na 44 bodů
    (03-design.md, Přístupnost bod 9). Drážka měří 26 bodů a input
