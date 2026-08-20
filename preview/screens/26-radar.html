@@ -67,13 +67,16 @@
   /* Prázdno proti obsazenému stavu. Ruční značku hidden systém nemá. */
   .s-radar [hidden] { display: none !important; }
 
-  /* Obálka přístroje je přesně tak velká jako kresba v ní, tedy 132.
-     Do dneška tu stálo 160 a rozdíl 28 bodů byl prázdný rám kolem
-     ciferníku, o kterém nikdo nevěděl; teď je z něj místo pro karty
-     nálezů pod přístrojem. Souřadnice v modulu jsou v jednotkách
-     viewBox, takže na velikosti obálky nevisí. */
+  /* Přístroj měří 104 bodů. Do 20. srpna tu stálo 160 na obálce a 132
+     na kresbě, tedy 28 bodů prázdného rámu, o kterém nikdo nevěděl.
+     Obálka i kresba jsou teď totéž číslo a je menší, protože pod
+     přístrojem musí zůstat celý seznam nálezů, a ten od 20. srpna nese
+     karty s hvězdami, ne dvouřádkové řádky. Souřadnice v modulu jsou
+     v jednotkách viewBox, takže na velikosti kresby nevisí: mění se
+     jen to, kolik bodů zabere celek. */
   .s-radar .radar { display: grid; place-items: center; }
-  .s-radar .instrument { width: 132px; height: 132px; }
+  .s-radar .instrument { width: 104px; height: 104px; }
+  .s-radar .instrument svg { width: 100%; height: 100%; }
 
   /* Kroužky jsou stupnice lhůty, tedy nepopsaná dráha ukazatele.
      Proto --track, který je na to v systému a drží 3:1 jako netextový
@@ -124,7 +127,18 @@
   .s-radar .nalez { cursor: pointer; }
   .s-radar .nalez + .nalez { margin-top: var(--s1); }
   .s-radar .nalez .nadpis { overflow-wrap: anywhere; }
-  .s-radar .nalez .podnadpis { overflow-wrap: anywhere; }
+  .s-radar .nalez .podnadpis { overflow-wrap: anywhere; min-width: 0; }
+  /* Zdroj s lhůtou a hvězdy naléhavosti sdílejí jednu řádku. Pod sebou
+     by karta narostla o osmnáct bodů na každý nález a dva nálezy by
+     vytlačily přístroj z desky; vedle sebe se do 270 bodů obsahové
+     šířky vejdou obojí, protože hvězdy v kresbě .mala měří 98. */
+  .s-radar .nalez .radek2 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s1);
+    align-self: stretch;
+  }
   /* Částka a štítek stavu stojí pod sebou u pravé hrany karty: štítek je
      poznámka k tomu číslu, ne druhý údaj vedle něj. */
   .s-radar .nalez .side {
@@ -220,7 +234,7 @@
 
       <!-- Hlava polohy Zvenku: přístroj a řádek o posledním běhu. -->
       <div data-p="hlavaZvenku">
-        <div class="radar mt2">
+        <div class="radar mt1">
           <div class="instrument">
             <svg width="132" height="132" viewBox="0 0 132 132" role="img"
                  data-p="pristroj" aria-label="Radar, dva nálezy zvenku">
@@ -293,12 +307,14 @@
           <div class="q-karta-hlava">
             <span class="telo">
               <span class="nadpis">Automatizace agendy, zadavatel A</span>
-              <span class="podnadpis">Hlídač státu, do 28. srpna</span>
-              <span class="q-hvezdy mala cteni" role="img"
-                    aria-label="Naléhavost 4 z 5">
-                <i class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
-                   class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
-                   class="q-hvezda">&starf;</i>
+              <span class="radek2">
+                <span class="podnadpis">Hlídač státu, do 28. srpna</span>
+                <span class="q-hvezdy mala cteni" role="img"
+                      aria-label="Naléhavost 4 z 5">
+                  <i class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
+                     class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
+                     class="q-hvezda">&starf;</i>
+                </span>
               </span>
             </span>
             <span class="side">
@@ -312,12 +328,14 @@
           <div class="q-karta-hlava">
             <span class="telo">
               <span class="nadpis">Web a rezervace, zadavatel B</span>
-              <span class="podnadpis">Hlídač státu, do 15. září</span>
-              <span class="q-hvezdy mala cteni" role="img"
-                    aria-label="Naléhavost 2 z 5">
-                <i class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
-                   class="q-hvezda">&starf;</i><i class="q-hvezda">&starf;</i><i
-                   class="q-hvezda">&starf;</i>
+              <span class="radek2">
+                <span class="podnadpis">Hlídač státu, do 15. září</span>
+                <span class="q-hvezdy mala cteni" role="img"
+                      aria-label="Naléhavost 2 z 5">
+                  <i class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
+                     class="q-hvezda">&starf;</i><i class="q-hvezda">&starf;</i><i
+                     class="q-hvezda">&starf;</i>
+                </span>
               </span>
             </span>
             <span class="side">

@@ -1212,9 +1212,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return { barva: '', text: x.ticho ? 'Čeká ' + D.dnu(x.ticho) : 'Odeslaná dnes' };
   }
 
-  /** Řádek nabídky, .q-polozka z knihovny. Uzavřená nabídka je doklad,
-      ne práce, tak se ztlumí; štítek si svou barvu nechává, protože nese
-      stav, a ten platí i u dokladu. */
+  /** Řádek nabídky, .q-polozka z knihovny. Jméno, štítek a částka jsou na
+      jedné řádce, takže je řádek vysoký přesně 44 bodů, tedy cíl dotyku
+      z knihovny a nic navíc. Uzavřená nabídka je doklad, ne práce, tak se
+      ztlumí; štítek si svou barvu nechává, protože nese stav, a ten platí
+      i u dokladu. */
   function polozkaNabidky(x) {
     var n = x.n;
     var st = stitekNabidky(x);
@@ -1222,7 +1224,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '" data-akce="posun" data-id="' + esc(n.id) + '">' +
       '<span class="telo">' +
       '<span class="jmeno">' + esc(D.jmenoKlienta(n.klient) || 'Bez klienta') + '</span>' +
-      '<span class="q-chip mala' + st.barva + '">' + esc(st.text) + '</span></span>' +
+      '</span>' +
+      '<span class="q-chip mala' + st.barva + '">' + esc(st.text) + '</span>' +
       '<span class="akce tab">' + cislo(n.cena) + '</span></button>';
   }
 

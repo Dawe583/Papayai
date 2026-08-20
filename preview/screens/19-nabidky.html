@@ -61,8 +61,13 @@
      takže se text drží na --pad-x na obou zařízeních a mění se jenom
      šířka plochy. */
   .s-nabidky .q-seznam { margin-inline: -16px; }
-  .s-nabidky .q-polozka > .telo { gap: 4px; }
-  .s-nabidky .q-polozka .jmeno { overflow-wrap: anywhere; }
+  /* Jméno, štítek a částka stojí na JEDNÉ řádce, ne pod sebou. Řádek
+     je tím 44 bodů vysoký, tedy přesně cíl dotyku z knihovny, a osm
+     nabídek se vejde tam, kde se dřív vešlo pět. Když je jméno dlouhé,
+     zalomí se uvnitř svého sloupce a řádek povyroste; štítek se smrští
+     na výpustku, protože ho knihovna má, a částka si drží svou šířku. */
+  .s-nabidky .q-polozka .jmeno { min-width: 0; overflow-wrap: anywhere; }
+  .s-nabidky .q-polozka > .q-chip { flex: none; min-width: 0; }
   .s-nabidky .q-polozka > .akce { font-size: var(--t5); line-height: var(--t5-lh); }
   /* Uzavřená nabídka je doklad, ne práce. Ztlumí se celá o jeden stupeň
      tuše, štítek si svou barvu nechává, protože nese stav. */
@@ -134,18 +139,14 @@
       <div class="q-seznam roste2" data-p="seznam">
 
         <button class="q-polozka klik" data-akce="posun" data-id="n1">
-          <span class="telo">
-            <span class="jmeno">Klient B</span>
-            <span class="q-chip mala varovani">Ticho 7 dní</span>
-          </span>
+          <span class="telo"><span class="jmeno">Klient B</span></span>
+          <span class="q-chip mala varovani">Ticho 7 dní</span>
           <span class="akce tab">40 000</span>
         </button>
 
         <button class="q-polozka klik hotova" data-akce="posun" data-id="n4">
-          <span class="telo">
-            <span class="jmeno">Klient E</span>
-            <span class="q-chip mala obrys">Odmítnutá, cena</span>
-          </span>
+          <span class="telo"><span class="jmeno">Klient E</span></span>
+          <span class="q-chip mala obrys">Odmítnutá, cena</span>
           <span class="akce tab">20 000</span>
         </button>
 

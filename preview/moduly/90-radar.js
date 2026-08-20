@@ -474,9 +474,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<div class="q-karta-hlava">' +
       '<span class="telo">' +
       '<span class="nadpis">' + esc(n.nadpis) + '</span>' +
+      '<span class="radek2">' +
       '<span class="podnadpis">' + esc(pod) + '</span>' +
       kodHvezd(n) +
-      '</span>' +
+      '</span></span>' +
       '<span class="side">' +
       '<span class="' + trida + '">' + hlavni + '</span>' +
       // Štítek se kreslí jen tam, kde je co říct. Nález, se kterým jsem

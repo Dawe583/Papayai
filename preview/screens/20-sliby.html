@@ -62,7 +62,6 @@
      staví na střed, protože počítá s jednořádkovou položkou. */
   .s-sliby .q-polozka.slib { align-items: flex-start; }
   .s-sliby .q-polozka.slib > .q-zatrzitko { margin-top: 12px; }
-  .s-sliby .q-polozka > .telo { gap: 4px; }
   .s-sliby .q-polozka.slib > .telo { gap: 2px; }
   .s-sliby .q-polozka.slib > .akce { margin-top: 10px; }
   .s-sliby .q-polozka .co { overflow-wrap: anywhere; }
@@ -122,7 +121,8 @@
 
   /* Řádek nabídky v poloze Nabídky. Kreslí ho tentýž modul jako Proposals,
      takže je to táž .q-polozka; přibývá jen zalamování jména. */
-  .s-sliby .q-polozka .jmeno { overflow-wrap: anywhere; }
+  .s-sliby .q-polozka .jmeno { min-width: 0; overflow-wrap: anywhere; }
+  .s-sliby .q-polozka > .q-chip { flex: none; min-width: 0; }
   .s-sliby .q-polozka > .akce { font-size: var(--t5); line-height: var(--t5-lh); }
   .s-sliby .q-polozka.hotova .jmeno,
   .s-sliby .q-polozka.hotova > .akce { color: var(--ink-3); }
