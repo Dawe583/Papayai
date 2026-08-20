@@ -51,10 +51,11 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
-// Seznam vyvýšených prvků je v repozitáři jednou a sdílejí ho čtyři brány,
-// viz preview/vyvysene.js. Do stránky se posílá argumentem, protože měření
-// běží v prohlížeči a na proměnné z Node nedosáhne.
-const { VYVYSENE } = require('./vyvysene');
+// Žebřík elevace a soustava povrchu jsou v repozitáři jednou a sdílejí
+// je čtyři brány, viz preview/elevace.js (nahradil preview/vyvysene.js
+// při změně doktríny 20. srpna). Do stránky se posílá argumentem,
+// protože měření běží v prohlížeči a na proměnné z Node nedosáhne.
+const { ELEVACE, STROP_MIMO, ZMER_ELEVACE } = require('./elevace');
 
 const root = path.resolve(__dirname, '..');
 const OUT = process.env.ETALON_OUT || '/tmp/etalon-dev';
@@ -1271,63 +1272,50 @@ async function prazdnaAppka(b) {
     await p.evaluate(([v, id]) => window.Etalon.app.jdi(v, id), [v, ARG[v] || null]);
     await p.waitForTimeout(420);
 
-    /* ROZPOČET VYVÝŠENÉ PLOCHY SE OD 19. SRPNA POČÍTÁ TADY A JE TO
-       JEDINÁ BRÁNA NAD SKUTEČNOU GEOMETRIÍ TELEFONU. Dvě věci se
-       změnily a obojí byla oprava, ne úprava.
+    /* KÁZEŇ ELEVACE SE OD 20. SRPNA POČÍTÁ TADY A JE TO JEDINÁ BRÁNA
+       NAD SKUTEČNOU GEOMETRIÍ TELEFONU. Nahradila rozpočet vyvýšené
+       plochy, který tu stál do 19. srpna se stropem 18 procent.
 
-       Za prvé seznam prvků. Do 19. srpna měl tenhle skript vlastní sadu
-       devíti selektorů '.obj, .instrument, .pill, .flap, .groove,
-       .field, .card, .jar, .krytka', kdežto ostatní brány braly sedm
-       ze sdíleného preview/vyvysene.js. Ze zdejších devíti nemají
-       .field, .card ani .jar v sestavené appce jediný výskyt a v CSS
-       jediné pravidlo, tedy počítaly nulu; naopak .well a .medallion
-       tady chyběly. Sdílený seznam je proto přesnější, ne mírnější.
-       Změřeno na 390 na 844 (podíl proti .stage, stará sada vlevo):
+       PROČ ROZPOČET SKONČIL. Doktrína se 20. srpna změnila na Davidovo
+       výslovné přání (docs/03-design.md, oddíl ZMĚNA DOKTRÍNY):
+       skeuomorfismus končí, nastupuje plochý minimalismus podle MUI
+       a HeroUI. Rozpočet plochy měřil, jak velký kus displeje zabírají
+       vyvýšené předměty, a stál na větě "na obrazovce je nejvýš jeden
+       vystouplý předmět". V plochém systému je karta běžná stavební
+       jednotka, ne výjimka, a ta otázka nemá odpověď.
 
-         Zápis            1,6 %  na  2,9 %   přibyly .well a .medallion
-         Detail zakázky   4,6 %  na  2,4 %   odešla .krytka
-         Detail klienta   3,9 %  na  1,7 %   odešla .krytka
-         Data             5,0 %  na  2,8 %   odešla .krytka
+       A nebyla to ztráta měření. Poslední běh před zrušením, tentýž
+       viewport 390 na 844, skin Den: nejvýš Přihlášení 13,2 procenta,
+       Radar 10,0, Hledání 6,4, Hromádka 4,0, GitHub 3,4; jedenáct
+       obrazovek mělo nulu. Stropu 18 se nikdy nikdo nepřiblížil, takže
+       ta brána za celý svůj život nechytila jediný nález.
 
-       .krytka měří 120 na 44 bodů (etalon.css:588), tedy 2,2 % plochy
-       .stage, a v seznamu vědomě není: etalon.css u ní říká, že je to
-       plech přiléhající k desce, ne vystouplý předmět. Kdo ji tam bude
-       chtít vrátit, ať to udělá v preview/vyvysene.js, aby to platilo
-       pro všechny čtyři brány najednou.
+       CO SE POČÍTÁ MÍSTO TOHO. Recepty stínu. Doktrína dovoluje pět
+       úrovní elevace (0, 1, 4, 8, 24, viz preview/elevace.js) a nic
+       mimo ně. Sloupec elevaci říká, kolik RŮZNÝCH receptů stínu na
+       obrazovce stojí, sloupec mimo kolik z nich není na žebříku.
+       Branou je až součet přes celou appku dole, ne jednotlivá
+       obrazovka: tentýž recept stojí na deseti obrazovkách a desetkrát
+       ohlásit jeden nález by jenom zašumělo výpis.
 
-       Za druhé jmenovatel. Byl obdélník .screen, teď je .stage, stejně
-       jako v check.js, dev.js a stul.js. Plán tvrdil, že na telefonu
-       je to tatáž plocha; změřeno to tak není ani v appce. Na 390 na
-       844 měří .screen 390 na 844 a .stage 334 na 719, tedy poměr
-       ploch 1,371, a na obrazovkách bez lišty (Úvod, Zápis, Přihlášení)
-       334 na 808, tedy 1,220. Rozdíl proti .screen tudíž není nula
-       nikde a čísla proti .screen jsou zhruba o třetinu nižší.
-
-       PROČ JEDNO DESETINNÉ MÍSTO. Nejtěsnější obrazovka je Přihlášení
-       se 17,9 % na iPhonu SE. Celé číslo by ze 17,9 udělalo 18 a ze
-       18,4 taky 18, takže by podmínka "> 18" pustila obojí. Na desetině
-       procenta tady doopravdy záleží.
-
-       ZMĚŘENO PO ZÁSAHU, aby bylo proti čemu srovnávat. Na 390 na 844
-       je nejvýš Přihlášení 13,9 %, pak Radar 10,7, Hledání 6,7,
-       Hromádka 5,1 a GitHub 4,0; jedenáct obrazovek má nulu. Na 375 na
-       667 (iPhone SE, změřeno kopií tohohle skriptu s jiným viewportem)
-       je nejvýš Přihlášení 17,9 %, pak Radar 14,8 a Hledání 8,9. Strop
-       18 tedy drží na obou velikostech, na SE s rezervou desetiny
-       procenta. Kdo bude chtít SE přeměřit, stačí sed nad jediným
-       řádkem viewportu níž; trvale se tu druhá šířka neměří, protože
-       by to zdvojnásobilo běh, který je dnes zhruba tříminutový. */
-    const m = await p.evaluate((vyvysene) => {
+       ROHATKA, NE LAŤKA. Naměřeno 20. srpna, než se povrch začal
+       překreslovat: 23 různých receptů a všech 23 mimo žebřík, protože
+       všechny jsou dvouvrstvé neumorfické nebo zapuštěné. Strop stojí
+       na 23 a smí jenom klesat. Appka je k tomuhle dni pořád
+       skeuomorfická; nula je cíl, ne dnešní stav, a kdyby tu stála
+       hned, spadla by brána na prvním běhu a nikdo by ji nespustil. */
+    /* Dvě volání místo jednoho. Měření elevace bydlí v preview/elevace.js
+       a do stránky se dostane jedině jako CELÁ funkce prvním argumentem
+       p.evaluate: funkce se přes argument poslat nedá, Playwright do
+       stránky posílá jenom data. Opisovat ji sem podruhé nepřipadá
+       v úvahu, právě to sjednocení seznamů v srpnu opravovalo. */
+    const e = await p.evaluate(ZMER_ELEVACE,
+      { koren: '.view.on .screen', zebrik: ELEVACE });
+    const m = await p.evaluate(() => {
       const el = document.querySelector('.view.on .screen');
       if (!el) return null;
       const stage = el.querySelector('.stage');
       const dock = el.querySelector('.dock');
-      const raised = [...el.querySelectorAll(vyvysene)]
-        .filter(n => !n.closest('.dock'))
-        .map(n => { const r = n.getBoundingClientRect(); return r.width * r.height; })
-        .reduce((a, c) => a + c, 0);
-      const st = stage ? stage.getBoundingClientRect() : null;
-      const plocha = st ? st.width * st.height : 0;
       let clear = null;
       if (stage) {
         const kids = [...stage.children].filter(n => n.getBoundingClientRect().height > 0);
@@ -1337,11 +1325,15 @@ async function prazdnaAppka(b) {
       return {
         preteceni: stage ? Math.max(0, stage.scrollHeight - stage.clientHeight) : 0,
         nadListou: dock ? clear : null,
-        vystoupleProc: plocha ? Math.round(1000 * raised / plocha) / 10 : 0,
         prazdne: el.innerText.trim().length < 12,
         rozbite: el.closest('.view').classList.contains('rozbite')
       };
-    }, VYVYSENE);
+    });
+    if (m) {
+      m.elevaci = e ? e.receptu : 0;
+      m.mimoZebrik = e ? e.mimoZebrik : 0;
+      m.seznamMimo = e ? e.seznamMimo : [];
+    }
 
     if (m) {
       radky.push({ pohled: v, ...m });
@@ -2459,27 +2451,48 @@ async function prazdnaAppka(b) {
   };
 
   const sirka = Math.max(...radky.map(r => r.pohled.length), 14);
-  console.log('pohled'.padEnd(sirka) + '  pretec  nadListou  vystoupleProc');
+  console.log('pohled'.padEnd(sirka) + '  pretec  nadListou  elevaci  mimoZebrik');
   let spatne = 0;
   radky.forEach(r => {
     const vyjimka = VYJIMKY[r.pohled];
-    const bad = r.rozbite || (!vyjimka && (r.vystoupleProc > 18 || r.prazdne));
+    const bad = r.rozbite || (!vyjimka && r.prazdne);
     if (bad) spatne++;
     console.log(
       r.pohled.padEnd(sirka) +
       String(r.preteceni).padStart(8) +
       String(r.nadListou === null ? '.' : r.nadListou).padStart(11) +
-      r.vystoupleProc.toFixed(1).padStart(15) +
+      String(r.elevaci).padStart(9) +
+      String(r.mimoZebrik).padStart(12) +
       (bad ? '   <<<' + (r.rozbite ? ' rozbitá' : '') + (r.prazdne ? ' prázdná' : '')
            : (vyjimka ? '   výjimka: ' + vyjimka : ''))
     );
   });
-  console.log('\nvystoupleProc je rozpočet z doktríny: podíl vyvýšených ploch proti');
-  console.log('obdélníku .stage na 390 na 844, tedy na velikosti telefonu, který');
-  console.log('existuje. Strop je 18 a počítá se do návratového kódu. Galerie');
-  console.log('(check.js) a fragment (dev.js) tutéž věc měří v rámečku 302 na 648,');
-  console.log('kde vychází zhruba dvojnásobek; jmenuje se tam proto vyvysRamec a');
-  console.log('branou není. Na stole ji vypisuje stul.js, tam je nejvýš 6,4 %.');
+
+  /* KÁZEŇ ELEVACE, brána. Sčítá se přes celou appku, ne po obrazovkách:
+     tentýž recept stojí na deseti obrazovkách a desetkrát ohlásit jeden
+     nález by jenom zašumělo výpis. Do návratového kódu jde počet
+     RŮZNÝCH receptů mimo žebřík, ne počet kusů: kus je výskyt,
+     recept je rozhodnutí. */
+  const vsechnyMimo = new Set();
+  radky.forEach(r => (r.seznamMimo || []).forEach(x => vsechnyMimo.add(x)));
+  const mimoCelkem = vsechnyMimo.size;
+  const nadStropem = mimoCelkem > STROP_MIMO;
+  if (nadStropem) spatne++;
+  console.log('\nelevaci je počet různých receptů stínu na obrazovce, mimoZebrik kolik');
+  console.log('z nich není na žebříku doktríny (0, 1, 4, 8, 24, viz preview/elevace.js).');
+  console.log('Přes celou appku: ' + mimoCelkem + ' různých receptů mimo žebřík, strop ' +
+              STROP_MIMO + (nadStropem ? '   <<< PŘES STROP' : ''));
+  console.log('Strop je rohatka, ne laťka: cíl je nula a číslo smí jenom klesat. Kdo');
+  console.log('část povrchu překreslí, ať sníží STROP_MIMO na to, co naměřil, aby se');
+  console.log('recepty nedaly vrátit. Rozpočet vyvýšené plochy se stropem 18 procent');
+  console.log('tady stál do 19. srpna a skončil s doktrínou, viz komentář u měření.');
+  if (mimoCelkem) {
+    console.log('nejčastější recepty mimo žebřík:');
+    const cetnost = {};
+    radky.forEach(r => (r.seznamMimo || []).forEach(x => { cetnost[x] = (cetnost[x] || 0) + 1; }));
+    Object.entries(cetnost).sort((a, b2) => b2[1] - a[1]).slice(0, 5).forEach(([recept, kolik]) =>
+      console.log('  na ' + String(kolik).padStart(2) + ' obrazovkách  ' + recept.slice(0, 96)));
+  }
 
   const roluje = radky.filter(r => r.preteceni > 0 && !VYJIMKY[r.pohled]);
   if (roluje.length) {

@@ -185,10 +185,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // protiřečit.
   // ============================================================
 
-  var MRIZKA_ROZTEC = 13;   // rozteč sloupců i řádků v soustavě viewBoxu
-  var MRIZKA_BUNKA = 10;    // hrana buňky, zbytek je mezera
-  var MRIZKA_VLEVO = 26;    // pruh na popisky dnů
-  var MRIZKA_NAHORE = 20;   // pruh na popisky měsíců
+  // Rozměry mřížky. Nejsou tady, jsou v 05-graf.js (MRIZKA), protože
+  // je čte i preview/grafy.css a čísla o jedné věci nemají bydlet na
+  // třech místech. Jednotka viewBoxu se od téhle chvíle ROVNÁ BODU:
+  // SVG dostane width a height v atributech a grafy.css mu zakáže
+  // roztahovat se na sto procent plochy.
+  //
+  // PROČ. Změřeno na sestavené appce playwrightem: při width: 100 %
+  // vyšla buňka na telefonu (402) na 4,36 bodu a v dráze ČELA (1440)
+  // na 6,65, tedy o polovinu větší, protože se viewBox 712 široký
+  // vynásobil podílem plochy. Uživatel chtěl mřížku jako na GitHubu
+  // a tam má buňka pořád stejných jedenáct bodů.
+  var MR = (window.Etalon.graf && window.Etalon.graf.MRIZKA) || {};
+  var MRIZKA_ROZTEC = MR.roztec || 14;   // rozteč sloupců i řádků, v bodech
+  var MRIZKA_BUNKA = MR.bunka || 11;     // hrana buňky, zbytek je mezera
+  var MRIZKA_RADIUS = MR.radius || 2;    // zaoblení buňky
+  var MRIZKA_VLEVO = MR.vlevo || 26;     // pruh na popisky dnů
+  var MRIZKA_NAHORE = MR.nahore || 20;   // pruh na popisky měsíců
+  // Šířka číslice a tečky v popisku měsíce, při písmu z MRIZKA.popisek.
+  // Odhad ze sazby, ne z měření jednotlivého znaku: popisek se podle
+  // něj jen posouvá doleva, aby nevypadl za pravý okraj.
+  var MRIZKA_CIFRA = 5;
+  var MRIZKA_TECKA = 2.6;
   // Nejvíc týdnů, které se do mřížky vejdou. Kolik se jich doopravdy
   // nakreslí, řekne délka pocty[]: napevno 53 nechalo při kratší řadě
   // roztaženou mřížku na celý rok, tedy 73 % šířky bílých.
@@ -302,18 +320,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return vse;
   }
 
-  /** Jedna buňka mřížky. Prázdný den je obrys, tedy zářez bez tuše.
-      Stupně nad nulou jsou tuš v houstnoucí sytosti a k tomu rytý
-      obrys: samotná sytost na spodních stupních nedosáhla na látku
-      3:1 (změřeno 1,55:1 a 2,78:1) a docs/03-design.md:393 tutéž vadu
-      u sloupců jednou opravil právě obrysem. Kresba se odsadí o půl
-      tahu, takže vnější hrana tahu leží přesně na rastru a mřížka drží
-      rozteč, ať je buňka plná nebo prázdná. */
+  /** Jedna buňka mřížky. Prázdný den i plný mají týž tvar a týž tah,
+      liší se jedině výplní: stupnice je od plochého návrhu barevná
+      (HeroUI green, viz grafy.css), ne houstnoucí černá tuš.
+
+      Vlasový obrys zůstává všem. Není to rytina, je to hranice:
+      nejsvětlejší stupeň má proti prázdnému dni kontrast 1,11:1
+      a bez obrysu by dva stupně splynuly. Kresba se odsadí o půl
+      tahu, takže vnější hrana tahu leží přesně na rastru a mřížka
+      drží rozteč, ať je buňka plná nebo prázdná. */
   function bunka(u, x, y) {
-    var tah = u === 0 ? 0.8 : 0.4;
+    var tah = 0.5;
     var hrana = MRIZKA_BUNKA - 2 * tah;
     return '<rect class="u' + u + '" x="' + (x + tah) + '" y="' + (y + tah) +
-      '" width="' + hrana + '" height="' + hrana + '" rx="2"/>';
+      '" width="' + hrana + '" height="' + hrana +
+      '" rx="' + MRIZKA_RADIUS + '"/>';
   }
 
   /** Legenda mřížky. Vzorek je stejně velká buňka jako v mřížce nad ním
@@ -323,7 +344,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function legendaHtml(p) {
     return meze(p).map(function (text, u) {
       return '<span class="kus">' +
-        '<svg class="mrizka" viewBox="0 0 ' + MRIZKA_BUNKA + ' ' + MRIZKA_BUNKA +
+        '<svg class="mrizka pevna" width="' + MRIZKA_BUNKA + '" height="' +
+        MRIZKA_BUNKA + '" viewBox="0 0 ' + MRIZKA_BUNKA + ' ' + MRIZKA_BUNKA +
         '" aria-hidden="true">' + bunka(u, 0, 0) + '</svg>' +
         '<i>' + esc(text) + '</i></span>';
     }).join('');
@@ -376,14 +398,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var d = new Date(zacatek.getTime() + i * 86400000);
       if (d.getDate() === 1 && sloupec - poslednyPopisek >= 3) {
         var znacka = MESICE_CIS[d.getMonth()];
-        // Šířka značky v soustavě viewBoxu: číslice zabere kolem 9,5
-        // jednotky, tečka 5. Dřív se rezervovalo napevno 34 jednotek
-        // na římskou VIII, a ta rezerva brala popisek posledním dvěma
-        // týdnům roku, i když by se arabské číslo vešlo. Popisek se
+        // Šířka značky v bodech: číslice zabere při devítibodovém
+        // písmu kolem pěti bodů, tečka 2,6. Dřív se rezervovalo
+        // napevno 34 jednotek na římskou VIII, a ta rezerva brala
+        // popisek posledním dvěma týdnům roku, i když by se arabské
+        // číslo vešlo. Popisek se
         // smí posunout doleva nejvýš o půl sloupce, tedy do mezery
         // mezi buňkami; větší posun by ukazoval na cizí týden a to je
         // horší než žádný popisek.
-        var sirkaZnacky = 9.5 * (znacka.length - 1) + 5;
+        var sirkaZnacky = MRIZKA_CIFRA * (znacka.length - 1) + MRIZKA_TECKA;
         var xz = Math.min(x, sirka - sirkaZnacky);
         if (xz >= x - MRIZKA_ROZTEC / 2) {
           kod += '<text x="' + (Math.round(xz * 10) / 10) + '" y="' +
@@ -393,16 +416,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       }
     }
 
-    // Mřížka se smí zúžit, ne zvětšit. Kratší snímek má míň sloupců,
-    // ale buňka musí zůstat stejně velká jako v legendě a jako na
-    // jakémkoli jiném snímku: bez tohohle by se čtvrtletní snímek
-    // roztáhl na plnou šířku a jeho buňka by byla pětkrát větší než
-    // táž buňka o snímek vedle, takže by dvě mřížky nešly porovnat.
-    var plna = MRIZKA_VLEVO + MRIZKA_MAX * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
-    var podil = Math.round(1000 * sirka / plna) / 10;
-
-    return '<svg class="mrizka" style="max-width:' + podil + '%" ' +
-      'viewBox="0 0 ' + sirka + ' ' + vyska + '" preserveAspectRatio="xMinYMid meet" ' +
+    // Rozměr jde do atributů width a height, tedy v bodech, a jednotka
+    // viewBoxu se rovná bodu. Buňka má proto jedenáct bodů na telefonu
+    // i na stole, přesně jako na GitHubu.
+    //
+    // Rok o 53 týdnech je takhle 765 bodů široký a do žádné dráhy se
+    // nevejde: telefon 402 nabízí 370 bodů, dráha ČELA na stole 564.
+    // Mřížka se ale nezmenšuje, mřížka se ROLUJE, o to se stará
+    // hostitel v grafy.css. Zmenšit ji znamenalo mít dvě různě velké
+    // mřížky podle toho, kde se na ni člověk dívá, a právě to byla ta
+    // vada, kvůli které tenhle zásah vznikl.
+    //
+    // Kratší snímek má míň sloupců a je proto UŽŠÍ, ne roztažený:
+    // šířku počítá tydnu výš z délky řady dnů.
+    return '<svg class="mrizka pevna" width="' + sirka + '" height="' + vyska +
+      '" viewBox="0 0 ' + sirka + ' ' + vyska + '" preserveAspectRatio="xMinYMid meet" ' +
       'role="img" aria-label="' + esc(popisMrizky(s)) + '">' + kod + '</svg>';
   }
 
@@ -451,8 +479,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // i do legendy. Dvě sady prahů o téže mřížce by si dřív nebo
     // později začaly protiřečit.
     var p = prahy(s.pocty);
-    seznam(q(el, 'mrizka'), mrizkaSvg(s, p));
-    seznam(q(el, 'rokLegenda'), legendaHtml(p));
+    var host = q(el, 'mrizka');
+    seznam(host, mrizkaSvg(s, p));
+    // Mřížka je širší než dráha a roluje se (grafy.css). Postaví se na
+    // KONEC, tedy na poslední týdny: rok se čte odzadu, protože otázka
+    // zní jak se mi daří teď, ne jak se mi dařilo loni v září. Levý
+    // okraj zůstane useknutý a to je ta jediná nápověda, že se dá
+    // rolovat; posuvník appka schovává všude.
+    if (host && host.scrollWidth > host.clientWidth) {
+      host.scrollLeft = host.scrollWidth;
+    }
+    var legenda = q(el, 'rokLegenda');
+    seznam(legenda, legendaHtml(p));
+    // Značka plochy i tady: řádek legendy se dřív roztahoval po ploše
+    // (space-between), takže mezera mezi vzorky měřila 67 bodů na
+    // telefonu a 115,5 na stole. Pravidlo drží grafy.css.
+    if (legenda) legenda.classList.add('plochy');
 
     pis(el, 'rokZdroj', kalendar
       ? 'Kalendář příspěvků z GitHubu, tedy commity, issues, pull requesty i revize. Snímek z ' + D.datum(s.kdy) + '.'
@@ -615,8 +657,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var stavba = host.childElementCount !== tydny.length;
     if (stavba) host.textContent = '';
 
-    // Při víc než osmi týdnech se popisky vejdou jen ob sloupec.
-    var obSloupec = tydny.length > 8;
+    // Šířka kresby se počítá z počtu sloupců, ne z plochy (grafy.css),
+    // tak jí ten počet musí někdo říct. Bez tohohle by graf na stole
+    // roztáhl sloupec na 110 bodů proti 71 na telefonu, změřeno.
+    g.osad(host, tydny.length);
+
+    // Po kolikátém sloupci se píše datum. Dřív to bylo "ob sloupec při
+    // víc než osmi", jenže kresba je od téhle chvíle široká 240 bodů
+    // a ne celá plocha, takže se to pravidlo rozešlo se skutečností:
+    // datum "12. 7." potřebuje kolem 45 bodů a při šestadvaceti
+    // týdnech by na něj zbylo osmnáct. Počítá to 05-graf.js.
+    var krok = g.krokPopisku(tydny.length, 45);
 
     tydny.forEach(function (t, i) {
       var bar = stavba ? null : host.children[i];
@@ -644,7 +695,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // commitů: v poloze Řádky by plná tuš slila oba díly do sebe.
       bar.classList.toggle('hi', rezim === 'commity' && i === tydny.length - 1);
 
-      var popisek = (!obSloupec || i % 2 === 0) ? D.datumKratce(t.od) : '';
+      var popisek = (i % krok === 0) ? D.datumKratce(t.od) : '';
       if (bar.children[2].textContent !== popisek) bar.children[2].textContent = popisek;
 
       var tt = titulek(t, zamlcRadky);
@@ -662,6 +713,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function kresliSpark(host, tydny, rezim, strop, zamlcRadky) {
     if (!host) return;
     var g = G();
+
+    // Řada nemá obal .graf, tak se označí sama (třetí parametr false).
+    // Bez počtu by dílek na stole vyšel na 110 bodů proti 71 na
+    // telefonu, tedy stejná vada jako u hlavního grafu.
+    g.osad(host, tydny.length, false);
 
     var stavba = host.childElementCount !== tydny.length;
     if (stavba) host.textContent = '';

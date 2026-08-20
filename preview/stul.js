@@ -22,6 +22,12 @@
      1440   MacBook Pro 15 a běžný externí monitor
      1920   Full HD, nejběžnější stolní monitor vůbec
 
+   A od 20. srpna otevře appku ještě jednou na 390 na 844, tedy na
+   telefonu, a porovná s ním povrch. Není to stolní měření a nemá být:
+   je to jediné místo v repozitáři, kde vedle sebe stojí telefon a pět
+   stolních šířek naráz, takže mediální dotaz, který se rozejde až na
+   1440, se chytí jedině tady. Viz oddíl SHODA POVRCHU v kódu.
+
    Na každou dvojici obrazovka krát šířka se ptá na deset věcí; próza
    mezi nimi vrací dvě čísla, body a znaky, takže sloupců je jedenáct:
 
@@ -38,7 +44,8 @@
      nejsirsi  nejširší přímý potomek .stage
      bezcary   totéž bez ryté čáry přes desku, tedy nejširší blok obsahu
      proza     nejdelší řádek souvislé prózy, v bodech a ve znacích
-     vyvys     podíl vyvýšených ploch proti obdélníku .stage, procenta
+     elevaci   kolik různých receptů stínu na obrazovce je, a v závorce
+               kolik z nich není na žebříku doktríny (0, 1, 4, 8, 24)
      bleedL    o kolik bodů .rule.bleed přesahuje přes obsahovou oblast
      bleedR    vlevo a o kolik vpravo. Dvě čísla, ne jedno: čára, která
                vlevo přesahuje o 54 bodů a vpravo končí 256 bodů uvnitř
@@ -56,7 +63,9 @@
    od Noci neliší ani v jednom čísle: materiál mění barvu, ne geometrii.
    Tabulky níž proto platí pro oba skiny.
 
-   Prahy tenhle krok NETVRDÍ, jedinou výjimkou je vodorovné přetečení.
+   Prahy tenhle krok NETVRDÍ, s dvěma výjimkami: vodorovné přetečení
+   a od 20. srpna shoda povrchu mezi telefonem a stolem. Obojí má laťku
+   nula a obojí jde do návratového kódu; zbytek jsou čísla, ne posudek.
    Čísla níž jsou popis dnešního stavu, ne posudek. Kroky 3, 4, 7 a 10
    se proti nim mají porovnávat, ne je obhajovat.
 
@@ -201,23 +210,40 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
-const { VYVYSENE } = require('./vyvysene');
+// Žebřík elevace je v repozitáři jednou a sdílejí ho brány, viz
+// preview/elevace.js (nahradil preview/vyvysene.js při změně doktríny
+// 20. srpna). Do stránky se posílá argumentem, protože ZMER běží
+// v prohlížeči a na proměnné z Node nedosáhne.
+const { ELEVACE, KOMPONENTY, KOMPONENTY_POVINNE, ZMER_POVRCH,
+        porovnejPovrch } = require('./elevace');
 
 const root = path.resolve(__dirname, '..');
 const ADRESA = 'file://' + path.join(root, 'index.html');
 
 const SIRKY = [1024, 1194, 1280, 1440, 1920];
+/* Šířka telefonu, proti které se porovnává povrch. Není v SIRKY: tenhle
+   soubor je stolní brána a telefon na něm neměří rozvržení, jen ho
+   otevře jednou navíc, aby bylo proti čemu držet povrch. 390 na 844 je
+   iPhone 14 a je to tatáž velikost, na které měří preview/projdi.js,
+   takže se čísla dají porovnávat mezi branami. */
+const TELEFON = { width: 390, height: 844 };
 const VYSKA = 900;
 const SKINY = [['skin-den', 'Den'], ['skin-noc', 'Noc']];
 
 const jenSirka = Number(process.argv[2]) || null;
 const jenPohled = process.argv[3] || null;
 
-/* Seznam vyvýšených prvků se sem 19. srpna psal natvrdo jako sjednocení
-   dvou nesourodých sad z dev.js a check.js. Sjednocení mezitím proběhlo
-   doopravdy: seznam leží v preview/vyvysene.js, je v repozitáři jednou
-   a sdílejí ho všechny čtyři brány. Řetězec se tím nezměnil ani o znak,
-   takže výchozí míra v hlavičce tohohle souboru platí dál. */
+/* Sloupec vyvys, tedy podíl vyvýšených ploch proti obdélníku .stage,
+   z tabulek níž 20. srpna ZMIZEL. Byl to rozpočet ze skeuomorfní
+   doktríny a ta padla (docs/03-design.md, oddíl ZMĚNA DOKTRÍNY);
+   celé zdůvodnění drží hlavička preview/elevace.js. Na jeho místě
+   stojí sloupec elevaci, tedy kolik různých receptů stínu na obrazovce
+   je a kolik z nich není na žebříku doktríny.
+
+   Výchozí míra v hlavičce tohohle souboru tím zestárla o jeden oddíl:
+   oddíl 5 (VYVÝŠENÉ PLOCHY, nejvýš 6,4 procenta na 1024) měří věc,
+   která se přestala počítat. Zbylých osm oddílů platí beze změny,
+   protože jsou to rozměry rozvržení a to se nemění. */
 
 /* Věta, ze které se počítá průměrná šířka znaku, aby se délka řádku
    dala říct i ve znacích a ne jen v bodech. Znaky jsou to, co se dá
@@ -444,17 +470,36 @@ const ZMER = (vstup) => {
     }
   });
 
-  /* Vyvýšené plochy. Čitatel je celé čelo bez lišty, přesně jako
-     v check.js, jmenovatel je obdélník .stage: na telefonu je to tatáž
-     plocha, na stole je .screen celé okno včetně seznamu modulů a
-     osmnáctiprocentní strop by tam neměřil nic. Medailon v liště se
-     do rozpočtu nepočítá, doktrína ho bere jako součást rámu appky. */
-  const vyvysena = [...screen.querySelectorAll(vstup.vyvysene)]
-    .filter(n => !n.closest('.dock'))
-    .reduce((a, n) => {
-      const r = n.getBoundingClientRect();
-      return a + r.width * r.height;
-    }, 0);
+  /* Kázeň elevace. Kolik různých receptů stínu na obrazovce stojí
+     a kolik z nich není na žebříku doktríny (0, 1, 4, 8, 24). Žebřík
+     přijde ve vstupu jako CSS text a normalizuje se na zkušebním
+     prvku, protože prohlížeč si box-shadow přepisuje do vlastního
+     tvaru (barvu dává dopředu, doplňuje nuly) a porovnávat řetězec
+     z shadows.js přímo proti getComputedStyle by neselhalo jednou,
+     ale pokaždé.
+
+     Na stole to má vlastní smysl navíc: recept, který se objeví jen
+     od bodu zlomu 900 nahoru, je stolní povrch bez telefonního
+     protějšku, a to nová doktrína zakazuje. Tady je vidět, tvrdou
+     bránu na shodu zařízení drží preview/shoda.js. */
+  const zkusebni = document.createElement('div');
+  zkusebni.style.position = 'absolute';
+  zkusebni.style.left = '-9999px';
+  document.body.appendChild(zkusebni);
+  const zebrik = {};
+  Object.keys(vstup.zebrik).forEach(uroven => {
+    zkusebni.style.boxShadow = '';
+    zkusebni.style.boxShadow = vstup.zebrik[uroven];
+    zebrik[getComputedStyle(zkusebni).boxShadow] = uroven;
+  });
+  zkusebni.remove();
+  const stiny = {};
+  [...screen.querySelectorAll('*')].forEach(n => {
+    const bs = getComputedStyle(n).boxShadow;
+    if (!bs || bs === 'none') return;
+    stiny[bs] = (stiny[bs] || 0) + 1;
+  });
+  const mimoZebrik = Object.keys(stiny).filter(x => !(x in zebrik));
 
   /* Rytá čára přes desku. Dnes má na stole záporné okraje spočítané na
      okno, tedy sahá od zárubně seznamu k pravé hraně okna. Měří se, o
@@ -505,8 +550,9 @@ const ZMER = (vstup) => {
     prozaZnaku,
     prozaKdo,
     prozaText,
-    vyvysProc: sr.width * sr.height
-      ? Math.round(1000 * vyvysena / (sr.width * sr.height)) / 10 : 0,
+    elevaci: Object.keys(stiny).length,
+    mimoZebrik: mimoZebrik.length,
+    seznamMimo: mimoZebrik,
     bleedu,
     bleedVlevo: bleedVlevo === null ? null : Math.round(bleedVlevo),
     bleedVpravo: bleedVpravo === null ? null : Math.round(bleedVpravo),
@@ -601,12 +647,17 @@ const ZMER = (vstup) => {
 
   const sloupec = Math.max(...pohledy.map(x => x.nazev.length), 18);
   const hlava = 'obrazovka'.padEnd(sloupec) +
-    '   pretec  plocha   stage   obsah  nejsirsi  bezcary   proza  znaku    vyvys  bleedL  bleedR';
+    '   pretec  plocha   stage   obsah  nejsirsi  bezcary   proza  znaku  elevaci  bleedL  bleedR';
   // Pomlčka místo nuly tam, kde se neměřilo nic. Nula je naměřená
   // hodnota (čára končí přesně na hraně obsahu) a obrazovka bez jediné
   // .rule.bleed ji nesmí předstírat.
   const bunka = x => x === null ? '-' : String(x);
   const vse = [];
+  // Povrch na stole, klíčovaný skinem a dvojicí šířka|pohled. Telefon
+  // se sbírá do druhé mapy až za smyčkou a porovnává se s ním kus po
+  // kuse, viz oddíl SHODA POVRCHU níž.
+  const povrchStul = {};
+  const povrchTelefon = {};
   let spatne = 0;
 
   for (const sirka of sirky) {
@@ -623,7 +674,17 @@ const ZMER = (vstup) => {
         // Příchod obrazovky je animace a obdélníky během ní lžou.
         // Doba je z pohyb.js, viz USAZENI výš.
         await p.waitForTimeout(USAZENI);
-        const m = await p.evaluate(ZMER, { vyvysene: VYVYSENE, veta: VETA });
+        const m = await p.evaluate(ZMER, { zebrik: ELEVACE, veta: VETA });
+        // Povrch se sbírá vedle rozvržení, ne místo něj. Měření bydlí
+        // v preview/elevace.js a do stránky se dostane jedině jako
+        // CELÁ funkce prvním argumentem p.evaluate: funkce se přes
+        // argument poslat nedá, Playwright do stránky posílá jen data.
+        const pv = await p.evaluate(ZMER_POVRCH,
+          { koren: '.view.on .screen', komponenty: KOMPONENTY });
+        if (pv) {
+          povrchStul[jmenoSkinu] = povrchStul[jmenoSkinu] || {};
+          povrchStul[jmenoSkinu][sirka + '|' + v] = pv;
+        }
         if (!m) {
           chyby.push('CHYBA: obrazovka ' + v + ' se na ' + sirka + ' nevykreslila');
           spatne++;
@@ -642,11 +703,43 @@ const ZMER = (vstup) => {
           String(m.nejsirsiBlok).padStart(9) +
           String(m.prozaPx).padStart(8) +
           String(m.prozaZnaku).padStart(7) +
-          (m.vyvysProc.toFixed(1) + ' %').padStart(9) +
+          (m.elevaci + ' (' + m.mimoZebrik + ')').padStart(9) +
           bunka(m.bleedVlevo).padStart(8) +
           bunka(m.bleedVpravo).padStart(8) +
           (zle ? '   <<< VODOROVNÉ PŘETEČENÍ' : '') +
           (m.prazdne ? '   (prázdná plocha)' : ''));
+      }
+    }
+  }
+
+  /* SHODA POVRCHU, TELEFON PROTI STOLU. Sběr, vyhodnocení je až za
+     tabulkami, aby se výpis nerozbil uprostřed.
+
+     Appka se otevře ještě jednou na 390 na 844 a projdou se tytéž
+     obrazovky v týchž dvou skinech. Porovnává se jen povrch, který
+     neměří preview/shoda.js, tedy typografie, stín a viditelný rám
+     (konstanta POVRCH v preview/elevace.js); tvar a barvu měří shoda.js
+     na dvou zařízeních a opsat je sem podruhé by znamenalo, že dvě
+     brány hlásí jeden nález dvakrát.
+
+     Telefon se porovnává proti KAŽDÉ stolní šířce zvlášť, ne jen proti
+     jedné. Mediální dotaz, který povrch mění, se totiž nemusí chytit
+     na 900: kdo napíše @media (min-width: 1440px), rozejde se stolu
+     s telefonem až na největším monitoru a proti 1024 by prošel. */
+  await p.setViewportSize(TELEFON);
+  await p.waitForTimeout(400);
+  for (const [trida, jmenoSkinu] of SKINY) {
+    await p.evaluate(x => { document.body.className = 'app ' + x; }, trida);
+    await p.waitForTimeout(250);
+    for (const { v } of pohledy) {
+      if (jenPohled && v !== jenPohled) continue;
+      await p.evaluate(([x, id]) => window.Etalon.app.jdi(x, id), [v, ARG[v] || null]);
+      await p.waitForTimeout(USAZENI);
+      const pv = await p.evaluate(ZMER_POVRCH,
+        { koren: '.view.on .screen', komponenty: KOMPONENTY });
+      if (pv) {
+        povrchTelefon[jmenoSkinu] = povrchTelefon[jmenoSkinu] || {};
+        povrchTelefon[jmenoSkinu][v] = pv;
       }
     }
   }
@@ -656,7 +749,7 @@ const ZMER = (vstup) => {
   /* Shrnutí po šířkách. Tabulky výš jsou úplné, tohle je to, co se
      porovnává mezi kroky: jak se s šířkou okna mění tvar. */
   console.log('\n===== SHRNUTÍ PO ŠÍŘKÁCH =====');
-  console.log('sirka   stage   obsah  nejsirsi max  bezcary max  proza max  znaku max  vyvys max  bleedL min  bleedR min');
+  console.log('sirka   stage   obsah  nejsirsi max  bezcary max  proza max  znaku max  elevaci max  bleedL min  bleedR min');
   for (const sirka of sirky) {
     const r = vse.filter(x => x.sirka === sirka);
     if (!r.length) continue;
@@ -677,7 +770,7 @@ const ZMER = (vstup) => {
       String(max('nejsirsiBlok')).padStart(13) +
       String(max('prozaPx')).padStart(11) +
       String(max('prozaZnaku')).padStart(11) +
-      (max('vyvysProc').toFixed(1) + ' %').padStart(11) +
+      String(max('elevaci')).padStart(13) +
       bunka(min('bleedVlevo')).padStart(12) +
       bunka(min('bleedVpravo')).padStart(12));
   }
@@ -698,11 +791,89 @@ const ZMER = (vstup) => {
     '  ' + String(x.nejsirsiBlok).padStart(5) + ' b   ' +
     String(x.sirka).padStart(4) + '  ' + x.nazev.padEnd(sloupec) + ' ' + x.nejsirsiBlokKdo));
 
-  const nejVyvys = [...vse].sort((a, b2) => b2.vyvysProc - a.vyvysProc).slice(0, 8);
-  console.log('\nnejvyšší podíl vyvýšených ploch proti obdélníku .stage:');
-  nejVyvys.forEach(x => console.log(
-    '  ' + (x.vyvysProc.toFixed(1) + ' %').padStart(7) + '   ' +
-    String(x.sirka).padStart(4) + '  ' + x.nazev));
+  /* Recepty stínu mimo žebřík, sečtené přes celý běh. Po obrazovkách
+     to nemá smysl vypisovat: tentýž recept stojí na dvaceti z nich
+     a dvacet řádků o jednom nálezu je šum. Branou to tady není, tvrdou
+     bránu na kázeň elevace drží preview/projdi.js nad živou appkou;
+     tady je to zpráva o tom, jestli se od bodu zlomu 900 nahoru
+     neobjevil povrch, který na telefonu není. */
+  const mimoNaStole = new Set();
+  vse.forEach(x => (x.seznamMimo || []).forEach(r => mimoNaStole.add(r)));
+  console.log('\nrecepty stínu mimo žebřík doktríny (0, 1, 4, 8, 24), přes všechny šířky: ' +
+    mimoNaStole.size);
+  [...mimoNaStole].slice(0, 8).forEach(r => console.log('  ' + r.slice(0, 110)));
+  if (mimoNaStole.size > 8) console.log('  a další ' + (mimoNaStole.size - 8));
+
+  /* SHODA POVRCHU, TELEFON PROTI STOLU. Vyhodnocení.
+
+     TOHLE JE BRÁNA, na rozdíl od všeho ostatního v tomhle souboru
+     kromě vodorovného přetečení. Davidovo pravidlo z 20. srpna zní
+     "chci aby na telefonu i pc vse vypadalo stejne" a doktrína
+     (docs/03-design.md, oddíl ZÁVAZNÉ PRAVIDLO) z něj dělá měřitelnou
+     dvojici: povrch se lišit nesmí, rozvržení smí. Tady se měří ta
+     první polovina, tvar a barvu měří preview/shoda.js.
+
+     LAŤKA JE NULA A NEZVEDÁ SE. Naměřeno při zavedení brány, 20. srpna:
+     na 3250 porovnání proti každé stolní šířce vyšel rozdíl nula.
+     Není to tedy laťka nastavená na dnešní stav, je to laťka nastavená
+     na správný stav, který appka náhodou už má. Kdo ji poruší, poruší
+     ji nově.
+
+     Nález se vypisuje po vlastnostech, ne po obrazovkách: tentýž
+     mediální dotaz rozejde tutéž součástku na dvaceti obrazovkách
+     a dvacet řádků o jedné příčině je šum. */
+  let povrchRozdilu = 0;
+  const povrchChybi = [];
+  {
+    const videno = {};
+    const podleVlastnosti = {};
+    let porovnani = 0;
+    SKINY.forEach(([, jmenoSkinu]) => {
+      const tel = povrchTelefon[jmenoSkinu] || {};
+      Object.keys(tel).forEach(jm => Object.keys(tel[jm]).forEach(k => { videno[k] = true; }));
+      sirky.forEach(sirka => {
+        const stul = {};
+        Object.keys(povrchStul[jmenoSkinu] || {}).forEach(klic => {
+          const [w, v] = klic.split('|');
+          if (Number(w) === sirka) stul[v] = povrchStul[jmenoSkinu][klic];
+        });
+        Object.keys(tel).forEach(v => {
+          if (!stul[v]) return;
+          Object.keys(tel[v]).forEach(jmeno => {
+            if (stul[v][jmeno]) porovnani += Object.keys(tel[v][jmeno]).length;
+          });
+        });
+        porovnejPovrch(tel, stul).forEach(n => {
+          povrchRozdilu++;
+          const klic = n.jmeno + ' ' + n.vlastnost + ': ' + n.telefon + '  |  ' + n.stul;
+          podleVlastnosti[klic] = podleVlastnosti[klic] || [];
+          podleVlastnosti[klic].push(n.pohled + ' na ' + sirka + ' ' + jmenoSkinu);
+        });
+      });
+    });
+    KOMPONENTY_POVINNE.forEach(j => { if (!videno[j]) povrchChybi.push(j); });
+
+    console.log('\n===== SHODA POVRCHU, TELEFON ' + TELEFON.width + ' PROTI STOLU =====');
+    console.log('Měří se typografie, stín a viditelný rám, tedy povrch, který neměří');
+    console.log('preview/shoda.js (ta bere počet součástek, výšku, rádius a barvy).');
+    console.log('porovnání ' + porovnani + ', rozdílů ' + povrchRozdilu + ', laťka je nula');
+    Object.entries(podleVlastnosti)
+      .sort((a, b2) => b2[1].length - a[1].length)
+      .slice(0, 12)
+      .forEach(([klic, kde]) => {
+        console.log('  <<< ' + klic);
+        console.log('      na ' + kde.length + ' místech, například ' + kde.slice(0, 3).join(', '));
+      });
+    if (povrchChybi.length) {
+      console.log('  <<< obchůzka vůbec nepotkala: ' + povrchChybi.join(', '));
+      console.log('      Součástka, kterou průchod nepotká, se neměří, a brána by tím');
+      console.log('      tiše zezelenala. Buď se do appky vrátila, nebo se má vyškrtnout');
+      console.log('      z KOMPONENTY_POVINNE v preview/elevace.js.');
+    }
+    if (!povrchRozdilu && !povrchChybi.length) {
+      console.log('  telefon a stůl se shodují v každé měřené vlastnosti');
+    }
+  }
 
   /* Rytá čára, obě strany zvlášť a obrazovka po obrazovce. Jediné číslo
      za celý běh by tady lhalo: čáry jsou v appce dvojího druhu (přímé
@@ -744,12 +915,14 @@ const ZMER = (vstup) => {
   console.log('\nzkušební data: ' + nasazeno.zakazky + ' zakázek, ' +
     nasazeno.klienti + ' klientů, vyrobená za běhu ve vyrobData() ze zdroje');
   console.log('preview/projdi.js. V repozitáři z nich neleží ani řádek a zmizela s oknem.');
-  console.log('Prahy kromě vodorovného přetečení tenhle krok netvrdí: čísla výš jsou');
-  console.log('výchozí míra dnešního stavu, ne posudek.');
+  console.log('Prahy tenhle krok tvrdí dvě, vodorovné přetečení a shodu povrchu telefonu');
+  console.log('se stolem, obě s laťkou nula. Ostatní čísla výš jsou výchozí míra dnešního');
+  console.log('stavu, ne posudek.');
   console.log('chyby v konzoli: ' + (chyby.length ? chyby.join(' | ') : 'žádné'));
   console.log('obrazovek: ' + pohledy.length + ', šířek: ' + sirky.length +
     ', skinů: ' + SKINY.length + ', měření: ' + vse.length +
     ', problémových: ' + spatne +
+    ', rozdílů povrchu telefon proti stolu: ' + (povrchRozdilu + povrchChybi.length) +
     ', trvalo: ' + Math.round((Date.now() - zacatek) / 1000) + ' s');
-  process.exit(spatne || chyby.length ? 1 : 0);
+  process.exit(spatne || chyby.length || povrchRozdilu || povrchChybi.length ? 1 : 0);
 })();

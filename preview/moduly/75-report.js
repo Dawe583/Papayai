@@ -439,11 +439,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var commity = tydny.map(function (x) { return x.commitu; });
     var sGit = G.stupnice(commity);
 
+    // Šířka kresby se počítá z počtu sloupců, ne z plochy: pět týdnů
+    // je vždycky 214 bodů, na telefonu i na stole. Bez tohohle měřila
+    // pozice sloupce 70,80 bodu na 402 a 109,59 na 1440, změřeno.
+    //
+    // Obal .graf se NEOZNAČUJE (třetí parametr false). Na Reportu v něm
+    // leží kromě pásu i rytá čára přes desku a štítek Týdny okna, a ty
+    // se s kresbou zúžit nemají: čára je hrana obrazovky, ne osa grafu.
+    G.osad(host, tydny.length, false);
+
     var stavba = host.childElementCount !== tydny.length;
     if (stavba) host.textContent = '';
 
-    // Při víc než osmi týdnech se popisky vejdou jen ob sloupec.
-    var obSloupec = tydny.length > 8;
+    // Po kolikátém sloupci se píše datum. Dřív to bylo "ob sloupec při
+    // víc než osmi", jenže kresba je od téhle chvíle široká nejvýš 240
+    // bodů a ne celá plocha: datum "12. 7." potřebuje kolem 45 bodů,
+    // takže se jich na řadu vejde pět, ať je týdnů pět nebo dvacet šest
+    // (tym/README.md:49). Počítá to 05-graf.js.
+    var krok = G.krokPopisku(tydny.length, 45);
     var protnuto = 0;
 
     tydny.forEach(function (x, i) {
@@ -481,7 +494,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (vObdobi) protnuto++;
       bar.classList.toggle('protnuty', vObdobi);
 
-      var popisek = (!obSloupec || i % 2 === 0) ? D.datumKratce(x.od) : '';
+      var popisek = (i % krok === 0) ? D.datumKratce(x.od) : '';
       if (bar.children[1].textContent !== popisek) bar.children[1].textContent = popisek;
 
       var titulek = 'týden od ' + D.datumKratce(x.od) + ', ' +

@@ -96,6 +96,7 @@ OBRAZOVKY = [
     ("34-prihlaseni", "prihlaseni", "Přihlášení"),
     ("22-data", "data", "Data a záloha"),
     ("13-nastaveni", "nastaveni", "Settings"),
+    ("35-knihovna", "knihovna", "Knihovna součástek"),
 ]
 
 # Rozdělení galerie do sekcí. Jména sekcí jdou podle docs/11-pojmenovani.md,
@@ -130,6 +131,11 @@ SEKCE = [
     ("Rám", "První spuštění, záloha dat a nastavení. Tohle není modul, "
             "je to rám kolem všeho ostatního.",
      ["21-uvod", "22-data", "13-nastaveni"]),
+    ("Knihovna", "Vzorník součástek z MUI 9.3.1 a HeroUI 2.4.26, přepsaných "
+                 "do tokenů QuantX. Není to obrazovka appky, je to místo, "
+                 "kde se součástka ukáže dřív, než ji někdo nasadí, a kde "
+                 "se pozná, že se rozešla se zbytkem systému.",
+     ["35-knihovna"]),
 ]
 
 # Vysunuté plochy. Klíč souboru, jméno plochy, popisek.

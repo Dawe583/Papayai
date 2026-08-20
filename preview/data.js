@@ -39,9 +39,12 @@ window.Etalon = window.Etalon || {};
   // Verze 10 smazala evidenci hodin: pole zaznamy a nastaveni
   // .tydenniStrop. Musí odejít až po devítce a v jednom vydání s ní,
   // protože devítka je poslední, kdo zapsané minuty ještě potřebuje.
+  // Verze 11 smazala nastaveni.sazba, tedy hodinovou sazbu. Je to
+  // poslední hodina v uložených datech: po škrtu hodin z 19. srpna z ní
+  // nepočítalo nic a 20. srpna ji David škrtl celou.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
-  var VERZE = 10;
+  var VERZE = 11;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -123,7 +126,7 @@ window.Etalon = window.Etalon || {};
   //
   // Appka se otevírá prázdná, jako čerstvě vybalený přístroj. Zůstává
   // jen to, co je nastavení, tedy jak přístroj počítá, ne co v něm je:
-  // sazba, ceník, daňový režim, limity a šablony checklistů. Zakázky,
+  // ceník, daňový režim, limity a šablony checklistů. Zakázky,
   // klienti a peníze počkají, až je někdo zapíše.
   //
   // Ukázková databáze se odstěhovala do preview/ukazka.js a do appky
@@ -158,7 +161,10 @@ window.Etalon = window.Etalon || {};
       // stojí v hlavičce preview/gh.js.
       github: null,
       nastaveni: {
-        sazba: 1200,
+        // Hodinová sazba tady stávala a 20. srpna ji David škrtl celou:
+        // po škrtu hodin z 19. srpna z ní nepočítalo nic, byl to poslední
+        // zbytek modelu, ve kterém se práce prodává po hodinách. Z uložených
+        // dat ji maže migrace 11.
         cenik: cenikOd(),
         // Odtok peněz. Bez těchhle tří polí se runway spočítat nedá, viz
         // 08-cim-nahradit-cas.md. Zůstatek se přepisuje ručně jednou za čas,
@@ -793,13 +799,22 @@ window.Etalon = window.Etalon || {};
     9: function (x) {
       if (!Array.isArray(x.zakazky)) return x;
 
-      // Sazba se čte tady a ne až z hotového nastavení schválně:
-      // doplňování výchozích hodnot nastavení běží v migruj() až PO
-      // smyčce migrací. Data z ruky sem přijdou i bez sazby a bez téhle
-      // pojistky by z nich vypadla nula, tedy tiché snědení hodnoty
-      // neodfakturované práce, nebo NaN v ceně.
+      // Sazba se čte z MIGROVANÝCH DAT, ne z nastavení appky: appka
+      // hodinovou sazbu od 20. srpna nezná vůbec (migrace 11 ji z dat
+      // maže) a tenhle krok je poslední, kdo ji ještě potřebuje.
+      // Čte se tady a ne až z hotového nastavení schválně: doplňování
+      // výchozích hodnot nastavení běží v migruj() až PO smyčce migrací.
+      //
+      // Náhradní hodnota je NAPEVNO 1 200 Kč, ne odkaz do osiva. Osivo
+      // klíč sazba nemá a mít nebude, a hlavně: náhrada za chybějící
+      // sazbu se v historickém kroku nesmí hýbat, jinak by tatáž záloha
+      // z ruky vyšla za rok s jinou cenou. 1 200 je číslo, se kterým
+      // appka do 19. srpna počítala a se kterým se migrace 9 změřila
+      // (docs/16-backlog.md, bod 3). Bez téhle pojistky by z dat z ruky
+      // vypadla nula, tedy tiché snědení hodnoty neodfakturované práce,
+      // nebo NaN v ceně.
       var sazba = Number(x.nastaveni && x.nastaveni.sazba);
-      if (!isFinite(sazba) || sazba <= 0) sazba = osivo().nastaveni.sazba;
+      if (!isFinite(sazba) || sazba <= 0) sazba = 1200;
 
       // Přes Array.isArray, protože do migrace chodí i zálohy z ruky.
       var platby = Array.isArray(x.platby) ? x.platby : [];

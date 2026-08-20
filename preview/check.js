@@ -40,97 +40,42 @@
    se měří v preview/stul.js, což je sourozenec tohohle souboru nad
    sestavenou appkou na pěti šířkách od 1024 do 1920.
 
-   CO SE ZMĚNILO 19. SRPNA A CO TO ODHALILO
+   CO SE ZMĚNILO 19. SRPNA
 
-   Tři opravy bran: laťka velikosti u pixelového kontrastu ze 14,5 na
-   24 bodů, sdílený seznam vyvýšených prvků (preview/vyvysene.js) místo
-   tří nesourodých kopií (dev.js, check.js a projdi.js), a jmenovatel
-   rozpočtu z obdélníku .screen na obdélník .stage. Podrobnosti u každého
-   zásahu na svém místě v kódu.
+   Dvě opravy bran, které platí dál: laťka velikosti u pixelového
+   kontrastu ze 14,5 na 24 bodů a jmenovatel rozpočtu z obdélníku
+   .screen na obdélník .stage. Podrobnosti u každého zásahu na svém
+   místě v kódu.
 
-   Třetí zásah není neutrální a má se to říct rovnou. Plán počítal s tím,
-   že na telefonu je .screen a .stage tatáž plocha; změřeno to tak není.
-   V rámečku galerie měří .screen 302 na 648 a .stage 246 na 505, tedy
-   poměr ploch 1,569, protože .screen nese navíc stavový řádek, lištu
-   a výplň var(--pad-t) a var(--pad-x). Podíl proto vyskočil na všech
-   obrazovkách zhruba o polovinu a tři z nich přelezly strop 18:
+   ROZPOČET VYVÝŠENÉ PLOCHY, KTERÝ TU STÁL DO 20. SRPNA
 
-     Scenarios     16,6 %  proti .screen    26,0 %  proti .stage
-     Radar         13,1 %  proti .screen    20,5 %  proti .stage
-     Přihlášení    14,8 %  proti .screen    19,8 %  proti .stage
+   Do 20. srpna tenhle soubor počítal sloupec vyvysRamec, tedy podíl
+   plochy, kterou v rámečku galerie zabírají vyvýšené předměty, se
+   stropem 18 procent z tehdejší doktríny. Branou tady nebyl už od
+   19. srpna, protože rámeček 302 na 648 není žádný telefon a podíl
+   v něm vycházel zhruba dvojnásobný než v appce (v rámečku měří .stage
+   246 na 505, tedy 124 230 bodů čtverečních, na iPhonu 16 měří 346 na
+   749, tedy 259 154, což je 2,09 krát víc). Rozpočet z doktríny proto
+   hlídal preview/projdi.js nad skutečnou appkou na 390 na 844.
 
-   Přihlášení do toho seznamu přibylo až sjednocením seznamu prvků:
-   check.js do teď neuměl .groove, tedy drážku pole, a dvě přihlašovací
-   pole sama dělají 16,2 procenta plochy obsahu. Nic se nepočítá dvakrát,
-   vnořený vyvýšený prvek v galerii není ani jeden.
+   20. srpna skončil úplně, i jako výpis. Doktrína se změnila na
+   Davidovo výslovné přání (docs/03-design.md, oddíl ZMĚNA DOKTRÍNY):
+   skeuomorfismus končí a nastupuje plochý minimalismus podle MUI
+   a HeroUI. Rozpočet stál na větě "na obrazovce je nejvýš jeden
+   vystouplý předmět" a v plochém systému je karta běžná stavební
+   jednotka, ne výjimka. Celé zdůvodnění, včetně naměřených čísel,
+   drží hlavička preview/elevace.js, což je soubor, který nahradil
+   preview/vyvysene.js.
 
-   A TEĎ TO DŮLEŽITÉ, PROTOŽE JINAK BY SE TA TŘI ČÍSLA ČETLA JAKO VADA
-   NÁVRHU. Nejsou. Změřeno v ŽIVÉ appce nad index.html se zkušebními daty
-   na třech skutečných telefonech, rozpočet proti .stage:
+   CO SE POČÍTÁ MÍSTO TOHO
 
-     obrazovka     iPhone 16   iPhone 14   iPhone SE   rámeček galerie
-                    402x874     390x844     375x667       302x648
-     Scenarios       3,1 %       3,3 %       4,6 %         26,0 %
-     Radar           9,9 %      10,7 %      14,8 %         20,5 %
-     Přihlášení     13,4 %      13,9 %      17,9 %         19,8 %
-
-   Sloupce 390 a 375 jsou po zásahu přeměřené znovu, už opraveným
-   projdi.js, a vyšly do desetiny stejně; sloupec 402 zůstává z prvního
-   měření a přeměřený není.
-
-   V appce tedy strop 18 drží na všech třiceti obrazovkách a na všech
-   třech velikostech; nejtěsnější je Přihlášení na iPhonu SE se 17,9 %.
-   Rozdíl je geometrie rámečku, ne návrh: plocha obsahu má v rámečku
-   246 na 505, tedy 124 230 bodů čtverečních, kdežto na iPhonu 16 měří
-   346 na 749, tedy 259 154, což je 2,09 krát víc. Předmět s pevnou
-   velikostí v bodech se přitom nezmění: přístroj na Radaru měří 160 na
-   160 v rámečku i v appce, a podíl proto vyjde přesně o ten násobek
-   vyšší (20,5 ku 9,9 je 2,07). Kde se předmět roztahuje do šířky
-   plochy, je násobek menší, protože roste s ní: přihlašovací pole dá
-   19,8 ku 13,4, tedy 1,48. A kde je ve fragmentu zástupný obsah, je
-   násobek naopak větší: pult na Scenarios se v galerii natáhne přes
-   celou šířku plochy a dá 26,0 ku 3,1, tedy osminásobek.
-
-   Že je rámeček užší než každý skutečný telefon, tenhle soubor už
-   přiznává u výjimky Hlavní nabídka. Tady to platí podruhé a hůř.
-
-   ROZHODNUTO: ROZPOČET PLOCHY TADY PŘESTÁVÁ BÝT BRANOU.
-
-   Ze dvou cest, které tenhle soubor nabízel (odstěhovat měření tam, kde
-   je geometrie skutečná, nebo dopsat těm třem obrazovkám vlastní tabulku
-   výjimek s povinným důvodem), platí ta první. Rozhoduje jediný důvod:
-   rámeček nezkresluje tři obrazovky, zkresluje všech třicet. Tabulka
-   výjimek se píše na jednotlivý případ, kdežto tady je křivé měřidlo,
-   a zbylých dvacet sedm obrazovek by jím procházelo dál jen proto, že
-   mají do stropu daleko. Výjimka by tedy zelenou barvu vyrobila, ne
-   naměřila. Výjimky v tabulce VYJIMKY níž jsou navíc z VÝŠKY obrazovky
-   a na rozpočet plochy se vědomě nevztahují.
-
-   Co z toho plyne pro tenhle soubor:
-
-     - sloupec se jmenuje vyvysRamec, ne vystoupleProc, aby se nedal
-       splést s rozpočtem z doktríny; je to podíl proti obdélníku .stage
-       RÁMEČKU, tedy proti ploše 246 na 505 bodů,
-     - do počtu problémových nevstupuje, ale je vidět: u řádku stojí
-       značka a v závěrečném řádku počet obrazovek nad osmnácti,
-     - strop 18 se nesnižuje a nikam nemizí, jen se měří jinde.
-
-   Rozpočet z doktríny hlídá od téhle chvíle preview/projdi.js: appka na
-   390 na 844, všech 31 pohledů, tentýž seznam prvků z preview/vyvysene.js
-   a tentýž jmenovatel .stage, a číslo jde do návratového kódu. Nový
-   skript kvůli tomu vznikat nemusel, protože projdi.js otevírá skutečnou
-   appku ve skutečné velikosti telefonu od začátku; jen do 19. srpna
-   počítal proti .screen a z vlastní sady devíti selektorů. Na stole totéž
-   vypisuje preview/stul.js na pěti šířkách, tam je nejvýš 6,4 procenta.
-
-   TŘETÍ PODMÍNKA PLÁNU ("rozdíl rozpočtu proti .screen a proti .stage je
-   na telefonu nula") NEPLATÍ, A NEPLATÍ ANI V APPCE. Změřeno: v rámečku
-   galerie je poměr ploch 1,569; v appce na 390 na 844 je 1,371 na
-   obrazovkách s lištou (.screen 390 na 844, .stage 334 na 719) a 1,220
-   na těch bez ní (.stage 334 na 808, tedy Úvod, Zápis a Přihlášení).
-   Jmenovatel se proto sjednocuje na .stage ve všech čtyřech branách, jak
-   plán žádá, ale číslo proti .screen zůstává zhruba o třetinu nižší
-   a s číslem proti .stage se srovnávat nedá.
+   Sloupec elevaci: kolik různých receptů stínu na obrazovce stojí
+   a kolik z nich není na žebříku doktríny (0, 1, 4, 8, 24). Branou
+   tady taky není, a je to tentýž důvod jako u rozpočtu: v galerii
+   stojí zástupný obsah, ne appka, takže se tu nemusí objevit recept,
+   který v appce je. Branou je to v preview/projdi.js nad živou appkou.
+   Tady je to signál tvaru: když v galerii přibude recept, který na
+   žebříku není, je vidět hned a v tom fragmentu, kde vznikl.
 
    Použití:  python3 preview/build.py && node preview/check.js */
 
@@ -139,10 +84,11 @@
 const path = require('path');
 const zlib = require('zlib');
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
-// Seznam vyvýšených prvků je v repozitáři jednou a sdílejí ho čtyři brány,
-// viz preview/vyvysene.js. Do stránky se posílá argumentem, protože zmer()
-// běží v prohlížeči a na proměnné z Node nedosáhne.
-const { VYVYSENE } = require('./vyvysene');
+// Žebřík elevace je v repozitáři jednou a sdílejí ho čtyři brány, viz
+// preview/elevace.js (nahradil preview/vyvysene.js při změně doktríny
+// 20. srpna). Do stránky se posílá argumentem, protože zmer() běží
+// v prohlížeči a na proměnné z Node nedosáhne.
+const { ELEVACE, ZMER_ELEVACE } = require('./elevace');
 
 const root = path.resolve(__dirname, '..');
 const file = 'file://' + path.join(root, 'nahled/index.html');
@@ -419,6 +365,32 @@ const jasKanalu = (r, g, b) => {
 };
 const pomerJasu = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
+/* Jas tuše složené na vykreslený podklad. BEZ TOHOHLE KROKU BY SE OD
+   20. SRPNA MĚŘILO O DOST LÍP, NEŽ JAK TO VYPADÁ.
+
+   Nová doktrína (docs/03-design.md, oddíl Barva) přebírá z MUI text
+   jako černou nebo bílou S KRYTÍM: text.primary rgba(0,0,0,0.87),
+   text.secondary rgba(0,0,0,0.6), v Noci rgba(255,255,255,0.7).
+   getComputedStyle vrátí to krytí s sebou, jenže do 20. srpna tady
+   stálo jasKanalu(m[0], m[1], m[2]), tedy první tři čísla ze zápisu
+   a čtvrté zahozené. Text s krytím 0.6 se proto počítal jako plná
+   černá a naměřený poměr vycházel VÝŠ, než jaký na obrazovce je.
+   U rgba(0,0,0,0.6) na bílé je rozdíl mezi 21:1 a 5.74:1.
+
+   Skládá se na skutečný pixel podkladu, ne na token. Proto se sem
+   posílají kanály nejtmavšího a nejsvětlejšího nalezeného pixelu
+   zvlášť: složení na tmavý a na světlý podklad dá jiné číslo a platí
+   ten horší z obou, přesně jak to žádá oddíl Druhé měření. */
+const jasTuse = (tus, r, g, b) => {
+  const m = String(tus).match(/[\d.]+/g);
+  if (!m || m.length < 3) return jasKanalu(0, 0, 0);
+  const a = m.length > 3 ? Number(m[3]) : 1;
+  return jasKanalu(
+    Number(m[0]) * a + r * (1 - a),
+    Number(m[1]) * a + g * (1 - a),
+    Number(m[2]) * a + b * (1 - a));
+};
+
 /* Kde se text nesmí měřit proti tokenu. Sklo a povrch předmětu
    (--surf-a) i drážka (--well-a se stínem uvnitř) jsou jiný podklad než
    panel, a právě proti panelu je tuš 3 změřená. Přesně tahle past je
@@ -592,29 +564,18 @@ const VYJIMKY_KONTRAST = {
      seznamu, tedy popisek v T5 a v tuši 2. Změřeno po přestavbě: brána
      ho mezi nálezy nehlásí ani ve Dni, ani v Noci. */
 
-  /* Váha fáze v pipeline Runwaye. JE od stavu a je to nejtěsnější
-     výsledek celé brány: v klidu 4.81:1, ve zvýrazněném stavu 4.41:1.
-     Tuš 3 má nad laťkou zhruba 0,40 rezervy a vrstva stavu s krytím 0.04
-     stojí přesně tolik, takže to spadne všude, kde tuš 3 leží na řádku,
-     do kterého se dá ťuknout, a kde je zrovna tmavší konec přechodu
-     panelu.
+  /* SEM PATŘILA VÝJIMKA NA PODŘÁDEK RUNWAYE, a zavřelo ji zploštění.
 
-     JE TO TÝŽ NÁLEZ JAKO DŘÍV, JEN NA JINÉM ŘÁDKU. Do sloučení obrazovek
-     ho nesl podřádek Auditu se slovem posun (klid 4.9000:1, zvýrazněno
-     4.4984:1). Po sloučení leží nálezy Auditu níž, tedy nad světlejším
-     místem přechodu, a měří 5,04:1; místo nich propadla váha v procentech
-     u položky pipeline, která se sloučením posunula o tři body svisle
-     (místní odsazení řádku 9 bodů odešlo ve prospěch hustoty z etalonu).
-     Nález se tedy nestěhoval kvůli přestavbě, jen se ukázalo, které
-     políčko je dneska nejtěsnější.
+     Do 20. srpna měl podřádek s vahou v procentech ve Dni 4.81:1 v klidu
+     a 4.41:1 pod vrstvou stavu, tedy pod laťkou 4.5:1. Příčina nebyla
+     v tuši, ale v podkladu: panel byl přechod ze smaltu a text ležel nad
+     jeho tmavším koncem, takže tuš 3 měla nad laťkou jen 0,40 rezervy
+     a vrstva stavu s krytím 0.04 stála přesně tolik.
 
-     Zavřít se to dá dvěma způsoby a ani jeden nepatří do obrazovkové
-     dávky: buď se tuš 3 ve Dni přepočítá znovu, tentokrát i pro stav pod
-     textem (dnešní #606060 je z auditu, který stav neznal, viz
-     03-design.md), nebo podřádek na hodnotové straně řádku přestane být
-     tuší 3. Obojí je rozhodnutí o paletě, ne o komponentě. */
-  'den|Runway|span.sub|40 %': 'tuš 3 má nad laťkou 0,40 rezervy a vrstva stavu '
-    + 'stojí přesně tolik; klid 4.81:1, zvýrazněno 4.41:1',
+     Zploštěním přechod zmizel: panel je jedna barva a tuš 3 se z #606060
+     posunula na rgba(0, 0, 0, 0.6), tedy 5.74:1 na bílé. Rezerva je
+     1,24 místo 0,40 a vrstva stavu ji nespotřebuje. Brána sama zakazuje
+     mrtvé výjimky, tak tahle odchází. */
 
   /* Podřádek Auditu odsud odešel, a odešel proto, že brána sama
      zakazuje mrtvé výjimky. Do sloučení obrazovek to byl nejtěsnější
@@ -753,63 +714,70 @@ const SBER_RADKU = () => {
   return out;
 };
 
-const zmer = (vyvysene) => [...document.querySelectorAll('.phone-slot')].map(slot => {
-  const e = slot.querySelector('.screen');
-  const stage = e.querySelector('.stage');
-  const cap = slot.querySelector('.slot-cap');
-  /* Čitatel je celé čelo bez lišty: medailon v liště se do rozpočtu
-     nepočítá, doktrína ho bere jako součást rámu appky. */
-  const raised = [...e.querySelectorAll(vyvysene)]
-    .filter(n => !n.closest('.dock'))
-    .map(n => { const r = n.getBoundingClientRect(); return r.width * r.height; })
-    .reduce((a, c) => a + c, 0);
-  const sr = e.getBoundingClientRect();
-  const st = stage ? stage.getBoundingClientRect() : null;
-  // Galerie rámeček zmenšuje, takže rect vrací zmenšené pixely. Vzdálenost
-  // se musí převést zpátky na pixely panelu, jinak by pravidlo o vzduchu
-  // nad lištou platilo v galerii přísněji než v appce: 24 bodů by se měřilo
-  // jako 31. Poměr ploch měřítko nezajímá, ten vychází stejně.
-  const mer = e.offsetWidth ? sr.width / e.offsetWidth : 1;
-  let clear = null;
-  if (stage) {
-    const kids = [...stage.children].filter(n => n.getBoundingClientRect().height > 0);
-    const last = kids[kids.length - 1];
-    if (last) clear = Math.round((stage.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) / mer);
-  }
-  return {
-    nazev: cap ? cap.textContent.trim() : '?',
-    over: e.scrollHeight - e.clientHeight,
-    stageOver: stage ? stage.scrollHeight - stage.clientHeight : 0,
-    clear,
-    /* JMENOVATEL JE OBDÉLNÍK .stage, ne .screen, a je to změna z 19.
-       srpna. Doktrína měří rozpočet proti ploše displeje a na telefonu
-       to vypadá jako totéž, ale není: .screen nese nahoře stavový řádek
-       a dole lištu a kolem dokola výplň var(--pad-t) a var(--pad-x).
-       Změřeno v rámečku galerie: .screen 302 na 648, .stage 246 na 505,
-       tedy poměr ploch 1,569. Čísla proti .screen jsou tím pádem
-       zhruba o třetinu nižší než čísla proti .stage a NEDAJÍ se s nimi
-       srovnávat.
+const zmer = (vstup) => {
+  /* Žebřík elevace se normalizuje jednou pro celou galerii, ne u každého
+     rámečku: prohlížeč si box-shadow přepisuje do vlastního tvaru (barvu
+     dává dopředu, doplňuje nuly), takže porovnávat řetězec z shadows.js
+     přímo proti getComputedStyle by neselhalo jednou, ale pokaždé. */
+  const zkusebni = document.createElement('div');
+  zkusebni.style.position = 'absolute';
+  zkusebni.style.left = '-9999px';
+  document.body.appendChild(zkusebni);
+  const zebrik = {};
+  Object.keys(vstup.zebrik).forEach(uroven => {
+    zkusebni.style.boxShadow = '';
+    zkusebni.style.boxShadow = vstup.zebrik[uroven];
+    zebrik[getComputedStyle(zkusebni).boxShadow] = uroven;
+  });
+  zkusebni.remove();
 
-       Důvod změny je stolní: v preview/app.css je .screen na stole celé
-       okno včetně trvalého seznamu modulů 240 bodů a zárubní, takže
-       osmnáctiprocentní strop by proti němu neměřil nic. Galerie sice
-       stůl nekreslí (viz hlavičku souboru), ale jmenovatel musí být
-       stejný ve všech čtyřech branách, jinak by dvě brány hlídaly dvě
-       různá čísla pod jedním jménem. Měřítko galerie se do podílu
-       nepromítá, zmenšují se obě plochy stejně.
+  return [...document.querySelectorAll('.phone-slot')].map(slot => {
+    const e = slot.querySelector('.screen');
+    const stage = e.querySelector('.stage');
+    const cap = slot.querySelector('.slot-cap');
+    const sr = e.getBoundingClientRect();
+    // Galerie rámeček zmenšuje, takže rect vrací zmenšené pixely. Vzdálenost
+    // se musí převést zpátky na pixely panelu, jinak by pravidlo o vzduchu
+    // nad lištou platilo v galerii přísněji než v appce: 24 bodů by se měřilo
+    // jako 31.
+    const mer = e.offsetWidth ? sr.width / e.offsetWidth : 1;
+    let clear = null;
+    if (stage) {
+      const kids = [...stage.children].filter(n => n.getBoundingClientRect().height > 0);
+      const last = kids[kids.length - 1];
+      if (last) clear = Math.round((stage.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) / mer);
+    }
+    /* SLOUPEC elevaci BRANOU NENÍ, a je to tentýž důvod, pro který tu
+       branou nebyl ani rozpočet vyvýšené plochy před ním: v galerii
+       stojí zástupný obsah z fragmentů, ne appka nad daty, takže se
+       tady nemusí objevit recept, který v appce doopravdy je. Branou
+       je kázeň elevace v preview/projdi.js nad živou appkou. Tady je
+       to signál tvaru: recept mimo žebřík je vidět hned a v tom
+       fragmentu, kde vznikl.
 
-       SLOUPEC SE JMENUJE vyvysRamec A BRANOU NENÍ. Jmenovatel je sice
-       stejný jako v projdi.js a stul.js, ale plocha, kterou měří, je
-       plocha rámečku 246 na 505, tedy 2,09 krát menší než na iPhonu 16,
-       a předmět s pevnou velikostí v ní zabírá dvojnásobný podíl. Číslo
-       je proto signál tvaru, ne rozpočet z doktríny; celý důvod a kde
-       se rozpočet měří místo toho je v hlavičce souboru, oddíl
-       ROZHODNUTO. */
-    vyvysRamec: st && st.width * st.height
-      ? Math.round(1000 * raised / (st.width * st.height)) / 10 : null,
-    dock: !!e.querySelector('.dock'),
-  };
-});
+       Medailon v liště se do počtu POČÍTÁ, na rozdíl od zrušeného
+       rozpočtu plochy, který ho vyřazoval jako součást rámu appky.
+       Recept stínu je rozhodnutí o povrchu a v liště je stejně platné
+       jako na ploše. */
+    const stiny = {};
+    [...e.querySelectorAll('*')].forEach(n => {
+      const bs = getComputedStyle(n).boxShadow;
+      if (!bs || bs === 'none') return;
+      stiny[bs] = (stiny[bs] || 0) + 1;
+    });
+    const mimo = Object.keys(stiny).filter(x => !(x in zebrik));
+    return {
+      nazev: cap ? cap.textContent.trim() : '?',
+      over: e.scrollHeight - e.clientHeight,
+      stageOver: stage ? stage.scrollHeight - stage.clientHeight : 0,
+      clear,
+      elevaci: Object.keys(stiny).length,
+      mimoZebrik: mimo.length,
+      seznamMimo: mimo,
+      dock: !!e.querySelector('.dock'),
+    };
+  });
+};
 
 (async () => {
   const b = await chromium.launch();
@@ -853,57 +821,90 @@ const zmer = (vyvysene) => [...document.querySelectorAll('.phone-slot')].map(slo
     [...document.querySelectorAll('.phone-slot .screen')]
       .filter(e => e.innerText.trim().length >= 12).length);
 
-  const den = await p.evaluate(zmer, VYVYSENE);
+  const den = await p.evaluate(zmer, { zebrik: ELEVACE });
   await p.evaluate(() => { document.body.className = 'skin-noc'; });
   await p.waitForTimeout(400);
-  const noc = await p.evaluate(zmer, VYVYSENE);
+  const noc = await p.evaluate(zmer, { zebrik: ELEVACE });
 
   const sirka = Math.max(...den.map(r => r.nazev.length), 18);
-  console.log('obrazovka'.padEnd(sirka) + '  pretec  plocha  nadListou  vyvysRamec  lista');
+  console.log('obrazovka'.padEnd(sirka) + '  pretec  plocha  nadListou  elevaci  mimoZebrik  lista');
   let spatne = 0;
   let vyjimek = 0;
-  let nadRamec = 0;
+  const mimoVGalerii = new Set();
   den.forEach((r, i) => {
     const n = noc[i] || {};
     const vyjimka = VYJIMKY[r.nazev];
     const neveslo = r.over > 0 || r.stageOver > 0 || (r.clear !== null && r.clear < 24 && r.dock);
     const bad = neveslo && !vyjimka;
-    /* Sloupec vyvysRamec do počtu problémových NEVSTUPUJE a je to
-       rozhodnutí, ne opomenutí; celý důvod je v hlavičce souboru,
-       oddíl ROZHODNUTO. Krátce: jmenovatel je plocha rámečku 246 na
-       505 bodů, což není žádný telefon, a podíl v něm vychází zhruba
-       dvojnásobně proti appce. Osmnáctiprocentní strop z doktríny se
-       měří na skutečné geometrii v preview/projdi.js.
+    /* Sloupce elevaci a mimoZebrik do počtu problémových NEVSTUPUJÍ
+       a je to rozhodnutí, ne opomenutí; celý důvod je v hlavičce
+       souboru. Krátce: galerie kreslí zástupný obsah z fragmentů, ne
+       appku nad daty, takže se tu nemusí objevit recept, který v appce
+       je. Branou je kázeň elevace v preview/projdi.js nad živou appkou.
 
-       Napsat se to ale musí, jinak by se dalo přehlédnout, že plochy
-       na obrazovce mezi dvěma sestaveními přibylo. Značka je proto
-       vidět a počet jde do závěrečného řádku, jen nezvedá číslo
-       problémových. */
-    const nadStropem = r.vyvysRamec !== null && r.vyvysRamec > 18;
+       Napsat se to ale musí, jinak by se dalo přehlédnout, že do
+       fragmentu přibyl další recept stínu. Do závěrečného řádku proto
+       jde, kolik různých receptů mimo žebřík galerie vůbec zná. */
+    r.seznamMimo.forEach(x => mimoVGalerii.add(x));
+    (n.seznamMimo || []).forEach(x => mimoVGalerii.add(x));
     if (bad) spatne++;
-    if (nadStropem) nadRamec++;
     if (neveslo && vyjimka) vyjimek++;
     console.log(
       r.nazev.padEnd(sirka) +
       String(r.over).padStart(8) +
       String(r.stageOver).padStart(8) +
       String(r.clear === null ? '-' : r.clear).padStart(11) +
-      (r.vyvysRamec === null ? '-' : r.vyvysRamec.toFixed(1)).padStart(12) +
+      String(r.elevaci).padStart(9) +
+      String(r.mimoZebrik).padStart(12) +
       (r.dock ? '   ano' : '   ne') +
       (bad ? '   <<< POZOR' : (neveslo && vyjimka ? '   roluje se, výjimka: ' + vyjimka : '')) +
-      (nadStropem ? '   (v rámečku nad 18, není brána)' : '') +
-      (n.vyvysRamec !== r.vyvysRamec ? '   (Noc se liší)' : '')
+      (n.elevaci !== r.elevaci ? '   (Noc se liší)' : '')
     );
   });
+  const nadRamec = mimoVGalerii.size;
 
   // Kontrast textu proti nejhoršímu místu přechodu panelu
   const kontrast = await p.evaluate(() => {
-    const lum = hex => {
-      const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
-        .map(c => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+    /* TEXT JE OD 20. SRPNA ČERNÁ S KRYTÍM, NE PLNÁ BARVA, a tenhle
+       výpočet se s tím musel naučit počítat. Nová doktrína
+       (docs/03-design.md, oddíl Barva) přebírá z MUI text.primary
+       rgba(0,0,0,0.87), text.secondary rgba(0,0,0,0.6) a jejich noční
+       protějšky z bílé, protože text s krytím sedne na jakoukoliv
+       plochu. Do 20. srpna tady stálo lum(hex), které umělo jedině
+       zápis '#rrggbb': jakmile token dostal krytí, vracelo NaN
+       a řádek se vypsal jako 'NaN:1 ok'. Byla to tichá díra, ne pád.
+
+       Barva s krytím se nejdřív složí na podklad, teprve pak se z ní
+       počítá jas. Je to tentýž postup, jaký doktrína žádá po pixelovém
+       měření (oddíl Druhé měření): rozhoduje, co je pod písmenem
+       doopravdy, ne co je v tokenu. */
+    const rozloz = barva => {
+      const t = String(barva).trim();
+      if (t[0] === '#') {
+        const h = t.length === 4
+          ? '#' + t[1] + t[1] + t[2] + t[2] + t[3] + t[3] : t;
+        return { r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16),
+                 b: parseInt(h.slice(5, 7), 16), a: 1 };
+      }
+      const m = t.match(/[\d.]+/g);
+      if (!m || m.length < 3) return { r: 0, g: 0, b: 0, a: 1 };
+      return { r: +m[0], g: +m[1], b: +m[2], a: m.length > 3 ? +m[3] : 1 };
+    };
+    const naPodklad = (barva, podklad) => {
+      const f = rozloz(barva), p2 = rozloz(podklad);
+      return { r: f.r * f.a + p2.r * (1 - f.a),
+               g: f.g * f.a + p2.g * (1 - f.a),
+               b: f.b * f.a + p2.b * (1 - f.a), a: 1 };
+    };
+    const lum = c => {
+      const v = [c.r, c.g, c.b].map(x => x / 255)
+        .map(x => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)));
       return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
     };
-    const pomer = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const pomer = (tus, podklad) => {
+      const x = lum(naPodklad(tus, podklad)), y = lum(rozloz(podklad));
+      return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    };
     // Hodnoty se čtou z živé stránky, ať tabulka nezastará proti etalon.css.
     const cti = skin => {
       document.body.className = skin;
@@ -968,16 +969,19 @@ const zmer = (vyvysene) => [...document.querySelectorAll('.phone-slot')].map(slo
         clip: { x: k.x, y: k.y, width: Math.max(1, k.w), height: Math.max(1, k.h) } });
       const d = dekodujPng(snimek);
       let nejtmavsi = 2, nejsvetlejsi = -1;
+      let tm = [0, 0, 0], sv = [255, 255, 255];
       for (let i = 0; i < d.w * d.h; i++) {
         const o = i * d.kan;
         const L = jasKanalu(d.px[o], d.px[o + 1], d.px[o + 2]);
-        if (L < nejtmavsi) nejtmavsi = L;
-        if (L > nejsvetlejsi) nejsvetlejsi = L;
+        if (L < nejtmavsi) { nejtmavsi = L; tm = [d.px[o], d.px[o + 1], d.px[o + 2]]; }
+        if (L > nejsvetlejsi) { nejsvetlejsi = L; sv = [d.px[o], d.px[o + 1], d.px[o + 2]]; }
       }
-      const m = String(k.tus).match(/[\d.]+/g).map(Number);
-      const Lt = jasKanalu(m[0], m[1], m[2]);
+      // Tuš se skládá na každý z obou krajních pixelů zvlášť, protože
+      // text s krytím má na tmavém a na světlém podkladu jiný jas.
       textNaPodkladu.push({ skin: skin.slice(5), ...k,
-        nejhorsi: Math.min(pomerJasu(Lt, nejtmavsi), pomerJasu(Lt, nejsvetlejsi)) });
+        nejhorsi: Math.min(
+          pomerJasu(jasTuse(k.tus, tm[0], tm[1], tm[2]), nejtmavsi),
+          pomerJasu(jasTuse(k.tus, sv[0], sv[1], sv[2]), nejsvetlejsi)) });
     }
     await skryv.evaluate(n => n.remove());
   }
@@ -1051,17 +1055,18 @@ const zmer = (vyvysene) => [...document.querySelectorAll('.phone-slot')].map(slo
           const x1 = Math.min(d.w, Math.round((k.x - r.x + k.w) * mer));
           const y1 = Math.min(d.h, Math.round((k.y - r.y + k.h) * mer));
           let nejtmavsi = 2, nejsvetlejsi = -1;
+          let tm = [0, 0, 0], sv = [255, 255, 255];
           for (let y = y0; y < y1; y++)
             for (let x = x0; x < x1; x++) {
               const o = (y * d.w + x) * d.kan;
               const L = jasKanalu(d.px[o], d.px[o + 1], d.px[o + 2]);
-              if (L < nejtmavsi) nejtmavsi = L;
-              if (L > nejsvetlejsi) nejsvetlejsi = L;
+              if (L < nejtmavsi) { nejtmavsi = L; tm = [d.px[o], d.px[o + 1], d.px[o + 2]]; }
+              if (L > nejsvetlejsi) { nejsvetlejsi = L; sv = [d.px[o], d.px[o + 1], d.px[o + 2]]; }
             }
           if (nejsvetlejsi < 0) return;
-          const m = String(k.tus).match(/[\d.]+/g).map(Number);
-          const Lt = jasKanalu(m[0], m[1], m[2]);
-          const pomer = Math.min(pomerJasu(Lt, nejtmavsi), pomerJasu(Lt, nejsvetlejsi));
+          const pomer = Math.min(
+            pomerJasu(jasTuse(k.tus, tm[0], tm[1], tm[2]), nejtmavsi),
+            pomerJasu(jasTuse(k.tus, sv[0], sv[1], sv[2]), nejsvetlejsi));
           const klic = skin + '|' + r.obrazovka + '|' + r.druh + '|' + k.znacka + '|' + k.text +
             '|' + Math.round(k.x) + ',' + Math.round(k.y);
           naRadku[klic] = naRadku[klic] || { skin: skin.slice(5), obrazovka: r.obrazovka,
@@ -1156,14 +1161,14 @@ const zmer = (vyvysene) => [...document.querySelectorAll('.phone-slot')].map(slo
 
   console.log('\ndata v galerii: žádná, a tak to má být. Obrazovky nesou zástupný');
   console.log('obsah z fragmentů, ' + psane + ' z ' + den.length + ' má na sobě text.');
-  console.log('Rozpočty níž se tedy měří na kratším obsahu, než jaký na obrazovku');
+  console.log('Měření níž se tedy dělá na kratším obsahu, než jaký na obrazovku');
   console.log('doopravdy přijde. Hlídá se tvar a kontrast, ne jestli se vejde plná');
   console.log('obrazovka: zástupný text se vejde skoro vždycky. Viz hlavičku souboru.');
   console.log('chyby v konzoli: ' + (errs.length ? errs.join(' | ') : 'žádné'));
   console.log('obrazovek: ' + den.length + ', problémových: ' + spatne +
               ', rolujících se s výjimkou: ' + vyjimek +
               ', textu pod laťkou: ' + kontrastPotizi +
-              ', nad 18 % v rámečku: ' + nadRamec + ' (není brána, viz hlavičku)');
+              ', receptů stínu mimo žebřík: ' + nadRamec + ' (není brána, viz hlavičku)');
   console.log('snímky sekcí:\n  ' + shots.join('\n  '));
   process.exit(spatne || errs.length || kontrastPotizi ? 1 : 0);
 })();

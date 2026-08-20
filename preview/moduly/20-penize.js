@@ -623,6 +623,13 @@ window.Etalon = window.Etalon || {};
     if (!host) return;
     var G = window.Etalon.graf;
     var sKc = G.stupnice(mesice.map(function (m) { return m.castka; }));
+
+    // Šířka kresby se počítá z počtu sloupců, ne z plochy: dvanáct
+    // měsíců je vždycky 234 bodů, na telefonu i na stole. Bez tohohle
+    // brala pozice sloupce šířku z flex: 1 a vyšla na 26,25 bodu na
+    // 402 proti 39,67 na 1440, změřeno. Pravidla drží grafy.css,
+    // tady se jen řekne, kolik sloupců to je.
+    G.osad(host, mesice.length);
     var ted = D.dnes();
     var stavba = host.childElementCount !== mesice.length;
     if (stavba) host.textContent = '';

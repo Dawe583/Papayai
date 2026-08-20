@@ -277,6 +277,13 @@ window.Etalon = window.Etalon || {};
     var s = G.stupnice(v.mesice.map(function (m) { return m.prijem; }), odtok);
     var nej = s.strop;
 
+    // Šířka kresby se počítá z počtu sloupců, ne z plochy. Runway na
+    // tom byl ze všech grafů nejhůř: díl vyplňoval celou pozici a ta
+    // brala šířku z flex: 1, takže sloupec měřil 27,17 bodu na 402
+    // a 64,17 na 1440, tedy dva a půl krát tolik. Změřeno. Rozměry
+    // drží grafy.css, tady se jen řekne, kolik sloupců to je.
+    G.osad(host, v.mesice.length);
+
     // Vrací procenta pásu, ne body. Výšku pásu drží jedině CSS přes
     // --pas, takže se rovnice mezi fragmentem a modulem zrušila. Dřív
     // se rozešly a flex to tiše dorovnal: modul zapsal 50 bodů do pásu

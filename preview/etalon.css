@@ -1627,14 +1627,37 @@ body.plochy .skupina { background: var(--panel-a); }
 .stats.divided .stat + .stat { border-left: 1px solid var(--rule-d); box-shadow: inset 1px 0 0 var(--rule-l); padding-left: 14px; }
 
 /* ============================================================
-   PŘEDMĚTY. Jediné, co smí vystupovat z panelu.
-   Pravidlo: vystouplá plocha musí být věc, kterou by šlo zvednout.
-   ============================================================ */
+   KARTA. Do 20. srpna se tomuhle říkalo PŘEDMĚT a platilo pravidlo, že
+   vystouplá plocha musí být věc, kterou by šlo zvednout, a že na
+   obrazovce smí být nejvýš jedna. Obojí patřilo ke skeuomorfismu a obojí
+   končí. Zůstává minimalismus, tedy pravidlo, že plocha se použije až
+   jako třetí volba po mezeře a lince.
+
+   Tvar je MUI Card, tedy Paper se zaoblením theme.shape.borderRadius
+   a elevací 1 (Card/Card.js má výchozí elevation 1, Paper/Paper.js
+   sází shadows[elevation]). Rádius 20 bodů nebyl ani MUI (4), ani
+   HeroUI (8, 12, 14); bere se HeroUI large, tedy 14, protože je z těch
+   šesti hodnot nejblíž dosavadnímu tvaru a je to hodnota knihovny.
+
+   V NOCI KRESLÍ HRANU LINKA, NE STÍN. Stín na černém podkladu nemá kam
+   ztmavit: elevace 1 na #000 je změřitelně neviditelná. HeroUI to řeší
+   v tmavém motivu vnitřní světlou hranou (default-layout.js:6, inset
+   0 0 1px rgb(255 255 255 / 0.15)) a appka dělá totéž, jen tokenem
+   --rule-d, aby hrana karty a vlasová linka byly táž barva. Je to jedna
+   věc řečená prostředkem, který na daném podkladu funguje. */
 .obj {
-  border-radius: 20px;
-  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
-  box-shadow: -9px -9px 20px var(--hi), 11px 13px 27px var(--sh);
+  border-radius: var(--r-l);
+  background: var(--surf-a);
+  box-shadow: var(--e-1);
 }
+.skin-noc .obj { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
+/* Karta bez plochy, tedy MUI Card variant outlined. Používá se tam, kde
+   by plná plocha na plné ploše udělala třetí odstín bez důvodu. */
+.obj.obrys { background: transparent; box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
+/* Zvednutá karta, MUI elevace 4. Jen pro to, co se doopravdy zvedá:
+   vysouvací plocha, přetažený řádek, otevřená nabídka. */
+.obj.zvednuta { box-shadow: var(--e-4); }
+.skin-noc .obj.zvednuta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d), var(--h-m); }
 /* Na povrchu předmětu není panel, takže tuš 3 změřená proti panelu tam
    neplatí. Materiálové pravidlo, ne záplata na jednu obrazovku: přebíjí
    se rovnou proměnná, takže si správnou tuš vezme každý potlačený text,
@@ -1642,10 +1665,13 @@ body.plochy .skupina { background: var(--panel-a); }
    povrchu, tak platí totéž. Hlídá to preview/check.js měřením drobného
    textu na vykreslených pixelech. */
 .obj, .instrument { --ink-3: var(--ink-3-surf); }
+/* DŮLEK. Zapuštěná plocha byla ve skeuomorfismu vnitřní stín; naplocho
+   je to prostě tišší plocha s linkou, tedy MUI FilledInput a HeroUI
+   content2. Hloubka se nekreslí, dělá ji rozdíl odstínu. */
 .well {
-  border-radius: 20px;
-  background: linear-gradient(145deg, var(--well-a), var(--well-b));
-  box-shadow: inset 6px 6px 14px var(--sh), inset -6px -6px 14px var(--hi);
+  border-radius: var(--r-m);
+  background: var(--well-a);
+  box-shadow: inset 0 0 0 var(--w-s) var(--rule-d);
 }
 
 /* ============================================================
@@ -2782,7 +2808,19 @@ body.plochy .skupina { background: var(--panel-a); }
    Deadlines, Outreach) na Panelu: na 402 bodech se zkrátí všechny čtyři,
    lišta drží 16 až 386 a přes hranu nejde ani bod. Zkrácené slovo je horší
    než celé, ale lepší než popisek přes hranu přístroje. */
-.slot .nm { font-size: var(--t6); line-height: 1; letter-spacing: var(--t6-ls); text-transform: uppercase; color: var(--ink-3); text-shadow: var(--engrave);
+/* VERZÁLKY A PROSTRKÁNÍ TU SKONČILY, a je to oprava, ne kosmetika.
+   Popisek slotu byl jediné místo v appce, kde se text doopravdy
+   ořezával trojtečkou: Capture na 402 bodech měřil s verzálkami
+   a prokládáním 0.08333em 64,3 bodu do slotu, který má 48. MUI má
+   u BottomNavigationAction popisek jako běžný text velikosti 0.75rem,
+   bez text-transform a bez letterSpacing, viz
+   BottomNavigationAction/BottomNavigationAction.js, pravidlo label.
+   Bez verzálek a prostrkání měří totéž slovo 46,4 bodu, tedy se vejde,
+   a lišta přestala být jediná obrazovka, na které se slova nedočtou.
+
+   Trojtečka zůstává jako pojistka pro jazyk s delšími jmény, ne jako
+   běžný stav. */
+.slot .nm { font-size: var(--t6); line-height: 1; letter-spacing: 0; color: var(--ink-3);
   justify-self: stretch; text-align: center;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   transition: color var(--t-navrat, 0.24s) var(--ease); }

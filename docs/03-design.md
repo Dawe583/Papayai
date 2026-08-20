@@ -1,506 +1,1008 @@
 # Design systém
 
-Skeuomorfismus v čisté černobílé. Cílem je, aby appka vypadala jako přesný
-přístroj, ne jako appka s efekty. To je rozdíl mezi nadčasovým a rokem 2012.
+Plochý minimalismus podle Material UI a HeroUI. Cílem je, aby appka
+vypadala jako přesně odměřené rozhraní, ne jako napodobenina předmětu.
+Plocha, jemná elevace, jedno zaoblení, jasná typografická hierarchie,
+málo barev.
 
 ---
 
-## Metafora
+## ZMĚNA DOKTRÍNY, 20. SRPNA 2026
 
-QuantX je **měřicí přístroj z dílny**. Tělo z černě eloxovaného hliníku, čelní
-panel z bílého smaltu, gravírované popisky, sklo nad ciferníky, vroubkované
-knoflíky, kovové páčky. Někde mezi kalkulačkou od Brauna, magnetofonem Nagra
-a mechanickými stopkami.
+Tenhle dokument byl 20. srpna 2026 přepsán na výslovné přání Davida.
+Jeho slova, doslova:
 
-Referenční svět, ze kterého se čerpá: Dieter Rams, laboratorní a letecké
-přístroje, tiskařský lis, psací stroj, hodinky bez data, klapková cedule na
-nádraží. Referenční svět, ze kterého se **nečerpá**: iOS 6, kůže se stehy,
-dřevěné poličky, plastový lesk, filc.
+> "Chci abys tam pridal co nejvice komponent z MUI a HeroUI, protoze mi
+> prijde ze jsi vubec nic na tom designu neudelal ani nevylepsil. Dale
+> chci aby na telefonu i pc vse vypadalo stejne, grafy a dalsi.
+> Napriklad jako na githubu jak je tam ten graf prispevku, tak mit
+> uplne stejny jako na pc. A myslim si ze uz se nemusis drzet toho
+> skeumorphismu a klidne to predelat, tak aby tam ty komponenty z tech
+> knihoven zapadali, chci vyuzit toho co nejvice jen co jde a klidne
+> muzes ten cely design prekopat, hlavne chci dodrzet aby aplikace byla
+> minimalisticka."
 
-Pravidlo: napodobujeme **materiál a mechaniku**, ne dekoraci. Kůže na
-kalendáři byla dekorace. Vroubkování na knoflíku má funkci: říká prstu, že se
-tím dá otáčet.
+Do 20. srpna tenhle dokument nařizoval skeuomorfismus v čisté
+černobílé, tedy měřicí přístroj z dílny. Tady je jmenovitě, co
+**přestalo platit**, aby to za půl roku nikdo nevrátil omylem v dobré
+víře, že to jenom opravuje regresi:
+
+| Zrušené pravidlo | Kde v tomhle dokumentu stálo | Co platí místo něj |
+| --- | --- | --- |
+| Metafora měřicího přístroje, tělo z eloxovaného hliníku, smaltovaný panel | oddíl Metafora | Metafora žádná. Plocha je plocha, komponenta je komponenta. |
+| Šest materiálů (smalt, ocel, sklo, guma, papír, tuš) | oddíl Materiály | Dva povrchy: podklad a plocha. Rozdíl mezi nimi nese elevace, ne materiál. |
+| Jeden zdroj světla vlevo nahoře pod 145 stupni | oddíl Světlo | Světlo je shora, vodorovný posun stínu je vždy 0 (MUI shadows.js: všech 72 vrstev má x = 0). |
+| Světlá hrana nahoře vlevo a stín dole vpravo u každého povrchu | oddíl Světlo | Stín má tři vrstvy, všechny čistě černé s krytím 0.2, 0.14, 0.12, a žádnou bílou hranu. |
+| Pět úrovní hloubky E0 až E4 a EIN se stíny typu `-9 -9 20 bílá` | oddíl Světlo, tabulka | Pět úrovní elevace 0, 1, 4, 8, 24 z MUI tabulky stínů. Zapuštění (EIN) neexistuje. |
+| Rozpočet vyvýšené plochy do 18 procent displeje | oddíl Vzduch, Rozpočet plochy | Zrušeno jako brána. Práci po něm dělí dvě nové: kázeň elevace (`preview/elevace.js`) a shoda telefonu a stolu (`preview/shoda.js`). Viz oddíl Brány. |
+| Nejvýš jeden vystouplý předmět na obrazovku | oddíl Vzduch, věta 2 | Zrušeno. Karet smí být kolik potřeba, když všechny stojí na téže úrovni elevace. |
+| Test, jestli smí něco vystoupit (tři otázky o zvednutí a mačkání) | oddíl Vzduch | Zrušeno. Plocha se sáhne, když skupina obsahu potřebuje vlastní hranici, ne když se dá fyzicky zvednout. |
+| Rytina, tedy text se stínem 1 bod, jako vlastní efekt | oddíl Typografie | Zrušeno. Text nemá stín nikde a nikdy. |
+| Vroubkování, drážky, zapuštěná lůžka, sklo nad ciferníkem | oddíly Materiály a Komponenty | Zrušeno. Zapuštěná drážka se překresluje na plochu nebo na obrys. |
+| Medailon jako terč s vroubkovaným prstencem, přesahující přes lištu | oddíl Komponenty | Zůstává jako tlačítko se značkou, ale je to plocha na úrovni 4, bez prstence a bez přesahu. |
+| Klapkové počítadlo, budík s ručičkou, sklopná krytka, šuplík s úchytem, knoflík, páčka jako předmět | oddíl Komponenty, tabulka | Nahrazují je MUI protějšky, viz oddíl Komponenty níž. |
+| Nulová sytost, v appce žádná barva | oddíl Barva | Neutrální stupnice zůstává neutrální, ale přibývá jedna akcentní barva. |
+| Odlesk podle náklonu telefonu (pohyblivé světlo) | oddíl Světlo, které se hýbe | Zrušeno. Gyroskop se nečte, `--tilt` se nikam nekreslí. |
+| Zrnitost 3 až 5 procent přes velké přechody | oddíl Světlo | Zrušeno. Ploše bez přechodu není proti čemu pruhovat. |
+| Přechod pod 145 stupni jako podklad obrazovky | oddíly Vzduch a Materiály | Zrušeno. Podklad je jedna plná barva. |
+| Pružiny s odezvou 0.28 až 0.42 a tlumením 0.75 až 0.9 | oddíl Pohyb | Nahrazují je čtyři křivky a sedm dob z MUI transitions. |
+
+**Co se nezrušilo:** rozvržení, mřížka, míry, přístupnost, zvuk a
+haptika. Podrobně hned v následujícím oddíle. Mění se **povrch**, ne
+kostra.
 
 ---
 
-## Vzduch
+## Co zůstává beze změny
 
-Nejdůležitější pravidlo rozvržení a zároveň to, co se v první verzi návrhu
-nepovedlo. Když se skeuomorfismus dělá naivně, skončí to tak, že každá skupina
-obsahu dostane vlastní vystouplou kartu. Výsledkem je hromada polštářů: nic
-nemá přednost, oko nemá kde odpočívat a přístroj vypadá jako appka s efekty.
+Tohle není doporučení, je to výslovné vymezení hranice změny. Kdo bude
+překreslovat povrch, na následující čísla nesahá.
 
-Náprava jsou tři věty.
+| Věc | Hodnota | Kde je zapsaná |
+| --- | --- | --- |
+| Jednotka mřížky | 8 bodů | `--u` v `preview/etalon.css:103`, MUI `createSpacing.js` (spacing(n) = n krát 8) |
+| Stupnice mezer | s1 8, s2 16, s3 24, s4 40, s5 48, s6 72 | `etalon.css:104` až `109` |
+| Vodorovný okraj | 16 bodů, od 600 bodů šířky 24 | `--pad-x`, `etalon.css:127` a `265`, MUI Container gutters |
+| Body zlomu | xs 0, sm 600, md 900, lg 1200, xl 1536 | MUI `createBreakpoints.js` (values), horní meze odečítají 0.05 |
+| Dráhy plochy | ČELO 564, BOK 270, mezera 24, součet 858 | `--mera-deska` v `app.css:358`, MUI Grid pro N = 6, 3 a 9 |
+| Míra prózy | 444 bodů, tedy zhruba 56 znaků | `--mera-text` v `app.css:357`, MUI Container maxWidth xs = Math.max(0, 444) |
+| Šest velikostí písma | T1 60, T1s 48, T2 24, T3 20, T4 16, T5 14, T6 12 | `--t1` až `--t6` v `etalon.css:207` až `225` |
+| Dotykový cíl | nejméně 44 bodů na 44 bodů | Přístupnost bod 9 níž, hlídá `preview/projdi.js` |
+| Kontrast textu | nejméně 4.5:1 proti vykresleným pixelům | Přístupnost bod 1 níž, hlídá `preview/check.js` |
+| Seznam modulů na stole | 240 bodů | `--bok-sirka` v `app.css:351` |
+| Písmo | Space Grotesk, přibalený, osa vah 300 až 700 | `preview/pismo/README.md` |
+| Jazyk rozhraní | čeština, i v hláškách a chybách | celá appka, brána na to není, drží to revize |
+| Pořadí oddělování | nejdřív mezera, pak linka, teprve pak plocha | oddíl Dělicí linky níž |
+| Prázdno je stav | prázdná obrazovka se nezaplňuje výplní | oddíl Stavba obrazovky níž |
 
-**1. Displej JE čelní panel přístroje.** Není to prázdné plátno, na které se
-kladou krabičky. Je to smaltovaná deska. Obsah leží přímo na ní, stejně jako
-tisk leží na desce skutečného přístroje. Pozadí obrazovky proto má vlastní
-přechod pod 145 stupni a tvoří jednu souvislou plochu odshora dolů.
+Rozvržení se nemění. Mění se povrch.
 
-**2. Na obrazovce je nejvýš jeden vystouplý předmět.** Ciferník, hlavní
-tlačítko, počítadlo. Všechno ostatní je rytina, tedy typografie a vlasové
-linky. Medailon v liště se do rozpočtu nepočítá, ten je součástí rámu appky.
+Poslední tři řádky nejsou míra, jsou to pravidla, a přesto stojí v téhle
+tabulce. Důvod je ten, že se nedají odvodit ze součástek: knihovna nemá
+názor na jazyk, na to, jestli se má sáhnout po ploše, ani na to, jak
+vypadá obrazovka bez dat. Kdo bere doktrínu z MUI, tyhle tři si musí
+přinést.
 
-**3. Oddělovat se má v tomhle pořadí:** nejdřív mezerou, pak vlasovou linkou,
-a teprve když ani to nestačí, plochou. Plocha je poslední možnost, ne první.
+---
 
-### Test, jestli smí něco vystoupit
+## ZÁVAZNÉ PRAVIDLO: telefon a stůl vypadají stejně
 
-Než něco dostane pozadí a stín, musí projít všemi třemi otázkami:
+Davidovo vlastní pravidlo, a je v tomhle dokumentu první, protože
+přebíjí každé jiné.
 
-1. **Je to věc, kterou bych mohl fyzicky zvednout?** Karta zakázky ano,
-   skupina tří čísel ne.
-2. **Dá se s tím hýbat, mačkat to nebo otáčet?** Tlačítko ano, nadpis ne.
-3. **Je to na obrazovce jediné takové?** Když by vystouplé věci byly dvě,
-   jedna z nich vystupovat nemá.
+**Táž komponenta má na telefonu a na stole tentýž povrch. Smí se jen
+přeskládat.**
 
-Když neprojde, je to text na panelu. To je výchozí stav, ne ochuzená varianta.
+Rozděleno na měřitelné poloviny:
+
+**Povrch se lišit NESMÍ.** Počet součástek na obrazovce, výška
+součástky, zaoblení, barva podkladu a popředí, velikost buňky mřížky
+a sloupce grafu, velikost písma, váha, prostrkání, proklad, verzálky,
+stín a viditelný rám.
+
+**Rozvržení se lišit SMÍ.** Šířka plochy, počet drah, odsazení okraje,
+směr osy, pořadí prvků a zalomení textu. Přeskládání je celý povolený
+rozsah rozdílu mezi telefonem a stolem.
+
+Příklad, který David sám uvedl: graf příspěvků z GitHubu. Políčko má na
+telefonu tutéž velikost, tentýž odstup a tutéž barvu jako na stole.
+Když se nevejde padesát dva týdnů, ubere se týdnů, ne velikost políčka.
+Nikdy nevznikne mobilní graf a stolní graf jako dvě různé komponenty.
+
+Z toho plyne zákaz, který stojí za vyslovení zvlášť: **žádná komponenta
+nesmí mít v CSS mediální dotaz, který mění některou z těch vlastností
+povrchu.** Mediální dotaz smí měnit jenom rozvržení.
+
+### Graf a mřížka příspěvků
+
+Nejtěžší část pravidla, protože obojí dnes roste s plochou. Není to
+domněnka, je to změřené na sestavené appce, na 402 a na 1440, v obou
+skinech:
+
+| Kresba | Na 402 | Na 1440 | Rozdíl |
+| --- | --- | --- | --- |
+| Mřížka příspěvků, buňka | 4,36 bodu, mezera 2,39 | 6,65 bodu, mezera 3,64 | buňka o 53 procent větší |
+| Cash rok, sloupec | 26,25 bodu, mezera 5 | 39,67 bodu, mezera 8 | sloupec o 51 procent širší |
+| Runway, sloupec | 27,17 bodu, mezera 4 | 64,17 bodu, mezera 8 | sloupec o 136 procent širší |
+| Legenda mřížky, rozestup vzorků | 74,1 bodu | 122,6 bodu | rozestup o 65 procent větší |
+
+Příčinou jsou dva řádky CSS a v obou případech táž chyba: drží se podíl
+místo rozměru. Mřížka je SVG s `width: 100%`, takže se celý viewBox
+natáhne na šířku obalu (`32-github.html:196`), a sloupec grafu je
+`flex: 1`, takže si sloupce mezi sebou rozdělí, co je k dispozici
+(`etalon.css`, `.bars .bar`). Ani jeden z těch zápisů nezná bod.
+
+Co platí místo toho:
+
+- **Buňka mřížky má na obou zařízeních tentýž rozměr v bodech**, včetně
+  mezery mezi buňkami a včetně vzorků v legendě. Buňka se nikdy
+  nepřepočítává z šířky obalu.
+- **Sloupec grafu má na obou zařízeních tutéž šířku, tutéž mezeru
+  a totéž měřítko svislé osy.** Když je na stole plochy víc, zbude
+  vedle grafu volné místo. To je správně: graf není tapeta.
+- **Když se kresba nevejde, ubírají se prvky, ne body.** U mřížky se
+  ubírají týdny, u grafu měsíce. Alternativa, tedy rolování pásku uvnitř
+  vlastního obalu, je také přípustná, protože nemění ani jeden bod
+  kresby; nepřípustné je jedině zmenšení buňky.
+- **Buňka mřížky není dotykový cíl.** Deset bodů se na 44 dotáhnout
+  nedá a předstírat to je horší než to přiznat. Den se čte z popisku nad
+  páskem a celý pásek je pro odečítač obrazovky jedna položka se
+  shrnutím, ne tři sta šedesát devět buněk.
+
+### Kdo to měří
+
+Od 20. srpna `preview/shoda.js`, brána, která na tomhle místě nahradila
+`preview/vyvysene.js`. Otevře sestavenou appku na 402 na 874 (telefon)
+a na 1440 na 900 (stůl), v obou skinech, projde všechny obrazovky
+a porovná tři věci: počet součástek každého druhu, tvar součástky
+(výška, rádius, barva pozadí a popředí) a velikost buňky mřížky
+a sloupce grafu. Třetí míra je nejtvrdší a sedět musí na bod.
+
+Dvě šířky, ne pět: tahle brána se neptá, jak se appka chová v celém
+rozsahu, na to je `preview/stul.js` s pěti stolními šířkami. Ptá se, zda
+se telefon a stůl shodují, a na to stačí jeden zástupce od každého.
+
+Druhou polovinu povrchu porovnává `preview/stul.js`, který od 20. srpna
+otevře appku i na telefonu 390 na 844. Dělba je vědomá, aby dvě brány
+nehlásily jeden nález pod dvěma jmény:
+
+| Brána | Co měří | Kde |
+| --- | --- | --- |
+| `shoda.js` | počet součástek, výška, rádius, barva podkladu a popředí, velikost buňky mřížky a sloupce grafu | 402 proti 1440 |
+| `stul.js` | velikost písma, váha, prostrkání, proklad, verzálky, stín, viditelný rám | 390 proti 1024, 1194, 1280, 1440 a 1920 |
+
+Pět stolních šířek proti jedné telefonní není zbytečnost. Mediální
+dotaz, který povrch rozejde, se nemusí chytit na bodu zlomu 900: kdo
+napíše `@media (min-width: 1440px)`, projde proti 1024 a rozejde se
+teprve na největším monitoru.
+
+Naměřeno při zavedení, 20. srpna: 3250 porovnání proti každé stolní
+šířce, rozdílů nula. Laťka není nastavená na dnešní stav, je nastavená
+na nulu a appka ji náhodou už drží. Kdo ji poruší, poruší ji nově.
+
+Do 20. srpna tohle neměřil nikdo. Sedm bran měřilo buď telefon
+(`check.js`, `projdi.js`, `dev.js`), nebo stůl (`stul.js`), ale ani
+jedna je neporovnala, takže šlo rozbít stůl a nechat všechny brány
+zelené.
+
+Jedna výjimka je vědomá a týká se dotyku, ne vzhledu: průhledný rám,
+kterým si prvek bere cíl ťuknutí na 44 bodů, není povrch. Proto se rám
+měří jen tehdy, když má nenulovou šířku a barvu, která není průhledná.
+Prvek, který si na telefonu bere 44 bodů průhledným rámem a na stole
+minimální výškou, je tatáž komponenta.
+
+---
+
+## Stavba obrazovky
+
+Obrazovka se skládá ze čtyř věcí a z ničeho jiného.
+
+- **Plocha** je obdélník s vlastním podkladem. Říká "tohle patří
+  k sobě". Kterou úroveň dostane a jaký stín k ní patří, drží oddíl
+  Elevace.
+- **Linka** je jednobodová čára v barvě `divider`. Říká "tady jedna věc
+  končí a druhá začíná". Je to nejlevnější oddělovač, který appka má,
+  a proto první volba po mezeře.
+- **Typografie** nese hierarchii. Jedno hlavní číslo na obrazovku, jeden
+  nadpis, zbytek v jedné velikosti. Šest stupňů, nic mezi tím.
+- **Akcent** označuje to, co je aktivní nebo co se dá zmáčknout, a nic
+  jiného. Když je akcent na obrazovce potřetí, dvakrát lže.
+
+### Kdy stín a kdy jen linka
+
+Elevace odpovídá na otázku "jak vysoko", tenhle oddíl na otázku "vůbec".
+
+**Stín má jen to, co v ose z doopravdy leží nad obsahem a co se dá
+zavřít.** Čtyři případy: lišta (4), nabídka, vysunutá plocha a hláska
+(8), dialog a zámek (24). Nic dalšího.
+
+**Všechno ostatní má linku, obrys, nebo nic.** Karta na elevaci 1 je
+hraniční případ a je to jediná úroveň, u které se má nejdřív zkusit
+varianta `outlined`: když skupina obsahu potřebuje jen hranici, dostane
+obrys 1 bod a nula stínu. Stín na elevaci 1 se sáhne teprve tehdy, když
+karty leží nad rolujícím obsahem a musí být poznat, která vrstva se
+hýbe.
+
+Rozhodovací pořadí je pořád stejné a je starší než tahle doktrína:
+**nejdřív mezera, pak linka, teprve pak plocha.** Rozdíl proti
+skeuomorfní verzi je jediný: plocha už není poslední možnost z nouze,
+je to běžná stavební jednotka. Pořadí ale zůstává, protože mezera nic
+nestojí a nikdy nezastará.
+
+**Proč není žebřík ploch čtyřmi pevnými šedými.** Smlouva o tokenech
+navrhovala `--surface-1` až `--surface-4` z HeroUI content1 až content4,
+tedy zinc 100, 200 a 300. Nevzalo se to a důvod je v oddílu Barva:
+zinc má nenulovou sytost (odchylka kanálů 3 až 9 úrovní). Role těch
+čtyř ploch přebírá žebřík elevace: content1 je elevace 1, content2 je
+elevace 4, content3 je elevace 8 a content4 je elevace 24. Role se
+zachovaly, hodnoty se vzaly odjinud.
 
 ### Rytmus mezer
 
-Mezery se berou jen z téhle stupnice, nic mezi tím:
+Mezery se berou jen z téhle stupnice, nic mezi tím. Jednotka je osm,
+každý krok je její násobek.
 
-| Krok | Hodnota | Kde |
-| --- | --- | --- |
-| s1 | 8 | uvnitř dvojice, popisek k hodnotě |
-| s2 | 16 | mezi řádky jedné skupiny |
-| s3 | 26 | první prvek pod stavovým řádkem |
-| s4 | 38 | mezi sekcemi |
-| s5 | 54 | kolem hlavního čísla obrazovky |
-| s6 | 76 | výjimečně, když má obrazovka dýchat úplně |
+| Krok | Hodnota | Násobek | Kde |
+| --- | --- | --- | --- |
+| s1 | 8 | 1 | uvnitř dvojice, popisek k hodnotě |
+| s2 | 16 | 2 | mezi řádky jedné skupiny |
+| s3 | 24 | 3 | první prvek pod stavovým řádkem |
+| s4 | 40 | 5 | mezi sekcemi |
+| s5 | 48 | 6 | kolem hlavního čísla obrazovky |
+| s6 | 72 | 9 | výjimečně, když má obrazovka dýchat úplně |
 
-Vodorovné okraje displeje jsou 28 bodů. Vlasové linky, které oddělují sekce,
-se do okrajů nevejdou, ale jdou přes celou šířku (`.rule.bleed`), protože na
-skutečném panelu je rytá čára vedená přes celou desku.
+Zdroj je MUI `createSpacing(spacingInput = 8)`, jehož `transform(n)`
+vrací osmkrát n (`_mui_system/package/createTheme/createSpacing.js:11`).
 
-### Rozpočet plochy
+**Vodorovný okraj plochy je 16 bodů a od bodu zlomu sm (600) 24 bodů.**
+Zdroj je MUI Container gutters: `paddingLeft` a `paddingRight` začínají
+na `spacing(2)` a v `breakpoints.up('sm')` přecházejí na `spacing(3)`
+(`_mui_system/package/Container/createContainer.js:67` až `72`). Svislý
+okraj shora je 24, tedy tři krát jednotka.
 
-Součet vystouplých ploch (přístroje, tlačítka, počítadla) má zůstat **pod
-18 procenty plochy displeje**. Není to estetický pocit, je to měřitelné číslo
-a hlídá ho `preview/projdi.js` na appce ve skutečné velikosti telefonu, 390 na
-844 bodů, proti obdélníku `.stage`. Rámečkové skripty `preview/dev.js`
-a `preview/check.js` totéž číslo jen vypisují pod jménem `vyvysRamec`: jejich
-rámeček měří 302 na 648 bodů, což není žádný telefon, a podíl v něm vychází
-zhruba dvojnásobný. Když číslo roste, znamená to, že se do rozvržení vracejí
-krabičky.
+Do 20. srpna tady stála jiná čísla: s3 26, s4 38, s5 54, s6 76 a okraj
+28 na všech šířkách. Čtyři z šesti kroků ležely mimo osmičku, takže se
+mezera nedala poskládat ze dvou menších a každé rozvržení si dopočítávalo
+vlastní číslo. `preview/etalon.css` nese správné hodnoty od kompozičního
+systému a doktrína je dohnala až tady. Kolik ta oprava stála, změřeno
+grepem přes `preview/screens` a `preview/moduly`: v sazbě jsou doopravdy
+dva kroky, s3 (121 užití, o 2 body dolů) a s4 (28 užití, o 2 body
+nahoru), zbytek je úklid. Okraj z 28 na 16 vrátil obsahu na 390bodovém
+telefonu 24 bodů, tedy z 14,4 procenta šířky displeje na 8,2.
 
 ### Anatomie obrazovky
 
-Shora dolů skoro každá obrazovka vypadá takhle:
+Shora dolů vypadá skoro každá obrazovka takhle:
 
 ```
 stavový řádek
-   s3
-mikropopisek, tedy kde jsem
-   s4
+   s3 (24)
+popisek, tedy kde jsem
+   s3 (24)
 hlavní číslo nebo název
-   s5
-obsah, seznamy dělené vlasovými linkami
+   s4 (40)
+obsah: seznamy dělené linkami, karty, tabulka, graf
    volné místo
-lišta s medailonem
+lišta
 ```
 
-Hierarchii nese typografie, ne rámečky: rytý mikropopisek nad hodnotou,
-jedno velké číslo na obrazovku, zbytek v jedné velikosti.
+Hierarchii nese typografie, ne rámečky. Na obrazovce je nejvýš jedno
+hlavní číslo (T1) a nejvýš jedna hlavní akce, tedy plné tlačítko. Druhá
+akce je obrysová, třetí a další jsou holý text. Tohle pravidlo nahradilo
+staré "na obrazovce je nejvýš jeden vystouplý předmět": omezuje se počet
+důrazů, ne počet ploch.
 
 ### Prázdno je stav
 
-Když nic nehoří, je pásek prázdný. Když nejsou nezařazené zápisy, je hromádka
-prázdná a obrazovka je z devadesáti procent volná deska. To není nedodělek,
-to je informace: je uklizeno. Appka to nesmí zaplňovat výplní.
+Když nic nehoří, je pásek prázdný. Když nejsou nezařazené zápisy, je
+hromádka prázdná a obrazovka je z devadesáti procent volná. To není
+nedodělek, to je informace: je uklizeno.
+
+**Appka to nesmí zaplňovat výplní.** Zástupný obdélník (Skeleton) je
+povolený jedině tam, kde se na data doopravdy čeká, tedy dokud běží
+dotaz. Jakmile je odpověď prázdná, jde pryč a zůstane věta. Prázdná
+appka je hlavní stav a měří ji `preview/projdi.js` vlastním průchodem.
 
 ---
 
 ## Barva
 
-Nulová sytost. Všechno je černá, bílá a jejich směsi. Žádný modrý ani teplý
-nádech, ani ve stínech. To je tvrdší zadání než neumorfismus na webu, kde stíny
-mají modrý nádech, a je to schválně: bez barvy musí hloubku odvést jen světlo.
+**Patnáct hodnot. Dvanáct neutrálních a jedna akcentní ve dvou tónech.**
+Nic víc. Kdyby měla přibýt druhá barva, zapíše se to sem, ne do CSS.
 
-Tónová stupnice, deset kroků, používá se jich pět najednou:
+### Neutrální stupnice: MUI grey
+
+Přebírá se `_mui_material/package/colors/grey.js`, deset kroků, plus
+černá a bílá z `colors/common.js`:
 
 ```
-K00 #000000   K10 #0A0A0A   K20 #141414   K30 #1E1E1E   K40 #2E2E2E
-K50 #6B6B6B   K60 #A8A8A8   K70 #D6D6D6   K80 #EDEDED   K90 #F7F7F7   K100 #FFFFFF
+50 #fafafa   100 #f5f5f5   200 #eeeeee   300 #e0e0e0   400 #bdbdbd
+500 #9e9e9e  600 #757575   700 #616161   800 #424242   900 #212121
+black #000000   white #ffffff
 ```
 
-Sytost je vždy 0. Když bude potřeba zvýraznit stav (chyba, běžící nahrávání),
-řeší se to **kontrastem a pohybem**, ne barvou. Červená kontrolka je tady
-černá kontrolka, která svítí, tedy tmavne a pulzuje.
+**Proč MUI grey a ne HeroUI zinc.** Rozhodlo měření, ne vkus. MUI grey
+má ve všech deseti krocích odchylku kanálů 0, tedy R = G = B, je to
+opravdová šedá. HeroUI zinc
+(`_heroui_theme/package/dist/colors.js`, `src/colors/zinc.ts`) je
+modře posunutý: zinc 400 #a1a1aa má odchylku 9 úrovní, zinc 500 #71717a
+také 9, zinc 300 #d4d4d8 čtyři, zinc 200 #e4e4e7 tři. Pixelový audit
+náhledu (viz oddíl Druhé měření níž) přitom už jednou odstranil
+odchylku 3 úrovní na zrnu s odůvodněním "nenulová sytost" a srazil ji
+na 0. Vzít zinc by znamenalo vrátit tutéž vadu devítinásobně a schválně.
+Nulová sytost neutrální stupnice je jediná věc, kterou si nová doktrína
+z té staré vědomě nechává, protože je změřená.
 
----
+Kontrast šedých proti bílé, spočtený podle WCAG:
+grey 600 4.61:1, grey 700 6.19:1, grey 800 10.05:1, grey 900 16.10:1.
+Pod grey 600 už žádná šedá nesmí nést text.
 
-## Světlo
+### Text
 
-Nejdůležitější pravidlo celého systému.
+Z `_mui_material/package/styles/createPalette.js`, funkce `getLight`
+a `getDark`. Text není nikdy plná černá, je to černá s krytím, takže
+sedne na jakoukoliv plochu.
 
-- **Jeden zdroj světla, vlevo nahoře, pod úhlem 145 stupňů.** Stejný ve všech
-  obrazovkách, ve všech skinech, ve widgetech i v ikoně.
-- Světlo se nikdy neotáčí podle prvku. Prvek se otáčí podle světla.
-- Každý povrch má proto **světlou hranu nahoře vlevo** a **stín dole vpravo**.
-- Zapuštěný prvek to má obráceně a je to jediný způsob, jak se v černobílé pozná
-  díra od kopečku.
+| Role | Den | Noc | Kontrast Den | Kontrast Noc |
+| --- | --- | --- | --- | --- |
+| hlavní | `rgba(0,0,0,0.87)` = #212121 | `#ffffff` | 16.10:1 | 21.00:1 |
+| vedlejší | `rgba(0,0,0,0.6)` = #666666 | `rgba(255,255,255,0.7)` = #b2b2b2 | 5.74:1 | 9.90:1 |
+| vypnutý | **#757575 (grey 600)** | **#8c8c8c** | 4.61:1 | 6.25:1 |
 
-Stupnice hloubky, pět úrovní, převzatá z neumorfismu na webu a zbavená barvy:
+Vypnutý text je **vědomá odchylka od MUI**. MUI má
+`text.disabled = rgba(0,0,0,0.38)`, což na bílé dá #9e9e9e a kontrast
+2.68:1. WCAG 1.4.3 sice vypnuté prvky z laťky vyjímá, jenže
+`preview/check.js` měří každé políčko textu, které v appce stojí, a
+výjimku pro vypnutý stav nezná a znát nemá. Levnější je zvednout barvu
+než učit bránu rozeznávat vypnutost. Proto grey 600.
 
-| Úroveň | Použití | Vnější stín |
+### Akcentní barva
+
+Jedna, z `createPalette.js`, funkce `getDefaultPrimary` plus
+`colors/blue.js`:
+
+| Tón | Hodnota | Kde |
 | --- | --- | --- |
-| E0 | podklad panelu | žádný |
-| E1 | drobná dlaždice, štítek | `-4 -4 10 bílá 0.9` a `5 6 12 černá 0.28` |
-| E2 | karta, tlačítko | `-9 -9 20 bílá 0.95` a `11 13 27 černá 0.34` |
-| E3 | vysunutý modul, knoflík | `-13 -13 27 bílá 1.0` a `16 19 38 černá 0.40` |
-| E4 | dialog nad vším | `-16 -16 34 bílá 1.0` a `22 26 52 černá 0.48` |
-| EIN | zapuštění, stisk, sklo | `inset 7 7 15 černá 0.34` a `inset -7 -7 15 bílá 0.95` |
+| main (Den) | `#1976d2` (blue 700) | vybraný stav, zaostření, aktivní záložka, hlavní tlačítko |
+| dark (Den) | `#1565c0` (blue 800) | najetí na hlavní tlačítko |
+| main (Noc) | `#90caf9` (blue 200) | totéž v Noci |
+| text na akcentu | `#ffffff` v Den, `rgba(0,0,0,0.87)` v Noc | contrastText |
 
-V tmavém skinu se hodnoty nepřevrací. Bílá zůstává nahoře vlevo, jen je slabší
-(0.10 až 0.18), a černý stín je hlubší. Kdyby se stíny prohodily, světlo by
-přišlo zprava zdola a celý přístroj by se rozpadl.
+Kontrasty: #1976d2 na bílé 4.60:1 a bílá na #1976d2 také 4.60:1,
+#1565c0 pod bílým textem 5.75:1, #90caf9 na černé 12.00:1.
 
-**Zrnitost**: přes každý velký přechod jde šum 3 až 5 procent. Bez něj vzniknou
-na velkých černobílých přechodech pruhy, zvlášť na OLED. Šum se generuje
-shaderem, ne obrázkem, aby nebylo vidět opakování dlaždice.
+**Proč MUI blue a ne HeroUI #006FEE.** Na světlém podkladu jsou skoro
+totožné (4.60:1 proti 4.66:1) a rozhodnout se muselo podle Noci.
+HeroUI drží v tmavém režimu tentýž #006FEE, což na černé dá 4.51:1,
+tedy jednu setinu nad laťkou. MUI v tmavém režimu akcent zesvětlí na
+#90caf9 a dá 12.00:1. Appka má skin Noc na plné černé, takže rezerva
+jedné setiny je nepoužitelná.
 
----
+### Co se nepřebírá
 
-## Světlo, které se hýbe
+MUI má šest sémantických barev (primary, secondary, error, warning,
+info, success) a HeroUI také šest. **Nepřebírá se ani jedna kromě
+primary.** Minimalismus znamená málo barev a šest hue je pravý opak.
 
-Podpisová vlastnost. Telefon má gyroskop, takže **odlesk na kovu a na skle se
-posouvá podle náklonu**. Nakloním telefon a po hraně knoflíku přejede světlo,
-sklo nad ciferníkem chytne odlesk, gravírovaný text na okamžik vystoupí.
+Závažnost se proto nekreslí barvou. Chyba, varování a úspěch se
+poznají slovem, ikonou a umístěním, přesně jako dneska. Alert má podklad
+grey 100, obrys grey 300 a ikonu v barvě textu. Kdo bude chtít červenou
+u nevratné akce, ať to zdůvodní a zapíše sem, ne ať to udělá.
 
-Detaily:
+### Plochy a linky
 
-- Rozsah je malý, plus minus 12 stupňů náklonu odpovídá posunu odlesku o pár
-  bodů. Musí to být na hranici vnímatelnosti, jinak je to atrakce.
-- Reaguje jen sklo, leštěný kov a hrany. Papír a guma ne, protože ty se
-  v realitě nelesknou.
-- Vypnout se dá jedině páčkou Pohyblivé světlo v Nastavení, tedy volbou
-  člověka přímo v appce. Na systémové snížení pohybu appka vědomě
-  nereaguje, viz oddíl Přístupnost, bod 4.
+| Token | Den | Noc | Zdroj |
+| --- | --- | --- | --- |
+| podklad obrazovky | `#ffffff` | `#000000` | MUI `background.default`, Noc z dnešního OLED podkladu |
+| plocha | `#ffffff` plus překryv podle elevace | `#000000` plus bílý překryv | MUI `getOverlayAlpha.js` |
+| dělicí linka | `rgba(0,0,0,0.12)` | `rgba(255,255,255,0.12)` | MUI `divider` |
+| linka v tabulce | `#e0e0e0` (grey 300) | `#525252` | MUI `TableCell.js`, plná barva, aby se nesčítala na překryvech |
 
-Tohle je věc, kterou skeuomorfismus v roce 2013 neuměl, protože se kreslil do
-obrázků. Dneska je z toho shader a je to přesně ten prvek, kvůli kterému bude
-appka působit fyzicky a ne retro.
+Ve Dni je podklad i plocha bílá a odlišuje je jedině stín. To není
+opomenutí, je to MUI: `background.paper` i `background.default` jsou
+obojí `#fff` (`createPalette.js`, `getLight`).
 
----
+V Noci se plocha nezvedá jinou barvou, ale bílým překryvem podle
+elevace, spočteným vzorcem `getOverlayAlpha.js`
+(alfa = round((4.5 krát ln(e+1) + 2) krát 10) / 1000). Na plné černé
+z toho vychází:
 
-## Materiály
-
-Každý povrch v appce je jeden z šesti materiálů. Nic mimo tenhle seznam.
-
-**Smalt (papír)**
-Světlý čelní panel. Přechod K90 do K70 pod úhlem 145 stupňů, jemné zrno, ostrá
-hrana. Nese gravírovaný text. Nelesklý.
-
-**Ocel**
-Broušený kov. Podélné vlákno (anizotropní odlesk), přechod K30 do K10, odlesk
-reaguje na náklon. Používá se na tělo přístroje a na knoflíky.
-
-**Sklo**
-Nad ciferníky a počítadly. Zapuštěná hrana, uvnitř slabý přechod bílé 0.06,
-jeden diagonální odlesk, který se hýbe. Pod sklem je vidět tisk, ale nikdy ne
-interaktivní prvek, protože přes sklo se nedá zmáčknout.
-
-**Guma**
-Tlačítka, která se mačkají často. Matná, K40, měkká hrana, při stisku se
-opticky stlačí o 2 body. Nemá odlesk.
-
-**Papír**
-Seznamy a Kronika. Linkovaný, vlákno papíru jako velmi jemné zrno, tisk
-černou, žádný stín pod textem.
-
-**Tuš**
-Samotný text a čáry. Plná černá nebo plná bílá, nikdy šedá kvůli efektu.
-Šedá se používá jen na potlačený obsah a musí projít kontrastem.
+```
+e0  #000000    e1  #0d0d0d (0.051)   e4  #171717 (0.092)
+e8  #1e1e1e (0.119)                  e24 #2a2a2a (0.165)
+```
 
 ---
 
-## Komponenty
+## Elevace
 
-Katalog je schválně krátký. **Většina obsahu v appce není komponenta**, je to
-text ležící na panelu. Komponenta se sáhne, až když jde o ovládací prvek nebo
-o skutečný předmět.
+**Pět úrovní. Nula, jedna, čtyři, osm, dvacet čtyři.** MUI jich má
+pětadvacet (`_mui_material/package/styles/shadows.js`), appka jich
+používá pět a víc jich mít nesmí.
 
-| Komponenta | Vypadá jako | Chování |
+Recept je vždy stejný: tři vrstvy čistě černé s pevným krytím
+0.2 (umbra), 0.14 (penumbra), 0.12 (ambient), vodorovný posun 0.
+Mění se jen svislý posun, rozostření a rozsah. Konstanty jsou
+`shadowKeyUmbraOpacity`, `shadowKeyPenumbraOpacity`
+a `shadowAmbientShadowOpacity` v `shadows.js`.
+
+| Úroveň | Stín, doslova ze `shadows.js` | Co na ní stojí |
 | --- | --- | --- |
-| **Lišta** | rytá čára přes desku a pod ní ovládání | Dole, na všech obrazovkách. Není to plocha, je to linka se čtyřmi sloty a medailonem |
-| **Medailon** | terč s vroubkovaným prstencem | Hlavní tlačítko s logem. Stisk nabídka, podržení zápis, otočení skok |
-| **Tlačítko** | gumové tlačítko v panelu | Stisk zapustí o 2 body, stín se změní na EIN, krátká haptika |
-| **Páčka** | kovová přepínací páčka | Táhne se, cvakne, drží v poloze. Nahradí systémový přepínač |
-| **Knoflík** | vroubkovaný otočný knoflík | Otáčí se prstem, po zubech haptika, na nastavování hodnot |
-| **Šoupátko** | posuvník s rýhovanou hlavou | Pro rozsahy, s hmatnou stupnicí |
-| **Klapkové počítadlo** | cedule na nádraží | Peníze a velká čísla, překlápí se po číslicích |
-| **Budík** | ciferník s ručičkou pod sklem | Tři na panelu, ručička má setrvačnost a mírně přejede |
-| **Štítek** | vylisovaný štítek z pásky | Popisky sekcí, vytlačený text |
-| **Karta** | tuhý karton | Zakázka, klient. Má tloušťku, hranu a stín |
-| **Šuplík** | zásuvka s úchytem | Vysouvací obsah, tahá se za úchyt |
-| **Kontrolka** | doutnavka za sklem | Stav. Nesvítí barvou, ale jasem a pulzem |
-| **Modul v nabídce** | rytá značka na desce | Ikona a popisek ve dvou sloupcích, bez plochy a bez rámečku |
-| **Sklopná krytka** | krytka nad spínačem | Před nevratnou akcí, musí se odklopit |
+| 0 | `none` | podklad obrazovky, Alert, obrysové plochy, tlačítka |
+| 1 | `0px 2px 1px -1px rgba(0,0,0,0.2), 0px 1px 1px 0px rgba(0,0,0,0.14), 0px 1px 3px 0px rgba(0,0,0,0.12)` | karta, plocha seznamu, tabulka, rozbalovací blok |
+| 4 | `0px 2px 4px -1px rgba(0,0,0,0.2), 0px 4px 5px 0px rgba(0,0,0,0.14), 0px 1px 10px 0px rgba(0,0,0,0.12)` | lišta dole, značka v liště, přibitá hlavička |
+| 8 | `0px 5px 5px -3px rgba(0,0,0,0.2), 0px 8px 10px 1px rgba(0,0,0,0.14), 0px 3px 14px 2px rgba(0,0,0,0.12)` | nabídka, vysunutá plocha, zásuvka, hláska |
+| 24 | `0px 11px 15px -7px rgba(0,0,0,0.2), 0px 24px 38px 3px rgba(0,0,0,0.14), 0px 9px 46px 8px rgba(0,0,0,0.12)` | dialog, zámek, cokoliv přes celou obrazovku |
 
-Sklopná krytka je hezký příklad, jak metafora řeší reálný problém: smazání
-zakázky se nepotvrzuje dialogem, ale odklopením krytky a stiskem spínače pod
-ní. Rychlejší než dialog a omylem se to nestane.
+Odkud těch pět: Paper má výchozí 1, Card dědí Paper, AppBar dědí 4,
+Menu a Popover 8, Dialog 24 (`Paper/Paper.js`, `Card/Card.js`,
+`AppBar/AppBar.js`, `Popover/Popover.js:110`, `Dialog/Dialog.js:306`).
 
-**Medailon** je pohledově nejdůležitější prvek celé appky, takže má vlastní
-pravidla:
+**Vynechané úrovně a proč.** MUI dává SnackbarContent 6
+(`SnackbarContent.js:86`) a Fab 6 a 12 (`Fab/Fab.js`). Hláska se
+skládá na 8, protože rozdíl mezi 6 a 8 nikdo nepozná a šestá hodnota
+v žebříku ano. Fab v appce není.
 
-- Průměr 60 bodů, prstenec 9 bodů, logo 21 bodů. Sedí v kruhovém lůžku
-  o průměru 72 bodů, vyfrézovaném přímo do panelu (EIN).
-- Přesahuje 30 bodů nad rytou linku lišty a linku v tom místě přeruší. Je to
-  jediný prvek v appce, který přesahuje přes jiný prvek, a proto působí jako
-  skutečná součástka zasazená do desky.
-- Prstenec je jediné místo s vroubkováním jemnějším než 3 stupně. Při
-  zmenšení pod 48 bodů (widget, Watch) se vroubkování vypouští, jinak
-  se slije do šedé.
-- Logo je vždy plná černá nebo plná bílá podle skinu, nikdy šedá, nikdy
-  s vlastním stínem. Rytina se dělá lůžkem kolem loga, ne stínem pod ním.
-- Otáčení prstence při nahrávání zápisu je pomalé, jedna otáčka za zhruba
-  půl minuty. Rychlejší už je atrakce. Dřív tu stály běžící stopky; ty
-  v appce nejsou od škrtu hodin a prstenec zůstal jedinému ději, který
-  doopravdy běží na pozadí.
+**Tlačítko nemá elevaci vůbec.** MUI dává contained tlačítku žebřík
+2, 4, 6, 8 podle stavu (klid, najetí, zaostření, stisk), tedy čtyři
+další hodnoty. Appka bere `disableElevation`, které MUI samo nabízí
+(`Button/Button.js:32` a `500`), a stavy nese barvou a krytím. Ušetří to
+polovinu žebříku a je to ta plošší varianta z těch dvou, které knihovna
+sama má.
+
+**Zapuštění neexistuje.** Stará doktrína měla úroveň EIN, tedy
+`inset` stín, a byl to jediný způsob, jak se v černobílé poznala díra
+od kopečku. V plochém systému díra není. Zapuštěná drážka, studna
+a lůžko se překreslují na plochu grey 100 nebo na obrys 1 bod
+`rgba(0,0,0,0.23)`, což je klidový rám MUI OutlinedInputu.
+
+**Změna stínu je animovaná** 300 ms křivkou `cubic-bezier(0.4, 0, 0.2, 1)`
+(MUI Paper, doba `standard`).
+
+---
+
+## Zaobleni, ohraničení, dělicí linky
+
+### Zaobleni: jedna hodnota, 4 body
+
+`_mui_system/package/createTheme/shape.js` má `borderRadius: 4` a je to
+jediná hodnota v celém systému. Bere se doslova. HeroUI má tři hodnoty
+8, 12 a 14 (`dist/default-layout.js`, radius) a nejmenší z nich je
+dvojnásobek celého MUI; nepřebírá se, protože dvě soustavy zaoblení
+vedle sebe jsou přesně ta nekázeň, kterou má minimalismus vyloučit.
+
+Výjimky jsou dvě a obě jsou v MUI také výjimkou, ne volbou:
+
+- **Pilulka**, tedy polovina výšky: Chip 32/2 = 16 bodů
+  (`Chip/Chip.js`), stránkovací položka 32/2 = 16
+  (`PaginationItem.js`), dráha přepínače 14/2 = 7 (`Switch/Switch.js`).
+- **Kruh**, tedy 50 procent: značka, kruhové tlačítko, zaškrtávátko,
+  přepínač, palec šoupátka.
+
+Nic mezi tím. Žádné 6, žádné 10, žádné 12.
+
+### Ohraničení
+
+Jedna tloušťka: **1 bod**. HeroUI používá u obrysových variant 2 body
+(`border-medium`), nepřebírá se: dvě tloušťky by se v tabulce
+a v seznamu sešly vedle sebe a bylo by to vidět.
+
+| Kde | Hodnota |
+| --- | --- |
+| obrysová plocha (Paper outlined) | `1px solid rgba(0,0,0,0.12)` |
+| pole v klidu (OutlinedInput) | `1px solid rgba(0,0,0,0.23)`, v Noci `rgba(255,255,255,0.23)` |
+| pole při najetí | `1px solid` barva hlavního textu |
+| pole při zaostření | `2px solid` akcent, a to je jediné místo v appce, kde je rám dvoubodový |
+| vypnuté pole | `1px solid rgba(0,0,0,0.26)` |
+
+Plocha má buď stín, nebo obrys, nikdy obojí. To je celá varianta
+`elevation` proti `outlined` z `Paper/Paper.js`.
+
+### Dělicí linky
+
+Linka je **blok**, ne border: `height: 1px; width: 100%; border: 0;`
+plus barva `divider`. Důvod je měrný a je už zapsaný v kompozičním
+systému: border se při zlomkovém měřítku zaokrouhlí a vlasová linka
+buď zmizí, nebo se zdvojí.
+
+Pořadí oddělování zůstává z minula, protože to není skeuomorfismus,
+je to hospodárnost: **nejdřív mezerou, pak linkou, a teprve když ani to
+nestačí, plochou.** Rozdíl proti staré doktríně je, že plocha už není
+poslední možnost z nouze. Když skupina obsahu má vlastní hranici,
+dostane kartu na elevaci 1 a je to v pořádku.
+
+Rytá čára přes celou desku (`.rule.bleed`) zůstává, včetně záporných
+okrajů. Je to dělicí linka přes celou šířku plochy a v plochém systému
+dává stejný smysl jako v rytém.
 
 ---
 
 ## Typografie
 
-Od položky 7 backlogu (Davidovo zadání ze 14. srpna) nese celou appku
-jedno přibalené písmo: **Space Grotesk**, proměnná osa vah 300 až 700,
-subset s původem a otiskem v `preview/pismo/README.md`. Appka běží
-offline a pro písmo nesmí sahat na síť, proto je vložené jako base64
-v `preview/etalon.css`.
+**Šest velikostí. Nemění se.** Jsou zavedené kompozičním systémem
+a stojí v `preview/etalon.css:207` až `225`. Písmo je Space Grotesk,
+přibalený, nepřebírá se Roboto.
 
-- **Váha 500** na velká čísla, nadpisy a gravírované popisky, tedy na
-  všechno vyryté. Dřívější dvojici Instrument Serif a Google Sans Flex
-  nahradila jedna rodina, hierarchii drží váha a velikost.
-- **Váha 400** na rozhraní, seznamy, text. Jiné váhy se nepoužívají.
-- **Všechna čísla tabulková.** V přístroji se číslice nesmí kývat.
-- Popisky na panelu **verzálkami s prostrkáním 0.08 em**, jako ražba do kovu.
-- Velikosti: číslo na panelu 64 bodů, nadpis modulu 28, řádek seznamu 17,
-  popisek 12.
+| Stupeň | Velikost | Proklad | Prostrkání | Váha | Kde | Zdroj čísla |
+| --- | --- | --- | --- | --- | --- | --- |
+| T1 | 3.75rem (60) | 1 | -0.00833em | 500 | hlavní číslo obrazovky | MUI h2 |
+| T1s | 3rem (48) | 1 | 0 | 500 | hlavní číslo na úzkém | MUI h3 |
+| T2 | 1.5rem (24) | 1.334 | 0 | 500 | nadpis modulu | MUI h5 |
+| T3 | 1.25rem (20) | 1.6 | 0.0075em | 500 | vedlejší číslo | MUI h6 |
+| T4 | 1rem (16) | 1.5 | 0 | 400 | text, próza | MUI body1 |
+| T5 | 0.875rem (14) | 1.25rem (20) | 0 | 400 | řádek seznamu | HeroUI small |
+| T6 | 0.75rem (12) | 1rem (16) | 0.08333em | 500 | popisek, verzálky | HeroUI tiny |
 
-**Rytina** je vlastní efekt textu: na světlém skinu tmavý text plus 1 bod bílého
-stínu dolů, na tmavém skinu světlý text plus 1 bod černého stínu nahoru. Vypadá
-to, jako by byl text vyrytý do materiálu. Používá se jen na popisky a štítky,
-nikdy na běžný text, protože zhoršuje čitelnost při malé velikosti.
+Prostrkání se u T4 a T5 nepřebírá vůbec a je to záměr: MUI ho počítá
+výhradně pro Roboto a u cizího písma ho sám vynechává.
+
+**Všechna čísla tabulková.** Zůstává z minula. V tabulce a v seznamu
+se číslice nesmí kývat, ať je systém jakkoliv plochý.
+
+**Verzálky.** T6 je jediný stupeň s verzálkami a s prostrkáním. MUI
+dává verzálky ještě tlačítku (variant `button`, `text-transform:
+uppercase`, prostrkání 0.02857em); **to se nepřebírá**, tlačítko
+v appce je psané normálně, jako v HeroUI (`dist/components/button.js`,
+váha 400, bez `uppercase`). Dvě sady verzálek by z minimalismu udělaly
+plakát.
+
+**Rytina se ruší.** Text nemá stín. Nikde, v žádném stupni, v žádném
+skinu.
+
+---
+
+## Stavy
+
+Šest stavů a jedna soustava krytí, doslova z
+`createPalette.js` (`getLight` a `getDark`, klíč `action`):
+
+| Stav | Den | Noc | Zdroj |
+| --- | --- | --- | --- |
+| klid | bez podkladu | bez podkladu | |
+| najetí | `rgba(0,0,0,0.04)` | `rgba(255,255,255,0.08)` | `hoverOpacity` |
+| stisk | tentýž podklad jako najetí | tentýž | vlna se nepřebírá, viz níž |
+| zaostření | `rgba(0,0,0,0.12)` | `rgba(255,255,255,0.12)` | `focusOpacity` |
+| vypnuto | krytí 0.38 na prvku, text grey 600 | totéž | `disabledOpacity` |
+| vybráno | akcent s krytím 0.08 | akcent s krytím 0.16 | `selectedOpacity` |
+
+**Krytí se sčítá, nevrství.** MUI to dělá funkcí `parseAddition`
+(`createThemeNoVars.js`) a je to podstatné, protože jinak by se dva
+stavy na sobě chovaly nepředvídatelně:
+
+```
+vybráno plus najetí     = 0.08 + 0.04 = 0.12   (v Noci 0.16 + 0.08 = 0.24)
+vybráno plus zaostření  = 0.08 + 0.12 = 0.20   (v Noci 0.16 + 0.12 = 0.28)
+```
+
+**Stav se kreslí POD obsah**, ne na pozadí řádku: pseudoprvek
+`::before` s `position: absolute; inset: 0; z-index: 0`, obsah dostane
+`position: relative; z-index: 1`. Zůstává z kompozičního systému a
+důvod je měrný: `check.js` měří kontrast na vykreslených pixelech,
+takže kontrast změřený jednou pak platí ve všech stavech.
+
+**Najetí jen tam, kde je ukazatel.** Celé pravidlo najetí se obaluje do
+`@media (hover: hover) and (pointer: fine)`. MUI to dělá také
+(`@media (hover: none)` ruší podklad u IconButtonu, MenuItemu,
+ListItemButtonu i tlačítka), a na dotyku by jinak zvýraznění zůstalo
+přilepené po ťuknutí. Hlídá to `preview/projdi.js`, úkon
+"po ťuknutí nezůstane přilepené zvýraznění".
+
+**Zaostření z klávesnice** nese každý ovladatelný prvek pořád, v klidu
+průhledné: `outline: 2px solid transparent; outline-offset: 2px`, při
+`:focus-visible` se obarví. Je to HeroUI vzor
+(`dist/utils/classes.js`, `focusVisibleClasses`) a jeho smysl je, že
+zaostření nikdy neposune rozvržení ani o bod. Barva obrysu je akcent,
+ne HeroUI modrá, protože akcent je v appce jenom jeden.
+
+**Dotyková vlna se nepřebírá.** MUI ji má
+(`ButtonBase/TouchRipple.js`, 550 ms, prodleva 80 ms) a byla by to
+jediná věc z celého MUI, kterou by bylo potřeba dopsat ručně ve
+vanilla JS. Stisk se kreslí podkladem a hotovo.
 
 ---
 
 ## Pohyb
 
-Všechno má hmotu. Nic nemizí prolnutím.
+Čtyři křivky a sedm dob, doslova
+z `_mui_material/package/styles/createTransitions.js`:
 
-- Pružiny místo křivek. Odezva 0.28 až 0.42, tlumení 0.75 až 0.9.
-- Stisk je okamžitý (do 80 ms), návrat pomalejší. Tak se chová guma.
-- Modul se vysouvá z panelu jako karta ze slotu, tedy zespodu, s krátkým
-  dojezdem.
-- Ručička budíku dojede k hodnotě, o kousek přejede a vrátí se.
-- Klapkové počítadlo překlápí číslice postupně zprava, ne všechny naráz.
-- Seznamy mají setrvačnost a odraz na konci.
-- Nic neproblikává. Když se něco načítá, ručička se rozkmitá, jako když
-  přístroj hledá signál.
+```
+easeInOut  cubic-bezier(0.4, 0, 0.2, 1)     výchozí, skoro všechno
+easeOut    cubic-bezier(0.0, 0, 0.2, 1)     věc přijíždí na plochu
+easeIn     cubic-bezier(0.4, 0, 1, 1)       věc odjíždí
+sharp      cubic-bezier(0.4, 0, 0.6, 1)     věc se může kdykoliv vrátit
 
-### Jak je to postavené
+shortest 150   shorter 200   short 250   standard 300   complex 375
+enteringScreen 225   leavingScreen 195
+```
 
-Doktrína výš je zadání, `preview/pohyb.css` a `preview/pohyb.js` jsou její
-překlad. CSS umí přechody a klíčové snímky, JavaScript to, co CSS neumí:
-protočit číslici na hodnotu, otočit ručičku o vypočítaný úhel, rozložit
-zpoždění po řádcích a přečíst náklon telefonu.
+Co jakou dobu bere:
 
-Odlesk podle náklonu jde do jediné proměnné `--tilt`, kterou už drží
-`etalon.css` jako registrovanou vlastnost. Kov si podle ní kreslí odlesk
-sám, pohyb do něj jen tlumeně zapisuje. Bez tlumení by odlesk kmital
-s chvěním ruky.
+| Doba | Kde |
+| --- | --- |
+| 150 shortest | podklad při najetí, položka nabídky, řádek seznamu, rozbalovací blok |
+| 200 shorter | popisek pole, otočení značky řazení, ikona |
+| 250 short | tlačítko, jezdec voliče, stránkování |
+| 300 standard | stín plochy, indikátor záložek |
+| 225 enteringScreen | příchod dialogu, hlásky, vysunuté plochy |
+| 195 leavingScreen | jejich odchod |
 
-Vypínač pohybu žádný není, animace a efekty běží všude, na PC i na
-mobilu, bez omezení a výjimek. Je to vědomé rozhodnutí Davida ze
-14. srpna (`16-backlog.md`, položka 7): dřívější vypínání přes systémové
-snížení pohybu a přes plochý režim je zrušené. Plochý režim zůstal jako
-čistě vzhledový přepínač (zahodí přechody, stíny a zrno), pohyb nechává
-běžet v plné době. Stavové animace, tedy pulz kontrolky, otáčení
-prstence a hledající ručička, tím přestaly být výjimkou a jsou prostě
-součástí jednoho pravidla.
+**Příchod je pomalejší než odchod** (225 proti 195). To je celý pohybový
+zákon a nahrazuje pružiny.
+
+Strop 0.45 s zůstává z minula a MUI ho neporušuje ani v nejdelší době
+(375 ms).
+
+**Systémové snížení pohybu se od 20. srpna respektuje.** Doby padnou na
+nulu a obsah se objeví rovnou na místě. Do 20. srpna to bylo obráceně
+a důvod padl se skeuomorfismem: pohyb nesl materiál, dnes nenese nic.
+Zdůvodnění a důsledek pro prohlášení o shodě drží Přístupnost bod 4.
+Vlastní vypínač pohybu v Nastavení žádný není a nepotřebuje být:
+systémové nastavení je jedno místo pro všechny appky.
 
 ---
 
-## Zvuk a haptika
+## Komponenty
 
-Haptika je zapnutá vždycky, zvuk je volitelný a defaultně vypnutý.
+Katalog přestává být katalogem předmětů a stává se katalogem MUI
+komponent. Anatomie se přebírá doslova, v bodech, ze zdrojů uvedených
+u každého řádku.
 
-| Akce | Haptika | Zvuk |
+### Odkud se komponenty berou
+
+**MUI 9.3.1 je výchozí zdroj.** Nese 135 adresářů komponent, tedy
+prakticky všechno, co appka potřebuje, a k tomu vrstvu chování: fokus,
+klávesnici, stavy a role pro odečítač obrazovky. HeroUI 2.4.26 nese
+v balíčku `@heroui/theme` 45 receptů a bere se tam, kde MUI protějšek
+nemá nebo kde je HeroUI verze plošší (vysunutá plocha, psaní tlačítka
+bez verzálek, vzor zaostření).
+
+**Nová komponenta se nekreslí ručně, když ji některá z knihoven má.**
+Pořadí kroků: najít ji v MUI, když tam není, najít ji v HeroUI, a teprve
+když není ani tam, psát vlastní. Vlastní komponenta musí mít v kódu
+napsaný důvod, proč nejde vzít předloha. Není to formalita: appka si do
+20. srpna nakreslila sama počítadlo, budík, knoflík, páčku, šuplík
+a kontrolku, tedy šest komponent, a pro všech šest předloha existovala.
+
+Co appka tímhle pravidlem získává, tedy komponenty, které si kreslila
+sama nebo neměla vůbec: Tabs, Table, Select, Autocomplete, Tooltip,
+Snackbar, Skeleton, Pagination, Breadcrumbs, Badge, Divider,
+LinearProgress, DatePicker.
+
+### Jak se komponenty jmenují
+
+Každá komponenta appky má třídu s předponou `q-`, tedy `q-btn`,
+`q-card`, `q-list`, `q-chip`, `q-switch`, `q-slider`, `q-field`,
+`q-tabs`, `q-dialog`, `q-drawer`, `q-alert`, `q-graf`, `q-mrizka`.
+
+Předpona není ozdoba, je to hranice měření. Brána `preview/shoda.js`
+porovnává telefon se stolem po druzích komponent a druh pozná
+selektorem. Komponenta, kterou selektor nechytí, pro bránu neexistuje
+a nikdo se nedozví, že se na stole rozpadla. **Plocha bez `q-` proto
+nesmí vzniknout.**
+
+Předpona nenahrazuje jméno z knihovny, stojí vedle něj: prvek nese
+`q-btn` i to, co si k němu přinese MUI. Kdo přejmenovává, ať přejmenuje
+i seznam druhů v `preview/shoda.js`, jinak brána ztichne místo toho, aby
+spadla.
+
+### Katalog
+
+| Komponenta | Anatomie | Zdroj |
 | --- | --- | --- |
-| Stisk tlačítka | lehká | tiché cvaknutí gumy |
-| Přehození páčky | tvrdá | kovové cvaknutí |
-| Otáčení knoflíku | jemná po krocích | tikot |
-| Stisk medailonu | střední, s dozvukem | dutší cvak kovu |
-| Překlopení počítadla | žádná | klapnutí cedule |
-| Start stopek | dvojitá | cvak mechaniky |
-| Chyba | dvojitá tvrdá | žádný |
+| **Plocha (Paper)** | zaoblení 4, podklad plochy, buď stín podle elevace, nebo obrys 1 bod `divider`, nikdy obojí | `Paper/Paper.js` |
+| **Karta (Card)** | Plocha na elevaci 1 s `overflow: hidden`; hlavička odsazení 16, tělo 16, poslední dítě dole 24, pata 8 s mezerou 8 | `Card/Card.js`, `CardHeader.js`, `CardContent.js`, `CardActions.js` |
+| **Tlačítko** | výška z rastru, odsazení 6 nahoru a dolu a 16 do stran, minimální šířka 64, zaoblení 4, bez elevace, bez verzálek | `Button/Button.js` plus `disableElevation` |
+| **Kruhové tlačítko** | odsazení 8, ikona 24, tedy 40 na 40; malé 5 a 18, velké 12 a 28 | `IconButton/IconButton.js` |
+| **Značka v liště** | kruhové tlačítko na elevaci 4, průměr 40, uvnitř logo jako maska; **bez prstence, bez vroubkování, bez přesahu přes lištu** | nahrazuje Medailon |
+| **Štítek (Chip)** | výška 32, zaoblení 16, písmo 13, popisek odsazený 12 do stran, podklad `rgba(0,0,0,0.08)`; malý 24 s odsazením 8 | `Chip/Chip.js` |
+| **Seznam** | odsazení 8 nahoře a dole, řádek 8 a 16, ikona minimálně 36, hlavní řádek T4, podřádek T5 v barvě vedlejšího textu | `List/List.js`, `ListItemButton.js`, `ListItemText.js` |
+| **Tabulka** | `border-collapse: collapse`, buňka 16, spodní linka 1 bod `#e0e0e0`, hlavička váha 500 s prokladem 24, hustá varianta 6 a 16 | `Table/Table.js`, `TableCell/TableCell.js` |
+| **Záložky (Tabs)** | lišta minimálně 48, záložka minimálně 90 široká a 48 vysoká s odsazením 12 a 16, indikátor 2 body dole, prodleva 300 | `Tabs/Tabs.js`, `Tab/Tab.js` |
+| **Rozbalovací blok (Accordion)** | hlavička minimálně 48, po rozevření 64, odsazení 0 a 16, tělo 8, 16, 16, značka se otáčí o 180 stupňů za 150 ms | `Accordion/Accordion.js`, `AccordionSummary.js` |
+| **Hláška (Alert)** | Plocha na elevaci **0**, odsazení 6 a 16, ikona 22 s odstupem 12, zpráva odsazená 8 nahoře a dole | `Alert/Alert.js:196` |
+| **Dialog** | Plocha na elevaci 24, vnější okraj 32, maximální výška `calc(100% - 64px)`, titulek T3 s odsazením 16 a 24, tělo 20 a 24, pata 8 s mezerou 8 | `Dialog/Dialog.js`, `DialogTitle.js`, `DialogContent.js` |
+| **Nabídka (Menu)** | Plocha na elevaci 8, seznam 8 nahoře a dole, položka minimálně 48 s odsazením 6 a 16, na stole minimálně auto | `Menu/Menu.js`, `MenuItem/MenuItem.js` |
+| **Pole (TextField outlined)** | vstup 16.5 a 14, obrys jako `fieldset` se zářezem pro popisek, popisek posun `translate(14px, -9px) scale(0.75)`, nápověda T6 s okrajem 3 a 14 | `OutlinedInput/OutlinedInput.js`, `InputLabel.js` |
+| **Přepínač (Switch)** | dráha 34 na 14 se zaoblením 7, palec 20 kruhový, celý terč 58 na 38 s odsazením 12, posun 20 bodů | `Switch/Switch.js` |
+| **Zaškrtávátko** | kruhový terč odsazení 9 kolem ikony 24, tedy 42 na 42 | `Checkbox/Checkbox.js`, `internal/SwitchBase.js` |
+| **Šoupátko (Slider)** | kolejnice 4 s krytím 0.38, palec 20 kruhový, neviditelný terč 42 na 42, při najetí prstenec 8 bodů akcentu s krytím 0.16 | `Slider/Slider.js` |
+| **Ukazatel postupu** | pruh 4 body, podklad zesvětlený akcent, plnění akcent | `LinearProgress/LinearProgress.js` |
+| **Kostra (Skeleton)** | podklad `rgba(0,0,0,0.11)` v Den a `rgba(255,255,255,0.13)` v Noc, pulz 2 s | `Skeleton/Skeleton.js` |
+| **Lišta dole (AppBar)** | Plocha na elevaci 4, výška 56, na šířce od 600 bodů 64, odsazení 16 a od 600 bodů 24 | `AppBar/AppBar.js`, `createMixins.js` |
+| **Popisek (Tooltip)** | podklad `rgba(97,97,97,0.92)`, zaoblení 4, písmo 11 váha 500, odsazení 4 a 8, odstup od terče 14 | `Tooltip/Tooltip.js` |
+| **Vysunutá plocha (Drawer)** | Plocha na elevaci 8, přilne k hraně, na té hraně bez zaoblení | HeroUI `dist/components/drawer.js` |
+
+Vrstvení se bere hotové z `_mui_material/package/styles/zIndex.js`,
+protože v repozitáři je dnes jedenáct různých hodnot:
+lišta 1100, vysunutá plocha a zásuvka 1200, dialog a zámek 1300,
+hláska 1400, popisek 1500, lepivý nadpis uvnitř seznamu 1.
+
+### Co se stalo se starými předměty
+
+Aby to nikdo nemusel dohledávat:
+
+| Starý předmět | Co je z něj teď |
+| --- | --- |
+| Medailon | Značka v liště, kruhové tlačítko na elevaci 4 |
+| Klapkové počítadlo | Obyčejné číslo v T1 s tabulkovými číslicemi |
+| Budík s ručičkou | Kruhový ukazatel postupu, nebo prostě číslo |
+| Páčka | Přepínač (Switch) |
+| Knoflík | Šoupátko (Slider) nebo pole |
+| Šoupátko s rýhovanou hlavou | Šoupátko (Slider) |
+| Sklopná krytka nad spínačem | Dialog s potvrzením, elevace 24 |
+| Šuplík s úchytem | Vysunutá plocha (Drawer) na elevaci 8 |
+| Kontrolka jako doutnavka | Štítek (Chip) se slovem, nebo tečka 8 bodů plus slovo |
+| Štítek z vytlačené pásky | Popisek T6 verzálkami, bez plochy |
+| Karta z tuhého kartonu | Karta (Card) na elevaci 1 |
+| Modul v nabídce jako rytá značka | Řádek seznamu s ikonou 24 |
+| Drážka pole | Pole (TextField outlined) |
+| Studna, lůžko, sklo | Plocha grey 100, nebo obrys 1 bod |
 
 ---
 
 ## Dva skiny
 
-**Den**: bílý smaltovaný panel, černá rytina, ocelové ovládání. Čitelný na
-slunci.
+**Den**: podklad #ffffff, text černá s krytím, plochy bílé odlišené
+stínem, akcent #1976d2.
 
-**Noc**: černě eloxované tělo, bílá rytina, ovládání tmavší než panel. Na OLED
-je podklad plná černá, takže tělo přístroje splyne s displejem a zůstanou jen
-plovoucí prvky.
+**Noc**: podklad #000000, text bílý s krytím, plochy zvednuté bílým
+překryvem podle elevace, akcent #90caf9.
 
-Není to inverze. Světlo zůstává vlevo nahoře, mění se materiál. Přepínání je
-buď podle systému, nebo ručně páčkou v nastavení, a ta páčka je fyzicky nejhezčí
-věc v celé appce, takže stojí za to ji tam mít.
+Není to inverze a není to jiná geometrie. Naměřeno: `preview/stul.js`
+projde 30 obrazovek krát 5 šířek krát 2 skiny a Den se od Noci neliší
+v jediném rozměru. Skin mění barvu, ne rozvržení, a to platí dál.
+
+Přepínání je podle systému, nebo ručně přepínačem v Nastavení.
 
 ---
 
 ## Přístupnost
 
-Skeuomorfismus umí být nepřístupný, když se hloubka plete s informací. Pravidla,
-která to hlídají. Web má prohlášení podle WCAG 2.2 AA, appka by neměla být horší,
-s jednou vědomou a přiznanou výjimkou: zastavení pohybu, viz bod 4.
+Číslování bodů 1, 3, 7 a 9 se nemění, protože se na ně odkazuje kód
+(`preview/check.js:945`, `preview/etalon.css:140`, `preview/etalon.css:495`,
+`preview/projdi.js:1924` a další). Kdo bude body přečíslovávat, ať
+současně opraví ty odkazy.
 
-1. **Kontrast textu minimálně 4.5:1** vůči skutečnému podkladu v místě textu,
-   ne vůči průměru přechodu. Měří se na nejsvětlejším i nejtmavším místě
-   přechodu pod textem.
-2. **Hloubka nikdy nenese informaci sama.** Zapnutá páčka má i popisek nebo
-   polohu, kontrolka má i text stavu.
-3. **Dynamický typ** až do největší velikosti. Panely rostou, text se nikdy
-   neořezává. Klapkové počítadlo se při velkém písmu mění na obyčejné číslo.
-4. **Snížení pohybu** appka vědomě ignoruje a pohyb nechává běžet.
-   Je to rozhodnutí Davida ze 14. srpna (`16-backlog.md`, položka 7):
-   animace a efekty všude, bez omezení a výjimek. Kdo chce klidnější
-   přístroj, má v Nastavení páčku Pohyblivé světlo a plochý režim.
-   Tenhle bod je zároveň jediné místo, kde appka vědomě nesplňuje
-   úroveň AA: kritérium 2.2.2 (Pause, Stop, Hide) žádá u samospouštěného
-   pohybu delšího než pět vteřin mechanismus zastavení, a ten v appce
-   není. Nekonečné animace (pulz kontrolky, otáčení prstence, hledající
-   ručička, dýchání značky) ani setrvačnost plynulého rolování se
-   vypnout nedají: páčka Pohyblivé světlo řídí jen odlesk podle náklonu
-   a plochý režim pohyb nezastavuje. Prohlášení o shodě proto platí
-   jen s touhle výjimkou.
-5. **Snížení průhlednosti** zploští sklo na plnou plochu.
-6. **Zvýšení kontrastu** přidá prvkům jednobodovou obrysovou linku.
-7. **Plochý režim** jako vlastní přepínač: zachová geometrii a rozvržení,
-   zahodí přechody, stíny a zrno. Užitečné i na starším zařízení. Pohyb
-   nezastavuje, od 14. srpna je to čistě vzhledový přepínač.
-8. **VoiceOver** popisuje prvky funkčně, tedy "páčka stopek, vypnuto", ne
-   "obrázek".
-9. **Cíle dotyku minimálně 44 bodů**, i když je knoflík vizuálně menší.
+1. **Kontrast textu minimálně 4.5:1** vůči skutečnému podkladu v místě
+   textu, měřený na vykreslených pixelech, ne proti tokenu. Viz oddíl
+   Druhé měření.
+2. **Elevace nikdy nenese informaci sama.** Zapnutý přepínač má
+   i popisek nebo polohu, vybraný řádek má i značku, ne jenom podbarvení.
+3. **Dynamický typ** až do největší velikosti. Plochy rostou, text se
+   nikdy neořezává.
+4. **Snížení pohybu**, tedy `prefers-reduced-motion: reduce`,
+   se NErespektuje. Doby zůstávají, přechody běží, obsah přijíždí.
 
-### Co ukázalo měření náhledu
+   Je to zapsané rozhodnutí majitele appky, ne opomenutí, a padlo dvakrát.
+   Poprvé 14. srpna (`16-backlog.md`, položka 7), podruhé 20. srpna
+   a šířeji: "nastavil aby vsechny animace a efekty bezeli uplne na vsech
+   zarizenich bez vyjimek. A ty animace a efekty tam opravdu byly vsude
+   nastavene a udelane, aby aplikaci nebyla jen uplne staticka."
 
-Náhled prošel auditem, kde se kontrast neměřil proti tokenům, ale proti
-skutečně vykresleným pixelům pod každým políčkem písmen. Nálezy a stav:
+   Prakticky to znamená, že v repozitáři není jediný dotaz
+   `@media (prefers-reduced-motion)`, že knihovna plynulého rolování jede
+   s `respectReducedMotion: false` (`preview/app.js`, Lenis má ve výchozím
+   stavu `true`) a že plochý režim přestal být vypínačem pohybu.
 
-| Nález | Naměřeno | Stav |
-| --- | --- | --- |
-| Rytý mikropopisek proti tmavšímu konci panelu | 2.60:1 (Den), 3.33:1 (Noc) | opraveno, tuš 3 je teď `#606060` a `#878787` |
-| Sloupečky grafu proti panelu | 1.02:1 | opraveno, sloupec má rytý obrys, 4.92:1 |
-| Nesplněná část fázového pásku | 1.35:1 (Den), 1.09:1 (Noc) | opraveno, dráha má vlastní token `--track`, 3.01:1 |
-| Knoflík páčky proti dráze | 1.19:1 | opraveno, knoflík má obrys a nese značku O a I |
-| Tlačítko bez plochy (`.pill.ghost`) | 1.03:1 | opraveno, má rytou hranici |
-| Drážka hledání proti panelu | 1.68:1 | opraveno, má vnitřní rytou hranu |
-| Stav páčky pro odečítač obrazovky | chybí role i hodnota | v appce `Toggle` s vlastním stylem, tedy `role="switch"` a `aria-checked` |
+   **PŘIZNANÝ DŮSLEDEK.** Je to vědomá odchylka od WCAG 2.3.3 (Animation
+   from Interactions). Kdyby appku měl používat někdo jiný než dva lidé,
+   kteří si ji zadali, tohle je první pravidlo k přehodnocení. Do té doby
+   platí, jak je zapsané, a kdo ho chce změnit, musí se zeptat Davida,
+   ne dokumentu.
+5. **Snížení průhlednosti**, tedy `prefers-reduced-transparency: reduce`,
+   se NErespektuje ze stejného důvodu a stejným rozhodnutím. Průsvitné
+   vrstvy v ploché appce nekreslí materiál, kreslí stav (najetí, vybráno,
+   zaostřeno), a stav je informace. Zploštění by ji neubralo, jen by
+   z appky ubralo odezvu, kterou si David výslovně vyžádal.
+6. **Zvýšení kontrastu** přidá plochám obrys 1 bod.
+7. **Režim bez elevace** jako vlastní přepínač (v kódu se pořád jmenuje
+   plochý režim): zachová geometrii a rozvržení, zahodí stíny.
+   Co neslo hranici stínem, musí ji po zahození stínů nést obrysem
+   s netextovým kontrastem aspoň 3:1. Pohyb nezastavuje, na to je bod 4.
+8. **VoiceOver** popisuje prvky funkčně, tedy "přepínač stopek,
+   vypnuto", ne "obrázek". Mřížka příspěvků je jedna položka se
+   shrnutím, ne tři sta šedesát devět buněk.
+9. **Cíle dotyku minimálně 44 bodů**, i když je prvek vizuálně menší.
+   Měří se, kudy se dá prstem trefit, ne velikost rámečku.
+10. **Zaostření je vidět vždy.** Každý ovladatelný prvek nese obrys
+   i v klidu, jen průhledný (`outline: 2px solid transparent;
+   outline-offset: 2px`), a při `:focus-visible` se obarví akcentem.
+   Smysl toho vzoru je měrný: zaostření nikdy neposune rozvržení ani
+   o bod. Obrys se nesmí rušit přes `outline: none` a netextový kontrast
+   akcentu proti ploše musí být aspoň 3:1. Podrobnosti v oddílu Stavy,
+   měří to `preview/projdi.js` porovnáním obdélníků před zaostřením
+   a po něm.
 
-### Druhé měření, po zavedení materiálů
+### Druhé měření
 
-Tokenový výpočet výše říká, jaký je poměr tuše proti tokenu panelu. Neříká,
-co je pod písmenem doopravdy, protože přes panel jde ještě zrno a ztmavení
-smaltu k okrajům. Druhé kolo se proto měřilo na vykreslených pixelech: u
-každého políčka textu se skryje barva písma, stránka se vyfotí a v jeho
+Tenhle oddíl zůstává celý, protože je to poučení o měření, ne
+o skeuomorfismu, a kód se na něj odkazuje jménem
+(`check.js:425`, `check.js:586`, `check.js:935`, `etalon.css:1028`).
+
+Tokenový výpočet říká, jaký je poměr textu proti tokenu podkladu.
+Neříká, co je pod písmenem doopravdy, protože přes podklad může jít
+další vrstva. Měřilo se proto na vykreslených pixelech: u každého
+políčka textu se skryje barva písma, stránka se vyfotí a v jeho
 obsahovém poli se najde nejsvětlejší a nejtmavší pixel podkladu.
-
-Co to ukázalo a jak to dopadlo:
 
 | Nález | Naměřeno na pixelech | Stav |
 | --- | --- | --- |
-| Mikropopisek v Noci, nejhorší místo panelu | 4.40:1, tedy pod laťkou, ačkoliv token hlásil 4.54:1 | opraveno, tuš 3 v Noci je `#878787`, teď 4.74:1 |
-| Mikropopisek v Dni, pravý dolní roh u lišty | 4.57:1, po přidání smaltu 4.48:1 | opraveno, tuš 3 v Dni je `#606060`, teď 4.67:1 |
-| Zrno přes panel | odchylka kanálů až 3 úrovně, tedy nenulová sytost | opraveno, zrno se skládá z pevně šedé barvy a šumu jen v kanálu alfa, odchylka 0 |
+| Popisek v Noci, nejhorší místo podkladu | 4.40:1, ačkoliv token hlásil 4.54:1 | opraveno |
+| Popisek v Dni, pravý dolní roh u lišty | 4.57:1, po přidání vrstvy 4.48:1 | opraveno |
+| Zrno přes podklad | odchylka kanálů až 3 úrovně, tedy nenulová sytost | opraveno, odchylka 0 |
 
-Rozdíl mezi tokenem a pixelem je poučení, které platí i do appky: **laťka
-4.5:1 se musí měřit proti vykreslenému podkladu, ne proti tokenu.** Jakmile
-přes panel jde jakákoliv další vrstva, token lže ve prospěch návrhu.
+**Laťka 4.5:1 se měří proti vykreslenému podkladu, ne proti tokenu.**
+Jakmile přes plochu jde jakákoliv další vrstva, token lže ve prospěch
+návrhu. V plochém systému je vrstev míň, ale nejsou nulové: stav se
+kreslí krytím pod obsahem a v Noci jde přes plochu bílý překryv podle
+elevace. Obojí je vrstva a obojí token nevidí.
 
-**Zbývá nejtěžší věc: dynamický typ.** Při dvojnásobné velikosti písma by se
-z dnešního rozvržení uřízlo 48 až 518 bodů podle obrazovky, protože náhled
-staví na pevných pixelech a pevné výšce displeje. V appce se to řeší jinak
-a musí se to udělat hned na začátku, ne dodatečně:
+**Zbývá dynamický typ.** Náhled staví na pevných pixelech a pevné výšce
+displeje, takže při dvojnásobné velikosti písma se z rozvržení uřízne
+48 až 518 bodů podle obrazovky. V appce se to řeší přes `@ScaledMetric`
+a `ScrollView`, laťka je kategorie AX3. Prohlížeč to neověří.
 
-- každá velikost přes `@ScaledMetric` nebo `Font.custom(...).relativeTo(...)`,
-  nikdy pevný bod,
-- obsah obrazovky v `ScrollView`, aby přetečení odrolovalo místo useknutí,
-- dvojice hodnot vedle sebe a mřížka nabídky přes `ViewThatFits`, nad
-  velikostí xxxLarge do jednoho sloupce,
-- klapkové počítadlo se nad velkou velikostí mění na obyčejné číslo,
-- laťka je kategorie AX3, ne jen xxxLarge.
+---
 
-Náhled v prohlížeči tohle neověří. Ověří to až první běh na zařízení
-s nastaveným velkým písmem, a je to jeden z důvodů, proč fáze 0 nekončí
-u obrázků.
+## Zvuk a haptika
+
+Zvuk není povrch, takže ho pád skeuomorfismu nezasáhl. Oscilátory
+v `preview/zvuk.js` se nemění a nemění se ani jejich jména (`guma`,
+`kov`, `medailon`, `cedule`, `tik`, `mechanika`): jsou to identifikátory
+a platí na ně totéž pravidlo jako v `docs/11-pojmenovani.md`, tedy mění
+se to, co je vidět, ne to, čím se to v kódu volá.
+
+Co se změnit muselo, je levý sloupec. Popisoval akce na komponentách,
+které zanikly, a věta o zaniklé věci v přítomném čase je přesně to, co
+za půl roku svede někoho vrátit ji zpátky v dobré víře.
+
+Haptika je zapnutá vždycky, zvuk je volitelný a defaultně vypnutý.
+
+| Akce | Haptika | Zvuk (jméno v `zvuk.js`) |
+| --- | --- | --- |
+| Stisk tlačítka | lehká | tiché cvaknutí (`guma`) |
+| Přehození přepínače | tvrdá | ostré cvaknutí (`kov`) |
+| Krok šoupátka | jemná po krocích | tikot (`tik`) |
+| Stisk značky v liště | střední, s dozvukem | dutý cvak s ozvěnou (`medailon`) |
+| Potvrzení v dialogu | žádná | klapnutí (`cedule`) |
+| Dokončení dlouhé akce | dvojitá | cvak (`mechanika`) |
+| Chyba | dvojitá tvrdá | žádný |
+
+Haptika se řídí týmž pravidlem jako pohyb: potvrzuje, že se akce stala,
+takže je to zpětná vazba, ne ozdoba. Proto se nevypíná se sníženým
+pohybem.
 
 ---
 
 ## Čeho se vyvarovat
 
-Seznam věcí, které z toho udělají laciný retro efekt.
+Seznam je nový, stará verze se rušila celá.
 
-- Víc než jeden zdroj světla.
-- Stín, který má jinou barvu než černou nebo bílou.
-- Lesk přes celé tlačítko, ta bublina z roku 2010.
-- Zkosení na malých prvcích. Pod 24 bodů se hloubka nepozná a jen to zašpiní.
-- Textura s viditelně opakující se dlaždicí.
-- Kůže, stehy, dřevo, filc, papír s ohnutým rohem.
-- Stín pod běžným textem.
-- Ikony s vlastní hloubkou. Ikony jsou rytina, tedy jednobodová linka.
-- Animace delší než 0.45 sekundy.
-- Efekt, který nemá fyzický protějšek. Když se to nedá vysvětlit větou "chová
-  se to jako X", ven s tím.
-
-Nadčasovost tady znamená zdrženlivost. Přístroj je působivý tím, že je přesný,
-ne tím, že je bohatě zdobený.
+- **Druhá barva.** Šest sémantických barev z MUI ani HeroUI se nebere.
+- **Šestá úroveň elevace.** Pět stačilo MUI na Dialog i na Menu.
+- **Druhé zaoblení.** Čtyři body, pilulka, kruh. Nic mezi tím.
+- **Stín a obrys na téže ploše.** MUI má `elevation` nebo `outlined`,
+  ne obojí.
+- **Barevný stín.** Tři vrstvy čisté černé, krytí 0.2, 0.14, 0.12.
+- **Vodorovný posun stínu.** V celé MUI tabulce je x = 0. Světlo je shora.
+- **Bílá hrana nahoře.** To byl neumorfismus a skončil.
+- **Přechod pod ploškou.** Podklad je jedna barva. Opakovaný gradient
+  s ostrými zlomy je kresba (šrafa, linkování) a ten se nepočítá.
+- **Stín pod textem.** Nikdy, v žádném stupni.
+- **Mediální dotaz, který mění povrch.** Smí měnit jenom rozvržení.
+- **Vlastní rozvržení uvnitř fragmentu obrazovky.** Kompoziční systém
+  zavádí role drah a obrazovka si je nesmí přepsat ani výjimkou.
+- **Verzálky na tlačítku.** T6 je jediný stupeň s verzálkami.
+- **Animace delší než 0.45 s.** Nejdelší doba MUI je 375 ms.
+- **Ikona s vlastní hloubkou.** Ikona je jednobodová linka nebo plocha,
+  velikost 20, 24 nebo 35 (MUI `SvgIcon.js`).
+- **Vlastní komponenta, kterou už některá z knihoven má.** MUI nese 135
+  adresářů, HeroUI 45 receptů. Šance, že to tam není, je malá.
+- **Komponenta bez předpony `q-`.** Brána shody ji neuvidí a její rozpad
+  na stole se nikdo nedozví.
+- **Kresba dat, která se počítá z šířky obalu.** `width: 100%` na SVG
+  mřížky a `flex: 1` na sloupci grafu jsou dva zápisy, kvůli kterým
+  vypadá graf na stole jinak než na telefonu. Buňka se zapisuje v bodech.
+- **Mezera mimo 8, 16, 24, 40, 48 a 72.**
+- **Statická obrazovka.** Součástka, která na sáhnutí neodpoví, na
+  příchod nenajede a při změně čísla se nehne, je nedodělaná. Pohyb je
+  v téhle appce vyžádaná vlastnost, ne ozdoba, viz Přístupnost bod 4.
+- **Prázdná obrazovka zaplněná výplní.** Prázdno je stav a je to
+  informace.
 
 ---
 
-## Logo
+## Logo a ikona aplikace
 
-Značka z dsak.tech, tedy `assets/logo.png` na webu a `preview/logo.png`
-v tomhle repozitáři. Je vertikálně symetrická, takže na kruhový medailon sedí
-bez úprav a bez optického dorovnávání.
+Značka z dsak.tech, `preview/logo.png`. Vertikálně symetrická, takže na
+kruh sedí bez optického dorovnávání.
 
-Jak se používá:
-
-- Vždy jako **maska**, ne jako obrázek. Plocha se obarví aktuální barvou tuše,
-  takže jedna značka funguje ve světlém i tmavém skinu.
+- Vždy jako **maska**, ne jako obrázek. Plocha se obarví aktuální barvou
+  textu, takže jedna značka funguje v obou skinech.
 - Nikdy se nedeformuje, nerotuje, nedostává vlastní stín ani obrys.
-- Kolem loga je volné pole minimálně poloviny jeho šířky. V medailonu to
-  vychází přesně na zapuštěnou plochu terče.
+- Kolem loga je volné pole minimálně poloviny jeho šířky.
 
-Jedna praktická věc: **značka existuje jen jako PNG.** Na medailon v 3x
-rozlišení to stačí, ale na ikonu aplikace a na velký terč je potřeba vektor.
-Buď překreslit do SVG, nebo vytáhnout z původního zdroje, jestli existuje.
-Je to malá práce, ale musí být hotová dřív, než vznikne ikona.
+Ikona aplikace: plná plocha v barvě podkladu skinu, na ní značka
+v barvě hlavního textu. Žádný odlesk, žádný přechod, žádný text.
+Zaoblení řeší systém, appka do něj nekreslí.
 
----
-
-## Ikona aplikace
-
-Černá eloxovaná destička, na ní bílá rytina loga. Jeden odlesk zleva nahoře,
-ve světlé variantě obráceně. Žádný text, žádný přechod přes celou plochu.
-Ikona je vlastně medailon z lišty, jen bez vroubkovaného prstence.
+**Značka pořád existuje jen jako PNG.** Na ikonu aplikace je potřeba
+vektor. Nezměněný dluh z minulé verze doktríny.
 
 ---
 
-## Co se přebírá z webu dsak.tech
+## Brány
 
-- Logo, jako maska na medailonu a na ikoně.
-- Systém stínů z neumorfismu, zbavený modrého nádechu (viz `--neu-out`,
-  `--neu-in` v `style.css`).
-- Úhel přechodu 145 stupňů.
-- Písma se od položky 7 backlogu nepřebírají: appka nese vlastní
-  přibalený Space Grotesk pod OFL, viz `preview/pismo/README.md`.
-- Křivka pohybu `cubic-bezier(0.16, 1, 0.3, 1)` jako výchozí pro dojezdy.
-- Zdrženlivý tón textů: krátké věty, žádné superlativy, žádné pomlčky.
+Doktrína je normativní jen potud, pokud ji něco měří.
 
-Nepřebírá se modrá `#3455fa`. V appce žádná barva není.
+Povinných bran je od 20. srpna sedm. Šest jich zavádí `16-backlog.md`,
+oddíl Pravidla, která platí u všeho, sedmá je nová:
+
+| Brána | Kde měří | Laťka |
+| --- | --- | --- |
+| `preview/build.py` | složí `/index.html` a `/nahled/index.html` z `etalon.css` a fragmentů | sestavení projde, sedí počet obrazovek a modulů, nula vymyšlených dat |
+| `preview/check.js` | galerie `nahled/index.html`, rámečky telefonu | nula problémových |
+| `preview/projdi.js` | živá appka na 390 na 844 a 375 na 667, tři průchody (zkušební data, data z GitHubu, prázdná appka) | nula k opravě, nula chyb v konzoli, nula potíží v prázdné appce |
+| `preview/stul.js` | sestavená appka na 1024, 1194, 1280, 1440 a 1920 při výšce 900 a k tomu telefon 390 na 844, oba skiny | vodorovné přetečení nula, rozdílů povrchu proti telefonu nula |
+| `preview/shoda.js` | sestavená appka na 402 na 874 a 1440 na 900, oba skiny | nula rozdílů v počtu, tvaru a v kresbě dat |
+| `lovec/nasucho.js` | celý řetěz Lovce nasucho, bez sítě | nula selhání |
+| `tym/nasucho.js` | celý řetěz Týmu nasucho, bez sítě | nula selhání |
+
+Poslední dvě s designem nesouvisí a přesto tady stojí: běží nad týmiž
+soubory, takže překreslení povrchu je umí položit, a položí je tiše.
+
+A tady je, co která věta doktríny má za měření:
+
+| Věta doktríny | Brána | Co dělá |
+| --- | --- | --- |
+| Telefon a stůl vypadají stejně | `preview/shoda.js` | Porovná 402 proti 1440: počet komponent každého druhu, tvar (výška, rádius, barva pozadí a popředí) a velikost buňky mřížky a sloupce grafu. Třetí míra sedí na bod. |
+| Povrch téže komponenty se neliší | `preview/stul.js` | Projde appku na 390 a na pěti stolních šířkách, porovná typografii, stín a viditelný rám u 29 součástek. Laťka nula rozdílů, jde do návratového kódu. |
+| Graf a mřížka mají všude tutéž buňku | `preview/shoda.js` | Měří buňku a sloupec zvlášť od ostatních druhů, protože buňka je role, ne druh. |
+| Pět úrovní elevace | `preview/projdi.js`, `preview/check.js`, `preview/stul.js` | Spočítá recepty stínu, které nejsou na žebříku, a hlásí je jménem. Laťka se smí jen snižovat, viz `preview/elevace.js`. |
+| Kontrast textu 4.5:1 | `preview/check.js` | Měří na vykreslených pixelech, v obou skinech, v klidu i ve zvýrazněném stavu. |
+| Netextový kontrast 3:1 bez elevace | `preview/projdi.js` | Vypne elevaci a měří, jestli je hranice pořád vidět. |
+| Cíle dotyku 44 bodů | `preview/projdi.js` | Měří dosah prstem od středu ven, ne velikost rámečku. |
+| Zaostření neposune rozvržení | `preview/projdi.js` | Porovná obdélníky před zaostřením a po něm. |
+| Po ťuknutí nezůstane zvýraznění | `preview/projdi.js` | Ťukne a změří podklad. |
+| Vodorovné přetečení | `preview/stul.js` | Na dokumentu i uvnitř plochy. Laťka nula. |
+| Míra prózy 444 | `preview/stul.js` | Vypisuje nejdelší řádku v bodech i ve znacích. Zatím měření, ne laťka. |
+| Prázdno je stav | `preview/projdi.js` | Vlastní průchod nad appkou bez jediného řádku dat. |
+
+**Co brána nehlídá a hlídat neumí:** jazyk rozhraní, pořadí oddělování
+(mezera, linka, plocha) a pravidlo, že se komponenta nekreslí ručně,
+když ji knihovna má. Všechny tři jsou rozhodnutí při psaní, ne vlastnost
+vykreslené stránky, takže je drží revize. Kdo si je splete s měřenými
+větami, bude si myslet, že zelené brány znamenají hotový design.
+
+**Co branou od 20. srpna NENÍ:** rozpočet vyvýšené plochy a počet
+vyvýšených předmětů na obrazovku. Obojí bylo měřítko skeuomorfismu
+a s ním končí.
+
+Zrušil se tím `preview/vyvysene.js`, sdílený seznam sedmi selektorů
+(`.obj`, `.instrument`, `.well`, `.pill`, `.flap`, `.groove`,
+`.medallion`), ze kterého čtyři brány naráz počítaly podíl plochy proti
+obdélníku `.stage` se stropem 18 procent. Nahradily ho dva soubory,
+každý s jednou polovinou té práce:
+
+- `preview/elevace.js` drží žebřík elevace, tedy otázku "kolik různých
+  receptů stínu v appce doopravdy stojí" (rohatka: číslo smí klesat, ne
+  růst), a k tomu seznam součástek a vlastností, na kterých `stul.js`
+  měří shodu povrchu.
+- `preview/shoda.js` drží shodu telefonu a stolu, tedy otázku, na kterou
+  do 20. srpna neodpovídala žádná brána.
+
+**Že rozpočet odchází, je úklid, ne ztráta měření, a je to spočítané.**
+Na 390 na 844 hlásil `projdi.js` nejvýš Přihlášení 13,2 procenta, Radar
+10,0 a Hledání 6,4, a jedenáct obrazovek mělo nulu. Ani jedna obrazovka
+se stropu 18 nikdy nepřiblížila natolik, aby brána spadla, takže ta
+brána za celý svůj život nechytila jediný nález. Naopak měření, které
+chybělo, chytlo hned napoprvé: buňka mřížky o 53 procent větší na stole
+a sloupec Runwaye o 136 procent širší.
+
+Přiznaná ztráta je jiná a stojí za vyslovení: **s rozpočtem odchází
+jediné číslo, které hlídalo, aby se obsah nerozpadl na krabičky.**
+Nahrazuje ho pravidlo o druhu ploch a pořadí mezera, linka, plocha,
+a pravidlo o druhu se hlídá hůř než podíl. Až se ukáže, že se karty
+množí, správná odpověď je zavést rozpočet znovu, tentokrát nad
+`.q-card`, ne se dohadovat o vkusu.

@@ -1,0 +1,1839 @@
+/* ============================================================
+   KNIHOVNA SOUČÁSTEK. Druhá vrstva stylu, hned za etalon.css.
+
+   PROČ VLASTNÍ SOUBOR A NE DALŠÍ ODDÍL ETALONU. Etalon je slovník
+   přístroje: deska, seznam, řádek, linka, popisek. Tenhle soubor je
+   slovník součástek dvou cizích knihoven, MUI 9.3.1 a HeroUI 2.4.26,
+   přepsaný do tokenů QuantX. Jsou to dvě různé odpovědnosti a dva různé
+   důvody, proč se soubor mění: etalon se hne, když se hne doktrína,
+   knihovna, když se hne balíček. Kdyby to byl jeden soubor, každá změna
+   v balíčku by sahala do doktríny.
+
+   CO TENHLE SOUBOR NENAHRAZUJE. Nic z etalonu. Seznam je pořád .list
+   s .row, .k a .v, popisek je .lbl, nadpis .title, souvislý text .txt,
+   vlasová linka .rule, rozestupy .mt1 az .mt6. Součástka odsud se do
+   nich vkládá, nesahá na ně a nekopíruje je. Kde etalon už odpověď má,
+   knihovna druhou nevyrábí: prostá vodorovná linka je .rule, ne
+   .q-delitko, a .q-delitko existuje jedině pro tvary, které .rule nemá,
+   tedy pro linku s textem uprostřed a pro odsazenou linku v seznamu.
+
+   JMENNÁ PŘEDPONA q- je tam kvůli sousedství. Appka i galerie skládají
+   všechny vrstvy do jednoho souboru a etalon má krátká obecná jména
+   (.row, .item, .chk, .pill, .obj). Kdyby knihovna sáhla po .btn nebo
+   .card, srazila by se s nimi při první obrazovce, která si ta jména
+   vezme. Varianty jsou modifikátory na téže třídě: .q-btn.obrys,
+   .q-btn.plny, .q-chip.uspech.
+
+   ODKUD JSOU ČÍSLA. Z rozbalených balíčků na disku, ne z paměti:
+     scratchpad/ui/_mui_material/package/<Komponenta>/<Komponenta>.js
+     scratchpad/ui/_heroui_theme/package/dist/components/<komponenta>.js
+   U každého čísla stojí soubor a řádek. Kde se obě knihovny liší, je
+   napsané, čí tvar se vzal a proč, ne průměr obou.
+
+   CO SE ZE ZDROJŮ VĚDOMĚ NEPŘEBÍRÁ. Tři věci:
+     * MUI shape.borderRadius 4. Smlouva o tokenech bere rádiusy
+       z HeroUI default-layout.js:43 az 47, tedy 8, 12 a 14, a čtvrtá
+       hodnota by z nich udělala čtyřstupňovou stupnici s krokem 4.
+       Kde MUI kreslí 4 (bublina, kostra, segment), kreslí se tady 8.
+     * Vlastní barvy stavů. Hover, vybráno a zaostření se kreslí krytím
+       z tokenů --dotek, --vybrano a --zaostreno, tedy vrstvou nad
+       plochou, ne druhou sadou barev. MUI to dělá stejně
+       (palette.action), HeroUI přes opacity.
+     * Ripple. MUI ButtonBase kreslí vlnu z místa dotyku; je to pohyb
+       navázaný na skript, ne na styl, a knihovna stylů ho vyrobit nemá.
+
+   DOTYKOVÁ PLOCHA. Doktrína žádá 44 bodů (03-design.md, Přístupnost bod
+   9). Obě knihovny kreslí míň: MUI Button medium má 6 + 20 + 6 = 32
+   bodu (Button.js:100), HeroUI md přesně 40 (button.js:365), chip 28
+   (chip.js:393), stránkovací číslo 32 (PaginationItem.js:113). Řeší se
+   to dvěma způsoby a nikdy zvětšením kresby: buď min-height: var(--dotyk)
+   tam, kde se výška smí natáhnout, nebo neviditelné rozšíření cíle
+   pseudoprvkem ::after tam, kde je tvar součástky závazný. Kresba tím
+   zůstává z balíčku a prst dostane svých 44.
+   ============================================================ */
+
+/* ============================================================
+   DOPLNĚNÉ TOKENY.
+
+   DOČASNÉ MÍSTO. Všechno v tomhle bloku patří do etalon.css, do jeho
+   oddílu tvaru a hloubky, a jakmile si to etalon vezme, tenhle blok
+   odsud zmizí. Je tady jen proto, aby knihovna nebyla rozbitá po dobu,
+   kdy na etalonu pracuje někdo jiný; sahat na etalon ze dvou stran
+   naráz je horší než jeden dočasný blok navíc.
+
+   Co v etalonu UŽ JE a odsud se to nepřepisuje: --plocha-1 az
+   --plocha-4, --ink, --ink-2, --ink-3, --ink-vyp, --rule-d, --track,
+   --dotek, --vybrano, --zaostreno, --akcent a spol., --uspech,
+   --varovani, --pozor, --r-s, --r-m, --r-l, --r-plny, --w-s, --w-m,
+   --w-l, --e-1, --e-2, --e-4, --e-8, --e-16, --h-s, --h-m, --h-l,
+   --s1 az --s6, --t1 az --t6, --t-stav, --t-pole, --t-ovladac,
+   --t-plocha-in, --t-plocha-out, --ease, --ease-out.
+   ============================================================ */
+:root {
+  /* Chybějící stupně MUI elevace. Etalon nese 1, 2, 4, 8 a 16, protože
+     na tolik stupňů appka stačí. Vzorník Paperu ale musí ukázat celou
+     řadu, kterou MUI pojmenovává (0, 1, 2, 3, 4, 6, 8, 12, 16, 24),
+     jinak se nedá posoudit, jestli je pět stupňů dost.
+     Vzorec je MUI styles/shadows.js:11, tři vrstvy s krytím 0.2, 0.14
+     a 0.12, hodnoty ze shadows.js:17.
+
+     POZOR, TOHLE SE ROZCHÁZÍ SE ŽEBŘÍKEM DOKTRÍNY a má se to vědět.
+     preview/elevace.js:83 dovoluje pět stupňů, 0, 1, 4, 8 a 24, a
+     počítá recepty stínu jako rohatku (STROP_MIMO, elevace.js:102):
+     číslo smí klesat, ne růst. Stupně 2, 3, 6, 12 a 16 na žebříku
+     nejsou a stojí jenom ve vzorníku, tedy na jediné obrazovce, která
+     ukazuje řadu jako řadu. SOUČÁSTKA SI JE BRÁT NESMÍ: kdo staví
+     obrazovku, sáhne po 0, 1, 4, 8 nebo 24, a proto je celá knihovna
+     níž postavená jenom z nich. Kdo tenhle vzorník zapíše do
+     OBRAZOVEK v preview/build.py, musí zároveň rozhodnout, co s tou
+     rohatkou: buď pět stupňů navíc přiznat jménem, nebo vzorník
+     Paperu zkrátit na žebřík. */
+  --e-3: 0 3px 3px -2px rgba(0,0,0,0.2), 0 3px 4px 0 rgba(0,0,0,0.14), 0 1px 8px 0 rgba(0,0,0,0.12);
+  --e-6: 0 3px 5px -1px rgba(0,0,0,0.2), 0 6px 10px 0 rgba(0,0,0,0.14), 0 1px 18px 0 rgba(0,0,0,0.12);
+  --e-12: 0 7px 8px -4px rgba(0,0,0,0.2), 0 12px 17px 2px rgba(0,0,0,0.14), 0 5px 22px 4px rgba(0,0,0,0.12);
+  --e-24: 0 11px 15px -7px rgba(0,0,0,0.2), 0 24px 38px 3px rgba(0,0,0,0.14), 0 9px 46px 8px rgba(0,0,0,0.12);
+
+  /* Prstenec zaostření. HeroUI má focus.DEFAULT na blue[500], tedy na
+     téže hodnotě jako primární akcent (theme/dist/colors/semantic.js,
+     stupnice v colors/blue.js:27), takže se prstenec a akcent nedají
+     rozejít ani omylem. Zapisuje se přes --akcent, ne opsanou hodnotou:
+     kdo přebarví akcent, přebarví i prstenec, a to je správně.
+     Tloušťka a odsazení jsou HeroUI button.js:240 az 242, tedy
+     outline-2 a outline-offset-2. */
+  --prstenec: var(--akcent);
+
+  /* Doby, které etalon ještě nemá. MUI createTransitions.js: standard
+     300 a complex 375. Standard nese jezdec ukazatele u záložek
+     (Tabs.js:409 to říká jménem), complex rozbalení harmoniky. */
+  --t-bezne: 0.3s;
+  --t-slozite: 0.375s;
+
+  /* Křivky, MUI createTransitions.js:36 az 39. Etalon má easeOut
+     (--ease-out); zbylé tři jsou tady. easeInOut nese jezdec a rozbalení,
+     sharp odchod plochy, která se má vrátit. */
+  --ease-inout: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-ostry: cubic-bezier(0.4, 0, 0.6, 1);
+
+  /* HeroUI default-layout.js:30, disabledOpacity ".5". MUI má na tutéž
+     věc 0.38 v barvě tuše (--ink-vyp v etalonu). Používá se obojí a má
+     to důvod: text vypnutého prvku bere tuš (kontrast se počítá), celý
+     vypnutý předmět bere krytí (kontrast se nepočítá, protože se s ním
+     nedá pracovat). */
+  --vyp-kryti: 0.5;
+
+  /* Tuš na plné stavové ploše. HeroUI ji počítá funkcí readableColor
+     (dist/colors/semantic.js:264 a :269), tedy vybírá černou nebo bílou
+     podle jasu podkladu; u danger ji ale nepočítá a natvrdo bere bílou
+     (semantic.js:274). Ta bílá na red 500 #f31260 dává 4.14:1 a padá pod
+     laťku 4.5:1 z doktríny (03-design.md, Přístupnost bod 1), kdežto
+     černá na téže ploše dává 5.07:1. Bere se proto černá a je to vědomá
+     odchylka od balíčku, ne přehlédnutí. V Noci je pozor red 400
+     #f54180 a černá na něm dává 5.95:1, takže hodnota drží v obou
+     skinech a přepis pro .skin-noc není potřeba.
+
+     Akcent má vlastní token --akcent-tuz už v etalonu (blue 500 proti
+     bílé 4.61:1), tady jsou jen zbylé tři. */
+  --uspech-tuz: #000000;   /* green 500 proti černé 10.3:1 */
+  --varovani-tuz: #000000; /* yellow 500 proti černé 9.6:1 */
+  --pozor-tuz: #000000;    /* red 500 proti černé 5.07:1, viz výš */
+
+  /* Nejmenší cíl dotyku. Není z balíčků, je z doktríny
+     (03-design.md, Přístupnost bod 9) a etalon ho už drží číslem
+     u tlačítka a u řádku seznamu. Jako token je tady proto, že si ho
+     v knihovně vyžádá dvacet součástek a opsaná 44 na dvaceti místech
+     se rozejde. */
+  --dotyk: 44px;
+}
+
+/* ============================================================
+   SPOLEČNÝ ZÁKLAD
+
+   Zaostření z klávesnice. Etalon kreslí prstenec tuší (--ink)
+   a s !important, aby ho nepřebila obrazovka, která si na svých polích
+   ruší obrys. Součástky knihovny mají prstenec z tokenu focus, tedy
+   modrý, a musí ten !important přebít; jde to jedině vyšší specifičností
+   a taky !important. Je to jediné místo v knihovně s !important a je to
+   vědomé: tvrzení "prstenec je vidět" nesmí jít přebít omylem ani jedním
+   směrem.
+
+   Proč vůbec jiná barva než tuš: prstenec z tuše splývá s obrysem
+   .q-btn.obrys a s linkou .q-pole.obrys, tedy přesně tam, kde se
+   nejčastěji ostří klávesnicí. Modrá 500 dá proti bílé ploše 4.9:1
+   a proti černé v Noci (blue 400 #338ef7) 7.6:1, tedy nad 3:1, které
+   WCAG žádá po netextovém prvku. */
+:is(.q-btn, .q-fab, .q-chip.klik, .q-chip .smaz, .q-segment, .q-tab,
+    .q-polozka.klik, .q-nabidka-polozka, .q-strana, .q-vypinac,
+    .q-zatrzitko, .q-radio, .q-jezdec-hlava, .q-pole-vstup, .q-vyber-vstup,
+    .q-odkaz, .q-hvezda, .q-harmonika-hlava, .q-utrzek-kopie,
+    .q-tabulka th.razeni):focus-visible {
+  outline: var(--w-m) solid var(--prstenec) !important;
+  outline-offset: 2px !important;
+  z-index: 10;
+}
+
+/* Vypnutý stav. HeroUI ho kreslí krytím (button.js:387,
+   "opacity-disabled pointer-events-none"), MUI barvou tuše
+   (Button.js:110). Bere se HeroUI, protože ten funguje na každé
+   součástce stejně, i na těch, které žádnou tuš nemají (kostra, jezdec,
+   ukazatel). Kde je vypnutý jen text, sáhne se po --ink-vyp. */
+.q-vyp,
+:is(.q-btn, .q-fab, .q-chip, .q-segment, .q-tab, .q-strana, .q-vypinac,
+    .q-zatrzitko, .q-radio, .q-jezdec, .q-pole, .q-vyber):disabled,
+:is(.q-btn, .q-fab, .q-chip, .q-segment, .q-tab, .q-strana, .q-vypinac,
+    .q-zatrzitko, .q-radio, .q-jezdec, .q-pole, .q-vyber)[aria-disabled="true"] {
+  opacity: var(--vyp-kryti);
+  pointer-events: none;
+}
+
+/* ============================================================
+   TLAČÍTKO. .q-btn
+
+   DVĚ KNIHOVNY, JEDNO TLAČÍTKO. MUI zná contained, outlined a text
+   (Button.js:117, 143, 157), HeroUI solid, bordered, light, flat,
+   faded, ghost a shadow (button.js:354 az 362). Tři z nich jsou tatáž
+   věc pod dvěma jmény: contained = solid, outlined = bordered,
+   text = light. Zbývají čtyři, které MUI nemá, a všechny čtyři jsou
+   užitečné, tak jsou tady:
+     .tichy   HeroUI flat, plocha z akcentu s krytím 0.2 (button.js:283)
+     .tlumeny HeroUI faded, plocha 2 s obrysem (button.js:292)
+     .duch    HeroUI ghost, obrys, který se při najetí zaplní
+     .stin    HeroUI shadow, solid plus barevný stín
+
+   VÝŠKA. MUI má 32 bodu (padding 6px 16px nad řádkem 20, Button.js:100),
+   HeroUI md přesně 40 (button.js:365). Ani jedno nestačí na 44 z
+   doktríny, tak je výška min-height a odsazení do stran zůstává z
+   balíčku: 16 bodů (MUI Button.js:100 padding '6px 16px', HeroUI
+   button.js:365 px-4). Obě knihovny se tady shodly na šestnácti, takže
+   se nevybíralo.
+
+   NEJMENŠÍ ŠÍŘKA 64 je MUI Button.js:99 (minWidth: 64). HeroUI má
+   min-w-20, tedy 80, a to je na krátký popisek jako Ano moc: tlačítko
+   by se roztáhlo dvakrát přes svůj text.
+   ============================================================ */
+.q-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--u);            /* HeroUI button.js:365, gap-2 */
+  min-width: 64px;
+  min-height: var(--dotyk);
+  padding: 6px 16px;
+  border: 0;
+  border-radius: var(--r-m);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  /* MUI Button.js:104 mění barvu, stín, obrys a tuš po dobu short,
+     tedy 250 ms; HeroUI má tutéž dobu jako výchozí pro celé téma
+     (button.js:32, DEFAULT_TRANSITION_DURATION "250ms"). Shoda na
+     čtvrt vteřině je jediná v obou balíčcích, tak se nevybíralo. */
+  transition: background-color var(--t-ovladac) var(--ease-inout),
+              box-shadow var(--t-ovladac) var(--ease-inout),
+              border-color var(--t-ovladac) var(--ease-inout),
+              color var(--t-ovladac) var(--ease-inout);
+}
+/* Ikona v tlačítku. MUI dává medium 20 bodů (Button.js:69), small 18
+   (:60) a large 22 (:78). Odsazení k popisku nese gap, ne záporný okraj:
+   MUI ho posouvá o -4 (Button.js startIcon), ale to počítá s tím, že
+   ikona je písmo, ne kresba. */
+.q-btn > svg { width: 20px; height: 20px; flex: none; }
+.q-btn.mala > svg { width: 18px; height: 18px; }
+.q-btn.velka > svg { width: 22px; height: 22px; }
+
+/* Varianta plný, MUI contained plus HeroUI solid.
+   MUI dává v klidu elevaci 2, při najetí 4 a při zamáčknutí 8
+   (Button.js:120, :123, :128). Dvojka na žebříku doktríny není
+   (preview/elevace.js:83 zná 0, 1, 4, 8 a 24), tak se bere nejbližší
+   nižší stupeň, tedy 1. Rozdíl mezi elevací 1 a 2 je jeden bod
+   rozostření a jeden bod posunu; rozdíl mezi pěti a šesti recepty
+   stínu v appce je rohatka, která se nesmí pohnout nahoru.
+   V Noci elevace nekreslí nic (stín na černé nemá kam ztmavit), tak
+   tam nese hloubku plocha sama, protože akcent je světlejší než podklad. */
+.q-btn.plny {
+  background: var(--plocha-3);
+  color: var(--ink);
+  box-shadow: var(--e-1);
+}
+.q-btn.plny:hover { box-shadow: var(--e-4); }
+.q-btn.plny:active { box-shadow: var(--e-8); }
+.q-btn.plny.akcent { background: var(--akcent); color: var(--akcent-tuz); }
+.q-btn.plny.uspech { background: var(--uspech); color: var(--uspech-tuz); }
+.q-btn.plny.varovani { background: var(--varovani); color: var(--varovani-tuz); }
+.q-btn.plny.pozor { background: var(--pozor); color: var(--pozor-tuz); }
+.skin-noc .q-btn.plny { box-shadow: none; }
+
+/* Varianta obrys, MUI outlined plus HeroUI bordered.
+   MUI ubírá po jednom bodu z odsazení, aby obrys nezvětšil tlačítko
+   (Button.js:144, padding '5px 15px' proti '6px 16px'). Tloušťka obrysu
+   je 2, tedy HeroUI border-medium (button.js:356), ne MUI 1: na ploché
+   bílé je jednobodový obrys v akcentu skoro neviditelný, a HeroUI má
+   proto pro obrysové varianty vlastní tloušťku. */
+.q-btn.obrys {
+  padding: 4px 14px;
+  border: var(--w-m) solid var(--rule-d);
+  color: var(--ink);
+}
+.q-btn.obrys.akcent { border-color: var(--akcent); color: var(--akcent); }
+.q-btn.obrys.uspech { border-color: var(--uspech); color: var(--uspech-tich-tuz); }
+.q-btn.obrys.varovani { border-color: var(--varovani); color: var(--varovani-tich-tuz); }
+.q-btn.obrys.pozor { border-color: var(--pozor); color: var(--pozor-tich-tuz); }
+.q-btn.obrys:hover { background: var(--dotek); }
+
+/* Varianta holý, MUI text plus HeroUI light. MUI stahuje odsazení na
+   8 bodů (Button.js:158, padding '6px 8px'), protože bez plochy nemá
+   co odsazovat od hrany; nejmenší šířka zůstává. */
+.q-btn.holy { padding: 6px 8px; min-width: 0; }
+.q-btn.holy.akcent { color: var(--akcent); }
+.q-btn.holy.uspech { color: var(--uspech-tich-tuz); }
+.q-btn.holy.varovani { color: var(--varovani-tich-tuz); }
+.q-btn.holy.pozor { color: var(--pozor-tich-tuz); }
+.q-btn.holy:hover { background: var(--dotek); }
+
+/* Varianta tichý, HeroUI flat (button.js:283). Plocha je barva stavu
+   s krytím 0.2, tuš je tmavší stupeň téže barvy. V tokenech QuantX to
+   je dvojice --*-tich a --*-tich-tuz, kterou etalon už drží a která je
+   spočítaná na kontrast, takže se krytí nemíchá znovu. */
+.q-btn.tichy { background: var(--plocha-2); color: var(--ink); }
+.q-btn.tichy.akcent { background: var(--akcent-tich); color: var(--akcent-tich-tuz); }
+.q-btn.tichy.uspech { background: var(--uspech-tich); color: var(--uspech-tich-tuz); }
+.q-btn.tichy.varovani { background: var(--varovani-tich); color: var(--varovani-tich-tuz); }
+.q-btn.tichy.pozor { background: var(--pozor-tich); color: var(--pozor-tich-tuz); }
+
+/* Varianta tlumený, HeroUI faded (button.js:292): obrys z výchozí barvy,
+   plocha default-100, tuš z barvy stavu. Je to jediná varianta, kde se
+   obrys a plocha nesou dvě různé barvy, a je to schválně: faded je
+   tlačítko, které má být vidět, ale nemá volat. */
+.q-btn.tlumeny {
+  padding: 4px 14px;
+  border: var(--w-m) solid var(--rule-d);
+  background: var(--plocha-2);
+}
+.q-btn.tlumeny.akcent { color: var(--akcent); }
+.q-btn.tlumeny.uspech { color: var(--uspech-tich-tuz); }
+.q-btn.tlumeny.varovani { color: var(--varovani-tich-tuz); }
+.q-btn.tlumeny.pozor { color: var(--pozor-tich-tuz); }
+
+/* Varianta duch, HeroUI ghost (button.js:310). V klidu obrys, po najetí
+   plná plocha téže barvy. Přechod je ta součástka, ne dva stavy vedle
+   sebe: proto se barví pozadí i tuš naráz. */
+.q-btn.duch {
+  padding: 4px 14px;
+  border: var(--w-m) solid var(--ink);
+  color: var(--ink);
+}
+.q-btn.duch:hover { background: var(--ink); color: var(--plocha-1); }
+.q-btn.duch.akcent { border-color: var(--akcent); color: var(--akcent); }
+.q-btn.duch.akcent:hover { background: var(--akcent); color: var(--akcent-tuz); }
+.q-btn.duch.uspech { border-color: var(--uspech); color: var(--uspech-tich-tuz); }
+.q-btn.duch.uspech:hover { background: var(--uspech); color: var(--uspech-tuz); }
+.q-btn.duch.pozor { border-color: var(--pozor); color: var(--pozor-tich-tuz); }
+.q-btn.duch.pozor:hover { background: var(--pozor); color: var(--pozor-tuz); }
+
+/* Varianta stín, HeroUI shadow (button.js:265): plný podklad a pod ním
+   velký barevný stín s krytím 0.4. Je to jediná varianta, která si
+   stínem bere barvu, takže stín nejde vzít z --e-*; skládá se z barvy
+   stavu. Krytí 0.4 je z balíčku (shadow-primary/40).
+
+   ŽEBŘÍK ELEVACE TUHLE VARIANTU NEPOKRÝVÁ a pokrýt ji nemůže: recepty
+   na žebříku jsou čistě černé (preview/elevace.js:83) a tenhle stín je
+   barevný z podstaty. Je to jediná součástka knihovny, která stojí
+   mimo žebřík vědomě, a proto se nesmí stát běžnou volbou; kdo chce
+   zvednutý povrch bez barvy, sáhne po .plny. */
+.q-btn.stin { background: var(--plocha-3); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2); }
+.q-btn.stin.akcent {
+  background: var(--akcent);
+  color: var(--akcent-tuz);
+  box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--akcent) 40%, transparent);
+}
+.q-btn.stin.pozor {
+  background: var(--pozor);
+  color: var(--pozor-tuz);
+  box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--pozor) 40%, transparent);
+}
+
+/* Velikosti. HeroUI button.js:364 az 366: sm h-8 px-3 text-tiny,
+   md h-10 px-4 text-small, lg h-12 px-6 text-medium. Výšky 32 a 40
+   nesplňují 44, takže z balíčku zůstává odsazení do stran a velikost
+   písma, a výšku drží dotyk. Velké tlačítko má 48, tedy nad 44, a to se
+   respektuje. */
+.q-btn.mala { padding: 4px 12px; font-size: var(--t6); line-height: var(--t6-lh); border-radius: var(--r-s); }
+.q-btn.velka { min-height: 48px; padding: 8px 24px; font-size: var(--t4); line-height: var(--t4-lh); border-radius: var(--r-l); }
+.q-btn.siroky { width: 100%; }     /* HeroUI button.js:384, w-full */
+
+/* Kruhové tlačítko s ikonou, MUI IconButton. HeroUI to řeší jinou cestou
+   (isIconOnly ubere odsazení, button.js:393), ale kolečko je čitelnější
+   cíl a MUI mu dává rovnou padding 8 a rádius plný. Čtyřicet bodů je
+   míň než dotyk, takže se cíl rozšiřuje pseudoprvkem, ne kresbou. */
+.q-btn.kruh {
+  width: 40px;
+  height: 40px;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px;
+  border-radius: var(--r-plny);
+  position: relative;
+}
+.q-btn.kruh::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--dotyk);
+  height: var(--dotyk);
+  transform: translate(-50%, -50%);
+}
+
+/* ===== Skupina tlačítek. .q-skupina =====
+   MUI ButtonGroup slepuje sousedy záporným okrajem (ButtonGroup.js:171,
+   marginLeft: -1) a ruší vnitřní rádiusy. Tady je okraj -2, protože
+   obrys je 2 body (HeroUI border-medium), a s -1 by mezi tlačítky
+   zůstala dvoubodová dvojlinka. */
+.q-skupina { display: inline-flex; }
+.q-skupina > .q-btn { border-radius: 0; }
+.q-skupina > .q-btn:first-child { border-top-left-radius: var(--r-m); border-bottom-left-radius: var(--r-m); }
+.q-skupina > .q-btn:last-child { border-top-right-radius: var(--r-m); border-bottom-right-radius: var(--r-m); }
+.q-skupina > .q-btn + .q-btn { margin-left: calc(var(--w-m) * -1); }
+.q-skupina > .q-btn.plny + .q-btn.plny { margin-left: 0; box-shadow: var(--e-1), inset var(--w-s) 0 0 rgba(0, 0, 0, 0.18); }
+.q-skupina.svisla { flex-direction: column; }
+.q-skupina.svisla > .q-btn { border-radius: 0; }
+.q-skupina.svisla > .q-btn:first-child { border-radius: var(--r-m) var(--r-m) 0 0; }
+.q-skupina.svisla > .q-btn:last-child { border-radius: 0 0 var(--r-m) var(--r-m); }
+.q-skupina.svisla > .q-btn + .q-btn { margin-left: 0; margin-top: calc(var(--w-m) * -1); }
+
+/* ===== Plovoucí tlačítko. .q-fab =====
+   MUI Fab.js:62, 56 bodů a kruh; small 40 (:87), medium 48 (:95),
+   rozšířené 48 na výšku s odsazením 16 do stran a rádiusem 24 (:103).
+   Elevace je v MUI 6 v klidu a 12 při najetí; ani jedna není na
+   žebříku doktríny (preview/elevace.js:83), tak se berou sousedi 4
+   a 8. Poměr zůstává, tedy najetí zvedne o dva stupně, jen se počítá
+   po stupních, které appka zná. */
+.q-fab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--u);
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-plny);
+  background: var(--akcent);
+  color: var(--akcent-tuz);
+  font: inherit;
+  font-size: var(--t5);
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: var(--e-4);
+  transition: box-shadow var(--t-ovladac) var(--ease-inout);
+}
+.q-fab:hover { box-shadow: var(--e-8); }
+.q-fab.mala { width: 40px; height: 40px; }
+.q-fab.stredni { width: 48px; height: 48px; }
+.q-fab.siroka { width: auto; height: 48px; padding: 0 16px; border-radius: 24px; }
+.skin-noc .q-fab { box-shadow: none; }
+
+/* ============================================================
+   ŠTÍTEK. .q-chip
+
+   MUI Chip.js:81 dává 32 bodů výšky a rádius 16 (:85), tedy plný;
+   HeroUI chip.js:393 dává 28 (h-7). Bere se MUI, protože 32 je blíž
+   dotyku a rozdíl čtyř bodů se v seznamu štítků nepozná.
+
+   ODSAZENÍ 12 je Chip.js:318 (paddingLeft/Right 12), s obrysem 11
+   (:326), tedy zase o bod míň kvůli lince. Malý štítek má 24 bodů
+   (Chip.js:150) a odsazení 8.
+
+   ŠTÍTEK NENÍ TLAČÍTKO, dokud nemá .klik. Bez ní je to popisek stavu
+   a dotykovou plochu nepotřebuje; s ní se cíl rozšiřuje na 44
+   pseudoprvkem, protože 32 je závazná kresba. */
+.q-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-plny);
+  background: var(--plocha-3);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.q-chip.mala { height: 24px; padding: 0 8px; }
+.q-chip.akcent { background: var(--akcent-tich); color: var(--akcent-tich-tuz); }
+.q-chip.uspech { background: var(--uspech-tich); color: var(--uspech-tich-tuz); }
+.q-chip.varovani { background: var(--varovani-tich); color: var(--varovani-tich-tuz); }
+.q-chip.pozor { background: var(--pozor-tich); color: var(--pozor-tich-tuz); }
+
+/* Obrysový štítek, MUI Chip variant outlined. Průhledná plocha a linka
+   v barvě tuše; MUI si na to bere currentColor, tady je to token, aby
+   se barva stavu nesla i do linky. */
+.q-chip.obrys { background: none; border: var(--w-s) solid var(--rule-d); padding: 0 11px; }
+.q-chip.obrys.akcent { border-color: var(--akcent); color: var(--akcent); }
+.q-chip.obrys.uspech { border-color: var(--uspech); color: var(--uspech-tich-tuz); }
+.q-chip.obrys.varovani { border-color: var(--varovani); color: var(--varovani-tich-tuz); }
+.q-chip.obrys.pozor { border-color: var(--pozor); color: var(--pozor-tich-tuz); }
+
+/* Tečka před popiskem. HeroUI to má jako startContent, MUI jako avatar.
+   Osm bodů je nejmenší kolečko, které se na 32bodovém štítku ještě
+   pozná jako tečka a ne jako šum. */
+.q-chip .tecka { width: 8px; height: 8px; border-radius: var(--r-plny); background: currentColor; flex: none; }
+
+/* Mazací křížek. MUI Chip.js:104 dává 24 bodů a záporný pravý okraj -6,
+   aby křížek dosedl k hraně; tady je -4, protože odsazení štítku je 12,
+   ne 16, a s -6 by křížek z pilulky vylezl. */
+.q-chip .smaz {
+  width: 24px;
+  height: 24px;
+  margin-right: -4px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-plny);
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.7;
+  flex: none;
+}
+.q-chip .smaz:hover { opacity: 1; background: var(--dotek); }
+
+.q-chip.klik { cursor: pointer; position: relative; }
+.q-chip.klik::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--dotyk);
+  transform: translateY(-50%);
+}
+.q-chip.klik:hover { background: var(--vybrano); }
+
+/* ============================================================
+   ODZNAK. .q-odznak
+
+   MUI Badge.js:25 a :26: číselný odznak má rádius 10, tedy průměr 20
+   a nejmenší šířku taky 20, odsazení 6 do stran (:77); tečka má rádius
+   4, tedy 8 bodů. Odznak sedí v rohu obalu, ne vedle něj, a proto je
+   obal position: relative a odznak posunutý o polovinu ven. */
+.q-odznak { position: relative; display: inline-flex; }
+.q-odznak > .znak {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(50%, -50%);
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--pozor);
+  color: var(--pozor-tuz);
+  font-size: var(--t6);
+  line-height: 20px;
+  font-weight: 500;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.q-odznak > .znak.bod { min-width: 8px; width: 8px; height: 8px; padding: 0; border-radius: 4px; }
+.q-odznak > .znak.akcent { background: var(--akcent); color: var(--akcent-tuz); }
+.q-odznak > .znak.uspech { background: var(--uspech); color: var(--uspech-tuz); }
+/* Polohy. MUI Badge zná anchorOrigin ve čtyřech rozích; tady jsou tři
+   modifikátory, protože výchozí je pravý horní. */
+.q-odznak > .znak.vlevo { right: auto; left: 0; transform: translate(-50%, -50%); }
+.q-odznak > .znak.dole { top: auto; bottom: 0; transform: translate(50%, 50%); }
+.q-odznak > .znak.vlevo.dole { transform: translate(-50%, 50%); }
+
+/* ============================================================
+   PODOBIZNA. .q-avatar
+
+   MUI Avatar.js:51 dává 40 na 40 a písmo 20 (:54); HeroUI avatar.js:369
+   má md taky w-10 h-10, tedy 40, a sm 32, lg 56. Shodly se, tak se
+   nevybíralo. Čtvercová varianta bere rádius tvaru (Avatar.js:64),
+   tedy --r-m.
+
+   Iniciály jsou tuš na ploše 3, ne na barvě podle jména: barevný hash
+   jména by v černobílém minimalismu byl jediné místo, kde se barva
+   nevybírá podle významu, ale podle písmene. */
+.q-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-plny);
+  background: var(--plocha-3);
+  color: var(--ink-2);
+  font-size: var(--t4);
+  line-height: 1;
+  font-weight: 500;
+  flex: none;
+  overflow: hidden;
+  user-select: none;
+}
+.q-avatar.mala { width: 32px; height: 32px; font-size: var(--t6); }
+.q-avatar.velka { width: 56px; height: 56px; font-size: var(--t3); }
+.q-avatar.ctverec { border-radius: var(--r-m); }
+
+/* Skupina s překryvem. MUI AvatarGroup posouvá o -8 a kreslí obrysem
+   plochu pod sebou, aby se kolečka nesplynula. Obrys je 2 body, tedy
+   HeroUI border-medium: s jedním bodem se překryv na ploše 3 nepozná. */
+.q-avatary { display: inline-flex; }
+.q-avatary > .q-avatar { border: var(--w-m) solid var(--plocha-1); }
+.q-avatary > .q-avatar + .q-avatar { margin-left: -8px; }
+
+/* Osoba, HeroUI User (user.js:246): podobizna, jméno text-small
+   a popis text-tiny tuší 3. Je to jediná HeroUI součástka, která je celá
+   jen rozvržením, tak je i tady jen rozvržením. */
+.q-osoba { display: inline-flex; align-items: center; gap: var(--u); }
+.q-osoba .telo { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.q-osoba .jmeno { font-size: var(--t5); line-height: var(--t5-lh); }
+.q-osoba .popis { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
+
+/* ============================================================
+   PLOCHA. .q-papir
+
+   MUI Paper se stupni elevace. Deset stupňů, které MUI pojmenovává
+   (0, 1, 2, 3, 4, 6, 8, 12, 16, 24), je tady celých, aby se dalo
+   posoudit, kolik jich appka potřebuje; zatím používá pět.
+
+   V NOCI STÍN NEKRESLÍ. Na černé ploše nemá stín kam ztmavit, takže
+   všech deset stupňů vypadá stejně. Hloubku tam nese vlasová linka,
+   stejně jako to dělá etalon u karty. Není to druhý návrh, je to táž
+   věc řečená prostředkem, který na daném podkladu funguje.
+
+   PĚT Z TĚCH DESETI STUPŇŮ SE SMÍ POUŽÍT, PĚT JE JEN NA UKÁZKU.
+   Žebřík doktríny (preview/elevace.js:83) zná 0, 1, 4, 8 a 24; hl2,
+   hl3, hl6, hl12 a hl16 na něm nejsou a stojí jedině ve vzorníku,
+   aby se dalo porovnat, co appka nepoužívá a proč. Součástky
+   v knihovně sahají výhradně po pěti povolených, viz tlačítko,
+   plovoucí tlačítko a toast, které si kvůli tomu vzaly nejbližší
+   stupeň místo toho z MUI. */
+.q-papir {
+  background: var(--plocha-1);
+  border-radius: var(--r-l);
+  color: var(--ink);
+}
+.q-papir.hl0 { box-shadow: none; border: var(--w-s) solid var(--rule-d); }
+.q-papir.hl1 { box-shadow: var(--e-1); }
+.q-papir.hl2 { box-shadow: var(--e-2); }
+.q-papir.hl3 { box-shadow: var(--e-3); }
+.q-papir.hl4 { box-shadow: var(--e-4); }
+.q-papir.hl6 { box-shadow: var(--e-6); }
+.q-papir.hl8 { box-shadow: var(--e-8); }
+.q-papir.hl12 { box-shadow: var(--e-12); }
+.q-papir.hl16 { box-shadow: var(--e-16); }
+.q-papir.hl24 { box-shadow: var(--e-24); }
+.skin-noc .q-papir { box-shadow: none; border: var(--w-s) solid var(--rule-d); }
+
+/* ============================================================
+   KARTA. .q-karta
+
+   MUI dává hlavě, tělu i patě 16 bodů (CardHeader.js:46,
+   CardContent.js:31), patě 8 (CardActions.js:40); HeroUI má všude 12
+   (card.js:262, 277, 289). Bere se HeroUI, protože telefon má 402 bodů
+   na šířku a dvakrát 16 z nich ukrojí osminu; rozdíl proti MUI je osm
+   bodů na řádek textu.
+
+   Pata má 8, ne 12: MUI to má tak schválně, protože v patě jsou
+   tlačítka a ta si nesou vlastní odsazení, takže se odsazení sčítá.
+   Se 12 by tlačítko od hrany stálo 12 + 8 = 20. */
+.q-karta {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-l);
+  background: var(--plocha-1);
+  color: var(--ink);
+  overflow: hidden;
+  box-shadow: var(--e-1);
+}
+.skin-noc .q-karta { box-shadow: none; border: var(--w-s) solid var(--rule-d); }
+.q-karta-hlava { display: flex; align-items: center; gap: 12px; padding: 12px; }
+.q-karta-hlava .telo { min-width: 0; flex: 1; }
+.q-karta-hlava .nadpis { font-size: var(--t4); line-height: var(--t4-lh); font-weight: 500; }
+.q-karta-hlava .podnadpis { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
+.q-karta-telo { padding: 12px; flex: 1; }
+.q-karta-pata { display: flex; align-items: center; gap: var(--u); padding: 8px 12px; }
+.q-karta-pata.vpravo { justify-content: flex-end; }
+/* Obraz karty. MUI CardMedia nemá vlastní výšku, tu určuje obrázek;
+   v katalogu žádný obrázek není, tak se kreslí plocha 3 s poměrem 16:9,
+   což je zástupný tvar, ne rozhodnutí o poměru. */
+.q-karta-obraz { aspect-ratio: 16 / 9; background: var(--plocha-3); width: 100%; }
+
+/* ============================================================
+   HLÁŠENÍ. .q-alert
+
+   MUI Alert.js:62 dává odsazení 6 na 16, ikoně pravý okraj 12 a svislé
+   odsazení 7 (:113 az :114), textu 8 (:123). Tři varianty: standard
+   (tichá plocha), filled (plná barva) a outlined (linka). Čtyři
+   závažnosti podle stavových barev z tokenů.
+
+   TICHÁ VARIANTA JE VÝCHOZÍ, a je to rozhodnutí o hlasitosti: plné
+   hlášení v akcentu na jinak bílé desce je nejhlasitější prvek v celé
+   appce a hodí se na jednu věc za obrazovku, ne na tři pod sebou. */
+.q-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 6px 16px;
+  border-radius: var(--r-m);
+  background: var(--akcent-tich);
+  color: var(--akcent-tich-tuz);
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+}
+.q-alert > .znak { flex: none; padding: 7px 0; font-size: 22px; line-height: 1; }
+.q-alert > .telo { padding: 8px 0; min-width: 0; flex: 1; }
+.q-alert-titulek { font-size: var(--t4); line-height: var(--t4-lh); font-weight: 500; margin-bottom: 2px; }
+.q-alert > .akce { margin-left: auto; padding: 4px 0 0 16px; margin-right: -8px; }
+
+.q-alert.uspech { background: var(--uspech-tich); color: var(--uspech-tich-tuz); }
+.q-alert.varovani { background: var(--varovani-tich); color: var(--varovani-tich-tuz); }
+.q-alert.pozor { background: var(--pozor-tich); color: var(--pozor-tich-tuz); }
+
+/* Plné hlášení. Tuš na plné barvě je černá u zelené a žluté a bílá
+   u modré a červené, protože jinak by nepřešla 4.5:1: zelená #17c964
+   má proti bílé 2.0:1 a proti černé 10.3:1. */
+.q-alert.plny { background: var(--akcent); color: var(--akcent-tuz); }
+.q-alert.plny.uspech { background: var(--uspech); color: var(--uspech-tuz); }
+.q-alert.plny.varovani { background: var(--varovani); color: var(--varovani-tuz); }
+.q-alert.plny.pozor { background: var(--pozor); color: var(--pozor-tuz); }
+
+/* Obrysové hlášení. MUI mu bere plochu úplně a nechává jen linku a tuš. */
+.q-alert.obrys { background: none; border: var(--w-s) solid currentColor; }
+
+/* ===== Toast, MUI Snackbar =====
+   Snackbar sám žádné rozměry nemá (Snackbar.js je jen umístění), tvar
+   nese SnackbarContent: plocha, rádius tvaru, elevace 6. Šest je tam
+   proto, že toast leží nad obsahem, ale pod dialogem, a elevace je v MUI
+   pořadí vrstev, ne jen stín. Šestka na žebříku doktríny není, tak se
+   bere 8, tedy stupeň nabídky a vyskočení; pořadí vrstev tím drží dál,
+   protože dialog má 24. */
+.q-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 16px;
+  border-radius: var(--r-s);
+  background: var(--ink);
+  color: var(--plocha-1);
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  box-shadow: var(--e-8);
+}
+.q-toast .akce { margin-left: auto; color: var(--akcent); font-weight: 500; }
+
+/* ============================================================
+   HARMONIKA. .q-harmonika
+
+   MUI AccordionSummary.js:46 dává hlavě nejmenší výšku 48 a odsazení
+   0 na 16 (:47, theme.spacing(0, 2)); rozbalená má 64 (:64). Tělo má
+   odsazení 8 na 16 na 16 (AccordionDetails.js:34, theme.spacing(1, 2, 2)).
+
+   ŠIPKA SE TOČÍ, NE PŘEKRESLUJE. MUI to dělá stejně (rotate 180 na
+   expandIconWrapper) a je to jediný způsob, jak z toho není dvojí
+   kresba, která se může rozejít.
+
+   ROZBALENÍ SE KRESLÍ PŘES max-height, ne přes height: výšku obsahu
+   nikdo nezná a přechod na auto neexistuje. Strop 900 je odhad shora,
+   tedy stejný postup, jaký si už drží zásuvka v 13-nastaveni.html. */
+.q-harmonika { border-bottom: var(--w-s) solid var(--rule-d); }
+.q-harmonika-hlava {
+  display: flex;
+  align-items: center;
+  gap: var(--u);
+  width: 100%;
+  min-height: var(--dotyk);
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  text-align: left;
+  cursor: pointer;
+}
+.q-harmonika-hlava:hover { background: var(--dotek); }
+.q-harmonika-hlava .sipka {
+  margin-left: auto;
+  flex: none;
+  color: var(--ink-3);
+  transition: transform var(--t-ovladac) var(--ease-inout);
+}
+.q-harmonika.otevrena > .q-harmonika-hlava .sipka { transform: rotate(180deg); }
+.q-harmonika-telo {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height var(--t-slozite) var(--ease-inout);
+}
+.q-harmonika.otevrena > .q-harmonika-telo { max-height: 900px; }
+.q-harmonika-telo > .vnitrek { padding: 0 0 16px; font-size: var(--t5); line-height: var(--t5-lh); color: var(--ink-2); }
+
+/* ============================================================
+   ZÁLOŽKY. .q-tabs
+
+   Dvě knihovny, dva různé tvary. MUI Tab.js:58 dává 48 bodů výšky
+   a odsazení 12 na 16, ukazatel je dvoubodová linka dole (Tabs.js:187,
+   height: 2). HeroUI kreslí jezdec jako celou plochu pod vybranou
+   záložkou (tabs.js:363 az 373) a má čtyři varianty: solid, light,
+   underlined a bordered (tabs.js:386 az 396).
+
+   Jsou tady obě, protože každá odpovídá na jinou otázku. Podtržené
+   záložky patří nad obsah, který se přepíná (MUI tvar), plné patří do
+   řádku, kde se vybírá jedna z mála možností (HeroUI tvar).
+
+   JEZDEC JEZDÍ, NEPŘESKAKUJE. Doba 250 ms a křivka easeOut jsou HeroUI
+   tabs.js:371 a :372 (duration-250, ease-out); MUI má na tutéž věc
+   standard, tedy 300 (Tabs.js:409). Bere se HeroUI, protože jezdec pod
+   prstem má být hotový dřív, než prst odejde.
+
+   Poloha jezdce se dosazuje proměnnými --tab-x a --tab-w, aby ji uměl
+   nastavit skript jedním zápisem a styl nemusel znát počet záložek. */
+.q-tabs {
+  position: relative;
+  display: flex;
+  gap: var(--u);
+  padding: 4px;
+  border-radius: var(--r-m);
+  background: var(--plocha-2);
+}
+.q-tab {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--r-s);
+  background: none;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--t-ovladac) var(--ease-out);
+}
+/* Cíl dotyku. Kresba záložky má 36 bodů, protože jinak by pás s
+   odsazením 4 měl 52 a v řádku by přebil všechno kolem. Prst dostane
+   svých 44 pseudoprvkem, který přesahuje pás nahoru i dolů. */
+.q-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--dotyk);
+  transform: translateY(-50%);
+}
+.q-tab[aria-selected="true"] { color: var(--ink); }
+.q-tab:hover { color: var(--ink-2); }
+.q-tabs-ukazatel {
+  position: absolute;
+  z-index: 0;
+  top: 4px;
+  bottom: 4px;
+  left: var(--tab-x, 4px);
+  width: var(--tab-w, 33%);
+  border-radius: var(--r-s);
+  background: var(--plocha-1);
+  box-shadow: var(--h-s);
+  transition: left var(--t-ovladac) var(--ease-out),
+              width var(--t-ovladac) var(--ease-out);
+}
+
+/* Varianta podtržená, MUI Tabs. Pás nemá plochu, jezdec je dvoubodová
+   linka u dolní hrany. Šířka 80 procent je HeroUI tabs.js:392 (w-[80%]),
+   tedy jezdec kratší než záložka; MUI má 100 procent. Bere se HeroUI,
+   protože kratší linka odděluje sousední záložky i bez mezery. */
+/* Linka pod pásem je border-bottom, ne inset box-shadow. Kreslí to
+   totéž, ale stín navíc by v appce založil další recept elevace,
+   a ta se počítá jako rohatka (preview/elevace.js:102). Linka je
+   linka, ne hloubka, tak se kreslí linkou. */
+.q-tabs.podtrzene { background: none; padding: 0; gap: 0; border-radius: 0; border-bottom: var(--w-s) solid var(--rule-d); }
+.q-tabs.podtrzene .q-tab { min-height: 48px; padding: 12px 16px; border-radius: 0; }
+.q-tabs.podtrzene .q-tabs-ukazatel {
+  top: auto;
+  bottom: 0;
+  height: var(--w-m);
+  border-radius: 0;
+  background: var(--akcent);
+  box-shadow: none;
+}
+
+/* Varianta obrysová a holá, HeroUI bordered a light (tabs.js:387, :394). */
+.q-tabs.obrys { background: none; border: var(--w-m) solid var(--rule-d); }
+.q-tabs.holy { background: none; }
+.q-tabs.holy .q-tabs-ukazatel { background: var(--plocha-2); box-shadow: none; }
+
+/* ============================================================
+   TABULKA. .q-tabulka
+
+   MUI TableCell.js:56 dává buňce 16 bodů odsazení, hustá varianta 6 na
+   16 (:87). Hlavička je tuš 2 a menší písmo (TableCell.js:80,
+   pxToRem(12)). Řádky dělí vlasová linka, ne rámeček: rámeček kolem
+   každé buňky je mřížka, a mřížka se čte hůř než sloupce.
+
+   ZEBRA A NAJETÍ SE KRESLÍ KRYTÍM, ne druhou barvou plochy. Kdyby to
+   byla barva, rozešla by se v Noci s podkladem; s krytím drží v obou
+   skinech, protože --dotek a --vybrano jsou v každém skinu jiné. */
+.q-tabulka { width: 100%; border-collapse: collapse; font-size: var(--t5); line-height: var(--t5-lh); }
+.q-tabulka th,
+.q-tabulka td { padding: 12px 16px; text-align: left; border-bottom: var(--w-s) solid var(--rule-d); }
+.q-tabulka th {
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.q-tabulka td.cislo,
+.q-tabulka th.cislo { text-align: right; font-variant-numeric: tabular-nums; }
+.q-tabulka.tesna th,
+.q-tabulka.tesna td { padding: 6px 16px; }
+.q-tabulka.zebra tbody tr:nth-child(odd) { background: var(--dotek); }
+.q-tabulka.najeti tbody tr:hover { background: var(--vybrano); }
+/* Řadicí hlavička. Šipka je vedle popisku a v klidu poloprůhledná,
+   jak to dělá MUI TableSortLabel; bez ní by nebylo poznat, který
+   sloupec se dá seřadit, dokud na něj někdo neklikne. */
+.q-tabulka th.razeni { cursor: pointer; user-select: none; }
+.q-tabulka th.razeni .sip { display: inline-block; margin-left: 4px; opacity: 0.35; transition: opacity var(--t-stav) var(--ease-out), transform var(--t-stav) var(--ease-out); }
+.q-tabulka th.razeni[aria-sort] .sip { opacity: 1; }
+.q-tabulka th.razeni[aria-sort="descending"] .sip { transform: rotate(180deg); }
+
+/* ============================================================
+   SEZNAM. .q-seznam
+
+   POZOR NA ZÁMĚNU S .list Z ETALONU. Etalonový seznam je dvojice popisek
+   a hodnota na jednom řádku, tedy tabulka údajů; tenhle je MUI List, tedy
+   řádky s ikonou, dvěma řádky textu a akcí vpravo. Jsou to dvě různé
+   součástky se stejným českým jménem a nesmí se míchat: kde se čte údaj,
+   patří .list, kde se na řádek sahá, patří .q-seznam.
+
+   MUI ListItemButton.js:68 dává řádku 8 bodů svisle a 16 do stran
+   (:120), husté variantě 4 (:128). Ikona má nejmenší šířku 36
+   (ListItemIcon.js:42, theme.spacing(4.5)). Výšku drží dotyk, ne
+   odsazení: 8 + 20 + 8 je 36 a to je pod laťkou. */
+.q-seznam { display: flex; flex-direction: column; }
+.q-polozka {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--dotyk);
+  padding: 8px 16px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  text-align: left;
+}
+.q-polozka + .q-polozka { border-top: var(--w-s) solid var(--rule-d); }
+.q-polozka.klik { cursor: pointer; }
+.q-polozka.klik:hover { background: var(--dotek); }
+.q-polozka[aria-selected="true"] { background: var(--vybrano); }
+.q-polozka > .znak { flex: none; min-width: 36px; color: var(--ink-3); }
+.q-polozka > .telo { flex: 1; min-width: 0; }
+.q-polozka .druhy { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
+.q-polozka > .akce { margin-left: auto; flex: none; }
+.q-seznam.tesny .q-polozka { padding: 4px 16px; }
+
+/* ============================================================
+   DĚLÍTKO. .q-delitko
+
+   ETALON UŽ LINKU MÁ a tahle třída ji nenahrazuje. Prostá vodorovná
+   linka je .rule, přes celou šířku displeje .rule.bleed, svislá
+   .rule.svisla. Tady jsou jen tvary, které .rule nemá:
+
+     .q-delitko.s-textem   MUI Divider s children, tedy linka a v ní
+                           popisek. Odsazení popisku je Divider.js:183,
+                           calc(spacing(1) * 1.2), tedy 9.6 bodu.
+     .q-delitko.odsazene   MUI Divider variant inset, marginLeft 72
+                           (Divider.js:69). Sedmdesát dva je 16 odsazení
+                           plus 40 podobizna plus 16 mezera, tedy linka
+                           začíná pod textem, ne pod ikonou.
+     .q-delitko.svisle     svislá linka uvnitř řádku. Etalon ji má taky
+                           (.rule.svisla), tady je proto, aby si obrazovka
+                           nemusela míchat dvě jmenné soustavy v jednom
+                           řádku dělítek. */
+.q-delitko { height: var(--w-s); background: var(--rule-d); border: 0; width: 100%; }
+.q-delitko.odsazene { margin-left: 72px; width: auto; }
+.q-delitko.svisle { width: var(--w-s); height: auto; align-self: stretch; }
+.q-delitko.s-textem {
+  display: flex;
+  align-items: center;
+  gap: 9.6px;
+  height: auto;
+  background: none;
+  color: var(--ink-3);
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+}
+.q-delitko.s-textem::before,
+.q-delitko.s-textem::after { content: ""; flex: 1; height: var(--w-s); background: var(--rule-d); }
+
+/* ============================================================
+   PRUHOVÝ UKAZATEL. .q-pruh
+
+   MUI LinearProgress.js:134 dává čtyři body výšky; HeroUI progress.js:277
+   dává md tři (h-3 je 12, ale to je tailwind h-3 = 12 bodů, tedy jiná
+   stupnice). Bere se MUI: čtyři body je nejtenčí pruh, který se na
+   telefonu ještě pozná, a dvanáct už je plocha, ne linka.
+
+   NEURČITÝ POHYB má dvě dráhy, protože jedna vypadá jako určitý ukazatel,
+   který se zasekl. Doby a křivky jsou doslova MUI LinearProgress.js:59
+   a :78: 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) a 2.1s
+   cubic-bezier(0.165, 0.84, 0.44, 1) se zpožděním 1.15s.
+
+   ZÁSOBA je třetí dráha s tečkovanou kresbou, MUI buffer
+   (LinearProgress.js:97, 3s infinite linear). */
+.q-pruh {
+  position: relative;
+  height: 4px;
+  width: 100%;
+  border-radius: var(--r-plny);
+  background: var(--plocha-3);
+  overflow: hidden;
+}
+.q-pruh > .dil {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--hodnota, 0%);
+  background: var(--akcent);
+  border-radius: inherit;
+  transition: width var(--t-pole) var(--ease-inout);
+}
+.q-pruh.uspech > .dil { background: var(--uspech); }
+.q-pruh.pozor > .dil { background: var(--pozor); }
+
+.q-pruh.neurcity > .dil { width: auto; animation: q-pruh-1 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite; }
+.q-pruh.neurcity > .dil2 {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--akcent);
+  border-radius: inherit;
+  animation: q-pruh-2 2.1s cubic-bezier(0.165, 0.84, 0.44, 1) 1.15s infinite;
+}
+@keyframes q-pruh-1 {
+  0% { left: -35%; right: 100%; }
+  60% { left: 100%; right: -90%; }
+  100% { left: 100%; right: -90%; }
+}
+@keyframes q-pruh-2 {
+  0% { left: -200%; right: 100%; }
+  60% { left: 107%; right: -8%; }
+  100% { left: 107%; right: -8%; }
+}
+/* Zásoba. Tečky se posouvají o vlastní rozteč, takže se vzor neposune
+   viditelně, jen se hýbe; to je přesně to, co dělá MUI bufferKeyframe. */
+.q-pruh.zasoba { background: none; }
+.q-pruh.zasoba > .pozadi {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--plocha-4) 0 1px, transparent 1px);
+  background-size: 10px 10px;
+  animation: q-zasoba 3s infinite linear;
+}
+@keyframes q-zasoba { 0% { background-position: 0 0; } 100% { background-position: -200px 0; } }
+
+/* Ukazatel s popiskem, HeroUI Progress s label a valueLabel
+   (progress.js:268 az 283: popisek i hodnota berou velikost podle
+   stupně, track drží výšku). */
+.q-pruh-hlava {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2);
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+.q-pruh-hlava .hodnota { font-variant-numeric: tabular-nums; color: var(--ink); }
+
+/* ============================================================
+   KRUHOVÝ UKAZATEL. .q-kruh
+
+   MUI CircularProgress kreslí SVG kružnici a mění stroke-dasharray.
+   Tady je to kuželový přechod, protože svg do stylové vrstvy nepatří
+   a určitý stav je jen jedna hodnota; kresba je na bod táž.
+   Doba otáčení 1.4s a křivky jsou MUI CircularProgress.js:61 a :64
+   (1.4s linear a 1.4s ease-in-out).
+
+   Průměr 40 je MUI výchozí size, tloušťka 4 odpovídá thickness 3.6
+   na čtyřiceti bodech. HeroUI spinner.js:264 má md w-8 h-8, tedy 32,
+   a border-3; to nese .q-tocitko níž.
+
+   ČERNÁ V MASCE NENÍ BARVA, je to krytí: maska bere z pixelu jen
+   průhlednost, takže #000 znamená "tady je vidět" a transparent
+   "tady není". Pravidlo o barvách z tokenů se na masku nevztahuje,
+   protože se z ní na obrazovku nedostane ani jeden kanál barvy. */
+.q-kruh {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-plny);
+  background: conic-gradient(var(--akcent) calc(var(--hodnota, 0) * 1%), var(--plocha-3) 0);
+  -webkit-mask: radial-gradient(circle, transparent 14px, #000 14px);
+  mask: radial-gradient(circle, transparent 14px, #000 14px);
+}
+.q-kruh.neurcity {
+  background: conic-gradient(transparent 0deg, var(--akcent) 300deg);
+  animation: q-otoc 1.4s linear infinite;
+}
+@keyframes q-otoc { to { transform: rotate(360deg); } }
+
+/* Točítko, HeroUI Spinner. Dva oblouky nad sebou: jeden tichý celý,
+   druhý barevný a jen na čtvrtině, aby bylo poznat, že se točí.
+   Tloušťka 3 je spinner.js:265 (border-3). */
+.q-tocitko {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-plny);
+  border: var(--w-l) solid var(--plocha-3);
+}
+.q-tocitko::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--w-l) * -1);
+  border-radius: inherit;
+  border: var(--w-l) solid transparent;
+  border-top-color: var(--akcent);
+  animation: q-otoc 0.8s linear infinite;
+}
+
+/* ============================================================
+   KOSTRA. .q-kostra
+
+   MUI Skeleton.js:101 dává textové kostře výšku 1.2em, kruhu rádius
+   50 procent (:122) a obdélníku rádius tvaru (:129). Dva pohyby: pulse
+   2s ease-in-out se zpožděním 0.5s (:67) a wave 2s linear se zpožděním
+   0.5s (:71). Vlna je vedlejší varianta, protože přejezd světla přes
+   plochu je na malém displeji hlasitější než změna krytí.
+
+   Plocha kostry je MUI action.hover, tedy táž vrstva, kterou se kreslí
+   najetí. Není to náhoda a je to důvod, proč se kostra nedělá vlastní
+   šedou: je to plocha, na které ještě nic není, ne nová barva. */
+.q-kostra {
+  display: block;
+  background: var(--dotek);
+  animation: q-puls 2s ease-in-out 0.5s infinite;
+}
+.q-kostra.text { height: 1.2em; border-radius: var(--r-s); transform: scale(1, 0.6); }
+.q-kostra.kolo { border-radius: var(--r-plny); }
+.q-kostra.obdelnik { border-radius: var(--r-s); }
+@keyframes q-puls { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+.q-kostra.vlna { position: relative; overflow: hidden; animation: none; }
+.q-kostra.vlna::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--vybrano), transparent);
+  animation: q-vlna 2s linear 0.5s infinite;
+}
+@keyframes q-vlna { 100% { transform: translateX(100%); } }
+
+/* ============================================================
+   VYPÍNAČ. .q-vypinac
+
+   MUI Switch.js:93 az :101 popisuje malou variantu doslova: dráha 40 na
+   24, knoflík 16 na 16, odsazení 7. Velká varianta je dráha 34 na 14
+   s odsazením 12 (:60 az :63) a knoflíkem 20 (:212). Bere se malá, tedy
+   40 na 24, protože velká má knoflík větší než dráhu a to je tvar
+   z Material Designu 2, který obě knihovny dnes už kreslí jinak.
+
+   Celý vypínač je 40 na 24, tedy pod dotykem. Cíl se rozšiřuje
+   pseudoprvkem na 44 na výšku i na šířku; kresba zůstává z balíčku.
+
+   ZAPNUTÝ STAV NENÍ JEN BARVA. Kdo barvy nerozlišuje, pozná polohu
+   knoflíku, a ta se mění vždycky. Barva je druhá zpráva, ne první. */
+.q-vypinac {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 24px;
+  flex: none;
+  border: 0;
+  padding: 0;
+  border-radius: var(--r-plny);
+  background: var(--plocha-4);
+  cursor: pointer;
+  transition: background-color var(--t-ovladac) var(--ease-inout);
+}
+.q-vypinac::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-plny);
+  background: var(--plocha-1);
+  box-shadow: var(--e-1);
+  transition: transform var(--t-ovladac) var(--ease-inout);
+}
+.q-vypinac::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--dotyk);
+  height: var(--dotyk);
+  transform: translate(-50%, -50%);
+}
+.q-vypinac[aria-checked="true"] { background: var(--akcent); }
+.q-vypinac[aria-checked="true"]::before { transform: translateX(16px); }
+
+/* ============================================================
+   ZAŠKRTÁVÁTKO A PŘEPÍNAČ. .q-zatrzitko, .q-radio
+
+   MUI kreslí obojí jako ikonu 24 bodů uvnitř tlačítka s odsazením 9,
+   tedy cíl 42. Tady je kresba 20 bodů (Checkbox svg viewBox 24 s
+   vnitřním okrajem 2) a cíl 44 pseudoprvkem, protože 42 je pod laťkou
+   a devátý bod odsazení není z balíčku, je z ikonového písma.
+
+   NEURČITÝ STAV je vodorovná čárka, ne prázdný rámeček: prázdný rámeček
+   znamená nevybráno, a to je jiná zpráva než částečně vybráno. */
+.q-zatrzitko,
+.q-radio {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  padding: 0;
+  border: var(--w-m) solid var(--ink-3);
+  border-radius: var(--r-s);
+  background: none;
+  cursor: pointer;
+  transition: background-color var(--t-stav) var(--ease-out),
+              border-color var(--t-stav) var(--ease-out);
+}
+.q-radio { border-radius: var(--r-plny); }
+.q-zatrzitko::after,
+.q-radio::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--dotyk);
+  height: var(--dotyk);
+  transform: translate(-50%, -50%);
+}
+.q-zatrzitko[aria-checked="true"],
+.q-zatrzitko[aria-checked="mixed"] { background: var(--akcent); border-color: var(--akcent); }
+/* Fajfka se kreslí dvěma hranami otočeného obdélníku, ne písmenem:
+   písmeno by se v jiném písmu překreslilo jinak. */
+.q-zatrzitko[aria-checked="true"] > .znak {
+  width: 5px;
+  height: 9px;
+  margin-top: -2px;
+  border: solid var(--akcent-tuz);
+  border-width: 0 var(--w-m) var(--w-m) 0;
+  transform: rotate(45deg);
+}
+.q-zatrzitko[aria-checked="mixed"] > .znak { width: 10px; height: var(--w-m); background: var(--akcent-tuz); }
+.q-radio[aria-checked="true"] { border-color: var(--akcent); }
+.q-radio[aria-checked="true"] > .znak { width: 10px; height: 10px; border-radius: var(--r-plny); background: var(--akcent); }
+
+/* Řádek s ovladačem a popiskem. MUI FormControlLabel; odsazení 12 je
+   mezera mezi ovladačem a textem, výšku drží dotyk. */
+.q-volba { display: inline-flex; align-items: center; gap: 12px; min-height: var(--dotyk); cursor: pointer; }
+.q-volba > span { font-size: var(--t5); line-height: var(--t5-lh); }
+
+/* ============================================================
+   JEZDEC. .q-jezdec
+
+   MUI Slider.js:76 dává dráze 4 body a jezdci svislé odsazení 13
+   (:78), tedy celková výška 30; hlava má 20 na 20 (:254). Odsazení 13
+   je tam kvůli cíli dotyku a nestačí, tak je tady 20, což MUI samo
+   používá u marked varianty (:82). Dvacet plus 4 plus 20 je 44.
+
+   RYSKY jsou dvoubodové čárky na dráze (Slider.js:91, height: 2),
+   ne čísla: čísla pod dráhou by na 402 bodech přetekla, jakmile jich je
+   víc než čtyři.
+
+   POPISEK HODNOTY visí nad hlavou a je vidět pořád, ne jen při tahu.
+   MUI ho ukazuje jen při tahu, protože počítá s myší; na telefonu prst
+   hlavu zakryje a popisek, který se objeví pod prstem, je k ničemu. */
+.q-jezdec { position: relative; padding: 20px 0; touch-action: none; }
+.q-jezdec-draha { position: relative; height: 4px; border-radius: var(--r-plny); background: var(--plocha-3); }
+.q-jezdec-dil { position: absolute; inset: 0 auto 0 0; width: var(--hodnota, 0%); border-radius: inherit; background: var(--akcent); }
+.q-jezdec-hlava {
+  position: absolute;
+  top: 50%;
+  left: var(--hodnota, 0%);
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-plny);
+  background: var(--akcent);
+  box-shadow: var(--e-1);
+  transform: translate(-50%, -50%);
+  cursor: grab;
+}
+.q-jezdec-hlava::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--dotyk);
+  height: var(--dotyk);
+  transform: translate(-50%, -50%);
+}
+.q-jezdec-ryska { position: absolute; top: 1px; width: var(--w-m); height: 2px; background: var(--plocha-1); transform: translateX(-50%); }
+.q-jezdec-popis {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: var(--hodnota, 0%);
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border-radius: var(--r-s);
+  background: var(--ink);
+  color: var(--plocha-1);
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   POLE. .q-pole
+
+   Dvě varianty, obě z MUI, protože HeroUI má jen jednu.
+     .obrys  OutlinedInput.js:141, odsazení 16.5 na 14, rádius tvaru.
+             Popisek sedí v mezeře v lince a při plovoucím stavu se
+             posune na translate(14px, -9px) scale(0.75)
+             (InputLabel.js:176).
+     .vypln  FilledInput.js:207 az :210, odsazení 25 nahoře, 8 dole,
+             12 do stran, rádius jen nahoře (:69). Popisek jede na
+             translate(12px, 7px) scale(0.75) (InputLabel.js:134).
+
+   VÝŠKA. 16.5 + 24 + 16.5 je 57 u obrysu a 25 + 24 + 8 je 57 u výplně,
+   tedy obě varianty mají tutéž výšku a obě jsou nad 44. Je to jediné
+   místo v knihovně, kde jsou čísla z balíčku větší, než laťka žádá,
+   a proto se nesahá ani na jedno.
+
+   NÁPOVĚDA POD POLEM má horní okraj 3 (FormHelperText.js:53) a boční
+   14 (:75), tedy zarovnaná na text uvnitř pole, ne na hranu pole.
+
+   CHYBOVÝ STAV NENÍ JEN ČERVENÁ. Barvu doprovází text nápovědy, který
+   se změní na hlášení. Samotná červená linka je pro barvoslepého
+   uživatele beze změny. */
+.q-pole { position: relative; display: block; }
+.q-pole-vstup {
+  width: 100%;
+  padding: 16.5px 14px;
+  border: var(--w-s) solid var(--rule-d);
+  border-radius: var(--r-m);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t4);
+  line-height: 24px;
+  transition: border-color var(--t-pole) var(--ease-out);
+}
+.q-pole-vstup::placeholder { color: var(--ink-3); }
+.q-pole-vstup:hover { border-color: var(--ink-3); }
+.q-pole-vstup:focus { border-color: var(--akcent); border-width: var(--w-m); padding: 15.5px 13px; outline: none; }
+/* Plovoucí popisek. V klidu leží v poli, po zaostření nebo po zaplnění
+   vyjede na linku a zmenší se na tři čtvrtiny. Mezera v lince se dělá
+   podkladem popisku, ne výřezem: výřez by musel znát barvu podkladu,
+   podklad ji dědí. */
+.q-pole-popisek {
+  position: absolute;
+  left: 14px;
+  top: 16.5px;
+  padding: 0 4px;
+  color: var(--ink-3);
+  font-size: var(--t4);
+  line-height: 24px;
+  pointer-events: none;
+  transform-origin: top left;
+  transition: transform var(--t-pole) var(--ease-out), color var(--t-pole) var(--ease-out);
+}
+.q-pole.plove .q-pole-popisek,
+.q-pole:focus-within .q-pole-popisek {
+  transform: translate(0, -25.5px) scale(0.75);
+  background: var(--plocha-1);
+  color: var(--akcent);
+}
+.q-pole-napoveda { margin: 3px 14px 0; font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
+.q-pole.chyba .q-pole-vstup { border-color: var(--pozor); }
+.q-pole.chyba .q-pole-popisek { color: var(--pozor-tich-tuz); }
+.q-pole.chyba .q-pole-napoveda { color: var(--pozor-tich-tuz); }
+
+/* Výplňová varianta. Plocha 2 s linkou dole; po zaostření linka
+   zesílí na dva body, což je FilledInput.js:99 (scaleX z nuly na jedna,
+   tedy linka, která vyroste ze středu). */
+.q-pole.vypln .q-pole-vstup {
+  padding: 25px 12px 8px;
+  border: 0;
+  border-bottom: var(--w-s) solid var(--rule-d);
+  border-radius: var(--r-m) var(--r-m) 0 0;
+  background: var(--plocha-2);
+}
+.q-pole.vypln .q-pole-vstup:focus { padding: 25px 12px 7px; border-bottom-width: var(--w-m); border-bottom-color: var(--akcent); }
+.q-pole.vypln .q-pole-popisek { left: 12px; top: 16px; }
+.q-pole.vypln.plove .q-pole-popisek,
+.q-pole.vypln:focus-within .q-pole-popisek { transform: translate(0, -9px) scale(0.75); background: none; }
+
+/* Pole s ikonou. MUI InputAdornment; ikona nemění odsazení pole, jen
+   ubere místo textu, aby přes ni text nenajel. */
+.q-pole.s-ikonou .q-pole-vstup { padding-left: 44px; }
+.q-pole.s-ikonou .ikona { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+
+/* Pole se štítky, tag input. Štítky leží uvnitř rámečku a psací část je
+   pružný zbytek řádku; nejmenší šířka 60 je proto, aby psací část
+   nezmizela, když štítky zaplní řádek. */
+.q-pole.stitky .obal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 57px;
+  padding: 8px 12px;
+  border: var(--w-s) solid var(--rule-d);
+  border-radius: var(--r-m);
+}
+.q-pole.stitky .obal:focus-within { border-color: var(--akcent); }
+.q-pole.stitky .psani { flex: 1; min-width: 60px; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--t5); outline: none; }
+
+/* ===== Volič. .q-vyber =====
+   MUI Select je OutlinedInput se šipkou vpravo, takže dědí odsazení
+   i rádius a přidává jen místo na šipku (24 plus 8). */
+.q-vyber { position: relative; display: block; }
+.q-vyber-vstup {
+  width: 100%;
+  min-height: var(--dotyk);
+  padding: 16.5px 40px 16.5px 14px;
+  border: var(--w-s) solid var(--rule-d);
+  border-radius: var(--r-m);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t4);
+  line-height: 24px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.q-vyber .sipka { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+
+/* ===== Našeptávač. .q-naseptavac =====
+   MUI Autocomplete je pole plus vyskakovací seznam. Seznam nese elevaci
+   8 a rádius tvaru; osmička je MUI Popper pro Autocomplete a je to
+   tentýž stupeň jako u nabídky, protože obojí je totéž patro. */
+.q-naseptavac { position: relative; }
+.q-naseptavac .nalezy {
+  margin-top: 4px;
+  border-radius: var(--r-m);
+  background: var(--plocha-1);
+  box-shadow: var(--e-8);
+  overflow: hidden;
+}
+.skin-noc .q-naseptavac .nalezy { box-shadow: var(--h-m); border: var(--w-s) solid var(--rule-d); }
+/* Shoda v nálezu. Zvýrazňuje se vahou, ne barvou: barevná část slova
+   uvnitř řádku je čtvrtá barva na obrazovce a nenese nic, co by váha
+   neunesla. */
+.q-naseptavac .nalezy mark { background: none; color: inherit; font-weight: 500; }
+
+/* ============================================================
+   NABÍDKA. .q-nabidka
+
+   MUI MenuItem.js:71 dává 48 bodů nejmenší výšky a 6 svisle, 16 do
+   stran (:72, :125); HeroUI menu.js:271 dává px-2 py-1.5, tedy 8 na 6.
+   Bere se MUI odsazení do stran a HeroUI rádius položky (rounded-small,
+   tedy 8), protože nabídka s ostrými rohy uvnitř zaoblené plochy vypadá
+   jako dvě různé součástky.
+
+   Sloupec zkratky je HeroUI menu.js:289 (shortcut px-1 py-0.5). Zkratka
+   je vpravo a tichá, protože ji čte jen ten, kdo ji hledá. */
+.q-nabidka {
+  min-width: 180px;
+  padding: 4px;
+  border-radius: var(--r-m);
+  background: var(--plocha-1);
+  box-shadow: var(--e-8);
+}
+.skin-noc .q-nabidka { box-shadow: var(--h-m); border: var(--w-s) solid var(--rule-d); }
+.q-nabidka-nadpis { padding: 8px 12px 4px; font-size: var(--t6); line-height: var(--t6-lh); letter-spacing: var(--t6-ls); text-transform: uppercase; color: var(--ink-3); }
+.q-nabidka-polozka {
+  display: flex;
+  align-items: center;
+  gap: var(--u);
+  width: 100%;
+  min-height: var(--dotyk);
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--r-s);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  text-align: left;
+  cursor: pointer;
+}
+.q-nabidka-polozka:hover { background: var(--dotek); }
+.q-nabidka-polozka[aria-selected="true"] { background: var(--vybrano); }
+.q-nabidka-polozka.pozor { color: var(--pozor-tich-tuz); }
+.q-nabidka-polozka .zkratka { margin-left: auto; padding: 1px 4px; border-radius: 4px; font-size: var(--t6); color: var(--ink-3); }
+
+/* ============================================================
+   DROBEČKY, STRÁNKOVÁNÍ, KROKY
+   ============================================================ */
+
+/* Drobečky. MUI Breadcrumbs.js:61 dává oddělovači 8 bodů na každou
+   stranu. Poslední drobeček není odkaz, je to místo, kde uživatel
+   stojí, a proto nese plnou tuš a nesahá se na něj. */
+.q-drobky { display: flex; flex-wrap: wrap; align-items: center; font-size: var(--t5); line-height: var(--t5-lh); color: var(--ink-3); }
+.q-drobky .oddel { margin: 0 8px; color: var(--ink-3); }
+.q-drobky a { color: var(--ink-2); text-decoration: none; }
+.q-drobky a:hover { text-decoration: underline; }
+.q-drobky [aria-current="page"] { color: var(--ink); }
+
+/* Stránkování. MUI PaginationItem.js:71 az :73: nejmenší šířka 32,
+   rádius 16, odsazení 6, okraj 3. Třicet dva je pod dotykem, tak se cíl
+   rozšiřuje pseudoprvkem; kresba zůstává 32, protože devět kulatých
+   čtyřiačtyřicítek vedle sebe se na 402 bodů nevejde. */
+.q-strankovani { display: flex; align-items: center; flex-wrap: wrap; }
+.q-strana {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  margin: 0 3px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.q-strana::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--dotyk); transform: translateY(-50%); }
+.q-strana:hover { background: var(--dotek); }
+.q-strana[aria-current="page"] { background: var(--akcent); color: var(--akcent-tuz); }
+
+/* Kroky. MUI StepConnector.js:52 posouvá spojku o 12 bodů, tedy o půl
+   ikony, takže spojka začíná na ose značky. Značka má tedy 24 bodů
+   a číslo v ní bere velikost caption, tedy T6 (StepIcon.js:62). */
+.q-kroky { display: flex; align-items: center; }
+.q-krok { display: flex; align-items: center; gap: var(--u); min-width: 0; }
+.q-krok-znak {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: var(--r-plny);
+  background: var(--plocha-4);
+  color: var(--plocha-1);
+  font-size: var(--t6);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.q-krok.ted .q-krok-znak { background: var(--akcent); color: var(--akcent-tuz); }
+.q-krok.hotovo .q-krok-znak { background: var(--uspech); color: var(--uspech-tuz); }
+.q-krok .nazev { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-krok.ted .nazev { color: var(--ink); font-weight: 500; }
+.q-krok-spojka { flex: 1; height: var(--w-s); min-width: 12px; margin: 0 var(--u); background: var(--rule-d); }
+/* Svislé kroky. Spojka je svislá čárka pod značkou, odsazená o 12,
+   tedy o půl značky, aby stála na ose. */
+.q-kroky.svisle { flex-direction: column; align-items: stretch; }
+.q-kroky.svisle .q-krok { align-items: flex-start; }
+.q-kroky.svisle .q-krok-spojka { width: var(--w-s); height: 20px; min-width: 0; margin: 4px 0 4px 12px; flex: none; }
+
+/* ============================================================
+   VYSKAKOVACÍ PLOCHY. Bublina, vyskočení, dialog, výsuv
+
+   VŠECHNY BEROU STÍN Z HEROUI, ne z MUI. HeroUI stín je široký a měkký
+   (default-layout.js:53 az 58) a odděluje plochu od podkladu, aniž by
+   dělal hloubku; MUI elevace dělá hloubku, tedy tvrdí, že plocha je
+   výš. V plochém návrhu je to rozdíl mezi "je nad tím" a "vylétlo to",
+   a vyskakovací plocha je to první.
+   ============================================================ */
+
+/* Bublina. MUI Tooltip.js:128 az :129: odsazení 4 na 8, písmo 11 bodů.
+   Jedenáct v tokenech není a nevyrábí se: bere se T6, tedy 12. */
+.q-bublina {
+  display: inline-block;
+  max-width: 300px;
+  padding: 4px 8px;
+  border-radius: var(--r-s);
+  background: var(--ink);
+  color: var(--plocha-1);
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+}
+
+/* Vyskočení, MUI Popover. Nemá vlastní odsazení, jen plochu a elevaci 8;
+   obsah si odsazení nese sám. */
+.q-vyskok { border-radius: var(--r-m); background: var(--plocha-1); box-shadow: var(--h-m); padding: 12px; }
+.skin-noc .q-vyskok { border: var(--w-s) solid var(--rule-d); }
+
+/* Dialog. MUI Dialog.js:115 dává listu okraj 32 a strop šířky
+   calc(100% - 64px) (:147). Titulek má 16 na 24 (DialogTitle.js:33),
+   pata 8 (DialogActions.js:40). Rádius je --r-l, ne tvarový, protože
+   dialog je největší plocha, která se v appce vyskočí, a na velké ploše
+   je malý rádius k nepoznání.
+
+   ZÁVĚS je černá s krytím 0.5, což je MUI Backdrop; není to token
+   plochy, je to zatemnění, tedy táž věc v obou skinech. */
+.q-dialog-zaves { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; padding: 32px; }
+.q-dialog {
+  width: 100%;
+  max-width: calc(100% - 64px);
+  border-radius: var(--r-l);
+  background: var(--plocha-1);
+  color: var(--ink);
+  box-shadow: var(--h-l);
+  overflow: hidden;
+}
+.q-dialog-titulek { padding: 16px 24px 8px; font-size: var(--t3); line-height: var(--t3-lh); letter-spacing: var(--t3-ls); font-weight: 500; }
+.q-dialog-telo { padding: 0 24px 16px; font-size: var(--t5); line-height: var(--t5-lh); color: var(--ink-2); }
+.q-dialog-pata { display: flex; justify-content: flex-end; gap: var(--u); padding: 8px; }
+
+/* Výsuv, MUI Drawer. Přiléhá k hraně, takže má rádius jen na dvou
+   rozích a plnou výšku nebo šířku. Doba je enteringScreen 225 a
+   leavingScreen 195, tedy tokeny --t-plocha-in a --t-plocha-out, které
+   etalon už drží. */
+.q-vysuv {
+  position: absolute;
+  background: var(--plocha-1);
+  box-shadow: var(--h-l);
+  transition: transform var(--t-plocha-in) var(--ease-out);
+}
+.q-vysuv.zleva { left: 0; top: 0; bottom: 0; width: 75%; border-radius: 0 var(--r-l) var(--r-l) 0; }
+.q-vysuv.zprava { right: 0; top: 0; bottom: 0; width: 75%; border-radius: var(--r-l) 0 0 var(--r-l); }
+.q-vysuv.zdola { left: 0; right: 0; bottom: 0; border-radius: var(--r-l) var(--r-l) 0 0; }
+/* Rukojeť dole. Není to ozdoba, je to jediná zpráva o tom, že se plocha
+   dá stáhnout prstem; 36 na 4 je nejmenší čárka, kterou prst trefí jako
+   úchop, a leží 8 bodů od hrany. */
+.q-vysuv.zdola .rukojet { width: 36px; height: 4px; margin: 8px auto; border-radius: var(--r-plny); background: var(--plocha-4); }
+
+/* ============================================================
+   HODNOCENÍ, SEGMENTY, ČASOVÁ OSA
+   ============================================================ */
+
+/* Hvězdy. MUI Rating.js:83 dává 24 bodů, malé 18 (:102), velké 30
+   (:109). Hvězda je znak, ne kresba, protože kresba pěticípé hvězdy
+   v CSS je deset bodů v clip-path a v každém prohlížeči jinak zaoblená. */
+.q-hvezdy { display: inline-flex; align-items: center; gap: 2px; }
+.q-hvezda {
+  width: var(--dotyk);
+  height: var(--dotyk);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--plocha-4);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.q-hvezda.plna { color: var(--varovani); }
+.q-hvezdy.mala .q-hvezda { font-size: 18px; }
+
+/* Segmenty, MUI ToggleButtonGroup. ToggleButton.js:56 dává odsazení 11
+   a rádius tvaru; sousedi se slepují jako u skupiny tlačítek.
+   Vybraný segment nese plochu z --vybrano, ne akcent: je to volba
+   pohledu, ne potvrzení, a akcent v appce znamená akci. */
+.q-segmenty { display: inline-flex; border: var(--w-s) solid var(--rule-d); border-radius: var(--r-m); overflow: hidden; }
+.q-segment {
+  min-height: var(--dotyk);
+  padding: 11px 16px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  cursor: pointer;
+  transition: background-color var(--t-stav) var(--ease-out);
+}
+.q-segment + .q-segment { border-left: var(--w-s) solid var(--rule-d); }
+.q-segment:hover { background: var(--dotek); }
+.q-segment[aria-pressed="true"] { background: var(--vybrano); color: var(--ink); }
+
+/* Časová osa. MUI Timeline žije v @mui/lab, který v balíčcích na disku
+   není, tak se skládá z toho, co změřit jde: bod 12 bodů a spojka
+   z něj vedená, tedy táž geometrie, jakou používá StepConnector
+   (StepConnector.js:52, marginLeft 12, tedy půl ikony). Rozteč 16 je
+   --s2, protože osa je seznam a seznam má rytmus ze systému. */
+.q-osa { display: flex; flex-direction: column; }
+.q-osa-radek { display: flex; gap: 12px; }
+.q-osa-sloupec { display: flex; flex-direction: column; align-items: center; flex: none; width: 12px; }
+.q-osa-bod { width: 12px; height: 12px; margin-top: 5px; border-radius: var(--r-plny); background: var(--plocha-4); flex: none; }
+.q-osa-radek.ted .q-osa-bod { background: var(--akcent); }
+.q-osa-cara { flex: 1; width: var(--w-s); background: var(--rule-d); margin: 4px 0; }
+.q-osa-obsah { padding-bottom: var(--s2); min-width: 0; }
+.q-osa-obsah .cas { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
+.q-osa-obsah .co { font-size: var(--t5); line-height: var(--t5-lh); }
+
+/* ============================================================
+   KLÁVESA, KÓD, ÚTRŽEK
+
+   Všechny tři jsou HeroUI a všechny tři jsou o textu, který se má číst
+   znak po znaku, ne slovo po slovu. Proto jediné místo v celé knihovně,
+   kde se sahá po neproporčním písmu.
+   ============================================================ */
+
+/* Klávesa, HeroUI kbd.js:238 az :253: odsazení 6 na 2, plocha
+   default-100, tuš foreground-600, rádius small a stín small. */
+.q-klavesa {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: var(--r-s);
+  background: var(--plocha-2);
+  color: var(--ink-2);
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  box-shadow: var(--h-s);
+}
+
+/* Kód, HeroUI code.js:311: odsazení 8 na 4, neproporční písmo, tichá
+   plocha podle barvy. */
+.q-kod {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: var(--r-s);
+  background: var(--plocha-2);
+  color: var(--ink);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  white-space: nowrap;
+}
+.q-kod.akcent { background: var(--akcent-tich); color: var(--akcent-tich-tuz); }
+.q-kod.pozor { background: var(--pozor-tich); color: var(--pozor-tich-tuz); }
+
+/* Útržek, HeroUI snippet.js:312: řádek s kódem vlevo a tlačítkem kopie
+   vpravo, rádius large, mezera 8. Odsazení md je px-3 py-1.5
+   (snippet.js:351), tedy 12 na 6. */
+.q-utrzek {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--u);
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: var(--r-l);
+  background: var(--plocha-2);
+  color: var(--ink);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+}
+.q-utrzek .obsah { overflow-x: auto; white-space: nowrap; }
+.q-utrzek .znak { color: var(--ink-3); user-select: none; flex: none; }
+.q-utrzek-kopie {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--r-s);
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  cursor: pointer;
+  position: relative;
+}
+.q-utrzek-kopie::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--dotyk); height: var(--dotyk); transform: translate(-50%, -50%); }
+.q-utrzek-kopie:hover { background: var(--dotek); }
+
+/* ============================================================
+   ODKAZ, LIŠTA, MEZERA, STÍNOVANÁ PLOCHA
+   ============================================================ */
+
+/* Odkaz, HeroUI Link. Podtržení je hover, ne klid: v seznamu odkazů pod
+   sebou je trvalé podtržení hustší než text sám. Barva je akcent, tedy
+   táž, jakou má tlačítko, protože obojí je akce. */
+.q-odkaz { color: var(--akcent); text-decoration: none; cursor: pointer; }
+.q-odkaz:hover { text-decoration: underline; }
+.q-odkaz.tichy { color: var(--ink-2); }
+.q-odkaz.tichy:hover { color: var(--ink); }
+
+/* Lišta, HeroUI Navbar. navbar.js:259 dává obalu px-6 a mezeru 4, tedy
+   24 a 16, a výšku z proměnné --navbar-height. Šedesát čtyři je HeroUI
+   výchozí; na telefonu se to hodí, protože lišta nahoře nese jen značku
+   a jednu akci. */
+.q-lista {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  height: 64px;
+  padding: 0 24px;
+  background: var(--plocha-1);
+  border-bottom: var(--w-s) solid var(--rule-d);
+}
+.q-lista .znacka { font-weight: 500; font-size: var(--t4); }
+.q-lista .cesty { display: flex; gap: var(--s2); }
+
+/* Mezera, HeroUI Spacer. Je to jediná součástka, která nic nekreslí,
+   a je tady proto, že bez ní si obrazovky vyrábějí mezeru prázdným
+   divem s okrajem. Násobky jsou stupnice --s1 az --s4 z etalonu, ne
+   vlastní čísla. */
+.q-mezera { display: block; flex: none; }
+.q-mezera.x1 { height: var(--s1); }
+.q-mezera.x2 { height: var(--s2); }
+.q-mezera.x3 { height: var(--s3); }
+.q-mezera.x4 { height: var(--s4); }
+
+/* Stínovaná plocha, HeroUI ScrollShadow. Kreslí se maskou, ne
+   překrytým přechodem (scroll-shadow.js:236 az :239): překrytý přechod
+   by musel znát barvu podkladu, maska ji znát nemusí, a proto drží
+   v obou skinech beze změny. Velikost 40 je HeroUI výchozí
+   --scroll-shadow-size. Černá v masce je krytí, ne barva, viz poznámku
+   u kruhového ukazatele. */
+.q-stinovana {
+  overflow-y: auto;
+  -webkit-mask-image: linear-gradient(#000, #000, transparent 0, #000 var(--stin-vel, 40px), #000 calc(100% - var(--stin-vel, 40px)), transparent);
+  mask-image: linear-gradient(#000, #000, transparent 0, #000 var(--stin-vel, 40px), #000 calc(100% - var(--stin-vel, 40px)), transparent);
+}
+.q-stinovana.vodorovna {
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-mask-image: linear-gradient(to right, #000, #000, transparent 0, #000 var(--stin-vel, 40px), #000 calc(100% - var(--stin-vel, 40px)), transparent);
+  mask-image: linear-gradient(to right, #000, #000, transparent 0, #000 var(--stin-vel, 40px), #000 calc(100% - var(--stin-vel, 40px)), transparent);
+}

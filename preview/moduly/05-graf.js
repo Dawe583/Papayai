@@ -137,11 +137,97 @@ window.Etalon = window.Etalon || {};
     return castka > 0 && strop > 0 && castka > strop;
   }
 
+  // ============================================================
+  // ROZMĚRY KRESBY
+  //
+  // Čtvrtá vada, a je to ta, kterou nahlásil uživatel: kresba dat
+  // vypadala na telefonu jinak než na počítači. Změřeno playwrightem
+  // na sestavené appce, šířky 402 a 1440, oba skiny:
+  //
+  //   buňka mřížky      4,36 bodu proti 6,65    (1,53x)
+  //   mezera v mřížce   2,39 proti 3,64         (1,52x)
+  //   sloupec Runwaye   27,17 proti 64,17       (2,36x)
+  //   pozice sloupce    26,25 proti 39,67       (1,51x)
+  //
+  // Příčina nebyla v modulech, ale ve stylu: SVG mřížky se roztahovalo
+  // na sto procent plochy, sloupce braly šířku z flex: 1 a pás
+  // přepínal dotaz na kontejner. Opravu drží preview/grafy.css, tady
+  // zůstávají dvě věci, které CSS udělat nemůže.
+  //
+  // PRVNÍ: rozměry mřížky. Kreslí ji modul do SVG a SVG chce čísla,
+  // ne tokeny, takže je musí znát JS. Jsou to čísla z GitHubu: buňka
+  // 11 bodů, mezera 3, tedy rozteč 14, rádius 2. Táž trojice stojí
+  // v grafy.css jako --mrizka-bunka a --mrizka-mezera, protože ji
+  // potřebuje i legenda, kterou kreslí CSS. Kdo mění jedno, ať mění
+  // obojí; víc než dvě místa to nemá a míň mít nemůže.
+  //
+  // DRUHÁ: kolik prvků se kreslí. Šířka kresby se v grafy.css počítá
+  // z počtu, ne z plochy, aby se pět týdnů i šestadvacet vešlo do
+  // téhož pruhu 240 bodů. Počet zná jedině modul, tak ho zapíše.
+  var MRIZKA = {
+    bunka: 11,
+    mezera: 3,
+    roztec: 14,
+    radius: 2,
+    // Pruh na popisky dnů vlevo a měsíců nahoře. Popisek jde devíti
+    // body, tedy "Po" měří kolem 11 bodů a 26 mu nechá vzduch.
+    vlevo: 26,
+    nahore: 20,
+    popisek: 9
+  };
+
+  /**
+   * Označí kresbu jako plochou a zapíše do ní počet prvků.
+   *
+   * Třída plochy není ozdoba, je to VÁHA SELEKTORU. Fragmenty
+   * obrazovek se v sestavení skládají až za grafy.css (build.py,
+   * sestav_appku), takže .s-kasa-rok .bars z 09-kasa.html přebije
+   * .bars z grafy.css při stejné váze. Se značkou má pravidlo o třídu
+   * navíc a vyhraje. Až fragmenty svoje grafové bloky ztratí, značka
+   * může odejít a nic jiného se měnit nebude.
+   *
+   * @param host  pás sloupců (.bars) nebo řada týdnů (.spark)
+   * @param poctu kolik sloupců se kreslí
+   * @param obal  má se označit i obal .graf? Report ho označit nesmí:
+   *              v jeho obalu leží i rytá čára přes desku a ta se
+   *              zúžit nemá.
+   */
+  function osad(host, poctu, obal) {
+    if (!host) return;
+    host.classList.add('plochy');
+    var kde = (obal === false) ? host
+      : (host.closest ? (host.closest('.graf') || host) : host);
+    kde.classList.add('plochy');
+    var n = String(poctu > 0 ? poctu : 1);
+    if (kde.style.getPropertyValue('--graf-poctu') !== n) {
+      kde.style.setProperty('--graf-poctu', n);
+    }
+  }
+
+  /**
+   * Po kolikátém sloupci se smí napsat popisek.
+   *
+   * Kresba je od téhle chvíle široká nejvýš 240 bodů (grafy.css), ne
+   * celá plocha, takže se pravidlo "ob sloupec při víc než osmi"
+   * rozešlo se skutečností: při šestadvaceti týdnech by na popisek
+   * zbylo 18 bodů a datum jich potřebuje kolem 45. Kolik se jich
+   * vejde, je proto podíl šířky kresby a šířky popisku, ne pevné
+   * číslo, a vyjde z toho pět dat na řadu.
+   */
+  function krokPopisku(poctu, sirkaPopisku) {
+    var sirka = 240;
+    var vejde = Math.max(1, Math.floor(sirka / (sirkaPopisku || 45)));
+    return Math.max(1, Math.ceil(poctu / vejde));
+  }
+
   window.Etalon.graf = {
     stupnice: stupnice,
     pomer: pomer,
     pretekla: pretekla,
+    osad: osad,
+    krokPopisku: krokPopisku,
     MIN_DIL: MIN_DIL,
-    STOPA: STOPA
+    STOPA: STOPA,
+    MRIZKA: MRIZKA
   };
 })();

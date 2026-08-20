@@ -1,0 +1,381 @@
+/* ============================================================
+   QuantX, KRESBA DAT. Třetí vrstva stylu, skládá ji preview/build.py
+   (VRSTVY) za etalon.css a knihovna.css.
+
+   PROČ TENHLE SOUBOR VZNIKL
+
+   Uživatel to řekl jednou větou: "chci aby na telefonu i pc vse
+   vypadalo stejně, grafy a další. Například jako na githubu jak je
+   tam ten graf příspěvku tak mít úplně stejný jako na pc". Změřeno,
+   stejně to nevypadalo ani jednou. Playwright, sestavená appka,
+   šířky 402 a 1440, oba skiny, čísla v bodech CSS:
+
+     kresba                402      1440     poměr
+     buňka mřížky         4,36     6,65      1,53x
+     mezera v mřížce      2,39     3,64      1,52x
+     sloupec Runwaye     27,17    64,17      2,36x
+     pozice sloupce Cash 26,25    39,67      1,51x
+     mezera mezi sloupci     5        8      1,60x
+     výška pásu Cash        74       96      1,30x
+     výška pásu Runway      68       96      1,41x
+     dílek řady týdnů     70,80   109,59     1,55x
+     sloupec okna Reportu 70,80   109,59     1,55x
+
+   Tři různé příčiny, všechny tři jsou tady opravené:
+
+   1. MŘÍŽKA SE ROZTAHOVALA S PLOCHOU. 32-github.html:196 dává SVG
+      width: 100 % a mřížka má viewBox 712 na 115, takže se buňka
+      vynásobí podílem plocha ku viewBoxu: 370/712 = 0,52 na telefonu
+      a 564/712 = 0,79 v dráze ČELA. Deset jednotek viewBoxu je pak
+      jednou 5,2 bodu a podruhé 7,9. Fragment to i psal nahlas
+      (32-github.html:175), byl to záměr starého návrhu.
+
+   2. SLOUPCE BRALY ŠÍŘKU Z FLEXU. etalon.css:3011 dává .bars .bar
+      flex: 1, takže se dvanáct pozic dělí o šířku plochy, ať je
+      jakákoliv. Runway navíc nechává díl vyplnit celou pozici, tedy
+      64 bodů v dráze ČELA proti 27 na telefonu.
+
+   3. PÁS A MEZERY PŘEPÍNAL DOTAZ NA KONTEJNER. 09-kasa.html:241
+      a 23-vyhled.html:111 zvedají @container graf (min-width: 400px)
+      pás ze 74 a 68 na 96 a mezeru ze 4 a 5 na 8. Na telefonu má
+      dráha 370 bodů a dotaz nechytne, v dráze ČELA má 564 a chytne.
+
+   JAK TO TENHLE SOUBOR ŘEŠÍ
+
+   Kresba dat má rozměr v BODECH a ten nezná šířku okna. Kolik místa
+   je kolem, mění jedině vzduch: na 1440 zbude napravo od grafu
+   prázdno, sloupec zůstane stejně tlustý jako na telefonu.
+
+   Šířka kresby se odvozuje od POČTU PRVKŮ, ne od plochy. Počet dat
+   zapíše modul do --graf-poctu, krok vyjde z min(krok-max, šířka
+   ku počtu) a nikdy nepřeteče, ať přijde pět týdnů nebo šestadvacet
+   (tym/README.md:49 dovoluje 26).
+
+   PROČ 240 BODŮ. Je to nejmenší plocha, na které se appka měří:
+   rámeček galerie 302 na 668 nechává .stage 246 bodů (preview/check.js,
+   hlavička), takže 240 se vejde i tam a šest bodů zbyde. Telefon
+   402 dává 370, dráha ČELA na stole 564; na obou je 240 táž kresba
+   a zbytek je vzduch.
+
+   ZNAČKA .plochy. Fragmenty obrazovek se v sestavení skládají AŽ ZA
+   tuhle vrstvu (build.py, sestav_appku), takže .s-kasa-rok .bars
+   z 09-kasa.html přebije .bars odsud při stejné váze. Modul proto
+   kresbu označí třídou plochy (05-graf.js, funkce osad) a pravidla
+   níž tu třídu čtou. Není to ozdoba, je to váha selektoru. Až
+   fragmenty svoje grafové bloky ztratí, značka může odejít.
+   ============================================================ */
+
+/* ============================================================
+   ROZMĚRY KRESBY. Všechno v bodech CSS, nic v procentech plochy.
+   ============================================================ */
+:root {
+  /* Nejširší kresba dat. Zdroj čísla je nahoře: rámeček galerie. */
+  --graf-sirka: 240px;
+  /* Největší rozteč sloupců. Užší kresba ji nepřekročí, širší se jí
+     podřídí, takže se dvanáct měsíců i pět týdnů vejde do téhož pruhu. */
+  --graf-krok-max: 20px;
+  /* Kolik z rozteče je mezera. Zbytek je sloupec: při kroku 20 vyjde
+     sloupec na 14 bodů a mezera na 6, tedy táž hustota, jakou má
+     mřížka příspěvků (11 a 3). */
+  --graf-podil-mezery: 0.3;
+  /* Výška pásu a poloha základny. Bere se telefonní hodnota, protože
+     telefon je ta těsnější strana: na stole se pás nezvedá, jen kolem
+     něj zbude vzduch. */
+  --graf-pas: 74px;
+  --graf-zaklad: 20px;
+  /* Zaoblení kresby dat. HeroUI nemá stupeň pod 8 body, tohle je
+     rádius buňky z GitHubu a sedí na jedenáctibodovou buňku. */
+  --graf-r: 2px;
+
+  /* MŘÍŽKA PŘÍSPĚVKŮ. Čísla jsou z GitHubu, ne z oka: čtvercová buňka
+     11 bodů, mezera 3, tedy rozteč 14. Táž trojice leží v JS
+     v 05-graf.js (MRIZKA), protože mřížku kreslí modul do SVG a SVG
+     potřebuje čísla, ne tokeny. Kdo mění jedno, ať mění obojí. */
+  --mrizka-bunka: 11px;
+  --mrizka-mezera: 3px;
+  --mrizka-popisek: 9px;
+}
+
+/* ============================================================
+   STUPNICE SYTOSTI MŘÍŽKY
+
+   Skeuomorfní mřížka byla černobílá a stupně dělala krytím tuše
+   (0,34 az 1,0) plus rytý obrys, protože samotná sytost na spodních
+   stupních nedosáhla na 3:1. Plochý návrh bere barvu: HeroUI green,
+   táž stupnice, ze které si etalon.css bere --uspech.
+
+   Čtyři stupně jsou HeroUI green 200, 400, 600 a 800 a v Noci táž
+   čtveřice obráceně. Prázdný den je plocha, ne barva: --plocha-3 ve
+   Dni a --plocha-2 v Noci, tedy zinc 200 a zinc 800.
+
+   ZMĚŘENÉ KONTRASTY (WCAG, proti podkladu obrazovky):
+
+     Den, bílá         u0 1,27   u1 1,40   u2 1,91   u3 3,37   u4 9,59
+     Noc, černá        u0 1,41   u1 2,19   u2 6,24   u3 11,0   u4 14,96
+     krok mezi stupni  Den 1,11 / 1,36 / 1,76 / 2,85
+
+   Spodní stupně na 3:1 nedosáhnou a nedosáhne na ně ani GitHub sám
+   (#ebedf0 proti #9be9a8 je 1,19:1). Není to ovládací prvek ani text,
+   je to hustota v poli 371 dnů, a hranice stupňů stojí pod mřížkou
+   NAPSANÉ ČÍSLY (legenda, funkce meze v 72-github.js), takže se dají
+   přečíst i bez barvy. Vlasový obrys každé buňky drží hranici tam,
+   kde by ji sytost sama neudržela. */
+:root, .skin-den {
+  --mrizka-0: var(--plocha-3);  /* zinc 200 */
+  --mrizka-1: #a2e9c1;          /* green 200 */
+  --mrizka-2: #45d483;          /* green 400 */
+  --mrizka-3: #12a150;          /* green 600 */
+  --mrizka-4: #095028;          /* green 800 */
+}
+.skin-noc {
+  --mrizka-0: var(--plocha-2);  /* zinc 800 */
+  --mrizka-1: #095028;          /* green 800 */
+  --mrizka-2: #12a150;          /* green 600 */
+  --mrizka-3: #45d483;          /* green 400 */
+  --mrizka-4: #a2e9c1;          /* green 200 */
+}
+
+/* ============================================================
+   MŘÍŽKA PŘÍSPĚVKŮ
+
+   Buňka má 11 bodů na telefonu i na stole. Rok o 53 týdnech je proto
+   765 bodů široký a do žádné dráhy se nevejde: 402 dává 370 bodů,
+   dráha ČELA 564. Mřížka se tedy NEZMENŠUJE, mřížka se ROLUJE,
+   přesně jako na GitHubu v telefonu. Buňka zůstane buňkou.
+
+   Rolování bere hostitel, ne plocha obrazovky: vodorovné přetečení
+   uvnitř .stage hlásí preview/stul.js jako vadu a je to vada, jenže
+   tady se přetečení schová do vlastní schránky a ven nevyleze.
+   Modul mřížku po vykreslení posune na konec (72-github.js), protože
+   poslední týdny jsou ta část roku, kvůli které se člověk dívá.
+   ============================================================ */
+.s-github .mrizka-host {
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* Řetězení dál na plochu by při dojetí na kraj mřížky přehodilo
+     tah na obrazovku a mřížka by se rolovala jednou ze dvou. */
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.s-github .mrizka-host::-webkit-scrollbar { display: none; }
+
+/* SVG má rozměr v atributech width a height a jednotka viewBoxu se
+   rovná bodu. Pravidlo .s-github .mrizka { width: 100% } z fragmentu
+   by ten rozměr přebilo, tak se tady ruší; třída pevná ho přebíjí
+   zpátky, viz značka .plochy v hlavičce. */
+.s-github .mrizka.pevna {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: none;
+  flex: none;
+}
+
+/* Buňka. Vlasový obrys má i plná buňka: bez něj splyne nejsvětlejší
+   stupeň s prázdným dnem (změřeno 1,11:1) a tuhle hranici má mřížka
+   držet, i když se stupně samy liší jen barvou. */
+.s-github .mrizka.pevna rect {
+  stroke: var(--rule-d);
+  stroke-width: 1;
+  fill: var(--mrizka-0);
+  /* Krytí zpátky na jedničku. Skeuomorfní mřížka dělala stupně
+     krytím jedné tuše (0,34 / 0,56 / 0,78 / 1,0), fragment ta čísla
+     pořád píše a naředila by jimi barvu: změřeno, zelená 200 při
+     krytí 0,34 vyjde na bílé skoro k nerozeznání od prázdné buňky.
+     Stupeň nese barva, ne průhlednost. */
+  fill-opacity: 1;
+}
+.s-github .mrizka.pevna .u1 { fill: var(--mrizka-1); }
+.s-github .mrizka.pevna .u2 { fill: var(--mrizka-2); }
+.s-github .mrizka.pevna .u3 { fill: var(--mrizka-3); }
+.s-github .mrizka.pevna .u4 { fill: var(--mrizka-4); }
+
+/* Popisky dnů a měsíců. Devět bodů je velikost z GitHubu a v soustavě
+   1:1 je to rovnou velikost písma, ne jednotka viewBoxu, kterou by
+   měřítko protáhlo. Nezmizí ani v úzké dráze: mřížka se nezužuje,
+   tak není proč popisky vyhazovat. Fragment je schovává pod 320 body
+   kontejneru (32-github.html:204), tohle pravidlo to ruší. */
+.s-github .mrizka.pevna text {
+  display: inline;
+  fill: var(--ink-3);
+  font-family: inherit;
+  font-size: var(--mrizka-popisek);
+  letter-spacing: 0.02em;
+}
+
+/* Legenda. Řádek stál na justify-content: space-between, tedy se
+   roztahoval po ploše: mezera mezi vzorky měřila 67 bodů na telefonu
+   a 115,5 v dráze ČELA, změřeno. Rozestup je od téhle chvíle daný
+   číslem, zbytek plochy zůstane vzduchem napravo. */
+.s-github .legenda.plochy {
+  justify-content: flex-start;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+
+/* Vzorek je táž buňka jako v mřížce, tedy 11 bodů, ne pět: vzorek
+   jiné velikosti než věc, kterou popisuje, je popis něčeho jiného. */
+.s-github .legenda .mrizka.pevna {
+  width: var(--mrizka-bunka);
+  height: var(--mrizka-bunka);
+  flex: none;
+}
+
+/* ============================================================
+   SLOUPCOVÉ GRAFY
+
+   Odvozené rozměry. Stojí na obalu .graf, ne na pásu: mez na stupnici
+   (.ref, tedy měsíční průměr na Cash a odtok na Runway) je sourozenec
+   pásu a musí číst tatáž čísla, jinak by ryska měřila jinou šířku než
+   sloupce pod ní.
+
+   Odvozuje se DVAKRÁT, na obalu i na pásu, a je to schválně. Report
+   svůj obal označit nesmí (leží v něm i rytá čára přes desku), takže
+   tam počet nese pás sám; Cash a Runway ho nesou na obalu, protože
+   z něj musí číst i ryska. Obojí vyjde stejně, pás si počet z obalu
+   dědí.
+
+   --graf-poctu píše modul podle dat (05-graf.js, funkce osad).
+   Dvanáctka v záloze je jen pro okamžik, než modul poprvé nakreslí:
+   bez ní by byl calc neplatný a pás by přišel o mezery.
+   ============================================================ */
+.graf.plochy,
+.bars.plochy,
+.s-github .spark.plochy {
+  --graf-krok: min(var(--graf-krok-max), calc(var(--graf-sirka) / var(--graf-poctu, 12)));
+  --graf-mezera: calc(var(--graf-krok) * var(--graf-podil-mezery));
+  --graf-sloupec: calc(var(--graf-krok) - var(--graf-mezera));
+}
+
+/* Pás. Šířka je fit-content, tedy součet sloupců a mezer, takže
+   základna pásu (.bars::after) končí přesně pod posledním sloupcem
+   a nepokračuje do prázdna napravo. */
+.graf .bars.plochy,
+.s-github .graf .bars.plochy {
+  --pas: var(--graf-pas);
+  --pas-graf: var(--graf-pas);
+  --zaklad: var(--graf-zaklad);
+  --zaklad-graf: var(--graf-zaklad);
+  height: var(--graf-pas);
+  width: fit-content;
+  gap: var(--graf-mezera);
+  justify-content: flex-start;
+}
+
+/* Pozice sloupce. Pevná šířka, žádný flex: 1. Tohle je ta jediná
+   deklarace, kvůli které Runway na stole kreslil sloupce 64 bodů
+   široké proti 27 na telefonu. */
+.graf .bars.plochy .bar,
+.s-github .graf .bars.plochy .bar {
+  flex: 0 0 var(--graf-sloupec);
+  width: var(--graf-sloupec);
+}
+
+/* Nakreslený díl vyplní pozici celou. Report si drží šířku dílu
+   napevno (22 bodů, 30-report.html:130), což byla obrana proti tomu,
+   že pozice rostla s plochou: dvanáct plných dlaždic vedle sebe je
+   pruh, ne graf. Pozice je od téhle chvíle 26,4 bodu široká vždycky,
+   takže obrana není k čemu a díl smí pozici vyplnit. Cash má vlastní
+   strop 14 bodů a ten se rovná jeho pozici, takže se nic nemění. */
+.graf .bars.plochy .duo i { width: 100%; }
+
+/* Základna stupnice. Plochá linka, ne drážka: druhá hrana (--rule-l)
+   je v plochém skinu průhledná, tak se rovnou nekreslí. */
+.graf .bars.plochy::after {
+  border-bottom: var(--w-s) solid var(--rule-d);
+  box-shadow: none;
+}
+
+/* Mez na stupnici. Šířka se počítá z týchž čísel jako pás, protože
+   .ref je jeho sourozenec a etalon.css ji roztahuje přes celý obal
+   (left: 0; right: 0). Obal je široký jako plocha, pás je široký jako
+   data, takže by ryska přesahovala o vzduch napravo. */
+.graf.plochy .bars.plochy ~ .ref {
+  right: auto;
+  width: calc(var(--graf-poctu) * var(--graf-krok) - var(--graf-mezera));
+  bottom: var(--graf-zaklad);
+  height: calc(var(--graf-pas) - var(--graf-zaklad));
+}
+
+/* Štítek mezi na stupnici (PRŮMĚR na Cash). Etalon ho věší na pravý
+   konec rysky a dokud ryska měřila celou plochu, ležel štítek napravo
+   od sloupců. Ryska je od téhle chvíle široká jako data, tedy 234
+   bodů, takže by štítek padl na sloupce. Odchází těsně za konec rysky,
+   kde je vzduch na telefonu (136 bodů) i na stole (330). */
+.graf.plochy .ref b {
+  right: auto;
+  left: calc(100% + var(--u, 8px));
+}
+
+/* Krajní popisek se nesmí useknout. Popisky visí na středu sloupce
+   (translateX(-50 %)), a dokud byla pozice sedmdesát bodů široká,
+   datum se do ní vešlo. Pozice má dnes 26,4 bodu a datum kolem 45,
+   takže první popisek přetekl přes levou hranu plochy a ta ho ořízla:
+   změřeno, z "19. 7." zbylo "9. 7.". Krajní dva se proto zarovnávají
+   k hraně kresby, ne na střed sloupce. */
+.graf .bars.plochy .bar:first-child span,
+.graf .bars.plochy .bar:first-child .pop {
+  left: 0;
+  right: auto;
+  transform: none;
+  text-align: left;
+}
+.graf .bars.plochy .bar:last-child span,
+.graf .bars.plochy .bar:last-child .pop {
+  left: auto;
+  right: 0;
+  transform: none;
+  text-align: right;
+}
+
+/* Řada týdnů u člověka. Táž mechanika, jen nižší a bez popisků, tak
+   má vlastní šířku: sto dvacet bodů je půl pruhu a řádek člověka nese
+   vedle ní ještě jméno a číslo. */
+.s-github .spark.plochy {
+  --graf-sirka: 120px;
+  --graf-krok-max: 18px;
+  width: fit-content;
+  gap: var(--graf-mezera);
+}
+.s-github .spark.plochy i {
+  flex: 0 0 var(--graf-sloupec);
+  width: var(--graf-sloupec);
+}
+
+/* ============================================================
+   PÁSY PODLE OBRAZOVEK
+
+   Mění se dvě věci: jak vysoký je pás a jak daleko od sebe stojí
+   sloupce. Obojí je vlastnost dat, ne šířky okna, takže tady stojí
+   napsané číslem a žádný dotaz na kontejner s tím nehne.
+   ============================================================ */
+
+/* Cash a Runway: dvanáct měsíců, popisek jen u čtvrtletí. Krok 20
+   bodů dá sloupec 14 a mezeru 6, dohromady 234 bodů kresby. Pás 74
+   je telefonní hodnota z 09-kasa.html, základna sedí 20 bodů nade
+   dnem, protože popisek měsíce leží uvnitř pásu. */
+.s-kasa-rok .graf,
+.s-vyhled .graf {
+  --graf-pas: 74px;
+  --graf-zaklad: 20px;
+  --graf-krok-max: 20px;
+}
+
+/* Report a týdny na GitHubu: pět az šestadvacet týdnů a pod každým
+   sloupcem datum ("12. 7."), tedy popisek kolem 45 bodů. Krok proto
+   smí až na 48 a mezera si bere skoro polovinu: sloupec pak vyjde na
+   26 bodů a dvě data se nedotknou. Při delším okně krok klesá sám,
+   protože kresba nikdy nepřeteče přes --graf-sirka. */
+.s-report .graf {
+  --graf-pas: 24px;
+  --graf-zaklad: 12px;
+  --graf-krok-max: 48px;
+  --graf-podil-mezery: 0.45;
+}
+.s-github .graf {
+  --graf-pas: 48px;
+  --graf-zaklad: 0px;
+  --graf-krok-max: 48px;
+  --graf-podil-mezery: 0.45;
+}
