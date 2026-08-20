@@ -596,8 +596,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'terminLbl', z.termin ? 'Termín, ' + D.zbyva(z.termin) : 'Termín, není');
       vloz(el, 'termin', z.termin || '');
       // Odhad je holé číslo bez jednotky. Vedle něj stával řádek
-      // Hodiny, 40,0 z a pod ním skutečná sazba; obojí stálo výhradně
-      // na zapsaných hodinách a odešlo s nimi. Pole Cena zůstává živé
+      // Hodiny, 40,0 z a pod ním kolik zakázka vydělá za hodinu; obojí
+      // stálo výhradně na zapsaných hodinách a odešlo s nimi. Pole Cena zůstává živé
       // a je to jediná cesta, jak částku po migraci ručně opravit.
       vloz(el, 'odhad', z.odhad ? String(z.odhad) : '');
 

@@ -46,8 +46,16 @@ je deset až patnáct procent cesty. Tohle je zbytek jádra:
 - **Hodiny se nezapisují ani neúčtují a v appce nejsou.** Evidence času
   odešla 19. srpna celá, i s dvěma obrazovkami. Fakturuje se ze sjednané
   ceny, jakmile je zakázka ve fázi předání. Co se tím ztratilo, tedy
-  rozpracovanost a skutečná hodinová sazba zakázky, je vypsané
-  v `docs/08-cim-nahradit-cas.md`; náhradu to nemá a nepředstírá se, že má.
+  rozpracovanost a to, kolik zakázka doopravdy vydělá za hodinu, je
+  vypsané v `docs/08-cim-nahradit-cas.md`; náhradu to nemá a nepředstírá
+  se, že má.
+- **Hodinová sazba skončila taky, 20. srpna.** Byl to poslední zbytek
+  téhož modelu: pole v Nastavení a v Prvním spuštění, ze kterého po
+  škrtu hodin nepočítalo nic. Odešlo z nastavení, ze synchronizace
+  i z uložených dat (migrace 11 v appce, `supabase/migrations/
+  0004_bez_sazby.sql` na serveru) a s ním páka Zdražení na Scenarios.
+  Appka od té chvíle nezná žádnou cenu za jednotku práce, jen sjednanou
+  cenu zakázky a ceník cen "od".
 - **Panel a Cash**, česky pokladna, neopisují čísla, sčítají je z plateb,
   sjednaných cen a fází zakázek.
 - **Zakázka** se založí, upraví, posune fází a archivuje. Smazání je pod

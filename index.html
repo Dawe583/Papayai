@@ -1313,14 +1313,16 @@ body::after {
    komponentu zatím nepoužívá žádná obrazovka a nasazovat se bude až po
    kroku 10, kdy šestnáctku dostanou i řádky.
 
-   JE TO RYTINA, NE PLOCHA, a projde tím pořadím mezera, linka, plocha
-   z doktríny (03-design.md, Vzduch, bod 3). Nemá stín, nemá zaoblení,
-   nemá vlastní materiál: je to text a podklad té samé desky. Do rozpočtu
-   vyvýšené plochy proto nevstupuje a v seznamu vyvýšených prvků
-   (preview/vyvysene.js) není. ZMĚŘENO, ne odvozeno: dva nadpisy vložené
-   do plochy Settings mění podíl vyvýšených ploch o 0,000 procentního
-   bodu, a to na 402x874, 375x667, 1280x900 i 1920x900 v obou skinech,
-   tedy v osmi měřeních z osmi.
+   JE TO LINKA A TEXT, NE PLOCHA, a projde tím pořadím mezera, linka,
+   plocha z doktríny (03-design.md, oddíl Stavba obrazovky). Nemá stín,
+   nemá zaoblení, nemá vlastní podklad: je to text na téže ploše.
+
+   Odstavec tu do 20. srpna pokračoval měřením rozpočtu vyvýšené plochy
+   (dva nadpisy mění podíl o 0,000 procentního bodu na osmi měřeních
+   z osmi). Rozpočet skončil se skeuomorfní doktrínou a soubor
+   preview/vyvysene.js, na který se odkazoval, je smazaný; nahradily ho
+   preview/elevace.js a preview/shoda.js. Měření platilo, jen se
+   neměří.
 
    KONTRAST JE ZMĚŘENÝ DOPŘEDU, ne odhadnutý. Brána kontrastu v check.js
    umí měřit jen to, co nějaká obrazovka doopravdy vykreslí, a .skupina
@@ -1908,9 +1910,10 @@ body.plochy .skupina { background: var(--panel-a); }
    medium padding '6px 16px', HeroUI button md px-4). Šestadvacet nebylo
    ani násobek osmi, ani hustotní hodnota.
 
-   ZMĚŘENÝ DŮSLEDEK je užší tlačítko o 20 bodů a menší rozpočet vystouplé
-   plochy: tlačítko je v seznamu vyvýšených prvků (preview/vyvysene.js),
-   takže dvě tlačítka na Inboxu ho jedla dvacetibodovými okraji. */
+   ZMĚŘENÝ DŮSLEDEK je užší tlačítko o 20 bodů. Odstavec tu do 20. srpna
+   pokračoval tím, že se tím zmenší i rozpočet vystouplé plochy;
+   rozpočet skončil se skeuomorfní doktrínou a preview/vyvysene.js je
+   smazaný, takže z důsledků zbyla jen ta šířka. */
 .pill {
   border: 0;
   cursor: pointer;
@@ -2069,15 +2072,16 @@ body.plochy .skupina { background: var(--panel-a); }
    jako slovník ale chybí, a dokud chybí, kreslí si každá obrazovka
    stav vlastní plochou. Je to týž případ jako .rule.svisla z kroku 6.
 
-   POZOR NA ROZPOČET: dokud je v preview/vyvysene.js selektor .pill bez
-   výjimky, počítá se do rozpočtu vystouplé plochy i tenhle štítek a
-   .pill.ghost, ačkoliv ani jeden žádnou plochu nemá (background: none,
-   stín žádný, respektive jen rytá hranice). Změřeno na Inboxu v rámečku
-   galerie po tomhle kroku: obě tlačítka dohromady 7,58 % obdélníku
-   .stage, z toho ghost "Psát rukou" 3,61 % a plné "Potvrdit vše"
-   3,97 %; před zúžením to bylo 8,9 %. Oprava je jedno slovo
-   v preview/vyvysene.js (.pill:not(.ghost, .puntik)), ale ten soubor je
-   brána, ne etalon, a mění ho krok, který brány vlastní. */
+   ROZPOČET, KTERÝ SE TADY HLÍDAL, UŽ NEEXISTUJE. Do 20. srpna tu stálo
+   varování, že se štítek i .pill.ghost počítají do rozpočtu vystouplé
+   plochy, ačkoliv ani jeden žádnou plochu nemá, a že oprava je jedno
+   slovo v preview/vyvysene.js (.pill:not(.ghost, .puntik)). Rozpočet
+   skončil se skeuomorfní doktrínou (03-design.md, oddíl ZMĚNA
+   DOKTRÍNY) a ten soubor je smazaný; nahradily ho preview/elevace.js
+   (žebřík elevace) a preview/shoda.js (shoda telefonu a stolu).
+   Naměřená čísla, ať se nezapomenou: obě tlačítka na Inboxu dohromady
+   7,58 % obdélníku .stage, z toho ghost 3,61 % a plné 3,97 %, před
+   zúžením 8,9 %. Chybějící štítek jako slovník je pořád dluh. */
 .pill.puntik {
   min-height: 24px;
   padding: 0;
@@ -4227,7 +4231,10 @@ textarea.psaci { resize: none; line-height: 1.55; }
 }
 .skin-noc .q-karta { box-shadow: none; border: var(--w-s) solid var(--rule-d); }
 .q-karta-hlava { display: flex; align-items: center; gap: 12px; padding: 12px; }
-.q-karta-hlava .telo { min-width: 0; flex: 1; }
+/* Nadpis a podnadpis stojí pod sebou, takže je telo sloupec, ne dva
+   inline prvky vedle sebe. Bez toho se druhý řádek přilepí za první
+   a karta má nadpis o dvou různých velikostech v jedné řádce. */
+.q-karta-hlava .telo { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
 .q-karta-hlava .nadpis { font-size: var(--t4); line-height: var(--t4-lh); font-weight: 500; }
 .q-karta-hlava .podnadpis { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
 .q-karta-telo { padding: 12px; flex: 1; }
@@ -4262,7 +4269,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
 }
 .q-alert > .znak { flex: none; padding: 7px 0; font-size: 22px; line-height: 1; }
 .q-alert > .telo { padding: 8px 0; min-width: 0; flex: 1; }
-.q-alert-titulek { font-size: var(--t4); line-height: var(--t4-lh); font-weight: 500; margin-bottom: 2px; }
+.q-alert-titulek { display: block; font-size: var(--t4); line-height: var(--t4-lh); font-weight: 500; margin-bottom: 2px; }
 .q-alert > .akce { margin-left: auto; padding: 4px 0 0 16px; margin-right: -8px; }
 
 .q-alert.uspech { background: var(--uspech-tich); color: var(--uspech-tich-tuz); }
@@ -4518,7 +4525,9 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .q-polozka.klik:hover { background: var(--dotek); }
 .q-polozka[aria-selected="true"] { background: var(--vybrano); }
 .q-polozka > .znak { flex: none; min-width: 36px; color: var(--ink-3); }
-.q-polozka > .telo { flex: 1; min-width: 0; }
+/* Dvouřádková položka. Telo je sloupec ze stejného důvodu jako hlava
+   karty: druhý řádek je druhý řádek, ne pokračování prvního. */
+.q-polozka > .telo { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
 .q-polozka .druhy { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
 .q-polozka > .akce { margin-left: auto; flex: none; }
 .q-seznam.tesny .q-polozka { padding: 4px 16px; }
@@ -4615,7 +4624,10 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .q-pruh.zasoba > .pozadi {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(var(--plocha-4) 0 1px, transparent 1px);
+  /* Tečka má poloměr 1.5, ne 1: dráha je vysoká 4 body a jednobodová
+     tečka v ní po vyhlazení zbledne natolik, že zásoba vypadá jako
+     prázdná dráha. Rozteč 10 je z MUI bufferKeyframe. */
+  background-image: radial-gradient(var(--plocha-4) 0 1.5px, transparent 1.5px);
   background-size: 10px 10px;
   animation: q-zasoba 3s infinite linear;
 }
@@ -4844,7 +4856,10 @@ textarea.psaci { resize: none; line-height: 1.55; }
    POPISEK HODNOTY visí nad hlavou a je vidět pořád, ne jen při tahu.
    MUI ho ukazuje jen při tahu, protože počítá s myší; na telefonu prst
    hlavu zakryje a popisek, který se objeví pod prstem, je k ničemu. */
-.q-jezdec { position: relative; padding: 20px 0; touch-action: none; }
+/* Výplň je nahoře 26 a dole 18, ne dvakrát 20. Součet je pořád 48,
+   tedy nad dotykem, jen se čtyři body přesunuly nahoru, kde stojí
+   popisek hodnoty: s dvakrát dvaceti se popisek dotýkal hlavy. */
+.q-jezdec { position: relative; padding: 26px 0 18px; touch-action: none; }
 .q-jezdec-draha { position: relative; height: 4px; border-radius: var(--r-plny); background: var(--plocha-3); }
 .q-jezdec-dil { position: absolute; inset: 0 auto 0 0; width: var(--hodnota, 0%); border-radius: inherit; background: var(--akcent); }
 .q-jezdec-hlava {
@@ -4872,9 +4887,12 @@ textarea.psaci { resize: none; line-height: 1.55; }
   transform: translate(-50%, -50%);
 }
 .q-jezdec-ryska { position: absolute; top: 1px; width: var(--w-m); height: 2px; background: var(--plocha-1); transform: translateX(-50%); }
+/* Popisek sedí v horní výplni jezdce (20 bodů), ne nad ní: prvek má
+   výšku 44 kvůli dotyku a nad tou výškou už stojí popisek skupiny.
+   S bottom: 100% by se ty dva překryly. */
 .q-jezdec-popis {
   position: absolute;
-  bottom: calc(100% + 4px);
+  top: 0;
   left: var(--hodnota, 0%);
   transform: translateX(-50%);
   padding: 2px 6px;
@@ -4910,7 +4928,18 @@ textarea.psaci { resize: none; line-height: 1.55; }
    CHYBOVÝ STAV NENÍ JEN ČERVENÁ. Barvu doprovází text nápovědy, který
    se změní na hlášení. Samotná červená linka je pro barvoslepého
    uživatele beze změny. */
-.q-pole { position: relative; display: block; }
+/* PODKLAD POD PLOVOUCÍM POPISKEM. Popisek vyjede na linku a musí v ní
+   udělat mezeru; dělá ji vlastním podkladem, ne výřezem, protože výřez
+   by musel znát tvar rámečku. Podklad se proto musí shodovat s tím, na
+   čem pole leží, a to není vždycky totéž: na desce je to --panel-a
+   (ve Dni bílá, v Noci čerň), na kartě --plocha-1. Výchozí je deska,
+   protože tam pole stojí v devíti případech z deseti; pole na kartě
+   si přepíše --pole-podklad a nic jiného.
+
+   Měřeno v Noci: s napevno zapsanou --plocha-1 (#18181b) na desce
+   #000000 vznikla za popiskem viditelná šedá dlaždice, tedy přesně to,
+   co má mezera schovat. */
+.q-pole { position: relative; display: block; --pole-podklad: var(--panel-a); }
 .q-pole-vstup {
   width: 100%;
   padding: 16.5px 14px;
@@ -4945,9 +4974,10 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .q-pole.plove .q-pole-popisek,
 .q-pole:focus-within .q-pole-popisek {
   transform: translate(0, -25.5px) scale(0.75);
-  background: var(--plocha-1);
+  background: var(--pole-podklad);
   color: var(--akcent);
 }
+.q-karta .q-pole, .q-vyskok .q-pole, .q-dialog .q-pole { --pole-podklad: var(--plocha-1); }
 .q-pole-napoveda { margin: 3px 14px 0; font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
 .q-pole.chyba .q-pole-vstup { border-color: var(--pozor); }
 .q-pole.chyba .q-pole-popisek { color: var(--pozor-tich-tuz); }
@@ -5179,9 +5209,14 @@ textarea.psaci { resize: none; line-height: 1.55; }
    ZÁVĚS je černá s krytím 0.5, což je MUI Backdrop; není to token
    plochy, je to zatemnění, tedy táž věc v obou skinech. */
 .q-dialog-zaves { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; padding: 32px; }
+/* Šířka. MUI Dialog.js:154 dává paperWidthSm strop 444 bodů a okraj 32
+   (:115). Okraj tady nese závěs svou výplní, takže si ho list nesmí
+   odečíst ještě jednou: dvojí odečtení dělá na 290 bodech obsahové
+   šířky dialog 162 bodů široký, tedy proužek, do kterého se věta
+   zalomí po dvou slovech. */
 .q-dialog {
   width: 100%;
-  max-width: calc(100% - 64px);
+  max-width: 444px;
   border-radius: var(--r-l);
   background: var(--plocha-1);
   color: var(--ink);
@@ -6780,6 +6815,200 @@ body.plochy::after { display: none; }
    a hledající ručička výš v tomhle souboru a dýchání značky v app.css. */
 
 /* ============================================================
+   POHYB SOUČÁSTEK KNIHOVNY.
+
+   Sem patří všechno, co se hýbe na třídách q- z preview/knihovna.css.
+   Knihovna sama nese jedině pohyb, bez kterého by součástka nedávala
+   smysl: neurčitý pruh, točítko a vlna kostry. Všechno ostatní, tedy
+   příchod, odchod a odezva na sáhnutí, je tady, u ostatního pohybu,
+   protože jinak by o době trvání rozhodovaly dva soubory.
+
+   PROČ TENHLE ODDÍL VZNIKL. David 20. srpna: "nastavil aby vsechny
+   animace a efekty bezeli uplne na vsech zarizenich bez vyjimek. A ty
+   animace a efekty tam opravdu byly vsude nastavene a udelane, aby
+   aplikaci nebyla jen uplne staticka." První půlka věty už platila,
+   vypínač pohybu v appce není. Druhá půlka neplatila: 86 nových
+   součástek přišlo bez jediné animace příchodu, takže by se objevovaly
+   skokem.
+
+   DOKTRÍNA SE NEMĚNÍ. Strop 0.45 s platí i tady, křivky jsou z MUI
+   (createTransitions.js:18 az 21) a každá animace má fyzický protějšek.
+   Co se nedá popsat větou "chová se to jako X", tady není.
+
+   PŘÍCHOD SE SÁZÍ TŘÍDOU, NE SELEKTOREM NA VŠECHNO. Animace na
+   .q-chip { animation: ... } by se přehrála i při každém překreslení
+   seznamu, tedy při každém zápisu. Nasazuje ji pohyb.js třídou .prijel,
+   stejně jako u lamel.
+   ============================================================ */
+
+/* ===== Příchod součástky =====
+   MUI Grow: transform scale(0.75) az scale(1) s krytím, doba
+   enteringScreen 225 ms (createTransitions.js:36). Používá se u všeho,
+   co se objeví na místě: štítek, odznak, medailonek, karta. */
+@keyframes q-vyrostl {
+  from { opacity: 0; transform: scale(0.75); }
+  to   { opacity: 1; transform: scale(1); }
+}
+/* MUI Slide zdola: vjede o svou výšku a dojede. Hláška, oznámení
+   a vysuv zdola. Osm bodů je posun, který je vidět a nerozhodí
+   rozvržení, protože animuje transform, ne výšku. */
+@keyframes q-prijel-zdola {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes q-prijel-shora {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.q-chip.prijel,
+.q-odznak.prijel,
+.q-avatar.prijel,
+.q-hvezda.prijel {
+  animation: q-vyrostl var(--t-plocha-in, 0.225s) var(--ease-out, ease) both;
+}
+.q-karta.prijel,
+.q-papir.prijel,
+.q-alert.prijel {
+  animation: q-prijel-zdola var(--t-prichod, 0.34s) var(--ease-out, ease) both;
+}
+
+/* ===== Hláška a oznámení =====
+   Hláška je cedule, která se přišoupne, ne obrázek, který se rozsvítí.
+   Oznámení (MUI Snackbar) přijíždí zdola, protože zdola je v appce
+   lišta a oznámení patří k ní. */
+.q-alert { animation: q-prijel-zdola var(--t-prichod, 0.34s) var(--ease-out, ease) both; }
+.q-toast { animation: q-prijel-zdola var(--t-plocha-in, 0.225s) var(--spring) both; }
+/* Odchod je rychlejší než příchod. MUI leavingScreen 195 proti
+   enteringScreen 225: co odjíždí, je už přečtené. */
+.q-alert.odchazi,
+.q-toast.odchazi {
+  animation: q-prijel-zdola var(--t-plocha-out, 0.195s) var(--ease-out, ease) reverse both;
+}
+
+/* ===== Plochy, které vyskakují =====
+   Nabídka, bublina, výskok a dialog. Všechny čtyři jsou MUI Grow
+   s počátkem v místě, odkud vyjely: nabídka z okraje tlačítka,
+   bublina z hrany prvku, dialog ze středu. transform-origin proto
+   nemají stejný. */
+.q-nabidka, .q-vyskok { animation: q-vyrostl var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; transform-origin: top center; }
+.q-bublina { animation: q-vyrostl 0.15s var(--ease-out, ease) both; transform-origin: bottom center; }
+.q-dialog { animation: q-vyrostl var(--t-prichod, 0.34s) var(--spring) both; }
+/* Závěs se jen prolne. Je to plocha bez tvaru, nemá co dojíždět. */
+.q-dialog-zaves { animation: q-zaves var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; }
+@keyframes q-zaves { from { opacity: 0; } to { opacity: 1; } }
+
+/* Vysuv jede ze své hrany, celou svou šířkou nebo výškou. Sto procent,
+   ne pevný počet bodů: šuplík zprava má 75 procent šířky a musel by mít
+   vlastní číslo. */
+.q-vysuv.zleva  { animation: q-vysuv-zleva  var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; }
+.q-vysuv.zprava { animation: q-vysuv-zprava var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; }
+.q-vysuv.zdola  { animation: q-vysuv-zdola  var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; }
+@keyframes q-vysuv-zleva  { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes q-vysuv-zprava { from { transform: translateX(100%); }  to { transform: translateX(0); } }
+@keyframes q-vysuv-zdola  { from { transform: translateY(100%); }  to { transform: translateY(0); } }
+
+/* ===== Harmonika =====
+   Rozbalení jede na grid-template-rows z 0fr na 1fr, ne na výšce.
+   Výška by musela být známá dopředu a text ji nemá; přechod na fr
+   ji nechá spočítat prohlížeči a je plynulý. Doba je MUI
+   getAutoHeightDuration, které pro obsah kolem 150 bodů vyjde na
+   zhruba 300 ms, tedy standard. */
+.q-harmonika-telo {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--t-plocha-in, 0.225s) var(--ease-out, ease);
+}
+.q-harmonika-telo > .vnitrek { min-height: 0; overflow: hidden; }
+.q-harmonika[open] > .q-harmonika-telo,
+.q-harmonika.otevrena > .q-harmonika-telo { grid-template-rows: 1fr; }
+/* Šipka se otáčí spolu s tělem, ne po něm. */
+.q-harmonika-hlava .sipka { transition: transform var(--t-plocha-in, 0.225s) var(--ease-out, ease); }
+.q-harmonika[open] .q-harmonika-hlava .sipka,
+.q-harmonika.otevrena .q-harmonika-hlava .sipka { transform: rotate(180deg); }
+
+/* ===== Schody a osa =====
+   Krok se vybarví, když na něj dojde řada, a znak v něm doskočí.
+   Je to táž pružina jako u ostatních dosednutí v appce. */
+.q-krok-znak { transition: background-color var(--t-ovladac, 0.25s) var(--ease-out, ease), color var(--t-ovladac, 0.25s) var(--ease-out, ease); }
+.q-krok.hotovy .q-krok-znak,
+.q-krok.tady .q-krok-znak { animation: q-doskocil 0.34s var(--spring) both; }
+@keyframes q-doskocil {
+  0%   { transform: scale(0.6); }
+  60%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+/* Spojka mezi kroky se dokresluje zleva doprava, jak proces postupuje. */
+.q-krok-spojka > i { transform-origin: left center; transition: transform var(--t-prichod, 0.34s) var(--ease-out, ease); }
+/* Bod osy přijede spolu se svým řádkem. */
+.q-osa-radek.prijel .q-osa-bod { animation: q-vyrostl var(--t-plocha-in, 0.225s) var(--spring) both; }
+
+/* ===== Záložky, jezdec a ukazatele =====
+   Ukazatel záložek jezdí, nepřeskakuje. Sto padesát milisekund je MUI
+   shortest a je to dřív, než prst odejde z obrazovky. */
+.q-tabs-ukazatel { transition: transform var(--t-stav, 0.15s) var(--ease-out, ease), width var(--t-stav, 0.15s) var(--ease-out, ease); }
+.q-tab { transition: color var(--t-stav, 0.15s) var(--ease-out, ease), background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
+/* Hlava jezdce se pod prstem zvětší a kolem ní naskočí prstenec,
+   stejně jako u MUI Slideru (thumb :hover boxShadow). */
+.q-jezdec-hlava { transition: transform var(--t-stav, 0.15s) var(--ease-out, ease), box-shadow var(--t-stav, 0.15s) var(--ease-out, ease); }
+.q-jezdec:hover .q-jezdec-hlava,
+.q-jezdec-hlava:focus-visible { box-shadow: 0 0 0 8px color-mix(in srgb, var(--akcent) 16%, transparent); }
+.q-jezdec-hlava:active { transform: scale(1.15); }
+.q-jezdec-dil { transition: width var(--t-stav, 0.15s) var(--ease-out, ease); }
+/* Pruhový ukazatel dojíždí na novou hodnotu, neskáče. Standard 300 ms:
+   je to jediná animace, u které má smysl, aby se dala sledovat očima. */
+.q-pruh > .dil { transition: width 0.3s var(--ease-out, ease); }
+.q-kruh .postup { transition: stroke-dashoffset 0.3s var(--ease-out, ease); }
+
+/* ===== Vypínač, zaškrtávátko, přepínač =====
+   Knoflík vypínače jede pružinou, tedy dojede a o kousek přejede,
+   protože je to hmota na dráze. Zaškrtnutí se kreslí, nesvítí:
+   fajfka se táhne po své dráze, jako by ji někdo napsal. */
+.q-vypinac .knoflik { transition: transform var(--t-ovladac, 0.25s) var(--spring), background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
+.q-vypinac .draha { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
+.q-zatrzitko .znak { stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset var(--t-ovladac, 0.25s) var(--ease-out, ease); }
+.q-zatrzitko input:checked ~ .znak,
+.q-zatrzitko.zatrzeno .znak { stroke-dashoffset: 0; }
+.q-radio .terc { transition: transform var(--t-ovladac, 0.25s) var(--spring); }
+
+/* ===== Řádek, položka a štítek pod prstem =====
+   Odezva je vrstva krytí, ne jiná barva. Doba je MUI shortest, tedy
+   nejkratší z pěti, protože stav se nedojíždí, ten se rozsvítí. */
+.q-polozka,
+.q-nabidka-polozka,
+.q-tabulka tbody tr,
+.q-strana {
+  transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+.q-chip.klik { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease), transform var(--t-ovladac, 0.25s) var(--ease-out, ease); }
+.q-chip.klik:active { transform: scale(0.96); }
+/* Mazací křížek štítku se otočí, když se na něj sáhne. Je to jediné
+   místo, kde se otáčením říká zavře se to, a je to ze stejné rodiny
+   jako šipka harmoniky. */
+.q-chip .smaz { transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease), background-color var(--t-stav, 0.15s) var(--ease-out, ease), transform var(--t-ovladac, 0.25s) var(--ease-out, ease); }
+.q-chip .smaz:hover { transform: rotate(90deg); }
+
+/* ===== Odkaz, klávesa a útržek ===== */
+.q-odkaz { transition: color var(--t-stav, 0.15s) var(--ease-out, ease); }
+.q-klavesa { transition: transform var(--t-stisk, 0.08s) var(--press), box-shadow var(--t-stisk, 0.08s) var(--press); }
+.q-klavesa:active { transform: translateY(1px); }
+.q-utrzek .kopie { transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease); }
+
+/* ===== Karta, která se dá zvednout =====
+   Najetím se karta zvedne o elevaci a o jeden bod. Je to MUI Card
+   s raised, tedy hloubka jako odezva, ne jako výchozí stav. */
+.q-karta.zvedaci { transition: box-shadow var(--t-ovladac, 0.25s) var(--ease-out, ease), transform var(--t-ovladac, 0.25s) var(--ease-out, ease); }
+@media (hover: hover) {
+  .q-karta.zvedaci:hover { box-shadow: var(--e-4); transform: translateY(-1px); }
+}
+
+/* ===== Kostra a příchod obsahu =====
+   Když kostra odchází a obsah přichází, nesmí to problikat. Obsah
+   najede zdola s prodlevou, kterou drží pohyb.js podle pořadí. */
+.q-kostra { transition: opacity var(--t-plocha-out, 0.195s) var(--ease-out, ease); }
+.q-kostra.odchazi { opacity: 0; }
+
+/* ============================================================
    Etalon jako web appka.
    Přebírá celý systém z etalon.css a pohyb z pohyb.css a jen je posadí
    na skutečný displej: místo rámečku telefonu je celá plocha okna,
@@ -7706,9 +7935,9 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     -webkit-mask: var(--logo) center / contain no-repeat;
     mask: var(--logo) center / contain no-repeat;
   }
-  /* Tři čísla pod sebou drží jeden sloupec vpravo a čtou se jako údaje
+  /* Dvě čísla pod sebou drží jeden sloupec vpravo a čtou se jako údaje
      na stupnici. Sloupec je širší než v seznamech jinde, protože zůstatek
-     na účtu má o dva řády víc než sazba. */
+     na účtu jde do stovek tisíc a v základní šířce by ujel za okraj. */
   .s-uvod .list .psaci { width: 104px; }
 /* Nápověda a tlačítko úpravy se skrývají atributem. Kdyby jim někdo
      přidal vlastní display, přebil by systémové skrytí, tak je pojištěné. */
@@ -10392,9 +10621,8 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     padding: 8px 0;
   }
 
-  /* Sloupec hodnot je širší než jinde. Zůstatek na účtu i limit DPH mají
-     o dva až tři řády víc než sazba a v základní šířce by číslo ujelo
-     za okraj pole. */
+  /* Sloupec hodnot je širší než jinde. Zůstatek na účtu i limit DPH jdou
+     do milionů a v základní šířce by číslo ujelo za okraj pole. */
   .s-nastaveni .list > .row .psaci.hodnota { width: 104px; }
 
   /* Řádek s páčkou. Při běžném odsazení by narostl na 50 bodů a šest páček
@@ -10660,16 +10888,28 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
   /* Rámeček kolem vyskakovací plochy. Vzorník ji ukazuje na místě, ne
      přes obrazovku, takže potřebuje vlastní obdélník, ve kterém stojí.
-     Výška 160 je nejmenší, do které se vejde dialog s titulkem, větou
-     a dvěma tlačítky. */
+     Výška 210 je nejmenší, do které se vejde dialog s titulkem, větou
+     a dvěma tlačítky i s okrajem závěsu; se 190 se dolní tlačítko
+     dotýkalo hrany.
+     Podklad je plocha 3, ne 2: plocha 2 je ve Dni #f4f4f5 a deska pod
+     ní #ffffff, tedy rozdíl jedenácti stupňů šedi, a scéna by nebyla
+     poznat od desky. Scéna má být vidět jako scéna, jinak vypadá
+     vyskakovací plocha jako součást vzorníku. */
   .s-knihovna .scena {
     position: relative;
-    height: 160px;
+    height: 210px;
     border-radius: var(--r-m);
-    background: var(--plocha-2);
+    background: var(--plocha-3);
     overflow: hidden;
   }
   .s-knihovna .scena.nizka { height: 120px; }
+
+  /* Výplň závěsu ve scéně. Dialog má okraj 32 podle MUI, jenže ten je
+     počítaný proti displeji, ne proti ukázkovému obdélníku 290 bodů
+     širokému: dvakrát 32 z 290 nechá listu 226 a věta se v něm zalomí
+     po dvou slovech. Ve vzorníku se proto kreslí poloviční okraj a je
+     to vlastnost ukázky, ne součástky. */
+  .s-knihovna .scena .q-dialog-zaves { padding: 16px; }
 
   /* Vzorek elevací. Deset dlaždic v mřížce po pěti, aby se sousední
      stupně daly porovnat vedle sebe; rozdíl mezi elevací 12 a 16 se na
@@ -10822,7 +11062,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   .s-scenarios .pod .veta.vic { text-decoration: underline; text-underline-offset: 3px; }
 
   /* ===== PULT =====
-     Deska s pěti pákami. Jediný vystouplý předmět obrazovky, proto
+     Deska se čtyřmi pákami. Jediný vystouplý předmět obrazovky, proto
      nevystupuje žádná páka zvlášť: dráhy jsou vyfrézované do desky
      a jediné, co z ní kouká, jsou hlavice šoupátek. */
   .s-scenarios .pult { border-radius: 18px; padding: 6px 16px; }
@@ -10862,11 +11102,12 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     color: var(--ink);
   }
   /* Páka na nule nic nedělá, tak ani nekřičí. Hodnota ztmavne, teprve
-     když je za co: jinak by pult vypadal, že je pět scénářů zapnutých. */
+     když je za co: jinak by pult vypadal, že jsou zapnuté všechny
+     čtyři scénáře. */
   .s-scenarios .paka.nula .hod { color: var(--ink-3); }
 
   /* KDE SEDÍ POLOHA PÁKY. Ve značkách páky, ne v jejích dětech. Modul
-     zapisuje --p, --a a --b na řádek s data-paka a náplň i hlavice si
+     zapisuje --p a --b na řádek s data-paka a náplň i hlavice si
      je odtamtud dědí. Dokud ta tři čísla stála jako vlastní styl přímo
      na náplni a na hlavici, dědění se k nim nedostalo a vyhrála ukázka:
      v sestavené appce ležel pult napořád v poloze z galerie, hlásil dvě
@@ -10889,17 +11130,19 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     background: linear-gradient(145deg, var(--well-a), var(--well-b));
     box-shadow: inset 1px 1px 3px var(--sh), inset -1px -1px 2px var(--hi);
   }
-  /* Náplň jde od nuly páky k hlavici. U zdražení je nula uprostřed
-     dráhy, takže se náplň umí táhnout i doleva a je poznat sleva. */
+  /* Náplň jde od levého kraje dráhy k hlavici. Všechny čtyři páky
+     začínají na nule, takže je nula vždycky vlevo. Dokud stálo Zdražení,
+     mělo nulu uprostřed dráhy a náplň se táhla i doleva, aby byla vidět
+     sleva; to je pryč i s pákou a druhá proměnná s ní. */
   .s-scenarios .paka .napln {
     position: absolute;
     top: 0;
+    left: 0;
     height: 100%;
     border-radius: 2px;
     background: var(--ink);
-    left: calc(var(--a, 0) * 100%);
-    width: calc((var(--b, 0) - var(--a, 0)) * 100%);
-    transition: left 0.1s var(--ease), width 0.1s var(--ease);
+    width: calc(var(--b, 0) * 100%);
+    transition: width 0.1s var(--ease);
   }
   /* Hlavice šoupátka. Kus oceli v drážce, ne tlačítko: nemačká se,
      posouvá se. Vodorovná, protože se hýbe vodorovně. */
@@ -10999,13 +11242,8 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         </div>
       </div>
 
-      <span class="lbl mt3">Čím se počítá</span>
+      <span class="lbl mt3">Z čeho se počítá runway</span>
       <div class="list tight">
-        <div class="row">
-          <span class="k">Hodinová sazba, Kč</span>
-          <span class="v"><input class="psaci hodnota tab" data-pole="sazba"
-                inputmode="numeric" aria-label="Hodinová sazba v korunách"></span>
-        </div>
         <div class="row">
           <span class="k">Zůstatek na účtu, Kč</span>
           <span class="v"><input class="psaci hodnota tab" data-pole="zustatek"
@@ -13627,27 +13865,13 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
            Nad ní deska s penězi a daní, pod ní šuplíky. -->
       <div class="rule bleed mt3"></div>
 
-      <div class="drawer" id="nast-sazby">
-        <button class="uchop" aria-controls="nast-sazby-obsah">
+      <div class="drawer" id="nast-cenik">
+        <button class="uchop" aria-controls="nast-cenik-obsah">
           <span class="jmeno"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12l4.5-3"/></svg><span
-            class="nm" id="nast-sazby-nm" data-p="sazbyPopis"></span></span>
+            class="nm" id="nast-cenik-nm" data-p="cenikPopis"></span></span>
           <i class="rukojet"></i>
         </button>
-        <div class="obsah" id="nast-sazby-obsah" role="region" aria-labelledby="nast-sazby-nm">
-          <div class="list tight">
-            <div class="row">
-              <span class="k">Hodinová sazba, Kč</span>
-              <span class="v"><input class="psaci hodnota tab" data-pole="sazba"
-                    inputmode="numeric" aria-label="Hodinová sazba"></span>
-            </div>
-            <div class="row">
-              <span class="k">Limit DPH, Kč</span>
-              <span class="v"><input class="psaci hodnota tab" data-pole="limitDPH"
-                    inputmode="numeric" aria-label="Limit pro plátcovství DPH"></span>
-            </div>
-          </div>
-
-          <span class="lbl mt2" data-p="cenikPopis"></span>
+        <div class="obsah" id="nast-cenik-obsah" role="region" aria-labelledby="nast-cenik-nm">
           <div class="list tight">
             <div class="row">
               <span class="k">Web, od</span>
@@ -13682,6 +13906,18 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
           </div>
           <div class="txt dim mt1">Prázdný řádek znamená, že ten typ práce cenu
             "od" nemá. Podle ceníku pozná Audit slevu proti vlastní ceně.</div>
+
+          <!-- Limit DPH stojí pod ceníkem a pod vlastním mikropopiskem, protože
+               to není cena práce, ale hranice ze zákona. Do zásuvky patří ze
+               stejného důvodu jako ceník: nastaví se jednou za rok. -->
+          <span class="lbl mt3">Plátcovství DPH</span>
+          <div class="list tight">
+            <div class="row">
+              <span class="k">Limit DPH, Kč</span>
+              <span class="v"><input class="psaci hodnota tab" data-pole="limitDPH"
+                    inputmode="numeric" aria-label="Limit pro plátcovství DPH"></span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -13898,7 +14134,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
            appky, jen posun plochy, takže data-akce, ne data-go. -->
       <nav class="deska-bok skupiny" aria-label="Skupiny nastavení">
         <button class="rej" data-akce="skok" data-cil="nast-penize">Peníze a odtok</button>
-        <button class="rej" data-akce="skok" data-cil="nast-sazby">Sazby</button>
+        <button class="rej" data-akce="skok" data-cil="nast-cenik">Ceník</button>
         <button class="rej" data-akce="skok" data-cil="nast-lide">Lidé</button>
         <button class="rej" data-akce="skok" data-cil="nast-pristroj">Přístroj</button>
         <button class="rej" data-akce="skok" data-cil="nast-lista">Lišta</button>
@@ -14201,7 +14437,6 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
               <button class="q-strana" aria-label="Předchozí">&lsaquo;</button>
               <button class="q-strana" aria-current="page">1</button>
               <button class="q-strana">2</button>
-              <button class="q-strana">3</button>
               <span class="q-strana" aria-hidden="true">&hellip;</span>
               <button class="q-strana">9</button>
               <button class="q-strana" aria-label="Další">&rsaquo;</button>
@@ -14417,9 +14652,9 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
                 <input class="q-pole-vstup" value="Po" aria-label="Našeptávač">
               </div>
               <div class="nalezy">
-                <button class="q-nabidka-polozka"><mark>Po</mark>ložka jedna</button>
-                <button class="q-nabidka-polozka"><mark>Po</mark>ložka dvě</button>
-                <button class="q-nabidka-polozka"><mark>Po</mark>ložka tři</button>
+                <button class="q-nabidka-polozka"><span><mark>Po</mark>ložka jedna</span></button>
+                <button class="q-nabidka-polozka"><span><mark>Po</mark>ložka dvě</span></button>
+                <button class="q-nabidka-polozka"><span><mark>Po</mark>ložka tři</span></button>
               </div>
             </div>
             <div class="q-pole stitky">
@@ -14438,7 +14673,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
           <div class="vzorek pod-sebou">
             <div class="q-nabidka">
               <div class="q-nabidka-nadpis">Skupina</div>
-              <button class="q-nabidka-polozka">Položka<span class="zkratka">&#8984;1</span></button>
+              <button class="q-nabidka-polozka"><span>Položka</span><span class="zkratka">&#8984;1</span></button>
               <button class="q-nabidka-polozka" aria-selected="true">Vybraná položka</button>
               <hr class="q-delitko">
               <button class="q-nabidka-polozka pozor">Nevratná položka</button>
@@ -14803,7 +15038,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
         <div class="obj pult">
           <div class="paka" data-paka="zakazka" role="slider" tabindex="0"
-               style="--p:0.667;--a:0;--b:0.667"
+               style="--p:0.667;--b:0.667"
                aria-label="Vezmu zakázku" aria-valuemin="0" aria-valuemax="300000"
                aria-valuenow="200000" aria-valuetext="200 000 Kč">
             <span class="lbl">Zakázka</span>
@@ -14812,18 +15047,8 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
             <i class="hlavice"></i>
           </div>
 
-          <div class="paka nula" data-paka="sazba" role="slider" tabindex="0"
-               style="--p:0.333;--a:0.333;--b:0.333"
-               aria-label="Zdražím" aria-valuemin="-20" aria-valuemax="40"
-               aria-valuenow="0" aria-valuetext="beze změny">
-            <span class="lbl">Zdražení</span>
-            <span class="hod">beze změny</span>
-            <i class="draha"><i class="napln"></i></i>
-            <i class="hlavice"></i>
-          </div>
-
           <div class="paka nula" data-paka="klient" role="slider" tabindex="0"
-               style="--p:0;--a:0;--b:0"
+               style="--p:0;--b:0"
                aria-label="Ztratím klienta" aria-valuemin="0" aria-valuemax="3"
                aria-valuenow="0" aria-valuetext="nikdo">
             <span class="lbl">Ztráta klienta</span>
@@ -14833,7 +15058,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
           </div>
 
           <div class="paka" data-paka="pausal" role="slider" tabindex="0"
-               style="--p:0.4;--a:0;--b:0.4"
+               style="--p:0.4;--b:0.4"
                aria-label="Sjednám paušál" aria-valuemin="0" aria-valuemax="30000"
                aria-valuenow="12000" aria-valuetext="12 000 Kč měsíčně">
             <span class="lbl">Měsíční paušál</span>
@@ -14843,7 +15068,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
           </div>
 
           <div class="paka nula" data-paka="volno" role="slider" tabindex="0"
-               style="--p:0;--a:0;--b:0"
+               style="--p:0;--b:0"
                aria-label="Vezmu si volno" aria-valuemin="0" aria-valuemax="8"
                aria-valuenow="0" aria-valuetext="žádné">
             <span class="lbl">Volno</span>
@@ -14932,9 +15157,12 @@ window.Etalon = window.Etalon || {};
   // Verze 10 smazala evidenci hodin: pole zaznamy a nastaveni
   // .tydenniStrop. Musí odejít až po devítce a v jednom vydání s ní,
   // protože devítka je poslední, kdo zapsané minuty ještě potřebuje.
+  // Verze 11 smazala nastaveni.sazba, tedy hodinovku. Je to
+  // poslední hodina v uložených datech: po škrtu hodin z 19. srpna z ní
+  // nepočítalo nic a 20. srpna ji David škrtl celou.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
   // IndexedDB přijde o data.
-  var VERZE = 10;
+  var VERZE = 11;
 
   // ============================================================
   // ČAS. Jedno místo, odkud se bere dnešek, aby se dal posunout.
@@ -15016,7 +15244,7 @@ window.Etalon = window.Etalon || {};
   //
   // Appka se otevírá prázdná, jako čerstvě vybalený přístroj. Zůstává
   // jen to, co je nastavení, tedy jak přístroj počítá, ne co v něm je:
-  // sazba, ceník, daňový režim, limity a šablony checklistů. Zakázky,
+  // ceník, daňový režim, limity a šablony checklistů. Zakázky,
   // klienti a peníze počkají, až je někdo zapíše.
   //
   // Ukázková databáze se odstěhovala do preview/ukazka.js a do appky
@@ -15051,7 +15279,10 @@ window.Etalon = window.Etalon || {};
       // stojí v hlavičce preview/gh.js.
       github: null,
       nastaveni: {
-        sazba: 1200,
+        // Hodinovka tady stávala a 20. srpna ji David škrtl celou: po škrtu
+        // hodin z 19. srpna z ní nepočítalo nic, byl to poslední zbytek
+        // modelu, ve kterém se práce prodává po hodinách. Z uložených dat
+        // ji maže migrace 11.
         cenik: cenikOd(),
         // Odtok peněz. Bez těchhle tří polí se runway spočítat nedá, viz
         // 08-cim-nahradit-cas.md. Zůstatek se přepisuje ručně jednou za čas,
@@ -15686,13 +15917,22 @@ window.Etalon = window.Etalon || {};
     9: function (x) {
       if (!Array.isArray(x.zakazky)) return x;
 
-      // Sazba se čte tady a ne až z hotového nastavení schválně:
-      // doplňování výchozích hodnot nastavení běží v migruj() až PO
-      // smyčce migrací. Data z ruky sem přijdou i bez sazby a bez téhle
-      // pojistky by z nich vypadla nula, tedy tiché snědení hodnoty
-      // neodfakturované práce, nebo NaN v ceně.
+      // Hodinovka se čte z MIGROVANÝCH DAT, ne z nastavení appky: appka
+      // ji od 20. srpna nezná vůbec (maže ji migrace 11) a tenhle krok
+      // je poslední, kdo ji ještě potřebuje. Čte se tady a ne až
+      // z hotového nastavení schválně: doplňování výchozích hodnot
+      // nastavení běží v migruj() až PO smyčce migrací.
+      //
+      // Náhradní hodnota je NAPEVNO 1 200 Kč, ne odkaz do osiva. Osivo
+      // ten klíč nemá a mít nebude, a hlavně: náhrada za chybějící
+      // hodinovku se v historickém kroku nesmí hýbat, jinak by tatáž
+      // záloha z ruky vyšla za rok s jinou cenou. 1 200 je číslo, se kterým
+      // appka do 19. srpna počítala a se kterým se migrace 9 změřila
+      // (docs/16-backlog.md, bod 3). Bez téhle pojistky by z dat z ruky
+      // vypadla nula, tedy tiché snědení hodnoty neodfakturované práce,
+      // nebo NaN v ceně.
       var sazba = Number(x.nastaveni && x.nastaveni.sazba);
-      if (!isFinite(sazba) || sazba <= 0) sazba = osivo().nastaveni.sazba;
+      if (!isFinite(sazba) || sazba <= 0) sazba = 1200;
 
       // Přes Array.isArray, protože do migrace chodí i zálohy z ruky.
       var platby = Array.isArray(x.platby) ? x.platby : [];
@@ -15796,6 +16036,41 @@ window.Etalon = window.Etalon || {};
         delete x.nastaveni.tydenniStrop;
       }
       return x;
+    },
+
+    /* 11: hodinovka zaniká i v datech. Mizí jediný klíč,
+       nastaveni.sazba, a je to poslední hodina v uložené databázi.
+       David to zadal 20. srpna jednou větou: je k ničemu, ať
+       zmizí odevšad. Navazuje to na škrt hodin z 19. srpna, po kterém
+       z ní nepočítalo nic: pole v Nastavení a v Prvním spuštění číslo
+       jen uložilo a vypsalo zpátky.
+
+       POŘADÍ. Krok musí běžet AŽ PO devítce. Devítka je poslední čtenář
+       hodinovky v celé appce: dopočítává z ní bývalé hodinovce cenu
+       z nevyfakturovaných minut, a čte ji z migrovaných dat, ne z db.
+       Smyčka v migruj() jde od nejnižšího čísla nahoru, takže na datech
+       z verze 8 doběhne nejdřív 9 a teprve pak tenhle krok. Kdyby se
+       pořadí prohodilo, přišel by člověk o cenu bývalé hodinovky.
+
+       ZÁLOHA SE NEDĚLÁ, a je to rozdíl proti krokům 8, 9 a 10. Ty mazaly
+       záznamy, tedy data, ze kterých se něco počítalo. Tady odchází
+       JEDNO ČÍSLO Z NASTAVENÍ, které nikdo nečte a které si člověk
+       pamatuje. Zálohovat ho do localStorage by znamenalo nechat po
+       hodinách stopu právě tam, odkud měly zmizet.
+
+       PROČ TO MUSÍ BÝT MIGRACE A NE JEN ŠKRT V OSIVU. Osivo se nasadí
+       jedině do prázdného úložiště. Kdo appku používá, tomu by klíč
+       v datech ležel napořád: nikdo by ho nečetl, ale exportoval by se
+       a synchronizoval nahoru. Mrtvé pole v datech je horší než mrtvý
+       kód, protože mrtvý kód aspoň nikdo neposílá dál.
+
+       Idempotence stojí na delete: druhý průchod nemá co smazat. Data
+       z ruky nemusí mít nastavení vůbec, proto ta podmínka. */
+    11: function (x) {
+      if (x.nastaveni && typeof x.nastaveni === 'object') {
+        delete x.nastaveni.sazba;
+      }
+      return x;
     }
   };
 
@@ -15819,7 +16094,7 @@ window.Etalon = window.Etalon || {};
     // a appka by místo dat ukázala osivo.
     x.nastaveni = x.nastaveni || {};
     // Nastavení se doplňuje, ne přepisuje: uživatel si mohl přenastavit
-    // sazbu a nová verze mu ji nesmí vrátit na výchozí.
+    // limit DPH nebo ceník a nová verze mu je nesmí vrátit na výchozí.
     var vychozi = osivo().nastaveni;
     Object.keys(vychozi).forEach(function (k) {
       if (x.nastaveni[k] === undefined) x.nastaveni[k] = vychozi[k];
@@ -15946,9 +16221,11 @@ window.Etalon = window.Etalon || {};
   // migrace 0001.
   //
   // tydenniStrop v zadání kroku 14 stál a NENÍ TU, protože v datech už
-  // není: smazala ho migrace 10 spolu s evidencí hodin. Zadání je starší
-  // než ten škrt.
-  var FIREMNI = ['sazba', 'zustatek', 'zustatekKdy', 'osobniOdber',
+  // není: smazala ho migrace 10 spolu s evidencí hodin. Totéž platí
+  // o klíči hodinovky, který zadání jmenuje jako první firemní: škrtl ji
+  // David 20. srpna a z uložených dat ji maže migrace 11.
+  // Zadání je starší než oba ty škrty.
+  var FIREMNI = ['zustatek', 'zustatekKdy', 'osobniOdber',
                  'danovyRezim', 'pausalniDan', 'rezerva', 'limitDPH',
                  'limitDPHihned'];
 
@@ -16857,12 +17134,14 @@ window.Etalon = window.Etalon || {};
   // strojem jako Runway. Proto se odpovědi nemůžou rozejít ani po pěti
   // změnách pravidel, které si nikdo nepamatuje.
   //
-  // Co se do čísla nevejde, drží varovani. Zdražení u klienta, se kterým
-  // dělám roky, a paušál, který zatím nikdo nepodepsal: runway o nich
-  // mlčí, a mlčení je tady lež, protože se člověk rozhoduje podle toho
-  // čísla. Varování o kapacitě, tedy že se zakázka do týdne nevejde,
-  // odešlo se škrtem hodin: stálo na zapsaných minutách proti týdennímu
-  // stropu a appka ani jedno z těch dvou čísel už nemá.
+  // Co se do čísla nevejde, drží varovani. Paušál, který zatím nikdo
+  // nepodepsal, nebo zakázka za zápornou cenu: runway o nich mlčí,
+  // a mlčení je tady lež, protože se člověk rozhoduje podle toho čísla.
+  // Dvě varování odešla i s tím, na čem stála. Kapacita, tedy že se
+  // zakázka do týdne nevejde, stála na zapsaných minutách proti
+  // týdennímu stropu a odešla se škrtem hodin. Dlouhý vztah u zdražení,
+  // tedy že runway spočítá peníze, ale ne to, že klient odejde, odešel
+  // 20. srpna se škrtem hodinovky a s pákou Zdražení.
   // ============================================================
 
   /** Nová zakázka ze scénáře se rozloží na čtyři týdny. Je to plánovací
@@ -16912,39 +17191,20 @@ window.Etalon = window.Etalon || {};
     return m;
   }
 
-  /** Klienti, kterých se zdražení opravdu dotkne a nejsou to noví lidé.
-      Hledá se mezi zakázkami před zálohou, protože přesně těm zdražení
-      hýbe cenou. Vyjmenovat všechny klienty by bylo pohodlnější a bylo
-      by to k ničemu: varování, které svítí u každého, se přestane číst.
-
-      Dlouhá historie je dvě doplacené zakázky, nebo rok od první stopy.
-      Obojí znamená vztah, který se zdražením dá rozbít, a to je právě to,
-      co v runwayi vidět není. */
-  function dotceniZdrazenim() {
-    var kdo = {};
-    db.zakazky.forEach(function (z) {
-      if (z.faze >= 3 || Math.max(0, z.cena - vystaveno(z.id)) <= 0) return;
-      kdo[z.klient] = true;
-    });
-    return db.klienti.filter(function (k) {
-      if (!kdo[k.id]) return false;
-      var doplacene = db.zakazky.filter(function (z) {
-        return z.klient === k.id && z.faze >= 6;
-      }).length;
-      return doplacene >= 2 || (k.prvni && stariDnu(k.prvni) >= 365);
-    });
-  }
-
   function varuj(seznam, druh, text) { seznam.push({ druh: druh, text: text }); }
 
   /** Scénář. Vezme seznam změn a vrátí runway před a po, aniž by cokoli
-      uložil. Změna je { co: ... } a umí pět druhů:
+      uložil. Změna je { co: ... } a umí čtyři druhy:
 
         { co: 'zakazka', cena, odKdy }          vezmu zakázku
-        { co: 'sazba', procent }                zdražím
         { co: 'ztrataKlienta', klient }         ztratím klienta
         { co: 'pausal', castka }                sjednám paušál
         { co: 'volno', tydnu }                  vezmu si volno
+
+      Pátý druh, tedy zdražím o procento, odešel 20. srpna se škrtem
+      hodinovky. Násobil neprodanou pipeline procentem
+      a vydával varování o dlouhých klientech; obojí je pryč, viz oddíl
+      o škrtu v docs/16-backlog.md.
 
       Prázdný seznam musí vrátit přesně to, co vrací vyhled(). Je to
       zkouška celého modulu: když se to rozejde, počítá se dvakrát
@@ -16981,26 +17241,6 @@ window.Etalon = window.Etalon || {};
           castka: cena, vaha: 1, vazene: cena,
           kdy: ocekavanaPlatba({ termin: den(konec) }), jiste: true
         });
-        return;
-      }
-
-      // Zdražím. Do podepsané ceny se zdražení nepropíše, ta platí dál,
-      // takže se hýbe jen tím, co ještě není prodané, tedy poptávkami,
-      // hovory a nabídkami. Násobit i rozdělanou stavbou by vyrobilo
-      // peníze, na které nemám papír.
-      if (z.co === 'sazba') {
-        var k = 1 + (z.procent || 0) / 100;
-        upravena.forEach(function (x) {
-          if (x.druh !== 'zakazka' || x.jiste) return;
-          x.castka = Math.round(x.castka * k);
-          x.vazene = Math.round(x.vazene * k);
-        });
-        var dlouzi = dotceniZdrazenim();
-        if (dlouzi.length) {
-          varuj(varovani, 'historie', 'Zdražení se dotkne i klientů, se kterými dělám dlouho: ' +
-            dlouzi.map(function (x) { return x.jmeno; }).join(', ') +
-            '. Runway spočítá peníze, ne to, že jeden z nich odejde.');
-        }
         return;
       }
 
@@ -17468,8 +17708,8 @@ window.Etalon = window.Etalon || {};
       a nedorazila ani koruna.
 
       V sázce je celá sjednaná cena. Dřív to bylo jen to, co je z ní
-      odpracované, tedy hodiny krát sazba, a ta polovina pravidla odešla
-      se škrtem hodin. Číslo tím povyrostlo a je to hrubší odhad, zato
+      odpracované, tedy odpracovaná doba oceněná po hodinách, a ta
+      polovina pravidla odešla se škrtem hodin. Číslo tím povyrostlo a je to hrubší odhad, zato
       poctivější: appka o rozdělané práci bez hodin neví nic, takže
       expozicí je to, co se slíbilo. Kolik z toho je udělané, ví jenom
       člověk, a ten se dívá na zakázku, ne na Audit.
@@ -20214,7 +20454,7 @@ window.Etalon = window.Etalon || {};
                              zavrzeno a datum jdou do data jsonb
    checklisty   checklisty   beze zbytku, tvar sedí (migrace 0003)
    ------------------------------------------------------------
-   nastavení    firma        jediný řádek id = 1. Firemní klíče sazba,
+   nastavení    firma        jediný řádek id = 1. Firemní klíče
    (firemní                  zustatek, zustatekKdy, osobniOdber,
    část)                     danovyRezim, pausalniDan, rezerva a limitDPH
                              mají sloupce, jen malými písmeny;
@@ -20222,7 +20462,11 @@ window.Etalon = window.Etalon || {};
                              firma.data.limitDPHihned, viz PAST S
                              limitDPHihned. Klíč tydenniStrop, který
                              zadání kroku 14 jmenuje, v datech neexistuje:
-                             smazala ho migrace 10 s evidencí hodin
+                             smazala ho migrace 10 s evidencí hodin.
+                             Hodinovku škrtl David 20. srpna, maže ji
+                             migrace 11 a její sloupec ve firmě ruší
+                             migrace 0004; nahoru ani dolů proto
+                             nechodí
    cenik        firma.cenik  pole položek ceníku, sloupec je jsonb
                              s výchozím [], tedy pole
    nastaveni    firma.data   mapa typ práce na cenu "od". Je to druhý
@@ -20713,7 +20957,6 @@ window.Etalon = window.Etalon || {};
     var n = objekt(d.nastaveni);
     return {
       id: 1,
-      sazba: cislo(n.sazba),
       zustatek: cislo(n.zustatek),
       zustatekkdy: den(n.zustatekKdy),
       osobniodber: cislo(n.osobniOdber),
@@ -20742,7 +20985,6 @@ window.Etalon = window.Etalon || {};
     function dej(klic, hodnota) {
       if (hodnota !== null && hodnota !== undefined) n[klic] = hodnota;
     }
-    dej('sazba', cislo(r.sazba));
     dej('zustatek', cislo(r.zustatek));
     if (r.zustatekkdy !== undefined) n.zustatekKdy = retez(r.zustatekkdy);
     dej('osobniOdber', cislo(r.osobniodber));
@@ -24839,8 +25081,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'terminLbl', z.termin ? 'Termín, ' + D.zbyva(z.termin) : 'Termín, není');
       vloz(el, 'termin', z.termin || '');
       // Odhad je holé číslo bez jednotky. Vedle něj stával řádek
-      // Hodiny, 40,0 z a pod ním skutečná sazba; obojí stálo výhradně
-      // na zapsaných hodinách a odešlo s nimi. Pole Cena zůstává živé
+      // Hodiny, 40,0 z a pod ním kolik zakázka vydělá za hodinu; obojí
+      // stálo výhradně na zapsaných hodinách a odešlo s nimi. Pole Cena zůstává živé
       // a je to jediná cesta, jak částku po migraci ručně opravit.
       vloz(el, 'odhad', z.odhad ? String(z.odhad) : '');
 
@@ -24975,8 +25217,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
    přepisovat.
 
    Nic se tady nepočítá podruhé. Čísla chodí z data.js, tenhle soubor je
-   jen kreslí. Když se změní pravidlo (limit DPH, sazba, daňový režim),
-   mění se v datech, ne tady. Odtok, předpověď i paušály proto chodí
+   jen kreslí. Když se změní pravidlo (limit DPH, daňový režim, paušální
+   daň), mění se v datech, ne tady. Odtok, předpověď i paušály proto chodí
    hotové z odtok(), predpoved() a pausalniPrijem().
 
    Proč zrovna tenhle výběr obsahu: 06-penize.md říká, že freelanceři
@@ -25861,7 +26103,7 @@ window.Etalon = window.Etalon || {};
   /** Rozpis z fáze. Jediný rozpis, který podklad zná, a je to řádek
       s tím, za co se platí: fáze, nebo doplatek, když už je na zakázce
       něco vystaveno. Vedle stával rozpis z hodin, řádek na každý popis
-      práce s odpracovanou dobou a sazbou; odešel s evidencí hodin,
+      práce s odpracovanou dobou a její cenou; odešel s evidencí hodin,
       protože kdo hodiny neúčtuje, nemá je co klientovi na podkladu
       vypisovat. Částka je od téhle chvíle jediná: sjednaná cena
       zakázky po předání minus to, co už je vystaveno. */
@@ -29133,7 +29375,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
      nabidka     rozcestník po modulech a jejich zapínání
      nastaveni   Settings, páčky a hodnoty, které se uloží a projeví
-     uvod        první spuštění, gesto medailonu a sazba
+     uvod        první spuštění, gesto medailonu a stav účtu
      data        záloha, export, import a vyčištění
 
    Rejstřík sem nepatří. Ten skládá build.py ze seznamu obrazovek,
@@ -29749,7 +29991,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     Z.cvak('kov');
   }
 
-  // Meze hodnot. Nejsou to formality: sazba nula udělá z celého Cash nuly.
+  // Meze hodnot. Nejsou to formality: zapsaná nula se počítá dál a projde
+  // až do runwaye, takže pole musí říct, co ještě vezme.
   //
   // Zůstatek a odběr smí být nula. U zůstatku to není hodnota, ale
   // nevyplněno, a tak se to i kreslí. Nula odběru je poctivá odpověď
@@ -29765,8 +30008,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Vedle limitu stávalo pole Týdenní strop, tedy kolik hodin týdně
   // je ještě únosné. Odešlo s evidencí hodin a s ním i hodnota
   // nastaveni.tydenniStrop, kterou z uložených dat maže migrace 10.
+  // Nad ním stávala hodinovka s mezemi 1 az 1 000 000. Tu škrtl David
+  // 20. srpna: po škrtu hodin z ní nepočítalo nic, takže tu meze
+  // hlídaly číslo, které nikam nešlo. Z dat ji maže migrace 11.
   var POLE = {
-    sazba: { min: 1, max: 1000000 },
     zustatek: { min: 0, max: 1000000000 },
     osobniOdber: { min: 0, max: 1000000 },
     pausalniDan: { min: 0, max: 200000 },
@@ -30180,15 +30425,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // neunesou: obojí říká jen tma nebo světlo, ne kdo o tom rozhoduje.
     pis(el, 'skinPopis', stavPacky('auto') ? 'podle systému' : 'ručně');
 
-    doPole(el, 'sazba', D.cislo(n.sazba));
     doPole(el, 'limitDPH', D.cislo(n.limitDPH));
 
     kresliPenize(el, n);
     kresliCenik(el, n);
-
-    // Zavřená zásuvka nese to hlavní, co je uvnitř. Sazba je nejdůležitější
-    // číslo v celé appce, tak nemá smysl ji schovávat celou.
-    pis(el, 'sazbyPopis', 'Sazby, ' + D.cislo(n.sazba) + ' Kč za hodinu');
     // Přístroj je šest páček, které se nastaví jednou. Na desce zůstane
     // to, na co se sahá často, tedy peníze a daň. Ze šuplíku ven kouká
     // jen skin: je to jediná páčka, kterou je vidět na první pohled.
@@ -30273,7 +30513,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       navazDrzeniSkinu(el);
 
       // Hodnota se bere, až když je dopsaná. Ukládat po znacích by
-      // znamenalo, že sazba je chvíli 1, pak 12, pak 120.
+      // znamenalo, že limit DPH je chvíli 2, pak 20, pak 200.
       el.addEventListener('change', function (e) {
         var pole = e.target.closest('[data-pole]');
         // Výběr souboru v zásuvce Data taky nese data-pole, ale není to
@@ -30295,15 +30535,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ÚVOD
   //
   // První spuštění. Není to uvítání, je to uvedení do provozu: naučit
-  // gesto medailonu a vzít tři čísla. Bez sazby appka nespočítá cenu
-  // času, tedy ani Panel, ani Kasu, ani podklad k faktuře. Bez zůstatku
-  // a odběru neukáže Runway číslo, a Runway je hlavní obrazovka v liště.
+  // gesto medailonu a vzít dvě čísla. Bez zůstatku a odběru neukáže
+  // Runway číslo, a Runway je hlavní obrazovka v liště.
   //
-  // Prázdná sazba se proto nepřeskočí. Je to jediné místo v appce,
-  // kde se bez odpovědi nedá jít dál. Zůstatek a odběr přeskočit jdou,
-  // protože se doplní v nastavení, ale vyplněný nesmysl se nevezme:
-  // tichá oprava by znamenala, že přístroj počítá s jiným číslem,
-  // než jaké tam stojí.
+  // ČÍSLA BYLA TŘI A POVINNÉ Z NICH BYLO JEDNO, hodinovka: bez ní prý
+  // appka nespočítá cenu času. Po škrtu hodin z 19. srpna to neplatilo
+  // ani u jednoho čtenáře a 20. srpna ji David škrtl celou. Odešlo s ní
+  // i jediné povinné pole v celé appce, takže úvod dnes nikoho nikde
+  // nezadrží.
+  //
+  // Obě zbylá čísla jdou přeskočit, protože se doplní v nastavení, ale
+  // vyplněný nesmysl se nevezme: tichá oprava by znamenala, že přístroj
+  // počítá s jiným číslem, než jaké tam stojí.
   // ============================================================
 
   var VOLITELNE = [
@@ -30313,18 +30556,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Přečte celou obrazovku a vrátí dvojice klíč a hodnota, nebo nic,
       když je něco špatně. Zapisuje se až potom, aby po zamítnutí
-      nezůstala polovina úvodu uložená. */
+      nezůstala polovina úvodu uložená. Prázdná obrazovka je platná
+      odpověď a vrátí prázdný seznam, ne nic: nic znamená zamítnuto. */
   function prectiUvod(el) {
-    var pole = el.querySelector('[data-pole="sazba"]');
-    var n = cisloZPole(pole);
-    if (!(n >= POLE.sazba.min && n <= POLE.sazba.max)) {
-      P.zamitni(pole);
-      Z.cvak('chyba');
-      rekni('Sazba je číslo v korunách za hodinu');
-      return null;
-    }
-
-    var out = [['sazba', Math.round(n)]];
+    var out = [];
     for (var i = 0; i < VOLITELNE.length; i++) {
       var klic = VOLITELNE[i].klic;
       var x = el.querySelector('[data-pole="' + klic + '"]');
@@ -30345,17 +30580,25 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var hodnoty = prectiUvod(el);
     if (!hodnoty) return;
 
+    var zustatek = 0;
     hodnoty.forEach(function (dvojice) {
       D.nastav(dvojice[0], dvojice[1]);
       // Zůstatek zapsaný při instalaci platí k dnešku. Ptát se na den
-      // by bylo čtvrté pole a odpověď je stejně dnešek.
-      if (dvojice[0] === 'zustatek') D.nastav('zustatekKdy', D.den(D.dnes()));
+      // by bylo třetí pole a odpověď je stejně dnešek.
+      if (dvojice[0] === 'zustatek') {
+        D.nastav('zustatekKdy', D.den(D.dnes()));
+        zustatek = dvojice[1];
+      }
     });
     D.nastav('uvidel', true);
     Z.cvak('mechanika');
     var a = A();
     if (!a) return;
-    a.rekni(D.cislo(hodnoty[0][1]) + ' Kč za hodinu');
+    // Přístroj potvrdí to, co si vzal. Dokud se vyplňovala hodinovka,
+    // četl se zpátky její první údaj; ten je pryč, a zůstatek je jediné
+    // číslo úvodu, ze kterého runway hned něco spočítá. Prázdný úvod se
+    // nepotvrzuje číslem, protože žádné nedostal.
+    a.rekni(zustatek ? 'Na účtu ' + D.cislo(zustatek) + ' Kč' : 'Přístroj běží');
     // Domovská obrazovka je od sloučení obrazovek Cash, ne Panel.
     a.jdi('kasa');
   }
@@ -30377,7 +30620,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     kresli: function (el) {
       var n = D.db.nastaveni;
-      doPole(el, 'sazba', D.cislo(n.sazba));
       // Nula v zůstatku je nevyplněno, ne částka. Odběr se předvyplní,
       // protože nula odběru dělá z runwaye třicet měsíců, tedy fikci.
       doPole(el, 'zustatek', n.zustatek ? D.cislo(n.zustatek) : '');
@@ -30387,7 +30629,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // první zapnutí.
       pis(el, 'pod', n.uvidel === true
         ? 'Přepíše to, co máš v nastavení.'
-        : 'Sazba drží cenu času, zůstatek a odběr runway.');
+        : 'Zůstatek a odběr drží runway. Doplnit jdou i potom.');
     }
   };
 
@@ -35938,8 +36180,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // říct, proč se nález rozsvítil, jinak se s ním nedá nesouhlasit
   // a člověk mu buď věří naslepo, nebo ho ignoruje. Obojí je špatně.
   //
-  // Prahy jsou psané poměrem k sazbě, ne v korunách. Kdo si zvedne
-  // hodinovku, posune si tím i hranici, a věta má zůstat pravdivá.
+  // Prahy se píšou v korunách, tak jak leží v PRAH v data.js. Dokud
+  // appka znala hodinovku, byly psané poměrem k ní, aby se hranice
+  // posunula každému, kdo si zdraží. Hodinovka odešla 20. srpna a poměr
+  // s ní: appka nemá k čemu poměřovat, a hranice ze zákona (limit DPH)
+  // ani sjednaná cena zakázky se po hodinách nikdy nepočítaly.
   //
   // Vět je osm, stejně jako pravidel. R1, R2, R3, R8, R9 a R10 odešly
   // se škrtem hodin celé a jejich věty s nimi, ve stejném kroku jako
@@ -36408,12 +36653,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // PÁKY
   //
-  // Pět pák ze zadání: vezmu zakázku, zdražím, ztratím klienta,
-  // sjednám paušál, vezmu si volno. Každá umí čtyři věci: říct svou
-  // polohu na dráze, vzít polohu zpátky, napsat hodnotu slovy
-  // a vydat změnu pro scenar(). Nic víc o nich zbytek souboru neví,
-  // takže šestá páka je jedna položka v tomhle poli a řádek
-  // ve fragmentu, ne zásah do kreslení.
+  // Čtyři páky: vezmu zakázku, ztratím klienta, sjednám paušál, vezmu
+  // si volno. Každá umí čtyři věci: říct svou polohu na dráze, vzít
+  // polohu zpátky, napsat hodnotu slovy a vydat změnu pro scenar().
+  // Nic víc o nich zbytek souboru neví, takže pátá páka je jedna
+  // položka v tomhle poli a řádek ve fragmentu, ne zásah do kreslení.
+  //
+  // PÁK BYLO PĚT. Druhá se jmenovala Zdražení a posílala do scenar()
+  // procento, kterým se násobila neprodaná pipeline. Odešla 20. srpna
+  // se škrtem hodinovky: appka po ní nemá žádnou cenu za jednotku
+  // práce, kterou by šlo zdražit, a procento nad pipeline bylo
+  // poslední místo, kde se tak tvářila.
   //
   // Meze a kroky jsou hrubé schválně. Scénář je myšlenkový pokus,
   // ne rozpočet: rozdíl mezi 78 000 a 80 000 runway nepozná a jemnější
@@ -36449,7 +36699,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       min: 0, max: 300000, krok: 5000,
       slovy: function (v) { return v ? D.cislo(v) + ' Kč' : 'žádná'; },
       // Páka nese jen cenu. Vedle ní se posílal ještě odhad hodin
-      // (cena dělená sazbou), ze kterého si scenar() dopočítával
+      // (cena dělená hodinovkou), ze kterého si scenar() dopočítával
       // týdenní zátěž a varování o kapacitě. Hodiny se nezapisují,
       // takže by to byl předpoklad postavený na veličině, kterou
       // přístroj nesbírá, a modul si ho nemá z čeho vzít.
@@ -36461,15 +36711,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       zmena: function (v) {
         return v ? { co: 'zakazka', cena: v } : null;
       }
-    },
-    {
-      klic: 'sazba',
-      // Doleva je sleva. Runway na ni umí odpovědět stejně dobře jako
-      // na zdražení a je to otázka, která padne pokaždé, když se
-      // nabídka někde zasekne na ceně.
-      min: -20, max: 40, krok: 5,
-      slovy: function (v) { return v ? (v > 0 ? '+' : '') + v + ' %' : 'beze změny'; },
-      zmena: function (v) { return v ? { co: 'sazba', procent: v } : null; }
     },
     {
       klic: 'klient',
@@ -36517,13 +36758,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function zPolohy(p, x, vb) {
     if (vb) return vb[mez(Math.round(x * (vb.length - 1)), 0, vb.length - 1)].id;
     return mez(p.min + Math.round(x * (p.max - p.min) / p.krok) * p.krok, p.min, p.max);
-  }
-
-  /** Poloha nuly, tedy místa, odkud se táhne náplň dráhy. U zdražení
-      leží uprostřed, takže je na první pohled poznat sleva od zdražení
-      bez toho, aby se četlo znaménko. */
-  function nula(p, vb) {
-    return vb ? 0 : mez((0 - p.min) / (p.max - p.min), 0, 1);
   }
 
   function slovy(p, v, vb) {
@@ -36658,10 +36892,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // RYTÉ ŘÁDKY
   //
   // Dopad v korunách a pod ním varování ze scenar(). Varování nejsou
-  // vykřičníky, jsou to věty o tom, co runway spočítat neumí: zakázka
-  // nad kapacitu, zdražení u klienta, se kterým dělám roky, paušál,
-  // který zatím nikdo nepodepsal. Runway o nich mlčí a mlčení je tady
-  // lež, protože se člověk rozhoduje podle toho čísla.
+  // vykřičníky, jsou to věty o tom, co runway spočítat neumí: paušál,
+  // který zatím nikdo nepodepsal, volno za obzorem simulace, zakázka
+  // za zápornou cenu. Runway o nich mlčí a mlčení je tady lež, protože
+  // se člověk rozhoduje podle toho čísla. Dvě věty odešly i s tím, na
+  // čem stály: zakázka nad kapacitu se škrtem hodin, dlouhý vztah
+  // u zdražení se škrtem hodinovky 20. srpna.
   // ============================================================
 
   function dopadVeta(kc) {
@@ -36710,7 +36946,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // PULT
   //
-  // Pět pák na jedné desce. Deska je jediný vystouplý předmět
+  // Čtyři páky na jedné desce. Deska je jediný vystouplý předmět
   // obrazovky, páky z ní nevystupují: dráhy jsou do ní vyfrézované
   // a ven kouká jen hlavice šoupátka.
   //
@@ -36728,17 +36964,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       s[p.klic] = v;
 
       var x = poloha(p, v, vb);
-      var n = nula(p, vb);
       radek.style.setProperty('--p', x);
-      radek.style.setProperty('--a', Math.min(n, x));
-      radek.style.setProperty('--b', Math.max(n, x));
+      // Náplň se táhne od levého kraje dráhy k hlavici. Dokud stála páka
+      // Zdražení, měla nulu uprostřed dráhy a náplň se počítala mezi
+      // dvěma proměnnými, aby byla sleva vidět doleva. Zbylé čtyři páky
+      // začínají všechny na nule, takže druhá proměnná byla pravidlo
+      // pro případ, který v appce není.
+      radek.style.setProperty('--b', x);
 
       var text = slovy(p, v, vb);
       var hod = radek.querySelector('.hod');
       if (hod && hod.textContent !== text) hod.textContent = text;
 
       // Páka na nule nekřičí. Kdyby měla plnou tuš pořád, vypadal by
-      // pult, že je zatažených všech pět.
+      // pult, že jsou zatažené všechny čtyři.
       radek.classList.toggle('nula', !p.zmena(v));
       // Páka bez stupnice. Prázdná kartotéka není chyba, ale hlavice,
       // kterou nejde nikam posunout, by lhala.
@@ -36842,8 +37081,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   //
   // Scénář sám nic nezaloží, ale nesmí být slepá ulička. Když z něj má
   // něco vzniknout, přenese se cena do Nové zakázky. Vedle ní se
-  // přenášel i odhad, tedy cena dělená hodinovou sazbou; odešel
-  // s evidencí hodin, protože to byl počet hodin, jen jinak pojmenovaný.
+  // přenášel i odhad, tedy cena dělená hodinovkou; odešel s evidencí
+  // hodin, protože to byl počet hodin, jen jinak pojmenovaný.
   // Opisovat cenu ručně z obrazovky, která ji má spočítanou, je přesně
   // ta otrava, na které osobní nástroje umírají.
   // ============================================================

@@ -17,8 +17,8 @@
    přepisovat.
 
    Nic se tady nepočítá podruhé. Čísla chodí z data.js, tenhle soubor je
-   jen kreslí. Když se změní pravidlo (limit DPH, sazba, daňový režim),
-   mění se v datech, ne tady. Odtok, předpověď i paušály proto chodí
+   jen kreslí. Když se změní pravidlo (limit DPH, daňový režim, paušální
+   daň), mění se v datech, ne tady. Odtok, předpověď i paušály proto chodí
    hotové z odtok(), predpoved() a pausalniPrijem().
 
    Proč zrovna tenhle výběr obsahu: 06-penize.md říká, že freelanceři
@@ -903,7 +903,7 @@ window.Etalon = window.Etalon || {};
   /** Rozpis z fáze. Jediný rozpis, který podklad zná, a je to řádek
       s tím, za co se platí: fáze, nebo doplatek, když už je na zakázce
       něco vystaveno. Vedle stával rozpis z hodin, řádek na každý popis
-      práce s odpracovanou dobou a sazbou; odešel s evidencí hodin,
+      práce s odpracovanou dobou a její cenou; odešel s evidencí hodin,
       protože kdo hodiny neúčtuje, nemá je co klientovi na podkladu
       vypisovat. Částka je od téhle chvíle jediná: sjednaná cena
       zakázky po předání minus to, co už je vystaveno. */

@@ -273,8 +273,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // říct, proč se nález rozsvítil, jinak se s ním nedá nesouhlasit
   // a člověk mu buď věří naslepo, nebo ho ignoruje. Obojí je špatně.
   //
-  // Prahy jsou psané poměrem k sazbě, ne v korunách. Kdo si zvedne
-  // hodinovku, posune si tím i hranici, a věta má zůstat pravdivá.
+  // Prahy se píšou v korunách, tak jak leží v PRAH v data.js. Dokud
+  // appka znala hodinovku, byly psané poměrem k ní, aby se hranice
+  // posunula každému, kdo si zdraží. Hodinovka odešla 20. srpna a poměr
+  // s ní: appka nemá k čemu poměřovat, a hranice ze zákona (limit DPH)
+  // ani sjednaná cena zakázky se po hodinách nikdy nepočítaly.
   //
   // Vět je osm, stejně jako pravidel. R1, R2, R3, R8, R9 a R10 odešly
   // se škrtem hodin celé a jejich věty s nimi, ve stejném kroku jako

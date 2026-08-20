@@ -1,14 +1,21 @@
 # Koncept
 
-**Doplněno po škrtu hodin, 19. srpna.** Tenhle dokument je koncept z doby
-před prvním řádkem kódu a zůstává, jak byl napsaný. Neplatí z něj nic, co
-mluví o měření času: David rozhodl, že hodiny nebude nikdo zapisovat ani
-účtovat, takže modul **03 Stopky** nevznikl a už nevznikne, prstenec
-medailonu se otáčí při nahrávání zápisu a ne při stopkách, a sazba 1 200 Kč
-za hodinu zůstala v Nastavení jako pole, ze kterého se nic nepočítá. Proč
-a co to stálo, drží `08-cim-nahradit-cas.md`, co se doopravdy smazalo,
-`16-backlog.md`, bod 3. Přepsaná je jediná věta, ta úvodní: appka čas
-nedrží.
+**Doplněno po škrtu hodin, 19. srpna, a po škrtu sazby, 20. srpna.** Tenhle
+dokument je koncept z doby před prvním řádkem kódu a zůstává, jak byl
+napsaný. Neplatí z něj nic, co mluví o měření času: David rozhodl, že hodiny
+nebude nikdo zapisovat ani účtovat, takže modul **03 Stopky** nevznikl a už
+nevznikne a prstenec medailonu se otáčí při nahrávání zápisu a ne při
+stopkách.
+
+**Neplatí ani sazba 1 200 Kč za hodinu, kterou koncept jmenuje níž jako
+vlastnost appky pro jednoho člověka.** Zůstala po škrtu hodin v Nastavení
+jako pole, ze kterého se nic nepočítá, a 20. srpna ji David škrtl celou:
+je k ničemu, ať zmizí odevšad. Odešla z nastavení, z prvního spuštění, ze
+synchronizace i z uložených dat (migrace 11) a s ní páka Zdražení na
+Scenarios. Appka od té chvíle nezná žádnou cenu za jednotku práce, jen
+sjednanou cenu zakázky a ceník cen "od". Proč a co to stálo, drží
+`08-cim-nahradit-cas.md`, co se doopravdy smazalo, `16-backlog.md`, bod 3.
+Přepsaná je jediná věta, ta úvodní: appka čas nedrží.
 
 ## Jedna věta
 

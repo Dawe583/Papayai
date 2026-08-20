@@ -26,6 +26,14 @@ odříznutá od hodin. Co se tím ztratilo, drží `08-cim-nahradit-cas.md`, co
 se smazalo a co se změřilo, `16-backlog.md`, bod 3. Věty níž o stopkách,
 o výkazu a o hodinové sazbě zakázky jsou původní zadání, ne popis stavu.
 
+**Hodinová sazba skončila 20. srpna.** Byla to poslední hodina v appce:
+pole v Nastavení a v Prvním spuštění, ze kterého po škrtu hodin nepočítalo
+nic. David rozhodl, že má zmizet úplně. Odešla z nastavení, z prvního
+spuštění, ze synchronizace i z uložených dat (migrace 11 v appce,
+`supabase/migrations/0004_bez_sazby.sql` na serveru) a s ní páka Zdražení
+na Scenarios. Řádky níž, které mluví o "nastavení sazby" jako o kusu práce
+k dodělání, jsou tím vyřízené jinak, než zněly: nedodělalo se to, zrušilo.
+
 Z oddílu "Co dodělat na designu" je hotové: stavy (prázdno, přeplnění,
 načítání, chyba, offline, rozdělaný stav), pohyb (spuštěný, ne jen
 nakreslený), odlesk podle náklonu, ikony na jednotné mřížce, zvuk skládaný
@@ -34,8 +42,10 @@ z oscilátoru a šumu a vektor značky.
 Ze seznamu chybějících obrazovek jsou dodělané všechny až na jednu, která
 se škrtem hodin pozbyla smyslu: editace zakázky, potvrzení zařazení zápisu,
 klient i seznam, nabídky se sledováním stavu, záloha a export, první
-spuštění s nastavením sazby a sklopná krytka před nevratnou akcí. Výběr
-zakázky při startu stopek nevznikl, protože stopky nevznikly.
+spuštění a sklopná krytka před nevratnou akcí. První spuštění vzniklo
+s polem na sazbu a 20. srpna o něj zase přišlo; bere dnes zůstatek
+a osobní odběr a nepovinné jsou obě. Výběr zakázky při startu stopek
+nevznikl, protože stopky nevznikly.
 
 **Zbývá etapa 5, tedy nativní iOS, a etapa 6, tedy škrtnuté moduly.**
 Zbývá taky to, co tenhle dokument říká o zkoušce: třicet dní používání.
@@ -100,8 +110,8 @@ U každé obrazovky je rozdíl mezi "vypadá to tak" a "dělá to to":
 | --- | --- | --- |
 | Stopky | statický čas 02:14:07 | měřit, přežít zavření appky, běžet na pozadí, zapsat se |
 | Zakázky | pět vymyšlených řádků | založit, upravit, posunout fázi, archivovat |
-| Detail zakázky | pevná čísla | počítat hodiny a reálnou sazbu z dat |
-| Kasa | pevná čísla | sečíst to z plateb a hodin |
+| Detail zakázky | pevná čísla | ~~počítat hodiny a reálnou sazbu z dat~~, zrušeno se škrtem hodin |
+| Kasa | pevná čísla | sečíst to z plateb (hodiny odešly 19. srpna) |
 | Zápis | obrázek vlny | nahrát zvuk, přepsat, uložit |
 | Hromádka | tři vymyšlené položky | zařadit záznam, potvrdit návrh |
 | Hledání | tři vymyšlené výsledky | opravdu hledat přes všechno |
@@ -137,7 +147,8 @@ a vyfakturovat. Chybí minimálně:
 - klient, detail a seznam
 - nabídka: stavba, odeslání, stav
 - záloha a export dat
-- první spuštění a nastavení sazby
+- první spuštění a nastavení sazby *(vzniklo; pole na sazbu z něj
+  20. srpna zase odešlo, viz poznámka nahoře)*
 - potvrzení nevratných akcí (sklopná krytka je popsaná, ale nenakreslená)
 
 ### 5. Vkládání dat, největší riziko

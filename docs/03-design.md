@@ -176,9 +176,12 @@ dotaz, který povrch rozejde, se nemusí chytit na bodu zlomu 900: kdo
 napíše `@media (min-width: 1440px)`, projde proti 1024 a rozejde se
 teprve na největším monitoru.
 
-Naměřeno při zavedení, 20. srpna: 3250 porovnání proti každé stolní
-šířce, rozdílů nula. Laťka není nastavená na dnešní stav, je nastavená
-na nulu a appka ji náhodou už drží. Kdo ji poruší, poruší ji nově.
+Naměřeno při zavedení, 20. srpna: **29 900 porovnání, rozdílů nula.**
+Strop by byl 75 400 (26 obrazovek krát 29 součástek krát 10 vlastností
+krát 5 šířek krát 2 skiny); porovná se jich 29 900, protože součástka
+se měří jen na obrazovkách, kde doopravdy stojí, a žádná nestojí na
+všech. Laťka není nastavená na dnešní stav, je nastavená na nulu
+a appka ji náhodou už drží. Kdo ji poruší, poruší ji nově.
 
 Do 20. srpna tohle neměřil nikdo. Sedm bran měřilo buď telefon
 (`check.js`, `projdi.js`, `dev.js`), nebo stůl (`stul.js`), ale ani
@@ -388,6 +391,37 @@ Závažnost se proto nekreslí barvou. Chyba, varování a úspěch se
 poznají slovem, ikonou a umístěním, přesně jako dneska. Alert má podklad
 grey 100, obrys grey 300 a ikonu v barvě textu. Kdo bude chtít červenou
 u nevratné akce, ať to zdůvodní a zapíše sem, ne ať to udělá.
+
+### Rozpor s tím, co je 20. srpna v CSS, a jak se řeší
+
+Tenhle oddíl vznikl souběžně s přepisem `preview/etalon.css` a obojí
+psal někdo jiný. Rozešly se a je poctivější to napsat než to nechat
+najít za půl roku. Naměřeno v `etalon.css` k 20. srpnu večer:
+
+| Token | V CSS | Odkud | Doktrína výš žádá |
+| --- | --- | --- | --- |
+| `--surf-a` Den | `#f4f4f5` | HeroUI zinc 100 | MUI grey 100 `#f5f5f5` |
+| `--surf-a` Noc | `#18181b` | HeroUI zinc 900 | MUI grey 900 `#212121` nebo překryv |
+| `--ink` Noc | `#ecedee` | HeroUI foreground | `#ffffff` |
+| `--akcent` Den | `#006fee` | HeroUI blue 500 | MUI `#1976d2` |
+| `--akcent` Noc | `#338ef7` | HeroUI blue 400 | MUI `#90caf9` |
+
+**Rozdíl je malý a měřitelný, ne věcí vkusu.** Odchylka kanálů u zinc
+100 je 1 úroveň, u zinc 900 tři a u `#ecedee` dvě, tedy o řád míň než
+u zinc 400 a 500, které nesou text a v CSS použité nejsou. Akcent
+`#006fee` dává na bílé 4.66:1 proti 4.60:1 u MUI, tedy o chlup víc,
+a noční `#338ef7` dává na černé 6.35:1, takže námitka proti HeroUI
+z předchozího oddílu (držet `#006fee` i v Noci a skončit na 4.51:1)
+na tenhle přepis nesedí: implementace ji vyřešila zesvětlením, tedy
+právě tím, co dělá MUI.
+
+**Rozhodnutí se tímhle odstavcem nedělá.** Kdo bude palety sjednocovat,
+má na výběr ze dvou cest a obě jsou obhajitelné: buď se dotáhne CSS na
+MUI grey a MUI blue, nebo se přepíše tenhle oddíl na HeroUI a uvede se
+odchylka kanálů 1 až 3 jako přijatelná. Co se nesmí stát je, že to
+zůstane takhle, tedy že doktrína tvrdí jedno a CSS dělá druhé. Kritérium
+je v obou případech totéž a je změřitelné: **odchylka kanálů neutrální
+stupnice a kontrast akcentu v obou skinech.**
 
 ### Plochy a linky
 
@@ -633,12 +667,17 @@ zákon a nahrazuje pružiny.
 Strop 0.45 s zůstává z minula a MUI ho neporušuje ani v nejdelší době
 (375 ms).
 
-**Systémové snížení pohybu se od 20. srpna respektuje.** Doby padnou na
-nulu a obsah se objeví rovnou na místě. Do 20. srpna to bylo obráceně
-a důvod padl se skeuomorfismem: pohyb nesl materiál, dnes nenese nic.
-Zdůvodnění a důsledek pro prohlášení o shodě drží Přístupnost bod 4.
-Vlastní vypínač pohybu v Nastavení žádný není a nepotřebuje být:
-systémové nastavení je jedno místo pro všechny appky.
+**Systémové snížení pohybu se NErespektuje** a vypínač pohybu
+v Nastavení žádný není. Doby a křivky výš tedy platí na všech
+zařízeních bez výjimky. Není to opomenutí, je to dvakrát zapsané
+rozhodnutí majitele appky, naposledy 20. srpna; celé znění, včetně
+přiznaného důsledku pro prohlášení o shodě s WCAG, drží Přístupnost
+bod 4.
+
+Tenhle odstavec tu do 20. srpna stál obráceně a byl to rozpor uvnitř
+jednoho dokumentu: oddíl Pohyb tvrdil, že se snížení pohybu respektuje,
+a Přístupnost bod 4 na téže stránce tvrdil, že ne. Doktrína je
+normativní, takže rozpor v ní není nepřesnost, je to dvojí zadání.
 
 ---
 
@@ -750,8 +789,9 @@ stínem, akcent #1976d2.
 překryvem podle elevace, akcent #90caf9.
 
 Není to inverze a není to jiná geometrie. Naměřeno: `preview/stul.js`
-projde 30 obrazovek krát 5 šířek krát 2 skiny a Den se od Noci neliší
-v jediném rozměru. Skin mění barvu, ne rozvržení, a to platí dál.
+projde 26 obrazovek krát 5 šířek krát 2 skiny, tedy 260 měření, a Den
+se od Noci neliší v jediném rozměru. Skin mění barvu, ne rozvržení,
+a to platí dál.
 
 Přepínání je podle systému, nebo ručně přepínačem v Nastavení.
 

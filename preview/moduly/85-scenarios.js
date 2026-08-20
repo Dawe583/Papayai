@@ -187,12 +187,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // PÁKY
   //
-  // Pět pák ze zadání: vezmu zakázku, zdražím, ztratím klienta,
-  // sjednám paušál, vezmu si volno. Každá umí čtyři věci: říct svou
-  // polohu na dráze, vzít polohu zpátky, napsat hodnotu slovy
-  // a vydat změnu pro scenar(). Nic víc o nich zbytek souboru neví,
-  // takže šestá páka je jedna položka v tomhle poli a řádek
-  // ve fragmentu, ne zásah do kreslení.
+  // Čtyři páky: vezmu zakázku, ztratím klienta, sjednám paušál, vezmu
+  // si volno. Každá umí čtyři věci: říct svou polohu na dráze, vzít
+  // polohu zpátky, napsat hodnotu slovy a vydat změnu pro scenar().
+  // Nic víc o nich zbytek souboru neví, takže pátá páka je jedna
+  // položka v tomhle poli a řádek ve fragmentu, ne zásah do kreslení.
+  //
+  // PÁK BYLO PĚT. Druhá se jmenovala Zdražení a posílala do scenar()
+  // procento, kterým se násobila neprodaná pipeline. Odešla 20. srpna
+  // se škrtem hodinovky: appka po ní nemá žádnou cenu za jednotku
+  // práce, kterou by šlo zdražit, a procento nad pipeline bylo
+  // poslední místo, kde se tak tvářila.
   //
   // Meze a kroky jsou hrubé schválně. Scénář je myšlenkový pokus,
   // ne rozpočet: rozdíl mezi 78 000 a 80 000 runway nepozná a jemnější
@@ -228,7 +233,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       min: 0, max: 300000, krok: 5000,
       slovy: function (v) { return v ? D.cislo(v) + ' Kč' : 'žádná'; },
       // Páka nese jen cenu. Vedle ní se posílal ještě odhad hodin
-      // (cena dělená sazbou), ze kterého si scenar() dopočítával
+      // (cena dělená hodinovkou), ze kterého si scenar() dopočítával
       // týdenní zátěž a varování o kapacitě. Hodiny se nezapisují,
       // takže by to byl předpoklad postavený na veličině, kterou
       // přístroj nesbírá, a modul si ho nemá z čeho vzít.
@@ -240,15 +245,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       zmena: function (v) {
         return v ? { co: 'zakazka', cena: v } : null;
       }
-    },
-    {
-      klic: 'sazba',
-      // Doleva je sleva. Runway na ni umí odpovědět stejně dobře jako
-      // na zdražení a je to otázka, která padne pokaždé, když se
-      // nabídka někde zasekne na ceně.
-      min: -20, max: 40, krok: 5,
-      slovy: function (v) { return v ? (v > 0 ? '+' : '') + v + ' %' : 'beze změny'; },
-      zmena: function (v) { return v ? { co: 'sazba', procent: v } : null; }
     },
     {
       klic: 'klient',
@@ -296,13 +292,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function zPolohy(p, x, vb) {
     if (vb) return vb[mez(Math.round(x * (vb.length - 1)), 0, vb.length - 1)].id;
     return mez(p.min + Math.round(x * (p.max - p.min) / p.krok) * p.krok, p.min, p.max);
-  }
-
-  /** Poloha nuly, tedy místa, odkud se táhne náplň dráhy. U zdražení
-      leží uprostřed, takže je na první pohled poznat sleva od zdražení
-      bez toho, aby se četlo znaménko. */
-  function nula(p, vb) {
-    return vb ? 0 : mez((0 - p.min) / (p.max - p.min), 0, 1);
   }
 
   function slovy(p, v, vb) {
@@ -437,10 +426,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // RYTÉ ŘÁDKY
   //
   // Dopad v korunách a pod ním varování ze scenar(). Varování nejsou
-  // vykřičníky, jsou to věty o tom, co runway spočítat neumí: zakázka
-  // nad kapacitu, zdražení u klienta, se kterým dělám roky, paušál,
-  // který zatím nikdo nepodepsal. Runway o nich mlčí a mlčení je tady
-  // lež, protože se člověk rozhoduje podle toho čísla.
+  // vykřičníky, jsou to věty o tom, co runway spočítat neumí: paušál,
+  // který zatím nikdo nepodepsal, volno za obzorem simulace, zakázka
+  // za zápornou cenu. Runway o nich mlčí a mlčení je tady lež, protože
+  // se člověk rozhoduje podle toho čísla. Dvě věty odešly i s tím, na
+  // čem stály: zakázka nad kapacitu se škrtem hodin, dlouhý vztah
+  // u zdražení se škrtem hodinovky 20. srpna.
   // ============================================================
 
   function dopadVeta(kc) {
@@ -489,7 +480,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // PULT
   //
-  // Pět pák na jedné desce. Deska je jediný vystouplý předmět
+  // Čtyři páky na jedné desce. Deska je jediný vystouplý předmět
   // obrazovky, páky z ní nevystupují: dráhy jsou do ní vyfrézované
   // a ven kouká jen hlavice šoupátka.
   //
@@ -507,17 +498,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       s[p.klic] = v;
 
       var x = poloha(p, v, vb);
-      var n = nula(p, vb);
       radek.style.setProperty('--p', x);
-      radek.style.setProperty('--a', Math.min(n, x));
-      radek.style.setProperty('--b', Math.max(n, x));
+      // Náplň se táhne od levého kraje dráhy k hlavici. Dokud stála páka
+      // Zdražení, měla nulu uprostřed dráhy a náplň se počítala mezi
+      // dvěma proměnnými, aby byla sleva vidět doleva. Zbylé čtyři páky
+      // začínají všechny na nule, takže druhá proměnná byla pravidlo
+      // pro případ, který v appce není.
+      radek.style.setProperty('--b', x);
 
       var text = slovy(p, v, vb);
       var hod = radek.querySelector('.hod');
       if (hod && hod.textContent !== text) hod.textContent = text;
 
       // Páka na nule nekřičí. Kdyby měla plnou tuš pořád, vypadal by
-      // pult, že je zatažených všech pět.
+      // pult, že jsou zatažené všechny čtyři.
       radek.classList.toggle('nula', !p.zmena(v));
       // Páka bez stupnice. Prázdná kartotéka není chyba, ale hlavice,
       // kterou nejde nikam posunout, by lhala.
@@ -621,8 +615,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   //
   // Scénář sám nic nezaloží, ale nesmí být slepá ulička. Když z něj má
   // něco vzniknout, přenese se cena do Nové zakázky. Vedle ní se
-  // přenášel i odhad, tedy cena dělená hodinovou sazbou; odešel
-  // s evidencí hodin, protože to byl počet hodin, jen jinak pojmenovaný.
+  // přenášel i odhad, tedy cena dělená hodinovkou; odešel s evidencí
+  // hodin, protože to byl počet hodin, jen jinak pojmenovaný.
   // Opisovat cenu ručně z obrazovky, která ji má spočítanou, je přesně
   // ta otrava, na které osobní nástroje umírají.
   // ============================================================

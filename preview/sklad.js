@@ -45,7 +45,7 @@
                              zavrzeno a datum jdou do data jsonb
    checklisty   checklisty   beze zbytku, tvar sedí (migrace 0003)
    ------------------------------------------------------------
-   nastavení    firma        jediný řádek id = 1. Firemní klíče sazba,
+   nastavení    firma        jediný řádek id = 1. Firemní klíče
    (firemní                  zustatek, zustatekKdy, osobniOdber,
    část)                     danovyRezim, pausalniDan, rezerva a limitDPH
                              mají sloupce, jen malými písmeny;
@@ -53,7 +53,11 @@
                              firma.data.limitDPHihned, viz PAST S
                              limitDPHihned. Klíč tydenniStrop, který
                              zadání kroku 14 jmenuje, v datech neexistuje:
-                             smazala ho migrace 10 s evidencí hodin
+                             smazala ho migrace 10 s evidencí hodin.
+                             Hodinovku škrtl David 20. srpna, maže ji
+                             migrace 11 a její sloupec ve firmě ruší
+                             migrace 0004; nahoru ani dolů proto
+                             nechodí
    cenik        firma.cenik  pole položek ceníku, sloupec je jsonb
                              s výchozím [], tedy pole
    nastaveni    firma.data   mapa typ práce na cenu "od". Je to druhý
@@ -544,7 +548,6 @@ window.Etalon = window.Etalon || {};
     var n = objekt(d.nastaveni);
     return {
       id: 1,
-      sazba: cislo(n.sazba),
       zustatek: cislo(n.zustatek),
       zustatekkdy: den(n.zustatekKdy),
       osobniodber: cislo(n.osobniOdber),
@@ -573,7 +576,6 @@ window.Etalon = window.Etalon || {};
     function dej(klic, hodnota) {
       if (hodnota !== null && hodnota !== undefined) n[klic] = hodnota;
     }
-    dej('sazba', cislo(r.sazba));
     dej('zustatek', cislo(r.zustatek));
     if (r.zustatekkdy !== undefined) n.zustatekKdy = retez(r.zustatekkdy);
     dej('osobniOdber', cislo(r.osobniodber));

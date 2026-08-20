@@ -1293,14 +1293,16 @@ body::after {
    komponentu zatím nepoužívá žádná obrazovka a nasazovat se bude až po
    kroku 10, kdy šestnáctku dostanou i řádky.
 
-   JE TO RYTINA, NE PLOCHA, a projde tím pořadím mezera, linka, plocha
-   z doktríny (03-design.md, Vzduch, bod 3). Nemá stín, nemá zaoblení,
-   nemá vlastní materiál: je to text a podklad té samé desky. Do rozpočtu
-   vyvýšené plochy proto nevstupuje a v seznamu vyvýšených prvků
-   (preview/vyvysene.js) není. ZMĚŘENO, ne odvozeno: dva nadpisy vložené
-   do plochy Settings mění podíl vyvýšených ploch o 0,000 procentního
-   bodu, a to na 402x874, 375x667, 1280x900 i 1920x900 v obou skinech,
-   tedy v osmi měřeních z osmi.
+   JE TO LINKA A TEXT, NE PLOCHA, a projde tím pořadím mezera, linka,
+   plocha z doktríny (03-design.md, oddíl Stavba obrazovky). Nemá stín,
+   nemá zaoblení, nemá vlastní podklad: je to text na téže ploše.
+
+   Odstavec tu do 20. srpna pokračoval měřením rozpočtu vyvýšené plochy
+   (dva nadpisy mění podíl o 0,000 procentního bodu na osmi měřeních
+   z osmi). Rozpočet skončil se skeuomorfní doktrínou a soubor
+   preview/vyvysene.js, na který se odkazoval, je smazaný; nahradily ho
+   preview/elevace.js a preview/shoda.js. Měření platilo, jen se
+   neměří.
 
    KONTRAST JE ZMĚŘENÝ DOPŘEDU, ne odhadnutý. Brána kontrastu v check.js
    umí měřit jen to, co nějaká obrazovka doopravdy vykreslí, a .skupina
@@ -1888,9 +1890,10 @@ body.plochy .skupina { background: var(--panel-a); }
    medium padding '6px 16px', HeroUI button md px-4). Šestadvacet nebylo
    ani násobek osmi, ani hustotní hodnota.
 
-   ZMĚŘENÝ DŮSLEDEK je užší tlačítko o 20 bodů a menší rozpočet vystouplé
-   plochy: tlačítko je v seznamu vyvýšených prvků (preview/vyvysene.js),
-   takže dvě tlačítka na Inboxu ho jedla dvacetibodovými okraji. */
+   ZMĚŘENÝ DŮSLEDEK je užší tlačítko o 20 bodů. Odstavec tu do 20. srpna
+   pokračoval tím, že se tím zmenší i rozpočet vystouplé plochy;
+   rozpočet skončil se skeuomorfní doktrínou a preview/vyvysene.js je
+   smazaný, takže z důsledků zbyla jen ta šířka. */
 .pill {
   border: 0;
   cursor: pointer;
@@ -2049,15 +2052,16 @@ body.plochy .skupina { background: var(--panel-a); }
    jako slovník ale chybí, a dokud chybí, kreslí si každá obrazovka
    stav vlastní plochou. Je to týž případ jako .rule.svisla z kroku 6.
 
-   POZOR NA ROZPOČET: dokud je v preview/vyvysene.js selektor .pill bez
-   výjimky, počítá se do rozpočtu vystouplé plochy i tenhle štítek a
-   .pill.ghost, ačkoliv ani jeden žádnou plochu nemá (background: none,
-   stín žádný, respektive jen rytá hranice). Změřeno na Inboxu v rámečku
-   galerie po tomhle kroku: obě tlačítka dohromady 7,58 % obdélníku
-   .stage, z toho ghost "Psát rukou" 3,61 % a plné "Potvrdit vše"
-   3,97 %; před zúžením to bylo 8,9 %. Oprava je jedno slovo
-   v preview/vyvysene.js (.pill:not(.ghost, .puntik)), ale ten soubor je
-   brána, ne etalon, a mění ho krok, který brány vlastní. */
+   ROZPOČET, KTERÝ SE TADY HLÍDAL, UŽ NEEXISTUJE. Do 20. srpna tu stálo
+   varování, že se štítek i .pill.ghost počítají do rozpočtu vystouplé
+   plochy, ačkoliv ani jeden žádnou plochu nemá, a že oprava je jedno
+   slovo v preview/vyvysene.js (.pill:not(.ghost, .puntik)). Rozpočet
+   skončil se skeuomorfní doktrínou (03-design.md, oddíl ZMĚNA
+   DOKTRÍNY) a ten soubor je smazaný; nahradily ho preview/elevace.js
+   (žebřík elevace) a preview/shoda.js (shoda telefonu a stolu).
+   Naměřená čísla, ať se nezapomenou: obě tlačítka na Inboxu dohromady
+   7,58 % obdélníku .stage, z toho ghost 3,61 % a plné 3,97 %, před
+   zúžením 8,9 %. Chybějící štítek jako slovník je pořád dluh. */
 .pill.puntik {
   min-height: 24px;
   padding: 0;

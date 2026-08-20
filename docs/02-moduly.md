@@ -4,15 +4,25 @@ Rozpis toho, co appka umí. U každého modulu je metafora (jak vypadá), co je 
 obrazovce a co konkrétně dělá. Značka **MVP** znamená, že to patří do první
 použitelné verze.
 
-**Doplněno po škrtu hodin, 19. srpna.** Tenhle dokument je návrh, ne popis
-dneška, a evidence času se z appky celá odstranila: David zadal, že nikdo
-z týmu nebude do faktury zapisovat hodiny ani je účtovat. Neplatí proto
-nic, co v textu níž stojí o odpracovaných hodinách, o stopkách a o čase
-jako veličině: modul **03 Stopky** nevznikl a už nevznikne (proč, drží
-`08-cim-nahradit-cas.md`), pole `db.zaznamy` je pryč i z uložených dat
-(migrace 10) a hodinový typ ceny zanikl (migrace 9). Jednotlivé věty se
-tu nepřepisují, aby zůstalo vidět, co se navrhovalo a co se z toho
-neudělalo; místa, kde je rozdíl podstatný, mají vlastní odstavec.
+**Doplněno po škrtu hodin, 19. srpna, a po škrtu sazby, 20. srpna.** Tenhle
+dokument je návrh, ne popis dneška, a evidence času se z appky celá
+odstranila: David zadal, že nikdo z týmu nebude do faktury zapisovat hodiny
+ani je účtovat. Neplatí proto nic, co v textu níž stojí o odpracovaných
+hodinách, o stopkách a o čase jako veličině: modul **03 Stopky** nevznikl
+a už nevznikne (proč, drží `08-cim-nahradit-cas.md`), pole `db.zaznamy` je
+pryč i z uložených dat (migrace 10) a hodinový typ ceny zanikl (migrace 9).
+
+**Neplatí ani hodinová sazba, kterou návrh jmenuje na dvou místech**, tedy
+jako jedno číslo v Nastavení u modulu 03 a jako vstup kalkulačky ceny
+u modulu 11. David ji škrtl 20. srpna celou: po škrtu hodin z ní v appce
+nepočítalo nic a byl to poslední zbytek modelu, ve kterém se práce prodává
+po hodinách. Odešla z nastavení, z prvního spuštění, ze synchronizace
+i z uložených dat (migrace 11) a s ní páka Zdražení na Scenarios.
+Kalkulačka ceny "hodiny krát sazba" tím ztratila oba vstupy naráz a nemá
+z čeho vzniknout.
+
+Jednotlivé věty se tu nepřepisují, aby zůstalo vidět, co se navrhovalo a co
+se z toho neudělalo; místa, kde je rozdíl podstatný, mají vlastní odstavec.
 
 ---
 
@@ -164,7 +174,9 @@ Co modul umí:
   K částce vede jediná cesta, pole Cena, a fakturuje se z ní od fáze
   předání. Reálná hodinová sazba, tedy kolik zakázka vydělává za hodinu,
   odešla s hodinami a náhradu nemá; byl to tvrdý ukazatel a je to
-  přiznaná ztráta, ne opomenutí.
+  přiznaná ztráta, ne opomenutí. Sjednaná hodinovka odešla o den později,
+  20. srpna, takže appka dnes nezná cenu hodiny ani sjednanou, ani
+  spočítanou zpětně.
 - **Kontrolní seznamy z Mozku**: zakázka si vezme checklist podle typu (web,
   agent, školení, audit) a odškrtává se v ní.
 - **Zápisy k zakázce**: všechno, co jsem do Diktafonu nadiktoval a co appka
@@ -205,7 +217,8 @@ Co umí:
   část, a to je u sólo práce ta nejdůležitější informace.
 - **Sazba**: jedno číslo v Nastavení, ne pole u zakázky. Zakázka má cenu,
   ne hodinovku, takže se čas počítá jen pro sebe a nefakturuje se z něj
-  nikdy.
+  nikdy. *(Pole v Nastavení opravdu vzniklo a 20. srpna zase zaniklo, viz
+  odstavec nahoře. Zbytek odrážky je návrh, ne popis stavu.)*
 - **Denní a týdenní součet** s jednoduchým pravidlem: kolik hodin bylo placených
   a kolik ne.
 - **Export** měsíce jako podklad k faktuře (rozpis po dnech a činnostech).
@@ -381,7 +394,9 @@ Linkovaná kniha se šitou vazbou. Píše se sama.
 
 Šuplík s nářadím, každý nástroj má svoje lůžko v pěně.
 
-- Kalkulačka ceny: hodiny krát sazba, s koeficientem na režii.
+- ~~Kalkulačka ceny: hodiny krát sazba, s koeficientem na režii.~~ Bez
+  vstupů. Hodiny odešly 19. srpna, hodinová sazba 20. srpna, takže by ten
+  součin neměl ani jednoho činitele.
 - Kolik musím vyfakturovat, abych měl na ruku X.
 - QR kód pro platbu podle českého standardu.
 - ARES podle IČO.

@@ -4,6 +4,16 @@ Tenhle dokument počítá, ne přesvědčuje. Kde nemám tvrdý zdroj, je to nap
 Kde je číslo můj odhad, je označené jako odhad. Všechny přepočty jsou přes
 sazbu 1 200 Kč za hodinu a kurz ČNB k 5. 8. 2026 (1 USD je 20,937 Kč).
 
+**Doplněno po škrtu sazby, 20. srpna.** Hodinová sazba 1 200 Kč se v tomhle
+dokumentu vyskytuje ve dvou různých rolích a jen jedna z nich skončila.
+Jako **alternativní náklad Davidova času** platí dál: je to cena, za kterou
+prodává hodinu na trhu, a všechny přepočty návratnosti níž na ní stojí
+právem. Jako **vlastnost appky**, tedy pole v Nastavení, skončila:
+20. srpna David rozhodl, že hodinová sazba má z appky zmizet úplně, protože
+po škrtu hodin z ní stejně nepočítalo nic. Appka tedy dnes s žádnou cenou
+hodiny nepracuje a věty níž o "nastavitelných sazbách" nebo o tom, že
+"sazba je 1 200 Kč za hodinu", popisují stav, který skončil.
+
 **Doplněno po škrtu hodin, 19. srpna, a rozvaha tím zůstala nedopočítaná.**
 Rozpočet níž stojí z velké části na tom, že appka měří čas. Neměří: David
 rozhodl, že hodiny nebude nikdo zapisovat ani účtovat, a evidence času
@@ -159,8 +169,8 @@ fakturovatelných hodin. Přesto to má v appce být, protože následek překro
 je nepříjemný a nesymetrický: cena hlídání je nulová, cena přehlédnutí ne.
 Hodnotu tady neuvádím, protože pravděpodobnost neznám.
 
-Praktická poznámka pro kód: sazby i limity patří do konfigurace, ne natvrdo
-do kódu. Legislativa se hýbe rychle a nepředvídatelně, viz skok minimálních
+Praktická poznámka pro kód: daňové sazby i limity patří do konfigurace, ne
+natvrdo do kódu. Legislativa se hýbe rychle a nepředvídatelně, viz skok minimálních
 záloh v roce 2026 a jejich částečné vrácení od 1. 7. 2026. Cokoli zadrátovaného
 zastará do roka.
 
@@ -207,8 +217,10 @@ měsíci v ní není zapsaný čas, který by se jinak neevidoval. To riziko je 
 ### Varianta 2: produkt na prodej
 
 **Kolik práce.** MVP plus dalších 200 až 300 hodin na produktizaci (účty,
-onboarding, nastavitelné sazby a fáze, GDPR, App Review, marketingový web,
-fakturace) a k tomu 5 až 10 hodin podpory měsíčně navždy.
+onboarding, nastavitelný ceník a fáze, GDPR, App Review, marketingový web,
+fakturace) a k tomu 5 až 10 hodin podpory měsíčně navždy. V původním znění
+tu stály "nastavitelné sazby"; hodinovou sazbu appka od 20. srpna nezná
+vůbec, takže produkt by ji musel nejdřív postavit, ne jen zpřístupnit.
 
 **Co to vydělá.** Trh je nemilosrdný a data jsou tvrdá:
 
@@ -255,7 +267,9 @@ zdrojích, mělo by se ověřit přímo v datové sadě ČSÚ nebo ČSSZ.
 `01-koncept.md` výslovně říká, že appka je dobrá právě proto, že má "žádné
 nastavení pro cizí případy, sazba je 1 200 Kč za hodinu a fáze zakázky jsou
 přesně ty moje" a že "rozhraní může být výtvarně vyhraněné, protože se nemusí
-líbit trhu". `04-plan.md` k tomu dodává "appka jde jen na moje zařízení, nikdy
+líbit trhu". Citace je doslovná a koncept sám ji dnes uvádí poznámkou, že
+sazba z appky 20. srpna odešla; argument to nemění, spíš přitvrzuje, protože
+appka je od té chvíle ještě víc šitá na jeden provoz. `04-plan.md` k tomu dodává "appka jde jen na moje zařízení, nikdy
 do App Store". Produktizace vyžaduje pravý opak. Vlastnost, kvůli které je
 QuantX dobrý, je přesně ta, kterou by produkt musel zahodit.
 

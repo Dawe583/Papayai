@@ -10,7 +10,7 @@ const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 // preview/elevace.js (nahradil preview/vyvysene.js při změně doktríny
 // 20. srpna). Do stránky se posílá argumentem, protože funkce uvnitř
 // $$eval běží v prohlížeči a na proměnné z Node nedosáhne.
-const { ELEVACE } = require('./elevace');
+const { ELEVACE, ZMER_ELEVACE } = require('./elevace');
 
 const OUT = process.env.ETALON_OUT || '/tmp/etalon-dev';
 const frag = process.argv[2];
@@ -50,7 +50,7 @@ fs.writeFileSync(html, page);
   await p.goto('file://' + html);
   await p.waitForTimeout(350);
 
-  const m = await p.$$eval('.screen', (els, vstup) => els.map(e => {
+  const m = await p.$$eval('.screen', els => els.map(e => {
     const over = e.scrollHeight - e.clientHeight;
     const stage = e.querySelector('.stage');
     // Plocha je pružná, takže obsah z ní může vytéct na lištu, aniž by
@@ -63,49 +63,34 @@ fs.writeFileSync(html, page);
       const last = kids[kids.length - 1];
       if (last) clear = Math.round(stage.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom);
     }
-    /* Kolik různých receptů stínu ve fragmentu stojí a kolik z nich
-       není na žebříku doktríny (0, 1, 4, 8, 24, viz preview/elevace.js).
-
-       Do 20. srpna tu stál sloupec vyvysRamec, tedy podíl vyvýšené
-       plochy proti obdélníku .stage se stropem 18 procent. Byl to
-       rozpočet ze skeuomorfní doktríny, ta padla (docs/03-design.md,
-       oddíl ZMĚNA DOKTRÍNY) a rozpočet s ní; celé zdůvodnění drží
-       hlavička preview/elevace.js.
-
-       BRANOU TO TADY NENÍ, stejně jako jí nebyl rozpočet před tím.
-       Fragment se kreslí v rámečku 302 na 648 bodů, což není žádný
-       telefon, a stojí v něm zástupný obsah, ne appka nad daty. Ve
-       vývojové smyčce je ale užitečné vidět hned, že do fragmentu
-       přibyl další recept stínu, protože právě tady se povrch píše. */
-    const zkusebni = document.createElement('div');
-    zkusebni.style.position = 'absolute';
-    zkusebni.style.left = '-9999px';
-    document.body.appendChild(zkusebni);
-    const zebrik = {};
-    Object.keys(vstup.zebrik).forEach(uroven => {
-      zkusebni.style.boxShadow = '';
-      zkusebni.style.boxShadow = vstup.zebrik[uroven];
-      zebrik[getComputedStyle(zkusebni).boxShadow] = uroven;
-    });
-    zkusebni.remove();
-    const stiny = {};
-    [...e.querySelectorAll('*')].forEach(n => {
-      const bs = getComputedStyle(n).boxShadow;
-      if (!bs || bs === 'none') return;
-      stiny[bs] = (stiny[bs] || 0) + 1;
-    });
-    const mimo = Object.keys(stiny).filter(x => !(x in zebrik));
-    const st = stage ? stage.getBoundingClientRect() : null;
     return {
       overflow: over,
       stageOver,
       clear,
-      stageHeight: stage ? Math.round(st.height) : null,
-      elevaci: Object.keys(stiny).length,
-      mimoZebrik: mimo.length,
-      seznamMimo: mimo
+      stageHeight: stage ? Math.round(stage.getBoundingClientRect().height) : null
     };
-  }), { zebrik: ELEVACE });
+  }));
+
+  /* Kázeň elevace, tedy kolik různých receptů stínu ve fragmentu stojí
+     a kolik z nich není na žebříku doktríny (0, 1, 4, 8, 24).
+
+     Do 20. srpna tu stál sloupec vyvysRamec, tedy podíl vyvýšené
+     plochy proti obdélníku .stage se stropem 18 procent. Byl to
+     rozpočet ze skeuomorfní doktríny, ta padla (docs/03-design.md,
+     oddíl ZMĚNA DOKTRÍNY) a rozpočet s ní; celé zdůvodnění drží
+     hlavička preview/elevace.js.
+
+     BRANOU TO TADY NENÍ, stejně jako jí nebyl rozpočet před tím.
+     Fragment se kreslí v rámečku 302 na 648 bodů, což není žádný
+     telefon, a stojí v něm zástupný obsah, ne appka nad daty. Ve
+     vývojové smyčce je ale užitečné vidět hned, že do fragmentu
+     přibyl další recept stínu, protože právě tady se povrch píše.
+
+     Měření je druhé volání, ne součást $$eval výš: bydlí
+     v preview/elevace.js a do stránky se dostane jedině jako CELÁ
+     funkce prvním argumentem p.evaluate. */
+  const elev = await p.evaluate(ZMER_ELEVACE, { koren: '.screen', zebrik: ELEVACE });
+  m.forEach((r, i) => Object.assign(r, elev[i] || { receptu: 0, mimoZebrik: 0, seznamMimo: [] }));
 
   const phone = await p.$('.phone');
   const den = path.join(OUT, name + '-den.png');
@@ -123,7 +108,7 @@ fs.writeFileSync(html, page);
     preteceniPlochy: r.stageOver,     // musí být 0
     mistoNadListou: r.clear,          // musí být aspoň 24
     vyskaPlochy: r.stageHeight,
-    receptuStinu: r.elevaci,          // není brána, viz komentář výš
+    receptuStinu: r.receptu,          // není brána, viz komentář výš
     mimoZebrikElevace: r.mimoZebrik,  // cíl je nula, viz preview/elevace.js
     chyby: errs
   }, null, 1));
@@ -136,7 +121,7 @@ fs.writeFileSync(html, page);
   if (bad.length) console.log('POZOR: ' + bad.join('; ') + '. Zkrať obsah nebo zvětš mezery.');
   else console.log('OK, obrazovka sedí.');
   if (r.mimoZebrik) {
-    console.log('Receptů stínu mimo žebřík doktríny: ' + r.mimoZebrik + ' z ' + r.elevaci +
+    console.log('Receptů stínu mimo žebřík doktríny: ' + r.mimoZebrik + ' z ' + r.receptu +
       '. Není to brána, jen zpráva: žebřík je 0, 1, 4, 8, 24 (preview/elevace.js) a cíl');
     console.log('je nula. Tvrdou bránu drží preview/projdi.js nad živou appkou.');
     r.seznamMimo.slice(0, 4).forEach(x => console.log('  ' + x.slice(0, 110)));

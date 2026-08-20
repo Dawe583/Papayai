@@ -714,70 +714,30 @@ const SBER_RADKU = () => {
   return out;
 };
 
-const zmer = (vstup) => {
-  /* Žebřík elevace se normalizuje jednou pro celou galerii, ne u každého
-     rámečku: prohlížeč si box-shadow přepisuje do vlastního tvaru (barvu
-     dává dopředu, doplňuje nuly), takže porovnávat řetězec z shadows.js
-     přímo proti getComputedStyle by neselhalo jednou, ale pokaždé. */
-  const zkusebni = document.createElement('div');
-  zkusebni.style.position = 'absolute';
-  zkusebni.style.left = '-9999px';
-  document.body.appendChild(zkusebni);
-  const zebrik = {};
-  Object.keys(vstup.zebrik).forEach(uroven => {
-    zkusebni.style.boxShadow = '';
-    zkusebni.style.boxShadow = vstup.zebrik[uroven];
-    zebrik[getComputedStyle(zkusebni).boxShadow] = uroven;
-  });
-  zkusebni.remove();
-
-  return [...document.querySelectorAll('.phone-slot')].map(slot => {
-    const e = slot.querySelector('.screen');
-    const stage = e.querySelector('.stage');
-    const cap = slot.querySelector('.slot-cap');
-    const sr = e.getBoundingClientRect();
-    // Galerie rámeček zmenšuje, takže rect vrací zmenšené pixely. Vzdálenost
-    // se musí převést zpátky na pixely panelu, jinak by pravidlo o vzduchu
-    // nad lištou platilo v galerii přísněji než v appce: 24 bodů by se měřilo
-    // jako 31.
-    const mer = e.offsetWidth ? sr.width / e.offsetWidth : 1;
-    let clear = null;
-    if (stage) {
-      const kids = [...stage.children].filter(n => n.getBoundingClientRect().height > 0);
-      const last = kids[kids.length - 1];
-      if (last) clear = Math.round((stage.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) / mer);
-    }
-    /* SLOUPEC elevaci BRANOU NENÍ, a je to tentýž důvod, pro který tu
-       branou nebyl ani rozpočet vyvýšené plochy před ním: v galerii
-       stojí zástupný obsah z fragmentů, ne appka nad daty, takže se
-       tady nemusí objevit recept, který v appce doopravdy je. Branou
-       je kázeň elevace v preview/projdi.js nad živou appkou. Tady je
-       to signál tvaru: recept mimo žebřík je vidět hned a v tom
-       fragmentu, kde vznikl.
-
-       Medailon v liště se do počtu POČÍTÁ, na rozdíl od zrušeného
-       rozpočtu plochy, který ho vyřazoval jako součást rámu appky.
-       Recept stínu je rozhodnutí o povrchu a v liště je stejně platné
-       jako na ploše. */
-    const stiny = {};
-    [...e.querySelectorAll('*')].forEach(n => {
-      const bs = getComputedStyle(n).boxShadow;
-      if (!bs || bs === 'none') return;
-      stiny[bs] = (stiny[bs] || 0) + 1;
-    });
-    const mimo = Object.keys(stiny).filter(x => !(x in zebrik));
-    return {
-      nazev: cap ? cap.textContent.trim() : '?',
-      over: e.scrollHeight - e.clientHeight,
-      stageOver: stage ? stage.scrollHeight - stage.clientHeight : 0,
-      clear,
-      elevaci: Object.keys(stiny).length,
-      mimoZebrik: mimo.length,
-      seznamMimo: mimo,
-      dock: !!e.querySelector('.dock'),
-    };
-  });
-};
+const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
+  const e = slot.querySelector('.screen');
+  const stage = e.querySelector('.stage');
+  const cap = slot.querySelector('.slot-cap');
+  const sr = e.getBoundingClientRect();
+  // Galerie rámeček zmenšuje, takže rect vrací zmenšené pixely. Vzdálenost
+  // se musí převést zpátky na pixely panelu, jinak by pravidlo o vzduchu
+  // nad lištou platilo v galerii přísněji než v appce: 24 bodů by se měřilo
+  // jako 31.
+  const mer = e.offsetWidth ? sr.width / e.offsetWidth : 1;
+  let clear = null;
+  if (stage) {
+    const kids = [...stage.children].filter(n => n.getBoundingClientRect().height > 0);
+    const last = kids[kids.length - 1];
+    if (last) clear = Math.round((stage.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) / mer);
+  }
+  return {
+    nazev: cap ? cap.textContent.trim() : '?',
+    over: e.scrollHeight - e.clientHeight,
+    stageOver: stage ? stage.scrollHeight - stage.clientHeight : 0,
+    clear,
+    dock: !!e.querySelector('.dock'),
+  };
+});
 
 (async () => {
   const b = await chromium.launch();
@@ -821,10 +781,21 @@ const zmer = (vstup) => {
     [...document.querySelectorAll('.phone-slot .screen')]
       .filter(e => e.innerText.trim().length >= 12).length);
 
-  const den = await p.evaluate(zmer, { zebrik: ELEVACE });
+  /* Kázeň elevace se měří druhým voláním, ne uvnitř zmer(): měření
+     bydlí v preview/elevace.js a do stránky se dostane jedině jako
+     CELÁ funkce prvním argumentem p.evaluate. Vrací pole v pořadí
+     rámečků, takže se páruje indexem se zmer(); oba selektory jdou
+     přes .phone-slot, tedy přes tentýž seznam ve stejném pořadí. */
+  const den = await p.evaluate(zmer);
+  const denE = await p.evaluate(ZMER_ELEVACE,
+    { koren: '.phone-slot .screen', zebrik: ELEVACE });
   await p.evaluate(() => { document.body.className = 'skin-noc'; });
   await p.waitForTimeout(400);
-  const noc = await p.evaluate(zmer, { zebrik: ELEVACE });
+  const noc = await p.evaluate(zmer);
+  const nocE = await p.evaluate(ZMER_ELEVACE,
+    { koren: '.phone-slot .screen', zebrik: ELEVACE });
+  den.forEach((r, i) => Object.assign(r, denE[i] || { receptu: 0, mimoZebrik: 0, seznamMimo: [] }));
+  noc.forEach((r, i) => Object.assign(r, nocE[i] || { receptu: 0, mimoZebrik: 0, seznamMimo: [] }));
 
   const sirka = Math.max(...den.map(r => r.nazev.length), 18);
   console.log('obrazovka'.padEnd(sirka) + '  pretec  plocha  nadListou  elevaci  mimoZebrik  lista');
@@ -844,7 +815,14 @@ const zmer = (vstup) => {
 
        Napsat se to ale musí, jinak by se dalo přehlédnout, že do
        fragmentu přibyl další recept stínu. Do závěrečného řádku proto
-       jde, kolik různých receptů mimo žebřík galerie vůbec zná. */
+       jde, kolik různých receptů mimo žebřík galerie vůbec zná.
+
+       ČÍSLO V ZÁVĚREČNÉM ŘÁDKU JE VYŠŠÍ NEŽ V APPCE A NENÍ TO ROZPOR.
+       Naměřeno 20. srpna: galerie 34, živá appka 10. Rozdíl dělá
+       obrazovka Knihovna, tedy vzorník součástek, kde vedle sebe
+       schválně stojí všechny varianty všech komponent včetně těch,
+       které v žádné obrazovce nestojí. Vzorník má recepty ukazovat,
+       to je jeho práce. Číslo, které se hlídá, je to z appky. */
     r.seznamMimo.forEach(x => mimoVGalerii.add(x));
     (n.seznamMimo || []).forEach(x => mimoVGalerii.add(x));
     if (bad) spatne++;
@@ -854,11 +832,11 @@ const zmer = (vstup) => {
       String(r.over).padStart(8) +
       String(r.stageOver).padStart(8) +
       String(r.clear === null ? '-' : r.clear).padStart(11) +
-      String(r.elevaci).padStart(9) +
+      String(r.receptu).padStart(9) +
       String(r.mimoZebrik).padStart(12) +
       (r.dock ? '   ano' : '   ne') +
       (bad ? '   <<< POZOR' : (neveslo && vyjimka ? '   roluje se, výjimka: ' + vyjimka : '')) +
-      (n.elevaci !== r.elevaci ? '   (Noc se liší)' : '')
+      (n.receptu !== r.receptu ? '   (Noc se liší)' : '')
     );
   });
   const nadRamec = mimoVGalerii.size;

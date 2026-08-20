@@ -192,7 +192,6 @@ function vyrobData(vstup) {
 
   function data(verze) {
     var DEN = 86400000;
-    var SAZBA = 1200;
     var d0 = new Date();
     d0.setHours(0, 0, 0, 0);
 
@@ -454,7 +453,11 @@ function vyrobData(vstup) {
         };
       })(),
       nastaveni: {
-        sazba: SAZBA,
+        /* Hodinová sazba tu stávala do 20. srpna a odešla s ní: data.js
+           ji smazalo migrací na verzi 11 (data.js:42 a 923). Zkušební
+           data musí mít tvar osiva, jinak porovnání tvaru níž hlásí
+           "zkušební data mají v nastavení navíc: sazba" a průchod
+           spadne na vlastní zkoušce, ne na appce. */
         // Klíče podle cenikOd() z data.js, hodnoty na nule a stejně jako
         // tam schválně: ceny "od" vyplňuje člověk v Settings a cena, kterou
         // si vymyslí zkouška, by se jinak protlačila do nálezu R13 a hlásila
@@ -1298,19 +1301,18 @@ async function prazdnaAppka(b) {
        obrazovka: tentýž recept stojí na deseti obrazovkách a desetkrát
        ohlásit jeden nález by jenom zašumělo výpis.
 
-       ROHATKA, NE LAŤKA. Naměřeno 20. srpna, než se povrch začal
-       překreslovat: 23 různých receptů a všech 23 mimo žebřík, protože
-       všechny jsou dvouvrstvé neumorfické nebo zapuštěné. Strop stojí
-       na 23 a smí jenom klesat. Appka je k tomuhle dni pořád
-       skeuomorfická; nula je cíl, ne dnešní stav, a kdyby tu stála
-       hned, spadla by brána na prvním běhu a nikdo by ji nespustil. */
+       ROHATKA, NE LAŤKA. Naměřeno 20. srpna: 23 různých receptů, než
+       se povrch začal překreslovat, a 10 po prvním kroku přestavby.
+       Nula je cíl, ne dnešní stav, a kdyby tu stála hned, spadla by
+       brána na prvním běhu a nikdo by ji nespustil. Strop i jeho
+       zdůvodnění drží konstanta STROP_MIMO v preview/elevace.js. */
     /* Dvě volání místo jednoho. Měření elevace bydlí v preview/elevace.js
        a do stránky se dostane jedině jako CELÁ funkce prvním argumentem
        p.evaluate: funkce se přes argument poslat nedá, Playwright do
        stránky posílá jenom data. Opisovat ji sem podruhé nepřipadá
        v úvahu, právě to sjednocení seznamů v srpnu opravovalo. */
-    const e = await p.evaluate(ZMER_ELEVACE,
-      { koren: '.view.on .screen', zebrik: ELEVACE });
+    const e = (await p.evaluate(ZMER_ELEVACE,
+      { koren: '.view.on .screen', zebrik: ELEVACE }))[0];
     const m = await p.evaluate(() => {
       const el = document.querySelector('.view.on .screen');
       if (!el) return null;

@@ -25,16 +25,15 @@
    je to úklid po měřítku, které přestalo měřit něco, co existuje.
 
    CO MĚŘÍ MÍSTO TOHO. Nová doktrína dala branám dvě otázky, které
-   v plochém rozhraní odpověď mají, a každou z nich řeší jiný soubor.
-   Tenhle drží první, druhá bydlí v preview/shoda.js.
+   v plochém rozhraní odpověď mají.
 
    1. KÁZEŇ ELEVACE, tedy tenhle soubor. Doktrína dovoluje pět úrovní
       stínu (0, 1, 4, 8, 24) a nic mimo ně. Brány spočítají, kolik
       RŮZNÝCH receptů stínu v appce doopravdy stojí a kolik z nich není
       na žebříku. Je to rohatka: číslo smí klesat, ne růst. Dokud se
       povrch nepřekreslí, stojí strop na dnešním stavu, ne na nule,
-      protože appka je k 20. srpnu pořád skeuomorfická a přepis povrchu
-      je práce, která teprve přijde.
+      protože přepis povrchu je práce, která teprve probíhá, a brána,
+      která spadne hned na prvním běhu, se přestane pouštět.
 
    2. SHODA TELEFONU A STOLU. Davidovo vlastní pravidlo, doslova:
       "chci aby na telefonu i pc vse vypadalo stejne, grafy a dalsi."
@@ -60,15 +59,16 @@
       naopak.
 
    PROČ SAMOSTATNÝ SOUBOR. Tentýž důvod jako u vyvysene.js: brány jsou
-   čtyři (check.js, projdi.js, stul.js, dev.js), každá je spustitelný
-   skript, který si na konci sám otevře prohlížeč, takže si nemůžou
-   brát konstanty jedna od druhé; require by ten druhý skript rozjel.
-   Tenhle soubor proto nic nedělá a jen vrací hodnoty a čisté funkce.
+   spustitelné skripty, které si na konci samy otevřou prohlížeč, takže
+   si nemůžou brát konstanty jedna od druhé; require by ten druhý
+   skript rozjel. Tenhle soubor proto nic nedělá a jen vrací hodnoty
+   a čisté funkce.
 
    FUNKCE V TOMHLE SOUBORU BĚŽÍ V PROHLÍŽEČI, ne v Node. Playwright je
    posílá do stránky jako zdroj, takže si nesmí sáhnout na nic mimo
    svůj argument: žádné require, žádné konstanty z tohohle modulu. Co
-   potřebují, dostanou ve vstupu. */
+   potřebují, dostanou ve vstupu. Proto se posílají prvním argumentem
+   p.evaluate, ne uvnitř dat: funkce se přes argument poslat nedá. */
 
 'use strict';
 
@@ -91,17 +91,30 @@ const ELEVACE = {
 
 /* STROP RECEPTŮ MIMO ŽEBŘÍK. Rohatka, ne cíl. Cíl je nula.
 
-   Naměřeno 20. srpna 2026 na sestavené appce, než se povrch začal
-   překreslovat: 23 různých receptů stínu na 26 obrazovkách ve čtyřech
-   šířkách (390, 1024, 1280, 1920), a ani jeden z nich není na žebříku,
-   protože všechny jsou dvouvrstvé neumorfické (bílá hrana nahoře
-   vlevo, černý stín dole vpravo) nebo zapuštěné (inset). To je přesně
-   ta soustava, kterou nová doktrína ruší.
+   Číslo je naměřené, ne odhadnuté, a měří se přes celou appku, ne po
+   obrazovkách: tentýž recept stojí na dvaceti obrazovkách a dvacetkrát
+   ohlásit jedno rozhodnutí by jenom zašumělo výpis.
 
-   Číslo se smí jenom snižovat. Kdo přidá dvacátý čtvrtý recept dřív,
-   než jich dvacet tři zmizí, spadne na bráně. Kdo jich pár překreslí,
-   ať strop sníží na to, co naměřil, aby se nedaly vrátit. */
-const STROP_MIMO = 23;
+   NAMĚŘENO 20. SRPNA, projdi.js na 390 na 844, 26 obrazovek:
+
+     před přestavbou povrchu   23 receptů, všech 23 mimo žebřík
+     po prvním kroku           10 receptů mimo žebřík
+
+   Prvních třináct odešlo tím, že se tokeny --hi a --sh nastavily na
+   transparent: neviditelný stín se nepočítá (viz neviditelny() v
+   ZMER_ELEVACE). Zbylých deset jsou skutečné stíny, které se ještě
+   překreslují.
+
+   STROP JE 12, TEDY O DVĚ VÍC, NEŽ CO JE NAMĚŘENO. Rezerva je vědomá
+   a dočasná: přestavba povrchu právě běží a na obrazovkách pracuje víc
+   lidí naráz, takže by strop nastavený přesně na naměřenou hodnotu
+   spadl každému, kdo zrovna něco překresluje. Až přestavba skončí,
+   patří strop na naměřenou hodnotu a odtud dolů k nule.
+
+   Číslo se smí jenom snižovat. Kdo přidá recept navíc dřív, než ostatní
+   zmizí, spadne na bráně. Kdo jich pár překreslí, ať strop sníží na to,
+   co naměřil, aby se nedaly vrátit, a ať opraví i tenhle odstavec. */
+const STROP_MIMO = 12;
 
 /** Recepty stínu. BĚŽÍ V PROHLÍŽEČI.
 
@@ -141,10 +154,10 @@ const ZMER_ELEVACE = (vstup) => {
   /* Stín, jehož všechny vrstvy mají krytí nula, je úroveň 0, ne recept
      mimo žebřík. Není to shovívavost, je to přesnost: neviditelný stín
      není elevace a počítat ho jako vlastní recept by z rohatky udělalo
-     počítadlo mrtvých pravidel. V appce to není hypotéza, tak se
-     povrch vypíná při přestavbě: tokeny --hi a --sh se nastaví na
-     transparent a všech jednašedesát stínů v etalon.css se tím
-     promění v rgba(0, 0, 0, 0) se zachovanou geometrií. */
+     počítadlo mrtvých pravidel. V appce to není hypotéza: povrch se
+     při přestavbě vypíná tak, že se tokeny --hi a --sh nastaví na
+     transparent, a všechny stíny v etalon.css se tím promění
+     v rgba(0, 0, 0, 0) se zachovanou geometrií. */
   const neviditelny = t => {
     const barvy = String(t).match(/rgba?\([^)]*\)/g) || [];
     return barvy.length > 0 && barvy.every(c => {
@@ -171,9 +184,8 @@ const ZMER_ELEVACE = (vstup) => {
   });
 };
 
-/* SEDM VLASTNOSTÍ POVRCHU, KTERÉ SE MEZI TELEFONEM A STOLEM LIŠIT
-   NESMÍ. Měří je preview/stul.js na telefonu proti pěti stolním
-   šířkám.
+/* VLASTNOSTI POVRCHU, KTERÉ SE MEZI TELEFONEM A STOLEM LIŠIT NESMÍ.
+   Měří je preview/stul.js na telefonu proti pěti stolním šířkám.
 
    DĚLBA SE SHODA.JS, ABY DVĚ BRÁNY NEMĚŘILY JEDNU VĚC POD DVĚMA
    JMÉNY. preview/shoda.js porovnává 402 na 874 proti 1440 na 900
@@ -184,18 +196,19 @@ const ZMER_ELEVACE = (vstup) => {
 
      velikost písma, váha, prostrkání, proklad, verzálky   typografie
      stín                                                  elevace
-     viditelný rám                                         hranice
+     rám na čtyřech stranách                               hranice
 
    Rádius a barvy v seznamu VĚDOMĚ CHYBÍ, ačkoliv povrch nesou: měří
    je shoda.js a opsat je sem podruhé by znamenalo, že dvě brány hlásí
-   jeden nález dvakrát a při opravě se jedna z nich zapomene. Dohromady
-   ty dva seznamy pokrývají povrch beze zbytku a nikde se nepřekrývají.
+   jeden nález dvakrát a při opravě se na jednu z nich zapomene.
+   Dohromady ty dva seznamy pokrývají povrch beze zbytku a nikde se
+   nepřekrývají.
 
-   Rám se čte přes ram() níž, ne přímo: průhledný rám o šířce 9 bodů,
-   kterým si segment voliče bere cíl ťuknutí na 44 bodů (viz
-   etalon.css a 30-report.html), NENÍ povrch, je to dotyková plocha.
-   Bez toho rozlišení by brána hlásila jediný nález a byl by falešný:
-   segment má na telefonu rám 9 bodů průhledné a na stole 0 bodů plus
+   Rám se čte přes ram() v ZMER_POVRCH, ne přímo: průhledný rám
+   o šířce 9 bodů, kterým si segment voliče bere cíl ťuknutí na 44 bodů
+   (etalon.css a 30-report.html), NENÍ povrch, je to dotyková plocha.
+   Bez toho rozlišení by brána hlásila nález a byl by falešný: segment
+   má na telefonu rám 9 bodů průhledné a na stole 0 bodů plus
    min-height 44, což je tatáž součástka jinak postavená.
 
    Rozvržení v seznamu VĚDOMĚ CHYBÍ TAKY. Šířka, výška, odsazení,
@@ -211,24 +224,38 @@ const POVRCH = ['velikost písma', 'váha', 'prostrkání', 'proklad',
    preview/moduly, ne citem: bere součástky s vlastním povrchem
    (plochy, ovládací prvky) a k tomu textové role, na kterých by se
    rozdíl velikosti písma mezi telefonem a stolem projevil nejdřív
-   (.lbl 183 užití, .txt 97, .row 83, .k 83, .v 72, .sub 56). */
+   (.lbl 183 užití, .txt 97, .row 83, .k 83, .v 72, .sub 56).
+
+   DVOJÍ JMÉNO A PROČ. Přestavba povrchu zavádí předponu q-
+   (docs/03-design.md, oddíl Jak se komponenty jmenují), takže se
+   .pill přejmenuje na .q-btn, .lever na .q-switch a tak dál.
+   Selektor proto uvádí obě jména oddělená čárkou, kde je nové jméno
+   z doktríny jednoznačné, a querySelector vezme to, které v appce
+   zrovna je. Bez toho by brána během přejmenování hlásila, že
+   součástku nepotkala, ačkoliv by na obrazovce stála pod novým
+   jménem, a spadla by na vlastní přestavbě.
+
+   Až staré jméno z appky doopravdy zmizí, patří z tohohle seznamu
+   pryč, ne aby v něm zůstalo jako mrtvý selektor. Kdo přejmenovává,
+   ať to udělá tady i v seznamu druhů v preview/shoda.js, jinak jedna
+   z těch dvou bran ztichne místo toho, aby spadla. */
 const KOMPONENTY = [
-  ['.pill', 'pilulka'],
+  ['.q-btn, .pill', 'tlačítko'],
   ['.medallion', 'značka v liště'],
-  ['.obj', 'plocha předmětu'],
+  ['.q-card, .obj', 'karta'],
   ['.instrument', 'plocha přístroje'],
   ['.well', 'zapuštěná plocha'],
-  ['.groove', 'plocha pole'],
-  ['.lever', 'přepínač'],
-  ['.volic', 'volič'],
+  ['.q-field, .groove', 'pole'],
+  ['.q-switch, .lever', 'přepínač'],
+  ['.q-tabs, .volic', 'volič'],
   ['.volic .seg', 'segment voliče'],
   ['.volic .jezdec', 'jezdec voliče'],
   ['.datum', 'pole data'],
   ['.chk .box', 'zaškrtávátko'],
   ['.knob', 'knoflík'],
   ['.krytka', 'krytka'],
-  ['.drawer', 'zásuvka'],
-  ['.list', 'seznam'],
+  ['.q-drawer, .drawer', 'vysunutá plocha'],
+  ['.q-list, .list', 'seznam'],
   ['.list .row', 'řádek seznamu'],
   ['.item', 'položka'],
   ['.stat', 'statistika'],
@@ -241,7 +268,7 @@ const KOMPONENTY = [
   ['.hero', 'hlavní číslo'],
   ['.k', 'klíč řádku'],
   ['.v', 'hodnota řádku'],
-  ['.bar', 'sloupec grafu'],
+  ['.q-graf .bar, .bar', 'sloupec grafu'],
   ['.lamp', 'kontrolka'],
   ['.dock', 'lišta'],
   ['.head-line', 'stavový řádek'],
@@ -254,56 +281,14 @@ const KOMPONENTY = [
    a nic by nespadlo. Přesně takhle tiše propouštějí brány změny,
    o kterých si myslí, že je hlídají.
 
-   Pět jmen v seznamu vědomě není: plocha předmětu, zapuštěná plocha,
+   Pět jmen v seznamu vědomě není: karta, zapuštěná plocha,
    zaškrtávátko, knoflík a krytka leží za zavřenou zásuvkou nebo
    v katalogu etalon.css a průchod je nepotká. Až se objeví, začnou se
    měřit samy; do povinných se doplní, až je průchod potká. */
 const KOMPONENTY_POVINNE = KOMPONENTY
   .map(x => x[1])
-  .filter(j => ['plocha předmětu', 'zapuštěná plocha', 'zaškrtávátko',
+  .filter(j => ['karta', 'zapuštěná plocha', 'zaškrtávátko',
     'knoflík', 'krytka'].indexOf(j) < 0);
-
-/** Recepty stínu v jednom kořeni. BĚŽÍ V PROHLÍŽEČI.
-
-    Vrací, kolik různých receptů stín má a které z nich nejsou na
-    žebříku. Žebřík se do prohlížeče posílá jako CSS text a normalizuje
-    se tam, kde jedině to jde: na zkušebním prvku. Prohlížeč si
-    box-shadow přepisuje do vlastního tvaru (barvu dává dopředu,
-    doplňuje nuly), takže porovnávat řetězec z shadows.js přímo proti
-    getComputedStyle by neselhalo jednou, ale pokaždé.
-
-    Vstup: { koren, zebrik }. Kořen je selektor, ne prvek: funkce jede
-    ve stránce, takže si prvek musí najít sama. */
-const ZMER_ELEVACE = (vstup) => {
-  const koren = document.querySelector(vstup.koren);
-  if (!koren) return null;
-  const zkusebni = document.createElement('div');
-  zkusebni.style.position = 'absolute';
-  zkusebni.style.left = '-9999px';
-  document.body.appendChild(zkusebni);
-  const zebrik = {};
-  Object.keys(vstup.zebrik).forEach(uroven => {
-    zkusebni.style.boxShadow = '';
-    zkusebni.style.boxShadow = vstup.zebrik[uroven];
-    zebrik[getComputedStyle(zkusebni).boxShadow] = uroven;
-  });
-  zkusebni.remove();
-
-  const nalezene = {};
-  const mimo = {};
-  [...koren.querySelectorAll('*')].forEach(el => {
-    const s = getComputedStyle(el).boxShadow;
-    if (!s || s === 'none') return;
-    nalezene[s] = (nalezene[s] || 0) + 1;
-    if (!(s in zebrik)) mimo[s] = (mimo[s] || 0) + 1;
-  });
-  return {
-    receptu: Object.keys(nalezene).length,
-    mimoZebrik: Object.keys(mimo).length,
-    kusuMimo: Object.values(mimo).reduce((a, c) => a + c, 0),
-    seznamMimo: Object.keys(mimo)
-  };
-};
 
 /** Povrch součástek v jednom kořeni. BĚŽÍ V PROHLÍŽEČI.
 

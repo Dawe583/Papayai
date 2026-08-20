@@ -5,7 +5,7 @@
      položka 12) Settings pohltil Data a zálohu, Připojení a První
      spuštění. Na desce zůstal jediný otevřený oddíl, Peníze a odtok,
      tedy to, na čem stojí runway; všechno ostatní je zavřená zásuvka:
-     Sazby, Lidé, Přístroj, Lišta, Data a záloha a Připojení. První
+     Ceník, Lidé, Přístroj, Lišta, Data a záloha a Připojení. První
      spuštění je celoobrazovkový okamžik, ne zásuvka: je to uvedení
      přístroje do provozu, běží jednou a lišta na něm není.
      Data a záloha jsou v zásuvce celá, i s nevratným spínačem pod
@@ -32,15 +32,15 @@
      Daňový režim je páčka, ne dvě pole vedle sebe. Paušální daň je pevná
      částka měsíčně, zálohy jsou procento z příjmu, a dohromady nedávají
      smysl: vidět je vždycky jen to jedno.
-     Do šuplíku patří to, co se nastaví jednou: sazby s ceníkem, lidé,
-     přístroj, obsazení lišty, data se zálohou a připojení k GitHubu,
-     v pořadí podle toho, jak často se na ně sahá.
-     Ceník sedí v šuplíku sazeb, ne ve vlastním. Hodinovka a ceny "od" jsou
-     odpověď na jednu otázku, tedy co moje práce stojí, a druhá zásuvka by
-     přidala řádek na desku. Je to zároveň jediné místo, kde appka ceník
-     zná: bez něj Audit nepozná slevu proti vlastní ceně, protože dvě různé
-     ceny na dvou místech nejsou chyba dat, ale nález.
-     Limit DPH má pole v zásuvce Sazby. Mění se se zákonem a migrace neumí
+     Do šuplíku patří to, co se nastaví jednou: ceník, lidé, přístroj,
+     obsazení lišty, data se zálohou a připojení k GitHubu, v pořadí podle
+     toho, jak často se na ně sahá.
+     ZÁSUVKA SE JMENOVALA SAZBY a nahoře v ní stálo pole s hodinovkou.
+     David hodinovku škrtl 20. srpna a zásuvka se tím jmenuje podle toho,
+     co v ní doopravdy zbylo, tedy podle ceníku. Je to jediné místo, kde
+     appka ceník zná: bez něj Audit nepozná slevu proti vlastní ceně,
+     protože dvě různé ceny na dvou místech nejsou chyba dat, ale nález.
+     Limit DPH má pole v téhle zásuvce. Mění se se zákonem a migrace neumí
      odlišit zastaralou hodnotu od vědomé volby (podrobně u POLE
      v 50-system.js), takže ho musí umět opravit člověk, a to přímo tady,
      ne chirurgií JSONu přes export v Data; návod káže limit jednou za rok
@@ -56,7 +56,7 @@
      žije tam, ne tady. Šuplík Lišta nese už jen čtyři sloty a větu, kde
      se moduly zapínají, aby po vypnutém modulu zůstala v Settings stopa.
      Zavřená zásuvka z desky nevystupuje, je to jen rytá linka s úchytem,
-     a popisek nese to hlavní, co je uvnitř: Sazby hodinovku, Lidé toho,
+     a popisek nese to hlavní, co je uvnitř: Ceník cenu webu, Lidé toho,
      kdo u přístroje sedí, Přístroj skin a Lišta první modul zleva
      (listaPopis). Proto uvnitř Lišty nestojí ještě nadpis o čtyřech
      slotech, jen by opisoval uchop.
@@ -113,9 +113,8 @@
     padding: 8px 0;
   }
 
-  /* Sloupec hodnot je širší než jinde. Zůstatek na účtu i limit DPH mají
-     o dva až tři řády víc než sazba a v základní šířce by číslo ujelo
-     za okraj pole. */
+  /* Sloupec hodnot je širší než jinde. Zůstatek na účtu i limit DPH jdou
+     do milionů a v základní šířce by číslo ujelo za okraj pole. */
   .s-nastaveni .list > .row .psaci.hodnota { width: 104px; }
 
   /* Řádek s páčkou. Při běžném odsazení by narostl na 50 bodů a šest páček
@@ -455,27 +454,13 @@
            Nad ní deska s penězi a daní, pod ní šuplíky. -->
       <div class="rule bleed mt3"></div>
 
-      <div class="drawer" id="nast-sazby">
-        <button class="uchop" aria-controls="nast-sazby-obsah">
+      <div class="drawer" id="nast-cenik">
+        <button class="uchop" aria-controls="nast-cenik-obsah">
           <span class="jmeno"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12l4.5-3"/></svg><span
-            class="nm" id="nast-sazby-nm" data-p="sazbyPopis">Sazby, 1 200 Kč za hodinu</span></span>
+            class="nm" id="nast-cenik-nm" data-p="cenikPopis">Ceník, zatím prázdný</span></span>
           <i class="rukojet"></i>
         </button>
-        <div class="obsah" id="nast-sazby-obsah" role="region" aria-labelledby="nast-sazby-nm">
-          <div class="list tight">
-            <div class="row">
-              <span class="k">Hodinová sazba, Kč</span>
-              <span class="v"><input class="psaci hodnota tab" data-pole="sazba"
-                    inputmode="numeric" value="1 200" aria-label="Hodinová sazba"></span>
-            </div>
-            <div class="row">
-              <span class="k">Limit DPH, Kč</span>
-              <span class="v"><input class="psaci hodnota tab" data-pole="limitDPH"
-                    inputmode="numeric" value="2 000 000" aria-label="Limit pro plátcovství DPH"></span>
-            </div>
-          </div>
-
-          <span class="lbl mt2" data-p="cenikPopis">Ceník, zatím prázdný</span>
+        <div class="obsah" id="nast-cenik-obsah" role="region" aria-labelledby="nast-cenik-nm">
           <div class="list tight">
             <div class="row">
               <span class="k">Web, od</span>
@@ -510,6 +495,18 @@
           </div>
           <div class="txt dim mt1">Prázdný řádek znamená, že ten typ práce cenu
             "od" nemá. Podle ceníku pozná Audit slevu proti vlastní ceně.</div>
+
+          <!-- Limit DPH stojí pod ceníkem a pod vlastním mikropopiskem, protože
+               to není cena práce, ale hranice ze zákona. Do zásuvky patří ze
+               stejného důvodu jako ceník: nastaví se jednou za rok. -->
+          <span class="lbl mt3">Plátcovství DPH</span>
+          <div class="list tight">
+            <div class="row">
+              <span class="k">Limit DPH, Kč</span>
+              <span class="v"><input class="psaci hodnota tab" data-pole="limitDPH"
+                    inputmode="numeric" value="2 000 000" aria-label="Limit pro plátcovství DPH"></span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -765,7 +762,7 @@
            appky, jen posun plochy, takže data-akce, ne data-go. -->
       <nav class="deska-bok skupiny" aria-label="Skupiny nastavení">
         <button class="rej" data-akce="skok" data-cil="nast-penize">Peníze a odtok</button>
-        <button class="rej" data-akce="skok" data-cil="nast-sazby">Sazby</button>
+        <button class="rej" data-akce="skok" data-cil="nast-cenik">Ceník</button>
         <button class="rej" data-akce="skok" data-cil="nast-lide">Lidé</button>
         <button class="rej" data-akce="skok" data-cil="nast-pristroj">Přístroj</button>
         <button class="rej" data-akce="skok" data-cil="nast-lista">Lišta</button>

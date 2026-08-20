@@ -214,8 +214,8 @@ const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 // preview/elevace.js (nahradil preview/vyvysene.js při změně doktríny
 // 20. srpna). Do stránky se posílá argumentem, protože ZMER běží
 // v prohlížeči a na proměnné z Node nedosáhne.
-const { ELEVACE, KOMPONENTY, KOMPONENTY_POVINNE, ZMER_POVRCH,
-        porovnejPovrch } = require('./elevace');
+const { ELEVACE, ZMER_ELEVACE, KOMPONENTY, KOMPONENTY_POVINNE,
+        ZMER_POVRCH, porovnejPovrch } = require('./elevace');
 
 const root = path.resolve(__dirname, '..');
 const ADRESA = 'file://' + path.join(root, 'index.html');
@@ -470,36 +470,7 @@ const ZMER = (vstup) => {
     }
   });
 
-  /* Kázeň elevace. Kolik různých receptů stínu na obrazovce stojí
-     a kolik z nich není na žebříku doktríny (0, 1, 4, 8, 24). Žebřík
-     přijde ve vstupu jako CSS text a normalizuje se na zkušebním
-     prvku, protože prohlížeč si box-shadow přepisuje do vlastního
-     tvaru (barvu dává dopředu, doplňuje nuly) a porovnávat řetězec
-     z shadows.js přímo proti getComputedStyle by neselhalo jednou,
-     ale pokaždé.
 
-     Na stole to má vlastní smysl navíc: recept, který se objeví jen
-     od bodu zlomu 900 nahoru, je stolní povrch bez telefonního
-     protějšku, a to nová doktrína zakazuje. Tady je vidět, tvrdou
-     bránu na shodu zařízení drží preview/shoda.js. */
-  const zkusebni = document.createElement('div');
-  zkusebni.style.position = 'absolute';
-  zkusebni.style.left = '-9999px';
-  document.body.appendChild(zkusebni);
-  const zebrik = {};
-  Object.keys(vstup.zebrik).forEach(uroven => {
-    zkusebni.style.boxShadow = '';
-    zkusebni.style.boxShadow = vstup.zebrik[uroven];
-    zebrik[getComputedStyle(zkusebni).boxShadow] = uroven;
-  });
-  zkusebni.remove();
-  const stiny = {};
-  [...screen.querySelectorAll('*')].forEach(n => {
-    const bs = getComputedStyle(n).boxShadow;
-    if (!bs || bs === 'none') return;
-    stiny[bs] = (stiny[bs] || 0) + 1;
-  });
-  const mimoZebrik = Object.keys(stiny).filter(x => !(x in zebrik));
 
   /* Rytá čára přes desku. Dnes má na stole záporné okraje spočítané na
      okno, tedy sahá od zárubně seznamu k pravé hraně okna. Měří se, o
@@ -550,9 +521,7 @@ const ZMER = (vstup) => {
     prozaZnaku,
     prozaKdo,
     prozaText,
-    elevaci: Object.keys(stiny).length,
-    mimoZebrik: mimoZebrik.length,
-    seznamMimo: mimoZebrik,
+
     bleedu,
     bleedVlevo: bleedVlevo === null ? null : Math.round(bleedVlevo),
     bleedVpravo: bleedVpravo === null ? null : Math.round(bleedVpravo),
@@ -674,7 +643,20 @@ const ZMER = (vstup) => {
         // Příchod obrazovky je animace a obdélníky během ní lžou.
         // Doba je z pohyb.js, viz USAZENI výš.
         await p.waitForTimeout(USAZENI);
-        const m = await p.evaluate(ZMER, { zebrik: ELEVACE, veta: VETA });
+        const m = await p.evaluate(ZMER, { veta: VETA });
+        /* Kázeň elevace se měří druhým voláním, ne uvnitř ZMER: měření
+           bydlí v preview/elevace.js a do stránky se dostane jedině
+           jako CELÁ funkce prvním argumentem p.evaluate. Opsat ji sem
+           podruhé nepřipadá v úvahu, právě to sjednocení seznamů
+           v srpnu opravovalo.
+
+           Na stole to má vlastní smysl navíc: recept, který se objeví
+           až od bodu zlomu 900 nahoru, je stolní povrch bez telefonního
+           protějšku, a to nová doktrína zakazuje. */
+        const el = (await p.evaluate(ZMER_ELEVACE,
+          { koren: '.view.on .screen', zebrik: ELEVACE }))[0]
+          || { receptu: 0, mimoZebrik: 0, seznamMimo: [] };
+        if (m) { m.elevaci = el.receptu; m.mimoZebrik = el.mimoZebrik; m.seznamMimo = el.seznamMimo; }
         // Povrch se sbírá vedle rozvržení, ne místo něj. Měření bydlí
         // v preview/elevace.js a do stránky se dostane jedině jako
         // CELÁ funkce prvním argumentem p.evaluate: funkce se přes

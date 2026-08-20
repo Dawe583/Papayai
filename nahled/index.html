@@ -1303,14 +1303,16 @@ body::after {
    komponentu zatím nepoužívá žádná obrazovka a nasazovat se bude až po
    kroku 10, kdy šestnáctku dostanou i řádky.
 
-   JE TO RYTINA, NE PLOCHA, a projde tím pořadím mezera, linka, plocha
-   z doktríny (03-design.md, Vzduch, bod 3). Nemá stín, nemá zaoblení,
-   nemá vlastní materiál: je to text a podklad té samé desky. Do rozpočtu
-   vyvýšené plochy proto nevstupuje a v seznamu vyvýšených prvků
-   (preview/vyvysene.js) není. ZMĚŘENO, ne odvozeno: dva nadpisy vložené
-   do plochy Settings mění podíl vyvýšených ploch o 0,000 procentního
-   bodu, a to na 402x874, 375x667, 1280x900 i 1920x900 v obou skinech,
-   tedy v osmi měřeních z osmi.
+   JE TO LINKA A TEXT, NE PLOCHA, a projde tím pořadím mezera, linka,
+   plocha z doktríny (03-design.md, oddíl Stavba obrazovky). Nemá stín,
+   nemá zaoblení, nemá vlastní podklad: je to text na téže ploše.
+
+   Odstavec tu do 20. srpna pokračoval měřením rozpočtu vyvýšené plochy
+   (dva nadpisy mění podíl o 0,000 procentního bodu na osmi měřeních
+   z osmi). Rozpočet skončil se skeuomorfní doktrínou a soubor
+   preview/vyvysene.js, na který se odkazoval, je smazaný; nahradily ho
+   preview/elevace.js a preview/shoda.js. Měření platilo, jen se
+   neměří.
 
    KONTRAST JE ZMĚŘENÝ DOPŘEDU, ne odhadnutý. Brána kontrastu v check.js
    umí měřit jen to, co nějaká obrazovka doopravdy vykreslí, a .skupina
@@ -1898,9 +1900,10 @@ body.plochy .skupina { background: var(--panel-a); }
    medium padding '6px 16px', HeroUI button md px-4). Šestadvacet nebylo
    ani násobek osmi, ani hustotní hodnota.
 
-   ZMĚŘENÝ DŮSLEDEK je užší tlačítko o 20 bodů a menší rozpočet vystouplé
-   plochy: tlačítko je v seznamu vyvýšených prvků (preview/vyvysene.js),
-   takže dvě tlačítka na Inboxu ho jedla dvacetibodovými okraji. */
+   ZMĚŘENÝ DŮSLEDEK je užší tlačítko o 20 bodů. Odstavec tu do 20. srpna
+   pokračoval tím, že se tím zmenší i rozpočet vystouplé plochy;
+   rozpočet skončil se skeuomorfní doktrínou a preview/vyvysene.js je
+   smazaný, takže z důsledků zbyla jen ta šířka. */
 .pill {
   border: 0;
   cursor: pointer;
@@ -2059,15 +2062,16 @@ body.plochy .skupina { background: var(--panel-a); }
    jako slovník ale chybí, a dokud chybí, kreslí si každá obrazovka
    stav vlastní plochou. Je to týž případ jako .rule.svisla z kroku 6.
 
-   POZOR NA ROZPOČET: dokud je v preview/vyvysene.js selektor .pill bez
-   výjimky, počítá se do rozpočtu vystouplé plochy i tenhle štítek a
-   .pill.ghost, ačkoliv ani jeden žádnou plochu nemá (background: none,
-   stín žádný, respektive jen rytá hranice). Změřeno na Inboxu v rámečku
-   galerie po tomhle kroku: obě tlačítka dohromady 7,58 % obdélníku
-   .stage, z toho ghost "Psát rukou" 3,61 % a plné "Potvrdit vše"
-   3,97 %; před zúžením to bylo 8,9 %. Oprava je jedno slovo
-   v preview/vyvysene.js (.pill:not(.ghost, .puntik)), ale ten soubor je
-   brána, ne etalon, a mění ho krok, který brány vlastní. */
+   ROZPOČET, KTERÝ SE TADY HLÍDAL, UŽ NEEXISTUJE. Do 20. srpna tu stálo
+   varování, že se štítek i .pill.ghost počítají do rozpočtu vystouplé
+   plochy, ačkoliv ani jeden žádnou plochu nemá, a že oprava je jedno
+   slovo v preview/vyvysene.js (.pill:not(.ghost, .puntik)). Rozpočet
+   skončil se skeuomorfní doktrínou (03-design.md, oddíl ZMĚNA
+   DOKTRÍNY) a ten soubor je smazaný; nahradily ho preview/elevace.js
+   (žebřík elevace) a preview/shoda.js (shoda telefonu a stolu).
+   Naměřená čísla, ať se nezapomenou: obě tlačítka na Inboxu dohromady
+   7,58 % obdélníku .stage, z toho ghost 3,61 % a plné 3,97 %, před
+   zúžením 8,9 %. Chybějící štítek jako slovník je pořád dluh. */
 .pill.puntik {
   min-height: 24px;
   padding: 0;
@@ -4217,7 +4221,10 @@ textarea.psaci { resize: none; line-height: 1.55; }
 }
 .skin-noc .q-karta { box-shadow: none; border: var(--w-s) solid var(--rule-d); }
 .q-karta-hlava { display: flex; align-items: center; gap: 12px; padding: 12px; }
-.q-karta-hlava .telo { min-width: 0; flex: 1; }
+/* Nadpis a podnadpis stojí pod sebou, takže je telo sloupec, ne dva
+   inline prvky vedle sebe. Bez toho se druhý řádek přilepí za první
+   a karta má nadpis o dvou různých velikostech v jedné řádce. */
+.q-karta-hlava .telo { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
 .q-karta-hlava .nadpis { font-size: var(--t4); line-height: var(--t4-lh); font-weight: 500; }
 .q-karta-hlava .podnadpis { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
 .q-karta-telo { padding: 12px; flex: 1; }
@@ -4252,7 +4259,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
 }
 .q-alert > .znak { flex: none; padding: 7px 0; font-size: 22px; line-height: 1; }
 .q-alert > .telo { padding: 8px 0; min-width: 0; flex: 1; }
-.q-alert-titulek { font-size: var(--t4); line-height: var(--t4-lh); font-weight: 500; margin-bottom: 2px; }
+.q-alert-titulek { display: block; font-size: var(--t4); line-height: var(--t4-lh); font-weight: 500; margin-bottom: 2px; }
 .q-alert > .akce { margin-left: auto; padding: 4px 0 0 16px; margin-right: -8px; }
 
 .q-alert.uspech { background: var(--uspech-tich); color: var(--uspech-tich-tuz); }
@@ -4508,7 +4515,9 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .q-polozka.klik:hover { background: var(--dotek); }
 .q-polozka[aria-selected="true"] { background: var(--vybrano); }
 .q-polozka > .znak { flex: none; min-width: 36px; color: var(--ink-3); }
-.q-polozka > .telo { flex: 1; min-width: 0; }
+/* Dvouřádková položka. Telo je sloupec ze stejného důvodu jako hlava
+   karty: druhý řádek je druhý řádek, ne pokračování prvního. */
+.q-polozka > .telo { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
 .q-polozka .druhy { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
 .q-polozka > .akce { margin-left: auto; flex: none; }
 .q-seznam.tesny .q-polozka { padding: 4px 16px; }
@@ -4605,7 +4614,10 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .q-pruh.zasoba > .pozadi {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(var(--plocha-4) 0 1px, transparent 1px);
+  /* Tečka má poloměr 1.5, ne 1: dráha je vysoká 4 body a jednobodová
+     tečka v ní po vyhlazení zbledne natolik, že zásoba vypadá jako
+     prázdná dráha. Rozteč 10 je z MUI bufferKeyframe. */
+  background-image: radial-gradient(var(--plocha-4) 0 1.5px, transparent 1.5px);
   background-size: 10px 10px;
   animation: q-zasoba 3s infinite linear;
 }
@@ -4834,7 +4846,10 @@ textarea.psaci { resize: none; line-height: 1.55; }
    POPISEK HODNOTY visí nad hlavou a je vidět pořád, ne jen při tahu.
    MUI ho ukazuje jen při tahu, protože počítá s myší; na telefonu prst
    hlavu zakryje a popisek, který se objeví pod prstem, je k ničemu. */
-.q-jezdec { position: relative; padding: 20px 0; touch-action: none; }
+/* Výplň je nahoře 26 a dole 18, ne dvakrát 20. Součet je pořád 48,
+   tedy nad dotykem, jen se čtyři body přesunuly nahoru, kde stojí
+   popisek hodnoty: s dvakrát dvaceti se popisek dotýkal hlavy. */
+.q-jezdec { position: relative; padding: 26px 0 18px; touch-action: none; }
 .q-jezdec-draha { position: relative; height: 4px; border-radius: var(--r-plny); background: var(--plocha-3); }
 .q-jezdec-dil { position: absolute; inset: 0 auto 0 0; width: var(--hodnota, 0%); border-radius: inherit; background: var(--akcent); }
 .q-jezdec-hlava {
@@ -4862,9 +4877,12 @@ textarea.psaci { resize: none; line-height: 1.55; }
   transform: translate(-50%, -50%);
 }
 .q-jezdec-ryska { position: absolute; top: 1px; width: var(--w-m); height: 2px; background: var(--plocha-1); transform: translateX(-50%); }
+/* Popisek sedí v horní výplni jezdce (20 bodů), ne nad ní: prvek má
+   výšku 44 kvůli dotyku a nad tou výškou už stojí popisek skupiny.
+   S bottom: 100% by se ty dva překryly. */
 .q-jezdec-popis {
   position: absolute;
-  bottom: calc(100% + 4px);
+  top: 0;
   left: var(--hodnota, 0%);
   transform: translateX(-50%);
   padding: 2px 6px;
@@ -4900,7 +4918,18 @@ textarea.psaci { resize: none; line-height: 1.55; }
    CHYBOVÝ STAV NENÍ JEN ČERVENÁ. Barvu doprovází text nápovědy, který
    se změní na hlášení. Samotná červená linka je pro barvoslepého
    uživatele beze změny. */
-.q-pole { position: relative; display: block; }
+/* PODKLAD POD PLOVOUCÍM POPISKEM. Popisek vyjede na linku a musí v ní
+   udělat mezeru; dělá ji vlastním podkladem, ne výřezem, protože výřez
+   by musel znát tvar rámečku. Podklad se proto musí shodovat s tím, na
+   čem pole leží, a to není vždycky totéž: na desce je to --panel-a
+   (ve Dni bílá, v Noci čerň), na kartě --plocha-1. Výchozí je deska,
+   protože tam pole stojí v devíti případech z deseti; pole na kartě
+   si přepíše --pole-podklad a nic jiného.
+
+   Měřeno v Noci: s napevno zapsanou --plocha-1 (#18181b) na desce
+   #000000 vznikla za popiskem viditelná šedá dlaždice, tedy přesně to,
+   co má mezera schovat. */
+.q-pole { position: relative; display: block; --pole-podklad: var(--panel-a); }
 .q-pole-vstup {
   width: 100%;
   padding: 16.5px 14px;
@@ -4935,9 +4964,10 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .q-pole.plove .q-pole-popisek,
 .q-pole:focus-within .q-pole-popisek {
   transform: translate(0, -25.5px) scale(0.75);
-  background: var(--plocha-1);
+  background: var(--pole-podklad);
   color: var(--akcent);
 }
+.q-karta .q-pole, .q-vyskok .q-pole, .q-dialog .q-pole { --pole-podklad: var(--plocha-1); }
 .q-pole-napoveda { margin: 3px 14px 0; font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
 .q-pole.chyba .q-pole-vstup { border-color: var(--pozor); }
 .q-pole.chyba .q-pole-popisek { color: var(--pozor-tich-tuz); }
@@ -5169,9 +5199,14 @@ textarea.psaci { resize: none; line-height: 1.55; }
    ZÁVĚS je černá s krytím 0.5, což je MUI Backdrop; není to token
    plochy, je to zatemnění, tedy táž věc v obou skinech. */
 .q-dialog-zaves { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; padding: 32px; }
+/* Šířka. MUI Dialog.js:154 dává paperWidthSm strop 444 bodů a okraj 32
+   (:115). Okraj tady nese závěs svou výplní, takže si ho list nesmí
+   odečíst ještě jednou: dvojí odečtení dělá na 290 bodech obsahové
+   šířky dialog 162 bodů široký, tedy proužek, do kterého se věta
+   zalomí po dvou slovech. */
 .q-dialog {
   width: 100%;
-  max-width: calc(100% - 64px);
+  max-width: 444px;
   border-radius: var(--r-l);
   background: var(--plocha-1);
   color: var(--ink);
@@ -6769,6 +6804,200 @@ body.plochy::after { display: none; }
    a fázového pásku v etalon.css, poplach, prstenec nahrávání
    a hledající ručička výš v tomhle souboru a dýchání značky v app.css. */
 
+/* ============================================================
+   POHYB SOUČÁSTEK KNIHOVNY.
+
+   Sem patří všechno, co se hýbe na třídách q- z preview/knihovna.css.
+   Knihovna sama nese jedině pohyb, bez kterého by součástka nedávala
+   smysl: neurčitý pruh, točítko a vlna kostry. Všechno ostatní, tedy
+   příchod, odchod a odezva na sáhnutí, je tady, u ostatního pohybu,
+   protože jinak by o době trvání rozhodovaly dva soubory.
+
+   PROČ TENHLE ODDÍL VZNIKL. David 20. srpna: "nastavil aby vsechny
+   animace a efekty bezeli uplne na vsech zarizenich bez vyjimek. A ty
+   animace a efekty tam opravdu byly vsude nastavene a udelane, aby
+   aplikaci nebyla jen uplne staticka." První půlka věty už platila,
+   vypínač pohybu v appce není. Druhá půlka neplatila: 86 nových
+   součástek přišlo bez jediné animace příchodu, takže by se objevovaly
+   skokem.
+
+   DOKTRÍNA SE NEMĚNÍ. Strop 0.45 s platí i tady, křivky jsou z MUI
+   (createTransitions.js:18 az 21) a každá animace má fyzický protějšek.
+   Co se nedá popsat větou "chová se to jako X", tady není.
+
+   PŘÍCHOD SE SÁZÍ TŘÍDOU, NE SELEKTOREM NA VŠECHNO. Animace na
+   .q-chip { animation: ... } by se přehrála i při každém překreslení
+   seznamu, tedy při každém zápisu. Nasazuje ji pohyb.js třídou .prijel,
+   stejně jako u lamel.
+   ============================================================ */
+
+/* ===== Příchod součástky =====
+   MUI Grow: transform scale(0.75) az scale(1) s krytím, doba
+   enteringScreen 225 ms (createTransitions.js:36). Používá se u všeho,
+   co se objeví na místě: štítek, odznak, medailonek, karta. */
+@keyframes q-vyrostl {
+  from { opacity: 0; transform: scale(0.75); }
+  to   { opacity: 1; transform: scale(1); }
+}
+/* MUI Slide zdola: vjede o svou výšku a dojede. Hláška, oznámení
+   a vysuv zdola. Osm bodů je posun, který je vidět a nerozhodí
+   rozvržení, protože animuje transform, ne výšku. */
+@keyframes q-prijel-zdola {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes q-prijel-shora {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.q-chip.prijel,
+.q-odznak.prijel,
+.q-avatar.prijel,
+.q-hvezda.prijel {
+  animation: q-vyrostl var(--t-plocha-in, 0.225s) var(--ease-out, ease) both;
+}
+.q-karta.prijel,
+.q-papir.prijel,
+.q-alert.prijel {
+  animation: q-prijel-zdola var(--t-prichod, 0.34s) var(--ease-out, ease) both;
+}
+
+/* ===== Hláška a oznámení =====
+   Hláška je cedule, která se přišoupne, ne obrázek, který se rozsvítí.
+   Oznámení (MUI Snackbar) přijíždí zdola, protože zdola je v appce
+   lišta a oznámení patří k ní. */
+.q-alert { animation: q-prijel-zdola var(--t-prichod, 0.34s) var(--ease-out, ease) both; }
+.q-toast { animation: q-prijel-zdola var(--t-plocha-in, 0.225s) var(--spring) both; }
+/* Odchod je rychlejší než příchod. MUI leavingScreen 195 proti
+   enteringScreen 225: co odjíždí, je už přečtené. */
+.q-alert.odchazi,
+.q-toast.odchazi {
+  animation: q-prijel-zdola var(--t-plocha-out, 0.195s) var(--ease-out, ease) reverse both;
+}
+
+/* ===== Plochy, které vyskakují =====
+   Nabídka, bublina, výskok a dialog. Všechny čtyři jsou MUI Grow
+   s počátkem v místě, odkud vyjely: nabídka z okraje tlačítka,
+   bublina z hrany prvku, dialog ze středu. transform-origin proto
+   nemají stejný. */
+.q-nabidka, .q-vyskok { animation: q-vyrostl var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; transform-origin: top center; }
+.q-bublina { animation: q-vyrostl 0.15s var(--ease-out, ease) both; transform-origin: bottom center; }
+.q-dialog { animation: q-vyrostl var(--t-prichod, 0.34s) var(--spring) both; }
+/* Závěs se jen prolne. Je to plocha bez tvaru, nemá co dojíždět. */
+.q-dialog-zaves { animation: q-zaves var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; }
+@keyframes q-zaves { from { opacity: 0; } to { opacity: 1; } }
+
+/* Vysuv jede ze své hrany, celou svou šířkou nebo výškou. Sto procent,
+   ne pevný počet bodů: šuplík zprava má 75 procent šířky a musel by mít
+   vlastní číslo. */
+.q-vysuv.zleva  { animation: q-vysuv-zleva  var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; }
+.q-vysuv.zprava { animation: q-vysuv-zprava var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; }
+.q-vysuv.zdola  { animation: q-vysuv-zdola  var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; }
+@keyframes q-vysuv-zleva  { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes q-vysuv-zprava { from { transform: translateX(100%); }  to { transform: translateX(0); } }
+@keyframes q-vysuv-zdola  { from { transform: translateY(100%); }  to { transform: translateY(0); } }
+
+/* ===== Harmonika =====
+   Rozbalení jede na grid-template-rows z 0fr na 1fr, ne na výšce.
+   Výška by musela být známá dopředu a text ji nemá; přechod na fr
+   ji nechá spočítat prohlížeči a je plynulý. Doba je MUI
+   getAutoHeightDuration, které pro obsah kolem 150 bodů vyjde na
+   zhruba 300 ms, tedy standard. */
+.q-harmonika-telo {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--t-plocha-in, 0.225s) var(--ease-out, ease);
+}
+.q-harmonika-telo > .vnitrek { min-height: 0; overflow: hidden; }
+.q-harmonika[open] > .q-harmonika-telo,
+.q-harmonika.otevrena > .q-harmonika-telo { grid-template-rows: 1fr; }
+/* Šipka se otáčí spolu s tělem, ne po něm. */
+.q-harmonika-hlava .sipka { transition: transform var(--t-plocha-in, 0.225s) var(--ease-out, ease); }
+.q-harmonika[open] .q-harmonika-hlava .sipka,
+.q-harmonika.otevrena .q-harmonika-hlava .sipka { transform: rotate(180deg); }
+
+/* ===== Schody a osa =====
+   Krok se vybarví, když na něj dojde řada, a znak v něm doskočí.
+   Je to táž pružina jako u ostatních dosednutí v appce. */
+.q-krok-znak { transition: background-color var(--t-ovladac, 0.25s) var(--ease-out, ease), color var(--t-ovladac, 0.25s) var(--ease-out, ease); }
+.q-krok.hotovy .q-krok-znak,
+.q-krok.tady .q-krok-znak { animation: q-doskocil 0.34s var(--spring) both; }
+@keyframes q-doskocil {
+  0%   { transform: scale(0.6); }
+  60%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+/* Spojka mezi kroky se dokresluje zleva doprava, jak proces postupuje. */
+.q-krok-spojka > i { transform-origin: left center; transition: transform var(--t-prichod, 0.34s) var(--ease-out, ease); }
+/* Bod osy přijede spolu se svým řádkem. */
+.q-osa-radek.prijel .q-osa-bod { animation: q-vyrostl var(--t-plocha-in, 0.225s) var(--spring) both; }
+
+/* ===== Záložky, jezdec a ukazatele =====
+   Ukazatel záložek jezdí, nepřeskakuje. Sto padesát milisekund je MUI
+   shortest a je to dřív, než prst odejde z obrazovky. */
+.q-tabs-ukazatel { transition: transform var(--t-stav, 0.15s) var(--ease-out, ease), width var(--t-stav, 0.15s) var(--ease-out, ease); }
+.q-tab { transition: color var(--t-stav, 0.15s) var(--ease-out, ease), background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
+/* Hlava jezdce se pod prstem zvětší a kolem ní naskočí prstenec,
+   stejně jako u MUI Slideru (thumb :hover boxShadow). */
+.q-jezdec-hlava { transition: transform var(--t-stav, 0.15s) var(--ease-out, ease), box-shadow var(--t-stav, 0.15s) var(--ease-out, ease); }
+.q-jezdec:hover .q-jezdec-hlava,
+.q-jezdec-hlava:focus-visible { box-shadow: 0 0 0 8px color-mix(in srgb, var(--akcent) 16%, transparent); }
+.q-jezdec-hlava:active { transform: scale(1.15); }
+.q-jezdec-dil { transition: width var(--t-stav, 0.15s) var(--ease-out, ease); }
+/* Pruhový ukazatel dojíždí na novou hodnotu, neskáče. Standard 300 ms:
+   je to jediná animace, u které má smysl, aby se dala sledovat očima. */
+.q-pruh > .dil { transition: width 0.3s var(--ease-out, ease); }
+.q-kruh .postup { transition: stroke-dashoffset 0.3s var(--ease-out, ease); }
+
+/* ===== Vypínač, zaškrtávátko, přepínač =====
+   Knoflík vypínače jede pružinou, tedy dojede a o kousek přejede,
+   protože je to hmota na dráze. Zaškrtnutí se kreslí, nesvítí:
+   fajfka se táhne po své dráze, jako by ji někdo napsal. */
+.q-vypinac .knoflik { transition: transform var(--t-ovladac, 0.25s) var(--spring), background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
+.q-vypinac .draha { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
+.q-zatrzitko .znak { stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset var(--t-ovladac, 0.25s) var(--ease-out, ease); }
+.q-zatrzitko input:checked ~ .znak,
+.q-zatrzitko.zatrzeno .znak { stroke-dashoffset: 0; }
+.q-radio .terc { transition: transform var(--t-ovladac, 0.25s) var(--spring); }
+
+/* ===== Řádek, položka a štítek pod prstem =====
+   Odezva je vrstva krytí, ne jiná barva. Doba je MUI shortest, tedy
+   nejkratší z pěti, protože stav se nedojíždí, ten se rozsvítí. */
+.q-polozka,
+.q-nabidka-polozka,
+.q-tabulka tbody tr,
+.q-strana {
+  transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+.q-chip.klik { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease), transform var(--t-ovladac, 0.25s) var(--ease-out, ease); }
+.q-chip.klik:active { transform: scale(0.96); }
+/* Mazací křížek štítku se otočí, když se na něj sáhne. Je to jediné
+   místo, kde se otáčením říká zavře se to, a je to ze stejné rodiny
+   jako šipka harmoniky. */
+.q-chip .smaz { transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease), background-color var(--t-stav, 0.15s) var(--ease-out, ease), transform var(--t-ovladac, 0.25s) var(--ease-out, ease); }
+.q-chip .smaz:hover { transform: rotate(90deg); }
+
+/* ===== Odkaz, klávesa a útržek ===== */
+.q-odkaz { transition: color var(--t-stav, 0.15s) var(--ease-out, ease); }
+.q-klavesa { transition: transform var(--t-stisk, 0.08s) var(--press), box-shadow var(--t-stisk, 0.08s) var(--press); }
+.q-klavesa:active { transform: translateY(1px); }
+.q-utrzek .kopie { transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease); }
+
+/* ===== Karta, která se dá zvednout =====
+   Najetím se karta zvedne o elevaci a o jeden bod. Je to MUI Card
+   s raised, tedy hloubka jako odezva, ne jako výchozí stav. */
+.q-karta.zvedaci { transition: box-shadow var(--t-ovladac, 0.25s) var(--ease-out, ease), transform var(--t-ovladac, 0.25s) var(--ease-out, ease); }
+@media (hover: hover) {
+  .q-karta.zvedaci:hover { box-shadow: var(--e-4); transform: translateY(-1px); }
+}
+
+/* ===== Kostra a příchod obsahu =====
+   Když kostra odchází a obsah přichází, nesmí to problikat. Obsah
+   najede zdola s prodlevou, kterou drží pohyb.js podle pořadí. */
+.q-kostra { transition: opacity var(--t-plocha-out, 0.195s) var(--ease-out, ease); }
+.q-kostra.odchazi { opacity: 0; }
+
 
 .wrap { max-width: 1240px; margin: 0 auto; padding: 72px 28px 120px; }
 .head { text-align: center; margin-bottom: 96px; }
@@ -8104,9 +8333,9 @@ body.plochy::after { display: none; }
      značky .deska-bok; pod 858 body šířky plochy spadne BOK pod ČELO a je
      z toho zase telefonní sloupec.
 
-     ŘÁDKŮ S HODNOTOU JE TŘI, NE ČTYŘI. Řádky Hodiny a Skutečná sazba
-     odešly s evidencí hodin, protože obojí se dalo spočítat jedině ze
-     zapsaných hodin. Odhad zůstává jako holé číslo, protože je to pole,
+     ŘÁDKŮ S HODNOTOU JE TŘI, NE ČTYŘI. Řádek Hodiny a pod ním kolik
+     zakázka vydělá za hodinu odešly s evidencí hodin, protože obojí se
+     dalo spočítat jedině ze zapsaných hodin. Odhad zůstává jako holé číslo, protože je to pole,
      ze kterého se má stát míra rozsahu; čím se hodina nahradí, rozhodne
      datová vrstva, ne tahle obrazovka.
 
@@ -9206,8 +9435,10 @@ body.plochy::after { display: none; }
      poměr. Obrázek a číslo by pak říkaly každý něco jiného. Pravítko
      si z metafory bere rytou stupnici a vlásek, ne převod.
 
-     Páky jsou dole a je jich pět: vezmu zakázku, zdražím, ztratím
-     klienta, sjednám paušál, vezmu si volno. Sedí na jedné desce
+     Páky jsou dole a jsou čtyři: vezmu zakázku, ztratím klienta,
+     sjednám paušál, vezmu si volno. Pátá se jmenovala Zdražení
+     a odešla 20. srpna se škrtem hodinovky, protože appka po ní nemá
+     žádnou cenu za jednotku práce, kterou by šlo zdražit. Sedí na jedné desce
      a ta deska je jediný vystouplý předmět celé obrazovky. Kdyby
      vystupovala každá páka zvlášť, byl by z přístroje sáček polštářů,
      viz oddíl Vzduch v docs/03-design.md. Popisky jsou podstatná
@@ -9236,10 +9467,10 @@ body.plochy::after { display: none; }
 
      Čísla ve fragmentu jsou zástupná a kulatá, aby bylo vidět, co
      páka dělá, ne kolik kdo vydělal: zakázka za 200 000 a paušál
-     12 000 měsíčně, tedy dvě zatažené páky a dvě varování. Je to zároveň
-     nejhustší stav, který může nastat, tedy dopad, useknutá věta
-     a řádek k plachtě, aby bylo vidět, že se to vejde. V appce to
-     všechno přepíše kresli(). -->
+     12 000 měsíčně, tedy dvě zatažené páky ze čtyř a jedno varování,
+     to o nepodepsaném paušálu. Je to nejhustší stav, který může
+     nastat, tedy dopad, useknutá věta a řádek k plachtě, aby bylo
+     vidět, že se to vejde. V appce to všechno přepíše kresli(). -->
 <style>
   /* Prázdno a schované varianty. Ruční značku hidden systém nemá
      a musí přebít i prvky s vlastním display. */
@@ -9373,7 +9604,7 @@ body.plochy::after { display: none; }
   .s-scenarios .pod .veta.vic { text-decoration: underline; text-underline-offset: 3px; }
 
   /* ===== PULT =====
-     Deska s pěti pákami. Jediný vystouplý předmět obrazovky, proto
+     Deska se čtyřmi pákami. Jediný vystouplý předmět obrazovky, proto
      nevystupuje žádná páka zvlášť: dráhy jsou vyfrézované do desky
      a jediné, co z ní kouká, jsou hlavice šoupátek. */
   .s-scenarios .pult { border-radius: 18px; padding: 6px 16px; }
@@ -9413,11 +9644,12 @@ body.plochy::after { display: none; }
     color: var(--ink);
   }
   /* Páka na nule nic nedělá, tak ani nekřičí. Hodnota ztmavne, teprve
-     když je za co: jinak by pult vypadal, že je pět scénářů zapnutých. */
+     když je za co: jinak by pult vypadal, že jsou zapnuté všechny
+     čtyři scénáře. */
   .s-scenarios .paka.nula .hod { color: var(--ink-3); }
 
   /* KDE SEDÍ POLOHA PÁKY. Ve značkách páky, ne v jejích dětech. Modul
-     zapisuje --p, --a a --b na řádek s data-paka a náplň i hlavice si
+     zapisuje --p a --b na řádek s data-paka a náplň i hlavice si
      je odtamtud dědí. Dokud ta tři čísla stála jako vlastní styl přímo
      na náplni a na hlavici, dědění se k nim nedostalo a vyhrála ukázka:
      v sestavené appce ležel pult napořád v poloze z galerie, hlásil dvě
@@ -9440,17 +9672,19 @@ body.plochy::after { display: none; }
     background: linear-gradient(145deg, var(--well-a), var(--well-b));
     box-shadow: inset 1px 1px 3px var(--sh), inset -1px -1px 2px var(--hi);
   }
-  /* Náplň jde od nuly páky k hlavici. U zdražení je nula uprostřed
-     dráhy, takže se náplň umí táhnout i doleva a je poznat sleva. */
+  /* Náplň jde od levého kraje dráhy k hlavici. Všechny čtyři páky
+     začínají na nule, takže je nula vždycky vlevo. Dokud stálo Zdražení,
+     mělo nulu uprostřed dráhy a náplň se táhla i doleva, aby byla vidět
+     sleva; to je pryč i s pákou a druhá proměnná s ní. */
   .s-scenarios .paka .napln {
     position: absolute;
     top: 0;
+    left: 0;
     height: 100%;
     border-radius: 2px;
     background: var(--ink);
-    left: calc(var(--a, 0) * 100%);
-    width: calc((var(--b, 0) - var(--a, 0)) * 100%);
-    transition: left 0.1s var(--ease), width 0.1s var(--ease);
+    width: calc(var(--b, 0) * 100%);
+    transition: width 0.1s var(--ease);
   }
   /* Hlavice šoupátka. Kus oceli v drážce, ne tlačítko: nemačká se,
      posouvá se. Vodorovná, protože se hýbe vodorovně. */
@@ -9562,7 +9796,7 @@ body.plochy::after { display: none; }
           <div class="veta dopad">Do roka přiteče o 300 000 Kč víc.</div>
           <div class="veta dlouha">Paušál se do runway počítá jako jistý příjem.
             Dokud není podepsaný, je to slib, a slib se dá vypovědět mailem.</div>
-          <div class="veta vic" data-akce="vice">Celé znění, 2 poznámky</div>
+          <div class="veta vic" data-akce="vice">Celé znění</div>
         </div>
 
       </div>
@@ -9586,7 +9820,7 @@ body.plochy::after { display: none; }
 
         <div class="obj pult">
           <div class="paka" data-paka="zakazka" role="slider" tabindex="0"
-               style="--p:0.667;--a:0;--b:0.667"
+               style="--p:0.667;--b:0.667"
                aria-label="Vezmu zakázku" aria-valuemin="0" aria-valuemax="300000"
                aria-valuenow="200000" aria-valuetext="200 000 Kč">
             <span class="lbl">Zakázka</span>
@@ -9595,18 +9829,8 @@ body.plochy::after { display: none; }
             <i class="hlavice"></i>
           </div>
 
-          <div class="paka nula" data-paka="sazba" role="slider" tabindex="0"
-               style="--p:0.333;--a:0.333;--b:0.333"
-               aria-label="Zdražím" aria-valuemin="-20" aria-valuemax="40"
-               aria-valuenow="0" aria-valuetext="beze změny">
-            <span class="lbl">Zdražení</span>
-            <span class="hod">beze změny</span>
-            <i class="draha"><i class="napln"></i></i>
-            <i class="hlavice"></i>
-          </div>
-
           <div class="paka nula" data-paka="klient" role="slider" tabindex="0"
-               style="--p:0;--a:0;--b:0"
+               style="--p:0;--b:0"
                aria-label="Ztratím klienta" aria-valuemin="0" aria-valuemax="3"
                aria-valuenow="0" aria-valuetext="nikdo">
             <span class="lbl">Ztráta klienta</span>
@@ -9616,7 +9840,7 @@ body.plochy::after { display: none; }
           </div>
 
           <div class="paka" data-paka="pausal" role="slider" tabindex="0"
-               style="--p:0.4;--a:0;--b:0.4"
+               style="--p:0.4;--b:0.4"
                aria-label="Sjednám paušál" aria-valuemin="0" aria-valuemax="30000"
                aria-valuenow="12000" aria-valuetext="12 000 Kč měsíčně">
             <span class="lbl">Měsíční paušál</span>
@@ -9626,7 +9850,7 @@ body.plochy::after { display: none; }
           </div>
 
           <div class="paka nula" data-paka="volno" role="slider" tabindex="0"
-               style="--p:0;--a:0;--b:0"
+               style="--p:0;--b:0"
                aria-label="Vezmu si volno" aria-valuemin="0" aria-valuemax="8"
                aria-valuenow="0" aria-valuetext="žádné">
             <span class="lbl">Volno</span>
@@ -14772,13 +14996,16 @@ VYSTAVENÉ FAKTURY
 <div class="phone-slot">
 <div class="ram"><!-- První spuštění. Není to uvítání s tlačítkem Pokračovat, je to uvedení
      přístroje do provozu, a proto dělá jen dvě věci: naučí gesto medailonu
-     a vezme tři čísla.
-     Sazba je povinná, bez ní appka nespočítá ani korunu. Zůstatek na účtu
-     a osobní odběr povinné nejsou, ale bez nich nemá Runway po instalaci
-     co ukázat, a Runway je hlavní obrazovka v liště. Prázdné pole se přeskočí
-     a doplní se v nastavení, jen se to nesmí stát mlčky.
-     Čtvrté pole už by z toho byl formulář. Daňový režim i datum zůstatku
-     zůstávají v nastavení: dají se odhadnout z výchozích hodnot, sazba ani
+     a vezme dvě čísla.
+     Povinné není ani jedno. Bez zůstatku na účtu a osobního odběru nemá
+     Runway po instalaci co ukázat, a Runway je hlavní obrazovka v liště,
+     ale prázdné pole se přeskočí a doplní se v nastavení; jen se to nesmí
+     stát mlčky.
+     ČÍSLA BYLA TŘI. Nahoře stála hodinovka a byla to jediná povinná
+     odpověď v celé appce. Po škrtu hodin z 19. srpna z ní nepočítalo nic
+     a 20. srpna ji David škrtl celou, takže úvod dnes nikoho nezadrží.
+     Třetí pole by z toho zase udělalo formulář. Daňový režim i datum
+     zůstatku zůstávají v nastavení: dají se odhadnout z výchozích hodnot,
      stav účtu ne.
      Lišta tu není. Dokud přístroj neběží, není kam chodit, a čtyři sloty
      pod prázdnou deskou by jen slibovaly obsah, který ještě není.
@@ -14799,9 +15026,9 @@ VYSTAVENÉ FAKTURY
     -webkit-mask: var(--logo) center / contain no-repeat;
     mask: var(--logo) center / contain no-repeat;
   }
-  /* Tři čísla pod sebou drží jeden sloupec vpravo a čtou se jako údaje
+  /* Dvě čísla pod sebou drží jeden sloupec vpravo a čtou se jako údaje
      na stupnici. Sloupec je širší než v seznamech jinde, protože zůstatek
-     na účtu má o dva řády víc než sazba. */
+     na účtu jde do stovek tisíc a v základní šířce by ujel za okraj. */
   .s-uvod .list .psaci { width: 104px; }
 </style>
 
@@ -14841,13 +15068,8 @@ VYSTAVENÉ FAKTURY
         </div>
       </div>
 
-      <span class="lbl mt3">Čím se počítá</span>
+      <span class="lbl mt3">Z čeho se počítá runway</span>
       <div class="list tight">
-        <div class="row">
-          <span class="k">Hodinová sazba, Kč</span>
-          <span class="v"><input class="psaci hodnota tab" data-pole="sazba"
-                inputmode="numeric" value="1 200" aria-label="Hodinová sazba v korunách"></span>
-        </div>
         <div class="row">
           <span class="k">Zůstatek na účtu, Kč</span>
           <span class="v"><input class="psaci hodnota tab" data-pole="zustatek"
@@ -14859,7 +15081,7 @@ VYSTAVENÉ FAKTURY
                 inputmode="numeric" value="30 000" aria-label="Osobní odběr za měsíc"></span>
         </div>
       </div>
-      <div class="txt dim mt1" data-p="pod">Sazba drží cenu času, zůstatek a odběr runway.</div>
+      <div class="txt dim mt1" data-p="pod">Zůstatek a odběr drží runway. Doplnit jdou i potom.</div>
 
       <div class="center mt3">
         <button class="pill solid" data-akce="zacni">Spustit přístroj</button>
@@ -15091,7 +15313,7 @@ VYSTAVENÉ FAKTURY
      položka 12) Settings pohltil Data a zálohu, Připojení a První
      spuštění. Na desce zůstal jediný otevřený oddíl, Peníze a odtok,
      tedy to, na čem stojí runway; všechno ostatní je zavřená zásuvka:
-     Sazby, Lidé, Přístroj, Lišta, Data a záloha a Připojení. První
+     Ceník, Lidé, Přístroj, Lišta, Data a záloha a Připojení. První
      spuštění je celoobrazovkový okamžik, ne zásuvka: je to uvedení
      přístroje do provozu, běží jednou a lišta na něm není.
      Data a záloha jsou v zásuvce celá, i s nevratným spínačem pod
@@ -15118,15 +15340,15 @@ VYSTAVENÉ FAKTURY
      Daňový režim je páčka, ne dvě pole vedle sebe. Paušální daň je pevná
      částka měsíčně, zálohy jsou procento z příjmu, a dohromady nedávají
      smysl: vidět je vždycky jen to jedno.
-     Do šuplíku patří to, co se nastaví jednou: sazby s ceníkem, lidé,
-     přístroj, obsazení lišty, data se zálohou a připojení k GitHubu,
-     v pořadí podle toho, jak často se na ně sahá.
-     Ceník sedí v šuplíku sazeb, ne ve vlastním. Hodinovka a ceny "od" jsou
-     odpověď na jednu otázku, tedy co moje práce stojí, a druhá zásuvka by
-     přidala řádek na desku. Je to zároveň jediné místo, kde appka ceník
-     zná: bez něj Audit nepozná slevu proti vlastní ceně, protože dvě různé
-     ceny na dvou místech nejsou chyba dat, ale nález.
-     Limit DPH má pole v zásuvce Sazby. Mění se se zákonem a migrace neumí
+     Do šuplíku patří to, co se nastaví jednou: ceník, lidé, přístroj,
+     obsazení lišty, data se zálohou a připojení k GitHubu, v pořadí podle
+     toho, jak často se na ně sahá.
+     ZÁSUVKA SE JMENOVALA SAZBY a nahoře v ní stálo pole s hodinovkou.
+     David hodinovku škrtl 20. srpna a zásuvka se tím jmenuje podle toho,
+     co v ní doopravdy zbylo, tedy podle ceníku. Je to jediné místo, kde
+     appka ceník zná: bez něj Audit nepozná slevu proti vlastní ceně,
+     protože dvě různé ceny na dvou místech nejsou chyba dat, ale nález.
+     Limit DPH má pole v téhle zásuvce. Mění se se zákonem a migrace neumí
      odlišit zastaralou hodnotu od vědomé volby (podrobně u POLE
      v 50-system.js), takže ho musí umět opravit člověk, a to přímo tady,
      ne chirurgií JSONu přes export v Data; návod káže limit jednou za rok
@@ -15142,7 +15364,7 @@ VYSTAVENÉ FAKTURY
      žije tam, ne tady. Šuplík Lišta nese už jen čtyři sloty a větu, kde
      se moduly zapínají, aby po vypnutém modulu zůstala v Settings stopa.
      Zavřená zásuvka z desky nevystupuje, je to jen rytá linka s úchytem,
-     a popisek nese to hlavní, co je uvnitř: Sazby hodinovku, Lidé toho,
+     a popisek nese to hlavní, co je uvnitř: Ceník cenu webu, Lidé toho,
      kdo u přístroje sedí, Přístroj skin a Lišta první modul zleva
      (listaPopis). Proto uvnitř Lišty nestojí ještě nadpis o čtyřech
      slotech, jen by opisoval uchop.
@@ -15199,9 +15421,8 @@ VYSTAVENÉ FAKTURY
     padding: 8px 0;
   }
 
-  /* Sloupec hodnot je širší než jinde. Zůstatek na účtu i limit DPH mají
-     o dva až tři řády víc než sazba a v základní šířce by číslo ujelo
-     za okraj pole. */
+  /* Sloupec hodnot je širší než jinde. Zůstatek na účtu i limit DPH jdou
+     do milionů a v základní šířce by číslo ujelo za okraj pole. */
   .s-nastaveni .list > .row .psaci.hodnota { width: 104px; }
 
   /* Řádek s páčkou. Při běžném odsazení by narostl na 50 bodů a šest páček
@@ -15541,27 +15762,13 @@ VYSTAVENÉ FAKTURY
            Nad ní deska s penězi a daní, pod ní šuplíky. -->
       <div class="rule bleed mt3"></div>
 
-      <div class="drawer" id="nast-sazby">
-        <button class="uchop" aria-controls="nast-sazby-obsah">
+      <div class="drawer" id="nast-cenik">
+        <button class="uchop" aria-controls="nast-cenik-obsah">
           <span class="jmeno"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12l4.5-3"/></svg><span
-            class="nm" id="nast-sazby-nm" data-p="sazbyPopis">Sazby, 1 200 Kč za hodinu</span></span>
+            class="nm" id="nast-cenik-nm" data-p="cenikPopis">Ceník, zatím prázdný</span></span>
           <i class="rukojet"></i>
         </button>
-        <div class="obsah" id="nast-sazby-obsah" role="region" aria-labelledby="nast-sazby-nm">
-          <div class="list tight">
-            <div class="row">
-              <span class="k">Hodinová sazba, Kč</span>
-              <span class="v"><input class="psaci hodnota tab" data-pole="sazba"
-                    inputmode="numeric" value="1 200" aria-label="Hodinová sazba"></span>
-            </div>
-            <div class="row">
-              <span class="k">Limit DPH, Kč</span>
-              <span class="v"><input class="psaci hodnota tab" data-pole="limitDPH"
-                    inputmode="numeric" value="2 000 000" aria-label="Limit pro plátcovství DPH"></span>
-            </div>
-          </div>
-
-          <span class="lbl mt2" data-p="cenikPopis">Ceník, zatím prázdný</span>
+        <div class="obsah" id="nast-cenik-obsah" role="region" aria-labelledby="nast-cenik-nm">
           <div class="list tight">
             <div class="row">
               <span class="k">Web, od</span>
@@ -15596,6 +15803,18 @@ VYSTAVENÉ FAKTURY
           </div>
           <div class="txt dim mt1">Prázdný řádek znamená, že ten typ práce cenu
             "od" nemá. Podle ceníku pozná Audit slevu proti vlastní ceně.</div>
+
+          <!-- Limit DPH stojí pod ceníkem a pod vlastním mikropopiskem, protože
+               to není cena práce, ale hranice ze zákona. Do zásuvky patří ze
+               stejného důvodu jako ceník: nastaví se jednou za rok. -->
+          <span class="lbl mt3">Plátcovství DPH</span>
+          <div class="list tight">
+            <div class="row">
+              <span class="k">Limit DPH, Kč</span>
+              <span class="v"><input class="psaci hodnota tab" data-pole="limitDPH"
+                    inputmode="numeric" value="2 000 000" aria-label="Limit pro plátcovství DPH"></span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -15851,7 +16070,7 @@ VYSTAVENÉ FAKTURY
            appky, jen posun plochy, takže data-akce, ne data-go. -->
       <nav class="deska-bok skupiny" aria-label="Skupiny nastavení">
         <button class="rej" data-akce="skok" data-cil="nast-penize">Peníze a odtok</button>
-        <button class="rej" data-akce="skok" data-cil="nast-sazby">Sazby</button>
+        <button class="rej" data-akce="skok" data-cil="nast-cenik">Ceník</button>
         <button class="rej" data-akce="skok" data-cil="nast-lide">Lidé</button>
         <button class="rej" data-akce="skok" data-cil="nast-pristroj">Přístroj</button>
         <button class="rej" data-akce="skok" data-cil="nast-lista">Lišta</button>
@@ -15956,16 +16175,28 @@ VYSTAVENÉ FAKTURY
 
   /* Rámeček kolem vyskakovací plochy. Vzorník ji ukazuje na místě, ne
      přes obrazovku, takže potřebuje vlastní obdélník, ve kterém stojí.
-     Výška 160 je nejmenší, do které se vejde dialog s titulkem, větou
-     a dvěma tlačítky. */
+     Výška 210 je nejmenší, do které se vejde dialog s titulkem, větou
+     a dvěma tlačítky i s okrajem závěsu; se 190 se dolní tlačítko
+     dotýkalo hrany.
+     Podklad je plocha 3, ne 2: plocha 2 je ve Dni #f4f4f5 a deska pod
+     ní #ffffff, tedy rozdíl jedenácti stupňů šedi, a scéna by nebyla
+     poznat od desky. Scéna má být vidět jako scéna, jinak vypadá
+     vyskakovací plocha jako součást vzorníku. */
   .s-knihovna .scena {
     position: relative;
-    height: 160px;
+    height: 210px;
     border-radius: var(--r-m);
-    background: var(--plocha-2);
+    background: var(--plocha-3);
     overflow: hidden;
   }
   .s-knihovna .scena.nizka { height: 120px; }
+
+  /* Výplň závěsu ve scéně. Dialog má okraj 32 podle MUI, jenže ten je
+     počítaný proti displeji, ne proti ukázkovému obdélníku 290 bodů
+     širokému: dvakrát 32 z 290 nechá listu 226 a věta se v něm zalomí
+     po dvou slovech. Ve vzorníku se proto kreslí poloviční okraj a je
+     to vlastnost ukázky, ne součástky. */
+  .s-knihovna .scena .q-dialog-zaves { padding: 16px; }
 
   /* Vzorek elevací. Deset dlaždic v mřížce po pěti, aby se sousední
      stupně daly porovnat vedle sebe; rozdíl mezi elevací 12 a 16 se na
@@ -16271,7 +16502,6 @@ VYSTAVENÉ FAKTURY
               <button class="q-strana" aria-label="Předchozí">&lsaquo;</button>
               <button class="q-strana" aria-current="page">1</button>
               <button class="q-strana">2</button>
-              <button class="q-strana">3</button>
               <span class="q-strana" aria-hidden="true">&hellip;</span>
               <button class="q-strana">9</button>
               <button class="q-strana" aria-label="Další">&rsaquo;</button>
@@ -16487,9 +16717,9 @@ VYSTAVENÉ FAKTURY
                 <input class="q-pole-vstup" value="Po" aria-label="Našeptávač">
               </div>
               <div class="nalezy">
-                <button class="q-nabidka-polozka"><mark>Po</mark>ložka jedna</button>
-                <button class="q-nabidka-polozka"><mark>Po</mark>ložka dvě</button>
-                <button class="q-nabidka-polozka"><mark>Po</mark>ložka tři</button>
+                <button class="q-nabidka-polozka"><span><mark>Po</mark>ložka jedna</span></button>
+                <button class="q-nabidka-polozka"><span><mark>Po</mark>ložka dvě</span></button>
+                <button class="q-nabidka-polozka"><span><mark>Po</mark>ložka tři</span></button>
               </div>
             </div>
             <div class="q-pole stitky">
@@ -16508,7 +16738,7 @@ VYSTAVENÉ FAKTURY
           <div class="vzorek pod-sebou">
             <div class="q-nabidka">
               <div class="q-nabidka-nadpis">Skupina</div>
-              <button class="q-nabidka-polozka">Položka<span class="zkratka">&#8984;1</span></button>
+              <button class="q-nabidka-polozka"><span>Položka</span><span class="zkratka">&#8984;1</span></button>
               <button class="q-nabidka-polozka" aria-selected="true">Vybraná položka</button>
               <hr class="q-delitko">
               <button class="q-nabidka-polozka pozor">Nevratná položka</button>

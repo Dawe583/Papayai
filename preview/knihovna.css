@@ -664,7 +664,10 @@
 }
 .skin-noc .q-karta { box-shadow: none; border: var(--w-s) solid var(--rule-d); }
 .q-karta-hlava { display: flex; align-items: center; gap: 12px; padding: 12px; }
-.q-karta-hlava .telo { min-width: 0; flex: 1; }
+/* Nadpis a podnadpis stojí pod sebou, takže je telo sloupec, ne dva
+   inline prvky vedle sebe. Bez toho se druhý řádek přilepí za první
+   a karta má nadpis o dvou různých velikostech v jedné řádce. */
+.q-karta-hlava .telo { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
 .q-karta-hlava .nadpis { font-size: var(--t4); line-height: var(--t4-lh); font-weight: 500; }
 .q-karta-hlava .podnadpis { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
 .q-karta-telo { padding: 12px; flex: 1; }
@@ -699,7 +702,7 @@
 }
 .q-alert > .znak { flex: none; padding: 7px 0; font-size: 22px; line-height: 1; }
 .q-alert > .telo { padding: 8px 0; min-width: 0; flex: 1; }
-.q-alert-titulek { font-size: var(--t4); line-height: var(--t4-lh); font-weight: 500; margin-bottom: 2px; }
+.q-alert-titulek { display: block; font-size: var(--t4); line-height: var(--t4-lh); font-weight: 500; margin-bottom: 2px; }
 .q-alert > .akce { margin-left: auto; padding: 4px 0 0 16px; margin-right: -8px; }
 
 .q-alert.uspech { background: var(--uspech-tich); color: var(--uspech-tich-tuz); }
@@ -955,7 +958,9 @@
 .q-polozka.klik:hover { background: var(--dotek); }
 .q-polozka[aria-selected="true"] { background: var(--vybrano); }
 .q-polozka > .znak { flex: none; min-width: 36px; color: var(--ink-3); }
-.q-polozka > .telo { flex: 1; min-width: 0; }
+/* Dvouřádková položka. Telo je sloupec ze stejného důvodu jako hlava
+   karty: druhý řádek je druhý řádek, ne pokračování prvního. */
+.q-polozka > .telo { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
 .q-polozka .druhy { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
 .q-polozka > .akce { margin-left: auto; flex: none; }
 .q-seznam.tesny .q-polozka { padding: 4px 16px; }
@@ -1052,7 +1057,10 @@
 .q-pruh.zasoba > .pozadi {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(var(--plocha-4) 0 1px, transparent 1px);
+  /* Tečka má poloměr 1.5, ne 1: dráha je vysoká 4 body a jednobodová
+     tečka v ní po vyhlazení zbledne natolik, že zásoba vypadá jako
+     prázdná dráha. Rozteč 10 je z MUI bufferKeyframe. */
+  background-image: radial-gradient(var(--plocha-4) 0 1.5px, transparent 1.5px);
   background-size: 10px 10px;
   animation: q-zasoba 3s infinite linear;
 }
@@ -1281,7 +1289,10 @@
    POPISEK HODNOTY visí nad hlavou a je vidět pořád, ne jen při tahu.
    MUI ho ukazuje jen při tahu, protože počítá s myší; na telefonu prst
    hlavu zakryje a popisek, který se objeví pod prstem, je k ničemu. */
-.q-jezdec { position: relative; padding: 20px 0; touch-action: none; }
+/* Výplň je nahoře 26 a dole 18, ne dvakrát 20. Součet je pořád 48,
+   tedy nad dotykem, jen se čtyři body přesunuly nahoru, kde stojí
+   popisek hodnoty: s dvakrát dvaceti se popisek dotýkal hlavy. */
+.q-jezdec { position: relative; padding: 26px 0 18px; touch-action: none; }
 .q-jezdec-draha { position: relative; height: 4px; border-radius: var(--r-plny); background: var(--plocha-3); }
 .q-jezdec-dil { position: absolute; inset: 0 auto 0 0; width: var(--hodnota, 0%); border-radius: inherit; background: var(--akcent); }
 .q-jezdec-hlava {
@@ -1309,9 +1320,12 @@
   transform: translate(-50%, -50%);
 }
 .q-jezdec-ryska { position: absolute; top: 1px; width: var(--w-m); height: 2px; background: var(--plocha-1); transform: translateX(-50%); }
+/* Popisek sedí v horní výplni jezdce (20 bodů), ne nad ní: prvek má
+   výšku 44 kvůli dotyku a nad tou výškou už stojí popisek skupiny.
+   S bottom: 100% by se ty dva překryly. */
 .q-jezdec-popis {
   position: absolute;
-  bottom: calc(100% + 4px);
+  top: 0;
   left: var(--hodnota, 0%);
   transform: translateX(-50%);
   padding: 2px 6px;
@@ -1347,7 +1361,18 @@
    CHYBOVÝ STAV NENÍ JEN ČERVENÁ. Barvu doprovází text nápovědy, který
    se změní na hlášení. Samotná červená linka je pro barvoslepého
    uživatele beze změny. */
-.q-pole { position: relative; display: block; }
+/* PODKLAD POD PLOVOUCÍM POPISKEM. Popisek vyjede na linku a musí v ní
+   udělat mezeru; dělá ji vlastním podkladem, ne výřezem, protože výřez
+   by musel znát tvar rámečku. Podklad se proto musí shodovat s tím, na
+   čem pole leží, a to není vždycky totéž: na desce je to --panel-a
+   (ve Dni bílá, v Noci čerň), na kartě --plocha-1. Výchozí je deska,
+   protože tam pole stojí v devíti případech z deseti; pole na kartě
+   si přepíše --pole-podklad a nic jiného.
+
+   Měřeno v Noci: s napevno zapsanou --plocha-1 (#18181b) na desce
+   #000000 vznikla za popiskem viditelná šedá dlaždice, tedy přesně to,
+   co má mezera schovat. */
+.q-pole { position: relative; display: block; --pole-podklad: var(--panel-a); }
 .q-pole-vstup {
   width: 100%;
   padding: 16.5px 14px;
@@ -1382,9 +1407,10 @@
 .q-pole.plove .q-pole-popisek,
 .q-pole:focus-within .q-pole-popisek {
   transform: translate(0, -25.5px) scale(0.75);
-  background: var(--plocha-1);
+  background: var(--pole-podklad);
   color: var(--akcent);
 }
+.q-karta .q-pole, .q-vyskok .q-pole, .q-dialog .q-pole { --pole-podklad: var(--plocha-1); }
 .q-pole-napoveda { margin: 3px 14px 0; font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
 .q-pole.chyba .q-pole-vstup { border-color: var(--pozor); }
 .q-pole.chyba .q-pole-popisek { color: var(--pozor-tich-tuz); }
@@ -1616,9 +1642,14 @@
    ZÁVĚS je černá s krytím 0.5, což je MUI Backdrop; není to token
    plochy, je to zatemnění, tedy táž věc v obou skinech. */
 .q-dialog-zaves { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; padding: 32px; }
+/* Šířka. MUI Dialog.js:154 dává paperWidthSm strop 444 bodů a okraj 32
+   (:115). Okraj tady nese závěs svou výplní, takže si ho list nesmí
+   odečíst ještě jednou: dvojí odečtení dělá na 290 bodech obsahové
+   šířky dialog 162 bodů široký, tedy proužek, do kterého se věta
+   zalomí po dvou slovech. */
 .q-dialog {
   width: 100%;
-  max-width: calc(100% - 64px);
+  max-width: 444px;
   border-radius: var(--r-l);
   background: var(--plocha-1);
   color: var(--ink);

@@ -67,16 +67,28 @@
 
   /* Rámeček kolem vyskakovací plochy. Vzorník ji ukazuje na místě, ne
      přes obrazovku, takže potřebuje vlastní obdélník, ve kterém stojí.
-     Výška 160 je nejmenší, do které se vejde dialog s titulkem, větou
-     a dvěma tlačítky. */
+     Výška 210 je nejmenší, do které se vejde dialog s titulkem, větou
+     a dvěma tlačítky i s okrajem závěsu; se 190 se dolní tlačítko
+     dotýkalo hrany.
+     Podklad je plocha 3, ne 2: plocha 2 je ve Dni #f4f4f5 a deska pod
+     ní #ffffff, tedy rozdíl jedenácti stupňů šedi, a scéna by nebyla
+     poznat od desky. Scéna má být vidět jako scéna, jinak vypadá
+     vyskakovací plocha jako součást vzorníku. */
   .s-knihovna .scena {
     position: relative;
-    height: 160px;
+    height: 210px;
     border-radius: var(--r-m);
-    background: var(--plocha-2);
+    background: var(--plocha-3);
     overflow: hidden;
   }
   .s-knihovna .scena.nizka { height: 120px; }
+
+  /* Výplň závěsu ve scéně. Dialog má okraj 32 podle MUI, jenže ten je
+     počítaný proti displeji, ne proti ukázkovému obdélníku 290 bodů
+     širokému: dvakrát 32 z 290 nechá listu 226 a věta se v něm zalomí
+     po dvou slovech. Ve vzorníku se proto kreslí poloviční okraj a je
+     to vlastnost ukázky, ne součástky. */
+  .s-knihovna .scena .q-dialog-zaves { padding: 16px; }
 
   /* Vzorek elevací. Deset dlaždic v mřížce po pěti, aby se sousední
      stupně daly porovnat vedle sebe; rozdíl mezi elevací 12 a 16 se na
@@ -382,7 +394,6 @@
               <button class="q-strana" aria-label="Předchozí">&lsaquo;</button>
               <button class="q-strana" aria-current="page">1</button>
               <button class="q-strana">2</button>
-              <button class="q-strana">3</button>
               <span class="q-strana" aria-hidden="true">&hellip;</span>
               <button class="q-strana">9</button>
               <button class="q-strana" aria-label="Další">&rsaquo;</button>
@@ -598,9 +609,9 @@
                 <input class="q-pole-vstup" value="Po" aria-label="Našeptávač">
               </div>
               <div class="nalezy">
-                <button class="q-nabidka-polozka"><mark>Po</mark>ložka jedna</button>
-                <button class="q-nabidka-polozka"><mark>Po</mark>ložka dvě</button>
-                <button class="q-nabidka-polozka"><mark>Po</mark>ložka tři</button>
+                <button class="q-nabidka-polozka"><span><mark>Po</mark>ložka jedna</span></button>
+                <button class="q-nabidka-polozka"><span><mark>Po</mark>ložka dvě</span></button>
+                <button class="q-nabidka-polozka"><span><mark>Po</mark>ložka tři</span></button>
               </div>
             </div>
             <div class="q-pole stitky">
@@ -619,7 +630,7 @@
           <div class="vzorek pod-sebou">
             <div class="q-nabidka">
               <div class="q-nabidka-nadpis">Skupina</div>
-              <button class="q-nabidka-polozka">Položka<span class="zkratka">&#8984;1</span></button>
+              <button class="q-nabidka-polozka"><span>Položka</span><span class="zkratka">&#8984;1</span></button>
               <button class="q-nabidka-polozka" aria-selected="true">Vybraná položka</button>
               <hr class="q-delitko">
               <button class="q-nabidka-polozka pozor">Nevratná položka</button>

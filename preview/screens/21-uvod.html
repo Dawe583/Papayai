@@ -1,12 +1,15 @@
 <!-- První spuštění. Není to uvítání s tlačítkem Pokračovat, je to uvedení
      přístroje do provozu, a proto dělá jen dvě věci: naučí gesto medailonu
-     a vezme tři čísla.
-     Sazba je povinná, bez ní appka nespočítá ani korunu. Zůstatek na účtu
-     a osobní odběr povinné nejsou, ale bez nich nemá Runway po instalaci
-     co ukázat, a Runway je hlavní obrazovka v liště. Prázdné pole se přeskočí
-     a doplní se v nastavení, jen se to nesmí stát mlčky.
-     Čtvrté pole už by z toho byl formulář. Daňový režim i datum zůstatku
-     zůstávají v nastavení: dají se odhadnout z výchozích hodnot, sazba ani
+     a vezme dvě čísla.
+     Povinné není ani jedno. Bez zůstatku na účtu a osobního odběru nemá
+     Runway po instalaci co ukázat, a Runway je hlavní obrazovka v liště,
+     ale prázdné pole se přeskočí a doplní se v nastavení; jen se to nesmí
+     stát mlčky.
+     ČÍSLA BYLA TŘI. Nahoře stála hodinovka a byla to jediná povinná
+     odpověď v celé appce. Po škrtu hodin z 19. srpna z ní nepočítalo nic
+     a 20. srpna ji David škrtl celou, takže úvod dnes nikoho nezadrží.
+     Třetí pole by z toho zase udělalo formulář. Daňový režim i datum
+     zůstatku zůstávají v nastavení: dají se odhadnout z výchozích hodnot,
      stav účtu ne.
      Lišta tu není. Dokud přístroj neběží, není kam chodit, a čtyři sloty
      pod prázdnou deskou by jen slibovaly obsah, který ještě není.
@@ -27,9 +30,9 @@
     -webkit-mask: var(--logo) center / contain no-repeat;
     mask: var(--logo) center / contain no-repeat;
   }
-  /* Tři čísla pod sebou drží jeden sloupec vpravo a čtou se jako údaje
+  /* Dvě čísla pod sebou drží jeden sloupec vpravo a čtou se jako údaje
      na stupnici. Sloupec je širší než v seznamech jinde, protože zůstatek
-     na účtu má o dva řády víc než sazba. */
+     na účtu jde do stovek tisíc a v základní šířce by ujel za okraj. */
   .s-uvod .list .psaci { width: 104px; }
 </style>
 
@@ -69,13 +72,8 @@
         </div>
       </div>
 
-      <span class="lbl mt3">Čím se počítá</span>
+      <span class="lbl mt3">Z čeho se počítá runway</span>
       <div class="list tight">
-        <div class="row">
-          <span class="k">Hodinová sazba, Kč</span>
-          <span class="v"><input class="psaci hodnota tab" data-pole="sazba"
-                inputmode="numeric" value="1 200" aria-label="Hodinová sazba v korunách"></span>
-        </div>
         <div class="row">
           <span class="k">Zůstatek na účtu, Kč</span>
           <span class="v"><input class="psaci hodnota tab" data-pole="zustatek"
@@ -87,7 +85,7 @@
                 inputmode="numeric" value="30 000" aria-label="Osobní odběr za měsíc"></span>
         </div>
       </div>
-      <div class="txt dim mt1" data-p="pod">Sazba drží cenu času, zůstatek a odběr runway.</div>
+      <div class="txt dim mt1" data-p="pod">Zůstatek a odběr drží runway. Doplnit jdou i potom.</div>
 
       <div class="center mt3">
         <button class="pill solid" data-akce="zacni">Spustit přístroj</button>

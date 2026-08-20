@@ -16,6 +16,15 @@ o hodinové sazbě zakázky nebo o automatickém sběru času, je to rešerše
 z 5. srpna, tedy stav před škrtem; oddíly, které tím celé pozbyly
 platnosti, to mají napsané v nadpisu.
 
+**Doplněno 20. srpna: skončila i hodinová sazba v Nastavení.** Škrt hodin
+ji nechal stát jako pole, které se uloží a vypíše zpátky, a David ji o den
+později škrtl taky: je k ničemu, ať zmizí odevšad. Rešerše ji na několika
+místech níž bere jako danou, protože v době jejího vzniku daná byla.
+Dneska appka nezná ani odpracovaný čas, ani cenu hodiny, takže **věty
+"kolik zakázka vydělává za hodinu" ztratily i druhý činitel**: nešlo by ji
+dopočítat, ani kdyby se hodiny vrátily, dokud se nevrátí i sazba. Co
+odešlo v kódu, drží `16-backlog.md`.
+
 ---
 
 ## Odpověď v jedné větě
@@ -86,7 +95,7 @@ změřený stav po škrtu. Kde se ty dva rozcházejí, vyhrává poslední.
 | `kFakturaci()` u hodinových zakázek | žádná, jen ruční přepis ceny | **náhrada je**: `z.cenaTyp` zanikl, jediná cesta k částce je `z.cena` a migrace 9 ji bývalé hodinovce dopočetla z vystavených plateb a nevyfakturovaných minut |
 | `rozpracovano()`, tedy Nefakt. na Panelu a v Kase | u pevné ceny do předání nula, Panel skáče schodem | **zrušené celé**, Panel a Kasa proto neskáčou schodem, jen ukazují míň |
 | Hlavní číslo měsíce, `penize().hotovo` | žádná, obsahuje nefakturovanou práci | odhad platí, číslo je nově jen sjednané a vystavené |
-| `zdravi()`, skutečná hodinová sazba u pevné ceny | **žádná**, a je to ta tichá ztráta z `06-penize.md` | odhad platí beze změny, funkce je smazaná |
+| `zdravi()`, skutečná hodinová sazba u pevné ceny | **žádná**, a je to ta tichá ztráta z `06-penize.md` | odhad platí beze změny, funkce je smazaná; 20. srpna k tomu odešlo i pole sazby, tedy druhý činitel |
 | Panel, hodiny za týden, `sedmDni()` | peníze po dnech: pět ze sedmi sloupců nula | nezůstalo pět sloupců s nulou, ale žádný: sloupce dnů odešly s obrazovkou |
 | `rok()`, měsíce bez plateb dopočítané z hodin | meziroční srovnání se rozbije | nerozbilo se, zúžilo se: Cash rok ukazuje zaplacené peníze a nic jiného |
 | Sazebník, odhad z minulosti (`02-moduly.md`) | žádná, cena zase vzniká z pocitu | odhad platí, modul nevznikl a vzniknout nemůže |
@@ -127,7 +136,8 @@ Rozvaha v `06-penize.md` proto zůstává nedopočítaná.
 Rešerše k tomu psala, že rozhodnutí zní "vzdávám se čísla o skutečné
 sazbě", ne "mažu jednu obrazovku". To je jediná věta oddílu, kterou škrt
 nezměnil ani o slovo: appka od 19. srpna neumí říct, kolik zakázka vydělává
-za hodinu, a nemá to z čeho vzít.
+za hodinu, a nemá to z čeho vzít. Od 20. srpna to platí dvojnásob, protože
+odešlo i pole s hodinovou sazbou.
 
 ### Střední cesta, kterou nikdo nenavrhl. POSTAVENA A ZASE ZRUŠENA
 
@@ -466,9 +476,9 @@ David proti doporučení tohohle dokumentu. Zbývají dvě.
 
 1. ~~**Vyhodit stopky, nebo je zmenšit na ruční řádek?**~~ Rozhodnuto, a
    jinak, než dokument radil: **vyhozeno celé.** Nejdřív se zmenšilo, tedy
-   stopky pryč a ruční zápis zůstal, a 19. srpna odešel i ten zápis.
-   Fakturace zůstala a stojí na sjednané ceně; rozpracovanost a skutečná
-   hodinová sazba náhradu nemají.
+   stopky pryč a ruční zápis zůstal, 19. srpna odešel i ten zápis
+   a 20. srpna i hodinová sazba v Nastavení. Fakturace zůstala a stojí na
+   sjednané ceně; rozpracovanost a skutečná hodinová sazba náhradu nemají.
 2. ~~**Přijmout, že Výhled potřebuje tři nová ruční pole?**~~ Rozhodnuto:
    přijato. Zůstatek, osobní odběr a daňový režim jsou v Nastavení a bez
    zůstatku Výhled runway neukáže.

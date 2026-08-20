@@ -39,7 +39,7 @@ window.Etalon = window.Etalon || {};
   // Verze 10 smazala evidenci hodin: pole zaznamy a nastaveni
   // .tydenniStrop. Musí odejít až po devítce a v jednom vydání s ní,
   // protože devítka je poslední, kdo zapsané minuty ještě potřebuje.
-  // Verze 11 smazala nastaveni.sazba, tedy hodinovou sazbu. Je to
+  // Verze 11 smazala nastaveni.sazba, tedy hodinovku. Je to
   // poslední hodina v uložených datech: po škrtu hodin z 19. srpna z ní
   // nepočítalo nic a 20. srpna ji David škrtl celou.
   // Číslo se zvedá zároveň s krokem v MIGRACE, jinak se při upgradu
@@ -161,10 +161,10 @@ window.Etalon = window.Etalon || {};
       // stojí v hlavičce preview/gh.js.
       github: null,
       nastaveni: {
-        // Hodinová sazba tady stávala a 20. srpna ji David škrtl celou:
-        // po škrtu hodin z 19. srpna z ní nepočítalo nic, byl to poslední
-        // zbytek modelu, ve kterém se práce prodává po hodinách. Z uložených
-        // dat ji maže migrace 11.
+        // Hodinovka tady stávala a 20. srpna ji David škrtl celou: po škrtu
+        // hodin z 19. srpna z ní nepočítalo nic, byl to poslední zbytek
+        // modelu, ve kterém se práce prodává po hodinách. Z uložených dat
+        // ji maže migrace 11.
         cenik: cenikOd(),
         // Odtok peněz. Bez těchhle tří polí se runway spočítat nedá, viz
         // 08-cim-nahradit-cas.md. Zůstatek se přepisuje ručně jednou za čas,
@@ -799,16 +799,16 @@ window.Etalon = window.Etalon || {};
     9: function (x) {
       if (!Array.isArray(x.zakazky)) return x;
 
-      // Sazba se čte z MIGROVANÝCH DAT, ne z nastavení appky: appka
-      // hodinovou sazbu od 20. srpna nezná vůbec (migrace 11 ji z dat
-      // maže) a tenhle krok je poslední, kdo ji ještě potřebuje.
-      // Čte se tady a ne až z hotového nastavení schválně: doplňování
-      // výchozích hodnot nastavení běží v migruj() až PO smyčce migrací.
+      // Hodinovka se čte z MIGROVANÝCH DAT, ne z nastavení appky: appka
+      // ji od 20. srpna nezná vůbec (maže ji migrace 11) a tenhle krok
+      // je poslední, kdo ji ještě potřebuje. Čte se tady a ne až
+      // z hotového nastavení schválně: doplňování výchozích hodnot
+      // nastavení běží v migruj() až PO smyčce migrací.
       //
       // Náhradní hodnota je NAPEVNO 1 200 Kč, ne odkaz do osiva. Osivo
-      // klíč sazba nemá a mít nebude, a hlavně: náhrada za chybějící
-      // sazbu se v historickém kroku nesmí hýbat, jinak by tatáž záloha
-      // z ruky vyšla za rok s jinou cenou. 1 200 je číslo, se kterým
+      // ten klíč nemá a mít nebude, a hlavně: náhrada za chybějící
+      // hodinovku se v historickém kroku nesmí hýbat, jinak by tatáž
+      // záloha z ruky vyšla za rok s jinou cenou. 1 200 je číslo, se kterým
       // appka do 19. srpna počítala a se kterým se migrace 9 změřila
       // (docs/16-backlog.md, bod 3). Bez téhle pojistky by z dat z ruky
       // vypadla nula, tedy tiché snědení hodnoty neodfakturované práce,
@@ -918,6 +918,41 @@ window.Etalon = window.Etalon || {};
         delete x.nastaveni.tydenniStrop;
       }
       return x;
+    },
+
+    /* 11: hodinovka zaniká i v datech. Mizí jediný klíč,
+       nastaveni.sazba, a je to poslední hodina v uložené databázi.
+       David to zadal 20. srpna jednou větou: je k ničemu, ať
+       zmizí odevšad. Navazuje to na škrt hodin z 19. srpna, po kterém
+       z ní nepočítalo nic: pole v Nastavení a v Prvním spuštění číslo
+       jen uložilo a vypsalo zpátky.
+
+       POŘADÍ. Krok musí běžet AŽ PO devítce. Devítka je poslední čtenář
+       hodinovky v celé appce: dopočítává z ní bývalé hodinovce cenu
+       z nevyfakturovaných minut, a čte ji z migrovaných dat, ne z db.
+       Smyčka v migruj() jde od nejnižšího čísla nahoru, takže na datech
+       z verze 8 doběhne nejdřív 9 a teprve pak tenhle krok. Kdyby se
+       pořadí prohodilo, přišel by člověk o cenu bývalé hodinovky.
+
+       ZÁLOHA SE NEDĚLÁ, a je to rozdíl proti krokům 8, 9 a 10. Ty mazaly
+       záznamy, tedy data, ze kterých se něco počítalo. Tady odchází
+       JEDNO ČÍSLO Z NASTAVENÍ, které nikdo nečte a které si člověk
+       pamatuje. Zálohovat ho do localStorage by znamenalo nechat po
+       hodinách stopu právě tam, odkud měly zmizet.
+
+       PROČ TO MUSÍ BÝT MIGRACE A NE JEN ŠKRT V OSIVU. Osivo se nasadí
+       jedině do prázdného úložiště. Kdo appku používá, tomu by klíč
+       v datech ležel napořád: nikdo by ho nečetl, ale exportoval by se
+       a synchronizoval nahoru. Mrtvé pole v datech je horší než mrtvý
+       kód, protože mrtvý kód aspoň nikdo neposílá dál.
+
+       Idempotence stojí na delete: druhý průchod nemá co smazat. Data
+       z ruky nemusí mít nastavení vůbec, proto ta podmínka. */
+    11: function (x) {
+      if (x.nastaveni && typeof x.nastaveni === 'object') {
+        delete x.nastaveni.sazba;
+      }
+      return x;
     }
   };
 
@@ -941,7 +976,7 @@ window.Etalon = window.Etalon || {};
     // a appka by místo dat ukázala osivo.
     x.nastaveni = x.nastaveni || {};
     // Nastavení se doplňuje, ne přepisuje: uživatel si mohl přenastavit
-    // sazbu a nová verze mu ji nesmí vrátit na výchozí.
+    // limit DPH nebo ceník a nová verze mu je nesmí vrátit na výchozí.
     var vychozi = osivo().nastaveni;
     Object.keys(vychozi).forEach(function (k) {
       if (x.nastaveni[k] === undefined) x.nastaveni[k] = vychozi[k];
@@ -1068,9 +1103,11 @@ window.Etalon = window.Etalon || {};
   // migrace 0001.
   //
   // tydenniStrop v zadání kroku 14 stál a NENÍ TU, protože v datech už
-  // není: smazala ho migrace 10 spolu s evidencí hodin. Zadání je starší
-  // než ten škrt.
-  var FIREMNI = ['sazba', 'zustatek', 'zustatekKdy', 'osobniOdber',
+  // není: smazala ho migrace 10 spolu s evidencí hodin. Totéž platí
+  // o klíči hodinovky, který zadání jmenuje jako první firemní: škrtl ji
+  // David 20. srpna a z uložených dat ji maže migrace 11.
+  // Zadání je starší než oba ty škrty.
+  var FIREMNI = ['zustatek', 'zustatekKdy', 'osobniOdber',
                  'danovyRezim', 'pausalniDan', 'rezerva', 'limitDPH',
                  'limitDPHihned'];
 
@@ -1979,12 +2016,14 @@ window.Etalon = window.Etalon || {};
   // strojem jako Runway. Proto se odpovědi nemůžou rozejít ani po pěti
   // změnách pravidel, které si nikdo nepamatuje.
   //
-  // Co se do čísla nevejde, drží varovani. Zdražení u klienta, se kterým
-  // dělám roky, a paušál, který zatím nikdo nepodepsal: runway o nich
-  // mlčí, a mlčení je tady lež, protože se člověk rozhoduje podle toho
-  // čísla. Varování o kapacitě, tedy že se zakázka do týdne nevejde,
-  // odešlo se škrtem hodin: stálo na zapsaných minutách proti týdennímu
-  // stropu a appka ani jedno z těch dvou čísel už nemá.
+  // Co se do čísla nevejde, drží varovani. Paušál, který zatím nikdo
+  // nepodepsal, nebo zakázka za zápornou cenu: runway o nich mlčí,
+  // a mlčení je tady lež, protože se člověk rozhoduje podle toho čísla.
+  // Dvě varování odešla i s tím, na čem stála. Kapacita, tedy že se
+  // zakázka do týdne nevejde, stála na zapsaných minutách proti
+  // týdennímu stropu a odešla se škrtem hodin. Dlouhý vztah u zdražení,
+  // tedy že runway spočítá peníze, ale ne to, že klient odejde, odešel
+  // 20. srpna se škrtem hodinovky a s pákou Zdražení.
   // ============================================================
 
   /** Nová zakázka ze scénáře se rozloží na čtyři týdny. Je to plánovací
@@ -2034,39 +2073,20 @@ window.Etalon = window.Etalon || {};
     return m;
   }
 
-  /** Klienti, kterých se zdražení opravdu dotkne a nejsou to noví lidé.
-      Hledá se mezi zakázkami před zálohou, protože přesně těm zdražení
-      hýbe cenou. Vyjmenovat všechny klienty by bylo pohodlnější a bylo
-      by to k ničemu: varování, které svítí u každého, se přestane číst.
-
-      Dlouhá historie je dvě doplacené zakázky, nebo rok od první stopy.
-      Obojí znamená vztah, který se zdražením dá rozbít, a to je právě to,
-      co v runwayi vidět není. */
-  function dotceniZdrazenim() {
-    var kdo = {};
-    db.zakazky.forEach(function (z) {
-      if (z.faze >= 3 || Math.max(0, z.cena - vystaveno(z.id)) <= 0) return;
-      kdo[z.klient] = true;
-    });
-    return db.klienti.filter(function (k) {
-      if (!kdo[k.id]) return false;
-      var doplacene = db.zakazky.filter(function (z) {
-        return z.klient === k.id && z.faze >= 6;
-      }).length;
-      return doplacene >= 2 || (k.prvni && stariDnu(k.prvni) >= 365);
-    });
-  }
-
   function varuj(seznam, druh, text) { seznam.push({ druh: druh, text: text }); }
 
   /** Scénář. Vezme seznam změn a vrátí runway před a po, aniž by cokoli
-      uložil. Změna je { co: ... } a umí pět druhů:
+      uložil. Změna je { co: ... } a umí čtyři druhy:
 
         { co: 'zakazka', cena, odKdy }          vezmu zakázku
-        { co: 'sazba', procent }                zdražím
         { co: 'ztrataKlienta', klient }         ztratím klienta
         { co: 'pausal', castka }                sjednám paušál
         { co: 'volno', tydnu }                  vezmu si volno
+
+      Pátý druh, tedy zdražím o procento, odešel 20. srpna se škrtem
+      hodinovky. Násobil neprodanou pipeline procentem
+      a vydával varování o dlouhých klientech; obojí je pryč, viz oddíl
+      o škrtu v docs/16-backlog.md.
 
       Prázdný seznam musí vrátit přesně to, co vrací vyhled(). Je to
       zkouška celého modulu: když se to rozejde, počítá se dvakrát
@@ -2103,26 +2123,6 @@ window.Etalon = window.Etalon || {};
           castka: cena, vaha: 1, vazene: cena,
           kdy: ocekavanaPlatba({ termin: den(konec) }), jiste: true
         });
-        return;
-      }
-
-      // Zdražím. Do podepsané ceny se zdražení nepropíše, ta platí dál,
-      // takže se hýbe jen tím, co ještě není prodané, tedy poptávkami,
-      // hovory a nabídkami. Násobit i rozdělanou stavbou by vyrobilo
-      // peníze, na které nemám papír.
-      if (z.co === 'sazba') {
-        var k = 1 + (z.procent || 0) / 100;
-        upravena.forEach(function (x) {
-          if (x.druh !== 'zakazka' || x.jiste) return;
-          x.castka = Math.round(x.castka * k);
-          x.vazene = Math.round(x.vazene * k);
-        });
-        var dlouzi = dotceniZdrazenim();
-        if (dlouzi.length) {
-          varuj(varovani, 'historie', 'Zdražení se dotkne i klientů, se kterými dělám dlouho: ' +
-            dlouzi.map(function (x) { return x.jmeno; }).join(', ') +
-            '. Runway spočítá peníze, ne to, že jeden z nich odejde.');
-        }
         return;
       }
 
@@ -2590,8 +2590,8 @@ window.Etalon = window.Etalon || {};
       a nedorazila ani koruna.
 
       V sázce je celá sjednaná cena. Dřív to bylo jen to, co je z ní
-      odpracované, tedy hodiny krát sazba, a ta polovina pravidla odešla
-      se škrtem hodin. Číslo tím povyrostlo a je to hrubší odhad, zato
+      odpracované, tedy odpracovaná doba oceněná po hodinách, a ta
+      polovina pravidla odešla se škrtem hodin. Číslo tím povyrostlo a je to hrubší odhad, zato
       poctivější: appka o rozdělané práci bez hodin neví nic, takže
       expozicí je to, co se slíbilo. Kolik z toho je udělané, ví jenom
       člověk, a ten se dívá na zakázku, ne na Audit.

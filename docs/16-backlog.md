@@ -626,23 +626,6 @@ vzhledu přepíše Davidovi lištu.
   a spočítá se případ D. Když je nula, riziko z prodloužení runway i ze
   změny `kFakturaci()` je nulové. Zálohu udělat i tak: desítka pole
   `zaznamy` maže a zpátky ho nedá nic.
-- **Sazba v Nastavení nemá po škrtu hodin jediného čtenáře.** Ověřeno
-  grepem přes celé `preview/`: `db.nastaveni.sazba` nečte žádný modul ani
-  žádná funkce v `data.js`. Zůstala tři místa a ani jedno z ní nepočítá:
-  pole v Settings a v Prvním spuštění, které ji uloží a vypíšou zpátky,
-  a migrace 9, která z ní jednorázově dopočetla cenu bývalým hodinovkám
-  a čte ji z uložených dat, ne z `db`. Páka Sazba na Scenarios je změna
-  ceny v procentech, ne hodinovka, a s tímhle polem nesouvisí. Škrtnout
-  ji backlog zakazuje, takže v Nastavení stojí číslo, které nikdo nečte,
-  a popisek Hodinová sazba je poslední hodina v appce. Rozhodnout musí
-  David: buď pole zmizí, nebo se přejmenuje na to, čím doopravdy je.
-  Souvisí s tím jedna věc, kterou krok s dokumenty vědomě nesáhl, protože
-  by měnila chování: **První spuštění bez sazby nepustí dál**
-  (`50-system.js:1120`, jediné povinné pole celé obrazovky) a komentář nad
-  tím to zdůvodňuje větou "bez sazby appka nespočítá cenu času, tedy ani
-  Panel, ani Kasu, ani podklad k faktuře". Po škrtu hodin ta věta neplatí
-  ani u jednoho ze tří jmenovaných. Opravit se to má spolu s rozhodnutím
-  o poli, ne dřív a ne zvlášť.
 - **Text spouštěče smyčky.** `docs/19-smycka.md` je doslovný opis toho, co
   Routine posílá každých šest hodin, a jeho pořadí práce má na prvním místě
   škrt hodin, tedy hotovou věc, plus sloučení "z 32 na 11" a past popsanou
