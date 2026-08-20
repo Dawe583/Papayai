@@ -9279,35 +9279,36 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
      v něm sedí odshora jako dřív. */
   .s-nabidky [data-p="seznam"] { display: flex; flex-direction: column; }
   .s-nabidky [data-p="seznam"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
-/* Řádek slibu. Zaškrtávátko je z etalon.css, přibývá jen sloupec termínu
-     a druhý řádek s tím, komu jsem to slíbil. Řádky se rovnají podle horní
-     hrany, aby zaškrtávátko sedělo u prvního řádku textu i u dlouhé věty. */
-  .s-sliby .chk { align-items: flex-start; }
-  .s-sliby .chk .box { margin-top: 4px; }
-  .s-sliby .co { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .s-sliby .komu {
-    display: block;
-    margin-top: 2px;
+/* Seznam slibů i nabídek je .q-seznam z knihovny. Položka si nese
+     vodorovné odsazení 16 sama (MUI ListItemButton), tak seznam o týchž
+     16 vyleze z rámu ven: text se srovná s popiskem obrazovky nad ním a
+     plocha, která se pod prstem rozsvítí, sahá o 16 bodů dál na obě
+     strany. Šestnáctka je stálá, kdežto --pad-x je na desce 24, takže
+     text drží na --pad-x na obou zařízeních a mění se jenom šířka
+     plochy. */
+  .s-sliby .q-seznam { margin-inline: -16px; }
+
+  /* Řádek slibu. Zaškrtávátko a text se rovnají podle horní hrany, aby
+     krabička seděla u prvního řádku textu i u dlouhé věty; knihovna je
+     staví na střed, protože počítá s jednořádkovou položkou. */
+  .s-sliby .q-polozka.slib { align-items: flex-start; }
+  .s-sliby .q-polozka.slib > .q-zatrzitko { margin-top: 12px; }
+  .s-sliby .q-polozka.slib > .telo { gap: 2px; }
+  .s-sliby .q-polozka.slib > .akce { margin-top: 10px; }
+  .s-sliby .q-polozka .co { overflow-wrap: anywhere; }
+  .s-sliby .q-polozka .komu {
     font-size: var(--t6);
     line-height: var(--t6-lh);
     font-style: normal;
     color: var(--ink-3);
   }
-  .s-sliby .kdy {
-    flex: none;
-    font-size: var(--t6);
-    line-height: var(--t6-lh);
-    color: var(--ink-3);
-  }
-  .s-sliby .chk .lamp { flex: none; margin-top: 7px; }
-  /* Hoří: kontrolka svítí a termín ztmavne na plnou tuš. Číslo se nezvětšuje,
-     jen nabere kontrast, stejně jako řádek po splatnosti na Cash. */
-  .s-sliby .chk.hori .kdy { color: var(--ink); }
+  /* Splněný slib je doklad, ne práce. Věta se ztlumí o stupeň tuše,
+     štítek si barvu nechává, protože nese stav. */
+  .s-sliby .q-polozka.hotovo .co { color: var(--ink-3); }
 
-  /* Filtr Já a Všichni. Rytina u popisku obrazovky, ne předmět: dvě slova
-     vedle sebe, stav nese kontrast tuše. Není to volič: volič přepíná, na
-     co se dívám, filtr přepíná, čí to je, a dvě drážky vedle sebe by ty dvě
-     otázky slily do jedné.
+  /* Filtr Já a Všichni. Dvě slova u popisku obrazovky, stav nese kontrast
+     tuše. Není to volič: volič přepíná, na co se dívám, filtr přepíná, čí
+     to je, a dvě drážky vedle sebe by ty dvě otázky slily do jedné.
      Prázdný filtr mizí docela. Když je v seznamu jen jeden člověk, modul
      do slotu nic nezapíše a přepínač, který nic nepřepíná, je šum. */
   .s-sliby .celo { min-width: 0; }
@@ -9326,9 +9327,10 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   }
   .s-sliby .filtr .kdo.on { color: var(--ink); }
 
-  /* Kontrolka vedle popisku. Mimo hstack je to inline prvek, tak by rozměr
-     nedostala. Stav nese i text vedle ní, jas nesmí nést údaj sám. */
-  .s-sliby .znak { display: flex; align-items: center; gap: var(--s1); flex: none; }
+  /* Štítek znamení vedle hlavního čísla, ne nad ním. Hlavní číslo je
+     vysoké přes čtyřicet bodů, takže štítek na jeho řádce nestojí ani
+     bod navíc; nad číslem by si vzal celou vlastní řádku. */
+  .s-sliby .znameni { flex: none; margin-left: auto; min-width: 0; }
 
   /* Majitel slibu. Stojí na řádku komu, tedy vedle klienta, ne na
      vlastním: slib má nejvýš dvě jména a druhý řádek by seznam natáhl.
@@ -9348,40 +9350,33 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     cursor: pointer;
   }
 
-  /* Řádek nabídky. Dvouúrovňový řádek z etalonu, přibývá jen zalamování:
-     jméno klienta i věta o stavu se zalomí uvnitř svého sloupce, částka
-     si drží svůj a nepřeteče z řádku ven. */
-  .s-sliby .item > div { min-width: 0; }
-  .s-sliby .item .txt,
-  .s-sliby .item .sub { overflow-wrap: anywhere; }
-  .s-sliby .item .sub .lamp {
-    display: inline-block;
-    vertical-align: middle;
-    margin-right: 7px;
-  }
+  /* Řádek nabídky v poloze Nabídky. Kreslí ho tentýž modul jako Proposals,
+     takže je to táž .q-polozka; přibývá jen zalamování jména. */
+  .s-sliby .q-polozka .jmeno { overflow-wrap: anywhere; }
+  .s-sliby .q-polozka > .akce { font-size: var(--t5); line-height: var(--t5-lh); }
+  .s-sliby .q-polozka.hotova .jmeno,
+  .s-sliby .q-polozka.hotova > .akce { color: var(--ink-3); }
 
   /* Zbytek splněných. Když jich je moc, nemá smysl je vypisovat, ale ani
-     zamlčet, kolik jich je. Je to rytý řádek, ne položka seznamu. */
+     zamlčet, kolik jich je. Je to poznámka pod seznamem, ne položka. */
   .s-sliby .vic {
     padding: 12px 0;
     font-size: var(--t6);
     line-height: var(--t6-lh);
     color: var(--ink-3);
-    border-top: 1px solid var(--rule-d);
+    border-top: var(--w-s) solid var(--rule-d);
   }
 
-  /* Rytý mikropopisek pod vzorkem. Je to věta, ne štítek, tak nemá verzálky
-     ani prostrkání, jen rytinu do desky. */
+  /* Mikropopisek pod vzorkem. Je to věta, ne štítek, tak nemá verzálky
+     ani prostrkání. */
   .s-sliby .pod {
     font-size: var(--t6);
     line-height: 1.45;
     color: var(--ink-3);
   }
   /* Pásek vzorku. Pět políček je pět odpovědí, které váha nabídky
-     potřebuje, než přestane být cizím odhadem. Je to tentýž přístroj jako
-     fázový pásek zakázky, protože měří totéž: kolik z cesty je za mnou.
-     Popisek vlevo a počet vpravo jsou povinné, délka pásku nesmí nést
-     údaj sama. */
+     potřebuje, než přestane být cizím odhadem. Popisek vlevo a počet
+     vpravo jsou povinné, délka pásku nesmí nést údaj sama. */
   .s-sliby .vzorek i { height: 4px; }
   /* Nejčastější důvod je slovo, ne číslo, ale stojí na místě čísla: je to
      hodnota měření, jen se měří slovem. Dlouhý důvod se ořízne, aby
@@ -12492,29 +12487,27 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
           <span class="lbl">Pending</span>
           <span class="filtr" data-p="filtr"></span>
         </div>
-        <span class="znak">
-          <i class="lamp" data-p="lampa"></i>
-          <span class="lbl" data-p="znameni"></span>
-        </span>
       </div>
 
       <!-- Hlavní číslo obrazovky, jedno na obě polohy voliče. Ve Slíbeno
            je to počet otevřených slibů, v Nabídkách součet toho, co leží
            bez odpovědi. Jednotku píše modul, protože se s polohou mění
-           i veličina. -->
+           i veličina. Vedle čísla stojí štítek s tím, co hoří. -->
       <div class="pair mt3">
         <span class="lbl" data-p="hlavaPopis"></span>
-        <div class="hero" data-p="hlava"><span data-p="hlavaCislo"></span><span
-             class="unit" data-p="hlavaJednotka"></span></div>
+        <div class="hstack">
+          <div class="hero" data-p="hlava"><span data-p="hlavaCislo"></span><span
+               class="unit" data-p="hlavaJednotka"></span></div>
+          <span class="q-chip mala varovani znameni" data-p="znameni"></span>
+        </div>
       </div>
 
       <div class="deska-bok">
 
-        <!-- Volič o dvou polohách. Zapuštěná drážka s ocelovým jezdcem
-             z katalogu doktríny: vlastní kontrastní token --ink-volic
-             z pixelového auditu a neviditelné rozšíření cíle na 44 bodů
-             průhledným rámem, tedy dvě věci, které se z knihoven převzít
-             nedaly. -->
+        <!-- Volič o dvou polohách. Drážka s jezdcem z katalogu doktríny:
+             vlastní kontrastní token --ink-volic z pixelového auditu a
+             neviditelné rozšíření cíle na 44 bodů průhledným rámem, tedy
+             dvě věci, které se z knihoven převzít nedaly. -->
         <div class="volic mt3" data-rada="poloha" style="--segu:2"
              role="group" aria-label="Co visí">
           <i class="jezdec" aria-hidden="true"></i>
@@ -12537,7 +12530,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <div class="rule bleed mt3"></div>
 
-      <div class="roste2" data-p="seznam"></div>
+      <div class="q-seznam roste2" data-p="seznam"></div>
 
       <!-- Druhý kus boku. Kontext k seznamu, tedy úspěšnost, na čem obchod
            padá, a vzorek pro Runway. Kreslí se jen v poloze Nabídky:
@@ -12547,7 +12540,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
       <div class="deska-bok" data-p="kontext" hidden></div>
 
       <div class="center mt3 roste1">
-        <button class="pill solid" data-akce="novy"><span data-p="akce"></span></button>
+        <button class="q-btn plny akcent" data-akce="novy"><span data-p="akce"></span></button>
       </div>
 
     </div>
