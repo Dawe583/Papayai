@@ -38647,12 +38647,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // u zdražení se škrtem hodinovky 20. srpna.
   // ============================================================
 
-  function dopadVeta(kc) {
-    return kc > 0
-      ? 'Do roka přiteče o ' + D.cislo(kc) + ' Kč víc.'
-      : 'Do roka přiteče o ' + D.cislo(-kc) + ' Kč míň.';
-  }
-
   function veta(trida, text) {
     return '<div class="veta' + (trida ? ' ' + trida : '') + '">' + esc(text) + '</div>';
   }
@@ -38660,10 +38654,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function kresliReci(el, v, tazeno) {
     var radky = [];
 
+    // Dopad v korunách odsud odešel do štítku nad varováními, viz
+    // kresliPruhy: je to údaj, ne poznámka, a v odstavci rytých vět se
+    // četl jako věta mezi větami.
     if (!tazeno) {
-      radky.push(veta('', 'Zatím nic. Zatáhni za páku dole a číslo se přepočítá samo.'));
-    } else if (v.dopadKc) {
-      radky.push(veta('dopad', dopadVeta(v.dopadKc)));
+      radky.push(veta('', 'Zatím nic. Zatáhni za jezdec dole a číslo se přepočítá samo.'));
     }
 
     var vs = v.varovani || [];
@@ -38683,9 +38678,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         '</div>');
     }
 
-    // Zatažená páka, která nehnula ničím, je taky odpověď. Prázdné místo
+    // Zatažený jezdec, který nehnul ničím, je taky odpověď. Prázdné místo
     // pod číslem by vypadalo, že se počítání nepovedlo.
-    if (!radky.length) radky.push(veta('dopad', 'Na runwayi ani na penězích se tím nezmění nic.'));
+    if (!radky.length) radky.push(veta('', 'Na runwayi ani na penězích se tím nezmění nic.'));
 
     slozeni(q(el, 'reci'), radky.join(''));
   }
@@ -38701,6 +38696,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Přepis značek by pod prstem zabil prvek, na kterém drží tažení.
   // ============================================================
 
+  /** Rysky na dráze, tedy meze stupnice. U spojité páky čtvrtiny, u výběru
+      jedna ryska na možnost: ryska, která na žádnou hodnotu nesedí, by
+      lhala o tom, kde jezdec zastaví.
+
+      Přepisují se jen tehdy, když se jejich počet opravdu změnil. Kartotéka
+      klientů se mění zřídka, kdežto kresli() běží při každém pohybu prstu,
+      a přepis značek pod prstem by zabil prvek, na kterém drží tažení. */
+  function rysky(draha, kolik) {
+    if (!draha || draha.dataset.rysek === String(kolik)) return;
+    draha.dataset.rysek = String(kolik);
+    draha.querySelectorAll('.q-jezdec-ryska').forEach(function (r) { r.remove(); });
+    if (kolik < 2) return;
+    var kod = '';
+    for (var i = 0; i < kolik; i++) {
+      kod += '<i class="q-jezdec-ryska" style="left: ' +
+        Math.round(i / (kolik - 1) * 100) + '%"></i>';
+    }
+    draha.insertAdjacentHTML('beforeend', kod);
+  }
+
   function kresliPaky(el, s) {
     PAKY.forEach(function (p) {
       var radek = el.querySelector('[data-paka="' + p.klic + '"]');
@@ -38710,18 +38725,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var v = srovnej(p, s[p.klic], vb);
       s[p.klic] = v;
 
+      // Poloha se zapisuje na obal páky, ne na díl a hlavu zvlášť: vlastní
+      // vlastnost se dědí, takže si ji dráha, díl i hlava vezmou samy.
+      // Do 20. srpna to byly dvě vlastnosti (--p pro hlavici, --b pro
+      // náplň) a musely se zapisovat obě, protože náplň uměla růst i doleva
+      // kvůli páce Zdražení; ta odešla a s ní i druhá proměnná.
       var x = poloha(p, v, vb);
-      radek.style.setProperty('--p', x);
-      // Náplň se táhne od levého kraje dráhy k hlavici. Dokud stála páka
-      // Zdražení, měla nulu uprostřed dráhy a náplň se počítala mezi
-      // dvěma proměnnými, aby byla sleva vidět doleva. Zbylé čtyři páky
-      // začínají všechny na nule, takže druhá proměnná byla pravidlo
-      // pro případ, který v appce není.
-      radek.style.setProperty('--b', x);
+      radek.style.setProperty('--hodnota', Math.round(x * 1000) / 10 + '%');
+      rysky(radek.querySelector('.q-jezdec-draha'), vb ? vb.length : 5);
 
       var text = slovy(p, v, vb);
       var hod = radek.querySelector('.hod');
       if (hod && hod.textContent !== text) hod.textContent = text;
+      // Popisek nad hlavou nese hodnotu bez jednotky: jednotku říká řádek
+      // nad dráhou a na 402 bodech by se popisek s ní zalomil.
+      var pop = radek.querySelector('.q-jezdec-popis');
+      var krat = String(text).replace(/\s*(Kč|týdnů|týdny|týden)\s*$/, '');
+      if (pop && pop.textContent !== krat) pop.textContent = krat;
 
       // Páka na nule nekřičí. Kdyby měla plnou tuš pořád, vypadal by
       // pult, že jsou zatažené všechny čtyři.
@@ -38737,14 +38757,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
-  /** Poloha prstu na dráze. Dráha je na obou koncích zkrácená o půlku
-      hlavice, takže se počítá od jejího středu, ne od kraje řádku.
-      Bez toho by se krajní hodnota nedala trefit vůbec. */
+  /** Poloha prstu na dráze. Měří se dráha, ne celý řádek: hlava jezdce
+      sedí středem na poloze, takže nula je levý kraj dráhy a sto procent
+      pravý, bez zkracování o půl hlavice. Do 20. srpna se počítalo
+      z rámečku řádku zmenšeného o konstantu HLAVICE, která musela sedět
+      s šířkou v CSS. */
   function zPrstu(radek, e) {
-    var r = radek.getBoundingClientRect();
-    var siroko = r.width - HLAVICE;
-    if (siroko <= 0) return null;
-    return mez((e.clientX - r.left - HLAVICE / 2) / siroko, 0, 1);
+    var draha = radek.querySelector('.q-jezdec-draha');
+    var r = (draha || radek).getBoundingClientRect();
+    if (r.width <= 0) return null;
+    return mez((e.clientX - r.left) / r.width, 0, 1);
   }
 
   function nastav(el, radek, hodnota) {
@@ -38879,7 +38901,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Deska se přitom nepřepisuje, takže tažení, které na ní zrovna
     // drží, se o nic nepřijde. Při aktualizaci by pult poskakoval pod
     // rukama, a kresli() běží při každém pohybu prstu po páce.
-    priPrichodu(el, function () { P.lamely(el.querySelector('.pult')); });
+    priPrichodu(el, function () {
+      // Lamely se sázejí na tělo karty, ne na kartu: karta má jediné
+      // dítě, tedy tělo, a čtyři jezdce jsou až v něm. Na kartě by se
+      // rozjelo jedno dítě a příchod by byl skok.
+      P.lamely(el.querySelector('.pult .q-karta-telo'));
+    });
 
     if (!maZustatek) return;
 
