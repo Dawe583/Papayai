@@ -61,13 +61,13 @@
   .s-nabidky .znak { display: flex; align-items: center; gap: var(--s1); }
 
   /* Součet nad deset milionů. Zmenší se počítadlo, ne panel. */
-  .s-nabidky .hero.uzke { font-size: 34px; }
+  .s-nabidky .hero.uzke { font-size: var(--t1s); line-height: var(--t1s-lh); letter-spacing: var(--t1s-ls); }
 
   /* Nejčastější důvod je slovo, ne číslo, ale stojí na místě čísla: je to
      hodnota měření, jen se měří slovem. Serif ji drží v jedné řadě s procenty.
      Dlouhý důvod se ořízne, aby nepřetekl ze svého sloupce ven. */
   .s-nabidky .stats .stat .n {
-    font-size: 22px;
+    font-size: var(--t3);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -84,7 +84,7 @@
   /* Rytý mikropopisek. Je to věta, ne štítek, tak nemá verzálky ani
      prostrkání, jen rytinu do desky. */
   .s-nabidky .pod {
-    font-size: 12px;
+    font-size: var(--t6);
     line-height: 1.45;
     color: var(--ink-3);
     text-shadow: var(--engrave);

@@ -1,57 +1,74 @@
-<!-- Cash, měsíc. Odpověď na otázku "jak na tom jsem", za pět vteřin.
-     Cash je pokladna, a pokladna počítá klapkami. Hlavní číslo proto leží na
-     klapkovém počítadle a je to jediný vystouplý předmět na obrazovce. Zbytek
-     je rytina, tedy typografie, vlasové linky a dvě hladiny. Kč je rytá značka
-     jednotky vedle počítadla, jako štítek na stroji.
+<!-- Cash. Domovská obrazovka appky a odpověď na otázku "jak na tom jsem",
+     za pět vteřin.
 
-     Rozpad pod linkou drží troje různé peníze, ne jednu sumu: zaplaceno je na
-     účtu, po splatnosti je faktura, která měla dorazit, a čeká je zbytek
-     vystavených faktur, kterým splatnost ještě neuběhla. Po splatnosti se
-     nesčítá s čekáním, jinak by stejné peníze stály na panelu dvakrát. Čtvrtý
-     díl, nefakturováno, byla odvedená práce bez faktury a odešel s evidencí
-     hodin: jediné číslo, které ho uměl spočítat, byly zapsané hodiny krát sazba.
-     Zbylé tři leží v poli o dvou sloupcích, tedy rytý popisek a pod ním
-     hodnota, protože jsou to rovnocenné díly jednoho čísla nad nimi a sloupec
-     řádků z nich dělal žebřík. Třetí díl zbývá ve druhé řadě sám: pole se
-     čtvrtým dílem zarovnané bylo, se třemi je poslední buňka prázdná, a je
-     to menší škoda než držet na desce číslo, které se nemá z čeho spočítat. Díl po splatnosti se při nenulové částce propadne
-     na konec pole a nabere plnou tuš, protože je to jediné číslo v rozpadu,
-     které si žádá reakci.
+     SLOUČENÍ ČTYŘ OBRAZOVEK DO JEDNÉ, podle mapy v docs/16-backlog.md,
+     položce 12. Cash pohltil Cash měsíc, Cash rok, Podklad k faktuře
+     a Panel. Panel zanikl celý a Cash je od téhle chvíle to, co appka
+     ukáže po spuštění.
+
+     PROČ PRÁVĚ PANEL. Hlavní číslo Panelu a hlavní číslo Cash byla
+     prokazatelně tatáž hodnota z téže funkce: 10-cas.js volalo
+     hlavni(p(el, 'mesic'), cislo(pen.hotovo)) a 20-penize.js
+     hlavniCislo(el, p.hotovo), obojí nad D.penize(). Hlavička Panelu to
+     o sobě sama psala ("Hlavní číslo je měsíc a stejné jako na obrazovce
+     Cash"). Dvě obrazovky se stejným hlavním číslem nejsou dvě obrazovky,
+     je to jedna nakreslená dvakrát.
+
+     CO SE ODKUD VZALO. Z Panelu datum, kontrolka toho, co hoří, a údaj
+     K faktuře, který na Cash v rozpadu chyběl. Z Cash měsíce počítadlo,
+     rozpad plateb, limit DPH a sklenice daně. Rok s předpovědí a Podklad
+     k faktuře se otevírají jako vysunutá plocha z rytých řádek v boku;
+     nejsou to obrazovky, tak nemají lištu ani vlastní historii.
+     Dnešek z Panelu, tedy sliby na dnešek a čekající Inbox, sem NEPATŘÍ
+     a podle mapy sloučení jde do Pending; do té doby ho nekreslí nikdo.
+
+     JEDINÝ VYSTOUPLÝ PŘEDMĚT JE POČÍTADLO. Cash je pokladna a pokladna
+     počítá klapkami. Zbytek desky je rytina, tedy typografie, vlasové
+     linky a dvě hladiny. Tlačítko Vystavit, které si Podklad k faktuře
+     nese, leží na vysunuté ploše, ne na desce, takže rozpočet vyvýšené
+     plochy Cash nezvedá.
+
+     DVĚ DRÁHY. Do ČELA (564) jde počítadlo, kontrolka, pás DPH přes
+     celou dráhu a sklenice daně. Do BOKU (270) rozpad plateb jako čtyři
+     řádky husté hustoty, paušály a tři ryté cesty. Rozpad je kontext
+     k hlavnímu číslu, ne druhé hlavní číslo: první dva řádky se sčítají
+     přesně na to, co stojí na klapkách (hotovo = zaplaceno +
+     nefakturováno, viz penize() v data.js).
+
+     ROZPAD JE ČTYŘŘÁDKOVÝ SLOUPEC, NE POLE DVA KRÁT DVA. Místní mřížka
+     .rozpad-pole zanikla: v dráze široké 270 je sloupec čtyř řádků
+     správná forma, protože se čísla srovnají do jednoho pravého sloupce.
+     Pole o dvou sloupcích mělo v dráze 135 bodů na buňku, což je na
+     šestimístnou částku i její popisek málo.
+
+     Rozpad drží troje různé peníze, ne jednu sumu: zaplaceno je na účtu,
+     k faktuře je odvedená a nevystavená práce, po splatnosti je faktura,
+     která měla dorazit, a čeká je zbytek vystavených faktur, kterým
+     splatnost ještě neuběhla. Po splatnosti se nesčítá s čekáním, jinak
+     by stejné peníze stály na desce dvakrát. Díl po splatnosti se při
+     nenulové částce propadne na konec seznamu a nabere plnou tuš,
+     protože je to jediné číslo v rozpadu, které si žádá reakci.
 
      Limit DPH se od 1. 1. 2025 počítá za kalendářní rok, ne za klouzavých
-     dvanáct měsíců, proto u popisku stojí "letos". Stupnice jde od nuly po
-     limit, tedy po 2 000 000 Kč, a je to týž jmenovatel, jaký hlásí číslo nad
-     ní. Kratší ryska sedí na osmdesáti procentech limitu, tedy tam, kde se
-     rozsvítí kontrolka, delší na konci stupnice, tedy na limitu samotném.
-     Druhá hranice, 2 536 500 Kč a plátcovství okamžitě, na stupnici není:
-     není to dílek, ale stav za jejím koncem. Dokud se limit nepřekročí, nemá
-     význam, a jakmile se překročí, hladina dojede na doraz, useknutá hlava to
-     přizná a číslo řekne, který z obou případů nastal.
+     dvanáct měsíců, proto u popisku stojí "letos". Stupnice jde od nuly
+     po limit, tedy po 2 000 000 Kč, a je to týž jmenovatel, jaký hlásí
+     číslo nad ní. Kratší ryska sedí na osmdesáti procentech limitu, tedy
+     tam, kde se rozsvítí kontrolka, delší na konci stupnice. Druhá
+     hranice, 2 536 500 Kč a plátcovství okamžitě, na stupnici není: není
+     to dílek, ale stav za jejím koncem. V dráze leží kumulovaná schodová
+     čára po měsících: vodorovně koruny, svisle měsíce roku, takže čára
+     stoupající strměji než jde doprava znamená rok, který limit nedožene.
 
-     V dráze leží kumulovaná schodová čára po měsících. Vodorovně jsou koruny,
-     tedy táž stupnice jako u hladiny, svisle měsíce kalendářního roku: schod
-     za měsíc je tak široký, kolik ten měsíc přinesl, a leží tak vysoko,
-     kolikátý v roce je. Čára stoupající strměji než jde doprava znamená rok,
-     který limit nedožene, čára utíkající doprava znamená limit dřív než
-     prosinec. Kvůli téhle čáře je dráha dvacet bodů vysoká místo čtyř.
+     Daň je sklenice: plná sklenice je to, co za měsíc přišlo, hladiny
+     jsou díl, který nezůstane. Hladina se přečte bez čtení, procento ne.
+     Dole daň plnou tuší, nad ní provoz šrafou: dvoje peníze, které přišly
+     a nezůstanou, a rozdíl mezi nimi nese materiál, ne barva. V měsíci
+     bez příjmu je sklenice prázdná a hrdlo se rozčárkuje: nula dělená
+     nulou je neznámo, ne celek.
 
-     Daň je sklenice: plná sklenice je to, co za měsíc přišlo, hladiny jsou díl,
-     který nezůstane. Hladina se přečte bez čtení, procento ne. Dole daň plnou
-     tuší, nad ní provoz šrafou: dvoje peníze, které přišly a nezůstanou, a
-     rozdíl mezi nimi nese materiál, ne barva. Ryté dílky po čtvrtinách jsou na
-     stěně, takže se hladina dá odhadnout bez čísla. Popisek říká, který režim
-     se počítá, protože sklenice sama to nepozná: paušální daň je pevná částka
-     i v měsíci bez příjmu, zálohy jsou podíl z toho, co přišlo.
-
-     V měsíci bez příjmu je sklenice prázdná a hrdlo se rozčárkuje. Nula dělená
-     nulou je neznámo, ne celek: podíl z ničeho neexistuje. Paušální daň se
-     v takovém měsíci opravdu platí, ale to je částka vedle sklenice, ne díl
-     v ní.
-
-     Poslední řádek jsou paušály z péče. Jistý příjem, který chodí každý měsíc,
-     a počet klientů v péči, kteří paušál sjednaný nemají. Je to obchodní
-     rozhodnutí, ne funkce, takže tady není tlačítko ani kontrolka, jen údaj.
-     Když paušál není žádný a v péči nikdo neleží, řádek zmizí celý.
+     Poslední údaj jsou paušály z péče, tedy jistý příjem, který chodí
+     každý měsíc, a počet klientů v péči bez paušálu. Je to obchodní
+     rozhodnutí, ne funkce, takže tady není tlačítko ani kontrolka.
 
      Čísla ve fragmentu jsou návrhová pravda, v appce je přepíše kresli(). -->
 <style>
@@ -59,8 +76,12 @@
      Etapy dvě nikdo nepotřeboval. Musí přebít i prvky s vlastním display. */
   .s-kasa [hidden], .s-kasa-rok [hidden], .s-faktura [hidden] { display: none !important; }
 
-  /* Klapkové počítadlo se musí vejít na panel i s osmi místy. Šířka desky
-     je pevná, tak se zužují klapky, ne popisek vedle nich. */
+  /* ===== KLAPKOVÉ POČÍTADLO =====
+     Zúžení klapek je jediná věc, kterou si obrazovka drží sama, a je
+     změřená: počítadlo má tolik míst, kolik je potřeba, ale dráha je
+     široká pořád stejně. Nad milion se proto zužují klapky, ne popisek
+     vedle nich. Systém na tohle token nemá a mít nemůže, protože je to
+     vztah mezi počtem číslic a šířkou dráhy, ne krok stupnice. */
   .s-kasa .flap { min-width: 26px; padding: 5px 4px 6px; font-size: 26px; }
   .s-kasa .flap.gap { min-width: 8px; }
   .s-kasa .flaps.uzke .flap { min-width: 21px; padding: 5px 3px 6px; font-size: 22px; }
@@ -68,124 +89,47 @@
   .s-kasa .flaps.drobne .flap { min-width: 18px; padding: 4px 3px 5px; font-size: 19px; }
   .s-kasa .flaps.drobne .flap.gap { min-width: 5px; }
 
-  /* Rozpad je pole údajů, ne žebřík řádků. Údaje byly čtyři, dnes tři:
-     nefakturováno se počítalo ze zapsaných hodin a odešlo s nimi.
-
-     Peníze jsou rovnocenné díly jednoho čísla nad nimi, tedy pole na
-     panelu: rytý popisek a pod ním hodnota, dva sloupce. Sloupec
-     řádků měřil 184 bodů a z 346 bodů šířky spotřeboval sotva dvě
-     třetiny, protože "Po splatnosti 10 000" je krátká dvojice a zbytek
-     řádku byl prázdný smalt. Pole měří 91 bodů a šířku využije celou.
-
-     Vlasové linky mezi díly jsou pryč. Oddělovat se má nejdřív mezerou
-     a teprve pak linkou (docs/03-design.md), a díly jednoho čísla
-     k sobě patří, takže je nemá co rozřezávat. Linka nad polem zůstává:
-     ta odděluje hlavu od zbytku desky, a to je jiná práce. */
-  .s-kasa .list.rozpad-pole {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 22px;
-    row-gap: 18px;
-  }
-  /* Z řádku je buňka. Svislé odsazení seznamu by v mřížce vyrábělo
-     mezeru podruhé, tak je pryč i s linkou mezi řádky. */
-  .s-kasa .list.rozpad-pole > .row { display: block; padding: 0; }
-  .s-kasa .list.rozpad-pole > .row + .row { border-top: 0; box-shadow: none; }
-  /* Popisek je ražba do desky, ne text v seznamu. Když se dlouhé jméno
-     do poloviny šířky nevejde, ustoupí popisek, ne hodnota: hodnota je
-     údaj a popisek jen její jméno. */
-  .s-kasa .list.rozpad-pole > .row .k {
-    display: block;
-    font-size: 9.5px;
-    font-weight: 500;
-    line-height: 1.35;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-    text-shadow: var(--engrave);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  /* Hodnota v řezu displeje. Je to údaj na panelu, ne řádek seznamu,
-     tak nese stejnou váhu jako čísla ve statistikách jinde v appce. */
-  .s-kasa .list.rozpad-pole > .row .v {
-    display: block;
-    margin-top: 5px;
-    font-family: "Space Grotesk", Inter, system-ui, sans-serif;
-    font-weight: 500;
-    font-size: 17px;
-    line-height: 1.1;
-  }
-
-  /* Nad prahem stojí rozpad vedle počítadla, ne pod ním. Mechanika je
-     ve vlastním stylu Panelu, tady je jen značka a důvod: počítadlo měří
-     184 bodů a v ploše široké 620 vedle něj zbývalo 436 bodů prázdna,
-     zatímco rozpad, tedy tytéž peníze rozebrané na části, ležel pod ním.
-     Do boku o 344 bodech se pole vejde stejně jako na telefon, jen je
-     vedle počítadla a ne pod ním. Linka přes celou
-     plochu, která mezi nimi na telefonu je, se nad prahem posune pod
-     obojí, takže odděluje hlavu od zbytku obrazovky, ne číslo od jeho
-     rozpadu. */
-  @media (min-width: 900px) {
-    .app .s-kasa .stage > .deska-bok {
-      /* Na telefonu si pole horní mezeru nese samo třídou mt2. Vedle
-         počítadla potřebuje větší, jinak by první popisek začal o krok
-         výš než popisek počítadla. */
-      margin-top: var(--s3);
-      /* Rozpad je vyšší než počítadlo, takže řádek měří podle něj
-         a zarovnává se na horní hranu, ne na spodní. */
-      align-self: start;
-    }
-    /* Dráha vedle počítadla měří přes šest set bodů a dvě volné dráhy by
-       z pole udělaly dva vzdálené sloupce. Údaj se čte jako dvojice
-       popisku a hodnoty, takže sloupec má mít šířku toho nejdelšího
-       z nich a ne šířku plochy. */
-    .app .s-kasa .stage > .rozpad-pole {
-      grid-template-columns: repeat(2, minmax(0, 200px));
-      justify-content: start;
-    }
+  /* Na stole jede počítadlo na T1, tedy na velikosti hlavního čísla ze
+     stupnice. Ptá se ŠÍŘKY DRÁHY, ne okna: pod prahem dvou drah je plocha
+     úzká jako telefon a velké klapky by z ní vylezly. Šest číslic
+     s mezerou měří 6 krát 48 plus 16 plus sedm mezer po třech, tedy 325
+     bodů z 564, takže se do ČELA vejde i osmimístná částka po zúžení. */
+  @container deska (min-width: 858px) {
+    .s-kasa .flap { min-width: 48px; padding: 12px 6px 14px; font-size: var(--t1); }
+    .s-kasa .flap.gap { min-width: 16px; }
+    .s-kasa .flaps.uzke .flap { min-width: 38px; padding: 12px 5px 14px; font-size: var(--t1s); }
+    .s-kasa .flaps.uzke .flap.gap { min-width: 13px; }
+    .s-kasa .flaps.drobne .flap { min-width: 30px; padding: 10px 4px 12px; font-size: var(--t2); }
+    .s-kasa .flaps.drobne .flap.gap { min-width: 10px; }
   }
 
   /* Díl po splatnosti. Kontrast místo barvy: plná tuš proti potlačené
      šedé zbytku rozpadu. Číslo se nezvětšuje, jen ztmavne. */
-  .s-kasa .list.rozpad-pole > .row.propadla .k,
-  .s-kasa .list.rozpad-pole > .row.propadla .v { color: var(--ink); }
+  .s-kasa .rozpad > .row.propadla .k,
+  .s-kasa .rozpad > .row.propadla .v { color: var(--ink); }
 
-  /* Popisek a stav na jedné lince. Čísla mají užší prostrkání než ražba
-     popisku, jinak se dvojice do šířky panelu nevejde. Když je obrat
-     v miliónech, ustoupí popisek, ne číslo. */
+  /* Popisek a stav na jedné lince. Když je obrat v miliónech, ustoupí
+     popisek, ne číslo: číslo je údaj a popisek jen jeho jméno. Platí to
+     na dvou místech, u limitu DPH a u paušálů, tak je to jedno pravidlo
+     pro obě. Systém tenhle vztah nemá: je to o tom, co v řádku ustoupí,
+     ne o velikosti ani rozestupu. */
+  .s-kasa .zkrat { display: flex; align-items: center; gap: var(--s1); min-width: 0; }
+  .s-kasa .zkrat > .lbl:first-child,
+  .s-kasa .zkrat > .dph-hlava .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .s-kasa .zkrat .cislo { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .s-kasa .dph-hlava { display: flex; align-items: center; gap: var(--s1); min-width: 0; }
-  .s-kasa .dph-hlava .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .s-kasa .dph-cislo {
-    flex: none;
-    letter-spacing: 0.08em;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
+
+  /* ===== DRÁHA LIMITU DPH =====
+     Hranice dráhy je rytá čára, ne studna: pod dvaceti čtyřmi body se
+     hloubka nepozná a jen to zašpiní (docs/03-design.md, oddíl o laciném
+     retru). Sama dráha má vlastní token, aby prošla 3:1 jako netextový
+     prvek. Osm bodů výšky nese kumulovanou čáru roku, takže z pruhu je
+     stupnice s průběhem. */
   .s-kasa .gauge { position: relative; }
-  /* Dráha limitu DPH. Dvacet bodů, ne čtyři: vejde se do nich kumulovaná
-     čára roku, takže z pruhu je stupnice s průběhem. Hloubka je pryč
-     docela. Čtyřbodový pruh nesl 0 1px 0 var(--rule-l), tedy zapuštění
-     na prvku hluboko pod čtyřiadvaceti body, a přesně to má docs
-     03-design.md:446 na seznamu věcí, ze kterých je laciné retro: pod
-     dvaceti čtyřmi body se hloubka nepozná a jen to zašpiní. Hranice
-     dráhy je proto rytá čára, ne studna. Sama dráha má vlastní token,
-     aby prošla 3:1 jako netextový prvek, stejně jako nesplněná část
-     fázového pásku. */
-  .s-kasa .gauge.pasek {
-    height: 8px;
-    border-radius: 3px;
-    background: var(--track);
-    border: 1px solid var(--rule-d);
-  }
+  .s-kasa .gauge.pasek { height: 8px; border-radius: 3px; background: var(--track); border: 1px solid var(--rule-d); }
   .s-kasa .gauge.pasek .hladina {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    border-radius: 2px;
-    background: var(--ink);
+    position: absolute; left: 0; top: 0; bottom: 0;
+    border-radius: 2px; background: var(--ink);
   }
   /* Useknutá hlava hladiny. Nad limitem se hladina neškáluje dolů, dojede
      na doraz a zoubek přizná, že stupnice končí dřív než hodnota. Táž
@@ -197,80 +141,49 @@
       100% 87%, calc(100% - 4px) 100%, 0 100%);
   }
   /* Kumulovaná čára roku. Celá leží uvnitř hladiny, protože poslední schod
-     končí přesně na obratu, tedy na pravé hraně hladiny. Potlačená tuš na
-     plné měří 3,2:1 v obou skinech, tedy nad laťkou 3:1 pro netextový
-     prvek. Tah se nesmí táhnout s deformací boxu, jinak by svislé kusy
-     byly vlas a vodorovné pruh. */
-  .s-kasa .gauge.pasek .schody {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-    pointer-events: none;
-  }
+     končí přesně na obratu. Potlačená tuš na plné měří 3,2:1 v obou
+     skinech, tedy nad laťkou 3:1 pro netextový prvek. Tah se nesmí táhnout
+     s deformací boxu, jinak by svislé kusy byly vlas a vodorovné pruh. */
+  .s-kasa .gauge.pasek .schody { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
   .s-kasa .gauge.pasek .schody path {
-    fill: none;
-    stroke: var(--ink-3);
-    stroke-width: 1;
-    vector-effect: non-scaling-stroke;
+    fill: none; stroke: var(--ink-3); stroke-width: 1; vector-effect: non-scaling-stroke;
   }
   /* Ryska je vrstva přes celou dráhu se značkou u pravé hrany. Posouvá se
      procentem šířky dráhy, takže jde animovat transformem a nemusí se
      počítat v bodech. Přes čáru roku, ne pod ní: je to mez stupnice. */
   .s-kasa .gauge .rys { position: absolute; inset: -3px 0; z-index: 2; pointer-events: none; }
   .s-kasa .gauge .rys::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: var(--ink);
+    content: ""; position: absolute; right: 0; top: 0; bottom: 0;
+    width: 1px; background: var(--ink);
   }
   .s-kasa .gauge .rys.mez::after { top: 6px; bottom: 6px; background: var(--ink-3); }
 
-  /* Sklenice. Stěna je rytá čára, ne zapuštěná plocha: na obrazovce smí
-     vystupovat jenom počítadlo. Dno je zaoblené, hrdlo ne, aby se poznalo,
-     kudy se nalévá. */
+  /* ===== SKLENICE DANĚ =====
+     Stěna je rytá čára, ne zapuštěná plocha: na obrazovce smí vystupovat
+     jenom počítadlo. Dno je zaoblené, hrdlo ne, aby se poznalo, kudy se
+     nalévá. Rozměr je vlastní, protože sklenice je kresba, ne krok
+     stupnice. */
   .s-kasa .gauge.sklo {
-    width: 30px;
-    height: 46px;
-    flex: none;
-    overflow: hidden;
-    border-radius: 3px 3px 8px 8px;
-    box-shadow: inset 0 0 0 1px var(--ink-3);
+    width: 30px; height: 46px; flex: none; overflow: hidden;
+    border-radius: 3px 3px 8px 8px; box-shadow: inset 0 0 0 1px var(--ink-3);
   }
   .s-kasa .gauge.sklo .hladina {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: var(--ink);
-    box-shadow: inset 0 1px 0 var(--hi);
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: var(--ink); box-shadow: inset 0 1px 0 var(--hi);
   }
   /* Provoz je druhá hladina nad daní. Táž veličina, jiné peníze, tak je
      rozdíl v materiálu: daň plná tuš, provoz šrafa, stejně jako jisté
      a vážené na Runway. Vlastní přechod na bottom tu je proto, že
-     pohyb.css umí u hladiny jen výšku a šířku, a druhá hladina se hýbe
-     i tím, kam ji posadí ta první. */
+     pohyb.css umí u hladiny jen výšku a šířku. */
   .s-kasa .gauge.sklo .hladina.provoz {
-    bottom: auto;
-    background: repeating-linear-gradient(135deg,
-      var(--ink) 0 1px, transparent 1px 4px);
-    box-shadow: none;
+    bottom: auto; box-shadow: none;
+    background: repeating-linear-gradient(135deg, var(--ink) 0 1px, transparent 1px 4px);
     transition: height 0.42s var(--ease), bottom 0.42s var(--ease);
   }
-  /* Ryté dílky po čtvrtinách. Jsou na stěně, tedy nad hladinou i pod ní:
-     potlačená tuš měří na plné hladině 3,2:1 a na panelu je to běžný tón
-     mikropopisku, takže jedna vrstva stačí na obojí. Půlka má delší
-     rysku, jako na odměrce. */
+  /* Ryté dílky po čtvrtinách na stěně, tedy nad hladinou i pod ní. Půlka
+     má delší rysku, jako na odměrce. */
   .s-kasa .gauge.sklo::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
     background:
       linear-gradient(var(--ink-3), var(--ink-3)) 0 25% / 34% 1px no-repeat,
       linear-gradient(var(--ink-3), var(--ink-3)) 0 50% / 58% 1px no-repeat,
@@ -278,61 +191,135 @@
   }
   /* Prázdné sklo. Bez příjmu se díl spočítat nedá, tak sklenice nezůstane
      plná, ale prázdná, a hrdlo se rozčárkuje. Čárka je v appce značka
-     "tady to teprve bude", ne "tady je nula". Stěna zůstává rytá čára,
-     přeruší se jen horní hrana, proto tři směrové stíny místo prstence. */
+     "tady to teprve bude", ne "tady je nula". */
   .s-kasa .gauge.sklo.prazdne {
-    box-shadow:
-      inset 1px 0 0 var(--ink-3),
-      inset -1px 0 0 var(--ink-3),
-      inset 0 -1px 0 var(--ink-3);
+    box-shadow: inset 1px 0 0 var(--ink-3), inset -1px 0 0 var(--ink-3), inset 0 -1px 0 var(--ink-3);
   }
   .s-kasa .gauge.sklo.prazdne::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 1px;
-    z-index: 2;
-    background: repeating-linear-gradient(to right,
-      var(--ink-3) 0 2px, transparent 2px 5px);
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; z-index: 2;
+    background: repeating-linear-gradient(to right, var(--ink-3) 0 2px, transparent 2px 5px);
   }
 
+  /* Kontrolka a její věta na jednom řádku. Kontrolka je značka, ne odrážka
+     seznamu, tak potřebuje vlastní zarovnání a odstup; výšku řádku i cíl
+     dotyku drží hustota z etalonu. */
+  .s-kasa .horici .k { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .s-kasa .horici .k .lamp { flex: none; }
 
-  /* Prázdný stav sedí ve stejné dráze jako pole rozpadu, tedy krok pod
-     linkou, ne krok a půl. Je to totéž místo na desce: co v něm leží se
-     mění s daty, vzdálenost od linky ne. Komponenta si nese s3, protože
-     jinde v appce nad ní žádná linka není. */
-  .s-kasa .stage > .prazdno { margin-top: var(--s2); }
+  /* Ryté cesty na konci boku. Řádek s hodnotou vpravo, tedy jednoúrovňová
+     hustota 44 bodů z etalonu, protože se do něj ťuká; rozpad nad ním
+     hustou 36 mít smí, ten je jen ke čtení. Šipka je táž linka jako
+     u zpětné šipky, jen otočená, a nese ji hodnotová strana řádku. */
+  .s-kasa .cesty .v,
+  .s-faktura .cesty .v { display: flex; align-items: center; gap: var(--s1); }
+  .s-kasa .cesty svg,
+  .s-faktura .cesty svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none; flex: none; }
 
-  .s-kasa .pod { font-size: 12px; line-height: 1.4; color: var(--ink-3); }
+  /* ============================================================
+     DVĚ VYSUNUTÉ PLOCHY TÉHOŽ MODULU
+     Rok s předpovědí (14-kasa-rok.html) a Podklad k faktuře
+     (15-faktura.html). Vlastní <style> nemají, protože je to jeden modul
+     o třech plochách: tři bloky pro jeden modul byly tři místa, kde se
+     totéž psalo trochu jinak. Třídu .s-kasa-rok a .s-faktura nasazuje
+     na plochu modul (20-penize.js), aby selektory platily i mimo galerii.
+     ============================================================ */
 
-  /* Paušály. Když je částka dlouhá, ustoupí popisek, ne číslo: číslo je
-     údaj a popisek jen jeho jméno. Prostrkání čísla je užší, stejně jako
-     u obratu k limitu DPH, jinak se dvojice do šířky panelu nevejde. */
-  .s-kasa .pausal-hlava { gap: var(--s1); min-width: 0; }
-  .s-kasa .pausal-hlava > .lbl:first-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  /* Dvanáct sloupečků místo sedmi. Rozteč se musí zúžit, jinak by na
+     sloupec zbylo míň místa než na jeho obrys. Pás je 74 bodů: agent ho
+     kdysi zvedl na 128, spočítal si 847 z 874 dostupných a nezměřil to,
+     check.js pak naměřil přetečení o 53 bodů. Základna sedí dvacet bodů
+     nade dnem, protože popisek měsíce leží uvnitř pásu, tedy dvanáct bodů
+     písma a osm bodů odsazení pod čárou. Obě čísla drží obal .graf, takže
+     je zná i ryska průměru, viz etalon.css. */
+  .s-kasa-rok .bars,
+  .s-kasa-rok .graf .ref { --pas-graf: 74px; --zaklad-graf: 20px; }
+  .s-kasa-rok .bars { gap: 5px; }
+  /* Nad 400 body šířky má graf místo na vyšší pás, stejně jako na Runway.
+     Ptá se vlastní šířky, ne okna, a pravidlo musí obarvit potomky obalu:
+     kontejnerový dotaz na obal sám nedosáhne, proto se pás píše i na
+     rysku průměru. */
+  @container graf (min-width: 400px) {
+    .s-kasa-rok .bars,
+    .s-kasa-rok .graf .ref { --pas-graf: 96px; }
+    .s-kasa-rok .bars { gap: 8px; }
   }
-  .s-kasa .pausal-hlava .cislo { flex: none; letter-spacing: 0.08em; }
-
-  /* Odkazy pod obsahem. Nejsou to tlačítka, je to rytina se šipkou, tak
-     nemají plochu. Svislé odsazení drží cíl dotyku nad 44 body a šipka
-     je stejná linka jako u zpětné šipky, jen otočená. */
-  .s-kasa .odkaz {
-    display: flex;
-    align-items: center;
-    gap: var(--s1);
-    border: 0;
-    padding: 16px 0;
-    margin: -8px 0;
-    background: none;
-    cursor: pointer;
-    font-family: inherit;
+  /* Mezera mezi dvojicí a popiskem by z jednoho sloupce udělala dva, tak
+     je nula. Odsazený je jen popisek, a ten leží pod základnou, tedy ve
+     výplni: v toku by odečítal z plochy dvojice a procenta by přestala
+     platit. */
+  .s-kasa-rok .bars .bar { gap: 0; padding-bottom: var(--zaklad-graf); }
+  .s-kasa-rok .bars .bar .duo {
+    display: flex; align-items: flex-end; justify-content: center;
+    gap: 2px; width: 100%; height: 100%;
   }
-  .s-kasa .odkaz svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none; }
+  /* Obal .duo zůstal po dvojici řad a drží dnes jediný sloupec. Šířku si
+     bere podle pozice, ne celou: dvanáct plných dlaždic vedle sebe je
+     pruh, ne graf. */
+  .s-kasa-rok .bars .bar .duo i { width: 100%; max-width: 14px; border-radius: 2px 2px 0 0; }
+  /* Useknutá hlava. Zoubek je hrubší než v komponentě: sloupec je tu užší
+     než celá pozice, tedy kolem čtrnácti bodů, a osm procent by na něm
+     nebylo ani bod. */
+  .s-kasa-rok .bars .bar .duo i.usek {
+    border-radius: 0;
+    clip-path: polygon(0 0, 25% 3px, 50% 0, 75% 3px, 100% 0, 100% 100%, 0 100%);
+  }
+  /* Prázdný měsíc kreslí stopu na základně, tedy značku pozice, a nic
+     jiného. Stopu kreslí komponenta. */
+  .s-kasa-rok .bars .bar.pusto .duo i { display: none; }
+
+  /* Odometr nad deset milionů. Zmenší se počítadlo, ne plocha: T1s má
+     jedenáct číslic za 317 bodů a na telefon se nevejdou, další krok
+     stupnice pod ním je T2. */
+  .s-kasa-rok .hero.uzke { font-size: var(--t2); line-height: var(--t2-lh); }
+
+  /* Předpověď nese víc váhy než běžný seznam, tak má číslo v řezu
+     displeje a o krok větší, tedy T3 proti T5 zbytku řádku. Hustotu drží
+     .list.tight z etalonu, místní odsazení 8 bodů odešlo: je to přesně ta
+     hodnota, kterou hustý řádek už má. */
+  .s-kasa-rok .predpoved .v {
+    font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500;
+    font-size: var(--t3); line-height: var(--t3-lh); text-align: right;
+  }
+  /* Vážený díl. Stejná veličina, menší jistota, tak stojí pod jistým
+     číslem v potlačené tuši a v běžné váze textu, ne v řezu displeje.
+     Rozdíl nese materiál a velikost, ne barva. */
+  .s-kasa-rok .predpoved .vaz {
+    display: block; font-weight: 400; font-style: normal;
+    font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3);
+  }
+  /* Prázdná předpověď sedí ve stejné dráze jako její seznam, tedy krok
+     pod hlavičkou, ne krok a půl. */
+  .s-kasa-rok [data-p="predpovedPrazdno"] { margin-top: var(--s2); }
+
+  /* Jméno klienta může být dlouhé, částka se ale nesmí odsunout z plochy.
+     Ořízne se jméno, protože to se pozná i z prvních slov. Totéž platí
+     v rozpisu: částka se nezalomí nikdy, na to je to faktura. */
+  .s-faktura .head-line .title,
+  .s-faktura .list .k { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .s-faktura .head-line .num { flex: none; }
+  .s-faktura .list .v { white-space: nowrap; }
+  /* Množství v rozpisu stojí za názvem položky, ne pod ním: řádek se tím
+     nezdvojí a podklad zůstane na jedné ploše. */
+  .s-faktura .list .k .muted { margin-left: var(--s1); }
+
+  /* Štítek s QR platbou. Papír a tisk, tedy pevná bílá a pevná černá
+     v obou podobách; sytost zůstává nula, jen se nepřebarvuje podle skinu.
+     Odsazení uvnitř je klidová zóna, bez ní čtečka kód nenajde. Rozměr je
+     vlastní: 110 bodů je nejmenší štítek, který přečte i starší čtečka na
+     větší vzdálenost, a se stupnicí mezer nemá co dělat. */
+  .s-faktura .qr {
+    display: inline-grid; width: 110px; height: 110px; padding: 9px;
+    border-radius: 3px; background: #fff; box-shadow: 0 0 0 1px var(--rule-d);
+  }
+  .s-faktura .qr i { background: none; }
+  .s-faktura .qr i.on { background: #000; }
+  /* Prázdný štítek. V galerii se kód nepočítá, tak je na papíře jen jeho
+     jméno. Není to chyba, je to nepotištěný štítek. */
+  .s-faktura .qr:empty { place-items: center; }
+  .s-faktura .qr:empty::after {
+    content: "QR platba"; font-size: var(--t6); line-height: var(--t6-lh);
+    font-weight: 500; letter-spacing: var(--t6-ls); text-transform: uppercase; color: #6b6b6b;
+  }
 </style>
 <div class="phone">
   <div class="screen s-kasa" data-slot="kasa">
@@ -343,6 +330,11 @@
     </div>
 
     <div class="stage">
+
+      <!-- Stavový mikropopisek stojí NAD oběma drahami, protože odpovídá
+           na otázku "kdy jsem" a ta platí pro obě naráz. Vybírá ho to, že
+           za ním teprve přijde hlava s hlavním číslem (app.css). -->
+      <span class="lbl mt3" data-p="datum">Pondělí 4. srpna</span>
 
       <div class="pair mt3 deska-hlava">
         <span class="lbl" data-p="mesic">Hotovo, srpen</span>
@@ -357,46 +349,93 @@
           </div>
           <span class="lbl">Kč</span>
         </div>
-        <!-- Dvanáct měsíců zpátky, tenhle měsíc plnou tuší. Devátý dílek je
-             stopa, tedy měsíc, ve kterém nebylo nic: prázdno je stav, ne
-             díra v grafu. -->
+      </div>
+
+      <!-- BOK, první díl. Stojí ve značkách hned za hlavou schválně,
+           i když doktrína chce pořadí hlava, ČELO, BOK: v tomhle kusu
+           není jediný prvek, na který jde zaostřit, takže tabulátor
+           z hlavičky do kontextu skočit nemůže. Na telefonu, kde je
+           dráha jedna, tím rozpad zůstává hned pod počítadlem, ke
+           kterému patří, a to je jediný důvod, proč tu stojí. Ťukací
+           řádky jsou až v druhém dílu boku, a ten je poslední. -->
+      <div class="deska-bok" data-p="bokRozpad">
+        <div class="list tight rozpad mt3" data-p="rozpad">
+          <div class="row">
+            <span class="k">Zaplaceno</span>
+            <span class="v" data-p="zaplaceno">20 000</span>
+          </div>
+          <!-- K faktuře je jediný údaj, který sem přišel z Panelu.
+               Na Cash v rozpadu chyběl, protože ho dřív počítaly zapsané
+               hodiny; dnes ho počítá cena zakázky po předání minus
+               vystavené faktury, tedy penize().nefakturovano. Se
+               zaplaceným dává dohromady přesně to, co stojí na
+               klapkách. -->
+          <div class="row">
+            <span class="k">K faktuře</span>
+            <span class="v" data-p="faktura">30 000</span>
+          </div>
+          <!-- Po splatnosti stojí ve značkách PŘED čekáním, i když se
+               čte pod ním: při nenulové částce se propadne na konec
+               seznamu a ztmavne, a je to pohyb, ne přeskládání. Kdyby
+               stálo poslední už ve značkách, nebylo by se odkud propadat.
+               Klidová poloha je proto třetí řádek. -->
+          <div class="row propadla" data-p="radekPoSplatnosti">
+            <span class="k">Po splatnosti</span>
+            <span class="v" data-p="poSplatnosti">10 000</span>
+          </div>
+          <div class="row" data-p="radekCeka">
+            <span class="k">Čeká</span>
+            <span class="v muted" data-p="ceka">0</span>
+          </div>
+        </div>
+
+        <!-- Prázdno sedí ve stejné dráze jako rozpad, který nahrazuje.
+             Je to totéž místo na desce, mění se jen to, co v něm leží. -->
+        <div class="prazdno mt3" data-p="prazdno" hidden>
+          <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
+          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
+          <b>V kase nic není</b>
+          Žádná zaplacená ani vystavená faktura. Až vystavíš první podklad
+          k faktuře, sečte se to sem samo.
+        </div>
       </div>
 
       <div class="rule bleed mt3"></div>
 
-      <div class="list tight rozpad-pole mt2 deska-bok" data-p="rozpad">
-        <div class="row">
-          <span class="k">Zaplaceno</span>
-          <span class="v" data-p="zaplaceno">20 000</span>
-        </div>
-        <div class="row" data-p="radekCeka">
-          <span class="k">Čeká</span>
-          <span class="v muted" data-p="ceka">0</span>
-        </div>
-        <div class="row propadla" data-p="radekPoSplatnosti">
-          <span class="k">Po splatnosti</span>
-          <span class="v" data-p="poSplatnosti">10 000</span>
-        </div>
-      </div>
+      <!-- Kontrolka z Panelu. Drží jednu věc, tu nejstarší, a když nehoří
+           nic, zhasne a řádek to napíše. Prázdná kontrolka je stav, ne
+           chyba: znamená uklizeno.
 
-      <div class="prazdno" data-p="prazdno" hidden>
-        <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
-        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
-        <b>V kase nic není</b>
-        Žádná zaplacená ani vystavená faktura. Až vystavíš první podklad
-        k faktuře, sečte se to sem samo.
+           Je to řádek seznamu, ne dvojice ve vodorovném stohu, a je to
+           oprava změřené vady: na Panelu to byl .hstack o výšce 20 bodů,
+           přitom se do něj ťukalo a vedl na obrazovku toho, co hoří.
+           Jednoúrovňový řádek má 44 bodů, tedy přesně minimální cíl
+           dotyku z doktríny, a s ním i vrstvu stavu pod textem. -->
+      <div class="list horici mt2">
+        <div class="row" data-p="horiRadek">
+          <span class="k">
+            <i class="lamp" data-p="lampa"></i>
+            <span data-p="hori">Faktura 002 po splatnosti</span>
+          </span>
+        </div>
       </div>
 
       <div class="pair mt3">
-        <div class="head-line">
+        <div class="head-line zkrat">
           <span class="dph-hlava">
             <i class="lamp off" data-p="dphLampa"></i>
             <span class="lbl">DPH, letos</span>
           </span>
-          <span class="lbl dph-cislo" data-p="dphCislo">500 000 / 2 000 000</span>
+          <span class="lbl cislo" data-p="dphCislo">500 000 / 2 000 000</span>
         </div>
-        <div class="gauge pasek mt1" data-p="dphPasek" role="img"
-             aria-label="Obrat proti limitu pro plátcovství DPH, schodová čára je průběh roku po měsících">
+        <!-- Dráha je ukazatel s hodnotou, ne obrázek, tak to hlásí čtečce
+             rolí progressbar a trojicí hodnot. Do 19. srpna nesla role img
+             a odečítač z ní přečetl jen popis; kolik z limitu je vyčerpáno,
+             se dalo zjistit jedině z čísla vedle popisku. -->
+        <div class="gauge pasek mt1" data-p="dphPasek" role="progressbar"
+             aria-valuemin="0" aria-valuemax="2000000" aria-valuenow="500000"
+             aria-valuetext="500 000 z 2 000 000 Kč, tedy 25 procent limitu"
+             aria-label="Obrat proti limitu pro plátcovství DPH">
           <i class="hladina" data-p="dphHladina" style="width:25.00%"></i>
           <svg class="schody" viewBox="0 0 100 100" preserveAspectRatio="none"
                aria-hidden="true">
@@ -410,7 +449,7 @@
         </div>
       </div>
 
-      <div class="hstack mt2">
+      <div class="hstack mt3">
         <div class="gauge sklo" data-p="danSklo" role="img"
              aria-label="Díl měsíčního příjmu, který nezůstane: daň plnou tuší, provoz šrafou">
           <i class="hladina" data-p="danHladina" style="height:30%"></i>
@@ -423,23 +462,39 @@
         </div>
       </div>
 
-      <div class="mt2" data-p="pausalBlok">
-        <div class="head-line pausal-hlava">
-          <span class="lbl">Paušály z péče</span>
-          <span class="lbl tab nowrap cislo" data-p="pausal">10 000 Kč měsíčně</span>
+      <!-- BOK, druhý díl. Ve značkách poslední, protože tady leží tři
+           ťukací řádky a doktrína chce, aby tabulátor šel hlava, ČELO,
+           BOK. Na telefonu tím obojí dosedne na konec desky, kam patří:
+           paušál je obchodní údaj a cesty jsou odbočky. -->
+      <div class="deska-bok" data-p="bokCesty">
+        <div class="mt3" data-p="pausalBlok">
+          <div class="head-line zkrat">
+            <span class="lbl">Paušály z péče</span>
+            <span class="lbl cislo" data-p="pausal">10 000 Kč měsíčně</span>
+          </div>
+          <div class="pod mt1" data-p="pausalPece">2 klienti v péči nemají paušál.</div>
         </div>
-        <div class="pod" data-p="pausalPece">2 klienti v péči nemají paušál.</div>
-      </div>
 
-      <div class="head-line mt3">
-        <button class="odkaz" data-go="kasa-rok">
-          <span class="lbl">Rok a předpověď</span>
-          <svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
-        </button>
-        <button class="odkaz" data-go="nabidky">
-          <span class="lbl">Proposals</span>
-          <svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
-        </button>
+        <!-- Tři cesty, dvě z nich na vysunutou plochu téhož modulu a jedna
+             na cizí obrazovku. Zónová doktrína říká, že BOK nenese
+             navigaci; tohle navigace v jejím smyslu není, rozcestník nese
+             lišta. Jsou to cesty ke zdroji čísel, která v boku stojí:
+             odkud se rok bere, kde se z něj udělá faktura a kde leží
+             peníze, které ještě nikdo neslíbil. -->
+        <div class="list cesty mt3">
+          <div class="row" data-go="kasa-rok">
+            <span class="k">Rok a předpověď</span>
+            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
+          </div>
+          <div class="row" data-go="faktura">
+            <span class="k">Podklad k faktuře</span>
+            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
+          </div>
+          <div class="row" data-go="nabidky">
+            <span class="k">Proposals</span>
+            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
+          </div>
+        </div>
       </div>
 
     </div>

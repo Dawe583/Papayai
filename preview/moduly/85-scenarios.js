@@ -36,7 +36,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   'use strict';
 
   var D = window.Etalon.data;
-  var O = window.Etalon.obrazovky;
 
   // Pohyb a zvuk jsou volitelné vrstvy sestavení, obrazovka se o ně
   // nesmí opřít. Když chybí, počítadlo jen zapíše text a pult je tichý.
@@ -58,9 +57,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var OBZOR = 52;
 
   // Kolik varování se vypíše celých. Zbytek je jeden tichý řádek, který
-  // je otevře v plachtě. Věty ze scenar() jsou dlouhé schválně, každá
-  // říká i důvod, a čtyři takové by z obrazovky udělaly leták.
+  // je rozbalí na místě. Věty ze scenar() jsou dlouhé schválně, každá
+  // říká i důvod, a čtyři takové by z plochy udělaly leták.
+  //
+  // DO SLOUČENÍ OBRAZOVEK JE OTEVÍRALA DRUHÁ PLACHTA a to už nejde:
+  // Scenarios je od téhle chvíle samo vysunutá plocha a v appce je právě
+  // jeden uzel id="plocha", takže by plachta z plachty tu první zahodila
+  // i s rozdrženou pákou. Rozbalení na místě je navíc kratší cesta:
+  // varování se čte k číslu nad ním a nemá smysl je od něj oddělovat.
   var VAROVANI_STROP = 1;
+
+  // Jsou varování rozbalená? Je to stav ovládání, ne dat, takže se nikam
+  // neukládá a se zavřením plochy zaniká.
+  var rozbaleno = false;
 
   // Šířka hlavice šoupátka. Musí sedět s .paka .hlavice v 28-scenarios.html:
   // dráha je o ni na obou koncích zkrácená, aby poloha hlavice a poloha
@@ -454,15 +463,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
 
     var vs = v.varovani || [];
-    vs.slice(0, VAROVANI_STROP).forEach(function (x) { radky.push(veta('dlouha', x.text)); });
+    var kolik = rozbaleno ? vs.length : VAROVANI_STROP;
+    vs.slice(0, kolik).forEach(function (x) {
+      radky.push(veta(rozbaleno ? '' : 'dlouha', x.text));
+    });
 
-    // Věta má na desce strop tři řádky a víc než jedna se jich sem
+    // Věta má na ploše strop tři řádky a víc než jedna se jich sem
     // nevejde vůbec. Cesta k celému znění proto stojí u každého
     // varování, ne až u druhého: useknutá věta bez pokračování by
     // z varování udělala nápis.
     if (vs.length) {
-      radky.push('<div class="veta vic" data-akce="vice">Celé znění' +
-        (vs.length > 1 ? ', ' + kusy(vs.length, 'poznámka', 'poznámky', 'poznámek') : '') +
+      radky.push('<div class="veta vic" data-akce="vice">' +
+        (rozbaleno ? 'Sbalit' : 'Celé znění' +
+          (vs.length > 1 ? ', ' + kusy(vs.length, 'poznámka', 'poznámky', 'poznámek') : '')) +
         '</div>');
     }
 
@@ -620,6 +633,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!a) return;
     if (!s.zakazka) { a.rekni('Zatáhni napřed za páku Zakázka'); return; }
 
+    // Plocha se zavírá dřív, než se přepne obrazovka. Do sloučení
+    // obrazovek tady žádná plachta nebyla; kdyby zůstala otevřená,
+    // ležela by přes formulář nové zakázky a psalo by se pod ni.
+    a.zavriPlochu();
     a.jdi('nova');
 
     // Vyplňuje se až po přepnutí. Formulář si při prvním otevření pole
@@ -631,15 +648,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var cena = form.querySelector('[data-pole="cena"]');
     if (cena) cena.value = D.cislo(s.zakazka);
     a.rekni('Cena ze scénáře');
-  }
-
-  function plachtaPoznamek(el) {
-    var a = A();
-    if (!a) return;
-    var vs = D.scenar(zmeny(stav(el))).varovani || [];
-    a.plachta('Co runway nespočítá', vs.map(function (x, i) {
-      return '<div class="txt dim' + (i ? ' mt2' : '') + '">' + esc(x.text) + '</div>';
-    }).join(''));
   }
 
   // ============================================================
@@ -674,22 +682,46 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ukaz(el, 'cesta', s.zakazka > 0);
   }
 
-  O.scenarios = {
+  /* ===== VYSUNUTÁ PLOCHA =====
+     Do sloučení obrazovek na jedenáct (docs/16-backlog.md, položka 12) to
+     byla obrazovka. Runway ji pohltil a Scenarios se vysouvá z ryté řádky
+     pod grafem: je to pořád tatáž runway, jen se na ni ptám "co když".
 
-    sestav: function (el) {
-      var pult = el.querySelector('.pult');
-      if (pult) navazPult(el, pult);
+     Proč plocha a ne oddíl na desce Runwaye: pult je vystouplý předmět
+     a Runway smí mít na desce jeden, tedy tlačítko výzvy bez zůstatku.
+     Dva by porušily pravidlo o jednom předmětu na desku.
 
-      el.addEventListener('keydown', function (e) { klavesa(el, e); });
+     Značky bydlí dál v 28-scenarios.html a sestavení je uloží do
+     <template data-plocha="scenarios">. Ovládání se navazuje na tělo
+     plachty, protože se plachta při každém otevření skládá znovu.
 
-      el.addEventListener('click', function (e) {
-        var t = e.target.closest('[data-akce]');
-        if (!t) return;
-        if (t.dataset.akce === 'vice') { plachtaPoznamek(el); return; }
-        if (t.dataset.akce === 'doNove') doNoveZakazky(el);
-      });
-    },
+     Data se pod plochou mění jedině tažením páky, a to překreslí kresli()
+     samo. Rám o ní neví a nepřekresluje ji: scénář se neukládá, je to
+     myšlenkový pokus. */
+  window.Etalon.plochy = window.Etalon.plochy || {};
 
-    kresli: kresli
+  window.Etalon.plochy.scenarios = function () {
+    var a = A();
+    if (!a) return;
+    var sablona = document.querySelector('template[data-plocha="scenarios"]');
+    if (!sablona) return;
+    var el = a.plachta('Scenarios', sablona.innerHTML);
+    if (!el) return;
+    if (el.parentNode) el.parentNode.classList.add('s-scenarios');
+    rozbaleno = false;
+
+    var pult = el.querySelector('.pult');
+    if (pult) navazPult(el, pult);
+
+    el.addEventListener('keydown', function (e) { klavesa(el, e); });
+
+    el.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-akce]');
+      if (!t) return;
+      if (t.dataset.akce === 'vice') { rozbaleno = !rozbaleno; kresli(el); return; }
+      if (t.dataset.akce === 'doNove') doNoveZakazky(el);
+    });
+
+    kresli(el);
   };
 })();

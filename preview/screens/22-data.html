@@ -1,4 +1,11 @@
-<!-- Data a záloha. Zásada tři z konceptu zní, že moje data zůstávají moje,
+<!-- Data a záloha. Podle mapy sloučení (docs/16-backlog.md, položka 12)
+     tuhle obrazovku pohltil Settings a je tam celá jako pátá zásuvka;
+     obsluhuje ji týž kód, tedy O.data.sestav a kresliData v 50-system.js.
+     Vlastní obrazovka zůstává, protože na ni vede rejstřík a protože pod
+     krytkou má o spínač víc: Vrátit ukázková data, které v ostré appce
+     nikdy nesvítí. Tady se proto dělá jen tokenový průchod, ne vlastní
+     kompozice.
+     Zásada tři z konceptu zní, že moje data zůstávají moje,
      a to je splněné teprve tehdy, když jdou celá vzít a odnést jinam.
      Proto je uložení zálohy jediný vystouplý předmět na obrazovce: ze všeho,
      co se tu dá udělat, je nejdůležitější.
@@ -55,7 +62,7 @@
      je vzduch, který se nemá čím vyplnit. Bez nich by spodní hrana krytky
      splynula s rytou linkou lišty. Deset bodů je z těch 41, které ušetřila
      hlavička, takže deska celkem nenarostla. */
-  .s-data .krytka { position: relative; flex: none; margin-bottom: 10px; }
+  .s-data .krytka { position: relative; flex: none; margin-bottom: var(--s1); }
   .s-data .krytka .spinace { display: flex; gap: 10px; }
   .s-data .krytka .spinac {
     flex: 1;
@@ -64,9 +71,11 @@
     border: 0;
     border-radius: 10px;
     font: inherit;
-    font-size: 11px;
-    line-height: 1.2;
-    letter-spacing: 0.06em;
+    /* T6 i s prokládáním, spínač je ražený štítek jako .lbl. Bylo to
+       11 bodů s prokládáním 0.06em, tedy dvě čísla vybraná okem. */
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
+    letter-spacing: var(--t6-ls);
     text-transform: uppercase;
     color: var(--ink-2);
     cursor: pointer;
@@ -137,7 +146,10 @@
       <i class="vzduch"></i>
 
       <span class="lbl mt4">Načíst</span>
-      <div class="list tight">
+      <!-- Klidová hustota, ne hustá: na oba řádky se ťuká, takže musí
+           měřit aspoň 44 bodů (03-design.md, Přístupnost bod 9). Hustý
+           řádek měří 36 a je pro výčty ke čtení, ne pro cíle pod prstem. -->
+      <div class="list">
         <div class="row" data-akce="import">
           <span class="k">Zálohu QuantX</span>
           <span class="v muted">soubor JSON</span>
@@ -145,6 +157,16 @@
         <div class="row" data-akce="fakturoid" data-p="fakturoid">
           <span class="k">Z Fakturoidu</span>
           <span class="v muted">export faktur</span>
+        </div>
+        <!-- Záloha, kterou si udělalo stažení databáze dolů při prvním
+             srovnání (preview/sklad.js, klíč etalon-sklad-zaloha).
+             Řádek je ve znamení SKRYTÝ a 50-system.js ho odkrývá jedině
+             tehdy, když ta záloha v přístroji doopravdy leží: nabídnout
+             návrat k něčemu, co není, je horší než ten návrat nemít.
+             Krok 16 z okruhu Databáze. -->
+        <div class="row" data-akce="skladZaloha" data-p="skladZaloha" hidden>
+          <span class="k">Přístroj před stažením z databáze</span>
+          <span class="v muted" data-p="skladZalohaKdy">záloha</span>
         </div>
       </div>
 

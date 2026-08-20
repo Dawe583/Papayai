@@ -157,11 +157,25 @@ const OUT = process.env.ETALON_OUT || '/tmp/etalon-dev';
    se to nedá zmenšit, jinak se sem nesmí zapsat. Kdo obrazovku zkrátí
    tak, že se vejde, ať řádek smaže. */
 const VYJIMKY = {
-  // Odkazů jsou čtyři, ne dva: Data, Připojení, Přihlášení a Rejstřík.
-  // Přihlášení přibylo a nestálo ani bod, mřížka .cesty měla volnou
-  // buňku. Změřeno: přetečení 261 bodů s odkazem i bez něj.
-  'Settings': 'hodnoty pro runway na desce, čtyři šuplíky a čtyři odkazy; '
-    + 'runway podle pravidla 4 do šuplíku nesmí a seznam roste s funkcemi appky',
+  // PŘEPOČÍTÁNO PO DÁVCE 4, kdy Settings podle mapy sloučení pohltil Data
+  // a zálohu i Připojení. Přetečení bylo 240 bodů se čtyřmi šuplíky
+  // a čtyřmi odkazy, teď je 614 se šesti šuplíky a dvěma odkazy.
+  //
+  // Odkud těch 374 bodů navíc: dvě čela zásuvek stojí 88 bodů a jejich
+  // otevřený obsah zbytek. V rámečku galerie jsou totiž VŠECHNY zásuvky
+  // otevřené, protože je otevírá 50-system.js podle šířky OKNA (práh
+  // 1186), a okno galerie měří 1240; rámeček uvnitř něj má 302 bodů, ale
+  // media dotaz o rámečku neví. V appce na telefonu jsou zásuvky zavřené
+  // a přetečení je 240 jako dřív.
+  //
+  // Co se nedá ubrat: hodnoty pro runway (zůstatek, den, odběr, tvar daně)
+  // do zásuvky podle pravidla 4 v 50-system.js nesmí, a zásuvek je šest
+  // proto, že Settings pohltil dvě obrazovky. Na stole to problém není:
+  // rejstřík skupin v BOKU je lepivý, takže drží u horní hrany, a hlava
+  // obrazovky nad ohybem zůstává.
+  'Settings': 'hodnoty pro runway na desce, šest šuplíků a dva odkazy; runway '
+    + 'podle pravidla 4 do šuplíku nesmí a v rámečku galerie jsou všechny '
+    + 'zásuvky otevřené, protože práh 1186 se ptá okna, ne rámečku',
   // Přetečení změřené v appce, ne v rámečku: iPhone 16 (402 na 874)
   // 27 bodů nepřipojený a 0 připojený, iPhone 14 (390 na 844) 57 a 40,
   // iPhone SE (375 na 667) 234 a 232. Rámeček galerie je 302 na 648,
@@ -173,9 +187,12 @@ const VYJIMKY = {
   // se připojil. Návod na vyrobení tokenu jen ke čtení už za rozbalením
   // je (ušetřil 224 bodů) a dál se sbalit nedá: schovat se smí to, co
   // si člověk přečte jednou, ne to, k čemu tlačítkem svoluje.
+  // Po dávce 4 měří přetečení v rámečku 11 bodů: seznam lidí odešel do
+  // BOKU, takže na stole stojí vedle formuláře, ne pod ním, a na telefonu
+  // se nezměnilo nic.
   'Připojení k GitHubu': 'souhlas, pole na token a seznam lidí na jedné '
     + 'desce; návod k tokenu už je za rozbalením a věta o tom, co se '
-    + 'odesílá, se schovat nesmí',
+    + 'odesílá, se schovat nesmí, protože zásuvka je schování',
   // Detail klienta roste se seznamem zakázek, tedy je to rolující se
   // obrazovka z podstaty a byla jí dřív, než na ni přibyla krytka
   // Smazat kartu. Změřeno v appce, ne v rámečku, na kartě s jednou,
@@ -195,60 +212,150 @@ const VYJIMKY = {
   // Napsat s adresou (109) plus Slíbit (72) z toho nechá jedenáct.
   'Detail klienta': 'roste se seznamem zakázek, na iPhonu SE přetékal '
     + 'o 87 bodů při čtyřech zakázkách už před krytkou Smazat kartu',
+  // VÝJIMKY ZE SLOUČENÍ OBRAZOVEK, dávky Clients a Pending, Radar
+  // a Termíny. Všechny mají tutéž příčinu a je změřená: rámeček
+  // galerie má plochu 246 na 505 bodů, kdežto appka na iPhonu 14
+  // (390 na 844) má 334 na 719, tedy o 214 bodů vyšší. Obrazovka, která
+  // po sloučení nese obsah dvou nebo tří bývalých obrazovek, se do
+  // rámečku nevejde, do appky ano. Změřeno projdi.js nad sestavenou
+  // appkou se zkušebními daty, přetečení plochy v bodech:
+  //
+  //   pohled     rámeček 302x648    appka 390x844
+  //   klienti          362                0
+  //   sliby            208                0
+  //   terminy          119              284
+  //
+  // Slabší pravidlo, které od sloučení platí (docs/16-backlog.md,
+  // položka 12): hlava obrazovky, tedy popisek, hlavní číslo, přístroj
+  // a volič, drží nad ohybem, pod ohyb smí jen seznam. To všechny tři
+  // splňují. Změřeno v appce na 402 na 874, kde je plocha 370 na 747:
+  // hlava končí 69 bodů pod horní hranou plochy na Clients, 208 na
+  // Pending a 124 na Deadlines, tedy hluboko nad ohybem.
+  'Clients': 'kartotéka pohltila Detail klienta a rozbalená karta nese '
+    + 'jeho tělo celé: dvě čísla, další krok, seznam zakázek, kontakt '
+    + 'a krytku na smazání; v appce se krabice otevírá zavřená, takže '
+    + 'přetečení je nula, v rámečku 362 bodů jen s jednou rozbalenou '
+    + 'kartou, která je návrhová pravda téhle obrazovky',
+  'Promises': 'Pending pohltil Promises, Proposals a Dnešek z Panelu, '
+    + 'takže nad seznamem stojí hlavní číslo, volič o dvou polohách '
+    + 'a Dnešek, a pod ním jedno tlačítko; v appce na 390 na 844 je '
+    + 'přetečení nula, v rámečku 208 bodů a pod ohybem je jenom seznam',
+  // Fragment Deadlines zůstává v galerii jako referenční list, značku
+  // v nabídce ale nemá: Radar ho pohltil do polohy voliče Termíny
+  // (docs/16-backlog.md, položka 12) a do appky se na něj chodí
+  // rejstříkem v Settings. Měření tím neztrácí smysl, kreslí ho týž
+  // modul 70-terminy.js, kterému Radar půjčuje plochu.
+  'Deadlines': 'seznam dostal předěly po týdnech (dva lepivé nadpisy po '
+    + '48 bodech už ve dvouřádkové ukázce) a dvě čtení k hlavnímu číslu '
+    + 'v boku; obrazovka se rolovala i předtím, změřeno v appce 284 bodů '
+    + 'na sedmi povinnostech po třech pruzích, a předěly jsou to jediné, '
+    + 'čím se tenhle týden pozná od termínu za rok',
   'První spuštění': 'čtyři gesta a tři čísla, bez nich se přístroj neuvede do provozu',
-  // JEDINÁ VÝJIMKA, KTEROU PŘINESLA TYPOGRAFICKÁ STUPNICE, a je přiznaná
-  // do bodu. Obsah končí 19 bodů nad lištou, žádaných je 24, tedy pět
-  // bodů chybí. Nic není useknuté a nic nepřekrývá lištu: změřeno
-  // v galerii, krabice posledního prvku (tlačítko Runway) končí 10,8
-  // bodu NAD dnem plochy. Přes je jen vzduch, který si plocha drží
-  // pseudoprvkem .ram .stage::after, tedy těch 24 bodů samotných.
-  //
-  // ODKUD TO JE, změřeno na obdélnících dětí .stage před stupnicí a po
-  // ní: vzduch nad lištou byl 30 bodů, teď je 19, obsah tedy vyrostl
-  // o 11. Skládá se to z hlavního čísla T1s (44 krát 0,94 = 41,4 na 48,
-  // +6,6), rytého popisku T6 (15,2 na 16, +0,8), téhož popisku uvnitř
-  // tlačítka, kde prohlížeč dával formulářovému prvku vlastní řádkování
-  // (12 na 16, +4), statistik (+0,8) a hlavičky sekce (+0,8), proti
-  // tomu seznam ubral 0,6 a linka 1. Součet dílů je 11,5, měřený rozdíl
-  // 11; rozdíl dělá zaokrouhlení měřítka rámečku 0,78.
-  //
-  // Tři body, které si vzala lišta (popisek slotu z 9 na 12), jsou už
-  // vrácené v etalon.css, .dock .slots 15 na 12, a lišta měří 89 bodů
-  // jako před stupnicí. Zbylých pět leží v číslech, která přikazuje
-  // závazný popis systému (T1s 48, T6 12 s řádkováním 16), a uvnitř
-  // etalon.css se sundat nedají, aniž by se stupnice přepsala.
-  //
-  // CO SE NA OBRAZOVCE NEDÁ ZMENŠIT: dvanáct sloupečků roku, tři čísla
-  // pod nimi a předpověď po měsících odpovídají každé na jinou otázku
-  // a předpověď je podle 06-penize.md těžiště celého modulu, ne poznámka
-  // pod čarou. Navíc se obrazovka v appce roluje tak jako tak a rolovala
-  // se i před stupnicí: fragment ukazuje dva řádky jako ukázku tvaru,
-  // kdežto předpověď má šest měsíců. Změřeno v sestavené appce se
-  // zkušebními daty (osm zakázek), přetečení plochy v bodech, před
-  // stupnicí a po ní: iPhone Air 402 na 874 nula a nula, iPhone 14
-  // 390 na 844 nula a nula, iPhone SE 375 na 667 122 a 129, Android
-  // 360 na 780 devět a 16.
-  //
-  // Řádek se smaže, jakmile obrazovková dávka obsah zkrátí. Do té doby
-  // je to přiznaných pět bodů vzduchu, ne skrytá vada.
-  'Cash, rok a předpověď': 'obsah končí 19 bodů nad lištou místo 24 a nic '
-    + 'není useknuté; pět bodů je cena závazné stupnice (hlavní číslo '
-    + '41,4 na 48, rytý popisek 15,2 na 16 a v tlačítku 12 na 16) '
-    + 'a v appce se obrazovka roluje kvůli šesti měsícům předpovědi tak '
-    + 'jako tak, změřeno na iPhonu SE 122 bodů už před stupnicí',
-  // Jediná výjimka, která platí JEN pro tenhle rámeček a ne pro appku.
-  // Rámeček galerie měří 302 bodů na šířku, což není žádný iPhone: nejužší,
-  // který iOS obsluhuje, má 375. Nabídka proto v galerii zůstává na dvou
-  // sloupcích a osmnáct modulů se do devíti řad nevejde. V appce se od
-  // 360 bodů výš kreslí ve třech sloupcích, tedy v šesti řadách, a vejde
-  // se od iPhonu SE nahoru (změřeno: 375 na 667 přetečení 0, 390 na 844
-  // přetečení 0, 1440 na 900 čtyři sloupce a přetečení 0).
-  'Hlavní nabídka': 'osmnáct modulů, rámeček galerie je užší než každý '
-    + 'skutečný telefon, v appce se od 360 bodů kreslí tři sloupce',
+  /* SLOUČENÍ OBRAZOVEK NA JEDENÁCT, první dávka (docs/16-backlog.md,
+     položka 12). Obě obrazovky vznikly složením několika a rostou o to,
+     co pohltily; obě proto rolují a obě to mají přiznané číslem.
+
+     Platí slabší, ale měřitelné pravidlo z mapy sloučení: hlava obrazovky
+     (popisek, hlavní číslo, přístroj, volič) drží nad ohybem a pod ohyb
+     smí jen seznam. Změřeno v SESTAVENÉ appce se zkušebními daty, ne
+     v rámečku galerie:
+
+       obrazovka   402 na 874                1440 na 900
+       Cash        přetečení 9, hlava 127    přetečení 0, hlava 200
+       Runway      přetečení 679, hlava 224  přetečení 237, hlava 228
+
+     Hlava je vzdálenost spodní hrany .deska-hlava od horní hrany plochy,
+     tedy do ohybu (747 na telefonu, 876 na stole) zbývá na Cash 620 a na
+     Runwayi 523 bodů. U Cash je navíc celé přetečení jen vzduch: obsah
+     končí 24 bodů nad dnem a devět z těch čtyřiadvaceti drží .stage::after,
+     tedy odstup od lišty, ne text.
+
+     Rámeček galerie je 302 na 648, tedy užší i nižší než každý skutečný
+     telefon, a přetéká víc: Cash 227 a Runway 857. */
+  'Cash': 'domovská obrazovka appky, složená ze čtyř; v appce na 402 '
+    + 'přetéká o 9 bodů a je to vzduch pod obsahem, na 1440 o nula, '
+    + 'a hlava s počítadlem drží 620 bodů nad ohybem',
+  'Runway': 'runway, pipeline a pohlcený Audit na jedné desce; hlava '
+    + 's hlavním číslem drží 523 bodů nad ohybem a pod ohyb jdou jen '
+    + 'seznamy, tedy Co přijde a nálezy Auditu',
+  /* PĚT OBRAZOVEK Z RODIN JOBS A INBOX, zbylých po rozpracovaných dávkách.
+     Přetékají jedině v rámečku galerie a je to změřené na obojím. Rámeček
+     dává ploše 302 na 648 bodů, kdežto nejmenší telefon, který appka
+     obsluhuje, dává 343 na 540 a iPhone 16 dává 370 na 747. Vlevo je
+     přetečení plochy v rámečku, vpravo vzduch nad lištou v sestavené
+     appce, kde je přetečení na všech třech telefonech nula:
+
+       obrazovka        rámeček 302x648   375x667   390x844   402x874
+       Jobs                    33            189       366       416
+       Detail zakázky         100            348       525       555
+       Nová zakázka            21             38       215       245
+       Inbox                    5            234       411       441
+       Search                 197             24        24        24
+
+     Žádaných je 24 bodů nad lištou a všech pět je má, tedy se v appce
+     ani jedna neroluje a nic není useknuté. Search jich má přesně 24 na
+     všech třech telefonech, protože pod seznamem nálezů už nestojí nic
+     než odstup, který si plocha drží pseudoprvkem .stage::after.
+
+     Co se nedá ubrat: Jobs pohltil Novou zakázku i Board (docs/16-backlog.md,
+     položka 12), takže nad seznamem stojí součet a v BOKU filtr Já
+     a Všichni i zásuvka doplacených, a to jsou tři různé otázky. Detail
+     zakázky je jediný detail, který zůstal obrazovkou, a má pět polí
+     k psaní a sklopnou krytku na mazání. Nová zakázka má šest polí ve
+     dvou skupinách a míň jich formulář mít nemůže. Inbox pohltil Capture
+     i Search, takže drážka hledání stojí nad seznamem a odejít z ní
+     nesmí. */
+  'Jobs': 'seznam se součtem, filtr Já a Všichni a zásuvka doplacených po '
+    + 'pohlcení Nové zakázky a Boardu; v rámečku galerie 33 bodů, v appce '
+    + 'přetečení nula a nad lištou 366 bodů na 390 na 844',
+  'Detail zakázky': 'pět polí k psaní, fázový pásek a sklopná krytka na '
+    + 'mazání na jedné desce; v rámečku galerie 100 bodů, v appce přetečení '
+    + 'nula a nad lištou 525 bodů na 390 na 844',
+  'Nová zakázka': 'šest polí ve dvou skupinách, míň jich formulář mít '
+    + 'nemůže; v rámečku galerie 21 bodů, v appce přetečení nula a nad '
+    + 'lištou 215 bodů na 390 na 844 a 38 i na iPhonu SE',
+  'Inbox': 'hromádka nezařazených s drážkou hledání nad seznamem, protože '
+    + 'Inbox pohltil Capture i Search; v rámečku galerie 5 bodů, v appce '
+    + 'přetečení nula a nad lištou 411 bodů na 390 na 844',
+  'Search': 'drážka hledání se podle kroku 18 nikam nestěhuje a nález nese '
+    + 'dva řádky; v rámečku galerie 197 bodů, v appce přetečení nula a nad '
+    + 'lištou přesně žádaných 24 bodů na 375, 390 i 402',
+  // Report po dávce 4. Papír s textem má dolní mez osm řádek (160 bodů)
+  // a je to laťka z preview/projdi.js, ne volba: bez ní se papír smrskl
+  // na 24 bodů, tedy na jednu řádku z patnácti, a smysl obrazovky je text
+  // ke zkopírování. Rámeček galerie měří 302 na 648, tedy míň než každý
+  // skutečný telefon, takže se o ty body přetéká; na iPhonu 402 na 874 je
+  // přetečení nula. Hlava obrazovky (popisek, hlavní číslo, stupnice
+  // týdnů) drží nad ohybem i tady, pod ohyb jde jen papír a BOK.
+  'Report': 'papír s textem má dolní mez osm řádek podle brány v projdi.js, '
+    + 'jinak z něj v rámečku galerie zbyla jedna; rámeček je nižší než '
+    + 'každý skutečný telefon a v appce na 402 na 874 je přetečení nula',
+  // VÝJIMKA NA CASH, ROK A PŘEDPOVĚĎ ODSUD ODEŠLA, a odešla dvakrát.
+  // Přinesla ji typografická stupnice (obsah končil 19 bodů nad lištou
+  // místo žádaných 24, tedy pět bodů vzduchu, nic useknutého) a dávka 4
+  // ji ještě jednou zapsala se stejným číslem. Se sloučením obrazovek
+  // ale zanikla její příčina: rok s předpovědí přestal být obrazovkou
+  // a je z něj vysunutá plocha Cash, kterou tahle brána neměří, protože
+  // v galerii stojí jako fragment bez lišty. Změřeno po přestavbě:
+  // 41 bodů nad lištou, tedy nad žádanými 24. Sloučený tvar je závazný,
+  // takže se řádek nevrací.
+
+  // VÝJIMKA NA HLAVNÍ NABÍDKU ODSUD TAKY ODEŠLA. Znělo to na osmnáct
+  // modulů, které se v rámečku 302 na 648 do devíti řad nevejdou.
+  // Po sloučení jich je deset, dělí se dvěma beze zbytku, tedy pět řad
+  // ve dvou sloupcích, a do rámečku se vejdou s rezervou: změřeno,
+  // přetečení nula. V appce se od 360 bodů výš kreslí tři sloupce.
+  // Řádek se proto maže, jak si tenhle oddíl sám nařizuje.
   // Ukázka je schválně malá (tři lidé, tři repozitáře, pět týdnů)
   // a stejně přetéká: hero, graf, matice pruhů po lidech a tři
   // významy nuly po repozitářích jsou celý smysl obrazovky a žádný
   // z nich se nedá vypustit, aniž by referenční list lhal.
+  //
+  // PŘEPOČÍTÁNO PO DÁVCE 4: 1142 bodů v rámečku 302 na 648. Roste to
+  // tím, že galerie kreslí OBĚ dráhy pod sebou (rámeček má 302 bodů,
+  // tedy hluboko pod prahem 858) a v BOKU teď stojí tichá čísla pod
+  // sebou, repozitáře, obě fronty a pata. V appce na stole stojí BOK
+  // vedle ČELA a přetečení je o dráhu menší.
   'GitHub': 'matice lidí a repozitářů se na jednu desku poctivě '
     + 'nevejde, hlava s oknem souboru zůstává nahoře'
 };
@@ -478,33 +585,52 @@ const SBER_TEXTU = (podklady) => {
    Text na řádku se tedy do teď posuzoval tokenovým výpočtem, a ten
    podle 03-design.md (oddíl Druhé měření) lže ve prospěch návrhu. */
 const VYJIMKY_KONTRAST = {
-  /* Popisek v řezu displeje na Kase. Fragment si ho kreslí sám
-     (09-kasa.html:97 až 108): 9,5 bodu, prokládání 0.22em, tuš 3.
-     Je to sazba z doby před typografickou stupnicí; systém pro rytý
-     popisek žádá T6, tedy 12 bodů a 0.08333em, a krok 4 na místní styly
-     fragmentů sáhnout nesměl (řeší se v obrazovkových dávkách).
+  /* Dvě výjimky na popisek v rozpadu Cash (den i noc, 9,5 bodu
+     s prokládáním 0.22em z místního stylu 09-kasa.html) odsud odešly
+     s obrazovkovou dávkou: mřížka .rozpad-pole i její vlastní sazba
+     popisku zanikly a rozpad je od té chvíle obyčejný hustý řádek
+     seznamu, tedy popisek v T5 a v tuši 2. Změřeno po přestavbě: brána
+     ho mezi nálezy nehlásí ani ve Dni, ani v Noci. */
 
-     ČÍSLO JE Z KLIDOVÉHO STAVU, ne ze zvýrazněného: řádek v .rozpad-pole
-     nenese značku úkonu, takže se zvýraznit nedá a stav s ním nemá nic
-     společného. Klid 3.92:1 ve Dni a 4.48:1 v Noci, laťka 4.5:1.
-     Podklad pod popiskem měří ve Dni zhruba #CACACA, tedy tmavší konec
-     přechodu panelu; tuš 3 (#606060) je proti němu krátká.
-     Řádek se smaže, až popisek dostane T6. */
-  'den|Cash, měsíc|span.k|Čeká': 'popisek 9,5 bodu z místního stylu 09-kasa.html:97, '
-    + 'sazba před typografickou stupnicí; klidový stav, se stavem řádku nesouvisí',
-  'noc|Cash, měsíc|span.k|Čeká': 'totéž v Noci, klid 4.48:1',
+  /* Váha fáze v pipeline Runwaye. JE od stavu a je to nejtěsnější
+     výsledek celé brány: v klidu 4.81:1, ve zvýrazněném stavu 4.41:1.
+     Tuš 3 má nad laťkou zhruba 0,40 rezervy a vrstva stavu s krytím 0.04
+     stojí přesně tolik, takže to spadne všude, kde tuš 3 leží na řádku,
+     do kterého se dá ťuknout, a kde je zrovna tmavší konec přechodu
+     panelu.
 
-  /* Podřádek na Auditu. Tenhle JE od stavu, a je to nejtěsnější výsledek
-     celé brány: v klidu 4.9000:1, ve zvýrazněném stavu 4.4984:1, tedy
-     šestnáct desetitisícin pod laťkou. Tuš 3 má nad laťkou zhruba 0,40 rezervy
-     a vrstva stavu s krytím 0.04 stojí přesně tolik.
-     Zavřít se to dá dvěma způsoby a ani jeden nepatří do kroku 6:
-     buď se tuš 3 ve Dni přepočítá znovu, tentokrát i pro stav pod textem
-     (dnešní #606060 je z auditu, který stav neznal, viz 03-design.md),
-     nebo podřádek Auditu přestane být tuší 3. Obojí je rozhodnutí
-     o paletě, ne o komponentě. */
-  'den|Audit|span.sub|posun': 'tuš 3 má nad laťkou 0,40 rezervy a vrstva stavu '
-    + 'stojí přesně tolik; 4.4984:1 proti 4.5, tedy šestnáct desetitisícin'
+     JE TO TÝŽ NÁLEZ JAKO DŘÍV, JEN NA JINÉM ŘÁDKU. Do sloučení obrazovek
+     ho nesl podřádek Auditu se slovem posun (klid 4.9000:1, zvýrazněno
+     4.4984:1). Po sloučení leží nálezy Auditu níž, tedy nad světlejším
+     místem přechodu, a měří 5,04:1; místo nich propadla váha v procentech
+     u položky pipeline, která se sloučením posunula o tři body svisle
+     (místní odsazení řádku 9 bodů odešlo ve prospěch hustoty z etalonu).
+     Nález se tedy nestěhoval kvůli přestavbě, jen se ukázalo, které
+     políčko je dneska nejtěsnější.
+
+     Zavřít se to dá dvěma způsoby a ani jeden nepatří do obrazovkové
+     dávky: buď se tuš 3 ve Dni přepočítá znovu, tentokrát i pro stav pod
+     textem (dnešní #606060 je z auditu, který stav neznal, viz
+     03-design.md), nebo podřádek na hodnotové straně řádku přestane být
+     tuší 3. Obojí je rozhodnutí o paletě, ne o komponentě. */
+  'den|Runway|span.sub|40 %': 'tuš 3 má nad laťkou 0,40 rezervy a vrstva stavu '
+    + 'stojí přesně tolik; klid 4.81:1, zvýrazněno 4.41:1',
+
+  /* Podřádek Auditu odsud odešel, a odešel proto, že brána sama
+     zakazuje mrtvé výjimky. Do sloučení obrazovek to byl nejtěsnější
+     výsledek celé brány: na obrazovce Audit měl podřádek se slovem posun
+     v klidu 4.9000:1 a ve zvýrazněném stavu 4.4984:1, tedy šestnáct
+     desetitisícin pod laťkou. Audit je od sloučení oddíl na desce
+     Runwaye a jeho nálezy leží níž, tedy nad jiným místem přechodu
+     panelu; změřeno po přestavbě, mezi nálezy brány už není ani ve Dni,
+     ani v Noci, a nejtěsnější text na řádku má 5.04:1.
+
+     Nezmizela tím ta otázka, jen tenhle nález: tuš 3 má nad laťkou zhruba
+     0,40 rezervy a vrstva stavu s krytím 0.04 stojí přesně tolik, takže
+     se to na jiném místě přechodu může vrátit. Zavřít se to dá dvěma
+     způsoby a ani jeden nepatří do obrazovkové dávky: buď se tuš 3 ve Dni
+     přepočítá znovu, tentokrát i pro stav pod textem, nebo podřádek
+     přestane být tuší 3. Obojí je rozhodnutí o paletě. */
 };
 
 /* SBĚR TEXTU NA ŘÁDCÍCH SEZNAMU, po řádcích, ne po políčkách.

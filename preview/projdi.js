@@ -43,7 +43,7 @@
 
    Použití:  python3 preview/build.py && node preview/projdi.js
              node preview/projdi.js noc        (tmavý skin)
-             node preview/projdi.js den panel  (jen jedna obrazovka)  */
+             node preview/projdi.js den kasa   (jen jedna obrazovka)  */
 
 'use strict';
 
@@ -63,10 +63,16 @@ const jen = process.argv[3] || null;
 
 const ADRESA = 'file://' + path.join(root, 'index.html');
 
+/* Sloučení obrazovek na jedenáct, první dávka (docs/16-backlog.md,
+   položka 12): odešlo pět jmen. 'panel' zanikl a domovem je 'kasa',
+   'revize' je oddíl na desce Runwaye, a 'kasa-rok', 'faktura'
+   a 'scenarios' jsou vysunuté plochy, ne pohledy: nemají .view, tak by
+   je obchůzka marně hledala. Cesty na ně se zkoušejí zvlášť, viz úkon
+   "vysunuté plochy Cash a Runwaye se otevřou a zavřou" níž. */
 const POHLEDY = [
-  'uvod', 'panel', 'nabidka', 'zakazky', 'zakazka', 'nova', 'vyhled',
-  'scenarios', 'kasa', 'kasa-rok', 'faktura', 'zapis', 'hromadka',
-  'hledani', 'klienti', 'klient', 'nabidky', 'sliby', 'terminy', 'revize',
+  'uvod', 'nabidka', 'zakazky', 'zakazka', 'nova', 'vyhled',
+  'kasa', 'zapis', 'hromadka',
+  'hledani', 'klienti', 'klient', 'nabidky', 'sliby', 'terminy',
   'radar', 'outreach', 'board', 'report', 'ukony', 'github', 'pripojeni',
   'prihlaseni', 'data', 'nastaveni', 'rejstrik'
 ];
@@ -2166,10 +2172,11 @@ async function prazdnaAppka(b) {
     return 'odtok ' + a.odtok + ' na ' + b.odtok + ', runway ' + a.dnu + ' na ' + b.dnu + ' dní';
   });
 
-  // Audit je jediný modul, který se celý ovládá přes cizí obrazovku:
-  // rytý řádek na Runway, detail nálezu v plachtě, odložení. Zkouší se
-  // proto celá cesta, ne jen výpočet. Rozejít se to umí přesně na těch
-  // švech, protože každý konec drží jiný soubor.
+  // Audit je od sloučení obrazovek oddíl na desce Runwaye: seznam nálezů
+  // v ČELE, tři čísla pod čarou v BOKU, detail nálezu v plachtě,
+  // odložení. Zkouší se celá cesta, ne jen výpočet. Rozejít se to umí
+  // přesně na těch švech, protože každý konec drží jiný soubor: značky
+  // 23-vyhled.html, kreslení 80-revize.js, data data.js.
   //
   // Zkušební data jsou schválně poskládaná tak, aby z osmi pravidel,
   // která zbyla po škrtu hodin, sedlo jediné: R6 na nabídku ležící bez
@@ -2178,22 +2185,19 @@ async function prazdnaAppka(b) {
   // nechává uzly ležet v DOM a napočítat je znovu je snadné. Kdyby
   // nálezů bylo víc, tahle cesta se neprojde.
   //
-  // R6 je posun, ne ztráta, takže hlavní číslo Auditu je nula a rytý
-  // řádek na Runway nese samotný počet nálezů bez částky. Po škrtu
-  // hodin je to běžný stav: ztrátu počítá jediné zbylé pravidlo, R13.
-  await zkus('z Runway na nález a odložení ho schová', async () => {
+  // R6 je posun, ne ztráta, takže ztráta Auditu je nula a hlavička oddílu
+  // nese samotný počet nálezů bez částky. Po škrtu hodin je to běžný
+  // stav: ztrátu počítá jediné zbylé pravidlo, R13.
+  await zkus('nález na Runwayi se otevře a odložení ho schová', async () => {
     const D = window.Etalon.data;
     const A = window.Etalon.app;
     const pockej = () => new Promise(r => setTimeout(r, 220));
 
     A.jdi('vyhled');
     await pockej();
-    const radek = document.querySelector('[data-p="revize-radek"] [data-go="revize"]');
-    if (!radek) return false;
-    const napis = radek.textContent.replace(/\s+/g, ' ').trim();
-    radek.click();
-    await pockej();
-    if (!document.querySelector('.view.on[data-view="revize"]')) return false;
+    const hlavicka = document.querySelector('.view.on [data-p="auditPocet"]');
+    if (!hlavicka) return false;
+    const napis = hlavicka.textContent.replace(/\s+/g, ' ').trim();
 
     const pred = D.nalezy();
     const rada = document.querySelectorAll('.view.on [data-akce="nalez"]');
@@ -2229,6 +2233,46 @@ async function prazdnaAppka(b) {
     // Uklidit po sobě, ať se s tím nepočítá jinde v průchodu.
     D.zmen(d => { delete d.odlozeneNalezy[id]; });
     return napis + ', odloženo ' + id + ', zbylo ' + zbylo;
+  });
+
+  /* VYSUNUTÉ PLOCHY. Sloučení obrazovek na jedenáct z nich udělalo to,
+     co bývaly tři obrazovky, a zkoušet se to musí v appce: obchůzka
+     POHLEDY je nevidí, protože nemají .view.
+
+     Zkouší se tři věci naráz, protože se rozejít umí každá zvlášť:
+     že se plocha ze <template> vůbec složí, že na ní stojí místní styl
+     (třídu .s-... nasazuje modul, ne sestavení), a že cesta jménem
+     funguje i pro toho, kdo o plachtě neví, tedy jdi('faktura', id)
+     z detailu zakázky. */
+  await zkus('vysunuté plochy Cash a Runwaye se otevřou i s vlastním stylem', async () => {
+    const A = window.Etalon.app;
+    const pockej = () => new Promise(r => setTimeout(r, 260));
+    const zprava = [];
+
+    const cesty = [
+      ['kasa-rok', 's-kasa-rok', '.bars .bar'],
+      ['faktura', 's-faktura', '.qr'],
+      ['scenarios', 's-scenarios', '.pult .paka']
+    ];
+    for (const [jmeno, trida, uvnitr] of cesty) {
+      A.jdi(jmeno);
+      await pockej();
+      const plocha = document.querySelector('.plocha.on');
+      if (!plocha) return 'plocha ' + jmeno + ' se neotevřela';
+      const stage = plocha.querySelector('.stage');
+      if (!stage || !stage.classList.contains(trida)) {
+        return 'ploše ' + jmeno + ' chybí třída ' + trida;
+      }
+      const kus = plocha.querySelectorAll(uvnitr).length;
+      if (!kus) return 'na ploše ' + jmeno + ' není ' + uvnitr;
+      // Plachta v plachtě by tu první zahodila, viz app.js. Na žádné
+      // z ploch proto nesmí stát cesta, která by druhou otevřela.
+      A.zavriPlochu();
+      await pockej();
+      if (document.querySelector('.plocha.on')) return 'plocha ' + jmeno + ' se nezavřela';
+      zprava.push(jmeno + ' ' + kus);
+    }
+    return zprava.join(', ');
   });
 
   /* OBĚ ZKOUŠKY KROKU 6 STOJÍ AŽ TADY, NA KONCI, A JE TO ZMĚŘENÝ DŮVOD.
@@ -2369,7 +2413,7 @@ async function prazdnaAppka(b) {
   await p.evaluate(() => {
     document.querySelectorAll('.plocha.on, .sheet.on').forEach(n => n.classList.remove('on'));
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    window.Etalon.app.jdi('panel');
+    window.Etalon.app.jdi('kasa');
   });
   await p.waitForTimeout(320);
 

@@ -16,11 +16,20 @@
      z těch, které už tam jsou, takže se jméno nemusí psát podruhé.
      Typ a druh ceny se nepíšou, vybírají se, proto nemají kurzor, ale
      stejnou rytou linku: linka znamená pole, ne psaní.
-     Jediný vystouplý předmět na obrazovce je tlačítko Založit, stojí samo dole.
+     Jediný vystouplý předmět na obrazovce je tlačítko Založit a stojí pod
+     posledním polem, ne ve spodní třetině desky. Dvojice .roste1 a .roste2,
+     která přebytek desky dělila dvě ku jedné, odešla: na stole je formulář
+     jedna dráha v mřížce a poměr flex-grow tam neúčtuje ani bod, takže by
+     to byla dvě různá rozvržení podle šířky okna. Svislý přebytek řeší
+     mřížka, ne poměr.
+     Podle mapy sloučení (docs/16-backlog.md, položka 12) Novou zakázku
+     pohlcuje Jobs, takže tahle obrazovka dostává tokenový průchod, ne
+     vlastní kompozici: srovnaly se velikosti písma a cíle dotyku, drah se
+     nedotýká.
      Prázdný povinný údaj se zamítne, tedy pole zavrtí hlavou a ozve se chyba.
      Tiché nic by znamenalo, že appka neví, co se stalo. -->
 <style>
-  /* Psací pole je společný materiál, kreslí ho Detail zakázky.
+  /* Psací pole je společný materiál, kreslí ho etalon.css.
      Tady se jen srovnají do dvojic vedle sebe. */
   .s-nova .hstack.between > .pair { flex: 1; min-width: 0; }
   .s-nova .pair.right .psaci { text-align: right; }
@@ -30,53 +39,35 @@
      Rytý popisek je vodicí linka formuláře a ta musí být vodorovná.
      Výšku řádky to nemění, tu nese vyšší z obou sloupců tak jako tak. */
   .s-nova .hstack.between { align-items: flex-start; }
+
   /* Odpověď kartotéky pod polem Klient. Není to popisek pole, je to věta:
      modul sem píše Známý klient, Nový klient založí se, nebo Vybrat ze
      známých a počet. Rytým mikropopiskem to být nesmí ze dvou důvodů.
      Rytina patří na popisky a štítky, ne na běžný text, a hlavně: nad
      polem Co to je stojí skutečný popisek a dva stejně vypadající řádky
-     nad sebou se čtou jako dva popisky jednoho pole.
-     Věta je proto drobná a potlačená, tedy tak, jak vypadá podřádek
-     v seznamech. Ťuká se na ni, takže si pod sebou drží cíl pro palec
-     mimo tok: padding by odsunul následující pole. */
+     nad sebou se čtou jako dva popisky jednoho pole. Věta je proto drobná
+     a potlačená, tedy tak, jak vypadá podřádek v seznamech, a bere na to
+     rovnou tokeny T6 (12 na 16) místo dosavadních vlastních 12 na 1.35.
+
+     ŤUKÁ SE NA NI, TAKŽE MÁ CÍL 44 BODŮ, a nese ho výška prvku, ne pole
+     mimo tok. Do dneška si ho obrazovka roztahovala pseudoprvkem
+     s okraji minus 14 a minus 8; pseudoprvek leží mimo tok, přetahuje se
+     o něj se sousedy a změřit se dá jen tehdy, když se na ten druh cíle
+     brána ptá jmenovitě. Čtyřiačtyřicítka zapsaná jako min-height je
+     požadavek z doktríny (03-design.md, Přístupnost bod 9), ne součet. */
   .s-nova .napoveda {
-    font-size: 12px;
-    line-height: 1.35;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
     cursor: pointer;
-    position: relative;
-  }
-  .s-nova .napoveda::before {
-    content: "";
-    position: absolute;
-    top: -14px;
-    bottom: -14px;
-    left: -8px;
-    right: -8px;
   }
 
-  /* Zpátky je 14 bodů vysoké, protože je to jen šipka a rytý popisek.
-     Cíl pro palec ale musí mít 44, tak si ho roztáhne neviditelným polem
-     mimo tok. Padding by odsunul první pole formuláře a záporný okraj by
-     přebil třídu mt3, tohle nestojí ani bod. Stejný kus má Detail. */
-  .s-nova .back { position: relative; }
-  .s-nova .back::before {
-    content: "";
-    position: absolute;
-    top: -15px;
-    bottom: -15px;
-    left: -12px;
-    right: -12px;
-  }
-
-  /* Zbylé místo na desce, stejné pravidlo jako v Jobs a v Inboxu.
-     Formulář drží u horní hrany, tlačítko sedí ve spodní třetině desky
-     na dosah palce a přebytek se dělí dvě ku jedné: dvě třetiny mezi
-     poslední pole a tlačítko, jedna třetina pod tlačítko, aby nesedělo
-     medailonu na hlavě.
-     Roste se jen do plusu. Když se obsah nevejde, flex-grow nedělá nic,
-     takže v úzké desce tohle pravidlo stojí přesně nula bodů. */
-  .s-nova .roste2 { flex-grow: 2; }
-  .s-nova .roste1 { flex-grow: 1; }
+  /* Zpátky je jen šipka a rytý popisek, tedy řádek vysoký 16 bodů. Cíl
+     pro palec drží výška prvku, ne záporný pseudoprvek; táž věta jako
+     u Detailu zakázky. */
+  .s-nova .back { min-height: 44px; }
 </style>
 <div class="phone">
   <div class="screen s-nova" data-slot="zakazky">
@@ -97,7 +88,7 @@
         <div class="pair">
           <span class="lbl">Klient</span>
           <input class="psaci" data-pole="klient" placeholder="Jméno" value="Klient A" aria-label="Klient">
-          <span class="txt muted napoveda mt1" data-p="klientHint" data-akce="klient">Známý klient</span>
+          <span class="txt muted napoveda" data-p="klientHint" data-akce="klient">Známý klient</span>
         </div>
         <div class="pair right">
           <span class="lbl">Typ</span>
@@ -119,7 +110,7 @@
         <input class="psaci tab" data-pole="cena" inputmode="numeric" placeholder="0" value="60 000" aria-label="Cena">
       </div>
 
-      <div class="hstack between mt2 roste2">
+      <div class="hstack between mt2">
         <!-- Odhad je holé číslo. Býval to odhad hodin, jenže hodiny se
              nezapisují ani neúčtují, takže se pole nemá s čím poměřovat;
              čím se hodina nahradí, rozhodne datová vrstva. -->
@@ -133,7 +124,7 @@
         </div>
       </div>
 
-      <div class="center mt3 roste1">
+      <div class="center mt3">
         <button class="pill solid" data-akce="zaloz">Založit</button>
       </div>
 

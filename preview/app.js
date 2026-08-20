@@ -55,6 +55,15 @@ window.Etalon = window.Etalon || {};
   var P = window.Etalon.pohyb || STUJ;
   var Z = window.Etalon.zvuk || TICHO;
 
+  /* ===== DOMOVSKÁ OBRAZOVKA =====
+     Do sloučení obrazovek to byl Panel. Panel zanikl, protože jeho hlavní
+     číslo a hlavní číslo Cash byla tatáž hodnota z téže funkce (D.penize()
+     nad hotovo), a domovem je od té chvíle Cash. Jméno stojí v konstantě,
+     protože o něm ví osm míst rámu: první pohled, návrat z prázdné
+     historie, neexistující cíl, hloubka karty, medailon dvakrát, tažení
+     dolů z nabídky a brána po přihlášení. */
+  var DOMOV = 'kasa';
+
   var pohledy = {};
   var historie = [];
   var aktualni = null;
@@ -733,7 +742,7 @@ window.Etalon = window.Etalon || {};
 
   function hloubka(jmeno) {
     if (!jmeno) return 0;
-    if (jmeno === 'panel' || jmeno === 'nabidka') return 0;
+    if (jmeno === DOMOV || jmeno === 'nabidka') return 0;
     return jeModul(jmeno) ? 0 : 1;
   }
 
@@ -746,12 +755,30 @@ window.Etalon = window.Etalon || {};
   var vstupKdy = 0;
   var vstupDorovnano = true;
 
+  /* ===== VYSUNUTÁ PLOCHA MÍSTO OBRAZOVKY =====
+     Sloučení obrazovek na jedenáct (docs/16-backlog.md, položka 12) ruší
+     obrazovky, na které se v appce dál odkazuje: na 'faktura' vede detail
+     zakázky (10-cas.js), Actions (78-ukony.js) i nález Auditu
+     (data.js:2167), na 'scenarios' rytá řádka Runwaye. Kdyby se ta jména
+     jen smazala, spadl by odkaz na domovskou obrazovku a nikdo by nevěděl
+     proč.
+
+     Modul proto pod svým jménem zaregistruje otvírák plochy do
+     window.Etalon.plochy a jdi() ho pustí místo přepnutí obrazovky.
+     Historie se nemění, protože plachta obrazovka není: zavírá se tažením
+     dolů a pod ní zůstává ležet ta obrazovka, ze které se vysunula.
+     Skutečná obrazovka má přednost, aby se plocha nedala nasadit přes
+     existující pohled omylem. */
+  window.Etalon.plochy = window.Etalon.plochy || {};
+
   function jdi(jmeno, id, zpet) {
+    var plocha = window.Etalon.plochy[jmeno];
+    if (plocha && !pohledy[jmeno]) { plocha(id); return; }
     var cil = pohledy[jmeno];
     // Odkaz na obrazovku, která neexistuje, nesmí nechat displej prázdný.
     // Stane se to u rozpracované appky a u staré adresy v odkazu.
     if (!cil) {
-      if (jmeno !== 'panel' && pohledy.panel) { jdi('panel', null, true); return; }
+      if (jmeno !== DOMOV && pohledy[DOMOV]) { jdi(DOMOV, null, true); return; }
       rekni('Tahle obrazovka není');
       return;
     }
@@ -848,7 +875,7 @@ window.Etalon = window.Etalon || {};
   function zpet() {
     var kam = historie.pop();
     if (kam) jdi(kam.v, kam.a, true);
-    else jdi('panel', null, true);
+    else jdi(DOMOV, null, true);
   }
 
   /** Překreslí obrazovku, na kterou se právě dívám. Nic jiného. */
@@ -1114,7 +1141,7 @@ window.Etalon = window.Etalon || {};
     function tahUdela(smer) {
       if (smer < 0) return function () { jdi('ukony'); };
       if (aktualni === 'ukony') return zpet;
-      if (aktualni === 'nabidka') return function () { jdi(predchoziModul || 'panel'); };
+      if (aktualni === 'nabidka') return function () { jdi(predchoziModul || DOMOV); };
       return null;
     }
 
@@ -1229,7 +1256,7 @@ window.Etalon = window.Etalon || {};
       }
       posledniTuk = ted;
       Z.cvak('medailon');
-      jdi(aktualni === 'nabidka' ? (predchoziModul || 'panel') : 'nabidka');
+      jdi(aktualni === 'nabidka' ? (predchoziModul || DOMOV) : 'nabidka');
     });
 
     m.addEventListener('pointercancel', konec);
@@ -1276,7 +1303,7 @@ window.Etalon = window.Etalon || {};
       if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
       e.preventDefault();
       Z.cvak('medailon');
-      jdi(aktualni === 'nabidka' ? (predchoziModul || 'panel') : 'nabidka');
+      jdi(aktualni === 'nabidka' ? (predchoziModul || DOMOV) : 'nabidka');
       zaostriMedailon();
     });
   }
@@ -2500,20 +2527,31 @@ window.Etalon = window.Etalon || {};
   // PŘIHLÁŠENÍ
   //
   // Obrazovka i síťová vrstva jsou hotové (preview/ucet.js,
-  // preview/moduly/74-ucet.js), ale přihlášení ZATÍM NENÍ POVINNÁ BRÁNA.
-  // Je to rozhodnutí, ne nedodělek, a stojí na dvou důvodech:
+  // preview/moduly/74-ucet.js), synchronizace dat taky (preview/sklad.js),
+  // ale přihlášení ZATÍM NENÍ POVINNÁ BRÁNA. Je to rozhodnutí, ne
+  // nedodělek, a stojí na jedné jediné větě: zamknout přístroj výměnou
+  // za nic je horší než otevřená appka, takže se brána zavírá teprve
+  // tehdy, když je změřené, že data doopravdy tečou.
   //
-  //   1. Přihlášení dnes nic neodemyká. Synchronizace dat je položka 8
-  //      backlogu a neexistuje, takže appka ukazuje po přihlášení
-  //      přesně totéž co před ním. Zamknout přístroj kvůli tomu by
-  //      znamenalo vzít člověku vlastní data výměnou za nic.
+  //   1. Sklad je napsaný a jeho tvar je proti ostrému serveru ověřený
+  //      (jedenáct tabulek, všechny sloupce, RLS drží, RPC na číslo
+  //      faktury vrací nepřihlášenému 401). CO ZMĚŘENÉ NENÍ: jediný
+  //      zápis PŘIHLÁŠENÝM účtem, protože k tomu je potřeba heslo,
+  //      a to nikdo do repozitáře nedá. Dokud tohle neproběhne na
+  //      Davidově přístroji, brána zůstává otevřená.
   //   2. Appka je offline first a je to její vlastnost, ne shoda
   //      okolností. Kdo si ji nainstaluje v tunelu, musí do ní.
   //
-  // Až data v databázi doopravdy poběží, přepne se BRANA na true a nic
-  // víc: první pohled se pak ptá trezoru, odhlášení vede zpátky na
-  // bránu a šipka zpátky se v ní skryje, protože historie je prázdná.
-  // Všechna tři místa jsou níž a žádné jiné o bráně neví.
+  // AŽ SE BRANA PŘEPNE NA true, nestane se nic jiného: první pohled se
+  // pak ptá trezoru, odhlášení vede zpátky na bránu a šipka zpátky se
+  // v ní skryje, protože historie je prázdná. Tři místa, a žádné jiné
+  // o bráně vědět nesmí.
+  //
+  // BRÁNA SE ROZHODUJE JEDINĚ PODLE U().mam(), tedy podle přítomnosti
+  // obnovovacího tokenu v trezoru, NIKDY podle jeho platnosti a nikdy
+  // podle sítě: kdo jednou přihlášený byl, dostane se do appky i
+  // v tunelu, a ven ho pustí jedině to, že server obnovovací token
+  // výslovně odmítne (ucet.js, funkce obnov, rozdíl mezi ticho a konec).
   // ============================================================
 
   var BRANA = false;
@@ -2524,7 +2562,7 @@ window.Etalon = window.Etalon || {};
   function prvniPohled(prvni, zHashe) {
     if (BRANA && U() && !U().mam()) return 'prihlaseni';
     if (prvni) return 'uvod';
-    return pohledy[zHashe] ? zHashe : 'panel';
+    return pohledy[zHashe] ? zHashe : DOMOV;
   }
 
   /** Tiché prodloužení relace. Nikdy se neodmítne a nikdy nic nehlásí:
@@ -2636,12 +2674,17 @@ window.Etalon = window.Etalon || {};
     // a při odhlášení vrátí na bránu.
     poPrihlaseni: function () {
       prekresli();
-      if (BRANA) jdi('panel');
+      if (BRANA) jdi(DOMOV);
     },
     poOdhlaseni: function () {
       prekresli();
       if (BRANA) jdi('prihlaseni');
     },
+    // Třetí a poslední místo, které o bráně ví: šipka zpátky na obrazovce
+    // Přihlášení. S bránou je při startu historie prázdná, takže šipka
+    // nemá kam vést a 74-ucet.js ji podle tohohle skryje. Je to čtení,
+    // ne další rozhodnutí: hodnota je pořád tatáž jedna proměnná výš.
+    brana: function () { return BRANA; },
     get arg() { return arg; },
     get aktualni() { return aktualni; },
     pocetObrazovek: function () { return Object.keys(pohledy).length; }

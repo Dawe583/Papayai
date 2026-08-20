@@ -945,6 +945,11 @@ window.Etalon = window.Etalon || {};
         // Když IndexedDB nic nemá, platí to, co se přečetlo z localStorage
         // při startu, a rovnou se to do IndexedDB zapíše.
         if (x) db = x;
+        // Stín se zahazuje, protože se právě vyměnila celá databáze.
+        // Kdyby zůstal ten z rychlého startu nad localStorage, porovnával
+        // by se autoritativní obsah proti kopii a rozdíl by šel do fronty
+        // jako změna, která se nestala; v nejhorším i jako náhrobek.
+        stin = null;
         pripojeno = true;
         if (!x) uloz();
         hotovo(db);
@@ -963,9 +968,22 @@ window.Etalon = window.Etalon || {};
     }, 120);
   }
 
-  /** Jediná cesta, jak se data mění. Uloží a řekne to obrazovkám. */
-  function zmen(fn) {
+  /** Jediná cesta, jak se data mění. Uloží, zapíše rozdíl do fronty pro
+      databázi a řekne to obrazovkám.
+
+      Druhý parametr je JEDINĚ pro preview/sklad.js: tise === true znamená
+      "tenhle zápis přišel ze serveru, nevracej ho nahoru". Volání z appky
+      ho nikdy nedávají a nemají. Viz oddíl FRONTA ZMĚN níž. */
+  function zmen(fn, tise) {
+    // Stín se staví PŘED zápisem, ne až po něm. Kdyby se stavěl až
+    // potom, byl by v něm už i ten zápis, rozdíl by vyšel nulový a
+    // PRVNÍ ZMĚNA PO KAŽDÉM SPUŠTĚNÍ APPKY by se nahoru nikdy
+    // nedostala. Změřeno: bez tohohle řádku zůstala nová karta klienta
+    // navždycky jen v přístroji a druhá změna už se propsala, takže by
+    // se to hledalo hrozně dlouho.
+    pripravStin();
     var vysledek = fn ? fn(db) : null;
+    srovnejStin(tise);
     uloz();
     posluchaci.forEach(function (f) { f(db); });
     return vysledek;
@@ -973,13 +991,294 @@ window.Etalon = window.Etalon || {};
 
   function pri(zmena) { posluchaci.push(zmena); }
 
+  // ============================================================
+  // FRONTA ZMĚN PRO DATABÁZI
+  //
+  // Krok 14 z okruhu Databáze. Odesílá preview/sklad.js, tenhle oddíl
+  // jen VÍ, co se změnilo. Dělba je záměrná: data.js nesmí umět síť,
+  // protože je to smlouva o datech a musí jet i v sestavení, ve kterém
+  // sklad vůbec není.
+  //
+  // PROČ JEDNO MÍSTO A NE ČTYŘICET ŠEST. Do dat se v celé appce zapisuje
+  // jedinou cestou, funkcí zmen(). Zakládat frontu u každého úkonu zvlášť
+  // by znamenalo desítky míst, kde se na to dá zapomenout, a zapomenutý
+  // zápis je záznam, který se nahoru nikdy nedostane a nikdo si toho
+  // nevšimne. Proto se po každém zápisu porovná devět kolekcí proti
+  // stínové kopii v paměti a rozdíl padne do db._fronta.
+  //
+  // ČÍSLO JE ZMĚŘENÉ, NE OPSANÉ. Zadání kroku 14 mluví o 391 voláních
+  // zmen(). Přepočítáno regulárním výrazem přes celý preview/ (mimo brány
+  // projdi, check, stul a dev, které zapisují jen do zkušebních dat) jich
+  // je 46: 23 v data.js a 23 v modulech. Číslo 391 nejspíš počítalo něco
+  // jiného, například všechny cesty ČTENÍ devíti kolekcí, kterých je 167.
+  // Na rozhodnutí to nic nemění, jen se tu nemá stát, že se ve stálém
+  // komentáři usadí cizí číslo, které nikdo nepřepočítal.
+  //
+  // CENA TOHO ROZHODNUTÍ, POCTIVĚ. Porovnání je JSON.stringify nad každým
+  // záznamem devíti kolekcí při každém zápisu. Na Davidových datech (řádově
+  // stovky záznamů) je to zlomek milisekundy, na deseti tisících záznamů by
+  // to začalo být znát. Kdyby se to jednou stalo, řeší se to otiskem jen nad
+  // kolekcí, jejíž délka se hnula, ne rozsypáním fronty do všech zápisů.
+  //
+  // FRONTA SE PLNÍ JEDINĚ PŘIHLÁŠENÉMU. Přístroj, který k databázi nikdy
+  // přihlášený nebyl, nemá kam odesílat, a fronta rostoucí nikam jsou jen
+  // data, která nikdo nikdy nepřečte. První přihlášení řeší nabídka
+  // prvního srovnání (krok 16), ne fronta.
+  //
+  // FRONTA BYDLÍ V DATECH, ne ve vlastním klíči localStorage. Musí přežít
+  // restart appky i pád prohlížeče a data se do IndexedDB ukládají tak jako
+  // tak; druhé úložiště by znamenalo dvě věci, které se umí rozejít. Klíč
+  // začíná podtržítkem, protože to není evidence, je to provozní stav.
+  //
+  // KLÍČE _fronta A _sklad SE NEZAKLÁDAJÍ V OSIVU a je to podmínka, ne
+  // úklid: prázdná appka JE osivo a preview/projdi.js porovnává klíč po
+  // klíči tvar zkušebních dat proti tvaru prázdné appky. Klíč, který má
+  // jedna strana a druhá ne, je tam hlášený jako chyba. Zakládají se proto
+  // až tehdy, když je co zapsat, tedy nikdy v průchodu, který se
+  // nepřihlašuje.
+  // ============================================================
+
+  // Kolekce, které jdou nahoru, V POŘADÍ ODESLÁNÍ. Pořadí není libovolné:
+  // zakazky.klient je cizí klíč do klienti a platby.zakazka do zakazky
+  // (migrace 0001), takže klient musí být na serveru dřív než jeho zakázka.
+  // Jména kolekcí se rovnají jménům tabulek, převod tvaru dělá sklad.js.
+  var KOLEKCE_NAHORU = ['klienti', 'zakazky', 'platby', 'sliby', 'zapisy',
+                        'nabidky', 'naklady', 'rozhodnuti', 'checklisty'];
+
+  // Klíče nastavení, které patří FIRMĚ, ne přístroji. Jdou do jediného
+  // řádku tabulky firma. Zbytek nastavení (skin, zvuk, plochy, zamek,
+  // svetlo, mikrofon, sloty, vypnute, probuzeno, uvidel, naselUpravy, ja)
+  // je nastavení PŘÍSTROJE a nahoru nesmí: kdyby šlo, přepnul by si Max
+  // vzhled a Davidovi by se přeskládala lišta. Rozhodnutí 5 z hlavičky
+  // migrace 0001.
+  //
+  // tydenniStrop v zadání kroku 14 stál a NENÍ TU, protože v datech už
+  // není: smazala ho migrace 10 spolu s evidencí hodin. Zadání je starší
+  // než ten škrt.
+  var FIREMNI = ['sazba', 'zustatek', 'zustatekKdy', 'osobniOdber',
+                 'danovyRezim', 'pausalniDan', 'rezerva', 'limitDPH',
+                 'limitDPHihned'];
+
+  // Stínová kopie. Klíč je jméno kolekce, hodnota mapa id na otisk
+  // záznamu. Nikdy se neukládá: je to jen "jak to vypadalo po posledním
+  // zápisu" a po restartu se postaví znovu z dat.
+  var stin = null;
+
+  /** Otisk záznamu. JSON, ne hash: záznamy jsou malé, pořadí klíčů se
+      v jednom běhu appky nemění a hash by přinesl jedinou výhodu, tedy
+      paměť, za cenu shody dvou různých záznamů. */
+  function otisk(z) {
+    try { return JSON.stringify(z); } catch (e) { return ''; }
+  }
+
+  /** Je přístroj svázaný s databází? Ptá se trezoru, ne sítě: přihlášení
+      platí i v tunelu. Sestavení bez preview/ucet.js je legitimní a pak je
+      odpověď ne. */
+  function prihlasen() {
+    var u = window.Etalon.ucet;
+    return !!(u && typeof u.mam === 'function' && u.mam());
+  }
+
+  /** Otisk firemní části nastavení, ceníku a firemních rozhodnutí. Jeden
+      řetězec, protože je to jeden jediný řádek tabulky firma. */
+  function otiskFirmy(d) {
+    var n = (d && d.nastaveni) || {};
+    var vyber = {};
+    FIREMNI.forEach(function (k) { vyber[k] = n[k]; });
+    return otisk([vyber, d && d.cenik, n.cenik, d && d.odlozeneNalezy, d && d.radar]);
+  }
+
+  /** Otisk MÉHO profilu. Nahoru jde jedině řádek přihlášeného člověka:
+      profily.uid je cizí klíč do auth.users a uid cizích lidí appka nezná
+      ani znát nemá. */
+  function otiskProfilu(d) {
+    var n = (d && d.nastaveni) || {};
+    var kdo = n.ja;
+    var muj = null;
+    (Array.isArray(n.lide) ? n.lide : []).forEach(function (c) {
+      if (c && c.id === kdo) muj = c;
+    });
+    return otisk(muj);
+  }
+
+  /** Postaví stínovou kopii z toho, co v datech leží teď. Volá se při
+      prvním zápisu po přihlášení a po každém srovnání se serverem: obojí
+      je okamžik, kdy "co je v přístroji" a "co je nahoře" splývá a nemá se
+      z toho zakládat fronta. */
+  function stinZnovu() {
+    stin = { _firma: otiskFirmy(db), _profil: otiskProfilu(db) };
+    KOLEKCE_NAHORU.forEach(function (k) {
+      var mapa = {};
+      (Array.isArray(db[k]) ? db[k] : []).forEach(function (z) {
+        if (z && z.id) mapa[z.id] = otisk(z);
+      });
+      stin[k] = mapa;
+    });
+  }
+
+  /** Stín, když ještě nestojí. Volá se před každým zápisem, aby bylo
+      proti čemu porovnávat, a je to levné: postaví se jednou za běh
+      appky, případně znovu po přihlášení. */
+  function pripravStin() {
+    if (stin || !prihlasen() || !db) return;
+    stinZnovu();
+  }
+
+  function fronta() {
+    return Array.isArray(db && db._fronta) ? db._fronta : [];
+  }
+
+  /** Zápis do fronty s odstraněním duplicit. Na jedno id smí ve frontě
+      stát nejvýš jedna položka: kdo změní zakázku bez signálu pětkrát,
+      pošle ji jednou, protože nahoru jde stav, ne historie.
+
+      NÁHROBEK ZÁZNAMU, KTERÝ NIKDY NEŠEL NAHORU, SE ZAHODÍ BEZ DOTAZU.
+      Pozná se podle příznaku nove u položky, která ve frontě pořád stojí:
+      takový záznam vznikl bez signálu a bez signálu i zanikl, takže server
+      o něm nikdy neslyšel a měkké mazání by mu založilo řádek jen proto,
+      aby ho označilo za smazaný. Příznak se ukládá s frontou, takže to
+      platí i přes restart appky.
+
+      Poctivě o hranici: příznak nove nese jen položka, která do fronty
+      přišla jako první zpráva o tom id, a s odesláním ze fronty odchází.
+      Záznam odeslaný v minulém sezení a smazaný teď proto náhrobek dostane
+      správně. Kdyby se nove po odeslání nechávalo ležet, mazalo by se
+      špatně, a právě proto se nenechává. */
+  function doFronty(kolekce, id, smazano, nove) {
+    if (!db) return;
+    if (!Array.isArray(db._fronta)) db._fronta = [];
+    var f = db._fronta;
+    var stara = null;
+    var kde = -1;
+    for (var i = 0; i < f.length; i++) {
+      if (f[i] && f[i].kolekce === kolekce && f[i].id === id) { stara = f[i]; kde = i; break; }
+    }
+    if (smazano && stara && stara.nove) { f.splice(kde, 1); return; }
+    if (stara) {
+      // Příznak nove se nechává, jak byl: říká, jestli o záznamu server
+      // někdy slyšel, a to se změnou obsahu nemění.
+      if (smazano) stara.smazano = true;
+      else delete stara.smazano;
+      return;
+    }
+    var novy = { kolekce: kolekce, id: id };
+    if (smazano) novy.smazano = true;
+    if (nove) novy.nove = true;
+    f.push(novy);
+  }
+
+  /** Ubrání odeslaných položek. Volá sklad po úspěšném odeslání a předává
+      přesně ty položky, které mu prošly, ne jejich počet: mezitím mohl
+      někdo zapsat další změnu a smazat frontu celou by znamenalo ji
+      ztratit. */
+  function frontaUber(polozky) {
+    if (!db || !Array.isArray(db._fronta) || !polozky || !polozky.length) return;
+    var pryc = {};
+    polozky.forEach(function (x) { if (x) pryc[x.kolekce + '/' + x.id] = true; });
+    db._fronta = db._fronta.filter(function (x) {
+      return !(x && pryc[x.kolekce + '/' + x.id]);
+    });
+    uloz();
+  }
+
+  /** Srovnání dat proti stínové kopii, tedy plnění fronty.
+
+      Tiché srovnání (tise === true) stín jen srovná a frontu nechá být.
+      Používá ho sklad, když do dat zapisuje to, co právě stáhl ze serveru:
+      stažený záznam se nesmí vrátit zpátky nahoru, jinak by si dvě
+      zařízení tytéž řádky přeposílala donekonečna. */
+  function srovnejStin(tise) {
+    if (!db) return 0;
+    if (!prihlasen()) { stin = null; return 0; }
+    if (!stin || tise) { stinZnovu(); return 0; }
+
+    var pribylo = 0;
+
+    KOLEKCE_NAHORU.forEach(function (k) {
+      var stary = stin[k] || {};
+      var novy = {};
+      (Array.isArray(db[k]) ? db[k] : []).forEach(function (z) {
+        if (!z || !z.id) return;
+        var o = otisk(z);
+        novy[z.id] = o;
+        if (stary[z.id] === o) return;
+        doFronty(k, z.id, false, stary[z.id] === undefined);
+        pribylo++;
+      });
+      Object.keys(stary).forEach(function (id) {
+        if (novy[id] !== undefined) return;
+        doFronty(k, id, true, false);
+        pribylo++;
+      });
+      stin[k] = novy;
+    });
+
+    var f = otiskFirmy(db);
+    if (f !== stin._firma) {
+      stin._firma = f;
+      doFronty('firma', '1', false, false);
+      pribylo++;
+    }
+
+    var pr = otiskProfilu(db);
+    if (pr !== stin._profil) {
+      stin._profil = pr;
+      var kdo = db.nastaveni && db.nastaveni.ja;
+      if (kdo) { doFronty('profily', kdo, false, false); pribylo++; }
+    }
+
+    return pribylo;
+  }
+
+  /** Stav srovnání se serverem. Dvě různé věci, každá s vlastním klíčem:
+
+      kdy    je čas z hodin přístroje a odpovídá na otázku "naposledy
+             synchronizováno". Prázdno znamená NIKDY, a nikdy je stav, ne
+             chyba: čerstvě vybalený přístroj. Stojí na tom nabídka
+             prvního srovnání z kroku 16 i to, že se do rozhodnutí
+             neodešle ani řádek.
+      znacka je nejvyšší zmeneno, jaké přišlo ZE SERVERU, a ptá se s ním
+             příští stažení. Musí být serverová: kdyby se bral čas
+             z telefonu, přeskočila by appka s napřed jdoucími hodinami
+             cizí změnu a nikdo by se to nedozvěděl. */
+  function skladStav() {
+    var s = (db && db._sklad) || {};
+    return {
+      kdy: typeof s.kdy === 'string' ? s.kdy : '',
+      znacka: typeof s.znacka === 'string' ? s.znacka : ''
+    };
+  }
+
+  /** Zápis obou značek. Ukládá se s daty, protože říká "moje data jsou
+      aktuální k tomuhle času", a to k datům patří. */
+  function skladZapis(kdy, znacka) {
+    if (!db) return;
+    var s = skladStav();
+    db._sklad = {
+      kdy: kdy || s.kdy || '',
+      znacka: (znacka === undefined ? s.znacka : (znacka || ''))
+    };
+    uloz();
+  }
+
   /** Návrat na začátek. Ukázková data v appce nejsou, takže se přístroj
       vrátí do stavu po vybalení. Když si někdo preview/ukazka.js načte
       sám, třeba při ladění obrazovek, nasadí se místo prázdna ukázka:
       jinak by tlačítko "Ukázková data" nemělo co vrátit. */
+  /* OBĚ FUNKCE NÍŽ ZAPISUJÍ TIŠE, tedy bez fronty. Vyprázdnit přístroj
+     je úkon nad PŘÍSTROJEM, ne nad daty firmy: kdyby se propsal nahoru,
+     ťuknutí pod krytkou v Datech by měkce smazalo celou databázi všem
+     třem lidem, a to obrazovka neslibuje ani slovem, slibuje prázdný
+     přístroj. Databáze je zdroj pravdy, takže se vyčištěný přístroj při
+     dalším srovnání naplní zpátky z ní, a to je správný konec: nic se
+     neztratilo a nic se nesmazalo nikomu jinému.
+
+     Import zálohy tiše NENÍ a být nemá. Tam člověk data vrací, ne maže
+     přístroj, a chce je mít i nahoře. */
+
   function znovu() {
     db = (window.Etalon.ukazka ? window.Etalon.ukazka() : osivo());
-    zmen();
+    zmen(null, true);
   }
 
   /** Prázdný stav. Podle doktríny je prázdno stav, ne chyba, takže se
@@ -993,7 +1292,7 @@ window.Etalon = window.Etalon || {};
     db.zapisy = [];
     db.sliby = [];
     db.rozhodnuti = [];
-    zmen();
+    zmen(null, true);
   }
 
   // ============================================================
@@ -1020,69 +1319,71 @@ window.Etalon = window.Etalon || {};
   // jména souborů a historie. Přejmenovat displej je bezpečné, přejmenovat
   // identifikátory znamená rozbít odkazy bez užitku pro člověka.
   var MODULY = [
-    { jm: 'Jobs', kam: 'zakazky',
-      ico: '<path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/>' },
+    // POŘADÍ A POČET JSOU Z MAPY SLOUČENÍ, docs/16-backlog.md, položka 12.
+    // Obrazovek je jedenáct rodin, jedenáctá je sama nabídka, takže značek
+    // je deset. Rozcestník vede na rodinu, ne na obrazovku: pohlcené
+    // obrazovky vlastní značku nemají a otvírají se z rodiny, která je
+    // pohltila (Panel a faktura z Cash, Scenarios a Audit z Runway, Board
+    // a nová zakázka z Jobs, Proposals a Dnešek z Pending, Deadlines
+    // a Outreach z Radaru, GitHub z Reportu, Data a Připojení ze Settings).
+    //
+    // Cash stojí první, protože podle mapy sloučení nahrazuje Panel jako
+    // domovská obrazovka: hlavní číslo Panelu a hlavní číslo Cash byla
+    // tatáž hodnota z téže funkce, tak Panel zanikl.
+    { jm: 'Cash', kam: 'kasa',
+      ico: '<path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/>' },
     // Runway sedí v liště na místě, kde býval Čas. Důvod je v
     // 08-cim-nahradit-cas.md: výkyvy příjmů jsou hlavní bolest,
     // odpracované hodiny jsou podklad, ne otázka, na kterou se denně kouká.
     // Jméno je rovnou to číslo, na které se člověk na obrazovce dívá.
     { jm: 'Runway', kam: 'vyhled',
       ico: '<path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/>' },
-    { jm: 'Cash', kam: 'kasa',
-      ico: '<path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/>' },
-    { jm: 'Capture', kam: 'hromadka',
-      ico: '<path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/>' },
-    { jm: 'Clients', kam: 'klienti',
-      ico: '<path d="M3.5 10.5h17v10h-17z"/><path d="M3.5 10.5l2.5-4h12l2.5 4"/><path d="M9.5 14h5"/>' },
-    { jm: 'Proposals', kam: 'nabidky',
-      ico: '<path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>' },
-    { jm: 'Promises', kam: 'sliby',
-      ico: '<path d="M5.5 3.5h13v17l-6.5-3.5-6.5 3.5z"/><path d="M9 10l2.5 2.5 4-4"/>' },
-    // Deadlines jsou povinnosti s datem a dozorem, ze kterých plyne
-    // nabídka školení nebo auditu. Není to feed, je to tabulka.
-    { jm: 'Deadlines', kam: 'terminy',
-      ico: '<path d="M3.5 6.5h17v14h-17z"/><path d="M3.5 11h17"/><path d="M8 3.5v4M16 3.5v4"/><path d="M7.5 15h3"/>' },
-    // Modul Čas je pryč celý. Stopky a kategorie odešly dřív, Timesheet
-    // s ručním zápisem odešel s evidencí hodin: fakturuje se za práci,
-    // ne za hodiny, tak nemá co počítat.
-    // Audit, Radar, Outreach a Scenarios v nabídce dlouho chyběly, i když
-    // obrazovky existovaly. Modul, na který se nedá kliknout, není modul,
-    // je to mrtvý kód, takže patří sem, ne do rejstříku náhledu.
-    { jm: 'Audit', kam: 'revize',
-      ico: '<path d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M15.5 15.5l5 5"/><path d="M7.5 10.5l2 2 4-4"/>' },
-    { jm: 'Radar', kam: 'radar',
-      ico: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/>' },
-    { jm: 'Outreach', kam: 'outreach',
-      ico: '<path d="M3.5 6.5h17v11h-17z"/><path d="M3.5 7l8.5 6 8.5-6"/>' },
-    // Scenarios se ptá dopředu a Runway odpovídá dnešek, proto stojí
-    // hned za sebou. Šipka do dvou směrů je rozcestí, ne graf.
-    { jm: 'Scenarios', kam: 'scenarios',
-      ico: '<path d="M12 20.5V9"/><path d="M12 9L6.5 3.5"/><path d="M12 9l5.5-5.5"/><circle cx="12" cy="20.5" r="1.4"/>' },
-    // Board a Report jsou tým, viz docs/15-rozdelovnik-reporty-github.md.
-    // Board je rozdělovník, tedy tabulka kdo co dělá, Report je souhrn
-    // za období. Nejsou to nové entity: obojí se počítá z toho, co už
-    // v přístroji leží, viz rozdelovnik() a report() níž.
-    //
-    // Stojí za prací a před rámem, tedy před Search, Data a Settings,
-    // protože je to práce, ne nastavení přístroje. Actions v nabídce
-    // schválně nejsou: úkony se otevírají tažením medailonu nahoru,
-    // rozcestník je na místa, ne na úkony.
-    { jm: 'Board', kam: 'board',
-      ico: '<path d="M3.5 6.5h17v13h-17z"/><path d="M3.5 10.5h17"/><path d="M9.5 10.5v9"/><path d="M15 10.5v9"/>' },
-    { jm: 'Report', kam: 'report',
-      ico: '<path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/>' },
-    // GitHub je měřicí přístroj nad souborem tym.json ze sběru
-    // v Actions, viz tym/README.md a 72-github.js. Stojí u Boardu
-    // a Reportu, protože je to táž práce týmu, jen viděná z commitů.
-    // Značka je commit z 30-report.html: tečka na svislé dráze.
-    { jm: 'GitHub', kam: 'github',
-      ico: '<circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5"/>' },
-    // Search a Data se do téhle chvíle daly otevřít jen gestem nebo
-    // z Nastavení. Gesto se dá zapomenout, položka v nabídce ne.
+    { jm: 'Jobs', kam: 'zakazky',
+      ico: '<path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/>' },
+    // Inbox, dřív Capture. Obrazovka je pořád hromádka nezařazených věcí,
+    // jen se jmenuje podle toho, co na ní stojí, ne podle úkonu, kterým
+    // se plní: zápis hlasem se otvírá podržením medailonu a rozcestník
+    // vede na místa, ne na úkony. Značka je proto vanička, ne mikrofon.
+    { jm: 'Inbox', kam: 'hromadka',
+      ico: '<path d="M6.5 4.5h11l3 9v7h-17v-7z"/><path d="M3.5 13.5h4.5l1.5 3h5l1.5-3h4.5"/>' },
+    // Search Inbox pohltil sazbou (jedna rodina, jedno rozvržení), značku
+    // ale má dál: nalezené věci jsou místo, a drážka hledání se podle
+    // kroku 18 nikam nestěhuje.
     { jm: 'Search', kam: 'hledani',
       ico: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>' },
-    { jm: 'Data', kam: 'data',
-      ico: '<path d="M4 6.5c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 6.5v11c0 1.7 3.6 3 8 3s8-1.3 8-3v-11"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>' },
+    { jm: 'Clients', kam: 'klienti',
+      ico: '<path d="M3.5 10.5h17v10h-17z"/><path d="M3.5 10.5l2.5-4h12l2.5 4"/><path d="M9.5 14h5"/>' },
+    // Pending, dřív Promises. Jedna obrazovka o dvou polohách voliče:
+    // co jsem slíbil já a co leží u klienta bez odpovědi, plus Dnešek,
+    // který zůstal po zaniklém Panelu. Tři otázky téhož druhu, tedy
+    // co visí ve vzduchu.
+    { jm: 'Pending', kam: 'sliby',
+      ico: '<path d="M5.5 3.5h13v17l-6.5-3.5-6.5 3.5z"/><path d="M9 10l2.5 2.5 4-4"/>' },
+    // Radar pohltil Deadlines i Outreach: volič má dvě polohy, Zvenku
+    // jsou nálezy Lovce a Termíny je termínovník povinností, který sem
+    // kreslí 70-terminy.js na půjčené ploše. Návrh oslovení se otevírá
+    // z nálezu (90-radar.js:587), takže vlastní značku nepotřebuje.
+    // Dvě značky na tutéž obrazovku by lhaly o tom, kolik je v appce míst.
+    { jm: 'Radar', kam: 'radar',
+      ico: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/>' },
+    // CO ZE SEZNAMU ODEŠLO SLOUČENÍM na jedenáct rodin (docs/16-backlog.md,
+    // položka 12), a proč to nejsou zaniklé funkce:
+    //   Audit je oddíl na desce Runwaye a Scenarios jeho vysunutá plocha,
+    //   Board je v Jobs filtr Já a Všichni,
+    //   Deadlines a Outreach jsou dvě cesty do Radaru,
+    //   Proposals a Dnešek z Panelu jsou v Pending,
+    //   Data a záloha a Připojení jsou zásuvky Settings.
+    // Modul Čas je pryč celý: stopky a kategorie odešly dřív, ruční zápis
+    // odešel s evidencí hodin, protože se fakturuje za práci, ne za hodiny.
+    // Actions v nabídce schválně nejsou: úkony se otevírají tažením
+    // medailonu nahoru, rozcestník vede na místa, ne na úkony.
+    //
+    // Report pohltil GitHub: papír s textem i čísla z Actions jsou odpověď
+    // na jednu otázku, tedy co se za období udělalo.
+    { jm: 'Report', kam: 'report',
+      ico: '<path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/>' },
+    // Settings pohltil Data a zálohu i Připojení: obojí je zásuvka, ne
+    // vlastní obrazovka, protože se na to sáhne jednou za čas.
     { jm: 'Settings', kam: 'nastaveni',
       ico: '<path d="M3.5 8h6M14.5 8h6M3.5 16h4M12.5 16h8"/><circle cx="12" cy="8" r="2.5"/><circle cx="10" cy="16" r="2.5"/>' }
   ];
@@ -3320,23 +3621,47 @@ window.Etalon = window.Etalon || {};
     });
   }
 
-  /** Podklad k faktuře. Částka je vždycky to, co vrátí kFakturaci(),
-      tedy sjednaná cena po předání minus už vystavené. Z hodin se
-      neskládá nic, typ ceny zanikl. */
-  function fakturuj(zakazkaId) {
+  /** Číslo dokladu spočítané v prohlížeči, tvar ROK/NNN s pořadím přes
+      všechny roky dohromady. Zůstává JEDINĚ pro přístroj, který
+      k databázi nikdy přihlášený nebyl.
+
+      PROČ SE PŘIHLÁŠENÉMU NEPOČÍTÁ. Maximum plus jedna nad lokálním polem
+      vyrobí dvěma lidem nebo dvěma zařízením totéž číslo dokladu, a to je
+      účetní problém, ne technický detail (rozhodnutí 4 z hlavičky migrace
+      0001). Přihlášený proto bere číslo z RPC dalsi_cislo_faktury, tedy ze
+      sekvence v databázi, a bez signálu fakturovat nemůže. Nepřihlášený
+      přístroj nemá s kým se srazit: nesdílí databázi s nikým, takže by mu
+      zámek vzal fakturaci výměnou za nic. */
+  function mistniCislo(d) {
+    if (prihlasen()) return '';
+    var cisla = d.platby.map(function (p) {
+      return parseInt(String(p.cislo).split('/')[1], 10) || 0;
+    });
+    var poradi = Math.max.apply(null, cisla.concat([0])) + 1;
+    return new Date().getFullYear() + '/' + String(poradi).padStart(3, '0');
+  }
+
+  /** Podklad k faktuře. Částka je vždycky to, co vrátí kFakturaci(), tedy
+      sjednaná cena po předání minus už vystavené. Z hodin se neskládá nic,
+      typ ceny zanikl.
+
+      ČÍSLO DOKLADU SE SEM PŘEDÁVÁ, NEPOČÍTÁ SE TADY. Přihlášenému ho vydá
+      RPC dalsi_cislo_faktury přes preview/sklad.js, viz mistniCislo() nad
+      tímhle. Když se číslo nepředá a přístroj přihlášený je, faktura
+      NEVZNIKNE a vrátí se null: vymyslet si číslo, které v databázi neleží,
+      by bylo horší než fakturu nevystavit. Větu o tom říká obrazovka. */
+  function fakturuj(zakazkaId, cislo) {
     return zmen(function (d) {
       var z = d.zakazky.filter(function (x) { return x.id === zakazkaId; })[0];
       if (!z) return null;
       var castka = kFakturaci(z);
       if (castka <= 0) return null;
-      var cisla = d.platby.map(function (p) {
-        return parseInt(String(p.cislo).split('/')[1], 10) || 0;
-      });
-      var poradi = Math.max.apply(null, cisla.concat([0])) + 1;
+      var doklad = (typeof cislo === 'string' && cislo) ? cislo : mistniCislo(d);
+      if (!doklad) return null;
       d.platby.push({
         id: novaId('p'),
         zakazka: z.id,
-        cislo: new Date().getFullYear() + '/' + String(poradi).padStart(3, '0'),
+        cislo: doklad,
         castka: castka,
         druh: z.zaloha > 0 ? 'doplatek' : 'záloha',
         vystaveno: den(dnes()),
@@ -3443,7 +3768,7 @@ window.Etalon = window.Etalon || {};
     rozdelovnik: rozdelovnik, stavZakazky: stavZakazky, stavSlibu: stavSlibu,
     obdobi: obdobi, report: report,
 
-    // Revize. Počítá se tady, obrazovka 80-revize.js jen kreslí.
+    // Revize. Počítá se tady, oddíl Audit na Runwayi (80-revize.js) jen kreslí.
     nalezy: nalezy, nalez: nalez, odlozNalez: odlozNalez,
     souhrnNalezu: souhrnNalezu,
 
@@ -3460,6 +3785,13 @@ window.Etalon = window.Etalon || {};
 
     zmen: zmen, pri: pri, znovu: znovu, vycisti: vycisti,
     uloz: uloz, pripoj: pripoj,
-    export: export_, import: import_
+    export: export_, import: import_,
+
+    // Fronta změn pro databázi. Čte a uklízí ji jedině preview/sklad.js,
+    // obrazovky se jí nedotýkají. Kdyby sklad v sestavení nebyl, fronta
+    // se nezaloží vůbec, protože ji plní jen přihlášenému.
+    KOLEKCE_NAHORU: KOLEKCE_NAHORU, FIREMNI: FIREMNI,
+    prihlasen: prihlasen, fronta: fronta, frontaUber: frontaUber,
+    stinZnovu: stinZnovu, skladStav: skladStav, skladZapis: skladZapis
   };
 })();

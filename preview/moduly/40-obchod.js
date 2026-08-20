@@ -596,19 +596,93 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
+  // Která karta je rozbalená. Vždycky nejvýš jedna, a drží se to v paměti
+  // modulu, ne v datech: rozbalení je poloha ruky nad krabicí, ne vlastnost
+  // klienta, a po zavření appky se má krabice zavřít taky. Do db by to
+  // navíc přibylo jako desáté pole, které nemá co dělat v záloze ani ve
+  // frontě na server.
+  var rozbalena = null;
+
+  /** Tělo rozbalené karty, přenesené z bývalého Detailu klienta beze změny
+      pořadí: dvě čísla, další krok, zakázky, kontakt s tlačítkem a krytka
+      na smazání. Tři třídy růstu, které tělo na obrazovce mělo, se zahodily,
+      protože v kartě není co roztahovat: výšku drží obsah, ne displej.
+
+      Prázdný seznam zakázek je tady jeden potlačený řádek, ne prázdný stav
+      se značkou modulu: prázdno uvnitř karty odpovídá na otázku o jednom
+      klientovi, ne o celé obrazovce, a kresba značky by z řádku udělala
+      třetinu karty. */
+  function teloKarty(k) {
+    var utraceno = cislo(utratil(k.id));
+    var uzke = utraceno.replace(/[^0-9]/g, '').length >= 7 ? ' uzke' : '';
+    var jeho = radkyZakazek(k);
+    return '<div class="telo">' +
+      '<div class="stats divided">' +
+      '<div class="stat"><div class="n tab' + uzke + '">' + esc(utraceno) + '</div>' +
+      '<span class="lbl">Utratil</span></div>' +
+      '<div class="stat"><div class="n tab">' + zakazkyKlienta(k.id).length + '</div>' +
+      '<span class="lbl">Zakázky</span></div>' +
+      '</div>' +
+      '<div class="pair mt3"><span class="lbl">Další krok</span>' +
+      '<div class="txt">' + esc(dalsiKrok(k)) + '</div></div>' +
+      '<span class="lbl mt3">Zakázky</span>' +
+      // Řádky jsou 44 bodů, ne hustých 36: každý vede na zakázku, takže je
+      // to cíl dotyku a ten má podle doktríny (03-design.md, Přístupnost
+      // bod 9) 44 bodů.
+      '<div class="list">' +
+      (jeho.length
+        ? jeho.map(function (r) { return r.kod; }).join('')
+        : radek('<span class="muted">Zatím žádná zakázka</span>', '')) +
+      '</div>' +
+      '<div class="hstack between mt3">' +
+      '<a class="kontaktni" data-akce="kontakt" data-id="' + esc(k.id) + '"' +
+      (k.kontakt ? ' href="mailto:' + esc(k.kontakt) + '"' : '') + '>' +
+      '<span class="lbl">Napsat</span>' +
+      '<span class="adresa">' + esc(k.kontakt || 'Doplnit kontakt') + '</span></a>' +
+      '<button class="pill" data-akce="slib" data-id="' + esc(k.id) + '">Slíbit</button>' +
+      '</div>' +
+      '<div class="hstack mt3"><div class="krytka">' +
+      '<button class="spinac" data-akce="smazKlienta" data-id="' + esc(k.id) + '">' +
+      'Ano, smazat</button>' +
+      '<i class="viko"><span class="lbl">Smazat kartu</span></i></div></div>' +
+      '</div>';
+  }
+
   function karta(x, pece) {
-    var kde = x.k.mesto ? ', ' + x.k.mesto : '';
-    var radek = radekPece(x.k, pece);
+    var k = x.k;
+    var kde = k.mesto ? ', ' + k.mesto : '';
+    var radek = radekPece(k, pece);
+    var otevrena = k.id === rozbalena;
+    var puvod = esc(velke(k.odkud || 'neznámo odkud') + kde);
+    // Platební morálka se počítá jen u rozbalené karty. Je to průchod přes
+    // všechny faktury klienta a na zavřené kartě by se to počítalo pro
+    // každou kartu v krabici při každém překreslení, aniž by to bylo vidět.
+    var jakPlati = otevrena ? plati(k.id) : null;
     return '<div class="karta' + (radek ? ' pece' : '') +
-      '" data-go="klient" data-id="' + esc(x.k.id) + '">' +
+      (otevrena ? ' otevrena' : '') +
+      '" data-akce="rozbal" data-id="' + esc(k.id) + '"' +
+      ' aria-expanded="' + (otevrena ? 'true' : 'false') + '">' +
       '<div class="hlava">' +
-      '<span class="jmeno">' + esc(x.k.jmeno) + '</span>' +
+      '<span class="jmeno">' + esc(k.jmeno) + '</span>' +
       '<span class="kdy">' + esc(velke(D.predDny(x.t.dnu))) + '</span>' +
       '</div>' +
-      '<div class="odkud">' + esc(velke(x.k.odkud || 'neznámo odkud') + kde) + '</div>' +
+      (otevrena
+        ? '<div class="odkud head-line"><span>' + puvod + '</span>' +
+          '<span class="plati' + (jakPlati.pozde ? ' pozde' : '') + '">' +
+          esc(velke(jakPlati.text)) + '</span></div>'
+        : '<div class="odkud">' + puvod + '</div>') +
       '<div class="gauge teplomer mt1" role="img" aria-label="' + esc(popisTepla(x.t)) + '">' +
       '<i class="hladina" style="width:' + (x.t.teplo * 100).toFixed(1) + '%"></i>' +
-      '</div>' + radek + '</div>';
+      '</div>' + (otevrena ? teloKarty(k) : '') + radek + '</div>';
+  }
+
+  /** Rozbalení a zabalení. Rozbalená je vždycky nejvýš jedna karta: dvě
+      pod sebou dají v rámečku galerie přes osm set bodů obsahu na plochu
+      vysokou pět set a člověk ztratí přehled, ve které kartě zrovna čte. */
+  function rozbal(id) {
+    rozbalena = rozbalena === id ? null : id;
+    Z.cvak(rozbalena ? 'kov' : 'guma');
+    projev();
   }
 
   // Odkud klienti chodí. Krátký seznam schválně: po roce je z něj jediné
@@ -631,7 +705,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (!jmeno) { rekni('Bez jména to není karta'); return; }
       var id = novyKlient(jmeno, 'ručně');
       Z.cvak('cedule');
-      a.jdi('klient', id);
+      // Karta se otevře na místě, ne na jiné obrazovce: detail se do
+      // kartotéky sloučil. Nová karta je v krabici ta nejteplejší, tedy
+      // úplně dole, a hledat ji po založení očima by byla přesně ta
+      // otrava, na které osobní nástroje umírají.
+      rozbalena = id;
+      projev();
       a.vyber('Odkud přišel', ODKUD.map(function (o) {
         return { nadpis: velke(o), odkud: o };
       }), function (v) {
@@ -646,12 +725,37 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       el.addEventListener('click', function (e) {
         var b = e.target.closest('[data-akce]');
         if (!b) return;
-        if (b.dataset.akce === 'novy') { novaKarta(); return; }
-        if (b.dataset.akce !== 'pausal') return;
-        // Řádek péče leží uvnitř karty a ta vede na klienta. Bez zastavení
-        // by jedno ťuknutí otevřelo dialog a rovnou pod ním jinou obrazovku.
-        e.stopPropagation();
-        sjednejPausal(b.dataset.id);
+        var akce = b.dataset.akce;
+        if (akce === 'novy') { novaKarta(); return; }
+        if (akce === 'pausal') {
+          // Řádek péče leží uvnitř karty, která se rozbaluje. Bez zastavení
+          // by jedno ťuknutí otevřelo dialog a pod ním rozbalilo kartu.
+          e.stopPropagation();
+          sjednejPausal(b.dataset.id);
+          return;
+        }
+        // Úkony uvnitř rozbalené karty. Vyhrává vnitřní cíl: closest vrátí
+        // ten bližší, takže se ťuknutím na Slíbit ani na kontakt karta
+        // nezavře.
+        if (akce === 'slib') {
+          var k = D.klient(b.dataset.id);
+          if (k) zeptejSeNaSlib(k.id, k.jmeno);
+          return;
+        }
+        if (akce === 'kontakt') {
+          // Bez adresy nemá odkaz kam vést, tak se z něj stane pozvánka
+          // ji doplnit. Prázdné pole je práce, ne stav, kterým se dá projít.
+          if (!b.getAttribute('href')) { e.preventDefault(); dopisKontakt(b.dataset.id); }
+          return;
+        }
+        if (akce === 'smazKlienta') { smazKlienta(b.dataset.id); return; }
+        if (akce !== 'rozbal') return;
+        // Uvnitř rozbalené karty stojí řádky zakázek a sklopná krytka.
+        // Obojí obsluhuje rám appky, ne tenhle modul, takže na nich closest
+        // žádné bližší data-akce nenajde a dosáhl by až na kartu samotnou.
+        // Ťuknutí do zakázky ani do víka kartu zavřít nesmí.
+        if (e.target.closest('[data-go]') || e.target.closest('.krytka')) return;
+        rozbal(b.dataset.id);
       });
     },
 
@@ -742,8 +846,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     odkaz.title = k.kontakt ? 'Napsat na ' + k.kontakt : 'Kontakt zatím není';
   }
 
-  function dopisKontakt() {
-    var k = klientVDetailu();
+  /** Doplnění kontaktu. Id je nepovinné: z rozbalené karty v kartotéce
+      přijde, protože karet je na desce víc, z obrazovky detailu ne, tam
+      se klient bere z argumentu pohledu. */
+  function dopisKontakt(id) {
+    var k = id ? D.klient(id) : klientVDetailu();
     var a = A();
     if (!k || !a) return;
     a.dialog('Kontakt', 'Mail na klienta', function (text) {
@@ -773,9 +880,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       Kolik věcí se odvázalo, se říká nahlas. Odvázaná zakázka je totiž
       pořád v Jobs, jen bez jména klienta, a kdo to neví, hledá ji
       zbytečně u karty. Tichý následek je ten, který člověk objeví
-      za měsíc a nepozná, co ho způsobilo. */
-  function smazKlienta() {
-    var k = klientVDetailu();
+      za měsíc a nepozná, co ho způsobilo.
+
+      Odkud se maže, poznává funkce podle argumentu. Z rozbalené karty
+      v kartotéce se nemá kam vracet, tak se karta jen zavře a krabice
+      překreslí; z obrazovky detailu se vrací šipkou zpátky, protože ta
+      obrazovka po smazání nemá co ukázat. */
+  function smazKlienta(zKartoteky) {
+    var k = zKartoteky ? D.klient(zKartoteky) : klientVDetailu();
     if (!k) return;
     var id = k.id;
     var jmeno = k.jmeno;
@@ -802,6 +914,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         (nabidek === 1 ? 'nabídka' : nabidek < 5 ? 'nabídky' : 'nabídek') + ' taky';
     }
     rekni(veta);
+    if (zKartoteky) { rozbalena = null; projev(); return; }
     A().zpet();
   }
 
@@ -1349,6 +1462,133 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
+  // ============================================================
+  // PENDING
+  //
+  // Jedna obrazovka na všechno, co visí. Podle mapy sloučení
+  // (docs/16-backlog.md, položka 12) pohlcuje Promises, Proposals
+  // a Dnešek z Panelu.
+  //
+  // PROČ TO JDE SLOUČIT. Slib a nabídka jsou tentýž tvar: věta,
+  // protějšek, lhůta a jediná otázka "ozve se to samo, nebo to musím
+  // zvednout já". Volič má proto dvě polohy a pod ním stojí jeden seznam,
+  // jedno hlavní číslo a jedno tlačítko, které mění jen sloveso.
+  //
+  // Poloha se drží v paměti modulu, ne v datech. Je to poloha ruky nad
+  // deskou, ne vlastnost dat: po zavření appky se má obrazovka otevřít
+  // na tom, co dlužím já, protože to je otázka, se kterou se sem chodí.
+  // Do db by to navíc přibylo jako pole, které nemá co dělat v záloze
+  // ani ve frontě na server.
+  // ============================================================
+
+  var poloha = 'sliby';
+
+  /** Jezdec voliče. Poloha se do značek nepíše slovem, přehazuje se třídou
+      a dvěma vlastnostmi drážky: kolik segmentů se o ni dělí a pod kterým
+      jezdec stojí. Kdyby ji nesl zápis, přepnutí by slova přepsalo a prstu
+      by to bylo jedno, ale klávesnici ne: zaostření by spadlo z tlačítka,
+      které se právě stisklo, na začátek obrazovky. */
+  function kresliVolic(el) {
+    var host = el.querySelector('[data-rada="poloha"]');
+    if (!host) return;
+    var segy = host.querySelectorAll('[data-akce="poloha"]');
+    var kde = 0;
+    segy.forEach(function (b, i) {
+      var on = b.dataset.id === poloha;
+      if (on) kde = i;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    host.style.setProperty('--segu', String(segy.length));
+    host.style.setProperty('--seg', String(kde));
+  }
+
+  /** Dnešek. Sliby na dnes a čekající Inbox, tedy jediná věc, kterou uměl
+      Panel a nikdo jiný ne. Klíč nese slib sám, u Inboxu stačí jeden: je to
+      pořád tentýž řádek, jen s jiným počtem. */
+  function kresliDnesek(el) {
+    var radky = D.dnesek().map(function (u) {
+      return {
+        klic: 'slib:' + u.slib,
+        kod: radek(esc(u.text), '<span class="muted">' + esc(u.hodnota) + '</span>')
+      };
+    });
+    var ceka = D.nezarazene().length;
+    if (ceka) {
+      radky.push({
+        klic: 'inbox',
+        kod: radek('V Inboxu', esc(kusy(ceka, 'zápis', 'zápisy', 'zápisů')),
+                   ' data-go="hromadka"')
+      });
+    }
+    seznam(p(el, 'dnesek'), radky, prazdno('Dnes nic nečeká',
+      'Žádný slib na dnešek ani nezařazený zápis. Prázdno tady znamená uklizeno.',
+      'sliby'));
+  }
+
+  /** Hlavní číslo obrazovky. Jedno na obě polohy, protože hlavní čtení je
+      jedno: mění se veličina, ne role. Jednotka se píše taky, jinak by
+      trojka ve Slíbeno a čtyřicet tisíc v Nabídkách vypadaly jako totéž. */
+  function hlava(el, popisek, cislice, jednotka, odometrem) {
+    pis(el, 'hlavaPopis', popisek);
+    var host = p(el, 'hlava');
+    var pole = p(el, 'hlavaCislo');
+    // Nad deset milionů se číslo do šířky dráhy nevejde. Zmenší se
+    // počítadlo o celý stupeň stupnice, ne panel.
+    if (host) host.classList.toggle('uzke', cislice.replace(/[^0-9]/g, '').length >= 8);
+    if (pole) {
+      // Přepnutí polohy mění veličinu, ne hodnotu, takže se počítadlo
+      // vynuluje. Bez toho se do sebe zapletou dvě mechaniky: odometr si
+      // drží válce v data-odo, tichá změna hodnotu v data-cislo, a když
+      // se hodnota náhodou shoduje, tichá změna se vůbec nespustí a na
+      // desce zůstanou viset válce s cizím číslem. ZMĚŘENO v prohlížeči:
+      // přepnutí z Nabídek (48 000 v odometru) zpátky na Slíbeno (2)
+      // nechalo na hlavním čísle stát 48 000, protože v data-cislo byla
+      // pořád dvojka z minula.
+      var rezim = odometrem ? 'odo' : 'ticho';
+      if (pole.dataset.rezim !== rezim) {
+        pole.dataset.rezim = rezim;
+        pole.className = '';
+        pole.textContent = '';
+        delete pole.dataset.odo;
+        delete pole.dataset.cislo;
+      }
+      if (odometrem) P.odometr(pole, cislice);
+      else P.zmena(pole, cislice);
+    }
+    pis(el, 'hlavaJednotka', jednotka);
+  }
+
+  /** Kontext k seznamu nabídek: úspěšnost, na čem obchod padá, a vzorek
+      pro Runway. Skládá se jedním zápisem, protože v poloze Slíbeno se
+      nekreslí vůbec, a prázdný blok v boku by byl díra po ničem. */
+  function kontextNabidek() {
+    var u = uspesnost();
+    var duvod = nejcastejsiDuvod();
+    var v = vzorek();
+    var polic = '';
+    for (var i = 0; i < VZOREK_DOST; i++) {
+      polic += i < v.pocet ? '<i class="done"></i>' : '<i></i>';
+    }
+    return '<div class="stats divided">' +
+      '<div class="stat"><div class="n tab">' +
+      esc(u.rozhodnuto ? u.podil + ' %' : 'nic') + '</div>' +
+      '<span class="lbl" title="Podíl přijatých z rozhodnutých nabídek">Úspěšnost</span></div>' +
+      '<div class="stat"><div class="n">' +
+      esc(duvod.duvod ? velke(duvod.duvod) : 'nic') + '</div>' +
+      '<span class="lbl" title="Nejčastější důvod odmítnutí">Padá na</span></div>' +
+      '</div>' +
+      '<div class="hstack mt2"><span class="lbl nowrap">Vzorek</span>' +
+      '<div class="phases vzorek grow" role="img" aria-label="Vzorek pro Runway, ' +
+      v.pocet + ' z ' + VZOREK_DOST + ' odpovězených nabídek' +
+      (v.vlastni ? ', váha je vlastní' : ', váha je cizí odhad') + '">' +
+      polic + '</div>' +
+      '<span class="lbl nowrap">' +
+      esc(v.vlastni ? String(v.pocet) : v.pocet + ' z ' + VZOREK_DOST) +
+      '</span></div>' +
+      '<div class="pod mt1">' + esc(popisVzorku(v)) + '</div>';
+  }
+
   O.sliby = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
@@ -1358,7 +1598,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var b = e.target.closest('[data-akce]');
         if (!b) return;
         var akce = b.dataset.akce;
-        if (akce === 'novy') { zeptejSeNaSlib(null, ''); return; }
+        if (akce === 'poloha') {
+          if (poloha === b.dataset.id) return;
+          poloha = b.dataset.id;
+          Z.cvak('kov');
+          projev();
+          return;
+        }
+        // Jedno tlačítko dole, dvě slovesa. Které, to říká poloha voliče.
+        if (akce === 'novy') {
+          if (poloha === 'nabidky') zapisNabidku(b);
+          else zeptejSeNaSlib(null, '');
+          return;
+        }
+        if (akce === 'posun') { tukniNaNabidku(b.dataset.id); return; }
         if (akce === 'prirad') { zeptejSeNaMajitele(b.dataset.id); return; }
         if (akce === 'kdo') {
           D.nastavFiltr('sliby', b.dataset.kdo);
@@ -1377,17 +1630,83 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     },
 
     kresli: function (el) {
-      // Filtr se ptá celého seznamu, ne toho vyfiltrovaného: jinak by
-      // zmizel v tu chvíli, kdy by se jím schovala poslední cizí položka,
-      // a nebylo by se čím vrátit.
-      var vsechny = poradiSlibu();
-      var vidim = D.podleFiltru('sliby', vsechny);
-      // Počet je počet otevřených slibů v tom, na co se dívám. Číslo nad
-      // seznamem musí sedět s tím, co je pod ním.
-      var otevrenych = vidim.filter(function (s) { return !s.splneno; }).length;
-      pis(el, 'pocet', String(otevrenych));
-      kresliFiltr(el, 'sliby', D.jsouCizi(D.db.sliby));
-      slozeni(p(el, 'seznam'), seznamSlibu(vidim));
+      kresliVolic(el);
+      kresliDnesek(el);
+
+      var jeNabidka = poloha === 'nabidky';
+      var kontext = p(el, 'kontext');
+      if (kontext) kontext.hidden = !jeNabidka;
+      pis(el, 'akce', jeNabidka ? 'Zapsat nabídku' : 'Slíbit');
+
+      if (jeNabidka) {
+        var poradi = poradiNabidek();
+        var ceka = 0, mlcici = 0, nejdele = 0;
+        poradi.forEach(function (x) {
+          if (x.n.stav !== 'odeslaná') return;
+          ceka += x.n.cena;
+          if (!mlci(x.n)) return;
+          mlcici++;
+          nejdele = Math.max(nejdele, x.ticho);
+        });
+        hlava(el, 'Čeká na odpověď', cislo(ceka), 'Kč', true);
+
+        // Kontrolka drží ticho, ne počet nabídek. Když nemlčí nikdo, zhasne
+        // a řádek to napíše, protože jas nesmí nést údaj sám.
+        var lampaN = p(el, 'lampa');
+        P.kontrolka(lampaN, mlcici > 0);
+        if (lampaN) lampaN.classList.toggle('poplach', nejdele >= TICHO_POPLACH);
+        pis(el, 'znameni', mlcici
+          ? mlcici + ' mlčí ' + D.dnu(nejdele)
+          : (ceka ? 'lhůta běží' : 'nikdo nemlčí'));
+
+        // Filtr Já a Všichni je otázka o slibech, ne o nabídkách: nabídku
+        // nikdo nikomu nepřiřazuje. V téhle poloze proto mizí docela.
+        kresliFiltr(el, 'sliby', false);
+        slozeni(kontext, kontextNabidek());
+
+        // Posun stavu mění pořadí seznamu, protože nahoře leží to, co mlčí
+        // nejdéle. Řádek proto na nové místo dojede, nepřeskočí.
+        seznam(p(el, 'seznam'), poradi.map(function (x) {
+          return { klic: x.n.id, kod: polozkaNabidky(x) };
+        }), prazdno(
+          'Žádná nabídka',
+          'Zapiš tu, kterou jsi poslal, ať víš, jak dlouho leží bez odpovědi.',
+          'nabidky'));
+      } else {
+        // Filtr se ptá celého seznamu, ne toho vyfiltrovaného: jinak by
+        // zmizel v tu chvíli, kdy by se jím schovala poslední cizí položka,
+        // a nebylo by se čím vrátit.
+        var vsechny = poradiSlibu();
+        var vidim = D.podleFiltru('sliby', vsechny);
+        // Počet je počet otevřených slibů v tom, na co se dívám. Číslo nad
+        // seznamem musí sedět s tím, co je pod ním.
+        var otevrene = vidim.filter(function (s) { return !s.splneno; });
+        // Jednotka je samotné slovo, ne kusy(): počet už stojí v hlavním
+        // čísle vedle ní a kusy() vrací i číslo, takže by na desce stálo
+        // "2" a hned za tím "2 sliby".
+        var kolik = otevrene.length;
+        hlava(el, 'Visí na mně', String(kolik),
+              kolik === 1 ? 'slib' : (kolik >= 2 && kolik <= 4 ? 'sliby' : 'slibů'),
+              false);
+
+        // Kontrolka drží to, co hoří, tedy termín do 24 hodin. Stejná lhůta
+        // jako v hori() v data.js, jinak by panel hlásil oheň, který tenhle
+        // seznam nezná.
+        var hori = otevrene.filter(function (s) { return stavSlibu(s).hori; }).length;
+        var proslo = otevrene.filter(function (s) { return stavSlibu(s).proslo; }).length;
+        var lampaS = p(el, 'lampa');
+        P.kontrolka(lampaS, hori > 0);
+        if (lampaS) lampaS.classList.toggle('poplach', proslo > 0);
+        // kusy() vrací i číslo, tak se před ně nic nepíše.
+        pis(el, 'znameni', proslo
+          ? kusy(proslo, 'prošlý', 'prošlé', 'prošlých')
+          : (hori ? hori + ' hoří dnes' : 'nic nehoří'));
+
+        kresliFiltr(el, 'sliby', D.jsouCizi(D.db.sliby));
+        slozeni(p(el, 'seznam'), seznamSlibu(vidim));
+      }
+
+      priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
   };
 })();

@@ -1,11 +1,20 @@
 /* ============================================================
    Etalon, peníze, v liště Cash. Etapa dvě z docs/07-dodelani.md.
 
-   Tři obrazovky a jedna čtečka:
-     kasa       měsíc, rozpad, limit DPH, daň podle režimu, paušály
-     kasa-rok   dvanáct měsíců zpátky a předpověď na šest dopředu
-     faktura    podklad k faktuře a QR platba
+   Jedna obrazovka, dvě vysunuté plochy a jedna čtečka:
+     kasa       DOMOVSKÁ obrazovka appky: datum, klapkové počítadlo,
+                rozpad plateb, kontrolka, limit DPH, daň, paušály
+     kasa-rok   plocha: dvanáct měsíců zpátky a předpověď na šest dopředu
+     faktura    plocha: podklad k faktuře a QR platba
      importFakturoid   doplnění plateb z exportu, bez serveru a bez klíčů
+
+   SLOUČENÍ OBRAZOVEK NA JEDENÁCT (docs/16-backlog.md, položka 12). Cash
+   pohltil Panel, protože obě obrazovky nesly totéž hlavní číslo z téže
+   funkce, a stal se domovem appky. Rok a Podklad přestaly být obrazovkami
+   a jsou z nich vysunuté plochy: značky pro ně skládá sestavení do
+   <template data-plocha="...">, otvírák visí ve window.Etalon.plochy,
+   takže staré cesty jdi('faktura', id) fungují dál a nikdo je nemusel
+   přepisovat.
 
    Nic se tady nepočítá podruhé. Čísla chodí z data.js, tenhle soubor je
    jen kreslí. Když se změní pravidlo (limit DPH, sazba, daňový režim),
@@ -447,6 +456,50 @@ window.Etalon = window.Etalon || {};
   }
 
   window.Etalon.obrazovky = window.Etalon.obrazovky || {};
+  window.Etalon.plochy = window.Etalon.plochy || {};
+
+  /** Vysunutá plocha ze značek, které složilo sestavení.
+
+      Značky bydlí dál v preview/screens (14-kasa-rok.html a
+      15-faktura.html), protože obrazovka psaná v řetězci uvnitř modulu se
+      nedá ukázat v galerii ani přečíst jako celek. Sestavení je uloží do
+      <template data-plocha="jméno"> a tady se odtamtud jen vezmou.
+
+      Třídu plochy nasazuje tenhle kód na .stage plachty: v galerii ji
+      nese .screen fragmentu, na plachtě žádný .screen není a bez ní by
+      neplatil ani jeden selektor z místního stylu. */
+  function plocha(jmeno, nadpis, trida) {
+    var a = A();
+    if (!a) return null;
+    var sablona = document.querySelector('template[data-plocha="' + jmeno + '"]');
+    if (!sablona) return null;
+    var telo = a.plachta(nadpis, sablona.innerHTML);
+    if (!telo) return null;
+    if (telo.parentNode) telo.parentNode.classList.add(trida);
+    return telo;
+  }
+
+  /** Kontrolka toho, co hoří. Přišla z Panelu. Drží jednu věc, tu
+      nejstarší; když nehoří nic, zhasne a řádek to napíše, protože
+      hloubka ani jas nesmí nést stav sám. Vlákno má hmotu, tak naběhne
+      a dohasne, ale jen když se stav obrátil.
+
+      Odkaz se nasazuje jen tehdy, když vede jinam. Faktura po splatnosti
+      hlásí kam 'kasa', tedy tuhle obrazovku: řádek, který vede sám na
+      sebe, je slepý a zaostření by na něm skončilo bez užitku. */
+  function kresliHori(el) {
+    var h = D.hori();
+    var lampa = q(el, 'lampa');
+    var pruh = q(el, 'horiRadek');
+    if (lampa) {
+      P.kontrolka(lampa, h.length > 0);
+      lampa.classList.toggle('poplach', h.length > 0 && h[0].druh === 'peníze');
+    }
+    pis(el, 'hori', h.length ? h[0].text : 'Čisto, nic nehoří');
+    if (!pruh) return;
+    if (h.length && h[0].kam && h[0].kam !== 'kasa') pruh.setAttribute('data-go', h[0].kam);
+    else pruh.removeAttribute('data-go');
+  }
 
   window.Etalon.obrazovky.kasa = {
 
@@ -455,6 +508,9 @@ window.Etalon = window.Etalon || {};
       var o = D.obratRok();
       var m = D.dnes();
 
+      // Datum z Panelu. Je to jen datum: obrazovka, na kterou vedlo,
+      // byla celá o zapsaných hodinách a zanikla s nimi.
+      pis(el, 'datum', D.DNY[m.getDay()] + ' ' + m.getDate() + '. ' + D.MESICE[m.getMonth()]);
       pis(el, 'mesic', 'Hotovo, ' + D.MESICE_1[m.getMonth()]);
       hlavniCislo(el, p.hotovo);
 
@@ -470,12 +526,17 @@ window.Etalon = window.Etalon || {};
       // Troje peníze, každé se hýbe samo za sebe. Zaplacená faktura
       // jedny zvedne a druhé ubere, tak dosedne každé svým směrem.
       pisCislo(el, 'zaplaceno', D.cislo(p.zaplaceno));
+      // K faktuře přišlo z Panelu a v rozpadu Cash chybělo. Se zaplaceným
+      // dává dohromady přesně to, co stojí na klapkách: penize() počítá
+      // hotovo jako zaplaceno plus nefakturovano.
+      pisCislo(el, 'faktura', D.cislo(p.nefakturovano));
       pisCislo(el, 'poSplatnosti', D.cislo(p.poSplatnosti));
       // Po splatnosti je součástí čekajících peněz. Kdyby se ukázalo
       // obojí v plné výši, stálo by na panelu dvakrát totéž.
       pisCislo(el, 'ceka', D.cislo(Math.max(0, p.ceka - p.poSplatnosti)));
       propadniPoSplatnosti(el, p.poSplatnosti);
 
+      kresliHori(el);
       kresliDPH(el, o);
       kresliDan(el, p);
       kresliPausaly(el);
@@ -698,48 +759,53 @@ window.Etalon = window.Etalon || {};
     }
   }
 
-  window.Etalon.obrazovky['kasa-rok'] = {
+  /** Rok a předpověď. Plocha se překresluje jednou, při otevření: data se
+      pod ní za tu chvíli nemají jak změnit, protože se na ní nedá nic
+      zmáčknout. Kdyby jednou mohla, stačí zavolat kresliRok(el) znovu. */
+  function kresliRok(el) {
+    var mesice = D.rok();
+    var soucet = mesice.reduce(function (a, m) { return a + m.castka; }, 0);
+    var nejlepsi = mesice.reduce(function (a, m) {
+      return m.castka > a.castka ? m : a;
+    }, mesice[0] || { castka: 0, nazev: '' });
 
-    kresli: function (el) {
-      var mesice = D.rok();
-      var soucet = mesice.reduce(function (a, m) { return a + m.castka; }, 0);
-      var nejlepsi = mesice.reduce(function (a, m) {
-        return m.castka > a.castka ? m : a;
-      }, mesice[0] || { castka: 0, nazev: '' });
-
-      // Odometr dostane hotový řetězec i s mezerami v tisících. Kde se
-      // dělí tisíce, ví data.js, ne pohyb.
-      var text = D.cislo(soucet);
-      var host = q(el, 'soucet');
-      if (host) {
-        // Nad deset milionů už se číslo do šířky panelu nevejde. Zmenší
-        // se počítadlo, ne panel.
-        host.classList.toggle('uzke', text.replace(/[^0-9]/g, '').length >= 8);
-        P.odometr(host, text);
-      }
-
-      // Prázdno je stav, ne chyba. Graf a čísla se počítají tak jako tak,
-      // jen se schovají: kresli musí skončit vždycky stejně, ať se pustí
-      // v jakémkoliv pořadí. Schovává se celý graf i s ryskou průměru,
-      // ne jen řada sloupců: samotná ryska nad prázdnem by byla čára,
-      // která nemá co protínat.
-      var prazdno = soucet === 0;
-      ukaz(el, 'graf', !prazdno);
-      ukaz(el, 'staty', !prazdno);
-      ukaz(el, 'prazdno', prazdno);
-
-      var prumer = mesice.length ? Math.round(soucet / mesice.length) : 0;
-      kresliSloupce(el, mesice, prumer);
-      pisCislo(el, 'prumer', D.cislo(prumer));
-      pisCislo(el, 'nejlepsi', D.cislo(nejlepsi.castka));
-      pisCislo(el, 'zakazka', D.cislo(prumernaZakazka()));
-      // Který měsíc to byl, se do třetiny šířky panelu nevejde. Popisek
-      // proto zůstává krátký a jméno měsíce nese název prvku.
-      var popis = q(el, 'nejlepsiPopis');
-      if (popis) popis.title = 'Nejlepší měsíc, ' + nejlepsi.nazev;
-
-      kresliPredpoved(el, D.predpoved());
+    // Odometr dostane hotový řetězec i s mezerami v tisících. Kde se
+    // dělí tisíce, ví data.js, ne pohyb.
+    var text = D.cislo(soucet);
+    var host = q(el, 'soucet');
+    if (host) {
+      // Nad deset milionů už se číslo do šířky panelu nevejde. Zmenší
+      // se počítadlo, ne panel.
+      host.classList.toggle('uzke', text.replace(/[^0-9]/g, '').length >= 8);
+      P.odometr(host, text);
     }
+
+    // Prázdno je stav, ne chyba. Graf a čísla se počítají tak jako tak,
+    // jen se schovají: kresli musí skončit vždycky stejně, ať se pustí
+    // v jakémkoliv pořadí. Schovává se celý graf i s ryskou průměru,
+    // ne jen řada sloupců: samotná ryska nad prázdnem by byla čára,
+    // která nemá co protínat.
+    var prazdno = soucet === 0;
+    ukaz(el, 'graf', !prazdno);
+    ukaz(el, 'staty', !prazdno);
+    ukaz(el, 'prazdno', prazdno);
+
+    var prumer = mesice.length ? Math.round(soucet / mesice.length) : 0;
+    kresliSloupce(el, mesice, prumer);
+    pisCislo(el, 'prumer', D.cislo(prumer));
+    pisCislo(el, 'nejlepsi', D.cislo(nejlepsi.castka));
+    pisCislo(el, 'zakazka', D.cislo(prumernaZakazka()));
+    // Který měsíc to byl, se do třetiny šířky panelu nevejde. Popisek
+    // proto zůstává krátký a jméno měsíce nese název prvku.
+    var popis = q(el, 'nejlepsiPopis');
+    if (popis) popis.title = 'Nejlepší měsíc, ' + nejlepsi.nazev;
+
+    kresliPredpoved(el, D.predpoved());
+  }
+
+  window.Etalon.plochy['kasa-rok'] = function () {
+    var el = plocha('kasa-rok', 'Rok a předpověď', 's-kasa-rok');
+    if (el) kresliRok(el);
   };
 
   // ============================================================
@@ -815,8 +881,10 @@ window.Etalon = window.Etalon || {};
       a nález R5, a obě nabízejí jedině zakázku, ze které je co
       vystavit. */
   function vyberZakazku() {
-    var a = A();
-    var id = (a && a.arg) || drzena;
+    // Do sloučení obrazovek se ptaná zakázka brala z argumentu obrazovky
+    // (a.arg). Podklad obrazovka není, takže by a.arg nesl argument Cash,
+    // tedy nic. Jméno drží jedině drzena a zapisuje ho otvírák plochy.
+    var id = drzena;
     var moznosti = kandidati();
     if (id) {
       var nalez = moznosti.filter(function (k) { return k.z.id === id; })[0];
@@ -934,84 +1002,111 @@ window.Etalon = window.Etalon || {};
     P.odometr(q(el, 'castka'), text);
   }
 
-  window.Etalon.obrazovky.faktura = {
+  /** Ke které zakázce. Seznam stojí na TÉŽE ploše, ne v druhé plachtě:
+      v appce je právě jeden uzel id="plocha" a plachta() přepisuje jeho
+      innerHTML, takže plachta otevřená z plachty tu první zahodí. Do
+      sloučení obrazovek to byla obrazovka a druhá plachta z ní vyjet
+      mohla; jako plocha už ne.
 
-    sestav: function (el) {
-      el.addEventListener('click', function (e) {
-        var t = e.target.closest('[data-akce]');
-        if (!t) return;
-        if (t.dataset.akce === 'vyber') nabidniZakazky();
-        if (t.dataset.akce === 'hlavni') hlavniUkon(t);
-      });
-    },
-
-    kresli: function (el) {
-      var k = vyberZakazku();
-
-      ukaz(el, 'prazdno', !k);
-      ukaz(el, 'telo', !!k);
-      if (!k) {
-        pis(el, 'klient', 'Nic k fakturaci');
-        hlavniCastka(el, '');
-        pis(el, 'pod', 'Žádná zakázka');
-        pis(el, 'splatnost', '');
-        kresliRozpis(el, []);
-        kresliQR(el, 0, '');
-        pis(el, 'akce', 'Vystavit');
-        return;
-      }
-
-      var z = k.z;
-      var jmeno = D.jmenoKlienta(z.klient) || z.nazev;
-      pis(el, 'klient', jmeno);
-
-      if (k.castka > 0) {
-        // Podklad. Je co vystavit, tlačítko to udělá.
-        hlavniCastka(el, D.cislo(k.castka));
-        // Typ ceny zanikl, tak se nepíše. Zůstává fáze, tedy to, za co
-        // se platí, stejným tvarem jako u vystavené faktury.
-        pis(el, 'pod', 'Zakázka ' + z.cislo + ', ' + D.FAZE[z.faze]);
-        kresliRozpis(el, rozpisZFaze(z, k.castka));
-        pis(el, 'splatnost', 'Splatnost ' + D.datum(dnesPlus(14)) + ', za 14 dní');
-        kresliQR(el, k.castka, 'Zakazka ' + z.cislo);
-        pis(el, 'akce', 'Vystavit');
-      } else if (k.otevrena) {
-        // Vystaveno. Faktura leží u klienta, QR je to, co se mu pošle.
-        var p = k.otevrena;
-        var poSplatnosti = D.zDne(p.splatnost) < D.dnes();
-        hlavniCastka(el, D.cislo(p.castka));
-        pis(el, 'pod', 'Faktura ' + p.cislo + (poSplatnosti ? ', po splatnosti' : ', čeká'));
-        kresliRozpis(el, rozpisZPlatby(p));
-        pis(el, 'splatnost', 'Splatnost ' + D.datum(p.splatnost) + ', ' + D.zbyva(p.splatnost));
-        kresliQR(el, p.castka, 'Faktura ' + p.cislo);
-        pis(el, 'akce', 'Zaplaceno');
-      }
-      // Třetí stav, rozdělaná práce, tady stával a je smazaný, ne
-      // schovaný. Po zrušení rozpracovano() by byl nedosažitelný:
-      // nenulové rozpracováno by znamenalo nenulové kFakturaci a to
-      // chytne první větev. Obrazovka je dvoustavová, podklad
-      // a vystaveno, plus prázdno.
-    }
-  };
-
-  function nabidniZakazky() {
-    var a = A();
-    if (!a) return;
+      Kreslí se od dvou kandidátů výš. Jeden řádek, který vede na to, co
+      už je na ploše vidět, je ovladač bez účinku. */
+  function kresliVyber(el, ted) {
     var moznosti = kandidati();
-    if (!moznosti.length) { rekni('Není co fakturovat'); return; }
-    a.vyber('Ke které zakázce', moznosti.map(function (k) {
+    ukaz(el, 'vyberBlok', moznosti.length > 1);
+    var host = q(el, 'vyber');
+    if (!host || moznosti.length < 2) return;
+    host.innerHTML = moznosti.map(function (k) {
       var stav = k.castka > 0 ? D.cislo(k.castka) + ' Kč'
         : 'vystaveno ' + D.cislo(k.otevrena.castka);
-      return {
-        nadpis: k.z.cislo + ' ' + (D.jmenoKlienta(k.z.klient) || k.z.nazev),
-        pod: stav,
-        id: k.z.id
-      };
-    }), function (volba) {
-      drzena = volba.id;
-      a.jdi('faktura', volba.id);
-    });
+      var jmeno = k.z.cislo + ' ' + (D.jmenoKlienta(k.z.klient) || k.z.nazev);
+      var tady = ted && k.z.id === ted.z.id;
+      return '<div class="row"' + (tady ? '' : ' data-akce="volba" data-id="' + k.z.id + '"') +
+        '><span class="k">' + jmeno + '</span>' +
+        '<span class="v' + (tady ? '' : ' muted') + '">' + stav + '</span></div>';
+    }).join('');
   }
+
+  function kresliFakturu(el) {
+    var k = vyberZakazku();
+    kresliVyber(el, k);
+
+    ukaz(el, 'prazdno', !k);
+    ukaz(el, 'telo', !!k);
+    if (!k) {
+      pis(el, 'klient', 'Nic k fakturaci');
+      hlavniCastka(el, '');
+      pis(el, 'pod', 'Žádná zakázka');
+      pis(el, 'splatnost', '');
+      kresliRozpis(el, []);
+      kresliQR(el, 0, '');
+      pis(el, 'akce', 'Vystavit');
+      return;
+    }
+
+    var z = k.z;
+    var jmeno = D.jmenoKlienta(z.klient) || z.nazev;
+    pis(el, 'klient', jmeno);
+
+    if (k.castka > 0) {
+      // Podklad. Je co vystavit, tlačítko to udělá.
+      hlavniCastka(el, D.cislo(k.castka));
+      // Typ ceny zanikl, tak se nepíše. Zůstává fáze, tedy to, za co
+      // se platí, stejným tvarem jako u vystavené faktury.
+      pis(el, 'pod', 'Zakázka ' + z.cislo + ', ' + D.FAZE[z.faze]);
+      kresliRozpis(el, rozpisZFaze(z, k.castka));
+      pis(el, 'splatnost', 'Splatnost ' + D.datum(dnesPlus(14)) + ', za 14 dní');
+      kresliQR(el, k.castka, 'Zakazka ' + z.cislo);
+      pis(el, 'akce', 'Vystavit');
+    } else if (k.otevrena) {
+      // Vystaveno. Faktura leží u klienta, QR je to, co se mu pošle.
+      var p = k.otevrena;
+      var poSplatnosti = D.zDne(p.splatnost) < D.dnes();
+      hlavniCastka(el, D.cislo(p.castka));
+      pis(el, 'pod', 'Faktura ' + p.cislo + (poSplatnosti ? ', po splatnosti' : ', čeká'));
+      kresliRozpis(el, rozpisZPlatby(p));
+      pis(el, 'splatnost', 'Splatnost ' + D.datum(p.splatnost) + ', ' + D.zbyva(p.splatnost));
+      kresliQR(el, p.castka, 'Faktura ' + p.cislo);
+      pis(el, 'akce', 'Zaplaceno');
+    }
+    // Třetí stav, rozdělaná práce, tady stával a je smazaný, ne
+    // schovaný. Po zrušení rozpracovano() by byl nedosažitelný:
+    // nenulové rozpracováno by znamenalo nenulové kFakturaci a to
+    // chytne první větev. Plocha je dvoustavová, podklad a vystaveno,
+    // plus prázdno.
+  }
+
+  /** Otevření plochy. Ovládání se navazuje na tělo plachty, ne na
+      obrazovku: plachta se při každém otevření skládá znovu, takže si
+      s sebou nese i své posluchače a nic nezůstane viset na starém uzlu.
+
+      Úkon plochu překreslí sám. Obrazovka pod ní se překreslí rámem přes
+      zmen(), ale plachta žádnou kresli() nemá a bez tohohle by po
+      vystavení pořád hlásila Vystavit. */
+  function otevriFakturu() {
+    var el = plocha('faktura', 'Podklad k faktuře', 's-faktura');
+    if (!el) return;
+    el.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-akce]');
+      if (!t) return;
+      if (t.dataset.akce === 'hlavni') { hlavniUkon(t); kresliFakturu(el); }
+      if (t.dataset.akce === 'volba') { drzena = t.dataset.id; kresliFakturu(el); }
+    });
+    kresliFakturu(el);
+  }
+
+  /* Cesty sem vedou tři a všechny tři volají jdi('faktura', id) jako
+     dřív: rytá řádka v boku Cash, tlačítko Vystavit podklad v detailu
+     zakázky (10-cas.js) a zkratka v Actions (78-ukony.js). Podklad patří
+     k penězům, takže se pod plochou nejdřív postaví Cash: po zavření
+     plachty tažením dolů zůstane člověk tam, kam podklad patří, a ne na
+     obrazovce, ze které odešel. */
+  window.Etalon.plochy.faktura = function (id) {
+    var a = A();
+    if (!a) return;
+    if (id) drzena = id;
+    if (a.aktualni !== 'kasa') a.jdi('kasa');
+    otevriFakturu();
+  };
 
   function hlavniUkon(tlacitko) {
     var k = vyberZakazku();
@@ -1027,7 +1122,37 @@ window.Etalon = window.Etalon || {};
     }
 
     drzena = k.z.id;
-    var castka = D.fakturuj(k.z.id);
+
+    // ČÍSLO DOKLADU VYDÁVÁ DATABÁZE, ne maximum plus jedna v prohlížeči.
+    // Dva lidé nebo dvě zařízení jinak vyrobí totéž číslo faktury, a to
+    // je účetní problém, ne technický detail (rozhodnutí 4 v hlavičce
+    // migrace 0001). DŮSLEDEK: fakturovat bez signálu přestalo jít, je
+    // to záměr z backlogu a věta to říká rovnou.
+    //
+    // Přístroj, který k databázi přihlášený není, si číslo počítá dál
+    // sám: nesdílí data s nikým, takže nemá s kým se srazit. Pozná se to
+    // podle prázdného čísla a prázdné věty, viz cisloFaktury() v
+    // preview/sklad.js. Sestavení bez skladu se chová stejně.
+    var S = window.Etalon.sklad;
+    if (!S) {
+      // Sestavení bez skladu na přihlášeném přístroji. Číslo nemá kdo
+      // vydat a data.js si ho přihlášenému nevymýšlí, takže by faktura
+      // tiše nevznikla a obrazovka by lhala větou "Není co fakturovat".
+      if (D.prihlasen && D.prihlasen()) {
+        odmitni(tlacitko, 'Tohle sestavení appky neumí vydat číslo faktury.');
+        return;
+      }
+      vystav(tlacitko, k, '');
+      return;
+    }
+    S.cisloFaktury(function (cislo, veta) {
+      if (veta) { odmitni(tlacitko, veta); return; }
+      vystav(tlacitko, k, cislo);
+    });
+  }
+
+  function vystav(tlacitko, k, cislo) {
+    var castka = D.fakturuj(k.z.id, cislo);
     if (!castka) { odmitni(tlacitko, 'Není co fakturovat'); return; }
     Z.cvak('cedule');
     rekni('Vystaveno, ' + kc(castka));

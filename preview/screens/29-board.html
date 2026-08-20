@@ -26,7 +26,17 @@
      a jméno práce by tedy zbylo pod osmdesát bodů na sloupec a popisky
      stavů by se dotkly. Proto se do 900 bodů šířky kreslí jeden sloupec
      a přepíná se voličem nahoře, výchozí je ten, kdo sedí u přístroje.
-     Nad 900 body má plocha 620 a celá tabulka se vejde, viz styl níž.
+     Nad 900 body se celá tabulka vejde, viz styl níž.
+
+     ŠÍŘKA TABULKY JE 858, TEDY OBĚ DRÁHY. Není to výjimka téhle
+     obrazovky, je to míra --mera-deska z kompozičního systému: široký
+     obsah, tedy tabulka, mřížka roku a kartotéka, bere obě dráhy
+     dohromady (564 + 24 + 270). Rozdává ji preview/app.css podle třídy
+     .tabulka a Rozdělovník o ní nic neví. Do dneška si strop počítal sám
+     ze součtu tří jiných tokenů a na 1920 vycházel 1288 bodů.
+     Hustotu řádků drží od téhle chvíle taky etalon: hlavička 40 a řádky
+     v husté hustotě, tedy odsazení 6 a 16. Sdílí ji s Reportem
+     i s GitHubem, takže je v repozitáři jednou.
 
      Volič osob je zapuštěný segmentový volič, stejný vzor .volic jako
      v Reportu (etalon.css; stisk segmentu obrácením světla podle
@@ -127,8 +137,8 @@
      tenhle řádek do referenčního listu ani nedostane. */
   .s-board .druha-cesta {
     display: none;
-    font-size: 12px;
-    line-height: 1.4;
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
     color: var(--ink-3);
     text-shadow: var(--engrave);
   }
@@ -150,11 +160,21 @@
   .s-board .radek {
     display: grid;
     grid-template-columns: var(--mrizka);
-    column-gap: 14px;
+    /* Mezera mezi sloupci je --s2, tedy 16, ne dosavadních 14: čtrnáctka
+       nebyla ani násobek osmi, ani hustotní hodnota. Strop pěti sloupců
+       to nemění, 120 + 5 * (77 + 16) = 585 a plochy je 604. */
+    column-gap: var(--s2);
     align-items: start;
   }
-  .s-board .hlava { padding: 11px 0 9px; }
-  .s-board .radek { padding: 13px 0; }
+  /* Svislé odsazení hlavičky a řádku si obrazovka nepíše. Bere ho z
+     etalon.css, kde je tabulková dvojice hustot (hlavička 40, řádek
+     klidový 52, řádek hustý 32) a je společná s Reportem i GitHubem.
+     Do dneška tu stálo 11/9 a 13/0, tedy dvě čísla vybraná citem téhle
+     obrazovky, a etalonový blok kvůli nim nic nepřekresloval.
+     ZMĚŘENO: hustý řádek nevyjde na 32, ale na 48, a je to vlastnost
+     obsahu, ne odchylka od systému. Třicet dva platí pro jednořádkovou
+     buňku (6 + 20 + 6); jméno práce má pod sebou ještě podřádek, tedy
+     6 + 20 + 16 + 6. Hlavička na 40 vychází přesně. */
   /* Vlasová linka mezi řádky, tedy druhá volba po vzduchu. Svislá linka
      tu žádná není: sloupce dělí vzduch, ne mříž. Na telefonu uvádí
      mřížku linka prvního řádku, hlavička se nekreslí: kdo je vidět,
@@ -188,10 +208,15 @@
   }
   .s-board .co .lamp { margin-top: 6px; }
   .s-board .co .txt { display: block; overflow-wrap: anywhere; }
+  /* Podřádek jména práce je táž věc jako .item .sub v seznamech: T6
+     velikostí, ale bez verzálek a prostrkání, protože je to věta, a bez
+     vzduchu nad sebou, protože patří k názvu nad ním. Do dneška si nesl
+     vlastních 12 bodů a odstup 4. */
   .s-board .co .sub {
     display: block;
-    margin-top: 4px;
-    font-size: 12px;
+    margin-top: 0;
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
     color: var(--ink-3);
     overflow-wrap: anywhere;
   }
@@ -201,12 +226,18 @@
      ťuknout, a aby měl řádek podle čeho oči vést. */
   .s-board .bunka {
     min-width: 0;
+    /* PRŮSEČÍK JE TLAČÍTKO, KTERÝM SE PŘIŘAZUJE PRÁCE, tak drží 44 bodů
+       (03-design.md, Přístupnost bod 9). Změřeno před zásahem: buňka
+       měřila 19 bodů a řádek 69. Po převodu na etalonovou hustotu jich
+       má buňka 24 a řádek 48, s touhle mezí buňka 44 a řádek 56, tedy
+       pořád o třináct méně než dřív. Hustý řádek tabulky je 32 bodů
+       jen tam, kde v buňce nic tuknout nejde; tady se v ní rozděluje
+       práce a mez cíle dotyku je vyšší pravidlo než hustota. */
+    min-height: 44px;
     padding: 0;
     border: 0;
     background: none;
     font: inherit;
-    font-size: 12.5px;
-    line-height: 1.5;
     text-align: right;
     color: var(--ink-2);
     cursor: pointer;
@@ -276,20 +307,12 @@
     /* Volič je odpověď na úzkou plochu. Na desce se celá tabulka
        vejde, takže nemá co přepínat. */
     body.app .s-board:not(.jeden) .prepinac { display: none; }
-    /* Tabulka si bere celou plochu, ne sloupec pro souvislý text. Je to
-       stejná výjimka, jakou má mřížka modulů v nabídce: podle app.css je
-       vzduch mezi sloupcem a lištou místo, kam se smí rozlézt to málo,
-       co ze šířky opravdu těží, a tabulka o čtyřech sloupcích to je.
-
-       Šestnáct bodů si nechává, aby se lišty nedotkla. Zárubeň mezi
-       plochou a ovládáním musí zůstat vidět, jinak vypadá tabulka
-       přivařená k liště.
-
-       Popisek, počet a volič nahoře zůstávají v úzkém sloupci: to jsou
-       čísla a ovládání, která na všech ostatních obrazovkách stojí
-       právě tam. */
-    body.app .s-board .tabulka,
-    body.app .s-board .napoveda { max-width: none; margin-right: var(--s2); }
+    /* ŠÍŘKU TABULKY UŽ TAHLE OBRAZOVKA NEPOČÍTÁ. Stálo tu max-width:
+       none a okraj 16, tedy "vezmi si celou plochu", a s tím ruční strop
+       calc(--sirka-list + --s5 + --pruh) v app.css, který na 1920 dával
+       1288 bodů. Široký obsah má od kroku 10 jednu míru pro celou appku,
+       --mera-deska 858, tedy obě dráhy dohromady, a rozdává ji app.css
+       podle třídy .tabulka. Změřeno na 1440 i 1920: tabulka měří 858. */
   }
 </style>
 <div class="phone">
@@ -327,7 +350,7 @@
 
       <div class="rule bleed mt2"></div>
 
-      <div class="tabulka" data-p="tabulka">
+      <div class="tabulka husta" data-p="tabulka">
         <div class="mrizka" style="--sloupcu:4">
 
           <div class="hlava">

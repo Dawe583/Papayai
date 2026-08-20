@@ -31,13 +31,13 @@ window.Etalon = window.Etalon || {};
     bezPohybu: function () { return true; }
   };
 
-  // Sloupce si výšku počítají v procentech přes Etalon.graf, takže tuhle
-  // rovnici s fragmentem nemají. Zbyla jedině pro LINKU ODTOKU: ta je
-  // absolutně umístěná v .graf, ne uvnitř pásu, takže se musí posadit
-  // v bodech. Když se ve fragmentu změní --pas nebo --zaklad, musí se
-  // změnit i tyhle dvě čísla, a nic jiného v modulu už na nich nevisí.
-  var VYSKA = 48;
-  var ZAKLAD = 20;
+  // Konstanty VYSKA 48 a ZAKLAD 20 odsud odešly. Držela je jediná věc,
+  // linka odtoku, která se posazovala v bodech, takže musela sedět
+  // s --pas a --zaklad ve fragmentu. Linka je od sloučení obrazovek táž
+  // součástka jako ryska průměru na Cash (.graf .ref v etalon.css): měří
+  // se procentem vlastní výšky, tedy plochy pásu, a modul žádnou výšku
+  // v bodech nezná. Bez toho by se graf nemohl přepínat podle šířky
+  // dráhy, protože pás se s ní mění.
 
   // Kolik položek pipeline se vypíše. Paušál z péče se rozpadá na dvanáct
   // měsíčních plateb, takže bez stropu by seznam přerostl obrazovku a
@@ -220,12 +220,10 @@ window.Etalon = window.Etalon || {};
     pisCislo(el, 'vazene', vazene);
     pisCislo(el, 'odtok', odtok);
 
-    // Tři čísla v šířce panelu. Nad milion se zmenší tisk, ne panel.
-    var staty = q(el, 'staty');
-    if (staty) {
-      var dlouhe = Math.max(jiste.length, vazene.length, odtok.length) > 7;
-      staty.classList.toggle('uzke', dlouhe);
-    }
+    // Zmenšování tisku nad milion odešlo. Tři čísla stojí od sloučení
+    // obrazovek ve svislé dráze (.stats.sloupec), tedy každé přes celou
+    // šířku boku: 270 bodů unese osmimístnou částku v T3 i s popiskem,
+    // kdežto vodorovně měla dvojice devadesát bodů a musela se srážet.
   }
 
   // ============================================================
@@ -336,9 +334,8 @@ window.Etalon = window.Etalon || {};
     // tady se ryska jen postaví na začátek dráhy.
     var linka = q(el, 'linka');
     if (linka) {
-      var vyska = ZAKLAD + Math.min(VYSKA, Math.round(odtok / nej * VYSKA));
-      linka.style.bottom = vyska + 'px';
-      priPrichodu(el, function () { rozjedZe(linka, 'bottom', ZAKLAD + 'px'); });
+      linka.style.transform = 'translateY(-' + G.pomer(odtok, nej).toFixed(1) + '%)';
+      priPrichodu(el, function () { rozjedZe(linka, 'transform', 'translateY(0%)'); });
     }
 
     var popis = 'Dvanáct měsíců dopředu, příjem proti odtoku ' + kc(odtok) +
@@ -482,10 +479,16 @@ window.Etalon = window.Etalon || {};
       kresliPipeline(el, v);
       pis(el, 'puvod', puvodVah(v));
 
-      // Rytý řádek na Audit si kreslí Audit sám, viz 80-revize.js.
-      // Runway o něm nemusí vědět nic než to, že se má zeptat, a bez
-      // nálezů si řádek uklidí zpátky.
-      if (window.Etalon.obrazovky.revize) window.Etalon.obrazovky.revize.naVyhled(el);
+      // Oddíl Audit si kreslí Audit sám, viz 80-revize.js. Runway o něm
+      // nemusí vědět nic než to, že se má zeptat, a bez nálezů si oddíl
+      // uklidí sám. Do sloučení obrazovek tu stála rytá řádka, která na
+      // Audit odkazovala jako na obrazovku; obrazovka zanikla a je z ní
+      // oddíl na téhle desce.
+      if (window.Etalon.audit) window.Etalon.audit.kresli(el);
+    },
+
+    sestav: function (el) {
+      if (window.Etalon.audit) window.Etalon.audit.sestav(el);
     }
   };
 })();

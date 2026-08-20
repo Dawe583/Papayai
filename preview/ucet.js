@@ -13,6 +13,24 @@
    v systémovém prohlížeči, tedy mimo appku, ve které člověk před chvílí
    stál, a zpátky už ho nic nedonese.
 
+   ODKAZ Z MAILU PŘESTO ČTEME, A JE TO NĚCO JINÉHO. Magic link je
+   PŘIHLÁŠENÍ odkazem, a to tady není. Obnova hesla a potvrzení účtu jsou
+   jednorázové odkazy, které Supabase pošle na vyžádání, a jinou cestu
+   k nim server nemá: kdo zapomněl heslo, nemá čím se přihlásit. Zjištěno
+   19. srpna ve 21:10 UTC měřením na živé appce: David klikl na odkaz
+   z mailu, appka se otevřela a NIC se nestalo, protože tenhle soubor
+   neměl jediné místo, které by četlo location.hash. Supabase posílá
+   tokeny ve fragmentu adresy (#access_token=...&type=recovery) a fragment
+   se na server neposílá, takže to celé musí zvládnout klient.
+
+   V OBALU PRO iOS (ios/QuantX) TAHLE CESTA NEEXISTUJE. Appka tam běží na
+   vlastním schématu quantx:// (viz ios/QuantX/README.md, oddíl o file://),
+   kam odkaz z mailu nedosáhne vůbec: mail otevře Safari a to o schématu
+   quantx:// neví. Heslo se v tom obalu musí nastavit DŘÍV, v prohlížeči
+   nad nasazenou adresou, nebo z dashboardu Supabase. Není to nedodělek
+   téhle vrstvy, je to vlastnost vlastního schématu, a platí to i pro
+   potvrzení účtu.
+
    VEŘEJNÝ KLÍČ V SOUBORU JE V POŘÁDKU a není to nedopatření. Publishable
    klíč je k tomu určený, chrání ho RLS na straně serveru a v sestaveném
    index.html je z principu vidět. Ověřeno měřením: veřejným klíčem bez
@@ -24,7 +42,7 @@
    odejde do těla dotazu a víc se ho nikdo nedotkne. Do trezoru se
    nedostane, do konzole se nevypíše, do zálohy nepřejde.
 
-   ČTYŘI VĚCI, KTERÉ SE TADY NESMÍ POKAZIT
+   ŠEST VĚCÍ, KTERÉ SE TADY NESMÍ POKAZIT
 
    1. Rozdíl mezi "nedosáhl jsem na server" a "server mě odmítl". Na tom
       stojí celé chování bez signálu: nedosažitelná síť není důkaz
@@ -38,6 +56,17 @@
    4. Serverová hláška se nikdy neopisuje člověku. Mapuje se error_code
       pevnou tabulkou na českou větu. Cizí text na displeji přístroje je
       cizí text, ať přišel odkudkoliv.
+   5. Token z odkazu na obnovu hesla se DRŽÍ V PAMĚTI a do trezoru se
+      uloží teprve tehdy, když se heslo doopravdy změní. Kdyby se uložil
+      hned, mam() by řekla ano a brána z app.js by pustila dovnitř
+      člověka, který si nové heslo teprve vymýšlí, tedy kohokoliv, kdo
+      má přístup ke schránce. Fragment adresy se hned po přečtení maže
+      přes history.replaceState, aby token nezůstal viset v historii
+      prohlížeče a v odkazu, který si člověk pošle dál.
+   6. Neznámá přezdívka se NEROZLIŠUJE od špatného hesla. Kdyby se
+      lišily, dala by se přes přihlašovací pole zkoušet jména lidí,
+      a to je přesně to, čemu se překlad přezdívky na adresu v databázi
+      (migrace 0002) vyhýbá tím, že vrací jednu adresu nebo null.
    ============================================================ */
 
 window.Etalon = window.Etalon || {};
@@ -193,31 +222,69 @@ window.Etalon = window.Etalon || {};
   // pevnou tabulkou, a když kód nesedí na nic, mluví číslo stavu.
   // ============================================================
 
+  // Minimální délka nového hesla. Osm znaků si klade APPKA, ne server:
+  // serverovou hranici odsud změřit nejde, měřit ji by znamenalo posílat
+  // pokusná hesla na živý účet. Když je serverová hranice vyšší, odpoví
+  // 422 s error_code weak_password a věta z tabulky to řekne.
+  var DELKA_HESLA = 8;
+
   var VETY = {
-    invalid_credentials: 'E-mail nebo heslo nesedí. Zkus to znovu.',
+    // Jedna věta na tři různé konce (neznámá adresa, neznámá přezdívka,
+    // špatné heslo) je záměr, ne lenost. Viz hlavička, bod 6.
+    invalid_credentials: 'E-mail nebo přezdívka nesedí, nebo nesedí heslo.',
     email_not_confirmed: 'Účet ještě není potvrzený. Klikni na odkaz ' +
       'v potvrzovacím mailu a pak se přihlas.',
-    validation_failed: 'Vyplň e-mail i heslo.',
+    validation_failed: 'Vyplň e-mail nebo přezdívku a k tomu heslo.',
     user_banned: 'Tenhle účet je zablokovaný.',
     signup_disabled: 'Nové účty se tady nezakládají.',
     over_request_rate_limit: 'Moc pokusů po sobě. Počkej minutu a zkus to znovu.',
-    over_email_send_rate_limit: 'Moc pokusů po sobě. Počkej minutu a zkus to znovu.'
+    over_email_send_rate_limit: 'Moc pokusů po sobě. Počkej minutu a zkus to znovu.',
+    // Odkaz z mailu má omezenou platnost. Server ho odmítne dvěma
+    // cestami a obě sem vedou: buď 401 s tímhle kódem na PUT /auth/v1/user,
+    // nebo rovnou přesměrováním s error_code ve fragmentu adresy.
+    otp_expired: 'Odkaz už neplatí. Nech si poslat nový.',
+    access_denied: 'Odkaz už neplatí. Nech si poslat nový.',
+    weak_password: 'Heslo je pro server moc slabé. Dej mu víc znaků.',
+    same_password: 'Tohle heslo na účtu už je. Vymysli jiné.'
+  };
+
+  // Věty, které platí JEN v jednom kontextu a přebíjejí tabulku výš.
+  // Kód validation_failed nese server pro každé prázdné pole, takže
+  // věta "Vyplň e-mail nebo přezdívku a k tomu heslo" je při posílání
+  // potvrzovacího mailu nesmysl: heslo se u něj nezadává.
+  var VETY_MAIL = {
+    validation_failed: 'Vyplň e-mail, kam má potvrzení přijít.'
   };
 
   /** Chyba s hotovou českou větou. Příznak jePojmenovana říká obrazovce,
-      že věta pojmenovává skutečný stav, ne že se jen nepovedlo. */
-  function chyba(veta, pojmenovana) {
+      že věta pojmenovává skutečný stav, ne že se jen nepovedlo.
+      Kód nese obrazovce strojovou příčinu: podle email_not_confirmed
+      odkrývá tlačítko na znovuposlání potvrzení a jinak by ho musela
+      poznávat porovnáním české věty, tedy textu, který se smí kdykoli
+      přepsat. */
+  function chyba(veta, pojmenovana, kod) {
     var e = new Error(veta);
     e.jePojmenovana = !!pojmenovana;
+    e.kod = kod || '';
     return e;
   }
 
-  function vetaZeStavu(stav, kod) {
-    if (kod && VETY[kod]) return chyba(VETY[kod], true);
-    if (stav === 429) return chyba(VETY.over_request_rate_limit, true);
+  function vetaZeStavu(stav, kod, prepisy) {
+    if (kod && prepisy && prepisy[kod]) return chyba(prepisy[kod], true, kod);
+    if (kod && VETY[kod]) return chyba(VETY[kod], true, kod);
+    if (stav === 429) return chyba(VETY.over_request_rate_limit, true, 'over_request_rate_limit');
     if (stav === 401 || stav === 403) {
       return chyba('Appka se u serveru neohlásila správně. ' +
         'Přihlášení tímhle sestavením nepůjde.', true);
+    }
+    // Stav 422 vrací server na všechno, co se dá přečíst, ale nesmí se
+    // udělat. Změřeno 19. srpna na živém serveru: POST /auth/v1/signup
+    // vrací 422 s error_code signup_disabled, protože veřejná registrace
+    // je vypnutá. Pojmenované případy chytá tabulka výš, tahle větev je
+    // pro ty ostatní; do dneška padaly až na "Server odpověděl 422".
+    if (stav === 422) {
+      return chyba('Server ten požadavek nepřijal. Nové účty se tady ' +
+        'nezakládají a heslo musí serveru stačit.', true);
     }
     if (stav === 500 || stav === 502 || stav === 503 || stav === 504) {
       return chyba('Server má potíže. Zkus to za chvíli.', true);
@@ -244,18 +311,26 @@ window.Etalon = window.Etalon || {};
 
   /** Dotaz s lhůtou. AbortController je jediná cesta, jak se ubránit
       spojení, které se ani neodmítne, ani neodpoví: bez něj by tlačítko
-      Přihlásit zůstalo viset napořád. */
-  function posli(cesta, telo, navicHlavicky) {
+      Přihlásit zůstalo viset napořád.
+
+      Metoda je od téhle chvíle argument, protože kromě POST potřebuje
+      soubor i GET (/auth/v1/settings, diagnostika serveru) a PUT
+      (/auth/v1/user, změna hesla). Lhůta i AbortController jsou pro
+      všechny tři TYTÉŽ: dvacet vteřin je vlastnost sítě, ne vlastnost
+      slovesa. Tělo se posílá jen tehdy, když nějaké je; GET s tělem
+      některé servery odmítají. */
+  function dotaz(metoda, cesta, obsah, navicHlavicky) {
     var rizeni = new AbortController();
     var casovac = setTimeout(function () { rizeni.abort(); }, LHUTA);
-    return fetch(URL_SUPABASE + cesta, {
-      method: 'POST',
+    var nastaveni = {
+      method: metoda,
       headers: hlavicky(navicHlavicky),
-      body: JSON.stringify(telo),
       signal: rizeni.signal,
       cache: 'no-store',
       redirect: 'error'
-    }).then(function (o) {
+    };
+    if (obsah !== undefined && obsah !== null) nastaveni.body = JSON.stringify(obsah);
+    return fetch(URL_SUPABASE + cesta, nastaveni).then(function (o) {
       clearTimeout(casovac);
       return o;
     }, function (e) {
@@ -264,30 +339,128 @@ window.Etalon = window.Etalon || {};
     });
   }
 
+  function posli(cesta, obsah, navicHlavicky) {
+    return dotaz('POST', cesta, obsah, navicHlavicky);
+  }
+
+  /** Cizí výjimka z fetch() na českou větu. Vlastní chyba projde beze
+      změny; cizí výjimka je vždycky síť nebo lhůta, protože fetch se
+      odmítne jedině tehdy, když dotaz vůbec neodešel nebo se přerušil.
+      Do 19. srpna stál tenhle odstavec jen v prihlas(); od té doby ho
+      potřebují čtyři volající a kopie by se rozešly. */
+  function chybaSite(e) {
+    if (e && e.message && e.jePojmenovana !== undefined) throw e;
+    if (e && e.name === 'AbortError') {
+      throw chyba('Server se neozval do dvaceti vteřin.', true);
+    }
+    throw chyba('Na server se nedá dosáhnout. Zkontroluj připojení.', true);
+  }
+
   /** Tělo odpovědi jako objekt, i když to není JSON. Prázdný objekt je
       lepší než výjimka: chybu pak pojmenuje číslo stavu. */
   function telo(o) {
     return o.json().catch(function () { return {}; });
   }
 
-  /** Přihlášení e-mailem a heslem.
+  // ============================================================
+  // DIAGNOSTIKA SERVERU
+  //
+  // Odpovídá na otázku, kterou si člověk klade dřív, než začne
+  // podezírat sebe: stojí ta chyba na mně, nebo na serveru? Změřeno
+  // 19. srpna: GET /auth/v1/settings vrací 200 s disable_signup true,
+  // mailer_autoconfirm false a external.email true, tedy veřejná
+  // registrace je vypnutá a potvrzování mailem se vyžaduje. Na displeji
+  // z toho stojí "Registrace vypnutá" a "Potvrzování mailem vyžadované".
+  //
+  // POZOR NA OBRÁCENÍ. Server nese ZÁPORY (disable_signup,
+  // mailer_autoconfirm), obrazovka mluví v KLADECH (registrace,
+  // potvrzování). Obrací se to jednou, tady, funkcí opak(), a nikde jinde
+  // se ta dvě jména nesmí potkat: dvě obrácení za sebou jsou jedna
+  // z mála chyb, kterou nikdo nenajde čtením.
+  //
+  // NIC SE NEUKLÁDÁ DO TREZORU. Je to popis serveru, ne relace, a mezi
+  // dvěma spuštěními se může změnit, aniž by o tom appka věděla.
+  // ============================================================
 
-      Splní se { mail, uid }, odmítne se chybou, jejíž .message JE hotová
-      česká věta. Záměrně tu není závora na navigator.onLine: o dotaz si
-      člověk řekl tlačítkem, takže má dostat větu, ne ticho.
+  /** Trojhodnotová negace. Klíč, který v odpovědi není, NEZNAMENÁ false:
+      znamená, že jsme ho nezměřili. Kdyby se vracelo false, obrazovka by
+      napsala "registrace otevřená" o serveru, který se neptal nikdo. */
+  function opak(x) {
+    return typeof x === 'boolean' ? !x : null;
+  }
 
-      E-mail se ořízne o bílé místo, heslo NE. Mezera může být jeho
-      součástí a tiché ořezání hesla je vada, kterou nikdo nenajde. */
-  function prihlas(mail, heslo) {
-    var adresa = String(mail == null ? '' : mail).trim();
-    var tajne = String(heslo == null ? '' : heslo);
-    if (!adresa || !tajne) {
-      return Promise.reject(chyba('Vyplň e-mail i heslo.', true));
-    }
+  /** Stav serveru. NIKDY se neodmítne a nikdy nevyhodí: nedosažitelná
+      síť je odpověď, ne výjimka, a obrazovka z ní udělá slovo
+      "neodpovídá". Vrací { dosazitelny, registrace, potvrzovani }, kde
+      poslední dvě jsou true, false, nebo null pro nezměřeno. */
+  function stavServeru() {
+    var nevim = { dosazitelny: false, registrace: null, potvrzovani: null };
+    if (!poSiti()) return Promise.resolve(nevim);
+    return dotaz('GET', '/auth/v1/settings', null).then(function (o) {
+      return telo(o).then(function (d) {
+        // Odpověď, která není 200, o nastavení serveru neříká nic.
+        // Dosažitelný v tu chvíli technicky je, ale odpověď je k ničemu
+        // a člověku je platné jen to, jestli se tudy dá přihlásit.
+        if (!o.ok || !d || typeof d !== 'object') return nevim;
+        return {
+          dosazitelny: true,
+          registrace: opak(d.disable_signup),
+          potvrzovani: opak(d.mailer_autoconfirm)
+        };
+      });
+    }, function () { return nevim; });
+  }
+
+  // ============================================================
+  // MAILY, KTERÉ SI ČLOVĚK VYŽÁDÁ
+  //
+  // Obě cesty vracejí 200 I PRO NEZNÁMOU ADRESU, a je to schválně:
+  // kdyby se lišily, dal by se přes ně vypsat seznam adres, které u nás
+  // účet mají. Obrazovka proto nesmí říct "poslali jsme to", ale
+  // "jestli ta adresa u nás je, přišel na ni mail".
+  //
+  // ZMĚŘENO 19. srpna zvenku, veřejným klíčem:
+  //   POST /auth/v1/recover, neznámá adresa   200, tělo {}
+  //   POST /auth/v1/resend bez adresy         400, validation_failed,
+  //                                           "Type provided requires an
+  //                                           email address"
+  //   POST /auth/v1/signup                    422, signup_disabled
+  // Ta anglická věta u 400 je přesně to, co se člověku neopisuje: kód
+  // validation_failed jde do tabulky VETY_MAIL a na displeji stojí
+  // "Vyplň e-mail, kam má potvrzení přijít."
+  // ============================================================
+
+  function vyzadejMail(cesta, obsah) {
+    var adresa = String(obsah.email || '').trim();
+    if (!adresa) return Promise.reject(chyba(VETY_MAIL.validation_failed, true, 'validation_failed'));
     if (!poSiti()) {
       return Promise.reject(chyba('Na server se nedá dosáhnout. ' +
         'Zkontroluj připojení.', true));
     }
+    obsah.email = adresa;
+    return posli(cesta, obsah).then(function (o) {
+      return telo(o).then(function (d) {
+        if (!o.ok) throw vetaZeStavu(o.status, d && d.error_code, VETY_MAIL);
+        return true;
+      });
+    }, chybaSite);
+  }
+
+  /** Znovuposlání potvrzovacího mailu. Splní se hodnotou true, odmítne
+      se chybou s hotovou českou větou. */
+  function posliPotvrzeni(mail) {
+    return vyzadejMail('/auth/v1/resend', { type: 'signup', email: mail });
+  }
+
+  /** Vyžádání odkazu na nové heslo. Odkaz přijde do mailu a appka ho
+      zpracuje ve fragmentu adresy, viz oddíl ODKAZ Z MAILU níž. */
+  function posliObnovu(mail) {
+    return vyzadejMail('/auth/v1/recover', { email: mail });
+  }
+
+  /** Heslový grant. Supabase umí jedině adresu, přezdívku ne, takže
+      tudy chodí až přeložený vstup. */
+  function heslem(adresa, tajne) {
     return posli('/auth/v1/token?grant_type=password',
       { email: adresa, password: tajne }
     ).then(function (o) {
@@ -298,15 +471,78 @@ window.Etalon = window.Etalon || {};
         duvodStavu = '';
         return umyty;
       });
-    }, function (e) {
-      // Chyba, kterou jsme vyrobili sami, projde beze změny. Cizí výjimka
-      // je vždycky síť nebo lhůta: fetch se odmítne jedině tehdy, když
-      // dotaz vůbec neodešel nebo se přerušil.
-      if (e && e.message && e.jePojmenovana !== undefined) throw e;
-      if (e && e.name === 'AbortError') {
-        throw chyba('Server se neozval do dvaceti vteřin.', true);
-      }
-      throw chyba('Na server se nedá dosáhnout. Zkontroluj připojení.', true);
+    }, chybaSite);
+  }
+
+  /** Přezdívka na adresu, přes funkci v databázi (migrace 0002,
+      public.mail_pro_prezdivku). Vrací adresu, nebo prázdno pro neznámou
+      přezdívku; odmítne se JEDINĚ tehdy, když se na server nedá dosáhnout.
+
+      ARGUMENT SE JMENUJE prezdivka, NE p, a stálo to jedno měření.
+      PostgREST páruje klíče v těle na POJMENOVANÉ argumenty funkce,
+      takže na jménu záleží. Zadání psalo p, kdežto migrace, kterou
+      David na ostrém projektu doopravdy spustil, deklaruje
+      public.mail_pro_prezdivku(prezdivka text)
+      (supabase/migrations/0002_prihlaseni.sql:91). Změřeno 19. srpna
+      zvenku, veřejným klíčem:
+        {"p":"david"}          404, PGRST202, funkce se nenašla
+        {"prezdivka":"david"}  200, "david@dsak.tech"
+        {"prezdivka":"  DaViD "}  200, "david@dsak.tech"
+        {"prezdivka":"neznamy-nikdo"}  200, null
+      MALÁ PÍSMENA DĚLÁ DATABÁZE, NE TENHLE SOUBOR. Funkce má v těle
+      lower(btrim(prezdivka)), takže velikost písmen řeší ona a tady se
+      na ni nesahá: dvě pravidla na jednu věc se rozejdou při první
+      přezdívce, kterou někdo napíše jinak, než jak si to představoval
+      autor toho druhého. Bílé místo se ořezává na obou stranách, ale
+      je to totéž ořezání dvakrát (btrim je idempotentní) a v prihlas()
+      musí být tak jako tak, protože stejný vstup smí být i adresa.
+
+      Odpověď je holá skalární hodnota, tedy JSON řetězec nebo null,
+      ne objekt. Proto ta zkouška na typeof: prázdný objekt, který vrací
+      telo() z neparsovatelné odpovědi, se tím chová jako neznámá
+      přezdívka, a to je ta bezpečnější ze dvou možností. */
+  function mailProPrezdivku(prezdivka) {
+    var nedosah = 'Na server se nedá dosáhnout, přihlas se e-mailem.';
+    return posli('/rest/v1/rpc/mail_pro_prezdivku', { prezdivka: prezdivka })
+      .then(function (o) {
+        return telo(o).then(function (d) {
+          if (!o.ok) throw chyba(nedosah, true);
+          return typeof d === 'string' ? d : '';
+        });
+      }, function () { throw chyba(nedosah, true); });
+  }
+
+  /** Přihlášení e-mailem nebo přezdívkou a heslem.
+
+      Splní se { mail, uid }, odmítne se chybou, jejíž .message JE hotová
+      česká věta. Záměrně tu není závora na navigator.onLine: o dotaz si
+      člověk řekl tlačítkem, takže má dostat větu, ne ticho.
+
+      ZAVINÁČ ROZHODUJE. Vstup se zavináčem je adresa a nic se
+      nepřepočítává; vstup bez zavináče je přezdívka a jde do databáze
+      pro překlad. Je to jediné pravidlo, které jde napsat bez seznamu
+      povolených jmen v appce, a mýlí se jen na adrese bez zavináče,
+      která adresa není.
+
+      Vstup se ořízne o bílé místo, heslo NE. Mezera může být jeho
+      součástí a tiché ořezání hesla je vada, kterou nikdo nenajde. */
+  function prihlas(kdoSe, heslo) {
+    var vstup = String(kdoSe == null ? '' : kdoSe).trim();
+    var tajne = String(heslo == null ? '' : heslo);
+    if (!vstup || !tajne) {
+      return Promise.reject(chyba(VETY.validation_failed, true, 'validation_failed'));
+    }
+    if (!poSiti()) {
+      return Promise.reject(chyba('Na server se nedá dosáhnout. ' +
+        'Zkontroluj připojení.', true));
+    }
+    if (vstup.indexOf('@') >= 0) return heslem(vstup, tajne);
+    return mailProPrezdivku(vstup).then(function (adresa) {
+      // Neznámá přezdívka končí TOUŽ větou jako špatné heslo. Viz
+      // hlavička, bod 6: rozdíl mezi nimi je návod, jak si přes
+      // přihlašovací pole vypsat jména lidí ve firmě.
+      if (!adresa) throw chyba(VETY.invalid_credentials, true, 'invalid_credentials');
+      return heslem(adresa, tajne);
     });
   }
 
@@ -377,14 +613,271 @@ window.Etalon = window.Etalon || {};
     ).then(function () { return true; }, function () { return true; });
   }
 
+  // ============================================================
+  // ODKAZ Z MAILU
+  //
+  // Supabase po kliknutí na odkaz neposílá tokeny v těle odpovědi ani
+  // v adrese, po které by se dalo ptát serveru, ale ve FRAGMENTU:
+  //   #access_token=...&refresh_token=...&expires_in=3600&type=recovery
+  // Fragment se na server neposílá vůbec, takže tohle celé musí zvládnout
+  // klient a nikdo jiný. Do 19. srpna to tady nedělal nikdo a odkaz
+  // z mailu se choval jako obyčejné otevření appky.
+  //
+  // Vypršelý odkaz přichází dvěma cestami a obě sem vedou:
+  //   1. server přesměruje s chybou rovnou ve fragmentu,
+  //      #error=access_denied&error_code=otp_expired&error_description=...
+  //   2. token ve fragmentu je, ale PUT /auth/v1/user ho odmítne 401
+  //      s error_code otp_expired.
+  // Anglický error_description se NEČTE ani nezobrazuje, mapuje se
+  // error_code tabulkou VETY, stejně jako u všeho ostatního.
+  //
+  // POŘADÍ JE ZÁVAZNÉ: nejdřív se fragment přečte, pak se z adresy
+  // vymaže, a teprve pak se s tokenem něco dělá. Kdyby se mazal až
+  // nakonec, zůstal by v adrese po celou dobu, kdy se člověk rozmýšlí
+  // nad novým heslem, tedy přesně v tu chvíli, kdy si adresu z prohlížeče
+  // nejspíš zkopíruje a někomu ji pošle.
+  // ============================================================
+
+  // Token z odkazu na obnovu hesla. Modulová proměnná, do trezoru NEJDE,
+  // dokud se heslo doopravdy nezmění. Viz hlavička, bod 5.
+  var odkazHeslo = null;
+  // Česká věta o tom, proč odkaz nevyšel. Taky se neukládá: mluví o tom,
+  // co se stalo v tomhle běhu appky.
+  var odkazVeta = '';
+
+  /** Fragment na dvojice klíč a hodnota. Tvar je týž jako u dotazu
+      v adrese, tedy a=1&b=2, jen za mřížkou. */
+  function rozeberFragment(text) {
+    var out = {};
+    text.split('&').forEach(function (kus) {
+      if (!kus) return;
+      var i = kus.indexOf('=');
+      if (i < 0) return;
+      try {
+        out[decodeURIComponent(kus.slice(0, i))] = decodeURIComponent(kus.slice(i + 1));
+      } catch (e) {
+        // Rozbitá dvojice se přeskočí. Spadnout na cizí adrese by
+        // znamenalo, že se kvůli podivnému odkazu nespustí celá appka.
+      }
+    });
+    return out;
+  }
+
+  /** E-mail a id z přístupového tokenu.
+
+      Odkaz z mailu nese ve fragmentu jen tokeny, ne objekt uživatele,
+      takže by relace zůstala bez adresy a obrazovka by po potvrzení účtu
+      napsala "účet bez adresy". Prostřední díl JWT je base64url s JSON
+      a NENÍ šifrovaný, jen podepsaný: čte se, nevěří se mu. Podpis
+      ověřuje server u každého dotazu, tady jde o popisek na displeji,
+      ne o oprávnění, takže z přečtení nic nestojí a nic se jím
+      neodemyká. Když se čtení nepovede, vrátí se prázdno a relace
+      zůstane bez adresy, což je dnešní stav, ne zhoršení. */
+  function zTokenu(t) {
+    try {
+      var kusy = String(t || '').split('.');
+      if (kusy.length < 2) return {};
+      var d = kusy[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (d.length % 4) d += '=';
+      var syrove = atob(d);
+      var bajty = new Uint8Array(syrove.length);
+      for (var i = 0; i < syrove.length; i++) bajty[i] = syrove.charCodeAt(i);
+      var x = JSON.parse(new TextDecoder().decode(bajty));
+      return {
+        email: typeof x.email === 'string' ? x.email : '',
+        id: typeof x.sub === 'string' ? x.sub : ''
+      };
+    } catch (e) {
+      return {};
+    }
+  }
+
+  /** Vymazání fragmentu z adresy.
+
+      Nemaže se na prázdno, ale na #prihlaseni, a je to rozhodnutí:
+      appka si fragmentem sama drží, na které obrazovce stojí (app.js,
+      funkce jdi), takže tímhle jedním zápisem token z adresy zmizí
+      A ZÁROVEŇ appka po startu skočí na Přihlášení, kde se má ptát na
+      nové heslo. Bez toho by odkaz z mailu otevřel Panel a člověk by
+      obrazovku musel najít sám.
+
+      replaceState, ne location.hash: přiřazení do location.hash zakládá
+      nový záznam v historii a ten starý, tedy ten s tokenem, by v ní
+      zůstal ležet i se šipkou zpátky. Adresa se předává jako holý
+      fragment, aby zápis prošel i na file:// a v obalu na quantx://,
+      kde absolutní cesta hází SecurityError.
+
+      PŘIZNANÁ MEZERA: na přístroji, který appku vidí poprvé
+      (nastaveni.uvidel je false), má První spuštění přednost a appka
+      skočí na Úvod, ne na Přihlášení. Otázka na nové heslo se pak objeví
+      až tehdy, když člověk na Přihlášení dojde sám; token si ji do té
+      doby drží v paměti. Spravit se to dá jedině v app.js, funkci
+      prvniPohled, a ta patří kroku 16, ne sem.
+
+      ZMĚŘENO A NENÍ TO VADA: když má přístroj zapnutý zámek
+      (nastaveni.zamek), objeví se po odkazu z mailu nejdřív medailon
+      a teprve po odemčení otázka na nové heslo. Je to správně: zámek
+      chrání přístroj, ne relaci, a kdo se k mailu dostal, ještě nemá co
+      dělat v cizích datech. */
+  function vymazFragment() {
+    try {
+      history.replaceState(null, document.title, '#prihlaseni');
+    } catch (e) {
+      // Prohlížeč bez replaceState nebo s omezenou historií. Adresa
+      // zůstane, jak byla; horší než token v historii je jedině appka,
+      // která se kvůli němu nespustí.
+    }
+  }
+
+  /** Přečtení odkazu při startu. Volá se jednou, hned pod definicí, tedy
+      dřív, než app.js poprvé sáhne na location.hash. */
+  function prectiOdkaz() {
+    var h = '';
+    try { h = String(location.hash || ''); } catch (e) { return; }
+    if (h.charAt(0) === '#') h = h.slice(1);
+    // Vlastní směrování appky má tvar "panel" nebo "zakazka:id", tedy
+    // bez rovnítka. Cizí fragment bez rovnítka nás nezajímá taky.
+    if (!h || h.indexOf('=') < 0) return;
+    var f = rozeberFragment(h);
+    var druh = typeof f.type === 'string' ? f.type : '';
+    var kod = typeof f.error_code === 'string' ? f.error_code : '';
+    if (!druh && !kod) return;
+
+    vymazFragment();
+
+    if (kod) {
+      odkazVeta = VETY[kod] || 'Odkaz z mailu nevyšel. Nech si poslat nový.';
+      return;
+    }
+    if (druh === 'recovery' && f.access_token) {
+      odkazHeslo = {
+        token: f.access_token,
+        obnova: typeof f.refresh_token === 'string' ? f.refresh_token : '',
+        vteriny: Number(f.expires_in)
+      };
+      odkazVeta = '';
+      return;
+    }
+    // Potvrzení účtu a pozvánka. Token je plnohodnotná relace, tedy se
+    // rovnou uloží a člověk je uvnitř; na nic se neptáme, protože heslo
+    // si při zakládání účtu zvolil.
+    if ((druh === 'signup' || druh === 'invite' || druh === 'magiclink') && f.access_token) {
+      var kdoJe = zTokenu(f.access_token);
+      var umyty = ulozRelaci({
+        access_token: f.access_token,
+        refresh_token: f.refresh_token,
+        expires_in: f.expires_in,
+        user: { email: kdoJe.email, id: kdoJe.id }
+      });
+      if (umyty) duvodStavu = '';
+      else odkazVeta = 'Odkaz z mailu appka nepřečetla celý. Přihlas se heslem.';
+    }
+  }
+
+  /** Co si odkaz přinesl. Vrací { heslo, veta }: heslo je true, když se
+      obrazovka má zeptat na nové, veta je hotová česká věta o tom, proč
+      odkaz nevyšel, nebo prázdno. */
+  function zOdkazu() {
+    return { heslo: !!odkazHeslo, veta: odkazVeta };
+  }
+
+  /** Zahození odkazu. Když si člověk nové heslo rozmyslí, token zmizí
+      z paměti a obrazovka se vrátí k obyčejnému přihlášení. Staré heslo
+      dál platí: PUT se neposlal. */
+  function zahodOdkaz() {
+    odkazHeslo = null;
+    odkazVeta = '';
+    return true;
+  }
+
+  /** Změna hesla tokenem z odkazu.
+
+      Splní se { mail, uid } a v tu chvíli je člověk PŘIHLÁŠENÝ: token
+      z odkazu je plnohodnotná relace, takže se po úspěšném PUT uloží
+      do trezoru i s obnovovacím tokenem a druhé přihlašování je zbytečné.
+      Odmítne se chybou s hotovou českou větou.
+
+      Délku hlídá i tenhle soubor, ne jenom obrazovka. Obrazovka je
+      pohodlí, tohle je pravidlo: kdo zavolá zmenHeslo() odjinud, musí
+      narazit na totéž. */
+  function zmenHeslo(nove) {
+    var tajne = String(nove == null ? '' : nove);
+    var drzeny = odkazHeslo;
+    if (!drzeny) {
+      return Promise.reject(chyba('Odkaz z mailu už appka nedrží. ' +
+        'Nech si poslat nový.', true, 'otp_expired'));
+    }
+    if (tajne.length < DELKA_HESLA) {
+      return Promise.reject(chyba('Nové heslo musí mít aspoň ' +
+        DELKA_HESLA + ' znaků.', true));
+    }
+    if (!poSiti()) {
+      return Promise.reject(chyba('Na server se nedá dosáhnout. ' +
+        'Zkontroluj připojení.', true));
+    }
+    return dotaz('PUT', '/auth/v1/user', { password: tajne },
+      { Authorization: 'Bearer ' + drzeny.token }
+    ).then(function (o) {
+      return telo(o).then(function (d) {
+        if (!o.ok) {
+          var e = vetaZeStavu(o.status, d && d.error_code);
+          // Vypršelý odkaz se zahazuje: druhý pokus s týmž tokenem
+          // dopadne stejně a pole na nové heslo by na obrazovce viselo
+          // jako past. Obrazovka místo něj nabídne poslat nový odkaz.
+          if (o.status === 401 || e.kod === 'otp_expired') {
+            odkazHeslo = null;
+            odkazVeta = VETY.otp_expired;
+          }
+          throw e;
+        }
+        // Odpověď PUT /auth/v1/user je objekt uživatele, ne relace:
+        // tokeny v ní nejsou a musí se vzít z odkazu, který jsme drželi.
+        var umyty = ulozRelaci({
+          access_token: drzeny.token,
+          refresh_token: drzeny.obnova,
+          expires_in: drzeny.vteriny,
+          user: d
+        });
+        odkazHeslo = null;
+        odkazVeta = '';
+        if (!umyty) {
+          throw chyba('Heslo je změněné, ale přihlášení se neuložilo. ' +
+            'Přihlas se novým heslem.', true);
+        }
+        duvodStavu = '';
+        return umyty;
+      });
+    }, chybaSite);
+  }
+
+  // Adresa projektu a veřejný klíč jdou ven kvůli preview/sklad.js: ten
+  // se ptá téhož projektu na /rest/v1 a téhož klíče na hlavičku apikey.
+  // Opsat si obojí k sobě by znamenalo dvě pravdy o jednom serveru a den,
+  // kdy se projekt přestěhuje, by se poznal až podle toho, že přihlášení
+  // jde a data ne. Klíč je publishable a v sestaveném index.html je z
+  // principu vidět, takže se tím nic neodkrývá, viz hlavička.
+  function adresa() { return URL_SUPABASE; }
+  function klic() { return KLIC_VEREJNY; }
+
+  prectiOdkaz();
+
   window.Etalon.ucet = {
     mam: mam,
     kdo: kdo,
     token: token,
+    adresa: adresa,
+    klic: klic,
     smaz: smaz,
     duvod: duvod,
     prihlas: prihlas,
     obnov: obnov,
-    odhlas: odhlas
+    odhlas: odhlas,
+    stavServeru: stavServeru,
+    posliPotvrzeni: posliPotvrzeni,
+    posliObnovu: posliObnovu,
+    zOdkazu: zOdkazu,
+    zahodOdkaz: zahodOdkaz,
+    zmenHeslo: zmenHeslo,
+    delkaHesla: function () { return DELKA_HESLA; }
   };
 }());

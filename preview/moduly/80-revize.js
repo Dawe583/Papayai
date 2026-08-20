@@ -31,7 +31,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   'use strict';
 
   var D = window.Etalon.data;
-  var O = window.Etalon.obrazovky;
 
   // Pohyb a zvuk jsou volitelné vrstvy. Bez nich má obrazovka fungovat
   // celá, jen tiše a bez dojezdu. Náhrady proto končí ve stejném stavu
@@ -455,10 +454,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
-  // OBRAZOVKA
+  // ODDÍL NA RUNWAYI
+  //
+  // Do sloučení obrazovek na jedenáct (docs/16-backlog.md, položka 12) to
+  // byla obrazovka 'revize' a Runway na ni odkazoval rytou řádkou. Audit
+  // odpovídá na druhou půlku téže otázky, tedy proč je runway tak krátká,
+  // takže je z něj oddíl na desce Runwaye a jeho značky bydlí v
+  // 23-vyhled.html.
+  //
+  // Nevisí ve window.Etalon.obrazovky, protože obrazovka to není a rám by
+  // pro ni marně hledal pohled. Runway si ho zavolá jménem, sestav()
+  // i kresli(), a dostane týž element jako pro sebe.
+  //
+  // Klíče značek nesou předponu audit, protože Runway má vlastní 'pocet',
+  // 'staty' i 'prazdno' a q() by na jedné desce našlo to první z nich.
+  // Bez předpony hlásil počet nálezů počet položek pipeline.
   // ============================================================
 
-  O.revize = {
+  window.Etalon.audit = {
 
     sestav: function (el) {
       // Bez vlastního cvaknutí. Plachta se ozve mechanikou sama a dvě
@@ -483,9 +496,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Prázdno je stav, ne chyba. Mizí celý obsazený stav i s hlavním
       // číslem: nula by tvrdila, že se nic neztrácí, a appka ví jen to,
       // že nenašla vzorec.
-      ukaz(el, 'nalezeno', N.length > 0);
-      ukaz(el, 'prazdno', N.length === 0);
-      pis(el, 'pocet', N.length
+      ukaz(el, 'auditNalezeno', N.length > 0);
+      ukaz(el, 'auditPrazdno', N.length === 0);
+      // Tři čísla pod čarou stojí v boku, tedy v jiné dráze než nálezy,
+      // takže je schování obsazeného stavu samo nezakryje. Bez nálezů
+      // by pak v boku ležely tři popisky nad prázdnem, protože kresli()
+      // se k číslům dostane až za návratem o pár řádků níž.
+      ukaz(el, 'auditPodCarou', N.length > 0);
+      pis(el, 'auditPocet', N.length
         ? kusy(N.length, 'nález', 'nálezy', 'nálezů')
         : 'žádný nález');
       if (!N.length) return;
@@ -496,7 +514,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // dobrá zpráva: peníze jsou jinde než v odpadu.
       // Obě věty se vejdou na jeden řádek. Dvouřádková by seznam posunula
       // dolů a poslední nález by si sedl na lištu.
-      pis(el, 'veta', s.ztrata
+      pis(el, 'auditVeta', s.ztrata
         ? 'Ztráta, peníze, které nedorazí.'
         : 'Bez ztráty, nálezy jsou pod čarou.');
 
@@ -509,12 +527,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pisCislo(el, 'riziko', riziko);
       pisCislo(el, 'prilezitost', prilezitost);
 
-      // Tři čísla v šířce panelu. Nad statisíce se zmenší tisk, ne panel.
-      var staty = q(el, 'staty');
-      if (staty) {
-        var dlouhe = Math.max(posun.length, riziko.length, prilezitost.length) > 7;
-        staty.classList.toggle('uzke', dlouhe);
-      }
+      // Zmenšování tisku nad statisíce odešlo. Tři čísla stojí od
+      // sloučení obrazovek ve svislé dráze boku (.stats.sloupec), tedy
+      // každé přes celých 270 bodů, kdežto vodorovně měla dvojice sotva
+      // devadesát a musela se srážet.
 
       // Klíč je id nálezu, ne pořadí. Podle něj se pozná, co v seznamu
       // opravdu přibylo: odložený nález zmizí a zbytek se posune, ale
@@ -524,7 +540,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // proto o řádek víc, než kolik je nálezů v datech, ale ten řádek
       // už nálezem není, viz odsun(). Dokreslí se, až bude uklizeno.
       if (!odjizdi) {
-        seznam(q(el, 'seznam'), N.map(function (x) {
+        seznam(q(el, 'auditSeznam'), N.map(function (x) {
           return { klic: x.id, kod: radekNalezu(x) };
         }));
       }
@@ -532,60 +548,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Nálezy dosednou po sobě, ale jen při vstupu na obrazovku. Při
       // aktualizaci by seznam poskakoval pod rukama, a kresli() běží
       // při každé změně dat.
-      priPrichodu(el, function () { P.lamely(q(el, 'seznam')); });
+      priPrichodu(el, function () { P.lamely(q(el, 'auditSeznam')); });
     }
   };
 
-  // ============================================================
-  // RYTÝ ŘÁDEK NA VÝHLEDU
-  //
-  // Kreslí ho Revize, ne Výhled. Výhled o ní nemusí vědět nic než to,
-  // že se má zeptat, a jméno modulu tak zůstane na jednom místě.
-  //
-  // Je to typografie, ne karta, takže rozpočet vystouplé plochy Výhledu
-  // zůstává netknutý. Bez nálezů řádek není vůbec: prázdno se nehlásí,
-  // protože Výhled odpovídá na jinou otázku a tohle je odbočka.
-  // ============================================================
-
-  var ZNACKA = 'revize-radek';
-
-  O.revize.naVyhled = function (el) {
-    var N = nalezy();
-    var radek = el.querySelector('[data-p="' + ZNACKA + '"]');
-
-    if (!N.length) {
-      if (radek) radek.parentNode.removeChild(radek);
-      return;
-    }
-
-    if (!radek) {
-      var stage = el.querySelector('.stage');
-      if (!stage) return;
-      radek = document.createElement('div');
-      radek.className = 'list tight mt3';
-      radek.setAttribute('data-p', ZNACKA);
-      radek.innerHTML = '<div class="row" data-go="revize">' +
-        '<span class="k">Audit</span><span class="v"></span></div>';
-      // Pod pipeline, ne až na konec plochy. Za pipeline stojí ještě
-      // vysvětlivka k vahám fází, a to je poznámka pod čarou: odbočka
-      // na jiný modul patří nad ni, ne za ni.
-      var pod = stage.querySelector('[data-p="puvod"]');
-      if (pod) stage.insertBefore(radek, pod);
-      else stage.appendChild(radek);
-    }
-
-    var hodnota = radek.querySelector('.v');
-    // Bez ztráty se částka nepíše vůbec. "0 Kč ročně" vedle dvou nálezů
-    // vypadá jako porucha, a přitom je to dobrá zpráva: peníze, na které
-    // nálezy sáhly, leží pod čarou. Který druh to je, se pozná na Revizi,
-    // sečíst je do jednoho čísla by byla ta lež směrem nahoru.
-    //
-    // Po škrtu hodin je to častý stav, ne výjimka: ztrátu počítá jediné
-    // zbylé pravidlo, R13. Řádek pak nese samotný počet nálezů a je to
-    // tak správně, protože právě tolik jich Audit našel.
-    var z = souhrn().ztrata;
-    var text = kusy(N.length, 'nález', 'nálezy', 'nálezů') +
-      (z ? ', ' + kc(z) + ' ročně' : '');
-    if (hodnota.textContent !== text) hodnota.textContent = text;
-  };
 })();

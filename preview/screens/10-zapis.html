@@ -7,7 +7,15 @@
      zpráva o tom, že přístroj rozumí, ne jen slyší.
      Tlačítko zpátky je schované, dokud se nahrává. Objeví se jen v klidu,
      tedy když se sem člověk dostal odjinud než podržením medailonu a jinak
-     by z obrazovky bez lišty neměl kudy ven. -->
+     by z obrazovky bez lišty neměl kudy ven.
+
+     NA STOLE SE OSA STŘEDÍ NA 444, ne na 560. Je to jeden z celoplošných
+     okamžiků bez lišty (spolu s Prvním spuštěním a Přihlášením) a na nich
+     je hlavní souvislá věta, ne seznam, takže se sloupec sází na míru
+     prózy --mera-text. Pravidlo je v preview/app.css a tenhle fragment
+     o něm neví; podle mapy sloučení (docs/16-backlog.md, položka 12)
+     Capture pohlcuje Inbox, takže obrazovka dostává tokenový průchod,
+     ne vlastní kompozici. -->
 <style>
   /* Bez lišty si spodní vzduch musí plocha udělat sama. Hodnota ze škály. */
   .s-zapis .stage { padding-bottom: var(--s5); }
@@ -32,7 +40,10 @@
      Stín je stejná fyzika jako u vlasové linky, jen otočená na svislo: světlo
      jde zleva nahoře, takže odvrácená stěna zářezu svítí vpravo. Bez toho by
      čárky ležely na smaltu, s ním jsou do něj vyryté. */
-  .s-zapis .wave { display: flex; align-items: center; justify-content: space-between; height: 30px; }
+  /* Výška 32, tedy 4 krát --u; do dneška 30, což nebyl násobek osmi ani
+     hustotní hodnota. Nejvyšší čárka měří 26, takže se pruh nezvedl
+     o nic, co by bylo vidět, a mřížka appky dostala o jednu výjimku míň. */
+  .s-zapis .wave { display: flex; align-items: center; justify-content: space-between; height: calc(var(--u) * 4); }
   .s-zapis .wave i { width: 2px; height: 5px; border-radius: 1px; background: var(--ink-2); box-shadow: 1px 0 0 var(--rule-l); }
   .s-zapis .wave i:nth-child(2n) { height: 10px; }
   .s-zapis .wave i:nth-child(3n) { height: 18px; }
@@ -42,9 +53,12 @@
 
   /* Slova, jak přicházejí z přepisu. Dva řádky a dost, pak se ořízne:
      je to kontrolka, ne čtení, a diktát na deset vět nesmí obrazovku
-     roztáhnout. Výška je pevná, aby při prvním slově nic neposkočilo. */
+     roztáhnout. Výška je pevná, aby při prvním slově nic neposkočilo,
+     a počítá se z řádkování, ne z oka: dva řádky T5 po dvaceti bodech
+     jsou 40. Do dneška tu stálo 44, tedy o čtyři body víc, než kolik
+     text kdy zabere. */
   .s-zapis .slova {
-    height: 44px;
+    height: calc(var(--t5-lh) * 2);
     overflow: hidden;
     display: -webkit-box;
     -webkit-box-orient: vertical;

@@ -1,5 +1,5 @@
 /* Vývojová smyčka pro jednu obrazovku.
-   Použití:  node preview/dev.js preview/screens/01-panel.html
+   Použití:  node preview/dev.js preview/screens/09-kasa.html
    Vypíše přetečení obrazovky a uloží dva snímky, Den a Noc.
    Snímky jsou v /tmp/claude-0/.../scratchpad/dev/, cesty vypíše na konci. */
 

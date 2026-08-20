@@ -65,6 +65,16 @@ do balíčku rovnou při buildu, do gitu nepatří a mezi zdroji projektu taky
 ne. Když skript spustíš ručně mimo Xcode, složku si vyrobí vedle projektu,
 aby sis výsledek mohl prohlédnout, ale build ji nepoužívá.
 
+**Odkaz z mailu sem nedosáhne.** V tomhle obalu běží appka na schématu
+`quantx://`, kam odkaz z mailu nedosáhne vůbec: mail otevře Safari a to
+o schématu `quantx://` neví. Týká se to obnovy hesla i potvrzení účtu,
+tedy obojího, co Supabase posílá odkazem. **Heslo se proto musí nastavit
+dřív, v prohlížeči nad nasazenou adresou, nebo z dashboardu Supabase**,
+a teprve pak se jím v obalu přihlásit. Appka sama odkaz zpracovat umí
+(`preview/ucet.js` čte token z fragmentu adresy), jenže se k ní tady
+nedostane. Je to vlastnost vlastního schématu, ne vada appky, a odpadne
+to samo v cestě přes PWA níž, protože ta běží na `https`.
+
 ## Proč vlastní schéma quantx:// a ne file://
 
 Stránka načtená z `file://` dostane ve WebKitu neprůhledný původ a s ním

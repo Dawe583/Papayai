@@ -1,106 +1,41 @@
-<!-- Podklad k faktuře. Poslední krok etapy dvě: ze sjednané ceny a fáze
-     vypadne částka, splatnost a QR platba, a jedno tlačítko z toho udělá
-     vystavenou fakturu.
+<!-- Podklad k faktuře. VYSUNUTÁ PLOCHA, ne obrazovka.
+     Otevírá ji rytá řádka Podklad k faktuře v boku Cash, a taky detail
+     zakázky a Actions, kterým stačí zavolat jdi('faktura', id) jako dřív
+     (app.js, Etalon.plochy). Sloučení obrazovek na jedenáct
+     (docs/16-backlog.md, položka 12) ji vzalo obrazovce Cash.
 
-     Obrazovka má dva stavy a oba jsou normální provoz. Podklad, když je co
+     PROČ PLOCHA A NE ODDÍL NA DESCE. Podklad má vlastní hlavní číslo,
+     QR kód a plné tlačítko. Cash má jediný vystouplý předmět, klapkové
+     počítadlo, a druhá plná pilulka na téže desce by ho zdvojila. Na
+     vysunuté ploše je tlačítko jediné a deska Cash pod ním zůstává rytina.
+
+     VÝBĚR ZAKÁZKY JE TEĎ SEZNAM NA TÉŽE PLOŠE, ne druhá plachta. V appce
+     je právě jeden uzel id="plocha" a plachta() přepisuje jeho innerHTML
+     (app.js), takže plachta otevřená z plachty tu první zahodí i s tím,
+     co je na ní rozdělané. Seznam kandidátů proto stojí dole na téže
+     ploše a ťuknutí ji jen překreslí. Kreslí se jen tehdy, když je z čeho
+     vybírat, tedy od dvou zakázek výš.
+
+     Vlastní <style> tenhle fragment nemá schválně, viz 14-kasa-rok.html:
+     CSS celého modulu Cash bydlí v jednom bloku v 09-kasa.html.
+
+     Plocha má dva stavy a oba jsou normální provoz. Podklad, když je co
      vystavit: rozpis, částka, splatnost za čtrnáct dní a tlačítko Vystavit.
-     Vystaveno, když faktura leží u klienta a čeká na zaplacení: číslo faktury,
-     její splatnost, tentýž QR kód, který se dá poslat jako upomínka, a tlačítko
-     Zaplaceno. K tomu prázdno, když není co fakturovat: to se řekne, ne zamlčí,
-     a tlačítko úkon odmítne. Prázdná faktura se nevystaví nikdy.
+     Vystaveno, když faktura leží u klienta a čeká na zaplacení: číslo
+     faktury, její splatnost, tentýž QR kód, který se dá poslat jako
+     upomínka, a tlačítko Zaplaceno. K tomu prázdno, když není co
+     fakturovat: to se řekne, ne zamlčí, a tlačítko úkon odmítne. Prázdná
+     faktura se nevystaví nikdy.
 
-     Třetí stav, rozdělaná práce s hodnotou odvedené a ještě nevystavené práce,
-     tu stával a odešel se škrtem hodin. Appka nemá čím odvedenou práci měřit,
-     umí měřit jen sjednanou a vystavenou, a předstírat rozpracovanost podílem
-     z ceny by bylo vymýšlení čísla.
-
-     Rozpis je řádek s fází, tedy s tím, za co se platí, nebo s doplatkem, když
-     je na zakázce už něco vystaveno. Řádky s odpracovanou dobou a reálnou
-     sazbou odešly s evidencí hodin: kdo neúčtuje hodiny, nemá je co na
-     podkladu vypisovat. Delší rozpis se nekrátí písmem, ale počtem řádků:
-     zbytek se sečte do jednoho.
+     Rozpis je řádek s fází, tedy s tím, za co se platí, nebo s doplatkem,
+     když je na zakázce už něco vystaveno. Delší rozpis se nekrátí písmem,
+     ale počtem řádků: zbytek se sečte do jednoho.
 
      QR kód je tisk na papíře, ne rytina do panelu. Čtečka potřebuje tmavé
-     moduly na světlém podkladu a to platí i v Noci, takže štítek zůstane bílý
-     v obou podobách. Řetězec je český standard SPD 1.0 a počítá se v telefonu,
-     protože platební údaje nemají opustit zařízení. V galerii je štítek prázdný
-     právě proto: kód vzniká až v appce, ne ve statickém náhledu.
-
-     Jediný vystouplý předmět je plné tlačítko dole, na stejném místě jako na
-     Nové zakázce a v Inboxu. -->
-<style>
-  /* Jméno klienta může být dlouhé, částka se ale nesmí odsunout z panelu.
-     Ořízne se jméno, protože to se pozná i z prvních slov. */
-  .s-faktura .head-line .title {
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .s-faktura .head-line .num { flex: none; }
-
-  /* Množství v rozpisu stojí za názvem položky, ne pod ním: řádek se tím
-     nezdvojí a podklad zůstane na jedné obrazovce. Když je název dlouhý,
-     ustoupí název. Částka se nezalomí nikdy, na to je to faktura. */
-  .s-faktura .list .k .muted { margin-left: var(--s1); }
-  .s-faktura .list .k {
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .s-faktura .list .v { white-space: nowrap; }
-
-  /* Rytina v hlavičce zůstává vysoká jako řádek, ale sáhne se na ni jako na
-     tlačítko. Cíl dotyku má 44 bodů, odsazení se proto vrací záporným
-     okrajem, aby nenarostla mezera pod hlavičkou. */
-  .s-faktura .head-line .back,
-  .s-faktura .head-line .odkaz { padding: 12px 0; margin: -12px 0; }
-
-  /* Štítek s QR platbou. Papír a tisk, tedy pevná bílá a pevná černá v obou
-     podobách. Sytost zůstává nula, jen se nepřebarvuje podle skinu.
-     Odsazení uvnitř je klidová zóna, bez ní čtečka kód nenajde. */
-  .s-faktura .qr {
-    display: inline-grid;
-    width: 110px;
-    height: 110px;
-    padding: 9px;
-    border-radius: 3px;
-    background: #fff;
-    box-shadow: 0 0 0 1px var(--rule-d);
-  }
-  .s-faktura .qr i { background: none; }
-  .s-faktura .qr i.on { background: #000; }
-  /* Prázdný štítek. V galerii se kód nepočítá, tak je na papíře jen jeho
-     jméno. Není to chyba, je to nepotištěný štítek. */
-  .s-faktura .qr:empty { place-items: center; }
-  .s-faktura .qr:empty::after {
-    content: "QR platba";
-    font-size: 9.5px;
-    font-weight: 500;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: #6b6b6b;
-  }
-
-  .s-faktura .odkaz {
-    display: flex;
-    align-items: center;
-    gap: var(--s1);
-    border: 0;
-    background: none;
-    cursor: pointer;
-    font-family: inherit;
-  }
-
-  /* Prázdno uprostřed desky. Když není co fakturovat, je celá plocha
-     jen hlavička a čtyři řádky věty, tedy 214 bodů z 749 na iPhonu Air:
-     71 procent holé desky pod odstavcem přilepeným k hlavičce. Odstavec
-     se v tom volném místě vystředí. Automatické okraje si berou jen
-     nevyužité místo, takže to stojí nula bodů a ve stavu s podkladem
-     nedělají nic. */
-  .s-faktura .stage > [data-p="prazdno"] { margin-top: auto; margin-bottom: auto; }
-</style>
+     moduly na světlém podkladu a to platí i v Noci, takže štítek zůstane
+     bílý v obou podobách. Řetězec je český standard SPD 1.0 a počítá se
+     v telefonu, protože platební údaje nemají opustit zařízení. V galerii
+     je štítek prázdný právě proto: kód vzniká až v appce. -->
 <div class="phone">
   <div class="screen s-faktura" data-slot="kasa">
     <i class="notch"></i>
@@ -110,16 +45,6 @@
     </div>
 
     <div class="stage">
-
-      <div class="head-line mt3">
-        <button class="back" data-back>
-          <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
-          <span class="lbl">Podklad k faktuře</span>
-        </button>
-        <button class="odkaz" data-akce="vyber">
-          <span class="lbl">Vybrat</span>
-        </button>
-      </div>
 
       <div data-p="telo">
 
@@ -147,6 +72,15 @@
 
         <div class="center mt2">
           <button class="pill solid" data-akce="hlavni" data-p="akce">Vystavit</button>
+        </div>
+
+        <!-- Ke které zakázce. Rytý seznam, ne druhá plachta: řádky jsou
+             jednoúrovňové, tedy 44 bodů, protože se do nich ťuká. Skryje
+             se celý, dokud je kandidát jediný. -->
+        <div data-p="vyberBlok" hidden>
+          <div class="rule bleed mt3"></div>
+          <span class="lbl mt3">Ke které zakázce</span>
+          <div class="list cesty mt1" data-p="vyber"></div>
         </div>
 
       </div>

@@ -430,7 +430,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<div><div class="txt">' + esc(n.nadpis) + '</div>' +
       '<div class="sub">' + esc(pod) + '</div></div>' +
       '<span class="' + trida + '">' + hlavni +
-      (n.prijato ? '<span class="sub">přijato</span>' : '') +
+      // Štítek stavu je puntík a slovo, ne podbarvená plocha: barevná
+      // plocha by nesla údaj sama a v černobílé desce by z ní zbyl
+      // obdélník bez významu.
+      (n.prijato ? '<span class="sub"><i class="puntik"></i>přijato</span>' : '') +
       '</span></div>';
   }
 
@@ -466,8 +469,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Odbočka na Outreach. Modul vzniká souběžně, takže když ještě není,
       řádek tu není vůbec: nabídnout úkon, který se nestane, je horší
-      než ho nenabídnout. Argument nese druh i id, protože Outreach se
-      otevírá i z karty klienta a musí ty dvě cesty rozeznat. */
+      než ho nenabídnout.
+
+      Argument nese druh i id, tedy "nalez:" a id nálezu. NE proto, že by
+      Outreach vedl i z karty klienta, jak tady stálo dřív: taková cesta
+      v kódu není a obrazovka klienta na Outreach neodkazuje ani jedním
+      tlačítkem. Druh nese proto, že Outreach umí i rozcestí kandidátů
+      z Clients (kandidati() v moduly/95-outreach.js), a bez druhu by se
+      id nálezu a id klienta nedaly rozeznat. */
   function osloveni(n) {
     if (!O.outreach) return '';
     return '<div class="item" data-akce="outreach">' +
@@ -590,13 +599,64 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // OBRAZOVKA
   // ============================================================
 
+  // Poloha voliče. Podle mapy sloučení (docs/16-backlog.md, položka 12)
+  // Radar pohlcuje Deadlines: obě polohy odpovídají na jednu otázku, "co
+  // se na mě valí zvenku a co z toho prodám", a obě jsou seznamy s lhůtou,
+  // ze kterých vede ven jediná cesta, plachta a z ní slib.
+  //
+  // Drží se to v paměti modulu, ne v datech: je to poloha ruky nad deskou,
+  // ne vlastnost dat, a po zavření appky se má radar otevřít na tom, co je
+  // venku, protože to je jediná věc v appce, která se mění bez mého
+  // přičinění.
+  var poloha = 'zvenku';
+
+  /** Jezdec voliče. Poloha se do značek nepíše slovem, přehazuje se třídou
+      a dvěma vlastnostmi drážky: kolik segmentů se o ni dělí a pod kterým
+      jezdec stojí. Kdyby ji nesl zápis, přepnutí by slova přepsalo a prstu
+      by to bylo jedno, ale klávesnici ne: zaostření by spadlo z tlačítka,
+      které se právě stisklo, na začátek obrazovky. */
+  function kresliVolic(el) {
+    var host = el.querySelector('[data-rada="poloha"]');
+    if (!host) return;
+    var segy = host.querySelectorAll('[data-akce="poloha"]');
+    var kde = 0;
+    segy.forEach(function (b, i) {
+      var on = b.dataset.id === poloha;
+      if (on) kde = i;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    host.style.setProperty('--segu', String(segy.length));
+    host.style.setProperty('--seg', String(kde));
+  }
+
+  // Termínovník kreslí vlastní modul, tenhle mu jen půjčí plochu. Bere se
+  // až za běhu: moduly se skládají v pořadí souborů a 70-terminy.js sice
+  // leží dřív, ale spoléhat na pořadí sestavení kvůli jednomu volání by
+  // znamenalo, že se vypnutím jednoho modulu rozbije druhý.
+  function T() { return window.Etalon.terminovnik || null; }
+
   O.radar = {
 
     sestav: function (el) {
       // Bez vlastního cvaknutí. Plachta se ozve mechanikou sama a dvě
       // ozvěny po jednom doteku znějí jako porucha.
       el.addEventListener('click', function (e) {
-        var t = e.target.closest ? e.target.closest('[data-akce="nalez"]') : null;
+        if (!e.target.closest) return;
+        var v = e.target.closest('[data-akce="poloha"]');
+        if (v) {
+          if (poloha === v.dataset.id) return;
+          poloha = v.dataset.id;
+          Z.cvak('kov');
+          var a = A();
+          if (a) a.prekresli();
+          return;
+        }
+        // Povinnost otevírá plachtu svého modulu, ne radarovou: je to
+        // jeho text a jeho cesta do slibů.
+        var r = e.target.closest('[data-akce="otevri"]');
+        if (r && T()) { T().otevri(r.dataset.kdy); return; }
+        var t = e.target.closest('[data-akce="nalez"]');
         // Tečka na přístroji i řádek v seznamu vedou na tentýž detail.
         // Na kruhové obrazovce se do malé tečky trefí palec hůř, tak
         // je řádek plnohodnotná cesta, ne náhradní.
@@ -605,10 +665,34 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     },
 
     kresli: function (el) {
+      kresliVolic(el);
+      var zvenku = poloha === 'zvenku';
+      ukaz(el, 'hlavaZvenku', zvenku);
+      ukaz(el, 'hlavaTerminy', !zvenku);
+      ukaz(el, 'bokZvenku', zvenku);
+      ukaz(el, 'bokTerminy', !zvenku);
+      ukaz(el, 'seznam', !zvenku);
+      pis(el, 'nazev', zvenku ? 'Radar' : 'Termíny');
+
+      if (!zvenku) {
+        ukaz(el, 'nalezy', false);
+        ukaz(el, 'prazdno', false);
+        ukaz(el, 'schovane', false);
+        // Počet nálezů je čtení k ciferníku, ne k termínovníku. V poloze
+        // Termíny by "žádný nález" nad seznamem povinností tvrdil něco
+        // o něčem jiném, tak se popisek smaže celý.
+        pis(el, 'pocetNalezu', '');
+        // Sloty povinností se jmenují stejně jako na obrazovce Deadlines,
+        // takže cizí modul o téhle obrazovce nemusí vědět nic.
+        if (T()) T().kresli(el);
+        return;
+      }
+      ukaz(el, 'nalezy', true);
+
       var s = stav();
       var nalezene = serazene(s.nalezy);
 
-      pis(el, 'pocet', nalezene.length
+      pis(el, 'pocetNalezu', nalezene.length
         ? kusy(nalezene.length, 'nález', 'nálezy', 'nálezů')
         : 'žádný nález');
       pis(el, 'beh', vetaBehu(s));
@@ -635,14 +719,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Klíč je id nálezu, ne pořadí. Nález z jednoho zdroje se posune
       // dolů, jakmile přibude něco s bližší lhůtou, a zasunout se má
       // jen ten nový, ne celý přeskládaný seznam.
-      seznam(q(el, 'seznam'), nalezene.map(function (n) {
+      seznam(q(el, 'nalezy'), nalezene.map(function (n) {
         return { klic: n.id, kod: radekNalezu(n) };
       }));
 
       // Nálezy dosednou po sobě, ale jen při vstupu na obrazovku. Při
       // aktualizaci by seznam poskakoval pod rukama, a kresli() běží
       // při každé změně dat.
-      priPrichodu(el, function () { P.lamely(q(el, 'seznam')); });
+      priPrichodu(el, function () { P.lamely(q(el, 'nalezy')); });
 
       // Kolik jsem jich schoval, se hlásí jen v prázdnu. Tam je to
       // odpověď na otázku, proč je radar prázdný. U obsazené obrazovky

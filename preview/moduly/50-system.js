@@ -1003,6 +1003,43 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       D.cislo(o.dan) + '.');
   }
 
+  /* Práh dvou drah přepočtený na okno. Dráhy jsou dvě podle šířky
+     PLOCHY, ne okna, jenže na plochu se z kódu ptát nemusíme: plocha měří
+     okno minus 240 (seznam modulů) minus 48 a 40 (okraje), a 858 + 328 =
+     1186. Táž hodnota stojí v <style> bloku fragmentu, viz komentář u ní. */
+  var DESKA = '(min-width: 1186px)';
+
+  /** Skok z rejstříku v BOKU na skupinu v ČELE. Rejstřík není navigace
+      appky, jen posun plochy: pohled se nemění, mění se to, co je vidět.
+      Zaostření jde za skokem na čelo zásuvky, jinak by klávesnice
+      pokračovala tam, odkud odskočila, tedy o obrazovku výš. */
+  function skoc(el, id) {
+    var cil = id && el.querySelector('#' + id);
+    if (!cil) return;
+    try { cil.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    catch (e) { cil.scrollIntoView(true); }
+    var uchop = cil.querySelector('.uchop');
+    if (uchop) { try { uchop.focus({ preventScroll: true }); } catch (chyba) {} }
+    Z.cvak('tik');
+  }
+
+  /** Zásuvky podle šířky desky. Zásuvka je gesto pro prst: na stole jen
+      schovává obsah, na který je místo, a rejstřík v BOKU už říká, co kde
+      je. Nad prahem se proto všechny otevřou.
+
+      Dělá to značka, ne styl, a je to podstatný rozdíl: zavřenou zásuvku
+      vypíná app.js pro klávesnici (inert ve funkci kryty), takže zásuvka
+      otevřená jen stylem by byla past, vidět a nedosažitelná. Značka se
+      sází PŘED tím, než app.js po vykreslení kryty() pustí, takže se
+      inert i aria-expanded srovnají samy.
+
+      Ručně otevřená zásuvka na telefonu se zavírat nemá: pod prahem se
+      proto nesahá na nic, jen se nad prahem dodá ven. */
+  function zasuvkyPodleDesky(el) {
+    if (!window.matchMedia || !window.matchMedia(DESKA).matches) return;
+    el.querySelectorAll('.drawer').forEach(function (z) { z.classList.add('ven'); });
+  }
+
   function kresliNastaveni(el) {
     var n = D.db.nastaveni;
 
@@ -1037,8 +1074,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     pis(el, 'listaPopis', 'Lišta, první ' + (prvni ? prvni.jm : ''));
     slozeni(p(el, 'sloty'), radkySlotu());
 
+    // Zavřená zásuvka Data nese v popisku to hlavní, co je uvnitř, tedy
+    // kolik toho v přístroji leží. Obsah zásuvky kreslí kresliData,
+    // stejná funkce jako vlastní obrazovku Data: Settings ji pohltil,
+    // ale kód se kvůli tomu neopisuje.
     var pocet = D.db.zakazky.length;
-    pis(el, 'dataPod', pocet ? kusy(pocet, 'zakázka', 'zakázky', 'zakázek') : 'zatím prázdno');
+    pis(el, 'dataPopis', 'Data a záloha, ' +
+      (pocet ? kusy(pocet, 'zakázka', 'zakázky', 'zakázek') : 'zatím prázdno'));
+    kresliData(el);
+
     var a = A();
     pis(el, 'rejstrikPod', a ? kusy(a.pocetObrazovek(), 'obrazovka', 'obrazovky', 'obrazovek') : '');
 
@@ -1046,9 +1090,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // zkrácený: v trezoru je schválně mimo db a z obrazovky se číst
     // nedá, viz hlavička preview/gh.js.
     var g = window.Etalon.gh;
-    pis(el, 'ghPod', g && g.pripojen(D.ja())
-      ? (g.ucet(D.ja()) || 'připojeno')
-      : 'nepřipojeno');
+    var ucetGh = g && g.pripojen(D.ja()) ? (g.ucet(D.ja()) || 'připojeno') : 'nepřipojeno';
+    pis(el, 'ghPod', ucetGh);
+    pis(el, 'ghPopis', 'Připojení, ' + ucetGh);
+    // Stáří snímku, ne jeho obsah. Odpovídá na jedinou otázku, kterou
+    // zavřená zásuvka unese: jsou čísla na GitHubu čerstvá, nebo stará.
+    var sn = D.db ? D.db.github : null;
+    pis(el, 'ghSnimekPod', sn && sn.kdy ? datumSRokem(sn.kdy) : 'žádný');
+
+    zasuvkyPodleDesky(el);
 
     // Přihlášení k databázi. Sestavení bez ucet.js je legitimní, stejně
     // jako sestavení bez gh.js, a řekne se to slovem místo pádu.
@@ -1069,8 +1119,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'auto') { skinPodleSystemu(); return; }
         if (akce === 'ja') { prepniJa(b.dataset.kdo, b); return; }
         if (akce === 'kalendar') { otevriKalendar(b); return; }
+        if (akce === 'skok') { skoc(el, b.dataset.cil); return; }
         if (akce === 'slot') obsadSlot(Number(b.dataset.i));
       });
+
+      // Zásuvka Data má vlastní úkony (záloha, import, vyčištění) a ty
+      // obsluhuje O.data, tedy týž kód jako vlastní obrazovku Data.
+      // Settings ji pohltil, ale kód se kvůli tomu neopisuje. Značky
+      // data-akce obou obrazovek se nepřekrývají, takže se dva
+      // posluchači na jednom prvku nehádají.
+      O.data.sestav(el);
+
+      // Přechod přes práh drah překreslí obrazovku. Bez toho by po
+      // zvětšení okna zůstaly zásuvky zavřené a rejstřík by ukazoval na
+      // schovaný obsah; zásuvky totiž otevírá značka, ne styl.
+      if (window.matchMedia) {
+        var mm = window.matchMedia(DESKA);
+        if (mm.addEventListener) {
+          mm.addEventListener('change', function () { var a2 = A(); if (a2) a2.prekresli(); });
+        }
+      }
 
       // Dlouhé podržení páčky skinu = zpátky pod systém, druhá cesta
       // vedle ťuknutí na popisek. Viz navazDrzeniSkinu.
@@ -1080,7 +1148,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // znamenalo, že sazba je chvíli 1, pak 12, pak 120.
       el.addEventListener('change', function (e) {
         var pole = e.target.closest('[data-pole]');
-        if (pole) ulozHodnotu(el, pole);
+        // Výběr souboru v zásuvce Data taky nese data-pole, ale není to
+        // hodnota nastavení: patří O.data, který si ho odchytí sám.
+        // Bez téhle podmínky by se do nastavení ukládala cesta k souboru.
+        if (pole && pole.type !== 'file') ulozHodnotu(el, pole);
       });
       el.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter') return;
@@ -1157,7 +1228,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var a = A();
     if (!a) return;
     a.rekni(D.cislo(hodnoty[0][1]) + ' Kč za hodinu');
-    a.jdi('panel');
+    // Domovská obrazovka je od sloučení obrazovek Cash, ne Panel.
+    a.jdi('kasa');
   }
 
   O.uvod = {
@@ -1313,6 +1385,42 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ctecka.readAsText(soubor);
   }
 
+  /** Návrat před stažení databáze dolů. Krok 16 z okruhu Databáze.
+
+      Zálohu ukládá preview/sklad.js do localStorage pod etalon-sklad-zaloha
+      DŘÍV, než při prvním srovnání cokoli přepíše. Načítá se stejnou
+      cestou jako soubor z disku, tedy přes D.import(), protože je to
+      tentýž tvar; jediný rozdíl je, že se pro ni nechodí do počítače.
+
+      Záloha se po načtení NEMAŽE. Kdo se vrátí omylem, musí mít kam
+      couvnout podruhé, a pár set kilobajtů v localStorage za to stojí.
+
+      Se zálohou se vrací i značka o srovnání, protože je součástí dat.
+      Znamená to, že se po návratu nabídka prvního srovnání objeví znovu,
+      a je to správně: přístroj je zpátky ve stavu před stažením, takže
+      i otázka je zpátky ta, která tehdy stála. */
+  function nactiSkladZalohu() {
+    var S = window.Etalon.sklad;
+    var z = S ? S.zaloha() : null;
+    if (!z || !z.text) { rekni('Záloha před stažením tu není'); return; }
+    if (!jeEtalon(z.text)) {
+      Z.cvak('chyba');
+      rekni('Záloha před stažením je nečitelná');
+      return;
+    }
+    try {
+      D.import(z.text);
+    } catch (e) {
+      Z.cvak('chyba');
+      rekni('Záloha před stažením je nečitelná');
+      return;
+    }
+    var a = A();
+    if (a) a.nastavRezimy();
+    Z.cvak('mechanika');
+    rekni('Vráceno, ' + kusy(D.db.zakazky.length, 'zakázka', 'zakázky', 'zakázek'));
+  }
+
   function nactiFaktury(soubor) {
     var pen = window.Etalon.penize;
     if (!jdeFakturoid()) { rekni('Import z Fakturoidu tu není'); return; }
@@ -1365,6 +1473,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // než ho nemít.
     ukaz(el, 'fakturoid', jdeFakturoid());
 
+    // Totéž pro zálohu, kterou si udělalo stažení databáze dolů. Řádek
+    // stojí jedině tehdy, když ta záloha v přístroji doopravdy leží,
+    // tedy po prvním srovnání a jenom na tom přístroji, kde proběhlo.
+    var S = window.Etalon.sklad;
+    var skladZ = S ? S.zaloha() : null;
+    ukaz(el, 'skladZaloha', !!(skladZ && skladZ.text));
+    if (skladZ && skladZ.text) {
+      // Trezor drží celý čas v ISO, obrazovka chce den. Delší tvar by
+      // na řádku popisek plus hodnota nedával nic navíc: záloha je
+      // jedna a jde o to, jak je stará.
+      pis(el, 'skladZalohaKdy', datumSRokem(String(skladZ.kdy).slice(0, 10)) || 'záloha');
+    }
+
     // Ukázková data se do ostré appky nesestavují, jsou jen v galerii.
     // Tlačítko by tedy vrátilo prázdný přístroj a k tomu zahlásilo, že
     // jsou data zpátky, což je lež, a navíc by dělalo přesně totéž co
@@ -1392,6 +1513,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'export') { ulozZalohu(); return; }
         if (akce === 'import') { vyberSoubor(el, 'zaloha'); return; }
         if (akce === 'fakturoid') { vyberSoubor(el, 'faktury'); return; }
+        if (akce === 'skladZaloha') { nactiSkladZalohu(); return; }
         if (akce === 'ukazka') {
           // Druhý zámek k tomu schování v kresliData(). Kdo se sem
           // dostane jinudy, ať dostane pravdu, ne vyprázdněný přístroj

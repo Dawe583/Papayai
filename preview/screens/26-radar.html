@@ -1,10 +1,19 @@
-<!-- Radar, nálezy Lovce. Návrh v docs/09-agent.md, rozhraní
-     v docs/12-smlouva-radar-outreach.md.
+<!-- Radar. Co je venku a co je za dveřmi, tedy dvě polohy jednoho voliče:
+     Zvenku jsou nálezy Lovce, Termíny je termínovník povinností. Návrh
+     v docs/09-agent.md, rozhraní v docs/12-smlouva-radar-outreach.md,
+     povinnosti v docs/08-cim-nahradit-cas.md.
 
-     Jediné místo v appce, kam tečou data ze sítě, a tok je jednosměrný
-     dovnitř. Nálezy se neukládají, ukládá se jen rozhodnutí o nich,
-     tedy co jsem přijal a co schoval. Notifikace odsud nikdy nechodí:
-     appka zvoní ze tří důvodů a cizí nález mezi ně nepatří.
+     PROČ TO JDE SLOUČIT. Podle mapy sloučení (docs/16-backlog.md,
+     položka 12) Radar pohlcuje Deadlines. Obě polohy odpovídají na jednu
+     otázku, "co se na mě valí zvenku, a co z toho prodám", a obě jsou
+     seznamy s lhůtou, ze kterých vede jediná cesta ven: plachta a z ní
+     slib s termínem. Rozdíl je jen v tom, odkud to přišlo. Dvě obrazovky
+     vedle sebe v nabídce znamenaly dvě zastávky na jednu otázku.
+
+     ZVENKU. Jediné místo v appce, kam tečou data ze sítě, a tok je
+     jednosměrný dovnitř. Nálezy se neukládají, ukládá se jen rozhodnutí
+     o nich, tedy co jsem přijal a co schoval. Notifikace odsud nikdy
+     nechodí: appka zvoní ze tří důvodů a cizí nález mezi ně nepatří.
 
      Jediný vystouplý předmět je kruhová obrazovka radaru. Tělo je ocel,
      ciferník zapuštěná plocha pod sklem, seznam pod ním dělí vlasové
@@ -30,6 +39,10 @@
      bez ceny svou nejmenší velikost. Neviditelná tečka by z chybějícího
      údaje udělala chybějící nález.
 
+     Štítek stavu je puntík a slovo, ne podbarvená plocha. Osm bodů
+     kroužku a za nimi "přijato": barevná plocha by nesla údaj sama
+     a v černobílé desce by z ní zbyl obdélník bez významu.
+
      Prázdno je stav. Když Lovec ještě neběžel nebo je telefon offline,
      zůstane přístroj prázdný a řádek pod ním řekne, co se ví. Žádná
      chybová hláška, nic neblokuje vykreslení.
@@ -38,13 +51,14 @@
      a je to zároveň realistický týden: podle 09-agent.md je deset nálezů
      týdně selhání prahu, ne úspěch, a cíl je jeden dobrý tip měsíčně.
      Jeden z nich je přijatý, aby byl vidět prázdný kroužek i popisek
-     v seznamu. Nález bez ceny a bez lhůty se do dvou řádků nevešel,
-     přestože běžný je: zakázky malého rozsahu se s cenou nezveřejňují.
-     Píše se jako "bez ceny", ne jako nula, a stará se o to modul.
+     v seznamu.
 
-     Zbylé místo na desce si vezme pásmo nad legendou, takže rytá legenda
-     dosedne k patě panelu, kam na přístroji patří, a nezůstane po ní díra
-     přes třetinu desky.
+     TERMÍNY. Sedm povinností psaných v datech, ne stahovaných ze sítě.
+     Hlavní číslo je počet těch, které UŽ PLATÍ, protože z nich plyne
+     práce teď. Seznam je dělený předěly, takže tenhle týden a za rok
+     nevypadají stejně. Dvě čtení k hlavnímu číslu a předpověď jdou do
+     boku, kam podle zonové doktríny patří statistika a předpověď.
+     Kreslí je moduly/70-terminy.js, tahle obrazovka jen drží sloty.
 
      V appce čísla i tečky přepíše kresli(). -->
 <style>
@@ -106,7 +120,12 @@
   /* Jen svislé odsazení. Vodorovné patří rámu: řádek, na který se dá
      ťuknout, si v app.css bere deset bodů na každou stranu jako cíl pro
      palec. Zkratka padding by je smazala a text by vylezl z panelu ven. */
-  .s-radar .item { padding-top: 9px; padding-bottom: 9px; }
+  /* Osm, ne devět. Devítka byla číslo vybrané okem, osmička je svislé
+     odsazení husté hustoty z kompozičního systému (8 + 20 + 8 = 36),
+     tedy jediná hodnota pod dvanáctkou, kterou systém zná. Dva body
+     na řádek, které se tím ušetřily, jsou přesně to, o co drážka voliče
+     ukrojila vzduch nad lištou. */
+  .s-radar .item { padding-top: 8px; padding-bottom: 8px; }
   .s-radar .item > div { min-width: 0; }
   .s-radar .item .txt,
   .s-radar .item .sub { overflow-wrap: anywhere; }
@@ -114,6 +133,19 @@
   .s-radar .item .sub { margin-top: 2px; line-height: 1.3; }
   /* Stav sedí pod částkou, ne vedle ní. Je to poznámka k tomu číslu. */
   .s-radar .item .side .sub { display: block; }
+  /* Štítek stavu je puntík a slovo. Osm bodů je nejmenší kolečko, které
+     je na zmenšeném displeji ještě kolečko a ne bod, a je to zároveň
+     jednotka mřížky. Barevná plocha se nekreslí vůbec: v černobílé desce
+     by nesla údaj sama a to je proti doktríně. */
+  .s-radar .puntik {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: 50%;
+    border: 1px solid var(--ink-2);
+    vertical-align: -1px;
+  }
 
   /* Odkaz na zdroj v plachtě detailu. Je to skutečný odkaz, ne řádek,
      který odkaz předstírá: dá se podržet a zkopírovat. Vypadat ale má
@@ -129,21 +161,42 @@
      o běhu v běžné velikosti textu a byl po hlavním seznamu to
      nejhlasitější na desce. */
   .s-radar .pod {
-    font-size: 12px;
+    font-size: var(--t6);
     line-height: 1.45;
     color: var(--ink-3);
     text-shadow: var(--engrave);
   }
 
-  /* Zbylé místo na desce. Nálezů je málo schválně, jeden dobrý tip měsíčně
-     je cíl, takže pod legendou zůstávala díra přes třetinu desky a legenda
-     visela uprostřed ničeho. Volné místo si vezme celé seznam, tedy pásmo
-     nad legendou, a legenda tím dosedne k patě panelu, kam rytá legenda na
-     přístroji patří. Jinak než u seznamů s tlačítkem: tlačítko je ovládání
-     a chce mít pod sebou vzduch, legenda je popis a patří na kraj desky.
-     Roste se jen do plusu: při delším seznamu flex-grow nedělá nic
-     a pravidlo stojí přesně nula bodů. */
-  .s-radar .roste { flex-grow: 1; }
+  /* ===== POLOHA TERMÍNY =====
+     Sazba řádku povinnosti je táž jako na obrazovce Deadlines, protože je
+     to týž řádek z téhož modulu. Kdyby si ji obrazovka psala znovu, byly
+     by to dvě kopie, které se při první opravě rozejdou. */
+  .s-radar .radka { display: flex; align-items: baseline; gap: 10px; }
+  .s-radar .radka .lamp { flex: none; }
+  .s-radar .radka .txt { line-height: 1.3; }
+  .s-radar .prodam {
+    margin-top: 6px;
+    font-size: var(--t5);
+    line-height: 1.35;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    /* Souvislá věta má strop 444, viz totéž pravidlo v 24-terminy.html. */
+    max-width: var(--mera-text);
+  }
+  /* Potlačení dalekého řádku je jeden stupeň tuše, ne dva. Proč, stojí
+     u téhož pravidla v 24-terminy.html: tuš 3 pod vrstvou stavu spadne
+     na 4,4984:1, tedy pod laťku. */
+  .s-radar .item.dalek .prodam,
+  .s-radar .item.dalek .sub { color: inherit; }
+  .s-radar .prodam svg {
+    stroke: var(--ink-3);
+    stroke-width: 1.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: -1px;
+    margin-right: 4px;
+  }
 </style>
 <div class="phone">
   <div class="screen s-radar" data-slot="radar">
@@ -156,64 +209,90 @@
     <div class="stage">
 
       <div class="head-line mt3">
-        <span class="lbl">Radar</span>
-        <span class="lbl" data-p="pocet">2 nálezy</span>
+        <span class="lbl" data-p="nazev">Radar</span>
+        <span class="lbl" data-p="pocetNalezu">2 nálezy</span>
       </div>
 
-      <div class="radar mt2">
-        <div class="instrument">
-          <svg width="132" height="132" viewBox="0 0 132 132" role="img"
-               data-p="pristroj" aria-label="Radar, dva nálezy zvenku">
-            <circle class="dial-face" cx="66" cy="66" r="62"/>
+      <!-- Hlava polohy Zvenku: přístroj a rytý řádek o posledním běhu. -->
+      <div data-p="hlavaZvenku">
+        <div class="radar mt2">
+          <div class="instrument">
+            <svg width="132" height="132" viewBox="0 0 132 132" role="img"
+                 data-p="pristroj" aria-label="Radar, dva nálezy zvenku">
+              <circle class="dial-face" cx="66" cy="66" r="62"/>
 
-            <circle class="krouzek" cx="66" cy="66" r="18"/>
-            <circle class="krouzek" cx="66" cy="66" r="36"/>
-            <circle class="krouzek" cx="66" cy="66" r="54"/>
+              <circle class="krouzek" cx="66" cy="66" r="18"/>
+              <circle class="krouzek" cx="66" cy="66" r="36"/>
+              <circle class="krouzek" cx="66" cy="66" r="54"/>
 
-            <!-- Výseč leží za čarou, ne před ní: paprsek se točí po směru
-                 hodin, takže dosvit má zůstávat vzadu, jinak by přístroj
-                 vypadal, že jede pozpátku. -->
-            <g class="paprsek" data-p="paprsek">
-              <path class="vysec" d="M66 66L35.8 21.2A54 54 0 0 1 66 12Z"/>
-              <path class="cara" d="M66 66L66 12"/>
-            </g>
+              <!-- Výseč leží za čarou, ne před ní: paprsek se točí po směru
+                   hodin, takže dosvit má zůstávat vzadu, jinak by přístroj
+                   vypadal, že jede pozpátku. -->
+              <g class="paprsek" data-p="paprsek">
+                <path class="vysec" d="M66 66L35.8 21.2A54 54 0 0 1 66 12Z"/>
+                <path class="cara" d="M66 66L66 12"/>
+              </g>
 
-            <!-- Souřadnice jsou spočítané stejným pravidlem jako v modulu:
-                 vzdálenost od středu je lhůta, poloměr tečky je částka
-                 a úhly jdou po zlatém úhlu, aby se dvě tečky nesešly. -->
-            <g data-p="tecky">
-              <circle class="tecka prijata" cx="80.3" cy="45.1" r="5">
-                <title>Automatizace agendy, zadavatel A</title>
-              </circle>
-              <circle class="tecka" cx="71.3" cy="103.5" r="4.6">
-                <title>Web a rezervace, zadavatel B</title>
-              </circle>
-            </g>
+              <!-- Souřadnice jsou spočítané stejným pravidlem jako v modulu:
+                   vzdálenost od středu je lhůta, poloměr tečky je částka
+                   a úhly jdou po zlatém úhlu, aby se dvě tečky nesešly. -->
+              <g data-p="tecky">
+                <circle class="tecka prijata" cx="80.3" cy="45.1" r="5">
+                  <title>Automatizace agendy, zadavatel A</title>
+                </circle>
+                <circle class="tecka" cx="71.3" cy="103.5" r="4.6">
+                  <title>Web a rezervace, zadavatel B</title>
+                </circle>
+              </g>
 
-            <circle class="dial-glass" cx="66" cy="66" r="62"/>
-            <circle class="dial-lift" cx="66" cy="66" r="62"/>
-            <circle class="rant" cx="66" cy="66" r="62"/>
-          </svg>
+              <circle class="dial-glass" cx="66" cy="66" r="62"/>
+              <circle class="dial-lift" cx="66" cy="66" r="62"/>
+              <circle class="rant" cx="66" cy="66" r="62"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Popisek k přístroji, tedy dvojice, ne další sekce. Proto s1.
+             A protože je to poznámka k přístroji, nese rytinu legendy, ne
+             velikost běžného textu: pod ciferníkem má být popisek, ne věta. -->
+        <div class="pod center mt1" data-p="beh">Lovec běžel před 3 dny, 6. srpna.</div>
+      </div>
+
+      <!-- Hlava polohy Termíny: hlavní číslo a co znamená. -->
+      <div class="hstack mt3" data-p="hlavaTerminy" hidden>
+        <div class="hero tab" data-p="pocet">5</div>
+        <span class="lbl" data-p="popis">povinností už platí</span>
+      </div>
+
+      <!-- Volič o dvou polohách. Zapuštěná drážka s ocelovým jezdcem
+           z katalogu doktríny: vlastní kontrastní token --ink-volic
+           z pixelového auditu a neviditelné rozšíření cíle na 44 bodů
+           průhledným rámem, tedy dvě věci, které se z knihoven převzít
+           nedaly. Stojí v hlavě obrazovky, tedy nad ohybem: pod ohyb smí
+           jen seznam. -->
+      <div class="deska-bok">
+        <div class="volic mt2" data-rada="poloha" style="--segu:2"
+             role="group" aria-label="Co je na radaru">
+          <i class="jezdec" aria-hidden="true"></i>
+          <button class="seg on" type="button" data-akce="poloha" data-id="zvenku"
+                  aria-pressed="true">Zvenku</button>
+          <button class="seg" type="button" data-akce="poloha" data-id="terminy"
+                  aria-pressed="false">Termíny</button>
         </div>
       </div>
-
-      <!-- Popisek k přístroji, tedy dvojice, ne další sekce. Proto s1.
-           A protože je to poznámka k přístroji, nese rytinu legendy, ne
-           velikost běžného textu: pod ciferníkem má být popisek, ne věta. -->
-      <div class="pod center mt1" data-p="beh">Lovec běžel před 3 dny, 6. srpna.</div>
 
       <div class="rule bleed mt3"></div>
 
       <!-- Seřazené podle lhůty, nejbližší nahoře. Seznam pak čte totéž
            co přístroj nad ním, tedy od středu ven. -->
-      <div class="roste" data-p="seznam">
+      <div data-p="nalezy">
 
         <div class="item" data-akce="nalez" data-id="hs-2026-08-04-mmp-agenda">
           <div>
             <div class="txt">Automatizace agendy, zadavatel A</div>
             <div class="sub">Hlídač státu, do 28. srpna</div>
           </div>
-          <span class="side txt tab">200 000<span class="sub">přijato</span></span>
+          <span class="side txt tab">200 000<span class="sub"><i class="puntik"></i>přijato</span></span>
         </div>
 
         <div class="item" data-akce="nalez" data-id="hs-2026-08-03-zsplzen">
@@ -226,7 +305,7 @@
 
       </div>
 
-      <div class="prazdno roste" data-p="prazdno" hidden>
+      <div class="prazdno" data-p="prazdno" hidden>
         <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg>
         <b>Nic na obzoru</b>
@@ -239,9 +318,42 @@
            odpověď na otázku, proč je radar prázdný. -->
       <div class="txt muted mt2" data-p="schovane" hidden>2 nálezy je schovaných, zpátky se nevrátí.</div>
 
-      <div class="pod mt2" data-p="legenda">
-        Blíž ke středu je kratší lhůta, větší tečka vyšší částka.
-        Kroužek je přijatý nález.
+      <!-- Seznam povinností, poloha Termíny. Kreslí ho 70-terminy.js do
+           týchž slotů, jaké má obrazovka Deadlines. -->
+      <div data-p="seznam" hidden>
+        <div class="skupina">Už platí</div>
+        <div class="item" data-akce="otevri" data-kdy="2026-08-02">
+          <div>
+            <div class="radka"><i class="lamp"></i>
+              <span class="txt">AI Act, článek 50: povinnost transparentnosti</span></div>
+            <div class="sub">Platí od 2. 8. 2026, kdo nasazuje chatboty a generovaný obsah, dozor ČTÚ</div>
+            <div class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg> Audit označení výstupů a úprava chatbotů.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bok polohy Zvenku: legenda k ciferníku. Je to popisek k přístroji,
+           tedy dvojice, ne další sekce, a proto s1 jako řádek o běhu Lovce. -->
+      <div class="deska-bok mt1" data-p="bokZvenku">
+        <div class="pod" data-p="legenda">
+          Blíž ke středu je kratší lhůta, větší tečka vyšší částka.
+          Kroužek je přijatý nález.
+        </div>
+      </div>
+
+      <!-- Bok polohy Termíny: dvě čtení k hlavnímu číslu a předpověď. -->
+      <div class="deska-bok mt2" data-p="bokTerminy" hidden>
+        <div class="stats divided">
+          <div class="stat">
+            <div class="n tab" data-p="bezSlibu">4</div>
+            <span class="lbl">Po termínu</span>
+          </div>
+          <div class="stat">
+            <div class="n tab" data-p="tydenPocet">0</div>
+            <span class="lbl">Tento týden</span>
+          </div>
+        </div>
+        <div class="pod mt2" data-p="dalsi">Další za 16 měsíců.</div>
       </div>
 
     </div>

@@ -838,10 +838,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return poSkupinach(nalezy).map(function (s) {
       var vidno = s.polozky.slice(0, VE_SKUPINE);
       var zbyva = s.polozky.length - vidno.length;
-      // Počet stojí u popisku, jen když se skupina nevešla celá. Jinak si
+      // Počet stojí u nadpisu, jen když se skupina nevešla celá. Jinak si
       // ho oko spočítá z řádků a číslo by bylo jen šum.
-      return '<span class="lbl mt4">' + esc(s.nazev) +
-        (zbyva > 0 ? ', ' + s.polozky.length : '') + '</span>' +
+      //
+      // NADPIS JE LEPIVÝ, ne rytý mikropopisek. Do dneška tu stál
+      // <span class="lbl mt4">, tedy popisek, který při rolování odjede
+      // nahoru; druh nálezu se pak dal poznat jedině z podřádku každé
+      // položky. .skupina z etalon.css je řádek 48 bodů, sticky u horní
+      // hrany plochy a s vlastním podkladem panelu, takže nad
+      // dvacátou zakázkou pořád stojí slovo Jobs. Značka data-skupina
+      // je cíl rozcestníku v BOKU, viz kodRozcestniku().
+      return '<span class="skupina mt3" data-skupina="' + esc(s.nazev) + '">' +
+        esc(s.nazev) + (zbyva > 0 ? ', ' + s.polozky.length : '') + '</span>' +
         '<div class="list">' + vidno.map(polozkaNalezu).join('') +
         (zbyva
           ? '<div class="item"><div class="sub">Ještě ' +
@@ -975,10 +983,31 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       se tím nepřenáší nic z jejího rozvržení. */
   function kodPrikazu(prik) {
     if (!prik.length) return '';
-    return '<span class="lbl mt4">Příkazy</span>' +
+    return '<span class="skupina mt3" data-skupina="Příkazy">Příkazy</span>' +
       '<div class="s-ukony"><div class="list">' +
       prik.map(function (u) { return u.kod; }).join('') +
       '</div></div>';
+  }
+
+  /** ROZCESTNÍK V BOKU. Kolik je čeho a kudy se k tomu skočí.
+
+      Není to druhý seznam nálezů, je to jejich obsah: skupina a počet.
+      Odpovídá na otázku, kterou nad dlouhým výpisem nejde přečíst
+      z řádků, tedy jestli je toho víc v zakázkách nebo v klientech,
+      a ťuknutím přiveze svoji skupinu k horní hraně plochy. Cíl hledá
+      podle data-skupina, tedy podle téhož slova, které stojí v lepivém
+      nadpisu; druhý seznam jmen by se s tím prvním jednoho dne rozešel.
+
+      Nad jedinou skupinou se nekreslí vůbec: rozcestník o jedné položce
+      je opis nadpisu pod ním. Prázdný ho složí na nulu .list:empty
+      ve fragmentu. */
+  function kodRozcestniku(skupiny) {
+    if (skupiny.length < 2) return '';
+    return skupiny.map(function (s) {
+      return '<div class="row" data-akce="skoc" data-skupina="' +
+        esc(s.nazev) + '"><span class="k">' + esc(s.nazev) +
+        '</span><span class="v tab">' + s.polozky.length + '</span></div>';
+    }).join('');
   }
 
   function kresliHledani(el) {
@@ -1004,6 +1033,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         'hledani');
     }
     var host = slozeni(p(el, 'nalezy'), kod);
+
+    // Rozcestník v BOKU se skládá z týchž skupin jako nálezy, jen se
+    // v něm počítají řádky místo toho, aby se vypisovaly. Příkazy do něj
+    // nejdou: příkaz něco udělá, nález někam vede, a rozcestník je
+    // o tom, kde nálezy leží.
+    slozeni(p(el, 'rozcestnik'), kodRozcestniku(poSkupinach(nalezy)));
 
     // Údaj pod názvem příkazu a ztlumení nemožného úkonu počítá modul
     // úkonů, ať na obou místech stojí totéž slovo. Čte se to při každém
@@ -1046,7 +1081,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       el.addEventListener('click', function (e) {
         if (e.target.closest('[data-akce="chybi"]')) {
           rekni('Tahle obrazovka zatím není');
+          return;
         }
+        // Rozcestník přiveze skupinu k horní hraně plochy. Nadpis je
+        // lepivý, takže se pod horní hranou hned zastaví a zůstane nad
+        // svými řádky. Chybějící cíl se mlčky přejde: skupina mohla
+        // mezitím zmizet dopsaným písmenem v drážce.
+        var s = e.target.closest('[data-akce="skoc"]');
+        if (!s) return;
+        var cil = el.querySelector('.skupina[data-skupina="' +
+          String(s.dataset.skupina || '').replace(/"/g, '\\"') + '"]');
+        if (!cil) return;
+        Z.cvak('kov');
+        try { cil.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+        catch (x) { cil.scrollIntoView(); }
       });
 
       // Hledání se otevírá tahem od horní hrany, tedy gestem, po kterém

@@ -43,11 +43,11 @@
   /* Čísla vedle sebe v šířce panelu. Byla tři, po škrtu hodin jsou dvě.
      Popisek se do svého sloupce vejde jen na jeden řádek, tak je krátký
      a nezalamuje se. */
-  .s-klient .stats .stat .n { font-size: 20px; white-space: nowrap; }
+  .s-klient .stats .stat .n { font-size: var(--t3); white-space: nowrap; }
   .s-klient .stats .stat .lbl { white-space: nowrap; }
   /* Klient přes milion. Zmenší se číslice, ne sloupec: společná hrana čísel
      je to jediné, co je drží v řadě. */
-  .s-klient .stats .stat .n.uzke { font-size: 16px; }
+  .s-klient .stats .stat .n.uzke { font-size: var(--t4); }
 
   /* Faktura po splatnosti je stav, ne historka, tak nabere plnou tuš.
      Kontrast místo barvy, stejně jako řádek po splatnosti na Cash. */
@@ -67,7 +67,8 @@
   .s-klient .kontaktni .adresa {
     display: block;
     margin-top: 4px;
-    font-size: 13px;
+    font-size: var(--t5);
+    line-height: var(--t5-lh);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -171,7 +172,10 @@
              zakázky, kontakt. Šestnáct bodů tady dřív dělalo ze Zakázek
              přílepek Dalšího kroku, ačkoliv je to samostatná sekce. -->
         <span class="lbl mt3">Zakázky</span>
-        <div class="list tight" data-p="zakazky">
+        <!-- Řádky jsou 44 bodů, ne hustých 36: každý vede na zakázku,
+             takže je to cíl dotyku a ten má podle doktríny (03-design.md,
+             Přístupnost bod 9) 44 bodů. -->
+        <div class="list" data-p="zakazky">
           <div class="row" data-go="zakazka" data-id="z001">
             <span class="k">001 Zakázka 001</span>
             <span class="v tab">60 000</span>

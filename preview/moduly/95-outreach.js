@@ -150,11 +150,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // PROTĚJŠEK
   //
-  // Do obrazovky přijde jedno id v data-id, ať se otvírá z Radaru nebo
-  // z karty klienta. Druh se z tvaru id nehádá, hledá se: klienty zná
-  // data.js, nálezy Radar. Předponu "k:" nebo "n:" to snese taky,
-  // protože se na ni nedá spolehnout ani ji zakázat, a rozebrat ji je
-  // levnější než se na ní domlouvat.
+  // Do obrazovky přijde jedno id v data-id, ať se otvírá z Radaru, nebo
+  // z rozcestí kandidátů níž. Z karty klienta cesta NEVEDE, ačkoliv to
+  // tady dřív stálo: obrazovka klienta na Outreach neodkazuje a v appce
+  // žádné takové tlačítko není. Druh se z tvaru id nehádá, hledá se:
+  // klienty zná data.js, nálezy Radar. Předponu "k:" nebo "n:" to snese
+  // taky, protože se na ni nedá spolehnout ani ji zakázat, a rozebrat ji
+  // je levnější než se na ní domlouvat.
   // ============================================================
 
   function nalezy() {

@@ -8,8 +8,22 @@
      terminovnik() v data.js, obrazovka je jen kreslí.
 
      Hlavní číslo je počet povinností, které UŽ PLATÍ. Z těch plyne práce teď.
-     Kolik jich přijde za dva roky, je kalendář, ne úkol, a proto to stojí
-     v malém popisku vpravo nahoře.
+     JEDNU OTÁZKU, NE DVĚ: do dneška stálo vedle popisku ještě "Další za 16
+     měsíců", takže hlavička odpovídala naráz na to, co platí, a na to, co
+     přijde. Kalendář se odstěhoval do boku, kam podle zonové doktríny patří
+     předpověď, a hlava drží jedno číslo.
+
+     Do boku šla i dvě čtení k tomu číslu. Po termínu je počet platných
+     povinností, které ještě nemají slib, tedy skutečný dluh: hlavní číslo
+     říká, kolik jich platí, tohle říká, kolik z nich jsem ještě nezvedl.
+     Tento týden je počet povinností s termínem do sedmi dnů.
+
+     SEZNAM JE DĚLENÝ PŘEDĚLY. Do dneška šel jedním chodem bez jediného
+     předělu, takže tento týden a za rok vypadaly stejně. Nadpisy nejsou
+     doslovné týdny: termínovník sahá přes čtyři roky a čtyřicet nadpisů,
+     z nichž je většina prázdná, není dělení, ale sítko. Předěly jdou po
+     tom, jak se člověk ptá: co platí, co je tenhle týden, co příští, co do
+     měsíce, co letos a co potom.
 
      Řádek nese čtyři údaje ve třech pruzích: název s kontrolkou, potlačený
      řádek s termínem, adresátem a dozorem, a věta o prodeji. Termín a dozor
@@ -50,6 +64,21 @@
   .s-terminy .item { padding-top: 10px; padding-bottom: 10px; }
   .s-terminy .item > div { min-width: 0; }
 
+  /* Lepivý nadpis skupiny je z etalon.css, mění se mu jediná věc: svislice.
+     Etalon mu dává vodorovných šestnáct, protože tolik žádá závazný popis
+     systému pro řádek seznamu; řádky v appce ale zatím jedou na nule
+     s přesahem deseti bodů pro palec (app.css:141). Nadpis se proto srovná
+     s nimi, jinak by text nadpisu stál o šestnáct bodů vpravo od textu
+     řádku pod ním. Záporný okraj a odsazení jsou tytéž hodnoty jako
+     u řádku, takže podklad nadpisu zakryje při rolování přesně ten pruh,
+     ve kterém řádky leží. */
+  .s-terminy .skupina,
+  .s-radar .skupina {
+    margin: 0 -10px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
   /* Kontrolka před názvem. Mimo flex by rozměr nedostala, tak je řádek
      s názvem vlastní hstack s menší mezerou, než má obecný. */
   .s-terminy .radka { display: flex; align-items: baseline; gap: 10px; }
@@ -65,15 +94,36 @@
   .s-terminy .prodam { overflow-wrap: anywhere; }
 
   /* Věta o prodeji. Jediný řádek v tabulce s plnou tuší, protože je to
-     jediný důvod, proč tahle obrazovka existuje. */
+     jediný důvod, proč tahle obrazovka existuje. Sazba je T5, tedy běžný
+     řádek seznamu: dosavadních 13,5 bodu bylo číslo mimo stupnici a proti
+     názvu povinnosti nad ním se lišilo o půl bodu, což není rozlišení,
+     ale nepřesnost. Řádkování zůstává sražené, je to tabulka. */
   .s-terminy .prodam {
     margin-top: 6px;
-    font-size: 13.5px;
+    font-size: var(--t5);
     line-height: 1.35;
     color: var(--ink);
+    /* Souvislá věta, tedy próza, a ta má strop 444. Seznam v ČELE měří
+       564, takže bez stropu by věta o prodeji byla nejdelší řádka na
+       obrazovce. Na telefonu token neexistuje a pravidlo je bez následku,
+       protože tam je celá plocha užší než 444. */
+    max-width: var(--mera-text);
   }
-  /* Daleká povinnost. Potlačená celá, i s tím, co by z ní šlo prodat. */
-  .s-terminy .item.dalek .prodam { color: inherit; }
+  /* Daleká povinnost. Potlačená celá, i s tím, co by z ní šlo prodat.
+
+     POTLAČENÍ JE JEDEN STUPEŇ TUŠE, NE DVA, a je to změřená oprava.
+     Řádek nesl .muted, tedy tuš 3, a jeho podřádek si tuš 3 bral znovu
+     z etalonu. Jakmile seznam dostal předěly, spadl daleký řádek o 96
+     bodů níž do místa, kde je přechod panelu nejtmavší, a brána kontrastu
+     v check.js na něm naměřila 4,90:1 v klidu a 4,4984:1 pod ukazovátkem,
+     tedy pod laťkou 4,5. Tatáž dvojice čísel stojí v check.js jako
+     přiznaná výjimka u Auditu, takže to není vada tohohle řádku, ale mez
+     tuše 3 pod vrstvou stavu. Řádek proto jede na tuši 2 (5,67:1 v klidu)
+     a podřádek ji dědí místo své vlastní. Potlačení zůstává: kontrolka je
+     zhasnutá, věta o prodeji ztrácí plnou tuš a celý řádek je o stupeň
+     tišší než blízký. */
+  .s-terminy .item.dalek .prodam,
+  .s-terminy .item.dalek .sub { color: inherit; }
 
   /* Rytá visačka před větou o prodeji, doslova značka modulu Proposals:
      věta o prodeji JE nabídka. U dalekého řádku ji ztlumí zděděná
@@ -87,6 +137,15 @@
     vertical-align: -1px;
     margin-right: 4px;
   }
+
+  /* Rytá věta v boku. Je to věta, ne štítek, tak nemá verzálky ani
+     prostrkání, jen rytinu do desky. */
+  .s-terminy .pod {
+    font-size: var(--t6);
+    line-height: 1.45;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
 </style>
 <div class="phone">
   <div class="screen s-terminy">
@@ -98,20 +157,20 @@
 
     <div class="stage">
 
-      <div class="pair mt3">
-        <div class="head-line">
-          <span class="lbl">Deadlines</span>
-          <span class="lbl" data-p="dalsi">Další za 16 měsíců</span>
-        </div>
-        <div class="hstack">
-          <div class="hero tab" data-p="pocet">5</div>
-          <span class="lbl" data-p="popis">povinností už platí</span>
-        </div>
+      <div class="head-line mt3">
+        <span class="lbl">Deadlines</span>
+      </div>
+
+      <div class="hstack mt3">
+        <div class="hero tab" data-p="pocet">5</div>
+        <span class="lbl" data-p="popis">povinností už platí</span>
       </div>
 
       <div class="rule bleed mt3"></div>
 
       <div data-p="seznam">
+
+        <div class="skupina">Už platí</div>
 
         <div class="item" data-akce="otevri" data-kdy="2026-08-02">
           <div>
@@ -123,7 +182,9 @@
           </div>
         </div>
 
-        <div class="item dalek muted" data-akce="otevri" data-kdy="2027-12-02">
+        <div class="skupina">Později</div>
+
+        <div class="item dalek dim" data-akce="otevri" data-kdy="2027-12-02">
           <div>
             <div class="radka"><i class="lamp off"></i>
               <span class="txt">AI Act: vysoce rizikové systémy, první vlna</span></div>
@@ -132,6 +193,23 @@
           </div>
         </div>
 
+      </div>
+
+      <!-- Bok: dvě čtení k hlavnímu číslu a předpověď. Podle zonové
+           doktríny sem patří statistika, předpověď a poznámka o původu
+           dat, a nikdy hlavní číslo ani hlavní akce. -->
+      <div class="deska-bok mt3">
+        <div class="stats divided">
+          <div class="stat">
+            <div class="n tab" data-p="bezSlibu">4</div>
+            <span class="lbl">Po termínu</span>
+          </div>
+          <div class="stat">
+            <div class="n tab" data-p="tydenPocet">0</div>
+            <span class="lbl">Tento týden</span>
+          </div>
+        </div>
+        <div class="pod mt2" data-p="dalsi">Další za 16 měsíců.</div>
       </div>
 
     </div>

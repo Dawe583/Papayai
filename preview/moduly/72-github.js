@@ -1061,7 +1061,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // svoje čísla, ten je vidí i tehdy, když soubor z Actions
       // není, a naopak. Dvě části, dva zdroje, dvě období.
       var s = snimek();
+      // Můj rok stojí ve dvou drahách: mřížka a hlavní číslo v ČELE,
+      // tichá čísla, jazyky a moje repozitáře v BOKU. Obě půlky se musí
+      // schovat naráz, jinak by nad prázdným snímkem zůstal v BOKU viset
+      // zástupný opis z galerie.
       ukaz(el, 'mujRok', !!s);
+      ukaz(el, 'mujRokBok', !!s);
       ukaz(el, 'vyzvaPripoj', !s);
       if (s) kresliMujRok(el, s);
 
@@ -1072,7 +1077,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // nekreslí: obrazovka prázdná není a druhá značka s druhou
       // větou o prázdnu by z ní udělala seznam výmluv.
       var maSnimek = !!t.kdy;
+      // Tělo týmu je rozdělené stejně jako Můj rok: ČELO nese hero, graf
+      // a matici lidí, BOK tichá čísla, repozitáře, fronty a patu.
       ukaz(el, 'telo', maSnimek);
+      ukaz(el, 'teloBok', maSnimek);
       ukaz(el, 'prazdno', !maSnimek && !s);
       ukaz(el, 'predelTym', maSnimek && !!s);
 

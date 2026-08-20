@@ -87,9 +87,13 @@
     /* Odsazení dělá z desetibodového popisku cíl pro palec. Bez něj je
        to pruh o výšce písmene a trefit se dá jen nehtem. */
     padding: 7px 2px 10px;
-    font-size: 10px;
+    /* T6 z tokenů, ne deset bodů s prostrkáním 0.14em. Deset bodů je pod
+       nejmenší velikostí, kterou doktrína u drobného textu připouští,
+       a prostrkání bylo skoro dvojnásobek toho, co žádá (0.08 em). */
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
     font-weight: 500;
-    letter-spacing: 0.14em;
+    letter-spacing: var(--t6-ls);
     text-transform: uppercase;
     white-space: nowrap;
     color: var(--ink-3);
@@ -113,7 +117,7 @@
   /* Rytá věta o právu. Je to věta, ne štítek, tak nemá verzálky ani
      prostrkání, jen rytinu do desky. */
   .s-outreach .pod {
-    font-size: 12px;
+    font-size: var(--t6);
     line-height: 1.45;
     color: var(--ink-3);
     text-shadow: var(--engrave);
@@ -134,7 +138,7 @@
   /* Předmět. Popisek nad textem, ne pole, a odděluje ho vlasová linka,
      protože do zprávy nepatří. */
   .s-outreach .navrh .predmet {
-    font-size: 12px;
+    font-size: var(--t6);
     line-height: 1.4;
     color: var(--ink-3);
     text-shadow: var(--engrave);
@@ -150,7 +154,7 @@
      běžný text appky: je to koncept ke zkopírování, ne obsah k dlouhému
      čtení, a každý ušetřený řádek je jeden řádek navíc vidět. */
   .s-outreach .navrh .telo {
-    font-size: 13px;
+    font-size: var(--t5);
     line-height: 1.55;
     white-space: pre-wrap;
     overflow-wrap: anywhere;

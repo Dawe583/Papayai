@@ -22,6 +22,22 @@
      jen věta a sloveso. Sjednaný paušál řádek nezruší, jen řekne kolik,
      protože zmizelý řádek by vypadal, jako by se nic nestalo.
 
+     KARTA SE ROZBALÍ NA MÍSTĚ, DETAIL UŽ NENÍ OBRAZOVKA. Podle mapy
+     sloučení (docs/16-backlog.md, položka 12) Clients pohlcuje Detail
+     klienta. Tělo karty bylo na ten přesun připravené: v 18-klient.html
+     stojí v jednom kuse a na výšce displeje v něm nevisí nic než tři
+     třídy růstu, které se v kartotéce zahodí. Rozbalená je vždycky nejvýš
+     jedna karta a ťuknutím do její hlavy se zase zavře. Důvod je měrný,
+     ne vkusový: dvě rozbalené karty pod sebou dají v rámečku galerie přes
+     osm set bodů obsahu na plochu vysokou pět set a člověk ztratí přehled,
+     ve které kartě zrovna čte.
+
+     Na desce si rozbalená karta bere obě dráhy, tedy 858 bodů. Tělo nese
+     seznam zakázek a řádky popisek vlevo, hodnota vpravo; ve sloupci
+     o 270 bodech by se lámalo každé druhé slovo. Osm set padesát osm je
+     táž deska, na které stojí tabulka Rozdělovníku, takže se tím
+     nezavádí žádné nové číslo.
+
      Pořadí není abeceda. Nahoře je ten, u koho ticho stojí nejvíc.
 
      Zbylé místo na desce se nesype pod poslední prvek. Dělí se dvě ku
@@ -35,10 +51,15 @@
   /* Karta klienta. Otisk do papíru: tmavá hrana nahoře vlevo, světlá dole
      vpravo, tedy přesně obráceně než vystouplý předmět. Je to jediný způsob,
      jak se v černobílé pozná díra od kopečku. Otisk je mělký schválně, karta
-     má být znát prstem, ne vidět přes celou desku. */
+     má být znát prstem, ne vidět přes celou desku.
+
+     Odsazení je 16, tedy krok --s2 ze stupnice, ne 13 a 15 vybrané okem.
+     Šestnáctka je zároveň vodorovné odsazení řádku i lepivého nadpisu
+     z kompozičního systému, takže se text v kartě srovná se vším ostatním
+     na desce. */
   .s-klienti .karta {
     position: relative;
-    padding: 13px 15px;
+    padding: var(--s2);
     border-radius: 12px;
     cursor: pointer;
     box-shadow: inset 2px 2px 5px var(--sh), inset -2px -2px 5px var(--hi);
@@ -51,21 +72,42 @@
   }
 
   /* Jméno a poslední kontakt na jedné lince. Dlouhé jméno klienta se zalomí
-     uvnitř svého sloupce, počet dní si drží svůj a nezalamuje se nikdy. */
+     uvnitř svého sloupce, počet dní si drží svůj a nezalamuje se nikdy.
+     Jméno jede T4 (16), tedy sazbou souvislého textu: je to jediné slovo
+     na kartě, které se čte jako obsah, ne jako popisek. Zbytek je T6 (12). */
   .s-klienti .hlava {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 12px;
   }
-  .s-klienti .jmeno { font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
-  .s-klienti .kdy { flex: none; font-size: 12px; color: var(--ink-3); }
+  .s-klienti .jmeno {
+    font-size: var(--t4);
+    line-height: var(--t4-lh);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .s-klienti .kdy {
+    flex: none;
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
+    color: var(--ink-3);
+  }
   .s-klienti .odkud {
-    font-size: 12px;
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
     color: var(--ink-3);
     margin-top: 2px;
     overflow-wrap: anywhere;
   }
+  /* Rozbalená karta má na řádku původu ještě platební morálku. Není to
+     historka, je to vlastnost klienta, tak stojí vedle toho, odkud přišel,
+     přesně jako to stálo na Detailu klienta. Otevřená faktura po
+     splatnosti nabere plnou tuš: kontrast místo barvy, stejně jako řádek
+     po splatnosti na Cash. */
+  .s-klienti .odkud.head-line { display: flex; align-items: baseline; gap: 12px; }
+  .s-klienti .odkud .plati { flex: none; }
+  .s-klienti .odkud .plati.pozde { color: var(--ink); }
 
   /* Teploměr vztahu. Sloupec rtuti ve vodorovné trubici: plný je čerstvý
      kontakt, prázdný je ticho delší, než u tohohle klienta smí být. Dráha má
@@ -108,7 +150,8 @@
   /* Řádek péče. Uvnitř karty už mezera na oddělení nestačí, tak přijde
      vlasová linka. Plocha ne: rozpočet vystouplých předmětů patří celý
      tlačítku dole. Vysoký je 44 bodů, i když jeho text končí dřív, protože
-     je to cíl dotyku uvnitř jiného cíle dotyku. */
+     je to cíl dotyku uvnitř jiného cíle dotyku, tedy nejmenší cíl z bodu 9
+     doktríny. */
   .s-klienti .pausal {
     display: flex;
     align-items: baseline;
@@ -117,7 +160,7 @@
     width: 100%;
     min-height: 44px;
     margin-top: var(--s1);
-    padding: 13px 0 0;
+    padding: 12px 0 0;
     border: 0;
     border-top: 1px solid var(--rule-d);
     box-shadow: inset 0 1px 0 var(--rule-l);
@@ -130,12 +173,74 @@
   /* Prázdné místo pod textem řádku už drží jeho dotykový cíl, tak si ho
      karta nepřidává znovu. Dvě odsazení pod sebou by kartu dole rozhoupala. */
   .s-klienti .karta.pece { padding-bottom: 0; }
-  .s-klienti .pausal .co { font-size: 12.5px; min-width: 0; overflow-wrap: anywhere; }
+  .s-klienti .pausal .co {
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
   .s-klienti .pausal .lbl { flex: none; }
   /* Prst leží na kartě, takže se pod ním prohloubí celá. Řádek k tomu
      přidá jediné, ztlumí svůj tisk, aby bylo poznat, co se mačká. */
   .s-klienti .pausal:active .co,
   .s-klienti .pausal:active .lbl { color: var(--ink-3); }
+
+  /* ============================================================
+     ROZBALENÁ KARTA. Tělo přenesené z 18-klient.html beze změny pořadí:
+     dvě čísla, další krok, zakázky, kontakt s tlačítkem a krytka na
+     smazání. Tři třídy růstu, které tělo v obrazovce mělo, odešly, v kartě
+     není co roztahovat: výšku drží obsah, ne displej.
+     ============================================================ */
+  /* Rozbalení odděluje vlasová linka, ne plocha: karta je jeden papír,
+     ne dva. Dvanáct bodů nad linkou a krok --s3 pod ní drží stejný rytmus
+     jako sekce pod hlavičkou na kterékoli jiné obrazovce. */
+  .s-klienti .telo {
+    margin-top: 12px;
+    padding-top: var(--s3);
+    border-top: 1px solid var(--rule-d);
+    box-shadow: inset 0 1px 0 var(--rule-l);
+  }
+  .s-klienti .telo .stats .stat .n { white-space: nowrap; }
+  .s-klienti .telo .stats .stat .lbl { white-space: nowrap; }
+  /* Klient přes milion. Zmenší se číslice, ne sloupec: společná hrana čísel
+     je to jediné, co je drží v řadě. Krok dolů je celý stupeň stupnice,
+     T3 na T4, ne libovolné číslo. */
+  .s-klienti .telo .stats .stat .n.uzke { font-size: var(--t4); }
+  /* Dlouhý název zakázky se zalomí uvnitř svého sloupce, částka si drží
+     svůj a nepřeteče z řádku ven. */
+  .s-klienti .telo .list .k { min-width: 0; overflow-wrap: anywhere; }
+  .s-klienti .telo .list .v { flex: none; }
+  /* Kontakt. Odkaz do pošty, ne tlačítko: napsat mail je odchod z appky a ten
+     se nedělá vystouplým předmětem. Adresa leží na předtištěné lince, jako
+     když se na kartu dopíše rukou. Svislé odsazení drží cíl dotyku nad 44 body. */
+  .s-klienti .kontaktni {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    padding: 6px 0;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .s-klienti .kontaktni .adresa {
+    display: block;
+    margin-top: 4px;
+    font-size: var(--t5);
+    line-height: var(--t5-lh);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-bottom: 1px solid var(--rule-d);
+    box-shadow: 0 1px 0 var(--rule-l);
+  }
+  .s-klienti .kontaktni:active .adresa { border-bottom-color: var(--ink); }
+  .s-klienti .telo .hstack .pill { flex: none; }
+
+  /* Na desce si rozbalená karta bere obě dráhy. Práh 900 je práh rámu na
+     desce, ne nové číslo: pod ním je kartotéka jeden sloupec a rozbalená
+     karta je v něm široká sama od sebe. */
+  @media (min-width: 900px) {
+    .s-klienti .karta.otevrena { grid-column: 1 / -1; }
+  }
 
   /* Zbylé místo na desce. Displej je vyšší, než kolik mám karet, a přebytek
      se nemá vysypat na jedno místo pod tlačítko: tam z něj je díra a deska
@@ -175,23 +280,78 @@
 
       <div class="mt1 roste2" data-p="seznam">
 
-        <div class="karta pece" data-go="klient" data-id="k4">
+        <div class="karta pece otevrena" data-akce="rozbal" data-id="k4"
+             aria-expanded="true">
           <div class="hlava">
             <span class="jmeno">Klient D</span>
             <span class="kdy">před 180 dny</span>
           </div>
-          <div class="odkud">Doporučení, Kuřim</div>
+          <div class="odkud head-line">
+            <span>Doporučení, Kuřim</span>
+            <span class="plati pozde">Faktura po splatnosti</span>
+          </div>
           <div class="gauge teplomer mt1" role="img"
                aria-label="Teploměr vztahu, poslední kontakt před 180 dny">
             <i class="hladina" style="width:0%"></i>
           </div>
+
+          <div class="telo">
+
+            <div class="stats divided">
+              <div class="stat">
+                <div class="n tab">120 000</div>
+                <span class="lbl">Utratil</span>
+              </div>
+              <div class="stat">
+                <div class="n tab">3</div>
+                <span class="lbl">Zakázky</span>
+              </div>
+            </div>
+
+            <div class="pair mt3">
+              <span class="lbl">Další krok</span>
+              <div class="txt">Nic nečeká. Ozvat se dřív, než vychladne.</div>
+            </div>
+
+            <!-- Sekce uvnitř těla drží jeden krok, tedy --s3: čísla, další
+                 krok, zakázky, kontakt. -->
+            <span class="lbl mt3">Zakázky</span>
+            <!-- Řádky jsou 44 bodů, ne hustých 36: každý vede na zakázku,
+                 takže je to cíl dotyku a ten má podle doktríny 44 bodů. -->
+            <div class="list">
+              <div class="row" data-go="zakazka" data-id="z004">
+                <span class="k">004 Zakázka 004</span>
+                <span class="v tab">80 000</span>
+              </div>
+            </div>
+
+            <div class="hstack between mt3">
+              <a class="kontaktni" href="mailto:pavel@example.cz">
+                <span class="lbl">Napsat</span>
+                <span class="adresa">pavel@example.cz</span>
+              </a>
+              <button class="pill" data-akce="slib" data-id="k4">Slíbit</button>
+            </div>
+
+            <!-- Smazat kartu. Nevratná akce se nepotvrzuje dialogem, ale
+                 odklopením víka, jako u vypínače, který nesmí jít přehodit
+                 loktem. Táž součástka jako na Zakázce, z etalonu. -->
+            <div class="hstack mt3">
+              <div class="krytka">
+                <button class="spinac" data-akce="smazKlienta" data-id="k4">Ano, smazat</button>
+                <i class="viko"><span class="lbl">Smazat kartu</span></i>
+              </div>
+            </div>
+
+          </div>
+
           <button class="pausal" data-akce="pausal" data-id="k4">
             <span class="co">Péče bez paušálu</span>
             <span class="lbl">Sjednat</span>
           </button>
         </div>
 
-        <div class="karta" data-go="klient" data-id="k5">
+        <div class="karta" data-akce="rozbal" data-id="k5" aria-expanded="false">
           <div class="hlava">
             <span class="jmeno">Klient E</span>
             <span class="kdy">před 5 dny</span>
@@ -203,7 +363,7 @@
           </div>
         </div>
 
-        <div class="karta" data-go="klient" data-id="k1">
+        <div class="karta" data-akce="rozbal" data-id="k1" aria-expanded="false">
           <div class="hlava">
             <span class="jmeno">Klient A</span>
             <span class="kdy">dnes</span>

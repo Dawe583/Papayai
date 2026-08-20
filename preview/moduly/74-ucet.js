@@ -2,25 +2,47 @@
    Etalon, Přihlášení. Položka 7 z docs/16-backlog.md.
 
    Síť a trezor dělá preview/ucet.js, tenhle soubor je obrazovka nad ním:
-   sebere e-mail a heslo, pošle je, a řekne větou, co se stalo.
-   Znamení je preview/screens/34-prihlaseni.html.
+   sebere e-mail nebo přezdívku a heslo, pošle je, a řekne větou, co se
+   stalo. Znamení je preview/screens/34-prihlaseni.html.
 
-   TŘI VĚCI, KTERÉ SE TADY NESMÍ POKAZIT
+   ČTYŘI VĚCI, KTERÉ SE TADY NESMÍ POKAZIT
 
    1. Heslo se nikdy nevypisuje zpátky. Ani zkrácené, ani do popisku,
       ani do hlášky, ani do konzole. Pole se po každém pokusu maže,
       nejen po tom úspěšném: kdo se překlepl, má psát znovu, ne
-      opravovat neviditelný řetězec.
+      opravovat neviditelný řetězec. Platí to i pro pole na NOVÉ heslo.
    2. Kresli() běží při každé změně dat, ale během přihlašování se do
       průběhu nesmí sáhnout. Proto bezi: běžící pokus si obrazovku drží
       sám a překreslení mu nesmí přepsat větu pod tlačítkem.
    3. Sestavení bez preview/ucet.js je legitimní, stejně jako je dnes
       legitimní sestavení bez gh.js. Appka pak umí všechno kromě
       přihlášení a obrazovka to řekne větou místo pádu.
+   4. Znovuposlání mailu se nabízí JEN tehdy, když k něčemu je. Řádek na
+      potvrzení účtu se odkrývá výhradně po chybě email_not_confirmed,
+      řádek na nové heslo po vypršelém odkazu. Poznává se to podle
+      strojového kódu chyby (e.kod z ucet.js), ne podle české věty:
+      věta se smí kdykoli přepsat, kód ne.
 
    PRÁZDNÝ STAV JE HLAVNÍ STAV. Nepřihlášeno není chyba a nikde se to
    nehlásí červeně. Je to výchozí poloha přístroje. Červená je až
    odmítnutý pokus, tedy něco, co se právě stalo.
+
+   PROČ JSOU DRUHOTNÉ AKCE ŘÁDKY A NE TLAČÍTKA. Doktrína dovoluje na
+   desce jeden vystouplý předmět (03-design.md, oddíl Vzduch) a je jím
+   Přihlásit, tedy věc, kvůli které se sem chodí. Znovuposlání mailu,
+   vyžádání odkazu i zahození odkazu jsou proto řádky seznamu s rolí
+   tlačítka: hustota 44, tedy dotykový cíl z definice, a nula bodů
+   v rozpočtu vystouplé plochy, který je na téhle obrazovce nejtěsnější
+   v celé appce (změřeno v preview/check.js: 17,9 % na iPhonu SE proti
+   stropu 18).
+
+   V OBALU PRO iOS (ios/QuantX) SE ODKAZ Z MAILU NEOTEVŘE. Appka tam
+   běží na vlastním schématu quantx://, kam odkaz z mailu nedosáhne
+   vůbec, takže se heslo musí nastavit dřív, v prohlížeči nad nasazenou
+   adresou, nebo z dashboardu Supabase. Řádek "Poslat odkaz na nové
+   heslo" tam tedy pošle mail, který se v telefonu otevře v Safari
+   a do appky nevede. Je to vlastnost schématu, ne vada obrazovky;
+   napsané je to i v ios/QuantX/README.md.
    ============================================================ */
 
 window.Etalon = window.Etalon || {};
@@ -37,6 +59,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Účet a trezor. Sestavení bez ucet.js je legitimní, viz hlavička. */
   function U() { return window.Etalon.ucet || null; }
+
+  /** Sklad, tedy data do databáze a zpátky (preview/sklad.js). Sestavení
+      bez něj je legitimní stejně jako sestavení bez ucet.js: appka pak umí
+      všechno kromě srovnávání a obrazovka nabídku prvního srovnání prostě
+      neukáže. */
+  function S() { return window.Etalon.sklad || null; }
 
   function p(el, klic) { return el.querySelector('[data-p="' + klic + '"]'); }
 
@@ -57,11 +85,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Běžící pokus. Drží obrazovku, aby jí překreslení nepřepsalo průběh.
   var bezi = false;
 
-  /** Hlášení odmítnutého pokusu. Píše se tudy, ne přes pis(): slot
-      prihChyba je ve znamení prázdný schválně a musí prázdný zůstat
-      i v sestavené appce. */
-  function chyba(el, veta) {
-    var x = p(el, 'prihChyba');
+  /** Hlášení o posledním pokusu. Píše se tudy, ne přes pis(): slot je
+      ve znamení prázdný schválně a musí prázdný zůstat i v sestavené
+      appce. Nese odmítnutí i potvrzení, protože obojí je věta o tom, co
+      se právě stalo, a dvě místa na jednu roli by se rozešla. */
+  function hlas(el, klic, veta) {
+    var x = p(el, klic);
     if (!x) return;
     x.textContent = veta || '';
     x.hidden = !veta;
@@ -85,44 +114,386 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function vycistiHeslo(el) {
     var h = pole(el, 'prihHeslo');
     if (h) h.value = '';
+    var n = pole(el, 'prihNove');
+    if (n) n.value = '';
   }
+
+  // ============================================================
+  // STAV SERVERU
+  //
+  // Odpovídá na otázku, kterou si člověk klade dřív, než začne
+  // podezírat sebe: stojí to na mně, nebo na serveru? Tři řádky
+  // v hustotě husté (36 bodů), tedy řádky popisek plus hodnota, do
+  // kterých se neťuká; ťukat by se do nich nemělo a hustý řádek podle
+  // etalonu dotykový cíl není.
+  //
+  // Ptá se JEDNOU za běh appky, a pak znovu po každém neúspěšném
+  // pokusu o přihlášení. Je to přesně ta chvíle, kdy se otázka klade,
+  // a pokusů o přihlášení je za den jednotky, ne stovky.
+  // ============================================================
+
+  var stav = null;        // poslední změřená odpověď, nebo null
+  var stavBezi = false;   // dotaz je na cestě
+  var stavZjisten = false;
+
+  /** Trojhodnotové slovo. null je "neví se", ne "ne": ucet.js schválně
+      nevrací false za klíč, který v odpovědi serveru nebyl. */
+  function slovo(x, ano, ne) {
+    if (x === true) return ano;
+    if (x === false) return ne;
+    return 'neví se';
+  }
+
+  function kresliStav(el) {
+    if (!stav) {
+      var ceka = stavBezi ? 'zjišťuje se' : 'nezjištěno';
+      pis(el, 'srvServer', ceka);
+      pis(el, 'srvReg', ceka);
+      pis(el, 'srvPotvrz', ceka);
+      return;
+    }
+    pis(el, 'srvServer', stav.dosazitelny ? 'dosažitelný' : 'neodpovídá');
+    pis(el, 'srvReg', slovo(stav.registrace, 'otevřená', 'vypnutá'));
+    pis(el, 'srvPotvrz', slovo(stav.potvrzovani, 'vyžadované', 'vypnuté'));
+  }
+
+  function zjistiStav(el) {
+    var u = U();
+    if (!u || !u.stavServeru || stavBezi) return;
+    stavBezi = true;
+    kresliStav(el);
+    u.stavServeru().then(function (s) {
+      stavBezi = false;
+      stavZjisten = true;
+      stav = s;
+      kresliStav(el);
+    });
+  }
+
+  // ============================================================
+  // MAILY NA VYŽÁDÁNÍ
+  //
+  // Zámek je JEDEN na obě cesty, ne dva. Server nepočítá stisky
+  // tlačítek, počítá odeslané maily (error_code over_email_send_rate_limit),
+  // takže dva nezávislé zámky by slibovaly něco, co server nedodrží.
+  // Minuta je doba z věty, kterou na ten kód mapuje ucet.js.
+  //
+  // Odpočet jede na vteřinové smyčce z app.js (funkce tik níž), ne na
+  // vlastním časovači: jedna smyčka na celou appku je pravidlo rámu
+  // a časovač v modulu by běžel i na obrazovce, na které nikdo nestojí.
+  // ============================================================
+
+  var ZAMEK = 60000;
+  var mailDo = 0;   // do kdy je posílání zamčené, v ms
+
+  function zamceno() { return mailDo > Date.now(); }
+
+  function zbyva() {
+    return Math.max(0, Math.ceil((mailDo - Date.now()) / 1000));
+  }
+
+  /** Které druhotné řádky obrazovka nabízí. Neukládá se: mluví o tom,
+      co se stalo v tomhle běhu appky před očima člověka. */
+  var nabidni = { potvrzeni: false, obnova: false };
+
+  function kresliPomoc(el) {
+    ukaz(el, 'prihZnovuBox', nabidni.potvrzeni);
+    ukaz(el, 'prihObnovaBox', nabidni.obnova);
+    var text = zamceno() ? 'za ' + zbyva() + ' s' : 'e-mailem';
+    pis(el, 'prihZnovuStav', text);
+    pis(el, 'prihObnovaStav', text);
+  }
+
+  /** Adresa, na kterou se má mail poslat. Bere se z pole, protože jinde
+      není: nepřihlášená appka o člověku neví nic. Přezdívka nestačí
+      a obrazovka to řekne rovnou, místo aby ji poslala serveru, který
+      by na ni odpověděl mlčenlivým 200 jako na každou neznámou adresu. */
+  function adresaZPole(el) {
+    var m = pole(el, 'prihMail');
+    return String(m ? m.value : '').trim();
+  }
+
+  function posliMail(el, cim) {
+    if (bezi) return;
+    var u = U();
+    if (!u) return;
+    if (zamceno()) {
+      hlas(el, 'prihChyba', 'Počkej ' + zbyva() + ' s, server maily počítá.');
+      return;
+    }
+    var adresa = adresaZPole(el);
+    if (!adresa) {
+      hlas(el, 'prihChyba', 'Vyplň e-mail, kam má mail přijít.');
+      return;
+    }
+    if (adresa.indexOf('@') < 0) {
+      hlas(el, 'prihChyba', 'Napiš celý e-mail, přezdívka na tohle nestačí.');
+      return;
+    }
+
+    bezi = true;
+    hlas(el, 'prihChyba', '');
+    Z.cvak('mechanika');
+
+    var slib = cim === 'obnova' ? u.posliObnovu(adresa) : u.posliPotvrzeni(adresa);
+    slib.then(function () {
+      bezi = false;
+      // Zámek se nasazuje až po odeslání, ne před ním: kdyby se nasadil
+      // dřív, spolkla by minutu i odpověď, která mail vůbec neposlala.
+      mailDo = Date.now() + ZAMEK;
+      // Server odpovídá 200 i na adresu, kterou nezná, a je to schválně
+      // (změřeno 19. srpna). Věta to proto nesmí tvrdit jako fakt,
+      // jinak by se přes ni dalo zjistit, kdo u nás účet má.
+      hlas(el, 'prihChyba', 'Jestli ta adresa u nás je, mail na ni šel. ' +
+        'Podívej se do schránky.');
+      rekni('Mail odeslán');
+      kresliPomoc(el);
+    }, function (e) {
+      bezi = false;
+      hlas(el, 'prihChyba', (e && e.message) || 'Mail se poslat nepovedlo.');
+      kresliPomoc(el);
+    });
+  }
+
+  // ============================================================
+  // PRVNÍ SROVNÁNÍ S DATABÁZÍ
+  //
+  // Krok 16, backlog položka 8, podmínka 5. Po prvním přihlášení na
+  // přístroji, který se ještě nesrovnal, se člověk musí rozhodnout sám:
+  // odeslat přístroj nahoru, stáhnout databázi dolů, nebo nechat být.
+  // Do rozhodnutí neodejde ani nepřijde jediný řádek.
+  //
+  // PROČ SE PO PŘIHLÁŠENÍ NEODCHÁZÍ ROVNOU DO APPKY. S bránou (BRANA
+  // v app.js) posílá poPrihlaseni() člověka na Panel. Kdyby se zavolala
+  // hned, nabídka by se mihla a zmizela, a přístroj by zůstal nesrovnaný
+  // napořád. Proto se poPrihlaseni() volá až tehdy, když se nabídka
+  // vyřídí, ať už volbou, nebo tím, že není o čem rozhodovat.
+  //
+  // ČEHO SE TO NEDOTKNE. Přístroj, který byl přihlášený UŽ PŘED tímhle
+  // vydáním, nabídku uvidí, až sem přijde z Nastavení: nabídka je věc
+  // téhle obrazovky a jinou obrazovku si k tomu nevyrábí. Do té doby se
+  // nesynchronizuje, což je ta bezpečnější strana.
+  // ============================================================
+
+  // Podklad nabídky, nebo null. Modulová proměnná, NEUKLÁDÁ se: je to
+  // stav jednoho běhu appky, ne vlastnost přístroje. Ta leží v datech
+  // pod _sklad a ptá se jí sklad sám.
+  var nabidka = null;
+
+  function zaznamu(n) {
+    var x = Number(n) || 0;
+    if (x === 1) return '1 záznam';
+    if (x >= 2 && x <= 4) return x + ' záznamy';
+    return x + ' záznamů';
+  }
+
+  /** Dotaz na počty. Splní se vždycky, i když se na server nedosáhne:
+      bez signálu se nabídka neukáže a zkusí se to při dalším spuštění. */
+  function zeptejSe(el, potom) {
+    var s = S();
+    if (!s) { nabidka = null; if (potom) potom(); return; }
+    s.prvniNabidka().then(function (n) {
+      nabidka = n;
+      kresli(el);
+      if (potom && !n) potom();
+    }, function () {
+      nabidka = null;
+      if (potom) potom();
+    });
+  }
+
+  /** Hlášení nepovedeného srovnání. Vlastní slot, ne ten od přihlašování:
+      prihChyba leží uvnitř nepřihlášené polohy, která je v tuhle chvíli
+      skrytá, takže by věta nebyla vidět. */
+  function chybaSrovnani(el, veta) {
+    var x = p(el, 'srovChyba');
+    if (!x) return;
+    x.textContent = veta || '';
+    x.hidden = !veta;
+  }
+
+  /** Vyřízení jedné ze tří cest. Průběh drží obrazovku stejně jako
+      přihlašování, protože je to tentýž druh čekání na server. */
+  function vyrid(el, co) {
+    var s = S();
+    if (!s || bezi) return;
+    bezi = true;
+    chybaSrovnani(el, '');
+    ukaz(el, 'srovPrubeh', true);
+    Z.cvak('mechanika');
+
+    function hotovo(veta, uspech) {
+      bezi = false;
+      ukaz(el, 'srovPrubeh', false);
+      if (veta) {
+        // Nabídka zůstává na obrazovce: co se nepovedlo, se musí dát
+        // zkusit znovu, a zmizelá nabídka by vypadala jako hotovo.
+        chybaSrovnani(el, veta);
+        Z.cvak('chyba');
+        kresli(el);
+        return;
+      }
+      nabidka = null;
+      rekni(uspech);
+      kresli(el);
+      var a = A();
+      if (a && a.poPrihlaseni) a.poPrihlaseni();
+    }
+
+    if (co === 'nahoru') {
+      s.odesliVse().then(function (v) {
+        hotovo(v.veta, 'Odesláno, ' + zaznamu(v.poslano));
+      });
+      return;
+    }
+    if (co === 'dolu') {
+      s.stahniVse().then(function (v) {
+        hotovo(v.veta, 'Staženo, ' + zaznamu(v.stazeno));
+      });
+      return;
+    }
+    // Nechat být. Nedělá nic a nic se nezapisuje, takže se nabídka při
+    // příštím spuštění objeví znovu. Je to volba, ne odklad naslepo.
+    s.nechejByt();
+    hotovo('', 'Nesrovnáno, appka se zeptá znovu');
+  }
+
+  function kresliSrovnani(el) {
+    ukaz(el, 'prvniSrovnani', !!nabidka);
+    if (!nabidka) { ukaz(el, 'srovPrubeh', false); chybaSrovnani(el, ''); return; }
+    pis(el, 'srovNahore', zaznamu(nabidka.nahore));
+    pis(el, 'srovDoma', zaznamu(nabidka.vPristroji));
+    // Nabídka se ukazuje jedině přístroji, který se ještě nesrovnal,
+    // takže je odpověď na "naposledy synchronizováno" vždycky tatáž
+    // a nemá se počítat: nikdy.
+    pis(el, 'srovKdy', 'nikdy');
+  }
+
+  // ============================================================
+  // PŘIHLÁŠENÍ
+  // ============================================================
 
   function prihlasSe(el) {
     if (bezi) return;
     var u = U();
     if (!u) {
-      chyba(el, 'Tohle sestavení appky neumí přihlášení.');
+      hlas(el, 'prihChyba', 'Tohle sestavení appky neumí přihlášení.');
       return;
     }
     var m = pole(el, 'prihMail');
     var h = pole(el, 'prihHeslo');
-    var adresa = m ? m.value : '';
+    var vstup = m ? m.value : '';
     var tajne = h ? h.value : '';
-    if (!String(adresa).trim() || !String(tajne)) {
-      chyba(el, 'Vyplň e-mail i heslo.');
+    if (!String(vstup).trim() || !String(tajne)) {
+      hlas(el, 'prihChyba', 'Vyplň e-mail nebo přezdívku a k tomu heslo.');
       return;
     }
 
     bezi = true;
-    chyba(el, '');
+    hlas(el, 'prihChyba', '');
     ukaz(el, 'prihPrubeh', true);
     Z.cvak('mechanika');
 
-    u.prihlas(adresa, tajne).then(function (kdo) {
+    u.prihlas(vstup, tajne).then(function (kdo) {
       bezi = false;
       // Heslo z pole mizí vždycky, ať to dopadlo jakkoliv.
       vycistiHeslo(el);
       ukaz(el, 'prihPrubeh', false);
+      nabidni.potvrzeni = false;
+      nabidni.obnova = false;
       rekni('Přihlášeno jako ' + kdo.mail);
       kresli(el);
+      // Do appky se jde AŽ potom, co se vyřídí nabídka prvního srovnání.
+      // Kdyby se šlo hned, nabídka by se mihla a zmizela, viz oddíl
+      // PRVNÍ SROVNÁNÍ výš.
+      zeptejSe(el, function () {
+        var a = A();
+        if (a && a.poPrihlaseni) a.poPrihlaseni();
+      });
+    }, function (e) {
+      bezi = false;
+      vycistiHeslo(el);
+      ukaz(el, 'prihPrubeh', false);
+      // Znovuposlání potvrzení se odkrývá JEDINĚ tady a jedině podle
+      // strojového kódu, viz hlavička, bod 4. Zapomenuté heslo se
+      // nabízí po odmítnutých údajích, protože právě to je chvíle, kdy
+      // si na ně člověk nemůže vzpomenout.
+      var kod = (e && e.kod) || '';
+      if (kod === 'email_not_confirmed') nabidni.potvrzeni = true;
+      if (kod === 'invalid_credentials') nabidni.obnova = true;
+      hlas(el, 'prihChyba', (e && e.message) || 'Přihlášení se nepovedlo.');
+      // Server se přeměří, protože tohle je přesně ta chvíle, kdy se
+      // člověk ptá, jestli za to nemůže on.
+      stavZjisten = false;
+      zjistiStav(el);
+      kresliPomoc(el);
+    });
+  }
+
+  // ============================================================
+  // NOVÉ HESLO Z ODKAZU
+  //
+  // Do tohohle stavu se obrazovka dostane jedině tak, že preview/ucet.js
+  // našel při startu ve fragmentu adresy odkaz z mailu s type=recovery.
+  // Token drží ucet.js v paměti a do trezoru ho uloží teprve tehdy, když
+  // se heslo doopravdy změní, takže mezitím je člověk pořád nepřihlášený.
+  // ============================================================
+
+  function nastavHeslo(el) {
+    if (bezi) return;
+    var u = U();
+    if (!u) return;
+    var n = pole(el, 'prihNove');
+    var nove = n ? n.value : '';
+    var delka = u.delkaHesla ? u.delkaHesla() : 8;
+    if (String(nove).length < delka) {
+      hlas(el, 'prihChybaHeslo', 'Nové heslo musí mít aspoň ' + delka + ' znaků.');
+      return;
+    }
+
+    bezi = true;
+    hlas(el, 'prihChybaHeslo', '');
+    ukaz(el, 'prihPrubehHeslo', true);
+    Z.cvak('mechanika');
+
+    u.zmenHeslo(nove).then(function (kdo) {
+      bezi = false;
+      vycistiHeslo(el);
+      ukaz(el, 'prihPrubehHeslo', false);
+      nabidni.potvrzeni = false;
+      nabidni.obnova = false;
+      rekni('Heslo změněno, přihlášeno jako ' + kdo.mail);
+      kresli(el);
+      // Po změně hesla je člověk přihlášený, tedy je to táž událost jako
+      // úspěšné přihlášení a rám appky se o ní musí dozvědět stejně.
       var a = A();
       if (a && a.poPrihlaseni) a.poPrihlaseni();
     }, function (e) {
       bezi = false;
       vycistiHeslo(el);
-      ukaz(el, 'prihPrubeh', false);
-      chyba(el, (e && e.message) || 'Přihlášení se nepovedlo.');
+      ukaz(el, 'prihPrubehHeslo', false);
+      // Vypršelý odkaz zahodil ucet.js sám, takže obrazovka spadne zpátky
+      // na přihlášení a nabídne poslat nový. Věta z ucet.js zůstává
+      // vidět, protože ji nese zOdkazu().veta.
+      if ((e && e.kod) === 'otp_expired') nabidni.obnova = true;
+      hlas(el, 'prihChybaHeslo', (e && e.message) || 'Heslo se změnit nepovedlo.');
+      kresli(el);
+      if ((e && e.kod) === 'otp_expired') {
+        hlas(el, 'prihChyba', (e && e.message) || '');
+      }
     });
+  }
+
+  function zahodOdkaz(el) {
+    if (bezi) return;
+    var u = U();
+    if (!u) return;
+    u.zahodOdkaz();
+    vycistiHeslo(el);
+    hlas(el, 'prihChybaHeslo', '');
+    Z.cvak('mechanika');
+    rekni('Staré heslo zůstává');
+    kresli(el);
   }
 
   function odhlasSe(el) {
@@ -133,6 +504,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     Z.cvak('mechanika');
     u.odhlas().then(function () {
       bezi = false;
+      nabidni.potvrzeni = false;
+      nabidni.obnova = false;
+      // Nabídka patří k přihlášení, takže s ním odchází. Nechat ji viset
+      // by znamenalo tlačítko Odeslat přístroj nahoru bez přihlášení,
+      // tedy úkon, který nemá kam vést.
+      nabidka = null;
       rekni('Odhlášeno, přihlášení smazané');
       kresli(el);
       var a = A();
@@ -148,29 +525,49 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // nepřítomnost.
     if (!u) {
       ukaz(el, 'prihUcet', false);
+      ukaz(el, 'prihNoveHeslo', false);
       ukaz(el, 'prihNikdo', true);
       ukaz(el, 'prihZpet', false);
       ukaz(el, 'prihPrubeh', false);
+      ukaz(el, 'prihZnovuBox', false);
+      ukaz(el, 'prihObnovaBox', false);
+      ukaz(el, 'prihStavServeru', false);
+      ukaz(el, 'prvniSrovnani', false);
       pis(el, 'prihStav', 'Nedostupné');
       pis(el, 'prihVeta', 'Tohle sestavení appky přihlášení neumí. ' +
         'Data zůstávají v přístroji a všechno ostatní funguje.');
-      chyba(el, '');
+      hlas(el, 'prihChyba', '');
       return;
     }
 
     // Běžící pokus si obrazovku drží sám, viz hlavička, bod 2.
     if (bezi) return;
 
+    var odkaz = u.zOdkazu();
     var prihlasen = u.mam();
-    ukaz(el, 'prihNikdo', !prihlasen);
-    ukaz(el, 'prihUcet', prihlasen);
+    // Odkaz na obnovu má přednost před vším: člověk na něj právě klikl
+    // a čeká, že se ho appka zeptá na nové heslo, ne že mu ukáže formulář
+    // na to staré, které si nepamatuje.
+    var ptaSeNaHeslo = !!odkaz.heslo;
+
+    ukaz(el, 'prihNoveHeslo', ptaSeNaHeslo);
+    ukaz(el, 'prihNikdo', !ptaSeNaHeslo && !prihlasen);
+    ukaz(el, 'prihUcet', !ptaSeNaHeslo && prihlasen);
     ukaz(el, 'prihPrubeh', false);
-    // Šipka zpátky je vidět vždycky, i nepřihlášenému. Ve znamení se
-    // původně ukazovala jen přihlášenému, protože obrazovka byla
-    // navržená jako brána při startu, kde je historie prázdná. Dokud
-    // brána povinná není (viz BRANA v app.js), chodí se sem z Nastavení,
-    // a obrazovka bez lišty a bez šipky je past: dovnitř se dá, ven ne.
-    ukaz(el, 'prihZpet', true);
+    ukaz(el, 'prihPrubehHeslo', false);
+    // Šipka zpátky. Bez brány je vidět vždycky, i nepřihlášenému: chodí
+    // se sem z Nastavení a obrazovka bez lišty a bez šipky je past,
+    // dovnitř se dá, ven ne. S bránou (BRANA v app.js) je při startu
+    // historie prázdná a nepřihlášenému nemá šipka kam vést, takže se
+    // skryje; přihlášený ji má i s bránou, ten sem přišel z appky.
+    var a = A();
+    var brana = !!(a && a.brana && a.brana());
+    ukaz(el, 'prihZpet', prihlasen || !brana);
+
+    if (ptaSeNaHeslo) {
+      pis(el, 'prihStav', 'Nové heslo');
+      return;
+    }
 
     if (prihlasen) {
       var k = u.kdo();
@@ -178,21 +575,31 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'prihKdo', k.mail || 'účet bez adresy');
       var den = denSlovy(k.kdy);
       pis(el, 'prihOd', den ? 'Přihlášeno ' + den + '.' : 'Přihlášeno.');
-      chyba(el, '');
+      kresliSrovnani(el);
+      hlas(el, 'prihChyba', '');
       return;
     }
 
+    ukaz(el, 'prvniSrovnani', false);
     pis(el, 'prihStav', 'Nepřihlášeno');
+    ukaz(el, 'prihStavServeru', true);
+    kresliPomoc(el);
+    kresliStav(el);
+    if (!stavZjisten) zjistiStav(el);
 
-    // Vypršelá relace se pojmenuje, ale jen v tomhle běhu appky. Po
-    // restartu je obrazovka zase jen prázdný hlavní stav, protože důvod
-    // se neukládá: vysvětluje něco, co člověk před chvílí viděl.
-    if (u.duvod() === 'vyprsela') {
+    // Vypršelá relace i nevyšlý odkaz z mailu se pojmenují, ale jen
+    // v tomhle běhu appky. Po restartu je obrazovka zase jen prázdný
+    // hlavní stav, protože důvod se neukládá: vysvětluje něco, co člověk
+    // před chvílí viděl.
+    if (odkaz.veta) {
+      pis(el, 'prihVeta', odkaz.veta);
+      nabidni.obnova = true;
+      kresliPomoc(el);
+    } else if (u.duvod() === 'vyprsela') {
       pis(el, 'prihVeta', 'Přihlášení vypršelo a server ho neprodloužil. ' +
         'Přihlas se znovu, data v přístroji zůstala.');
     } else {
-      pis(el, 'prihVeta', 'Přihlas se e-mailem a heslem. ' +
-        'Účty se zakládají mimo appku, tady se jen přihlašuje.');
+      pis(el, 'prihVeta', 'Přihlas se e-mailem nebo přezdívkou.');
     }
   }
 
@@ -201,8 +608,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       el.addEventListener('click', function (e) {
         var b = e.target.closest('[data-akce]');
         if (!b) return;
-        if (b.dataset.akce === 'prihlas') prihlasSe(el);
-        if (b.dataset.akce === 'odhlas') odhlasSe(el);
+        var akce = b.dataset.akce;
+        if (akce === 'prihlas') prihlasSe(el);
+        if (akce === 'odhlas') odhlasSe(el);
+        if (akce === 'potvrzeni') posliMail(el, 'potvrzeni');
+        if (akce === 'obnova') posliMail(el, 'obnova');
+        if (akce === 'noveHeslo') nastavHeslo(el);
+        if (akce === 'zahodOdkaz') zahodOdkaz(el);
+        if (akce === 'srovNahoru') vyrid(el, 'nahoru');
+        if (akce === 'srovDolu') vyrid(el, 'dolu');
+        if (akce === 'srovNechat') vyrid(el, 'nechat');
       });
 
       // Enter v poli dělá totéž co tlačítko. Z e-mailu se skáče na
@@ -221,19 +636,63 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (e.target.closest('[data-pole="prihHeslo"]')) {
           e.preventDefault();
           prihlasSe(el);
+          return;
+        }
+        if (e.target.closest('[data-pole="prihNove"]')) {
+          e.preventDefault();
+          nastavHeslo(el);
         }
       });
 
-      // Odhlášení je řádek, ne tlačítko, takže si klávesnici musí
-      // obsloužit samo. Bez toho by se na něj tabulátorem dalo dojet
-      // a nedalo zmáčknout.
+      // Odhlášení, druhotné řádky i tři cesty prvního srovnání jsou
+      // řádky, ne tlačítka, takže si klávesnici musí obsloužit samy.
+      // Bez toho by se na ně tabulátorem dalo dojet a nedalo zmáčknout.
+      // Tlačítka se přeskakují: ta si Enter i mezerník obslouží sama
+      // a druhá obsluha by je zmáčkla dvakrát.
+      //
+      // ZASTAVUJE SE I BUBLÁNÍ, ne jenom výchozí chování, a stálo to
+      // jedno měření. Rám appky má na dokumentu vlastní obsluhu (app.js,
+      // výběr TAHATKA), která na Enteru a mezerníku rytému řádku dopíše
+      // r.click(). Sama o sobě je to správná věc a drží celou appku,
+      // jenže tady by přišla na řadu po téhle obsluze a úkon by se
+      // provedl dvakrát. Změřeno na Přihlášení: Enter na řádku Odeslat
+      // přístroj nahoru poslal data dvakrát. Závora bezi to nechytí,
+      // protože se mezi dvěma posluchači stihne vyprázdnit fronta
+      // mikroúkolů a slib se splní. Kdo obsluhuje, ten událost zavírá.
       el.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter' && e.key !== ' ') return;
-        var r = e.target.closest('[data-akce="odhlas"]');
-        if (!r) return;
+        var r = e.target.closest('[data-akce]');
+        if (!r || r.tagName === 'BUTTON') return;
+        var akce = r.dataset.akce;
+        var co = {
+          odhlas: function () { odhlasSe(el); },
+          potvrzeni: function () { posliMail(el, 'potvrzeni'); },
+          obnova: function () { posliMail(el, 'obnova'); },
+          zahodOdkaz: function () { zahodOdkaz(el); },
+          srovNahoru: function () { vyrid(el, 'nahoru'); },
+          srovDolu: function () { vyrid(el, 'dolu'); },
+          srovNechat: function () { vyrid(el, 'nechat'); }
+        }[akce];
+        if (!co) return;
         e.preventDefault();
-        odhlasSe(el);
+        e.stopPropagation();
+        co();
       });
+
+      // Přístroj, který byl přihlášený už před tímhle vydáním, se na
+      // počty zeptá při prvním otevření obrazovky. Jednou za běh appky:
+      // opakovat to při každém překreslení by znamenalo devět dotazů na
+      // server pokaždé, když se v datech cokoli hne.
+      var u = U();
+      if (u && u.mam() && S()) zeptejSe(el, null);
+    },
+
+    /** Vteřinová smyčka rámu appky. Jediné, co tady tiká, je odpočet
+        zámku na posílání mailů, a jenom tehdy, když nějaký běží. */
+    tik: function (el) {
+      if (bezi || !mailDo) return;
+      kresliPomoc(el);
+      if (!zamceno()) mailDo = 0;
     },
 
     kresli: kresli

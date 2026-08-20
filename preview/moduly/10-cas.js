@@ -50,6 +50,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Rám se skládá až za moduly, takže se hledá při každém použití.
   function A() { return window.Etalon.app; }
 
+  /** Překreslení celé appky. Změna filtru se musí projevit hned tam,
+      odkud se přepnul, a zároveň všude, kde se týž seznam počítá. */
+  function projev() { var a = A(); if (a) a.prekresli(); }
+
   // ============================================================
   // NÁŘADÍ
   // ============================================================
@@ -216,91 +220,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
-  // PANEL
-  // Odpověď na jedinou otázku: jak na tom jsem. Hlavní číslo je měsíc,
-  // statistiky nesou svůj rozsah v popisku, kontrolka drží jednu věc,
-  // která hoří nejdéle.
-  // ============================================================
-
-  /** Probuzení panelu. Hlavní číslo se protočí z nuly při prvním otevření
-      dne. Příznak se zapisuje mimo zmen(): překreslení uprostřed rozjetého
-      počítadla by ho zastavilo a na tenhle údaj se nikdo jiný nedívá. */
-  function probudit() {
-    var dnes = D.den(D.dnes());
-    if (D.db.nastaveni.probuzeno === dnes) return false;
-    D.db.nastaveni.probuzeno = dnes;
-    D.uloz();
-    return true;
-  }
-
-  /** Hlavní číslo. Počítadlo se protáčí při probuzení a potom už jen když
-      se číslo změní. Kdyby se protočilo při každém návratu na panel, je to
-      atrakce, ne přístroj. */
-  function hlavni(el, text, budi) {
-    if (!el) return;
-    if (budi || el.classList.contains('odo')) P.odometr(el, text);
-    // Mimo probuzení se číslo nepřepisuje, jen přestaví: zaplacená faktura
-    // je změna jedné části zápisu a ta dosedne, jako když se na vodoměru
-    // otočí kolo. Protočit celé počítadlo by tady byla atrakce.
-    else P.zmena(el, text);
-  }
-
-  // Panel nemá sestav(). Dokud na něm stálo pole na rychlý zápis hodin,
-  // visely tu tři posluchače (change, Enter a výběr cíle); s polem odešly
-  // všechny a na Panelu nezbylo nic, co by se dalo ovládat jinak než
-  // odkazem, o který se stará rám.
-  O.panel = {
-
-    kresli: function (el) {
-      var d0 = D.dnes();
-      var pen = D.penize();
-
-      pis(el, 'datum', D.DNY[d0.getDay()] + ' ' + d0.getDate() + '. ' + D.MESICE[d0.getMonth()]);
-      hlavni(p(el, 'mesic'), cislo(pen.hotovo), probudit());
-      // Tři statistiky, tři různé veličiny, každá dosedne sama za sebe:
-      // vystavená faktura zvedne jednu a ostatních se netkne.
-      pisCislo(el, 'cekaPanel', cislo(pen.ceka));
-      pisCislo(el, 'faktura', cislo(pen.nefakturovano));
-      pisCislo(el, 'lhuta', cislo(pen.poSplatnosti));
-
-      // Kontrolka drží jednu věc, tu nejstarší. Když nehoří nic, zhasne
-      // a řádek to napíše, protože hloubka ani jas nesmí nést stav sám.
-      // Vlákno má hmotu, tak naběhne a dohasne, ale jen když se stav
-      // obrátil: jinak by kontrolka dohasínala při každém překreslení.
-      var h = D.hori();
-      var lampa = p(el, 'lampa');
-      var pruh = p(el, 'horiRadek');
-      if (lampa) {
-        P.kontrolka(lampa, h.length > 0);
-        lampa.classList.toggle('poplach', h.length > 0 && h[0].druh === 'peníze');
-      }
-      pis(el, 'hori', h.length ? h[0].text : 'Čisto, nic nehoří');
-      if (pruh) {
-        if (h.length) pruh.setAttribute('data-go', h[0].kam);
-        else pruh.removeAttribute('data-go');
-      }
-
-      // Dnešek. Sliby na dnes a čekající Inbox. Klíč nese slib sám, u Inboxu
-      // stačí jeden: je to pořád tentýž řádek, jen s jiným počtem.
-      var radky = D.dnesek().map(function (u) {
-        return {
-          klic: 'slib:' + u.slib,
-          kod: radek(esc(u.text), '<span class="muted">' + esc(u.hodnota) + '</span>')
-        };
-      });
-      var ceka = D.nezarazene().length;
-      if (ceka) {
-        radky.push({
-          klic: 'inbox',
-          kod: radek('V Inboxu', esc(kusy(ceka, 'zápis', 'zápisy', 'zápisů')),
-                     ' data-go="hromadka"')
-        });
-      }
-      seznam(p(el, 'dnesek'), radky, prazdno('Dnes nic nečeká',
-        'Žádný slib na dnešek ani nezařazený zápis. Prázdno tady znamená uklizeno.',
-        'sliby'));
-    }
-  };
+  // PANEL ZANIKL
+  //
+  // Sloučení obrazovek na jedenáct (docs/16-backlog.md, položka 12).
+  // Panel a Cash nesly totéž hlavní číslo z téže funkce: tady stálo
+  // hlavni(p(el, 'mesic'), cislo(pen.hotovo)) a v 20-penize.js
+  // hlavniCislo(el, p.hotovo), obojí nad D.penize(). Domovskou obrazovkou
+  // je Cash a datum, kontrolka i údaj K faktuře se přestěhovaly k ní.
+  //
+  // Odešly s ním dvě funkce, probudit() a hlavni(): protočení počítadla
+  // při prvním otevření dne patřilo odometru Panelu, kdežto Cash má
+  // klapky a ty si dosednutí řeší samy v P.klapky().
+  //
+  // Dnešek, tedy sliby na dnešek a čekající Inbox, sem NEPATŘÍ a podle
+  // mapy sloučení jde do Pending. Do té chvíle ho nekreslí žádná
+  // obrazovka; data pro něj drží dál D.dnesek() a D.nezarazene().
 
   // ============================================================
   // ZAKÁZKY
@@ -326,12 +260,74 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '</div>';
   }
 
+  /* FILTR JÁ A VŠICHNI NAD PONKEM.
+
+     Do dneška tu byl prázdný slot a v komentáři fragmentu slib, že "až
+     modul začne psát do data-p=filtr a číst D.filtr('zakazky') nad polem
+     z.kdo, filtr se rozsvítí sám". Tohle je ta chvíle. Aparát je týž jako
+     v Inboxu a ve Slibech, tedy D.filtr, D.nastavFiltr a D.podleFiltru
+     nad kolekcí zakázek, a nic vlastního se tu nepočítá.
+
+     Kreslí se jedině tehdy, když na ponku leží práce víc lidí. Ptá se na
+     to celý seznam živých zakázek, ne ten vyfiltrovaný: jinak by filtr
+     zmizel v tu chvíli, kdy by se jím schovala poslední cizí zakázka,
+     a nebylo by se čím vrátit zpátky. V čerstvě vybaleném přístroji je
+     člověk jeden, slot zůstane prázdný a .volic:empty ho složí na nulu.
+
+     Poloha se do značek nepíše natvrdo, přehazuje se třídou a jezdcem,
+     aby přepnutí nesmazalo tlačítko, které se právě stisklo, a nespadlo
+     z něj zaostření klávesnice. Táž věta jako u voliče osob v Boardu. */
+  var KOD_FILTRU =
+    '<i class="jezdec" aria-hidden="true"></i>' +
+    '<button class="seg" type="button" data-akce="kdo" data-kdo="ja">Já</button>' +
+    '<button class="seg" type="button" data-akce="kdo" data-kdo="vsichni">Všichni</button>';
+
+  function kresliFiltr(el, kresli) {
+    var host = p(el, 'filtr');
+    if (!host) return;
+    var kod = kresli ? KOD_FILTRU : '';
+    if (host.dataset.slozeno !== kod) {
+      host.innerHTML = kod;
+      host.dataset.slozeno = kod;
+    }
+    var vse = host.querySelectorAll('[data-kdo]');
+    var ted = D.filtr('zakazky');
+    var kde = 0;
+    [].forEach.call(vse, function (b, i) {
+      var on = b.dataset.kdo === ted;
+      if (on) kde = i;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    // Geometrie drážky pro jezdce: kolik segmentů a pod kterým stojí.
+    host.style.setProperty('--segu', String(vse.length || 2));
+    host.style.setProperty('--seg', String(kde));
+  }
+
   O.zakazky = {
+    sestav: function (el) {
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-akce="kdo"]');
+        if (!b) return;
+        D.nastavFiltr('zakazky', b.dataset.kdo);
+        Z.cvak('kov');
+        projev();
+      });
+    },
+
     kresli: function (el) {
-      var zive = D.zive();
-      var pece = D.vPeci();
+      // Filtr se ptá celého ponku, ne toho vyfiltrovaného, viz komentář
+      // u kresliFiltr výš.
+      var vseZive = D.zive();
+      var vsePece = D.vPeci();
+      var zive = D.podleFiltru('zakazky', vseZive);
+      var pece = D.podleFiltru('zakazky', vsePece);
       var soucet = zive.reduce(function (a, z) { return a + (z.cena || 0); }, 0);
-      pisTise(el, 'soucet', cislo(soucet) + ' Kč');
+      // Jednotka Kč stojí ve značkách jako .unit vedle hlavního čísla,
+      // takže se do odometru píše jen číslo. Dřív se posílalo dohromady
+      // a válce odometru se točily i na písmenech.
+      pisTise(el, 'soucet', cislo(soucet));
+      kresliFiltr(el, D.jsouCizi(vseZive.concat(vsePece)));
 
       // Prázdno mluví řečí téhle obrazovky. Nahoře stojí Na stole, tak se
       // i tady leží na stole. Ponk je zavržené jméno appky z 01-koncept.md,
@@ -347,6 +343,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (zasuvka) zasuvka.hidden = archiv.length === 0;
       pis(el, 'zasuvkaPopis', 'Zásuvka, ' +
         kusy(archiv.length, 'doplacená', 'doplacené', 'doplacených'));
+      // Táž hromada, dvě jména podle tvaru. Na telefonu je to zásuvka
+      // a popisek mluví o ní, na desce je to obyčejný seznam pod lepivým
+      // nadpisem a slovo zásuvka by tam lhalo: nic se netahá.
+      pis(el, 'archivPopis', 'Doplacené, ' + archiv.length);
       seznam(p(el, 'archiv'), archiv.map(function (z) {
         return {
           klic: z.id,
@@ -573,9 +573,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     kresli: function (el) {
       var z = zakazkaVDetailu();
-      var telo = p(el, 'telo');
       var chybi = p(el, 'chybi');
-      if (telo) telo.hidden = !z;
+      // Obrazovka se rozpadla na dvě dráhy a čáru mezi hlavičkou a nimi,
+      // takže se schovávají tři kusy místo jednoho. Kdyby se schovávalo
+      // jen tělo, zůstala by nad prázdným stavem viset čára a v druhé
+      // dráze prázdná pole smazané zakázky.
+      ['telo', 'cara', 'bok'].forEach(function (klic) {
+        var x = p(el, klic);
+        if (x) x.hidden = !z;
+      });
       if (chybi) chybi.hidden = !!z;
       if (!z) { pis(el, 'hlavicka', 'Zakázka'); return; }
 

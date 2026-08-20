@@ -1,261 +1,44 @@
-<!-- Cash, rok a předpověď. Druhá polovina modulu peníze.
-     Horní půlka je, co bylo: dvanáct měsíců zpátky a tři čísla pod nimi.
-     Roční součet jede odometrem, ne klapkami. Klapky patří pokladně a ta je
-     v appce jedna, a to je měsíční Cash. Odometr je počítadlo na hřídeli, tedy stav
-     za delší dobu, a to je přesně tenhle údaj.
+<!-- Cash, rok a předpověď. VYSUNUTÁ PLOCHA, ne obrazovka.
+     Otevírá ji rytá řádka Rok a předpověď v boku Cash. Nemá lištu, nemá
+     vlastní historii a zavírá se tažením dolů, protože je to druhý pohled
+     na tatáž data, ne jiné místo v appce. Sloučení obrazovek na jedenáct
+     (docs/16-backlog.md, položka 12) ji vzalo obrazovce Cash a Cash si ji
+     nechala jako plochu.
 
-     Dolní půlka je, co teprve přijde, a má schválně stejnou váhu jako horní.
-     06-penize.md říká, že freelanceři jako svůj největší problém neuvádějí
-     papírování, ale výkyvy příjmů. Předvídatelnost peněz je tedy těžiště celého
-     modulu, ne poznámka pod čarou, takže předpověď dostala vlastní sekci pod
-     rytou linkou, součet v hlavičce a řádek na každý měsíc.
+     Vlastní <style> tenhle fragment nemá schválně. Cash je od sloučení
+     jeden modul o třech plochách a jeho CSS bydlí v jednom bloku,
+     v 09-kasa.html. Tři styly na tři plochy jednoho modulu byly tři místa,
+     kde se totéž psalo trochu jinak: .pod se v nich lišil o setinu
+     řádkování a odkaz se opisoval dvakrát celý.
+
+     Horní půlka je, co bylo: dvanáct měsíců zpátky a tři čísla pod nimi.
+     Roční součet jede odometrem, ne klapkami. Klapky patří pokladně a ta
+     je v appce jedna, a to je hlavní číslo Cash. Odometr je počítadlo na
+     hřídeli, tedy stav za delší dobu, a to je přesně tenhle údaj.
+
+     Dolní půlka je, co teprve přijde, a má schválně stejnou váhu jako
+     horní. 06-penize.md říká, že freelanceři jako svůj největší problém
+     neuvádějí papírování, ale výkyvy příjmů. Předvídatelnost peněz je tedy
+     těžiště celého modulu, ne poznámka pod čarou.
 
      Řádek nese dvě čísla, ne jedno. Nahoře jisté, tedy vystavené faktury,
-     zaplacené zálohy a paušály. Pod ním potlačeně vážená pipeline, tedy odhad
-     po vynásobení vahou fáze. Sečíst obojí do jednoho čísla je přesně ta chyba,
-     kterou měla oprava předpovědi odstranit, tak se to nesčítá ani na panelu.
-     Součet v hlavičce je proto jen ten jistý.
+     zaplacené zálohy a paušály. Pod ním potlačeně vážená pipeline, tedy
+     odhad po vynásobení vahou fáze. Sečíst obojí do jednoho čísla je přesně
+     ta chyba, kterou měla oprava předpovědi odstranit, tak se to nesčítá
+     ani tady. Součet v hlavičce je proto jen ten jistý.
 
-     Dva řádky jsou ukázka tvaru, ne celý seznam: předpověď má šest měsíců
-     a plocha se v appce roluje. Měsíc bez jistého příjmu není chyba, tak
-     tam stojí "nic" a ne nula. Odkaz pod seznamem vede na Runway, kde je
-     totéž na dvanáct měsíců, proti odtoku a s runwayí.
+     Sloupečky mají popisek jen u čtvrtletí. Dvanáct popisků vedle sebe se
+     na šířku plochy nevejde a slilo by se to v šedý pruh, tak jsou popsané
+     jen hlavní dílky stupnice, jako na skutečné stupnici. Sloupeček tohoto
+     měsíce je plný, protože ještě neskončil a není s ostatními srovnatelný.
 
-     Sloupečky mají popisek jen u čtvrtletí. Dvanáct popisků vedle sebe se na
-     šířku panelu nevejde a slilo by se to v šedý pruh, tak jsou popsané jen
-     hlavní dílky stupnice, jako na skutečné stupnici. Sloupeček tohoto měsíce
-     je plný, protože ještě neskončil a není s ostatními srovnatelný.
-
-     Sloupeček je jeden díl a jsou to peníze. Druhou řadou bývaly odpracované
-     hodiny obrysem, které měly vysvětlit výkyv v penězích; s evidencí hodin
-     odešly celé a legenda nad grafem s nimi. Zbyla jedna veličina, jedna
-     stupnice a plná tuš.
-
-     Čárkovaná ryska napříč grafem je měsíční průměr. Ten dřív stál jen číslem
-     pod grafem, takže se nedalo poznat, které měsíce byly nad ním a které pod
-     ním, a to je přitom jediná otázka, kvůli které se na dvanáct sloupečků
-     člověk dívá.
+     Čárkovaná ryska napříč grafem je měsíční průměr. Ten dřív stál jen
+     číslem pod grafem, takže se nedalo poznat, které měsíce byly nad ním
+     a které pod ním, a to je přitom jediná otázka, kvůli které se na
+     dvanáct sloupečků člověk dívá.
 
      Vystouplý předmět tu není žádný. Sloupečky jsou ryté obrysy, čísla jsou
-     rytina do desky. Přístrojem téhle obrazovky je samotná stupnice. -->
-<style>
-  /* Rozměry grafu. Jedno místo pro obojí: výšku pásu i to, kde leží
-     základna. Pás drží komponenta .bars z etalon.css přes --pas, modul
-     píše procenta, takže mezi CSS a JS žádná rovnice není. Základna sedí
-     dvacet bodů nade dnem, protože popisek měsíce leží uvnitř pásu, tedy
-     dvanáct bodů písma a osm bodů odsazení pod čárou. */
-  /* Pás byl 74 bodů a obrazovka se vešla. Agent ho zvedl na 128, spočítal
-     si 847 z 874 dostupných a nezměřil to: check.js naměřil přetečení
-     o 53 bodů. Zisk téhle přestavby nese druhá řada, ryska průměru
-     a procenta, ne holá výška, tak se výška vrací blíž k původní. */
-  .s-kasa-rok { --graf-pas: 74px; --graf-zaklad: 20px; }
-
-  /* Dvanáct sloupečků místo sedmi. Rozteč se musí zúžit, jinak by na sloupec
-     zbylo míň místa než na jeho obrys. Pás je vyšší než býval: čtyřiasedmdesát
-     bodů na dvanáct dvojic znamenalo, že na sloupce zbylo čtyřiapadesát bodů,
-     běžný měsíc měl přes dvacet a slabý pět, tedy rozdíl, který se nedá
-     odhadnout. */
-  .s-kasa-rok .bars { --pas: var(--graf-pas); --zaklad: var(--graf-zaklad); gap: 5px; }
-
-  /* Mezera mezi dvojicí a popiskem by z jednoho sloupce udělala dva, tak je
-     nula. Odsazený je jen popisek, a ten leží pod základnou, tedy ve výplni:
-     v toku by odečítal z plochy dvojice a procenta by přestala platit. */
-  .s-kasa-rok .bars .bar { gap: 0; padding-bottom: var(--graf-zaklad); }
-  .s-kasa-rok .bars .bar .duo {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 2px;
-    width: 100%;
-    height: 100%;
-  }
-  /* Obal .duo zůstal po dvojici řad a drží dnes jediný sloupec. Šířku si
-     bere podle pozice, ne celou: dvanáct plných dlaždic vedle sebe je pruh,
-     ne graf. */
-  .s-kasa-rok .bars .bar .duo i {
-    width: 100%;
-    max-width: 14px;
-    border-radius: 2px 2px 0 0;
-  }
-  /* Useknutá hlava. Zoubek je hrubší než v komponentě: sloupec je tu užší
-     než celá pozice, tedy kolem čtrnácti bodů, a osm procent by na něm
-     nebylo ani bod. */
-  .s-kasa-rok .bars .bar .duo i.usek {
-    border-radius: 0;
-    clip-path: polygon(0 0, 25% 3px, 50% 0, 75% 3px, 100% 0,
-      100% 100%, 0 100%);
-  }
-
-  /* Prázdný měsíc kreslí stopu na základně, tedy značku pozice, a nic
-     jiného. */
-  .s-kasa-rok .bars .bar.pusto .duo i { display: none; }
-
-  /* Popisek má pevnou výšku i tam, kde je prázdný, jinak by se základna
-     stupnice zvlnila. Vlastní třída, ne holé span: span chytá i obal
-     dvojice a srazil by sloupce na výšku popisku. */
-  /* Číslo nad sloupcem, jen u měsíce, na kterém stojíme. Leží mimo tok
-     (absolutně), takže sloupci nebere ani bod výšky a nemůže ho srazit.
-     Vystředěné nad dvojicí, ryté jako každý popisek v přístroji. */
-  .s-kasa-rok .bars .bar { position: relative; }
-  .s-kasa-rok .bars .bar .cif {
-    position: absolute;
-    left: 50%;
-    bottom: calc(var(--graf-zaklad) + 100%);
-    transform: translateX(-50%);
-    font-size: 10px;
-    letter-spacing: 0.04em;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    color: var(--ink);
-    text-shadow: var(--engrave);
-    pointer-events: none;
-  }
-  .s-kasa-rok .bars .bar .cif:empty { display: none; }
-
-  /* Strop stupnice u horní hrany pásu. Rytý a tichý: je to měřítko,
-     ne hodnota, takže nesmí přetáhnout pozornost sloupcům. */
-  .s-kasa-rok .graf { position: relative; }
-  .s-kasa-rok .strop {
-    position: absolute;
-    top: 0;
-    left: 0;
-    font-size: 9px;
-    letter-spacing: 0.1em;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-3);
-    text-shadow: var(--engrave);
-    pointer-events: none;
-  }
-  .s-kasa-rok .strop[hidden] { display: none; }
-
-  .s-kasa-rok .bars .bar .pop {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 12px;
-    line-height: 12px;
-    text-align: center;
-    white-space: nowrap;
-  }
-
-  /* Ryska měsíčního průměru. Základnu i sloupce kreslí komponenta, tohle je
-     mez na stupnici, takže musí jít přes sloupce, ne pod nimi. Vlastní box
-     má dolní hranu na základně a výšku celé plochy pásu, takže ho modul
-     posouvá procenty vlastní výšky a žádnou z těch dvou hodnot nezná. */
-  .s-kasa-rok .graf { position: relative; }
-  .s-kasa-rok .graf .ref {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: var(--graf-zaklad);
-    height: calc(var(--graf-pas) - var(--graf-zaklad));
-    z-index: 2;
-    pointer-events: none;
-    transition: transform 0.42s var(--ease);
-  }
-  .s-kasa-rok .graf .ref::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border-top: 1px dashed var(--ink-3);
-  }
-  .s-kasa-rok .graf .ref b {
-    position: absolute;
-    right: 0;
-    bottom: 2px;
-    font-style: normal;
-    font-size: 8.5px;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-  }
-
-  /* Nad grafem stojí holý popisek. Býval to řádek se dvěma štítky, protože
-     vpravo v něm seděla legenda ke druhé řadě; ta odešla s hodinami a jedna
-     veličina plnou tuší se vysvětlovat nemusí. Odsazení pod popiskem tím
-     přešlo na obecné .pair > .lbl + * z etalon.css. */
-
-  /* Tři čísla vedle sebe v šířce panelu. Popisek se do třetiny šířky vejde
-     jen na jeden řádek, tak je krátký. Číslo se nezalomí nikdy. */
-  .s-kasa-rok .stats .stat .n { font-size: 20px; white-space: nowrap; }
-  .s-kasa-rok .stats .stat .lbl { white-space: nowrap; }
-
-  /* Odometr nad deset milionů. Zmenší se počítadlo, ne panel. */
-  .s-kasa-rok .hero.uzke { font-size: 34px; }
-
-  /* Předpověď nese víc váhy než běžný seznam, tak má číslo v řezu
-     displeje, tedy ve váze 500 jako hlavní číslo a nadpisy.
-     Šest měsíců místo tří ale znamená šest řádků, tak se musí přitáhnout,
-     jinak předpověď nedosedne nad lištu. */
-  .s-kasa-rok .predpoved .v {
-    font-family: "Space Grotesk", Inter, system-ui, sans-serif;
-    font-weight: 500;
-    font-size: 19px;
-    line-height: 1.2;
-    text-align: right;
-  }
-  /* Jen svislé odsazení. Vodorovné patří rámu: řádek, na který se dá
-     ťuknout, si v app.css bere deset bodů na každou stranu jako cíl pro
-     palec. Zkratka padding by je smazala a text by vylezl z panelu ven. */
-  .s-kasa-rok .predpoved > .row { padding-top: 8px; padding-bottom: 8px; }
-
-  /* Vážený díl. Stejná veličina, menší jistota, tak stojí pod jistým
-     číslem v potlačené tuši a v běžné váze textu, ne v řezu displeje.
-     Rozdíl nese materiál a velikost, ne barva. */
-  .s-kasa-rok .predpoved .vaz {
-    display: block;
-    margin-top: 2px;
-    font-family: "Space Grotesk", Inter, system-ui, sans-serif;
-    font-weight: 400;
-    font-style: normal;
-    font-size: 11.5px;
-    line-height: 1.2;
-    color: var(--ink-3);
-  }
-
-  /* Hlavička předpovědi. Když je jistý součet přes milion, ustoupí popisek,
-     ne číslo: číslo je údaj a popisek jen jeho jméno. Prostrkání čísla je
-     užší, jinak se dvojice do šířky panelu nevejde. */
-  .s-kasa-rok .predpoved-hlava { gap: var(--s1); min-width: 0; }
-  .s-kasa-rok .predpoved-hlava > .lbl:first-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .s-kasa-rok .predpoved-hlava .cislo {
-    flex: none;
-    letter-spacing: 0.08em;
-    white-space: nowrap;
-  }
-
-  /* Prázdná předpověď sedí ve stejné dráze jako její seznam, tedy krok
-     pod hlavičkou, ne krok a půl. Je to totéž místo na desce, mění se
-     jen to, co v něm leží. */
-  .s-kasa-rok [data-p="predpovedPrazdno"] { margin-top: var(--s2); }
-
-  /* Rytá poznámka pod předpovědí. Je to věta, ne štítek, tak nemá verzálky
-     ani prostrkání. */
-  .s-kasa-rok .pod { font-size: 12px; line-height: 1.4; color: var(--ink-3); }
-
-  /* Odkaz na Runway. Není to tlačítko, je to rytina se šipkou, tak nemá
-     plochu. Svislé odsazení drží cíl dotyku nad 44 body. */
-  .s-kasa-rok .odkaz {
-    display: flex;
-    align-items: center;
-    gap: var(--s1);
-    border: 0;
-    padding: 16px 0;
-    margin: -8px 0;
-    background: none;
-    cursor: pointer;
-    font-family: inherit;
-  }
-  .s-kasa-rok .odkaz svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none; }
-</style>
+     rytina do desky. Přístrojem téhle plochy je samotná stupnice. -->
 <div class="phone">
   <div class="screen s-kasa-rok" data-slot="kasa">
     <i class="notch"></i>
@@ -294,10 +77,7 @@
           <div class="bar"><span class="duo"><i class="kc" style="height:31%"></i></span><span class="pop">čvc</span><span class="cif"></span></div>
           <div class="bar hi"><span class="duo"><i class="kc" style="height:9%"></i></span><span class="pop"></span></div>
         </div>
-        <!-- Strop stupnice. Bez něj je pás bezrozměrný: sloupce se dají
-             porovnat mezi sebou, ale ne s ničím jiným, takže z grafu
-             nejde přečíst, jestli je nejvyšší měsíc padesát tisíc nebo
-             půl milionu. Leží uvnitř pásu, tedy nula bodů výšky. -->
+        <!-- Strop stupnice leží uvnitř pásu, tedy nula bodů výšky. -->
         <span class="strop" data-p="strop">100 000</span>
         <i class="ref" data-p="ref" style="transform:translateY(-32%)"><b>Průměr</b></i>
       </div>
@@ -328,11 +108,10 @@
       <div class="rule bleed mt3"></div>
 
       <!-- Linka nese sekci, kterou otevírá, takže k ní má blíž než k tomu,
-           co uzavírá: nad ní krok a půl, pod ní krok. Tentýž rozestup má
-           linka nad rozpadem na Cash. -->
-      <div class="head-line predpoved-hlava mt2">
+           co uzavírá: nad ní krok a půl, pod ní krok. -->
+      <div class="head-line zkrat mt2">
         <span class="lbl">Předpověď, šest měsíců</span>
-        <span class="lbl tab cislo" data-p="predpovedSoucet">Jisté 100 000 Kč</span>
+        <span class="lbl cislo" data-p="predpovedSoucet">Jisté 100 000 Kč</span>
       </div>
 
       <div class="list tight predpoved" data-p="predpoved">
@@ -346,10 +125,9 @@
         </div>
       </div>
 
-      <!-- Bez značky, schválně. Značka modulu už na téhle desce jednou je,
+      <!-- Bez značky, schválně. Značka modulu už na téhle ploše jednou je,
            o kus výš u prázdného roku, a je to táž kresba. Dvakrát tentýž
-           znak na jedné obrazovce není rytina, je to překlep. Nadpis
-           prázdného stavu ho tady zastane sám. -->
+           znak na jedné ploše není rytina, je to překlep. -->
       <div class="prazdno" data-p="predpovedPrazdno" hidden>
         <b>Nic se nečeká</b>
         Žádná vystavená faktura ani rozdělaná zakázka. V předpovědi je pak
@@ -358,13 +136,6 @@
 
       <div class="pod mt1" data-p="predpovedPod">
         Vážené je odhad podle fáze, nesčítá se.
-      </div>
-
-      <div class="mt3">
-        <button class="odkaz" data-go="vyhled">
-          <span class="lbl">Runway, dvanáct měsíců</span>
-          <svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
-        </button>
       </div>
 
     </div>

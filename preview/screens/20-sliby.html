@@ -1,32 +1,50 @@
-<!-- Promises, česky sliby. Co jsem komu slíbil a do kdy. Jediný seznam
-     v appce, který mluví
-     o jiných lidech než o mně, a proto se z něj nic neschovává.
+<!-- Pending, česky co visí. Jedna obrazovka na všechno, co čeká na
+     odpověď: co jsem slíbil já,
+     a co jsem nabídl a mlčí se na to.
 
-     Prošlé sliby jsou nahoře, ne zabalené v šuplíku. Seznam je řazený podle
-     termínu, takže to, co mělo být dávno hotové, leží první. Schovat prošlý
-     slib by znamenalo dělat z nástroje kamaráda, který mlčí.
+     PROČ JSOU TO DVĚ POLOHY JEDNÉ OBRAZOVKY A NE DVĚ OBRAZOVKY. Podle
+     mapy sloučení (docs/16-backlog.md, položka 12) Pending pohlcuje
+     Promises, Proposals a Dnešek z Panelu. Slib a nabídka jsou tentýž
+     tvar: věta, protějšek, lhůta a jediná otázka "ozve se to samo, nebo
+     to musím zvednout já". Volič má proto dvě polohy a pod ním jeden
+     seznam, jedno hlavní číslo a jedno tlačítko dole, které mění jen
+     sloveso. Dvě obrazovky vedle sebe v nabídce znamenaly dvě zastávky
+     na jednu otázku.
 
-     Termín do 24 hodin hoří: svítí kontrolka a termín nabere plnou tuš. Stav
-     nese kontrolka i text, protože jas nesmí nést údaj sám. Lhůta je stejná
-     jako v hori() v data.js, aby panel a tenhle seznam říkaly totéž.
+     Dnešek stojí v boku napořád, v obou polohách. Je to jediná věc,
+     kterou Panel uměl a nikdo jiný ne: sliby s termínem na dnešek
+     a zápisy, které čekají v Inboxu. Není to třetí poloha voliče,
+     protože to není seznam k procházení, ale odpověď na otázku, co má
+     být hotové do večera.
 
-     Splněné se odškrtnou a propadnou dolů, potlačené. Nemizí: odškrtnutý slib
-     je doklad, že jsem to udělal, a zaškrtávátko se dá vzít zpátky.
+     SLÍBENO. Prošlé sliby jsou nahoře, ne zabalené v šuplíku. Seznam je
+     řazený podle termínu, takže to, co mělo být dávno hotové, leží první.
+     Schovat prošlý slib by znamenalo dělat z nástroje kamaráda, který
+     mlčí. Termín do 24 hodin hoří: svítí kontrolka a termín nabere plnou
+     tuš. Stav nese kontrolka i text, protože jas nesmí nést údaj sám.
+     Lhůta je stejná jako v hori() v data.js. Splněné se odškrtnou
+     a propadnou dolů, potlačené; nemizí, odškrtnutý slib je doklad, že
+     jsem to udělal, a zaškrtávátko se dá vzít zpátky. Slib bez termínu
+     neexistuje, tak nový vzniká ve dvou krocích, věta a lhůta.
 
-     Slib bez termínu neexistuje. Nový se proto zapisuje ve dvou krocích, věta
-     a lhůta, a bez vybrané lhůty nevznikne. Kdyby šel termín přeskočit, vznikl
-     by seznam přání, ne seznam závazků.
+     NABÍDKY. Hlavní číslo je součet toho, co leží u klientů bez odpovědi,
+     a vedle popisku svítí kontrolka ticha: nabídka bez odpovědi sedm dní
+     se musí hlásit sama, a je to stejná lhůta jako v hori() v data.js.
+     Ťuknutí na řádek posune stav dál. U odmítnuté se ptá na jeden důvod,
+     protože po dvaceti nabídkách je to to nejcennější v celém modulu:
+     jediné místo, kde je vidět, na čem obchod padá. Úspěšnost, důvod
+     a vzorek pro Runway stojí v boku, tedy v dráze kontextu, ne v čele:
+     jsou to čísla o seznamu, ne seznam.
 
-     Nad seznamem stojí filtr Já a Všichni, ve výchozí poloze Já: otázka, se
-     kterou se seznam otevírá, zní co mám dnes udělat, ne co dlužíme. Kreslí
-     se, jen když přístroj o víc lidech opravdu ví, a tehdy nese každý řádek
-     i majitele vedle klienta. Ťuknutím na jméno se slib přiřadí někomu
-     jinému, ťuknutím na zbytek řádku se odškrtne.
+     Filtr Já a Všichni sedí u popisku obrazovky a kreslí se, jen když
+     přístroj o víc lidech opravdu ví. Přepínač, který nemá co přepínat,
+     je šum.
+
+     Vystouplý předmět je jeden, tlačítko dole. Čísla, řádky, volič
+     i kontrolky jsou rytina a drážka.
 
      Prázdno je tady dobrá zpráva a musí tak i znít, takže stojí uprostřed
-     volné desky, ne zaražené pod linkou. Zbylé místo se dělí dvě ku jedné
-     mezi seznam a pás pod tlačítkem: tlačítko sedí nízko u palce a nad
-     lištou zůstává vzduch, ne díra. -->
+     volné desky, ne zaražené pod linkou. -->
 <style>
   /* Řádek slibu. Zaškrtávátko je z etalon.css, přibývá jen sloupec termínu
      a druhý řádek s tím, komu jsem to slíbil. Řádky se rovnají podle horní
@@ -37,21 +55,26 @@
   .s-sliby .komu {
     display: block;
     margin-top: 2px;
-    font-size: 12px;
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
     font-style: normal;
     color: var(--ink-3);
   }
-  .s-sliby .kdy { flex: none; font-size: 12px; color: var(--ink-3); }
+  .s-sliby .kdy {
+    flex: none;
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
+    color: var(--ink-3);
+  }
   .s-sliby .chk .lamp { flex: none; margin-top: 7px; }
   /* Hoří: kontrolka svítí a termín ztmavne na plnou tuš. Číslo se nezvětšuje,
      jen nabere kontrast, stejně jako řádek po splatnosti na Cash. */
   .s-sliby .chk.hori .kdy { color: var(--ink); }
 
-  /* Filtr Já a Všichni. Rytina nad seznamem, ne předmět: dvě slova vedle
-     sebe, stav nese kontrast tuše. Sedí pod popiskem v hlavičce, tedy ve
-     volném místě vedle čísla, aby seznamu neubral celý řádek. Stejný kus
-     mají Jobs a Inbox, ale každá obrazovka si ho kreslí sama, protože
-     sdílený je jen pohyb, ne geometrie.
+  /* Filtr Já a Všichni. Rytina u popisku obrazovky, ne předmět: dvě slova
+     vedle sebe, stav nese kontrast tuše. Není to volič: volič přepíná, na
+     co se dívám, filtr přepíná, čí to je, a dvě drážky vedle sebe by ty dvě
+     otázky slily do jedné.
      Prázdný filtr mizí docela. Když je v seznamu jen jeden člověk, modul
      do slotu nic nezapíše a přepínač, který nic nepřepíná, je šum. */
   .s-sliby .celo { min-width: 0; }
@@ -63,7 +86,7 @@
     border: 0;
     background: none;
     font: inherit;
-    font-size: 11px;
+    font-size: var(--t6);
     line-height: 1;
     color: var(--ink-3);
     text-shadow: var(--engrave);
@@ -71,15 +94,16 @@
   }
   .s-sliby .filtr .kdo.on { color: var(--ink); }
 
+  /* Kontrolka vedle popisku. Mimo hstack je to inline prvek, tak by rozměr
+     nedostala. Stav nese i text vedle ní, jas nesmí nést údaj sám. */
+  .s-sliby .znak { display: flex; align-items: center; gap: var(--s1); flex: none; }
+
   /* Majitel slibu. Stojí na řádku komu, tedy vedle klienta, ne na
      vlastním: slib má nejvýš dvě jména a druhý řádek by seznam natáhl.
      Ťuknutím se slib přiřadí někomu jinému, takže je to vlastní cíl
      uvnitř řádku a odsazení mu dělá plochu pro palec, aniž by řádek
      narostl. Vnější cíl řádku, tedy odškrtnutí, zůstává nedotčený:
-     closest v obsluze najde ten vnitřní dřív.
-     V appce je majitel vidět, jen když přístroj o víc lidech opravdu ví.
-     Když je všechno moje, je jméno u každého řádku šum, stejně jako
-     filtr, který nemá co přepínat. */
+     closest v obsluze najde ten vnitřní dřív. */
   .s-sliby .komu .majitel {
     display: inline-block;
     padding: 7px 3px;
@@ -92,12 +116,59 @@
     cursor: pointer;
   }
 
+  /* Řádek nabídky. Dvouúrovňový řádek z etalonu, přibývá jen zalamování:
+     jméno klienta i věta o stavu se zalomí uvnitř svého sloupce, částka
+     si drží svůj a nepřeteče z řádku ven. */
+  .s-sliby .item > div { min-width: 0; }
+  .s-sliby .item .txt,
+  .s-sliby .item .sub { overflow-wrap: anywhere; }
+  .s-sliby .item .sub .lamp {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 7px;
+  }
+
+  /* Zbytek splněných. Když jich je moc, nemá smysl je vypisovat, ale ani
+     zamlčet, kolik jich je. Je to rytý řádek, ne položka seznamu. */
+  .s-sliby .vic {
+    padding: 12px 0;
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
+    color: var(--ink-3);
+    border-top: 1px solid var(--rule-d);
+    box-shadow: inset 0 1px 0 var(--rule-l);
+  }
+
+  /* Rytý mikropopisek pod vzorkem. Je to věta, ne štítek, tak nemá verzálky
+     ani prostrkání, jen rytinu do desky. */
+  .s-sliby .pod {
+    font-size: var(--t6);
+    line-height: 1.45;
+    color: var(--ink-3);
+    text-shadow: var(--engrave);
+  }
+  /* Pásek vzorku. Pět políček je pět odpovědí, které váha nabídky
+     potřebuje, než přestane být cizím odhadem. Je to tentýž přístroj jako
+     fázový pásek zakázky, protože měří totéž: kolik z cesty je za mnou.
+     Popisek vlevo a počet vpravo jsou povinné, délka pásku nesmí nést
+     údaj sama. */
+  .s-sliby .vzorek i { height: 4px; }
+  /* Nejčastější důvod je slovo, ne číslo, ale stojí na místě čísla: je to
+     hodnota měření, jen se měří slovem. Dlouhý důvod se ořízne, aby
+     nepřetekl ze svého sloupce ven. */
+  .s-sliby .stats .stat .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-sliby .stats .stat .lbl { white-space: nowrap; }
+
+  /* Součet nad deset milionů. Zmenší se počítadlo, ne panel, a krok dolů
+     je celý stupeň stupnice, T1 na T1s, ne číslo vybrané okem. */
+  .s-sliby .hero.uzke { font-size: var(--t1s); line-height: var(--t1s-lh); letter-spacing: var(--t1s-ls); }
+
   /* Zbylé místo na desce. Slibů bývá málo a displej je vysoký, takže pod
      posledním řádkem zůstávala díra přes půl desky. Dělí se proto dvě ku
      jedné, dvě třetiny do seznamu a třetina pod tlačítko, aby nesedělo
      medailonu na hlavě. Roste se jen do plusu: při dlouhém seznamu
-     flex-grow nedělá nic a pravidlo stojí přesně nula bodů. Tentýž kus má
-     kartotéka i ponk zakázek. */
+     flex-grow nedělá nic a pravidlo stojí přesně nula bodů. Na desce se
+     plocha přepne na mřížku drah a flex-grow ztichne sám. */
   .s-sliby .roste2 { flex-grow: 2; }
   .s-sliby .roste1 { flex-grow: 1; }
 
@@ -112,15 +183,10 @@
   .s-sliby [data-p="seznam"] { display: flex; flex-direction: column; }
   .s-sliby [data-p="seznam"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
 
-  /* Zbytek splněných. Když jich je moc, nemá smysl je vypisovat, ale ani
-     zamlčet, kolik jich je. Je to rytý řádek, ne položka seznamu. */
-  .s-sliby .vic {
-    padding: 12px 0;
-    font-size: 12px;
-    color: var(--ink-3);
-    border-top: 1px solid var(--rule-d);
-    box-shadow: inset 0 1px 0 var(--rule-l);
-  }
+  /* Bok se na telefonu čte jako pokračování hlavy, ne jako druhá deska,
+     tak si mezi voličem a Dneškem drží týž krok jako sekce pod hlavičkou.
+     Na desce ho mřížka odsune do vlastní dráhy a odsazení dělá totéž. */
+  .s-sliby .deska-bok .dnesek { margin-top: var(--s3); }
 </style>
 <div class="phone">
   <div class="screen s-sliby">
@@ -134,7 +200,7 @@
 
       <div class="head-line mt3">
         <div class="celo">
-          <span class="lbl">Slíbeno</span>
+          <span class="lbl">Pending</span>
           <span class="filtr" data-p="filtr">
             <button class="kdo on" type="button" data-akce="kdo" data-kdo="ja"
                     aria-pressed="true">Já</button>
@@ -142,7 +208,56 @@
                     aria-pressed="false">Všichni</button>
           </span>
         </div>
-        <span class="num tab" data-p="pocet">3</span>
+        <span class="znak">
+          <i class="lamp" data-p="lampa"></i>
+          <span class="lbl" data-p="znameni">2 hoří dnes</span>
+        </span>
+      </div>
+
+      <!-- Hlavní číslo obrazovky, jedno na obě polohy voliče. Ve Slíbeno
+           je to počet otevřených slibů, v Nabídkách součet toho, co leží
+           bez odpovědi. Jednotku píše modul, protože se s polohou mění
+           i veličina. -->
+      <div class="pair mt3">
+        <span class="lbl" data-p="hlavaPopis">Visí na mně</span>
+        <div class="hero" data-p="hlava"><span data-p="hlavaCislo">3</span><span
+             class="unit" data-p="hlavaJednotka">sliby</span></div>
+      </div>
+
+      <div class="deska-bok">
+
+        <!-- Volič o dvou polohách. Zapuštěná drážka s ocelovým jezdcem
+             z katalogu doktríny: vlastní kontrastní token --ink-volic
+             z pixelového auditu a neviditelné rozšíření cíle na 44 bodů
+             průhledným rámem, tedy dvě věci, které se z knihoven převzít
+             nedaly. -->
+        <div class="volic mt3" data-rada="poloha" style="--segu:2"
+             role="group" aria-label="Co visí">
+          <i class="jezdec" aria-hidden="true"></i>
+          <button class="seg on" type="button" data-akce="poloha" data-id="sliby"
+                  aria-pressed="true">Slíbeno</button>
+          <button class="seg" type="button" data-akce="poloha" data-id="nabidky"
+                  aria-pressed="false">Nabídky</button>
+        </div>
+
+        <div class="dnesek">
+          <span class="lbl">Dnešek</span>
+          <!-- Řádky jsou 44 bodů, ne hustých 36, jaké měly na Panelu.
+               Řádek s Inboxem někam vede, takže je to cíl dotyku, a ten má
+               podle doktríny (03-design.md, Přístupnost bod 9) 44 bodů.
+               Hustá hustota je pro řádky, na které se neťuká. -->
+          <div class="list" data-p="dnesek">
+            <div class="row">
+              <span class="k">Podklad k faktuře 002</span>
+              <span class="v muted">dnes</span>
+            </div>
+            <div class="row" data-go="hromadka">
+              <span class="k">V Inboxu</span>
+              <span class="v muted">3 zápisy</span>
+            </div>
+          </div>
+        </div>
+
       </div>
 
       <div class="rule bleed mt3"></div>
@@ -182,8 +297,38 @@
 
       </div>
 
+      <!-- Druhý kus boku. Kontext k seznamu, tedy úspěšnost, na čem obchod
+           padá, a vzorek pro Runway. Kreslí se jen v poloze Nabídky:
+           u slibů se nic z toho neměří, takže ve fragmentu, kde volič
+           stojí na Slíbeno, je schovaný. Obě polohy naráz ukázat nejde
+           a galerie má ukazovat tu, na které se obrazovka otvírá. -->
+      <div class="deska-bok" data-p="kontext" hidden>
+        <div class="stats divided">
+          <div class="stat">
+            <div class="n tab">50 %</div>
+            <span class="lbl" title="Podíl přijatých z rozhodnutých nabídek">Úspěšnost</span>
+          </div>
+          <div class="stat">
+            <div class="n">Cena</div>
+            <span class="lbl" title="Nejčastější důvod odmítnutí">Padá na</span>
+          </div>
+        </div>
+        <div class="hstack mt2">
+          <span class="lbl nowrap">Vzorek</span>
+          <div class="phases vzorek grow" role="img"
+               aria-label="Vzorek pro Runway, 2 z 5 odpovězených nabídek, váha je cizí odhad">
+            <i class="done"></i><i class="done"></i><i></i><i></i><i></i>
+          </div>
+          <span class="lbl nowrap">2 z 5</span>
+        </div>
+        <div class="pod mt1">
+          Runway zatím váží nabídky cizím odhadem, 40 %. Tvoje číslo nastoupí
+          od pěti odpovědí, chybí 3 odpovědi.
+        </div>
+      </div>
+
       <div class="center mt3 roste1">
-        <button class="pill solid" data-akce="novy">Slíbit</button>
+        <button class="pill solid" data-akce="novy"><span data-p="akce">Slíbit</span></button>
       </div>
 
     </div>

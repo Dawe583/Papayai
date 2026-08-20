@@ -1,69 +1,88 @@
-<!-- Runway. Oddíl C z docs/08-cim-nahradit-cas.md, v liště na místě, kde býval Čas.
-     Odpovídá na jedinou otázku: do kdy mám z čeho žít.
+<!-- Runway. Oddíl C z docs/08-cim-nahradit-cas.md, v liště na místě, kde
+     býval Čas. Odpovídá na jedinou otázku: do kdy mám z čeho žít.
+
+     SLOUČENÍ TŘÍ OBRAZOVEK DO JEDNÉ, podle mapy v docs/16-backlog.md,
+     položce 12. Runway pohltil Scenarios a Audit. Deska Runwaye se
+     nemění, přibyl pod ní oddíl Audit a rytá řádka, ze které se vysune
+     Scenarios.
+
+     PROČ AUDIT ODDÍLEM A SCENARIOS PLOCHOU. Audit odpovídá na otázku
+     "proč je runway tak krátká", tedy na druhou půlku téže otázky, a je
+     to čtení: tři nálezy a čtyři čísla, nic, na co by se sahalo. Patří
+     tedy na tutéž desku, jen pod čáru a bez vlastního velkého čísla.
+     Scenarios je ovladač, tedy pult s pěti pákami a jediný vystouplý
+     předmět, který kolem sebe potřebuje ticho; na desce Runwaye by byl
+     druhý vystouplý předmět a rozbil by pravidlo o jednom předmětu na
+     desku. Vysune se proto z ryté řádky pod grafem.
+
+     ZTRÁTA UŽ NENÍ HLAVNÍ ČÍSLO. Audit ji nesl v řezu hlavního čísla
+     a jeho hlavička to sama zdůvodňovala větou "dvě velká čísla na jedné
+     obrazovce porušují typografické pravidlo, a proto je z toho obrazovka
+     vlastní". Po sloučení je hlavní číslo desky jedno, a je to runway;
+     ztráta jde o krok níž, na T3, tedy tam, kde stojí ostatní vedlejší
+     čísla appky. Zónová doktrína to žádá taky: ČELO nese právě jedno
+     hlavní číslo.
+
+     DVĚ DRÁHY. Do ČELA jde runway s jednotkou a datem, dvanáctiměsíční
+     graf přes celou dráhu, řádek s kontrolkou a chybějící částkou, cesta
+     na Scenarios, seznam Co přijde a pod čarou nálezy Auditu. Do BOKU
+     jdou statistiky: Jisté, Vážené a Odtok jako legenda grafu, pod nimi
+     tři čísla Auditu, která do součtu nejdou, a věty o původu dat. Věta
+     o vahách fází dnes visela na konci obrazovky, kde ji nikdo nečetl.
 
      Hlavní číslo je runway v týdnech a hned u něj datum, protože datum se
-     čte rychleji než poměr. Jednotka a datum stojí vedle číslice, ne pod ní:
-     čte se to pořád jako jedna věta a ušetří to řádek, který na téhle
-     obrazovce není. Číslo jede odometrem, tedy počítadlem na hřídeli, protože
-     je to stav za delší dobu. Klapky patří obrazovce Cash a ta je v appce jedna.
+     čte rychleji než poměr. Jednotka a datum stojí vedle číslice, ne pod
+     ní: čte se to pořád jako jedna věta. Číslo jede odometrem, protože je
+     to stav za delší dobu. Klapky patří obrazovce Cash a ta je jedna.
 
      Runway se nedá spočítat bez stavu účtu. Když zůstatek chybí, na místě
-     hlavního čísla nestojí nula ani odhad, ale výzva ho doplnit. Nula by byla
-     lež a odhad ještě horší, protože se tváří jako údaj. Tlačítko výzvy je
-     jediný vystouplý předmět téhle obrazovky, a je tu jen tehdy, když chybí
-     zůstatek. Jinak je celá obrazovka rytina.
+     hlavního čísla nestojí nula ani odhad, ale výzva ho doplnit. Nula by
+     byla lež a odhad ještě horší, protože se tváří jako údaj. Tlačítko
+     výzvy je jediný vystouplý předmět téhle obrazovky, a je tu jen tehdy,
+     když chybí zůstatek. Jinak je celá deska rytina.
 
      Graf je dvanáct dvoudílných sloupců. Dole nasmlouvané a jisté peníze,
      nad nimi vážená pipeline jen jako šrafovaný obrys: stejná veličina,
-     menší jistota, rozdíl nese materiál a ne barva. Vodorovná linka je odtok
-     za měsíc. Sloupec, který poprvé klesne pod linku, dostane čárkovaný rám
-     do výše linky, plnou tuš popisku a pomalý pulz. Tohle je celý smysl
-     obrazovky, tak je to jediná věc v grafu, která se hýbe.
+     menší jistota, rozdíl nese materiál a ne barva. Vodorovná linka je
+     odtok za měsíc. Sloupec, který poprvé klesne pod linku, dostane
+     čárkovaný rám do výše linky, plnou tuš popisku a pomalý pulz. Tohle
+     je celý smysl obrazovky, tak je to jediná věc v grafu, která se hýbe.
+
+     GRAF SE PŘEPÍNÁ PODLE SVÉ VLASTNÍ ŠÍŘKY, ne podle okna. V ČELE měří
+     564 bodů a vejde se do něj vyšší pás s většími rozestupy, na telefonu
+     má dráha kolem 334 a pás se musí srazit, jinak by dvanáct sloupců
+     bylo dvanáct vlasů. Práh je 400 bodů dráhy a ptá se ho @container nad
+     obalem grafu. Prohlížeč, který kontejnerové dotazy neumí, dostane
+     sraženou podobu, tedy dnešní stav; je to tentýž pád jako u drah.
 
      Řádek pod grafem a graf mluví o dvou různých věcech a je to schválně.
-     Graf ukazuje první měsíc, kdy příjem nepokryje odtok, tedy XI. Řádek
-     ukazuje nejbližší díru, tedy měsíc, kdy dojdou i peníze z účtu, a to je
+     Graf ukazuje první měsíc, kdy příjem nepokryje odtok. Řádek ukazuje
+     nejbližší díru, tedy měsíc, kdy dojdou i peníze z účtu, a to je
      o měsíc později. Pod linkou se dá chvíli žít z rezervy, ale ne dlouho.
 
-     Vážená pipeline stojí na vahách fází a ty jsou zatím cizí odhad z blogů
-     dodavatelů CRM. Rytý mikropopisek pod seznamem to říká rovnou, protože
-     bez toho si člověk do výhledu lže směrem nahoru.
+     Nálezů Auditu je nejvýš tři: čtvrtý znamená, že jsou špatně prahy, ne
+     že chybí řádek. Prázdno je stav: když nálezy nejsou, zmizí i ztráta,
+     protože nula by tvrdila, že se nic neztrácí. To appka neví, ví jen,
+     že nenašla vzorec.
 
-     Dvě položky jsou ukázka tvaru, ne celý seznam. V appce jich seznam
-     unese, kolik jich je, a plocha se roluje. Čísla ve fragmentu jsou
-     návrhová pravda, v appce je přepíše kresli(). -->
+     Dvě položky a tři nálezy jsou ukázka tvaru, ne celý seznam. Čísla ve
+     fragmentu jsou návrhová pravda, v appce je přepíše kresli(). -->
 <style>
   /* Prázdno a schované varianty hlavního čísla. Ruční značku hidden systém
      nemá a musí přebít i prvky s vlastním display. */
   .s-vyhled [hidden] { display: none !important; }
 
-  /* Tři čísla vedle sebe v šířce panelu. Popisek se do třetiny šířky vejde
-     jen na jeden řádek, tak je krátký. Nad milion se zmenší tisk, ne panel.
-     Velikost je táž jako u tří čísel na Cash, rok: jsou to tytéž
-     druhotné údaje na téže desce a neměly by se lišit obrazovku od
-     obrazovky. */
-  .s-vyhled .stats .stat .n { font-size: 20px; white-space: nowrap; }
-  .s-vyhled .stats.uzke .stat .n { font-size: 17px; }
-  .s-vyhled .stats .stat .lbl { white-space: nowrap; }
-
-  /* Tři čísla jsou legenda grafu pod nimi, ne tři volné údaje. Každé nese
+  /* Tři čísla nad grafem jsou jeho legenda, ne tři volné údaje. Každé nese
      značku toho, čím je v grafu nakreslené: jisté plným dílem sloupce,
-     vážené šrafovaným obrysem, odtok vodorovnou linkou. Táž mluva jako
-     legenda nad grafem roku na Cash, rok.
+     vážené šrafovaným obrysem, odtok vodorovnou linkou. Značka je kresba
+     grafu, tedy věc, na kterou systém token nemá.
 
-     Tím taky zmizel popisek, který na desce stál dvakrát. Slovo ODTOK
-     bylo jednou popiskem statistiky a podruhé štítkem u linky v grafu,
-     obojí zarovnané na pravou hranu desky a jen jednatřicet bodů od
-     sebe, takže se dvojice četla jako překlep. Číslo si žádá plnou
-     velikost, tak zůstalo ve statistice, a z grafu je štítek pryč:
-     linku vysvětlí značka u popisku, stejně jako sloupce. */
+     Tím taky zmizel popisek, který na desce stál dvakrát: slovo ODTOK bylo
+     jednou popiskem statistiky a podruhé štítkem u linky v grafu, obojí
+     zarovnané na pravou hranu a jen jednatřicet bodů od sebe. */
   .s-vyhled .stats .stat .lbl { display: flex; align-items: center; gap: 5px; }
   .s-vyhled .stats .stat .lbl i {
-    width: 6px;
-    height: 8px;
-    flex: none;
-    border-radius: 1px;
-    background: var(--ink-2);
+    width: 6px; height: 8px; flex: none; border-radius: 1px; background: var(--ink-2);
   }
   .s-vyhled .stats .stat .lbl i.vaz {
     background: repeating-linear-gradient(135deg, var(--ink-3) 0 1px, transparent 1px 4px);
@@ -72,55 +91,28 @@
   /* Odtok je v grafu vodorovná linka, tak je i jeho značka linka a ne
      dlaždice. Táž tuš a táž tloušťka jako linka samotná. */
   .s-vyhled .stats .stat .lbl i.mez {
-    width: 9px;
-    height: 0;
-    border-radius: 0;
-    background: none;
+    width: 9px; height: 0; border-radius: 0; background: none;
     border-top: 1px solid var(--ink-2);
   }
 
-  /* Prázdný stav sedí ve stejné dráze jako seznam, který nahrazuje, tedy
-     krok pod hlavičkou. Komponenta si nese s3, protože jinde v appce nad
-     ní hlavička nestojí. */
-  .s-vyhled .stage > .prazdno { margin-top: var(--s2); }
-
-  /* Nad prahem stojí tři čísla vedle runwaye, ne pod ním. Mechanika je
-     ve vlastním stylu Panelu, tady je značka a dvě čísla: hlava měří
-     165 bodů, takže vedle ní zbývalo 455 bodů prázdna, a Runway je
-     přitom z obrazovek s hlavním číslem ta nejplnější, pod obsahem jí
-     nad prahem zbývalo jen 136 bodů. Přesunutím tří čísel nahoru se
-     uvolní řádek pro graf, který je tady to hlavní.
-
-     Bez zůstatku se runway spočítat nedá a místo čísla stojí výzva
-     s větou a tlačítkem. Věta ani tlačítko se do úzké dráhy hlavy,
-     která se měří podle čísla, nevejdou, tak se
-     v tom stavu mřížka ruší celá a obrazovka se skládá pod sebe jako
-     na telefonu. Prohlížeč, který :has() neumí, dostane totéž, tedy
-     jeden sloupec, což je stav před touhle úpravou. */
-  @media (min-width: 900px) {
-    /* Tři čísla stojí uprostřed hlavy, ne na její spodní hraně. Hlava je
-       vysoká podle číslice runwaye a tři nízké údaje dosednuté na její
-       spodní hranu vypadaly, jako by spadly. Na střed drží řádek pohromadě
-       a legenda je pak stejně daleko od grafu, jako je od čísla. */
-    .app .s-vyhled .stage > .deska-bok { align-self: center; }
-
-    .app .s-vyhled .stage:has([data-p="vyzva"]:not([hidden])) { display: flex; }
-    /* Zrušit se musí i dosednutí boku na spodní hranu hlavy. V mřížce
-       je to svislé zarovnání, ve sloupci vodorovné, takže by tři čísla
-       odjela k pravému okraji plochy. */
-    .app .s-vyhled .stage:has([data-p="vyzva"]:not([hidden])) > .deska-bok { align-self: stretch; }
+  /* ===== GRAF =====
+     Sloupce jsou komponenta .bars z etalon.css a příslušenství stupnice
+     taky, tady přibývá jen druhý díl sloupce a to, co se mění s šířkou
+     dráhy. Popisek leží uvnitř pásu, proto základna sedí dvacet bodů
+     nade dnem, ne na dně. Modul žádnou z těch dvou hodnot nezná: píše
+     procenta, takže mezi CSS a JS není rovnice. */
+  .s-vyhled .bars,
+  .s-vyhled .graf .ref { --pas-graf: 68px; --zaklad-graf: 20px; }
+  .s-vyhled .bars { gap: 4px; }
+  /* Nad 400 body dráhy má graf místo na vyšší pás a větší rozestupy.
+     Pravidlo musí obarvit POTOMKY obalu, ne obal sám: kontejnerový dotaz
+     se ptá kontejneru a na něj samotný nedosáhne, proto se obě čísla
+     píšou i na rysku a ne jen na pás. */
+  @container graf (min-width: 400px) {
+    .s-vyhled .bars,
+    .s-vyhled .graf .ref { --pas-graf: 96px; }
+    .s-vyhled .bars { gap: 8px; }
   }
-
-  /* Graf. Sloupce jsou komponenta .bars z etalon.css, tady přibývá druhý
-     díl sloupce, základna a linka odtoku. Plocha pro sloupce je 68 minus
-     popisek 12 minus jeho odsazení 8, tedy 48, a stejné číslo má modul
-     v konstantě VYSKA. Když se změní jedno, musí se druhé taky. */
-  .s-vyhled .graf { position: relative; }
-  /* Výšku pásu i polohu základny drží komponenta .bars z etalon.css.
-     Popisek leží uvnitř pásu, proto základna sedí 20 bodů nade dnem,
-     ne na dně. Modul už žádnou z těch dvou hodnot nezná: píše
-     procenta, takže se rovnice mezi CSS a JS zrušila. */
-  .s-vyhled .bars { --pas: 68px; --zaklad: 20px; gap: 4px; }
   /* Mezera mezi díly by z jedné hodnoty udělala dvě, tak je nula.
      Odsazený je jen popisek pod sloupcem. */
   .s-vyhled .bars .bar { gap: 0; }
@@ -151,45 +143,24 @@
   }
   .s-vyhled .bars .bar.dira span { color: var(--ink); }
 
-  /* Základnu kreslí komponenta .bars. Zůstává tu jen linka odtoku,
-     ta je vlastní: základna je papír, linka je mez, a musí jít přes
-     sloupce, ne pod nimi. Štítek u ní žádný není, jméno i číslo nese
-     legenda ve statistikách nad grafem, viz poznámka u ní. */
-  .s-vyhled .graf .linka {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 0;
-    z-index: 2;
-    border-top: 1px solid var(--ink-2);
-    pointer-events: none;
-    transition: bottom 0.42s var(--ease);
-  }
-
-  /* Položky pipeline. Řádek je nižší než jinde v appce, protože nad ním
-     stojí hlavní číslo, tři statistiky a graf. Dlouhé jméno se zalomí uvnitř
-     svého sloupce, částka nad milion si drží vlastní. Nic nepřeteče ven. */
-  /* Jen svislé odsazení. Vodorovné patří rámu: řádek, na který se dá
-     ťuknout, si v app.css bere deset bodů na každou stranu jako cíl pro
-     palec. Zkratka padding by je smazala a text by vylezl z panelu ven. */
-  .s-vyhled .item { padding-top: 9px; padding-bottom: 9px; }
+  /* Položky pipeline a nálezy Auditu. Dlouhé jméno se zalomí uvnitř svého
+     sloupce, částka nad milion si drží vlastní. Nic nepřeteče ven. Místní
+     odsazení řádku 9 bodů je pryč: hustotu drží etalon a řádek je od téhle
+     chvíle na 60 bodech jako všude jinde v appce. */
   .s-vyhled .item > div { min-width: 0; }
   .s-vyhled .item .txt,
   .s-vyhled .item .sub { overflow-wrap: anywhere; }
   .s-vyhled .item .txt { line-height: 1.3; }
   .s-vyhled .item .sub { margin-top: 2px; line-height: 1.3; }
-  /* Váha v procentech sedí pod částkou, ne vedle ní: je to poznámka
-     k tomu číslu, ne druhý údaj na řádku. */
+  /* Váha v procentech a druh peněz sedí pod částkou, ne vedle ní: je to
+     poznámka k tomu číslu, ne druhý údaj na řádku. */
   .s-vyhled .item .side .sub { display: block; }
 
-  /* Rytý mikropopisek. Je to věta, ne štítek, tak nemá verzálky ani
-     prostrkání, jen rytinu do desky. */
-  .s-vyhled .pod {
-    font-size: 12px;
-    line-height: 1.45;
-    color: var(--ink-3);
-    text-shadow: var(--engrave);
-  }
+  /* Cesta na Scenarios. Řádek s hodnotou vpravo, tedy jednoúrovňová
+     hustota 44 bodů z etalonu, protože se do něj ťuká. Šipka je táž linka
+     jako u zpětné šipky, jen otočená. */
+  .s-vyhled .cesty .v { display: flex; align-items: center; gap: var(--s1); }
+  .s-vyhled .cesty svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none; flex: none; }
 </style>
 <div class="phone">
   <div class="screen s-vyhled" data-slot="vyhled">
@@ -206,8 +177,7 @@
 
         <div data-p="runway">
           <!-- Jednotka a datum stojí vedle číslice, ne pod ní. Čte se to
-               pořád jako jedna věta a ušetří to řádek, který na téhle
-               obrazovce není. -->
+               pořád jako jedna věta a ušetří to řádek. -->
           <div class="hstack" data-p="cislo">
             <div class="hero" data-p="tydnu">14</div>
             <div>
@@ -235,6 +205,10 @@
         </div>
       </div>
 
+      <!-- BOK, první díl: legenda grafu. Ve značkách hned za hlavou,
+           protože v něm není jediný prvek, na který jde zaostřit, takže
+           tabulátor z hlavičky do kontextu skočit nemůže. Na telefonu tím
+           stojí legenda nad grafem, ke kterému patří. -->
       <div class="stats mt3 deska-bok" data-p="staty">
         <div class="stat">
           <div class="n" data-p="jiste">100 000</div>
@@ -250,47 +224,53 @@
         </div>
       </div>
 
-      <div class="graf mt2">
+      <div class="graf mt3">
         <div class="bars" data-p="sloupce" role="img"
              aria-label="Dvanáct měsíců dopředu, příjem proti odtoku">
           <div class="bar plny">
-            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:42px"></i><span></span>
+            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:88%"></i><span></span>
           </div>
           <div class="bar">
-            <i class="chybi"></i><i class="vazene" style="height:9px"></i><i class="jiste" style="height:30px"></i><span></span>
+            <i class="chybi"></i><i class="vazene" style="height:19%"></i><i class="jiste" style="height:63%"></i><span></span>
           </div>
           <div class="bar">
-            <i class="chybi"></i><i class="vazene" style="height:8px"></i><i class="jiste" style="height:20px"></i><span>říj</span>
+            <i class="chybi"></i><i class="vazene" style="height:17%"></i><i class="jiste" style="height:42%"></i><span>říj</span>
           </div>
           <div class="bar dira">
-            <i class="chybi" style="height:12px"></i><i class="vazene" style="height:7px"></i><i class="jiste" style="height:11px"></i><span>lis</span>
+            <i class="chybi" style="height:25%"></i><i class="vazene" style="height:15%"></i><i class="jiste" style="height:23%"></i><span>lis</span>
           </div>
           <div class="bar">
-            <i class="chybi"></i><i class="vazene" style="height:6px"></i><i class="jiste" style="height:8px"></i><span></span>
+            <i class="chybi"></i><i class="vazene" style="height:13%"></i><i class="jiste" style="height:17%"></i><span></span>
           </div>
           <div class="bar">
-            <i class="chybi"></i><i class="vazene" style="height:4px"></i><i class="jiste" style="height:5px"></i><span>led</span>
+            <i class="chybi"></i><i class="vazene" style="height:8%"></i><i class="jiste" style="height:10%"></i><span>led</span>
           </div>
           <div class="bar">
-            <i class="chybi"></i><i class="vazene" style="height:3px"></i><i class="jiste" style="height:4px"></i><span></span>
+            <i class="chybi"></i><i class="vazene" style="height:6%"></i><i class="jiste" style="height:8%"></i><span></span>
           </div>
           <div class="bar">
-            <i class="chybi"></i><i class="vazene" style="height:3px"></i><i class="jiste" style="height:3px"></i><span></span>
+            <i class="chybi"></i><i class="vazene" style="height:6%"></i><i class="jiste" style="height:6%"></i><span></span>
           </div>
           <div class="bar plny">
-            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:3px"></i><span>dub</span>
+            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:6%"></i><span>dub</span>
           </div>
           <div class="bar plny">
-            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:3px"></i><span></span>
+            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:6%"></i><span></span>
           </div>
           <div class="bar plny">
-            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:3px"></i><span></span>
+            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:6%"></i><span></span>
           </div>
           <div class="bar plny">
-            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:3px"></i><span>čvc</span>
+            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:6%"></i><span>čvc</span>
           </div>
         </div>
-        <i class="linka" data-p="linka" style="bottom:40px"></i>
+        <!-- Odtok je mez na stupnici, tedy táž součástka jako ryska
+             průměru na Cash: leží nad sloupci, měří se od základny a
+             posouvá se procentem vlastní výšky. Do sloučení to byla
+             vlastní linka posouvaná v bodech a modul si kvůli ní držel
+             dvě konstanty (VYSKA 48 a ZAKLAD 20), které musely sedět
+             s čísly v tomhle bloku. Odešly obě. -->
+        <i class="ref plna" data-p="linka" style="transform:translateY(-42%)"></i>
       </div>
 
       <!-- Věta pod grafem je jeho závěr, ne další sekce, tak k němu
@@ -298,6 +278,15 @@
       <div class="hstack mt1">
         <i class="lamp" data-p="lampa"></i>
         <span class="txt grow" data-p="dira">Od prosince chybí 30 000 Kč.</span>
+      </div>
+
+      <!-- Cesta na Scenarios. Vysune se plocha s pultem, obrazovka se
+           nemění: je to pořád tatáž runway, jen se na ni ptám "co když". -->
+      <div class="list cesty mt3">
+        <div class="row" data-go="scenarios">
+          <span class="k">Scenarios, co když</span>
+          <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
+        </div>
       </div>
 
       <!-- Odsud začíná jiná věc: ne výhled, ale jeho zdroj. Sekce se
@@ -325,7 +314,7 @@
         </div>
       </div>
 
-      <div class="prazdno" data-p="prazdno" hidden>
+      <div class="prazdno mt2" data-p="prazdno" hidden>
         <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg>
         <b>Nic se neblíží</b>
@@ -333,8 +322,102 @@
         odtok a runway se krátí sám.
       </div>
 
-      <div class="pod mt1" data-p="puvod">
-        Váhy fází jsou cizí odhad, ne tvoje čísla. Vlastní bude u nabídky.
+      <div class="rule bleed mt3"></div>
+
+      <!-- ODDÍL AUDIT. Odpovídá na druhou půlku téže otázky: proč je
+           runway tak krátká. Runway se dívá dopředu, tenhle oddíl dvanáct
+           měsíců zpátky. Ztráta sčítá jenom peníze, které nedorazí; posun,
+           riziko a příležitost stojí v boku a do součtu nejdou. Kdyby se
+           sečetly, lže si člověk sám směrem nahoru, a to je přesně ta
+           chyba, kterou má oddíl odhalovat. Proto nese druh každý řádek
+           seznamu. -->
+      <div class="head-line mt3">
+        <span class="lbl">Audit</span>
+        <span class="lbl" data-p="auditPocet">3 nálezy</span>
+      </div>
+
+      <div data-p="auditNalezeno">
+        <div class="hstack mt2">
+          <div class="num tab"><span data-p="ztrata">40 000</span> Kč ročně</div>
+        </div>
+        <div class="txt dim mt1" data-p="auditVeta">Ztráta, peníze, které nedorazí.</div>
+
+        <div data-p="auditSeznam" class="mt2">
+
+          <div class="item" data-akce="nalez" data-id="R12-k4">
+            <div>
+              <div class="txt">Klient se odmlčel</div>
+              <div class="sub">Klient A, ticho 7 měsíců</div>
+            </div>
+            <span class="side txt tab">60 000<span class="sub">příležitost</span></span>
+          </div>
+
+          <!-- R13 nemá u id předmět, je to jeden nález přes všechny
+               zakázky pod ceníkem. Tvar id je závazný, viz smlouvu. -->
+          <div class="item" data-akce="nalez" data-id="R13">
+            <div>
+              <div class="txt">Sleva proti vlastnímu ceníku</div>
+              <div class="sub">2 zakázky pod ceníkem</div>
+            </div>
+            <span class="side txt tab">40 000<span class="sub">ztráta</span></span>
+          </div>
+
+          <div class="item" data-akce="nalez" data-id="R4-k2">
+            <div>
+              <div class="txt">Klient platí pozdě</div>
+              <div class="sub">Klient D, medián 18 dní pozdě</div>
+            </div>
+            <span class="side txt tab">10 000<span class="sub">posun</span></span>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="prazdno mt2" data-p="auditPrazdno" hidden>
+        <b>Uklizeno</b>
+        Audit projel dvanáct měsíců zpátky a nenašel vzorec, kterým by utíkaly
+        peníze. Prošel osm pravidel: slevu proti vlastnímu ceníku, nezaplacené
+        zálohy, nevystavené podklady, nabídky bez odpovědi, klienty, kteří platí
+        pozdě nebo se odmlčeli, fázi, ve které se stojí, a limit DPH. Prahy jsou
+        schválně vysoko: nález, který svítí pořád, není nález.
+      </div>
+
+      <!-- BOK, druhý díl. Ve značkách poslední, protože doktrína chce
+           pořadí hlava, ČELO, BOK, a tady už zaostřitelné prvky být můžou.
+           Tři čísla Auditu, která do součtu nejdou, a věty o původu dat.
+           Věta o vahách fází dosud visela na konci obrazovky pod
+           pipeline, kde ji nikdo nečetl, a přitom bez ní si člověk do
+           výhledu lže směrem nahoru. -->
+      <div class="deska-bok" data-p="bokAudit">
+        <!-- Tři čísla se schovávají spolu s nálezy. Bez nálezů by tu
+             stály tři popisky nad prázdnem, protože kresli() Auditu se
+             v prázdném stavu k číslům vůbec nedostane; věty o původu dat
+             pod nimi platí pořád, tak zůstávají venku. -->
+        <div data-p="auditPodCarou">
+          <span class="lbl mt3">Do součtu nejde</span>
+          <div class="stats mt2" data-p="auditStaty">
+            <div class="stat">
+              <div class="n tab" data-p="posun">10 000</div>
+              <span class="lbl" title="Peníze, které dorazí později">Posun</span>
+            </div>
+            <div class="stat">
+              <div class="n tab" data-p="riziko">0</div>
+              <span class="lbl" title="Expozice, může a nemusí">Riziko</span>
+            </div>
+            <div class="stat">
+              <div class="n tab" data-p="prilezitost">60 000</div>
+              <span class="lbl" title="Co není sjednané">Příležitost</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pod mt3" data-p="puvod">
+          Váhy fází jsou cizí odhad, ne tvoje čísla. Vlastní bude u nabídky.
+        </div>
+        <div class="pod mt2">
+          Audit čte dvanáct měsíců zpátky a nálezy jsou nejvýš tři. Čtvrtý
+          by znamenal, že jsou špatně prahy, ne že chybí řádek.
+        </div>
       </div>
 
     </div>

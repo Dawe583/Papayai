@@ -774,6 +774,26 @@ body::after {
 .right { text-align: right; }
 .center { text-align: center; }
 
+/* Rytá věta pod skupinou: odkud čísla jsou a co se do nich počítá. Není
+   to štítek, tedy žádné verzálky ani prostrkání, jen rytina do desky.
+
+   PROČ TEĎ. Do téhle chvíle si ty čtyři deklarace opisoval každý fragment
+   zvlášť a pokaždé stejně: 30-report.html, 32-github.html,
+   33-pripojeni.html a s jinou tuší 13-nastaveni.html. Čtvrté místo je ta
+   chvíle, kdy se součástka stěhuje do katalogu. Rám s ní přitom už počítá:
+   app.css jí dává strop prózy --mera-text 444 jménem, aniž by ji kdokoli
+   definoval.
+
+   T6 je 12 bodů, tedy táž velikost, jakou si fragmenty psaly ručně.
+   Řádkování je 1.45, ne 16 z T6: poznámka se čte po řádcích a pevných
+   šestnáct by dvouřádkovou větu slepilo. */
+.pod {
+  font-size: var(--t6);
+  line-height: 1.45;
+  color: var(--ink-3);
+  text-shadow: var(--engrave);
+}
+
 /* ============================================================
    ROZESTUPY. Jiné hodnoty se nepoužívají.
    ============================================================ */
@@ -2958,10 +2978,15 @@ textarea.psaci { resize: none; line-height: 1.55; }
    než nejmenší skutečný díl, aby se prázdno nedalo splést s částkou.
    ============================================================ */
 .bars {
-  --pas: 84px;
+  /* Výška pásu a poloha základny se dají nastavit na OBALU .graf, ne jen
+     na samotném pásu: mez na stupnici (.graf .ref) leží mimo pás a obě
+     čísla potřebuje taky. Kdyby si je pás držel jen sám, obal by na ně
+     nedosáhl a obrazovka by je musela psát dvakrát, jak to do 19. srpna
+     dělala 14-kasa-rok.html. */
+  --pas: var(--pas-graf, 84px);
   /* Kde leží základna, měřeno ode dna komponenty. Runway má popisek
      uvnitř pásu, takže tam základna sedí nad ním, ne na dně. */
-  --zaklad: 0px;
+  --zaklad: var(--zaklad-graf, 0px);
   position: relative;
   display: flex;
   align-items: flex-end;
@@ -3031,6 +3056,113 @@ textarea.psaci { resize: none; line-height: 1.55; }
   color: var(--ink-3);
   /* Rytina. Popisky grafu ji jako jediné mikropopisky v appce neměly,
      takže ležely na desce místo v ní (proti .lbl výš v tomhle souboru). */
+  text-shadow: var(--engrave);
+}
+
+/* ===== OBAL GRAFU A JEHO TŘI PŘÍSLUŠENSTVÍ =====
+   Krok 2 z přestavby grafů, tentokrát vynucený sloučením obrazovek.
+   Popisek uvnitř pásu, číslo nad sloupcem, strop stupnice a ryska
+   průměru si do 19. srpna psaly obrazovky samy, dvěma skoro stejnými
+   bloky (14-kasa-rok 216 řádků, 23-vyhled 157). Obojí je příslušenství
+   stupnice, ne vlastnost obrazovky, tak bydlí u komponenty.
+
+   Obal se ptá SVOJÍ šířky, ne okna: graf stojí v ČELE, které na stole
+   měří 564 a na telefonu šířku plochy, a přepnutí na hustou sazbu se
+   proto řídí dráhou. Prohlížeč bez @container dostane širokou sazbu,
+   tedy stav před touhle úpravou. */
+.graf { position: relative; container-type: inline-size; container-name: graf; }
+
+/* Popisek pod sloupcem uvnitř pásu. Pevná výška i tam, kde je prázdný,
+   jinak by se základna stupnice zvlnila. Vlastní třída, ne holé span:
+   span chytá i obal dvojice a srazil by sloupce na výšku popisku. */
+.bars .bar .pop {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 12px;
+  line-height: 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Číslo nad sloupcem, jen u té pozice, na které se stojí. Leží mimo tok,
+   takže sloupci nebere ani bod výšky a nemůže ho srazit. */
+.bars .bar .cif {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--zaklad) + 100%);
+  transform: translateX(-50%);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink);
+  text-shadow: var(--engrave);
+  pointer-events: none;
+}
+.bars .bar .cif:empty { display: none; }
+
+/* Strop stupnice u horní hrany pásu. Rytý a tichý: je to měřítko, ne
+   hodnota, takže nesmí přetáhnout pozornost sloupcům. Bez něj je pás
+   bezrozměrný a z grafu nejde přečíst, jestli je nejvyšší měsíc padesát
+   tisíc nebo půl milionu. */
+.graf .strop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  text-shadow: var(--engrave);
+  pointer-events: none;
+}
+.graf .strop[hidden] { display: none; }
+
+/* Mez na stupnici, tedy měsíční průměr na Cash a odtok na Runway.
+   Základnu i sloupce kreslí komponenta, tohle je mez, takže musí jít
+   PŘES sloupce, ne pod nimi. Vlastní box má dolní hranu na základně
+   a výšku celé plochy pásu, takže ho modul posouvá procenty vlastní
+   výšky a žádnou z těch dvou hodnot nezná. */
+.graf .ref {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--zaklad-graf, 0px);
+  height: calc(var(--pas-graf, 84px) - var(--zaklad-graf, 0px));
+  z-index: 2;
+  pointer-events: none;
+  transition: transform 0.42s var(--ease);
+}
+.graf .ref::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  border-top: 1px dashed var(--ink-3);
+}
+.graf .ref.plna::after { border-top-style: solid; border-top-color: var(--ink-2); }
+.graf .ref b {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* Rytá věta pod obsahem. Není to štítek, tak nemá verzálky ani
+   prostrkání, a není to text seznamu, tak jde v T6 a v potlačené tuši.
+   Dvanáct fragmentů si ji do téhle chvíle psalo samo dvanácti skoro
+   stejnými bloky (12 na 1.4, 12 na 1.45, jednou 11,5). Zbylých osm kopií
+   odchází s obrazovkovými dávkami: místní styl fragmentu stojí
+   v sestavení až za etalonem, takže do té doby přebíjí tohle pravidlo
+   a nic se jim nehne. */
+.pod {
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink-3);
   text-shadow: var(--engrave);
 }
 

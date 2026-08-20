@@ -418,8 +418,10 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
   /* Mřížka modulů v Menu stojí u horní hrany, ne uprostřed plochy.
      Na telefonu se svisle vystřeďuje, protože je plochy málo a mřížka
-     ji vyplní. Tady je plocha přes celou obrazovku a osmnáct značek
-     vystředěných v tisíci bodech visí ve vzduchu bez opory. */
+     ji vyplní. Tady je plocha přes celou obrazovku a deset značek
+     vystředěných v tisíci bodech visí ve vzduchu bez opory. Osmnáct jich
+     bývalo do sloučení obrazovek na jedenáct rodin, viz docs/16-backlog.md,
+     položka 12. */
   .app .s-nabidka .stage > .mods {
     flex: none;
     align-content: start;
@@ -665,9 +667,10 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
      (#plocha) leží mimo .view a tímhle selektorem se jí nic nedotkne.
 
      Přebíjí se to schválně a ze tří naměřených důvodů.
-       1. Runway si mřížku ruší celou (23-vyhled.html, display: flex ve
-          stavu, kdy místo runwaye stojí výzva doplnit zůstatek). Důvod,
-          který tam je napsaný, zanikl: dráha hlavy se dřív měřila podle
+       1. Runway si mřížku rušil celou (23-vyhled.html, display: flex ve
+          stavu, kdy místo runwaye stojí výzva doplnit zůstatek). To
+          pravidlo s první obrazovkovou dávkou odešlo, protože důvod,
+          který tam byl napsaný, zanikl: dráha hlavy se dřív měřila podle
           číslice (minmax(0, auto)) a věta ani tlačítko se do ní
           nevešly, kdežto dnes měří 564 bodů vždycky.
        2. Kdyby se mřížka zrušit nechala, zůstane po ní align-items:
@@ -676,11 +679,15 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
           138, 220 a 100 bodů místo 564. Zrušená mřížka by obrazovku
           nespravila, rozbila by ji.
        3. Panel, Cash a Runway si ve vlastním stylu (01-panel.html)
-          určují i to, co je hlava a co bok, a to pravidlo neumí spadnout
-          na jednu dráhu. Změřeno vypnutím dotazu: než se do selektorů
-          doplnila .view, spadly na jednu dráhu jen Jobs a Inbox, kdežto
-          Panel a Runway drželi dvě dráhy i tam, kde se o ně nikdo
-          neptal. Po doplnění padá na jednu dráhu všech pět. */
+          určovaly i to, co je hlava a co bok, a to pravidlo neumělo
+          spadnout na jednu dráhu. Změřeno vypnutím dotazu: než se do
+          selektorů doplnila .view, spadly na jednu dráhu jen Jobs
+          a Inbox, kdežto Panel a Runway drželi dvě dráhy i tam, kde se
+          o ně nikdo neptal. Panel i s tím blokem zanikl s první
+          obrazovkovou dávkou (Cash je od té chvíle domovská obrazovka),
+          takže dnes ty tři důvody drží jen jeden a půl. Selektory
+          zůstávají: fragmentů, které si rozvržení plochy píšou samy, je
+          v repozitáři pořád dost a padnou až s dalšími dávkami. */
   body.app .view > .screen > .stage:has(> .deska-bok),
   body.app .view > .screen > .stage:has(> .drawer[data-p="zasuvka"]),
   body.app .view > .screen > .stage:has(> [data-p="otevreny"]) {
@@ -691,12 +698,14 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     align-content: start;
     align-items: start;
   }
-  /* Tok mřížky se tu schválně nepředepisuje. Panel a Cash si drží
-     row dense, protože mezi jejich hlavou a bokem leží linka přes obě
-     dráhy a bez hustého toku by bok spadl až pod ni; Jobs a Inbox
-     naopak dense mít nesmějí, jinak by archiv vyskočil do prvního
-     řádku vedle hlavičky. Je to jediná vlastnost drah, o které
-     rozhoduje obsah obrazovky, a proto zůstává u ní. */
+  /* Tok mřížky se nepředepisuje a od první obrazovkové dávky ho
+     nepředepisuje ani žádná obrazovka. Panel a Cash si držely row dense,
+     protože mezi jejich hlavou a bokem ležela linka přes obě dráhy a bez
+     hustého toku by bok spadl až pod ni. Cash si to vyřešila pořadím
+     značek: bok, ve kterém není na co zaostřit, stojí PŘED linkou a druhý
+     díl boku s ťukacími řádky až za ní, takže řídký tok postaví obojí
+     tam, kam patří, a tabulátor jde pořád hlava, ČELO, BOK. Změřeno na
+     1440: sloupce 564 a 270, obě obrazovky bez přetečení. */
 
   /* Šířka bloku je šířka dráhy. Řádek s popiskem vlevo a hodnotou
      vpravo není próza a bere dráhu celou: kdyby jeden stál na 444
@@ -810,8 +819,8 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
      krok právě zrušil: dvoudráhová mřížka Jobs a Inboxu, auto-fill
      kartotéky a ruční strop tabulky.
 
-     Panel, Cash a Runway nesou značku .deska-bok, kterou si nasadily
-     samy a která přežije. Jobs má archiv v zásuvce, Inbox otevřený
+     Cash a Runway nesou značku .deska-bok, kterou si nasadily samy
+     a která přežila i sloučení obrazovek; Panel s ním zanikl. Jobs má archiv v zásuvce, Inbox otevřený
      zápis. Obojí je čtení K hlavnímu seznamu, ne jeho pokračování,
      a pod seznamem o dvaceti položkách by se ocitlo mimo obrazovku. */
   @container deska (min-width: 858px) {
@@ -821,16 +830,39 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
        tedy "kde jsem", a to platí pro obě dráhy naráz. Vybírá je to, že
        za nimi teprve přijde hlava s hlavním číslem.
 
-       Není to kosmetika, je to oprava naměřené vady. Panel má hustý tok
+       Není to kosmetika, je to oprava naměřené vady. Panel měl hustý tok
        (row dense z 01-panel.html) a ten by do volného místa vedle
        mikropopisku zasunul BOK: tři statistiky pak stály nahoře vpravo
        vedle data, o 113 bodů výš než hlavní číslo, ke kterému patří.
        Když nad drahami stojí popisek přes obě, dense nemá kam couvnout
-       a bok dosedne vedle čísla, jak to Panel a Cash myslely. */
+       a bok dosedne vedle čísla. Hustý tok mezitím zanikl s Panelem, ale
+       pravidlo platí dál: datum na Cash je pořád mikropopisek nad oběma
+       drahami a bez něj by první řádek desky patřil jen ČELU. */
     body.app .view > .screen > .stage > :has(~ .deska-hlava) { grid-column: 1 / -1; }
     body.app .view > .screen > .stage > .deska-bok,
     body.app .view > .screen > .stage > .drawer[data-p="zasuvka"],
     body.app .view > .screen > .stage > [data-p="otevreny"] { grid-column: 2; }
+    /* Statistiky v BOKU stojí pod sebou, ne vedle sebe, a rozhoduje o tom
+       dráha, ne obrazovka. V boku o 270 bodech má trojice vedle sebe po
+       devadesáti bodech na dvojici, což neunese ani šestimístná částka
+       s popiskem; ve sloupci má každá dvojice celou šířku dráhy a čísla
+       se srovnají do jednoho pravého sloupce. Odstup je krok --s3, tedy
+       24: menší by dvojice slil, protože mezi popiskem a jeho číslem je
+       sedm bodů.
+
+       Je to pravidlo dráhy, a proto stojí tady a ne v komponentě ani ve
+       fragmentu. Pod prahem, tedy na telefonu a na 1024, je dráha jedna
+       a trojice se vrací vedle sebe: změřeno na Runwayi na 402 bodech,
+       svislý sloupec tam stál 192 bodů proti 50 bodům trojice vedle
+       sebe, tedy 142 bodů výšky za nic. */
+    body.app .view > .screen > .stage > .deska-bok .stats,
+    body.app .view > .screen > .stage > .stats.deska-bok {
+      flex-direction: column;
+      gap: var(--s3);
+    }
+    body.app .view > .screen > .stage > .deska-bok .stats .stat,
+    body.app .view > .screen > .stage > .stats.deska-bok .stat { flex: none; }
+
     /* Čára a vzduch nad lištou jdou přes obě dráhy. */
     body.app .view > .screen > .stage > .rule.bleed,
     body.app .view > .screen > .stage::before,
@@ -842,12 +874,12 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   }
 
   /* Bok si šířku bere z dráhy, ne od sebe. Pravý okraj var(--s5), tedy
-     48 bodů, který si .deska-bok nese z vlastního stylu Panelu
-     (preview/screens/01-panel.html), by z boku o 270 bodech udělal bok
-     o 222 a tři statistiky v něm by se nesrovnaly se stejnou trojicí na
-     Runwayi. Ten místní blok je čtvrtá výjimka, na kterou tenhle krok
-     nedosáhne, protože nebydlí v app.css; zruší ho až obrazovková
-     dávka. */
+     48 bodů, který si .deska-bok nesla z vlastního stylu Panelu, by
+     z boku o 270 bodech udělal bok o 222 a tři statistiky v něm by se
+     nesrovnaly se stejnou trojicí na Runwayi. Panel i s tím blokem zanikl
+     s první obrazovkovou dávkou, takže tohle pravidlo dnes nic nepřebíjí
+     a jen drží nulu proti tomu, aby se okraj vrátil pod jiným jménem.
+     Změřeno po přestavbě: bok měří 270 bodů na Cash i na Runwayi. */
   body.app .view > .screen > .stage > .deska-bok { margin-right: 0; }
 
   /* ===== CO LEŽÍ PŘES APPKU =====

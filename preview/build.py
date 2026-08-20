@@ -61,18 +61,20 @@ DEFS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true"
 <rect width="24" height="24" fill="#fff"/><circle class="srpek" cx="22" cy="1" r="7" fill="#000"/></mask></defs></svg>"""
 
 # Pořadí obrazovek. Klíč souboru, jméno pohledu v appce, popisek.
+#
+# SLOUČENÍ OBRAZOVEK NA JEDENÁCT (docs/16-backlog.md, položka 12) ubralo
+# první dávkou pět položek. Panel zanikl celý a domovskou obrazovkou je
+# Cash, protože obě nesly totéž hlavní číslo z téže funkce. Audit se stal
+# oddílem Runwaye. Rok s předpovědí, Podklad k faktuře a Scenarios
+# přestaly být obrazovkami a jsou z nich vysunuté plochy, viz PLACHTY níž.
 OBRAZOVKY = [
     ("21-uvod", "uvod", "První spuštění"),
-    ("01-panel", "panel", "Panel"),
     ("02-nabidka", "nabidka", "Hlavní nabídka"),
     ("04-zakazky", "zakazky", "Jobs"),
     ("05-zakazka", "zakazka", "Detail zakázky"),
     ("06-nova-zakazka", "nova", "Nová zakázka"),
     ("23-vyhled", "vyhled", "Runway"),
-    ("28-scenarios", "scenarios", "Scenarios"),
-    ("09-kasa", "kasa", "Cash, měsíc"),
-    ("14-kasa-rok", "kasa-rok", "Cash, rok a předpověď"),
-    ("15-faktura", "faktura", "Podklad k faktuře"),
+    ("09-kasa", "kasa", "Cash"),
     ("10-zapis", "zapis", "Capture, nahrávání"),
     ("11-hromadka", "hromadka", "Inbox"),
     ("12-hledani", "hledani", "Search"),
@@ -81,7 +83,6 @@ OBRAZOVKY = [
     ("19-nabidky", "nabidky", "Proposals"),
     ("20-sliby", "sliby", "Promises"),
     ("24-terminy", "terminy", "Deadlines"),
-    ("25-revize", "revize", "Audit"),
     ("26-radar", "radar", "Radar"),
     ("27-outreach", "outreach", "Outreach"),
     # Tým, viz docs/15-rozdelovnik-reporty-github.md. Board a Report jsou
@@ -100,18 +101,21 @@ OBRAZOVKY = [
 # Rozdělení galerie do sekcí. Jména sekcí jdou podle docs/11-pojmenovani.md,
 # takže se nadpis v galerii shoduje s tím, co je vidět v liště a v nabídce.
 SEKCE = [
-    ("Denní provoz", "Kam se dívám každý den. Panel odpoví na otázku jak na tom jsem, "
+    ("Denní provoz", "Kam se dívám každý den. Cash je od sloučení obrazovek "
+                     "domovská obrazovka a odpoví na otázku jak na tom jsem, "
                      "nabídka je pod medailonem.",
-     ["01-panel", "02-nabidka"]),
+     ["09-kasa", "02-nabidka"]),
     ("Jobs", "Zakázka se založí, posune fází a doplatí. Evidence hodin je "
              "pryč celá, zakázka se řídí cenou, fází a termínem.",
      ["04-zakazky", "05-zakazka", "06-nova-zakazka"]),
     ("Peníze", "Etapa dvě. Cash se počítá z plateb, limit DPH hlídá "
-               "kalendářní rok a podklad k faktuře z toho vypadne.",
-     ["09-kasa", "14-kasa-rok", "15-faktura"]),
+               "kalendářní rok a podklad k faktuře z toho vypadne. Rok "
+               "a podklad jsou vysunuté plochy Cash, ne vlastní obrazovky.",
+     ["14-kasa-rok", "15-faktura"]),
     ("Runway", "Předvídatelnost příjmů, tedy hlavní bolest podle 05-vyzkum.md. "
-               "Kolik zbývá dní, vážená pipeline a termíny, ze kterých plyne práce.",
-     ["23-vyhled", "28-scenarios", "24-terminy", "25-revize"]),
+               "Kolik zbývá dní, vážená pipeline a termíny, ze kterých plyne práce. "
+               "Audit je oddíl Runwaye a Scenarios jeho vysunutá plocha.",
+     ["23-vyhled", "28-scenarios", "24-terminy"]),
     ("Capture", "Etapa tři. Nejpoužívanější věc v celé appce, Inbox, který "
                 "z ní vzniká, a hledání přes všechno.",
      ["10-zapis", "11-hromadka", "12-hledani"]),
@@ -128,7 +132,23 @@ SEKCE = [
      ["21-uvod", "22-data", "13-nastaveni"]),
 ]
 
-POPISKY = {stem: nazev for stem, _, nazev in OBRAZOVKY}
+# Vysunuté plochy. Klíč souboru, jméno plochy, popisek.
+#
+# Není to obrazovka: nemá lištu, nevede na ni historie a zavírá se tažením
+# dolů. Do appky jde jako <template>, ze kterého si modul obsah vytáhne
+# a pošle ho do plachta() v app.js; do galerie jde jako každý jiný
+# fragment, protože referenční list má ukazovat i to, co se vysouvá.
+#
+# Modul o ni říká rámu jménem (window.Etalon.plochy), takže staré cesty
+# jdi('faktura', id) a data-go="scenarios" fungují dál a nikdo je nemusel
+# přepisovat.
+PLACHTY = [
+    ("14-kasa-rok", "kasa-rok", "Cash, rok a předpověď"),
+    ("15-faktura", "faktura", "Podklad k faktuře"),
+    ("28-scenarios", "scenarios", "Scenarios"),
+]
+
+POPISKY = {stem: nazev for stem, _, nazev in OBRAZOVKY + PLACHTY}
 
 
 def nacti(stem: str) -> str:
@@ -496,8 +516,21 @@ def skript_skinu() -> str:
 </script>""" % klic.group(1)
 
 
+def vyrez_plochu(frag: str) -> str:
+    """Vnitřek .stage fragmentu, tedy to, co se vysune na plachtu.
+
+    Rám plachty skládá app.js (úchyt, .stage a nadpis), takže se z fragmentu
+    bere jenom obsah. Falešný výřez, stavový řádek ani lišta se nekopírují:
+    plocha není obrazovka a žádné z toho nemá."""
+    m = re.search(r'<div class="stage">', frag)
+    if not m:
+        return ""
+    rozsah = telo_znacky(frag, m.start())
+    return frag[rozsah[0]:rozsah[1]].strip() if rozsah else ""
+
+
 def sestav_appku(css: str) -> str:
-    styly, pohledy = [], []
+    styly, pohledy, sablony = [], [], []
     psane = psane_sloty()
     for stem, jmeno, nazev in OBRAZOVKY:
         frag = nacti(stem)
@@ -508,6 +541,20 @@ def sestav_appku(css: str) -> str:
             styly.append(styl.strip())
         pohledy.append('<div class="view" data-view="%s" data-nazev="%s">\n%s\n</div>'
                        % (jmeno, nazev, obrazovka))
+
+    # Vysunuté plochy. Jdou do <template>, tedy do značek, které prohlížeč
+    # nevykreslí a modul si z nich vezme obsah, až se plocha otevře. Styl
+    # se sbírá stejně jako u obrazovek, protože plocha vypadá jako appka
+    # a ne jako cizí okno.
+    for stem, jmeno, _ in PLACHTY:
+        frag = nacti(stem)
+        if not frag:
+            continue
+        styl, telo = vyrez_obrazovku(bez_ukazky(frag, psane))
+        if styl.strip():
+            styly.append(styl.strip())
+        sablony.append('<template data-plocha="%s">\n%s\n</template>'
+                       % (jmeno, vyrez_plochu(telo)))
 
     radky = "\n".join(
         '        <div class="row" data-go="%s"><span class="k">'
@@ -538,8 +585,14 @@ def sestav_appku(css: str) -> str:
         # Musí stát před moduly, protože 74-ucet.js se na window.Etalon.ucet
         # ptá při prvním vykreslení, a před app.js, protože brána v něm
         # se ptá hned po startu, jestli je relace.
-        [cti(j) for j in ("data.js", "gh.js", "ucet.js", "zvuk.js", "pohyb.js",
-                          "qr.js", "sablony.js")] +
+        #
+        # sklad.js stojí hned za ucet.js, a to je jediné místo, kam smí:
+        # ptá se ucet.adresa(), ucet.klic() a ucet.token(), takže musí být
+        # za ním, a 74-ucet.js kreslí nabídku prvního srovnání z jeho
+        # prvniNabidka(), takže musí být před moduly. Frontu plní data.js
+        # samo a na sklad se neptá, proto smí být až za ním.
+        [cti(j) for j in ("data.js", "gh.js", "ucet.js", "sklad.js", "zvuk.js",
+                          "pohyb.js", "qr.js", "sablony.js")] +
         [m.read_text(encoding="utf-8") for m in moduly] +
         [cti("app.js")]
     )
@@ -589,7 +642,8 @@ window.Etalon.jmeno = "%s";
 </body>
 </html>
 """ % (JMENO, JMENO, css, cti("pohyb.css"), cti("app.css"), "\n".join(styly),
-       skript_skinu(), DEFS, "\n\n".join(pohledy), PLOCHA, ZAMEK, START,
+       skript_skinu(), DEFS,
+       "\n\n".join(pohledy) + "\n\n" + "\n".join(sablony), PLOCHA, ZAMEK, START,
        SESTAVENI, JMENO, skripty)
 
 
@@ -951,14 +1005,14 @@ def main() -> int:
     print("appka:   /index.html, %d znaků" % len(app))
     print("keš obsluhy: etalon-%s" % razitko)
     print("galerie: /nahled/index.html, %d znaků" % len(galerie))
-    print("obrazovek: %d" % len(OBRAZOVKY))
+    print("obrazovek: %d, vysunutých ploch: %d" % (len(OBRAZOVKY), len(PLACHTY)))
 
-    chybi = [s for s, _, _ in OBRAZOVKY if not nacti(s)]
+    chybi = [s for s, _, _ in OBRAZOVKY + PLACHTY if not nacti(s)]
     if chybi:
         print("chybí fragmenty: %s" % ", ".join(chybi))
 
     navic = sorted(p.stem for p in SCREENS.glob("*.html")
-                   if p.stem not in {s for s, _, _ in OBRAZOVKY})
+                   if p.stem not in {s for s, _, _ in OBRAZOVKY + PLACHTY})
     if navic:
         print("fragmenty mimo pořadí: %s" % ", ".join(navic))
 

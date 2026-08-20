@@ -1,6 +1,18 @@
 <!-- Připojení k GitHubu, položka 5 z docs/16-backlog.md. Obsah sem píše
      73-pripojeni.js, síť a trezor obsluhuje preview/gh.js.
 
+     Podle mapy sloučení (docs/16-backlog.md, položka 12) Připojení pohltil
+     Settings, ale jen stavem a cestou dovnitř: souhlas s tím, co odejde
+     ven, a pole na token se do zásuvky schovat nesmí, protože zásuvka je
+     schování a check.js u téhle obrazovky nese přiznanou výjimku právě
+     s touhle větou. Obrazovka proto zůstává, jen se sází drahami jako
+     ostatní: obrazovka MÁ lištu, takže mezi celoobrazovkové okamžiky
+     (Zápis, První spuštění, Přihlášení) nepatří.
+
+     DVĚ DRÁHY. ČELO nese to, kvůli čemu se sem chodí, tedy souhlas, pole
+     na token a tlačítko; BOK nese seznam lidí, tedy odpověď na jinou
+     otázku, kdo z nás už se připojil.
+
      Tohle je jediná obrazovka v appce, po které něco odejde ven. Do
      téhle chvíle uměla appka zvenku jen číst dva statické soubory ze
      svého vlastního původu. Kdo se tady připojí, drží na svém zařízení
@@ -35,14 +47,9 @@
      viz výsledek; tady je to zatím na obrazovce. */
   .s-pripojeni .back { font-family: inherit; }
 
-  /* Rytý mikropopisek pod čísly a pod poli. Stejné rozměry jako na
-     ostatních obrazovkách, definuje si ho každá zvlášť. */
-  .s-pripojeni .pod {
-    font-size: 12px;
-    line-height: 1.45;
-    color: var(--ink-3);
-    text-shadow: var(--engrave);
-  }
+  /* Rytou větu .pod nese od kroku 21 etalon.css: čtyři obrazovky si ji
+     opisovaly se stejnými čtyřmi deklaracemi a čtvrté místo je ta chvíle,
+     kdy se součástka stěhuje do katalogu. */
 
   /* Osamělý řádek seznamu. Seznam dělí řádky vlasovou linkou mezi nimi,
      takže jediný řádek nemá linku žádnou a leží na desce nazdařbůh. Oba
@@ -57,7 +64,8 @@
   /* Výška řádku je 44 bodů, tedy cíl dotyku z Přístupnosti (bod 9
      v 03-design.md a totéž číslo v Apple HIG). Odsazení 16+16 nad
      jedním řádkem textu dělalo 54 a deset bodů navíc nenese nic. */
-  .s-pripojeni .list > .item {
+  .s-pripojeni .list > .item,
+  .s-pripojeni .list > .row {
     box-sizing: border-box;
     align-items: center;
     min-height: 44px;
@@ -68,8 +76,19 @@
      na krátké desce nezabere nic. Ve stavu nepřipojeno zbývá na iPhonu
      Air kolem sto padesáti bodů a bez tohohle by celé ležely pod
      posledním řádkem; takhle odsadí seznam lidí ke spodní hraně, kam
-     patří, protože je to odpověď na jinou otázku než přihlášení. */
+     patří, protože je to odpověď na jinou otázku než přihlášení.
+     Na stole vzduch nic nedělí: seznam lidí stojí v BOKU vedle formuláře,
+     ne pod ním, takže by z prázdného prvku byl prázdný řádek mřížky. */
   .s-pripojeni .vzduch { flex: 1 1 0; min-height: 0; }
+
+  @media (min-width: 900px) {
+    .s-pripojeni .vzduch { display: none; }
+    /* Hustý tok mřížky. Seznam lidí stojí ve značkách až za ČELEM (kvůli
+       tabulátoru), takže by ho mřížka bez dense položila do řádku, ve
+       kterém se ČELO zrovna nachází, tedy pod celý formulář. S dense
+       dosedne nahoru vedle něj, kam patří. */
+    body.app .view > .screen.s-pripojeni > .stage { grid-auto-flow: row dense; }
+  }
 
   /* Pole na token. Zapuštěné lůžko jako ostatní pole appky, jen přes
      celou šířku a s písmem, ve kterém se dá poznat nula od O. */
@@ -274,7 +293,7 @@
            ============================================================ -->
       <i class="vzduch"></i>
 
-      <div class="kdo" data-p="kdoBlok" hidden>
+      <div class="kdo deska-bok" data-p="kdoBlok" hidden>
         <span class="lbl mt4">Kdo je připojený</span>
         <div class="list tight" data-p="kdoSeznam"></div>
         <div class="pod mt1">Přepnout, kdo u přístroje sedí, jde v Settings.</div>

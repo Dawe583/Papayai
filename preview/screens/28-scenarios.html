@@ -1,5 +1,11 @@
-<!-- Scenarios, simulátor rozhodnutí. Otázka obrazovky je jedna:
-     co se stane s runway, když udělám tohle.
+<!-- Scenarios, simulátor rozhodnutí. VYSUNUTÁ PLOCHA, ne obrazovka.
+     Otázka je jedna: co se stane s runway, když udělám tohle.
+
+     Sloučení obrazovek na jedenáct (docs/16-backlog.md, položka 12).
+     Runway pohltil Scenarios a plocha se vysouvá z ryté řádky pod grafem:
+     je to pořád tatáž runway, jen se na ni ptám "co když". Na desce
+     Runwaye stát nemůže, protože pult je vystouplý předmět a na desku
+     patří jeden.
 
      Metafora je logaritmické pravítko, tedy přístroj, na kterém se
      odpověď čte jako poloha na stupnici, ne jako výpis. Nahoře stojí
@@ -33,7 +39,9 @@
      Jsou to věty o tom, co runway spočítat neumí, a přesně proto
      nesmí vypadat jako poplach. Každá říká fakt i důsledek, takže je
      dlouhá: na desku se vejde jedna a se stropem tří řádků. Pod ní
-     stojí tichý řádek, který je otevře celé v plachtě.
+     stojí tichý řádek, který je rozbalí NA MÍSTĚ. Do sloučení obrazovek
+     je otevírala druhá plachta; ta by dnes zahodila tuhle, protože
+     v appce je právě jeden uzel id="plocha".
 
      Bez vyplněného zůstatku obrazovka žádné číslo nevymýšlí. Runway
      se bez stavu účtu nepočítá a celá tahle obrazovka je o runwayi,
@@ -161,12 +169,8 @@
   /* ===== RYTÉ ŘÁDKY =====
      Dopad v korunách a varování ze scenar(). Věta, ne štítek, tak nemá
      verzálky ani prostrkání, jen rytinu do desky. */
-  .s-scenarios .pod {
-    font-size: 12px;
-    line-height: 1.4;
-    color: var(--ink-3);
-    text-shadow: var(--engrave);
-  }
+  /* Rytá věta má vlastní komponentu .pod v etalon.css, tady zbývá jen to,
+     čím se liší varování od běžné poznámky. */
   .s-scenarios .pod .veta + .veta { margin-top: 5px; }
   /* Věta ze scenar() říká fakt i důsledek a je proto dlouhá. Na desce
      přístroje se nesmí rozlézt, tak má strop tři řádky a celé znění
@@ -294,13 +298,17 @@
   /* Spodní skupina drží dole u palce. Když varování narostou, ubere se
      vzduch nad ní, ne poloha pák: ovladač, který uskakuje podle toho,
      kolik je nad ním textu, se nedá trefit poslepu. */
-  .s-scenarios .spodni { padding-top: var(--s1); margin-bottom: 25px; }
+  .s-scenarios .spodni { padding-top: var(--s1); margin-bottom: var(--s3); }
+  /* Na obrazovce drží pult dole v toku plochy třídou .push. Na plachtě je
+     tělo obyčejný blok, ne sloupec, takže by automatický okraj neměl co
+     spotřebovat: udělá se z něj sloupec a zbytek výšky si vezme. */
+  .s-scenarios .telo { display: flex; flex-direction: column; flex: 1; }
 
   /* Výzva bez zůstatku uprostřed desky, ne zaražená pod hlavičkou. Pult
      je v tom stavu schovaný, takže pod odstavcem zbývalo 478 bodů holé
      desky (změřeno na 402 na 874, 64 procent). Automatické okraje si
      berou jen volné místo, takže to stojí nula bodů. */
-  .s-scenarios .stage > [data-p="vyzva"] { margin-top: auto; margin-bottom: auto; }
+  .s-scenarios [data-p="vyzva"] { margin-top: auto; margin-bottom: auto; }
   .s-scenarios .cesta { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 </style>
 <div class="phone">
@@ -313,14 +321,16 @@
 
     <div class="stage">
 
-      <!-- Vpravo v hlavičce stával týdenní zátěž v hodinách, tedy průměr
+      <!-- Jméno plochy tu nestojí. Nadpis plachty skládá app.js z toho,
+           co jí modul předá, takže by se na displeji objevilo dvakrát
+           pod sebou. V galerii ho nese popiska pod rámečkem.
+           Vpravo v hlavičce stával týdenní zátěž v hodinách, tedy průměr
            ze čtyř uzavřených týdnů podle zapsaných hodin. Odešel
            s evidencí hodin: bez zápisu se nemá z čeho spočítat. -->
-      <span class="lbl mt3">Scenarios</span>
 
       <!-- Přístroj. Schová se celý, když není zůstatek: runway se bez
-           stavu účtu nepočítá a tahle obrazovka je celá o runwayi. -->
-      <div data-p="pristroj">
+           stavu účtu nepočítá a tahle plocha je celá o runwayi. -->
+      <div class="mt3" data-p="pristroj">
 
         <div class="mira mt2" data-p="mira">
           <div class="kraj l">

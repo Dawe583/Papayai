@@ -194,7 +194,7 @@
 
    Použití:  python3 preview/build.py && node preview/stul.js
              node preview/stul.js 1280        (jen jedna šířka)
-             node preview/stul.js 1280 panel  (jen jedna obrazovka) */
+             node preview/stul.js 1280 kasa   (jen jedna obrazovka) */
 
 'use strict';
 
@@ -573,8 +573,13 @@ const ZMER = (vstup) => {
     [...document.querySelectorAll('.view[data-view]')]
       .filter(v => v.dataset.view !== 'rejstrik')
       .map(v => ({ v: v.dataset.view, nazev: v.dataset.nazev || v.dataset.view })));
-  if (pohledy.length !== 30) {
-    console.log('POZOR: obrazovek je ' + pohledy.length + ', ne 30. Sestavení se '
+  /* Pětadvacet je stav po první dávce sloučení obrazovek na jedenáct
+     (docs/16-backlog.md, položka 12): zanikl Panel, Audit se stal
+     oddílem Runwaye a tři obrazovky se staly vysunutými plochami, které
+     .view nemají. Číslo bude klesat s každou další dávkou; hlásí se,
+     ať se změna nestane potichu. */
+  if (pohledy.length !== 25) {
+    console.log('POZOR: obrazovek je ' + pohledy.length + ', ne 25. Sestavení se '
       + 'změnilo a výchozí míra v hlavičce tohohle souboru už neplatí celá.');
   }
 

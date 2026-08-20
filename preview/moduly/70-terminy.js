@@ -79,16 +79,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return pet;
   }
 
-  /** Prázdný stav se značkou vlastního modulu. Třetí parametr kam je
-      nepovinný: značka se bere doslova z D.MODULY, jen se zvětší,
-      takže je to týž aparát jako v nabídce a liště. */
-  function prazdno(nadpis, veta, kam) {
-    var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
-    return '<div class="prazdno">' +
-      (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">' +
-        m.ico + '</svg>' : '') +
-      '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
-  }
+  /* Prázdný stav tenhle modul nemá a nikdy mít nebude. Proč, stojí
+     u funkce seznam() níž: terminovnik() vrací sedm řádků psaných v kódu,
+     takže se seznam vyprázdnit nedá. Funkce prazdno(), která tu do dneška
+     stála, se volala jedinkrát a z větve, na kterou se nedá dostat. */
 
   /** Co se má rozjet, až obrazovka dosedne, ne při každém překreslení.
       Rám kreslí a příchod obrazovky pouští hned za kreslením, takže se
@@ -174,7 +168,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var pod = (x.plati ? 'Platí od ' : 'Od ') + datumRok(x.kdy) +
       (x.plati ? '' : ', ' + lhuta(x)) + ', ' + x.koho +
       (x.dozor ? ', dozor ' + x.dozor : '');
-    return '<div class="item' + (daleko ? ' dalek muted' : '') + '"' +
+    return '<div class="item' + (daleko ? ' dalek dim' : '') + '"' +
       ' data-akce="otevri" data-kdy="' + esc(x.kdy) + '">' +
       '<div>' +
       '<div class="radka"><i class="lamp' + (x.plati ? '' : ' off') + '"></i>' +
@@ -183,7 +177,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Rytá visačka před větou o prodeji, doslova značka modulu
       // Proposals: věta o prodeji JE nabídka a jedno znamení má
       // v appce znamenat jednu věc. U dalekého řádku ji ztlumí
-      // zděděná opacita .muted.
+      // zděděná tuš 2 z .dim.
       '<div class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">' +
       '<path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>' +
       '</svg> ' + esc(x.prodam) + '</div>' +
@@ -191,13 +185,73 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '</div></div>';
   }
 
-  function seznam(vse) {
-    if (!vse.length) {
-      return prazdno('Deadlines jsou prázdné',
-        'Povinnosti jsou psané v datech, ne stahované ze sítě. Až přibude ' +
-        'zákon s datem a dozorem, přibude řádek.', 'terminy');
+  /** Předěly v seznamu. Do dneška šel seznam jedním chodem bez jediného
+      předělu, takže tento týden a za rok vypadaly stejně.
+
+      NEJSOU TO DOSLOVNÉ TÝDNY, A JE TO ZÁMĚR. Termínovník sahá přes čtyři
+      roky, tedy přes dvě stě týdnů, a z nich by jich šest neslo řádek
+      a zbytek by byl prázdný nadpis. Předěly jdou po tom, jak se člověk
+      ptá: co platí, co je tenhle týden, co příští, co do měsíce, co letos
+      a co potom. Blízko dneška je krok týden, dál se rozšiřuje, protože
+      dál se stejně nerozhoduje.
+
+      Meze jsou ve dnech od dneška a čtou se jako "do". Sedm je týden,
+      čtrnáct druhý týden, jedenatřicet měsíc a 365 rok, tedy čísla
+      kalendáře, ne stupnice mezer. */
+  var PREDELY = [
+    { doDnu: 0, nadpis: 'Už platí' },
+    { doDnu: 7, nadpis: 'Tento týden' },
+    { doDnu: 14, nadpis: 'Příští týden' },
+    { doDnu: 31, nadpis: 'Do měsíce' },
+    { doDnu: 365, nadpis: 'Letos' }
+  ];
+  var PREDEL_DAL = 'Později';
+
+  function predel(x) {
+    for (var i = 0; i < PREDELY.length; i++) {
+      if (x.dnu <= PREDELY[i].doDnu) return PREDELY[i].nadpis;
     }
-    return vse.map(radekPovinnosti).join('');
+    return PREDEL_DAL;
+  }
+
+  /** Prázdný stav tady NENÍ, a je to vědomé smazání mrtvého kódu.
+      terminovnik() v data.js mapuje POVINNOSTI, což je sedm řádků psaných
+      v kódu, takže seznam nemůže být prázdný nikdy: nestahuje se ze sítě,
+      nefiltruje se a nemaže se. Prázdný stav, na který se nedá dostat, je
+      slib, který obrazovka nikdy nesplní, a zároveň text, který nikdo
+      nikdy nepřečte a nikdo neopraví. Až povinnosti někdy přijdou zvenku,
+      přijde s nimi i prázdno; do té doby by tu stálo jen proto, že to tak
+      vypadá zodpovědně. */
+  function seznam(vse) {
+    var kod = '';
+    var posledni = '';
+    vse.forEach(function (x) {
+      var nadpis = predel(x);
+      if (nadpis !== posledni) {
+        kod += '<div class="skupina">' + esc(nadpis) + '</div>';
+        posledni = nadpis;
+      }
+      kod += radekPovinnosti(x);
+    });
+    return kod;
+  }
+
+  /** Dvě čtení k hlavnímu číslu, obě do boku. Po termínu je počet platných
+      povinností BEZ slibu, tedy skutečný dluh: hlavní číslo říká, kolik
+      jich platí, tohle říká, kolik z nich jsem ještě nezvedl. Tento týden
+      je počet povinností s termínem do sedmi dnů, tedy to, co se má stihnout
+      teď. */
+  function souhrn(vse) {
+    return {
+      plati: vse.filter(function (x) { return x.plati; }).length,
+      bezSlibu: vse.filter(function (x) {
+        return x.plati && !slibKPovinnosti(x);
+      }).length,
+      tydenPocet: vse.filter(function (x) {
+        return x.dnu > 0 && x.dnu <= 7;
+      }).length,
+      dalsi: vse.filter(function (x) { return !x.plati; })[0] || null
+    };
   }
 
   // ============================================================
@@ -288,29 +342,51 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     },
 
     kresli: function (el) {
-      var vse = D.terminovnik();
-      var plati = vse.filter(function (x) { return x.plati; }).length;
-
-      // Hlavní číslo je počet povinností, které už platí, protože z nich
-      // plyne práce teď. Ostatní jsou kalendář, ne úkol. Změněný kus
-      // dosedne jako číslice na vodoměru, nezměněné číslo se nehne.
-      var poc = p(el, 'pocet');
-      if (poc) P.zmena(poc, String(plati));
-      pis(el, 'popis', plati
-        ? kusy(plati, 'povinnost už platí', 'povinnosti už platí', 'povinností už platí')
-        : 'zatím nic neplatí');
-
-      // Řazení z dat drží platné nahoře, takže první nesplatná je
-      // zároveň ta nejbližší.
-      var dalsi = vse.filter(function (x) { return !x.plati; })[0];
-      pis(el, 'dalsi', dalsi ? 'Další ' + lhuta(dalsi) : 'Dál nic');
-
-      slozeni(p(el, 'seznam'), seznam(vse));
-
+      kresliDoPlochy(el);
       // Povinnosti dosednou po řádcích, ale jen při vstupu na obrazovku.
       // Při aktualizaci se přepíše jen to, co se změnilo, a seznam se
       // pod rukama nerozsype.
       priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
   };
+
+  /** Vykreslení termínovníku do libovolné plochy, která nese jeho sloty.
+
+      PROČ TO NENÍ ROVNOU V kresli(). Podle mapy sloučení (docs/16-backlog.md,
+      položka 12) Radar pohlcuje Deadlines: je to druhá poloha jeho voliče,
+      tedy táž tabulka na jiné desce. Kreslení proto stojí zvlášť a Radar si
+      ho zavolá na svoji plochu; kdyby si Radar kreslil povinnosti sám,
+      existovaly by dvě kopie téhož a rozešly by se při první opravě.
+
+      Sloty se jménem shodují na obou obrazovkách, takže tahle funkce
+      o tom, kde stojí, vědět nemusí. Radar si kvůli tomu přejmenoval svoje
+      dva sloty na pocetNalezu a nalezy: jméno seznam a pocet patří tomu,
+      kdo je sdílí, ne tomu, kdo je má první. */
+  function kresliDoPlochy(el) {
+    var vse = D.terminovnik();
+    var s = souhrn(vse);
+
+    // Hlavní číslo je počet povinností, které už platí, protože z nich
+    // plyne práce teď. Ostatní jsou kalendář, ne úkol. Změněný kus
+    // dosedne jako číslice na vodoměru, nezměněné číslo se nehne.
+    var poc = p(el, 'pocet');
+    if (poc) P.zmena(poc, String(s.plati));
+    pis(el, 'popis', s.plati
+      ? kusy(s.plati, 'povinnost už platí', 'povinnosti už platí', 'povinností už platí')
+      : 'zatím nic neplatí');
+
+    // Dvě čtení k tomu číslu a předpověď, všechno do boku. Hlavička drží
+    // jednu otázku, ne dvě.
+    var bez = p(el, 'bezSlibu');
+    if (bez) P.zmena(bez, String(s.bezSlibu));
+    var tyden = p(el, 'tydenPocet');
+    if (tyden) P.zmena(tyden, String(s.tydenPocet));
+    pis(el, 'dalsi', s.dalsi ? 'Další ' + lhuta(s.dalsi) + '.' : 'Dál nic nepřibývá.');
+
+    slozeni(p(el, 'seznam'), seznam(vse));
+  }
+
+  // Termínovník pro Radar, tedy pro druhou polohu jeho voliče. Vystavuje
+  // se jen to, co se odjinud opravdu volá: kreslení a otevření plachty.
+  window.Etalon.terminovnik = { kresli: kresliDoPlochy, otevri: otevri };
 })();

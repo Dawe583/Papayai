@@ -1,29 +1,54 @@
 <!-- Přihlášení k Supabase, položka 7 z docs/16-backlog.md. Síť a trezor
      obsluhuje preview/ucet.js, obsah sem píše preview/moduly/74-ucet.js.
 
-     E-mail a heslo, ne magic link a ne OAuth. Proti obojímu mluví totéž:
-     appka je nainstalovaná PWA a přesměrování z ní skončí v systémovém
-     prohlížeči, tedy mimo appku, ve které člověk před chvílí stál. Je to
-     rozhodnutí z backlogu, ne návrh téhle obrazovky.
+     E-mail nebo přezdívka a heslo, ne magic link a ne OAuth. Proti obojímu
+     mluví totéž: appka je nainstalovaná PWA a přesměrování z ní skončí
+     v systémovém prohlížeči, tedy mimo appku, ve které člověk před chvílí
+     stál. Je to rozhodnutí z backlogu, ne návrh téhle obrazovky.
+
+     ODKAZ Z MAILU JE NĚCO JINÉHO NEŽ MAGIC LINK a obrazovka ho zpracovat
+     musí: kdo zapomněl heslo, nemá čím se přihlásit, a jinou cestu
+     k novému heslu server nenabízí. Supabase posílá token ve fragmentu
+     adresy, preview/ucet.js ho při startu přečte, hned vymaže z adresy
+     a obrazovka se pak zeptá na nové heslo. V obalu pro iOS (ios/QuantX)
+     appka běží na schématu quantx://, kam odkaz z mailu nedosáhne vůbec;
+     tam se heslo musí nastavit dřív, v prohlížeči nebo z dashboardu.
+     Napsané je to i v ios/QuantX/README.md.
 
      Veřejná registrace je na serveru vypnutá, takže se tady nikde
      nenabízí založení účtu. Dveře, které nejdou otevřít, jsou horší než
-     žádné dveře: účty se zakládají mimo appku a věta pod nadpisem to
-     říká rovnou, aby to člověk nehledal.
+     žádné dveře: účty se zakládají mimo appku. Do 19. srpna to říkala
+     věta pod nadpisem; od téhle chvíle to říká RYTÝ ODDÍL STAV SERVERU
+     změřenou hodnotou (Registrace: vypnutá), tedy tvrzením, které se
+     samo opraví, až David registraci otevře. Věta pod nadpisem se o to
+     zkrátila, aby oddíl nebyl obsah navíc, ale obsah místo.
 
      Heslo se do fragmentu nedostane nikdy, ani jako value. Pole je
      prázdné ve zdroji, v galerii i v appce a modul ho po každém pokusu
      maže. Ani výplň (placeholder) tu žádné pole nemá, a to z obou stran:
      value se odklízí jen pro appku, v commitnutém nahled/index.html by
      zůstala ležet, a šedá výplň v drážce propadá kontrastem, protože se
-     měří jako obsah. Popisek proto nese rytý .lbl nad polem.
+     měří jako obsah. Popisek proto nese rytý .lbl nad polem, svázaný
+     s polem přes for a id; aria-label na polích NENÍ, přebíjel by
+     viditelný popisek a musel by se s ním držet v souladu ručně.
 
      Anatomie shora dolů, nikdo nepřihlášen: hlava se stavem vpravo,
-     nadpis, věta o tom, co se tady dělá, pole na e-mail a pole na heslo
-     s jediným vystouplým tlačítkem Přihlásit, pod ním místo na průběh
-     a na odmítnutý pokus a věta o tom, co v přístroji zůstane.
+     nadpis, věta o tom, co se tady dělá, pole na e-mail nebo přezdívku
+     a pole na heslo s jediným vystouplým tlačítkem Přihlásit, pod ním
+     místo na průběh a na hlášení o posledním pokusu, dva skryté řádky
+     na vyžádání mailu, věta o tom, co v přístroji zůstane, a rytý oddíl
+     Stav serveru.
+     Nové heslo z odkazu: nadpis, věta, jedno pole a tlačítko, pod ním
+     řádek Nechat staré heslo.
      Přihlášen: hlava se šipkou zpátky, e-mail jako nadpis, den
      přihlášení, rytý řádek Odhlásit a věta o tom, co se smaže.
+
+     DRUHOTNÉ AKCE JSOU ŘÁDKY, NE TLAČÍTKA. Vystouplý předmět smí být na
+     desce jeden (03-design.md, oddíl Vzduch) a je jím Přihlásit. Řádek
+     seznamu měří v etalonu 44 bodů, tedy je to dotykový cíl z definice,
+     a do rozpočtu vystouplé plochy nevstupuje ani bodem; ten je zrovna
+     na téhle obrazovce nejtěsnější v celé appce (17,9 % na iPhonu SE
+     proti stropu 18, změřeno v preview/check.js).
 
      Lišta tu není, stejně jako na Úvodu. Lišta je pozvánka odejít a brána
      není místo, ze kterého se odchází bokem. -->
@@ -71,32 +96,24 @@
 
   /* Osamělý řádek seznamu. Seznam dělí řádky vlasovou linkou mezi nimi,
      takže jediný řádek nemá linku žádnou a leží na desce nazdařbůh.
-     Odhlášení je ovládání a ovládání má mít v černobílé rytině hranu,
-     po které se pozná, kde začíná. Týž vzor jako v 33-pripojeni. */
+     Ovládání má mít v černobílé rytině hranu, po které se pozná, kde
+     začíná. Týž vzor jako v 33-pripojeni.
+
+     KAŽDÝ SKRÝVANÝ ŘÁDEK MÁ VLASTNÍ SEZNAM, ne společný. Hrana visí na
+     :first-child, takže ve společném seznamu by ji nesl řádek, který
+     je zrovna skrytý, a viditelný řádek pod ním by zůstal bez hrany. */
   .s-prihlaseni .list.samota > :first-child {
     border-top: 1px solid var(--rule-d);
     box-shadow: inset 0 1px 0 var(--rule-l);
   }
-  /* Cíl doteku je 44 bodů, tedy číslo z Přístupnosti (bod 9
-     v 03-design.md a totéž v Apple HIG). Sazba řádku dělá 43, chybí
-     bod, a ten se doplní minimální výškou, ne odsazením: odsazením by
-     se řádek roztáhl na 54 a deset bodů navíc nenese nic.
 
-     Odsazení je psané nahoru a dolů zvlášť, ne zkratkou "11px 0".
-     Zkratka totiž dosadí i vodorovné odsazení, a to řádku, po kterém
-     se ťuká, dopisuje appka: v app.css si takový řádek bere deset bodů
-     na každou stranu do okraje desky, aby se dal trefit až u hrany
-     displeje, a vyrovnává si je odsazením. Zkratka srovná odsazení na
-     nulu, záporný okraj zůstane, a řádek pak přeteče o deset bodů ven
-     z desky. Změřeno na 402 na 874: vodorovné přetečení 10 bodů. */
-  .s-prihlaseni .list > .item,
-  .s-prihlaseni .list > .row {
-    box-sizing: border-box;
-    align-items: center;
-    min-height: 44px;
-    padding-top: 11px;
-    padding-bottom: 11px;
-  }
+  /* CO TU STÁLO DO KROKU KOMPOZICE a proč je to pryč: místní přepis
+     hustoty řádku (min-height 44, padding-top a padding-bottom 11).
+     Vznikl v době, kdy sazba řádku dělala 43 bodů a jeden chyběl do cíle
+     doteku. Etalon dnes sází .list > .row jako 12 + 20 + 12, tedy přesně
+     44, takže by ten přepis dvěma body ubíral a jedním přidával a
+     vysvětloval by stav, který už neplatí. Zrušený je i box-sizing,
+     ten drží hvězdičkové pravidlo v etalon.css:504. */
 
   /* Průběh přihlášení. Není to ukazatel procent, je to věta: dotaz na
      server trvá pokaždé jinak dlouho a falešné procento by lhalo
@@ -125,6 +142,19 @@
      tady hlavní stav, tak ať zbytek desky patří někomu, kdo ho drží
      schválně. */
   .s-prihlaseni .vzduch { flex: 1 1 0; min-height: 0; }
+
+  /* Tři údaje nad nabídkou prvního srovnání. Vrací se jim hustá hustota
+     36 bodů (8 + 20 + 8), kterou má .list.tight v etalonu a kterou jim
+     pravidlo o 44 bodech výš přepisuje na 44. Je to správně obojí: 44 je
+     minimální cíl dotyku a platí na řádky, do kterých se ťuká, kdežto
+     tyhle tři řádky jsou čtení, ne ovládání, a tam by 44 jen roztáhlo
+     oddíl o dvacet čtyři bodů bez jediného slova navíc. Tři cesty pod
+     nimi ťukací JSOU a 44 si nechávají. */
+  .s-prihlaseni .list.udaje > .row {
+    min-height: 0;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
 </style>
 
 <div class="phone">
@@ -159,25 +189,29 @@
       <div data-p="prihNikdo">
 
         <div class="title mt2">Přihlášení</div>
-        <div class="txt dim mt2" data-p="prihVeta">Přihlas se e-mailem a heslem.
-          Účty se zakládají mimo appku, tady se jen přihlašuje.</div>
+        <div class="txt dim mt2" data-p="prihVeta">Přihlas se e-mailem nebo přezdívkou.</div>
 
         <!-- Popisek nese rytý .lbl nad polem, ne výplň v poli. Výplň by
              se měřila jako obsah drážky a v systémové šedé propadne
              kontrastem, prázdné pole bez výplně se neměří vůbec.
-             Typy a autocomplete jsou tu kvůli iOS: username a
-             current-password jsou dvojice, na kterou nabídne klíčenku. -->
-        <label class="lbl mt3" for="prih-mail">E-mail</label>
-        <input class="groove mt1" id="prih-mail" type="email" inputmode="email" enterkeyhint="next"
+
+             TYP JE text, NE email, a je to nutná změna: přezdívka
+             zavináč nemá a type=email ji prohlížeči vydá za neplatnou
+             hodnotu. Klávesnici se zavináčem drží inputmode, ne typ.
+             Autocomplete username a current-password jsou dvojice, na
+             kterou iOS nabídne klíčenku, a username je i pro přezdívku
+             ten správný popis. -->
+        <label class="lbl mt2" for="prih-mail">E-mail nebo přezdívka</label>
+        <input class="groove mt1" id="prih-mail" type="text" inputmode="email" enterkeyhint="next"
                autocomplete="username" autocapitalize="off" spellcheck="false"
-               data-pole="prihMail" aria-label="E-mail">
+               data-pole="prihMail" aria-describedby="prih-hlas">
 
         <label class="lbl mt2" for="prih-heslo">Heslo</label>
         <input class="groove mt1" id="prih-heslo" type="password" enterkeyhint="go"
                autocomplete="current-password" autocapitalize="off" spellcheck="false"
-               data-pole="prihHeslo" aria-label="Heslo">
+               data-pole="prihHeslo" aria-describedby="prih-hlas">
 
-        <div class="center mt3">
+        <div class="center mt2">
           <button class="pill solid" data-akce="prihlas">Přihlásit</button>
         </div>
 
@@ -185,16 +219,111 @@
           <i></i><span class="txt dim">Ověřuji u serveru</span>
         </div>
 
-        <!-- Hlášení odmítnutého pokusu. Prázdné a skryté i ve statickém
+        <!-- Hlášení o posledním pokusu. Prázdné a skryté i ve statickém
              opisu, a je to podmínka, ne úklid: modul do něj píše
              pomocníkem, který se sestavení jako psaní slotu nejeví,
              takže cokoli by tu stálo, projde do appky a zůstane tam
-             ležet jako chyba, která se nikdy nestala. -->
-        <div class="pod mt1 center" data-p="prihChyba" role="alert" hidden></div>
+             ležet jako chyba, která se nikdy nestala. Obě pole na něj
+             ukazují přes aria-describedby, takže čtečka řekne důvod
+             u pole, kterého se týká. -->
+        <div class="pod mt1 center" id="prih-hlas" data-p="prihChyba" role="alert" hidden></div>
 
-        <div class="pod mt3">Heslo zůstává v tomhle přístroji jen do odeslání
-          a nikam se neukládá. Uloží se pouze přihlášení, tedy token, který
-          jde zrušit odhlášením.</div>
+        <!-- Znovuposlání potvrzovacího mailu. Odkrývá se JEDINĚ po chybě
+             email_not_confirmed, tedy tehdy, když účet existuje a čeká
+             na potvrzení; jinde by to byla nabídka poslat mail komukoliv.
+             Po odeslání se na minutu zamkne a hodnota vpravo odpočítává. -->
+        <div class="list samota mt3" data-p="prihZnovuBox" hidden>
+          <div class="row" data-akce="potvrzeni" role="button" tabindex="0">
+            <span class="k">Poslat potvrzení znovu</span>
+            <span class="v muted" data-p="prihZnovuStav">e-mailem</span>
+          </div>
+        </div>
+
+        <!-- Odkaz na nové heslo. Odkrývá se po odmítnutých údajích a po
+             vypršelém odkazu z mailu, tedy v obou chvílích, kdy si heslo
+             člověk nevybaví. Týž zámek na minutu, protože server počítá
+             odeslané maily, ne stisky tlačítek. -->
+        <div class="list samota mt2" data-p="prihObnovaBox" hidden>
+          <div class="row" data-akce="obnova" role="button" tabindex="0">
+            <span class="k">Poslat odkaz na nové heslo</span>
+            <span class="v muted" data-p="prihObnovaStav">e-mailem</span>
+          </div>
+        </div>
+
+        <div class="pod mt2">Heslo se nikam neukládá, jen přihlášení.</div>
+
+        <!-- ============================================================
+             STAV SERVERU
+             Rytý oddíl, tři řádky v hustotě husté (36 bodů), tedy řádky
+             popisek plus hodnota, do kterých se neťuká. Odpovídá na
+             otázku, kterou si člověk klade dřív, než začne podezírat
+             sebe: stojí to na mně, nebo na serveru? Hodnoty sem píše
+             74-ucet.js z GET /auth/v1/settings; do měření se sahá jednou
+             za běh appky a pak po každém neúspěšném pokusu.
+             ============================================================ -->
+        <div class="mt4" data-p="prihStavServeru">
+          <span class="lbl">Stav serveru</span>
+          <div class="list tight mt1">
+            <div class="row">
+              <span class="k">Server</span>
+              <span class="v muted" data-p="srvServer">zjišťuje se</span>
+            </div>
+            <div class="row">
+              <span class="k">Registrace</span>
+              <span class="v muted" data-p="srvReg">zjišťuje se</span>
+            </div>
+            <div class="row">
+              <span class="k">Potvrzování mailem</span>
+              <span class="v muted" data-p="srvPotvrz">zjišťuje se</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ============================================================
+           NOVÉ HESLO Z ODKAZU
+           Sem se obrazovka dostane jedině tak, že preview/ucet.js našel
+           při startu ve fragmentu adresy odkaz s type=recovery. Token
+           drží ucet.js v paměti a do trezoru ho uloží teprve tehdy, když
+           se heslo doopravdy změní, takže do té chvíle je člověk pořád
+           nepřihlášený a brána z app.js ho dovnitř nepustí.
+           ============================================================ -->
+      <div data-p="prihNoveHeslo" hidden>
+
+        <div class="title mt2">Nové heslo</div>
+        <div class="txt dim mt2">Odkaz z mailu platí. Vymysli nové heslo,
+          appka ho nastaví a rovnou tě přihlásí.</div>
+
+        <label class="lbl mt3" for="prih-nove">Nové heslo</label>
+        <input class="groove mt1" id="prih-nove" type="password" enterkeyhint="go"
+               autocomplete="new-password" autocapitalize="off" spellcheck="false"
+               data-pole="prihNove" aria-describedby="prih-hlas-heslo">
+
+        <div class="center mt3">
+          <button class="pill solid" data-akce="noveHeslo">Nastavit heslo</button>
+        </div>
+
+        <div class="prubeh mt2 center" data-p="prihPrubehHeslo" hidden>
+          <i></i><span class="txt dim">Měním heslo</span>
+        </div>
+
+        <div class="pod mt1 center" id="prih-hlas-heslo" data-p="prihChybaHeslo" role="alert" hidden></div>
+
+        <!-- Osmička je tady napsaná slovem a v preview/ucet.js číslem
+             (DELKA_HESLA). Jsou to dvě místa a vědí o sobě: hláška při
+             krátkém heslu bere číslo z ucet.js přes delkaHesla(), takže
+             se rozejít může jedině tenhle statický popisek, a ten se
+             mění spolu s konstantou. -->
+        <div class="pod mt3">Aspoň osm znaků. Odkaz z mailu platí jednou
+          a po nastavení hesla zaniká.</div>
+
+        <div class="list samota mt3">
+          <div class="row" data-akce="zahodOdkaz" role="button" tabindex="0">
+            <span class="k">Nechat staré heslo</span>
+            <span class="v muted">zpátky na přihlášení</span>
+          </div>
+        </div>
 
       </div>
 
@@ -206,9 +335,84 @@
       <div data-p="prihUcet" hidden>
 
         <!-- Účet je adresa, ne číslo, takže titulek a ne hero: hero má
-             62 bodů a delší adresa by z něj vytekla ven. -->
+             60 bodů a delší adresa by z něj vytekla ven. -->
         <div class="title mt2" data-p="prihKdo">jmeno@example.com</div>
         <div class="pod mt1" data-p="prihOd">Přihlášeno 18. srpna.</div>
+
+        <!-- ============================================================
+             PRVNÍ SROVNÁNÍ S DATABÁZÍ
+             Krok 16, backlog položka 8, podmínka 5: první běh je
+             jednosměrný a s RUČNÍM potvrzením, žádné automatické
+             slučování. Do rozhodnutí sklad neodešle ani nestáhne řádek.
+
+             Ve znamení je oddíl SKRYTÝ a obsahuje jen zástupná čísla:
+             objevuje se jedině po prvním přihlášení na přístroji, který
+             se ještě nesrovnal, a to je stav, který galerie ukázat
+             nemůže. Odkrývá ho preview/moduly/74-ucet.js, čísla mu dává
+             preview/sklad.js.
+
+             Tři cesty jsou řádky, ne tlačítka: vystouplý předmět smí být
+             na desce jeden (03-design.md) a je jím Přihlásit. Každý řádek
+             drží 44 bodů z pravidla nahoře v místním <style>, protože se
+             do nich ťuká.
+             ============================================================ -->
+        <div data-p="prvniSrovnani" hidden>
+
+          <div class="lbl mt4">První srovnání</div>
+          <div class="list tight udaje samota mt1">
+            <div class="row">
+              <span class="k">V databázi</span>
+              <span class="v tab" data-p="srovNahore">0</span>
+            </div>
+            <div class="row">
+              <span class="k">V přístroji</span>
+              <span class="v tab" data-p="srovDoma">0</span>
+            </div>
+            <div class="row">
+              <span class="k">Naposledy srovnáno</span>
+              <span class="v muted" data-p="srovKdy">nikdy</span>
+            </div>
+          </div>
+
+          <div class="list samota mt2">
+            <div class="row" data-akce="srovNahoru" role="button" tabindex="0">
+              <span class="k">Odeslat přístroj nahoru</span>
+              <span class="v muted">přepíše databázi</span>
+            </div>
+            <div class="row" data-akce="srovDolu" role="button" tabindex="0">
+              <span class="k">Stáhnout databázi dolů</span>
+              <span class="v muted">přepíše přístroj</span>
+            </div>
+            <div class="row" data-akce="srovNechat" role="button" tabindex="0">
+              <span class="k">Nechat být</span>
+              <span class="v muted">zeptá se znovu</span>
+            </div>
+          </div>
+
+          <!-- Průběh a odmítnutý pokus mají VLASTNÍ slot, nepůjčují si
+               ten od přihlašování. Slot prihPrubeh i prihChyba leží
+               uvnitř nepřihlášené polohy, která je v tuhle chvíli
+               skrytá, takže by věta o tom, že se odeslání nepovedlo,
+               nebyla vidět a člověk by koukal na nabídku, která se
+               tváří, že se nic nestalo. Prázdné a skryté ve zdroji
+               zůstávají z téhož důvodu jako u prihChyba: co by tu
+               stálo, projde do sestavené appky jako chyba, která se
+               nikdy nestala. -->
+          <div class="prubeh mt2" data-p="srovPrubeh" hidden>
+            <i></i><span class="txt dim">Srovnávám s databází</span>
+          </div>
+          <div class="pod mt1" data-p="srovChyba" role="alert" hidden></div>
+
+          <!-- Slib o záloze tu stojí schválně a sklad ho drží: stažení
+               dolů uloží celý přístroj do localStorage pod klíč
+               etalon-sklad-zaloha DŘÍV, než cokoli přepíše, a když se
+               záloha uložit nepovede, nestáhne se nic. -->
+          <div class="pod mt1" data-p="srovPod">Stažení dolů si nejdřív uloží
+            zálohu přístroje, takže se dá vrátit. Odeslání nahoru přepíše
+            v databázi řádky se stejným id a zbytek databáze si stáhne
+            k sobě.</div>
+
+        </div>
 
         <!-- Odhlášení je řádek, ne tlačítko. Vystouplý předmět smí být na
              desce jeden (03-design.md) a je jím Přihlásit, tedy věc,

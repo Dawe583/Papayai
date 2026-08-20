@@ -1,24 +1,40 @@
 <!-- Inbox, tedy hromádka nezařazených. Co appka posbírala a zatím neví,
-     kam to patří.
+     kam to patří. Podle mapy sloučení (docs/16-backlog.md, položka 12)
+     Inbox pohlcuje Capture i Search, takže tahle obrazovka zůstává.
+
+     DVĚ DRÁHY. Do ČELA jde hlavička, filtr a jediný hlavní seznam, tedy
+     nezařazené zápisy. Do BOKU jde otevřený zápis, se kterým se sem chodí
+     z hledání: je to čtení K seznamu, ne jeho pokračování, a pod seznamem
+     o dvaceti položkách by se ocitl mimo obrazovku. Mřížku rozdává
+     preview/app.css podle značky data-p="otevreny" a tenhle fragment
+     o drahách nepíše ani řádek. Zvláštní pravidlo pro .s-hromadka
+     i proměnná --pruh z app.css jsou pryč: dvě dráhy jsou nový výchozí
+     stav celé appky, ne výjimka pro dvě obrazovky z třiceti.
+
+     PRÓZA V BOKU SI STROP NEPÍŠE. Otevřený zápis je souvislý text a app.css
+     mu dává strop --mera-text 444, jenže dráha BOKU měří 270, takže se
+     uplatní ta menší z obou mezí a řádka je 270 bodů dlouhá. Vlastní
+     pravidlo by tu bylo třetí číslo o téže věci.
+
+     POČET NEZAŘAZENÝCH JE HLAVNÍ ČÍSLO OBRAZOVKY, tak má hlavu, tedy .hero
+     a T1 60 z tokenu. Do dneška si ho fragment přepisoval na 27 bodů
+     vlastním pravidlem, přesně jako Jobs, a byla to dvě stejná čísla ve
+     dvou souborech.
+
      Seznam je rytý, jediný vystouplý předmět je plné tlačítko dole.
      U každé položky stojí návrh, kam patří, ale jen jako návrh: ťuknutí na
      řádek otevře výběr zakázek a teprve tam se rozhodne. Zařadit poslepu
      umí jedno tlačítko a to o sobě řekne, kolik toho zařadilo bez zakázky.
      Tlačítka stojí pod sebou na střed. Vedle sebe se nevejdou, oba popisky
-     jsou dlouhé a stín plného tlačítka by lezl do ghostu.
-     Vedlejší úkon stojí před hlavním. Plné tlačítko tak zůstane ve stejné
-     výšce jako na ostatních obrazovkách, tedy ve spodní třetině desky.
-     Mezera nad dvojicí byla s5, tedy krok kolem hlavního čísla. Tady
-     žádné hlavní číslo nestojí, je to předěl mezi sekcemi, takže je z ní
-     s3 a zbylých 28 bodů se vrátilo do rozpočtu obrazovky.
-     Nad seznamem stojí filtr Já a Všichni, ve výchozí poloze Já. Kreslí se,
-     jen když v hromádce leží zápisy víc lidí, a sedí pod popiskem hlavičky,
-     tedy ve volném místě vedle počtu. Hromádka se k němu o krok přisunula,
-     z mt4 na mt3: filtr k ní patří, a nad lištou zbývalo po jeho přidání
-     přesně 24 bodů, tedy nula rezervy na delší text.
+     jsou dlouhé a stín plného tlačítka by lezl do ghostu. Vedlejší úkon
+     stojí před hlavním.
+
+     Filtr Já a Všichni se kreslí, jen když v hromádce leží zápisy víc lidí.
+     Stojí pod hlavním číslem jako samostatná rytina, ne vedle popisku:
+     s hlavou o šedesáti bodech by se vedle ní ztratil.
+
      Dva stavy jsou schované, protože galerie ukazuje běžnou práci:
-     řádek se zakázkou z posledního zápisu hodin, který vysvětluje, odkud
-     se berou návrhy, a otevřený zápis, se kterým se sem chodí z hledání. -->
+     otevřený zápis, se kterým se sem chodí z hledání, a prázdný filtr. -->
 <style>
   /* Přeplnění. Dlouhý přepis i dlouhé jméno klienta se zalomí uvnitř svého
      sloupce, čas si vpravo drží vlastní. Nic nikdy nepřeteče z řádku ven. */
@@ -27,53 +43,32 @@
   .s-hromadka .item .sub,
   .s-hromadka .cely { overflow-wrap: anywhere; }
 
-  /* Počet nezařazených je hlavní číslo obrazovky, tak má jeho velikost:
-     27 bodů, stejně jako nadpis modulu a jako součet v Jobs. Na desce
-     iPhonu Air se drobné číslo v rohu ztrácelo. Hlavička se tím nezvedla,
-     vedle čísla stojí popisek s filtrem a ten je vyšší z obou. */
-  .s-hromadka .head-line .num {
-    font-size: 27px;
-    line-height: 1;
-    font-weight: 500;
-    white-space: nowrap;
-    text-shadow: var(--engrave);
-  }
-
-  /* Zbylé místo na desce, stejné pravidlo jako v Jobs. Displej je vyšší,
-     než kolik obsah potřebuje, a přebytek se nemá vysypat pod poslední
-     prvek: obrazovka pak vypadá nedokreslená. Dělí se dvě ku jedné, dvě
-     třetiny nad dvojici tlačítek a jedna třetina pod ni, aby plné
-     tlačítko nesedělo medailonu na hlavě.
-     Roste se jen do plusu. Když se obsah nevejde, flex-grow nedělá nic,
-     takže v úzké desce tohle pravidlo stojí přesně nula bodů. */
-  .s-hromadka .roste2 { flex-grow: 2; }
-  .s-hromadka .roste1 { flex-grow: 1; }
-
   /* Filtr Já a Všichni. Je to rytina, ne předmět: dvě slova vedle sebe,
-     stav nese kontrast tuše, ne rámeček ani poloha páčky. Sedí pod
-     popiskem v hlavičce, tedy ve volném místě vedle čísla, protože jinak
-     by seznamu ubral celý řádek a Inboxu zbývá nad lištou nejmíň místa
-     ze všech tří seznamů.
-     Cíl pro palec je přes celou výšku slova i s odsazením, ale záporný
-     okraj ho z rozvržení zase odečte, takže hlavička nenaroste.
+     stav nese kontrast tuše, ne rámeček ani poloha páčky.
+
+     CÍL PRO PALEC NESE VÝŠKA PRVKU, NE ZÁPORNÝ OKRAJ. Do dneška si slovo
+     roztahovalo cíl odsazením 17 bodů a hned si ho záporným okrajem zase
+     odečítalo z rozvržení, aby hlavička nenarostla. Bylo to neviditelné
+     pole, o které se dá přetahovat se sousedem, a změřit se dalo jedině
+     ťuknutím. Teď je to řádek vysoký 44 bodů, tedy hustota
+     jednoúrovňového řádku z kompozičního systému, a je to zároveň spodní
+     mez cíle dotyku z doktríny (03-design.md, Přístupnost bod 9).
+
      Prázdný filtr mizí docela. Když je v seznamu jen jeden člověk, modul
      do slotu nic nezapíše, a přepínač, který nic nepřepíná, je šum. */
-  .s-hromadka .celo { min-width: 0; }
-  .s-hromadka .filtr { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+  .s-hromadka .filtr { display: flex; align-items: center; gap: var(--s2); }
   .s-hromadka .filtr:empty { display: none; }
   .s-hromadka .filtr .kdo {
-    /* Cíl pro palec má 45 bodů, tedy nad spodní mezí 44. Slovo samo měří
-       jedenáct, zbytek dělá odsazení, které záporný okraj hned zase
-       odečte z rozvržení: hlavička o tom neví a mezera pod ní je 26,
-       takže se pole nepotká s prvním řádkem seznamu. Dřív jich měl 29
-       a byl to nejmenší cíl na obrazovce. */
-    padding: 17px 4px;
-    margin: -17px -4px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
     border: 0;
     background: none;
     font: inherit;
-    font-size: 11px;
-    line-height: 1;
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
+    letter-spacing: var(--t6-ls);
     color: var(--ink-3);
     text-shadow: var(--engrave);
     cursor: pointer;
@@ -83,11 +78,12 @@
   /* Kdo zápis pořídil. Je to jediné místo, odkud se dá zápis přiřadit
      někomu jinému, tak tu stojí i tehdy, když je všechno moje: cíl,
      který se objeví teprve ve chvíli, kdy je potřeba, se nedá najít.
-     Ťuknutí otevře výběr lidí, takže má řádek plochu pro palec, kterou
-     mu záporný okraj zase odečte z rozvržení. */
+     Ťuknutí otevře výběr lidí, takže má řádek celých 44 bodů výšky,
+     stejně jako filtr nad ním, a taky bez záporného okraje. */
   .s-hromadka .majitel {
-    padding: 8px 0;
-    margin: -4px 0 -8px;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
     cursor: pointer;
   }
 </style>
@@ -101,28 +97,32 @@
 
     <div class="stage">
 
-      <div class="head-line mt3">
-        <div class="celo">
-          <span class="lbl">Inbox</span>
-          <span class="filtr" data-p="filtr">
-            <button class="kdo on" type="button" data-akce="kdo" data-kdo="ja"
-                    aria-pressed="true">Já</button>
-            <button class="kdo" type="button" data-akce="kdo" data-kdo="vsichni"
-                    aria-pressed="false">Všichni</button>
-          </span>
-        </div>
-        <span class="num" data-p="pocet">3</span>
+      <!-- HLAVA OBRAZOVKY: popisek a pod ním hlavní číslo, tedy táž
+           anatomie jako na Panelu, na Cash a v Jobs. Drží nad ohybem. -->
+      <div class="pair mt3">
+        <span class="lbl">Inbox</span>
+        <div class="hero"><span data-p="pocet">3</span></div>
       </div>
 
-      <div data-p="otevreny" hidden>
-        <span class="lbl mt4">Otevřený zápis</span>
+      <span class="filtr" data-p="filtr">
+        <button class="kdo on" type="button" data-akce="kdo" data-kdo="ja"
+                aria-pressed="true">Já</button>
+        <button class="kdo" type="button" data-akce="kdo" data-kdo="vsichni"
+                aria-pressed="false">Všichni</button>
+      </span>
+
+      <!-- BOK: otevřený zápis. Čára pod ním není přetažená přes displej,
+           protože v dráze o 270 bodech by z ní vyčnívala o okraj plochy
+           na obě strany; dělí blok, ne desku. -->
+      <div class="mt3" data-p="otevreny" hidden>
+        <span class="lbl">Otevřený zápis</span>
         <div class="txt cely mt2" data-p="otevrenyText">Do pipeline přidat scoring leadů podle oboru a velikosti firmy.</div>
         <div class="txt muted cely mt1" data-p="otevrenyKde">Zařazeno k 001 Klient A, z hlasu, před 2 h</div>
         <div class="txt muted cely majitel" data-p="otevrenyKdo" data-akce="prirad">Zapsal David</div>
-        <div class="rule bleed mt3"></div>
+        <div class="rule mt3"></div>
       </div>
 
-      <div class="list mt3 roste2" data-p="seznam">
+      <div class="list mt3" data-p="seznam">
         <div class="item" data-akce="zarad" data-id="w1">
           <div>
             <div class="txt">Scoring do pipeline</div>
@@ -150,7 +150,7 @@
         <button class="pill ghost" data-akce="rucne">Psát rukou</button>
       </div>
 
-      <div class="center mt2 roste1" data-p="potvrdit">
+      <div class="center mt2" data-p="potvrdit">
         <button class="pill solid" data-akce="potvrdit">Potvrdit vše</button>
       </div>
 
