@@ -1,0 +1,6 @@
+/* ===== vrstva tabulka.css =====
+   Kresba tabulky k modelu v preview/tabulka.js. Stojí ZA knihovnou,
+   protože staví na jejích součástkách a musí je umět přebít, a PŘED
+   grafy, protože kresba dat je nejvyšší vrstva.
+
+   Plní agent B3 ve vlně 1. Prázdná vrstva je dovolený stav. */

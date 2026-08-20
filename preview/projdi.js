@@ -57,7 +57,14 @@ const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 // protože měření běží v prohlížeči a na proměnné z Node nedosáhne.
 const { ELEVACE, STROP_MIMO, ZMER_ELEVACE } = require('./elevace');
 
-const root = path.resolve(__dirname, '..');
+/* Kořen, tedy kde leží sestavená appka a galerie. Proměnná prostředí
+   PAPAYAI_OUT ho přesměruje, stejně jako u preview/build.py. Vzniklo to
+   21. srpna kvůli souběhu: dvanáct agentů si sestavovalo appku naráz do
+   téhož /index.html a brána pak měřila cizí práci. Zdrojové soubory se
+   tím nehnou, ty se pořád čtou z preview/. */
+const root = process.env.PAPAYAI_OUT
+  ? path.resolve(process.env.PAPAYAI_OUT)
+  : path.resolve(__dirname, '..');
 const OUT = process.env.ETALON_OUT || '/tmp/etalon-dev';
 const skin = process.argv[2] === 'noc' ? 'skin-noc' : 'skin-den';
 const jen = process.argv[3] || null;

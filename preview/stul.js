@@ -217,7 +217,14 @@ const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const { ELEVACE, ZMER_ELEVACE, KOMPONENTY, KOMPONENTY_POVINNE,
         ZMER_POVRCH, porovnejPovrch } = require('./elevace');
 
-const root = path.resolve(__dirname, '..');
+/* Kořen, tedy kde leží sestavená appka a galerie. Proměnná prostředí
+   PAPAYAI_OUT ho přesměruje, stejně jako u preview/build.py. Vzniklo to
+   21. srpna kvůli souběhu: dvanáct agentů si sestavovalo appku naráz do
+   téhož /index.html a brána pak měřila cizí práci. Zdrojové soubory se
+   tím nehnou, ty se pořád čtou z preview/. */
+const root = process.env.PAPAYAI_OUT
+  ? path.resolve(process.env.PAPAYAI_OUT)
+  : path.resolve(__dirname, '..');
 const ADRESA = 'file://' + path.join(root, 'index.html');
 
 const SIRKY = [1024, 1194, 1280, 1440, 1920];

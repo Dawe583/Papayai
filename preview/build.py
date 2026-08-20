@@ -598,8 +598,18 @@ def sestav_appku(css: str) -> str:
         # za ním, a 74-ucet.js kreslí nabídku prvního srovnání z jeho
         # prvniNabidka(), takže musí být před moduly. Frontu plní data.js
         # samo a na sklad se neptá, proto smí být až za ním.
+        #
+        # Čtyři soubory upgradu ze 21. srpna jsou nářadí jako pohyb a zvuk,
+        # takže stojí ve stejné řadě a před moduly. Pořadí mezi nimi je
+        # dané tím, kdo se koho ptá: soucastky.js nese chování součástek
+        # (past na zaostření, putovní tabindex, vrstva, která se zavírá),
+        # kresba.js a tabulka.js si ho berou pro bublinu a pro hlavičku
+        # tabulky, povel.js si bere obojí. Prázdný soubor je dovolený
+        # stav, cti() vrátí prázdno a sestavení projde.
         [cti(j) for j in ("data.js", "gh.js", "ucet.js", "sklad.js", "zvuk.js",
-                          "pohyb.js", "qr.js", "sablony.js")] +
+                          "pohyb.js", "qr.js", "sablony.js",
+                          "soucastky.js", "kresba.js", "tabulka.js",
+                          "povel.js")] +
         [m.read_text(encoding="utf-8") for m in moduly] +
         [cti("app.js")]
     )
@@ -997,7 +1007,14 @@ def zkontroluj_zapsane(cesty) -> list:
 # byl styl jeden soubor, nemohly na něm dvě ruce pracovat najednou,
 # protože se přepisovaly. Tři soubory jdou upravovat souběžně a pořadí
 # skládání drží tenhle seznam, ne náhoda.
-VRSTVY = ("etalon.css", "knihovna.css", "grafy.css")
+#
+# Upgrade ze 21. srpna přidal dvě vrstvy a obě stojí ZA knihovnou a PŘED
+# grafy. Za knihovnou proto, že tabulka i paleta stavějí na jejích
+# součástkách a musí je umět přebít; před grafy proto, že kresba dat je
+# nejvyšší vrstva a nesmí ji přebít nic, jinak by graf vypadal jinak
+# podle toho, co kolem něj na obrazovce stojí.
+VRSTVY = ("etalon.css", "knihovna.css", "tabulka.css", "povel.css",
+           "grafy.css")
 
 
 def slozeny_styl() -> str:
@@ -1013,26 +1030,57 @@ def slozeny_styl() -> str:
     return "\n\n".join(kusy)
 
 
+def kam_sestavit() -> pathlib.Path:
+    """Kam se zapíše sestavení. Normálně kořen repozitáře, tedy /index.html
+    a /nahled/index.html, protože to jsou soubory, které se nasazují.
+
+    Proměnná prostředí PAPAYAI_OUT to přesměruje jinam. Vzniklo to
+    21. srpna, když na upgradu pracovalo dvanáct agentů naráz: každý si
+    sestavoval appku a pouštěl nad ní brány, a všichni psali do téhož
+    /index.html. Brána pak měřila cizí sestavení a hlásila vadu, která
+    v cizí práci ani nebyla. Vlastní výstup ten souběh rozplete.
+
+    Do repozitáře se commituje jedině sestavení z kořene. Cizí cesta je
+    pracovní, ne nasaditelná: obsluha sw.js se razítkuje podle appky
+    v kořeni a razítko z vedlejší cesty by keši lhalo."""
+    import os
+    kam = os.environ.get("PAPAYAI_OUT", "").strip()
+    if not kam:
+        return ROOT
+    cil = pathlib.Path(kam).expanduser().resolve()
+    cil.mkdir(parents=True, exist_ok=True)
+    return cil
+
+
 def main() -> int:
     css = slozeny_styl()
+    ven = kam_sestavit()
+    vlastni = ven != ROOT
 
     app = sestav_appku(css)
-    (ROOT / "index.html").write_text(app, encoding="utf-8")
-    razitko = orazitkuj_obsluhu(app)
+    (ven / "index.html").write_text(app, encoding="utf-8")
+    # Razítko obsluhy sahá na sw.js v kořeni, takže se u vlastního
+    # výstupu vynechá. Sestavení ve vedlejší cestě se nenasazuje a keš
+    # by o něm neměla vědět.
+    razitko = orazitkuj_obsluhu(app) if not vlastni else ""
 
     galerie = sestav_galerii(css)
-    (ROOT / "nahled").mkdir(exist_ok=True)
-    (ROOT / "nahled" / "index.html").write_text(galerie, encoding="utf-8")
+    (ven / "nahled").mkdir(exist_ok=True)
+    (ven / "nahled" / "index.html").write_text(galerie, encoding="utf-8")
 
-    potize = zkontroluj_zapsane([ROOT / "index.html", ROOT / "sw.js",
-                                 ROOT / "nahled" / "index.html"])
+    zapsane = [ven / "index.html", ven / "nahled" / "index.html"]
+    if not vlastni:
+        zapsane.insert(1, ROOT / "sw.js")
+    potize = zkontroluj_zapsane(zapsane)
     if potize:
         for veta in potize:
             print("POZOR, %s" % veta)
         return 1
 
-    print("appka:   /index.html, %d znaků" % len(app))
-    print("keš obsluhy: etalon-%s" % razitko)
+    kde = "" if not vlastni else " (%s)" % ven
+    print("appka:   /index.html, %d znaků%s" % (len(app), kde))
+    if not vlastni:
+        print("keš obsluhy: etalon-%s" % razitko)
     print("galerie: /nahled/index.html, %d znaků" % len(galerie))
     print("obrazovek: %d, vysunutých ploch: %d" % (len(OBRAZOVKY), len(PLACHTY)))
 
