@@ -314,9 +314,16 @@ window.Etalon = window.Etalon || {};
     kresliDphHlasku(el, o, podil);
   }
 
+  /** Věta pod pruhem a totéž pro čtečku. Nad limitem se procenta neříkají:
+      podíl je v datech oříznutý na jedničku (obratRok(), min(1, obrat /
+      limit)), takže by věta při obratu 170 000 z limitu 150 000 hlásila
+      sto procent, a to není pravda, je to strop stupnice. Počítat podíl
+      podruhé se nesmí, jinak by si přístroj s ukazatelem odporoval, tak
+      se místo procent řekne, o kolik je limit přes. */
   function vetaDPH(o, procent) {
-    return D.cislo(o.obrat) + ' z ' + D.cislo(o.limit) + ' Kč, tedy ' +
-      procent + ' procent limitu';
+    var zaklad = D.cislo(o.obrat) + ' z ' + D.cislo(o.limit) + ' Kč';
+    if (o.prekrocen) return zaklad + ', o ' + D.cislo(o.obrat - o.limit) + ' Kč přes';
+    return zaklad + ', tedy ' + procent + ' procent limitu';
   }
 
   /** Hláška o limitu DPH. Nahradila kontrolku, kterou doktrína ruší
@@ -787,10 +794,7 @@ window.Etalon = window.Etalon || {};
     ukaz(el, 'predpoved', !prazdno);
     ukaz(el, 'predpovedPod', !prazdno);
     // Věta drží jeden řádek. Delší by odsunula odkaz pod okraj panelu.
-    // Píše se do vnitřní značky hlášky, ne do hlášky samotné: hláška má
-    // uvnitř znak závažnosti a obal textu, a zápis přes textContent by
-    // je smazal i se součástkou.
-    pis(el, 'predpovedPodText', vazene > 0
+    pis(el, 'predpovedPod', vazene > 0
       ? 'Vážené je odhad podle fáze, nesčítá se.'
       : 'Vážená pipeline je zatím prázdná.');
 

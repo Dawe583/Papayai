@@ -41,6 +41,23 @@
    a vodorovný okraj plochy je 16 (03-design.md, Rytmus mezer), tedy
    402 - 2 krát 16 = 370. Součástka na pultu tak stojí na přesně tak
    široké ploše jako v appce.
+
+   ZMĚŘENO V CHROMIU, 20. srpna, na 402 na 874 a na 1440 na 900:
+   624 součástek, 20 vlastností povrchu na každé (rozměr, zaoblení,
+   barva podkladu a popředí, stín, velikost a váha písma, prostrkání,
+   proklad, verzálky, rám, krytí, obrys, odsazení, spodní mez výšky),
+   tedy 12 480 porovnání. ROZDÍLŮ NULA. Vodorovné přetečení nula na
+   obou šířkách, chyb v konzoli nula. Jediné, co se s šířkou změnilo,
+   je počet sloupců dvojice: jeden na 402, dva na 1440.
+
+   Den proti Noci na téže šířce: 2 808 porovnání rozměru a typografie,
+   ROZDÍLŮ NULA. Do 20. srpna jich bylo 19 a všech 19 dělalo jedno
+   pravidlo: karta a plocha si v Noci braly hranici rámem, a rám se
+   počítá do obdélníku, takže táž karta měřila v Noci o dva body víc.
+   Opravené v preview/knihovna.css, viz jeho oddíl o hranici v Noci.
+
+   Měření je skript, ne brána: brána shody je preview/shoda.js a měří
+   appku, ne pult. Kdo pult změní, ať měření zopakuje.
    ============================================================ */
 
 /* Podklad pultu. Bere se plocha 2 obou skinů zvlášť, protože pult
@@ -89,7 +106,11 @@
   box-sizing: border-box;
   padding: var(--s2);
   border-radius: var(--r-m);
-  background: var(--page);
+  /* Panel bere podklad displeje, ne podklad stránky: v appce leží
+     součástka na --panel-a (Den bílá, Noc černá), a to je jediná plocha,
+     na které se dá posoudit kontrast. Kolem panelu zůstává --page, tedy
+     plocha 2, aby byl panel poznat jako panel. */
+  background: var(--panel-a);
   color: var(--ink);
   overflow: hidden;
 }
@@ -103,9 +124,11 @@
 
 /* Popisek stavu nad vzorkem. T6, tedy tentýž stupeň jako .lbl, jen
    bez verzálek, aby se ve výpisu stavů nečetl jako nadpis. */
+/* Osm bodů, ne čtyři: plovoucí popisek pole vyjíždí nad jeho horní
+   hranu a se čtyřmi body se do popisku stavu otiskl. */
 .stav {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: var(--s1);
   font-size: var(--t6);
   line-height: var(--t6-lh);
   color: var(--ink-3);
@@ -161,8 +184,8 @@
   <!-- ================= TLAČÍTKO ================= -->
   <section class="sada">
     <span class="lbl">Tlačítko, provedení</span>
-    <div class="pod">MUI contained, outlined a text; HeroUI flat, faded, ghost a shadow.
-      Bez elevace v klidu, doktrína bere disableElevation.</div>
+    <div class="pod">MUI contained, outlined a text; HeroUI flat, faded a ghost.
+      Bez elevace v žádném stavu, doktrína bere disableElevation; stavy nese krytí.</div>
     <div class="dvojice" data-zrcadli>
       <div class="panel skin-den">
         <span class="lbl">Den</span>
@@ -175,7 +198,6 @@
           <button class="q-btn tichy akcent">Tiché</button>
           <button class="q-btn tlumeny akcent">Tlumené</button>
           <button class="q-btn duch akcent">Duch</button>
-          <button class="q-btn stin akcent">Stín</button>
         </div>
         <div class="rada">
           <button class="q-btn plny">Bez barvy</button>

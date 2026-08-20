@@ -142,9 +142,18 @@
      že kde se čte údaj, patří .list (knihovna.css, oddíl SEZNAM).
 
      Řádky stavu serveru nesou místo holé hodnoty štítek s tečkou, tedy
-     q-chip. Tuš štítku je vlastní, takže se dvojice srovná na střed, ne
-     na účaří: štítek je plocha o 24 bodech a na účaří by visel. */
-  .s-prihlaseni .list .row:has(.q-chip) { align-items: center; }
+     q-chip. Dvě věci se s tím musely udělat a obě jsou měrné:
+     dvojice se srovná na střed, ne na účaří, protože štítek je plocha
+     o 24 bodech a na účaří by visel; a svislé odsazení klesá z osmi na
+     šest, aby řádek zůstal na hustých 36 bodech. Bez toho by trojice
+     narostla o dvanáct bodů (24 místo 20 na řádek) a deska by v rámečku
+     galerie přetekla o deset, změřeno v preview/check.js. Štítek je jiný
+     tvar téhož údaje, ne důvod, proč roztáhnout oddíl. */
+  .s-prihlaseni .list .row:has(.q-chip) {
+    align-items: center;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
 </style>
 
 <div class="phone">

@@ -1802,8 +1802,18 @@ body.plochy .skupina { background: var(--panel-a); }
    do desky podle pohyb.css, kde je i doktrína pro ně. Jeden stisk
    nesmí mít dvě pravdy.
    Pole ven padají proto, že se do nich píše: pole se nemačká, pole se
-   zaostřuje, viz .psaci a .groove dole. */
-:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever, .seg),
+   zaostřuje, viz .psaci a .groove dole.
+
+   SOUČÁSTKY KNIHOVNY VEN CELÝM BLOKEM, tedy [class*="q-"]. Není to
+   lenost, je to hranice odpovědnosti: součástka z preview/knihovna.css
+   si nese vlastní tvar, vlastní stavovou vrstvu i vlastní dobu, a to
+   všechno vzaté z MUI a HeroUI. Obecné pravidlo tady jí do toho sahalo:
+   změřeno na tlačítku z knihovny, při najetí mu přepsalo rádius z 12
+   bodů (HeroUI medium) na 8 a tlačítko pod ukazovátkem poskočilo.
+   Vyjmenovávat 86 tříd po jedné by znamenalo, že se na každou novou
+   zapomene; zástupný výběr přes předponu drží pravidlo v jednom místě
+   a je to táž předpona, na které stojí celá knihovna. */
+:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever, .seg, [class*="q-"]),
 .slot {
   transition:
     opacity var(--t-navrat, 0.24s) var(--ease),
@@ -1833,7 +1843,7 @@ body.plochy .skupina { background: var(--panel-a); }
      bránu nezajímá, a zavádět jim pseudoprvek by znamenalo hádat se
      s pseudoprvky, které si kreslí obrazovky samy (jedenáct pravidel
      v preview/screens). */
-  :is([data-go], [data-akce], [data-back]):not(input, textarea, .pill, .knob, .medallion, .lever, .mod, .slot, .seg, .row, .item, .chk):hover {
+  :is([data-go], [data-akce], [data-back]):not(input, textarea, .pill, .knob, .medallion, .lever, .mod, .slot, .seg, .row, .item, .chk, [class*="q-"]):hover {
     background-color: var(--dotek);
     border-radius: 8px;
   }
@@ -1883,7 +1893,7 @@ body.plochy .skupina { background: var(--panel-a); }
 
 /* Stisk rytiny. O bod hlouběji a náznak zesvětlání, nic víc. Kdyby se
    rytina zvedla nebo zvětšila, přestala by to být rytina. */
-:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever, .seg):is(.stisk, :active),
+:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever, .seg, [class*="q-"]):is(.stisk, :active),
 .slot:is(.stisk, :active) {
   opacity: 0.78;
   transform: translateY(1px);
@@ -6885,8 +6895,16 @@ body.plochy::after { display: none; }
 
    PŘÍCHOD SE SÁZÍ TŘÍDOU, NE SELEKTOREM NA VŠECHNO. Animace na
    .q-chip { animation: ... } by se přehrála i při každém překreslení
-   seznamu, tedy při každém zápisu. Nasazuje ji pohyb.js třídou .prijel,
-   stejně jako u lamel.
+   seznamu, tedy při každém zápisu. Sází se proto třídou .prijel.
+
+   KDO .prijel NASAZUJE, a je to přiznaná mezera. Statické součástky ve
+   fragmentu ji nesou napsanou v HTML a příchod se jim přehraje pokaždé,
+   když se na obrazovku vstoupí, protože pohled je do otevření
+   display: none. Součástky, které kreslí modul za běhu, ji zatím
+   nedostanou od nikoho: pohyb.js třídu .prijel nenasazuje. Do té doby
+   se modulem kreslený obsah objeví bez příchodu. Není to vada tohohle
+   souboru, je to práce, která čeká v pohyb.js, a stojí to tady, aby se
+   na ni nezapomnělo.
    ============================================================ */
 
 /* ===== Příchod součástky =====
@@ -6979,15 +6997,38 @@ body.plochy::after { display: none; }
    Krok se vybarví, když na něj dojde řada, a znak v něm doskočí.
    Je to táž pružina jako u ostatních dosednutí v appce. */
 .q-krok-znak { transition: background-color var(--t-ovladac, 0.25s) var(--ease-out, ease), color var(--t-ovladac, 0.25s) var(--ease-out, ease); }
-.q-krok.hotovy .q-krok-znak,
-.q-krok.tady .q-krok-znak { animation: q-doskocil 0.34s var(--spring) both; }
+/* Jména stavů kroku jsou .hotovo a .ted, ne .hotovy a .tady. Do 20. srpna
+   tu stála druhá dvojice a nesedla na knihovnu ani na vzornik
+   (knihovna.css:1660 a 1661), takže doskočení znaku nenaskočilo nikdy.
+   Našel to agent, který přepisoval Novou zakázku na schody. */
+.q-krok.hotovo .q-krok-znak,
+.q-krok.ted .q-krok-znak { animation: q-doskocil 0.34s var(--spring) both; }
 @keyframes q-doskocil {
   0%   { transform: scale(0.6); }
   60%  { transform: scale(1.08); }
   100% { transform: scale(1); }
 }
-/* Spojka mezi kroky se dokresluje zleva doprava, jak proces postupuje. */
-.q-krok-spojka > i { transform-origin: left center; transition: transform var(--t-prichod, 0.34s) var(--ease-out, ease); }
+/* Spojka mezi kroky se dokresluje zleva doprava, jak proces postupuje.
+   Spojka je v knihovně prázdný prvek s pozadím (knihovna.css:1664), ne
+   obal s potomkem, takže se kreslí přes její vlastní pseudoprvek. Do
+   20. srpna tu stálo .q-krok-spojka > i, tedy potomek, který neexistuje,
+   a dokreslení se nespustilo nikdy. */
+.q-krok-spojka { position: relative; overflow: hidden; }
+.q-krok-spojka::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--akcent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--t-prichod, 0.34s) var(--ease-out, ease);
+}
+.q-krok.hotovo + .q-krok-spojka::after,
+.q-krok-spojka.hotovo::after { transform: scaleX(1); }
+/* Svislá varianta se kreslí odshora dolů, ne zleva doprava. */
+.q-kroky.svisle .q-krok-spojka::after { transform: scaleY(0); transform-origin: center top; }
+.q-kroky.svisle .q-krok.hotovo + .q-krok-spojka::after,
+.q-kroky.svisle .q-krok-spojka.hotovo::after { transform: scaleY(1); }
 /* Bod osy přijede spolu se svým řádkem. */
 .q-osa-radek.prijel .q-osa-bod { animation: q-vyrostl var(--t-plocha-in, 0.225s) var(--spring) both; }
 
@@ -10463,9 +10504,18 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
      že kde se čte údaj, patří .list (knihovna.css, oddíl SEZNAM).
 
      Řádky stavu serveru nesou místo holé hodnoty štítek s tečkou, tedy
-     q-chip. Tuš štítku je vlastní, takže se dvojice srovná na střed, ne
-     na účaří: štítek je plocha o 24 bodech a na účaří by visel. */
-  .s-prihlaseni .list .row:has(.q-chip) { align-items: center; }
+     q-chip. Dvě věci se s tím musely udělat a obě jsou měrné:
+     dvojice se srovná na střed, ne na účaří, protože štítek je plocha
+     o 24 bodech a na účaří by visel; a svislé odsazení klesá z osmi na
+     šest, aby řádek zůstal na hustých 36 bodech. Bez toho by trojice
+     narostla o dvanáct bodů (24 místo 20 na řádek) a deska by v rámečku
+     galerie přetekla o deset, změřeno v preview/check.js. Štítek je jiný
+     tvar téhož údaje, ne důvod, proč roztáhnout oddíl. */
+  .s-prihlaseni .list .row:has(.q-chip) {
+    align-items: center;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
 /* Řádek seznamu má vlastní display, a ten by přebil systémové skrytí.
      Bez tohohle by se řádek Fakturoidu ukazoval i bez modulu Peníze. */
   .s-data [hidden] { display: none !important; }
@@ -14444,14 +14494,13 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
         </div>
 
         <div class="skupina">
-          <span class="lbl">Tlačítko, čtyři varianty HeroUI</span>
+          <span class="lbl">Tlačítko, tři varianty HeroUI</span>
           <div class="vzorek">
             <button class="q-btn tichy akcent">Tiché</button>
             <button class="q-btn tlumeny akcent">Tlumené</button>
             <button class="q-btn duch akcent">Duch</button>
-            <button class="q-btn stin akcent">Stín</button>
           </div>
-          <div class="pod">flat, faded, ghost a shadow. MUI je nemá, a všechny čtyři něco umí.</div>
+          <div class="pod">flat, faded a ghost. MUI je nemá. Čtvrtá, shadow, zanikla: doktrína zakazuje barevný stín i elevaci na tlačítku.</div>
         </div>
 
         <div class="skupina">
@@ -15106,75 +15155,77 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 </div>
 
 <template data-plocha="kasa-rok">
-<!-- KARTA PRVNÍ: ROK, KTERÝ BYL. -->
-      <div class="q-karta mt3">
-        <div class="q-karta-telo">
-
-          <div class="pair">
-            <span class="lbl">Posledních dvanáct měsíců</span>
-            <div class="hstack">
-              <div class="hero sm" data-p="soucet"></div>
-              <span class="lbl">Kč</span>
-            </div>
-          </div>
-
-          <!-- Sloupec na měsíc, peníze plnou tuší. Sedmý ukazuje useknutou
-               hlavu, tedy měsíc nad stropem stupnice, devátý stopu, tedy
-               měsíc, ve kterém nebylo nic. Obojí je stav, ne chyba, a proto
-               stojí i v návrhové pravdě.
-
-               Značka .plochy a --graf-poctu předávají kresbu do grafy.css,
-               viz hlavičku fragmentu. -->
-          <div class="graf plochy mt3" data-p="graf" style="--graf-poctu: 12">
-            <div class="bars plochy" data-p="sloupce" role="img"
-                 aria-label="Dvanáct měsíců zpátky, příjem plnou tuší, čárkovaná ryska je měsíční průměr"></div>
-            <!-- Strop stupnice leží uvnitř pásu, tedy nula bodů výšky. -->
-            <span class="strop" data-p="strop"></span>
-            <i class="ref" data-p="ref" style="transform:translateY(-32%)"><b>Průměr</b></i>
-          </div>
-
-          <div class="stats mt2" data-p="staty">
-            <div class="stat">
-              <div class="n" data-p="prumer"></div>
-              <span class="lbl" title="Průměr na měsíc">Měsíčně</span>
-            </div>
-            <div class="stat">
-              <div class="n" data-p="nejlepsi"></div>
-              <span class="lbl" data-p="nejlepsiPopis" title="Nejlepší měsíc">Nejlepší</span>
-            </div>
-            <div class="stat">
-              <div class="n" data-p="zakazka"></div>
-              <span class="lbl" title="Průměrná doplacená zakázka">Zakázka</span>
-            </div>
-          </div>
-
-          <div class="prazdno" data-p="prazdno" hidden>
-            <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
-            <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
-            <b>Rok je zatím prázdný</b>
-            Žádná zaplacená faktura. Sloupečky se objeví, jakmile se sečte
-            první měsíc.
-          </div>
-
+<div class="pair mt3">
+        <span class="lbl">Posledních dvanáct měsíců</span>
+        <div class="hstack">
+          <div class="hero sm" data-p="soucet"></div>
+          <span class="lbl">Kč</span>
         </div>
       </div>
 
-      <!-- KARTA DRUHÁ: ROK, KTERÝ TEPRVE PŘIJDE.
-           Hlava karty nese jméno skupiny a součet, tedy přesně to, co dřív
-           stálo v ryté hlavičce nad seznamem. Nadpis karty jde T4, ryté
-           hlavičce zbýval T6, a přitom má dolní půlka mít stejnou váhu
-           jako horní. Rytá čára, která obě skupiny dělila, odešla: hranu
-           kreslí karta a dvě hrany na jednom místě jsou o jednu moc. -->
-      <div class="q-karta mt3">
-        <div class="q-karta-hlava">
-          <span class="telo">
-            <span class="nadpis">Předpověď, šest měsíců</span>
-            <span class="podnadpis" data-p="predpovedSoucet"></span>
-          </span>
+      <!-- Sloupec na měsíc, peníze plnou tuší. Sedmý ukazuje useknutou
+           hlavu, tedy měsíc nad stropem stupnice, devátý stopu, tedy měsíc,
+           ve kterém nebylo nic. Obojí je stav, ne chyba, a proto stojí
+           i v návrhové pravdě.
+
+           Značka .plochy a --graf-poctu předávají kresbu do grafy.css,
+           viz hlavičku fragmentu. -->
+      <div class="graf plochy mt3" data-p="graf" style="--graf-poctu: 12">
+        <div class="bars plochy" data-p="sloupce" role="img"
+             aria-label="Dvanáct měsíců zpátky, příjem plnou tuší, čárkovaná ryska je měsíční průměr"></div>
+        <!-- Strop stupnice leží uvnitř pásu, tedy nula bodů výšky. -->
+        <span class="strop" data-p="strop"></span>
+        <i class="ref" data-p="ref" style="transform:translateY(-32%)"><b>Průměr</b></i>
+      </div>
+
+      <div class="stats mt2" data-p="staty">
+        <div class="stat">
+          <div class="n" data-p="prumer"></div>
+          <span class="lbl" title="Průměr na měsíc">Měsíčně</span>
         </div>
+        <div class="stat">
+          <div class="n" data-p="nejlepsi"></div>
+          <span class="lbl" data-p="nejlepsiPopis" title="Nejlepší měsíc">Nejlepší</span>
+        </div>
+        <div class="stat">
+          <div class="n" data-p="zakazka"></div>
+          <span class="lbl" title="Průměrná doplacená zakázka">Zakázka</span>
+        </div>
+      </div>
+
+      <div class="prazdno" data-p="prazdno" hidden>
+        <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
+        <b>Rok je zatím prázdný</b>
+        Žádná zaplacená faktura. Sloupečky se objeví, jakmile se sečte
+        první měsíc.
+      </div>
+
+      <!-- PŘEDPOVĚĎ MÁ KARTU, ROK NE, a je to rozhodnutí o vzduchu.
+           Kartu dostává ta skupina, která vlastní hranici opravdu
+           potřebuje: rok je hlavní obsah plochy a hranici mu dělá plocha
+           sama, kdežto předpověď je druhé téma pod ním a do 20. srpna ji
+           odděloval jen vlas ryté čáry. Karta tu čáru nahradila celou,
+           takže se nekreslí obojí.
+
+           Druhá karta kolem roku tady stála a je zrušená: změřeno,
+           v rámečku galerie (plocha 246 na 505) přetekla plocha se dvěma
+           kartami o 154 bodů, a to je rolování, které si tahle plocha
+           nezaslouží. Hlava karty odešla ze stejného důvodu, nadpis nese
+           dál rytá hlavička uvnitř. Vzduch je taky obsah.
+
+           Karta nesmí splasknout, viz pravidlo .q-karta ve stylu
+           09-kasa.html: .stage je svislý flex a .q-karta má overflow
+           hidden, takže by se bez flex: none srazila na nulu. -->
+      <div class="q-karta mt3">
         <div class="q-karta-telo">
 
-          <div class="list tight predpoved" data-p="predpoved">
+          <div class="head-line zkrat">
+            <span class="lbl">Předpověď, šest měsíců</span>
+            <span class="lbl cislo" data-p="predpovedSoucet"></span>
+          </div>
+
+          <div class="list tight predpoved mt1" data-p="predpoved">
             <div class="row">
               <span class="k">Srpen</span>
               <span class="v">30 000<i class="vaz">+ 10 000 vážené</i></span>
@@ -15194,16 +15245,12 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
             nula a runway se krátí sama.
           </div>
 
-          <!-- Hláška, ne poznámka. Říká pravidlo počítání: dvě čísla
-               v seznamu se nesmějí sečíst. Tichá varianta, tedy plocha
-               v akcentu s krytím, protože je to sdělení, ne poplach. -->
-          <div class="q-alert mt2" data-p="predpovedPod">
-            <span class="znak" aria-hidden="true">i</span>
-            <!-- Text má vlastní značku. Modul píše přes textContent, a
-                 kdyby psal do hlášky samotné, smazal by s ním i znak
-                 a obal, tedy celou součástku. -->
-            <span class="telo" data-p="predpovedPodText"></span>
-          </div>
+          <!-- Poznámka, ne hláška. Hláška (.q-alert) tu jednu verzi stála
+               a odešla se zmenšováním plochy: je to věta, která platí
+               pořád, a hláška, která svítí pořád, přestane být hláškou.
+               Podmíněnou hlášku má tenhle modul na Cash u limitu DPH,
+               tedy tam, kde se stav opravdu mění. -->
+          <div class="pod mt1" data-p="predpovedPod"></div>
 
         </div>
       </div>
@@ -25872,9 +25919,16 @@ window.Etalon = window.Etalon || {};
     kresliDphHlasku(el, o, podil);
   }
 
+  /** Věta pod pruhem a totéž pro čtečku. Nad limitem se procenta neříkají:
+      podíl je v datech oříznutý na jedničku (obratRok(), min(1, obrat /
+      limit)), takže by věta při obratu 170 000 z limitu 150 000 hlásila
+      sto procent, a to není pravda, je to strop stupnice. Počítat podíl
+      podruhé se nesmí, jinak by si přístroj s ukazatelem odporoval, tak
+      se místo procent řekne, o kolik je limit přes. */
   function vetaDPH(o, procent) {
-    return D.cislo(o.obrat) + ' z ' + D.cislo(o.limit) + ' Kč, tedy ' +
-      procent + ' procent limitu';
+    var zaklad = D.cislo(o.obrat) + ' z ' + D.cislo(o.limit) + ' Kč';
+    if (o.prekrocen) return zaklad + ', o ' + D.cislo(o.obrat - o.limit) + ' Kč přes';
+    return zaklad + ', tedy ' + procent + ' procent limitu';
   }
 
   /** Hláška o limitu DPH. Nahradila kontrolku, kterou doktrína ruší
@@ -26345,10 +26399,7 @@ window.Etalon = window.Etalon || {};
     ukaz(el, 'predpoved', !prazdno);
     ukaz(el, 'predpovedPod', !prazdno);
     // Věta drží jeden řádek. Delší by odsunula odkaz pod okraj panelu.
-    // Píše se do vnitřní značky hlášky, ne do hlášky samotné: hláška má
-    // uvnitř znak závažnosti a obal textu, a zápis přes textContent by
-    // je smazal i se součástkou.
-    pis(el, 'predpovedPodText', vazene > 0
+    pis(el, 'predpovedPod', vazene > 0
       ? 'Vážené je odhad podle fáze, nesčítá se.'
       : 'Vážená pipeline je zatím prázdná.');
 
