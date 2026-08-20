@@ -258,10 +258,50 @@ nevolal nikdo, `sedmDni()` se volalo jen uvnitř `data.js` a `zacatek`
 u záznamu byl zbytek stopek, který po škrtu modulů nečetl nikdo. Všechny
 tři jsou smazané, `zacatek` odešel i s celým polem `zaznamy`.
 
-**Co NENÍ hodina, i když tak vypadá,** a nesmí se škrtnout: sazba
+**Co NENÍ hodina, i když tak vypadá,** a nesmí se škrtnout: ceny "od"
 v ceníku, paušál a `z.odhad`. Patřil sem i `z.cenaTyp`, dokud nebylo
 rozhodnuto, čím se nahradí. Rozhodnuto je, viz oddíl níž, a otevřená
-otázka to být přestalo.
+otázka to být přestalo. Hodinová sazba v Nastavení sem naopak NEPATŘILA
+a 20. srpna odešla taky, viz oddíl "Hodinová sazba skončila" níž.
+
+**HODINOVÁ SAZBA SKONČILA, 20. srpna, a je to HOTOVO.** Zadání znělo
+doslova: dej hodinovou sazbu úplně pryč, kde všude je, protože je
+k ničemu. Navazuje na škrt hodin z 19. srpna a uzavírá otevřenou otázku,
+která do té doby stála v oddílu "Co čeká na Davida": pole v Nastavení
+nemělo po škrtu hodin jediného čtenáře, a přesto se nesmělo škrtnout.
+Co odešlo:
+
+- `nastaveni.sazba` z osiva v `data.js` a z uložených dat. Maže ho
+  **migrace 11**, která zvedla `VERZE` z 10 na 11. Záloha do
+  `localStorage` se u ní NEDĚLÁ, na rozdíl od kroků 8, 9 a 10: ty mazaly
+  záznamy, ze kterých se počítalo, tady odchází jedno číslo z nastavení,
+  které nikdo nečte a člověk si ho pamatuje. Idempotence stojí na
+  `delete`, druhý průchod nemá co smazat.
+- Klíč `sazba` ze seznamu `FIREMNI` v `data.js` a obě jeho místa
+  v `sklad.js` (`firmaNahoru`, `firmaDolu`), takže nechodí nahoru ani
+  dolů. Sloupec `public.firma.sazba` ruší nová migrace
+  `supabase/migrations/0004_bez_sazby.sql`; `0001` se nesahá, běží na
+  produkci.
+- Pole v Settings i jeho meze v `POLE` (`50-system.js`). Zásuvka
+  **Sazby** se tím jmenuje **Ceník**, protože ceník je jediné, co v ní
+  zbylo; limit DPH v ní zůstal pod vlastním mikropopiskem.
+- Pole v Prvním spuštění, a **s ním jediné povinné pole v celé appce**.
+  Úvod bere dvě čísla, zůstatek a osobní odběr, a obě jdou přeskočit.
+  Komentář, který povinnost zdůvodňoval větou "bez sazby appka
+  nespočítá cenu času, tedy ani Panel, ani Kasu, ani podklad k faktuře",
+  odešel s ní: po škrtu hodin neplatil ani u jednoho ze tří jmenovaných.
+- **Páka Zdražení na Scenarios** i změna `{ co: 'sazba', procent }`
+  v `scenar()`. Pák je čtvero místo pěti. Padla s ní funkce
+  `dotceniZdrazenim()` v `data.js` a varování o klientech, se kterými se
+  dělá dlouho. Náplň dráhy se od té chvíle táhne vždycky od levého kraje,
+  takže odešla i proměnná `--a` a funkce `nula()`: nulu uprostřed dráhy
+  potřebovalo jedině zdražení, které umělo do minusu.
+
+**Jediný čtenář, který zůstal, je migrace 9** a nečte `db`. Bere sazbu
+z migrovaných dat a od téhle chvíle má náhradní hodnotu **napevno
+1 200 Kč** místo odkazu do osiva: osivo klíč nemá a náhrada v historickém
+kroku se nesmí hýbat, jinak by tatáž záloha z ruky vyšla za rok s jinou
+cenou. Migrace 9 se tím nezměnila v chování ani o korunu.
 
 **Typ ceny zanikl a je to HOTOVO.** Pole `z.cenaTyp` je pryč celé, ne
 jen jeho hodnota `hodinová`: jednohodnotový přepínač je pozvánka, aby
@@ -301,10 +341,12 @@ to shodilo start, a na `import_()` je `db` sice vyplněné, jenže je to
 stará databáze, takže by se cena importované zálohy počítala z cizích
 dat. To je horší než pád, protože si toho nikdo nevšimne. Za třetí,
 **sazba se čte jako `Number(x.nastaveni && x.nastaveni.sazba)`** a když
-to není konečné kladné číslo, dosadí se `osivo().nastaveni.sazba`:
+to není konečné kladné číslo, dosadí se **1 200 Kč napevno**:
 doplňování výchozích hodnot nastavení běží v `migruj()` až PO smyčce
 migrací, takže by z dat z ruky vypadla nula, tedy tiché snědení hodnoty
-neodfakturované práce, nebo NaN v ceně.
+neodfakturované práce, nebo NaN v ceně. Do 20. srpna tu stálo
+`osivo().nastaveni.sazba`; osivo ten klíč od škrtu sazby nemá a náhrada
+v historickém kroku se nesmí hýbat, viz oddíl o škrtu výš.
 
 Idempotence stojí na tom, že se hodinová zakázka pozná jedině podle
 `cenaTyp === 'hodinová'` a klíč se maže hned. Rozlišovat podle "cena je
@@ -631,6 +673,15 @@ vzhledu přepíše Davidovi lištu.
   škrt hodin, tedy hotovou věc, plus sloučení "z 32 na 11" a past popsanou
   špatně. V souboru to je nahoře přiznané, ale sám spouštěč o tom neví
   a agent do cizí Routine sahat nemá. Přenést musí David.
+- **Spustit `supabase/migrations/0004_bez_sazby.sql`** v SQL editoru
+  Supabase, a AŽ PO nasazení sestavené appky, ne před ním. Skript ruší
+  sloupec `public.firma.sazba`, a PostgREST odmítá celý zápis, když
+  v těle přijde sloupec, který tabulka nemá (`PGRST204`): přístroj se
+  starou appkou z mezipaměti by po smazání sloupce neuložil firemní
+  řádek vůbec, ne jenom sazbu. Opačné pořadí je bezpečné, nová appka
+  sazbu neposílá. Agent to spustit nemůže, DDL chce osobní token `sbp_`.
+  Zálohu tenhle krok nepotřebuje: jde o jedno číslo z nastavení, ne
+  o záznamy.
 - **Vypnout veřejnou registraci** v Supabase. Dnes si účet může založit
   kdokoli, kdo najde veřejný klíč v appce, a ten je v commitnutém
   `index.html` z principu.

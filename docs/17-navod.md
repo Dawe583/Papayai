@@ -135,39 +135,34 @@ odběru a zapiš jedno číslo do pole Osobní odběr. Runway z toho vyjde sprá
 rozpad odtoku bude nepřesný. Je to horší řešení, ale pořád nekonečněkrát
 lepší než nula.
 
-## 5. Ceník po typech práce, a co je se sazbou
+## 5. Ceník po typech práce
 
-**Co to je.** Dvě věci pod podobným jménem, a od škrtu hodin z nich počítá
-jen jedna.
+**Co to je.** Ceny "od" pro Web, Automatizaci, Agenta, Audit, Školení
+a Reklamy. Jsou schválně prázdné, na nulách: cena, kterou by si appka
+vymyslela, by ti prošla do odhadu zakázky a odtud do nabídky klientovi.
 
-*Ceník po typech práce* jsou ceny "od" pro Web, Automatizaci, Agenta, Audit,
-Školení a Reklamy. Ty jsou schválně prázdné, na nulách: cena, kterou by si
-appka vymyslela, by ti prošla do odhadu zakázky a odtud do nabídky klientovi.
-
-*Hodinová sazba* je cena tvé hodiny a **appka z ní od 19. srpna nepočítá
-nic.** Se škrtem hodin odešli všichni její čtenáři: nevyfakturovaná práce,
-podklad k faktuře i nálezy Auditu stojí dnes na sjednané ceně zakázky.
-Pole v Settings zůstalo, uloží se a vypíše zpátky, ale žádné číslo v appce
-z něj nevzniká. Jedinkrát ho ještě přečetla migrace 9, když bývalé
-hodinovce dopočítávala cenu z odpracovaných minut, a to je za námi.
+**Hodinová sazba tady stávala vedle a od 20. srpna v appce není.** Po
+škrtu hodin z 19. srpna z ní nepočítalo nic: nevyfakturovaná práce,
+podklad k faktuře i nálezy Auditu stojí na sjednané ceně zakázky. David
+proto rozhodl, že má zmizet úplně, a odešla ze Settings, z Prvního
+spuštění i z uložených dat. Nemusíš dělat nic, appka si klíč smaže sama
+při prvním otevření nové verze. Jestli sis hodinovku pamatoval odsud,
+teď si ji musíš pamatovat sám: appka žádnou cenu za hodinu nezná.
 
 **Kde to vezmeš.** Ceny "od" z dsak.tech, ať appka počítá s tím samým, co
 je na webu.
 
-**Kam to vložit.** Settings, zásuvka **Sazby** (táhne se za drážku pod
-popiskem). Nahoře "Hodinová sazba, Kč", pod tím "Limit DPH" a níž šest polí
-ceníku.
+**Kam to vložit.** Settings, zásuvka **Ceník** (táhne se za drážku pod
+popiskem). Šest polí ceníku, pod nimi mikropopisek Plátcovství DPH
+a v něm "Limit DPH". Zásuvka se do 20. srpna jmenovala Sazby a přejmenovala
+se proto, že sazba z ní odešla a ceník je jediné, co v ní zbylo.
 
-**Povinné.** Ceník skoro. Sazba ne, na ničem už nestojí, s jedinou
-výjimkou: obrazovka Prvního spuštění bez ní dál nepustí, i když z ní pak
-nic nepočítá. Je to zbytek po hodinách a čeká na rozhodnutí, co s polem
-dál, viz `16-backlog.md`, oddíl o tom, co čeká na Davida.
+**Povinné.** Skoro. Povinné pole nemá dnes appka jediné, ani v Prvním
+spuštění.
 
 **Když to chybí.** Prázdný ceník znamená, že se nikdy neozve nález Auditu
 "Sleva proti vlastnímu ceníku": appka nemá s čím porovnat, takže mlčí
-i u zakázky za polovinu. Prázdná sazba neudělá nic, protože z ní nic
-nevzniká; pole ji přesto nepustí pod jedničku, aby se stará data nedala
-rozbít nulou.
+i u zakázky za polovinu.
 
 **Ještě jedna drobnost v téže zásuvce.** Limit DPH je předvyplněný na
 2 000 000 Kč a appka počítá i s hranicí 2 536 500 Kč pro okamžité
@@ -181,7 +176,7 @@ v kódu se projeví jen v čerstvé instalaci: tvoje data si nesou hodnotu
 uloženou a appka nemá jak poznat, jestli je zastaralá, nebo ponechaná
 schválně, takže ji žádná budoucí migrace opravit nesmí. Musíš to udělat
 ty, a právě proto má limit vlastní pole: když se hranice pohne, přepiš
-si ji přímo v zásuvce Sazby, jinak varování o plátcovství v Cash zabere
+si ji přímo v zásuvce Ceník, jinak varování o plátcovství v Cash zabere
 pozdě.
 
 ## 6. Jména na GitHubu u tří lidí
@@ -482,7 +477,6 @@ node tym/nasucho.js
 | Osobní odběr | runway vyjde delší, než je, a tváří se správně | ne |
 | Provozní náklady | totéž, provoz se počítá jako nula | ne |
 | Rezerva na daně (v režimu záloh) | daň z odtoku zmizí úplně | ne |
-| Hodinová sazba | nic, appka z ní od škrtu hodin nepočítá | ne |
 | Ceník po typech | Audit nikdy neohlásí slevu proti ceníku | ne |
 | Jména na GitHubu | Report bez commitů, Board ukáže holé přihlašovací jméno | ne |
 | Nasazení na Vercel | Radar i Report zůstanou prázdné napořád | ne |

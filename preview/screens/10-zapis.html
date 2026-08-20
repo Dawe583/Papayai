@@ -1,7 +1,5 @@
 <!-- Capture, nahrávání. Jediná obrazovka bez lišty: medailon se drží prstem
      a přístroj poslouchá. Není co ovládat, tak je skoro prázdná.
-     Nic tu nevystupuje. Medailon je zamáčknutý do lůžka, průběh zvuku je rytina
-     a zbytek je typografie a vzduch.
      Gesto obsluhuje rám, obrazovka jen ukazuje stav: běžící čas, hlasitost
      a slova, jak je přepis chytá. Přepis je vidět proto, že je to jediná
      zpráva o tom, že přístroj rozumí, ne jen slyší.
@@ -9,19 +7,49 @@
      tedy když se sem člověk dostal odjinud než podržením medailonu a jinak
      by z obrazovky bez lišty neměl kudy ven.
 
+     SOUČÁSTKY Z KNIHOVNY, 20. srpna. Obrazovka měla do dneška jediný
+     předmět a jinak samou typografii, takže o tom, jestli přístroj běží,
+     rozhodovalo jedno slovo v popisku. Nasazené jsou tři:
+
+       q-chip pozor    stav nahrávání, tečka 8 bodů a slovo. Doktrína
+                       (03-design.md, Co se stalo se starými předměty)
+                       nahrazuje doutnavku právě tímhle tvarem.
+       q-pruh neurcity běžící pruh, dokud se neví délka. Nahrávka svou
+                       délku zná až v okamžiku, kdy se pustí medailon,
+                       takže určitý pruh by musel lhát o procentech.
+       q-kostra text   dva pruhy místo slov, dokud přepis nevrátí první
+                       větu. Je to jediné místo v Capture, kde se
+                       opravdu čeká na data, a čekání trvá vteřiny.
+
+     Barva je tu jen jedna a jen na jednom místě: tečka a plocha štítku
+     ve stavu pozor, dokud se nahrává. Červená tečka je celosvětový znak
+     běžícího záznamu a je to stav, který něco znamená; v klidu je štítek
+     neutrální a tečka se nekreslí vůbec.
+
      NA STOLE SE OSA STŘEDÍ NA 444, ne na 560. Je to jeden z celoplošných
      okamžiků bez lišty (spolu s Prvním spuštěním a Přihlášením) a na nich
      je hlavní souvislá věta, ne seznam, takže se sloupec sází na míru
      prózy --mera-text. Pravidlo je v preview/app.css a tenhle fragment
      o něm neví; podle mapy sloučení (docs/16-backlog.md, položka 12)
      Capture pohlcuje Inbox, takže obrazovka dostává tokenový průchod,
-     ne vlastní kompozici. -->
+     ne vlastní kompozici.
+
+     ŽÁDNÝ MEDIÁLNÍ ANI KONTEJNEROVÝ DOTAZ TU NENÍ a nesmí přibýt.
+     Telefon a stůl mají mít týž povrch (03-design.md, závazné pravidlo),
+     takže se tvar štítku, výška pruhu ani počet pruhů kostry nesmí měnit
+     s šířkou. Rozvržení rozdává preview/app.css, ne fragment. -->
 <style>
   /* Bez lišty si spodní vzduch musí plocha udělat sama. Hodnota ze škály. */
   .s-zapis .stage { padding-bottom: var(--s5); }
 
   /* Vystředění medailonu, systém má .center jen pro text. */
   .s-zapis .mid { display: flex; justify-content: center; }
+
+  /* Odstup hlavního čísla od štítku nad ním. Etalon má na to
+     .pair > .lbl + *, tedy deset bodů, jenže v hlavě obrazovky dnes
+     nestojí popisek, ale štítek. Deset je opsaných z etalonu schválně:
+     dvě různá čísla pro tutéž mezeru by se rozešla. */
+  .s-zapis .pair > .q-chip + * { margin-top: 10px; }
 
   /* Medailon se drží prstem, takže je zamáčknutý v lůžku. Stav :active snímek
      nezachytí, proto je zapsaný natvrdo. Hodnoty jsou opsané ze systému, včetně
@@ -35,11 +63,8 @@
     box-shadow: inset 5px 5px 11px var(--sh), inset -2px -2px 5px var(--hi);
   }
 
-  /* Průběh zvuku, řada rytých svislých čárek. Bez pozadí a bez rámečku.
-     Barva je systémový šedý token, ne inkoust se sníženou průhledností.
-     Stín je stejná fyzika jako u vlasové linky, jen otočená na svislo: světlo
-     jde zleva nahoře, takže odvrácená stěna zářezu svítí vpravo. Bez toho by
-     čárky ležely na smaltu, s ním jsou do něj vyryté. */
+  /* Průběh zvuku, řada svislých čárek. Bez pozadí a bez rámečku.
+     Barva je systémový šedý token, ne inkoust se sníženou průhledností. */
   /* Výška 32, tedy 4 krát --u; do dneška 30, což nebyl násobek osmi ani
      hustotní hodnota. Nejvyšší čárka měří 26, takže se pruh nezvedl
      o nic, co by bylo vidět, a mřížka appky dostala o jednu výjimku míň. */
@@ -64,6 +89,26 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
+
+  /* Čekání na první větu. Dva pruhy kostry stojí přesně na místě slov
+     a mají tutéž výšku, tedy 40 bodů, aby při prvním rozpoznaném slově
+     nic neposkočilo. Šířky 82 a 54 procent jsou dvě různě dlouhé řádky:
+     stejně dlouhé pruhy vypadají jako tabulka, ne jako věta. */
+  .s-zapis .cekam {
+    height: calc(var(--t5-lh) * 2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  /* Vlastní pravidlo pro schované bloky. Atribut hidden schovává tím, že
+     prohlížeč nastaví display: none, a to přebije každé display v listu
+     stylů: .slova má -webkit-box a .cekam má flex, takže by ani jedno
+     nešlo schovat. Týká se to jenom těch dvou, proto tu není hvězdička. */
+  .s-zapis .slova[hidden],
+  .s-zapis .cekam[hidden] { display: none; }
 </style>
 <div class="phone">
   <div class="screen s-zapis">
@@ -75,12 +120,22 @@
 
     <div class="stage">
 
+      <!-- HLAVA OBRAZOVKY: štítek se stavem a pod ním běžící čas.
+           Text štítku přepisuje modul, proto je ve vlastním span:
+           kdyby se psal do štítku samotného, přepsala by se s ním
+           i tečka. -->
       <div class="pair center push">
-        <span class="lbl" data-p="stav">Nahrávám</span>
+        <span class="q-chip pozor" data-p="stavChip">
+          <i class="tecka" data-p="tecka"></i><span data-p="stav">Nahrávám</span>
+        </span>
         <div class="hero" data-p="cas">00:12</div>
       </div>
 
-      <div class="wave mt4" data-p="vlna">
+      <!-- Neurčitý pruh. Dvě dráhy, ne jedna: jedna dráha vypadá jako
+           určitý ukazatel, který se zasekl (knihovna.css, oddíl PRUH). -->
+      <div class="q-pruh neurcity mt2" data-p="pruh"><i class="dil"></i><i class="dil2"></i></div>
+
+      <div class="wave mt3" data-p="vlna">
         <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
         <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
         <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
@@ -89,6 +144,11 @@
       </div>
 
       <div class="txt muted center slova mt3" data-p="slova">do pipeline přidat scoring leadů podle oboru a velikosti firmy</div>
+
+      <div class="cekam mt3" data-p="cekam" hidden>
+        <span class="q-kostra text" style="width: 82%"></span>
+        <span class="q-kostra text" style="width: 54%"></span>
+      </div>
 
       <div class="mid push">
         <button class="medallion static nahrava" aria-label="Nahrávání zápisu">
@@ -100,7 +160,7 @@
       <div class="txt muted center mt3" data-p="napoveda">Pusť a uloží se</div>
 
       <div class="center mt3" data-p="zpatky" hidden>
-        <button class="pill ghost" data-back>Zpátky</button>
+        <button class="q-btn obrys" data-back>Zpátky</button>
       </div>
 
     </div>
