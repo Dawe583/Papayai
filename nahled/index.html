@@ -9370,11 +9370,17 @@ body.plochy::after { display: none; }
      jinde na téhle ploše kostra není: ostatní čísla se počítají
      v telefonu a čekat se na ně nedá.
 
-     POTVRZENÍ VYSTAVENÍ JE OZNÁMENÍ. .q-toast (MUI Snackbar) stojí pod
-     tlačítkem v toku, ne nad plochou: knihovna dává oznámení tvar, ale
-     ne umístění (Snackbar.js je v MUI jen umístění a to se do stylové
+     POTVRZENÍ VYSTAVENÍ JE OZNÁMENÍ. .q-toast (MUI Snackbar) stojí na
+     konci plochy v toku, ne nad ní: knihovna dává oznámení tvar, ale ne
+     umístění (Snackbar.js je v MUI samé umístění a to se do stylové
      vrstvy nepřepisovalo), a vlastní polohování by byla nová kresba.
-     Pod tlačítkem je zároveň tam, kam se člověk po ťuknutí dívá. -->
+     Leží mimo tělo podkladu schválně: po vystavení poslední faktury se
+     tělo schová a na jeho místě stojí prázdno, a oznámení, které by
+     zmizelo spolu s tím, co potvrzuje, by potvrzení nedoručilo.
+     Hláška pod lištou se u vystavení a zaplacení už nekreslí: dvě
+     potvrzení téhož úkonu na dvou místech naráz jsou o jedno moc.
+     Odmítnutí zůstává v hlášce, protože to je chyba, a ta patří tam,
+     kde ji appka hlásí odjakživa. -->
 <div class="phone">
   <div class="screen s-faktura" data-slot="kasa">
     <i class="notch"></i>
@@ -10974,7 +10980,15 @@ body.plochy::after { display: none; }
      sundá výbava, kterou prohlížeč dává tlačítkům, a dostane cíl 44
      bodů z doktríny (03-design.md, Přístupnost bod 9). Záporný pravý
      okraj 8 vrací tlačítko k hraně oznámení, aby ho odsazení cíle
-     neodsunulo dovnitř. */
+     neodsunulo dovnitř.
+
+     BARVA NENÍ AKCENT, A JE TO VĚDOMÁ ODCHYLKA OD KNIHOVNY. Oznámení
+     má obrácený povrch: v Den je plocha tuš a písmo bílé, v Noci
+     naopak. Akcent na něm neprojde ani v jednom skinu, spočítáno
+     z tokenů: blue 500 #006fee na tuši 3.46:1 a blue 400 #338ef7 na
+     #ecedee 2.82:1, obojí pod laťkou 4.5:1. Tuš oznámení dává 16.1:1
+     v Den a 15.11:1 v Noci, takže si Zpět bere ji a odlišuje se
+     podtržením a vahou, tedy tak, jak se odlišuje odkaz. */
   .s-hromadka .q-toast .akce {
     min-height: var(--dotyk);
     padding: 0 8px;
@@ -10982,9 +10996,13 @@ body.plochy::after { display: none; }
     border: 0;
     border-radius: var(--r-s);
     background: none;
+    color: inherit;
     font: inherit;
     font-size: var(--t5);
     line-height: var(--t5-lh);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
     cursor: pointer;
   }
 </style>

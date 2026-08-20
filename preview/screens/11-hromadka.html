@@ -118,7 +118,15 @@
      sundá výbava, kterou prohlížeč dává tlačítkům, a dostane cíl 44
      bodů z doktríny (03-design.md, Přístupnost bod 9). Záporný pravý
      okraj 8 vrací tlačítko k hraně oznámení, aby ho odsazení cíle
-     neodsunulo dovnitř. */
+     neodsunulo dovnitř.
+
+     BARVA NENÍ AKCENT, A JE TO VĚDOMÁ ODCHYLKA OD KNIHOVNY. Oznámení
+     má obrácený povrch: v Den je plocha tuš a písmo bílé, v Noci
+     naopak. Akcent na něm neprojde ani v jednom skinu, spočítáno
+     z tokenů: blue 500 #006fee na tuši 3.46:1 a blue 400 #338ef7 na
+     #ecedee 2.82:1, obojí pod laťkou 4.5:1. Tuš oznámení dává 16.1:1
+     v Den a 15.11:1 v Noci, takže si Zpět bere ji a odlišuje se
+     podtržením a vahou, tedy tak, jak se odlišuje odkaz. */
   .s-hromadka .q-toast .akce {
     min-height: var(--dotyk);
     padding: 0 8px;
@@ -126,9 +134,13 @@
     border: 0;
     border-radius: var(--r-s);
     background: none;
+    color: inherit;
     font: inherit;
     font-size: var(--t5);
     line-height: var(--t5-lh);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
     cursor: pointer;
   }
 </style>
