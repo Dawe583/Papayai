@@ -71,7 +71,7 @@ const ADRESA = 'file://' + path.join(root, 'index.html');
    je obchůzka marně hledala. Cesty na ně se zkoušejí zvlášť, viz úkon
    "vysunuté plochy Cash a Runwaye se otevřou a zavřou" níž. */
 const POHLEDY = [
-  'uvod', 'nabidka', 'zakazky', 'zakazka', 'nova', 'vyhled',
+  'uvod', 'prehled', 'nabidka', 'zakazky', 'zakazka', 'nova', 'vyhled',
   'kasa', 'zapis', 'hromadka',
   'hledani', 'klienti', 'klient', 'nabidky', 'sliby', 'terminy',
   'radar', 'outreach', 'board', 'report', 'ukony', 'github', 'pripojeni',
@@ -841,6 +841,61 @@ async function githubNadDaty(b, chyby, ukony) {
       return bunky.length + ' buněk, ' + nula + ' prázdných, série ' + nej;
     });
 
+    /* HOME KRESLÍ TUTÉŽ MŘÍŽKU JAKO GITHUB, a je to jediná věc, kterou
+       tenhle úkon zkouší: že je to doopravdy táž kresba, ne druhá.
+       Obě obrazovky si o ni říkají window.Etalon.mrizka (72-github.js),
+       takže se musí shodovat buňku po buňce; jakmile se rozejdou, má
+       přístroj dvě mřížky a člověk nemá jak poznat, která z nich mluví
+       pravdu o jeho roce. */
+    await zkusTymSam('Home kreslí tutéž mřížku příspěvků jako GitHub', async () => {
+      await p.evaluate(() => window.Etalon.app.jdi('prehled'));
+      await p.waitForTimeout(300);
+      return p.evaluate(() => {
+        const dom = document.querySelector('.view[data-view="prehled"]');
+        const gh = document.querySelector('.view[data-view="github"]');
+        const q = (el, k) => el.querySelector('[data-p="' + k + '"]');
+        if (q(dom, 'rok').hidden || !q(dom, 'rokPrazdno').hidden) return false;
+
+        const a = q(dom, 'mrizka').querySelector('svg.mrizka');
+        const bg = q(gh, 'mrizka').querySelector('svg.mrizka');
+        if (!a || !bg) return false;
+        // Táž kresba znamená týž počet buněk, týž rozměr a tytéž
+        // stupně. Porovnává se celý řetězec tříd, ne jen počet:
+        // stejně velké mřížky s jinak rozdělenými stupni by prošly.
+        const stupne = svg => [...svg.querySelectorAll('rect')]
+          .map(r => r.getAttribute('class')).join(',');
+        if (stupne(a) !== stupne(bg)) return false;
+        if (a.getAttribute('width') !== bg.getAttribute('width')) return false;
+
+        // Legenda je řada, ne sloupec. Rozvržení leželo do 20. srpna
+        // ve fragmentu GitHubu, takže na Home chybělo a legenda se
+        // rozpadla pod sebe do pěti řádků.
+        const leg = q(dom, 'legenda');
+        if (getComputedStyle(leg).display !== 'flex') return false;
+        const vzorky = leg.querySelectorAll('svg.mrizka');
+        if (vzorky.length !== 5) return false;
+        const radku = new Set([...vzorky].map(v => Math.round(v.getBoundingClientRect().top)));
+        if (radku.size !== 1) return false;
+
+        // Součet nad polem, ne uložené číslo.
+        const s = window.Etalon.data.db.github;
+        const soucet = s.pocty.reduce((x, y) => x + y, 0);
+        if (q(dom, 'rokCelkem').textContent.replace(/\s/g, '') !== String(soucet)) return false;
+
+        // Mřížka se roluje ve vlastní schránce a nesmí roztáhnout desku.
+        // Měří se šířka schránky proti desce, ne přetečení desky:
+        // deska přetéká vodorovně vždycky o 16 bodů, protože přes ni
+        // jde rytá čára .rule.bleed až ke krajům displeje, a to je
+        // její práce, ne vada.
+        const host = q(dom, 'mrizka');
+        const plocha = dom.querySelector('.stage');
+        if (host.scrollWidth <= host.clientWidth) return false;
+        if (host.clientWidth > plocha.clientWidth) return false;
+
+        return stupne(a).split(',').length + ' buněk shodných, legenda na jedné řádce';
+      });
+    });
+
     await zkusTym('hero týmu se zmenší, když je na desce Můj rok', () => {
       const el = document.querySelector('.view[data-view="github"]');
       // Dvě stejně velká čísla vedle sebe se hádají o to, které je
@@ -1481,6 +1536,45 @@ async function prazdnaAppka(b) {
     const jiste = m.reduce((a, x) => a + x.jiste, 0);
     const vazene = m.reduce((a, x) => a + x.vazene, 0);
     return '6 měsíců, jisté ' + jiste + ' a vážené ' + vazene;
+  });
+
+  /* HOME NIC NEPOČÍTÁ, JEN ČTE. Celá obrazovka stojí na jednom
+     pravidle: každé číslo na ní má vlastníka jinde a Home ho jen
+     opisuje. Přesně tohle se zkouší, protože je to ta vlastnost,
+     kvůli které Home nezanikne stejně jako kdysi Panel: Panel měl
+     hlavní číslo shodné s Cash, jen spočítané podruhé. */
+  await zkus('Home opisuje čísla od vlastníků a nepočítá vlastní', () => {
+    const D = window.Etalon.data;
+    window.Etalon.app.jdi('prehled');
+    const el = document.querySelector('.view[data-view="prehled"]');
+    const q = k => el.querySelector('[data-p="' + k + '"]');
+    const cislo = k => q(k).textContent.replace(/\s/g, '');
+
+    if (cislo('penize') !== D.cislo(D.penize().zaplaceno).replace(/\s/g, '') + 'Kč') return false;
+    if (cislo('prace') !== String(D.zive().length)) return false;
+    if (cislo('inbox') !== String(D.nezarazene().length)) return false;
+
+    const sliby = D.db.sliby.filter(x => !x.splneno).length;
+    const nabidky = D.db.nabidky.filter(n => n.stav !== 'přijatá' && n.stav !== 'odmítnutá').length;
+    if (cislo('sliby') !== String(sliby + nabidky)) return false;
+
+    // Runway je v týdnech, tedy v téže jednotce jako obrazovka Runway.
+    // Dny by byly druhá jednotka pro touž věc.
+    const v = D.vyhled();
+    if (v.maZustatek && v.runwayTydnu !== null &&
+        cislo('runway') !== String(v.runwayTydnu)) return false;
+
+    // Řádek, na kterém nic nevisí, se ztlumí, ale nezmizí: rozcestník
+    // má být mezi dvěma otevřeními pořád stejný.
+    const nulove = [...el.querySelectorAll('.q-seznam .q-polozka')]
+      .filter(r => r.querySelector('.pocet').textContent.trim() === '0');
+    if (nulove.some(r => !r.classList.contains('prazdny'))) return false;
+
+    // Čtyři cesty ven a všechny na existující pohled.
+    const kam = [...el.querySelectorAll('[data-go]')].map(x => x.dataset.go);
+    if (kam.some(k => !document.querySelector('.view[data-view="' + k + '"]'))) return false;
+
+    return kam.length + ' cest ven, ' + nulove.length + ' ztlumených řádků';
   });
 
   await zkus('nová zakázka vznikne a dostane číslo', () => {

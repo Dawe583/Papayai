@@ -7485,14 +7485,17 @@ body.plochy::after { display: none; }
      Kdykoli se sem přidá čtvrté číslo, ať se nejdřív ověří, že ho žádná
      jiná obrazovka nemá jako to svoje hlavní.
 
-     STRUČNĚ SEPSANÉ, tedy jeden řádek na jednu věc. Deska drží pět bloků
-     v pořadí, ve kterém se čtou:
+     STRUČNĚ SEPSANÉ, tedy jeden řádek na jednu věc. Deska drží čtyři
+     bloky v pořadí, ve kterém se čtou:
 
        1. datum a co hoří        kvůli čemu se dnes něco musí stát
        2. tři čísla              peníze, runway, rozdělaná práce
        3. mřížka příspěvků       rok práce na GitHubu, den po dni
        4. rozcestník             kolik čeho visí a kudy se k tomu jde
-       5. rytá pata              odkud čísla jsou
+
+     Pátým blokem bývala rytá věta o tom, odkud čísla jsou. Odešla, když
+     se ukázalo, že o ni deska přerůstá displej; podrobnosti u značky,
+     kde stávala.
 
      JEDNA DRÁHA, I NA STOLE. Deska schválně nenese .deska-bok, takže
      se na stole nerozdělí na ČELO a BOK a zůstane jednosloupcová. Je to
@@ -7525,6 +7528,27 @@ body.plochy::after { display: none; }
      nesrovnají a useknuté číslo je horší než dva řádky. */
   .s-prehled .cisla { flex-wrap: wrap; row-gap: var(--s3); }
   .s-prehled .cisla .stat { min-width: 96px; }
+
+  /* DVĚ ŘÁDKY POPISKU VŽDYCKY, i když se text vejde na jednu.
+
+     Je to jediné místo na téhle desce, kde se telefon a stůl rozešly,
+     a brána shody to našla: tlačítko button.stat#1 měřilo na 402 bodech
+     59 bodů a na 1440 jich 44, protože se popisek "Runway bez zůstatku"
+     vešel v širší dráze na jednu řádku a v užší ne. Rozdíl nedělal
+     návrh, dělal ho zlom textu, a ten se se šířkou mění pořád: v lednu
+     je pod číslem "Hotovo, leden", v listopadu "Hotovo, listopad", a co
+     se vejde v jednom měsíci, se v druhém nevejde.
+
+     Zkracovat texty tak, aby se vešly, by tu vadu jen odsunulo k prvnímu
+     delšímu slovu. Místo na dvě řádky se proto drží pořád, ať je v něm
+     jedna, nebo dvě. Stojí to na stole jednu prázdnou řádku, tedy 17
+     bodů, a vrací za ně jistotu, že tlačítko měří na obou zařízeních
+     totéž bez ohledu na to, co v něm zrovna stojí.
+
+     Dvakrát řádkování T6, tedy 2 krát 17 bodů. Kdyby popisek potřeboval
+     třetí řádku, min-height ho nezastaví, jen ji přidá; tři řádky pod
+     číslem už ale nejsou popisek, to je věta a patří jinam. */
+  .s-prehled .cisla .stat .lbl { min-height: calc(2 * var(--t6-lh)); }
 
   /* Číslo, na které se dá ťuknout. Je to celý sloupec dvojice, ne jen
      ta číslice: dotykový cíl má mít 44 bodů a samotné číslo je vysoké
@@ -7572,10 +7596,6 @@ body.plochy::after { display: none; }
      4,5:1 a to měří preview/check.js. */
   .s-prehled .q-polozka.prazdny > .telo > span:first-child { color: var(--ink-3); }
 
-  /* Rytá pata dosedne ke spodní hraně desky, ne pod poslední řádek,
-     stejně jako na Actions a na Radaru. Stojí to nula bodů: automatický
-     okraj bere jen volné místo, a když se deska nevejde, nedělá nic. */
-  .s-prehled .stage > .lbl.pata { margin-top: auto; }
 </style>
 <div class="phone">
   <div class="screen s-prehled">
@@ -7696,19 +7716,24 @@ body.plochy::after { display: none; }
 
       </div>
 
-      <!-- Odkud čísla jsou. Musí to tu stát: tři čísla nahoře patří
-           třem různým obrazovkám a mřížka je z GitHubu, ne z přístroje,
-           takže se sama od sebe neaktualizuje.
+      <!-- CO TU STÁLO A PROČ TO ODEŠLO: rytá věta "Čísla jsou z Cash,
+           Runwaye a Jobs, mřížka z GitHubu". Stála sedmnáct bodů a
+           s odstupem čtyřicet jedna, a přesně o tolik deska přerůstala
+           displej: brána check.js hlásila přetečení plochy o 18 bodů
+           a vzduch nad lištou 6 bodů proti požadovaným 24. Domovská
+           obrazovka, na které se musí rolovat, aby se přehled dočetl
+           celý, není přehled.
 
-           BEZ data-p, A JE TO PODMÍNKA. Věta je statická, žádný modul do
-           ní nepíše. Kdyby tu značka slotu stála, sestavení by ji
-           vyprázdnilo: klíče slotů jsou v build.py (psane_sloty) JEDNA
-           MNOŽINA PŘES VŠECHNY MODULY, ne množina na obrazovku, a klíč
-           "pata" už jeden vlastníka má, píše do něj 72-github.js. Věta
-           odtud tím zmizela beze stopy a v sestavené appce zbyl prázdný
-           řádek. Kdo sem přidá slot, ať mu dá jméno, které v modulech
-           ještě není. -->
-      <span class="lbl mt3 pata">Čísla jsou z Cash, Runwaye a Jobs, mřížka z GitHubu.</span>
+           Neztratilo se nic. Odkud které číslo je, říká popisek pod ním
+           a řádek, na který vede; že je mřížka z GitHubu, říká nadpis
+           nad ní i řádek GitHub pod ní.
+
+           Kdyby sem někdy patka přibyla zpátky, NESMÍ nést data-p="pata".
+           Klíče slotů jsou v build.py (psane_sloty) JEDNA MNOŽINA PŘES
+           VŠECHNY MODULY, ne množina na obrazovku, a klíč "pata" už
+           vlastníka má, píše do něj 72-github.js. Sestavení by větu
+           vyprázdnilo a v appce by zbyl prázdný řádek; přesně to se
+           stalo napoprvé. -->
 
     </div>
 
