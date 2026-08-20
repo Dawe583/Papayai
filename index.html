@@ -5695,6 +5695,23 @@ textarea.psaci { resize: none; line-height: 1.55; }
 }
 
 
+/* ===== vrstva tabulka.css ===== */
+/* ===== vrstva tabulka.css =====
+   Kresba tabulky k modelu v preview/tabulka.js. Stojí ZA knihovnou,
+   protože staví na jejích součástkách a musí je umět přebít, a PŘED
+   grafy, protože kresba dat je nejvyšší vrstva.
+
+   Plní agent B3 ve vlně 1. Prázdná vrstva je dovolený stav. */
+
+
+/* ===== vrstva povel.css ===== */
+/* ===== vrstva povel.css =====
+   Kresba povelové palety a stohu hlášek k preview/povel.js. Stojí ZA
+   knihovnou a PŘED grafy, ze stejného důvodu jako tabulka.css.
+
+   Plní agent B5 ve vlně 1. Prázdná vrstva je dovolený stav. */
+
+
 /* ===== vrstva grafy.css ===== */
 /* ============================================================
    Papayai, KRESBA DAT. Třetí vrstva stylu, skládá ji preview/build.py
@@ -25261,6 +25278,45 @@ window.Etalon = window.Etalon || {};
     navrhy: navrhy
   };
 })();
+
+/* Chování součástek. Ne vzhled, ten drží knihovna.css, ale to, co
+   součástka DĚLÁ: past na zaostření v dialogu, vrstva, která se zavírá
+   klávesou Escape a ťuknutím vedle, putovní tabindex ve skupině, hledání
+   psaním v nabídce a sdílené zpoždění skupiny nápověd.
+
+   Přepis chování z Radix UI a receptů z shadcn/ui do vanilla. Kód se
+   nepřebírá, přebírá se chování: obojí je React a Papayai je jeden
+   soubor bez Reactu, viz docs/20-upgrade.md, oddíl 2.
+
+   Plní agent B1 ve vlně 1. Prázdný soubor je dovolený stav. */
+
+/* Kresba grafů. Anatomie z Rechartu: osa s popisky, tiché vodicí linky,
+   bublina s hodnotou při najetí i při dotyku, legenda, plocha pod čárou
+   s přechodem a prázdný stav, který není nula.
+
+   Sloupec grafu si nesmí změnit velikost mezi telefonem a stolem, drží
+   to preview/shoda.js na celý bod. Interaktivita jde do bubliny a do
+   zvýraznění, ne do rozměru.
+
+   Plní agent B2 ve vlně 1. Prázdný soubor je dovolený stav. */
+
+/* Model tabulky. Přepis z TanStack Table (@tanstack/table-core): definice
+   sloupce, řazení ve třech stavech, filtr nad sloupcem, stránkování,
+   přilepená hlavička a řádek jako odkaz.
+
+   Pod prahem šířky se z řádku stává dvouřádková položka seznamu. Je to
+   totéž, co dneska dělá Rozdělovník ručně, jen na jednom místě.
+
+   Plní agent B3 ve vlně 1. Prázdný soubor je dovolený stav. */
+
+/* Povelová paleta a stoh hlášek. Paleta je přepis z cmdk: hledá přes
+   obrazovky, moduly, zakázky, klienty a úkony, řadí podle skóre, ovládá
+   se šipkami a Enterem. Hlášky jsou přepis ze Sonneru: nejvýš tři vidět,
+   starší se skládají pod ně, samy odcházejí, dají se odsunout tažením.
+
+   Nahrazuje dnešní .hlaska v app.js, která umí jednu hlášku.
+
+   Plní agent B5 ve vlně 1. Prázdný soubor je dovolený stav. */
 
 /* ============================================================
    Papayai, sdílené nářadí grafů.

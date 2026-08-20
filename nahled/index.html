@@ -5685,6 +5685,23 @@ textarea.psaci { resize: none; line-height: 1.55; }
 }
 
 
+/* ===== vrstva tabulka.css ===== */
+/* ===== vrstva tabulka.css =====
+   Kresba tabulky k modelu v preview/tabulka.js. Stojí ZA knihovnou,
+   protože staví na jejích součástkách a musí je umět přebít, a PŘED
+   grafy, protože kresba dat je nejvyšší vrstva.
+
+   Plní agent B3 ve vlně 1. Prázdná vrstva je dovolený stav. */
+
+
+/* ===== vrstva povel.css ===== */
+/* ===== vrstva povel.css =====
+   Kresba povelové palety a stohu hlášek k preview/povel.js. Stojí ZA
+   knihovnou a PŘED grafy, ze stejného důvodu jako tabulka.css.
+
+   Plní agent B5 ve vlně 1. Prázdná vrstva je dovolený stav. */
+
+
 /* ===== vrstva grafy.css ===== */
 /* ============================================================
    Papayai, KRESBA DAT. Třetí vrstva stylu, skládá ji preview/build.py
