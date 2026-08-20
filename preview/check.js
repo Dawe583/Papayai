@@ -196,7 +196,11 @@ const VYJIMKY = {
     + 'v boku; obrazovka se rolovala i předtím, změřeno v appce 284 bodů '
     + 'na sedmi povinnostech po třech pruzích, a předěly jsou to jediné, '
     + 'čím se tenhle týden pozná od termínu za rok',
-  'První spuštění': 'čtyři gesta a tři čísla, bez nich se přístroj neuvede do provozu',
+  // Čísla byla tři, dokud se v úvodu vyplňovala hodinovka. Ta odešla
+  // 20. srpna a s ní jediné povinné pole appky; obrazovka se ale
+  // v rámečku galerie roluje dál, protože ji drží čtyři gesta a značka
+  // nad nimi, ne to jedno pole.
+  'První spuštění': 'čtyři gesta a dvě čísla, bez kterých Runway po instalaci nic neukáže',
   /* SLOUČENÍ OBRAZOVEK NA JEDENÁCT, první dávka (docs/16-backlog.md,
      položka 12). Obě obrazovky vznikly složením několika a rostou o to,
      co pohltily; obě proto rolují a obě to mají přiznané číslem.

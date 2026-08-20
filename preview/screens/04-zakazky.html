@@ -89,6 +89,18 @@
   .s-zakazky .item .stav > .q-chip { flex: none; }
   .s-zakazky .item .stav > .sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+  /* SOUČÁSTKA KNIHOVNY POD UKAZOVÁTKEM. Etalon má obecné pravidlo pro
+     všechno se značkou data-go, data-akce a data-back (etalon.css, oddíl
+     o najetí a stisku) a při najetí tomu kreslí radius 8. Jeho výčet
+     výjimek zná .pill, .knob i .seg, ale .q-btn v něm není, protože
+     knihovna je o den mladší než ten výčet. Tlačítko z knihovny má
+     radius --r-m, tedy 12, a skok o čtyři body při najetí je vidět.
+     Vrací se sem jen ten radius; pozadí .q-btn.plny.akcent přebíjí samo,
+     protože má tři třídy a stojí v souboru později.
+     Skutečná oprava je dopsat q- součástky do výčtu v etalon.css, a to
+     tenhle fragment udělat nesmí. */
+  .s-zakazky .q-btn:hover { border-radius: var(--r-m); }
+
   /* Prázdný filtr mizí docela. Kreslit ho smí jedině modul, a to jen
      tehdy, když na ponku leží práce víc lidí; přepínač, který nic
      nepřepíná, je šum. Drážka bez segmentů by po sobě nechala prázdné

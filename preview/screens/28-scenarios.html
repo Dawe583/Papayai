@@ -90,7 +90,6 @@
     top: 11px;
     height: 0;
     border-bottom: 1px solid var(--rule-d);
-    box-shadow: 0 1px 0 var(--rule-l);
   }
   .s-scenarios .pravitko .ryhy {
     position: absolute;
@@ -213,7 +212,6 @@
     top: -3px;
     height: 0;
     border-top: 1px solid var(--rule-d);
-    box-shadow: 0 1px 0 var(--rule-l);
   }
   .s-scenarios .paka .lbl { position: absolute; left: 0; top: 0; line-height: 11px; }
   .s-scenarios .paka .hod {
@@ -256,7 +254,6 @@
     height: 3px;
     border-radius: 2px;
     background: linear-gradient(145deg, var(--well-a), var(--well-b));
-    box-shadow: inset 1px 1px 3px var(--sh), inset -1px -1px 2px var(--hi);
   }
   /* Náplň jde od levého kraje dráhy k hlavici. Všechny čtyři páky
      začínají na nule, takže je nula vždycky vlevo. Dokud stálo Zdražení,
@@ -280,21 +277,21 @@
     width: 14px;
     height: 9px;
     border-radius: 3px;
-    background: var(--steel);
-    box-shadow: -1px -1px 2px var(--hi), 1px 2px 4px var(--sh), inset 0 0 0 1px var(--ink-3);
+    
+    box-shadow: inset 0 0 0 1px var(--ink-3);
     left: calc(var(--p, 0) * (100% - 14px));
     transition: left 0.1s var(--ease);
   }
   .s-scenarios .paka:focus-visible { outline: none; }
   .s-scenarios .paka:focus-visible .hlavice {
-    box-shadow: -1px -1px 2px var(--hi), 1px 2px 4px var(--sh), 0 0 0 2px var(--ink);
+    box-shadow: 0 0 0 2px var(--ink);
   }
   /* Pod prstem hlavice dosedne do drážky a přestane dohánět: při tažení
      má sedět pod prstem, ne za ním. */
   .s-scenarios .paka.tahne .hlavice,
   .s-scenarios .paka.tahne .napln { transition: none; }
   .s-scenarios .paka.tahne .hlavice {
-    box-shadow: -1px -1px 2px var(--hi), 0 1px 2px var(--sh), inset 0 0 0 1px var(--ink-3);
+    box-shadow: inset 0 0 0 1px var(--ink-3);
   }
   /* Páka, která nemá co nabídnout. Prázdná kartotéka není chyba, ale
      hlavice, kterou nejde nikam posunout, by lhala. */

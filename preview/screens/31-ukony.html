@@ -26,11 +26,24 @@
      Zbytek se udělá celý: Inbox se zařadí na místě, podklad k faktuře i
      report se otevřou hotové.
 
+     TEN ROZDÍL NESE ŠTÍTEK VPRAVO. q-chip se slovem PSÁT stojí u dvou
+     úkonů, které bez klávesnice nejdou dokončit, HOTOVO u tří, které se
+     udělají celé. Je to druh úkonu, ne jeho stav, tak nemá barvu: barva
+     se v appce objeví jen tam, kde něco znamená, a "otevře se pole"
+     není ani úspěch, ani poplach.
+
      ÚKON, KTERÝ NEJDE UDĚLAT, SE NENABÍZÍ. Report bez dat a faktura bez
      hotové práce se ztlumí na tón potlačeného textu a místo údaje řeknou
      důvod. Neztrácejí se: řádek, který jednou zmizí, se příště hledá.
      Ztlumení dělá barva, ne průhlednost. Průhledností by ink-3 spadl pod
      4,5:1, což měří check.js.
+
+     POTVRZENÍ JE q-toast. Zařazení Inboxu je jediný úkon, po kterém se
+     na téhle desce zůstává, takže je taky jediný, u kterého se nedá
+     poznat, že se něco stalo: ostatní čtyři odejdou jinam a odpovědí je
+     ta nová obrazovka. Oznámení přijede zdola nad lištu, řekne, kolik
+     zápisků se zařadilo, a samo odejde. Odmítnutý úkon jde toutéž cestou
+     a řekne důvod.
 
      ŠUPLÍK. Deska se otevírá tažením medailonu nahoru a zavírá tažením
      dolů, takže přijde zdola a zmizí dolů. Obojí umí rám sám: příchod
@@ -39,9 +52,10 @@
      proto v modulu říkají o návrat, ne o cestu dál, jinak by šuplík
      odjel nahoru a zůstal viset v historii.
 
-     ŘÁDKY JSOU PŘÍMO NA PLOŠE, ne v obálce. Nájezd rozdává pořadí dětem
-     plochy, takže se takhle pět úkonů sesype po sobě jako papíry na
-     vytažený tácek, a nemusí se na to psát ani řádek CSS navíc.
+     ŘÁDKY JSOU q-polozka V JEDNOM q-seznam. Do 20. srpna ležely rovnou
+     na ploše jako .item z etalonu, aby jim nájezd rozdal pořadí. Pořadí
+     rozdává i seznam, protože lamely() z pohyb.js berou děti té plochy,
+     na kterou se nasadí, a to je od téhle chvíle seznam.
 
      PRÁZDNÝ STAV JE HLAVNÍ STAV. V čerstvě nainstalovaném přístroji jdou
      dva úkony z pěti udělat hned, protože zápis nepotřebuje nic a zakázka
@@ -51,57 +65,53 @@
      na téhle desce stojí ve středu 12. srpna 2026. V appce je přepíše
      modul, ve dvou řádcích, které se nikdy nemění, stojí text natvrdo. -->
 <style>
-  /* Řádek úkonu. Užší než obecná položka seznamu: úkony, popisek
+  /* Řádek úkonu. Užší než výchozí položka knihovny: pět úkonů, popisek
      a vzduch nad lištou se musí vejít do plochy galerie, tedy do 507
-     bodů, a to na jeden zátah bez rolování. Změřeno, ne odhadnuto,
-     a se šesti úkony; po škrtu prvního z nich je místa o řádek víc.
+     bodů, a to na jeden zátah bez rolování. Změřeno, ne odhadnuto.
+     Sahá se jen na svislé odsazení, vodorovné zůstává z komponenty:
+     šestnáct bodů do stran drží řádek v zákrytu s popiskem nad ním.
+     Cíl dotyku hlídá min-height 44 z komponenty, tak se dá odsazení
+     stáhnout bez ztráty. */
+  .s-ukony .q-polozka { padding-top: 6px; padding-bottom: 6px; align-items: flex-start; }
 
-     Sahá se jen na výšku, ne na zkratku padding. Řádek, který někam
-     vede, má v appce zápornou mezeru po stranách a vyrovnané odsazení,
-     aby ztmavnutí pod prstem přeteklo přes text (app.css). Zkratka by
-     to odsazení srazila na nulu a text by přelezl přes okraj plochy,
-     kde ho ustřihne rolování. */
-  .s-ukony .item { padding-top: 11px; padding-bottom: 11px; }
+  /* Seznam přesahuje o odsazení řádku na obě strany, aby text v řádku
+     stál v zákrytu s popiskem nad seznamem a ztmavnutí pod prstem
+     přeteklo přes okraj plochy, ne pod ním. Je to týž záporný okraj,
+     jaký v appce dostává každý řádek, který někam vede (app.css). */
+  .s-ukony .q-seznam { margin-left: -16px; margin-right: -16px; }
 
-  /* Název úkonu. Vlastní řádek s vlastním řádkováním: jako řádka v textu
-     by si nesl výšku po rodiči, tedy o pět bodů víc, a šestkrát pět bodů
-     je řádek navíc, který se do plochy galerie nevejde. Je to jméno
-     úkonu na jednu řádku, ne odstavec. */
-  .s-ukony .item .txt { display: block; line-height: 1.3; }
-
-  /* Co ten jeden ťuk udělá, nebo proč nejde udělat. Dlouhé jméno klienta
-     se radši zalomí, než aby se useklo: v appce se plocha roluje, v
-     galerii je text krátký. */
-  .s-ukony .item .sub {
-    margin-top: 3px;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
-  }
-
-  /* Úkon, který teď nejde udělat. Ztlumí se název na tón potlačeného
-     textu, doplněk už ho má, a důvod stojí místo údaje. Stejný postup
-     jako u vzdáleného termínu v Deadlines. */
-  .s-ukony .item.nelze .txt { color: var(--ink-3); }
-
-  /* Rytá značka před úkonem. Tři jsou doslova značky modulů, kam úkon
-     míří (Cash, Report, Jobs), dvě sedí na téže mřížce: pero pro zápis
-     a tácek se šipkou dolů pro zařazení Inboxu, zrcadlo tácku Actions
-     z paty. */
-  .s-ukony .item { display: flex; align-items: flex-start; justify-content: flex-start; gap: 12px; }
-  .s-ukony .item > div { min-width: 0; }
-  /* Rytá poznámka na patě desky. Viz značky níž, proč tam a ne pod
-     poslední úkon. */
-  .s-ukony .stage > .lbl.pata { margin-top: auto; }
-
-  .s-ukony .item svg {
-    flex: none;
-    margin-top: 2px;
+  /* Značka úkonu. Tři jsou doslova značky modulů, kam úkon míří (Cash,
+     Report, Jobs), dvě sedí na téže mřížce: pero pro zápis a tácek se
+     šipkou dolů pro zařazení Inboxu, zrcadlo tácku Actions z paty.
+     Nejmenší šířka 36 je z komponenty, tady se jen srovná svisle na
+     první řádku textu, protože položka je dvouřádková. */
+  .s-ukony .q-polozka > .znak { display: flex; padding-top: 3px; }
+  .s-ukony .q-polozka > .znak svg {
     stroke: var(--ink-3);
     stroke-width: 1.5;
     fill: none;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+
+  /* Úkon, který teď nejde udělat. Ztlumí se název na tón potlačeného
+     textu, doplněk už ho má, a důvod stojí místo údaje. Stejný postup
+     jako u vzdáleného termínu v Deadlines. */
+  .s-ukony .q-polozka.nelze > .telo > span:first-child { color: var(--ink-3); }
+
+  /* Dlouhé jméno klienta se radši zalomí, než aby se useklo: v appce se
+     plocha roluje, v galerii je text krátký. */
+  .s-ukony .q-polozka .druhy { overflow-wrap: anywhere; }
+
+  /* Rytá poznámka na patě desky, viz značky níž, proč tam a ne pod
+     poslední úkon. */
+  .s-ukony .stage > .lbl.pata { margin-top: auto; }
+
+  /* Oznámení sedí u dolní hrany desky, nad rytou poznámkou, a nezabírá
+     místo, dokud není co říct. Přijíždí zdola, protože zdola je v appce
+     lišta a oznámení patří k ní; animaci nese pohyb.css sám, tady se
+     jen řekne, kde toast leží. */
+  .s-ukony .oznam { margin-top: var(--s2); }
 </style>
 <div class="phone">
   <div class="screen s-ukony">
@@ -119,52 +129,66 @@
       <!-- Nejčastější nahoře. Zápis se dělá několikrát denně, Inbox
            jednou denně, podklad a report jednou za týden, zakázka
            jednou za čas. -->
+      <div class="q-seznam mt1">
 
-      <!-- Hlas má medailon pod prstem, tenhle řádek je ta druhá cesta,
-           tedy psaní. Proto v doplňku stojí rukou, ať se nezdá, že jsou
-           to dvě jména pro totéž. -->
-      <div class="item" data-akce="ukon" data-ukon="zapis">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.5-5L17 3.5l3.5 3.5L9 18.5z"/><path d="M14.5 6l3.5 3.5"/></svg>
-        <div>
-          <span class="txt">Nový zápis</span>
-          <div class="sub">Rukou do Inboxu</div>
-        </div>
+        <!-- Hlas má medailon pod prstem, tenhle řádek je ta druhá cesta,
+             tedy psaní. Proto v doplňku stojí rukou, ať se nezdá, že jsou
+             to dvě jména pro totéž. -->
+        <button class="q-polozka klik" type="button" data-akce="ukon" data-ukon="zapis">
+          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 20l1.5-5L17 3.5l3.5 3.5L9 18.5z"/><path d="M14.5 6l3.5 3.5"/></svg></span>
+          <span class="telo">
+            <span>Nový zápis</span>
+            <span class="druhy">Rukou do Inboxu</span>
+          </span>
+          <span class="akce"><span class="q-chip mala prijel">psát</span></span>
+        </button>
+
+        <button class="q-polozka klik" type="button" data-akce="ukon" data-ukon="zaradit">
+          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3.5 14.5v6h17v-6"/><path d="M12 3.5v10"/><path d="M8 9.5l4 4 4-4"/></svg></span>
+          <span class="telo">
+            <span>Zařadit Inbox</span>
+            <span class="druhy" data-p="hromadka">3 zápisy podle návrhu</span>
+          </span>
+          <span class="akce"><span class="q-chip mala prijel">hotovo</span></span>
+        </button>
+
+        <!-- Nabízí se to, co jde vystavit, ne to, kde je nejvíc peněz:
+             fakturuje se až od fáze předání a podklad, ze kterého by
+             vypadla nula, není podklad. -->
+        <button class="q-polozka klik" type="button" data-akce="ukon" data-ukon="faktura">
+          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg></span>
+          <span class="telo">
+            <span>Podklad k faktuře</span>
+            <span class="druhy" data-p="podklad">006 Klient D, 10 000 Kč</span>
+          </span>
+          <span class="akce"><span class="q-chip mala prijel">hotovo</span></span>
+        </button>
+
+        <button class="q-polozka klik" type="button" data-akce="ukon" data-ukon="report">
+          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg></span>
+          <span class="telo">
+            <span>Report za týden</span>
+            <span class="druhy" data-p="obdobi">3. až 9. srpna</span>
+          </span>
+          <span class="akce"><span class="q-chip mala prijel">hotovo</span></span>
+        </button>
+
+        <button class="q-polozka klik" type="button" data-akce="ukon" data-ukon="zakazka">
+          <span class="znak" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg></span>
+          <span class="telo">
+            <span>Nová zakázka</span>
+            <span class="druhy">Kurzor rovnou v klientovi</span>
+          </span>
+          <span class="akce"><span class="q-chip mala prijel">psát</span></span>
+        </button>
+
       </div>
 
-      <div class="item" data-akce="ukon" data-ukon="zaradit">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 14.5v6h17v-6"/><path d="M12 3.5v10"/><path d="M8 9.5l4 4 4-4"/></svg>
-        <div>
-          <span class="txt">Zařadit Inbox</span>
-          <div class="sub" data-p="hromadka">3 zápisy podle návrhu</div>
-        </div>
-      </div>
-
-      <!-- Nabízí se to, co jde vystavit, ne to, kde je nejvíc peněz:
-           fakturuje se až od fáze předání a podklad, ze kterého by
-           vypadla nula, není podklad. -->
-      <div class="item" data-akce="ukon" data-ukon="faktura">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
-        <div>
-          <span class="txt">Podklad k faktuře</span>
-          <div class="sub" data-p="podklad">006 Klient D, 10 000 Kč</div>
-        </div>
-      </div>
-
-      <div class="item" data-akce="ukon" data-ukon="report">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg>
-        <div>
-          <span class="txt">Report za týden</span>
-          <div class="sub" data-p="obdobi">3. až 9. srpna</div>
-        </div>
-      </div>
-
-      <div class="item" data-akce="ukon" data-ukon="zakazka">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg>
-        <div>
-          <span class="txt">Nová zakázka</span>
-          <div class="sub">Kurzor rovnou v klientovi</div>
-        </div>
-      </div>
+      <!-- Oznámení o posledním úkonu. Prázdné a skryté i ve statickém
+           opisu, a je to podmínka, ne úklid: cokoli by tu stálo, projde
+           do sestavené appky a zůstane tam ležet jako potvrzení úkonu,
+           který se nikdy nestal. -->
+      <div class="q-toast oznam" data-p="oznam" role="status" hidden></div>
 
       <!-- Jediná cesta ven, tak musí být napsaná. Gesto se nedá nahmatat
            ani přečíst z desky a nabídka o úkonech neví, protože vede na

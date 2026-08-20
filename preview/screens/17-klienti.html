@@ -62,13 +62,11 @@
     padding: var(--s2);
     border-radius: 12px;
     cursor: pointer;
-    box-shadow: inset 2px 2px 5px var(--sh), inset -2px -2px 5px var(--hi);
   }
   .s-klienti .karta + .karta { margin-top: var(--s1); }
   /* Stisk kartu domáčkne hlouběji. Guma se stlačí a odskočí, papír se vytlačí
      a zůstane, takže se tu nic neposouvá, jen se prohloubí otisk. */
   .s-klienti .karta:active {
-    box-shadow: inset 4px 4px 9px var(--sh), inset -3px -3px 7px var(--hi);
   }
 
   /* Jméno a poslední kontakt na jedné lince. Dlouhé jméno klienta se zalomí
@@ -121,7 +119,6 @@
     margin-left: 9px;
     border-radius: 999px;
     background: var(--track);
-    box-shadow: 0 1px 0 var(--rule-l);
   }
   /* Baňka teploměru. Rtuť v ní zůstává, i když sloupec klesne na nulu, takže
      je pořád poznat, kde stupnice začíná a že je to přístroj, ne rytá linka
@@ -163,7 +160,7 @@
     padding: 12px 0 0;
     border: 0;
     border-top: 1px solid var(--rule-d);
-    box-shadow: inset 0 1px 0 var(--rule-l);
+    
     background: none;
     font: inherit;
     color: var(--ink);
@@ -198,7 +195,6 @@
     margin-top: 12px;
     padding-top: var(--s3);
     border-top: 1px solid var(--rule-d);
-    box-shadow: inset 0 1px 0 var(--rule-l);
   }
   .s-klienti .telo .stats .stat .n { white-space: nowrap; }
   .s-klienti .telo .stats .stat .lbl { white-space: nowrap; }
@@ -230,7 +226,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     border-bottom: 1px solid var(--rule-d);
-    box-shadow: 0 1px 0 var(--rule-l);
   }
   .s-klienti .kontaktni:active .adresa { border-bottom-color: var(--ink); }
   .s-klienti .telo .hstack .pill { flex: none; }

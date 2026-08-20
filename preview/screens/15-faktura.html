@@ -9,11 +9,11 @@
      počítadlo, a druhá plná pilulka na téže desce by ho zdvojila. Na
      vysunuté ploše je tlačítko jediné a deska Cash pod ním zůstává rytina.
 
-     VÝBĚR ZAKÁZKY JE TEĎ SEZNAM NA TÉŽE PLOŠE, ne druhá plachta. V appce
+     VÝBĚR ZAKÁZKY JE TABULKA NA TÉŽE PLOŠE, ne druhá plachta. V appce
      je právě jeden uzel id="plocha" a plachta() přepisuje jeho innerHTML
      (app.js), takže plachta otevřená z plachty tu první zahodí i s tím,
-     co je na ní rozdělané. Seznam kandidátů proto stojí dole na téže
-     ploše a ťuknutí ji jen překreslí. Kreslí se jen tehdy, když je z čeho
+     co je na ní rozdělané. Kandidáti proto stojí dole na téže ploše
+     a ťuknutí ji jen překreslí. Kreslí se jen tehdy, když je z čeho
      vybírat, tedy od dvou zakázek výš.
 
      Vlastní <style> tenhle fragment nemá schválně, viz 14-kasa-rok.html:
@@ -35,7 +35,33 @@
      moduly na světlém podkladu a to platí i v Noci, takže štítek zůstane
      bílý v obou podobách. Řetězec je český standard SPD 1.0 a počítá se
      v telefonu, protože platební údaje nemají opustit zařízení. V galerii
-     je štítek prázdný právě proto: kód vzniká až v appce. -->
+     je štítek prázdný právě proto: kód vzniká až v appce.
+
+     SOUČÁSTKY, 20. srpna. Podklad byl do téhle chvíle složený ze dvou
+     seznamů, a přitom je v obou tabulka: rozpis má řádek, popis a číslo,
+     výběr zakázky má číslo, jméno a částku. Obojí jsou od téhle chvíle
+     .q-tabulka z knihovny (MUI Table).
+
+     ŘAZENÍ JE JEN NA VÝBĚRU ZAKÁZKY, a je to rozhodnutí, ne opomenutí.
+     Rozpis má nejvýš tři řádky (ROZPIS_STROP v 20-penize.js), a řadítko
+     nad třemi řádky je ovladač, po kterém se nic nepozná. Výběr jich
+     nese tolik, kolik má člověk rozdělaných zakázek, takže tam řazení
+     smysl má: podle čísla zakázky se hledá konkrétní, podle částky se
+     hledá ta největší.
+
+     ČEKÁNÍ NA ČÍSLO DOKLADU MÁ KOSTRU. Číslo faktury vydává databáze,
+     ne prohlížeč (cisloFaktury() v preview/sklad.js), takže mezi
+     ťuknutím na Vystavit a hotovou fakturou leží jediné skutečné čekání
+     na data v celém modulu. Kostra (.q-kostra, MUI Skeleton) drží
+     přesně ten tvar, který za ní přijde, aby podklad neposkočil. Nikde
+     jinde na téhle ploše kostra není: ostatní čísla se počítají
+     v telefonu a čekat se na ně nedá.
+
+     POTVRZENÍ VYSTAVENÍ JE OZNÁMENÍ. .q-toast (MUI Snackbar) stojí pod
+     tlačítkem v toku, ne nad plochou: knihovna dává oznámení tvar, ale
+     ne umístění (Snackbar.js je v MUI jen umístění a to se do stylové
+     vrstvy nepřepisovalo), a vlastní polohování by byla nová kresba.
+     Pod tlačítkem je zároveň tam, kam se člověk po ťuknutí dívá. -->
 <div class="phone">
   <div class="screen s-faktura" data-slot="kasa">
     <i class="notch"></i>
@@ -46,6 +72,24 @@
 
     <div class="stage">
 
+      <!-- ČEKÁNÍ NA ČÍSLO DOKLADU. Jediné skutečné čekání na data na téhle
+           ploše, viz hlavičku. Kostra drží tvar toho, co za ní přijde:
+           jméno klienta, částka, dva řádky rozpisu a štítek QR. Vlna se
+           nasazuje třídou .vlna, tedy MUI Skeleton animation="wave", aby
+           bylo poznat, že se čeká, a ne že se to zaseklo. -->
+      <div data-p="ceka" hidden aria-hidden="true">
+        <div class="head-line mt3">
+          <div class="q-kostra text vlna" style="width: 45%"></div>
+          <div class="q-kostra text vlna" style="width: 30%"></div>
+        </div>
+        <div class="q-kostra text vlna mt2" style="width: 60%"></div>
+        <div class="rule bleed mt3"></div>
+        <div class="q-kostra obdelnik vlna mt3" style="width: 100%; height: 88px"></div>
+        <div class="center mt3">
+          <div class="q-kostra obdelnik vlna" style="width: 110px; height: 110px"></div>
+        </div>
+      </div>
+
       <div data-p="telo">
 
         <div class="head-line mt3">
@@ -53,34 +97,75 @@
           <span class="num tab"><span data-p="castka">30 000</span> Kč</span>
         </div>
 
-        <span class="lbl mt2" data-p="pod">Zakázka 001, předání</span>
+        <!-- STAV DOKLADU NESE ŠTÍTEK. Do téhle chvíle stál stav uvnitř
+             popisku ("Faktura 002, po splatnosti"), tedy jako část věty,
+             a nedal se přečíst dřív než ta věta. Štítek ho vytáhne ven
+             a obarví: úspěch, když je zaplaceno, pozor po splatnosti,
+             varování, když se čeká. Na podkladu, ze kterého se teprve
+             vystavuje, žádný stav není, tak se štítek nekreslí. -->
+        <div class="hstack mt2">
+          <span class="q-chip mala" data-p="stav" hidden>Čeká</span>
+          <span class="lbl" data-p="pod">Zakázka 001, předání</span>
+        </div>
 
         <div class="rule bleed mt3"></div>
 
-        <div class="list tight" data-p="rozpis">
-          <div class="row">
-            <span class="k">Zakázka 001<span class="muted">doplatek</span></span>
-            <span class="v">30 000</span>
+        <!-- ROZPIS JE TABULKA, NE SEZNAM. Dva sloupce, popis a hodnota;
+             hodnota je buď částka, nebo hotový zápis, třeba číslo
+             faktury, a proto je sloupec pojmenovaný Kč a ne Částka jenom
+             tam, kde se opravdu počítá. Bez řazení, viz hlavičku. -->
+        <table class="q-tabulka" data-p="rozpisTabulka">
+          <thead>
+            <tr>
+              <th>Za co</th>
+              <th class="cislo">Kolik</th>
+            </tr>
+          </thead>
+          <tbody data-p="rozpis">
+            <tr>
+              <td>Zakázka 001<span class="muted">doplatek</span></td>
+              <td class="cislo">30 000</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- KARTA PLATBY. QR kód, splatnost a tlačítko jsou jedna skupina:
+             je to všechno, co jde klientovi. Pata karty nese jediné plné
+             tlačítko na ploše, takže se s ničím nepřetahuje. -->
+        <div class="q-karta mt3">
+          <div class="q-karta-telo center">
+            <div class="qr" data-p="qr" role="img" aria-label="QR platba"></div>
+            <span class="lbl center mt1" data-p="splatnost">Splatnost 19. srpna, za 14 dní</span>
+          </div>
+          <div class="q-karta-pata vpravo">
+            <button class="q-btn plny akcent" type="button" data-akce="hlavni" data-p="akce">Vystavit</button>
           </div>
         </div>
 
-        <div class="center mt3">
-          <div class="qr" data-p="qr" role="img" aria-label="QR platba"></div>
-        </div>
+        <!-- Oznámení o vystavení. Kreslí ho modul po úkonu a sám ho po
+             chvíli sundá; v klidu tady není. Odchod je rychlejší než
+             příchod, protože přečtené oznámení nemá co dojíždět
+             (pohyb.css, oddíl Pohyb součástek knihovny). -->
+        <div class="q-toast mt2" data-p="toast" role="status" hidden></div>
 
-        <span class="lbl center mt1" data-p="splatnost">Splatnost 19. srpna, za 14 dní</span>
-
-        <div class="center mt2">
-          <button class="pill solid" data-akce="hlavni" data-p="akce">Vystavit</button>
-        </div>
-
-        <!-- Ke které zakázce. Rytý seznam, ne druhá plachta: řádky jsou
-             jednoúrovňové, tedy 44 bodů, protože se do nich ťuká. Skryje
-             se celý, dokud je kandidát jediný. -->
+        <!-- Ke které zakázce. Tabulka s řazením, ne seznam: nese tolik
+             řádků, kolik má člověk rozdělaných zakázek, a hledá se v ní
+             buď konkrétní číslo, nebo největší částka. Řádek se dá
+             zmáčknout, tak má 44 bodů z odsazení buňky (12 + 20 + 12),
+             a najetím ztmavne, aby bylo vidět, do kterého se ťuká.
+             Skryje se celý, dokud je kandidát jediný. -->
         <div data-p="vyberBlok" hidden>
           <div class="rule bleed mt3"></div>
           <span class="lbl mt3">Ke které zakázce</span>
-          <div class="list cesty mt1" data-p="vyber"></div>
+          <table class="q-tabulka najeti mt1">
+            <thead>
+              <tr>
+                <th class="razeni" data-akce="razeni" data-sloupec="zakazka" tabindex="0" role="columnheader" aria-sort="none">Zakázka<span class="sip">&uarr;</span></th>
+                <th class="razeni cislo" data-akce="razeni" data-sloupec="castka" tabindex="0" role="columnheader" aria-sort="descending">Kč<span class="sip">&uarr;</span></th>
+              </tr>
+            </thead>
+            <tbody data-p="vyber"></tbody>
+          </table>
         </div>
 
       </div>

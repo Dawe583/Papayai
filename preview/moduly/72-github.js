@@ -997,8 +997,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var text = esc(x.nadpis) + (x.repo ? ', ' + esc(x.repo) : '');
     // Odkaz prošel myčkou zvenkuOdkaz, tedy jen https na GitHub.
     return x.url
-      ? '<a class="txt" href="' + esc(x.url) + '" target="_blank" rel="noreferrer noopener">' + text + '</a>'
-      : '<span class="txt">' + text + '</span>';
+      ? '<a class="q-odkaz" href="' + esc(x.url) + '" target="_blank" rel="noreferrer noopener">' + text + '</a>'
+      : '<span>' + text + '</span>';
   }
 
   function objemPolozky(x) {
@@ -1007,33 +1007,70 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       D.cislo(x.ubrano) + ' ubráno, i z větví pull requestů') + '</div>';
   }
 
-  function radekSlouceneho(x) {
-    var casti = [];
-    if (x.kdo) casti.push(jmeno(x.kdo));
-    casti.push('sloučený ' + D.datumKratce(x.kdy));
-    casti.push(x.revizi ? 'revizí: ' + x.revizi : 'sloučil si sám');
-    return '<div class="item"><div>' + hlavaPolozky(x) +
-      '<div class="sub">' + esc(casti.join(', ')) + '</div>' +
-      objemPolozky(x) + '</div></div>';
+  /** Jeden řádek osy. Vlevo tečka a dráha, vpravo den a co se ten den
+      stalo. Dráha se poslednímu řádku nekreslí, jinak by osa pokračovala
+      do prázdna pod posledním bodem; první řádek je ten nejčerstvější,
+      tak nese třídu ted a bod v akcentu. */
+  function radekOsy(o, prvni, posledni) {
+    return '<div class="q-osa-radek' + (prvni ? ' ted' : '') + '">' +
+      '<div class="q-osa-sloupec"><i class="q-osa-bod"></i>' +
+      (posledni ? '' : '<i class="q-osa-cara"></i>') + '</div>' +
+      '<div class="q-osa-obsah">' +
+      (o.cas ? '<div class="cas">' + esc(o.cas) + '</div>' : '') +
+      '<div class="co">' + o.hlava + '</div>' +
+      o.sub.join('') +
+      '</div></div>';
   }
 
-  function radekOtevreneho(x) {
+  function osa(body) {
+    if (!body.length) return '';
+    return '<div class="q-osa">' + body.map(function (o, i) {
+      return radekOsy(o, i === 0, i === body.length - 1);
+    }).join('') + '</div>';
+  }
+
+  /** Prázdná osa. Jeden bod bez dráhy a věta místo dne: fronta, ve které
+      nic není, je stav, ne chyba. */
+  function prazdnaOsa(veta) {
+    return '<div class="q-osa"><div class="q-osa-radek">' +
+      '<div class="q-osa-sloupec"><i class="q-osa-bod"></i></div>' +
+      '<div class="q-osa-obsah"><div class="sub">' + esc(veta) + '</div></div>' +
+      '</div></div>';
+  }
+
+  function bodSlouceneho(x) {
+    var casti = [];
+    if (x.kdo) casti.push(jmeno(x.kdo));
+    casti.push(x.revizi ? 'revizí: ' + x.revizi : 'sloučil si sám');
+    return {
+      cas: 'sloučený ' + D.datumKratce(x.kdy),
+      hlava: hlavaPolozky(x),
+      sub: ['<div class="sub">' + esc(casti.join(', ')) + '</div>', objemPolozky(x)]
+    };
+  }
+
+  function bodOtevreneho(x) {
     var casti = [];
     if (x.kdo) casti.push(jmeno(x.kdo));
     if (x.revize) casti.push('čeká na revizi: ' + jmeno(x.revize));
-    if (x.dnu) casti.push(D.dnu(x.dnu));
-    return '<div class="item"><div>' + hlavaPolozky(x) +
-      (casti.length ? '<div class="sub">' + esc(casti.join(', ')) + '</div>' : '') +
-      objemPolozky(x) + '</div></div>';
+    return {
+      cas: x.dnu ? 'otevřený ' + D.dnu(x.dnu) : 'otevřený',
+      hlava: hlavaPolozky(x),
+      sub: [
+        casti.length ? '<div class="sub">' + esc(casti.join(', ')) + '</div>' : '',
+        objemPolozky(x)
+      ]
+    };
   }
 
-  function radekIssue(x) {
+  function bodIssue(x) {
     var casti = [];
     if (x.kdo) casti.push(jmeno(x.kdo));
-    if (x.dnu) casti.push(D.dnu(x.dnu));
-    return '<div class="item"><div>' + hlavaPolozky(x) +
-      (casti.length ? '<div class="sub">' + esc(casti.join(', ')) + '</div>' : '') +
-      '</div></div>';
+    return {
+      cas: x.dnu ? 'otevřené ' + D.dnu(x.dnu) : 'otevřené',
+      hlava: hlavaPolozky(x),
+      sub: [casti.length ? '<div class="sub">' + esc(casti.join(', ')) + '</div>' : '']
+    };
   }
 
   function kresliFronty(el, t) {
@@ -1047,16 +1084,65 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         kusy(t.pr.length, 'otevřený', 'otevřené', 'otevřených'));
     }
     pis(el, 'prSouhrn', casti.length ? casti.join(', ') : 'žádné');
-    seznam(q(el, 'prVypis'),
-      t.sloucene.map(radekSlouceneho).join('') + t.pr.map(radekOtevreneho).join('') ||
-      '<div class="item"><div><div class="sub">žádný pull request v okně</div></div></div>');
+    // Hotová práce první: sloučené od nejčerstvějšího, pak otevřené od
+    // nejstaršího. Osa to pořadí jen kreslí, seřadila ho čtečka.
+    var pr = t.sloucene.map(bodSlouceneho).concat(t.pr.map(bodOtevreneho));
+    seznam(q(el, 'prVypis'), osa(pr) || prazdnaOsa('žádný pull request v okně'));
 
     pis(el, 'issuesSouhrn', t.issues.length
       ? t.issues.length + ' ' + kusy(t.issues.length, 'otevřené', 'otevřené', 'otevřených')
       : 'žádné otevřené');
     seznam(q(el, 'issuesVypis'),
-      t.issues.map(radekIssue).join('') ||
-      '<div class="item"><div><div class="sub">žádné přiřazené issue</div></div></div>');
+      osa(t.issues.map(bodIssue)) || prazdnaOsa('žádné přiřazené issue'));
+  }
+
+  // ============================================================
+  // STAV BĚHU
+  //
+  // Štítek s tečkou a pod ním pruh stáří snímku. Sedm dní není odhad:
+  // čtečka v app.js soubor starší sedmi dní odmítne a obrazovka spadne
+  // do prázdna, takže je to skutečná lhůta a pruh měří, kolik z ní
+  // uteklo. Barva je tady na místě, protože něco znamená; slovo ve
+  // štítku stojí vždycky, barva sama informaci nést nesmí.
+  // ============================================================
+
+  var LHUTA = 7;
+
+  function stariDnu(kdy) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(kdy || ''))) return -1;
+    var den = 24 * 60 * 60 * 1000;
+    var rozdil = Math.round((D.zDne(D.den(D.dnes())) - D.zDne(kdy)) / den);
+    return rozdil < 0 ? 0 : rozdil;
+  }
+
+  /** Značka a barva se přehazují, nepřepisují: sáhnout na štítek
+      innerHTML by při každém kreslení smazalo tečku a odečítač by
+      přečetl slovo dvakrát. */
+  function barvu(x, trida) {
+    if (!x) return;
+    ['uspech', 'varovani', 'pozor'].forEach(function (t) {
+      x.classList.toggle(t, t === trida);
+    });
+  }
+
+  function kresliBeh(el, t) {
+    var stari = stariDnu(t.kdy);
+    ukaz(el, 'beh', stari >= 0);
+    if (stari < 0) return;
+    var slovo, trida;
+    if (stari <= 1) { slovo = 'čerstvý snímek'; trida = 'uspech'; }
+    else if (stari <= 4) { slovo = 'snímek stárne'; trida = ''; }
+    else { slovo = 'snímku brzy vyprší lhůta'; trida = 'pozor'; }
+    pis(el, 'behStav', slovo);
+    pis(el, 'behStari', D.dnu(Math.min(stari, LHUTA)) + ' ze sedmi');
+    barvu(q(el, 'behChip'), trida);
+    var pruh = q(el, 'behPruh');
+    barvu(pruh, trida);
+    var dil = pruh ? pruh.querySelector('.dil') : null;
+    if (dil) {
+      dil.style.setProperty('--hodnota',
+        Math.min(100, Math.round(stari / LHUTA * 100)) + '%');
+    }
   }
 
   // ============================================================
@@ -1151,6 +1237,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       var pocita = pocitane(t);
       pis(el, 'okno', oknoVeta(t));
+      kresliBeh(el, t);
       kresliHero(el, t);
       kresliStaty(el, t);
       kresliGraf(el, t, rezim, pocita);

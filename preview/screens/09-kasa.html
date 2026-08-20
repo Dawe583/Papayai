@@ -22,18 +22,42 @@
      Dnešek z Panelu, tedy sliby na dnešek a čekající Inbox, sem NEPATŘÍ
      a podle mapy sloučení jde do Pending; do té doby ho nekreslí nikdo.
 
-     JEDINÝ VYSTOUPLÝ PŘEDMĚT JE POČÍTADLO. Cash je pokladna a pokladna
-     počítá klapkami. Zbytek desky je rytina, tedy typografie, vlasové
-     linky a dvě hladiny. Tlačítko Vystavit, které si Podklad k faktuře
-     nese, leží na vysunuté ploše, ne na desce, takže rozpočet vyvýšené
-     plochy Cash nezvedá.
+     SOUČÁSTKY MÍSTO RYTINY, 20. srpna. Do téhle chvíle byla domovská
+     obrazovka appky velké číslo, jeden pruh a seznam: změřeno grepem
+     přes fragmenty, na osmadvaceti obrazovkách bylo 183 popisků, 83
+     řádků a jedna jediná karta. Doktrína se 20. srpna přepsala na plochý
+     minimalismus se součástkami z MUI a HeroUI (docs/03-design.md), tak
+     tady leží, co ta obrazovka opravdu potřebuje, a nic navíc:
 
-     DVĚ DRÁHY. Do ČELA (564) jde počítadlo, kontrolka, pás DPH přes
-     celou dráhu a sklenice daně. Do BOKU (270) rozpad plateb jako čtyři
-     řádky husté hustoty, paušály a tři ryté cesty. Rozpad je kontext
+       .q-segmenty  přepínač období nad hlavním číslem, měsíc a rok
+       .q-karta     tři skupiny, které dřív držela jen mezera
+       .q-chip      stav každého dílu rozpadu, barva jen kde něco znamená
+       .q-pruh      limit DPH, protože je to poměr, ne číslo
+       .q-alert     blížící se limit, se závažností a slovem
+
+     Pravidlo je pořád minimalismus: součástka se nasadí tam, kde nese
+     význam. Barva je na desce na čtyřech štítcích a v jedné hlášce,
+     nikde jinde.
+
+     ZŮSTÁVÁ JEN JEDEN VYSTOUPLÝ PŘEDMĚT, POČÍTADLO. Cash je pokladna
+     a pokladna počítá klapkami. Karty pod ním stojí všechny na téže
+     úrovni elevace, tedy na jedničce, takže se s počítadlem nepřetahují.
+     Tlačítko Vystavit, které si Podklad k faktuře nese, leží na vysunuté
+     ploše, ne na desce.
+
+     DVĚ DRÁHY. Do ČELA (564) jde přepínač období, počítadlo, kontrolka
+     toho, co hoří, karta limitu DPH a karta daně. Do BOKU (270) karta
+     rozpadu plateb, paušály a tři ryté cesty. Rozpad je kontext
      k hlavnímu číslu, ne druhé hlavní číslo: první dva řádky se sčítají
      přesně na to, co stojí na klapkách (hotovo = zaplaceno +
      nefakturováno, viz penize() v data.js).
+
+     TELEFON A STŮL VYPADAJÍ STEJNĚ. Klapka měla na stole 86 bodů proti
+     37 na telefonu a dělal to kontejnerový dotaz v tomhle fragmentu.
+     Je zrušený, viz komentář u počítadla ve stylu. Ve fragmentu
+     nezůstal jediný dotaz, který by měnil tvar součástky, počet prvků
+     nebo směr rozvržení; ten jediný, co obrazovku pořád přeskládává,
+     bydlí v app.css a mění počet drah a šířku plochy.
 
      ROZPAD JE ČTYŘŘÁDKOVÝ SLOUPEC, NE POLE DVA KRÁT DVA. Místní mřížka
      .rozpad-pole zanikla: v dráze široké 270 je sloupec čtyř řádků
@@ -52,12 +76,12 @@
      Limit DPH se od 1. 1. 2025 počítá za kalendářní rok, ne za klouzavých
      dvanáct měsíců, proto u popisku stojí "letos". Stupnice jde od nuly
      po limit, tedy po 2 000 000 Kč, a je to týž jmenovatel, jaký hlásí
-     číslo nad ní. Kratší ryska sedí na osmdesáti procentech limitu, tedy
-     tam, kde se rozsvítí kontrolka, delší na konci stupnice. Druhá
+     věta pod pruhem. V hlavičce ukazatele stojí zbytek, ne obrat: otázka,
+     kvůli které se na limit člověk dívá, zní kolik ještě smím. Druhá
      hranice, 2 536 500 Kč a plátcovství okamžitě, na stupnici není: není
-     to dílek, ale stav za jejím koncem. V dráze leží kumulovaná schodová
-     čára po měsících: vodorovně koruny, svisle měsíce roku, takže čára
-     stoupající strměji než jde doprava znamená rok, který limit nedožene.
+     to dílek, ale stav za jejím koncem, a hláška pod pruhem ho umí
+     pojmenovat. Osmdesát procent limitu je práh hlášky, tedy poslední
+     chvíle, kdy se s tím dá něco dělat.
 
      Daň je sklenice: plná sklenice je to, co za měsíc přišlo, hladiny
      jsou díl, který nezůstane. Hladina se přečte bez čtení, procento ne.
@@ -207,10 +231,8 @@
      hustota 44 bodů z etalonu, protože se do něj ťuká; rozpad nad ním
      hustou 36 mít smí, ten je jen ke čtení. Šipka je táž linka jako
      u zpětné šipky, jen otočená, a nese ji hodnotová strana řádku. */
-  .s-kasa .cesty .v,
-  .s-faktura .cesty .v { display: flex; align-items: center; gap: var(--s1); }
-  .s-kasa .cesty svg,
-  .s-faktura .cesty svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none; flex: none; }
+  .s-kasa .cesty .v { display: flex; align-items: center; gap: var(--s1); }
+  .s-kasa .cesty svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none; flex: none; }
 
   /* ============================================================
      DVĚ VYSUNUTÉ PLOCHY TÉHOŽ MODULU
@@ -291,15 +313,28 @@
   .s-kasa-rok [data-p="predpovedPrazdno"] { margin-top: var(--s2); }
 
   /* Jméno klienta může být dlouhé, částka se ale nesmí odsunout z plochy.
-     Ořízne se jméno, protože to se pozná i z prvních slov. Totéž platí
-     v rozpisu: částka se nezalomí nikdy, na to je to faktura. */
-  .s-faktura .head-line .title,
-  .s-faktura .list .k { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+     Ořízne se jméno, protože to se pozná i z prvních slov. */
+  .s-faktura .head-line .title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .s-faktura .head-line .num { flex: none; }
-  .s-faktura .list .v { white-space: nowrap; }
-  /* Množství v rozpisu stojí za názvem položky, ne pod ním: řádek se tím
-     nezdvojí a podklad zůstane na jedné ploše. */
-  .s-faktura .list .k .muted { margin-left: var(--s1); }
+
+  /* Táž věta v tabulkách, jen opačným prostředkem. V řádku seznamu se
+     jméno ořezávalo, protože seznam má obě hodnoty na jedné lince a delší
+     jméno by číslo vytlačilo z plochy. Buňka tabulky má vlastní sloupec,
+     takže se dlouhé jméno smí zalomit a nic tím neustoupí; oříznout by ho
+     šlo jenom přes table-layout: fixed a pevnou šířku číselného sloupce,
+     tedy dvěma vymyšlenými čísly navíc. Číslo se nezalomí nikdy, na to je
+     to faktura. */
+  .s-faktura .q-tabulka td.cislo,
+  .s-faktura .q-tabulka th.cislo { white-space: nowrap; }
+  /* Upřesnění (doplatek, počet položek) stojí za názvem, ne pod ním:
+     řádek se tím nezdvojí a podklad zůstane na jedné ploše. */
+  .s-faktura .q-tabulka td .muted { margin-left: var(--s1); }
+  /* Vybraná zakázka ve výběru. Řádek, na kterém se právě stojí, se
+     nedá zmáčknout, tak to musí být vidět i bez ťuknutí: plná tuš proti
+     potlačené a plocha z --vybrano, tedy táž vrstva stavu, jakou nese
+     vybraná položka v knihovně. */
+  .s-faktura .q-tabulka tbody tr[aria-selected="true"] { background: var(--vybrano); }
+  .s-faktura .q-tabulka tbody tr[aria-selected="true"] td { color: var(--ink); }
 
   /* Štítek s QR platbou. Papír a tisk, tedy pevná bílá a pevná černá
      v obou podobách; sytost zůstává nula, jen se nepřebarvuje podle skinu.

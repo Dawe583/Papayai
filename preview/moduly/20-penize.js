@@ -112,13 +112,28 @@ window.Etalon = window.Etalon || {};
       v pohyb.css, tady se nádrž jen vypustí, aby bylo co plnit. */
   function rozjedZe(x, vlastnost, zacatek) {
     if (!x || P.bezPohybu()) return;
-    var cil = x.style[vlastnost];
+    // Vlastní vlastnost (--hodnota) se čte a píše přes setProperty:
+    // hranatá závorka na custom property nesahá a vrátila by undefined.
+    // Pruhový ukazatel z knihovny drží hodnotu právě v --hodnota, kdežto
+    // hladina sklenice v obyčejné výšce, takže to musí umět obojí.
+    var vlastni = vlastnost.slice(0, 2) === '--';
+    var cil = vlastni ? x.style.getPropertyValue(vlastnost) : x.style[vlastnost];
     if (!cil) return;
     x.style.transition = 'none';
-    x.style[vlastnost] = zacatek;
+    if (vlastni) x.style.setProperty(vlastnost, zacatek);
+    else x.style[vlastnost] = zacatek;
     void x.offsetHeight;
     x.style.transition = '';
-    x.style[vlastnost] = cil;
+    if (vlastni) x.style.setProperty(vlastnost, cil);
+    else x.style[vlastnost] = cil;
+  }
+
+  /** Text do značek, kde se text opravdu skládá z kusů. Používá se
+      jedině tam, kde se řetězec lepí z dat, tedy ve výběru zakázky. */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   /** Řádek seznamu na daném místě. Když už tam stojí, vrátí se ten
@@ -135,6 +150,21 @@ window.Etalon = window.Etalon || {};
     hodnota.className = 'v';
     r.appendChild(jmeno);
     r.appendChild(hodnota);
+    host.appendChild(r);
+    return r;
+  }
+
+  /** Řádek tabulky na daném místě. Táž věta jako u radek() výš, jenom pro
+      .q-tabulka: když už řádek stojí, vrátí se ten stávající i s obsahem,
+      protože přestavěná tabulka by zahodila rozjeté číslo pod prstem. */
+  function radekTabulky(host, i) {
+    var r = host.children[i];
+    if (r) return r;
+    r = document.createElement('tr');
+    r.appendChild(document.createElement('td'));
+    var cislo = document.createElement('td');
+    cislo.className = 'cislo';
+    r.appendChild(cislo);
     host.appendChild(r);
     return r;
   }
@@ -185,6 +215,26 @@ window.Etalon = window.Etalon || {};
     return 'flaps drobne';
   }
 
+  /* OBDOBÍ HLAVNÍHO ČÍSLA. Segmenty nad počítadlem přepínají mezi měsícem
+     a kalendářním rokem. Jsou to dvě různé veličiny a je to tak i napsané
+     na popisku: měsíc ukazuje HOTOVO, tedy zaplacené faktury plus práce
+     bez dokladu, rok ukazuje OBRAT, tedy jenom zaplacené faktury. Obrat
+     je zároveň jmenovatel limitu DPH kousek níž na desce, takže si obě
+     čísla na jedné obrazovce odpovídají.
+
+     Stav drží modul, ne data: je to pohled na tatáž čísla, ne jejich
+     změna, takže se nemá co ukládat a po zavření appky se vrátí měsíc.
+     Táž věta jako u filtru osob v Jobs (10-cas.js). */
+  var obdobi = 'mesic';
+
+  function kresliObdobi(el) {
+    var vse = el.querySelectorAll('[data-akce="obdobi"]');
+    [].forEach.call(vse, function (b) {
+      var on = b.dataset.obdobi === obdobi;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
   function hlavniCislo(el, castka) {
     var host = q(el, 'hotovo');
     if (!host) return;
@@ -194,15 +244,17 @@ window.Etalon = window.Etalon || {};
     P.klapky(host, text);
   }
 
-  // Kdy se rozsvítí kontrolka limitu DPH, jako podíl limitu. Osmdesát
-  // procent je poslední chvíle, kdy se s tím dá něco dělat: přesunout
-  // fakturaci přes Nový rok jde jenom dopředu. Dřív se rozsvěcela až po
-  // překročení, tedy ve chvíli, kdy je rozhodnuto, a kontrolka, která se
-  // rozsvítí po nehodě, je ozdoba, ne přístroj.
+  // Kdy se ozve hláška o limitu DPH, jako podíl limitu. Osmdesát procent
+  // je poslední chvíle, kdy se s tím dá něco dělat: přesunout fakturaci
+  // přes Nový rok jde jenom dopředu. Dřív se na tomhle prahu rozsvěcela
+  // kontrolka a ještě dřív se rozsvěcela až po překročení, tedy ve chvíli,
+  // kdy je rozhodnuto. Kontrolka odešla s doktrínou z 20. srpna a práh po
+  // ní zůstal: je to jedno číslo pro hlášku i pro barvu ukazatele, takže
+  // se nemají jak rozejít.
   var VAROVANI = 0.8;
 
   /** Hladina k limitu DPH. Stupnice jde od nuly po limit, tedy po
-      2 000 000 Kč, a je to TÝŽ jmenovatel, jaký hlásí číslo nad ní.
+      2 000 000 Kč, a je to TÝŽ jmenovatel, jaký hlásí věta pod pruhem.
 
       Dřív měla stupnice konec na druhé hranici (2 536 500) a číslo dělilo
       limitem, takže si přístroj odporoval se svým vlastním štítkem:
@@ -213,107 +265,100 @@ window.Etalon = window.Etalon || {};
 
       Druhá hranice na stupnici není. Není to dílek, ale stav za jejím
       koncem: dokud se limit nepřekročí, nemá význam, a jakmile se
-      překročí, hladina dojede na doraz, useknutá hlava to přizná
-      a číslo řekne, který z obou případů nastal.
+      překročí, hladina dojede na doraz a hláška pojmenuje, který z obou
+      případů nastal.
 
-      Kratší ryska sedí na osmdesáti procentech limitu, tedy tam, kde se
-      rozsvítí kontrolka. Ukazatel tak říká, kdy se rozsvítí, ne teprve
-      že svítí. */
+      Kresbu drží .q-pruh z preview/knihovna.css, tedy MUI LinearProgress.
+      Vlastní dráha s kumulovanou čárou roku a dvěma ryskami, která tu
+      stála do 20. srpna, odešla i s fragmentem, který ji kreslil: viz
+      komentář ve stylu 09-kasa.html. */
   function kresliDPH(el, o) {
     // Bez vyplněného limitu je podíl neznámo, ne nula. Prázdná dráha se
     // pak čte jako začátek roku, což je poslední pravdivá věta, kterou
     // ukazatel v takovém stavu má.
     var podil = isFinite(o.podil) ? Math.max(0, Math.min(1, o.podil)) : 0;
+    var procent = Math.round(podil * 100);
 
     // Hladina je nádrž, tedy stoupá a nikdy neskáče. Dojezd si drží
-    // pohyb.css, tady se jen zapíše hodnota, a to jen když se změnila.
-    // Při příchodu obrazovky se nádrž nalije od nuly, protože ukazatel se
-    // po zapnutí přístroje rozjede, ne že se objeví plný.
+    // knihovna (.q-pruh > .dil má přechod na šířce), tady se jen zapíše
+    // hodnota. Při příchodu obrazovky se nádrž nalije od nuly, protože
+    // ukazatel se po zapnutí přístroje rozjede, ne že se objeví plný.
+    // Píše se do --hodnota, ne do width: tak to má komponenta z knihovny
+    // a přepisovat jí šířku napřímo by znamenalo, že hodnota leží ve
+    // značkách na dvou místech.
     var hladina = q(el, 'dphHladina');
     if (hladina) {
-      hladina.style.width = (podil * 100).toFixed(2) + '%';
-      priPrichodu(el, function () { rozjedZe(hladina, 'width', '0%'); });
+      hladina.style.setProperty('--hodnota', (podil * 100).toFixed(2) + '%');
+      priPrichodu(el, function () { rozjedZe(hladina, '--hodnota', '0%'); });
     }
-    // Přes limit se hladina neškáluje dolů, dojede na doraz a zoubek
-    // přizná, že stupnice končí dřív než hodnota.
+
+    // Nad limitem se díl obarví, do té doby zůstává akcentní. Barva se
+    // objeví jen tam, kde něco znamená: nevyčerpaný limit není stav,
+    // o kterém by se mělo mluvit barvou.
     var pasek = q(el, 'dphPasek');
-    if (pasek) pasek.classList.toggle('pretekla', o.prekrocen);
-
-    // Ryska mezní hodnoty dojede jako ručička, s pružinou z pohyb.css.
-    // Kam sedne, ví jediná konstanta, a je to táž, podle které se
-    // rozsvěcí kontrolka: mez na stupnici a práh kontrolky se nesmějí
-    // rozejít, jinak by ukazatel ukazoval na jiné místo, než hlídá.
-    var mez = q(el, 'dphMez');
-    if (mez) mez.style.transform = 'translateX(' + (VAROVANI * 100 - 100).toFixed(2) + '%)';
-
-    kresliSchody(el, o);
-
-    var stav = D.cislo(o.obrat) + ' / ' + D.cislo(o.limit);
-    if (o.prekrocenIhned) stav = 'plátcem hned';
-    else if (o.prekrocen) stav = 'limit překročen';
-    pisTise(el, 'dphCislo', stav);
-
-    var lampa = q(el, 'dphLampa');
-    if (lampa) {
-      // Kontrolka naběhne a dohasne, ale jen když se stav obrátil. Poplach
-      // je jiný pulz téže kontrolky, ne druhá kontrolka, tak se přepíná
-      // zvlášť a nesmí se rozsvěcet znovu při každém překreslení.
-      // Práh se čte z téhož podílu, jaký kreslí hladina. Kdyby se počítal
-      // znovu z obratu a limitu, byla by to druhá rovnice nad týmiž čísly
-      // a kontrolka by mohla svítit jinde, než kam ukazuje ryska.
-      P.kontrolka(lampa, podil >= VAROVANI);
-      lampa.classList.toggle('poplach', o.prekrocenIhned);
+    if (pasek) {
+      pasek.classList.toggle('pozor', o.prekrocen);
+      // Ukazatel s hodnotou hlásí čtečce trojici čísel, ne jen popis.
+      // Limit se dá v nastavení změnit, takže se strop přepisuje taky.
+      pasek.setAttribute('aria-valuemax', String(o.limit));
+      pasek.setAttribute('aria-valuenow', String(Math.min(o.obrat, o.limit)));
+      pasek.setAttribute('aria-valuetext', vetaDPH(o, procent));
     }
+
+    // V hlavičce ukazatele stojí ZBYTEK, ne obrat. Otázka, kvůli které se
+    // na limit člověk dívá, zní kolik ještě smím; kolik už bylo, odpoví
+    // věta pod pruhem, a ta nese obojí i s procenty.
+    pisTise(el, 'dphZbyva', o.prekrocen ? 'limit překročen' : 'zbývá ' + kc(o.zbyva));
+    pis(el, 'dphCislo', vetaDPH(o, procent) + '.');
+
+    kresliDphHlasku(el, o, podil);
   }
 
-  /** Kumulovaná schodová čára v dráze limitu. Vodorovně jsou koruny, tedy
-      táž stupnice jako u hladiny, svisle měsíce kalendářního roku. Schod
-      za měsíc je tak široký, kolik ten měsíc přinesl, a leží tak vysoko,
-      kolikátý v roce je. Čára, která stoupá strměji, než jde doprava,
-      znamená rok, který limit nedožene; čára, která utíká doprava,
-      znamená limit dřív než prosinec.
+  function vetaDPH(o, procent) {
+    return D.cislo(o.obrat) + ' z ' + D.cislo(o.limit) + ' Kč, tedy ' +
+      procent + ' procent limitu';
+  }
 
-      Kreslí se jen po dnešní měsíc. Měsíce, které ještě nebyly, mají
-      nulový přírůstek a čára by z nich udělala svislý tah k stropu, tedy
-      tvrzení o budoucnosti, které data nemají.
+  /** Hláška o limitu DPH. Nahradila kontrolku, kterou doktrína ruší
+      jmenovitě (docs/03-design.md, tabulka Co se stalo se starými
+      předměty: kontrolka jako doutnavka se překresluje na štítek se
+      slovem). Proti kontrolce umí dvě věci navíc: říct, KOLIK zbývá,
+      a říct, CO S TÍM, a obojí je to, kvůli čemu se člověk na limit
+      dívá.
 
-      PROČ SE TU POČÍTÁ. Roční součet vrací data.js, jeho průběh ne, a vzít
-      ho z rok() nejde ze dvou důvodů: rok() je dvanáct měsíců zpátky, ne
-      kalendářní rok, a do částky počítá i nevyfakturovanou práci, kdežto
-      do obratu jde jedině zaplacená faktura. Pravidlo je proto opsané
-      z obratRok() a musí s ním zůstat v kroku: mění se v datech, tady se
-      jen dělí na měsíce. */
-  function kresliSchody(el, o) {
-    var cesta = q(el, 'dphSchody');
-    if (!cesta) return;
+      Kreslí se od osmdesáti procent limitu výš, tedy od téhož prahu,
+      podle kterého se dřív rozsvěcela kontrolka; práh je pořád jedna
+      konstanta VAROVANI, takže se hláška a ukazatel nemůžou rozejít.
+      Hláška, která svítí pořád, přestane být hláškou.
 
-    var poMesicich = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-    D.db.platby.forEach(function (p) {
-      if (!p.zaplaceno) return;
-      var kdy = D.zDne(p.zaplaceno);
-      if (kdy.getFullYear() !== o.rok) return;
-      poMesicich[kdy.getMonth()] += p.castka;
-    });
+      Tři stupně, tři věty. Blíží se limit: varování a zbytek v korunách.
+      Limit překročen: pozor a datum, odkdy je z toho plátcovství. Druhá
+      hranice: pozor a to, že registrace nepočká na Nový rok. */
+  function kresliDphHlasku(el, o, podil) {
+    var host = q(el, 'dphHlaska');
+    if (!host) return;
+    var vidi = podil >= VAROVANI || o.prekrocen || o.prekrocenIhned;
+    ukaz(el, 'dphHlaska', vidi);
+    if (!vidi) return;
 
-    var posledni = D.dnes().getMonth();
-    var kum = 0;
-    var x = 0;
-    var d = 'M0 100';
-    for (var i = 0; i <= posledni; i++) {
-      // Svisle napřed, vodorovně potom: měsíc nejdřív nastane a teprve
-      // pak přinese peníze. Měsíc bez jediné koruny tak zůstane svislým
-      // skokem, tedy výškou bez šířky, a na čáře je vidět, ne vynechaný.
-      var y = 100 - (i + 1) / 12 * 100;
-      d += ' L' + x.toFixed(2) + ' ' + y.toFixed(2);
-      kum += poMesicich[i];
-      x = o.limit > 0 ? Math.min(100, kum / o.limit * 100) : 0;
-      d += ' L' + x.toFixed(2) + ' ' + y.toFixed(2);
+    var tezke = o.prekrocen || o.prekrocenIhned;
+    host.classList.toggle('pozor', tezke);
+    host.classList.toggle('varovani', !tezke);
+    pis(el, 'dphHlaskaZnak', tezke ? '\u00d7' : '!');
+
+    if (o.prekrocenIhned) {
+      pis(el, 'dphHlaskaNadpis', 'Plátcem DPH hned');
+      pis(el, 'dphHlaskaText', 'Obrat přesáhl druhou hranici, tedy ' +
+        kc(o.ihned) + '. Registrace nepočká na Nový rok.');
+    } else if (o.prekrocen) {
+      pis(el, 'dphHlaskaNadpis', 'Limit DPH překročen');
+      pis(el, 'dphHlaskaText', 'Plátcem DPH od 1. ledna. Do druhé hranice, ' +
+        'tedy ' + kc(o.ihned) + ', zbývá ' + kc(Math.max(0, o.ihned - o.obrat)) + '.');
+    } else {
+      pis(el, 'dphHlaskaNadpis', 'Limit DPH se blíží');
+      pis(el, 'dphHlaskaText', 'Do limitu zbývá ' + kc(o.zbyva) +
+        '. Fakturaci nad limit jde přesunout jedině dopředu, přes Nový rok.');
     }
-    // Bez jediné koruny není co kreslit. Svislá čára nalepená na levé
-    // hraně by se z poloviny ořízla a nic by neřekla: prázdnou dráhu
-    // a nulu nad ní přečte člověk rychleji.
-    if (kum <= 0) d = '';
-    if (cesta.getAttribute('d') !== d) cesta.setAttribute('d', d);
   }
 
   /** Daň jako sklenice. Plná sklenice je to, co za měsíc přišlo, hladiny
@@ -503,6 +548,21 @@ window.Etalon = window.Etalon || {};
 
   window.Etalon.obrazovky.kasa = {
 
+    /** Ovládání se navazuje jednou, na kořen obrazovky, ne na tlačítka:
+        obrazovka se překresluje při každé změně dat a posluchač na
+        tlačítku by se ztratil s ním. Je to táž věta jako u filtru osob
+        v Jobs (10-cas.js). */
+    sestav: function (el) {
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-akce="obdobi"]');
+        if (!b || b.dataset.obdobi === obdobi) return;
+        obdobi = b.dataset.obdobi;
+        Z.cvak('kov');
+        var a = A();
+        if (a) a.prekresli();
+      });
+    },
+
     kresli: function (el) {
       var p = D.penize();
       var o = D.obratRok();
@@ -511,8 +571,19 @@ window.Etalon = window.Etalon || {};
       // Datum z Panelu. Je to jen datum: obrazovka, na kterou vedlo,
       // byla celá o zapsaných hodinách a zanikla s nimi.
       pis(el, 'datum', D.DNY[m.getDay()] + ' ' + m.getDate() + '. ' + D.MESICE[m.getMonth()]);
-      pis(el, 'mesic', 'Hotovo, ' + D.MESICE_1[m.getMonth()]);
-      hlavniCislo(el, p.hotovo);
+
+      // Hlavní číslo podle vybraného období. Popisek se mění spolu s ním,
+      // protože to nejsou dvě podoby jednoho čísla, ale dvě různá čísla:
+      // hotovo je zaplaceno plus práce bez dokladu, obrat jenom zaplacené
+      // faktury za kalendářní rok.
+      if (obdobi === 'rok') {
+        pis(el, 'mesic', 'Obrat, ' + o.rok);
+        hlavniCislo(el, o.obrat);
+      } else {
+        pis(el, 'mesic', 'Hotovo, ' + D.MESICE_1[m.getMonth()]);
+        hlavniCislo(el, p.hotovo);
+      }
+      kresliObdobi(el);
 
       // Prázdno je stav, ne chyba: žádná faktura znamená uklizeno, ne
       // rozbito. Podmínku dřív zjemňovala ještě rozdělaná práce

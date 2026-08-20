@@ -1,5 +1,5 @@
-<!-- Detail zakázky 001. Všechno leží přímo na panelu. Hierarchii nese
-     titulek, fázový pásek a ryté linky, ne krabičky.
+<!-- Detail zakázky 001. Hierarchii nese titulek, štítek fáze, fázový pásek
+     a jedna karta, ne krabičky kolem všeho.
 
      PROČ JE TO POŘÁD OBRAZOVKA A NE PLACHTA. Podle mapy sloučení
      (docs/16-backlog.md, položka 12) je Zakázka jediný detail, který
@@ -10,28 +10,51 @@
      z nich neotevřela.
 
      DVĚ DRÁHY. Do ČELA jde hlavička, čára, název práce a to, co se čte
-     souvisle: fázový pásek a Další krok. Do BOKU jde pět hodnot k psaní
-     jako řádky popisek vlevo a hodnota vpravo, pod nimi hlavní akce
-     a sklopná krytka. Zonová doktrína to řadí takhle: v ČELE stojí právě
-     jedno hlavní čtení a v BOKU kontext, a přepisovatelná pole s popiskem
-     jsou kontext, ne próza. Mřížku i práh rozdává preview/app.css podle
-     značky .deska-bok; pod 858 body šířky plochy spadne BOK pod ČELO a je
-     z toho zase telefonní sloupec.
+     souvisle: fázový pásek a Další krok. Do BOKU jde karta se třemi
+     hodnotami k psaní, pod ní hlavní akce a sklopná krytka. Zonová
+     doktrína to řadí takhle: v ČELE stojí právě jedno hlavní čtení
+     a v BOKU kontext, a přepisovatelná pole s popiskem jsou kontext, ne
+     próza. Mřížku i práh rozdává preview/app.css podle značky .deska-bok;
+     pod 858 body šířky plochy spadne BOK pod ČELO a je z toho zase
+     telefonní sloupec.
 
-     ŘÁDKŮ S HODNOTOU JE TŘI, NE ČTYŘI. Řádek Hodiny a pod ním kolik
-     zakázka vydělá za hodinu odešly s evidencí hodin, protože obojí se
-     dalo spočítat jedině ze zapsaných hodin. Odhad zůstává jako holé číslo, protože je to pole,
-     ze kterého se má stát míra rozsahu; čím se hodina nahradí, rozhodne
-     datová vrstva, ne tahle obrazovka.
+     ŽÁDNÝ MEDIÁLNÍ ANI KONTEJNEROVÝ DOTAZ. Tenhle fragment nemá jediný
+     a mít ho nesmí: tvar součástky, počet prvků ani směr rozvržení se
+     mezi telefonem a stolem lišit nemá (03-design.md, oddíl ZÁVAZNÉ
+     PRAVIDLO: telefon a stůl vypadají stejně). Jediné, co se mění, je
+     počet drah, a ten rozdává app.css jedním pravidlem pro celou appku.
 
-     ŠEST MÍSTNÍCH PRAVIDEL NA GEOMETRII JE PRYČ. Byla to výška pilulky
-     (padding 12px 22px), záporné pseudoprvky u .back o minus 15 a minus
-     12 bodů, .tuk s odsazením 14px 0 14px 22px, .fazovka s vlastním flexem
-     a mezerou 14 a dvojice .roste1 a .roste2. Cíl dotyku od téhle chvíle
-     nese hustota řádku, ne neviditelné pole mimo tok: .back má min-height
-     44, tedy tolik, kolik žádá doktrína (03-design.md, Přístupnost bod 9),
-     a měří se to na skutečné ploše, ne na pseudoprvku. Svislý přebytek
-     řeší mřížka, ne poměr flex-grow.
+     SOUČÁSTKY Z KNIHOVNY (preview/knihovna.css, vzorník
+     preview/screens/35-knihovna.html):
+       * FÁZE JE ŠTÍTEK, ne holý rytý popisek. Fáze je stav, a stav se
+         v téhle knihovně kreslí štítkem s barvou (nasazeni.md, řádek
+         "stav zakázky jako holý text"). Akcent proto, že rozdělaná práce
+         běží; barvu podle fáze musí přehazovat modul, viz odstavec
+         o modulu níž.
+       * KONTROLNÍ SEZNAM JE KLIKACÍ ŠTÍTEK. Ťuká se na něj, tedy má
+         .q-chip.klik, a cíl 44 bodů mu dělá pseudoprvek přímo
+         v knihovně (knihovna.css, .q-chip.klik::after), ne pravidlo
+         v tomhle souboru. Odešel s tím místní .tuk.
+       * TŘI HODNOTY K PSANÍ JSOU JEDNA KARTA. Jsou to tři odpovědi na
+         jednu otázku, kolik a do kdy, tak drží pohromadě vlastní
+         hranicí (.q-karta). Karta si přepisuje --pole-podklad, protože
+         plovoucí popisek pole si bere podklad podle toho, na čem leží.
+       * ZAKÁZKA, KTERÁ TU NENÍ, JE HLÁŠENÍ. Smazaná zakázka není prázdný
+         stav, je to chyba adresy, tak ji nese .q-alert pozor s titulkem
+         a větou o tom, co s tím. Prázdno bez značky by vypadalo jako
+         obrazovka, na kterou se ještě nic nenapsalo.
+       * FAKTUROVAT JE .q-btn plny akcent, ne .pill solid. Pilulka je
+         vystouplý předmět ze zrušené skeuomorfní doktríny
+         (03-design.md, tabulka zrušených pravidel) a tlačítko
+         z knihovny má 44 bodů rovnou v min-height.
+
+     CO SI TAHLE OBRAZOVKA NEMŮŽE VZÍT A PROČ. Fázový pásek zůstává
+     .phases z etalonu, i když by knihovna nabídla .q-pruh nebo .q-kroky.
+     Dílky do něj skládá kresliPasek() v preview/moduly/10-cas.js: dělá
+     tolik prvků <i>, kolik má D.FAZE položek, a přebarvuje je třídami
+     done a now. Pruh má uvnitř právě jeden .dil s šířkou v procentech
+     a kroky mají na každý krok znak i spojku, takže by ani jeden nepřežil
+     první překreslení. Je to změna v modulu, ne ve fragmentu.
 
      Titulek je název práce, protože ten se tady přepisuje. Kdo si ji
      objednal a jaké má číslo, stojí v hlavičce nad ním. Fáze stavba je
@@ -54,10 +77,28 @@
      jako čísla na stupnici. */
   .s-zakazka .list .v { display: flex; justify-content: flex-end; }
 
+  /* SOUČÁSTKY KNIHOVNY POD UKAZOVÁTKEM. Etalon má obecné pravidlo pro
+     všechno se značkou data-go, data-akce a data-back (etalon.css, oddíl
+     o najetí a stisku) a při najetí tomu kreslí radius 8. Jeho výčet
+     výjimek zná .pill, .knob i .seg, ale .q-btn a .q-chip v něm nejsou,
+     protože knihovna je o den mladší než ten výčet. Tlačítko má
+     radius --r-m (12) a štítek plný, tedy 999; obojí by se pod
+     ukazovátkem srazilo na osm a bylo by to vidět.
+     Skutečná oprava je dopsat q- součástky do výčtu v etalon.css, a to
+     tenhle fragment udělat nesmí. */
+  .s-zakazka .q-btn:hover { border-radius: var(--r-m); }
+  .s-zakazka .q-chip:hover { border-radius: var(--r-plny); }
+
+  /* Karta hodnot. Tělo karty má z knihovny odsazení 12 do všech stran;
+     řádky uvnitř si vodorovné odsazení nepřidávají, jinak by hodnota
+     stála 24 bodů od hrany a v BOKU širokém 270 by na číslo zbylo míň
+     než na popisek vedle něj. */
+  .s-zakazka .q-karta-telo > .list > .row { padding-inline: 0; }
+
   /* Jméno fáze stojí vedle pásku, ne nad ním: je to jeho popiska, jako
      ryté písmeno u stupnice. Řádek i mezeru dělá .hstack z etalonu,
      tady zbývají jen dvě věty o dělení šířky: pásek si vezme, co zbude,
-     a jméno fáze se nesmršťuje, jinak by se zalomilo dřív než pásek. */
+     a štítek fáze se nesmršťuje, jinak by se zalomil dřív než pásek. */
   .s-zakazka .fazovka > .phases {
     flex: 1;
     /* PÁSEK JE OVLÁDÁNÍ, TAK MÁ CÍL 44 BODŮ. Ťuknutím se vysune plocha
@@ -71,7 +112,7 @@
     min-height: 44px;
     align-items: center;
   }
-  .s-zakazka .fazovka > .lbl { flex: none; }
+  .s-zakazka .fazovka > .q-chip { flex: none; }
 
   /* Dvojice popisků nad polem. */
   .s-zakazka .pair > .hstack + .psaci { margin-top: 10px; }
@@ -84,13 +125,13 @@
      preview/projdi.js ho vidí jen tehdy, když se na ten druh cíle ptá
      jmenovitě. Čtyřiačtyřicítka zapsaná jako min-height je požadavek,
      ne součet, a stojí obrazovku 28 bodů výšky v hlavičce, kde je vzduchu
-     dost. Totéž platí pro popisek kontrolního seznamu, na který se ťuká.
-     Zarovnání na střed drží .back z etalonu, .tuk ho potřebuje vlastní. */
+     dost.
+     Popisek kontrolního seznamu tady už není: je z něj .q-chip.klik
+     a čtyřiačtyřicítku mu dává knihovna sama. */
   .s-zakazka .back { min-height: 44px; }
-  .s-zakazka .tuk { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
   /* Řádek nad polem drží popisek vlevo nahoře i tehdy, když je vedle něj
-     cíl vysoký 44 bodů: bez toho by se rytý popisek Další krok posunul
-     o čtrnáct bodů dolů, aby stál na středu svého vyššího souseda. */
+     štítek vysoký 24 bodů: bez toho by se rytý popisek Další krok posunul
+     dolů, aby stál na středu svého vyššího souseda. */
   .s-zakazka .pair > .hstack.between { align-items: flex-start; }
 </style>
 <div class="phone">
@@ -108,19 +149,20 @@
         <span class="lbl" data-p="hlavicka">Zakázka 001, Klient A</span>
       </button>
 
+      <!-- Smazaná zakázka je chyba adresy, ne prázdno. Hlášení přijíždí
+           zdola samo, animaci má .q-alert v preview/pohyb.css. -->
       <div data-p="chybi" hidden>
-        <div class="prazdno">
-          <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
-          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg>
-          <b>Zakázka tu není</b>
-          Nejspíš byla smazaná. Vrať se do zakázek a vyber jinou.
+        <div class="q-alert pozor mt3" role="alert">
+          <span class="znak" aria-hidden="true">&times;</span>
+          <span class="telo">
+            <span class="q-alert-titulek">Zakázka tu není</span>
+            Nejspíš byla smazaná. Vrať se do zakázek a vyber jinou.
+          </span>
         </div>
       </div>
 
       <!-- Čára pod hlavičkou jde přes obě dráhy, tedy odděluje hlavu
-           obrazovky od obou sloupců naráz. Do dneška stála až pod fázovým
-           páskem a dělila hlavu od výpisu hodnot; ten výpis je od téhle
-           chvíle v druhé dráze, kde by vodorovná čára nedělila nic. -->
+           obrazovky od obou sloupců naráz. -->
       <div class="rule bleed mt3" data-p="cara"></div>
 
       <!-- Odsazení nese celá dráha, ne první prvek v ní: obě dráhy pak
@@ -132,7 +174,7 @@
         </div>
 
         <div class="hstack fazovka mt2">
-          <span class="lbl" data-p="faze">Stavba</span>
+          <span class="q-chip akcent prijel" data-p="faze">Stavba</span>
           <div class="phases" data-akce="faze" data-p="pasek">
             <i class="done"></i>
             <i class="done"></i>
@@ -148,7 +190,8 @@
         <div class="pair mt4">
           <div class="hstack between">
             <span class="lbl">Další krok</span>
-            <span class="lbl tuk" data-akce="checklist" data-p="seznam">Seznam 3 z 5</span>
+            <button class="q-chip mala klik prijel" type="button"
+                    data-akce="checklist" data-p="seznam">Seznam 3 z 5</button>
           </div>
           <input class="psaci" data-pole="krok" value="Poslat náhled ke schválení." aria-label="Další krok">
         </div>
@@ -161,18 +204,22 @@
            změnit, stojí jako hodnota. -->
       <div class="deska-bok mt3" data-p="bok">
 
-        <div class="list">
-          <div class="row">
-            <span class="k" data-p="zaplacenoLbl">Zaplaceno 30 000</span>
-            <span class="v"><input class="psaci hodnota tab" data-pole="cena" inputmode="numeric" value="60 000" aria-label="Cena"></span>
-          </div>
-          <div class="row">
-            <span class="k" data-p="terminLbl">Termín, za 12 dní</span>
-            <span class="v"><input class="psaci hodnota" type="date" data-pole="termin" value="2025-08-16" aria-label="Termín"></span>
-          </div>
-          <div class="row">
-            <span class="k">Odhad</span>
-            <span class="v"><input class="psaci hodnota tab" data-pole="odhad" inputmode="numeric" value="60" aria-label="Odhad rozsahu práce"></span>
+        <div class="q-karta prijel" style="--pole-podklad: var(--plocha-1)">
+          <div class="q-karta-telo">
+            <div class="list">
+              <div class="row">
+                <span class="k" data-p="zaplacenoLbl">Zaplaceno 30 000</span>
+                <span class="v"><input class="psaci hodnota tab" data-pole="cena" inputmode="numeric" value="60 000" aria-label="Cena"></span>
+              </div>
+              <div class="row">
+                <span class="k" data-p="terminLbl">Termín, za 12 dní</span>
+                <span class="v"><input class="psaci hodnota" type="date" data-pole="termin" value="2025-08-16" aria-label="Termín"></span>
+              </div>
+              <div class="row">
+                <span class="k">Odhad</span>
+                <span class="v"><input class="psaci hodnota tab" data-pole="odhad" inputmode="numeric" value="60" aria-label="Odhad rozsahu práce"></span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -182,14 +229,13 @@
             <i class="viko"><span class="lbl">Smazat</span></i>
           </div>
           <!-- Hlavní akce zakázky je vystavit z ní podklad k faktuře.
-               Výška je 44, ne 48 ze žebříku výšek: v téže řádce stojí
-               krytka a ta má z etalonu pevných 120 na 44 bodů, takže by
-               tlačítko o čtyři body vyšší nesedělo na téže hraně jako
-               ona. Čtyřiačtyřicet je zároveň spodní mez cíle dotyku
-               z doktríny, tedy číslo, které tahle dvojice držet musí.
-               Šířka změřena: krytka 120 plus mezera 14 plus tlačítko 126
-               je 260 bodů a dráha BOKU jich má 270. -->
-          <button class="pill solid" data-akce="fakturovat">Fakturovat</button>
+               Výška je 44 z min-height knihovny, tedy tolik, kolik má
+               z etalonu krytka vedle ní (120 na 44), takže obě věci
+               v řádce stojí na téže hraně. Čtyřiačtyřicet je zároveň
+               spodní mez cíle dotyku z doktríny.
+               Šířka změřena: krytka 120 plus mezera 14 plus tlačítko
+               nejvýš 126 je 260 bodů a dráha BOKU jich má 270. -->
+          <button class="q-btn plny akcent" type="button" data-akce="fakturovat">Fakturovat</button>
         </div>
 
       </div>

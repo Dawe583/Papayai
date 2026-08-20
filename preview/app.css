@@ -466,7 +466,6 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     width: 1px;
     height: auto;
     margin: 0;
-    box-shadow: 1px 0 0 var(--rule-l);
   }
 
   .app .dock .bok {

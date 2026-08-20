@@ -2,88 +2,125 @@
      kam to patří. Podle mapy sloučení (docs/16-backlog.md, položka 12)
      Inbox pohlcuje Capture i Search, takže tahle obrazovka zůstává.
 
+     SOUČÁSTKY Z KNIHOVNY, 20. srpna. Inbox je podle dokumentace
+     nejpoužívanější obrazovka v celé appce a do dneška to byl seznam
+     řádků a nad ním velké číslo bez kontextu. Nasazeno je šest
+     součástek z preview/knihovna.css:
+
+       q-odznak    počet nevyřízených sedí v rohu nadpisu. Číslo bez
+                   slova nad sebou nic neznamená, tady se čte jako
+                   Inbox tři.
+       q-tabs      přepínač Já a Všichni. Do dneška to byla dvě slova
+                   vedle sebe, kde stav nesl jenom kontrast tuše;
+                   jezdec je vidět i koutkem oka.
+       q-polozka   řádek Inboxu, dvouřádkový tvar s akcí vpravo.
+       q-avatar    kdo zápis pořídil, iniciála v kolečku 32 bodů.
+       q-chip      druh záznamu, tečka 8 bodů a slovo (hlas, psaní,
+                   sdílení, hovor). Doktrína nahrazuje doutnavku
+                   přesně tímhle tvarem (03-design.md, Co se stalo
+                   se starými předměty).
+       q-karta     otevřený zápis v BOKU, hlavička a pod ní celý text.
+       q-toast     potvrzení hromadného zařazení s možností Zpět.
+
+     BARVA JE JEN NA DVOU MÍSTECH a obě něco znamenají: odznak s počtem
+     (akcent, protože nevyřízené jsou práce, ne chyba) a plné tlačítko
+     Potvrdit vše. Druh záznamu ani jméno člověka barvu nenesou, je to
+     kategorie, ne stav.
+
+     POČET UŽ NENÍ HLAVNÍ ČÍSLO. Do 20. srpna tu stálo .hero, tedy T1
+     60 bodů, samo na řádku. Šedesátibodová trojka nese pořád tutéž
+     jednu informaci jako dvacetibodový odznak u slova Inbox, jenom
+     zabere pětinu obrazovky nad ohybem. Odznak je MUI Badge (Badge.js:25),
+     tedy dvacet bodů v rohu obalu.
+
+     KDO ZÁPIS POŘÍDIL SE KRESLÍ CELÉMU SEZNAMU, NEBO NIKOMU. Podobizna
+     stojí u řádku jen tehdy, když v hromádce leží zápisy víc lidí, tedy
+     za téže podmínky, za jaké se kreslí přepínač Já a Všichni. Kdyby se
+     kreslila jen u cizích řádků, měl by seznam dva různé začátky řádku
+     a nedal by se přejet okem; kdyby se kreslila vždycky, stálo by pod
+     filtrem Já u každého řádku totéž písmeno.
+
      DVĚ DRÁHY. Do ČELA jde hlavička, filtr a jediný hlavní seznam, tedy
      nezařazené zápisy. Do BOKU jde otevřený zápis, se kterým se sem chodí
      z hledání: je to čtení K seznamu, ne jeho pokračování, a pod seznamem
      o dvaceti položkách by se ocitl mimo obrazovku. Mřížku rozdává
      preview/app.css podle značky data-p="otevreny" a tenhle fragment
-     o drahách nepíše ani řádek. Zvláštní pravidlo pro .s-hromadka
-     i proměnná --pruh z app.css jsou pryč: dvě dráhy jsou nový výchozí
-     stav celé appky, ne výjimka pro dvě obrazovky z třiceti.
+     o drahách nepíše ani řádek.
 
      PRÓZA V BOKU SI STROP NEPÍŠE. Otevřený zápis je souvislý text a app.css
      mu dává strop --mera-text 444, jenže dráha BOKU měří 270, takže se
      uplatní ta menší z obou mezí a řádka je 270 bodů dlouhá. Vlastní
      pravidlo by tu bylo třetí číslo o téže věci.
 
-     POČET NEZAŘAZENÝCH JE HLAVNÍ ČÍSLO OBRAZOVKY, tak má hlavu, tedy .hero
-     a T1 60 z tokenu. Do dneška si ho fragment přepisoval na 27 bodů
-     vlastním pravidlem, přesně jako Jobs, a byla to dvě stejná čísla ve
-     dvou souborech.
+     ŽÁDNÝ MEDIÁLNÍ ANI KONTEJNEROVÝ DOTAZ TU NENÍ a nesmí přibýt.
+     Telefon a stůl mají mít týž povrch (03-design.md, závazné pravidlo),
+     takže se výška řádku, tvar štítku ani počet součástek nesmí měnit
+     s šířkou. Rozvržení, tedy dráhy, rozdává preview/app.css.
 
-     Seznam je rytý, jediný vystouplý předmět je plné tlačítko dole.
-     U každé položky stojí návrh, kam patří, ale jen jako návrh: ťuknutí na
-     řádek otevře výběr zakázek a teprve tam se rozhodne. Zařadit poslepu
-     umí jedno tlačítko a to o sobě řekne, kolik toho zařadilo bez zakázky.
      Tlačítka stojí pod sebou na střed. Vedle sebe se nevejdou, oba popisky
-     jsou dlouhé a stín plného tlačítka by lezl do ghostu. Vedlejší úkon
-     stojí před hlavním.
-
-     Filtr Já a Všichni se kreslí, jen když v hromádce leží zápisy víc lidí.
-     Stojí pod hlavním číslem jako samostatná rytina, ne vedle popisku:
-     s hlavou o šedesáti bodech by se vedle ní ztratil.
+     jsou dlouhé. Vedlejší úkon stojí před hlavním.
 
      Dva stavy jsou schované, protože galerie ukazuje běžnou práci:
-     otevřený zápis, se kterým se sem chodí z hledání, a prázdný filtr. -->
+     otevřený zápis, se kterým se sem chodí z hledání, a potvrzení
+     hromadného zařazení. -->
 <style>
   /* Přeplnění. Dlouhý přepis i dlouhé jméno klienta se zalomí uvnitř svého
-     sloupce, čas si vpravo drží vlastní. Nic nikdy nepřeteče z řádku ven. */
-  .s-hromadka .item > div { min-width: 0; }
-  .s-hromadka .item .txt,
-  .s-hromadka .item .sub,
-  .s-hromadka .cely { overflow-wrap: anywhere; }
+     sloupce. Nic nikdy nepřeteče z řádku ven. Součástka má na to
+     min-width: 0 už z knihovny, tady se doplňuje jen zalomení slova,
+     protože přepis z hlasu umí být jedno slovo na šedesát znaků. */
+  .s-hromadka .q-polozka .telo,
+  .s-hromadka .q-karta-telo,
+  .s-hromadka .q-karta-hlava .podnadpis { overflow-wrap: anywhere; }
 
-  /* Filtr Já a Všichni. Je to rytina, ne předmět: dvě slova vedle sebe,
-     stav nese kontrast tuše, ne rámeček ani poloha páčky.
-
-     CÍL PRO PALEC NESE VÝŠKA PRVKU, NE ZÁPORNÝ OKRAJ. Do dneška si slovo
-     roztahovalo cíl odsazením 17 bodů a hned si ho záporným okrajem zase
-     odečítalo z rozvržení, aby hlavička nenarostla. Bylo to neviditelné
-     pole, o které se dá přetahovat se sousedem, a změřit se dalo jedině
-     ťuknutím. Teď je to řádek vysoký 44 bodů, tedy hustota
-     jednoúrovňového řádku z kompozičního systému, a je to zároveň spodní
-     mez cíle dotyku z doktríny (03-design.md, Přístupnost bod 9).
+  /* Přepínač Já a Všichni. Bere se podtržená varianta, tedy tvar MUI
+     Tabs, ze dvou důvodů. Zaprvé přepíná obsah seznamu pod sebou,
+     a přesně na to je podtržená varianta v knihovně určená
+     (knihovna.css, oddíl ZÁLOŽKY). Zadruhé nemá pod jezdcem plochu:
+     plná varianta kreslí jezdec stínem --h-s, což je recept mimo
+     žebřík elevace, a ten se hlídá rohatkou v preview/projdi.js.
+     Podtržený jezdec je dvoubodová linka v akcentu, tedy jediné
+     barevné místo v hlavičce, a je to barva, která něco znamená:
+     který filtr drží.
 
      Prázdný filtr mizí docela. Když je v seznamu jen jeden člověk, modul
-     do slotu nic nezapíše, a přepínač, který nic nepřepíná, je šum. */
-  .s-hromadka .filtr { display: flex; align-items: center; gap: var(--s2); }
-  .s-hromadka .filtr:empty { display: none; }
-  .s-hromadka .filtr .kdo {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0;
+     do slotu nic nezapíše, a přepínač, který nic nepřepíná, je šum.
+     Pravidlo musí přebít display: flex z .q-tabs, proto stojí tady
+     a proto je psané na obě třídy. */
+  .s-hromadka .q-tabs.filtr:empty { display: none; }
+
+  /* Schované součástky. Atribut hidden schovává tím, že prohlížeč
+     nastaví display: none, jenže .q-karta, .q-toast i .q-avatar mají
+     v knihovně vlastní display a ten ho přebije, protože styl v souboru
+     je silnější než styl prohlížeče. Týká se to karty otevřeného zápisu,
+     oznámení a podobizny u zápisu bez majitele. */
+  .s-hromadka .q-karta[hidden],
+  .s-hromadka .q-toast[hidden],
+  .s-hromadka .q-avatar[hidden] { display: none; }
+
+  /* Zapsal koho, v patě karty. Je to jediné místo, odkud se dá zápis
+     přiřadit někomu jinému, tak tu stojí i tehdy, když je všechno moje:
+     cíl, který se objeví teprve ve chvíli, kdy je potřeba, se nedá
+     najít. Holé tlačítko z knihovny má cíl 44 bodů samo od sebe
+     (--dotyk v knihovna.css), tady se jen sundá nejmenší šířka 64,
+     protože v patě karty se tlačítko nemá roztahovat. */
+  .s-hromadka .q-karta-pata .q-btn { min-width: 0; }
+
+  /* Zpět v oznámení. Knihovna kreslí .akce jako popisek, protože MUI
+     Snackbar tam má text; tady je to skutečné tlačítko, takže se z něj
+     sundá výbava, kterou prohlížeč dává tlačítkům, a dostane cíl 44
+     bodů z doktríny (03-design.md, Přístupnost bod 9). Záporný pravý
+     okraj 8 vrací tlačítko k hraně oznámení, aby ho odsazení cíle
+     neodsunulo dovnitř. */
+  .s-hromadka .q-toast .akce {
+    min-height: var(--dotyk);
+    padding: 0 8px;
+    margin-right: -8px;
     border: 0;
+    border-radius: var(--r-s);
     background: none;
     font: inherit;
-    font-size: var(--t6);
-    line-height: var(--t6-lh);
-    letter-spacing: var(--t6-ls);
-    color: var(--ink-3);
-    text-shadow: var(--engrave);
-    cursor: pointer;
-  }
-  .s-hromadka .filtr .kdo.on { color: var(--ink); }
-
-  /* Kdo zápis pořídil. Je to jediné místo, odkud se dá zápis přiřadit
-     někomu jinému, tak tu stojí i tehdy, když je všechno moje: cíl,
-     který se objeví teprve ve chvíli, kdy je potřeba, se nedá najít.
-     Ťuknutí otevře výběr lidí, takže má řádek celých 44 bodů výšky,
-     stejně jako filtr nad ním, a taky bez záporného okraje. */
-  .s-hromadka .majitel {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
+    font-size: var(--t5);
+    line-height: var(--t5-lh);
     cursor: pointer;
   }
 </style>
@@ -97,61 +134,95 @@
 
     <div class="stage">
 
-      <!-- HLAVA OBRAZOVKY: popisek a pod ním hlavní číslo, tedy táž
-           anatomie jako na Panelu, na Cash a v Jobs. Drží nad ohybem. -->
-      <div class="pair mt3">
-        <span class="lbl">Inbox</span>
-        <div class="hero"><span data-p="pocet">3</span></div>
+      <!-- HLAVA OBRAZOVKY: název a v jeho rohu počet. Odznak sedí v rohu
+           obalu, ne vedle něj, takže obalem je popisek sám. -->
+      <div class="mt3">
+        <span class="q-odznak">
+          <span class="lbl">Inbox</span>
+          <span class="znak akcent" data-p="pocet">3</span>
+        </span>
       </div>
 
-      <span class="filtr" data-p="filtr">
-        <button class="kdo on" type="button" data-akce="kdo" data-kdo="ja"
-                aria-pressed="true">Já</button>
-        <button class="kdo" type="button" data-akce="kdo" data-kdo="vsichni"
-                aria-pressed="false">Všichni</button>
+      <!-- Jezdec je 80 procent šířky záložky, tedy 40 procent pásu o dvou
+           záložkách, a stojí uprostřed té své: 5 procent zleva u první,
+           55 u druhé. Osmdesát procent je HeroUI (tabs.js:392), kratší
+           linka odděluje sousední záložky i bez mezery. Poloha se
+           dosazuje proměnnou, ne měřením prvku: obrazovka, která zrovna
+           není vidět, má nulovou šířku a měřený jezdec by se posadil
+           na nulu. -->
+      <span class="q-tabs podtrzene filtr mt3" data-p="filtr">
+        <i class="q-tabs-ukazatel" style="--tab-x: 5%; --tab-w: 40%"></i>
+        <button class="q-tab" type="button" data-akce="kdo" data-kdo="ja"
+                aria-selected="true">Já</button>
+        <button class="q-tab" type="button" data-akce="kdo" data-kdo="vsichni"
+                aria-selected="false">Všichni</button>
       </span>
 
-      <!-- BOK: otevřený zápis. Čára pod ním není přetažená přes displej,
-           protože v dráze o 270 bodech by z ní vyčnívala o okraj plochy
-           na obě strany; dělí blok, ne desku. -->
-      <div class="mt3" data-p="otevreny" hidden>
-        <span class="lbl">Otevřený zápis</span>
-        <div class="txt cely mt2" data-p="otevrenyText">Do pipeline přidat scoring leadů podle oboru a velikosti firmy.</div>
-        <div class="txt muted cely mt1" data-p="otevrenyKde">Zařazeno k 001 Klient A, z hlasu, před 2 h</div>
-        <div class="txt muted cely majitel" data-p="otevrenyKdo" data-akce="prirad">Zapsal David</div>
-        <div class="rule mt3"></div>
+      <!-- BOK: otevřený zápis jako karta. Karta má vlastní hranici, takže
+           pod ní nestojí žádná čára: nejdřív mezera, pak linka, teprve
+           pak plocha (03-design.md, Dělicí linky). -->
+      <div class="q-karta mt3" data-p="otevreny" hidden>
+        <div class="q-karta-hlava">
+          <span class="q-avatar mala" data-p="otevrenyIni">D</span>
+          <span class="telo">
+            <span class="nadpis">Otevřený zápis</span>
+            <span class="podnadpis" data-p="otevrenyKde">Zařazeno k 001 Klient A, z hlasu, před 2 h</span>
+          </span>
+        </div>
+        <div class="q-karta-telo txt" data-p="otevrenyText">Do pipeline přidat scoring leadů podle oboru a velikosti firmy.</div>
+        <div class="q-karta-pata">
+          <button class="q-btn holy" type="button" data-akce="prirad" data-p="otevrenyKdo">Zapsal David</button>
+        </div>
       </div>
 
-      <div class="list mt3" data-p="seznam">
-        <div class="item" data-akce="zarad" data-id="w1">
-          <div>
-            <div class="txt">Scoring do pipeline</div>
-            <div class="sub">vypadá to na 001 Klient A</div>
-          </div>
-          <span class="side sub">před 2 h</span>
-        </div>
-        <div class="item" data-akce="zarad" data-id="w2">
-          <div>
-            <div class="txt">Ozvat se v pátek</div>
-            <div class="sub">vypadá to na 005 Klient E</div>
-          </div>
-          <span class="side sub">před 4 h</span>
-        </div>
-        <div class="item" data-akce="zarad" data-id="w3">
-          <div>
-            <div class="txt">Fotky z provozu</div>
-            <div class="sub">vypadá to na 003 Klient C</div>
-          </div>
-          <span class="side sub">včera</span>
-        </div>
+      <div class="q-seznam mt3" data-p="seznam">
+        <button class="q-polozka klik" type="button" data-akce="zarad" data-id="w1">
+          <span class="q-avatar mala">D</span>
+          <span class="telo">
+            <span>Scoring do pipeline</span>
+            <span class="druhy">vypadá to na 001 Klient A, před 2 h</span>
+          </span>
+          <span class="akce"><span class="q-chip mala"><i class="tecka"></i>hlas</span></span>
+        </button>
+        <button class="q-polozka klik" type="button" data-akce="zarad" data-id="w2">
+          <span class="q-avatar mala">D</span>
+          <span class="telo">
+            <span>Ozvat se v pátek</span>
+            <span class="druhy">vypadá to na 005 Klient E, před 4 h</span>
+          </span>
+          <span class="akce"><span class="q-chip mala"><i class="tecka"></i>psaní</span></span>
+        </button>
+        <button class="q-polozka klik" type="button" data-akce="zarad" data-id="w3">
+          <span class="q-avatar mala">D</span>
+          <span class="telo">
+            <span>Fotky z provozu</span>
+            <span class="druhy">vypadá to na 003 Klient C, včera</span>
+          </span>
+          <span class="akce"><span class="q-chip mala"><i class="tecka"></i>sdílení</span></span>
+        </button>
+      </div>
+
+      <!-- Potvrzení hromadného zařazení. Přijíždí zdola, protože zdola je
+           v appce lišta a oznámení patří k ní; pohyb si nese .q-toast
+           z pohyb.css sám. Zpět vrátí zápisy do hromádky, tedy skutečně
+           vrátí do dat, ne jen schová oznámení.
+
+           Role status je tu proto, že oznámení nahradilo hlášku rámu:
+           kdo appku poslouchá, se o zařazení musí dozvědět stejně jako
+           ten, kdo se dívá. Prázdné a skryté i ve statickém opisu,
+           a je to podmínka, ne úklid: cokoli by tu stálo, projde do
+           sestavené appky jako potvrzení úkonu, který se nikdy nestal. -->
+      <div class="q-toast mt3" data-p="toast" role="status" hidden>
+        <span data-p="toastText"></span>
+        <button class="akce" type="button" data-akce="zpet">Zpět</button>
       </div>
 
       <div class="center mt3">
-        <button class="pill ghost" data-akce="rucne">Psát rukou</button>
+        <button class="q-btn obrys" type="button" data-akce="rucne">Psát rukou</button>
       </div>
 
       <div class="center mt2" data-p="potvrdit">
-        <button class="pill solid" data-akce="potvrdit">Potvrdit vše</button>
+        <button class="q-btn plny akcent" type="button" data-akce="potvrdit">Potvrdit vše</button>
       </div>
 
     </div>

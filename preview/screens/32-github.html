@@ -42,6 +42,20 @@
      (materiály z 23-vyhled.html), a pod grafem vždy stojí rytá věta o
      výchozí větvi (pravidlo 1 z tym/README.md).
 
+     STAV BĚHU A JEHO STÁŘÍ. Nad hlavním číslem stojí q-chip s tečkou
+     a pod ním q-pruh. Štítek říká slovem, jak je snímek z Actions starý,
+     pruh ukazuje, kolik ze sedmi dnů platnosti už uteklo. Sedmička není
+     odhad: čtečka v app.js soubor starší sedmi dní odmítne a obrazovka
+     spadne do prázdna, takže je to skutečná lhůta, ne ozdoba. Barva je
+     tady na místě, protože něco znamená: čerstvý je úspěch, poslední dva
+     dny lhůty jsou pozor. Slovo ve štítku stojí vždycky, barva sama
+     informaci nést nesmí.
+
+     PULL REQUESTY JSOU OSA, NE SEZNAM. Fronta za ťuknutím se kreslí jako
+     q-osa: vlevo tečka a dráha, vpravo den a co se ten den stalo. Je to
+     dějová řada seřazená v čase (sloučené od nejčerstvějšího, pak
+     otevřené od nejstaršího) a osa to říká tvarem, ne až popiskem.
+
      Prázdný stav je hlavní stav: bez souboru se kreslí značka modulu a
      věta, žádné nuly a žádná tabulka.
 
@@ -71,7 +85,7 @@
     padding: 14px 2px; text-align: center; white-space: nowrap; cursor: pointer;
     font-size: var(--t6); line-height: var(--t6-lh); font-weight: 500;
     letter-spacing: var(--t6-ls); text-transform: uppercase;
-    color: var(--ink-3); text-shadow: var(--engrave);
+    color: var(--ink-3); 
   }
   .s-github .prep span.on { color: var(--ink); }
   .s-github .prep span[aria-disabled="true"] { opacity: 0.45; cursor: default; }
@@ -139,7 +153,7 @@
   /* Řádek člověka. Nad sebou má hlavní graf a pod sebou pruh, deska nese
      matici, ne seznam. Dělí je vlasová linka, nikdy karta. */
   .s-github .clovek { padding: 8px 0 4px; }
-  .s-github .clovek + .clovek { border-top: 1px solid var(--rule-d); box-shadow: inset 0 1px 0 var(--rule-l); }
+  .s-github .clovek + .clovek { border-top: 1px solid var(--rule-d);  }
   .s-github .clovek .radek { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); }
   .s-github .clovek .sub { margin-top: 2px; overflow-wrap: anywhere; }
 
@@ -150,7 +164,7 @@
   .s-github .item[data-akce="fronta"] { box-sizing: border-box; min-height: 44px; align-items: center; }
   .s-github .item[data-akce="fronta"]::after {
     content: "▾"; flex: none; margin-left: -6px; font-size: 11px; line-height: 1;
-    color: var(--ink-3); text-shadow: var(--engrave);
+    color: var(--ink-3); 
   }
   .s-github .item[data-akce="fronta"][aria-expanded="true"]::after { content: "▴"; }
   .s-github .item > div { min-width: 0; }
@@ -201,7 +215,13 @@
   .s-github .mrizka .u3 { fill-opacity: 0.78; }
   .s-github .mrizka .u4 { fill-opacity: 1; }
   .s-github .mrizka text { fill: var(--ink-3); font-family: inherit; font-size: 17px; letter-spacing: 0.04em; }
-  @container (max-width: 320px) { .s-github .mrizka text { display: none; } }
+  /* CO TU STÁLO DO 20. SRPNA: @container (max-width: 320px), které pod
+     320 body dráhy schovávalo popisky měsíců. Byl to dotaz, který MĚNIL
+     POČET PRVKŮ podle šířky, tedy přesně to, co doktrína zakazuje
+     (docs/03-design.md, oddíl ZÁVAZNÉ PRAVIDLO). Od chvíle, kdy mřížka
+     nezmenšuje buňku a místo toho se roluje (preview/grafy.css), není
+     ani proč: popisky mají na obou šířkách tutéž velikost a mřížka pod
+     nimi tutéž rozteč, takže se nedotknou ani v rámečku galerie. */
 
   /* Legenda mřížky. Vzorek je stejně velká buňka, jakou má mřížka nad ním:
      vzorek z deseti bodů byl dvakrát větší než věc, kterou popisuje.
@@ -212,6 +232,24 @@
   .s-github .legenda .kus { display: flex; align-items: center; gap: 4px; }
   .s-github .legenda .mrizka { width: 5px; flex: none; }
   .s-github .legenda i.pod { font-style: normal; white-space: nowrap; }
+
+  /* Stav běhu. Štítek se tečkou a pod ním pruh stáří. Hlava pruhu je
+     v komponentě srovnaná na účaří, jenže štítek je plocha o 24 bodech
+     a na účaří by visel; srovnává se proto na střed. */
+  .s-github .beh .q-pruh-hlava { align-items: center; }
+
+  /* Osa pull requestů. Obsah osy nese den, nadpis a k němu jednu az dvě
+     věty. Věta pod nadpisem je táž velikost a tuš jako podřádek seznamu
+     (.item .sub v etalon.css), jenže ta třída je v etalonu vázaná na
+     .item, takže se sem musí napsat: osa .item nemá a mít nemá.
+     Lámat se smí, jsou to čísla ve větě, ne popisek. */
+  .s-github .q-osa-obsah .sub {
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
+    color: var(--ink-3);
+    overflow-wrap: anywhere;
+  }
+  .s-github .q-osa-obsah .co { overflow-wrap: anywhere; }
 
   /* Výzva k připojení je prázdný stav s jedinou smysluplnou akcí, tedy
      komponenta .prazdno z etalon.css, jen vystředěná: tlačítko pod větou
@@ -307,7 +345,7 @@
              ČELA, ne do BOKU (zonová doktrína). Vede do zásuvky Připojení
              v Settings, protože Settings Připojení pohltil. -->
         <div class="center mt3">
-          <button class="pill" data-go="pripojeni">Aktualizovat z GitHubu</button>
+          <button class="q-btn obrys" type="button" data-go="pripojeni">Aktualizovat z GitHubu</button>
         </div>
       </div>
 
@@ -320,7 +358,7 @@
         <span>Připoj GitHub a appka stáhne tvoji mřížku příspěvků za rok,
           repozitáře a commity. Token zůstane v přístroji.</span>
         <div class="center mt2">
-          <button class="pill solid" data-go="pripojeni">Připojit GitHub</button>
+          <button class="q-btn plny akcent" type="button" data-go="pripojeni">Připojit GitHub</button>
         </div>
       </div>
 
@@ -335,6 +373,19 @@
         <div data-p="predelTym" hidden>
           <i class="rule"></i>
           <span class="lbl mt3">Tým, data z GitHub Actions</span>
+        </div>
+
+        <!-- Stav běhu, který ta čísla sebral. Štítek s tečkou říká
+             slovem, jak je snímek starý, pruh kolik ze sedmi dnů
+             platnosti uteklo. Sedm je lhůta čtečky v app.js, ne odhad.
+             Píše sem 72-github.js, včetně barvy štítku a pruhu. -->
+        <div class="beh mt2" data-p="beh">
+          <div class="q-pruh-hlava">
+            <span class="q-chip mala uspech prijel" data-p="behChip">
+              <i class="tecka" aria-hidden="true"></i><span data-p="behStav">čerstvý snímek</span></span>
+            <span class="hodnota" data-p="behStari">1 den ze 7</span>
+          </div>
+          <div class="q-pruh uspech mt1" data-p="behPruh"><i class="dil" style="--hodnota:14%"></i></div>
         </div>
 
         <!-- Hero: commity za okno za tým, jedině součet kořenových
@@ -571,40 +622,32 @@
             </div>
           </div>
           <div class="rozbal" data-p="prVypis" hidden>
-            <div class="list tight">
-              <div class="item">
-                <div>
-                  <a class="txt" href="https://github.com/acme/web/pull/412" target="_blank" rel="noreferrer noopener">PR #412, acme/web</a>
-                  <div class="sub">David, sloučený 11. 8., revizí: 2</div>
+            <div class="q-osa">
+              <div class="q-osa-radek ted">
+                <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
+                <div class="q-osa-obsah">
+                  <div class="cas">sloučený 11. 8.</div>
+                  <div class="co"><a class="q-odkaz" href="https://github.com/acme/web/pull/412" target="_blank" rel="noreferrer noopener">PR #412, acme/web</a></div>
+                  <div class="sub">David, revizí: 2</div>
                   <div class="sub">1 240 řádků přidáno, 180 ubráno, i z větví pull requestů</div>
                 </div>
               </div>
-              <div class="item">
-                <div>
-                  <a class="txt" href="https://github.com/acme/api/pull/398" target="_blank" rel="noreferrer noopener">PR #398, acme/api</a>
-                  <div class="sub">Max, sloučený 6. 8., sloučil si sám</div>
+              <div class="q-osa-radek">
+                <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
+                <div class="q-osa-obsah">
+                  <div class="cas">sloučený 6. 8.</div>
+                  <div class="co"><a class="q-odkaz" href="https://github.com/acme/api/pull/398" target="_blank" rel="noreferrer noopener">PR #398, acme/api</a></div>
+                  <div class="sub">Max, sloučil si sám</div>
                   <div class="sub">420 řádků přidáno, 60 ubráno, i z větví pull requestů</div>
                 </div>
               </div>
-              <div class="item">
-                <div>
-                  <a class="txt" href="https://github.com/acme/web/pull/391" target="_blank" rel="noreferrer noopener">PR #391, acme/web</a>
-                  <div class="sub">David, sloučený 28. 7., revizí: 1</div>
-                  <div class="sub">2 020 řádků přidáno, 310 ubráno, i z větví pull requestů</div>
-                </div>
-              </div>
-              <div class="item">
-                <div>
-                  <a class="txt" href="https://github.com/acme/web/pull/405" target="_blank" rel="noreferrer noopener">PR #405, acme/web</a>
-                  <div class="sub">Max, čeká na revizi: David, 8 dní</div>
+              <div class="q-osa-radek">
+                <div class="q-osa-sloupec"><i class="q-osa-bod"></i></div>
+                <div class="q-osa-obsah">
+                  <div class="cas">čeká na revizi, 8 dní</div>
+                  <div class="co"><a class="q-odkaz" href="https://github.com/acme/web/pull/405" target="_blank" rel="noreferrer noopener">PR #405, acme/web</a></div>
+                  <div class="sub">Max, čeká na revizi: David</div>
                   <div class="sub">300 řádků přidáno, 40 ubráno, i z větví pull requestů</div>
-                </div>
-              </div>
-              <div class="item">
-                <div>
-                  <a class="txt" href="https://github.com/acme/api/pull/416" target="_blank" rel="noreferrer noopener">PR #416, acme/api</a>
-                  <div class="sub">David, čeká na revizi: mkralova, 2 dny</div>
-                  <div class="sub">160 řádků přidáno, 20 ubráno, i z větví pull requestů</div>
                 </div>
               </div>
             </div>
@@ -616,7 +659,7 @@
             </div>
           </div>
           <div class="rozbal" data-p="issuesVypis" hidden>
-            <div class="list tight"><div class="item"><div><div class="sub">žádné přiřazené issue</div></div></div></div>
+            <div class="q-osa"><div class="q-osa-radek"><div class="q-osa-sloupec"><i class="q-osa-bod"></i></div><div class="q-osa-obsah"><div class="sub">žádné přiřazené issue</div></div></div></div>
           </div>
 
           <!-- Pata: původ dat plus dynamické věty, které jmenují

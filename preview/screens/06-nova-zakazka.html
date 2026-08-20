@@ -1,66 +1,97 @@
-<!-- Nová zakázka. Formulář není sloupec krabiček ani tabulka.
-     Každé pole je rytý mikropopisek a pod ním hodnota, pole dělí jen vzduch.
-     Šest polí jsou dvě skupiny, ne šest samostatných řádků: nahoře co to
-     je (Klient, Typ, Co to je), dole za kolik a do kdy (Cena, Odhad,
-     Termín). Uvnitř skupiny je proto s2, mezi skupinami s4 a uvnitř pole
-     10 bodů. Dřív měla všechna čtyři místa stejné s3 a formulář se četl
-     jako jedna nerozlišená hromada. Přeskupení je o 20 bodů levnější,
-     takže se za ně nikde neplatí.
+<!-- Nová zakázka. Založení práce je proces, ne hromada polí, tak má
+     nahoře schody a pod nimi pole z knihovny.
+
+     SCHODY MÍSTO NADPISU. .q-kroky z preview/knihovna.css, tři kroky:
+     Co to je, Za kolik a Založit. Není to výzdoba, je to mapa téhle
+     obrazovky: šest polí jsou dvě skupiny (nahoře kdo a co, dole za
+     kolik a do kdy) a pod nimi jediné tlačítko, tedy přesně tři kroky.
+     Do dneška to říkaly jen rozestupy s2 a s4 a musel na to člověk
+     přijít sám. Barva je na schodech jediná, u kroku, na kterém se
+     zrovna stojí (.q-krok.ted).
+
+     KROKY SE ZATÍM NEPOSOUVAJÍ SAMY a je to jediná věc, která tady na
+     modul čeká. Přehazovat .ted a .hotovo podle toho, co je vyplněné,
+     musí O.nova v preview/moduly/10-cas.js, ve funkci hintKlienta nebo
+     vedle ní; fragment o obsahu polí neví a vědět nemá. Do té doby
+     stojí ukazatel na prvním kroku, což je pravda pro prázdný formulář,
+     tedy pro ten, kterým se obrazovka v appce otevírá (O.nova.sestav
+     všechna pole vyprázdní).
+
+     POLE JSOU .q-pole, ne rytý popisek plus linka. Popisek plove nad
+     linkou, tedy stojí u pole i tehdy, když je pole vyplněné, a pod
+     polem je místo na nápovědu. Přesně to tahle obrazovka potřebovala:
+     odpověď kartotéky (Známý klient, Nový klient založí se, Vybrat ze
+     známých a počet) do dneška visela pod polem jako drobná potlačená
+     věta a nedalo se poznat, jestli je to popisek dalšího pole nebo
+     odpověď na to předchozí. Jako .q-pole-napoveda to poznat jde:
+     nápověda patří k poli nad sebou, to je tvar součástky.
+
+     Ťuká se na ni, takže drží 44 bodů z min-height, ne z pseudoprvku
+     mimo tok (03-design.md, Přístupnost bod 9).
+
+     TYP SE NEPÍŠE, VYBÍRÁ SE, tak je to .q-vyber, tedy volič se šipkou,
+     ne psací řádka. Linka znamená pole, šipka znamená seznam. Volič sedí
+     v obalu .q-pole jenom kvůli plovoucímu popisku: knihovna popisek
+     sází absolutně proti .q-pole a .q-vyber vlastní nemá. Je to složení
+     dvou součástek z knihovny, ne nová součástka.
+
      Klient s Typem a Odhad s Termínem stojí vedle sebe, aby se šest
      hodnot vešlo na plochu bez stlačování rozestupů. Dvojice se rovnají
-     podle horní hrany: pod Klientem visí ještě popisek kartotéky, takže
-     na střed by popisek Typu klesl o řádek níž než popisek Klienta
-     a dva popisky jedné řádky by nestály ve stejné výšce.
-     Klient se píše jménem. Když ho kartotéka zná, řekne to popisek pod polem,
-     když ne, založí se při uložení nový. Ťuknutím na popisek se vybírá
-     z těch, které už tam jsou, takže se jméno nemusí psát podruhé.
-     Typ a druh ceny se nepíšou, vybírají se, proto nemají kurzor, ale
-     stejnou rytou linku: linka znamená pole, ne psaní.
-     Jediný vystouplý předmět na obrazovce je tlačítko Založit a stojí pod
-     posledním polem, ne ve spodní třetině desky. Dvojice .roste1 a .roste2,
-     která přebytek desky dělila dvě ku jedné, odešla: na stole je formulář
-     jedna dráha v mřížce a poměr flex-grow tam neúčtuje ani bod, takže by
-     to byla dvě různá rozvržení podle šířky okna. Svislý přebytek řeší
-     mřížka, ne poměr.
+     podle horní hrany: pod Klientem visí ještě nápověda kartotéky, takže
+     na střed by pole Typu kleslo o kus níž než pole Klienta.
+     Klient se píše jménem. Když ho kartotéka zná, řekne to nápověda pod
+     polem, když ne, založí se při uložení nový. Ťuknutím na nápovědu se
+     vybírá z těch, které už tam jsou, takže se jméno nemusí psát podruhé.
+
+     ZALOŽIT JE .q-btn plny akcent, ne .pill solid. Pilulka je vystouplý
+     předmět ze zrušené skeuomorfní doktríny (03-design.md, tabulka
+     zrušených pravidel); tlačítko z knihovny má 44 bodů rovnou
+     v min-height a na obou šířkách stejná.
+
+     ŽÁDNÝ MEDIÁLNÍ ANI KONTEJNEROVÝ DOTAZ. Tenhle fragment nemá jediný
+     a mít ho nesmí: dvojice polí vedle sebe jsou dvojice na telefonu
+     i na stole, protože tvar součástky ani počet prvků se mezi
+     zařízeními lišit nemá (03-design.md, oddíl ZÁVAZNÉ PRAVIDLO).
+
      Podle mapy sloučení (docs/16-backlog.md, položka 12) Novou zakázku
-     pohlcuje Jobs, takže tahle obrazovka dostává tokenový průchod, ne
-     vlastní kompozici: srovnaly se velikosti písma a cíle dotyku, drah se
-     nedotýká.
+     pohlcuje Jobs, takže tahle obrazovka drah nemění: je to jedna dráha
+     na telefonu i na stole.
      Prázdný povinný údaj se zamítne, tedy pole zavrtí hlavou a ozve se chyba.
      Tiché nic by znamenalo, že appka neví, co se stalo. -->
 <style>
-  /* Psací pole je společný materiál, kreslí ho etalon.css.
-     Tady se jen srovnají do dvojic vedle sebe. */
+  /* Dvojice polí v jedné řádce. Sloupce se dělí napůl a smršťují se,
+     jinak by dlouhé jméno klienta roztáhlo svůj sloupec na úkor Typu. */
   .s-nova .hstack.between > .pair { flex: 1; min-width: 0; }
-  .s-nova .pair.right .psaci { text-align: right; }
   /* Dvojice polí v jedné řádce se rovnají podle horní hrany, ne na střed.
-     Pod Klientem stojí ještě popisek kartotéky, takže je jeho sloupec
-     vyšší, a na střed by popisek Typu sjel o kus níž než popisek Klienta.
-     Rytý popisek je vodicí linka formuláře a ta musí být vodorovná.
+     Pod Klientem stojí ještě nápověda kartotéky, takže je jeho sloupec
+     vyšší, a na střed by pole Typu sjelo o kus níž než pole Klienta.
+     Horní hrana polí je vodicí linka formuláře a ta musí být vodorovná.
      Výšku řádky to nemění, tu nese vyšší z obou sloupců tak jako tak. */
   .s-nova .hstack.between { align-items: flex-start; }
 
-  /* Odpověď kartotéky pod polem Klient. Není to popisek pole, je to věta:
-     modul sem píše Známý klient, Nový klient založí se, nebo Vybrat ze
-     známých a počet. Rytým mikropopiskem to být nesmí ze dvou důvodů.
-     Rytina patří na popisky a štítky, ne na běžný text, a hlavně: nad
-     polem Co to je stojí skutečný popisek a dva stejně vypadající řádky
-     nad sebou se čtou jako dva popisky jednoho pole. Věta je proto drobná
-     a potlačená, tedy tak, jak vypadá podřádek v seznamech, a bere na to
-     rovnou tokeny T6 (12 na 16) místo dosavadních vlastních 12 na 1.35.
+  /* SOUČÁSTKY KNIHOVNY POD UKAZOVÁTKEM. Etalon má obecné pravidlo pro
+     všechno se značkou data-go, data-akce a data-back (etalon.css, oddíl
+     o najetí a stisku) a při najetí tomu kreslí radius 8. Jeho výčet
+     výjimek zná .pill, .knob i .seg, ale .q-btn ani .q-vyber-vstup v něm
+     nejsou, protože knihovna je o den mladší než ten výčet. Obojí má
+     radius --r-m, tedy 12, a skok o čtyři body při najetí je vidět.
+     Skutečná oprava je dopsat q- součástky do výčtu v etalon.css, a to
+     tenhle fragment udělat nesmí. */
+  .s-nova .q-btn:hover,
+  .s-nova .q-vyber-vstup:hover { border-radius: var(--r-m); }
 
-     ŤUKÁ SE NA NI, TAKŽE MÁ CÍL 44 BODŮ, a nese ho výška prvku, ne pole
-     mimo tok. Do dneška si ho obrazovka roztahovala pseudoprvkem
-     s okraji minus 14 a minus 8; pseudoprvek leží mimo tok, přetahuje se
-     o něj se sousedy a změřit se dá jen tehdy, když se na ten druh cíle
-     brána ptá jmenovitě. Čtyřiačtyřicítka zapsaná jako min-height je
-     požadavek z doktríny (03-design.md, Přístupnost bod 9), ne součet. */
-  .s-nova .napoveda {
+  /* Nápověda kartotéky se ťuká, takže má cíl 44 bodů, a nese ho výška
+     prvku, ne pole mimo tok. Do dneška si ho obrazovka roztahovala
+     pseudoprvkem s okraji minus 14 a minus 8; pseudoprvek leží mimo tok,
+     přetahuje se o něj se sousedy a změřit se dá jen tehdy, když se na
+     ten druh cíle brána ptá jmenovitě. Čtyřiačtyřicítka zapsaná jako
+     min-height je požadavek z doktríny (03-design.md, Přístupnost bod 9),
+     ne součet. Odsazení a barvu nese .q-pole-napoveda z knihovny, tady
+     se přidává jenom cíl. */
+  .s-nova .q-pole-napoveda[data-akce] {
     display: flex;
     align-items: center;
     min-height: 44px;
-    font-size: var(--t6);
-    line-height: var(--t6-lh);
     cursor: pointer;
   }
 
@@ -84,30 +115,50 @@
         <span class="lbl">Nová zakázka</span>
       </button>
 
+      <!-- Mapa formuláře. Znak kroku doskočí, spojka se dokresluje;
+           obojí drží preview/pohyb.css, oddíl Schody a osa. -->
+      <div class="q-kroky mt3" aria-label="Postup založení">
+        <div class="q-krok ted"><span class="q-krok-znak">1</span><span class="nazev">Co to je</span></div>
+        <i class="q-krok-spojka"></i>
+        <div class="q-krok"><span class="q-krok-znak">2</span><span class="nazev">Za kolik</span></div>
+        <i class="q-krok-spojka"></i>
+        <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Založit</span></div>
+      </div>
+
+      <div class="rule bleed mt3"></div>
+
       <div class="hstack between mt3">
         <div class="pair">
-          <span class="lbl">Klient</span>
-          <input class="psaci" data-pole="klient" placeholder="Jméno" value="Klient A" aria-label="Klient">
-          <span class="txt muted napoveda" data-p="klientHint" data-akce="klient">Známý klient</span>
+          <div class="q-pole plove">
+            <input class="q-pole-vstup" id="nz-klient" data-pole="klient"
+                   placeholder="Jméno" value="Klient A" aria-label="Klient">
+            <label class="q-pole-popisek" for="nz-klient">Klient</label>
+          </div>
+          <div class="q-pole-napoveda" data-p="klientHint" data-akce="klient">Známý klient</div>
         </div>
-        <div class="pair right">
-          <span class="lbl">Typ</span>
-          <div class="txt psaci" data-akce="typ" data-p="typ">Automatizace</div>
+        <div class="pair">
+          <div class="q-pole plove">
+            <div class="q-vyber">
+              <button class="q-vyber-vstup" type="button" data-akce="typ" data-p="typ">Automatizace</button>
+              <i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i>
+            </div>
+            <span class="q-pole-popisek">Typ</span>
+          </div>
         </div>
       </div>
 
-      <div class="pair mt2">
-        <span class="lbl">Co to je</span>
-        <input class="psaci" data-pole="nazev" placeholder="Krátký název" value="Zakázka 001" aria-label="Název">
+      <div class="q-pole plove mt2">
+        <input class="q-pole-vstup" id="nz-nazev" data-pole="nazev"
+               placeholder="Krátký název" value="Zakázka 001" aria-label="Název">
+        <label class="q-pole-popisek" for="nz-nazev">Co to je</label>
       </div>
 
-      <!-- Cena je jedno pole a jedna částka. Vedle něj stávala páčka
-           druhu ceny, pevná proti hodinové; typ ceny zanikl se škrtem
-           hodin a pole zůstalo samo, tedy přímo v pair, ne v obalu
-           hstack, který by po něm nechal prázdné místo napravo. -->
-      <div class="pair mt4">
-        <span class="lbl">Cena</span>
-        <input class="psaci tab" data-pole="cena" inputmode="numeric" placeholder="0" value="60 000" aria-label="Cena">
+      <!-- Druhá skupina, tedy za kolik a do kdy. Rozestup s4 mezi
+           skupinami proti s2 uvnitř skupiny: dvě otázky, ne šest polí. -->
+      <div class="q-pole plove mt4">
+        <input class="q-pole-vstup tab" id="nz-cena" data-pole="cena"
+               inputmode="numeric" placeholder="0" value="60 000" aria-label="Cena">
+        <label class="q-pole-popisek" for="nz-cena">Cena</label>
       </div>
 
       <div class="hstack between mt2">
@@ -115,17 +166,23 @@
              nezapisují ani neúčtují, takže se pole nemá s čím poměřovat;
              čím se hodina nahradí, rozhodne datová vrstva. -->
         <div class="pair">
-          <span class="lbl">Odhad</span>
-          <input class="psaci tab" data-pole="odhad" inputmode="numeric" placeholder="0" value="60" aria-label="Odhad rozsahu práce">
+          <div class="q-pole plove">
+            <input class="q-pole-vstup tab" id="nz-odhad" data-pole="odhad"
+                   inputmode="numeric" placeholder="0" value="60" aria-label="Odhad rozsahu práce">
+            <label class="q-pole-popisek" for="nz-odhad">Odhad</label>
+          </div>
         </div>
-        <div class="pair right">
-          <span class="lbl">Termín</span>
-          <input class="psaci" type="date" data-pole="termin" value="2025-08-16" aria-label="Termín">
+        <div class="pair">
+          <div class="q-pole plove">
+            <input class="q-pole-vstup" id="nz-termin" type="date" data-pole="termin"
+                   value="2025-08-16" aria-label="Termín">
+            <label class="q-pole-popisek" for="nz-termin">Termín</label>
+          </div>
         </div>
       </div>
 
       <div class="center mt3">
-        <button class="pill solid" data-akce="zaloz">Založit</button>
+        <button class="q-btn plny akcent" type="button" data-akce="zaloz">Založit</button>
       </div>
 
     </div>

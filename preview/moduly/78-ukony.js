@@ -99,12 +99,56 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return n + ' ' + pet;
   }
 
+  // ============================================================
+  // OZNÁMENÍ
+  //
+  // q-toast pod seznamem. Je tu proto, že zařazení Inboxu je jediný
+  // úkon, po kterém se na téhle desce zůstává: ostatní čtyři odejdou
+  // jinam a odpovědí je ta nová obrazovka. Bez oznámení by se po
+  // zařazení nedalo poznat, že se něco stalo, protože se změní jen
+  // jedna řádka pod názvem.
+  //
+  // Doba je MUI Snackbar autoHideDuration, tedy 2600 ms u krátké
+  // zprávy, a odchod je leavingScreen 195 z pohyb.css (.q-toast.odchazi).
+  // Odchod je rychlejší než příchod: co odjíždí, je už přečtené.
+  // ============================================================
+
+  var deska = null;
+  var casovacOznamu = null;
+  var casovacUklidu = null;
+  var OZNAM_VIDET = 2600;
+  var OZNAM_ODCHOD = 195;
+
+  function oznam(veta) {
+    var x = deska ? deska.querySelector('[data-p="oznam"]') : null;
+    if (!x) return;
+    clearTimeout(casovacOznamu);
+    clearTimeout(casovacUklidu);
+    x.classList.remove('odchazi');
+    x.textContent = veta || '';
+    // Skrytí a odkrytí spustí příchod znovu, protože se mění display.
+    // Druhé oznámení tak přijede, nepřepíše se pod rukou.
+    x.hidden = true;
+    if (!veta) return;
+    x.hidden = false;
+    casovacOznamu = setTimeout(function () {
+      x.classList.add('odchazi');
+      casovacUklidu = setTimeout(function () {
+        x.hidden = true;
+        x.classList.remove('odchazi');
+      }, OZNAM_ODCHOD);
+    }, OZNAM_VIDET);
+  }
+
   /** Zamítnutí. Prvek zavrtí hlavou, ozve se chyba a řekne se proč.
-      Tiché nic by znamenalo, že appka neví, co se stalo. */
+      Tiché nic by znamenalo, že appka neví, co se stalo. Důvod jde
+      i do oznámení: rekni() mluví do odečítače obrazovky, oznámení
+      je totéž pro oči. */
   function odmitni(x, veta) {
     P.zamitni(x);
     Z.cvak('chyba');
     rekni(veta);
+    oznam(veta);
   }
 
   // ============================================================
@@ -224,9 +268,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Řádek se zamáčkne sám. Úkon se stal na místě, obrazovka se nikam
     // nepřepnula, takže bez toho není na desce vidět, že se něco událo.
     P.zamackni(radek);
-    rekni(slepych
+    var veta = slepych
       ? 'Zařazeno ' + n + ', z toho ' + slepych + ' bez zakázky'
-      : 'Zařazeno ' + kusy(n, 'zápis', 'zápisy', 'zápisů'));
+      : 'Zařazeno ' + kusy(n, 'zápis', 'zápisy', 'zápisů');
+    rekni(veta);
+    oznam(veta);
   }
 
   /** Odchod ze šuplíku. Hlásí se jako návrat, ne jako cesta dál: deska
@@ -327,8 +373,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   O.ukony = {
 
     sestav: function (el) {
-      // Enter a mezerník dělá z rytého řádku ťuknutí rám, viz dosah()
-      // v app.js, takže tady stačí jeden posluchač na ťuknutí.
+      // Deska se drží kvůli oznámení: toast leží mimo řádek, na který
+      // se ťuklo, takže se k němu musí dostat i úkon, který dostal jen
+      // svůj řádek.
+      deska = el;
+      // Řádky jsou skutečná tlačítka, takže Enter i mezerník pouštějí
+      // click samy a tabulátor na ně dojde; stačí jeden posluchač.
       el.addEventListener('click', function (e) {
         var radek = e.target.closest ? e.target.closest('[data-ukon]') : null;
         if (radek) spust(radek);
@@ -336,6 +386,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     },
 
     kresli: function (el) {
+      deska = el;
       // Klíče slotů stojí napsané celé schválně. build.py z nich pozná,
       // do kterých míst modul píše, a v ostré appce je vyprázdní, aby
       // ukázkový obsah z fragmentu ani neproblikl.

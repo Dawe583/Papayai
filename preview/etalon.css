@@ -341,8 +341,6 @@
   --well-b: #f4f4f5;
 
   /* Zkosení. Průhledné, takže 53 stínů, které je čtou, nekreslí nic. */
-  --hi: transparent;
-  --sh: transparent;
 
   /* Tuš. MUI light.text, viz hlavičku. */
   --ink: rgba(0, 0, 0, 0.87);
@@ -356,7 +354,6 @@
      Druhá linka zkosení (--rule-l) je průhledná: plochá linka je jedna
      čára, ne drážka se světlou hranou. */
   --rule-d: rgba(17, 17, 17, 0.15);
-  --rule-l: transparent;
 
   /* Nepopsaná dráha ukazatele. Netextový prvek, laťka 3:1. */
   --track: #71717a;  /* zinc 500 */
@@ -364,19 +361,8 @@
   /* Materiálové koeficienty. Nula znamená, že se sklo, kov ani zrno
      nekreslí. Tokeny zůstávají, aby pravidla, která je čtou, dál
      počítala; jen jim vychází nic. */
-  --glass-hi: 0;
-  --glass-mid: 0;
-  --glass-lift: 0;
-  --brush-op: 0;
-  --sheen-hi: 0;
-  --sheen-lo: 0;
-  --steel: none;
-  --smalt: transparent;
 
   /* Rytina. V ploché sazbě není: text leží na ploše, nikam se nezarývá. */
-  --engrave: none;
-  --engrave-2: none;
-  --ryt-kresba: none;
 
   /* Dotek. MUI light.action.hover, tedy krytí 0.04. */
   --dotek: rgba(0, 0, 0, 0.04);
@@ -404,8 +390,6 @@
   --well-a: #27272a;
   --well-b: #27272a;
 
-  --hi: transparent;
-  --sh: transparent;
 
   /* Tuš. HeroUI dark foreground pro hlavní, MUI dark.text pro zbytek.
      Krytí 0.55 u tuše 3 je opět kvůli laťce 4.5:1: MUI má 0.5, což na
@@ -422,22 +406,10 @@
      rgba(255, 255, 255, 0.15). Skeuomorfní verze tu měla tmavou drážku
      se světlou hranou, ta končí spolu s materiálem. */
   --rule-d: rgba(255, 255, 255, 0.15);
-  --rule-l: transparent;
 
   --track: #a1a1aa;  /* zinc 400, na černé 3:1 s rezervou */
 
-  --glass-hi: 0;
-  --glass-mid: 0;
-  --glass-lift: 0;
-  --brush-op: 0;
-  --sheen-hi: 0;
-  --sheen-lo: 0;
-  --steel: none;
-  --smalt: transparent;
 
-  --engrave: none;
-  --engrave-2: none;
-  --ryt-kresba: none;
 
   /* MUI dark.action: hover 0.08, selected 0.16, focus 0.12. */
   --dotek: rgba(255, 255, 255, 0.08);
@@ -544,7 +516,6 @@
 .e1 { box-shadow: var(--e-1); }
 .e2 { box-shadow: var(--e-4); }
 .e3 { box-shadow: var(--h-l); }
-.ein { background: var(--plocha-2); box-shadow: inset 0 0 0 1px var(--rule-d); }
 
 /* ============================================================
    SYSTÉMOVÁ NASTAVENÍ. Appka je neposlouchá, a je to rozhodnutí, ne
@@ -571,7 +542,6 @@
    majitel appky pro appku, kterou používají dva lidé. Kdyby ji měl
    používat někdo další, tohle je první pravidlo k přehodnocení.
    ============================================================ */
-body.plochy { --ryt-kresba: none; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -649,16 +619,6 @@ input, textarea, select {
    stitchTiles drží dlaždici bez švu, takže opakování není vidět.
    Zrno je čistě šedé: bere se jen kanál alfa a barva se dosadí pevně,
    takže sytost zůstane nula. Předchozí verze míchala barevný šum. */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 99;
-  opacity: 0.042;
-  background-size: 140px 140px;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='a' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch' seed='2'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.5 -0.75'/></filter><filter id='b' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch' seed='2'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 0.75'/></filter><rect width='140' height='140' filter='url(%23a)'/><rect width='140' height='140' filter='url(%23b)'/></svg>");
-}
 
 /* ============================================================
    TELEFON A OBRAZOVKA
@@ -669,10 +629,7 @@ body::after {
   border-radius: 52px;
   padding: 10px;
   background: linear-gradient(145deg, #383838, #050505);
-  box-shadow:
-    -3px -3px 8px rgba(255, 255, 255, 0.09),
-    20px 24px 50px rgba(0, 0, 0, 0.45),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  box-shadow: 20px 24px 50px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.09);
 }
 .screen {
   position: relative;
@@ -685,7 +642,6 @@ body::after {
      smaltovaná deska. Je schválně na hranici viditelnosti: kdyby šlo výš,
      ubere kontrast rytým popiskům v rozích. */
   background:
-    radial-gradient(88% 68% at 50% 44%, rgba(0, 0, 0, 0) 42%, var(--smalt) 100%),
     linear-gradient(145deg, var(--panel-a), var(--panel-b));
   padding: var(--pad-t) var(--pad-x) 14px;
   display: flex;
@@ -767,7 +723,6 @@ body::after {
   letter-spacing: var(--t6-ls);
   text-transform: uppercase;
   color: var(--ink-3);
-  text-shadow: var(--engrave);
 }
 
 /* Hlavní číslo obrazovky. Jedno na obrazovku, nikdy dvě. */
@@ -783,7 +738,6 @@ body::after {
   line-height: var(--t1-lh);
   letter-spacing: var(--t1-ls);
   font-variant-numeric: tabular-nums;
-  text-shadow: var(--engrave);
 }
 /* T1s. Menší hlava roste ze 44 na 48, protože 48 je MUI h3 a zároveň
    6 krát --u; 44 nebylo ani jedno. */
@@ -795,9 +749,7 @@ body::after {
    jen to, co je vyryté, proto je tohle jen pro hlavní číslo: číslo ve
    statistice leží na desce naplocho a nemá co prohlubovat. Pohyb dělá
    pohyb.css, tohle je materiál pod ním. */
-.hero > span { transition: text-shadow var(--t-navrat, 0.24s) var(--ease); }
 .hero > span.doskok {
-  text-shadow: var(--engrave-2);
   transition-duration: var(--t-stisk, 0.08s);
 }
 /* Jednotka vedle hlavního čísla je slovo, ne číslo, takže bere T4.
@@ -811,7 +763,6 @@ body::after {
   letter-spacing: 0;
   color: var(--ink-3);
   margin-left: 8px;
-  text-shadow: none;
 }
 
 /* Název obrazovky nebo věci. Je to štítek vyrytý do desky, stejně jako
@@ -827,7 +778,6 @@ body::after {
   font-size: var(--t2);
   line-height: var(--t2-lh);
   letter-spacing: var(--t2-ls);
-  text-shadow: var(--engrave);
 }
 /* T3, vedlejší číslo a menší nadpis. Váha 500 je u .num nová: MUI ji má
    u h6 a bez ní stálo vedlejší číslo ve stejné váze jako běžný text,
@@ -863,7 +813,6 @@ body::after {
   font-size: var(--t6);
   line-height: 1.45;
   color: var(--ink-3);
-  text-shadow: var(--engrave);
 }
 
 /* ============================================================
@@ -907,7 +856,6 @@ body::after {
   flex-shrink: 0;
   border: 0;
   background: var(--rule-d);
-  box-shadow: 0 1px 0 var(--rule-l);
 }
 /* Linka přes celou šířku displeje, ne jen přes sloupec textu.
 
@@ -930,8 +878,7 @@ body::after {
   width: 1px;
   height: 100%;
   align-self: stretch;
-  box-shadow: 1px 0 0 var(--rule-l);
-}
+  }
 
 /* ============================================================
    SEZNAMY. Řádky dělí linka, ne stín. Žádná karta na řádek.
@@ -1176,7 +1123,6 @@ body::after {
   height: 1px;
   pointer-events: none;
   background: var(--rule-d);
-  box-shadow: 0 1px 0 var(--rule-l);
 }
 
 /* Prázdno je stav, ne chyba. Používá se všude, kde seznam nemá řádky.
@@ -1232,7 +1178,6 @@ body::after {
   /* Rytina, viz .slot svg. Prázdný stav je hlavní stav appky
      (03-design.md, Prázdno je stav), takže tahle značka je ta, kterou
      je v čerstvé appce vidět nejčastěji, a ležela na desce naplocho. */
-  filter: var(--ryt-kresba);
 }
 
 /* ============================================================
@@ -1405,7 +1350,6 @@ body::after {
   /* Rytina do desky, táž jako u .title a .lbl. Bez ní by nadpis na
      panelu ležel naplocho a byl by to jediný text na desce, který se
      do ní nezaryl. */
-  text-shadow: var(--engrave);
 }
 /* Odsazená varianta pro seznam se značkou ve vlastním sloupci:
    16 okraj plus 40 značka plus 16 mezera. Viz hlavičku, dnes ji nic
@@ -1564,7 +1508,7 @@ body.plochy .skupina { background: var(--panel-a); }
   color: var(--ink-2);
   cursor: pointer;
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
-  box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi);
+  box-shadow: none;
 }
 .krytka .viko {
   position: absolute;
@@ -1575,7 +1519,7 @@ body.plochy .skupina { background: var(--panel-a); }
   border-radius: 10px;
   cursor: pointer;
   background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
-  box-shadow: inset 0 0 0 1px var(--rule-d), 0 1px 0 var(--rule-l);
+  box-shadow: inset 0 0 0 1px var(--rule-d);
 }
 /* Pant nahoře, zvedací okraj dole. Víko se odklápí kolem horní hrany
    (transform-origin: top center v pohyb.css), takže kresba musí říct
@@ -1593,7 +1537,6 @@ body.plochy .skupina { background: var(--panel-a); }
   right: 10px;
   height: 1px;
   background: var(--rule-d);
-  box-shadow: 0 1px 0 var(--rule-l);
 }
 /* Zvedací okraj je naopak jen kousek uprostřed, tam se sahá palcem.
    Přes celou šířku by z toho bylo šrafování, ne úchop. */
@@ -1626,7 +1569,7 @@ body.plochy .skupina { background: var(--panel-a); }
    a Proposals, na každé ze tří obrazovek stejně). */
 .stats .stat .n { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500; font-size: var(--t3); line-height: 1; letter-spacing: var(--t3-ls); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .stats .stat .lbl { margin-top: 7px; }
-.stats.divided .stat + .stat { border-left: 1px solid var(--rule-d); box-shadow: inset 1px 0 0 var(--rule-l); padding-left: 14px; }
+.stats.divided .stat + .stat { border-left: 1px solid var(--rule-d); padding-left: 14px; }
 
 /* ============================================================
    KARTA. Do 20. srpna se tomuhle říkalo PŘEDMĚT a platilo pravidlo, že
@@ -1697,7 +1640,7 @@ body.plochy .skupina { background: var(--panel-a); }
   inset: 0;
   border-radius: 50%;
   background: var(--brush) 0 0 / 168px 168px repeat;
-  opacity: var(--brush-op);
+  
   pointer-events: none;
   /* Vlákno je v povrchu kovu, ne přes to, co na kovu leží. Bez toho by
      se brus táhl i přes ciferník pod sklem a přes značku v medailonu.
@@ -1711,7 +1654,6 @@ body.plochy .skupina { background: var(--panel-a); }
    knoflík si před něj ještě předřadí vroubkování. */
 .instrument,
 .medallion,
-.medallion .face { background: var(--steel); }
 
 /* ============================================================
    ODEZVA NA DOTEK
@@ -1797,13 +1739,13 @@ body.plochy .skupina { background: var(--panel-a); }
 
   /* Předmět se nehne, jen se do něj opře víc světla: odlesk i stín
      povyrostou, jako když se kov natočí ke zdroji. */
-  .pill:hover { box-shadow: -7px -7px 16px var(--hi), 8px 10px 21px var(--sh); }
-  .knob:hover { box-shadow: -6px -6px 14px var(--hi), 7px 9px 18px var(--sh); }
-  .medallion:hover { box-shadow: -7px -7px 17px var(--hi), 8px 10px 22px var(--sh); }
-  .lever:hover::after { box-shadow: -3px -3px 6px var(--hi), 4px 5px 10px var(--sh), 0 0 0 1px var(--ink-3); }
+  .pill:hover { box-shadow: none; }
+  .knob:hover { box-shadow: none; }
+  .medallion:hover { box-shadow: none; }
+  .lever:hover::after { box-shadow: 0 0 0 1px var(--ink-3); }
   /* Páčka skinu nemá knoflík v ::after, kotouč je vlastní prvek, tak se
      mu totéž povyrostení píše zvlášť. Haló prstence zůstávají. */
-  .lever.skinPrepinac:hover .kotouc { box-shadow: -3px -3px 6px var(--hi), 4px 5px 10px var(--sh), 0 0 0 1px var(--ink-3), 0 0 0 5px var(--dotek), 0 0 0 9px var(--dotek); }
+  .lever.skinPrepinac:hover .kotouc { box-shadow: 0 0 0 1px var(--ink-3), 0 0 0 5px var(--dotek), 0 0 0 9px var(--dotek); }
   /* Segment voliče nemá plochu k zastínění, rozsvítí se popisek plnou
      tuší, stejně jako slot v liště. Vybraný už plnou tuš má. Tuš 2 by
      tu byla krok ŠPATNÝM směrem: klidová tuš segmentu je kvůli stínu
@@ -1831,7 +1773,7 @@ body.plochy .skupina { background: var(--panel-a); }
      Řádku k vypsání ztmavne linka pod textem, drážce její obrys. Obojí
      je krok pod tím, co udělá zaostření, aby si stavy nelezly do zelí. */
   .psaci:hover { border-bottom-color: var(--ink-3); }
-  .groove:hover { box-shadow: inset 4px 4px 9px var(--sh), inset -4px -4px 9px var(--hi), inset 0 0 0 1px var(--ink-2); }
+  .groove:hover { box-shadow: inset 0 0 0 1px var(--ink-2); }
 }
 
 /* Stisk rytiny. O bod hlouběji a náznak zesvětlání, nic víc. Kdyby se
@@ -2008,7 +1950,6 @@ body.plochy .skupina { background: var(--panel-a); }
    projde, kdežto modrá 500 na modré 50 ne. */
 .pill.akcent.solid, .pill.akcent.stin { background: var(--akcent); color: var(--akcent-tuz); }
 .pill.akcent.solid::before, .pill.akcent.stin::before { background: var(--akcent-tuz); }
-.pill.akcent.stin { box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--akcent) 50%, transparent); }
 .pill.akcent:is(.ghost, .obrys) { color: var(--akcent); box-shadow: inset 0 0 0 var(--w-m) var(--akcent); }
 .pill.akcent:is(.plocha, .zeslaba) { background: var(--akcent-tich); color: var(--akcent-tich-tuz); }
 .pill.akcent:not(.solid):not(.stin):not(.ghost):not(.obrys):not(.plocha):not(.zeslaba) { color: var(--akcent); }
@@ -2110,7 +2051,7 @@ body.plochy .skupina { background: var(--panel-a); }
   cursor: pointer;
   border-radius: 999px;
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
-  box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi);
+  box-shadow: none;
 }
 /* Neviditelné rozšíření cíle ťuknutí. Drážka měří 52x28 bodů a doktrína
    (03-design.md, Přístupnost bod 9) žádá cíle dotyku minimálně 44 bodů,
@@ -2143,8 +2084,7 @@ body.plochy .skupina { background: var(--panel-a); }
   font-weight: 500;
   line-height: 1;
   color: var(--ink-3);
-  background: var(--steel);
-  box-shadow: -2px -2px 5px var(--hi), 3px 4px 8px var(--sh), 0 0 0 1px var(--ink-3);
+  box-shadow: 0 0 0 1px var(--ink-3);
   transform: translateX(var(--lx)) scale(var(--lsc));
   /* Přehození není prolnutí, je to dosednutí: knoflík vyrazí a na druhém
      konci dráhy se zastaví o doraz, proto --snap a ne --ease. */
@@ -2157,7 +2097,7 @@ body.plochy .skupina { background: var(--panel-a); }
    aby se stisk a přehození nepřepisovaly navzájem. */
 .lever:is(.stisk, :active)::after {
   --lsc: 0.9;
-  box-shadow: -1px -1px 3px var(--hi), 1px 2px 4px var(--sh), 0 0 0 1px var(--ink-3);
+  box-shadow: 0 0 0 1px var(--ink-3);
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press, var(--ease));
 }
@@ -2197,16 +2137,10 @@ body.plochy .skupina { background: var(--panel-a); }
   height: 22px;
   border-radius: 50%;
   overflow: hidden;
-  background: var(--steel);
   /* Kotouč E1 s obrysem kvůli netextovému kontrastu a k tomu haló:
      dva prstence zastínění v drážce kolem kotouče (Galahhad), držené
      na hranici viditelnosti, aby to bylo světlo a ne barva. */
-  box-shadow:
-    -2px -2px 5px var(--hi),
-    3px 4px 8px var(--sh),
-    0 0 0 1px var(--ink-3),
-    0 0 0 5px var(--dotek),
-    0 0 0 9px var(--dotek);
+  box-shadow: 0 0 0 1px var(--ink-3), 0 0 0 5px var(--dotek), 0 0 0 9px var(--dotek);
   transform: translateX(var(--lx)) scale(var(--lsc));
   transition:
     transform var(--t-navrat, 0.24s) var(--snap, var(--ease)),
@@ -2214,12 +2148,7 @@ body.plochy .skupina { background: var(--panel-a); }
 }
 .lever.skinPrepinac:is(.stisk, :active) { --lsc: 0.9; }
 .lever.skinPrepinac:is(.stisk, :active) .kotouc {
-  box-shadow:
-    -1px -1px 3px var(--hi),
-    1px 2px 4px var(--sh),
-    0 0 0 1px var(--ink-3),
-    0 0 0 5px var(--dotek),
-    0 0 0 9px var(--dotek);
+  box-shadow: 0 0 0 1px var(--ink-3), 0 0 0 5px var(--dotek), 0 0 0 9px var(--dotek);
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press, var(--ease));
 }
@@ -2240,7 +2169,7 @@ body.plochy .skupina { background: var(--panel-a); }
   position: absolute;
   inset: 7px;
   border-radius: 50%;
-  box-shadow: inset 1px 1px 2px var(--sh), inset -1px -1px 1px var(--hi);
+  box-shadow: none;
 }
 .lever.skinPrepinac .slunce::after {
   content: "";
@@ -2250,7 +2179,6 @@ body.plochy .skupina { background: var(--panel-a); }
   background: repeating-conic-gradient(var(--ink-3) 0deg 12deg, rgba(0, 0, 0, 0) 12deg 45deg);
   -webkit-mask: radial-gradient(circle closest-side, rgba(0, 0, 0, 0) 0 6.5px, #000 6.5px 8.5px, rgba(0, 0, 0, 0) 8.5px);
   mask: radial-gradient(circle closest-side, rgba(0, 0, 0, 0) 0 6.5px, #000 6.5px 8.5px, rgba(0, 0, 0, 0) 8.5px);
-  filter: drop-shadow(0 1px 0 var(--hi));
 }
 
 /* Měsíc přijede zprava uvnitř ořezaného kotouče a slunce zajde do
@@ -2258,7 +2186,7 @@ body.plochy .skupina { background: var(--panel-a); }
    důlky, tedy zase jen světlo. */
 .lever.skinPrepinac .mesic {
   background: linear-gradient(145deg, var(--well-b), var(--well-a));
-  box-shadow: inset 1px 1px 2px var(--hi), inset -1px -2px 3px var(--sh);
+  box-shadow: none;
   transform: translateX(102%);
   transition: transform var(--t-navrat, 0.24s) var(--snap, var(--ease));
 }
@@ -2268,7 +2196,7 @@ body.plochy .skupina { background: var(--panel-a); }
   content: "";
   position: absolute;
   border-radius: 50%;
-  box-shadow: inset 1px 1px 1.5px var(--sh), inset -1px -1px 1px var(--hi);
+  box-shadow: none;
 }
 .lever.skinPrepinac .mesic::before { top: 5px; left: 5px; width: 6px; height: 6px; }
 .lever.skinPrepinac .mesic::after { top: 12px; left: 11px; width: 4px; height: 4px; }
@@ -2286,7 +2214,6 @@ body.plochy .skupina { background: var(--panel-a); }
   height: 3px;
   border-radius: 50%;
   background: var(--ink-2);
-  box-shadow: 0 1px 0 var(--rule-l);
   opacity: 0;
   transform: scale(0);
   transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
@@ -2350,7 +2277,7 @@ body.plochy .skupina { background: var(--panel-a); }
   padding: 3px;
   border-radius: 999px;
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
-  box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi);
+  box-shadow: none;
 }
 /* Odstup dvou voličů pod sebou. Segment přesahuje drážku o šest bodů
    nahoru i dolů, protože tam leží neviditelné rozšíření cíle ťuknutí
@@ -2373,9 +2300,8 @@ body.plochy .skupina { background: var(--panel-a); }
   left: 3px;
   width: calc((100% - 6px) / var(--segu));
   border-radius: 999px;
-  background: var(--steel);
   /* Jezdec E1 s obrysem kvůli netextovému kontrastu, jako knoflík páčky. */
-  box-shadow: -2px -2px 5px var(--hi), 3px 4px 8px var(--sh), 0 0 0 1px var(--ink-3);
+  box-shadow: 0 0 0 1px var(--ink-3);
   transform: translateX(calc(var(--seg) * 100%));
   /* Jezdec jede 250 ms jako tlačítko (MUI short, createTransitions.js:30).
      KŘIVKA ZŮSTÁVÁ --snap, a je to vědomá odchylka od easeOut: dojezd
@@ -2436,7 +2362,7 @@ body.plochy .skupina { background: var(--panel-a); }
    kreslil na hraně rámu rozšiřujícího cíl dotyku, devět bodů pod
    viditelnou hranou segmentu. Vnitřní stíny drží na vnitřku rámu. */
 .volic .seg:is(.stisk, :active) {
-  box-shadow: inset 0 -1px 0 0 var(--hi), inset 0 1px 2px 1px var(--sh);
+  box-shadow: none;
   filter: brightness(0.96);
 }
 
@@ -2450,10 +2376,8 @@ body.plochy .skupina { background: var(--panel-a); }
   cursor: pointer;
   border-radius: 50%;
   /* Vroubkování leží před ocelí, protože je to tvar vyfrézovaný do ní. */
-  background:
-    repeating-conic-gradient(var(--hi) 0deg 3deg, transparent 3deg 7deg),
-    var(--steel);
-  box-shadow: -5px -5px 12px var(--hi), 6px 7px 16px var(--sh);
+  background:;
+  box-shadow: none;
   transition:
     box-shadow var(--t-navrat, 0.24s) var(--ease),
     transform var(--t-navrat, 0.24s) var(--ease);
@@ -2463,20 +2387,19 @@ body.plochy .skupina { background: var(--panel-a); }
   position: absolute;
   inset: 9px;
   border-radius: 50%;
-  background: var(--steel);
-  box-shadow: inset 2px 2px 5px var(--sh), inset -2px -2px 5px var(--hi);
+  box-shadow: none;
   transition: box-shadow var(--t-navrat, 0.24s) var(--ease);
 }
 .knob .mark { position: absolute; top: 11px; left: 50%; width: 2px; height: 8px; margin-left: -1px; background: var(--ink); border-radius: 1px; z-index: 2; }
 /* Knoflík se při stisku zatlačí do panelu, nezesvětlá. */
 .knob:is(.stisk, :active) {
-  box-shadow: inset 4px 4px 10px var(--sh), inset -3px -3px 8px var(--hi);
+  box-shadow: none;
   transform: translateY(1px);
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press, var(--ease));
 }
 .knob:is(.stisk, :active)::after {
-  box-shadow: inset 1px 1px 3px var(--sh), inset -1px -1px 3px var(--hi);
+  box-shadow: none;
   transition-duration: var(--t-stisk, 0.08s);
 }
 
@@ -2508,10 +2431,7 @@ body.plochy .skupina { background: var(--panel-a); }
   flex: none;
   border-radius: 50%;
   background: var(--ink);
-  box-shadow:
-    0 0 0 3px var(--sh),
-    inset 1.2px 1.2px 1.6px rgba(255, 255, 255, 0.34),
-    inset -1.4px -1.4px 2.2px rgba(0, 0, 0, 0.45);
+  box-shadow: inset -1.4px -1.4px 2.2px rgba(0, 0, 0, 0.45);
   animation: pulse 2.6s var(--ease) infinite;
 }
 .lamp.plna { animation: none; }
@@ -2550,7 +2470,7 @@ body.plochy .skupina { background: var(--panel-a); }
   flex: none;
   border-radius: 4px;
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
-  box-shadow: inset 2px 2px 4px var(--sh), inset -2px -2px 4px var(--hi);
+  box-shadow: none;
 }
 /* Háček. Dvě ramena jednoho rohu: dolní hrana je krátký tah, pravá
    hrana dlouhý. Roh drží na místě, protože prvek je ukotvený zprava
@@ -2574,7 +2494,7 @@ body.plochy .skupina { background: var(--panel-a); }
     height 0.07s var(--ease),
     width 0.1s var(--ease) 0.07s;
 }
-.chk.done .box { background: var(--ink); box-shadow: -1px -1px 2px var(--hi), 1px 2px 3px var(--sh); }
+.chk.done .box { background: var(--ink); box-shadow: none; }
 .chk.done .box::after {
   width: 3.6px;
   height: 7.4px;
@@ -2585,7 +2505,7 @@ body.plochy .skupina { background: var(--panel-a); }
 .chk.done span { color: var(--ink-3); }
 /* Rámeček se pod prstem zamáčkne do desky dřív, než se stihne zaplnit.
    Platí i pro odškrtnutý: razítko jde taky zatlačit. */
-.chk:is(.stisk, :active) .box { box-shadow: inset 3px 3px 6px var(--sh), inset -1px -1px 2px var(--hi); }
+.chk:is(.stisk, :active) .box { box-shadow: none; }
 
 /* ============================================================
    KLAPKOVÉ POČÍTADLO. Jen na jedno hlavní číslo obrazovky.
@@ -2619,7 +2539,7 @@ body.plochy .skupina { background: var(--panel-a); }
   line-height: 1;
   text-align: center;
   font-variant-numeric: tabular-nums;
-  box-shadow: -1px -1px 3px rgba(255, 255, 255, 0.14), 3px 4px 9px var(--sh);
+  box-shadow: none;
 }
 /* Pant: světlá hrana dolního okraje horní klapky, tvrdá spára, a pod ní
    stín, který horní klapka vrhá na dolní. Spára jde přes číslici,
@@ -2672,11 +2592,11 @@ body.plochy .skupina { background: var(--panel-a); }
 /* Sklo. Ostrý pruh přes horní část a slabé prosvětlení u dolní hrany. */
 .dial-glass { fill: url(#glassBand); }
 .dial-lift { fill: url(#glassLift); }
-.gb-0 { stop-color: #fff; stop-opacity: var(--glass-hi); }
-.gb-1 { stop-color: #fff; stop-opacity: var(--glass-mid); }
+.gb-0 { stop-color: #fff; stop-opacity: 0; }
+.gb-1 { stop-color: #fff; stop-opacity: 0; }
 .gb-2 { stop-color: #fff; stop-opacity: 0; }
 .gl-0 { stop-color: #fff; stop-opacity: 0; }
-.gl-1 { stop-color: #fff; stop-opacity: var(--glass-lift); }
+.gl-1 { stop-color: #fff; stop-opacity: 0; }
 .dial-arc { stroke: var(--ink); stroke-width: 3; fill: none; stroke-linecap: round; }
 .dial-track { stroke: var(--rule-d); stroke-width: 3; fill: none; stroke-linecap: round; }
 
@@ -2689,7 +2609,7 @@ body.plochy .skupina { background: var(--panel-a); }
   border-radius: 50%;
   display: grid;
   place-items: center;
-  box-shadow: -12px -12px 26px var(--hi), 14px 17px 34px var(--sh);
+  box-shadow: none;
 }
 .instrument.lg { width: 208px; height: 208px; }
 
@@ -2717,7 +2637,6 @@ body.plochy .skupina { background: var(--panel-a); }
   height: 1px;
   margin: 0 calc(var(--pad-x) * -1);
   background: var(--rule-d);
-  box-shadow: 0 1px 0 var(--rule-l);
 }
 /* VZDUCH NAD SLOTY JE 12, NE 15, A JE TO NÁPRAVA PO TYPOGRAFICKÉ STUPNICI.
    Popisek slotu vyrostl z 9 bodů na 12 (viz .slot .nm níž), takže lišta
@@ -2763,8 +2682,7 @@ body.plochy .skupina { background: var(--panel-a); }
    Popisek pod ní rytinu měl od začátku přes --engrave, kresba nad ním
    ne, takže lišta míchala dvě hloubky. Filtr to srovnává. */
 .slot svg { stroke: var(--ink); stroke-width: 1.5; fill: none;
-  stroke-linecap: round; stroke-linejoin: round;
-  filter: var(--ryt-kresba); }
+  stroke-linecap: round; stroke-linejoin: round; }
 /* Jméno slotu je rytý štítek, tedy T6. Osm bodů s prokládáním 0.14em
    bylo nejmenší písmo v celém repozitáři a zároveň jediné místo, kde se
    týž popisek sázel dvěma velikostmi: v liště 8, v bočním seznamu na
@@ -2858,7 +2776,7 @@ body.plochy .skupina { background: var(--panel-a); }
   height: 72px;
   border-radius: 50%;
   background: linear-gradient(145deg, var(--panel-a), var(--panel-b));
-  box-shadow: inset 3px 3px 8px var(--sh), inset -3px -3px 8px var(--hi);
+  box-shadow: none;
 }
 .medallion {
   position: absolute;
@@ -2871,7 +2789,7 @@ body.plochy .skupina { background: var(--panel-a); }
   padding: 0;
   cursor: pointer;
   border-radius: 50%;
-  box-shadow: -6px -6px 15px var(--hi), 7px 9px 20px var(--sh);
+  box-shadow: none;
   display: grid;
   place-items: center;
   z-index: 2;
@@ -2882,27 +2800,19 @@ body.plochy .skupina { background: var(--panel-a); }
 /* Medailon při stisku zapadne do svého lůžka: sedne o dva body, o kousek
    se zmenší a stín se obrátí dovnitř. Stisk je rychlý, návrat pomalejší. */
 .medallion:is(.stisk, :active) {
-  box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi);
+  box-shadow: none;
   transform: translateX(-50%) translateY(2px) scale(0.97);
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press, var(--ease));
 }
-.medallion:is(.stisk, :active) .face { box-shadow: inset 5px 5px 11px var(--sh), inset -2px -2px 5px var(--hi); }
-.medallion .ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: repeating-conic-gradient(var(--hi) 0deg 2.2deg, transparent 2.2deg 5.6deg);
-  -webkit-mask: radial-gradient(circle, transparent 0 20px, #000 21px);
-  mask: radial-gradient(circle, transparent 0 20px, #000 21px);
-}
+.medallion:is(.stisk, :active) .face { box-shadow: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .medallion .face {
   position: relative;
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  box-shadow: inset 3px 3px 7px var(--sh), inset -3px -3px 7px var(--hi);
+  box-shadow: none;
   display: grid;
   place-items: center;
   transition: box-shadow var(--t-navrat, 0.24s) var(--ease);
@@ -2954,7 +2864,7 @@ body.plochy .skupina { background: var(--panel-a); }
   line-height: var(--t5-lh);
   color: var(--ink-3);
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
-  box-shadow: inset 4px 4px 9px var(--sh), inset -4px -4px 9px var(--hi), inset 0 0 0 1px var(--ink-3);
+  box-shadow: inset 0 0 0 1px var(--ink-3);
 }
 /* Prohloubení drážky při psaní je stav pole a je v pohyb.css, u ostatních
    stavů pole. Tady zůstává jen krok před ním: pod ukazovátkem ztmavne
@@ -2980,7 +2890,6 @@ body.plochy .skupina { background: var(--panel-a); }
   border-bottom: 1px solid var(--rule-d);
   border-radius: 0;
   background: none;
-  box-shadow: 0 1px 0 var(--rule-l);
   /* Safari na iPhonu kreslí polím vlastní vzhled i tam, kde se rámeček
      a pozadí vypnuly: pole typu date dostane systémovou destičku
      s vlastním zaoblením a zarovnáním, textarea vnitřní stín. Na stole
@@ -3111,7 +3020,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
   align-items: center;
   border-radius: 999px;
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
-  box-shadow: inset 2px 2px 5px var(--sh), inset -2px -2px 5px var(--hi), inset 0 0 0 1px var(--ink-3);
+  box-shadow: inset 0 0 0 1px var(--ink-3);
   /* Drážka data je pole jako každé jiné, tedy 200 ms, viz .psaci. */
   transition: box-shadow var(--t-pole, 0.2s) var(--ease-out, ease);
 }
@@ -3120,7 +3029,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
    chytá i zaostřený nativní kalendář, ten ale drážku stejně celou
    zakryje vlastní. */
 .datum:focus-within {
-  box-shadow: inset 3px 3px 7px var(--sh), inset -2px -2px 5px var(--hi), inset 0 0 0 1px var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
 }
 .datum .rucne {
   width: 96px;
@@ -3184,7 +3093,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
   opacity: 1;
   pointer-events: auto;
   outline: none;
-  box-shadow: inset 3px 3px 7px var(--sh), inset -2px -2px 5px var(--hi), inset 0 0 0 1px var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
 }
 .datum .kalendar::-webkit-calendar-picker-indicator { display: none; }
 
@@ -3241,7 +3150,6 @@ textarea.psaci { resize: none; line-height: 1.55; }
   position: absolute;
   left: 0; right: 0; bottom: var(--zaklad);
   border-bottom: 1px solid var(--rule-d);
-  box-shadow: 0 1px 0 var(--rule-l);
   pointer-events: none;
 }
 
@@ -3295,7 +3203,6 @@ textarea.psaci { resize: none; line-height: 1.55; }
   color: var(--ink-3);
   /* Rytina. Popisky grafu ji jako jediné mikropopisky v appce neměly,
      takže ležely na desce místo v ní (proti .lbl výš v tomhle souboru). */
-  text-shadow: var(--engrave);
 }
 
 /* ===== OBAL GRAFU A JEHO TŘI PŘÍSLUŠENSTVÍ =====
@@ -3335,7 +3242,6 @@ textarea.psaci { resize: none; line-height: 1.55; }
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--ink);
-  text-shadow: var(--engrave);
   pointer-events: none;
 }
 .bars .bar .cif:empty { display: none; }
@@ -3352,7 +3258,6 @@ textarea.psaci { resize: none; line-height: 1.55; }
   letter-spacing: 0.1em;
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
-  text-shadow: var(--engrave);
   pointer-events: none;
 }
 .graf .strop[hidden] { display: none; }
@@ -3402,7 +3307,6 @@ textarea.psaci { resize: none; line-height: 1.55; }
   font-size: var(--t6);
   line-height: var(--t6-lh);
   color: var(--ink-3);
-  text-shadow: var(--engrave);
 }
 
 /* ============================================================
@@ -3448,13 +3352,13 @@ textarea.psaci { resize: none; line-height: 1.55; }
   width: 104px;
   height: 104px;
   cursor: default;
-  box-shadow: -10px -10px 24px var(--hi), 11px 14px 30px var(--sh);
+  box-shadow: none;
   animation: najezd var(--t-lamela, 0.28s) var(--ease) var(--probuzeni) both;
 }
 .start.probouzeni .medallion .face {
   width: 73px;
   height: 73px;
-  box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi);
+  box-shadow: none;
 }
 .start.probouzeni .medallion .logo {
   width: 36px;
@@ -3487,7 +3391,6 @@ textarea.psaci { resize: none; line-height: 1.55; }
      medailonu obíhal osamocený vous a nebylo by poznat, kudy jede. */
   border: 2px solid var(--rule-d);
   border-top-color: var(--ink);
-  box-shadow: 0 1px 0 var(--rule-l);
   animation:
     najezd var(--t-lamela, 0.28s) var(--ease) var(--probuzeni) both,
     spin 1.5s linear var(--probuzeni) infinite;
@@ -3514,7 +3417,6 @@ textarea.psaci { resize: none; line-height: 1.55; }
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-2);
-  text-shadow: var(--engrave);
   animation: najezd var(--t-lamela, 0.28s) var(--ease)
              calc(var(--probuzeni) + var(--t-radek, 32ms)) both;
 }

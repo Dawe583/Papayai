@@ -124,6 +124,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return x;
   }
 
+  /** Do značek nesmí nic syrového. Jména lidí i účtů se píšou rukou
+      a účet se může jmenovat po značce, kterou by prohlížeč vzal vážně. */
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
   /** Číslo bez směru, tedy stav, u kterého nahoru a dolů nic neznamená.
       Změněný kus dosedne shora jako číslice na vodoměru. Commity
       nerostou a neklesají, ty se přepnutím období vymění za jiné,
@@ -221,10 +229,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return x;
   }
 
-  /** Vybraný segment dostane plnou tuš a jezdec voliče dojede pod něj.
-      Volič se nepřestavuje z kódu, jen se na něm přehazuje značka
+  /** Vybraná záložka dostane plnou tuš a jezdec pásu dojede pod ni.
+      Pás se nepřestavuje z kódu, jen se na něm přehazuje aria-selected
       a poloha jezdce: přepsat ho naslepo by shodilo zaostření
-      z klávesnice zrovna na tom segmentu, který právě někdo zmáčkl. */
+      z klávesnice zrovna z té záložky, kterou právě někdo zmáčkl.
+
+      GEOMETRIE SE POČÍTÁ VZORCEM, NE Z ROZMĚRŮ NA DISPLEJI. offsetLeft
+      by se musel číst až po rozvržení a kresli() běží i nad obrazovkou,
+      která ještě není vidět: tam mají všechna tlačítka nulovou šířku
+      a jezdec by dojel na nulu. Čísla ve vzorci jsou odsazení pásu 4
+      a mezera --u 8 z preview/knihovna.css, oddíl ZÁLOŽKY. */
+  var TAB_PAD = 4;
+  var TAB_MEZERA = 8;
+
   function znacka(el, rada, vybrane) {
     var host = el.querySelector('[data-rada="' + rada + '"]');
     if (!host) return;
@@ -233,14 +250,90 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     [].forEach.call(vse, function (x, i) {
       var on = x.dataset.id === vybrane;
       if (on) kde = i;
-      if (x.classList.contains('on') !== on) x.classList.toggle('on', on);
       var stav = on ? 'true' : 'false';
-      if (x.getAttribute('aria-pressed') !== stav) x.setAttribute('aria-pressed', stav);
+      if (x.getAttribute('aria-selected') !== stav) x.setAttribute('aria-selected', stav);
     });
-    // Geometrie drážky: kolik segmentů se o ni dělí a pod kterým jezdec
-    // stojí. Čte ji transform jezdce v etalon.css.
-    host.style.setProperty('--segu', String(vse.length));
-    host.style.setProperty('--seg', String(kde));
+    var n = vse.length || 1;
+    var mezery = TAB_PAD * 2 + TAB_MEZERA * (n - 1);
+    var w = 'calc((100% - ' + mezery + 'px) / ' + n + ')';
+    host.style.setProperty('--tab-w', w);
+    host.style.setProperty('--tab-x',
+      'calc(' + TAB_PAD + 'px + (' + w + ' + ' + TAB_MEZERA + 'px) * ' + kde + ')');
+  }
+
+  // ============================================================
+  // TABULKA PO LIDECH
+  //
+  // Tři sloupce: kdo, kolik commitů a kolik revizí za okno souboru.
+  // Táž čísla stojí i v textu na papíru; tabulka je na displeji ke
+  // srovnání dvou lidí očima, text je k odeslání a do schránky jde jen
+  // on. Dvě podoby jednoho čísla se tím nerozejdou: obojí čte totéž
+  // pole z dvojice().
+  //
+  // Řazení je stav obrazovky, ne přístroje, tak se neukládá: je to
+  // způsob, jakým se na tabulku zrovna koukám. Výchozí je jméno
+  // vzestupně, protože nad dvěma lidmi je pořadí podle čísla náhoda.
+  // ============================================================
+
+  var SLOUPCE = { jm: 1, commitu: 1, revizi: 1 };
+
+  function razeni(el) {
+    var klic = el.dataset.razeniKlic;
+    if (!SLOUPCE[klic]) { klic = 'jm'; el.dataset.razeniKlic = klic; }
+    return { klic: klic, dolu: el.dataset.razeniDolu === '1' };
+  }
+
+  function serad(dv, r) {
+    var out = dv.slice();
+    out.sort(function (a, b) {
+      var x = a[r.klic];
+      var y = b[r.klic];
+      var v;
+      if (r.klic === 'jm') v = String(x).localeCompare(String(y), 'cs');
+      else v = (x || 0) - (y || 0);
+      return r.dolu ? -v : v;
+    });
+    return out;
+  }
+
+  /** Značka řazení v hlavičce. aria-sort nese stav i pro odečítač
+      obrazovky, otočení šipky si komponenta kreslí sama podle něj. */
+  function znackaRazeni(el, r) {
+    var hlavy = el.querySelectorAll('[data-akce="razeni"]');
+    [].forEach.call(hlavy, function (h) {
+      if (h.dataset.klic !== r.klic) { h.removeAttribute('aria-sort'); return; }
+      h.setAttribute('aria-sort', r.dolu ? 'descending' : 'ascending');
+    });
+  }
+
+  function kresliLidi(el, dv) {
+    ukaz(el, 'lideBlok', dv.length > 0);
+    var host = q(el, 'lide');
+    if (!host || !dv.length) return;
+    var r = razeni(el);
+    znackaRazeni(el, r);
+    var kod = serad(dv, r).map(function (x) {
+      return '<tr><td>' + esc(x.jm) + '</td>' +
+        '<td class="cislo">' + esc(D.cislo(x.commitu || 0)) + '</td>' +
+        '<td class="cislo">' + esc(D.cislo(x.revizi || 0)) + '</td></tr>';
+    }).join('');
+    if (host.dataset.slozeno === kod) return;
+    host.innerHTML = kod;
+    host.dataset.slozeno = kod;
+  }
+
+  /** Ťuknutí do hlavičky. Druhé ťuknutí do téhož sloupce obrátí směr,
+      první ťuknutí do jiného začíná vzestupně: sestupně by u jména
+      znamenalo od Z, a to nikdo nechce jako první krok. */
+  function prehodRazeni(el, hlava) {
+    var klic = hlava.dataset.klic;
+    if (!SLOUPCE[klic]) return;
+    var r = razeni(el);
+    el.dataset.razeniKlic = klic;
+    el.dataset.razeniDolu = (r.klic === klic && !r.dolu) ? '1' : '';
+    Z.cvak('tik');
+    var a = A();
+    if (a) a.prekresli();
   }
 
   // ============================================================
@@ -840,6 +933,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (!t) return;
         var akce = t.dataset.akce;
         if (akce === 'obdobi' || akce === 'kdo') { prepni(el, akce, t.dataset.id); return; }
+        if (akce === 'razeni') { prehodRazeni(el, t); return; }
         if (akce === 'kopiruj') {
           // Text se bere z displeje, ne ze skládání znovu. Do schránky
           // pak jde přesně to, co je vidět. Druhé skládání by mohlo
@@ -941,6 +1035,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Filtr se předává, protože sloupce v grafu musí patřit témuž
       // člověku, jehož číslo stojí nad nimi.
       kresliOkno(el, t, r, kdoId);
+
+      // Po lidech. Řadí se na obrazovce, počítá se v dvojice(), takže
+      // tabulka a text na papíru čtou tatáž čísla.
+      kresliLidi(el, dv);
 
       pis(el, 'text', textReportu(ob, r, dv, t));
     }

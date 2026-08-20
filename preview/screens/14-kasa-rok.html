@@ -38,7 +38,28 @@
      dvanáct sloupečků člověk dívá.
 
      Vystouplý předmět tu není žádný. Sloupečky jsou ryté obrysy, čísla jsou
-     rytina do desky. Přístrojem téhle plochy je samotná stupnice. -->
+     rytina do desky. Přístrojem téhle plochy je samotná stupnice.
+
+     SOUČÁSTKY, 20. srpna. Plocha drží dvě skupiny, rok a předpověď, a do
+     téhle chvíle je oddělovala jenom rytá čára. Doktrína plochého
+     minimalismu (docs/03-design.md) říká, že se sáhne po ploše, když
+     skupina obsahu potřebuje vlastní hranici, tak jsou z obou skupin
+     karty (.q-karta, MUI Card na elevaci 1) a rytá čára mezi nimi odešla:
+     dvě karty pod sebou jsou už oddělené a linka navíc by byla třetí
+     způsob, jak říct totéž. Karty stojí obě na téže elevaci, takže se
+     ani jedna nehlásí jako důležitější.
+
+     Věta o váženém dílu je hláška (.q-alert, MUI Alert, tichá varianta),
+     ne poznámka pod čarou. Je to totiž pravidlo počítání, ne popisek:
+     říká, že se dvě čísla v seznamu nesmějí sečíst, a to je přesně to,
+     co hláška v appce dělá.
+
+     ROZMĚRY KRESBY DRŽÍ preview/grafy.css, ne tenhle fragment. Pás,
+     rozteč sloupců i šířka celé kresby jsou tam napsané v bodech, takže
+     mají na telefonu a na stole tutéž hodnotu. Značka .plochy a počet
+     sloupců v --graf-poctu stojí rovnou ve značkách, aby to platilo i
+     v galerii, kde modul nekreslí; v appce dopíše totéž ještě osad()
+     z 05-graf.js a druhý zápis téže třídy nic nedělá. -->
 <div class="phone">
   <div class="screen s-kasa-rok" data-slot="kasa">
     <i class="notch"></i>
@@ -49,93 +70,116 @@
 
     <div class="stage">
 
-      <div class="pair mt3">
-        <span class="lbl">Posledních dvanáct měsíců</span>
-        <div class="hstack">
-          <div class="hero sm" data-p="soucet">1 200 000</div>
-          <span class="lbl">Kč</span>
+      <!-- KARTA PRVNÍ: ROK, KTERÝ BYL. -->
+      <div class="q-karta mt3">
+        <div class="q-karta-telo">
+
+          <div class="pair">
+            <span class="lbl">Posledních dvanáct měsíců</span>
+            <div class="hstack">
+              <div class="hero sm" data-p="soucet">1 200 000</div>
+              <span class="lbl">Kč</span>
+            </div>
+          </div>
+
+          <!-- Sloupec na měsíc, peníze plnou tuší. Sedmý ukazuje useknutou
+               hlavu, tedy měsíc nad stropem stupnice, devátý stopu, tedy
+               měsíc, ve kterém nebylo nic. Obojí je stav, ne chyba, a proto
+               stojí i v návrhové pravdě.
+
+               Značka .plochy a --graf-poctu předávají kresbu do grafy.css,
+               viz hlavičku fragmentu. -->
+          <div class="graf plochy mt3" data-p="graf" style="--graf-poctu: 12">
+            <div class="bars plochy" data-p="sloupce" role="img"
+                 aria-label="Dvanáct měsíců zpátky, příjem plnou tuší, čárkovaná ryska je měsíční průměr">
+              <div class="bar"><span class="duo"><i class="kc" style="height:29%"></i></span><span class="pop"></span><span class="cif"></span></div>
+              <div class="bar"><span class="duo"><i class="kc" style="height:38%"></i></span><span class="pop">říj</span><span class="cif"></span></div>
+              <div class="bar"><span class="duo"><i class="kc" style="height:33%"></i></span><span class="pop"></span><span class="cif"></span></div>
+              <div class="bar"><span class="duo"><i class="kc" style="height:27%"></i></span><span class="pop"></span><span class="cif"></span></div>
+              <div class="bar"><span class="duo"><i class="kc" style="height:36%"></i></span><span class="pop">led</span><span class="cif"></span></div>
+              <div class="bar"><span class="duo"><i class="kc" style="height:30%"></i></span><span class="pop"></span><span class="cif"></span></div>
+              <div class="bar"><span class="duo"><i class="kc usek" style="height:100%"></i></span><span class="pop"></span><span class="cif"></span></div>
+              <div class="bar"><span class="duo"><i class="kc" style="height:34%"></i></span><span class="pop">dub</span><span class="cif"></span></div>
+              <div class="bar pusto"><span class="duo"><i class="kc"></i></span><span class="pop"></span></div>
+              <div class="bar"><span class="duo"><i class="kc" style="height:54%"></i></span><span class="pop"></span><span class="cif"></span></div>
+              <div class="bar"><span class="duo"><i class="kc" style="height:31%"></i></span><span class="pop">čvc</span><span class="cif"></span></div>
+              <div class="bar hi"><span class="duo"><i class="kc" style="height:9%"></i></span><span class="pop"></span></div>
+            </div>
+            <!-- Strop stupnice leží uvnitř pásu, tedy nula bodů výšky. -->
+            <span class="strop" data-p="strop">100 000</span>
+            <i class="ref" data-p="ref" style="transform:translateY(-32%)"><b>Průměr</b></i>
+          </div>
+
+          <div class="stats mt2" data-p="staty">
+            <div class="stat">
+              <div class="n" data-p="prumer">100 000</div>
+              <span class="lbl" title="Průměr na měsíc">Měsíčně</span>
+            </div>
+            <div class="stat">
+              <div class="n" data-p="nejlepsi">200 000</div>
+              <span class="lbl" data-p="nejlepsiPopis" title="Nejlepší měsíc">Nejlepší</span>
+            </div>
+            <div class="stat">
+              <div class="n" data-p="zakazka">80 000</div>
+              <span class="lbl" title="Průměrná doplacená zakázka">Zakázka</span>
+            </div>
+          </div>
+
+          <div class="prazdno" data-p="prazdno" hidden>
+            <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
+            <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
+            <b>Rok je zatím prázdný</b>
+            Žádná zaplacená faktura. Sloupečky se objeví, jakmile se sečte
+            první měsíc.
+          </div>
+
         </div>
       </div>
 
-      <!-- Sloupec na měsíc, peníze plnou tuší. Sedmý ukazuje useknutou
-           hlavu, tedy měsíc nad stropem stupnice, devátý stopu, tedy měsíc,
-           ve kterém nebylo nic. Obojí je stav, ne chyba, a proto stojí
-           i v návrhové pravdě. -->
-      <div class="graf mt3" data-p="graf">
-        <div class="bars" data-p="sloupce" role="img"
-             aria-label="Dvanáct měsíců zpátky, příjem plnou tuší, čárkovaná ryska je měsíční průměr">
-          <div class="bar"><span class="duo"><i class="kc" style="height:29%"></i></span><span class="pop"></span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:38%"></i></span><span class="pop">říj</span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:33%"></i></span><span class="pop"></span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:27%"></i></span><span class="pop"></span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:36%"></i></span><span class="pop">led</span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:30%"></i></span><span class="pop"></span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc usek" style="height:100%"></i></span><span class="pop"></span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:34%"></i></span><span class="pop">dub</span><span class="cif"></span></div>
-          <div class="bar pusto"><span class="duo"><i class="kc"></i></span><span class="pop"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:54%"></i></span><span class="pop"></span><span class="cif"></span></div>
-          <div class="bar"><span class="duo"><i class="kc" style="height:31%"></i></span><span class="pop">čvc</span><span class="cif"></span></div>
-          <div class="bar hi"><span class="duo"><i class="kc" style="height:9%"></i></span><span class="pop"></span></div>
+      <!-- KARTA DRUHÁ: ROK, KTERÝ TEPRVE PŘIJDE.
+           Hlava karty nese jméno skupiny a součet, tedy přesně to, co dřív
+           stálo v ryté hlavičce nad seznamem. Nadpis karty jde T4, ryté
+           hlavičce zbýval T6, a přitom má dolní půlka mít stejnou váhu
+           jako horní. Rytá čára, která obě skupiny dělila, odešla: hranu
+           kreslí karta a dvě hrany na jednom místě jsou o jednu moc. -->
+      <div class="q-karta mt3">
+        <div class="q-karta-hlava">
+          <span class="telo">
+            <span class="nadpis">Předpověď, šest měsíců</span>
+            <span class="podnadpis" data-p="predpovedSoucet">Jisté 100 000 Kč</span>
+          </span>
         </div>
-        <!-- Strop stupnice leží uvnitř pásu, tedy nula bodů výšky. -->
-        <span class="strop" data-p="strop">100 000</span>
-        <i class="ref" data-p="ref" style="transform:translateY(-32%)"><b>Průměr</b></i>
-      </div>
+        <div class="q-karta-telo">
 
-      <div class="stats mt2" data-p="staty">
-        <div class="stat">
-          <div class="n" data-p="prumer">100 000</div>
-          <span class="lbl" title="Průměr na měsíc">Měsíčně</span>
+          <div class="list tight predpoved" data-p="predpoved">
+            <div class="row">
+              <span class="k">Srpen</span>
+              <span class="v">30 000<i class="vaz">+ 10 000 vážené</i></span>
+            </div>
+            <div class="row">
+              <span class="k">Září</span>
+              <span class="v muted">nic</span>
+            </div>
+          </div>
+
+          <!-- Bez značky, schválně. Značka modulu už na téhle ploše jednou
+               je, o kus výš u prázdného roku, a je to táž kresba. Dvakrát
+               tentýž znak na jedné ploše není rytina, je to překlep. -->
+          <div class="prazdno" data-p="predpovedPrazdno" hidden>
+            <b>Nic se nečeká</b>
+            Žádná vystavená faktura ani rozdělaná zakázka. V předpovědi je pak
+            nula a runway se krátí sama.
+          </div>
+
+          <!-- Hláška, ne poznámka. Říká pravidlo počítání: dvě čísla
+               v seznamu se nesmějí sečíst. Tichá varianta, tedy plocha
+               v akcentu s krytím, protože je to sdělení, ne poplach. -->
+          <div class="q-alert mt2" data-p="predpovedPod">
+            <span class="znak">i</span>
+            <span class="telo">Vážené je odhad podle fáze, nesčítá se.</span>
+          </div>
+
         </div>
-        <div class="stat">
-          <div class="n" data-p="nejlepsi">200 000</div>
-          <span class="lbl" data-p="nejlepsiPopis" title="Nejlepší měsíc">Nejlepší</span>
-        </div>
-        <div class="stat">
-          <div class="n" data-p="zakazka">80 000</div>
-          <span class="lbl" title="Průměrná doplacená zakázka">Zakázka</span>
-        </div>
-      </div>
-
-      <div class="prazdno" data-p="prazdno" hidden>
-        <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
-        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
-        <b>Rok je zatím prázdný</b>
-        Žádná zaplacená faktura. Sloupečky se objeví, jakmile se sečte
-        první měsíc.
-      </div>
-
-      <div class="rule bleed mt3"></div>
-
-      <!-- Linka nese sekci, kterou otevírá, takže k ní má blíž než k tomu,
-           co uzavírá: nad ní krok a půl, pod ní krok. -->
-      <div class="head-line zkrat mt2">
-        <span class="lbl">Předpověď, šest měsíců</span>
-        <span class="lbl cislo" data-p="predpovedSoucet">Jisté 100 000 Kč</span>
-      </div>
-
-      <div class="list tight predpoved" data-p="predpoved">
-        <div class="row">
-          <span class="k">Srpen</span>
-          <span class="v">30 000<i class="vaz">+ 10 000 vážené</i></span>
-        </div>
-        <div class="row">
-          <span class="k">Září</span>
-          <span class="v muted">nic</span>
-        </div>
-      </div>
-
-      <!-- Bez značky, schválně. Značka modulu už na téhle ploše jednou je,
-           o kus výš u prázdného roku, a je to táž kresba. Dvakrát tentýž
-           znak na jedné ploše není rytina, je to překlep. -->
-      <div class="prazdno" data-p="predpovedPrazdno" hidden>
-        <b>Nic se nečeká</b>
-        Žádná vystavená faktura ani rozdělaná zakázka. V předpovědi je pak
-        nula a runway se krátí sama.
-      </div>
-
-      <div class="pod mt1" data-p="predpovedPod">
-        Vážené je odhad podle fáze, nesčítá se.
       </div>
 
     </div>

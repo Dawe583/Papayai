@@ -2,31 +2,45 @@
      medailonu. Podle mapy sloučení (docs/16-backlog.md, položka 12) ho
      pohlcuje Inbox; obrazovka zůstává, jen se skládá podle drah.
 
-     DRÁŽKA HLEDÁNÍ SE NIKAM NESTĚHUJE a nemění se na podtrženou variantu.
-     Prošla pixelovým auditem (nález 1.68:1, opraveno vnitřní rytou hranou)
-     a horní lišta s trvalým hledáním je nejrozpoznatelnější znak webové
-     appky, což doktrína nepřipouští. Strop 564, tedy ČELO, jí dává
-     preview/app.css jako každému přímému potomkovi plochy; vlastní číslo
-     tu není žádné.
+     SOUČÁSTKY Z KNIHOVNY, 20. srpna. Nasazeny jsou čtyři:
 
-     DVĚ DRÁHY. Do ČELA jde drážka a pod ní nálezy. Do BOKU jdou počty po
-     druzích jako rozcestník do sekcí a věta o tom, co se vlastně
-     prohledává. Je to kontext k seznamu, ne jeho pokračování, a zonová
-     doktrína ho do BOKU řadí i proto, že v ČELE smí stát právě jeden
-     hlavní seznam.
+       q-naseptavac  pole hledání a pod ním vyskakovací panel. Panel
+                     nese příkazy, tedy to, co se dá UDĚLAT, protože
+                     přesně tak se chová našeptávač: napsané slovo
+                     a pod ním nabídka. Nálezy zůstávají pod ním na
+                     desce, ty se prohlížejí, ne vybírají.
+       q-pole        drážka se změnila na obrysové pole, tedy MUI
+                     TextField outlined. Pole s ikonou lupy říká, že
+                     se do něj píše, i když je prázdné.
+       q-karta       jedna skupina nálezů, jedna karta s hlavičkou.
+       q-polozka     řádek nálezu a řádek rozcestníku, tedy všude, kde
+                     se na řádek ťuká. Etalonový .list zůstává tam,
+                     kde se údaj jenom čte.
 
-     SKUPINU UVÁDÍ LEPIVÝ NADPIS, NE MIKROPOPISEK. Do dneška stál nad
-     skupinou rytý popisek s mezerou 40 a při rolování odjel nahoru, takže
-     se druh nálezu dal poznat jedině z podřádku každé položky. Nadpis je
-     od téhle chvíle .skupina z etalon.css: řádek 48 bodů, sticky u horní
-     hrany plochy, s vlastním podkladem panelu. Kdo doroluje do půlky
-     zakázek, pořád vidí, že jsou to zakázky.
+     SKUPINU UVÁDÍ HLAVIČKA KARTY, ne lepivý nadpis. Do 20. srpna tu
+     stál .skupina, tedy řádek 48 bodů přilepený k horní hraně plochy,
+     a byl to způsob, jak nad dvacátou zakázkou pořád vidět slovo Jobs.
+     Karta odpovídá na tutéž otázku jinak: skupina má vlastní hranici,
+     takže je vidět, kde začíná a kde končí, i když je nadpis odrolovaný.
+     Lepivá hlavička uvnitř karty nejde, karta má overflow: hidden
+     (knihovna.css, oddíl KARTA), a přilepený nadpis nad kartou by byl
+     druhý nadpis téže skupiny.
+
+     Značka data-skupina se stěhuje z nadpisu na kartu, protože cílem
+     ťuknutí v rozcestníku je od téhle chvíle celá skupina. Modul ji
+     hledá podle atributu, ne podle třídy.
 
      Hledá se při psaní, tlačítko Hledat tu žádné není: každý úkon navíc
      je důvod appku neotevřít. Ze skupiny je vidět prvních pět, sto nálezů
      by se vysypalo přes celou desku a nedalo by se v nich číst. Když se
-     skupina nevejde celá, přibude u nadpisu počet a pod řádky věta, kolik
-     jich zbývá.
+     skupina nevejde celá, přibude u nadpisu počet a do paty karty věta,
+     kolik jich zbývá.
+
+     DVĚ DRÁHY. Do ČELA jde pole a pod ním nálezy. Do BOKU jdou počty po
+     druzích jako rozcestník do sekcí a věta o tom, co se vlastně
+     prohledává. Je to kontext k seznamu, ne jeho pokračování, a zonová
+     doktrína ho do BOKU řadí i proto, že v ČELE smí stát právě jeden
+     hlavní seznam.
 
      Řádek v CLIENTS ukazuje součet za klienta, tedy počet zakázek.
      Odpracované hodiny z něj odešly s evidencí hodin, cenu neopisuje, ta
@@ -35,44 +49,29 @@
      Bez dotazu tu stojí poslední zakázky, protože prázdná drážka není
      důvod k prázdné desce. V čerstvé appce ale ještě žádné zakázky nejsou,
      a tehdy zůstane jen věta o tom, co se sem teprve dostane. Ta stojí
-     uprostřed volného místa, ne přilepená pod drážkou: deska, na které
+     uprostřed volného místa, ne přilepená pod polem: deska, na které
      visí dva řádky u horní hrany a pod nimi sedm set bodů nic, vypadá
-     jako porucha. -->
+     jako porucha.
+
+     ŽÁDNÝ MEDIÁLNÍ ANI KONTEJNEROVÝ DOTAZ TU NENÍ a nesmí přibýt.
+     Telefon a stůl mají mít týž povrch (03-design.md, závazné pravidlo).
+     Pole se nikam nestěhuje a nemění se na podtrženou variantu: horní
+     lišta s trvalým hledáním je nejrozpoznatelnější znak webové appky,
+     což doktrína nepřipouští. Strop 564, tedy ČELO, jí dává
+     preview/app.css jako každému přímému potomkovi plochy. -->
 <style>
-  /* Drážka je vstupní pole, ne obrázek pole. Materiál si drží systém,
-     tady se z něj jen sundá výbava, kterou prohlížeč přidává inputům.
-     Obsah je inkoustový, protože je to obsah. Systémová šedá patří
-     výzvě v prázdné drážce. */
-  .s-hledani .groove {
-    width: 100%;
-    font: inherit;
-    font-size: var(--t5);
-    line-height: var(--t5-lh);
-    color: var(--ink);
-    border: 0;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-  .s-hledani .groove:focus { outline: none; }
-  .s-hledani .groove::placeholder { color: var(--ink-3); }
-  .s-hledani .groove::-webkit-search-cancel-button { display: none; }
-
   /* Přeplnění. Dlouhé jméno klienta se zalomí uvnitř svého sloupce
-     a částka nad milion si vedle něj drží vlastní. */
-  .s-hledani .item > div { min-width: 0; }
-  .s-hledani .item .txt,
-  .s-hledani .item .sub { overflow-wrap: anywhere; }
+     a částka vedle něj si drží vlastní. Součástka má min-width: 0
+     z knihovny, tady se doplňuje jen zalomení dlouhého slova. */
+  .s-hledani .q-polozka .telo { overflow-wrap: anywhere; }
 
-  /* Nadpis skupiny začíná na téže svislici jako řádky pod ním. Etalon mu
-     dává vodorovné odsazení 16, protože tolik má mít i řádek seznamu,
-     jenže .item má dnes 12px 0 a šestnáctka na něj čeká na krok, který
-     sáhne na app.css i na devět fragmentů naráz. Do té doby by nadpis
-     odsazený o 16 stál nad řádky neodsazenými o nic. */
-  .s-hledani .skupina { padding-inline: 0; }
+  /* Číslo vpravo od nálezu. Nezalomí se a drží tabulkové číslice, aby
+     se částky pod sebou srovnaly na řádu, ne na písmenu. */
+  .s-hledani .q-polozka > .akce { white-space: nowrap; color: var(--ink-2); }
 
-  /* Nálezy si berou volné místo pod drážkou. Se skupinami se tím nehne
+  /* Nálezy si berou volné místo pod polem. Se skupinami se tím nehne
      nic, protože se roste jen do plusu, ale prázdno se v tom místě
-     vystředí místo toho, aby se drželo drážky.
+     vystředí místo toho, aby se drželo pole.
 
      Změřeno na iPhonu Air (402 na 874): v čerstvé appce zůstávalo pod
      dvouřádkovou větou 544 bodů holé desky, tedy 72 procent, a vypadalo
@@ -82,12 +81,32 @@
   .s-hledani [data-p="nalezy"] { flex-grow: 1; display: flex; flex-direction: column; }
   .s-hledani [data-p="nalezy"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
 
-  /* Rozcestník v BOKU. Řádek je popisek vlevo a počet vpravo, tedy táž
-     hustota jako každý jiný řádek s hodnotou, tedy 44 bodů, ne hustých
-     36: ťuká se na něj a přiveze svoji skupinu k horní hraně plochy,
-     takže drží spodní mez cíle dotyku z doktríny. Prázdný rozcestník mizí docela,
-     protože nad jedinou skupinou by to byl opis nadpisu pod ním. */
-  .s-hledani [data-p="rozcestnik"]:empty { display: none; }
+  /* Panel našeptávače. Když k dotazu žádný příkaz nesedí, modul do něj
+     nic nezapíše a panel se schová docela: prázdná plocha s elevací 8
+     pod polem vypadá jako porucha. Pravidlo přebíjí to, co si panel
+     nese z knihovny, proto stojí tady. */
+  .s-hledani .q-naseptavac .nalezy:empty,
+  .s-hledani .q-naseptavac .nalezy[hidden] { display: none; }
+
+  /* Příkazy v panelu si berou sazbu z desky Actions celou, i s tím, jak
+     vypadá ztlumený úkon; opsat ji sem by znamenalo druhou sazbu a ty
+     dvě se jednoho dne rozejdou. Jedno z té sazby ale platit nesmí:
+     seznam na desce přetéká zápornými okraji 16 bodů přes okraj plochy,
+     aby ztmavnutí pod prstem sahalo až k hraně. V panelu není plocha,
+     ale ořezaná krabice (overflow: hidden z knihovny), takže by se
+     přetečení useklo. Vrací se proto na nulu, sazba řádku se nemění. */
+  .s-hledani .q-naseptavac .s-ukony .q-seznam { margin-left: 0; margin-right: 0; }
+
+  /* Rozcestník v BOKU. Řádek je popisek vlevo a počet vpravo; ťuká se
+     na něj a přiveze svoji skupinu k horní hraně plochy, takže je to
+     .q-polozka, ne etalonový .row: etalonový řádek nese údaj, tenhle
+     se dá zmáčknout (knihovna.css, oddíl SEZNAM). Cíl dotyku 44 bodů
+     si komponenta drží sama.
+
+     Prázdný rozcestník mizí docela, protože nad jedinou skupinou by to
+     byl opis nadpisu pod ním. Pravidlo musí přebít display: flex
+     z .q-seznam, proto je psané na obě třídy. */
+  .s-hledani .q-seznam[data-p="rozcestnik"]:empty { display: none; }
 </style>
 <div class="phone">
   <div class="screen s-hledani">
@@ -99,41 +118,66 @@
 
     <div class="stage">
 
-      <input class="groove mt3" data-pole="dotaz" type="text" value="Klient A"
-             placeholder="Hledat" aria-label="Hledat"
-             inputmode="search" enterkeyhint="search"
-             autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="q-naseptavac mt3">
+        <div class="q-pole s-ikonou">
+          <i class="ikona">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="11" cy="11" r="6"/>
+              <path d="M15.5 15.5L20 20"/>
+            </svg>
+          </i>
+          <input class="q-pole-vstup" data-pole="dotaz" type="text" value="Klient A"
+                 placeholder="Hledat" aria-label="Hledat"
+                 inputmode="search" enterkeyhint="search"
+                 autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <!-- Příkazy, tedy co se dá udělat. Řádky sem opisuje modul z desky
+             Actions, i s tím, jak vypadá ztlumený úkon. -->
+        <div class="nalezy" data-p="prikazy" hidden></div>
+      </div>
 
       <div data-p="nalezy">
 
-        <span class="skupina mt3" data-skupina="Jobs">Jobs</span>
-        <div class="list">
-          <div class="item" data-go="zakazka" data-id="z001">
-            <div>
-              <div class="txt">001 Klient A</div>
-              <div class="sub">Zakázka 001, stavba</div>
-            </div>
-            <span class="side txt tab">60 000</span>
+        <div class="q-karta mt3" data-skupina="Jobs">
+          <div class="q-karta-hlava">
+            <span class="telo"><span class="nadpis">Jobs</span></span>
+          </div>
+          <div class="q-seznam">
+            <button class="q-polozka klik" type="button" data-go="zakazka" data-id="z001">
+              <span class="telo">
+                <span>001 Klient A</span>
+                <span class="druhy">Zakázka 001, stavba</span>
+              </span>
+              <span class="akce tab">60 000</span>
+            </button>
           </div>
         </div>
 
-        <span class="skupina mt3" data-skupina="Clients">Clients</span>
-        <div class="list">
-          <div class="item" data-go="klient" data-id="k1">
-            <div>
-              <div class="txt">Klient A</div>
-              <div class="sub">1 zakázka</div>
-            </div>
+        <div class="q-karta mt3" data-skupina="Clients">
+          <div class="q-karta-hlava">
+            <span class="telo"><span class="nadpis">Clients</span></span>
+          </div>
+          <div class="q-seznam">
+            <button class="q-polozka klik" type="button" data-go="klient" data-id="k1">
+              <span class="telo">
+                <span>Klient A</span>
+                <span class="druhy">1 zakázka</span>
+              </span>
+            </button>
           </div>
         </div>
 
-        <span class="skupina mt3" data-skupina="Capture">Capture</span>
-        <div class="list">
-          <div class="item" data-go="hromadka" data-id="w4">
-            <div>
-              <div class="txt">Rozsah pipeline</div>
-              <div class="sub">z hovoru, před 7 dny</div>
-            </div>
+        <div class="q-karta mt3" data-skupina="Capture">
+          <div class="q-karta-hlava">
+            <span class="telo"><span class="nadpis">Capture</span></span>
+          </div>
+          <div class="q-seznam">
+            <button class="q-polozka klik" type="button" data-go="hromadka" data-id="w4">
+              <span class="telo">
+                <span>Rozsah pipeline</span>
+                <span class="druhy">z hovoru, před 7 dny</span>
+              </span>
+            </button>
           </div>
         </div>
 
@@ -143,19 +187,19 @@
            věta o tom, co se prohledává. Obojí kreslí modul, protože obojí
            závisí na dotazu. -->
       <div class="deska-bok mt3">
-        <div class="list" data-p="rozcestnik">
-          <div class="row" data-akce="skoc" data-skupina="Jobs">
-            <span class="k">Jobs</span>
-            <span class="v tab">1</span>
-          </div>
-          <div class="row" data-akce="skoc" data-skupina="Clients">
-            <span class="k">Clients</span>
-            <span class="v tab">1</span>
-          </div>
-          <div class="row" data-akce="skoc" data-skupina="Capture">
-            <span class="k">Capture</span>
-            <span class="v tab">1</span>
-          </div>
+        <div class="q-seznam" data-p="rozcestnik">
+          <button class="q-polozka klik" type="button" data-akce="skoc" data-skupina="Jobs">
+            <span class="telo"><span>Jobs</span></span>
+            <span class="akce tab">1</span>
+          </button>
+          <button class="q-polozka klik" type="button" data-akce="skoc" data-skupina="Clients">
+            <span class="telo"><span>Clients</span></span>
+            <span class="akce tab">1</span>
+          </button>
+          <button class="q-polozka klik" type="button" data-akce="skoc" data-skupina="Capture">
+            <span class="telo"><span>Capture</span></span>
+            <span class="akce tab">1</span>
+          </button>
         </div>
         <span class="lbl mt3" data-p="zdroje">Hledá se v zakázkách, klientech,
           zápisech, rozhodnutích i nabídkách</span>

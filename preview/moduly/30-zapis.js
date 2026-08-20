@@ -122,6 +122,30 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     setTimeout(function () { radek.classList.remove('prirustek'); }, 380);
   }
 
+  /** Odkrytí se pohybem. Součástka, která se objeví, musí přijet, ne
+      skočit, a atribut hidden se animovat nedá: mezi none a blokem není
+      nic mezi. Pohyb se proto nasadí až v tom kroku, kdy prvek opravdu
+      přibyl, a je to tentýž .prirustek z pohyb.css, jaký dostane nový
+      řádek v seznamu.
+
+      Beze změny stavu se nespustí nic. Kresli běží při každé změně dat
+      a tik každou vteřinu, takže by se jinak pruh nahrávání rozjížděl
+      pořád dokola. */
+  function objev(el, klic, stav) {
+    var x = p(el, klic);
+    if (!x || x.hidden === !stav) return x;
+    x.hidden = !stav;
+    if (stav) zasun(x);
+    return x;
+  }
+
+  /** První písmeno jména do podobizny. Bere se z vypsaného jména, ne
+      z klíče člověka: klíč je technický a nemusí začínat písmenem. */
+  function iniciala(kdo) {
+    var jm = (D.jmenoCloveka(kdo) || '').trim();
+    return jm ? jm.charAt(0).toUpperCase() : '';
+  }
+
   // Kolik řádků smí přibýt po jednom. Když se vymění celý seznam, není to
   // přírůstek, ale jiný obsah, a ten přijede jako deska, viz najezd().
   var PRIRUSTKU = 3;
@@ -355,10 +379,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // se ptá jediné věci, totiž jestli medailon nahrává. Vlastní příznak
   // by se s rámem dřív nebo později rozešel.
   //
-  // Nic tu nevystupuje. Medailon je zamáčknutý v lůžku, průběh zvuku je
-  // rytina a zbytek je typografie. Jediný vystouplý předmět, tlačítko
-  // zpátky, je vidět jen v klidu, kdy se sem člověk dostal odjinud než
-  // gestem a jinak by neměl kudy ven.
+  // OBRAZOVKA, NA KTERÉ SE NĚCO DĚJE, TO MUSÍ BÝT VIDĚT. Od 20. srpna
+  // nese stav trojice součástek z knihovny a všechny tři se hýbou:
+  // štítek s tečkou (běží záznam), neurčitý pruh (délka se zatím neví)
+  // a kostra místo slov (čeká se na první větu z přepisu). Kreslí je
+  // kresliZapis() a kresliCekani() níž, obojí se pouští při každé změně
+  // stavu i z tiku jako pojistka.
+  //
+  // Tlačítko zpátky je vidět jen v klidu, kdy se sem člověk dostal
+  // odjinud než gestem a jinak by neměl kudy ven.
   // ============================================================
 
   var nahravka = null;
@@ -376,6 +405,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function ukazSlova(el, slova, dosedlo) {
     var x = pis(el, 'slova', slova || '');
     if (x && dosedlo) P.tikni(x);
+    kresliCekani(el);
+  }
+
+  /** Kostra místo slov, dokud přepis nevrátí první větu. Je to jediné
+      místo v Capture, kde se opravdu čeká na data, a čeká se vteřiny:
+      rozpoznávání se rozjíždí, když už mikrofon slyší.
+
+      Kostra a slova se střídají, nestojí pod sebou. Oba bloky mají
+      výšku dvou řádků T5, tedy 40 bodů, takže při prvním slově nic
+      neposkočí. Když přepis neběží, tedy když je mikrofon vypnutý nebo
+      ho prohlížeč neumí, kostra se nekreslí vůbec: čekat na něco, co
+      nepřijde, by byla lež. Důvod v takovém případě řekne nápověda
+      pod medailonem. */
+  function kresliCekani(el) {
+    var slova = p(el, 'slova');
+    var ceka = !!(nahravka && nahravka.prepisuje) && !(slova && slova.textContent);
+    if (slova) slova.hidden = ceka;
+    objev(el, 'cekam', ceka);
   }
 
   function zacniPrepis(el) {
@@ -443,6 +490,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function kresliZapis(el) {
     var bezi = !!nahravka;
     pis(el, 'stav', bezi ? 'Nahrávám' : 'Capture');
+    // Štítek stavu. Barva a tečka patří běžícímu záznamu, tedy stavu,
+    // který něco znamená; v klidu je štítek neutrální a tečka se
+    // nekreslí vůbec. Text se píše do vnitřního span, ne do štítku,
+    // jinak by se s ním přepsala i tečka.
+    var chip = p(el, 'stavChip');
+    if (chip) chip.classList.toggle('pozor', bezi);
+    ukaz(el, 'tecka', bezi);
+    // Neurčitý pruh běží jen při nahrávání. Délka nahrávky je známá až
+    // v okamžiku, kdy se pustí medailon, takže určitý pruh by musel
+    // lhát o procentech.
+    objev(el, 'pruh', bezi);
     // Čas při nahrávání píše rám, tady se jen sráží zpátky na nulu,
     // aby na obrazovce nezůstala viset délka minulé nahrávky.
     // Se slovy je to stejné, a navíc: ve fragmentu je pod vlnou ukázková
@@ -453,6 +511,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'cas', '00:00');
       ukazSlova(el, '');
     }
+    // Při nahrávání se o kostru stará ukazSlova(), ale první snímek
+    // přijde dřív než první slovo: bez tohohle řádku by kostra naskočila
+    // až s prvním výsledkem přepisu, tedy přesně v tu chvíli, kdy už
+    // není na co čekat.
+    kresliCekani(el);
     pis(el, 'napoveda', napovedaZapisu());
     ukaz(el, 'zpatky', !bezi);
   }
@@ -512,16 +575,38 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return 'zatím bez návrhu';
   }
 
-  /** Řádek Inboxu. Cizí zápis se přizná v podřádku, ten vlastní ne:
-      pod filtrem Já by "David" stálo u každého řádku a neneslo by to
-      žádnou informaci. Kdo zápis pořídil, se dá přepsat v otevřeném
-      zápisu nahoře, tedy tam, kde je vidět celý. */
-  function polozkaZapisu(w) {
-    var cizi = !D.moje(w) ? ', ' + D.jmenoCloveka(w.kdo) : '';
-    return '<div class="item" data-akce="zarad" data-id="' + esc(w.id) + '">' +
-      '<div><div class="txt">' + esc(w.text) + '</div>' +
-      '<div class="sub">' + esc(popisNavrhu(w) + cizi) + '</div></div>' +
-      '<span class="side sub">' + esc(D.pred(w.cas)) + '</span></div>';
+  /** Řádek Inboxu, tedy .q-polozka o dvou řádcích s akcí vpravo.
+
+      VLEVO PODOBIZNA, kdo zápis pořídil, ale jen když se kreslí celému
+      seznamu: podmínka je táž jako u přepínače Já a Všichni, tedy že
+      v hromádce leží zápisy víc lidí. Seznam se dvěma různými začátky
+      řádku se nedá přejet okem a jedno písmeno u každého řádku pod
+      filtrem Já nenese žádnou informaci. Iniciála je pro oči, ne pro
+      odečítač: písmeno D se nahlas přečíst nedá, tak je podobizna
+      aria-hidden a jméno stojí celé v titulku a v otevřeném zápisu,
+      tedy tam, kde se dá i přepsat.
+
+      VPRAVO ŠTÍTEK S DRUHEM, tedy odkud zápis přišel. Doktrína nahrazuje
+      doutnavku právě tímhle tvarem (03-design.md, Co se stalo se starými
+      předměty): tečka 8 bodů a slovo. Barvu nemá, druh záznamu je
+      kategorie, ne stav, a barva se v appce objeví jen tam, kde něco
+      znamená.
+
+      Čas se přestěhoval do podřádku k návrhu. Vpravo je místo pro jednu
+      věc a druh záznamu je ta, podle které se pozná, co s řádkem bude:
+      hlas se přečte, fotka se zařadí. */
+  function polozkaZapisu(w, sPodobiznou) {
+    var kdo = sPodobiznou && iniciala(w.kdo);
+    return '<button class="q-polozka klik" type="button" data-akce="zarad" data-id="' +
+      esc(w.id) + '">' +
+      (kdo ? '<span class="q-avatar mala" aria-hidden="true" title="' +
+        esc(D.jmenoCloveka(w.kdo)) + '">' + esc(kdo) + '</span>' : '') +
+      '<span class="telo"><span>' + esc(w.text) + '</span>' +
+      '<span class="druhy">' + esc(popisNavrhu(w) + ', ' + D.pred(w.cas)) +
+      '</span></span>' +
+      '<span class="akce"><span class="q-chip mala"><i class="tecka"></i>' +
+      esc(w.zdroj) + '</span></span>' +
+      '</button>';
   }
 
   // Filtr Já a Všichni. Je to rytina nad seznamem, ne předmět, a kreslí

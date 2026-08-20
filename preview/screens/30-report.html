@@ -25,15 +25,21 @@
      od poslední faktury. Kalendář znamená dvě obrazovky a rozhodování,
      tohle je jedno ťuknutí. Člověk jsou dvě: já a všichni.
 
-     Dva zapuštěné voliče, ne dvě řady rytých slov. Období a člověk jsou
-     dvě nezávislé otázky a jeden jezdec nemůže poctivě nést dva stavy,
-     tak má každá otázka vlastní drážku s jezdcem (vzor .volic
-     v etalon.css, stisk segmentu obrácením světla podle Afacanc38,
-     Uiverse.io, MIT). Na stole stojí drážka nastojato, protože dráha
-     BOKU měří 270 bodů a tři segmenty vedle sebe by z popisku OD FAKTURY
-     nechaly tři písmena. Voliče jsou zapuštěné, do rozpočtu vystouplých
-     ploch se nepočítají, a segmenty jsou tlačítka, takže na ně dojde
-     i tabulátor: na PC se chodí klávesnicí.
+     DVOJE ZÁLOŽKY, NE DVĚ ZAPUŠTĚNÉ DRÁŽKY. Období a člověk jsou dvě
+     nezávislé otázky a jeden jezdec nemůže poctivě nést dva stavy, tak
+     má každá otázka vlastní pás záložek (q-tabs z preview/knihovna.css,
+     HeroUI tabs.js). Do 20. srpna to byly zapuštěné voliče .volic
+     a na stole se drážka stavěla NASTOJATO, tedy měnila směr rozvržení.
+     Změřeno bránou preview/shoda.js: segment měřil na telefonu 46 bodů
+     a na stole 44, tedy táž součástka dvou různých výšek. Záložky mají
+     jednu výšku a jeden směr na obou šířkách. Záložka je tlačítko, takže
+     na ni dojde i tabulátor: na PC se chodí klávesnicí.
+
+     PO LIDECH JE TABULKA, NE VĚTA. q-tabulka se řazením a zebrou stojí
+     pod grafem a nese tři sloupce: člověk, commity, revize. Táž čísla
+     jsou i v textu na papíru, protože ten jde do schránky a tabulka do
+     schránky nejde; tabulka je na displeji ke srovnání dvou lidí očima,
+     text je k odeslání. Řadí se ťuknutím do hlavičky sloupce.
 
      Commity jsou jediné hlavní číslo obrazovky a nesou T1, tedy 60 bodů
      ze stupnice, ne 64 z místního přepisu. Vedle nich stávaly hodiny
@@ -96,12 +102,23 @@
 
   /* Mikropopisek pod hlavním číslem je věta, ne ražený štítek: verzálky
      s prokládáním T6 by z "commitů, 1 200 přidaných" udělaly nápis na
-     plechu. Velikost a rytinu nese dál .lbl ze stupnice. */
-  .s-report .dvojice .lbl { text-transform: none; letter-spacing: 0; }
+     plechu. Velikost nese dál .lbl ze stupnice. */
+  .s-report .souhrn .lbl { text-transform: none; letter-spacing: 0; }
 
-  /* Delší popisek segmentu (OD FAKTURY) se musí vejít i do rámečku
-     galerie, který je užší než každý skutečný telefon. */
-  .s-report .volic .seg { padding: 8px 2px; }
+  /* Souhrnná karta s hlavním číslem. Karta si nese vlastní plochu, tak
+     nepotřebuje nic než odsazení těla; hero uvnitř zůstává hero, tedy
+     jediné velké číslo obrazovky.
+     Popisek záložky se musí vejít i do rámečku galerie (302 bodů), a to
+     je užší než každý skutečný telefon: OD FAKTURY je nejdelší popisek
+     v pásu a bere si odsazení 6, ne 12. */
+  .s-report .q-tab { padding: 4px 6px; }
+
+  /* Tabulka po lidech. Sloupec se jménem si bere, co zbude, čísla mají
+     tabulkové číslice z komponenty. Zalomit se smí jen jméno: číslo
+     na dvou řádcích se čte jako dvě čísla. */
+  .s-report .q-tabulka th:first-child,
+  .s-report .q-tabulka td:first-child { width: 100%; overflow-wrap: anywhere; }
+  .s-report .q-tabulka th.razeni { white-space: nowrap; }
 
   /* Legenda. Vzorek má vypadat jako to, co pojmenovává, tedy tvarem
      sloupce, ne čtvercem. Řádek se srovnává na výšku vzorku, ne na
@@ -180,7 +197,7 @@
   .s-report .papir {
     flex: 1 1 0; min-height: calc(8 * var(--t5-lh)); overflow-y: auto; scrollbar-width: none;
     padding: 12px 14px; border-radius: 4px; background: var(--surf-a);
-    box-shadow: inset 0 0 0 1px var(--rule-d), 0 1px 0 var(--rule-l);
+    box-shadow: inset 0 0 0 1px var(--rule-d);
   }
   .s-report .papir::-webkit-scrollbar { display: none; }
   /* Samotný tisk. Odřádkování se musí zachovat, jinak se ze souhrnu stane
@@ -199,16 +216,17 @@
   .s-report .prazdno,
   .s-report .deska-bok { margin-bottom: var(--s3); }
 
-  /* NA KRÁTKÉM DISPLEJI JDE MÍSTO TEXTU, NE GRAFU. Papír je jediný pružný
-     kus obrazovky, takže co si vezme hlava, vezme si z počtu vidět řádků.
-     Změřeno na iPhonu SE (375x667): hlava s grafem nechala papíru 77 bodů,
-     tedy necelé čtyři řádky z patnáctiřádkového reportu. Odchází graf, ne
-     číslo: co graf říká slovy, zůstane ve větě o okně v BOKU. Mez je nad
-     iPhonem SE (667) a pod nejmenším současným displejem (812). */
-  @media (max-height: 740px) {
-    .s-report .graf { display: none; }
-    .s-report .dvojice .hero { font-size: var(--t1s); line-height: var(--t1s-lh); }
-  }
+  /* CO TU STÁLO DO 20. SRPNA A PROČ JE TO PRYČ: @media (max-height: 740px),
+     které na krátkém displeji schovávalo celý graf týdnů a zmenšovalo
+     hlavní číslo z T1 na T1s. Byl to dotaz, který MĚNIL POČET SOUČÁSTEK
+     A VELIKOST PÍSMA podle rozměru okna, tedy přesně to, co doktrína
+     zakazuje (docs/03-design.md, oddíl ZÁVAZNÉ PRAVIDLO: mediální dotaz
+     smí měnit jenom rozvržení). Report by na iPhonu SE byl jiná obrazovka
+     než na telefonu o dvě stě bodů vyšším.
+     Co ten dotaz řešil, řeší dál papír sám: má dolní mez osm řádek
+     (min-height níž) a když se s ním hlava na desku nevejde, roluje
+     plocha. Rolování je přiznaná výjimka v preview/check.js a je to
+     levnější cena než druhá kompozice obrazovky. */
 
   /* PROČ 1186 A NE PRÁH DRAH. Dráhy jsou dvě podle šířky PLOCHY, ne okna,
      jenže dotaz na kontejner smí obarvit jen POTOMKY kontejneru a
@@ -229,23 +247,13 @@
        i roztažení hlavičky a BOK by dosedl vedle data. */
     body.app .view > .screen.s-report > .stage > .head-line { grid-column: 1 / -1; }
 
-    /* Volič nastojato. Dráha BOKU měří 270 bodů a tři segmenty vedle sebe
-       by z popisku OD FAKTURY nechaly tři písmena s výpustkou. Drážka
-       i jezdec zůstávají, mění se osa.
-       Průhledný rám, kterým si segment ve vodorovné drážce bere cíl
-       ťuknutí na 44 bodů, tady odchází: nastojato by si ho dva sousední
-       segmenty braly navzájem, tedy přesně ta vada, kvůli které mají dvě
-       drážky pod sebou odstup 12. Cíl proto drží min-height 44 napřímo,
-       což je v dráze o 270 bodech místa dost, a odstup dvou voličů klesá
-       na s1, protože žádný přesah přes drážku nezbyl. */
-    .s-report .deska-bok .volic { flex-direction: column; }
-    .s-report .deska-bok .volic .seg { border: 0; margin: 0; min-height: 44px; padding: 8px 12px; }
-    .s-report .deska-bok .volic .jezdec {
-      left: 3px; right: 3px; width: auto;
-      height: calc((100% - 6px) / var(--segu));
-      transform: translateY(calc(var(--seg) * 100%));
-    }
-    .s-report .deska-bok .volic + .volic { margin-top: var(--s1); }
+    /* CO TU STÁLO DO 20. SRPNA: volič nastojato, tedy flex-direction
+       column na drážce v BOKU, jiné odsazení segmentu a jiná geometrie
+       jezdce. Byl to dotaz, který MĚNIL SMĚR ROZVRŽENÍ a tvar součástky,
+       a měřilo se na něm 46 bodů výšky segmentu na telefonu proti 44 na
+       stole (preview/shoda.js). Záložky q-tabs stojí naležato na obou
+       šířkách a v dráze o 270 bodech se do nich tři popisky vejdou,
+       protože záložka se smrskne na obsah a OD FAKTURY má odsazení 6. */
   }
 </style>
 <div class="phone">
@@ -275,13 +283,19 @@
       <!-- ČELO. Hlava s hlavním číslem, stupnice týdnů, tlačítko a papír. -->
       <div class="telo mt2" data-p="telo">
 
-        <!-- Commity velké. Do textu na papíru žádná značka ani hierarchie
-             nepatří, ten jde do schránky a v mailu by z ní zbyl binec.
-             Bez souboru zvenku se celý blok schová: nula by tvrdila, že se
+        <!-- Souhrn jako karta s jedním velkým číslem. Karta má vlastní
+             plochu, takže se souhrn oddělí od stupnice pod ním bez další
+             linky (pořadí oddělování: mezera, linka, teprve plocha, a tady
+             už jsou obě předchozí vyčerpané hlavičkou a čárou nad tělem).
+             Do textu na papíru žádná značka ani hierarchie nepatří, ten
+             jde do schránky a v mailu by z ní zbyl binec.
+             Bez souboru zvenku se celá karta schová: nula by tvrdila, že se
              nic nenacommitovalo, kdežto pravda je, že se to neví. -->
-        <div class="dvojice" data-p="git">
-          <div class="hero"><span data-p="commity">27</span></div>
-          <span class="lbl mt1" data-p="commityPod">commitů, 1&nbsp;200 přidaných, 340 ubraných</span>
+        <div class="q-karta souhrn" data-p="git">
+          <div class="q-karta-telo">
+            <div class="hero"><span data-p="commity">27</span></div>
+            <span class="lbl mt1" data-p="commityPod">commitů, 1&nbsp;200 přidaných, 340 ubraných</span>
+          </div>
         </div>
 
         <!-- Týdny okna souboru na panelu, oddělené linkou a vzduchem.
@@ -305,6 +319,31 @@
           </div>
         </div>
 
+        <!-- Po lidech. Tabulka se řazením a zebrou, tři sloupce: kdo,
+             kolik commitů a kolik revizí. Čísla jsou z window.Etalon.zvenku
+             .tym() za okno souboru, tedy za JINÉ období než zbytek reportu,
+             a říká to mikropopisek o okně v BOKU.
+             Řadí se ťuknutím do hlavičky, značka řazení je šipka v hlavičce
+             a stav nese aria-sort, takže ho přečte i odečítač obrazovky.
+             Bez souboru zvenku se celý blok schová: prázdná tabulka
+             s hlavičkou je nábytek bez obsahu. -->
+        <div class="mt3" data-p="lideBlok">
+          <span class="lbl">Po lidech</span>
+          <table class="q-tabulka tesna zebra najeti mt1">
+            <thead>
+              <tr>
+                <th class="razeni" data-akce="razeni" data-klic="jm" aria-sort="ascending">Člověk<span class="sip" aria-hidden="true">&uarr;</span></th>
+                <th class="razeni cislo" data-akce="razeni" data-klic="commitu">Commity<span class="sip" aria-hidden="true">&uarr;</span></th>
+                <th class="razeni cislo" data-akce="razeni" data-klic="revizi">Revize<span class="sip" aria-hidden="true">&uarr;</span></th>
+              </tr>
+            </thead>
+            <tbody data-p="lide">
+              <tr><td>David</td><td class="cislo">18</td><td class="cislo">2</td></tr>
+              <tr><td>Max</td><td class="cislo">9</td><td class="cislo">1</td></tr>
+            </tbody>
+          </table>
+        </div>
+
         <!-- Zkopírovat stojí NAD papírem, ne pod ním. Papír je jediný
              pružný kus obrazovky, takže tlačítko pod ním sedělo pokaždé
              jinde podle délky reportu; nad ním má pevné místo a nese
@@ -312,7 +351,7 @@
              žebříku knihoven: 44 je cíl dotyku z doktríny (bod 9) a měří
              ho preview/projdi.js. -->
         <div class="center mt2">
-          <button class="pill solid" data-akce="kopiruj">Zkopírovat</button>
+          <button class="q-btn plny akcent" type="button" data-akce="kopiruj">Zkopírovat</button>
         </div>
 
         <div class="papir mt1" data-lenis-prevent>
@@ -367,24 +406,31 @@ VYSTAVENÉ FAKTURY
            když je v přístroji víc lidí. -->
       <div class="deska-bok mt2">
 
-        <div class="volic" data-rada="obdobi" style="--segu:3"
-             role="group" aria-label="Období reportu">
-          <i class="jezdec" aria-hidden="true"></i>
-          <button class="seg on" type="button" data-akce="obdobi" data-id="tyden"
-                  aria-pressed="true">Týden</button>
-          <button class="seg" type="button" data-akce="obdobi" data-id="mesic"
-                  aria-pressed="false">Měsíc</button>
-          <button class="seg" type="button" data-akce="obdobi" data-id="odFaktury"
-                  aria-pressed="false">Od faktury</button>
+        <!-- Poloha jezdce se dosazuje proměnnými --tab-x a --tab-w, ne
+             přepsáním značek: přepsat pás naslepo by shodilo zaostření
+             z klávesnice zrovna z té záložky, kterou právě někdo zmáčkl.
+             Čísla v calc jsou odsazení pásu 4 a mezera 8 (--u) z
+             preview/knihovna.css, dosazuje je 75-report.js. -->
+        <div class="q-tabs" data-rada="obdobi" role="tablist"
+             aria-label="Období reportu">
+          <i class="q-tabs-ukazatel" aria-hidden="true"
+             style="--tab-w: calc((100% - 24px) / 3); --tab-x: 4px"></i>
+          <button class="q-tab" type="button" role="tab" data-akce="obdobi" data-id="tyden"
+                  aria-selected="true">Týden</button>
+          <button class="q-tab" type="button" role="tab" data-akce="obdobi" data-id="mesic"
+                  aria-selected="false">Měsíc</button>
+          <button class="q-tab" type="button" role="tab" data-akce="obdobi" data-id="odFaktury"
+                  aria-selected="false">Od faktury</button>
         </div>
 
-        <div class="volic" data-rada="kdo" style="--segu:2;--seg:1"
-             role="group" aria-label="Čí práce">
-          <i class="jezdec" aria-hidden="true"></i>
-          <button class="seg" type="button" data-akce="kdo" data-id="ja"
-                  aria-pressed="false">Já</button>
-          <button class="seg on" type="button" data-akce="kdo" data-id="vsichni"
-                  aria-pressed="true">Všichni</button>
+        <div class="q-tabs mt1" data-rada="kdo" role="tablist"
+             aria-label="Čí práce">
+          <i class="q-tabs-ukazatel" aria-hidden="true"
+             style="--tab-w: calc((100% - 16px) / 2); --tab-x: calc(4px + (100% - 16px) / 2 + 8px)"></i>
+          <button class="q-tab" type="button" role="tab" data-akce="kdo" data-id="ja"
+                  aria-selected="false">Já</button>
+          <button class="q-tab" type="button" role="tab" data-akce="kdo" data-id="vsichni"
+                  aria-selected="true">Všichni</button>
         </div>
 
         <!-- Legenda sedí u toho, co vysvětluje, ale v BOKU: v hlavičce
@@ -412,11 +458,13 @@ VYSTAVENÉ FAKTURY
         <!-- Klidová hustota, ne hustá: na řádek se ťuká, takže musí měřit
              aspoň 44 bodů (03-design.md, Přístupnost bod 9). Hustý řádek
              měří 36 a je pro výčty ke čtení, ne pro cíle pod prstem. -->
-        <div class="list mt2">
-          <div class="row" data-go="github" role="button" tabindex="0">
-            <span class="k">GitHub</span>
-            <span class="v">lidé, repozitáře, můj rok</span>
-          </div>
+        <div class="q-seznam mt2">
+          <button class="q-polozka klik" type="button" data-go="github">
+            <span class="telo">
+              <span>GitHub</span>
+              <span class="druhy">lidé, repozitáře, můj rok</span>
+            </span>
+          </button>
         </div>
 
       </div>
