@@ -280,10 +280,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return ven.slice(0, STROP);
   }
 
+  /** Kandidát na rozcestí, .q-polozka z knihovny: je to seznam, na který
+      se ťuká, ne tabulka údajů. */
   function radekCile(x) {
-    return '<div class="item" data-akce="cil" data-id="' + esc(x.id) + '">' +
-      '<div><div class="txt">' + esc(x.nadpis) + '</div>' +
-      '<div class="sub">' + esc(x.pod) + '</div></div></div>';
+    return '<button class="q-polozka klik" data-akce="cil" data-id="' + esc(x.id) + '">' +
+      '<span class="telo"><span class="jmeno">' + esc(x.nadpis) + '</span>' +
+      '<span class="druhy">' + esc(x.pod) + '</span></span></button>';
   }
 
   // ============================================================
@@ -329,7 +331,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       neviditelná a bez odpovědi na místě doteku by ruka nevěděla, jestli
       se něco stalo. Když to nešlo, zavrtí místo cuknutí hlavou, protože
       to je v celé appce znamení nemožného úkonu. */
-  function zkopiruj(x, text, co) {
+  function zkopiruj(el, x, text, co, klicCile) {
     Z.cvak('guma');
     doSchranky(text, function (ok) {
       if (!ok) {
@@ -339,8 +341,80 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       }
       cvakni(x);
       // Připomínka, ne oslava. Zkopírováno neznamená odesláno a appka
-      // to za nikoho neudělá.
+      // to za nikoho neudělá. Říká se to dvakrát a schválně: hláška je
+      // pro odečítač a pro člověka, který se dívá jinam, oznámení je
+      // u tlačítka, na které se právě ťuklo.
       rekni(co + ' ve schránce, odesíláš ty');
+      toast(el, co + ' ve schránce, odesíláš ty');
+      // Stupeň Kopie je za mnou, ale jen u tohohle protějšku: u jiného
+      // se schody vrátí na začátek, protože je to jiné oslovení.
+      if (klicCile) { zkopirovano = klicCile; if (A()) A().prekresli(); }
+    });
+  }
+
+  // ============================================================
+  // SCHODY OSLOVENÍ A OZNÁMENÍ
+  // ============================================================
+
+  /* Zkopírováno se drží v paměti modulu, ne v datech. Je to poloha ruky
+     nad jedním návrhem, ne vlastnost protějšku: po zavření appky má
+     obrazovka začít znovu od Kopie, protože po restartu už nikdo neví,
+     jestli se ten text opravdu poslal. Do db by to navíc přibylo jako
+     pole, které nemá co dělat v záloze ani ve frontě na server. */
+  var zkopirovano = '';
+
+  // Jak dlouho oznámení stojí. MUI Snackbar má autoHideDuration 6000,
+  // což je na potvrzení jednoho úkonu dlouho; appka má na hlášku vlastní
+  // dobu a tahle je stejná, aby v jednom přístroji nebyly dvě.
+  var TOAST_STOJI = 2600;
+  var toastCasovac = 0;
+  var toastStoji = false;
+
+  /** Oznámení o zkopírování, .q-toast z knihovny. Vysune se zpod spodní
+      skupiny, chvíli stojí a zajede zpátky; příchod i odchod drží
+      pohyb.css, tenhle modul jen přehazuje značku hidden. */
+  function toast(el, text) {
+    var t = q(el, 'toast');
+    if (!t) return;
+    t.textContent = text;
+    t.hidden = false;
+    toastStoji = true;
+    clearTimeout(toastCasovac);
+    toastCasovac = setTimeout(function () {
+      toastStoji = false;
+      t.hidden = true;
+    }, TOAST_STOJI);
+  }
+
+  /** Ve fragmentu stojí oznámení vidět, protože galerie ukazuje tvar
+      součástky, ne její tři vteřiny. V appce se má objevit až po
+      zkopírování, tak se při kresbě schová, dokud zrovna nestojí. */
+  function uklidToast(el) {
+    var t = q(el, 'toast');
+    if (t && !toastStoji) t.hidden = true;
+  }
+
+  /** Schody oslovení. Tři stupně a každý čte jeden skutečný fakt, ne
+      ozdobu:
+        Návrh    hotovo vždycky, když má obrazovka co ukázat
+        Kopie    hotovo, když se text tohohle protějšku opravdu zkopíroval
+        Po týdnu stupeň, na kterém stojím, když je vybraná varianta
+                 navazani, tedy když nepíšu poprvé, ale připomínám se
+     Stupeň "ted" je vždycky jeden, tedy ten první nehotový. */
+  function kresliKroky(el, klicCile, varianta) {
+    var host = q(el, 'kroky');
+    if (!host) return;
+    var kopie = zkopirovano === klicCile;
+    var navazani = varianta === 'navazani';
+    var stavy = ['hotovo', kopie ? 'hotovo' : '', navazani ? 'ted' : ''];
+    // Ted je první nehotový stupeň. Když se píše navázání, je to rovnou
+    // třetí, protože první dva jsou za mnou z minulého týdne.
+    if (!navazani) stavy[kopie ? 2 : 1] = 'ted';
+    [].forEach.call(host.querySelectorAll('.q-krok'), function (krok, i) {
+      krok.classList.toggle('hotovo', stavy[i] === 'hotovo');
+      krok.classList.toggle('ted', stavy[i] === 'ted');
+      var znak = krok.querySelector('.q-krok-znak');
+      if (znak) znak.textContent = stavy[i] === 'hotovo' ? '\u2713' : String(i + 1);
     });
   }
 
@@ -378,7 +452,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         }
 
         if (akce === 'predmet') {
-          zkopiruj(t, t.dataset.text || '', 'Předmět');
+          // Předmět není celá zpráva, tak stupeň Kopie neposouvá.
+          zkopiruj(el, t, t.dataset.text || '', 'Předmět', '');
           return;
         }
 
@@ -388,7 +463,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           // ruční úpravy. Druhé zavolání šablony by mohlo vydat něco
           // jiného a nikdo by si toho nevšiml.
           var telo = q(el, 'text');
-          zkopiruj(t, telo ? telo.textContent : '', 'Text');
+          zkopiruj(el, t, telo ? telo.textContent : '', 'Text', el.dataset.cil || '');
         }
       });
     },
@@ -400,15 +475,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Tři stavy a všechny tři jsou normální provoz: mám komu psát,
       // nemám a je z čeho vybrat, nemám a není.
       var seznam = k ? [] : kandidati();
+      uklidToast(el);
       ukaz(el, 'cil', !!k);
       ukaz(el, 'vyber', !k && seznam.length > 0);
       ukaz(el, 'prazdno', !k && seznam.length === 0);
 
       if (!k) {
         // Teplota patří protějšku, ne obrazovce. Bez protějšku se musí
-        // uklidit, jinak by v rohu zůstala viset po tom předchozím
-        // a tvrdila by něco o seznamu, ve kterém jsou obojí.
-        pis(el, 'teplota', '');
+        // uklidit, jinak by v rohu zůstal viset štítek po tom předchozím
+        // a tvrdil by něco o seznamu, ve kterém jsou obojí. Prázdný
+        // štítek se schová celý, protože štítek bez slova je plocha
+        // bez významu.
+        var stitekPryc = pis(el, 'teplota', '');
+        if (stitekPryc) stitekPryc.hidden = true;
         slozeni(q(el, 'seznam'), seznam.map(radekCile).join(''));
         // Rozcestí dosedne po řádcích, ale jen při vstupu na obrazovku.
         // Při aktualizaci by seznam poskakoval pod rukama, a kresli()
@@ -422,7 +501,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var varianty = S.varianty(kanal);
       var varianta = volbaVarianty(el, varianty);
 
-      pis(el, 'teplota', k.teply ? 'Teplý kontakt' : 'Studený kontakt');
+      // Štítek teploty. Barva v něm znamená právní stav, ne odstín
+      // vztahu: studenému kontaktu se nesmí psát e-mailem (480/2004 Sb.),
+      // a to je jediné místo na obrazovce, kde barva něco znamená.
+      // Slovo je ve štítku vždycky, barva nenese údaj sama.
+      var stitek = pis(el, 'teplota', k.teply ? 'Teplý kontakt' : 'Studený kontakt');
+      if (stitek) {
+        stitek.hidden = false;
+        stitek.classList.toggle('varovani', !k.teply);
+        stitek.classList.toggle('uspech', !!k.teply);
+      }
+      // Klíč protějšku pro schody: zkopírováno platí pro tenhle jeden
+      // návrh, ne pro obrazovku.
+      el.dataset.cil = String(p && p.klic ? p.klic : 'bez');
       var jmeno = pis(el, 'jmeno', k.jmenoFirmy);
       // Delší název se na dva řádky ustřihne, celý zůstává v titulku.
       if (jmeno && jmeno.title !== k.jmenoFirmy) jmeno.title = k.jmenoFirmy;
@@ -431,6 +522,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       slozeni(q(el, 'kanaly'), prepinac(kanaly, 'kanal', kanal));
       slozeni(q(el, 'varianty'), prepinac(varianty, 'varianta', varianta));
+      kresliKroky(el, el.dataset.cil, varianta);
 
       var n = S.navrh(kanal, k, varianta) || { predmet: '', text: '' };
       var predmet = ukaz(el, 'predmet', !!n.predmet);

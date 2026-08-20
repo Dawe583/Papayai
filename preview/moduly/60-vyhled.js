@@ -208,6 +208,32 @@ window.Etalon = window.Etalon || {};
     P.odometr(q(el, 'tydnu'), String(v.runwayTydnu));
     pis(el, 'jednotka', tydny(v.runwayTydnu));
     pis(el, 'doKdy', 'do ' + datumDne(v.doKdy));
+    kresliPruh(el, v.runwayTydnu);
+  }
+
+  /* Obzor simulace. Dvanáct měsíců, tedy 52 týdnů, a dál appka nevidí:
+     runwayTydnu je nad tím null a na desce místo čísla stojí slovo.
+     Táž hodnota drží OBZOR v 85-scenarios.js, protože obě obrazovky měří
+     touž stupnicí; kdo mění jednu, ať mění obojí. */
+  var OBZOR = 52;
+
+  /** Pruh pod hlavním číslem. Číslo říká čtrnáct týdnů, pruh říká, že je
+      to čtvrtina obzoru: bez měřítka se čtrnáct nedá přečíst jako moc
+      nebo málo.
+
+      BARVA SE ZAPÍNÁ AŽ POD ČTVRTINOU. Runway kratší než tři měsíce je
+      to, kvůli čemu se rozhoduje, delší je běžný provoz. Pruh, který
+      svítí pořád, neznamená nic. */
+  function kresliPruh(el, tydnu) {
+    var blok = q(el, 'pruhBlok');
+    if (!blok) return;
+    var podil = Math.max(0, Math.min(100, Math.round((tydnu || 0) / OBZOR * 100)));
+    pis(el, 'pruhPopis', tydnu + ' z ' + OBZOR + ' týdnů');
+    var pruh = q(el, 'pruh');
+    if (!pruh) return;
+    var dil = pruh.querySelector('.dil');
+    if (dil) dil.style.setProperty('--hodnota', podil + '%');
+    pruh.classList.toggle('pozor', podil < 25);
   }
 
   function kresliStaty(el, v) {
@@ -224,6 +250,19 @@ window.Etalon = window.Etalon || {};
     // obrazovek ve svislé dráze (.stats.sloupec), tedy každé přes celou
     // šířku boku: 270 bodů unese osmimístnou částku v T3 i s popiskem,
     // kdežto vodorovně měla dvojice devadesát bodů a musela se srážet.
+
+    // Kolik z očekávaných peněz nikdo neslíbil. Jisté a vážené stály do
+    // 20. srpna jako dvě čísla vedle sebe a poměr se z nich musel počítat
+    // okem; pruh ho ukáže. Když nečeká nic, blok zmizí celý: nula ku nule
+    // není nula procent, to je otázka bez odpovědi.
+    var soucet = (v.jisteCelkem || 0) + (v.vazeneCelkem || 0);
+    ukaz(el, 'vahaBlok', soucet > 0);
+    if (soucet > 0) {
+      var podil = Math.round((v.vazeneCelkem || 0) / soucet * 100);
+      pis(el, 'vahaPodil', podil + ' %');
+      var dil = q(el, 'vahaDil');
+      if (dil) dil.style.setProperty('--hodnota', podil + '%');
+    }
   }
 
   // ============================================================
@@ -379,9 +418,16 @@ window.Etalon = window.Etalon || {};
     }
 
     pis(el, 'dira', text);
-    // Kontrolka nemá skákat: vlákno naběhne a dohasne, a jen tehdy, když
-    // se stav opravdu obrátil. Hlídá si to kontrolka() sama.
-    P.kontrolka(q(el, 'lampa'), hori);
+    // Závažnost místo doutnavky. Kontrolka uměla jen svítit a nesvítit,
+    // hláška řekne totéž barvou i znakem, a hlavně to jde přečíst i bez
+    // rozeznávání barev. Díra je varování, protože peníze dojdou;
+    // nedostatek díry je úspěch, ne ticho.
+    var stav = q(el, 'diraStav');
+    if (stav) {
+      stav.classList.toggle('varovani', hori);
+      stav.classList.toggle('uspech', !hori);
+    }
+    pis(el, 'diraZnak', hori ? '!' : '+');
   }
 
   // ============================================================
@@ -412,24 +458,30 @@ window.Etalon = window.Etalon || {};
     var pod = [x.klient, x.faze, datumDne(x.kdy)].filter(function (s) {
       return !!s;
     }).join(', ');
-    return '<div class="item"' +
+    // Řádek seznamu z knihovny. Pod částkou stojí štítek: u jisté položky
+    // říká, že jsou ty peníze sjednané, u nejisté váhu fáze v procentech.
+    // Do 20. srpna to byl potlačený podřádek u jistých položek prázdný,
+    // takže se dvě různé jistoty kreslily stejně.
+    var stitek = x.jiste
+      ? '<span class="q-chip mala uspech prijel">jisté</span>'
+      : '<span class="q-chip mala prijel">' + Math.round(x.vaha * 100) + ' %</span>';
+    var znacka = kam ? 'button' : 'div';
+    return '<' + znacka + ' class="q-polozka' + (kam ? ' klik' : '') + '"' +
       (kam ? ' data-go="zakazka" data-id="' + esc(kam) + '"' : '') + '>' +
-      '<div><div class="txt">' + esc(x.nazev) + '</div>' +
-      '<div class="sub">' + esc(pod) + '</div></div>' +
-      '<span class="side txt tab">' + cislo(x.vazene) +
-      (x.jiste ? '' : '<span class="sub">' + Math.round(x.vaha * 100) + ' %</span>') +
-      '</span></div>';
+      '<span class="telo"><span class="nazev">' + esc(x.nazev) + '</span>' +
+      '<span class="druhy">' + esc(pod) + '</span></span>' +
+      '<span class="akce">' + cislo(x.vazene) + stitek + '</span></' + znacka + '>';
   }
 
   /** Zbytek pod stropem. Neschovává se mlčky, protože ty peníze v grafu
       výš započítané jsou. */
   function zbytek(polozky) {
     var soucet = polozky.reduce(function (a, x) { return a + x.vazene; }, 0);
-    return '<div class="item muted">' +
-      '<div><div class="txt">Dál do roka</div>' +
-      '<div class="sub">' + kusy(polozky.length, 'položka', 'položky', 'položek') +
-      ', v grafu jsou započítané</div></div>' +
-      '<span class="side txt tab">' + cislo(soucet) + '</span></div>';
+    return '<div class="q-polozka muted">' +
+      '<span class="telo"><span class="nazev">Dál do roka</span>' +
+      '<span class="druhy">' + kusy(polozky.length, 'položka', 'položky', 'položek') +
+      ', v grafu jsou započítané</span></span>' +
+      '<span class="akce">' + cislo(soucet) + '</span></div>';
   }
 
   function kresliPipeline(el, v) {

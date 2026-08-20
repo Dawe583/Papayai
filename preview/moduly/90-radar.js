@@ -419,22 +419,71 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Vystupuje jen přístroj nad nimi.
   // ============================================================
 
+  // Kolik hvězd má hodnocení naléhavosti. Pět je počet z MUI Rating
+  // (Rating.js: max = 5) a je to zároveň nejvíc hvězd, které se na 290
+  // bodů obsahové šířky vejdou v kresbě .mala.
+  var HVEZD = 5;
+
+  /** Naléhavost nálezu v hvězdách. NENÍ TO NOVÝ ÚDAJ. Je to druhé čtení
+      přesně těch dvou věcí, které už kreslí ciferník: vzdálenosti od
+      středu, tedy lhůty, a velikosti tečky, tedy částky. Váhy jsou 3 ku 2
+      ve prospěch lhůty, protože co je za týden, to za chvíli odletí,
+      kdežto velká částka se mezitím nikam neztratí.
+
+      Částka se bere odmocninou, tedy stejným pravidlem jako u velikosti
+      tečky ve velikost(): oko čte plochu, ne poloměr, a lineární částka
+      by z dvojnásobné zakázky udělala čtyřnásobnou naléhavost.
+
+      Nejmíň jedna hvězda vždycky. Nula hvězd je prázdná řádka, kterou by
+      člověk četl jako chybějící údaj, ne jako nejnižší stupeň, a totéž
+      říká u nulové částky nejmenší tečka na ciferníku. */
+  function hvezdy(n) {
+    var d = dnuDoLhuty(n);
+    var lhuta = d === null ? 0 : Math.max(0, Math.min(1, 1 - d / LHUTA_MAX));
+    var cena = n.castka ? Math.sqrt(Math.min(n.castka, CENA_MAX) / CENA_MAX) : 0;
+    var skore = 0.6 * lhuta + 0.4 * cena;
+    return Math.max(1, Math.min(HVEZD, Math.round(skore * HVEZD)));
+  }
+
+  /** Hvězdy se JEN ČTOU. Nejsou to tlačítka, protože naléhavost počítá
+      appka z lhůty a částky, nenastavuje ji člověk; proto <i> a role
+      obrázku s popisem, ne pět cílů dotyku. */
+  function kodHvezd(n) {
+    var kolik = hvezdy(n);
+    var kod = '';
+    for (var i = 1; i <= HVEZD; i++) {
+      kod += '<i class="q-hvezda' + (i <= kolik ? ' plna' : '') + '">&starf;</i>';
+    }
+    return '<span class="q-hvezdy mala cteni" role="img" aria-label="Naléhavost ' +
+      kolik + ' z ' + HVEZD + '">' + kod + '</span>';
+  }
+
+  /** Karta nálezu. Tři součástky z knihovny: karta (.q-karta), hvězdy
+      (.q-hvezdy) a štítek stavu sledování (.q-chip). Do 20. srpna to byl
+      dvouúrovňový řádek a stav nesl vlastní puntík, tedy kresba téhle
+      obrazovky; štítek s tečkou je za něj náhrada přímo z doktríny
+      (03-design.md, tabulka Co se stalo se starými předměty). */
   function radekNalezu(n) {
     var pod = [n.zdroj, n['do'] ? 'do ' + D.datum(n['do']) : 'bez lhůty']
       .filter(function (s) { return !!s; }).join(', ');
-    // Nula na řádku by tvrdila, že ta zakázka nestojí nic. Chybějící
-    // cena je chybějící údaj, tak se to tak i napíše.
+    // Nula by tvrdila, že ta zakázka nestojí nic. Chybějící cena je
+    // chybějící údaj, tak se to tak i napíše.
     var hlavni = n.castka ? cislo(n.castka) : 'bez ceny';
-    var trida = n.castka ? 'side txt tab' : 'side txt muted';
-    return '<div class="item" data-akce="nalez" data-id="' + esc(n.id) + '">' +
-      '<div><div class="txt">' + esc(n.nadpis) + '</div>' +
-      '<div class="sub">' + esc(pod) + '</div></div>' +
-      '<span class="' + trida + '">' + hlavni +
-      // Štítek stavu je puntík a slovo, ne podbarvená plocha: barevná
-      // plocha by nesla údaj sama a v černobílé desce by z ní zbyl
-      // obdélník bez významu.
-      (n.prijato ? '<span class="sub"><i class="puntik"></i>přijato</span>' : '') +
-      '</span></div>';
+    var trida = n.castka ? 'castka tab' : 'castka muted';
+    return '<div class="q-karta nalez" data-akce="nalez" data-id="' + esc(n.id) + '">' +
+      '<div class="q-karta-hlava">' +
+      '<span class="telo">' +
+      '<span class="nadpis">' + esc(n.nadpis) + '</span>' +
+      '<span class="podnadpis">' + esc(pod) + '</span>' +
+      kodHvezd(n) +
+      '</span>' +
+      '<span class="side">' +
+      '<span class="' + trida + '">' + hlavni + '</span>' +
+      // Štítek se kreslí jen tam, kde je co říct. Nález, se kterým jsem
+      // nic neudělal, žádný stav sledování nemá a prázdný štítek by byl
+      // plocha bez významu.
+      (n.prijato ? '<span class="q-chip mala uspech"><i class="tecka"></i>přijato</span>' : '') +
+      '</span></div></div>';
   }
 
   // ============================================================

@@ -71,10 +71,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // neukládá a se zavřením plochy zaniká.
   var rozbaleno = false;
 
-  // Šířka hlavice šoupátka. Musí sedět s .paka .hlavice v 28-scenarios.html:
-  // dráha je o ni na obou koncích zkrácená, aby poloha hlavice a poloha
-  // náplně měřily po téže stupnici. Když se změní jedno, musí se druhé taky.
-  var HLAVICE = 14;
+  // Konstanta HLAVICE tady byla do 20. srpna. Držela šířku hlavice
+  // šoupátka (14 bodů) a musela sedět s číslem v 28-scenarios.html,
+  // protože dráha byla o půl hlavice na obou koncích zkrácená. Šoupátko
+  // je od téhle chvíle .q-jezdec z knihovny a jeho hlava sedí středem na
+  // poloze (transform: translate(-50%, -50%)), takže se poloha měří po
+  // celé dráze od nuly do sta procent a žádné číslo se mezi CSS a JS
+  // opisovat nemusí.
 
   // ============================================================
   // DROBNOSTI
@@ -346,6 +349,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       x.classList.toggle('slovo', slovo);
       pisMeridlo(el, x, slovo ? 'přes rok' : String(r.tydnu));
     }
+    // Datum stojí v hlavičce svého pruhu, ne pod cifrou v měřidle: patří
+    // k délce pruhu, ne k číslu týdnů.
     pis(el, kdo + 'Kdy', r.datum ? 'do ' + D.datumKratce(D.den(r.datum)) : '');
   }
 
@@ -383,43 +388,55 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
-  // PRAVÍTKO
+  // DVA PRUHY
   //
-  // Jedna rytá stupnice od dneška do roka a na ní dva vlásky. Úsek
-  // mezi nimi je to hlavní číslo nakreslené: kolik týdnů se přidalo
-  // nebo ubralo. Zisk je plná tuš, ztráta čárkovaný obrys.
+  // Runway před scénářem a po něm, oba proti témuž obzoru dvanácti
+  // měsíců. Rozdíl délek JE hlavní číslo nakreslené: kolik týdnů se
+  // přidalo nebo ubralo.
   //
-  // Když jedna runway leží za obzorem, vlásek dosedne na pravý kraj
-  // a dostane klínek, ale úsek se nekreslí. Kreslila by se délka,
-  // kterou nikdo nezná.
+  // PRAVÍTKO TU BYLO DO 20. SRPNA. Rytá stupnice od dneška do roka, na
+  // ní dva vlásky a mezi nimi vyplněný úsek, tedy vlastní kresba přesně
+  // tam, kde knihovna součástku má, a metafora měřicího přístroje, kterou
+  // doktrína zrušila celou. Odešlo s ním pět funkcí kreslení polohy
+  // v procentech a sto padesát řádků stylu v 28-scenarios.html.
+  //
+  // Runway za obzorem se kreslí jako plný pruh, ne jako prázdný: dál než
+  // dvanáct měsíců appka nevidí, ale ví, že tam ta hodnota leží. Prázdný
+  // pruh by tvrdil, že runway došla.
   // ============================================================
 
   function podil(t) { return t === null ? 1 : mez(t / OBZOR, 0, 1); }
 
-  function naPolohu(x, p) { if (x) x.style.left = (p * 100) + '%'; }
+  function naPruh(x, p) {
+    if (!x) return;
+    var dil = x.querySelector('.dil');
+    if (dil) dil.style.setProperty('--hodnota', Math.round(p * 100) + '%');
+  }
 
-  function kresliPravitko(el, v) {
-    var a = podil(v.pred.tydnu);
-    var b = podil(v.po.tydnu);
-    naPolohu(q(el, 'vlasekPred'), a);
-    var vp = q(el, 'vlasekPo');
-    naPolohu(vp, b);
-    if (vp) vp.classList.toggle('dal', v.po.tydnu === null);
-
-    var u = q(el, 'usek');
-    if (u) {
-      u.hidden = v.rozdilTydnu === null;
-      if (!u.hidden) {
-        u.style.left = (Math.min(a, b) * 100) + '%';
-        u.style.width = (Math.abs(b - a) * 100) + '%';
-        u.classList.toggle('ztrata', v.rozdilTydnu < 0);
-      }
-    }
+  function kresliPruhy(el, v) {
+    naPruh(q(el, 'pruhPred'), podil(v.pred.tydnu));
+    naPruh(q(el, 'pruhPo'), podil(v.po.tydnu));
 
     function kolik(r) { return r.tydnu === null ? 'přes rok' : tydnu(r.tydnu); }
-    var popis = 'Runway před scénářem ' + kolik(v.pred) + ', po něm ' + kolik(v.po);
-    var pr = q(el, 'pravitko');
-    if (pr && pr.getAttribute('aria-label') !== popis) pr.setAttribute('aria-label', popis);
+    var pr = q(el, 'pruhPred');
+    if (pr) pr.setAttribute('aria-label', 'Runway před scénářem ' + kolik(v.pred));
+    var po = q(el, 'pruhPo');
+    if (po) po.setAttribute('aria-label', 'Runway po scénáři ' + kolik(v.po));
+
+    // Dopad v korunách jako štítek. Barva znamená znaménko, nic jiného:
+    // úspěch, když peníze do roka přitečou, pozor, když odtečou.
+    // Bez zatažené páky se štítek neukazuje, protože nula tam není
+    // odpověď, ale ticho.
+    var chip = q(el, 'dopadStitek');
+    ukaz(el, 'dopad', !!v.dopadKc);
+    if (chip && v.dopadKc) {
+      var kladny = v.dopadKc > 0;
+      chip.classList.toggle('uspech', kladny);
+      chip.classList.toggle('pozor', !kladny);
+      var text = 'Do roka o ' + D.cislo(Math.abs(v.dopadKc)) + ' Kč ' +
+        (kladny ? 'víc' : 'míň');
+      if (chip.textContent !== text) chip.textContent = text;
+    }
   }
 
   // ============================================================
@@ -671,7 +688,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!maZustatek) return;
 
     kresliMiru(el, v);
-    kresliPravitko(el, v);
+    kresliPruhy(el, v);
     kresliReci(el, v, zm.length > 0);
     ukaz(el, 'cesta', s.zakazka > 0);
   }

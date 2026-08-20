@@ -319,12 +319,32 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // v hlavním čísle započítané a co ne.
   // ============================================================
 
+  /* Závažnost podle druhu peněz. Není to volba tónu, je to totéž rozdělení,
+     jaké nese hlavní číslo: ztráta se do něj sčítá a ty peníze nedorazí
+     vůbec, tedy pozor; posun a riziko do něj nejdou a jsou to peníze, se
+     kterými se dá ještě něco udělat, tedy varování; příležitost je
+     sdělení, protože není co zachraňovat, jen co nabídnout.
+
+     Znak je druhý kanál vedle barvy. Kdo barvy nerozlišuje, čte znak
+     a slovo druhu v podřádku; barva sama by pro něj neřekla nic. */
+  var ZAVAZNOST = {
+    'ztráta': { trida: 'pozor', znak: '&times;' },
+    'posun': { trida: 'varovani', znak: '!' },
+    'riziko': { trida: 'varovani', znak: '!' },
+    'příležitost': { trida: '', znak: 'i' }
+  };
+
   function radekNalezu(x) {
-    return '<div class="item" data-akce="nalez" data-id="' + esc(x.id) + '">' +
-      '<div><div class="txt">' + esc(x.nadpis) + '</div>' +
-      '<div class="sub">' + esc(x.veta) + '</div></div>' +
-      '<span class="side txt tab">' + cislo(x.castka) +
-      '<span class="sub">' + esc(x.druh) + '</span></span></div>';
+    // Hláška se závažností, ne řádek seznamu. Do 20. srpna byl druh peněz
+    // potlačený podřádek pod částkou, takže ztráta a příležitost vypadaly
+    // na desce stejně, ačkoliv jedna do hlavního čísla jde a druhá ne.
+    var z = ZAVAZNOST[x.druh] || { trida: '', znak: 'i' };
+    return '<button class="q-alert prijel' + (z.trida ? ' ' + z.trida : '') +
+      '" data-akce="nalez" data-id="' + esc(x.id) + '">' +
+      '<span class="znak">' + z.znak + '</span>' +
+      '<span class="telo"><span class="nazev">' + esc(x.nadpis) + '</span>' +
+      '<span class="druhy">' + esc(x.veta) + ', ' + esc(x.druh) + '</span></span>' +
+      '<span class="castka">' + cislo(x.castka) + '</span></button>';
   }
 
   // ============================================================
