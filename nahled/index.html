@@ -7632,7 +7632,13 @@ body.plochy::after { display: none; }
            téhle obrazovky, každé je hlavní číslo někoho jiného a vede
            tam ťuknutím. Pořadí je podle toho, jak často se na ně kouká:
            peníze denně, runway týdně, práce průběžně. -->
-      <div class="stats cisla mt3">
+      <!-- Odstup 16, ne 24, a je to změřené, ne odhadnuté. Rezerva dvou
+           řádek na popisek (viz styl výš) přidala desce 17 bodů a brána
+           check.js hned nato hlásila přetečení plochy o 1 bod a vzduch
+           nad lištou 23 proti požadovaným 24. Osm bodů odsud spor uklidí
+           a nic za ně neplatí: nad trojicí čísel stojí rytá čára a ta je
+           předěl sama o sobě, takže tam vzduch nemusí dělat druhý. -->
+      <div class="stats cisla mt2">
         <button class="stat" type="button" data-go="kasa">
           <span class="n" data-p="penize">0</span>
           <span class="lbl" data-p="penizeJm">Hotovo tenhle měsíc</span>
