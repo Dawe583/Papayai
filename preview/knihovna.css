@@ -328,7 +328,7 @@
   transition: opacity var(--t-stav) var(--ease-inout);
 }
 .q-btn.plny > * { position: relative; z-index: 1; }
-.q-btn.plny:hover::before, .q-btn.plny.je-najeti::before { opacity: 0.08; }
+.q-btn.plny.je-najeti::before { opacity: 0.08; }
 .q-btn.plny:active::before, .q-btn.plny.je-stisk::before { opacity: 0.16; }
 .q-btn.plny.akcent { background: var(--akcent); color: var(--akcent-tuz); }
 .q-btn.plny.uspech { background: var(--uspech); color: var(--uspech-tuz); }
@@ -350,7 +350,7 @@
 .q-btn.obrys.uspech { border-color: var(--uspech); color: var(--uspech-tich-tuz); }
 .q-btn.obrys.varovani { border-color: var(--varovani); color: var(--varovani-tich-tuz); }
 .q-btn.obrys.pozor { border-color: var(--pozor); color: var(--pozor-tich-tuz); }
-.q-btn.obrys:hover, .q-btn.obrys.je-najeti { background: var(--dotek); }
+.q-btn.obrys.je-najeti { background: var(--dotek); }
 
 /* Varianta holý, MUI text plus HeroUI light. MUI stahuje odsazení na
    8 bodů (Button.js:158, padding '6px 8px'), protože bez plochy nemá
@@ -360,7 +360,7 @@
 .q-btn.holy.uspech { color: var(--uspech-tich-tuz); }
 .q-btn.holy.varovani { color: var(--varovani-tich-tuz); }
 .q-btn.holy.pozor { color: var(--pozor-tich-tuz); }
-.q-btn.holy:hover, .q-btn.holy.je-najeti { background: var(--dotek); }
+.q-btn.holy.je-najeti { background: var(--dotek); }
 
 /* Varianta tichý, HeroUI flat (button.js:283). Plocha je barva stavu
    s krytím 0.2, tuš je tmavší stupeň téže barvy. V tokenech QuantX to
@@ -394,13 +394,13 @@
   border: var(--w-m) solid var(--ink);
   color: var(--ink);
 }
-.q-btn.duch:hover, .q-btn.duch.je-najeti { background: var(--ink); color: var(--plocha-1); }
+.q-btn.duch.je-najeti { background: var(--ink); color: var(--plocha-1); }
 .q-btn.duch.akcent { border-color: var(--akcent); color: var(--akcent); }
-.q-btn.duch.akcent:hover, .q-btn.duch.akcent.je-najeti { background: var(--akcent); color: var(--akcent-tuz); }
+.q-btn.duch.akcent.je-najeti { background: var(--akcent); color: var(--akcent-tuz); }
 .q-btn.duch.uspech { border-color: var(--uspech); color: var(--uspech-tich-tuz); }
-.q-btn.duch.uspech:hover, .q-btn.duch.uspech.je-najeti { background: var(--uspech); color: var(--uspech-tuz); }
+.q-btn.duch.uspech.je-najeti { background: var(--uspech); color: var(--uspech-tuz); }
 .q-btn.duch.pozor { border-color: var(--pozor); color: var(--pozor-tich-tuz); }
-.q-btn.duch.pozor:hover, .q-btn.duch.pozor.je-najeti { background: var(--pozor); color: var(--pozor-tuz); }
+.q-btn.duch.pozor.je-najeti { background: var(--pozor); color: var(--pozor-tuz); }
 
 /* Varianta stín, HeroUI shadow (button.js:265): plný podklad a pod ním
    velký barevný stín s krytím 0.4. Je to jediná varianta, která si
@@ -496,7 +496,7 @@
   box-shadow: var(--e-4);
   transition: box-shadow var(--t-ovladac) var(--ease-inout);
 }
-.q-fab:hover, .q-fab.je-najeti { box-shadow: var(--e-8); }
+.q-fab.je-najeti { box-shadow: var(--e-8); }
 .q-fab.mala { width: 40px; height: 40px; }
 .q-fab.stredni { width: 48px; height: 48px; }
 .q-fab.siroka { width: auto; height: 48px; padding: 0 16px; border-radius: 24px; }
@@ -574,7 +574,7 @@
   opacity: 0.7;
   flex: none;
 }
-.q-chip .smaz:hover, .q-chip .smaz.je-najeti { opacity: 1; background: var(--dotek); }
+.q-chip .smaz.je-najeti { opacity: 1; background: var(--dotek); }
 
 .q-chip.klik { cursor: pointer; position: relative; }
 .q-chip.klik::after {
@@ -586,7 +586,7 @@
   height: var(--dotyk);
   transform: translateY(-50%);
 }
-.q-chip.klik:hover, .q-chip.klik.je-najeti { background: var(--vybrano); }
+.q-chip.klik.je-najeti { background: var(--vybrano); }
 
 /* ============================================================
    ODZNAK. .q-odznak
@@ -746,6 +746,16 @@
   color: var(--ink);
   overflow: hidden;
   box-shadow: var(--e-1);
+  /* KARTA VE FLEXU NESMÍ SPLASKNOUT. Plocha obrazovky (.stage) je na
+     telefonu svislý flex a karta má overflow: hidden, takže její
+     automatická nejmenší výška vyjde na nulu a karta zmizí. Změřeno na
+     Cash: karta s limitem DPH měla na 402 bodech výšku 0 a na stole 74.
+     Byla to táž vada na Runwayi, Deadlines, v Nastavení i na Detailu
+     klienta, jen ji každá obrazovka objevila zvlášť a lepila si vlastní
+     flex: none.
+     Patří to sem, ke kartě, a ne ke .stage: karta ví, že se nesmí
+     stlačit, kdežto plocha o kartě neví nic. */
+  flex: none;
 }
 .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-karta-hlava { display: flex; align-items: center; gap: 12px; padding: 12px; }
@@ -887,7 +897,7 @@
   text-align: left;
   cursor: pointer;
 }
-.q-harmonika-hlava:hover, .q-harmonika-hlava.je-najeti { background: var(--dotek); }
+.q-harmonika-hlava.je-najeti { background: var(--dotek); }
 .q-harmonika-hlava .sipka {
   margin-left: auto;
   flex: none;
@@ -964,7 +974,7 @@
   transform: translateY(-50%);
 }
 .q-tab[aria-selected="true"] { color: var(--ink); }
-.q-tab:hover, .q-tab.je-najeti { color: var(--ink-2); }
+.q-tab.je-najeti { color: var(--ink-2); }
 .q-tabs-ukazatel {
   position: absolute;
   z-index: 0;
@@ -1019,7 +1029,12 @@
 .q-tabulka td { padding: 12px 16px; text-align: left; border-bottom: var(--w-s) solid var(--rule-d); }
 .q-tabulka th {
   font-size: var(--t6);
-  line-height: var(--t6-lh);
+  /* PROKLAD 24, NE T6. Hlavička tabulky se dá ťuknout (řadí), takže
+     musí projít dotykovým minimem 44 bodů. S prokladem T6, tedy 17,
+     měřila 12 + 17 + 12 = 41 a byla o tři body pod. Doktrína má
+     u řadicí hlavičky proklad 24, s ním měří 49. MUI má
+     TableCell head lineHeight 1.5rem, tedy tutéž čtyřiadvacítku. */
+  line-height: 24px;
   font-weight: 500;
   color: var(--ink-2);
   white-space: nowrap;
@@ -1029,7 +1044,7 @@
 .q-tabulka.tesna th,
 .q-tabulka.tesna td { padding: 6px 16px; }
 .q-tabulka.zebra tbody tr:nth-child(odd) { background: var(--dotek); }
-.q-tabulka.najeti tbody tr:hover, .q-tabulka.najeti tbody tr.je-najeti { background: var(--vybrano); }
+.q-tabulka.najeti tbody tr.je-najeti { background: var(--vybrano); }
 /* Řadicí hlavička. Šipka je vedle popisku a v klidu poloprůhledná,
    jak to dělá MUI TableSortLabel; bez ní by nebylo poznat, který
    sloupec se dá seřadit, dokud na něj někdo neklikne. */
@@ -1069,7 +1084,7 @@
 }
 .q-polozka + .q-polozka { border-top: var(--w-s) solid var(--rule-d); }
 .q-polozka.klik { cursor: pointer; }
-.q-polozka.klik:hover, .q-polozka.klik.je-najeti { background: var(--dotek); }
+.q-polozka.klik.je-najeti { background: var(--dotek); }
 .q-polozka[aria-selected="true"] { background: var(--vybrano); }
 .q-polozka > .znak { flex: none; min-width: 36px; color: var(--ink-3); }
 /* Dvouřádková položka. Telo je sloupec ze stejného důvodu jako hlava
@@ -1146,6 +1161,10 @@
 }
 .q-pruh.uspech > .dil { background: var(--uspech); }
 .q-pruh.pozor > .dil { background: var(--pozor); }
+/* Varování chybělo, a přitom je to nejčastější stav poměru: limit se
+   blíží, ale ještě není překročený. Bez něj se blížící se limit DPH
+   nedal obarvit a nesla ho jen věta pod pruhem. */
+.q-pruh.varovani > .dil { background: var(--varovani); }
 
 .q-pruh.neurcity > .dil { width: auto; animation: q-pruh-1 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite; }
 .q-pruh.neurcity > .dil2 {
@@ -1500,7 +1519,7 @@
   transition: border-color var(--t-pole) var(--ease-out);
 }
 .q-pole-vstup::placeholder { color: var(--ink-3); }
-.q-pole-vstup:hover, .q-pole-vstup.je-najeti { border-color: var(--ink-3); }
+.q-pole-vstup.je-najeti { border-color: var(--ink-3); }
 .q-pole-vstup:focus { border-color: var(--akcent); border-width: var(--w-m); padding: 15.5px 13px; outline: none; }
 /* Plovoucí popisek. V klidu leží v poli, po zaostření nebo po zaplnění
    vyjede na linku a zmenší se na tři čtvrtiny. Mezera v lince se dělá
@@ -1643,7 +1662,7 @@
   text-align: left;
   cursor: pointer;
 }
-.q-nabidka-polozka:hover, .q-nabidka-polozka.je-najeti { background: var(--dotek); }
+.q-nabidka-polozka.je-najeti { background: var(--dotek); }
 .q-nabidka-polozka[aria-selected="true"] { background: var(--vybrano); }
 .q-nabidka-polozka.pozor { color: var(--pozor-tich-tuz); }
 .q-nabidka-polozka .zkratka { margin-left: auto; padding: 1px 4px; border-radius: 4px; font-size: var(--t6); color: var(--ink-3); }
@@ -1658,7 +1677,7 @@
 .q-drobky { display: flex; flex-wrap: wrap; align-items: center; font-size: var(--t5); line-height: var(--t5-lh); color: var(--ink-3); }
 .q-drobky .oddel { margin: 0 8px; color: var(--ink-3); }
 .q-drobky a { color: var(--ink-2); text-decoration: none; }
-.q-drobky a:hover, .q-drobky a.je-najeti { text-decoration: underline; }
+.q-drobky a.je-najeti { text-decoration: underline; }
 .q-drobky [aria-current="page"] { color: var(--ink); }
 
 /* Stránkování. MUI PaginationItem.js:71 az :73: nejmenší šířka 32,
@@ -1686,7 +1705,7 @@
   cursor: pointer;
 }
 .q-strana::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--dotyk); transform: translateY(-50%); }
-.q-strana:hover, .q-strana.je-najeti { background: var(--dotek); }
+.q-strana.je-najeti { background: var(--dotek); }
 .q-strana[aria-current="page"] { background: var(--akcent); color: var(--akcent-tuz); }
 
 /* Kroky. MUI StepConnector.js:52 posouvá spojku o 12 bodů, tedy o půl
@@ -1835,7 +1854,7 @@
   transition: background-color var(--t-stav) var(--ease-out);
 }
 .q-segment + .q-segment { border-left: var(--w-s) solid var(--rule-d); }
-.q-segment:hover, .q-segment.je-najeti { background: var(--dotek); }
+.q-segment.je-najeti { background: var(--dotek); }
 .q-segment[aria-pressed="true"] { background: var(--vybrano); color: var(--ink); }
 
 /* Časová osa. MUI Timeline žije v @mui/lab, který v balíčcích na disku
@@ -1924,7 +1943,7 @@
   position: relative;
 }
 .q-utrzek-kopie::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--dotyk); height: var(--dotyk); transform: translate(-50%, -50%); }
-.q-utrzek-kopie:hover, .q-utrzek-kopie.je-najeti { background: var(--dotek); }
+.q-utrzek-kopie.je-najeti { background: var(--dotek); }
 
 /* ============================================================
    ODKAZ, LIŠTA, MEZERA, STÍNOVANÁ PLOCHA
@@ -1934,9 +1953,9 @@
    sebou je trvalé podtržení hustší než text sám. Barva je akcent, tedy
    táž, jakou má tlačítko, protože obojí je akce. */
 .q-odkaz { color: var(--akcent); text-decoration: none; cursor: pointer; }
-.q-odkaz:hover, .q-odkaz.je-najeti { text-decoration: underline; }
+.q-odkaz.je-najeti { text-decoration: underline; }
 .q-odkaz.tichy { color: var(--ink-2); }
-.q-odkaz.tichy:hover, .q-odkaz.tichy.je-najeti { color: var(--ink); }
+.q-odkaz.tichy.je-najeti { color: var(--ink); }
 
 /* Lišta, HeroUI Navbar. navbar.js:259 dává obalu px-6 a mezeru 4, tedy
    24 a 16, a výšku z proměnné --navbar-height. Šedesát čtyři je HeroUI
@@ -1981,4 +2000,54 @@
   overflow-y: visible;
   -webkit-mask-image: linear-gradient(to right, #000, #000, transparent 0, #000 var(--stin-vel, 40px), #000 calc(100% - var(--stin-vel, 40px)), transparent);
   mask-image: linear-gradient(to right, #000, #000, transparent 0, #000 var(--stin-vel, 40px), #000 calc(100% - var(--stin-vel, 40px)), transparent);
+}
+
+/* ============================================================
+   NAJETÍ JEN TAM, KDE JE UKAZATEL
+
+   Celé najetí knihovny stojí uvnitř jednoho dotazu na ukazatel, protože
+   na dotyku by se zvýraznění po ťuknutí přilepilo a zůstalo. Není to
+   opatrnost, je to změřené: preview/projdi.js má úkon "po ťuknutí
+   nezůstává přilepené zvýraznění" a 20. srpna na něm spadl, jakmile
+   obrazovky sáhly po .q-polozka.klik: po jednom ťuknutí svítilo
+   34 řádků naráz.
+
+   MUI to dělá stejně a dřív: @media (hover: none) ruší podklad
+   u IconButtonu, MenuItemu, ListItemButtonu i tlačítka. Etalon to dělá
+   taky, viz jeho oddíl Odezva na dotek. Knihovna to do 20. srpna
+   neměla, protože ji nikdo neťukal prstem.
+
+   POZOR NA POŘADÍ. Tenhle blok stojí na konci souboru schválně: najetí
+   musí přebít klidový stav, a když mají obě pravidla stejnou váhu,
+   rozhoduje pořadí. Kdo sem přidá pravidlo, ať ho přidá SEM, ne nahoru
+   ke klidovému stavu.
+
+   STATICKÝ HÁČEK .je-najeti UVNITŘ TOHOHLE BLOKU NENÍ. Zůstal nahoře
+   u klidového stavu, protože to není najetí, je to vzorník: pult
+   preview/knihovna.html musí umět ukázat najetí i na zařízení, které
+   ukazatel nemá.
+   ============================================================ */
+@media (hover: hover) and (pointer: fine) {
+  .q-btn.plny:hover::before { opacity: 0.08; }
+  .q-btn.obrys:hover { background: var(--dotek); }
+  .q-btn.holy:hover { background: var(--dotek); }
+  .q-btn.duch:hover { background: var(--ink); color: var(--plocha-1); }
+  .q-btn.duch.akcent:hover { background: var(--akcent); color: var(--akcent-tuz); }
+  .q-btn.duch.uspech:hover { background: var(--uspech); color: var(--uspech-tuz); }
+  .q-btn.duch.pozor:hover { background: var(--pozor); color: var(--pozor-tuz); }
+  .q-fab:hover { box-shadow: var(--e-8); }
+  .q-chip .smaz:hover { opacity: 1; background: var(--dotek); }
+  .q-chip.klik:hover { background: var(--vybrano); }
+  .q-harmonika-hlava:hover { background: var(--dotek); }
+  .q-tab:hover { color: var(--ink-2); }
+  .q-tabulka.najeti tbody tr:hover { background: var(--vybrano); }
+  .q-polozka.klik:hover { background: var(--dotek); }
+  .q-pole-vstup:hover { border-color: var(--ink-3); }
+  .q-nabidka-polozka:hover { background: var(--dotek); }
+  .q-drobky a:hover { text-decoration: underline; }
+  .q-strana:hover { background: var(--dotek); }
+  .q-segment:hover { background: var(--dotek); }
+  .q-utrzek-kopie:hover { background: var(--dotek); }
+  .q-odkaz:hover { text-decoration: underline; }
+  .q-odkaz.tichy:hover { color: var(--ink); }
 }
