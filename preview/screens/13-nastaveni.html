@@ -125,6 +125,23 @@
      44, jinak by si sousední ovladače okrajové body cíle braly navzájem. */
   .s-nastaveni .row.packa { padding: 8px 0; gap: 10px; }
 
+  /* CÍL DOTYKU NESMÍ VISET PŘES HRANU PLOCHY. Kresba přepínače je 40 na
+     24 a kolečka 20 na 20, ale cíl je u obou 44 na 44 a dělá ho
+     pseudoprvek, který kresbu přesahuje: přepínač o dva body na každou
+     stranu, kolečko o dvanáct. Plocha .stage se vodorovně ořezává
+     (overflow-y: auto z ní udělá auto i na druhé ose) přesně na hraně
+     obsahu obrazovky, takže se přesah ovladače stojícího u kraje ořízne
+     a prstu zbyde míň, než doktrína žádá. Změřeno preview/projdi.js na
+     402 bodech: přepínač 42 na 44, kolečko 32 na 44, laťka je 44.
+
+     Kolečko se proto odsazuje o dvanáct bodů zleva a přepínač o dva
+     zprava. Není to kosmetika a není to ani odchylka od MUI: tam je
+     stejné číslo součástí komponenty (Radio má kolem ikony odsazení 9,
+     tedy kresba stojí odsazená od kraje řádku sama). Kresba se tím
+     posune, cíl zůstane celý. */
+  .s-nastaveni .row.packa .q-volba { padding-left: 12px; }
+  .s-nastaveni .row.packa .q-vypinac { margin-right: 2px; }
+
   /* Poznámka pod skupinou polí. Barvu nese stav, a proto tu není natvrdo:
      50-system.js přehazuje na řádku zůstatku třídu dim podle toho, jestli
      zůstatek chybí. Chybějící zůstatek je plná tuš (runway se bez něj

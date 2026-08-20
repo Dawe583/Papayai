@@ -1638,9 +1638,16 @@ async function prazdnaAppka(b) {
   // zkouška prošla i tehdy, kdyby se páčka skinu nebo volič z appky
   // ztratily: nic by nenašla a nic by nespadlo. Právě takhle tiše
   // pustily brány designový balík.
-  const PLOCHE_POVINNE = ['pilulka', 'medailon', 'drážka páčky',
-    'kotouč páčky skinu', 'drážka voliče', 'jezdec voliče', 'drážka data',
-    'papír reportu'];
+  // Tři jména odsud 20. srpna odešla, protože odešly i ty součástky.
+  // Doktrína (docs/03-design.md, tabulka zrušených pravidel) nahradila
+  // páčku přepínačem z knihovny a pilulku tlačítkem, a poslední .lever
+  // i .pill zmizely z obrazovek při přestavbě na součástky MUI a HeroUI.
+  // Zůstat tu nemohly: seznam povinných tvrdí "tohle appka má", a jméno,
+  // které v appce nikdy nebude, z něj dělá bránu, která spadne pokaždé.
+  // Měření samo zůstává (PLOCHE_KOMPONENTY výš je pořád zná), takže se
+  // ohlásí hned, jak by se některá z nich vrátila.
+  const PLOCHE_POVINNE = ['medailon', 'drážka voliče', 'jezdec voliče',
+    'drážka data', 'papír reportu'];
 
   /** Měření jedné obrazovky naplocho. Běží v prohlížeči. Dostane seznam
       komponent (aby se nemusel opisovat dvakrát) a snímek téže
@@ -1961,8 +1968,12 @@ async function prazdnaAppka(b) {
     ['.q-strana', 'stránka stránkování'],
     ['.q-chip .smaz', 'křížek štítku']
   ];
+  // Páčka odsud odešla se stejným zdůvodněním jako z PLOCHE_POVINNE výš,
+  // a na její místo nastoupil vypínač z knihovny: v Settings i na
+  // rozcestníku stojí přesně tam, kde stávala páčka, a jeho cíl dotyku
+  // je stejně křehký, protože ho dělá pseudoprvek přesahující kresbu.
   const DOTYKOVE_POVINNE = ['segment voliče', 'drážka data', 'klíč kalendáře',
-    'páčka', 'tlačítko Hotovo'];
+    'vypínač', 'tlačítko Hotovo'];
 
   const DOTYKOVE_MERENI = (seznam) => {
     const view = document.querySelector('.view.on');

@@ -179,6 +179,13 @@
     flex: none;
   }
   .s-nabidka .zdroj { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
+  /* Dva body zprava, aby cíl dotyku nevisel přes hranu plochy. Kresba
+     přepínače je 40 na 24, cíl 44 na 44 a dělá ho pseudoprvek přesahující
+     kresbu o dva body na každou stranu (knihovna.css). Plocha .stage se
+     vodorovně ořezává na hraně obsahu, takže by se přesah vypínače
+     stojícího u pravého kraje uřízl a prstu by zbylo 42 bodů místo 44.
+     Táž oprava jako v 13-nastaveni.html. */
+  .s-nabidka .skinOvladani .q-vypinac { margin-right: 2px; }
 
   /* V ÚPRAVĚ VYPÍNAČ NENÍ. Není to úklid, je to spor o body pod prstem.
      HOTOVO je popisek s cílem ťuknutí kolem sebe (.tuk výš), takže jeho

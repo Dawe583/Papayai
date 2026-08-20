@@ -8196,6 +8196,13 @@ body.plochy::after { display: none; }
     flex: none;
   }
   .s-nabidka .zdroj { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
+  /* Dva body zprava, aby cíl dotyku nevisel přes hranu plochy. Kresba
+     přepínače je 40 na 24, cíl 44 na 44 a dělá ho pseudoprvek přesahující
+     kresbu o dva body na každou stranu (knihovna.css). Plocha .stage se
+     vodorovně ořezává na hraně obsahu, takže by se přesah vypínače
+     stojícího u pravého kraje uřízl a prstu by zbylo 42 bodů místo 44.
+     Táž oprava jako v 13-nastaveni.html. */
+  .s-nabidka .skinOvladani .q-vypinac { margin-right: 2px; }
 
   /* V ÚPRAVĚ VYPÍNAČ NENÍ. Není to úklid, je to spor o body pod prstem.
      HOTOVO je popisek s cílem ťuknutí kolem sebe (.tuk výš), takže jeho
@@ -10296,7 +10303,13 @@ body.plochy::after { display: none; }
      appce ležel pult napořád v poloze z galerie a při tažení se nehnul
      o jediný bod. Kdo sem sahá, ať drží pravidlo: ukázková poloha patří
      na .q-jezdec, nikdy na jeho děti. */
-  .s-scenarios .pult .q-karta-telo { padding: 0 12px 8px; }
+  /* Odsazení karty je 24, ne 12 z knihovny. Hlava jezdce má kresbu 20
+     bodů a cíl 44, tedy pseudoprvek přesahující kresbu o dvaadvacet bodů
+     na každou stranu, a karta se ořezává (overflow: hidden, aby jí
+     nevylezl obsah přes zaoblený roh). S dvanácti body by se u jezdce
+     na nule přesah o hranu karty uřízl a prstu by zbylo pod čtyřicet
+     bodů; s dvaceti čtyřmi se cíl vejde celý. */
+  .s-scenarios .pult .q-karta-telo { padding: 0 24px 8px; }
   .s-scenarios .paka + .paka { border-top: var(--w-s) solid var(--rule-d); }
   /* Popisek jezdce a jeho hodnota slovy stojí nad dráhou. Jezdec si
      shora bere 26 bodů výplně na popisek hodnoty (knihovna.css), takže
@@ -16508,6 +16521,23 @@ VYSTAVENÉ FAKTURY
      pseudoprvkem kolem sebe (knihovna.css), takže řádek musí měřit aspoň
      44, jinak by si sousední ovladače okrajové body cíle braly navzájem. */
   .s-nastaveni .row.packa { padding: 8px 0; gap: 10px; }
+
+  /* CÍL DOTYKU NESMÍ VISET PŘES HRANU PLOCHY. Kresba přepínače je 40 na
+     24 a kolečka 20 na 20, ale cíl je u obou 44 na 44 a dělá ho
+     pseudoprvek, který kresbu přesahuje: přepínač o dva body na každou
+     stranu, kolečko o dvanáct. Plocha .stage se vodorovně ořezává
+     (overflow-y: auto z ní udělá auto i na druhé ose) přesně na hraně
+     obsahu obrazovky, takže se přesah ovladače stojícího u kraje ořízne
+     a prstu zbyde míň, než doktrína žádá. Změřeno preview/projdi.js na
+     402 bodech: přepínač 42 na 44, kolečko 32 na 44, laťka je 44.
+
+     Kolečko se proto odsazuje o dvanáct bodů zleva a přepínač o dva
+     zprava. Není to kosmetika a není to ani odchylka od MUI: tam je
+     stejné číslo součástí komponenty (Radio má kolem ikony odsazení 9,
+     tedy kresba stojí odsazená od kraje řádku sama). Kresba se tím
+     posune, cíl zůstane celý. */
+  .s-nastaveni .row.packa .q-volba { padding-left: 12px; }
+  .s-nastaveni .row.packa .q-vypinac { margin-right: 2px; }
 
   /* Poznámka pod skupinou polí. Barvu nese stav, a proto tu není natvrdo:
      50-system.js přehazuje na řádku zůstatku třídu dim podle toho, jestli

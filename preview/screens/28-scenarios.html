@@ -140,7 +140,13 @@
      appce ležel pult napořád v poloze z galerie a při tažení se nehnul
      o jediný bod. Kdo sem sahá, ať drží pravidlo: ukázková poloha patří
      na .q-jezdec, nikdy na jeho děti. */
-  .s-scenarios .pult .q-karta-telo { padding: 0 12px 8px; }
+  /* Odsazení karty je 24, ne 12 z knihovny. Hlava jezdce má kresbu 20
+     bodů a cíl 44, tedy pseudoprvek přesahující kresbu o dvaadvacet bodů
+     na každou stranu, a karta se ořezává (overflow: hidden, aby jí
+     nevylezl obsah přes zaoblený roh). S dvanácti body by se u jezdce
+     na nule přesah o hranu karty uřízl a prstu by zbylo pod čtyřicet
+     bodů; s dvaceti čtyřmi se cíl vejde celý. */
+  .s-scenarios .pult .q-karta-telo { padding: 0 24px 8px; }
   .s-scenarios .paka + .paka { border-top: var(--w-s) solid var(--rule-d); }
   /* Popisek jezdce a jeho hodnota slovy stojí nad dráhou. Jezdec si
      shora bere 26 bodů výplně na popisek hodnoty (knihovna.css), takže
