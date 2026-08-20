@@ -17,7 +17,7 @@
       Nerozhoduje o tom tenhle soubor: řadu kanálů dodá sablony.js
       a ta e-mail studenému kontaktu nevydá. Obrazovka jen vykreslí,
       co dostala, a pod řadu připíše, proč tam jeden kanál chybí.
-   2. Appka nikdy nic neodesílá. Jediný vystouplý předmět je
+   2. Appka nikdy nic neodesílá. Jediné tlačítko je
       Zkopírovat, a co se s textem stane dál, je věc člověka.
       Ven z appky tím pádem nevede žádná cesta, ne jen že se po ní
       nechodí.
@@ -234,7 +234,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
-  // RYTÁ VĚTA O PRÁVU
+  // VĚTA O PRÁVU
   //
   // Jedna věta, ne dialog. Dialog se odklikne a příště si ho nikdo
   // nepřečte, kdežto věta pod řadou kanálů je vidět pokaždé, a je

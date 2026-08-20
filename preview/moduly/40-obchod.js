@@ -694,8 +694,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   // ============================================================
   // KARTOTÉKA
-  // Krabice s kartami. Karta je otisk do papíru, ne polštář, takže
-  // rozpočet ploch zůstává celý na tlačítku dole.
+  // Krabice s kartami. Karta je .q-karta z knihovny, tedy MUI Card na
+  // elevaci 1, a karet smí být kolik potřeba: pravidlo "nejvýš jeden
+  // vystouplý předmět na obrazovku" zrušila doktrína 20. srpna
+  // (03-design.md, tabulka zrušených pravidel), protože všechny karty
+  // stojí na téže úrovni elevace.
   // ============================================================
 
   /** Pořadí v krabici není abeceda. Nahoře je ten, u koho ticho stojí
@@ -1322,8 +1325,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       poctivě měří jenom nabídka. Bez toho si člověk do výhledu lže
       směrem nahoru, a to je nejdražší chyba, jakou tahle appka umí.
       Proč jsou dřívější fáze odhad, stojí na Runway u seznamu, kde se ta
-      váha používá. Tady by to byl druhý opis téhož a čtyři řádky rytého
-      textu nad tlačítkem. */
+      váha používá. Tady by to byl druhý opis téhož a čtyři řádky
+      drobného textu nad tlačítkem. */
   function popisVzorku(v) {
     if (v.vlastni) {
       return 'Runway váží nabídky tvým číslem, ' + v.vaha + ' % z ' +
@@ -1569,8 +1572,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       esc(st.text) + '</span></span></div>';
   }
 
-  // Filtr Já a Všichni. Je to rytina nad seznamem, ne předmět, a kreslí
-  // se jen tehdy, když je v seznamu víc lidí než jeden. Nad prázdnou
+  // Filtr Já a Všichni. Je to dvojice popisků nad seznamem, ne dvě
+  // tlačítka, a kreslí se jen tehdy, když je v seznamu víc lidí než jeden. Nad prázdnou
   // appkou se proto nekreslí vůbec, a to je záměr: přepínač nad nulou
   // řádků je šum. Slot se v takovém případě nechá prázdný, protože
   // geometrie prázdného filtru je nula, viz .filtr:empty ve fragmentu.

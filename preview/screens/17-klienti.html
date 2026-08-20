@@ -97,8 +97,10 @@
      co roztahovat: výšku drží obsah, ne displej.
      ============================================================ */
   /* Tělo karty je .q-karta-telo z knihovny, tedy odsazení 12 dokola.
-     Od hlavy ho dělí vlasová linka, ne plocha: karta je jeden papír,
-     ne dva. */
+     Od hlavy ho dělí vlasová linka, ne druhá plocha. Pořadí oddělování
+     drží doktrína (03-design.md, Dělicí linky): nejdřív mezera, pak
+     linka, teprve pak plocha, a uvnitř jedné karty jsou dvě plochy
+     o jednu víc, než kolik je skupin obsahu. */
   .s-klienti .q-karta > .q-karta-telo { border-top: var(--w-s) solid var(--rule-d); }
   .s-klienti .q-karta-telo .stats .stat .n { white-space: nowrap; }
   .s-klienti .q-karta-telo .stats .stat .lbl { white-space: nowrap; }
@@ -114,8 +116,9 @@
      nedrží odsazení zdola; bez toho visí pod osou 16 bodů prázdna. */
   .s-klienti .q-karta-telo .q-osa-radek:last-child .q-osa-obsah { padding-bottom: 0; }
   .s-klienti .q-karta-telo .q-osa-obsah .co { overflow-wrap: anywhere; }
-  /* Kontakt. Odkaz do pošty, ne tlačítko: napsat mail je odchod z appky a ten
-     se nedělá vystouplým předmětem. Svislé odsazení drží cíl dotyku nad 44 body. */
+  /* Kontakt. Odkaz do pošty, ne tlačítko: napsat mail je odchod z appky
+     a odchod se nenabízí tlačítkem, které vypadá jako hlavní úkon karty.
+     Svislé odsazení drží cíl dotyku nad 44 body. */
   .s-klienti .kontaktni {
     display: block;
     flex: 1;
@@ -148,8 +151,8 @@
   /* Zbylé místo na desce. Displej je vyšší, než kolik mám karet, a přebytek
      se nemá vysypat na jedno místo pod tlačítko: tam z něj je díra a deska
      vypadá nedokreslená. Dělí se proto dvě ku jedné, dvě třetiny do krabice
-     s kartami a třetina pod ovládání, aby tlačítko nesedělo medailonu na
-     hlavě. Roste se jen do plusu: když se karty nevejdou, flex-grow nedělá
+     s kartami a třetina pod ovládání, aby tlačítko nesedělo značce
+     v liště na hlavě. Roste se jen do plusu: když se karty nevejdou, flex-grow nedělá
      nic, smršťování zůstává, jaké bylo, a tohle pravidlo stojí přesně nula
      bodů. Tentýž kus má ponk zakázek, protože řeší totéž. */
   .s-klienti .roste2 { flex-grow: 2; }

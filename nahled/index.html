@@ -5794,6 +5794,13 @@ textarea.psaci { resize: none; line-height: 1.55; }
 /* ============================================================
    MŘÍŽKA PŘÍSPĚVKŮ
 
+   DVĚ OBRAZOVKY, JEDNA MŘÍŽKA. Kreslí ji GitHub i Home a je to táž
+   kresba z téhož modulu (window.Etalon.mrizka v 72-github.js), takže
+   je i pravidlo jedno pro obě. Vyjmenovaný výběr je schválně, ne
+   zástupný přes předponu: mřížka patří dvěma obrazovkám, ne každé,
+   která si nasadí třídu, a kdo ji nasadí třetí, ať se sem připíše
+   a přečte si přitom, co ta kresba slibuje.
+
    Buňka má 11 bodů na telefonu i na stole. Rok o 53 týdnech je proto
    765 bodů široký a do žádné dráhy se nevejde: 402 dává 370 bodů,
    dráha ČELA 564. Mřížka se tedy NEZMENŠUJE, mřížka se ROLUJE,
@@ -5805,7 +5812,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
    Modul mřížku po vykreslení posune na konec (72-github.js), protože
    poslední týdny jsou ta část roku, kvůli které se člověk dívá.
    ============================================================ */
-.s-github .mrizka-host {
+:is(.s-github, .s-prehled) .mrizka-host {
   overflow-x: auto;
   overflow-y: hidden;
   /* Řetězení dál na plochu by při dojetí na kraj mřížky přehodilo
@@ -5814,13 +5821,13 @@ textarea.psaci { resize: none; line-height: 1.55; }
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
-.s-github .mrizka-host::-webkit-scrollbar { display: none; }
+:is(.s-github, .s-prehled) .mrizka-host::-webkit-scrollbar { display: none; }
 
 /* SVG má rozměr v atributech width a height a jednotka viewBoxu se
-   rovná bodu. Pravidlo .s-github .mrizka { width: 100% } z fragmentu
+   rovná bodu. Pravidlo :is(.s-github, .s-prehled) .mrizka { width: 100% } z fragmentu
    by ten rozměr přebilo, tak se tady ruší; třída pevná ho přebíjí
    zpátky, viz značka .plochy v hlavičce. */
-.s-github .mrizka.pevna {
+:is(.s-github, .s-prehled) .mrizka.pevna {
   display: block;
   width: auto;
   height: auto;
@@ -5831,7 +5838,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
 /* Buňka. Vlasový obrys má i plná buňka: bez něj splyne nejsvětlejší
    stupeň s prázdným dnem (změřeno 1,11:1) a tuhle hranici má mřížka
    držet, i když se stupně samy liší jen barvou. */
-.s-github .mrizka.pevna rect {
+:is(.s-github, .s-prehled) .mrizka.pevna rect {
   stroke: var(--rule-d);
   stroke-width: 1;
   fill: var(--mrizka-0);
@@ -5842,17 +5849,17 @@ textarea.psaci { resize: none; line-height: 1.55; }
      Stupeň nese barva, ne průhlednost. */
   fill-opacity: 1;
 }
-.s-github .mrizka.pevna .u1 { fill: var(--mrizka-1); }
-.s-github .mrizka.pevna .u2 { fill: var(--mrizka-2); }
-.s-github .mrizka.pevna .u3 { fill: var(--mrizka-3); }
-.s-github .mrizka.pevna .u4 { fill: var(--mrizka-4); }
+:is(.s-github, .s-prehled) .mrizka.pevna .u1 { fill: var(--mrizka-1); }
+:is(.s-github, .s-prehled) .mrizka.pevna .u2 { fill: var(--mrizka-2); }
+:is(.s-github, .s-prehled) .mrizka.pevna .u3 { fill: var(--mrizka-3); }
+:is(.s-github, .s-prehled) .mrizka.pevna .u4 { fill: var(--mrizka-4); }
 
 /* Popisky dnů a měsíců. Devět bodů je velikost z GitHubu a v soustavě
    1:1 je to rovnou velikost písma, ne jednotka viewBoxu, kterou by
    měřítko protáhlo. Nezmizí ani v úzké dráze: mřížka se nezužuje,
    tak není proč popisky vyhazovat. Fragment je schovává pod 320 body
    kontejneru (32-github.html:204), tohle pravidlo to ruší. */
-.s-github .mrizka.pevna text {
+:is(.s-github, .s-prehled) .mrizka.pevna text {
   display: inline;
   fill: var(--ink-3);
   font-family: inherit;
@@ -5864,7 +5871,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
    roztahoval po ploše: mezera mezi vzorky měřila 67 bodů na telefonu
    a 115,5 v dráze ČELA, změřeno. Rozestup je od téhle chvíle daný
    číslem, zbytek plochy zůstane vzduchem napravo. */
-.s-github .legenda.plochy {
+:is(.s-github, .s-prehled) .legenda.plochy {
   justify-content: flex-start;
   gap: var(--s2);
   flex-wrap: wrap;
@@ -5872,7 +5879,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
 
 /* Vzorek je táž buňka jako v mřížce, tedy 11 bodů, ne pět: vzorek
    jiné velikosti než věc, kterou popisuje, je popis něčeho jiného. */
-.s-github .legenda .mrizka.pevna {
+:is(.s-github, .s-prehled) .legenda .mrizka.pevna {
   width: var(--mrizka-bunka);
   height: var(--mrizka-bunka);
   flex: none;
@@ -5898,7 +5905,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
    ============================================================ */
 .graf.plochy,
 .bars.plochy,
-.s-github .spark.plochy {
+:is(.s-github, .s-prehled) .spark.plochy {
   --graf-krok: min(var(--graf-krok-max), calc(var(--graf-sirka) / var(--graf-poctu, 12)));
   --graf-mezera: calc(var(--graf-krok) * var(--graf-podil-mezery));
   --graf-sloupec: calc(var(--graf-krok) - var(--graf-mezera));
@@ -5908,7 +5915,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
    základna pásu (.bars::after) končí přesně pod posledním sloupcem
    a nepokračuje do prázdna napravo. */
 .graf .bars.plochy,
-.s-github .graf .bars.plochy {
+:is(.s-github, .s-prehled) .graf .bars.plochy {
   --pas: var(--graf-pas);
   --pas-graf: var(--graf-pas);
   --zaklad: var(--graf-zaklad);
@@ -5923,7 +5930,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
    deklarace, kvůli které Runway na stole kreslil sloupce 64 bodů
    široké proti 27 na telefonu. */
 .graf .bars.plochy .bar,
-.s-github .graf .bars.plochy .bar {
+:is(.s-github, .s-prehled) .graf .bars.plochy .bar {
   flex: 0 0 var(--graf-sloupec);
   width: var(--graf-sloupec);
 }
@@ -5988,13 +5995,13 @@ textarea.psaci { resize: none; line-height: 1.55; }
 /* Řada týdnů u člověka. Táž mechanika, jen nižší a bez popisků, tak
    má vlastní šířku: sto dvacet bodů je půl pruhu a řádek člověka nese
    vedle ní ještě jméno a číslo. */
-.s-github .spark.plochy {
+:is(.s-github, .s-prehled) .spark.plochy {
   --graf-sirka: 120px;
   --graf-krok-max: 18px;
   width: fit-content;
   gap: var(--graf-mezera);
 }
-.s-github .spark.plochy i {
+:is(.s-github, .s-prehled) .spark.plochy i {
   flex: 0 0 var(--graf-sloupec);
   width: var(--graf-sloupec);
 }
@@ -6029,7 +6036,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
   --graf-krok-max: 48px;
   --graf-podil-mezery: 0.45;
 }
-.s-github .graf {
+:is(.s-github, .s-prehled) .graf {
   --graf-pas: 48px;
   --graf-zaklad: 0px;
   --graf-krok-max: 48px;
@@ -7342,9 +7349,250 @@ body.plochy::after { display: none; }
 
 <section class="sect">
 <h2>Denní provoz</h2>
-<p class="sub">Kam se dívám každý den. Cash je od sloučení obrazovek domovská obrazovka a odpoví na otázku jak na tom jsem, nabídka je pod medailonem.</p>
+<p class="sub">Kam se dívám každý den. Home se otevře jako první a shrne všechno naráz, Cash odpoví na peníze, nabídka je pod medailonem.</p>
 <div class="line"></div>
 <div class="phones">
+<div class="phone-slot">
+<div class="ram"><!-- Home, česky přehled. Obrazovka, která se otevře jako první a odpoví
+     na jedinou otázku: jak na tom jsem. Obsah sem píše
+     preview/moduly/08-prehled.js.
+
+     PANEL UŽ JEDNOU BYL A ZANIKL. Stará domovská obrazovka se jmenovala
+     Panel a zrušila se proto, že její hlavní číslo bylo TOTÉŽ číslo jako
+     hlavní číslo Cash, ze stejné funkce (D.penize() nad hotovo). Dvě
+     obrazovky pro jedno číslo jsou o jednu víc. Tahle obrazovka tu chybu
+     opakovat nesmí, a proto na ní hlavní číslo NENÍ: nese trojici čísel
+     ze tří různých modulů, mřížku roku a rozcestník na to, co visí.
+     Kdykoli se sem přidá čtvrté číslo, ať se nejdřív ověří, že ho žádná
+     jiná obrazovka nemá jako to svoje hlavní.
+
+     STRUČNĚ SEPSANÉ, tedy jeden řádek na jednu věc. Deska drží pět bloků
+     v pořadí, ve kterém se čtou:
+
+       1. datum a co hoří        kvůli čemu se dnes něco musí stát
+       2. tři čísla              peníze, runway, rozdělaná práce
+       3. mřížka příspěvků       rok práce na GitHubu, den po dni
+       4. rozcestník             kolik čeho visí a kudy se k tomu jde
+       5. rytá pata              odkud čísla jsou
+
+     JEDNA DRÁHA, I NA STOLE. Deska schválně nenese .deska-bok, takže
+     se na stole nerozdělí na ČELO a BOK a zůstane jednosloupcová. Je to
+     zadání ("aby telefon a počítač vypadaly stejně"), splněné stavbou,
+     ne dorovnáváním: co se nikdy nerozdělí, se nemůže rozejít, a brána
+     shody (preview/shoda.js) pak na téhle obrazovce nemá co hlásit.
+
+     MŘÍŽKA JE PŮJČENÁ, NE OPSANÁ. Kreslí ji window.Etalon.mrizka
+     z preview/moduly/72-github.js, tedy tentýž kód, který kreslí mřížku
+     na obrazovce GitHub. Prahy stupňů, rozteč buňky i popisky měsíců
+     jsou rozhodnutí, která už jednou padla; druhá kopie by se s první
+     dřív nebo později rozešla a nikdo by nevěděl, která z těch dvou
+     mřížek mluví pravdu. Styl je z téhož důvodu jeden, viz výběr
+     :is(.s-github, .s-prehled) v preview/grafy.css.
+
+     ZELENÁ JE TU JEDINÁ VÝJIMKA Z ÚSPORY BARVY. Zbytek desky je tuš na
+     ploše a barva se v appce objeví jen tam, kde něco znamená. V mřížce
+     barva znamená hustotu dne a je to stupnice, kterou má David v oku
+     z GitHubu; přebarvit ji do tuše by znamenalo, že se ta mřížka musí
+     louskat místo aby se přečetla. Hranice stupňů stojí pod ní číslem,
+     takže se dá přečíst i bez barvy.
+
+     PRÁZDNÝ STAV JE HLAVNÍ STAV. V čerstvě nainstalovaném přístroji
+     nesvítí nic: čísla stojí na nulách, mřížka není (token k GitHubu
+     nikdo nezadal) a rozcestník řekne, že nic nevisí. Není to chyba
+     a nikde se to nehlásí červeně, je to výchozí poloha přístroje. -->
+<style>
+  /* Trojice čísel. Rozestup drží .stats z etalonu, tady se jen dovolí
+     zalomení: tři šestimístné částky vedle sebe se na 402 bodech
+     nesrovnají a useknuté číslo je horší než dva řádky. */
+  .s-prehled .cisla { flex-wrap: wrap; row-gap: var(--s3); }
+  .s-prehled .cisla .stat { min-width: 96px; }
+
+  /* Číslo, na které se dá ťuknout. Je to celý sloupec dvojice, ne jen
+     ta číslice: dotykový cíl má mít 44 bodů a samotné číslo je vysoké
+     25. Vlastní pozadí ani obrys nemá, najetí kreslí rám (etalon.css,
+     oddíl ODEZVA NA DOTEK) a stisk je na celé dvojici poznat tím, že
+     se rozsvítí i popisek pod číslem. */
+  .s-prehled .cisla button.stat {
+    border: 0;
+    padding: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    min-height: 44px;
+  }
+
+  /* Mřížka roku. Rozměry, rolování i barvy jsou v preview/grafy.css,
+     společné s obrazovkou GitHub. Tady se řeší jen to, co je na téhle
+     desce jinak: mřížka stojí pod rytým popiskem, ne pod hlavním
+     číslem, takže si nese vlastní odstup. */
+  .s-prehled .mrizka-host { margin-top: var(--s2); }
+
+  /* Rozcestník. Řádky jsou q-polozka v jednom q-seznam, stejně jako
+     na Actions, aby jim nájezd rozdal pořadí sám. Počet stojí vpravo
+     jako číslo, ne jako štítek: štítek by tvrdil, že je to stav, a ono
+     je to množství. */
+  .s-prehled .q-polozka .pocet {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+  }
+
+  /* Řádek, na kterém nic nevisí. Ztlumí se na tón potlačeného textu
+     a místo počtu neřekne nic. Neztrácí se: řádek, který jednou zmizí,
+     se příště hledá, a rozcestník má být pořád stejný. Ztlumení dělá
+     barva, ne průhlednost, protože průhledností by ink-3 spadl pod
+     4,5:1 a to měří preview/check.js. */
+  .s-prehled .q-polozka.prazdny > .telo > span:first-child { color: var(--ink-3); }
+
+  /* Rytá pata dosedne ke spodní hraně desky, ne pod poslední řádek,
+     stejně jako na Actions a na Radaru. Stojí to nula bodů: automatický
+     okraj bere jen volné místo, a když se deska nevejde, nedělá nic. */
+  .s-prehled .stage > .lbl.pata { margin-top: auto; }
+</style>
+<div class="phone">
+  <div class="screen s-prehled">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <!-- Stavový mikropopisek, tedy "kdy jsem". Táž věta jako na Cash,
+           protože je to táž otázka. -->
+      <span class="lbl mt3" data-p="datum">Pondělí 4. srpna</span>
+      <div class="rule bleed mt2"></div>
+
+      <!-- CO HOŘÍ. Jediné místo na desce, kde smí být barva poplachu,
+           a je schované, dokud nehoří nic. Bere D.hori(), tedy tři
+           důvody, kvůli kterým smí appka zazvonit: termín do 24 hodin,
+           faktura po splatnosti, spadlá služba. Nic jiného.
+
+           Prázdné a skryté i ve statickém opisu, a je to podmínka, ne
+           úklid: cokoli by tu stálo, projde do sestavené appky a bude
+           tam ležet jako poplach, který se nikdy nestal. -->
+      <div class="q-alert varovani mt2" data-p="hori" role="status" hidden>
+        <span class="znak" aria-hidden="true">!</span>
+        <span class="telo">
+          <span class="q-alert-titulek" data-p="horiTitulek"></span>
+          <span data-p="horiText"></span>
+        </span>
+      </div>
+
+      <!-- TŘI ČÍSLA ZE TŘÍ MODULŮ. Ani jedno z nich není hlavní číslo
+           téhle obrazovky, každé je hlavní číslo někoho jiného a vede
+           tam ťuknutím. Pořadí je podle toho, jak často se na ně kouká:
+           peníze denně, runway týdně, práce průběžně. -->
+      <div class="stats cisla mt3">
+        <button class="stat" type="button" data-go="kasa">
+          <span class="n" data-p="penize">0</span>
+          <span class="lbl" data-p="penizeJm">Hotovo tenhle měsíc</span>
+        </button>
+        <button class="stat" type="button" data-go="vyhled">
+          <span class="n" data-p="runway">0</span>
+          <span class="lbl" data-p="runwayJm">Runway</span>
+        </button>
+        <button class="stat" type="button" data-go="zakazky">
+          <span class="n" data-p="prace">0</span>
+          <span class="lbl" data-p="praceJm">Rozdělaných zakázek</span>
+        </button>
+      </div>
+
+      <!-- MŘÍŽKA PŘÍSPĚVKŮ. Rok po dnech, sloupec je týden, řádek den
+           v týdnu, neděle nahoře, tedy stejně jako na profilu GitHubu.
+           Kreslí ji window.Etalon.mrizka, legendu taky: hranice stupňů
+           jsou skutečná čísla z prahů, ne slova Míň a Víc.
+
+           Celý blok je schovaný, dokud snímek není. Prázdná mřížka by
+           tvrdila, že se celý rok nic nedělo, kdežto se jenom neví. -->
+      <div data-p="rok" hidden>
+        <div class="hstack mt3 between">
+          <span class="lbl">Příspěvky za rok</span>
+          <span class="lbl cislo" data-p="rokCelkem">0</span>
+        </div>
+        <div class="mrizka-host" data-p="mrizka"></div>
+        <div class="legenda mt1" data-p="legenda" aria-hidden="true"></div>
+      </div>
+
+      <!-- Když snímek není. Věta místo mřížky, a je to cesta, ne
+           výčitka: nepřipojeno není chyba, je to výchozí poloha. -->
+      <div class="mt3" data-p="rokPrazdno" hidden>
+        <span class="lbl">Příspěvky za rok</span>
+        <button class="q-polozka klik mt1" type="button" data-go="pripojeni">
+          <span class="telo">
+            <span>Připojit GitHub</span>
+            <span class="druhy">Rok práce den po dni, zelenou mřížkou</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- ROZCESTNÍK NA TO, CO VISÍ. Není to opis nabídky: nabídka vede
+           na všech deset modulů, tenhle seznam jen na ta místa, kde
+           něco leží a čeká. Řádek, na kterém nic nevisí, zůstává stát
+           ztlumený, aby se rozcestník mezi dvěma otevřeními nepřeskládal. -->
+      <span class="lbl mt3">Co visí</span>
+      <div class="q-seznam mt1" data-p="seznam">
+
+        <button class="q-polozka klik" type="button" data-go="hromadka">
+          <span class="telo">
+            <span>Inbox</span>
+            <span class="druhy">Zápisky, které nikam nepatří</span>
+          </span>
+          <span class="akce"><span class="pocet" data-p="inbox">0</span></span>
+        </button>
+
+        <button class="q-polozka klik" type="button" data-go="sliby">
+          <span class="telo">
+            <span>Pending</span>
+            <span class="druhy">Sliby a nabídky bez odpovědi</span>
+          </span>
+          <span class="akce"><span class="pocet" data-p="sliby">0</span></span>
+        </button>
+
+        <button class="q-polozka klik" type="button" data-go="radar">
+          <span class="telo">
+            <span>Radar</span>
+            <span class="druhy">Nálezy zvenku a termíny</span>
+          </span>
+          <span class="akce"><span class="pocet" data-p="radar">0</span></span>
+        </button>
+
+        <button class="q-polozka klik" type="button" data-go="github">
+          <span class="telo">
+            <span>GitHub</span>
+            <span class="druhy" data-p="githubDruhy">Činnost týmu a fronta</span>
+          </span>
+          <span class="akce"><span class="pocet" data-p="github">0</span></span>
+        </button>
+
+      </div>
+
+      <!-- Odkud čísla jsou. Musí to tu stát: tři čísla nahoře patří
+           třem různým obrazovkám a mřížka je z GitHubu, ne z přístroje,
+           takže se sama od sebe neaktualizuje. -->
+      <span class="lbl mt3 pata" data-p="pata">Čísla jsou z Cash, Runwaye a Jobs, mřížka z GitHubu.</span>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
+        <span class="hole"></span>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Hlavní nabídka, šipkou nahoru úkony"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+    </div>
+
+  </div>
+</div></div>
+<p class="slot-cap">Home</p>
+</div>
 <div class="phone-slot">
 <div class="ram"><!-- Cash. Domovská obrazovka appky a odpověď na otázku "jak na tom jsem",
      za pět vteřin.
@@ -8123,9 +8371,26 @@ body.plochy::after { display: none; }
 
      Vzduch pod mřížkou je krok s2: appka pod něj přidává ještě vlastních
      24 bodů (.app .stage::after v app.css). */
+  /* BUŇKA MŘÍŽKY JE POVRCH, NE ROZVRŽENÍ. Doktrína ji jmenuje mezi tím,
+     co se mezi telefonem a stolem lišit NESMÍ (03-design.md, ZÁVAZNÉ
+     PRAVIDLO), a brána preview/shoda.js ji měří na bod. Se dvěma drahami
+     po 1fr měřila buňka na telefonu 177 bodů a na stole 274, protože fr
+     bere podíl z plochy, ať je plocha jakákoliv.
+
+     Dráha proto dostává strop v BODECH, ne v procentech, přesně jako
+     kresba dat v preview/grafy.css: 177 je půlka obsahové šířky desky na
+     402 bodech bez mezery, tedy (402 minus dvakrát okraj 16, minus mezera
+     16) děleno dvěma. Buňka pak měří 177 na obou zařízeních a na stole
+     zbude napravo vzduch. Na užším telefonu se dráha smrskne s deskou,
+     protože minmax dává horní mez, ne pevnou šířku.
+
+     Strop se nesmí psát jako max-width na mřížku: app.css:713 dává
+     každému přímému potomkovi plochy max-width: var(--celo) selektorem
+     s vyšší vahou, takže by ho přebil a buňka by na stole zase měřila
+     274 bodů. Změřeno. */
   .s-nabidka .mods {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 177px));
     column-gap: var(--s2);
     row-gap: var(--s1);
     margin-bottom: var(--s2);
@@ -10788,6 +11053,33 @@ body.plochy::after { display: none; }
 
       <div class="rule bleed mt3"></div>
 
+      <!-- Bok: dvě čtení k hlavnímu číslu a předpověď. Podle zonové
+           doktríny sem patří statistika, předpověď a poznámka o původu
+           dat, a nikdy hlavní číslo ani hlavní akce.
+
+           VE ZNAČKÁCH STOJÍ NAD SEZNAMEM, ne pod ním. Na stole ho mřížka
+           odsune do druhé dráhy, takže je jedno, kde je v pořadí; na
+           telefonu je dráha jedna a pod sedmi povinnostmi po třech
+           pruzích se bok ocitl 909 bodů od horní hrany, tedy mimo displej.
+           Brána shody (preview/shoda.js) ho pak na telefonu neviděla
+           vůbec a hlásila o kartu a čtyři štítky míň než na stole.
+           Zaostření tím netrpí: v boku není jediný prvek, na který jde
+           stoupnout, takže tabulátor pořadí značek nepozná. -->
+      <div class="deska-bok mt3">
+        <div class="stats divided">
+          <div class="stat">
+            <div class="n tab" data-p="bezSlibu">4</div>
+            <span class="lbl">Po termínu</span>
+          </div>
+          <div class="stat">
+            <div class="n tab" data-p="tydenPocet">0</div>
+            <span class="lbl">Tento týden</span>
+          </div>
+        </div>
+        <div class="pod mt2" data-p="dalsi">Další za 16 měsíců.</div>
+      </div>
+
+
       <div data-p="seznam" class="q-seznam">
 
         <div class="skupina">Už platí</div>
@@ -10813,23 +11105,6 @@ body.plochy::after { display: none; }
           <span class="akce"><span class="q-chip mala prijel">Za 16 měsíců</span></span>
         </button>
 
-      </div>
-
-      <!-- Bok: dvě čtení k hlavnímu číslu a předpověď. Podle zonové
-           doktríny sem patří statistika, předpověď a poznámka o původu
-           dat, a nikdy hlavní číslo ani hlavní akce. -->
-      <div class="deska-bok mt3">
-        <div class="stats divided">
-          <div class="stat">
-            <div class="n tab" data-p="bezSlibu">4</div>
-            <span class="lbl">Po termínu</span>
-          </div>
-          <div class="stat">
-            <div class="n tab" data-p="tydenPocet">0</div>
-            <span class="lbl">Tento týden</span>
-          </div>
-        </div>
-        <div class="pod mt2" data-p="dalsi">Další za 16 měsíců.</div>
       </div>
 
     </div>
@@ -11638,8 +11913,10 @@ body.plochy::after { display: none; }
      co roztahovat: výšku drží obsah, ne displej.
      ============================================================ */
   /* Tělo karty je .q-karta-telo z knihovny, tedy odsazení 12 dokola.
-     Od hlavy ho dělí vlasová linka, ne plocha: karta je jeden papír,
-     ne dva. */
+     Od hlavy ho dělí vlasová linka, ne druhá plocha. Pořadí oddělování
+     drží doktrína (03-design.md, Dělicí linky): nejdřív mezera, pak
+     linka, teprve pak plocha, a uvnitř jedné karty jsou dvě plochy
+     o jednu víc, než kolik je skupin obsahu. */
   .s-klienti .q-karta > .q-karta-telo { border-top: var(--w-s) solid var(--rule-d); }
   .s-klienti .q-karta-telo .stats .stat .n { white-space: nowrap; }
   .s-klienti .q-karta-telo .stats .stat .lbl { white-space: nowrap; }
@@ -11655,8 +11932,9 @@ body.plochy::after { display: none; }
      nedrží odsazení zdola; bez toho visí pod osou 16 bodů prázdna. */
   .s-klienti .q-karta-telo .q-osa-radek:last-child .q-osa-obsah { padding-bottom: 0; }
   .s-klienti .q-karta-telo .q-osa-obsah .co { overflow-wrap: anywhere; }
-  /* Kontakt. Odkaz do pošty, ne tlačítko: napsat mail je odchod z appky a ten
-     se nedělá vystouplým předmětem. Svislé odsazení drží cíl dotyku nad 44 body. */
+  /* Kontakt. Odkaz do pošty, ne tlačítko: napsat mail je odchod z appky
+     a odchod se nenabízí tlačítkem, které vypadá jako hlavní úkon karty.
+     Svislé odsazení drží cíl dotyku nad 44 body. */
   .s-klienti .kontaktni {
     display: block;
     flex: 1;
@@ -11689,8 +11967,8 @@ body.plochy::after { display: none; }
   /* Zbylé místo na desce. Displej je vyšší, než kolik mám karet, a přebytek
      se nemá vysypat na jedno místo pod tlačítko: tam z něj je díra a deska
      vypadá nedokreslená. Dělí se proto dvě ku jedné, dvě třetiny do krabice
-     s kartami a třetina pod ovládání, aby tlačítko nesedělo medailonu na
-     hlavě. Roste se jen do plusu: když se karty nevejdou, flex-grow nedělá
+     s kartami a třetina pod ovládání, aby tlačítko nesedělo značce
+     v liště na hlavě. Roste se jen do plusu: když se karty nevejdou, flex-grow nedělá
      nic, smršťování zůstává, jaké bylo, a tohle pravidlo stojí přesně nula
      bodů. Tentýž kus má ponk zakázek, protože řeší totéž. */
   .s-klienti .roste2 { flex-grow: 2; }
@@ -11959,7 +12237,9 @@ body.plochy::after { display: none; }
   .s-klient .vztah { margin: 0 12px 12px; }
 
   /* Tělo karty je .q-karta-telo z knihovny. Od hlavy ho dělí vlasová
-     linka, ne druhá plocha: karta je jeden papír, ne dva. */
+     linka, ne druhá plocha. Pořadí oddělování drží doktrína
+     (03-design.md, Dělicí linky): nejdřív mezera, pak linka, teprve
+     pak plocha. */
   .s-klient .q-karta > .q-karta-telo { border-top: var(--w-s) solid var(--rule-d); }
 
   /* Čísla vedle sebe v šířce karty. Byla tři, po škrtu hodin jsou dvě.
@@ -11971,8 +12251,9 @@ body.plochy::after { display: none; }
      je to jediné, co je drží v řadě. */
   .s-klient .stats .stat .n.uzke { font-size: var(--t4); }
 
-  /* Kontakt. Odkaz do pošty, ne tlačítko: napsat mail je odchod z appky a ten
-     se nedělá vystouplým předmětem. Svislé odsazení drží cíl dotyku nad 44 body. */
+  /* Kontakt. Odkaz do pošty, ne tlačítko: napsat mail je odchod z appky
+     a odchod se nenabízí tlačítkem, které vypadá jako hlavní úkon karty.
+     Svislé odsazení drží cíl dotyku nad 44 body. */
   .s-klient .kontaktni {
     display: block;
     flex: 1;
@@ -12006,7 +12287,7 @@ body.plochy::after { display: none; }
      si zbylé místo rozdělil uvnitř sebe: bez toho zůstala celá čtvrtina
      desky jako díra pod kontaktem. Rozdělí se dvě ku jedné, dvě třetiny
      do druhé karty a třetina pod spodní řádek, aby tlačítko nesedělo
-     medailonu na hlavě.
+     značce v liště na hlavě.
 
      Držet to uvnitř těla je zároveň příprava na sloučení do rozbalené
      karty v kartotéce: až karta přestane být obrazovkou, jde tělo přenést
@@ -12040,7 +12321,7 @@ body.plochy::after { display: none; }
 
       <div data-p="chybi" hidden>
         <div class="prazdno">
-          <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
+          <!-- Značka modulu, táž kresba jako v nabídce a liště. -->
           <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5h17v10h-17z"/><path d="M3.5 10.5l2.5-4h12l2.5 4"/><path d="M9.5 14h5"/></svg>
           <b>Karta tu není</b>
           Nejspíš byla smazaná. Vrať se do kartotéky a vyber jinou.
@@ -12475,7 +12756,7 @@ body.plochy::after { display: none; }
 
   /* Filtr Já a Všichni. Dvě slova u popisku obrazovky, stav nese kontrast
      tuše. Není to volič: volič přepíná, na co se dívám, filtr přepíná, čí
-     to je, a dvě drážky vedle sebe by ty dvě otázky slily do jedné.
+     to je, a dva voliče vedle sebe by ty dvě otázky slily do jedné.
      Prázdný filtr mizí docela. Když je v seznamu jen jeden člověk, modul
      do slotu nic nezapíše a přepínač, který nic nepřepíná, je šum. */
   .s-sliby .celo { min-width: 0; }
@@ -12564,7 +12845,7 @@ body.plochy::after { display: none; }
   /* Zbylé místo na desce. Slibů bývá málo a displej je vysoký, takže pod
      posledním řádkem zůstávala díra přes půl desky. Dělí se proto dvě ku
      jedné, dvě třetiny do seznamu a třetina pod tlačítko, aby nesedělo
-     medailonu na hlavě. Roste se jen do plusu: při dlouhém seznamu
+     značce v liště na hlavě. Roste se jen do plusu: při dlouhém seznamu
      flex-grow nedělá nic a pravidlo stojí přesně nula bodů. Na desce se
      plocha přepne na mřížku drah a flex-grow ztichne sám. */
   .s-sliby .roste2 { flex-grow: 2; }
@@ -12872,10 +13153,15 @@ body.plochy::after { display: none; }
      takže nemá být to nejhlasitější na ciferníku. */
   .s-radar .tecka.prijata { fill: none; stroke: var(--ink-2); stroke-width: 1.2; }
 
-  /* Krycí kotouč je vrstva nad ciferníkem, ne plocha, na kterou se ťuká.
-     Bez tohohle by spolkla dotek mířený na tečku pod ním. */
-  .s-radar .dial-glass,
-  .s-radar .dial-lift,
+  /* Obruba je kresba nad ciferníkem, ne plocha, na kterou se ťuká.
+     Bez tohohle by spolkla dotek mířený na tečku pod ní.
+
+     Sklo nad ciferníkem odsud zmizelo celé, tedy .dial-glass i
+     .dial-lift. Doktrína ho zrušila jmenovitě (03-design.md, tabulka
+     zrušených pravidel: "Vroubkování, drážky, zapuštěná lůžka, sklo nad
+     ciferníkem") a v etalonu po něm zbyly gradienty s krytím 0, takže
+     obě kolečka kreslila přesně nic a jen sbírala doteky. Radar byla
+     poslední obrazovka, která je ještě měla ve značkách. */
   .s-radar .rant { pointer-events: none; }
 
   /* ===== KARTA NÁLEZU =====
@@ -13039,8 +13325,6 @@ body.plochy::after { display: none; }
                 </circle>
               </g>
 
-              <circle class="dial-glass" cx="66" cy="66" r="62"/>
-              <circle class="dial-lift" cx="66" cy="66" r="62"/>
               <circle class="rant" cx="66" cy="66" r="62"/>
             </svg>
           </div>
@@ -13269,8 +13553,8 @@ body.plochy::after { display: none; }
   /* Obsazený stav je sloupec, který si bere zbytek plochy. Bez toho by
      se pružnost pásu s textem zastavila na téhle obálce a návrh by
      vytekl na lištu. Spodní mezera drží vzduch nad lištou: sloupec sahá
-     až na dno plochy, takže si ho musí odsadit sám, jinak by medailon
-     dosedl na tlačítko. */
+     až na dno plochy, takže si ho musí odsadit sám, jinak by značka
+     v liště dosedla na tlačítko. */
   .s-outreach .cil {
     flex: 1;
     min-height: 0;
@@ -16676,10 +16960,26 @@ VYSTAVENÉ FAKTURY
 
      Sloupce se skládají samy: až Rejstřík z appky zmizí, zbude jeden
      a vezme si šířku bez zásahu do stylu. */
+  /* BUŇKA MŘÍŽKY JE POVRCH, NE ROZVRŽENÍ. Doktrína ji jmenuje mezi tím,
+     co se mezi telefonem a stolem lišit NESMÍ (03-design.md, ZÁVAZNÉ
+     PRAVIDLO), a brána preview/shoda.js ji měří na bod. Se dvěma drahami
+     po 1fr měřila buňka na telefonu 177 bodů a na stole 274, protože fr
+     bere podíl z plochy, ať je plocha jakákoliv.
+
+     Dráha proto dostává strop v BODECH, ne v procentech, přesně jako
+     kresba dat v preview/grafy.css: 177 je půlka obsahové šířky desky na
+     402 bodech bez mezery, tedy (402 minus dvakrát okraj 16, minus mezera
+     16) děleno dvěma. Buňka pak měří 177 na obou zařízeních a na stole
+     zbude napravo vzduch.
+
+     Strop se nesmí psát jako max-width na mřížku: app.css:713 dává
+     každému přímému potomkovi plochy max-width: var(--celo) selektorem
+     s vyšší vahou, takže by ho přebil a buňka by na stole zase měřila
+     274 bodů. Změřeno. */
   .s-nastaveni .cesty {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+    grid-auto-columns: minmax(0, 177px);
     gap: var(--s2);
   }
   .s-nastaveni .cesta {

@@ -1,0 +1,227 @@
+<!-- Home, česky přehled. Obrazovka, která se otevře jako první a odpoví
+     na jedinou otázku: jak na tom jsem. Obsah sem píše
+     preview/moduly/08-prehled.js.
+
+     PANEL UŽ JEDNOU BYL A ZANIKL. Stará domovská obrazovka se jmenovala
+     Panel a zrušila se proto, že její hlavní číslo bylo TOTÉŽ číslo jako
+     hlavní číslo Cash, ze stejné funkce (D.penize() nad hotovo). Dvě
+     obrazovky pro jedno číslo jsou o jednu víc. Tahle obrazovka tu chybu
+     opakovat nesmí, a proto na ní hlavní číslo NENÍ: nese trojici čísel
+     ze tří různých modulů, mřížku roku a rozcestník na to, co visí.
+     Kdykoli se sem přidá čtvrté číslo, ať se nejdřív ověří, že ho žádná
+     jiná obrazovka nemá jako to svoje hlavní.
+
+     STRUČNĚ SEPSANÉ, tedy jeden řádek na jednu věc. Deska drží pět bloků
+     v pořadí, ve kterém se čtou:
+
+       1. datum a co hoří        kvůli čemu se dnes něco musí stát
+       2. tři čísla              peníze, runway, rozdělaná práce
+       3. mřížka příspěvků       rok práce na GitHubu, den po dni
+       4. rozcestník             kolik čeho visí a kudy se k tomu jde
+       5. rytá pata              odkud čísla jsou
+
+     JEDNA DRÁHA, I NA STOLE. Deska schválně nenese .deska-bok, takže
+     se na stole nerozdělí na ČELO a BOK a zůstane jednosloupcová. Je to
+     zadání ("aby telefon a počítač vypadaly stejně"), splněné stavbou,
+     ne dorovnáváním: co se nikdy nerozdělí, se nemůže rozejít, a brána
+     shody (preview/shoda.js) pak na téhle obrazovce nemá co hlásit.
+
+     MŘÍŽKA JE PŮJČENÁ, NE OPSANÁ. Kreslí ji window.Etalon.mrizka
+     z preview/moduly/72-github.js, tedy tentýž kód, který kreslí mřížku
+     na obrazovce GitHub. Prahy stupňů, rozteč buňky i popisky měsíců
+     jsou rozhodnutí, která už jednou padla; druhá kopie by se s první
+     dřív nebo později rozešla a nikdo by nevěděl, která z těch dvou
+     mřížek mluví pravdu. Styl je z téhož důvodu jeden, viz výběr
+     :is(.s-github, .s-prehled) v preview/grafy.css.
+
+     ZELENÁ JE TU JEDINÁ VÝJIMKA Z ÚSPORY BARVY. Zbytek desky je tuš na
+     ploše a barva se v appce objeví jen tam, kde něco znamená. V mřížce
+     barva znamená hustotu dne a je to stupnice, kterou má David v oku
+     z GitHubu; přebarvit ji do tuše by znamenalo, že se ta mřížka musí
+     louskat místo aby se přečetla. Hranice stupňů stojí pod ní číslem,
+     takže se dá přečíst i bez barvy.
+
+     PRÁZDNÝ STAV JE HLAVNÍ STAV. V čerstvě nainstalovaném přístroji
+     nesvítí nic: čísla stojí na nulách, mřížka není (token k GitHubu
+     nikdo nezadal) a rozcestník řekne, že nic nevisí. Není to chyba
+     a nikde se to nehlásí červeně, je to výchozí poloha přístroje. -->
+<style>
+  /* Trojice čísel. Rozestup drží .stats z etalonu, tady se jen dovolí
+     zalomení: tři šestimístné částky vedle sebe se na 402 bodech
+     nesrovnají a useknuté číslo je horší než dva řádky. */
+  .s-prehled .cisla { flex-wrap: wrap; row-gap: var(--s3); }
+  .s-prehled .cisla .stat { min-width: 96px; }
+
+  /* Číslo, na které se dá ťuknout. Je to celý sloupec dvojice, ne jen
+     ta číslice: dotykový cíl má mít 44 bodů a samotné číslo je vysoké
+     25. Vlastní pozadí ani obrys nemá, najetí kreslí rám (etalon.css,
+     oddíl ODEZVA NA DOTEK) a stisk je na celé dvojici poznat tím, že
+     se rozsvítí i popisek pod číslem. */
+  .s-prehled .cisla button.stat {
+    border: 0;
+    padding: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    min-height: 44px;
+  }
+
+  /* Mřížka roku. Rozměry, rolování i barvy jsou v preview/grafy.css,
+     společné s obrazovkou GitHub. Tady se řeší jen to, co je na téhle
+     desce jinak: mřížka stojí pod rytým popiskem, ne pod hlavním
+     číslem, takže si nese vlastní odstup. */
+  .s-prehled .mrizka-host { margin-top: var(--s2); }
+
+  /* Rozcestník. Řádky jsou q-polozka v jednom q-seznam, stejně jako
+     na Actions, aby jim nájezd rozdal pořadí sám. Počet stojí vpravo
+     jako číslo, ne jako štítek: štítek by tvrdil, že je to stav, a ono
+     je to množství. */
+  .s-prehled .q-polozka .pocet {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+  }
+
+  /* Řádek, na kterém nic nevisí. Ztlumí se na tón potlačeného textu
+     a místo počtu neřekne nic. Neztrácí se: řádek, který jednou zmizí,
+     se příště hledá, a rozcestník má být pořád stejný. Ztlumení dělá
+     barva, ne průhlednost, protože průhledností by ink-3 spadl pod
+     4,5:1 a to měří preview/check.js. */
+  .s-prehled .q-polozka.prazdny > .telo > span:first-child { color: var(--ink-3); }
+
+  /* Rytá pata dosedne ke spodní hraně desky, ne pod poslední řádek,
+     stejně jako na Actions a na Radaru. Stojí to nula bodů: automatický
+     okraj bere jen volné místo, a když se deska nevejde, nedělá nic. */
+  .s-prehled .stage > .lbl.pata { margin-top: auto; }
+</style>
+<div class="phone">
+  <div class="screen s-prehled">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <!-- Stavový mikropopisek, tedy "kdy jsem". Táž věta jako na Cash,
+           protože je to táž otázka. -->
+      <span class="lbl mt3" data-p="datum">Pondělí 4. srpna</span>
+      <div class="rule bleed mt2"></div>
+
+      <!-- CO HOŘÍ. Jediné místo na desce, kde smí být barva poplachu,
+           a je schované, dokud nehoří nic. Bere D.hori(), tedy tři
+           důvody, kvůli kterým smí appka zazvonit: termín do 24 hodin,
+           faktura po splatnosti, spadlá služba. Nic jiného.
+
+           Prázdné a skryté i ve statickém opisu, a je to podmínka, ne
+           úklid: cokoli by tu stálo, projde do sestavené appky a bude
+           tam ležet jako poplach, který se nikdy nestal. -->
+      <div class="q-alert varovani mt2" data-p="hori" role="status" hidden>
+        <span class="znak" aria-hidden="true">!</span>
+        <span class="telo">
+          <span class="q-alert-titulek" data-p="horiTitulek"></span>
+          <span data-p="horiText"></span>
+        </span>
+      </div>
+
+      <!-- TŘI ČÍSLA ZE TŘÍ MODULŮ. Ani jedno z nich není hlavní číslo
+           téhle obrazovky, každé je hlavní číslo někoho jiného a vede
+           tam ťuknutím. Pořadí je podle toho, jak často se na ně kouká:
+           peníze denně, runway týdně, práce průběžně. -->
+      <div class="stats cisla mt3">
+        <button class="stat" type="button" data-go="kasa">
+          <span class="n" data-p="penize">0</span>
+          <span class="lbl" data-p="penizeJm">Hotovo tenhle měsíc</span>
+        </button>
+        <button class="stat" type="button" data-go="vyhled">
+          <span class="n" data-p="runway">0</span>
+          <span class="lbl" data-p="runwayJm">Runway</span>
+        </button>
+        <button class="stat" type="button" data-go="zakazky">
+          <span class="n" data-p="prace">0</span>
+          <span class="lbl" data-p="praceJm">Rozdělaných zakázek</span>
+        </button>
+      </div>
+
+      <!-- MŘÍŽKA PŘÍSPĚVKŮ. Rok po dnech, sloupec je týden, řádek den
+           v týdnu, neděle nahoře, tedy stejně jako na profilu GitHubu.
+           Kreslí ji window.Etalon.mrizka, legendu taky: hranice stupňů
+           jsou skutečná čísla z prahů, ne slova Míň a Víc.
+
+           Celý blok je schovaný, dokud snímek není. Prázdná mřížka by
+           tvrdila, že se celý rok nic nedělo, kdežto se jenom neví. -->
+      <div data-p="rok" hidden>
+        <div class="hstack mt3 between">
+          <span class="lbl">Příspěvky za rok</span>
+          <span class="lbl cislo" data-p="rokCelkem">0</span>
+        </div>
+        <div class="mrizka-host" data-p="mrizka"></div>
+        <div class="legenda mt1" data-p="legenda" aria-hidden="true"></div>
+      </div>
+
+      <!-- Když snímek není. Věta místo mřížky, a je to cesta, ne
+           výčitka: nepřipojeno není chyba, je to výchozí poloha. -->
+      <div class="mt3" data-p="rokPrazdno" hidden>
+        <span class="lbl">Příspěvky za rok</span>
+        <button class="q-polozka klik mt1" type="button" data-go="pripojeni">
+          <span class="telo">
+            <span>Připojit GitHub</span>
+            <span class="druhy">Rok práce den po dni, zelenou mřížkou</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- ROZCESTNÍK NA TO, CO VISÍ. Není to opis nabídky: nabídka vede
+           na všech deset modulů, tenhle seznam jen na ta místa, kde
+           něco leží a čeká. Řádek, na kterém nic nevisí, zůstává stát
+           ztlumený, aby se rozcestník mezi dvěma otevřeními nepřeskládal. -->
+      <span class="lbl mt3">Co visí</span>
+      <div class="q-seznam mt1" data-p="seznam">
+
+        <button class="q-polozka klik" type="button" data-go="hromadka">
+          <span class="telo">
+            <span>Inbox</span>
+            <span class="druhy">Zápisky, které nikam nepatří</span>
+          </span>
+          <span class="akce"><span class="pocet" data-p="inbox">0</span></span>
+        </button>
+
+        <button class="q-polozka klik" type="button" data-go="sliby">
+          <span class="telo">
+            <span>Pending</span>
+            <span class="druhy">Sliby a nabídky bez odpovědi</span>
+          </span>
+          <span class="akce"><span class="pocet" data-p="sliby">0</span></span>
+        </button>
+
+        <button class="q-polozka klik" type="button" data-go="radar">
+          <span class="telo">
+            <span>Radar</span>
+            <span class="druhy">Nálezy zvenku a termíny</span>
+          </span>
+          <span class="akce"><span class="pocet" data-p="radar">0</span></span>
+        </button>
+
+        <button class="q-polozka klik" type="button" data-go="github">
+          <span class="telo">
+            <span>GitHub</span>
+            <span class="druhy" data-p="githubDruhy">Činnost týmu a fronta</span>
+          </span>
+          <span class="akce"><span class="pocet" data-p="github">0</span></span>
+        </button>
+
+      </div>
+
+      <!-- Odkud čísla jsou. Musí to tu stát: tři čísla nahoře patří
+           třem různým obrazovkám a mřížka je z GitHubu, ne z přístroje,
+           takže se sama od sebe neaktualizuje. -->
+      <span class="lbl mt3 pata" data-p="pata">Čísla jsou z Cash, Runwaye a Jobs, mřížka z GitHubu.</span>
+
+    </div>
+
+    <div class="dock"></div>
+
+  </div>
+</div>

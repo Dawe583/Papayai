@@ -138,6 +138,13 @@
 /* ============================================================
    MŘÍŽKA PŘÍSPĚVKŮ
 
+   DVĚ OBRAZOVKY, JEDNA MŘÍŽKA. Kreslí ji GitHub i Home a je to táž
+   kresba z téhož modulu (window.Etalon.mrizka v 72-github.js), takže
+   je i pravidlo jedno pro obě. Vyjmenovaný výběr je schválně, ne
+   zástupný přes předponu: mřížka patří dvěma obrazovkám, ne každé,
+   která si nasadí třídu, a kdo ji nasadí třetí, ať se sem připíše
+   a přečte si přitom, co ta kresba slibuje.
+
    Buňka má 11 bodů na telefonu i na stole. Rok o 53 týdnech je proto
    765 bodů široký a do žádné dráhy se nevejde: 402 dává 370 bodů,
    dráha ČELA 564. Mřížka se tedy NEZMENŠUJE, mřížka se ROLUJE,
@@ -149,7 +156,7 @@
    Modul mřížku po vykreslení posune na konec (72-github.js), protože
    poslední týdny jsou ta část roku, kvůli které se člověk dívá.
    ============================================================ */
-.s-github .mrizka-host {
+:is(.s-github, .s-prehled) .mrizka-host {
   overflow-x: auto;
   overflow-y: hidden;
   /* Řetězení dál na plochu by při dojetí na kraj mřížky přehodilo
@@ -158,13 +165,13 @@
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
-.s-github .mrizka-host::-webkit-scrollbar { display: none; }
+:is(.s-github, .s-prehled) .mrizka-host::-webkit-scrollbar { display: none; }
 
 /* SVG má rozměr v atributech width a height a jednotka viewBoxu se
-   rovná bodu. Pravidlo .s-github .mrizka { width: 100% } z fragmentu
+   rovná bodu. Pravidlo :is(.s-github, .s-prehled) .mrizka { width: 100% } z fragmentu
    by ten rozměr přebilo, tak se tady ruší; třída pevná ho přebíjí
    zpátky, viz značka .plochy v hlavičce. */
-.s-github .mrizka.pevna {
+:is(.s-github, .s-prehled) .mrizka.pevna {
   display: block;
   width: auto;
   height: auto;
@@ -175,7 +182,7 @@
 /* Buňka. Vlasový obrys má i plná buňka: bez něj splyne nejsvětlejší
    stupeň s prázdným dnem (změřeno 1,11:1) a tuhle hranici má mřížka
    držet, i když se stupně samy liší jen barvou. */
-.s-github .mrizka.pevna rect {
+:is(.s-github, .s-prehled) .mrizka.pevna rect {
   stroke: var(--rule-d);
   stroke-width: 1;
   fill: var(--mrizka-0);
@@ -186,17 +193,17 @@
      Stupeň nese barva, ne průhlednost. */
   fill-opacity: 1;
 }
-.s-github .mrizka.pevna .u1 { fill: var(--mrizka-1); }
-.s-github .mrizka.pevna .u2 { fill: var(--mrizka-2); }
-.s-github .mrizka.pevna .u3 { fill: var(--mrizka-3); }
-.s-github .mrizka.pevna .u4 { fill: var(--mrizka-4); }
+:is(.s-github, .s-prehled) .mrizka.pevna .u1 { fill: var(--mrizka-1); }
+:is(.s-github, .s-prehled) .mrizka.pevna .u2 { fill: var(--mrizka-2); }
+:is(.s-github, .s-prehled) .mrizka.pevna .u3 { fill: var(--mrizka-3); }
+:is(.s-github, .s-prehled) .mrizka.pevna .u4 { fill: var(--mrizka-4); }
 
 /* Popisky dnů a měsíců. Devět bodů je velikost z GitHubu a v soustavě
    1:1 je to rovnou velikost písma, ne jednotka viewBoxu, kterou by
    měřítko protáhlo. Nezmizí ani v úzké dráze: mřížka se nezužuje,
    tak není proč popisky vyhazovat. Fragment je schovává pod 320 body
    kontejneru (32-github.html:204), tohle pravidlo to ruší. */
-.s-github .mrizka.pevna text {
+:is(.s-github, .s-prehled) .mrizka.pevna text {
   display: inline;
   fill: var(--ink-3);
   font-family: inherit;
@@ -208,7 +215,7 @@
    roztahoval po ploše: mezera mezi vzorky měřila 67 bodů na telefonu
    a 115,5 v dráze ČELA, změřeno. Rozestup je od téhle chvíle daný
    číslem, zbytek plochy zůstane vzduchem napravo. */
-.s-github .legenda.plochy {
+:is(.s-github, .s-prehled) .legenda.plochy {
   justify-content: flex-start;
   gap: var(--s2);
   flex-wrap: wrap;
@@ -216,7 +223,7 @@
 
 /* Vzorek je táž buňka jako v mřížce, tedy 11 bodů, ne pět: vzorek
    jiné velikosti než věc, kterou popisuje, je popis něčeho jiného. */
-.s-github .legenda .mrizka.pevna {
+:is(.s-github, .s-prehled) .legenda .mrizka.pevna {
   width: var(--mrizka-bunka);
   height: var(--mrizka-bunka);
   flex: none;
@@ -242,7 +249,7 @@
    ============================================================ */
 .graf.plochy,
 .bars.plochy,
-.s-github .spark.plochy {
+:is(.s-github, .s-prehled) .spark.plochy {
   --graf-krok: min(var(--graf-krok-max), calc(var(--graf-sirka) / var(--graf-poctu, 12)));
   --graf-mezera: calc(var(--graf-krok) * var(--graf-podil-mezery));
   --graf-sloupec: calc(var(--graf-krok) - var(--graf-mezera));
@@ -252,7 +259,7 @@
    základna pásu (.bars::after) končí přesně pod posledním sloupcem
    a nepokračuje do prázdna napravo. */
 .graf .bars.plochy,
-.s-github .graf .bars.plochy {
+:is(.s-github, .s-prehled) .graf .bars.plochy {
   --pas: var(--graf-pas);
   --pas-graf: var(--graf-pas);
   --zaklad: var(--graf-zaklad);
@@ -267,7 +274,7 @@
    deklarace, kvůli které Runway na stole kreslil sloupce 64 bodů
    široké proti 27 na telefonu. */
 .graf .bars.plochy .bar,
-.s-github .graf .bars.plochy .bar {
+:is(.s-github, .s-prehled) .graf .bars.plochy .bar {
   flex: 0 0 var(--graf-sloupec);
   width: var(--graf-sloupec);
 }
@@ -332,13 +339,13 @@
 /* Řada týdnů u člověka. Táž mechanika, jen nižší a bez popisků, tak
    má vlastní šířku: sto dvacet bodů je půl pruhu a řádek člověka nese
    vedle ní ještě jméno a číslo. */
-.s-github .spark.plochy {
+:is(.s-github, .s-prehled) .spark.plochy {
   --graf-sirka: 120px;
   --graf-krok-max: 18px;
   width: fit-content;
   gap: var(--graf-mezera);
 }
-.s-github .spark.plochy i {
+:is(.s-github, .s-prehled) .spark.plochy i {
   flex: 0 0 var(--graf-sloupec);
   width: var(--graf-sloupec);
 }
@@ -373,7 +380,7 @@
   --graf-krok-max: 48px;
   --graf-podil-mezery: 0.45;
 }
-.s-github .graf {
+:is(.s-github, .s-prehled) .graf {
   --graf-pas: 48px;
   --graf-zaklad: 0px;
   --graf-krok-max: 48px;

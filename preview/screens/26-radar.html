@@ -114,10 +114,15 @@
      takže nemá být to nejhlasitější na ciferníku. */
   .s-radar .tecka.prijata { fill: none; stroke: var(--ink-2); stroke-width: 1.2; }
 
-  /* Krycí kotouč je vrstva nad ciferníkem, ne plocha, na kterou se ťuká.
-     Bez tohohle by spolkla dotek mířený na tečku pod ním. */
-  .s-radar .dial-glass,
-  .s-radar .dial-lift,
+  /* Obruba je kresba nad ciferníkem, ne plocha, na kterou se ťuká.
+     Bez tohohle by spolkla dotek mířený na tečku pod ní.
+
+     Sklo nad ciferníkem odsud zmizelo celé, tedy .dial-glass i
+     .dial-lift. Doktrína ho zrušila jmenovitě (03-design.md, tabulka
+     zrušených pravidel: "Vroubkování, drážky, zapuštěná lůžka, sklo nad
+     ciferníkem") a v etalonu po něm zbyly gradienty s krytím 0, takže
+     obě kolečka kreslila přesně nic a jen sbírala doteky. Radar byla
+     poslední obrazovka, která je ještě měla ve značkách. */
   .s-radar .rant { pointer-events: none; }
 
   /* ===== KARTA NÁLEZU =====
@@ -281,8 +286,6 @@
                 </circle>
               </g>
 
-              <circle class="dial-glass" cx="66" cy="66" r="62"/>
-              <circle class="dial-lift" cx="66" cy="66" r="62"/>
               <circle class="rant" cx="66" cy="66" r="62"/>
             </svg>
           </div>

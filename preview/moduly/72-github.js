@@ -1172,6 +1172,32 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
+  // MŘÍŽKA PŮJČENÁ VEN
+  //
+  // Home kreslí tutéž mřížku příspěvků, jakou má tahle obrazovka, a je
+  // to schválně TÁŽ mřížka, ne druhá: prahy stupňů, rozteč buňky i
+  // popisky měsíců jsou rozhodnutí, která už jednou padla, a druhá
+  // kopie by se s touhle dřív nebo později rozešla. Kdo mřížku kreslí,
+  // ať sáhne sem.
+  //
+  // Ven jde jen kreslení a čtení snímku. Import, fronta ani tým ne:
+  // to je práce obrazovky GitHub a Home o ní nemá vědět.
+  // ============================================================
+
+  window.Etalon.mrizka = {
+    /** Snímek z db.github, nebo null, když se neví. */
+    snimek: snimek,
+    /** Hranice stupňů z řady denních počtů. */
+    prahy: prahy,
+    /** Celá mřížka jedním řetězcem SVG. Bere snímek a prahy. */
+    svg: mrizkaSvg,
+    /** Legenda pod mřížku, pět vzorků s hranicemi číslem. */
+    legenda: legendaHtml,
+    /** Nejdelší série dnů po sobě, ve kterých se něco stalo. */
+    serie: serie
+  };
+
+  // ============================================================
   // OBRAZOVKA
   // ============================================================
 

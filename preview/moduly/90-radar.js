@@ -65,7 +65,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // všechny, a kroužek všech teček na jednom poloměru by neřekl nic.
   // Lhůta navíc je to, co z radaru dělá přístroj, protože co je
   // u středu, to za chvíli odletí. Kdy naposledy běžel Lovec, říká
-  // rytý řádek pod přístrojem, tam to stáří patří.
+  // řádek pod přístrojem, tam to stáří patří.
   // ============================================================
 
   var STRED = 66;
@@ -415,8 +415,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // SEZNAM
   //
-  // Bez jediného vystouplého předmětu, řádky dělí vlasové linky.
-  // Vystupuje jen přístroj nad nimi.
+  // Nález je karta (.q-karta) z knihovny, tedy plocha na elevaci 1.
+  // Karet smí být kolik potřeba, když všechny stojí na téže úrovni:
+  // pravidlo "nejvýš jeden vystouplý předmět na obrazovku" zrušila
+  // doktrína 20. srpna (03-design.md, tabulka zrušených pravidel).
   // ============================================================
 
   // Kolik hvězd má hodnocení naléhavosti. Pět je počet z MUI Rating
@@ -493,9 +495,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // DETAIL NÁLEZU
   //
   // Čtyři otázky v pořadí, ve kterém je člověk má: co to je, odkud to
-  // je, za kolik a do kdy. Pak jediná vystouplá věc celé obrazovky,
-  // tedy tlačítko, a pod ním ryté řádky s tím, co se dělá jednou
-  // za čas nebo napodruhé.
+  // je, za kolik a do kdy. Pak jedno tlačítko a pod ním řádky s tím,
+  // co se dělá jednou za čas nebo napodruhé.
   // ============================================================
 
   function radek(popisek, hodnota) {
@@ -598,7 +599,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
 
     // Nadpis plachty je štítek verzálkami a název nálezu se do něj
-    // nevejde. Nese ho proto rytý titulek uvnitř, kde má šířku.
+    // nevejde. Nese ho proto titulek uvnitř, kde má šířku.
     var telo = a.plachta('Nález',
       '<div class="title sm">' + esc(n.nadpis) + '</div>' +
       (n.veta ? '<div class="txt dim mt2">' + esc(n.veta) + '</div>' : '') +

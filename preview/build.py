@@ -69,6 +69,7 @@ DEFS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true"
 # přestaly být obrazovkami a jsou z nich vysunuté plochy, viz PLACHTY níž.
 OBRAZOVKY = [
     ("21-uvod", "uvod", "První spuštění"),
+    ("36-prehled", "prehled", "Home"),
     ("02-nabidka", "nabidka", "Hlavní nabídka"),
     ("04-zakazky", "zakazky", "Jobs"),
     ("05-zakazka", "zakazka", "Detail zakázky"),
@@ -102,10 +103,10 @@ OBRAZOVKY = [
 # Rozdělení galerie do sekcí. Jména sekcí jdou podle docs/11-pojmenovani.md,
 # takže se nadpis v galerii shoduje s tím, co je vidět v liště a v nabídce.
 SEKCE = [
-    ("Denní provoz", "Kam se dívám každý den. Cash je od sloučení obrazovek "
-                     "domovská obrazovka a odpoví na otázku jak na tom jsem, "
+    ("Denní provoz", "Kam se dívám každý den. Home se otevře jako první "
+                     "a shrne všechno naráz, Cash odpoví na peníze, "
                      "nabídka je pod medailonem.",
-     ["09-kasa", "02-nabidka"]),
+     ["36-prehled", "09-kasa", "02-nabidka"]),
     ("Jobs", "Zakázka se založí, posune fází a doplatí. Evidence hodin je "
              "pryč celá, zakázka se řídí cenou, fází a termínem.",
      ["04-zakazky", "05-zakazka", "06-nova-zakazka"]),

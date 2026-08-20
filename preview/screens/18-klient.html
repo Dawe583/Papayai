@@ -64,7 +64,9 @@
   .s-klient .vztah { margin: 0 12px 12px; }
 
   /* Tělo karty je .q-karta-telo z knihovny. Od hlavy ho dělí vlasová
-     linka, ne druhá plocha: karta je jeden papír, ne dva. */
+     linka, ne druhá plocha. Pořadí oddělování drží doktrína
+     (03-design.md, Dělicí linky): nejdřív mezera, pak linka, teprve
+     pak plocha. */
   .s-klient .q-karta > .q-karta-telo { border-top: var(--w-s) solid var(--rule-d); }
 
   /* Čísla vedle sebe v šířce karty. Byla tři, po škrtu hodin jsou dvě.
@@ -76,8 +78,9 @@
      je to jediné, co je drží v řadě. */
   .s-klient .stats .stat .n.uzke { font-size: var(--t4); }
 
-  /* Kontakt. Odkaz do pošty, ne tlačítko: napsat mail je odchod z appky a ten
-     se nedělá vystouplým předmětem. Svislé odsazení drží cíl dotyku nad 44 body. */
+  /* Kontakt. Odkaz do pošty, ne tlačítko: napsat mail je odchod z appky
+     a odchod se nenabízí tlačítkem, které vypadá jako hlavní úkon karty.
+     Svislé odsazení drží cíl dotyku nad 44 body. */
   .s-klient .kontaktni {
     display: block;
     flex: 1;
@@ -111,7 +114,7 @@
      si zbylé místo rozdělil uvnitř sebe: bez toho zůstala celá čtvrtina
      desky jako díra pod kontaktem. Rozdělí se dvě ku jedné, dvě třetiny
      do druhé karty a třetina pod spodní řádek, aby tlačítko nesedělo
-     medailonu na hlavě.
+     značce v liště na hlavě.
 
      Držet to uvnitř těla je zároveň příprava na sloučení do rozbalené
      karty v kartotéce: až karta přestane být obrazovkou, jde tělo přenést
@@ -145,7 +148,7 @@
 
       <div data-p="chybi" hidden>
         <div class="prazdno">
-          <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
+          <!-- Značka modulu, táž kresba jako v nabídce a liště. -->
           <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5h17v10h-17z"/><path d="M3.5 10.5l2.5-4h12l2.5 4"/><path d="M9.5 14h5"/></svg>
           <b>Karta tu není</b>
           Nejspíš byla smazaná. Vrať se do kartotéky a vyber jinou.
