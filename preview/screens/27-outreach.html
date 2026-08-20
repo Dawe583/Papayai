@@ -213,11 +213,15 @@
   }
   .s-outreach [data-p="vyber"] { flex-grow: 1; }
 
-  /* Nabídka cílů, když se obrazovka otevře bez zadaného protějšku. Je to
-     .q-seznam z knihovny, tedy MUI List: seznam, na který se ťuká.
-     Vodorovné odsazení 16 si nese položka sama, tak o týchž 16 vyleze
-     seznam z rámu ven a text se srovná s popiskem nad ním. */
-  .s-outreach .q-seznam { margin-inline: -16px; }
+  /* Seznam NEVYLÉZÁ z rámu ven, ačkoliv to tady chvíli zkoušel. Plocha
+     obrazovky (.stage v app.css) má overflow-y: auto, takže se jí druhá
+     osa dopočítá na auto a všechno za jejím okrajem se ořízne. Záporný
+     okraj seznamu tím schoval levých šestnáct bodů každé položky a s nimi
+     i neviditelné rozšíření cíle, které si zaškrtávátko z knihovny nese
+     pseudoprvkem: preview/projdi.js naměřil místo 44 bodů jen 32. Položka
+     si proto nechává vodorovné odsazení z knihovny (MUI ListItemButton,
+     16 bodů) a text v ní začíná o těch 16 bodů dál než popisek nad
+     seznamem. Je to sazba seznamu, na který se ťuká, ne chyba zarovnání. */
   .s-outreach .q-polozka .jmeno { overflow-wrap: anywhere; }
   .s-outreach .q-polozka .druhy { overflow-wrap: anywhere; }
 </style>

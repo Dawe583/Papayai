@@ -12212,22 +12212,34 @@ body.plochy::after { display: none; }
      dala výpustku. */
   .s-nabidky .ticho { flex: none; margin-left: auto; min-width: 0; }
 
-  /* Seznam nabídek je .q-seznam z knihovny. Položka si nese vodorovné
-     odsazení 16 sama (MUI ListItemButton), tak seznam o týchž 16 vyleze
-     z rámu ven: text se tím srovná s popiskem obrazovky nad ním a
-     plocha, která se pod prstem rozsvítí, sahá o 16 bodů dál na obě
-     strany, tedy přesně tolik, kolik měl dřív záporný okraj řádku
-     v app.css. Šestnáctka je stálá, kdežto --pad-x je na desce 24,
-     takže se text drží na --pad-x na obou zařízeních a mění se jenom
-     šířka plochy. */
-  .s-nabidky .q-seznam { margin-inline: -16px; }
+  /* Seznam NEVYLÉZÁ z rámu ven, ačkoliv to tady chvíli zkoušel. Plocha
+     obrazovky (.stage v app.css) má overflow-y: auto, takže se jí druhá
+     osa dopočítá na auto a všechno za jejím okrajem se ořízne. Záporný
+     okraj seznamu tím schoval levých šestnáct bodů každé položky a s nimi
+     i neviditelné rozšíření cíle, které si zaškrtávátko z knihovny nese
+     pseudoprvkem: preview/projdi.js naměřil místo 44 bodů jen 32. Položka
+     si proto nechává vodorovné odsazení z knihovny (MUI ListItemButton,
+     16 bodů) a text v ní začíná o těch 16 bodů dál než popisek nad
+     seznamem. Je to sazba seznamu, na který se ťuká, ne chyba zarovnání. */
   /* Jméno, štítek a částka stojí na JEDNÉ řádce, ne pod sebou. Řádek
      je tím 44 bodů vysoký, tedy přesně cíl dotyku z knihovny, a osm
      nabídek se vejde tam, kde se dřív vešlo pět. Když je jméno dlouhé,
      zalomí se uvnitř svého sloupce a řádek povyroste; štítek se smrští
      na výpustku, protože ho knihovna má, a částka si drží svou šířku. */
-  .s-nabidky .q-polozka .jmeno { min-width: 0; overflow-wrap: anywhere; }
-  .s-nabidky .q-polozka > .q-chip { flex: none; min-width: 0; }
+  /* Jméno se nezalamuje, ořízne se výpustkou, a řádek je tím vždycky
+     přesně 44 bodů vysoký. Dvouřádkové jméno by u jedné nabídky ze čtyř
+     přidalo dvacet bodů a deska by rostla podle toho, jak dlouhé má kdo
+     klienty. Celé jméno je o ťuknutí dál, na kartě klienta. */
+  .s-nabidky .q-polozka .jmeno {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Štítek smí povolit dřív než jméno: důvod odmítnutí se dá dočíst
+     v čísle Padá na pod seznamem, kdežto jméno klienta nikde jinde
+     na řádce není. */
+  .s-nabidky .q-polozka > .q-chip { flex: 0 1 auto; min-width: 0; }
   .s-nabidky .q-polozka > .akce { font-size: var(--t5); line-height: var(--t5-lh); }
   /* Uzavřená nabídka je doklad, ne práce. Ztlumí se celá o jeden stupeň
      tuše, štítek si svou barvu nechává, protože nese stav. */
@@ -12419,14 +12431,15 @@ body.plochy::after { display: none; }
      Prázdno je tady dobrá zpráva a musí tak i znít, takže stojí uprostřed
      volné desky, ne zaražené pod linkou. -->
 <style>
-  /* Seznam slibů i nabídek je .q-seznam z knihovny. Položka si nese
-     vodorovné odsazení 16 sama (MUI ListItemButton), tak seznam o týchž
-     16 vyleze z rámu ven: text se srovná s popiskem obrazovky nad ním a
-     plocha, která se pod prstem rozsvítí, sahá o 16 bodů dál na obě
-     strany. Šestnáctka je stálá, kdežto --pad-x je na desce 24, takže
-     text drží na --pad-x na obou zařízeních a mění se jenom šířka
-     plochy. */
-  .s-sliby .q-seznam { margin-inline: -16px; }
+  /* Seznam NEVYLÉZÁ z rámu ven, ačkoliv to tady chvíli zkoušel. Plocha
+     obrazovky (.stage v app.css) má overflow-y: auto, takže se jí druhá
+     osa dopočítá na auto a všechno za jejím okrajem se ořízne. Záporný
+     okraj seznamu tím schoval levých šestnáct bodů každé položky a s nimi
+     i neviditelné rozšíření cíle, které si zaškrtávátko z knihovny nese
+     pseudoprvkem: preview/projdi.js naměřil místo 44 bodů jen 32. Položka
+     si proto nechává vodorovné odsazení z knihovny (MUI ListItemButton,
+     16 bodů) a text v ní začíná o těch 16 bodů dál než popisek nad
+     seznamem. Je to sazba seznamu, na který se ťuká, ne chyba zarovnání. */
 
   /* Řádek slibu. Zaškrtávátko a text se rovnají podle horní hrany, aby
      krabička seděla u prvního řádku textu i u dlouhé věty; knihovna je
@@ -12492,8 +12505,13 @@ body.plochy::after { display: none; }
 
   /* Řádek nabídky v poloze Nabídky. Kreslí ho tentýž modul jako Proposals,
      takže je to táž .q-polozka; přibývá jen zalamování jména. */
-  .s-sliby .q-polozka .jmeno { min-width: 0; overflow-wrap: anywhere; }
-  .s-sliby .q-polozka > .q-chip { flex: none; min-width: 0; }
+  .s-sliby .q-polozka .jmeno {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .s-sliby .q-polozka > .q-chip { flex: 0 1 auto; min-width: 0; }
   .s-sliby .q-polozka > .akce { font-size: var(--t5); line-height: var(--t5-lh); }
   .s-sliby .q-polozka.hotova .jmeno,
   .s-sliby .q-polozka.hotova > .akce { color: var(--ink-3); }
@@ -13380,11 +13398,15 @@ body.plochy::after { display: none; }
   }
   .s-outreach [data-p="vyber"] { flex-grow: 1; }
 
-  /* Nabídka cílů, když se obrazovka otevře bez zadaného protějšku. Je to
-     .q-seznam z knihovny, tedy MUI List: seznam, na který se ťuká.
-     Vodorovné odsazení 16 si nese položka sama, tak o týchž 16 vyleze
-     seznam z rámu ven a text se srovná s popiskem nad ním. */
-  .s-outreach .q-seznam { margin-inline: -16px; }
+  /* Seznam NEVYLÉZÁ z rámu ven, ačkoliv to tady chvíli zkoušel. Plocha
+     obrazovky (.stage v app.css) má overflow-y: auto, takže se jí druhá
+     osa dopočítá na auto a všechno za jejím okrajem se ořízne. Záporný
+     okraj seznamu tím schoval levých šestnáct bodů každé položky a s nimi
+     i neviditelné rozšíření cíle, které si zaškrtávátko z knihovny nese
+     pseudoprvkem: preview/projdi.js naměřil místo 44 bodů jen 32. Položka
+     si proto nechává vodorovné odsazení z knihovny (MUI ListItemButton,
+     16 bodů) a text v ní začíná o těch 16 bodů dál než popisek nad
+     seznamem. Je to sazba seznamu, na který se ťuká, ne chyba zarovnání. */
   .s-outreach .q-polozka .jmeno { overflow-wrap: anywhere; }
   .s-outreach .q-polozka .druhy { overflow-wrap: anywhere; }
 </style>
