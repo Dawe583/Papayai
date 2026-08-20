@@ -1013,8 +1013,16 @@ body.plochy::after { display: none; }
 
    PŘÍCHOD SE SÁZÍ TŘÍDOU, NE SELEKTOREM NA VŠECHNO. Animace na
    .q-chip { animation: ... } by se přehrála i při každém překreslení
-   seznamu, tedy při každém zápisu. Nasazuje ji pohyb.js třídou .prijel,
-   stejně jako u lamel.
+   seznamu, tedy při každém zápisu. Sází se proto třídou .prijel.
+
+   KDO .prijel NASAZUJE, a je to přiznaná mezera. Statické součástky ve
+   fragmentu ji nesou napsanou v HTML a příchod se jim přehraje pokaždé,
+   když se na obrazovku vstoupí, protože pohled je do otevření
+   display: none. Součástky, které kreslí modul za běhu, ji zatím
+   nedostanou od nikoho: pohyb.js třídu .prijel nenasazuje. Do té doby
+   se modulem kreslený obsah objeví bez příchodu. Není to vada tohohle
+   souboru, je to práce, která čeká v pohyb.js, a stojí to tady, aby se
+   na ni nezapomnělo.
    ============================================================ */
 
 /* ===== Příchod součástky =====
@@ -1107,15 +1115,38 @@ body.plochy::after { display: none; }
    Krok se vybarví, když na něj dojde řada, a znak v něm doskočí.
    Je to táž pružina jako u ostatních dosednutí v appce. */
 .q-krok-znak { transition: background-color var(--t-ovladac, 0.25s) var(--ease-out, ease), color var(--t-ovladac, 0.25s) var(--ease-out, ease); }
-.q-krok.hotovy .q-krok-znak,
-.q-krok.tady .q-krok-znak { animation: q-doskocil 0.34s var(--spring) both; }
+/* Jména stavů kroku jsou .hotovo a .ted, ne .hotovy a .tady. Do 20. srpna
+   tu stála druhá dvojice a nesedla na knihovnu ani na vzornik
+   (knihovna.css:1660 a 1661), takže doskočení znaku nenaskočilo nikdy.
+   Našel to agent, který přepisoval Novou zakázku na schody. */
+.q-krok.hotovo .q-krok-znak,
+.q-krok.ted .q-krok-znak { animation: q-doskocil 0.34s var(--spring) both; }
 @keyframes q-doskocil {
   0%   { transform: scale(0.6); }
   60%  { transform: scale(1.08); }
   100% { transform: scale(1); }
 }
-/* Spojka mezi kroky se dokresluje zleva doprava, jak proces postupuje. */
-.q-krok-spojka > i { transform-origin: left center; transition: transform var(--t-prichod, 0.34s) var(--ease-out, ease); }
+/* Spojka mezi kroky se dokresluje zleva doprava, jak proces postupuje.
+   Spojka je v knihovně prázdný prvek s pozadím (knihovna.css:1664), ne
+   obal s potomkem, takže se kreslí přes její vlastní pseudoprvek. Do
+   20. srpna tu stálo .q-krok-spojka > i, tedy potomek, který neexistuje,
+   a dokreslení se nespustilo nikdy. */
+.q-krok-spojka { position: relative; overflow: hidden; }
+.q-krok-spojka::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--akcent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--t-prichod, 0.34s) var(--ease-out, ease);
+}
+.q-krok.hotovo + .q-krok-spojka::after,
+.q-krok-spojka.hotovo::after { transform: scaleX(1); }
+/* Svislá varianta se kreslí odshora dolů, ne zleva doprava. */
+.q-kroky.svisle .q-krok-spojka::after { transform: scaleY(0); transform-origin: center top; }
+.q-kroky.svisle .q-krok.hotovo + .q-krok-spojka::after,
+.q-kroky.svisle .q-krok-spojka.hotovo::after { transform: scaleY(1); }
 /* Bod osy přijede spolu se svým řádkem. */
 .q-osa-radek.prijel .q-osa-bod { animation: q-vyrostl var(--t-plocha-in, 0.225s) var(--spring) both; }
 

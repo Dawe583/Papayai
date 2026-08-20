@@ -1782,8 +1782,18 @@ body.plochy .skupina { background: var(--panel-a); }
    do desky podle pohyb.css, kde je i doktrína pro ně. Jeden stisk
    nesmí mít dvě pravdy.
    Pole ven padají proto, že se do nich píše: pole se nemačká, pole se
-   zaostřuje, viz .psaci a .groove dole. */
-:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever, .seg),
+   zaostřuje, viz .psaci a .groove dole.
+
+   SOUČÁSTKY KNIHOVNY VEN CELÝM BLOKEM, tedy [class*="q-"]. Není to
+   lenost, je to hranice odpovědnosti: součástka z preview/knihovna.css
+   si nese vlastní tvar, vlastní stavovou vrstvu i vlastní dobu, a to
+   všechno vzaté z MUI a HeroUI. Obecné pravidlo tady jí do toho sahalo:
+   změřeno na tlačítku z knihovny, při najetí mu přepsalo rádius z 12
+   bodů (HeroUI medium) na 8 a tlačítko pod ukazovátkem poskočilo.
+   Vyjmenovávat 86 tříd po jedné by znamenalo, že se na každou novou
+   zapomene; zástupný výběr přes předponu drží pravidlo v jednom místě
+   a je to táž předpona, na které stojí celá knihovna. */
+:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever, .seg, [class*="q-"]),
 .slot {
   transition:
     opacity var(--t-navrat, 0.24s) var(--ease),
@@ -1813,7 +1823,7 @@ body.plochy .skupina { background: var(--panel-a); }
      bránu nezajímá, a zavádět jim pseudoprvek by znamenalo hádat se
      s pseudoprvky, které si kreslí obrazovky samy (jedenáct pravidel
      v preview/screens). */
-  :is([data-go], [data-akce], [data-back]):not(input, textarea, .pill, .knob, .medallion, .lever, .mod, .slot, .seg, .row, .item, .chk):hover {
+  :is([data-go], [data-akce], [data-back]):not(input, textarea, .pill, .knob, .medallion, .lever, .mod, .slot, .seg, .row, .item, .chk, [class*="q-"]):hover {
     background-color: var(--dotek);
     border-radius: 8px;
   }
@@ -1863,7 +1873,7 @@ body.plochy .skupina { background: var(--panel-a); }
 
 /* Stisk rytiny. O bod hlouběji a náznak zesvětlání, nic víc. Kdyby se
    rytina zvedla nebo zvětšila, přestala by to být rytina. */
-:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever, .seg):is(.stisk, :active),
+:is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever, .seg, [class*="q-"]):is(.stisk, :active),
 .slot:is(.stisk, :active) {
   opacity: 0.78;
   transform: translateY(1px);
