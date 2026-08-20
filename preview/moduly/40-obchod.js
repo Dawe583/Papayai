@@ -235,6 +235,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
+  /** Iniciála do medailonku (.q-avatar). Nejvýš dvě písmena ze dvou
+      prvních slov jména: víc se do kolečka o 40 bodech nevejde a tři
+      písmena z něj dělají zkratku, ne značku. Barva se z jména neodvozuje,
+      knihovna to zakazuje jmenovitě (knihovna.css, oddíl Podobizna):
+      barevný hash by byl jediné místo v appce, kde se barva nevybírá
+      podle významu, ale podle písmene. */
+  function iniciala(jmeno) {
+    var slova = String(jmeno || '').trim().split(/\s+/).filter(Boolean);
+    if (!slova.length) return '?';
+    var out = slova[0].charAt(0);
+    if (slova.length > 1) out += slova[1].charAt(0);
+    return out.toUpperCase();
+  }
+
   /** Počet česky. Jedna nabídka, dvě nabídky, pět nabídek. */
   function kusy(n, jedna, dve, pet) {
     if (n === 1) return n + ' ' + jedna;
@@ -424,13 +438,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
     if (poSplatnosti) {
       return { text: kusy(poSplatnosti, 'faktura', 'faktury', 'faktur') + ' po splatnosti',
-               pozde: true };
+               pozde: true, stav: 'pozor' };
     }
-    if (!pocet) return { text: ceka ? 'faktura čeká' : 'zatím nefakturováno', pozde: false };
+    // Bez zaplacené faktury se o platební morálce nedá tvrdit nic, tak
+    // štítek nedostane barvu. Zelený štítek nad nulou faktur by chválil
+    // klienta za to, že mu ještě nic nepřišlo.
+    if (!pocet) {
+      return { text: ceka ? 'faktura čeká' : 'zatím nefakturováno',
+               pozde: false, stav: '' };
+    }
     var prumer = Math.round(zpozdeni / pocet);
-    if (prumer < -1) return { text: 'platí dřív', pozde: false };
-    if (prumer <= 3) return { text: 'platí včas', pozde: false };
-    return { text: 'platí o ' + D.dnu(prumer) + ' později', pozde: false };
+    if (prumer < -1) return { text: 'platí dřív', pozde: false, stav: 'uspech' };
+    if (prumer <= 3) return { text: 'platí včas', pozde: false, stav: 'uspech' };
+    return { text: 'platí o ' + D.dnu(prumer) + ' později', pozde: false, stav: 'varovani' };
   }
 
   /** Poslední kontakt. Nikde se neukládá, skládá se ze stop, které po sobě
@@ -491,8 +511,91 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function popisTepla(t) {
-    return 'Teploměr vztahu, poslední kontakt ' + D.predDny(t.dnu) +
+    return 'Teplo vztahu, poslední kontakt ' + D.predDny(t.dnu) +
       ', lhůta ' + D.dnu(t.lhuta);
+  }
+
+  /** Štítek tepla vztahu (.q-chip). Barva v něm znamená jedinou věc,
+      totiž kolik z lhůty ticha je pryč: bez barvy do poloviny, varování
+      za polovinou, pozor po lhůtě. Počet dní stojí ve štítku vždycky,
+      barva nenese údaj sama, a je to týž požadavek, kvůli kterému
+      u pruhu stojí i číslo. */
+  function stitekTepla(t) {
+    var tridy = 'q-chip mala';
+    if (t.teplo <= 0) tridy += ' pozor';
+    else if (t.teplo < 0.5) tridy += ' varovani';
+    return '<span class="' + tridy + '">' + esc(velke(D.predDny(t.dnu))) + '</span>';
+  }
+
+  /** Štítek platební morálky. Barva je stav, ne nálada: pozor po
+      splatnosti, úspěch při placení včas nebo dřív, varování při
+      opakovaném zpoždění, bez barvy tam, kde se ještě nic neměřilo. */
+  function stitekPlateb(j) {
+    return '<span class="q-chip mala' + (j.stav ? ' ' + j.stav : '') + '">' +
+      esc(velke(j.text)) + '</span>';
+  }
+
+  // Kolik stop se na osu vypíše. Pět je tolik, kolik se vejde do rozbalené
+  // karty, aniž by osa přerostla seznam zakázek nad sebou; starší stopy
+  // nezmizí z dat, jen se na kartu nekreslí.
+  var STOP_STROP = 5;
+
+  /** Stopy klienta na časovou osu (.q-osa). Nikde se neukládají, skládají
+      se z toho, co appka beztak vede: posun fáze, faktura, nabídka, zápis
+      z hovoru. Je to táž hromádka dat, ze které počítá posledniKontakt()
+      výš, jen se čte celá, ne jen její maximum. Vlastní tabulka historie
+      by znamenala další věc, kterou musím ručně udržovat. */
+  function stopy(k) {
+    var jeho = jehoZakazky(k.id);
+    var out = [];
+    function pridej(kdy, co) { if (kdy && co) out.push({ kdy: kdy, co: co }); }
+
+    zakazkyKlienta(k.id).forEach(function (z) {
+      (z.historie || []).forEach(function (h, i) {
+        // První řádek historie není posun, je to založení zakázky.
+        pridej(h.kdy, (i === 0 ? 'Zakázka ' + (z.cislo || '') + ' založena'
+                               : 'Fáze ' + (D.FAZE[h.faze] || '') + ', ' + (z.cislo || '')));
+      });
+    });
+    D.db.platby.forEach(function (x) {
+      if (!jeho[x.zakazka]) return;
+      pridej(x.vystaveno, 'Faktura vystavena');
+      pridej(x.zaplaceno, 'Faktura zaplacena');
+    });
+    D.db.nabidky.forEach(function (n) {
+      if (n.klient !== k.id) return;
+      pridej(n.odeslano, 'Nabídka odeslána');
+      pridej(n.odpoved, 'Nabídka ' + (n.stav || ''));
+    });
+    D.db.zapisy.forEach(function (w) {
+      if (jeho[w.vazba]) pridej(D.den(new Date(w.cas)), 'Zápis z hovoru');
+    });
+
+    out.sort(function (a, b) { return a.kdy < b.kdy ? 1 : (a.kdy > b.kdy ? -1 : 0); });
+    return out.slice(0, STOP_STROP);
+  }
+
+  /** Řádky osy. Nejnovější stopa je nahoře a jen ona nese tečku v akcentu,
+      protože to je stav, ne historie. Poslední řádek nemá čáru pod sebou:
+      osa končí u nejstarší stopy, ne ve vzduchu. */
+  function osaRadky(radky) {
+    if (!radky.length) {
+      return '<div class="q-osa-radek">' +
+        '<div class="q-osa-sloupec"><i class="q-osa-bod"></i></div>' +
+        '<div class="q-osa-obsah"><div class="co muted">Zatím se nic nedělo</div></div></div>';
+    }
+    return radky.map(function (r, i) {
+      return '<div class="q-osa-radek' + (i === 0 ? ' ted' : '') + '">' +
+        '<div class="q-osa-sloupec"><i class="q-osa-bod"></i>' +
+        (i < radky.length - 1 ? '<i class="q-osa-cara"></i>' : '') + '</div>' +
+        '<div class="q-osa-obsah">' +
+        '<div class="cas">' + esc(velke(D.predDny(dnuOd(r.kdy)))) + '</div>' +
+        '<div class="co">' + esc(r.co) + '</div></div></div>';
+    }).join('');
+  }
+
+  function osaKod(radky) {
+    return '<div class="q-osa mt1">' + osaRadky(radky) + '</div>';
   }
 
   // ============================================================
@@ -521,9 +624,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return mapa;
   }
 
-  /** Řádek na kartě. Když paušál chybí, je to příležitost a vedle ní
-      sloveso. Když je sjednaný, řekne se kolik: mizející řádek by po
-      sjednání vypadal, jako by se nic nestalo. */
+  /** Položka péče na kartě, .q-polozka z knihovny. Když paušál chybí, je
+      to příležitost a vedle ní sloveso ve štítku. Když je sjednaný, řekne
+      se kolik: mizející položka by po sjednání vypadala, jako by se nic
+      nestalo. Sloveso má akcent, protože akcent v appce znamená akci, a je
+      to jediná akce, která na zavřené kartě je. */
   function radekPece(k, r) {
     if (!r) return '';
     var co = r.bez
@@ -531,9 +636,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           ? kusy(r.bez, 'zakázka', 'zakázky', 'zakázek') + ' v péči bez paušálu'
           : 'Péče bez paušálu')
       : 'Paušál ' + kc(r.pausal) + ' měsíčně';
-    return '<button class="pausal" data-akce="pausal" data-id="' + esc(k.id) + '">' +
-      '<span class="co">' + esc(co) + '</span>' +
-      '<span class="lbl">' + (r.bez ? 'Sjednat' : 'Změnit') + '</span></button>';
+    return '<button class="q-polozka klik pausal" data-akce="pausal" data-id="' +
+      esc(k.id) + '">' +
+      '<span class="telo">' + esc(co) + '</span>' +
+      '<span class="akce"><span class="q-chip mala akcent">' +
+      (r.bez ? 'Sjednat' : 'Změnit') + '</span></span></button>';
   }
 
   /** Zápis paušálu. Jde přes zmen(), takže to Runway uvidí hned:
