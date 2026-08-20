@@ -108,8 +108,25 @@ final class Zdroj: NSObject, WKURLSchemeHandler {
 // rovnou do konfigurace a nikdo si ji nedržel, uvolní se, a WebKit pak
 // při prvním požadavku spadne na zavolání do prázdna. Drží ji Coordinator,
 // který žije stejně dlouho jako pohled.
-final class Drzitel {
+//
+// Drží i odpověď na dotaz o mikrofon, a bez ní by Capture nenahrával.
+// WebKit se na povolení ptá obalu, ne systému, a KDYŽ SE NEMÁ KOHO
+// ZEPTAT, ODMÍTNE. Chová se to přesně jako rozbitý mikrofon: appka se
+// nezeptá, nic nespadne, jen se nikdy nezačne nahrávat. Systémová
+// otázka se člověku ukáže až za tímhle povolením, takže se tady nic
+// neobchází; jen se WebKitu řekne, že ten dotaz do appky patří.
+final class Drzitel: NSObject, WKUIDelegate {
   let zdroj = Zdroj()
+
+  func webView(_ webView: WKWebView,
+               requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+               initiatedByFrame frame: WKFrameInfo,
+               type: WKMediaCaptureType,
+               decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+    // Jen mikrofon. Kamera ani obojí naráz: appka nic nefilmuje a
+    // povolení, o které si nikdo neřekl, je povolení navíc.
+    decisionHandler(type == .microphone ? .grant : .deny)
+  }
 }
 
 // Stavba pohledu je na obou systémech tatáž, liší se jen obal kolem ní,
@@ -128,6 +145,7 @@ func postavWeb(_ drzitel: Drzitel) -> WKWebView {
     nastaveni.defaultWebpagePreferences.allowsContentJavaScript = true
 
     let web = WKWebView(frame: .zero, configuration: nastaveni)
+    web.uiDelegate = drzitel
 
     #if canImport(UIKit)
     web.isOpaque = false

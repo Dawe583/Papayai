@@ -589,11 +589,9 @@ Přepsat rešerši podle pozdějšího rozhodnutí by z ní udělalo padělek.
 Výjimka je jediná věta v `01-koncept.md`, ta úvodní o tom, co appka drží;
 je to definice appky a nesmí lhát.
 
-`19-smycka.md` je zvláštní případ: je to doslovný opis textu, který
-spouštěč posílá smyčce, takže se tělo needituje. Nahoře přibyla poznámka,
-že bod 1 pořadí (škrt hodin) je hotový, že sloučení je z 30 na 11 a ne
-z 32, a že past popsaná u bodu 1 byla popsaná špatně. Do spouštěče to
-musí přenést David, viz oddíl o tom, co na něj čeká.
+`19-smycka.md` byl zvláštní případ, doslovný opis textu, který spouštěč
+posílal smyčce. Zanikl 20. srpna spolu se smyčkou samotnou, viz oddíl
+o zrušení smyček níž.
 
 Tři věci, které se v dokumentech přiznaly a nikde jinde nestojí. Za prvé,
 **podmínka zabití z `06-penize.md` přestala být měřitelná a nová se
@@ -668,11 +666,6 @@ vzhledu přepíše Davidovi lištu.
   a spočítá se případ D. Když je nula, riziko z prodloužení runway i ze
   změny `kFakturaci()` je nulové. Zálohu udělat i tak: desítka pole
   `zaznamy` maže a zpátky ho nedá nic.
-- **Text spouštěče smyčky.** `docs/19-smycka.md` je doslovný opis toho, co
-  Routine posílá každých šest hodin, a jeho pořadí práce má na prvním místě
-  škrt hodin, tedy hotovou věc, plus sloučení "z 32 na 11" a past popsanou
-  špatně. V souboru to je nahoře přiznané, ale sám spouštěč o tom neví
-  a agent do cizí Routine sahat nemá. Přenést musí David.
 - **Spustit `supabase/migrations/0004_bez_sazby.sql`** v SQL editoru
   Supabase, a AŽ PO nasazení sestavené appky, ne před ním. Skript ruší
   sloupec `public.firma.sazba`, a PostgREST odmítá celý zápis, když
@@ -708,19 +701,17 @@ a ne obrazovky, které se jen přestěhují do voliče.
 Zadání od Davida z 12. srpna, rozepsané na kusy, které se dají vzít
 jeden po druhém, a průběžně doplňované o novější zadání.
 
-**Tenhle soubor je vstup pro dvě smyčky, které jedou proti sobě
-proložené a domlouvají se jedině přes tenhle repozitář:**
+**SMYČKY JSOU ZRUŠENÉ, 20. srpna.** David: "tu rutine uplne smaz, tedy
+ten loop". Tenhle soubor byl do té chvíle vstup pro dvě automatické
+smyčky, které jedou proti sobě proložené každých šest hodin a domlouvají
+se jedině přes tenhle repozitář; s jejich zrušením zanikl i
+`docs/19-smycka.md`, tedy doslovný opis textu, který jim spouštěč posílal.
 
-| Smyčka | Kdy běží (náš čas) | Model |
-| --- | --- | --- |
-| první účet, `trig_018zC64icggbQ3bKMerbGBE6` | 6:17, 12:17, 18:17, 0:17 | Opus 5 |
-| druhý účet | 2:38, 8:38, 14:38, 20:38 | Opus 5 |
-
-Obě startují v čerstvé session bez paměti předchozích běhů, takže
-**stav se zapisuje sem**: rozpracovanou položku označ, hotovou uzavři
-poznámkou Stav a jednou větou co se udělalo. Zapsat hotovou práci je
-součást práce: bez toho druhá smyčka spálí běh na něčem, co už stojí,
-nebo si obě sáhnou na tytéž soubory.
+Zvyk zapisovat stav sem platí dál a není to zbytek po smyčkách. Session
+agenta startuje bez paměti té předchozí, ať ji pustí spouštěč, nebo
+člověk, takže **rozpracovanou položku označ a hotovou uzavři poznámkou
+Stav a jednou větou co se udělalo**. Bez toho spálí příští běh čas na
+něčem, co už stojí.
 
 Priorita číslo jedna je Lovec, dokud nebude hotový. Teprve pak se bere
 odsud, shora dolů, s přeskočením položek označených Stav: hotovo
@@ -729,9 +720,25 @@ a položek, které čekají na Davidovo rozhodnutí.
 ## Pravidla, která platí u všeho
 
 Žádné pomlčky, ani em dash ani en dash, nikde. Prázdná appka je hlavní
-stav. Povinné brány: `build.py`, `check.js` (nula problémových),
-`projdi.js` (nula k opravě, nula chyb, prázdná appka nula potíží),
-`lovec/nasucho.js`, `tym/nasucho.js`. Vše rovnou na `main`.
+stav. Vše rovnou na `main`.
+
+**Povinné brány**, všechny do nuly:
+
+| Brána | Co tvrdí |
+| --- | --- |
+| `python3 preview/build.py` | appka a galerie se složí, žádné vymyšlené jméno klienta neprojde |
+| `node preview/check.js` | nula problémových obrazovek, nula textu pod kontrastní laťkou |
+| `node preview/projdi.js` | nula k opravě, nula chyb v konzoli, prázdná appka bez potíží |
+| `node preview/stul.js` | nula vodorovných přetečení a nula rozdílů povrchu telefon proti stolu |
+| `node preview/shoda.js` | shoda kresby na 402 a na 1440; tvrdou laťku zapne `--prisne` |
+| `node lovec/nasucho.js` | Lovec nasucho |
+| `node tym/nasucho.js` | Tým nasucho |
+| `python3 ios/Papayai/nasucho.py` | obal pro macOS je celý a nic v projektu neodkazuje do prázdna |
+
+Poslední z nich netvrdí, že build v Xcode projde. Xcode na Linuxu není
+a tvrdit se dá jen to, co se dá změřit: že projekt je celý, že soubory,
+na které ukazuje, existují, a že v nastavení stojí ta čtveřice hodnot,
+na které stojí slib "otevřít a zmáčknout Cmd R".
 
 ## 1. Přejmenovat Etalon na QuantX. Hotovo
 

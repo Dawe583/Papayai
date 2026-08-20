@@ -13,9 +13,25 @@ graphify-out/memory/
 graphify-out/reflections/
 graphify-out/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/
 
-# Sestavená appka přibalená do obalu pro iOS. Vyrábí ji ios/Papayai/pripravit.sh
-# při každém buildu, takže do repozitáře nepatří podruhé.
+# Sestavená appka přibalená do obalu pro macOS a iOS. Vyrábí ji
+# ios/Papayai/pripravit.sh při každém buildu, takže do repozitáře nepatří
+# podruhé.
 ios/Papayai/Papayai/Web/
+
+# Co po sobě nechá Xcode. Rozvržení oken, seznam breakpointů a poslední
+# vybraný cíl jsou nastavení JEDNOHO ČLOVĚKA na jednom stroji, ne
+# vlastnost projektu: verzované by se přepisovaly každému, kdo repozitář
+# otevře. Sdílené schéma je jiná věc a v repozitáři schválně JE, viz
+# Papayai.xcodeproj/xcshareddata; bez něj by Xcode při prvním otevření
+# vyrobil vlastní a nikdo by neměl jistotu, že staví totéž.
+**/xcuserdata/
+**/*.xcworkspace/xcuserdata/
+DerivedData/
+*.xcuserstate
+
+# macOS. Finder si do každé navštívené složky uloží vlastní soubor
+# s tím, jak ji zrovna zobrazuje.
+.DS_Store
 
 # Pracovní kopie repozitáře, které si vyrábějí souběžně běžící agenti.
 # Vznikají a zanikají za běhu, do repozitáře nepatří.

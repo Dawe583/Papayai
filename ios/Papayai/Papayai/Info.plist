@@ -20,10 +20,29 @@
   <string>1.0</string>
   <key>CFBundleVersion</key>
   <string>1</string>
+
+  <!-- MIKROFON. Capture nahrává hlas, tedy stránka v obalu volá
+       getUserMedia({ audio: true }) (preview/pohyb.js). Bez tohohle klíče
+       appku systém při prvním dotazu na mikrofon ZABIJE, ne jen odmítne,
+       a vypadá to jako pád bez příčiny. Věta se člověku ukáže v systémové
+       otázce, takže musí říct, k čemu to je, ne co to je. -->
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Papayai nahrává hlasové zápisky. Bez mikrofonu se dá zapisovat rukou.</string>
+
+  <!-- macOS. Kategorie se ukazuje v Launchpadu a v Finderu a bez ní
+       appka spadne do "Ostatní". Minimální systém je Sonoma, tedy táž
+       hodnota jako MACOSX_DEPLOYMENT_TARGET v projektu; kdyby se ty dvě
+       rozešly, platí ta přísnější a nikdo neví která. -->
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.productivity</string>
   <key>LSMinimumSystemVersion</key>
   <string>14.0</string>
   <key>NSHumanReadableCopyright</key>
   <string></string>
+
+  <!-- iOS. Na macOS jsou tyhle klíče mrtvé a systém je ignoruje;
+       zůstávají, protože obal staví pro obojí z jednoho cíle a druhá
+       Info.plist by znamenala dvě pravdy o jedné appce. -->
   <key>UILaunchScreen</key>
   <dict/>
   <key>UIRequiresFullScreen</key>

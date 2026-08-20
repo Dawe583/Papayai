@@ -1,79 +1,149 @@
-# Papayai pro iPhone a pro Mac, obal kolem sestavené appky
+# Papayai pro Mac, obal kolem sestavené appky
 
 Tenhle projekt nedělá nic než to, že podá hotový `index.html` do WKWebView
 a přibalí ho do aplikace. Žádná logika, žádné vlastní obrazovky. Kdo chce
 appku měnit, mění `preview/`, ne tuhle složku.
 
 Je to jiná věc než `ios/EtalonUI`. Ten balíček je nativní přepis designu do
-SwiftUI a je to dlouhá cesta. Tohle je krátká cesta k appce v telefonu.
+SwiftUI, je to dlouhá cesta a od zploštění návrhu 20. srpna popisuje stav,
+který v appce už není. Tohle je krátká cesta k appce na ploše.
+
+## Spuštění na Macu, tři kroky
+
+```
+git clone https://github.com/Dawe583/dsakapp.git
+open dsakapp/ios/Papayai/Papayai.xcodeproj
+```
+
+a v Xcode **Cmd R**.
+
+Nic víc. Žádný Apple ID, žádný tým, žádné klikání v `Signing and
+Capabilities`, žádné vybírání cíle. Proč to jde takhle, drží oddíl níž.
+
+`index.html` v kořeni repozitáře **je verzovaný**, takže čerstvý klon má co
+přibalit. Znovu ho složit (`python3 preview/build.py`) je potřeba jedině
+tehdy, když sáhneš do `preview/`; build appky to sám neudělá a nemá,
+o důvodu je oddíl o skriptu níž.
 
 ## Co je potřeba
 
-Mac s Xcodem 15 nebo novějším. Cíle jsou iOS 17 a macOS 14.
+Mac s Xcodem 16 nebo novějším a macOS 14 Sonoma nebo novější.
 
-**Jeden cíl staví pro obojí.** Na iOS se WKWebView zabalí do
-`UIViewRepresentable`, na macOS do `NSViewRepresentable`, jinak je kód
-společný, protože WebKit je na obou stejný. V nastavení projektu to drží
-`SDKROOT = auto` a `SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx"`.
-Mac Catalyst je vědomě vypnutý: appka na Macu běží nativně, ne jako
-přenesený iPad.
+## Čtyři věci, které dělají to "jen otevřít a spustit"
 
-Na Macu to má smysl i věcný. Nová kompozice má na širokém okně **dvě
-dráhy**, čelo 564 bodů na hlavní čtení a bok 270 na kontext, a ty se na
-telefonu nikdy neukážou. Okno se proto otevírá na 1440 na 900 bodů, což
-je nejmenší šířka, kde je stůl celý vidět, a menší než 900 ho nepustí.
+Každá z nich je jinak místo, na kterém první build stojí a nikdo neví proč.
 
-## Jak to spustit
+**1. Sdílené schéma je v repozitáři.** `Papayai.xcodeproj/xcshareddata/
+xcschemes/Papayai.xcscheme`. Bez něj si Xcode při prvním otevření vyrobí
+vlastní, uloží ho do `xcuserdata` a nikdo nemá jistotu, že staví totéž co
+soused. Schéma naopak MÁ být sdílené, `xcuserdata` naopak nemá být
+v gitu, a `.gitignore` to tak drží.
 
-1. `python3 preview/build.py` v kořeni repozitáře, ať je `index.html` čerstvý.
-2. Poklepat na `ios/Papayai/Papayai.xcodeproj`.
-3. Vlevo nahoře vybrat cíl: **My Mac** pro Mac, nebo iPhone simulátor,
-   nebo připojený telefon. Tentýž cíl Papayai staví pro všechno.
-4. `Signing and Capabilities`, u `Team` vybrat svůj Apple ID. Xcode si sám
-   vyrobí podpisový profil. Identifikátor `tech.dsak.papayai` klidně změň,
-   když ho máš obsazený.
-5. `Cmd R`.
+**2. Podepisuje se nastojato, bez týmu.** `CODE_SIGN_IDENTITY = "-"`
+a `CODE_SIGN_STYLE = Manual`, což je v okně Xcode volba "Sign to Run
+Locally". Appka se tím podepíše sama sebou a na tomhle Macu se spustí.
+S výchozím `Automatic` a prázdným `DEVELOPMENT_TEAM` by Xcode build
+zastavil hláškou, že podepsání vyžaduje vývojářský tým, a to je přesně
+ta hláška, kvůli které se první spuštění odkládá na večer.
 
-Kopírování `index.html` do aplikace řeší poslední krok buildu, skript
-`pripravit.sh`. Do telefonu se tedy nikdy nedostane starší sestavení, než
-jaké leží v repozitáři, a ručně se na to nedá zapomenout.
+**3. Staví se jen pro macOS.** `SDKROOT = macosx` a
+`SUPPORTED_PLATFORMS = macosx`. Do 20. srpna tu stálo
+`SDKROOT = auto` a k tomu tři platformy, takže Xcode v nabídce cílů
+nabídl i simulátory iPhonu a `Cmd R` mohl klidně spustit simulátor místo
+Macu. Jedna platforma znamená jeden cíl v nabídce a žádnou volbu.
+Jak se iOS vrátí, je popsané dole.
+
+**4. Ikona je přibalená.** `Papayai/Assets.xcassets`, deset velikostí
+od 16 do 1024 bodů, vyrobených z `icons/icon-512.png`. Art je na 82 %
+plátna s průhledným okrajem, protože macOS ikona si zaoblený tvar nese
+sama a bez okraje by Papayai v Docku přečnívala nad sousedy.
+
+## Mikrofon
+
+Capture nahrává hlas, tedy stránka v obalu volá `getUserMedia({ audio:
+true })`. Aby to na Macu doopravdy fungovalo, musí sedět **dvě věci
+naráz**, a každá selhává jinak:
+
+| Co | Kde | Co se stane, když chybí |
+| --- | --- | --- |
+| `NSMicrophoneUsageDescription` | `Papayai/Info.plist` | Systém appku při prvním dotazu na mikrofon **zabije**, ne odmítne. Vypadá to jako pád bez příčiny. |
+| `WKUIDelegate` s `requestMediaCapturePermissionFor` | `PapayaiApp.swift`, třída `Drzitel` | WebKit se ptá obalu, ne systému, a když se nemá koho zeptat, **tiše odmítne**. Vypadá to jako rozbitý mikrofon: nic nespadne, jen se nikdy nezačne nahrávat. |
+
+Hardened runtime je vypnutý (`ENABLE_HARDENED_RUNTIME = NO`). Se zapnutým
+by k mikrofonu bylo potřeba ještě oprávnění v souboru entitlements, a to
+je papír navíc pro appku, která se nikam nedistribuuje.
+
+## Jak se index.html dostane do aplikace
+
+Poslední krok buildu, skript `pripravit.sh`. Do balíčku se tedy nikdy
+nedostane starší sestavení, než jaké leží v repozitáři, a ručně se na to
+nedá zapomenout.
 
 Skript zapisuje **rovnou do sestaveného balíčku**, ne do zdrojů. Xcode má
 od verze 15 zapnuté User Script Sandboxing a build, který si přepisuje
 vlastní zdroje, odmítne. Odmítá to právem: takový build není
 reprodukovatelný, protože při druhém spuštění pracuje s jiným vstupem než
-při prvním. Fáze má proto deklarované, co čte (`pripravit.sh` a
-`index.html` v kořeni) a co vyrábí (`Web/index.html` v balíčku), a běží
-až za kopírováním zdrojů, aby měla kam psát.
+při prvním. Ze stejného důvodu skript **nespouští `preview/build.py`**:
+sestavení appky patří do repozitáře, ne do balíčku, a build, který si
+mění vlastní vstup, je tentýž problém o patro výš.
+
+Fáze má deklarované, co čte (`pripravit.sh` a `index.html` v kořeni)
+a co vyrábí (`Web/index.html` v balíčku), a běží až za kopírováním
+zdrojů, aby měla kam psát.
 
 Kdyby build i tak padal na `deny(1) file-read-data`, je to nouzová páka:
 v nastavení targetu přepnout `ENABLE_USER_SCRIPT_SANDBOXING` na `NO`.
 Je to ústupek, ne oprava, tak si k tomu poznamenej proč.
-
-## Na co si dát pozor
-
-**S bezplatným Apple ID vydrží aplikace v telefonu sedm dní**, pak přestane
-jít spustit a musí se z Xcode nasadit znovu. Placený vývojářský účet za 99
-dolarů ročně to protáhne na rok. Je to omezení Applu, ne téhle appky.
-
-**Telefon musí při prvním spuštění důvěřovat vývojáři.** Nastavení, Obecné,
-VPN a správa zařízení, tam potvrdit svůj profil. Bez toho iOS aplikaci
-nespustí a napíše jen, že jí nedůvěřuje.
 
 **Složka `Papayai/Web/` v projektu není a nemá být.** Sestavená appka jde
 do balíčku rovnou při buildu, do gitu nepatří a mezi zdroji projektu taky
 ne. Když skript spustíš ručně mimo Xcode, složku si vyrobí vedle projektu,
 aby sis výsledek mohl prohlédnout, ale build ji nepoužívá.
 
-**Odkaz z mailu sem nedosáhne.** V tomhle obalu běží appka na schématu
-`papayai://`, kam odkaz z mailu nedosáhne vůbec: mail otevře Safari a to
-o schématu `papayai://` neví. Týká se to obnovy hesla i potvrzení účtu,
-tedy obojího, co Supabase posílá odkazem. **Heslo se proto musí nastavit
-dřív, v prohlížeči nad nasazenou adresou, nebo z dashboardu Supabase**,
-a teprve pak se jím v obalu přihlásit. Appka sama odkaz zpracovat umí
-(`preview/ucet.js` čte token z fragmentu adresy), jenže se k ní tady
-nedostane. Je to vlastnost vlastního schématu, ne vada appky, a odpadne
-to samo v cestě přes PWA níž, protože ta běží na `https`.
+## Okno
+
+Nová kompozice má na širokém okně **dvě dráhy**, čelo 564 bodů na hlavní
+čtení a bok 270 na kontext, a ty se na telefonu nikdy neukážou. Okno se
+proto otevírá na 1440 na 900 bodů, což je nejmenší šířka, kde je stůl celý
+vidět, a menší než 900 ho nepustí.
+
+## Až přijde řada na iPhone
+
+Tři změny v nastavení projektu a jedna v cíli:
+
+| Kde | Z | Na |
+| --- | --- | --- |
+| projekt, `SDKROOT` | `macosx` | `auto` |
+| projekt, `SUPPORTED_PLATFORMS` | `macosx` | `"iphoneos iphonesimulator macosx"` |
+| cíl, `SUPPORTED_PLATFORMS` | `macosx` | `"iphoneos iphonesimulator macosx"` |
+| cíl, `TARGETED_DEVICE_FAMILY` | není | `"1,2"` |
+
+K tomu se pro telefon musí podepisovat doopravdy: `CODE_SIGN_STYLE` zpátky
+na `Automatic` a v `Signing and Capabilities` vybrat u `Team` svoje Apple
+ID. Ad hoc podpis `"-"` platí jen na Macu, do telefonu s ním appka nepůjde.
+
+Kód obalu měnit nebude potřeba: `PapayaiApp.swift` staví pro obojí z jedné
+větve, na iOS přes `UIViewRepresentable`, na macOS přes
+`NSViewRepresentable`. Mac Catalyst zůstává vědomě vypnutý, appka na Macu
+běží nativně, ne jako přenesený iPad.
+
+**S bezplatným Apple ID vydrží aplikace v telefonu sedm dní**, pak přestane
+jít spustit a musí se z Xcode nasadit znovu. Placený vývojářský účet za 99
+dolarů ročně to protáhne na rok. Je to omezení Applu, ne téhle appky.
+Telefon navíc musí při prvním spuštění důvěřovat vývojáři: Nastavení,
+Obecné, VPN a správa zařízení, tam potvrdit svůj profil.
+
+## Odkaz z mailu sem nedosáhne
+
+V tomhle obalu běží appka na schématu `papayai://`, kam odkaz z mailu
+nedosáhne vůbec: mail otevře prohlížeč a ten o schématu `papayai://` neví.
+Týká se to obnovy hesla i potvrzení účtu, tedy obojího, co Supabase posílá
+odkazem. **Heslo se proto musí nastavit dřív, v prohlížeči nad nasazenou
+adresou, nebo z dashboardu Supabase**, a teprve pak se jím v obalu
+přihlásit. Appka sama odkaz zpracovat umí (`preview/ucet.js` čte token
+z fragmentu adresy), jenže se k ní tady nedostane. Je to vlastnost
+vlastního schématu, ne vada appky, a odpadne to samo v cestě přes PWA níž,
+protože ta běží na `https`.
 
 ## Proč vlastní schéma papayai:// a ne file://
 
@@ -89,22 +159,27 @@ v aplikaci, takže offline funguje bez něj.
 
 ## Cesta bez Xcode, když ti stačí ikona na ploše
 
-Appka je plnohodnotná PWA. Otevři nasazenou adresu v Safari, dej Sdílet
-a Přidat na plochu. Dostaneš ikonu, celou obrazovku bez adresního řádku
-a offline provoz, bez Macu, bez Xcode a bez vývojářského účtu. Nevyprší to
-po sedmi dnech. Xcode potřebuješ jedině tehdy, když chceš appku podepsanou
-jako nativní, nebo se chystáš na App Store.
+Appka je plnohodnotná PWA. Otevři nasazenou adresu v prohlížeči a přidej ji
+na plochu. Dostaneš ikonu, celou obrazovku bez adresního řádku a offline
+provoz, bez Xcode a bez vývojářského účtu. Xcode potřebuješ jedině tehdy,
+když chceš appku jako nativní okno na Macu, nebo se chystáš na App Store.
 
 ## Co se v tomhle projektu neověřilo
 
-**Nikdy to nebylo zkompilované.** Vzniklo to na Linuxu, kde Xcode ani iOS
-SDK není. Struktura projektu je strojově zkontrolovaná, tedy že všech 21
-objektů je definovaných, nic neodkazuje do prázdna a závorky sedí, ale
-jestli build projde napoprvé, se z Linuxu zjistit nedá. Kdyby Xcode
-projekt odmítl otevřít, jde to obejít za pět minut: `File, New, Project,
-App`, jméno Papayai, rozhraní SwiftUI, pak do něj přetáhnout
-`PapayaiApp.swift` a smazat vygenerovaný `ContentView.swift`. Pak přidat
-build fázi `New Run Script Phase`, dát ji úplně dolů, do těla napsat
+**Nikdy to nebylo zkompilované.** Vzniklo to na Linuxu, kde Xcode ani macOS
+SDK není. Struktura projektu je strojově zkontrolovaná, tedy že každý
+objekt je definovaný, nic neodkazuje do prázdna a závorky sedí, ale jestli
+build projde napoprvé, se z Linuxu zjistit nedá. Když se něco zadrhne,
+napiš, co Xcode vypsal; většina prvních chyb v takhle malém projektu je
+jeden řádek v nastavení.
+
+Kdyby Xcode projekt odmítl otevřít úplně, jde to obejít za pět minut:
+`File, New, Project, App`, jméno Papayai, rozhraní SwiftUI, platforma
+macOS, pak do něj přetáhnout `PapayaiApp.swift` a `Assets.xcassets`
+a smazat vygenerovaný `ContentView.swift`. Pak přidat build fázi
+`New Run Script Phase`, dát ji úplně dolů, do těla napsat
 `set -euo pipefail` a na další řádek `"$SRCROOT/pripravit.sh"`, a doplnit
 jí vstupy `$(SRCROOT)/pripravit.sh` a `$(SRCROOT)/../../index.html`
 a výstup `$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Web/index.html`.
+Do `Info.plist` nezapomeň `NSMicrophoneUsageDescription`, jinak appka při
+prvním nahrávání spadne.

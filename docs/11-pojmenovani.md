@@ -85,7 +85,7 @@ tenhle odstavec dřív.
 | --- | --- |
 | `supabase/migrations/0001` az `0003` | Skripty běží na produkci. Přepsaný spuštěný skript je horší než zastaralý komentář, viz hlavičku migrace 0004. |
 | `docs/16-backlog.md`, nadpis položky 1 | Záznam o hotovém úkolu ze 14. srpna, tedy historie. |
-| Routine v účtu, mimo repozitář | Text spouštěče přenáší člověk, viz `19-smycka.md`. |
+| Routine v účtu, mimo repozitář | Spouštěč se ruší celý, viz `16-backlog.md`. Dokud ho někdo nesmaže v claude.ai, nese staré jméno; z repozitáře na něj nedosáhne nikdo. |
 
 ### Co zůstalo a proč přesně
 
