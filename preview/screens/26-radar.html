@@ -15,11 +15,17 @@
      o nich, tedy co jsem přijal a co schoval. Notifikace odsud nikdy
      nechodí: appka zvoní ze tří důvodů a cizí nález mezi ně nepatří.
 
-     Jediný vystouplý předmět je kruhová obrazovka radaru. Tělo je ocel,
-     ciferník zapuštěná plocha pod sklem, seznam pod ním dělí vlasové
-     linky. Menší než výchozích 176 bodů schválně: pod přístrojem musí
-     zůstat seznam a rytý řádek a vystouplá plocha se počítá do rozpočtu
-     celé obrazovky.
+     NÁLEZ JE KARTA (Card) a na ní hvězdy (Rating) a štítek (Chip).
+     Hvězdy jsou naléhavost a nejsou to nová data: je to druhé čtení
+     přesně toho, co kreslí ciferník nad seznamem, tedy lhůty a částky.
+     Ciferník to říká polohou a velikostí tečky, karta číslem hvězd, a
+     obojí počítá tentýž kód v moduly/90-radar.js. Kdo se dívá na
+     seznam, nemusí kvůli pořadí naléhavosti luštit ciferník.
+
+     Štítek s tečkou je stav sledování. Kreslí se jen tam, kde je co
+     říct, tedy u přijatého nálezu: z cíle se stala práce, tak přestane
+     svítit i na ciferníku. Barva ve štítku znamená právě tohle a nic
+     jiného; slovo je v něm vždycky.
 
      Paprsek se otáčí jen tehdy, když se venku opravdu sahá pro soubor.
      Jinak stojí, protože pohyb bez informace je atrakce, ne přístroj.
@@ -32,16 +38,12 @@
      jedno pro všechny. Kroužek všech teček na stejném poloměru by
      neřekl nic. Lhůta navíc je to, co z radaru dělá přístroj, protože
      co je u středu, to za chvíli odletí. Kdy naposledy běžel Lovec,
-     říká rytý řádek pod přístrojem, tam to stáří patří.
+     říká řádek pod přístrojem, tam to stáří patří.
 
      Velikost tečky je částka. Nulová částka je běžný a poctivý stav,
      zakázky malého rozsahu se s cenou nezveřejňují, a proto má i tečka
      bez ceny svou nejmenší velikost. Neviditelná tečka by z chybějícího
      údaje udělala chybějící nález.
-
-     Štítek stavu je puntík a slovo, ne podbarvená plocha. Osm bodů
-     kroužku a za nimi "přijato": barevná plocha by nesla údaj sama
-     a v černobílé desce by z ní zbyl obdélník bez významu.
 
      Prázdno je stav. Když Lovec ještě neběžel nebo je telefon offline,
      zůstane přístroj prázdný a řádek pod ním řekne, co se ví. Žádná
@@ -50,7 +52,7 @@
      Dva nálezy ve fragmentu jsou ty dva, co skutečně leží v nalezy.json,
      a je to zároveň realistický týden: podle 09-agent.md je deset nálezů
      týdně selhání prahu, ne úspěch, a cíl je jeden dobrý tip měsíčně.
-     Jeden z nich je přijatý, aby byl vidět prázdný kroužek i popisek
+     Jeden z nich je přijatý, aby byl vidět prázdný kroužek i štítek
      v seznamu.
 
      TERMÍNY. Sedm povinností psaných v datech, ne stahovaných ze sítě.
@@ -65,18 +67,19 @@
   /* Prázdno proti obsazenému stavu. Ruční značku hidden systém nemá. */
   .s-radar [hidden] { display: none !important; }
 
-  /* Přístroj je menší než výchozích 176 bodů, protože pod ním musí zůstat
-     seznam, rytý řádek a vzduch nad lištou. Souřadnice v modulu jsou
-     v jednotkách viewBox, takže na téhle velikosti nevisí: mění se jen
-     to, kolik bodů zabere celek. */
+  /* Obálka přístroje je přesně tak velká jako kresba v ní, tedy 132.
+     Do dneška tu stálo 160 a rozdíl 28 bodů byl prázdný rám kolem
+     ciferníku, o kterém nikdo nevěděl; teď je z něj místo pro karty
+     nálezů pod přístrojem. Souřadnice v modulu jsou v jednotkách
+     viewBox, takže na velikosti obálky nevisí. */
   .s-radar .radar { display: grid; place-items: center; }
-  .s-radar .instrument { width: 160px; height: 160px; }
+  .s-radar .instrument { width: 132px; height: 132px; }
 
   /* Kroužky jsou stupnice lhůty, tedy nepopsaná dráha ukazatele.
      Proto --track, který je na to v systému a drží 3:1 jako netextový
-     prvek. Vlasová linka panelu by na zapuštěném ciferníku zmizela. */
+     prvek. Vlasová linka panelu by na ciferníku zmizela. */
   .s-radar .krouzek { fill: none; stroke: var(--track); stroke-width: 0.75; opacity: 0.65; }
-  /* Rant drží sklo v těle přístroje, proto leží až nad sklem. */
+  /* Obruba drží ciferník pohromadě, proto leží až nad ním. */
   .s-radar .rant { fill: none; stroke: var(--rule-d); stroke-width: 1; }
 
   /* Paprsek. Čára je ručička a stojí, výseč se ukáže jen při hledání.
@@ -90,14 +93,14 @@
 
   /* Tečka je nález. Plná je nález, se kterým jsem nic neudělal, prázdný
      kroužek je přijatý: z cíle se stala práce, tak přestane svítit.
-     Je to druhý kanál k popisku v seznamu, ne jediný.
+     Je to druhý kanál ke štítku na kartě, ne jediný.
 
-     Nový nález naskočí a dokmitá, tedy stejně jako ručička budíku
-     v pohyb.css: tatáž doba, tatáž pružina. Řádek v seznamu se zasune
-     shora, ale tečka na ciferníku nemá odkud přijet, ta se na svém
-     místě rozvine. Hýbe se jenom transform, souřadnice ani poloměr
-     tečky se nemění, takže je přístroj v klidu pořád stejný. Modul
-     tečku postaví na začátek dráhy zápisem do stylu, viz naskoc(). */
+     Nový nález naskočí a dokmitá, tedy stejně jako ručička v pohyb.css:
+     tatáž doba, tatáž pružina. Karta v seznamu se zasune shora, ale
+     tečka na ciferníku nemá odkud přijet, ta se na svém místě rozvine.
+     Hýbe se jenom transform, souřadnice ani poloměr tečky se nemění,
+     takže je přístroj v klidu pořád stejný. Modul tečku postaví na
+     začátek dráhy zápisem do stylu, viz naskoc(). */
   .s-radar .tecka {
     fill: var(--ink);
     transform-box: fill-box;
@@ -108,58 +111,54 @@
      takže nemá být to nejhlasitější na ciferníku. */
   .s-radar .tecka.prijata { fill: none; stroke: var(--ink-2); stroke-width: 1.2; }
 
-  /* Sklo je vrstva nad ciferníkem, ne plocha, na kterou se ťuká.
-     Bez tohohle by spolklo dotek mířený na tečku pod ním. */
+  /* Krycí kotouč je vrstva nad ciferníkem, ne plocha, na kterou se ťuká.
+     Bez tohohle by spolkla dotek mířený na tečku pod ním. */
   .s-radar .dial-glass,
   .s-radar .dial-lift,
   .s-radar .rant { pointer-events: none; }
 
-  /* Řádek nálezu. Nižší než ponk zakázek, protože nad ním stojí přístroj.
-     Dlouhý nadpis se zalomí uvnitř svého sloupce, částka si drží vlastní.
-     Nic nepřeteče ven. */
-  /* Jen svislé odsazení. Vodorovné patří rámu: řádek, na který se dá
-     ťuknout, si v app.css bere deset bodů na každou stranu jako cíl pro
-     palec. Zkratka padding by je smazala a text by vylezl z panelu ven. */
-  /* Osm, ne devět. Devítka byla číslo vybrané okem, osmička je svislé
-     odsazení husté hustoty z kompozičního systému (8 + 20 + 8 = 36),
-     tedy jediná hodnota pod dvanáctkou, kterou systém zná. Dva body
-     na řádek, které se tím ušetřily, jsou přesně to, o co drážka voliče
-     ukrojila vzduch nad lištou. */
-  .s-radar .item { padding-top: 8px; padding-bottom: 8px; }
-  .s-radar .item > div { min-width: 0; }
-  .s-radar .item .txt,
-  .s-radar .item .sub { overflow-wrap: anywhere; }
-  .s-radar .item .txt { line-height: 1.3; }
-  .s-radar .item .sub { margin-top: 2px; line-height: 1.3; }
-  /* Stav sedí pod částkou, ne vedle ní. Je to poznámka k tomu číslu. */
-  .s-radar .item .side .sub { display: block; }
-  /* Štítek stavu je puntík a slovo. Osm bodů je nejmenší kolečko, které
-     je na zmenšeném displeji ještě kolečko a ne bod, a je to zároveň
-     jednotka mřížky. Barevná plocha se nekreslí vůbec: v černobílé desce
-     by nesla údaj sama a to je proti doktríně. */
-  .s-radar .puntik {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    margin-right: 6px;
-    border-radius: 50%;
-    border: 1px solid var(--ink-2);
-    vertical-align: -1px;
+  /* ===== KARTA NÁLEZU =====
+     Karty pod sebou dělí nejmenší krok stupnice, stejně jako v kartotéce
+     klientů: je to táž součástka na téže úloze a dva různé rozestupy by
+     z toho udělaly dvě různé věci. */
+  .s-radar .nalez { cursor: pointer; }
+  .s-radar .nalez + .nalez { margin-top: var(--s1); }
+  .s-radar .nalez .nadpis { overflow-wrap: anywhere; }
+  .s-radar .nalez .podnadpis { overflow-wrap: anywhere; }
+  /* Částka a štítek stavu stojí pod sebou u pravé hrany karty: štítek je
+     poznámka k tomu číslu, ne druhý údaj vedle něj. */
+  .s-radar .nalez .side {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    text-align: right;
   }
+  .s-radar .nalez .side .castka { font-size: var(--t5); line-height: var(--t5-lh); }
+
+  /* Hvězdy naléhavosti se JEN ČTOU, neťuká se na ně: naléhavost počítá
+     modul z lhůty a částky, nenastavuje ji člověk. Knihovna dává hvězdě
+     44 bodů, protože počítá s hodnocením, do kterého se sahá prstem
+     (03-design.md, Přístupnost bod 9 mluví o cílech dotyku). Tady cíl
+     dotyku není, cílem je celá karta, takže si hvězda bere jen svou
+     kresbu, tedy 18 bodů varianty .mala. Pět hvězd po 44 bodech by
+     v kartě zabralo 220 bodů z 266 na šířku a 44 na výšku, aniž by se
+     na ně dalo ťuknout. Kresba, barva i rozestup zůstávají z knihovny,
+     mění se jedině neviditelná obálka. */
+  .s-radar .q-hvezdy.cteni .q-hvezda { width: auto; height: auto; cursor: default; }
 
   /* Odkaz na zdroj v plachtě detailu. Je to skutečný odkaz, ne řádek,
      který odkaz předstírá: dá se podržet a zkopírovat. Vypadat ale má
-     jako každý jiný rytý řádek, tak si bere tuš desky a žádné
-     podtržení. Plachtu skládá rám appky, proto je selektor mimo
-     .s-radar, a je zúžený na odkaz v plachtě, aby nesahal jinam. */
+     jako každý jiný řádek, tak si bere tuš desky a žádné podtržení.
+     Plachtu skládá rám appky, proto je selektor mimo .s-radar, a je
+     zúžený na odkaz v plachtě, aby nesahal jinam. */
   .plocha a.item { color: inherit; text-decoration: none; }
 
-  /* Rytý mikropopisek. Je to věta, ne štítek, tak nemá verzálky ani
-     prostrkání, jen rytinu do desky. Nese ho legenda pod seznamem
-     i řádek o posledním běhu Lovce pod přístrojem: obojí je poznámka
-     k přístroji, ne obsah, tak to má mít jedno písmo. Dřív byl řádek
-     o běhu v běžné velikosti textu a byl po hlavním seznamu to
-     nejhlasitější na desce. */
+  /* Mikropopisek. Je to věta, ne štítek, tak nemá verzálky ani
+     prostrkání. Nese ho legenda pod seznamem i řádek o posledním běhu
+     Lovce pod přístrojem: obojí je poznámka k přístroji, ne obsah, tak
+     to má mít jedno písmo. */
   .s-radar .pod {
     font-size: var(--t6);
     line-height: 1.45;
@@ -168,8 +167,15 @@
 
   /* ===== POLOHA TERMÍNY =====
      Sazba řádku povinnosti je táž jako na obrazovce Deadlines, protože je
-     to týž řádek z téhož modulu. Kdyby si ji obrazovka psala znovu, byly
-     by to dvě kopie, které se při první opravě rozejdou. */
+     to týž řádek z téhož modulu (moduly/70-terminy.js). Kdyby si ji
+     obrazovka psala znovu, byly by to dvě kopie, které se při první
+     opravě rozejdou. */
+  .s-radar .item { padding-top: 8px; padding-bottom: 8px; }
+  .s-radar .item > div { min-width: 0; }
+  .s-radar .item .txt,
+  .s-radar .item .sub { overflow-wrap: anywhere; }
+  .s-radar .item .txt { line-height: 1.3; }
+  .s-radar .item .sub { margin-top: 2px; line-height: 1.3; }
   .s-radar .radka { display: flex; align-items: baseline; gap: 10px; }
   .s-radar .radka .lamp { flex: none; }
   .s-radar .radka .txt { line-height: 1.3; }
@@ -212,7 +218,7 @@
         <span class="lbl" data-p="pocetNalezu">2 nálezy</span>
       </div>
 
-      <!-- Hlava polohy Zvenku: přístroj a rytý řádek o posledním běhu. -->
+      <!-- Hlava polohy Zvenku: přístroj a řádek o posledním běhu. -->
       <div data-p="hlavaZvenku">
         <div class="radar mt2">
           <div class="instrument">
@@ -251,9 +257,7 @@
           </div>
         </div>
 
-        <!-- Popisek k přístroji, tedy dvojice, ne další sekce. Proto s1.
-             A protože je to poznámka k přístroji, nese rytinu legendy, ne
-             velikost běžného textu: pod ciferníkem má být popisek, ne věta. -->
+        <!-- Popisek k přístroji, tedy dvojice, ne další sekce. Proto s1. -->
         <div class="pod center mt1" data-p="beh">Lovec běžel před 3 dny, 6. srpna.</div>
       </div>
 
@@ -263,12 +267,11 @@
         <span class="lbl" data-p="popis">povinností už platí</span>
       </div>
 
-      <!-- Volič o dvou polohách. Zapuštěná drážka s ocelovým jezdcem
-           z katalogu doktríny: vlastní kontrastní token --ink-volic
-           z pixelového auditu a neviditelné rozšíření cíle na 44 bodů
-           průhledným rámem, tedy dvě věci, které se z knihoven převzít
-           nedaly. Stojí v hlavě obrazovky, tedy nad ohybem: pod ohyb smí
-           jen seznam. -->
+      <!-- Volič o dvou polohách. Drážka s jezdcem z katalogu doktríny:
+           vlastní kontrastní token --ink-volic z pixelového auditu a
+           neviditelné rozšíření cíle na 44 bodů průhledným rámem, tedy
+           dvě věci, které se z knihoven převzít nedaly. Stojí v hlavě
+           obrazovky, tedy nad ohybem: pod ohyb smí jen seznam. -->
       <div class="deska-bok">
         <div class="volic mt2" data-rada="poloha" style="--segu:2"
              role="group" aria-label="Co je na radaru">
@@ -284,28 +287,49 @@
 
       <!-- Seřazené podle lhůty, nejbližší nahoře. Seznam pak čte totéž
            co přístroj nad ním, tedy od středu ven. -->
-      <div data-p="nalezy">
+      <div class="mt1" data-p="nalezy">
 
-        <div class="item" data-akce="nalez" data-id="hs-2026-08-04-mmp-agenda">
-          <div>
-            <div class="txt">Automatizace agendy, zadavatel A</div>
-            <div class="sub">Hlídač státu, do 28. srpna</div>
+        <div class="q-karta nalez" data-akce="nalez" data-id="hs-2026-08-04-mmp-agenda">
+          <div class="q-karta-hlava">
+            <span class="telo">
+              <span class="nadpis">Automatizace agendy, zadavatel A</span>
+              <span class="podnadpis">Hlídač státu, do 28. srpna</span>
+              <span class="q-hvezdy mala cteni" role="img"
+                    aria-label="Naléhavost 4 z 5">
+                <i class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
+                   class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
+                   class="q-hvezda">&starf;</i>
+              </span>
+            </span>
+            <span class="side">
+              <span class="castka tab">200 000</span>
+              <span class="q-chip mala uspech"><i class="tecka"></i>přijato</span>
+            </span>
           </div>
-          <span class="side txt tab">200 000<span class="sub"><i class="puntik"></i>přijato</span></span>
         </div>
 
-        <div class="item" data-akce="nalez" data-id="hs-2026-08-03-zsplzen">
-          <div>
-            <div class="txt">Web a rezervace, zadavatel B</div>
-            <div class="sub">Hlídač státu, do 15. září</div>
+        <div class="q-karta nalez" data-akce="nalez" data-id="hs-2026-08-03-zsplzen">
+          <div class="q-karta-hlava">
+            <span class="telo">
+              <span class="nadpis">Web a rezervace, zadavatel B</span>
+              <span class="podnadpis">Hlídač státu, do 15. září</span>
+              <span class="q-hvezdy mala cteni" role="img"
+                    aria-label="Naléhavost 2 z 5">
+                <i class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
+                   class="q-hvezda">&starf;</i><i class="q-hvezda">&starf;</i><i
+                   class="q-hvezda">&starf;</i>
+              </span>
+            </span>
+            <span class="side">
+              <span class="castka tab">100 000</span>
+            </span>
           </div>
-          <span class="side txt tab">100 000</span>
         </div>
 
       </div>
 
       <div class="prazdno" data-p="prazdno" hidden>
-        <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
+        <!-- Značka modulu, táž kresba jako v nabídce a liště. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg>
         <b>Nic na obzoru</b>
         Lovec čte veřejné zakázky a nové firmy jednou týdně. Deset nálezů
@@ -332,11 +356,12 @@
       </div>
 
       <!-- Bok polohy Zvenku: legenda k ciferníku. Je to popisek k přístroji,
-           tedy dvojice, ne další sekce, a proto s1 jako řádek o běhu Lovce. -->
+           tedy dvojice, ne další sekce, a proto s1 jako řádek o běhu Lovce.
+           Jedna věta, ne tři: hvězdy na kartách teď říkají naléhavost samy
+           a kroužek na ciferníku vysvětluje štítek u karty. -->
       <div class="deska-bok mt1" data-p="bokZvenku">
         <div class="pod" data-p="legenda">
           Blíž ke středu je kratší lhůta, větší tečka vyšší částka.
-          Kroužek je přijatý nález.
         </div>
       </div>
 

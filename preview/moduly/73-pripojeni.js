@@ -302,6 +302,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
 
     if (!pripojen) {
+      // Slovo na štítku rozbalení. Píše se při každém kreslení, ne jen
+      // při ťuknutí: sloty se v ostré appce vyprazdňují (build.py), a
+      // prázdný štítek je viditelná prázdná plocha, ne nic.
+      var vypis = p(el, 'podrobnostVypis');
+      pis(el, 'podrobnostZnak', vypis && !vypis.hidden ? 'Skrýt' : 'Ukázat');
       pis(el, 'stav', 'Nepřipojeno, čísla z GitHubu se nenačtou');
       zavaznost(el, 'stavBox', 'varovani');
       // Nula hotových kroků: token se teprve vyrábí.

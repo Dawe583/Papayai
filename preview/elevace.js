@@ -99,22 +99,36 @@ const ELEVACE = {
 
      před přestavbou povrchu   23 receptů, všech 23 mimo žebřík
      po prvním kroku           10 receptů mimo žebřík
+     po škrtu skeuomorfismu     4 recepty mimo žebřík
 
    Prvních třináct odešlo tím, že se tokeny --hi a --sh nastavily na
    transparent: neviditelný stín se nepočítá (viz neviditelny() v
-   ZMER_ELEVACE). Zbylých deset jsou skutečné stíny, které se ještě
-   překreslují.
+   ZMER_ELEVACE). Dalších šest odešlo tím, že se z etalonu vyškrtly
+   deklarace, které ty tokeny četly, a s nimi poslední kus hmoty: bílá
+   hrana zkosení, rytina, zrno, vroubkování, ocel a vnitřní stín, kterým
+   si kontrolka dělala kuličku. Odešel s nimi i barevný stín tlačítka
+   a žebřík elevace, který si plné tlačítko bralo podle stavu.
 
-   STROP JE 12, TEDY O DVĚ VÍC, NEŽ CO JE NAMĚŘENO. Rezerva je vědomá
-   a dočasná: přestavba povrchu právě běží a na obrazovkách pracuje víc
-   lidí naráz, takže by strop nastavený přesně na naměřenou hodnotu
-   spadl každému, kdo zrovna něco překresluje. Až přestavba skončí,
-   patří strop na naměřenou hodnotu a odtud dolů k nule.
+   CO ZBYLO, UŽ NENÍ HLOUBKA. Všechny čtyři zbylé recepty jsou
+   jednobodové obrysy, tedy hranice kreslená stínem místo rámu, aby se
+   nepočítala do obdélníku:
+     rgba(17, 17, 17, 0.15) 0 0 0 1px inset   na 4 obrazovkách
+     rgba(0, 0, 0, 0.6)     0 0 0 1px         na 3
+     rgba(0, 0, 0, 0.6)     0 0 0 1px inset   na 3
+     tentýž obrys plus dva prstence doteku    na 1
+   Nula je pořád cíl a dosáhne se jí tím, že se obrys přepíše na
+   outline nebo na plochu, ne tím, že se zamlčí.
+
+   STROP JE 6, TEDY O DVĚ VÍC, NEŽ CO JE NAMĚŘENO. Rezerva je táž jako
+   u předchozí hodnoty a ze stejného důvodu: přestavba obrazovek běží
+   a pracuje na nich víc lidí naráz, takže strop nastavený přesně na
+   naměřenou hodnotu spadne každému, kdo zrovna něco překresluje. Do
+   20. srpna tu stálo 12 při naměřených 10.
 
    Číslo se smí jenom snižovat. Kdo přidá recept navíc dřív, než ostatní
    zmizí, spadne na bráně. Kdo jich pár překreslí, ať strop sníží na to,
    co naměřil, aby se nedaly vrátit, a ať opraví i tenhle odstavec. */
-const STROP_MIMO = 12;
+const STROP_MIMO = 6;
 
 /** Recepty stínu. BĚŽÍ V PROHLÍŽEČI.
 

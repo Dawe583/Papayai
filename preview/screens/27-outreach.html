@@ -12,6 +12,19 @@
      Odpovídá na jedinou otázku: co mám napsat jako první, aby to nebylo
      trapné ani protiprávní.
 
+     TEPLOTA KONTAKTU JE ŠTÍTEK (Chip) a je to jediné barevné místo na
+     obrazovce, protože je to jediné místo, kde barva něco znamená:
+     studený kontakt je právní stav, ne odstín vztahu. Slovo je ve
+     štítku vždycky.
+
+     KROKY OSLOVENÍ JSOU SCHODY (Stepper) a nejsou to ozdobné schody:
+     každý ze tří stupňů čte jeden skutečný fakt. Návrh je hotový, když
+     má obrazovka co ukázat. Kopie je hotová, když se text opravdu
+     zkopíroval, a to modul ví, protože kopírování obsluhuje. Po týdnu
+     je stupeň, na kterém stojím, když je vybraná varianta Po týdnu,
+     tedy když nepíšu poprvé, ale připomínám se. Stupně tím říkají, kde
+     v oslovení jsem, ne kolik toho appka umí.
+
      Nejdůležitější věc na téhle obrazovce je, co na ní není. U studeného
      kontaktu, tedy u firmy, která o mně neví, chybí v řadě kanálů e-mail.
      Nevyžádané obchodní sdělení e-mailem je podle zákona 480/2004 Sb.
@@ -19,22 +32,27 @@
      10 000 000 Kč a důkazní břemeno nese odesílatel. Rozhoduje o tom pole
      teply z kontextOsloveni() v data.js a šablony v sablony.js e-mail
      studenému kontaktu nevydají, ani když se o něj někdo řekne jménem.
-     Na obrazovce to vysvětluje jedna rytá věta pod řadou kanálů, tedy
-     přesně tam, kde je vidět, že jeden kanál chybí. Ne dialog: dialog se
+     Na obrazovce to vysvětluje jedna věta pod řadou kanálů, tedy přesně
+     tam, kde je vidět, že jeden kanál chybí. Ne dialog: dialog se
      odklikne a příště už si ho nikdo nepřečte.
 
-     Appka nikdy nic neodesílá. Jediný vystouplý předmět je Zkopírovat
-     a odeslání dělá vždycky člověk ze svého účtu, svého telefonu a svého
-     e-mailu. Tím taky zůstává v platnosti první zásada: ven neodejde ani
-     bajt, protože ven nevede žádná cesta.
+     Appka nikdy nic neodesílá. Jediné tlačítko je Zkopírovat a odeslání
+     dělá vždycky člověk ze svého účtu, svého telefonu a svého e-mailu.
+     Tím taky zůstává v platnosti první zásada: ven neodejde ani bajt,
+     protože ven nevede žádná cesta. Že se text opravdu zkopíroval, řekne
+     oznámení (Snackbar) nad tlačítkem. Ve fragmentu stojí vidět, protože
+     galerie ukazuje tvar součástky, ne její tři vteřiny; v appce se
+     vysune po zkopírování a sám zase zajede.
 
-     Přepínače kanálu a varianty jsou rytina, ne tlačítka. Aktivní volba
-     má plnou tuš a pod sebou tečku, tedy stejné znamení, jaké má zapnutý
-     slot v liště. Kdyby to byla tlačítka, měla by obrazovka vystouplých
-     předmětů sedm a rozpočet plochy by se rozsypal.
+     Přepínače kanálu a varianty jsou popisky s tečkou, ne tlačítka.
+     Aktivní volba má plnou tuš a pod sebou tečku, tedy stejné znamení,
+     jaké má zapnutý slot v liště. Segmenty z knihovny by tady byly
+     poctivější, ale tři segmenty po 16 bodech odsazení a písmu T5 dají
+     přes 270 bodů a obsahová šířka telefonu je 290, takže by druhá řada
+     přetekla; popisek s tečkou dá tutéž volbu na 200 bodech.
 
      Text stojí v pásu, který se roluje sám v sobě. Nejdelší návrh má přes
-     sedm set znaků a na displej se nevejde, ale zbytek přístroje se kvůli
+     sedm set znaků a na displej se nevejde, ale zbytek obrazovky se kvůli
      tomu nesmí hýbat: kanály nahoře a Zkopírovat dole musí zůstat na svém
      místě, jinak palec pokaždé hledá znovu. Vlasové linky nad pásem a pod
      ním říkají, že text pokračuje pod hranou.
@@ -73,7 +91,12 @@
     overflow-wrap: anywhere;
   }
 
-  /* Přepínač kanálu a varianty. Rytina do desky, ne řada tlačítek.
+  /* Schody oslovení. Spojka mezi stupni se smí smrštit až na svých 12
+     bodů, jméno stupně má od knihovny výpustku, takže se řada na 290
+     bodů vejde i s nejdelším jménem. */
+  .s-outreach .q-kroky { width: 100%; }
+
+  /* Přepínač kanálu a varianty. Popisek s tečkou, ne řada tlačítek.
      Aktivní volba má plnou tuš a pod sebou tečku, stejně jako zapnutý
      slot v liště: jedno znamení pro jednu věc v celé appce. */
   .s-outreach .prep {
@@ -113,8 +136,8 @@
     background: var(--ink);
   }
 
-  /* Rytá věta o právu. Je to věta, ne štítek, tak nemá verzálky ani
-     prostrkání, jen rytinu do desky. */
+  /* Věta o právu. Je to věta, ne štítek, tak nemá verzálky ani
+     prostrkání. */
   .s-outreach .pod {
     font-size: var(--t6);
     line-height: 1.45;
@@ -122,9 +145,9 @@
   }
 
   /* Pás s textem. Roluje se sám v sobě, aby se kvůli délce návrhu
-     nehýbal zbytek přístroje. Lišta prohlížeče je pryč, protože do
-     panelu přístroje nepatří, a že text pokračuje, se pozná useknutým
-     řádkem u spodní linky. */
+     nehýbal zbytek obrazovky. Lišta prohlížeče je pryč, protože do
+     panelu nepatří, a že text pokračuje, se pozná useknutým řádkem
+     u spodní linky. */
   .s-outreach .navrh {
     flex: 1;
     min-height: 0;
@@ -141,7 +164,7 @@
     color: var(--ink-3);
     padding-bottom: 9px;
     margin-bottom: 11px;
-    border-bottom: 1px solid var(--rule-d);
+    border-bottom: var(--w-s) solid var(--rule-d);
     overflow-wrap: anywhere;
   }
 
@@ -154,6 +177,19 @@
     line-height: 1.55;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+
+  /* Oznámení o zkopírování. Leží NAD spodní skupinou, ne v ní: kdyby
+     stálo v toku, vysunulo by při každém zkopírování tlačítko o 48 bodů
+     níž a palec by ho hledal. Proto je spodní skupina souřadnicový rám
+     a oznámení v něm visí osm bodů nad linkou. */
+  .s-outreach .konec { position: relative; }
+  .s-outreach .konec .q-toast {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 8px);
+    z-index: 5;
   }
 
   /* Zbylé místo na desce ve dvou stavech bez návrhu. S návrhem si ho vezme
@@ -177,12 +213,13 @@
   }
   .s-outreach [data-p="vyber"] { flex-grow: 1; }
 
-  /* Nabídka cílů, když se obrazovka otevře bez zadaného protějšku. */
-  .s-outreach .item { padding-top: 10px; padding-bottom: 10px; }
-  .s-outreach .item > div { min-width: 0; }
-  .s-outreach .item .txt,
-  .s-outreach .item .sub { overflow-wrap: anywhere; }
-  .s-outreach .item .txt { line-height: 1.3; }
+  /* Nabídka cílů, když se obrazovka otevře bez zadaného protějšku. Je to
+     .q-seznam z knihovny, tedy MUI List: seznam, na který se ťuká.
+     Vodorovné odsazení 16 si nese položka sama, tak o týchž 16 vyleze
+     seznam z rámu ven a text se srovná s popiskem nad ním. */
+  .s-outreach .q-seznam { margin-inline: -16px; }
+  .s-outreach .q-polozka .jmeno { overflow-wrap: anywhere; }
+  .s-outreach .q-polozka .druhy { overflow-wrap: anywhere; }
 </style>
 <div class="phone">
   <div class="screen s-outreach" data-slot="outreach">
@@ -196,7 +233,7 @@
 
       <div class="head-line mt3">
         <span class="lbl">Outreach</span>
-        <span class="lbl" data-p="teplota">Studený kontakt</span>
+        <span class="q-chip mala varovani" data-p="teplota">Studený kontakt</span>
       </div>
 
       <div class="cil" data-p="cil">
@@ -204,7 +241,15 @@
         <div class="title sm kdo mt2" data-p="jmeno">Automatizace agendy, zadavatel A</div>
         <div class="txt dim mt1" data-p="odkud">Radar, automatizace procesů</div>
 
-        <div class="prep mt3" data-p="kanaly">
+        <div class="q-kroky mt2" data-p="kroky">
+          <div class="q-krok hotovo"><span class="q-krok-znak">&check;</span><span class="nazev">Návrh</span></div>
+          <i class="q-krok-spojka"></i>
+          <div class="q-krok ted"><span class="q-krok-znak">2</span><span class="nazev">Kopie</span></div>
+          <i class="q-krok-spojka"></i>
+          <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Po týdnu</span></div>
+        </div>
+
+        <div class="prep mt2" data-p="kanaly">
           <span data-akce="kanal" data-id="formular" class="on">Formulář</span>
           <span data-akce="kanal" data-id="linkedin">LinkedIn</span>
           <span data-akce="kanal" data-id="telefon">Telefon</span>
@@ -250,9 +295,10 @@ dsak.tech</div>
         </div>
 
         <div class="konec">
+          <div class="q-toast" data-p="toast" role="status">Text ve schránce, odesíláš ty</div>
           <div class="rule bleed"></div>
           <div class="center mt2">
-            <button class="pill solid" data-akce="kopiruj">Zkopírovat</button>
+            <button class="q-btn plny akcent" data-akce="kopiruj">Zkopírovat</button>
           </div>
         </div>
 
@@ -262,11 +308,11 @@ dsak.tech</div>
            se dá otevřít i z rejstříku, kde nikdo nic nevybral. -->
       <div data-p="vyber" hidden>
         <span class="lbl mt3">Komu psát</span>
-        <div class="list" data-p="seznam"></div>
+        <div class="q-seznam" data-p="seznam"></div>
       </div>
 
       <div class="prazdno" data-p="prazdno" hidden>
-        <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
+        <!-- Značka modulu, táž kresba jako v nabídce a liště. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17v11h-17z"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
         <b>Není komu psát</b>
         Radar zatím nic nenašel a v Clients není karta, ze které by se dalo

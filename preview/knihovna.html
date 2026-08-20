@@ -152,7 +152,11 @@
 
 /* Přehled elevace. Čtverce vedle sebe, aby šel žebřík přečíst jako
    žebřík. Rozměr je pevný v bodech, takže se na obou šířkách shoduje. */
-.elevace { display: flex; flex-wrap: wrap; gap: var(--s2); }
+/* Mezera s1, ne s2: pět čtverců po 56 bodech a čtyři mezery po 16 dá
+   344 bodů, a v panelu je po odsazení k dispozici 338, takže poslední
+   stupeň spadl na druhý řádek a žebřík se přestal číst jako žebřík.
+   S osmi body to je 312 a vejde se celý. */
+.elevace { display: flex; flex-wrap: wrap; gap: var(--s1); }
 .elevace .q-papir {
   width: 56px;
   height: 56px;

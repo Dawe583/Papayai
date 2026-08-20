@@ -1562,15 +1562,119 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // úkon, který nemá co vykonat, nemá být vidět.
     var ukazkaJe = typeof window.Etalon.ukazka === 'function';
     var tlacitko = el.querySelector('[data-akce="ukazka"]');
-    if (tlacitko) {
-      var radek = tlacitko.closest('.row') || tlacitko;
-      radek.hidden = !ukazkaJe;
-    }
+    if (tlacitko) tlacitko.hidden = !ukazkaJe;
 
-    // Krytka se po každém úkonu sklopí sama. Odkrytý nevratný spínač
-    // je nepořádek a druhý stisk už by nemusel být úmysl.
-    var krytka = el.querySelector('.krytka');
-    if (krytka) krytka.classList.remove('odklopena');
+    velikostDo(el);
+    stavZalohy(el, skladZ);
+
+    // Dialog potvrzení se po každém vykreslení zavře. Otevřený dialog nad
+    // obrazovkou, která se mezitím překreslila, potvrzuje něco jiného, než
+    // co si člověk přečetl. Sklopná krytka se do 20. srpna sklápěla tady
+    // ze stejného důvodu.
+    zavriPotvrzeni(el);
+  }
+
+  // ============================================================
+  // VELIKOST DAT A STAV ZÁLOHY
+  //
+  // Obrazovka Data do 20. srpna neřekla, jak velká data vlastně jsou,
+  // ani jestli v přístroji nějaká kopie leží. Obojí je přitom to, kvůli
+  // čemu se na zálohu chodí.
+  // ============================================================
+
+  /* Rozpočet localStorage. Databáze leží v localStorage (data.js, KLIC)
+     a ten má v každém dnešním prohlížeči kolem pěti megabajtů na původ.
+     Není to změřená hodnota, je to mez prohlížeče, a proto stojí jako
+     pojmenovaná konstanta a ne jako číslo v šabloně: až se někdy zvedne,
+     mění se jedno místo. Pruh proti ní neříká "kolik z disku", ale "jak
+     blízko je přístroj k tomu, že se mu data přestanou vejít". */
+  var STROP_ULOZISTE = 5 * 1024 * 1024;
+
+  /** Velikost zálohy v bajtech. Měří se na tom, co doopravdy odejde do
+      souboru, tedy na D.export(), ne na db: export vynechává trezor
+      s tokenem a přidává hlavičku, takže by součet nad db lhal oběma
+      směry. Blob umí UTF-8, délka řetězce ne, a česká data mají
+      diakritiku skoro v každém řádku. */
+  function bajtuZalohy() {
+    var text;
+    try { text = D.export(); } catch (e) { return 0; }
+    try { return new Blob([text]).size; } catch (e2) { return text.length; }
+  }
+
+  function kilobajty(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1024 * 1024) return Math.round(b / 1024) + ' kB';
+    return (Math.round(b / 1024 / 102.4) / 10) + ' MB';
+  }
+
+  function velikostDo(el) {
+    var b = bajtuZalohy();
+    pis(el, 'zalohaVelikost', kilobajty(b) + ' z 5 MB');
+    var pruh = p(el, 'zalohaPruh');
+    if (!pruh) return;
+    var dil = pruh.querySelector('.dil');
+    // Nejmíň jedno procento, jakmile je v přístroji cokoliv: nulový pruh
+    // vypadá jako rozbitý ukazatel, ne jako malá data.
+    var podil = b ? Math.max(1, Math.min(100, Math.round(b / STROP_ULOZISTE * 100))) : 0;
+    if (dil) dil.style.setProperty('--hodnota', podil + '%');
+    // Nad devadesáti procenty přestává jít o údaj a začíná jít o poruchu,
+    // tak pruh přebarví. Barva se objevuje jedině tam, kde něco znamená.
+    pruh.classList.toggle('pozor', podil >= 90);
+    pruh.setAttribute('aria-label',
+      'Data zabírají ' + kilobajty(b) + ' z pěti megabajtů úložiště');
+  }
+
+  /** Stav zálohy. Přístroj si nepamatuje, kdy sis naposled uložil soubor,
+      a vymýšlet si to nebude: hláška proto říká to, co doopravdy ví.
+      Když v něm leží kopie z databázového srovnání, je to sdělení
+      s datem; když ne, je to varování, že jediná kopie dat je ta, kterou
+      si odneseš sám. */
+  function stavZalohy(el, skladZ) {
+    var alert = p(el, 'zalohaStav');
+    if (!alert) return;
+    var mam = !!(skladZ && skladZ.text);
+    alert.classList.toggle('varovani', !mam);
+    pis(el, 'zalohaZnak', mam ? 'i' : '!');
+    pis(el, 'zalohaVeta', mam
+      ? 'V přístroji leží kopie z ' +
+        (datumSRokem(String(skladZ.kdy).slice(0, 10)) || 'dřívějška') +
+        '. Odnést jde jenom soubor.'
+      : 'Kopii dat drží jenom soubor, který si uložíš.');
+  }
+
+  // ============================================================
+  // POTVRZENÍ NEVRATNÉ AKCE
+  //
+  // Sklopná krytka nad spínačem byla skeuomorfní předmět a doktrína ji
+  // 20. srpna nahradila dialogem (docs/03-design.md, "Co se stalo se
+  // starými předměty"). Dialog stojí ve fragmentu obrazovky, tady je jen
+  // jeho chování: otevřít, zaškrtnout, potvrdit, zavřít.
+  //
+  // Tlačítko zůstává vypnuté, dokud není zaškrtnuto. Plech se odklápěl
+  // jedním pohybem, dialog žádá dva vědomé úkony, a to je u mazání dat
+  // správně: loktem se nestane ani jedno, ale přečíst se dá jenom věta.
+  // ============================================================
+
+  function zavriPotvrzeni(el) {
+    var z = p(el, 'potvrzeni');
+    if (!z || z.hidden) return;
+    z.hidden = true;
+    var chk = z.querySelector('[data-akce="rozumim"]');
+    if (chk) chk.setAttribute('aria-checked', 'false');
+    var ok = z.querySelector('[data-akce="vycistiOpravdu"]');
+    if (ok) ok.disabled = true;
+  }
+
+  function otevriPotvrzeni(el) {
+    var z = p(el, 'potvrzeni');
+    if (!z) return false;
+    z.hidden = false;
+    Z.cvak('mechanika');
+    // Zaostření patří do dialogu, jinak by klávesnice zůstala stát na
+    // tlačítku pod závěsem, tedy na něčem, co už není vidět.
+    var chk = z.querySelector('[data-akce="rozumim"]');
+    if (chk) { try { chk.focus(); } catch (e) {} }
+    return true;
   }
 
   O.data = {
@@ -1597,6 +1701,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           return;
         }
         if (akce === 'vycisti') {
+          // Dialog místo okamžitého smazání. Když ho obrazovka nemá,
+          // maže se rovnou: tichý úkon, který se nedá potvrdit, je horší
+          // než úkon bez potvrzení.
+          if (otevriPotvrzeni(el)) return;
+          D.vycisti();
+          Z.cvak('mechanika');
+          rekni('Přístroj je prázdný');
+          return;
+        }
+        if (akce === 'rozumim') {
+          var zap = b.getAttribute('aria-checked') !== 'true';
+          b.setAttribute('aria-checked', zap ? 'true' : 'false');
+          var ok = el.querySelector('[data-akce="vycistiOpravdu"]');
+          if (ok) ok.disabled = !zap;
+          Z.cvak('tik');
+          return;
+        }
+        if (akce === 'zrus') { zavriPotvrzeni(el); Z.cvak('guma'); return; }
+        if (akce === 'vycistiOpravdu') {
+          zavriPotvrzeni(el);
           D.vycisti();
           Z.cvak('mechanika');
           rekni('Přístroj je prázdný');

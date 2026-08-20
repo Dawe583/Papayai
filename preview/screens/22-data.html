@@ -2,34 +2,46 @@
      tuhle obrazovku pohltil Settings a je tam celá jako pátá zásuvka;
      obsluhuje ji týž kód, tedy O.data.sestav a kresliData v 50-system.js.
      Vlastní obrazovka zůstává, protože na ni vede rejstřík a protože pod
-     krytkou má o spínač víc: Vrátit ukázková data, které v ostré appce
-     nikdy nesvítí. Tady se proto dělá jen tokenový průchod, ne vlastní
-     kompozice.
-     Zásada tři z konceptu zní, že moje data zůstávají moje,
-     a to je splněné teprve tehdy, když jdou celá vzít a odnést jinam.
-     Proto je uložení zálohy jediný vystouplý předmět na obrazovce: ze všeho,
-     co se tu dá udělat, je nejdůležitější.
+     nevratným tlačítkem má o spínač víc: Vrátit ukázková data, které
+     v ostré appce nikdy nesvítí.
+
+     Zásada tři z konceptu zní, že moje data zůstávají moje, a to je
+     splněné teprve tehdy, když jdou celá vzít a odnést jinam. Proto je
+     uložení zálohy jediné plné tlačítko obrazovky: ze všeho, co se tu dá
+     udělat, je nejdůležitější.
+
+     CO PŘIBYLO 20. SRPNA. Velikost zálohy jako .q-pruh s hlavičkou,
+     stav zálohy jako .q-alert se závažností a seznam zdrojů jako
+     .q-tabulka. Do té doby obrazovka neřekla, jak velká data vlastně
+     jsou, ani jestli v přístroji nějaká záloha leží; obojí je přitom
+     přesně to, kvůli čemu se sem chodí.
+
+     STROP PRUHU JE 5 MB A NENÍ VYMYŠLENÝ. Databáze leží v localStorage
+     (data.js, KLIC) a localStorage má v každém dnešním prohlížeči
+     rozpočet kolem pěti megabajtů na původ. Pruh proto neříká "kolik
+     z disku", ale "jak blízko je přístroj k tomu, že se mu do úložiště
+     přestane vejít", a to je jediná otázka, na kterou se u velikosti dat
+     dá poctivě odpovědět. Číslo drží STROP_ULOZISTE v 50-system.js.
+
+     KRYTKA JE PRYČ, MÍSTO NÍ JE DIALOG. Sklopný plech nad nevratným
+     spínačem byl skeuomorfní předmět a doktrína ho 20. srpna zrušila
+     jmenovitě: "Sklopná krytka nad spínačem se nahrazuje dialogem
+     s potvrzením, elevace 24" (docs/03-design.md). Dialog navíc umí to,
+     co plech neuměl, tedy říct větou, co přesně se smaže, a nechat si
+     to potvrdit zaškrtnutím; loktem se odklopit nedá ani jedno, ale
+     přečíst se dá jenom dialog.
+
      Nahoře je stav přístroje, tedy kolik čeho v datech je a odkdy jsou.
      Počty stojí vedle sebe bez krabiček, protože je to jedna skupina čísel,
-     ne tři samostatné údaje. Čtvrtý počet, Záznamy, byly zapsané hodiny
-     a odešel s evidencí hodin. Hlavička je jeden řádek, tedy šipka zpátky
-     se jménem obrazovky vlevo a odkdy jsou data vpravo: dva řádky rytých
-     popisků nad sebou říkaly totéž dvakrát a stály 41 bodů.
-     Zbytek desky, na iPhonu Air asi 220 bodů, se nedrží vespod. Rozdělí
-     se mezi dvě hranice, a to nestejným dílem podle toho, co která nese
-     (vzor .vzduch níž), takže deska nemá jednu díru dole, ale rytmus
-     odshora dolů, a nevratné spínače sedí u spodní hrany.
-     Načítání jsou ryté řádky: záloha QuantX a export z Fakturoidu. Import
-     je čtení souboru, ne stahování, takže funguje i v letadle. Řádek
-     Fakturoidu je vidět jen tehdy, když modul Peníze v sestavení je.
-     Dole jsou dvě věci, které se nedají vrátit, a proto jsou pod sklopnou
-     krytkou. Krytka je z katalogu v 03-design.md a řeší reálný problém:
-     smazání se nepotvrzuje dialogem, ale odklopením plechu. Je to rychlejší
-     než dialog a loktem se to nestane. Po stisku spínače se krytka sklopí
-     sama, protože odkrytý nevratný spínač je nepořádek. -->
+     ne tři samostatné údaje. Hlavička je jeden řádek, tedy šipka zpátky
+     se jménem obrazovky vlevo a odkdy jsou data vpravo.
+     Načítání je tabulka: odkud a co to je. Import je čtení souboru, ne
+     stahování, takže funguje i v letadle. Řádek Fakturoidu je vidět jen
+     tehdy, když modul Peníze v sestavení je. -->
 <style>
-  /* Řádek seznamu má vlastní display, a ten by přebil systémové skrytí.
-     Bez tohohle by se řádek Fakturoidu ukazoval i bez modulu Peníze. */
+  /* Řádek tabulky a hláška mají vlastní display, a ten by přebil
+     systémové skrytí. Bez tohohle by se řádek Fakturoidu ukazoval
+     i bez modulu Peníze a dialog by ležel přes obrazovku napořád. */
   .s-data [hidden] { display: none !important; }
 
   /* Písmo v tlačítku se nedědí, prohlížeč mu dosadí svoje. Popisek
@@ -39,62 +51,38 @@
   .s-data .back { font-family: inherit; }
 
   /* Vzduch, který se dělí o zbytek desky.
-     Deska měří na iPhonu Air 640 bodů a tahle obrazovka jich potřebuje
-     420, takže 220 zbyde. Když zbytek zůstane vespod, obrazovka vypadá
-     jako useknutá uprostřed a pod krytkou zeje třetina desky. Když se
-     rozpustí do pevných mezer, obrazovka se v rámečku galerie, který je
-     nižší, přetáhne přes lištu.
-     Proto je vzduch pružný a nemá vlastní výšku: flex-basis je nula,
-     takže na krátké desce nezabere nic a na dlouhé si vezme, co zbylo.
-     Váhy nejsou stejné, protože ty dvě mezery nenesou totéž. Nad
-     seznamem Načíst je hranice mezi tím, co se s daty dělá, a tím, co
-     se do nich načítá. Nad krytkou je hranice mezi vratným a nevratným,
-     a ta je silnější, takže má váhu 1,6. Nevratné spínače tím sedí u
-     spodní hrany desky, jak sedí kryté spínače na skutečném panelu. */
+     Obrazovka je kratší než deska a když zbytek zůstane vespod, vypadá
+     jako useknutá uprostřed; když se rozpustí do pevných mezer, přetáhne
+     se v nižším rámečku galerie přes lištu. Vzduch je proto pružný a nemá
+     vlastní výšku: flex-basis je nula, takže na krátké desce nezabere nic
+     a na dlouhé si vezme, co zbylo.
+     Váhy nejsou stejné, protože ty dvě mezery nenesou totéž. Nad tabulkou
+     Načíst je hranice mezi tím, co se s daty dělá, a tím, co se do nich
+     načítá. Nad nevratným tlačítkem je hranice mezi vratným a nevratným,
+     a ta je silnější, takže má váhu 1,6. */
   .s-data .vzduch { flex: 1 1 0; min-height: 0; }
   .s-data .vzduch.dolni { flex-grow: 1.6; }
 
-  /* Sklopná krytka nad dvojicí spínačů. Na skutečném panelu kryje jeden
-     plech celou skupinu nevratných věcí, ne každý spínač zvlášť.
-     Krytka je plech přiléhající k desce, ne vystouplý předmět: hloubku nese
-     hrana a zapuštěná lůžka pod ní. Pohyb víka je v pohyb.css.
-     Stojí na spodní hraně desky, ale nedosedá na lištu: deset bodů pod ní
-     je vzduch, který se nemá čím vyplnit. Bez nich by spodní hrana krytky
-     splynula s rytou linkou lišty. Deset bodů je z těch 41, které ušetřila
-     hlavička, takže deska celkem nenarostla. */
-  .s-data .krytka { position: relative; flex: none; margin-bottom: var(--s1); }
-  .s-data .krytka .spinace { display: flex; gap: 10px; }
-  .s-data .krytka .spinac {
-    flex: 1;
-    min-width: 0;
-    padding: 15px 8px;
-    border: 0;
-    border-radius: 10px;
-    font: inherit;
-    /* T6 i s prokládáním, spínač je ražený štítek jako .lbl. Bylo to
-       11 bodů s prokládáním 0.06em, tedy dvě čísla vybraná okem. */
-    font-size: var(--t6);
-    line-height: var(--t6-lh);
-    letter-spacing: var(--t6-ls);
-    text-transform: uppercase;
-    color: var(--ink-2);
-    cursor: pointer;
-    background: linear-gradient(145deg, var(--well-a), var(--well-b));
-  }
-  .s-data .krytka .viko {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    border-radius: 10px;
-    cursor: pointer;
-    /* Víko je značka i prvek, tedy i, a to se dědí do popisku jako kurzíva.
-       Ražba do plechu se nesází kurzívou. */
-    font-style: normal;
-    background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
-    box-shadow: inset 0 0 0 1px var(--rule-d);
-  }
+  /* Tabulka zdrojů sahá k oběma hranám desky. Buňka si nese od MUI
+     šestnáct bodů do stran (knihovna.css, oddíl TABULKA) a bez záporného
+     okraje by text tabulky stál o šestnáct bodů vpravo od všeho
+     ostatního na desce. Táž hodnota jako .rule.bleed, jen na tabulce. */
+  .s-data .q-tabulka { margin-left: calc(var(--pad-x) * -1); margin-right: calc(var(--pad-x) * -1); width: auto; }
+
+  /* Nevratné tlačítko stojí přes celou šířku, protože je pod ním hrana
+     desky a nic dalšího: tlačítko na 64 bodech by u spodní hrany vypadalo
+     jako zapomenuté. */
+  .s-data .nevratne { display: flex; flex-direction: column; gap: var(--s1); }
+  .s-data .nevratne .q-btn { width: 100%; }
+
+  /* ZÁVĚS DIALOGU LEŽÍ PŘES CELÝ DISPLEJ. Absolutní potomek se počítá od
+     výplňového rámečku .screen, a ten má vlastní odsazení (etalon.css:740
+     a app.css:99), takže by kolem závěsu zůstal pruh panelu široký jako
+     okraj obrazovky. Geometrie závěsu se kvůli tomu neposouvá, jinak by
+     se rozešel střed dialogu i jeho šířka: pruh se dokreslí stínem
+     s roztažením 200 bodů v téže barvě a .screen si ho ořízne svým
+     overflow: hidden. */
+  .s-data .q-dialog-zaves { box-shadow: 0 0 0 200px rgba(0, 0, 0, 0.5); }
 </style>
 
 <div class="phone">
@@ -108,11 +96,8 @@
     <div class="stage">
 
       <!-- Hlavička je jeden řádek, ne dva. Šipka zpátky s názvem obrazovky
-           vlevo, odkdy jsou data vpravo. Dřív pod sebou stály dva řádky
-           rytých popisků, DATA a pod ním V PŘÍSTROJI, a druhý z nich jen
-           opisoval, co je vidět z počtů pod ním. Jeden řádek hlavičky je
-           i to, co žádá Apple HIG: název obrazovky a k němu doplňkový
-           údaj vpravo, ne dvě hlavičky nad sebou. Ušetří to 41 bodů. -->
+           vlevo, odkdy jsou data vpravo. Je to i to, co žádá Apple HIG:
+           název obrazovky a k němu doplňkový údaj vpravo. -->
       <div class="head-line mt3">
         <button class="back" data-back>
           <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
@@ -138,50 +123,75 @@
         </div>
       </div>
 
+      <!-- Velikost zálohy. Hlavička nese jméno a hodnotu, pruh podíl na
+           rozpočtu úložiště. Čísla dopisuje kresliData, opis je tvar. -->
+      <div class="mt3">
+        <div class="q-pruh-hlava">
+          <span>Velikost zálohy</span>
+          <span class="hodnota" data-p="zalohaVelikost">0 kB</span>
+        </div>
+        <div class="q-pruh" data-p="zalohaPruh" role="img"
+             aria-label="Podíl dat na rozpočtu úložiště">
+          <i class="dil" style="--hodnota: 0%"></i>
+        </div>
+      </div>
+
+      <!-- Stav zálohy. Závažnost se mění s tím, co přístroj opravdu ví:
+           když v něm leží záloha z databázového srovnání, je to sdělení,
+           jinak je to varování, protože jediná kopie dat je ta, kterou si
+           odneseš sám. Text i závažnost přepisuje kresliData. -->
+      <div class="q-alert varovani mt2" data-p="zalohaStav">
+        <span class="znak" data-p="zalohaZnak">!</span>
+        <span class="telo" data-p="zalohaVeta">Kopii dat drží jenom soubor, který si uložíš.</span>
+      </div>
+
       <div class="center mt3">
-        <button class="pill solid" data-akce="export">Uložit zálohu</button>
+        <button class="q-btn plny akcent" data-akce="export">Uložit zálohu</button>
       </div>
 
       <i class="vzduch"></i>
 
       <span class="lbl mt4">Načíst</span>
-      <!-- Klidová hustota, ne hustá: na oba řádky se ťuká, takže musí
-           měřit aspoň 44 bodů (03-design.md, Přístupnost bod 9). Hustý
-           řádek měří 36 a je pro výčty ke čtení, ne pro cíle pod prstem. -->
-      <div class="list">
-        <div class="row" data-akce="import">
-          <span class="k">Zálohu QuantX</span>
-          <span class="v muted">soubor JSON</span>
-        </div>
-        <div class="row" data-akce="fakturoid" data-p="fakturoid">
-          <span class="k">Z Fakturoidu</span>
-          <span class="v muted">export faktur</span>
-        </div>
-        <!-- Záloha, kterou si udělalo stažení databáze dolů při prvním
-             srovnání (preview/sklad.js, klíč etalon-sklad-zaloha).
-             Řádek je ve znamení SKRYTÝ a 50-system.js ho odkrývá jedině
-             tehdy, když ta záloha v přístroji doopravdy leží: nabídnout
-             návrat k něčemu, co není, je horší než ten návrat nemít.
-             Krok 16 z okruhu Databáze. -->
-        <div class="row" data-akce="skladZaloha" data-p="skladZaloha" hidden>
-          <span class="k">Přístroj před stažením z databáze</span>
-          <span class="v muted" data-p="skladZalohaKdy">záloha</span>
-        </div>
-      </div>
+      <!-- Tabulka, ne seznam řádků: jsou to dva údaje o téže věci, tedy
+           odkud se čte a co to je za soubor. Řádek je cíl pod prstem,
+           takže buňka drží od MUI dvanáct bodů svisle a s řádkem textu
+           vychází na 44 (03-design.md, Přístupnost bod 9). -->
+      <table class="q-tabulka najeti mt1">
+        <thead>
+          <tr><th>Odkud</th><th>Co to je</th></tr>
+        </thead>
+        <tbody>
+          <tr data-akce="import">
+            <td>Záloha QuantX</td>
+            <td class="muted">soubor JSON</td>
+          </tr>
+          <tr data-akce="fakturoid" data-p="fakturoid">
+            <td>Z Fakturoidu</td>
+            <td class="muted">export faktur</td>
+          </tr>
+          <!-- Záloha, kterou si udělalo stažení databáze dolů při prvním
+               srovnání (preview/sklad.js, klíč etalon-sklad-zaloha).
+               Řádek je ve znamení SKRYTÝ a 50-system.js ho odkrývá jedině
+               tehdy, když ta záloha v přístroji doopravdy leží: nabídnout
+               návrat k něčemu, co není, je horší než ten návrat nemít. -->
+          <tr data-akce="skladZaloha" data-p="skladZaloha" hidden>
+            <td>Přístroj před stažením</td>
+            <td class="muted" data-p="skladZalohaKdy">záloha</td>
+          </tr>
+        </tbody>
+      </table>
 
       <i class="vzduch dolni"></i>
 
-      <div class="krytka mt3">
-        <div class="spinace">
-          <!-- Ukázková data nejsou. Byla vymyšlená, tak jsou pryč i se
-               souborem, ze kterého se braly, a tlačítko nemá co vrátit.
-               Značka tu zůstává, protože 50-system.js si ji hledá a sám
-               ji schovává, když zdroj dat chybí. Hidden je tady proto,
-               aby galerie kreslila totéž co appka, tedy nic. -->
-          <button class="spinac" data-akce="ukazka" hidden>Vrátit ukázková data</button>
-          <button class="spinac" data-akce="vycisti">Vyčistit na prázdno</button>
-        </div>
-        <i class="viko"><span class="lbl">Nevratné, odklop</span></i>
+      <span class="lbl mt3">Nevratné</span>
+      <div class="nevratne mt1">
+        <!-- Ukázková data nejsou. Byla vymyšlená, tak jsou pryč i se
+             souborem, ze kterého se braly, a tlačítko nemá co vrátit.
+             Značka tu zůstává, protože 50-system.js si ji hledá a sám
+             ji schovává, když zdroj dat chybí. Hidden je tady proto,
+             aby galerie kreslila totéž co appka, tedy nic. -->
+        <button class="q-btn obrys" data-akce="ukazka" hidden>Vrátit ukázková data</button>
+        <button class="q-btn obrys pozor" data-akce="vycisti">Vyčistit na prázdno</button>
       </div>
 
       <input type="file" data-pole="zaloha" accept="application/json,.json"
@@ -189,6 +199,31 @@
       <input type="file" data-pole="faktury" accept="application/json,.json"
              aria-label="Export faktur z Fakturoidu" hidden>
 
+    </div>
+
+    <!-- Potvrzení nevratné akce. Leží mimo plochu, protože je to vrstva
+         přes celou obrazovku, ne řádek v ní; plocha se navíc roluje
+         a dialog by rolování sledoval. Otevírá a zavírá ho O.data
+         v 50-system.js, tlačítko Vyčistit zůstává vypnuté, dokud není
+         zaškrtnuto: potvrzení má stát jeden vědomý úkon, ne jeden dotek. -->
+    <div class="q-dialog-zaves" data-p="potvrzeni" hidden>
+      <div class="q-dialog" role="dialog" aria-modal="true"
+           aria-labelledby="data-potvrd-nadpis">
+        <div class="q-dialog-titulek" id="data-potvrd-nadpis">Vyčistit na prázdno</div>
+        <div class="q-dialog-telo">
+          Smaže to zakázky, platby, klienty i nastavení v tomhle přístroji.
+          Vrátit to jde jedině načtením zálohy ze souboru.
+          <label class="q-volba mt2">
+            <button class="q-zatrzitko" role="checkbox" aria-checked="false"
+                    data-akce="rozumim"><i class="znak"></i></button>
+            <span>Rozumím, že to nejde vrátit</span>
+          </label>
+        </div>
+        <div class="q-dialog-pata">
+          <button class="q-btn holy" data-akce="zrus">Zpátky</button>
+          <button class="q-btn plny pozor" data-akce="vycistiOpravdu" disabled>Vyčistit</button>
+        </div>
+      </div>
     </div>
 
     <div class="dock"></div>
