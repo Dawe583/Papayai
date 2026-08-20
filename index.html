@@ -5877,14 +5877,40 @@ textarea.psaci { resize: none; line-height: 1.55; }
   letter-spacing: 0.02em;
 }
 
-/* Legenda. Řádek stál na justify-content: space-between, tedy se
-   roztahoval po ploše: mezera mezi vzorky měřila 67 bodů na telefonu
-   a 115,5 v dráze ČELA, změřeno. Rozestup je od téhle chvíle daný
-   číslem, zbytek plochy zůstane vzduchem napravo. */
-:is(.s-github, .s-prehled) .legenda.plochy {
+/* LEGENDA POD MŘÍŽKOU. Řada pěti vzorků a k nim hranice stupňů číslem,
+   ne slovy Míň a Víc: slovo Víc neřekne, jestli je nejtmavší den za pět
+   commitů, nebo za padesát, a přitom to číslo modul zná.
+
+   Rozvržení leží tady, ne ve fragmentu obrazovky, a je to náprava. Do
+   20. srpna stálo v 32-github.html pod výběrem .s-github, takže platilo
+   jen pro jednu ze dvou obrazovek, které mřížku kreslí. Na Home legendě
+   chyběl display: flex a rozpadla se pod sebe do pěti řádků.
+
+   Řádek se neroztahuje po ploše. Se space-between měřila mezera mezi
+   vzorky 67 bodů na telefonu a 115,5 v dráze ČELA, změřeno; rozestup je
+   od téhle chvíle daný číslem a zbytek plochy zůstane vzduchem napravo,
+   takže je legenda na obou zařízeních stejně široká. */
+:is(.s-github, .s-prehled) .legenda {
+  display: flex;
+  align-items: center;
   justify-content: flex-start;
   gap: var(--s2);
   flex-wrap: wrap;
+}
+:is(.s-github, .s-prehled) .legenda .kus {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Popisek je rytá poznámka, jen bez kurzívy, kterou by prvek i zdědil,
+   a bez lámání: hranice stupně je jedno číslo a zalomit ho v půlce
+   znamená mít v legendě dvě čísla místo jednoho. */
+:is(.s-github, .s-prehled) .legenda i {
+  font-style: normal;
+  white-space: nowrap;
+  font-size: var(--t6);
+  line-height: 1.45;
+  color: var(--ink-3);
 }
 
 /* Vzorek je táž buňka jako v mřížce, tedy 11 bodů, ne pět: vzorek
@@ -8240,6 +8266,14 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     text-align: left;
     cursor: pointer;
     min-height: 44px;
+    /* Sloupec, ne blok. Tlačítko je pružný prvek uvnitř .stats a bez
+       vlastního směru by mu prohlížeč obsah svisle vystředil: číslo
+       "0 Kč" pak stálo o osm bodů níž než "0" vedle něj, protože má
+       kratší popisek pod sebou. Čísla mají stát na jedné lince, jinak
+       to nejsou tři čísla, ale tři samostatné kusy. */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   /* Mřížka roku. Rozměry, rolování i barvy jsou v preview/grafy.css,
@@ -10542,15 +10576,13 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
      ani proč: popisky mají na obou šířkách tutéž velikost a mřížka pod
      nimi tutéž rozteč, takže se nedotknou ani v rámečku galerie. */
 
-  /* Legenda mřížky. Vzorek je stejně velká buňka, jakou má mřížka nad ním:
-     vzorek z deseti bodů byl dvakrát větší než věc, kterou popisuje.
-     Popisky jsou rytá věta (.pod), jen bez kurzívy, kterou by prvek i
-     zdědil, a bez lámání: jsou to skutečné hranice stupňů z prahů, ne
-     slova Míň a Víc. */
-  .s-github .legenda { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .s-github .legenda .kus { display: flex; align-items: center; gap: 4px; }
-  .s-github .legenda .mrizka { width: 5px; flex: none; }
-  .s-github .legenda i.pod { font-style: normal; white-space: nowrap; }
+  /* CO TU STÁLO DO 20. SRPNA: rozvržení legendy pod mřížkou, tedy
+     display: flex, rozestup vzorků a sazba popisku. Odešlo do
+     preview/grafy.css, protože mřížku od té chvíle kreslí dvě
+     obrazovky, GitHub a Home, a rozvržení schované ve fragmentu jedné
+     z nich by pro tu druhou neplatilo. Bylo to vidět: legenda na Home
+     stála pod sebou v pěti řádcích, protože jí chyběl jediný řádek
+     display: flex, který ležel tady. */
 
   /* Stav běhu. Štítek se tečkou a pod ním pruh stáří. Hlava pruhu je
      v komponentě srovnaná na účaří, jenže štítek je plocha o 24 bodech
@@ -11410,8 +11442,17 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 
       <!-- Odkud čísla jsou. Musí to tu stát: tři čísla nahoře patří
            třem různým obrazovkám a mřížka je z GitHubu, ne z přístroje,
-           takže se sama od sebe neaktualizuje. -->
-      <span class="lbl mt3 pata" data-p="pata"></span>
+           takže se sama od sebe neaktualizuje.
+
+           BEZ data-p, A JE TO PODMÍNKA. Věta je statická, žádný modul do
+           ní nepíše. Kdyby tu značka slotu stála, sestavení by ji
+           vyprázdnilo: klíče slotů jsou v build.py (psane_sloty) JEDNA
+           MNOŽINA PŘES VŠECHNY MODULY, ne množina na obrazovku, a klíč
+           "pata" už jeden vlastníka má, píše do něj 72-github.js. Věta
+           odtud tím zmizela beze stopy a v sestavené appce zbyl prázdný
+           řádek. Kdo sem přidá slot, ať mu dá jméno, které v modulech
+           ještě není. -->
+      <span class="lbl mt3 pata">Čísla jsou z Cash, Runwaye a Jobs, mřížka z GitHubu.</span>
 
     </div>
 
@@ -17286,17 +17327,31 @@ window.Etalon = window.Etalon || {};
   // jména souborů a historie. Přejmenovat displej je bezpečné, přejmenovat
   // identifikátory znamená rozbít odkazy bez užitku pro člověka.
   var MODULY = [
-    // POŘADÍ A POČET JSOU Z MAPY SLOUČENÍ, docs/16-backlog.md, položka 12.
-    // Obrazovek je jedenáct rodin, jedenáctá je sama nabídka, takže značek
-    // je deset. Rozcestník vede na rodinu, ne na obrazovku: pohlcené
+    // POŘADÍ A POČET STÁLO NA MAPĚ SLOUČENÍ, docs/16-backlog.md, položka
+    // 12: jedenáct rodin, jedenáctá je sama nabídka, tedy deset značek.
+    // Od 20. srpna je jich DVANÁCT. Přibyla Home, protože domovská
+    // obrazovka je místo jako každé jiné, a GitHub, který se od Reportu
+    // odpojil; obojí zdůvodněné u své položky níž. Rozcestník vede na
+    // rodinu, ne na obrazovku: pohlcené
     // obrazovky vlastní značku nemají a otvírají se z rodiny, která je
     // pohltila (Panel a faktura z Cash, Scenarios a Audit z Runway, Board
     // a nová zakázka z Jobs, Proposals a Dnešek z Pending, Deadlines
     // a Outreach z Radaru, GitHub z Reportu, Data a Připojení ze Settings).
     //
-    // Cash stojí první, protože podle mapy sloučení nahrazuje Panel jako
-    // domovská obrazovka: hlavní číslo Panelu a hlavní číslo Cash byla
-    // tatáž hodnota z téže funkce, tak Panel zanikl.
+    // Home stojí první, protože je to domovská obrazovka. Zanikla s ním
+    // věta o Cash, která tu stávala: Cash byla domovem od sloučení
+    // obrazovek, kdy zanikl Panel, a domovem být přestala 20. srpna,
+    // kdy David požádal o obrazovku "kde bude přehled úplně všeho
+    // a stručně sepsané".
+    //
+    // NENÍ TO PANEL ZNOVU, a je to důležité. Panel zanikl proto, že
+    // jeho hlavní číslo bylo TOTÉŽ číslo jako hlavní číslo Cash, ze
+    // stejné funkce. Home hlavní číslo nemá vůbec: nese trojici cizích
+    // čísel, mřížku roku z GitHubu a rozcestník na to, co visí. Kdyby
+    // si někdy vlastní hlavní číslo pořídila, ať se nejdřív ověří, že
+    // ho žádná jiná obrazovka nemá jako to svoje.
+    { jm: 'Home', kam: 'prehled',
+      ico: '<path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9.5v11h13v-11"/><path d="M9.5 20.5v-6h5v6"/>' },
     { jm: 'Cash', kam: 'kasa',
       ico: '<path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/>' },
     // Runway sedí v liště na místě, kde býval Čas. Důvod je v
@@ -17345,8 +17400,16 @@ window.Etalon = window.Etalon || {};
     // Actions v nabídce schválně nejsou: úkony se otevírají tažením
     // medailonu nahoru, rozcestník vede na místa, ne na úkony.
     //
-    // Report pohltil GitHub: papír s textem i čísla z Actions jsou odpověď
-    // na jednu otázku, tedy co se za období udělalo.
+    // GITHUB MÁ OD 20. SRPNA VLASTNÍ ZNAČKU a je to obrat proti mapě
+    // sloučení, ne opomenutí. Mapa říkala, že "Report pohltil GitHub:
+    // papír s textem i čísla z Actions jsou odpověď na jednu otázku".
+    // Platilo to, dokud na obrazovce GitHub ležela jen činnost týmu.
+    // Dneska na ní leží i mřížka roku, tedy rok vlastní práce den po
+    // dni, a to není odpověď na otázku "co se za období udělalo", to je
+    // vlastní otázka. David to řekl přímo: "do těch modulů přidej
+    // GitHub". Report zůstává tam, kde byl, jen mu GitHub nepatří.
+    { jm: 'GitHub', kam: 'github',
+      ico: '<circle cx="7" cy="6" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="8" r="2.5"/><path d="M7 8.5v7"/><path d="M17 10.5v1a4 4 0 0 1-4 4H9.5"/>' },
     { jm: 'Report', kam: 'report',
       ico: '<path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/>' },
     // Settings pohltil Data a zálohu i Připojení: obojí je zásuvka, ne
@@ -25407,16 +25470,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (radek) radek.classList.toggle('prazdny', !n);
   }
 
-  /** Kolik dnů runwaye, slovem k číslu. Runway umí být delší než rok
-      a číslo přes tisíc dnů nikdo nečte jako dobu; nad rok se proto
-      píše slovem, stejně jako to dělá obrazovka Runway sama. */
+  /** Runway v TÝDNECH, tedy v téže jednotce, jakou má obrazovka Runway.
+      Dny by byly druhá jednotka pro touž věc a člověk by pak na dvou
+      obrazovkách viděl dvě různá čísla o jednom runwayi.
+
+      Dvě polohy jsou schválně slovem, ne číslem. Bez zadaného zůstatku
+      se runway spočítat nedá a nula by lhala, že jsou peníze došlé;
+      nad dvanáct měsíců simulace nevidí a vymyšlené číslo by bylo
+      horší než přiznání. Obojí dělá i obrazovka Runway sama. */
   function runway(v) {
-    if (!v || !v.maZustatek) return { n: '0', jm: 'Runway, zůstatek nezadán' };
-    if (v.runwayDnu === null || v.runwayDnu === undefined) {
+    if (!v || !v.maZustatek) return { n: 'Neví se', jm: 'Runway bez zůstatku' };
+    if (v.runwayTydnu === null || v.runwayTydnu === undefined) {
       return { n: 'Přes rok', jm: 'Runway' };
     }
-    if (v.runwayDnu > 365) return { n: 'Přes rok', jm: 'Runway' };
-    return { n: D.cislo(v.runwayDnu), jm: 'Dnů runwaye' };
+    var t = v.runwayTydnu;
+    return { n: D.cislo(t), jm: t === 1 ? 'Týden runwaye'
+      : (t >= 2 && t <= 4 ? 'Týdny runwaye' : 'Týdnů runwaye') };
   }
 
   // ============================================================
@@ -25507,9 +25576,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var t = tym();
     var pr = (t.pr || []).length;
     pocet(el, 'github', pr);
-    pis(el, 'githubDruhy', t.kdy
-      ? (pr === 1 ? 'Pull request čeká na review' : 'Pull requesty čekají na review')
-      : 'Činnost týmu, soubor zatím není');
+    // Věta se řídí počtem, ne jen tím, jestli soubor je. Množné číslo
+    // nad nulou ("pull requesty čekají na review", 0) tvrdí opak toho,
+    // co říká číslo vedle něj.
+    pis(el, 'githubDruhy', !t.kdy ? 'Činnost týmu, soubor zatím není'
+      : (pr === 0 ? 'Fronta je prázdná, mřížka roku je výš'
+        : (pr === 1 ? 'Pull request čeká na review'
+          : 'Pull requesty čekají na review')));
   }
 
   // ============================================================
@@ -41000,13 +41073,22 @@ window.Etalon = window.Etalon || {};
   var Z = window.Etalon.zvuk || TICHO;
 
   /* ===== DOMOVSKÁ OBRAZOVKA =====
-     Do sloučení obrazovek to byl Panel. Panel zanikl, protože jeho hlavní
-     číslo a hlavní číslo Cash byla tatáž hodnota z téže funkce (D.penize()
-     nad hotovo), a domovem je od té chvíle Cash. Jméno stojí v konstantě,
-     protože o něm ví osm míst rámu: první pohled, návrat z prázdné
-     historie, neexistující cíl, hloubka karty, medailon dvakrát, tažení
-     dolů z nabídky a brána po přihlášení. */
-  var DOMOV = 'kasa';
+     Třetí v pořadí. Do sloučení obrazovek to byl Panel; Panel zanikl,
+     protože jeho hlavní číslo a hlavní číslo Cash byla tatáž hodnota
+     z téže funkce (D.penize() nad hotovo), a domovem se stala Cash.
+     Od 20. srpna je domovem Home, obrazovka, o kterou David požádal
+     slovy "přehled úplně všeho a stručně sepsané".
+
+     CASH TÍM NIC NEZTRATILA. Zůstává tím, čím byla, tedy odpovědí na
+     peníze, a Home na ni vede prvním ze tří čísel. Rozdíl je v tom, na
+     co se přístroj po otevření ptá: Cash odpovídá "kolik je hotovo",
+     Home "jak na tom jsem". Druhá otázka je ta, kterou si člověk klade
+     dřív.
+
+     Jméno stojí v konstantě, protože o něm ví osm míst rámu: první
+     pohled, návrat z prázdné historie, neexistující cíl, hloubka karty,
+     medailon dvakrát, tažení dolů z nabídky a brána po přihlášení. */
+  var DOMOV = 'prehled';
 
   var pohledy = {};
   var historie = [];

@@ -237,15 +237,13 @@
      ani proč: popisky mají na obou šířkách tutéž velikost a mřížka pod
      nimi tutéž rozteč, takže se nedotknou ani v rámečku galerie. */
 
-  /* Legenda mřížky. Vzorek je stejně velká buňka, jakou má mřížka nad ním:
-     vzorek z deseti bodů byl dvakrát větší než věc, kterou popisuje.
-     Popisky jsou rytá věta (.pod), jen bez kurzívy, kterou by prvek i
-     zdědil, a bez lámání: jsou to skutečné hranice stupňů z prahů, ne
-     slova Míň a Víc. */
-  .s-github .legenda { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .s-github .legenda .kus { display: flex; align-items: center; gap: 4px; }
-  .s-github .legenda .mrizka { width: 5px; flex: none; }
-  .s-github .legenda i.pod { font-style: normal; white-space: nowrap; }
+  /* CO TU STÁLO DO 20. SRPNA: rozvržení legendy pod mřížkou, tedy
+     display: flex, rozestup vzorků a sazba popisku. Odešlo do
+     preview/grafy.css, protože mřížku od té chvíle kreslí dvě
+     obrazovky, GitHub a Home, a rozvržení schované ve fragmentu jedné
+     z nich by pro tu druhou neplatilo. Bylo to vidět: legenda na Home
+     stála pod sebou v pěti řádcích, protože jí chyběl jediný řádek
+     display: flex, který ležel tady. */
 
   /* Stav běhu. Štítek se tečkou a pod ním pruh stáří. Hlava pruhu je
      v komponentě srovnaná na účaří, jenže štítek je plocha o 24 bodech

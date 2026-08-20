@@ -66,6 +66,14 @@
     text-align: left;
     cursor: pointer;
     min-height: 44px;
+    /* Sloupec, ne blok. Tlačítko je pružný prvek uvnitř .stats a bez
+       vlastního směru by mu prohlížeč obsah svisle vystředil: číslo
+       "0 Kč" pak stálo o osm bodů níž než "0" vedle něj, protože má
+       kratší popisek pod sebou. Čísla mají stát na jedné lince, jinak
+       to nejsou tři čísla, ale tři samostatné kusy. */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   /* Mřížka roku. Rozměry, rolování i barvy jsou v preview/grafy.css,
@@ -216,8 +224,17 @@
 
       <!-- Odkud čísla jsou. Musí to tu stát: tři čísla nahoře patří
            třem různým obrazovkám a mřížka je z GitHubu, ne z přístroje,
-           takže se sama od sebe neaktualizuje. -->
-      <span class="lbl mt3 pata" data-p="pata">Čísla jsou z Cash, Runwaye a Jobs, mřížka z GitHubu.</span>
+           takže se sama od sebe neaktualizuje.
+
+           BEZ data-p, A JE TO PODMÍNKA. Věta je statická, žádný modul do
+           ní nepíše. Kdyby tu značka slotu stála, sestavení by ji
+           vyprázdnilo: klíče slotů jsou v build.py (psane_sloty) JEDNA
+           MNOŽINA PŘES VŠECHNY MODULY, ne množina na obrazovku, a klíč
+           "pata" už jeden vlastníka má, píše do něj 72-github.js. Věta
+           odtud tím zmizela beze stopy a v sestavené appce zbyl prázdný
+           řádek. Kdo sem přidá slot, ať mu dá jméno, které v modulech
+           ještě není. -->
+      <span class="lbl mt3 pata">Čísla jsou z Cash, Runwaye a Jobs, mřížka z GitHubu.</span>
 
     </div>
 

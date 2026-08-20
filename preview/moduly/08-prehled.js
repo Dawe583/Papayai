@@ -92,16 +92,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (radek) radek.classList.toggle('prazdny', !n);
   }
 
-  /** Kolik dnů runwaye, slovem k číslu. Runway umí být delší než rok
-      a číslo přes tisíc dnů nikdo nečte jako dobu; nad rok se proto
-      píše slovem, stejně jako to dělá obrazovka Runway sama. */
+  /** Runway v TÝDNECH, tedy v téže jednotce, jakou má obrazovka Runway.
+      Dny by byly druhá jednotka pro touž věc a člověk by pak na dvou
+      obrazovkách viděl dvě různá čísla o jednom runwayi.
+
+      Dvě polohy jsou schválně slovem, ne číslem. Bez zadaného zůstatku
+      se runway spočítat nedá a nula by lhala, že jsou peníze došlé;
+      nad dvanáct měsíců simulace nevidí a vymyšlené číslo by bylo
+      horší než přiznání. Obojí dělá i obrazovka Runway sama. */
   function runway(v) {
-    if (!v || !v.maZustatek) return { n: '0', jm: 'Runway, zůstatek nezadán' };
-    if (v.runwayDnu === null || v.runwayDnu === undefined) {
+    if (!v || !v.maZustatek) return { n: 'Neví se', jm: 'Runway bez zůstatku' };
+    if (v.runwayTydnu === null || v.runwayTydnu === undefined) {
       return { n: 'Přes rok', jm: 'Runway' };
     }
-    if (v.runwayDnu > 365) return { n: 'Přes rok', jm: 'Runway' };
-    return { n: D.cislo(v.runwayDnu), jm: 'Dnů runwaye' };
+    var t = v.runwayTydnu;
+    return { n: D.cislo(t), jm: t === 1 ? 'Týden runwaye'
+      : (t >= 2 && t <= 4 ? 'Týdny runwaye' : 'Týdnů runwaye') };
   }
 
   // ============================================================
@@ -192,9 +198,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var t = tym();
     var pr = (t.pr || []).length;
     pocet(el, 'github', pr);
-    pis(el, 'githubDruhy', t.kdy
-      ? (pr === 1 ? 'Pull request čeká na review' : 'Pull requesty čekají na review')
-      : 'Činnost týmu, soubor zatím není');
+    // Věta se řídí počtem, ne jen tím, jestli soubor je. Množné číslo
+    // nad nulou ("pull requesty čekají na review", 0) tvrdí opak toho,
+    // co říká číslo vedle něj.
+    pis(el, 'githubDruhy', !t.kdy ? 'Činnost týmu, soubor zatím není'
+      : (pr === 0 ? 'Fronta je prázdná, mřížka roku je výš'
+        : (pr === 1 ? 'Pull request čeká na review'
+          : 'Pull requesty čekají na review')));
   }
 
   // ============================================================

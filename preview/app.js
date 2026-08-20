@@ -56,13 +56,22 @@ window.Etalon = window.Etalon || {};
   var Z = window.Etalon.zvuk || TICHO;
 
   /* ===== DOMOVSKÁ OBRAZOVKA =====
-     Do sloučení obrazovek to byl Panel. Panel zanikl, protože jeho hlavní
-     číslo a hlavní číslo Cash byla tatáž hodnota z téže funkce (D.penize()
-     nad hotovo), a domovem je od té chvíle Cash. Jméno stojí v konstantě,
-     protože o něm ví osm míst rámu: první pohled, návrat z prázdné
-     historie, neexistující cíl, hloubka karty, medailon dvakrát, tažení
-     dolů z nabídky a brána po přihlášení. */
-  var DOMOV = 'kasa';
+     Třetí v pořadí. Do sloučení obrazovek to byl Panel; Panel zanikl,
+     protože jeho hlavní číslo a hlavní číslo Cash byla tatáž hodnota
+     z téže funkce (D.penize() nad hotovo), a domovem se stala Cash.
+     Od 20. srpna je domovem Home, obrazovka, o kterou David požádal
+     slovy "přehled úplně všeho a stručně sepsané".
+
+     CASH TÍM NIC NEZTRATILA. Zůstává tím, čím byla, tedy odpovědí na
+     peníze, a Home na ni vede prvním ze tří čísel. Rozdíl je v tom, na
+     co se přístroj po otevření ptá: Cash odpovídá "kolik je hotovo",
+     Home "jak na tom jsem". Druhá otázka je ta, kterou si člověk klade
+     dřív.
+
+     Jméno stojí v konstantě, protože o něm ví osm míst rámu: první
+     pohled, návrat z prázdné historie, neexistující cíl, hloubka karty,
+     medailon dvakrát, tažení dolů z nabídky a brána po přihlášení. */
+  var DOMOV = 'prehled';
 
   var pohledy = {};
   var historie = [];

@@ -211,14 +211,40 @@
   letter-spacing: 0.02em;
 }
 
-/* Legenda. Řádek stál na justify-content: space-between, tedy se
-   roztahoval po ploše: mezera mezi vzorky měřila 67 bodů na telefonu
-   a 115,5 v dráze ČELA, změřeno. Rozestup je od téhle chvíle daný
-   číslem, zbytek plochy zůstane vzduchem napravo. */
-:is(.s-github, .s-prehled) .legenda.plochy {
+/* LEGENDA POD MŘÍŽKOU. Řada pěti vzorků a k nim hranice stupňů číslem,
+   ne slovy Míň a Víc: slovo Víc neřekne, jestli je nejtmavší den za pět
+   commitů, nebo za padesát, a přitom to číslo modul zná.
+
+   Rozvržení leží tady, ne ve fragmentu obrazovky, a je to náprava. Do
+   20. srpna stálo v 32-github.html pod výběrem .s-github, takže platilo
+   jen pro jednu ze dvou obrazovek, které mřížku kreslí. Na Home legendě
+   chyběl display: flex a rozpadla se pod sebe do pěti řádků.
+
+   Řádek se neroztahuje po ploše. Se space-between měřila mezera mezi
+   vzorky 67 bodů na telefonu a 115,5 v dráze ČELA, změřeno; rozestup je
+   od téhle chvíle daný číslem a zbytek plochy zůstane vzduchem napravo,
+   takže je legenda na obou zařízeních stejně široká. */
+:is(.s-github, .s-prehled) .legenda {
+  display: flex;
+  align-items: center;
   justify-content: flex-start;
   gap: var(--s2);
   flex-wrap: wrap;
+}
+:is(.s-github, .s-prehled) .legenda .kus {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Popisek je rytá poznámka, jen bez kurzívy, kterou by prvek i zdědil,
+   a bez lámání: hranice stupně je jedno číslo a zalomit ho v půlce
+   znamená mít v legendě dvě čísla místo jednoho. */
+:is(.s-github, .s-prehled) .legenda i {
+  font-style: normal;
+  white-space: nowrap;
+  font-size: var(--t6);
+  line-height: 1.45;
+  color: var(--ink-3);
 }
 
 /* Vzorek je táž buňka jako v mřížce, tedy 11 bodů, ne pět: vzorek

@@ -5867,14 +5867,40 @@ textarea.psaci { resize: none; line-height: 1.55; }
   letter-spacing: 0.02em;
 }
 
-/* Legenda. Řádek stál na justify-content: space-between, tedy se
-   roztahoval po ploše: mezera mezi vzorky měřila 67 bodů na telefonu
-   a 115,5 v dráze ČELA, změřeno. Rozestup je od téhle chvíle daný
-   číslem, zbytek plochy zůstane vzduchem napravo. */
-:is(.s-github, .s-prehled) .legenda.plochy {
+/* LEGENDA POD MŘÍŽKOU. Řada pěti vzorků a k nim hranice stupňů číslem,
+   ne slovy Míň a Víc: slovo Víc neřekne, jestli je nejtmavší den za pět
+   commitů, nebo za padesát, a přitom to číslo modul zná.
+
+   Rozvržení leží tady, ne ve fragmentu obrazovky, a je to náprava. Do
+   20. srpna stálo v 32-github.html pod výběrem .s-github, takže platilo
+   jen pro jednu ze dvou obrazovek, které mřížku kreslí. Na Home legendě
+   chyběl display: flex a rozpadla se pod sebe do pěti řádků.
+
+   Řádek se neroztahuje po ploše. Se space-between měřila mezera mezi
+   vzorky 67 bodů na telefonu a 115,5 v dráze ČELA, změřeno; rozestup je
+   od téhle chvíle daný číslem a zbytek plochy zůstane vzduchem napravo,
+   takže je legenda na obou zařízeních stejně široká. */
+:is(.s-github, .s-prehled) .legenda {
+  display: flex;
+  align-items: center;
   justify-content: flex-start;
   gap: var(--s2);
   flex-wrap: wrap;
+}
+:is(.s-github, .s-prehled) .legenda .kus {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Popisek je rytá poznámka, jen bez kurzívy, kterou by prvek i zdědil,
+   a bez lámání: hranice stupně je jedno číslo a zalomit ho v půlce
+   znamená mít v legendě dvě čísla místo jednoho. */
+:is(.s-github, .s-prehled) .legenda i {
+  font-style: normal;
+  white-space: nowrap;
+  font-size: var(--t6);
+  line-height: 1.45;
+  color: var(--ink-3);
 }
 
 /* Vzorek je táž buňka jako v mřížce, tedy 11 bodů, ne pět: vzorek
@@ -7421,6 +7447,14 @@ body.plochy::after { display: none; }
     text-align: left;
     cursor: pointer;
     min-height: 44px;
+    /* Sloupec, ne blok. Tlačítko je pružný prvek uvnitř .stats a bez
+       vlastního směru by mu prohlížeč obsah svisle vystředil: číslo
+       "0 Kč" pak stálo o osm bodů níž než "0" vedle něj, protože má
+       kratší popisek pod sebou. Čísla mají stát na jedné lince, jinak
+       to nejsou tři čísla, ale tři samostatné kusy. */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   /* Mřížka roku. Rozměry, rolování i barvy jsou v preview/grafy.css,
@@ -7571,8 +7605,17 @@ body.plochy::after { display: none; }
 
       <!-- Odkud čísla jsou. Musí to tu stát: tři čísla nahoře patří
            třem různým obrazovkám a mřížka je z GitHubu, ne z přístroje,
-           takže se sama od sebe neaktualizuje. -->
-      <span class="lbl mt3 pata" data-p="pata">Čísla jsou z Cash, Runwaye a Jobs, mřížka z GitHubu.</span>
+           takže se sama od sebe neaktualizuje.
+
+           BEZ data-p, A JE TO PODMÍNKA. Věta je statická, žádný modul do
+           ní nepíše. Kdyby tu značka slotu stála, sestavení by ji
+           vyprázdnilo: klíče slotů jsou v build.py (psane_sloty) JEDNA
+           MNOŽINA PŘES VŠECHNY MODULY, ne množina na obrazovku, a klíč
+           "pata" už jeden vlastníka má, píše do něj 72-github.js. Věta
+           odtud tím zmizela beze stopy a v sestavené appce zbyl prázdný
+           řádek. Kdo sem přidá slot, ať mu dá jméno, které v modulech
+           ještě není. -->
+      <span class="lbl mt3 pata">Čísla jsou z Cash, Runwaye a Jobs, mřížka z GitHubu.</span>
 
     </div>
 
@@ -8584,6 +8627,15 @@ body.plochy::after { display: none; }
 
       <div class="mods q-seznam mt2" data-p="mods">
 
+        <button class="mod" data-go="prehled">
+          <span class="q-polozka klik">
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9.5v11h13v-11"/><path d="M9.5 20.5v-6h5v6"/></svg>
+            </span></span>
+            <span class="telo"><span class="lbl">Home</span></span>
+          </span>
+        </button>
+
         <button class="mod" data-go="kasa">
           <span class="q-polozka klik">
             <span class="znak"><span class="q-odznak">
@@ -8659,6 +8711,15 @@ body.plochy::after { display: none; }
               <i class="znak akcent prijel">2</i>
             </span></span>
             <span class="telo"><span class="lbl">Radar</span></span>
+          </span>
+        </button>
+
+        <button class="mod" data-go="github">
+          <span class="q-polozka klik">
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="7" cy="6" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="8" r="2.5"/><path d="M7 8.5v7"/><path d="M17 10.5v1a4 4 0 0 1-4 4H9.5"/></svg>
+            </span></span>
+            <span class="telo"><span class="lbl">GitHub</span></span>
           </span>
         </button>
 
@@ -15045,15 +15106,13 @@ VYSTAVENÉ FAKTURY
      ani proč: popisky mají na obou šířkách tutéž velikost a mřížka pod
      nimi tutéž rozteč, takže se nedotknou ani v rámečku galerie. */
 
-  /* Legenda mřížky. Vzorek je stejně velká buňka, jakou má mřížka nad ním:
-     vzorek z deseti bodů byl dvakrát větší než věc, kterou popisuje.
-     Popisky jsou rytá věta (.pod), jen bez kurzívy, kterou by prvek i
-     zdědil, a bez lámání: jsou to skutečné hranice stupňů z prahů, ne
-     slova Míň a Víc. */
-  .s-github .legenda { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .s-github .legenda .kus { display: flex; align-items: center; gap: 4px; }
-  .s-github .legenda .mrizka { width: 5px; flex: none; }
-  .s-github .legenda i.pod { font-style: normal; white-space: nowrap; }
+  /* CO TU STÁLO DO 20. SRPNA: rozvržení legendy pod mřížkou, tedy
+     display: flex, rozestup vzorků a sazba popisku. Odešlo do
+     preview/grafy.css, protože mřížku od té chvíle kreslí dvě
+     obrazovky, GitHub a Home, a rozvržení schované ve fragmentu jedné
+     z nich by pro tu druhou neplatilo. Bylo to vidět: legenda na Home
+     stála pod sebou v pěti řádcích, protože jí chyběl jediný řádek
+     display: flex, který ležel tady. */
 
   /* Stav běhu. Štítek se tečkou a pod ním pruh stáří. Hlava pruhu je
      v komponentě srovnaná na účaří, jenže štítek je plocha o 24 bodech

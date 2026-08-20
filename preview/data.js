@@ -1371,17 +1371,31 @@ window.Etalon = window.Etalon || {};
   // jména souborů a historie. Přejmenovat displej je bezpečné, přejmenovat
   // identifikátory znamená rozbít odkazy bez užitku pro člověka.
   var MODULY = [
-    // POŘADÍ A POČET JSOU Z MAPY SLOUČENÍ, docs/16-backlog.md, položka 12.
-    // Obrazovek je jedenáct rodin, jedenáctá je sama nabídka, takže značek
-    // je deset. Rozcestník vede na rodinu, ne na obrazovku: pohlcené
+    // POŘADÍ A POČET STÁLO NA MAPĚ SLOUČENÍ, docs/16-backlog.md, položka
+    // 12: jedenáct rodin, jedenáctá je sama nabídka, tedy deset značek.
+    // Od 20. srpna je jich DVANÁCT. Přibyla Home, protože domovská
+    // obrazovka je místo jako každé jiné, a GitHub, který se od Reportu
+    // odpojil; obojí zdůvodněné u své položky níž. Rozcestník vede na
+    // rodinu, ne na obrazovku: pohlcené
     // obrazovky vlastní značku nemají a otvírají se z rodiny, která je
     // pohltila (Panel a faktura z Cash, Scenarios a Audit z Runway, Board
     // a nová zakázka z Jobs, Proposals a Dnešek z Pending, Deadlines
     // a Outreach z Radaru, GitHub z Reportu, Data a Připojení ze Settings).
     //
-    // Cash stojí první, protože podle mapy sloučení nahrazuje Panel jako
-    // domovská obrazovka: hlavní číslo Panelu a hlavní číslo Cash byla
-    // tatáž hodnota z téže funkce, tak Panel zanikl.
+    // Home stojí první, protože je to domovská obrazovka. Zanikla s ním
+    // věta o Cash, která tu stávala: Cash byla domovem od sloučení
+    // obrazovek, kdy zanikl Panel, a domovem být přestala 20. srpna,
+    // kdy David požádal o obrazovku "kde bude přehled úplně všeho
+    // a stručně sepsané".
+    //
+    // NENÍ TO PANEL ZNOVU, a je to důležité. Panel zanikl proto, že
+    // jeho hlavní číslo bylo TOTÉŽ číslo jako hlavní číslo Cash, ze
+    // stejné funkce. Home hlavní číslo nemá vůbec: nese trojici cizích
+    // čísel, mřížku roku z GitHubu a rozcestník na to, co visí. Kdyby
+    // si někdy vlastní hlavní číslo pořídila, ať se nejdřív ověří, že
+    // ho žádná jiná obrazovka nemá jako to svoje.
+    { jm: 'Home', kam: 'prehled',
+      ico: '<path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9.5v11h13v-11"/><path d="M9.5 20.5v-6h5v6"/>' },
     { jm: 'Cash', kam: 'kasa',
       ico: '<path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/>' },
     // Runway sedí v liště na místě, kde býval Čas. Důvod je v
@@ -1430,8 +1444,16 @@ window.Etalon = window.Etalon || {};
     // Actions v nabídce schválně nejsou: úkony se otevírají tažením
     // medailonu nahoru, rozcestník vede na místa, ne na úkony.
     //
-    // Report pohltil GitHub: papír s textem i čísla z Actions jsou odpověď
-    // na jednu otázku, tedy co se za období udělalo.
+    // GITHUB MÁ OD 20. SRPNA VLASTNÍ ZNAČKU a je to obrat proti mapě
+    // sloučení, ne opomenutí. Mapa říkala, že "Report pohltil GitHub:
+    // papír s textem i čísla z Actions jsou odpověď na jednu otázku".
+    // Platilo to, dokud na obrazovce GitHub ležela jen činnost týmu.
+    // Dneska na ní leží i mřížka roku, tedy rok vlastní práce den po
+    // dni, a to není odpověď na otázku "co se za období udělalo", to je
+    // vlastní otázka. David to řekl přímo: "do těch modulů přidej
+    // GitHub". Report zůstává tam, kde byl, jen mu GitHub nepatří.
+    { jm: 'GitHub', kam: 'github',
+      ico: '<circle cx="7" cy="6" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="8" r="2.5"/><path d="M7 8.5v7"/><path d="M17 10.5v1a4 4 0 0 1-4 4H9.5"/>' },
     { jm: 'Report', kam: 'report',
       ico: '<path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/>' },
     // Settings pohltil Data a zálohu i Připojení: obojí je zásuvka, ne
