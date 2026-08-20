@@ -27,10 +27,26 @@
      prázdné ve zdroji, v galerii i v appce a modul ho po každém pokusu
      maže. Ani výplň (placeholder) tu žádné pole nemá, a to z obou stran:
      value se odklízí jen pro appku, v commitnutém nahled/index.html by
-     zůstala ležet, a šedá výplň v drážce propadá kontrastem, protože se
-     měří jako obsah. Popisek proto nese rytý .lbl nad polem, svázaný
-     s polem přes for a id; aria-label na polích NENÍ, přebíjel by
-     viditelný popisek a musel by se s ním držet v souladu ručně.
+     zůstala ležet, a šedá výplň propadá kontrastem, protože se měří jako
+     obsah. Popisek proto nese q-pole-popisek nad polem, svázaný s polem
+     přes for a id; aria-label na polích NENÍ, přebíjel by viditelný
+     popisek a musel by se s ním držet v souladu ručně.
+
+     ČTYŘI SOUČÁSTKY, KTERÉ TU OD 20. SRPNA NESOU STAV:
+
+       q-pole     pole s plovoucím popiskem a nápovědou pod ním. Nápověda
+                  říká, co se do pole smí napsat, tedy věc, kterou dřív
+                  neříkalo nic: popisek nad drážkou nesl jen jméno pole.
+       q-alert    odmítnutý pokus. Závažnost nese plocha, ne velikost
+                  písma; do 20. srpna to byla nejtišší věta na obrazovce
+                  a byla to jediná odpověď serveru.
+       q-tocitko  čekání na server. Dýchající tečka, která tu stávala,
+                  neříkala, jestli se něco děje, nebo jestli appka jen
+                  žije; točítko se točí jedině tehdy, když se čeká.
+       q-chip     stav serveru, štítek s tečkou. Barvu dostane jen řádek
+                  Server, protože dosažitelnost je dobrá zpráva nebo
+                  špatná; registrace a potvrzování jsou fakt, ne stav,
+                  a barvu nemají.
 
      Anatomie shora dolů, nikdo nepřihlášen: hlava se stavem vpravo,
      nadpis, věta o tom, co se tady dělá, pole na e-mail nebo přezdívku
@@ -67,23 +83,12 @@
   .s-prihlaseni .head-line { justify-content: flex-end; }
   .s-prihlaseni .head-line .back { margin-right: auto; }
 
-  /* Pole je drážka, ne krabice. Materiál drží etalon, tady se z něj jen
-     sundá výbava, kterou prohlížeč přidává inputům, a obsah se obarví
-     inkoustem, protože je to obsah. Vlastní třída pole se schválně
-     nevyrábí: .token z 33-pripojeni v seznamech, podle kterých se měří
-     podklad a plochý režim, není, takže se nikde nezměří a v plochém
-     režimu zmizí. Drážka projde obojím. */
-  .s-prihlaseni .groove {
-    width: 100%;
-    display: block;
-    font: inherit;
-    font-size: 14px;
-    color: var(--ink);
-    border: 0;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-  .s-prihlaseni .groove:focus { outline: none; }
+  /* CO TU STÁLO DO 20. SRPNA: vlastní třída .groove, tedy zapuštěná
+     drážka z etalonu i s ruční sazbou písma a zrušeným rámem. Pole je od
+     téhle chvíle q-pole z knihovny, které nese obrys, plovoucí popisek
+     i nápovědu, tedy tvar z MUI OutlinedInput. Vlastní pravidlo po něm
+     nezbylo žádné a je to tak správně: co má knihovna, se nekreslí
+     podruhé. */
 
   /* Rytý mikropopisek pod poli a pod řádkem odhlášení. Stejné rozměry
      jako na ostatních obrazovkách, definuje si ho každá zvlášť. */
@@ -93,17 +98,11 @@
     color: var(--ink-3);
   }
 
-  /* Osamělý řádek seznamu. Seznam dělí řádky vlasovou linkou mezi nimi,
-     takže jediný řádek nemá linku žádnou a leží na desce nazdařbůh.
-     Ovládání má mít v černobílé rytině hranu, po které se pozná, kde
-     začíná. Týž vzor jako v 33-pripojeni.
-
-     KAŽDÝ SKRÝVANÝ ŘÁDEK MÁ VLASTNÍ SEZNAM, ne společný. Hrana visí na
-     :first-child, takže ve společném seznamu by ji nesl řádek, který
-     je zrovna skrytý, a viditelný řádek pod ním by zůstal bez hrany. */
-  .s-prihlaseni .list.samota > :first-child {
-    border-top: 1px solid var(--rule-d);
-  }
+  /* KAŽDÝ SKRÝVANÝ ŘÁDEK MÁ VLASTNÍ SEZNAM, ne společný. Vlasová linka
+     je v komponentě mezi sousedními položkami (.q-polozka + .q-polozka),
+     takže ve společném seznamu by ji nesl i řádek, který je zrovna
+     skrytý, a nad viditelným řádkem pod ním by zůstala viset linka bez
+     souseda. */
 
   /* CO TU STÁLO DO KROKU KOMPOZICE a proč je to pryč: místní přepis
      hustoty řádku (min-height 44, padding-top a padding-bottom 11).
@@ -113,26 +112,18 @@
      vysvětloval by stav, který už neplatí. Zrušený je i box-sizing,
      ten drží hvězdičkové pravidlo v etalon.css:504. */
 
-  /* Průběh přihlášení. Není to ukazatel procent, je to věta: dotaz na
-     server trvá pokaždé jinak dlouho a falešné procento by lhalo
-     přesněji než věta. */
+  /* Průběh přihlášení. Není to ukazatel procent, je to točítko a věta:
+     dotaz na server trvá pokaždé jinak dlouho a falešné procento by
+     lhalo přesněji než věta. Točítko nese pohyb samo (q-tocitko
+     v knihovna.css), tady se jen postaví vedle věty.
+     Do 20. srpna tu dýchala tečka o sedmi bodech. Dýchání říkalo, že
+     přístroj žije, ne že se na něco čeká, a to jsou dvě různé věci. */
   .s-prihlaseni .prubeh {
     display: flex;
     align-items: center;
-    gap: 8px;
-    min-height: 20px;
-  }
-  /* Značka, která dýchá, dokud se čeká na odpověď. Nic neproblikává
-     (doktrína pohybu, bod 3): dýchání je pomalé natolik, aby bylo
-     poznat, že přístroj žije, a málo na to, aby to tahalo oko.
-     Keyframes dychani jsou v pohyb.css a jsou globální. */
-  .s-prihlaseni .prubeh i {
-    flex: none;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--ink-2);
-    animation: dychani 1.5s ease-in-out infinite;
+    justify-content: center;
+    gap: 12px;
+    min-height: 32px;
   }
 
   /* Vzduch, který si vezme, co na desce zbylo. Nemá vlastní výšku, takže
@@ -141,18 +132,15 @@
      schválně. */
   .s-prihlaseni .vzduch { flex: 1 1 0; min-height: 0; }
 
-  /* Tři údaje nad nabídkou prvního srovnání. Vrací se jim hustá hustota
-     36 bodů (8 + 20 + 8), kterou má .list.tight v etalonu a kterou jim
-     pravidlo o 44 bodech výš přepisuje na 44. Je to správně obojí: 44 je
-     minimální cíl dotyku a platí na řádky, do kterých se ťuká, kdežto
-     tyhle tři řádky jsou čtení, ne ovládání, a tam by 44 jen roztáhlo
-     oddíl o dvacet čtyři bodů bez jediného slova navíc. Tři cesty pod
-     nimi ťukací JSOU a 44 si nechávají. */
-  .s-prihlaseni .list.udaje > .row {
-    min-height: 0;
-    padding-top: 8px;
-    padding-bottom: 8px;
-  }
+  /* Tři údaje nad nabídkou prvního srovnání zůstávají .list z etalonu,
+     tedy dvojice popisek a hodnota. Není to q-seznam a nemá být: do
+     těchhle řádků se neťuká, čte se z nich údaj, a knihovna sama píše,
+     že kde se čte údaj, patří .list (knihovna.css, oddíl SEZNAM).
+
+     Řádky stavu serveru nesou místo holé hodnoty štítek s tečkou, tedy
+     q-chip. Tuš štítku je vlastní, takže se dvojice srovná na střed, ne
+     na účaří: štítek je plocha o 24 bodech a na účaří by visel. */
+  .s-prihlaseni .list .row:has(.q-chip) { align-items: center; }
 </style>
 
 <div class="phone">
@@ -199,22 +187,29 @@
              Autocomplete username a current-password jsou dvojice, na
              kterou iOS nabídne klíčenku, a username je i pro přezdívku
              ten správný popis. -->
-        <label class="lbl mt2" for="prih-mail">E-mail nebo přezdívka</label>
-        <input class="groove mt1" id="prih-mail" type="text" inputmode="email" enterkeyhint="next"
-               autocomplete="username" autocapitalize="off" spellcheck="false"
-               data-pole="prihMail" aria-describedby="prih-hlas">
-
-        <label class="lbl mt2" for="prih-heslo">Heslo</label>
-        <input class="groove mt1" id="prih-heslo" type="password" enterkeyhint="go"
-               autocomplete="current-password" autocapitalize="off" spellcheck="false"
-               data-pole="prihHeslo" aria-describedby="prih-hlas">
-
-        <div class="center mt2">
-          <button class="pill solid" data-akce="prihlas">Přihlásit</button>
+        <div class="q-pole mt3">
+          <input class="q-pole-vstup" id="prih-mail" type="text" inputmode="email" enterkeyhint="next"
+                 autocomplete="username" autocapitalize="off" spellcheck="false"
+                 data-pole="prihMail" aria-describedby="prih-mail-pod prih-hlas">
+          <label class="q-pole-popisek" for="prih-mail">E-mail nebo přezdívka</label>
+          <div class="q-pole-napoveda" id="prih-mail-pod">Přezdívka stačí, zavináč být nemusí.</div>
         </div>
 
-        <div class="prubeh mt2 center" data-p="prihPrubeh" hidden>
-          <i></i><span class="txt dim">Ověřuji u serveru</span>
+        <div class="q-pole mt2">
+          <input class="q-pole-vstup" id="prih-heslo" type="password" enterkeyhint="go"
+                 autocomplete="current-password" autocapitalize="off" spellcheck="false"
+                 data-pole="prihHeslo" aria-describedby="prih-heslo-pod prih-hlas">
+          <label class="q-pole-popisek" for="prih-heslo">Heslo</label>
+          <div class="q-pole-napoveda" id="prih-heslo-pod">Nikam se neukládá, jen se odešle k ověření.</div>
+        </div>
+
+        <div class="center mt3">
+          <button class="q-btn plny akcent" type="button" data-akce="prihlas">Přihlásit</button>
+        </div>
+
+        <div class="prubeh mt2" data-p="prihPrubeh" hidden>
+          <div class="q-tocitko" aria-hidden="true"></div>
+          <span class="txt dim">Ověřuji u serveru</span>
         </div>
 
         <!-- Hlášení o posledním pokusu. Prázdné a skryté i ve statickém
@@ -224,28 +219,31 @@
              ležet jako chyba, která se nikdy nestala. Obě pole na něj
              ukazují přes aria-describedby, takže čtečka řekne důvod
              u pole, kterého se týká. -->
-        <div class="pod mt1 center" id="prih-hlas" data-p="prihChyba" role="alert" hidden></div>
+        <div class="q-alert pozor mt2" data-p="prihChybaBox" hidden>
+          <span class="znak" aria-hidden="true">&times;</span>
+          <span class="telo" id="prih-hlas" data-p="prihChyba" role="alert"></span>
+        </div>
 
         <!-- Znovuposlání potvrzovacího mailu. Odkrývá se JEDINĚ po chybě
              email_not_confirmed, tedy tehdy, když účet existuje a čeká
              na potvrzení; jinde by to byla nabídka poslat mail komukoliv.
              Po odeslání se na minutu zamkne a hodnota vpravo odpočítává. -->
-        <div class="list samota mt3" data-p="prihZnovuBox" hidden>
-          <div class="row" data-akce="potvrzeni" role="button" tabindex="0">
-            <span class="k">Poslat potvrzení znovu</span>
-            <span class="v muted" data-p="prihZnovuStav">e-mailem</span>
-          </div>
+        <div class="q-seznam mt3" data-p="prihZnovuBox" hidden>
+          <button class="q-polozka klik" type="button" data-akce="potvrzeni">
+            <span class="telo"><span>Poslat potvrzení znovu</span></span>
+            <span class="akce"><span class="q-chip mala" data-p="prihZnovuStav">e-mailem</span></span>
+          </button>
         </div>
 
         <!-- Odkaz na nové heslo. Odkrývá se po odmítnutých údajích a po
              vypršelém odkazu z mailu, tedy v obou chvílích, kdy si heslo
              člověk nevybaví. Týž zámek na minutu, protože server počítá
              odeslané maily, ne stisky tlačítek. -->
-        <div class="list samota mt2" data-p="prihObnovaBox" hidden>
-          <div class="row" data-akce="obnova" role="button" tabindex="0">
-            <span class="k">Poslat odkaz na nové heslo</span>
-            <span class="v muted" data-p="prihObnovaStav">e-mailem</span>
-          </div>
+        <div class="q-seznam mt2" data-p="prihObnovaBox" hidden>
+          <button class="q-polozka klik" type="button" data-akce="obnova">
+            <span class="telo"><span>Poslat odkaz na nové heslo</span></span>
+            <span class="akce"><span class="q-chip mala" data-p="prihObnovaStav">e-mailem</span></span>
+          </button>
         </div>
 
         <div class="pod mt2">Heslo se nikam neukládá, jen přihlášení.</div>
@@ -264,15 +262,18 @@
           <div class="list tight mt1">
             <div class="row">
               <span class="k">Server</span>
-              <span class="v muted" data-p="srvServer">zjišťuje se</span>
+              <span class="v"><span class="q-chip mala prijel" data-p="srvServerChip"><i
+                class="tecka" aria-hidden="true"></i><span data-p="srvServer">zjišťuje se</span></span></span>
             </div>
             <div class="row">
               <span class="k">Registrace</span>
-              <span class="v muted" data-p="srvReg">zjišťuje se</span>
+              <span class="v"><span class="q-chip mala prijel"><i
+                class="tecka" aria-hidden="true"></i><span data-p="srvReg">zjišťuje se</span></span></span>
             </div>
             <div class="row">
               <span class="k">Potvrzování mailem</span>
-              <span class="v muted" data-p="srvPotvrz">zjišťuje se</span>
+              <span class="v"><span class="q-chip mala prijel"><i
+                class="tecka" aria-hidden="true"></i><span data-p="srvPotvrz">zjišťuje se</span></span></span>
             </div>
           </div>
         </div>
@@ -293,20 +294,27 @@
         <div class="txt dim mt2">Odkaz z mailu platí. Vymysli nové heslo,
           appka ho nastaví a rovnou tě přihlásí.</div>
 
-        <label class="lbl mt3" for="prih-nove">Nové heslo</label>
-        <input class="groove mt1" id="prih-nove" type="password" enterkeyhint="go"
-               autocomplete="new-password" autocapitalize="off" spellcheck="false"
-               data-pole="prihNove" aria-describedby="prih-hlas-heslo">
+        <div class="q-pole mt3">
+          <input class="q-pole-vstup" id="prih-nove" type="password" enterkeyhint="go"
+                 autocomplete="new-password" autocapitalize="off" spellcheck="false"
+                 data-pole="prihNove" aria-describedby="prih-nove-pod prih-hlas-heslo">
+          <label class="q-pole-popisek" for="prih-nove">Nové heslo</label>
+          <div class="q-pole-napoveda" id="prih-nove-pod">Aspoň osm znaků.</div>
+        </div>
 
         <div class="center mt3">
-          <button class="pill solid" data-akce="noveHeslo">Nastavit heslo</button>
+          <button class="q-btn plny akcent" type="button" data-akce="noveHeslo">Nastavit heslo</button>
         </div>
 
-        <div class="prubeh mt2 center" data-p="prihPrubehHeslo" hidden>
-          <i></i><span class="txt dim">Měním heslo</span>
+        <div class="prubeh mt2" data-p="prihPrubehHeslo" hidden>
+          <div class="q-tocitko" aria-hidden="true"></div>
+          <span class="txt dim">Měním heslo</span>
         </div>
 
-        <div class="pod mt1 center" id="prih-hlas-heslo" data-p="prihChybaHeslo" role="alert" hidden></div>
+        <div class="q-alert pozor mt2" data-p="prihChybaHesloBox" hidden>
+          <span class="znak" aria-hidden="true">&times;</span>
+          <span class="telo" id="prih-hlas-heslo" data-p="prihChybaHeslo" role="alert"></span>
+        </div>
 
         <!-- Osmička je tady napsaná slovem a v preview/ucet.js číslem
              (DELKA_HESLA). Jsou to dvě místa a vědí o sobě: hláška při
@@ -316,11 +324,13 @@
         <div class="pod mt3">Aspoň osm znaků. Odkaz z mailu platí jednou
           a po nastavení hesla zaniká.</div>
 
-        <div class="list samota mt3">
-          <div class="row" data-akce="zahodOdkaz" role="button" tabindex="0">
-            <span class="k">Nechat staré heslo</span>
-            <span class="v muted">zpátky na přihlášení</span>
-          </div>
+        <div class="q-seznam mt3">
+          <button class="q-polozka klik" type="button" data-akce="zahodOdkaz">
+            <span class="telo">
+              <span>Nechat staré heslo</span>
+              <span class="druhy">zpátky na přihlášení</span>
+            </span>
+          </button>
         </div>
 
       </div>
@@ -357,7 +367,7 @@
         <div data-p="prvniSrovnani" hidden>
 
           <div class="lbl mt4">První srovnání</div>
-          <div class="list tight udaje samota mt1">
+          <div class="list tight udaje mt1">
             <div class="row">
               <span class="k">V databázi</span>
               <span class="v tab" data-p="srovNahore">0</span>
@@ -372,19 +382,25 @@
             </div>
           </div>
 
-          <div class="list samota mt2">
-            <div class="row" data-akce="srovNahoru" role="button" tabindex="0">
-              <span class="k">Odeslat přístroj nahoru</span>
-              <span class="v muted">přepíše databázi</span>
-            </div>
-            <div class="row" data-akce="srovDolu" role="button" tabindex="0">
-              <span class="k">Stáhnout databázi dolů</span>
-              <span class="v muted">přepíše přístroj</span>
-            </div>
-            <div class="row" data-akce="srovNechat" role="button" tabindex="0">
-              <span class="k">Nechat být</span>
-              <span class="v muted">zeptá se znovu</span>
-            </div>
+          <div class="q-seznam mt2">
+            <button class="q-polozka klik" type="button" data-akce="srovNahoru">
+              <span class="telo">
+                <span>Odeslat přístroj nahoru</span>
+                <span class="druhy">přepíše databázi</span>
+              </span>
+            </button>
+            <button class="q-polozka klik" type="button" data-akce="srovDolu">
+              <span class="telo">
+                <span>Stáhnout databázi dolů</span>
+                <span class="druhy">přepíše přístroj</span>
+              </span>
+            </button>
+            <button class="q-polozka klik" type="button" data-akce="srovNechat">
+              <span class="telo">
+                <span>Nechat být</span>
+                <span class="druhy">zeptá se znovu</span>
+              </span>
+            </button>
           </div>
 
           <!-- Průběh a odmítnutý pokus mají VLASTNÍ slot, nepůjčují si
@@ -397,9 +413,13 @@
                stálo, projde do sestavené appky jako chyba, která se
                nikdy nestala. -->
           <div class="prubeh mt2" data-p="srovPrubeh" hidden>
-            <i></i><span class="txt dim">Srovnávám s databází</span>
+            <div class="q-tocitko" aria-hidden="true"></div>
+            <span class="txt dim">Srovnávám s databází</span>
           </div>
-          <div class="pod mt1" data-p="srovChyba" role="alert" hidden></div>
+          <div class="q-alert pozor mt2" data-p="srovChybaBox" hidden>
+            <span class="znak" aria-hidden="true">&times;</span>
+            <span class="telo" data-p="srovChyba" role="alert"></span>
+          </div>
 
           <!-- Slib o záloze tu stojí schválně a sklad ho drží: stažení
                dolů uloží celý přístroj do localStorage pod klíč
@@ -415,11 +435,13 @@
         <!-- Odhlášení je řádek, ne tlačítko. Vystouplý předmět smí být na
              desce jeden (03-design.md) a je jím Přihlásit, tedy věc,
              kvůli které se sem chodí. -->
-        <div class="list tight samota mt4">
-          <div class="row" data-akce="odhlas" role="button" tabindex="0">
-            <span class="k">Odhlásit a smazat přihlášení</span>
-            <span class="v muted">nevratné</span>
-          </div>
+        <div class="q-seznam mt4">
+          <button class="q-polozka klik" type="button" data-akce="odhlas">
+            <span class="telo">
+              <span>Odhlásit a smazat přihlášení</span>
+              <span class="druhy">nevratné</span>
+            </span>
+          </button>
         </div>
         <!-- Jinak než u GitHubu, kde token po odhlášení dál platí a musí
              se zrušit zvlášť. Supabase odhlášení přijme a obnovovací

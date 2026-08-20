@@ -101,7 +101,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     bezi = true;
     chyba(el, 'chyba', '');
-    pis(el, 'stav', 'Ověřuji');
+    pis(el, 'stav', 'Ověřuji token u GitHubu');
+    // Čekání není ani úspěch, ani poplach, tak hlášení barvu stavu
+    // odloží a vrátí se k výchozí, tedy akcentní ploše.
+    zavaznost(el, 'stavBox', '');
     Z.cvak();
 
     g.kdoJsem(tok).then(function (kdo) {
@@ -120,7 +123,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       // Token z pole ven, hned. V DOM nemá co dělat ani vteřinu déle,
       // než je potřeba.
-      if (pole) pole.value = '';
+      if (pole) {
+        pole.value = '';
+        var obal = pole.closest('.q-pole');
+        if (obal) obal.classList.remove('plove');
+      }
       bezi = false;
       rekni('Připojeno jako ' + kdo.gh);
       kresli(el);
@@ -194,9 +201,51 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     Z.cvak();
   }
 
+  /** Hlášení o posledním pokusu. Text jde do těla hlášení, skrývá se
+      ale celá plocha q-alert, ne jen text v ní: prázdný barevný obdélník
+      je hlášení o ničem. Slot uvnitř zůstává, protože do něj píše pis()
+      a klíč se nesmí měnit. */
   function chyba(el, klic, veta) {
     var x = pis(el, klic, veta || '');
-    if (x) x.hidden = !veta;
+    if (!x) return;
+    var box = x.closest ? x.closest('.q-alert') : null;
+    (box || x).hidden = !veta;
+  }
+
+  // ============================================================
+  // STAV SPOJENÍ A KROKY
+  //
+  // Stav nese hlášení se závažností, ne rytý popisek v hlavičce: barva
+  // plochy říká, jestli je to dobře, dřív než se stačí přečíst slovo.
+  // Slovo v hlášení stojí vždycky, barva sama informaci nést nesmí.
+  //
+  // Kroky jsou tři a jsou to skutečné kroky procesu: vyrobit token,
+  // vložit ho, stáhnout data. Fáze je číslo od nuly do tří, tedy kolik
+  // kroků je hotových.
+  // ============================================================
+
+  var ZAVAZNOSTI = ['uspech', 'varovani', 'pozor'];
+
+  function zavaznost(el, klic, trida) {
+    var x = p(el, klic);
+    if (!x) return;
+    ZAVAZNOSTI.forEach(function (t) { x.classList.toggle(t, t === trida); });
+  }
+
+  function kroky(el, hotovych) {
+    var host = p(el, 'kroky');
+    if (!host) return;
+    var vse = host.querySelectorAll('.q-krok');
+    [].forEach.call(vse, function (k, i) {
+      k.classList.toggle('hotovo', i < hotovych);
+      k.classList.toggle('ted', i === hotovych);
+      var znak = k.querySelector('.q-krok-znak');
+      // Hotový krok nese fajfku, nehotový svoje číslo. Znak se přepisuje
+      // jen tehdy, když se opravdu mění, jinak by při každém kreslení
+      // naskočila animace dosednutí.
+      var text = i < hotovych ? '\u2713' : String(i + 1);
+      if (znak && znak.textContent !== text) znak.textContent = text;
+    });
   }
 
   // ============================================================
@@ -246,17 +295,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (g) slozeni(p(el, 'kdoSeznam'), seznamLidi(g));
 
     if (!g) {
-      pis(el, 'stav', 'Není v sestavení');
+      pis(el, 'stav', 'Připojení není v sestavení');
+      zavaznost(el, 'stavBox', 'pozor');
+      kroky(el, 0);
       return;
     }
 
     if (!pripojen) {
-      pis(el, 'stav', 'Nepřipojeno');
+      pis(el, 'stav', 'Nepřipojeno, čísla z GitHubu se nenačtou');
+      zavaznost(el, 'stavBox', 'varovani');
+      // Nula hotových kroků: token se teprve vyrábí.
+      kroky(el, 0);
       pis(el, 'pozdrav', 'Přihlas se, ' + osloveni(D.jmenoCloveka(id)));
       return;
     }
 
     pis(el, 'stav', 'Připojeno');
+    zavaznost(el, 'stavBox', 'uspech');
+    // Token je vložený, tedy dva kroky hotové; třetí zavře až první
+    // stažený snímek, viz níž.
+    kroky(el, 2);
     pis(el, 'ucet', g.ucet(id) || 'neznámý účet');
 
     if (!s) {
@@ -265,6 +323,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return;
     }
 
+    kroky(el, 3);
     pis(el, 'odkdy', 'Snímek z ' + D.datum(s.kdy) + '.');
     ukaz(el, 'snimek', true);
     pis(el, 'snPrispevku', String(s.celkem || 0));
@@ -296,6 +355,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'pripoj') { pripoj(el); return; }
         if (akce === 'import') { importuj(el); return; }
         if (akce === 'odhlas') { odhlas(el); return; }
+      });
+
+      // Popisek pole se zvedne, jakmile v poli něco je. Komponenta ho
+      // zvedá při zaostření sama; bez tohohle by po odchodu z pole
+      // dosedl zpátky na napsaný token a překryl ho.
+      el.addEventListener('input', function (e) {
+        var pole = e.target.closest ? e.target.closest('[data-pole="token"]') : null;
+        if (!pole) return;
+        var obal = pole.closest('.q-pole');
+        if (obal) obal.classList.toggle('plove', !!pole.value);
       });
 
       // Enter v poli tokenu dělá totéž co tlačítko. Token se vkládá

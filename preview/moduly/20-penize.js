@@ -1011,11 +1011,11 @@ window.Etalon = window.Etalon || {};
         castka: soucet
       }]);
     }
-    // Rozpis se přestavuje po řádcích. Přestavěný seznam by při každé
-    // změně dat zahodil stisk pod prstem i rozjeté číslo, a rozpis se
+    // Rozpis se přestavuje po řádcích. Přestavěná tabulka by při každé
+    // změně dat zahodila stisk pod prstem i rozjeté číslo, a rozpis se
     // překresluje i tehdy, když se změnila jenom jedna položka.
     ukazat.forEach(function (x, i) {
-      var r = radek(host, i);
+      var r = radekTabulky(host, i);
       var jmeno = r.firstElementChild;
       var hodnota = r.lastElementChild;
 
@@ -1088,20 +1088,79 @@ window.Etalon = window.Etalon || {};
 
       Kreslí se od dvou kandidátů výš. Jeden řádek, který vede na to, co
       už je na ploše vidět, je ovladač bez účinku. */
+  /* Podle čeho je výběr zakázky seřazený. Výchozí je částka sestupně, tedy
+     totéž pořadí, jaké vrací kandidati(): největší nevyfakturovaná práce
+     první. Řazení drží modul, ne data: je to pohled na tentýž seznam.
+
+     Řazení má jenom výběr, ne rozpis. Rozpis má nejvýš tři řádky
+     (ROZPIS_STROP výš) a řadítko nad třemi řádky je ovladač, po kterém se
+     nic nepozná. */
+  var razeniVyberu = { sloupec: 'castka', smer: -1 };
+
+  function castkaKandidata(k) {
+    return k.castka > 0 ? k.castka : (k.otevrena ? k.otevrena.castka : 0);
+  }
+
+  function seradKandidaty(moznosti) {
+    var sl = razeniVyberu.sloupec;
+    var sm = razeniVyberu.smer;
+    // Kopie, ne řazení na místě: kandidati() vrací čerstvé pole, ale
+    // pořadí z něj čte i vyberZakazku(), a to má zůstat věcné.
+    return moznosti.slice().sort(function (a, b) {
+      if (sl === 'zakazka') {
+        var ja = String(a.z.cislo || '');
+        var jb = String(b.z.cislo || '');
+        if (ja === jb) return 0;
+        return sm * (ja < jb ? -1 : 1);
+      }
+      return sm * (castkaKandidata(a) - castkaKandidata(b));
+    });
+  }
+
+  /** Přehození řazení. Druhé ťuknutí na týž sloupec otočí směr, ťuknutí
+      na jiný sloupec začne tím směrem, který u něj dává smysl: u čísla
+      zakázky vzestupně, u částky sestupně, protože se hledá ta největší. */
+  function prehodRazeni(sloupec) {
+    if (!sloupec) return;
+    if (razeniVyberu.sloupec === sloupec) razeniVyberu.smer = -razeniVyberu.smer;
+    else {
+      razeniVyberu.sloupec = sloupec;
+      razeniVyberu.smer = (sloupec === 'castka') ? -1 : 1;
+    }
+    Z.cvak('kov');
+  }
+
+  /** Šipka v hlavičce a stav pro odečítač. aria-sort nese jen ten sloupec,
+      podle kterého se opravdu řadí; ostatní hlásí none, ne prázdno, aby
+      bylo poznat, že se řadit dají taky. */
+  function kresliRazeni(el) {
+    var vse = el.querySelectorAll('[data-akce="razeni"]');
+    [].forEach.call(vse, function (h) {
+      var moje = h.dataset.sloupec === razeniVyberu.sloupec;
+      h.setAttribute('aria-sort', moje
+        ? (razeniVyberu.smer > 0 ? 'ascending' : 'descending')
+        : 'none');
+    });
+  }
+
   function kresliVyber(el, ted) {
     var moznosti = kandidati();
     ukaz(el, 'vyberBlok', moznosti.length > 1);
     var host = q(el, 'vyber');
     if (!host || moznosti.length < 2) return;
-    host.innerHTML = moznosti.map(function (k) {
+    host.innerHTML = seradKandidaty(moznosti).map(function (k) {
       var stav = k.castka > 0 ? D.cislo(k.castka) + ' Kč'
         : 'vystaveno ' + D.cislo(k.otevrena.castka);
       var jmeno = k.z.cislo + ' ' + (D.jmenoKlienta(k.z.klient) || k.z.nazev);
       var tady = ted && k.z.id === ted.z.id;
-      return '<div class="row"' + (tady ? '' : ' data-akce="volba" data-id="' + k.z.id + '"') +
-        '><span class="k">' + jmeno + '</span>' +
-        '<span class="v' + (tady ? '' : ' muted') + '">' + stav + '</span></div>';
+      // Řádek, na kterém se právě stojí, se nedá zmáčknout: ovladač, který
+      // vede na to, co je vidět, je slepý. Hlásí se to i čtečce.
+      return '<tr' + (tady ? ' aria-selected="true"'
+          : ' data-akce="volba" data-id="' + esc(k.z.id) + '"') +
+        '><td>' + esc(jmeno) + '</td>' +
+        '<td class="cislo' + (tady ? '' : ' muted') + '">' + esc(stav) + '</td></tr>';
     }).join('');
+    kresliRazeni(el);
   }
 
   function kresliFakturu(el) {
@@ -1115,6 +1174,7 @@ window.Etalon = window.Etalon || {};
       hlavniCastka(el, '');
       pis(el, 'pod', 'Žádná zakázka');
       pis(el, 'splatnost', '');
+      kresliStav(el, '', '');
       kresliRozpis(el, []);
       kresliQR(el, 0, '');
       pis(el, 'akce', 'Vystavit');
@@ -1131,6 +1191,10 @@ window.Etalon = window.Etalon || {};
       // Typ ceny zanikl, tak se nepíše. Zůstává fáze, tedy to, za co
       // se platí, stejným tvarem jako u vystavené faktury.
       pis(el, 'pod', 'Zakázka ' + z.cislo + ', ' + D.FAZE[z.faze]);
+      // Podklad, ze kterého se teprve vystavuje, žádný stav dokladu nemá:
+      // doklad ještě není. Štítek se proto nekreslí, místo aby hlásil
+      // prázdno.
+      kresliStav(el, '', '');
       kresliRozpis(el, rozpisZFaze(z, k.castka));
       pis(el, 'splatnost', 'Splatnost ' + D.datum(dnesPlus(14)) + ', za 14 dní');
       kresliQR(el, k.castka, 'Zakazka ' + z.cislo);
@@ -1140,7 +1204,11 @@ window.Etalon = window.Etalon || {};
       var p = k.otevrena;
       var poSplatnosti = D.zDne(p.splatnost) < D.dnes();
       hlavniCastka(el, D.cislo(p.castka));
-      pis(el, 'pod', 'Faktura ' + p.cislo + (poSplatnosti ? ', po splatnosti' : ', čeká'));
+      // Stav odešel z věty do štítku: ve větě se dal přečíst až za číslem
+      // faktury, na štítku se pozná barvou dřív, než se začne číst.
+      pis(el, 'pod', 'Faktura ' + p.cislo);
+      kresliStav(el, poSplatnosti ? 'Po splatnosti' : 'Čeká',
+        poSplatnosti ? 'pozor' : 'varovani');
       kresliRozpis(el, rozpisZPlatby(p));
       pis(el, 'splatnost', 'Splatnost ' + D.datum(p.splatnost) + ', ' + D.zbyva(p.splatnost));
       kresliQR(el, p.castka, 'Faktura ' + p.cislo);
@@ -1151,6 +1219,65 @@ window.Etalon = window.Etalon || {};
     // nenulové rozpracováno by znamenalo nenulové kFakturaci a to
     // chytne první větev. Plocha je dvoustavová, podklad a vystaveno,
     // plus prázdno.
+  }
+
+  /** Štítek stavu dokladu. Prázdný text štítek schová, ne vyprázdní:
+      štítek bez slova je barevná skvrna bez významu. */
+  function kresliStav(el, text, druh) {
+    var chip = q(el, 'stav');
+    if (!chip) return;
+    ukaz(el, 'stav', !!text);
+    if (!text) return;
+    var trida = 'q-chip mala' + (druh ? ' ' + druh : '');
+    if (chip.className !== trida) chip.className = trida;
+    if (chip.textContent !== text) chip.textContent = text;
+  }
+
+  /** Kostra na dobu, kdy se čeká na číslo dokladu z databáze. Je to
+      jediné skutečné čekání na data v celém modulu: ostatní čísla se
+      počítají v telefonu a čekat se na ně nedá, takže by kostra jinde
+      byla lež o tom, že se něco načítá.
+
+      Podklad se na tu dobu schová celý a kostra drží jeho tvar, aby po
+      návratu obsahu nic neposkočilo. Sáhne se na .stage, ne na tělo:
+      posluchač úkonu visí na těle plachty, ale kostra i oznámení leží
+      vedle něj. */
+  function ukazCekani(tlacitko, ceka) {
+    var el = tlacitko && tlacitko.closest ? tlacitko.closest('.stage') : null;
+    if (!el) return;
+    ukaz(el, 'ceka', ceka);
+    ukaz(el, 'telo', !ceka);
+  }
+
+  // Jak dlouho stojí oznámení na ploše. MUI Snackbar má autoHideDuration
+  // pro krátkou zprávu 4000 ms; odchod je 195 ms, tedy leavingScreen
+  // z pohyb.css, a je kratší než příchod, protože přečtené oznámení
+  // nemá co dojíždět.
+  var OZNAM_DOBA = 4000;
+  var OZNAM_ODCHOD = 195;
+  var oznamCas = null;
+
+  /** Oznámení o hotovém úkonu (MUI Snackbar). Leží na ploše v toku, ne
+      nad ní: knihovna dává oznámení tvar, ne umístění, a vlastní
+      polohování by byla nová kresba. Pod tlačítkem je zároveň tam, kam
+      se člověk po ťuknutí dívá. */
+  function oznam(tlacitko, text) {
+    var el = tlacitko && tlacitko.closest ? tlacitko.closest('.stage') : null;
+    if (!el) return;
+    var host = q(el, 'toast');
+    if (!host) return;
+    if (oznamCas) { clearTimeout(oznamCas); oznamCas = null; }
+    host.classList.remove('odchazi');
+    host.textContent = text;
+    ukaz(el, 'toast', true);
+    oznamCas = setTimeout(function () {
+      host.classList.add('odchazi');
+      oznamCas = setTimeout(function () {
+        host.classList.remove('odchazi');
+        host.hidden = true;
+        oznamCas = null;
+      }, OZNAM_ODCHOD);
+    }, OZNAM_DOBA);
   }
 
   /** Otevření plochy. Ovládání se navazuje na tělo plachty, ne na
@@ -1166,8 +1293,26 @@ window.Etalon = window.Etalon || {};
     el.addEventListener('click', function (e) {
       var t = e.target.closest('[data-akce]');
       if (!t) return;
-      if (t.dataset.akce === 'hlavni') { hlavniUkon(t); kresliFakturu(el); }
+      // Úkon si překreslení říká sám, a to callbackem: vydání čísla
+      // faktury je čekání na databázi, takže mezi ťuknutím a hotovou
+      // fakturou leží kostra. Kdyby se překreslovalo hned za voláním,
+      // přepsalo by kostru zpátky na podklad ještě dřív, než databáze
+      // odpoví.
+      if (t.dataset.akce === 'hlavni') { hlavniUkon(t, function () { kresliFakturu(el); }); }
       if (t.dataset.akce === 'volba') { drzena = t.dataset.id; kresliFakturu(el); }
+      if (t.dataset.akce === 'razeni') { prehodRazeni(t.dataset.sloupec); kresliFakturu(el); }
+    });
+    // Hlavička tabulky je th, ne tlačítko, takže si klávesnici obsluhuje
+    // sama: tabulátor ji potká přes tabindex a Enter nebo mezerník ji
+    // přehodí, tedy stejně jako tlačítko. Bez tohohle by se dalo řazení
+    // přehodit jenom prstem.
+    el.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var t = e.target.closest ? e.target.closest('[data-akce="razeni"]') : null;
+      if (!t) return;
+      e.preventDefault();
+      prehodRazeni(t.dataset.sloupec);
+      kresliFakturu(el);
     });
     kresliFakturu(el);
   }
@@ -1186,16 +1331,26 @@ window.Etalon = window.Etalon || {};
     otevriFakturu();
   };
 
-  function hlavniUkon(tlacitko) {
+  /** Hlavní úkon podkladu. Hotovo se volá na každém konci, i na tom
+      neúspěšném: plocha se musí překreslit vždycky, jinak by po odmítnutí
+      zůstala viset kostra. */
+  function hlavniUkon(tlacitko, hotovo) {
+    hotovo = hotovo || function () {};
     var k = vyberZakazku();
-    if (!k) { odmitni(tlacitko, 'Není co fakturovat'); return; }
+    if (!k) { odmitni(tlacitko, 'Není co fakturovat'); hotovo(); return; }
 
     // Vystavená faktura se nevystavuje podruhé, ta se jen odškrtne jako
     // zaplacená. Je to druhý konec téže cesty, proto tlačítko jedno.
     if (k.castka <= 0 && k.otevrena) {
+      var zaplaceno = k.otevrena.castka;
       D.zaplat(k.otevrena.id);
       Z.cvak('kov');
-      rekni('Zaplaceno, ' + kc(k.otevrena.castka));
+      hotovo();
+      // Oznámení místo hlášky pod lištou. Dvě potvrzení téhož úkonu na
+      // dvou místech naráz jsou o jedno moc, a oznámení stojí na téže
+      // ploše, kde se ťuklo. Odmítnutí zůstává v hlášce: to je chyba,
+      // a ta patří tam, kde ji appka hlásí odjakživa.
+      oznam(tlacitko, 'Zaplaceno, ' + kc(zaplaceno));
       return;
     }
 
@@ -1218,22 +1373,30 @@ window.Etalon = window.Etalon || {};
       // tiše nevznikla a obrazovka by lhala větou "Není co fakturovat".
       if (D.prihlasen && D.prihlasen()) {
         odmitni(tlacitko, 'Tohle sestavení appky neumí vydat číslo faktury.');
+        hotovo();
         return;
       }
-      vystav(tlacitko, k, '');
+      vystav(tlacitko, k, '', hotovo);
       return;
     }
+    // Tady a nikde jinde v modulu se čeká na data. Číslo vydává databáze,
+    // takže mezi ťuknutím a hotovou fakturou je prodleva sítě a na tu
+    // dobu drží tvar podkladu kostra.
+    ukazCekani(tlacitko, true);
     S.cisloFaktury(function (cislo, veta) {
-      if (veta) { odmitni(tlacitko, veta); return; }
-      vystav(tlacitko, k, cislo);
+      ukazCekani(tlacitko, false);
+      if (veta) { odmitni(tlacitko, veta); hotovo(); return; }
+      vystav(tlacitko, k, cislo, hotovo);
     });
   }
 
-  function vystav(tlacitko, k, cislo) {
+  function vystav(tlacitko, k, cislo, hotovo) {
+    hotovo = hotovo || function () {};
     var castka = D.fakturuj(k.z.id, cislo);
-    if (!castka) { odmitni(tlacitko, 'Není co fakturovat'); return; }
+    if (!castka) { odmitni(tlacitko, 'Není co fakturovat'); hotovo(); return; }
     Z.cvak('cedule');
-    rekni('Vystaveno, ' + kc(castka));
+    hotovo();
+    oznam(tlacitko, 'Vystaveno, ' + kc(castka));
   }
 
   function odmitni(tlacitko, text) {

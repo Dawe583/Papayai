@@ -163,7 +163,7 @@
            pak plocha (03-design.md, Dělicí linky). -->
       <div class="q-karta mt3" data-p="otevreny" hidden>
         <div class="q-karta-hlava">
-          <span class="q-avatar mala" data-p="otevrenyIni">D</span>
+          <span class="q-avatar mala" aria-hidden="true" data-p="otevrenyIni">D</span>
           <span class="telo">
             <span class="nadpis">Otevřený zápis</span>
             <span class="podnadpis" data-p="otevrenyKde">Zařazeno k 001 Klient A, z hlasu, před 2 h</span>
@@ -207,12 +207,16 @@
            z pohyb.css sám. Zpět vrátí zápisy do hromádky, tedy skutečně
            vrátí do dat, ne jen schová oznámení.
 
-           Role status je tu proto, že oznámení nahradilo hlášku rámu:
-           kdo appku poslouchá, se o zařazení musí dozvědět stejně jako
-           ten, kdo se dívá. Prázdné a skryté i ve statickém opisu,
-           a je to podmínka, ne úklid: cokoli by tu stálo, projde do
-           sestavené appky jako potvrzení úkonu, který se nikdy nestal. -->
-      <div class="q-toast mt3" data-p="toast" role="status" hidden>
+           Oznámení nemá roli status a je to schválně. Zařazení hlásí
+           i rám vlastní hláškou, tedy do odečítače obrazovky, a živá
+           oblast navíc by tutéž větu přečetla podruhé. Oznámení je
+           totéž sdělení pro oči.
+
+           Prázdné a skryté i ve statickém opisu, a je to podmínka,
+           ne úklid: cokoli by tu stálo, projde do sestavené appky
+           a zůstane tam ležet jako potvrzení úkonu, který se nikdy
+           nestal. -->
+      <div class="q-toast mt3" data-p="toast" hidden>
         <span data-p="toastText"></span>
         <button class="akce" type="button" data-akce="zpet">Zpět</button>
       </div>

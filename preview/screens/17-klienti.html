@@ -64,10 +64,10 @@
     cursor: pointer;
   }
   .s-klienti .karta + .karta { margin-top: var(--s1); }
-  /* Stisk kartu domáčkne hlouběji. Guma se stlačí a odskočí, papír se vytlačí
-     a zůstane, takže se tu nic neposouvá, jen se prohloubí otisk. */
-  .s-klienti .karta:active {
-  }
+  /* Stisk kartu dřív domáčkl hlouběji vnitřním stínem. Vnitřní stín je
+     zapuštění a to v ploché doktríně neexistuje (03-design.md, Elevace,
+     odstavec Zapuštění neexistuje), takže tady stisk žádné vlastní
+     pravidlo nemá: nese ho společná stavová vrstva z etalonu. */
 
   /* Jméno a poslední kontakt na jedné lince. Dlouhé jméno klienta se zalomí
      uvnitř svého sloupce, počet dní si drží svůj a nezalamuje se nikdy.
@@ -160,7 +160,6 @@
     padding: 12px 0 0;
     border: 0;
     border-top: 1px solid var(--rule-d);
-    
     background: none;
     font: inherit;
     color: var(--ink);

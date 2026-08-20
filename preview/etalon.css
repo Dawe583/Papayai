@@ -3,11 +3,83 @@
    Jediný zdroj pravdy pro všechny obrazovky v preview/screens/.
 
    Tři pravidla, na kterých to celé stojí:
-   1. Displej JE panel přístroje. Obsah leží na něm, ne v krabičkách.
-   2. Na obrazovce je nejvýš jeden vystupující přístroj. Zbytek je
-      rytina, tedy typografie a vlasové linky.
+   1. Displej je plocha, ne panel přístroje. Obsah leží na ní.
+   2. Hierarchii nese typografie, ne rámečky. Jedno hlavní číslo,
+      jeden nadpis, jedna hlavní akce; ploch smí být kolik potřeba,
+      když všechny stojí na téže úrovni elevace.
    3. Vzduch odděluje víc než rámeček. Když se dvě věci mají oddělit,
       první volba je mezera, druhá vlasová linka, teprve třetí plocha.
+   ============================================================ */
+
+/* ============================================================
+   CO ODSUD 20. SRPNA 2026 ODEŠLO SE SKEUOMORFISMEM
+   A ČÍM SE TO NAHRAZUJE
+
+   Doktrína se přepsala na Davidovo výslovné přání (docs/03-design.md,
+   oddíl ZMĚNA DOKTRÍNY). Tenhle oddíl je převodní tabulka, ne kronika:
+   je tu proto, aby ten, kdo bude přestavovat obrazovky, nemusel hádat,
+   čím nahradit třídu nebo deklaraci, která mu z etalonu zmizela pod
+   rukama. Součástky s předponou q- drží preview/knihovna.css.
+
+   ZRUŠENÉ DEKLARACE. Odešly celé, protože je doktrína jmenuje.
+
+   | Co odešlo                          | Čím se nahrazuje                    |
+   | ---------------------------------- | ----------------------------------- |
+   | text-shadow: var(--engrave), 12x   | ničím. Text nemá stín nikde a v žádném stupni. |
+   | zkosení box-shadow s --hi a --sh, 40x | jednou vrstvou ze žebříku elevace, tedy var(--e-1), --e-4, --e-8 nebo --e-24. Světlo je shora a vodorovný posun je vždycky 0. |
+   | světlá hrana box-shadow: 0 1px 0 var(--rule-l), 11x | ničím. Linka je jedna čára v barvě --rule-d, ne drážka se světlou hranou. |
+   | background: var(--steel), 6x       | ničím, nebo var(--plocha-2), když plocha doopravdy má mít vlastní podklad. |
+   | var(--smalt) v podkladu displeje   | ničím. Podklad je jedna plná barva. |
+   | body::after, zrno přes celou plochu | ničím. Ploše bez přechodu není proti čemu pruhovat. |
+   | vroubkování (repeating-conic-gradient) na knoflíku a medailonu | ničím. Medailon je kruhové tlačítko na elevaci 4, bez prstence. |
+   | .medallion .ring                   | zrušeno celé, viz řádek výš.        |
+   | barevný stín .pill.akcent.stin     | stínem ze žebříku. Stín je vždycky čistě černý ve třech vrstvách 0.2, 0.14 a 0.12. |
+   | tokeny --hi, --sh, --rule-l, --steel, --smalt, --glass-hi, --glass-mid, --glass-lift, --brush-op, --sheen-hi, --sheen-lo, --engrave, --engrave-2, --ryt-kresba | ničím. Byly to koeficienty materiálu a materiál skončil. |
+   | tokeny --e-2, --e-16, --h-s, --h-m, --h-l | žebříkem 0, 1, 4, 8, 24, viz oddíl TVAR A HLOUBKA. |
+
+   ZRUŠENÉ TŘÍDY.
+
+   | Třída  | Čím se nahrazuje                                          |
+   | ------ | --------------------------------------------------------- |
+   | .ein   | plochou 2 s obrysem: background: var(--plocha-2); box-shadow: inset 0 0 0 1px var(--rule-d). Zapuštění neexistuje. |
+   | .ryty  | ničím, byla to rytina do desky.                            |
+
+   TŘÍDY, KTERÉ DOKTRÍNA RUŠÍ, ALE OBRAZOVKY JE JEŠTĚ NOSÍ.
+   Zůstávají v souboru, protože smazat pravidlo pod živou značkou
+   znamená rozbít obrazovku, ne zploštit ji. Povrch už mají plochý:
+   zkosení, rytina i materiál z nich odešly výš uvedenými škrty, takže
+   dnes kreslí tvar bez hmoty. Až obrazovka sáhne po náhradě, ať tenhle
+   řádek smaže i s pravidlem.
+
+   Sloupec "v sazbě" je počet značek, které tu třídu 20. srpna doopravdy
+   nosí, změřeno grepem přes preview/screens a preview/moduly na
+   class="..."; sloupec "celkem" počítá i skript a šablony, tedy místa,
+   kde se třída jenom přidává a odebírá.
+
+   | Třída v etalonu | v sazbě | celkem | Čím se nahrazuje |
+   | --------------- | ------- | ------ | ---------------- |
+   | .flap, .flaps   |  6 | 13 | obyčejné číslo v T1 s font-variant-numeric: tabular-nums |
+   | .lever          | 12 | 17 | .q-vypinac (MUI Switch) |
+   | .medallion      |  1 | 13 | .q-btn.kolo na elevaci 4, uvnitř značka jako maska |
+   | .lamp           | 14 | 21 | .q-chip se slovem, nebo puntík 8 bodů plus slovo |
+   | .well           |  0 |  9 | .q-pole (MUI TextField outlined), nebo plocha 2 s obrysem |
+   | .groove         |  3 |  4 | .q-pole.vyplnene (MUI TextField filled) |
+   | .gauge          |  6 | 15 | .q-pruh (MUI LinearProgress) nebo .q-tocitko |
+   | .knob           |  0 |  3 | .q-jezdec (MUI Slider) nebo .q-pole |
+   | .dial a spol.   |  3 |  5 | .q-tocitko (MUI CircularProgress), nebo prostě číslo |
+   | .instrument     |  1 |  2 | .q-karta na elevaci 1 |
+   | .obj            |  1 |  2 | .q-papir nebo .q-karta |
+   | .chk            |  5 | 10 | .q-zatrzitko (MUI Checkbox) |
+   | .volic          |  3 |  9 | .q-segmenty (MUI ToggleButtonGroup) |
+
+   ČTYŘI SOUBORY SE ŽIVÝMI ODKAZY NA MRTVÉ TOKENY. Na 04-zakazky,
+   09-kasa, 10-zapis a 13-nastaveni se 20. srpna nesahalo, protože je
+   měla rozdělané souběžná dávka. Zbývá v nich devět deklarací, které
+   čtou --hi, --sh, --rule-l nebo --engrave. Nekreslí nic: var() na
+   nedefinovaný token je neplatný při výpočtu hodnoty, takže vlastnost
+   spadne na počáteční hodnotu, a ta je u box-shadow i text-shadow
+   none. Je to úklid, ne porucha, a patří do téže dávky, která tyhle
+   čtyři obrazovky přestavuje.
    ============================================================ */
 
 /* ===== Písmo ===== */
@@ -486,36 +558,50 @@
   --w-m: 2px;
   --w-l: 3px;
 
-  /* MUI elevace 1, 2, 4, 8 a 16. */
+  /* ŽEBŘÍK ELEVACE. Pět stupňů, 0, 1, 4, 8 a 24, a nic mezi tím.
+     Doktrína je vyjmenovává (03-design.md, oddíl Elevace) a brána je
+     drží v jediné kopii (preview/elevace.js:84, konstanta ELEVACE).
+     Recept je vždycky týž: tři vrstvy čisté černé s krytím 0.2 (umbra),
+     0.14 (penumbra) a 0.12 (ambient) a vodorovný posun 0, opsané ze
+     scratchpad/ui/_mui_material/package/styles/shadows.js.
+
+     CO ODSUD 20. SRPNA ODEŠLO A PROČ. Stály tu ještě --e-2 a --e-16,
+     tedy šestý a sedmý stupeň, a k tomu tři HeroUI stíny --h-s, --h-m
+     a --h-l. Doktrína zakazuje obojí jmenovitě: "Šestá úroveň elevace.
+     Pět stačilo MUI na Dialog i na Menu" a "Stín má jen to, co v ose z
+     doopravdy leží nad obsahem". HeroUI stín navíc není stín, je to
+     měkká záře s nulovým posunem plus obrysová linka 0.3, tedy druhá
+     soustava hloubky vedle první; dvě soustavy vedle sebe jsou přesně
+     ta nekázeň, kterou má minimalismus vyloučit.
+
+     ČÍM SE NAHRADILY: --e-2 stupněm 1, --e-16 stupněm 24, --h-s
+     stupněm 1, --h-m stupněm 8 (nabídka, vyskočení, našeptávač,
+     zvednutá plocha) a --h-l stupněm 8 u výsuvu a 24 u dialogu, tedy
+     přesně podle tabulky v oddílu Elevace. Pět stupňů, které vzorník
+     ukazuje navíc (2, 3, 6, 12 a 16), zůstává v preview/knihovna.css,
+     protože to je ukázka řady, ne stavební materiál. */
   --e-1: 0 2px 1px -1px rgba(0,0,0,0.2), 0 1px 1px 0 rgba(0,0,0,0.14), 0 1px 3px 0 rgba(0,0,0,0.12);
-  --e-2: 0 3px 1px -2px rgba(0,0,0,0.2), 0 2px 2px 0 rgba(0,0,0,0.14), 0 1px 5px 0 rgba(0,0,0,0.12);
   --e-4: 0 2px 4px -1px rgba(0,0,0,0.2), 0 4px 5px 0 rgba(0,0,0,0.14), 0 1px 10px 0 rgba(0,0,0,0.12);
   --e-8: 0 5px 5px -3px rgba(0,0,0,0.2), 0 8px 10px 1px rgba(0,0,0,0.14), 0 3px 14px 2px rgba(0,0,0,0.12);
-  --e-16: 0 8px 10px -5px rgba(0,0,0,0.2), 0 16px 24px 2px rgba(0,0,0,0.14), 0 6px 30px 5px rgba(0,0,0,0.12);
-
-  /* HeroUI boxShadow small, medium a large, světlá varianta. */
-  --h-s: 0 0 5px 0 rgb(0 0 0 / 0.02), 0 2px 10px 0 rgb(0 0 0 / 0.06), 0 0 1px 0 rgb(0 0 0 / 0.3);
-  --h-m: 0 0 15px 0 rgb(0 0 0 / 0.03), 0 2px 30px 0 rgb(0 0 0 / 0.08), 0 0 1px 0 rgb(0 0 0 / 0.3);
-  --h-l: 0 0 30px 0 rgb(0 0 0 / 0.04), 0 30px 60px 0 rgb(0 0 0 / 0.12), 0 0 1px 0 rgb(0 0 0 / 0.3);
-}
-
-/* HeroUI má pro tmavý motiv vlastní stíny s vnitřní světlou hranou,
-   viz default-layout.js:4 az 8. Bez ní by na černé nebylo vidět nic. */
-.skin-noc {
-  --h-s: 0 0 5px 0 rgb(0 0 0 / 0.05), 0 2px 10px 0 rgb(0 0 0 / 0.2), inset 0 0 1px 0 rgb(255 255 255 / 0.15);
-  --h-m: 0 0 15px 0 rgb(0 0 0 / 0.06), 0 2px 30px 0 rgb(0 0 0 / 0.22), inset 0 0 1px 0 rgb(255 255 255 / 0.15);
-  --h-l: 0 0 30px 0 rgb(0 0 0 / 0.07), 0 30px 60px 0 rgb(0 0 0 / 0.26), inset 0 0 1px 0 rgb(255 255 255 / 0.15);
+  --e-24: 0 11px 15px -7px rgba(0,0,0,0.2), 0 24px 38px 3px rgba(0,0,0,0.14), 0 9px 46px 8px rgba(0,0,0,0.12);
 }
 
 /* ===== Hloubky. Tři stupně, které si obrazovky vyžádají jménem. =====
 
    Dřív to byly dvojice odlesk plus stín, tedy měkké zkosení. Teď je to
-   elevace: e1 karta, e2 zvednutá karta, e3 vyskakovací plocha. ein býval
-   vnitřní stín důlku; důlek v plochém designu není, takže z něj zbyla
-   plocha 2 s linkou, což je MUI filled TextField. */
+   elevace ze žebříku výš: e1 karta (1), e2 lišta a zvednutá karta (4),
+   e3 vyskakovací plocha (8). Čtvrtý stupeň, 24, si jménem nevyžádala
+   žádná obrazovka: nosí ho dialog a zámek, a ty si ho berou přímo.
+
+   .ein tady stávala jako čtvrtá třída a byl to vnitřní stín důlku.
+   Zapuštění v ploché doktríně neexistuje (03-design.md, Elevace,
+   poslední odstavec), takže je zrušená. Nahrazuje ji plocha 2 s obrysem
+   1 bod, tedy MUI filled TextField: background: var(--plocha-2) plus
+   box-shadow: inset 0 0 0 1px var(--rule-d). Kdo ji na obrazovce
+   potkává, ať napíše tyhle dvě deklarace, ne novou třídu. */
 .e1 { box-shadow: var(--e-1); }
 .e2 { box-shadow: var(--e-4); }
-.e3 { box-shadow: var(--h-l); }
+.e3 { box-shadow: var(--e-8); }
 
 /* ============================================================
    SYSTÉMOVÁ NASTAVENÍ. Appka je neposlouchá, a je to rozhodnutí, ne
@@ -1602,7 +1688,7 @@ body.plochy .skupina { background: var(--panel-a); }
 /* Zvednutá karta, MUI elevace 4. Jen pro to, co se doopravdy zvedá:
    vysouvací plocha, přetažený řádek, otevřená nabídka. */
 .obj.zvednuta { box-shadow: var(--e-4); }
-.skin-noc .obj.zvednuta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d), var(--h-m); }
+.skin-noc .obj.zvednuta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d), var(--e-8); }
 /* Na povrchu předmětu není panel, takže tuš 3 změřená proti panelu tam
    neplatí. Materiálové pravidlo, ne záplata na jednu obrazovku: přebíjí
    se rovnou proměnná, takže si správnou tuš vezme každý potlačený text,
@@ -1640,7 +1726,6 @@ body.plochy .skupina { background: var(--panel-a); }
   inset: 0;
   border-radius: 50%;
   background: var(--brush) 0 0 / 168px 168px repeat;
-  
   pointer-events: none;
   /* Vlákno je v povrchu kovu, ne přes to, co na kovu leží. Bez toho by
      se brus táhl i přes ciferník pod sklem a přes značku v medailonu.

@@ -100,9 +100,11 @@
         <!-- STAV DOKLADU NESE ŠTÍTEK. Do téhle chvíle stál stav uvnitř
              popisku ("Faktura 002, po splatnosti"), tedy jako část věty,
              a nedal se přečíst dřív než ta věta. Štítek ho vytáhne ven
-             a obarví: úspěch, když je zaplaceno, pozor po splatnosti,
-             varování, když se čeká. Na podkladu, ze kterého se teprve
-             vystavuje, žádný stav není, tak se štítek nekreslí. -->
+             a obarví: pozor po splatnosti, varování, když se čeká. Třetí
+             stav, tedy zaplaceno, tady nikdy nebude: zaplacená faktura
+             z výběru zmizí, protože po ní není co dělat. Na podkladu, ze
+             kterého se teprve vystavuje, žádný stav není, tak se štítek
+             nekreslí vůbec. -->
         <div class="hstack mt2">
           <span class="q-chip mala" data-p="stav" hidden>Čeká</span>
           <span class="lbl" data-p="pod">Zakázka 001, předání</span>
@@ -142,12 +144,6 @@
           </div>
         </div>
 
-        <!-- Oznámení o vystavení. Kreslí ho modul po úkonu a sám ho po
-             chvíli sundá; v klidu tady není. Odchod je rychlejší než
-             příchod, protože přečtené oznámení nemá co dojíždět
-             (pohyb.css, oddíl Pohyb součástek knihovny). -->
-        <div class="q-toast mt2" data-p="toast" role="status" hidden></div>
-
         <!-- Ke které zakázce. Tabulka s řazením, ne seznam: nese tolik
              řádků, kolik má člověk rozdělaných zakázek, a hledá se v ní
              buď konkrétní číslo, nebo největší částka. Řádek se dá
@@ -169,6 +165,15 @@
         </div>
 
       </div>
+
+      <!-- Oznámení o hotovém úkonu. Kreslí ho modul a sám ho po čtyřech
+           vteřinách sundá; v klidu tady není. Leží MIMO telo schválně:
+           po vystavení poslední faktury se telo skryje a prázdno se
+           ukáže, a oznámení, které by zmizelo spolu s tím, co potvrzuje,
+           by potvrzení nedoručilo. Odchod je rychlejší než příchod,
+           protože přečtené oznámení nemá co dojíždět (pohyb.css, oddíl
+           Pohyb součástek knihovny). -->
+      <div class="q-toast mt2" data-p="toast" role="status" hidden></div>
 
       <div class="prazdno" data-p="prazdno" hidden>
         <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->

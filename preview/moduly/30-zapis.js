@@ -609,28 +609,41 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '</button>';
   }
 
-  // Filtr Já a Všichni. Je to rytina nad seznamem, ne předmět, a kreslí
+  // Filtr Já a Všichni. Od 20. srpna jsou to záložky z knihovny
+  // (.q-tabs podtrzene), ne dvě slova vedle sebe: stav nesl do té chvíle
+  // jedině kontrast tuše, tedy rozdíl, který se dá přehlédnout. Kreslí
   // se jen tehdy, když je v Inboxu víc lidí než jeden. Nad prázdnou
   // appkou se proto nekreslí vůbec: přepínač nad nulou řádků je šum.
   // Slot zůstane prázdný a .filtr:empty ve fragmentu ho složí na nulu,
   // takže hlavička drží stejnou výšku jako bez lidí.
   //
-  // Poloha se do značek nepíše, přehazuje se až třídou. Kdyby ji nesl
+  // Poloha se do značek nepíše, přehazuje se až atributem. Kdyby ji nesl
   // zápis, přepnutí by slova přepsalo a zaostření by spadlo z tlačítka,
-  // které se právě stisklo.
+  // které se právě stisklo. Atribut je aria-selected, protože na něm
+  // stojí i kresba vybrané záložky (.q-tab[aria-selected] v knihovně).
   var KOD_FILTRU =
-    '<button class="kdo" type="button" data-akce="kdo" data-kdo="ja">Já</button>' +
-    '<button class="kdo" type="button" data-akce="kdo" data-kdo="vsichni">Všichni</button>';
+    '<i class="q-tabs-ukazatel"></i>' +
+    '<button class="q-tab" type="button" data-akce="kdo" data-kdo="ja">Já</button>' +
+    '<button class="q-tab" type="button" data-akce="kdo" data-kdo="vsichni">Všichni</button>';
+
+  // Poloha jezdce. Dvě záložky, tedy každá přesně půlka pásu, a jezdec
+  // je 80 procent své záložky, tedy 40 procent pásu; zbylých 20 se dělí
+  // na obě strany, proto 5 a 55. Počítá se v procentech pásu, ne
+  // z naměřené šířky prvku: obrazovka, která zrovna není vidět, měří
+  // nula bodů a měřený jezdec by se posadil na nulu a zůstal tam.
+  var JEZDEC = { ja: '5%', vsichni: '55%' };
 
   function kresliFiltr(el, kresli) {
     var host = slozeni(p(el, 'filtr'), kresli ? KOD_FILTRU : '');
     if (!host) return;
     var ted = D.filtr('hromadka');
     host.querySelectorAll('[data-kdo]').forEach(function (b) {
-      var on = b.dataset.kdo === ted;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-selected', b.dataset.kdo === ted ? 'true' : 'false');
     });
+    var jezdec = host.querySelector('.q-tabs-ukazatel');
+    if (!jezdec) return;
+    jezdec.style.setProperty('--tab-x', JEZDEC[ted] || JEZDEC.ja);
+    jezdec.style.setProperty('--tab-w', '40%');
   }
 
   /** Kdo zápis pořídil. Výběr z lidí, ne formulář: je to stejné gesto
@@ -726,6 +739,81 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
+  // ============================================================
+  // OZNÁMENÍ O HROMADNÉM ZAŘAZENÍ
+  //
+  // q-toast pod seznamem, s možností Zpět. Zařazení naslepo je jediný
+  // úkon v Inboxu, po kterém se na obrazovce zůstává a zmizí z ní celý
+  // obsah, takže je zároveň jediný, u kterého se nedá poznat, co se
+  // vlastně stalo. Hláška rámu to říkala jednou větou a zmizela; tady
+  // je věta i cesta zpátky.
+  //
+  // ZPĚT VRACÍ DATA, ne jen oznámení. Ukládá se stav před zařazením,
+  // tedy vazba a příznak u každého dotčeného zápisu, protože zápis
+  // mohl mít vazbu z dřívějška a zaradVse() ji přepíše návrhem.
+  //
+  // Doba je MUI Snackbar autoHideDuration: 6000 ms u zprávy s akcí,
+  // tedy dvojnásobek proti krátkému sdělení. Za šest vteřin se dá
+  // přečíst, kolik se toho zařadilo, a rozmyslet si to; delší oznámení
+  // by přežilo odchod z obrazovky.
+  // ============================================================
+
+  var OZNAM_VIDET = 6000;
+  var OZNAM_ODCHOD = 195;
+  var casovacOznamu = null;
+  var casovacUklidu = null;
+  // Stav před posledním hromadným zařazením. Prázdno znamená, že není
+  // co vracet.
+  var vratit = null;
+
+  function schovejOznam(el) {
+    var x = p(el, 'toast');
+    clearTimeout(casovacOznamu);
+    clearTimeout(casovacUklidu);
+    vratit = null;
+    if (!x) return;
+    x.hidden = true;
+    x.classList.remove('odchazi');
+  }
+
+  function oznam(el, veta) {
+    var x = p(el, 'toast');
+    if (!x) return;
+    clearTimeout(casovacOznamu);
+    clearTimeout(casovacUklidu);
+    x.classList.remove('odchazi');
+    pis(el, 'toastText', veta);
+    // Skrytí a odkrytí spustí příchod znovu, protože se mění display.
+    // Druhé oznámení tak přijede, nepřepíše se pod rukou.
+    x.hidden = true;
+    void x.offsetWidth;
+    x.hidden = false;
+    casovacOznamu = setTimeout(function () {
+      x.classList.add('odchazi');
+      casovacUklidu = setTimeout(function () { schovejOznam(el); }, OZNAM_ODCHOD);
+    }, OZNAM_VIDET);
+  }
+
+  /** Zpět. Vrátí zápisy do hromádky přesně do stavu, ve kterém byly,
+      a řekne to i nahlas: oznámení je pro oči, rekni() pro odečítač. */
+  function vratHromadne(el) {
+    var byly = vratit;
+    schovejOznam(el);
+    if (!byly || !byly.length) return;
+    D.zmen(function (d) {
+      d.zapisy.forEach(function (w) {
+        for (var i = 0; i < byly.length; i++) {
+          if (byly[i].id !== w.id) continue;
+          w.zarazeno = byly[i].zarazeno;
+          w.vazba = byly[i].vazba;
+          return;
+        }
+      });
+    });
+    Z.cvak('kov');
+    rekni('Vráceno do Inboxu');
+  }
+
   function potvrdVse(el) {
     // Jen to, co je pod filtrem vidět. Zařadit jedním ťuknutím i cizí
     // zápisy, které nejsou na obrazovce, by znamenalo rozhodnout za
@@ -734,14 +822,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!ceka.length) { rekni('Inbox je prázdný'); return; }
     var slepych = ceka.filter(function (w) { return !w.navrh; }).length;
     var ids = ceka.map(function (w) { return w.id; });
+    var stav = ceka.map(function (w) {
+      return { id: w.id, vazba: w.vazba, zarazeno: !!w.zarazeno };
+    });
     Z.cvak('cedule');
     smet(el, function () {
       var n = D.zaradVse(ids);
+      vratit = stav;
       // Zápis bez návrhu se zařadí bez zakázky. Není to chyba, ale appka
       // to musí říct, jinak by tvrdila, že roztřídila i to, co netušila.
-      rekni(slepych
+      var veta = slepych
         ? 'Zařazeno ' + n + ', z toho ' + slepych + ' bez zakázky'
-        : 'Zařazeno ' + kusy(n, 'zápis', 'zápisy', 'zápisů'));
+        : 'Zařazeno ' + kusy(n, 'zápis', 'zápisy', 'zápisů');
+      oznam(el, veta);
+      rekni(veta);
     });
   }
 
@@ -758,7 +852,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Otevřený zápis. Z hledání se do Inboxu chodí s konkrétním
       zápisem, a ten už může být zařazený, takže v seznamu nestojí.
-      Ukáže se proto nahoře i s celým přepisem, který se do řádku nevejde. */
+      Ukáže se proto v BOKU i s celým přepisem, který se do řádku nevejde.
+
+      Je to karta, tedy skupina obsahu s vlastní hranicí: hlavička nese
+      podobiznu, název a v podnadpisu kam zápis patří, tělo celý text
+      a pata jediný úkon, který se s ním dá udělat, tedy přepsat, kdo ho
+      pořídil. Do 20. srpna to byly čtyři řádky pod sebou a pod nimi
+      linka, tedy hranice nakreslená, ale neuzavřená. */
   function kresliOtevreny(el) {
     var a = A();
     var w = a && a.arg ? zapisPodle(a.arg) : null;
@@ -782,6 +882,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ? 'Zapsal ' + D.jmenoCloveka(w.kdo)
       : 'Bez majitele');
     if (radekKdo) radekKdo.dataset.id = w.id;
+    // Podobizna v hlavičce karty. U zápisu bez majitele se nekreslí:
+    // otazník v kolečku by tvrdil, že se jméno nepovedlo přečíst, a ono
+    // žádné není. Jméno stojí celé v patě karty, tak je iniciála pro
+    // oči a odečítač ji přeskočí.
+    var ini = p(el, 'otevrenyIni');
+    if (ini) {
+      ini.hidden = !w.kdo;
+      if (w.kdo) ini.textContent = iniciala(w.kdo);
+    }
   }
 
   O.hromadka = {
@@ -799,6 +908,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           return;
         }
         if (akce === 'potvrdit') { potvrdVse(el); return; }
+        if (akce === 'zpet') { vratHromadne(el); return; }
         if (akce === 'rucne') psatRukou();
       });
     },
@@ -811,8 +921,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var ceka = D.podleFiltru('hromadka', vse)
         .slice().sort(function (a, b) { return b.cas - a.cas; });
 
+      // Zápisy víc lidí v hromádce rozhodují o dvou věcech naráz:
+      // kreslí se přepínač Já a Všichni a kreslí se podobizny u řádků.
+      // Je to jedna otázka, tak se ptá jednou.
+      var vicLidi = D.jsouCizi(vse);
+
       pisPocet(el, 'pocet', String(ceka.length));
-      kresliFiltr(el, D.jsouCizi(vse));
+      kresliFiltr(el, vicLidi);
       // Prázdno má dvě příčiny a každá si zaslouží jinou větu. Uklizeno
       // je jen tehdy, když je prázdný celý Inbox: pod filtrem Já může
       // hromádka ležet dál, jen není moje.
@@ -823,7 +938,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
                   'Pod filtrem Já je hromádka prázdná. Přepnutím na Všichni ' +
                   'je vidět, co nasbírali ostatní.', 'hromadka');
       seznam(p(el, 'seznam'), ceka.map(function (w) {
-        return { klic: w.id, kod: polozkaZapisu(w) };
+        return { klic: w.id, kod: polozkaZapisu(w, vicLidi) };
       }), uklizeno);
 
       // Štos dosedne po řádcích, ale jen při vstupu na obrazovku. Při
@@ -854,12 +969,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // HLEDÁNÍ
   //
   // Hledá se při psaní. Nálezy chodí z data.js jako plochý seznam
-  // a tady se jen seskupí, protože skupina je jediná hierarchie,
-  // kterou obrazovka má: rytý mikropopisek a pod ním řádky.
+  // a tady se jen seskupí, protože skupina je jediná hierarchie, kterou
+  // obrazovka má: od 20. srpna jedna karta na skupinu, s hlavičkou
+  // a seznamem řádků.
   //
   // Sto nálezů se nevysype. Z každé skupiny je vidět prvních pár
-  // a u popisku stojí, kolik jich je celkem, protože počet je odpověď
-  // sám o sobě: dvanáct zakázek s tímhle slovem znamená hledat jinak.
+  // a v podnadpisu karty stojí, kolik jich je celkem, protože počet je
+  // odpověď sám o sobě: dvanáct zakázek s tímhle slovem znamená hledat
+  // jinak.
   // ============================================================
 
   var VE_SKUPINE = 5;
@@ -899,11 +1016,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var atr = maObrazovku(n.kam)
       ? ' data-go="' + esc(n.kam) + '"' + (n.id ? ' data-id="' + esc(n.id) + '"' : '')
       : ' data-akce="chybi"';
-    return '<div class="item"' + atr + '>' +
-      '<div><div class="txt">' + esc(n.nadpis) + '</div>' +
-      (n.pod ? '<div class="sub">' + esc(n.pod) + '</div>' : '') + '</div>' +
-      (n.strana ? '<span class="side txt tab">' + esc(n.strana) + '</span>' : '') +
-      '</div>';
+    return '<button class="q-polozka klik" type="button"' + atr + '>' +
+      '<span class="telo"><span>' + esc(n.nadpis) + '</span>' +
+      (n.pod ? '<span class="druhy">' + esc(n.pod) + '</span>' : '') + '</span>' +
+      (n.strana ? '<span class="akce tab">' + esc(n.strana) + '</span>' : '') +
+      '</button>';
   }
 
   /** Seskupení v pořadí, v jakém nálezy přišly z dat. Pořadí skupin je
@@ -923,22 +1040,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return poSkupinach(nalezy).map(function (s) {
       var vidno = s.polozky.slice(0, VE_SKUPINE);
       var zbyva = s.polozky.length - vidno.length;
-      // Počet stojí u nadpisu, jen když se skupina nevešla celá. Jinak si
-      // ho oko spočítá z řádků a číslo by bylo jen šum.
+      // JEDNA SKUPINA, JEDNA KARTA. Do 20. srpna tu stál lepivý nadpis
+      // .skupina a pod ním holý seznam, tedy hranice nakreslená jenom
+      // shora. Karta je uzavřená skupina obsahu: je vidět, kde začíná
+      // a kde končí, i když je nadpis odrolovaný. Lepivá hlavička uvnitř
+      // karty nejde, karta má overflow: hidden (knihovna.css, KARTA).
       //
-      // NADPIS JE LEPIVÝ, ne rytý mikropopisek. Do dneška tu stál
-      // <span class="lbl mt4">, tedy popisek, který při rolování odjede
-      // nahoru; druh nálezu se pak dal poznat jedině z podřádku každé
-      // položky. .skupina z etalon.css je řádek 48 bodů, sticky u horní
-      // hrany plochy a s vlastním podkladem panelu, takže nad
-      // dvacátou zakázkou pořád stojí slovo Jobs. Značka data-skupina
-      // je cíl rozcestníku v BOKU, viz kodRozcestniku().
-      return '<span class="skupina mt3" data-skupina="' + esc(s.nazev) + '">' +
-        esc(s.nazev) + (zbyva > 0 ? ', ' + s.polozky.length : '') + '</span>' +
-        '<div class="list">' + vidno.map(polozkaNalezu).join('') +
+      // Počet stojí v podnadpisu, jen když se skupina nevešla celá.
+      // Jinak si ho oko spočítá z řádků a číslo by bylo jen šum.
+      //
+      // Značka data-skupina sedí na kartě, ne na nadpisu: cílem ťuknutí
+      // v rozcestníku je celá skupina, viz kodRozcestniku().
+      return '<div class="q-karta mt3" data-skupina="' + esc(s.nazev) + '">' +
+        '<div class="q-karta-hlava"><span class="telo">' +
+        '<span class="nadpis">' + esc(s.nazev) + '</span>' +
+        (zbyva > 0
+          ? '<span class="podnadpis">' +
+            kusy(s.polozky.length, 'nález', 'nálezy', 'nálezů') + '</span>'
+          : '') +
+        '</span></div>' +
+        '<div class="q-seznam">' + vidno.map(polozkaNalezu).join('') + '</div>' +
         (zbyva
-          ? '<div class="item"><div class="sub">Ještě ' +
-            kusy(zbyva, 'nález', 'nálezy', 'nálezů') + ', zpřesni dotaz.</div></div>'
+          ? '<div class="q-karta-pata"><span class="txt muted">Ještě ' +
+            kusy(zbyva, 'nález', 'nálezy', 'nálezů') + ', zpřesni dotaz.</span></div>'
           : '') +
         '</div>';
     }).join('');
@@ -1017,7 +1141,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (!deska || !O.ukony) return [];
       var out = [];
       deska.querySelectorAll('[data-ukon]').forEach(function (radek) {
-        var jm = radek.querySelector('.txt');
+        // Název úkonu je první řádek položky. Od přestavby desky na
+        // .q-polozka je to .telo > span:first-child; .txt zůstává jako
+        // záloha pro řádek, který se na součástku ještě nepřepsal.
+        var jm = radek.querySelector('.telo > span') || radek.querySelector('.txt');
         var nazev = jm ? jm.textContent.trim() : '';
         if (!radek.dataset.ukon || !nazev) return;
         var kopie = radek.cloneNode(true);
@@ -1061,15 +1188,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       skupina se vejde, a zamlčený příkaz by se hledal na desce, tedy
       právě tou cestou, kterou má Search nahradit.
 
+      PŘÍKAZY JDOU DO PANELU NAŠEPTÁVAČE, ne na desku mezi nálezy. Je to
+      rozdíl mezi tím, co se dá UDĚLAT, a tím, co se dá otevřít: nabídka
+      pod polem se vybírá, deska pod ní se prohlíží. Panel je součástka
+      q-naseptavac z knihovny, tedy MUI Autocomplete: pole a pod ním
+      vyskočený seznam na elevaci 8. Nadpis skupiny je .q-nabidka-nadpis
+      z téže knihovny, protože je to nadpis uvnitř nabídky, ne nad
+      seznamem na desce.
+
       Obal nese jméno desky úkonů schválně. Řádky jsou její řádky, takže
       si berou i její sazbu, včetně toho, jak vypadá ztlumený úkon.
       Opsat tu sazbu sem by znamenalo druhou a ty dvě se jednoho dne
       rozejdou. Pravidla jsou psaná na potomky, ne na obrazovku, takže
-      se tím nepřenáší nic z jejího rozvržení. */
+      se tím nepřenáší nic z jejího rozvržení; jediná výjimka, tedy
+      záporné okraje seznamu, se ruší ve fragmentu obrazovky. */
   function kodPrikazu(prik) {
     if (!prik.length) return '';
-    return '<span class="skupina mt3" data-skupina="Příkazy">Příkazy</span>' +
-      '<div class="s-ukony"><div class="list">' +
+    return '<div class="q-nabidka-nadpis">Příkazy</div>' +
+      '<div class="s-ukony"><div class="q-seznam">' +
       prik.map(function (u) { return u.kod; }).join('') +
       '</div></div>';
   }
@@ -1089,9 +1225,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function kodRozcestniku(skupiny) {
     if (skupiny.length < 2) return '';
     return skupiny.map(function (s) {
-      return '<div class="row" data-akce="skoc" data-skupina="' +
-        esc(s.nazev) + '"><span class="k">' + esc(s.nazev) +
-        '</span><span class="v tab">' + s.polozky.length + '</span></div>';
+      // Řádek se dá zmáčknout, takže je to .q-polozka, ne etalonový
+      // .row: etalonový řádek nese údaj, tenhle někam vede
+      // (knihovna.css, oddíl SEZNAM). Cíl dotyku 44 bodů si součástka
+      // drží sama.
+      return '<button class="q-polozka klik" type="button" data-akce="skoc" ' +
+        'data-skupina="' + esc(s.nazev) + '">' +
+        '<span class="telo"><span>' + esc(s.nazev) + '</span></span>' +
+        '<span class="akce tab">' + s.polozky.length + '</span></button>';
     }).join('');
   }
 
@@ -1103,8 +1244,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // zakázky, tedy kde jsem, a vysypat pod to celou desku úkonů by z ní
     // udělalo druhé Actions. Příkaz je odpověď na napsané slovo.
     var prik = dotaz ? prikazy(dotaz) : [];
-    var kod = kodPrikazu(prik);
 
+    // Příkazy do panelu pod polem, nálezy na desku pod něj. Prázdný
+    // panel se schová docela: plocha s elevací 8 a nic na ní vypadá
+    // jako porucha.
+    var panel = slozeni(p(el, 'prikazy'), kodPrikazu(prik));
+    if (panel) panel.hidden = !prik.length;
+
+    var kod = '';
     if (nalezy.length) kod += kodNalezu(nalezy);
     else if (dotaz) {
       // Když nad tím stojí příkaz, není pravda, že k dotazu nic není.
@@ -1117,7 +1264,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         'Založ zakázku, nebo si namluv zápis. Hledat se pak dá přes všechno naráz.',
         'hledani');
     }
-    var host = slozeni(p(el, 'nalezy'), kod);
+    slozeni(p(el, 'nalezy'), kod);
 
     // Rozcestník v BOKU se skládá z týchž skupin jako nálezy, jen se
     // v něm počítají řádky místo toho, aby se vypisovaly. Příkazy do něj
@@ -1129,8 +1276,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // úkonů, ať na obou místech stojí totéž slovo. Čte se to při každém
     // kreslení, protože se mezitím mohla změnit data: Inbox se vysypal
     // jinde a příkaz Zařadit Inbox už nemá co dělat.
-    if (host && prik.length && O.ukony && O.ukony.kresli) {
-      try { O.ukony.kresli(host); } catch (x) {}
+    if (panel && prik.length && O.ukony && O.ukony.kresli) {
+      try { O.ukony.kresli(panel); } catch (x) {}
     }
   }
 
@@ -1143,14 +1290,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       // Ťuknutí na příkaz obsluhuje modul úkonů, i když se na něj ťuklo
       // tady. Umí obsloužit libovolný řádek s data-ukon uvnitř plochy,
-      // kterou dostane, takže mu stačí podat plochu nálezů: pak se úkon
-      // spustí, ztlumí i odmítne přesně tak jako na desce Actions, a to
-      // včetně zavrtění hlavou, které dostane ten řádek, na který prst
-      // opravdu sáhl. Kdyby se to psalo znovu tady, byly by z jednoho
-      // úkonu dva a v den, kdy se jeden změní, by se rozešly.
-      var host = p(el, 'nalezy');
-      if (host && O.ukony && O.ukony.sestav) {
-        try { O.ukony.sestav(host); } catch (x) {}
+      // kterou dostane, takže mu stačí podat panel s příkazy: pak se
+      // úkon spustí, ztlumí i odmítne přesně tak jako na desce Actions,
+      // a to včetně zavrtění hlavou, které dostane ten řádek, na který
+      // prst opravdu sáhl. Kdyby se to psalo znovu tady, byly by
+      // z jednoho úkonu dva a v den, kdy se jeden změní, by se rozešly.
+      var panel = p(el, 'prikazy');
+      if (panel && O.ukony && O.ukony.sestav) {
+        try { O.ukony.sestav(panel); } catch (x) {}
       }
 
       el.addEventListener('input', function (e) {
@@ -1168,13 +1315,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           rekni('Tahle obrazovka zatím není');
           return;
         }
-        // Rozcestník přiveze skupinu k horní hraně plochy. Nadpis je
-        // lepivý, takže se pod horní hranou hned zastaví a zůstane nad
-        // svými řádky. Chybějící cíl se mlčky přejde: skupina mohla
-        // mezitím zmizet dopsaným písmenem v drážce.
+        // Rozcestník přiveze skupinu k horní hraně plochy, tedy celou
+        // kartu i s hlavičkou. Chybějící cíl se mlčky přejde: skupina
+        // mohla mezitím zmizet dopsaným písmenem v poli.
+        //
+        // Karta se hledá i podle třídy, ne jen podle značky. Značku
+        // data-skupina nese i řádek rozcestníku, a ten stojí v témže
+        // pohledu: bez .q-karta by ťuknutí přijelo samo k sobě.
         var s = e.target.closest('[data-akce="skoc"]');
         if (!s) return;
-        var cil = el.querySelector('.skupina[data-skupina="' +
+        var cil = el.querySelector('.q-karta[data-skupina="' +
           String(s.dataset.skupina || '').replace(/"/g, '\\"') + '"]');
         if (!cil) return;
         Z.cvak('kov');

@@ -62,6 +62,15 @@
   /* Dvojice polí v jedné řádce. Sloupce se dělí napůl a smršťují se,
      jinak by dlouhé jméno klienta roztáhlo svůj sloupec na úkor Typu. */
   .s-nova .hstack.between > .pair { flex: 1; min-width: 0; }
+
+  /* Přeplnění voliče. Typ práce je seznam z modulu (TYPY v 10-cas.js)
+     a nejdelší z nich, Automatizace, měří na 16 bodech písma kolem sta;
+     ve sloupci širokém 116 bodů, tedy v rámečku galerie, by se podlezl
+     pod šipku, protože .q-vyber-vstup z knihovny žádné zkrácení nemá.
+     Je to ochrana proti obsahu, ne rozvržení: na skutečném telefonu
+     (402 bodů, sloupec 178) se celé jméno vejde a pravidlo nedělá nic.
+     Do knihovny to patří k .q-vyber-vstup, viz zpráva. */
+  .s-nova .q-vyber-vstup { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* Dvojice polí v jedné řádce se rovnají podle horní hrany, ne na střed.
      Pod Klientem stojí ještě nápověda kartotéky, takže je jeho sloupec
      vyšší, a na střed by pole Typu sjelo o kus níž než pole Klienta.

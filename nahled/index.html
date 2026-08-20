@@ -13,11 +13,83 @@
    Jediný zdroj pravdy pro všechny obrazovky v preview/screens/.
 
    Tři pravidla, na kterých to celé stojí:
-   1. Displej JE panel přístroje. Obsah leží na něm, ne v krabičkách.
-   2. Na obrazovce je nejvýš jeden vystupující přístroj. Zbytek je
-      rytina, tedy typografie a vlasové linky.
+   1. Displej je plocha, ne panel přístroje. Obsah leží na ní.
+   2. Hierarchii nese typografie, ne rámečky. Jedno hlavní číslo,
+      jeden nadpis, jedna hlavní akce; ploch smí být kolik potřeba,
+      když všechny stojí na téže úrovni elevace.
    3. Vzduch odděluje víc než rámeček. Když se dvě věci mají oddělit,
       první volba je mezera, druhá vlasová linka, teprve třetí plocha.
+   ============================================================ */
+
+/* ============================================================
+   CO ODSUD 20. SRPNA 2026 ODEŠLO SE SKEUOMORFISMEM
+   A ČÍM SE TO NAHRAZUJE
+
+   Doktrína se přepsala na Davidovo výslovné přání (docs/03-design.md,
+   oddíl ZMĚNA DOKTRÍNY). Tenhle oddíl je převodní tabulka, ne kronika:
+   je tu proto, aby ten, kdo bude přestavovat obrazovky, nemusel hádat,
+   čím nahradit třídu nebo deklaraci, která mu z etalonu zmizela pod
+   rukama. Součástky s předponou q- drží preview/knihovna.css.
+
+   ZRUŠENÉ DEKLARACE. Odešly celé, protože je doktrína jmenuje.
+
+   | Co odešlo                          | Čím se nahrazuje                    |
+   | ---------------------------------- | ----------------------------------- |
+   | text-shadow: var(--engrave), 12x   | ničím. Text nemá stín nikde a v žádném stupni. |
+   | zkosení box-shadow s --hi a --sh, 40x | jednou vrstvou ze žebříku elevace, tedy var(--e-1), --e-4, --e-8 nebo --e-24. Světlo je shora a vodorovný posun je vždycky 0. |
+   | světlá hrana box-shadow: 0 1px 0 var(--rule-l), 11x | ničím. Linka je jedna čára v barvě --rule-d, ne drážka se světlou hranou. |
+   | background: var(--steel), 6x       | ničím, nebo var(--plocha-2), když plocha doopravdy má mít vlastní podklad. |
+   | var(--smalt) v podkladu displeje   | ničím. Podklad je jedna plná barva. |
+   | body::after, zrno přes celou plochu | ničím. Ploše bez přechodu není proti čemu pruhovat. |
+   | vroubkování (repeating-conic-gradient) na knoflíku a medailonu | ničím. Medailon je kruhové tlačítko na elevaci 4, bez prstence. |
+   | .medallion .ring                   | zrušeno celé, viz řádek výš.        |
+   | barevný stín .pill.akcent.stin     | stínem ze žebříku. Stín je vždycky čistě černý ve třech vrstvách 0.2, 0.14 a 0.12. |
+   | tokeny --hi, --sh, --rule-l, --steel, --smalt, --glass-hi, --glass-mid, --glass-lift, --brush-op, --sheen-hi, --sheen-lo, --engrave, --engrave-2, --ryt-kresba | ničím. Byly to koeficienty materiálu a materiál skončil. |
+   | tokeny --e-2, --e-16, --h-s, --h-m, --h-l | žebříkem 0, 1, 4, 8, 24, viz oddíl TVAR A HLOUBKA. |
+
+   ZRUŠENÉ TŘÍDY.
+
+   | Třída  | Čím se nahrazuje                                          |
+   | ------ | --------------------------------------------------------- |
+   | .ein   | plochou 2 s obrysem: background: var(--plocha-2); box-shadow: inset 0 0 0 1px var(--rule-d). Zapuštění neexistuje. |
+   | .ryty  | ničím, byla to rytina do desky.                            |
+
+   TŘÍDY, KTERÉ DOKTRÍNA RUŠÍ, ALE OBRAZOVKY JE JEŠTĚ NOSÍ.
+   Zůstávají v souboru, protože smazat pravidlo pod živou značkou
+   znamená rozbít obrazovku, ne zploštit ji. Povrch už mají plochý:
+   zkosení, rytina i materiál z nich odešly výš uvedenými škrty, takže
+   dnes kreslí tvar bez hmoty. Až obrazovka sáhne po náhradě, ať tenhle
+   řádek smaže i s pravidlem.
+
+   Sloupec "v sazbě" je počet značek, které tu třídu 20. srpna doopravdy
+   nosí, změřeno grepem přes preview/screens a preview/moduly na
+   class="..."; sloupec "celkem" počítá i skript a šablony, tedy místa,
+   kde se třída jenom přidává a odebírá.
+
+   | Třída v etalonu | v sazbě | celkem | Čím se nahrazuje |
+   | --------------- | ------- | ------ | ---------------- |
+   | .flap, .flaps   |  6 | 13 | obyčejné číslo v T1 s font-variant-numeric: tabular-nums |
+   | .lever          | 12 | 17 | .q-vypinac (MUI Switch) |
+   | .medallion      |  1 | 13 | .q-btn.kolo na elevaci 4, uvnitř značka jako maska |
+   | .lamp           | 14 | 21 | .q-chip se slovem, nebo puntík 8 bodů plus slovo |
+   | .well           |  0 |  9 | .q-pole (MUI TextField outlined), nebo plocha 2 s obrysem |
+   | .groove         |  3 |  4 | .q-pole.vyplnene (MUI TextField filled) |
+   | .gauge          |  6 | 15 | .q-pruh (MUI LinearProgress) nebo .q-tocitko |
+   | .knob           |  0 |  3 | .q-jezdec (MUI Slider) nebo .q-pole |
+   | .dial a spol.   |  3 |  5 | .q-tocitko (MUI CircularProgress), nebo prostě číslo |
+   | .instrument     |  1 |  2 | .q-karta na elevaci 1 |
+   | .obj            |  1 |  2 | .q-papir nebo .q-karta |
+   | .chk            |  5 | 10 | .q-zatrzitko (MUI Checkbox) |
+   | .volic          |  3 |  9 | .q-segmenty (MUI ToggleButtonGroup) |
+
+   ČTYŘI SOUBORY SE ŽIVÝMI ODKAZY NA MRTVÉ TOKENY. Na 04-zakazky,
+   09-kasa, 10-zapis a 13-nastaveni se 20. srpna nesahalo, protože je
+   měla rozdělané souběžná dávka. Zbývá v nich devět deklarací, které
+   čtou --hi, --sh, --rule-l nebo --engrave. Nekreslí nic: var() na
+   nedefinovaný token je neplatný při výpočtu hodnoty, takže vlastnost
+   spadne na počáteční hodnotu, a ta je u box-shadow i text-shadow
+   none. Je to úklid, ne porucha, a patří do téže dávky, která tyhle
+   čtyři obrazovky přestavuje.
    ============================================================ */
 
 /* ===== Písmo ===== */
@@ -496,36 +568,50 @@
   --w-m: 2px;
   --w-l: 3px;
 
-  /* MUI elevace 1, 2, 4, 8 a 16. */
+  /* ŽEBŘÍK ELEVACE. Pět stupňů, 0, 1, 4, 8 a 24, a nic mezi tím.
+     Doktrína je vyjmenovává (03-design.md, oddíl Elevace) a brána je
+     drží v jediné kopii (preview/elevace.js:84, konstanta ELEVACE).
+     Recept je vždycky týž: tři vrstvy čisté černé s krytím 0.2 (umbra),
+     0.14 (penumbra) a 0.12 (ambient) a vodorovný posun 0, opsané ze
+     scratchpad/ui/_mui_material/package/styles/shadows.js.
+
+     CO ODSUD 20. SRPNA ODEŠLO A PROČ. Stály tu ještě --e-2 a --e-16,
+     tedy šestý a sedmý stupeň, a k tomu tři HeroUI stíny --h-s, --h-m
+     a --h-l. Doktrína zakazuje obojí jmenovitě: "Šestá úroveň elevace.
+     Pět stačilo MUI na Dialog i na Menu" a "Stín má jen to, co v ose z
+     doopravdy leží nad obsahem". HeroUI stín navíc není stín, je to
+     měkká záře s nulovým posunem plus obrysová linka 0.3, tedy druhá
+     soustava hloubky vedle první; dvě soustavy vedle sebe jsou přesně
+     ta nekázeň, kterou má minimalismus vyloučit.
+
+     ČÍM SE NAHRADILY: --e-2 stupněm 1, --e-16 stupněm 24, --h-s
+     stupněm 1, --h-m stupněm 8 (nabídka, vyskočení, našeptávač,
+     zvednutá plocha) a --h-l stupněm 8 u výsuvu a 24 u dialogu, tedy
+     přesně podle tabulky v oddílu Elevace. Pět stupňů, které vzorník
+     ukazuje navíc (2, 3, 6, 12 a 16), zůstává v preview/knihovna.css,
+     protože to je ukázka řady, ne stavební materiál. */
   --e-1: 0 2px 1px -1px rgba(0,0,0,0.2), 0 1px 1px 0 rgba(0,0,0,0.14), 0 1px 3px 0 rgba(0,0,0,0.12);
-  --e-2: 0 3px 1px -2px rgba(0,0,0,0.2), 0 2px 2px 0 rgba(0,0,0,0.14), 0 1px 5px 0 rgba(0,0,0,0.12);
   --e-4: 0 2px 4px -1px rgba(0,0,0,0.2), 0 4px 5px 0 rgba(0,0,0,0.14), 0 1px 10px 0 rgba(0,0,0,0.12);
   --e-8: 0 5px 5px -3px rgba(0,0,0,0.2), 0 8px 10px 1px rgba(0,0,0,0.14), 0 3px 14px 2px rgba(0,0,0,0.12);
-  --e-16: 0 8px 10px -5px rgba(0,0,0,0.2), 0 16px 24px 2px rgba(0,0,0,0.14), 0 6px 30px 5px rgba(0,0,0,0.12);
-
-  /* HeroUI boxShadow small, medium a large, světlá varianta. */
-  --h-s: 0 0 5px 0 rgb(0 0 0 / 0.02), 0 2px 10px 0 rgb(0 0 0 / 0.06), 0 0 1px 0 rgb(0 0 0 / 0.3);
-  --h-m: 0 0 15px 0 rgb(0 0 0 / 0.03), 0 2px 30px 0 rgb(0 0 0 / 0.08), 0 0 1px 0 rgb(0 0 0 / 0.3);
-  --h-l: 0 0 30px 0 rgb(0 0 0 / 0.04), 0 30px 60px 0 rgb(0 0 0 / 0.12), 0 0 1px 0 rgb(0 0 0 / 0.3);
-}
-
-/* HeroUI má pro tmavý motiv vlastní stíny s vnitřní světlou hranou,
-   viz default-layout.js:4 az 8. Bez ní by na černé nebylo vidět nic. */
-.skin-noc {
-  --h-s: 0 0 5px 0 rgb(0 0 0 / 0.05), 0 2px 10px 0 rgb(0 0 0 / 0.2), inset 0 0 1px 0 rgb(255 255 255 / 0.15);
-  --h-m: 0 0 15px 0 rgb(0 0 0 / 0.06), 0 2px 30px 0 rgb(0 0 0 / 0.22), inset 0 0 1px 0 rgb(255 255 255 / 0.15);
-  --h-l: 0 0 30px 0 rgb(0 0 0 / 0.07), 0 30px 60px 0 rgb(0 0 0 / 0.26), inset 0 0 1px 0 rgb(255 255 255 / 0.15);
+  --e-24: 0 11px 15px -7px rgba(0,0,0,0.2), 0 24px 38px 3px rgba(0,0,0,0.14), 0 9px 46px 8px rgba(0,0,0,0.12);
 }
 
 /* ===== Hloubky. Tři stupně, které si obrazovky vyžádají jménem. =====
 
    Dřív to byly dvojice odlesk plus stín, tedy měkké zkosení. Teď je to
-   elevace: e1 karta, e2 zvednutá karta, e3 vyskakovací plocha. ein býval
-   vnitřní stín důlku; důlek v plochém designu není, takže z něj zbyla
-   plocha 2 s linkou, což je MUI filled TextField. */
+   elevace ze žebříku výš: e1 karta (1), e2 lišta a zvednutá karta (4),
+   e3 vyskakovací plocha (8). Čtvrtý stupeň, 24, si jménem nevyžádala
+   žádná obrazovka: nosí ho dialog a zámek, a ty si ho berou přímo.
+
+   .ein tady stávala jako čtvrtá třída a byl to vnitřní stín důlku.
+   Zapuštění v ploché doktríně neexistuje (03-design.md, Elevace,
+   poslední odstavec), takže je zrušená. Nahrazuje ji plocha 2 s obrysem
+   1 bod, tedy MUI filled TextField: background: var(--plocha-2) plus
+   box-shadow: inset 0 0 0 1px var(--rule-d). Kdo ji na obrazovce
+   potkává, ať napíše tyhle dvě deklarace, ne novou třídu. */
 .e1 { box-shadow: var(--e-1); }
 .e2 { box-shadow: var(--e-4); }
-.e3 { box-shadow: var(--h-l); }
+.e3 { box-shadow: var(--e-8); }
 
 /* ============================================================
    SYSTÉMOVÁ NASTAVENÍ. Appka je neposlouchá, a je to rozhodnutí, ne
@@ -1612,7 +1698,7 @@ body.plochy .skupina { background: var(--panel-a); }
 /* Zvednutá karta, MUI elevace 4. Jen pro to, co se doopravdy zvedá:
    vysouvací plocha, přetažený řádek, otevřená nabídka. */
 .obj.zvednuta { box-shadow: var(--e-4); }
-.skin-noc .obj.zvednuta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d), var(--h-m); }
+.skin-noc .obj.zvednuta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d), var(--e-8); }
 /* Na povrchu předmětu není panel, takže tuš 3 změřená proti panelu tam
    neplatí. Materiálové pravidlo, ne záplata na jednu obrazovku: přebíjí
    se rovnou proměnná, takže si správnou tuš vezme každý potlačený text,
@@ -1650,7 +1736,6 @@ body.plochy .skupina { background: var(--panel-a); }
   inset: 0;
   border-radius: 50%;
   background: var(--brush) 0 0 / 168px 168px repeat;
-  
   pointer-events: none;
   /* Vlákno je v povrchu kovu, ne přes to, co na kovu leží. Bez toho by
      se brus táhl i přes ciferník pod sklem a přes značku v medailonu.
@@ -3547,10 +3632,11 @@ textarea.psaci { resize: none; line-height: 1.55; }
      OBRAZOVEK v preview/build.py, musí zároveň rozhodnout, co s tou
      rohatkou: buď pět stupňů navíc přiznat jménem, nebo vzorník
      Paperu zkrátit na žebřík. */
+  --e-2: 0 3px 1px -2px rgba(0,0,0,0.2), 0 2px 2px 0 rgba(0,0,0,0.14), 0 1px 5px 0 rgba(0,0,0,0.12);
   --e-3: 0 3px 3px -2px rgba(0,0,0,0.2), 0 3px 4px 0 rgba(0,0,0,0.14), 0 1px 8px 0 rgba(0,0,0,0.12);
   --e-6: 0 3px 5px -1px rgba(0,0,0,0.2), 0 6px 10px 0 rgba(0,0,0,0.14), 0 1px 18px 0 rgba(0,0,0,0.12);
   --e-12: 0 7px 8px -4px rgba(0,0,0,0.2), 0 12px 17px 2px rgba(0,0,0,0.14), 0 5px 22px 4px rgba(0,0,0,0.12);
-  --e-24: 0 11px 15px -7px rgba(0,0,0,0.2), 0 24px 38px 3px rgba(0,0,0,0.14), 0 9px 46px 8px rgba(0,0,0,0.12);
+  --e-16: 0 8px 10px -5px rgba(0,0,0,0.2), 0 16px 24px 2px rgba(0,0,0,0.14), 0 6px 30px 5px rgba(0,0,0,0.12);
 
   /* Prstenec zaostření. HeroUI má focus.DEFAULT na blue[500], tedy na
      téže hodnotě jako primární akcent (theme/dist/colors/semantic.js,
@@ -3606,26 +3692,50 @@ textarea.psaci { resize: none; line-height: 1.55; }
 }
 
 /* ============================================================
-   SPOLEČNÝ ZÁKLAD
+SPOLEČNÝ ZÁKLAD
 
    Zaostření z klávesnice. Etalon kreslí prstenec tuší (--ink)
-   a s !important, aby ho nepřebila obrazovka, která si na svých polích
-   ruší obrys. Součástky knihovny mají prstenec z tokenu focus, tedy
-   modrý, a musí ten !important přebít; jde to jedině vyšší specifičností
+   a s !important,
+aby ho nepřebila obrazovka,
+která si na svých polích
+   ruší obrys. Součástky knihovny mají prstenec z tokenu focus,
+tedy
+   modrý,
+a musí ten !important přebít; jde to jedině vyšší specifičností
    a taky !important. Je to jediné místo v knihovně s !important a je to
    vědomé: tvrzení "prstenec je vidět" nesmí jít přebít omylem ani jedním
    směrem.
 
    Proč vůbec jiná barva než tuš: prstenec z tuše splývá s obrysem
-   .q-btn.obrys a s linkou .q-pole.obrys, tedy přesně tam, kde se
+   .q-btn.obrys a s linkou .q-pole.obrys,
+tedy přesně tam,
+kde se
    nejčastěji ostří klávesnicí. Modrá 500 dá proti bílé ploše 4.9:1
-   a proti černé v Noci (blue 400 #338ef7) 7.6:1, tedy nad 3:1, které
+   a proti černé v Noci (blue 400 #338ef7) 7.6:1,
+tedy nad 3:1,
+které
    WCAG žádá po netextovém prvku. */
-:is(.q-btn, .q-fab, .q-chip.klik, .q-chip .smaz, .q-segment, .q-tab,
-    .q-polozka.klik, .q-nabidka-polozka, .q-strana, .q-vypinac,
-    .q-zatrzitko, .q-radio, .q-jezdec-hlava, .q-pole-vstup, .q-vyber-vstup,
-    .q-odkaz, .q-hvezda, .q-harmonika-hlava, .q-utrzek-kopie,
-    .q-tabulka th.razeni):focus-visible {
+:is(.q-btn,
+.q-fab,
+.q-chip.klik,
+.q-chip .smaz,
+.q-segment,
+.q-tab,
+.q-polozka.klik,
+.q-nabidka-polozka,
+.q-strana,
+.q-vypinac,
+.q-zatrzitko,
+.q-radio,
+.q-jezdec-hlava,
+.q-pole-vstup,
+.q-vyber-vstup,
+.q-odkaz,
+.q-hvezda,
+.q-harmonika-hlava,
+.q-utrzek-kopie,
+.q-tabulka th.razeni):focus-visible,
+.q-tabulka th.razeni).je-zaostreno {
   outline: var(--w-m) solid var(--prstenec) !important;
   outline-offset: 2px !important;
   z-index: 10;
@@ -3720,8 +3830,10 @@ textarea.psaci { resize: none; line-height: 1.55; }
   color: var(--ink);
   box-shadow: var(--e-1);
 }
-.q-btn.plny:hover { box-shadow: var(--e-4); }
-.q-btn.plny:active { box-shadow: var(--e-8); }
+.q-btn.plny:hover,
+.q-btn.plny.je-najeti { box-shadow: var(--e-4); }
+.q-btn.plny:active,
+.q-btn.plny.je-stisk { box-shadow: var(--e-8); }
 .q-btn.plny.akcent { background: var(--akcent); color: var(--akcent-tuz); }
 .q-btn.plny.uspech { background: var(--uspech); color: var(--uspech-tuz); }
 .q-btn.plny.varovani { background: var(--varovani); color: var(--varovani-tuz); }
@@ -3743,7 +3855,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .q-btn.obrys.uspech { border-color: var(--uspech); color: var(--uspech-tich-tuz); }
 .q-btn.obrys.varovani { border-color: var(--varovani); color: var(--varovani-tich-tuz); }
 .q-btn.obrys.pozor { border-color: var(--pozor); color: var(--pozor-tich-tuz); }
-.q-btn.obrys:hover { background: var(--dotek); }
+.q-btn.obrys:hover,
+.q-btn.obrys.je-najeti { background: var(--dotek); }
 
 /* Varianta holý, MUI text plus HeroUI light. MUI stahuje odsazení na
    8 bodů (Button.js:158, padding '6px 8px'), protože bez plochy nemá
@@ -3753,7 +3866,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .q-btn.holy.uspech { color: var(--uspech-tich-tuz); }
 .q-btn.holy.varovani { color: var(--varovani-tich-tuz); }
 .q-btn.holy.pozor { color: var(--pozor-tich-tuz); }
-.q-btn.holy:hover { background: var(--dotek); }
+.q-btn.holy:hover,
+.q-btn.holy.je-najeti { background: var(--dotek); }
 
 /* Varianta tichý, HeroUI flat (button.js:283). Plocha je barva stavu
    s krytím 0.2, tuš je tmavší stupeň téže barvy. V tokenech QuantX to
@@ -3787,13 +3901,17 @@ textarea.psaci { resize: none; line-height: 1.55; }
   border: var(--w-m) solid var(--ink);
   color: var(--ink);
 }
-.q-btn.duch:hover { background: var(--ink); color: var(--plocha-1); }
+.q-btn.duch:hover,
+.q-btn.duch.je-najeti { background: var(--ink); color: var(--plocha-1); }
 .q-btn.duch.akcent { border-color: var(--akcent); color: var(--akcent); }
-.q-btn.duch.akcent:hover { background: var(--akcent); color: var(--akcent-tuz); }
+.q-btn.duch.akcent:hover,
+.q-btn.duch.akcent.je-najeti { background: var(--akcent); color: var(--akcent-tuz); }
 .q-btn.duch.uspech { border-color: var(--uspech); color: var(--uspech-tich-tuz); }
-.q-btn.duch.uspech:hover { background: var(--uspech); color: var(--uspech-tuz); }
+.q-btn.duch.uspech:hover,
+.q-btn.duch.uspech.je-najeti { background: var(--uspech); color: var(--uspech-tuz); }
 .q-btn.duch.pozor { border-color: var(--pozor); color: var(--pozor-tich-tuz); }
-.q-btn.duch.pozor:hover { background: var(--pozor); color: var(--pozor-tuz); }
+.q-btn.duch.pozor:hover,
+.q-btn.duch.pozor.je-najeti { background: var(--pozor); color: var(--pozor-tuz); }
 
 /* Varianta stín, HeroUI shadow (button.js:265): plný podklad a pod ním
    velký barevný stín s krytím 0.4. Je to jediná varianta, která si
@@ -3892,7 +4010,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
   box-shadow: var(--e-4);
   transition: box-shadow var(--t-ovladac) var(--ease-inout);
 }
-.q-fab:hover { box-shadow: var(--e-8); }
+.q-fab:hover,
+.q-fab.je-najeti { box-shadow: var(--e-8); }
 .q-fab.mala { width: 40px; height: 40px; }
 .q-fab.stredni { width: 48px; height: 48px; }
 .q-fab.siroka { width: auto; height: 48px; padding: 0 16px; border-radius: 24px; }
@@ -3970,7 +4089,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
   opacity: 0.7;
   flex: none;
 }
-.q-chip .smaz:hover { opacity: 1; background: var(--dotek); }
+.q-chip .smaz:hover,
+.q-chip .smaz.je-najeti { opacity: 1; background: var(--dotek); }
 
 .q-chip.klik { cursor: pointer; position: relative; }
 .q-chip.klik::after {
@@ -3982,7 +4102,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
   height: var(--dotyk);
   transform: translateY(-50%);
 }
-.q-chip.klik:hover { background: var(--vybrano); }
+.q-chip.klik:hover,
+.q-chip.klik.je-najeti { background: var(--vybrano); }
 
 /* ============================================================
    ODZNAK. .q-odznak
@@ -4232,7 +4353,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
   text-align: left;
   cursor: pointer;
 }
-.q-harmonika-hlava:hover { background: var(--dotek); }
+.q-harmonika-hlava:hover,
+.q-harmonika-hlava.je-najeti { background: var(--dotek); }
 .q-harmonika-hlava .sipka {
   margin-left: auto;
   flex: none;
@@ -4309,7 +4431,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
   transform: translateY(-50%);
 }
 .q-tab[aria-selected="true"] { color: var(--ink); }
-.q-tab:hover { color: var(--ink-2); }
+.q-tab:hover,
+.q-tab.je-najeti { color: var(--ink-2); }
 .q-tabs-ukazatel {
   position: absolute;
   z-index: 0;
@@ -4319,7 +4442,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
   width: var(--tab-w, 33%);
   border-radius: var(--r-s);
   background: var(--plocha-1);
-  box-shadow: var(--h-s);
+  box-shadow: var(--e-1);
   transition: left var(--t-ovladac) var(--ease-out),
               width var(--t-ovladac) var(--ease-out);
 }
@@ -4374,7 +4497,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .q-tabulka.tesna th,
 .q-tabulka.tesna td { padding: 6px 16px; }
 .q-tabulka.zebra tbody tr:nth-child(odd) { background: var(--dotek); }
-.q-tabulka.najeti tbody tr:hover { background: var(--vybrano); }
+.q-tabulka.najeti tbody tr:hover,
+.q-tabulka.najeti tbody tr.je-najeti { background: var(--vybrano); }
 /* Řadicí hlavička. Šipka je vedle popisku a v klidu poloprůhledná,
    jak to dělá MUI TableSortLabel; bez ní by nebylo poznat, který
    sloupec se dá seřadit, dokud na něj někdo neklikne. */
@@ -4414,7 +4538,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
 }
 .q-polozka + .q-polozka { border-top: var(--w-s) solid var(--rule-d); }
 .q-polozka.klik { cursor: pointer; }
-.q-polozka.klik:hover { background: var(--dotek); }
+.q-polozka.klik:hover,
+.q-polozka.klik.je-najeti { background: var(--dotek); }
 .q-polozka[aria-selected="true"] { background: var(--vybrano); }
 .q-polozka > .znak { flex: none; min-width: 36px; color: var(--ink-3); }
 /* Dvouřádková položka. Telo je sloupec ze stejného důvodu jako hlava
@@ -4845,7 +4970,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
   transition: border-color var(--t-pole) var(--ease-out);
 }
 .q-pole-vstup::placeholder { color: var(--ink-3); }
-.q-pole-vstup:hover { border-color: var(--ink-3); }
+.q-pole-vstup:hover,
+.q-pole-vstup.je-najeti { border-color: var(--ink-3); }
 .q-pole-vstup:focus { border-color: var(--akcent); border-width: var(--w-m); padding: 15.5px 13px; outline: none; }
 /* Plovoucí popisek. V klidu leží v poli, po zaostření nebo po zaplnění
    vyjede na linku a zmenší se na tři čtvrtiny. Mezera v lince se dělá
@@ -4864,7 +4990,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
   transition: transform var(--t-pole) var(--ease-out), color var(--t-pole) var(--ease-out);
 }
 .q-pole.plove .q-pole-popisek,
-.q-pole:focus-within .q-pole-popisek {
+.q-pole:focus-within .q-pole-popisek,
+.q-pole.je-zaostreno .q-pole-popisek {
   transform: translate(0, -25.5px) scale(0.75);
   background: var(--pole-podklad);
   color: var(--akcent);
@@ -4888,7 +5015,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .q-pole.vypln .q-pole-vstup:focus { padding: 25px 12px 7px; border-bottom-width: var(--w-m); border-bottom-color: var(--akcent); }
 .q-pole.vypln .q-pole-popisek { left: 12px; top: 16px; }
 .q-pole.vypln.plove .q-pole-popisek,
-.q-pole.vypln:focus-within .q-pole-popisek { transform: translate(0, -9px) scale(0.75); background: none; }
+.q-pole.vypln:focus-within .q-pole-popisek,
+.q-pole.vypln.je-zaostreno .q-pole-popisek { transform: translate(0, -9px) scale(0.75); background: none; }
 
 /* Pole s ikonou. MUI InputAdornment; ikona nemění odsazení pole, jen
    ubere místo textu, aby přes ni text nenajel. */
@@ -4908,7 +5036,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
   border: var(--w-s) solid var(--rule-d);
   border-radius: var(--r-m);
 }
-.q-pole.stitky .obal:focus-within { border-color: var(--akcent); }
+.q-pole.stitky .obal:focus-within,
+.q-pole.stitky .obal.je-zaostreno { border-color: var(--akcent); }
 .q-pole.stitky .psani { flex: 1; min-width: 60px; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--t5); outline: none; }
 
 /* ===== Volič. .q-vyber =====
@@ -4945,7 +5074,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
   box-shadow: var(--e-8);
   overflow: hidden;
 }
-.skin-noc .q-naseptavac .nalezy { box-shadow: var(--h-m); border: var(--w-s) solid var(--rule-d); }
+.skin-noc .q-naseptavac .nalezy { box-shadow: var(--e-8); border: var(--w-s) solid var(--rule-d); }
 /* Shoda v nálezu. Zvýrazňuje se vahou, ne barvou: barevná část slova
    uvnitř řádku je čtvrtá barva na obrazovce a nenese nic, co by váha
    neunesla. */
@@ -4969,7 +5098,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
   background: var(--plocha-1);
   box-shadow: var(--e-8);
 }
-.skin-noc .q-nabidka { box-shadow: var(--h-m); border: var(--w-s) solid var(--rule-d); }
+.skin-noc .q-nabidka { box-shadow: var(--e-8); border: var(--w-s) solid var(--rule-d); }
 .q-nabidka-nadpis { padding: 8px 12px 4px; font-size: var(--t6); line-height: var(--t6-lh); letter-spacing: var(--t6-ls); text-transform: uppercase; color: var(--ink-3); }
 .q-nabidka-polozka {
   display: flex;
@@ -4988,7 +5117,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
   text-align: left;
   cursor: pointer;
 }
-.q-nabidka-polozka:hover { background: var(--dotek); }
+.q-nabidka-polozka:hover,
+.q-nabidka-polozka.je-najeti { background: var(--dotek); }
 .q-nabidka-polozka[aria-selected="true"] { background: var(--vybrano); }
 .q-nabidka-polozka.pozor { color: var(--pozor-tich-tuz); }
 .q-nabidka-polozka .zkratka { margin-left: auto; padding: 1px 4px; border-radius: 4px; font-size: var(--t6); color: var(--ink-3); }
@@ -5003,7 +5133,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .q-drobky { display: flex; flex-wrap: wrap; align-items: center; font-size: var(--t5); line-height: var(--t5-lh); color: var(--ink-3); }
 .q-drobky .oddel { margin: 0 8px; color: var(--ink-3); }
 .q-drobky a { color: var(--ink-2); text-decoration: none; }
-.q-drobky a:hover { text-decoration: underline; }
+.q-drobky a:hover,
+.q-drobky a.je-najeti { text-decoration: underline; }
 .q-drobky [aria-current="page"] { color: var(--ink); }
 
 /* Stránkování. MUI PaginationItem.js:71 az :73: nejmenší šířka 32,
@@ -5031,7 +5162,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
   cursor: pointer;
 }
 .q-strana::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--dotyk); transform: translateY(-50%); }
-.q-strana:hover { background: var(--dotek); }
+.q-strana:hover,
+.q-strana.je-najeti { background: var(--dotek); }
 .q-strana[aria-current="page"] { background: var(--akcent); color: var(--akcent-tuz); }
 
 /* Kroky. MUI StepConnector.js:52 posouvá spojku o 12 bodů, tedy o půl
@@ -5089,7 +5221,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
 
 /* Vyskočení, MUI Popover. Nemá vlastní odsazení, jen plochu a elevaci 8;
    obsah si odsazení nese sám. */
-.q-vyskok { border-radius: var(--r-m); background: var(--plocha-1); box-shadow: var(--h-m); padding: 12px; }
+.q-vyskok { border-radius: var(--r-m); background: var(--plocha-1); box-shadow: var(--e-8); padding: 12px; }
 .skin-noc .q-vyskok { border: var(--w-s) solid var(--rule-d); }
 
 /* Dialog. MUI Dialog.js:115 dává listu okraj 32 a strop šířky
@@ -5112,7 +5244,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
   border-radius: var(--r-l);
   background: var(--plocha-1);
   color: var(--ink);
-  box-shadow: var(--h-l);
+  box-shadow: var(--e-24);
   overflow: hidden;
 }
 .q-dialog-titulek { padding: 16px 24px 8px; font-size: var(--t3); line-height: var(--t3-lh); letter-spacing: var(--t3-ls); font-weight: 500; }
@@ -5126,7 +5258,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .q-vysuv {
   position: absolute;
   background: var(--plocha-1);
-  box-shadow: var(--h-l);
+  box-shadow: var(--e-8);
   transition: transform var(--t-plocha-in) var(--ease-out);
 }
 .q-vysuv.zleva { left: 0; top: 0; bottom: 0; width: 75%; border-radius: 0 var(--r-l) var(--r-l) 0; }
@@ -5180,7 +5312,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
   transition: background-color var(--t-stav) var(--ease-out);
 }
 .q-segment + .q-segment { border-left: var(--w-s) solid var(--rule-d); }
-.q-segment:hover { background: var(--dotek); }
+.q-segment:hover,
+.q-segment.je-najeti { background: var(--dotek); }
 .q-segment[aria-pressed="true"] { background: var(--vybrano); color: var(--ink); }
 
 /* Časová osa. MUI Timeline žije v @mui/lab, který v balíčcích na disku
@@ -5218,7 +5351,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
   color: var(--ink-2);
   font-size: var(--t5);
   line-height: var(--t5-lh);
-  box-shadow: var(--h-s);
+  box-shadow: var(--e-1);
 }
 
 /* Kód, HeroUI code.js:311: odsazení 8 na 4, neproporční písmo, tichá
@@ -5269,7 +5402,8 @@ textarea.psaci { resize: none; line-height: 1.55; }
   position: relative;
 }
 .q-utrzek-kopie::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--dotyk); height: var(--dotyk); transform: translate(-50%, -50%); }
-.q-utrzek-kopie:hover { background: var(--dotek); }
+.q-utrzek-kopie:hover,
+.q-utrzek-kopie.je-najeti { background: var(--dotek); }
 
 /* ============================================================
    ODKAZ, LIŠTA, MEZERA, STÍNOVANÁ PLOCHA
@@ -5279,9 +5413,11 @@ textarea.psaci { resize: none; line-height: 1.55; }
    sebou je trvalé podtržení hustší než text sám. Barva je akcent, tedy
    táž, jakou má tlačítko, protože obojí je akce. */
 .q-odkaz { color: var(--akcent); text-decoration: none; cursor: pointer; }
-.q-odkaz:hover { text-decoration: underline; }
+.q-odkaz:hover,
+.q-odkaz.je-najeti { text-decoration: underline; }
 .q-odkaz.tichy { color: var(--ink-2); }
-.q-odkaz.tichy:hover { color: var(--ink); }
+.q-odkaz.tichy:hover,
+.q-odkaz.tichy.je-najeti { color: var(--ink); }
 
 /* Lišta, HeroUI Navbar. navbar.js:259 dává obalu px-6 a mezeru 4, tedy
    24 a 16, a výšku z proměnné --navbar-height. Šedesát čtyři je HeroUI
@@ -7529,7 +7665,7 @@ body.plochy::after { display: none; }
                rozsvěcela kontrolka, takže se hláška a ukazatel nemůžou
                rozejít. -->
           <div class="q-alert varovani mt2" data-p="dphHlaska" role="status" hidden>
-            <span class="znak">!</span>
+            <span class="znak" data-p="dphHlaskaZnak" aria-hidden="true">!</span>
             <span class="telo">
               <span class="q-alert-titulek" data-p="dphHlaskaNadpis">Limit DPH se blíží</span>
               <span data-p="dphHlaskaText">Fakturaci nad limit jde přesunout jedině dopředu, přes Nový rok.</span>
@@ -7898,7 +8034,6 @@ body.plochy::after { display: none; }
 
   /* Nabídka je otevřená, medailon je proto zamáčknutý do lůžka. */
   .s-nabidka .medallion {
-    
     transform: translateX(-50%) translateY(2px);
   }
 </style>
@@ -8150,7 +8285,11 @@ body.plochy::after { display: none; }
      a částka nad milion si vedle něj drží vlastní sloupec. Nic nikdy
      nepřeteče z řádku ven. Je to ochrana proti obsahu, ne rozvržení,
      tak zůstává. */
-  .s-zakazky .item > div { min-width: 0; }
+  /* Sloupec s textem si bere, co zbude po iniciále a po částce. Bez
+     flexu by ho .item se svým space-between odsunul k pravé hraně
+     všude, kde částka chybí, tedy u péče a u poptávky, a řádek by se
+     četl obráceně než sousedé. */
+  .s-zakazky .item > div { min-width: 0; flex: 1; }
   .s-zakazky .item .txt,
   .s-zakazky .item .sub { overflow-wrap: anywhere; }
 
@@ -9161,9 +9300,11 @@ body.plochy::after { display: none; }
         <!-- STAV DOKLADU NESE ŠTÍTEK. Do téhle chvíle stál stav uvnitř
              popisku ("Faktura 002, po splatnosti"), tedy jako část věty,
              a nedal se přečíst dřív než ta věta. Štítek ho vytáhne ven
-             a obarví: úspěch, když je zaplaceno, pozor po splatnosti,
-             varování, když se čeká. Na podkladu, ze kterého se teprve
-             vystavuje, žádný stav není, tak se štítek nekreslí. -->
+             a obarví: pozor po splatnosti, varování, když se čeká. Třetí
+             stav, tedy zaplaceno, tady nikdy nebude: zaplacená faktura
+             z výběru zmizí, protože po ní není co dělat. Na podkladu, ze
+             kterého se teprve vystavuje, žádný stav není, tak se štítek
+             nekreslí vůbec. -->
         <div class="hstack mt2">
           <span class="q-chip mala" data-p="stav" hidden>Čeká</span>
           <span class="lbl" data-p="pod">Zakázka 001, předání</span>
@@ -9203,12 +9344,6 @@ body.plochy::after { display: none; }
           </div>
         </div>
 
-        <!-- Oznámení o vystavení. Kreslí ho modul po úkonu a sám ho po
-             chvíli sundá; v klidu tady není. Odchod je rychlejší než
-             příchod, protože přečtené oznámení nemá co dojíždět
-             (pohyb.css, oddíl Pohyb součástek knihovny). -->
-        <div class="q-toast mt2" data-p="toast" role="status" hidden></div>
-
         <!-- Ke které zakázce. Tabulka s řazením, ne seznam: nese tolik
              řádků, kolik má člověk rozdělaných zakázek, a hledá se v ní
              buď konkrétní číslo, nebo největší částka. Řádek se dá
@@ -9230,6 +9365,15 @@ body.plochy::after { display: none; }
         </div>
 
       </div>
+
+      <!-- Oznámení o hotovém úkonu. Kreslí ho modul a sám ho po čtyřech
+           vteřinách sundá; v klidu tady není. Leží MIMO telo schválně:
+           po vystavení poslední faktury se telo skryje a prázdno se
+           ukáže, a oznámení, které by zmizelo spolu s tím, co potvrzuje,
+           by potvrzení nedoručilo. Odchod je rychlejší než příchod,
+           protože přečtené oznámení nemá co dojíždět (pohyb.css, oddíl
+           Pohyb součástek knihovny). -->
+      <div class="q-toast mt2" data-p="toast" role="status" hidden></div>
 
       <div class="prazdno" data-p="prazdno" hidden>
         <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
@@ -9988,7 +10132,6 @@ body.plochy::after { display: none; }
     width: 14px;
     height: 9px;
     border-radius: 3px;
-    
     box-shadow: inset 0 0 0 1px var(--ink-3);
     left: calc(var(--p, 0) * (100% - 14px));
     transition: left 0.1s var(--ease);
@@ -10763,7 +10906,7 @@ body.plochy::after { display: none; }
            pak plocha (03-design.md, Dělicí linky). -->
       <div class="q-karta mt3" data-p="otevreny" hidden>
         <div class="q-karta-hlava">
-          <span class="q-avatar mala" data-p="otevrenyIni">D</span>
+          <span class="q-avatar mala" aria-hidden="true" data-p="otevrenyIni">D</span>
           <span class="telo">
             <span class="nadpis">Otevřený zápis</span>
             <span class="podnadpis" data-p="otevrenyKde">Zařazeno k 001 Klient A, z hlasu, před 2 h</span>
@@ -10807,12 +10950,16 @@ body.plochy::after { display: none; }
            z pohyb.css sám. Zpět vrátí zápisy do hromádky, tedy skutečně
            vrátí do dat, ne jen schová oznámení.
 
-           Role status je tu proto, že oznámení nahradilo hlášku rámu:
-           kdo appku poslouchá, se o zařazení musí dozvědět stejně jako
-           ten, kdo se dívá. Prázdné a skryté i ve statickém opisu,
-           a je to podmínka, ne úklid: cokoli by tu stálo, projde do
-           sestavené appky jako potvrzení úkonu, který se nikdy nestal. -->
-      <div class="q-toast mt3" data-p="toast" role="status" hidden>
+           Oznámení nemá roli status a je to schválně. Zařazení hlásí
+           i rám vlastní hláškou, tedy do odečítače obrazovky, a živá
+           oblast navíc by tutéž větu přečetla podruhé. Oznámení je
+           totéž sdělení pro oči.
+
+           Prázdné a skryté i ve statickém opisu, a je to podmínka,
+           ne úklid: cokoli by tu stálo, projde do sestavené appky
+           a zůstane tam ležet jako potvrzení úkonu, který se nikdy
+           nestal. -->
+      <div class="q-toast mt3" data-p="toast" hidden>
         <span data-p="toastText"></span>
         <button class="akce" type="button" data-akce="zpet">Zpět</button>
       </div>
@@ -11146,10 +11293,10 @@ body.plochy::after { display: none; }
     cursor: pointer;
   }
   .s-klienti .karta + .karta { margin-top: var(--s1); }
-  /* Stisk kartu domáčkne hlouběji. Guma se stlačí a odskočí, papír se vytlačí
-     a zůstane, takže se tu nic neposouvá, jen se prohloubí otisk. */
-  .s-klienti .karta:active {
-  }
+  /* Stisk kartu dřív domáčkl hlouběji vnitřním stínem. Vnitřní stín je
+     zapuštění a to v ploché doktríně neexistuje (03-design.md, Elevace,
+     odstavec Zapuštění neexistuje), takže tady stisk žádné vlastní
+     pravidlo nemá: nese ho společná stavová vrstva z etalonu. */
 
   /* Jméno a poslední kontakt na jedné lince. Dlouhé jméno klienta se zalomí
      uvnitř svého sloupce, počet dní si drží svůj a nezalamuje se nikdy.
@@ -11242,7 +11389,6 @@ body.plochy::after { display: none; }
     padding: 12px 0 0;
     border: 0;
     border-top: 1px solid var(--rule-d);
-    
     background: none;
     font: inherit;
     color: var(--ink);
@@ -12007,7 +12153,6 @@ body.plochy::after { display: none; }
     font-size: var(--t6);
     line-height: 1;
     color: var(--ink-3);
-    
     cursor: pointer;
   }
   .s-sliby .filtr .kdo.on { color: var(--ink); }
@@ -12785,11 +12930,9 @@ body.plochy::after { display: none; }
     font-size: var(--t6);
     line-height: 1.4;
     color: var(--ink-3);
-    
     padding-bottom: 9px;
     margin-bottom: 11px;
     border-bottom: 1px solid var(--rule-d);
-    
     overflow-wrap: anywhere;
   }
 
@@ -14626,11 +14769,27 @@ VYSTAVENÉ FAKTURY
      token a appka se z jeho prohlížeče ptá GitHub API. Rozhodnutí je
      Davidovo a je zapsané v hlavičce preview/gh.js.
 
-     Anatomie shora dolů, ve stavu nepřipojeno: hlava, věta o tom, co se
-     stane, pole na token s jediným vystouplým tlačítkem Připojit, návod
-     na vyrobení tokenu jen ke čtení a rytý seznam toho, co se stáhne
-     a co se nestáhne. Ve stavu připojeno: účet a den připojení, tlačítko
-     Importovat s průběhem, čísla posledního snímku a odhlášení.
+     TŘI SOUČÁSTKY, KTERÉ TU OD 20. SRPNA NESOU STAV:
+
+       q-alert   stav spojení, a nese ho ZÁVAŽNOSTÍ, ne jen slovem.
+                 Nepřipojeno je varování, protože nic z GitHubu se
+                 nenačte; připojeno je úspěch; nepovedený pokus je pozor.
+                 Do téhle chvíle to byl rytý popisek vpravo v hlavičce,
+                 tedy nejtišší tvar v celé appce pro nejdůležitější údaj
+                 na obrazovce.
+       q-kroky   tři kroky připojení: vyrobit token, vložit ho, stáhnout
+                 data. Připojení je proces a proces se kreslí schody:
+                 bez nich se z obrazovky nedalo poznat, že po vložení
+                 tokenu ještě něco přijde.
+       q-pole    pole na token s popiskem a nápovědou. Popisek plove nad
+                 obsahem, nápověda pod polem říká, kde token zůstane.
+
+     TOKEN SE DO POLE PÍŠE JAKO PASSWORD a nikdy se nikam nevypisuje
+     zpátky, ani zkrácený. Po uložení pole zmizí: co je v trezoru, se
+     z obrazovky číst nedá. VÝPLŇ (placeholder) tu žádná není a je to
+     pravidlo, ne úklid: dřív v ní stály předpony skutečných tokenů
+     a zástupný text tvaru klíče je pořád text tvaru klíče. Co má pole
+     přijmout, říká nápověda větou.
 
      Přihlašuje se člověk, ne přístroj. Trezor drží token pod id člověka
      z nastaveni.lide, takže si přístroj můžou podat dva lidi a token si
@@ -14638,13 +14797,10 @@ VYSTAVENÉ FAKTURY
      přihlášení pro každého z nás a stav ostatních má být čitelný, ne
      schovaný.
 
-     Token se do pole píše jako password a nikdy se nikam nevypisuje
-     zpátky, ani zkrácený. Po uložení pole zmizí: co je v trezoru, se
-     z obrazovky číst nedá.
-
-     Nevystupuje nic než jedno tlačítko naráz (Připojit NEBO Importovat),
-     rozpočet vystouplých ploch podle 03-design.md tím zůstává hluboko
-     pod 18 procenty. -->
+     PRŮBĚH IMPORTU JE NEURČITÝ PRUH, ne procenta. Import má nestejně
+     dlouhé kroky a falešné procento by lhalo přesněji než věta; neurčitý
+     pruh říká přesně to, co se ví, tedy že se pracuje. Věta pod ním
+     říká, na čem. -->
 <style>
   .s-pripojeni [hidden] { display: none !important; }
 
@@ -14654,41 +14810,22 @@ VYSTAVENÉ FAKTURY
      viz výsledek; tady je to zatím na obrazovce. */
   .s-pripojeni .back { font-family: inherit; }
 
-  /* Rytou větu .pod nese od kroku 21 etalon.css: čtyři obrazovky si ji
-     opisovaly se stejnými čtyřmi deklaracemi a čtvrté místo je ta chvíle,
-     kdy se součástka stěhuje do katalogu. */
-
-  /* Osamělý řádek seznamu. Seznam dělí řádky vlasovou linkou mezi nimi,
-     takže jediný řádek nemá linku žádnou a leží na desce nazdařbůh. Oba
-     takové řádky tady jsou ovládání, tedy rozbalení návodu a odhlášení,
-     a ovládání má mít v černobílé rytině hranu, po které se pozná, kde
-     začíná. Je to týž vzor jako čelo zásuvky v Settings, které si horní
-     linku kreslí taky. Stojí to jeden bod na řádek. */
-  .s-pripojeni .list.samota > :first-child {
-    border-top: 1px solid var(--rule-d);
-  }
-  /* Výška řádku je 44 bodů, tedy cíl dotyku z Přístupnosti (bod 9
-     v 03-design.md a totéž číslo v Apple HIG). Odsazení 16+16 nad
-     jedním řádkem textu dělalo 54 a deset bodů navíc nenese nic. */
-  .s-pripojeni .list > .item,
-  .s-pripojeni .list > .row {
-    box-sizing: border-box;
-    align-items: center;
-    min-height: 44px;
-    padding: 11px 0;
-  }
-
   /* Vzduch, který se dělí o zbytek desky. Nemá vlastní výšku, takže
      na krátké desce nezabere nic. Ve stavu nepřipojeno zbývá na iPhonu
      Air kolem sto padesáti bodů a bez tohohle by celé ležely pod
      posledním řádkem; takhle odsadí seznam lidí ke spodní hraně, kam
      patří, protože je to odpověď na jinou otázku než přihlášení.
-     Na stole vzduch nic nedělí: seznam lidí stojí v BOKU vedle formuláře,
-     ne pod ním, takže by z prázdného prvku byl prázdný řádek mřížky. */
+
+     CO TU STÁLO DO 20. SRPNA: @media (min-width: 900px) s display: none
+     na téhle mezeře. Byl to dotaz, který na jedné šířce PRVEK VYPÍNAL,
+     a takové pravidlo doktrína zakazuje (docs/03-design.md, oddíl
+     ZÁVAZNÉ PRAVIDLO). Zrušit se dalo bez náhrady: na stole je plocha
+     mřížka drah a flex: 1 v ní nedělá nic, takže mezera vyjde na nula
+     bodů sama od sebe. Hustý tok mřížky zůstává, ten mění pořadí drah,
+     ne počet prvků ani tvar součástky. */
   .s-pripojeni .vzduch { flex: 1 1 0; min-height: 0; }
 
   @media (min-width: 900px) {
-    .s-pripojeni .vzduch { display: none; }
     /* Hustý tok mřížky. Seznam lidí stojí ve značkách až za ČELEM (kvůli
        tabulátoru), takže by ho mřížka bez dense položila do řádku, ve
        kterém se ČELO zrovna nachází, tedy pod celý formulář. S dense
@@ -14696,46 +14833,20 @@ VYSTAVENÉ FAKTURY
     body.app .view > .screen.s-pripojeni > .stage { grid-auto-flow: row dense; }
   }
 
-  /* Pole na token. Zapuštěné lůžko jako ostatní pole appky, jen přes
-     celou šířku a s písmem, ve kterém se dá poznat nula od O. */
-  .s-pripojeni .token {
-    box-sizing: border-box;
-    width: 100%;
-    padding: 14px 12px;
-    border: 0;
-    border-radius: 10px;
-    font: inherit;
-    font-size: 13px;
+  /* Pole na token. Součástka drží tvar, tady se jen dosadí písmo,
+     ve kterém se dá poznat nula od velkého O, a prostrkání, aby se
+     v dlouhém řetězci daly počítat znaky očima. */
+  .s-pripojeni .token .q-pole-vstup {
+    font-size: var(--t5);
     letter-spacing: 0.04em;
-    color: var(--ink);
-    background: linear-gradient(145deg, var(--well-a), var(--well-b));
-  }
-  .s-pripojeni .token::placeholder { color: var(--ink-3); letter-spacing: 0.02em; }
-
-  /* Průběh importu. Není to ukazatel procent, je to věta: import má
-     nestejně dlouhé kroky a falešné procento by lhalo přesněji než
-     věta, která říká, co se zrovna děje. */
-  .s-pripojeni .prubeh {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 20px;
-  }
-  /* Značka, která dýchá, dokud import běží. Nic neproblikává (doktrína
-     pohybu, bod 3): dýchání je pomalé natolik, aby bylo poznat, že
-     přístroj žije, a málo na to, aby to tahalo oko. Keyframes dychani
-     jsou v pohyb.css a jsou globální. */
-  .s-pripojeni .prubeh i {
-    flex: none;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--ink-2);
-    animation: dychani 1.5s ease-in-out infinite;
   }
 
-  /* Řádek člověka. Kdo je já, má rytou tečku před jménem, stejnou
-     známkou jako aktivní slot v liště. */
+  /* Průběh importu. Neurčitý pruh a pod ním věta o tom, co se zrovna
+     děje; pruh říká, že se pracuje, věta na čem. */
+  .s-pripojeni .prubeh { min-height: 20px; }
+
+  /* Řádek člověka. Kdo je já, má tečku před jménem, stejnou známkou
+     jako aktivní slot v liště. */
   .s-pripojeni .kdo .row .k { display: flex; align-items: center; gap: 7px; }
   .s-pripojeni .kdo .tecka {
     flex: none;
@@ -14756,17 +14867,22 @@ VYSTAVENÉ FAKTURY
 
     <div class="stage">
 
-      <!-- Hlavička je jeden řádek, ne dva. Vlevo šipka zpátky se jménem
-           obrazovky, vpravo stav připojení, který sem píše 73-pripojeni.js.
-           Dřív pod sebou stály PŘIPOJENÍ a GITHUB, tedy dvakrát totéž
-           dvěma slovy. Apple HIG žádá v hlavičce jeden název a k němu
-           doplňkový údaj vpravo. Ušetří to 41 bodů. -->
+      <!-- Hlavička je jeden řádek. Stav připojení v ní do 20. srpna
+           stával jako rytý popisek vpravo; přestěhoval se o řádek níž do
+           hlášení, protože závažnost se nedá napsat velikostí písma. -->
       <div class="head-line mt3">
         <button class="back" data-back>
           <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
           <span class="lbl">GitHub</span>
         </button>
-        <span class="lbl" data-p="stav">Nepřipojeno</span>
+      </div>
+
+      <!-- Stav spojení. Závažnost nese plocha hlášení, slovo v něm říká
+           totéž bez barvy: barva sama informaci nést nesmí. Třídu
+           závažnosti přehazuje 73-pripojeni.js. -->
+      <div class="q-alert varovani mt2" data-p="stavBox">
+        <span class="znak" aria-hidden="true">!</span>
+        <span class="telo" data-p="stav">Nepřipojeno</span>
       </div>
 
       <!-- ============================================================
@@ -14774,7 +14890,7 @@ VYSTAVENÉ FAKTURY
            ============================================================ -->
       <div data-p="odpojeno">
 
-        <div class="title mt2" data-p="pozdrav">Přihlas se, Davide</div>
+        <div class="title mt3" data-p="pozdrav">Přihlas se, Davide</div>
         <!-- Dvě věty místo tří. Slib je pořád celý, jen se neopakuje:
              "nikam se neodesílá" nahoře a "odesílá se jedině token,
              a jedině GitHubu" o kus níž říkaly jedno dvakrát, každá
@@ -14782,19 +14898,37 @@ VYSTAVENÉ FAKTURY
         <div class="txt dim mt2">Token zůstane v tomhle přístroji a jde
           jedině GitHubu. Appka se z něj ptá na tvoje čísla, nic nezapisuje.</div>
 
-        <label class="lbl mt3" for="gh-token">Token</label>
-        <input class="token mt1" id="gh-token" type="password" inputmode="text"
-               autocomplete="off" autocapitalize="off" spellcheck="false"
-               data-pole="token" placeholder="github_pat_ nebo ghp_">
-
-        <div class="center mt2">
-          <button class="pill solid" data-akce="pripoj">Připojit</button>
+        <!-- Tři kroky připojení. Značku kroku přehazuje modul: dokud
+             token není, svítí první, po připojení druhý a po prvním
+             importu je hotovo všechno. -->
+        <div class="q-kroky mt3" data-p="kroky">
+          <div class="q-krok ted"><span class="q-krok-znak">1</span><span class="nazev">Vyrobit</span></div>
+          <i class="q-krok-spojka"></i>
+          <div class="q-krok"><span class="q-krok-znak">2</span><span class="nazev">Vložit</span></div>
+          <i class="q-krok-spojka"></i>
+          <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Stáhnout</span></div>
         </div>
 
-        <!-- Prázdné hlášení nemá zabírat řádek. Skryté je i ve statickém
-             opisu, protože 73-pripojeni.js hidden stejně přehazuje podle
-             toho, jestli je co říct. -->
-        <div class="pod mt1 center" data-p="chyba" role="alert" hidden></div>
+        <div class="q-pole token mt3">
+          <input class="q-pole-vstup" id="gh-token" type="password" inputmode="text"
+                 autocomplete="off" autocapitalize="off" spellcheck="false"
+                 data-pole="token" aria-describedby="gh-token-pod">
+          <label class="q-pole-popisek" for="gh-token">Token z GitHubu</label>
+          <div class="q-pole-napoveda" id="gh-token-pod">Vlož ho ze schránky.
+            Zůstane v tomhle přístroji a nikam se nevypisuje zpátky.</div>
+        </div>
+
+        <div class="center mt2">
+          <button class="q-btn plny akcent" type="button" data-akce="pripoj">Připojit</button>
+        </div>
+
+        <!-- Nepovedený pokus. Prázdné hlášení nemá zabírat řádek, tak je
+             skryté i ve statickém opisu: 73-pripojeni.js hidden stejně
+             přehazuje podle toho, jestli je co říct. -->
+        <div class="q-alert pozor mt2" data-p="chybaBox" hidden>
+          <span class="znak" aria-hidden="true">&times;</span>
+          <span class="telo" data-p="chyba" role="alert"></span>
+        </div>
 
         <!-- Slib zůstává na desce, podrobnost je za ťuknutím. Schovat
              za rozbalení se smí to, co si člověk přečte jednou (jak
@@ -14804,11 +14938,12 @@ VYSTAVENÉ FAKTURY
           repozitáře a tvoje commity. Nestahuje se obsah commitů, diffy,
           texty issues ani cizí osobní údaje.</div>
 
-        <div class="list samota mt2">
-          <div class="item" data-akce="podrobnost" role="button" tabindex="0" aria-expanded="false">
-            <div><span class="txt">Co přesně a jaký token vyrobit</span></div>
-            <span class="side txt tab" data-p="podrobnostZnak">Ukázat</span>
-          </div>
+        <div class="q-seznam mt2">
+          <button class="q-polozka klik" type="button" data-akce="podrobnost"
+                  aria-expanded="false">
+            <span class="telo"><span>Co přesně a jaký token vyrobit</span></span>
+            <span class="akce"><span class="q-chip mala" data-p="podrobnostZnak">Ukázat</span></span>
+          </button>
         </div>
 
         <div class="rozbal" data-p="podrobnostVypis" hidden>
@@ -14842,19 +14977,25 @@ VYSTAVENÉ FAKTURY
 
         <!-- Účet je jméno, ne číslo, takže titulek a ne hero: hero má
              62 bodů a delší přezdívka by z něj vytekla ven. -->
-        <div class="title mt2" data-p="ucet">dawe583</div>
+        <div class="title mt3" data-p="ucet">dawe583</div>
         <div class="pod mt1" data-p="odkdy">Připojeno 14. srpna.</div>
 
         <div class="center mt3">
-          <button class="pill solid" data-akce="import">Importovat data</button>
+          <button class="q-btn plny akcent" type="button" data-akce="import">Importovat data</button>
         </div>
 
-        <div class="prubeh mt2 center" data-p="prubeh" hidden>
-          <i class="tep"></i>
-          <span class="txt dim" data-p="prubehText">Beru mřížku příspěvků</span>
+        <!-- Průběh importu. Neurčitý pruh říká, že se pracuje, věta pod
+             ním na čem: import má nestejně dlouhé kroky a procento by
+             lhalo přesněji než věta. -->
+        <div class="prubeh mt2" data-p="prubeh" hidden>
+          <div class="q-pruh neurcity"><i class="dil"></i><i class="dil2"></i></div>
+          <div class="pod mt1 center" data-p="prubehText">Beru mřížku příspěvků</div>
         </div>
 
-        <div class="pod mt1 center" data-p="chyba2" role="alert" hidden></div>
+        <div class="q-alert pozor mt2" data-p="chyba2Box" hidden>
+          <span class="znak" aria-hidden="true">&times;</span>
+          <span class="telo" data-p="chyba2" role="alert"></span>
+        </div>
 
         <div data-p="snimek" hidden>
           <span class="lbl mt4">Poslední snímek</span>
@@ -14875,15 +15016,16 @@ VYSTAVENÉ FAKTURY
           <div class="pod mt1" data-p="snZdroj">Mřížka z kalendáře příspěvků GitHubu.</div>
         </div>
 
-        <!-- Odhlášení je řádek, ne tlačítko. Vystouplý předmět smí být
-             na desce jeden (03-design.md) a je jím Importovat: to je
-             věc, kvůli které se sem chodí. Odhlášení je úkon jednou za
-             život přístroje a řádek na něj stačí. -->
-        <div class="list tight samota mt4">
-          <div class="row" data-akce="odhlas" role="button" tabindex="0">
-            <span class="k">Odhlásit a smazat token</span>
-            <span class="v muted">nevratné</span>
-          </div>
+        <!-- Odhlášení je řádek, ne tlačítko. Hlavní akce téhle polohy je
+             Importovat, tedy věc, kvůli které se sem chodí; odhlášení je
+             úkon jednou za život přístroje a řádek na něj stačí. -->
+        <div class="q-seznam mt4">
+          <button class="q-polozka klik" type="button" data-akce="odhlas">
+            <span class="telo">
+              <span>Odhlásit a smazat token</span>
+              <span class="druhy">nevratné</span>
+            </span>
+          </button>
         </div>
         <div class="pod mt1">Smaže token z tohohle přístroje i stažený snímek.
           Na GitHubu token dál platí, tam ho zruš zvlášť.</div>
@@ -14953,10 +15095,26 @@ VYSTAVENÉ FAKTURY
      prázdné ve zdroji, v galerii i v appce a modul ho po každém pokusu
      maže. Ani výplň (placeholder) tu žádné pole nemá, a to z obou stran:
      value se odklízí jen pro appku, v commitnutém nahled/index.html by
-     zůstala ležet, a šedá výplň v drážce propadá kontrastem, protože se
-     měří jako obsah. Popisek proto nese rytý .lbl nad polem, svázaný
-     s polem přes for a id; aria-label na polích NENÍ, přebíjel by
-     viditelný popisek a musel by se s ním držet v souladu ručně.
+     zůstala ležet, a šedá výplň propadá kontrastem, protože se měří jako
+     obsah. Popisek proto nese q-pole-popisek nad polem, svázaný s polem
+     přes for a id; aria-label na polích NENÍ, přebíjel by viditelný
+     popisek a musel by se s ním držet v souladu ručně.
+
+     ČTYŘI SOUČÁSTKY, KTERÉ TU OD 20. SRPNA NESOU STAV:
+
+       q-pole     pole s plovoucím popiskem a nápovědou pod ním. Nápověda
+                  říká, co se do pole smí napsat, tedy věc, kterou dřív
+                  neříkalo nic: popisek nad drážkou nesl jen jméno pole.
+       q-alert    odmítnutý pokus. Závažnost nese plocha, ne velikost
+                  písma; do 20. srpna to byla nejtišší věta na obrazovce
+                  a byla to jediná odpověď serveru.
+       q-tocitko  čekání na server. Dýchající tečka, která tu stávala,
+                  neříkala, jestli se něco děje, nebo jestli appka jen
+                  žije; točítko se točí jedině tehdy, když se čeká.
+       q-chip     stav serveru, štítek s tečkou. Barvu dostane jen řádek
+                  Server, protože dosažitelnost je dobrá zpráva nebo
+                  špatná; registrace a potvrzování jsou fakt, ne stav,
+                  a barvu nemají.
 
      Anatomie shora dolů, nikdo nepřihlášen: hlava se stavem vpravo,
      nadpis, věta o tom, co se tady dělá, pole na e-mail nebo přezdívku
@@ -14993,23 +15151,12 @@ VYSTAVENÉ FAKTURY
   .s-prihlaseni .head-line { justify-content: flex-end; }
   .s-prihlaseni .head-line .back { margin-right: auto; }
 
-  /* Pole je drážka, ne krabice. Materiál drží etalon, tady se z něj jen
-     sundá výbava, kterou prohlížeč přidává inputům, a obsah se obarví
-     inkoustem, protože je to obsah. Vlastní třída pole se schválně
-     nevyrábí: .token z 33-pripojeni v seznamech, podle kterých se měří
-     podklad a plochý režim, není, takže se nikde nezměří a v plochém
-     režimu zmizí. Drážka projde obojím. */
-  .s-prihlaseni .groove {
-    width: 100%;
-    display: block;
-    font: inherit;
-    font-size: 14px;
-    color: var(--ink);
-    border: 0;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-  .s-prihlaseni .groove:focus { outline: none; }
+  /* CO TU STÁLO DO 20. SRPNA: vlastní třída .groove, tedy zapuštěná
+     drážka z etalonu i s ruční sazbou písma a zrušeným rámem. Pole je od
+     téhle chvíle q-pole z knihovny, které nese obrys, plovoucí popisek
+     i nápovědu, tedy tvar z MUI OutlinedInput. Vlastní pravidlo po něm
+     nezbylo žádné a je to tak správně: co má knihovna, se nekreslí
+     podruhé. */
 
   /* Rytý mikropopisek pod poli a pod řádkem odhlášení. Stejné rozměry
      jako na ostatních obrazovkách, definuje si ho každá zvlášť. */
@@ -15019,17 +15166,11 @@ VYSTAVENÉ FAKTURY
     color: var(--ink-3);
   }
 
-  /* Osamělý řádek seznamu. Seznam dělí řádky vlasovou linkou mezi nimi,
-     takže jediný řádek nemá linku žádnou a leží na desce nazdařbůh.
-     Ovládání má mít v černobílé rytině hranu, po které se pozná, kde
-     začíná. Týž vzor jako v 33-pripojeni.
-
-     KAŽDÝ SKRÝVANÝ ŘÁDEK MÁ VLASTNÍ SEZNAM, ne společný. Hrana visí na
-     :first-child, takže ve společném seznamu by ji nesl řádek, který
-     je zrovna skrytý, a viditelný řádek pod ním by zůstal bez hrany. */
-  .s-prihlaseni .list.samota > :first-child {
-    border-top: 1px solid var(--rule-d);
-  }
+  /* KAŽDÝ SKRÝVANÝ ŘÁDEK MÁ VLASTNÍ SEZNAM, ne společný. Vlasová linka
+     je v komponentě mezi sousedními položkami (.q-polozka + .q-polozka),
+     takže ve společném seznamu by ji nesl i řádek, který je zrovna
+     skrytý, a nad viditelným řádkem pod ním by zůstala viset linka bez
+     souseda. */
 
   /* CO TU STÁLO DO KROKU KOMPOZICE a proč je to pryč: místní přepis
      hustoty řádku (min-height 44, padding-top a padding-bottom 11).
@@ -15039,26 +15180,18 @@ VYSTAVENÉ FAKTURY
      vysvětloval by stav, který už neplatí. Zrušený je i box-sizing,
      ten drží hvězdičkové pravidlo v etalon.css:504. */
 
-  /* Průběh přihlášení. Není to ukazatel procent, je to věta: dotaz na
-     server trvá pokaždé jinak dlouho a falešné procento by lhalo
-     přesněji než věta. */
+  /* Průběh přihlášení. Není to ukazatel procent, je to točítko a věta:
+     dotaz na server trvá pokaždé jinak dlouho a falešné procento by
+     lhalo přesněji než věta. Točítko nese pohyb samo (q-tocitko
+     v knihovna.css), tady se jen postaví vedle věty.
+     Do 20. srpna tu dýchala tečka o sedmi bodech. Dýchání říkalo, že
+     přístroj žije, ne že se na něco čeká, a to jsou dvě různé věci. */
   .s-prihlaseni .prubeh {
     display: flex;
     align-items: center;
-    gap: 8px;
-    min-height: 20px;
-  }
-  /* Značka, která dýchá, dokud se čeká na odpověď. Nic neproblikává
-     (doktrína pohybu, bod 3): dýchání je pomalé natolik, aby bylo
-     poznat, že přístroj žije, a málo na to, aby to tahalo oko.
-     Keyframes dychani jsou v pohyb.css a jsou globální. */
-  .s-prihlaseni .prubeh i {
-    flex: none;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--ink-2);
-    animation: dychani 1.5s ease-in-out infinite;
+    justify-content: center;
+    gap: 12px;
+    min-height: 32px;
   }
 
   /* Vzduch, který si vezme, co na desce zbylo. Nemá vlastní výšku, takže
@@ -15067,18 +15200,15 @@ VYSTAVENÉ FAKTURY
      schválně. */
   .s-prihlaseni .vzduch { flex: 1 1 0; min-height: 0; }
 
-  /* Tři údaje nad nabídkou prvního srovnání. Vrací se jim hustá hustota
-     36 bodů (8 + 20 + 8), kterou má .list.tight v etalonu a kterou jim
-     pravidlo o 44 bodech výš přepisuje na 44. Je to správně obojí: 44 je
-     minimální cíl dotyku a platí na řádky, do kterých se ťuká, kdežto
-     tyhle tři řádky jsou čtení, ne ovládání, a tam by 44 jen roztáhlo
-     oddíl o dvacet čtyři bodů bez jediného slova navíc. Tři cesty pod
-     nimi ťukací JSOU a 44 si nechávají. */
-  .s-prihlaseni .list.udaje > .row {
-    min-height: 0;
-    padding-top: 8px;
-    padding-bottom: 8px;
-  }
+  /* Tři údaje nad nabídkou prvního srovnání zůstávají .list z etalonu,
+     tedy dvojice popisek a hodnota. Není to q-seznam a nemá být: do
+     těchhle řádků se neťuká, čte se z nich údaj, a knihovna sama píše,
+     že kde se čte údaj, patří .list (knihovna.css, oddíl SEZNAM).
+
+     Řádky stavu serveru nesou místo holé hodnoty štítek s tečkou, tedy
+     q-chip. Tuš štítku je vlastní, takže se dvojice srovná na střed, ne
+     na účaří: štítek je plocha o 24 bodech a na účaří by visel. */
+  .s-prihlaseni .list .row:has(.q-chip) { align-items: center; }
 </style>
 
 <div class="phone">
@@ -15125,22 +15255,29 @@ VYSTAVENÉ FAKTURY
              Autocomplete username a current-password jsou dvojice, na
              kterou iOS nabídne klíčenku, a username je i pro přezdívku
              ten správný popis. -->
-        <label class="lbl mt2" for="prih-mail">E-mail nebo přezdívka</label>
-        <input class="groove mt1" id="prih-mail" type="text" inputmode="email" enterkeyhint="next"
-               autocomplete="username" autocapitalize="off" spellcheck="false"
-               data-pole="prihMail" aria-describedby="prih-hlas">
-
-        <label class="lbl mt2" for="prih-heslo">Heslo</label>
-        <input class="groove mt1" id="prih-heslo" type="password" enterkeyhint="go"
-               autocomplete="current-password" autocapitalize="off" spellcheck="false"
-               data-pole="prihHeslo" aria-describedby="prih-hlas">
-
-        <div class="center mt2">
-          <button class="pill solid" data-akce="prihlas">Přihlásit</button>
+        <div class="q-pole mt3">
+          <input class="q-pole-vstup" id="prih-mail" type="text" inputmode="email" enterkeyhint="next"
+                 autocomplete="username" autocapitalize="off" spellcheck="false"
+                 data-pole="prihMail" aria-describedby="prih-mail-pod prih-hlas">
+          <label class="q-pole-popisek" for="prih-mail">E-mail nebo přezdívka</label>
+          <div class="q-pole-napoveda" id="prih-mail-pod">Přezdívka stačí, zavináč být nemusí.</div>
         </div>
 
-        <div class="prubeh mt2 center" data-p="prihPrubeh" hidden>
-          <i></i><span class="txt dim">Ověřuji u serveru</span>
+        <div class="q-pole mt2">
+          <input class="q-pole-vstup" id="prih-heslo" type="password" enterkeyhint="go"
+                 autocomplete="current-password" autocapitalize="off" spellcheck="false"
+                 data-pole="prihHeslo" aria-describedby="prih-heslo-pod prih-hlas">
+          <label class="q-pole-popisek" for="prih-heslo">Heslo</label>
+          <div class="q-pole-napoveda" id="prih-heslo-pod">Nikam se neukládá, jen se odešle k ověření.</div>
+        </div>
+
+        <div class="center mt3">
+          <button class="q-btn plny akcent" type="button" data-akce="prihlas">Přihlásit</button>
+        </div>
+
+        <div class="prubeh mt2" data-p="prihPrubeh" hidden>
+          <div class="q-tocitko" aria-hidden="true"></div>
+          <span class="txt dim">Ověřuji u serveru</span>
         </div>
 
         <!-- Hlášení o posledním pokusu. Prázdné a skryté i ve statickém
@@ -15150,28 +15287,31 @@ VYSTAVENÉ FAKTURY
              ležet jako chyba, která se nikdy nestala. Obě pole na něj
              ukazují přes aria-describedby, takže čtečka řekne důvod
              u pole, kterého se týká. -->
-        <div class="pod mt1 center" id="prih-hlas" data-p="prihChyba" role="alert" hidden></div>
+        <div class="q-alert pozor mt2" data-p="prihChybaBox" hidden>
+          <span class="znak" aria-hidden="true">&times;</span>
+          <span class="telo" id="prih-hlas" data-p="prihChyba" role="alert"></span>
+        </div>
 
         <!-- Znovuposlání potvrzovacího mailu. Odkrývá se JEDINĚ po chybě
              email_not_confirmed, tedy tehdy, když účet existuje a čeká
              na potvrzení; jinde by to byla nabídka poslat mail komukoliv.
              Po odeslání se na minutu zamkne a hodnota vpravo odpočítává. -->
-        <div class="list samota mt3" data-p="prihZnovuBox" hidden>
-          <div class="row" data-akce="potvrzeni" role="button" tabindex="0">
-            <span class="k">Poslat potvrzení znovu</span>
-            <span class="v muted" data-p="prihZnovuStav">e-mailem</span>
-          </div>
+        <div class="q-seznam mt3" data-p="prihZnovuBox" hidden>
+          <button class="q-polozka klik" type="button" data-akce="potvrzeni">
+            <span class="telo"><span>Poslat potvrzení znovu</span></span>
+            <span class="akce"><span class="q-chip mala" data-p="prihZnovuStav">e-mailem</span></span>
+          </button>
         </div>
 
         <!-- Odkaz na nové heslo. Odkrývá se po odmítnutých údajích a po
              vypršelém odkazu z mailu, tedy v obou chvílích, kdy si heslo
              člověk nevybaví. Týž zámek na minutu, protože server počítá
              odeslané maily, ne stisky tlačítek. -->
-        <div class="list samota mt2" data-p="prihObnovaBox" hidden>
-          <div class="row" data-akce="obnova" role="button" tabindex="0">
-            <span class="k">Poslat odkaz na nové heslo</span>
-            <span class="v muted" data-p="prihObnovaStav">e-mailem</span>
-          </div>
+        <div class="q-seznam mt2" data-p="prihObnovaBox" hidden>
+          <button class="q-polozka klik" type="button" data-akce="obnova">
+            <span class="telo"><span>Poslat odkaz na nové heslo</span></span>
+            <span class="akce"><span class="q-chip mala" data-p="prihObnovaStav">e-mailem</span></span>
+          </button>
         </div>
 
         <div class="pod mt2">Heslo se nikam neukládá, jen přihlášení.</div>
@@ -15190,15 +15330,18 @@ VYSTAVENÉ FAKTURY
           <div class="list tight mt1">
             <div class="row">
               <span class="k">Server</span>
-              <span class="v muted" data-p="srvServer">zjišťuje se</span>
+              <span class="v"><span class="q-chip mala prijel" data-p="srvServerChip"><i
+                class="tecka" aria-hidden="true"></i><span data-p="srvServer">zjišťuje se</span></span></span>
             </div>
             <div class="row">
               <span class="k">Registrace</span>
-              <span class="v muted" data-p="srvReg">zjišťuje se</span>
+              <span class="v"><span class="q-chip mala prijel"><i
+                class="tecka" aria-hidden="true"></i><span data-p="srvReg">zjišťuje se</span></span></span>
             </div>
             <div class="row">
               <span class="k">Potvrzování mailem</span>
-              <span class="v muted" data-p="srvPotvrz">zjišťuje se</span>
+              <span class="v"><span class="q-chip mala prijel"><i
+                class="tecka" aria-hidden="true"></i><span data-p="srvPotvrz">zjišťuje se</span></span></span>
             </div>
           </div>
         </div>
@@ -15219,20 +15362,27 @@ VYSTAVENÉ FAKTURY
         <div class="txt dim mt2">Odkaz z mailu platí. Vymysli nové heslo,
           appka ho nastaví a rovnou tě přihlásí.</div>
 
-        <label class="lbl mt3" for="prih-nove">Nové heslo</label>
-        <input class="groove mt1" id="prih-nove" type="password" enterkeyhint="go"
-               autocomplete="new-password" autocapitalize="off" spellcheck="false"
-               data-pole="prihNove" aria-describedby="prih-hlas-heslo">
+        <div class="q-pole mt3">
+          <input class="q-pole-vstup" id="prih-nove" type="password" enterkeyhint="go"
+                 autocomplete="new-password" autocapitalize="off" spellcheck="false"
+                 data-pole="prihNove" aria-describedby="prih-nove-pod prih-hlas-heslo">
+          <label class="q-pole-popisek" for="prih-nove">Nové heslo</label>
+          <div class="q-pole-napoveda" id="prih-nove-pod">Aspoň osm znaků.</div>
+        </div>
 
         <div class="center mt3">
-          <button class="pill solid" data-akce="noveHeslo">Nastavit heslo</button>
+          <button class="q-btn plny akcent" type="button" data-akce="noveHeslo">Nastavit heslo</button>
         </div>
 
-        <div class="prubeh mt2 center" data-p="prihPrubehHeslo" hidden>
-          <i></i><span class="txt dim">Měním heslo</span>
+        <div class="prubeh mt2" data-p="prihPrubehHeslo" hidden>
+          <div class="q-tocitko" aria-hidden="true"></div>
+          <span class="txt dim">Měním heslo</span>
         </div>
 
-        <div class="pod mt1 center" id="prih-hlas-heslo" data-p="prihChybaHeslo" role="alert" hidden></div>
+        <div class="q-alert pozor mt2" data-p="prihChybaHesloBox" hidden>
+          <span class="znak" aria-hidden="true">&times;</span>
+          <span class="telo" id="prih-hlas-heslo" data-p="prihChybaHeslo" role="alert"></span>
+        </div>
 
         <!-- Osmička je tady napsaná slovem a v preview/ucet.js číslem
              (DELKA_HESLA). Jsou to dvě místa a vědí o sobě: hláška při
@@ -15242,11 +15392,13 @@ VYSTAVENÉ FAKTURY
         <div class="pod mt3">Aspoň osm znaků. Odkaz z mailu platí jednou
           a po nastavení hesla zaniká.</div>
 
-        <div class="list samota mt3">
-          <div class="row" data-akce="zahodOdkaz" role="button" tabindex="0">
-            <span class="k">Nechat staré heslo</span>
-            <span class="v muted">zpátky na přihlášení</span>
-          </div>
+        <div class="q-seznam mt3">
+          <button class="q-polozka klik" type="button" data-akce="zahodOdkaz">
+            <span class="telo">
+              <span>Nechat staré heslo</span>
+              <span class="druhy">zpátky na přihlášení</span>
+            </span>
+          </button>
         </div>
 
       </div>
@@ -15283,7 +15435,7 @@ VYSTAVENÉ FAKTURY
         <div data-p="prvniSrovnani" hidden>
 
           <div class="lbl mt4">První srovnání</div>
-          <div class="list tight udaje samota mt1">
+          <div class="list tight udaje mt1">
             <div class="row">
               <span class="k">V databázi</span>
               <span class="v tab" data-p="srovNahore">0</span>
@@ -15298,19 +15450,25 @@ VYSTAVENÉ FAKTURY
             </div>
           </div>
 
-          <div class="list samota mt2">
-            <div class="row" data-akce="srovNahoru" role="button" tabindex="0">
-              <span class="k">Odeslat přístroj nahoru</span>
-              <span class="v muted">přepíše databázi</span>
-            </div>
-            <div class="row" data-akce="srovDolu" role="button" tabindex="0">
-              <span class="k">Stáhnout databázi dolů</span>
-              <span class="v muted">přepíše přístroj</span>
-            </div>
-            <div class="row" data-akce="srovNechat" role="button" tabindex="0">
-              <span class="k">Nechat být</span>
-              <span class="v muted">zeptá se znovu</span>
-            </div>
+          <div class="q-seznam mt2">
+            <button class="q-polozka klik" type="button" data-akce="srovNahoru">
+              <span class="telo">
+                <span>Odeslat přístroj nahoru</span>
+                <span class="druhy">přepíše databázi</span>
+              </span>
+            </button>
+            <button class="q-polozka klik" type="button" data-akce="srovDolu">
+              <span class="telo">
+                <span>Stáhnout databázi dolů</span>
+                <span class="druhy">přepíše přístroj</span>
+              </span>
+            </button>
+            <button class="q-polozka klik" type="button" data-akce="srovNechat">
+              <span class="telo">
+                <span>Nechat být</span>
+                <span class="druhy">zeptá se znovu</span>
+              </span>
+            </button>
           </div>
 
           <!-- Průběh a odmítnutý pokus mají VLASTNÍ slot, nepůjčují si
@@ -15323,9 +15481,13 @@ VYSTAVENÉ FAKTURY
                stálo, projde do sestavené appky jako chyba, která se
                nikdy nestala. -->
           <div class="prubeh mt2" data-p="srovPrubeh" hidden>
-            <i></i><span class="txt dim">Srovnávám s databází</span>
+            <div class="q-tocitko" aria-hidden="true"></div>
+            <span class="txt dim">Srovnávám s databází</span>
           </div>
-          <div class="pod mt1" data-p="srovChyba" role="alert" hidden></div>
+          <div class="q-alert pozor mt2" data-p="srovChybaBox" hidden>
+            <span class="znak" aria-hidden="true">&times;</span>
+            <span class="telo" data-p="srovChyba" role="alert"></span>
+          </div>
 
           <!-- Slib o záloze tu stojí schválně a sklad ho drží: stažení
                dolů uloží celý přístroj do localStorage pod klíč
@@ -15341,11 +15503,13 @@ VYSTAVENÉ FAKTURY
         <!-- Odhlášení je řádek, ne tlačítko. Vystouplý předmět smí být na
              desce jeden (03-design.md) a je jím Přihlásit, tedy věc,
              kvůli které se sem chodí. -->
-        <div class="list tight samota mt4">
-          <div class="row" data-akce="odhlas" role="button" tabindex="0">
-            <span class="k">Odhlásit a smazat přihlášení</span>
-            <span class="v muted">nevratné</span>
-          </div>
+        <div class="q-seznam mt4">
+          <button class="q-polozka klik" type="button" data-akce="odhlas">
+            <span class="telo">
+              <span>Odhlásit a smazat přihlášení</span>
+              <span class="druhy">nevratné</span>
+            </span>
+          </button>
         </div>
         <!-- Jinak než u GitHubu, kde token po odhlášení dál platí a musí
              se zrušit zvlášť. Supabase odhlášení přijme a obnovovací

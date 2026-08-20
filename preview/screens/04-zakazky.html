@@ -74,7 +74,11 @@
      a částka nad milion si vedle něj drží vlastní sloupec. Nic nikdy
      nepřeteče z řádku ven. Je to ochrana proti obsahu, ne rozvržení,
      tak zůstává. */
-  .s-zakazky .item > div { min-width: 0; }
+  /* Sloupec s textem si bere, co zbude po iniciále a po částce. Bez
+     flexu by ho .item se svým space-between odsunul k pravé hraně
+     všude, kde částka chybí, tedy u péče a u poptávky, a řádek by se
+     četl obráceně než sousedé. */
+  .s-zakazky .item > div { min-width: 0; flex: 1; }
   .s-zakazky .item .txt,
   .s-zakazky .item .sub { overflow-wrap: anywhere; }
 

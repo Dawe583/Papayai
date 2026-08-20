@@ -93,7 +93,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var x = p(el, klic);
     if (!x) return;
     x.textContent = veta || '';
-    x.hidden = !veta;
+    // Hláška je od 20. srpna q-alert, tedy plocha se znakem a tělem.
+    // Skrývá se celá plocha, ne jen text v ní: prázdný barevný obdélník
+    // je hlášení o ničem. Slot uvnitř zůstává, protože klíč se nesmí
+    // měnit a píše se do něj textem.
+    var box = x.closest ? x.closest('.q-alert') : null;
+    (box || x).hidden = !veta;
   }
 
   /** Den z trezoru na větu, kterou přečte člověk. Trezor drží
@@ -112,10 +117,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function vycistiHeslo(el) {
-    var h = pole(el, 'prihHeslo');
-    if (h) h.value = '';
-    var n = pole(el, 'prihNove');
-    if (n) n.value = '';
+    [pole(el, 'prihHeslo'), pole(el, 'prihNove')].forEach(function (x) {
+      if (!x) return;
+      x.value = '';
+      // Popisek dosedne zpátky do prázdného pole. Bez toho by zůstal
+      // viset nahoře nad polem, ve kterém už nic není.
+      var obal = x.closest ? x.closest('.q-pole') : null;
+      if (obal) obal.classList.remove('plove');
+    });
   }
 
   // ============================================================
@@ -136,6 +145,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var stavBezi = false;   // dotaz je na cestě
   var stavZjisten = false;
 
+  /** Barva štítku. Přehazuje se třídou, nepřepisuje innerHTML: uvnitř
+      štítku leží tečka a slot se slovem a přepis by je oba smazal. */
+  var ZAVAZNOSTI = ['uspech', 'varovani', 'pozor'];
+
+  function barvaStitku(el, klic, trida) {
+    var x = p(el, klic);
+    if (!x) return;
+    ZAVAZNOSTI.forEach(function (t) { x.classList.toggle(t, t === trida); });
+  }
+
   /** Trojhodnotové slovo. null je "neví se", ne "ne": ucet.js schválně
       nevrací false za klíč, který v odpovědi serveru nebyl. */
   function slovo(x, ano, ne) {
@@ -148,11 +167,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!stav) {
       var ceka = stavBezi ? 'zjišťuje se' : 'nezjištěno';
       pis(el, 'srvServer', ceka);
+      barvaStitku(el, 'srvServerChip', '');
       pis(el, 'srvReg', ceka);
       pis(el, 'srvPotvrz', ceka);
       return;
     }
     pis(el, 'srvServer', stav.dosazitelny ? 'dosažitelný' : 'neodpovídá');
+    // Barvu dostane jediný ze tří řádků, a to ten, u kterého odpověď
+    // něco znamená: server buď je, nebo není, a bez něj se přihlásit
+    // nedá. Registrace a potvrzování jsou nastavení serveru, tedy fakt,
+    // ne dobrá nebo špatná zpráva, a barvu proto nemají.
+    barvaStitku(el, 'srvServerChip', stav.dosazitelny ? 'uspech' : 'pozor');
     pis(el, 'srvReg', slovo(stav.registrace, 'otevřená', 'vypnutá'));
     pis(el, 'srvPotvrz', slovo(stav.potvrzovani, 'vyžadované', 'vypnuté'));
   }
@@ -306,10 +331,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       prihChyba leží uvnitř nepřihlášené polohy, která je v tuhle chvíli
       skrytá, takže by věta nebyla vidět. */
   function chybaSrovnani(el, veta) {
-    var x = p(el, 'srovChyba');
-    if (!x) return;
-    x.textContent = veta || '';
-    x.hidden = !veta;
+    hlas(el, 'srovChyba', veta);
   }
 
   /** Vyřízení jedné ze tří cest. Průběh drží obrazovku stejně jako
@@ -618,6 +640,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'srovNahoru') vyrid(el, 'nahoru');
         if (akce === 'srovDolu') vyrid(el, 'dolu');
         if (akce === 'srovNechat') vyrid(el, 'nechat');
+      });
+
+      // Popisek pole se zvedne, jakmile v poli něco je. Komponenta ho
+      // zvedá při zaostření sama; bez tohohle by po odchodu z pole
+      // dosedl zpátky na napsanou adresu a překryl ji. Heslo je tečkami,
+      // ale platí pro ně totéž.
+      el.addEventListener('input', function (e) {
+        var vstup = e.target.closest ? e.target.closest('.q-pole-vstup') : null;
+        if (!vstup) return;
+        var obal = vstup.closest('.q-pole');
+        if (obal) obal.classList.toggle('plove', !!vstup.value);
       });
 
       // Enter v poli dělá totéž co tlačítko. Z e-mailu se skáče na
