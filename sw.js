@@ -23,7 +23,7 @@
    orazitkuj_obsluhu(). Ručně se nemění a smí tu být PRÁVĚ JEDNOU:
    přepis běží přes re.sub(count=1), takže druhá deklarace by si držela
    starý otisk a stará keš by se v activate nikdy nesmazala. */
-const KES = 'etalon-24a49b444b1a';
+const KES = 'etalon-f372b5c8b2cb';
 
 const ZAKLAD = [
   '/',

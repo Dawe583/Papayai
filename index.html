@@ -8209,14 +8209,31 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
      pod ní, proto nemůže mít s3 natvrdo ve třídě. */
   .s-nabidka [data-p="hlavicka"][hidden] + .skinRadek { margin-top: var(--s3); }
 
-  /* Seznam modulů. Vzduch pod ním je krok s2: appka pod něj přidává
-     ještě vlastních 24 bodů (.app .stage::after v app.css).
-     Mřížka o dvou sloupcích tu byla do 20. srpna i se dvěma body zlomu
-     (360 na tři sloupce, 900 na čtyři) a třemi pravidly na :nth-child,
-     která posouvala osamělou poslední značku doprostřed. Odešlo to
-     všechno: seznam má jednu dráhu na každé šířce, takže není co
-     přepínat ani co dorovnávat. */
-  .s-nabidka .mods { margin-bottom: var(--s2); }
+  /* Deset položek ve dvou drahách. Deset se dvěma dělí beze zbytku, tedy
+     pět řad, a žádná položka nezbývá sama u kraje.
+
+     PROČ DVĚ DRÁHY A NE JEDNA. Zkoušeno obojí a rozhodlo měření: deset
+     řádků pod sebou po 44 bodech je 440 a s řádkem nápovědy a tlačítkem
+     úpravy přeteklo v rámečku galerie o 140 bodů, tedy rozcestník by se
+     musel rolovat, aby se došlo na Settings. Dvě dráhy stojí 252 bodů
+     a vejdou se i do rámečku. Je to rozvržení, ne povrch: položka má na
+     obou drahách tutéž výšku, tutéž ikonu i týž odznak, takže pravidlo
+     o shodě zařízení drží (03-design.md, Rozvržení se lišit SMÍ).
+
+     Body zlomu tu byly do 20. srpna dva (360 na tři sloupce, 900 na
+     čtyři) a k tomu tři pravidla na :nth-child, která posouvala osamělou
+     poslední značku doprostřed. Odešlo to všechno: dráhy jsou dvě na
+     každé šířce, takže není co přepínat ani co dorovnávat.
+
+     Vzduch pod mřížkou je krok s2: appka pod něj přidává ještě vlastních
+     24 bodů (.app .stage::after v app.css). */
+  .s-nabidka .mods {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--s2);
+    row-gap: var(--s1);
+    margin-bottom: var(--s2);
+  }
 
   /* Tlačítko modulu je jen průhledný obal se semantikou, kresbu nese
      .q-polozka uvnitř. Není to rozmar: build.py:236 hlídá opis nabídky
@@ -8237,12 +8254,13 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
     text-align: left;
     cursor: pointer;
   }
-  /* Vlasová linka mezi řádky. V knihovně ji kreslí .q-polozka + .q-polozka,
-     jenže tady jsou položky obalené v tlačítku, takže sousedství platí
-     mezi obaly, ne mezi položkami. */
-  .s-nabidka .mod + .mod > .q-polozka {
-    border-top: var(--w-s) solid var(--rule-d);
-  }
+  /* Vlasová linka mezi řádky se tady nekreslí. Knihovna ji dává každé
+     položce kromě první (.q-polozka + .q-polozka), jenže to platí pro
+     seznam o jedné dráze: ve dvou drahách by ji dostalo devět dlaždic
+     z deseti, tedy i ta druhá v první řadě, a čára by vedla nad
+     položkou, pod kterou žádná není. Dráhy odděluje vzduch, jak to žádá
+     doktrína (nejdřív mezera, pak linka), a linka se do mřížky nehodí. */
+  .s-nabidka .mods .q-polozka + .q-polozka { border-top: 0; }
 
   /* Jméno modulu je hlavní řádek položky, ne rytý popisek sekce.
      Značka .lbl je tady povinná ze stejného důvodu jako class="mod",
