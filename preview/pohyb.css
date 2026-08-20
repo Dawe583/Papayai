@@ -416,6 +416,14 @@ i.klesa {
   50% { opacity: 0.9; transform: scale(1.05); }
 }
 .medallion.nahrava .ring { animation: spin 5s linear infinite; }
+/* Při nahrávání je oblouk čtvrtinový a točí se dokola: prstenec držení
+   dorostl a přešel do stavu, který nemá konec, dokud se prst nezvedne.
+   Kdyby zůstal plný a stál, tvrdil by, že se něco doplnilo a skončilo. */
+.medallion.nahrava::before {
+  opacity: 1;
+  --medailon-postup: 25%;
+  animation: spin 0.9s linear infinite;
+}
 .medallion.nahrava::after {
   content: "";
   position: absolute;
@@ -580,6 +588,59 @@ i.klesa {
   scale: 0.965;
   transition: scale var(--t-drzeni) linear;
 }
+
+/* ============================================================
+   PRSTENEC DRŽENÍ NA MEDAILONU
+
+   Zmenšení samo o sobě neřekne, KOLIK z prahu už uteklo, a u medailonu
+   na tom záleží víc než kdekoli jinde: podržení spouští nahrávání
+   (app.js, spustZapis) a je to jediné gesto v appce, které se nedá ani
+   nahmatat, ani přečíst. Kdo o něm neví, nikdy ho nenajde; kdo o něm
+   ví, neví, jak dlouho má držet. Kolem kotouče proto po celou dobu
+   prahu roste akcentní oblouk a v okamžiku, kdy se práh naplní, je
+   z něj celé kolo a mikrofon jede.
+
+   Kreslí se na ::before, ne na ::after: ::after už na medailonu bydlí
+   a dýchá kolem něj při nahrávání (oddíl Nahrávání níž). Dva zápisy
+   téhož pseudoprvku by znamenaly, že se z těch dvou stavů dá ukázat
+   vždycky jen jeden.
+
+   Oblouk je kuželový přechod oříznutý maskou na mezikruží a plní ho
+   proměnná --medailon-postup. Aby ji šlo animovat, musí být
+   REGISTROVANÁ: neregistrovaná vlastní vlastnost je pro prohlížeč
+   řetězec a řetězce se neanimují, takže by oblouk skočil z nuly na plno
+   a průběh by nebyl vidět vůbec. Kde @property chybí, zůstane oblouk
+   na plném kole a stav "držím" je pořád poznat, jen bez průběhu.
+
+   Leží pod kotoučem (z-index -1) a přesahuje ho o pět bodů, takže
+   značku uprostřed nemá čím zakrýt. */
+@property --medailon-postup {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+.medallion::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: conic-gradient(var(--akcent) var(--medailon-postup), transparent 0);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+.medallion.drzi::before {
+  opacity: 1;
+  --medailon-postup: 100%;
+  transition:
+    --medailon-postup var(--t-drzeni) linear,
+    opacity var(--t-stisk, 0.08s) var(--ease-out, ease);
+}
+/* Medailon si drží střed posunem v transformu a ::before je jeho dítě,
+   takže se posun nedědí a mezikruží sedí na kotouči samo. */
 @keyframes cvaknuti {
   0% { scale: 0.965; }
   45% { scale: 1.02; }

@@ -1838,9 +1838,6 @@ body.plochy .skupina { background: var(--panel-a); }
   .pill:hover { box-shadow: none; }
   .knob:hover { box-shadow: none; }
   .medallion:hover { box-shadow: var(--e-8); }
-  .skin-noc .medallion:hover {
-    box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d);
-  }
   .lever:hover::after { box-shadow: 0 0 0 1px var(--ink-3); }
   /* Páčka skinu nemá knoflík v ::after, kotouč je vlastní prvek, tak se
      mu totéž povyrostení píše zvlášť. Haló prstence zůstávají. */
@@ -2896,10 +2893,19 @@ body.plochy .skupina { background: var(--panel-a); }
      každé obrazovce, protože medailon stojí v liště pořád, a v Noci
      z něj vlákno udělalo skoro bílý kotouč na černé desce.
 
-     Plocha 1, ne akcent. MUI dává plovoucímu tlačítku barvu, jenže tohle
-     tlačítko nese značku appky a barevný kotouč by z ní udělal ikonu
-     akce. Hloubku nese stín, ne barva. */
-  background: var(--plocha-1);
+     TUŠOVÝ KOTOUČ SE SVĚTLOU ZNAČKOU, tedy obráceně než deska. Bílý
+     kotouč s tmavou značkou tu stál první půlhodinu po zploštění a byla
+     to vada: značka na něm zmizela v desce, protože bílý kotouč na bílé
+     desce drží jenom stínem a značka v něm je pak jediná tmavá věc
+     v ničem. David to řekl rovnou ("logo je uplně na sračku").
+
+     Obrácení má tu vlastnost, že se o skiny nemusí starat: --ink je ve
+     Dni skoro černá a v Noci skoro bílá, --plocha-1 přesně naopak.
+     Kotouč je proto ve Dni černý s bílou značkou a v Noci světlý
+     s tmavou, tedy v obou skinech nejsilnější kontrast, jaký paleta
+     nabízí, a v obou stejná věc. Je to zároveň tatáž dvojice, jakou
+     nese ikona appky na ploše telefonu: tmavá dlaždice, světlý list. */
+  background: var(--ink);
   box-shadow: var(--e-4);
   display: grid;
   place-items: center;
@@ -2908,12 +2914,10 @@ body.plochy .skupina { background: var(--panel-a); }
     box-shadow var(--t-navrat, 0.24s) var(--ease),
     transform var(--t-navrat, 0.24s) var(--ease);
 }
-/* V Noci je plocha 1 zinc 900 a deska je černá, takže by kotouč držel
-   jen stínem, a stín na černé nevidí nikdo. Vlasový obrys uvnitř je táž
-   náprava, jakou má v Noci karta .obj. */
-.skin-noc .medallion {
-  box-shadow: var(--e-4), inset 0 0 0 var(--w-s) var(--rule-d);
-}
+/* V Noci tu stávalo pravidlo s vlasovým obrysem, protože zinc 900 na
+   černé desce drží jenom stínem. Obrácením kotouče do tuše zaniklo:
+   světlý kotouč na černé desce nese hranici sám barvou a obrys by na
+   něm byl čára kolem něčeho, co už vidět je. */
 /* Stisk zvedne stín o stupeň a kotouč o kousek sedne. Stisk je rychlý,
    návrat pomalejší. */
 .medallion:is(.stisk, :active) {
@@ -2922,26 +2926,54 @@ body.plochy .skupina { background: var(--panel-a); }
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press, var(--ease));
 }
-.skin-noc .medallion:is(.stisk, :active) {
-  box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d);
-}
 @keyframes spin { to { transform: rotate(360deg); } }
 /* Ciferník je od zploštění jen středicí schránka pro značku: vlastní
    povrch měl proto, že to býval kov pod sklem. */
 .medallion .face {
   position: relative;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   display: grid;
   place-items: center;
 }
+/* Značka. Dvacet osm bodů v kotouči o šedesáti, tedy 47 % průměru;
+   dvacet jedna, co tu stálo do 20. srpna, dělalo 35 % a v ploché
+   variantě už značku nedrželo nic než ta velikost. Poměr je z ikony
+   appky, kde list zabírá zhruba tutéž část dlaždice.
+   Barva je --plocha-1, tedy protějšek kotouče: ve Dni bílá na černé,
+   v Noci tmavá na světlé. */
 .medallion .logo {
-  width: 21px;
-  height: 21px;
-  background: var(--ink);
+  width: 28px;
+  height: 28px;
+  background: var(--plocha-1);
   -webkit-mask: var(--logo) center / contain no-repeat;
   mask: var(--logo) center / contain no-repeat;
+}
+
+/* PRSTENEC JE RYSKA KOTOUČE. Otáčení medailonem přeskakuje o modul dál
+   (app.js, otocPrstenec) a do 20. srpna to gesto nemělo na displeji
+   jediný následek: prstenec býval vroubkovaná objímka, zploštění ji
+   zrušilo a app.js dál otáčel prvkem, který nic nekreslí. Ryska je
+   nejmenší možná náprava, jeden bod na obvodu, po kterém je poznat,
+   že se kotouč pootočil. */
+.medallion .ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.medallion .ring::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 5px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--plocha-1);
+  opacity: 0.45;
 }
 /* Varianta mimo lištu */
 .medallion.static { position: relative; left: auto; top: auto; transform: none; }
