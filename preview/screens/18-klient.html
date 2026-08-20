@@ -1,31 +1,37 @@
-<!-- Karta klienta, vytažená z krabice a položená na desku. Odpovídá na jednu
-     otázku: mám se ozvat, a s čím.
+<!-- Karta klienta, vytažená z kartotéky a položená na desku. Odpovídá na
+     jednu otázku: mám se ozvat, a s čím.
 
-     Nahoře je, kdo to je a odkud přišel, vpravo na téže lince, jak platí.
-     Platební morálka není historka, je to vlastnost klienta, tak stojí vedle
-     toho, odkud přišel. Otevřená faktura po splatnosti přebije průměr, protože
-     to je stav, ne historie.
+     Jsou to dvě karty (Card) z knihovny. První je, kdo to je: osoba
+     (User) s medailonkem, štítek s tím, jak dávno bylo ticho, pruh
+     (LinearProgress) s teplem vztahu, dvě čísla, štítek platební
+     morálky a další krok. Druhá je, co se s ním dělo: zakázky a časová
+     osa (Timeline).
 
-     Pod tím teploměr vztahu, tentýž přístroj jako na kartách v krabici, a vedle
-     něj počet dní od posledního kontaktu. Poslední kontakt se nikde neukládá,
-     skládá se ze stop, které po sobě klient v datech nechal: posun fáze,
-     faktura, nabídka, zápis z hovoru. Zvláštní pole by znamenalo další věc,
-     kterou musím ručně udržovat.
+     Platební morálka není historka, je to vlastnost klienta, tak stojí
+     jako štítek u čísel, ne ve vyprávění. Otevřená faktura po
+     splatnosti přebije průměr, protože to je stav, ne historie, a
+     barva štítku tady něco znamená: pozor po splatnosti, úspěch při
+     placení včas. Slovo je ve štítku vždycky, barva nenese údaj sama.
 
-     Dvě čísla pod rytou linkou jsou celý vztah v číslech: co u mě utratil
-     a kolik zakázek. Utraceno se počítá ze zaplacených faktur, ne z cen
+     Teplo vztahu je tentýž pruh jako na kartách v kartotéce a vedle něj
+     počet dní od posledního kontaktu ve štítku. Poslední kontakt se
+     nikde neukládá, skládá se ze stop, které po sobě klient v datech
+     nechal: posun fáze, faktura, nabídka, zápis z hovoru. Zvláštní pole
+     by znamenalo další věc, kterou musím ručně udržovat. Z týchž stop
+     je poskládaná i osa v druhé kartě, takže se jedna hromádka dat čte
+     dvakrát, jednou jako číslo a jednou jako příběh.
+
+     Dvě čísla jsou celý vztah v číslech: co u mě utratil a kolik
+     zakázek. Utraceno se počítá ze zaplacených faktur, ne z cen
      zakázek: cena je dohoda, zaplaceno je fakt. Třetí číslo bývaly
      odpracované hodiny a odešlo s evidencí hodin.
 
-     Další krok je jedna věta. Slib s termínem má přednost před krokem zakázky,
-     protože slib je závazek vůči člověku, kdežto krok je poznámka pro mě.
-     Dole vlevo kontakt jako odkaz do pošty, vpravo jediný vystouplý předmět
-     obrazovky, tedy tlačítko, kterým slib vzniká.
+     Další krok je jedna věta. Slib s termínem má přednost před krokem
+     zakázky, protože slib je závazek vůči člověku, kdežto krok je
+     poznámka pro mě. Dole vlevo kontakt jako odkaz do pošty, vpravo
+     tlačítko, kterým slib vzniká.
 
-     Karta je rozdělená na dvě pásma. Nahoře hlavička, tedy kdo to je,
-     jak platí a jak dávno bylo ticho, a ta drží pohromadě uvnitř sebe.
-     Pod linkou sekce v jednom kroku: čísla, další krok, zakázky, kontakt.
-     Zbylé místo padá dvě ku jedné do seznamu zakázek a pod spodní řádek,
+     Zbylé místo padá dvě ku jedné do druhé karty a pod spodní řádek,
      takže tlačítko sedí nízko u palce a nad lištou zůstává vzduch.
 
      Psát se tady zatím nedá nic, jediný úkon je Slíbit. Až se karta
@@ -40,7 +46,28 @@
      na Radaru a v Outreachi. */
   .s-klient [hidden] { display: none !important; }
 
-  /* Čísla vedle sebe v šířce panelu. Byla tři, po škrtu hodin jsou dvě.
+  /* Osoba v hlavě karty. Knihovna ji kreslí jako inline-flex, tedy přesně
+     tak širokou, jak je jméno; v hlavě karty musí zabrat zbytek řádku,
+     aby štítek stavu odplul k pravé hraně. */
+  .s-klient .q-karta-hlava .q-osoba { flex: 1; min-width: 0; }
+  .s-klient .q-karta-hlava .q-osoba .jmeno {
+    font-size: var(--t4);
+    line-height: var(--t4-lh);
+    overflow-wrap: anywhere;
+  }
+  .s-klient .q-karta-hlava .q-osoba .popis { overflow-wrap: anywhere; }
+  .s-klient .q-karta-hlava > .q-chip { flex: none; }
+
+  /* Pruh tepla vztahu drží odsazení hlavy karty, tedy 12 z HeroUI, ne
+     16 z etalonu: kdyby si vzal svoje, nesrovnal by se s medailonkem
+     nad sebou. */
+  .s-klient .vztah { margin: 0 12px 12px; }
+
+  /* Tělo karty je .q-karta-telo z knihovny. Od hlavy ho dělí vlasová
+     linka, ne druhá plocha: karta je jeden papír, ne dva. */
+  .s-klient .q-karta > .q-karta-telo { border-top: var(--w-s) solid var(--rule-d); }
+
+  /* Čísla vedle sebe v šířce karty. Byla tři, po škrtu hodin jsou dvě.
      Popisek se do svého sloupce vejde jen na jeden řádek, tak je krátký
      a nezalamuje se. */
   .s-klient .stats .stat .n { font-size: var(--t3); white-space: nowrap; }
@@ -49,13 +76,8 @@
      je to jediné, co je drží v řadě. */
   .s-klient .stats .stat .n.uzke { font-size: var(--t4); }
 
-  /* Faktura po splatnosti je stav, ne historka, tak nabere plnou tuš.
-     Kontrast místo barvy, stejně jako řádek po splatnosti na Cash. */
-  .s-klient .lbl.pozde { color: var(--ink); }
-
   /* Kontakt. Odkaz do pošty, ne tlačítko: napsat mail je odchod z appky a ten
-     se nedělá vystouplým předmětem. Adresa leží na předtištěné lince, jako
-     když se na kartu dopíše rukou. Svislé odsazení drží cíl dotyku nad 44 body. */
+     se nedělá vystouplým předmětem. Svislé odsazení drží cíl dotyku nad 44 body. */
   .s-klient .kontaktni {
     display: block;
     flex: 1;
@@ -72,20 +94,23 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    border-bottom: 1px solid var(--rule-d);
   }
-  .s-klient .kontaktni:active .adresa { border-bottom-color: var(--ink); }
-  .s-klient .hstack .pill { flex: none; }
+  .s-klient .hstack .q-btn { flex: none; }
 
   /* Řádek zakázky. Dlouhý název se zalomí uvnitř svého sloupce, částka si
      drží svůj a nepřeteče z řádku ven. */
   .s-klient .list .k { min-width: 0; overflow-wrap: anywhere; }
   .s-klient .list .v { flex: none; }
 
-  /* Tělo karty je jeden kus, ne pět kusů na desce. Sloupec proto, aby si
-     zbylé místo rozdělil uvnitř sebe: bez toho zůstala celá čtvrtina desky
-     jako díra pod kontaktem. Rozdělí se dvě ku jedné, dvě třetiny do
-     seznamu zakázek a třetina pod spodní řádek, aby tlačítko nesedělo
+  /* Časová osa. Poslední řádek nemá pod sebou co oddělovat, tak si
+     nedrží odsazení zdola; bez toho visí pod osou 16 bodů prázdna. */
+  .s-klient .q-osa-radek:last-child .q-osa-obsah { padding-bottom: 0; }
+  .s-klient .q-osa-obsah .co { overflow-wrap: anywhere; }
+
+  /* Tělo obrazovky je jeden kus, ne pět kusů na desce. Sloupec proto, aby
+     si zbylé místo rozdělil uvnitř sebe: bez toho zůstala celá čtvrtina
+     desky jako díra pod kontaktem. Rozdělí se dvě ku jedné, dvě třetiny
+     do druhé karty a třetina pod spodní řádek, aby tlačítko nesedělo
      medailonu na hlavě.
 
      Držet to uvnitř těla je zároveň příprava na sloučení do rozbalené
@@ -95,10 +120,10 @@
      takže u klienta s dvaceti zakázkami tohle pravidlo stojí nula bodů. */
   .s-klient [data-p="telo"],
   .s-klient [data-p="chybi"] { display: flex; flex-direction: column; flex-grow: 1; }
-  .s-klient [data-p="zakazky"] { flex-grow: 2; }
+  .s-klient [data-p="druha"] { flex-grow: 2; }
   /* Spodní řádek roste taky, ale obsah si drží u horní hrany. Bez toho by
-     se kontakt s tlačítkem svezly doprostřed vlastní mezery a od seznamu
-     zakázek by se odtrhly. */
+     se kontakt s tlačítkem svezly doprostřed vlastní mezery a od karty
+     se zakázkami by se odtrhly. */
   .s-klient .pata { flex-grow: 1; align-items: flex-start; }
   /* Chybějící karta je celá zpráva, tak stojí uprostřed volné desky. */
   .s-klient [data-p="chybi"] > .prazdno { margin-top: auto; margin-bottom: auto; }
@@ -129,82 +154,105 @@
 
       <div data-p="telo">
 
-        <div class="title mt2" data-p="jmeno">Klient A</div>
+        <!-- První karta: kdo to je a jak je nám spolu. -->
+        <div class="q-karta mt2">
+          <div class="q-karta-hlava">
+            <span class="q-osoba">
+              <span class="q-avatar" data-p="znak">KA</span>
+              <span class="telo">
+                <span class="jmeno" data-p="jmeno">Klient A</span>
+                <span class="popis" data-p="odkud">Doporučení, Brno</span>
+              </span>
+            </span>
+            <span class="q-chip mala" data-p="kontakt">Dnes</span>
+          </div>
 
-        <!-- Jméno, odkud přišel, jak platí a teploměr jsou jedna hlavička,
-             ne čtyři sekce: všechno čtyři říká, kdo to je. Uvnitř hlavičky
-             se proto dělí s1, tedy popisek k hodnotě, ne s2. Šestnáct
-             ušetřených bodů platí větší odstup u popisku Zakázky níž, aby
-             všechny sekce pod linkou dělil stejný krok. -->
-        <div class="head-line mt1">
-          <span class="lbl" data-p="odkud">Doporučení, Brno</span>
-          <span class="lbl" data-p="plati">Platí včas</span>
+          <div class="q-pruh vztah" data-p="teplomer" role="img"
+               aria-label="Teplo vztahu, poslední kontakt dnes, lhůta 90 dní">
+            <i class="dil" style="--hodnota:100%"></i>
+          </div>
+
+          <div class="q-karta-telo">
+            <div class="stats divided">
+              <div class="stat">
+                <div class="n tab" data-p="utratil">30 000</div>
+                <span class="lbl">Utratil</span>
+              </div>
+              <div class="stat">
+                <div class="n tab" data-p="zakazek">1</div>
+                <span class="lbl">Zakázky</span>
+              </div>
+            </div>
+
+            <div class="hstack mt3">
+              <span class="q-chip mala uspech" data-p="plati">Platí včas</span>
+            </div>
+
+            <div class="pair mt3">
+              <span class="lbl">Další krok</span>
+              <div class="txt" data-p="krok">Poslat náhled Klientovi A, zítra</div>
+            </div>
+          </div>
         </div>
 
-        <div class="hstack mt1">
-          <div class="gauge teplomer grow" data-p="teplomer" role="img"
-               aria-label="Teploměr vztahu, poslední kontakt dnes">
-            <i class="hladina" style="width:100%"></i>
-          </div>
-          <span class="lbl nowrap" data-p="kontakt">Dnes</span>
-        </div>
-
-        <div class="rule bleed mt3"></div>
-
-        <div class="stats divided mt3">
-          <div class="stat">
-            <div class="n tab" data-p="utratil">30 000</div>
-            <span class="lbl">Utratil</span>
-          </div>
-          <div class="stat">
-            <div class="n tab" data-p="zakazek">1</div>
+        <!-- Druhá karta: co se s ním dělo. Zakázky a časová osa jsou
+             jedna otázka ve dvou pohledech, tak sedí na jedné ploše. -->
+        <div class="q-karta mt2" data-p="druha">
+          <div class="q-karta-telo">
             <span class="lbl">Zakázky</span>
-          </div>
-        </div>
+            <!-- Řádky jsou 44 bodů, ne hustých 36: každý vede na zakázku,
+                 takže je to cíl dotyku a ten má podle doktríny (03-design.md,
+                 Přístupnost bod 9) 44 bodů. -->
+            <div class="list" data-p="zakazky">
+              <div class="row" data-go="zakazka" data-id="z001">
+                <span class="k">001 Zakázka 001</span>
+                <span class="v tab">60 000</span>
+              </div>
+            </div>
 
-        <div class="pair mt3">
-          <span class="lbl">Další krok</span>
-          <div class="txt" data-p="krok">Poslat náhled Klientovi A, zítra</div>
-        </div>
-
-        <!-- Sekce pod linkou drží jeden krok, tedy s3: čísla, další krok,
-             zakázky, kontakt. Šestnáct bodů tady dřív dělalo ze Zakázek
-             přílepek Dalšího kroku, ačkoliv je to samostatná sekce. -->
-        <span class="lbl mt3">Zakázky</span>
-        <!-- Řádky jsou 44 bodů, ne hustých 36: každý vede na zakázku,
-             takže je to cíl dotyku a ten má podle doktríny (03-design.md,
-             Přístupnost bod 9) 44 bodů. -->
-        <div class="list" data-p="zakazky">
-          <div class="row" data-go="zakazka" data-id="z001">
-            <span class="k">001 Zakázka 001</span>
-            <span class="v tab">60 000</span>
+            <span class="lbl mt3">Co se dělo</span>
+            <div class="q-osa mt1" data-p="osa">
+              <div class="q-osa-radek ted">
+                <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
+                <div class="q-osa-obsah">
+                  <div class="cas">Dnes</div>
+                  <div class="co">Zápis z hovoru</div>
+                </div>
+              </div>
+              <div class="q-osa-radek">
+                <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
+                <div class="q-osa-obsah">
+                  <div class="cas">Před 6 dny</div>
+                  <div class="co">Fáze stavba, 001</div>
+                </div>
+              </div>
+              <div class="q-osa-radek">
+                <div class="q-osa-sloupec"><i class="q-osa-bod"></i></div>
+                <div class="q-osa-obsah">
+                  <div class="cas">Před 20 dny</div>
+                  <div class="co">Nabídka odeslána</div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
         <div class="hstack between pata mt3">
-          <a class="kontaktni" data-p="mail" href="mailto:pavel@galochrom.cz">
+          <a class="kontaktni" data-p="mail" href="mailto:pavel@example.cz">
             <span class="lbl">Napsat</span>
-            <span class="adresa" data-p="adresa">pavel@galochrom.cz</span>
+            <span class="adresa" data-p="adresa">pavel@example.cz</span>
           </a>
-          <button class="pill solid" data-akce="slib">Slíbit</button>
+          <button class="q-btn plny akcent" data-akce="slib">Slíbit</button>
         </div>
 
-        <!-- Smazat kartu. Do dneška to appka neuměla vůbec: jediná mazací
-             akce v celé appce byla na detailu zakázky, takže se karta dala
-             založit a nedala odstranit. Kdo si při zkoušení appky vyrobil
-             pět kartiček, měl je tam napořád.
-
-             Krytka je táž součástka jako na Zakázce, teď z etalonu, ne
-             opsaná. Nevratná akce se nepotvrzuje dialogem, ale odklopením
-             víka, jako u vypínače, který nesmí jít přehodit loktem.
-
-             Stojí to 44 bodů plus krok, a jsou kde vzít: na Detailu klienta
-             zůstávalo v čerstvé appce přes tři sta bodů volné desky. -->
+        <!-- Smazat kartu. Sklopná krytka nad spínačem skončila s metaforou
+             přístroje (03-design.md, tabulka Co se stalo se starými
+             předměty: krytka je teď potvrzení ve vysunuté ploše).
+             Nevratná akce se proto potvrzuje výběrem, tedy týmž
+             zařízením, jakým se v appce potvrzuje všechno ostatní, a
+             tlačítko nese barvu pozor, protože barva tady něco znamená. -->
         <div class="hstack mt3">
-          <div class="krytka">
-            <button class="spinac" data-akce="smazKlienta">Ano, smazat</button>
-            <i class="viko"><span class="lbl">Smazat kartu</span></i>
-          </div>
+          <button class="q-btn obrys pozor" data-akce="smazKlienta">Smazat kartu</button>
         </div>
 
       </div>

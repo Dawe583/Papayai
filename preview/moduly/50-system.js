@@ -123,6 +123,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var pole = el.querySelector('[data-pole="' + klic + '"]');
     if (!pole || document.activeElement === pole) return;
     if (pole.value !== text) pole.value = text;
+    plovouci(pole);
+  }
+
+  /** Plovoucí popisek pole z knihovny. MUI InputLabel vyjede na linku,
+      jakmile v poli něco je, a v klidu leží uvnitř pole; knihovna to
+      kreslí třídou .plove na obalu, protože prohlížeč nezná selektor
+      "vstup má hodnotu" (:placeholder-shown selže u pole s hodnotou
+      dosazenou skriptem). Sází se to tady a ne v obrazovce, aby o tom
+      nemusel vědět každý fragment, který .q-pole nasadí. */
+  function plovouci(pole) {
+    if (!pole) return;
+    var obal = pole.closest ? pole.closest('.q-pole') : null;
+    if (obal) obal.classList.toggle('plove', !!String(pole.value).trim());
   }
 
   function datumSRokem(s) {
@@ -266,13 +279,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ? ' data-akce="prepni" data-jm="' + esc(m.jm) + '"' +
         ' role="switch" aria-checked="' + (vyp ? 'false' : 'true') + '"'
       : ' data-go="' + esc(m.kam) + '"';
+    // Řádek seznamu s ikonou, ne rytá značka v mřížce: doktrína
+    // (docs/03-design.md, "Co se stalo se starými předměty") to u modulu
+    // v nabídce žádá jmenovitě. Kresbu nese .q-polozka z knihovny,
+    // tlačítko je jen průhledný obal se semantikou, protože build.py:236
+    // hlídá opis nabídky výrazem, který žádá doslova class="mod"; podrobně
+    // v komentáři u .s-nabidka .mod v 02-nabidka.html.
+    // Čekající kus práce je odznak v rohu ikony (MUI Badge), stav modulu
+    // v úpravě štítek vedle jména. Do 20. srpna to byla dvě malá čísla
+    // u pravého horního rohu značky, tedy vlastní kresba tam, kde
+    // knihovna součástku má.
     return '<button class="mod' + (vyp ? ' vyp' : '') + '"' + atr + '>' +
-      '<span class="ico">' +
-      '<svg width="20" height="20" viewBox="0 0 24 24">' + m.ico + '</svg>' +
-      (pocet ? '<i class="wait">' + (pocet > 99 ? '99+' : pocet) + '</i>' : '') +
-      (edit ? '<i class="stav">' + (vyp ? 'O' : 'I') + '</i>' : '') +
-      '</span>' +
-      '<span class="lbl">' + esc(m.jm) + '</span></button>';
+      '<span class="q-polozka klik">' +
+      '<span class="znak"><span class="q-odznak">' +
+      '<svg width="24" height="24" viewBox="0 0 24 24">' + m.ico + '</svg>' +
+      (pocet ? '<i class="znak akcent prijel">' + (pocet > 99 ? '99+' : pocet) + '</i>' : '') +
+      '</span></span>' +
+      '<span class="telo"><span class="lbl">' + esc(m.jm) + '</span></span>' +
+      (edit ? '<span class="akce"><span class="q-chip mala prijel' +
+        (vyp ? '' : ' uspech') + '">' + (vyp ? 'Vypnuto' : 'Zapnuto') + '</span></span>' : '') +
+      '</span></button>';
   }
 
   function kresliNabidku(el) {
@@ -304,7 +330,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ukaz(el, 'prazdno', !zap.length);
     pis(el, 'napoveda', edit
       ? 'Ťuknutí modul vypne a zapne.'
-      : 'Podržením značky zapneš a vypneš moduly.');
+      : 'Podržením řádku zapneš a vypneš moduly.');
     ukaz(el, 'napoveda', !!zap.length &&
       (edit || D.db.nastaveni.naselUpravy !== true));
     // Páčka Den a Noc vedle nápovědy. Stejná jediná cesta stavu jako
@@ -1233,10 +1259,52 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     a.jdi('kasa');
   }
 
+  /** Schody úvodu. Tři kroky v pevném pořadí: přečíst gesta, vyplnit
+      čísla, spustit. Krok Gesta je hotový už tím, že je obrazovka vidět,
+      čísla jsou rozdělaná, dokud v zůstatku nic není, a Start čeká.
+
+      PROČ TO PŘEPISUJE JS A NE STYL. Schody mají říkat stav, ne slibovat
+      proces: kdyby stály natvrdo v obrazovce, ukazovaly by pořád tentýž
+      krok a byly by ozdoba. Zůstatek je jediné číslo, ze kterého runway
+      hned něco spočítá, takže je to on, kdo krok překlápí.
+
+      Dvojí třída u kroku není překlep, viz komentář v 21-uvod.html:
+      knihovna kreslí stav podle .hotovo a .ted, pohyb.css má dosednutí
+      značky napsané na .hotovy a .tady. */
+  function krok(el, klic, stav) {
+    var x = p(el, klic);
+    if (!x) return;
+    x.classList.toggle('hotovo', stav === 'hotovo');
+    x.classList.toggle('hotovy', stav === 'hotovo');
+    x.classList.toggle('ted', stav === 'ted');
+    x.classList.toggle('tady', stav === 'ted');
+  }
+
+  function kresliKroky(el) {
+    var pole = el.querySelector('[data-pole="zustatek"]');
+    var mam = !!(pole && String(pole.value).trim());
+    krok(el, 'krokGesta', 'hotovo');
+    krok(el, 'krokCisla', mam ? 'hotovo' : 'ted');
+    krok(el, 'krokStart', mam ? 'ted' : '');
+    var znak = p(el, 'krokCisla');
+    if (znak) {
+      var z = znak.querySelector('.q-krok-znak');
+      if (z) z.innerHTML = mam ? '&#10003;' : '2';
+    }
+  }
+
   O.uvod = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
         if (e.target.closest('[data-akce="zacni"]')) zacni(el);
+      });
+      // Schody a plovoucí popisek se hýbou při psaní, ne až po opuštění
+      // pole: obojí je odezva na to, co je v poli teď.
+      el.addEventListener('input', function (e) {
+        var pole = e.target.closest('[data-pole]');
+        if (!pole) return;
+        plovouci(pole);
+        kresliKroky(el);
       });
       // Klávesnice na telefonu má potvrzovací klávesu a ta má dělat totéž
       // co tlačítko. Jinak by se muselo klepat mimo pole a pak na tlačítko.
@@ -1257,9 +1325,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Rozdělaný stav: sem se dá vrátit i po prvním spuštění, přes rejstřík
       // nebo po načtení cizí zálohy. Obrazovka pak nesmí tvrdit, že je to
       // první zapnutí.
-      pis(el, 'pod', n.uvidel === true
-        ? 'Přepíše to, co máš v nastavení.'
-        : 'Zůstatek a odběr drží runway. Doplnit jdou i potom.');
+      // Varování o přepsání svítí jen tomu, kdo sem přišel podruhé.
+      // Napoprvé není co přepsat a hláška by strašila do prázdna.
+      ukaz(el, 'znovu', n.uvidel === true);
+      kresliKroky(el);
     }
   };
 

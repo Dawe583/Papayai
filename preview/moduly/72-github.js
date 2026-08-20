@@ -996,9 +996,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function hlavaPolozky(x) {
     var text = esc(x.nadpis) + (x.repo ? ', ' + esc(x.repo) : '');
     // Odkaz prošel myčkou zvenkuOdkaz, tedy jen https na GitHub.
+    // Odkaz nese obě třídy schválně. q-odkaz je součástka z knihovny,
+    // .txt je sazba etalonu a k ní se váže pravidlo obrazovky, které
+    // drží podtržení VIDITELNÉ I BEZ NAJETÍ: na dotykovém displeji
+    // žádný hover není a q-odkaz sám podtrhává až při najetí, takže by
+    // z odkazu na dotyku nezbylo žádné znamení. Zkouší to projdi.js.
     return x.url
-      ? '<a class="q-odkaz" href="' + esc(x.url) + '" target="_blank" rel="noreferrer noopener">' + text + '</a>'
-      : '<span>' + text + '</span>';
+      ? '<a class="q-odkaz txt" href="' + esc(x.url) + '" target="_blank" rel="noreferrer noopener">' + text + '</a>'
+      : '<span class="txt">' + text + '</span>';
   }
 
   function objemPolozky(x) {

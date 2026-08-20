@@ -1,17 +1,25 @@
 <!-- Proposals, česky nabídky. Ne generátor dokumentů, ale sledování stavu:
-     07-dodelani.md je
-     v oddílu "Co škrtnout" zjednodušilo právě na tohle a sólo projekt umře na
-     rozsah, ne na složitost. Nabídka je tady záznam, ne papír.
+     07-dodelani.md je v oddílu "Co škrtnout" zjednodušilo právě na tohle
+     a sólo projekt umře na rozsah, ne na složitost. Nabídka je tady
+     záznam, ne papír.
 
-     Hlavní číslo je součet toho, co leží u klientů bez odpovědi. Vedle popisku
-     stojí kontrolka ticha, protože hlídání ticha je jediná věc, kvůli které se
-     tenhle modul otvírá: nabídka bez odpovědi sedm dní se musí hlásit sama.
-     Lhůta je stejná jako v hori() v data.js, jinak by panel hlásil ticho, které
-     tenhle seznam nezná.
+     Hlavní číslo je součet toho, co leží u klientů bez odpovědi. Vedle
+     něj stojí štítek (Chip) s tečkou, protože hlídání ticha je jediná
+     věc, kvůli které se tenhle modul otvírá: nabídka bez odpovědi sedm
+     dní se musí hlásit sama. Lhůta je stejná jako v hori() v data.js,
+     jinak by panel hlásil ticho, které tenhle seznam nezná.
 
-     Ťuknutí na řádek posune stav dál. Rozepsaná odejde, u odeslané se cesta
-     dělí, tak se obrazovka zeptá, jestli přijali nebo odmítli. U odmítnuté se
-     ptá na jeden důvod, protože po dvaceti nabídkách je to to nejcennější
+     STAV NABÍDKY JE ŠTÍTEK A BARVA V NĚM NĚCO ZNAMENÁ. Rozepsaná bez
+     barvy, čeká bez barvy, přijatá úspěch, odmítnutá obrys. Stáří
+     nabídky nese tentýž štítek, protože je to táž věc řečená čísly:
+     od sedmi dní ticha varování, od čtrnácti pozor. Slovo i počet dní
+     jsou ve štítku vždycky, barva nenese údaj sama.
+
+     Seznam je .q-seznam z knihovny, tedy MUI List, a řádek .q-polozka:
+     je to seznam, na který se ťuká, ne tabulka údajů. Ťuknutí na řádek
+     posune stav dál. Rozepsaná odejde, u odeslané se cesta dělí, tak se
+     obrazovka zeptá, jestli přijali nebo odmítli. U odmítnuté se ptá na
+     jeden důvod, protože po dvaceti nabídkách je to to nejcennější
      v celém modulu: jediné místo, kde je vidět, na čem obchod padá.
 
      Rozepsaná nabídka je rozdělaný stav a zůstává v seznamu nahoře, ne někde
@@ -30,8 +38,6 @@
      vážit tvým. Musí být vidět, kdy se to stane, jinak se člověk dívá na
      výhled a neví, čí čísla čte.
 
-     Vystouplý předmět je jeden, tlačítko dole. Čísla i řádky jsou rytina.
-
      Deska se dělí na tři pásma: hlavní číslo, seznam, spodní skupina
      s úspěšností a vzorkem. Zbylé místo padá dvě ku jedné do seznamu a pod
      tlačítko, takže tlačítko sedí nízko u palce a nad lištou zůstává
@@ -39,26 +45,29 @@
 
      Dvě nabídky ve fragmentu jsou ukázka tvaru, ne celý seznam. -->
 <style>
-  /* Seznam nabídek je hustší než ponk zakázek. Řádky jsou kratší, protože
-     nesou dvě věci místo tří, a dole musí zbýt místo na obě čísla, na vzorek
-     i na větu pod ním. */
-  /* Jen svislé odsazení. Vodorovné patří rámu: řádek, na který se dá
-     ťuknout, si v app.css bere deset bodů na každou stranu jako cíl pro
-     palec. Zkratka padding by je smazala a text by vylezl z panelu ven. */
-  .s-nabidky .item { padding-top: 11px; padding-bottom: 11px; }
-  .s-nabidky .item > div { min-width: 0; }
-  .s-nabidky .item .txt,
-  .s-nabidky .item .sub { overflow-wrap: anywhere; }
-  .s-nabidky .item .sub { line-height: 1.3; }
+  /* Štítek ticha vedle hlavního čísla, ne nad ním. Hlavní číslo je
+     vysoké přes čtyřicet bodů, takže štítek na jeho řádce nestojí ani
+     bod navíc; nad číslem by si vzal celou vlastní řádku. Zprava se
+     přisune sám a smršťovat se smí, protože knihovna mu na dlouhý text
+     dala výpustku. */
+  .s-nabidky .ticho { flex: none; margin-left: auto; min-width: 0; }
 
-  /* Kontrolka ticha v řádku. Mimo hstack je to inline prvek, tak by rozměr
-     nedostala. Stav nese i text vedle ní, jas nesmí nést údaj sám. */
-  .s-nabidky .sub .lamp {
-    display: inline-block;
-    vertical-align: middle;
-    margin-right: 7px;
-  }
-  .s-nabidky .znak { display: flex; align-items: center; gap: var(--s1); }
+  /* Seznam nabídek je .q-seznam z knihovny. Položka si nese vodorovné
+     odsazení 16 sama (MUI ListItemButton), tak seznam o týchž 16 vyleze
+     z rámu ven: text se tím srovná s popiskem obrazovky nad ním a
+     plocha, která se pod prstem rozsvítí, sahá o 16 bodů dál na obě
+     strany, tedy přesně tolik, kolik měl dřív záporný okraj řádku
+     v app.css. Šestnáctka je stálá, kdežto --pad-x je na desce 24,
+     takže se text drží na --pad-x na obou zařízeních a mění se jenom
+     šířka plochy. */
+  .s-nabidky .q-seznam { margin-inline: -16px; }
+  .s-nabidky .q-polozka > .telo { gap: 4px; }
+  .s-nabidky .q-polozka .jmeno { overflow-wrap: anywhere; }
+  .s-nabidky .q-polozka > .akce { font-size: var(--t5); line-height: var(--t5-lh); }
+  /* Uzavřená nabídka je doklad, ne práce. Ztlumí se celá o jeden stupeň
+     tuše, štítek si svou barvu nechává, protože nese stav. */
+  .s-nabidky .q-polozka.hotova .jmeno,
+  .s-nabidky .q-polozka.hotova > .akce { color: var(--ink-3); }
 
   /* Součet nad deset milionů. Zmenší se počítadlo, ne panel. */
   .s-nabidky .hero.uzke { font-size: var(--t1s); line-height: var(--t1s-lh); letter-spacing: var(--t1s-ls); }
@@ -75,14 +84,12 @@
   .s-nabidky .stats .stat .lbl { white-space: nowrap; }
 
   /* Pásek vzorku. Pět políček je pět odpovědí, které váha nabídky
-     potřebuje, než přestane být cizím odhadem. Je to tentýž přístroj jako
-     fázový pásek zakázky, protože měří totéž: kolik z cesty je za mnou.
-     Popisek vlevo a počet vpravo jsou povinné, délka pásku nesmí nést
-     údaj sama. */
+     potřebuje, než přestane být cizím odhadem. Popisek vlevo a počet
+     vpravo jsou povinné, délka pásku nesmí nést údaj sama. */
   .s-nabidky .vzorek i { height: 4px; }
 
-  /* Rytý mikropopisek. Je to věta, ne štítek, tak nemá verzálky ani
-     prostrkání, jen rytinu do desky. */
+  /* Mikropopisek pod páskem. Je to věta, ne štítek, tak nemá verzálky
+     ani prostrkání. */
   .s-nabidky .pod {
     font-size: var(--t6);
     line-height: 1.45;
@@ -114,38 +121,33 @@
     <div class="stage">
 
       <div class="pair mt3">
-        <div class="head-line">
-          <span class="lbl">Čeká na odpověď</span>
-          <span class="znak">
-            <i class="lamp" data-p="lampa"></i>
-            <span class="lbl" data-p="ticho">1 mlčí 7 dní</span>
-          </span>
-        </div>
+        <span class="lbl">Čeká na odpověď</span>
         <div class="hstack">
           <div class="hero sm tab" data-p="ceka">40 000</div>
           <span class="lbl">Kč</span>
+          <span class="q-chip mala varovani ticho" data-p="ticho"><i class="tecka"></i>1 mlčí 7 dní</span>
         </div>
       </div>
 
       <div class="rule bleed mt3"></div>
 
-      <div class="list roste2" data-p="seznam">
+      <div class="q-seznam roste2" data-p="seznam">
 
-        <div class="item" data-akce="posun" data-id="n1">
-          <div>
-            <div class="txt">Klient B</div>
-            <div class="sub"><i class="lamp"></i>Odeslaná před 7 dny, ticho</div>
-          </div>
-          <span class="side txt tab">40 000</span>
-        </div>
+        <button class="q-polozka klik" data-akce="posun" data-id="n1">
+          <span class="telo">
+            <span class="jmeno">Klient B</span>
+            <span class="q-chip mala varovani">Ticho 7 dní</span>
+          </span>
+          <span class="akce tab">40 000</span>
+        </button>
 
-        <div class="item muted" data-akce="posun" data-id="n4">
-          <div>
-            <div class="txt">Klient E</div>
-            <div class="sub">Odmítnutá, cena</div>
-          </div>
-          <span class="side txt tab">20 000</span>
-        </div>
+        <button class="q-polozka klik hotova" data-akce="posun" data-id="n4">
+          <span class="telo">
+            <span class="jmeno">Klient E</span>
+            <span class="q-chip mala obrys">Odmítnutá, cena</span>
+          </span>
+          <span class="akce tab">20 000</span>
+        </button>
 
       </div>
 
@@ -182,7 +184,7 @@
       </div>
 
       <div class="center mt3 roste1">
-        <button class="pill solid" data-akce="nova">Zapsat nabídku</button>
+        <button class="q-btn plny akcent" data-akce="nova">Zapsat nabídku</button>
       </div>
 
     </div>

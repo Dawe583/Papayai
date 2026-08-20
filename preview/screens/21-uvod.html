@@ -1,22 +1,46 @@
 <!-- První spuštění. Není to uvítání s tlačítkem Pokračovat, je to uvedení
-     přístroje do provozu, a proto dělá jen dvě věci: naučí gesto medailonu
-     a vezme dvě čísla.
-     Povinné není ani jedno. Bez zůstatku na účtu a osobního odběru nemá
-     Runway po instalaci co ukázat, a Runway je hlavní obrazovka v liště,
-     ale prázdné pole se přeskočí a doplní se v nastavení; jen se to nesmí
-     stát mlčky.
+     přístroje do provozu, a proto dělá jen tři věci: ukáže gesto medailonu
+     i jeho obdobu na klávesnici, vezme dvě čísla a spustí přístroj.
+
+     TŘI KROKY STOJÍ NAHOŘE JAKO SCHODY. Je to .q-kroky z knihovny, tedy
+     MUI Stepper, a není to ozdoba: úvod je jediné místo v appce, kde po
+     sobě jdou tři věci v pevném pořadí, a bez schodů se ta tři místa
+     četla jako tři nesouvisející oddíly. Krok Čísla je rozdělaný, dokud
+     není zůstatek; jakmile je, překlopí se na hotový a rozsvítí se Start.
+     Přepisuje to kresliKroky v 50-system.js, ne styl: schody mají říkat
+     stav, ne slibovat proces, který nikdo nesleduje.
+
+     Povinné není ani jedno číslo. Bez zůstatku na účtu a osobního odběru
+     nemá Runway po instalaci co ukázat, a Runway je hlavní obrazovka
+     v liště, ale prázdné pole se přeskočí a doplní se v nastavení; jen se
+     to nesmí stát mlčky.
      ČÍSLA BYLA TŘI. Nahoře stála hodinovka a byla to jediná povinná
      odpověď v celé appce. Po škrtu hodin z 19. srpna z ní nepočítalo nic
      a 20. srpna ji David škrtl celou, takže úvod dnes nikoho nezadrží.
      Třetí pole by z toho zase udělalo formulář. Daňový režim i datum
      zůstatku zůstávají v nastavení: dají se odhadnout z výchozích hodnot,
      stav účtu ne.
-     Lišta tu není. Dokud přístroj neběží, není kam chodit, a čtyři sloty
-     pod prázdnou deskou by jen slibovaly obsah, který ještě není.
-     Gesta stojí v seznamu jako popisky na desce: vlevo úkon, vpravo co udělá.
+
+     POLE JSOU .q-pole, TEDY MUI TextField outlined. Zapuštěná drážka
+     (.psaci) tu stála do 20. srpna a doktrína ji zrušila jmenovitě
+     (03-design.md, "Drážka pole se nahrazuje polem"). Pole nese vlastní
+     plovoucí popisek, takže vedle něj nemusí stát ještě jednou popisek
+     řádku, a nápověda pod polem říká, co to číslo v appce dělá. Dva
+     řádky seznamu se tím proměnily ve dvě pole a obrazovka o tři řádky
+     narostla; je to výměna za to, že je u každého čísla napsané, k čemu je.
+
+     Gesta stojí v seznamu jako položky s klávesou vedle: vlevo úkon,
+     vpravo zkratka na klávesnici, když medailon není po ruce. Zkratky
+     nejsou vymyšlené, drží je app.js (oddíl KLÁVESNICE): M nabídka,
+     A úkony, lomítko Search, šipky vlevo a vpravo modul vedle.
      Nic se nepředvádí animací, protože gesto se stejně naučí až rukou.
-     Jediný vystouplý předmět na obrazovce je tlačítko dole. -->
+     Lišta tu není. Dokud přístroj neběží, není kam chodit, a čtyři sloty
+     pod prázdnou deskou by jen slibovaly obsah, který ještě není. -->
 <style>
+  /* Hláška o přepsání se skrývá atributem, a .q-alert má vlastní display,
+     který by systémové skrytí přebil. */
+  .s-uvod [hidden] { display: none !important; }
+
   /* Značka. Maska, ne obrázek, aby se obarvila tuší podle skinu.
      Stejná cesta jako na medailonu a na startovní obrazovce.
      Deska je svislý pružný sloupec, takže by se prázdná značka bez
@@ -30,10 +54,17 @@
     -webkit-mask: var(--logo) center / contain no-repeat;
     mask: var(--logo) center / contain no-repeat;
   }
-  /* Dvě čísla pod sebou drží jeden sloupec vpravo a čtou se jako údaje
-     na stupnici. Sloupec je širší než v seznamech jinde, protože zůstatek
-     na účtu jde do stovek tisíc a v základní šířce by ujel za okraj. */
-  .s-uvod .list .psaci { width: 104px; }
+
+  /* Schody přes celou šířku. Spojka mezi kroky si bere zbytek řádku
+     sama (.q-krok-spojka má flex: 1), takže tady stačí říct, že jsou
+     schody blok a ne řádek textu. */
+  .s-uvod .q-kroky { width: 100%; }
+
+  /* Dvě pole pod sebou. Rozestup je krok s2, tedy vzdálenost mezi řádky
+     jedné skupiny: obě čísla drží runway a patří k sobě. Nápověda pod
+     polem si k němu drží tři body sama (.q-pole-napoveda), takže se
+     rozestup nesmí počítat od ní. */
+  .s-uvod .pole + .pole { margin-top: var(--s2); }
 </style>
 
 <div class="phone">
@@ -52,43 +83,89 @@
 
       <div class="txt dim mt2">Zakázky, peníze a výhled. Data zůstanou v telefonu.</div>
 
+      <!-- Schody. Krok Gesta je hotový, jakmile je obrazovka vidět: číst
+           se dá bez zápisu. Krok Čísla je rozdělaný a Start čeká, dokud
+           v zůstatku něco není. Stav přepisuje kresliKroky v 50-system.js.
+           Dvojí třída u kroku není překlep: knihovna kreslí stav podle
+           .hotovo a .ted (knihovna.css, oddíl KROKY), kdežto pohyb.css
+           má dosednutí značky napsané na .hotovy a .tady. Dokud se ta dvě
+           jména nesrovnají, nese krok obě, jinak by se buď nevybarvil,
+           nebo by nedosedl. -->
+      <div class="q-kroky mt3" data-p="kroky">
+        <div class="q-krok hotovo hotovy" data-p="krokGesta">
+          <span class="q-krok-znak">&check;</span><span class="nazev">Gesta</span>
+        </div>
+        <i class="q-krok-spojka"></i>
+        <div class="q-krok ted tady" data-p="krokCisla">
+          <span class="q-krok-znak">2</span><span class="nazev">Čísla</span>
+        </div>
+        <i class="q-krok-spojka"></i>
+        <div class="q-krok" data-p="krokStart">
+          <span class="q-krok-znak">3</span><span class="nazev">Start</span>
+        </div>
+      </div>
+
       <span class="lbl mt3">Medailon na liště</span>
-      <div class="list tight">
-        <div class="row">
-          <span class="k">Stisk</span>
-          <span class="v">Nabídka</span>
+      <div class="q-seznam">
+        <div class="q-polozka">
+          <span class="telo">
+            <span>Stisk</span>
+            <span class="druhy">Nabídka</span>
+          </span>
+          <span class="akce"><kbd class="q-klavesa">M</kbd></span>
         </div>
-        <div class="row">
-          <span class="k">Podržení</span>
-          <span class="v">Capture hlasem</span>
+        <div class="q-polozka">
+          <span class="telo">
+            <span>Tah nahoru</span>
+            <span class="druhy">Úkony</span>
+          </span>
+          <span class="akce"><kbd class="q-klavesa">A</kbd></span>
         </div>
-        <div class="row">
-          <span class="k">Otočení</span>
-          <span class="v">Modul vedle</span>
+        <div class="q-polozka">
+          <span class="telo">
+            <span>Otočení</span>
+            <span class="druhy">Modul vedle</span>
+          </span>
+          <span class="akce"><kbd class="q-klavesa">&larr;</kbd> <kbd class="q-klavesa">&rarr;</kbd></span>
         </div>
-        <div class="row">
-          <span class="k">Tah od horní hrany</span>
-          <span class="v">Search</span>
+        <div class="q-polozka">
+          <span class="telo">
+            <span>Tah od horní hrany</span>
+            <span class="druhy">Search</span>
+          </span>
+          <span class="akce"><kbd class="q-klavesa">/</kbd></span>
         </div>
       </div>
 
       <span class="lbl mt3">Z čeho se počítá runway</span>
-      <div class="list tight">
-        <div class="row">
-          <span class="k">Zůstatek na účtu, Kč</span>
-          <span class="v"><input class="psaci hodnota tab" data-pole="zustatek"
-                inputmode="numeric" value="" aria-label="Zůstatek na účtu v korunách"></span>
+      <div class="mt1">
+        <div class="q-pole pole">
+          <input class="q-pole-vstup tab" id="uvod-zustatek" data-pole="zustatek"
+                 inputmode="numeric" value="" aria-label="Zůstatek na účtu v korunách">
+          <label class="q-pole-popisek" for="uvod-zustatek">Zůstatek na účtu, Kč</label>
+          <div class="q-pole-napoveda">Odkud runway počítá. Appka do banky nevidí.</div>
         </div>
-        <div class="row">
-          <span class="k">Osobní odběr, Kč</span>
-          <span class="v"><input class="psaci hodnota tab" data-pole="osobniOdber"
-                inputmode="numeric" value="30 000" aria-label="Osobní odběr za měsíc"></span>
+        <div class="q-pole pole plove">
+          <input class="q-pole-vstup tab" id="uvod-odber" data-pole="osobniOdber"
+                 inputmode="numeric" value="30 000" aria-label="Osobní odběr za měsíc">
+          <label class="q-pole-popisek" for="uvod-odber">Osobní odběr, Kč</label>
+          <div class="q-pole-napoveda">Kolik si měsíčně vyplatíš. Doplnit jde i potom.</div>
         </div>
       </div>
-      <div class="txt dim mt1" data-p="pod">Zůstatek a odběr drží runway. Doplnit jdou i potom.</div>
+
+      <!-- Sem se dá vrátit i po prvním spuštění, přes rejstřík nebo po
+           načtení cizí zálohy. Obrazovka pak nesmí tvrdit, že je to první
+           zapnutí, a hlavně musí říct, že Spustit přístroj přepíše to, co
+           v nastavení už je. Je to varování, ne poznámka, tak je to
+           .q-alert se závažností a ne rytá věta pod polem. Odkrývá ho
+           O.uvod podle nastavení.uvidel. -->
+      <div class="q-alert varovani mt3" data-p="znovu" hidden>
+        <span class="znak">!</span>
+        <span class="telo">Přepíše to, co máš v nastavení.</span>
+      </div>
 
       <div class="center mt3">
-        <button class="pill solid" data-akce="zacni">Spustit přístroj</button>
+        <button class="q-btn plny akcent" data-akce="zacni">Spustit přístroj</button>
       </div>
 
     </div>

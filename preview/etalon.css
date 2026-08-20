@@ -43,6 +43,14 @@
    | ------ | --------------------------------------------------------- |
    | .ein   | plochou 2 s obrysem: background: var(--plocha-2); box-shadow: inset 0 0 0 1px var(--rule-d). Zapuštění neexistuje. |
    | .ryty  | ničím, byla to rytina do desky.                            |
+   | .q-btn.stin (v knihovna.css) | .q-btn.plny. Byl to barevný stín i šestý recept naráz, doktrína zakazuje obojí. |
+   | žebřík elevace na .q-btn.plny (klid 1, najetí 4, stisk 8) | krytím: stavová vrstva ::before, najetí 0.08, stisk 0.16. Tlačítko nemá elevaci vůbec. |
+
+   KDE SE SOUČÁSTKY DAJÍ PROHLÉDNOUT. Dvě místa a každé odpovídá na jinou
+   otázku. Obrazovka Knihovna součástek (preview/screens/35-knihovna.html)
+   ukazuje součástku v telefonním rámečku, tedy jak vypadá na 402 bodech.
+   Pult preview/knihovna.html ukazuje Den vedle Noci a k tomu stavy, které
+   nese myš a klávesnice; otevírá se rovnou ze souboru a v appce není.
 
    TŘÍDY, KTERÉ DOKTRÍNA RUŠÍ, ALE OBRAZOVKY JE JEŠTĚ NOSÍ.
    Zůstávají v souboru, protože smazat pravidlo pod živou značkou
@@ -2508,25 +2516,26 @@ body.plochy .skupina { background: var(--panel-a); }
    Jas nikdy nenese stav sám, vedle kontrolky vždycky stojí slovo nebo
    hodnota; matná a zhasnutá proto smí pod laťku kontrastu.
 
-   Baňka je kulatá, ne plochá. Dřív to byl plný kotouč s jedním světlem
-   nahoře, tedy puntík; doutnavka za sklem je kulička, na které je vidět
-   přivrácená a odvrácená strana. Kouli dělá jediná dvojice vnitřních
-   stínů, adaptováno z Uiverse.io, autor Admin12121, soubor
-   loaders/Admin12121_white-husky-41.html, MIT: předloha si tvar planety
-   nekreslí, jen do kotouče posadí posunutý vnitřní stín. Tady jde světlo
-   zleva nahoře jako všude jinde, takže přisvětlení sedí vlevo nahoře
-   a zastínění vpravo dole.
+   BAŇKA JE PLOCHÝ PUNTÍK, ne kulička. Do 20. srpna z ní dělal kouli
+   vnitřní stín inset -1.4px -1.4px 2.2px rgba(0, 0, 0, 0.45), tedy
+   zastínění odvrácené strany. Doktrína ho ruší třikrát naráz: vodorovný
+   posun stínu je vždycky 0, zapuštění neexistuje a předmět s přivrácenou
+   a odvrácenou stranou je právě to, co skončilo se skeuomorfismem
+   (03-design.md, oddíl ZMĚNA DOKTRÍNY a oddíl Elevace).
 
-   Jedna hodnota pro oba skiny schválně: ve Dni je baňka tuš na světlé
-   desce, takže z dvojice pracuje přisvětlení, v Noci je to obráceně
-   a pracuje zastínění. Rozměr se nemění, kulatost nese jen světlo. */
+   Změřený důsledek: byl to POSLEDNÍ recept stínu mimo žebřík, který
+   v appce doopravdy kreslil hloubku. Naměřeno v preview/projdi.js na
+   pěti obrazovkách; zbylé čtyři recepty mimo žebřík jsou jednobodové
+   obrysy, tedy hranice, ne hloubka.
+
+   Kontrolka odchází celá, viz převodní tabulka v hlavičce souboru:
+   nahrazuje ji .q-chip se slovem, nebo tenhle puntík plus slovo. */
 .lamp {
   width: 8px;
   height: 8px;
   flex: none;
   border-radius: 50%;
   background: var(--ink);
-  box-shadow: inset -1.4px -1.4px 2.2px rgba(0, 0, 0, 0.45);
   animation: pulse 2.6s var(--ease) infinite;
 }
 .lamp.plna { animation: none; }

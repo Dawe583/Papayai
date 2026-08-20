@@ -239,14 +239,31 @@ const POVRCH = ['velikost písma', 'váha', 'prostrkání', 'proklad',
    pryč, ne aby v něm zůstalo jako mrtvý selektor. Kdo přejmenovává,
    ať to udělá tady i v seznamu druhů v preview/shoda.js, jinak jedna
    z těch dvou bran ztichne místo toho, aby spadla. */
+/* JMÉNA SOUČÁSTEK SE MUSÍ SHODOVAT S preview/knihovna.css.
+
+   Do 20. srpna tady stálo pět jmen, která v knihovně nikdy neexistovala:
+   .q-card, .q-field, .q-switch, .q-list a .q-drawer. Knihovna je pojmenovala
+   česky, tedy .q-karta, .q-pole, .q-vypinac, .q-seznam a .q-vysuv, a brána
+   se o tom nedozvěděla. Následek není planý poplach, je to opak: selektor,
+   který nic nenajde, bránu neshodí, jenom ji umlčí. Změřeno na 20. srpna,
+   grepem přes preview/screens a preview/moduly: .q-pole nese 55 značek,
+   .q-karta 40, .q-seznam 21, .q-vypinac 2 a .q-vysuv 1, a ani jednu z nich
+   brána neviděla.
+
+   Chytlo se to samo a je to jediný důvod, proč tenhle odstavec vzniká:
+   preview/stul.js hlásil "obchůzka vůbec nepotkala: pole", protože se
+   .groove z obrazovek vytrácí a .q-pole, které ho nahrazuje, brána neznala.
+
+   Kdo přejmenuje součástku v knihovně, přejmenuje ji i tady a v DRUHY
+   v preview/shoda.js. Jinak brána ztichne místo toho, aby spadla. */
 const KOMPONENTY = [
   ['.q-btn, .pill', 'tlačítko'],
   ['.medallion', 'značka v liště'],
-  ['.q-card, .obj', 'karta'],
+  ['.q-karta, .obj', 'karta'],
   ['.instrument', 'plocha přístroje'],
   ['.well', 'zapuštěná plocha'],
-  ['.q-field, .groove', 'pole'],
-  ['.q-switch, .lever', 'přepínač'],
+  ['.q-pole, .groove', 'pole'],
+  ['.q-vypinac, .lever', 'přepínač'],
   ['.q-tabs, .volic', 'volič'],
   ['.volic .seg', 'segment voliče'],
   ['.volic .jezdec', 'jezdec voliče'],
@@ -254,8 +271,8 @@ const KOMPONENTY = [
   ['.chk .box', 'zaškrtávátko'],
   ['.knob', 'knoflík'],
   ['.krytka', 'krytka'],
-  ['.q-drawer, .drawer', 'vysunutá plocha'],
-  ['.q-list, .list', 'seznam'],
+  ['.q-vysuv, .drawer', 'vysunutá plocha'],
+  ['.q-seznam, .list', 'seznam'],
   ['.list .row', 'řádek seznamu'],
   ['.item', 'položka'],
   ['.stat', 'statistika'],

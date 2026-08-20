@@ -1,53 +1,63 @@
 <!-- Hlavní nabídka. Vysune se po stisku medailonu a je to rozcestník po
      modulech. Panel v ní není, ten je pod ní.
-     Není to mřížka dlaždic: jen ryté značky a popisky ve dvou sloupcích,
-     bez ploch a bez rámečků. Mřížku dělá vzduch mezi nimi, ne linky.
-     U značky stojí počet věcí, které v modulu čekají, a nese ho jen modul,
+
+     OD 20. SRPNA JE TO SEZNAM, NE MŘÍŽKA RYTÝCH ZNAČEK. Doktrína
+     (docs/03-design.md, tabulka "Co se stalo se starými předměty") říká
+     u modulu v nabídce doslova: rytá značka se nahrazuje řádkem seznamu
+     s ikonou. Řádek je .q-polozka z preview/knihovna.css, čekající kus
+     práce nese .q-odznak v rohu ikony a v úpravě říká stav modulu
+     .q-chip. Deset řádků po 44 bodech je 440, tedy se na desku vejde
+     celý seznam i s hlavičkou a nic se neroluje.
+
+     PROČ SE ZRUŠILA MŘÍŽKA DVOU SLOUPCŮ. Dvousloupcová mřížka rytých
+     značek dávala vedle sebe dvě jména bez linky mezi nimi, takže se
+     popisek četl jednou dolů a jednou doprava. Řádek seznamu má jedno
+     čtení a nese navíc místo pro odznak i pro štítek stavu, které
+     značka pod sebou neunesla.
+
+     U ikony stojí počet věcí, které v modulu čekají, a nese ho jen modul,
      který opravdu něco má. Nula se nepíše, prázdno je stav, ne číslo.
-     Drážka na hledání tady byla, dokud Search nebyl modul. Teď je v mřížce
+     Drážka na hledání tady byla, dokud Search nebyl modul. Teď je v seznamu
      jako všechny ostatní obrazovky, takže by drážka vedla na stejné místo
-     dvakrát. Dlouho platilo, že na nabídce nestojí žádný předmět a je celá
-     rytá; od backlogu 7 tu stojí jeden, páčka Den a Noc v řádku nápovědy.
-     Je to vědomá výměna: medailon je jediné všudypřítomné ťuknutí appky,
-     takže je skin odsud na dvě ťuknutí odkudkoli, a rozcestník do té doby
-     žádný vystouplý předmět neměl, tedy rozpočet jednoho předmětu byl
-     volný. Páčka čte a píše týž stav jako ta v Settings (50-system.js,
-     stavPacky), ťuknutí na popisek vedle ní i její podržení vrací skin
-     pod systém.
-     Značek je deset, ne osmnáct. Obrazovky se slučovaly do jedenácti rodin
+     dvakrát.
+     Modulů je deset, ne osmnáct. Obrazovky se slučovaly do jedenácti rodin
      (docs/16-backlog.md, položka 12) a rozcestník vede na rodinu, ne na
      obrazovku: Cash pohltil Panel a fakturu, Runway Scenarios a Audit, Jobs
      Board a novou zakázku, Inbox Capture, Pending Proposals a Dnešek, Radar
      Deadlines a Outreach, Report GitHub a Settings Data i Připojení.
-     Jedenáctá rodina je tahle nabídka, takže značek zbývá deset.
-     Search značku má, i když ho Inbox pohltil sazbou: rozcestník vede na
+     Jedenáctá rodina je tahle nabídka, takže modulů zbývá deset.
+     Search řádek má, i když ho Inbox pohltil sazbou: rozcestník vede na
      MÍSTA, ne na úkony (proto v něm nejsou Actions), a nalezené věci jsou
      místo. Zápis hlasem místo není, ten se otvírá podržením medailonu.
-     Deset značek se dělí dvěma beze zbytku, tedy pět řad ve dvou sloupcích,
-     a s tím odpadly oba místní body zlomu i všechna tři pravidla, která
-     posouvala osamělou poslední značku doprostřed.
-     Podržením značky se nabídka přepne do úpravy a moduly se dají vypínat
+
+     Podržením řádku se nabídka přepne do úpravy a moduly se dají vypínat
      a zapínat. Vypnutý modul z nabídky zmizí, ale lišta si vždycky vezme
      čtyři, které zůstaly, takže se palec nemá kde ztratit. Vypíná se to
      tady, na místě, kde je modul vidět, ne v seznamu o dvě obrazovky dál.
      Protože se podržení nedá objevit jinak, říká ho nahlas řádek nápovědy
      už na rozcestníku, ne až v úpravě; zhasne ale po prvním úspěšném
      vstupu do úpravy (naselUpravy), trvalý tutoriál by byl výplň. Na
-     klávesnici má podržení obdobu: držený Enter nebo mezerník na značce
+     klávesnici má podržení obdobu: držený Enter nebo mezerník na řádku
      (50-system.js, oddíl NABÍDKA). Čtečky a spínačové ovládání podržení
-     nesvedou vůbec, posílají jen prostý klik, a pro ně je tu vizuálně
-     schované tlačítko Upravit nabídku.
-     Cesta z úpravy stojí v hlavičce vedle jejího názvu, ne pod mřížkou:
-     deset značek sice k liště nedosáhne, ale tlačítko pod mřížkou by se
-     při zapnutých modulech schovalo pod okraj a hlavně by při každém
-     přepnutí skákalo. Vedle názvu je vidět vždycky.
-     NAD 900 BODY SE MŘÍŽKA NEKRESLÍ. Rozcestník tam nese trvalý seznam
-     modulů vlevo, takže by mřížka byla tatáž navigace podruhé, a je to
-     jediné takové místo v appce. Zůstává jen to, co seznam vlevo neumí,
-     tedy zapínání a vypínání modulů: do úpravy se na stole vchází
-     tlačítkem Upravit nabídku, které je jinak jen pro čtečky, a mřížka
-     se v úpravě zase objeví, protože jinak by nebylo co přepínat.
-     Seznam modulů je Etalon.data.MODULY. V živé appce se obsah mřížky
+     nesvedou vůbec, posílají jen prostý klik, a pro ně je tu tlačítko
+     Upravit nabídku.
+
+     TLAČÍTKO UPRAVIT NABÍDKU JE VIDĚT NA OBOU ZAŘÍZENÍCH. Do 20. srpna
+     bylo na telefonu oříznuté na bod (.jenCtecka) a na stole odkryté
+     vlastním mediálním dotazem, takže brána shody (preview/shoda.js)
+     hlásila u téhož tlačítka výšku 1 proti 20, jiné pozadí i jinou tuš.
+     Doktrína žádá tentýž povrch na obou šířkách, takže ořez i dotaz
+     odešly a zbylo obyčejné holé tlačítko z knihovny. Stojí to jeden
+     řádek na desce a je to jediná cesta k úpravě pro toho, kdo neumí
+     podržet.
+
+     SEZNAM SE KRESLÍ NA OBOU ZAŘÍZENÍCH STEJNĚ. Do 20. srpna se nad 900
+     body nekreslil vůbec, protože rozcestník má na stole trvalý seznam
+     modulů vlevo; brána shody na tom naměřila deset tlačítek a deset
+     štítků navíc na telefonu. Rozdíl v počtu součástek doktrína
+     nedovoluje ani tam, kde má opakování důvod, takže seznam zůstává
+     na obou šířkách a lišta vlevo je druhá cesta k témuž, ne náhrada.
+     Seznam modulů je Etalon.data.MODULY. V živé appce se obsah seznamu
      překreslí z něj, tenhle statický opis je pro galerii, kde data.js neběží.
      Musí sedět jméno i pořadí, jinak galerie ukazuje jinou nabídku než appka.
      Hlídá to build.py a při rozdílu se sestavení zastaví. -->
@@ -63,162 +73,70 @@
      pod ní, proto nemůže mít s3 natvrdo ve třídě. */
   .s-nabidka [data-p="hlavicka"][hidden] + .skinRadek { margin-top: var(--s3); }
 
-  /* Vstup do úpravy pro toho, kdo neumí podržet: čtečky obrazovky
-     a spínačové ovládání posílají jediný klik bez délky. Tlačítko je
-     schované očím, ale ne stromu přístupnosti, takže žádné display:none,
-     jen ořez na bod. V úpravě dostane hidden a zmizí docela. */
-  .s-nabidka .jenCtecka {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    border: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
+  /* Seznam modulů. Vzduch pod ním je krok s2: appka pod něj přidává
+     ještě vlastních 24 bodů (.app .stage::after v app.css).
+     Mřížka o dvou sloupcích tu byla do 20. srpna i se dvěma body zlomu
+     (360 na tři sloupce, 900 na čtyři) a třemi pravidly na :nth-child,
+     která posouvala osamělou poslední značku doprostřed. Odešlo to
+     všechno: seznam má jednu dráhu na každé šířce, takže není co
+     přepínat ani co dorovnávat. */
+  .s-nabidka .mods { margin-bottom: var(--s2); }
 
-  /* Zaostření ořez ruší, stejný vzor jako skip-link. Tlačítko je
-     v pořadí tabulátoru, a vidící ruce na klávesnici by jinak indikátor
-     zaostření beze stopy zmizel z displeje na bodu 1x1 (WCAG 2.4.7)
-     a Enter by ji bez varování přepnul do úpravy. Odkryté tlačítko si
-     obkreslí společný obrys z etalon.css. */
-  .s-nabidka .jenCtecka:focus-visible {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: var(--s1) 0 0;
-    overflow: visible;
-    clip: auto;
-    white-space: normal;
-    background: none;
-    font-family: inherit;
-    font-size: 12.5px;
-    color: var(--ink-2);
-    cursor: pointer;
-  }
-
-  /* Dva sloupce rytých značek. Vzduch mezi nimi dělá mřížku, ne linky.
-     Deset značek se na dva sloupce dělí beze zbytku, tedy pět řad, a žádná
-     značka nezbývá sama u kraje. Tři sloupce by braly popisku šířku bez
-     užitku: nejširší popisek SETTINGS měří 68 bodů a půlka plochy je
-     v rámečku galerie 115 bodů, kdežto třetina 71. Řádkový krok je o stupeň
-     nižší než sloupcový, aby značka patřila ke svému popisku dřív než
-     k sousedovi vpravo.
-
-     CO ODSUD ODEŠLO: dva body zlomu (360 na tři sloupce, 900 na čtyři)
-     a tři pravidla na :nth-child, která posouvala osamělou poslední značku
-     doprostřed. Všechna tři existovala jen proto, že osmnáct modulů se ani
-     na dva, ani na tři, ani na čtyři sloupce nedělilo beze zbytku. */
-  .s-nabidka .mods {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: var(--s5);
-    row-gap: var(--s2);
-    /* Mřížka si bere zbytek plochy a stojí v něm na středu. S deseti
-       moduly ji vyplní, se čtyřmi by visela uprostřed desky. Rozestup řádků
-       zůstává pevný: kdyby se roztahoval, byl by u čtyř modulů větší než
-       u deseti a značka by přestala patřit ke svému popisku.
-       Safe center je tam proto, že vycentrovaný obsah, který se nevejde,
-       leze přes oba okraje a horní řádek by se odrolovat nedal. */
-    flex: 1;
-    align-content: safe center;
-    /* Vzduch pod mřížkou. Krok s2 stačí: appka pod něj přidává ještě
-       vlastních 24 bodů (.app .stage::after v app.css). */
-    margin-bottom: var(--s2);
-  }
-
-  /* NAD PRAHEM SE MŘÍŽKA NEKRESLÍ. Rozcestník tam nese trvalý seznam
-     modulů vlevo (app.css, blok od 900 bodů), takže by mřížka byla tatáž
-     navigace podruhé; je to jediné takové místo v appce. Rozhoduje o tom
-     hlavička, protože ta svítí jedině v úpravě: úprava mřížku potřebuje,
-     rozcestník ne. */
-  @media (min-width: 900px) {
-    .app .s-nabidka [data-p="hlavicka"][hidden] ~ .mods { display: none; }
-
-    /* Na stole je tlačítko Upravit nabídku vidět. Do úpravy se jinak
-       vchází podržením značky, a značky tam nejsou, takže by se moduly
-       na stole nedaly zapnout ani vypnout vůbec. Odkrývá se týmiž
-       deklaracemi jako při zaostření z klávesnice níž. */
-    .app .s-nabidka .jenCtecka {
-      position: static;
-      width: auto;
-      height: auto;
-      margin: var(--s3) 0 0;
-      overflow: visible;
-      clip: auto;
-      white-space: normal;
-      background: none;
-      font-family: inherit;
-      font-size: var(--t5);
-      line-height: var(--t5-lh);
-      color: var(--ink-2);
-      cursor: pointer;
-    }
-  }
-
-  /* Značka v nabídce se chová stejně jako slot v liště: je to rytina do desky,
-     ne předmět, takže se pod prstem zatlačí o bod a jen naznačí zesvětlání. */
+  /* Tlačítko modulu je jen průhledný obal se semantikou, kresbu nese
+     .q-polozka uvnitř. Není to rozmar: build.py:236 hlídá opis nabídky
+     regulárním výrazem, který žádá doslova <button class="mod"
+     data-go="...">, takže se na tlačítko samo třída z knihovny přidat
+     nedá. Obal proto nemá vlastní kresbu vůbec, jen zruší, co si
+     prohlížeč k tlačítku přidá sám. */
   .s-nabidka .mod {
+    display: block;
+    width: 100%;
     border: 0;
     padding: 0;
     background: none;
-    /* Písmo v tlačítku se nedědí, prohlížeč mu dosadí svoje, a značka je
-       tlačítko: bez tohohle by jména modulů stála systémovým bezpatkovým
-       místo přibaleného Space Grotesku. */
-    font-family: inherit;
+    /* Písmo v tlačítku se nedědí, prohlížeč mu dosadí svoje. Bez tohohle
+       by jména modulů stála systémovým bezpatkovým místo přibaleného
+       Space Grotesku. */
+    font: inherit;
+    text-align: left;
     cursor: pointer;
-    display: grid;
-    justify-items: center;
-    gap: var(--s1);
-    transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
+  }
+  /* Vlasová linka mezi řádky. V knihovně ji kreslí .q-polozka + .q-polozka,
+     jenže tady jsou položky obalené v tlačítku, takže sousedství platí
+     mezi obaly, ne mezi položkami. */
+  .s-nabidka .mod + .mod > .q-polozka {
+    border-top: var(--w-s) solid var(--rule-d);
   }
 
-  .s-nabidka .mod:active { opacity: 0.78; transform: translateY(1px); transition-duration: 0.07s; }
-  /* Stejné zakončení tahu jako v liště. Celá sada ikon leží na jedné
-     mřížce a musí mít i stejné rohy, jinak se hranaté značky vedle
-     kulatých čtou jako ostřejší. */
-  .s-nabidka .mod svg { stroke: var(--ink); stroke-width: 1.5; fill: none;
-    stroke-linecap: round; stroke-linejoin: round; }
-  .s-nabidka .ico { position: relative; display: block; line-height: 0; }
-
-  /* Čekající kus práce a stav modulu při úpravě. Obojí je malé číslo
-     u pravého horního rohu značky a nikdy nejsou vidět naráz: v úpravě
-     nejde o to, kolik toho kde leží, ale co v nabídce zůstane. */
-  .s-nabidka .wait,
-  .s-nabidka .stav {
-    position: absolute;
-    top: -4px;
-    right: -12px;
-    font-style: normal;
-    font-size: 10px;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
+  /* Jméno modulu je hlavní řádek položky, ne rytý popisek sekce.
+     Značka .lbl je tady povinná ze stejného důvodu jako class="mod",
+     tedy kvůli regulárnímu výrazu v build.py:236, a proto se uvnitř
+     položky vrací na sazbu řádku z knihovny: T5, plná tuš, bez verzálek
+     a bez prostrkání. Kdo v build.py ten výraz uvolní, může tenhle blok
+     smazat i s obalem výš. */
+  .s-nabidka .q-polozka .lbl {
+    font-size: var(--t5);
+    line-height: var(--t5-lh);
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--ink);
   }
 
-  /* Vypnutá značka. Ztiší se nejvýš na tón potlačeného textu, níž by
-     neprošla kontrastem. Stav proto nese i písmeno O vedle značky,
-     stejné, jaké má knoflík páčky, ne jen tón. */
-  .s-nabidka .mod.vyp { opacity: 0.6; }
-
-  /* Na krátkém displeji jde místo modulům, ne nápovědě, ale jen v úpravě:
-     značky s hlavičkou úpravy vycházejí na 667 bodů přesně, řádek navíc už
-     ne, takže by se spodní řada schovala pod lištu. Na rozcestníku hlavička
-     nesvítí, řádek nápovědy sedí v jejím místě a vejde se, a hlavně je to
-     jediné místo, kde se dá podržení značky objevit: v úpravě už člověk
-     gesto našel, tam smí vlídnost ustoupit obsahu. Mez je nad iPhonem
-     SE (667) a pod nejmenším současným displejem (812).
-     Páčka skinu na krátkém displeji zůstává, ale v kompaktní podobě bez
-     dekorů, tedy jen kotouč v drážce: hvězdičky v dráze jsou ozdoba
-     a o řádek modulů se s nimi nesmlouvá. V úpravě páčka není vůbec
-     (viz .skinOvladani níž), takže tam odchází celý řádek, jak odcházel
-     před designovým balíkem. */
-  @media (max-height: 740px) {
-    .s-nabidka [data-p="hlavicka"]:not([hidden]) ~ .skinRadek { display: none; }
-    .s-nabidka .skinPrepinac .dekor { display: none; }
+  /* Ikona modulu. Celá sada leží na jedné mřížce 24 na 24 a musí mít
+     i stejné zakončení tahu, jinak se hranaté značky vedle kulatých
+     čtou jako ostřejší. */
+  .s-nabidka .mod svg {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
+
+  /* Vypnutý modul. Ztiší se nejvýš na tón potlačeného textu, níž by
+     neprošel kontrastem. Stav proto nese v úpravě i štítek vedle jména,
+     ne jen tón. */
+  .s-nabidka .mod.vyp { opacity: 0.6; }
 
   /* Cesta z úpravy. Je to popisek, ne předmět: úprava je stav nabídky,
      ne formulář, který se odesílá. Cíl pro palec je kolem něj, záporný
@@ -231,24 +149,28 @@
     padding: 17px 0 17px 20px;
     margin: -17px 0 -17px -20px;
   }
-  /* Přesah cíle ťuknutí si musí držet vrch, viz .lever v etalon.css.
-     HOTOVO sahá patnáct bodů pod řádek hlavičky, do vzduchu nad řádkem
-     nápovědy, a text toho řádku mu ty body pro hit test bral: prstem
-     mělo 45 na 37 bodů místo celého rámečku 74x45. Vlastní z-index ho
-     dává nad to, co jde v obrazovce za ním. Platí jen pro HOTOVO, ne
-     pro celé .tuk: popisek zdroje skinu leží pod páčkou schválně a
-     kdyby si vzal vrch, ukradl by 44 bodů zase jí. */
+  /* Přesah cíle ťuknutí si musí držet vrch. HOTOVO sahá patnáct bodů pod
+     řádek hlavičky, do vzduchu nad řádkem nápovědy, a text toho řádku mu
+     ty body pro hit test bral: prstem mělo 45 na 37 bodů místo celého
+     rámečku 74x45. Vlastní z-index ho dává nad to, co jde v obrazovce za
+     ním. Platí jen pro HOTOVO, ne pro celé .tuk: popisek zdroje skinu
+     leží pod vypínačem schválně a kdyby si vzal vrch, ukradl by 44 bodů
+     zase jemu. */
   .s-nabidka [data-akce="hotovo"] {
     position: relative;
     z-index: 1;
   }
 
-  /* Vpravo v řádku nápovědy stojí páčka Den a Noc s popiskem zdroje.
-     Popisek je stejný drobný rytý údaj jako v Settings: odkud se skin
-     bere, protože hloubka ani poloha páčky to samy neunesou. Stojí pod
-     páčkou, ne vedle ní: vedle by si s nápovědou rozdělil řádek tak,
-     že by z ní zbylo slovo na řádek. Šířky se skupina vzdává ve
-     prospěch nápovědy vlevo. */
+  /* Vpravo v řádku nápovědy stojí vypínač Den a Noc s popiskem zdroje.
+     Popisek je stejný drobný údaj jako v Settings: odkud se skin bere,
+     protože poloha knoflíku to sama neunese. Stojí pod vypínačem, ne
+     vedle něj: vedle by si s nápovědou rozdělil řádek tak, že by z ní
+     zbylo slovo na řádek. Šířky se skupina vzdává ve prospěch nápovědy
+     vlevo.
+     PÁČKA JE PRYČ. Byl to předmět s vroubkovanou drážkou a gravírovanými
+     kotouči slunce a měsíce, tedy skeuomorfismus, který doktrína
+     20. srpna zrušila jmenovitě (Páčka se nahrazuje přepínačem). Stav
+     i zápis drží pořád táž jediná cesta v 50-system.js, mění se kresba. */
   .s-nabidka .skinOvladani {
     display: flex;
     flex-direction: column;
@@ -256,25 +178,20 @@
     gap: 6px;
     flex: none;
   }
-  .s-nabidka .zdroj { font-size: 12px; color: var(--ink-3); }
+  .s-nabidka .zdroj { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
 
-  /* V ÚPRAVĚ PÁČKA NENÍ. Není to úklid, je to spor o body pod prstem.
+  /* V ÚPRAVĚ VYPÍNAČ NENÍ. Není to úklid, je to spor o body pod prstem.
      HOTOVO je popisek s cílem ťuknutí kolem sebe (.tuk výš), takže jeho
-     rámeček sahá patnáct bodů POD řádek hlavičky, a páčka si bere osm
-     bodů NAD svou drážku (.lever::before v etalon.css). Mezi hlavičkou
-     a řádkem je krok s1, tedy osm bodů, takže se ty dva cíle o patnáct
-     bodů překrývají a páčka je vyhrává vlastním z-indexem: změřeno na
-     390x844 (stejně na 375x667 i 320x568) mělo HOTOVO rámeček 74x45,
-     ale prstem jen 61x30, a ťuknutí čtyři body nad jeho spodní hranou
-     přehodilo skin místo ukončení úpravy. Doktrína (03-design.md,
-     Přístupnost bod 9) žádá 44 bodů oběma, a 44 bodů se nedá dát dvěma
-     ovládáním na týchž bodech: rozestup by musel narůst o patnáct bodů
-     a na iPhonu SE (375x667) mřížka modulů v úpravě přetéká už teď.
+     rámeček sahá patnáct bodů POD řádek hlavičky, a vypínač si bere 44
+     bodů kolem své dráhy vysoké 24 (.q-vypinac::after v knihovna.css).
+     Mezi hlavičkou a řádkem je krok s1, tedy osm bodů, takže se ty dva
+     cíle překrývají a vypínač je vyhrává, protože stojí v obrazovce za
+     ním. Doktrína (03-design.md, Přístupnost bod 9) žádá 44 bodů oběma,
+     a 44 bodů se nedá dát dvěma ovládáním na týchž bodech.
 
-     Odchází páčka, ne HOTOVO, protože HOTOVO je jediná cesta z úpravy,
+     Odchází vypínač, ne HOTOVO, protože HOTOVO je jediná cesta z úpravy,
      kdežto skin je odsud pořád na dvě ťuknutí: úprava se opouští jedním
-     ťuknutím a na rozcestníku pod ním páčka stojí. Zároveň se tím vrací
-     řádek modulům na krátkém displeji, viz @media výš. */
+     ťuknutím a na rozcestníku pod ním vypínač stojí. */
   .s-nabidka [data-p="hlavicka"]:not([hidden]) ~ .skinRadek .skinOvladani {
     display: none;
   }
@@ -297,9 +214,8 @@
 
       <!-- Hlavička je vidět jen v úpravě. Rozcestník se nemá čím
            představovat: přišel zpod medailonu a jeho obsah je jeho popisek.
-           Nadpis NABÍDKA nad mřížkou plnou jmen říkal totéž dvakrát a bral
-           šestnácti modulům řádek, který potřebují. V úpravě už hlavička
-           smysl má, nese jméno stavu a cestu z něj. -->
+           Nadpis NABÍDKA nad seznamem plným jmen říkal totéž dvakrát.
+           V úpravě už hlavička smysl má, nese jméno stavu a cestu z něj. -->
       <div class="hstack between mt3" data-p="hlavicka" hidden>
         <span class="lbl" data-p="rezim">Úprava nabídky</span>
         <button class="lbl tuk" data-akce="hotovo">Hotovo</button>
@@ -315,115 +231,131 @@
            byly dva bloky, obrazovka by se mezi režimy poskočila o výšku
            toho druhého. Text dosazuje za běhu kresliNabidku, tenhle opis
            je stav rozcestníku pro galerii, tedy čerstvé instalace.
-           Vpravo v témže řádku stojí páčka Den a Noc, viz komentář
-           v hlavičce souboru: dvě ťuknutí odkudkoli přes medailon.
-           Stav a zápis drží 50-system.js (stavPacky, prehodPacku,
-           skinPodleSystemu), ťuknutí na popisek i podržení páčky vrací
-           skin pod systém. Opis je stav čerstvé instalace: Den, podle
-           systému. -->
+           Věta je jedna pro obě zařízení. Do 20. srpna tu stály dvě,
+           jedna se značkou .jen-telefon a druhá s .jen-stul, a brána
+           shody na nich měřila jiný počet součástek na každé šířce.
+           Vpravo v témže řádku stojí vypínač Den a Noc: dvě ťuknutí
+           odkudkoli přes medailon. Stav a zápis drží 50-system.js
+           (stavPacky, prehodPacku, skinPodleSystemu), ťuknutí na popisek
+           i podržení vypínače vrací skin pod systém. Opis je stav čerstvé
+           instalace: Den, podle systému. -->
       <div class="hstack between mt1 skinRadek">
         <div class="grow">
-          <!-- Nápověda o podržení platí jen na telefonu: nad prahem se
-               mřížka nekreslí a držet není co. Stolní věta říká, co tam
-               po mřížce zbylo, tedy zapínání a vypínání modulů. Obě mají
-               třídy z app.css, takže se nikdy neukážou obě naráz. -->
-          <div class="txt dim jen-telefon" data-p="napoveda">Podržením značky zapneš a vypneš moduly.</div>
-          <div class="txt dim jen-stul">Moduly stojí v seznamu vlevo. Tady se zapínají a vypínají.</div>
+          <div class="txt dim" data-p="napoveda">Podržením řádku zapneš a vypneš moduly.</div>
           <div class="txt dim" data-p="prazdno" hidden>Vypnuto je vše, ťuknutím vrátíš.</div>
         </div>
         <div class="skinOvladani">
-          <button class="lever skinPrepinac" role="switch" aria-checked="false"
-                  data-akce="packa" data-klic="tma" aria-label="Tmavý skin">
-            <span class="dekor" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="kotouc" aria-hidden="true"><i class="slunce"></i><i class="mesic"></i></span>
-          </button>
+          <button class="q-vypinac" role="switch" aria-checked="false"
+                  data-akce="packa" data-klic="tma" aria-label="Tmavý skin"></button>
           <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">podle systému</span>
         </div>
       </div>
 
       <!-- Klik bez délky vede do úpravy taky. Kdo neumí podržet, tedy
            čtečka nebo spínač, by se jinak k přepínání modulů nedostal
-           nikdy. Očím je tlačítko v klidu schované (.jenCtecka), při
-           zaostření z klávesnice se odkryje jako skip-link a v úpravě
-           zhasne atributem. -->
-      <button class="jenCtecka" data-p="uprava" data-akce="uprava">Upravit nabídku</button>
+           nikdy. Tlačítko je holé, tedy MUI text button: cesta ke stavu
+           obrazovky, ne akce, kvůli které se sem chodí. V úpravě zhasne
+           atributem, protože už není kam vést. -->
+      <div class="mt2">
+        <button class="q-btn holy" data-p="uprava" data-akce="uprava">Upravit nabídku</button>
+      </div>
 
-      <div class="mods mt3" data-p="mods">
+      <div class="mods q-seznam mt2" data-p="mods">
 
         <button class="mod" data-go="kasa">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
-            <i class="wait">3</i>
+          <span class="q-polozka klik">
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
+              <i class="znak akcent prijel">3</i>
+            </span></span>
+            <span class="telo"><span class="lbl">Cash</span></span>
           </span>
-          <span class="lbl">Cash</span>
         </button>
 
         <button class="mod" data-go="vyhled">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg>
-            <i class="wait">1</i>
+          <span class="q-polozka klik">
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg>
+              <i class="znak akcent prijel">1</i>
+            </span></span>
+            <span class="telo"><span class="lbl">Runway</span></span>
           </span>
-          <span class="lbl">Runway</span>
         </button>
 
         <button class="mod" data-go="zakazky">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg>
-            <i class="wait">3</i>
+          <span class="q-polozka klik">
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg>
+              <i class="znak akcent prijel">3</i>
+            </span></span>
+            <span class="telo"><span class="lbl">Jobs</span></span>
           </span>
-          <span class="lbl">Jobs</span>
         </button>
 
         <button class="mod" data-go="hromadka">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M6.5 4.5h11l3 9v7h-17v-7z"/><path d="M3.5 13.5h4.5l1.5 3h5l1.5-3h4.5"/></svg>
-            <i class="wait">3</i>
+          <span class="q-polozka klik">
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M6.5 4.5h11l3 9v7h-17v-7z"/><path d="M3.5 13.5h4.5l1.5 3h5l1.5-3h4.5"/></svg>
+              <i class="znak akcent prijel">3</i>
+            </span></span>
+            <span class="telo"><span class="lbl">Inbox</span></span>
           </span>
-          <span class="lbl">Inbox</span>
         </button>
 
         <button class="mod" data-go="hledani">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>
+          <span class="q-polozka klik">
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>
+            </span></span>
+            <span class="telo"><span class="lbl">Search</span></span>
           </span>
-          <span class="lbl">Search</span>
         </button>
 
         <button class="mod" data-go="klienti">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 10.5h17v10h-17z"/><path d="M3.5 10.5l2.5-4h12l2.5 4"/><path d="M9.5 14h5"/></svg>
+          <span class="q-polozka klik">
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 10.5h17v10h-17z"/><path d="M3.5 10.5l2.5-4h12l2.5 4"/><path d="M9.5 14h5"/></svg>
+            </span></span>
+            <span class="telo"><span class="lbl">Clients</span></span>
           </span>
-          <span class="lbl">Clients</span>
         </button>
 
         <button class="mod" data-go="sliby">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M5.5 3.5h13v17l-6.5-3.5-6.5 3.5z"/><path d="M9 10l2.5 2.5 4-4"/></svg>
-            <i class="wait">3</i>
+          <span class="q-polozka klik">
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M5.5 3.5h13v17l-6.5-3.5-6.5 3.5z"/><path d="M9 10l2.5 2.5 4-4"/></svg>
+              <i class="znak akcent prijel">3</i>
+            </span></span>
+            <span class="telo"><span class="lbl">Pending</span></span>
           </span>
-          <span class="lbl">Pending</span>
         </button>
 
         <button class="mod" data-go="radar">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg>
-            <i class="wait">2</i>
+          <span class="q-polozka klik">
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg>
+              <i class="znak akcent prijel">2</i>
+            </span></span>
+            <span class="telo"><span class="lbl">Radar</span></span>
           </span>
-          <span class="lbl">Radar</span>
         </button>
 
         <button class="mod" data-go="report">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg>
+          <span class="q-polozka klik">
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg>
+            </span></span>
+            <span class="telo"><span class="lbl">Report</span></span>
           </span>
-          <span class="lbl">Report</span>
         </button>
 
         <button class="mod" data-go="nastaveni">
-          <span class="ico">
-            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8h6M14.5 8h6M3.5 16h4M12.5 16h8"/><circle cx="12" cy="8" r="2.5"/><circle cx="10" cy="16" r="2.5"/></svg>
+          <span class="q-polozka klik">
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.5 8h6M14.5 8h6M3.5 16h4M12.5 16h8"/><circle cx="12" cy="8" r="2.5"/><circle cx="10" cy="16" r="2.5"/></svg>
+            </span></span>
+            <span class="telo"><span class="lbl">Settings</span></span>
           </span>
-          <span class="lbl">Settings</span>
         </button>
 
       </div>
