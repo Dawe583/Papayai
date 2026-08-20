@@ -595,6 +595,22 @@
    a nejmenší šířku taky 20, odsazení 6 do stran (:77); tečka má rádius
    4, tedy 8 bodů. Odznak sedí v rohu obalu, ne vedle něj, a proto je
    obal position: relative a odznak posunutý o polovinu ven. */
+/* ============================================================
+   SKRYTÍ. Jedno pravidlo pro celou knihovnu.
+
+   Součástka, která má vlastní display (a to je skoro každá: karta je
+   flex, seznam je grid, oznámení je flex), přebije atribut hidden,
+   protože jméno třídy má vyšší váhu než pravidlo prohlížeče pro
+   [hidden]. Do 20. srpna si proto každá obrazovka musela psát vlastní
+   [hidden] { display: none } a jedna na to zapomněla: oznámení na
+   Actions nešlo schovat vůbec. Našel to agent, který přepisoval Capture.
+
+   Vykřičník je tu na místě, kde je oprávněný: hidden není vzhled, hidden
+   je informace, že prvek na obrazovce není. Nic ho nesmí přebít, ani
+   součástka, ani obrazovka.
+   ============================================================ */
+[class*="q-"][hidden] { display: none !important; }
+
 .q-odznak { position: relative; display: inline-flex; }
 .q-odznak > .znak {
   position: absolute;
@@ -616,6 +632,12 @@
 .q-odznak > .znak.bod { min-width: 8px; width: 8px; height: 8px; padding: 0; border-radius: 4px; }
 .q-odznak > .znak.akcent { background: var(--akcent); color: var(--akcent-tuz); }
 .q-odznak > .znak.uspech { background: var(--uspech); color: var(--uspech-tuz); }
+.q-odznak > .znak.tise { background: var(--plocha-3); color: var(--ink); }
+/* Odznak nad SLOVEM, ne nad ikonou. Značka počítá s obalem širokým jako
+   ikona, takže na slově leží číslo přes poslední písmeno. Změřeno na
+   nadpisu Inboxu: přesah 12 bodů. Obal si o to řekne třídou, ne aby
+   ikony platily za slova. */
+.q-odznak.na-slove { padding-right: 12px; }
 /* Polohy. MUI Badge zná anchorOrigin ve čtyřech rozích; tady jsou tři
    modifikátory, protože výchozí je pravý horní. */
 .q-odznak > .znak.vlevo { right: auto; left: 0; transform: translate(-50%, -50%); }
@@ -803,7 +825,36 @@
   line-height: var(--t5-lh);
   box-shadow: var(--e-8);
 }
-.q-toast .akce { margin-left: auto; color: var(--akcent); font-weight: 500; }
+/* AKCE V OZNÁMENÍ NENÍ AKCENT, a je to změřené. Oznámení má obrácený
+   povrch (tmavý ve Dni, světlý v Noci) a akcent na něm dává 3.46:1 ve
+   Dni a 2.82:1 v Noci, tedy pod laťkou 4.5:1 v obou skinech. MUI to má
+   stejně napsané (Snackbar action color 'secondary'), jenže jeho
+   snackbar má podklad grey 800 a jeho secondary je světlá.
+
+   Nese to proto tuš oznámení s podtržením: 16.1:1 ve Dni a 15.11:1
+   v Noci. Podtržení je tam místo barvy, aby akce nesplynula s větou.
+   Našel to agent, který přepisoval Capture, a zapsal si to do fragmentu;
+   odsud to platí pro všechny. */
+.q-toast .akce {
+  margin-left: auto;
+  color: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  /* Cíl dotyku 44 bodů. Akce je krátké slovo, takže se rozšíří
+     neviditelně pseudoprvkem, ne odsazením: odsazení by roztáhlo
+     ceduli. */
+  position: relative;
+}
+.q-toast .akce::after {
+  content: "";
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+}
 
 /* ============================================================
    HARMONIKA. .q-harmonika

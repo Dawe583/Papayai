@@ -1944,7 +1944,22 @@ async function prazdnaAppka(b) {
     // o něj páčka skinu a ťuknutí nad spodní hranou HOTOVO přehazovalo
     // skin místo ukončení úpravy. Obchůzka kvůli tomuhle cíli chodí
     // i do úpravy, viz obejdi().
-    ['[data-akce="hotovo"]', 'tlačítko Hotovo']
+    ['[data-akce="hotovo"]', 'tlačítko Hotovo'],
+    // Součástky knihovny. Do 20. srpna tu nebyla ani jedna, takže se
+    // cíl dotyku u tlačítka, štítku, vypínače, zaškrtávátka, jezdce ani
+    // položky seznamu neměřil vůbec. Knihovna je sice kreslí s dolní
+    // mezí 44 bodů, ale slib, který nikdo neměří, není brána. Našel to
+    // agent, který přepisoval Capture.
+    ['.q-btn', 'tlačítko knihovny'],
+    ['.q-chip.klik', 'klikací štítek'],
+    ['.q-vypinac', 'vypínač'],
+    ['.q-zatrzitko', 'zaškrtávátko'],
+    ['.q-radio', 'přepínač'],
+    ['.q-jezdec-hlava', 'hlava jezdce'],
+    ['.q-polozka', 'položka seznamu'],
+    ['.q-tab', 'záložka'],
+    ['.q-strana', 'stránka stránkování'],
+    ['.q-chip .smaz', 'křížek štítku']
   ];
   const DOTYKOVE_POVINNE = ['segment voliče', 'drážka data', 'klíč kalendáře',
     'páčka', 'tlačítko Hotovo'];
@@ -2377,7 +2392,14 @@ async function prazdnaAppka(b) {
     await p.evaluate(() => window.Etalon.app.jdi('ukony'));
     await p.waitForTimeout(420);
     const cil = await p.evaluate(() => {
-      const r = document.querySelector('.view.on .item[data-akce], .view.on .row[data-akce]');
+      // Tři selektory, protože řádek appky má tři podoby: .item a .row
+      // z etalonu a .q-polozka z knihovny součástek (preview/knihovna.css).
+      // Actions se na položku knihovny přepsaly 20. srpna a bez třetího
+      // selektoru by brána nenašla, do čeho ťuknout, a přestala by měřit
+      // zrovna tam, kde je nová součástka. Zvýraznění se přitom kreslí
+      // stejně u všech tří, tak se měří pořád totéž.
+      const r = document.querySelector('.view.on .item[data-akce], ' +
+        '.view.on .row[data-akce], .view.on .q-polozka[data-akce]');
       if (!r) return null;
       r.dataset.tuknuto = '1';
       const q = r.getBoundingClientRect();
@@ -2387,9 +2409,18 @@ async function prazdnaAppka(b) {
     await p.touchscreen.tap(cil.x, cil.y);
     await p.waitForTimeout(600);
     const zbylo = await p.evaluate(() => {
-      const vse = [...document.querySelectorAll('.row, .item, .chk')];
-      const sviti = vse.filter(r =>
-        parseFloat(getComputedStyle(r, '::before').opacity) > 0.01);
+      const vse = [...document.querySelectorAll('.row, .item, .chk, .q-polozka')];
+      /* Svítí ten řádek, jehož vrstva zvýraznění je vidět. Vrstva je
+         ::before a musí se ověřit, že vůbec existuje: prohlížeč vrací
+         spočítaný styl i pro pseudoprvek, který se nekreslí, a jeho
+         výchozí krytí je jednička. Bez téhle podmínky by se za svítící
+         počítal každý prvek bez ::before, tedy od 20. srpna všech
+         čtyřiatřicet položek knihovny (.q-polozka), které zvýraznění
+         kreslí podkladem, ne vrstvou. */
+      const sviti = vse.filter(r => {
+        const s = getComputedStyle(r, '::before');
+        return s.content !== 'none' && parseFloat(s.opacity) > 0.01;
+      });
       const podUkazovatkem = vse.filter(r => r.matches(':hover'));
       const drziStisk = vse.filter(r => r.classList.contains('stisk'));
       return { vse: vse.length, sviti: sviti.length,

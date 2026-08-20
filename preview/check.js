@@ -211,20 +211,29 @@ const VYJIMKY = {
      v rámečku galerie:
 
        obrazovka   402 na 874                1440 na 900
-       Cash        přetečení 9, hlava 127    přetečení 0, hlava 200
+       Cash        přetečení 152, hlava 189  přetečení 0, hlava 213
        Runway      přetečení 679, hlava 224  přetečení 237, hlava 228
 
      Hlava je vzdálenost spodní hrany .deska-hlava od horní hrany plochy,
-     tedy do ohybu (747 na telefonu, 876 na stole) zbývá na Cash 620 a na
-     Runwayi 523 bodů. U Cash je navíc celé přetečení jen vzduch: obsah
-     končí 24 bodů nad dnem a devět z těch čtyřiadvaceti drží .stage::after,
-     tedy odstup od lišty, ne text.
+     tedy do ohybu (747 na telefonu, 876 na stole) zbývá na Cash 558 a na
+     Runwayi 523 bodů.
+
+     PŘEPOČÍTÁNO 20. srpna, po nasazení součástek. Cash přetékala o devět
+     bodů a byl to vzduch pod obsahem; dneska přetéká o 152 a je to obsah.
+     Přibyl přepínač období (.q-segmenty, 46 bodů a krok nad ním), karta
+     rozpadu, karta limitu DPH a karta daně, dohromady tři plochy z MUI
+     Card. Deska se přitom o 89 bodů zkrátila proti první verzi součástek:
+     odešla hlava karty rozpadu a rytá čára pod počítadlem, protože obojí
+     kreslilo hranici, kterou už kreslí karta. Pravidlo z mapy sloučení
+     drží dál, hlava obrazovky je 558 bodů nad ohybem a pod ohyb jde jen
+     poslední díl BOKU, tedy paušály a tři ryté cesty.
 
      Rámeček galerie je 302 na 648, tedy užší i nižší než každý skutečný
      telefon, a přetéká víc: Cash 227 a Runway 857. */
-  'Cash': 'domovská obrazovka appky, složená ze čtyř; v appce na 402 '
-    + 'přetéká o 9 bodů a je to vzduch pod obsahem, na 1440 o nula, '
-    + 'a hlava s počítadlem drží 620 bodů nad ohybem',
+  'Cash': 'domovská obrazovka appky, složená ze čtyř, a od 20. srpna '
+    + 'nese přepínač období a tři karty; v appce na 402 přetéká o 152 '
+    + 'bodů, na 1440 o nula, hlava s počítadlem drží 558 bodů nad ohybem '
+    + 'a pod ohyb jde jen poslední díl BOKU, tedy paušály a ryté cesty',
   'Runway': 'runway, pipeline a pohlcený Audit na jedné desce; hlava '
     + 's hlavním číslem drží 523 bodů nad ohybem a pod ohyb jdou jen '
     + 'seznamy, tedy Co přijde a nálezy Auditu',
@@ -655,7 +664,12 @@ const SBER_RADKU = () => {
     const scr = slot.querySelector('.screen');
     if (!scr) return;
     const jmeno = cap ? cap.textContent.trim() : '?';
-    scr.querySelectorAll('.row, .item, .chk').forEach(radek => {
+    /* Od 20. srpna se měří i položka z knihovny. Do té doby tu stály
+       jen tři skeuomorfní třídy, takže se q-polozka, q-nabidka-polozka
+       ani řádek tabulky nezměřily vůbec: brána mlčela ne proto, že by
+       kontrast seděl, ale proto, že se na ně nedívala. Našel to agent,
+       který přepisoval Capture. */
+    scr.querySelectorAll('.row, .item, .chk, .q-polozka, .q-nabidka-polozka, .q-tabulka tbody tr').forEach(radek => {
       const rr = orezano(radek);
       if (rr.r - rr.l < 4 || rr.b - rr.t < 4) return;
       const policka = [];
@@ -1012,7 +1026,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
       await p.evaluate(([s, zv]) => {
         document.body.className = s;
         document.querySelectorAll('[data-mereno]').forEach(n => n.removeAttribute('data-mereno'));
-        document.querySelectorAll('.screen :is(.row, .item, .chk)' +
+        document.querySelectorAll('.screen :is(.row, .item, .chk, .q-polozka, .q-nabidka-polozka)' +
           ':is([data-go], [data-akce], [data-back], [data-i])')
           .forEach(r => r.classList.toggle('vybrano', zv));
       }, [skin, zvyraznit]);
