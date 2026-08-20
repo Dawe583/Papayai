@@ -175,8 +175,11 @@
                v seznamu se nesmějí sečíst. Tichá varianta, tedy plocha
                v akcentu s krytím, protože je to sdělení, ne poplach. -->
           <div class="q-alert mt2" data-p="predpovedPod">
-            <span class="znak">i</span>
-            <span class="telo">Vážené je odhad podle fáze, nesčítá se.</span>
+            <span class="znak" aria-hidden="true">i</span>
+            <!-- Text má vlastní značku. Modul píše přes textContent, a
+                 kdyby psal do hlášky samotné, smazal by s ním i znak
+                 a obal, tedy celou součástku. -->
+            <span class="telo" data-p="predpovedPodText">Vážené je odhad podle fáze, nesčítá se.</span>
           </div>
 
         </div>

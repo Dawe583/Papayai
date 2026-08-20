@@ -220,12 +220,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<span class="jmeno">' + esc(dlouheJmeno(s)) + '</span>' +
       '<span class="popis">' + s.kolik + ' ' +
       kusy(s.kolik, 'práce', 'práce', 'prací') + '</span>' +
-      '</span></span></div>' +
-      '<div class="q-karta-telo">' +
-      '<div class="q-pruh-hlava"><span>Vytížení</span>' +
-      '<span class="hodnota">' + podil + ' %</span></div>' +
-      '<div class="q-pruh"><i class="dil" style="--hodnota:' + podil + '%"></i></div>' +
-      '</div>' +
+      '</span></span>' +
+      '<span class="vytizeni">' + podil + ' %</span></div>' +
+      // Pruh je táž hodnota podruhé, jen délkou místo číslem, tak se
+      // popisek nad ním nekreslí a slovo nese aria-label pro odečítač.
+      '<div class="q-pruh" role="img" aria-label="Vytížení ' + podil + ' procent">' +
+      '<i class="dil" style="--hodnota:' + podil + '%"></i></div>' +
       '<div class="q-seznam">' +
       (radky.length
         ? radky.map(function (x) { return polozka(x, s, r.nazvyStavu); }).join('')

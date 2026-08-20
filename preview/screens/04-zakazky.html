@@ -10,10 +10,10 @@
      rozvržení nepíše ani jedním řádkem: pod prahem 858 bodů šířky plochy
      spadne BOK pod ČELO sám a obrazovka je zase telefonní.
 
-     STOLNÍ VÝJIMKY JSOU PRYČ, VŠECHNY. Do 20. srpna tu stál blok
-     @container deska (min-width: 858px) a dělal dvě věci, které se od
-     téhle chvíle dělat nesmějí (03-design.md, oddíl ZÁVAZNÉ PRAVIDLO:
-     telefon a stůl vypadají stejně):
+     STOLNÍ VÝJIMKY JSOU PRYČ, VŠECHNY. Do 20. srpna tu stál kontejnerový
+     dotaz na desku od 858 bodů šířky a dělal dvě věci, které se od téhle
+     chvíle dělat nesmějí (03-design.md, oddíl ZÁVAZNÉ PRAVIDLO: telefon
+     a stůl vypadají stejně):
        * z voliče Já a Všichni dělal na stole svislý sloupec
          (.volic.svisly { flex-direction: column }) a přepisoval mu
          odsazení segmentu. Brána preview/shoda.js to změřila: button.seg
@@ -73,11 +73,12 @@
   /* Přeplnění. Dlouhé jméno klienta se zalomí uvnitř svého sloupce
      a částka nad milion si vedle něj drží vlastní sloupec. Nic nikdy
      nepřeteče z řádku ven. Je to ochrana proti obsahu, ne rozvržení,
-     tak zůstává. */
-  /* Sloupec s textem si bere, co zbude po iniciále a po částce. Bez
-     flexu by ho .item se svým space-between odsunul k pravé hraně
-     všude, kde částka chybí, tedy u péče a u poptávky, a řádek by se
-     četl obráceně než sousedé. */
+     tak zůstává.
+     Flex je na sloupci nový a přišel s iniciálou: řádek má od téhle
+     chvíle tři děti (iniciála, text, částka) a .item je rozhazuje
+     přes space-between, takže bez flexu na prostředním by se u péče
+     a u poptávky, tedy tam, kde částka chybí, text odsunul k pravé
+     hraně a řádek by se četl obráceně než jeho sousedé. */
   .s-zakazky .item > div { min-width: 0; flex: 1; }
   .s-zakazky .item .txt,
   .s-zakazky .item .sub { overflow-wrap: anywhere; }

@@ -353,6 +353,20 @@
      to faktura. */
   .s-faktura .q-tabulka td.cislo,
   .s-faktura .q-tabulka th.cislo { white-space: nowrap; }
+
+  /* Hlavička tabulky drží cíl dotyku 44 bodů. Doktrína dává hlavičce
+     proklad 24 (docs/03-design.md, katalog: hlavička váha 500 s prokladem
+     24, MUI TableCell.js:80), takže buňka měří 12 + 24 + 12 = 48. Knihovna
+     dneska proklad hlavičky nepíše a bere ho z písma T6, tedy 17, a řadicí
+     hlavička pak měří 41 bodů: změřeno na sestavené appce, playwrightem,
+     na 402 bodech. Řadí se ťuknutím, takže je to cíl dotyku, a 41 je pod
+     laťkou z doktríny.
+
+     PATŘÍ TO DO preview/knihovna.css, ne sem: je to chybějící řádek
+     součástky, ne vlastnost obrazovky. Dokud ho knihovna nedostane, drží
+     ho obrazovka, která tabulku nasadila. Obrazovka s podlaťkovým cílem
+     dotyku je horší než jedno pravidlo navíc. */
+  .s-faktura .q-tabulka th { line-height: 24px; }
   /* Upřesnění (doplatek, počet položek) stojí za názvem, ne pod ním:
      řádek se tím nezdvojí a podklad zůstane na jedné ploše. */
   .s-faktura .q-tabulka td .muted { margin-left: var(--s1); }
@@ -457,7 +471,7 @@
              na štítku a nikde jinde na desce: úspěch zeleně, pozor
              červeně, varování žlutě, k faktuře bez barvy, protože to není
              stav, ale fáze. Slovo zůstává, takže se to čte i bez barev. -->
-        <div class="q-karta mt3" data-p="rozpadKarta">
+        <div class="q-karta mt3">
           <div class="q-karta-hlava">
             <span class="telo">
               <span class="nadpis">Rozpad plateb</span>

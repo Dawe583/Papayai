@@ -3692,6 +3692,26 @@ textarea.psaci { resize: none; line-height: 1.55; }
 }
 
 /* ============================================================
+   HRANICE V NOCI SE KRESLÍ VNITŘNÍM STÍNEM, NE RÁMEM
+
+   Na černém podkladu nemá stín kam ztmavit, takže hloubku v Noci nese
+   vlasová linka. Do 20. srpna to bylo border: 1px solid var(--rule-d)
+   a byla to chyba v měřítku, ne ve vkusu: rám se počítá do obdélníku,
+   takže táž karta měřila ve Dni 168 bodů na výšku a v Noci 170, a její
+   tělo 338 proti 336. Doktrína to zakazuje jmenovitě: "Není to inverze
+   a není to jiná geometrie. Skin mění barvu, ne rozvržení"
+   (03-design.md, oddíl Dva skiny).
+
+   Naměřeno na preview/knihovna.html v Chromiu, 2817 porovnání rozměrů
+   a typografie mezi panelem Dne a panelem Noci: 19 rozdílů, všech 19 na
+   pěti pravidlech níž. Po přepsání na inset box-shadow, který kreslí
+   dovnitř a do obdélníku se nepočítá, je rozdílů nula.
+
+   Etalon dělá totéž a dělal to dřív: .obj v Noci bere
+   inset 0 0 0 var(--w-s) var(--rule-d). Tady se to jenom dorovnalo.
+   ============================================================ */
+
+/* ============================================================
    STATICKÉ HÁČKY STAVŮ. .je-najeti, .je-stisk, .je-zaostreno
 
    Součástka má šest stavů (klid, najetí, stisk, zaostření, vypnuto,
@@ -3818,26 +3838,46 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .q-btn.velka > svg { width: 22px; height: 22px; }
 
 /* Varianta plný, MUI contained plus HeroUI solid.
-   MUI dává v klidu elevaci 2, při najetí 4 a při zamáčknutí 8
-   (Button.js:120, :123, :128). Dvojka na žebříku doktríny není
-   (preview/elevace.js:83 zná 0, 1, 4, 8 a 24), tak se bere nejbližší
-   nižší stupeň, tedy 1. Rozdíl mezi elevací 1 a 2 je jeden bod
-   rozostření a jeden bod posunu; rozdíl mezi pěti a šesti recepty
-   stínu v appce je rohatka, která se nesmí pohnout nahoru.
-   V Noci elevace nekreslí nic (stín na černé nemá kam ztmavit), tak
-   tam nese hloubku plocha sama, protože akcent je světlejší než podklad. */
+
+   TLAČÍTKO NEMÁ ELEVACI VŮBEC. MUI dává contained tlačítku žebřík
+   2, 4, 6 a 8 podle stavu (Button.js:117 az 130) a appka to nebere:
+   doktrína sahá po disableElevation, které MUI samo nabízí
+   (Button.js:32), protože jinak by v žebříku přibyly čtyři hodnoty,
+   které nenese žádná plocha (03-design.md, Elevace, odstavec Tlačítko
+   nemá elevaci vůbec). Do 20. srpna tu ten žebřík stál: klid --e-1,
+   najetí --e-4, stisk --e-8. Stavy od téhle chvíle nese krytí, tedy
+   společná stavová vrstva ::before z etalonu, přesně jako u obrysové
+   a holé varianty. */
 .q-btn.plny {
+  position: relative;
   background: var(--plocha-3);
   color: var(--ink);
-  box-shadow: var(--e-1);
 }
-.q-btn.plny:hover, .q-btn.plny.je-najeti { box-shadow: var(--e-4); }
-.q-btn.plny:active, .q-btn.plny.je-stisk { box-shadow: var(--e-8); }
+/* STAVOVÁ VRSTVA. Kreslí se POD obsah pseudoprvkem s inset 0, ne na
+   pozadí tlačítka (03-design.md, oddíl Stavy). Důvod je měrný:
+   preview/check.js měří kontrast na vykreslených pixelech, a když
+   stav leží pod textem v barvě tuše samotného tlačítka, změřený
+   kontrast platí ve všech stavech naráz. Krytí jsou MUI action:
+   hoverOpacity 0.04, activatedOpacity 0.12 (createPalette.js:47, :57);
+   tady se sázejí přes currentColor, tedy přes tuš na tlačítku, takže
+   plné tlačítko ztmavne bez druhé sady barev. */
+.q-btn.plny::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--t-stav) var(--ease-inout);
+}
+.q-btn.plny > * { position: relative; z-index: 1; }
+.q-btn.plny:hover::before, .q-btn.plny.je-najeti::before { opacity: 0.08; }
+.q-btn.plny:active::before, .q-btn.plny.je-stisk::before { opacity: 0.16; }
 .q-btn.plny.akcent { background: var(--akcent); color: var(--akcent-tuz); }
 .q-btn.plny.uspech { background: var(--uspech); color: var(--uspech-tuz); }
 .q-btn.plny.varovani { background: var(--varovani); color: var(--varovani-tuz); }
 .q-btn.plny.pozor { background: var(--pozor); color: var(--pozor-tuz); }
-.skin-noc .q-btn.plny { box-shadow: none; }
 
 /* Varianta obrys, MUI outlined plus HeroUI bordered.
    MUI ubírá po jednom bodu z odsazení, aby obrys nezvětšil tlačítko
@@ -3916,17 +3956,14 @@ textarea.psaci { resize: none; line-height: 1.55; }
    barevný z podstaty. Je to jediná součástka knihovny, která stojí
    mimo žebřík vědomě, a proto se nesmí stát běžnou volbou; kdo chce
    zvednutý povrch bez barvy, sáhne po .plny. */
-.q-btn.stin { background: var(--plocha-3); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2); }
-.q-btn.stin.akcent {
-  background: var(--akcent);
-  color: var(--akcent-tuz);
-  box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--akcent) 40%, transparent);
-}
-.q-btn.stin.pozor {
-  background: var(--pozor);
-  color: var(--pozor-tuz);
-  box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--pozor) 40%, transparent);
-}
+/* PROVEDENÍ .stin ZANIKLO A NAHRAZUJE HO .plny. HeroUI variantu shadow
+   (button.js:362) kreslilo 0 10px 15px -3px, a to je recept, který na
+   žebříku doktríny není; u barevných tlačítek si k tomu bralo stín
+   obarvený akcentem s krytím 40 procent. Doktrína zakazuje obojí
+   jmenovitě: "Barevný stín. Tři vrstvy čisté černé, krytí 0.2, 0.14
+   a 0.12" a "Tlačítko nemá elevaci vůbec" (03-design.md, oddíl Čeho se
+   vyvarovat a oddíl Elevace). Kdo měl .q-btn.stin, ať napíše
+   .q-btn.plny: je to táž hlavní akce, jen neplave nad plochou. */
 
 /* Velikosti. HeroUI button.js:364 az 366: sm h-8 px-3 text-tiny,
    md h-10 px-4 text-small, lg h-12 px-6 text-medium. Výšky 32 a 40
@@ -4209,7 +4246,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .q-papir.hl12 { box-shadow: var(--e-12); }
 .q-papir.hl16 { box-shadow: var(--e-16); }
 .q-papir.hl24 { box-shadow: var(--e-24); }
-.skin-noc .q-papir { box-shadow: none; border: var(--w-s) solid var(--rule-d); }
+.skin-noc .q-papir { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
 
 /* ============================================================
    KARTA. .q-karta
@@ -4232,7 +4269,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
   overflow: hidden;
   box-shadow: var(--e-1);
 }
-.skin-noc .q-karta { box-shadow: none; border: var(--w-s) solid var(--rule-d); }
+.skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-karta-hlava { display: flex; align-items: center; gap: 12px; padding: 12px; }
 /* Nadpis a podnadpis stojí pod sebou, takže je telo sloupec, ne dva
    inline prvky vedle sebe. Bez toho se druhý řádek přilepí za první
@@ -5056,7 +5093,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
   box-shadow: var(--e-8);
   overflow: hidden;
 }
-.skin-noc .q-naseptavac .nalezy { box-shadow: var(--e-8); border: var(--w-s) solid var(--rule-d); }
+.skin-noc .q-naseptavac .nalezy { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 /* Shoda v nálezu. Zvýrazňuje se vahou, ne barvou: barevná část slova
    uvnitř řádku je čtvrtá barva na obrazovce a nenese nic, co by váha
    neunesla. */
@@ -5080,7 +5117,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
   background: var(--plocha-1);
   box-shadow: var(--e-8);
 }
-.skin-noc .q-nabidka { box-shadow: var(--e-8); border: var(--w-s) solid var(--rule-d); }
+.skin-noc .q-nabidka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 .q-nabidka-nadpis { padding: 8px 12px 4px; font-size: var(--t6); line-height: var(--t6-lh); letter-spacing: var(--t6-ls); text-transform: uppercase; color: var(--ink-3); }
 .q-nabidka-polozka {
   display: flex;
@@ -5201,7 +5238,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
 /* Vyskočení, MUI Popover. Nemá vlastní odsazení, jen plochu a elevaci 8;
    obsah si odsazení nese sám. */
 .q-vyskok { border-radius: var(--r-m); background: var(--plocha-1); box-shadow: var(--e-8); padding: 12px; }
-.skin-noc .q-vyskok { border: var(--w-s) solid var(--rule-d); }
+.skin-noc .q-vyskok { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
 
 /* Dialog. MUI Dialog.js:115 dává listu okraj 32 a strop šířky
    calc(100% - 64px) (:147). Titulek má 16 na 24 (DialogTitle.js:33),
@@ -7448,6 +7485,20 @@ body.plochy::after { display: none; }
      to faktura. */
   .s-faktura .q-tabulka td.cislo,
   .s-faktura .q-tabulka th.cislo { white-space: nowrap; }
+
+  /* Hlavička tabulky drží cíl dotyku 44 bodů. Doktrína dává hlavičce
+     proklad 24 (docs/03-design.md, katalog: hlavička váha 500 s prokladem
+     24, MUI TableCell.js:80), takže buňka měří 12 + 24 + 12 = 48. Knihovna
+     dneska proklad hlavičky nepíše a bere ho z písma T6, tedy 17, a řadicí
+     hlavička pak měří 41 bodů: změřeno na sestavené appce, playwrightem,
+     na 402 bodech. Řadí se ťuknutím, takže je to cíl dotyku, a 41 je pod
+     laťkou z doktríny.
+
+     PATŘÍ TO DO preview/knihovna.css, ne sem: je to chybějící řádek
+     součástky, ne vlastnost obrazovky. Dokud ho knihovna nedostane, drží
+     ho obrazovka, která tabulku nasadila. Obrazovka s podlaťkovým cílem
+     dotyku je horší než jedno pravidlo navíc. */
+  .s-faktura .q-tabulka th { line-height: 24px; }
   /* Upřesnění (doplatek, počet položek) stojí za názvem, ne pod ním:
      řádek se tím nezdvojí a podklad zůstane na jedné ploše. */
   .s-faktura .q-tabulka td .muted { margin-left: var(--s1); }
@@ -7552,7 +7603,7 @@ body.plochy::after { display: none; }
              na štítku a nikde jinde na desce: úspěch zeleně, pozor
              červeně, varování žlutě, k faktuře bez barvy, protože to není
              stav, ale fáze. Slovo zůstává, takže se to čte i bez barev. -->
-        <div class="q-karta mt3" data-p="rozpadKarta">
+        <div class="q-karta mt3">
           <div class="q-karta-hlava">
             <span class="telo">
               <span class="nadpis">Rozpad plateb</span>
@@ -8223,10 +8274,10 @@ body.plochy::after { display: none; }
      rozvržení nepíše ani jedním řádkem: pod prahem 858 bodů šířky plochy
      spadne BOK pod ČELO sám a obrazovka je zase telefonní.
 
-     STOLNÍ VÝJIMKY JSOU PRYČ, VŠECHNY. Do 20. srpna tu stál blok
-     @container deska (min-width: 858px) a dělal dvě věci, které se od
-     téhle chvíle dělat nesmějí (03-design.md, oddíl ZÁVAZNÉ PRAVIDLO:
-     telefon a stůl vypadají stejně):
+     STOLNÍ VÝJIMKY JSOU PRYČ, VŠECHNY. Do 20. srpna tu stál kontejnerový
+     dotaz na desku od 858 bodů šířky a dělal dvě věci, které se od téhle
+     chvíle dělat nesmějí (03-design.md, oddíl ZÁVAZNÉ PRAVIDLO: telefon
+     a stůl vypadají stejně):
        * z voliče Já a Všichni dělal na stole svislý sloupec
          (.volic.svisly { flex-direction: column }) a přepisoval mu
          odsazení segmentu. Brána preview/shoda.js to změřila: button.seg
@@ -8286,11 +8337,12 @@ body.plochy::after { display: none; }
   /* Přeplnění. Dlouhé jméno klienta se zalomí uvnitř svého sloupce
      a částka nad milion si vedle něj drží vlastní sloupec. Nic nikdy
      nepřeteče z řádku ven. Je to ochrana proti obsahu, ne rozvržení,
-     tak zůstává. */
-  /* Sloupec s textem si bere, co zbude po iniciále a po částce. Bez
-     flexu by ho .item se svým space-between odsunul k pravé hraně
-     všude, kde částka chybí, tedy u péče a u poptávky, a řádek by se
-     četl obráceně než sousedé. */
+     tak zůstává.
+     Flex je na sloupci nový a přišel s iniciálou: řádek má od téhle
+     chvíle tři děti (iniciála, text, částka) a .item je rozhazuje
+     přes space-between, takže bez flexu na prostředním by se u péče
+     a u poptávky, tedy tam, kde částka chybí, text odsunul k pravé
+     hraně a řádek by se četl obráceně než jeho sousedé. */
   .s-zakazky .item > div { min-width: 0; flex: 1; }
   .s-zakazky .item .txt,
   .s-zakazky .item .sub { overflow-wrap: anywhere; }
@@ -9188,8 +9240,11 @@ body.plochy::after { display: none; }
                v seznamu se nesmějí sečíst. Tichá varianta, tedy plocha
                v akcentu s krytím, protože je to sdělení, ne poplach. -->
           <div class="q-alert mt2" data-p="predpovedPod">
-            <span class="znak">i</span>
-            <span class="telo">Vážené je odhad podle fáze, nesčítá se.</span>
+            <span class="znak" aria-hidden="true">i</span>
+            <!-- Text má vlastní značku. Modul píše přes textContent, a
+                 kdyby psal do hlášky samotné, smazal by s ním i znak
+                 a obal, tedy celou součástku. -->
+            <span class="telo" data-p="predpovedPodText">Vážené je odhad podle fáze, nesčítá se.</span>
           </div>
 
         </div>
@@ -10848,6 +10903,14 @@ body.plochy::after { display: none; }
      a proto je psané na obě třídy. */
   .s-hromadka .q-tabs.filtr:empty { display: none; }
 
+  /* Odznak sedí v rohu obalu a přesahuje o svou polovinu ven, tedy
+     o deset bodů z dvaceti (MUI Badge.js:25). Obalem je tu slovo, ne
+     ikona, takže by těch deset bodů leželo na posledním písmenu.
+     Dvanáct bodů vpravo je odsune za text: deset na půlku odznaku a dva
+     na mezeru. Změřeno na slově INBOX v T6, kde poslední X měřilo
+     osm bodů. */
+  .s-hromadka .q-odznak > .lbl { padding-right: 12px; }
+
   /* Schované součástky. Atribut hidden schovává tím, že prohlížeč
      nastaví display: none, jenže .q-karta, .q-toast i .q-avatar mají
      v knihovně vlastní display a ten ho přebije, protože styl v souboru
@@ -10967,16 +11030,16 @@ body.plochy::after { display: none; }
            z pohyb.css sám. Zpět vrátí zápisy do hromádky, tedy skutečně
            vrátí do dat, ne jen schová oznámení.
 
-           Oznámení nemá roli status a je to schválně. Zařazení hlásí
-           i rám vlastní hláškou, tedy do odečítače obrazovky, a živá
-           oblast navíc by tutéž větu přečetla podruhé. Oznámení je
-           totéž sdělení pro oči.
+           Role status je tu proto, že oznámení nahradilo hlášku rámu
+           celou: modul ji po zařazení nevolá, jinak by táž věta stála
+           na obrazovce dvakrát a odečítač by ji dvakrát přečetl.
+           Kdo appku poslouchá, se o zařazení dozví odsud.
 
            Prázdné a skryté i ve statickém opisu, a je to podmínka,
            ne úklid: cokoli by tu stálo, projde do sestavené appky
            a zůstane tam ležet jako potvrzení úkonu, který se nikdy
            nestal. -->
-      <div class="q-toast mt3" data-p="toast" hidden>
+      <div class="q-toast mt3" data-p="toast" role="status" hidden>
         <span data-p="toastText"></span>
         <button class="akce" type="button" data-akce="zpet">Zpět</button>
       </div>
@@ -13132,7 +13195,8 @@ dsak.tech</div>
 
      CO NESE KARTA:
        q-osoba    podobizna s iniciálou, jméno a pod ním počet prací
-       q-pruh     vytížení, tedy podíl té osoby na vší rozdělané práci
+       q-pruh     vytížení, tedy podíl té osoby na vší rozdělané práci;
+                  číslo k němu stojí v hlavě karty, pruh hned pod ní
        q-seznam   řádky práce, každý q-polozka s akcí vpravo
        q-chip     stav práce v akci řádku, barva jen tam, kde znamená
 
@@ -13218,14 +13282,25 @@ dsak.tech</div>
   }
   .s-board:has([data-p="tabulka"] .prazdno) .druha-cesta { display: block; }
 
-  /* Hlava karty nese osobu a vpravo počet, tak si vezme celý řádek.
-     q-osoba je inline-flex, bez tohohle by se počet přilepil za jméno. */
+  /* Hlava karty nese osobu a vpravo vytížení, tak si osoba vezme zbytek
+     řádku. q-osoba je inline-flex, bez tohohle by se číslo přilepilo
+     za jméno. */
   .s-board .q-karta-hlava .q-osoba { flex: 1; min-width: 0; }
 
-  /* Vytížení. Pruh je součástka, tady se jen sundá spodní odsazení
-     těla karty, aby mezi pruhem a prvním řádkem práce zůstal jeden
-     rozestup, ne dva sečtené. */
-  .s-board .q-karta-telo { padding-bottom: 10px; }
+  /* Vytížení. Číslo stojí v hlavě karty a pruh hned pod ní, bez
+     vlastního těla karty a bez druhého popisku: je to týž údaj dvakrát,
+     jednou číslem a jednou délkou, a popisek nad ním by řekl potřetí
+     totéž. Změřeno v rámečku galerie (302 na 668): tělo karty s hlavou
+     pruhu stálo 62 bodů na kartu a deska přetékala o 42; takhle stojí
+     čtyři body na kartu a přetečení je nula. Co ten pruh znamená, řekne
+     odečítači obrazovky aria-label na něm. */
+  .s-board .vytizeni {
+    flex: none;
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
 
   /* Řádek práce. Jméno práce se smí zalomit, popisek pod ním taky:
      v appce jsou to jména psaná rukou a useknuté jméno zakázky je
@@ -13267,11 +13342,9 @@ dsak.tech</div>
                   <span class="popis">2 práce</span>
                 </span>
               </span>
+              <span class="vytizeni">67 %</span>
             </div>
-            <div class="q-karta-telo">
-              <div class="q-pruh-hlava"><span>Vytížení</span><span class="hodnota">67 %</span></div>
-              <div class="q-pruh"><i class="dil" style="--hodnota:67%"></i></div>
-            </div>
+            <div class="q-pruh" role="img" aria-label="Vytížení 67 procent"><i class="dil" style="--hodnota:67%"></i></div>
             <div class="q-seznam">
               <button class="q-polozka klik" type="button" data-akce="cil"
                       data-druh="zakazky" data-id="z006" data-kdo="david" data-ma="ano"
@@ -13303,11 +13376,9 @@ dsak.tech</div>
                   <span class="popis">1 práce</span>
                 </span>
               </span>
+              <span class="vytizeni">33 %</span>
             </div>
-            <div class="q-karta-telo">
-              <div class="q-pruh-hlava"><span>Vytížení</span><span class="hodnota">33 %</span></div>
-              <div class="q-pruh"><i class="dil" style="--hodnota:33%"></i></div>
-            </div>
+            <div class="q-pruh" role="img" aria-label="Vytížení 33 procent"><i class="dil" style="--hodnota:33%"></i></div>
             <div class="q-seznam">
               <button class="q-polozka klik" type="button" data-akce="cil"
                       data-druh="sliby" data-id="s1" data-kdo=""
@@ -15137,6 +15208,10 @@ VYSTAVENÉ FAKTURY
        q-pole     pole s plovoucím popiskem a nápovědou pod ním. Nápověda
                   říká, co se do pole smí napsat, tedy věc, kterou dřív
                   neříkalo nic: popisek nad drážkou nesl jen jméno pole.
+                  Věta "Heslo se nikam neukládá" se tím přestěhovala pod
+                  pole hesla, kde se čte ve chvíli, kdy na ní záleží;
+                  samostatný řádek pod tlačítkem po ní nezbyl, a byl to
+                  zrovna ten, o který deska v rámečku galerie přetékala.
        q-alert    odmítnutý pokus. Závažnost nese plocha, ne velikost
                   písma; do 20. srpna to byla nejtišší věta na obrazovce
                   a byla to jediná odpověď serveru.
@@ -15287,7 +15362,7 @@ VYSTAVENÉ FAKTURY
              Autocomplete username a current-password jsou dvojice, na
              kterou iOS nabídne klíčenku, a username je i pro přezdívku
              ten správný popis. -->
-        <div class="q-pole mt3">
+        <div class="q-pole mt2">
           <input class="q-pole-vstup" id="prih-mail" type="text" inputmode="email" enterkeyhint="next"
                  autocomplete="username" autocapitalize="off" spellcheck="false"
                  data-pole="prihMail" aria-describedby="prih-mail-pod prih-hlas">
@@ -15300,7 +15375,7 @@ VYSTAVENÉ FAKTURY
                  autocomplete="current-password" autocapitalize="off" spellcheck="false"
                  data-pole="prihHeslo" aria-describedby="prih-heslo-pod prih-hlas">
           <label class="q-pole-popisek" for="prih-heslo">Heslo</label>
-          <div class="q-pole-napoveda" id="prih-heslo-pod">Nikam se neukládá, jen se odešle k ověření.</div>
+          <div class="q-pole-napoveda" id="prih-heslo-pod">Nikam se neukládá, ukládá se jen přihlášení.</div>
         </div>
 
         <div class="center mt3">
@@ -15345,8 +15420,6 @@ VYSTAVENÉ FAKTURY
             <span class="akce"><span class="q-chip mala" data-p="prihObnovaStav">e-mailem</span></span>
           </button>
         </div>
-
-        <div class="pod mt2">Heslo se nikam neukládá, jen přihlášení.</div>
 
         <!-- ============================================================
              STAV SERVERU

@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knihovna součástek QuantX</title>
+
+<!-- Tři vrstvy stylu appky v tom pořadí, ve kterém je skládá
+     preview/build.py (konstanta VRSTVY). Odkazuje se na ně přes <link>,
+     ne přes vložený <style>, aby pult ukazoval přesně ty soubory, které
+     jsou na disku, a ne jejich kopii z doby, kdy se stránka psala. -->
+<link rel="stylesheet" href="etalon.css">
+<link rel="stylesheet" href="knihovna.css">
+<link rel="stylesheet" href="grafy.css">
+
+<style>
+/* ============================================================
+   PULT. Nářadí, ne obrazovka appky.
+
+   CO TO JE. Vzorník všech součástek z preview/knihovna.css, každá ve
+   všech šesti stavech a v obou skinech vedle sebe. Otevírá se rovnou
+   ze souboru (file://preview/knihovna.html), nepotřebuje sestavení
+   a NENÍ zapsaná v OBRAZOVKY v preview/build.py: do appky nepatří, je
+   to dílenský stůl.
+
+   PROČ VEDLE OBRAZOVKY 35-knihovna. Ta ukazuje součástku v telefonním
+   rámečku, tedy jak vypadá na displeji 402 bodů širokém; tenhle pult
+   ukazuje Den a Noc naráz a k tomu stavy, které se v rámečku ukázat
+   nedají, protože je nese myš a klávesnice. Jedno bez druhého
+   neodpovídá na celou otázku.
+
+   ZÁVAZNÉ PRAVIDLO STRÁNKY: telefon a stůl vypadají stejně
+   (03-design.md, oddíl ZÁVAZNÉ PRAVIDLO). Proto tady není ani jeden
+   mediální dotaz, který by sahal na povrch. Panel má 370 bodů na obou
+   šířkách, součástka v něm taky, a jediné, co se s šířkou okna mění,
+   je POČET SLOUPCŮ: na 402 stojí Den nad Nocí, na 1440 vedle sebe.
+   Dělá to jeden zápis, repeat(auto-fit, 370px), a ten nezná bod zlomu,
+   zná jenom to, kolik se jich vejde.
+
+   370 JE ODVOZENÉ ČÍSLO, ne vkus: telefon appky je 402 bodů široký
+   a vodorovný okraj plochy je 16 (03-design.md, Rytmus mezer), tedy
+   402 - 2 krát 16 = 370. Součástka na pultu tak stojí na přesně tak
+   široké ploše jako v appce.
+   ============================================================ */
+
+/* Podklad pultu. Bere se plocha 2 obou skinů zvlášť, protože pult
+   sám žádný skin nemá: nese oba naráz a musí být poznat, kde jeden
+   panel končí a druhý začíná. */
+.pult {
+  --panel-w: 370px;
+  /* Dva panely, mezera mezi nimi a okraj na obou stranách. Okraj se do
+     šířky počítá, protože box-sizing je border-box: bez toho by se na
+     stole vešel jenom jeden sloupec a pult by neukázal Den vedle Noci. */
+  box-sizing: border-box;
+  max-width: calc(var(--panel-w) * 2 + var(--s3) + 2 * var(--pad-x));
+  margin: 0 auto;
+  padding: var(--s3) var(--pad-x) var(--s6);
+}
+
+.pult-hlava { margin-bottom: var(--s4); }
+.pult-hlava h1 {
+  margin: 0;
+  font-size: var(--t2);
+  line-height: var(--t2-lh);
+  font-weight: 500;
+}
+.pult-hlava .txt { margin-top: var(--s1); max-width: var(--mera-text, 444px); }
+
+/* Skupina součástek. Mezi skupinami je s4, tedy rozestup sekcí. */
+.sada { margin-top: var(--s4); }
+.sada:first-of-type { margin-top: 0; }
+.sada > .lbl { display: block; }
+.sada > .pod { margin-top: 6px; max-width: var(--mera-text, 444px); }
+
+/* Dvojice panelů Den a Noc. Jediný zápis, který se s šířkou mění,
+   a mění jenom počet sloupců. Žádný mediální dotaz. */
+.dvojice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, var(--panel-w));
+  gap: var(--s3);
+  justify-content: start;
+  margin-top: var(--s2);
+}
+
+/* Panel jednoho skinu. Sám si maluje podklad, protože skin je na něm,
+   ne na těle stránky, a var(--page) se vyhodnotí až tady. */
+.panel {
+  width: var(--panel-w);
+  box-sizing: border-box;
+  padding: var(--s2);
+  border-radius: var(--r-m);
+  background: var(--page);
+  color: var(--ink);
+  overflow: hidden;
+}
+.panel > .lbl { display: block; margin-bottom: var(--s2); }
+
+/* Řádek vzorků uvnitř panelu. Součástky v něm leží vedle sebe
+   a zalomí se; mezera je s1, tedy nejmenší rozestup systému. */
+.rada { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); }
+.rada + .rada { margin-top: var(--s2); }
+.rada.sloupec { flex-direction: column; align-items: stretch; }
+
+/* Popisek stavu nad vzorkem. T6, tedy tentýž stupeň jako .lbl, jen
+   bez verzálek, aby se ve výpisu stavů nečetl jako nadpis. */
+.stav {
+  display: block;
+  margin-bottom: 4px;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink-3);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.stavy { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.stavy > div { min-width: 0; }
+
+/* Scéna pro vyskakovací plochu. Dialog, výsuv a nabídka leží na místě,
+   ne přes stránku: pult ukazuje tvar, ne chování. Podklad je plocha 3,
+   aby se scéna dala odlišit od panelu pod ní. */
+.scena {
+  position: relative;
+  height: 190px;
+  border-radius: var(--r-s);
+  background: var(--plocha-3);
+  overflow: hidden;
+}
+.scena.nizka { height: 120px; }
+
+/* Přehled elevace. Čtverce vedle sebe, aby šel žebřík přečíst jako
+   žebřík. Rozměr je pevný v bodech, takže se na obou šířkách shoduje. */
+.elevace { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.elevace .q-papir {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  color: var(--ink-3);
+}
+</style>
+</head>
+
+<body class="skin-den">
+
+<div class="pult">
+
+  <header class="pult-hlava">
+    <h1>Knihovna součástek</h1>
+    <p class="txt dim">Každá součástka z <b>preview/knihovna.css</b> ve všech
+      stavech a v obou skinech vedle sebe. Tvar je z MUI 9.3.1 a HeroUI 2.4.26,
+      barvy z tokenů <b>preview/etalon.css</b>. Panel má 370 bodů na telefonu
+      i na stole; s šířkou okna se mění jenom počet sloupců.</p>
+    <p class="txt dim">Stavy, které nese myš a klávesnice, jsou sázené staticky
+      háčky <b>.je-najeti</b>, <b>.je-stisk</b> a <b>.je-zaostreno</b>. Nejsou
+      to druhá pravidla: háček stojí na témže řádku jako pseudotřída, takže se
+      nemá jak rozejít. Appka háčky nesází.</p>
+  </header>
+
+  <!-- ================= TLAČÍTKO ================= -->
+  <section class="sada">
+    <span class="lbl">Tlačítko, provedení</span>
+    <div class="pod">MUI contained, outlined a text; HeroUI flat, faded, ghost a shadow.
+      Bez elevace v klidu, doktrína bere disableElevation.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <button class="q-btn plny akcent">Plné</button>
+          <button class="q-btn obrys akcent">Obrys</button>
+          <button class="q-btn holy akcent">Holé</button>
+        </div>
+        <div class="rada">
+          <button class="q-btn tichy akcent">Tiché</button>
+          <button class="q-btn tlumeny akcent">Tlumené</button>
+          <button class="q-btn duch akcent">Duch</button>
+          <button class="q-btn stin akcent">Stín</button>
+        </div>
+        <div class="rada">
+          <button class="q-btn plny">Bez barvy</button>
+          <button class="q-btn plny uspech">Úspěch</button>
+          <button class="q-btn plny varovani">Varování</button>
+          <button class="q-btn plny pozor">Pozor</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Tlačítko, šest stavů</span>
+    <div class="pod">Klid, najetí, stisk, zaostření, vypnuto. Vybráno tlačítko nemá,
+      od toho jsou segmenty o dvě skupiny níž.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="stavy">
+          <div><span class="stav">klid</span><button class="q-btn plny akcent">Uložit</button></div>
+          <div><span class="stav">najetí</span><button class="q-btn plny akcent je-najeti">Uložit</button></div>
+          <div><span class="stav">stisk</span><button class="q-btn plny akcent je-stisk">Uložit</button></div>
+          <div><span class="stav">zaostření</span><button class="q-btn plny akcent je-zaostreno">Uložit</button></div>
+          <div><span class="stav">vypnuto</span><button class="q-btn plny akcent" disabled>Uložit</button></div>
+        </div>
+        <div class="stavy" style="margin-top: var(--s2)">
+          <div><span class="stav">klid</span><button class="q-btn obrys">Zpět</button></div>
+          <div><span class="stav">najetí</span><button class="q-btn obrys je-najeti">Zpět</button></div>
+          <div><span class="stav">zaostření</span><button class="q-btn obrys je-zaostreno">Zpět</button></div>
+          <div><span class="stav">vypnuto</span><button class="q-btn obrys" disabled>Zpět</button></div>
+        </div>
+        <div class="stavy" style="margin-top: var(--s2)">
+          <div><span class="stav">klid</span><button class="q-btn holy">Zrušit</button></div>
+          <div><span class="stav">najetí</span><button class="q-btn holy je-najeti">Zrušit</button></div>
+          <div><span class="stav">zaostření</span><button class="q-btn holy je-zaostreno">Zrušit</button></div>
+          <div><span class="stav">vypnuto</span><button class="q-btn holy" disabled>Zrušit</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Tlačítko, tři velikosti a jako ikona</span>
+    <div class="pod">Kresba 32, 40 a 48 bodů z HeroUI button.js, cíl dotyku vždycky 44
+      (03-design.md, Přístupnost bod 9). Kruhové tlačítko je MUI IconButton.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <button class="q-btn plny akcent mala">Malé</button>
+          <button class="q-btn plny akcent">Střední</button>
+          <button class="q-btn plny akcent velka">Velké</button>
+        </div>
+        <div class="rada">
+          <button class="q-btn obrys">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+            Ikona vlevo
+          </button>
+          <button class="q-btn obrys">
+            Ikona vpravo
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="stavy" style="margin-top: var(--s2)">
+          <div><span class="stav">klid</span><button class="q-btn kruh tichy akcent" aria-label="Přidat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg></button></div>
+          <div><span class="stav">najetí</span><button class="q-btn kruh tichy akcent je-najeti" aria-label="Přidat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg></button></div>
+          <div><span class="stav">zaostření</span><button class="q-btn kruh tichy akcent je-zaostreno" aria-label="Přidat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg></button></div>
+          <div><span class="stav">vypnuto</span><button class="q-btn kruh tichy akcent" aria-label="Přidat" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        </div>
+        <div class="rada">
+          <button class="q-fab mala" aria-label="Přidat"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="q-fab stredni" aria-label="Přidat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="q-fab siroka"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>Rozšířené</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Skupina tlačítek a přepínací segmenty</span>
+    <div class="pod">MUI ToggleButtonGroup. Rámečky sousedů se překrývají do jedné čáry,
+      vybraný segment nese podklad --vybrano a k tomu aria-pressed, aby stav nenesla sama barva.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <div class="q-skupina">
+            <button class="q-btn obrys">Jedna</button>
+            <button class="q-btn obrys">Dvě</button>
+            <button class="q-btn obrys">Tři</button>
+          </div>
+        </div>
+        <div class="rada sloupec">
+          <div><span class="stav">vybráno a klid</span>
+            <div class="q-segmenty">
+              <button class="q-segment" aria-pressed="true">Den</button>
+              <button class="q-segment" aria-pressed="false">Týden</button>
+              <button class="q-segment" aria-pressed="false">Rok</button>
+            </div>
+          </div>
+          <div><span class="stav">najetí na druhý</span>
+            <div class="q-segmenty">
+              <button class="q-segment" aria-pressed="true">Den</button>
+              <button class="q-segment je-najeti" aria-pressed="false">Týden</button>
+              <button class="q-segment" aria-pressed="false">Rok</button>
+            </div>
+          </div>
+          <div><span class="stav">zaostření na třetí</span>
+            <div class="q-segmenty">
+              <button class="q-segment" aria-pressed="true">Den</button>
+              <button class="q-segment" aria-pressed="false">Týden</button>
+              <button class="q-segment je-zaostreno" aria-pressed="false">Rok</button>
+            </div>
+          </div>
+          <div><span class="stav">vypnuto</span>
+            <div class="q-segmenty">
+              <button class="q-segment" aria-pressed="true" disabled>Den</button>
+              <button class="q-segment" aria-pressed="false" disabled>Týden</button>
+              <button class="q-segment" aria-pressed="false" disabled>Rok</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ŠTÍTEK, ODZNAK, PODOBIZNA ================= -->
+  <section class="sada">
+    <span class="lbl">Štítek, odznak, podobizna</span>
+    <div class="pod">MUI Chip výška 32 a rádius 16, malý 24; Badge sedí v rohu obalu, ne vedle něj;
+      Avatar je kruh, čtverec je varianta rounded.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <span class="q-chip">Bez barvy</span>
+          <span class="q-chip akcent">Akcent</span>
+          <span class="q-chip uspech">Úspěch</span>
+          <span class="q-chip varovani">Varování</span>
+          <span class="q-chip pozor">Pozor</span>
+        </div>
+        <div class="rada">
+          <span class="q-chip obrys akcent">Obrys</span>
+          <span class="q-chip uspech"><i class="tecka"></i>S tečkou</span>
+          <span class="q-chip mala">Malý</span>
+          <span class="q-chip">Mazací<button class="smaz" aria-label="Smazat štítek">&times;</button></span>
+        </div>
+        <div class="stavy" style="margin-top: var(--s2)">
+          <div><span class="stav">klid</span><button class="q-chip klik akcent">Klikací</button></div>
+          <div><span class="stav">najetí</span><button class="q-chip klik akcent je-najeti">Klikací</button></div>
+          <div><span class="stav">zaostření</span><button class="q-chip klik akcent je-zaostreno">Klikací</button></div>
+          <div><span class="stav">vypnuto</span><button class="q-chip klik akcent" disabled>Klikací</button></div>
+        </div>
+        <div class="rada">
+          <span class="q-odznak"><span class="q-avatar">AB</span><span class="znak">7</span></span>
+          <span class="q-odznak"><span class="q-avatar ctverec">CD</span><span class="znak bod akcent"></span></span>
+          <span class="q-odznak"><span class="q-avatar mala">EF</span><span class="znak uspech dole">2</span></span>
+          <span class="q-avatary">
+            <span class="q-avatar mala">A</span>
+            <span class="q-avatar mala">B</span>
+            <span class="q-avatar mala">C</span>
+            <span class="q-avatar mala">+3</span>
+          </span>
+        </div>
+        <div class="rada">
+          <span class="q-osoba"><span class="q-avatar">GH</span>
+            <span class="telo"><span class="jmeno">Jméno u účtu</span><span class="popis">Role v týmu</span></span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PLOCHA A KARTA ================= -->
+  <section class="sada">
+    <span class="lbl">Plocha a žebřík elevace</span>
+    <div class="pod">Pět stupňů doktríny, 0, 1, 4, 8 a 24 (03-design.md, Elevace). Stupeň 0 je obrysová
+      plocha: buď stín, nebo obrys, nikdy obojí. V Noci stín na černé nemá kam ztmavit, hloubku tam
+      nese vlasová linka. Pět stupňů navíc (2, 3, 6, 12, 16) drží knihovna jenom na ukázku řady.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="elevace">
+          <div class="q-papir hl0">0</div>
+          <div class="q-papir hl1">1</div>
+          <div class="q-papir hl4">4</div>
+          <div class="q-papir hl8">8</div>
+          <div class="q-papir hl24">24</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Karta: plocha, hlavička, tělo, pata</span>
+    <div class="pod">MUI Card na elevaci 1 s overflow hidden. Odsazení 12 je z HeroUI card.js,
+      protože telefon má 402 bodů na šířku a dvakrát 16 z nich ukrojí osminu.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-karta">
+          <div class="q-karta-hlava">
+            <span class="q-avatar mala">IJ</span>
+            <span class="telo"><span class="nadpis">Nadpis karty</span><span class="podnadpis">Podnadpis</span></span>
+          </div>
+          <div class="q-karta-telo txt dim">Tělo karty nese souvislý text.</div>
+          <div class="q-karta-pata vpravo">
+            <button class="q-btn holy">Zrušit</button>
+            <button class="q-btn plny akcent">Potvrdit</button>
+          </div>
+        </div>
+        <div style="margin-top: var(--s2)">
+          <span class="stav">obrysová varianta, elevace 0</span>
+          <div class="q-karta obrys">
+            <div class="q-karta-hlava"><span class="telo"><span class="nadpis">Karta s obrysem</span></span></div>
+            <div class="q-karta-telo txt dim">Když skupina obsahu potřebuje jenom hranici, dostane obrys a nula stínu.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HLÁŠENÍ ================= -->
+  <section class="sada">
+    <span class="lbl">Hlášení ve čtyřech závažnostech</span>
+    <div class="pod">MUI Alert na elevaci 0, tedy plocha, která se kreslí barvou, ne stínem.
+      Tichá, plná a obrysová varianta; závažnost nese vždycky i znak a slovo, ne sama barva
+      (03-design.md, Přístupnost bod 2).</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div class="q-alert"><span class="znak">i</span><span class="telo">Sdělení</span></div>
+          <div class="q-alert uspech"><span class="znak">+</span><span class="telo">Hotovo</span></div>
+          <div class="q-alert varovani"><span class="znak">!</span><span class="telo">Podívej se na to</span></div>
+          <div class="q-alert pozor"><span class="znak">&times;</span><span class="telo">Nepovedlo se</span></div>
+        </div>
+        <div class="rada sloupec">
+          <div class="q-alert plny akcent"><span class="znak">i</span><span class="telo">Plné hlášení</span></div>
+          <div class="q-alert obrys pozor"><span class="znak">&times;</span><span class="telo">Obrysové hlášení</span></div>
+          <div class="q-alert varovani">
+            <span class="znak">!</span>
+            <span class="telo"><span class="q-alert-titulek">Titulek hlášení</span>Druhý řádek nese, co se s tím dá dělat.</span>
+          </div>
+        </div>
+        <div class="rada sloupec">
+          <div class="q-toast">Uloženo<span class="akce">Zpět</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SEZNAM ================= -->
+  <section class="sada">
+    <span class="lbl">Seznam, řádek jako tlačítko, dvouřádkový řádek</span>
+    <div class="pod">MUI List. Není to .list z etalonu: ten nese údaj, tenhle se dá zmáčknout.
+      Druhotný text jde tuší 3, tedy MUI text.secondary.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-seznam">
+          <div class="q-polozka">Jednořádková položka</div>
+          <div class="q-polozka">
+            <span class="telo"><span>Dvouřádková položka</span><span class="druhy">Druhý řádek je popis</span></span>
+          </div>
+          <button class="q-polozka klik">
+            <span class="znak"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/></svg></span>
+            <span class="telo">Klid</span>
+            <span class="akce"><span class="q-chip mala">Stav</span></span>
+          </button>
+          <button class="q-polozka klik je-najeti"><span class="telo">Najetí</span></button>
+          <button class="q-polozka klik je-zaostreno"><span class="telo">Zaostření</span></button>
+          <div class="q-polozka" aria-selected="true">Vybráno</div>
+          <button class="q-polozka klik" disabled><span class="telo">Vypnuto</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TABULKA ================= -->
+  <section class="sada">
+    <span class="lbl">Tabulka: hlavička, řádek, najetí, řazení</span>
+    <div class="pod">MUI Table, border-collapse collapse, buňka 16, spodní linka plnou barvou,
+      aby se nesčítala na překryvech. Hustá varianta 6 a 16.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <table class="q-tabulka najeti">
+          <thead>
+            <tr>
+              <th class="razeni" aria-sort="ascending">Vzestupně<span class="sip">&uarr;</span></th>
+              <th class="razeni">Bez řazení<span class="sip">&uarr;</span></th>
+              <th class="cislo">Číslo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Řádek v klidu</td><td>Hodnota</td><td class="cislo">1</td></tr>
+            <tr class="je-najeti"><td>Řádek při najetí</td><td>Hodnota</td><td class="cislo">2</td></tr>
+            <tr aria-selected="true"><td>Vybraný řádek</td><td>Hodnota</td><td class="cislo">3</td></tr>
+          </tbody>
+        </table>
+        <table class="q-tabulka tesna zebra" style="margin-top: var(--s2)">
+          <thead><tr><th>Hustá varianta se zebrou</th><th class="cislo">Číslo</th></tr></thead>
+          <tbody>
+            <tr><td>Řádek A</td><td class="cislo">1</td></tr>
+            <tr><td>Řádek B</td><td class="cislo">2</td></tr>
+            <tr><td>Řádek C</td><td class="cislo">3</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ZÁLOŽKY ================= -->
+  <section class="sada">
+    <span class="lbl">Záložky s ukazatelem</span>
+    <div class="pod">Ukazatel je samostatná vrstva pod textem a jezdí za 250 ms, tedy dřív, než prst
+      odejde. Čtyři provedení: plné, podtržené, obrysové a holé.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div><span class="stav">plné, vybrána první</span>
+            <div class="q-tabs">
+              <i class="q-tabs-ukazatel" style="--tab-x: 4px; --tab-w: calc(33.33% - 5.33px)"></i>
+              <button class="q-tab" aria-selected="true">První</button>
+              <button class="q-tab" aria-selected="false">Druhá</button>
+              <button class="q-tab" aria-selected="false">Třetí</button>
+            </div>
+          </div>
+          <div><span class="stav">podtržené, najetí na druhou</span>
+            <div class="q-tabs podtrzene">
+              <i class="q-tabs-ukazatel" style="--tab-x: 10%; --tab-w: 13.33%"></i>
+              <button class="q-tab" aria-selected="true">První</button>
+              <button class="q-tab je-najeti" aria-selected="false">Druhá</button>
+              <button class="q-tab" aria-selected="false">Třetí</button>
+            </div>
+          </div>
+          <div><span class="stav">obrysové, zaostření na třetí</span>
+            <div class="q-tabs obrys">
+              <i class="q-tabs-ukazatel" style="--tab-x: 4px; --tab-w: calc(33.33% - 5.33px)"></i>
+              <button class="q-tab" aria-selected="true">První</button>
+              <button class="q-tab" aria-selected="false">Druhá</button>
+              <button class="q-tab je-zaostreno" aria-selected="false">Třetí</button>
+            </div>
+          </div>
+          <div><span class="stav">holé, třetí vypnutá</span>
+            <div class="q-tabs holy">
+              <i class="q-tabs-ukazatel" style="--tab-x: 4px; --tab-w: calc(33.33% - 5.33px)"></i>
+              <button class="q-tab" aria-selected="true">První</button>
+              <button class="q-tab" aria-selected="false">Druhá</button>
+              <button class="q-tab" aria-selected="false" disabled>Třetí</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ROZBALOVACÍ ODDÍL ================= -->
+  <section class="sada">
+    <span class="lbl">Rozbalovací oddíl</span>
+    <div class="pod">MUI Accordion. Hlavička nejmíň 48, po rozevření 64, značka se otáčí o 180 stupňů
+      za 150 ms. Obsah se rozbaluje přes max-height, protože výšku obsahu nikdo předem nezná.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-harmonika otevrena">
+          <button class="q-harmonika-hlava">Otevřená položka<i class="sipka"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i></button>
+          <div class="q-harmonika-telo"><div class="vnitrek">Obsah otevřené položky.</div></div>
+        </div>
+        <div class="q-harmonika">
+          <button class="q-harmonika-hlava">Zavřená položka<i class="sipka"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i></button>
+          <div class="q-harmonika-telo"><div class="vnitrek">Skrytý obsah.</div></div>
+        </div>
+        <div class="q-harmonika">
+          <button class="q-harmonika-hlava je-najeti">Najetí<i class="sipka"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i></button>
+          <div class="q-harmonika-telo"><div class="vnitrek">Skrytý obsah.</div></div>
+        </div>
+        <div class="q-harmonika">
+          <button class="q-harmonika-hlava je-zaostreno">Zaostření<i class="sipka"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i></button>
+          <div class="q-harmonika-telo"><div class="vnitrek">Skrytý obsah.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PSACÍ POLE ================= -->
+  <section class="sada">
+    <span class="lbl">Psací pole s obrysem i výplní</span>
+    <div class="pod">MUI TextField outlined a filled. Obrys v klidu 1 bod, při zaostření 2 body akcentu,
+      a to je jediné místo v appce, kde je rám dvoubodový. Popisek vyjíždí za 200 ms.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div><span class="stav">klid, popisek uvnitř</span>
+            <div class="q-pole">
+              <input class="q-pole-vstup" id="pole-klid">
+              <label class="q-pole-popisek" for="pole-klid">Popisek</label>
+              <div class="q-pole-napoveda">Nápověda pod polem</div>
+            </div>
+          </div>
+          <div><span class="stav">vyplněno, popisek nahoře</span>
+            <div class="q-pole plove">
+              <input class="q-pole-vstup" id="pole-plne" value="Zadaná hodnota">
+              <label class="q-pole-popisek" for="pole-plne">Popisek</label>
+            </div>
+          </div>
+          <div><span class="stav">najetí</span>
+            <div class="q-pole plove">
+              <input class="q-pole-vstup je-najeti" id="pole-najeti" value="Zadaná hodnota">
+              <label class="q-pole-popisek" for="pole-najeti">Popisek</label>
+            </div>
+          </div>
+          <div><span class="stav">zaostření</span>
+            <div class="q-pole plove je-zaostreno">
+              <input class="q-pole-vstup je-zaostreno" id="pole-zaostreno" value="Zadaná hodnota">
+              <label class="q-pole-popisek" for="pole-zaostreno">Popisek</label>
+            </div>
+          </div>
+          <div><span class="stav">chyba</span>
+            <div class="q-pole chyba plove">
+              <input class="q-pole-vstup" id="pole-chyba" value="Špatná hodnota">
+              <label class="q-pole-popisek" for="pole-chyba">Popisek</label>
+              <div class="q-pole-napoveda">Hlášení říká, co je špatně</div>
+            </div>
+          </div>
+          <div><span class="stav">vypnuto</span>
+            <div class="q-pole plove" aria-disabled="true">
+              <input class="q-pole-vstup" id="pole-vyp" value="Zadaná hodnota" disabled>
+              <label class="q-pole-popisek" for="pole-vyp">Popisek</label>
+            </div>
+          </div>
+          <div><span class="stav">výplň, MUI filled</span>
+            <div class="q-pole vypln plove">
+              <input class="q-pole-vstup" id="pole-vypln" value="Zadaná hodnota">
+              <label class="q-pole-popisek" for="pole-vypln">Popisek</label>
+            </div>
+          </div>
+          <div><span class="stav">s ikonou</span>
+            <div class="q-pole s-ikonou">
+              <i class="ikona"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></i>
+              <input class="q-pole-vstup" placeholder="Hledat" aria-label="Hledat">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Výběr, našeptávač, pole se štítky</span>
+    <div class="pod">MUI Select je jen vnitřek pole, takže přebírá obrys, popisek i nápovědu.
+      Rozbalený seznam je nabídka na elevaci 8.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div><span class="stav">klid</span>
+            <div class="q-vyber">
+              <button class="q-vyber-vstup">Vybraná možnost</button>
+              <i class="sipka"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i>
+            </div>
+          </div>
+          <div><span class="stav">zaostření</span>
+            <div class="q-vyber">
+              <button class="q-vyber-vstup je-zaostreno">Vybraná možnost</button>
+              <i class="sipka"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i>
+            </div>
+          </div>
+          <div><span class="stav">vypnuto</span>
+            <div class="q-vyber" aria-disabled="true">
+              <button class="q-vyber-vstup" disabled>Vybraná možnost</button>
+              <i class="sipka"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i>
+            </div>
+          </div>
+          <div><span class="stav">našeptávač</span>
+            <div class="q-naseptavac">
+              <div class="q-pole"><input class="q-pole-vstup" value="Po" aria-label="Našeptávač"></div>
+              <div class="nalezy">
+                <button class="q-nabidka-polozka"><span><mark>Po</mark>ložka jedna</span></button>
+                <button class="q-nabidka-polozka je-najeti"><span><mark>Po</mark>ložka dvě</span></button>
+                <button class="q-nabidka-polozka" aria-selected="true"><span><mark>Po</mark>ložka tři</span></button>
+              </div>
+            </div>
+          </div>
+          <div><span class="stav">pole se štítky</span>
+            <div class="q-pole stitky">
+              <div class="obal">
+                <span class="q-chip mala">Štítek A<button class="smaz" aria-label="Odebrat štítek A">&times;</button></span>
+                <span class="q-chip mala">Štítek B<button class="smaz" aria-label="Odebrat štítek B">&times;</button></span>
+                <input class="psani" placeholder="Přidat" aria-label="Přidat štítek">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= OVLADAČE ================= -->
+  <section class="sada">
+    <span class="lbl">Přepínač, zaškrtávátko, přepínací kolečko</span>
+    <div class="pod">MUI Switch, Checkbox a Radio. Zapnutý přepínač nese kromě barvy i polohu palce
+      a popisek, protože elevace ani barva nesmí nést informaci samy.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <label class="q-volba"><button class="q-vypinac" role="switch" aria-checked="true" aria-label="Zapnuto"></button><span>Zapnuto</span></label>
+          <label class="q-volba"><button class="q-vypinac" role="switch" aria-checked="false" aria-label="Vypnuto"></button><span>Vypnuto</span></label>
+          <label class="q-volba"><button class="q-vypinac je-zaostreno" role="switch" aria-checked="true" aria-label="Zaostřeno"></button><span>Zaostření</span></label>
+          <label class="q-volba"><button class="q-vypinac" role="switch" aria-checked="true" aria-label="Nedostupné" disabled></button><span>Nedostupné</span></label>
+          <label class="q-volba"><button class="q-zatrzitko" role="checkbox" aria-checked="true"><i class="znak"></i></button><span>Zaškrtnuto</span></label>
+          <label class="q-volba"><button class="q-zatrzitko" role="checkbox" aria-checked="mixed"><i class="znak"></i></button><span>Neurčitý stav</span></label>
+          <label class="q-volba"><button class="q-zatrzitko" role="checkbox" aria-checked="false"><i class="znak"></i></button><span>Nezaškrtnuto</span></label>
+          <label class="q-volba"><button class="q-zatrzitko je-zaostreno" role="checkbox" aria-checked="false"><i class="znak"></i></button><span>Zaostření</span></label>
+          <label class="q-volba"><button class="q-zatrzitko" role="checkbox" aria-checked="true" disabled><i class="znak"></i></button><span>Nedostupné</span></label>
+          <label class="q-volba"><button class="q-radio" role="radio" aria-checked="true"><i class="znak"></i></button><span>Volba A</span></label>
+          <label class="q-volba"><button class="q-radio" role="radio" aria-checked="false"><i class="znak"></i></button><span>Volba B</span></label>
+          <label class="q-volba"><button class="q-radio je-zaostreno" role="radio" aria-checked="false"><i class="znak"></i></button><span>Zaostření</span></label>
+          <label class="q-volba"><button class="q-radio" role="radio" aria-checked="false" disabled><i class="znak"></i></button><span>Nedostupné</span></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Jezdec a hodnocení</span>
+    <div class="pod">MUI Slider: kolejnice 4 s krytím 0.38, palec 20 kruhový, neviditelný terč 42 na 42.
+      Popisek hodnoty visí nad hlavou pořád, prst by ho pod sebou zakryl.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-jezdec" style="--hodnota: 40%">
+          <span class="q-jezdec-popis">40</span>
+          <div class="q-jezdec-draha">
+            <i class="q-jezdec-dil"></i>
+            <i class="q-jezdec-ryska" style="left: 0%"></i>
+            <i class="q-jezdec-ryska" style="left: 25%"></i>
+            <i class="q-jezdec-ryska" style="left: 50%"></i>
+            <i class="q-jezdec-ryska" style="left: 75%"></i>
+            <i class="q-jezdec-ryska" style="left: 100%"></i>
+          </div>
+          <button class="q-jezdec-hlava" aria-label="Hodnota"></button>
+        </div>
+        <div class="q-jezdec" style="--hodnota: 70%; margin-top: var(--s3)" aria-disabled="true">
+          <span class="q-jezdec-popis">70</span>
+          <div class="q-jezdec-draha"><i class="q-jezdec-dil"></i></div>
+          <button class="q-jezdec-hlava" aria-label="Hodnota" disabled></button>
+        </div>
+        <div class="rada" style="margin-top: var(--s3)">
+          <div class="q-hvezdy">
+            <button class="q-hvezda plna" aria-label="Jedna hvězda">&starf;</button>
+            <button class="q-hvezda plna" aria-label="Dvě hvězdy">&starf;</button>
+            <button class="q-hvezda plna" aria-label="Tři hvězdy">&starf;</button>
+            <button class="q-hvezda" aria-label="Čtyři hvězdy">&starf;</button>
+            <button class="q-hvezda" aria-label="Pět hvězd">&starf;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= UKAZATELE ================= -->
+  <section class="sada">
+    <span class="lbl">Ukazatel průběhu pruhem i kolečkem, kostra</span>
+    <div class="pod">MUI LinearProgress pruh 4 body, CircularProgress kruh; Skeleton pulzuje 2 s.
+      Kostra je povolená jedině tam, kde se doopravdy čeká na data (03-design.md, Prázdno je stav).</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div>
+            <div class="q-pruh-hlava"><span>Určitý</span><span class="hodnota">60 %</span></div>
+            <div class="q-pruh"><i class="dil" style="--hodnota: 60%"></i></div>
+          </div>
+          <div><span class="stav">neurčitý</span><div class="q-pruh neurcity"><i class="dil"></i><i class="dil2"></i></div></div>
+          <div><span class="stav">se zásobou</span><div class="q-pruh zasoba"><i class="pozadi"></i><i class="dil" style="--hodnota: 45%"></i></div></div>
+        </div>
+        <div class="rada">
+          <div><span class="stav">určitý</span><div class="q-kruh" style="--hodnota: 70"></div></div>
+          <div><span class="stav">neurčitý</span><div class="q-kruh neurcity"></div></div>
+          <div><span class="stav">točítko</span><div class="q-tocitko"></div></div>
+        </div>
+        <div class="rada">
+          <div class="q-kostra kolo" style="width: 40px; height: 40px"></div>
+          <div class="q-kostra kolo vlna" style="width: 40px; height: 40px"></div>
+        </div>
+        <div class="rada sloupec">
+          <div class="q-kostra text" style="width: 100%"></div>
+          <div class="q-kostra text" style="width: 70%"></div>
+          <div class="q-kostra obdelnik vlna" style="width: 100%; height: 40px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= NAVIGACE ================= -->
+  <section class="sada">
+    <span class="lbl">Drobečková navigace, stránkování, dělicí linka</span>
+    <div class="pod">MUI Breadcrumbs, Pagination a Divider. Poslední drobeček není odkaz.
+      Stránkovací položka je pilulka 32 na 32, tedy rádius 16.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <nav class="q-drobky">
+            <a href="#" class="q-odkaz tichy">Kořen</a>
+            <span class="oddel">/</span>
+            <a href="#" class="q-odkaz tichy je-najeti">Oddíl</a>
+            <span class="oddel">/</span>
+            <span aria-current="page">Tady</span>
+          </nav>
+          <div class="q-strankovani">
+            <button class="q-strana" aria-label="Předchozí">&lsaquo;</button>
+            <button class="q-strana" aria-current="page">1</button>
+            <button class="q-strana je-najeti">2</button>
+            <button class="q-strana je-zaostreno">3</button>
+            <span class="q-strana" aria-hidden="true">&hellip;</span>
+            <button class="q-strana" disabled>9</button>
+            <button class="q-strana" aria-label="Další">&rsaquo;</button>
+          </div>
+          <div class="q-lista">
+            <span class="znacka">Značka</span>
+            <button class="q-btn holy akcent mala">Akce</button>
+          </div>
+          <hr class="q-delitko">
+          <div class="q-delitko s-textem"><span>Nebo</span></div>
+          <hr class="q-delitko odsazene">
+        </div>
+        <div class="rada">
+          <span class="txt dim">Vlevo</span>
+          <i class="q-delitko svisle" style="height: 20px"></i>
+          <span class="txt dim">Vpravo</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Kroky a časová osa</span>
+    <div class="pod">MUI Stepper a vlastní osa. Hotový krok nese fajfku, ne jenom barvu.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-kroky">
+          <div class="q-krok hotovo"><span class="q-krok-znak">&check;</span><span class="nazev">Krok</span></div>
+          <i class="q-krok-spojka"></i>
+          <div class="q-krok ted"><span class="q-krok-znak">2</span><span class="nazev">Krok</span></div>
+          <i class="q-krok-spojka"></i>
+          <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Krok</span></div>
+        </div>
+        <div class="q-osa" style="margin-top: var(--s3)">
+          <div class="q-osa-radek ted">
+            <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
+            <div class="q-osa-obsah"><div class="cas">Teď</div><div class="co">Poslední událost</div></div>
+          </div>
+          <div class="q-osa-radek">
+            <div class="q-osa-sloupec"><i class="q-osa-bod"></i></div>
+            <div class="q-osa-obsah"><div class="cas">Dřív</div><div class="co">První událost</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VYSKAKOVACÍ PLOCHY ================= -->
+  <section class="sada">
+    <span class="lbl">Dialog, plovoucí nabídka, nápověda u prvku</span>
+    <div class="pod">Dialog na elevaci 24, nabídka a vyskočení na 8, nápověda je bublina s podkladem
+      rgba(97,97,97,0.92) a písmem 11. Leží tady na místě, ne přes stránku: pult ukazuje tvar,
+      ne chování.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="scena">
+          <div class="q-dialog-zaves">
+            <div class="q-dialog">
+              <div class="q-dialog-titulek">Titulek dialogu</div>
+              <div class="q-dialog-telo">Věta, která říká, co se stane.</div>
+              <div class="q-dialog-pata">
+                <button class="q-btn holy">Zpět</button>
+                <button class="q-btn plny akcent">Potvrdit</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rada sloupec" style="margin-top: var(--s2)">
+          <div class="q-nabidka">
+            <div class="q-nabidka-nadpis">Skupina</div>
+            <button class="q-nabidka-polozka"><span>Položka</span><span class="zkratka">&#8984;1</span></button>
+            <button class="q-nabidka-polozka je-najeti"><span>Najetí</span></button>
+            <button class="q-nabidka-polozka" aria-selected="true">Vybraná položka</button>
+            <hr class="q-delitko">
+            <button class="q-nabidka-polozka pozor">Nevratná položka</button>
+          </div>
+        </div>
+        <div class="rada">
+          <span class="q-bublina">Nápověda u prvku</span>
+        </div>
+        <div class="rada sloupec">
+          <div class="q-vyskok">
+            <div class="txt">Vyskakovací plocha</div>
+            <div class="pod">Elevace 8, tedy tentýž stupeň jako nabídka.</div>
+          </div>
+        </div>
+        <div class="scena nizka" style="margin-top: var(--s2)">
+          <div class="q-vysuv zdola" style="height: 84px">
+            <i class="rukojet"></i>
+            <div class="q-seznam"><div class="q-polozka">Položka výsuvu</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DROBNOSTI ================= -->
+  <section class="sada">
+    <span class="lbl">Klávesa, kód, útržek, odkaz</span>
+    <div class="pod">Drobnosti z HeroUI, které MUI nemá. Útržek nese tlačítko na zkopírování,
+      protože příkaz, který se nedá zkopírovat, je obrázek.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <kbd class="q-klavesa">&#8984;</kbd>
+          <kbd class="q-klavesa">&#8679;K</kbd>
+          <code class="q-kod">promenna</code>
+          <code class="q-kod akcent">akcent</code>
+        </div>
+        <div class="rada sloupec">
+          <div class="q-utrzek">
+            <span class="obsah"><span class="znak">$</span> prikaz --volba</span>
+            <button class="q-utrzek-kopie" aria-label="Zkopírovat">&#9112;</button>
+          </div>
+        </div>
+        <div class="rada">
+          <a href="#" class="q-odkaz">Odkaz</a>
+          <a href="#" class="q-odkaz je-najeti">Najetí</a>
+          <a href="#" class="q-odkaz tichy">Tichý odkaz</a>
+          <a href="#" class="q-odkaz je-zaostreno">Zaostření</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* Zrcadlení panelu do druhého skinu.
+
+   PROČ SKRIPTEM A NE DVĚMA KUSY ZNAČKY. Pult má odpovědět na otázku
+   "vypadá táž součástka v Noci jako ve Dni". Kdyby tu značka stála
+   dvakrát, dala by se ta odpověď zfalšovat překlepem: stačilo by ve
+   druhé kopii zapomenout jednu třídu a rozdíl by se přičetl skinu.
+   Klon je z definice tatáž značka, takže cokoliv, co se mezi panely
+   liší, dělá výhradně skin.
+
+   Je to vanilla JS bez závislostí, jako celá appka. Když skript neběží,
+   zůstane vidět Den; pult tím zchudne, ale nerozbije se. */
+(function zrcadli() {
+  document.querySelectorAll('[data-zrcadli]').forEach(function (obal) {
+    var den = obal.firstElementChild;
+    if (!den) return;
+    var noc = den.cloneNode(true);
+    noc.classList.remove('skin-den');
+    noc.classList.add('skin-noc');
+    var popis = noc.querySelector('.lbl');
+    if (popis) popis.textContent = 'Noc';
+    /* Identifikátory se v klonu musí přejmenovat, jinak by na stránce
+       stály dvakrát a popisek by ukazoval na cizí pole. */
+    noc.querySelectorAll('[id]').forEach(function (p) { p.id = p.id + '-noc'; });
+    noc.querySelectorAll('[for]').forEach(function (p) {
+      p.setAttribute('for', p.getAttribute('for') + '-noc');
+    });
+    obal.appendChild(noc);
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -37,6 +37,10 @@
        q-pole     pole s plovoucím popiskem a nápovědou pod ním. Nápověda
                   říká, co se do pole smí napsat, tedy věc, kterou dřív
                   neříkalo nic: popisek nad drážkou nesl jen jméno pole.
+                  Věta "Heslo se nikam neukládá" se tím přestěhovala pod
+                  pole hesla, kde se čte ve chvíli, kdy na ní záleží;
+                  samostatný řádek pod tlačítkem po ní nezbyl, a byl to
+                  zrovna ten, o který deska v rámečku galerie přetékala.
        q-alert    odmítnutý pokus. Závažnost nese plocha, ne velikost
                   písma; do 20. srpna to byla nejtišší věta na obrazovce
                   a byla to jediná odpověď serveru.
@@ -187,7 +191,7 @@
              Autocomplete username a current-password jsou dvojice, na
              kterou iOS nabídne klíčenku, a username je i pro přezdívku
              ten správný popis. -->
-        <div class="q-pole mt3">
+        <div class="q-pole mt2">
           <input class="q-pole-vstup" id="prih-mail" type="text" inputmode="email" enterkeyhint="next"
                  autocomplete="username" autocapitalize="off" spellcheck="false"
                  data-pole="prihMail" aria-describedby="prih-mail-pod prih-hlas">
@@ -200,7 +204,7 @@
                  autocomplete="current-password" autocapitalize="off" spellcheck="false"
                  data-pole="prihHeslo" aria-describedby="prih-heslo-pod prih-hlas">
           <label class="q-pole-popisek" for="prih-heslo">Heslo</label>
-          <div class="q-pole-napoveda" id="prih-heslo-pod">Nikam se neukládá, jen se odešle k ověření.</div>
+          <div class="q-pole-napoveda" id="prih-heslo-pod">Nikam se neukládá, ukládá se jen přihlášení.</div>
         </div>
 
         <div class="center mt3">
@@ -245,8 +249,6 @@
             <span class="akce"><span class="q-chip mala" data-p="prihObnovaStav">e-mailem</span></span>
           </button>
         </div>
-
-        <div class="pod mt2">Heslo se nikam neukládá, jen přihlášení.</div>
 
         <!-- ============================================================
              STAV SERVERU

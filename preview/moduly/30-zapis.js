@@ -776,6 +776,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // tedy dvojnásobek proti krátkému sdělení. Za šest vteřin se dá
   // přečíst, kolik se toho zařadilo, a rozmyslet si to; delší oznámení
   // by přežilo odchod z obrazovky.
+  //
+  // OZNÁMENÍ NAHRADILO HLÁŠKU RÁMU, nepřibylo k ní. Obojí je živá
+  // oblast a obojí leží u dolní hrany, takže by táž věta stála na
+  // obrazovce dvakrát a odečítač by ji dvakrát přečetl. Role status
+  // je proto na oznámení ve fragmentu.
   // ============================================================
 
   var OZNAM_VIDET = 6000;
@@ -854,8 +859,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var veta = slepych
         ? 'Zařazeno ' + n + ', z toho ' + slepych + ' bez zakázky'
         : 'Zařazeno ' + kusy(n, 'zápis', 'zápisy', 'zápisů');
+      // Oznámení mluví za sebe. Hláška rámu (rekni) se tu nevolá
+      // schválně: obojí je živá oblast, takže by odečítač přečetl tutéž
+      // větu dvakrát, a hláška rámu leží nad lištou, takže by se táž
+      // věta i dvakrát vykreslila. Naměřeno na 402 na 874: dvě stejné
+      // cedule pod sebou, jedna s tlačítkem Zpět a jedna bez něj.
       oznam(el, veta);
-      rekni(veta);
     });
   }
 

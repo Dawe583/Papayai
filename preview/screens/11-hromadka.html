@@ -88,6 +88,14 @@
      a proto je psané na obě třídy. */
   .s-hromadka .q-tabs.filtr:empty { display: none; }
 
+  /* Odznak sedí v rohu obalu a přesahuje o svou polovinu ven, tedy
+     o deset bodů z dvaceti (MUI Badge.js:25). Obalem je tu slovo, ne
+     ikona, takže by těch deset bodů leželo na posledním písmenu.
+     Dvanáct bodů vpravo je odsune za text: deset na půlku odznaku a dva
+     na mezeru. Změřeno na slově INBOX v T6, kde poslední X měřilo
+     osm bodů. */
+  .s-hromadka .q-odznak > .lbl { padding-right: 12px; }
+
   /* Schované součástky. Atribut hidden schovává tím, že prohlížeč
      nastaví display: none, jenže .q-karta, .q-toast i .q-avatar mají
      v knihovně vlastní display a ten ho přebije, protože styl v souboru
@@ -207,16 +215,16 @@
            z pohyb.css sám. Zpět vrátí zápisy do hromádky, tedy skutečně
            vrátí do dat, ne jen schová oznámení.
 
-           Oznámení nemá roli status a je to schválně. Zařazení hlásí
-           i rám vlastní hláškou, tedy do odečítače obrazovky, a živá
-           oblast navíc by tutéž větu přečetla podruhé. Oznámení je
-           totéž sdělení pro oči.
+           Role status je tu proto, že oznámení nahradilo hlášku rámu
+           celou: modul ji po zařazení nevolá, jinak by táž věta stála
+           na obrazovce dvakrát a odečítač by ji dvakrát přečetl.
+           Kdo appku poslouchá, se o zařazení dozví odsud.
 
            Prázdné a skryté i ve statickém opisu, a je to podmínka,
            ne úklid: cokoli by tu stálo, projde do sestavené appky
            a zůstane tam ležet jako potvrzení úkonu, který se nikdy
            nestal. -->
-      <div class="q-toast mt3" data-p="toast" hidden>
+      <div class="q-toast mt3" data-p="toast" role="status" hidden>
         <span data-p="toastText"></span>
         <button class="akce" type="button" data-akce="zpet">Zpět</button>
       </div>

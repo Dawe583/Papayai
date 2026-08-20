@@ -19,7 +19,8 @@
 
      CO NESE KARTA:
        q-osoba    podobizna s iniciálou, jméno a pod ním počet prací
-       q-pruh     vytížení, tedy podíl té osoby na vší rozdělané práci
+       q-pruh     vytížení, tedy podíl té osoby na vší rozdělané práci;
+                  číslo k němu stojí v hlavě karty, pruh hned pod ní
        q-seznam   řádky práce, každý q-polozka s akcí vpravo
        q-chip     stav práce v akci řádku, barva jen tam, kde znamená
 
@@ -105,14 +106,25 @@
   }
   .s-board:has([data-p="tabulka"] .prazdno) .druha-cesta { display: block; }
 
-  /* Hlava karty nese osobu a vpravo počet, tak si vezme celý řádek.
-     q-osoba je inline-flex, bez tohohle by se počet přilepil za jméno. */
+  /* Hlava karty nese osobu a vpravo vytížení, tak si osoba vezme zbytek
+     řádku. q-osoba je inline-flex, bez tohohle by se číslo přilepilo
+     za jméno. */
   .s-board .q-karta-hlava .q-osoba { flex: 1; min-width: 0; }
 
-  /* Vytížení. Pruh je součástka, tady se jen sundá spodní odsazení
-     těla karty, aby mezi pruhem a prvním řádkem práce zůstal jeden
-     rozestup, ne dva sečtené. */
-  .s-board .q-karta-telo { padding-bottom: 10px; }
+  /* Vytížení. Číslo stojí v hlavě karty a pruh hned pod ní, bez
+     vlastního těla karty a bez druhého popisku: je to týž údaj dvakrát,
+     jednou číslem a jednou délkou, a popisek nad ním by řekl potřetí
+     totéž. Změřeno v rámečku galerie (302 na 668): tělo karty s hlavou
+     pruhu stálo 62 bodů na kartu a deska přetékala o 42; takhle stojí
+     čtyři body na kartu a přetečení je nula. Co ten pruh znamená, řekne
+     odečítači obrazovky aria-label na něm. */
+  .s-board .vytizeni {
+    flex: none;
+    font-size: var(--t6);
+    line-height: var(--t6-lh);
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
 
   /* Řádek práce. Jméno práce se smí zalomit, popisek pod ním taky:
      v appce jsou to jména psaná rukou a useknuté jméno zakázky je
@@ -154,11 +166,9 @@
                   <span class="popis">2 práce</span>
                 </span>
               </span>
+              <span class="vytizeni">67 %</span>
             </div>
-            <div class="q-karta-telo">
-              <div class="q-pruh-hlava"><span>Vytížení</span><span class="hodnota">67 %</span></div>
-              <div class="q-pruh"><i class="dil" style="--hodnota:67%"></i></div>
-            </div>
+            <div class="q-pruh" role="img" aria-label="Vytížení 67 procent"><i class="dil" style="--hodnota:67%"></i></div>
             <div class="q-seznam">
               <button class="q-polozka klik" type="button" data-akce="cil"
                       data-druh="zakazky" data-id="z006" data-kdo="david" data-ma="ano"
@@ -190,11 +200,9 @@
                   <span class="popis">1 práce</span>
                 </span>
               </span>
+              <span class="vytizeni">33 %</span>
             </div>
-            <div class="q-karta-telo">
-              <div class="q-pruh-hlava"><span>Vytížení</span><span class="hodnota">33 %</span></div>
-              <div class="q-pruh"><i class="dil" style="--hodnota:33%"></i></div>
-            </div>
+            <div class="q-pruh" role="img" aria-label="Vytížení 33 procent"><i class="dil" style="--hodnota:33%"></i></div>
             <div class="q-seznam">
               <button class="q-polozka klik" type="button" data-akce="cil"
                       data-druh="sliby" data-id="s1" data-kdo=""

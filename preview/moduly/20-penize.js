@@ -787,7 +787,10 @@ window.Etalon = window.Etalon || {};
     ukaz(el, 'predpoved', !prazdno);
     ukaz(el, 'predpovedPod', !prazdno);
     // Věta drží jeden řádek. Delší by odsunula odkaz pod okraj panelu.
-    pis(el, 'predpovedPod', vazene > 0
+    // Píše se do vnitřní značky hlášky, ne do hlášky samotné: hláška má
+    // uvnitř znak závažnosti a obal textu, a zápis přes textContent by
+    // je smazal i se součástkou.
+    pis(el, 'predpovedPodText', vazene > 0
       ? 'Vážené je odhad podle fáze, nesčítá se.'
       : 'Vážená pipeline je zatím prázdná.');
 
