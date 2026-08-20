@@ -1015,14 +1015,16 @@ body.plochy::after { display: none; }
    .q-chip { animation: ... } by se přehrála i při každém překreslení
    seznamu, tedy při každém zápisu. Sází se proto třídou .prijel.
 
-   KDO .prijel NASAZUJE, a je to přiznaná mezera. Statické součástky ve
-   fragmentu ji nesou napsanou v HTML a příchod se jim přehraje pokaždé,
-   když se na obrazovku vstoupí, protože pohled je do otevření
-   display: none. Součástky, které kreslí modul za běhu, ji zatím
-   nedostanou od nikoho: pohyb.js třídu .prijel nenasazuje. Do té doby
-   se modulem kreslený obsah objeví bez příchodu. Není to vada tohohle
-   souboru, je to práce, která čeká v pohyb.js, a stojí to tady, aby se
-   na ni nezapomnělo.
+   KDO .prijel NASAZUJE. Dvěma cestami, a obě jsou v pořádku. Statické
+   součástky ve fragmentu ji nesou napsanou v HTML a příchod se jim
+   přehraje pokaždé, když se na obrazovku vstoupí, protože pohled je do
+   otevření display: none. Součástkám, které kreslí modul za běhu, ji
+   nasadí prijel() z pohyb.js, a to i s pořadím, takže přijíždějí po
+   sobě, ne naráz.
+
+   Do 20. srpna ji nenasazoval nikdo a tenhle odstavec to o sobě
+   přiznával. Našli to tři agenti nezávisle na sobě, každý na jiné
+   obrazovce.
    ============================================================ */
 
 /* ===== Příchod součástky =====
@@ -1045,16 +1047,23 @@ body.plochy::after { display: none; }
   to   { opacity: 1; transform: translateY(0); }
 }
 
+/* Zpoždění podle pořadí, stejně jako u lamel: --i sází pohyb.js
+   v prijel(), krok je --t-radek, tedy 32 ms. Bez zpoždění by dvacet
+   štítků naskočilo naráz a byl by z toho záblesk, ne příchod. Strop
+   pořadí drží pohyb.js, aby se dvacátý kus nepřidával k rozpočtu
+   0.45 s. */
 .q-chip.prijel,
 .q-odznak.prijel,
 .q-avatar.prijel,
 .q-hvezda.prijel {
   animation: q-vyrostl var(--t-plocha-in, 0.225s) var(--ease-out, ease) both;
+  animation-delay: calc(var(--i, 0) * var(--t-radek, 32ms));
 }
 .q-karta.prijel,
 .q-papir.prijel,
 .q-alert.prijel {
   animation: q-prijel-zdola var(--t-prichod, 0.34s) var(--ease-out, ease) both;
+  animation-delay: calc(var(--i, 0) * var(--t-radek, 32ms));
 }
 
 /* ===== Hláška a oznámení =====

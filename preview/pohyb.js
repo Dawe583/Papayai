@@ -420,6 +420,38 @@ window.Etalon = window.Etalon || {};
     uklidPo(plocha, 'lamely');
   }
 
+  /** Nasadí příchod součástkám knihovny uvnitř plochy.
+
+      PROČ TO NEUMÍ LAMELY. Lamely posílají do pohybu PŘÍMÉ DĚTI plochy,
+      každé s vlastním pořadím, a to je správně pro seznam, který se
+      přestavěl. Součástka knihovny ale leží kdekoli v hloubce: štítek
+      je v řádku seznamu, medailonek v hlavě karty, odznak vedle nadpisu.
+      Lamely by je nenašly a obal by přijel jako jeden kus.
+
+      PROČ TO NENÍ PRAVIDLO V CSS. Animace zapsaná rovnou na .q-chip by
+      se přehrála při každém překreslení seznamu, tedy při každém zápisu,
+      a appka by blikala pokaždé, když se něco uloží. Příchod je proto
+      třída, kterou někdo nasadí, a tohle je ten někdo. Do 20. srpna
+      třídu .prijel nenasazoval nikdo a pohyb.css to o sobě sám
+      přiznával; našli to tři agenti nezávisle na sobě.
+
+      Strop je stejný jako u lamel: dvacátá součástka už se do rozpočtu
+      0.45 s nevejde a přijede bez zpoždění spolu s devatenáctou. */
+  var PRICHOZI = '.q-chip, .q-odznak, .q-avatar, .q-hvezda, .q-karta,'
+    + ' .q-papir, .q-alert';
+
+  function prijel(plocha, vyber) {
+    if (!plocha) return;
+    var kusy = plocha.querySelectorAll(vyber || PRICHOZI);
+    [].forEach.call(kusy, function (k, i) {
+      k.classList.remove('prijel');
+      void k.offsetWidth;   // bez přepočtu by se animace nespustila znovu
+      k.style.setProperty('--i', Math.min(i, NAJEZD_STROP));
+      k.classList.add('prijel');
+      uklidPo(k, 'prijel');
+    });
+  }
+
   function najezd(korenec) {
     if (!korenec) return;
     var plocha = korenec.querySelector('.stage') || korenec;
@@ -1212,6 +1244,7 @@ window.Etalon = window.Etalon || {};
     klapky: klapky,
     najezd: najezd,
     lamely: lamely,
+    prijel: prijel,
     prechod: prechod,
     rucicka: rucicka,
     hleda: hleda,

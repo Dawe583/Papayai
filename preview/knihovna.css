@@ -1537,12 +1537,27 @@
   transform-origin: top left;
   transition: transform var(--t-pole) var(--ease-out), color var(--t-pole) var(--ease-out);
 }
+/* POPISEK SE ZVEDNE SÁM, BEZ SKRIPTU. Do 20. srpna ho zvedalo jedině
+   zaostření nebo ruční třída .plove, takže si každá obrazovka musela
+   navěsit vlastní posluchač na input; Připojení a Přihlášení ho měly
+   obě, tedy dvakrát totéž. Našli to dva agenti nezávisle na sobě.
+
+   Zaplněné pole pozná CSS samo, přes :placeholder-shown. Podmínka je,
+   že pole má zástupný text, i kdyby jen mezeru: bez placeholderu ta
+   pseudotřída nikdy neplatí a popisek by zůstal dole i nad textem.
+   Kdo staví pole, píše proto placeholder=" ", a knihovna si to hlídá
+   sama tím, že varianta bez něj nemá jak zafungovat. */
+.q-pole .q-pole-vstup:not(:placeholder-shown) ~ .q-pole-popisek,
 .q-pole.plove .q-pole-popisek,
 .q-pole:focus-within .q-pole-popisek, .q-pole.je-zaostreno .q-pole-popisek {
   transform: translate(0, -25.5px) scale(0.75);
   background: var(--pole-podklad);
   color: var(--akcent);
 }
+/* Zaplněné, ale nezaostřené pole má popisek tuší, ne akcentem: akcent
+   znamená tady se právě píše, ne tady něco stojí. Pravidlo výš je
+   společné, tak se barva vrací zpátky tímhle. */
+.q-pole .q-pole-vstup:not(:placeholder-shown):not(:focus) ~ .q-pole-popisek { color: var(--ink-3); }
 .q-karta .q-pole, .q-vyskok .q-pole, .q-dialog .q-pole { --pole-podklad: var(--plocha-1); }
 .q-pole-napoveda { margin: 3px 14px 0; font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
 .q-pole.chyba .q-pole-vstup { border-color: var(--pozor); }
@@ -1561,6 +1576,7 @@
 }
 .q-pole.vypln .q-pole-vstup:focus { padding: 25px 12px 7px; border-bottom-width: var(--w-m); border-bottom-color: var(--akcent); }
 .q-pole.vypln .q-pole-popisek { left: 12px; top: 16px; }
+.q-pole.vypln .q-pole-vstup:not(:placeholder-shown) ~ .q-pole-popisek,
 .q-pole.vypln.plove .q-pole-popisek,
 .q-pole.vypln:focus-within .q-pole-popisek, .q-pole.vypln.je-zaostreno .q-pole-popisek { transform: translate(0, -9px) scale(0.75); background: none; }
 
@@ -1956,6 +1972,13 @@
 .q-odkaz.je-najeti { text-decoration: underline; }
 .q-odkaz.tichy { color: var(--ink-2); }
 .q-odkaz.tichy.je-najeti { color: var(--ink); }
+/* Trvale podtržený odkaz. Podtržení jen při najetí je pravidlo pro myš,
+   a na dotykovém displeji hover neexistuje, takže by odkaz neměl žádné
+   znamení, že je to odkaz. Barva sama znamením není, doktrína ji nesmí
+   nechat nést informaci samotnou. Kdo staví odkaz v textu, bere tuhle
+   variantu; jen pro najetí se hodí odkaz, který stojí sám a je poznat
+   z okolí, třeba akce v patě karty. */
+.q-odkaz.podtrzeny { text-decoration: underline; text-underline-offset: 2px; }
 
 /* Lišta, HeroUI Navbar. navbar.js:259 dává obalu px-6 a mezeru 4, tedy
    24 a 16, a výšku z proměnné --navbar-height. Šedesát čtyři je HeroUI
