@@ -8,9 +8,7 @@
      terminovnik() v data.js, obrazovka je jen kreslí.
 
      Hlavní číslo je počet povinností, které UŽ PLATÍ. Z těch plyne práce teď.
-     JEDNU OTÁZKU, NE DVĚ: do dneška stálo vedle popisku ještě "Další za 16
-     měsíců", takže hlavička odpovídala naráz na to, co platí, a na to, co
-     přijde. Kalendář se odstěhoval do boku, kam podle zonové doktríny patří
+     Kalendář se odstěhoval do boku, kam podle zonové doktríny patří
      předpověď, a hlava drží jedno číslo.
 
      Do boku šla i dvě čtení k tomu číslu. Po termínu je počet platných
@@ -18,16 +16,30 @@
      říká, kolik jich platí, tohle říká, kolik z nich jsem ještě nezvedl.
      Tento týden je počet povinností s termínem do sedmi dnů.
 
-     SEZNAM JE DĚLENÝ PŘEDĚLY. Do dneška šel jedním chodem bez jediného
+     SEZNAM JE .q-seznam A ŘÁDEK .q-polozka. Do 20. srpna to byl vlastní
+     řádek .item s doutnavkou před názvem a s vlastním odsazením, tedy
+     kresba tam, kde knihovna součástku má. Blízkost termínu nese od
+     téhle chvíle .q-chip s barvou podle závažnosti, ne kontrolka:
+     doktrína kontrolku zrušila jmenovitě ("Kontrolka jako doutnavka se
+     nahrazuje štítkem se slovem", docs/03-design.md). Štítek navíc říká
+     slovem to, co doutnavka říkala jen tuší, takže se to dá přečíst
+     i bez rozeznávání barev.
+
+     BARVA ZNAMENÁ BLÍZKOST, NIC JINÉHO. Co platí, je pozor; co je do
+     týdne, je varování; co je do měsíce, je akcent; co je dál, nemá
+     barvu žádnou. Je to jediná barevná škála na obrazovce a je to
+     zároveň jediné, kvůli čemu se sem chodí.
+
+     SEZNAM JE DĚLENÝ PŘEDĚLY. Do sloučení šel jedním chodem bez jediného
      předělu, takže tento týden a za rok vypadaly stejně. Nadpisy nejsou
      doslovné týdny: termínovník sahá přes čtyři roky a čtyřicet nadpisů,
      z nichž je většina prázdná, není dělení, ale sítko. Předěly jdou po
      tom, jak se člověk ptá: co platí, co je tenhle týden, co příští, co do
      měsíce, co letos a co potom.
 
-     Řádek nese čtyři údaje ve třech pruzích: název s kontrolkou, potlačený
-     řádek s termínem, adresátem a dozorem, a věta o prodeji. Termín a dozor
-     jsou schválně v jednom odstavci. Každý na vlastním řádku vypadá jako
+     Řádek nese čtyři údaje: název, potlačený řádek s termínem, adresátem
+     a dozorem, větu o prodeji a štítek blízkosti. Termín a dozor jsou
+     schválně v jednom odstavci. Každý na vlastním řádku vypadá jako
      tabulka o sedmi sloupcích a řádek naroste o půl výšky.
 
      Věta o prodeji je poslední a má plnou tuš, protože kvůli ní se sem chodí.
@@ -35,69 +47,50 @@
      V galerii jsou dva řádky ze sedmi, jeden platný a jeden daleký. Zbytek
      dopíše modul, v appce se seznam roluje.
 
-     Stav nese kontrolka i text. Co platí, má rozsvícenou kontrolku a začíná
-     slovem Platí. Co je daleko, má kontrolku zhasnutou, celý řádek potlačený
-     a věta o prodeji ztrácí tuš. Je to vidět i na textu z dat: u vysoce
-     rizikových systémů stojí "Neprodávej naléhavost, která není", a tak
-     ani nesmí vypadat naléhavě.
+     Co je daleko, má celý řádek potlačený a věta o prodeji ztrácí tuš.
+     Je to vidět i na textu z dat: u vysoce rizikových systémů stojí
+     "Neprodávej naléhavost, která není", a tak ani nesmí vypadat naléhavě.
 
      Ťuknutí vysune plachtu s celým textem a s tlačítkem, které z povinnosti
      udělá slib s termínem. Je to jediná cesta, jak se povinnost dostane do
-     notifikací: appka hlídá tři věci a slib je jedna z nich.
-
-     Vystouplý předmět tady žádný není. Kontrolky jsou doutnavky za sklem,
-     zbytek je rytina. Tlačítko je až v plachtě, tedy o vrstvu výš. -->
+     notifikací: appka hlídá tři věci a slib je jedna z nich. -->
 <style>
-  /* Řádek nese tři pruhy textu, takže je hustší než ponk zakázek.
-     Řádkování je sražené na tiskové: je to tabulka, ne odstavec. */
-  /* Jen svislé odsazení. Vodorovné patří rámu: řádek, na který se dá
-     ťuknout, si v app.css bere deset bodů na každou stranu jako cíl pro
-     palec. Zkratka padding by je smazala a text by vylezl z panelu ven. */
-  /* Odsazení řádku je 10 bodů, ne 13. Sedm povinností po třech pruzích
-     měřilo na iPhonu Air (402 na 874) 869 bodů proti 749 bodům plochy,
-     tedy 144 bodů přes. Tři body na každé straně řádku, dva body pod
-     větou o prodeji a sražené řádkování potlačeného pruhu z toho udělaly
-     63 bodů, přetečení je 81 a nad hranu se dostal ještě jeden řádek.
-     Vzduch uvnitř řádku (4 a 6 bodů) zůstal menší než vzduch mezi řádky
-     (20 bodů), takže pořadí dělení podle docs/03-design.md drží: nejdřív
-     mezera, pak vlasová linka. */
-  .s-terminy .item { padding-top: 10px; padding-bottom: 10px; }
-  .s-terminy .item > div { min-width: 0; }
-
   /* Lepivý nadpis skupiny je z etalon.css, mění se mu jediná věc: svislice.
-     Etalon mu dává vodorovných šestnáct, protože tolik žádá závazný popis
-     systému pro řádek seznamu; řádky v appce ale zatím jedou na nule
-     s přesahem deseti bodů pro palec (app.css:141). Nadpis se proto srovná
-     s nimi, jinak by text nadpisu stál o šestnáct bodů vpravo od textu
-     řádku pod ním. Záporný okraj a odsazení jsou tytéž hodnoty jako
-     u řádku, takže podklad nadpisu zakryje při rolování přesně ten pruh,
-     ve kterém řádky leží. */
+     Etalon mu dává vodorovných šestnáct a řádek seznamu z knihovny má
+     přesně tolik taky (.q-polozka, padding 8px 16px), takže se nadpis
+     srovná s textem řádku pod ním sám a tady se jen srazí odsazení desky.
+     Záporný okraj drží podklad nadpisu přes celý pruh, ve kterém řádky
+     leží, aby při rolování zakryl to, co pod ním projíždí. */
   .s-terminy .skupina,
   .s-radar .skupina {
-    margin: 0 -10px;
-    padding-left: 10px;
-    padding-right: 10px;
+    margin: 0 calc(var(--pad-x) * -1);
+    padding-left: var(--pad-x);
+    padding-right: var(--pad-x);
   }
 
-  /* Kontrolka před názvem. Mimo flex by rozměr nedostala, tak je řádek
-     s názvem vlastní hstack s menší mezerou, než má obecný. */
-  .s-terminy .radka { display: flex; align-items: baseline; gap: 10px; }
-  .s-terminy .radka .lamp { flex: none; }
-  .s-terminy .radka .txt { line-height: 1.3; }
+  /* Řádek seznamu sahá k oběma hranám desky, stejně jako tabulka na Datech:
+     buňka i položka si nesou od MUI šestnáct bodů do stran a bez záporného
+     okraje by text řádku stál o šestnáct bodů vpravo od nadpisu skupiny. */
+  .s-terminy .q-seznam { margin-left: calc(var(--pad-x) * -1); margin-right: calc(var(--pad-x) * -1); }
+
+  /* Tři pruhy textu v jedné položce, takže se řádkování sráží na tiskové:
+     je to tabulka, ne odstavec. Štítek stojí nahoře u názvu, ne na středu
+     tříradkového těla, jinak by u dlouhého názvu visel v prázdnu. */
+  .s-terminy .q-polozka { align-items: flex-start; padding-top: 10px; padding-bottom: 10px; }
+  .s-terminy .q-polozka > .akce { padding-top: 2px; }
+  .s-terminy .q-polozka .nazev { line-height: 1.3; }
   /* Termín, adresát a dozor v jednom odstavci se skoro vždy zalomí na dva
      řádky, takže se sražené řádkování počítá dvakrát na řádek tabulky. */
-  .s-terminy .sub { line-height: 1.3; }
+  .s-terminy .q-polozka .druhy { line-height: 1.3; }
   /* Názvy zákonů jsou dlouhé a nezkracují se. Radši zalomit uprostřed
      slova než useknout paragraf. */
-  .s-terminy .txt,
-  .s-terminy .sub,
+  .s-terminy .q-polozka .nazev,
+  .s-terminy .q-polozka .druhy,
   .s-terminy .prodam { overflow-wrap: anywhere; }
 
   /* Věta o prodeji. Jediný řádek v tabulce s plnou tuší, protože je to
      jediný důvod, proč tahle obrazovka existuje. Sazba je T5, tedy běžný
-     řádek seznamu: dosavadních 13,5 bodu bylo číslo mimo stupnici a proti
-     názvu povinnosti nad ním se lišilo o půl bodu, což není rozlišení,
-     ale nepřesnost. Řádkování zůstává sražené, je to tabulka. */
+     řádek seznamu. Řádkování zůstává sražené, je to tabulka. */
   .s-terminy .prodam {
     margin-top: 6px;
     font-size: var(--t5);
@@ -116,18 +109,14 @@
      z etalonu. Jakmile seznam dostal předěly, spadl daleký řádek o 96
      bodů níž do místa, kde je přechod panelu nejtmavší, a brána kontrastu
      v check.js na něm naměřila 4,90:1 v klidu a 4,4984:1 pod ukazovátkem,
-     tedy pod laťkou 4,5. Tatáž dvojice čísel stojí v check.js jako
-     přiznaná výjimka u Auditu, takže to není vada tohohle řádku, ale mez
-     tuše 3 pod vrstvou stavu. Řádek proto jede na tuši 2 (5,67:1 v klidu)
-     a podřádek ji dědí místo své vlastní. Potlačení zůstává: kontrolka je
-     zhasnutá, věta o prodeji ztrácí plnou tuš a celý řádek je o stupeň
-     tišší než blízký. */
-  .s-terminy .item.dalek .prodam,
-  .s-terminy .item.dalek .sub { color: inherit; }
+     tedy pod laťkou 4,5. Řádek proto jede na tuši 2 (5,67:1 v klidu)
+     a podřádek ji dědí místo své vlastní. */
+  .s-terminy .q-polozka.dalek .prodam,
+  .s-terminy .q-polozka.dalek .druhy { color: inherit; }
 
   /* Rytá visačka před větou o prodeji, doslova značka modulu Proposals:
      věta o prodeji JE nabídka. U dalekého řádku ji ztlumí zděděná
-     opacita .muted, nic navíc. */
+     opacita .dim, nic navíc. */
   .s-terminy .prodam svg {
     stroke: var(--ink-3);
     stroke-width: 1.5;
@@ -139,7 +128,7 @@
   }
 
   /* Rytá věta v boku. Je to věta, ne štítek, tak nemá verzálky ani
-     prostrkání, jen rytinu do desky. */
+     prostrkání. */
   .s-terminy .pod {
     font-size: var(--t6);
     line-height: 1.45;
@@ -167,30 +156,30 @@
 
       <div class="rule bleed mt3"></div>
 
-      <div data-p="seznam">
+      <div data-p="seznam" class="q-seznam">
 
         <div class="skupina">Už platí</div>
 
-        <div class="item" data-akce="otevri" data-kdy="2026-08-02">
-          <div>
-            <div class="radka"><i class="lamp"></i>
-              <span class="txt">AI Act, článek 50: povinnost transparentnosti</span></div>
-            <div class="sub">Platí od 2. 8. 2026, kdo nasazuje chatboty a generovaný obsah, dozor ČTÚ</div>
-            <div class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg> Audit označení výstupů a úprava chatbotů.</div>
-            <div class="sub slibeno">Slíbeno, za 6 dní</div>
-          </div>
-        </div>
+        <button class="q-polozka klik" data-akce="otevri" data-kdy="2026-08-02">
+          <span class="telo">
+            <span class="nazev">AI Act, článek 50: povinnost transparentnosti</span>
+            <span class="druhy">Platí od 2. 8. 2026, kdo nasazuje chatboty a generovaný obsah, dozor ČTÚ</span>
+            <span class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg> Audit označení výstupů a úprava chatbotů.</span>
+            <span class="druhy">Slíbeno, za 6 dní</span>
+          </span>
+          <span class="akce"><span class="q-chip mala pozor prijel">Platí</span></span>
+        </button>
 
         <div class="skupina">Později</div>
 
-        <div class="item dalek dim" data-akce="otevri" data-kdy="2027-12-02">
-          <div>
-            <div class="radka"><i class="lamp off"></i>
-              <span class="txt">AI Act: vysoce rizikové systémy, první vlna</span></div>
-            <div class="sub">Od 2. 12. 2027, za 16 měsíců, provozovatele vysoce rizikových systémů, dozor ČTÚ</div>
-            <div class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg> Zatím nic, je to daleko. Neprodávej naléhavost, která není.</div>
-          </div>
-        </div>
+        <button class="q-polozka klik dalek dim" data-akce="otevri" data-kdy="2027-12-02">
+          <span class="telo">
+            <span class="nazev">AI Act: vysoce rizikové systémy, první vlna</span>
+            <span class="druhy">Od 2. 12. 2027, za 16 měsíců, provozovatele vysoce rizikových systémů, dozor ČTÚ</span>
+            <span class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg> Zatím nic, je to daleko. Neprodávej naléhavost, která není.</span>
+          </span>
+          <span class="akce"><span class="q-chip mala prijel">Za 16 měsíců</span></span>
+        </button>
 
       </div>
 

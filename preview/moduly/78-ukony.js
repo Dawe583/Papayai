@@ -61,6 +61,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var P = window.Etalon.pohyb || {
     zamitni: function () {},
     zamackni: function () {},
+    lamely: function () {},
     bezPohybu: function () { return true; }
   };
   var Z = window.Etalon.zvuk || { cvak: function () {} };
@@ -144,6 +145,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       Tiché nic by znamenalo, že appka neví, co se stalo. Důvod jde
       i do oznámení: rekni() mluví do odečítače obrazovky, oznámení
       je totéž pro oči. */
+  /** Co se má rozjet, až obrazovka dosedne, ne při každém překreslení.
+      Rám kreslí a příchod obrazovky pouští hned za kreslením, takže se
+      v kresli() o něm ještě neví. Fronta mikroúloh doběhne na konci
+      téhož kroku, tedy už po příchodu a ještě před vykreslením snímku. */
+  function priPrichodu(el, co) {
+    if (!window.Promise) return;
+    Promise.resolve().then(function () {
+      var plocha = el.querySelector('.stage') || el;
+      if (plocha.classList.contains('najezd')) co();
+    });
+  }
+
   function odmitni(x, veta) {
     P.zamitni(x);
     Z.cvak('chyba');
@@ -407,6 +420,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       oznac(el, 'report', s);
 
       oznac(el, 'zakazka', vzdy());
+
+      // Úkony dosednou po jednom, ale jen při vstupu na obrazovku.
+      // Do 20. srpna ležely řádky rovnou na ploše a pořadí jim rozdával
+      // nájezd plochy sám; od chvíle, kdy stojí v jednom q-seznam, je
+      // pro nájezd plochy jeden prvek a přijely by naráz. Lamely dělají
+      // totéž o patro níž, tedy dětem seznamu.
+      priPrichodu(el, function () {
+        P.lamely(el.querySelector('.q-seznam'));
+      });
     }
   };
 })();

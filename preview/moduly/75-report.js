@@ -320,6 +320,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (host.dataset.slozeno === kod) return;
     host.innerHTML = kod;
     host.dataset.slozeno = kod;
+    // Přeřazená tabulka dosedne po řádcích, neskočí. Pouští se jedině
+    // při skutečné změně obsahu, tedy po přeřazení nebo po přepnutí
+    // období; kresli() běží při každé změně dat a bez téhle podmínky by
+    // tabulka poskočila pokaždé, když se v appce cokoli zapíše.
+    P.lamely(host);
   }
 
   /** Ťuknutí do hlavičky. Druhé ťuknutí do téhož sloupce obrátí směr,

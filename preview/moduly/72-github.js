@@ -1017,7 +1017,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       do prázdna pod posledním bodem; první řádek je ten nejčerstvější,
       tak nese třídu ted a bod v akcentu. */
   function radekOsy(o, prvni, posledni) {
-    return '<div class="q-osa-radek' + (prvni ? ' ted' : '') + '">' +
+    // Třída prijel pouští růst bodu (pohyb.css, oddíl SCHODY A OSA).
+    // Fronta se kreslí do skryté plochy, takže se animace spustí až ve
+    // chvíli, kdy se rozbalení odkryje, tedy přesně kdy má.
+    return '<div class="q-osa-radek prijel' + (prvni ? ' ted' : '') + '">' +
       '<div class="q-osa-sloupec"><i class="q-osa-bod"></i>' +
       (posledni ? '' : '<i class="q-osa-cara"></i>') + '</div>' +
       '<div class="q-osa-obsah">' +
@@ -1037,7 +1040,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** Prázdná osa. Jeden bod bez dráhy a věta místo dne: fronta, ve které
       nic není, je stav, ne chyba. */
   function prazdnaOsa(veta) {
-    return '<div class="q-osa"><div class="q-osa-radek">' +
+    return '<div class="q-osa"><div class="q-osa-radek prijel">' +
       '<div class="q-osa-sloupec"><i class="q-osa-bod"></i></div>' +
       '<div class="q-osa-obsah"><div class="sub">' + esc(veta) + '</div></div>' +
       '</div></div>';

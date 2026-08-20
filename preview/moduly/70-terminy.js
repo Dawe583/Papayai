@@ -162,27 +162,50 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       vypadá jako tabulka o sedmi sloupcích a řádek naroste o půl výšky.
       Věta o prodeji stojí poslední a má plnou tuš, protože kvůli ní
       se sem chodí. */
+  /** Blízkost termínu jako štítek. Do 20. srpna to byla doutnavka před
+      názvem, tedy kontrolka, a doktrína ji nahradila štítkem se slovem
+      (docs/03-design.md, "Co se stalo se starými předměty"): tuš sama
+      neřekne, jestli je to za týden nebo za čtyři roky, a barvu navíc
+      nerozezná každý.
+
+      Čtyři stupně a nic mezi tím. Co platí, je pozor; do sedmi dnů
+      varování; do jedenatřiceti akcent; dál bez barvy. Meze jsou tytéž,
+      podle kterých se dělí seznam (PREDELY níž), takže štítek nikdy
+      neřekne něco jiného než nadpis nad ním. */
+  function stitekBlizkosti(x) {
+    if (x.plati) return { trida: 'pozor', text: 'Platí' };
+    if (x.dnu <= 7) return { trida: 'varovani', text: velke(lhuta(x)) };
+    if (x.dnu <= 31) return { trida: 'akcent', text: velke(lhuta(x)) };
+    return { trida: '', text: velke(lhuta(x)) };
+  }
+
   function radekPovinnosti(x) {
     var daleko = x.stav === 'daleko';
     var slib = slibKPovinnosti(x);
+    var st = stitekBlizkosti(x);
     var pod = (x.plati ? 'Platí od ' : 'Od ') + datumRok(x.kdy) +
       (x.plati ? '' : ', ' + lhuta(x)) + ', ' + x.koho +
       (x.dozor ? ', dozor ' + x.dozor : '');
-    return '<div class="item' + (daleko ? ' dalek dim' : '') + '"' +
+    // Řádek seznamu z knihovny (.q-polozka), ne vlastní .item: tělo je
+    // sloupec tří pruhů, akce vpravo nese štítek blízkosti. Tlačítko,
+    // protože se na řádek ťuká a plachta se otevírá i Enterem.
+    return '<button class="q-polozka klik' + (daleko ? ' dalek dim' : '') + '"' +
       ' data-akce="otevri" data-kdy="' + esc(x.kdy) + '">' +
-      '<div>' +
-      '<div class="radka"><i class="lamp' + (x.plati ? '' : ' off') + '"></i>' +
-      '<span class="txt">' + esc(x.co) + '</span></div>' +
-      '<div class="sub">' + esc(pod) + '</div>' +
+      '<span class="telo">' +
+      '<span class="nazev">' + esc(x.co) + '</span>' +
+      '<span class="druhy">' + esc(pod) + '</span>' +
       // Rytá visačka před větou o prodeji, doslova značka modulu
       // Proposals: věta o prodeji JE nabídka a jedno znamení má
       // v appce znamenat jednu věc. U dalekého řádku ji ztlumí
       // zděděná tuš 2 z .dim.
-      '<div class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<span class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">' +
       '<path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>' +
-      '</svg> ' + esc(x.prodam) + '</div>' +
-      (slib ? '<div class="sub slibeno">Slíbeno, ' + esc(D.zbyva(slib.termin)) + '</div>' : '') +
-      '</div></div>';
+      '</svg> ' + esc(x.prodam) + '</span>' +
+      (slib ? '<span class="druhy slibeno">Slíbeno, ' + esc(D.zbyva(slib.termin)) + '</span>' : '') +
+      '</span>' +
+      '<span class="akce"><span class="q-chip mala prijel' +
+      (st.trida ? ' ' + st.trida : '') + '">' + esc(st.text) + '</span></span>' +
+      '</button>';
   }
 
   /** Předěly v seznamu. Do dneška šel seznam jedním chodem bez jediného
