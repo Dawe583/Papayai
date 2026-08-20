@@ -119,9 +119,60 @@ const VYJIMKY = {
   // proto, že Settings pohltil dvě obrazovky. Na stole to problém není:
   // rejstřík skupin v BOKU je lepivý, takže drží u horní hrany, a hlava
   // obrazovky nad ohybem zůstává.
-  'Settings': 'hodnoty pro runway na desce, šest šuplíků a dva odkazy; runway '
-    + 'podle pravidla 4 do šuplíku nesmí a v rámečku galerie jsou všechny '
-    + 'zásuvky otevřené, protože práh 1186 se ptá okna, ne rámečku',
+  //
+  // PŘEPOČÍTÁNO ZNOVU 20. SRPNA, po přestavbě na součástky knihovny.
+  // Zásuvky jsou od té chvíle zavřené na obou zařízeních (odešla funkce
+  // zasuvkyPodleDesky i práh 1186, viz 50-system.js) a rejstřík skupin
+  // v BOKU zanikl celý, takže přetečení spadlo ze 614 bodů na 372
+  // v rámečku galerie. Změřeno v appce se zkušebními daty: iPhone Air
+  // (402 na 874) 130 bodů, iPhone 14 (390 na 844) 160, iPhone SE
+  // (375 na 667) 337.
+  //
+  // Co zbylo a nedá se ubrat: hodnoty pro runway (zůstatek, den, odběr,
+  // daňový režim se dvěma kolečky a jeho částka) do rozbalovacího bloku
+  // podle pravidla 4 v 50-system.js nesmí, protože na nich stojí hlavní
+  // číslo Runwaye, a šest zavřených čel je šest řádků po 48 bodech.
+  // Samotná otevřená deska bez čel měří 290 bodů.
+  'Settings': 'hodnoty pro runway na desce, šest zavřených bloků a dva '
+    + 'odkazy; runway podle pravidla 4 do bloku nesmí a zavřené čelo stojí '
+    + '48 bodů, tedy 288 za všech šest',
+  // Data a záloha po nasazení součástek knihovny 20. srpna. Do té doby
+  // se obrazovka do rámečku galerie vešla na bod, teď přetéká o 123.
+  // Změřeno v appce se zkušebními daty: iPhone Air (402 na 874) nula,
+  // iPhone 14 (390 na 844) nula, iPhone SE (375 na 667) 68 bodů.
+  // Rámeček galerie je 302 na 648, tedy užší i nižší než každý skutečný
+  // telefon, a přetéká první.
+  //
+  // Odkud těch 123 bodů: pruh velikosti zálohy s hlavičkou 54, hláška
+  // o stavu zálohy 66 a hlavička tabulky zdrojů 44, tedy 164 přibylo,
+  // a sklopná krytka nad nevratným spínačem odešla i s vlastní výškou.
+  //
+  // Co se nedá ubrat: každý z těch tří kusů odpovídá na jinou otázku,
+  // kterou obrazovka do 20. srpna nezodpověděla vůbec (jak velká data
+  // jsou, jestli v přístroji leží kopie, odkud se dá načíst), a schovat
+  // se nesmí ani jeden: schovaná záloha je přesně to, co zásada tři
+  // z konceptu zakazuje. Nevratná akce navíc potřebuje tlačítko i dialog,
+  // ne plech, protože plech nepobral větu o tom, co se smaže.
+  'Data a záloha': 'počty, velikost zálohy, stav zálohy, uložení, dva '
+    + 'zdroje k načtení a nevratná akce na jedné desce; v appce na 402 '
+    + 'na 874 i na 390 na 844 je přetečení nula',
+  // Scenarios po výměně pravítka za pruhy a šoupátek za jezdce, 20. srpna.
+  // Přetečení v rámečku galerie je 208 bodů a skoro celé je z jezdců:
+  // .q-jezdec z knihovny měří 48 bodů (26 nahoře na popisek hodnoty,
+  // 4 dráha, 18 dole), protože jeho hlava musí mít cíl dotyku 44 bodů,
+  // kdežto stará hlavice šoupátka byla vysoká 9 bodů v řádku o 20.
+  // Čtyři jezdce tedy stojí 256 bodů proti dřívějším 100 a je to cena
+  // za doktrínu, ne za ozdobu: ovladač pod laťkou dotyku je vada.
+  //
+  // Zbytek jsou dva pruhy s hlavičkami (80 bodů) místo jedné ryté
+  // stupnice (26) a štítek dopadu (48) místo věty v odstavci.
+  //
+  // Co se nedá ubrat: páky jsou čtyři, protože scenar() umí čtyři změny,
+  // a runway před scénářem i po něm se musí ukázat obě, jinak není co
+  // porovnávat. Plocha se roluje, tedy nic není useknuté natrvalo.
+  'Scenarios': 'čtyři jezdce po 48 bodech, dva pruhy a štítek dopadu; '
+    + 'jezdec je vysoký kvůli cíli dotyku 44 bodů a páky jsou čtyři, '
+    + 'protože scenar() umí čtyři změny',
   // Přetečení změřené v appce, ne v rámečku: iPhone 16 (402 na 874)
   // 27 bodů nepřipojený a 0 připojený, iPhone 14 (390 na 844) 57 a 40,
   // iPhone SE (375 na 667) 234 a 232. Rámeček galerie je 302 na 648,
@@ -998,7 +1049,16 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   // Volič, drážka data a papír reportu na obrazovkách jsou, tak se musí
   // najít; kdyby zmizely, není co měřit a je to chyba, ne úspěch.
   const podklady = new Set(textNaPodkladu.map(t => t.podklad));
-  const chybi = ['drážka voliče', 'drážka data', 'papír reportu', 'předmět']
+  // Předmět (.obj) odsud 20. srpna odešel. Byla to vystouplá plocha
+  // skeuomorfního slovníku a doktrína ji nahradila kartou z knihovny
+  // (docs/03-design.md, "Karta z tuhého kartonu se nahrazuje kartou na
+  // elevaci 1"); poslední .obj zmizel z obrazovek při přestavbě na
+  // součástky MUI a HeroUI, takže tady zbylo jméno, pro které se nikdy
+  // nenajde ani jedno políčko. Seznam povinných tvrdí "tohle appka má",
+  // a jméno, které v appce nikdy nebude, z něj dělá bránu padající
+  // pokaždé. Měření samo (PODKLADY výš) .obj zná dál, takže se ohlásí
+  // hned, jak by se vrátil.
+  const chybi = ['drážka voliče', 'drážka data', 'papír reportu']
     .filter(x => !podklady.has(x));
   if (chybi.length) console.log('  POTÍŽ: měření nenašlo podklad: ' + chybi.join(', '));
 

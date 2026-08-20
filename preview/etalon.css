@@ -1726,9 +1726,7 @@ body.plochy .skupina { background: var(--panel-a); }
    knoflík jiný kov než ciferník.
    ============================================================ */
 .instrument::before,
-.knob::before,
-.medallion::before,
-.medallion .face::before {
+.knob::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -1741,12 +1739,7 @@ body.plochy .skupina { background: var(--panel-a); }
      prvek musí držet vlastní vrstvení. */
   z-index: -1;
 }
-.instrument, .knob, .medallion .face { z-index: 0; }
-
-/* Povrch oceli je token --steel, viz oba skiny. Sází se jako pozadí,
-   knoflík si před něj ještě předřadí vroubkování. */
-.instrument,
-.medallion,
+.instrument, .knob { z-index: 0; }
 
 /* ============================================================
    ODEZVA NA DOTEK
@@ -1844,7 +1837,10 @@ body.plochy .skupina { background: var(--panel-a); }
      povyrostou, jako když se kov natočí ke zdroji. */
   .pill:hover { box-shadow: none; }
   .knob:hover { box-shadow: none; }
-  .medallion:hover { box-shadow: none; }
+  .medallion:hover { box-shadow: var(--e-8); }
+  .skin-noc .medallion:hover {
+    box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d);
+  }
   .lever:hover::after { box-shadow: 0 0 0 1px var(--ink-3); }
   /* Páčka skinu nemá knoflík v ::after, kotouč je vlastní prvek, tak se
      mu totéž povyrostení píše zvlášť. Haló prstence zůstávají. */
@@ -2893,7 +2889,18 @@ body.plochy .skupina { background: var(--panel-a); }
   padding: 0;
   cursor: pointer;
   border-radius: 50%;
-  box-shadow: none;
+  /* KRUHOVÉ TLAČÍTKO NA ELEVACI 4, přesně jak to předepisuje doktrína
+     v hlavičce (řádek o vroubkování). Do 20. srpna to byl broušený kov:
+     vlákno z --brush v ::before a druhá vrstva téhož na ciferníku, tedy
+     jediný kus materiálu, který zploštění přeskočilo. Bylo to vidět na
+     každé obrazovce, protože medailon stojí v liště pořád, a v Noci
+     z něj vlákno udělalo skoro bílý kotouč na černé desce.
+
+     Plocha 1, ne akcent. MUI dává plovoucímu tlačítku barvu, jenže tohle
+     tlačítko nese značku appky a barevný kotouč by z ní udělal ikonu
+     akce. Hloubku nese stín, ne barva. */
+  background: var(--plocha-1);
+  box-shadow: var(--e-4);
   display: grid;
   place-items: center;
   z-index: 2;
@@ -2901,25 +2908,33 @@ body.plochy .skupina { background: var(--panel-a); }
     box-shadow var(--t-navrat, 0.24s) var(--ease),
     transform var(--t-navrat, 0.24s) var(--ease);
 }
-/* Medailon při stisku zapadne do svého lůžka: sedne o dva body, o kousek
-   se zmenší a stín se obrátí dovnitř. Stisk je rychlý, návrat pomalejší. */
+/* V Noci je plocha 1 zinc 900 a deska je černá, takže by kotouč držel
+   jen stínem, a stín na černé nevidí nikdo. Vlasový obrys uvnitř je táž
+   náprava, jakou má v Noci karta .obj. */
+.skin-noc .medallion {
+  box-shadow: var(--e-4), inset 0 0 0 var(--w-s) var(--rule-d);
+}
+/* Stisk zvedne stín o stupeň a kotouč o kousek sedne. Stisk je rychlý,
+   návrat pomalejší. */
 .medallion:is(.stisk, :active) {
-  box-shadow: none;
-  transform: translateX(-50%) translateY(2px) scale(0.97);
+  box-shadow: var(--e-8);
+  transform: translateX(-50%) translateY(1px) scale(0.96);
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press, var(--ease));
 }
-.medallion:is(.stisk, :active) .face { box-shadow: none; }
+.skin-noc .medallion:is(.stisk, :active) {
+  box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d);
+}
 @keyframes spin { to { transform: rotate(360deg); } }
+/* Ciferník je od zploštění jen středicí schránka pro značku: vlastní
+   povrch měl proto, že to býval kov pod sklem. */
 .medallion .face {
   position: relative;
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  box-shadow: none;
   display: grid;
   place-items: center;
-  transition: box-shadow var(--t-navrat, 0.24s) var(--ease);
 }
 .medallion .logo {
   width: 21px;
@@ -3456,13 +3471,12 @@ textarea.psaci { resize: none; line-height: 1.55; }
   width: 104px;
   height: 104px;
   cursor: default;
-  box-shadow: none;
+  box-shadow: var(--e-8);
   animation: najezd var(--t-lamela, 0.28s) var(--ease) var(--probuzeni) both;
 }
 .start.probouzeni .medallion .face {
   width: 73px;
   height: 73px;
-  box-shadow: none;
 }
 .start.probouzeni .medallion .logo {
   width: 36px;
