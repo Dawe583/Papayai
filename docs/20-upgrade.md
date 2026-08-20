@@ -18,6 +18,9 @@ Zadání ze 21. srpna, celé a doslova, protože z něj plyne všechno ostatní:
 6. Celá appka má mít "nadech apple designu, napriklad jako aplikace
    pocasi od applu", tedy jednoduchá, minimalistická, přehledná.
 
+7. Celá appka musí být kompletně anglicky. Doplněno 21. srpna, až po
+   sepsání zbytku zadání, takže se promítá do všech vln zpětně.
+
 Doporučené knihovny podle Davidovy tabulky: shadcn/ui, Radix UI, Lucide,
 TanStack Table, Recharts, TradingView Lightweight Charts (až později),
 Motion, Sonner, cmdk. K nim platí i dřívější zadání na MUI a HeroUI.
@@ -138,6 +141,39 @@ ho nesmí porušit. Přibude k němu brána: každá nová rodina součástek
 musí mít pohyb při příchodu, při stisku a při změně stavu, a kdo ho
 nemá, ten sestavení neprojde.
 
+### 5. Anglicky je jenom to, co je vidět
+
+Rozsah David potvrdil: **texty v appce ano, komentáře v kódu a docs ne.**
+Komentáře řídí `CLAUDE.md` a jsou to pracovní poznámky, ne appka;
+přepsat 18 338 řádků českých komentářů by stálo víc než celý zbytek
+upgradu a nikomu by to nic nepřineslo.
+
+Appka je přitom už dneska půl anglicky a nikdo si toho nevšiml: jména
+modulů v liště jsou Home, Cash, Runway, Jobs, Inbox, Search, Clients,
+Pending, Radar, GitHub, Report a Settings. Česky je tělo, tedy věty,
+prázdné stavy, hlášky a popisky.
+
+Formátování jde na anglické, **měna zůstává Kč.** David to potvrdil a má
+to důvod: fakturuje se v korunách a CZK na faktuře pro českého klienta
+vypadá jako cizí měna.
+
+| Co | Dneska | Nově |
+| --- | --- | --- |
+| Datum dlouhé | 15. srpna | August 15 |
+| Datum krátké | 15. 8. | Aug 15 |
+| Měsíc na osu | srp | Aug |
+| Číslo | 43 773 | 43,773 |
+| Částka | 43 773 Kč | 43,773 Kč |
+| Množné číslo | 1 den, 2 dny, 5 dní | 1 day, 2 days |
+| Relativní čas | před 3 dny | 3 days ago |
+| Jazyk stránky | `lang="cs"` | `lang="en"` |
+
+České množné číslo má tři tvary (jedna, dva az čtyři, pět a víc)
+a nese ho funkce `kusy()` v modulech a `dnu()` v `data.js`. Anglické má
+dva. **Ten rozdíl se nesmí přepsat v každém modulu zvlášť**, jinak
+vznikne dvacet různých pravidel. Sjednotí ho agent A3 do jedné funkce
+a moduly ji jen volají.
+
 ## Vlny a týmy
 
 Třináct agentů ve čtyřech vlnách. **Vlastnictví souboru je výhradní:**
@@ -185,6 +221,36 @@ Bez téhle vlny nemá zbytek kam stavět.
   na jeden bod a vlna 0 nemá důvod tu bránu rozhoupat.
 - Hotovo, když: `check.js` má nula problémů a nula textu pod laťkou,
   `shoda.js` nemá ani jeden rozdíl tvaru navíc proti dnešku.
+
+### Vlna 0,5: jazyk. Jeden agent, až po A1
+
+Musí běžet AŽ za A1, protože oba potřebují `preview/build.py`.
+
+**A3 Jazyk.** Vlastní `preview/data.js`, `preview/build.py`,
+`manifest.webmanifest`, `sw.js` a `preview/app.js`.
+
+- Přepsat formátovou vrstvu v `data.js` (řádky 1465 az 1530) na
+  anglickou podle tabulky výš. Je to jedno místo a jde přes celou appku:
+  `MESICE`, `MESICE_1`, `MESICE_3`, `DNY`, `DNY_2`, `cislo()`,
+  `datum()`, `datumKratce()`, `dnu()`, `predDny()`, `zbyva()`, `pred()`.
+  **Jména funkcí zůstávají česká**, mění se to, co vracejí. Přejmenovat
+  je znamená sáhnout do všech devatenácti modulů a to je práce vlny 2.
+- Zavést jednu sdílenou funkci pro anglické množné číslo a vystavit ji
+  na `window.Etalon.D`, aby ji moduly mohly volat místo vlastního
+  `kusy()`. Do vlny 2 pak jde jen záměna volání.
+- `lang="cs"` na `lang="en"` v `build.py` (řádky 608 a 849)
+  a v `manifest.webmanifest`.
+- Přeložit rám: `app.js` (hlášky, lišta, pata, náběh), `build.py`
+  (`POPISKY`, `SEKCE`, hlavička galerie), `manifest.webmanifest`, `sw.js`.
+- **Napsat glosář** do `docs/21-slovnik.md`: dvousloupcová tabulka
+  českého a anglického termínu pro doménová slova, která agenti vlny 2
+  budou překládat. Nejméně: zakázka, nabídka, slib, záloha, doplatek,
+  fáze, předání, zůstatek, odtok, běh, rozdělovník, úkon, revize,
+  snímek, prahy, laťka, deska, dráha, plachta. Bez glosáře přeloží čtyři
+  agenti totéž slovo čtyřmi způsoby.
+- Hotovo, když: v sestaveném `index.html` není mimo komentáře žádné
+  české slovo z rámu, datum se píše `Aug 15`, číslo `43,773`, částka
+  pořád s `Kč`, a všech osm bran je na nule.
 
 ### Vlna 1: součástky. Šest agentů, souběžně
 
@@ -287,6 +353,9 @@ Společné zadání pro všechny čtyři:
   čela.
 - **Nasadit nové součástky** z vlny 1 tam, kde si obrazovka dneska
   kreslí něco vlastního.
+- **Přeložit do angličtiny** každý text ve svých fragmentech i modulech,
+  podle glosáře `docs/21-slovnik.md` od A3. Volání vlastního `kusy()`
+  nahradit sdílenou funkcí z `data.js`. Komentáře v kódu zůstávají česky.
 - **Nechat shodu na nule.** Po každé obrazovce spustit `shoda.js` na ni.
 
 **C1 GitHub a Home.** Vlastní `preview/screens/32-github.html`,
