@@ -991,3 +991,197 @@ body.plochy::after { display: none; }
    varianty a platí jen jejich základní doby, tedy pulz kontrolky
    a fázového pásku v etalon.css, poplach, prstenec nahrávání
    a hledající ručička výš v tomhle souboru a dýchání značky v app.css. */
+
+/* ============================================================
+   POHYB SOUČÁSTEK KNIHOVNY.
+
+   Sem patří všechno, co se hýbe na třídách q- z preview/knihovna.css.
+   Knihovna sama nese jedině pohyb, bez kterého by součástka nedávala
+   smysl: neurčitý pruh, točítko a vlna kostry. Všechno ostatní, tedy
+   příchod, odchod a odezva na sáhnutí, je tady, u ostatního pohybu,
+   protože jinak by o době trvání rozhodovaly dva soubory.
+
+   PROČ TENHLE ODDÍL VZNIKL. David 20. srpna: "nastavil aby vsechny
+   animace a efekty bezeli uplne na vsech zarizenich bez vyjimek. A ty
+   animace a efekty tam opravdu byly vsude nastavene a udelane, aby
+   aplikaci nebyla jen uplne staticka." První půlka věty už platila,
+   vypínač pohybu v appce není. Druhá půlka neplatila: 86 nových
+   součástek přišlo bez jediné animace příchodu, takže by se objevovaly
+   skokem.
+
+   DOKTRÍNA SE NEMĚNÍ. Strop 0.45 s platí i tady, křivky jsou z MUI
+   (createTransitions.js:18 az 21) a každá animace má fyzický protějšek.
+   Co se nedá popsat větou "chová se to jako X", tady není.
+
+   PŘÍCHOD SE SÁZÍ TŘÍDOU, NE SELEKTOREM NA VŠECHNO. Animace na
+   .q-chip { animation: ... } by se přehrála i při každém překreslení
+   seznamu, tedy při každém zápisu. Nasazuje ji pohyb.js třídou .prijel,
+   stejně jako u lamel.
+   ============================================================ */
+
+/* ===== Příchod součástky =====
+   MUI Grow: transform scale(0.75) az scale(1) s krytím, doba
+   enteringScreen 225 ms (createTransitions.js:36). Používá se u všeho,
+   co se objeví na místě: štítek, odznak, medailonek, karta. */
+@keyframes q-vyrostl {
+  from { opacity: 0; transform: scale(0.75); }
+  to   { opacity: 1; transform: scale(1); }
+}
+/* MUI Slide zdola: vjede o svou výšku a dojede. Hláška, oznámení
+   a vysuv zdola. Osm bodů je posun, který je vidět a nerozhodí
+   rozvržení, protože animuje transform, ne výšku. */
+@keyframes q-prijel-zdola {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes q-prijel-shora {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.q-chip.prijel,
+.q-odznak.prijel,
+.q-avatar.prijel,
+.q-hvezda.prijel {
+  animation: q-vyrostl var(--t-plocha-in, 0.225s) var(--ease-out, ease) both;
+}
+.q-karta.prijel,
+.q-papir.prijel,
+.q-alert.prijel {
+  animation: q-prijel-zdola var(--t-prichod, 0.34s) var(--ease-out, ease) both;
+}
+
+/* ===== Hláška a oznámení =====
+   Hláška je cedule, která se přišoupne, ne obrázek, který se rozsvítí.
+   Oznámení (MUI Snackbar) přijíždí zdola, protože zdola je v appce
+   lišta a oznámení patří k ní. */
+.q-alert { animation: q-prijel-zdola var(--t-prichod, 0.34s) var(--ease-out, ease) both; }
+.q-toast { animation: q-prijel-zdola var(--t-plocha-in, 0.225s) var(--spring) both; }
+/* Odchod je rychlejší než příchod. MUI leavingScreen 195 proti
+   enteringScreen 225: co odjíždí, je už přečtené. */
+.q-alert.odchazi,
+.q-toast.odchazi {
+  animation: q-prijel-zdola var(--t-plocha-out, 0.195s) var(--ease-out, ease) reverse both;
+}
+
+/* ===== Plochy, které vyskakují =====
+   Nabídka, bublina, výskok a dialog. Všechny čtyři jsou MUI Grow
+   s počátkem v místě, odkud vyjely: nabídka z okraje tlačítka,
+   bublina z hrany prvku, dialog ze středu. transform-origin proto
+   nemají stejný. */
+.q-nabidka, .q-vyskok { animation: q-vyrostl var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; transform-origin: top center; }
+.q-bublina { animation: q-vyrostl 0.15s var(--ease-out, ease) both; transform-origin: bottom center; }
+.q-dialog { animation: q-vyrostl var(--t-prichod, 0.34s) var(--spring) both; }
+/* Závěs se jen prolne. Je to plocha bez tvaru, nemá co dojíždět. */
+.q-dialog-zaves { animation: q-zaves var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; }
+@keyframes q-zaves { from { opacity: 0; } to { opacity: 1; } }
+
+/* Vysuv jede ze své hrany, celou svou šířkou nebo výškou. Sto procent,
+   ne pevný počet bodů: šuplík zprava má 75 procent šířky a musel by mít
+   vlastní číslo. */
+.q-vysuv.zleva  { animation: q-vysuv-zleva  var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; }
+.q-vysuv.zprava { animation: q-vysuv-zprava var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; }
+.q-vysuv.zdola  { animation: q-vysuv-zdola  var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; }
+@keyframes q-vysuv-zleva  { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes q-vysuv-zprava { from { transform: translateX(100%); }  to { transform: translateX(0); } }
+@keyframes q-vysuv-zdola  { from { transform: translateY(100%); }  to { transform: translateY(0); } }
+
+/* ===== Harmonika =====
+   Rozbalení jede na grid-template-rows z 0fr na 1fr, ne na výšce.
+   Výška by musela být známá dopředu a text ji nemá; přechod na fr
+   ji nechá spočítat prohlížeči a je plynulý. Doba je MUI
+   getAutoHeightDuration, které pro obsah kolem 150 bodů vyjde na
+   zhruba 300 ms, tedy standard. */
+.q-harmonika-telo {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--t-plocha-in, 0.225s) var(--ease-out, ease);
+}
+.q-harmonika-telo > .vnitrek { min-height: 0; overflow: hidden; }
+.q-harmonika[open] > .q-harmonika-telo,
+.q-harmonika.otevrena > .q-harmonika-telo { grid-template-rows: 1fr; }
+/* Šipka se otáčí spolu s tělem, ne po něm. */
+.q-harmonika-hlava .sipka { transition: transform var(--t-plocha-in, 0.225s) var(--ease-out, ease); }
+.q-harmonika[open] .q-harmonika-hlava .sipka,
+.q-harmonika.otevrena .q-harmonika-hlava .sipka { transform: rotate(180deg); }
+
+/* ===== Schody a osa =====
+   Krok se vybarví, když na něj dojde řada, a znak v něm doskočí.
+   Je to táž pružina jako u ostatních dosednutí v appce. */
+.q-krok-znak { transition: background-color var(--t-ovladac, 0.25s) var(--ease-out, ease), color var(--t-ovladac, 0.25s) var(--ease-out, ease); }
+.q-krok.hotovy .q-krok-znak,
+.q-krok.tady .q-krok-znak { animation: q-doskocil 0.34s var(--spring) both; }
+@keyframes q-doskocil {
+  0%   { transform: scale(0.6); }
+  60%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+/* Spojka mezi kroky se dokresluje zleva doprava, jak proces postupuje. */
+.q-krok-spojka > i { transform-origin: left center; transition: transform var(--t-prichod, 0.34s) var(--ease-out, ease); }
+/* Bod osy přijede spolu se svým řádkem. */
+.q-osa-radek.prijel .q-osa-bod { animation: q-vyrostl var(--t-plocha-in, 0.225s) var(--spring) both; }
+
+/* ===== Záložky, jezdec a ukazatele =====
+   Ukazatel záložek jezdí, nepřeskakuje. Sto padesát milisekund je MUI
+   shortest a je to dřív, než prst odejde z obrazovky. */
+.q-tabs-ukazatel { transition: transform var(--t-stav, 0.15s) var(--ease-out, ease), width var(--t-stav, 0.15s) var(--ease-out, ease); }
+.q-tab { transition: color var(--t-stav, 0.15s) var(--ease-out, ease), background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
+/* Hlava jezdce se pod prstem zvětší a kolem ní naskočí prstenec,
+   stejně jako u MUI Slideru (thumb :hover boxShadow). */
+.q-jezdec-hlava { transition: transform var(--t-stav, 0.15s) var(--ease-out, ease), box-shadow var(--t-stav, 0.15s) var(--ease-out, ease); }
+.q-jezdec:hover .q-jezdec-hlava,
+.q-jezdec-hlava:focus-visible { box-shadow: 0 0 0 8px color-mix(in srgb, var(--akcent) 16%, transparent); }
+.q-jezdec-hlava:active { transform: scale(1.15); }
+.q-jezdec-dil { transition: width var(--t-stav, 0.15s) var(--ease-out, ease); }
+/* Pruhový ukazatel dojíždí na novou hodnotu, neskáče. Standard 300 ms:
+   je to jediná animace, u které má smysl, aby se dala sledovat očima. */
+.q-pruh > .dil { transition: width 0.3s var(--ease-out, ease); }
+.q-kruh .postup { transition: stroke-dashoffset 0.3s var(--ease-out, ease); }
+
+/* ===== Vypínač, zaškrtávátko, přepínač =====
+   Knoflík vypínače jede pružinou, tedy dojede a o kousek přejede,
+   protože je to hmota na dráze. Zaškrtnutí se kreslí, nesvítí:
+   fajfka se táhne po své dráze, jako by ji někdo napsal. */
+.q-vypinac .knoflik { transition: transform var(--t-ovladac, 0.25s) var(--spring), background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
+.q-vypinac .draha { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
+.q-zatrzitko .znak { stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset var(--t-ovladac, 0.25s) var(--ease-out, ease); }
+.q-zatrzitko input:checked ~ .znak,
+.q-zatrzitko.zatrzeno .znak { stroke-dashoffset: 0; }
+.q-radio .terc { transition: transform var(--t-ovladac, 0.25s) var(--spring); }
+
+/* ===== Řádek, položka a štítek pod prstem =====
+   Odezva je vrstva krytí, ne jiná barva. Doba je MUI shortest, tedy
+   nejkratší z pěti, protože stav se nedojíždí, ten se rozsvítí. */
+.q-polozka,
+.q-nabidka-polozka,
+.q-tabulka tbody tr,
+.q-strana {
+  transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+.q-chip.klik { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease), transform var(--t-ovladac, 0.25s) var(--ease-out, ease); }
+.q-chip.klik:active { transform: scale(0.96); }
+/* Mazací křížek štítku se otočí, když se na něj sáhne. Je to jediné
+   místo, kde se otáčením říká zavře se to, a je to ze stejné rodiny
+   jako šipka harmoniky. */
+.q-chip .smaz { transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease), background-color var(--t-stav, 0.15s) var(--ease-out, ease), transform var(--t-ovladac, 0.25s) var(--ease-out, ease); }
+.q-chip .smaz:hover { transform: rotate(90deg); }
+
+/* ===== Odkaz, klávesa a útržek ===== */
+.q-odkaz { transition: color var(--t-stav, 0.15s) var(--ease-out, ease); }
+.q-klavesa { transition: transform var(--t-stisk, 0.08s) var(--press), box-shadow var(--t-stisk, 0.08s) var(--press); }
+.q-klavesa:active { transform: translateY(1px); }
+.q-utrzek .kopie { transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease); }
+
+/* ===== Karta, která se dá zvednout =====
+   Najetím se karta zvedne o elevaci a o jeden bod. Je to MUI Card
+   s raised, tedy hloubka jako odezva, ne jako výchozí stav. */
+.q-karta.zvedaci { transition: box-shadow var(--t-ovladac, 0.25s) var(--ease-out, ease), transform var(--t-ovladac, 0.25s) var(--ease-out, ease); }
+@media (hover: hover) {
+  .q-karta.zvedaci:hover { box-shadow: var(--e-4); transform: translateY(-1px); }
+}
+
+/* ===== Kostra a příchod obsahu =====
+   Když kostra odchází a obsah přichází, nesmí to problikat. Obsah
+   najede zdola s prodlevou, kterou drží pohyb.js podle pořadí. */
+.q-kostra { transition: opacity var(--t-plocha-out, 0.195s) var(--ease-out, ease); }
+.q-kostra.odchazi { opacity: 0; }
