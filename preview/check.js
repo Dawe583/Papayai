@@ -544,7 +544,7 @@ const SBER_TEXTU = (podklady) => {
          Jenže hranice se má ptát WCAG, ne sazby. WCAG 2.2 (kritérium
          1.4.3) žádá 4.5:1 od všeho textu až po "velký text", a ten
          začíná na 18 bodech typografických, tedy 24 obrazovkových, u
-         tučného písma (váha 700) na 14 bodech, tedy 18,66. Nic v QuantX
+         tučného písma (váha 700) na 14 bodech, tedy 18,66. Nic v Papayai
          váhu 700 nemá, sazba jde do 500, takže platí jediná hranice 24.
 
          Proč to není kosmetika: kompoziční systém stěhuje prózu na 16

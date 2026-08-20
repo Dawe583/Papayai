@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QuantX, vizuální náhled</title>
+<title>Papayai, vizuální náhled</title>
 <meta name="robots" content="noindex">
 <style>
 /* Složeno skriptem preview/build.py. Needituj tenhle soubor, uprav zdroje. */
@@ -274,7 +274,7 @@
      PROKLÁDÁNÍ SE U T4 A T5 NEZAVÁDÍ VŮBEC. MUI ho vypisuje jedině pro
      výchozí rodinu Roboto: createTypography.js:57 má podmínku
      fontFamily === defaultFontFamily a pro cizí písmo celou vlastnost
-     zahodí, aby nerozbila vyrovnávání párů. QuantX nese Space Grotesk.
+     zahodí, aby nerozbila vyrovnávání párů. Papayai nese Space Grotesk.
      Přísně vzato by tou podmínkou padlo prokládání i u T1, T3 a T6.
      Systém si je tam nechává, protože nese význam (stažená hlava velkého
      čísla, prostrkaný rytý popisek z doktríny), a zahazuje ho tam, kde by
@@ -1363,7 +1363,7 @@ input, textarea, select {
 
    VRSTVENÍ: DVOJKA, NE JEDNIČKA, A JE TO ODCHYLKA OD ZÁVAZNÉHO POPISU.
    Popis systému žádá z-index 1 a je to hodnota z ListSubheader.js:88.
-   V MUI stačí, protože obsah řádku tam žádný z-index nenese. V QuantX
+   V MUI stačí, protože obsah řádku tam žádný z-index nenese. V Papayai
    ho nese: krok 6 dal vrstvu stavu pod obsah, tedy .row > *, .item > *
    a .chk > * mají z-index 1 (viz oddíl výš). Nadpis a obsah řádku pak
    stojí v témž patře a rozhoduje pořadí ve značkách, kde je nadpis
@@ -3060,7 +3060,7 @@ body.plochy .skupina { background: var(--panel-a); }
   -webkit-appearance: none;
   appearance: none;
   /* Pole odpovídá za 200 ms (MUI shorter, createTransitions.js:29, doba
-     popisku pole). QuantX plovoucí popisek nemá, popisek stojí nad polem
+     popisku pole). Papayai plovoucí popisek nemá, popisek stojí nad polem
      natrvalo, takže tu dobu bere jediná odpověď, kterou pole na sáhnutí
      dává: ztmavnutí psací řádky pod textem. */
   transition: border-color var(--t-pole, 0.2s) var(--ease-out, ease);
@@ -3613,7 +3613,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
    PROČ VLASTNÍ SOUBOR A NE DALŠÍ ODDÍL ETALONU. Etalon je slovník
    přístroje: deska, seznam, řádek, linka, popisek. Tenhle soubor je
    slovník součástek dvou cizích knihoven, MUI 9.3.1 a HeroUI 2.4.26,
-   přepsaný do tokenů QuantX. Jsou to dvě různé odpovědnosti a dva různé
+   přepsaný do tokenů Papayai. Jsou to dvě různé odpovědnosti a dva různé
    důvody, proč se soubor mění: etalon se hne, když se hne doktrína,
    knihovna, když se hne balíček. Kdyby to byl jeden soubor, každá změna
    v balíčku by sahala do doktríny.
@@ -3972,7 +3972,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .q-btn.holy.je-najeti { background: var(--dotek); }
 
 /* Varianta tichý, HeroUI flat (button.js:283). Plocha je barva stavu
-   s krytím 0.2, tuš je tmavší stupeň téže barvy. V tokenech QuantX to
+   s krytím 0.2, tuš je tmavší stupeň téže barvy. V tokenech Papayai to
    je dvojice --*-tich a --*-tich-tuz, kterou etalon už drží a která je
    spočítaná na kontrast, takže se krytí nemíchá znovu. */
 .q-btn.tichy { background: var(--plocha-2); color: var(--ink); }
@@ -5687,7 +5687,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
 
 /* ===== vrstva grafy.css ===== */
 /* ============================================================
-   QuantX, KRESBA DAT. Třetí vrstva stylu, skládá ji preview/build.py
+   Papayai, KRESBA DAT. Třetí vrstva stylu, skládá ji preview/build.py
    (VRSTVY) za etalon.css a knihovna.css.
 
    PROČ TENHLE SOUBOR VZNIKL
@@ -7455,7 +7455,7 @@ body.plochy::after { display: none; }
 <div class="wrap">
   <header class="head">
     <i class="mark"></i>
-    <h1>QuantX</h1>
+    <h1>Papayai</h1>
     <p>Osobní přístroj pro sólo práci. Skeuomorfismus v čisté černobílé,
        jedno světlo vlevo nahoře, hloubka jen z materiálu a stínu.</p>
     <br><a class="odkaz" href="/">Otevřít průchozí appku</a>
@@ -16019,10 +16019,10 @@ VYSTAVENÉ FAKTURY
      musí: kdo zapomněl heslo, nemá čím se přihlásit, a jinou cestu
      k novému heslu server nenabízí. Supabase posílá token ve fragmentu
      adresy, preview/ucet.js ho při startu přečte, hned vymaže z adresy
-     a obrazovka se pak zeptá na nové heslo. V obalu pro iOS (ios/QuantX)
-     appka běží na schématu quantx://, kam odkaz z mailu nedosáhne vůbec;
+     a obrazovka se pak zeptá na nové heslo. V obalu pro iOS (ios/Papayai)
+     appka běží na schématu papayai://, kam odkaz z mailu nedosáhne vůbec;
      tam se heslo musí nastavit dřív, v prohlížeči nebo z dashboardu.
-     Napsané je to i v ios/QuantX/README.md.
+     Napsané je to i v ios/Papayai/README.md.
 
      Veřejná registrace je na serveru vypnutá, takže se tady nikde
      nenabízí založení účtu. Dveře, které nejdou otevřít, jsou horší než
@@ -16569,7 +16569,7 @@ VYSTAVENÉ FAKTURY
 
       <i class="znak mt3"></i>
 
-      <div class="title mt3">QuantX</div>
+      <div class="title mt3">Papayai</div>
 
       <div class="txt dim mt2">Zakázky, peníze a výhled. Data zůstanou v telefonu.</div>
 
@@ -16829,7 +16829,7 @@ VYSTAVENÉ FAKTURY
         </thead>
         <tbody>
           <tr data-akce="import">
-            <td>Záloha QuantX</td>
+            <td>Záloha Papayai</td>
             <td class="muted">soubor JSON</td>
           </tr>
           <tr data-akce="fakturoid" data-p="fakturoid">
@@ -17554,7 +17554,7 @@ VYSTAVENÉ FAKTURY
             </thead>
             <tbody>
               <tr data-akce="import">
-                <td>Záloha QuantX</td>
+                <td>Záloha Papayai</td>
                 <td class="muted">soubor JSON</td>
               </tr>
               <tr data-akce="fakturoid" data-p="fakturoid">
@@ -17697,7 +17697,7 @@ VYSTAVENÉ FAKTURY
 
 <section class="sect">
 <h2>Knihovna</h2>
-<p class="sub">Vzorník součástek z MUI 9.3.1 a HeroUI 2.4.26, přepsaných do tokenů QuantX. Není to obrazovka appky, je to místo, kde se součástka ukáže dřív, než ji někdo nasadí, a kde se pozná, že se rozešla se zbytkem systému.</p>
+<p class="sub">Vzorník součástek z MUI 9.3.1 a HeroUI 2.4.26, přepsaných do tokenů Papayai. Není to obrazovka appky, je to místo, kde se součástka ukáže dřív, než ji někdo nasadí, a kde se pozná, že se rozešla se zbytkem systému.</p>
 <div class="line"></div>
 <div class="phones">
 <div class="phone-slot">

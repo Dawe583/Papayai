@@ -41,13 +41,13 @@ drží `08-cim-nahradit-cas.md` a `16-backlog.md`, bod 3.
 
 ## 1. Shrnutí
 
-Jako osobní nástroj umí QuantX konzervativně **75 000 až 85 000 Kč ročně**,
+Jako osobní nástroj umí Papayai konzervativně **75 000 až 85 000 Kč ročně**,
 z toho většina není ušetřená administrativa, ale čas, který se dnes neeviduje
 a tím pádem ani nefakturuje. Přímý provozní náklad je 2 073 Kč ročně za Apple
 Developer Program, takže poměr je dobrý, ale zaplatit se musí 150 až 250 hodin
 vývoje (můj odhad, ne Davidův), což při plné sazbě znamená návratnost 2,3 až
 3,8 roku, a u večerního projektu bez termínu prakticky okamžitou. Jako produkt
-na prodej má QuantX očekávanou hodnotu kolem 31 000 Kč ročně proti 200 až 300
+na prodej má Papayai očekávanou hodnotu kolem 31 000 Kč ročně proti 200 až 300
 hodinám práce navíc a trvalé podpoře za 72 000 až 144 000 Kč ročně, tedy
 ekonomicky záporný výsledek. Jako ukázka schopností se vyrovná při jedné
 zakázce za 25 000 Kč ročně, což je práh, který stačí trefit jednou. Doporučení
@@ -62,7 +62,7 @@ Základ je Davidův vlastní údaj z `01-koncept.md`, že otázka "jak na tom js
 dnes trvá dvacet minut a odpověď se skládá ručně. Zbytek řádků je odhad
 odvozený od stejné logiky: data jsou na pěti místech a nikde není součet.
 
-| Činnost | Dnes, hodin za měsíc | S QuantX | Úspora |
+| Činnost | Dnes, hodin za měsíc | S Papayai | Úspora |
 | --- | --- | --- | --- |
 | Přehled o penězích ("jak na tom jsem") | 0,7 | 0,1 | 0,6 |
 | Evidence a dopočítávání hodin | 1,0 | 0,3 | 0,7 |
@@ -153,7 +153,7 @@ neumím vyčíslit (nemám údaj, jak často se to Davidovi stalo), to druhé u�
 započítané v tabulce v části 2 jako "podklady k fakturám" a "hlídání
 splatností". Připočítat to znovu by bylo dvojí počítání.
 
-Co QuantX reálně zlepší, je předvídatelnost cash flow, ne jeho objem. To má
+Co Papayai reálně zlepší, je předvídatelnost cash flow, ne jeho objem. To má
 hodnotu, ale nemá cenu ji vydávat za korunovou úsporu.
 
 ### 3.4 Hlídání limitu DPH, pojistka bez čísla
@@ -239,7 +239,7 @@ jedna ku šesti a v případě úspěchu to trvá do dvou let. Pro česky lokali
 nástroj bude šance nižší, protože benchmark je globální.
 
 Cena 199 Kč měsíčně je odvozená od české hladiny: Fakturoid stojí 151 až
-393 Kč měsíčně, iDoklad 187 až 625 Kč. Nad tuhle hladinu se QuantX dostat
+393 Kč měsíčně, iDoklad 187 až 625 Kč. Nad tuhle hladinu se Papayai dostat
 nemůže, protože nefakturuje a nenahrazuje účetnictví.
 
 Očekávaná hodnota: 0,17 krát 93 500 Kč (sto platících čistého po Apple Small
@@ -254,7 +254,7 @@ Productivity (522 Kč). Při benchmarkové hodnotě by sto platících dalo jen
 44 400 Kč čistého a očekávaná hodnota by spadla ke 22 000 Kč ročně.
 
 **Velikost trhu.** V ČR je přes 1,17 milionu OSVČ, z toho 688 824 na hlavní
-činnost. Cílovka QuantX (lidé, kteří prodávají čas a píší nabídky, ne řemeslo
+činnost. Cílovka Papayai (lidé, kteří prodávají čas a píší nabídky, ne řemeslo
 a maloobchod) je odhadem 5 až 8 procent hlavních OSVČ, tedy 35 000 až 55 000
 lidí. Po odečtu neiOS zařízení (iOS má v ČR 31,01 procenta) zbývá 11 000 až
 17 000. Při jednoprocentní penetraci to je 110 až 170 platících. To je strop,
@@ -271,7 +271,7 @@ líbit trhu". Citace je doslovná a koncept sám ji dnes uvádí poznámkou, že
 sazba z appky 20. srpna odešla; argument to nemění, spíš přitvrzuje, protože
 appka je od té chvíle ještě víc šitá na jeden provoz. `04-plan.md` k tomu dodává "appka jde jen na moje zařízení, nikdy
 do App Store". Produktizace vyžaduje pravý opak. Vlastnost, kvůli které je
-QuantX dobrý, je přesně ta, kterou by produkt musel zahodit.
+Papayai dobrý, je přesně ta, kterou by produkt musel zahodit.
 
 Druhá věc, kterou stojí za to slyšet: freelanceři jako svůj největší problém
 neuvádějí papírování, ale výkyvy příjmů (63,20 procenta) a hledání klientů
@@ -297,13 +297,13 @@ pokryje, dvě (50 000 Kč) s rezervou. Důležité je, že se to **sčítá s va
 1**: úspora 75 000 až 85 000 Kč ročně zůstává, protože appka se používá dál.
 
 **Hlavní riziko.** Atribuce se nedá změřit. Nikdy se nezjistí, jestli zakázka
-přišla kvůli QuantX, nebo by přišla stejně. Druhé riziko je konkrétnější:
+přišla kvůli Papayai, nebo by přišla stejně. Druhé riziko je konkrétnější:
 nedodělaná ukázka škodí víc, než pomáhá. Dnes jsou to prázdné obrazovky bez
 jediného skutečného údaje a pustit tohle ven jako ukázku vlastní práce by byl
 záporný obchodní krok.
 
 **Kdy se pozná, že to nefunguje.** Když po roce od zveřejnění případovky
-nepřijde ani jedna poptávka, ve které se o QuantX nebo o tom typu práce
+nepřijde ani jedna poptávka, ve které se o Papayai nebo o tom typu práce
 mluví. Nulová atribuce se poznat nedá, ale nulová zmínka ano.
 
 ### Ověření úvahy "jedna zakázka je víc než sto předplatných"
@@ -341,7 +341,7 @@ Obhajoba čísly:
 - Varianta 3 stojí 20 až 40 hodin navíc a vyrovná se při jedné zakázce ročně.
   Výnos na vloženou hodinu je 1 250 Kč, tedy nad Davidovou sazbou.
 - Varianta 2 dá 124 Kč na vloženou hodinu, a to ještě před odečtem podpory,
-  po kterém je záporná. Navíc by musela zahodit přesně to, co QuantX dělá
+  po kterém je záporná. Navíc by musela zahodit přesně to, co Papayai dělá
   dobrým nástrojem.
 
 **Co se musí stát nejdřív, v tomhle pořadí:**
@@ -391,7 +391,7 @@ Dvě doplňkové podmínky:
 - **Varianta 3 se ruší**, pokud po třiceti dnech nejsou v appce skutečná data,
   která by šla ukázat. Případovka o nedodělku je horší než mlčení.
 - **Varianta 2 se neotevírá**, dokud o ni nepožádají aspoň tři lidé zvenčí,
-  kteří QuantX viděli a sami se zeptali, jestli si ho můžou koupit. Do té doby
+  kteří Papayai viděli a sami se zeptali, jestli si ho můžou koupit. Do té doby
   je to opce, ne plán. Kdyby se otevřela, platí práh z části 4: 30 platících
   do šesti měsíců, jinak konec.
 

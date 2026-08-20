@@ -1,4 +1,4 @@
-# QuantX pro iPhone a pro Mac, obal kolem sestavené appky
+# Papayai pro iPhone a pro Mac, obal kolem sestavené appky
 
 Tenhle projekt nedělá nic než to, že podá hotový `index.html` do WKWebView
 a přibalí ho do aplikace. Žádná logika, žádné vlastní obrazovky. Kdo chce
@@ -26,11 +26,11 @@ je nejmenší šířka, kde je stůl celý vidět, a menší než 900 ho nepust�
 ## Jak to spustit
 
 1. `python3 preview/build.py` v kořeni repozitáře, ať je `index.html` čerstvý.
-2. Poklepat na `ios/QuantX/QuantX.xcodeproj`.
+2. Poklepat na `ios/Papayai/Papayai.xcodeproj`.
 3. Vlevo nahoře vybrat cíl: **My Mac** pro Mac, nebo iPhone simulátor,
-   nebo připojený telefon. Tentýž cíl QuantX staví pro všechno.
+   nebo připojený telefon. Tentýž cíl Papayai staví pro všechno.
 4. `Signing and Capabilities`, u `Team` vybrat svůj Apple ID. Xcode si sám
-   vyrobí podpisový profil. Identifikátor `tech.dsak.quantx` klidně změň,
+   vyrobí podpisový profil. Identifikátor `tech.dsak.papayai` klidně změň,
    když ho máš obsazený.
 5. `Cmd R`.
 
@@ -60,14 +60,14 @@ dolarů ročně to protáhne na rok. Je to omezení Applu, ne téhle appky.
 VPN a správa zařízení, tam potvrdit svůj profil. Bez toho iOS aplikaci
 nespustí a napíše jen, že jí nedůvěřuje.
 
-**Složka `QuantX/Web/` v projektu není a nemá být.** Sestavená appka jde
+**Složka `Papayai/Web/` v projektu není a nemá být.** Sestavená appka jde
 do balíčku rovnou při buildu, do gitu nepatří a mezi zdroji projektu taky
 ne. Když skript spustíš ručně mimo Xcode, složku si vyrobí vedle projektu,
 aby sis výsledek mohl prohlédnout, ale build ji nepoužívá.
 
 **Odkaz z mailu sem nedosáhne.** V tomhle obalu běží appka na schématu
-`quantx://`, kam odkaz z mailu nedosáhne vůbec: mail otevře Safari a to
-o schématu `quantx://` neví. Týká se to obnovy hesla i potvrzení účtu,
+`papayai://`, kam odkaz z mailu nedosáhne vůbec: mail otevře Safari a to
+o schématu `papayai://` neví. Týká se to obnovy hesla i potvrzení účtu,
 tedy obojího, co Supabase posílá odkazem. **Heslo se proto musí nastavit
 dřív, v prohlížeči nad nasazenou adresou, nebo z dashboardu Supabase**,
 a teprve pak se jím v obalu přihlásit. Appka sama odkaz zpracovat umí
@@ -75,10 +75,10 @@ a teprve pak se jím v obalu přihlásit. Appka sama odkaz zpracovat umí
 nedostane. Je to vlastnost vlastního schématu, ne vada appky, a odpadne
 to samo v cestě přes PWA níž, protože ta běží na `https`.
 
-## Proč vlastní schéma quantx:// a ne file://
+## Proč vlastní schéma papayai:// a ne file://
 
 Stránka načtená z `file://` dostane ve WebKitu neprůhledný původ a s ním
-zakázané `localStorage` i IndexedDB. QuantX na obojím stojí, v sestavené
+zakázané `localStorage` i IndexedDB. Papayai na obojím stojí, v sestavené
 appce je 28 míst, která na ně sahají, takže by z ní ve `file://` byl
 přístroj, který si nic nepamatuje. Vlastní schéma má původ normální, takže
 data přežijí zavření aplikace.
@@ -102,8 +102,8 @@ SDK není. Struktura projektu je strojově zkontrolovaná, tedy že všech 21
 objektů je definovaných, nic neodkazuje do prázdna a závorky sedí, ale
 jestli build projde napoprvé, se z Linuxu zjistit nedá. Kdyby Xcode
 projekt odmítl otevřít, jde to obejít za pět minut: `File, New, Project,
-App`, jméno QuantX, rozhraní SwiftUI, pak do něj přetáhnout
-`QuantXApp.swift` a smazat vygenerovaný `ContentView.swift`. Pak přidat
+App`, jméno Papayai, rozhraní SwiftUI, pak do něj přetáhnout
+`PapayaiApp.swift` a smazat vygenerovaný `ContentView.swift`. Pak přidat
 build fázi `New Run Script Phase`, dát ji úplně dolů, do těla napsat
 `set -euo pipefail` a na další řádek `"$SRCROOT/pripravit.sh"`, a doplnit
 jí vstupy `$(SRCROOT)/pripravit.sh` a `$(SRCROOT)/../../index.html`

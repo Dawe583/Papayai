@@ -346,7 +346,7 @@ Registr smluv na ceny, RSS do Termínů.
 ## Tři věci k rozhodnutí
 
 1. **Vercel Hobby je podle vlastní dokumentace jen pro nekomerční osobní
-   použití**, ale QuantX řídí zakázky s.r.o. Riziko je na úrovni účtu, projeví
+   použití**, ale Papayai řídí zakázky s.r.o. Riziko je na úrovni účtu, projeví
    se bez varování. Pro stojí 20 USD za člena a měsíc, tedy asi 455 Kč.
 2. **Je repozitář `dsakapp` veřejný, nebo privátní?** Mění to, jestli se platí
    minuty v Actions.

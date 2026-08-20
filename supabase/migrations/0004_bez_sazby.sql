@@ -1,5 +1,5 @@
 -- ============================================================
--- QuantX, migrace 4: hodinová sazba odchází z databáze.
+-- Papayai, migrace 4: hodinová sazba odchází z databáze.
 --
 -- JAK TO SPUSTIT
 -- Supabase dashboard, SQL Editor, vložit celý tenhle soubor a spustit.

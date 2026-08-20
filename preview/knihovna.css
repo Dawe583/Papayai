@@ -4,7 +4,7 @@
    PROČ VLASTNÍ SOUBOR A NE DALŠÍ ODDÍL ETALONU. Etalon je slovník
    přístroje: deska, seznam, řádek, linka, popisek. Tenhle soubor je
    slovník součástek dvou cizích knihoven, MUI 9.3.1 a HeroUI 2.4.26,
-   přepsaný do tokenů QuantX. Jsou to dvě různé odpovědnosti a dva různé
+   přepsaný do tokenů Papayai. Jsou to dvě různé odpovědnosti a dva různé
    důvody, proč se soubor mění: etalon se hne, když se hne doktrína,
    knihovna, když se hne balíček. Kdyby to byl jeden soubor, každá změna
    v balíčku by sahala do doktríny.
@@ -363,7 +363,7 @@
 .q-btn.holy.je-najeti { background: var(--dotek); }
 
 /* Varianta tichý, HeroUI flat (button.js:283). Plocha je barva stavu
-   s krytím 0.2, tuš je tmavší stupeň téže barvy. V tokenech QuantX to
+   s krytím 0.2, tuš je tmavší stupeň téže barvy. V tokenech Papayai to
    je dvojice --*-tich a --*-tich-tuz, kterou etalon už drží a která je
    spočítaná na kontrast, takže se krytí nemíchá znovu. */
 .q-btn.tichy { background: var(--plocha-2); color: var(--ink); }

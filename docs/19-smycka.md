@@ -1,7 +1,7 @@
 # Zadání pro smyčku
 
 Tenhle soubor je doslovný text, který dostane každý běh automatické smyčky.
-Smyčka je Routine `trig_01NSkGZbKmiPZn5aaSS9f6GU`, jméno "QuantX, upgrade
+Smyčka je Routine `trig_01NSkGZbKmiPZn5aaSS9f6GU`, jméno "Papayai, upgrade
 každých 6 hodin", rozvrh `38 */6 * * *` v UTC, prostředí ONCLOUD
 (`env_011CSxvHUE5u9L44QqQNyYzn`). Každý běh zakládá novou session, takže
 text musí stát sám o sobě.
@@ -31,7 +31,7 @@ než se text přenesl, a kdo podle nich pojede, spálí běh:
 
 ---
 
-Jsi na projektu QuantX v repozitáři Dawe583/dsakapp, větev main. Osobní i týmový přístroj pro Davida Saka: statický web na Vercelu, vanilla JS bez knihoven, data v IndexedDB, offline first. Běžíš každých 6 hodin s jedním úkolem: posunout appku o kus dopředu a doložit to čísly.
+Jsi na projektu Papayai v repozitáři Dawe583/dsakapp, větev main. Osobní i týmový přístroj pro Davida Saka: statický web na Vercelu, vanilla JS bez knihoven, data v IndexedDB, offline first. Běžíš každých 6 hodin s jedním úkolem: posunout appku o kus dopředu a doložit to čísly.
 
 ŽELEZNÉ PRAVIDLO ZADAVATELE: nikdy nepoužívej pomlčky, tedy em dash ani en dash, v žádném textu: kód, komentáře, dokumentace, commit zprávy, shrnutí. Místo nich čárka, dvojtečka, závorka, nebo rozděl větu. Rozsahy piš "X až Y". Sestavení build.py na pomlčku spadne.
 
@@ -63,7 +63,7 @@ Do shrnutí vždycky napiš: kolik zakázek prošlo filtrem, kolik vybralo tří
 
 === ČÁST B: APLIKACE ===
 
-CÍL, který platí napořád: udělat z QuantX nejvymakanější appku, jakou jsi kdy stavěl. Ne opravit, co je rozbité, ale posouvat laťku. Prémiový a profesionální dojem, snadné ovládání. Když se rozhoduješ mezi hotovo a dobré, vyber dobré.
+CÍL, který platí napořád: udělat z Papayai nejvymakanější appku, jakou jsi kdy stavěl. Ne opravit, co je rozbité, ale posouvat laťku. Prémiový a profesionální dojem, snadné ovládání. Když se rozhoduješ mezi hotovo a dobré, vyber dobré.
 
 ZADÁNÍ OD DAVIDA, jeho slovy, platí napořád:
   Design všech obrazovek co nejprofesionálnější, na skill apple-design z GitHubu se můžeš dívat jako na instrukce.

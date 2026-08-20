@@ -1,4 +1,4 @@
-# QuantX
+# Papayai
 
 Osobní přístroj pro sólo práci. Jedno místo, kde jsou zakázky, výhled peněz,
 klienti, poznámky, termíny a provoz věcí, které mám nasazené. Není to produkt
@@ -12,7 +12,7 @@ proklikat na skutečném telefonu dřív, než vznikne první řádek Swiftu.
 
 | Adresa | Co to je |
 | --- | --- |
-| `/` | QuantX jako web appka. Živá: drží vlastní data a počítá z nich. Na celý displej, dá se přidat na plochu telefonu a funguje offline. |
+| `/` | Papayai jako web appka. Živá: drží vlastní data a počítá z nich. Na celý displej, dá se přidat na plochu telefonu a funguje offline. |
 | `/nahled` | Galerie všech 30 obrazovek v rámečcích telefonu, na jednu stránku, s katalogem komponent. |
 
 Lokálně stačí otevřít soubor, oba výstupy jsou samonosné:
@@ -156,7 +156,7 @@ Dokud běží nahrávání zápisu, prstenec medailonu se pomalu otáčí.
 
 `index.html` i `nahled/index.html` jsou složené soubory, needitují se ručně.
 
-Appka se jmenuje **QuantX**, ale v kódu je pořád vidět slovo **Etalon**: tak
+Appka se jmenuje **Papayai**, ale v kódu je pořád vidět slovo **Etalon**: tak
 se jmenovala dřív a zůstalo v identifikátorech, tedy v `preview/etalon.css`,
 ve jmenné oblasti `window.Etalon`, v klíči úložiště `etalon-data` a ve jméně
 databáze `etalon`. Není to nedodělek. Přejmenovat je znamená osiřet data,

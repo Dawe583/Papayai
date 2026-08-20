@@ -13,9 +13,9 @@ graphify-out/memory/
 graphify-out/reflections/
 graphify-out/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/
 
-# Sestavená appka přibalená do obalu pro iOS. Vyrábí ji ios/QuantX/pripravit.sh
+# Sestavená appka přibalená do obalu pro iOS. Vyrábí ji ios/Papayai/pripravit.sh
 # při každém buildu, takže do repozitáře nepatří podruhé.
-ios/QuantX/QuantX/Web/
+ios/Papayai/Papayai/Web/
 
 # Pracovní kopie repozitáře, které si vyrábějí souběžně běžící agenti.
 # Vznikají a zanikají za běhu, do repozitáře nepatří.

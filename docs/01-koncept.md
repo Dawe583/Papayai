@@ -19,15 +19,15 @@ Přepsaná je jediná věta, ta úvodní: appka čas nedrží.
 
 ## Jedna věta
 
-QuantX je osobní přístroj pro člověka, který dělá zakázky sám: na jednom místě
+Papayai je osobní přístroj pro člověka, který dělá zakázky sám: na jednom místě
 drží peníze, zakázky, klienty, sliby, termíny a provoz nasazených věcí, a odpoví
 na otázku "jak na tom jsem" dřív, než ji stihnu doformulovat.
 
 ## Jméno
 
-**QuantX.** Jméno vybral David a je závazné. Skloňuje se tak, že se
-neskloňuje: píše se "v QuantX", "rozsah QuantX", a kde to česky drhne,
-přeformuluje se věta nebo se předřadí obecné slovo, tedy "appka QuantX".
+**Papayai.** Jméno vybral David a je závazné. Skloňuje se tak, že se
+neskloňuje: píše se "v Papayai", "rozsah Papayai", a kde to česky drhne,
+přeformuluje se věta nebo se předřadí obecné slovo, tedy "appka Papayai".
 Stejné pravidlo jako u názvů sekcí, viz `11-pojmenovani.md`.
 
 ### Dřív se to jmenovalo Etalon
@@ -167,7 +167,7 @@ Na tyhle se potřebuji rozhodnout, než začne kód.
 1. **Jádro:** má být appka primárně pracovní kokpit (zakázky, čas, peníze),
    nebo osobní panel na celý život (práce jen jako jeden modul)? Návrh počítá
    s prvním, osobní část je modul 12.
-2. **Fakturace:** má QuantX umět vystavit fakturu, nebo jen připravit podklad
+2. **Fakturace:** má Papayai umět vystavit fakturu, nebo jen připravit podklad
    a předat ho do nástroje, kde fakturuji dneska?
 3. **Sync:** stačí jedno zařízení a záloha, nebo chci iPhone, iPad i Mac?
    To rozhoduje, jestli je potřeba placený Apple Developer účet hned.

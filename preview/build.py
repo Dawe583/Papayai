@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Složí dva výstupy ze sdíleného etalon.css a fragmentů v preview/screens/.
 
-  /index.html         QuantX jako web appka, průchozí, na celý displej
+  /index.html         Papayai jako web appka, průchozí, na celý displej
   /nahled/index.html  galerie všech obrazovek v rámečcích telefonu
 
 Obojí je jeden soubor, který funguje i po otevření z disku, bez serveru.
@@ -27,7 +27,7 @@ SESTAVENI = "100"
 # identifikátory a jejich přejmenování by osiřelo lidem data. Proč to tak
 # je, stojí v docs/11-pojmenovani.md, oddíl Proč se jméno appky mění jen
 # na displeji.
-JMENO = "QuantX"
+JMENO = "Papayai"
 
 # Jména vymyšlených klientů, která v repozitáři bývala. Seznam tu zůstává
 # jako zákaz, ne jako očekávání: dřív se hlídalo, že v appce nejsou a
@@ -133,7 +133,7 @@ SEKCE = [
             "je to rám kolem všeho ostatního.",
      ["21-uvod", "22-data", "13-nastaveni"]),
     ("Knihovna", "Vzorník součástek z MUI 9.3.1 a HeroUI 2.4.26, přepsaných "
-                 "do tokenů QuantX. Není to obrazovka appky, je to místo, "
+                 "do tokenů Papayai. Není to obrazovka appky, je to místo, "
                  "kde se součástka ukáže dřív, než ji někdo nasadí, a kde "
                  "se pozná, že se rozešla se zbytkem systému.",
      ["35-knihovna"]),

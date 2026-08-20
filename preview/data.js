@@ -1,5 +1,5 @@
 /* ============================================================
-   QuantX, data.
+   Papayai, data.
 
    Deset entit z docs/04-plan.md, uložené na zařízení a nikam neodesílané.
    Zásada 3 z konceptu: moje data zůstávají moje. Žádný server, žádný účet,
@@ -21,7 +21,7 @@ window.Etalon = window.Etalon || {};
   'use strict';
 
   // POZOR, tenhle řetězec se nepřejmenovává. Appka se na displeji jmenuje
-  // QuantX, ale klíč v úložišti zůstal 'etalon-data', protože pod ním leží
+  // Papayai, ale klíč v úložišti zůstal 'etalon-data', protože pod ním leží
   // data, která lidem v prohlížeči už jsou. Přejmenovat ho bez migrace
   // znamená, že se appka otevře prázdná a nikdo si toho nevšimne dřív než
   // ten, komu data zmizela. Kdyby se to jednou opravdu měnit mělo, musí
@@ -3749,7 +3749,7 @@ window.Etalon = window.Etalon || {};
 
   function import_(text) {
     var x = JSON.parse(text);
-    if (!x || !x.zakazky) throw new Error('tohle nejsou data QuantX');
+    if (!x || !x.zakazky) throw new Error('tohle nejsou data Papayai');
     // Přes migraci, ne kolem ní. Dřív se tady jen přepsalo číslo verze,
     // takže záloha ze starší verze se tvářila jako nová a chybějící pole
     // se doplnila až tím, že na ně někdo spadl.

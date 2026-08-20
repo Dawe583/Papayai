@@ -7,12 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A100000000000000000000B1 /* QuantXApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000F1 /* QuantXApp.swift */; };
+		A100000000000000000000B1 /* PapayaiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000F1 /* PapayaiApp.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		A100000000000000000000E1 /* QuantX.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QuantX.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		A100000000000000000000F1 /* QuantXApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantXApp.swift; sourceTree = "<group>"; };
+		A100000000000000000000E1 /* Papayai.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Papayai.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A100000000000000000000F1 /* PapayaiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PapayaiApp.swift; sourceTree = "<group>"; };
 		A100000000000000000000F2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -30,24 +30,24 @@
 		A100000000000000000000D1 = {
 			isa = PBXGroup;
 			children = (
-				A100000000000000000000D2 /* QuantX */,
+				A100000000000000000000D2 /* Papayai */,
 				A100000000000000000000D3 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		A100000000000000000000D2 /* QuantX */ = {
+		A100000000000000000000D2 /* Papayai */ = {
 			isa = PBXGroup;
 			children = (
-				A100000000000000000000F1 /* QuantXApp.swift */,
+				A100000000000000000000F1 /* PapayaiApp.swift */,
 				A100000000000000000000F2 /* Info.plist */,
 			);
-			path = QuantX;
+			path = Papayai;
 			sourceTree = "<group>";
 		};
 		A100000000000000000000D3 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A100000000000000000000E1 /* QuantX.app */,
+				A100000000000000000000E1 /* Papayai.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -55,9 +55,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		A100000000000000000000A1 /* QuantX */ = {
+		A100000000000000000000A1 /* Papayai */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A10000000000000000000051 /* Build configuration list for PBXNativeTarget "QuantX" */;
+			buildConfigurationList = A10000000000000000000051 /* Build configuration list for PBXNativeTarget "Papayai" */;
 			buildPhases = (
 				A100000000000000000000C2 /* Sources */,
 				A100000000000000000000C1 /* Frameworks */,
@@ -68,9 +68,9 @@
 			);
 			dependencies = (
 			);
-			name = QuantX;
-			productName = QuantX;
-			productReference = A100000000000000000000E1 /* QuantX.app */;
+			name = Papayai;
+			productName = Papayai;
+			productReference = A100000000000000000000E1 /* Papayai.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -88,7 +88,7 @@
 					};
 				};
 			};
-			buildConfigurationList = A10000000000000000000050 /* Build configuration list for PBXProject "QuantX" */;
+			buildConfigurationList = A10000000000000000000050 /* Build configuration list for PBXProject "Papayai" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = cs;
 			hasScannedForEncodings = 0;
@@ -101,7 +101,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A100000000000000000000A1 /* QuantX */,
+				A100000000000000000000A1 /* Papayai */,
 			);
 		};
 /* End PBXProject section */
@@ -141,7 +141,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A100000000000000000000B1 /* QuantXApp.swift in Sources */,
+				A100000000000000000000B1 /* PapayaiApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -204,13 +204,13 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = QuantX/Info.plist;
+				INFOPLIST_FILE = Papayai/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = tech.dsak.quantx;
+				PRODUCT_BUNDLE_IDENTIFIER = tech.dsak.papayai;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -229,13 +229,13 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = QuantX/Info.plist;
+				INFOPLIST_FILE = Papayai/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = tech.dsak.quantx;
+				PRODUCT_BUNDLE_IDENTIFIER = tech.dsak.papayai;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -246,7 +246,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		A10000000000000000000050 /* Build configuration list for PBXProject "QuantX" */ = {
+		A10000000000000000000050 /* Build configuration list for PBXProject "Papayai" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A10000000000000000000060 /* Debug */,
@@ -255,7 +255,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A10000000000000000000051 /* Build configuration list for PBXNativeTarget "QuantX" */ = {
+		A10000000000000000000051 /* Build configuration list for PBXNativeTarget "Papayai" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A10000000000000000000070 /* Debug */,

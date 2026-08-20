@@ -761,6 +761,38 @@ Přejmenovat je potřeba i `window.Etalon`, což je globální jmenná oblast
 napříč všemi soubory. Buď to udělat celé naráz a změřit, nebo nechat
 vnitřní jméno a měnit jen viditelné texty.
 
+### Podruhé, QuantX na Papayai. Hotovo
+
+**Stav: hotovo celé, 20. srpna.** David: "aplikaci prejmenuj na Papayai".
+Nadpis o QuantX výš se schválně nepřepisuje: je to záznam o hotovém
+úkolu ze 14. srpna a přepsaná historie je horší než historie, které je
+rozumět. Druhé přejmenování stálo 224 výskytů ve 34 souborech a šlo
+mechanicky, protože jméno pro člověka drží jediná konstanta `JMENO`
+v `preview/build.py` a za běhu `window.Etalon.jmeno`.
+
+Kromě textu se přejmenoval obal pro iOS: složka `ios/QuantX` je
+`ios/Papayai`, projekt `Papayai.xcodeproj`, zdroj `PapayaiApp.swift`
+a vlastní schéma URL `quantx://` je `papayai://`. Identifikátor balíčku
+je od téhle chvíle `tech.dsak.papayai`; systém proto bere obal jako jinou
+appku a nainstaluje se vedle staré, ne přes ni. Data to neohrozí, ta leží
+v IndexedDB uvnitř každého obalu zvlášť, ale starou verzi je potřeba
+smazat ručně.
+
+**Kde jméno QuantX zůstalo, a je to schválně:**
+
+| Kde | Proč |
+| --- | --- |
+| `supabase/migrations/0001` az `0003`, hlavičkové komentáře | Skripty běží na produkci. Je to vlastní doktrína z hlavičky migrace 0004: přepsaný spuštěný skript je horší než zastaralý komentář. Migrace 0004 spuštěná není, ta přejmenovaná je. |
+| nadpis "Přejmenovat Etalon na QuantX. Hotovo" výš | Záznam o hotovém úkolu. Historie se nepřepisuje. |
+| `etalon-data`, `etalon`, `window.Etalon`, `preview/etalon.css` | Identifikátory, ne jména. Platí zásada z `11-pojmenovani.md` beze změny. |
+
+**Co zůstalo mimo repozitář a musí udělat člověk:** Routine
+`trig_01NSkGZbKmiPZn5aaSS9f6GU` se pořád jmenuje "QuantX, upgrade každých
+6 hodin" a její text začíná "Jsi na projektu QuantX". Text v
+`docs/19-smycka.md` přejmenovaný je; postup je podle téhož dokumentu
+upravit text tam a teprve pak ho přenést do spouštěče, takže spouštěč
+čeká na ruku.
+
 ## 2. Nastavení má moc obrazovek. Otevřené, přestavba hotová jen zčásti
 
 David: "aby appka nemela v settings 30 obrazovek, je to uplne zbytecne

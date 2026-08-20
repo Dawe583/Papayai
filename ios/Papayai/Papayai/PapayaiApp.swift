@@ -1,4 +1,4 @@
-//  QuantX, obal pro iOS i pro macOS
+//  Papayai, obal pro iOS i pro macOS
 //
 //  Jeden cíl staví pro obojí. Na iOS se WKWebView zabalí do
 //  UIViewRepresentable, na macOS do NSViewRepresentable; jinak je kód
@@ -13,9 +13,9 @@
 //
 //  PROČ VLASTNÍ SCHÉMA A NE file://
 //  Stránka načtená z file:// dostane ve WebKitu neprůhledný původ a s ním
-//  zakázané localStorage i IndexedDB. QuantX na obojím stojí, v sestavené
+//  zakázané localStorage i IndexedDB. Papayai na obojím stojí, v sestavené
 //  appce je 28 míst, která na ně sahají, takže by se z ní ve file:// stal
-//  přístroj, který si nic nepamatuje. Vlastní schéma quantx:// má původ
+//  přístroj, který si nic nepamatuje. Vlastní schéma papayai:// má původ
 //  normální, takže úložiště funguje a data přežijí zavření appky.
 //
 //  CO SE VĚDOMĚ NEDĚLÁ
@@ -34,7 +34,7 @@ import AppKit
 #endif
 
 @main
-struct QuantXApp: App {
+struct PapayaiApp: App {
   var body: some Scene {
     WindowGroup {
       Obal()
@@ -116,7 +116,7 @@ final class Drzitel {
 // proto stojí zvlášť a ne dvakrát opsaná.
 func postavWeb(_ drzitel: Drzitel) -> WKWebView {
     let nastaveni = WKWebViewConfiguration()
-    nastaveni.setURLSchemeHandler(drzitel.zdroj, forURLScheme: "quantx")
+    nastaveni.setURLSchemeHandler(drzitel.zdroj, forURLScheme: "papayai")
     nastaveni.websiteDataStore = .default()
     #if canImport(UIKit)
     nastaveni.allowsInlineMediaPlayback = true
@@ -147,7 +147,7 @@ func postavWeb(_ drzitel: Drzitel) -> WKWebView {
     web.setValue(false, forKey: "drawsBackground")
     #endif
 
-    if let url = URL(string: "quantx://local/index.html") {
+    if let url = URL(string: "papayai://local/index.html") {
       web.load(URLRequest(url: url))
     }
     return web

@@ -60,7 +60,7 @@
 - tym/sber.js
 - EtalonDock
 - 70-terminy.js
-- QuantX
+- Papayai
 - rozdelovnik
 - CGFloat
 - Modul Výhled
@@ -107,7 +107,7 @@
 - kFakturaci
 - castka
 - Doktrína vzduchu
-- QuantX Brandmark (split leaf/shield glyph)
+- Papayai Brandmark (split leaf/shield glyph)
 - Datová vrstva (IndexedDB, SwiftData)
 - tym/schema.json
 - Značky jistoty (ověřeno, pravděpodobné, odhad)
@@ -205,7 +205,7 @@
 ## Hyperedges (group relationships)
 - **Doktrína vzdušnosti jako jeden systém pravidel** — docs_03_design_vzduch, docs_03_design_test_vystoupeni, docs_03_design_rytmus_mezer, docs_03_design_rozpocet_plochy, docs_03_design_prazdno_je_stav [EXTRACTED 1.00]
 - **Doporučené jádro místo modulu Čas** — docs_08_cim_nahradit_cas_terminovnik_povinnosti, docs_08_cim_nahradit_cas_oprava_predpovedi, docs_08_cim_nahradit_cas_modul_vyhled, docs_08_cim_nahradit_cas_stredni_cesta, docs_08_cim_nahradit_cas_zrychleni_startu [EXTRACTED 1.00]
-- **Etapy vývoje QuantX, každá s vlastní zkouškou** — docs_07_dodelani_etapa_1_cas, docs_07_dodelani_etapa_2_penize, docs_07_dodelani_etapa_3_zapis, docs_07_dodelani_etapa_4_obchod, docs_07_dodelani_etapa_5_nativni_ios, docs_07_dodelani_etapa_6_zbytek_modulu [EXTRACTED 1.00]
+- **Etapy vývoje Papayai, každá s vlastní zkouškou** — docs_07_dodelani_etapa_1_cas, docs_07_dodelani_etapa_2_penize, docs_07_dodelani_etapa_3_zapis, docs_07_dodelani_etapa_4_obchod, docs_07_dodelani_etapa_5_nativni_ios, docs_07_dodelani_etapa_6_zbytek_modulu [EXTRACTED 1.00]
 - **Doktrína jediného vystouplého předmětu** — preview_screens_18_klient_karta_klienta, preview_screens_22_data_data_a_zaloha, preview_screens_27_outreach_appka_neodesila, preview_screens_28_scenarios_paky, preview_screens_30_report_papir, preview_screens_33_pripojeni_pripojeni [EXTRACTED 1.00]
 - **Řetěz Lovce: šest prací, šest oprávnění** — _github_workflows_lovec_volba, _github_workflows_lovec_sber, _github_workflows_lovec_posud, _github_workflows_lovec_brief, _github_workflows_lovec_pisar, _github_workflows_lovec_zapis, lovec_readme_delba_opravneni [EXTRACTED 1.00]
 - **Moduly MVP (fáze 1)** — docs_02_moduly_panel, docs_02_moduly_zakazky, docs_02_moduly_stopky, docs_02_moduly_kasa, docs_02_moduly_diktafon, docs_04_plan_faze_1 [EXTRACTED 1.00]
@@ -214,15 +214,15 @@
 - **Prázdný stav je hlavní stav** — preview_screens_26_radar_radar, preview_screens_30_report_report, preview_screens_32_github_github, preview_screens_29_board_rozdelovnik, preview_screens_27_outreach_outreach, preview_screens_25_revize_audit [EXTRACTED 1.00]
 - **Pravidla užití značky (maska, jednobarevná plocha, rytina lůžkem)** — preview_logo_vektor_znacka, preview_logo_vyplen_currentcolor, preview_logo_ryteni_luzkem, preview_logo_volne_pole_kolem_znacky, preview_logo_spara_jako_vynechana_plocha [EXTRACTED 1.00]
 - **Vznik vektorové značky z rastrové předlohy** — preview_logo_raster_znacka, preview_logo_vektor_znacka, preview_logo_obtahovy_postup, preview_logo_osa_soumernosti, preview_logo_mrizka_40x40 [EXTRACTED 1.00]
-- **QuantX PWA install icon set (manifest + Apple + favicon)** — icons_favicon_32_favicon, icons_icon_180_apple_touch_icon, icons_icon_192_pwa_icon, icons_icon_512_pwa_icon, icons_icon_maskable_maskable_icon [EXTRACTED 1.00]
+- **Papayai PWA install icon set (manifest + Apple + favicon)** — icons_favicon_32_favicon, icons_icon_180_apple_touch_icon, icons_icon_192_pwa_icon, icons_icon_512_pwa_icon, icons_icon_maskable_maskable_icon [EXTRACTED 1.00]
 - **Řetěz Lovce přes Prime Agenta** — docs_13_prime_agent_volba, docs_13_prime_agent_mapa_js, docs_13_prime_agent_posud_js, docs_13_prime_agent_brief_js, docs_12_smlouva_radar_outreach_pisar, docs_13_prime_agent_mozek_js, docs_13_prime_agent_podleschematu [EXTRACTED 1.00]
 - **Rozpočet jednoho vystouplého předmětu na obrazovku** — preview_screens_01_panel_panel, preview_screens_06_nova_zakazka_nova_zakazka, preview_screens_08_vykaz_zapis_hodin, preview_screens_09_kasa_klapkove_pocitadlo, preview_screens_11_hromadka_hromadka, preview_screens_14_kasa_rok_kasa_rok, preview_screens_17_klienti_karta_klienta, preview_screens_02_nabidka_skin_packa [EXTRACTED 1.00]
 - **Runway jako páteř výhledu** — preview_screens_23_vyhled_runway, preview_screens_28_scenarios_scenarios, preview_screens_25_revize_audit, preview_screens_19_nabidky_vzorek_pro_runway, preview_screens_21_uvod_tri_cisla, preview_screens_23_vyhled_vyzva_zustatek [EXTRACTED 1.00]
-- **Tři varianty využití QuantX a doporučení** — docs_06_penize_varianta_1_osobni_nastroj, docs_06_penize_varianta_2_produkt, docs_06_penize_varianta_3_vykladni_skrin, docs_06_penize_doporuceni [EXTRACTED 1.00]
+- **Tři varianty využití Papayai a doporučení** — docs_06_penize_varianta_1_osobni_nastroj, docs_06_penize_varianta_2_produkt, docs_06_penize_varianta_3_vykladni_skrin, docs_06_penize_doporuceni [EXTRACTED 1.00]
 - **Řetěz Týmu: tři práce, tři oprávnění** — _github_workflows_tym_sber, _github_workflows_tym_nasucho, _github_workflows_tym_zapis, tym_readme_tym_json, tym_readme_co_se_nesbira [EXTRACTED 1.00]
 - **Vstupy do výpočtu Runway** — docs_17_navod_zustatek_na_uctu, docs_17_navod_osobni_odber, docs_17_navod_danovy_rezim, docs_17_navod_provozni_naklady, docs_17_navod_odtok, docs_11_pojmenovani_runway [EXTRACTED 1.00]
 - **Jednosměrný tok dat zvenku dovnitř** — docs_09_agent_nalezy_json, docs_15_rozdelovnik_reporty_github_tym_json, docs_09_agent_oprava_sw_js, docs_15_rozdelovnik_reporty_github_tym_json_zamrzne, docs_12_smlouva_radar_outreach_radar [INFERRED 0.85]
-- **Dark monochrome brand system shared by all raster icons** — icons_icon_512_quantx_brandmark, icons_icon_512_dark_monochrome_identity, icons_icon_192_superellipse_tile, icons_favicon_32_glyph_simplification [INFERRED 0.85]
+- **Dark monochrome brand system shared by all raster icons** — icons_icon_512_papayai_brandmark, icons_icon_512_dark_monochrome_identity, icons_icon_192_superellipse_tile, icons_favicon_32_glyph_simplification [INFERRED 0.85]
 - **Samonosnost: nic nesahá na síť** — readme_data_v_telefonu, preview_lenis_readme_bez_cdn, preview_pismo_readme_subset, readme_github_pripojeni [INFERRED 0.85]
 - **Tok peněz od zapsané hodiny k předpovědi** — preview_screens_08_vykaz_zapis_hodin, preview_screens_15_faktura_faktura, preview_screens_09_kasa_rozpad, preview_screens_14_kasa_rok_predpoved, preview_screens_13_nastaveni_sazby_a_cenik [INFERRED 0.85]
 
@@ -408,7 +408,7 @@ Nodes (14): Binding, Identifiable, EtalonDock, .slots, EtalonDockItem, EtalonDoc
 Cohesion: 0.20
 Nodes (19): A(), bezTecky(), datumRok(), esc(), kusy(), lhuta(), novySlib(), otevri() (+11 more)
 
-### Community 45 - "QuantX"
+### Community 45 - "Papayai"
 Cohesion: 0.12
 Nodes (17): Amie, Bonsai, Caflou, ČSSZ, počet OSVČ a změna pojistného, ČSÚ, ICT odborníci a jejich mzdy, HeyGopher, Mezera na trhu je úzká, Minimální zálohy OSVČ 2026 (+9 more)
 
@@ -596,9 +596,9 @@ Nodes (5): description, maximum, minimum, type, castka
 Cohesion: 0.17
 Nodes (13): Anatomie obrazovky, Dynamický typ (nedořešená věc), Měření kontrastu na vykreslených pixelech, Plochý režim, Doktrína pohybu, preview/pohyb.css a pohyb.js, Prázdno je stav, Přístupnost, devět pravidel (+5 more)
 
-### Community 92 - "QuantX Brandmark (split leaf/shield glyph)"
+### Community 92 - "Papayai Brandmark (split leaf/shield glyph)"
 Cohesion: 0.40
-Nodes (10): Favicon 32x32 (browser tab mark), Small-Size Glyph Simplification, Apple Touch Icon 180x180, PWA Icon 192x192, Rounded-Square Tile Silhouette (baked-in squircle), Dark Monochrome Visual Identity (#0b0b0b ground, white mark), PWA Icon 512x512 (master app icon), QuantX Brandmark (split leaf/shield glyph) (+2 more)
+Nodes (10): Favicon 32x32 (browser tab mark), Small-Size Glyph Simplification, Apple Touch Icon 180x180, PWA Icon 192x192, Rounded-Square Tile Silhouette (baked-in squircle), Dark Monochrome Visual Identity (#0b0b0b ground, white mark), PWA Icon 512x512 (master app icon), Papayai Brandmark (split leaf/shield glyph) (+2 more)
 
 ### Community 93 - "Datová vrstva (IndexedDB, SwiftData)"
 Cohesion: 0.20
@@ -630,7 +630,7 @@ Nodes (9): Gesta medailonu na liště, První spuštění (Úvod), Deadlines (Te
 
 ### Community 100 - "Data jen v telefonu (IndexedDB)"
 Cohesion: 0.29
-Nodes (7): Znalostní graf graphify, Data jen v telefonu (IndexedDB), GitHub jako vědomá výjimka, Galerie /nahled (31 obrazovek), Nasazení na Vercel, QuantX, QuantX jako web appka
+Nodes (7): Znalostní graf graphify, Data jen v telefonu (IndexedDB), GitHub jako vědomá výjimka, Galerie /nahled (31 obrazovek), Nasazení na Vercel, Papayai, Papayai jako web appka
 
 ### Community 102 - "Varianta 2: produkt na prodej"
 Cohesion: 0.29
@@ -822,14 +822,14 @@ Nodes (9): Clockify, Ekonomika stavby nevychází, Fakturoid, Harvest, iDoklad, 
 
 ### Community 160 - "Mění se jen to, co je vidět"
 Cohesion: 0.18
-Nodes (13): Etalon (původní jméno), QuantX, Šest problémů, které appka řeší, Rozhodnutí s důvodem, Datový model, deset entit, Tři měřítka úspěchu, Technický stack, SwiftData (+5 more)
+Nodes (13): Etalon (původní jméno), Papayai, Šest problémů, které appka řeší, Rozhodnutí s důvodem, Datový model, deset entit, Tři měřítka úspěchu, Technický stack, SwiftData (+5 more)
 
 ### Community 161 - "05-graf.js"
 Cohesion: 0.47
 Nodes (3): hezky(), percentil(), stupnice()
 
 ## Ambiguous Edges - Review These
-- `QuantX jako web appka` → `Zapíná se jen nad prahem stolu (900 bodů)`  [AMBIGUOUS]
+- `Papayai jako web appka` → `Zapíná se jen nad prahem stolu (900 bodů)`  [AMBIGUOUS]
   preview/lenis/README.md · relation: conceptually_related_to
 - `Offline first, data zůstávají moje` → `Únik dat u privátního repozitáře`  [AMBIGUOUS]
   docs/17-navod.md · relation: conceptually_related_to
@@ -852,7 +852,7 @@ Nodes (3): hezky(), percentil(), stupnice()
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **What is the exact relationship between `QuantX jako web appka` and `Zapíná se jen nad prahem stolu (900 bodů)`?**
+- **What is the exact relationship between `Papayai jako web appka` and `Zapíná se jen nad prahem stolu (900 bodů)`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
 - **What is the exact relationship between `Offline first, data zůstávají moje` and `Únik dat u privátního repozitáře`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._

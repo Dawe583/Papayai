@@ -34,8 +34,8 @@
         "source_file": "docs/08-cim-nahradit-cas.md"
       },
       {
-        "id": "etapy_vyvoje_quantx",
-        "label": "Etapy v\u00fdvoje QuantX, ka\u017ed\u00e1 s vlastn\u00ed zkou\u0161kou",
+        "id": "etapy_vyvoje_papayai",
+        "label": "Etapy v\u00fdvoje Papayai, ka\u017ed\u00e1 s vlastn\u00ed zkou\u0161kou",
         "nodes": [
           "docs_07_dodelani_etapa_1_cas",
           "docs_07_dodelani_etapa_2_penize",
@@ -175,8 +175,8 @@
         "source_file": "preview/logo.svg"
       },
       {
-        "id": "quantx_pwa_icon_set",
-        "label": "QuantX PWA install icon set (manifest + Apple + favicon)",
+        "id": "papayai_pwa_icon_set",
+        "label": "Papayai PWA install icon set (manifest + Apple + favicon)",
         "nodes": [
           "icons_favicon_32_favicon",
           "icons_icon_180_apple_touch_icon",
@@ -242,7 +242,7 @@
       },
       {
         "id": "tri_varianty_vyuziti",
-        "label": "T\u0159i varianty vyu\u017eit\u00ed QuantX a doporu\u010den\u00ed",
+        "label": "T\u0159i varianty vyu\u017eit\u00ed Papayai a doporu\u010den\u00ed",
         "nodes": [
           "docs_06_penize_varianta_1_osobni_nastroj",
           "docs_06_penize_varianta_2_produkt",
@@ -301,10 +301,10 @@
         "source_file": "docs/15-rozdelovnik-reporty-github.md"
       },
       {
-        "id": "quantx_dark_brand_system",
+        "id": "papayai_dark_brand_system",
         "label": "Dark monochrome brand system shared by all raster icons",
         "nodes": [
-          "icons_icon_512_quantx_brandmark",
+          "icons_icon_512_papayai_brandmark",
           "icons_icon_512_dark_monochrome_identity",
           "icons_icon_192_superellipse_tile",
           "icons_favicon_32_glyph_simplification"
@@ -26233,7 +26233,7 @@
       "id": "readme_nahled_galerie"
     },
     {
-      "label": "QuantX jako web appka",
+      "label": "Papayai jako web appka",
       "file_type": "concept",
       "source_file": "README.md",
       "source_location": null,
@@ -26243,7 +26243,7 @@
       "contributor": null,
       "community": 100,
       "community_name": "Data jen v telefonu (IndexedDB)",
-      "norm_label": "quantx jako web appka",
+      "norm_label": "papayai jako web appka",
       "_origin": "semantic",
       "id": "readme_webova_appka"
     },
@@ -26263,7 +26263,7 @@
       "id": "readme_nasazeni_vercel"
     },
     {
-      "label": "QuantX",
+      "label": "Papayai",
       "file_type": "document",
       "source_file": "README.md",
       "source_location": null,
@@ -26273,9 +26273,9 @@
       "contributor": null,
       "community": 100,
       "community_name": "Data jen v telefonu (IndexedDB)",
-      "norm_label": "quantx",
+      "norm_label": "papayai",
       "_origin": "semantic",
-      "id": "readme_quantx"
+      "id": "readme_papayai"
     },
     {
       "label": "Data jen v telefonu (IndexedDB)",
@@ -27778,7 +27778,7 @@
       "id": "docs_05_vyzkum_podklad_misto_faktury"
     },
     {
-      "label": "QuantX",
+      "label": "Papayai",
       "file_type": "concept",
       "source_file": "docs/01-koncept.md",
       "source_location": null,
@@ -27788,9 +27788,9 @@
       "contributor": null,
       "community": 160,
       "community_name": "M\u011bn\u00ed se jen to, co je vid\u011bt",
-      "norm_label": "quantx",
+      "norm_label": "papayai",
       "_origin": "semantic",
-      "id": "docs_01_koncept_quantx"
+      "id": "docs_01_koncept_papayai"
     },
     {
       "label": "Rozhodnut\u00ed s d\u016fvodem",
@@ -28042,7 +28042,7 @@
       "author": null,
       "contributor": null,
       "community": 45,
-      "community_name": "QuantX",
+      "community_name": "Papayai",
       "norm_label": "amie",
       "_origin": "semantic",
       "id": "docs_05_vyzkum_amie"
@@ -28057,7 +28057,7 @@
       "author": null,
       "contributor": null,
       "community": 45,
-      "community_name": "QuantX",
+      "community_name": "Papayai",
       "norm_label": "bonsai",
       "_origin": "semantic",
       "id": "docs_05_vyzkum_bonsai"
@@ -28072,7 +28072,7 @@
       "author": null,
       "contributor": null,
       "community": 45,
-      "community_name": "QuantX",
+      "community_name": "Papayai",
       "norm_label": "caflou",
       "_origin": "semantic",
       "id": "docs_05_vyzkum_caflou"
@@ -28087,7 +28087,7 @@
       "author": null,
       "contributor": null,
       "community": 45,
-      "community_name": "QuantX",
+      "community_name": "Papayai",
       "norm_label": "heygopher",
       "_origin": "semantic",
       "id": "docs_05_vyzkum_heygopher"
@@ -28102,7 +28102,7 @@
       "author": null,
       "contributor": null,
       "community": 45,
-      "community_name": "QuantX",
+      "community_name": "Papayai",
       "norm_label": "minimalni zalohy osvc 2026",
       "_origin": "semantic",
       "id": "docs_05_vyzkum_minimalni_zalohy"
@@ -28117,7 +28117,7 @@
       "author": null,
       "contributor": null,
       "community": 45,
-      "community_name": "QuantX",
+      "community_name": "Papayai",
       "norm_label": "moxie (drive hectic)",
       "_origin": "semantic",
       "id": "docs_05_vyzkum_moxie"
@@ -28132,13 +28132,13 @@
       "author": null,
       "contributor": null,
       "community": 45,
-      "community_name": "QuantX",
+      "community_name": "Papayai",
       "norm_label": "obsidian",
       "_origin": "semantic",
       "id": "docs_05_vyzkum_obsidian"
     },
     {
-      "label": "P\u011bt vlastnost\u00ed QuantX",
+      "label": "P\u011bt vlastnost\u00ed Papayai",
       "file_type": "concept",
       "source_file": "docs/05-vyzkum.md",
       "source_location": "2. \u010ceho se nedot\u00fdk\u00e1 nikdo",
@@ -28147,13 +28147,13 @@
       "author": null,
       "contributor": null,
       "community": 45,
-      "community_name": "QuantX",
-      "norm_label": "pet vlastnosti quantx",
+      "community_name": "Papayai",
+      "norm_label": "pet vlastnosti papayai",
       "_origin": "semantic",
       "id": "docs_05_vyzkum_pet_vlastnosti"
     },
     {
-      "label": "QuantX",
+      "label": "Papayai",
       "file_type": "concept",
       "source_file": "docs/05-vyzkum.md",
       "source_location": null,
@@ -28162,10 +28162,10 @@
       "author": null,
       "contributor": null,
       "community": 45,
-      "community_name": "QuantX",
-      "norm_label": "quantx",
+      "community_name": "Papayai",
+      "norm_label": "papayai",
       "_origin": "semantic",
-      "id": "docs_05_vyzkum_quantx"
+      "id": "docs_05_vyzkum_papayai"
     },
     {
       "label": "Trh: 31 200 OSV\u010c mezi ICT specialisty",
@@ -28177,7 +28177,7 @@
       "author": null,
       "contributor": null,
       "community": 45,
-      "community_name": "QuantX",
+      "community_name": "Papayai",
       "norm_label": "trh: 31 200 osvc mezi ict specialisty",
       "_origin": "semantic",
       "id": "docs_05_vyzkum_trh_osvc_ict"
@@ -28192,7 +28192,7 @@
       "author": null,
       "contributor": null,
       "community": 45,
-      "community_name": "QuantX",
+      "community_name": "Papayai",
       "norm_label": "tyme",
       "_origin": "semantic",
       "id": "docs_05_vyzkum_tyme"
@@ -28207,7 +28207,7 @@
       "author": null,
       "contributor": null,
       "community": 45,
-      "community_name": "QuantX",
+      "community_name": "Papayai",
       "norm_label": "wumo",
       "_origin": "semantic",
       "id": "docs_05_vyzkum_wumo"
@@ -28222,7 +28222,7 @@
       "author": null,
       "contributor": null,
       "community": 45,
-      "community_name": "QuantX",
+      "community_name": "Papayai",
       "norm_label": "cssz, pocet osvc a zmena pojistneho",
       "_origin": "semantic",
       "id": "docs_05_vyzkum_cssz"
@@ -28237,7 +28237,7 @@
       "author": null,
       "contributor": null,
       "community": 45,
-      "community_name": "QuantX",
+      "community_name": "Papayai",
       "norm_label": "csu, ict odbornici a jejich mzdy",
       "_origin": "semantic",
       "id": "docs_05_vyzkum_csu"
@@ -28252,7 +28252,7 @@
       "author": null,
       "contributor": null,
       "community": 45,
-      "community_name": "QuantX",
+      "community_name": "Papayai",
       "norm_label": "mezera na trhu je uzka",
       "_origin": "semantic",
       "id": "docs_05_vyzkum_mezera_na_trhu"
@@ -28267,7 +28267,7 @@
       "author": null,
       "contributor": null,
       "community": 45,
-      "community_name": "QuantX",
+      "community_name": "Papayai",
       "norm_label": "sazby a limity patri do konfigurace, ne do kodu",
       "_origin": "semantic",
       "id": "docs_05_vyzkum_sazby_v_konfiguraci"
@@ -28282,7 +28282,7 @@
       "author": null,
       "contributor": null,
       "community": 45,
-      "community_name": "QuantX",
+      "community_name": "Papayai",
       "norm_label": "hlidani limitu dph jako pojistka bez cisla",
       "_origin": "semantic",
       "id": "docs_06_penize_hlidani_limitu_dph"
@@ -34701,7 +34701,7 @@
       "id": "docs_04_plan_vykonove_riziko"
     },
     {
-      "label": "QuantX Brandmark (split leaf/shield glyph)",
+      "label": "Papayai Brandmark (split leaf/shield glyph)",
       "file_type": "concept",
       "source_file": "icons/icon-512.png",
       "source_location": null,
@@ -34710,10 +34710,10 @@
       "author": null,
       "contributor": null,
       "community": 92,
-      "community_name": "QuantX Brandmark (split leaf/shield glyph)",
-      "norm_label": "quantx brandmark (split leaf/shield glyph)",
+      "community_name": "Papayai Brandmark (split leaf/shield glyph)",
+      "norm_label": "papayai brandmark (split leaf/shield glyph)",
       "_origin": "semantic",
-      "id": "icons_icon_512_quantx_brandmark"
+      "id": "icons_icon_512_papayai_brandmark"
     },
     {
       "label": "Favicon 32x32 (browser tab mark)",
@@ -34725,7 +34725,7 @@
       "author": null,
       "contributor": null,
       "community": 92,
-      "community_name": "QuantX Brandmark (split leaf/shield glyph)",
+      "community_name": "Papayai Brandmark (split leaf/shield glyph)",
       "norm_label": "favicon 32x32 (browser tab mark)",
       "_origin": "semantic",
       "id": "icons_favicon_32_favicon"
@@ -34740,7 +34740,7 @@
       "author": null,
       "contributor": null,
       "community": 92,
-      "community_name": "QuantX Brandmark (split leaf/shield glyph)",
+      "community_name": "Papayai Brandmark (split leaf/shield glyph)",
       "norm_label": "apple touch icon 180x180",
       "_origin": "semantic",
       "id": "icons_icon_180_apple_touch_icon"
@@ -34755,7 +34755,7 @@
       "author": null,
       "contributor": null,
       "community": 92,
-      "community_name": "QuantX Brandmark (split leaf/shield glyph)",
+      "community_name": "Papayai Brandmark (split leaf/shield glyph)",
       "norm_label": "pwa icon 192x192",
       "_origin": "semantic",
       "id": "icons_icon_192_pwa_icon"
@@ -34770,7 +34770,7 @@
       "author": null,
       "contributor": null,
       "community": 92,
-      "community_name": "QuantX Brandmark (split leaf/shield glyph)",
+      "community_name": "Papayai Brandmark (split leaf/shield glyph)",
       "norm_label": "pwa icon 512x512 (master app icon)",
       "_origin": "semantic",
       "id": "icons_icon_512_pwa_icon"
@@ -34785,7 +34785,7 @@
       "author": null,
       "contributor": null,
       "community": 92,
-      "community_name": "QuantX Brandmark (split leaf/shield glyph)",
+      "community_name": "Papayai Brandmark (split leaf/shield glyph)",
       "norm_label": "maskable icon 512x512 (adaptive android icon)",
       "_origin": "semantic",
       "id": "icons_icon_maskable_maskable_icon"
@@ -34800,7 +34800,7 @@
       "author": null,
       "contributor": null,
       "community": 92,
-      "community_name": "QuantX Brandmark (split leaf/shield glyph)",
+      "community_name": "Papayai Brandmark (split leaf/shield glyph)",
       "norm_label": "small-size glyph simplification",
       "_origin": "semantic",
       "id": "icons_favicon_32_glyph_simplification"
@@ -34815,7 +34815,7 @@
       "author": null,
       "contributor": null,
       "community": 92,
-      "community_name": "QuantX Brandmark (split leaf/shield glyph)",
+      "community_name": "Papayai Brandmark (split leaf/shield glyph)",
       "norm_label": "rounded-square tile silhouette (baked-in squircle)",
       "_origin": "semantic",
       "id": "icons_icon_192_superellipse_tile"
@@ -34830,7 +34830,7 @@
       "author": null,
       "contributor": null,
       "community": 92,
-      "community_name": "QuantX Brandmark (split leaf/shield glyph)",
+      "community_name": "Papayai Brandmark (split leaf/shield glyph)",
       "norm_label": "dark monochrome visual identity (#0b0b0b ground, white mark)",
       "_origin": "semantic",
       "id": "icons_icon_512_dark_monochrome_identity"
@@ -34845,7 +34845,7 @@
       "author": null,
       "contributor": null,
       "community": 92,
-      "community_name": "QuantX Brandmark (split leaf/shield glyph)",
+      "community_name": "Papayai Brandmark (split leaf/shield glyph)",
       "norm_label": "maskable safe-zone padding",
       "_origin": "semantic",
       "id": "icons_icon_maskable_safe_zone_padding"
@@ -34956,7 +34956,7 @@
       "id": "docs_08_cim_nahradit_cas_zrychleni_startu"
     },
     {
-      "label": "P\u0159ejmenovat Etalon na QuantX",
+      "label": "P\u0159ejmenovat Etalon na Papayai",
       "file_type": "concept",
       "source_file": "docs/16-backlog.md",
       "source_location": "1",
@@ -34966,9 +34966,9 @@
       "contributor": null,
       "community": 93,
       "community_name": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
-      "norm_label": "prejmenovat etalon na quantx",
+      "norm_label": "prejmenovat etalon na papayai",
       "_origin": "semantic",
-      "id": "docs_16_backlog_prejmenovani_quantx"
+      "id": "docs_16_backlog_prejmenovani_papayai"
     },
     {
       "label": "P\u0159ihl\u00e1\u0161en\u00ed do GitHubu z appky",
@@ -89130,7 +89130,7 @@
       "source_location": null,
       "weight": 1.0,
       "_origin": "semantic",
-      "source": "readme_quantx",
+      "source": "readme_papayai",
       "target": "ios_readme_etalonui"
     },
     {
@@ -89185,7 +89185,7 @@
       "source_location": null,
       "weight": 1.0,
       "_origin": "semantic",
-      "source": "docs_05_vyzkum_quantx",
+      "source": "docs_05_vyzkum_papayai",
       "target": "docs_05_vyzkum_pet_vlastnosti"
     },
     {
@@ -89549,7 +89549,7 @@
       "weight": 1.0,
       "_origin": "semantic",
       "source": "readme_webova_appka",
-      "target": "readme_quantx"
+      "target": "readme_papayai"
     },
     {
       "relation": "conceptually_related_to",
@@ -90142,7 +90142,7 @@
       "source_location": null,
       "weight": 1.0,
       "_origin": "semantic",
-      "source": "icons_icon_512_quantx_brandmark",
+      "source": "icons_icon_512_papayai_brandmark",
       "target": "icons_favicon_32_favicon"
     },
     {
@@ -90153,7 +90153,7 @@
       "source_location": null,
       "weight": 1.0,
       "_origin": "semantic",
-      "source": "icons_icon_512_quantx_brandmark",
+      "source": "icons_icon_512_papayai_brandmark",
       "target": "icons_icon_180_apple_touch_icon"
     },
     {
@@ -90164,7 +90164,7 @@
       "source_location": null,
       "weight": 1.0,
       "_origin": "semantic",
-      "source": "icons_icon_512_quantx_brandmark",
+      "source": "icons_icon_512_papayai_brandmark",
       "target": "icons_icon_192_pwa_icon"
     },
     {
@@ -90175,7 +90175,7 @@
       "source_location": null,
       "weight": 1.0,
       "_origin": "semantic",
-      "source": "icons_icon_512_quantx_brandmark",
+      "source": "icons_icon_512_papayai_brandmark",
       "target": "icons_icon_512_pwa_icon"
     },
     {
@@ -90186,7 +90186,7 @@
       "source_location": null,
       "weight": 1.0,
       "_origin": "semantic",
-      "source": "icons_icon_512_quantx_brandmark",
+      "source": "icons_icon_512_papayai_brandmark",
       "target": "icons_icon_maskable_maskable_icon"
     },
     {
@@ -91517,7 +91517,7 @@
       "source_location": null,
       "weight": 1.0,
       "_origin": "semantic",
-      "source": "docs_01_koncept_quantx",
+      "source": "docs_01_koncept_papayai",
       "target": "docs_01_koncept_sest_problemu"
     },
     {
@@ -91583,7 +91583,7 @@
       "source_location": null,
       "weight": 1.0,
       "_origin": "semantic",
-      "source": "docs_05_vyzkum_quantx",
+      "source": "docs_05_vyzkum_papayai",
       "target": "docs_05_vyzkum_podklad_misto_faktury"
     },
     {
@@ -91594,7 +91594,7 @@
       "source_location": null,
       "weight": 1.0,
       "_origin": "semantic",
-      "source": "docs_05_vyzkum_quantx",
+      "source": "docs_05_vyzkum_papayai",
       "target": "docs_05_vyzkum_sazby_v_konfiguraci"
     },
     {
@@ -92001,7 +92001,7 @@
       "source_location": "1",
       "weight": 1.0,
       "_origin": "semantic",
-      "source": "docs_16_backlog_prejmenovani_quantx",
+      "source": "docs_16_backlog_prejmenovani_papayai",
       "target": "docs_16_backlog_klic_etalon_data"
     },
     {
@@ -92364,7 +92364,7 @@
       "source_location": null,
       "weight": 1.0,
       "_origin": "semantic",
-      "source": "docs_01_koncept_quantx",
+      "source": "docs_01_koncept_papayai",
       "target": "docs_01_koncept_etalon"
     },
     {
@@ -93244,7 +93244,7 @@
       "source_location": null,
       "weight": 1.0,
       "_origin": "semantic",
-      "source": "docs_05_vyzkum_quantx",
+      "source": "docs_05_vyzkum_papayai",
       "target": "docs_05_vyzkum_pruzkum_trhu"
     },
     {
@@ -93255,8 +93255,8 @@
       "source_location": "1",
       "weight": 1.0,
       "_origin": "semantic",
-      "source": "docs_05_vyzkum_quantx",
-      "target": "docs_16_backlog_prejmenovani_quantx"
+      "source": "docs_05_vyzkum_papayai",
+      "target": "docs_16_backlog_prejmenovani_papayai"
     },
     {
       "relation": "references",
@@ -95467,7 +95467,7 @@
       "weight": 1.0,
       "_origin": "semantic",
       "source": "readme_nahled_galerie",
-      "target": "readme_quantx"
+      "target": "readme_papayai"
     },
     {
       "relation": "references",
@@ -96566,7 +96566,7 @@
       "source_location": null,
       "weight": 1.0,
       "_origin": "semantic",
-      "source": "readme_quantx",
+      "source": "readme_papayai",
       "target": "_github_workflows_tym_workflow"
     },
     {
@@ -96787,7 +96787,7 @@
       "weight": 1.0,
       "_origin": "semantic",
       "source": "claude_znalostni_graf",
-      "target": "readme_quantx"
+      "target": "readme_papayai"
     },
     {
       "relation": "semantically_similar_to",
@@ -97754,7 +97754,7 @@
       "source_location": null,
       "weight": 1.0,
       "_origin": "semantic",
-      "source": "docs_05_vyzkum_quantx",
+      "source": "docs_05_vyzkum_papayai",
       "target": "docs_05_vyzkum_tyme"
     },
     {
@@ -97765,7 +97765,7 @@
       "source_location": null,
       "weight": 1.0,
       "_origin": "semantic",
-      "source": "docs_05_vyzkum_quantx",
+      "source": "docs_05_vyzkum_papayai",
       "target": "docs_05_vyzkum_wumo"
     },
     {
@@ -98403,7 +98403,7 @@
       "source_location": null,
       "weight": 1.0,
       "_origin": "semantic",
-      "source": "icons_icon_512_quantx_brandmark",
+      "source": "icons_icon_512_papayai_brandmark",
       "target": "icons_icon_512_dark_monochrome_identity"
     },
     {
@@ -98780,8 +98780,8 @@
       "source_file": "docs/08-cim-nahradit-cas.md"
     },
     {
-      "id": "etapy_vyvoje_quantx",
-      "label": "Etapy v\u00fdvoje QuantX, ka\u017ed\u00e1 s vlastn\u00ed zkou\u0161kou",
+      "id": "etapy_vyvoje_papayai",
+      "label": "Etapy v\u00fdvoje Papayai, ka\u017ed\u00e1 s vlastn\u00ed zkou\u0161kou",
       "nodes": [
         "docs_07_dodelani_etapa_1_cas",
         "docs_07_dodelani_etapa_2_penize",
@@ -98921,8 +98921,8 @@
       "source_file": "preview/logo.svg"
     },
     {
-      "id": "quantx_pwa_icon_set",
-      "label": "QuantX PWA install icon set (manifest + Apple + favicon)",
+      "id": "papayai_pwa_icon_set",
+      "label": "Papayai PWA install icon set (manifest + Apple + favicon)",
       "nodes": [
         "icons_favicon_32_favicon",
         "icons_icon_180_apple_touch_icon",
@@ -98988,7 +98988,7 @@
     },
     {
       "id": "tri_varianty_vyuziti",
-      "label": "T\u0159i varianty vyu\u017eit\u00ed QuantX a doporu\u010den\u00ed",
+      "label": "T\u0159i varianty vyu\u017eit\u00ed Papayai a doporu\u010den\u00ed",
       "nodes": [
         "docs_06_penize_varianta_1_osobni_nastroj",
         "docs_06_penize_varianta_2_produkt",
@@ -99047,10 +99047,10 @@
       "source_file": "docs/15-rozdelovnik-reporty-github.md"
     },
     {
-      "id": "quantx_dark_brand_system",
+      "id": "papayai_dark_brand_system",
       "label": "Dark monochrome brand system shared by all raster icons",
       "nodes": [
-        "icons_icon_512_quantx_brandmark",
+        "icons_icon_512_papayai_brandmark",
         "icons_icon_512_dark_monochrome_identity",
         "icons_icon_192_superellipse_tile",
         "icons_favicon_32_glyph_simplification"

@@ -23,10 +23,10 @@
    tokeny ve fragmentu adresy (#access_token=...&type=recovery) a fragment
    se na server neposílá, takže to celé musí zvládnout klient.
 
-   V OBALU PRO iOS (ios/QuantX) TAHLE CESTA NEEXISTUJE. Appka tam běží na
-   vlastním schématu quantx:// (viz ios/QuantX/README.md, oddíl o file://),
+   V OBALU PRO iOS (ios/Papayai) TAHLE CESTA NEEXISTUJE. Appka tam běží na
+   vlastním schématu papayai:// (viz ios/Papayai/README.md, oddíl o file://),
    kam odkaz z mailu nedosáhne vůbec: mail otevře Safari a to o schématu
-   quantx:// neví. Heslo se v tom obalu musí nastavit DŘÍV, v prohlížeči
+   papayai:// neví. Heslo se v tom obalu musí nastavit DŘÍV, v prohlížeči
    nad nasazenou adresou, nebo z dashboardu Supabase. Není to nedodělek
    téhle vrstvy, je to vlastnost vlastního schématu, a platí to i pro
    potvrzení účtu.
@@ -704,7 +704,7 @@ window.Etalon = window.Etalon || {};
       replaceState, ne location.hash: přiřazení do location.hash zakládá
       nový záznam v historii a ten starý, tedy ten s tokenem, by v ní
       zůstal ležet i se šipkou zpátky. Adresa se předává jako holý
-      fragment, aby zápis prošel i na file:// a v obalu na quantx://,
+      fragment, aby zápis prošel i na file:// a v obalu na papayai://,
       kde absolutní cesta hází SecurityError.
 
       PŘIZNANÁ MEZERA: na přístroji, který appku vidí poprvé

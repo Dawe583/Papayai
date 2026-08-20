@@ -36,13 +36,13 @@
    v celé appce (změřeno v preview/check.js: 17,9 % na iPhonu SE proti
    stropu 18).
 
-   V OBALU PRO iOS (ios/QuantX) SE ODKAZ Z MAILU NEOTEVŘE. Appka tam
-   běží na vlastním schématu quantx://, kam odkaz z mailu nedosáhne
+   V OBALU PRO iOS (ios/Papayai) SE ODKAZ Z MAILU NEOTEVŘE. Appka tam
+   běží na vlastním schématu papayai://, kam odkaz z mailu nedosáhne
    vůbec, takže se heslo musí nastavit dřív, v prohlížeči nad nasazenou
    adresou, nebo z dashboardu Supabase. Řádek "Poslat odkaz na nové
    heslo" tam tedy pošle mail, který se v telefonu otevře v Safari
    a do appky nevede. Je to vlastnost schématu, ne vada obrazovky;
-   napsané je to i v ios/QuantX/README.md.
+   napsané je to i v ios/Papayai/README.md.
    ============================================================ */
 
 window.Etalon = window.Etalon || {};

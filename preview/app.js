@@ -850,7 +850,7 @@ window.Etalon = window.Etalon || {};
     else if (klavesnice) usadZaostreni(cil, dozadu, zPohledu, zArg);
 
     try { location.hash = jmeno + (arg ? ':' + arg : ''); } catch (e) {}
-    document.title = (window.Etalon.jmeno || 'QuantX') + ', ' + (cil.dataset.nazev || jmeno);
+    document.title = (window.Etalon.jmeno || 'Papayai') + ', ' + (cil.dataset.nazev || jmeno);
   }
 
   /** Vykreslení jedné obrazovky. Chyba v modulu nesmí položit celou appku,

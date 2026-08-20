@@ -1,5 +1,5 @@
 /* ============================================================
-   QuantX, sdílené nářadí grafů.
+   Papayai, sdílené nářadí grafů.
 
    Krok 2 z plánu přestavby grafů. Do téhle chvíle si měřítko počítala
    každá z pěti obrazovek sama a pokaždé jinak, a každá si k tomu držela

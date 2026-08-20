@@ -264,7 +264,7 @@
      PROKLÁDÁNÍ SE U T4 A T5 NEZAVÁDÍ VŮBEC. MUI ho vypisuje jedině pro
      výchozí rodinu Roboto: createTypography.js:57 má podmínku
      fontFamily === defaultFontFamily a pro cizí písmo celou vlastnost
-     zahodí, aby nerozbila vyrovnávání párů. QuantX nese Space Grotesk.
+     zahodí, aby nerozbila vyrovnávání párů. Papayai nese Space Grotesk.
      Přísně vzato by tou podmínkou padlo prokládání i u T1, T3 a T6.
      Systém si je tam nechává, protože nese význam (stažená hlava velkého
      čísla, prostrkaný rytý popisek z doktríny), a zahazuje ho tam, kde by
@@ -1353,7 +1353,7 @@ input, textarea, select {
 
    VRSTVENÍ: DVOJKA, NE JEDNIČKA, A JE TO ODCHYLKA OD ZÁVAZNÉHO POPISU.
    Popis systému žádá z-index 1 a je to hodnota z ListSubheader.js:88.
-   V MUI stačí, protože obsah řádku tam žádný z-index nenese. V QuantX
+   V MUI stačí, protože obsah řádku tam žádný z-index nenese. V Papayai
    ho nese: krok 6 dal vrstvu stavu pod obsah, tedy .row > *, .item > *
    a .chk > * mají z-index 1 (viz oddíl výš). Nadpis a obsah řádku pak
    stojí v témž patře a rozhoduje pořadí ve značkách, kde je nadpis
@@ -3050,7 +3050,7 @@ body.plochy .skupina { background: var(--panel-a); }
   -webkit-appearance: none;
   appearance: none;
   /* Pole odpovídá za 200 ms (MUI shorter, createTransitions.js:29, doba
-     popisku pole). QuantX plovoucí popisek nemá, popisek stojí nad polem
+     popisku pole). Papayai plovoucí popisek nemá, popisek stojí nad polem
      natrvalo, takže tu dobu bere jediná odpověď, kterou pole na sáhnutí
      dává: ztmavnutí psací řádky pod textem. */
   transition: border-color var(--t-pole, 0.2s) var(--ease-out, ease);

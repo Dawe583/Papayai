@@ -1,7 +1,7 @@
 # Pojmenování appky a sekcí
 
 Zadavatel: názvy sekcí mají být srozumitelné, klidně anglické, a "Kasa" je
-špatně. Appka se jmenuje **QuantX**. Tenhle dokument je závazná mapa. Platí
+špatně. Appka se jmenuje **Papayai**. Tenhle dokument je závazná mapa. Platí
 pro viditelné popisky, ne pro vnitřní identifikátory.
 
 ## Zásada
@@ -42,7 +42,7 @@ V mapě stával i řádek Výkaz na **Timesheet**. Obrazovka zanikla se
 Kdyby se sem někdy vracelo, ať se vrátí i s měřením: do slotu v liště se
 TIMESHEET nevešel.
 
-Appka se jmenuje **QuantX**. Složka `lovec/` a jména skriptů v ní
+Appka se jmenuje **Papayai**. Složka `lovec/` a jména skriptů v ní
 zůstávají česky, jsou vnitřní.
 
 ## Proč se jméno appky mění jen na displeji
@@ -57,19 +57,35 @@ za rok nikdo "nedodělal".
 
 | Kde | Jak se to změnilo |
 | --- | --- |
-| `<title>` obou výstupů | QuantX |
-| jméno na ploše telefonu (`apple-mobile-web-app-title`) | QuantX |
-| manifest PWA, `name` a `short_name` | QuantX |
-| načítací obrazovka, rytý nápis pod medailonem | QuantX |
-| první spuštění, nadpis pod značkou | QuantX |
-| řádek "Zálohu QuantX" na obrazovce Data | QuantX |
-| hlavička galerie `/nahled` | QuantX |
-| docs a README | QuantX |
+| `<title>` obou výstupů | Papayai |
+| jméno na ploše telefonu (`apple-mobile-web-app-title`) | Papayai |
+| manifest PWA, `name` a `short_name` | Papayai |
+| načítací obrazovka, rytý nápis pod medailonem | Papayai |
+| první spuštění, nadpis pod značkou | Papayai |
+| řádek "Zálohu Papayai" na obrazovce Data | Papayai |
+| hlavička galerie `/nahled` | Papayai |
+| docs a README | Papayai |
+
+Appka se takhle jmenuje podruhé. Nejdřív byla Etalon, 14. srpna z ní byl
+QuantX, 20. srpna Papayai. Pokaždé se měnila jen ta první skupina, tedy
+jméno pro člověka, a pokaždé z jednoho místa. Kdyby se někdy měnilo
+potřetí, ať se to dělá zase tak: identifikátory zůstávají.
 
 Jedno místo, odkud se to bere: konstanta `JMENO` v `preview/build.py`.
 Za běhu je totéž ve `window.Etalon.jmeno`, které `build.py` nastaví dřív,
 než se načte `data.js` a moduly. Kdo píše text pro člověka, ať sáhne tam,
 ne aby si jméno psal do řetězce znovu.
+
+### Kde jméno QuantX v repozitáři pořád stojí
+
+Tři místa, a všechna schválně. Kdo je bude "dodělávat", ať si přečte
+tenhle odstavec dřív.
+
+| Kde | Proč |
+| --- | --- |
+| `supabase/migrations/0001` az `0003` | Skripty běží na produkci. Přepsaný spuštěný skript je horší než zastaralý komentář, viz hlavičku migrace 0004. |
+| `docs/16-backlog.md`, nadpis položky 1 | Záznam o hotovém úkolu ze 14. srpna, tedy historie. |
+| Routine v účtu, mimo repozitář | Text spouštěče přenáší člověk, viz `19-smycka.md`. |
 
 ### Co zůstalo a proč přesně
 

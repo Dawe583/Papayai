@@ -1,5 +1,5 @@
 /* ============================================================
-   QuantX, sklad: data do Supabase a zpátky. Kroky 14 a 16 z okruhu
+   Papayai, sklad: data do Supabase a zpátky. Kroky 14 a 16 z okruhu
    Databáze, položka 8 z docs/16-backlog.md.
 
    Sourozenec preview/gh.js a preview/ucet.js, psaný stejně schválně:
