@@ -159,14 +159,28 @@
 
   /* Rozbalovací řádky front se ťukají, takže drží cíl dotyku 44 bodů.
      Známku "dá se ťuknout" musí nést kresba sama, na dotykovém displeji
-     hover není: drobný rytý trojúhelníček polohy za souhrnem, v duchu
-     tečky u přepínače. */
+     hover není: drobná stříška za souhrnem, která se po otevření otočí.
+
+     KRESLÍ SE DVĚMA HRANAMI, NE ZNAKEM. Znak trojúhelníku by se musel
+     otáčet výměnou obsahu, tedy skokem, kdežto otočená hrana se dá
+     animovat; a hlavně je to táž stříška, jakou kreslí šipka harmoniky
+     v knihovně, takže se dvě místa v appce neliší o řez písma. Doba
+     225 ms je enteringScreen z MUI, tedy tatáž, jakou jede rozbalení. */
   .s-github .item[data-akce="fronta"] { box-sizing: border-box; min-height: 44px; align-items: center; }
   .s-github .item[data-akce="fronta"]::after {
-    content: "▾"; flex: none; margin-left: -6px; font-size: 11px; line-height: 1;
-    color: var(--ink-3); 
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-left: -2px;
+    border-right: 1px solid var(--ink-3);
+    border-bottom: 1px solid var(--ink-3);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform var(--t-plocha-in, 0.225s) var(--ease-out, ease);
   }
-  .s-github .item[data-akce="fronta"][aria-expanded="true"]::after { content: "▴"; }
+  .s-github .item[data-akce="fronta"][aria-expanded="true"]::after {
+    transform: translateY(1px) rotate(-135deg);
+  }
   .s-github .item > div { min-width: 0; }
   .s-github .item .txt,
   .s-github .item .sub { overflow-wrap: anywhere; }

@@ -128,6 +128,33 @@
      rozvržení. Zúžení klapek podle POČTU ČÍSLIC (výš) dotaz na šířku
      není, ptá se dat, a proto platí na obou zařízeních stejně. */
 
+  /* ===== KARTA V PLOŠE NESMÍ SPLASKNOUT =====
+     Změřená vada, ne kosmetika. Na telefonu je .stage svislý flex
+     s vlastním rolováním (app.css), takže je karta jeho položkou; a
+     protože má .q-karta v knihovně overflow: hidden, je její automatická
+     nejmenší výška nula, ne výška obsahu (CSS Flexbox: min-height: auto
+     platí jen při overflow: visible). Jakmile obsah desky přeroste okno,
+     srazí flex karty na nulu a jejich obsah zmizí pod ořezem.
+
+     Změřeno na sestavené appce: karta limitu DPH měla na 402 bodech
+     0 bodů výšky proti 74 na stole, karta daně 0 proti 76, a brána
+     shody z toho hlásila dva chybějící štítky a dvě chybějící karty.
+     Na stole se to nestane, protože tam je .stage mřížka a mřížka
+     položky nesráží; je to tedy přesně rozdíl mezi telefonem a stolem,
+     který doktrína zakazuje.
+
+     Karta se místo srážení nechá přetéct a plocha se odroluje. Rolování
+     je na téhle obrazovce normální stav, karta o nulové výšce ne.
+
+     PATŘÍ TO SEM JEN DOČASNĚ. Je to vlastnost součástky, ne obrazovky,
+     takže by pravidlo mělo bydlet v knihovně nebo v app.css u .stage;
+     dokud tam není, drží si ho každá obrazovka, která kartu nasadila.
+     Sráží se stejně tak Runway, Deadlines i Settings, viz zprávu. */
+  .s-kasa .q-karta,
+  .s-kasa-rok .q-karta,
+  .s-faktura .q-karta,
+  .s-faktura .q-toast { flex: none; }
+
   /* Řádek rozpadu nese místo holého popisku štítek stavu (.q-chip), a ten
      je plocha vysoká 24 bodů, ne text. Účaří z .list > .row by ji
      posadilo o šest bodů níž než číslo vedle ní, takže se řádky rozpadu

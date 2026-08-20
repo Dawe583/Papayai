@@ -148,6 +148,31 @@
 }
 
 /* ============================================================
+   STATICKÉ HÁČKY STAVŮ. .je-najeti, .je-stisk, .je-zaostreno
+
+   Součástka má šest stavů (klid, najetí, stisk, zaostření, vypnuto,
+   vybráno) a tři z nich se nedají ukázat bez ruky na myši: najetí,
+   stisk a zaostření z klávesnice. Vzorník je ale musí ukázat vedle
+   sebe, jinak se nedá posoudit, jestli drží pohromadě, a brána je musí
+   umět změřit na obou šířkách naráz.
+
+   ŘEŠÍ SE TO HÁČKEM, NE DRUHOU SADOU PRAVIDEL. Ke každému selektoru
+   s :hover, :active, :focus-visible a :focus-within stojí dvojče se
+   statickou třídou .je-najeti, .je-stisk nebo .je-zaostreno. Je to
+   týž řádek, tedy tytéž deklarace: pravidlo se nedá rozejít, protože
+   je jenom jedno. Kdyby vzorník stav opisoval vlastním stylem, rozešel
+   by se s knihovnou při první změně a nikdo by se to nedozvěděl.
+
+   Etalon tenhle vzor už zná: .pill:is(.stisk, :active) v oddílu
+   Tlačítko dělá totéž a je starší. Tady se jenom pojmenoval a rozšířil
+   na všech 27 stavových pravidel knihovny.
+
+   HÁČEK NENÍ STAV. Appka ho nesází a sázet nemá: skutečný stav si
+   prohlížeč nese sám. Kdo ho najde v preview/screens, ať ho smaže.
+   Patří do preview/knihovna.html a do bran, nikam jinam.
+   ============================================================ */
+
+/* ============================================================
    SPOLEČNÝ ZÁKLAD
 
    Zaostření z klávesnice. Etalon kreslí prstenec tuší (--ink)
@@ -167,7 +192,7 @@
     .q-polozka.klik, .q-nabidka-polozka, .q-strana, .q-vypinac,
     .q-zatrzitko, .q-radio, .q-jezdec-hlava, .q-pole-vstup, .q-vyber-vstup,
     .q-odkaz, .q-hvezda, .q-harmonika-hlava, .q-utrzek-kopie,
-.q-tabulka th.razeni):focus-visible, .q-tabulka th.razeni).je-zaostreno {
+    .q-tabulka th.razeni):is(:focus-visible, .je-zaostreno) {
   outline: var(--w-m) solid var(--prstenec) !important;
   outline-offset: 2px !important;
   z-index: 10;

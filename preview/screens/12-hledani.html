@@ -65,9 +65,10 @@
      z knihovny, tady se doplňuje jen zalomení dlouhého slova. */
   .s-hledani .q-polozka .telo { overflow-wrap: anywhere; }
 
-  /* Číslo vpravo od nálezu. Nezalomí se a drží tabulkové číslice, aby
-     se částky pod sebou srovnaly na řádu, ne na písmenu. */
-  .s-hledani .q-polozka > .akce { white-space: nowrap; color: var(--ink-2); }
+  /* Číslo vpravo od nálezu. Nezalomí se; tuš i velikost si bere z řádku,
+     protože je to údaj, ne poznámka. Tabulkové číslice nese třída .tab
+     z etalonu, aby se částky pod sebou srovnaly na řádu, ne na písmenu. */
+  .s-hledani .q-polozka > .akce { white-space: nowrap; }
 
   /* Nálezy si berou volné místo pod polem. Se skupinami se tím nehne
      nic, protože se roste jen do plusu, ale prázdno se v tom místě

@@ -122,6 +122,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     setTimeout(function () { radek.classList.remove('prirustek'); }, 380);
   }
 
+  /** Součástka, která se na místě proměnila v jinou. Nepřijíždí, vyroste:
+      .prijel je v pohyb.css MUI Grow, tedy scale 0.75 na 1 za 225 ms,
+      a knihovna ho zná u štítku, odznaku, podobizny a hvězdy. Třídu
+      nasazuje modul, takže si ji musí i sundat, jinak by výplň animace
+      zůstala ležet a příště by se nespustila. Dvě stě šedesát je 225
+      a k tomu rezerva na snímek, ve kterém se animace teprve rozjede. */
+  function vyrost(x) {
+    if (!x || P.bezPohybu()) return;
+    x.classList.remove('prijel');
+    void x.offsetWidth;   // bez přepočtu by se animace nespustila znovu
+    x.classList.add('prijel');
+    setTimeout(function () { x.classList.remove('prijel'); }, 260);
+  }
+
   /** Odkrytí se pohybem. Součástka, která se objeví, musí přijet, ne
       skočit, a atribut hidden se animovat nedá: mezi none a blokem není
       nic mezi. Pohyb se proto nasadí až v tom kroku, kdy prvek opravdu
@@ -494,8 +508,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // který něco znamená; v klidu je štítek neutrální a tečka se
     // nekreslí vůbec. Text se píše do vnitřního span, ne do štítku,
     // jinak by se s ním přepsala i tečka.
+    // Když se stav přehodí, štítek vyroste: je to jiná součástka na
+    // témž místě, ne přepsané slovo, a přepsané slovo se nedá poznat
+    // koutkem oka. Roste jenom při změně, ne při každém překreslení.
     var chip = p(el, 'stavChip');
-    if (chip) chip.classList.toggle('pozor', bezi);
+    if (chip && chip.classList.contains('pozor') !== bezi) {
+      chip.classList.toggle('pozor', bezi);
+      vyrost(chip);
+    }
     ukaz(el, 'tecka', bezi);
     // Neurčitý pruh běží jen při nahrávání. Délka nahrávky je známá až
     // v okamžiku, kdy se pustí medailon, takže určitý pruh by musel
@@ -517,7 +537,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // není na co čekat.
     kresliCekani(el);
     pis(el, 'napoveda', napovedaZapisu());
-    ukaz(el, 'zpatky', !bezi);
+    objev(el, 'zpatky', !bezi);
   }
 
   /** Srovnání s rámem. Volá se z pozorovatele hned, jak se medailon
@@ -887,10 +907,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // žádné není. Jméno stojí celé v patě karty, tak je iniciála pro
     // oči a odečítač ji přeskočí.
     var ini = p(el, 'otevrenyIni');
-    if (ini) {
-      ini.hidden = !w.kdo;
-      if (w.kdo) ini.textContent = iniciala(w.kdo);
-    }
+    if (ini) ini.hidden = !w.kdo;
+    if (w.kdo) pis(el, 'otevrenyIni', iniciala(w.kdo));
   }
 
   O.hromadka = {
@@ -947,8 +965,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       // Potvrdit vše nemá co potvrzovat, když je Inbox prázdný.
       // Psaní rukou zůstává, to je jediná cesta, jak sem něco dostat
-      // bez hlasu.
-      ukaz(el, 'potvrdit', ceka.length > 0);
+      // bez hlasu. Tlačítko se objevuje s prvním zápisem, takže přijede
+      // shora jako každý řádek, který v ploše přibyl.
+      objev(el, 'potvrdit', ceka.length > 0);
 
       // Pod počtem stával řádek "Naposledy zapsáno na 001 Klient A".
       // Vysvětloval, odkud bere novyZapis() návrh, když v textu není

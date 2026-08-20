@@ -190,7 +190,13 @@
         <div class="pair mt4">
           <div class="hstack between">
             <span class="lbl">Další krok</span>
-            <button class="q-chip mala klik prijel" type="button"
+            <!-- Bez .prijel schválně. Příchod má výplň both, takže by
+                 po dojezdu držel svůj poslední transform napořád a
+                 přebil by zamáčknutí (.q-chip.klik:active { scale 0.96 }
+                 v pohyb.css i posun o bod z etalonu): animace přebíjí
+                 přechod, ne naopak. Štítek přijíždí s celou dráhou,
+                 kterou nese .najezd na .stage, a to stačí. -->
+            <button class="q-chip mala klik" type="button"
                     data-akce="checklist" data-p="seznam">Seznam 3 z 5</button>
           </div>
           <input class="psaci" data-pole="krok" value="Poslat náhled ke schválení." aria-label="Další krok">
