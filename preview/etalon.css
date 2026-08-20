@@ -287,218 +287,290 @@
    spolehlivá odpověď na otázku, jak je displej v rámečku široký. */
 .phone { --pad-x: 16px; }
 
-/* Skin Den, bílý smalt */
+/* ============================================================
+   SKINY. Tady skončil skeuomorfismus.
+
+   Do 20. srpna nesly oba skiny materiál: broušený kov, sklo, smalt,
+   zrno, odlesky, panty. David to pustil větou "uz se nemusíš držet toho
+   skeumorphismu a klidne to předělat, tak aby tam ty komponenty z tech
+   knihoven zapadali". Minimalismus zůstal povinný, materiál ne.
+
+   PROČ SE TO NEDĚLÁ PŘEPSÁNÍM VŠECH PRAVIDEL. Materiál v tomhle souboru
+   nekreslí pravidla, kreslí ho tokeny: 31 přechodů čte --panel-a
+   a --panel-b, 53 stínů čte --hi a --sh, rytina čte --engrave. Když se
+   dvojice tokenů srovná na jednu barvu, přechod se stane plochou, a když
+   se odlesk s stínem srovná na průhlednou, zkosení zmizí. Zploštění se
+   tím drží na jednom místě, dá se přečíst a dá se vrátit. Jména tokenů
+   proto zůstávají, i když už žádný z nich nenese materiál; přejmenování
+   by bylo 84 zásahů do pravidel bez jediné změny na obrazovce.
+
+   ODKUD JSOU BARVY. Nic tu není vymyšlené. Světlý skin bere plochy
+   z HeroUI 2.4.26 (dist/colors/semantic.js:175 az 208, tedy background,
+   content1 az content4 nad stupnicí zinc) a tuš z MUI 9.3.1
+   (styles/createPalette.js:25 az 32). Tmavý skin bere plochy z téhož
+   HeroUI (semantic.js:209 az 242) a tuš z MUI (createPalette.js:64 az 70).
+   Linka je HeroUI divider, tedy 0.15.
+
+   JEDNA VĚDOMÁ ODCHYLKA, a je měřená. MUI má text.disabled na krytí 0.38,
+   což na bílé dá #9e9e9e a kontrast 2.85:1. Rytý mikropopisek --ink-3 je
+   ale běžný text, ne vypnutý ovladač, a brána preview/check.js měří
+   drobný text na 4.5:1. Tuš 3 proto bere krytí 0.6, tedy #666666
+   a 5.74:1. Krytí 0.38 zůstává jako --ink-vyp a používá se jedině tam,
+   kde je ovladač doopravdy vypnutý; vypnutý ovladač nemusí projít
+   kontrastem, protože nenese informaci, kterou by šlo přečíst jinde.
+   ============================================================ */
+
+/* Skin Den, bílá plocha */
 :root, .skin-den {
-  --panel-a: #f4f4f4;
-  --panel-b: #e2e2e2;
-  --surf-a: #f8f8f8;
-  --surf-b: #dedede;
-  --well-a: #dcdcdc;
-  --well-b: #f0f0f0;
-  --hi: rgba(255, 255, 255, 0.95);
-  --sh: rgba(0, 0, 0, 0.28);
-  --ink: #0a0a0a;
-  --ink-2: #565656;
-  /* Rytý mikropopisek musí projít 4.5:1 i proti nejtmavšímu skutečně
-     vykreslenému místu panelu, tedy pravému dolnímu rohu, kde se sejde
-     tmavší konec přechodu se ztmavením smaltu k okraji. Měřeno na
-     pixelech, ne na tokenech: #646464 tam dávalo 4.48:1, tohle 4.67:1. */
-  --ink-3: #606060;
-  /* Tuš nevybraného segmentu voliče. Vnitřní stín drážky (inset 3px 3px
-     8px) podklad pod desetibodovým textem ztmavuje, takže tuš 3 tam má
-     jen tolik, co jí zbude: měřeno na pixelech pod písmeny v živé appce
-     4.72 až 4.90:1 ve Dni a 4.59 až 4.99:1 v Noci, tedy nad laťkou
-     4.5:1, ale bez jediné desetiny rezervy. Vlastní tuš je tam kvůli té
-     rezervě a kvůli tomu, aby nevybraný segment nesl i váhu volby, ne
-     jen polohu jezdce; s ní je to 7.7 až 9.4:1.
-     První znění tohohle komentáře tvrdilo, že tuš 3 tam padá na 2.9:1
-     proti podkladu kolem #B0B0B0. To číslo se neopakovalo: stín drážky
-     k řádku písmen takhle hluboko nedosáhne. Hlídá to preview/check.js
-     měřením drobného textu na vykreslených pixelech, ne token. */
-  --ink-volic: #3e3e3e;
-  /* Tuš potlačeného textu na povrchu předmětu, tedy na skle a na oceli
-     (--surf-a až --surf-b), ne na panelu. Ve Dni je povrch světlejší než
-     panel, takže tuš 3 na něm drží (změřeno 5.13 až 5.62:1 na pultu
-     Scenarios) a hodnota je táž. V Noci je to obráceně, viz skin Noc. */
-  --ink-3-surf: #606060;
-  /* Vlasová linka. Hodnota je z HeroUI 2.4.26, semantická barva divider
-     ve světlém motivu, viz scratchpad/ui/_heroui_theme/package/dist/
-     colors.js:186 (rgba(17, 17, 17, 0.15)); tloušťku 1 bod má tamtéž
-     default-layout.js:29 jako dividerWeight.
+  /* Plochy. Čtyři stupně, ne dva materiály. HeroUI je jmenuje content1
+     az content4; appka je používá takhle:
+     1 displej, 2 karta a pole, 3 najetá karta a hlavička tabulky,
+     4 vybraný řádek a stopa grafu. */
+  --plocha-1: #ffffff;
+  --plocha-2: #f4f4f5;  /* zinc 100 */
+  --plocha-3: #e4e4e7;  /* zinc 200 */
+  --plocha-4: #d4d4d8;  /* zinc 300 */
 
-     Změna proti dosavadním rgba(0, 0, 0, 0.13) je malá a dá se spočítat:
-     na panelu #EDEDED dá stará linka 237 * 0,87 = 206, nová
-     0,15 * 17 + 0,85 * 237 = 204. Dva stupně šedi, tedy o 2,4 procenta
-     hustší rytina; není to nová barva, je to doladění.
+  /* Stará jména ploch. Dvojice mají obě půlky stejné, takže z každého
+     přechodu vyjde jednolitá barva. */
+  --panel-a: #ffffff;
+  --panel-b: #ffffff;
+  --surf-a: #f4f4f5;
+  --surf-b: #f4f4f5;
+  --well-a: #f4f4f5;
+  --well-b: #f4f4f5;
 
-     V NOCI SE NESAHÁ, viz skin Noc níž. Tam je linka rgba(0, 0, 0, 0.8)
-     a model rytiny je obrácený (tmavá drážka se světlou hranou), kdežto
-     HeroUI kreslí v tmavém motivu světlou linku rgba(255, 255, 255, 0.15).
-     Převzetí té hodnoty by v Noci otočilo směr světla. */
+  /* Zkosení. Průhledné, takže 53 stínů, které je čtou, nekreslí nic. */
+  --hi: transparent;
+  --sh: transparent;
+
+  /* Tuš. MUI light.text, viz hlavičku. */
+  --ink: rgba(0, 0, 0, 0.87);
+  --ink-2: rgba(0, 0, 0, 0.7);
+  --ink-3: rgba(0, 0, 0, 0.6);
+  --ink-vyp: rgba(0, 0, 0, 0.38);
+  --ink-volic: rgba(0, 0, 0, 0.7);
+  --ink-3-surf: rgba(0, 0, 0, 0.6);
+
+  /* Linka. HeroUI divider, tloušťku 1 bod má tamtéž dividerWeight.
+     Druhá linka zkosení (--rule-l) je průhledná: plochá linka je jedna
+     čára, ne drážka se světlou hranou. */
   --rule-d: rgba(17, 17, 17, 0.15);
-  --rule-l: rgba(255, 255, 255, 0.92);
-  /* Nepopsaná dráha ukazatele. Vlasová linka na to nestačí, musí projít
-     3:1 jako netextový prvek, jinak není poznat, kde ukazatel končí. */
-  --track: #888888;
+  --rule-l: transparent;
 
-  /* Sklo nad ciferníkem. Ostrý pruh nahoře, slabé prosvětlení dole.
-     Ciferník je světlý, takže pruh má málo místa zesvětlat. Nese ho
-     proto ostrá spodní hrana pruhu, ne jeho jas. */
-  --glass-hi: 0.55;
-  --glass-mid: 0.28;
-  --glass-lift: 0.15;
+  /* Nepopsaná dráha ukazatele. Netextový prvek, laťka 3:1. */
+  --track: #71717a;  /* zinc 500 */
 
-  /* Broušený kov, síla vlákna. Na světlém povrchu nese kresbu tmavá rýha,
-     protože světlá strana je skoro bílá a nemá kam zesvětlat. */
-  --brush-op: 0.11;
-  --sheen-hi: 0.16;
-  --sheen-lo: 0.11;
-  --steel:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, var(--sheen-hi)) calc(17% + var(--tilt) * 8%),
-      rgba(255, 255, 255, 0) calc(39% + var(--tilt) * 8%),
-      rgba(0, 0, 0, 0) calc(60% + var(--tilt) * 8%),
-      rgba(0, 0, 0, var(--sheen-lo)) calc(82% + var(--tilt) * 8%),
-      rgba(0, 0, 0, 0) 100%),
-    linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  /* Materiálové koeficienty. Nula znamená, že se sklo, kov ani zrno
+     nekreslí. Tokeny zůstávají, aby pravidla, která je čtou, dál
+     počítala; jen jim vychází nic. */
+  --glass-hi: 0;
+  --glass-mid: 0;
+  --glass-lift: 0;
+  --brush-op: 0;
+  --sheen-hi: 0;
+  --sheen-lo: 0;
+  --steel: none;
+  --smalt: transparent;
 
-  /* Smalt. Skutečná smaltovaná deska tmavne k okrajům, protože se od nich
-     odráží míň světla. Musí to zůstat na hranici viditelnosti, jinak to
-     ubere kontrast rytému popisku dole u lišty. */
-  --smalt: rgba(0, 0, 0, 0.022);
+  /* Rytina. V ploché sazbě není: text leží na ploše, nikam se nezarývá. */
+  --engrave: none;
+  --engrave-2: none;
+  --ryt-kresba: none;
 
-  /* Rytina do desky: tmavá hrana nahoře, světlá dole. Světlo je vlevo
-     nahoře, takže stěna zářezu odvrácená od světla je nahoře. */
-  --engrave: 0 -1px 1px rgba(0, 0, 0, 0.26), 0 1px 0 rgba(255, 255, 255, 0.95);
-  /* Táž rytina pro kresbu, ne pro písmo. Text si spodní světlou hranu
-     zářezu bere text-shadow, kresba ji musí vzít filtrem, protože stín
-     má kopírovat tahy, ne rámeček prvku. Jediný průchod schválně:
-     nese ho čtveřice značek v liště a značka prázdného stavu na každé
-     obrazovce, tedy věci, co se překreslují, a druhý průchod by je
-     stál rastrování navíc. Ze dvojice v --engrave se proto bere ta
-     hrana, která na svém podkladu vůbec je vidět. */
-  --ryt-kresba: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.95));
-  /* Tentýž zářez v okamžiku, kdy do něj něco dosedne. Není hlubší
-     natrvalo, jen na tu chvíli chytne horní stěna delší stín. Nese ho
-     číslo, které právě dojelo, viz odezva na změnu hodnoty. */
-  --engrave-2: 0 -2px 2px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255, 255, 255, 0.98);
-  /* Zastínění pod prstem a pod ukazovátkem. Ruka nad deskou vrhá stín,
-     takže to v obou skinech ztmavuje, stejně jako vlasová linka
-     --rule-d. Na Noci musí být hustší, protože na tmavém povrchu se
-     malý rozdíl ztratí.
-
-     0.05 NA 0.04 A JE TO ZMĚŘENÉ, NE UHLAZENÉ. Hodnota je z MUI 9.3.1,
-     palette.action.hoverOpacity ve světlém motivu, viz
-     scratchpad/ui/_mui_material/package/styles/createPalette.js:47.
-     Důvod je kontrastní. Od kroku 6 leží stav řádku na vrstvě pod
-     obsahem a preview/check.js ji umí změřit i ve zvýrazněném stavu.
-     Změřeno v galerii na 286 políčkách textu ve dvou skinech: se
-     starými 0.05 padlo pod laťku 4.5:1 PĚT políček, která v klidu
-     prošla (Audit "posun" 4.90 na 4.37, Runway "40 %" 4.95 na 4.41,
-     Audit "ztráta" 4.95 na 4.41, Audit "příležitost" a Deadlines
-     5.04 na 4.50); se 0.04 padne jediné a chybí mu šestnáct
-     desetitisícin. Všechno jsou to podřádky tuší 3, která má nad
-     laťkou zhruba 0,40 rezervy.
-     V NOCI SE NESAHÁ. Tam je stav 0.32 a ztmavení podkladu kontrast
-     světlého textu ZVYŠUJE, takže v Noci nepadlo ani jedno políčko. */
+  /* Dotek. MUI light.action.hover, tedy krytí 0.04. */
   --dotek: rgba(0, 0, 0, 0.04);
-  --page: #ececec;
+  --vybrano: rgba(0, 0, 0, 0.08);   /* MUI action.selected */
+  --zaostreno: rgba(0, 0, 0, 0.12); /* MUI action.focus */
+
+  /* Plocha kolem rámu přístroje. */
+  --page: #f4f4f5;
 }
 
-/* Skin Noc, černě eloxované tělo */
+/* Skin Noc, černá plocha */
 .skin-noc {
-  --panel-a: #1b1b1b;
-  --panel-b: #070707;
-  --surf-a: #262626;
-  --surf-b: #0d0d0d;
-  --well-a: #060606;
-  --well-b: #1e1e1e;
-  --hi: rgba(255, 255, 255, 0.13);
-  --sh: rgba(0, 0, 0, 0.85);
-  --ink: #f4f4f4;
-  --ink-2: #a2a2a2;
-  /* Totéž na tmavém skinu, proti nejsvětlejšímu skutečnému místu panelu.
-     Token sám dával 4.54:1, jenže přes panel jde ještě zrno, které ho
-     v nejhorším bodě zesvětlí. Naměřeno 4.40:1, což je pod laťkou.
-     #878787 vrací 4.64:1. */
-  --ink-3: #878787;
-  /* Tuš nevybraného segmentu voliče, viz Den. V Noci drážku uvnitř
-     nezhoršuje stín, ale vnitřní světlo (inset -3px -3px 8px --hi),
-     a rezerva vychází stejně těsně. */
-  --ink-volic: #b4b4b4;
-  /* Tuš potlačeného textu na povrchu předmětu. Táž past jako u voliče,
-     jen o vrstvu vedle: povrch v Noci je světlejší než panel (--surf-a
-     #262626 proti --panel-a #1b1b1b), takže tuš 3 tam měla na popiscích
-     pultu Scenarios jen 4.10 až 4.48:1, tedy pod laťkou 4.5:1. Token
-     proti panelu přitom hlásil 4.79:1, což je přesně to "token lže ve
-     prospěch návrhu" z 03-design.md. Měřeno na pixelech pod písmeny
-     v galerii, tohle proti nejsvětlejšímu místu vrací kolem 5:1. */
-  --ink-3-surf: #979797;
-  --rule-d: rgba(0, 0, 0, 0.8);
-  --rule-l: rgba(255, 255, 255, 0.07);
-  --track: #626262;
+  --plocha-1: #18181b;  /* HeroUI dark content1, zinc 900 */
+  --plocha-2: #27272a;  /* zinc 800 */
+  --plocha-3: #3f3f46;  /* zinc 700 */
+  --plocha-4: #52525b;  /* zinc 600 */
 
-  --glass-hi: 0.11;
-  --glass-mid: 0.05;
-  --glass-lift: 0.06;
+  /* Displej je v Noci čerň, ne zinc 900: HeroUI má background.DEFAULT
+     na #000000 a appka je celoobrazovková, takže displej JE pozadí.
+     Karta nad ním je content1. */
+  --panel-a: #000000;
+  --panel-b: #000000;
+  --surf-a: #18181b;
+  --surf-b: #18181b;
+  --well-a: #27272a;
+  --well-b: #27272a;
 
-  /* Na tmavém povrchu nese kresbu naopak světlá hrana vlákna, a protože
-     bílá na černé skáče v absolutních číslech víc, je síla nižší. */
-  --brush-op: 0.085;
-  --sheen-hi: 0.075;
-  --sheen-lo: 0.28;
-  --steel:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, var(--sheen-hi)) calc(17% + var(--tilt) * 8%),
-      rgba(255, 255, 255, 0) calc(39% + var(--tilt) * 8%),
-      rgba(0, 0, 0, 0) calc(60% + var(--tilt) * 8%),
-      rgba(0, 0, 0, var(--sheen-lo)) calc(82% + var(--tilt) * 8%),
-      rgba(0, 0, 0, 0) 100%),
-    linear-gradient(145deg, var(--surf-a), var(--surf-b));
+  --hi: transparent;
+  --sh: transparent;
 
-  --smalt: rgba(0, 0, 0, 0.30);
+  /* Tuš. HeroUI dark foreground pro hlavní, MUI dark.text pro zbytek.
+     Krytí 0.55 u tuše 3 je opět kvůli laťce 4.5:1: MUI má 0.5, což na
+     černé dá 6.1:1 a projde taky, ale rezerva je menší než na pixelech
+     karty, kde podklad není čistě černý. */
+  --ink: #ecedee;
+  --ink-2: rgba(255, 255, 255, 0.7);
+  --ink-3: rgba(255, 255, 255, 0.55);
+  --ink-vyp: rgba(255, 255, 255, 0.38);
+  --ink-volic: rgba(255, 255, 255, 0.7);
+  --ink-3-surf: rgba(255, 255, 255, 0.6);
 
-  /* Stejná fyzika jako v Dni: stín nahoře, světlo dole. Neobrací se,
-     obrací se jen materiál. */
-  --engrave: 0 -1px 0 rgba(0, 0, 0, 0.92), 0 1px 0 rgba(255, 255, 255, 0.11);
-  /* Viz Den. V Noci je panel u lišty skoro černý, takže tmavá horní
-     hrana zářezu na něm nemá co ztmavit a nese kresbu světlá spodní. */
-  --ryt-kresba: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.14));
-  --engrave-2: 0 -2px 2px rgba(0, 0, 0, 1), 0 1px 0 rgba(255, 255, 255, 0.17);
-  --dotek: rgba(0, 0, 0, 0.32);
-  --page: #0b0b0b;
+  /* V Noci se linka otáčí: HeroUI kreslí v tmavém motivu světlou čáru
+     rgba(255, 255, 255, 0.15). Skeuomorfní verze tu měla tmavou drážku
+     se světlou hranou, ta končí spolu s materiálem. */
+  --rule-d: rgba(255, 255, 255, 0.15);
+  --rule-l: transparent;
+
+  --track: #a1a1aa;  /* zinc 400, na černé 3:1 s rezervou */
+
+  --glass-hi: 0;
+  --glass-mid: 0;
+  --glass-lift: 0;
+  --brush-op: 0;
+  --sheen-hi: 0;
+  --sheen-lo: 0;
+  --steel: none;
+  --smalt: transparent;
+
+  --engrave: none;
+  --engrave-2: none;
+  --ryt-kresba: none;
+
+  /* MUI dark.action: hover 0.08, selected 0.16, focus 0.12. */
+  --dotek: rgba(255, 255, 255, 0.08);
+  --vybrano: rgba(255, 255, 255, 0.16);
+  --zaostreno: rgba(255, 255, 255, 0.12);
+
+  --page: #000000;
 }
 
-/* ===== Hloubky. Používají se jen na skutečné předměty. ===== */
-.e1 { box-shadow: -4px -4px 10px var(--hi), 5px 6px 12px var(--sh); }
-.e2 { box-shadow: -9px -9px 20px var(--hi), 11px 13px 27px var(--sh); }
-.e3 { box-shadow: -13px -13px 27px var(--hi), 16px 19px 38px var(--sh); }
-.ein { box-shadow: inset 6px 6px 14px var(--sh), inset -6px -6px 14px var(--hi); }
+/* ============================================================
+   AKCENT A STAVOVÉ BARVY. Nezávisí na skinu v odstínu, jen v tom,
+   která hodnota ze stupnice se vezme, aby text na ní prošel.
 
-/* Systémová nastavení. Bere se jen snížení průhlednosti, protože to
-   je vzhled. Snížení pohybu appka vědomě ignoruje, rozhodnutí Davida
-   ze 14. srpna (docs/16-backlog.md, položka 7): animace a efekty běží
-   všude, bez omezení a výjimek. */
-
-/* Snížení průhlednosti zploští sklo na plnou plochu. */
-@media (prefers-reduced-transparency: reduce) {
-  :root, .skin-den, .skin-noc {
-    --glass-hi: 0;
-    --glass-mid: 0;
-    --glass-lift: 0;
-  }
+   Stupnice jsou HeroUI 2.4.26, dist/colors/{blue,green,yellow,red}.js.
+   Modrá 500 je zároveň HeroUI focus.DEFAULT, takže prstenec zaostření
+   a hlavní akcent jsou z definice táž barva a nedají se rozejít.
+   ============================================================ */
+:root, .skin-den {
+  --akcent: #006fee;        /* blue 500 */
+  --akcent-tuz: #ffffff;    /* text na akcentu */
+  --akcent-tich: #e6f1fe;   /* blue 50, podklad tichého štítku */
+  --akcent-tich-tuz: #004493; /* blue 700, text na něm, 8.6:1 */
+  --uspech: #17c964;
+  --uspech-tich: #e8faf0;
+  --uspech-tich-tuz: #0e793c;
+  --varovani: #f5a524;
+  --varovani-tich: #fefce8;
+  --varovani-tich-tuz: #936316;
+  --pozor: #f31260;
+  --pozor-tich: #fee7ef;
+  --pozor-tich-tuz: #a2003c;
 }
 
-/* Plochý režim zahazuje přechody, stíny a zrno (03-design.md,
-   Přístupnost bod 7). Sráží je pohyb.css, ale jen box-shadow
-   a text-shadow; rytina kresby je filtr, a na ten to pravidlo nesahá,
-   takže by naplocho zůstal jediný stín v celé appce. Vypíná se proto
-   tady, u tokenu, který ho drží. Sílu má selektor dost: skiny sázejí
-   token na tělo jednou třídou (.skin-den, .skin-noc), tenhle přidává
-   ke třídě ještě jméno prvku, takže je o krok silnější a přebije je
-   bez ohledu na pořadí v souboru. */
+.skin-noc {
+  --akcent: #338ef7;        /* blue 400, na černé čitelnější než 500 */
+  --akcent-tuz: #000000;
+  --akcent-tich: #002e62;   /* blue 800 */
+  --akcent-tich-tuz: #99c7fb; /* blue 200 */
+  --uspech: #45d483;
+  --uspech-tich: #095028;
+  --uspech-tich-tuz: #a2e9c1;
+  --varovani: #f7b750;
+  --varovani-tich: #62420e;
+  --varovani-tich-tuz: #fbdba7;
+  --pozor: #f54180;
+  --pozor-tich: #610726;
+  --pozor-tich-tuz: #faa0bf;
+}
+
+/* ============================================================
+   TVAR A HLOUBKA.
+
+   Rádiusy jsou HeroUI default-layout.js:44 az 48, tedy 8, 12 a 14.
+   Tloušťky linek tamtéž, borderWidth 1, 2 a 3.
+
+   Stíny mají dvě sady a každá má svůj úkol. HeroUI kreslí měkký široký
+   stín, který nedělá hloubku, ale odděluje vyskakovací plochu od
+   podkladu; ten se používá u nabídek, dialogů a bublin. MUI kreslí
+   elevaci Material Designu ve 25 stupních; z nich si appka bere pět,
+   protože víc stupňů by v minimalismu nikdo nerozeznal. Vzorec je
+   MUI styles/shadows.js:11, tři vrstvy s krytím 0.2, 0.14 a 0.12.
+
+   V Noci se MUI elevace skoro nevidí, protože stín na černé nemá kam
+   ztmavit. Proto tam přebírá práci linka: karta v Noci má obrys
+   z --rule-d, ve Dni stín. Je to táž věc řečená prostředkem, který na
+   daném podkladu funguje, ne dva různé návrhy.
+   ============================================================ */
+:root {
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 14px;
+  --r-plny: 9999px;
+  --w-s: 1px;
+  --w-m: 2px;
+  --w-l: 3px;
+
+  /* MUI elevace 1, 2, 4, 8 a 16. */
+  --e-1: 0 2px 1px -1px rgba(0,0,0,0.2), 0 1px 1px 0 rgba(0,0,0,0.14), 0 1px 3px 0 rgba(0,0,0,0.12);
+  --e-2: 0 3px 1px -2px rgba(0,0,0,0.2), 0 2px 2px 0 rgba(0,0,0,0.14), 0 1px 5px 0 rgba(0,0,0,0.12);
+  --e-4: 0 2px 4px -1px rgba(0,0,0,0.2), 0 4px 5px 0 rgba(0,0,0,0.14), 0 1px 10px 0 rgba(0,0,0,0.12);
+  --e-8: 0 5px 5px -3px rgba(0,0,0,0.2), 0 8px 10px 1px rgba(0,0,0,0.14), 0 3px 14px 2px rgba(0,0,0,0.12);
+  --e-16: 0 8px 10px -5px rgba(0,0,0,0.2), 0 16px 24px 2px rgba(0,0,0,0.14), 0 6px 30px 5px rgba(0,0,0,0.12);
+
+  /* HeroUI boxShadow small, medium a large, světlá varianta. */
+  --h-s: 0 0 5px 0 rgb(0 0 0 / 0.02), 0 2px 10px 0 rgb(0 0 0 / 0.06), 0 0 1px 0 rgb(0 0 0 / 0.3);
+  --h-m: 0 0 15px 0 rgb(0 0 0 / 0.03), 0 2px 30px 0 rgb(0 0 0 / 0.08), 0 0 1px 0 rgb(0 0 0 / 0.3);
+  --h-l: 0 0 30px 0 rgb(0 0 0 / 0.04), 0 30px 60px 0 rgb(0 0 0 / 0.12), 0 0 1px 0 rgb(0 0 0 / 0.3);
+}
+
+/* HeroUI má pro tmavý motiv vlastní stíny s vnitřní světlou hranou,
+   viz default-layout.js:4 az 8. Bez ní by na černé nebylo vidět nic. */
+.skin-noc {
+  --h-s: 0 0 5px 0 rgb(0 0 0 / 0.05), 0 2px 10px 0 rgb(0 0 0 / 0.2), inset 0 0 1px 0 rgb(255 255 255 / 0.15);
+  --h-m: 0 0 15px 0 rgb(0 0 0 / 0.06), 0 2px 30px 0 rgb(0 0 0 / 0.22), inset 0 0 1px 0 rgb(255 255 255 / 0.15);
+  --h-l: 0 0 30px 0 rgb(0 0 0 / 0.07), 0 30px 60px 0 rgb(0 0 0 / 0.26), inset 0 0 1px 0 rgb(255 255 255 / 0.15);
+}
+
+/* ===== Hloubky. Tři stupně, které si obrazovky vyžádají jménem. =====
+
+   Dřív to byly dvojice odlesk plus stín, tedy měkké zkosení. Teď je to
+   elevace: e1 karta, e2 zvednutá karta, e3 vyskakovací plocha. ein býval
+   vnitřní stín důlku; důlek v plochém designu není, takže z něj zbyla
+   plocha 2 s linkou, což je MUI filled TextField. */
+.e1 { box-shadow: var(--e-1); }
+.e2 { box-shadow: var(--e-4); }
+.e3 { box-shadow: var(--h-l); }
+.ein { background: var(--plocha-2); box-shadow: inset 0 0 0 1px var(--rule-d); }
+
+/* ============================================================
+   SYSTÉMOVÁ NASTAVENÍ. Appka je neposlouchá, a je to rozhodnutí, ne
+   opomenutí.
+
+   David to řekl dvakrát. Poprvé 14. srpna u snížení pohybu
+   (docs/16-backlog.md, položka 7), podruhé 20. srpna a šířeji:
+   "nastavil aby vsechny animace a efekty bezeli uplne na vsech
+   zarizenich bez vyjimek. A ty animace a efekty tam opravdu byly vsude
+   nastavene a udelane, aby aplikaci nebyla jen uplne staticka."
+
+   Prakticky to znamená tři věci:
+   1. Žádný @media (prefers-reduced-motion) v celém repozitáři. Doba
+      animace se nikde nesráží na nulu.
+   2. Žádný @media (prefers-reduced-transparency). Průhlednost tu po
+      zploštění stejně nekreslí materiál, jen stavové vrstvy, a ty jsou
+      nositelem informace.
+   3. Plochý režim (body.plochy) přestal být vypínačem vzhledu. Zůstává
+      jedině jako zkušební přepínač pro brány, aby se dal změřit kontrast
+      bez stínů; pohyb v něm běží dál v plné době.
+
+   PŘIZNANÝ DŮSLEDEK. Uživatel, který si v systému vypne pohyb, ho tady
+   dostane stejně. Je to vědomá odchylka od WCAG 2.3.3, kterou si zadal
+   majitel appky pro appku, kterou používají dva lidé. Kdyby ji měl
+   používat někdo další, tohle je první pravidlo k přehodnocení.
+   ============================================================ */
 body.plochy { --ryt-kresba: none; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1796,64 +1868,142 @@ body.plochy .skupina { background: var(--panel-a); }
 .pill {
   border: 0;
   cursor: pointer;
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-height: 44px;
   padding: 0 16px;
-  border-radius: 999px;
+  border-radius: var(--r-plny);
   font-family: inherit;
-  /* T6 i s prokládáním, tlačítko je ražený štítek. */
+  /* T6 i s prokládáním. Tlačítko je štítek, ne věta. */
   font-size: var(--t6);
   line-height: var(--t6-lh);
   font-weight: 500;
   letter-spacing: var(--t6-ls);
   text-transform: uppercase;
-  /* Ražba do jednoho řádku. Tlačítko je vylisovaný kus, ne odstavec:
-     když stojí v řádku vedle krytky, smrskl by ho soused na dva řádky.
-     S nowrap si drží šířku obsahu, protože minimální šířka položky
-     ve flexu je pak celý popisek. */
   white-space: nowrap;
   color: var(--ink);
-  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
-  box-shadow: -6px -6px 14px var(--hi), 7px 8px 18px var(--sh);
-  /* Návrat tlačítka jede 250 ms (MUI short, createTransitions.js:30).
-     Dosud to bylo --t-navrat, tedy 240 ms sdílených se vším ostatním;
-     rozdíl je deset milisekund a nejde o ně. Jde o to, že doba tlačítka
-     je od téhle chvíle rozhodnutí o tlačítku, ne vedlejší produkt
-     společného tokenu, takže se dá změnit bez toho, že by se s ní hnuly
-     ručičky, lamely a klapky. */
+  background: transparent;
+  box-shadow: none;
+  /* MUI short, createTransitions.js:30. Doba tlačítka je rozhodnutí
+     o tlačítku, ne vedlejší produkt společného tokenu. */
   transition:
+    background-color var(--t-ovladac, 0.25s) var(--ease-out, ease),
     box-shadow var(--t-ovladac, 0.25s) var(--ease-out, ease),
+    color var(--t-ovladac, 0.25s) var(--ease-out, ease),
     transform var(--t-ovladac, 0.25s) var(--ease-out, ease),
-    filter var(--t-ovladac, 0.25s) var(--ease-out, ease);
+    opacity var(--t-ovladac, 0.25s) var(--ease-out, ease);
 }
-/* Guma: stisk je okamžitý a zapadne, návrat je pomalejší.
-
-   Tlačítko se pod prstem stlačí, ne zmenší. Dřív tu stálo scale(0.988),
-   tedy stejný úbytek na výšku i na šířku: na tlačítku 160 na 46 bodů to
-   ubralo 1,9 bodu ze šířky a 0,55 z výšky, tedy přesně obráceně, než se
-   chová guma. Gumový kus se zploští a o kousek se rozšíří, protože se
-   nemá kam ztratit. Poměr je proto svislý 0,955 a vodorovný 1,004:
-   na plné šířce (.pill.wide, 346 bodů) je to necelý bod a půl přes
-   okraje, tedy pod hranicí, kde by tlačítko doteklo k hraně displeje.
-   Squash a stretch je adaptovaný z Uiverse.io, autor JkHuger, soubor
-   Toggle-switches/JkHuger_itchy-turtle-45.html, MIT, tedy z téže
-   předlohy jako kotouč páčky skinu níž. Rozvržení se tím nehne,
-   transform neúčtuje ani bod. */
+/* Stavová vrstva. MUI ji kreslí jako overlay pod obsahem a mění mu
+   jenom krytí, takže hover a stisk nesahají na barvu tlačítka a fungují
+   stejně na plném, obrysovém i holém provedení. Krytí jsou MUI
+   action.hoverOpacity a action.focusOpacity, viz createPalette.js:47
+   a 57. Vrstva leží pod obsahem (z-index -1), aby neztlumila text. */
+.pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+@media (hover: hover) {
+  .pill:hover::before { opacity: 0.08; }
+}
+.pill:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
+/* Guma: stisk je okamžitý a zapadne, návrat je pomalejší. Gumový kus se
+   zploští a o kousek se rozšíří, protože se nemá kam ztratit. Poměr je
+   svislý 0,955 a vodorovný 1,004. Adaptované z Uiverse.io, autor
+   JkHuger, Toggle-switches/JkHuger_itchy-turtle-45.html, MIT. */
 .pill:is(.stisk, :active) {
-  box-shadow: inset 6px 6px 13px var(--sh), inset -4px -4px 10px var(--hi);
-  transform: translateY(2px) scale(1.004, 0.955);
+  transform: translateY(1px) scale(1.004, 0.955);
   transition-duration: var(--t-stisk, 0.08s);
   transition-timing-function: var(--press, var(--ease));
 }
-.pill.solid { background: var(--ink); color: var(--page); }
-/* Plná plocha nemá kam zapustit stín, tak se stlačí a ztmavne. */
-.pill.solid:is(.stisk, :active) { box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.55); filter: brightness(0.9); }
-.pill.ghost { background: none; box-shadow: inset 0 0 0 1px var(--ink-3); color: var(--ink-2); }
-/* Ghost je jen rytá hranice, ta se stiskem zaryje hlouběji. Obrys musí
-   zůstat, nese netextový kontrast. */
-.pill.ghost:is(.stisk, :active) { box-shadow: inset 0 0 0 1px var(--ink-3), inset 3px 3px 7px var(--sh); }
+.pill:is(.stisk, :active)::before { opacity: 0.16; }
+.pill[disabled], .pill.vyp {
+  cursor: default;
+  pointer-events: none;
+  opacity: 0.5;  /* HeroUI disabledOpacity, default-layout.js:31 */
+}
+
+/* ===== Provedení tlačítka =====
+
+   Sedm variant, a všechny jsou z knihoven, ne vymyšlené. MUI má tři
+   (contained, outlined, text), HeroUI sedm (solid, bordered, light,
+   flat, faded, shadow, ghost). Průnik se jmenuje takhle:
+
+   | třída    | MUI       | HeroUI   | k čemu je                     |
+   | -------- | --------- | -------- | ----------------------------- |
+   | .solid   | contained | solid    | hlavní akce obrazovky, jedna  |
+   | .ghost   | outlined  | bordered | druhá akce vedle hlavní       |
+   | (nic)    | text      | light    | akce v řádku a v liště        |
+   | .plocha  |           | flat     | akce na kartě, tichá plocha   |
+   | .zeslaba |           | faded    | plocha i obrys, nejtišší      |
+   | .stin    |           | shadow   | akce, která se vznáší         |
+   | .obrys   |           | ghost    | obrys, který se stiskem plní  |
+
+   Barvu nese modifikátor vedle provedení: .akcent, .uspech, .varovani,
+   .pozor. Bez něj je tlačítko z tuše, tedy černobílé, což je v appce
+   většina případů; minimalismus znamená, že barva se objeví, když něco
+   znamená, ne aby bylo veselo. */
+.pill.solid {
+  background: var(--ink);
+  color: var(--panel-a);
+}
+.pill.solid::before { background: var(--panel-a); }
+.pill.ghost {
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--w-m) currentColor;
+  color: var(--ink-2);
+}
+.pill.plocha { background: var(--plocha-2); color: var(--ink); }
+.pill.zeslaba {
+  background: var(--plocha-2);
+  box-shadow: inset 0 0 0 var(--w-s) var(--rule-d);
+  color: var(--ink-2);
+}
+.pill.stin { background: var(--ink); color: var(--panel-a); box-shadow: var(--e-4); }
+.pill.stin::before { background: var(--panel-a); }
+.pill.stin:is(.stisk, :active) { box-shadow: var(--e-1); }
+.pill.obrys { background: transparent; box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); color: var(--ink-2); }
+
+/* Barevná provedení. Plná plocha bere akcent a tuš na něm, tiché
+   provedení bere tichý podklad a tmavší text téže barvy, protože
+   barevný text na barevné ploše musí projít 4.5:1 a bílá na modré 500
+   projde, kdežto modrá 500 na modré 50 ne. */
+.pill.akcent.solid, .pill.akcent.stin { background: var(--akcent); color: var(--akcent-tuz); }
+.pill.akcent.solid::before, .pill.akcent.stin::before { background: var(--akcent-tuz); }
+.pill.akcent.stin { box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--akcent) 50%, transparent); }
+.pill.akcent:is(.ghost, .obrys) { color: var(--akcent); box-shadow: inset 0 0 0 var(--w-m) var(--akcent); }
+.pill.akcent:is(.plocha, .zeslaba) { background: var(--akcent-tich); color: var(--akcent-tich-tuz); }
+.pill.akcent:not(.solid):not(.stin):not(.ghost):not(.obrys):not(.plocha):not(.zeslaba) { color: var(--akcent); }
+
+.pill.uspech.solid { background: var(--uspech); color: var(--akcent-tuz); }
+.pill.uspech:is(.plocha, .zeslaba) { background: var(--uspech-tich); color: var(--uspech-tich-tuz); }
+.pill.uspech:is(.ghost, .obrys) { color: var(--uspech-tich-tuz); box-shadow: inset 0 0 0 var(--w-m) var(--uspech); }
+
+.pill.varovani.solid { background: var(--varovani); color: #000000; }
+.pill.varovani:is(.plocha, .zeslaba) { background: var(--varovani-tich); color: var(--varovani-tich-tuz); }
+.pill.varovani:is(.ghost, .obrys) { color: var(--varovani-tich-tuz); box-shadow: inset 0 0 0 var(--w-m) var(--varovani); }
+
+.pill.pozor.solid { background: var(--pozor); color: #ffffff; }
+.pill.pozor:is(.plocha, .zeslaba) { background: var(--pozor-tich); color: var(--pozor-tich-tuz); }
+.pill.pozor:is(.ghost, .obrys) { color: var(--pozor-tich-tuz); box-shadow: inset 0 0 0 var(--w-m) var(--pozor); }
+
+/* Velikosti. HeroUI button size sm h-8 px-3 text-tiny, md h-10 px-4
+   text-small, lg h-12 px-6 text-medium. Appka má u md a lg spodní mez
+   44 bodů z doktríny, takže sm je jediná velikost pod cílem dotyku
+   a smí se použít jedině tam, kde vedle sebe nestojí dva cíle. */
+.pill.mala { min-height: 32px; padding: 0 12px; font-size: var(--t6); }
+.pill.velka { min-height: 48px; padding: 0 24px; font-size: var(--t5); letter-spacing: 0; text-transform: none; }
+.pill.hranata { border-radius: var(--r-m); }
+.pill.kolo { min-width: 44px; padding: 0; border-radius: var(--r-plny); }
 .pill.wide { width: 100%; }
 
 /* ===== Štítek s puntíkem, tedy pilulka bez plochy =====
@@ -2803,14 +2953,61 @@ body.plochy .skupina { background: var(--panel-a); }
      dává: ztmavnutí psací řádky pod textem. */
   transition: border-color var(--t-pole, 0.2s) var(--ease-out, ease);
 }
-/* Zaostření dotáhne rytou linku pod textem až na inkoust. Zbytek stavu
-   pole, tedy prohloubení drážky a dosednutí pera na papír, je v pohyb.css
-   u ostatních stavů pole, aby o něm nerozhodovaly dva soubory. */
+/* Zaostření. MUI kreslí u varianty standard pod zaostřeným polem linku
+   dvojnásobné tloušťky v barvě primární, viz Input/Input.js, pravidlo
+   'after' s borderBottom '2px solid' a transform scaleX(0) az scaleX(1);
+   linka se roztahuje od středu, ne rozsvěcí. Tady je totéž udělané
+   pseudoprvkem, aby se pod polem nehnul ani bod rozvržení: druhá linka
+   leží na první, takže výška pole je pořád táž.
+
+   Barva je akcent, tedy HeroUI focus.DEFAULT. Do 20. srpna to byla tuš,
+   protože barva do skeuomorfního přístroje nepatřila; zaostření je ale
+   přesně ten případ, kdy barva něco znamená, a knihovna ji tam má obě. */
+.psaci { position: relative; }
 .psaci:focus {
   outline: none;
-  border-bottom-color: var(--ink);
+  border-bottom-color: var(--rule-d);
 }
+.psaci-obal { position: relative; display: block; }
+.psaci-obal::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--akcent);
+  transform: scaleX(0);
+  transition: transform var(--t-pole, 0.2s) var(--ease-out, ease);
+}
+.psaci-obal:focus-within::after { transform: scaleX(1); }
+/* Pole bez obalu si linku kreslí samo vlastním stínem. Je to táž
+   dvojbodová linka, jen nakreslená tím, co je k dispozici uvnitř
+   jednoho prvku. */
+.psaci:focus:not(.psaci-obal .psaci) { box-shadow: inset 0 -2px 0 var(--akcent); }
+.psaci.chyba { border-bottom-color: var(--pozor); }
+.psaci.chyba:focus { box-shadow: inset 0 -2px 0 var(--pozor); }
 .psaci::placeholder { color: var(--ink-3); }
+
+/* Plné pole, tedy MUI FilledInput. Plocha 2 s horní zaoblenou hranou
+   a linkou dole, viz FilledInput/FilledInput.js, kde je backgroundColor
+   rgba(0,0,0,0.06) a borderTopLeftRadius shape.borderRadius. Appka bere
+   místo krytí rovnou plochu 2, protože po zploštění je to táž barva
+   a nemíchá se dvakrát. */
+.psaci.plne {
+  background: var(--plocha-2);
+  border-radius: var(--r-s) var(--r-s) 0 0;
+  padding: 10px 12px;
+}
+/* Obrysové pole, tedy MUI OutlinedInput a HeroUI input variant bordered.
+   Celý obrys místo jedné linky dole, rádius medium. */
+.psaci.obrys {
+  border: var(--w-s) solid var(--rule-d);
+  border-radius: var(--r-m);
+  padding: 10px 12px;
+  box-shadow: none;
+}
+.psaci.obrys:focus { border-color: var(--akcent); box-shadow: inset 0 0 0 1px var(--akcent); }
 /* Víc řádků se roztahuje samo podle rows, ne za roh myší: úchyt
    prohlížeče je jediný vystouplý předmět, který si přístroj neobjednal. */
 textarea.psaci { resize: none; line-height: 1.55; }

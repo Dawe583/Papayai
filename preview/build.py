@@ -984,8 +984,30 @@ def zkontroluj_zapsane(cesty) -> list:
     return potize
 
 
+# Vrstvy stylu, v pořadí, ve kterém se skládají. Etalon nese základ,
+# tedy tokeny, plochy a sazbu; knihovna nese součástky převzaté z MUI
+# a HeroUI; grafy nesou kresbu dat. Rozdělení není kosmetické: dokud
+# byl styl jeden soubor, nemohly na něm dvě ruce pracovat najednou,
+# protože se přepisovaly. Tři soubory jdou upravovat souběžně a pořadí
+# skládání drží tenhle seznam, ne náhoda.
+VRSTVY = ("etalon.css", "knihovna.css", "grafy.css")
+
+
+def slozeny_styl() -> str:
+    """Spojí vrstvy stylu do jednoho textu. Chybějící vrstva se přeskočí,
+    aby se dal repozitář sestavit i uprostřed přestavby."""
+    kusy = []
+    for jmeno in VRSTVY:
+        soubor = PREVIEW / jmeno
+        if not soubor.exists():
+            continue
+        kusy.append("/* ===== vrstva %s ===== */\n%s"
+                    % (jmeno, soubor.read_text(encoding="utf-8")))
+    return "\n\n".join(kusy)
+
+
 def main() -> int:
-    css = (PREVIEW / "etalon.css").read_text(encoding="utf-8")
+    css = slozeny_styl()
 
     app = sestav_appku(css)
     (ROOT / "index.html").write_text(app, encoding="utf-8")
