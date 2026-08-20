@@ -464,7 +464,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       obrazovky; štítek s tečkou je za něj náhrada přímo z doktríny
       (03-design.md, tabulka Co se stalo se starými předměty). */
   function radekNalezu(n) {
-    var pod = [n.zdroj, n['do'] ? 'do ' + D.datum(n['do']) : 'bez lhůty']
+    // Lhůta stojí ve větě první, zdroj druhý. Věta drží jednu řádku a
+    // ořezává se zprava, takže vzadu smí být jen to, co se nejmíň
+    // postrádá, a to je jméno zdroje: kvůli lhůtě se na radar chodí.
+    var pod = [n['do'] ? 'Do ' + D.datum(n['do']) : 'Bez lhůty', n.zdroj]
       .filter(function (s) { return !!s; }).join(', ');
     // Nula by tvrdila, že ta zakázka nestojí nic. Chybějící cena je
     // chybějící údaj, tak se to tak i napíše.

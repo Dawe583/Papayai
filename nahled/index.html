@@ -12280,11 +12280,12 @@ body.plochy::after { display: none; }
 
       </div>
 
-      <!-- Odsazení s3, ne s2. Poslední řádek seznamu pod sebou linku nemá,
-           takže dvě čísla šestnáct bodů pod ním četlo oko jako třetí řádek
-           seznamu. Deset bodů navíc bere spodní skupina o kus níž, kde je
-           mezi páskem vzorku a jeho větou naopak o deset bodů míň. -->
-      <div class="stats divided mt3">
+      <!-- Odsazení s2, ne s3. Poslední položka seznamu si nese vlastních
+           osm bodů odsazení zdola (MUI ListItemButton, padding 8 na 16),
+           takže mezi jejím textem a čísly pod ním stojí 8 + 16 = 24, tedy
+           přesně krok s3, jaký tu byl dřív nad holým řádkem bez odsazení.
+           Šestnáct bodů, které se tím ušetřily, drží vzduch nad lištou. -->
+      <div class="stats divided mt2">
         <div class="stat">
           <div class="n tab" data-p="uspesnost">50 %</div>
           <span class="lbl" title="Podíl přijatých z rozhodnutých nabídek">Úspěšnost</span>
@@ -12760,15 +12761,15 @@ body.plochy::after { display: none; }
   /* Prázdno proti obsazenému stavu. Ruční značku hidden systém nemá. */
   .s-radar [hidden] { display: none !important; }
 
-  /* Přístroj měří 104 bodů. Do 20. srpna tu stálo 160 na obálce a 132
-     na kresbě, tedy 28 bodů prázdného rámu, o kterém nikdo nevěděl.
-     Obálka i kresba jsou teď totéž číslo a je menší, protože pod
-     přístrojem musí zůstat celý seznam nálezů, a ten od 20. srpna nese
-     karty s hvězdami, ne dvouřádkové řádky. Souřadnice v modulu jsou
-     v jednotkách viewBox, takže na velikosti kresby nevisí: mění se
-     jen to, kolik bodů zabere celek. */
+  /* Přístroj měří 96 bodů, tedy dvanáct jednotek mřížky. Do 20. srpna
+     tu stálo 160 na obálce a 132 na kresbě, tedy 28 bodů prázdného rámu,
+     o kterém nikdo nevěděl. Obálka i kresba jsou teď totéž číslo a je
+     menší, protože pod přístrojem musí zůstat celý seznam nálezů, a ten
+     od 20. srpna nese karty s hvězdami, ne dvouřádkové řádky. Souřadnice
+     v modulu jsou v jednotkách viewBox, takže na velikosti kresby nevisí:
+     mění se jen to, kolik bodů zabere celek. */
   .s-radar .radar { display: grid; place-items: center; }
-  .s-radar .instrument { width: 104px; height: 104px; }
+  .s-radar .instrument { width: 96px; height: 96px; }
   .s-radar .instrument svg { width: 100%; height: 100%; }
 
   /* Kroužky jsou stupnice lhůty, tedy nepopsaná dráha ukazatele.
@@ -12839,7 +12840,17 @@ body.plochy::after { display: none; }
     gap: var(--s1);
     margin-top: 4px;
   }
-  .s-radar .nalez .radek2 .sub { min-width: 0; overflow-wrap: anywhere; }
+  /* Zdroj s lhůtou drží JEDNU řádku a dlouhý název zdroje se ořízne
+     výpustkou. Lhůta proto stojí ve větě první: ořezává se konec, a
+     kdyby byla vzadu, uřízlo by se právě to, kvůli čemu se na radar
+     člověk dívá. Bez oříznutí se věta ve 149 bodech, které zbývají po
+     hvězdách, lámala na tři řádky a karta byla o 32 bodů vyšší. */
+  .s-radar .nalez .radek2 .sub {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   /* Částka a štítek stavu stojí pod sebou u pravé hrany karty: štítek je
      poznámka k tomu číslu, ne druhý údaj vedle něj. */
   .s-radar .nalez .side {
@@ -13017,7 +13028,7 @@ body.plochy::after { display: none; }
               </span>
             </div>
             <div class="radek2">
-              <span class="sub">Hlídač státu, do 28. srpna</span>
+              <span class="sub">Do 28. srpna, Hlídač státu</span>
               <span class="q-hvezdy mala cteni" role="img"
                     aria-label="Naléhavost 4 z 5">
                 <i class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
@@ -13037,7 +13048,7 @@ body.plochy::after { display: none; }
               </span>
             </div>
             <div class="radek2">
-              <span class="sub">Hlídač státu, do 15. září</span>
+              <span class="sub">Do 15. září, Hlídač státu</span>
               <span class="q-hvezdy mala cteni" role="img"
                     aria-label="Naléhavost 2 z 5">
                 <i class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
