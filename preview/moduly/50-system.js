@@ -338,11 +338,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // takže se popisky obou míst nemají jak rozjet. Kreslí se při
     // každém vykreslení, protože skin může mezitím přehodit systém.
     var packa = el.querySelector('[data-akce="packa"][data-klic="tma"]');
-    if (packa) {
-      var noc = stavPacky('tma');
-      packa.classList.toggle('on', noc);
-      packa.setAttribute('aria-checked', noc ? 'true' : 'false');
-    }
+    if (packa) packa.setAttribute('aria-checked', stavPacky('tma') ? 'true' : 'false');
     pis(el, 'skinPopis', stavPacky('auto') ? 'podle systému' : 'ručně');
     // Cesta do úpravy pro toho, kdo podržení nesvede: čtečky a spínače
     // posílají jen prostý klik. Tlačítko je vizuálně schované a v úpravě
@@ -837,9 +833,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** Daňový režim. Dvě polohy, protože paušální daň a zálohy jsou dvě
       různé věci: pevná částka měsíčně proti procentu z příjmu. Vidět
       je vždycky jen ta jedna, dohromady by z odtoku vyšel nesmysl. */
-  function prehodRezim() {
-    var pausalni = D.db.nastaveni.danovyRezim === 'pausalni';
-    D.nastav('danovyRezim', pausalni ? 'zalohy' : 'pausalni');
+  /** Daňový režim. Je to volba jednoho ze dvou, ne přepínač: paušální
+      daň je pevná částka měsíčně, zálohy jsou procento z příjmu, a
+      dohromady nedávají smysl. Do 20. srpna to byla jedna páčka, která
+      tvrdila, že se dá vypnout, ačkoliv vypnutá páčka žádný třetí režim
+      neznamenala; od téhle chvíle jsou to dvě kolečka (MUI Radio).
+
+      Ťuknutí na už vybrané kolečko nic nemění a nic nehlásí. Volba, která
+      už platí, není chyba, jen se nemá co stát. */
+  function prehodRezim(b) {
+    var chce = b && b.dataset.rezim === 'zalohy' ? 'zalohy' : 'pausalni';
+    if (D.db.nastaveni.danovyRezim === chce) return;
+    D.nastav('danovyRezim', chce);
     Z.cvak('kov');
     projev();
   }
@@ -885,16 +890,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return D.lide().map(function (c) {
       var on = c.id === kdo;
       var jm = c.jm || String(c.id);
-      return '<div class="row packa"><span class="k">' + esc(jm) + '</span>' +
+      // U přístroje sedí právě jeden člověk, takže je to výběr jednoho
+      // ze tří, ne tři nezávislé přepínače: kolečko (MUI Radio), ne páčka.
+      // Páčka to tvrdila celou dobu špatně a poslední zapnutá se stejně
+      // nedala vypnout, viz prepniJa.
+      return '<div class="row packa">' +
+        '<label class="q-volba"><button class="q-radio" role="radio"' +
+        ' aria-checked="' + (on ? 'true' : 'false') + '"' +
+        ' data-akce="ja" data-kdo="' + esc(c.id) + '"' +
+        ' aria-label="U přístroje ' + esc(jm) + '"><i class="znak"></i></button>' +
+        '<span>' + esc(jm) + '</span></label>' +
         '<span class="v"><input class="psaci hodnota" type="text"' +
         ' data-pole="' + esc(GH + c.id) + '" maxlength="39"' +
         ' autocomplete="off" autocapitalize="off" spellcheck="false"' +
         ' placeholder="GitHub"' +
-        ' aria-label="Jméno na GitHubu, ' + esc(jm) + '"></span>' +
-        '<button class="lever' + (on ? ' on' : '') + '" role="switch"' +
-        ' aria-checked="' + (on ? 'true' : 'false') + '"' +
-        ' data-akce="ja" data-kdo="' + esc(c.id) + '"' +
-        ' aria-label="U přístroje ' + esc(jm) + '"></button></div>';
+        ' aria-label="Jméno na GitHubu, ' + esc(jm) + '"></span></div>';
     }).join('');
   }
 
@@ -1013,11 +1023,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
 
     var pausalni = n.danovyRezim === 'pausalni';
-    var packa = el.querySelector('[data-akce="rezim"]');
-    if (packa) {
-      packa.classList.toggle('on', pausalni);
-      packa.setAttribute('aria-checked', pausalni ? 'true' : 'false');
-    }
+    el.querySelectorAll('[data-akce="rezim"]').forEach(function (b) {
+      var je = (b.dataset.rezim === 'zalohy') !== pausalni;
+      b.setAttribute('aria-checked', je ? 'true' : 'false');
+    });
     pis(el, 'rezimPopis', pausalni ? 'pevná částka měsíčně' : 'zálohy, procento z příjmu');
     ukaz(el, 'radekPausal', pausalni);
     ukaz(el, 'radekRezerva', !pausalni);
@@ -1032,50 +1041,35 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       D.cislo(o.dan) + '.');
   }
 
-  /* Práh dvou drah přepočtený na okno. Dráhy jsou dvě podle šířky
-     PLOCHY, ne okna, jenže na plochu se z kódu ptát nemusíme: plocha měří
-     okno minus 240 (seznam modulů) minus 48 a 40 (okraje), a 858 + 328 =
-     1186. Táž hodnota stojí v <style> bloku fragmentu, viz komentář u ní. */
-  var DESKA = '(min-width: 1186px)';
+  /* PRÁH DVOU DRAH TU BYL DO 20. SRPNA a s ním dvě věci, které dělaly
+     ze Settings jinou obrazovku na telefonu a jinou na stole: konstanta
+     DESKA = '(min-width: 1186px)', funkce zasuvkyPodleDesky(), která nad
+     tím prahem otevřela všechny zásuvky naráz, a skoc(), tedy skok
+     z rejstříku skupin v boku na skupinu v čele.
 
-  /** Skok z rejstříku v BOKU na skupinu v ČELE. Rejstřík není navigace
-      appky, jen posun plochy: pohled se nemění, mění se to, co je vidět.
-      Zaostření jde za skokem na čelo zásuvky, jinak by klávesnice
-      pokračovala tam, odkud odskočila, tedy o obrazovku výš. */
-  function skoc(el, id) {
-    var cil = id && el.querySelector('#' + id);
-    if (!cil) return;
-    try { cil.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
-    catch (e) { cil.scrollIntoView(true); }
-    var uchop = cil.querySelector('.uchop');
-    if (uchop) { try { uchop.focus({ preventScroll: true }); } catch (chyba) {} }
-    Z.cvak('tik');
-  }
+     Brána shody (preview/shoda.js) na tom naměřila 4 pole proti 12,
+     11 tlačítek proti 14 a 4 řádky seznamu proti 11. Není to jiné
+     rozvržení, je to jiná kompozice, a doktrína ji zakazuje první větou
+     svého závazného pravidla (docs/03-design.md): táž komponenta má na
+     telefonu a na stole tentýž povrch, přeskládat se smí jenom rozvržení.
 
-  /** Zásuvky podle šířky desky. Zásuvka je gesto pro prst: na stole jen
-      schovává obsah, na který je místo, a rejstřík v BOKU už říká, co kde
-      je. Nad prahem se proto všechny otevřou.
+     Rejstřík odešel celý, ne jen jeho mediální dotaz. Byl to sedm řádků
+     nad sedmi zavřenými bloky, tedy tentýž seznam podruhé, a existoval
+     jenom proto, že na stole byly bloky otevřené a jejich čela zmizela.
+     Se zavřenou harmonikou dělá rejstřík zavřená čela sama.
 
-      Dělá to značka, ne styl, a je to podstatný rozdíl: zavřenou zásuvku
-      vypíná app.js pro klávesnici (inert ve funkci kryty), takže zásuvka
-      otevřená jen stylem by byla past, vidět a nedosažitelná. Značka se
-      sází PŘED tím, než app.js po vykreslení kryty() pustí, takže se
-      inert i aria-expanded srovnají samy.
-
-      Ručně otevřená zásuvka na telefonu se zavírat nemá: pod prahem se
-      proto nesahá na nic, jen se nad prahem dodá ven. */
-  function zasuvkyPodleDesky(el) {
-    if (!window.matchMedia || !window.matchMedia(DESKA).matches) return;
-    el.querySelectorAll('.drawer').forEach(function (z) { z.classList.add('ven'); });
-  }
+     Odešel s tím i posluchač na změnu prahu, který po překročení šířky
+     překresloval obrazovku: překreslovat se nemá co, stav zásuvek na
+     šířce nezávisí. */
 
   function kresliNastaveni(el) {
     var n = D.db.nastaveni;
 
+    // Třída .on tu byla do 20. srpna kvůli páčce z etalonu. Přepínač
+    // z knihovny čte stav z aria-checked (.q-vypinac[aria-checked]),
+    // takže druhá značka téhož stavu byla mrtvá a mohla se rozejít.
     el.querySelectorAll('[data-akce="packa"]').forEach(function (b) {
-      var on = stavPacky(b.dataset.klic);
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.setAttribute('aria-checked', stavPacky(b.dataset.klic) ? 'true' : 'false');
     });
     // Odkud se skin bere, drží popisek. Hloubka ani poloha páčky to samy
     // neunesou: obojí říká jen tma nebo světlo, ne kdo o tom rozhoduje.
@@ -1114,15 +1108,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // zkrácený: v trezoru je schválně mimo db a z obrazovky se číst
     // nedá, viz hlavička preview/gh.js.
     var g = window.Etalon.gh;
-    var ucetGh = g && g.pripojen(D.ja()) ? (g.ucet(D.ja()) || 'připojeno') : 'nepřipojeno';
+    var pripojen = !!(g && g.pripojen(D.ja()));
+    var ucetGh = pripojen ? (g.ucet(D.ja()) || 'připojeno') : 'nepřipojeno';
     pis(el, 'ghPod', ucetGh);
+    // Stav připojení je štítek s tečkou, ne holý text: tečka a barva
+    // říkají stav na první pohled, slovo uvnitř ho říká i tomu, kdo barvy
+    // nerozezná. Nepřipojeno není chyba, jen stav, takže zůstává bez
+    // barvy; barva se v appce objevuje jen tam, kde něco znamená.
+    var chip = p(el, 'ghChip');
+    if (chip) chip.classList.toggle('uspech', pripojen);
     pis(el, 'ghPopis', 'Připojení, ' + ucetGh);
     // Stáří snímku, ne jeho obsah. Odpovídá na jedinou otázku, kterou
     // zavřená zásuvka unese: jsou čísla na GitHubu čerstvá, nebo stará.
     var sn = D.db ? D.db.github : null;
     pis(el, 'ghSnimekPod', sn && sn.kdy ? datumSRokem(sn.kdy) : 'žádný');
-
-    zasuvkyPodleDesky(el);
 
     // Přihlášení k databázi. Sestavení bez ucet.js je legitimní, stejně
     // jako sestavení bez gh.js, a řekne se to slovem místo pádu.
@@ -1139,11 +1138,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (!b) return;
         var akce = b.dataset.akce;
         if (akce === 'packa') { prehodPacku(b); return; }
-        if (akce === 'rezim') { prehodRezim(); return; }
+        if (akce === 'rezim') { prehodRezim(b); return; }
         if (akce === 'auto') { skinPodleSystemu(); return; }
         if (akce === 'ja') { prepniJa(b.dataset.kdo, b); return; }
         if (akce === 'kalendar') { otevriKalendar(b); return; }
-        if (akce === 'skok') { skoc(el, b.dataset.cil); return; }
         if (akce === 'slot') obsadSlot(Number(b.dataset.i));
       });
 
@@ -1153,16 +1151,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // data-akce obou obrazovek se nepřekrývají, takže se dva
       // posluchači na jednom prvku nehádají.
       O.data.sestav(el);
-
-      // Přechod přes práh drah překreslí obrazovku. Bez toho by po
-      // zvětšení okna zůstaly zásuvky zavřené a rejstřík by ukazoval na
-      // schovaný obsah; zásuvky totiž otevírá značka, ne styl.
-      if (window.matchMedia) {
-        var mm = window.matchMedia(DESKA);
-        if (mm.addEventListener) {
-          mm.addEventListener('change', function () { var a2 = A(); if (a2) a2.prekresli(); });
-        }
-      }
 
       // Dlouhé podržení páčky skinu = zpátky pod systém, druhá cesta
       // vedle ťuknutí na popisek. Viz navazDrzeniSkinu.

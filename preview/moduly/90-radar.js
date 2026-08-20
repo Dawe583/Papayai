@@ -469,22 +469,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Nula by tvrdila, že ta zakázka nestojí nic. Chybějící cena je
     // chybějící údaj, tak se to tak i napíše.
     var hlavni = n.castka ? cislo(n.castka) : 'bez ceny';
-    var trida = n.castka ? 'castka tab' : 'castka muted';
+    var trida = n.castka ? 'txt tab' : 'txt muted';
     return '<div class="q-karta nalez" data-akce="nalez" data-id="' + esc(n.id) + '">' +
-      '<div class="q-karta-hlava">' +
-      '<span class="telo">' +
-      '<span class="nadpis">' + esc(n.nadpis) + '</span>' +
-      '<span class="radek2">' +
-      '<span class="podnadpis">' + esc(pod) + '</span>' +
-      kodHvezd(n) +
-      '</span></span>' +
+      '<div class="q-karta-telo">' +
+      '<div class="hlava">' +
+      '<div class="txt">' + esc(n.nadpis) + '</div>' +
       '<span class="side">' +
       '<span class="' + trida + '">' + hlavni + '</span>' +
       // Štítek se kreslí jen tam, kde je co říct. Nález, se kterým jsem
       // nic neudělal, žádný stav sledování nemá a prázdný štítek by byl
       // plocha bez významu.
       (n.prijato ? '<span class="q-chip mala uspech"><i class="tecka"></i>přijato</span>' : '') +
-      '</span></div></div>';
+      '</span></div>' +
+      '<div class="radek2"><span class="sub">' + esc(pod) + '</span>' +
+      kodHvezd(n) + '</div>' +
+      '</div></div>';
   }
 
   // ============================================================

@@ -126,19 +126,27 @@
      z toho udělaly dvě různé věci. */
   .s-radar .nalez { cursor: pointer; }
   .s-radar .nalez + .nalez { margin-top: var(--s1); }
-  .s-radar .nalez .nadpis { overflow-wrap: anywhere; }
-  .s-radar .nalez .podnadpis { overflow-wrap: anywhere; min-width: 0; }
+  /* Text v kartě je sazba etalonu (.txt a .sub), ne hlava karty
+     z knihovny. Je to týž postup, jaký ukazuje vzorník na obrazovce
+     Knihovna součástek (.q-karta-telo txt dim): plochu, rádius a
+     elevaci dává knihovna, písmo dává etalon. Nadpis karty z knihovny
+     jede T4 a nadpis nálezu je dlouhá věta, takže by se ve 154 bodech
+     zbylých po částce a štítku lámal na tři řádky místo dvou a dva
+     nálezy by vytlačily přístroj z desky. Změřeno: 112 bodů na kartu
+     proti 86. */
+  .s-radar .nalez .hlava { display: flex; align-items: flex-start; gap: 12px; }
+  .s-radar .nalez .hlava .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
   /* Zdroj s lhůtou a hvězdy naléhavosti sdílejí jednu řádku. Pod sebou
-     by karta narostla o osmnáct bodů na každý nález a dva nálezy by
-     vytlačily přístroj z desky; vedle sebe se do 270 bodů obsahové
-     šířky vejdou obojí, protože hvězdy v kresbě .mala měří 98. */
+     by karta narostla o osmnáct bodů na každý nález; vedle sebe se do
+     246 bodů vejdou obojí, protože hvězdy v kresbě .mala měří 98. */
   .s-radar .nalez .radek2 {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--s1);
-    align-self: stretch;
+    margin-top: 4px;
   }
+  .s-radar .nalez .radek2 .sub { min-width: 0; overflow-wrap: anywhere; }
   /* Částka a štítek stavu stojí pod sebou u pravé hrany karty: štítek je
      poznámka k tomu číslu, ne druhý údaj vedle něj. */
   .s-radar .nalez .side {
@@ -149,7 +157,6 @@
     gap: 4px;
     text-align: right;
   }
-  .s-radar .nalez .side .castka { font-size: var(--t5); line-height: var(--t5-lh); }
 
   /* Hvězdy naléhavosti se JEN ČTOU, neťuká se na ně: naléhavost počítá
      modul z lhůty a částky, nenastavuje ji člověk. Knihovna dává hvězdě
@@ -287,7 +294,7 @@
            dvě věci, které se z knihoven převzít nedaly. Stojí v hlavě
            obrazovky, tedy nad ohybem: pod ohyb smí jen seznam. -->
       <div class="deska-bok">
-        <div class="volic mt2" data-rada="poloha" style="--segu:2"
+        <div class="volic mt1" data-rada="poloha" style="--segu:2"
              role="group" aria-label="Co je na radaru">
           <i class="jezdec" aria-hidden="true"></i>
           <button class="seg on" type="button" data-akce="poloha" data-id="zvenku"
@@ -297,50 +304,54 @@
         </div>
       </div>
 
-      <div class="rule bleed mt3"></div>
+      <!-- Linka drží krok --s2, ne --s3. Karta nálezu si nese vlastní
+           odsazení 12 dokola, takže mezi linkou a prvním slovem na kartě
+           stojí 16 + 12 = 28 bodů, tedy o čtyři víc, než dělal krok --s3
+           nad holým řádkem. -->
+      <div class="rule bleed mt2"></div>
 
       <!-- Seřazené podle lhůty, nejbližší nahoře. Seznam pak čte totéž
            co přístroj nad ním, tedy od středu ven. -->
       <div class="mt1" data-p="nalezy">
 
         <div class="q-karta nalez" data-akce="nalez" data-id="hs-2026-08-04-mmp-agenda">
-          <div class="q-karta-hlava">
-            <span class="telo">
-              <span class="nadpis">Automatizace agendy, zadavatel A</span>
-              <span class="radek2">
-                <span class="podnadpis">Hlídač státu, do 28. srpna</span>
-                <span class="q-hvezdy mala cteni" role="img"
-                      aria-label="Naléhavost 4 z 5">
-                  <i class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
-                     class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
-                     class="q-hvezda">&starf;</i>
-                </span>
+          <div class="q-karta-telo">
+            <div class="hlava">
+              <div class="txt">Automatizace agendy, zadavatel A</div>
+              <span class="side">
+                <span class="txt tab">200 000</span>
+                <span class="q-chip mala uspech"><i class="tecka"></i>přijato</span>
               </span>
-            </span>
-            <span class="side">
-              <span class="castka tab">200 000</span>
-              <span class="q-chip mala uspech"><i class="tecka"></i>přijato</span>
-            </span>
+            </div>
+            <div class="radek2">
+              <span class="sub">Hlídač státu, do 28. srpna</span>
+              <span class="q-hvezdy mala cteni" role="img"
+                    aria-label="Naléhavost 4 z 5">
+                <i class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
+                   class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
+                   class="q-hvezda">&starf;</i>
+              </span>
+            </div>
           </div>
         </div>
 
         <div class="q-karta nalez" data-akce="nalez" data-id="hs-2026-08-03-zsplzen">
-          <div class="q-karta-hlava">
-            <span class="telo">
-              <span class="nadpis">Web a rezervace, zadavatel B</span>
-              <span class="radek2">
-                <span class="podnadpis">Hlídač státu, do 15. září</span>
-                <span class="q-hvezdy mala cteni" role="img"
-                      aria-label="Naléhavost 2 z 5">
-                  <i class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
-                     class="q-hvezda">&starf;</i><i class="q-hvezda">&starf;</i><i
-                     class="q-hvezda">&starf;</i>
-                </span>
+          <div class="q-karta-telo">
+            <div class="hlava">
+              <div class="txt">Web a rezervace, zadavatel B</div>
+              <span class="side">
+                <span class="txt tab">100 000</span>
               </span>
-            </span>
-            <span class="side">
-              <span class="castka tab">100 000</span>
-            </span>
+            </div>
+            <div class="radek2">
+              <span class="sub">Hlídač státu, do 15. září</span>
+              <span class="q-hvezdy mala cteni" role="img"
+                    aria-label="Naléhavost 2 z 5">
+                <i class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
+                   class="q-hvezda">&starf;</i><i class="q-hvezda">&starf;</i><i
+                   class="q-hvezda">&starf;</i>
+              </span>
+            </div>
           </div>
         </div>
 
