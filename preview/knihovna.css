@@ -1096,7 +1096,11 @@
 /* Dvouřádková položka. Telo je sloupec ze stejného důvodu jako hlava
    karty: druhý řádek je druhý řádek, ne pokračování prvního. */
 .q-polozka > .telo { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
-.q-polozka .druhy { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
+/* Řádkování 1,45, ne var(--t6-lh) (1,33): druhý řádek položky se
+   zalomí sám na dva, když nese delší popis ("looks like 001 Client A,
+   2 h ago"), a těsný proklad ho slepí, stejně jako u .pod
+   (docs/20-upgrade.md, D1 Brány, mačkání v check.js). */
+.q-polozka .druhy { font-size: var(--t6); line-height: 1.45; color: var(--ink-3); }
 .q-polozka > .akce { margin-left: auto; flex: none; }
 .q-seznam.tesny .q-polozka { padding: 4px 16px; }
 
@@ -1565,7 +1569,12 @@
    společné, tak se barva vrací zpátky tímhle. */
 .q-pole .q-pole-vstup:not(:placeholder-shown):not(:focus) ~ .q-pole-popisek { color: var(--ink-3); }
 .q-karta .q-pole, .q-vyskok .q-pole, .q-dialog .q-pole { --pole-podklad: var(--plocha-1); }
-.q-pole-napoveda { margin: 3px 14px 0; font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
+/* Řádkování 1,45, ne var(--t6-lh) (1,33): nápověda pod polem je próza,
+   která se dvakrát láme snadno ("Paste it from the clipboard.",
+   "Where runway starts. The app cannot see..."), a těsný proklad by ji
+   slepil, stejně jako u .pod (docs/20-upgrade.md, D1 Brány, mačkání
+   v check.js). */
+.q-pole-napoveda { margin: 3px 14px 0; font-size: var(--t6); line-height: 1.45; color: var(--ink-3); }
 .q-pole.chyba .q-pole-vstup { border-color: var(--pozor); }
 .q-pole.chyba .q-pole-popisek { color: var(--pozor-tich-tuz); }
 .q-pole.chyba .q-pole-napoveda { color: var(--pozor-tich-tuz); }

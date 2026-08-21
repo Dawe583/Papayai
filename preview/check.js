@@ -121,6 +121,21 @@ const OUT = process.env.ETALON_OUT || '/tmp/etalon-dev';
    POPISKY, ať pustí tuhle bránu a podívá se, jestli mu nepřibyly nálezy
    přesně na těch obrazovkách, které přejmenoval. */
 const VYJIMKY = {
+  // HOME PO OPRAVĚ MAČKÁNÍ 21. SRPNA (D1 Brány, docs/20-upgrade.md).
+  // .lbl pod trojicí čísel řádkuje teď na 1,45 místo na var(--t6-lh)
+  // (1,33), viz etalon.css, protože nová brána mačkání v check.js
+  // našla desítky míst, kde se .lbl doopravdy láme na dva řádky a těsný
+  // proklad je slepoval. Rezerva dvou řádek popisku (36-prehled.html,
+  // komentář "DVĚ ŘÁDKY POPISKU VŽDYCKY") proto vyrostla z 32 na 34,8
+  // bodu, tedy o 2,8 bodu, a rámeček galerie z toho udělal přetečení
+  // 4 body místo dřívější nuly. V appce to nic nemění: Home má na 402,
+  // 390 i 375 bodech skutečné přetečení přes 500 bodů i beze změny,
+  // protože domovská obrazovka roluje se zakázkami odjakživa (Roluje se
+  // na: ..., viz preview/projdi.js), 4 body navíc se v tom ztratí.
+  'Home': 'trojice čísel dostala pevnou rezervu dvou řádek popisku po '
+    + 'opravě mačkání (D1 Brány); rezerva vyrostla o 2,8 bodu, v appce '
+    + 'to nic nemění, protože Home už předtím rolovala přes 500 bodů',
+
   // PŘEPOČÍTÁNO PO DÁVCE 4, kdy Settings podle mapy sloučení pohltil Data
   // a zálohu i Připojení. Přetečení bylo 240 bodů se čtyřmi šuplíky
   // a čtyřmi odkazy, teď je 614 se šesti šuplíky a dvěma odkazy.
@@ -727,6 +742,113 @@ const VYJIMKY_KONTRAST = {
    zvlášť by při 220 políčkách krát dva stavy krát dva skiny znamenalo
    880 snímků; po řádcích jich je 380 a políčka se v obrázku řádku
    dopočítají. */
+/* MAČKÁNÍ TEXTU (docs/20-upgrade.md, vlna 3, D1 Brány). Brána proti
+   návratu Davidovy stížnosti číslo 1, "strasne namackany na sobe" text
+   v přehledech. Dva nálezy, oba na jednotlivém prvku s vlastním textem:
+
+     1. Řádek písma tenčí než 1,35násobek velikosti písma. Sazba appky
+        drží 1,45 jako spodní mez v boku (viz komentáře u .pod
+        v jednotlivých fragmentech); 1,35 je laťka o kus níž, aby brána
+        nechytala odstupňované titulky, které mají vlastní, užší
+        pravidlo (etalon.css, .title).
+     2. Text, který přeteče svého rodiče: scrollWidth nebo scrollHeight
+        větší než clientWidth/clientHeight o víc než jeden bod. Prvky se
+        záměrným oříznutím (-webkit-line-clamp, tedy .kdo v Outreach
+        a spol.) se vynechávají: tam text zmizet MÁ, useknutý řádek je
+        znamení, že pokračuje, ne mačkání. */
+/* Přiznané výjimky mačkání, stejná kázeň jako VYJIMKY výš: klíč je
+   "obrazovka|značka", hodnota musí říct, proč se řádek nedá roztáhnout.
+   Termíny a Radar sdílejí týž modul (moduly/70-terminy.js) a týž
+   rozmyšlený důvod, zapsaný přímo ve fragmentech (24-terminy.html,
+   26-radar.html): řádek povinnosti nese tři pruhy textu v jedné
+   položce, je to tabulka, ne odstavec, a proklad je proto sražený na
+   tiskové schválně. */
+const VYJIMKY_MACKANI = {
+  'Deadlines|span.nazev': 'název povinnosti v tabulkovém řádku (moduly/70-terminy.js); '
+    + 'tři pruhy textu v jedné položce mají sražené řádkování schválně, je to tabulka, ne odstavec',
+  'Deadlines|span.druhy': 'adresát a dozor v tabulkovém řádku, týž důvod jako span.nazev výš',
+  'Deadlines|span.prodam': 'věta o prodeji je jediný řádek v tabulce s plnou tuší, sazba zůstává sražená schválně',
+  'Radar|div.txt': 'termín povinnosti sdílený z Deadlines (moduly/70-terminy.js), týž tabulkový důvod',
+  'Component library|div.vnitrek': 'vzorník harmoniky ve svém zavřeném stavu (35-knihovna.html, '
+    + '.q-harmonika-telo má max-height: 0 a overflow: hidden, dokud .q-harmonika nenese .otevrena); '
+    + 'oříznuté "Hidden body." je přesně to, co ukázka má demonstrovat, ne nález'
+};
+
+const SBER_MACKANI = () => {
+  const videt = el => {
+    let n = el;
+    while (n && n.nodeType === 1) {
+      const s = getComputedStyle(n);
+      if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0) return false;
+      n = n.parentElement;
+    }
+    return true;
+  };
+  const out = [];
+  document.querySelectorAll('.phone-slot').forEach(slot => {
+    const cap = slot.querySelector('.slot-cap');
+    const nazev = cap ? cap.textContent.trim() : '?';
+    const scr = slot.querySelector('.screen');
+    if (!scr) return;
+    scr.querySelectorAll('*').forEach(el => {
+      const vlastniText = [...el.childNodes]
+        .filter(n => n.nodeType === 3 && n.textContent.trim())
+        .map(n => n.textContent.trim()).join(' ');
+      if (!vlastniText) return;
+      if (!videt(el)) return;
+      const s = getComputedStyle(el);
+      const fs = parseFloat(s.fontSize) || 0;
+      if (!fs) return;
+      let lh = parseFloat(s.lineHeight);
+      if (isNaN(lh)) lh = fs * 1.2; // 'normal' se prohlížeč od prohlížeče liší, 1.2 je spodní odhad
+      const pomer = lh / fs;
+      const znacka = el.tagName.toLowerCase() +
+        (typeof el.className === 'string' && el.className.trim()
+          ? '.' + el.className.trim().split(/\s+/)[0] : '');
+      /* Mačkání ŘÁDKŮ K SOBĚ je vada dvou a víc řádků nad sebou, ne
+         jednoho: "9:41" nebo velké číslo na kartě mají těsný poměr taky,
+         ale nikdy se to nepozná, protože nemají o co se otřít. Počet
+         řádků se zjišťuje na textovém uzlu přes Range.getClientRects(),
+         stejně jako próza v preview/stul.js. */
+      let radku = 1;
+      const uzel = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+      if (uzel) {
+        const rozsah = document.createRange();
+        rozsah.selectNodeContents(uzel);
+        radku = new Set([...rozsah.getClientRects()]
+          .map(r => Math.round(r.top))).size || 1;
+      }
+      if (pomer < 1.35 && radku >= 2) {
+        out.push({ obrazovka: nazev, znacka, text: vlastniText.slice(0, 40),
+          druh: 'radek', pomer: Math.round(pomer * 100) / 100, radku });
+      }
+      if (s.webkitLineClamp && s.webkitLineClamp !== 'none') return;
+      // Totéž pro jednořádkovou výpustku (text-overflow: ellipsis).
+      // Tři tečky jsou vlastní znamení pokračování, přesně jako useknutý
+      // řádek u line-clamp: appka tu neschovává text beze stopy, říká
+      // nahlas, že pokračuje. Vzor .q-krok .nazev (knihovna.css) i další
+      // součástky knihovny ho používají schválně.
+      if (s.textOverflow === 'ellipsis' && s.overflowX === 'hidden' &&
+          s.whiteSpace !== 'normal') return;
+      // Jen skutečné oříznutí, ne úmyslné rolování: prvek s overflow-y
+      // auto/scroll (.navrh v Outreach a spol.) smí být vyšší, než kolik
+      // vidět, protože si dopřeje posuvník. Chytá se jen hidden/clip,
+      // kde text zmizí beze stopy.
+      const orizneX = s.overflowX === 'hidden' || s.overflowX === 'clip';
+      const orizneY = s.overflowY === 'hidden' || s.overflowY === 'clip';
+      const preteX = orizneX && el.scrollWidth - el.clientWidth > 1;
+      const preteY = orizneY && el.scrollHeight - el.clientHeight > 1;
+      if (preteX || preteY) {
+        out.push({ obrazovka: nazev, znacka, text: vlastniText.slice(0, 40),
+          druh: 'preteceni',
+          o: Math.max(preteX ? el.scrollWidth - el.clientWidth : 0,
+                       preteY ? el.scrollHeight - el.clientHeight : 0) });
+      }
+    });
+  });
+  return out;
+};
+
 const SBER_RADKU = () => {
   // Ořez tím, co prvek ořezává, stejně jako v SBER_TEXTU: řádek pod
   // hranou rolující se plochy se fotit nedá, ta část obrázku neexistuje.
@@ -1250,6 +1372,34 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   const kontrastPotizi = propadlo.length + chybi.length + radkovePropadlo.length +
     vyjimkyBezNalezu.length + (radkove.length ? 0 : 1);
 
+  /* MAČKÁNÍ TEXTU. Měří se jednou, v Dni: sazba se mezi skiny neliší,
+     jen barva (materiál mění barvu, ne geometrii, viz hlavičku). */
+  await p.evaluate(() => { document.body.className = 'skin-den'; });
+  await p.waitForTimeout(300);
+  const mackaniVse = await p.evaluate(SBER_MACKANI);
+  const klicMackani = m => m.obrazovka + '|' + m.znacka;
+  const mackani = mackaniVse.filter(m => !VYJIMKY_MACKANI[klicMackani(m)]);
+  const mackaniVyjimky = mackaniVse.filter(m => VYJIMKY_MACKANI[klicMackani(m)]);
+  const radkyMackani = mackani.filter(m => m.druh === 'radek');
+  const preteceniMackani = mackani.filter(m => m.druh === 'preteceni');
+  console.log('\nmačkání textu: řádek pod 1,35násobkem velikosti písma, nebo text ' +
+    'oříznutý beze stopy (scrollWidth/Height nad clientWidth/Height, overflow hidden/clip):');
+  if (mackani.length) {
+    mackani.slice(0, 8).forEach(m => console.log(
+      '  ' + (m.druh === 'radek' ? 'řádek ' + m.pomer.toFixed(2) : 'ořez ' + m.o + ' bodů').padEnd(14) +
+      m.obrazovka.padEnd(21) + ' ' + m.znacka.padEnd(16) + ' ' + JSON.stringify(m.text)));
+    if (mackani.length > 8) console.log('  a ' + (mackani.length - 8) + ' dalších');
+  } else {
+    console.log('  nic, žádný řádek pod 1,35 a nic oříznutého');
+  }
+  console.log('  řádků pod 1,35: ' + radkyMackani.length + ', oříznutých beze stopy: ' +
+    preteceniMackani.length);
+  if (mackaniVyjimky.length) {
+    console.log('  přiznané výjimky (' + mackaniVyjimky.length + '), viz VYJIMKY_MACKANI:');
+    [...new Set(mackaniVyjimky.map(klicMackani))].forEach(k =>
+      console.log('    ' + k + ': ' + VYJIMKY_MACKANI[k]));
+  }
+
   // Snímky po sekcích, ať se dá výsledek prohlédnout po částech.
   const shots = [];
   for (const skin of ['skin-den', 'skin-noc']) {
@@ -1273,7 +1423,8 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
   console.log('obrazovek: ' + den.length + ', problémových: ' + spatne +
               ', rolujících se s výjimkou: ' + vyjimek +
               ', textu pod laťkou: ' + kontrastPotizi +
+              ', mačkání textu: ' + mackani.length +
               ', receptů stínu mimo žebřík: ' + nadRamec + ' (není brána, viz hlavičku)');
   console.log('snímky sekcí:\n  ' + shots.join('\n  '));
-  process.exit(spatne || errs.length || kontrastPotizi ? 1 : 0);
+  process.exit(spatne || errs.length || kontrastPotizi || mackani.length ? 1 : 0);
 })();

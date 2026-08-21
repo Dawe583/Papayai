@@ -101,10 +101,16 @@
      bodů, a vrací za ně jistotu, že tlačítko měří na obou zařízeních
      totéž bez ohledu na to, co v něm zrovna stojí.
 
-     Dvakrát řádkování T6, tedy 2 krát 17 bodů. Kdyby popisek potřeboval
-     třetí řádku, min-height ho nezastaví, jen ji přidá; tři řádky pod
-     číslem už ale nejsou popisek, to je věta a patří jinam. */
-  .s-prehled .cisla .stat .lbl { min-height: calc(2 * var(--t6-lh)); }
+     Dvakrát řádkování T6. Bývalo to 2 krát var(--t6-lh), tedy 2 krát
+     16 bodů pevně; .lbl teď řádkuje na 1,45, ne na var(--t6-lh) (1,33),
+     viz etalon.css a D1 Brány v docs/20-upgrade.md, takže 2 krát 16
+     by druhou řádku uřízlo o 1,4 bodu a vada by se vrátila v obráceném
+     směru. 2 * 1.45em počítá z vlastního písma prvku (T6, 12 bodů),
+     takže sedí, ať se token t6-lh nebo řádkování .lbl ještě pohnou.
+     Kdyby popisek potřeboval třetí řádku, min-height ho nezastaví, jen
+     ji přidá; tři řádky pod číslem už ale nejsou popisek, to je věta
+     a patří jinam. */
+  .s-prehled .cisla .stat .lbl { min-height: calc(2 * 1.45em); }
 
   /* Číslo, na které se dá ťuknout. Je to celý sloupec dvojice, ne jen
      ta číslice: dotykový cíl má mít 44 bodů a samotné číslo je vysoké

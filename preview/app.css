@@ -335,10 +335,16 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
    Radaru, 1,3 na Termínech, 1,35 na Nastavení, 1,45 na Nabídkách.
    Tohle je jedno místo pro celý bok.
 
-   .lbl v seznamu chybí schválně: je to štítek s verzálkami a jeho výšku
-   drží brána shody na jeden bod (preview/shoda.js, druh štítky).
-   Popisek se na dvě řádky láme jen výjimečně a mačká se na sobě proklad
-   věty, ne popisku.
+   .lbl V SEZNAMU BYLO DO VLNY 3 UPGRADU SCHVÁLNĚ VYNECHANÉ: psalo se tu,
+   že popisek se na dvě řádky láme jen výjimečně, takže by proklad 1,33
+   vadil jen zřídka, a výšku stejně drží brána shody na jeden bod
+   (preview/shoda.js, druh štítky). Nová brána mačkání v check.js (D1
+   Brány, docs/20-upgrade.md) tu domněnku vyvrátila měřením: .lbl se ve
+   dvou řádcích láme na Cash roku, Boardu, GitHubu, Připojení, Úvodu,
+   Nastavení i Knihovně součástek, tedy skoro všude, kde nese delší
+   dynamickou větu místo krátkého slova. Bez mediálního dotazu a beze
+   změny na telefonu proti stolu (tatáž věta výš) shoda.js nic nového
+   nerozjede: obě zařízení dostanou stejný proklad na téže větě.
 
    2. DLOUHÝ TOKEN SE ZLOMÍ KDEKOLI. Jméno repozitáře je jeden token bez
    mezery a bez místa, kde ho lámat, a nese ho .k (radekMehoRepa
@@ -349,9 +355,9 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
    se rozešel se sousedním. Anywhere počítá minimum ze zlomeného textu,
    tedy dráha zůstane dráhou. Zlom nastane jedině tehdy, když se slovo
    nevejde; kde se vejde, nezmění se ani bod. */
-body.app .view > .screen > .stage > .deska-bok :is(.pod, .sub, .txt, .k, .v),
-body.app .view > .screen > .stage > .drawer[data-p="zasuvka"] :is(.pod, .sub, .txt, .k, .v),
-body.app .view > .screen > .stage > [data-p="otevreny"] :is(.pod, .sub, .txt, .k, .v) {
+body.app .view > .screen > .stage > .deska-bok :is(.pod, .sub, .txt, .k, .v, .lbl),
+body.app .view > .screen > .stage > .drawer[data-p="zasuvka"] :is(.pod, .sub, .txt, .k, .v, .lbl),
+body.app .view > .screen > .stage > [data-p="otevreny"] :is(.pod, .sub, .txt, .k, .v, .lbl) {
   line-height: 1.45;
   overflow-wrap: anywhere;
 }

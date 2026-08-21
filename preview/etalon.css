@@ -963,7 +963,20 @@ input, textarea, select {
 .lbl {
   display: block;
   font-size: var(--t6);
-  line-height: var(--t6-lh);
+  /* 1.45, ne var(--t6-lh) (1,33). ".lbl se na dvě řádky láme jen
+     výjimečně" byl odhad, ne měření, a nová brána mačkání v check.js
+     (docs/20-upgrade.md, D1 Brány) ho vyvrátila na deseti místech
+     (Cash rok, Board, GitHub, Nastavení, Knihovna součástek): .lbl nese
+     nejen krátká slova jako "CONTACT", ale i celé věty jako nadpis
+     boku ("Since September 12, 2024", "Segments and the disabled
+     state"), a tam se 1,33 čte jako slepenec. Jednořádkový .lbl vyroste
+     o 1,44 bodu (12 × 1,45 minus 12 × 1,33), ale STEJNĚ na telefonu
+     i na stole, protože žádná strana pravidla nemá mediální dotaz: brána
+     shody (preview/shoda.js, druh štítky) srovnává výšku MEZI
+     zařízeními, ne proti pevné konstantě, takže rozdíl zůstává nula.
+     Změřeno po přestavbě: shoda.js hlásí na kategorii štítky stejný
+     počet rozdílů tvaru jako předtím (nula). */
+  line-height: 1.45;
   font-weight: 500;
   letter-spacing: var(--t6-ls);
   text-transform: uppercase;
@@ -1064,6 +1077,25 @@ input, textarea, select {
   font-size: var(--t6);
   line-height: 1.45;
   color: var(--ink-3);
+}
+
+/* PROKLAD V BOKU, TATÁŽ VĚTA JAKO V app.css, ale bez body.app: ta
+   podmínka appku od galerie neodděluje schválně, odděluje ji jen jako
+   vedlejší účinek toho, že galerie preview/app.css vůbec nepřibírá
+   (preview/build.py). Novou bránu mačkání v check.js (docs/20-upgrade.md,
+   D1 Brány) to nezajímá, měří obojí: gallery (check.js) i sestavenou
+   appku (projdi.js, stul.js). Řádek proto stojí tady, v etalon.css,
+   který obě sestavení sdílejí, a je to doslovná kopie app.css: žádný
+   mediální dotaz, tedy žádný rozdíl mezi telefonem a stolem, jen mezi
+   BOKEM a zbytkem desky. .lbl je v seznamu proto, že se v boku láme do
+   dvou řádků častěji, než se čekalo (Cash rok, Board, GitHub, Nastavení,
+   Knihovna součástek), viz komentář u stejné trojice v app.css. */
+body .view > .screen > .stage > .deska-bok :is(.pod, .sub, .txt, .k, .v, .lbl),
+body .view > .screen > .stage > .drawer[data-p="zasuvka"] :is(.pod, .sub, .txt, .k, .v, .lbl),
+body .view > .screen > .stage > [data-p="otevreny"] :is(.pod, .sub, .txt, .k, .v, .lbl),
+.phone-slot .deska-bok :is(.pod, .sub, .txt, .k, .v, .lbl) {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 /* ============================================================
@@ -3725,18 +3757,15 @@ textarea.psaci { resize: none; line-height: 1.55; }
   color: var(--ink-3);
 }
 
-/* Rytá věta pod obsahem. Není to štítek, tak nemá verzálky ani
-   prostrkání, a není to text seznamu, tak jde v T6 a v potlačené tuši.
-   Dvanáct fragmentů si ji do téhle chvíle psalo samo dvanácti skoro
-   stejnými bloky (12 na 1.4, 12 na 1.45, jednou 11,5). Zbylých osm kopií
-   odchází s obrazovkovými dávkami: místní styl fragmentu stojí
-   v sestavení až za etalonem, takže do té doby přebíjí tohle pravidlo
-   a nic se jim nehne. */
-.pod {
-  font-size: var(--t6);
-  line-height: var(--t6-lh);
-  color: var(--ink-3);
-}
+/* Rytá věta pod obsahem odsud ODEŠLA, nebyl to úklid, byla to oprava.
+   Stálo tu druhé .pod se stejnou trojicí vlastností jako v etalonu výš,
+   jenže s line-height: var(--t6-lh), tedy pevných 16 bodů na dvanáct
+   bodů písma, poměr 1,33. Pravidlo o kus výš říká proč to nejde,
+   doslova: "poznámka se čte po řádcích a pevných šestnáct by
+   dvouřádkovou větu slepilo." Protože obě pravidla mají stejnou
+   specificitu a tohle stálo v souboru později, vyhrávalo ono, ne to
+   se zdůvodněním. Vlna 3 upgradu (docs/20-upgrade.md, D1 Brány, nová
+   brána mačkání v check.js) to chytila na 59 místech napříč appkou. */
 
 /* ============================================================
    NÁBĚH PŘÍSTROJE

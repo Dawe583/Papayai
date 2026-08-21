@@ -983,7 +983,20 @@ input, textarea, select {
 .lbl {
   display: block;
   font-size: var(--t6);
-  line-height: var(--t6-lh);
+  /* 1.45, ne var(--t6-lh) (1,33). ".lbl se na dvě řádky láme jen
+     výjimečně" byl odhad, ne měření, a nová brána mačkání v check.js
+     (docs/20-upgrade.md, D1 Brány) ho vyvrátila na deseti místech
+     (Cash rok, Board, GitHub, Nastavení, Knihovna součástek): .lbl nese
+     nejen krátká slova jako "CONTACT", ale i celé věty jako nadpis
+     boku ("Since September 12, 2024", "Segments and the disabled
+     state"), a tam se 1,33 čte jako slepenec. Jednořádkový .lbl vyroste
+     o 1,44 bodu (12 × 1,45 minus 12 × 1,33), ale STEJNĚ na telefonu
+     i na stole, protože žádná strana pravidla nemá mediální dotaz: brána
+     shody (preview/shoda.js, druh štítky) srovnává výšku MEZI
+     zařízeními, ne proti pevné konstantě, takže rozdíl zůstává nula.
+     Změřeno po přestavbě: shoda.js hlásí na kategorii štítky stejný
+     počet rozdílů tvaru jako předtím (nula). */
+  line-height: 1.45;
   font-weight: 500;
   letter-spacing: var(--t6-ls);
   text-transform: uppercase;
@@ -1084,6 +1097,25 @@ input, textarea, select {
   font-size: var(--t6);
   line-height: 1.45;
   color: var(--ink-3);
+}
+
+/* PROKLAD V BOKU, TATÁŽ VĚTA JAKO V app.css, ale bez body.app: ta
+   podmínka appku od galerie neodděluje schválně, odděluje ji jen jako
+   vedlejší účinek toho, že galerie preview/app.css vůbec nepřibírá
+   (preview/build.py). Novou bránu mačkání v check.js (docs/20-upgrade.md,
+   D1 Brány) to nezajímá, měří obojí: gallery (check.js) i sestavenou
+   appku (projdi.js, stul.js). Řádek proto stojí tady, v etalon.css,
+   který obě sestavení sdílejí, a je to doslovná kopie app.css: žádný
+   mediální dotaz, tedy žádný rozdíl mezi telefonem a stolem, jen mezi
+   BOKEM a zbytkem desky. .lbl je v seznamu proto, že se v boku láme do
+   dvou řádků častěji, než se čekalo (Cash rok, Board, GitHub, Nastavení,
+   Knihovna součástek), viz komentář u stejné trojice v app.css. */
+body .view > .screen > .stage > .deska-bok :is(.pod, .sub, .txt, .k, .v, .lbl),
+body .view > .screen > .stage > .drawer[data-p="zasuvka"] :is(.pod, .sub, .txt, .k, .v, .lbl),
+body .view > .screen > .stage > [data-p="otevreny"] :is(.pod, .sub, .txt, .k, .v, .lbl),
+.phone-slot .deska-bok :is(.pod, .sub, .txt, .k, .v, .lbl) {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 /* ============================================================
@@ -3745,18 +3777,15 @@ textarea.psaci { resize: none; line-height: 1.55; }
   color: var(--ink-3);
 }
 
-/* Rytá věta pod obsahem. Není to štítek, tak nemá verzálky ani
-   prostrkání, a není to text seznamu, tak jde v T6 a v potlačené tuši.
-   Dvanáct fragmentů si ji do téhle chvíle psalo samo dvanácti skoro
-   stejnými bloky (12 na 1.4, 12 na 1.45, jednou 11,5). Zbylých osm kopií
-   odchází s obrazovkovými dávkami: místní styl fragmentu stojí
-   v sestavení až za etalonem, takže do té doby přebíjí tohle pravidlo
-   a nic se jim nehne. */
-.pod {
-  font-size: var(--t6);
-  line-height: var(--t6-lh);
-  color: var(--ink-3);
-}
+/* Rytá věta pod obsahem odsud ODEŠLA, nebyl to úklid, byla to oprava.
+   Stálo tu druhé .pod se stejnou trojicí vlastností jako v etalonu výš,
+   jenže s line-height: var(--t6-lh), tedy pevných 16 bodů na dvanáct
+   bodů písma, poměr 1,33. Pravidlo o kus výš říká proč to nejde,
+   doslova: "poznámka se čte po řádcích a pevných šestnáct by
+   dvouřádkovou větu slepilo." Protože obě pravidla mají stejnou
+   specificitu a tohle stálo v souboru později, vyhrávalo ono, ne to
+   se zdůvodněním. Vlna 3 upgradu (docs/20-upgrade.md, D1 Brány, nová
+   brána mačkání v check.js) to chytila na 59 místech napříč appkou. */
 
 /* ============================================================
    NÁBĚH PŘÍSTROJE
@@ -4993,7 +5022,11 @@ textarea.psaci { resize: none; line-height: 1.55; }
 /* Dvouřádková položka. Telo je sloupec ze stejného důvodu jako hlava
    karty: druhý řádek je druhý řádek, ne pokračování prvního. */
 .q-polozka > .telo { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
-.q-polozka .druhy { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
+/* Řádkování 1,45, ne var(--t6-lh) (1,33): druhý řádek položky se
+   zalomí sám na dva, když nese delší popis ("looks like 001 Client A,
+   2 h ago"), a těsný proklad ho slepí, stejně jako u .pod
+   (docs/20-upgrade.md, D1 Brány, mačkání v check.js). */
+.q-polozka .druhy { font-size: var(--t6); line-height: 1.45; color: var(--ink-3); }
 .q-polozka > .akce { margin-left: auto; flex: none; }
 .q-seznam.tesny .q-polozka { padding: 4px 16px; }
 
@@ -5462,7 +5495,12 @@ textarea.psaci { resize: none; line-height: 1.55; }
    společné, tak se barva vrací zpátky tímhle. */
 .q-pole .q-pole-vstup:not(:placeholder-shown):not(:focus) ~ .q-pole-popisek { color: var(--ink-3); }
 .q-karta .q-pole, .q-vyskok .q-pole, .q-dialog .q-pole { --pole-podklad: var(--plocha-1); }
-.q-pole-napoveda { margin: 3px 14px 0; font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
+/* Řádkování 1,45, ne var(--t6-lh) (1,33): nápověda pod polem je próza,
+   která se dvakrát láme snadno ("Paste it from the clipboard.",
+   "Where runway starts. The app cannot see..."), a těsný proklad by ji
+   slepil, stejně jako u .pod (docs/20-upgrade.md, D1 Brány, mačkání
+   v check.js). */
+.q-pole-napoveda { margin: 3px 14px 0; font-size: var(--t6); line-height: 1.45; color: var(--ink-3); }
 .q-pole.chyba .q-pole-vstup { border-color: var(--pozor); }
 .q-pole.chyba .q-pole-popisek { color: var(--pozor-tich-tuz); }
 .q-pole.chyba .q-pole-napoveda { color: var(--pozor-tich-tuz); }
@@ -10404,10 +10442,16 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
    Radaru, 1,3 na Termínech, 1,35 na Nastavení, 1,45 na Nabídkách.
    Tohle je jedno místo pro celý bok.
 
-   .lbl v seznamu chybí schválně: je to štítek s verzálkami a jeho výšku
-   drží brána shody na jeden bod (preview/shoda.js, druh štítky).
-   Popisek se na dvě řádky láme jen výjimečně a mačká se na sobě proklad
-   věty, ne popisku.
+   .lbl V SEZNAMU BYLO DO VLNY 3 UPGRADU SCHVÁLNĚ VYNECHANÉ: psalo se tu,
+   že popisek se na dvě řádky láme jen výjimečně, takže by proklad 1,33
+   vadil jen zřídka, a výšku stejně drží brána shody na jeden bod
+   (preview/shoda.js, druh štítky). Nová brána mačkání v check.js (D1
+   Brány, docs/20-upgrade.md) tu domněnku vyvrátila měřením: .lbl se ve
+   dvou řádcích láme na Cash roku, Boardu, GitHubu, Připojení, Úvodu,
+   Nastavení i Knihovně součástek, tedy skoro všude, kde nese delší
+   dynamickou větu místo krátkého slova. Bez mediálního dotazu a beze
+   změny na telefonu proti stolu (tatáž věta výš) shoda.js nic nového
+   nerozjede: obě zařízení dostanou stejný proklad na téže větě.
 
    2. DLOUHÝ TOKEN SE ZLOMÍ KDEKOLI. Jméno repozitáře je jeden token bez
    mezery a bez místa, kde ho lámat, a nese ho .k (radekMehoRepa
@@ -10418,9 +10462,9 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
    se rozešel se sousedním. Anywhere počítá minimum ze zlomeného textu,
    tedy dráha zůstane dráhou. Zlom nastane jedině tehdy, když se slovo
    nevejde; kde se vejde, nezmění se ani bod. */
-body.app .view > .screen > .stage > .deska-bok :is(.pod, .sub, .txt, .k, .v),
-body.app .view > .screen > .stage > .drawer[data-p="zasuvka"] :is(.pod, .sub, .txt, .k, .v),
-body.app .view > .screen > .stage > [data-p="otevreny"] :is(.pod, .sub, .txt, .k, .v) {
+body.app .view > .screen > .stage > .deska-bok :is(.pod, .sub, .txt, .k, .v, .lbl),
+body.app .view > .screen > .stage > .drawer[data-p="zasuvka"] :is(.pod, .sub, .txt, .k, .v, .lbl),
+body.app .view > .screen > .stage > [data-p="otevreny"] :is(.pod, .sub, .txt, .k, .v, .lbl) {
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -11279,10 +11323,16 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      bodů, a vrací za ně jistotu, že tlačítko měří na obou zařízeních
      totéž bez ohledu na to, co v něm zrovna stojí.
 
-     Dvakrát řádkování T6, tedy 2 krát 17 bodů. Kdyby popisek potřeboval
-     třetí řádku, min-height ho nezastaví, jen ji přidá; tři řádky pod
-     číslem už ale nejsou popisek, to je věta a patří jinam. */
-  .s-prehled .cisla .stat .lbl { min-height: calc(2 * var(--t6-lh)); }
+     Dvakrát řádkování T6. Bývalo to 2 krát var(--t6-lh), tedy 2 krát
+     16 bodů pevně; .lbl teď řádkuje na 1,45, ne na var(--t6-lh) (1,33),
+     viz etalon.css a D1 Brány v docs/20-upgrade.md, takže 2 krát 16
+     by druhou řádku uřízlo o 1,4 bodu a vada by se vrátila v obráceném
+     směru. 2 * 1.45em počítá z vlastního písma prvku (T6, 12 bodů),
+     takže sedí, ať se token t6-lh nebo řádkování .lbl ještě pohnou.
+     Kdyby popisek potřeboval třetí řádku, min-height ho nezastaví, jen
+     ji přidá; tři řádky pod číslem už ale nejsou popisek, to je věta
+     a patří jinam. */
+  .s-prehled .cisla .stat .lbl { min-height: calc(2 * 1.45em); }
 
   /* Číslo, na které se dá ťuknout. Je to celý sloupec dvojice, ne jen
      ta číslice: dotykový cíl má mít 44 bodů a samotné číslo je vysoké
