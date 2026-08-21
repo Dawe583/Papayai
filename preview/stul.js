@@ -54,6 +54,11 @@
                bodů PŘED pravou hranu obsahu čára nedosáhne. Když je čar
                na obrazovce víc, bere se z každé strany ta nejhorší,
                a znak - znamená, že obrazovka žádnou čáru nemá.
+     prazdno1920  jen na 1920: obsah minus bezcary, tedy kolik bodů
+               vpravo od nejširšího bloku zůstává holých. Laťka 40 je
+               tvrzená (viz níž), na ostatních čtyřech šířkách se
+               neměří, protože jen na 1920 plán slibuje plnou pětici
+               sloupců (docs/20-upgrade.md, tabulka v rozhodnutí 1).
 
    ČÍSLA DNEŠNÍHO STAVU, VÝCHOZÍ MÍRA PRO DALŠÍ KROKY
 
@@ -63,11 +68,13 @@
    od Noci neliší ani v jednom čísle: materiál mění barvu, ne geometrii.
    Tabulky níž proto platí pro oba skiny.
 
-   Prahy tenhle krok NETVRDÍ, s dvěma výjimkami: vodorovné přetečení
-   a od 20. srpna shoda povrchu mezi telefonem a stolem. Obojí má laťku
-   nula a obojí jde do návratového kódu; zbytek jsou čísla, ne posudek.
-   Čísla níž jsou popis dnešního stavu, ne posudek. Kroky 3, 4, 7 a 10
-   se proti nim mají porovnávat, ne je obhajovat.
+   Prahy tenhle krok NETVRDÍ, se třemi výjimkami: vodorovné přetečení,
+   od 20. srpna shoda povrchu mezi telefonem a stolem, a od upgradu
+   z 21. srpna prázdno vpravo od obsahu na 1920 (laťka 40 bodů,
+   docs/20-upgrade.md, D1 Brány). Všechny tři jdou do návratového kódu;
+   zbytek jsou čísla, ne posudek. Čísla níž jsou popis dnešního stavu,
+   ne posudek. Kroky 3, 4, 7 a 10 se proti nim mají porovnávat, ne je
+   obhajovat.
 
    1. VODOROVNÉ PŘETEČENÍ. Nula, a to na všech 300 měřeních, v dokumentu
       i uvnitř plochy. Stolní rozvržení dnes nikde nepřetéká.
@@ -623,7 +630,7 @@ const ZMER = (vstup) => {
 
   const sloupec = Math.max(...pohledy.map(x => x.nazev.length), 18);
   const hlava = 'obrazovka'.padEnd(sloupec) +
-    '   pretec  plocha   stage   obsah  nejsirsi  bezcary   proza  znaku  elevaci  bleedL  bleedR';
+    '   pretec  plocha   stage   obsah  nejsirsi  bezcary   proza  znaku  elevaci  bleedL  bleedR  prazdno1920';
   // Pomlčka místo nuly tam, kde se neměřilo nic. Nula je naměřená
   // hodnota (čára končí přesně na hraně obsahu) a obrazovka bez jediné
   // .rule.bleed ji nesmí předstírat.
@@ -681,7 +688,18 @@ const ZMER = (vstup) => {
         }
         const zle = m.pretecDok > 0 || m.pretecPlochy > 0;
         if (zle) spatne++;
-        vse.push({ sirka, skin: jmenoSkinu, v, nazev, ...m });
+        /* PRÁZDNO VPRAVO NA 1920 (docs/20-upgrade.md, vlna 3, D1 Brány).
+           Brána proti návratu Davidovy stížnosti číslo 3, tedy proti
+           "holému smaltu" vpravo od obsahu na plném HD monitoru. Měří se
+           jen na 1920, protože jen tam plán slibuje pět sloupců a jen
+           tam se stížnost naměřila (docs/20-upgrade.md, tabulka
+           v rozhodnutí 1). Bere se nejsirsiBlok (bezcary), ne nejsirsi:
+           ryté čáry přes celou desku by mezeru schovaly, i kde sloupce
+           nejsou naplněné. Laťka 40 bodů je z téhož plánu. */
+        const prazdnoVpravo = sirka === 1920 ? m.obsah - m.nejsirsiBlok : null;
+        const prazdnoZle = prazdnoVpravo !== null && prazdnoVpravo > 40;
+        if (prazdnoZle) spatne++;
+        vse.push({ sirka, skin: jmenoSkinu, v, nazev, ...m, prazdnoVpravo });
         console.log(
           nazev.padEnd(sloupec) +
           String(m.pretecDok).padStart(9) +
@@ -695,7 +713,9 @@ const ZMER = (vstup) => {
           (m.elevaci + ' (' + m.mimoZebrik + ')').padStart(9) +
           bunka(m.bleedVlevo).padStart(8) +
           bunka(m.bleedVpravo).padStart(8) +
+          bunka(prazdnoVpravo).padStart(8) +
           (zle ? '   <<< VODOROVNÉ PŘETEČENÍ' : '') +
+          (prazdnoZle ? '   <<< PRÁZDNO NA 1920 (' + prazdnoVpravo + ' bodů)' : '') +
           (m.prazdne ? '   (prázdná plocha)' : ''));
       }
     }
@@ -904,9 +924,10 @@ const ZMER = (vstup) => {
   console.log('\nzkušební data: ' + nasazeno.zakazky + ' zakázek, ' +
     nasazeno.klienti + ' klientů, vyrobená za běhu ve vyrobData() ze zdroje');
   console.log('preview/projdi.js. V repozitáři z nich neleží ani řádek a zmizela s oknem.');
-  console.log('Prahy tenhle krok tvrdí dvě, vodorovné přetečení a shodu povrchu telefonu');
-  console.log('se stolem, obě s laťkou nula. Ostatní čísla výš jsou výchozí míra dnešního');
-  console.log('stavu, ne posudek.');
+  console.log('Prahy tenhle krok tvrdí tři: vodorovné přetečení a shodu povrchu telefonu');
+  console.log('se stolem, obě s laťkou nula, a od vlny 3 upgradu prázdno vpravo od obsahu');
+  console.log('na 1920, laťka 40 bodů (docs/20-upgrade.md, D1 Brány). Ostatní čísla výš');
+  console.log('jsou výchozí míra dnešního stavu, ne posudek.');
   console.log('chyby v konzoli: ' + (chyby.length ? chyby.join(' | ') : 'žádné'));
   console.log('obrazovek: ' + pohledy.length + ', šířek: ' + sirky.length +
     ', skinů: ' + SKINY.length + ', měření: ' + vse.length +
