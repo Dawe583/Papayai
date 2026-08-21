@@ -206,12 +206,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function cislo(n) { return D.cislo(n || 0); }
   function kc(n) { return cislo(n) + ' Kč'; }
 
-  function kusy(n, jedna, dve, pet) {
-    if (n === 1) return n + ' ' + jedna;
-    if (n >= 2 && n <= 4) return n + ' ' + dve;
-    return n + ' ' + pet;
-  }
-
   function zaokrouhli(x) { return Math.round(x * 10) / 10; }
 
   // ============================================================
@@ -403,13 +397,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
 
   function vetaBehu(s) {
-    if (hleda(s)) return 'Ptám se, jestli venku něco není.';
+    if (hleda(s)) return 'Looking outside.';
     if (s.kdy) {
-      return 'Lovec běžel ' + D.predDny(Math.max(0, s.stariDnu || 0)) +
+      return 'Hunter ran ' + D.predDny(Math.max(0, s.stariDnu || 0)) +
         ', ' + D.datum(s.kdy) + '.';
     }
-    if (navigator.onLine === false) return 'Bez signálu, nálezy zvenku teď nedorazí.';
-    return 'Lovec se zatím neozval.';
+    if (navigator.onLine === false) return 'No signal, nothing gets in.';
+    return 'Hunter has not run yet.';
   }
 
   // ============================================================
@@ -456,8 +450,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     for (var i = 1; i <= HVEZD; i++) {
       kod += '<i class="q-hvezda' + (i <= kolik ? ' plna' : '') + '">&starf;</i>';
     }
-    return '<span class="q-hvezdy mala cteni" role="img" aria-label="Naléhavost ' +
-      kolik + ' z ' + HVEZD + '">' + kod + '</span>';
+    return '<span class="q-hvezdy mala cteni" role="img" aria-label="Urgency ' +
+      kolik + ' of ' + HVEZD + '">' + kod + '</span>';
   }
 
   /** Karta nálezu. Tři součástky z knihovny: karta (.q-karta), hvězdy
@@ -469,11 +463,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Lhůta stojí ve větě první, zdroj druhý. Věta drží jednu řádku a
     // ořezává se zprava, takže vzadu smí být jen to, co se nejmíň
     // postrádá, a to je jméno zdroje: kvůli lhůtě se na radar chodí.
-    var pod = [n['do'] ? 'Do ' + D.datum(n['do']) : 'Bez lhůty', n.zdroj]
+    var pod = [n['do'] ? 'Due ' + D.datum(n['do']) : 'No deadline', n.zdroj]
       .filter(function (s) { return !!s; }).join(', ');
     // Nula by tvrdila, že ta zakázka nestojí nic. Chybějící cena je
     // chybějící údaj, tak se to tak i napíše.
-    var hlavni = n.castka ? cislo(n.castka) : 'bez ceny';
+    var hlavni = n.castka ? cislo(n.castka) : 'no price';
     var trida = n.castka ? 'txt tab' : 'txt muted';
     return '<div class="q-karta nalez" data-akce="nalez" data-id="' + esc(n.id) + '">' +
       '<div class="q-karta-telo">' +
@@ -484,7 +478,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Štítek se kreslí jen tam, kde je co říct. Nález, se kterým jsem
       // nic neudělal, žádný stav sledování nemá a prázdný štítek by byl
       // plocha bez významu.
-      (n.prijato ? '<span class="q-chip mala uspech"><i class="tecka"></i>přijato</span>' : '') +
+      (n.prijato ? '<span class="q-chip mala uspech"><i class="tecka"></i>accepted</span>' : '') +
       '</span></div>' +
       '<div class="radek2"><span class="sub">' + esc(pod) + '</span>' +
       kodHvezd(n) + '</div>' +
@@ -514,9 +508,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function cisla(n) {
     return '<div class="list tight mt3">' +
-      radek('Odkud', n.zdroj || 'Neuvedeno') +
-      radek('Za kolik', n.castka ? kc(n.castka) : 'Bez ceny') +
-      radek('Do kdy', n['do'] ? D.datum(n['do']) + ', ' + D.zbyva(n['do']) : 'Bez lhůty') +
+      radek('Source', n.zdroj || 'Not stated') +
+      radek('Amount', n.castka ? kc(n.castka) : 'No price') +
+      radek('Deadline', n['do'] ? D.datum(n['do']) + ', ' + D.zbyva(n['do']) : 'No deadline') +
       '</div>';
   }
 
@@ -533,9 +527,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function osloveni(n) {
     if (!O.outreach) return '';
     return '<div class="item" data-akce="outreach">' +
-      '<div><div class="txt">Napsat oslovení</div>' +
-      '<div class="sub">Studený kontakt, tedy formulář, LinkedIn nebo telefon. ' +
-      'Odesílá se ručně, appka nikdy nic neposílá.</div></div></div>';
+      '<div><div class="txt">Write an outreach</div>' +
+      '<div class="sub">Cold contact. You send it, the app never does.</div></div></div>';
   }
 
   /** Odkaz na zdroj. Otevře se mimo appku a bez hlavičky s adresou,
@@ -548,7 +541,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // bodů užší než sousední řádky a dělicí linky by se rozešly.
     return '<a class="item" data-akce="zdroj" href="' + esc(n.url) + '" ' +
       'target="_blank" rel="noreferrer noopener">' +
-      '<div><div class="txt">Otevřít zdroj</div>' +
+      '<div><div class="txt">Open the source</div>' +
       '<div class="sub">' + esc(domena(n.url)) + '</div></div></a>';
   }
 
@@ -558,10 +551,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       maže i tu práci. */
   function schovani(n) {
     var co = n.prijato
-      ? '<div class="txt">Schovat z Radaru</div>' +
-        '<div class="sub">Klient i slib zůstanou v appce, zmizí jen tenhle řádek.</div>'
-      : '<div class="txt">Odmítnout</div>' +
-        '<div class="sub">Schová se trvale. Nevrátí ho ani nový soubor zvenku.</div>';
+      ? '<div class="txt">Hide from Radar</div>' +
+        '<div class="sub">Client and promise stay.</div>'
+      : '<div class="txt">Dismiss</div>' +
+        '<div class="sub">Gone for good.</div>';
     return '<div class="item" data-akce="schovej"><div>' + co + '</div></div>';
   }
 
@@ -580,10 +573,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var tlacitko;
     if (!n.prijato) {
       tlacitko = '<div class="center mt4"><button class="pill solid" data-akce="prijmi">' +
-        'Přijmout</button></div>';
+        'Accept</button></div>';
     } else if (k) {
       tlacitko = '<div class="center mt4"><button class="pill solid" data-akce="klient">' +
-        'Otevřít klienta</button></div>';
+        'Open the client</button></div>';
     } else {
       tlacitko = '';
     }
@@ -591,16 +584,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var prijato = '';
     if (n.prijato) {
       prijato = '<div class="txt muted mt3">' + (k
-        ? 'Přijato. ' + (s
-            ? 'Slib má termín ' + esc(D.datum(s.termin)) + '.'
-            : 'Slib k němu už v appce není.')
-        : 'Přijato, ale karta klienta v appce není. Ťuknutím se nevrátí.') +
+        ? 'Accepted. ' + (s
+            ? 'Promise due ' + esc(D.datum(s.termin)) + '.'
+            : 'The promise is gone.')
+        : 'Accepted, but the client card is gone.') +
         '</div>';
     }
 
     // Nadpis plachty je štítek verzálkami a název nálezu se do něj
     // nevejde. Nese ho proto titulek uvnitř, kde má šířku.
-    var telo = a.plachta('Nález',
+    var telo = a.plachta('Finding',
       '<div class="title sm">' + esc(n.nadpis) + '</div>' +
       (n.veta ? '<div class="txt dim mt2">' + esc(n.veta) + '</div>' : '') +
       cisla(n) +
@@ -624,8 +617,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       Z.cvak('cedule');
       a.zavriPlochu();
       rekni(v && v.slib
-        ? 'Přijato, slib do ' + D.datum(v.slib.termin)
-        : 'Přijato');
+        ? 'Accepted, promise due ' + D.datum(v.slib.termin)
+        : 'Accepted');
     });
 
     na('klient', function () {
@@ -644,7 +637,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       D.odmitniNalez(n.id);
       Z.cvak('guma');
       a.zavriPlochu();
-      rekni(n.prijato ? 'Schováno z Radaru' : 'Odmítnuto, zpátky se nevrátí');
+      rekni(n.prijato ? 'Hidden from Radar' : 'Dismissed for good');
     });
   }
 
@@ -681,6 +674,65 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
     host.style.setProperty('--segu', String(segy.length));
     host.style.setProperty('--seg', String(kde));
+  }
+
+  // ============================================================
+  // BOKY
+  //
+  // Tři sloupce v obou polohách voliče, tedy pět sloupců na 1920
+  // (docs/20-upgrade.md, rozhodnutí 1). Volič je první, druhý nese
+  // čísla a třetí odpověď na otázku, kterou ciferník neumí: PROČ ta
+  // položka na radaru je.
+  //
+  // Ciferník i hvězdy říkají, jak moc to hoří. Důvod je něco jiného
+  // a jsou to pořád tytéž dvě veličiny, jen vyslovené slovem: buď
+  // běží lhůta, nebo je v tom největší peníz. Nic nového se nepočítá.
+  // ============================================================
+
+  // Od kolika dní se lhůta přestává číst jako důvod. Čtrnáct je dvojnásobek
+  // týdne, tedy tolik, co se ještě dá stihnout naplánovat; dál rozhoduje
+  // částka, protože ta se mezitím nikam neztratí.
+  var LHUTA_BLIZKO = 14;
+
+  /** Jednou řádkou, proč ten nález na radaru je. Pořadí otázek je stejné
+      jako u naléhavosti: nejdřív lhůta, pak peníze. */
+  function duvodNalezu(n, nej) {
+    var d = dnuDoLhuty(n);
+    if (d !== null && d <= LHUTA_BLIZKO) return { text: D.zbyva(n['do']), tab: false };
+    if (n.castka && n.castka >= nej && nej > 0) return { text: kc(n.castka), tab: true };
+    if (d !== null) return { text: D.zbyva(n['do']), tab: false };
+    if (n.castka) return { text: kc(n.castka), tab: true };
+    return { text: 'no deadline, no price', tab: false };
+  }
+
+  /** Kolik znaků z nadpisu se do dráhy o 270 bodech vejde vedle hodnoty.
+      Delší nadpis se ustřihne, protože zalomený na tři řádky by z boku
+      udělal druhý seznam nálezů. */
+  var NADPIS_STROP = 28;
+
+  function zkrat(text) {
+    var t = String(text || '').trim();
+    return t.length > NADPIS_STROP ? t.slice(0, NADPIS_STROP - 1).trim() + '\u2026' : t;
+  }
+
+  function radekDuvodu(n, nej) {
+    var d = duvodNalezu(n, nej);
+    return '<div class="row"><span class="k">' + esc(zkrat(n.nadpis)) + '</span>' +
+      '<span class="v' + (d.tab ? ' tab' : '') + '">' + esc(d.text) + '</span></div>';
+  }
+
+  function kresliBoky(el, s, nalezene) {
+    var host = q(el, 'rdDuvody');
+    if (!host) return;
+    var nej = nalezene.reduce(function (a, n) { return Math.max(a, n.castka || 0); }, 0);
+    var kod = nalezene.length
+      ? nalezene.map(function (n) { return radekDuvodu(n, nej); }).join('')
+      : '<div class="row"><span class="k muted">Nothing found yet</span>' +
+        '<span class="v"></span></div>';
+    if (host.dataset.slozeno !== kod) {
+      host.innerHTML = kod;
+      host.dataset.slozeno = kod;
+    }
   }
 
   // Termínovník kreslí vlastní modul, tenhle mu jen půjčí plochu. Bere se
@@ -723,9 +775,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ukaz(el, 'hlavaZvenku', zvenku);
       ukaz(el, 'hlavaTerminy', !zvenku);
       ukaz(el, 'bokZvenku', zvenku);
+      ukaz(el, 'bokZvenku2', zvenku);
       ukaz(el, 'bokTerminy', !zvenku);
+      ukaz(el, 'bokTerminy2', !zvenku);
       ukaz(el, 'seznam', !zvenku);
-      pis(el, 'nazev', zvenku ? 'Radar' : 'Termíny');
+      pis(el, 'nazev', zvenku ? 'Radar' : 'Deadlines');
 
       if (!zvenku) {
         ukaz(el, 'nalezy', false);
@@ -735,6 +789,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // Termíny by "žádný nález" nad seznamem povinností tvrdil něco
         // o něčem jiném, tak se popisek smaže celý.
         pis(el, 'pocetNalezu', '');
+        // Řádek o tom, co zatím leží venku. V poloze Termíny je to jediná
+        // zpráva o radaru, a bez něj by se poloha tvářila, že žádný není.
+        var sv = stav();
+        pis(el, 'rdVenku', D.kusy((sv.nalezy || []).length, 'finding') + ', ' +
+          (sv.kdy ? 'Hunter ran ' + D.predDny(Math.max(0, sv.stariDnu || 0)) + '.'
+                  : 'Hunter has not run yet.'));
         // Sloty povinností se jmenují stejně jako na obrazovce Deadlines,
         // takže cizí modul o téhle obrazovce nemusí vědět nic.
         if (T()) T().kresli(el);
@@ -746,9 +806,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var nalezene = serazene(s.nalezy);
 
       pis(el, 'pocetNalezu', nalezene.length
-        ? kusy(nalezene.length, 'nález', 'nálezy', 'nálezů')
-        : 'žádný nález');
+        ? D.kusy(nalezene.length, 'finding')
+        : 'no findings');
       pis(el, 'beh', vetaBehu(s));
+
+      pis(el, 'rdPocet', String(nalezene.length));
+      pis(el, 'rdPrijato', String(nalezene.filter(function (n) { return n.prijato; }).length));
+      kresliBoky(el, s, nalezene);
 
       kresliTecky(el, nalezene);
       kresliPaprsek(el, s);
@@ -756,9 +820,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var pristroj = q(el, 'pristroj');
       if (pristroj) {
         var popis = nalezene.length
-          ? 'Radar, ' + kusy(nalezene.length, 'nález', 'nálezy', 'nálezů') +
-            ', blíž ke středu je kratší lhůta'
-          : 'Radar, žádný nález';
+          ? 'Radar, ' + D.kusy(nalezene.length, 'finding') +
+            ', closer to the centre is sooner'
+          : 'Radar, no findings';
         if (pristroj.getAttribute('aria-label') !== popis) {
           pristroj.setAttribute('aria-label', popis);
         }
@@ -790,8 +854,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var schovanych = nalezene.length === 0 && s.schovanych > 0;
       ukaz(el, 'schovane', schovanych);
       if (schovanych) {
-        pis(el, 'schovane', kusy(s.schovanych, 'nález', 'nálezy', 'nálezů') +
-          ' je schovaných, zpátky se nevrátí.');
+        pis(el, 'schovane', D.kusy(s.schovanych, 'finding') + ' hidden for good.');
       }
     },
 

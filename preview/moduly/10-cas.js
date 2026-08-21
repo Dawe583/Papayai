@@ -154,13 +154,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
-  /** Počet česky. Jeden zápis, dva zápisy, pět zápisů. */
-  function kusy(n, jeden, dva, pet) {
-    if (n === 1) return n + ' ' + jeden;
-    if (n >= 2 && n <= 4) return n + ' ' + dva;
-    return n + ' ' + pet;
-  }
-
   function cislo(n) { return D.cislo(n || 0); }
 
   /** Prázdný stav se značkou vlastního modulu. Třetí parametr kam je
@@ -279,8 +272,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      z něj zaostření klávesnice. Táž věta jako u voliče osob v Boardu. */
   var KOD_FILTRU =
     '<i class="jezdec" aria-hidden="true"></i>' +
-    '<button class="seg" type="button" data-akce="kdo" data-kdo="ja">Já</button>' +
-    '<button class="seg" type="button" data-akce="kdo" data-kdo="vsichni">Všichni</button>';
+    '<button class="seg" type="button" data-akce="kdo" data-kdo="ja">Mine</button>' +
+    '<button class="seg" type="button" data-akce="kdo" data-kdo="vsichni">Everyone</button>';
 
   function kresliFiltr(el, kresli) {
     var host = p(el, 'filtr');
@@ -302,6 +295,76 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Geometrie drážky pro jezdce: kolik segmentů a pod kterým stojí.
     host.style.setProperty('--segu', String(vse.length || 2));
     host.style.setProperty('--seg', String(kde));
+  }
+
+  // ============================================================
+  // BOKY
+  //
+  // Rozhodnutí 1 z docs/20-upgrade.md: ČELO bere dvě dráhy a každý
+  // .deska-bok jednu, takže na 1920 stojí pět sloupců a žádný z nich
+  // nesmí zůstat prázdný. Do boku patří kontext k hlavnímu čtení, ne
+  // výplň, a nic se v něm nepočítá podruhé: jsou to tytéž funkce
+  // z data.js, jen přečtené z druhé strany.
+  // ============================================================
+
+  // Kolik řádků se do dráhy o 270 bodech vejde, aniž by z boku byl druhý
+  // seznam. Tři jsou tolik, kolik unese jeden pohled.
+  var BOK_STROP = 3;
+
+  // Delší jméno se ustřihne. Zalomené na tři řádky by z dvojice udělalo
+  // odstavec a bok by přerostl seznam, ke kterému patří.
+  var JMENO_STROP = 24;
+
+  function zkrat(text) {
+    var t = String(text || '').trim();
+    return t.length > JMENO_STROP ? t.slice(0, JMENO_STROP - 1).trim() + '\u2026' : t;
+  }
+
+  function hodnota(v, tab) {
+    return '<span class="' + (tab ? 'tab' : 'muted') + '">' + esc(v) + '</span>';
+  }
+
+  /** Zapíše obsah, jen když se opravdu změnil. Kresli() běží při každé
+      změně dat a přepis naslepo by rozjel příchod řádků znovu.
+
+      Slot se předává hotový, ne jménem. Je to kvůli bez_ukazky()
+      v build.py: ta pozná psaný slot podle jména v zápisu, takže obal
+      s proměnným klíčem by ukázkový obsah propustil do ostré appky. */
+  function slozeni(host, kod) {
+    if (!host || host.dataset.slozeno === kod) return host;
+    host.innerHTML = kod;
+    host.dataset.slozeno = kod;
+    return host;
+  }
+
+  /** Rozpad ponku podle fáze. Fáze, ve které nic neleží, se nevypisuje:
+      osm řádků s nulami je tabulka konstant, ne stav ponku. */
+  function bokFazi(zive, pece) {
+    var pocty = [], ceny = [];
+    D.FAZE.forEach(function () { pocty.push(0); ceny.push(0); });
+    zive.concat(pece).forEach(function (z) {
+      pocty[z.faze]++;
+      ceny[z.faze] += z.cena || 0;
+    });
+    var kod = '';
+    D.FAZE.forEach(function (f, i) {
+      if (!pocty[i]) return;
+      kod += radek(esc(velke(f) + ' ' + pocty[i]), hodnota(cislo(ceny[i]), !!ceny[i]));
+    });
+    return kod || radek(hodnota('Nothing on the bench', false), '');
+  }
+
+  /** Nejbližší termíny. Jen živá práce s termínem: doplacená zakázka
+      termín pořád má, ale nikoho už nehoní. */
+  function bokTerminu(zive) {
+    var s = zive.filter(function (z) { return !!z.termin; }).sort(function (a, b) {
+      return a.termin < b.termin ? -1 : 1;
+    });
+    if (!s.length) return radek(hodnota('No deadlines set', false), '');
+    return s.slice(0, BOK_STROP).map(function (z) {
+      return radek(esc(z.cislo + ' ' + zkrat(z.nazev)), hodnota(D.zbyva(z.termin), false),
+                   ' data-go="zakazka" data-id="' + esc(z.id) + '"');
+    }).join('');
   }
 
   O.zakazky = {
@@ -334,19 +397,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // ne slovo, kterému má rozumět někdo mimo dílnu.
       seznam(p(el, 'seznam'), zive.concat(pece).map(function (z) {
         return { klic: z.id, kod: polozkaZakazky(z) };
-      }), prazdno('Na stole nic neleží',
-        'Založ první zakázku. Bez ní se nedá nic vyfakturovat.',
+      }), prazdno('Nothing on the bench',
+        'Start the first job. Nothing gets invoiced without one.',
         'zakazky'));
 
       var archiv = D.archiv();
       var zasuvka = p(el, 'zasuvka');
       if (zasuvka) zasuvka.hidden = archiv.length === 0;
-      pis(el, 'zasuvkaPopis', 'Zásuvka, ' +
-        kusy(archiv.length, 'doplacená', 'doplacené', 'doplacených'));
+      pis(el, 'zasuvkaPopis', 'Drawer, ' + D.kusy(archiv.length, 'paid job'));
       // Táž hromada, dvě jména podle tvaru. Na telefonu je to zásuvka
       // a popisek mluví o ní, na desce je to obyčejný seznam pod lepivým
       // nadpisem a slovo zásuvka by tam lhalo: nic se netahá.
-      pis(el, 'archivPopis', 'Doplacené, ' + archiv.length);
+      pis(el, 'archivPopis', 'Paid, ' + archiv.length);
+      slozeni(p(el, 'jbFaze'), bokFazi(zive, pece));
+      slozeni(p(el, 'jbTerminy'), bokTerminu(zive));
+
       seznam(p(el, 'archiv'), archiv.map(function (z) {
         return {
           klic: z.id,
@@ -407,7 +472,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (pole === 'krok') x.dalsiKrok = hodnota.trim();
     });
     Z.cvak('cedule');
-    A().rekni('Uloženo');
+    A().rekni('Saved');
   }
 
   /** Fáze a její historie. Na panel patří stav, ne log, takže se historie
@@ -415,16 +480,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function plochaFazi() {
     var z = zakazkaVDetailu();
     if (!z) return;
-    var telo = A().plachta('Fáze zakázky ' + esc(z.cislo),
+    var telo = A().plachta('Phases of job ' + esc(z.cislo),
       '<div class="list tight" data-faze></div>' +
       '<div class="rule bleed mt4"></div>' +
-      '<span class="lbl mt3">Jak dlouho kde ležela</span>' +
+      '<span class="lbl mt3">How long in each phase</span>' +
       '<div class="list tight" data-hist></div>');
     if (!telo) return;
 
     var volba = telo.querySelector('[data-faze]');
     volba.innerHTML = D.FAZE.map(function (f, i) {
-      return radek(esc(velke(f)), i === z.faze ? 'teď' : '', ' data-i="' + i + '"');
+      return radek(esc(velke(f)), i === z.faze ? 'now' : '', ' data-i="' + i + '"');
     }).join('');
 
     var historie = telo.querySelector('[data-hist]');
@@ -433,7 +498,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ? hist.map(function (h) {
           return radek(esc(velke(h.faze)), esc(D.datum(h.kdy) + ', ' + D.dnu(h.dnu)));
         }).join('')
-      : prazdno('Zatím nic', 'Historie se zapisuje při každém posunu fáze.',
+      : prazdno('Nothing yet', 'History is written on every phase change.',
                 'zakazky');
 
     // Vysunutá deska nepřijede s hotovým obsahem. Řádky na ni dosednou po
@@ -449,7 +514,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (cil === z.faze) return;
       var nova = D.posunFazi(z.id, cil - z.faze);
       Z.cvak('kov');
-      if (nova) A().rekni('Fáze ' + nova);
+      if (nova) A().rekni('Phase ' + nova);
     });
   }
 
@@ -459,7 +524,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var z = zakazkaVDetailu();
     if (!z) return;
     var c = seznamZakazky(z);
-    var telo = A().plachta(c ? esc(c.nazev) : 'Kontrolní seznam',
+    var telo = A().plachta(c ? esc(c.nazev) : 'Checklist',
       '<div data-body></div>');
     if (!telo) return;
     var telo2 = telo.querySelector('[data-body]');
@@ -470,7 +535,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
             return '<div class="chk' + (x.done ? ' done' : '') + '" data-i="' + i + '">' +
               '<i class="box"></i><span>' + esc(x.text) + '</span></div>';
           }).join('')
-        : prazdno('Žádný seznam', 'Pro tenhle typ práce zatím není co odškrtávat.',
+        : prazdno('No checklist', 'Nothing to tick for this kind of work.',
                   'zakazky');
     }
     nakresli();
@@ -529,17 +594,45 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     Z.cvak('mechanika');
     // Co se stalo s penězi, se říká nahlas. Tiché smazání faktury je
     // přesně ta věc, kterou člověk objeví až za měsíc na Cash.
-    var veta = 'Zakázka ' + popis + ' smazána';
+    var veta = 'Job ' + popis + ' deleted';
     if (smazanoPlateb) {
-      veta += ', s ní ' + smazanoPlateb + ' ' +
-        (smazanoPlateb === 1 ? 'nezaplacená faktura' :
-         smazanoPlateb < 5 ? 'nezaplacené faktury' : 'nezaplacených faktur');
+      veta += ', with it ' + D.kusy(smazanoPlateb, 'unpaid invoice');
     }
     if (odvazanoPlateb) {
-      veta += ', zaplacené zůstávají v Cash';
+      veta += ', paid ones stay in Cash';
     }
     A().rekni(veta);
     A().zpet();
+  }
+
+  /** Jak dlouho zakázka ležela ve které fázi. Je to táž historie, kterou
+      ukazuje plachta pásku, jen zkrácená na poslední tři kroky: v boku
+      je to kontext, v plachtě celý log. */
+  function bokHistorie(z) {
+    var h = D.historieFazi(z);
+    if (!h.length) return radek(hodnota('Nothing yet', false), '');
+    return h.slice(-BOK_STROP).reverse().map(function (r) {
+      return radek(esc(velke(r.faze)), hodnota(D.dnu(r.dnu), false));
+    }).join('');
+  }
+
+  /** Kdo si to objednal. Odpověď na otázku, kvůli které se z detailu
+      chodí zpátky do kartotéky: co u mě ten člověk utratil, kolik toho
+      spolu máme a kam se mu píše. Utraceno je ze zaplacených faktur,
+      ne z cen zakázek: cena je dohoda, zaplaceno je fakt. */
+  function bokKlienta(z) {
+    var k = D.klient(z.klient);
+    if (!k) return radek(hodnota('No client on this job', false), '');
+    var jeho = {};
+    D.db.zakazky.forEach(function (x) { if (x.klient === k.id) jeho[x.id] = true; });
+    var utratil = D.db.platby.reduce(function (a, x) {
+      return (x.zaplaceno && jeho[x.zakazka]) ? a + x.castka : a;
+    }, 0);
+    return radek(esc(zkrat(k.jmeno)), hodnota('open', false),
+                 ' data-go="klient" data-id="' + esc(k.id) + '"') +
+      radek('Spent', hodnota(cislo(utratil), true)) +
+      radek('Jobs', hodnota(String(Object.keys(jeho).length), true)) +
+      radek('Contact', hodnota(k.kontakt || 'not set', false));
   }
 
   O.zakazka = {
@@ -578,22 +671,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // takže se schovávají tři kusy místo jednoho. Kdyby se schovávalo
       // jen tělo, zůstala by nad prázdným stavem viset čára a v druhé
       // dráze prázdná pole smazané zakázky.
-      ['telo', 'cara', 'bok'].forEach(function (klic) {
+      ['telo', 'cara', 'bok', 'bokFaze', 'bokKdo'].forEach(function (klic) {
         var x = p(el, klic);
         if (x) x.hidden = !z;
       });
       if (chybi) chybi.hidden = !!z;
-      if (!z) { pis(el, 'hlavicka', 'Zakázka'); return; }
+      if (!z) { pis(el, 'hlavicka', 'Job'); return; }
 
-      pis(el, 'hlavicka', 'Zakázka ' + z.cislo + ', ' + D.jmenoKlienta(z.klient));
+      pis(el, 'hlavicka', 'Job ' + z.cislo + ', ' + D.jmenoKlienta(z.klient));
       vloz(el, 'nazev', z.nazev);
       // Kolikátá fáze to je, ukazuje pásek vedle. Popisek nese jméno.
       pis(el, 'faze', velke(D.FAZE[z.faze]));
       kresliPasek(p(el, 'pasek'), z.faze);
 
-      pis(el, 'zaplacenoLbl', 'Zaplaceno ' + cislo(zaplacenoZa(z.id)));
+      pis(el, 'zaplacenoLbl', 'Paid ' + cislo(zaplacenoZa(z.id)));
       vloz(el, 'cena', z.cena ? cislo(z.cena) : '');
-      pis(el, 'terminLbl', z.termin ? 'Termín, ' + D.zbyva(z.termin) : 'Termín, není');
+      pis(el, 'terminLbl', z.termin ? 'Due ' + D.zbyva(z.termin) : 'No deadline');
       vloz(el, 'termin', z.termin || '');
       // Odhad je holé číslo bez jednotky. Vedle něj stával řádek
       // Hodiny, 40,0 z a pod ním kolik zakázka vydělá za hodinu; obojí
@@ -603,11 +696,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       var c = seznamZakazky(z);
       pis(el, 'seznam', c
-        ? 'Seznam ' + c.polozky.filter(function (x) { return x.done; }).length +
-          ' z ' + c.polozky.length
-        : 'Seznam není');
+        ? 'Checklist ' + c.polozky.filter(function (x) { return x.done; }).length +
+          ' of ' + c.polozky.length
+        : 'No checklist');
 
       vloz(el, 'krok', z.dalsiKrok || '');
+
+      slozeni(p(el, 'jbHistorie'), bokHistorie(z));
+      slozeni(p(el, 'jbKlient'), bokKlienta(z));
 
       // Krytka se při každém vstupu sklopí zpátky. Otevřená krytka je
       // rozdělaný úkon, ne stav zakázky.
@@ -624,6 +720,34 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   var TYPY = ['Web', 'Automatizace', 'Agent', 'Audit', 'Školení'];
 
+  /** Typ práce je KLÍČ, ne text. Ukládá se do zakázky a čte ho ceník
+      (nastaveni.cenik) i odhad služby v data.js, takže se nepřekládá,
+      jen se překládá jeho popisek. Slovník drží 40-obchod.js; bere se
+      až za běhu, protože moduly se skládají v pořadí souborů a ten leží
+      za tímhle. Když by tam nebyl, propadne klíč beze změny a obrazovka
+      pořád funguje. */
+  function typSlovem(klic) {
+    var sl = window.Etalon.slovnik;
+    return sl && sl.typ ? sl.typ(klic) : klic;
+  }
+
+  /** Vybraný klíč leží v atributu, popisek v textu. Do dneška se klíč
+      četl z textu tlačítka a to šlo jen do chvíle, než se popisek
+      přeložil. */
+  function nastavTyp(el, klic) {
+    var x = p(el, 'typ');
+    if (!x) return;
+    x.dataset.typ = klic;
+    var slovo = typSlovem(klic);
+    if (x.textContent !== slovo) x.textContent = slovo;
+  }
+
+  function typZPole(el) {
+    var x = p(el, 'typ');
+    if (!x) return TYPY[0];
+    return (x.dataset.typ || x.textContent || '').trim() || TYPY[0];
+  }
+
   function hintKlienta(el) {
     var pole = el.querySelector('[data-pole="klient"]');
     var v = (pole ? pole.value : '').trim().toLowerCase();
@@ -631,11 +755,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var zna = D.db.klienti.some(function (k) { return k.jmeno.toLowerCase() === v; });
     if (!v) {
       pis(el, 'klientHint', pocet
-        ? 'Vybrat ze známých, ' + kusy(pocet, 'klient', 'klienti', 'klientů')
-        : 'Zatím žádný klient, založí se nový');
+        ? 'Pick a known one, ' + D.kusy(pocet, 'client')
+        : 'No clients yet, a new one is created');
       return;
     }
-    pis(el, 'klientHint', zna ? 'Známý klient' : 'Nový klient, založí se');
+    pis(el, 'klientHint', zna ? 'Known client' : 'New client, will be created');
   }
 
   function najdiKlienta(jmeno) {
@@ -656,13 +780,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     function pole(n) { return el.querySelector('[data-pole="' + n + '"]'); }
     var klient = pole('klient');
     var nazev = pole('nazev');
-    if (!klient.value.trim()) { odmitni(klient, 'Bez klienta to nejde'); return; }
-    if (!nazev.value.trim()) { odmitni(nazev, 'Napiš, co to je'); return; }
+    if (!klient.value.trim()) { odmitni(klient, 'A client is required'); return; }
+    if (!nazev.value.trim()) { odmitni(nazev, 'Say what it is'); return; }
 
     var id = D.novaZakazka({
       klient: najdiKlienta(klient.value),
       nazev: nazev.value.trim(),
-      typ: p(el, 'typ').textContent.trim(),
+      typ: typZPole(el),
       cena: zPole(pole('cena').value),
       odhad: zPole(pole('odhad').value),
       termin: pole('termin').value || ''
@@ -670,8 +794,50 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     el.querySelectorAll('[data-pole]').forEach(function (x) { x.value = ''; });
     Z.cvak('cedule');
-    A().rekni('Zakázka ' + D.zakazka(id).cislo + ' založena');
+    A().rekni('Job ' + D.zakazka(id).cislo + ' created');
     A().jdi('zakazka', id);
+  }
+
+  /** Ceník ze Settings. Není to nabídka appky, je to moje vlastní spodní
+      hranice: nula znamená nevyplněno, ne zadarmo, a tak se to i píše.
+      Vymyslet za člověka cenu by šlo rovnou do nabídky klientovi, a to je
+      nejdražší chyba, kterou tahle appka umí (data.js, cenikOd). */
+  function bokCeniku() {
+    var cenik = (D.db.nastaveni && D.db.nastaveni.cenik) || {};
+    var kod = '';
+    TYPY.forEach(function (t) {
+      var c = cenik[t] || 0;
+      // Nevyplněný řádek se nevypisuje. Pět řádek se slovem "not set" je
+      // výplň, ne ceník, a prázdno je stav (03-design.md, Stavba
+      // obrazovky). Jednu větu o tom, že se ceník vyplňuje v Settings,
+      // dostane až ten, kdo nemá vyplněné nic.
+      if (c) kod += radek(esc(typSlovem(t)), hodnota(cislo(c), true));
+    });
+    return kod || radek(hodnota('Set your prices in Settings', false), '');
+  }
+
+  /** Poslední zakázky s cenou. Odhad z minulosti, o kterém mluví
+      docs/02-moduly.md: cena nové práce nemá vznikat z pocitu, když
+      podobná už jednou proběhla. */
+  function bokPoslednich() {
+    var vse = D.db.zakazky.filter(function (z) { return z.cena > 0; })
+      .slice().sort(function (a, b) { return b.cislo.localeCompare(a.cislo); });
+    if (!vse.length) return radek(hodnota('No prices yet', false), '');
+    return vse.slice(0, BOK_STROP).map(function (z) {
+      return radek(esc(z.cislo + ' ' + zkrat(z.nazev)), hodnota(cislo(z.cena), true));
+    }).join('');
+  }
+
+  /** Co už na ponku leží. Zakládá se další práce, tak má být vidět,
+      kolik jí je a kdy hoří ta nejbližší. */
+  function bokPonku() {
+    var zive = D.zive();
+    var soucet = zive.reduce(function (a, z) { return a + (z.cena || 0); }, 0);
+    var termin = zive.filter(function (z) { return !!z.termin; })
+      .sort(function (a, b) { return a.termin < b.termin ? -1 : 1; })[0];
+    return radek('Live jobs', hodnota(String(zive.length), true)) +
+      radek('Agreed', hodnota(cislo(soucet), true)) +
+      radek('Next deadline', hodnota(termin ? D.zbyva(termin.termin) : 'none', false));
   }
 
   O.nova = {
@@ -691,13 +857,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var akce = b.dataset.akce;
         if (akce === 'zaloz') { zalozZakazku(el); return; }
         if (akce === 'typ') {
-          A().vyber('Typ práce', TYPY.map(function (t) { return { nadpis: t }; }),
-            function (v) { pis(el, 'typ', v.nadpis); Z.cvak('kov'); });
+          // Vybírá se KLÍČ, ukazuje se slovo. Klíč jde do zakázky a odtud
+          // do ceníku (nastaveni.cenik) i do odhadu služby v data.js,
+          // takže uložit místo něj anglický popisek by rozbilo obojí.
+          A().vyber('Kind of work', TYPY.map(function (t) {
+            return { nadpis: typSlovem(t), klic: t };
+          }), function (v) { nastavTyp(el, v.klic); Z.cvak('kov'); });
           return;
         }
         if (akce === 'klient') {
-          if (!D.db.klienti.length) { A().rekni('Zatím tu není žádný klient'); return; }
-          A().vyber('Klient', D.db.klienti.map(function (k) {
+          if (!D.db.klienti.length) { A().rekni('No clients yet'); return; }
+          A().vyber('Client', D.db.klienti.map(function (k) {
             return { nadpis: esc(k.jmeno), pod: esc(k.mesto || ''), jmeno: k.jmeno };
           }), function (v) {
             el.querySelector('[data-pole="klient"]').value = v.jmeno;
@@ -709,6 +879,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     kresli: function (el) {
       hintKlienta(el);
+      // Popisek typu se skládá z klíče, ne z toho, co ve značkách zbylo
+      // po galerii: v appce se pole vyprazdňují a bez tohohle by na
+      // tlačítku po startu nestálo nic.
+      nastavTyp(el, typZPole(el));
+      slozeni(p(el, 'nzCenik'), bokCeniku());
+      slozeni(p(el, 'nzPosledni'), bokPoslednich());
+      slozeni(p(el, 'nzPonk'), bokPonku());
     }
   };
 })();

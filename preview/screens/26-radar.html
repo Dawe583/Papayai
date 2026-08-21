@@ -55,6 +55,18 @@
      Jeden z nich je přijatý, aby byl vidět prázdný kroužek i štítek
      v seznamu.
 
+     TŘI BOKY, TEDY PĚT SLOUPCŮ. Podle rozhodnutí 1 z docs/20-upgrade.md
+     bere ČELO dvě dráhy a každý .deska-bok jednu. Zvenku jsou to volič,
+     čísla s legendou a rozpis důvodů; v Termínech volič, dvě čtení
+     a předpověď. V obou polohách jsou boky tři, takže na 1920 nezůstane
+     ani jeden sloupec prázdný.
+
+     PROČ TENHLE NÁLEZ. Ciferník i hvězdy říkají, JAK moc to hoří,
+     ne PROČ ta položka na radaru je. Bok Why these to dopoví jednou
+     řádkou na nález, a je to táž dvojice, ze které počítá naléhavost:
+     lhůta, nebo částka. Kdo se ptá "co tady dělá tenhle řádek", má
+     odpověď bez otevírání plachty.
+
      TERMÍNY. Sedm povinností psaných v datech, ne stahovaných ze sítě.
      Hlavní číslo je počet těch, které UŽ PLATÍ, protože z nich plyne
      práce teď. Seznam je dělený předěly, takže tenhle týden a za rok
@@ -238,6 +250,22 @@
     vertical-align: -1px;
     margin-right: 4px;
   }
+
+  /* PROKLAD V BOKU JE STEJNÝ NA OBOU ZAŘÍZENÍCH. preview/app.css zvedá
+     proklad v postranní dráze na 1,45 (oddíl PROKLAD V POSTRANNÍ DRÁZE),
+     jenže jen tam, kde dráha existuje, tedy od prahu desky. Na telefonu
+     tím zůstalo 14/20, tedy 1,43, a povrch téže součástky se rozešel:
+     brána preview/shoda.js změřila řádek boku 36,0 bodu na 402 proti
+     36,3 na 1440, a na čtyřřádkovém boku z toho bylo 160 proti 161,2.
+     Proklad je přitom povrch, a ten se lišit nesmí (03-design.md, oddíl
+     ZÁVAZNÉ PRAVIDLO: telefon a stůl vypadají stejně).
+
+     Tady se proto srovnává na 1,45 bez ohledu na šířku. Není to mediální
+     dotaz a nic nepřebíjí: na desce vyhraje pravidlo z app.css, které má
+     tutéž hodnotu, na telefonu platí tohle. Až srovná proklad ryté věty
+     sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
+     řádek bez následku. */
+  .s-radar .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
 </style>
 <div class="phone">
   <div class="screen s-radar" data-slot="radar">
@@ -251,7 +279,7 @@
 
       <div class="head-line mt3">
         <span class="lbl" data-p="nazev">Radar</span>
-        <span class="lbl" data-p="pocetNalezu">2 nálezy</span>
+        <span class="lbl" data-p="pocetNalezu">2 findings</span>
       </div>
 
       <!-- Hlava polohy Zvenku: přístroj a řádek o posledním běhu. -->
@@ -259,7 +287,7 @@
         <div class="radar mt1">
           <div class="instrument">
             <svg width="132" height="132" viewBox="0 0 132 132" role="img"
-                 data-p="pristroj" aria-label="Radar, dva nálezy zvenku">
+                 data-p="pristroj" aria-label="Radar, two findings">
               <circle class="dial-face" cx="66" cy="66" r="62"/>
 
               <circle class="krouzek" cx="66" cy="66" r="18"/>
@@ -279,10 +307,10 @@
                    a úhly jdou po zlatém úhlu, aby se dvě tečky nesešly. -->
               <g data-p="tecky">
                 <circle class="tecka prijata" cx="80.3" cy="45.1" r="5">
-                  <title>Automatizace agendy, zadavatel A</title>
+                  <title>Agenda automation, authority A</title>
                 </circle>
                 <circle class="tecka" cx="71.3" cy="103.5" r="4.6">
-                  <title>Web a rezervace, zadavatel B</title>
+                  <title>Web and bookings, authority B</title>
                 </circle>
               </g>
 
@@ -292,13 +320,13 @@
         </div>
 
         <!-- Popisek k přístroji, tedy dvojice, ne další sekce. Proto s1. -->
-        <div class="pod center mt1" data-p="beh">Lovec běžel před 3 dny, 6. srpna.</div>
+        <div class="pod center mt1" data-p="beh">Hunter ran 3 days ago, Aug 6.</div>
       </div>
 
       <!-- Hlava polohy Termíny: hlavní číslo a co znamená. -->
       <div class="hstack mt3" data-p="hlavaTerminy" hidden>
         <div class="hero tab" data-p="pocet">5</div>
-        <span class="lbl" data-p="popis">povinností už platí</span>
+        <span class="lbl" data-p="popis">obligations in force</span>
       </div>
 
       <!-- Volič o dvou polohách. Drážka s jezdcem z katalogu doktríny:
@@ -308,12 +336,12 @@
            obrazovky, tedy nad ohybem: pod ohyb smí jen seznam. -->
       <div class="deska-bok">
         <div class="volic mt1" data-rada="poloha" style="--segu:2"
-             role="group" aria-label="Co je na radaru">
+             role="group" aria-label="What is on the radar">
           <i class="jezdec" aria-hidden="true"></i>
           <button class="seg on" type="button" data-akce="poloha" data-id="zvenku"
-                  aria-pressed="true">Zvenku</button>
+                  aria-pressed="true">Outside</button>
           <button class="seg" type="button" data-akce="poloha" data-id="terminy"
-                  aria-pressed="false">Termíny</button>
+                  aria-pressed="false">Deadlines</button>
         </div>
       </div>
 
@@ -330,16 +358,16 @@
         <div class="q-karta nalez" data-akce="nalez" data-id="hs-2026-08-04-mmp-agenda">
           <div class="q-karta-telo">
             <div class="hlava">
-              <div class="txt">Automatizace agendy, zadavatel A</div>
+              <div class="txt">Agenda automation, authority A</div>
               <span class="side">
                 <span class="txt tab">200 000</span>
-                <span class="q-chip mala uspech"><i class="tecka"></i>přijato</span>
+                <span class="q-chip mala uspech"><i class="tecka"></i>accepted</span>
               </span>
             </div>
             <div class="radek2">
-              <span class="sub">Do 28. srpna, Hlídač státu</span>
+              <span class="sub">Due Aug 28, Hlídač státu</span>
               <span class="q-hvezdy mala cteni" role="img"
-                    aria-label="Naléhavost 4 z 5">
+                    aria-label="Urgency 4 of 5">
                 <i class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
                    class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
                    class="q-hvezda">&starf;</i>
@@ -351,15 +379,15 @@
         <div class="q-karta nalez" data-akce="nalez" data-id="hs-2026-08-03-zsplzen">
           <div class="q-karta-telo">
             <div class="hlava">
-              <div class="txt">Web a rezervace, zadavatel B</div>
+              <div class="txt">Web and bookings, authority B</div>
               <span class="side">
                 <span class="txt tab">100 000</span>
               </span>
             </div>
             <div class="radek2">
-              <span class="sub">Do 15. září, Hlídač státu</span>
+              <span class="sub">Due Sep 15, Hlídač státu</span>
               <span class="q-hvezdy mala cteni" role="img"
-                    aria-label="Naléhavost 2 z 5">
+                    aria-label="Urgency 2 of 5">
                 <i class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
                    class="q-hvezda">&starf;</i><i class="q-hvezda">&starf;</i><i
                    class="q-hvezda">&starf;</i>
@@ -373,53 +401,82 @@
       <div class="prazdno" data-p="prazdno" hidden>
         <!-- Značka modulu, táž kresba jako v nabídce a liště. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg>
-        <b>Nic na obzoru</b>
-        Lovec čte veřejné zakázky a nové firmy jednou týdně. Deset nálezů
-        za týden by znamenalo, že jsou špatně prahy, ne že se daří.
-        Cíl je jeden dobrý tip měsíčně.
+        <b>Nothing on the horizon</b>
+        Hunter reads public tenders weekly. One good lead a month is the target.
       </div>
 
       <!-- Kolik jsem jich schoval. Hlásí se jen v prázdnu, kde to je
            odpověď na otázku, proč je radar prázdný. -->
-      <div class="txt muted mt2" data-p="schovane" hidden>2 nálezy je schovaných, zpátky se nevrátí.</div>
+      <div class="txt muted mt2" data-p="schovane" hidden>2 findings hidden for good.</div>
 
       <!-- Seznam povinností, poloha Termíny. Kreslí ho 70-terminy.js do
            týchž slotů, jaké má obrazovka Deadlines. -->
       <div data-p="seznam" hidden>
-        <div class="skupina">Už platí</div>
+        <div class="skupina">In force</div>
         <div class="item" data-akce="otevri" data-kdy="2026-08-02">
           <div>
             <div class="radka"><i class="lamp"></i>
-              <span class="txt">AI Act, článek 50: povinnost transparentnosti</span></div>
-            <div class="sub">Platí od 2. 8. 2026, kdo nasazuje chatboty a generovaný obsah, dozor ČTÚ</div>
-            <div class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg> Audit označení výstupů a úprava chatbotů.</div>
+              <span class="txt">AI Act, article 50: transparency duty</span></div>
+            <div class="sub">In force Aug 2, 2026, for chatbots and generated content, ČTÚ</div>
+            <div class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg> Label the output, adjust the chatbots.</div>
           </div>
         </div>
       </div>
 
-      <!-- Bok polohy Zvenku: legenda k ciferníku. Je to popisek k přístroji,
-           tedy dvojice, ne další sekce, a proto s1 jako řádek o běhu Lovce.
-           Jedna věta, ne tři: hvězdy na kartách teď říkají naléhavost samy
-           a kroužek na ciferníku vysvětluje štítek u karty. -->
-      <div class="deska-bok mt1" data-p="bokZvenku">
-        <div class="pod" data-p="legenda">
-          Blíž ke středu je kratší lhůta, větší tečka vyšší částka.
+      <!-- BOK 2, poloha Zvenku: co je na ciferníku v číslech, a pod nimi
+           legenda k němu. Jedna věta, ne tři: hvězdy na kartách říkají
+           naléhavost samy a kroužek na ciferníku vysvětluje štítek. -->
+      <div class="deska-bok mt2" data-p="bokZvenku">
+        <div class="stats divided">
+          <div class="stat">
+            <div class="n tab" data-p="rdPocet">2</div>
+            <span class="lbl">Findings</span>
+          </div>
+          <div class="stat">
+            <div class="n tab" data-p="rdPrijato">1</div>
+            <span class="lbl">Accepted</span>
+          </div>
+        </div>
+        <div class="pod mt2" data-p="legenda">
+          Closer to the centre is sooner, bigger dot is more money.
         </div>
       </div>
 
-      <!-- Bok polohy Termíny: dvě čtení k hlavnímu číslu a předpověď. -->
+      <!-- BOK 2, poloha Termíny: dvě čtení k hlavnímu číslu.
+           Čísla do nich píše moduly/70-terminy.js, tahle obrazovka drží
+           jen sloty. -->
       <div class="deska-bok mt2" data-p="bokTerminy" hidden>
         <div class="stats divided">
           <div class="stat">
             <div class="n tab" data-p="bezSlibu">4</div>
-            <span class="lbl">Po termínu</span>
+            <span class="lbl">Overdue</span>
           </div>
           <div class="stat">
             <div class="n tab" data-p="tydenPocet">0</div>
-            <span class="lbl">Tento týden</span>
+            <span class="lbl">This week</span>
           </div>
         </div>
-        <div class="pod mt2" data-p="dalsi">Další za 16 měsíců.</div>
+      </div>
+
+      <!-- BOK 3, poloha Zvenku: proč tam ta položka je. Jedna řádka na
+           nález, a je to táž dvojice, ze které se počítá naléhavost:
+           lhůta, nebo částka. -->
+      <div class="deska-bok mt2" data-p="bokZvenku2">
+        <span class="lbl">Why these</span>
+        <div class="list tight" data-p="rdDuvody">
+          <div class="row"><span class="k">Agenda automation</span><span class="v">Due in 8 days</span></div>
+          <div class="row"><span class="k">Web and bookings</span><span class="v tab">100 000 Kč</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 3, poloha Termíny: co přijde potom, a co zatím leží venku.
+           Předpověď píše moduly/70-terminy.js do slotu dalsi, řádek
+           o radaru tenhle modul. -->
+      <div class="deska-bok mt2" data-p="bokTerminy2" hidden>
+        <span class="lbl">Ahead</span>
+        <div class="pod mt1" data-p="dalsi">Next in 16 months.</div>
+        <span class="lbl mt3">Outside</span>
+        <div class="pod mt1" data-p="rdVenku">2 findings, Hunter ran 3 days ago.</div>
       </div>
 
     </div>

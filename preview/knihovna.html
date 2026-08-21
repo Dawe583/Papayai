@@ -950,6 +950,349 @@
     </div>
   </section>
 
+
+  <!-- ================= PLACHTA A ZÁSUVKA ================= -->
+  <section class="sada">
+    <span class="lbl">Plachta ze čtyř hran</span>
+    <div class="pod">shadcn Sheet nad Radix Dialogem 1.1.23. Proti holému výsuvu má stavbu:
+      hlavu s titulkem a zavřením, tělo, které se roluje, a patu. Příchod 225 ms, odchod 195,
+      tedy MUI enteringScreen a leavingScreen.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="scena">
+          <div class="q-zaves je-otevreno">
+            <div class="q-plachta zprava je-otevreno">
+              <div class="q-plachta-hlava">
+                <span class="nadpis">Titulek plachty</span>
+                <button class="q-btn holy mala" aria-label="Zavřít">&times;</button>
+              </div>
+              <div class="q-plachta-telo">Tělo plachty. Roluje se samo, hlava a pata stojí.</div>
+              <div class="q-plachta-pata">
+                <button class="q-btn holy">Zpět</button>
+                <button class="q-btn plny akcent">Uložit</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Zásuvka zdola s rukojetí</span>
+    <div class="pod">shadcn Drawer nad vaul 1.1.2. Rukojeť 36 na 4 je jediná zpráva o tom,
+      že se plocha dá stáhnout prstem. Zmenšení pozadí, které vaul dělá, se nepřebírá:
+      pozadí je tady displej telefonu a pod ním není rám, který by se ukázal.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="scena">
+          <div class="q-zaves je-otevreno">
+            <div class="q-zasuvka je-otevreno">
+              <i class="rukojet"></i>
+              <div class="q-zasuvka-hlava">Titulek zásuvky</div>
+              <div class="q-zasuvka-telo">Věta, která říká, co se dá vybrat.</div>
+              <div class="q-zasuvka-pata">
+                <button class="q-btn plny akcent siroky">Potvrdit</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PŘÍKAZ A KOMBO ================= -->
+  <section class="sada">
+    <span class="lbl">Příkazová plocha, hledání a prázdný stav</span>
+    <div class="pod">shadcn Command nad cmdk 1.1.1. Řádka hledání, skupiny s popiskem,
+      zkratka vpravo a prázdný stav, který není nula. Živou paletu appky staví
+      preview/povel.js, tohle je recept, tedy tvar.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div><span class="stav">s nálezy, druhá položka vybraná</span>
+            <div class="q-prikaz">
+              <div class="q-prikaz-radek">
+                <i class="ikona"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></i>
+                <input value="po" aria-label="Hledat">
+              </div>
+              <div class="q-prikaz-seznam">
+                <div class="q-prikaz-skupina">
+                  <div class="nadpis">Skupina</div>
+                  <button class="q-prikaz-polozka"><span><mark>Po</mark>ložka jedna</span><span class="zkratka">&#8984;1</span></button>
+                  <button class="q-prikaz-polozka" aria-selected="true"><span><mark>Po</mark>ložka dvě</span><span class="zkratka">&#8984;2</span></button>
+                  <button class="q-prikaz-polozka je-najeti"><span><mark>Po</mark>ložka tři</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div><span class="stav">bez nálezu</span>
+            <div class="q-prikaz">
+              <div class="q-prikaz-radek">
+                <i class="ikona"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></i>
+                <input value="xyz" aria-label="Hledat">
+              </div>
+              <div class="q-prikaz-seznam">
+                <div class="q-prikaz-prazdno">Nic takového tu není.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Kombo, tedy volič s hledáním</span>
+    <div class="pod">shadcn Combobox není součástka, je to sestava Popoveru a Commandu.
+      Vybraná položka nese fajfku, ne jenom podbarvení: barva sama stav podle doktríny
+      nést nesmí.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div><span class="stav">zavřené, nic nevybráno</span>
+            <div class="q-kombo">
+              <button class="q-kombo-vstup prazdny" aria-expanded="false">Vyber volbu<i class="sipka"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i></button>
+            </div>
+          </div>
+          <div><span class="stav">otevřené, druhá volba vybraná</span>
+            <div class="q-kombo">
+              <button class="q-kombo-vstup" aria-expanded="true">Volba B<i class="sipka"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i></button>
+              <div class="q-prikaz q-kombo-plocha">
+                <div class="q-prikaz-radek">
+                  <i class="ikona"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></i>
+                  <input placeholder="Hledat" aria-label="Hledat volbu">
+                </div>
+                <div class="q-prikaz-seznam">
+                  <button class="q-prikaz-polozka q-kombo-polozka" aria-selected="false"><i class="znak"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12l5 5 9-9"/></svg></i><span>Volba A</span></button>
+                  <button class="q-prikaz-polozka q-kombo-polozka" aria-selected="true"><i class="znak"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12l5 5 9-9"/></svg></i><span>Volba B</span></button>
+                  <button class="q-prikaz-polozka q-kombo-polozka" aria-selected="false"><i class="znak"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12l5 5 9-9"/></svg></i><span>Volba C</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= KALENDÁŘ ================= -->
+  <section class="sada">
+    <span class="lbl">Kalendář, jeden měsíc a jeho stavy</span>
+    <div class="pod">shadcn Calendar nad react-day-picker 10.0.1. Buňka je 36 bodů zapsaných
+      číslem, ne podílem: podíl by na stole nakreslil jiné políčko než na telefonu.
+      Dosah prstu 44 si den bere neviditelným obdélníkem.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-kalendar">
+          <div class="q-kalendar-hlava">
+            <button class="q-btn holy mala" aria-label="Předchozí měsíc">&lsaquo;</button>
+            <span class="mesic">Měsíc</span>
+            <button class="q-btn holy mala" aria-label="Další měsíc">&rsaquo;</button>
+          </div>
+          <div class="q-kalendar-tyden">
+            <span>Po</span><span>Út</span><span>St</span><span>Čt</span><span>Pá</span><span>So</span><span>Ne</span>
+          </div>
+          <div class="q-kalendar-mrizka">
+            <button class="q-den mimo">28</button>
+            <button class="q-den mimo">29</button>
+            <button class="q-den">1</button>
+            <button class="q-den">2</button>
+            <button class="q-den dnes">3</button>
+            <button class="q-den je-najeti">4</button>
+            <button class="q-den" disabled>5</button>
+            <button class="q-den v-rozsahu">6</button>
+            <button class="q-den v-rozsahu">7</button>
+            <button class="q-den" aria-selected="true">8</button>
+            <button class="q-den">9</button>
+            <button class="q-den">10</button>
+            <button class="q-den je-zaostreno">11</button>
+            <button class="q-den">12</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIZITKA, POSUV, PŘEPÁŽKA ================= -->
+  <section class="sada">
+    <span class="lbl">Vizitka pod jménem</span>
+    <div class="pod">shadcn HoverCard nad Radixem 1.1.23. Od bubliny se liší tím, že unese
+      obsah, ne větu, takže je to plocha na elevaci 8, ne tmavý štítek. Zpoždění 700 na
+      otevření a 300 na zavření drží preview/soucastky.js.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <span class="txt dim">Napsal <button class="q-vizitka-spoust">Jméno</button> před chvílí.</span>
+        </div>
+        <div class="rada sloupec">
+          <div class="q-vizitka">
+            <span class="q-osoba">
+              <span class="q-avatar mala">AB</span>
+              <span class="telo"><span class="jmeno">Jméno u účtu</span><span class="popis">Role v týmu</span></span>
+            </span>
+            <div class="telo">Věta, kterou by bublina neunesla, protože není štítek.</div>
+            <div class="pata">Popisek pod obsahem</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Posuv s vlastním palcem</span>
+    <div class="pod">shadcn ScrollArea nad Radixem 1.2.18. Palec 6 bodů, dráha průhledná.
+      Vedle stínované plochy o pár skupin výš je to druhá odpověď na tutéž otázku: tahle
+      říká, kolik obsahu zbývá, ta druhá to schová maskou.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-posuv" style="height: 96px">
+          <div class="txt dim">Plocha se roluje a posuvník je vidět jako tenký palec u pravé
+            hrany. Není to systémový posuvník, každý systém ho kreslí jinak a rozhraní by se
+            tím rozešlo. Text pokračuje, aby bylo co rolovat, a končí tady.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Přepážka mezi dvěma plochami</span>
+    <div class="pod">shadcn Resizable nad react-resizable-panels 4.12.3. Tah je 4 body,
+      dosah 44, a rýhy uprostřed jsou to jediné, čím se pozná od dělicí linky. Táhne se
+      myší i šipkami z klávesnice.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div><span class="stav">vodorovně</span>
+            <div class="q-prepazka">
+              <div class="q-prepazka-plocha">Vlevo</div>
+              <button class="q-prepazka-tah" role="separator" aria-label="Posunout přepážku" aria-orientation="vertical" aria-valuenow="50" aria-valuemin="20" aria-valuemax="80"><span class="ryhy"><i></i><i></i><i></i></span></button>
+              <div class="q-prepazka-plocha">Vpravo</div>
+            </div>
+          </div>
+          <div><span class="stav">svisle, tah při najetí</span>
+            <div class="q-prepazka svisla">
+              <div class="q-prepazka-plocha">Nahoře</div>
+              <button class="q-prepazka-tah je-najeti" role="separator" aria-label="Posunout přepážku" aria-orientation="horizontal" aria-valuenow="50" aria-valuemin="20" aria-valuemax="80"><span class="ryhy"><i></i><i></i><i></i></span></button>
+              <div class="q-prepazka-plocha">Dole</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= KLOPKA, SBALENÍ, POMĚR ================= -->
+  <section class="sada">
+    <span class="lbl">Klopka, tedy tlačítko se dvěma stavy</span>
+    <div class="pod">shadcn Toggle nad Radixem 1.1.18. Stav nese aria-pressed, ne třída.
+      Od segmentu se liší tím, že stojí samo, a od vypínače tím, že se mačká tam, kde
+      působí, tedy v panelu nástrojů.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <button class="q-toggle" aria-pressed="false" aria-label="Tučně"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 5h6a3.5 3.5 0 010 7H7zM7 12h7a3.5 3.5 0 010 7H7z"/></svg></button>
+          <button class="q-toggle" aria-pressed="true" aria-label="Kurzívou"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 5h-4M14 19h-4M15 5l-6 14"/></svg></button>
+          <button class="q-toggle je-najeti" aria-pressed="false" aria-label="Podtrženě"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 5v6a5 5 0 0010 0V5M6 19h12"/></svg></button>
+          <button class="q-toggle je-zaostreno" aria-pressed="false" aria-label="Přeškrtnuto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M8 8a4 4 0 018 0M8 16a4 4 0 008 0"/></svg></button>
+          <button class="q-toggle" aria-pressed="false" aria-label="Vypnuto" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="7"/></svg></button>
+        </div>
+        <div class="rada">
+          <button class="q-toggle obrys" aria-pressed="false" aria-label="Obrysová klopka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button>
+          <button class="q-toggle siroka" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12l5 5 9-9"/></svg>Se slovem</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Sbalený oddíl</span>
+    <div class="pod">shadcn Collapsible nad Radixem 1.1.20. Proti harmonice je to jeden
+      oddíl bez sousedů a bez rámu. Výšku obsahu nikdo předem nezná, takže ji měří skript
+      a zapisuje do proměnné, kterou čte přechod.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="q-sbaleni">
+          <button class="q-sbaleni-hlava" aria-expanded="true">Otevřený oddíl<i class="sipka"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i></button>
+          <div class="q-sbaleni-telo je-otevreno" style="--vyska: 80px"><div class="vnitrek">Obsah oddílu. Otevírá se na svou skutečnou výšku, ne na odhad.</div></div>
+        </div>
+        <div class="q-sbaleni">
+          <button class="q-sbaleni-hlava" aria-expanded="false">Zavřený oddíl<i class="sipka"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i></button>
+          <div class="q-sbaleni-telo"><div class="vnitrek">Skrytý obsah.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Poměr stran</span>
+    <div class="pod">shadcn AspectRatio nad Radixem 1.1.15. Balíček to dělá výplní zdola,
+      tady to dělá aspect-ratio. Vzorek má šířku v bodech schválně: poměr znamená, že výška
+      roste se šířkou, a to je jediné místo v knihovně, kde by se výška mezi telefonem
+      a stolem rozešla.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <div style="width: 160px"><span class="stav">16 na 9</span>
+            <div class="q-pomer sirokouhly"><div><span class="popis">16:9</span></div></div>
+          </div>
+          <div style="width: 96px"><span class="stav">1 na 1</span>
+            <div class="q-pomer ctverec"><div><span class="popis">1:1</span></div></div>
+          </div>
+        </div>
+        <div class="rada">
+          <div style="width: 160px"><span class="stav">4 na 3</span>
+            <div class="q-pomer pohlednice"><div><span class="popis">4:3</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BOČNICE ================= -->
+  <section class="sada">
+    <span class="lbl">Bočnice, rozbalená a svinutá</span>
+    <div class="pod">shadcn Sidebar. Jediná z dvanácti rodin, která pod sebou balíček nemá:
+      je to recept z registru, poskládaný ze Sheetu, Collapsible a Tooltipu. Dvě šířky,
+      240 a 56, obě v bodech, takže se mezi telefonem a stolem nerozejdou.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada">
+          <div class="q-bocnice">
+            <div class="q-bocnice-hlava"><i class="znacka"></i><span class="jmeno">Značka</span></div>
+            <div class="q-bocnice-skupina">
+              <div class="nadpis">Skupina</div>
+              <button class="q-bocnice-polozka" aria-current="page"><i class="znak"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 11l8-6 8 6v8H4z"/></svg></i><span class="jmeno">Položka</span><span class="pocet">3</span></button>
+              <button class="q-bocnice-polozka"><i class="znak"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="7"/></svg></i><span class="jmeno">Další položka</span></button>
+              <button class="q-bocnice-polozka je-najeti"><i class="znak"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M4 12h16M4 17h16"/></svg></i><span class="jmeno">Najetí</span></button>
+            </div>
+          </div>
+          <div class="q-bocnice uzka">
+            <div class="q-bocnice-hlava"><i class="znacka"></i><span class="jmeno">Značka</span></div>
+            <div class="q-bocnice-skupina">
+              <div class="nadpis">Skupina</div>
+              <button class="q-bocnice-polozka" aria-current="page" aria-label="Položka"><i class="znak"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 11l8-6 8 6v8H4z"/></svg></i><span class="jmeno">Položka</span></button>
+              <button class="q-bocnice-polozka" aria-label="Další položka"><i class="znak"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="7"/></svg></i><span class="jmeno">Další položka</span></button>
+              <button class="q-bocnice-polozka" aria-label="Najetí"><i class="znak"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M4 12h16M4 17h16"/></svg></i><span class="jmeno">Najetí</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
 </div>
 
 <script>

@@ -103,22 +103,22 @@
           <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
           <span class="lbl">Data</span>
         </button>
-        <span class="lbl" data-p="odkdy">Od 12. září 2024</span>
+        <span class="lbl" data-p="odkdy">Since September 12, 2024</span>
       </div>
 
       <div data-p="pocty">
         <div class="stats mt3">
           <div class="stat">
             <div class="n tab">16</div>
-            <span class="lbl">Zakázky</span>
+            <span class="lbl">Jobs</span>
           </div>
           <div class="stat">
             <div class="n tab">15</div>
-            <span class="lbl">Platby</span>
+            <span class="lbl">Payments</span>
           </div>
           <div class="stat">
             <div class="n tab">5</div>
-            <span class="lbl">Klienti</span>
+            <span class="lbl">Clients</span>
           </div>
         </div>
       </div>
@@ -127,11 +127,11 @@
            rozpočtu úložiště. Čísla dopisuje kresliData, opis je tvar. -->
       <div class="mt3">
         <div class="q-pruh-hlava">
-          <span>Velikost zálohy</span>
+          <span>Backup size</span>
           <span class="hodnota" data-p="zalohaVelikost">0 kB</span>
         </div>
         <div class="q-pruh" data-p="zalohaPruh" role="img"
-             aria-label="Podíl dat na rozpočtu úložiště">
+             aria-label="Share of the storage budget">
           <i class="dil" style="--hodnota: 0%"></i>
         </div>
       </div>
@@ -142,32 +142,39 @@
            odneseš sám. Text i závažnost přepisuje kresliData. -->
       <div class="q-alert varovani mt2" data-p="zalohaStav">
         <span class="znak" data-p="zalohaZnak">!</span>
-        <span class="telo" data-p="zalohaVeta">Kopii dat drží jenom soubor, který si uložíš.</span>
+        <span class="telo" data-p="zalohaVeta">Only a file you save holds a copy.</span>
       </div>
 
       <div class="center mt3">
-        <button class="q-btn plny akcent" data-akce="export">Uložit zálohu</button>
+        <button class="q-btn plny akcent" data-akce="export">Save backup</button>
       </div>
 
       <i class="vzduch"></i>
 
-      <span class="lbl mt4">Načíst</span>
+      <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA na 1920
+           (docs/20-upgrade.md, rozhodnutí 1): co v přístroji leží,
+           odkud se dá načíst a co se nedá vzít zpátky. V ČELE zůstává
+           jediná otázka, kvůli které se sem chodí, tedy jak velká data
+           jsou a jak si je odnést. -->
+      <div class="deska-bok mt4">
+
+      <span class="lbl">Load</span>
       <!-- Tabulka, ne seznam řádků: jsou to dva údaje o téže věci, tedy
            odkud se čte a co to je za soubor. Řádek je cíl pod prstem,
            takže buňka drží od MUI dvanáct bodů svisle a s řádkem textu
            vychází na 44 (03-design.md, Přístupnost bod 9). -->
       <table class="q-tabulka najeti mt1">
         <thead>
-          <tr><th>Odkud</th><th>Co to je</th></tr>
+          <tr><th>From</th><th>What it is</th></tr>
         </thead>
         <tbody>
           <tr data-akce="import">
-            <td>Záloha Papayai</td>
-            <td class="muted">soubor JSON</td>
+            <td>Papayai backup</td>
+            <td class="muted">JSON file</td>
           </tr>
           <tr data-akce="fakturoid" data-p="fakturoid">
-            <td>Z Fakturoidu</td>
-            <td class="muted">export faktur</td>
+            <td>From Fakturoid</td>
+            <td class="muted">invoice export</td>
           </tr>
           <!-- Záloha, kterou si udělalo stažení databáze dolů při prvním
                srovnání (preview/sklad.js, klíč etalon-sklad-zaloha).
@@ -175,29 +182,35 @@
                tehdy, když ta záloha v přístroji doopravdy leží: nabídnout
                návrat k něčemu, co není, je horší než ten návrat nemít. -->
           <tr data-akce="skladZaloha" data-p="skladZaloha" hidden>
-            <td>Přístroj před stažením</td>
-            <td class="muted" data-p="skladZalohaKdy">záloha</td>
+            <td>Device before the download</td>
+            <td class="muted" data-p="skladZalohaKdy">backup</td>
           </tr>
         </tbody>
       </table>
 
+      </div>
+
       <i class="vzduch dolni"></i>
 
-      <span class="lbl mt3">Nevratné</span>
+      <div class="deska-bok mt3">
+
+      <span class="lbl">Irreversible</span>
       <div class="nevratne mt1">
         <!-- Ukázková data nejsou. Byla vymyšlená, tak jsou pryč i se
              souborem, ze kterého se braly, a tlačítko nemá co vrátit.
              Značka tu zůstává, protože 50-system.js si ji hledá a sám
              ji schovává, když zdroj dat chybí. Hidden je tady proto,
              aby galerie kreslila totéž co appka, tedy nic. -->
-        <button class="q-btn obrys" data-akce="ukazka" hidden>Vrátit ukázková data</button>
-        <button class="q-btn obrys pozor" data-akce="vycisti">Vyčistit na prázdno</button>
+        <button class="q-btn obrys" data-akce="ukazka" hidden>Bring back sample data</button>
+        <button class="q-btn obrys pozor" data-akce="vycisti">Erase everything</button>
+      </div>
+
       </div>
 
       <input type="file" data-pole="zaloha" accept="application/json,.json"
-             aria-label="Soubor se zálohou" hidden>
+             aria-label="Backup file" hidden>
       <input type="file" data-pole="faktury" accept="application/json,.json"
-             aria-label="Export faktur z Fakturoidu" hidden>
+             aria-label="Invoice export from Fakturoid" hidden>
 
     </div>
 
@@ -209,19 +222,19 @@
     <div class="q-dialog-zaves" data-p="potvrzeni" hidden>
       <div class="q-dialog" role="dialog" aria-modal="true"
            aria-labelledby="data-potvrd-nadpis">
-        <div class="q-dialog-titulek" id="data-potvrd-nadpis">Vyčistit na prázdno</div>
+        <div class="q-dialog-titulek" id="data-potvrd-nadpis">Erase everything</div>
         <div class="q-dialog-telo">
-          Smaže to zakázky, platby, klienty i nastavení v tomhle přístroji.
-          Vrátit to jde jedině načtením zálohy ze souboru.
+          Deletes the jobs, payments, clients and settings in this device.
+          Only loading a backup file brings them back.
           <label class="q-volba mt2">
             <button class="q-zatrzitko" role="checkbox" aria-checked="false"
                     data-akce="rozumim"><i class="znak"></i></button>
-            <span>Rozumím, že to nejde vrátit</span>
+            <span>I understand this cannot be undone</span>
           </label>
         </div>
         <div class="q-dialog-pata">
-          <button class="q-btn holy" data-akce="zrus">Zpátky</button>
-          <button class="q-btn plny pozor" data-akce="vycistiOpravdu" disabled>Vyčistit</button>
+          <button class="q-btn holy" data-akce="zrus">Back</button>
+          <button class="q-btn plny pozor" data-akce="vycistiOpravdu" disabled>Erase</button>
         </div>
       </div>
     </div>

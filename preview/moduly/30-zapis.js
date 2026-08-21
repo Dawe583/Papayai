@@ -206,13 +206,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
-  /** Počet česky. Jeden zápis, dva zápisy, pět zápisů. */
-  function kusy(n, jeden, dva, pet) {
-    if (n === 1) return n + ' ' + jeden;
-    if (n >= 2 && n <= 4) return n + ' ' + dva;
-    return n + ' ' + pet;
-  }
-
   /** Prázdný stav se značkou vlastního modulu. Třetí parametr kam je
       nepovinný: značka se bere doslova z D.MODULY, jen se zvětší,
       takže je to týž aparát jako v nabídce a liště. */
@@ -228,16 +221,27 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return D.db.zapisy.filter(function (w) { return w.id === id; })[0] || null;
   }
 
-  // Odkud zápis přišel, v sedmém pádu. Holé jméno zdroje ze záznamu se
-  // do věty nedá vsadit: napsalo by se z hlas.
+  // Odkud zápis přišel. Klíč zůstává v datech český, protože ho zapisuje
+  // data.js a leží ve všech uložených zápisech; překládá se až to, co jde
+  // na displej. Dvě tabulky, protože ve větě stojí zdroj jinak než ve
+  // štítku: "from voice, 2 h ago" proti holému "voice".
   var ZDROJE = {
-    'hlas': 'z hlasu',
-    'psaní': 'psaný rukou',
-    'sdílení': 'ze sdílení',
-    'hovor': 'z hovoru'
+    'hlas': 'from voice',
+    'psaní': 'typed by hand',
+    'sdílení': 'from a share',
+    'hovor': 'from a call'
   };
 
-  function odkud(zdroj) { return ZDROJE[zdroj] || ('z ' + zdroj); }
+  var DRUHY = {
+    'hlas': 'voice',
+    'psaní': 'typed',
+    'sdílení': 'shared',
+    'hovor': 'call'
+  };
+
+  function odkud(zdroj) { return ZDROJE[zdroj] || ('from ' + zdroj); }
+
+  function druh(zdroj) { return DRUHY[zdroj] || zdroj; }
 
   /** Zakázka jedním řádkem, tak jak stojí v seznamu i ve výběru. Když
       klient chybí, nastoupí název: číslo a za ním prázdno vypadá jako
@@ -494,16 +498,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function napovedaZapisu() {
-    if (!nahravka) return 'Podrž medailon na liště a mluv. Zápis padne do Inboxu.';
-    if (nahravka.prepisuje) return 'Pusť a uloží se';
-    if (D.db.nastaveni.mikrofon !== true) return 'Pusť a uloží se. Přepis je v nastavení vypnutý.';
-    if (!jdePrepis()) return 'Pusť a uloží se. Tenhle prohlížeč přepis neumí.';
-    return 'Pusť a uloží se. Přepis se nerozjel, zůstane délka.';
+    if (!nahravka) return 'Hold the medallion in the dock and talk. The note lands in Inbox.';
+    if (nahravka.prepisuje) return 'Let go and it saves';
+    if (D.db.nastaveni.mikrofon !== true) return 'Let go and it saves. Transcript is off in Settings.';
+    if (!jdePrepis()) return 'Let go and it saves. This browser cannot transcribe.';
+    return 'Let go and it saves. Transcript did not start, the length stays.';
   }
 
   function kresliZapis(el) {
     var bezi = !!nahravka;
-    pis(el, 'stav', bezi ? 'Nahrávám' : 'Capture');
+    pis(el, 'stav', bezi ? 'Recording' : 'Capture');
     // Štítek stavu. Barva a tečka patří běžícímu záznamu, tedy stavu,
     // který něco znamená; v klidu je štítek neutrální a tečka se
     // nekreslí vůbec. Text se píše do vnitřního span, ne do štítku,
@@ -591,8 +595,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function popisNavrhu(w) {
     var z = w.navrh ? D.zakazka(w.navrh) : null;
-    if (z) return 'vypadá to na ' + stitek(z);
-    return 'zatím bez návrhu';
+    if (z) return 'looks like ' + stitek(z);
+    return 'no guess yet';
   }
 
   /** Řádek Inboxu, tedy .q-polozka o dvou řádcích s akcí vpravo.
@@ -625,7 +629,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<span class="druhy">' + esc(popisNavrhu(w) + ', ' + D.pred(w.cas)) +
       '</span></span>' +
       '<span class="akce"><span class="q-chip mala"><i class="tecka"></i>' +
-      esc(w.zdroj) + '</span></span>' +
+      esc(druh(w.zdroj)) + '</span></span>' +
       '</button>';
   }
 
@@ -643,8 +647,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // stojí i kresba vybrané záložky (.q-tab[aria-selected] v knihovně).
   var KOD_FILTRU =
     '<i class="q-tabs-ukazatel"></i>' +
-    '<button class="q-tab" type="button" data-akce="kdo" data-kdo="ja">Já</button>' +
-    '<button class="q-tab" type="button" data-akce="kdo" data-kdo="vsichni">Všichni</button>';
+    '<button class="q-tab" type="button" data-akce="kdo" data-kdo="ja">Me</button>' +
+    '<button class="q-tab" type="button" data-akce="kdo" data-kdo="vsichni">Everyone</button>';
 
   // Poloha jezdce. Dvě záložky, tedy každá přesně půlka pásu, a jezdec
   // je 80 procent své záložky, tedy 40 procent pásu; zbylých 20 se dělí
@@ -676,15 +680,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var volby = D.lide().map(function (c) {
       return {
         nadpis: esc(c.jm),
-        pod: c.id === w.kdo ? 'pořídil to on' : (c.id === D.ja() ? 'to jsem já' : ''),
+        pod: c.id === w.kdo ? 'captured it' : (c.id === D.ja() ? 'that is me' : ''),
         kdo: c.id
       };
     });
-    volby.push({ nadpis: 'Nikomu', pod: 'zápis zůstane nepřiřazený', kdo: '' });
-    a.vyber('Kdo zápis pořídil', volby, function (v) {
+    volby.push({ nadpis: 'Nobody', pod: 'the note stays unassigned', kdo: '' });
+    a.vyber('Who captured the note', volby, function (v) {
       D.prirad('zapisy', id, v.kdo);
       Z.cvak('kov');
-      rekni(v.kdo ? 'Zápis je ' + D.jmenoCloveka(v.kdo) : 'Zápis je bez majitele');
+      rekni(v.kdo ? 'Note belongs to ' + D.jmenoCloveka(v.kdo) : 'Note has no owner');
     });
   }
 
@@ -696,7 +700,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var out = [];
     var navrh = w.navrh ? D.zakazka(w.navrh) : null;
     if (navrh) {
-      out.push({ nadpis: esc(stitek(navrh)), pod: 'návrh appky', zakazka: navrh.id,
+      out.push({ nadpis: esc(stitek(navrh)), pod: 'the app guesses', zakazka: navrh.id,
                  popis: stitek(navrh) });
     }
     D.zive().concat(D.vPeci()).forEach(function (z) {
@@ -704,7 +708,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       out.push({ nadpis: esc(stitek(z)), pod: esc(D.FAZE[z.faze]), zakazka: z.id,
                  popis: stitek(z) });
     });
-    out.push({ nadpis: 'Nechat ležet', pod: 'zůstane v Inboxu', lezet: true });
+    out.push({ nadpis: 'Leave it', pod: 'stays in Inbox', lezet: true });
     return out;
   }
 
@@ -716,19 +720,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Výběr z jediné možnosti není výběr. Když ještě není kam zařazovat,
     // řekne se to rovnou a zápis zůstane ležet.
     if (!D.db.zakazky.length) {
-      rekni('Zatím není kam zařadit, založ zakázku');
+      rekni('Nowhere to file it yet, add a job');
       return;
     }
     // Plocha přejede celou obrazovku, takže si musí nést i to, co se
     // právě zařazuje. Popiskem výběru je proto text zápisu.
     a.vyber(esc(w.text), kamPatri(w), function (v) {
-      if (v.lezet) { rekni('Zůstává v Inboxu'); return; }
+      if (v.lezet) { rekni('Stays in Inbox'); return; }
       Z.cvak('cedule');
       // Zařazená položka odjede stranou a teprve pak se zapíše. Kdyby se
       // zapsala dřív, překreslení by řádek zahodilo dřív, než by se hnul.
       P.odeber(radek, function () {
         D.zarad(w.id, v.zakazka);
-        rekni('Zařazeno k ' + v.popis);
+        rekni('Filed to ' + v.popis);
       });
     });
   }
@@ -836,7 +840,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       });
     });
     Z.cvak('kov');
-    rekni('Vráceno do Inboxu');
+    rekni('Back in Inbox');
   }
 
   function potvrdVse(el) {
@@ -844,7 +848,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // zápisy, které nejsou na obrazovce, by znamenalo rozhodnout za
     // někoho jiného o něčem, co nevidím.
     var ceka = D.podleFiltru('hromadka', D.nezarazene());
-    if (!ceka.length) { rekni('Inbox je prázdný'); return; }
+    if (!ceka.length) { rekni('Inbox is empty'); return; }
     var slepych = ceka.filter(function (w) { return !w.navrh; }).length;
     var ids = ceka.map(function (w) { return w.id; });
     var stav = ceka.map(function (w) {
@@ -857,8 +861,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Zápis bez návrhu se zařadí bez zakázky. Není to chyba, ale appka
       // to musí říct, jinak by tvrdila, že roztřídila i to, co netušila.
       var veta = slepych
-        ? 'Zařazeno ' + n + ', z toho ' + slepych + ' bez zakázky'
-        : 'Zařazeno ' + kusy(n, 'zápis', 'zápisy', 'zápisů');
+        ? 'Filed ' + n + ', ' + slepych + ' of them without a job'
+        : 'Filed ' + D.kusy(n, 'note');
       // Oznámení mluví za sebe. Hláška rámu (rekni) se tu nevolá
       // schválně: obojí je živá oblast, takže by odečítač přečetl tutéž
       // větu dvakrát, a hláška rámu leží nad lištou, takže by se táž
@@ -871,12 +875,78 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function psatRukou() {
     var a = A();
     if (!a) return;
-    a.dialog('Capture', 'Co si mám zapamatovat', function (text) {
+    a.dialog('Capture', 'What should I remember', function (text) {
       if (!text) return;
       D.novyZapis(text, 'psaní');
       Z.cvak('cedule');
-      rekni('V Inboxu');
+      rekni('In Inbox');
     });
+  }
+
+  function radekBoku(k, v) {
+    return '<div class="row"><span class="k">' + esc(k) + '</span>' +
+      '<span class="v tab">' + esc(v) + '</span></div>';
+  }
+
+  /** Rozpad hromádky po druhu záznamu, do BOKU. Nahoře stojí součet,
+      tady sčítanci: hlas se přečte, fotka se zařadí, a co je čeho, se
+      z řádků pod sebou nespočítá. Druh, který v hromádce není, se
+      nevypisuje: nula u čtyř druhů jsou čtyři nuly a žádná zpráva. */
+  function kodZdroju(ceka) {
+    var poc = {};
+    var poradi = [];
+    ceka.forEach(function (w) {
+      var d = druh(w.zdroj);
+      if (poc[d] === undefined) { poc[d] = 0; poradi.push(d); }
+      poc[d]++;
+    });
+    return '<span class="lbl">By source</span>' +
+      (poradi.length
+        ? '<div class="list tight mt1">' + poradi.map(function (d) {
+            return radekBoku(velke(d), String(poc[d]));
+          }).join('') + '</div>'
+        : '<div class="pod mt1">Nothing in the pile.</div>');
+  }
+
+  /** Kam hromádka spadne, do BOKU. Potvrdit vše je jedno ťuknutí a po
+      něm je pozdě; tohle je jediné místo, kde je předem vidět, na které
+      zakázky návrh míří a kolik zápisů zůstane bez zakázky. */
+  function kodCilu(ceka) {
+    var poc = {};
+    var poradi = [];
+    var bez = 0;
+    ceka.forEach(function (w) {
+      var z = w.navrh ? D.zakazka(w.navrh) : null;
+      if (!z) { bez++; return; }
+      var jm = stitek(z);
+      if (poc[jm] === undefined) { poc[jm] = 0; poradi.push(jm); }
+      poc[jm]++;
+    });
+    var radky = poradi.map(function (jm) { return radekBoku(jm, String(poc[jm])); }).join('');
+    if (bez) radky += radekBoku('Without a job', String(bez));
+    return '<span class="lbl">Where it lands</span>' +
+      (radky
+        ? '<div class="list tight mt1">' + radky + '</div>'
+        : '<div class="pod mt1">Nothing in the pile.</div>');
+  }
+
+  /** Kdo hromádku nasbíral, do BOKU. Podobizna u řádku je jedno písmeno
+      pro oči; tady stojí jméno a počet, a to i pod filtrem Já, kde je
+      odpověď jednořádková. */
+  function kodLidi(ceka) {
+    var poc = {};
+    var poradi = [];
+    ceka.forEach(function (w) {
+      var jm = w.kdo ? D.jmenoCloveka(w.kdo) : 'No owner';
+      if (poc[jm] === undefined) { poc[jm] = 0; poradi.push(jm); }
+      poc[jm]++;
+    });
+    return '<span class="lbl">By person</span>' +
+      (poradi.length
+        ? '<div class="list tight mt1">' + poradi.map(function (jm) {
+            return radekBoku(jm, String(poc[jm]));
+          }).join('') + '</div>'
+        : '<div class="pod mt1">Nothing in the pile.</div>');
   }
 
   /** Otevřený zápis. Z hledání se do Inboxu chodí s konkrétním
@@ -901,15 +971,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (jiny) P.lamely(blok);
     pis(el, 'otevrenyText', w.prepis || w.text);
     var z = w.vazba ? D.zakazka(w.vazba) : null;
-    var kde = z ? 'Zařazeno k ' + stitek(z)
-                : (w.zarazeno ? 'Zařazeno bez zakázky' : 'Čeká v Inboxu');
+    var kde = z ? 'Filed to ' + stitek(z)
+                : (w.zarazeno ? 'Filed without a job' : 'Waiting in Inbox');
     pis(el, 'otevrenyKde', kde + ', ' + odkud(w.zdroj) + ', ' + D.pred(w.cas));
     // Majitel je vidět u otevřeného zápisu vždycky, i když je všechno
     // moje: je to jediné místo, odkud se dá zápis přiřadit, a cíl, který
     // se objeví až ve chvíli, kdy je potřeba, se nedá najít.
     var radekKdo = pis(el, 'otevrenyKdo', w.kdo
-      ? 'Zapsal ' + D.jmenoCloveka(w.kdo)
-      : 'Bez majitele');
+      ? 'Captured by ' + D.jmenoCloveka(w.kdo)
+      : 'No owner');
     if (radekKdo) radekKdo.dataset.id = w.id;
     // Podobizna v hlavičce karty. U zápisu bez majitele se nekreslí:
     // otazník v kolečku by tvrdil, že se jméno nepovedlo přečíst, a ono
@@ -959,11 +1029,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // je jen tehdy, když je prázdný celý Inbox: pod filtrem Já může
       // hromádka ležet dál, jen není moje.
       var uklizeno = (!vse.length || D.filtr('hromadka') === 'vsichni')
-        ? prazdno('Je uklizeno', 'Podrž medailon a namluv, co se nesmí ztratit.',
+        ? prazdno('All clear', 'Hold the medallion and say what must not get lost.',
                   'hromadka')
-        : prazdno('Nic tvého tu neleží',
-                  'Pod filtrem Já je hromádka prázdná. Přepnutím na Všichni ' +
-                  'je vidět, co nasbírali ostatní.', 'hromadka');
+        : prazdno('Nothing of yours here',
+                  'Under Me the pile is empty. Switch to Everyone to see ' +
+                  'what the others collected.', 'hromadka');
       seznam(p(el, 'seznam'), ceka.map(function (w) {
         return { klic: w.id, kod: polozkaZapisu(w, vicLidi) };
       }), uklizeno);
@@ -988,6 +1058,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // nenahradilo: zápis, ve kterém není jméno klienta ani zakázky,
       // zůstane nezařazený a zařadí ho člověk. Uhodnout zakázku z toho,
       // co appka sbírá dnes, není z čeho.
+
+      // BOK. Tři rozpady téže hromádky: čím přišla, kam spadne a kdo ji
+      // nasbíral. Počítají se ze zápisů pod filtrem, tedy z týchž řádků,
+      // které jsou vidět: bok, který počítá něco jiného než seznam vedle
+      // něj, je druhá pravda o téže hromádce.
+      slozeni(p(el, 'hromadkaZdroje'), kodZdroju(ceka));
+      slozeni(p(el, 'hromadkaCile'), kodCilu(ceka));
+      slozeni(p(el, 'hromadkaLide'), kodLidi(ceka));
 
       kresliOtevreny(el);
     }
@@ -1020,7 +1098,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return String(b.cislo).localeCompare(String(a.cislo));
     }).slice(0, POSLEDNICH).map(function (z) {
       return {
-        skupina: 'Poslední zakázky',
+        skupina: 'Recent jobs',
         nadpis: stitek(z),
         pod: D.popisZakazky(z),
         strana: z.cena ? D.cislo(z.cena) : '',
@@ -1084,13 +1162,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         '<span class="nadpis">' + esc(s.nazev) + '</span>' +
         (zbyva > 0
           ? '<span class="podnadpis">' +
-            kusy(s.polozky.length, 'nález', 'nálezy', 'nálezů') + '</span>'
+            D.kusy(s.polozky.length, 'hit') + '</span>'
           : '') +
         '</span></div>' +
         '<div class="q-seznam">' + vidno.map(polozkaNalezu).join('') + '</div>' +
         (zbyva
-          ? '<div class="q-karta-pata"><span class="txt muted">Ještě ' +
-            kusy(zbyva, 'nález', 'nálezy', 'nálezů') + ', zpřesni dotaz.</span></div>'
+          ? '<div class="q-karta-pata"><span class="txt muted">' +
+            D.kusy(zbyva, 'more hit') + ', narrow the query.</span></div>'
           : '') +
         '</div>';
     }).join('');
@@ -1232,7 +1310,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       záporné okraje seznamu, se ruší ve fragmentu obrazovky. */
   function kodPrikazu(prik) {
     if (!prik.length) return '';
-    return '<div class="q-nabidka-nadpis">Příkazy</div>' +
+    return '<div class="q-nabidka-nadpis">Commands</div>' +
       '<div class="s-ukony"><div class="q-seznam">' +
       prik.map(function (u) { return u.kod; }).join('') +
       '</div></div>';
@@ -1251,8 +1329,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       je opis nadpisu pod ním. Prázdný ho složí na nulu .list:empty
       ve fragmentu. */
   function kodRozcestniku(skupiny) {
-    if (skupiny.length < 2) return '';
-    return skupiny.map(function (s) {
+    if (!skupiny.length) return '';
+    // Nadpis je součást slotu, ne značka nad ním: bok bez řádků má
+    // zhasnout celý a osamělý popisek nad prázdnem je prázdný sloupec
+    // s cedulkou.
+    return '<span class="lbl">Groups</span><div class="q-seznam mt1">' +
+      skupiny.map(function (s) {
       // Řádek se dá zmáčknout, takže je to .q-polozka, ne etalonový
       // .row: etalonový řádek nese údaj, tenhle někam vede
       // (knihovna.css, oddíl SEZNAM). Cíl dotyku 44 bodů si součástka
@@ -1261,6 +1343,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         'data-skupina="' + esc(s.nazev) + '">' +
         '<span class="telo"><span>' + esc(s.nazev) + '</span></span>' +
         '<span class="akce tab">' + s.polozky.length + '</span></button>';
+      }).join('') + '</div>';
+  }
+
+  /** Co je v datech, do BOKU. Odpovídá na otázku, kterou prázdný výpis
+      neumí: nenašlo se nic proto, že tam nic není, nebo proto, že se
+      hledá špatně? Jsou to počty celku, ne počty nálezů; nálezy počítá
+      rozcestník ve sloupci vedle. */
+  function kodKorpusu() {
+    var d = D.db;
+    return [
+      ['Jobs', d.zakazky.length],
+      ['Clients', d.klienti.length],
+      ['Notes', d.zapisy.length],
+      ['Proposals', d.nabidky.length]
+    ].map(function (x) {
+      return '<div class="row"><span class="k">' + x[0] + '</span>' +
+        '<span class="v tab">' + x[1] + '</span></div>';
     }).join('');
   }
 
@@ -1284,12 +1383,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     else if (dotaz) {
       // Když nad tím stojí příkaz, není pravda, že k dotazu nic není.
       // Něco tu je, jen se to nedá najít v datech, a to je jiná věta.
-      kod += prazdno(prik.length ? 'V datech k tomu nic není' : 'Nic k tomuhle není',
-        'Hledá se v zakázkách, klientech, zápisech, rozhodnutích i nabídkách. ' +
-        'Zkus kratší slovo nebo číslo zakázky.', 'hledani');
+      kod += prazdno(prik.length ? 'Nothing in the data' : 'No hit for that',
+        'Search covers jobs, clients, notes, decisions and proposals. ' +
+        'Try a shorter word or a job number.', 'hledani');
     } else {
-      kod += prazdno('Zatím není co hledat',
-        'Založ zakázku, nebo si namluv zápis. Hledat se pak dá přes všechno naráz.',
+      kod += prazdno('Nothing to search yet',
+        'Add a job or record a note. Then search covers all of it at once.',
         'hledani');
     }
     slozeni(p(el, 'nalezy'), kod);
@@ -1299,6 +1398,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // nejdou: příkaz něco udělá, nález někam vede, a rozcestník je
     // o tom, kde nálezy leží.
     slozeni(p(el, 'rozcestnik'), kodRozcestniku(poSkupinach(nalezy)));
+    slozeni(p(el, 'hledaniKorpus'), kodKorpusu());
 
     // Údaj pod názvem příkazu a ztlumení nemožného úkonu počítá modul
     // úkonů, ať na obou místech stojí totéž slovo. Čte se to při každém
@@ -1340,7 +1440,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       el.addEventListener('click', function (e) {
         if (e.target.closest('[data-akce="chybi"]')) {
-          rekni('Tahle obrazovka zatím není');
+          rekni('That screen is not here yet');
           return;
         }
         // Rozcestník přiveze skupinu k horní hraně plochy, tedy celou

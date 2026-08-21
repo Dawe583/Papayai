@@ -96,6 +96,57 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function radek(k, v, tridaV) {
+    return '<div class="row"><span class="k">' + esc(k) + '</span>' +
+      '<span class="v' + (tridaV ? ' ' + tridaV : '') + '">' + esc(v) + '</span></div>';
+  }
+
+  function cislo(n) { return D.cislo(n || 0); }
+
+  // ============================================================
+  // ČESKÉ KLÍČE, ANGLICKÁ SLOVA
+  //
+  // Rozhraní je anglicky (docs/20-upgrade.md, rozhodnutí 5), jenže tři
+  // hromádky slov, které se na téhle obrazovce zobrazují, nejsou text:
+  // jsou to KLÍČE, na kterých visí chování jinde v appce.
+  //
+  //   typ práce      klíč do ceníku (cenikOd() v data.js)
+  //   odkud klient   data.js z něj regulárem PRICHOZI pozná teplý
+  //                  kontakt, a na tom stojí to, jestli se smí nabídnout
+  //                  e-mail (480/2004 Sb.)
+  //   kanál a varianta  id z sablony.js, kterým se vybírá šablona
+  //
+  // Přepsat hodnotu by tedy rozbilo právní rozhodnutí, ne jen popisek.
+  // Překládá se proto až to, co jde na displej, a klíč zůstává, jak je.
+  // Neznámý klíč propadne beze změny: uživatel si smí do pole odkud
+  // napsat cokoliv a appka to nesmí spolknout.
+  // ============================================================
+
+  var TYP_EN = {
+    'Web': 'Web', 'Automatizace': 'Automation', 'Agent': 'Agent',
+    'Audit': 'Audit', 'Školení': 'Training', 'Reklamy': 'Ads'
+  };
+
+  var ODKUD_EN = {
+    'doporučení': 'Referral', 'formulář na webu': 'Web form',
+    'osobně': 'In person', 'LinkedIn': 'LinkedIn', 'jinak': 'Other',
+    'ručně': 'Manual', 'poptávka': 'Inquiry'
+  };
+
+  var KANAL_EN = {
+    'formular': 'Form', 'linkedin': 'LinkedIn',
+    'telefon': 'Phone', 'email': 'E-mail'
+  };
+
+  var VARIANTA_EN = {
+    'kratka': 'Short', 'konkretni': 'Specific', 'navazani': 'Follow-up'
+  };
+
+  function slovem(mapa, klic) {
+    var s = String(klic === null || klic === undefined ? '' : klic);
+    return mapa[s] || s;
+  }
+
   // ============================================================
   // POHYB OBRAZOVKY
   //
@@ -184,12 +235,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return D.kontextOsloveni(p.klient ? { klient: p.klient.id } : { nalez: p.nalez });
   }
 
-  /** Řádek pod jménem: odkud protějšek je a jakou službu z toho šablona
+  /** Odkud protějšek je. Vlastní slovo, ne cesta: zdroj je Radar, nebo
+      to, co si člověk zapsal na kartu klienta. */
+  function zdrojCile(p) {
+    if (p.nalez) return 'Radar';
+    var o = p.klient.odkud;
+    if (!o) return 'Clients';
+    o = slovem(ODKUD_EN, o);
+    return o.charAt(0).toUpperCase() + o.slice(1);
+  }
+
+  /** Řádek pod jménem: odkud protějšek je a jakou práci z toho šablona
       odhadla. Odhad se píše rovnou, protože stojí na klíčových slovech
       a splést se může. Kdo ho vidí, pozná chybu dřív, než ji odešle. */
   function odkud(p, k) {
-    var zdroj = p.nalez ? 'Radar' : (p.klient.odkud || 'Clients');
-    return zdroj.charAt(0).toUpperCase() + zdroj.slice(1) + ', ' + k.mojeSluzba;
+    var praci = slovem(TYP_EN, k.typ);
+    return zdrojCile(p) + (praci ? ', ' + praci : '');
   }
 
   // ============================================================
@@ -226,10 +287,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return el.dataset.varianta;
   }
 
-  function prepinac(polozky, akce, vybrane) {
+  /** Řada přepínačů. Jméno se bere z překladu podle id, ne z pole jm:
+      jm píše sablony.js česky a ta obrazovce nepatří. Neznámé id
+      propadne se svým vlastním jménem, aby nová šablona nezmizela. */
+  function prepinac(polozky, akce, vybrane, mapa) {
     return polozky.map(function (x) {
       return '<span data-akce="' + akce + '" data-id="' + esc(x.id) + '"' +
-        (x.id === vybrane ? ' class="on"' : '') + '>' + esc(x.jm) + '</span>';
+        (x.id === vybrane ? ' class="on"' : '') + '>' +
+        esc(mapa[x.id] || x.jm) + '</span>';
     }).join('');
   }
 
@@ -245,10 +310,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // vypadalo jako nedůslednost.
   // ============================================================
 
-  var PRAVO_STUDENY = 'E-mail tady není: bez souhlasu je protiprávní ' +
-    'i vůči firmě (480/2004 Sb.).';
-  var PRAVO_TEPLY = 'E-mail je v řadě proto, že tenhle kontakt už máš. ' +
-    'U studeného by byl protiprávní.';
+  var PRAVO_STUDENY = 'No e-mail without consent. Act 480/2004 Sb.';
+  var PRAVO_TEPLY = 'E-mail is in the row: you already have this contact.';
 
   // ============================================================
   // ROZCESTÍ
@@ -263,18 +326,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Teplota stojí na řádku schválně: je to jediná věc, která rozhoduje
     // o tom, co se dá nabídnout, tak ať je vidět dřív, než se ťukne.
     var ven = nalezy().filter(function (n) { return !n.prijato; }).map(function (n) {
-      return { id: n.id, nadpis: n.nadpis, pod: 'Radar, studený kontakt' };
+      return { id: n.id, nadpis: n.nadpis, pod: 'Radar, cold contact' };
     });
     var klienti = (D.db.klienti || []).slice().sort(function (a, b) {
       return String(b.prvni || '').localeCompare(String(a.prvni || ''));
     });
     klienti.forEach(function (k) {
       var c = D.kontextOsloveni ? D.kontextOsloveni({ klient: k.id }) : null;
-      var teplota = (c && c.teply) ? 'teplý kontakt' : 'studený kontakt';
+      var teplota = (c && c.teply) ? 'warm contact' : 'cold contact';
       ven.push({
         id: k.id,
         nadpis: k.jmeno,
-        pod: (k.odkud || 'Clients') + ', ' + teplota
+        pod: slovem(ODKUD_EN, k.odkud || 'Clients') + ', ' + teplota
       });
     });
     return ven.slice(0, STROP);
@@ -336,7 +399,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     doSchranky(text, function (ok) {
       if (!ok) {
         P.zamitni(x);
-        rekni('Do schránky to nešlo, vyber text prstem');
+        rekni('Copy failed, select the text by hand');
         return;
       }
       cvakni(x);
@@ -344,8 +407,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // to za nikoho neudělá. Říká se to dvakrát a schválně: hláška je
       // pro odečítač a pro člověka, který se dívá jinam, oznámení je
       // u tlačítka, na které se právě ťuklo.
-      rekni(co + ' ve schránce, odesíláš ty');
-      toast(el, co + ' ve schránce, odesíláš ty');
+      rekni(co + ' copied. You send it.');
+      toast(el, co + ' copied. You send it.');
       // Stupeň Kopie je za mnou, ale jen u tohohle protějšku: u jiného
       // se schody vrátí na začátek, protože je to jiné oslovení.
       if (klicCile) { zkopirovano = klicCile; if (A()) A().prekresli(); }
@@ -396,10 +459,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Schody oslovení. Tři stupně a každý čte jeden skutečný fakt, ne
       ozdobu:
-        Návrh    hotovo vždycky, když má obrazovka co ukázat
-        Kopie    hotovo, když se text tohohle protějšku opravdu zkopíroval
-        Po týdnu stupeň, na kterém stojím, když je vybraná varianta
-                 navazani, tedy když nepíšu poprvé, ale připomínám se
+        Draft     hotovo vždycky, když má obrazovka co ukázat
+        Copy      hotovo, když se text tohohle protějšku opravdu zkopíroval
+        Follow-up stupeň, na kterém stojím, když je vybraná varianta
+                  navazani, tedy když nepíšu poprvé, ale připomínám se
      Stupeň "ted" je vždycky jeden, tedy ten první nehotový. */
   function kresliKroky(el, klicCile, varianta) {
     var host = q(el, 'kroky');
@@ -416,6 +479,80 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var znak = krok.querySelector('.q-krok-znak');
       if (znak) znak.textContent = stavy[i] === 'hotovo' ? '\u2713' : String(i + 1);
     });
+  }
+
+  // ============================================================
+  // BOKY
+  //
+  // Tři sloupce kontextu ke hlavnímu čtení. Rozhodnutí 1 z
+  // docs/20-upgrade.md: ČELO bere dvě dráhy, každý bok jednu, takže na
+  // 1920 stojí pět sloupců a žádný není prázdný.
+  //
+  // Do boku patří to, co se k návrhu ptá, ne to, co ho opakuje:
+  //   Contact   s kým mluvím a co o něm appka ví
+  //   Channels  čím se smí psát a proč jeden kanál chybí
+  //   Next      co přijde po zkopírování, protože appka neodesílá
+  //
+  // Řádky jsou krátké schválně. V dráze o 270 bodech se dvouřádková
+  // věta ještě přečte, třířádková už je slepenec, a proto tady stojí
+  // dvojice popisek a hodnota, ne próza.
+  // ============================================================
+
+  /** Kolik zakázek u mě klient měl. Počítá se, neukládá, stejně jako
+      všechno ostatní o klientovi. */
+  function zakazekKlienta(id) {
+    return (D.db.zakazky || []).filter(function (z) { return z.klient === id; }).length;
+  }
+
+  /** Bok Contact s protějškem. U nálezu je to částka a lhůta, tedy to,
+      kvůli čemu na radaru vůbec je; u klienta počet zakázek, tedy to,
+      co spolu máme za sebou. */
+  function fakta(p, k) {
+    var kod = radek('Source', zdrojCile(p));
+    var praci = slovem(TYP_EN, k.typ);
+    if (praci) kod += radek('Service', praci);
+    if (p.nalez) {
+      var n = p.nalez;
+      // Nula by tvrdila, že ta zakázka nestojí nic. Chybějící cena je
+      // chybějící údaj, tak se to tak i napíše.
+      kod += radek('Amount', n.castka ? cislo(n.castka) + ' Kč' : 'not stated',
+                   n.castka ? 'tab' : 'muted');
+      kod += radek('Deadline', n['do'] ? D.datum(n['do']) : 'none',
+                   n['do'] ? '' : 'muted');
+    } else {
+      kod += radek('Jobs', String(zakazekKlienta(p.klient.id)), 'tab');
+      kod += radek('Contact', k.teply ? 'warm' : 'cold');
+    }
+    return kod;
+  }
+
+  /** Bok Contact bez protějšku. Odpovídá na tutéž otázku jako rozcestí
+      vedle něj, jen číslem: odkud se dá vybírat. */
+  function faktaRozcesti() {
+    var venku = nalezy().filter(function (n) { return !n.prijato; }).length;
+    var karet = (D.db.klienti || []).length;
+    return radek('Radar', String(venku), 'tab') +
+      radek('Client cards', String(karet), 'tab');
+  }
+
+  /** Bok Channels. Řada nahoře ukazuje, čím se psát dá; tenhle bok
+      dopovídá, čím se psát nedá a proč. E-mail je jediný řádek, který
+      mění stav, a mění ho právní pole teply z data.js, ne obrazovka. */
+  function kanalyBok(kanaly, teply) {
+    var ma = {};
+    (kanaly || []).forEach(function (x) { ma[x.id] = true; });
+    return radek('Form', ma.formular ? 'open' : 'closed', ma.formular ? '' : 'muted') +
+      radek('LinkedIn', ma.linkedin ? 'open' : 'closed', ma.linkedin ? '' : 'muted') +
+      radek('Phone', ma.telefon ? 'script' : 'closed', ma.telefon ? '' : 'muted') +
+      radek('E-mail', teply ? 'open' : 'needs consent', teply ? '' : 'muted');
+  }
+
+  /** Bok Next. Tři kroky a u každého to, kdo ho udělá. Druhý řádek je
+      celý smysl obrazovky: odesílá člověk, ne appka. */
+  function dalsiBok(varianta) {
+    return radek('1 Copy', 'done here', 'muted') +
+      radek('2 Send', 'your account', 'muted') +
+      radek('3 Follow up', varianta === 'navazani' ? 'now' : 'in 7 days', 'muted');
   }
 
   // ============================================================
@@ -453,7 +590,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
         if (akce === 'predmet') {
           // Předmět není celá zpráva, tak stupeň Kopie neposouvá.
-          zkopiruj(el, t, t.dataset.text || '', 'Předmět', '');
+          zkopiruj(el, t, t.dataset.text || '', 'Subject', '');
           return;
         }
 
@@ -489,6 +626,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var stitekPryc = pis(el, 'teplota', '');
         if (stitekPryc) stitekPryc.hidden = true;
         slozeni(q(el, 'seznam'), seznam.map(radekCile).join(''));
+        // Boky stojí i bez protějšku. Prázdný sloupec by na 1920 byl
+        // díra po ničem a odpověď na otázku "odkud vybírat" tam patří
+        // stejně jako fakta o vybraném protějšku.
+        slozeni(q(el, 'otFakta'), faktaRozcesti());
+        slozeni(q(el, 'otKanaly'), kanalyBok(null, false));
+        slozeni(q(el, 'otDalsi'), dalsiBok(''));
         // Rozcestí dosedne po řádcích, ale jen při vstupu na obrazovku.
         // Při aktualizaci by seznam poskakoval pod rukama, a kresli()
         // běží při každé změně dat.
@@ -505,7 +648,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // vztahu: studenému kontaktu se nesmí psát e-mailem (480/2004 Sb.),
       // a to je jediné místo na obrazovce, kde barva něco znamená.
       // Slovo je ve štítku vždycky, barva nenese údaj sama.
-      var stitek = pis(el, 'teplota', k.teply ? 'Teplý kontakt' : 'Studený kontakt');
+      var stitek = pis(el, 'teplota', k.teply ? 'Warm contact' : 'Cold contact');
       if (stitek) {
         stitek.hidden = false;
         stitek.classList.toggle('varovani', !k.teply);
@@ -520,14 +663,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'odkud', odkud(p, k));
       pis(el, 'pravo', k.teply ? PRAVO_TEPLY : PRAVO_STUDENY);
 
-      slozeni(q(el, 'kanaly'), prepinac(kanaly, 'kanal', kanal));
-      slozeni(q(el, 'varianty'), prepinac(varianty, 'varianta', varianta));
+      slozeni(q(el, 'kanaly'), prepinac(kanaly, 'kanal', kanal, KANAL_EN));
+      slozeni(q(el, 'varianty'), prepinac(varianty, 'varianta', varianta, VARIANTA_EN));
       kresliKroky(el, el.dataset.cil, varianta);
 
       var n = S.navrh(kanal, k, varianta) || { predmet: '', text: '' };
       var predmet = ukaz(el, 'predmet', !!n.predmet);
       if (predmet && n.predmet) {
-        pis(el, 'predmet', 'Předmět: ' + n.predmet);
+        pis(el, 'predmet', 'Subject: ' + n.predmet);
         // Předmět se kopíruje sám, aby se nemusel vybírat prstem
         // z odstavce. Nese si text v atributu, protože popisek na
         // obrazovce má před ním ještě slovo Předmět a to do formuláře
@@ -535,6 +678,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         predmet.dataset.text = n.predmet;
       }
       pis(el, 'text', n.text);
+
+      slozeni(q(el, 'otFakta'), fakta(p, k));
+      slozeni(q(el, 'otKanaly'), kanalyBok(kanaly, !!k.teply));
+      slozeni(q(el, 'otDalsi'), dalsiBok(varianta));
     }
   };
 })();

@@ -145,10 +145,10 @@
     <div class="stage">
 
       <div class="head-line mt3">
-        <span class="lbl">Rozdělovník</span>
+        <span class="lbl">Roster</span>
         <div class="pocet">
           <span class="num tab" data-p="pocet">3</span>
-          <span class="lbl" data-p="pocetPod">práce</span>
+          <span class="lbl" data-p="pocetPod">work items</span>
         </div>
       </div>
 
@@ -163,30 +163,30 @@
                 <span class="q-avatar mala">D</span>
                 <span class="telo">
                   <span class="jmeno">David</span>
-                  <span class="popis">2 práce</span>
+                  <span class="popis">2 work items</span>
                 </span>
               </span>
               <span class="vytizeni">67 %</span>
             </div>
-            <div class="q-pruh" role="img" aria-label="Vytížení 67 procent"><i class="dil" style="--hodnota:67%"></i></div>
+            <div class="q-pruh" role="img" aria-label="Load 67 percent"><i class="dil" style="--hodnota:67%"></i></div>
             <div class="q-seznam">
               <button class="q-polozka klik" type="button" data-akce="cil"
                       data-druh="zakazky" data-id="z006" data-kdo="david" data-ma="ano"
-                      aria-label="Zakázka 006, David, hoří">
+                      aria-label="Job 006, David, urgent">
                 <span class="telo">
-                  <span>006 Zakázka 006</span>
-                  <span class="druhy">Klient D, předání</span>
+                  <span>006 Job 006</span>
+                  <span class="druhy">Client D, handover</span>
                 </span>
-                <span class="akce"><span class="q-chip mala pozor prijel">hoří</span></span>
+                <span class="akce"><span class="q-chip mala pozor prijel">urgent</span></span>
               </button>
               <button class="q-polozka klik" type="button" data-akce="cil"
                       data-druh="zakazky" data-id="z002" data-kdo="david" data-ma="ano"
-                      aria-label="Zakázka 002, David, dělá se">
+                      aria-label="Job 002, David, in progress">
                 <span class="telo">
-                  <span>002 Zakázka 002</span>
-                  <span class="druhy">Klient B, nabídka</span>
+                  <span>002 Job 002</span>
+                  <span class="druhy">Client B, proposal</span>
                 </span>
-                <span class="akce"><span class="q-chip mala akcent prijel">dělá se</span></span>
+                <span class="akce"><span class="q-chip mala akcent prijel">in progress</span></span>
               </button>
             </div>
           </div>
@@ -196,22 +196,22 @@
               <span class="q-osoba">
                 <span class="q-avatar mala">&middot;</span>
                 <span class="telo">
-                  <span class="jmeno">Nepřiřazeno</span>
-                  <span class="popis">1 práce</span>
+                  <span class="jmeno">Unassigned</span>
+                  <span class="popis">1 work item</span>
                 </span>
               </span>
               <span class="vytizeni">33 %</span>
             </div>
-            <div class="q-pruh" role="img" aria-label="Vytížení 33 procent"><i class="dil" style="--hodnota:33%"></i></div>
+            <div class="q-pruh" role="img" aria-label="Load 33 percent"><i class="dil" style="--hodnota:33%"></i></div>
             <div class="q-seznam">
               <button class="q-polozka klik" type="button" data-akce="cil"
                       data-druh="sliby" data-id="s1" data-kdo=""
-                      aria-label="Poslat náhled, nepřiřazeno, čeká">
+                      aria-label="Send a preview, unassigned, waiting">
                 <span class="telo">
-                  <span>Poslat náhled</span>
-                  <span class="druhy">Klient A, zítra</span>
+                  <span>Send a preview</span>
+                  <span class="druhy">Client A, tomorrow</span>
                 </span>
-                <span class="akce"><span class="q-chip mala prijel">čeká</span></span>
+                <span class="akce"><span class="q-chip mala prijel">waiting</span></span>
               </button>
             </div>
           </div>
@@ -222,13 +222,40 @@
       <!-- Druhý zdroj řádků, viditelný jen nad prázdnou deskou. Modul
            o něm neví a nemusí: je to statická cesta, kterou obslouží rám
            přes data-go, a ten jí zároveň dopíše roli i tabulátor. -->
-      <div class="druha-cesta center mt2">Řádek sem přidá i nesplněný slib.
-        <span class="q-odkaz" data-go="sliby">Otevřít sliby</span></div>
+      <div class="druha-cesta center mt2">An unkept promise adds a row too.
+        <span class="q-odkaz" data-go="sliby">Open Pending</span></div>
 
-      <div class="lbl napoveda mt3" data-p="napoveda">Ťuknutím vybereš, kdo to
-        dělá, podržením posuneš dál</div>
+      <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA: rozpad hlavního
+           čísla po stavech, návod na gesto a společná část z GitHubu.
+           Do plochy 1920 se vejde pět sloupců (docs/20-upgrade.md,
+           rozhodnutí 1), ČELO bere dva a tyhle tři zbytek. -->
+      <div class="deska-bok mt3" data-p="boardStavy">
+        <span class="lbl">By state</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Urgent</span><span class="v tab">1</span></div>
+          <div class="row"><span class="k">In progress</span><span class="v tab">1</span></div>
+          <div class="row"><span class="k">Waiting</span><span class="v tab">1</span></div>
+        </div>
+      </div>
 
-      <div data-p="spolecne"></div>
+      <div class="lbl napoveda deska-bok mt3" data-p="napoveda">Tap to pick who
+        does it, hold to move it on</div>
+
+      <div class="deska-bok" data-p="spolecne">
+        <div class="rule mt4"></div>
+        <span class="lbl mt3">Shared, from GitHub, collected August 14</span>
+        <div class="list tight mt2" data-go="github">
+          <div class="row">
+            <span class="k">David, claude/app-status-check</span>
+            <span class="v tab">18 commits</span>
+          </div>
+          <div class="row">
+            <span class="k">Max</span>
+            <span class="v tab">9 commits</span>
+          </div>
+        </div>
+        <span class="lbl mt2">Same for the whole team, unlike the cards</span>
+      </div>
 
     </div>
 

@@ -72,12 +72,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return el;
   }
 
-  function kusy(n, jedna, dve, pet) {
-    if (n === 1) return jedna;
-    if (n >= 2 && n <= 4) return dve;
-    return pet;
-  }
-
   // Běžící import. Modulová proměnná, ne stav v datech: je to vlastnost
   // téhle chvíle, ne přístroje, a do zálohy nepatří.
   var bezi = false;
@@ -88,20 +82,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function pripoj(el) {
     var g = G();
-    if (!g) { chyba(el, 'chyba', 'Tohle sestavení appky neumí připojení.'); return; }
+    if (!g) { chyba(el, 'chyba', 'This build of the app cannot connect.'); return; }
     if (bezi) return;
 
     var pole = el.querySelector('[data-pole="token"]');
     var tok = pole ? String(pole.value || '').trim() : '';
     if (!tok) {
-      chyba(el, 'chyba', 'Vlož token. Vyrobíš ho na GitHubu podle návodu níž.');
+      chyba(el, 'chyba', 'Paste the token. The steps below say how to make one on GitHub.');
       if (pole) pole.focus();
       return;
     }
 
     bezi = true;
     chyba(el, 'chyba', '');
-    pis(el, 'stav', 'Ověřuji token u GitHubu');
+    pis(el, 'stav', 'Checking the token with GitHub');
     // Čekání není ani úspěch, ani poplach, tak hlášení barvu stavu
     // odloží a vrátí se k výchozí, tedy akcentní ploše.
     zavaznost(el, 'stavBox', '');
@@ -129,13 +123,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (obal) obal.classList.remove('plove');
       }
       bezi = false;
-      rekni('Připojeno jako ' + kdo.gh);
+      rekni('Connected as ' + kdo.gh);
       kresli(el);
       // Import se nespouští sám. Je to desítky dotazů na cizí server
       // a člověk má vědět, že si o ně řekl.
     }).catch(function (e) {
       bezi = false;
-      chyba(el, 'chyba', (e && e.message) || 'Připojení se nepovedlo.');
+      chyba(el, 'chyba', (e && e.message) || 'The connection failed.');
       kresli(el);
     });
   }
@@ -154,7 +148,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     bezi = true;
     chyba(el, 'chyba2', '');
     ukaz(el, 'prubeh', true);
-    pis(el, 'prubehText', 'Ptám se, komu token patří');
+    pis(el, 'prubehText', 'Asking who the token belongs to');
     Z.cvak();
 
     g.importuj(tok, function (veta) {
@@ -163,15 +157,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       D.githubUloz(snimek);
       bezi = false;
       ukaz(el, 'prubeh', false);
-      rekni('Staženo, ' + snimek.celkem + ' ' +
-        (snimek.zdroj === 'kalendar'
-          ? kusy(snimek.celkem, 'příspěvek', 'příspěvky', 'příspěvků')
-          : kusy(snimek.celkem, 'commit', 'commity', 'commitů')));
+      rekni('Downloaded, ' + (snimek.zdroj === 'kalendar'
+        ? D.kusy(snimek.celkem, 'contribution')
+        : D.kusy(snimek.celkem, 'commit')));
       kresli(el);
     }).catch(function (e) {
       bezi = false;
       ukaz(el, 'prubeh', false);
-      chyba(el, 'chyba2', (e && e.message) || 'Import se nepovedl.');
+      chyba(el, 'chyba2', (e && e.message) || 'The import failed.');
       kresli(el);
     });
   }
@@ -182,7 +175,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     g.smaz(D.ja());
     D.githubSmaz();
     Z.cvak();
-    rekni('Odhlášeno, token smazaný');
+    rekni('Signed out, token deleted');
     kresli(el);
   }
 
@@ -197,7 +190,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     polozka.setAttribute('aria-expanded', otevrene ? 'true' : 'false');
     // Slovo, ne znaménko. Znaménko plus a minus by se v rytém písmu
     // pletlo s číslem a odečítač by přečetl "minus".
-    pis(el, 'podrobnostZnak', otevrene ? 'Skrýt' : 'Ukázat');
+    pis(el, 'podrobnostZnak', otevrene ? 'Hide' : 'Show');
     Z.cvak();
   }
 
@@ -265,7 +258,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         (c.id === ja ? '<i class="tecka" aria-hidden="true"></i>' : '') +
         esc(D.jmenoCloveka(c.id)) + '</span>' +
         '<span class="v muted">' +
-        (pripojen ? esc(ucet || 'připojen') : 'nepřipojeno') +
+        (pripojen ? esc(ucet || 'connected') : 'not connected') +
         '</span></div>';
     }).join('');
   }
@@ -295,7 +288,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (g) slozeni(p(el, 'kdoSeznam'), seznamLidi(g));
 
     if (!g) {
-      pis(el, 'stav', 'Připojení není v sestavení');
+      pis(el, 'stav', 'Connecting is not in this build');
       zavaznost(el, 'stavBox', 'pozor');
       kroky(el, 0);
       return;
@@ -306,48 +299,44 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // při ťuknutí: sloty se v ostré appce vyprazdňují (build.py), a
       // prázdný štítek je viditelná prázdná plocha, ne nic.
       var vypis = p(el, 'podrobnostVypis');
-      pis(el, 'podrobnostZnak', vypis && !vypis.hidden ? 'Skrýt' : 'Ukázat');
-      pis(el, 'stav', 'Nepřipojeno, čísla z GitHubu se nenačtou');
+      pis(el, 'podrobnostZnak', vypis && !vypis.hidden ? 'Hide' : 'Show');
+      pis(el, 'stav', 'Not connected, the GitHub numbers will not load');
       zavaznost(el, 'stavBox', 'varovani');
       // Nula hotových kroků: token se teprve vyrábí.
       kroky(el, 0);
-      pis(el, 'pozdrav', 'Přihlas se, ' + osloveni(D.jmenoCloveka(id)));
+      pis(el, 'pozdrav', 'Sign in, ' + D.jmenoCloveka(id));
       return;
     }
 
-    pis(el, 'stav', 'Připojeno');
+    pis(el, 'stav', 'Connected');
     zavaznost(el, 'stavBox', 'uspech');
     // Token je vložený, tedy dva kroky hotové; třetí zavře až první
     // stažený snímek, viz níž.
     kroky(el, 2);
-    pis(el, 'ucet', g.ucet(id) || 'neznámý účet');
+    pis(el, 'ucet', g.ucet(id) || 'unknown account');
 
     if (!s) {
-      pis(el, 'odkdy', 'Token uložený. Data se ještě nestahovala.');
+      pis(el, 'odkdy', 'Token saved. Nothing downloaded yet.');
       ukaz(el, 'snimek', false);
       return;
     }
 
     kroky(el, 3);
-    pis(el, 'odkdy', 'Snímek z ' + D.datum(s.kdy) + '.');
+    pis(el, 'odkdy', 'Snapshot from ' + D.datum(s.kdy) + '.');
     ukaz(el, 'snimek', true);
     pis(el, 'snPrispevku', String(s.celkem || 0));
-    pis(el, 'snPrispevkuLbl', s.zdroj === 'kalendar' ? 'Příspěvků' : 'Commitů');
+    pis(el, 'snPrispevkuLbl', s.zdroj === 'kalendar' ? 'Contributions' : 'Commits');
     pis(el, 'snRepa', String((s.repa || []).length));
     pis(el, 'snDnu', String(aktivnichDnu(s)));
     pis(el, 'snZdroj', s.zdroj === 'kalendar'
-      ? 'Mřížka je kalendář příspěvků z GitHubu, tedy commity, issues, pull requesty i revize, včetně soukromých repozitářů.'
-      : 'Na kalendář příspěvků token nedosáhl, tak jsou v mřížce spočítané commity z repozitářů, na které dosáhl. Není to totéž číslo, jaké má profil na GitHubu.');
+      ? 'The grid is the GitHub contribution calendar: commits, issues, pull requests and reviews, private repositories included.'
+      : 'The token could not reach the contribution calendar, so the grid counts commits from the repositories it did reach. That is not the number the GitHub profile shows.');
   }
 
-  /** Páté pádem, když to jde. Jméno je z nastavení a může být cokoli,
-      takže se skloňuje jen to, co má poznatelný tvar, a zbytek zůstane
-      v prvním pádě. Komolit člověku jméno je horší než ho neoslovit. */
-  function osloveni(jm) {
-    if (!jm) return 'ty';
-    if (/[dtnmvsbpzlrk]$/i.test(jm)) return jm + 'e';
-    return jm;
-  }
+  /* PÁTÝ PÁD TU BYL DO 21. SRPNA. Funkce osloveni() dopisovala ke jménu
+     koncovku (Davide), protože česky se oslovuje pátým pádem. Angličtina
+     pátý pád nemá a jméno v oslovení zůstává, jak je, takže funkce odešla
+     celá: skloňovat jméno v anglické větě by ho jenom zkomolilo. */
 
   O.pripojeni = {
 

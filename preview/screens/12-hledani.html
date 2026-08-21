@@ -107,7 +107,7 @@
      Prázdný rozcestník mizí docela, protože nad jedinou skupinou by to
      byl opis nadpisu pod ním. Pravidlo musí přebít display: flex
      z .q-seznam, proto je psané na obě třídy. */
-  .s-hledani .q-seznam[data-p="rozcestnik"]:empty { display: none; }
+  .s-hledani [data-p="rozcestnik"]:empty { display: none; }
 </style>
 <div class="phone">
   <div class="screen s-hledani">
@@ -128,7 +128,7 @@
             </svg>
           </i>
           <input class="q-pole-vstup" data-pole="dotaz" type="text" value="Klient A"
-                 placeholder="Hledat" aria-label="Hledat"
+                 placeholder="Search" aria-label="Search"
                  inputmode="search" enterkeyhint="search"
                  autocomplete="off" autocapitalize="off" spellcheck="false">
         </div>
@@ -146,8 +146,8 @@
           <div class="q-seznam">
             <button class="q-polozka klik" type="button" data-go="zakazka" data-id="z001">
               <span class="telo">
-                <span>001 Klient A</span>
-                <span class="druhy">Zakázka 001, stavba</span>
+                <span>001 Client A</span>
+                <span class="druhy">Job 001, build</span>
               </span>
               <span class="akce tab">60 000</span>
             </button>
@@ -161,8 +161,8 @@
           <div class="q-seznam">
             <button class="q-polozka klik" type="button" data-go="klient" data-id="k1">
               <span class="telo">
-                <span>Klient A</span>
-                <span class="druhy">1 zakázka</span>
+                <span>Client A</span>
+                <span class="druhy">1 job</span>
               </span>
             </button>
           </div>
@@ -175,8 +175,8 @@
           <div class="q-seznam">
             <button class="q-polozka klik" type="button" data-go="hromadka" data-id="w4">
               <span class="telo">
-                <span>Rozsah pipeline</span>
-                <span class="druhy">z hovoru, před 7 dny</span>
+                <span>Pipeline scope</span>
+                <span class="druhy">from a call, 7 days ago</span>
               </span>
             </button>
           </div>
@@ -187,8 +187,15 @@
       <!-- BOK: kolik toho je po druzích a kudy se k tomu skočí, a pod tím
            věta o tom, co se prohledává. Obojí kreslí modul, protože obojí
            závisí na dotazu. -->
-      <div class="deska-bok mt3">
-        <div class="q-seznam" data-p="rozcestnik">
+      <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA na 1920
+           (docs/20-upgrade.md, rozhodnutí 1): kolik nálezů je v které
+           skupině, kolik je čeho v datech vůbec, a kde se hledá.
+           Prostřední odpovídá na otázku, kterou prázdný výpis neumí:
+           nenašlo se nic proto, že tam nic není, nebo proto, že se
+           hledá špatně? -->
+      <div class="deska-bok mt3" data-p="rozcestnik">
+        <span class="lbl">Groups</span>
+        <div class="q-seznam mt1">
           <button class="q-polozka klik" type="button" data-akce="skoc" data-skupina="Jobs">
             <span class="telo"><span>Jobs</span></span>
             <span class="akce tab">1</span>
@@ -202,8 +209,21 @@
             <span class="akce tab">1</span>
           </button>
         </div>
-        <span class="lbl mt3" data-p="zdroje">Hledá se v zakázkách, klientech,
-          zápisech, rozhodnutích i nabídkách</span>
+      </div>
+
+      <div class="deska-bok mt3">
+        <span class="lbl">In the data</span>
+        <div class="list tight mt1" data-p="hledaniKorpus">
+          <div class="row"><span class="k">Jobs</span><span class="v tab">6</span></div>
+          <div class="row"><span class="k">Clients</span><span class="v tab">5</span></div>
+          <div class="row"><span class="k">Notes</span><span class="v tab">4</span></div>
+          <div class="row"><span class="k">Proposals</span><span class="v tab">2</span></div>
+        </div>
+      </div>
+
+      <div class="deska-bok mt3">
+        <span class="lbl">Where it looks</span>
+        <div class="pod mt1">Jobs, clients, notes, decisions and proposals.</div>
       </div>
 
     </div>

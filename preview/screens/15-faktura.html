@@ -99,8 +99,8 @@
       <div data-p="telo">
 
         <div class="head-line mt3">
-          <div class="title sm" data-p="klient">Klient A</div>
-          <span class="num tab"><span data-p="castka">30 000</span> Kč</span>
+          <div class="title sm" data-p="klient">Client A</div>
+          <span class="num tab"><span data-p="castka">30,000</span> Kč</span>
         </div>
 
         <!-- STAV DOKLADU NESE ŠTÍTEK. Do téhle chvíle stál stav uvnitř
@@ -112,8 +112,8 @@
              kterého se teprve vystavuje, žádný stav není, tak se štítek
              nekreslí vůbec. -->
         <div class="hstack mt2">
-          <span class="q-chip mala" data-p="stav" hidden>Čeká</span>
-          <span class="lbl" data-p="pod">Zakázka 001, předání</span>
+          <span class="q-chip mala" data-p="stav" hidden>Waiting</span>
+          <span class="lbl" data-p="pod">Job 001, handover</span>
         </div>
 
         <div class="rule bleed mt3"></div>
@@ -125,14 +125,14 @@
         <table class="q-tabulka" data-p="rozpisTabulka">
           <thead>
             <tr>
-              <th>Za co</th>
-              <th class="cislo">Kolik</th>
+              <th>What for</th>
+              <th class="cislo">How much</th>
             </tr>
           </thead>
           <tbody data-p="rozpis">
             <tr>
-              <td>Zakázka 001<span class="muted">doplatek</span></td>
-              <td class="cislo">30 000</td>
+              <td>Job 001<span class="muted">final payment</span></td>
+              <td class="cislo">30,000</td>
             </tr>
           </tbody>
         </table>
@@ -142,11 +142,11 @@
              tlačítko na ploše, takže se s ničím nepřetahuje. -->
         <div class="q-karta mt3">
           <div class="q-karta-telo center">
-            <div class="qr" data-p="qr" role="img" aria-label="QR platba"></div>
-            <span class="lbl center mt1" data-p="splatnost">Splatnost 19. srpna, za 14 dní</span>
+            <div class="qr" data-p="qr" role="img" aria-label="QR payment"></div>
+            <span class="lbl center mt1" data-p="splatnost">Due August 19, in 14 days</span>
           </div>
           <div class="q-karta-pata vpravo">
-            <button class="q-btn plny akcent" type="button" data-akce="hlavni" data-p="akce">Vystavit</button>
+            <button class="q-btn plny akcent" type="button" data-akce="hlavni" data-p="akce">Issue</button>
           </div>
         </div>
 
@@ -158,11 +158,11 @@
              Skryje se celý, dokud je kandidát jediný. -->
         <div data-p="vyberBlok" hidden>
           <div class="rule bleed mt3"></div>
-          <span class="lbl mt3">Ke které zakázce</span>
+          <span class="lbl mt3">Against which job</span>
           <table class="q-tabulka najeti mt1">
             <thead>
               <tr>
-                <th class="razeni" data-akce="razeni" data-sloupec="zakazka" tabindex="0" role="columnheader" aria-sort="none">Zakázka<span class="sip">&uarr;</span></th>
+                <th class="razeni" data-akce="razeni" data-sloupec="zakazka" tabindex="0" role="columnheader" aria-sort="none">Job<span class="sip">&uarr;</span></th>
                 <th class="razeni cislo" data-akce="razeni" data-sloupec="castka" tabindex="0" role="columnheader" aria-sort="descending">Kč<span class="sip">&uarr;</span></th>
               </tr>
             </thead>
@@ -184,9 +184,9 @@
       <div class="prazdno" data-p="prazdno" hidden>
         <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
-        <b>Není co fakturovat</b>
-        Žádná zakázka nemá nevyfakturovanou práci. Podklad se objeví sám,
-        jakmile se zakázka posune do předání.
+        <b>Nothing to invoice</b>
+        No job has uninvoiced work. The draft shows up on its own once a job
+        moves to handover.
       </div>
 
     </div>

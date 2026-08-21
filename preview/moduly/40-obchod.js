@@ -246,14 +246,59 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return out.toUpperCase();
   }
 
-  /** Počet česky. Jedna nabídka, dvě nabídky, pět nabídek. */
-  function kusy(n, jedna, dve, pet) {
-    if (n === 1) return n + ' ' + jedna;
-    if (n >= 2 && n <= 4) return n + ' ' + dve;
-    return n + ' ' + pet;
+  function cislo(n) { return D.cislo(n || 0); }
+
+  // ============================================================
+  // ČESKÉ KLÍČE, ANGLICKÁ SLOVA
+  //
+  // Rozhraní je anglicky (docs/20-upgrade.md, rozhodnutí 5), jenže dvě
+  // hromádky slov, které tahle obrazovka zobrazuje, nejsou text: jsou to
+  // KLÍČE uložené v datech, na kterých visí chování jinde v appce.
+  //
+  //   stav nabídky   data.js z něj počítá konverzi a hlídá ticho
+  //                  (uspesnost() na řádku 1852, hori() na 2576)
+  //   odkud klient   data.js z něj regulárem PRICHOZI pozná teplý
+  //                  kontakt, a na tom stojí to, jestli Outreach smí
+  //                  nabídnout e-mail (480/2004 Sb.)
+  //
+  // Přepsat hodnotu by tedy rozbilo právní rozhodnutí a statistiku, ne
+  // jen popisek. Překládá se proto až to, co jde na displej. Fáze do
+  // téhle skupiny NEPATŘÍ: FAZE v data.js je od 21. srpna anglicky a
+  // zakázka nese pořadové číslo, ne slovo (docs/21-slovnik.md).
+  //
+  // Slovník bydlí tady, protože tenhle modul je z těch, které ho
+  // potřebují, v sestavení první. Outreach si ho bere přes
+  // window.Etalon.slovnik, aby nevznikly dvě pravdy o jednom slově.
+  // ============================================================
+
+  var STAV_EN = {
+    'rozepsaná': 'draft', 'odeslaná': 'sent',
+    'přijatá': 'accepted', 'odmítnutá': 'rejected'
+  };
+
+  var ODKUD_EN = {
+    'doporučení': 'referral', 'formulář na webu': 'web form',
+    'osobně': 'in person', 'LinkedIn': 'LinkedIn', 'jinak': 'other',
+    'ručně': 'manual'
+  };
+
+  var TYP_EN = {
+    'Web': 'Web', 'Automatizace': 'Automation', 'Agent': 'Agent',
+    'Audit': 'Audit', 'Školení': 'Training', 'Reklamy': 'Ads'
+  };
+
+  /** Neznámý klíč propadne beze změny: do pole odkud smí člověk napsat
+      cokoliv a appka to nesmí spolknout. */
+  function slovem(mapa, klic) {
+    var x = String(klic === null || klic === undefined ? '' : klic);
+    return mapa[x] || x;
   }
 
-  function cislo(n) { return D.cislo(n || 0); }
+  window.Etalon.slovnik = {
+    stav: function (k) { return slovem(STAV_EN, k); },
+    odkud: function (k) { return slovem(ODKUD_EN, k); },
+    typ: function (k) { return slovem(TYP_EN, k); }
+  };
   function kc(n) { return cislo(n) + ' Kč'; }
 
   /** Prázdný stav se značkou vlastního modulu. Třetí parametr kam je
@@ -434,20 +479,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pocet++;
     });
     if (poSplatnosti) {
-      return { text: kusy(poSplatnosti, 'faktura', 'faktury', 'faktur') + ' po splatnosti',
+      return { text: D.kusy(poSplatnosti, 'invoice') + ' overdue',
                pozde: true, stav: 'pozor' };
     }
     // Bez zaplacené faktury se o platební morálce nedá tvrdit nic, tak
     // štítek nedostane barvu. Zelený štítek nad nulou faktur by chválil
     // klienta za to, že mu ještě nic nepřišlo.
     if (!pocet) {
-      return { text: ceka ? 'faktura čeká' : 'zatím nefakturováno',
+      return { text: ceka ? 'invoice pending' : 'not invoiced yet',
                pozde: false, stav: '' };
     }
     var prumer = Math.round(zpozdeni / pocet);
-    if (prumer < -1) return { text: 'platí dřív', pozde: false, stav: 'uspech' };
-    if (prumer <= 3) return { text: 'platí včas', pozde: false, stav: 'uspech' };
-    return { text: 'platí o ' + D.dnu(prumer) + ' později', pozde: false, stav: 'varovani' };
+    if (prumer < -1) return { text: 'pays early', pozde: false, stav: 'uspech' };
+    if (prumer <= 3) return { text: 'pays on time', pozde: false, stav: 'uspech' };
+    return { text: 'pays ' + D.dnu(prumer) + ' late', pozde: false, stav: 'varovani' };
   }
 
   /** Poslední kontakt. Nikde se neukládá, skládá se ze stop, které po sobě
@@ -508,8 +553,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function popisTepla(t) {
-    return 'Teplo vztahu, poslední kontakt ' + D.predDny(t.dnu) +
-      ', lhůta ' + D.dnu(t.lhuta);
+    return 'Relationship warmth, last contact ' + D.predDny(t.dnu) +
+      ', limit ' + D.dnu(t.lhuta);
   }
 
   /** Štítek tepla vztahu (.q-chip). Barva v něm znamená jedinou věc,
@@ -561,22 +606,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     zakazkyKlienta(k.id).forEach(function (z) {
       (z.historie || []).forEach(function (h, i) {
         // První řádek historie není posun, je to založení zakázky.
-        pridej(h.kdy, (i === 0 ? 'Zakázka ' + (z.cislo || '') + ' založena'
-                               : 'Fáze ' + (D.FAZE[h.faze] || '') + ', ' + (z.cislo || '')));
+        pridej(h.kdy, (i === 0 ? 'Job ' + (z.cislo || '') + ' created'
+                               : 'Phase ' + (D.FAZE[h.faze] || '') + ', ' + (z.cislo || '')));
       });
     });
     D.db.platby.forEach(function (x) {
       if (!jeho[x.zakazka]) return;
-      pridej(x.vystaveno, 'Faktura vystavena');
-      pridej(x.zaplaceno, 'Faktura zaplacena');
+      pridej(x.vystaveno, 'Invoice issued');
+      pridej(x.zaplaceno, 'Invoice paid');
     });
     D.db.nabidky.forEach(function (n) {
       if (n.klient !== k.id) return;
-      pridej(n.odeslano, 'Nabídka odeslána');
-      pridej(n.odpoved, 'Nabídka ' + (n.stav || ''));
+      pridej(n.odeslano, 'Proposal sent');
+      pridej(n.odpoved, 'Proposal ' + slovem(STAV_EN, n.stav));
     });
     D.db.zapisy.forEach(function (w) {
-      if (jeho[w.vazba]) pridej(D.den(new Date(w.cas)), 'Zápis z hovoru');
+      if (jeho[w.vazba]) pridej(D.den(new Date(w.cas)), 'Call note');
     });
 
     out.sort(function (a, b) { return a.kdy < b.kdy ? 1 : (a.kdy > b.kdy ? -1 : 0); });
@@ -590,7 +635,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!radky.length) {
       return '<div class="q-osa-radek">' +
         '<div class="q-osa-sloupec"><i class="q-osa-bod"></i></div>' +
-        '<div class="q-osa-obsah"><div class="co muted">Zatím se nic nedělo</div></div></div>';
+        '<div class="q-osa-obsah"><div class="co muted">Nothing yet</div></div></div>';
     }
     return radky.map(function (r, i) {
       return '<div class="q-osa-radek' + (i === 0 ? ' ted' : '') + '">' +
@@ -641,14 +686,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!r) return '';
     var co = r.bez
       ? (r.pocet > 1
-          ? kusy(r.bez, 'zakázka', 'zakázky', 'zakázek') + ' v péči bez paušálu'
-          : 'Péče bez paušálu')
-      : 'Paušál ' + kc(r.pausal) + ' měsíčně';
+          ? D.kusy(r.bez, 'job') + ' in care, no retainer'
+          : 'Care without a retainer')
+      : 'Retainer ' + kc(r.pausal) + ' a month';
     return '<button class="q-polozka klik pausal" data-akce="pausal" data-id="' +
       esc(k.id) + '">' +
       '<span class="telo">' + esc(co) + '</span>' +
       '<span class="akce"><span class="q-chip mala akcent">' +
-      (r.bez ? 'Sjednat' : 'Změnit') + '</span></span></button>';
+      (r.bez ? 'Set' : 'Change') + '</span></span></button>';
   }
 
   /** Zápis paušálu. Jde přes zmen(), takže to Runway uvidí hned:
@@ -666,14 +711,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var a = A();
     if (!a || !z) return;
     var kdo = D.jmenoKlienta(z.klient) || z.nazev;
-    a.dialog('Paušál, ' + esc(kdo),
-      z.pausal ? 'Teď ' + kc(z.pausal) + ' měsíčně' : 'Kolik měsíčně, v korunách',
+    a.dialog('Retainer, ' + esc(kdo),
+      z.pausal ? 'Now ' + kc(z.pausal) + ' a month' : 'How much a month, in Kč',
       function (text) {
         var castka = zPole(text);
-        if (!castka) { rekni('Paušál bez částky není paušál'); return; }
+        if (!castka) { rekni('A retainer needs an amount'); return; }
         nastavPausal(z.id, castka);
         Z.cvak('cedule');
-        rekni(kc(castka) + ' měsíčně, ' + kc(castka * 12) + ' ročně');
+        rekni(kc(castka) + ' a month, ' + kc(castka * 12) + ' a year');
       });
   }
 
@@ -683,10 +728,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var jeho = D.vPeci().filter(function (z) { return z.klient === klientId; });
     if (!a || !jeho.length) return;
     if (jeho.length === 1) { zeptejSeNaPausal(jeho[0]); return; }
-    a.vyber('U které zakázky', jeho.map(function (z) {
+    a.vyber('Which job', jeho.map(function (z) {
       return {
         nadpis: esc(z.cislo + ' ' + z.nazev),
-        pod: z.pausal ? kc(z.pausal) + ' měsíčně' : 'bez paušálu',
+        pod: z.pausal ? kc(z.pausal) + ' a month' : 'no retainer',
         id: z.id
       };
     }), function (v) { zeptejSeNaPausal(D.zakazka(v.id)); });
@@ -743,37 +788,37 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return '<div class="q-karta-telo">' +
       '<div class="stats divided">' +
       '<div class="stat"><div class="n tab' + uzke + '">' + esc(utraceno) + '</div>' +
-      '<span class="lbl">Utratil</span></div>' +
+      '<span class="lbl">Spent</span></div>' +
       '<div class="stat"><div class="n tab">' + zakazkyKlienta(k.id).length + '</div>' +
-      '<span class="lbl">Zakázky</span></div>' +
+      '<span class="lbl">Jobs</span></div>' +
       '</div>' +
       '<div class="hstack mt3">' + stitekPlateb(plati(k.id)) + '</div>' +
-      '<div class="pair mt3"><span class="lbl">Další krok</span>' +
+      '<div class="pair mt3"><span class="lbl">Next step</span>' +
       '<div class="txt">' + esc(dalsiKrok(k)) + '</div></div>' +
-      '<span class="lbl mt3">Zakázky</span>' +
+      '<span class="lbl mt3">Jobs</span>' +
       // Řádky jsou 44 bodů, ne hustých 36: každý vede na zakázku, takže je
       // to cíl dotyku a ten má podle doktríny (03-design.md, Přístupnost
       // bod 9) 44 bodů.
       '<div class="list">' +
       (jeho.length
         ? jeho.map(function (r) { return r.kod; }).join('')
-        : radek('<span class="muted">Zatím žádná zakázka</span>', '')) +
+        : radek('<span class="muted">No jobs yet</span>', '')) +
       '</div>' +
-      '<span class="lbl mt3">Co se dělo</span>' +
+      '<span class="lbl mt3">What happened</span>' +
       osaKod(stopy(k)) +
       '<div class="hstack between mt3">' +
       '<a class="kontaktni" data-akce="kontakt" data-id="' + esc(k.id) + '"' +
       (k.kontakt ? ' href="mailto:' + esc(k.kontakt) + '"' : '') + '>' +
-      '<span class="lbl">Napsat</span>' +
-      '<span class="adresa">' + esc(k.kontakt || 'Doplnit kontakt') + '</span></a>' +
-      '<button class="q-btn tichy" data-akce="slib" data-id="' + esc(k.id) + '">Slíbit</button>' +
+      '<span class="lbl">Write</span>' +
+      '<span class="adresa">' + esc(k.kontakt || 'Add a contact') + '</span></a>' +
+      '<button class="q-btn tichy" data-akce="slib" data-id="' + esc(k.id) + '">Promise</button>' +
       '</div>' +
       // Sklopná krytka nad spínačem odešla s metaforou přístroje
       // (03-design.md, tabulka Co se stalo se starými předměty). Nevratná
       // akce se teď ptá ve vysunuté ploše, viz smazKlienta().
       '<div class="hstack mt3">' +
       '<button class="q-btn obrys pozor" data-akce="smazKlienta" data-id="' +
-      esc(k.id) + '">Smazat kartu</button></div>' +
+      esc(k.id) + '">Delete card</button></div>' +
       '</div>';
   }
 
@@ -787,7 +832,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var kde = k.mesto ? ', ' + k.mesto : '';
     var pausal = radekPece(k, pece);
     var otevrena = k.id === rozbalena;
-    var puvod = esc(velke(k.odkud || 'neznámo odkud') + kde);
+    var puvod = esc(velke(slovem(ODKUD_EN, k.odkud) || 'unknown source') + kde);
     return '<div class="q-karta karta' + (pausal ? ' pece' : '') +
       (otevrena ? ' otevrena' : '') +
       '" data-akce="rozbal" data-id="' + esc(k.id) + '"' +
@@ -828,9 +873,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function novaKarta() {
     var a = A();
     if (!a) return;
-    a.dialog('Nový klient', 'Jméno firmy', function (text) {
+    a.dialog('New client', 'Company name', function (text) {
       var jmeno = veta(text, 60);
-      if (!jmeno) { rekni('Bez jména to není karta'); return; }
+      if (!jmeno) { rekni('A card needs a name'); return; }
       var id = novyKlient(jmeno, 'ručně');
       Z.cvak('cedule');
       // Karta se otevře na místě, ne na jiné obrazovce: detail se do
@@ -839,13 +884,75 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // otrava, na které osobní nástroje umírají.
       rozbalena = id;
       projev();
-      a.vyber('Odkud přišel', ODKUD.map(function (o) {
-        return { nadpis: velke(o), odkud: o };
+      a.vyber('Where from', ODKUD.map(function (o) {
+        return { nadpis: velke(slovem(ODKUD_EN, o)), odkud: o };
       }), function (v) {
         upravKlienta(id, 'odkud', v.odkud);
         Z.cvak('kov');
       });
     });
+  }
+
+  // ============================================================
+  // BOKY KARTOTÉKY
+  //
+  // Krabice s kartami bere celou desku, tedy všechny sloupce. Vedle ní
+  // by nic nestálo, takže boky stojí pod ní a odpovídají na tři otázky,
+  // na které se v mřížce karet nedá koukat naráz (docs/20-upgrade.md,
+  // rozhodnutí 1: na 1920 nesmí zůstat prázdný sloupec).
+  //
+  //   Attention  u koho ticho stojí nejvíc
+  //   Revenue    kdo mi vydělal
+  //   Care       kde leží jistý měsíční příjem
+  //
+  // Nic se tu nepočítá podruhé. Jsou to tytéž funkce, ze kterých se
+  // skládá pořadí karet nad tím, jen přečtené z druhé strany.
+  // ============================================================
+
+  // Kolik jmen se do dráhy o 270 bodech vejde, aniž by z boku byl druhý
+  // seznam. Tři jsou tolik, kolik unese jeden pohled.
+  var BOK_STROP = 3;
+
+  function radkyBoku(polozky, prazdneSlovo) {
+    if (!polozky.length) {
+      return radek('<span class="muted">' + esc(prazdneSlovo) + '</span>', '');
+    }
+    return polozky.slice(0, BOK_STROP).map(function (x) {
+      return radek(esc(x.k), x.tab
+        ? '<span class="tab">' + esc(x.v) + '</span>'
+        : '<span class="muted">' + esc(x.v) + '</span>');
+    }).join('');
+  }
+
+  /** U koho ticho stojí nejvíc. Pořadí je stejné jako v krabici, takže
+      bok neříká nic jiného než karty, jen to zkrátí na tři jména. */
+  function bokPozor(karty) {
+    return radkyBoku(karty.filter(function (x) { return x.t.teplo < 0.5; })
+      .map(function (x) {
+        return { k: x.k.jmeno, v: D.predDny(x.t.dnu), tab: false };
+      }), 'Nobody is cooling');
+  }
+
+  /** Kdo vydělal. Zaplacené faktury, ne ceny zakázek: cena je dohoda,
+      zaplaceno je fakt, a je to totéž číslo, které stojí na kartě. */
+  function bokObrat(karty) {
+    return radkyBoku(karty.slice().sort(function (a, b) { return b.obrat - a.obrat; })
+      .filter(function (x) { return x.obrat > 0; })
+      .map(function (x) {
+        return { k: x.k.jmeno, v: cislo(x.obrat), tab: true };
+      }), 'Nothing paid yet');
+  }
+
+  /** Péče a paušály. Kolik zakázek se hlídá, kolik z nich nemá sjednaný
+      paušál a co je z toho jistého měsíčně. Poslední číslo je ta
+      příležitost, kvůli které řádek péče na kartě vůbec je. */
+  function bokPece() {
+    var vsechny = D.vPeci();
+    var bez = D.peceBezPausalu().length;
+    var mesicne = vsechny.reduce(function (a, z) { return a + (z.pausal || 0); }, 0);
+    return radek('In care', '<span class="tab">' + vsechny.length + '</span>') +
+      radek('No retainer', '<span class="tab">' + bez + '</span>') +
+      radek('Monthly', '<span class="tab">' + cislo(mesicne) + '</span>');
   }
 
   O.klienti = {
@@ -900,9 +1007,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       seznam(p(el, 'seznam'), karty.map(function (x) {
         return { klic: x.k.id, kod: karta(x, pece[x.k.id]) };
       }), prazdno(
-        'Zatím tu není žádný klient',
-        'Karta vznikne sama, když založíš zakázku. Přidat se dá i tady, ' +
-        'třeba když je zatím jen o čem mluvit.', 'klienti'));
+        'No clients yet',
+        'A card appears with the first job. You can add one here too.',
+        'klienti'));
+
+      slozeni(p(el, 'clPozor'), bokPozor(karty));
+      slozeni(p(el, 'clObrat'), bokObrat(karty));
+      slozeni(p(el, 'clPece'), bokPece());
 
       // Karty dosednou po sobě jen při vstupu na obrazovku. Při aktualizaci
       // se hýbe ta, které se úkon týkal, ne celá krabice.
@@ -929,7 +1040,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       return z.faze < 6 && z.dalsiKrok;
     });
     if (prace.length) return prace[0].dalsiKrok;
-    return 'Nic nečeká. Ozvat se dřív, než vychladne.';
+    return 'Nothing pending. Call before it cools.';
   }
 
   // Delší seznam se nekrátí písmem, ale počtem řádků. Zbytek se sečte do
@@ -959,7 +1070,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (jeho.length > ZAKAZEK_STROP) {
       out.push({
         klic: 'dalsi',
-        kod: radek('<span class="muted">a další</span>',
+        kod: radek('<span class="muted">and more</span>',
                    '<span class="muted">' + (jeho.length - ZAKAZEK_STROP) + '</span>')
       });
     }
@@ -970,11 +1081,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ji doplnit. Prázdné pole je práce, ne stav, kterým se dá projít. */
   function kresliKontakt(el, k) {
     var odkaz = p(el, 'mail');
-    pis(el, 'adresa', k.kontakt || 'Doplnit kontakt');
+    pis(el, 'adresa', k.kontakt || 'Add a contact');
     if (!odkaz) return;
     if (k.kontakt) odkaz.setAttribute('href', 'mailto:' + k.kontakt);
     else odkaz.removeAttribute('href');
-    odkaz.title = k.kontakt ? 'Napsat na ' + k.kontakt : 'Kontakt zatím není';
+    odkaz.title = k.kontakt ? 'Write to ' + k.kontakt : 'No contact yet';
   }
 
   /** Doplnění kontaktu. Id je nepovinné: z rozbalené karty v kartotéce
@@ -984,12 +1095,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var k = id ? D.klient(id) : klientVDetailu();
     var a = A();
     if (!k || !a) return;
-    a.dialog('Kontakt', 'Mail na klienta', function (text) {
+    a.dialog('Contact', 'Client e-mail', function (text) {
       var adresa = veta(text, 80);
       if (!adresa) return;
       upravKlienta(k.id, 'kontakt', adresa);
       Z.cvak('cedule');
-      rekni('Kontakt doplněn');
+      rekni('Contact saved');
     });
   }
 
@@ -1029,9 +1140,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var k = zKartoteky ? D.klient(zKartoteky) : klientVDetailu();
     var a = A();
     if (!k || !a) return;
-    a.vyber('Smazat kartu ' + esc(k.jmeno), [
-      { nadpis: 'Ano, smazat', pod: 'zakázky a nabídky zůstanou', ano: true },
-      { nadpis: 'Nechat', pod: 'nic se nestane', ano: false }
+    a.vyber('Delete card ' + esc(k.jmeno), [
+      { nadpis: 'Yes, delete', pod: 'jobs and proposals stay', ano: true },
+      { nadpis: 'Keep', pod: 'nothing happens', ano: false }
     ], function (v) {
       if (v.ano) provedSmazani(k, zKartoteky);
     });
@@ -1054,19 +1165,43 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       });
     });
     Z.cvak('mechanika');
-    var veta = 'Karta ' + jmeno + ' smazána';
-    if (zakazek) {
-      veta += ', ' + zakazek + ' ' +
-        (zakazek === 1 ? 'zakázka zůstala' :
-         zakazek < 5 ? 'zakázky zůstaly' : 'zakázek zůstalo') + ' bez klienta';
-    }
-    if (nabidek) {
-      veta += (zakazek ? ' a ' : ', ') + nabidek + ' ' +
-        (nabidek === 1 ? 'nabídka' : nabidek < 5 ? 'nabídky' : 'nabídek') + ' taky';
-    }
+    var veta = 'Card ' + jmeno + ' deleted';
+    if (zakazek) veta += ', ' + D.kusy(zakazek, 'job') + ' left without a client';
+    if (nabidek) veta += (zakazek ? ' and ' : ', ') + D.kusy(nabidek, 'proposal') + ' too';
     rekni(veta);
     if (zKartoteky) { rozbalena = null; projev(); return; }
     A().zpet();
+  }
+
+  /** Co u klienta visí. Tři fronty, každá z jiné kolekce, a všechny
+      odpovídají na jednu otázku: co mezi námi ještě není dořešené.
+      Nevystavená práce se nepočítá, ta je v Jobs. */
+  function otevreneKlienta(k) {
+    var jeho = jehoZakazky(k.id);
+    var faktur = 0, castka = 0, poSplatnosti = 0;
+    D.db.platby.forEach(function (x) {
+      if (!jeho[x.zakazka] || !x.vystaveno || x.zaplaceno) return;
+      faktur++;
+      castka += x.castka;
+      if (D.zDne(x.splatnost) < D.dnes()) poSplatnosti++;
+    });
+    var slibu = D.db.sliby.filter(function (s) {
+      return !s.splneno && s.komu === k.id;
+    }).length;
+    var nabidek = 0, nabidkyCena = 0;
+    D.db.nabidky.forEach(function (n) {
+      if (n.klient !== k.id || n.stav !== 'odeslaná') return;
+      nabidek++;
+      nabidkyCena += n.cena || 0;
+    });
+    return radek('Unpaid invoices',
+        '<span class="tab">' + faktur + '</span>') +
+      radek('Of that overdue',
+        '<span class="' + (poSplatnosti ? 'tab' : 'muted') + '">' + poSplatnosti + '</span>') +
+      radek('Owed', '<span class="tab">' + cislo(castka) + '</span>') +
+      radek('Open promises', '<span class="tab">' + slibu + '</span>') +
+      radek('Proposals out',
+        '<span class="tab">' + (nabidek ? cislo(nabidkyCena) : '0') + '</span>');
   }
 
   O.klient = {
@@ -1086,9 +1221,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     kresli: function (el) {
       var k = klientVDetailu();
-      var telo = p(el, 'telo');
       var chybi = p(el, 'chybi');
-      if (telo) telo.hidden = !k;
+      // Boky leží mimo tělo, protože mřížku desky rozdává app.css podle
+      // přímého potomka plochy. Schovat se proto musí každý zvlášť:
+      // kontakt a smazání karty, která v přístroji není, by byla
+      // tlačítka bez protějšku.
+      ['telo', 'bokOtevrene', 'bokHistorie', 'bokKontakt'].forEach(function (klic) {
+        var x = p(el, klic);
+        if (x) x.hidden = !k;
+      });
       if (chybi) chybi.hidden = !!k;
       if (!k) return;
 
@@ -1098,7 +1239,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       pis(el, 'jmeno', k.jmeno);
       pis(el, 'znak', iniciala(k.jmeno));
-      pis(el, 'odkud', velke(k.odkud || 'neznámo odkud') + (k.mesto ? ', ' + k.mesto : ''));
+      pis(el, 'odkud', velke(slovem(ODKUD_EN, k.odkud) || 'unknown source') +
+        (k.mesto ? ', ' + k.mesto : ''));
 
       // Štítek platební morálky. Barva se přehazuje po třídách, ne
       // přepsáním celé značky: štítek je stálý prvek a přepsaná značka by
@@ -1139,12 +1281,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       pis(el, 'krok', dalsiKrok(k));
       seznam(p(el, 'zakazky'), radkyZakazek(k),
-        prazdno('Zatím žádná zakázka',
-          'Klienta už znám, práce ještě ne. Nová zakázka se zakládá v sekci Jobs.',
-          'zakazky'));
+        prazdno('No jobs yet', 'Start one in Jobs.', 'zakazky'));
       // Osa se skládá jedním zápisem: řádky nemají klíč, protože stopa
       // se nepřesouvá ani nemizí, jen jich přibývá odshora.
       slozeni(p(el, 'osa'), osaRadky(stopy(k)));
+      slozeni(p(el, 'clOtevrene'), otevreneKlienta(k));
       kresliKontakt(el, k);
 
       priPrichodu(el, function () { P.lamely(p(el, 'zakazky')); });
@@ -1205,14 +1346,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       stalo se starými předměty). */
   function stitekNabidky(x) {
     var n = x.n;
-    if (n.stav === 'rozepsaná') return { barva: '', text: 'Rozepsaná' };
-    if (n.stav === 'přijatá') return { barva: ' uspech', text: 'Přijatá' };
+    if (n.stav === 'rozepsaná') return { barva: '', text: 'Draft' };
+    if (n.stav === 'přijatá') return { barva: ' uspech', text: 'Accepted' };
     if (n.stav === 'odmítnutá') {
-      return { barva: ' obrys', text: 'Odmítnutá' + (n.duvod ? ', ' + n.duvod : '') };
+      return { barva: ' obrys', text: 'Rejected' + (n.duvod ? ', ' + n.duvod : '') };
     }
-    if (x.ticho >= TICHO_POPLACH) return { barva: ' pozor', text: 'Ticho ' + D.dnu(x.ticho) };
-    if (mlci(n)) return { barva: ' varovani', text: 'Ticho ' + D.dnu(x.ticho) };
-    return { barva: '', text: x.ticho ? 'Čeká ' + D.dnu(x.ticho) : 'Odeslaná dnes' };
+    if (x.ticho >= TICHO_POPLACH) return { barva: ' pozor', text: 'Silent ' + D.dnu(x.ticho) };
+    if (mlci(n)) return { barva: ' varovani', text: 'Silent ' + D.dnu(x.ticho) };
+    return { barva: '', text: x.ticho ? 'Waiting ' + D.dnu(x.ticho) : 'Sent today' };
   }
 
   /** Řádek nabídky, .q-polozka z knihovny. Jméno, štítek a částka jsou na
@@ -1226,7 +1367,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return '<button class="q-polozka klik' + (uzavrena(n) ? ' hotova' : '') +
       '" data-akce="posun" data-id="' + esc(n.id) + '">' +
       '<span class="telo">' +
-      '<span class="jmeno">' + esc(D.jmenoKlienta(n.klient) || 'Bez klienta') + '</span>' +
+      '<span class="jmeno">' + esc(D.jmenoKlienta(n.klient) || 'No client') + '</span>' +
       '</span>' +
       '<span class="q-chip mala' + st.barva + '">' + esc(st.text) + '</span>' +
       '<span class="akce tab">' + cislo(n.cena) + '</span></button>';
@@ -1298,7 +1439,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     };
   }
 
-  function odpovedi(n) { return kusy(n, 'odpověď', 'odpovědi', 'odpovědí'); }
+  function odpovedi(n) { return D.kusy(n, 'reply'); }
 
   /** Pásek vzorku. Pět políček, jedno na každou odpověď, kterou váha
       potřebuje. Plná políčka jsou to, co už mám. Čísla stojí vedle něj,
@@ -1329,23 +1470,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       drobného textu nad tlačítkem. */
   function popisVzorku(v) {
     if (v.vlastni) {
-      return 'Runway váží nabídky tvým číslem, ' + v.vaha + ' % z ' +
-        odpovedi(v.pocet) + '. Dřívější fáze zůstanou odhad.';
+      return 'Runway uses your own ' + v.vaha + ' %, from ' + odpovedi(v.pocet) + '.';
     }
-    return 'Runway zatím váží nabídky cizím odhadem, ' + v.vaha + ' %. Tvoje ' +
-      'číslo nastoupí od pěti odpovědí, chybí ' + odpovedi(VZOREK_DOST - v.pocet) + '.';
+    return 'Borrowed ' + v.vaha + ' % until five replies, ' +
+      odpovedi(VZOREK_DOST - v.pocet) + ' to go.';
   }
 
   function kresliVzorek(el) {
     var v = vzorek();
-    pisTise(el, 'vzorek', v.vlastni ? String(v.pocet) : v.pocet + ' z ' + VZOREK_DOST);
+    pisTise(el, 'vzorek', v.vlastni ? String(v.pocet) : v.pocet + ' of ' + VZOREK_DOST);
     pis(el, 'proc', popisVzorku(v));
 
     var pasek = p(el, 'pasek');
     kresliPasek(pasek, v);
     if (!pasek) return;
-    var popis = 'Vzorek pro Runway, ' + v.pocet + ' z ' + VZOREK_DOST +
-      ' odpovězených nabídek' + (v.vlastni ? ', váha je vlastní' : ', váha je cizí odhad');
+    var popis = 'Runway sample, ' + v.pocet + ' of ' + VZOREK_DOST +
+      ' answered proposals' + (v.vlastni ? ', own weight' : ', borrowed weight');
     if (pasek.getAttribute('aria-label') !== popis) pasek.setAttribute('aria-label', popis);
   }
 
@@ -1359,28 +1499,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (n.stav === 'rozepsaná') {
       posunNabidku(id, 'odeslaná');
       Z.cvak('cedule');
-      rekni('Odeslaná, hlídám ticho od dneška');
+      rekni('Sent. Silence counted from today.');
       return;
     }
 
     if (n.stav === 'odeslaná') {
-      var jmeno = D.jmenoKlienta(n.klient) || 'nabídka';
-      a.vyber('Nabídka ' + esc(jmeno), [
-        { nadpis: 'Přijali', pod: kc(n.cena), stav: 'přijatá' },
-        { nadpis: 'Odmítli', pod: 'zeptám se proč', stav: 'odmítnutá' },
-        { nadpis: 'Poslal jsem znovu', pod: 'ticho začne od dneška', stav: 'odeslaná' }
+      var jmeno = D.jmenoKlienta(n.klient) || 'proposal';
+      a.vyber('Proposal ' + esc(jmeno), [
+        { nadpis: 'Accepted', pod: kc(n.cena), stav: 'přijatá' },
+        { nadpis: 'Rejected', pod: 'I will ask why', stav: 'odmítnutá' },
+        { nadpis: 'Sent again', pod: 'silence starts today', stav: 'odeslaná' }
       ], function (v) {
         if (v.stav === 'odmítnutá') { zeptejSeNaDuvod(id); return; }
         posunNabidku(id, v.stav);
         Z.cvak(v.stav === 'přijatá' ? 'cedule' : 'kov');
-        rekni(v.stav === 'přijatá' ? 'Přijatá, ' + kc(n.cena) : 'Lhůta běží od dneška');
+        rekni(v.stav === 'přijatá' ? 'Accepted, ' + kc(n.cena) : 'Clock starts today');
       });
       return;
     }
 
     rekni(n.stav === 'přijatá'
-      ? 'Přijatá, ' + kc(n.cena)
-      : 'Odmítnutá' + (n.duvod ? ', ' + n.duvod : ', důvod není'));
+      ? 'Accepted, ' + kc(n.cena)
+      : 'Rejected' + (n.duvod ? ', ' + n.duvod : ', no reason'));
   }
 
   /** Jeden důvod odmítnutí. Po dvaceti nabídkách je to to nejcennější
@@ -1390,11 +1530,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function zeptejSeNaDuvod(id) {
     var a = A();
     if (!a) return;
-    a.dialog('Proč odmítli', 'Jedno slovo stačí, třeba cena', function (text) {
+    a.dialog('Why they said no', 'One word is enough, say price', function (text) {
       var duvod = ocisti(text);
       posunNabidku(id, 'odmítnutá', duvod);
       Z.cvak('mechanika');
-      rekni(duvod ? 'Odmítnuto, ' + duvod : 'Odmítnuto bez důvodu');
+      rekni(duvod ? 'Rejected, ' + duvod : 'Rejected, no reason');
     });
   }
 
@@ -1404,20 +1544,46 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var a = A();
     if (!a) return;
     if (!D.db.klienti.length) {
-      odmitni(tlacitko, 'Nejdřív karta klienta');
+      odmitni(tlacitko, 'A client card first');
       return;
     }
-    a.vyber('Komu', D.db.klienti.map(function (k) {
+    a.vyber('To whom', D.db.klienti.map(function (k) {
       return { nadpis: esc(k.jmeno), pod: esc(k.mesto || ''), id: k.id };
     }), function (v) {
-      a.dialog('Nabídka', 'Kolik, v korunách', function (text) {
+      a.dialog('Proposal', 'How much, in Kč', function (text) {
         var cena = zPole(text);
-        if (!cena) { rekni('Nabídka bez ceny není nabídka'); return; }
+        if (!cena) { rekni('A proposal needs a price'); return; }
         novaNabidka(v.id, cena);
         Z.cvak('cedule');
-        rekni('Zapsaná, zatím rozepsaná');
+        rekni('Saved as a draft');
       });
     });
+  }
+
+  /** Rozpad nabídek podle stavu. Je to druhé čtení téhož seznamu, jen
+      shora: kolik jich leží v které fázi jednání a za kolik. Rozepsaná
+      je práce pro mě, odeslaná čekání, zbytek doklad. */
+  function kresliStavy(el, poradi) {
+    var host = p(el, 'ppStavy');
+    if (!host) return;
+    var poradiStavu = ['rozepsaná', 'odeslaná', 'přijatá', 'odmítnutá'];
+    var pocty = {}, ceny = {};
+    poradiStavu.forEach(function (st) { pocty[st] = 0; ceny[st] = 0; });
+    poradi.forEach(function (x) {
+      var st = x.n.stav;
+      if (pocty[st] === undefined) return;
+      pocty[st]++;
+      ceny[st] += x.n.cena || 0;
+    });
+    var kod = poradiStavu.map(function (st) {
+      var jm = velke(slovem(STAV_EN, st));
+      return radek(esc(jm + ' ' + pocty[st]),
+        '<span class="' + (pocty[st] ? 'tab' : 'muted') + '">' +
+        cislo(ceny[st]) + '</span>');
+    }).join('');
+    if (host.dataset.slozeno === kod) return;
+    host.innerHTML = kod;
+    host.dataset.slozeno = kod;
   }
 
   O.nabidky = {
@@ -1460,8 +1626,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       barvaStitku(p(el, 'tichoStav'),
         mlcici ? (nejdele >= TICHO_POPLACH ? 'pozor' : 'varovani') : '');
       pis(el, 'ticho', mlcici
-        ? mlcici + ' mlčí ' + D.dnu(nejdele)
-        : (ceka ? 'lhůta běží' : 'nikdo nemlčí'));
+        ? mlcici + ' silent ' + D.dnu(nejdele)
+        : (ceka ? 'clock running' : 'nobody silent'));
 
       // Posun stavu mění pořadí seznamu, protože nahoře leží to, co mlčí
       // nejdéle. Řádek proto na nové místo dojede, nepřeskočí: jinak by
@@ -1469,15 +1635,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       seznam(p(el, 'seznam'), poradi.map(function (x) {
         return { klic: x.n.id, kod: polozkaNabidky(x) };
       }), prazdno(
-        'Žádná nabídka',
-        'Zapiš tu, kterou jsi poslal, ať víš, jak dlouho leží bez odpovědi.',
+        'No proposals',
+        'Log what you sent, watch how long it lies.',
         'nabidky'));
 
       var u = uspesnost();
       var duvod = nejcastejsiDuvod();
-      pisTise(el, 'uspesnost', u.rozhodnuto ? u.podil + ' %' : 'nic');
-      pis(el, 'duvod', duvod.duvod ? velke(duvod.duvod) : 'nic');
+      pisTise(el, 'uspesnost', u.rozhodnuto ? u.podil + ' %' : 'none');
+      pis(el, 'duvod', duvod.duvod ? velke(duvod.duvod) : 'none');
       kresliVzorek(el);
+      kresliStavy(el, poradi);
 
       priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
@@ -1494,23 +1661,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // Čtyři lhůty místo psaní data. Termín je povinný, tak se nevypisuje,
   // ale vybírá: bez vybrané lhůty slib nevznikne.
   var LHUTY = [
-    { nadpis: 'Dnes', dnu: 0 },
-    { nadpis: 'Zítra', dnu: 1 },
-    { nadpis: 'Do tří dnů', dnu: 3 },
-    { nadpis: 'Do týdne', dnu: 7 }
+    { nadpis: 'Today', dnu: 0 },
+    { nadpis: 'Tomorrow', dnu: 1 },
+    { nadpis: 'In three days', dnu: 3 },
+    { nadpis: 'In a week', dnu: 7 }
   ];
 
   /** Stav slibu. Hoří všechno, co má termín do 24 hodin, tedy dnes,
       zítra a co je prošlé. Je to stejná lhůta jako v hori() v data.js,
       aby panel a tenhle seznam říkaly totéž. */
   function stavSlibu(s) {
-    if (!s.termin) return { zbyva: 0, proslo: false, hori: !s.splneno, text: 'bez termínu' };
+    if (!s.termin) return { zbyva: 0, proslo: false, hori: !s.splneno, text: 'no deadline' };
     var r = Math.round((D.zDne(s.termin) - D.dnes()) / D.DEN);
     return {
       zbyva: r,
       proslo: r < 0,
       hori: r <= 1 && !s.splneno,
-      text: s.splneno ? 'splněno' : (r < 0 ? 'prošlo ' + D.predDny(-r) : D.zbyva(s.termin))
+      text: s.splneno ? 'done' : (r < 0 ? D.dnu(-r) + ' late' : D.zbyva(s.termin))
     };
   }
 
@@ -1536,7 +1703,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       popisek, ne formulář. */
   function znackaMajitele(s) {
     return '<b class="majitel" data-akce="prirad" data-id="' + esc(s.id) + '">' +
-      esc(D.jmenoCloveka(s.kdo) || 'nikdo') + '</b>';
+      esc(D.jmenoCloveka(s.kdo) || 'nobody') + '</b>';
   }
 
   /** Řádek slibu: .q-polozka se zaškrtávátkem (.q-zatrzitko) a štítkem
@@ -1563,10 +1730,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return '<div class="q-polozka klik slib' + (s.splneno ? ' hotovo' : '') +
       '" data-akce="splnit" data-id="' + esc(s.id) + '">' +
       '<button class="q-zatrzitko" type="button" role="checkbox" aria-checked="' +
-      (s.splneno ? 'true' : 'false') + '" aria-label="Splněno"' +
+      (s.splneno ? 'true' : 'false') + '" aria-label="Done"' +
       ' data-akce="splnit" data-id="' + esc(s.id) + '"><i class="znak"></i></button>' +
       '<span class="telo">' +
-      '<span class="co">' + esc(veta(s.text) || 'Slib') + '</span>' +
+      '<span class="co">' + esc(veta(s.text) || 'Promise') + '</span>' +
       (pod ? '<span class="komu">' + pod + '</span>' : '') + '</span>' +
       '<span class="akce"><span class="q-chip mala' + barva + '">' +
       esc(st.text) + '</span></span></div>';
@@ -1583,8 +1750,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // klávesnici ne: zaostření by spadlo z tlačítka, které se právě
   // stisklo, na začátek obrazovky.
   var KOD_FILTRU =
-    '<button class="kdo" type="button" data-akce="kdo" data-kdo="ja">Já</button>' +
-    '<button class="kdo" type="button" data-akce="kdo" data-kdo="vsichni">Všichni</button>';
+    '<button class="kdo" type="button" data-akce="kdo" data-kdo="ja">Mine</button>' +
+    '<button class="kdo" type="button" data-akce="kdo" data-kdo="vsichni">Everyone</button>';
 
   function kresliFiltr(el, klic, kresli) {
     var host = slozeni(p(el, 'filtr'), kresli ? KOD_FILTRU : '');
@@ -1605,24 +1772,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Prázdno má dvě příčiny a každá si zaslouží jinou větu. Nad
       // filtrem Já je prázdno jenom moje, tým může mít práce dost.
       return D.filtr('sliby') === 'ja' && D.db.sliby.length
-        ? prazdno('Ty nikomu nic nedlužíš',
-            'Pod filtrem Já je prázdno. Přepnutím na Všichni je vidět, ' +
-            'co slíbili ostatní.', 'sliby')
-        : prazdno('Nikomu nic nedlužíš',
-            'Prázdný seznam slibů je dobrá zpráva, ne nedodělek. Až něco slíbíš, ' +
-            'zapiš to hned, ať to nemusí držet hlava.', 'sliby');
+        ? prazdno('You owe nobody',
+            'Switch to Everyone to see what the others promised.', 'sliby')
+        : prazdno('You owe nobody',
+            'An empty list is good news. Log a promise the moment you make it.',
+            'sliby');
     }
     var kod = otevrene.map(function (s) { return polozkaSlibu(s, tym); }).join('') +
       splnene.slice(0, SPLNENYCH_STROP).map(function (s) {
         return polozkaSlibu(s, tym);
       }).join('');
     if (splnene.length > SPLNENYCH_STROP) {
-      kod += '<div class="vic">a dalších ' + (splnene.length - SPLNENYCH_STROP) +
-        ' splněných</div>';
+      kod += '<div class="vic">and ' + (splnene.length - SPLNENYCH_STROP) +
+        ' more done</div>';
     }
     if (!otevrene.length) {
-      kod = prazdno('Všechno splněno',
-        'Nic nevisí. Splněné leží pod tím, kdyby ses chtěl podívat, co bylo.',
+      kod = prazdno('All done', 'Nothing pending. The done ones lie below.',
         'sliby') + kod;
     }
     return kod;
@@ -1637,15 +1802,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var volby = D.lide().map(function (c) {
       return {
         nadpis: esc(c.jm),
-        pod: c.id === s.kdo ? 'drží to teď' : (c.id === D.ja() ? 'to jsem já' : ''),
+        pod: c.id === s.kdo ? 'holds it now' : (c.id === D.ja() ? 'that is me' : ''),
         kdo: c.id
       };
     });
-    volby.push({ nadpis: 'Nikomu', pod: 'slib zůstane nepřiřazený', kdo: '' });
-    a.vyber('Kdo to slíbil', volby, function (v) {
+    volby.push({ nadpis: 'Nobody', pod: 'promise stays unassigned', kdo: '' });
+    a.vyber('Who promised it', volby, function (v) {
       D.prirad('sliby', id, v.kdo);
       Z.cvak('kov');
-      rekni(v.kdo ? 'Slib je ' + D.jmenoCloveka(v.kdo) : 'Slib je bez majitele');
+      rekni(v.kdo ? 'Promise is ' + D.jmenoCloveka(v.kdo) : 'Promise has no owner');
     });
   }
 
@@ -1654,16 +1819,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function zeptejSeNaSlib(komu, jmeno) {
     var a = A();
     if (!a) return;
-    a.dialog(jmeno ? 'Slib, ' + esc(jmeno) : 'Nový slib', 'Co jsem slíbil', function (text) {
+    a.dialog(jmeno ? 'Promise, ' + esc(jmeno) : 'New promise', 'What did you promise',
+      function (text) {
       var co = veta(text, 90);
-      if (!co) { rekni('Prázdný slib není slib'); return; }
-      a.vyber('Do kdy', LHUTY.map(function (l) {
+      if (!co) { rekni('An empty promise is not one'); return; }
+      a.vyber('By when', LHUTY.map(function (l) {
         var kdy = D.den(D.posun(D.dnes(), l.dnu));
         return { nadpis: l.nadpis, pod: D.datum(kdy), termin: kdy };
       }), function (v) {
         novySlib(co, v.termin, komu || null);
         Z.cvak('cedule');
-        rekni('Slíbeno, ' + D.zbyva(v.termin));
+        rekni('Promised, ' + D.zbyva(v.termin));
       });
     });
   }
@@ -1723,13 +1889,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (ceka) {
       radky.push({
         klic: 'inbox',
-        kod: radek('V Inboxu', esc(kusy(ceka, 'zápis', 'zápisy', 'zápisů')),
-                   ' data-go="hromadka"')
+        kod: radek('In Inbox', esc(D.kusy(ceka, 'note')), ' data-go="hromadka"')
       });
     }
-    seznam(p(el, 'dnesek'), radky, prazdno('Dnes nic nečeká',
-      'Žádný slib na dnešek ani nezařazený zápis. Prázdno tady znamená uklizeno.',
-      'sliby'));
+    seznam(p(el, 'dnesek'), radky,
+      prazdno('Nothing due today', 'No promise, no loose note.', 'sliby'));
   }
 
   /** Hlavní číslo obrazovky. Jedno na obě polohy, protože hlavní čtení je
@@ -1771,28 +1935,75 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function kontextNabidek() {
     var u = uspesnost();
     var duvod = nejcastejsiDuvod();
+    return '<div class="stats divided">' +
+      '<div class="stat"><div class="n tab">' +
+      esc(u.rozhodnuto ? u.podil + ' %' : 'none') + '</div>' +
+      '<span class="lbl" title="Share accepted of decided proposals">Win rate</span></div>' +
+      '<div class="stat"><div class="n">' +
+      esc(duvod.duvod ? velke(duvod.duvod) : 'none') + '</div>' +
+      '<span class="lbl" title="Most common reason for a no">Lost on</span></div>' +
+      '</div>';
+  }
+
+  /** Druhý bok Nabídek: vzorek pro Runway a věta o tom, čí číslo výhled
+      právě používá. Do 21. srpna stál pod prvním blokem v témže sloupci;
+      vlastní bok z něj dělá vlastní sloupec, protože je to odpověď na
+      jinou otázku (čemu ve výhledu věřit) než úspěšnost nad ním. */
+  function kontextVzorku() {
     var v = vzorek();
     var polic = '';
     for (var i = 0; i < VZOREK_DOST; i++) {
       polic += i < v.pocet ? '<i class="done"></i>' : '<i></i>';
     }
-    return '<div class="stats divided">' +
-      '<div class="stat"><div class="n tab">' +
-      esc(u.rozhodnuto ? u.podil + ' %' : 'nic') + '</div>' +
-      '<span class="lbl" title="Podíl přijatých z rozhodnutých nabídek">Úspěšnost</span></div>' +
-      '<div class="stat"><div class="n">' +
-      esc(duvod.duvod ? velke(duvod.duvod) : 'nic') + '</div>' +
-      '<span class="lbl" title="Nejčastější důvod odmítnutí">Padá na</span></div>' +
-      '</div>' +
-      '<div class="hstack mt2"><span class="lbl nowrap">Vzorek</span>' +
-      '<div class="phases vzorek grow" role="img" aria-label="Vzorek pro Runway, ' +
-      v.pocet + ' z ' + VZOREK_DOST + ' odpovězených nabídek' +
-      (v.vlastni ? ', váha je vlastní' : ', váha je cizí odhad') + '">' +
+    return '<span class="lbl">Runway sample</span>' +
+      '<div class="hstack mt1"><div class="phases vzorek grow" role="img" ' +
+      'aria-label="Runway sample, ' + v.pocet + ' of ' + VZOREK_DOST +
+      ' answered proposals' + (v.vlastni ? ', own weight' : ', borrowed weight') + '">' +
       polic + '</div>' +
       '<span class="lbl nowrap">' +
-      esc(v.vlastni ? String(v.pocet) : v.pocet + ' z ' + VZOREK_DOST) +
+      esc(v.vlastni ? String(v.pocet) : v.pocet + ' of ' + VZOREK_DOST) +
       '</span></div>' +
       '<div class="pod mt1">' + esc(popisVzorku(v)) + '</div>';
+  }
+
+  /** Bok Due v poloze Slíbeno. Rozpad otevřených slibů podle toho, jak
+      blízko je termín. Je to táž stupnice, jakou nesou štítky v seznamu,
+      jen sečtená: pozor prošlé, varování dnešek a zítřek. */
+  function kontextLhut(vidim) {
+    var otevrene = vidim.filter(function (s) { return !s.splneno; });
+    var proslo = 0, dnes = 0, tyden = 0;
+    otevrene.forEach(function (s) {
+      var st = stavSlibu(s);
+      if (!s.termin) return;
+      if (st.proslo) { proslo++; return; }
+      if (st.zbyva <= 1) { dnes++; return; }
+      if (st.zbyva <= 7) tyden++;
+    });
+    return '<div class="stats divided">' +
+      '<div class="stat"><div class="n tab">' + proslo + '</div>' +
+      '<span class="lbl">Overdue</span></div>' +
+      '<div class="stat"><div class="n tab">' + dnes + '</div>' +
+      '<span class="lbl">Due today</span></div>' +
+      '<div class="stat"><div class="n tab">' + tyden + '</div>' +
+      '<span class="lbl">This week</span></div>' +
+      '</div>';
+  }
+
+  /** Bok Recently done v poloze Slíbeno. Odškrtnutý slib propadne pod
+      seznam a je z něj doklad; tady je vidět, že se něco stalo, aniž by
+      se muselo rolovat. Bere se z celého seznamu, ne z vyfiltrovaného:
+      hotová práce je hotová, ať ji odškrtl kdokoliv. */
+  function kontextHotovych(vsechny) {
+    var hotove = vsechny.filter(function (s) { return s.splneno; });
+    var kod = hotove.length
+      ? hotove.slice(0, BOK_STROP).map(function (s) {
+          return radek(esc(veta(s.text, 28) || 'Promise'),
+            '<span class="muted">' + esc(s.termin ? D.datumKratce(s.termin) : '') +
+            '</span>');
+        }).join('')
+      : radek('<span class="muted">Nothing done yet</span>', '');
+    return '<span class="lbl">Recently done</span>' +
+      '<div class="list tight mt1">' + kod + '</div>';
   }
 
   O.sliby = {
@@ -1835,7 +2046,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var splneno = !!krabicka && krabicka.getAttribute('aria-checked') === 'true';
         D.splnSlib(b.dataset.id);
         Z.cvak(splneno ? 'guma' : 'kov');
-        rekni(splneno ? 'Zpátky mezi nesplněné' : 'Splněno');
+        rekni(splneno ? 'Back to pending' : 'Done');
       });
     },
 
@@ -1845,8 +2056,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       var jeNabidka = poloha === 'nabidky';
       var kontext = p(el, 'kontext');
-      if (kontext) kontext.hidden = !jeNabidka;
-      pis(el, 'akce', jeNabidka ? 'Zapsat nabídku' : 'Slíbit');
+      var kontext2 = p(el, 'kontext2');
+      pis(el, 'akce', jeNabidka ? 'Log a proposal' : 'Promise');
 
       if (jeNabidka) {
         var poradi = poradiNabidek();
@@ -1858,28 +2069,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           mlcici++;
           nejdele = Math.max(nejdele, x.ticho);
         });
-        hlava(el, 'Čeká na odpověď', cislo(ceka), 'Kč', true);
+        hlava(el, 'Awaiting reply', cislo(ceka), 'Kč', true);
 
         // Štítek drží ticho, ne počet nabídek. Když nemlčí nikdo, přijde
         // o barvu a text to napíše, protože barva nesmí nést údaj sama.
         barvaStitku(p(el, 'znameniStav'),
           mlcici ? (nejdele >= TICHO_POPLACH ? 'pozor' : 'varovani') : '');
         pis(el, 'znameni', mlcici
-          ? mlcici + ' mlčí ' + D.dnu(nejdele)
-          : (ceka ? 'lhůta běží' : 'nikdo nemlčí'));
+          ? mlcici + ' silent ' + D.dnu(nejdele)
+          : (ceka ? 'clock running' : 'nobody silent'));
 
         // Filtr Já a Všichni je otázka o slibech, ne o nabídkách: nabídku
         // nikdo nikomu nepřiřazuje. V téhle poloze proto mizí docela.
         kresliFiltr(el, 'sliby', false);
         slozeni(kontext, kontextNabidek());
+        slozeni(kontext2, kontextVzorku());
 
         // Posun stavu mění pořadí seznamu, protože nahoře leží to, co mlčí
         // nejdéle. Řádek proto na nové místo dojede, nepřeskočí.
         seznam(p(el, 'seznam'), poradi.map(function (x) {
           return { klic: x.n.id, kod: polozkaNabidky(x) };
         }), prazdno(
-          'Žádná nabídka',
-          'Zapiš tu, kterou jsi poslal, ať víš, jak dlouho leží bez odpovědi.',
+          'No proposals',
+          'Log what you sent, watch how long it lies.',
           'nabidky'));
       } else {
         // Filtr se ptá celého seznamu, ne toho vyfiltrovaného: jinak by
@@ -1894,9 +2106,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // čísle vedle ní a kusy() vrací i číslo, takže by na desce stálo
         // "2" a hned za tím "2 sliby".
         var kolik = otevrene.length;
-        hlava(el, 'Visí na mně', String(kolik),
-              kolik === 1 ? 'slib' : (kolik >= 2 && kolik <= 4 ? 'sliby' : 'slibů'),
-              false);
+        hlava(el, 'On me', String(kolik), kolik === 1 ? 'promise' : 'promises', false);
 
         // Štítek drží to, co hoří, tedy termín do 24 hodin. Stejná lhůta
         // jako v hori() v data.js, jinak by panel hlásil oheň, který tenhle
@@ -1908,10 +2118,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           proslo ? 'pozor' : (hori ? 'varovani' : ''));
         // kusy() vrací i číslo, tak se před ně nic nepíše.
         pis(el, 'znameni', proslo
-          ? kusy(proslo, 'prošlý', 'prošlé', 'prošlých')
-          : (hori ? hori + ' hoří dnes' : 'nic nehoří'));
+          ? proslo + ' overdue'
+          : (hori ? hori + ' due today' : 'nothing urgent'));
 
         kresliFiltr(el, 'sliby', D.jsouCizi(D.db.sliby));
+        slozeni(kontext, kontextLhut(vidim));
+        slozeni(kontext2, kontextHotovych(vsechny));
         slozeni(p(el, 'seznam'), seznamSlibu(vidim));
       }
 

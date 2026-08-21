@@ -212,7 +212,13 @@
     .q-polozka.klik, .q-nabidka-polozka, .q-strana, .q-vypinac,
     .q-zatrzitko, .q-radio, .q-jezdec-hlava, .q-pole-vstup, .q-vyber-vstup,
     .q-odkaz, .q-hvezda, .q-harmonika-hlava, .q-utrzek-kopie,
-    .q-tabulka th.razeni):is(:focus-visible, .je-zaostreno) {
+    .q-tabulka th.razeni,
+    /* Dvanáct rodin z shadcn/ui. Kdo se dá ovládat, musí být vidět, že
+       je zaostřený; seznam je jedno místo, kde se to tvrdí pro celou
+       knihovnu, tak se do něj nová součástka musí dopsat. */
+    .q-prikaz-radek input, .q-prikaz-polozka, .q-kombo-vstup, .q-den,
+    .q-vizitka-spoust, .q-prepazka-tah, .q-toggle, .q-sbaleni-hlava,
+    .q-bocnice-polozka):is(:focus-visible, .je-zaostreno) {
   outline: var(--w-m) solid var(--prstenec) !important;
   outline-offset: 2px !important;
   z-index: 10;
@@ -2025,6 +2031,625 @@
   mask-image: linear-gradient(to right, #000, #000, transparent 0, #000 var(--stin-vel, 40px), #000 calc(100% - var(--stin-vel, 40px)), transparent);
 }
 
+
+/* ============================================================
+   DVANÁCT RODIN Z SHADCN/UI
+
+   ODKUD JSOU. shadcn/ui není balíček, který by šel nainstalovat: je to
+   registr receptů, které si projekt zkopíruje k sobě a přepíše.
+   Chování pod nimi ale balíček má, a ten se dá přečíst. Stáhlo se to
+   do scratchpadu (npm pack) a v repozitáři z toho neleží ani soubor,
+   viz docs/20-upgrade.md, rozhodnutí 2:
+
+     shadcn                       4.18.0   registr receptů
+     @radix-ui/react-dialog       1.1.23   Sheet
+     vaul                         1.1.2    Drawer
+     cmdk                         1.1.1    Command
+     @radix-ui/react-popover      1.1.23   Combobox
+     react-day-picker            10.0.1    Calendar
+     @radix-ui/react-hover-card   1.1.23   HoverCard
+     @radix-ui/react-scroll-area  1.2.18   ScrollArea
+     react-resizable-panels       4.12.3   Resizable
+     @radix-ui/react-toggle       1.1.18   Toggle
+     @radix-ui/react-collapsible  1.1.20   Collapsible
+     @radix-ui/react-aspect-ratio 1.1.15   AspectRatio
+
+   Sidebar vlastní balíček nemá, je to celý recept z registru shadcn
+   (sidebar.tsx), postavený nad Sheetem a Collapsible.
+
+   ROZMĚRY JSOU V BODECH, NE V PROCENTECH. Brána shody drží výšku
+   součástky na jeden bod mezi telefonem a stolem (preview/shoda.js),
+   takže rozměr počítaný z šířky obalu je vada, ne volba. Jediná
+   výjimka je poměr stran, a ten má vzorek se šířkou zapsanou v bodech,
+   aby z proměnné šířky nevznikla proměnná výška.
+
+   POHYB MÁ KAŽDÁ. Zadání ze 21. srpna žádá animace na sto procentech
+   zařízení bez výjimky (docs/20-upgrade.md, bod 5), takže každá rodina
+   níž má přechod při stisku a příchod, když se otevírá. Doby a křivky
+   jsou z etalonu a z pohyb.css, žádné nové se tu nevyrábějí.
+   ============================================================ */
+
+/* DOBA STISKU SE BERE Z POHYB.CSS, ALE S NÁHRADNÍ HODNOTOU.
+   --t-stisk (0.08 s) a --press (guma, zrychlí hned a dosedne pomalu)
+   drží preview/pohyb.css, protože stisk je pohyb a pohyb má jedno
+   místo. V sestavené appce je pohyb.css vždycky (preview/build.py ho
+   vkládá hned za vrstvy stylu), jenže vzorník preview/knihovna.html
+   linkuje jen tři vrstvy a pohyb.css mezi nimi není. Neznámý token
+   v transition celou deklaraci zneplatní, takže by ve vzorníku stisk
+   nejel VŮBEC a nikdo by se to nedozvěděl, protože chybějící přechod
+   nikde nesvítí. Naměřeno: čtyři rodiny hlásily dobu přechodu 0 ms.
+   Náhradní hodnota je tatáž, jakou drží pohyb.css, takže se čísla
+   nerozejdou; kdyby ji B4 změnil, změní se appka a vzorník zůstane na
+   staré. Je to lepší než vzorník, který stisk nemá. */
+
+/* ===== PLACHTA. .q-plachta, shadcn Sheet =====
+
+   Sheet je Radix Dialog přilepený k hraně, ne k prostředku
+   (sheet.tsx staví na @radix-ui/react-dialog 1.1.23). Proti staršímu
+   .q-vysuv, který je holý MUI Drawer a v appce nese jednu vysunutou
+   plochu, má Sheet stavbu: hlavu s titulkem a křížkem, tělo a patu.
+   To je celý rozdíl a je to důvod, proč tu stojí obě.
+
+   Doby jsou --t-plocha-in 225 a --t-plocha-out 195, tedy MUI
+   enteringScreen a leavingScreen: příchod je pomalejší než odchod
+   (docs/03-design.md, oddíl Pohyb). */
+.q-zaves {
+  position: absolute;
+  inset: 0;
+  z-index: 1300;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity var(--t-plocha-out) var(--ease-in);
+}
+.q-zaves.je-otevreno { opacity: 1; transition: opacity var(--t-plocha-in) var(--ease-out); }
+/* Závěs, který nese dialog uprostřed, ne plachtu u hrany. Okraj 32 je
+   MUI Dialog.js:115 a strop šířky si list drží sám. */
+.q-zaves.stred { display: flex; align-items: center; justify-content: center; padding: 32px; }
+.q-zaves.stred > .q-dialog { transform: translateY(8px) scale(0.98); transition: transform var(--t-plocha-out) var(--ease-in); }
+.q-zaves.stred.je-otevreno > .q-dialog { transform: none; transition: transform var(--t-plocha-in) var(--ease-out); }
+
+.q-plachta {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--plocha-1);
+  color: var(--ink);
+  box-shadow: var(--e-8);
+  transition: transform var(--t-plocha-out) var(--ease-in);
+}
+.skin-noc .q-plachta { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+.q-plachta.zprava { top: 0; bottom: 0; right: 0; width: 300px; transform: translateX(100%); border-radius: var(--r-l) 0 0 var(--r-l); }
+.q-plachta.zleva { top: 0; bottom: 0; left: 0; width: 300px; transform: translateX(-100%); border-radius: 0 var(--r-l) var(--r-l) 0; }
+.q-plachta.shora { left: 0; right: 0; top: 0; transform: translateY(-100%); border-radius: 0 0 var(--r-l) var(--r-l); }
+.q-plachta.zdola { left: 0; right: 0; bottom: 0; transform: translateY(100%); border-radius: var(--r-l) var(--r-l) 0 0; }
+/* Otevřeno se sází na ZÁVĚS, ne na plachtu: vrstvu obsluhuje
+   preview/soucastky.js a ta zná jeden prvek, tedy ten se značkou
+   data-vrstva. Pravidlo proto bere obě cesty, aby vzorník mohl plachtu
+   ukázat otevřenou i bez závěsu. */
+.q-plachta.je-otevreno,
+.q-zaves.je-otevreno > .q-plachta { transform: none; transition: transform var(--t-plocha-in) var(--ease-out); }
+.q-plachta-hlava {
+  display: flex;
+  align-items: center;
+  gap: var(--u);
+  padding: 16px;
+  flex: none;
+  border-bottom: var(--w-s) solid var(--rule-d);
+}
+.q-plachta-hlava .nadpis { font-size: var(--t3); line-height: var(--t3-lh); font-weight: 500; flex: 1; min-width: 0; }
+.q-plachta-telo { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 16px; font-size: var(--t5); line-height: var(--t5-lh); color: var(--ink-2); }
+.q-plachta-pata { flex: none; display: flex; justify-content: flex-end; gap: var(--u); padding: 8px; }
+
+/* ===== ZÁSUVKA. .q-zasuvka, shadcn Drawer =====
+
+   Drawer je vaul 1.1.2, ne Radix: liší se tím, že se táhne prstem
+   a že má rukojeť, protože bez ní není poznat, že se táhnout dá.
+   Rukojeť je 36 na 4 body, tedy tatáž míra jako u .q-vysuv, aby appka
+   neměla dva různě široké úchopy.
+
+   Vaul zmenšuje pozadí za zásuvkou (scale 0.96, drawer.tsx, wrapper
+   s data-vaul-drawer-wrapper). NEPŘEBÍRÁ SE: pozadí je v téhle appce
+   displej telefonu a zmenšit displej znamená ukázat pod ním rám, který
+   tam není. Zůstává jen ztmavení závěsem, tedy to, co dělá i dialog. */
+.q-zasuvka {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 88%;
+  border-radius: var(--r-l) var(--r-l) 0 0;
+  background: var(--plocha-1);
+  color: var(--ink);
+  box-shadow: var(--e-8);
+  transform: translateY(100%);
+  transition: transform var(--t-plocha-out) var(--ease-in);
+}
+.skin-noc .q-zasuvka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+.q-zasuvka.je-otevreno,
+.q-zaves.je-otevreno > .q-zasuvka { transform: none; transition: transform var(--t-plocha-in) var(--ease-out); }
+.q-zasuvka .rukojet { width: 36px; height: 4px; margin: 8px auto 0; border-radius: var(--r-plny); background: var(--plocha-4); flex: none; }
+.q-zasuvka-hlava { flex: none; padding: 12px 16px 4px; font-size: var(--t3); line-height: var(--t3-lh); font-weight: 500; }
+.q-zasuvka-telo { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 4px 16px 16px; font-size: var(--t5); line-height: var(--t5-lh); color: var(--ink-2); }
+.q-zasuvka-pata { flex: none; display: flex; gap: var(--u); padding: 8px; }
+
+/* ===== PŘÍKAZ. .q-prikaz, shadcn Command =====
+
+   cmdk 1.1.1. Je to seznam s řádkou hledání nad ním, skupinami,
+   zkratkami vpravo a prázdným stavem, který není nula.
+
+   TADY JE JENOM RECEPT, TEDY TVAR. Živou povelovou paletu appky staví
+   preview/povel.js a preview/povel.css; tenhle oddíl do ní nesahá
+   a nemá s ní společnou třídu, aby se dvě ruce nepřepisovaly.
+
+   Řádek 40 bodů je cmdk výchozí a je pod dotykovým cílem 44, takže si
+   ho položka bere neviditelným pruhem přes ::after, přesně jako to
+   dělá stránkování o pár set řádků výš. */
+.q-prikaz {
+  border-radius: var(--r-m);
+  background: var(--plocha-1);
+  box-shadow: var(--e-8);
+  overflow: hidden;
+}
+.skin-noc .q-prikaz { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+.q-prikaz-radek { display: flex; align-items: center; gap: var(--u); padding: 0 12px; height: 44px; border-bottom: var(--w-s) solid var(--rule-d); }
+.q-prikaz-radek .ikona { color: var(--ink-3); flex: none; display: flex; }
+.q-prikaz-radek input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  outline: none;
+}
+.q-prikaz-radek input::placeholder { color: var(--ink-3); }
+.q-prikaz-seznam { max-height: 208px; overflow-x: hidden; overflow-y: auto; padding: 4px; }
+.q-prikaz-skupina + .q-prikaz-skupina { margin-top: 4px; }
+.q-prikaz-skupina > .nadpis {
+  padding: 6px 8px 4px;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  letter-spacing: var(--t6-ls);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.q-prikaz-polozka {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--u);
+  width: 100%;
+  height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-s);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--t-stav) var(--ease-inout),
+              transform var(--t-stisk, 0.08s) var(--press, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.q-prikaz-polozka::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--dotyk); transform: translateY(-50%); }
+.q-prikaz-polozka .ikona { color: var(--ink-3); flex: none; display: flex; }
+.q-prikaz-polozka .zkratka { margin-left: auto; font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.q-prikaz-polozka.je-najeti, .q-prikaz-polozka[aria-selected="true"] { background: var(--vybrano); }
+.q-prikaz-polozka:active, .q-prikaz-polozka.je-stisk { background: var(--vybrano); transform: scale(0.985); }
+.q-prikaz-polozka mark { background: none; color: inherit; font-weight: 500; }
+.q-prikaz-prazdno { padding: 24px 8px; text-align: center; font-size: var(--t5); line-height: var(--t5-lh); color: var(--ink-3); }
+
+/* ===== KOMBO. .q-kombo, shadcn Combobox =====
+
+   Combobox v shadcn není součástka, je to sestava: Popover se
+   spouštěcím tlačítkem a uvnitř Command (combobox.tsx). Přebírá se
+   přesně tak, tedy tlačítko nese vybranou hodnotu a plocha nese
+   hledání; vybraná položka má fajfku, ne jenom podbarvení, protože
+   podbarvení samo je barva a ta podle doktríny stav nést nesmí
+   (docs/03-design.md, Přístupnost bod 2). */
+.q-kombo { position: relative; }
+.q-kombo-vstup {
+  display: flex;
+  align-items: center;
+  gap: var(--u);
+  width: 100%;
+  min-height: var(--dotyk);
+  padding: 8px 12px;
+  border: var(--w-s) solid var(--rule-d);
+  border-radius: var(--r-m);
+  background: var(--panel-a);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--t-pole) var(--ease-inout),
+              background var(--t-stav) var(--ease-inout);
+}
+.q-kombo-vstup .sipka { margin-left: auto; color: var(--ink-3); flex: none; display: flex; transition: transform var(--t-pole) var(--ease-inout); }
+.q-kombo-vstup[aria-expanded="true"] .sipka { transform: rotate(180deg); }
+.q-kombo-vstup.je-najeti { border-color: var(--ink-3); }
+.q-kombo-vstup:active, .q-kombo-vstup.je-stisk { background: var(--dotek); }
+.q-kombo-vstup.prazdny { color: var(--ink-3); }
+.q-kombo-plocha { margin-top: 4px; }
+.q-kombo-polozka .znak { flex: none; display: flex; color: var(--akcent); opacity: 0; transition: opacity var(--t-stav) var(--ease-inout); }
+.q-kombo-polozka[aria-selected="true"] .znak { opacity: 1; }
+
+/* ===== KALENDÁŘ. .q-kalendar, shadcn Calendar =====
+
+   react-day-picker 10.0.1. Buňka je 36 na 36 bodů a je zapsaná číslem,
+   ne podílem: kdyby se počítala z šířky obalu, měl by kalendář na stole
+   jiné políčko než na telefonu, což je přesně ta vada, kterou brána
+   shody hlídá u mřížky příspěvků (docs/03-design.md, oddíl Graf a
+   mřížka příspěvků).
+
+   Sedm buněk po 36 a šest mezer po 2 dá 264 bodů, tedy se vejde
+   i do panelu pultu (370 minus dvakrát 16 odsazení karty).
+
+   DEN NENÍ MENŠÍ NEŽ DOTYKOVÝ CÍL. 36 je kresba, dosah je 44 a bere si
+   ho neviditelný obdélník přes ::after, jinak by se do dne netrefil
+   prst. */
+.q-kalendar { display: inline-block; }
+.q-kalendar-hlava { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--u); }
+.q-kalendar-hlava .mesic { font-size: var(--t5); line-height: var(--t5-lh); font-weight: 500; }
+.q-kalendar-tyden, .q-kalendar-mrizka { display: grid; grid-template-columns: repeat(7, 36px); gap: 2px; }
+.q-kalendar-tyden > span {
+  height: 24px;
+  display: grid;
+  place-items: center;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  letter-spacing: var(--t6-ls);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.q-den {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--r-s);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background var(--t-stav) var(--ease-inout),
+              color var(--t-stav) var(--ease-inout),
+              transform var(--t-stisk, 0.08s) var(--press, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.q-den::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--dotyk); height: var(--dotyk); transform: translate(-50%, -50%); }
+.q-den.je-najeti { background: var(--dotek); }
+.q-den:active, .q-den.je-stisk { transform: scale(0.9); }
+.q-den.dnes { font-weight: 500; border: var(--w-s) solid var(--rule-d); }
+.q-den[aria-selected="true"] { background: var(--akcent); color: var(--akcent-tuz); }
+.q-den.v-rozsahu { background: var(--akcent-tich); color: var(--akcent-tich-tuz); border-radius: 0; }
+.q-den.mimo { color: var(--ink-3); }
+.q-den[disabled] { color: var(--ink-vyp); cursor: default; }
+
+/* ===== VIZITKA. .q-vizitka, shadcn HoverCard =====
+
+   @radix-ui/react-hover-card 1.1.23. Od bubliny se liší tím, že unese
+   obsah, ne větu: proto je to plocha na elevaci 8, ne tmavý štítek.
+   Zpoždění 700 na otevření a 300 na zavření drží preview/soucastky.js,
+   protože je to chování; tady je jenom tvar a příchod.
+
+   Spoušť je podtržená tečkovaně. Je to jediná zpráva o tom, že se pod
+   slovem něco skrývá, a plné podtržení už v appce nese odkaz. */
+.q-vizitka-spoust {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  transition: color var(--t-stav) var(--ease-inout);
+}
+.q-vizitka-spoust.je-najeti { color: var(--akcent); }
+.q-vizitka {
+  width: 260px;
+  padding: 12px;
+  border-radius: var(--r-m);
+  background: var(--plocha-1);
+  color: var(--ink);
+  box-shadow: var(--e-8);
+  transform-origin: top left;
+  animation: q-vizitka-prichod var(--t-plocha-in) var(--ease-out) both;
+}
+.skin-noc .q-vizitka { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+@keyframes q-vizitka-prichod {
+  from { opacity: 0; transform: translateY(-4px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.q-vizitka .telo { margin-top: var(--u); font-size: var(--t5); line-height: var(--t5-lh); color: var(--ink-2); }
+.q-vizitka .pata { margin-top: var(--u); font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
+
+/* ===== POSUV. .q-posuv, shadcn ScrollArea =====
+
+   @radix-ui/react-scroll-area 1.2.18. Balíček skrývá systémový
+   posuvník a kreslí vlastní, aby vypadal stejně na všech systémech;
+   tady se dělá totéž jedním pravidlem, protože prohlížeč umí
+   ::-webkit-scrollbar a příslušenství Radixu (výpočet polohy palce)
+   by v jednom souboru bez Reactu stálo víc, než co vrátí.
+
+   Palec je 6 bodů široký, tedy Radix scrollbar size. Dráha je
+   průhledná, protože rám kolem obsahu má nést obsah, ne kolejnice.
+
+   Rozdíl proti .q-stinovana, která už v knihovně je: ta okraje maskuje
+   a posuvník nekreslí vůbec. Obojí je odpověď na tutéž otázku a liší se
+   tím, jestli má být poznat, kolik obsahu zbývá. */
+/* Pohyb rolující plochy JE rolování, ne přechod: proto scroll-behavior
+   a ne transition. Skok na kotvu nebo na zaostřený prvek tak dojede,
+   místo aby se obsah přesekl. */
+.q-posuv {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--plocha-4) transparent;
+}
+.q-posuv::-webkit-scrollbar { width: 6px; height: 6px; }
+.q-posuv::-webkit-scrollbar-track { background: transparent; }
+.q-posuv::-webkit-scrollbar-thumb { border-radius: var(--r-plny); background: var(--plocha-4); }
+.q-posuv.vodorovny { overflow-x: auto; overflow-y: hidden; }
+
+/* ===== PŘEPÁŽKA. .q-prepazka, shadcn Resizable =====
+
+   react-resizable-panels 4.12.3. Dvě plochy a mezi nimi tah, který se
+   dá chytit myší i šipkami z klávesnice (balíček dává tahu
+   role="separator" a aria-valuenow, PanelResizeHandle).
+
+   Tah je 4 body široký a bere si dosah 44 neviditelným pruhem, jinak
+   by se na telefonu nedal chytit vůbec. Rýhy uprostřed jsou tři tečky
+   po 2 bodech: bez nich vypadá tah jako dělicí linka a nikdo ho
+   nezkusí chytit. */
+.q-prepazka { display: flex; height: 120px; border: var(--w-s) solid var(--rule-d); border-radius: var(--r-m); overflow: hidden; }
+.q-prepazka.svisla { flex-direction: column; }
+.q-prepazka-plocha { flex: 1; min-width: 0; min-height: 0; display: grid; place-items: center; padding: var(--u); background: var(--plocha-1); font-size: var(--t5); line-height: var(--t5-lh); color: var(--ink-2); }
+.q-prepazka-tah {
+  position: relative;
+  flex: none;
+  width: 4px;
+  border: 0;
+  padding: 0;
+  background: var(--rule-d);
+  cursor: col-resize;
+  display: grid;
+  place-items: center;
+  transition: background var(--t-stav) var(--ease-inout);
+}
+.q-prepazka.svisla .q-prepazka-tah { width: auto; height: 4px; cursor: row-resize; }
+.q-prepazka-tah::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--dotyk); height: var(--dotyk); transform: translate(-50%, -50%); }
+.q-prepazka-tah .ryhy { display: flex; gap: 2px; flex-direction: column; }
+.q-prepazka.svisla .q-prepazka-tah .ryhy { flex-direction: row; }
+.q-prepazka-tah .ryhy i { width: 2px; height: 2px; border-radius: var(--r-plny); background: var(--ink-3); }
+.q-prepazka-tah.je-najeti { background: var(--akcent); }
+.q-prepazka-tah:active, .q-prepazka-tah.je-stisk { background: var(--akcent); }
+
+/* HRANICE SE KRESLÍ RÁMEM, NE VNITŘNÍM STÍNEM. Tři místa v tomhle
+   oddílu (dnešek v kalendáři, přepážka, obrysová klopka) chtějí kolem
+   sebe vlasovou čáru. Nabízí se na to inset stín, protože ho knihovna
+   používá o kus výš na hranici v Noci, jenže každý takový zápis je
+   RECEPT STÍNU MIMO ŽEBŘÍK a ty se počítají rohatkou
+   (preview/elevace.js, STROP_MIMO). Rám je levnější: box-sizing je
+   v celé appce border-box (etalon.css:791), takže obrys nezvětší
+   obdélník ani o bod, a doktrína ho zná jako variantu outlined
+   (docs/03-design.md, oddíl Ohraničení). Inset stín se nechává tam,
+   kde je jediný možný, tedy na ploše, která má současně elevaci. */
+
+/* ===== KLOPKA. .q-toggle, shadcn Toggle =====
+
+   @radix-ui/react-toggle 1.1.18. Je to tlačítko se dvěma stavy a nese
+   je aria-pressed (:25), ne třída: stav, který nepřečte odečítač
+   obrazovky, je barva, ne stav.
+
+   Od segmentu (.q-segment) se liší tím, že stojí samo: segment je
+   jedna volba z několika, klopka je zapnuto proti vypnuto. Od vypínače
+   (.q-vypinac) se liší tím, že se mačká na místě, kde působí, tedy
+   v panelu nástrojů, ne v seznamu nastavení. */
+.q-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--r-s);
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+  position: relative;
+  transition: background var(--t-stav) var(--ease-inout),
+              color var(--t-stav) var(--ease-inout),
+              transform var(--t-stisk, 0.08s) var(--press, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.q-toggle::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--dotyk); height: var(--dotyk); transform: translate(-50%, -50%); }
+.q-toggle > svg { width: 20px; height: 20px; }
+.q-toggle.je-najeti { background: var(--dotek); }
+.q-toggle:active, .q-toggle.je-stisk { transform: scale(0.92); }
+.q-toggle[aria-pressed="true"] { background: var(--vybrano); color: var(--ink); }
+.q-toggle.obrys { border: var(--w-s) solid var(--rule-d); }
+.q-toggle[disabled] { color: var(--ink-vyp); cursor: default; }
+.q-toggle.siroka { width: auto; padding: 0 12px; gap: var(--u); grid-auto-flow: column; font: inherit; font-size: var(--t5); line-height: var(--t5-lh); }
+
+/* ===== SBALENÍ. .q-sbaleni, shadcn Collapsible =====
+
+   @radix-ui/react-collapsible 1.1.20. Proti harmonice (.q-harmonika)
+   je to jeden oddíl bez sousedů a bez rámu: harmonika je seznam, který
+   se otevírá po jednom, sbalení je jedna věc, která se schová.
+
+   Výšku obsahu nikdo předem nezná, takže ji balíček měří a zapisuje do
+   proměnné (--radix-collapsible-content-height, :133). Tady se ta
+   proměnná jmenuje --vyska a plní ji preview/soucastky.js; když skript
+   neběží, obsah zůstane zavřený a nic se nerozbije.
+
+   Doba 375 je MUI complex, tedy nejdelší, co doktrína povoluje: obsah,
+   který se rozbaluje, ujede delší dráhu než podbarvení řádku. */
+.q-sbaleni { border-radius: var(--r-m); }
+.q-sbaleni-hlava {
+  display: flex;
+  align-items: center;
+  gap: var(--u);
+  width: 100%;
+  min-height: var(--dotyk);
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--t-stav) var(--ease-inout);
+}
+.q-sbaleni-hlava .sipka { margin-left: auto; display: flex; color: var(--ink-3); transition: transform var(--t-stav) var(--ease-inout); }
+.q-sbaleni-hlava[aria-expanded="true"] .sipka { transform: rotate(180deg); }
+.q-sbaleni-telo {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height var(--t-slozite) var(--ease-inout),
+              opacity var(--t-stav) var(--ease-inout);
+  opacity: 0;
+}
+.q-sbaleni-telo.je-otevreno { max-height: var(--vyska, 400px); opacity: 1; }
+.q-sbaleni-telo .vnitrek { padding: 0 0 12px; font-size: var(--t5); line-height: var(--t5-lh); color: var(--ink-2); }
+
+/* ===== POMĚR STRAN. .q-pomer, shadcn AspectRatio =====
+
+   @radix-ui/react-aspect-ratio 1.1.15 to dělá výplní zdola
+   (paddingBottom: 100/ratio procenta, :19), protože to uměly i staré
+   prohlížeče. Tady se bere aspect-ratio, což je totéž jedním řádkem
+   a bez obalu navíc.
+
+   VZOREK MÁ ŠÍŘKU V BODECH. Poměr sám o sobě znamená, že výška roste
+   se šířkou, a to je jediné místo v celé knihovně, kde by se výška
+   součástky mezi telefonem a stolem rozešla. Šířka se proto zapisuje
+   číslem a poměr z ní dělá výšku, ne naopak. */
+.q-pomer { display: block; width: 100%; overflow: hidden; border-radius: var(--r-m); background: var(--plocha-3); }
+.q-pomer.sirokouhly { aspect-ratio: 16 / 9; }
+.q-pomer.ctverec { aspect-ratio: 1 / 1; }
+.q-pomer.pohlednice { aspect-ratio: 4 / 3; }
+/* Příchod nese OBSAH, ne krabice. Poměr stran je držák na obrázek
+   a jediný pohyb, který k němu patří, je okamžik, kdy se obrázek
+   objeví; kdyby najížděla krabice, poskočilo by rozvržení kolem ní. */
+.q-pomer > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  animation: q-pomer-prichod var(--t-plocha-in) var(--ease-out) both;
+}
+@keyframes q-pomer-prichod {
+  from { opacity: 0; transform: scale(1.02); }
+  to { opacity: 1; transform: none; }
+}
+.q-pomer .popis { font-size: var(--t6); line-height: var(--t6-lh); letter-spacing: var(--t6-ls); text-transform: uppercase; color: var(--ink-2); }
+
+/* ===== BOČNICE. .q-bocnice, shadcn Sidebar =====
+
+   Sidebar je jediná z dvanácti rodin, která pod sebou balíček nemá:
+   je to recept z registru shadcn 4.18.0 (sidebar.tsx), poskládaný ze
+   Sheetu, Collapsible a Tooltipu. Přebírá se z něj to, co ho dělá
+   bočnicí a ne seznamem: dvě šířky (240 rozbalená, 56 svinutá), skupiny
+   s popiskem a položka, která ve svinutém stavu nese jen ikonu
+   a nápovědu.
+
+   Obě šířky jsou v bodech, takže se bočnice mezi telefonem a stolem
+   nerozejde. Na telefonu stojí uvnitř plachty, na stole vedle obsahu,
+   a to je rozvržení, tedy dovolený rozdíl. */
+.q-bocnice {
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--u);
+  border-radius: var(--r-m);
+  background: var(--plocha-2);
+  color: var(--ink);
+  transition: width var(--t-plocha-in) var(--ease-inout);
+}
+.q-bocnice.uzka { width: 56px; }
+.q-bocnice-hlava { display: flex; align-items: center; gap: var(--u); height: 40px; padding: 0 8px; flex: none; }
+.q-bocnice-hlava .znacka { width: 24px; height: 24px; border-radius: var(--r-s); background: var(--ink); flex: none; }
+.q-bocnice-hlava .jmeno { font-size: var(--t5); line-height: var(--t5-lh); font-weight: 500; white-space: nowrap; overflow: hidden; }
+.q-bocnice-skupina { margin-top: var(--u); }
+.q-bocnice-skupina > .nadpis {
+  padding: 4px 8px;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  letter-spacing: var(--t6-ls);
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.q-bocnice.uzka .q-bocnice-skupina > .nadpis,
+.q-bocnice.uzka .q-bocnice-hlava .jmeno,
+.q-bocnice.uzka .q-bocnice-polozka .jmeno { opacity: 0; }
+.q-bocnice-polozka {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-s);
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--t-stav) var(--ease-inout),
+              color var(--t-stav) var(--ease-inout),
+              transform var(--t-stisk, 0.08s) var(--press, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.q-bocnice-polozka::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--dotyk); transform: translateY(-50%); }
+.q-bocnice-polozka .znak { flex: none; display: flex; color: var(--ink-3); }
+.q-bocnice-polozka .jmeno { white-space: nowrap; overflow: hidden; transition: opacity var(--t-stav) var(--ease-inout); }
+.q-bocnice-polozka .pocet { margin-left: auto; font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.q-bocnice-polozka.je-najeti { background: var(--dotek); }
+.q-bocnice-polozka:active, .q-bocnice-polozka.je-stisk { transform: scale(0.985); background: var(--dotek); }
+.q-bocnice-polozka[aria-current="page"] { background: var(--vybrano); color: var(--ink); font-weight: 500; }
+.q-bocnice-pata { margin-top: auto; padding-top: var(--u); }
+
+/* ===== PLOVOUCÍ BUBLINA =====
+
+   Bublina, kterou vyrábí preview/soucastky.js u prvku se značkou
+   data-napoveda. Statická .q-bublina o pár set řádků výš je tvar,
+   tahle je tentýž tvar zavěšený na okno.
+
+   Je position: fixed a leží v <body>, ne u terče. Důvod je měrný:
+   bublina u terče by rostla uvnitř plochy, posunula by rozvržení a
+   brána "zaostření neposune ani bod" by na tom spadla. */
+.q-bublina.plovouci {
+  position: fixed;
+  z-index: 1500;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity var(--t-stav) var(--ease-out), transform var(--t-stav) var(--ease-out);
+}
+.q-bublina.plovouci.je-otevreno { opacity: 1; transform: none; }
+
 /* ============================================================
    NAJETÍ JEN TAM, KDE JE UKAZATEL
 
@@ -2073,4 +2698,15 @@
   .q-utrzek-kopie:hover { background: var(--dotek); }
   .q-odkaz:hover { text-decoration: underline; }
   .q-odkaz.tichy:hover { color: var(--ink); }
+  /* Dvanáct rodin z shadcn/ui, viz jejich oddíl výš. */
+  .q-prikaz-polozka:hover { background: var(--vybrano); }
+  .q-kombo-vstup:hover { border-color: var(--ink-3); }
+  .q-den:hover { background: var(--dotek); }
+  .q-den[aria-selected="true"]:hover { background: var(--akcent); }
+  .q-vizitka-spoust:hover { color: var(--akcent); }
+  .q-prepazka-tah:hover { background: var(--akcent); }
+  .q-toggle:hover { background: var(--dotek); }
+  .q-toggle[aria-pressed="true"]:hover { background: var(--vybrano); }
+  .q-bocnice-polozka:hover { background: var(--dotek); }
+  .q-sbaleni-hlava:hover { color: var(--akcent); }
 }

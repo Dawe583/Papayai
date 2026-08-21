@@ -260,8 +260,8 @@
            Nadpis NABÍDKA nad seznamem plným jmen říkal totéž dvakrát.
            V úpravě už hlavička smysl má, nese jméno stavu a cestu z něj. -->
       <div class="hstack between mt3" data-p="hlavicka" hidden>
-        <span class="lbl" data-p="rezim">Úprava nabídky</span>
-        <button class="lbl tuk" data-akce="hotovo">Hotovo</button>
+        <span class="lbl" data-p="rezim">Editing the menu</span>
+        <button class="lbl tuk" data-akce="hotovo">Done</button>
       </div>
 
       <!-- Jeden řádek pod hlavičkou, dvě možné věty a nikdy obě naráz.
@@ -284,13 +284,13 @@
            instalace: Den, podle systému. -->
       <div class="hstack between mt1 skinRadek">
         <div class="grow">
-          <div class="txt dim" data-p="napoveda">Podržením řádku zapneš a vypneš moduly.</div>
-          <div class="txt dim" data-p="prazdno" hidden>Vypnuto je vše, ťuknutím vrátíš.</div>
+          <div class="txt dim" data-p="napoveda">Hold a row to switch modules on and off.</div>
+          <div class="txt dim" data-p="prazdno" hidden>Everything is off, a tap brings it back.</div>
         </div>
         <div class="skinOvladani">
           <button class="q-vypinac" role="switch" aria-checked="false"
-                  data-akce="packa" data-klic="tma" aria-label="Tmavý skin"></button>
-          <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">podle systému</span>
+                  data-akce="packa" data-klic="tma" aria-label="Night skin"></button>
+          <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">follows the system</span>
         </div>
       </div>
 
@@ -300,7 +300,7 @@
            obrazovky, ne akce, kvůli které se sem chodí. V úpravě zhasne
            atributem, protože už není kam vést. -->
       <div class="mt2">
-        <button class="q-btn holy" data-p="uprava" data-akce="uprava">Upravit nabídku</button>
+        <button class="q-btn holy" data-p="uprava" data-akce="uprava">Edit the menu</button>
       </div>
 
       <div class="mods q-seznam mt2" data-p="mods">
@@ -419,6 +419,42 @@
           </span>
         </button>
 
+      </div>
+
+      <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA na 1920
+           (docs/20-upgrade.md, rozhodnutí 1). Mřížka značek je mapa
+           MÍST; do boku jde to, co se z ní přečíst nedá: která čtyři
+           místa sedí v liště, kde něco čeká, a čím se sem chodí bez
+           prstu. Stojí až za mřížkou schválně: hustý tok skládá bok do
+           první volné dráhy a bok před ČELEM by mřížku odsunul doprava. -->
+      <div class="deska-bok mt3" data-p="nabidkaLista">
+        <span class="lbl">In the dock</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">First from the left</span><span class="v">Jobs</span></div>
+          <div class="row"><span class="k">Second</span><span class="v">Runway</span></div>
+          <div class="row"><span class="k">Third</span><span class="v">Cash</span></div>
+          <div class="row"><span class="k">Fourth</span><span class="v">Capture</span></div>
+        </div>
+      </div>
+
+      <div class="deska-bok mt3" data-p="nabidkaFronty">
+        <span class="lbl">Waiting</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Cash</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">Runway</span><span class="v tab">1</span></div>
+          <div class="row"><span class="k">Jobs</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">Inbox</span><span class="v tab">3</span></div>
+        </div>
+      </div>
+
+      <div class="deska-bok mt3">
+        <span class="lbl">Keys</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Menu</span><span class="v"><kbd class="q-klavesa">M</kbd></span></div>
+          <div class="row"><span class="k">Actions</span><span class="v"><kbd class="q-klavesa">A</kbd></span></div>
+          <div class="row"><span class="k">Search</span><span class="v"><kbd class="q-klavesa">/</kbd></span></div>
+          <div class="row"><span class="k">Module next door</span><span class="v"><kbd class="q-klavesa">&larr;</kbd> <kbd class="q-klavesa">&rarr;</kbd></span></div>
+        </div>
       </div>
 
     </div>

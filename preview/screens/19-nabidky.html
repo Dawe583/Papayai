@@ -38,10 +38,16 @@
      vážit tvým. Musí být vidět, kdy se to stane, jinak se člověk dívá na
      výhled a neví, čí čísla čte.
 
-     Deska se dělí na tři pásma: hlavní číslo, seznam, spodní skupina
-     s úspěšností a vzorkem. Zbylé místo padá dvě ku jedné do seznamu a pod
-     tlačítko, takže tlačítko sedí nízko u palce a nad lištou zůstává
-     vzduch, ne díra.
+     ČELO A TŘI BOKY. V ČELE stojí hlavní číslo, seznam a jediná akce.
+     Do boků jde kontext k němu, každý po jedné dráze (docs/20-upgrade.md,
+     rozhodnutí 1), takže na 1920 stojí pět sloupců:
+
+       Win rate      úspěšnost a to, na čem obchod padá
+       Runway sample vzorek a věta o tom, čí číslo výhled používá
+       By state      kolik nabídek leží v které fázi jednání a za kolik
+
+     Do 21. srpna stála všechna tři pod seznamem v jedné dráze a na 1920
+     zůstaly tři sloupce prázdné.
 
      Dvě nabídky ve fragmentu jsou ukázka tvaru, ne celý seznam. -->
 <style>
@@ -126,6 +132,22 @@
      v něm sedí odshora jako dřív. */
   .s-nabidky [data-p="seznam"] { display: flex; flex-direction: column; }
   .s-nabidky [data-p="seznam"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
+
+  /* PROKLAD V BOKU JE STEJNÝ NA OBOU ZAŘÍZENÍCH. preview/app.css zvedá
+     proklad v postranní dráze na 1,45 (oddíl PROKLAD V POSTRANNÍ DRÁZE),
+     jenže jen tam, kde dráha existuje, tedy od prahu desky. Na telefonu
+     tím zůstalo 14/20, tedy 1,43, a povrch téže součástky se rozešel:
+     brána preview/shoda.js změřila řádek boku 36,0 bodu na 402 proti
+     36,3 na 1440, a na čtyřřádkovém boku z toho bylo 160 proti 161,2.
+     Proklad je přitom povrch, a ten se lišit nesmí (03-design.md, oddíl
+     ZÁVAZNÉ PRAVIDLO: telefon a stůl vypadají stejně).
+
+     Tady se proto srovnává na 1,45 bez ohledu na šířku. Není to mediální
+     dotaz a nic nepřebíjí: na desce vyhraje pravidlo z app.css, které má
+     tutéž hodnotu, na telefonu platí tohle. Až srovná proklad ryté věty
+     sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
+     řádek bez následku. */
+  .s-nabidky .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
 </style>
 <div class="phone">
   <div class="screen s-nabidky">
@@ -138,11 +160,11 @@
     <div class="stage">
 
       <div class="pair mt3">
-        <span class="lbl">Čeká na odpověď</span>
+        <span class="lbl">Awaiting reply</span>
         <div class="hstack">
-          <div class="hero sm tab" data-p="ceka">40 000</div>
+          <div class="hero sm tab" data-p="ceka">40,000</div>
           <span class="lbl">Kč</span>
-          <span class="q-chip mala varovani ticho" data-p="tichoStav"><i class="tecka"></i><span data-p="ticho">1 mlčí 7 dní</span></span>
+          <span class="q-chip mala varovani ticho" data-p="tichoStav"><i class="tecka"></i><span data-p="ticho">1 silent 7 days</span></span>
         </div>
       </div>
 
@@ -151,54 +173,66 @@
       <div class="q-seznam roste2" data-p="seznam">
 
         <button class="q-polozka klik" data-akce="posun" data-id="n1">
-          <span class="telo"><span class="jmeno">Klient B</span></span>
-          <span class="q-chip mala varovani">Ticho 7 dní</span>
-          <span class="akce tab">40 000</span>
+          <span class="telo"><span class="jmeno">Client B</span></span>
+          <span class="q-chip mala varovani">Silent 7 days</span>
+          <span class="akce tab">40,000</span>
         </button>
 
         <button class="q-polozka klik hotova" data-akce="posun" data-id="n4">
-          <span class="telo"><span class="jmeno">Klient E</span></span>
-          <span class="q-chip mala obrys">Odmítnutá, cena</span>
-          <span class="akce tab">20 000</span>
+          <span class="telo"><span class="jmeno">Client E</span></span>
+          <span class="q-chip mala obrys">Rejected, price</span>
+          <span class="akce tab">20,000</span>
         </button>
 
       </div>
 
-      <!-- Odsazení s2, ne s3. Poslední položka seznamu si nese vlastních
-           osm bodů odsazení zdola (MUI ListItemButton, padding 8 na 16),
-           takže mezi jejím textem a čísly pod ním stojí 8 + 16 = 24, tedy
-           přesně krok s3, jaký tu byl dřív nad holým řádkem bez odsazení.
-           Šestnáct bodů, které se tím ušetřily, drží vzduch nad lištou. -->
-      <div class="stats divided mt2">
-        <div class="stat">
-          <div class="n tab" data-p="uspesnost">50 %</div>
-          <span class="lbl" title="Podíl přijatých z rozhodnutých nabídek">Úspěšnost</span>
-        </div>
-        <div class="stat">
-          <div class="n" data-p="duvod">Cena</div>
-          <span class="lbl" title="Nejčastější důvod odmítnutí">Padá na</span>
-        </div>
-      </div>
-
-      <!-- Úspěšnost, vzorek a věta pod ním jsou jedna spodní skupina, ne
-           tři sekce. Uvnitř skupiny se tedy dělí s2 a pásek s větou, tedy
-           hodnota s popiskem, jen s1. -->
-      <div class="hstack mt2">
-        <span class="lbl nowrap">Vzorek</span>
-        <div class="phases vzorek grow" data-p="pasek" role="img"
-             aria-label="Vzorek pro Runway, 2 z 5 odpovězených nabídek, váha je cizí odhad">
-          <i class="done"></i><i class="done"></i><i></i><i></i><i></i>
-        </div>
-        <span class="lbl nowrap" data-p="vzorek">2 z 5</span>
-      </div>
-
-      <div class="pod mt1" data-p="proc">
-        Runway zatím váží nabídky cizím odhadem, 40 %. Tvoje číslo nastoupí
-        od pěti odpovědí, chybí 3 odpovědi.
-      </div>
-
       <div class="center mt3 roste1">
-        <button class="q-btn plny akcent" data-akce="nova">Zapsat nabídku</button>
+        <button class="q-btn plny akcent" data-akce="nova">Log a proposal</button>
+      </div>
+
+      <!-- BOK 1: jak to dopadá. Úspěšnost se počítá jen z nabídek, které
+           dopadly; ze všech by klesala pokaždé, když odejde nová, a to
+           není zpráva o obchodu, to je zpráva o tempu. -->
+      <div class="deska-bok mt3">
+        <div class="stats divided">
+          <div class="stat">
+            <div class="n tab" data-p="uspesnost">50 %</div>
+            <span class="lbl" title="Share accepted of decided proposals">Win rate</span>
+          </div>
+          <div class="stat">
+            <div class="n" data-p="duvod">Price</div>
+            <span class="lbl" title="Most common reason for a no">Lost on</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOK 2: vzorek pro Runway. Pět políček je pět odpovědí, které
+           váha potřebuje, než přestane být cizím odhadem. Popisek vlevo
+           a počet vpravo jsou povinné, délka pásku nesmí nést údaj sama. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Runway sample</span>
+        <div class="hstack mt1">
+          <div class="phases vzorek grow" data-p="pasek" role="img"
+               aria-label="Runway sample, 2 of 5 answered proposals, borrowed weight">
+            <i class="done"></i><i class="done"></i><i></i><i></i><i></i>
+          </div>
+          <span class="lbl nowrap" data-p="vzorek">2 of 5</span>
+        </div>
+        <div class="pod mt1" data-p="proc">
+          Borrowed 40 % until five replies, 3 replies to go.
+        </div>
+      </div>
+
+      <!-- BOK 3: kolik jich leží v které fázi jednání a za kolik.
+           Rozepsaná je práce pro mě, odeslaná čekání, zbytek doklad. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">By state</span>
+        <div class="list tight" data-p="ppStavy">
+          <div class="row"><span class="k">Draft 0</span><span class="v muted">0</span></div>
+          <div class="row"><span class="k">Sent 1</span><span class="v tab">40,000</span></div>
+          <div class="row"><span class="k">Accepted 1</span><span class="v tab">60,000</span></div>
+          <div class="row"><span class="k">Rejected 1</span><span class="v tab">20,000</span></div>
+        </div>
       </div>
 
     </div>

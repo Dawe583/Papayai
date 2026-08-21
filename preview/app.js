@@ -302,17 +302,17 @@ window.Etalon = window.Etalon || {};
         var auto = D.db.nastaveni.skin !== 'skin-den' && D.db.nastaveni.skin !== 'skin-noc';
         return '<button class="slot bok-p skin-radek" data-skin tabindex="-1"' +
           ' role="switch" aria-checked="' + (noc ? 'true' : 'false') + '"' +
-          ' aria-label="Tmavý skin, teď ' + (auto ? 'podle systému' : 'ručně') +
-          ', podržením zpátky pod systém">' +
+          ' aria-label="Dark skin, now ' + (auto ? 'on the system' : 'manual') +
+          ', hold to put it back on the system">' +
           '<svg width="20" height="20" viewBox="0 0 24 24">' + p.ico + '</svg>' +
-          '<span class="nm">' + (noc ? 'Noc' : 'Den') +
-          ', ' + (auto ? 'systém' : 'ručně') + '</span></button>';
+          '<span class="nm">' + (noc ? 'Night' : 'Day') +
+          ', ' + (auto ? 'system' : 'manual') + '</span></button>';
       }
       var on = !!p.kam && p.kam === aktivni;
       var cil = p.kam ? ' data-go="' + p.kam + '"' : ' data-nahraj';
       var popis = p.kam
         ? (p.klic ? ' aria-keyshortcuts="' + p.klic + '"' : '')
-        : ' aria-label="Nahrát zápis, drž"';
+        : ' aria-label="Record a note, hold"';
       return '<button class="slot bok-p' + (on ? ' on' : '') + '"' + cil +
         (on ? ' aria-current="page"' : '') +
         ' tabindex="' + (on ? '0' : '-1') + '"' + popis + '>' +
@@ -376,7 +376,7 @@ window.Etalon = window.Etalon || {};
           // Popisek nese i druhou tvář medailonu. Tažení nahoru se nedá
           // nahmatat ani přečíst, takže by o úkonech jinak nikdo nevěděl.
           '<button class="medallion" data-medailon' +
-          ' aria-label="Hlavní nabídka, šipkou nahoru úkony">' +
+          ' aria-label="Main menu, arrow up for actions">' +
           '<i class="ring"></i><i class="face"><i class="logo"></i></i></button>';
       }
 
@@ -429,24 +429,36 @@ window.Etalon = window.Etalon || {};
 
   var STUL_TEXTY = {
     uvod: {
-      popis: 'Ovládání na stole',
+      popis: 'Desktop controls',
       radky: [
-        ['Seznam vlevo', 'Modul'],
-        ['Šipky vlevo a vpravo', 'Modul vedle'],
-        ['Lomítko, M, A', 'Search, Menu, Actions'],
-        ['Record, držet', 'Capture hlasem']
+        ['List on the left', 'Module'],
+        ['Left and right arrows', 'Next module'],
+        ['Slash, M, A', 'Search, Menu, Actions'],
+        ['Record, hold', 'Capture by voice']
       ]
     },
-    ukony: { popis: 'Klávesou Escape zpátky', radky: null }
+    ukony: { popis: 'Escape goes back', radky: null }
   };
 
   // Věty, které moduly skládají za běhu a posílají do prázdných stavů
   // a nápověd. Ty se vyměnit celé nedají, mění se v nich jen jméno
   // gesta. Delší dvojice musí stát dřív, jinak by ji ta kratší ukousla.
+  //
+  // Levá strana dvojice je věta z fragmentu, takže musí znít slovo od
+  // slova stejně jako tam. Závazné znění drží docs/21-slovnik.md, oddíl
+  // Věty, na které sahá rám; kdo ho ve fragmentu změní, tenhle přepis
+  // tiše vypne a na stole zůstane návod na knoflík, který tam není.
   var STUL_SLOVA = [
-    ['Podrž medailon na liště', 'Drž Record v seznamu'],
-    ['Podrž medailon', 'Drž Record']
+    ['Hold the medallion in the dock', 'Hold Record in the list'],
+    ['Hold the medallion', 'Hold Record']
   ];
+
+  /** Pozná větu o medailonu. Hledá se kus slova, ne celá věta: věta
+      kolem něj se ve fragmentech liší a měnit tenhle test s každou
+      z nich by znamenalo dvě pravdy o jedné větě. */
+  function oMedailonu(t) {
+    return t.indexOf('edallion') >= 0;
+  }
 
   /** Přepíše jméno gesta v textu, který obrazovka právě vypsala.
       Chodí se po textových uzlech, protože věta bývá uvnitř odstavce
@@ -455,7 +467,7 @@ window.Etalon = window.Etalon || {};
     var chodec = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
     var uzel;
     while ((uzel = chodec.nextNode())) {
-      if (uzel.nodeValue.indexOf('edailon') < 0) continue;
+      if (!oMedailonu(uzel.nodeValue)) continue;
       var t = uzel.nodeValue;
       STUL_SLOVA.forEach(function (d) { t = t.split(d[0]).join(d[1]); });
       uzel.nodeValue = t;
@@ -476,7 +488,7 @@ window.Etalon = window.Etalon || {};
     var lbl = null;
     el.querySelectorAll('.lbl').forEach(function (x) {
       if (lbl || x.classList.contains('jen-stul') || x.classList.contains('jen-telefon')) return;
-      if (x.textContent.indexOf('edailon') >= 0) lbl = x;
+      if (oMedailonu(x.textContent)) lbl = x;
     });
     if (!lbl) return;
 
@@ -788,7 +800,7 @@ window.Etalon = window.Etalon || {};
     // Stane se to u rozpracované appky a u staré adresy v odkazu.
     if (!cil) {
       if (jmeno !== DOMOV && pohledy[DOMOV]) { jdi(DOMOV, null, true); return; }
-      rekni('Tahle obrazovka není');
+      rekni('No such screen');
       return;
     }
     if (jmeno === aktualni && id === arg) return;
@@ -876,7 +888,7 @@ window.Etalon = window.Etalon || {};
       el.classList.remove('rozbite');
     } catch (e) {
       el.classList.add('rozbite');
-      rekni('Tahle obrazovka se nepovedla vykreslit');
+      rekni('This screen failed to draw');
       if (window.console) console.error(jmeno, e);
     }
   }
@@ -1032,8 +1044,8 @@ window.Etalon = window.Etalon || {};
   function dialog(nadpis, vyzva, hotovo) {
     var telo = plachta(nadpis,
       '<textarea class="psaci" rows="3" placeholder="' + vyzva + '"></textarea>' +
-      '<div class="center mt3"><button class="pill solid" data-ok>Uložit</button></div>' +
-      '<div class="center mt2"><button class="pill ghost" data-zrus>Zpátky</button></div>');
+      '<div class="center mt3"><button class="pill solid" data-ok>Save</button></div>' +
+      '<div class="center mt2"><button class="pill ghost" data-zrus>Back</button></div>');
     if (!telo) return;
     var pole = telo.querySelector('textarea');
     setTimeout(function () { pole.focus(); }, 280);
@@ -1060,7 +1072,7 @@ window.Etalon = window.Etalon || {};
     seznam.innerHTML = polozky.map(function (p, i) {
       return '<div class="row" role="button" tabindex="0" data-i="' + i + '"><span class="k">' + p.nadpis + '</span>' +
         (p.pod ? '<span class="v muted">' + p.pod + '</span>' : '') + '</div>';
-    }).join('') || '<div class="txt muted mt2">Není z čeho vybrat.</div>';
+    }).join('') || '<div class="txt muted mt2">Nothing to choose from.</div>';
     // Řádky se do seznamu sypou po sobě, ne najednou. Deska si příchod
     // sama nenasadila, protože nese jediný kus, takže je to tady.
     P.lamely(seznam);
@@ -1482,7 +1494,7 @@ window.Etalon = window.Etalon || {};
     if (vterin < 1) {
       // Moc krátké na řeč. Místo prázdné nahrávky se otevře psaní.
       zpet();
-      dialog('Capture', 'Co si mám zapamatovat', function (text) {
+      dialog('Capture', 'What should I remember', function (text) {
         if (!text) return;
         D.novyZapis(text, 'psaní');
         Z.cvak('cedule');
@@ -1491,9 +1503,9 @@ window.Etalon = window.Etalon || {};
       });
       return;
     }
-    D.novyZapis('Nahrávka ' + vterin + ' s', 'hlas');
+    D.novyZapis('Recording ' + vterin + ' s', 'hlas');
     Z.cvak('cedule');
-    rekni('Uloženo, ' + vterin + ' s');
+    rekni('Saved, ' + vterin + ' s');
     jdi('hromadka');
   }
 
@@ -1830,14 +1842,14 @@ window.Etalon = window.Etalon || {};
       stav, jen se smaže ruční zámek a režimy se vyhodnotí znovu. */
   function skinPodSystem() {
     var s = D.db.nastaveni.skin;
-    if (s !== 'skin-den' && s !== 'skin-noc') { rekni('Skin už jde podle systému'); return; }
+    if (s !== 'skin-den' && s !== 'skin-noc') { rekni('Skin already follows the system'); return; }
     D.nastav('skin', 'auto');
     nastavRezimy();
     // Stejný důvod jako ve skin(): posluchači zápisu kreslili nad
     // starou třídou.
     prekresli();
     Z.cvak('kov');
-    rekni('Skin podle systému');
+    rekni('Skin follows the system');
   }
 
   /** Řádek Skin v patě boku. Ťuknutí je ruční přebití proti tomu, co je
@@ -1869,7 +1881,7 @@ window.Etalon = window.Etalon || {};
       var slo = D.db.nastaveni.skin !== 'skin-den' && D.db.nastaveni.skin !== 'skin-noc';
       skin(document.body.classList.contains('skin-noc') ? 'skin-den' : 'skin-noc');
       Z.cvak('kov');
-      if (slo) rekni('Skin ručně, podržením zpátky pod systém');
+      if (slo) rekni('Skin set by hand, hold to put it back');
     });
   }
 
@@ -1883,8 +1895,8 @@ window.Etalon = window.Etalon || {};
   function sitStav() {
     document.body.classList.toggle('offline', navigator.onLine === false);
   }
-  window.addEventListener('online', function () { sitStav(); rekni('Síť je zpátky'); });
-  window.addEventListener('offline', function () { sitStav(); rekni('Bez signálu, data jsou v telefonu'); });
+  window.addEventListener('online', function () { sitStav(); rekni('Back online'); });
+  window.addEventListener('offline', function () { sitStav(); rekni('No signal, your data is in the phone'); });
 
   // ============================================================
   // NÁLEZY ZVENKU
@@ -2660,8 +2672,8 @@ window.Etalon = window.Etalon || {};
       // registrace spadla, appka přestala jet offline a v konzoli
       // nebylo ani slovo. Chyba se proto vypisuje.
       navigator.serviceWorker.register('/sw.js').catch(function (chyba) {
-        console.error('servisní obsluha se nezaregistrovala, appka ' +
-          'nepojede offline:', chyba);
+        console.error('the service worker did not register, the app ' +
+          'will not run offline:', chyba);
       });
     });
   }

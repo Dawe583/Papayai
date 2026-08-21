@@ -86,18 +86,77 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function q(el, klic) { return el ? el.querySelector('[data-p="' + klic + '"]') : null; }
 
+  /** Do značek nesmí nic syrového. Text zápisu i název zakázky se píšou
+      rukou a můžou v sobě mít cokoli. */
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /** Zápis značek jen tehdy, když se opravdu liší. Kresli() běží při
+      každé změně dat a zbytečné přepsání by shodilo zaostření. */
+  function slozeni(el, kod) {
+    if (!el || el.dataset.slozeno === kod) return el;
+    el.innerHTML = kod;
+    el.dataset.slozeno = kod;
+    return el;
+  }
+
+  function radekBoku(k, v) {
+    return '<div class="row"><span class="k">' + esc(k) + '</span>' +
+      (v ? '<span class="v tab">' + esc(v) + '</span>' : '') + '</div>';
+  }
+
+  /** Fronta Inboxu do BOKU. Řádek úkonu říká, KOLIK zápisů se zařadí;
+      který je který, se z něj přečíst nedá, a bez toho je Zařadit Inbox
+      ťuknutí naslepo. Čtyři řádky a dost: je to fronta k nahlédnutí,
+      ne druhý Inbox. */
+  function kodInboxu() {
+    var ceka = cekaVInboxu();
+    if (!ceka.length) {
+      return '<span class="lbl">In Inbox</span>' +
+        '<div class="pod mt1">Nothing is waiting.</div>';
+    }
+    var radky = ceka.slice(0, 4).map(function (w) {
+      return radekBoku(w.text, D.pred(w.cas));
+    }).join('');
+    var zbyva = ceka.length - 4;
+    return '<span class="lbl">In Inbox</span>' +
+      '<div class="list tight mt1">' + radky + '</div>' +
+      (zbyva > 0 ? '<div class="pod mt1">' + D.kusy(zbyva, 'more note') + '.</div>' : '');
+  }
+
+  /** Co se dá vystavit, do BOKU. Řádek úkonu nese jedinou zakázku, tu
+      s nejvyšší částkou, protože podklad se otevírá s ní v ruce. Kolik
+      jich čeká celkem a za kolik, se z něj nepozná. */
+  function kodFaktur() {
+    var radky = [];
+    var celkem = 0;
+    D.db.zakazky.forEach(function (z) {
+      if (!z) return;
+      var castka = D.kFakturaci(z);
+      if (castka <= 0) return;
+      celkem += castka;
+      radky.push(radekBoku((z.cislo ? z.cislo + ' ' : '') +
+        (D.jmenoKlienta(z.klient) || z.nazev || 'No name'),
+        D.cislo(castka) + ' Kč'));
+    });
+    if (!radky.length) {
+      return '<span class="lbl">To invoice</span>' +
+        '<div class="pod mt1">No finished work.</div>';
+    }
+    return '<span class="lbl">To invoice</span>' +
+      '<div class="list tight mt1">' + radky.join('') +
+      radekBoku('Total', D.cislo(celkem) + ' Kč') + '</div>';
+  }
+
   /** Zápis textu jen tehdy, když se opravdu liší. Kresli() běží při každé
       změně dat a zbytečný zápis by shodil výběr textu pod prstem. */
   function pis(el, klic, text) {
     var x = q(el, klic);
     if (x && x.textContent !== text) x.textContent = text;
     return x;
-  }
-
-  function kusy(n, jeden, dva, pet) {
-    if (n === 1) return n + ' ' + jeden;
-    if (n >= 2 && n <= 4) return n + ' ' + dva;
-    return n + ' ' + pet;
   }
 
   // ============================================================
@@ -185,8 +244,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function stavInboxu() {
     var ceka = cekaVInboxu();
-    if (!ceka.length) return { lze: false, pod: 'Inbox je prázdný' };
-    return { lze: true, pod: kusy(ceka.length, 'zápis', 'zápisy', 'zápisů') + ' podle návrhu' };
+    if (!ceka.length) return { lze: false, pod: 'Inbox is empty' };
+    return { lze: true, pod: D.kusy(ceka.length, 'note') + ' by the guess' };
   }
 
   /** Zakázka, ze které jde vystavit nejvíc. Podklad se otevírá s ní
@@ -209,8 +268,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Rozpracovaná práce podklad neudělá. Typ ceny zanikl, takže se
     // fakturuje jedině předaná zakázka se sjednanou cenou a tady nesmí
     // stát nabídka, ze které by vypadla nula.
-    if (!k) return { lze: false, pod: 'Není hotová práce k vystavení' };
-    var jmeno = D.jmenoKlienta(k.z.klient) || k.z.nazev || 'Bez názvu';
+    if (!k) return { lze: false, pod: 'No finished work to invoice' };
+    var jmeno = D.jmenoKlienta(k.z.klient) || k.z.nazev || 'No name';
     return {
       lze: true,
       pod: (k.z.cislo ? k.z.cislo + ' ' : '') + jmeno + ', ' + D.cislo(k.castka) + ' Kč'
@@ -229,14 +288,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Od a do jednou větou. Rok se nepíše, minulý týden je vždycky letos,
-      a měsíc jen jednou, když je stejný: "3. až 9. srpna" se čte líp než
-      dvakrát celé datum. */
+      a měsíc jen jednou, když je stejný: "Aug 3 to 9" se čte líp než
+      dvakrát celé datum. Tvar data skládá data.js, tady se jen spojuje. */
   function rozsah(ob) {
     if (!ob.od || !ob.do) return '';
     var a = D.zDne(ob.od);
     var b = D.zDne(ob.do);
-    if (a.getMonth() === b.getMonth()) return a.getDate() + '. až ' + D.datum(ob.do);
-    return D.datum(ob.od) + ' až ' + D.datum(ob.do);
+    if (a.getMonth() === b.getMonth()) return D.datumKratce(ob.od) + ' to ' + b.getDate();
+    return D.datumKratce(ob.od) + ' to ' + D.datumKratce(ob.do);
   }
 
   function stavReportu() {
@@ -248,7 +307,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // prázdno prostě prázdno.
     var venku = tym().lide.some(function (x) { return x && x.commitu; });
     if (r.prazdny && !venku) {
-      return { lze: false, pod: 'Minulý týden se nic nestalo' };
+      return { lze: false, pod: 'Nothing happened last week' };
     }
     return { lze: true, pod: rozsah(ob) };
   }
@@ -262,11 +321,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function novyZapis() {
     var a = A();
     if (!a) return;
-    a.dialog('Capture', 'Co si mám zapamatovat', function (text) {
+    a.dialog('Capture', 'What should I remember', function (text) {
       if (!text) return;
       D.novyZapis(text, 'psaní');
       Z.cvak('cedule');
-      rekni('V Inboxu');
+      rekni('In Inbox');
     });
   }
 
@@ -282,8 +341,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // nepřepnula, takže bez toho není na desce vidět, že se něco událo.
     P.zamackni(radek);
     var veta = slepych
-      ? 'Zařazeno ' + n + ', z toho ' + slepych + ' bez zakázky'
-      : 'Zařazeno ' + kusy(n, 'zápis', 'zápisy', 'zápisů');
+      ? 'Filed ' + n + ', ' + slepych + ' of them without a job'
+      : 'Filed ' + D.kusy(n, 'note');
     rekni(veta);
     oznam(veta);
   }
@@ -420,6 +479,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       oznac(el, 'report', s);
 
       oznac(el, 'zakazka', vzdy());
+
+      // BOK. Dvě fronty, ze kterých se skládají údaje pod názvy úkonů:
+      // co leží v Inboxu a co se dá vystavit.
+      slozeni(q(el, 'ukonyInbox'), kodInboxu());
+      slozeni(q(el, 'ukonyFaktury'), kodFaktur());
 
       // Úkony dosednou po jednom, ale jen při vstupu na obrazovku.
       // Do 20. srpna ležely řádky rovnou na ploše a pořadí jim rozdával

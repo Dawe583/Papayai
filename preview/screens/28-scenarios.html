@@ -232,15 +232,15 @@
 
         <div class="mira mt2" data-p="mira">
           <div class="kraj l">
-            <span class="lbl">Před</span>
+            <span class="lbl">Before</span>
             <div class="num tab" data-p="predTydnu">19</div>
           </div>
           <div class="stred">
             <div class="hero sm" data-p="rozdil">+23</div>
-            <span class="lbl" data-p="jednotka">týdnů</span>
+            <span class="lbl" data-p="jednotka">weeks</span>
           </div>
           <div class="kraj p">
-            <span class="lbl">Po</span>
+            <span class="lbl">After</span>
             <div class="num tab" data-p="poTydnu">42</div>
           </div>
         </div>
@@ -252,8 +252,8 @@
              schválně stejně vysoký jako měřidlo: přepnutí stavu nesmí
              posunout pult, na který míří palec. -->
         <div class="center mt2" data-p="obzor" hidden>
-          <div class="hero sm" data-p="obzorSlovo">Přes rok</div>
-          <span class="lbl" data-p="obzorLbl">runway po scénáři</span>
+          <div class="hero sm" data-p="obzorSlovo">Over a year</div>
+          <span class="lbl" data-p="obzorLbl">runway after the scenario</span>
         </div>
 
         <!-- Dva pruhy proti témuž obzoru, tedy dvanácti měsícům simulace.
@@ -261,19 +261,19 @@
              pruhu, ne pod číslem v měřidle: patří k té délce, ne k cifře. -->
         <div class="pruhy mt2" data-p="pruhy">
           <div class="q-pruh-hlava">
-            <span>Před scénářem</span>
-            <span class="hodnota" data-p="predKdy">do 20. 12.</span>
+            <span>Before the scenario</span>
+            <span class="hodnota" data-p="predKdy">until Dec 20</span>
           </div>
           <div class="q-pruh pred" role="img" data-p="pruhPred"
-               aria-label="Runway před scénářem, podíl z dvanácti měsíců">
+               aria-label="Runway before the scenario, share of twelve months">
             <i class="dil" style="--hodnota: 37%"></i>
           </div>
           <div class="q-pruh-hlava">
-            <span>Po scénáři</span>
-            <span class="hodnota" data-p="poKdy">do 30. 5.</span>
+            <span>After the scenario</span>
+            <span class="hodnota" data-p="poKdy">until May 30</span>
           </div>
           <div class="q-pruh" role="img" data-p="pruhPo"
-               aria-label="Runway po scénáři, podíl z dvanácti měsíců">
+               aria-label="Runway after the scenario, share of twelve months">
             <i class="dil" style="--hodnota: 81%"></i>
           </div>
         </div>
@@ -281,13 +281,14 @@
         <!-- Dopad v korunách. Štítek, ne věta v odstavci: je to údaj,
              a barva na něm znamená znaménko, nic jiného. -->
         <div class="dopad mt2" data-p="dopad">
-          <span class="q-chip uspech prijel" data-p="dopadStitek">Do roka o 300 000 Kč víc</span>
+          <span class="q-chip uspech prijel" data-p="dopadStitek">Plus 300,000 Kč within a year</span>
         </div>
 
         <div class="pod mt2" data-p="reci">
-          <div class="veta dlouha">Paušál se do runway počítá jako jistý příjem.
-            Dokud není podepsaný, je to slib, a slib se dá vypovědět mailem.</div>
-          <div class="veta vic" data-akce="vice">Celé znění</div>
+          <div class="veta dlouha">A retainer counts into the runway as committed
+            income. Until it is signed it is a promise, and a promise can be
+            cancelled by email.</div>
+          <div class="veta vic" data-akce="vice">Full wording</div>
         </div>
 
       </div>
@@ -296,14 +297,14 @@
            tak je tady jediné tlačítko celé appky na téhle obrazovce
            a pult je pryč. Dvě vystouplé věci naráz nikdy. -->
       <div data-p="vyzva" hidden>
-        <div class="title mt3">Nevím, co máš na účtu</div>
+        <div class="title mt3">No account balance yet</div>
         <div class="txt dim mt2">
-          Scénář počítá, o kolik se runway posune. Runway je zůstatek,
-          ze kterého se každý měsíc odečte odtok a přičte příjem. Bez
-          zůstatku není od čeho měřit posun.
+          A scenario counts how far the runway moves. Runway is the balance
+          minus burn plus income, month by month. Without a balance there is
+          nothing to measure the move from.
         </div>
         <div class="mt3">
-          <button class="q-btn plny akcent" data-go="nastaveni">Doplnit stav účtu</button>
+          <button class="q-btn plny akcent" data-go="nastaveni">Add account balance</button>
         </div>
       </div>
 
@@ -318,14 +319,14 @@
           <div class="q-karta-telo">
           <div class="paka" data-paka="zakazka" role="slider" tabindex="0"
                style="--hodnota: 67%"
-               aria-label="Vezmu zakázku" aria-valuemin="0" aria-valuemax="300000"
-               aria-valuenow="200000" aria-valuetext="200 000 Kč">
+               aria-label="I take a job" aria-valuemin="0" aria-valuemax="300000"
+               aria-valuenow="200000" aria-valuetext="200,000 Kč">
             <div class="hlava">
-              <span class="lbl">Zakázka</span>
-              <span class="hod">200 000 Kč</span>
+              <span class="lbl">Job</span>
+              <span class="hod">200,000 Kč</span>
             </div>
             <div class="q-jezdec">
-              <span class="q-jezdec-popis">200 000</span>
+              <span class="q-jezdec-popis">200,000</span>
               <div class="q-jezdec-draha">
                 <i class="q-jezdec-dil"></i>
                 <i class="q-jezdec-ryska" style="left: 0%"></i>
@@ -339,14 +340,14 @@
           </div>
           <div class="paka nula" data-paka="klient" role="slider" tabindex="0"
                style="--hodnota: 0%"
-               aria-label="Ztratím klienta" aria-valuemin="0" aria-valuemax="3"
-               aria-valuenow="0" aria-valuetext="nikdo">
+               aria-label="I lose a client" aria-valuemin="0" aria-valuemax="3"
+               aria-valuenow="0" aria-valuetext="nobody">
             <div class="hlava">
-              <span class="lbl">Ztráta klienta</span>
-              <span class="hod">nikdo</span>
+              <span class="lbl">Client lost</span>
+              <span class="hod">nobody</span>
             </div>
             <div class="q-jezdec">
-              <span class="q-jezdec-popis">nikdo</span>
+              <span class="q-jezdec-popis">nobody</span>
               <div class="q-jezdec-draha">
                 <i class="q-jezdec-dil"></i>
                 <i class="q-jezdec-ryska" style="left: 0%"></i>
@@ -360,14 +361,14 @@
           </div>
           <div class="paka" data-paka="pausal" role="slider" tabindex="0"
                style="--hodnota: 40%"
-               aria-label="Sjednám paušál" aria-valuemin="0" aria-valuemax="30000"
-               aria-valuenow="12000" aria-valuetext="12 000 Kč">
+               aria-label="I sign a retainer" aria-valuemin="0" aria-valuemax="30000"
+               aria-valuenow="12000" aria-valuetext="12,000 Kč">
             <div class="hlava">
-              <span class="lbl">Měsíční paušál</span>
-              <span class="hod">12 000 Kč</span>
+              <span class="lbl">Monthly retainer</span>
+              <span class="hod">12,000 Kč</span>
             </div>
             <div class="q-jezdec">
-              <span class="q-jezdec-popis">12 000</span>
+              <span class="q-jezdec-popis">12,000</span>
               <div class="q-jezdec-draha">
                 <i class="q-jezdec-dil"></i>
                 <i class="q-jezdec-ryska" style="left: 0%"></i>
@@ -381,14 +382,14 @@
           </div>
           <div class="paka nula" data-paka="volno" role="slider" tabindex="0"
                style="--hodnota: 0%"
-               aria-label="Vezmu si volno" aria-valuemin="0" aria-valuemax="8"
-               aria-valuenow="0" aria-valuetext="žádné">
+               aria-label="I take time off" aria-valuemin="0" aria-valuemax="8"
+               aria-valuenow="0" aria-valuetext="none">
             <div class="hlava">
-              <span class="lbl">Volno</span>
-              <span class="hod">žádné</span>
+              <span class="lbl">Time off</span>
+              <span class="hod">none</span>
             </div>
             <div class="q-jezdec">
-              <span class="q-jezdec-popis">žádné</span>
+              <span class="q-jezdec-popis">none</span>
               <div class="q-jezdec-draha">
                 <i class="q-jezdec-dil"></i>
                 <i class="q-jezdec-ryska" style="left: 0%"></i>
@@ -408,8 +409,8 @@
              a je to pult. Ukáže se jen tehdy, když je z čeho zakázku
              založit, tedy když je zatažená páka Zakázka. -->
         <div class="pod mt2" data-p="spodek">
-          Nic se neukládá.
-          <span class="cesta" data-akce="doNove" data-p="cesta">Založit z toho zakázku</span>
+          Nothing is saved.
+          <span class="cesta" data-akce="doNove" data-p="cesta">Start a job from this</span>
         </div>
 
       </div>

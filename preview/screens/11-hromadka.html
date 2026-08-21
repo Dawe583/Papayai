@@ -173,9 +173,9 @@
       <span class="q-tabs podtrzene filtr mt3" data-p="filtr">
         <i class="q-tabs-ukazatel" style="--tab-x: 5%; --tab-w: 40%"></i>
         <button class="q-tab" type="button" data-akce="kdo" data-kdo="ja"
-                aria-selected="true">Já</button>
+                aria-selected="true">Me</button>
         <button class="q-tab" type="button" data-akce="kdo" data-kdo="vsichni"
-                aria-selected="false">Všichni</button>
+                aria-selected="false">Everyone</button>
       </span>
 
       <!-- BOK: otevřený zápis jako karta. Karta má vlastní hranici, takže
@@ -185,13 +185,13 @@
         <div class="q-karta-hlava">
           <span class="q-avatar mala" aria-hidden="true" data-p="otevrenyIni">D</span>
           <span class="telo">
-            <span class="nadpis">Otevřený zápis</span>
-            <span class="podnadpis" data-p="otevrenyKde">Zařazeno k 001 Klient A, z hlasu, před 2 h</span>
+            <span class="nadpis">Open note</span>
+            <span class="podnadpis" data-p="otevrenyKde">Filed to 001 Client A, from voice, 2 h ago</span>
           </span>
         </div>
-        <div class="q-karta-telo txt" data-p="otevrenyText">Do pipeline přidat scoring leadů podle oboru a velikosti firmy.</div>
+        <div class="q-karta-telo txt" data-p="otevrenyText">Add lead scoring to the pipeline by industry and company size.</div>
         <div class="q-karta-pata">
-          <button class="q-btn holy" type="button" data-akce="prirad" data-p="otevrenyKdo">Zapsal David</button>
+          <button class="q-btn holy" type="button" data-akce="prirad" data-p="otevrenyKdo">Captured by David</button>
         </div>
       </div>
 
@@ -199,26 +199,26 @@
         <button class="q-polozka klik" type="button" data-akce="zarad" data-id="w1">
           <span class="q-avatar mala">D</span>
           <span class="telo">
-            <span>Scoring do pipeline</span>
-            <span class="druhy">vypadá to na 001 Klient A, před 2 h</span>
+            <span>Lead scoring in the pipeline</span>
+            <span class="druhy">looks like 001 Client A, 2 h ago</span>
           </span>
-          <span class="akce"><span class="q-chip mala"><i class="tecka"></i>hlas</span></span>
+          <span class="akce"><span class="q-chip mala"><i class="tecka"></i>voice</span></span>
         </button>
         <button class="q-polozka klik" type="button" data-akce="zarad" data-id="w2">
           <span class="q-avatar mala">D</span>
           <span class="telo">
-            <span>Ozvat se v pátek</span>
-            <span class="druhy">vypadá to na 005 Klient E, před 4 h</span>
+            <span>Get back to them on Friday</span>
+            <span class="druhy">looks like 005 Client E, 4 h ago</span>
           </span>
-          <span class="akce"><span class="q-chip mala"><i class="tecka"></i>psaní</span></span>
+          <span class="akce"><span class="q-chip mala"><i class="tecka"></i>typed</span></span>
         </button>
         <button class="q-polozka klik" type="button" data-akce="zarad" data-id="w3">
           <span class="q-avatar mala">D</span>
           <span class="telo">
-            <span>Fotky z provozu</span>
-            <span class="druhy">vypadá to na 003 Klient C, včera</span>
+            <span>Photos from the site</span>
+            <span class="druhy">looks like 003 Client C, yesterday</span>
           </span>
-          <span class="akce"><span class="q-chip mala"><i class="tecka"></i>sdílení</span></span>
+          <span class="akce"><span class="q-chip mala"><i class="tecka"></i>shared</span></span>
         </button>
       </div>
 
@@ -238,15 +238,48 @@
            nestal. -->
       <div class="q-toast mt3" data-p="toast" role="status" hidden>
         <span data-p="toastText"></span>
-        <button class="akce" type="button" data-akce="zpet">Zpět</button>
+        <button class="akce" type="button" data-akce="zpet">Undo</button>
       </div>
 
       <div class="center mt3">
-        <button class="q-btn obrys" type="button" data-akce="rucne">Psát rukou</button>
+        <button class="q-btn obrys" type="button" data-akce="rucne">Write by hand</button>
       </div>
 
       <div class="center mt2" data-p="potvrdit">
-        <button class="q-btn plny akcent" type="button" data-akce="potvrdit">Potvrdit vše</button>
+        <button class="q-btn plny akcent" type="button" data-akce="potvrdit">Confirm all</button>
+      </div>
+
+      <!-- BOK. Tři rozpady téže hromádky, tedy tři sloupce vedle ČELA
+           na 1920 (docs/20-upgrade.md, rozhodnutí 1): čím zápisy přišly,
+           kam spadnou a kdo je nasbíral. Otevřený zápis je čtvrtý bok
+           a stojí výš, protože přijde s cílem z hledání a je to čtení,
+           ne počet.
+
+           Kam to spadne je z těch tří to hlavní: Potvrdit vše je jedno
+           ťuknutí a po něm je pozdě. -->
+      <div class="deska-bok mt3" data-p="hromadkaZdroje">
+        <span class="lbl">By source</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Voice</span><span class="v tab">1</span></div>
+          <div class="row"><span class="k">Typed</span><span class="v tab">1</span></div>
+          <div class="row"><span class="k">Shared</span><span class="v tab">1</span></div>
+        </div>
+      </div>
+
+      <div class="deska-bok mt3" data-p="hromadkaCile">
+        <span class="lbl">Where it lands</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">001 Client A</span><span class="v tab">1</span></div>
+          <div class="row"><span class="k">005 Client E</span><span class="v tab">1</span></div>
+          <div class="row"><span class="k">003 Client C</span><span class="v tab">1</span></div>
+        </div>
+      </div>
+
+      <div class="deska-bok mt3" data-p="hromadkaLide">
+        <span class="lbl">By person</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">David</span><span class="v tab">3</span></div>
+        </div>
       </div>
 
     </div>

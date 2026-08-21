@@ -90,11 +90,14 @@ window.Etalon = window.Etalon || {};
   // FÁZE ZAKÁZKY. Přesně ty moje, viz docs/02-moduly.md.
   // ============================================================
 
-  var FAZE = ['poptávka', 'hovor', 'nabídka', 'záloha', 'stavba',
-              'předání', 'doplaceno', 'péče'];
+  // Jména fází jsou popisek na displeji, ne klíč v datech: zakázka nese
+  // pořadové číslo (z.faze), takže je překlad výměna slova a nic jiného.
+  // Slova drží glosář docs/21-slovnik.md, pořadí je závazné.
+  var FAZE = ['inquiry', 'call', 'proposal', 'deposit', 'build',
+              'handover', 'paid', 'care'];
 
   /** Od téhle fáze dál je práce hotová a dá se fakturovat. */
-  var FAZE_PREDANO = FAZE.indexOf('předání');
+  var FAZE_PREDANO = FAZE.indexOf('handover');
 
   /** Ceny "od" podle dsak.tech, tedy spodní hranice, pod kterou se nechodí.
       Vrací se nová kopie při každém volání, protože jinak by osivo
@@ -1463,67 +1466,104 @@ window.Etalon = window.Etalon || {};
   ];
 
   // ============================================================
-  // FORMÁTY. Česky, s pevnou mezerou v tisících.
+  // FORMÁTY. Anglicky, s čárkou v tisících. Tabulku drží
+  // docs/21-slovnik.md, oddíl Formáty.
+  //
+  // MĚNA ZŮSTÁVÁ Kč, a je to rozhodnutí, ne opomenutí: fakturuje se
+  // v korunách a CZK na faktuře pro českého klienta vypadá jako cizí
+  // měna. Anglicky je tvar čísla, ne peníze samotné, takže kc() níž
+  // mění jen číslo (potvrzeno 21. srpna).
+  //
+  // JMÉNA FUNKCÍ ZŮSTÁVAJÍ ČESKÁ. Mění se to, co vracejí. Přejmenovat
+  // je znamená sáhnout do devatenácti modulů, a to je jiná práce než
+  // překlad jednoho formátu.
   // ============================================================
 
-  var MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června',
-                'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
-  var MESICE_1 = ['Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen',
-                  'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec'];
+  // Čeština má na měsíc dva tvary, druhý pád do data ("15. srpna")
+  // a první do nadpisu ("Srpen"), angličtina jeden. Obě pole proto
+  // nesou totéž a MESICE_1 je jen druhé jméno pro MESICE: zrušit ho
+  // by znamenalo přepsat volající moduly, a dvě pole s opsaným obsahem
+  // by se dřív nebo později rozešla.
+  var MESICE = ['January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'];
+  var MESICE_1 = MESICE;
   // Zkratky měsíců na osu grafu. Byly to římské číslice a byla to vada:
   // na stupnici grafu je má kdo přečíst za desetinu vteřiny a VIII proti
   // VII se od sebe pozná až po slabikování. Tři písmena z názvu měsíce
   // se čtou rovnou, protože to není číslo k luštění, ale jméno.
-  var MESICE_3 = ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn',
-                  'čvc', 'srp', 'zář', 'říj', 'lis', 'pro'];
-  var DNY = ['Neděle', 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota'];
-  var DNY_2 = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'];
+  var MESICE_3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var DNY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday',
+             'Friday', 'Saturday'];
+  // Zkratka dne má anglicky tři písmena, ne dvě: Tu a Th se od sebe na
+  // dvou písmenech nepoznají tak rychle jako Tue a Thu.
+  var DNY_2 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
+  // Tisíce dělí čárka, ne pevná mezera. \B na začátku drží znaménko
+  // mimo hru, takže záporné číslo nezačne čárkou.
   function cislo(n) {
-    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
 
+  /** Datum dlouhé, tedy August 15. Rok se nepíše: appka mluví o tom, co
+      leží kolem dneška, a rok by na každém řádku jen přibyl. */
   function datum(s) {
     if (!s) return '';
     var d = zDne(s);
-    return d.getDate() + '. ' + MESICE[d.getMonth()];
+    return MESICE[d.getMonth()] + ' ' + d.getDate();
   }
 
+  /** Datum krátké, tedy Aug 15. Česky to bylo 15. 8., anglicky se číslo
+      měsíce nepíše: 8/15 a 15/8 znamená každé něco jiného podle toho,
+      kdo se dívá, kdežto zkratka měsíce je jednoznačná všude. */
   function datumKratce(s) {
     if (!s) return '';
     var d = zDne(s);
-    return d.getDate() + '. ' + (d.getMonth() + 1) + '.';
+    return MESICE_3[d.getMonth()] + ' ' + d.getDate();
   }
 
-  /** Počet dní česky. Jeden den, dva dny, pět dní. */
+  /** Množné číslo anglicky, jedno místo pro celou appku.
+
+      Čeština má tři tvary (1, 2 az 4, 5 a víc), angličtina dva: jednička
+      a všechno ostatní. Nula bere množný tvar, tedy 0 jobs, ne 0 job.
+
+      Moduly si tohle pravidlo psaly každý sám (kusy(n, jedna, dve, pet)),
+      což bylo za tří tvarů obhajitelné a za dvou už není: devatenáct
+      opisů jednoho if je devatenáct míst, kde se dá splést. Druhý tvar
+      se dá vynechat tam, kde stačí přidat s. Kde nestačí, tedy u person
+      a people nebo u vlastního tvaru, se napíše. */
+  function kusy(n, jeden, vic) {
+    return n + ' ' + (n === 1 ? jeden : (vic || jeden + 's'));
+  }
+
+  /** Počet dní, tedy 1 day, 2 days. */
   function dnu(n) {
-    if (n === 1) return '1 den';
-    if (n < 5) return n + ' dny';
-    return n + ' dní';
+    return kusy(n, 'day');
   }
 
-  /** Jak dávno to bylo. Sedmý pád, tedy před jedním dnem, před dvěma dny. */
+  /** Jak dávno to bylo. Dnešek a včerejšek mají vlastní slovo, protože
+      se čtou rychleji než číslo. */
   function predDny(n) {
-    if (n === 0) return 'dnes';
-    if (n === 1) return 'včera';
-    return 'před ' + n + ' dny';
+    if (n === 0) return 'today';
+    if (n === 1) return 'yesterday';
+    return dnu(n) + ' ago';
   }
 
-  /** Kolik dní zbývá, česky a bez čísla, když je to dnes nebo zítra. */
+  /** Kolik dní zbývá, a bez čísla, když je to dnes nebo zítra. */
   function zbyva(s) {
     if (!s) return '';
     var r = Math.round((zDne(s) - dnes()) / DEN);
-    if (r === 0) return 'dnes';
-    if (r === 1) return 'zítra';
-    if (r > 0) return 'za ' + dnu(r);
+    if (r === 0) return 'today';
+    if (r === 1) return 'tomorrow';
+    if (r > 0) return 'in ' + dnu(r);
     return predDny(-r);
   }
 
   function pred(ms) {
     var r = Date.now() - ms;
     var h = Math.floor(r / 3600000);
-    if (h < 1) return 'před ' + Math.max(1, Math.floor(r / 60000)) + ' min';
-    if (h < 24) return 'před ' + h + ' h';
+    if (h < 1) return Math.max(1, Math.floor(r / 60000)) + ' min ago';
+    if (h < 24) return h + ' h ago';
     return predDny(Math.floor(h / 24));
   }
 
@@ -3211,12 +3251,12 @@ window.Etalon = window.Etalon || {};
   var STAVY = ['hori', 'dela', 'ceka'];
 
   function nazvyStavu() {
-    return { hori: 'hoří', dela: 'dělá se', ceka: 'čeká' };
+    return { hori: 'urgent', dela: 'in progress', ceka: 'waiting' };
   }
 
   // Od zálohy dál se na zakázce pracuje. Před ní se čeká na klienta,
   // tedy na odpověď na poptávku, na hovor nebo na nabídku.
-  var FAZE_PRACE = FAZE.indexOf('záloha');
+  var FAZE_PRACE = FAZE.indexOf('deposit');
 
   /** Stav zakázky v rozdělovníku. Termín přebíjí fázi: co má termín
       dnes nebo v minulosti, hoří, ať je to rozdělané, nebo ne. */
@@ -3776,6 +3816,10 @@ window.Etalon = window.Etalon || {};
     cislo: cislo, datum: datum,
     datumKratce: datumKratce, zbyva: zbyva, pred: pred,
     dnu: dnu, predDny: predDny,
+    // Množné číslo pro celou appku. Moduly si ho braly každý po svém,
+    // odsud ho volají jako D.kusy(n, 'job') a druhý tvar dopíšou jen
+    // tam, kde nestačí přidat s. Viz docs/21-slovnik.md.
+    kusy: kusy,
 
     zakazka: zakazka, klient: klient, jmenoKlienta: jmenoKlienta,
     popisZakazky: popisZakazky, zive: zive, vPeci: vPeci, archiv: archiv,

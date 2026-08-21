@@ -412,3 +412,458 @@
   --graf-krok-max: 48px;
   --graf-podil-mezery: 0.45;
 }
+
+/* ============================================================
+   ANATOMIE Z RECHARTU
+
+   Druhá půlka téhle vrstvy. První půlka výš srovnala ROZMĚR kresby mezi
+   telefonem a stolem; tahle přidává to, co kresba dat neměla vůbec:
+   bublinu s hodnotou, tiché vodicí linky, popisek osy, legendu, plochu
+   pod čárou, prázdný stav a čtyři nové typy kresby.
+
+   Zdroj je recharts 3.10.1 (npm pack do scratchpadu, do repozitáře
+   z něj nejde ani soubor). Nepřebírá se kód, Recharts je React
+   a Papayai je jeden soubor bez sestavovacího řetězce; přebírá se
+   anatomie, tedy z čeho se graf skládá: CartesianGrid, XAxis, YAxis,
+   Tooltip, Cursor, Legend, Area, Line, Pie.
+
+   ROZMĚR SE NEMĚNÍ ANI O BOD. Všechno, co sem přibylo, je barva,
+   vrstva nad kresbou nebo prvek mimo tok. Sloupec grafu a buňku mřížky
+   měří preview/shoda.js na celý bod mezi 402 a 1440 a roztažený graf
+   na stole byla Davidova původní stížnost. Interaktivita jde do
+   bubliny a do zvýraznění, ne do rozměru.
+
+   ŽÁDNÝ DOTAZ NA ŠÍŘKU OKNA. Ani jeden, nikde v téhle vrstvě. Kdo chce
+   vědět, kolik je kolem místa, ať se zeptá dat.
+   ============================================================ */
+
+:root {
+  /* Jiskra do řádku seznamu. Sto dvacet bodů je půl pruhu, řádek nese
+     vedle ní ještě jméno a číslo; osmnáct bodů je výška řady týdnů,
+     jakou dneska kreslí GitHub (32-github.html:148), aby jiskra a řada
+     týdnů stály v jednom seznamu vedle sebe a nekopaly do sebe. */
+  --jiskra-sirka: 120px;
+  --jiskra-pas: 18px;
+
+  /* Prstenec podílů. Devadesát šest bodů je čtverec, který se vejde do
+     dráhy boku (270 bodů) i vedle textu na telefonu, tah dvanáct je
+     osmina průměru: tenčí prstenec se při čtyřech dílech čte jako čára,
+     tlustší jako koláč s dírou. */
+  --prstenec: 96px;
+  --prstenec-tah: 12px;
+
+  /* Vodicí linka. Tišší než rytina --rule-d, protože rytina dělí
+     materiál a tahle jenom drží rytmus stupnice: čte se koutkem oka,
+     nebo vůbec. */
+  --graf-vodic: rgba(17, 17, 17, 0.07);
+}
+.skin-noc { --graf-vodic: rgba(255, 255, 255, 0.08); }
+
+/* ============================================================
+   BUBLINA S HODNOTOU
+
+   Tohle je ta hlavní věc z celé vlny. Bez ní je graf obrázek, s ní je
+   to přístroj: appka měla hodnotu v atributu title a ten se na telefonu
+   neukáže NIKDY, nativní bublina je věc myši. Graf, ze kterého se na
+   telefonu nedá přečíst jediné číslo, je ozdoba.
+
+   Leží v body, ne v grafu, a jsou pro to dva důvody. shoda.js počítá
+   součástky selektorem .bars > *, takže uzel v pásu je pro ni sloupec
+   grafu a měřil by se na bod. A plovoucí vrstva uvnitř grafu by se
+   ořízla o první předek s overflow hidden, tedy třeba o schránku, ve
+   které roluje mřížka příspěvků.
+
+   Materiál, ne karta: průsvitná vrstva s rozostřením pod ní, tedy to,
+   co upgrade zavádí pro lištu, plachtu a dialog (docs/20-upgrade.md,
+   rozhodnutí 3). Stín je --e-8 ze žebříku elevace, tedy recept, který
+   má v MUI Menu a Popover; nový recept mimo žebřík by přibyl do počtu,
+   který hlídá projdi.js. */
+.graf-bublina {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  max-width: 220px;
+  padding: 6px 9px;
+  border-radius: var(--r-s);
+  /* PLNÝ PODKLAD, ŽÁDNÝ MATERIÁL, a je to měřené rozhodnutí, ne vkus.
+     Průsvitná vrstva s rozostřením (backdrop-filter) je to, co upgrade
+     zavádí pro lištu, plachtu a dialog, jenže tady stála čas: změřeno
+     na sestavené appce, náběh krytí s rozostřením 6 vzorků po 40 ms,
+     bez něj 3. Bublina, která se rozsvěcí dvakrát pomaleji, vypadá
+     jako zaseknutá, a je to jediná součástka v appce, která musí být
+     na displeji dřív, než člověk stihne mrknout.
+
+     Druhý důvod je čitelnost: bublina leží NAD kresbou, tedy nad plnou
+     tuší sloupců, a přes průsvitný podklad by přes číslo prosvítal
+     graf. Materiál je pro vrstvu, která zakrývá obrazovku; tohle je
+     štítek nad datovým bodem.
+
+     Stín je --e-8 ze žebříku elevace, tedy recept, který má v MUI Menu
+     a Popover. Nový recept mimo žebřík by přibyl do počtu, který hlídá
+     preview/projdi.js. */
+  background: var(--plocha-1);
+  box-shadow: var(--e-8);
+  color: var(--ink);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  /* Rozměr se musí dát změřit i ve skrytém stavu: bublina se napřed
+     naplní, pak změří a teprve pak postaví. Proto visibility, ne
+     display: none. */
+  transition: opacity 0.12s var(--ease-out);
+  will-change: transform;
+}
+.graf-bublina.je {
+  opacity: 1;
+  visibility: visible;
+  /* Jízda za prstem. Sto šedesát milisekund je tak akorát na to, aby
+     bublina působila jako hmota a přitom nezůstávala pozadu. Recharts
+     má na tomtéž Tooltip animationDuration 400 a to už je vlečka. */
+  transition: opacity 0.12s var(--ease-out), transform 0.16s var(--ease-out);
+}
+.graf-bublina b {
+  display: block;
+  font-size: var(--t6);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+.graf-bublina b[hidden] { display: none; }
+.graf-bublina .hodnoty {
+  display: block;
+  font-size: 13px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.graf-bublina .hodnoty span { display: block; }
+
+/* ============================================================
+   ZVÝRAZNĚNÍ POD PRSTEM
+
+   Recharts tomu říká Cursor a je to pruh pod aktivním sloupcem. Tady
+   je to vrstva ::after, ne uzel: uzel v pásu by se počítal jako sloupec
+   grafu. Vrstva sahá o dva body vedle sloupce, aby se pruh dotýkal
+   sousedních mezer a četl se jako pozice na stupnici, ne jako obtah.
+   ============================================================ */
+.bars .bar.mirim::after,
+.spark i.mirim::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--graf-r);
+  background: var(--ink);
+  opacity: 0.09;
+  pointer-events: none;
+}
+/* Dílek jiskry je i, tedy prvek bez vlastní polohy; bez tohohle by mu
+   vrstva utekla na první polohovaný předek, tedy na celý řádek. */
+.spark i { position: relative; }
+/* Tuš dílu se pod prstem NEMĚNÍ. Sloupec Runwaye je složený ze tří
+   dílů (díra, vážené, jisté) a přebarvit je na jednu tuš znamená
+   smazat to, co graf říká. Zvýraznění nese vrstva výš, ne obsah. */
+
+/* Buňka mřížky pod prstem. Barvu si nechá, dostane obtah: v poli 371
+   dnů je potřeba vidět, KTERÁ buňka to je, ne jakou má sytost. */
+.mrizka.pevna rect.mirim,
+.kresba.hustota rect.mirim {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+/* Cíl v kresbě, kterou kreslí kresba.js. Sloupec cíle je průhledný
+   a přes celou výšku, protože prst netrefí čáru o dvou bodech a nemá
+   proč: aktivní bod se hledá po ose x, přesně jako v Rechartu. */
+.kresba .cil .cil-pole { fill: transparent; }
+.kresba .cil .vodic-svisly {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  opacity: 0;
+  transition: opacity 0.14s var(--ease-out);
+}
+.kresba .cil .tecka {
+  opacity: 0;
+  transition: opacity 0.14s var(--ease-out);
+}
+.kresba .cil.mirim .vodic-svisly { opacity: 1; }
+.kresba .cil.mirim .tecka { opacity: 1; }
+.kresba .dil.cil { transition: stroke-dasharray 0.62s var(--ease), opacity 0.2s var(--ease-out); }
+.kresba .dil.cil.mirim { opacity: 0.72; }
+
+/* Tah prstem po grafu nesmí rolovat obrazovku do stran, ale svisle
+   rolovat smí: pás je vysoký nejvýš 74 bodů a zakázat na něm svislé
+   rolování znamená mít v obrazovce místo, kde prst nefunguje. */
+.bars, .spark, .kresba { touch-action: pan-y; }
+
+/* ============================================================
+   TICHÉ VODICÍ LINKY A POPISEK OSY
+
+   CartesianGrid z Rechartu, jen kreslený podkladem místo uzlů. Tři
+   linky ve čtvrtinách plochy pásu, měřeno od základny stupnice, ne ode
+   dna komponenty: pod základnou leží popisky měsíců a linka mezi nimi
+   by byla podtržítko.
+
+   Podklad, a ne pseudoprvky, je tady schválně. Pás nesmí dostat ani
+   jeden uzel navíc (shoda.js počítá .bars > *) a podklad se navíc sám
+   roztáhne přesně na kresbu, protože pás má width: fit-content.
+
+   POPISEK PROSTŘEDNÍHO DÍLKU stojí v content: var(...). Když modul
+   pošle strop čtvrtým parametrem do osad(), zapíše kresba.js hodnotu
+   do --graf-osa-stred a popisek se objeví; když ne, content spadne na
+   none a pseudoprvek se vůbec nevyrobí. Kresba totiž z DOM zná jenom
+   procenta a číslo zná jedině ten, kdo pás kreslí: vodicí linka bez
+   čísla je pořád rytmus, ale číslo bez jistoty je lež.
+   ============================================================ */
+.graf .bars.plochy {
+  background-image:
+    linear-gradient(var(--graf-vodic), var(--graf-vodic)),
+    linear-gradient(var(--graf-vodic), var(--graf-vodic)),
+    linear-gradient(var(--graf-vodic), var(--graf-vodic));
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+  background-position:
+    0 calc((var(--graf-pas) - var(--graf-zaklad)) * 0.25),
+    0 calc((var(--graf-pas) - var(--graf-zaklad)) * 0.5),
+    0 calc((var(--graf-pas) - var(--graf-zaklad)) * 0.75);
+}
+/* Okno Reportu má plochy dvanáct bodů. Tři linky do dvanácti bodů
+   nejsou stupnice, je to šraf. */
+.s-report .graf .bars.plochy { background-image: none; }
+
+.graf .bars.plochy::before {
+  content: var(--graf-osa-stred, none);
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--graf-zaklad) + (var(--graf-pas) - var(--graf-zaklad)) * 0.5 + 2px);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+/* ============================================================
+   PRÁZDNÝ STAV, KTERÝ NENÍ NULA
+
+   Řada samých nul a řada bez dat jsou dvě různé věci. Nula se kreslí
+   stopou na základně (05-graf.js, STOPA) a je to pravda o měsíci, ve
+   kterém se nic nestalo. Prázdný stav je "nemám co kreslit" a graf
+   o dvanácti nulách by o něm tvrdil, že se dvanáct nul změřilo.
+
+   Stopy zůstanou, jen se ztiší: dvanáct pozic je pořád stupnice a bez
+   nich by pod větou zbyl vzduch. Věta stojí ZA pásem, ne v něm.
+   ============================================================ */
+.bars.bez-dat .bar { opacity: 0.5; }
+.graf-prazdno {
+  margin: var(--s1) 0 0;
+  font-size: var(--t6);
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+
+/* ============================================================
+   ČÁRA, PLOCHA A JISKRA
+
+   Kreslí je preview/kresba.js do SVG, jehož jednotka se rovná bodu:
+   width a height jdou do atributů v bodech, viewBox má tatáž čísla.
+   Táž dohoda, jakou má mřížka příspěvků, a ze stejného důvodu.
+   ============================================================ */
+/* Kresba se NEZMENŠUJE. max-width: 100 % by z ní udělalo přesně tu
+   vadu, kvůli které tahle vrstva vznikla: hustota o 371 dnech měří 765
+   bodů a v dráze telefonu by se srazila na 370, tedy buňka 5,3 bodu
+   místo jedenácti. Široká kresba se proto ROLUJE, stejně jako mřížka
+   příspěvků výš, a rolování si bere vlastní schránka, aby vodorovné
+   přetečení nevylezlo do plochy obrazovky (hlídá ji preview/stul.js). */
+.kresba { display: block; }
+.kresba-roluje {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.kresba-roluje::-webkit-scrollbar { display: none; }
+/* Čára je tuš, ne obrys plochy: plná tuš měří proti panelu kolem 17:1
+   a nepotřebuje berličku. Druhá řada je tuš 3 a čárkovaná, protože dvě
+   plné čáry vedle sebe se čtou jako jedna kresba. */
+.kresba .cara {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kresba .r1.cara { stroke: var(--ink-3); stroke-width: 1.5; }
+.kresba .carkovana { stroke-dasharray: 4 3; }
+.kresba .tecka { fill: var(--ink); }
+.kresba .t1 { fill: var(--ink-3); }
+.kresba .vypln { stroke: none; }
+/* Přechod pod čárou. Zarážky jsou v CSS, ne v SVG, aby si je Noc mohla
+   přebrat: v Noci je tuš světlá a plocha pod ní musí zesvětlat s ní. */
+.kresba .zac { stop-color: var(--ink); stop-opacity: 0.2; }
+.kresba .kon { stop-color: var(--ink); stop-opacity: 0.02; }
+.kresba .r1 .zac { stop-opacity: 0.1; }
+
+.kresba .vodic { stroke: var(--graf-vodic); stroke-width: 1; }
+.kresba .zaklad { stroke: var(--rule-d); stroke-width: 1; }
+.kresba .dilek {
+  fill: var(--ink-3);
+  font-family: inherit;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+.kresba .popisek {
+  fill: var(--ink-3);
+  font-family: inherit;
+  font-size: var(--t6);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   PRSTENEC PRO PODÍLY
+
+   Jeden kruh na díl a stroke-dasharray, ne oblouky. Barvy jsou žebřík
+   tuše, ne paleta: doktrína má jeden akcent a zbytek tuš
+   (docs/20-upgrade.md, rozhodnutí 3, řádek "Jeden akcent"), takže se
+   podíly liší sytostí a pořadím, ne barevností.
+   ============================================================ */
+.kresba .dil {
+  fill: none;
+  stroke-linecap: butt;
+}
+.kresba .d0 { stroke: var(--ink); }
+.kresba .d1 { stroke: var(--ink-2); }
+.kresba .d2 { stroke: var(--ink-3); }
+.kresba .d3 { stroke: var(--plocha-3); }
+.kresba .akcent { stroke: var(--akcent); }
+.kresba .uspech { stroke: var(--uspech); }
+.kresba .stred-cifra {
+  fill: var(--ink);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.kresba .stred-popis {
+  fill: var(--ink-3);
+  font-family: inherit;
+  font-size: var(--t6);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ============================================================
+   HUSTOTA
+
+   Táž geometrie i táž stupnice sytosti jako mřížka příspěvků výš, jen
+   bez vazby na dvě obrazovky: hustota je typ kresby, ne kresba GitHubu.
+   Až se mřížka příspěvků přepíše na hustota(), můžou vyjmenované výběry
+   :is(.s-github, .s-prehled) výš odejít a zbude tenhle jeden blok.
+   ============================================================ */
+.kresba.hustota rect {
+  stroke: var(--rule-d);
+  stroke-width: 1;
+  fill: var(--mrizka-0);
+  fill-opacity: 1;
+}
+.kresba.hustota .u1 { fill: var(--mrizka-1); }
+.kresba.hustota .u2 { fill: var(--mrizka-2); }
+.kresba.hustota .u3 { fill: var(--mrizka-3); }
+.kresba.hustota .u4 { fill: var(--mrizka-4); }
+.kresba.hustota .popisek { fill: var(--ink-3); font-size: var(--mrizka-popisek); }
+
+/* ============================================================
+   LEGENDA KRESBY
+
+   DefaultLegendContent z Rechartu: vodorovná řada vzorků, vlevo,
+   zalamuje se. Vzorek je proužek, ne kolečko: řada je čára a legenda
+   má vypadat jako to, co popisuje.
+
+   Rozestup je daný číslem, ne space-between. Se space-between měřila
+   mezera mezi vzorky 67 bodů na telefonu a 115,5 v dráze ČELA
+   (změřeno u legendy mřížky výš) a legenda by se roztáhla i tam, kde
+   kresba pod ní zůstala stejná.
+   ============================================================ */
+.graf-legenda {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s1);
+}
+.graf-legenda .kus { display: flex; align-items: center; gap: 5px; }
+.graf-legenda .vzorek {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ink);
+  flex: none;
+}
+.graf-legenda .r1.vzorek, .graf-legenda .d1.vzorek { background: var(--ink-2); }
+.graf-legenda .d2.vzorek { background: var(--ink-3); }
+.graf-legenda .d3.vzorek { background: var(--plocha-3); }
+.graf-legenda .akcent.vzorek { background: var(--akcent); }
+.graf-legenda .uspech.vzorek { background: var(--uspech); }
+.graf-legenda i {
+  font-style: normal;
+  white-space: nowrap;
+  font-size: var(--t6);
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+.graf-legenda .hodnota { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   POHYB
+
+   Zadání: animace a interaktivní součástky běží "na uplne vsech
+   zarizenich bez zadnych vyjimek". Žádné prefers-reduced-motion tady
+   proto není a nesmí být (docs/20-upgrade.md, rozhodnutí 4).
+
+   Každý typ kresby má vlastní příchod a každý je ten, který dává
+   smysl datům: sloupec roste ze základny (drží pohyb.css), čára se
+   kreslí zleva doprava, plocha pod ní vystoupá ode dna, prstenec se
+   dotočí a buňka hustoty naskočí po sloupcích, tedy jak plyne rok.
+   ============================================================ */
+@keyframes graf-cara-kresli { to { stroke-dashoffset: 0; } }
+.kresba .cara {
+  stroke-dasharray: var(--delka, none);
+  stroke-dashoffset: var(--delka, 0);
+  animation: graf-cara-kresli 0.72s var(--ease-out) forwards;
+}
+/* Čárkovaná řada se kreslit nemůže, dasharray už nese vzorek čárek.
+   Naskočí krytím, což je u druhé řady stejně to správné: přijde AŽ za
+   hlavní, ne s ní. */
+@keyframes graf-nabeh { from { opacity: 0; } to { opacity: 1; } }
+.kresba .carkovana {
+  stroke-dasharray: 4 3;
+  stroke-dashoffset: 0;
+  animation: graf-nabeh 0.42s var(--ease-out) 0.22s both;
+}
+@keyframes graf-plocha-vystoupa {
+  from { opacity: 0; transform: scaleY(0.2); }
+  to { opacity: 1; transform: scaleY(1); }
+}
+.kresba .vypln {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: graf-plocha-vystoupa 0.62s var(--ease-out) both;
+}
+@keyframes graf-bunka-nabeh {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: scale(1); }
+}
+.kresba.hustota rect {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: graf-bunka-nabeh 0.3s var(--ease-out) both;
+}
+.kresba .dilek, .kresba .popisek, .graf-legenda, .graf-prazdno {
+  animation: graf-nabeh 0.42s var(--ease-out) 0.12s both;
+}

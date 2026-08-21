@@ -302,12 +302,12 @@
            počítá runway, a proto se podle pravidla 4 v 50-system.js do
            rozbalovacího bloku schovat nesmí. -->
       <section id="nast-penize">
-      <span class="lbl mt3" id="nast-penize-nm">Peníze a odtok</span>
+      <span class="lbl mt3" id="nast-penize-nm">Money and burn</span>
       <div class="list tight">
         <div class="row">
-          <span class="k">Zůstatek na účtu, Kč</span>
+          <span class="k">Balance, Kč</span>
           <span class="v"><input class="psaci hodnota tab" data-pole="zustatek"
-                inputmode="numeric" value="100 000" aria-label="Zůstatek na účtu"></span>
+                inputmode="numeric" value="100 000" aria-label="Account balance"></span>
         </div>
         <!-- Datum v české psací řádce. Nativní pole na konci je opticky
              schovaná záloha přístupnosti: drží týž den, systémový kalendář
@@ -322,29 +322,29 @@
              by se k němu dalo dostat jedině tabulátorem, protože schované
              pole nebere ťuknutí. -->
         <div class="row">
-          <span class="k">Platí ke dni</span>
+          <span class="k">As of</span>
           <span class="v datum">
             <input class="rucne tab" type="text" inputmode="decimal" data-pole="zustatekKdy"
-                  placeholder="D. M. RRRR" value="5. 8. 2026"
-                  aria-label="Ke kterému dni zůstatek platí, zápis po česku">
+                  placeholder="M/D/YYYY" value="8/5/2026"
+                  aria-label="Day the balance is from, typed">
             <button class="klic" type="button" data-akce="kalendar"
-                  aria-label="Vybrat den z kalendáře"><svg width="15" height="15"
+                  aria-label="Pick a day from the calendar"><svg width="15" height="15"
                   viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v14H4z"/><path
                   d="M4 10.5h16"/><path d="M8.5 3.5v4M15.5 3.5v4"/></svg></button>
             <input class="kalendar" type="date" data-pole="zustatekKdyKalendar"
                   value="2026-08-05"
-                  aria-label="Ke kterému dni zůstatek platí, výběr z kalendáře">
+                  aria-label="Day the balance is from, from the calendar">
           </span>
         </div>
         <div class="row">
-          <span class="k">Osobní odběr, Kč</span>
+          <span class="k">Personal draw, Kč</span>
           <span class="v"><input class="psaci hodnota tab" data-pole="osobniOdber"
-                inputmode="numeric" value="30 000" aria-label="Osobní odběr za měsíc"></span>
+                inputmode="numeric" value="30 000" aria-label="Personal draw per month"></span>
         </div>
       </div>
       <!-- Třídu dim přehazuje 50-system.js: chybějící zůstatek je plná tuš,
            zapsaný je jen poznámka. Opis je stav se zapsaným zůstatkem. -->
-      <div class="pod dim mt1" data-p="zustatekPod">Zapsáno dnes. Appka do banky nevidí.</div>
+      <div class="pod dim mt1" data-p="zustatekPod">Entered today.</div>
 
       <!-- Hranici podskupiny drží rytý mikropopisek, ne mezera. Samotný
            krok s2 nad seznamem to neumí: rytmus řádků uvnitř seznamu
@@ -356,38 +356,36 @@
            nedávají smysl: je to volba jednoho ze dvou, tedy přesně to,
            co MUI kreslí jako Radio. Páčka tvrdila, že se dá vypnout,
            a vypnutá páčka žádný třetí režim neznamenala. -->
-      <span class="lbl mt2">Daň</span>
+      <span class="lbl mt2">Tax</span>
       <div class="list tight">
         <div class="row packa">
           <label class="q-volba">
             <button class="q-radio" role="radio" aria-checked="true"
                     data-akce="rezim" data-rezim="pausal"
-                    aria-label="Paušální daň"><i class="znak"></i></button>
-            <span>Paušální daň</span>
+                    aria-label="Flat tax"><i class="znak"></i></button>
+            <span>Flat tax</span>
           </label>
-          <span class="zdroj" data-p="rezimPopis">pevná částka měsíčně</span>
+          <span class="zdroj" data-p="rezimPopis">fixed amount per month</span>
         </div>
         <div class="row packa">
           <label class="q-volba">
             <button class="q-radio" role="radio" aria-checked="false"
                     data-akce="rezim" data-rezim="zalohy"
-                    aria-label="Zálohy na daň"><i class="znak"></i></button>
-            <span>Zálohy na daň</span>
+                    aria-label="Tax prepayments"><i class="znak"></i></button>
+            <span>Tax prepayments</span>
           </label>
         </div>
         <div class="row" data-p="radekPausal">
-          <span class="k">Částka měsíčně, Kč</span>
+          <span class="k">Amount per month, Kč</span>
           <span class="v"><input class="psaci hodnota tab" data-pole="pausalniDan"
-                inputmode="numeric" value="9 984" aria-label="Paušální daň za měsíc"></span>
+                inputmode="numeric" value="9 984" aria-label="Flat tax per month"></span>
         </div>
         <div class="row" data-p="radekRezerva" hidden>
-          <span class="k">Rezerva na daně, %</span>
+          <span class="k">Tax reserve, %</span>
           <span class="v"><input class="psaci hodnota tab" data-pole="rezerva"
-                inputmode="numeric" value="30" aria-label="Rezerva na daně"></span>
+                inputmode="numeric" value="30" aria-label="Tax reserve"></span>
         </div>
       </div>
-      <div class="pod dim mt1" data-p="odtokPopis">Odteče 46 984 Kč měsíčně,
-        z toho daň 9 984.</div>
       </section>
 
       <!-- Hranice oddílu: mezera s3 a vlasová linka přes celou šířku.
@@ -400,55 +398,54 @@
              by hodiny na štítku slibovaly něco, co uvnitř není. -->
         <button class="uchop q-harmonika-hlava" aria-controls="nast-cenik-obsah">
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 3.5h9v9l-8.5 8.5-9-9z"/><circle cx="16.5" cy="7.5" r="1.5"/></svg>
-          <span class="nm" id="nast-cenik-nm" data-p="cenikPopis">Ceník, zatím prázdný</span>
+          <span class="nm" id="nast-cenik-nm" data-p="cenikPopis">Price list, empty</span>
           <i class="sipka"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></i>
         </button>
         <div class="obsah q-harmonika-telo" id="nast-cenik-obsah" role="region" aria-labelledby="nast-cenik-nm">
           <div class="vnitrek">
           <div class="list tight">
             <div class="row">
-              <span class="k">Web, od</span>
+              <span class="k">Web, from</span>
               <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Web"
-                    inputmode="numeric" value="" aria-label="Web, cena od"></span>
+                    inputmode="numeric" value="" aria-label="Web, price from"></span>
             </div>
             <div class="row">
-              <span class="k">Automatizace, od</span>
+              <span class="k">Automation, from</span>
               <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Automatizace"
-                    inputmode="numeric" value="" aria-label="Automatizace, cena od"></span>
+                    inputmode="numeric" value="" aria-label="Automation, price from"></span>
             </div>
             <div class="row">
-              <span class="k">Agent, od</span>
+              <span class="k">Agent, from</span>
               <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Agent"
-                    inputmode="numeric" value="" aria-label="Agent, cena od"></span>
+                    inputmode="numeric" value="" aria-label="Agent, price from"></span>
             </div>
             <div class="row">
-              <span class="k">Reklamy, od</span>
+              <span class="k">Ads, from</span>
               <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Reklamy"
-                    inputmode="numeric" value="" aria-label="Reklamy, cena od"></span>
+                    inputmode="numeric" value="" aria-label="Ads, price from"></span>
             </div>
             <div class="row">
-              <span class="k">Školení, od</span>
+              <span class="k">Training, from</span>
               <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Školení"
-                    inputmode="numeric" value="" aria-label="Školení, cena od"></span>
+                    inputmode="numeric" value="" aria-label="Training, price from"></span>
             </div>
             <div class="row">
-              <span class="k">Audit, od</span>
+              <span class="k">Audit, from</span>
               <span class="v"><input class="psaci hodnota tab" data-pole="cenik:Audit"
-                    inputmode="numeric" value="" aria-label="Audit, cena od"></span>
+                    inputmode="numeric" value="" aria-label="Audit, price from"></span>
             </div>
           </div>
-          <div class="txt dim mt1">Prázdný řádek znamená, že ten typ práce cenu
-            "od" nemá. Podle ceníku pozná Audit slevu proti vlastní ceně.</div>
+          <div class="txt dim mt1">Empty row means that work has no starting price.</div>
 
           <!-- Limit DPH stojí pod ceníkem a pod vlastním mikropopiskem, protože
                to není cena práce, ale hranice ze zákona. Sem patří ze
                stejného důvodu jako ceník: nastaví se jednou za rok. -->
-          <span class="lbl mt3">Plátcovství DPH</span>
+          <span class="lbl mt3">VAT registration</span>
           <div class="list tight">
             <div class="row">
-              <span class="k">Limit DPH, Kč</span>
+              <span class="k">VAT threshold, Kč</span>
               <span class="v"><input class="psaci hodnota tab" data-pole="limitDPH"
-                    inputmode="numeric" value="2 000 000" aria-label="Limit pro plátcovství DPH"></span>
+                    inputmode="numeric" value="2 000 000" aria-label="VAT registration threshold"></span>
             </div>
           </div>
           </div>
@@ -458,7 +455,7 @@
       <div class="drawer q-harmonika" id="nast-lide">
         <button class="uchop q-harmonika-hlava" aria-controls="nast-lide-obsah">
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20.5a6.5 6.5 0 0 1 13 0"/></svg>
-          <span class="nm" id="nast-lide-nm" data-p="lidePopis">Lidé, u přístroje David</span>
+          <span class="nm" id="nast-lide-nm" data-p="lidePopis">People, David at the device</span>
           <i class="sipka"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></i>
         </button>
         <div class="obsah q-harmonika-telo" id="nast-lide-obsah" role="region" aria-labelledby="nast-lide-nm">
@@ -471,7 +468,7 @@
               <label class="q-volba">
                 <button class="q-radio" role="radio" aria-checked="false"
                         data-akce="ja" data-kdo="max"
-                        aria-label="U přístroje Max"><i class="znak"></i></button>
+                        aria-label="Max at the device"><i class="znak"></i></button>
                 <span>Max</span>
               </label>
             </div>
@@ -479,7 +476,7 @@
               <label class="q-volba">
                 <button class="q-radio" role="radio" aria-checked="true"
                         data-akce="ja" data-kdo="david"
-                        aria-label="U přístroje David"><i class="znak"></i></button>
+                        aria-label="David at the device"><i class="znak"></i></button>
                 <span>David</span>
               </label>
             </div>
@@ -487,14 +484,12 @@
               <label class="q-volba">
                 <button class="q-radio" role="radio" aria-checked="false"
                         data-akce="ja" data-kdo="oliver"
-                        aria-label="U přístroje Oliver"><i class="znak"></i></button>
+                        aria-label="Oliver at the device"><i class="znak"></i></button>
                 <span>Oliver</span>
               </label>
             </div>
           </div>
-          <div class="txt dim mt1">Profil říká, čí je která práce. Data zůstávají
-            v tomhle přístroji: nic se nikam neodesílá a jiný notebook uvidí
-            vlastní databázi.</div>
+          <div class="txt dim mt1">The profile says whose work is whose. Data stay in this device.</div>
           </div>
         </div>
       </div>
@@ -502,7 +497,7 @@
       <div class="drawer q-harmonika" id="nast-pristroj">
         <button class="uchop q-harmonika-hlava" aria-controls="nast-pristroj-obsah">
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8h6M14.5 8h6M3.5 16h4M12.5 16h8"/><circle cx="12" cy="8" r="2.5"/><circle cx="10" cy="16" r="2.5"/></svg>
-          <span class="nm" id="nast-pristroj-nm" data-p="pristrojPopis">Přístroj, skin podle systému</span>
+          <span class="nm" id="nast-pristroj-nm" data-p="pristrojPopis">Device, skin follows the system</span>
           <i class="sipka"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></i>
         </button>
         <div class="obsah q-harmonika-telo" id="nast-pristroj-obsah" role="region" aria-labelledby="nast-pristroj-nm">
@@ -511,35 +506,35 @@
             <!-- Šest přepínačů, tedy MUI Switch. Stav a zápis drží jediná
                  cesta v 50-system.js, podržení skinu vrací pod systém. -->
             <div class="row packa">
-              <span class="k">Tmavý skin</span>
-              <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">podle systému</span>
+              <span class="k">Night skin</span>
+              <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">follows the system</span>
               <button class="q-vypinac" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="tma" aria-label="Tmavý skin"></button>
+                      data-akce="packa" data-klic="tma" aria-label="Night skin"></button>
             </div>
             <div class="row packa">
-              <span class="k">Pohyblivé světlo</span>
+              <span class="k">Moving light</span>
               <button class="q-vypinac" role="switch" aria-checked="true"
-                      data-akce="packa" data-klic="svetlo" aria-label="Pohyblivé světlo"></button>
+                      data-akce="packa" data-klic="svetlo" aria-label="Moving light"></button>
             </div>
             <div class="row packa">
-              <span class="k">Zvuky ovládání</span>
+              <span class="k">Interface sounds</span>
               <button class="q-vypinac" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="zvuk" aria-label="Zvuky ovládání"></button>
+                      data-akce="packa" data-klic="zvuk" aria-label="Interface sounds"></button>
             </div>
             <div class="row packa">
-              <span class="k">Plochý režim</span>
+              <span class="k">Flat mode</span>
               <button class="q-vypinac" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="plochy" aria-label="Plochý režim"></button>
+                      data-akce="packa" data-klic="plochy" aria-label="Flat mode"></button>
             </div>
             <div class="row packa">
-              <span class="k">Zámek při otevření</span>
+              <span class="k">Lock on open</span>
               <button class="q-vypinac" role="switch" aria-checked="true"
-                      data-akce="packa" data-klic="zamek" aria-label="Zámek při otevření"></button>
+                      data-akce="packa" data-klic="zamek" aria-label="Lock on open"></button>
             </div>
             <div class="row packa">
-              <span class="k">Mikrofon a přepis</span>
+              <span class="k">Microphone and transcript</span>
               <button class="q-vypinac" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="mikrofon" aria-label="Mikrofon a přepis"></button>
+                      data-akce="packa" data-klic="mikrofon" aria-label="Microphone and transcript"></button>
             </div>
           </div>
           </div>
@@ -549,34 +544,33 @@
       <div class="drawer q-harmonika" id="nast-lista">
         <button class="uchop q-harmonika-hlava" aria-controls="nast-lista-obsah">
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 14.5h17v6h-17z"/><path d="M7 17.5h.01M10.5 17.5h.01M14 17.5h.01M17.5 17.5h.01"/></svg>
-          <span class="nm" id="nast-lista-nm" data-p="listaPopis">Lišta, první Jobs</span>
+          <span class="nm" id="nast-lista-nm" data-p="listaPopis">Dock, Jobs first</span>
           <i class="sipka"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></i>
         </button>
         <div class="obsah q-harmonika-telo" id="nast-lista-obsah" role="region" aria-labelledby="nast-lista-nm">
           <div class="vnitrek">
           <div class="list tight" data-p="sloty">
             <div class="row" data-akce="slot" data-i="0">
-              <span class="k">První zleva</span>
+              <span class="k">First from the left</span>
               <span class="v">Jobs</span>
             </div>
             <div class="row" data-akce="slot" data-i="1">
-              <span class="k">Druhý</span>
+              <span class="k">Second</span>
               <span class="v">Runway</span>
             </div>
             <div class="row" data-akce="slot" data-i="2">
-              <span class="k">Třetí</span>
+              <span class="k">Third</span>
               <span class="v">Cash</span>
             </div>
             <div class="row" data-akce="slot" data-i="3">
-              <span class="k">Čtvrtý</span>
+              <span class="k">Fourth</span>
               <span class="v">Capture</span>
             </div>
           </div>
           <!-- Jediná stopa v Settings, kde se moduly zapínají. Výběr slotu
                nabízí jen zapnuté moduly, takže kdo tu hledá vypnutý, musí
                odsud vědět kam. -->
-          <div class="txt dim mt1">Do slotu jde jen zapnutý modul. Moduly se
-            zapínají a vypínají v nabídce, podržením řádku.</div>
+          <div class="txt dim mt1">Only an enabled module fits a slot. Modules switch on and off in the menu.</div>
           </div>
         </div>
       </div>
@@ -592,20 +586,20 @@
       <div class="drawer q-harmonika" id="nast-data">
         <button class="uchop q-harmonika-hlava" aria-controls="nast-data-obsah">
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 6.5v11c0 1.7 3.6 3 8 3s8-1.3 8-3v-11"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
-          <span class="nm" id="nast-data-nm" data-p="dataPopis">Data a záloha, 16 zakázek</span>
+          <span class="nm" id="nast-data-nm" data-p="dataPopis">Data and backup, 16 jobs</span>
           <i class="sipka"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></i>
         </button>
         <div class="obsah q-harmonika-telo" id="nast-data-obsah" role="region" aria-labelledby="nast-data-nm">
           <div class="vnitrek">
           <div class="head-line">
-            <span class="lbl">V přístroji</span>
-            <span class="lbl" data-p="odkdy">Od 12. září 2024</span>
+            <span class="lbl">In this device</span>
+            <span class="lbl" data-p="odkdy">Since September 12, 2024</span>
           </div>
           <div data-p="pocty">
             <div class="stats mt3">
-              <div class="stat"><div class="n tab">16</div><span class="lbl">Zakázky</span></div>
-              <div class="stat"><div class="n tab">15</div><span class="lbl">Platby</span></div>
-              <div class="stat"><div class="n tab">5</div><span class="lbl">Klienti</span></div>
+              <div class="stat"><div class="n tab">16</div><span class="lbl">Jobs</span></div>
+              <div class="stat"><div class="n tab">15</div><span class="lbl">Payments</span></div>
+              <div class="stat"><div class="n tab">5</div><span class="lbl">Clients</span></div>
             </div>
           </div>
 
@@ -613,44 +607,44 @@
                STROP_ULOZISTE v 50-system.js, viz 22-data.html. -->
           <div class="mt3">
             <div class="q-pruh-hlava">
-              <span>Velikost zálohy</span>
+              <span>Backup size</span>
               <span class="hodnota" data-p="zalohaVelikost">0 kB</span>
             </div>
             <div class="q-pruh" data-p="zalohaPruh" role="img"
-                 aria-label="Podíl dat na rozpočtu úložiště">
+                 aria-label="Share of the storage budget">
               <i class="dil" style="--hodnota: 0%"></i>
             </div>
           </div>
 
           <div class="q-alert varovani mt2" data-p="zalohaStav">
             <span class="znak" data-p="zalohaZnak">!</span>
-            <span class="telo" data-p="zalohaVeta">Kopii dat drží jenom soubor, který si uložíš.</span>
+            <span class="telo" data-p="zalohaVeta">Only a file you save holds a copy.</span>
           </div>
 
           <div class="center mt3">
-            <button class="q-btn plny akcent" data-akce="export">Uložit zálohu</button>
+            <button class="q-btn plny akcent" data-akce="export">Save backup</button>
           </div>
 
           <!-- Import je čtení souboru, ne stahování, takže funguje i v letadle.
                Řádek Fakturoidu je vidět jen tehdy, když modul Peníze
                v sestavení je; schovává ho kresliData. -->
-          <span class="lbl mt3">Načíst</span>
+          <span class="lbl mt3">Load</span>
           <table class="q-tabulka najeti mt1">
             <thead>
-              <tr><th>Odkud</th><th>Co to je</th></tr>
+              <tr><th>From</th><th>What it is</th></tr>
             </thead>
             <tbody>
               <tr data-akce="import">
-                <td>Záloha Papayai</td>
-                <td class="muted">soubor JSON</td>
+                <td>Papayai backup</td>
+                <td class="muted">JSON file</td>
               </tr>
               <tr data-akce="fakturoid" data-p="fakturoid">
-                <td>Z Fakturoidu</td>
-                <td class="muted">export faktur</td>
+                <td>From Fakturoid</td>
+                <td class="muted">invoice export</td>
               </tr>
               <tr data-akce="skladZaloha" data-p="skladZaloha" hidden>
-                <td>Přístroj před stažením</td>
-                <td class="muted" data-p="skladZalohaKdy">záloha</td>
+                <td>Device before the download</td>
+                <td class="muted" data-p="skladZalohaKdy">backup</td>
               </tr>
             </tbody>
           </table>
@@ -659,15 +653,15 @@
                do 20. srpna a doktrína ji nahradila dialogem; podrobně
                v 22-data.html. Vrátit ukázková data tady nestojí: v ostré
                appce je ten spínač schovaný vždycky, takže se nekopíruje. -->
-          <span class="lbl mt3">Nevratné</span>
+          <span class="lbl mt3">Irreversible</span>
           <div class="nevratne mt1">
-            <button class="q-btn obrys pozor" data-akce="vycisti">Vyčistit na prázdno</button>
+            <button class="q-btn obrys pozor" data-akce="vycisti">Erase everything</button>
           </div>
 
           <input type="file" data-pole="zaloha" accept="application/json,.json"
-                 aria-label="Soubor se zálohou" hidden>
+                 aria-label="Backup file" hidden>
           <input type="file" data-pole="faktury" accept="application/json,.json"
-                 aria-label="Export faktur z Fakturoidu" hidden>
+                 aria-label="Invoice export from Fakturoid" hidden>
           </div>
         </div>
       </div>
@@ -684,7 +678,7 @@
       <div class="drawer q-harmonika" id="nast-pripojeni">
         <button class="uchop q-harmonika-hlava" aria-controls="nast-pripojeni-obsah">
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5"/></svg>
-          <span class="nm" id="nast-pripojeni-nm" data-p="ghPopis">Připojení, nepřipojeno</span>
+          <span class="nm" id="nast-pripojeni-nm" data-p="ghPopis">Connection, not connected</span>
           <i class="sipka"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></i>
         </button>
         <div class="obsah q-harmonika-telo" id="nast-pripojeni-obsah" role="region" aria-labelledby="nast-pripojeni-nm">
@@ -695,21 +689,48 @@
                  říká i tomu, kdo barvy nerozezná. Třídu přehazuje
                  kresliNastaveni podle trezoru v gh.js. -->
             <div class="row">
-              <span class="k">Účet na GitHubu</span>
-              <span class="v"><span class="q-chip mala prijel" data-p="ghChip"><i class="tecka"></i><span data-p="ghPod">nepřipojeno</span></span></span>
+              <span class="k">GitHub account</span>
+              <span class="v"><span class="q-chip mala prijel" data-p="ghChip"><i class="tecka"></i><span data-p="ghPod">not connected</span></span></span>
             </div>
             <div class="row">
-              <span class="k">Poslední snímek</span>
-              <span class="v muted" data-p="ghSnimekPod">žádný</span>
+              <span class="k">Last snapshot</span>
+              <span class="v muted" data-p="ghSnimekPod">none</span>
             </div>
             <div class="row" data-go="pripojeni">
-              <span class="k">Připojit a stáhnout</span>
-              <span class="v muted">token, mřížka roku, repozitáře</span>
+              <span class="k">Connect and download</span>
+              <span class="v muted">token, year grid, repositories</span>
             </div>
           </div>
-          <div class="pod mt1">Token zůstane v tomhle přístroji a jde jedině
-            GitHubu. Appka se z něj ptá na tvoje čísla, nic nezapisuje.</div>
+          <div class="pod mt1">The token stays in this device and goes only to GitHub.</div>
           </div>
+        </div>
+      </div>
+
+      <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA na 1920
+           (docs/20-upgrade.md, rozhodnutí 1): z čeho se odtok skládá,
+           co z těch čísel vyleze, a cesty ven. První dva jsou důsledek
+           polí nad nimi, tedy jediné čtení, které na Settings patří:
+           obrazovka existuje kvůli tomu, co z ní vypadne.
+
+           Jednořádkový opis odtoku ("Burn 46,984 Kč a month, tax 9,984")
+           stál do 21. srpna pod poli a odešel: součet bez sčítanců je
+           horší nápověda než rozpis, a rozpis se do ČELA nevešel. -->
+      <div class="deska-bok mt3" data-p="nastOdtok">
+        <span class="lbl">Burn per month</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Running costs</span><span class="v tab">7,000 Kč</span></div>
+          <div class="row"><span class="k">Personal draw</span><span class="v tab">30,000 Kč</span></div>
+          <div class="row"><span class="k">Tax</span><span class="v tab">9,984 Kč</span></div>
+          <div class="row"><span class="k">Total</span><span class="v tab">46,984 Kč</span></div>
+        </div>
+      </div>
+
+      <div class="deska-bok mt3" data-p="nastVyhled">
+        <span class="lbl">What it adds up to</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Balance</span><span class="v tab">100,000 Kč</span></div>
+          <div class="row"><span class="k">Runway</span><span class="v tab">9 weeks</span></div>
+          <div class="row"><span class="k">Money runs out</span><span class="v muted">October 8</span></div>
         </div>
       </div>
 
@@ -719,20 +740,20 @@
       <!-- Dvě ryté značky vedle sebe. Pod popiskem stojí to, co o cíli
            platí teď: jestli je přístroj přihlášený a kolik má appka
            obrazovek. Údaje píše 50-system.js do týchž data-p jako dřív. -->
-      <div class="cesty">
+      <div class="cesty deska-bok">
         <!-- Přihlášení k databázi. Je to jediné místo, po kterém z appky
              odejdou ven data, kdežto GitHub jen čte, takže tady zůstává
              cestou ven a Připojení sjelo do bloku. Stav píše 50-system.js
              z trezoru v ucet.js. -->
         <button class="cesta" data-go="prihlaseni">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>
-          <span class="lbl">Přihlášení</span>
-          <span class="stav" data-p="ucetPod">nepřihlášeno</span>
+          <span class="lbl">Sign in</span>
+          <span class="stav" data-p="ucetPod">not signed in</span>
         </button>
         <button class="cesta" data-go="rejstrik">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h7v7h-7z"/><path d="M13.5 3.5h7v7h-7z"/><path d="M3.5 13.5h7v7h-7z"/><path d="M13.5 13.5h7v7h-7z"/></svg>
-          <span class="lbl">Rejstřík</span>
-          <span class="stav" data-p="rejstrikPod">22 obrazovek</span>
+          <span class="lbl">Index</span>
+          <span class="stav" data-p="rejstrikPod">22 screens</span>
         </button>
       </div>
 
@@ -745,19 +766,19 @@
     <div class="q-dialog-zaves" data-p="potvrzeni" hidden>
       <div class="q-dialog" role="dialog" aria-modal="true"
            aria-labelledby="nast-potvrd-nadpis">
-        <div class="q-dialog-titulek" id="nast-potvrd-nadpis">Vyčistit na prázdno</div>
+        <div class="q-dialog-titulek" id="nast-potvrd-nadpis">Erase everything</div>
         <div class="q-dialog-telo">
-          Smaže to zakázky, platby, klienty i nastavení v tomhle přístroji.
-          Vrátit to jde jedině načtením zálohy ze souboru.
+          Deletes the jobs, payments, clients and settings in this device.
+          Only loading a backup file brings them back.
           <label class="q-volba mt2">
             <button class="q-zatrzitko" role="checkbox" aria-checked="false"
                     data-akce="rozumim"><i class="znak"></i></button>
-            <span>Rozumím, že to nejde vrátit</span>
+            <span>I understand this cannot be undone</span>
           </label>
         </div>
         <div class="q-dialog-pata">
-          <button class="q-btn holy" data-akce="zrus">Zpátky</button>
-          <button class="q-btn plny pozor" data-akce="vycistiOpravdu" disabled>Vyčistit</button>
+          <button class="q-btn holy" data-akce="zrus">Back</button>
+          <button class="q-btn plny pozor" data-akce="vycistiOpravdu" disabled>Erase</button>
         </div>
       </div>
     </div>

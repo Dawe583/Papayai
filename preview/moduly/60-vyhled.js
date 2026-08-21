@@ -166,18 +166,10 @@ window.Etalon = window.Etalon || {};
   function cislo(n) { return D.cislo(n || 0); }
   function kc(n) { return cislo(n) + ' Kč'; }
 
-  /** Počet česky. Jedna položka, dvě položky, pět položek. */
-  function kusy(n, jedna, dve, pet) {
-    if (n === 1) return n + ' ' + jedna;
-    if (n >= 2 && n <= 4) return n + ' ' + dve;
-    return n + ' ' + pet;
-  }
-
-  function tydny(n) {
-    if (n === 1) return 'týden';
-    if (n >= 2 && n <= 4) return 'týdny';
-    return 'týdnů';
-  }
+  // Vlastní kusy() a tydny() odsud odešly 21. srpna. Množné číslo drží
+  // D.kusy z data.js a angličtina má dva tvary, ne tři, takže by tady
+  // stálo jedno z devatenácti opsaných pravidel pro jednu věc
+  // (docs/21-slovnik.md, oddíl Množné číslo).
 
   function datumDne(d) { return d ? D.datum(D.den(d)) : ''; }
 
@@ -206,8 +198,10 @@ window.Etalon = window.Etalon || {};
 
     // Datum se čte rychleji než poměr, tak stojí hned u čísla.
     P.odometr(q(el, 'tydnu'), String(v.runwayTydnu));
-    pis(el, 'jednotka', tydny(v.runwayTydnu));
-    pis(el, 'doKdy', 'do ' + datumDne(v.doKdy));
+    // Jednotka stojí vedle číslice, takže se píše bez čísla: D.kusy vrací
+    // i počet, a "14 14 weeks" by byla hloupost. Bere se z něj jenom tvar.
+    pis(el, 'jednotka', v.runwayTydnu === 1 ? 'week' : 'weeks');
+    pis(el, 'doKdy', 'until ' + datumDne(v.doKdy));
     kresliPruh(el, v.runwayTydnu);
   }
 
@@ -228,7 +222,7 @@ window.Etalon = window.Etalon || {};
     var blok = q(el, 'pruhBlok');
     if (!blok) return;
     var podil = Math.max(0, Math.min(100, Math.round((tydnu || 0) / OBZOR * 100)));
-    pis(el, 'pruhPopis', tydnu + ' z ' + OBZOR + ' týdnů');
+    pis(el, 'pruhPopis', tydnu + ' of ' + OBZOR + ' weeks');
     var pruh = q(el, 'pruh');
     if (!pruh) return;
     var dil = pruh.querySelector('.dil');
@@ -263,6 +257,21 @@ window.Etalon = window.Etalon || {};
       var dil = q(el, 'vahaDil');
       if (dil) dil.style.setProperty('--hodnota', podil + '%');
     }
+  }
+
+  /** Z čeho se skládá odtok. Runway je zůstatek dělený odtokem, takže
+      je tohle jmenovatel hlavního čísla rozepsaný na tři položky.
+      Nepočítá se tu nic: odtok() v data.js vrací provoz, odběr i daň
+      hotové a tenhle blok je jen kreslí.
+
+      Proč to má smysl v boku: odtok byl do 21. srpna jedno číslo v
+      legendě grafu, se kterým se nedalo nic dělat. Každá z těch tří
+      položek se přitom ovládá jinde (provoz v nákladech, odběr a daň
+      v Settings), takže rozpad je první krok k tomu s odtokem pohnout. */
+  function kresliOdtok(el, v) {
+    pisCislo(el, 'rwProvoz', cislo(v.odtok.provoz));
+    pisCislo(el, 'rwOdber', cislo(v.odtok.odber));
+    pisCislo(el, 'rwDan', cislo(v.odtok.dan));
   }
 
   // ============================================================
@@ -367,7 +376,7 @@ window.Etalon = window.Etalon || {};
       var popisek = (mesic % 3 === 0 || i === pod) ? D.MESICE_3[mesic] : '';
       if (bar.children[3].textContent !== popisek) bar.children[3].textContent = popisek;
 
-      var titulek = m.nazev + ', jisté ' + kc(m.jiste) + ', vážené ' + kc(m.vazene);
+      var titulek = m.nazev + ', committed ' + kc(m.jiste) + ', weighted ' + kc(m.vazene);
       if (bar.title !== titulek) bar.title = titulek;
     });
 
@@ -384,8 +393,8 @@ window.Etalon = window.Etalon || {};
       priPrichodu(el, function () { rozjedZe(linka, 'transform', 'translateY(0%)'); });
     }
 
-    var popis = 'Dvanáct měsíců dopředu, příjem proti odtoku ' + kc(odtok) +
-      (pod >= 0 ? ', poprvé pod ním ' + v.mesice[pod].nazev : ', pod odtok neklesne');
+    var popis = 'Twelve months ahead, income against burn of ' + kc(odtok) +
+      (pod >= 0 ? ', first month below it ' + v.mesice[pod].nazev : ', never below burn');
     if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
   }
 
@@ -402,18 +411,18 @@ window.Etalon = window.Etalon || {};
     var hori;
 
     if (v.maZustatek && v.prvniDira) {
-      text = 'Od ' + D.MESICE[v.prvniDira.mesic.getMonth()] +
-        ' chybí ' + kc(v.prvniDira.chybi) + '.';
+      text = D.MESICE[v.prvniDira.mesic.getMonth()] + ' is short by ' +
+        kc(v.prvniDira.chybi) + '.';
       hori = true;
     } else if (v.maZustatek) {
-      text = 'Do roka díra není, zůstatek pod nulu neklesne.';
+      text = 'No gap within a year, the balance stays above zero.';
       hori = false;
     } else if (pod >= 0) {
       var m = v.mesice[pod];
-      text = m.nazev + ': příjem nepokryje odtok o ' + kc(m.odtok - m.prijem) + '.';
+      text = m.nazev + ': income falls short of burn by ' + kc(m.odtok - m.prijem) + '.';
       hori = true;
     } else {
-      text = 'Každý měsíc odtok pokryje. Díra se dopočítá ze stavu účtu.';
+      text = 'Every month covers the burn. The gap needs an account balance.';
       hori = false;
     }
 
@@ -463,7 +472,7 @@ window.Etalon = window.Etalon || {};
     // Do 20. srpna to byl potlačený podřádek u jistých položek prázdný,
     // takže se dvě různé jistoty kreslily stejně.
     var stitek = x.jiste
-      ? '<span class="q-chip mala uspech prijel">jisté</span>'
+      ? '<span class="q-chip mala uspech prijel">committed</span>'
       : '<span class="q-chip mala prijel">' + Math.round(x.vaha * 100) + ' %</span>';
     var znacka = kam ? 'button' : 'div';
     return '<' + znacka + ' class="q-polozka' + (kam ? ' klik' : '') + '"' +
@@ -478,15 +487,15 @@ window.Etalon = window.Etalon || {};
   function zbytek(polozky) {
     var soucet = polozky.reduce(function (a, x) { return a + x.vazene; }, 0);
     return '<div class="q-polozka muted">' +
-      '<span class="telo"><span class="nazev">Dál do roka</span>' +
-      '<span class="druhy">' + kusy(polozky.length, 'položka', 'položky', 'položek') +
-      ', v grafu jsou započítané</span></span>' +
+      '<span class="telo"><span class="nazev">Further into the year</span>' +
+      '<span class="druhy">' + D.kusy(polozky.length, 'item') +
+      ', counted in the chart</span></span>' +
       '<span class="akce">' + cislo(soucet) + '</span></div>';
   }
 
   function kresliPipeline(el, v) {
     var polozky = v.pipeline;
-    pis(el, 'pocet', kusy(polozky.length, 'položka', 'položky', 'položek'));
+    pis(el, 'pocet', D.kusy(polozky.length, 'item'));
     ukaz(el, 'prazdno', polozky.length === 0);
 
     // Klíč je druh a id, ne pořadí. Podle něj se pozná, co v seznamu
@@ -509,17 +518,16 @@ window.Etalon = window.Etalon || {};
   function puvodVah(v) {
     var n = D.konverze()[2];
     var veta = n.vlastni
-      ? 'Váha nabídky ' + Math.round(n.vaha * 100) + ' % je tvoje, z ' +
-        kusy(n.vzorek, 'odpovězené nabídky', 'odpovězených nabídek',
-             'odpovězených nabídek') + '. Poptávka a hovor jedou na cizím odhadu.'
-      : 'Váhy fází jsou cizí odhad, ne tvoje čísla. Vlastní bude u nabídky, ' +
-        n.duvod + '.';
+      ? 'The proposal weight ' + Math.round(n.vaha * 100) + ' % is yours, from ' +
+        D.kusy(n.vzorek, 'answered proposal') +
+        '. Inquiry and call run on an outside estimate.'
+      : 'Phase weights are an outside estimate, not your numbers.';
 
     var dz = v.dobaDoZaplaceni;
     veta += dz.vzorek
-      ? ' Den platby je splatnost plus ' + D.dnu(dz.dnu) + ', medián z ' +
-        kusy(dz.vzorek, 'faktury', 'faktur', 'faktur') + '.'
-      : ' Den platby je splatnost plus 14 dní, vlastní vzorek zatím není.';
+      ? ' Payment day is the due date plus ' + D.dnu(dz.dnu) + ', median of ' +
+        D.kusy(dz.vzorek, 'invoice') + '.'
+      : ' Payment day is the due date plus 14 days, no sample of your own yet.';
     return veta;
   }
 
@@ -533,6 +541,7 @@ window.Etalon = window.Etalon || {};
 
       kresliRunway(el, v);
       kresliStaty(el, v);
+      kresliOdtok(el, v);
       kresliSloupce(el, v, pod);
       kresliDiru(el, v, pod);
       kresliPipeline(el, v);

@@ -148,11 +148,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function kusy(n, jedna, dve, pet) {
-    if (n === 1) return jedna;
-    if (n >= 2 && n <= 4) return dve;
-    return pet;
-  }
+  /* MNOŽNÉ ČÍSLO SI TENHLE MODUL NEPÍŠE. Vlastní kusy(n, jedna, dve,
+     pet) tu stála do 21. srpna a byla to česká trojice tvarů; anglicky
+     jsou tvary dva a pravidlo drží D.kusy(n, jeden, vic) v data.js,
+     viz docs/21-slovnik.md, oddíl Množné číslo. D.kusy vrací i číslo,
+     takže se nepíše n + ' ' + kusy(...), ale rovnou D.kusy(n, 'commit').
+     Nula bere množný tvar: 0 commits, ne 0 commit. */
 
   /** Účet se pojmenuje jménem člověka, když se najde přes gh
       v nastaveni.lide, jinak se ukáže pod holým přihlašovacím
@@ -163,10 +164,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return c ? c.jm : (gh || '');
   }
 
-  /** Výčet repozitářů do věty: "a/b", "a/b a c/d", "a/b, c/d a e/f". */
+  /** Výčet repozitářů do věty: "a/b", "a/b and c/d", "a/b, c/d and e/f".
+      Delší výčet se nevypisuje, viz vycetKratce(). */
   function vycet(pole) {
     if (pole.length < 2) return pole.join('');
-    return pole.slice(0, -1).join(', ') + ' a ' + pole[pole.length - 1];
+    return pole.slice(0, -1).join(', ') + ' and ' + pole[pole.length - 1];
+  }
+
+  /** Výčet se stropem. Tři jména jsou ještě údaj, osm už je odstavec
+      a ten se v boku o 270 bodech láme do pěti řádek. Nad strop se
+      místo jmen napíše počet: číslo se přečte, výčet se louská. */
+  function vycetKratce(pole) {
+    if (pole.length > 3) {
+      return D.kusy(pole.length, 'repository', 'repositories');
+    }
+    return vycet(pole);
   }
 
   // ============================================================
@@ -202,20 +214,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var MRIZKA_RADIUS = MR.radius || 2;    // zaoblení buňky
   var MRIZKA_VLEVO = MR.vlevo || 26;     // pruh na popisky dnů
   var MRIZKA_NAHORE = MR.nahore || 20;   // pruh na popisky měsíců
-  // Šířka číslice a tečky v popisku měsíce, při písmu z MRIZKA.popisek.
-  // Odhad ze sazby, ne z měření jednotlivého znaku: popisek se podle
-  // něj jen posouvá doleva, aby nevypadl za pravý okraj.
-  var MRIZKA_CIFRA = 5;
-  var MRIZKA_TECKA = 2.6;
+  // Šířka jednoho znaku v popisku měsíce, při písmu z MRIZKA.popisek
+  // (devět bodů). Odhad ze sazby, ne z měření jednotlivého znaku:
+  // popisek se podle něj jen posouvá doleva, aby nevypadl za pravý
+  // okraj. Zkratka měsíce má tři písmena, tedy kolem sedmnácti bodů.
+  var MRIZKA_ZNAK = 5.6;
   // Nejvíc týdnů, které se do mřížky vejdou. Kolik se jich doopravdy
   // nakreslí, řekne délka pocty[]: napevno 53 nechalo při kratší řadě
   // roztaženou mřížku na celý rok, tedy 73 % šířky bílých.
   var MRIZKA_MAX = 53;
 
-  // Měsíce arabsky. Římská zkratka je na čtyři znaky (VIII) a čte se
-  // pomaleji než číslo, přitom celý zbytek appky píše datum číslicemi.
-  var MESICE_CIS = ['1.', '2.', '3.', '4.', '5.', '6.',
-    '7.', '8.', '9.', '10.', '11.', '12.'];
+  // Zkratky měsíců nad mřížkou a dnů vlevo si tenhle modul NEPÍŠE,
+  // bere je z D.MESICE_3 a D.DNY_2 (data.js, oddíl FORMÁTY). Do
+  // 21. srpna tu stálo vlastní pole arabských čísel s tečkou, tedy
+  // česká sazba data; anglicky se měsíc píše zkratkou (Aug) a druhá
+  // tabulka o téže věci by se s formátovou vrstvou dřív nebo později
+  // rozešla, viz docs/21-slovnik.md.
 
   // Kolik nenulových dnů musí být, aby měly kvantily co dělit. Pod
   // tímhle počtem skáčou prahy mezi dvěma návštěvami: u devíti dnů
@@ -313,9 +327,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function meze(p) {
     var vse = ['0'];
     for (var i = 0; i < p.length; i++) {
-      if (i + 1 === p.length) vse.push(p[i] + ' a víc');
+      // Poslední stupeň je otevřený nahoru a píše se plusem, ne slovem:
+      // legenda stojí pod mřížkou v jedné řadě a "8 or more" by z pěti
+      // vzorků udělalo dva řádky.
+      if (i + 1 === p.length) vse.push(p[i] + '+');
       else if (p[i + 1] - 1 <= p[i]) vse.push(String(p[i]));
-      else vse.push(p[i] + ' až ' + (p[i + 1] - 1));
+      // Rozsah spojuje obyčejný spojovník U+002D, ne pomlčka: pomlčky
+      // U+2010 az U+2015 a U+2212 build.py v obsahu repozitáře zakazuje.
+      else vse.push(p[i] + '-' + (p[i + 1] - 1));
     }
     return vse;
   }
@@ -371,9 +390,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var kod = '';
 
     // Popisky dnů. Jen pondělí, středa a pátek, jinak by se řádky
-    // slily do šedého pruhu. Řádek 0 je neděle.
-    ['', 'Po', '', 'St', '', 'Pá', ''].forEach(function (jm, r) {
-      if (!jm) return;
+    // slily do šedého pruhu. Řádek 0 je neděle, tedy D.DNY_2[0].
+    [1, 3, 5].forEach(function (r) {
+      var jm = D.DNY_2[r];
       kod += '<text x="0" y="' + (MRIZKA_NAHORE + r * MRIZKA_ROZTEC + MRIZKA_BUNKA - 1) +
         '">' + jm + '</text>';
     });
@@ -397,16 +416,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // mřížka má být čitelná, ne úplná.
       var d = new Date(zacatek.getTime() + i * 86400000);
       if (d.getDate() === 1 && sloupec - poslednyPopisek >= 3) {
-        var znacka = MESICE_CIS[d.getMonth()];
-        // Šířka značky v bodech: číslice zabere při devítibodovém
-        // písmu kolem pěti bodů, tečka 2,6. Dřív se rezervovalo
-        // napevno 34 jednotek na římskou VIII, a ta rezerva brala
-        // popisek posledním dvěma týdnům roku, i když by se arabské
-        // číslo vešlo. Popisek se
-        // smí posunout doleva nejvýš o půl sloupce, tedy do mezery
-        // mezi buňkami; větší posun by ukazoval na cizí týden a to je
-        // horší než žádný popisek.
-        var sirkaZnacky = MRIZKA_CIFRA * (znacka.length - 1) + MRIZKA_TECKA;
+        var znacka = D.MESICE_3[d.getMonth()];
+        // Šířka značky v bodech: znak zabere při devítibodovém písmu
+        // kolem 5,6 bodu, zkratka měsíce má tři znaky. Popisek se smí
+        // posunout doleva nejvýš o půl sloupce, tedy do mezery mezi
+        // buňkami; větší posun by ukazoval na cizí týden a to je horší
+        // než žádný popisek.
+        var sirkaZnacky = MRIZKA_ZNAK * znacka.length;
         var xz = Math.min(x, sirka - sirkaZnacky);
         if (xz >= x - MRIZKA_ROZTEC / 2) {
           kod += '<text x="' + (Math.round(xz * 10) / 10) + '" y="' +
@@ -435,31 +451,38 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function popisMrizky(s) {
-    var jednotka = s.zdroj === 'kalendar' ? 'příspěvků' : 'commitů';
-    return 'Rok po dnech, ' + (s.celkem || 0) + ' ' + jednotka +
-      ', nejdelší série ' + serie(s.pocty) + ' ' +
-      kusy(serie(s.pocty), 'den', 'dny', 'dnů') + '.';
+    var celkem = s.celkem || 0;
+    var jednotka = s.zdroj === 'kalendar'
+      ? D.kusy(celkem, 'contribution')
+      : D.kusy(celkem, 'commit');
+    return 'Year by day, ' + jednotka +
+      ', longest streak ' + D.dnu(serie(s.pocty)) + '.';
   }
 
+  /** Řádek jazyka: jméno vlevo, JEDNO číslo vpravo. Slovo repos je
+      jednotka toho čísla, ne druhá informace. */
   function radekJazyka(j) {
     return '<div class="row"><span class="k">' + esc(j.jm) + '</span>' +
-      '<span class="v muted">' + j.repu + ' ' +
-      kusy(j.repu, 'repozitář', 'repozitáře', 'repozitářů') + '</span></div>';
+      '<span class="v muted">' + D.kusy(j.repu, 'repo') + '</span></div>';
   }
 
-  /** Řádek repozitáře v Mém roce. Tři významy nuly platí i tady,
-      protože stav přišel ze stejné mechaniky jako v tym.json:
-      bezStatistiky nesmí vypsat nuly řádků jako čísla a chybi nesmí
-      vypadat jako repozitář, kde se nic nedělo. */
+  /** Řádek repozitáře v Mém roce: jméno vlevo, JEDNO číslo vpravo.
+
+      CO TU STÁLO DO 21. SRPNA: "62 commitů, 3 100 řádků přidáno, 940
+      ubráno". Tři čísla na jednom řádku v dráze o 270 bodech se lámou
+      do čtyř řádek a člověk je stejně nesrovnává, protože pod sebou
+      nestojí ve sloupci. Zbylo číslo, kterým se repozitáře doopravdy
+      porovnávají, tedy commity; objem řádků se ptá jinak a odpovídá na
+      něj graf v ČELE v poloze Lines.
+
+      Tři významy nuly platí dál. Nedosažitelný repozitář nesmí vypadat
+      jako repozitář, kde se nic nedělo, tak místo čísla řekne slovo;
+      bezStatistiky se od ok neliší, protože řádky na řádku už nejsou
+      a commity v tom stavu platí. */
   function radekMehoRepa(r) {
-    var vpravo;
-    if (r.stav === 'chybi') vpravo = 'nedosaženo';
-    else if (r.stav === 'bezStatistiky') vpravo = r.commitu + ' ' +
-      kusy(r.commitu, 'commit', 'commity', 'commitů') + ', řádky se počítají';
-    else vpravo = r.commitu + ' ' + kusy(r.commitu, 'commit', 'commity', 'commitů') +
-      (r.pridano || r.ubrano
-        ? ', ' + D.cislo(r.pridano) + ' řádků přidáno, ' + D.cislo(r.ubrano) + ' ubráno'
-        : '');
+    var vpravo = r.stav === 'chybi'
+      ? 'unreachable'
+      : D.cislo(r.commitu);
     return '<div class="row"><span class="k">' + esc(r.repo) + '</span>' +
       '<span class="v muted">' + esc(vpravo) + '</span></div>';
   }
@@ -470,10 +493,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     pisOdometrem(el, 'rokCelkem', String(celkem));
     var h = q(el, 'rokCelkem');
-    if (h) h.setAttribute('aria-label', celkem + ' ' +
-      (kalendar ? kusy(celkem, 'příspěvek', 'příspěvky', 'příspěvků')
-        : kusy(celkem, 'commit', 'commity', 'commitů')) + ' za rok');
-    pis(el, 'rokJednotka', kalendar ? 'příspěvků za rok' : 'commitů za rok');
+    if (h) h.setAttribute('aria-label',
+      (kalendar ? D.kusy(celkem, 'contribution') : D.kusy(celkem, 'commit'))
+      + ' this year');
+    pis(el, 'rokJednotka', (kalendar ? 'contributions' : 'commits') + ' this year');
 
     // Hranice stupňů se počítají jednou a kreslí dvakrát, do mřížky
     // i do legendy. Dvě sady prahů o téže mřížce by si dřív nebo
@@ -496,9 +519,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // telefonu a 115,5 na stole. Pravidlo drží grafy.css.
     if (legenda) legenda.classList.add('plochy');
 
+    // Odkud denní čísla jsou. Zkráceno na jednu řádku, ale nesmazáno:
+    // kalendář příspěvků a spočítané commity NEJSOU totéž číslo a věta,
+    // která to rozlišuje, není opis čísla vedle sebe, je to jediné
+    // místo, kde se ten rozdíl dá přečíst. Viz hlavičku preview/gh.js.
     pis(el, 'rokZdroj', kalendar
-      ? 'Kalendář příspěvků z GitHubu, tedy commity, issues, pull requesty i revize. Snímek z ' + D.datum(s.kdy) + '.'
-      : 'Na kalendář příspěvků token nedosáhl, tak jsou v mřížce spočítané commity z repozitářů, na které dosáhl. Není to totéž číslo, jaké ukazuje profil. Snímek z ' + D.datum(s.kdy) + '.');
+      ? 'Contribution calendar, snapshot ' + D.datum(s.kdy) + '.'
+      : 'Counted from reachable repositories, not the profile total. Snapshot '
+        + D.datum(s.kdy) + '.');
 
     pisTise(el, 'rokSerie', String(serie(s.pocty)));
     pisTise(el, 'rokDnu', String(aktivnich(s.pocty)));
@@ -512,10 +540,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ukaz(el, 'rokRepaBlok', repa.length > 0);
     if (repa.length) {
       seznam(q(el, 'rokRepa'), repa.map(radekMehoRepa).join(''));
-      var kolik = s.repaVidenych || repa.length;
-      pis(el, 'rokRepaPod', 'Řádky jen z výchozí větve, commity jen tvoje. '
-        + 'Token vidí ' + kolik + ' ' + kusy(kolik, 'repozitář', 'repozitáře', 'repozitářů')
-        + ', tady jsou ty, na kterých jsi v roce pracoval.');
+      // CO TU STÁLO DO 21. SRPNA A PROČ TO ODEŠLO BEZ NÁHRADY: věta
+      // "Řádky jen z výchozí větve, commity jen tvoje. Token vidí 12
+      // repozitářů, tady jsou ty, na kterých jsi v roce pracoval."
+      // První půlka je věta o větvi, tedy doslova ten text, který
+      // zadání ze 21. srpna škrtá. Druhá odpovídala na otázku, proč
+      // v seznamu nejsou všechny repozitáře, a to je otázka na
+      // Připojení, ne na přehled: kolik repozitářů token vidí, se dá
+      // změnit jedině tam.
     }
   }
 
@@ -632,13 +664,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       stavu bezStatistiky, řádky se zamlčí celé: byly by to nuly,
       které nic neříkají, a vypsat je jako čísla je lež. */
   function titulek(t, zamlcRadky) {
-    var s = 'týden od ' + D.datumKratce(t.od) + ', ' + t.commitu + ' ' +
-      kusy(t.commitu, 'commit', 'commity', 'commitů');
+    var s = D.datumKratce(t.od) + ': ' + D.kusy(t.commitu, 'commit');
     if (!zamlcRadky) {
-      s += ', ' + D.cislo(t.pridano) + ' řádků přidáno, ' + D.cislo(t.ubrano) + ' ubráno';
+      s += ', ' + D.cislo(t.pridano) + ' added, ' + D.cislo(t.ubrano) + ' removed';
     }
     if (typeof t.lidi === 'number') {
-      s += ', ' + t.lidi + ' ' + kusy(t.lidi, 'člověk', 'lidé', 'lidí');
+      s += ', ' + D.kusy(t.lidi, 'person', 'people');
     }
     return s;
   }
@@ -745,14 +776,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Okno souboru jednou větou: od + dnu + den snímku. Období stojí
       napsané u čísel, ne v tooltipu, a co se neví, se nenapíše.
-      Uvnitř každého kusu jsou tvrdé mezery, aby se popisek lámal mezi
-      údaji a ne uprostřed data: "14." na jednom a "8." na druhém
-      řádku by se četlo jako dvě čísla. */
+
+      TVRDÉ MEZERY UVNITŘ KUSŮ ZŮSTÁVAJÍ, i když je datum od 21. srpna
+      anglicky. Nejsou od tisíců (ty dělí čárka, viz D.cislo), jsou od
+      toho, aby se popisek lámal MEZI údaji a ne uprostřed data: "Aug"
+      na konci řádku a "14" na začátku dalšího se čte jako dvě věci,
+      ne jako jeden den. Zlom pak nastane jedině na čárkách. */
   function oknoVeta(t) {
     var casti = [];
-    if (t.od) casti.push('od ' + D.datumKratce(t.od));
+    if (t.od) casti.push('from ' + D.datumKratce(t.od));
     if (t.dnu) casti.push(D.dnu(t.dnu));
-    if (t.kdy) casti.push('snímek ' + D.datumKratce(t.kdy));
+    if (t.kdy) casti.push('snapshot ' + D.datumKratce(t.kdy));
     return casti.map(function (s) {
       return s.replace(/ /g, '\u00a0');
     }).join(', ');
@@ -763,7 +797,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Nikdy repa[]: sloupce pod heroem jsou z týchž týdnů a přístroj
     // si nesmí protiřečit.
     var soucet = t.tydny.reduce(function (a, x) { return a + x.commitu; }, 0);
-    var jednotka = kusy(soucet, 'commit', 'commity', 'commitů');
+    var jednotka = soucet === 1 ? 'commit' : 'commits';
     pisOdometrem(el, 'hero', D.cislo(soucet));
     pis(el, 'heroJednotka', jednotka);
     // Odometr rozkládá číslo na kotouče číslic a odečítač obrazovky by
@@ -807,20 +841,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     kresliSloupce(host, t.tydny, rezim, s.strop, pocita.length > 0);
 
     var popis = rezim === 'radky'
-      ? 'Řádky týmu po týdnech, jen z výchozí větve, dole přidané a nad nimi ubrané'
-      : 'Commity týmu po týdnech, poslední týden plnou tuší';
+      ? 'Team lines per week, added below, removed above'
+      : 'Team commits per week, last week in full ink';
     if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
 
-    // Obě věty jen v poloze Řádky: pravidlo o výchozí větvi vždycky,
-    // věta o počítaných řádcích jen když nějaký repozitář ve stavu
-    // bezStatistiky opravdu je. Nuly, které nic neříkají, se nesmí
-    // tvářit jako poctivé prázdno.
-    ukaz(el, 'vetaRadky', rezim === 'radky');
+    // CO TU STÁLO DO 21. SRPNA a proč to odešlo: věta "Počítají se jen
+    // řádky z výchozí větve, takže práce na dosud nesloučené větvi má
+    // commity, ale nula řádků." Je to věta o větvi, tedy doslova ten
+    // text, který David označil za úplně zbytečný, a stála pod grafem
+    // pokaždé, když se přepnulo na Lines. Slot vetaRadky ve fragmentu
+    // zanikl s ní.
+    //
+    // Věta o počítaných řádcích zůstává, protože NEOPISUJE číslo vedle
+    // sebe: říká, že sloupec je nižší, než jaká je pravda, a to se
+    // z grafu poznat nedá. Kreslí se jen v poloze Lines a jen tehdy,
+    // když nějaký repozitář ve stavu bezStatistiky doopravdy je.
     var maPocita = rezim === 'radky' && pocita.length > 0;
     ukaz(el, 'vetaPocita', maPocita);
     if (maPocita) {
-      pis(el, 'vetaPocita', 'Řádky z ' + vycet(pocita) +
-        ' GitHub teprve počítá, commity platí; příští běh to obvykle spraví.');
+      pis(el, 'vetaPocita', 'Lines for ' + vycetKratce(pocita) +
+        ' are still being counted.');
     }
   }
 
@@ -839,43 +879,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // desky. Kdo hledá týden, najde ho v titulku dílku.
   // ============================================================
 
-  /** Sub řádku člověka: poslední práce a počty. Nulové položky se
-      nepíšou a prázdný sub odpadne. Revize se píšou i u člověka
-      s nulou commitů: kdo čte cizí kód, je vidět tady. */
-  function subCloveka(c) {
-    // Dvě věty, ne řetěz čárek. Dřív to bylo všechno slepené do jedné
-    // řady oddělené čárkami a četlo se to jako telegram, ne jako česká
-    // věta: "naposledy 14. 8., větev main v acme/web, 2 PR sloučené,
-    // 2 revize, 1 issue zavřené, 9 dní práce". Kde se pracovalo a co
-    // se udělalo jsou dvě různé věci, tak jsou to dvě věty.
-    //
-    // Přívlastek stojí PŘED jménem, tedy "2 sloučené PR", ne "2 PR
-    // sloučené". To druhé je pořádek slov z angličtiny a je to ten
-    // hlavní důvod, proč obrazovka působila jako z překladače.
-    var kde = '';
-    if (c.kdy) {
-      kde = 'Naposledy ' + D.datumKratce(c.kdy);
-      if (c.vetev) kde += ' ve větvi ' + c.vetev;
-      if (c.repo) kde += ' v ' + c.repo;
-      kde += '.';
-    }
-    var pocty = [];
-    if (c.prSloucenych) {
-      pocty.push(c.prSloucenych + ' ' +
-        kusy(c.prSloucenych, 'sloučený PR', 'sloučené PR', 'sloučených PR'));
-    }
-    if (c.revizi) {
-      pocty.push(c.revizi + ' ' + kusy(c.revizi, 'revize', 'revize', 'revizí'));
-    }
-    if (c.issuesZavrenych) {
-      pocty.push(c.issuesZavrenych + ' ' +
-        kusy(c.issuesZavrenych, 'zavřené issue', 'zavřená issues', 'zavřených issues'));
-    }
-    if (c.dnuPrace) pocty.push(D.dnu(c.dnuPrace) + ' práce');
-    var veta = pocty.join(', ');
-    if (veta) veta = veta.charAt(0).toUpperCase() + veta.slice(1) + '.';
-    return [kde, veta].filter(Boolean).join(' ');
-  }
+  /* CO TU STÁLO DO 21. SRPNA A PROČ TO ODEŠLO CELÉ.
+     Funkce subCloveka() skládala pod každé jméno větu "Naposledy 15. 8.
+     ve větvi claude/graphify-install-setup-vjir16 v Dawe583/dsakapp.
+     1 sloučený PR, 3 dny práce." Zadání ze 21. srpna ji jmenuje
+     doslova: "ten text o kazdem branchi, commitu a pushi je uplne
+     zbytecne, chci to mit co nejvice smysluplne vsude a hlavne
+     jednoduche."
+
+     Po lidech je matice, ne kartotéka. Řádek nese jméno a číslo, pod
+     ním řadu týdnů, a to je celá odpověď na otázku "kdo kolik dělal".
+     Kde se pracovalo, je otázka na jiný přístroj (fronta pull requestů
+     níž jmenuje repozitář u každé položky) a jméno větve je adresa,
+     ne údaj: v boku o 270 bodech se lámalo do tří řádek a nikdo podle
+     něj nikam neťukal.
+
+     Součty PR, revizí a zavřených issues se neztratily, stojí za celý
+     tým v tichých číslech v BOKU (stSloucene az stIssues). Jediné,
+     co odešlo bez náhrady, je jméno větve a den poslední práce. */
 
   /** Má člověk v okně vůbec co ukázat? Ptá se na SOUČET, ne na délku
       pole: týdny má stejné jako všichni ostatní, takže pole je plné
@@ -892,12 +913,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
+  /** Řádek člověka: jméno vlevo, číslo vpravo, pod tím řada týdnů.
+      Žádný podřádek, viz poznámku o subCloveka() výš. */
   function radekCloveka(c, i) {
-    var sub = subCloveka(c);
     return '<div class="clovek">' +
       '<div class="radek"><span class="txt">' + esc(jmeno(c.gh)) + '</span>' +
       '<span class="side txt tab">' + esc(D.cislo(c.commitu)) + '</span></div>' +
-      (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') +
       (maCoUkazat(c)
         ? '<div class="spark" data-pruh="' + i + '" aria-hidden="true"></div>'
         : '') +
@@ -945,34 +966,33 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       .map(function (r) { return r.repo; });
   }
 
-  function nedosazene(t) {
-    return t.repa.filter(function (r) { return r.stav === 'chybi'; })
-      .map(function (r) { return r.repo; });
-  }
+  /** Řádek repozitáře: JMÉNO VLEVO, JEDNO ČÍSLO VPRAVO.
 
+      CO TU STÁLO DO 21. SRPNA. Řádek nesl podřádek "3 100 řádků
+      přidáno, 940 ubráno, 2 lidé, naposledy 14. 8." a vpravo "62
+      commitů", tedy čtyři čísla a datum na jednom řádku v dráze
+      o 270 bodech. Změřeno: lámalo se to do čtyř řádek a David to
+      jmenoval jako zbytečnou informaci.
+
+      Zbylo jméno a commity. Jednotku nese hlava oddílu, ne každý
+      řádek: slovo "commits" dvanáctkrát pod sebou není informace,
+      je to tapeta, a bez něj se čísla srovnají do sloupce.
+
+      Tři významy nuly (tym/README.md) drží dál, jen tišeji. Repozitář,
+      na který se nedosáhlo, dostává čárkovaný rám a místo čísla slovo:
+      nedosažitelný repozitář nesmí vypadat jako repozitář, kde se nic
+      neděje. Stav bezStatistiky se od ok neliší, protože řádky na
+      řádku už nejsou a commity v tom stavu platí. */
   function radekRepa(r) {
     if (r.stav === 'chybi') {
-      return '<div class="item dira"><div>' +
-        '<span class="txt">' + esc(r.repo) + '</span>' +
-        '<div class="sub">nepodařilo se načíst</div>' +
-        '</div></div>';
+      return '<div class="item dira">' +
+        '<div><span class="txt">' + esc(r.repo) + '</span></div>' +
+        '<span class="side txt">unreachable</span>' +
+        '</div>';
     }
-    var casti = [];
-    if (r.stav === 'ok') {
-      casti.push(D.cislo(r.pridano) + ' ' + kusy(r.pridano, 'přidaný', 'přidané', 'přidaných'));
-      casti.push(D.cislo(r.ubrano) + ' ' + kusy(r.ubrano, 'ubraný', 'ubrané', 'ubraných'));
-    }
-    if (r.lidi) casti.push(r.lidi + ' ' + kusy(r.lidi, 'člověk', 'lidé', 'lidí'));
-    if (r.kdy) casti.push('naposledy ' + D.datumKratce(r.kdy));
-    return '<div class="item"><div>' +
-      '<span class="txt">' + esc(r.repo) + '</span>' +
-      (casti.length ? '<div class="sub">' + esc(casti.join(', ')) + '</div>' : '') +
-      (r.stav === 'bezStatistiky'
-        ? '<div class="sub">řádky GitHub teprve počítá, commity platí; příští běh to obvykle spraví</div>'
-        : '') +
-      '</div>' +
-      '<span class="side txt tab">' + esc(D.cislo(r.commitu) + ' ' +
-        kusy(r.commitu, 'commit', 'commity', 'commitů')) + '</span>' +
+    return '<div class="item">' +
+      '<div><span class="txt">' + esc(r.repo) + '</span></div>' +
+      '<span class="side txt tab">' + esc(D.cislo(r.commitu)) + '</span>' +
       '</div>';
   }
 
@@ -1006,11 +1026,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       : '<span class="txt">' + text + '</span>';
   }
 
-  function objemPolozky(x) {
-    if (!x.pridano && !x.ubrano) return '';
-    return '<div class="sub">' + esc(D.cislo(x.pridano) + ' řádků přidáno, ' +
-      D.cislo(x.ubrano) + ' ubráno, i z větví pull requestů') + '</div>';
-  }
+  /* CO TU STÁLO DO 21. SRPNA: objemPolozky(), která pod každou položku
+     fronty psala "19 000 řádků přidáno, 300 ubráno, i z větví pull
+     requestů". Odešla celá i s dovětkem o větvích.
+
+     Fronta odpovídá na otázku "co na koho čeká", ne "jak velké to je".
+     Objem se ptá jinak a je vidět v grafu v ČELE; dovětek o tom, že
+     řádky z PR jsou jiné číslo než řádky u člověka, byl potřeba jedině
+     proto, že tady ta čísla stála. Když čísla odejdou, odejde i on. */
 
   /** Jeden řádek osy. Vlevo tečka a dráha, vpravo den a co se ten den
       stalo. Dráha se poslednímu řádku nekreslí, jinak by osa pokračovala
@@ -1049,25 +1072,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function bodSlouceneho(x) {
     var casti = [];
     if (x.kdo) casti.push(jmeno(x.kdo));
-    casti.push(x.revizi ? 'revizí: ' + x.revizi : 'sloučil si sám');
+    casti.push(x.revizi ? D.kusy(x.revizi, 'review') : 'self merged');
     return {
-      cas: 'sloučený ' + D.datumKratce(x.kdy),
+      cas: 'merged ' + D.datumKratce(x.kdy),
       hlava: hlavaPolozky(x),
-      sub: ['<div class="sub">' + esc(casti.join(', ')) + '</div>', objemPolozky(x)]
+      sub: ['<div class="sub">' + esc(casti.join(', ')) + '</div>']
     };
   }
 
   function bodOtevreneho(x) {
     var casti = [];
     if (x.kdo) casti.push(jmeno(x.kdo));
-    if (x.revize) casti.push('čeká na revizi: ' + jmeno(x.revize));
+    if (x.revize) casti.push('review: ' + jmeno(x.revize));
     return {
-      cas: x.dnu ? 'otevřený ' + D.dnu(x.dnu) : 'otevřený',
+      cas: x.dnu ? 'open ' + D.dnu(x.dnu) : 'open',
       hlava: hlavaPolozky(x),
-      sub: [
-        casti.length ? '<div class="sub">' + esc(casti.join(', ')) + '</div>' : '',
-        objemPolozky(x)
-      ]
+      sub: [casti.length ? '<div class="sub">' + esc(casti.join(', ')) + '</div>' : '']
     };
   }
 
@@ -1075,33 +1095,27 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var casti = [];
     if (x.kdo) casti.push(jmeno(x.kdo));
     return {
-      cas: x.dnu ? 'otevřené ' + D.dnu(x.dnu) : 'otevřené',
+      cas: x.dnu ? 'open ' + D.dnu(x.dnu) : 'open',
       hlava: hlavaPolozky(x),
       sub: [casti.length ? '<div class="sub">' + esc(casti.join(', ')) + '</div>' : '']
     };
   }
 
   function kresliFronty(el, t) {
-    var casti = [];
-    if (t.sloucene.length) {
-      casti.push(t.sloucene.length + ' ' +
-        kusy(t.sloucene.length, 'sloučený', 'sloučené', 'sloučených'));
-    }
-    if (t.pr.length) {
-      casti.push(t.pr.length + ' ' +
-        kusy(t.pr.length, 'otevřený', 'otevřené', 'otevřených'));
-    }
-    pis(el, 'prSouhrn', casti.length ? casti.join(', ') : 'žádné');
+    // JEDNO ČÍSLO NA ŘÁDEK. Do 21. srpna tu stálo "3 sloučené,
+    // 2 otevřené", tedy dvě čísla na jednom řádku v dráze o 270 bodech,
+    // a to sloučené je přitom o kus výš mezi tichými čísly (stSloucene).
+    // Řádek fronty odpovídá na otázku "co čeká", a to je počet
+    // otevřených. Zbytek je za ťuknutím.
+    pis(el, 'prSouhrn', t.pr.length + ' open');
     // Hotová práce první: sloučené od nejčerstvějšího, pak otevřené od
     // nejstaršího. Osa to pořadí jen kreslí, seřadila ho čtečka.
     var pr = t.sloucene.map(bodSlouceneho).concat(t.pr.map(bodOtevreneho));
-    seznam(q(el, 'prVypis'), osa(pr) || prazdnaOsa('žádný pull request v okně'));
+    seznam(q(el, 'prVypis'), osa(pr) || prazdnaOsa('No pull request in this window'));
 
-    pis(el, 'issuesSouhrn', t.issues.length
-      ? t.issues.length + ' ' + kusy(t.issues.length, 'otevřené', 'otevřené', 'otevřených')
-      : 'žádné otevřené');
+    pis(el, 'issuesSouhrn', t.issues.length + ' open');
     seznam(q(el, 'issuesVypis'),
-      osa(t.issues.map(bodIssue)) || prazdnaOsa('žádné přiřazené issue'));
+      osa(t.issues.map(bodIssue)) || prazdnaOsa('No assigned issue'));
   }
 
   // ============================================================
@@ -1138,11 +1152,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ukaz(el, 'beh', stari >= 0);
     if (stari < 0) return;
     var slovo, trida;
-    if (stari <= 1) { slovo = 'čerstvý snímek'; trida = 'uspech'; }
-    else if (stari <= 4) { slovo = 'snímek stárne'; trida = ''; }
-    else { slovo = 'snímku brzy vyprší lhůta'; trida = 'pozor'; }
+    if (stari <= 1) { slovo = 'fresh'; trida = 'uspech'; }
+    else if (stari <= 4) { slovo = 'ageing'; trida = ''; }
+    else { slovo = 'expires soon'; trida = 'pozor'; }
     pis(el, 'behStav', slovo);
-    pis(el, 'behStari', D.dnu(Math.min(stari, LHUTA)) + ' ze sedmi');
+    pis(el, 'behStari', Math.min(stari, LHUTA) + ' of ' + LHUTA + ' days');
     barvu(q(el, 'behChip'), trida);
     var pruh = q(el, 'behPruh');
     barvu(pruh, trida);
@@ -1157,18 +1171,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // PATA
   // ============================================================
 
-  function pataVeta(t) {
-    var vety = ['Čísla sbírá práce v Actions jednou denně, appka na GitHub nesahá.'];
-    var pocita = pocitane(t);
-    var chybi = nedosazene(t);
-    if (pocita.length) {
-      vety.push('Řádky z ' + vycet(pocita) + ' GitHub teprve počítá, commity platí.');
-    }
-    if (chybi.length) {
-      vety.push('Na ' + vycet(chybi) + ' se nedosáhlo, ' +
-        (chybi.length === 1 ? 'jeho' : 'jejich') + ' čísla v souhrnu nejsou.');
-    }
-    return vety.join(' ');
+  /** Pata: odkud čísla jsou, jednou řádkou.
+
+      CO TU STÁLO DO 21. SRPNA: tři věty za sebou, tedy "Čísla sbírá
+      práce v Actions jednou denně, appka na GitHub nesahá. Řádky
+      z acme/api GitHub teprve počítá, commity platí. Na acme/mobil se
+      nedosáhlo, jeho čísla v souhrnu nejsou." V dráze o 270 bodech to
+      byl odstavec na sedm řádek a dvě ze tří vět opakovaly, co je
+      vidět: repozitář, na který se nedosáhlo, má v seznamu čárkovaný
+      rám a slovo unreachable, a věta o počítaných řádcích stojí pod
+      grafem, kterého se týká.
+
+      Zbylo, odkud čísla jsou, protože to z ničeho na obrazovce
+      poznat nejde. */
+  function pataVeta() {
+    return 'Collected by Actions, once a day.';
   }
 
   // ============================================================
@@ -1253,10 +1270,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // nekreslí: obrazovka prázdná není a druhá značka s druhou
       // větou o prázdnu by z ní udělala seznam výmluv.
       var maSnimek = !!t.kdy;
-      // Tělo týmu je rozdělené stejně jako Můj rok: ČELO nese hero, graf
-      // a matici lidí, BOK tichá čísla, repozitáře, fronty a patu.
+      // Tělo týmu stojí ve třech kusech: ČELO nese hero, graf a matici
+      // lidí, dva BOKY nesou tichá čísla s repozitáři a fronty s patou.
+      // Všechny tři se schovávají naráz, jinak by nad prázdným souborem
+      // zůstal v postranní dráze viset zástupný opis z galerie.
+      //
+      // PROČ DVA BOKY A NE JEDEN. Stolní plocha je od 21. srpna
+      // modulární sloupec 270 (docs/20-upgrade.md, rozhodnutí 1): ČELO
+      // bere dva sloupce a KAŽDÝ .deska-bok jeden, takže se na 1920
+      // zaplní pět sloupců jedině tehdy, když jsou boky tři. Tři jsou:
+      // Můj rok, tým a fronty. Na telefonu a na úzkém stole stojí pod
+      // sebou v jedné dráze, tedy dnešní stav, a shoda telefonu se
+      // stolem tím zůstává na nule: obsah je na obou zařízeních týž,
+      // liší se jen počet drah, a to shoda.js dovoluje.
       ukaz(el, 'telo', maSnimek);
       ukaz(el, 'teloBok', maSnimek);
+      ukaz(el, 'teloFronty', maSnimek);
       ukaz(el, 'prazdno', !maSnimek && !s);
       ukaz(el, 'predelTym', maSnimek && !!s);
 
@@ -1278,7 +1307,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       kresliLidi(el, t, rezim, pocita);
       kresliRepa(el, t);
       kresliFronty(el, t);
-      pis(el, 'pata', pataVeta(t));
+      pis(el, 'pata', pataVeta());
     },
 
     tik: function () {}

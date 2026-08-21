@@ -54,6 +54,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var O = window.Etalon.obrazovky;
   var Z = window.Etalon.zvuk || { cvak: function () {} };
 
+  var D = window.Etalon.data;
+
   function A() { return window.Etalon.app || null; }
   function rekni(t) { var a = A(); if (a) a.rekni(t); }
 
@@ -102,10 +104,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Den z trezoru na větu, kterou přečte člověk. Trezor drží
-      YYYY-MM-DD, protože se to dá porovnat; obrazovka chce 18. srpna. */
-  var MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června',
-    'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
-
+      YYYY-MM-DD, protože se to dá porovnat; obrazovka chce August 18.
+      Tvar skládá formátová vrstva v data.js, tady se jen hlídá, že to
+      den doopravdy je: vlastní tabulka měsíců by byla druhá pravda
+      o téže věci a rozešla by se s appkou při první změně jazyka. */
   function denSlovy(kdy) {
     if (typeof kdy !== 'string') return '';
     var k = kdy.split('-');
@@ -113,7 +115,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var m = parseInt(k[1], 10);
     var d = parseInt(k[2], 10);
     if (!(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return '';
-    return d + '. ' + MESICE[m - 1];
+    return D.datum(kdy);
   }
 
   function vycistiHeslo(el) {
@@ -160,26 +162,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function slovo(x, ano, ne) {
     if (x === true) return ano;
     if (x === false) return ne;
-    return 'neví se';
+    return 'unknown';
   }
 
   function kresliStav(el) {
     if (!stav) {
-      var ceka = stavBezi ? 'zjišťuje se' : 'nezjištěno';
+      var ceka = stavBezi ? 'checking' : 'not checked';
       pis(el, 'srvServer', ceka);
       barvaStitku(el, 'srvServerChip', '');
       pis(el, 'srvReg', ceka);
       pis(el, 'srvPotvrz', ceka);
       return;
     }
-    pis(el, 'srvServer', stav.dosazitelny ? 'dosažitelný' : 'neodpovídá');
+    pis(el, 'srvServer', stav.dosazitelny ? 'reachable' : 'no answer');
     // Barvu dostane jediný ze tří řádků, a to ten, u kterého odpověď
     // něco znamená: server buď je, nebo není, a bez něj se přihlásit
     // nedá. Registrace a potvrzování jsou nastavení serveru, tedy fakt,
     // ne dobrá nebo špatná zpráva, a barvu proto nemají.
     barvaStitku(el, 'srvServerChip', stav.dosazitelny ? 'uspech' : 'pozor');
-    pis(el, 'srvReg', slovo(stav.registrace, 'otevřená', 'vypnutá'));
-    pis(el, 'srvPotvrz', slovo(stav.potvrzovani, 'vyžadované', 'vypnuté'));
+    pis(el, 'srvReg', slovo(stav.registrace, 'open', 'off'));
+    pis(el, 'srvPotvrz', slovo(stav.potvrzovani, 'required', 'off'));
   }
 
   function zjistiStav(el) {
@@ -224,7 +226,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function kresliPomoc(el) {
     ukaz(el, 'prihZnovuBox', nabidni.potvrzeni);
     ukaz(el, 'prihObnovaBox', nabidni.obnova);
-    var text = zamceno() ? 'za ' + zbyva() + ' s' : 'e-mailem';
+    var text = zamceno() ? 'in ' + zbyva() + ' s' : 'by e-mail';
     pis(el, 'prihZnovuStav', text);
     pis(el, 'prihObnovaStav', text);
   }
@@ -243,16 +245,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var u = U();
     if (!u) return;
     if (zamceno()) {
-      hlas(el, 'prihChyba', 'Počkej ' + zbyva() + ' s, server maily počítá.');
+      hlas(el, 'prihChyba', 'Wait ' + zbyva() + ' s, the server counts mails.');
       return;
     }
     var adresa = adresaZPole(el);
     if (!adresa) {
-      hlas(el, 'prihChyba', 'Vyplň e-mail, kam má mail přijít.');
+      hlas(el, 'prihChyba', 'Fill in the e-mail the message should go to.');
       return;
     }
     if (adresa.indexOf('@') < 0) {
-      hlas(el, 'prihChyba', 'Napiš celý e-mail, přezdívka na tohle nestačí.');
+      hlas(el, 'prihChyba', 'Write the whole e-mail, a nickname is not enough for this.');
       return;
     }
 
@@ -269,13 +271,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Server odpovídá 200 i na adresu, kterou nezná, a je to schválně
       // (změřeno 19. srpna). Věta to proto nesmí tvrdit jako fakt,
       // jinak by se přes ni dalo zjistit, kdo u nás účet má.
-      hlas(el, 'prihChyba', 'Jestli ta adresa u nás je, mail na ni šel. ' +
-        'Podívej se do schránky.');
-      rekni('Mail odeslán');
+      hlas(el, 'prihChyba', 'If we have that address, the mail went out. ' +
+        'Look in your inbox.');
+      rekni('Mail sent');
       kresliPomoc(el);
     }, function (e) {
       bezi = false;
-      hlas(el, 'prihChyba', (e && e.message) || 'Mail se poslat nepovedlo.');
+      hlas(el, 'prihChyba', (e && e.message) || 'The mail could not be sent.');
       kresliPomoc(el);
     });
   }
@@ -306,10 +308,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var nabidka = null;
 
   function zaznamu(n) {
-    var x = Number(n) || 0;
-    if (x === 1) return '1 záznam';
-    if (x >= 2 && x <= 4) return x + ' záznamy';
-    return x + ' záznamů';
+    return D.kusy(Number(n) || 0, 'record');
   }
 
   /** Dotaz na počty. Splní se vždycky, i když se na server nedosáhne:
@@ -364,20 +363,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     if (co === 'nahoru') {
       s.odesliVse().then(function (v) {
-        hotovo(v.veta, 'Odesláno, ' + zaznamu(v.poslano));
+        hotovo(v.veta, 'Sent, ' + zaznamu(v.poslano));
       });
       return;
     }
     if (co === 'dolu') {
       s.stahniVse().then(function (v) {
-        hotovo(v.veta, 'Staženo, ' + zaznamu(v.stazeno));
+        hotovo(v.veta, 'Downloaded, ' + zaznamu(v.stazeno));
       });
       return;
     }
     // Nechat být. Nedělá nic a nic se nezapisuje, takže se nabídka při
     // příštím spuštění objeví znovu. Je to volba, ne odklad naslepo.
     s.nechejByt();
-    hotovo('', 'Nesrovnáno, appka se zeptá znovu');
+    hotovo('', 'Not synced, the app will ask again');
   }
 
   function kresliSrovnani(el) {
@@ -388,7 +387,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Nabídka se ukazuje jedině přístroji, který se ještě nesrovnal,
     // takže je odpověď na "naposledy synchronizováno" vždycky tatáž
     // a nemá se počítat: nikdy.
-    pis(el, 'srovKdy', 'nikdy');
+    pis(el, 'srovKdy', 'never');
   }
 
   // ============================================================
@@ -399,7 +398,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (bezi) return;
     var u = U();
     if (!u) {
-      hlas(el, 'prihChyba', 'Tohle sestavení appky neumí přihlášení.');
+      hlas(el, 'prihChyba', 'This build of the app cannot sign in.');
       return;
     }
     var m = pole(el, 'prihMail');
@@ -407,7 +406,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var vstup = m ? m.value : '';
     var tajne = h ? h.value : '';
     if (!String(vstup).trim() || !String(tajne)) {
-      hlas(el, 'prihChyba', 'Vyplň e-mail nebo přezdívku a k tomu heslo.');
+      hlas(el, 'prihChyba', 'Fill in an e-mail or a nickname and a password.');
       return;
     }
 
@@ -423,7 +422,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ukaz(el, 'prihPrubeh', false);
       nabidni.potvrzeni = false;
       nabidni.obnova = false;
-      rekni('Přihlášeno jako ' + kdo.mail);
+      rekni('Signed in as ' + kdo.mail);
       kresli(el);
       // Do appky se jde AŽ potom, co se vyřídí nabídka prvního srovnání.
       // Kdyby se šlo hned, nabídka by se mihla a zmizela, viz oddíl
@@ -443,7 +442,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var kod = (e && e.kod) || '';
       if (kod === 'email_not_confirmed') nabidni.potvrzeni = true;
       if (kod === 'invalid_credentials') nabidni.obnova = true;
-      hlas(el, 'prihChyba', (e && e.message) || 'Přihlášení se nepovedlo.');
+      hlas(el, 'prihChyba', (e && e.message) || 'The sign in failed.');
       // Server se přeměří, protože tohle je přesně ta chvíle, kdy se
       // člověk ptá, jestli za to nemůže on.
       stavZjisten = false;
@@ -469,7 +468,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var nove = n ? n.value : '';
     var delka = u.delkaHesla ? u.delkaHesla() : 8;
     if (String(nove).length < delka) {
-      hlas(el, 'prihChybaHeslo', 'Nové heslo musí mít aspoň ' + delka + ' znaků.');
+      hlas(el, 'prihChybaHeslo', 'The new password needs at least ' + delka + ' characters.');
       return;
     }
 
@@ -484,7 +483,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ukaz(el, 'prihPrubehHeslo', false);
       nabidni.potvrzeni = false;
       nabidni.obnova = false;
-      rekni('Heslo změněno, přihlášeno jako ' + kdo.mail);
+      rekni('Password changed, signed in as ' + kdo.mail);
       kresli(el);
       // Po změně hesla je člověk přihlášený, tedy je to táž událost jako
       // úspěšné přihlášení a rám appky se o ní musí dozvědět stejně.
@@ -498,7 +497,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // na přihlášení a nabídne poslat nový. Věta z ucet.js zůstává
       // vidět, protože ji nese zOdkazu().veta.
       if ((e && e.kod) === 'otp_expired') nabidni.obnova = true;
-      hlas(el, 'prihChybaHeslo', (e && e.message) || 'Heslo se změnit nepovedlo.');
+      hlas(el, 'prihChybaHeslo', (e && e.message) || 'The password could not be changed.');
       kresli(el);
       if ((e && e.kod) === 'otp_expired') {
         hlas(el, 'prihChyba', (e && e.message) || '');
@@ -514,7 +513,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     vycistiHeslo(el);
     hlas(el, 'prihChybaHeslo', '');
     Z.cvak('mechanika');
-    rekni('Staré heslo zůstává');
+    rekni('The old password stays');
     kresli(el);
   }
 
@@ -532,7 +531,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // by znamenalo tlačítko Odeslat přístroj nahoru bez přihlášení,
       // tedy úkon, který nemá kam vést.
       nabidka = null;
-      rekni('Odhlášeno, přihlášení smazané');
+      rekni('Signed out, the sign in is deleted');
       kresli(el);
       var a = A();
       if (a && a.poOdhlaseni) a.poOdhlaseni();
@@ -555,9 +554,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       ukaz(el, 'prihObnovaBox', false);
       ukaz(el, 'prihStavServeru', false);
       ukaz(el, 'prvniSrovnani', false);
-      pis(el, 'prihStav', 'Nedostupné');
-      pis(el, 'prihVeta', 'Tohle sestavení appky přihlášení neumí. ' +
-        'Data zůstávají v přístroji a všechno ostatní funguje.');
+      pis(el, 'prihStav', 'Unavailable');
+      pis(el, 'prihVeta', 'This build of the app cannot sign in. ' +
+        'Data stays in the device and everything else works.');
       hlas(el, 'prihChyba', '');
       return;
     }
@@ -587,23 +586,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ukaz(el, 'prihZpet', prihlasen || !brana);
 
     if (ptaSeNaHeslo) {
-      pis(el, 'prihStav', 'Nové heslo');
+      pis(el, 'prihStav', 'New password');
       return;
     }
 
     if (prihlasen) {
       var k = u.kdo();
-      pis(el, 'prihStav', 'Přihlášeno');
-      pis(el, 'prihKdo', k.mail || 'účet bez adresy');
+      pis(el, 'prihStav', 'Signed in');
+      pis(el, 'prihKdo', k.mail || 'account without an address');
       var den = denSlovy(k.kdy);
-      pis(el, 'prihOd', den ? 'Přihlášeno ' + den + '.' : 'Přihlášeno.');
+      pis(el, 'prihOd', den ? 'Signed in ' + den + '.' : 'Signed in.');
       kresliSrovnani(el);
       hlas(el, 'prihChyba', '');
       return;
     }
 
     ukaz(el, 'prvniSrovnani', false);
-    pis(el, 'prihStav', 'Nepřihlášeno');
+    pis(el, 'prihStav', 'Not signed in');
     ukaz(el, 'prihStavServeru', true);
     kresliPomoc(el);
     kresliStav(el);
@@ -618,10 +617,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       nabidni.obnova = true;
       kresliPomoc(el);
     } else if (u.duvod() === 'vyprsela') {
-      pis(el, 'prihVeta', 'Přihlášení vypršelo a server ho neprodloužil. ' +
-        'Přihlas se znovu, data v přístroji zůstala.');
+      pis(el, 'prihVeta', 'The sign in expired and the server did not renew it. ' +
+        'Sign in again, the data in the device stayed.');
     } else {
-      pis(el, 'prihVeta', 'Přihlas se e-mailem nebo přezdívkou.');
+      pis(el, 'prihVeta', 'Sign in with an e-mail or a nickname.');
     }
   }
 

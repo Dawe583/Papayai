@@ -68,19 +68,19 @@ DEFS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true"
 # oddílem Runwaye. Rok s předpovědí, Podklad k faktuře a Scenarios
 # přestaly být obrazovkami a jsou z nich vysunuté plochy, viz PLACHTY níž.
 OBRAZOVKY = [
-    ("21-uvod", "uvod", "První spuštění"),
+    ("21-uvod", "uvod", "First run"),
     ("36-prehled", "prehled", "Home"),
-    ("02-nabidka", "nabidka", "Hlavní nabídka"),
+    ("02-nabidka", "nabidka", "Main menu"),
     ("04-zakazky", "zakazky", "Jobs"),
-    ("05-zakazka", "zakazka", "Detail zakázky"),
-    ("06-nova-zakazka", "nova", "Nová zakázka"),
+    ("05-zakazka", "zakazka", "Job detail"),
+    ("06-nova-zakazka", "nova", "New job"),
     ("23-vyhled", "vyhled", "Runway"),
     ("09-kasa", "kasa", "Cash"),
-    ("10-zapis", "zapis", "Capture, nahrávání"),
+    ("10-zapis", "zapis", "Capture, recording"),
     ("11-hromadka", "hromadka", "Inbox"),
     ("12-hledani", "hledani", "Search"),
     ("17-klienti", "klienti", "Clients"),
-    ("18-klient", "klient", "Detail klienta"),
+    ("18-klient", "klient", "Client detail"),
     ("19-nabidky", "nabidky", "Proposals"),
     ("20-sliby", "sliby", "Promises"),
     ("24-terminy", "terminy", "Deadlines"),
@@ -93,49 +93,49 @@ OBRAZOVKY = [
     ("30-report", "report", "Report"),
     ("31-ukony", "ukony", "Actions"),
     ("32-github", "github", "GitHub"),
-    ("33-pripojeni", "pripojeni", "Připojení k GitHubu"),
-    ("34-prihlaseni", "prihlaseni", "Přihlášení"),
-    ("22-data", "data", "Data a záloha"),
+    ("33-pripojeni", "pripojeni", "GitHub connection"),
+    ("34-prihlaseni", "prihlaseni", "Sign in"),
+    ("22-data", "data", "Data and backup"),
     ("13-nastaveni", "nastaveni", "Settings"),
-    ("35-knihovna", "knihovna", "Knihovna součástek"),
+    ("35-knihovna", "knihovna", "Component library"),
 ]
 
 # Rozdělení galerie do sekcí. Jména sekcí jdou podle docs/11-pojmenovani.md,
 # takže se nadpis v galerii shoduje s tím, co je vidět v liště a v nabídce.
 SEKCE = [
-    ("Denní provoz", "Kam se dívám každý den. Home se otevře jako první "
-                     "a shrne všechno naráz, Cash odpoví na peníze, "
-                     "nabídka je pod medailonem.",
+    ("Every day", "What I look at every day. Home opens first and sums it "
+                   "all up at once, Cash answers the money question, the menu "
+                   "sits under the medallion.",
      ["36-prehled", "09-kasa", "02-nabidka"]),
-    ("Jobs", "Zakázka se založí, posune fází a doplatí. Evidence hodin je "
-             "pryč celá, zakázka se řídí cenou, fází a termínem.",
+    ("Jobs", "A job is created, moved through phases and paid off. Hour "
+             "tracking is gone entirely; a job runs on price, phase and deadline.",
      ["04-zakazky", "05-zakazka", "06-nova-zakazka"]),
-    ("Peníze", "Etapa dvě. Cash se počítá z plateb, limit DPH hlídá "
-               "kalendářní rok a podklad k faktuře z toho vypadne. Rok "
-               "a podklad jsou vysunuté plochy Cash, ne vlastní obrazovky.",
+    ("Money", "Stage two. Cash is counted from payments, the VAT threshold "
+              "watches the calendar year and the invoice draft falls out of it. "
+              "The year and the draft are sheets of Cash, not screens of their own.",
      ["14-kasa-rok", "15-faktura"]),
-    ("Runway", "Předvídatelnost příjmů, tedy hlavní bolest podle 05-vyzkum.md. "
-               "Kolik zbývá dní, vážená pipeline a termíny, ze kterých plyne práce. "
-               "Audit je oddíl Runwaye a Scenarios jeho vysunutá plocha.",
+    ("Runway", "Predictable income, the main pain according to 05-vyzkum.md. "
+               "Days left, the weighted pipeline and the deadlines work flows from. "
+               "Audit is a section of Runway and Scenarios its sheet.",
      ["23-vyhled", "28-scenarios", "24-terminy"]),
-    ("Capture", "Etapa tři. Nejpoužívanější věc v celé appce, Inbox, který "
-                "z ní vzniká, a hledání přes všechno.",
+    ("Capture", "Stage three. The most used thing in the whole app, the Inbox "
+                "it fills, and search across everything.",
      ["10-zapis", "11-hromadka", "12-hledani"]),
-    ("Obchod", "Etapa čtyři. Kdo to je, co jsem slíbil a která nabídka leží "
-               "bez odpovědi.",
+    ("Sales", "Stage four. Who the client is, what I promised and which "
+              "proposal lies unanswered.",
      ["17-klienti", "18-klient", "19-nabidky", "20-sliby", "26-radar", "27-outreach"]),
-    ("Tým", "Rozdělovník, kdo co dělá, report za období a úkony na jedno "
-            "ťuknutí. Tabulka i report se skládají z práce, která už "
-            "v přístroji leží, nová data pro ně nevznikají.",
+    ("Team", "The roster, who does what, a report for a period and actions in "
+             "one tap. Both table and report are built from work already in the "
+             "device; no new data is made for them.",
      ["29-board", "30-report", "31-ukony", "32-github", "33-pripojeni",
       "34-prihlaseni"]),
-    ("Rám", "První spuštění, záloha dat a nastavení. Tohle není modul, "
-            "je to rám kolem všeho ostatního.",
+    ("Frame", "First run, data backup and settings. This is not a module, "
+              "it is the frame around everything else.",
      ["21-uvod", "22-data", "13-nastaveni"]),
-    ("Knihovna", "Vzorník součástek z MUI 9.3.1 a HeroUI 2.4.26, přepsaných "
-                 "do tokenů Papayai. Není to obrazovka appky, je to místo, "
-                 "kde se součástka ukáže dřív, než ji někdo nasadí, a kde "
-                 "se pozná, že se rozešla se zbytkem systému.",
+    ("Library", "A sample book of components from MUI 9.3.1 and HeroUI 2.4.26, "
+                "rewritten into Papayai tokens. Not an app screen: a place where "
+                "a component is seen before anyone uses it, and where it shows "
+                "that it has drifted from the rest of the system.",
      ["35-knihovna"]),
 ]
 
@@ -150,8 +150,8 @@ SEKCE = [
 # jdi('faktura', id) a data-go="scenarios" fungují dál a nikdo je nemusel
 # přepisovat.
 PLACHTY = [
-    ("14-kasa-rok", "kasa-rok", "Cash, rok a předpověď"),
-    ("15-faktura", "faktura", "Podklad k faktuře"),
+    ("14-kasa-rok", "kasa-rok", "Cash, year and forecast"),
+    ("15-faktura", "faktura", "Invoice draft"),
     ("28-scenarios", "scenarios", "Scenarios"),
 ]
 
@@ -200,7 +200,7 @@ def dock(aktivni: str, prochozi: bool) -> str:
     # Popisek nese i druhou tvář medailonu, tedy tažení nahoru na úkony.
     # Musí být stejný jako ten, který si lišta překresluje v app.js.
     medailon = ('<button%s class="medallion" '
-                'aria-label="Hlavní nabídka, šipkou nahoru úkony">'
+                'aria-label="Main menu, arrow up for actions">'
                 '<i class="ring"></i><i class="face"><i class="logo"></i></i>'
                 '</button>' % (' data-medailon' if prochozi else ''))
     return ('<div class="dock"%s>\n'
@@ -440,15 +440,15 @@ def vyrez_obrazovku(frag: str):
 # na stopky, které už neexistovaly.
 REJSTRIK = """<div class="screen rejstrik">
   <div class="stage">
-    <span class="lbl mt3">Náhled</span>
+    <span class="lbl mt3">Preview</span>
     <div class="pair mt4">
-      <span class="lbl">Všechny obrazovky</span>
+      <span class="lbl">All screens</span>
       <div class="list tight">
 %s
       </div>
     </div>
-    <span class="lbl mt5">Rozcestník náhledu, ne obrazovka appky.
-      Vede i tam, kam se z appky zatím nedá doklikat.</span>
+    <span class="lbl mt5">A preview index, not an app screen.
+      It leads even where the app cannot click through yet.</span>
   </div>
   %s
 </div>"""
@@ -456,10 +456,10 @@ REJSTRIK = """<div class="screen rejstrik">
 PLOCHA = """<div class="sheet plocha" id="plocha"></div>"""
 
 ZAMEK = """<div class="zamek" id="zamek">
-  <button class="medallion static" aria-label="Odemknout">
+  <button class="medallion static" aria-label="Unlock">
     <i class="ring"></i><i class="face"><i class="logo"></i></i>
   </button>
-  <span class="lbl">Ťukni na medailon</span>
+  <span class="lbl">Tap the medallion</span>
 </div>"""
 
 # Než doběhne úložiště. Jediný ukazatel načítání v celé appce.
@@ -568,7 +568,7 @@ def sestav_appku(css: str) -> str:
         '<i class="cislo">%02d</i>%s</span></div>' % (jmeno, i + 1, nazev)
         for i, (_, jmeno, nazev) in enumerate(OBRAZOVKY)
     )
-    pohledy.append('<div class="view" data-view="rejstrik" data-nazev="Rejstřík">\n%s\n</div>'
+    pohledy.append('<div class="view" data-view="rejstrik" data-nazev="Index">\n%s\n</div>'
                    % (REJSTRIK % (radky, dock("", True))))
 
     def cti(jmeno):
@@ -615,12 +615,12 @@ def sestav_appku(css: str) -> str:
     )
 
     return """<!doctype html>
-<html lang="cs">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>%s</title>
-<meta name="description" content="Osobní přístroj pro sólo práci. Zakázky, čas, peníze a zápisky na jednom místě.">
+<meta name="description" content="A personal instrument for solo work. Jobs, time, money and notes in one place.">
 <meta name="theme-color" content="#ececec">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -724,46 +724,46 @@ GALERIE_CSS = """
 GALERIE = """
 <div class="cell">
   <div class="demo"><span class="hero sm">31,5</span></div>
-  <div class="nm">Hlavní číslo</div>
-  <div class="dsc">Jedno na obrazovku. Rytina do panelu, ne číslo v rámečku.</div>
+  <div class="nm">Hero number</div>
+  <div class="dsc">One per screen. Engraved into the panel, not a number in a box.</div>
 </div>
 <div class="cell">
   <div class="demo" style="display:block;align-self:center">
-    <span class="lbl">Tento měsíc</span><div class="rule mt2"></div>
+    <span class="lbl">This month</span><div class="rule mt2"></div>
   </div>
-  <div class="nm">Popisek a linka</div>
-  <div class="dsc">Hierarchii nese typografie. Oddělovač je vlasová rytina.</div>
+  <div class="nm">Label and rule</div>
+  <div class="dsc">Typography carries the hierarchy. The divider is a hairline.</div>
 </div>
 <div class="cell">
-  <div class="demo"><button class="pill">Stiskni</button></div>
-  <div class="nm">Tlačítko</div>
-  <div class="dsc">Stisk zapustí o 2 body a stín se obrátí dovnitř.</div>
+  <div class="demo"><button class="pill">Press</button></div>
+  <div class="nm">Button</div>
+  <div class="dsc">A press sinks it by 2 points and the shadow turns inward.</div>
 </div>
 <div class="cell">
   <div class="demo"><button class="lever on" onclick="this.classList.toggle('on')"></button></div>
-  <div class="nm">Páčka</div>
-  <div class="dsc">Nese značku O a I, takže stav drží i tvarem, ne jen polohou.</div>
+  <div class="nm">Lever</div>
+  <div class="dsc">It carries an O and an I, so shape holds the state, not just position.</div>
 </div>
 <div class="cell">
   <div class="demo"><button class="knob"><i class="mark"></i></button></div>
-  <div class="nm">Knoflík</div>
-  <div class="dsc">Vroubkování říká prstu, že se tím dá otáčet.</div>
+  <div class="nm">Knob</div>
+  <div class="dsc">The knurling tells the finger that it turns.</div>
 </div>
 <div class="cell">
   <div class="demo">
-    <button class="medallion static nahrava" aria-label="Hlavní nabídka">
+    <button class="medallion static nahrava" aria-label="Main menu">
       <i class="ring"></i><i class="face"><i class="logo"></i></i>
     </button>
   </div>
-  <div class="nm">Medailon</div>
-  <div class="dsc">Jediný trvale vystouplý předmět. Prstenec se točí, dokud drží zápis.</div>
+  <div class="nm">Medallion</div>
+  <div class="dsc">The only permanently raised object. The ring turns while a note is held.</div>
 </div>
 <div class="cell">
   <div class="demo">
     <div class="flaps"><i class="flap">6</i><i class="flap">8</i><i class="flap gap"></i><i class="flap">4</i></div>
   </div>
-  <div class="nm">Klapkové počítadlo</div>
-  <div class="dsc">Číslice se překlápí postupně zprava. Jen na jedno číslo.</div>
+  <div class="nm">Flap counter</div>
+  <div class="dsc">Digits flip one by one from the right. For a single number only.</div>
 </div>
 <div class="cell">
   <div class="demo">
@@ -777,56 +777,56 @@ GALERIE = """
       <path class="dial-glass" d="M2 40a30 30 0 0 1 44-26 34 34 0 0 0-30 26z"/>
     </svg>
   </div>
-  <div class="nm">Budík</div>
-  <div class="dsc">Ručička má setrvačnost, dojede a kousek přejede.</div>
+  <div class="nm">Dial</div>
+  <div class="dsc">The hand has inertia, it settles and overshoots a little.</div>
 </div>
 <div class="cell">
   <div class="demo" style="gap:20px;display:flex;align-items:center">
     <i class="lamp" style="width:14px;height:14px"></i>
     <i class="lamp off" style="width:14px;height:14px"></i>
   </div>
-  <div class="nm">Kontrolka</div>
-  <div class="dsc">Nesvítí barvou, ale jasem a pulzem.</div>
+  <div class="nm">Indicator</div>
+  <div class="dsc">It does not signal by colour, but by brightness and pulse.</div>
 </div>
 <div class="cell">
-  <div class="demo" style="display:block;align-self:center;width:100%"><div class="groove">Hledat</div></div>
-  <div class="nm">Drážka</div>
-  <div class="dsc">Vstupní pole je zapuštěná drážka, ne krabice s rámečkem.</div>
+  <div class="demo" style="display:block;align-self:center;width:100%"><div class="groove">Search</div></div>
+  <div class="nm">Groove</div>
+  <div class="dsc">An input is a sunken groove, not a box with a border.</div>
 </div>
 <div class="cell">
   <div class="demo" style="display:block;align-self:center;width:100%">
     <div class="list tight" style="text-align:left">
-      <div class="row"><span class="k">Hovor</span><span class="v">10:30</span></div>
-      <div class="row"><span class="k">Podklad</span><span class="v muted">dnes</span></div>
+      <div class="row"><span class="k">Call</span><span class="v">10:30</span></div>
+      <div class="row"><span class="k">Draft</span><span class="v muted">today</span></div>
     </div>
   </div>
-  <div class="nm">Seznam</div>
-  <div class="dsc">Řádky dělí rytá linka. Žádná karta na řádek.</div>
+  <div class="nm">List</div>
+  <div class="dsc">Rows are split by an engraved line. No card per row.</div>
 </div>
 <div class="cell">
   <div class="demo" style="display:block;align-self:center;width:100%"><div class="swatches">SWATCHES</div></div>
-  <div class="nm">Tónová stupnice</div>
-  <div class="dsc">Sytost vždy nula. Žádný modrý ani teplý nádech.</div>
+  <div class="nm">Tone scale</div>
+  <div class="dsc">Saturation always zero. No blue or warm cast.</div>
 </div>
 """
 
 POZNAMKY = """
 <div class="rule"></div>
-<b>Poznámky k náhledu.</b>
+<b>Notes on the preview.</b>
 <ul>
-  <li>Tohle je galerie. Průchozí appka je na <b><a href="/" style="color:inherit">kořeni webu</a></b>,
-      dá se přidat na plochu telefonu a funguje i offline.</li>
-  <li>Rozvržení drží tři pravidla: displej je čelní panel přístroje, na obrazovce
-      je nejvýš jeden vystouplý předmět, a oddělovat se má nejdřív mezerou,
-      pak vlasovou linkou, plochou až nakonec.</li>
-  <li>Chybí tu tři věci, které v nativní appce ponesou většinu dojmu: zrno generované
-      shaderem, broušený kov s podélným vláknem a hlavně odlesk, který se hýbe
-      podle náklonu telefonu.</li>
-  <li>Písmo je přibalené Space Grotesk, proměnná osa vah a tabulkové číslice,
-      subset s původem a otiskem v <b>preview/pismo/README.md</b>. Nese displej
-      i rozhraní, rozdíl hlídá váha: 500 na vyrytém, 400 na textu.</li>
-  <li>Zdroj: <b>preview/etalon.css</b> a fragmenty v <b>preview/screens/</b>.
-      Skládá se to příkazem <b>python3 preview/build.py</b>.</li>
+  <li>This is the gallery. The working app sits at the <b><a href="/" style="color:inherit">root of the site</a></b>,
+      it can be added to a phone home screen and it works offline.</li>
+  <li>Three rules hold the layout: the display is the front panel of an instrument,
+      a screen carries at most one raised object, and things are set apart first by
+      space, then by a hairline, and only last by an area.</li>
+  <li>Three things are missing here that will carry most of the feel in a native app:
+      grain generated by a shader, brushed metal with a lengthwise grain, and above
+      all a highlight that moves with the tilt of the phone.</li>
+  <li>The typeface is a bundled Space Grotesk, a variable weight axis and tabular
+      figures, a subset with its origin and fingerprint in <b>preview/pismo/README.md</b>.
+      It carries display and interface alike; weight keeps them apart: 500 engraved, 400 on text.</li>
+  <li>Source: <b>preview/etalon.css</b> and the fragments in <b>preview/screens/</b>.
+      It is assembled with <b>python3 preview/build.py</b>.</li>
 </ul>
 """
 
@@ -849,18 +849,18 @@ def sestav_galerii(css: str) -> str:
                         '<div class="line"></div>\n<div class="phones">\n%s\n</div>\n</section>'
                         % (nadpis, popis, "\n".join(telo)))
 
-    kusy.append('<section class="sect">\n<h2>Komponenty</h2>\n'
-                '<p class="sub">Katalog je krátký schválně. Většina obsahu v appce '
-                'není komponenta, je to text na panelu.</p>\n'
+    kusy.append('<section class="sect">\n<h2>Components</h2>\n'
+                '<p class="sub">The catalogue is short on purpose. Most of what is '
+                'in the app is not a component, it is text on a panel.</p>\n'
                 '<div class="line"></div>\n<div class="gal">%s</div>\n</section>'
                 % GALERIE.replace("SWATCHES", SWATCHES))
 
     return """<!doctype html>
-<html lang="cs">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>%s, vizuální náhled</title>
+<title>%s, visual preview</title>
 <meta name="robots" content="noindex">
 <style>
 /* Složeno skriptem preview/build.py. Needituj tenhle soubor, uprav zdroje. */
@@ -875,13 +875,13 @@ def sestav_galerii(css: str) -> str:
   <header class="head">
     <i class="mark"></i>
     <h1>%s</h1>
-    <p>Osobní přístroj pro sólo práci. Skeuomorfismus v čisté černobílé,
-       jedno světlo vlevo nahoře, hloubka jen z materiálu a stínu.</p>
-    <br><a class="odkaz" href="/">Otevřít průchozí appku</a>
+    <p>A personal instrument for solo work. Skeuomorphism in pure black and
+       white, one light in the top left, depth from material and shadow alone.</p>
+    <br><a class="odkaz" href="/">Open the working app</a>
     <div class="skin-switch">
-      <span>Den</span>
-      <button class="lever" id="skin" aria-label="Přepnout skin"></button>
-      <span>Noc</span>
+      <span>Day</span>
+      <button class="lever" id="skin" aria-label="Toggle skin"></button>
+      <span>Night</span>
     </div>
   </header>
 

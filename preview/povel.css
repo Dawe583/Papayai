@@ -2,4 +2,415 @@
    Kresba povelové palety a stohu hlášek k preview/povel.js. Stojí ZA
    knihovnou a PŘED grafy, ze stejného důvodu jako tabulka.css.
 
-   Plní agent B5 ve vlně 1. Prázdná vrstva je dovolený stav. */
+   Doby a křivky se sem neopisují, berou se z tokenů: --t-stav, --t-pole,
+   --t-prichod, --t-navrat, --t-plocha-out, --ease, --ease-out, --spring.
+   Kdo je bude ladit, ať je ladí v pohyb.css a v etalon.css, ne tady.
+   Nic v téhle vrstvě netrvá přes 0.34 s, tedy pod stropem doktríny.
+
+   ŽÁDNÝ prefers-reduced-motion. Animace běží na sto procentech zařízení
+   bez výjimky, viz docs/20-upgrade.md, rozhodnutí 4. */
+
+/* ============================================================
+   POVELOVÁ PALETA
+
+   Jedno pole a jeden seznam. Žádné záložky, žádné ikony u položek,
+   žádná pata s nápovědou kláves přes celou šířku: paleta je nástroj
+   pro toho, kdo ví, co chce, a rám kolem toho nástroje by mu jenom
+   ubral místo na nálezy.
+
+   Sedí u horní třetiny, ne uprostřed: seznam pod polem roste dolů a
+   vystředěná paleta by se při psaní hýbala. Zatemnění je MUI Backdrop,
+   tedy čistá černá s krytím 0.5, stejná v obou skinech; deska je
+   materiál, tedy průsvit s rozostřením (etalon.css, oddíl MATERIÁL).
+   ============================================================ */
+.povel {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  padding: 12vh var(--pad-x) var(--pad-x);
+  padding-left: max(var(--pad-x), var(--sa-l, 0px));
+  padding-right: max(var(--pad-x), var(--sa-r, 0px));
+  opacity: 0;
+  transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+.povel[hidden] { display: none; }
+.povel.on { opacity: 1; }
+/* Odchod je kratší než příchod, protože co odjíždí, je už přečtené.
+   Doba musí sedět s konstantou ODCHOD v povel.js. */
+.povel.pryc { transition-duration: var(--t-plocha-out, 0.195s); }
+
+.povel-kryt {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+/* Šířka je ČELO, tedy 564 bodů, což je hlavní čtecí míra celé appky
+   (app.css, modulární sloupec). Paleta tím stojí přesně nad tím
+   sloupcem, ve kterém se čte obsah, a ne vedle něj. */
+.povel-deska {
+  position: relative;
+  width: 100%;
+  max-width: var(--celo, 564px);
+  max-height: min(62vh, 480px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-l);
+  overflow: hidden;
+  color: var(--ink);
+  box-shadow: var(--e-24);
+  background: var(--material);
+  -webkit-backdrop-filter: var(--material-rozostreni);
+  backdrop-filter: var(--material-rozostreni);
+  /* Naskočí, nepřilétá. Pružina dojede o kousek dál a vrátí se, takže
+     to má hmotu; posun je osm bodů shora, což je tak akorát, aby byl
+     pohyb vidět a nerozhoupal to. */
+  transform: translateY(-8px) scale(0.98);
+  opacity: 0;
+  transition:
+    transform var(--t-prichod, 0.34s) var(--spring, var(--ease)),
+    opacity var(--t-prichod, 0.34s) var(--ease-out, ease);
+}
+.povel.on .povel-deska { transform: none; opacity: 1; }
+.povel.pryc .povel-deska { transition-duration: var(--t-plocha-out, 0.195s); }
+
+.povel-hlava {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 var(--s2);
+  min-height: 56px;
+  border-bottom: var(--w-s) solid var(--rule-d);
+}
+.povel-lupa { flex: none; color: var(--ink-3); }
+.povel-vstup {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t3);
+  line-height: var(--t3-lh);
+  outline: none;
+}
+.povel-vstup::placeholder { color: var(--ink-3); }
+/* PRSTENEC ZAOSTŘENÍ SE TADY RUŠÍ, A JE TO JEDINÉ MÍSTO V REPOZITÁŘI,
+   KDE SE PŘEBÍJÍ PRAVIDLO PŘÍSTUPNOSTI Z ETALONU (etalon.css, oddíl
+   Zaostření z klávesnice, jediný !important v souboru). Důvod je
+   měřitelný, ne estetický: paleta je dialog s pastí na zaostření
+   a s jediným zaostřitelným prvkem, takže zaostření nemůže být nikde
+   jinde než tady a prstenec by značil něco, co se nedá splést.
+   Kde ukazatel stojí, říká kurzor v poli, a ten tam bliká pořád.
+   Po seznamu se chodí šipkami a označenou položku nese podklad
+   a aria-activedescendant, ne obrys.
+
+   Nikde jinde se tohle udělat nesmí. Prvek, ze kterého se dá
+   tabulátorem odejít, o prstenec přijít nesmí. */
+.povel-vstup:focus-visible { outline: none !important; }
+
+.povel-seznam {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--u, 8px);
+}
+
+/* Nadpis skupiny je jediná věc, která v paletě říká, čeho se nález
+   týká. Je tichý schválně: kdyby křičel, četl by se dřív než nález. */
+.povel-nadpis {
+  padding: 12px 12px 6px;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.povel-skupina:first-child .povel-nadpis { padding-top: 6px; }
+
+/* Řádek nálezu. Jméno vlevo, tichý údaj vpravo, obojí na jeden řádek:
+   dvouřádková položka by z deseti nálezů udělala seznam, který se roluje.
+   Výška 44 je dotykové minimum z doktríny. */
+.povel-polozka {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--r-s);
+  cursor: pointer;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  color: var(--ink);
+  transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+.povel-nazev {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.povel-pod {
+  flex: none;
+  max-width: 48%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-3);
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+}
+/* Označení nese podklad, ne obrys ani barva písma. Je to MUI
+   action.selected a je to totéž znamení, jaké má v appce vybraný
+   řádek, takže se nic nového neučí. */
+.povel-polozka[aria-selected="true"] { background-color: var(--vybrano); }
+
+.povel-prazdno {
+  padding: var(--s4) var(--s2);
+  text-align: center;
+  color: var(--ink-3);
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+}
+
+/* ============================================================
+   SPOUŠŤ V LIŠTĚ
+
+   Na stole je to pátý řádek v patě seznamu modulů a nepotřebuje ani
+   jedno pravidlo: nese třídy .slot.bok-p, tedy tutéž sazbu jako Menu,
+   Actions, Record a Skin (app.css).
+
+   Na telefonu se pátý slot do lišty nevejde, tak spoušť sedí jako
+   kolečko v pásu nad linkou, v téže vrstvě, ve které stojí medailon.
+   Stín žádný: elevace se v appce počítá jako rohatka
+   (preview/elevace.js) a kolečko v liště hloubku nepotřebuje, drží ho
+   plocha proti desce.
+   ============================================================ */
+.povel-spoust {
+  position: absolute;
+  right: 0;
+  top: 1px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--plocha-2);
+  color: var(--ink-2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: none;
+  z-index: 2;
+  transition:
+    background-color var(--t-stav, 0.15s) var(--ease-out, ease),
+    transform var(--t-navrat, 0.24s) var(--ease);
+}
+/* Cíl dotyku 44 bodů. Rozšiřuje se neviditelně pseudoprvkem, ne
+   velikostí: šestatřicetibodové kolečko je v pásu tak akorát a
+   čtyřiačtyřicet by se do něj nevešlo. Stejný úchop jako u akce
+   v oznámení (knihovna.css, oddíl Toast). */
+.povel-spoust::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+.povel-spoust:is(.stisk, :active) {
+  transform: scale(0.94);
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press, var(--ease));
+}
+
+/* ============================================================
+   STOH HLÁŠEK
+
+   Přepis Sonneru 2.0.8. Čísla jsou jeho a stojí u nich jméno konstanty
+   ze zdroje; co dělají, drží hlavička v preview/povel.js.
+
+   Stoh stojí u spodní hrany na témže místě jako dnešní .hlaska
+   (app.css, oddíl HLÁŠKA), aby se výměnou volajících nic nestěhovalo.
+   Hlášky jsou absolutně umístěné, takže má seznam nulovou výšku a nic
+   pod sebou nezakrývá; najetí se přesto pozná, protože pointerenter
+   chodí i na předky, které nemají rozměr.
+   ============================================================ */
+.povel-stoh {
+  position: fixed;
+  left: 50%;
+  bottom: calc(122px + var(--sa-b, 0px));
+  transform: translateX(-50%);
+  z-index: 46;
+  width: min(356px, calc(100vw - 2 * var(--pad-x) - var(--sa-l, 0px) - var(--sa-r, 0px)));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* Odstup rozloženého stohu a zmenšení každé další. Sonner GAP 14 a
+     0.05 na jednu hlášku pod tou přední. */
+  --mezera: 14px;
+  --vyska-celo: 0px;
+}
+
+.povel-hlaska {
+  --pred: 0;
+  --odstup: 0px;
+  --tah: 0px;
+  --y: translateY(100%);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px var(--s2);
+  border-radius: var(--r-s);
+  background: var(--ink);
+  color: var(--plocha-1);
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  box-shadow: var(--e-8);
+  /* ŽÁDNÝ overflow: hidden, a je to rozhodnutí. Sražená výška ve
+     složeném stohu obsah neukazuje, protože ho schová krytí na dětech,
+     takže se nemá co ořezávat; ořez by naopak usekl můstek přes mezeru
+     (::before níž), který leží nad hranou, a rozložený stoh by se pod
+     ukazovátkem složil. Sonner ho ze stejného důvodu taky nemá. */
+  overflow-wrap: anywhere;
+  opacity: 0;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transform: var(--y) translateX(var(--tah));
+  transition:
+    transform var(--t-prichod, 0.34s) var(--spring, var(--ease)),
+    opacity var(--t-prichod, 0.34s) var(--ease-out, ease),
+    height var(--t-prichod, 0.34s) var(--ease-out, ease);
+}
+.povel-hlaska[data-venku="true"] { --y: translateY(0); opacity: 1; }
+.povel-hlaska[data-vidno="false"] { opacity: 0; pointer-events: none; }
+
+/* SLOŽENÝ STOH. Starší se posadí o 14 bodů výš, zmenší se o pět procent
+   na každou, co je před ní, a srazí se na výšku té přední: bez toho by
+   delší hláška zezadu vykukovala a stoh by nebyl stoh, ale hromada.
+   Obsah se v ní schová, protože zmenšený text pod jiným textem se
+   nedá číst a jenom šumí. */
+.povel-stoh[data-rozlozeno="false"] .povel-hlaska[data-celo="false"][data-venku="true"] {
+  --y: translateY(calc(-1 * var(--mezera) * var(--pred)))
+       scale(calc(-1 * var(--pred) * 0.05 + 1));
+  height: var(--vyska-celo);
+}
+.povel-stoh[data-rozlozeno="false"] .povel-hlaska[data-celo="false"] > * { opacity: 0; }
+.povel-hlaska > * { transition: opacity var(--t-navrat, 0.24s) var(--ease-out, ease); }
+
+/* ROZLOŽENÝ STOH. Najetí a zaostření. Hlášky se posadí za sebe podle
+   skutečných výšek, odstup počítá povel.js do --odstup. */
+.povel-stoh[data-rozlozeno="true"] .povel-hlaska[data-venku="true"] {
+  --y: translateY(calc(-1 * var(--odstup)));
+}
+/* Můstek přes mezeru. Bez něj by ukazovátko mezi dvěma rozloženými
+   hláškami vypadlo ze stohu a ten by se složil pod rukou. Sonner to
+   řeší stejným pseudoprvkem. */
+.povel-stoh[data-rozlozeno="true"] .povel-hlaska::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: calc(var(--mezera) + 2px);
+}
+
+/* Tažení jde pod prstem, tedy bez dojezdu: dojezd by prst předbíhal. */
+.povel-hlaska[data-tahne="true"] { transition: none; }
+
+/* Odchod. Sama odchází dolů stejnou dráhou, jakou přišla; odsunutá
+   tažením letí do strany a y si nechává, protože prst ji poslal tam. */
+.povel-hlaska[data-pryc="true"] {
+  opacity: 0;
+  transition-duration: var(--t-plocha-out, 0.195s);
+}
+.povel-hlaska[data-pryc="true"]:not([data-tahem="true"]) { --y: translateY(100%); }
+
+.povel-telo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.povel-podveta {
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  opacity: 0.7;
+}
+
+/* Znamení stavu. Tečka, ne ikona: na obrácené ploše je barva jediné,
+   co se čte na první pohled, a kresba by na osmi bodech stejně zanikla.
+   Čekání je prstenec, který se točí, protože čekání je děj. */
+.povel-znamka {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.povel-hlaska[data-druh="hotovo"] .povel-znamka { background: var(--uspech); }
+.povel-hlaska[data-druh="chyba"] .povel-znamka { background: var(--pozor); }
+.povel-hlaska[data-druh="ceka"] .povel-znamka {
+  width: 12px;
+  height: 12px;
+  background: none;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  opacity: 0.8;
+  animation: spin 0.9s linear infinite;
+}
+
+/* AKCE V OZNÁMENÍ NENÍ AKCENT, je to tuš s podtržením. Změřené
+   zdůvodnění drží knihovna.css u .q-toast .akce a platí i tady:
+   akcent má na obrácené ploše 3.46:1 ve Dni a 2.82:1 v Noci, tedy pod
+   laťkou, kdežto tuš oznámení 16.1:1 a 15.11:1. */
+.povel-akce {
+  position: relative;
+  flex: none;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.povel-akce::after {
+  content: "";
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+}
+
+/* ============================================================
+   STŮL. Lišta dole na stole není, takže stoh sedí u dolní hrany okna,
+   stejně jako to dělá .hlaska v app.css. Paleta se nemění vůbec:
+   telefon a stůl mají mít týž povrch a paleta je na obou tatáž věc,
+   jen se jí na stole vejde víc nálezů pod hranu.
+   ============================================================ */
+@media (min-width: 900px) {
+  .app .povel-stoh {
+    bottom: calc(var(--s4) + var(--sa-b, 0px));
+  }
+}

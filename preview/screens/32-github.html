@@ -11,12 +11,21 @@
      rytina, jediné vystouplé nic: sloupce jsou podle doktríny rytina,
      takže se do rozpočtu 18 % nepočítají.
 
-     DVĚ DRÁHY. ČELO 564 nese to, na co se člověk dívá: můj rok po dnech,
-     hlavní číslo, týdenní sloupce týmu a matici po lidech. BOK 270 nese
-     tichá čísla, seznamy po repozitářích, fronty za ťuknutím, legendy
-     a věty o původu dat, tedy kontext k tomu, co stojí vlevo. Zonová
-     doktrína zakazuje v BOKU hlavní číslo i hlavní akci, takže hero
-     i tlačítko Aktualizovat zůstávají v ČELE.
+     ČELO A TŘI BOKY. ČELO 564, tedy dva sloupce, nese to, na co se
+     člověk dívá: můj rok po dnech, hlavní číslo, týdenní sloupce týmu
+     a matici po lidech. Boky po 270 nesou kontext k tomu, co stojí
+     vlevo, a jsou tři: můj rok (tichá čísla, jazyky, moje repozitáře),
+     tým (tichá čísla a repozitáře) a fronty (pull requesty, issues,
+     pata). Zonová doktrína zakazuje v BOKU hlavní číslo i hlavní akci,
+     takže hero i tlačítko Update zůstávají v ČELE.
+
+     PROČ TŘI A NE JEDEN. Stolní plocha je od 21. srpna modulární
+     sloupec 270 (docs/20-upgrade.md, rozhodnutí 1): ČELO bere dva
+     sloupce a každý .deska-bok jeden, takže na 1920 zaplní pět sloupců
+     jedině tři boky. Na telefonu a na úzkém stole stojí pod sebou
+     v jedné dráze, tedy dnešní stav, a shoda telefonu se stolem tím
+     zůstává na nule: obsah je na obou zařízeních týž, liší se počet
+     drah, a to shoda.js dovoluje výslovně.
 
      Anatomie ČELA shora dolů: hlava s oknem souboru (období stojí
      napsané u čísel, ne v tooltipu, pravidlo 5 z tym/README.md), můj rok
@@ -56,15 +65,32 @@
      dějová řada seřazená v čase (sloučené od nejčerstvějšího, pak
      otevřené od nejstaršího) a osa to říká tvarem, ne až popiskem.
 
+     CO ODSUD 21. SRPNA ODEŠLO A UŽ SE NEVRACÍ. Zadání: "v tech
+     prehledech v githubu, tak jsou zbytecne informace a ten text
+     o kazdem branchi, commitu a pushi je uplne zbytecne, chci to mit
+     co nejvice smysluplne vsude a hlavne jednoduche."
+
+     Smazaný text, ne přeložený: podřádek u každého člověka (funkce
+     subCloveka v modulu), podřádek s objemem u každé položky fronty
+     (objemPolozky), podřádek s řádky, lidmi a datem u každého
+     repozitáře, věta o výchozí větvi pod grafem, dvě věty o tom, že
+     čísla jsou za celé repozitáře, a dvě třetiny paty. Věta, která
+     opakuje číslo vedle sebe, se nepřekládá, maže se; přeložit ji
+     znamená mít ji zbytečnou ve dvou jazycích (docs/21-slovnik.md).
+
+     Zbylo pravidlo, které drží celou obrazovku: JMÉNO VLEVO, JEDNO
+     ČÍSLO VPRAVO. Jednotku nese hlava oddílu, ne každý řádek.
+
      Prázdný stav je hlavní stav: bez souboru se kreslí značka modulu a
      věta, žádné nuly a žádná tabulka.
 
-     PROČ MÁ BOK VLASTNÍ OBALY. Modul schovává celé kusy obrazovky podle
-     toho, co v souboru je (mujRok, telo). Když se obsah rozdělil do dvou
-     drah, musí mít každá dráha vlastní obal se stejným osudem, jinak by
-     v BOKU zůstal viset zástupný opis z galerie nad prázdným souborem.
-     Proto data-p mujRokBok a teloBok; přehazuje je 72-github.js na
-     témže řádku jako jejich protějšky v ČELE.
+     PROČ MAJÍ BOKY VLASTNÍ OBALY. Modul schovává celé kusy obrazovky
+     podle toho, co v souboru je (mujRok, telo). Když se obsah rozdělil
+     do víc drah, musí mít každá vlastní obal se stejným osudem, jinak
+     by v postranní dráze zůstal viset zástupný opis z galerie nad
+     prázdným souborem. Proto data-p mujRokBok, teloBok a teloFronty;
+     přehazuje je 72-github.js na týchž řádcích jako jejich protějšky
+     v ČELE.
 
      Ukázka je návrhová pravda pro galerii, schválně malá: tři lidé,
      tři repozitáře ve třech stavech, pět týdnů. V appce ji přepíše
@@ -99,11 +125,19 @@
   .s-github .head-line { gap: var(--s2); }
 
   /* Tichá čísla stojí v BOKU, tedy v dráze o 270 bodech. Vedle sebe by na
-     ni nevyšla: nejdelší popisek ZAVŘENÉ ISSUES měří 92 bodů a čtvrtina
+     ni nevyšla: nejdelší popisek CLOSED ISSUES měří 92 bodů a čtvrtina
      dráhy je 62. Skládají se proto pod sebe do dvojic popisek a číslo,
      tedy do tvaru, jaký pro BOK žádá kompoziční systém. Svislá dělící
-     linka odchází s vodorovným řazením: dvojice pod sebou dělí vzduch. */
-  .s-github .deska-bok .stats { flex-direction: column; gap: var(--s2); }
+     linka odchází s vodorovným řazením: dvojice pod sebou dělí vzduch.
+
+     ODSTUP JE s3, TEDY TÝŽ, JAKÝ DÁVÁ BOKU app.css. Do 21. srpna tu
+     stálo s2 a na telefonu platilo, kdežto na stole ho přebíjelo
+     pravidlo dráhy z app.css (s3, váha o dvě třídy vyšší). Byl to jediný
+     rozdíl mezi zařízeními, který na téhle obrazovce zbyl: brána shody
+     naměřila bok vysoký 434 bodů na 402 a 451,5 na 1440, tedy přesně
+     dvě mezery po osmi bodech. Jedno číslo na dvou místech se dřív nebo
+     později rozejde; tady se rozešlo o dva kroky stupnice. */
+  .s-github .deska-bok .stats { flex-direction: column; gap: var(--s3); }
   .s-github .deska-bok .stats.divided .stat + .stat { border-left: 0; box-shadow: none; padding-left: 0; }
 
   /* Hlavní graf. Sloupce jsou komponenta .bars z etalon.css, materiály
@@ -155,7 +189,8 @@
   .s-github .clovek { padding: 8px 0 4px; }
   .s-github .clovek + .clovek { border-top: 1px solid var(--rule-d);  }
   .s-github .clovek .radek { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); }
-  .s-github .clovek .sub { margin-top: 2px; overflow-wrap: anywhere; }
+  .s-github .clovek .radek .txt { min-width: 0; }
+  .s-github .clovek .radek .side { flex: none; }
 
   /* Rozbalovací řádky front se ťukají, takže drží cíl dotyku 44 bodů.
      Známku "dá se ťuknout" musí nést kresba sama, na dotykovém displeji
@@ -181,9 +216,22 @@
   .s-github .item[data-akce="fronta"][aria-expanded="true"]::after {
     transform: translateY(1px) rotate(-135deg);
   }
+  /* CO SE ZUŽUJE DŘÍV, KDYŽ SE ŘÁDEK NEVEJDE. Jméno, ne číslo:
+     min-width: 0 na jméně a flex: none na čísle. Číslo je jednořádkové
+     (white-space: nowrap z etalonu) a zlomit se stejně nedá, takže bez
+     tohohle pořadí ubíral pružný rozvrh místo oběma naráz a jméno se
+     lámalo dřív, než muselo.
+
+     JAK se lomí, drží app.css: overflow-wrap: anywhere na .txt, .k a .v
+     v postranní dráze, plus proklad 1,45. Je to pravidlo dráhy, ne
+     obrazovky, a mít ho tady podruhé by znamenalo dvě pravdy o jednom
+     zlomu. Měřeno po přestavbě: nejdelší jméno v seznamu,
+     Branzly-Leadora/Autoservis_Topinka, se láme do dvou řádek na 402,
+     1024, 1440 i 1920, a víc než dvě řádky nemá v boku nic. */
   .s-github .item > div { min-width: 0; }
-  .s-github .item .txt,
-  .s-github .item .sub { overflow-wrap: anywhere; }
+  .s-github .item .side { flex: none; }
+  .s-github .list > .row .k { min-width: 0; }
+  .s-github .list > .row .v { flex: none; }
 
   /* Repozitář, na který se nedosáhlo: čárkovaný rytý rám, materiál .dira
      z 23-vyhled.html, ale bez pulzu, není to poplach, je to chybějící
@@ -269,16 +317,22 @@
      deklarací tu stála celá znovu a lišila se od komponenty jen tímhle. */
   .s-github .vyzva svg { margin-left: auto; margin-right: auto; }
 
-  /* PROČ 1186 A NE PRÁH DRAH. Dráhy jsou dvě podle šířky PLOCHY, ne okna,
-     jenže dotaz na kontejner smí obarvit jen POTOMKY kontejneru a
-     kontejnerem je právě plocha (app.css, přiznaná odchylka u @container
-     deska). Práh se proto přepočítá na okno: plocha měří okno minus 240
-     (seznam modulů) minus 48 a 40 (okraje), a 858 + 328 = 1186. */
-  @media (min-width: 1186px) {
-    /* Hlavička stojí NAD oběma drahami, je to stavový řádek pro obě naráz.
-       Rám to umí značkou .deska-hlava, jenže ta by musela sedět na bloku,
-       který se podle obsahu souboru schovává, a s ním by zmizelo
-       i roztažení hlavičky. */
+  /* Hlavička stojí NAD VŠEMI DRAHAMI, je to stavový řádek pro celou
+     desku naráz. Rám to umí dvěma způsoby: značkou .deska-hlava a
+     pravidlem na první .lbl na desce (app.css). Ani jeden sem nesedí:
+     .deska-hlava by musela sedět na bloku, který se podle obsahu souboru
+     schovává, a s ním by zmizelo i roztažení hlavičky, a první potomek
+     téhle desky není .lbl, ale .head-line se dvěma popisky v sobě
+     (jméno obrazovky a okno souboru).
+
+     PTÁ SE PLOCHY, NE OKNA. Do 21. srpna tu stál @media (min-width:
+     1186px), tedy práh přepočítaný na okno z toho, že plocha měří okno
+     minus 240 za seznam modulů a minus 88 za okraje. Bylo to křehké
+     dvakrát: číslo 1186 o ploše nic neříká a na obrazovce bez seznamu
+     modulů lže o 240 bodů. Dotaz na kontejner smí obarvit POTOMKY
+     kontejneru, a .head-line potomek plochy je, takže se ptát může
+     přímo. Práh 858 je týž, jakým app.css dráhy zapíná. */
+  @container deska (min-width: 858px) {
     body.app .view > .screen.s-github > .stage > .head-line { grid-column: 1 / -1; }
   }
 
@@ -286,6 +340,12 @@
   .s-github .telo,
   .s-github .prazdno,
   .s-github .deska-bok { margin-bottom: var(--s3); }
+
+  /* Hlava oddílu: popisek vlevo, jednotka sloupce čísel vpravo. Jednotka
+     stojí jednou nad seznamem, ne dvanáctkrát na každém řádku: slovo
+     "commits" pod sebou v každé řádce není informace, je to tapeta,
+     a bez něj se čísla srovnají do jednoho pravého sloupce. */
+  .s-github .hlava-oddilu { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); }
 </style>
 <div class="phone">
   <div class="screen s-github">
@@ -305,7 +365,7 @@
         <span class="lbl">GitHub</span>
         <!-- Tvrdé mezery uvnitř údajů: popisek se smí lámat mezi
              údaji, ne uprostřed data. -->
-        <span class="lbl" data-p="okno">od&nbsp;12.&nbsp;7., 34&nbsp;dní, snímek&nbsp;14.&nbsp;8.</span>
+        <span class="lbl" data-p="okno">from&nbsp;Jul&nbsp;12, 34&nbsp;days, snapshot&nbsp;Aug&nbsp;14</span>
       </div>
 
       <!-- ============================================================
@@ -324,8 +384,8 @@
       <div class="mt3" data-p="mujRok" hidden>
 
         <div class="hstack">
-          <div class="hero" data-p="rokCelkem" role="img" aria-label="502 příspěvků za rok">502</div>
-          <span class="lbl" data-p="rokJednotka" aria-hidden="true">příspěvků<br>za rok</span>
+          <div class="hero" data-p="rokCelkem" role="img" aria-label="502 contributions this year">502</div>
+          <span class="lbl" data-p="rokJednotka" aria-hidden="true">contributions this year</span>
         </div>
 
         <!-- Mřížka. Sloupec je týden, řádek den v týdnu, neděle nahoře,
@@ -342,22 +402,22 @@
         <div class="legenda mt1" data-p="rokLegenda" aria-hidden="true">
           <span class="kus"><svg class="mrizka" viewBox="0 0 10 10" aria-hidden="true"><rect class="u0" x="0.8" y="0.8" width="8.4" height="8.4" rx="2"/></svg><i>0</i></span>
           <span class="kus"><svg class="mrizka" viewBox="0 0 10 10" aria-hidden="true"><rect class="u1" x="0.4" y="0.4" width="9.2" height="9.2" rx="2"/></svg><i>1</i></span>
-          <span class="kus"><svg class="mrizka" viewBox="0 0 10 10" aria-hidden="true"><rect class="u2" x="0.4" y="0.4" width="9.2" height="9.2" rx="2"/></svg><i>2 až 3</i></span>
-          <span class="kus"><svg class="mrizka" viewBox="0 0 10 10" aria-hidden="true"><rect class="u3" x="0.4" y="0.4" width="9.2" height="9.2" rx="2"/></svg><i>4 až 7</i></span>
-          <span class="kus"><svg class="mrizka" viewBox="0 0 10 10" aria-hidden="true"><rect class="u4" x="0.4" y="0.4" width="9.2" height="9.2" rx="2"/></svg><i>8 a víc</i></span>
+          <span class="kus"><svg class="mrizka" viewBox="0 0 10 10" aria-hidden="true"><rect class="u2" x="0.4" y="0.4" width="9.2" height="9.2" rx="2"/></svg><i>2-3</i></span>
+          <span class="kus"><svg class="mrizka" viewBox="0 0 10 10" aria-hidden="true"><rect class="u3" x="0.4" y="0.4" width="9.2" height="9.2" rx="2"/></svg><i>4-7</i></span>
+          <span class="kus"><svg class="mrizka" viewBox="0 0 10 10" aria-hidden="true"><rect class="u4" x="0.4" y="0.4" width="9.2" height="9.2" rx="2"/></svg><i>8+</i></span>
         </div>
 
         <!-- Odkud denní čísla jsou. Musí to tu stát vždycky: kalendář
              příspěvků a spočítané commity nejsou totéž číslo a tvářit
              se, že jsou, by byla lež o vlastní práci. Viz hlavičku
              preview/gh.js, oddíl o dvou cestách. -->
-        <div class="pod mt1" data-p="rokZdroj">Kalendář příspěvků z GitHubu, snímek ze 14. srpna.</div>
+        <div class="pod mt1" data-p="rokZdroj">Contribution calendar, snapshot August 14.</div>
 
         <!-- Aktualizace je hlavní akce obrazovky a hlavní akce patří do
              ČELA, ne do BOKU (zonová doktrína). Vede do zásuvky Připojení
              v Settings, protože Settings Připojení pohltil. -->
         <div class="center mt3">
-          <button class="q-btn obrys" type="button" data-go="pripojeni">Aktualizovat z GitHubu</button>
+          <button class="q-btn obrys" type="button" data-go="pripojeni">Update from GitHub</button>
         </div>
       </div>
 
@@ -366,11 +426,11 @@
            co se stane, ne jen kam to vede. -->
       <div class="prazdno center vyzva" data-p="vyzvaPripoj" hidden>
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5"/></svg>
-        <b>Tvůj rok se ještě nenačetl</b>
-        <span>Připoj GitHub a appka stáhne tvoji mřížku příspěvků za rok,
-          repozitáře a commity. Token zůstane v přístroji.</span>
+        <b>Your year is not loaded yet</b>
+        <span>Your contribution grid, repositories and commits. The token
+          stays on this device.</span>
         <div class="center mt2">
-          <button class="q-btn plny akcent" type="button" data-go="pripojeni">Připojit GitHub</button>
+          <button class="q-btn plny akcent" type="button" data-go="pripojeni">Connect GitHub</button>
         </div>
       </div>
 
@@ -384,7 +444,7 @@
              který nepřijde. -->
         <div data-p="predelTym" hidden>
           <i class="rule"></i>
-          <span class="lbl mt3">Tým, data z GitHub Actions</span>
+          <span class="lbl mt3">Team, from GitHub Actions</span>
         </div>
 
         <!-- Stav běhu, který ta čísla sebral. Štítek s tečkou říká
@@ -394,8 +454,8 @@
         <div class="beh mt2" data-p="beh">
           <div class="q-pruh-hlava">
             <span class="q-chip mala uspech prijel" data-p="behChip">
-              <i class="tecka" aria-hidden="true"></i><span data-p="behStav">čerstvý snímek</span></span>
-            <span class="hodnota" data-p="behStari">1 den ze 7</span>
+              <i class="tecka" aria-hidden="true"></i><span data-p="behStav">fresh</span></span>
+            <span class="hodnota" data-p="behStari">1 of 7 days</span>
           </div>
           <div class="q-pruh uspech mt1" data-p="behPruh"><i class="dil" style="--hodnota:14%"></i></div>
         </div>
@@ -409,8 +469,8 @@
              8). Jednotka je v popisku, takže se odečítači podruhé
              nečte. -->
         <div class="hstack mt2">
-          <div class="hero" data-p="hero" role="img" aria-label="105 commitů">105</div>
-          <span class="lbl" data-p="heroJednotka" aria-hidden="true">commitů</span>
+          <div class="hero" data-p="hero" role="img" aria-label="105 commits">105</div>
+          <span class="lbl" data-p="heroJednotka" aria-hidden="true">commits</span>
         </div>
 
         <div data-p="pristroj">
@@ -422,21 +482,21 @@
                sdíleným nářadím z 05-graf.js. -->
           <div class="graf mt3">
             <div class="bars" data-p="sloupce" role="img"
-                 aria-label="Pět týdnů okna, commity týmu po týdnech, poslední týden plnou tuší">
-              <div class="bar plny" title="týden od 12. 7., 12 commitů, 800 řádků přidáno, 200 ubráno, 1 člověk">
-                <i class="ub"></i><i class="pl" style="height:24.0%"></i><span>12. 7.</span>
+                 aria-label="Team commits per week, last week in full ink">
+              <div class="bar plny" title="Jul 12: 12 commits, 800 added, 200 removed, 1 person">
+                <i class="ub"></i><i class="pl" style="height:24.0%"></i><span>Jul 12</span>
               </div>
-              <div class="bar plny" title="týden od 19. 7., 30 commitů, 2 400 řádků přidáno, 700 ubráno, 2 lidé">
-                <i class="ub"></i><i class="pl" style="height:60.0%"></i><span>19. 7.</span>
+              <div class="bar plny" title="Jul 19: 30 commits, 2,400 added, 700 removed, 2 people">
+                <i class="ub"></i><i class="pl" style="height:60.0%"></i><span>Jul 19</span>
               </div>
-              <div class="bar plny" title="týden od 26. 7., 8 commitů, 300 řádků přidáno, 100 ubráno, 1 člověk">
-                <i class="ub"></i><i class="pl" style="height:16.0%"></i><span>26. 7.</span>
+              <div class="bar plny" title="Jul 26: 8 commits, 300 added, 100 removed, 1 person">
+                <i class="ub"></i><i class="pl" style="height:16.0%"></i><span>Jul 26</span>
               </div>
-              <div class="bar plny" title="týden od 2. 8., 27 commitů, 1 200 řádků přidáno, 340 ubráno, 2 lidé">
-                <i class="ub"></i><i class="pl" style="height:54.0%"></i><span>2. 8.</span>
+              <div class="bar plny" title="Aug 2: 27 commits, 1,200 added, 340 removed, 2 people">
+                <i class="ub"></i><i class="pl" style="height:54.0%"></i><span>Aug 2</span>
               </div>
-              <div class="bar plny hi" title="týden od 9. 8., 28 commitů, 900 řádků přidáno, 260 ubráno, 2 lidé">
-                <i class="ub"></i><i class="pl" style="height:56.0%"></i><span>9. 8.</span>
+              <div class="bar plny hi" title="Aug 9: 28 commits, 900 added, 260 removed, 2 people">
+                <i class="ub"></i><i class="pl" style="height:56.0%"></i><span>Aug 9</span>
               </div>
             </div>
           </div>
@@ -446,41 +506,53 @@
                do jednoho grafu. -->
           <div class="prep mt1" data-rada="rezim">
             <span data-akce="rezim" data-id="commity" role="button" tabindex="0"
-                  aria-pressed="true" class="on">Commity</span>
+                  aria-pressed="true" class="on">Commits</span>
             <span data-akce="rezim" data-id="radky" role="button" tabindex="0"
-                  aria-pressed="false">Řádky</span>
+                  aria-pressed="false">Lines</span>
           </div>
 
-          <!-- Obě věty jen v poloze Řádky. První je pravidlo 1
-               z tym/README.md, druhá jmenuje repozitáře, kde GitHub
-               řádky teprve počítá: nuly, které nic neříkají, se nesmí
-               kreslit jako poctivé prázdno. -->
-          <div class="pod" data-p="vetaRadky" hidden>Počítají se jen řádky z výchozí větve, takže práce na dosud nesloučené větvi má commity, ale nula řádků.</div>
-          <div class="pod mt1" data-p="vetaPocita" hidden>Řádky z acme/api GitHub teprve počítá, commity platí; příští běh to obvykle spraví.</div>
+          <!-- CO TU STÁLO DO 21. SRPNA: věta "Počítají se jen řádky
+               z výchozí větve, takže práce na dosud nesloučené větvi má
+               commity, ale nula řádků." Byla to věta o větvi, tedy
+               doslova ten text, který zadání ze 21. srpna škrtá, a
+               stála pod grafem pokaždé, když se přepnulo na Lines.
+
+               Zbyla druhá, protože NEOPISUJE nic, co je vidět: říká,
+               že sloupec je nižší než pravda, a to se z grafu poznat
+               nedá. Kreslí se jen v poloze Lines a jen tehdy, když
+               nějaký repozitář ve stavu bezStatistiky doopravdy je. -->
+          <div class="pod mt1" data-p="vetaPocita" hidden>Lines for acme/api are still being counted.</div>
         </div>
 
         <!-- Po lidech: matice nízkých řad nad SPOLEČNOU stupnicí (jeden
              strop za celou sekci, jinak řady lžou o poměru práce). Řádek
              je účet ze souboru, spárovaný přes gh v nastaveni.lide, jinak
-             holé jméno. Nulové položky se do subu nepíšou; revize se
-             píšou i u člověka s nulou commitů, kdo čte cizí kód, je
-             vidět tady. Popisky týdnů nese hlavní graf výš nad týmiž
-             týdny ve stejném pořadí, tady se už podruhé nepíšou. -->
+             holé jméno. Popisky týdnů nese hlavní graf výš nad týmiž
+             týdny ve stejném pořadí, tady se už podruhé nepíšou.
+
+             ŘÁDEK NESE JMÉNO A ČÍSLO, NIC JINÉHO. Do 21. srpna pod ním
+             stála věta "Naposledy 14. 8. ve větvi main v acme/web.
+             2 sloučené PR, 2 revize, 1 zavřené issue, 9 dní práce."
+             Zadání ji jmenuje doslova jako úplně zbytečnou; skládala ji
+             funkce subCloveka() a odešla celá. Součty PR, revizí
+             a issues stojí za celý tým v tichých číslech v boku. -->
         <div data-p="sekceLide">
-          <span class="lbl mt3">Po lidech</span>
+          <div class="hlava-oddilu mt3">
+            <span class="lbl">By person</span>
+            <span class="lbl">commits</span>
+          </div>
           <div class="mt1" data-p="lide">
             <div class="clovek">
               <div class="radek">
                 <span class="txt">David</span>
                 <span class="side txt tab">57</span>
               </div>
-              <div class="sub">Naposledy 14. 8. ve větvi main v acme/web. 2 sloučené PR, 2 revize, 1 zavřené issue, 9 dní práce.</div>
               <div class="spark" aria-hidden="true">
-                <i style="height:45.0%" title="týden od 12. 7., 9 commitů"></i>
-                <i style="height:100.0%" title="týden od 19. 7., 20 commitů"></i>
-                <i style="height:20.0%" title="týden od 26. 7., 4 commity"></i>
-                <i style="height:60.0%" title="týden od 2. 8., 12 commitů"></i>
-                <i class="hi" style="height:60.0%" title="týden od 9. 8., 12 commitů"></i>
+                <i style="height:45.0%" title="Jul 12: 9 commits"></i>
+                <i style="height:100.0%" title="Jul 19: 20 commits"></i>
+                <i style="height:20.0%" title="Jul 26: 4 commits"></i>
+                <i style="height:60.0%" title="Aug 2: 12 commits"></i>
+                <i class="hi" style="height:60.0%" title="Aug 9: 12 commits"></i>
               </div>
             </div>
             <div class="clovek">
@@ -488,25 +560,22 @@
                 <span class="txt">Max</span>
                 <span class="side txt tab">48</span>
               </div>
-              <div class="sub">Naposledy 13. 8. ve větvi api-limity v acme/api. 1 sloučený PR, 6 dní práce.</div>
               <div class="spark" aria-hidden="true">
-                <i style="height:20.0%" title="týden od 12. 7., 4 commity"></i>
-                <i style="height:40.0%" title="týden od 19. 7., 8 commitů"></i>
-                <i style="height:25.0%" title="týden od 26. 7., 5 commitů"></i>
-                <i style="height:75.0%" title="týden od 2. 8., 15 commitů"></i>
-                <i class="hi" style="height:80.0%" title="týden od 9. 8., 16 commitů"></i>
+                <i style="height:20.0%" title="Jul 12: 4 commits"></i>
+                <i style="height:40.0%" title="Jul 19: 8 commits"></i>
+                <i style="height:25.0%" title="Jul 26: 5 commits"></i>
+                <i style="height:75.0%" title="Aug 2: 15 commits"></i>
+                <i class="hi" style="height:80.0%" title="Aug 9: 16 commits"></i>
               </div>
             </div>
             <!-- Účet se samými nulami řadu nedostane. Týdny má stejné
                  jako všichni ostatní, takže by to bylo pět stop pod
-                 sebou, tedy osmnáct bodů prázdna na řádek. Revize se
-                 přitom píšou dál: kdo čte cizí kód, je vidět tady. -->
+                 sebou, tedy osmnáct bodů prázdna na řádek. -->
             <div class="clovek">
               <div class="radek">
                 <span class="txt">mkralova</span>
                 <span class="side txt tab">0</span>
               </div>
-              <div class="sub">4 revize</div>
             </div>
           </div>
         </div>
@@ -520,166 +589,181 @@
       <div class="prazdno mt3" data-p="prazdno" hidden>
         <!-- Rytá značka modulu: tečka commitu na svislé dráze. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5"/></svg>
-        <b>Bez snímku z GitHubu</b>
-        <span>Sbírá ho práce v Actions jednou denně; jak se pustí, stojí v tym/README.md.</span>
+        <b>No GitHub snapshot</b>
+        <span>Actions collects it once a day.</span>
       </div>
 
       <!-- ============================================================
-           BOK
-           Kontext k tomu, co stojí v ČELE: tichá čísla, seznamy po
-           repozitářích, fronty za ťuknutím a věty o původu dat. Ve
-           značkách stojí až za ČELEM, aby tabulátor šel hlava, ČELO,
-           BOK; mřížka mění polohu, ne pořadí.
+           BOK 1, MŮJ ROK
+           Tichá čísla mého roku, jazyky a moje repozitáře. Patří
+           k mřížce v ČELE, ne k týmu, tak se schovávají s ní:
+           72-github.js přehazuje mujRokBok na témže řádku jako mujRok.
            ============================================================ -->
-      <div class="deska-bok mt3">
+      <div class="deska-bok mt3" data-p="mujRokBok" hidden>
 
-        <!-- Tichá čísla mého roku. Patří k mřížce v ČELE, ne k týmu, tak
-             se schovávají s ní: 72-github.js přehazuje mujRokBok na témže
-             řádku jako mujRok. -->
-        <div data-p="mujRokBok" hidden>
-          <div class="stats divided">
-            <div class="stat">
-              <div class="n" data-p="rokSerie">12</div>
-              <span class="lbl">Nejdelší série</span>
-            </div>
-            <div class="stat">
-              <div class="n" data-p="rokDnu">140</div>
-              <span class="lbl">Aktivních dnů</span>
-            </div>
-            <div class="stat">
-              <div class="n" data-p="rokNej">17</div>
-              <span class="lbl">Nejsilnější den</span>
-            </div>
+        <div class="stats divided">
+          <div class="stat">
+            <div class="n" data-p="rokSerie">12</div>
+            <span class="lbl">Longest streak</span>
           </div>
-
-          <div data-p="rokJazykyBlok" hidden>
-            <span class="lbl mt3">Jazyky</span>
-            <div class="list tight" data-p="rokJazyky"></div>
+          <div class="stat">
+            <div class="n" data-p="rokDnu">140</div>
+            <span class="lbl">Active days</span>
           </div>
-
-          <div data-p="rokRepaBlok" hidden>
-            <span class="lbl mt3">Moje repozitáře</span>
-            <div class="list tight" data-p="rokRepa"></div>
-            <div class="pod mt1" data-p="rokRepaPod">Počítají se jen řádky z výchozí větve.</div>
+          <div class="stat">
+            <div class="n" data-p="rokNej">17</div>
+            <span class="lbl">Best day</span>
           </div>
         </div>
 
-        <!-- Kontext k týmu. Schovává se s tělem v ČELE, jinak by nad
-             prázdným souborem zůstal viset zástupný opis z galerie. -->
-        <div data-p="teloBok">
-
-          <!-- Čtyři tichá čísla z repa[]. Otevřené PR jsou stav, ne
-               období, popisek to říká. Málo čísel na desce, ostatní
-               za ťuknutím ve frontách níž. -->
-          <div class="stats divided mt3">
-            <div class="stat">
-              <div class="n" data-p="stSloucene">3</div>
-              <span class="lbl">Sloučené</span>
-            </div>
-            <div class="stat">
-              <div class="n" data-p="stOtevrene">2</div>
-              <span class="lbl">Otevřené</span>
-            </div>
-            <div class="stat">
-              <div class="n" data-p="stRevize">6</div>
-              <span class="lbl">Revize</span>
-            </div>
-            <div class="stat">
-              <div class="n" data-p="stIssues">1</div>
-              <span class="lbl">Zavřené issues</span>
-            </div>
+        <div data-p="rokJazykyBlok" hidden>
+          <div class="hlava-oddilu mt3">
+            <span class="lbl">Languages</span>
+            <span class="lbl">repos</span>
           </div>
-          <div class="pod mt1">Čísla jsou za celé repozitáře, včetně účtů, které se do souboru nevešly.</div>
-
-          <!-- Po repozitářích: čísla za celý repozitář, tři významy nuly
-               po materiálech. Hustý seznam, tedy .list.tight, protože
-               v dráze o 270 bodech je to výčet ke srovnání, ne hlavní
-               seznam obrazovky. -->
-          <div data-p="sekceRepa">
-            <span class="lbl mt3">Po repozitářích</span>
-            <div class="list tight" data-p="repa">
-              <div class="item">
-                <div>
-                  <span class="txt">acme/web</span>
-                  <div class="sub">3 100 řádků přidáno, 940 ubráno, 2 lidé, naposledy 14. 8.</div>
-                </div>
-                <span class="side txt tab">62 commitů</span>
-              </div>
-              <div class="item">
-                <div>
-                  <span class="txt">acme/api</span>
-                  <div class="sub">2 lidé, naposledy 13. 8.</div>
-                  <div class="sub">řádky GitHub teprve počítá, commity platí; příští běh to obvykle spraví</div>
-                </div>
-                <span class="side txt tab">43 commitů</span>
-              </div>
-              <div class="item dira">
-                <div>
-                  <span class="txt">acme/mobil</span>
-                  <div class="sub">nepodařilo se načíst</div>
-                </div>
-              </div>
-            </div>
-            <div class="pod mt1">Čísla za celý repozitář, i za účty, které se do souboru nevešly.</div>
-          </div>
-
-          <!-- Fronty za ťuknutím. V rozbalení jde hotová práce první:
-               sloučené PR od nejčerstvějšího, pak otevřené od
-               nejstaršího. Nadpisy jsou skládané z čísla, PR #412,
-               nikdy opsaný cizí text. -->
-          <div class="list tight mt3">
-            <div class="item" data-akce="fronta" data-id="pr" role="button" tabindex="0" aria-expanded="false">
-              <div><span class="txt">Pull requesty</span></div>
-              <span class="side txt tab" data-p="prSouhrn">3 sloučené, 2 otevřené</span>
-            </div>
-          </div>
-          <div class="rozbal" data-p="prVypis" hidden>
-            <div class="q-osa">
-              <div class="q-osa-radek prijel ted">
-                <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
-                <div class="q-osa-obsah">
-                  <div class="cas">sloučený 11. 8.</div>
-                  <div class="co"><a class="q-odkaz txt" href="https://github.com/acme/web/pull/412" target="_blank" rel="noreferrer noopener">PR #412, acme/web</a></div>
-                  <div class="sub">David, revizí: 2</div>
-                  <div class="sub">1 240 řádků přidáno, 180 ubráno, i z větví pull requestů</div>
-                </div>
-              </div>
-              <div class="q-osa-radek prijel">
-                <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
-                <div class="q-osa-obsah">
-                  <div class="cas">sloučený 6. 8.</div>
-                  <div class="co"><a class="q-odkaz txt" href="https://github.com/acme/api/pull/398" target="_blank" rel="noreferrer noopener">PR #398, acme/api</a></div>
-                  <div class="sub">Max, sloučil si sám</div>
-                  <div class="sub">420 řádků přidáno, 60 ubráno, i z větví pull requestů</div>
-                </div>
-              </div>
-              <div class="q-osa-radek prijel">
-                <div class="q-osa-sloupec"><i class="q-osa-bod"></i></div>
-                <div class="q-osa-obsah">
-                  <div class="cas">čeká na revizi, 8 dní</div>
-                  <div class="co"><a class="q-odkaz txt" href="https://github.com/acme/web/pull/405" target="_blank" rel="noreferrer noopener">PR #405, acme/web</a></div>
-                  <div class="sub">Max, čeká na revizi: David</div>
-                  <div class="sub">300 řádků přidáno, 40 ubráno, i z větví pull requestů</div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="list tight">
-            <div class="item" data-akce="fronta" data-id="issues" role="button" tabindex="0" aria-expanded="false">
-              <div><span class="txt">Issues</span></div>
-              <span class="side txt tab" data-p="issuesSouhrn">žádné otevřené</span>
-            </div>
-          </div>
-          <div class="rozbal" data-p="issuesVypis" hidden>
-            <div class="q-osa"><div class="q-osa-radek prijel"><div class="q-osa-sloupec"><i class="q-osa-bod"></i></div><div class="q-osa-obsah"><div class="sub">žádné přiřazené issue</div></div></div></div>
-          </div>
-
-          <!-- Pata: původ dat plus dynamické věty, které jmenují
-               repozitáře ve stavech bezStatistiky a chybi, jen když
-               nějaké platí. -->
-          <div class="pod mt3" data-p="pata">Čísla sbírá práce v Actions jednou denně, appka na GitHub nesahá. Řádky z acme/api GitHub teprve počítá, commity platí. Na acme/mobil se nedosáhlo, jeho čísla v souhrnu nejsou.</div>
-
+          <div class="list tight mt1" data-p="rokJazyky"></div>
         </div>
+
+        <div data-p="rokRepaBlok" hidden>
+          <div class="hlava-oddilu mt3">
+            <span class="lbl">My repositories</span>
+            <span class="lbl">commits</span>
+          </div>
+          <div class="list tight mt1" data-p="rokRepa"></div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           BOK 2, TÝM
+           Tichá čísla z repa[] a seznam po repozitářích. Schovává se
+           s tělem v ČELE, jinak by nad prázdným souborem zůstal viset
+           zástupný opis z galerie.
+           ============================================================ -->
+      <div class="deska-bok mt3" data-p="teloBok">
+
+        <!-- Čtyři tichá čísla z repa[]. Otevřené PR jsou stav, ne
+             období, popisek to říká. Málo čísel na desce, ostatní
+             za ťuknutím ve frontách v boku vedle.
+
+             CO TU STÁLO DO 21. SRPNA: pod čtveřicí rytá věta "Čísla
+             jsou za celé repozitáře, včetně účtů, které se do souboru
+             nevešly." a o kus níž pod seznamem repozitářů skoro táž
+             věta ještě jednou. Dvě věty o jedné věci, obě v dráze
+             o 270 bodech, obě přes tři řádky. Odkud čísla jsou, říká
+             pata jednou. -->
+        <div class="stats divided">
+          <div class="stat">
+            <div class="n" data-p="stSloucene">3</div>
+            <span class="lbl">Merged</span>
+          </div>
+          <div class="stat">
+            <div class="n" data-p="stOtevrene">2</div>
+            <span class="lbl">Open</span>
+          </div>
+          <div class="stat">
+            <div class="n" data-p="stRevize">6</div>
+            <span class="lbl">Reviews</span>
+          </div>
+          <div class="stat">
+            <div class="n" data-p="stIssues">1</div>
+            <span class="lbl">Closed issues</span>
+          </div>
+        </div>
+
+        <!-- Po repozitářích: jméno vlevo, commity vpravo, jednotka
+             jednou v hlavě oddílu. Hustý seznam, tedy .list.tight,
+             protože v dráze o 270 bodech je to výčet ke srovnání,
+             ne hlavní seznam obrazovky.
+
+             Tři významy nuly drží dál, jen tišeji: repozitář, na který
+             se nedosáhlo, má čárkovaný rám a místo čísla slovo. -->
+        <div data-p="sekceRepa">
+          <div class="hlava-oddilu mt3">
+            <span class="lbl">By repository</span>
+            <span class="lbl">commits</span>
+          </div>
+          <div class="list tight mt1" data-p="repa">
+            <div class="item">
+              <div><span class="txt">acme/web</span></div>
+              <span class="side txt tab">62</span>
+            </div>
+            <div class="item">
+              <div><span class="txt">acme/api</span></div>
+              <span class="side txt tab">43</span>
+            </div>
+            <div class="item dira">
+              <div><span class="txt">acme/mobil</span></div>
+              <span class="side txt">unreachable</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           BOK 3, FRONTY
+           Co na koho čeká, a pod tím jediná věta o původu dat. Schovává
+           se s tělem v ČELE ze stejného důvodu jako BOK 2.
+           ============================================================ -->
+      <div class="deska-bok mt3" data-p="teloFronty">
+
+        <!-- Fronty za ťuknutím. Na řádku stojí JEDNO číslo, tedy počet
+             otevřených: to je odpověď na otázku "co čeká". Sloučené
+             stojí o dráhu vedle mezi tichými čísly a psát je i sem
+             znamenalo mít dvě čísla na jednom řádku a jedno z nich
+             dvakrát na obrazovce.
+
+             V rozbalení jde hotová práce první: sloučené PR od
+             nejčerstvějšího, pak otevřené od nejstaršího. Nadpisy jsou
+             skládané z čísla, PR #412, nikdy opsaný cizí text. -->
+        <div class="list tight">
+          <div class="item" data-akce="fronta" data-id="pr" role="button" tabindex="0" aria-expanded="false">
+            <div><span class="txt">Pull requests</span></div>
+            <span class="side txt tab" data-p="prSouhrn">2 open</span>
+          </div>
+        </div>
+        <div class="rozbal" data-p="prVypis" hidden>
+          <div class="q-osa">
+            <div class="q-osa-radek prijel ted">
+              <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
+              <div class="q-osa-obsah">
+                <div class="cas">merged Aug 11</div>
+                <div class="co"><a class="q-odkaz txt" href="https://github.com/acme/web/pull/412" target="_blank" rel="noreferrer noopener">PR #412, acme/web</a></div>
+                <div class="sub">David, 2 reviews</div>
+              </div>
+            </div>
+            <div class="q-osa-radek prijel">
+              <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
+              <div class="q-osa-obsah">
+                <div class="cas">merged Aug 6</div>
+                <div class="co"><a class="q-odkaz txt" href="https://github.com/acme/api/pull/398" target="_blank" rel="noreferrer noopener">PR #398, acme/api</a></div>
+                <div class="sub">Max, self merged</div>
+              </div>
+            </div>
+            <div class="q-osa-radek prijel">
+              <div class="q-osa-sloupec"><i class="q-osa-bod"></i></div>
+              <div class="q-osa-obsah">
+                <div class="cas">open 8 days</div>
+                <div class="co"><a class="q-odkaz txt" href="https://github.com/acme/web/pull/405" target="_blank" rel="noreferrer noopener">PR #405, acme/web</a></div>
+                <div class="sub">Max, review: David</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="list tight">
+          <div class="item" data-akce="fronta" data-id="issues" role="button" tabindex="0" aria-expanded="false">
+            <div><span class="txt">Issues</span></div>
+            <span class="side txt tab" data-p="issuesSouhrn">0 open</span>
+          </div>
+        </div>
+        <div class="rozbal" data-p="issuesVypis" hidden>
+          <div class="q-osa"><div class="q-osa-radek prijel"><div class="q-osa-sloupec"><i class="q-osa-bod"></i></div><div class="q-osa-obsah"><div class="sub">No assigned issue</div></div></div></div>
+        </div>
+
+        <!-- Pata: odkud čísla jsou, jednou řádkou. Dvě věty o výjimkách
+             odsud 21. srpna odešly, protože obě opakovaly, co je vidět
+             o dráhu vedle. -->
+        <div class="pod mt3" data-p="pata">Collected by Actions, once a day.</div>
+
       </div>
 
     </div>

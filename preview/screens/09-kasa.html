@@ -392,7 +392,7 @@
      jméno. Není to chyba, je to nepotištěný štítek. */
   .s-faktura .qr:empty { place-items: center; }
   .s-faktura .qr:empty::after {
-    content: "QR platba"; font-size: var(--t6); line-height: var(--t6-lh);
+    content: "QR payment"; font-size: var(--t6); line-height: var(--t6-lh);
     font-weight: 500; letter-spacing: var(--t6-ls); text-transform: uppercase; color: #6b6b6b;
   }
 </style>
@@ -409,7 +409,7 @@
       <!-- Stavový mikropopisek stojí NAD oběma drahami, protože odpovídá
            na otázku "kdy jsem" a ta platí pro obě naráz. Vybírá ho to, že
            za ním teprve přijde hlava s hlavním číslem (app.css). -->
-      <span class="lbl mt3" data-p="datum">Pondělí 4. srpna</span>
+      <span class="lbl mt3" data-p="datum">Monday, August 4</span>
 
       <!-- PŘEPÍNAČ OBDOBÍ. Hlavní číslo Cash byla vždycky jedna hodnota za
            jedno období, tedy hotovo za tenhle měsíc, a druhé období, obrat
@@ -429,14 +429,14 @@
            divu zůstane široká jako svá dvě tlačítka na obou zařízeních,
            tedy stejně, a to je celé, co po ní brána shody chce. -->
       <div class="mt2">
-        <div class="q-segmenty" role="group" aria-label="Období hlavního čísla">
-          <button class="q-segment" type="button" data-akce="obdobi" data-obdobi="mesic" aria-pressed="true">Měsíc</button>
-          <button class="q-segment" type="button" data-akce="obdobi" data-obdobi="rok" aria-pressed="false">Rok</button>
+        <div class="q-segmenty" role="group" aria-label="Period of the main number">
+          <button class="q-segment" type="button" data-akce="obdobi" data-obdobi="mesic" aria-pressed="true">Month</button>
+          <button class="q-segment" type="button" data-akce="obdobi" data-obdobi="rok" aria-pressed="false">Year</button>
         </div>
       </div>
 
       <div class="pair mt3 deska-hlava">
-        <span class="lbl" data-p="mesic">Hotovo, srpen</span>
+        <span class="lbl" data-p="mesic">Done, August</span>
         <div class="hstack">
           <div class="flaps" data-p="hotovo">
             <i class="flap">5</i>
@@ -482,8 +482,8 @@
           <div class="q-karta-telo">
             <div class="list tight rozpad" data-p="rozpad">
               <div class="row">
-                <span class="k"><span class="q-chip mala uspech">Zaplaceno</span></span>
-                <span class="v" data-p="zaplaceno">20 000</span>
+                <span class="k"><span class="q-chip mala uspech">Paid</span></span>
+                <span class="v" data-p="zaplaceno">20,000</span>
               </div>
               <!-- K faktuře je jediný údaj, který sem přišel z Panelu.
                    Na Cash v rozpadu chyběl, protože ho dřív počítaly
@@ -492,8 +492,8 @@
                    Se zaplaceným dává dohromady přesně to, co stojí na
                    klapkách. -->
               <div class="row">
-                <span class="k"><span class="q-chip mala">K faktuře</span></span>
-                <span class="v" data-p="faktura">30 000</span>
+                <span class="k"><span class="q-chip mala">To invoice</span></span>
+                <span class="v" data-p="faktura">30,000</span>
               </div>
               <!-- Po splatnosti stojí ve značkách PŘED čekáním, i když se
                    čte pod ním: při nenulové částce se propadne na konec
@@ -501,11 +501,11 @@
                    stálo poslední už ve značkách, nebylo by se odkud
                    propadat. Klidová poloha je proto třetí řádek. -->
               <div class="row propadla" data-p="radekPoSplatnosti">
-                <span class="k"><span class="q-chip mala pozor">Po splatnosti</span></span>
-                <span class="v" data-p="poSplatnosti">10 000</span>
+                <span class="k"><span class="q-chip mala pozor">Overdue</span></span>
+                <span class="v" data-p="poSplatnosti">10,000</span>
               </div>
               <div class="row" data-p="radekCeka">
-                <span class="k"><span class="q-chip mala varovani">Čeká</span></span>
+                <span class="k"><span class="q-chip mala varovani">Waiting</span></span>
                 <span class="v muted" data-p="ceka">0</span>
               </div>
             </div>
@@ -516,9 +516,9 @@
             <div class="prazdno" data-p="prazdno" hidden>
               <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
               <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
-              <b>V kase nic není</b>
-              Žádná zaplacená ani vystavená faktura. Až vystavíš první podklad
-              k faktuře, sečte se to sem samo.
+              <b>The till is empty</b>
+              No paid or issued invoice yet. It adds up here on its own once
+              the first invoice draft goes out.
             </div>
           </div>
         </div>
@@ -547,7 +547,7 @@
         <div class="row" data-p="horiRadek">
           <span class="k">
             <i class="lamp" data-p="lampa"></i>
-            <span data-p="hori">Faktura 002 po splatnosti</span>
+            <span data-p="hori">Invoice 002 overdue</span>
           </span>
         </div>
       </div>
@@ -571,16 +571,16 @@
       <div class="q-karta mt3">
         <div class="q-karta-telo">
           <div class="q-pruh-hlava">
-            <span>DPH, letos</span>
-            <span class="hodnota" data-p="dphZbyva">zbývá 1 500 000 Kč</span>
+            <span>VAT, this year</span>
+            <span class="hodnota" data-p="dphZbyva">1,500,000 Kč left</span>
           </div>
           <div class="q-pruh" data-p="dphPasek" role="progressbar"
                aria-valuemin="0" aria-valuemax="2000000" aria-valuenow="500000"
-               aria-valuetext="500 000 z 2 000 000 Kč, tedy 25 procent limitu"
-               aria-label="Obrat proti limitu pro plátcovství DPH">
+               aria-valuetext="500,000 of 2,000,000 Kč, 25 percent of the threshold"
+               aria-label="Turnover against the VAT registration threshold">
             <i class="dil" data-p="dphHladina" style="--hodnota: 25.00%"></i>
           </div>
-          <div class="pod mt1" data-p="dphCislo">500 000 z 2 000 000 Kč, tedy 25 procent limitu.</div>
+          <div class="pod mt1" data-p="dphCislo">500,000 of 2,000,000 Kč, 25 percent of the threshold.</div>
 
           <!-- HLÁŠKA MÍSTO KONTROLKY. Doktrína ruší doutnavku jmenovitě
                a nahrazuje ji slovem; hláška (MUI Alert, tichá varianta)
@@ -597,8 +597,8 @@
           <div class="q-alert varovani mt2" data-p="dphHlaska" role="status" hidden>
             <span class="znak" data-p="dphHlaskaZnak" aria-hidden="true">!</span>
             <span class="telo">
-              <span class="q-alert-titulek" data-p="dphHlaskaNadpis">Limit DPH se blíží</span>
-              <span data-p="dphHlaskaText">Fakturaci nad limit jde přesunout jedině dopředu, přes Nový rok.</span>
+              <span class="q-alert-titulek" data-p="dphHlaskaNadpis">VAT threshold is close</span>
+              <span data-p="dphHlaskaText">Invoicing above it can only move forward, past the new year.</span>
             </span>
           </div>
         </div>
@@ -613,17 +613,40 @@
         <div class="q-karta-telo">
           <div class="hstack">
             <div class="gauge sklo" data-p="danSklo" role="img"
-                 aria-label="Díl měsíčního příjmu, který nezůstane: daň plnou tuší, provoz šrafou">
+                 aria-label="The share of monthly income that does not stay: tax in full ink, operating cost hatched">
               <i class="hladina" data-p="danHladina" style="height:30%"></i>
               <i class="hladina provoz" data-p="danProvoz" style="height:23%;bottom:30%"></i>
             </div>
             <div class="grow">
-              <span class="lbl" data-p="danNazev">Paušální daň</span>
-              <div class="txt tab" data-p="dan">9 984 Kč</div>
-              <div class="pod" data-p="danRezim">Pevná částka, provoz 7 000 Kč</div>
+              <span class="lbl" data-p="danNazev">Flat tax</span>
+              <div class="txt tab" data-p="dan">9,984 Kč</div>
+              <div class="pod" data-p="danRezim">Fixed amount, operating cost 7,000 Kč</div>
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- BOK, TŘETÍ DÍL: provozní náklady. Přibyl 21. srpna a je to
+           poslední chybějící dráha z pěti: na 1920 měla Cash čelo a dva
+           boky, tedy čtyři dráhy z pěti, a pátá zůstávala prázdná.
+
+           Není to výplň. Provoz je jedna ze tří položek odtoku, a je to
+           ta jediná, se kterou se dá hnout hned: daň je daná režimem
+           a osobní odběr je rozhodnutí o životě, kdežto předplatné se dá
+           zrušit. Do téhle chvíle stál provoz v appce jen jako součet
+           v jedné větě pod sklenicí daně ("Pevná částka, provoz 7 000 Kč")
+           a rozepsaný nebyl nikde. Řádky dopisuje modul z db.naklady. -->
+      <div class="deska-bok mt3" data-p="bokNaklady">
+        <div class="head-line zkrat">
+          <span class="lbl">Costs a month</span>
+          <span class="lbl cislo" data-p="nakladySoucet">7,000 Kč</span>
+        </div>
+        <div class="list tight mt2" data-p="naklady">
+          <div class="row"><span class="k">Cost A</span><span class="v tab">5,000</span></div>
+          <div class="row"><span class="k">Cost B</span><span class="v tab">2,000</span></div>
+        </div>
+        <div class="pod mt2" data-p="nakladyPod">Operating cost is the one part of
+          the burn that can be cancelled.</div>
       </div>
 
       <!-- BOK, druhý díl. Ve značkách poslední, protože tady leží tři
@@ -633,10 +656,10 @@
       <div class="deska-bok" data-p="bokCesty">
         <div class="mt3" data-p="pausalBlok">
           <div class="head-line zkrat">
-            <span class="lbl">Paušály z péče</span>
-            <span class="lbl cislo" data-p="pausal">10 000 Kč měsíčně</span>
+            <span class="lbl">Retainers from care</span>
+            <span class="lbl cislo" data-p="pausal">10,000 Kč a month</span>
           </div>
-          <div class="pod mt1" data-p="pausalPece">2 klienti v péči nemají paušál.</div>
+          <div class="pod mt1" data-p="pausalPece">2 clients in care have no retainer.</div>
         </div>
 
         <!-- Tři cesty, dvě z nich na vysunutou plochu téhož modulu a jedna
@@ -647,11 +670,11 @@
              peníze, které ještě nikdo neslíbil. -->
         <div class="list cesty mt3">
           <div class="row" data-go="kasa-rok">
-            <span class="k">Rok a předpověď</span>
+            <span class="k">Year and forecast</span>
             <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
           </div>
           <div class="row" data-go="faktura">
-            <span class="k">Podklad k faktuře</span>
+            <span class="k">Invoice draft</span>
             <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
           </div>
           <div class="row" data-go="nabidky">

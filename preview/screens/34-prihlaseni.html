@@ -175,9 +175,9 @@
       <div class="head-line mt3">
         <button class="back" data-back data-p="prihZpet" hidden>
           <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
-          <span class="lbl">Zpátky</span>
+          <span class="lbl">Back</span>
         </button>
-        <span class="lbl" data-p="prihStav">Nepřihlášeno</span>
+        <span class="lbl" data-p="prihStav">Not signed in</span>
       </div>
 
       <!-- ============================================================
@@ -187,8 +187,8 @@
            ============================================================ -->
       <div data-p="prihNikdo">
 
-        <div class="title mt2">Přihlášení</div>
-        <div class="txt dim mt2" data-p="prihVeta">Přihlas se e-mailem nebo přezdívkou.</div>
+        <div class="title mt2">Sign in</div>
+        <div class="txt dim mt2" data-p="prihVeta">Sign in with an e-mail or a nickname.</div>
 
         <!-- Popisek nese rytý .lbl nad polem, ne výplň v poli. Výplň by
              se měřila jako obsah drážky a v systémové šedé propadne
@@ -204,25 +204,25 @@
           <input class="q-pole-vstup" id="prih-mail" type="text" inputmode="email" enterkeyhint="next"
                  autocomplete="username" autocapitalize="off" spellcheck="false"
                  data-pole="prihMail" aria-describedby="prih-mail-pod prih-hlas">
-          <label class="q-pole-popisek" for="prih-mail">E-mail nebo přezdívka</label>
-          <div class="q-pole-napoveda" id="prih-mail-pod">Přezdívka stačí, zavináč být nemusí.</div>
+          <label class="q-pole-popisek" for="prih-mail">E-mail or nickname</label>
+          <div class="q-pole-napoveda" id="prih-mail-pod">A nickname is enough, no at sign needed.</div>
         </div>
 
         <div class="q-pole mt2">
           <input class="q-pole-vstup" id="prih-heslo" type="password" enterkeyhint="go"
                  autocomplete="current-password" autocapitalize="off" spellcheck="false"
                  data-pole="prihHeslo" aria-describedby="prih-heslo-pod prih-hlas">
-          <label class="q-pole-popisek" for="prih-heslo">Heslo</label>
-          <div class="q-pole-napoveda" id="prih-heslo-pod">Nikam se neukládá, ukládá se jen přihlášení.</div>
+          <label class="q-pole-popisek" for="prih-heslo">Password</label>
+          <div class="q-pole-napoveda" id="prih-heslo-pod">It is never stored, only the sign in is.</div>
         </div>
 
         <div class="center mt3">
-          <button class="q-btn plny akcent" type="button" data-akce="prihlas">Přihlásit</button>
+          <button class="q-btn plny akcent" type="button" data-akce="prihlas">Sign in</button>
         </div>
 
         <div class="prubeh mt2" data-p="prihPrubeh" hidden>
           <div class="q-tocitko" aria-hidden="true"></div>
-          <span class="txt dim">Ověřuji u serveru</span>
+          <span class="txt dim">Checking with the server</span>
         </div>
 
         <!-- Hlášení o posledním pokusu. Prázdné a skryté i ve statickém
@@ -243,8 +243,8 @@
              Po odeslání se na minutu zamkne a hodnota vpravo odpočítává. -->
         <div class="q-seznam mt3" data-p="prihZnovuBox" hidden>
           <button class="q-polozka klik" type="button" data-akce="potvrzeni">
-            <span class="telo"><span>Poslat potvrzení znovu</span></span>
-            <span class="akce"><span class="q-chip mala" data-p="prihZnovuStav">e-mailem</span></span>
+            <span class="telo"><span>Send the confirmation again</span></span>
+            <span class="akce"><span class="q-chip mala" data-p="prihZnovuStav">by e-mail</span></span>
           </button>
         </div>
 
@@ -254,8 +254,8 @@
              odeslané maily, ne stisky tlačítek. -->
         <div class="q-seznam mt2" data-p="prihObnovaBox" hidden>
           <button class="q-polozka klik" type="button" data-akce="obnova">
-            <span class="telo"><span>Poslat odkaz na nové heslo</span></span>
-            <span class="akce"><span class="q-chip mala" data-p="prihObnovaStav">e-mailem</span></span>
+            <span class="telo"><span>Send a link for a new password</span></span>
+            <span class="akce"><span class="q-chip mala" data-p="prihObnovaStav">by e-mail</span></span>
           </button>
         </div>
 
@@ -269,22 +269,22 @@
              za běh appky a pak po každém neúspěšném pokusu.
              ============================================================ -->
         <div class="mt4" data-p="prihStavServeru">
-          <span class="lbl">Stav serveru</span>
+          <span class="lbl">Server state</span>
           <div class="list tight mt1">
             <div class="row">
               <span class="k">Server</span>
               <span class="v"><span class="q-chip mala prijel" data-p="srvServerChip"><i
-                class="tecka" aria-hidden="true"></i><span data-p="srvServer">zjišťuje se</span></span></span>
+                class="tecka" aria-hidden="true"></i><span data-p="srvServer">checking</span></span></span>
             </div>
             <div class="row">
-              <span class="k">Registrace</span>
+              <span class="k">Sign up</span>
               <span class="v"><span class="q-chip mala prijel"><i
-                class="tecka" aria-hidden="true"></i><span data-p="srvReg">zjišťuje se</span></span></span>
+                class="tecka" aria-hidden="true"></i><span data-p="srvReg">checking</span></span></span>
             </div>
             <div class="row">
-              <span class="k">Potvrzování mailem</span>
+              <span class="k">Mail confirmation</span>
               <span class="v"><span class="q-chip mala prijel"><i
-                class="tecka" aria-hidden="true"></i><span data-p="srvPotvrz">zjišťuje se</span></span></span>
+                class="tecka" aria-hidden="true"></i><span data-p="srvPotvrz">checking</span></span></span>
             </div>
           </div>
         </div>
@@ -301,25 +301,25 @@
            ============================================================ -->
       <div data-p="prihNoveHeslo" hidden>
 
-        <div class="title mt2">Nové heslo</div>
-        <div class="txt dim mt2">Odkaz z mailu platí. Vymysli nové heslo,
-          appka ho nastaví a rovnou tě přihlásí.</div>
+        <div class="title mt2">New password</div>
+        <div class="txt dim mt2">The link from the mail is valid. Pick a new password,
+          the app sets it and signs you in.</div>
 
         <div class="q-pole mt3">
           <input class="q-pole-vstup" id="prih-nove" type="password" enterkeyhint="go"
                  autocomplete="new-password" autocapitalize="off" spellcheck="false"
                  data-pole="prihNove" aria-describedby="prih-nove-pod prih-hlas-heslo">
-          <label class="q-pole-popisek" for="prih-nove">Nové heslo</label>
-          <div class="q-pole-napoveda" id="prih-nove-pod">Aspoň osm znaků.</div>
+          <label class="q-pole-popisek" for="prih-nove">New password</label>
+          <div class="q-pole-napoveda" id="prih-nove-pod">At least eight characters.</div>
         </div>
 
         <div class="center mt3">
-          <button class="q-btn plny akcent" type="button" data-akce="noveHeslo">Nastavit heslo</button>
+          <button class="q-btn plny akcent" type="button" data-akce="noveHeslo">Set the password</button>
         </div>
 
         <div class="prubeh mt2" data-p="prihPrubehHeslo" hidden>
           <div class="q-tocitko" aria-hidden="true"></div>
-          <span class="txt dim">Měním heslo</span>
+          <span class="txt dim">Changing the password</span>
         </div>
 
         <div class="q-alert pozor mt2" data-p="prihChybaHesloBox" hidden>
@@ -332,14 +332,14 @@
              krátkém heslu bere číslo z ucet.js přes delkaHesla(), takže
              se rozejít může jedině tenhle statický popisek, a ten se
              mění spolu s konstantou. -->
-        <div class="pod mt3">Aspoň osm znaků. Odkaz z mailu platí jednou
-          a po nastavení hesla zaniká.</div>
+        <div class="pod mt3">The link from the mail works once and expires
+          when the password is set.</div>
 
         <div class="q-seznam mt3">
           <button class="q-polozka klik" type="button" data-akce="zahodOdkaz">
             <span class="telo">
-              <span>Nechat staré heslo</span>
-              <span class="druhy">zpátky na přihlášení</span>
+              <span>Keep the old password</span>
+              <span class="druhy">back to sign in</span>
             </span>
           </button>
         </div>
@@ -356,7 +356,7 @@
         <!-- Účet je adresa, ne číslo, takže titulek a ne hero: hero má
              60 bodů a delší adresa by z něj vytekla ven. -->
         <div class="title mt2" data-p="prihKdo">jmeno@example.com</div>
-        <div class="pod mt1" data-p="prihOd">Přihlášeno 18. srpna.</div>
+        <div class="pod mt1" data-p="prihOd">Signed in August 18.</div>
 
         <!-- ============================================================
              PRVNÍ SROVNÁNÍ S DATABÁZÍ
@@ -377,39 +377,39 @@
              ============================================================ -->
         <div data-p="prvniSrovnani" hidden>
 
-          <div class="lbl mt4">První srovnání</div>
+          <div class="lbl mt4">First sync</div>
           <div class="list tight udaje mt1">
             <div class="row">
-              <span class="k">V databázi</span>
+              <span class="k">In the database</span>
               <span class="v tab" data-p="srovNahore">0</span>
             </div>
             <div class="row">
-              <span class="k">V přístroji</span>
+              <span class="k">In the device</span>
               <span class="v tab" data-p="srovDoma">0</span>
             </div>
             <div class="row">
-              <span class="k">Naposledy srovnáno</span>
-              <span class="v muted" data-p="srovKdy">nikdy</span>
+              <span class="k">Last synced</span>
+              <span class="v muted" data-p="srovKdy">never</span>
             </div>
           </div>
 
           <div class="q-seznam mt2">
             <button class="q-polozka klik" type="button" data-akce="srovNahoru">
               <span class="telo">
-                <span>Odeslat přístroj nahoru</span>
-                <span class="druhy">přepíše databázi</span>
+                <span>Send the device up</span>
+                <span class="druhy">overwrites the database</span>
               </span>
             </button>
             <button class="q-polozka klik" type="button" data-akce="srovDolu">
               <span class="telo">
-                <span>Stáhnout databázi dolů</span>
-                <span class="druhy">přepíše přístroj</span>
+                <span>Pull the database down</span>
+                <span class="druhy">overwrites the device</span>
               </span>
             </button>
             <button class="q-polozka klik" type="button" data-akce="srovNechat">
               <span class="telo">
-                <span>Nechat být</span>
-                <span class="druhy">zeptá se znovu</span>
+                <span>Leave it</span>
+                <span class="druhy">asks again</span>
               </span>
             </button>
           </div>
@@ -425,7 +425,7 @@
                nikdy nestala. -->
           <div class="prubeh mt2" data-p="srovPrubeh" hidden>
             <div class="q-tocitko" aria-hidden="true"></div>
-            <span class="txt dim">Srovnávám s databází</span>
+            <span class="txt dim">Syncing with the database</span>
           </div>
           <div class="q-alert pozor mt2" data-p="srovChybaBox" hidden>
             <span class="znak" aria-hidden="true">&times;</span>
@@ -436,10 +436,9 @@
                dolů uloží celý přístroj do localStorage pod klíč
                etalon-sklad-zaloha DŘÍV, než cokoli přepíše, a když se
                záloha uložit nepovede, nestáhne se nic. -->
-          <div class="pod mt1" data-p="srovPod">Stažení dolů si nejdřív uloží
-            zálohu přístroje, takže se dá vrátit. Odeslání nahoru přepíše
-            v databázi řádky se stejným id a zbytek databáze si stáhne
-            k sobě.</div>
+          <div class="pod mt1" data-p="srovPod">Pulling down saves a backup of the
+            device first, so it can be undone. Sending up overwrites rows
+            with the same id and pulls the rest of the database down.</div>
 
         </div>
 
@@ -449,16 +448,16 @@
         <div class="q-seznam mt4">
           <button class="q-polozka klik" type="button" data-akce="odhlas">
             <span class="telo">
-              <span>Odhlásit a smazat přihlášení</span>
-              <span class="druhy">nevratné</span>
+              <span>Sign out and delete the sign in</span>
+              <span class="druhy">irreversible</span>
             </span>
           </button>
         </div>
         <!-- Jinak než u GitHubu, kde token po odhlášení dál platí a musí
              se zrušit zvlášť. Supabase odhlášení přijme a obnovovací
              token zneplatní, takže se slibuje obojí. -->
-        <div class="pod mt1">Smaže přihlášení z tohohle přístroje a ukončí ho
-          i na serveru. Zápisky, zakázky a peníze v přístroji zůstanou.</div>
+        <div class="pod mt1">Deletes the sign in from this device and ends it on
+          the server. Notes, jobs and money stay in the device.</div>
 
       </div>
 

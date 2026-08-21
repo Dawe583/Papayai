@@ -191,8 +191,15 @@ window.Etalon = window.Etalon || {};
    * @param obal  má se označit i obal .graf? Report ho označit nesmí:
    *              v jeho obalu leží i rytá čára přes desku a ta se
    *              zúžit nemá.
+   * @param strop horní hrana stupnice, tedy strop ze stupnice(). Nepovinný
+   *              a přibyl ve vlně 1. Bez něj kreslí kresba.js nad pásem
+   *              jen tiché vodicí linky, protože z DOM se čísla vyčíst
+   *              nedají: pás nese výšky v procentech a popisek stropu je
+   *              už zformátovaný text. S ním umí kresba.js napsat k linkám
+   *              i hodnoty, tedy osu s popisky. Kdo pás kreslí, ten strop
+   *              zná; nikdo jiný ne.
    */
-  function osad(host, poctu, obal) {
+  function osad(host, poctu, obal, strop) {
     if (!host) return;
     host.classList.add('plochy');
     var kde = (obal === false) ? host
@@ -202,6 +209,21 @@ window.Etalon = window.Etalon || {};
     if (kde.style.getPropertyValue('--graf-poctu') !== n) {
       kde.style.setProperty('--graf-poctu', n);
     }
+    // Strop se věší na PÁS, ne na obal: obal má Report cizí a čte z něj
+    // i rytá čára přes desku, kdežto pás je vždycky ta kresba, o jejíž
+    // stupnici je řeč.
+    var mera = (typeof strop === 'number' && isFinite(strop) && strop > 0) ? strop : 0;
+    if (mera) {
+      var s = String(mera);
+      if (host.getAttribute('data-strop') !== s) host.setAttribute('data-strop', s);
+    }
+    // Osazení pásu z preview/kresba.js: prázdný stav a popisek osy. Volá
+    // se odsud, protože osad() je jediné místo, kterým projde každé
+    // překreslení každého pásu v appce; kresba.js by jinak musela hlídat
+    // celý dokument. Když kresba v sestavení není, nic se nestane: pás
+    // bez ní vypadá jako do 21. srpna.
+    var K = window.Etalon.kresba;
+    if (K && typeof K.osaz === 'function') K.osaz(host, mera);
   }
 
   /**
@@ -220,12 +242,227 @@ window.Etalon = window.Etalon || {};
     return Math.max(1, Math.ceil(poctu / vejde));
   }
 
+  // ============================================================
+  // ANATOMIE Z RECHARTU
+  //
+  // Zdroj: recharts 3.10.1, stažený přes npm pack do scratchpadu. Do
+  // repozitáře z něj nejde ani řádek a nejde ani jeho kód: Recharts je
+  // React a ten tady nebude (docs/20-upgrade.md, rozhodnutí 2). Přebírá
+  // se ANATOMIE, tedy z čeho se graf skládá a co která část slibuje.
+  //
+  // Recharts skládá graf ze samostatných dílů: CartesianGrid (tiché
+  // vodicí linky), XAxis a YAxis (osa s popisky), Tooltip (bublina
+  // s hodnotou), Legend, Area (plocha pod čárou), Line, Pie. Appka
+  // dneska nemá ani jeden z nich; má dvanáct sloupců, ryskua a titulek
+  // v atributu title, který se na telefonu neukáže nikdy.
+  //
+  // Tenhle soubor pořád NEKRESLÍ, to se nemění. Přibyla do něj jenom
+  // čísla, na kterých ta anatomie stojí: kde leží vodicí linka, kde
+  // leží bod čáry, jak se dělí kruh na díly a jak se z řady hodnot
+  // udělá stupeň hustoty. Kreslí preview/kresba.js.
+  // ============================================================
+
+  // Kolik dílků má mít osa. Recharts si v getNiceTickValues bere takový
+  // počet, aby dílek vyšel na kulaté číslo; tohle je totéž pravidlo,
+  // jen na třech možnostech a nad stropem, který už kulatý je (hezky()
+  // výš). Čtyři dílky jsou první volba, protože strop je skoro vždycky
+  // 1, 2, 5 nebo 10 krát mocnina desítky a čtvrtina z nich je zase
+  // kulatá; pětka je pro strop s mantisou 2,5.
+  var DILKU = [4, 5, 3];
+
+  /** Je tohle číslo kulaté, tedy 1, 2, 2,5, 5 nebo 10 krát mocnina
+      desítky? Podle toho se vybírá počet dílků osy. */
+  function hezkyDilek(x) {
+    if (!(x > 0) || !isFinite(x)) return false;
+    var rad = Math.pow(10, Math.floor(Math.log(x) / Math.LN10));
+    var podil = x / rad;
+    for (var i = 0; i < KROKY.length; i++) {
+      if (Math.abs(podil - KROKY[i]) < 1e-9) return true;
+    }
+    return Math.abs(podil - 10) < 1e-9;
+  }
+
+  /**
+   * Dílky osy od nuly po strop.
+   *
+   * Vrací pole { hodnota, podil }, kde podil jsou procenta pásu odspoda,
+   * tedy táž jednotka, jakou píše pomer(). Nula i strop jsou v poli taky:
+   * kdo je kreslit nechce, ať je zahodí, ale spočítat se musí, jinak by
+   * si každá kresba dopočítávala krajní dílek sama a pokaždé jinak.
+   *
+   * @param strop hodnota horní hrany pásu, obvykle ze stupnice()
+   * @param kroku kolik dílků vynutit. Nula nebo nic znamená vybrat sám.
+   */
+  function osa(strop, kroku) {
+    if (!(strop > 0)) return [];
+    var n = (kroku > 0) ? Math.round(kroku) : 0;
+    if (!n) {
+      for (var i = 0; i < DILKU.length; i++) {
+        if (hezkyDilek(strop / DILKU[i])) { n = DILKU[i]; break; }
+      }
+      if (!n) n = 4;
+    }
+    var vse = [];
+    for (var j = 0; j <= n; j++) {
+      vse.push({ hodnota: strop * j / n, podil: j / n * 100 });
+    }
+    return vse;
+  }
+
+  /**
+   * Body čáry v BODECH kresby, ne v procentech.
+   *
+   * Čára potřebuje souřadnice, ne výšky: kreslí se do SVG, jehož soustava
+   * se rovná bodům (táž dohoda jako u mřížky příspěvků, viz MRIZKA níž).
+   * Rozměr kresby přitom nesmí záviset na šířce okna, tak si ho volající
+   * bere z tokenů --graf-sirka a --graf-pas a posílá ho sem číslem.
+   *
+   * Prázdná hodnota vrací y null, tedy DÍRU V ČÁŘE. Recharts to má
+   * v Line jako connectNulls s výchozím false a je to poctivější než
+   * spojit dva body přes měsíc, o kterém se nic neví.
+   *
+   * Krajní body leží na hranách kresby (i krát sirka/(n-1)), ne uprostřed
+   * dílků jako sloupce. Čára se pak dotýká obou konců osy a plocha pod ní
+   * nekončí kus před krajem.
+   */
+  function radaBodu(hodnoty, opt) {
+    var o = opt || {};
+    var sirka = o.sirka > 0 ? o.sirka : 240;
+    var vyska = o.vyska > 0 ? o.vyska : 74;
+    var strop = o.strop > 0 ? o.strop : 0;
+    var pole = Array.isArray(hodnoty) ? hodnoty : [];
+    var n = pole.length;
+    var krok = n > 1 ? sirka / (n - 1) : 0;
+    return pole.map(function (h, i) {
+      var cislo = (typeof h === 'number' && isFinite(h)) ? h : null;
+      var podil = (cislo === null || !strop)
+        ? null : Math.max(0, Math.min(100, cislo / strop * 100));
+      return {
+        i: i,
+        hodnota: cislo,
+        podil: podil,
+        x: n > 1 ? i * krok : sirka / 2,
+        y: podil === null ? null : vyska - podil / 100 * vyska
+      };
+    });
+  }
+
+  /**
+   * Rozdělení kruhu na díly, měřeno po OBVODU, ne po stupních.
+   *
+   * Prstenec se kreslí jedním kruhem a stroke-dasharray, ne dvanácti
+   * oblouky: díl je pak dvojice čísel místo cesty s obloukem a dojezd
+   * umí CSS samo. Mezera mezi díly je paddingAngle z Rechartu (Pie.js),
+   * jen v bodech obvodu místo ve stupních, a bere se z obvodu dřív, než
+   * se dělí, jinak by součet dílů přetekl kruh.
+   *
+   * Nulový díl se nekreslí vůbec a mezeru si nebere. Prstenec o třech
+   * dílech, ze kterých jsou dva nulové, je kolečko, ne tři čárky.
+   */
+  function kruh(hodnoty, opt) {
+    var o = opt || {};
+    var obvod = o.obvod > 0 ? o.obvod : 100;
+    var mezera = o.mezera > 0 ? o.mezera : 0;
+    var pole = Array.isArray(hodnoty) ? hodnoty : [];
+    var kladnych = 0;
+    var soucet = 0;
+    pole.forEach(function (x) {
+      if (typeof x === 'number' && isFinite(x) && x > 0) { kladnych++; soucet += x; }
+    });
+    if (!soucet) return [];
+    var mezer = kladnych > 1 ? kladnych : 0;
+    var volno = Math.max(0, obvod - mezera * mezer);
+    var posun = 0;
+    var vse = [];
+    pole.forEach(function (x, i) {
+      if (!(typeof x === 'number' && isFinite(x) && x > 0)) return;
+      var delka = x / soucet * volno;
+      vse.push({ i: i, hodnota: x, podil: x / soucet * 100, delka: delka, posun: posun });
+      posun += delka + mezera;
+    });
+    return vse;
+  }
+
+  /**
+   * Nemá graf co kreslit?
+   *
+   * Prázdný stav není nula. Řada samých nul je stav "nic se nedělo" a ten
+   * se kreslí stopami na základně (viz STOPA výš). Prázdný stav je "nemám
+   * data", tedy řada bez jediného čísla, a ten se nesmí kreslit jako nula:
+   * graf o dvanácti nulách tvrdí, že se změřilo dvanáct nul.
+   */
+  function prazdno(hodnoty) {
+    var pole = Array.isArray(hodnoty) ? hodnoty : [];
+    for (var i = 0; i < pole.length; i++) {
+      var x = pole[i];
+      if (typeof x === 'number' && isFinite(x)) return false;
+    }
+    return true;
+  }
+
+  // Kolik nenulových hodnot musí být, aby měly kvantily co dělit, a pevné
+  // hranice pro kratší řadu. Obojí je totéž pravidlo, jaké dneska drží
+  // mřížka příspěvků v 72-github.js (MRIZKA_DOST, MRIZKA_PEVNE): pod
+  // dvaceti hodnotami posune jediná změna práh o celý stupeň a mřížka se
+  // přebarví, aniž by se v datech cokoliv stalo.
+  var HUSTOTA_DOST = 20;
+  var HUSTOTA_PEVNE = [1, 2, 4, 8];
+
+  function kvantil(serazene, p) {
+    if (!serazene.length) return 0;
+    var i = (serazene.length - 1) * p;
+    var dolni = Math.floor(i);
+    var horni = Math.ceil(i);
+    if (dolni === horni) return serazene[dolni];
+    return serazene[dolni] + (serazene[horni] - serazene[dolni]) * (i - dolni);
+  }
+
+  /** Čtyři hranice stupňů hustoty, tedy od jaké hodnoty začíná který
+      stupeň. Jdou po kvantilech nenulových hodnot, ne po čtvrtinách
+      maxima: jeden vysoký den jinak posadí celý zbytek roku do prvního
+      stupně a z mřížky je jednolitá plocha.
+
+      Tatáž funkce leží dneska i v 72-github.js. Kopie tam zůstává,
+      protože ten soubor patří agentovi obrazovek, ne mně; až ji přepíše
+      na volání odsud, zmizí. Do té doby platí, že se mění na dvou
+      místech, a je to napsané na obou. */
+  function hustotaPrahy(hodnoty) {
+    var kladne = (Array.isArray(hodnoty) ? hodnoty : []).filter(function (x) {
+      return typeof x === 'number' && isFinite(x) && x > 0;
+    }).sort(function (a, b) { return a - b; });
+    if (kladne.length < HUSTOTA_DOST) return HUSTOTA_PEVNE.slice();
+    var p = [1,
+      Math.ceil(kvantil(kladne, 0.25)),
+      Math.ceil(kvantil(kladne, 0.5)),
+      Math.ceil(kvantil(kladne, 0.75))];
+    for (var i = 1; i < p.length; i++) {
+      if (p[i] <= p[i - 1]) p[i] = p[i - 1] + 1;
+    }
+    return p;
+  }
+
+  /** Stupeň hustoty 0 az 4. Nula je vlastní stupeň, ne nejsvětlejší
+      z ostatních: prázdno má být poznat od jedničky na první pohled. */
+  function stupenHustoty(hodnota, prahy) {
+    if (!(hodnota > 0)) return 0;
+    var p = Array.isArray(prahy) ? prahy : HUSTOTA_PEVNE;
+    for (var i = p.length - 1; i >= 0; i--) if (hodnota >= p[i]) return i + 1;
+    return 1;
+  }
+
   window.Etalon.graf = {
     stupnice: stupnice,
     pomer: pomer,
     pretekla: pretekla,
     osad: osad,
     krokPopisku: krokPopisku,
+    // Anatomie z Rechartu. Počítá se tady, kreslí se v preview/kresba.js.
+    osa: osa,
+    radaBodu: radaBodu,
+    kruh: kruh,
+    prazdno: prazdno,
+    hustotaPrahy: hustotaPrahy,
+    stupenHustoty: stupenHustoty,
     MIN_DIL: MIN_DIL,
     STOPA: STOPA,
     MRIZKA: MRIZKA

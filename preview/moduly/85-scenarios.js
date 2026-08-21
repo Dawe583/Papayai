@@ -117,18 +117,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  /** Počet česky. Jedna poznámka, dvě poznámky, pět poznámek. */
-  function kusy(n, jedna, dve, pet) {
-    if (n === 1) return n + ' ' + jedna;
-    if (n >= 2 && n <= 4) return n + ' ' + dve;
-    return n + ' ' + pet;
-  }
-
-  function tydny(n) {
-    if (n === 1) return 'týden';
-    if (n >= 2 && n <= 4) return 'týdny';
-    return 'týdnů';
-  }
+  // Vlastní kusy() odsud odešlo 21. srpna, množné číslo drží D.kusy
+  // v data.js (docs/21-slovnik.md). Tvar jednotky bez čísla zůstává,
+  // protože v měřidle stojí jednotka vedle cifry a "23 23 weeks" by
+  // byla hloupost.
+  function tydny(n) { return n === 1 ? 'week' : 'weeks'; }
 
   function tydnu(n) { return n + ' ' + tydny(n); }
 
@@ -225,7 +218,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       Je to stupnice s polohami, ne plynulá dráha, protože klient
       je věc, ne množství. */
   function volbyKlientu() {
-    return [{ id: '', jm: 'nikdo' }].concat(dotcitelni().map(function (k) {
+    return [{ id: '', jm: 'nobody' }].concat(dotcitelni().map(function (k) {
       return { id: k.id, jm: k.jmeno };
     }));
   }
@@ -234,7 +227,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     {
       klic: 'zakazka',
       min: 0, max: 300000, krok: 5000,
-      slovy: function (v) { return v ? D.cislo(v) + ' Kč' : 'žádná'; },
+      slovy: function (v) { return v ? D.cislo(v) + ' Kč' : 'none'; },
       // Páka nese jen cenu. Vedle ní se posílal ještě odhad hodin
       // (cena dělená hodinovkou), ze kterého si scenar() dopočítával
       // týdenní zátěž a varování o kapacitě. Hodiny se nezapisují,
@@ -257,13 +250,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     {
       klic: 'pausal',
       min: 0, max: 30000, krok: 1000,
-      slovy: function (v) { return v ? D.cislo(v) + ' Kč' : 'žádný'; },
+      slovy: function (v) { return v ? D.cislo(v) + ' Kč' : 'none'; },
       zmena: function (v) { return v ? { co: 'pausal', castka: v } : null; }
     },
     {
       klic: 'volno',
       min: 0, max: 8, krok: 1,
-      slovy: function (v) { return v ? tydnu(v) : 'žádné'; },
+      slovy: function (v) { return v ? tydnu(v) : 'none'; },
       zmena: function (v) { return v ? { co: 'volno', tydnu: v } : null; }
     }
   ];
@@ -299,7 +292,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function slovy(p, v, vb) {
     if (!vb) return p.slovy(v);
-    if (vb.length < 2) return 'není koho';
+    if (vb.length < 2) return 'nobody to lose';
     return vb[indexVolby(vb, v)].jm;
   }
 
@@ -347,25 +340,25 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (x) {
       var slovo = r.tydnu === null;
       x.classList.toggle('slovo', slovo);
-      pisMeridlo(el, x, slovo ? 'přes rok' : String(r.tydnu));
+      pisMeridlo(el, x, slovo ? 'over a year' : String(r.tydnu));
     }
     // Datum stojí v hlavičce svého pruhu, ne pod cifrou v měřidle: patří
     // k délce pruhu, ne k číslu týdnů.
-    pis(el, kdo + 'Kdy', r.datum ? 'do ' + D.datumKratce(D.den(r.datum)) : '');
+    pis(el, kdo + 'Kdy', r.datum ? 'until ' + D.datumKratce(D.den(r.datum)) : '');
   }
 
   function obzorVeta(v) {
-    var konec = ' Dál než dvanáct měsíců appka nevidí.';
+    var konec = ' The app does not see past twelve months.';
     if (v.pred.tydnu === null && v.po.tydnu === null) {
-      return 'Peníze do roka nedojdou ani teď, ani po scénáři. ' +
-        'Rozdíl v týdnech se pak říct nedá.' + konec;
+      return 'The money lasts beyond a year either way. ' +
+        'A difference in weeks cannot be stated.' + konec;
     }
     if (v.po.tydnu === null) {
-      return 'Runway se z ' + tydnu(v.pred.tydnu) + ' protáhla za rok. ' +
-        'O kolik přesně, appka neřekne.' + konec;
+      return 'The runway went from ' + tydnu(v.pred.tydnu) + ' to over a year. ' +
+        'By exactly how much, the app will not say.' + konec;
     }
-    return 'Runway spadla pod rok, na ' + tydnu(v.po.tydnu) + '. ' +
-      'O kolik se zkrátila, appka neřekne.' + konec;
+    return 'The runway dropped under a year, to ' + tydnu(v.po.tydnu) + '. ' +
+      'By how much it shortened, the app will not say.' + konec;
   }
 
   function kresliMiru(el, v) {
@@ -376,7 +369,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!znamo) {
       // Která z těch dvou runwayí je za obzorem, rozhoduje o slově.
       // Když je za ním ta scénářová, scénář runway protáhl.
-      pis(el, 'obzorSlovo', v.po.tydnu === null ? 'Přes rok' : 'Pod rok');
+      pis(el, 'obzorSlovo', v.po.tydnu === null ? 'Over a year' : 'Under a year');
       pis(el, 'obzorVeta', obzorVeta(v));
       return;
     }
@@ -417,11 +410,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     naPruh(q(el, 'pruhPred'), podil(v.pred.tydnu));
     naPruh(q(el, 'pruhPo'), podil(v.po.tydnu));
 
-    function kolik(r) { return r.tydnu === null ? 'přes rok' : tydnu(r.tydnu); }
+    function kolik(r) { return r.tydnu === null ? 'over a year' : tydnu(r.tydnu); }
     var pr = q(el, 'pruhPred');
-    if (pr) pr.setAttribute('aria-label', 'Runway před scénářem ' + kolik(v.pred));
+    if (pr) pr.setAttribute('aria-label', 'Runway before the scenario, ' + kolik(v.pred));
     var po = q(el, 'pruhPo');
-    if (po) po.setAttribute('aria-label', 'Runway po scénáři ' + kolik(v.po));
+    if (po) po.setAttribute('aria-label', 'Runway after the scenario, ' + kolik(v.po));
 
     // Dopad v korunách jako štítek. Barva znamená znaménko, nic jiného:
     // úspěch, když peníze do roka přitečou, pozor, když odtečou.
@@ -433,8 +426,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var kladny = v.dopadKc > 0;
       chip.classList.toggle('uspech', kladny);
       chip.classList.toggle('pozor', !kladny);
-      var text = 'Do roka o ' + D.cislo(Math.abs(v.dopadKc)) + ' Kč ' +
-        (kladny ? 'víc' : 'míň');
+      var text = (kladny ? 'Plus ' : 'Minus ') + D.cislo(Math.abs(v.dopadKc)) +
+        ' Kč within a year';
       if (chip.textContent !== text) chip.textContent = text;
     }
   }
@@ -462,7 +455,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // kresliPruhy: je to údaj, ne poznámka, a v odstavci rytých vět se
     // četl jako věta mezi větami.
     if (!tazeno) {
-      radky.push(veta('', 'Zatím nic. Zatáhni za jezdec dole a číslo se přepočítá samo.'));
+      radky.push(veta('', 'Nothing yet. Pull a slider below and the number recounts itself.'));
     }
 
     var vs = v.varovani || [];
@@ -477,14 +470,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // z varování udělala nápis.
     if (vs.length) {
       radky.push('<div class="veta vic" data-akce="vice">' +
-        (rozbaleno ? 'Sbalit' : 'Celé znění' +
-          (vs.length > 1 ? ', ' + kusy(vs.length, 'poznámka', 'poznámky', 'poznámek') : '')) +
+        (rozbaleno ? 'Collapse' : 'Full wording' +
+          (vs.length > 1 ? ', ' + D.kusy(vs.length, 'note') : '')) +
         '</div>');
     }
 
     // Zatažený jezdec, který nehnul ničím, je taky odpověď. Prázdné místo
     // pod číslem by vypadalo, že se počítání nepovedlo.
-    if (!radky.length) radky.push(veta('', 'Na runwayi ani na penězích se tím nezmění nic.'));
+    if (!radky.length) radky.push(veta('', 'It changes neither the runway nor the money.'));
 
     slozeni(q(el, 'reci'), radky.join(''));
   }
@@ -664,7 +657,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var a = A();
     var s = stav(el);
     if (!a) return;
-    if (!s.zakazka) { a.rekni('Zatáhni napřed za páku Zakázka'); return; }
+    if (!s.zakazka) { a.rekni('Pull the Job lever first'); return; }
 
     // Plocha se zavírá dřív, než se přepne obrazovka. Do sloučení
     // obrazovek tady žádná plachta nebyla; kdyby zůstala otevřená,
@@ -680,7 +673,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!form) return;
     var cena = form.querySelector('[data-pole="cena"]');
     if (cena) cena.value = D.cislo(s.zakazka);
-    a.rekni('Cena ze scénáře');
+    a.rekni('Price taken from the scenario');
   }
 
   // ============================================================

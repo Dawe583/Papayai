@@ -36,6 +36,10 @@
      tikni(el)                číslice, která právě tikla
      pridej / odeber          řádek do seznamu a ze seznamu
      dojed(od, kam, ms, krok) plynulé počítadlo čehokoli
+     stagger(prvky, odkud)    postupné zpoždění sledu, vrací nejvyšší krok
+     presun(el, prestav)      prvek dojede tam, kam ho přestavba posunula
+     prerovnej(rodic, prestav)  totéž pro celý seznam, tabulku nebo mřížku
+     prepni(graf, smer, prestav)  přepnutí polohy grafu
      vlna(el)                 průběh zvuku, vrací start a stop
      svetlo(zapnout)          odlesk podle náklonu
      bezPohybu()              vždycky false, vypínače pohybu už nejsou
@@ -372,9 +376,17 @@ window.Etalon = window.Etalon || {};
   // přetáhl, a to i kdyby prvků bylo dvacet.
   // ============================================================
 
-  var NAJEZD_STROP = 5;
-  var ROZJEZD_STROP = 5;   // řady vedle sebe, krok 26 a 36 ms, viz pohyb.css
-  var PRICHOD_HOTOV = 520;   // nejdelší lamela je 440 ms, zbytek je rezerva
+  // ČTYŘI KROKY, NE PĚT, A JE TO OD 21. SRPNA. Strop pohybu klesl
+  // z 0.45 s na 420 ms a sled lamel na pěti krocích vycházel na 0.44 s,
+  // sloupce na 0.43 s a fázový pásek na 0.46 s. Sráží se to na počtu
+  // kroků, ne na době jednoho prvku: pátý krok je stejně poslední, který
+  // se čeká, kdežto zkrácený dojezd by byl vidět na každém řádku zvlášť.
+  // Nově 0.408 s, 0.404 s a 0.392 s, viz audit na konci pohyb.css.
+  var NAJEZD_STROP = 4;
+  var ROZJEZD_STROP = 4;   // řady vedle sebe, krok 26 a 28 ms, viz pohyb.css
+  // Nejdelší sled příchodu: součástka knihovny, tedy 4 kroky po 32 ms
+  // a 0.34 s dojezdu, dohromady 468 ms. Lamely jsou kratší (408 ms).
+  var PRICHOD_HOTOV = 520;   // 468 ms sledu a 52 ms rezervy
 
   /** Sundá spouštěcí třídu, jakmile příchod dojede.
 
@@ -394,9 +406,7 @@ window.Etalon = window.Etalon || {};
     korenec.querySelectorAll(vyber).forEach(function (skupina) {
       skupina.classList.remove('rozjezd');
       void skupina.offsetWidth;
-      [].forEach.call(skupina.children, function (s, i) {
-        s.style.setProperty('--i', Math.min(i, ROZJEZD_STROP));
-      });
+      stagger(skupina.children, 0, ROZJEZD_STROP);
       skupina.classList.add('rozjezd');
       uklidPo(skupina, 'rozjezd');
     });
@@ -408,14 +418,17 @@ window.Etalon = window.Etalon || {};
 
       Na jednu plochu patří jen jedna spouštěcí třída. Kdyby na téže
       ploše seděl najezd i lamely, měly by prvky dvě animace téhož a
-      poslední pravidlo v souboru by tu první umlčelo. */
-  function lamely(plocha) {
+      poslední pravidlo v souboru by tu první umlčelo.
+
+      Druhý údaj je zdroj sledu, viz stagger() níž. Bez něj jede sled od
+      prvního řádku dolů, tedy tak, jak se seznam čte; kdo přestavuje
+      seznam kolem jednoho řádku, ať pošle jeho pořadové číslo a sousedé
+      pojedou od něj ven. */
+  function lamely(plocha, odkud) {
     if (!plocha) return;
     plocha.classList.remove('lamely');
     void plocha.offsetWidth;   // bez přepočtu by se animace nespustila znovu
-    [].forEach.call(plocha.children, function (d, i) {
-      d.style.setProperty('--i', Math.min(i, NAJEZD_STROP));
-    });
+    stagger(plocha.children, odkud);
     plocha.classList.add('lamely');
     uklidPo(plocha, 'lamely');
   }
@@ -437,16 +450,20 @@ window.Etalon = window.Etalon || {};
 
       Strop je stejný jako u lamel: dvacátá součástka už se do rozpočtu
       0.45 s nevejde a přijede bez zpoždění spolu s devatenáctou. */
+  // Výčet se 21. srpna rozšířil o rodiny, které do té doby naskakovaly
+  // naráz: položka nabídky, řádek tabulky, krok schodů a řádek osy. Je
+  // to totéž zadání jako u štítků, jen se na ně dřív nikdo nepodíval.
   var PRICHOZI = '.q-chip, .q-odznak, .q-avatar, .q-hvezda, .q-karta,'
-    + ' .q-papir, .q-alert';
+    + ' .q-papir, .q-alert, .q-polozka, .q-nabidka-polozka,'
+    + ' .q-osa-radek, .q-krok, .q-tabulka tbody tr';
 
-  function prijel(plocha, vyber) {
+  function prijel(plocha, vyber, odkud) {
     if (!plocha) return;
     var kusy = plocha.querySelectorAll(vyber || PRICHOZI);
-    [].forEach.call(kusy, function (k, i) {
+    stagger(kusy, odkud);
+    [].forEach.call(kusy, function (k) {
       k.classList.remove('prijel');
       void k.offsetWidth;   // bez přepočtu by se animace nespustila znovu
-      k.style.setProperty('--i', Math.min(i, NAJEZD_STROP));
       k.classList.add('prijel');
       uklidPo(k, 'prijel');
     });
@@ -860,7 +877,14 @@ window.Etalon = window.Etalon || {};
   // Animace příchodu. Dokud některá z nich na prvku jede, drží si jeho
   // posun a jas, protože zápis do animace přebíjí obyčejný styl, a
   // stisk pod ní nemá kam sednout.
-  var PRICHODY = { najezd: 1, rytina: 1, vyrust: 1, zaplneni: 1, prirustek: 1 };
+  var PRICHODY = {
+    najezd: 1, rytina: 1, vyrust: 1, zaplneni: 1, prirustek: 1,
+    // Součástky knihovny a nová místa pohybu ze 21. srpna. Bez nich by
+    // ťuknutí do právě přijeté položky nabídky nebo do přepnutého grafu
+    // mlčelo celou dobu příchodu, tedy přesně tam, kam se ťuká nejčastěji.
+    'q-vyrostl': 1, 'q-prijel-zdola': 1, 'q-prijel-shora': 1,
+    prepnuti: 1, 'prazdno-dosedlo': 1, 'prazdno-znacka': 1
+  };
 
   /** Prst dosedl, lamela dosedla s ním. Když se ťukne do prvku, který
       zrovna přijíždí, příchod se dojede naráz a stisk se hned pozná.
@@ -873,9 +897,15 @@ window.Etalon = window.Etalon || {};
       přijíždějícího prvku, nepozná to vůbec. */
   function dosedni(el) {
     if (!el || typeof el.getAnimations !== 'function') return;
+    // Prvek, který se právě stěhuje (presun a prerovnej), nemá jméno
+    // animace: nekreslí ho klíčové snímky, ale skript, a takové animaci
+    // prohlížeč animationName nedává. Pozná se podle třídy, kterou si
+    // stěhování na prvek nasazuje samo.
+    var stehuje = el.classList.contains('presouva');
     var b = el.getAnimations();
     for (var i = 0; i < b.length; i++) {
-      if (PRICHODY[b[i].animationName] && b[i].playState === 'running') b[i].finish();
+      var jede = b[i].playState === 'running';
+      if (jede && (stehuje || PRICHODY[b[i].animationName])) b[i].finish();
     }
   }
 
@@ -1120,6 +1150,240 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // POSTUPNÉ ZPOŽDĚNÍ, TEDY STAGGER
+  //
+  // Lamely a příchod součástek si pořadí počítaly samy a pokaždé stejně:
+  // od prvního prvku dolů. Motion má na totéž jednu funkci, která umí
+  // počítat i od konce a od středu (package/dist/motion.dev.js, stagger()
+  // na řádku 5362: zpoždění je vzdálenost od zdroje krát krok). Je to
+  // tatáž rovnice, jen s volitelným zdrojem, takže se sem přepsala celá
+  // a lamely i příchod součástek ji teď volají místo vlastního počítání.
+  //
+  // Zdroj má smysl tam, kde má sled směr. Seznam přichází od prvního
+  // řádku, protože se čte shora. Řádek, který se právě smazal, ale
+  // přeskládá seznam OD SEBE, takže sousedé mají jet od něj ven, ne od
+  // hlavy dolů. Bez zdroje by se to muselo psát pokaždé znovu.
+  //
+  // Vrací nejvyšší nasazené pořadí, aby si volající uměl spočítat, jak
+  // dlouho sled poběží, a nemusel to hádat.
+  // ============================================================
+
+  /** Zdroj sledu na pořadové číslo. Číslo se bere, jak je. */
+  function zdroj(odkud, kolik) {
+    if (typeof odkud === 'number') return odkud;
+    if (odkud === 'posledni') return kolik - 1;
+    if (odkud === 'stred') return (kolik - 1) / 2;
+    return 0;
+  }
+
+  /** Rozdá prvkům pořadí --i podle vzdálenosti od zdroje. Strop je týž
+      jako u lamel: dál než čtvrtý krok se nečeká, jinak by dvacátý
+      prvek přidával k rozpočtu 420 ms. */
+  function stagger(prvky, odkud, strop) {
+    if (!prvky) return 0;
+    // Jeden prvek se pozná podle nodeType, ne podle chybějící délky:
+    // form a select délku mají a rozpadly by se na svá pole a volby.
+    var pole = prvky.nodeType === 1 ? [prvky] : [].slice.call(prvky);
+    var od = zdroj(odkud, pole.length);
+    var mez = strop > 0 ? strop : NAJEZD_STROP;
+    var nej = 0;
+    pole.forEach(function (el, i) {
+      var krok = Math.min(Math.round(Math.abs(od - i)), mez);
+      el.style.setProperty('--i', krok);
+      if (krok > nej) nej = krok;
+    });
+    return nej;
+  }
+
+  // ============================================================
+  // PLYNULÝ PŘESUN PRVKU MEZI DVĚMA STAVY
+  //
+  // Prvek, který se přestěhoval, se nemá objevit na novém místě, má se
+  // tam přesunout. Kam pojede, se ale dopředu neví: závisí to na tom,
+  // co se přeskládalo kolem něj, a klíčové snímky se píšou dopředu.
+  //
+  // Dělá se to proto měřením, ne zápisem. Změří se, kde prvek leží,
+  // obsah se přestaví, změří se to znovu a rozdíl se prvku nasadí jako
+  // transform, který ho vrátí opticky tam, kde byl. Ten transform se
+  // pak přehraje do nuly, takže prvek dojede na nové místo, ačkoliv
+  // v dokumentu už na něm dávno stojí. Motion tomu říká layout
+  // animation a počítá to stejně: měřítko je podíl délek, posun je
+  // rozdíl středů (package/dist/motion.dev.js, calcBoxDelta na 8621
+  // a calcAxisDelta na 8605).
+  //
+  // TŘI VĚCI, NA KTERÝCH TO VŽDYCKY ZTROSKOTÁ:
+  //
+  // 1. Rozvržení. Měří se PO přestavbě, takže se rozložení počítá
+  //    jednou, ne v každém snímku. Samotný pohyb pak jede na transformu
+  //    a shoda.js na tom nemá co naměřit: výška součástky se nemění ani
+  //    o bod, mění se jen to, kudy k ní prvek jede.
+  // 2. Prvek, který zmizel z kresby. Nulová míra by poslala měřítko do
+  //    nekonečna, tak se takový prvek přeskočí a jen se přestaví.
+  // 3. Prvek, který se nehnul. Rozdíl pod půl bodu je pod rozlišením
+  //    obrazovky a přehrát ho znamená zaplatit snímek za nic.
+  // ============================================================
+
+  var PRESUN_MEZ = 0.5;      // bodů, pod tím se nic nepřehrává
+  var PRESUN_MERITKO = 0.01; // podíl délek, pod tím je to táž délka
+
+  function umiPrehrat(el) {
+    return !!(el && typeof el.animate === 'function');
+  }
+
+  function zmer(prvky) {
+    return [].map.call(prvky, function (el) {
+      return { el: el, r: el.getBoundingClientRect() };
+    });
+  }
+
+  /** Rozdíl dvou obdélníků na transform, který prvek vrátí do prvního.
+      Vrací null, když se nehnul nebo když jeden z nich není v kresbě. */
+  function rozdil(a, b) {
+    if (!a || !b || !a.width || !a.height || !b.width || !b.height) return null;
+    var dx = (a.left + a.width / 2) - (b.left + b.width / 2);
+    var dy = (a.top + a.height / 2) - (b.top + b.height / 2);
+    var sx = a.width / b.width;
+    var sy = a.height / b.height;
+    if (Math.abs(dx) < PRESUN_MEZ && Math.abs(dy) < PRESUN_MEZ &&
+        Math.abs(sx - 1) < PRESUN_MERITKO && Math.abs(sy - 1) < PRESUN_MERITKO) return null;
+    return 'translate3d(' + dx.toFixed(2) + 'px, ' + dy.toFixed(2) + 'px, 0)' +
+           ' scale(' + sx.toFixed(4) + ', ' + sy.toFixed(4) + ')';
+  }
+
+  /** Přehraje jeden prvek z odkud do kam. Obě míry se předávají změřené:
+      měřit uvnitř by znamenalo, že si každý prvek vynutí přepočet
+      rozložení potom, co mu předchozí prvek nasadil will-change, tedy
+      sto přepočtů na stořádkovou tabulku. Měří volající, a to všechny
+      prvky za sebou, dokud do nich nikdo nesáhl.
+
+      Křivka jde do prohlížeče jako řetězec z tokenu, tedy může to být
+      linear() s padesáti body. Kdo linear() neumí, ten na tom zápisu
+      spadne, a spadlá animace by znamenala, že se prvek nepřesune
+      vůbec: proto záloha, ne výjimka. */
+  function prehraj(el, odkud, kam, doba, krivka) {
+    var t = rozdil(odkud, kam);
+    if (!t || !umiPrehrat(el)) return;
+    function jed(k) {
+      return el.animate(
+        [{ transform: t }, { transform: 'none' }],
+        { duration: doba, easing: k, fill: 'none' }
+      );
+    }
+    var b;
+    try { b = jed(krivka); }
+    catch (e) { try { b = jed('ease-out'); } catch (e2) { return; } }
+    el.classList.add('presouva');
+    b.onfinish = b.oncancel = function () { el.classList.remove('presouva'); };
+  }
+
+  /** Doba a křivka pružiny se čtou z tokenů, aby o nich rozhodovalo
+      jedno místo, tedy pohyb.css, a ne dvě. Když token chybí, platí
+      záloha: pohyb, který jede na náhradní křivce, je pořád pohyb. */
+  function zTokenu(jmeno, zalohaDoba, zalohaKrivka) {
+    var st = getComputedStyle(document.documentElement);
+    var d = (st.getPropertyValue('--t-pruzina-' + jmeno) || '').trim();
+    var k = (st.getPropertyValue('--pruzina-' + jmeno) || '').trim();
+    var ms = /^([\d.]+)(ms|s)$/.exec(d);
+    return {
+      doba: ms ? Number(ms[1]) * (ms[2] === 's' ? 1000 : 1) : zalohaDoba,
+      krivka: k || zalohaKrivka
+    };
+  }
+
+  /** Jeden prvek přes změnu. prestav() smí s dokumentem dělat cokoliv,
+      důležité je jen to, že se prvek dá po ní pořád najít. */
+  function presun(el, prestav, rodina) {
+    if (!el || typeof prestav !== 'function') { if (prestav) prestav(); return; }
+    var odkud = el.getBoundingClientRect();
+    prestav();
+    var p = zTokenu(rodina || 'plachta', 340, 'ease-out');
+    prehraj(el, odkud, el.getBoundingClientRect(), p.doba, p.krivka);
+  }
+
+  /** Klíč, podle kterého se prvek pozná i po přestavbě. Řazení tabulky
+      a přepnutí seznamu obvykle uzly vyrobí znovu, takže se na totožnost
+      uzlu spolehnout nedá; značka data-id nebo data-go je to jediné, co
+      obrazovky nesou samy od sebe. */
+  function klicPrvku(el) {
+    var d = el.dataset || {};
+    return d.id || d.go || d.klic || d.i || null;
+  }
+
+  /** Přerovnání seznamu, tabulky nebo mřížky. Používá se na řazení,
+      na filtr a na přepnutí rozsahu grafu.
+
+      Co se stane se třemi druhy prvků:
+        zůstal a hnul se   dojede z původního místa na nové
+        zůstal a nehnul se nic, protože přehrát nulu stojí snímek za nic
+        přibyl             přijede sledem, jako přijíždějí lamely
+
+      Prvky, které zmizely, se neřeší: mizí spolu s obsahem, který
+      prestav() zahodila, a doprovázet odchod něčeho, co už v dokumentu
+      není, by znamenalo držet si jeho kopii. Kdo chce odchod vidět, ať
+      použije odeber() a smaže řádek sám. */
+  function prerovnej(rodic, prestav, volby) {
+    if (!rodic || typeof prestav !== 'function') { if (prestav) prestav(); return; }
+    volby = volby || {};
+    var pred = {};
+    [].forEach.call(rodic.children, function (el) {
+      var k = klicPrvku(el);
+      if (k !== null) pred[k] = el.getBoundingClientRect();
+    });
+
+    prestav();
+
+    var p = zTokenu(volby.rodina || 'plachta', 340, 'ease-out');
+    // Nejdřív se změří všechno, teprve pak se hýbe. Kdyby se měřilo
+    // a přehrávalo prvek po prvku, vynutil by si každý další přepočet
+    // rozložení po tom, co předchozí dostal will-change.
+    var po = zmer(rodic.children);
+    var novy = [];
+    po.forEach(function (z) {
+      var k = klicPrvku(z.el);
+      if (k !== null && pred[k]) prehraj(z.el, pred[k], z.r, p.doba, p.krivka);
+      else novy.push(z.el);
+    });
+    // Nové řádky nemají odkud jet, tak přijedou. Sled se počítá od
+    // prvního nového, ne od hlavy seznamu: nové řádky jsou jedna
+    // událost a jejich pořadí je pořadí uvnitř té události.
+    if (novy.length) {
+      stagger(novy, 0);
+      novy.forEach(function (el) {
+        el.classList.remove('prijel');
+        void el.offsetWidth;
+        el.classList.add('prijel');
+        uklidPo(el, 'prijel');
+      });
+    }
+  }
+
+  // ============================================================
+  // PŘEPNUTÍ POLOHY GRAFU
+  //
+  // Graf, který přepne rozsah, do 21. srpna překreslil sloupce na místě
+  // a nebylo poznat, jestli se změnil rozsah, nebo data. Nově obsah
+  // přijede z té strany, ze které se v čase jde: dopředu zprava, dozadu
+  // zleva. Je to táž řeč jako u přechodu obrazovky, jen naležato,
+  // protože po ose času se chodí vodorovně.
+  //
+  // Sloupce si k tomu ještě jednou pustí svůj rozjezd, takže dojedou ze
+  // základny na novou výšku a nepřeskočí ji. Bez toho by se dva pohyby
+  // popíraly: plocha by přijížděla s hotovým grafem uvnitř.
+  // ============================================================
+
+  function prepni(plocha, smer, prestav) {
+    if (!plocha) { if (typeof prestav === 'function') prestav(); return; }
+    if (typeof prestav === 'function') prestav();
+    plocha.style.setProperty('--smer', smer < 0 ? -1 : 1);
+    plocha.classList.remove('prepnul');
+    void plocha.offsetWidth;   // bez přepočtu by se animace nespustila znovu
+    plocha.classList.add('prepnul');
+    uklidPo(plocha, 'prepnul');
+    rozjezd(plocha, '.bars');
+    rozjezd(plocha, '.phases');
+  }
+
+  // ============================================================
   // DORAZ SEZNAMU
   //
   // "Seznamy mají setrvačnost a odraz na konci," říká doktrína
@@ -1261,6 +1525,10 @@ window.Etalon = window.Etalon || {};
     pridej: pridej,
     odeber: odeber,
     dojed: dojed,
+    stagger: stagger,
+    presun: presun,
+    prerovnej: prerovnej,
+    prepni: prepni,
     bezPohybu: bezPohybu
   };
 })();

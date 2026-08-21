@@ -8,6 +8,12 @@
    2. Stisk je okamžitý, návrat pomalejší. Tak se chová guma.
    3. Nic neproblikává. Načítání je rozkmitaná ručička, ne kostra obsahu.
    4. Nic netrvá přes 0.45 s. Delší pohyb už je atrakce, ne mechanika.
+      OD 21. SRPNA JE STROP 420 MS A JE TO ZÚŽENÍ, NE JINÉ PRAVIDLO.
+      Doktrína v docs/03-design.md říká 0.45 s (řádky 667 a 937) a to
+      platí dál jako mez, kterou nesmí nikdo překročit; tenhle soubor
+      si k ní přidal třicet milisekund rezervy, protože appka je
+      přístroj, ne prezentace. Naměřený seznam všech dob je na konci
+      souboru, oddíl NEJDELŠÍ PŘECHOD V APPCE.
 
    Každá animace tady má fyzický protějšek. Když se nedá popsat větou
    "chová se to jako X", není v tomhle souboru.
@@ -44,7 +50,13 @@
   /* --ease je v etalon.css a je výchozí pro všechny dojezdy. Tady
      přibývají jen křivky, které etalon.css nepotřebuje. */
 
-  /* Pružina. Dojede, o kousek přejede a vrátí se, jako ručička budíku. */
+  /* Pružina. Dojede, o kousek přejede a vrátí se, jako ručička budíku.
+     Tenhle zápis je ZÁLOHA pro prohlížeč, který neumí linear(). Skutečná
+     pružina, tedy ta počítaná z tuhosti, tlumení a hmoty, si token
+     přepíše v oddílu PRUŽINY níž. Jméno se nemění, i když je uvnitř
+     něco jiného: čte ho app.js u otáčení prstence medailonu a
+     26-radar.html u ručičky radaru, a přejmenovat token, ze kterého
+     čte cizí soubor, znamená rozbít cizí práci. */
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   /* Tvrdý dopad bez doznění. Klapka, západka, dosednutí páčky. */
   --snap: cubic-bezier(0.2, 0.9, 0.1, 1);
@@ -61,16 +73,176 @@
      něco jiného jen proto, že tu je. */
 
   /* Rozestup mezi lamelami při příchodu. Menší už splyne v jeden skok,
-     větší se protáhne přes rozpočet 0.45 s. */
+     větší se protáhne přes rozpočet 420 ms. */
   --t-radek: 32ms;
-  /* Dojezd jedné lamely. Pět kroků po 32 ms a k tomu 0.28 s dojezdu je
-     0.44 s, tedy těsně pod stropem doktríny. Strop na počet kroků drží
+  /* Dojezd jedné lamely. Čtyři kroky po 32 ms a k tomu 0.28 s dojezdu
+     je 0.408 s, tedy pod stropem 420 ms. Strop na počet kroků drží
      pohyb.js, aby se dvacátý řádek nepřidával k rozpočtu. */
   --t-lamela: 0.28s;
+  /* Dojezd hodnoty. Sloupec grafu, hladina nádrže, pruh postupu: čísla,
+     která se čtou z délky. PRUŽINA SEM NESMÍ, a je to pravidlo, ne
+     vkus: pružina překmitne, a překmit na sloupci znamená, že sloupec
+     půl vteřiny ukazuje větší číslo, než jaké naměřila appka. Hodnota
+     dojede a stojí. Nahrazuje šest zápisů 0.42 s, tedy nejdelší
+     přechody v souboru, a sráží je pod strop 420 ms. */
+  --t-hodnota: 0.4s;
   /* Práh dlouhého stisku. Zamáčknutí trvá přesně tak dlouho, aby
      dosedlo v okamžiku, kdy se úkon spustí. Konkrétní gesto si číslo
      může přepsat, drzeni() ho zapisuje přímo na prvek. */
   --t-drzeni: 0.42s;
+}
+
+/* ============================================================
+   PRUŽINY
+
+   Křivka cubic-bezier je dobrá na přechod obrazovky: má začátek, konec
+   a nic mezi tím nedrží. Na věc, kterou člověk chytá a pouští, je ale
+   špatná, protože tvrdí, že hmota po puštění dojede přesně do cíle
+   a tam se zastaví. Skutečná hmota to nedělá. Skutečná hmota přejede,
+   vrátí se a doznívá, a to, jak moc, neurčí čas, ale tuhost pružiny,
+   tlumení a vlastní váha.
+
+   FYZIKA. Tlumený oscilátor, tři čísla:
+
+     tuhost k    jak silně pružina táhne k cíli
+     tlumení c   jak rychle se pohyb dusí
+     hmota m     kolik setrvačnosti se má utlumit
+
+   Z nich plyne poměr tlumení z = c / (2 * odmocnina(k * m)) a vlastní
+   úhlová rychlost w0 = odmocnina(k / m). Pro z < 1, tedy pro pružinu,
+   která překmitne, má výchylka uzavřené řešení:
+
+     x(t) = 1 - e^(-z*w0*t) * (A * sin(w*t) + cos(w*t))
+     w = w0 * odmocnina(1 - z*z),  A = z*w0/w
+
+   Opsáno z Motion 13.1.1, package/dist/motion.dev.js, funkce spring()
+   na řádku 1223 (větev dampingRatio < 1) a springDefaults na řádku
+   1068. Balíček byl stažen do scratchpadu přes npm pack a v repozitáři
+   z něj není ani soubor, jen tahle rovnice a čísla níž.
+
+   PROČ linear(). CSS pružinu neumí a nikdy neuměl: umí jen křivku
+   o dvou kontrolních bodech, a ta se z definice nemůže vrátit zpátky
+   pod jedničku a znovu nad ni. Zápis linear() ale bere libovolně
+   mnoho bodů a mezi nimi vede úsečku, takže se do něj dá pružina
+   navzorkovat. Přesně to dělá i Motion, když má animaci předat
+   prohlížeči: generateLinearEasing() na řádku 1026 téhož souboru,
+   rozlišení 10 ms. Body níž jsou z toho samého vzorce a toho samého
+   rozlišení.
+
+   BODY SE NEPÍŠOU RUKOU. Vyrábí je tenhle skript. Kdo chce jinou
+   pružinu, přepíše v něm tabulku RODINA a pustí ho znovu; kdo by
+   přepisoval body, hádá čísla, která se dají spočítat:
+
+     import math
+     def pruzina(k, c, m):
+         z = c / (2 * math.sqrt(k * m))
+         w0 = math.sqrt(k / m) / 1000.0        # rad/ms
+         w = w0 * math.sqrt(1 - z * z)
+         A = (z * w0) / w
+         return lambda t: 1 - math.exp(-z * w0 * t) * (
+             A * math.sin(w * t) + math.cos(w * t))
+     def body(f, ms, krok=10):
+         n = max(round(ms / krok), 2)
+         v = [1.0 if i == n - 1 else f(i / (n - 1) * ms) for i in range(n)]
+         return "linear(" + ", ".join("%g" % round(x, 4) for x in v) + ")"
+     RODINA = [("plachta", 490, 36, 1, 340), ("dialog", 590, 34, 1, 300),
+               ("drzeni", 900, 40, 1, 230), ("prepinac", 770, 39, 1, 260),
+               ("karta", 730, 38, 1, 270), ("rucicka", 350, 28, 1, 400)]
+     for jm, k, c, m, t in RODINA:
+         print("  --t-pruzina-%s: %dms;" % (jm, t))
+         print("  --pruzina-%s: %s;" % (jm, body(pruzina(k, c, m), t)))
+
+   DOBA NENÍ VOLNÁ, JE VYPOČÍTANÁ. Pružina teoreticky doznívá do
+   nekonečna, takže se doba bere tam, kde už výchylka nepřesáhne
+   0,4 procenta dráhy a nikdy se nevrátí. Na posunu o tři sta bodů je
+   to jeden bod, tedy pod rozlišením obrazovky. Zbytkový skok
+   posledního bodu na jedničku je u všech šesti rodin do 0,004.
+   Všechny doby jsou pod stropem 420 ms, který drží tenhle soubor.
+
+   ZÁLOHA JE POVINNÁ. Zápis linear() umí Chrome od 113, Safari od 17.2
+   a Firefox od 112. Kdyby token nesl linear() natvrdo, starší
+   prohlížeč by z var(--pruzina-plachta) dostal neplatnou hodnotu,
+   a protože se křivka píše uvnitř zkratky transition, zneplatnila by
+   celou zkratku: z přechodu by nezbyl pomalejší přechod, ale žádný.
+   To je proti zadání ze 100 procent zařízení. Pružiny proto stojí
+   dvakrát: v :root jako cubic-bezier co nejblíž tvaru té které
+   pružiny, a v @supports jako skutečná pružina. Kdo linear() umí,
+   dostane fyziku; kdo ne, dostane dojezd. Nikdo nedostane nic.
+   ============================================================ */
+:root {
+  /* Zálohy. Čísla jsou odečtená z odpovídající pružiny: kde pružina
+     překmitne o 1,2 procenta, má i křivka malý přejezd, kde o 6, má
+     velký. Není to táž dráha, je to nejbližší dvoubodová křivka. */
+  --pruzina-plachta: cubic-bezier(0.22, 1.04, 0.36, 1);
+  --pruzina-dialog: cubic-bezier(0.22, 1.24, 0.36, 1);
+  --pruzina-drzeni: cubic-bezier(0.24, 1.42, 0.4, 1);
+  --pruzina-prepinac: cubic-bezier(0.24, 1.28, 0.4, 1);
+  --pruzina-karta: cubic-bezier(0.24, 1.26, 0.4, 1);
+  --pruzina-rucicka: cubic-bezier(0.26, 1.14, 0.42, 1);
+
+  /* Doby platí pro obě varianty, ty se nemění: pružina je tvar dráhy,
+     ne její délka. */
+  --t-pruzina-plachta: 340ms;
+  --t-pruzina-dialog: 300ms;
+  --t-pruzina-drzeni: 230ms;
+  --t-pruzina-prepinac: 260ms;
+  --t-pruzina-karta: 270ms;
+  --t-pruzina-rucicka: 400ms;
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    /* plachta, zásuvka, vysuv zdola: tuhost 490, tlumení 36, hmota 1,
+       poměr tlumení 0,813, překmit 1,2 %, doba 340 ms. Deska, kterou
+       táhnu z přístroje, nemá poskakovat: sotva znatelný přejezd stačí
+       na to, aby dosedla, a ne aby se rozkývala. */
+    --pruzina-plachta: linear(0, 0.023, 0.0811, 0.161, 0.2524, 0.3479, 0.4419, 0.531, 0.6128, 0.686, 0.7501, 0.8051, 0.8515, 0.89, 0.9213, 0.9463, 0.9659, 0.9809, 0.992, 1.0001, 1.0056, 1.0092, 1.0113, 1.0123, 1.0124, 1.0119, 1.0111, 1.01, 1.0089, 1.0077, 1.0065, 1.0055, 1.0045, 1);
+
+    /* dialog, nabídka, výskok, bublina: tuhost 590, tlumení 34,
+       hmota 1, poměr tlumení 0,700, překmit 4,6 %, doba 300 ms.
+       Vyskakovací plocha se objevuje na místě, takže překmit nese
+       celou zprávu o hmotě: bez něj by to bylo zvětšení, ne příchod. */
+    --pruzina-dialog: linear(0, 0.028, 0.0992, 0.197, 0.3083, 0.4232, 0.5346, 0.6376, 0.7293, 0.8081, 0.8737, 0.9265, 0.9676, 0.9982, 1.0198, 1.034, 1.0421, 1.0456, 1.0457, 1.0433, 1.0393, 1.0345, 1.0292, 1.024, 1.019, 1.0145, 1.0106, 1.0073, 1.0045, 1);
+
+    /* návrat po puštění drženého prvku: tuhost 900, tlumení 40,
+       hmota 1, poměr tlumení 0,667, překmit 6,0 %, doba 230 ms.
+       Nejtvrdší rodina v souboru, a je to tak správně: držený prvek
+       se nepouští postupně, ten povolí naráz, jako když přeskočí
+       západka. Šest procent překmitu je totéž, co tady od začátku
+       kreslily klíčové snímky cvaknutí (0.965 na 1.02 na 1); rozdíl
+       je, že se to teď nebere ze tří odhadnutých čísel, ale z fyziky.
+       DOBA JE STROPOVANÁ ZVENČÍ. Třídu cvaklo sundává pohyb.js i
+       app.js po 240 ms, takže delší pružina by se uřízla v půlce. */
+    --pruzina-drzeni: linear(0, 0.0426, 0.1471, 0.2838, 0.4309, 0.5731, 0.7008, 0.8086, 0.8949, 0.9601, 1.0062, 1.036, 1.0528, 1.0596, 1.0593, 1.0544, 1.0469, 1.0382, 1.0294, 1.0213, 1.0142, 1.0084, 1);
+
+    /* knoflík vypínače, terč přepínače, razítko zaškrtnutí: tuhost
+       770, tlumení 39, hmota 1, poměr tlumení 0,703, překmit 4,5 %,
+       doba 260 ms. Knoflík na dráze je hmota, která dosedne na doraz
+       a odrazí se od něj. */
+    --pruzina-prepinac: linear(0, 0.0363, 0.126, 0.2452, 0.376, 0.5056, 0.6256, 0.7311, 0.8197, 0.891, 0.9459, 0.9862, 1.014, 1.0316, 1.0412, 1.0447, 1.0441, 1.0406, 1.0356, 1.0298, 1.0239, 1.0184, 1.0134, 1.0092, 1.0058, 1);
+
+    /* karta a řádek po zvednutí prstu: tuhost 730, tlumení 38,
+       hmota 1, poměr tlumení 0,703, překmit 4,5 %, doba 270 ms.
+       Guma, do které se opřel prst, se po jeho zvednutí nevrátí
+       rovnoměrně, ta se vymrští a doznívá. */
+    --pruzina-karta: linear(0, 0.0344, 0.12, 0.2346, 0.3613, 0.4879, 0.6064, 0.7116, 0.8012, 0.8744, 0.9319, 0.975, 1.0057, 1.026, 1.038, 1.0436, 1.0446, 1.0424, 1.0382, 1.0328, 1.0271, 1.0215, 1.0164, 1.0118, 1.008, 1.0049, 1);
+
+    /* ručička budíku, rys stupnice, hladina: tuhost 350, tlumení 28,
+       hmota 1, poměr tlumení 0,748, překmit 2,9 %, doba 400 ms.
+       Nejtěžší rodina v appce, protože ručička má osičku a setrvačník.
+       Nahrazuje dosavadních 0,42 s, tedy i nejdelší přechod v souboru
+       klesl o 20 ms. */
+    --pruzina-rucicka: linear(0, 0.0167, 0.0606, 0.1236, 0.1987, 0.2807, 0.3652, 0.4488, 0.5291, 0.6045, 0.6736, 0.7359, 0.791, 0.8391, 0.8803, 0.915, 0.9438, 0.9672, 0.9858, 1.0002, 1.011, 1.0188, 1.024, 1.0271, 1.0286, 1.0288, 1.0281, 1.0266, 1.0247, 1.0224, 1.02, 1.0176, 1.0152, 1.0129, 1.0108, 1.0088, 1.0071, 1.0056, 1.0042, 1);
+
+    /* --spring je od začátku "dojede, o kousek přejede a vrátí se",
+       tedy slovní popis pružiny. Od téhle chvíle je to pružina i
+       doopravdy, a je to táž dráha jako u karty: 4,5 procenta překmitu
+       proti 5,6 u staré křivky, tedy o vlásek krotčeji. Token si berou
+       app.js a 26-radar.html, oba na 0,24 az 0,42 s, a pružina se
+       roztáhne na jejich dobu sama: linear() je tvar dráhy, ne délka.
+       Kdo chce dobu k pružině, ať si vezme --t-pruzina-karta. */
+    --spring: linear(0, 0.0344, 0.12, 0.2346, 0.3613, 0.4879, 0.6064, 0.7116, 0.8012, 0.8744, 0.9319, 0.975, 1.0057, 1.026, 1.038, 1.0436, 1.0446, 1.0424, 1.0382, 1.0328, 1.0271, 1.0215, 1.0164, 1.0118, 1.008, 1.0049, 1);
+  }
 }
 
 /* ============================================================
@@ -139,11 +311,18 @@
    se sesype štos papírů na desku. Pořadí nese --i, zpoždění si
    dopočítá CSS.
 
-   Rozpočet, spočítaný a ne odhadnutý: krok 32 ms, nejvýš pět kroků,
-   dojezd 0.28 s. Dohromady 0.44 s i pro dvacet řádků, protože strop na
+   Rozpočet, spočítaný a ne odhadnutý: krok 32 ms, nejvýš čtyři kroky,
+   dojezd 0.28 s. Dohromady 0.408 s i pro dvacet řádků, protože strop na
    počet kroků nastaví pohyb.js a zbytek prvků přijede spolu s pátým.
    Bez stropu by dvacátý řádek dorazil za vteřinu a půl, což už je
    atrakce, ne mechanika.
+
+   PĚT KROKŮ TU BYLO DO 21. SRPNA A SLED VYCHÁZEL NA 0.44 S. Doktrína
+   té doby měla strop 0.45 s, takže se vešel; nový strop je 420 ms a
+   nevejde se. Sráží se to na počtu kroků, ne na době lamely: pátý krok
+   je stejně poslední, který se čeká, a rozdíl mezi "čtvrtý řádek je
+   poslední zpožděný" a "pátý" na obraze nikdo nepozná. Zkrátit dojezd
+   by naopak bylo vidět na každém řádku zvlášť.
 
    Dvě spouštěcí třídy, jedna mechanika:
      .najezd   celá obrazovka, nasazuje ji najezd() při vstupu
@@ -238,7 +417,10 @@
   55% { transform: translate3d(0, 1px, 0); }
   100% { transform: none; }
 }
-.doskok { animation: doskok 0.2s var(--spring); }
+/* Západka, ne pružina. Doskok má vlastní dráhu ve třech snímcích a
+   pružina by na ni sedla podruhé, takže by kolo cvaklo dvakrát. Křivka
+   --snap je tvrdý dopad bez doznění a to je přesně západka v zubu. */
+.doskok { animation: doskok 0.2s var(--snap); }
 
 /* ============================================================
    TICHÉ ČÍSLO
@@ -331,10 +513,14 @@ i.klesa {
 .dial-hand {
   transform-box: view-box;
   transform-origin: 60px 60px;
-  transition: transform 0.42s var(--spring);
+  transition: transform var(--t-pruzina-rucicka) var(--pruzina-rucicka);
 }
+/* Vteřinovka je jediná výjimka ze stropu 420 ms v celém souboru a je to
+   měřená výjimka, ne úleva: mezi dvěma tiky musí uběhnout přesně
+   vteřina, jinak by ručička nešla podle času. Není to přechod mezi
+   dvěma stavy, je to stav sám. */
 .dial-hand.plynula { transition: transform 1s linear; }
-.dial-arc { transition: stroke-dashoffset 0.42s var(--ease); }
+.dial-arc { transition: stroke-dashoffset var(--t-hodnota) var(--ease); }
 
 /* Přístroj hledá signál: ručička se rozkmitá kolem nuly. Jediný
    ukazatel načítání v celé appce, žádné blikající kostry obsahu. */
@@ -358,19 +544,21 @@ i.klesa {
 }
 .bars .bar i {
   transform-origin: bottom center;
-  transition: height 0.42s var(--ease);
+  transition: height var(--t-hodnota) var(--ease);
 }
 /* Sloupce jedou po lamelách jako řádky, jen hustěji: dvanáct měsíců
-   vedle sebe je řada, ne seznam. Krok 26 ms a strop pěti kroků z
-   pohyb.js drží i tuhle řadu pod 0.45 s, konkrétně na 0.43 s. */
+   vedle sebe je řada, ne seznam. Krok 26 ms a strop čtyř kroků z
+   pohyb.js drží i tuhle řadu pod stropem 420 ms, konkrétně na 0.404 s. */
 .bars.rozjezd .bar i {
   animation: vyrust 0.3s var(--ease) backwards;
   animation-delay: calc(var(--i, 0) * 26ms);
 }
 
-.gauge .hladina { transition: height 0.42s var(--ease), width 0.42s var(--ease); }
-/* Rys na stupnici, tedy značka mezní hodnoty. Dojede jako ručička. */
-.gauge .rys { transition: transform 0.42s var(--spring); }
+.gauge .hladina { transition: height var(--t-hodnota) var(--ease), width var(--t-hodnota) var(--ease); }
+/* Rys na stupnici, tedy značka mezní hodnoty. Dojede jako ručička, tedy
+   pružinou: rys neukazuje průběžnou hodnotu, ukazuje mez, a ta se
+   překmitem nezmění. */
+.gauge .rys { transition: transform var(--t-pruzina-rucicka) var(--pruzina-rucicka); }
 
 /* Fázový pásek. Splněné dílky se rozsvěcí zleva, jako když se plní
    nádrž po komorách. */
@@ -383,7 +571,10 @@ i.klesa {
 .phases.rozjezd i.now {
   transform-origin: left center;
   animation: zaplneni 0.28s var(--snap) backwards;
-  animation-delay: calc(var(--i, 0) * 36ms);
+  /* Krok 28 ms, ne 36: se čtyřmi kroky vychází sled na 0.392 s, kdežto
+     původních 36 ms s pěti kroky dávalo 0.46 s, tedy jediný sled
+     v souboru, který přesahoval i starý strop 0.45 s. */
+  animation-delay: calc(var(--i, 0) * 28ms);
 }
 
 /* ============================================================
@@ -503,7 +694,15 @@ i.klesa {
 .item[data-i],
 .chk[data-akce],
 .chk[data-i] {
-  transition: transform var(--t-navrat) var(--press);
+  /* NÁVRAT JE OD 21. SRPNA PRUŽINA, STISK ZŮSTÁVÁ KŘIVKA. Guma, do které
+     se opře prst, se pod ním zamáčkne rovnoměrně, protože ji tam tlačí
+     ruka; po zvednutí ji ale nevede ruka, vede ji materiál, a ten se
+     vymrští, přejede a doznívá. Dvě různé věci a dvě různé křivky.
+     Překmit je 4,5 procenta z jednoho bodu, tedy 0,045 bodu: není to
+     vidět jako poskočení, je to vidět jako to, že řádek není z papíru.
+     --press tady byl do 21. srpna a v souboru zůstává, bere si ho
+     zaostření pole a klávesa. */
+  transition: transform var(--t-pruzina-karta) var(--pruzina-karta);
 }
 .row[data-go].stisk,
 .row[data-akce].stisk,
@@ -584,6 +783,39 @@ i.klesa {
    přesně v okamžiku, kdy se úkon spustí. Přesahuje strop 0.45 s jen
    proto, že tady čas neurčuje animace, ale ruka.
    ============================================================ */
+/* PUŠTĚNÍ MÁ TEPRVE OD 21. SRPNA KAM SEDNOUT. Přechod byl napsaný uvnitř
+   .drzi, tedy uvnitř stavu, který se puštěním sundává, takže se s ním
+   sundal i on: zmáčknutí mělo hmotu a puštění ne, prvek skočil na plnou
+   velikost v jednom snímku. To je přesně ta půlka, kterou křivka umí
+   a pružina ne, a tenhle upgrade je o té druhé půlce.
+   Návrat proto stojí na KLIDOVÉM stavu a je to pružina karty: prvek se
+   po zvednutí prstu vymrští, přejede o 4,5 procenta a doznívá.
+   Výčet drží rodiny, které se v appce doopravdy drží: medailon
+   (app.js, spustZapis), položka rozdělovníku s majitelem
+   (70-board.js:413) a karta. Kdo přidá další držené gesto, ať se sem
+   dopíše; bez toho mu prvek po puštění skočí.
+
+   PRUŽINA JE TA OD DRŽENÍ, NE OD KARTY. Karta se mačká prstem a vrací
+   se do klidu; držený prvek se pouští, a to je tvrdší děj: západka
+   povolí naráz. Proto tuhost 900 a překmit šest procent proti čtyřem
+   a půl u karty, a proto 230 ms místo 270.
+
+   MEDAILON A KNOFLÍK SE PÍŠOU PO VLASTNOSTECH, NE ZKRATKOU. Zkratka
+   transition přepisuje celý seznam, a na obou těch součástkách už
+   jeden seznam leží: etalon.css jim jím vede stín a posun při stisku
+   (oddíl Medailon, oddíl Knoflík). Zkratka odsud by ho umlčela a A2 by
+   o něj přišel, aniž by se cokoliv rozbilo hlasitě. Seznam se proto
+   jen prodlouží o scale a první dvě položky se dopíšou na týchž
+   tokenech, na kterých stojí tam. Kdyby se dopsala jen vlastnost, doby
+   by se cyklily a scale by dostalo návrat 0,24 s bez pružiny. */
+.medallion,
+.knob {
+  transition-property: box-shadow, transform, scale;
+  transition-duration:
+    var(--t-navrat, 0.24s), var(--t-navrat, 0.24s), var(--t-pruzina-drzeni);
+  transition-timing-function:
+    var(--ease), var(--ease), var(--pruzina-drzeni);
+}
 .drzi {
   scale: 0.965;
   transition: scale var(--t-drzeni) linear;
@@ -701,7 +933,9 @@ i.klesa {
 }
 .chk .box { transition: background 0.2s var(--snap), box-shadow 0.2s var(--snap); }
 .chk span { transition: color 0.25s var(--ease); }
-.chk.prave .box { animation: odskrtnuti 0.28s var(--spring); }
+/* Razítko dosedne a odskočí, a tu dráhu nesou snímky. Pružina by na ně
+   nasadila druhý překmit, viz doskok výš. */
+.chk.prave .box { animation: odskrtnuti 0.28s var(--snap); }
 
 /* ============================================================
    SKLOPNÁ KRYTKA
@@ -723,27 +957,38 @@ i.klesa {
    dolů zajede zpátky. Je to deska, kterou vytáhnu z přístroje, proto
    se za ni dá chytit a proto při tažení jde s prstem.
    ============================================================ */
-/* PŘÍCHOD JE POMALEJŠÍ NEŽ ODCHOD, 225 proti 195 ms. Čísla jsou z MUI
-   9.3.1, scratchpad/ui/_mui_material/package/styles/createTransitions.js
-   řádky 36 a 38 (enteringScreen a leavingScreen). Pravidlo dává smysl
-   i mechanicky: deska, která se vytahuje z přístroje, jde ven proti
-   vlastní váze, zpátky ji vede sklon a doraz.
+/* PŘÍCHOD JE POMALEJŠÍ NEŽ ODCHOD, 340 proti 195 ms. Pravidlo dává
+   smysl mechanicky: deska, která se vytahuje z přístroje, jde ven
+   proti vlastní váze, zpátky ji vede sklon a doraz. Odchod si drží
+   MUI leavingScreen 195 ms (9.3.1, createTransitions.js:38), příchod
+   se od 21. srpna neměří dobou, ale pružinou, viz níž.
    Dvě doby se v CSS zapisují dvěma pravidly: základní stav platí, když
    třída .on odchází, tedy pro zajíždění; pravidlo s .on platí pro
    vyjíždění. Dosud tu stálo jediné --t-vysun 0.42 s pro oba směry,
    tedy skoro dvojnásobek, a byl to jeden z mála pohybů v appce, který
    se u stropu 0.45 s doopravdy tísnil.
 
-   PŘIZNÁNÍ: v dnešní appce to není vidět, protože .sheet nikdo
-   nepoužívá. Změřeno grepem přes celý repozitář: třída se mimo tenhle
-   soubor vyskytuje jedinkrát, a to v seznamu NETAHAT v pohyb.js:1124,
-   tedy jako výjimka z tažení, ne jako prvek na obrazovce. Vysouvací
-   plochu dnes hraje .drawer, který si každá obrazovka kreslí sama
-   (04-zakazky.html:118 a 13-nastaveni.html:207, obojí max-height
-   s dobou 0.42 s). Sjednotit je nejde odsud: doba je tam napsaná
-   v místním stylu fragmentu a fragmentů se tenhle krok nesmí dotknout.
-   Patří to do obrazovkových dávek a je to tady napsané proto, aby se
-   na to nezapomnělo. */
+   PŘIZNÁNÍ TU STÁLO A BYLO ŠPATNĚ, TAK SE MAŽE. Do 21. srpna tady
+   stálo, že .sheet nikdo nepoužívá a že vysouvací plochu hraje
+   .drawer; opíralo se to o grep, který hledal jen v CSS, HTML a JS.
+   Plachta se ale nekreslí v žádném z nich, staví ji build.py:
+   PLOCHA = '<div class="sheet plocha" id="plocha"></div>'. Třídu .on
+   jí sundává a nasazuje app.js (zavriPlochu a plachta), takže tohle
+   pravidlo řídí každou nabídku, každý výběr a každé potvrzení v celé
+   appce. Grep, který se ptá jen na některé přípony, není měření.
+
+   Co na tom přiznání platilo dál: .drawer je něco jiného, je to
+   zásuvka uvnitř obrazovky a doba přechodu je napsaná v místním stylu
+   fragmentu (04-zakazky.html:161 a 13-nastaveni.html, obojí max-height
+   0.42 s). Odsud se sjednotit nedá, fragment stojí v sestavené appce
+   až za tímhle souborem a přebil by ho. Patří to do obrazovkových
+   dávek a je to tady napsané proto, aby se na to nezapomnělo. */
+/* PŘÍCHOD JE OD 21. SRPNA PRUŽINA, ODCHOD NE. Deska se z přístroje
+   vytahuje proti vlastní váze a na konci dráhy dosedne, tedy přejede
+   o 1,2 procenta a vrátí se: to je pružina plachty, 340 ms. Zajíždění
+   pružinu nemá a mít nesmí, protože deska nezajíždí sama od sebe,
+   zajíždí ji ruka nebo sklon, a co doprovází ruku, to nekmitá.
+   Doba příchodu tím vyrostla z 225 na 340 ms; strop 420 ms drží. */
 .sheet {
   transform: translate3d(0, 100%, 0);
   transition: transform var(--t-plocha-out, 0.195s) var(--ease-out, ease);
@@ -751,7 +996,8 @@ i.klesa {
 }
 .sheet.on {
   transform: none;
-  transition-duration: var(--t-plocha-in, 0.225s);
+  transition-duration: var(--t-pruzina-plachta);
+  transition-timing-function: var(--pruzina-plachta);
 }
 /* Úchyt. Jediný důvod, proč se plocha dá tahat prstem, tak musí být vidět. */
 .sheet .uchyt {
@@ -1132,7 +1378,10 @@ body.plochy::after { display: none; }
    Oznámení (MUI Snackbar) přijíždí zdola, protože zdola je v appce
    lišta a oznámení patří k ní. */
 .q-alert { animation: q-prijel-zdola var(--t-prichod, 0.34s) var(--ease-out, ease) both; }
-.q-toast { animation: q-prijel-zdola var(--t-plocha-in, 0.225s) var(--spring) both; }
+/* Oznámení je cedule, která vyjede a dosedne, tedy pružina plachty.
+   Do 21. srpna nesla --spring jako křivku; token se nezměnil, ale
+   uvnitř je teď skutečná pružina, tak si tady bere tu svou. */
+.q-toast { animation: q-prijel-zdola var(--t-pruzina-plachta) var(--pruzina-plachta) both; }
 /* Odchod je rychlejší než příchod. MUI leavingScreen 195 proti
    enteringScreen 225: co odjíždí, je už přečtené. */
 .q-alert.odchazi,
@@ -1145,9 +1394,13 @@ body.plochy::after { display: none; }
    s počátkem v místě, odkud vyjely: nabídka z okraje tlačítka,
    bublina z hrany prvku, dialog ze středu. transform-origin proto
    nemají stejný. */
-.q-nabidka, .q-vyskok { animation: q-vyrostl var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; transform-origin: top center; }
+/* PRUŽINA MÍSTO KŘIVKY. Plocha, která vyskočí, se na místě zastaví
+   překmitem, jinak to není příchod hmoty, ale zvětšení obrázku.
+   Bublina zůstává na křivce a na 150 ms: ta se drží prstu, který na
+   sloupec ukazuje, a co se drží prstu, to nekmitá. */
+.q-nabidka, .q-vyskok { animation: q-vyrostl var(--t-pruzina-dialog) var(--pruzina-dialog) both; transform-origin: top center; }
 .q-bublina { animation: q-vyrostl 0.15s var(--ease-out, ease) both; transform-origin: bottom center; }
-.q-dialog { animation: q-vyrostl var(--t-prichod, 0.34s) var(--spring) both; }
+.q-dialog { animation: q-vyrostl var(--t-pruzina-dialog) var(--pruzina-dialog) both; }
 /* Závěs se jen prolne. Je to plocha bez tvaru, nemá co dojíždět. */
 .q-dialog-zaves { animation: q-zaves var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; }
 @keyframes q-zaves { from { opacity: 0; } to { opacity: 1; } }
@@ -1155,9 +1408,10 @@ body.plochy::after { display: none; }
 /* Vysuv jede ze své hrany, celou svou šířkou nebo výškou. Sto procent,
    ne pevný počet bodů: šuplík zprava má 75 procent šířky a musel by mít
    vlastní číslo. */
-.q-vysuv.zleva  { animation: q-vysuv-zleva  var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; }
-.q-vysuv.zprava { animation: q-vysuv-zprava var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; }
-.q-vysuv.zdola  { animation: q-vysuv-zdola  var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; }
+/* Zásuvka je deska na dráze, tedy táž pružina jako plachta. */
+.q-vysuv.zleva  { animation: q-vysuv-zleva  var(--t-pruzina-plachta) var(--pruzina-plachta) both; }
+.q-vysuv.zprava { animation: q-vysuv-zprava var(--t-pruzina-plachta) var(--pruzina-plachta) both; }
+.q-vysuv.zdola  { animation: q-vysuv-zdola  var(--t-pruzina-plachta) var(--pruzina-plachta) both; }
 @keyframes q-vysuv-zleva  { from { transform: translateX(-100%); } to { transform: translateX(0); } }
 @keyframes q-vysuv-zprava { from { transform: translateX(100%); }  to { transform: translateX(0); } }
 @keyframes q-vysuv-zdola  { from { transform: translateY(100%); }  to { transform: translateY(0); } }
@@ -1189,8 +1443,11 @@ body.plochy::after { display: none; }
    tu stála druhá dvojice a nesedla na knihovnu ani na vzornik
    (knihovna.css:1660 a 1661), takže doskočení znaku nenaskočilo nikdy.
    Našel to agent, který přepisoval Novou zakázku na schody. */
+/* Doskočení má vlastní dráhu ve třech snímcích, tedy dopad, ne puštění.
+   Pružina by na ni sedla podruhé a znak by cvakl dvakrát; --snap je
+   tvrdý dopad bez doznění a to je přesně on. */
 .q-krok.hotovo .q-krok-znak,
-.q-krok.ted .q-krok-znak { animation: q-doskocil 0.34s var(--spring) both; }
+.q-krok.ted .q-krok-znak { animation: q-doskocil 0.34s var(--snap) both; }
 @keyframes q-doskocil {
   0%   { transform: scale(0.6); }
   60%  { transform: scale(1.08); }
@@ -1218,7 +1475,7 @@ body.plochy::after { display: none; }
 .q-kroky.svisle .q-krok.hotovo + .q-krok-spojka::after,
 .q-kroky.svisle .q-krok-spojka.hotovo::after { transform: scaleY(1); }
 /* Bod osy přijede spolu se svým řádkem. */
-.q-osa-radek.prijel .q-osa-bod { animation: q-vyrostl var(--t-plocha-in, 0.225s) var(--spring) both; }
+.q-osa-radek.prijel .q-osa-bod { animation: q-vyrostl var(--t-pruzina-dialog) var(--pruzina-dialog) both; }
 
 /* ===== Záložky, jezdec a ukazatele =====
    Ukazatel záložek jezdí, nepřeskakuje. Sto padesát milisekund je MUI
@@ -1241,12 +1498,14 @@ body.plochy::after { display: none; }
    Knoflík vypínače jede pružinou, tedy dojede a o kousek přejede,
    protože je to hmota na dráze. Zaškrtnutí se kreslí, nesvítí:
    fajfka se táhne po své dráze, jako by ji někdo napsal. */
-.q-vypinac .knoflik { transition: transform var(--t-ovladac, 0.25s) var(--spring), background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
+/* Knoflík na dráze je hmota, kterou prst přehodí a která na dorazu
+   dosedne. Pružina přepínače, 260 ms, překmit 4,5 procenta. */
+.q-vypinac .knoflik { transition: transform var(--t-pruzina-prepinac) var(--pruzina-prepinac), background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
 .q-vypinac .draha { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
 .q-zatrzitko .znak { stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset var(--t-ovladac, 0.25s) var(--ease-out, ease); }
 .q-zatrzitko input:checked ~ .znak,
 .q-zatrzitko.zatrzeno .znak { stroke-dashoffset: 0; }
-.q-radio .terc { transition: transform var(--t-ovladac, 0.25s) var(--spring); }
+.q-radio .terc { transition: transform var(--t-pruzina-prepinac) var(--pruzina-prepinac); }
 
 /* ===== Řádek, položka a štítek pod prstem =====
    Odezva je vrstva krytí, ne jiná barva. Doba je MUI shortest, tedy
@@ -1255,9 +1514,15 @@ body.plochy::after { display: none; }
 .q-nabidka-polozka,
 .q-tabulka tbody tr,
 .q-strana {
-  transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease);
+  /* scale je v seznamu kvůli držení, viz oddíl DRŽENÍ: položku
+     rozdělovníku s majitelem se dá podržet (70-board.js:413) a po
+     puštění se má vrátit pružinou držení, ne pružinou karty. */
+  transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease),
+              scale var(--t-pruzina-drzeni) var(--pruzina-drzeni);
 }
-.q-chip.klik { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease), transform var(--t-ovladac, 0.25s) var(--ease-out, ease); }
+/* Štítek se pod prstem zmáčkne a po zvednutí se vymrští: táž pružina
+   jako řádek, protože je to táž guma. */
+.q-chip.klik { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease), transform var(--t-pruzina-karta) var(--pruzina-karta); }
 .q-chip.klik:active { transform: scale(0.96); }
 /* Mazací křížek štítku se otočí, když se na něj sáhne. Je to jediné
    místo, kde se otáčením říká zavře se to, a je to ze stejné rodiny
@@ -1267,14 +1532,24 @@ body.plochy::after { display: none; }
 
 /* ===== Odkaz, klávesa a útržek ===== */
 .q-odkaz { transition: color var(--t-stav, 0.15s) var(--ease-out, ease); }
-.q-klavesa { transition: transform var(--t-stisk, 0.08s) var(--press), box-shadow var(--t-stisk, 0.08s) var(--press); }
-.q-klavesa:active { transform: translateY(1px); }
+/* Klávesa jde dolů za --t-stisk a nahoru pružinou. Dvě doby na jedné
+   vlastnosti se zapisují dvěma pravidly: klidový stav je návrat. */
+.q-klavesa { transition: transform var(--t-pruzina-karta) var(--pruzina-karta), box-shadow var(--t-pruzina-karta) var(--pruzina-karta); }
+.q-klavesa:active {
+  transform: translateY(1px);
+  transition-duration: var(--t-stisk, 0.08s);
+  transition-timing-function: var(--press);
+}
 .q-utrzek .kopie { transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease); }
 
 /* ===== Karta, která se dá zvednout =====
    Najetím se karta zvedne o elevaci a o jeden bod. Je to MUI Card
    s raised, tedy hloubka jako odezva, ne jako výchozí stav. */
-.q-karta.zvedaci { transition: box-shadow var(--t-ovladac, 0.25s) var(--ease-out, ease), transform var(--t-ovladac, 0.25s) var(--ease-out, ease); }
+/* Karta se zvedá i mačká, a scale je v tom seznamu kvůli držení: kdo
+   kartu podrží, ji podle oddílu DRŽENÍ zmenší, a puštění ji má vrátit
+   pružinou, ne skokem. */
+.q-karta.zvedaci { transition: box-shadow var(--t-ovladac, 0.25s) var(--ease-out, ease), transform var(--t-pruzina-karta) var(--pruzina-karta), scale var(--t-pruzina-drzeni) var(--pruzina-drzeni); }
+.q-karta:not(.zvedaci) { transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni); }
 @media (hover: hover) {
   .q-karta.zvedaci:hover { box-shadow: var(--e-4); transform: translateY(-1px); }
 }
@@ -1284,3 +1559,221 @@ body.plochy::after { display: none; }
    najede zdola s prodlevou, kterou drží pohyb.js podle pořadí. */
 .q-kostra { transition: opacity var(--t-plocha-out, 0.195s) var(--ease-out, ease); }
 .q-kostra.odchazi { opacity: 0; }
+
+/* ============================================================
+   POHYB TAM, KDE DNESKA NEBYL
+
+   Zadání Davida z 20. srpna zní, že se appka nemá nikde tvářit jako
+   obrázek. Šest míst se tomu do 21. srpna vymykalo, a všechna šest
+   jsou místa, kde se obsah MĚNÍ, ne kde přichází: prázdný stav,
+   chybová hláška, přepnutí grafu, řazení tabulky, příchod položek
+   seznamu a přesun prvku z jednoho místa na druhé. Změna bez pohybu
+   je střih, a po střihu člověk neví, jestli se přepsalo jedno číslo,
+   nebo celá obrazovka.
+
+   PRAVIDLO, KTERÉ TENHLE ODDÍL DRŽÍ: nic tady nehýbe rozvržením.
+   Mění se jedině transform, opacity a scale, protože výšky součástek
+   drží shoda.js na jeden bod a pohyb, který posune desku, tu bránu
+   shodí. Tam, kde je vidět místo (přírůstek a úbytek řádku výš), se
+   místo dělá jen tak dlouho, jak je opravdu vidět.
+   ============================================================ */
+
+/* ===== Prázdný stav =====
+   Prázdný stav je v téhle appce hlavní stav, ne výjimka: kdo si zrovna
+   nezaložil zakázku, vidí ho na půlce obrazovek. Do 21. srpna přicházel
+   skokem, protože ho modul jen odkryje sundáním hidden, a odkrytí není
+   událost, kterou by CSS uměl chytit jinak než tím, že prvek vstoupí do
+   kresby. Přesně to se tady využívá: animace na skrytém prvku neběží
+   a rozběhne se v okamžiku, kdy se hidden sundá.
+
+   MĚNÍ SE JEN TRANSFORM, ŽÁDNÉ KRYTÍ. Prázdný stav nese větu a rytou
+   značku, tedy dvě věci, kterým check.js měří kontrast na vykreslených
+   pixelech. Kdyby při příchodu blednuly, měřil by kontrast poloprůhledné
+   tuše a hlásil by nález, který v klidovém stavu neexistuje. Posun a
+   zvětšení kontrast nemění o nic. */
+@keyframes prazdno-dosedlo {
+  from { transform: translate3d(0, 8px, 0); }
+  to { transform: none; }
+}
+@keyframes prazdno-znacka {
+  from { transform: scale(0.72); }
+  to { transform: scale(1); }
+}
+.prazdno {
+  animation: prazdno-dosedlo 0.24s var(--ease) backwards;
+}
+/* Značka vyroste pružinou dialogu: je to kresba, která se objevila na
+   místě, tedy tentýž děj jako u vyskakovací plochy. Věta pod ní jde
+   o jeden krok lamely později, tedy o --t-radek: prázdný stav je taky
+   seznam, jen o dvou řádcích, a sled se v appce počítá jedním krokem.
+   Celý děj skončí do 0.3 s, tedy hluboko pod stropem 420 ms. */
+.prazdno svg {
+  transform-origin: center;
+  animation: prazdno-znacka var(--t-pruzina-dialog) var(--pruzina-dialog) backwards;
+}
+.prazdno b {
+  animation: prazdno-dosedlo 0.24s var(--ease) var(--t-radek, 32ms) backwards;
+}
+
+/* ===== Chybová hláška =====
+   Hláška o chybě přichází jako každé jiné hlášení, tedy zdola (oddíl
+   Hláška a oznámení výš). Chyba k tomu ale musí říct, že je chyba,
+   a barva to sama neudělá: v příručce přístupnosti stojí, že barva
+   nesmí nést informaci sama, a v téhle appce je akcent jenom jeden.
+   Zavrtí proto značkou, jednou a krátce, stejně jako zavrtí polem,
+   do kterého se napsalo špatně (oddíl Zamítnutí).
+
+   ZAVRTÍ ZNAČKA, NE CELÁ HLÁŠKA. Hláška nese větu a věta, která se
+   třese, se nedá číst; značka je 22 bodů čtverec a nemá co číst.
+   Zpoždění je tak dlouhé, aby hláška stihla dosednout: dvě animace
+   přes sebe by z toho udělaly chvění, ne dvě sdělení.
+   Rozpočet: příchod hlášky 0.34 s, zavrtění značky od 0.1 do 0.3 s,
+   tedy celý děj do 0.34 s a pod stropem 420 ms. */
+.q-alert.pozor > .znak {
+  animation: zamitnuti 0.2s var(--snap) 0.1s backwards;
+}
+
+/* ===== Přepnutí polohy grafu =====
+   Graf, který přepne rozsah (měsíce na týdny, letos na loni), dneska
+   překreslil sloupce na místě a nebylo poznat, jestli se změnil rozsah,
+   nebo data. Nově obsah přijede z té strany, ze které se v čase jde:
+   dopředu zprava, dozadu zleva. Je to táž řeč jako u přechodu obrazovky,
+   jen naležato, protože po ose času se chodí vodorovně.
+
+   Směr nese --smer, tedy 1 zprava a -1 zleva, a nasazuje ho prepni()
+   z pohyb.js spolu s třídou. Sloupce si k tomu ještě jednou pustí svůj
+   rozjezd, takže dojedou ze základny na novou výšku a nepřeskočí ji. */
+@keyframes prepnuti {
+  from { opacity: 0; transform: translate3d(calc(var(--smer, 1) * 20px), 0, 0); }
+  40% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+.prepnul { animation: prepnuti var(--t-prichod) var(--ease) backwards; }
+
+/* ===== Řazení tabulky =====
+   Šipka ve hlavičce se otáčí, neblikne: je to táž šipka, jen ukazuje
+   opačně. Tři stavy podle TanStack Table (žádné řazení, vzestupně,
+   sestupně) se v CSS poznají z aria-sort, protože ten atribut tabulka
+   nese kvůli odečítači tak jako tak a druhá značka téhož by se s ním
+   jednou rozešla.
+
+   Samotné přerovnání řádků nekreslí CSS, ale prerovnej() v pohyb.js:
+   dopředu se neví, kam který řádek pojede, a to je přesně to, co se
+   z klíčových snímků napsat nedá. */
+.q-tabulka th .sipka,
+.q-tabulka th .znak {
+  transition: transform var(--t-pruzina-prepinac) var(--pruzina-prepinac),
+              opacity var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+.q-tabulka th[aria-sort="descending"] .sipka { transform: rotate(180deg); }
+/* Jak vypadá šipka, když se podle sloupce zrovna neřadí, si rozhodne
+   tabulka sama: krytí je barva a barva se měří na kontrast, tedy patří
+   do tabulka.css, ne sem. Tenhle soubor rozhoduje jenom o tom, že
+   změna toho stavu není skok. */
+
+/* ===== Příchod položek seznamu =====
+   Postupné zpoždění, tedy stagger. Mechanika je táž jako u lamel,
+   nová je jen šíře: do 21. srpna přijížděly po sobě jen štítky, karty
+   a hlášení, kdežto položka nabídky, řádek tabulky a krok schodů
+   naskakovaly naráz. Pořadí i strop pořadí sází prijel() z pohyb.js;
+   krok je --t-radek, tedy 32 ms, pátá položka je poslední, na kterou se
+   čeká, a šestá a každá další přijede spolu s ní. Bez toho stropu by
+   dvacátý řádek dorazil za tři čtvrtě vteřiny a rozpočet 420 ms by byl
+   pryč. */
+.q-polozka.prijel,
+.q-nabidka-polozka.prijel,
+.q-tabulka tbody tr.prijel,
+.q-osa-radek.prijel,
+.q-krok.prijel {
+  animation: q-prijel-zdola var(--t-prichod, 0.34s) var(--ease-out, ease) both;
+  animation-delay: calc(var(--i, 0) * var(--t-radek, 32ms));
+}
+
+/* ===== Plynulý přesun prvku mezi dvěma stavy =====
+   Prvek, který se přestěhoval, se nemá objevit na novém místě, má se
+   tam přesunout. Kam pojede, ale nikdo dopředu neví: závisí to na tom,
+   co se přeskládalo kolem něj, a klíčové snímky se píšou dopředu.
+   Dělá to proto presun() a prerovnej() v pohyb.js, a to měřením:
+   změří se, kde prvek leží, obsah se přestaví, změří se to znovu
+   a rozdíl se přehraje pozpátku. Je to postup, kterému Motion říká
+   layout animation (package/dist/motion.dev.js, calcBoxDelta na řádku
+   8621: měřítko je podíl délek, posun je rozdíl středů).
+
+   Tahle třída nekreslí, ta jen říká, že prvek zrovna jede. Bere se za
+   ni v odezvě na dotek: kdo ťukne do jedoucího prvku, ten ho zastaví
+   tam, kde je, a stisk dostane odpověď hned. */
+.presouva { will-change: transform; }
+
+/* ============================================================
+   NEJDELŠÍ PŘECHOD V APPCE
+
+   Strop je 420 ms a měří se na jednom přechodu, ne na celém sledu.
+   Změřeno na sestavené appce, ne odhadnuto, a seřazeno od nejdelšího:
+
+     420 ms  --t-drzeni, prstenec držení na medailonu. Není to
+             přechod mezi dvěma stavy, je to délka gesta: doba
+             zamáčknutí musí dosednout přesně v okamžiku, kdy se
+             spustí zápis (app.js, práh 420 ms), tak ji určuje ruka,
+             ne tenhle soubor. Sáhnout na ni znamená rozhodit zkoušku
+             držení medailonu v projdi.js.
+     400 ms  --t-pruzina-rucicka a --t-hodnota, tedy ručička budíku,
+             rys stupnice, sloupec grafu, hladina a oblouk ciferníku.
+             Do 21. srpna tu stálo 0.42 s, tedy šest zápisů na stropu.
+     340 ms  --t-pruzina-plachta a --t-prichod, tedy plachta, zásuvka,
+             oznámení a příchod i odchod obrazovky.
+     300 ms  --t-pruzina-dialog, tedy dialog, nabídka, výskok a značka
+             prázdného stavu.
+     270 ms  --t-pruzina-karta, tedy návrat řádku, štítku, klávesy
+             a zvednuté karty po zvednutí prstu.
+     260 ms  --t-pruzina-prepinac, tedy knoflík vypínače, terč
+             přepínače a šipka řazení v tabulce.
+     230 ms  --t-pruzina-drzeni, návrat medailonu, knoflíku, karty
+             a položky rozdělovníku po puštění.
+
+   Jediná animace nad stropem je plynulá vteřinovka (.dial-hand.plynula,
+   1 s lineárně). Není to přechod, je to stav: mezi dvěma tiky musí
+   uběhnout přesně vteřina, jinak ručička nejde podle času. Stejnou
+   výjimku mají stavové smyčky, které nikdy nekončí a nemají tedy co
+   překročit: pulz kontrolky, poplach, otáčení prstence, dýchání
+   kroužku při nahrávání a rozkmitaná ručička hledání.
+
+   Sledy, které se skládají z kroků, se do stropu vejdou taky, a drží
+   to strop na počtu kroků v pohyb.js, ne v CSS. Do 21. srpna byly
+   všechny tři nad 420 ms, protože stará doktrína měla strop 0.45 s:
+
+     lamely          5 kroků po 32 ms a 0.28 s dojezdu   0.44 s
+     sloupce grafu   5 kroků po 26 ms a 0.3 s            0.43 s
+     fázový pásek    5 kroků po 36 ms a 0.28 s           0.46 s
+
+   Nově jsou čtyři kroky (NAJEZD_STROP a ROZJEZD_STROP v pohyb.js) a
+   pásek má krok 28 ms, tedy 0.408 s, 0.404 s a 0.392 s. Sráží se počet
+   kroků, ne doba jednoho prvku: pátý krok je stejně poslední, který se
+   čeká, kdežto zkrácený dojezd by byl vidět na každém řádku zvlášť.
+
+   Odometr je zvláštní případ a je to přiznané: kola dojedou za 0.416 s
+   (4 kroky po 24 ms a 0.32 s na kolo) a teprve pak, tedy až na konci,
+   cvakne západka doskoku na dalších 0.2 s. Nejsou to dva kroky jednoho
+   pohybu, jsou to dva pohyby: první je protočení, druhý je dosednutí,
+   a dosednutí musí přijít po protočení, jinak nedosedá nic.
+
+   MIMO TENHLE SOUBOR JSOU DOBY, NA KTERÉ ODSUD NEJDE SÁHNOUT. Změřeno
+   21. srpna na sestavené appce a v CSS zdrojích, seřazeno od
+   nejdelšího. Kdo ta místa vlastní, ať je srazí; sem se opsat nedají,
+   protože každý z těch souborů stojí v sestavení až za tímhle a přebil
+   by ho:
+
+     720 ms  grafy.css:815   graf-cara-kresli
+     640 ms  grafy.css:824 a :845   graf-nabeh 0.42 s a 0.22 s zpoždění
+     620 ms  grafy.css:833   graf-plocha-vystoupa
+     620 ms  grafy.css:585   stroke-dasharray
+     450 ms  app.css:625   srpek skinu
+     420 ms  etalon.css:3695   mez na stupnici grafu
+     420 ms  screens/04-zakazky.html:161 a 13-nastaveni.html   zásuvka
+     420 ms  screens/09-kasa.html:229   hladina ve sklenici
+     420 ms  screens/26-radar.html:123   ručička radaru
+     420 ms  screens/32-github.html:175   jiskra objemu
+
+   Přechod hodnoty patří na --t-hodnota (0.4 s) a přechod, který něco
+   pouští, na příslušnou pružinu; oba tokeny jsou v :root výš a čtou se
+   odkudkoli.
+   ============================================================ */

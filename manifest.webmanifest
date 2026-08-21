@@ -1,8 +1,8 @@
 {
   "name": "Papayai",
   "short_name": "Papayai",
-  "description": "Osobní přístroj pro sólo práci. Zakázky, čas, peníze a zápisky na jednom místě.",
-  "lang": "cs",
+  "description": "A personal instrument for solo work. Jobs, time, money and notes in one place.",
+  "lang": "en",
   "dir": "ltr",
   "id": "/",
   "start_url": "/",
@@ -26,27 +26,27 @@
   ],
   "shortcuts": [
     {
-      "name": "Zápis",
-      "short_name": "Zápis",
-      "description": "Rovnou psát nebo namluvit zápis, bez hledání obrazovky.",
+      "name": "Capture",
+      "short_name": "Capture",
+      "description": "Write or speak a note right away, without hunting for a screen.",
       "url": "/#zapis"
     },
     {
       "name": "Jobs",
       "short_name": "Jobs",
-      "description": "Seznam rozdělaných zakázek.",
+      "description": "The list of jobs in progress.",
       "url": "/#zakazky"
     },
     {
       "name": "Cash",
       "short_name": "Cash",
-      "description": "Peníze, tedy co přišlo a co ještě přijde.",
+      "description": "Money, that is what came in and what is still coming.",
       "url": "/#kasa"
     },
     {
       "name": "Runway",
       "short_name": "Runway",
-      "description": "Na kolik měsíců dopředu je vyděláno.",
+      "description": "How many months ahead are already earned.",
       "url": "/#vyhled"
     }
   ]

@@ -23,11 +23,34 @@
      se ukázalo, že o ni deska přerůstá displej; podrobnosti u značky,
      kde stávala.
 
-     JEDNA DRÁHA, I NA STOLE. Deska schválně nenese .deska-bok, takže
-     se na stole nerozdělí na ČELO a BOK a zůstane jednosloupcová. Je to
-     zadání ("aby telefon a počítač vypadaly stejně"), splněné stavbou,
-     ne dorovnáváním: co se nikdy nerozdělí, se nemůže rozejít, a brána
-     shody (preview/shoda.js) pak na téhle obrazovce nemá co hlásit.
+     NA TELEFONU JEDNA DRÁHA, NA STOLE ČELO A TŘI BOKY. Do 21. srpna
+     deska schválně nenesla .deska-bok vůbec a na stole zůstávala
+     jednosloupcová. Bylo to poctivé, ale na 1920 to znamenalo 564 bodů
+     obsahu a tisíc bodů holého smaltu vpravo, tedy přesně to, co David
+     popsal jako "vsechno nahrnute doleva".
+
+     Přibyly tři postranní bloky a drží se přitom pravidlo, na kterém
+     shoda stojí: OBSAH JE NA OBOU ZAŘÍZENÍCH TÝŽ, liší se jen počet
+     drah. Na telefonu a na úzkém stole stojí boky pod ČELEM v jedné
+     dráze, na 1920 vedle něj ve sloupcích 3, 4 a 5. Počet drah
+     rozvržení je v oddílu "CO SE LIŠIT SMÍ" v preview/shoda.js; POČET
+     SOUČÁSTEK ne, a proto se žádný blok nesmí schovat jen proto, že je
+     displej úzký.
+
+     Schovat se smí z jiného důvodu: když v bloku nic není. Viz
+     PRÁZDNÝ STAV níž.
+
+     BRÁNA SHODY PŘESTO ŠEST ROZDÍLŮ HLÁSÍ a je to vada brány, ne
+     obrazovky. shoda.js ořezává proti každému předkovi s overflow
+     hidden, a tím je .screen, tedy rámeček displeje: co je na telefonu
+     pod ohybem, nezapočítá, kdežto na stole to leží vedle ČELA nad
+     ohybem a započítá to. Změřeno se zkušebními daty: na 402 napočítá
+     8 štítků, 2 karty a 4 řádky, na 1440 jich je 10, 4 a 11, a ten
+     rozdíl je přesně bok Runway a bok Next up. Hlavička shoda.js přitom
+     říká opak: "obsah pod ohybem plochy se ZÁMĚRNĚ neořezává, kdyby se
+     ořezával, brána by hlásila rozdíl počtu na každé delší obrazovce".
+     Oprava patří agentovi D1, který bránu vlastní; podrobnosti
+     v závěrečné zprávě C1.
 
      MŘÍŽKA JE PŮJČENÁ, NE OPSANÁ. Kreslí ji window.Etalon.mrizka
      z preview/moduly/72-github.js, tedy tentýž kód, který kreslí mřížku
@@ -47,7 +70,14 @@
      PRÁZDNÝ STAV JE HLAVNÍ STAV. V čerstvě nainstalovaném přístroji
      nesvítí nic: čísla stojí na nulách, mřížka není (token k GitHubu
      nikdo nezadal) a rozcestník řekne, že nic nevisí. Není to chyba
-     a nikde se to nehlásí červeně, je to výchozí poloha přístroje. -->
+     a nikde se to nehlásí červeně, je to výchozí poloha přístroje.
+
+     Platí to i pro tři postranní bloky: každý je schovaný, dokud v něm
+     není ani jedno nenulové číslo. Blok o čtyřech nulách není čtení,
+     jsou to čtyři nuly, a doktrína zakazuje zaplňovat desku výplní
+     (docs/03-design.md, oddíl Prázdno je stav). V prázdném přístroji
+     tedy Home vypadá přesně jako do 21. srpna. Ukazuje je 08-prehled.js,
+     každý na vlastním řádku podle vlastní podmínky. -->
 <style>
   /* Trojice čísel. Rozestup drží .stats z etalonu, tady se jen dovolí
      zalomení: tři šestimístné částky vedle sebe se na 402 bodech
@@ -135,7 +165,7 @@
 
       <!-- Stavový mikropopisek, tedy "kdy jsem". Táž věta jako na Cash,
            protože je to táž otázka. -->
-      <span class="lbl mt3" data-p="datum">Pondělí 4. srpna</span>
+      <span class="lbl mt3" data-p="datum">Monday August 4</span>
       <div class="rule bleed mt2"></div>
 
       <!-- CO HOŘÍ. Jediné místo na desce, kde smí být barva poplachu,
@@ -167,7 +197,7 @@
       <div class="stats cisla mt2">
         <button class="stat" type="button" data-go="kasa">
           <span class="n" data-p="penize">0</span>
-          <span class="lbl" data-p="penizeJm">Hotovo tenhle měsíc</span>
+          <span class="lbl" data-p="penizeJm">Paid this month</span>
         </button>
         <button class="stat" type="button" data-go="vyhled">
           <span class="n" data-p="runway">0</span>
@@ -175,7 +205,7 @@
         </button>
         <button class="stat" type="button" data-go="zakazky">
           <span class="n" data-p="prace">0</span>
-          <span class="lbl" data-p="praceJm">Rozdělaných zakázek</span>
+          <span class="lbl" data-p="praceJm">Jobs in progress</span>
         </button>
       </div>
 
@@ -188,7 +218,7 @@
            tvrdila, že se celý rok nic nedělo, kdežto se jenom neví. -->
       <div data-p="rok" hidden>
         <div class="hstack mt3 between">
-          <span class="lbl">Příspěvky za rok</span>
+          <span class="lbl">Contributions this year</span>
           <span class="lbl cislo" data-p="rokCelkem">0</span>
         </div>
         <div class="mrizka-host" data-p="mrizka"></div>
@@ -198,11 +228,11 @@
       <!-- Když snímek není. Věta místo mřížky, a je to cesta, ne
            výčitka: nepřipojeno není chyba, je to výchozí poloha. -->
       <div class="mt3" data-p="rokPrazdno" hidden>
-        <span class="lbl">Příspěvky za rok</span>
+        <span class="lbl">Contributions this year</span>
         <button class="q-polozka klik mt1" type="button" data-go="pripojeni">
           <span class="telo">
-            <span>Připojit GitHub</span>
-            <span class="druhy">Rok práce den po dni, zelenou mřížkou</span>
+            <span>Connect GitHub</span>
+            <span class="druhy">Your year, day by day</span>
           </span>
         </button>
       </div>
@@ -211,13 +241,13 @@
            na všech deset modulů, tenhle seznam jen na ta místa, kde
            něco leží a čeká. Řádek, na kterém nic nevisí, zůstává stát
            ztlumený, aby se rozcestník mezi dvěma otevřeními nepřeskládal. -->
-      <span class="lbl mt3">Co visí</span>
+      <span class="lbl mt3">Waiting</span>
       <div class="q-seznam mt1" data-p="seznam">
 
         <button class="q-polozka klik" type="button" data-go="hromadka">
           <span class="telo">
             <span>Inbox</span>
-            <span class="druhy">Zápisky, které nikam nepatří</span>
+            <span class="druhy">Notes with no home</span>
           </span>
           <span class="akce"><span class="pocet" data-p="inbox">0</span></span>
         </button>
@@ -225,7 +255,7 @@
         <button class="q-polozka klik" type="button" data-go="sliby">
           <span class="telo">
             <span>Pending</span>
-            <span class="druhy">Sliby a nabídky bez odpovědi</span>
+            <span class="druhy">Waiting for an answer</span>
           </span>
           <span class="akce"><span class="pocet" data-p="sliby">0</span></span>
         </button>
@@ -233,7 +263,7 @@
         <button class="q-polozka klik" type="button" data-go="radar">
           <span class="telo">
             <span>Radar</span>
-            <span class="druhy">Nálezy zvenku a termíny</span>
+            <span class="druhy">Findings and deadlines</span>
           </span>
           <span class="akce"><span class="pocet" data-p="radar">0</span></span>
         </button>
@@ -241,11 +271,57 @@
         <button class="q-polozka klik" type="button" data-go="github">
           <span class="telo">
             <span>GitHub</span>
-            <span class="druhy" data-p="githubDruhy">Činnost týmu a fronta</span>
+            <span class="druhy" data-p="githubDruhy">Team activity and queue</span>
           </span>
           <span class="akce"><span class="pocet" data-p="github">0</span></span>
         </button>
 
+      </div>
+
+      <!-- ============================================================
+           TŘI BOKY, JEDEN NA KAŽDÉ ČÍSLO V ČELE
+           Kontext k tomu, co stojí vlevo: z čeho se hlavní číslo
+           skládá, co je pod ním a co je na řadě. Ne výplň.
+
+           Ve značkách stojí AŽ ZA ČELEM, aby tabulátor šel hlava,
+           ČELO, BOK; mřížka mění polohu, ne pořadí.
+
+           Každý blok je schovaný, dokud v něm není ani jedno nenulové
+           číslo. Ukazuje je 08-prehled.js. Zástupný obsah v nich je
+           návrhová pravda pro galerii, v appce ho přepíše modul.
+           ============================================================ -->
+
+      <!-- BOK 1: z čeho se skládá první číslo. Táž funkce D.penize(),
+           ze které bere hlavní číslo Cash, jen jiná pole. -->
+      <div class="deska-bok mt3" data-p="hpBokPenize" hidden>
+        <span class="lbl">Money</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Invoiced</span><span class="v" data-p="bpFakturovano">0 Kč</span></div>
+          <div class="row"><span class="k">Awaiting payment</span><span class="v" data-p="bpCeka">0 Kč</span></div>
+          <div class="row"><span class="k">Overdue</span><span class="v" data-p="bpPoSplatnosti">0 Kč</span></div>
+          <div class="row"><span class="k">Ready to invoice</span><span class="v" data-p="bpKVystaveni">0 Kč</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 2: z čeho se skládá druhé číslo. Všechno z jednoho
+           volání D.vyhled(), tedy z téže simulace, jakou kreslí
+           obrazovka Runway. -->
+      <div class="deska-bok mt3" data-p="hpBokRunway" hidden>
+        <span class="lbl">Runway</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Balance</span><span class="v" data-p="brZustatek">0 Kč</span></div>
+          <div class="row"><span class="k">Monthly burn</span><span class="v" data-p="brOdtok">0 Kč</span></div>
+          <div class="row"><span class="k">Committed</span><span class="v" data-p="brJiste">0 Kč</span></div>
+          <div class="row"><span class="k">Weighted</span><span class="v" data-p="brVazene">0 Kč</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 3: co je na řadě. Živé zakázky s termínem seřazené
+           v čase, nejvýš pět. Delší seznam je obrazovka Deadlines
+           a ta existuje. -->
+      <div class="deska-bok mt3" data-p="hpBokNaRade" hidden>
+        <span class="lbl">Next up</span>
+        <div class="list tight mt1" data-p="hpNaRadeSeznam"></div>
       </div>
 
       <!-- CO TU STÁLO A PROČ TO ODEŠLO: rytá věta "Čísla jsou z Cash,

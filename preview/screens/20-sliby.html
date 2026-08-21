@@ -41,6 +41,18 @@
      pro Runway stojí v boku, tedy v dráze kontextu, ne v čele: jsou to
      čísla o seznamu, ne seznam.
 
+     TŘI BOKY V OBOU POLOHÁCH, tedy pět sloupců na 1920
+     (docs/20-upgrade.md, rozhodnutí 1). První bok je volič a Dnešek
+     a stojí v obou polohách stejně. Druhý a třetí mění obsah s polohou,
+     protože se mění i otázka:
+
+       Slíbeno   Due, tedy rozpad podle blízkosti termínu, a Recently done
+       Nabídky   Win rate a Runway sample
+
+     Do 21. srpna byl druhý bok schovaný v poloze Slíbeno a třetí nebyl
+     vůbec, takže na 1920 zůstaly dva sloupce prázdné. Obsah do nich píše
+     moduly/40-obchod.js, tady leží jen návrhová pravda pro galerii.
+
      Filtr Já a Všichni sedí u popisku obrazovky a kreslí se, jen když
      přístroj o víc lidech opravdu ví. Přepínač, který nemá co přepínat,
      je šum.
@@ -188,6 +200,22 @@
      tak si mezi voličem a Dneškem drží týž krok jako sekce pod hlavičkou.
      Na desce ho mřížka odsune do vlastní dráhy a odsazení dělá totéž. */
   .s-sliby .deska-bok .dnesek { margin-top: var(--s3); }
+
+  /* PROKLAD V BOKU JE STEJNÝ NA OBOU ZAŘÍZENÍCH. preview/app.css zvedá
+     proklad v postranní dráze na 1,45 (oddíl PROKLAD V POSTRANNÍ DRÁZE),
+     jenže jen tam, kde dráha existuje, tedy od prahu desky. Na telefonu
+     tím zůstalo 14/20, tedy 1,43, a povrch téže součástky se rozešel:
+     brána preview/shoda.js změřila řádek boku 36,0 bodu na 402 proti
+     36,3 na 1440, a na čtyřřádkovém boku z toho bylo 160 proti 161,2.
+     Proklad je přitom povrch, a ten se lišit nesmí (03-design.md, oddíl
+     ZÁVAZNÉ PRAVIDLO: telefon a stůl vypadají stejně).
+
+     Tady se proto srovnává na 1,45 bez ohledu na šířku. Není to mediální
+     dotaz a nic nepřebíjí: na desce vyhraje pravidlo z app.css, které má
+     tutéž hodnotu, na telefonu platí tohle. Až srovná proklad ryté věty
+     sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
+     řádek bez následku. */
+  .s-sliby .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
 </style>
 <div class="phone">
   <div class="screen s-sliby">
@@ -204,9 +232,9 @@
           <span class="lbl">Pending</span>
           <span class="filtr" data-p="filtr">
             <button class="kdo on" type="button" data-akce="kdo" data-kdo="ja"
-                    aria-pressed="true">Já</button>
+                    aria-pressed="true">Mine</button>
             <button class="kdo" type="button" data-akce="kdo" data-kdo="vsichni"
-                    aria-pressed="false">Všichni</button>
+                    aria-pressed="false">Everyone</button>
           </span>
         </div>
       </div>
@@ -216,14 +244,15 @@
            bez odpovědi. Jednotku píše modul, protože se s polohou mění
            i veličina. Vedle čísla stojí štítek s tím, co hoří. -->
       <div class="pair mt3">
-        <span class="lbl" data-p="hlavaPopis">Visí na mně</span>
+        <span class="lbl" data-p="hlavaPopis">On me</span>
         <div class="hstack">
           <div class="hero" data-p="hlava"><span data-p="hlavaCislo">3</span><span
-               class="unit" data-p="hlavaJednotka">sliby</span></div>
-          <span class="q-chip mala varovani znameni" data-p="znameniStav"><i class="tecka"></i><span data-p="znameni">2 hoří dnes</span></span>
+               class="unit" data-p="hlavaJednotka">promises</span></div>
+          <span class="q-chip mala varovani znameni" data-p="znameniStav"><i class="tecka"></i><span data-p="znameni">2 due today</span></span>
         </div>
       </div>
 
+      <!-- BOK 1: volič a Dnešek. Stojí v obou polohách stejně. -->
       <div class="deska-bok">
 
         <!-- Volič o dvou polohách. Drážka s jezdcem z katalogu doktríny:
@@ -231,28 +260,28 @@
              neviditelné rozšíření cíle na 44 bodů průhledným rámem, tedy
              dvě věci, které se z knihoven převzít nedaly. -->
         <div class="volic mt3" data-rada="poloha" style="--segu:2"
-             role="group" aria-label="Co visí">
+             role="group" aria-label="What is pending">
           <i class="jezdec" aria-hidden="true"></i>
           <button class="seg on" type="button" data-akce="poloha" data-id="sliby"
-                  aria-pressed="true">Slíbeno</button>
+                  aria-pressed="true">Promises</button>
           <button class="seg" type="button" data-akce="poloha" data-id="nabidky"
-                  aria-pressed="false">Nabídky</button>
+                  aria-pressed="false">Proposals</button>
         </div>
 
         <div class="dnesek">
-          <span class="lbl">Dnešek</span>
+          <span class="lbl">Today</span>
           <!-- Řádky jsou 44 bodů, ne hustých 36, jaké měly na Panelu.
                Řádek s Inboxem někam vede, takže je to cíl dotyku, a ten má
                podle doktríny (03-design.md, Přístupnost bod 9) 44 bodů.
                Hustá hustota je pro řádky, na které se neťuká. -->
           <div class="list" data-p="dnesek">
             <div class="row">
-              <span class="k">Podklad k faktuře 002</span>
-              <span class="v muted">dnes</span>
+              <span class="k">Invoice draft 002</span>
+              <span class="v muted">today</span>
             </div>
             <div class="row" data-go="hromadka">
-              <span class="k">V Inboxu</span>
-              <span class="v muted">3 zápisy</span>
+              <span class="k">In Inbox</span>
+              <span class="v muted">3 notes</span>
             </div>
           </div>
         </div>
@@ -265,78 +294,82 @@
 
         <div class="q-polozka klik slib" data-akce="splnit" data-id="s2">
           <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
-                  aria-label="Splněno" data-akce="splnit" data-id="s2"><i class="znak"></i></button>
+                  aria-label="Done" data-akce="splnit" data-id="s2"><i class="znak"></i></button>
           <span class="telo">
-            <span class="co">Připomenout nabídku</span>
-            <span class="komu">Klient B, <b class="majitel" data-akce="prirad" data-id="s2">David</b></span>
+            <span class="co">Follow up on the proposal</span>
+            <span class="komu">Client B, <b class="majitel" data-akce="prirad" data-id="s2">David</b></span>
           </span>
-          <span class="akce"><span class="q-chip mala varovani">dnes</span></span>
+          <span class="akce"><span class="q-chip mala varovani">today</span></span>
         </div>
 
         <div class="q-polozka klik slib" data-akce="splnit" data-id="s3">
           <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
-                  aria-label="Splněno" data-akce="splnit" data-id="s3"><i class="znak"></i></button>
+                  aria-label="Done" data-akce="splnit" data-id="s3"><i class="znak"></i></button>
           <span class="telo">
-            <span class="co">Podklad k faktuře 002</span>
+            <span class="co">Invoice draft 002</span>
             <span class="komu"><b class="majitel" data-akce="prirad" data-id="s3">David</b></span>
           </span>
-          <span class="akce"><span class="q-chip mala varovani">dnes</span></span>
+          <span class="akce"><span class="q-chip mala varovani">today</span></span>
         </div>
 
         <div class="q-polozka klik slib" data-akce="splnit" data-id="s1">
           <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="false"
-                  aria-label="Splněno" data-akce="splnit" data-id="s1"><i class="znak"></i></button>
+                  aria-label="Done" data-akce="splnit" data-id="s1"><i class="znak"></i></button>
           <span class="telo">
-            <span class="co">Poslat náhled</span>
-            <span class="komu">Klient A, <b class="majitel" data-akce="prirad" data-id="s1">Max</b></span>
+            <span class="co">Send the preview</span>
+            <span class="komu">Client A, <b class="majitel" data-akce="prirad" data-id="s1">Max</b></span>
           </span>
-          <span class="akce"><span class="q-chip mala varovani">zítra</span></span>
+          <span class="akce"><span class="q-chip mala varovani">tomorrow</span></span>
         </div>
 
         <div class="q-polozka klik slib hotovo" data-akce="splnit" data-id="s4">
           <button class="q-zatrzitko" type="button" role="checkbox" aria-checked="true"
-                  aria-label="Splněno" data-akce="splnit" data-id="s4"><i class="znak"></i></button>
+                  aria-label="Done" data-akce="splnit" data-id="s4"><i class="znak"></i></button>
           <span class="telo">
-            <span class="co">Poslat podklad k faktuře za červenec</span>
+            <span class="co">Send the July invoice draft</span>
             <span class="komu"><b class="majitel" data-akce="prirad" data-id="s4">David</b></span>
           </span>
-          <span class="akce"><span class="q-chip mala uspech">splněno</span></span>
+          <span class="akce"><span class="q-chip mala uspech">done</span></span>
         </div>
 
       </div>
 
-      <!-- Druhý kus boku. Kontext k seznamu, tedy úspěšnost, na čem obchod
-           padá, a vzorek pro Runway. Kreslí se jen v poloze Nabídky:
-           u slibů se nic z toho neměří, takže ve fragmentu, kde volič
-           stojí na Slíbeno, je schovaný. Obě polohy naráz ukázat nejde
+      <!-- BOK 2: čísla o seznamu. V poloze Slíbeno rozpad podle blízkosti
+           termínu, v Nabídkách úspěšnost a to, na čem obchod padá.
+           Obsah přehazuje modul, ne značky: obě polohy naráz ukázat nejde
            a galerie má ukazovat tu, na které se obrazovka otvírá. -->
-      <div class="deska-bok" data-p="kontext" hidden>
+      <div class="deska-bok mt3" data-p="kontext">
         <div class="stats divided">
           <div class="stat">
-            <div class="n tab">50 %</div>
-            <span class="lbl" title="Podíl přijatých z rozhodnutých nabídek">Úspěšnost</span>
+            <div class="n tab">0</div>
+            <span class="lbl">Overdue</span>
           </div>
           <div class="stat">
-            <div class="n">Cena</div>
-            <span class="lbl" title="Nejčastější důvod odmítnutí">Padá na</span>
+            <div class="n tab">2</div>
+            <span class="lbl">Due today</span>
+          </div>
+          <div class="stat">
+            <div class="n tab">1</div>
+            <span class="lbl">This week</span>
           </div>
         </div>
-        <div class="hstack mt2">
-          <span class="lbl nowrap">Vzorek</span>
-          <div class="phases vzorek grow" role="img"
-               aria-label="Vzorek pro Runway, 2 z 5 odpovězených nabídek, váha je cizí odhad">
-            <i class="done"></i><i class="done"></i><i></i><i></i><i></i>
+      </div>
+
+      <!-- BOK 3: co je za mnou, nebo čemu ve výhledu věřit. Odškrtnutý
+           slib propadne pod seznam a je z něj doklad; tady je vidět, že
+           se něco stalo, aniž by se muselo rolovat. -->
+      <div class="deska-bok mt3" data-p="kontext2">
+        <span class="lbl">Recently done</span>
+        <div class="list tight mt1">
+          <div class="row">
+            <span class="k">Send the July invoice draft</span>
+            <span class="v muted">Aug 5</span>
           </div>
-          <span class="lbl nowrap">2 z 5</span>
-        </div>
-        <div class="pod mt1">
-          Runway zatím váží nabídky cizím odhadem, 40 %. Tvoje číslo nastoupí
-          od pěti odpovědí, chybí 3 odpovědi.
         </div>
       </div>
 
       <div class="center mt3 roste1">
-        <button class="q-btn plny akcent" data-akce="novy"><span data-p="akce">Slíbit</span></button>
+        <button class="q-btn plny akcent" data-akce="novy"><span data-p="akce">Promise</span></button>
       </div>
 
     </div>

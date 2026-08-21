@@ -1,11 +1,21 @@
 <!-- Karta klienta, vytažená z kartotéky a položená na desku. Odpovídá na
      jednu otázku: mám se ozvat, a s čím.
 
-     Jsou to dvě karty (Card) z knihovny. První je, kdo to je: osoba
+     ČELO A TŘI BOKY. V ČELE stojí karta (Card) s tím, kdo to je: osoba
      (User) s medailonkem, štítek s tím, jak dávno bylo ticho, pruh
      (LinearProgress) s teplem vztahu, dvě čísla, štítek platební
-     morálky a další krok. Druhá je, co se s ním dělo: zakázky a časová
-     osa (Timeline).
+     morálky a další krok. Pod ní seznam zakázek, protože to je hlavní
+     čtení obrazovky. Do boků jde kontext k němu, každý po jedné dráze
+     (docs/20-upgrade.md, rozhodnutí 1), takže na 1920 stojí pět sloupců:
+
+       Open           co mezi námi ještě není dořešené, tedy nezaplacené
+                      faktury, otevřené sliby a nabídky bez odpovědi
+       What happened  časová osa (Timeline) se stopami v datech
+       Contact        adresa, slib a smazání karty
+
+     Do 21. srpna byly karty dvě pod sebou a osa i kontakt visely v ČELE.
+     Na 1920 tím zůstaly tři sloupce prázdné a osa se lámala na 564
+     bodech, přestože je to sloupec dvojic, ne próza.
 
      Platební morálka není historka, je to vlastnost klienta, tak stojí
      jako štítek u čísel, ne ve vyprávění. Otevřená faktura po
@@ -28,16 +38,11 @@
 
      Další krok je jedna věta. Slib s termínem má přednost před krokem
      zakázky, protože slib je závazek vůči člověku, kdežto krok je
-     poznámka pro mě. Dole vlevo kontakt jako odkaz do pošty, vpravo
-     tlačítko, kterým slib vzniká.
+     poznámka pro mě. V boku Contact je kontakt jako odkaz do pošty
+     a tlačítko, kterým slib vzniká.
 
-     Zbylé místo padá dvě ku jedné do druhé karty a pod spodní řádek,
-     takže tlačítko sedí nízko u palce a nad lištou zůstává vzduch.
-
-     Psát se tady zatím nedá nic, jediný úkon je Slíbit. Až se karta
-     sloučí do rozbalené karty v kartotéce, přenese se tělo celé: nic
-     uvnitř nevisí na výšce displeje, jen tři třídy růstu, které se
-     v seznamu zahodí. -->
+     Psát se tady zatím nedá nic, jediné úkony jsou Promise a smazání
+     karty. -->
 <style>
   /* Chybějící karta proti obsazenému stavu. Ruční značku hidden systém
      nemá, a tady na ní visí víc než jinde: tělo i hláška o chybějící kartě
@@ -110,26 +115,37 @@
   .s-klient .q-osa-radek:last-child .q-osa-obsah { padding-bottom: 0; }
   .s-klient .q-osa-obsah .co { overflow-wrap: anywhere; }
 
-  /* Tělo obrazovky je jeden kus, ne pět kusů na desce. Sloupec proto, aby
-     si zbylé místo rozdělil uvnitř sebe: bez toho zůstala celá čtvrtina
-     desky jako díra pod kontaktem. Rozdělí se dvě ku jedné, dvě třetiny
-     do druhé karty a třetina pod spodní řádek, aby tlačítko nesedělo
-     značce v liště na hlavě.
+  /* Tělo obrazovky je jeden kus, ne pět kusů na desce. Zbylé místo si
+     rozdělí uvnitř sebe, jinak zůstane pod seznamem zakázek díra.
+     Roste se jen do plusu, takže u klienta s dvaceti zakázkami tohle
+     pravidlo stojí nula bodů.
 
-     Držet to uvnitř těla je zároveň příprava na sloučení do rozbalené
-     karty v kartotéce: až karta přestane být obrazovkou, jde tělo přenést
-     celé a jediné, co se zahodí, jsou tyhle tři třídy růstu. Nic z pořadí
-     ani z odsazení uvnitř na výšce displeje nevisí. Roste se jen do plusu,
-     takže u klienta s dvaceti zakázkami tohle pravidlo stojí nula bodů. */
+     Boky uvnitř těla nejsou a být nemůžou: mřížku desky rozdává
+     preview/app.css podle značky .deska-bok u přímého potomka plochy,
+     takže bok schovaný v obalu by zůstal v ČELE. Schovává je proto
+     modul spolu s tělem, ne tenhle obal. */
   .s-klient [data-p="telo"],
   .s-klient [data-p="chybi"] { display: flex; flex-direction: column; flex-grow: 1; }
-  .s-klient [data-p="druha"] { flex-grow: 2; }
-  /* Spodní řádek roste taky, ale obsah si drží u horní hrany. Bez toho by
-     se kontakt s tlačítkem svezly doprostřed vlastní mezery a od karty
-     se zakázkami by se odtrhly. */
-  .s-klient .pata { flex-grow: 1; align-items: flex-start; }
   /* Chybějící karta je celá zpráva, tak stojí uprostřed volné desky. */
   .s-klient [data-p="chybi"] > .prazdno { margin-top: auto; margin-bottom: auto; }
+  /* Řádek v boku. Popisek vlevo, číslo vpravo, hodnota se nezalamuje. */
+  .s-klient .deska-bok .list .v { flex: none; text-align: right; }
+
+  /* PROKLAD V BOKU JE STEJNÝ NA OBOU ZAŘÍZENÍCH. preview/app.css zvedá
+     proklad v postranní dráze na 1,45 (oddíl PROKLAD V POSTRANNÍ DRÁZE),
+     jenže jen tam, kde dráha existuje, tedy od prahu desky. Na telefonu
+     tím zůstalo 14/20, tedy 1,43, a povrch téže součástky se rozešel:
+     brána preview/shoda.js změřila řádek boku 36,0 bodu na 402 proti
+     36,3 na 1440, a na čtyřřádkovém boku z toho bylo 160 proti 161,2.
+     Proklad je přitom povrch, a ten se lišit nesmí (03-design.md, oddíl
+     ZÁVAZNÉ PRAVIDLO: telefon a stůl vypadají stejně).
+
+     Tady se proto srovnává na 1,45 bez ohledu na šířku. Není to mediální
+     dotaz a nic nepřebíjí: na desce vyhraje pravidlo z app.css, které má
+     tutéž hodnotu, na telefonu platí tohle. Až srovná proklad ryté věty
+     sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
+     řádek bez následku. */
+  .s-klient .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
 </style>
 <div class="phone">
   <div class="screen s-klient">
@@ -150,114 +166,133 @@
         <div class="prazdno">
           <!-- Značka modulu, táž kresba jako v nabídce a liště. -->
           <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5h17v10h-17z"/><path d="M3.5 10.5l2.5-4h12l2.5 4"/><path d="M9.5 14h5"/></svg>
-          <b>Karta tu není</b>
-          Nejspíš byla smazaná. Vrať se do kartotéky a vyber jinou.
+          <b>No such card</b>
+          It was probably deleted. Go back and pick another one.
         </div>
       </div>
 
+      <!-- ČELO: kdo to je a co pro něj dělám. -->
       <div data-p="telo">
 
-        <!-- První karta: kdo to je a jak je nám spolu. -->
         <div class="q-karta mt2">
           <div class="q-karta-hlava">
             <span class="q-osoba">
-              <span class="q-avatar" data-p="znak">KA</span>
+              <span class="q-avatar" data-p="znak">CA</span>
               <span class="telo">
-                <span class="jmeno" data-p="jmeno">Klient A</span>
-                <span class="popis" data-p="odkud">Doporučení, Brno</span>
+                <span class="jmeno" data-p="jmeno">Client A</span>
+                <span class="popis" data-p="odkud">Referral, Brno</span>
               </span>
             </span>
-            <span class="q-chip mala" data-p="kontakt">Dnes</span>
+            <span class="q-chip mala" data-p="kontakt">Today</span>
           </div>
 
           <div class="q-pruh vztah" data-p="teplomer" role="img"
-               aria-label="Teplo vztahu, poslední kontakt dnes, lhůta 90 dní">
+               aria-label="Relationship warmth, last contact today, limit 90 days">
             <i class="dil" style="--hodnota:100%"></i>
           </div>
 
           <div class="q-karta-telo">
             <div class="stats divided">
               <div class="stat">
-                <div class="n tab" data-p="utratil">30 000</div>
-                <span class="lbl">Utratil</span>
+                <div class="n tab" data-p="utratil">30,000</div>
+                <span class="lbl">Spent</span>
               </div>
               <div class="stat">
                 <div class="n tab" data-p="zakazek">1</div>
-                <span class="lbl">Zakázky</span>
+                <span class="lbl">Jobs</span>
               </div>
             </div>
 
             <div class="hstack mt3">
-              <span class="q-chip mala uspech" data-p="plati">Platí včas</span>
+              <span class="q-chip mala uspech" data-p="plati">Pays on time</span>
             </div>
 
             <div class="pair mt3">
-              <span class="lbl">Další krok</span>
-              <div class="txt" data-p="krok">Poslat náhled Klientovi A, zítra</div>
+              <span class="lbl">Next step</span>
+              <div class="txt" data-p="krok">Send the preview to Client A, tomorrow</div>
             </div>
           </div>
         </div>
 
-        <!-- Druhá karta: co se s ním dělo. Zakázky a časová osa jsou
-             jedna otázka ve dvou pohledech, tak sedí na jedné ploše. -->
-        <div class="q-karta mt2" data-p="druha">
-          <div class="q-karta-telo">
-            <span class="lbl">Zakázky</span>
-            <!-- Řádky jsou 44 bodů, ne hustých 36: každý vede na zakázku,
-                 takže je to cíl dotyku a ten má podle doktríny (03-design.md,
-                 Přístupnost bod 9) 44 bodů. -->
-            <div class="list" data-p="zakazky">
-              <div class="row" data-go="zakazka" data-id="z001">
-                <span class="k">001 Zakázka 001</span>
-                <span class="v tab">60 000</span>
-              </div>
-            </div>
-
-            <span class="lbl mt3">Co se dělo</span>
-            <div class="q-osa mt1" data-p="osa">
-              <div class="q-osa-radek ted">
-                <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
-                <div class="q-osa-obsah">
-                  <div class="cas">Dnes</div>
-                  <div class="co">Zápis z hovoru</div>
-                </div>
-              </div>
-              <div class="q-osa-radek">
-                <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
-                <div class="q-osa-obsah">
-                  <div class="cas">Před 6 dny</div>
-                  <div class="co">Fáze stavba, 001</div>
-                </div>
-              </div>
-              <div class="q-osa-radek">
-                <div class="q-osa-sloupec"><i class="q-osa-bod"></i></div>
-                <div class="q-osa-obsah">
-                  <div class="cas">Před 20 dny</div>
-                  <div class="co">Nabídka odeslána</div>
-                </div>
-              </div>
-            </div>
+        <!-- Hlavní čtení obrazovky. Řádky jsou 44 bodů, ne hustých 36:
+             každý vede na zakázku, takže je to cíl dotyku a ten má podle
+             doktríny (03-design.md, Přístupnost bod 9) 44 bodů. -->
+        <span class="lbl mt3">Jobs</span>
+        <div class="list" data-p="zakazky">
+          <div class="row" data-go="zakazka" data-id="z001">
+            <span class="k">001 Job 001</span>
+            <span class="v tab">60,000</span>
           </div>
         </div>
 
-        <div class="hstack between pata mt3">
+      </div>
+
+      <!-- BOK 1: co mezi námi ještě není dořešené. Tři fronty z tří
+           kolekcí, každá odpověď na tutéž otázku. Nevystavená práce se
+           nepočítá, ta patří do Jobs. -->
+      <div class="deska-bok mt3" data-p="bokOtevrene">
+        <span class="lbl">Open</span>
+        <div class="list tight" data-p="clOtevrene">
+          <div class="row"><span class="k">Unpaid invoices</span><span class="v tab">1</span></div>
+          <div class="row"><span class="k">Of that overdue</span><span class="v muted">0</span></div>
+          <div class="row"><span class="k">Owed</span><span class="v tab">30,000</span></div>
+          <div class="row"><span class="k">Open promises</span><span class="v tab">1</span></div>
+          <div class="row"><span class="k">Proposals out</span><span class="v tab">0</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 2: co se s ním dělo. Časová osa se skládá ze stop, které po
+           sobě klient v datech nechal, tedy z téže hromádky, ze které se
+           počítá poslední kontakt v hlavě karty. -->
+      <div class="deska-bok mt3" data-p="bokHistorie">
+        <span class="lbl">What happened</span>
+        <div class="q-osa mt1" data-p="osa">
+          <div class="q-osa-radek ted">
+            <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
+            <div class="q-osa-obsah">
+              <div class="cas">Today</div>
+              <div class="co">Call note</div>
+            </div>
+          </div>
+          <div class="q-osa-radek">
+            <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
+            <div class="q-osa-obsah">
+              <div class="cas">6 days ago</div>
+              <div class="co">Phase build, 001</div>
+            </div>
+          </div>
+          <div class="q-osa-radek">
+            <div class="q-osa-sloupec"><i class="q-osa-bod"></i></div>
+            <div class="q-osa-obsah">
+              <div class="cas">20 days ago</div>
+              <div class="co">Proposal sent</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOK 3: co se s tím dá udělat. Kontakt je odkaz do pošty, ne
+           tlačítko: napsat mail je odchod z appky a odchod se nenabízí
+           tlačítkem, které vypadá jako hlavní úkon karty.
+
+           Smazat kartu. Sklopná krytka nad spínačem skončila s metaforou
+           přístroje (03-design.md, tabulka Co se stalo se starými
+           předměty: krytka je teď potvrzení ve vysunuté ploše).
+           Nevratná akce se proto potvrzuje výběrem, tedy týmž zařízením,
+           jakým se v appce potvrzuje všechno ostatní, a tlačítko nese
+           barvu pozor, protože barva tady něco znamená. -->
+      <div class="deska-bok mt3" data-p="bokKontakt">
+        <span class="lbl">Contact</span>
+        <div class="hstack between mt1">
           <a class="kontaktni" data-p="mail" href="mailto:pavel@example.cz">
-            <span class="lbl">Napsat</span>
+            <span class="lbl">Write</span>
             <span class="adresa" data-p="adresa">pavel@example.cz</span>
           </a>
-          <button class="q-btn plny akcent" data-akce="slib">Slíbit</button>
+          <button class="q-btn plny akcent" data-akce="slib">Promise</button>
         </div>
-
-        <!-- Smazat kartu. Sklopná krytka nad spínačem skončila s metaforou
-             přístroje (03-design.md, tabulka Co se stalo se starými
-             předměty: krytka je teď potvrzení ve vysunuté ploše).
-             Nevratná akce se proto potvrzuje výběrem, tedy týmž
-             zařízením, jakým se v appce potvrzuje všechno ostatní, a
-             tlačítko nese barvu pozor, protože barva tady něco znamená. -->
         <div class="hstack mt3">
-          <button class="q-btn obrys pozor" data-akce="smazKlienta">Smazat kartu</button>
+          <button class="q-btn obrys pozor" data-akce="smazKlienta">Delete card</button>
         </div>
-
       </div>
 
     </div>

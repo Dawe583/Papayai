@@ -90,12 +90,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Počet česky. Jedna zakázka, dvě zakázky, pět zakázek. */
-  function kusy(n, jeden, dva, pet) {
-    if (n === 1) return n + ' ' + jeden;
-    if (n >= 2 && n <= 4) return n + ' ' + dva;
-    return n + ' ' + pet;
-  }
-
   /** Prázdný stav se značkou vlastního modulu. Třetí parametr kam je
       nepovinný: značka se bere doslova z D.MODULY, jen se zvětší,
       takže je to týž aparát jako v nabídce a liště. */
@@ -107,15 +101,59 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
 
-  /** Číslo z pole. Bere se tabulkový zápis s mezerami v tisících, protože
-      appka ho tak sama vypisuje a člověk ho po ní opravuje. */
+  /** Číslo z pole. Bere se tabulkový zápis, jak ho appka sama vypisuje
+      a jak ho po ní člověk opravuje.
+
+      ČÁRKA JE ODDĚLOVAČ TISÍCŮ, NE DESETINNÁ. Do 21. srpna se tisíce
+      psaly mezerou (43 773) a čárka mohla být jedině desetinná, tak se
+      měnila na tečku. Od anglické formátové vrstvy v data.js píše appka
+      43,773, a ta stará náhrada by z toho udělala 43.773, tedy necelých
+      čtyřiačtyřicet korun místo skoro čtyřiačtyřiceti tisíc. Sáhlo by to
+      na ceník v Settings a projevilo by se to až na nabídce klientovi.
+
+      Rozhodnutí: čárka se ZAHAZUJE jako každý jiný oddělovač tisíců
+      a desetinná se píše tečkou. Není to volba mezi dvěma pravidly
+      podle počtu číslic za čárkou (tři a nic dalšího znamená tisíce),
+      protože takové pravidlo je uhodnutí a u 1,500 se uhodne špatně:
+      člověk, který myslel jeden a půl, dostane patnáct set. Appka od
+      téhle chvíle desetinnou čárku nikde nevypisuje, takže se nemá kde
+      vzít, a pole jsou stejně celočíselná (koruny a procenta).
+
+      Mezera i nedělitelná mezera se zahazují dál: staré zálohy je
+      v hodnotách mají a člověk je píše po paměti. */
   function cisloZPole(pole) {
     if (!pole) return NaN;
-    var syrove = String(pole.value).replace(/[\s\u00a0]/g, '').replace(',', '.');
+    var syrove = String(pole.value).replace(/[\s\u00a0,]/g, '');
     if (!syrove) return NaN;
     var n = Number(syrove);
     return isFinite(n) ? n : NaN;
   }
+
+  /* ZKOUŠKA ODDĚLOVAČŮ. Běží při skládání modulu, stojí pár mikrosekund
+     a hlásí se do konzole, kterou hlídají brány (shoda.js a projdi.js
+     počítají chyby v konzoli). Je tu proto, že vada, kterou ošetřuje, je
+     tichá: špatně přečtené číslo se nikde neprojeví jako chyba, jen se
+     o tři řády liší, a všimne si toho až klient na nabídce. */
+  (function zkouskaCisla() {
+    var vzorky = [
+      ['43,773', 43773],
+      ['43 773', 43773],
+      ['43\u00a0773', 43773],
+      ['2,000,000', 2000000],
+      ['30', 30],
+      ['1,500', 1500],
+      ['', NaN]
+    ];
+    for (var i = 0; i < vzorky.length; i++) {
+      var dostal = cisloZPole({ value: vzorky[i][0] });
+      var cekam = vzorky[i][1];
+      var sedi = (cekam !== cekam) ? (dostal !== dostal) : (dostal === cekam);
+      if (!sedi) {
+        console.error('cisloZPole: z "' + vzorky[i][0] + '" vyšlo ' + dostal +
+          ', čekalo se ' + cekam);
+      }
+    }
+  })();
 
   /** Zapíše hodnotu do pole, ale ne pod rukou. Kresli běží i uprostřed
       psaní, a přepsat rozepsané číslo je horší než ho chvíli neformátovat. */
@@ -140,7 +178,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function datumSRokem(s) {
     if (!s) return '';
-    return D.datum(s) + ' ' + D.zDne(s).getFullYear();
+    // Čárka před rokem je anglický tvar: August 15, 2026. Měsíc a den
+    // skládá D.datum() v data.js, tady se dopisuje jen rok.
+    return D.datum(s) + ', ' + D.zDne(s).getFullYear();
   }
 
   // ============================================================
@@ -225,7 +265,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     D.zmen(function (d) { d.nastaveni.sloty = sloty; });
   }
 
-  var POPIS_SLOTU = ['První zleva', 'Druhý', 'Třetí', 'Čtvrtý'];
+  var POPIS_SLOTU = ['First from the left', 'Second', 'Third', 'Fourth'];
 
   /** Zapnutí a vypnutí modulu. Poslední zapnutý se vypnout nedá: lišta má
       vždycky čtyři sloty a prázdná nabídka by byla slepá ulička. */
@@ -235,7 +275,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (vypina && zap.length <= 1) {
       P.zamitni(prvek);
       Z.cvak('chyba');
-      rekni('Aspoň jeden modul musí zůstat');
+      rekni('At least one module has to stay');
       return;
     }
     D.prepniModul(jm);
@@ -297,8 +337,40 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '</span></span>' +
       '<span class="telo"><span class="lbl">' + esc(m.jm) + '</span></span>' +
       (edit ? '<span class="akce"><span class="q-chip mala prijel' +
-        (vyp ? '' : ' uspech') + '">' + (vyp ? 'Vypnuto' : 'Zapnuto') + '</span></span>' : '') +
+        (vyp ? '' : ' uspech') + '">' + (vyp ? 'Off' : 'On') + '</span></span>' : '') +
       '</span></button>';
+  }
+
+  /** Obsazení lišty do BOKU nabídky. Nabídka je mapa míst; lišta jsou
+      čtyři z nich, na které se dá sáhnout bez ní. Které to jsou, se
+      z mřížky značek přečíst nedá, protože ta je řadí podle modulů,
+      ne podle slotů. */
+  function kodListy() {
+    return '<span class="lbl">In the dock</span>' +
+      '<div class="list tight mt1">' +
+      slotyPole().map(function (kam, i) {
+        var m = modulPodle(kam);
+        return '<div class="row"><span class="k">' + esc(POPIS_SLOTU[i]) + '</span>' +
+          '<span class="v">' + esc(m ? m.jm : kam) + '</span></div>';
+      }).join('') +
+      '</div>';
+  }
+
+  /** Fronty do BOKU nabídky. Odznak v rohu značky nese číslo, tady stojí
+      jménem: kolik čeká, se z dvanácti značek přečte jedině tak, že se
+      projdou všechny. Prázdné fronty se nevypisují, prázdno se řekne
+      větou; nula u každého modulu je dvanáct nul a žádná zpráva. */
+  function kodFront() {
+    var radky = zapnuteModuly().map(function (m) {
+      var n = ceka(m.kam);
+      if (!n) return '';
+      return '<div class="row"><span class="k">' + esc(m.jm) + '</span>' +
+        '<span class="v tab">' + n + '</span></div>';
+    }).filter(function (x) { return x; });
+    return '<span class="lbl">Waiting</span>' +
+      (radky.length
+        ? '<div class="list tight mt1">' + radky.join('') + '</div>'
+        : '<div class="pod mt1">Nothing is waiting.</div>');
   }
 
   function kresliNabidku(el) {
@@ -329,8 +401,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // než co řekla. V úpravě je to popis stavu, ten svítí vždycky.
     ukaz(el, 'prazdno', !zap.length);
     pis(el, 'napoveda', edit
-      ? 'Ťuknutí modul vypne a zapne.'
-      : 'Podržením řádku zapneš a vypneš moduly.');
+      ? 'A tap switches the module on and off.'
+      : 'Hold a row to switch modules on and off.');
     ukaz(el, 'napoveda', !!zap.length &&
       (edit || D.db.nastaveni.naselUpravy !== true));
     // Páčka Den a Noc vedle nápovědy. Stejná jediná cesta stavu jako
@@ -339,11 +411,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // každém vykreslení, protože skin může mezitím přehodit systém.
     var packa = el.querySelector('[data-akce="packa"][data-klic="tma"]');
     if (packa) packa.setAttribute('aria-checked', stavPacky('tma') ? 'true' : 'false');
-    pis(el, 'skinPopis', stavPacky('auto') ? 'podle systému' : 'ručně');
+    pis(el, 'skinPopis', stavPacky('auto') ? 'follows the system' : 'set by hand');
     // Cesta do úpravy pro toho, kdo podržení nesvede: čtečky a spínače
     // posílají jen prostý klik. Tlačítko je vizuálně schované a v úpravě
     // zhasne, protože už není kam vést.
     ukaz(el, 'uprava', !edit);
+
+    // BOK nabídky. Kreslí se i v úpravě: obsazení lišty se úpravou mění
+    // (vypnutý modul ze slotu vypadne) a fronty se nemění vůbec.
+    slozeni(p(el, 'nabidkaLista'), kodListy());
+    slozeni(p(el, 'nabidkaFronty'), kodFront());
   }
 
   function konecUprav(el) {
@@ -555,7 +632,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** Zpátky pod systém. Chodí se sem ťuknutím na popisek páčky skinu,
       tedy tam, kde je i napsáno, že přístroj systém zrovna sleduje. */
   function skinPodleSystemu() {
-    if (stavPacky('auto')) { rekni('Skin už jde podle systému'); return; }
+    if (stavPacky('auto')) { rekni('Skin already follows the system'); return; }
     D.nastav('skin', 'auto');
     var a = A();
     if (a) a.nastavRezimy();
@@ -564,7 +641,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Po nasazení režimů se kreslí znovu, teď už pravda.
     projev();
     Z.cvak('kov');
-    rekni('Skin podle systému');
+    rekni('Skin follows the system');
   }
 
   /** Dlouhé podržení páčky skinu vrátí skin pod systém. Druhá cesta
@@ -620,7 +697,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // se musí říct, jinak by se cesta zpátky hledala v systému.
       var slo = stavPacky('auto');
       if (a) a.skin(byl ? 'skin-den' : 'skin-noc');
-      if (slo) rekni('Skin ručně, popiskem zpátky pod systém');
+      if (slo) rekni('Skin set by hand, the label puts it back under the system');
     } else if (klic === 'svetlo') {
       D.nastav('svetlo', !byl);
       // iOS se na náklon ptá a odpoví jen na dotaz z doteku, takže
@@ -636,8 +713,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (a) a.nastavRezimy();
     } else {
       D.nastav(klic, !byl);
-      if (klic === 'mikrofon' && !byl) rekni('Na mikrofon se appka zeptá při prvním zápisu');
-      if (klic === 'zamek') rekni(byl ? 'Zámek vypnutý' : 'Zamkne se při dalším otevření');
+      if (klic === 'mikrofon' && !byl) rekni('The app asks for the microphone at the first note');
+      if (klic === 'zamek') rekni(byl ? 'Lock off' : 'Locks on the next open');
     }
 
     Z.cvak('kov');
@@ -688,40 +765,45 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     kresliNastaveni(el);
   }
 
-  /** Český zápis data z drážky: "5. 8. 2026". Oddělovač je celý
-      nepovinný a je jedno jaký: tečka, čárka, lomítko, mezera, nic.
-      Volnost tu není pohodlí, je to podmínka, aby se datum dalo zapsat
-      na telefonu. Pole má inputmode="decimal", takže číselná klávesnice
-      nabízí oddělovač desetin, jenže ten je podle jazyka telefonu jednou
-      tečka a jednou čárka a mezeru nemá ani jedna. Kdyby se trvalo na
-      tečkách, člověk s iPhonem by zůstatek nedatoval vůbec.
-      Platí tedy "5. 8. 2026", "14 8 2026", "14,8,2026", "14/8/2026"
-      i slité "1482026". Slitý zápis se čte hladově, nejdřív dvouciferný
-      den: "1122026" je 11. 2. 2026, kdo myslí 1. prosinec, zapíše den
-      s nulou "01122026". Tečky se při psaní schválně nedoplňují: dokud
-      není dopsaný rok, nedá se poznat, jestli "148" je 14. 8. nebo
-      1. 4. 8..., a průběžná domněnka by lhala. Po uložení se pole
-      překreslí na tvar s tečkami, takže je hned vidět, jak přístroj
-      zápis přečetl. Vrací den YYYY-MM-DD, prázdný řetězec pro prázdné
-      pole a null pro zápis, který dnem není: 31. 2. se neopraví tiše,
-      zamítne se nahlas jako každá jiná nevzatá hodnota. */
-  function ctiCeskyDen(s) {
+  /** Psaný zápis data z drážky: "8/5/2026", tedy měsíc, den, rok.
+      Appka jde celá anglicky (docs/20-upgrade.md, rozhodnutí 5), a měsíc
+      první je anglické pořadí; do 21. srpna tu bylo české, tedy den první.
+      Číselný tvar, ne "Aug 5, 2026": tohle je jediné datum v appce, které
+      se PÍŠE, a psát jméno měsíce na telefonní číselné klávesnici nejde.
+      Čtený tvar drží D.datum() a ten jméno měsíce má.
+      Oddělovač je celý nepovinný a je jedno jaký: lomítko, tečka, čárka,
+      mezera, nic. Volnost tu není pohodlí, je to podmínka, aby se datum
+      dalo zapsat na telefonu. Pole má inputmode="decimal", takže číselná
+      klávesnice nabízí oddělovač desetin, jenže ten je podle jazyka
+      telefonu jednou tečka a jednou čárka a mezeru nemá ani jedna.
+      Platí tedy "8/5/2026", "8 5 2026", "8,5,2026", "8.5.2026"
+      i slité "852026". Slitý zápis se čte hladově, nejdřív dvouciferný
+      měsíc: "1122026" je 11. den dvanáctého měsíce 2026, kdo myslí
+      1. prosinec, zapíše měsíc s nulou "01122026". Oddělovače se při
+      psaní schválně nedoplňují: dokud není dopsaný rok, nedá se poznat,
+      jestli "148" je 14. měsíc (tedy nesmysl) nebo 1. a 4., a průběžná
+      domněnka by lhala. Po uložení se pole překreslí na tvar s lomítky,
+      takže je hned vidět, jak přístroj zápis přečetl. Vrací den
+      YYYY-MM-DD, prázdný řetězec pro prázdné pole a null pro zápis,
+      který dnem není: 2/31 se neopraví tiše, zamítne se nahlas jako
+      každá jiná nevzatá hodnota. */
+  function ctiPsanyDen(s) {
     var t = String(s || '').trim();
     if (!t) return '';
     var m = t.match(/^(\d{1,2})\s*[.,\/]?\s*(\d{1,2})\s*[.,\/]?\s*(\d{4})\s*\.?$/);
     if (!m) return null;
-    var d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
-    if (d.getFullYear() !== Number(m[3]) || d.getMonth() !== Number(m[2]) - 1 ||
-        d.getDate() !== Number(m[1])) return null;
+    var d = new Date(Number(m[3]), Number(m[1]) - 1, Number(m[2]));
+    if (d.getFullYear() !== Number(m[3]) || d.getMonth() !== Number(m[1]) - 1 ||
+        d.getDate() !== Number(m[2])) return null;
     return D.den(d);
   }
 
-  /** Den do drážky, česky a s rokem: 5. 8. 2026. Bez roku by loňský
+  /** Den do drážky, psaný a s rokem: 8/5/2026. Bez roku by loňský
       zůstatek vypadal jako letošní. */
-  function ceskyDen(s) {
+  function psanyDen(s) {
     if (!s) return '';
     var d = D.zDne(s);
-    return d.getDate() + '. ' + (d.getMonth() + 1) + '. ' + d.getFullYear();
+    return (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear();
   }
 
   /** Klíč ke kalendáři: otevře nativní výběr dne, který leží v drážce
@@ -754,7 +836,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function ulozHodnotu(el, pole) {
     var klic = pole.dataset.pole;
-    if (klic === 'zustatekKdy') { ulozDen(el, pole, ctiCeskyDen(pole.value)); return; }
+    if (klic === 'zustatekKdy') { ulozDen(el, pole, ctiPsanyDen(pole.value)); return; }
     if (klic === 'zustatekKdyKalendar') { ulozDen(el, pole, String(pole.value || '')); return; }
     if (klic.indexOf(CENIK) === 0) { ulozCenu(el, pole, klic.slice(CENIK.length)); return; }
     if (klic.indexOf(GH) === 0) { ulozGh(el, pole, klic.slice(GH.length)); return; }
@@ -825,9 +907,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       doPole(el, pole.dataset.pole, cena ? D.cislo(cena) : '');
     });
     pis(el, 'cenikPopis', cenik.Web
-      ? 'Ceník, web od ' + D.cislo(cenik.Web) + ' Kč'
-      : (vyplneno ? 'Ceník, ' + kusy(vyplneno, 'cena', 'ceny', 'cen')
-                  : 'Ceník, zatím prázdný'));
+      ? 'Price list, web from ' + D.cislo(cenik.Web) + ' Kč'
+      : (vyplneno ? 'Price list, ' + D.kusy(vyplneno, 'price')
+                  : 'Price list, empty'));
   }
 
   /** Daňový režim. Dvě polohy, protože paušální daň a zálohy jsou dvě
@@ -898,13 +980,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         '<label class="q-volba"><button class="q-radio" role="radio"' +
         ' aria-checked="' + (on ? 'true' : 'false') + '"' +
         ' data-akce="ja" data-kdo="' + esc(c.id) + '"' +
-        ' aria-label="U přístroje ' + esc(jm) + '"><i class="znak"></i></button>' +
+        ' aria-label="' + esc(jm) + ' at the device"><i class="znak"></i></button>' +
         '<span>' + esc(jm) + '</span></label>' +
         '<span class="v"><input class="psaci hodnota" type="text"' +
         ' data-pole="' + esc(GH + c.id) + '" maxlength="39"' +
         ' autocomplete="off" autocapitalize="off" spellcheck="false"' +
         ' placeholder="GitHub"' +
-        ' aria-label="Jméno na GitHubu, ' + esc(jm) + '"></span></div>';
+        ' aria-label="GitHub name, ' + esc(jm) + '"></span></div>';
     }).join('');
   }
 
@@ -923,7 +1005,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // zmizel, nebo jméno už patří někomu jinému. Druhá se musí říct
       // nahlas, protože z prázdného pole by nebylo poznat, co se stalo.
       odmitni(el, pole);
-      if (D.clovek(id)) rekni('Tohle jméno na GitHubu už někdo má');
+      if (D.clovek(id)) rekni('Someone already has that GitHub name');
       return;
     }
     pole.value = c.gh || '';
@@ -932,7 +1014,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // než kde se zapsalo. Bez překreslení by se změna ukázala až po
     // příštím otevření appky.
     projev();
-    if (c.gh !== zadane) rekni(c.gh ? 'Zapsáno jako ' + c.gh : 'Bez GitHubu');
+    if (c.gh !== zadane) rekni(c.gh ? 'Saved as ' + c.gh : 'No GitHub');
   }
 
   /** Lidé na displej. Popisek zavřené zásuvky nese to, kdo u přístroje
@@ -940,7 +1022,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       otevírat. Jméno na GitHubu tam nepatří: je to údaj, který se
       nastaví jednou a pak se na něj nekouká. */
   function kresliLidi(el) {
-    pis(el, 'lidePopis', 'Lidé, u přístroje ' + D.jmenoCloveka(D.ja()));
+    pis(el, 'lidePopis', 'People, ' + D.jmenoCloveka(D.ja()) + ' at the device');
     slozeni(p(el, 'lide'), radkyLidi());
     D.lide().forEach(function (c) {
       if (c && c.id) doPole(el, GH + c.id, c.gh || '');
@@ -951,12 +1033,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (id === D.ja()) {
       P.zamitni(prvek);
       Z.cvak('chyba');
-      rekni('U přístroje musí někdo sedět');
+      rekni('Someone has to be at the device');
       return;
     }
     if (!D.prepniJa(id)) return;
     Z.cvak('kov');
-    rekni('U přístroje ' + D.jmenoCloveka(id));
+    rekni(D.jmenoCloveka(id) + ' at the device');
   }
 
   function radkySlotu() {
@@ -980,7 +1062,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var kde = ted.indexOf(m.kam);
       return {
         nadpis: esc(m.jm),
-        pod: kde >= 0 ? 'teď ' + POPIS_SLOTU[kde].toLowerCase() : 'zatím mimo lištu',
+        pod: kde >= 0 ? 'now ' + POPIS_SLOTU[kde].toLowerCase() : 'not in the dock',
         kam: m.kam
       };
     }), function (v) {
@@ -1002,7 +1084,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     doPole(el, 'zustatek', n.zustatek ? D.cislo(n.zustatek) : '');
     // Datum drží dvě pole: drážka česky, nativní kalendář ve svém
     // strojovém tvaru. Obě kreslí tentýž uložený den, viz ulozDen().
-    doPole(el, 'zustatekKdy', ceskyDen(n.zustatekKdy));
+    doPole(el, 'zustatekKdy', psanyDen(n.zustatekKdy));
     doPole(el, 'zustatekKdyKalendar', n.zustatekKdy || '');
     doPole(el, 'osobniOdber', D.cislo(n.osobniOdber));
     doPole(el, 'pausalniDan', D.cislo(n.pausalniDan));
@@ -1012,10 +1094,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (pod) {
       var chybi = !n.zustatek;
       pis(el, 'zustatekPod', chybi
-        ? 'Bez zůstatku se runway nespočítá.'
-        : (n.zustatekKdy
-            ? 'Zapsáno ' + D.zbyva(n.zustatekKdy) + '. Appka do banky nevidí.'
-            : ''));
+        ? 'No balance, no runway.'
+        : (n.zustatekKdy ? 'Entered ' + D.zbyva(n.zustatekKdy) + '.' : ''));
       // Stav nese kontrast: chybějící zůstatek je plnou tuší, hotový
       // údaj je jen poznámka pod polem.
       pod.classList.toggle('dim', !chybi);
@@ -1027,18 +1107,59 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var je = (b.dataset.rezim === 'zalohy') !== pausalni;
       b.setAttribute('aria-checked', je ? 'true' : 'false');
     });
-    pis(el, 'rezimPopis', pausalni ? 'pevná částka měsíčně' : 'zálohy, procento z příjmu');
+    pis(el, 'rezimPopis', pausalni ? 'fixed amount per month' : 'prepayments, a share of income');
     ukaz(el, 'radekPausal', pausalni);
     ukaz(el, 'radekRezerva', !pausalni);
 
     // Co z těch čísel vyleze. Odtok je jediné, co runway ukrajuje,
-    // tak má stát tam, kde se nastavuje, ne jen na Runway.
+    // tak má stát tam, kde se nastavuje, ne jen na Runway. Do 21. srpna
+    // to byla jediná řádka pod poli ("Burn 46,984 Kč a month, tax
+    // 9,984"), tedy součet bez sčítanců; od modulárního sloupce je na
+    // rozpis místo v BOKU a řádka odešla.
+    slozeni(p(el, 'nastOdtok'), kodOdtoku());
+    slozeni(p(el, 'nastVyhled'), kodVyhledu());
+  }
+
+  /** Rozpad odtoku, do BOKU. Provoz, odběr a daň jsou tři sčítance
+      jednoho čísla; odběr a daň se nastavují o kus výš, provoz chodí
+      z nákladů a jinde na Settings vidět není. */
+  function kodOdtoku() {
     var o = D.odtok();
-    // Odtok jedním řádkem. Rozpad na provoz, odběr a daň stojí o kus výš
-    // jako tři pole, takže by tady byl opis, ne nová informace. Daň je
-    // v součtu jediná položka, která se sem přenese z páčky nad ním.
-    pis(el, 'odtokPopis', 'Odteče ' + D.cislo(o.celkem) + ' Kč měsíčně, z toho daň ' +
-      D.cislo(o.dan) + '.');
+    return '<span class="lbl">Burn per month</span>' +
+      '<div class="list tight mt1">' +
+      radekHodnoty('Running costs', D.cislo(o.provoz) + ' Kč') +
+      radekHodnoty('Personal draw', D.cislo(o.odber) + ' Kč') +
+      radekHodnoty('Tax', D.cislo(o.dan) + ' Kč') +
+      radekHodnoty('Total', D.cislo(o.celkem) + ' Kč') +
+      '</div>';
+  }
+
+  /** Co z nastavených čísel vyleze, do BOKU. Je to táž simulace jako na
+      Runwayi (D.vyhled), ne druhý vzorec: dvě obrazovky nad týmiž daty
+      musí dát totéž číslo. Bez zůstatku se runway nepočítá a řekne se to
+      slovem, protože nula týdnů by byl vymyšlený údaj. */
+  function kodVyhledu() {
+    var v = D.vyhled();
+    var radky = radekHodnoty('Balance', D.cislo(D.db.nastaveni.zustatek) + ' Kč');
+    if (!v.maZustatek) {
+      radky += radekHodnoty('Runway', 'no balance', true);
+    } else if (v.runwayTydnu === null) {
+      // Simulace jde rok dopředu. Když do roka účet nulu neprotne, je
+      // odpověď "přes rok", ne číslo vymyšlené za horizontem.
+      radky += radekHodnoty('Runway', 'over a year', true);
+    } else {
+      radky += radekHodnoty('Runway', D.kusy(v.runwayTydnu, 'week'));
+      // doKdy je Date, ne den z trezoru: na tvar ho převede D.den a
+      // teprve pak umí D.datum udělat August 15.
+      if (v.doKdy) radky += radekHodnoty('Money runs out', D.datum(D.den(v.doKdy)), true);
+    }
+    return '<span class="lbl">What it adds up to</span>' +
+      '<div class="list tight mt1">' + radky + '</div>';
+  }
+
+  function radekHodnoty(k, v, slovo) {
+    return '<div class="row"><span class="k">' + esc(k) + '</span>' +
+      '<span class="v ' + (slovo ? 'muted' : 'tab') + '">' + esc(v) + '</span></div>';
   }
 
   /* PRÁH DVOU DRAH TU BYL DO 20. SRPNA a s ním dvě věci, které dělaly
@@ -1073,7 +1194,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
     // Odkud se skin bere, drží popisek. Hloubka ani poloha páčky to samy
     // neunesou: obojí říká jen tma nebo světlo, ne kdo o tom rozhoduje.
-    pis(el, 'skinPopis', stavPacky('auto') ? 'podle systému' : 'ručně');
+    pis(el, 'skinPopis', stavPacky('auto') ? 'follows the system' : 'set by hand');
 
     doPole(el, 'limitDPH', D.cislo(n.limitDPH));
 
@@ -1082,14 +1203,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Přístroj je šest páček, které se nastaví jednou. Na desce zůstane
     // to, na co se sahá často, tedy peníze a daň. Ze šuplíku ven kouká
     // jen skin: je to jediná páčka, kterou je vidět na první pohled.
-    pis(el, 'pristrojPopis', 'Přístroj, skin ' +
-      (stavPacky('auto') ? 'podle systému' : (stavPacky('tma') ? 'tmavý' : 'světlý')));
+    pis(el, 'pristrojPopis', 'Device, skin ' +
+      (stavPacky('auto') ? 'follows the system' : (stavPacky('tma') ? 'Night' : 'Day')));
     kresliLidi(el);
 
     // Lišta nese v popisku první slot zleva. Moduly se tu nepřepínají,
     // to dělá jedině nabídka podržením značky, viz oddíl NABÍDKA.
     var prvni = modulPodle(slotyPole()[0]);
-    pis(el, 'listaPopis', 'Lišta, první ' + (prvni ? prvni.jm : ''));
+    pis(el, 'listaPopis', 'Dock, ' + (prvni ? prvni.jm + ' first' : 'empty'));
     slozeni(p(el, 'sloty'), radkySlotu());
 
     // Zavřená zásuvka Data nese v popisku to hlavní, co je uvnitř, tedy
@@ -1097,19 +1218,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // stejná funkce jako vlastní obrazovku Data: Settings ji pohltil,
     // ale kód se kvůli tomu neopisuje.
     var pocet = D.db.zakazky.length;
-    pis(el, 'dataPopis', 'Data a záloha, ' +
-      (pocet ? kusy(pocet, 'zakázka', 'zakázky', 'zakázek') : 'zatím prázdno'));
+    pis(el, 'dataPopis', 'Data and backup, ' +
+      (pocet ? D.kusy(pocet, 'job') : 'empty'));
     kresliData(el);
 
     var a = A();
-    pis(el, 'rejstrikPod', a ? kusy(a.pocetObrazovek(), 'obrazovka', 'obrazovky', 'obrazovek') : '');
+    pis(el, 'rejstrikPod', a ? D.kusy(a.pocetObrazovek(), 'screen') : '');
 
     // Stav připojení k GitHubu. Účet se vypisuje, token nikdy, ani
     // zkrácený: v trezoru je schválně mimo db a z obrazovky se číst
     // nedá, viz hlavička preview/gh.js.
     var g = window.Etalon.gh;
     var pripojen = !!(g && g.pripojen(D.ja()));
-    var ucetGh = pripojen ? (g.ucet(D.ja()) || 'připojeno') : 'nepřipojeno';
+    var ucetGh = pripojen ? (g.ucet(D.ja()) || 'connected') : 'not connected';
     pis(el, 'ghPod', ucetGh);
     // Stav připojení je štítek s tečkou, ne holý text: tečka a barva
     // říkají stav na první pohled, slovo uvnitř ho říká i tomu, kdo barvy
@@ -1117,18 +1238,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // barvy; barva se v appce objevuje jen tam, kde něco znamená.
     var chip = p(el, 'ghChip');
     if (chip) chip.classList.toggle('uspech', pripojen);
-    pis(el, 'ghPopis', 'Připojení, ' + ucetGh);
+    pis(el, 'ghPopis', 'Connection, ' + ucetGh);
     // Stáří snímku, ne jeho obsah. Odpovídá na jedinou otázku, kterou
     // zavřená zásuvka unese: jsou čísla na GitHubu čerstvá, nebo stará.
     var sn = D.db ? D.db.github : null;
-    pis(el, 'ghSnimekPod', sn && sn.kdy ? datumSRokem(sn.kdy) : 'žádný');
+    pis(el, 'ghSnimekPod', sn && sn.kdy ? datumSRokem(sn.kdy) : 'none');
 
     // Přihlášení k databázi. Sestavení bez ucet.js je legitimní, stejně
     // jako sestavení bez gh.js, a řekne se to slovem místo pádu.
     var u = window.Etalon.ucet || null;
-    pis(el, 'ucetPod', !u ? 'neumí tohle sestavení'
-      : u.mam() ? (u.kdo().mail || 'přihlášeno')
-      : 'nepřihlášeno');
+    pis(el, 'ucetPod', !u ? 'not in this build'
+      : u.mam() ? (u.kdo().mail || 'signed in')
+      : 'not signed in');
   }
 
   O.nastaveni = {
@@ -1194,8 +1315,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
 
   var VOLITELNE = [
-    { klic: 'zustatek', chyba: 'Zůstatek je číslo v korunách' },
-    { klic: 'osobniOdber', chyba: 'Odběr je číslo v korunách za měsíc' }
+    { klic: 'zustatek', chyba: 'Balance is a number in Kč' },
+    { klic: 'osobniOdber', chyba: 'Draw is a number in Kč per month' }
   ];
 
   /** Přečte celou obrazovku a vrátí dvojice klíč a hodnota, nebo nic,
@@ -1242,7 +1363,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // četl se zpátky její první údaj; ten je pryč, a zůstatek je jediné
     // číslo úvodu, ze kterého runway hned něco spočítá. Prázdný úvod se
     // nepotvrzuje číslem, protože žádné nedostal.
-    a.rekni(zustatek ? 'Na účtu ' + D.cislo(zustatek) + ' Kč' : 'Přístroj běží');
+    a.rekni(zustatek ? 'Balance ' + D.cislo(zustatek) + ' Kč' : 'The device is running');
     // Domovská obrazovka je od sloučení obrazovek Cash, ne Panel.
     a.jdi('kasa');
   }
@@ -1371,9 +1492,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function pocty() {
     var d = D.db;
     return '<div class="stats mt3">' +
-      statistika(d.zakazky.length, 'Zakázky') +
-      statistika(d.platby.length, 'Platby') +
-      statistika(d.klienti.length, 'Klienti') +
+      statistika(d.zakazky.length, 'Jobs') +
+      statistika(d.platby.length, 'Payments') +
+      statistika(d.klienti.length, 'Clients') +
       '</div>';
   }
 
@@ -1392,7 +1513,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       document.body.removeChild(odkaz);
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
       Z.cvak('mechanika');
-      rekni('Uloženo do ' + jmeno);
+      rekni('Saved to ' + jmeno);
     } catch (e) {
       // Když prohlížeč soubor uložit neumí, data se aspoň dají vzít očima
       // a zkopírovat. Zásada tři neříká pohodlně, říká vždycky.
@@ -1403,32 +1524,32 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function naPapir(text) {
     var a = A();
     if (!a) return;
-    var telo = a.plachta('Záloha',
-      '<textarea class="psaci" rows="9" readonly aria-label="Záloha">' +
+    var telo = a.plachta('Backup',
+      '<textarea class="psaci" rows="9" readonly aria-label="Backup">' +
       esc(text) + '</textarea>' +
-      '<div class="txt dim mt2">Tenhle prohlížeč soubor uložit neumí. ' +
-      'Zkopíruj text a ulož si ho sám.</div>');
+      '<div class="txt dim mt2">This browser cannot save a file. ' +
+      'Copy the text and keep it yourself.</div>');
     if (!telo) return;
     var pole = telo.querySelector('textarea');
     setTimeout(function () { try { pole.select(); } catch (e) {} }, 280);
   }
 
   function nactiZalohu(soubor) {
-    if (!soubor || !window.FileReader) { rekni('Soubor se nepovedlo otevřít'); return; }
+    if (!soubor || !window.FileReader) { rekni('The file would not open'); return; }
     var ctecka = new FileReader();
-    ctecka.onerror = function () { Z.cvak('chyba'); rekni('Soubor se nepovedlo přečíst'); };
+    ctecka.onerror = function () { Z.cvak('chyba'); rekni('The file would not read'); };
     ctecka.onload = function () {
       var text = String(ctecka.result);
       if (!jeEtalon(text)) {
         Z.cvak('chyba');
-        rekni('Tenhle soubor není z ' + (window.Etalon.jmeno || 'Papayai'));
+        rekni('That file is not from ' + (window.Etalon.jmeno || 'Papayai'));
         return;
       }
       try {
         D.import(text);
       } catch (e) {
         Z.cvak('chyba');
-        rekni('Tenhle soubor není z ' + (window.Etalon.jmeno || 'Papayai'));
+        rekni('That file is not from ' + (window.Etalon.jmeno || 'Papayai'));
         return;
       }
       // Záloha si nese i skin, plochý režim a zvuk, takže se režimy
@@ -1437,7 +1558,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var a = A();
       if (a) a.nastavRezimy();
       Z.cvak('mechanika');
-      rekni('Načteno, ' + kusy(D.db.zakazky.length, 'zakázka', 'zakázky', 'zakázek'));
+      rekni('Loaded, ' + D.kusy(D.db.zakazky.length, 'job'));
     };
     ctecka.readAsText(soubor);
   }
@@ -1459,34 +1580,34 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function nactiSkladZalohu() {
     var S = window.Etalon.sklad;
     var z = S ? S.zaloha() : null;
-    if (!z || !z.text) { rekni('Záloha před stažením tu není'); return; }
+    if (!z || !z.text) { rekni('No backup from before the download'); return; }
     if (!jeEtalon(z.text)) {
       Z.cvak('chyba');
-      rekni('Záloha před stažením je nečitelná');
+      rekni('The backup from before the download is unreadable');
       return;
     }
     try {
       D.import(z.text);
     } catch (e) {
       Z.cvak('chyba');
-      rekni('Záloha před stažením je nečitelná');
+      rekni('The backup from before the download is unreadable');
       return;
     }
     var a = A();
     if (a) a.nastavRezimy();
     Z.cvak('mechanika');
-    rekni('Vráceno, ' + kusy(D.db.zakazky.length, 'zakázka', 'zakázky', 'zakázek'));
+    rekni('Restored, ' + D.kusy(D.db.zakazky.length, 'job'));
   }
 
   function nactiFaktury(soubor) {
     var pen = window.Etalon.penize;
-    if (!jdeFakturoid()) { rekni('Import z Fakturoidu tu není'); return; }
+    if (!jdeFakturoid()) { rekni('Fakturoid import is not in this build'); return; }
     if (!soubor) return;
 
     function hotovo(vysledek, chyba) {
       if (chyba || !vysledek) {
         Z.cvak('chyba');
-        rekni((chyba && chyba.message) || 'Soubor se nepovedlo přečíst');
+        rekni((chyba && chyba.message) || 'The file would not read');
         return;
       }
       Z.cvak('cedule');
@@ -1494,9 +1615,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
 
     if (typeof pen.nactiSoubor === 'function') { pen.nactiSoubor(soubor, hotovo); return; }
-    if (!window.FileReader) { rekni('Soubor se nepovedlo otevřít'); return; }
+    if (!window.FileReader) { rekni('The file would not open'); return; }
     var ctecka = new FileReader();
-    ctecka.onerror = function () { hotovo(null, new Error('Soubor se nepovedlo přečíst')); };
+    ctecka.onerror = function () { hotovo(null, new Error('The file would not read')); };
     ctecka.onload = function () {
       try { hotovo(pen.importFakturoid(String(ctecka.result)), null); }
       catch (e) { hotovo(null, e); }
@@ -1509,7 +1630,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       na který se ťukne. */
   function vyberSoubor(el, klic) {
     var pole = el.querySelector('[data-pole="' + klic + '"]');
-    if (!pole) { rekni('Načítání souborů tu není'); return; }
+    if (!pole) { rekni('File loading is not in this build'); return; }
     pole.value = '';
     pole.click();
   }
@@ -1519,11 +1640,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var prazdny = !d.zakazky.length && !d.platby.length && !d.klienti.length;
 
     slozeni(p(el, 'pocty'), prazdny
-      ? prazdno('Zatím není co zálohovat',
-                'Založ zakázku nebo klienta. Záloha se hodí, až v přístroji něco bude.',
+      ? prazdno('Nothing to back up yet',
+                'Add a job or a client. A backup pays off once the device holds something.',
                 'data')
       : pocty());
-    pis(el, 'odkdy', prazdny ? 'Čerstvá instalace' : 'Od ' + datumSRokem(odkdy()));
+    pis(el, 'odkdy', prazdny ? 'Fresh install' : 'Since ' + datumSRokem(odkdy()));
 
     // Import z Fakturoidu dělá modul Peníze. Když v sestavení není,
     // řádek se neukazuje: nabídnout úkon, který nikam nevede, je horší
@@ -1540,7 +1661,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Trezor drží celý čas v ISO, obrazovka chce den. Delší tvar by
       // na řádku popisek plus hodnota nedával nic navíc: záloha je
       // jedna a jde o to, jak je stará.
-      pis(el, 'skladZalohaKdy', datumSRokem(String(skladZ.kdy).slice(0, 10)) || 'záloha');
+      pis(el, 'skladZalohaKdy', datumSRokem(String(skladZ.kdy).slice(0, 10)) || 'backup');
     }
 
     // Ukázková data se do ostré appky nesestavují, jsou jen v galerii.
@@ -1597,7 +1718,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function velikostDo(el) {
     var b = bajtuZalohy();
-    pis(el, 'zalohaVelikost', kilobajty(b) + ' z 5 MB');
+    pis(el, 'zalohaVelikost', kilobajty(b) + ' of 5 MB');
     var pruh = p(el, 'zalohaPruh');
     if (!pruh) return;
     var dil = pruh.querySelector('.dil');
@@ -1609,7 +1730,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // tak pruh přebarví. Barva se objevuje jedině tam, kde něco znamená.
     pruh.classList.toggle('pozor', podil >= 90);
     pruh.setAttribute('aria-label',
-      'Data zabírají ' + kilobajty(b) + ' z pěti megabajtů úložiště');
+      'Data take ' + kilobajty(b) + ' of five megabytes of storage');
   }
 
   /** Stav zálohy. Přístroj si nepamatuje, kdy sis naposled uložil soubor,
@@ -1624,10 +1745,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     alert.classList.toggle('varovani', !mam);
     pis(el, 'zalohaZnak', mam ? 'i' : '!');
     pis(el, 'zalohaVeta', mam
-      ? 'V přístroji leží kopie z ' +
-        (datumSRokem(String(skladZ.kdy).slice(0, 10)) || 'dřívějška') +
-        '. Odnést jde jenom soubor.'
-      : 'Kopii dat drží jenom soubor, který si uložíš.');
+      ? 'This device holds a copy from ' +
+        (datumSRokem(String(skladZ.kdy).slice(0, 10)) || 'earlier') +
+        '. Only a file leaves the device.'
+      : 'Only a file you save holds a copy.');
   }
 
   // ============================================================
@@ -1680,12 +1801,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           // dostane jinudy, ať dostane pravdu, ne vyprázdněný přístroj
           // s hláškou, že jsou data zpátky.
           if (typeof window.Etalon.ukazka !== 'function') {
-            rekni('Ukázková data v ostré appce nejsou');
+            rekni('Sample data is not in the live app');
             return;
           }
           D.znovu();
           Z.cvak('mechanika');
-          rekni('Ukázková data jsou zpátky');
+          rekni('Sample data is back');
           return;
         }
         if (akce === 'vycisti') {
@@ -1695,7 +1816,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           if (otevriPotvrzeni(el)) return;
           D.vycisti();
           Z.cvak('mechanika');
-          rekni('Přístroj je prázdný');
+          rekni('The device is empty');
           return;
         }
         if (akce === 'rozumim') {
@@ -1711,7 +1832,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           zavriPotvrzeni(el);
           D.vycisti();
           Z.cvak('mechanika');
-          rekni('Přístroj je prázdný');
+          rekni('The device is empty');
         }
       });
 

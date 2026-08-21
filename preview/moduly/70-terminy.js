@@ -73,11 +73,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       chatboty"). Na panelu stojí samostatně, tak začínají velkým. */
   function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
-  function kusy(n, jedna, dve, pet) {
-    if (n === 1) return jedna;
-    if (n >= 2 && n <= 4) return dve;
-    return pet;
-  }
+  // Vlastní kusy() odsud odešlo 21. srpna. Množné číslo drží D.kusy
+  // v data.js a angličtina má dva tvary, ne tři (docs/21-slovnik.md).
 
   /* Prázdný stav tenhle modul nemá a nikdy mít nebude. Proč, stojí
      u funkce seznam() níž: terminovnik() vrací sedm řádků psaných v kódu,
@@ -97,20 +94,21 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
-  /** Datum i s rokem. Deadlines sahají přes čtyři roky, takže samotný
-      den a měsíc by lhaly. */
+  /** Datum i s rokem, tedy Aug 2, 2026. Deadlines sahají přes čtyři roky,
+      takže samotný den a měsíc by lhaly, a D.datumKratce() rok nepíše.
+      Skládá se ze zkratky měsíce, ne z čísla: 8/2 a 2/8 znamená každé něco
+      jiného podle toho, kdo se dívá (docs/21-slovnik.md, oddíl Formáty). */
   function datumRok(s) {
     var d = D.zDne(s);
-    return d.getDate() + '. ' + (d.getMonth() + 1) + '. ' + d.getFullYear();
+    return D.MESICE_3[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
   }
 
-  /** Za jak dlouho. Do dvou měsíců ve dnech, dál v měsících: "za 484 dní"
-      se nedá přečíst, "za 16 měsíců" ano. */
+  /** Za jak dlouho. Do dvou měsíců ve dnech, dál v měsících: "in 484 days"
+      se nedá přečíst, "in 16 months" ano. */
   function lhuta(x) {
-    if (x.plati) return 'platí';
+    if (x.plati) return 'in force';
     if (x.dnu < 60) return D.zbyva(x.kdy);
-    var m = Math.round(x.dnu / 30.4);
-    return 'za ' + m + ' ' + kusy(m, 'měsíc', 'měsíce', 'měsíců');
+    return 'in ' + D.kusy(Math.round(x.dnu / 30.4), 'month');
   }
 
   // ============================================================
@@ -130,8 +128,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function textSlibu(x) {
     var t = x.stav === 'daleko'
-      ? 'Podívat se na ' + x.co
-      : 'Nabídnout: ' + bezTecky(x.prodam);
+      ? 'Look at ' + x.co
+      : 'Offer: ' + bezTecky(x.prodam);
     return t.slice(0, STROP_SLIBU).trim();
   }
 
@@ -173,19 +171,38 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       podle kterých se dělí seznam (PREDELY níž), takže štítek nikdy
       neřekne něco jiného než nadpis nad ním. */
   function stitekBlizkosti(x) {
-    if (x.plati) return { trida: 'pozor', text: 'Platí' };
+    if (x.plati) return { trida: 'pozor', text: 'In force' };
     if (x.dnu <= 7) return { trida: 'varovani', text: velke(lhuta(x)) };
     if (x.dnu <= 31) return { trida: 'akcent', text: velke(lhuta(x)) };
     return { trida: '', text: velke(lhuta(x)) };
   }
 
+  /** Daleká povinnost je JEDEN ŘÁDEK, ne čtyři, a je to škrt textu, ne
+      úspora místa. Data k ní znějí "Zatím nic, je to daleko. Neprodávej
+      naléhavost, která není", takže tři potlačené pruhy pod jménem říkají
+      totéž, co říká štítek vpravo: je to daleko. Zbývá jméno a lhůta.
+      Změřeno na 402 bodech: řádek spadl ze 117 bodů na 44. */
+  function radekDaleke(x) {
+    var st = stitekBlizkosti(x);
+    return '<button class="q-polozka klik dalek dim"' +
+      ' data-akce="otevri" data-kdy="' + esc(x.kdy) + '">' +
+      '<span class="telo"><span class="nazev">' + esc(x.co) + '</span></span>' +
+      '<span class="akce"><span class="q-chip mala prijel' +
+      (st.trida ? ' ' + st.trida : '') + '">' + esc(st.text) + '</span></span>' +
+      '</button>';
+  }
+
   function radekPovinnosti(x) {
     var daleko = x.stav === 'daleko';
+    if (daleko) return radekDaleke(x);
     var slib = slibKPovinnosti(x);
     var st = stitekBlizkosti(x);
-    var pod = (x.plati ? 'Platí od ' : 'Od ') + datumRok(x.kdy) +
-      (x.plati ? '' : ', ' + lhuta(x)) + ', ' + x.koho +
-      (x.dozor ? ', dozor ' + x.dozor : '');
+    // Podřádek nese datum a adresáta, nic víc. Do 21. srpna začínal
+    // slovy "Platí od" a končil dozorem, tedy dvakrát tím, co je vidět
+    // vedle: štítek vpravo říká "In force" a dozor stojí v boku. Zbylo
+    // datum, které jinde není, a adresát, ze kterého se pozná, jestli se
+    // to týká mě nebo klienta.
+    var pod = datumRok(x.kdy) + ', ' + x.koho;
     // Řádek seznamu z knihovny (.q-polozka), ne vlastní .item: tělo je
     // sloupec tří pruhů, akce vpravo nese štítek blízkosti. Tlačítko,
     // protože se na řádek ťuká a plachta se otevírá i Enterem.
@@ -201,7 +218,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<span class="prodam"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">' +
       '<path d="M20.5 12.5l-8 8-9-9v-8h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>' +
       '</svg> ' + esc(x.prodam) + '</span>' +
-      (slib ? '<span class="druhy slibeno">Slíbeno, ' + esc(D.zbyva(slib.termin)) + '</span>' : '') +
+      (slib ? '<span class="druhy slibeno">Promised, ' + esc(D.zbyva(slib.termin)) + '</span>' : '') +
       '</span>' +
       '<span class="akce"><span class="q-chip mala prijel' +
       (st.trida ? ' ' + st.trida : '') + '">' + esc(st.text) + '</span></span>' +
@@ -222,13 +239,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       čtrnáct druhý týden, jedenatřicet měsíc a 365 rok, tedy čísla
       kalendáře, ne stupnice mezer. */
   var PREDELY = [
-    { doDnu: 0, nadpis: 'Už platí' },
-    { doDnu: 7, nadpis: 'Tento týden' },
-    { doDnu: 14, nadpis: 'Příští týden' },
-    { doDnu: 31, nadpis: 'Do měsíce' },
-    { doDnu: 365, nadpis: 'Letos' }
+    { doDnu: 0, nadpis: 'In force' },
+    { doDnu: 7, nadpis: 'This week' },
+    { doDnu: 14, nadpis: 'Next week' },
+    { doDnu: 31, nadpis: 'Within a month' },
+    { doDnu: 365, nadpis: 'This year' }
   ];
-  var PREDEL_DAL = 'Později';
+  var PREDEL_DAL = 'Later';
 
   function predel(x) {
     for (var i = 0; i < PREDELY.length; i++) {
@@ -273,8 +290,30 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       tydenPocet: vse.filter(function (x) {
         return x.dnu > 0 && x.dnu <= 7;
       }).length,
-      dalsi: vse.filter(function (x) { return !x.plati; })[0] || null
+      dalsi: vse.filter(function (x) { return !x.plati; })[0] || null,
+      // Do boku, viz kresliDoPlochy. Slíbeno je počet povinností, ze
+      // kterých už vznikl slib, tedy jediná cesta, jak se povinnost
+      // dostane do notifikací. Daleko je zbytek termínovníku za obzorem
+      // půl roku: jsou to řádky, které na desce stojí jednořádkově.
+      slibeno: vse.filter(function (x) { return !!slibKPovinnosti(x); }).length,
+      daleko: vse.filter(function (x) { return x.stav === 'daleko'; }).length
     };
+  }
+
+  /** Kdo dozoruje. Není to statistika pro statistiku: dozor je adresát
+      kontroly a zároveň slovo, kterým se povinnost prodává ("tohle
+      kontroluje ČTÚ"). Bez součtu se z termínovníku nedá poznat, jestli
+      je za vším jeden úřad, nebo tři. */
+  function dozory(vse) {
+    var mapa = {};
+    var poradi = [];
+    vse.forEach(function (x) {
+      if (!x.dozor) return;
+      if (mapa[x.dozor] === undefined) { mapa[x.dozor] = 0; poradi.push(x.dozor); }
+      mapa[x.dozor]++;
+    });
+    return poradi.sort(function (a, b) { return mapa[b] - mapa[a]; })
+      .map(function (k) { return { jm: k, pocet: mapa[k] }; });
   }
 
   // ============================================================
@@ -299,20 +338,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var slib = slibKPovinnosti(x);
     // Nadpis plachty je štítek verzálkami, a do toho se název zákona
     // nevejde. Nese ho proto rytý titulek uvnitř, kde má šířku i velikost.
-    var telo = a.plachta('Povinnost',
+    var telo = a.plachta('Obligation',
       '<div class="title sm">' + esc(x.co) + '</div>' +
-      pole('Termín', datumRok(x.kdy) + ', ' + lhuta(x)) +
-      pole('Koho se to týká', velke(x.koho)) +
-      (x.dozor ? pole('Dozor', x.dozor) : '') +
+      pole('Deadline', datumRok(x.kdy) + ', ' + lhuta(x)) +
+      pole('Who it applies to', velke(x.koho)) +
+      (x.dozor ? pole('Supervisor', x.dozor) : '') +
       '<div class="rule bleed mt4"></div>' +
-      pole('Co z toho prodám', x.prodam, daleko ? 'muted' : '') +
+      pole('What I can sell', x.prodam, daleko ? 'muted' : '') +
       // Rozdělaný stav. Slib na totéž už leží v Slibech, tak se nenabízí
       // podruhé: druhý stejný řádek by byl jen šum.
       (slib
-        ? '<div class="txt muted mt4">Slíbeno, ' + esc(D.zbyva(slib.termin)) + '.</div>' +
-          '<div class="center mt2"><button class="pill ghost" data-sliby>Otevřít sliby</button></div>'
+        ? '<div class="txt muted mt4">Promised, ' + esc(D.zbyva(slib.termin)) + '.</div>' +
+          '<div class="center mt2"><button class="pill ghost" data-sliby>Open promises</button></div>'
         : '<div class="center mt4"><button class="pill ' + (daleko ? 'ghost' : 'solid') +
-          '" data-slib>' + (daleko ? 'Připomenout' : 'Slíbit') + '</button></div>'));
+          '" data-slib>' + (daleko ? 'Remind me' : 'Promise') + '</button></div>'));
     if (!telo) return;
 
     var doSlibu = telo.querySelector('[data-slib]');
@@ -332,20 +371,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var a = A();
     if (!a) return;
     var lhuty = [
-      { nadpis: 'Do týdne', dnu: 7 },
-      { nadpis: 'Do měsíce', dnu: 30 }
+      { nadpis: 'Within a week', dnu: 7 },
+      { nadpis: 'Within a month', dnu: 30 }
     ];
     // Týden před termínem dává smysl jen u povinnosti, která ještě
     // nezačala platit a je dost daleko na to, aby to nebylo dneska.
-    if (x.dnu > 14) lhuty.push({ nadpis: 'Týden před termínem', dnu: x.dnu - 7 });
+    if (x.dnu > 14) lhuty.push({ nadpis: 'A week before the deadline', dnu: x.dnu - 7 });
 
-    a.vyber('Do kdy', lhuty.map(function (l) {
+    a.vyber('By when', lhuty.map(function (l) {
       var kdy = D.den(D.posun(D.dnes(), l.dnu));
       return { nadpis: l.nadpis, pod: D.datum(kdy), termin: kdy };
     }), function (volba) {
       novySlib(textSlibu(x), volba.termin);
       Z.cvak('cedule');
-      rekni('Slíbeno, ' + D.zbyva(volba.termin));
+      rekni('Promised, ' + D.zbyva(volba.termin));
     });
   }
 
@@ -395,8 +434,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var poc = p(el, 'pocet');
     if (poc) P.zmena(poc, String(s.plati));
     pis(el, 'popis', s.plati
-      ? kusy(s.plati, 'povinnost už platí', 'povinnosti už platí', 'povinností už platí')
-      : 'zatím nic neplatí');
+      ? (s.plati === 1 ? 'obligation in force' : 'obligations in force')
+      : 'nothing in force yet');
 
     // Dvě čtení k tomu číslu a předpověď, všechno do boku. Hlavička drží
     // jednu otázku, ne dvě.
@@ -404,7 +443,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (bez) P.zmena(bez, String(s.bezSlibu));
     var tyden = p(el, 'tydenPocet');
     if (tyden) P.zmena(tyden, String(s.tydenPocet));
-    pis(el, 'dalsi', s.dalsi ? 'Další ' + lhuta(s.dalsi) + '.' : 'Dál nic nepřibývá.');
+    pis(el, 'dalsi', s.dalsi ? 'Next one ' + lhuta(s.dalsi) + '.' : 'Nothing further.');
+
+    // Druhý bok: co je z povinností zvednuté. Slib je jediná cesta, jak
+    // se povinnost dostane do notifikací, takže tohle je jediné číslo
+    // na obrazovce, které měří vlastní práci, ne kalendář.
+    var slibeno = p(el, 'dlSlibeno');
+    if (slibeno) P.zmena(slibeno, String(s.slibeno));
+    var vzdal = p(el, 'dlDaleko');
+    if (vzdal) P.zmena(vzdal, String(s.daleko));
+
+    // Třetí bok: dozorové orgány. Slot nemusí existovat, protože tuhle
+    // funkci volá i Radar na svoji desku, a ta bok nemá.
+    var dz = dozory(vse);
+    slozeni(p(el, 'dlDozor'), dz.map(function (x) {
+      return '<div class="row"><span class="k">' + esc(x.jm) + '</span>' +
+        '<span class="v tab">' + x.pocet + '</span></div>';
+    }).join(''));
 
     slozeni(p(el, 'seznam'), seznam(vse));
   }

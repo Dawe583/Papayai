@@ -53,12 +53,27 @@
      i na stole, protože tvar součástky ani počet prvků se mezi
      zařízeními lišit nemá (03-design.md, oddíl ZÁVAZNÉ PRAVIDLO).
 
-     Podle mapy sloučení (docs/16-backlog.md, položka 12) Novou zakázku
-     pohlcuje Jobs, takže tahle obrazovka drah nemění: je to jedna dráha
-     na telefonu i na stole.
+     ČELO A TŘI BOKY. Formulář je jedno čtení a bere ČELO, tedy dvě
+     dráhy. Vedle něj stály do 21. srpna tři prázdné sloupce, a to je
+     přesně to, na co si David stěžoval. Boky proto nesou tři čísla,
+     kterými se cena a termín zakládají, ne hádají (docs/20-upgrade.md,
+     rozhodnutí 1):
+
+       Price list    moje vlastní spodní hranice ze Settings
+       Recent jobs   za kolik šla podobná práce naposledy
+       On the bench  kolik už jí leží a kdy hoří ta nejbližší
+
+     Nic z toho si appka nevymýšlí. Ceník je pole v nastavení a nula
+     v něm znamená nevyplněno, ne zadarmo; poslední zakázky jsou moje
+     vlastní. Vymyšlená cena by šla rovnou do nabídky klientovi, a to je
+     nejdražší chyba, kterou tahle appka umí (data.js, cenikOd).
      Prázdný povinný údaj se zamítne, tedy pole zavrtí hlavou a ozve se chyba.
      Tiché nic by znamenalo, že appka neví, co se stalo. -->
 <style>
+  /* Řádek v boku. Popisek vlevo, hodnota vpravo, dlouhé jméno se zalomí
+     uvnitř svého sloupce a hodnota si drží svůj. */
+  .s-nova .deska-bok .list .k { min-width: 0; overflow-wrap: anywhere; }
+  .s-nova .deska-bok .list .v { flex: none; text-align: right; }
   /* Dvojice polí v jedné řádce. Sloupce se dělí napůl a smršťují se,
      jinak by dlouhé jméno klienta roztáhlo svůj sloupec na úkor Typu. */
   .s-nova .hstack.between > .pair { flex: 1; min-width: 0; }
@@ -108,6 +123,22 @@
      pro palec drží výška prvku, ne záporný pseudoprvek; táž věta jako
      u Detailu zakázky. */
   .s-nova .back { min-height: 44px; }
+
+  /* PROKLAD V BOKU JE STEJNÝ NA OBOU ZAŘÍZENÍCH. preview/app.css zvedá
+     proklad v postranní dráze na 1,45 (oddíl PROKLAD V POSTRANNÍ DRÁZE),
+     jenže jen tam, kde dráha existuje, tedy od prahu desky. Na telefonu
+     tím zůstalo 14/20, tedy 1,43, a povrch téže součástky se rozešel:
+     brána preview/shoda.js změřila řádek boku 36,0 bodu na 402 proti
+     36,3 na 1440, a na čtyřřádkovém boku z toho bylo 160 proti 161,2.
+     Proklad je přitom povrch, a ten se lišit nesmí (03-design.md, oddíl
+     ZÁVAZNÉ PRAVIDLO: telefon a stůl vypadají stejně).
+
+     Tady se proto srovnává na 1,45 bez ohledu na šířku. Není to mediální
+     dotaz a nic nepřebíjí: na desce vyhraje pravidlo z app.css, které má
+     tutéž hodnotu, na telefonu platí tohle. Až srovná proklad ryté věty
+     sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
+     řádek bez následku. */
+  .s-nova .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
 </style>
 <div class="phone">
   <div class="screen s-nova" data-slot="zakazky">
@@ -121,17 +152,17 @@
 
       <button class="back mt3" data-back>
         <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
-        <span class="lbl">Nová zakázka</span>
+        <span class="lbl">New job</span>
       </button>
 
       <!-- Mapa formuláře. Znak kroku doskočí, spojka se dokresluje;
            obojí drží preview/pohyb.css, oddíl Schody a osa. -->
-      <div class="q-kroky mt3" aria-label="Postup založení">
-        <div class="q-krok ted"><span class="q-krok-znak">1</span><span class="nazev">Co to je</span></div>
+      <div class="q-kroky mt3" aria-label="Steps to create">
+        <div class="q-krok ted"><span class="q-krok-znak">1</span><span class="nazev">What it is</span></div>
         <i class="q-krok-spojka"></i>
-        <div class="q-krok"><span class="q-krok-znak">2</span><span class="nazev">Za kolik</span></div>
+        <div class="q-krok"><span class="q-krok-znak">2</span><span class="nazev">For how much</span></div>
         <i class="q-krok-spojka"></i>
-        <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Založit</span></div>
+        <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Create</span></div>
       </div>
 
       <div class="rule bleed mt3"></div>
@@ -140,34 +171,35 @@
         <div class="pair">
           <div class="q-pole plove">
             <input class="q-pole-vstup" id="nz-klient" data-pole="klient"
-                   placeholder="Jméno" value="Klient A" aria-label="Klient">
-            <label class="q-pole-popisek" for="nz-klient">Klient</label>
+                   placeholder="Name" value="Client A" aria-label="Client">
+            <label class="q-pole-popisek" for="nz-klient">Client</label>
           </div>
-          <div class="q-pole-napoveda" data-p="klientHint" data-akce="klient">Známý klient</div>
+          <div class="q-pole-napoveda" data-p="klientHint" data-akce="klient">Known client</div>
         </div>
         <div class="pair">
           <div class="q-pole plove">
             <div class="q-vyber">
-              <button class="q-vyber-vstup" type="button" data-akce="typ" data-p="typ">Automatizace</button>
+              <button class="q-vyber-vstup" type="button" data-akce="typ" data-p="typ"
+                      data-typ="Automatizace">Automation</button>
               <i class="sipka" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i>
             </div>
-            <span class="q-pole-popisek">Typ</span>
+            <span class="q-pole-popisek">Kind</span>
           </div>
         </div>
       </div>
 
       <div class="q-pole plove mt2">
         <input class="q-pole-vstup" id="nz-nazev" data-pole="nazev"
-               placeholder="Krátký název" value="Zakázka 001" aria-label="Název">
-        <label class="q-pole-popisek" for="nz-nazev">Co to je</label>
+               placeholder="Short name" value="Job 001" aria-label="Name">
+        <label class="q-pole-popisek" for="nz-nazev">What it is</label>
       </div>
 
       <!-- Druhá skupina, tedy za kolik a do kdy. Rozestup s4 mezi
            skupinami proti s2 uvnitř skupiny: dvě otázky, ne šest polí. -->
       <div class="q-pole plove mt4">
         <input class="q-pole-vstup tab" id="nz-cena" data-pole="cena"
-               inputmode="numeric" placeholder="0" value="60 000" aria-label="Cena">
-        <label class="q-pole-popisek" for="nz-cena">Cena</label>
+               inputmode="numeric" placeholder="0" value="60,000" aria-label="Price">
+        <label class="q-pole-popisek" for="nz-cena">Price</label>
       </div>
 
       <div class="hstack between mt2">
@@ -177,21 +209,52 @@
         <div class="pair">
           <div class="q-pole plove">
             <input class="q-pole-vstup tab" id="nz-odhad" data-pole="odhad"
-                   inputmode="numeric" placeholder="0" value="60" aria-label="Odhad rozsahu práce">
-            <label class="q-pole-popisek" for="nz-odhad">Odhad</label>
+                   inputmode="numeric" placeholder="0" value="60" aria-label="Estimated scope">
+            <label class="q-pole-popisek" for="nz-odhad">Estimate</label>
           </div>
         </div>
         <div class="pair">
           <div class="q-pole plove">
             <input class="q-pole-vstup" id="nz-termin" type="date" data-pole="termin"
-                   value="2025-08-16" aria-label="Termín">
-            <label class="q-pole-popisek" for="nz-termin">Termín</label>
+                   value="2025-08-16" aria-label="Deadline">
+            <label class="q-pole-popisek" for="nz-termin">Deadline</label>
           </div>
         </div>
       </div>
 
       <div class="center mt3">
-        <button class="q-btn plny akcent" type="button" data-akce="zaloz">Založit</button>
+        <button class="q-btn plny akcent" type="button" data-akce="zaloz">Create</button>
+      </div>
+
+      <!-- BOK 1: můj vlastní ceník ze Settings. Nula znamená nevyplněno,
+           ne zadarmo, a tak se to i píše. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Price list</span>
+        <div class="list tight" data-p="nzCenik">
+          <div class="row"><span class="k muted">Set your prices in Settings</span><span class="v"></span></div>
+        </div>
+      </div>
+
+      <!-- BOK 2: odhad z minulosti, o kterém mluví docs/02-moduly.md.
+           Cena nové práce nemá vznikat z pocitu, když podobná už jednou
+           proběhla. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Recent jobs</span>
+        <div class="list tight" data-p="nzPosledni">
+          <div class="row"><span class="k">002 Job 002</span><span class="v tab">40,000</span></div>
+          <div class="row"><span class="k">001 Job 001</span><span class="v tab">60,000</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 3: co už na ponku leží. Zakládá se další práce, tak má být
+           vidět, kolik jí je a kdy hoří ta nejbližší. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">On the bench</span>
+        <div class="list tight" data-p="nzPonk">
+          <div class="row"><span class="k">Live jobs</span><span class="v tab">2</span></div>
+          <div class="row"><span class="k">Agreed</span><span class="v tab">100,000</span></div>
+          <div class="row"><span class="k">Next deadline</span><span class="v muted">in 12 days</span></div>
+        </div>
       </div>
 
     </div>

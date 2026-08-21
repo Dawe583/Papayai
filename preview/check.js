@@ -109,6 +109,17 @@ const OUT = process.env.ETALON_OUT || '/tmp/etalon-dev';
    Není to volná jízdenka. Každá položka musí říct, co se nevejde a proč
    se to nedá zmenšit, jinak se sem nesmí zapsat. Kdo obrazovku zkrátí
    tak, že se vejde, ať řádek smaže. */
+/* KLÍČ JE JMÉNO OBRAZOVKY Z build.py, TEDY POPISKY, A JE TO KŘEHKÁ VAZBA.
+   Když se 21. srpna appka přeložila do angličtiny, šest klíčů přestalo
+   sedět a brána nahlásila šest přetečení, která v appce nebyla: výjimka
+   se nenašla, tak se obrazovka posoudila bez ní. Je to nejhorší druh
+   falešného nálezu, protože vypadá jako práce k udělání.
+
+   Klíčem zůstává jméno, ne klíč souboru, a je to schválně: výjimka má
+   být čitelná tomu, kdo čte výpis brány, a ten vidí jména. Cena je, že
+   se s přejmenováním obrazovky musí přejmenovat i tady. Kdo mění
+   POPISKY, ať pustí tuhle bránu a podívá se, jestli mu nepřibyly nálezy
+   přesně na těch obrazovkách, které přejmenoval. */
 const VYJIMKY = {
   // PŘEPOČÍTÁNO PO DÁVCE 4, kdy Settings podle mapy sloučení pohltil Data
   // a zálohu i Připojení. Přetečení bylo 240 bodů se čtyřmi šuplíky
@@ -160,7 +171,7 @@ const VYJIMKY = {
   // se nesmí ani jeden: schovaná záloha je přesně to, co zásada tři
   // z konceptu zakazuje. Nevratná akce navíc potřebuje tlačítko i dialog,
   // ne plech, protože plech nepobral větu o tom, co se smaže.
-  'Data a záloha': 'počty, velikost zálohy, stav zálohy, uložení, dva '
+  'Data and backup': 'počty, velikost zálohy, stav zálohy, uložení, dva '
     + 'zdroje k načtení a nevratná akce na jedné desce; v appce na 402 '
     + 'na 874 i na 390 na 844 je přetečení nula',
   // Scenarios po výměně pravítka za pruhy a šoupátek za jezdce, 20. srpna.
@@ -194,7 +205,7 @@ const VYJIMKY = {
   // Po dávce 4 měří přetečení v rámečku 11 bodů: seznam lidí odešel do
   // BOKU, takže na stole stojí vedle formuláře, ne pod ním, a na telefonu
   // se nezměnilo nic.
-  'Připojení k GitHubu': 'souhlas, pole na token a seznam lidí na jedné '
+  'GitHub connection': 'souhlas, pole na token a seznam lidí na jedné '
     + 'desce; návod k tokenu už je za rozbalením a věta o tom, co se '
     + 'odesílá, se schovat nesmí, protože zásuvka je schování',
   // Detail klienta roste se seznamem zakázek, tedy je to rolující se
@@ -214,7 +225,7 @@ const VYJIMKY = {
   // je jediná cesta, jak kartu z přístroje dostat. Do řádky u paty se
   // krytka nevejde na šířku: rámeček galerie dává řádce 192 bodů a
   // Napsat s adresou (109) plus Slíbit (72) z toho nechá jedenáct.
-  'Detail klienta': 'roste se seznamem zakázek, na iPhonu SE přetékal '
+  'Client detail': 'roste se seznamem zakázek, na iPhonu SE přetékal '
     + 'o 87 bodů při čtyřech zakázkách už před krytkou Smazat kartu',
   // VÝJIMKY ZE SLOUČENÍ OBRAZOVEK, dávky Clients a Pending, Radar
   // a Termíny. Všechny mají tutéž příčinu a je změřená: rámeček
@@ -258,7 +269,7 @@ const VYJIMKY = {
   // 20. srpna a s ní jediné povinné pole appky; obrazovka se ale
   // v rámečku galerie roluje dál, protože ji drží čtyři gesta a značka
   // nad nimi, ne to jedno pole.
-  'První spuštění': 'čtyři gesta a dvě čísla, bez kterých Runway po instalaci nic neukáže',
+  'First run': 'čtyři gesta a dvě čísla, bez kterých Runway po instalaci nic neukáže',
   /* SLOUČENÍ OBRAZOVEK NA JEDENÁCT, první dávka (docs/16-backlog.md,
      položka 12). Obě obrazovky vznikly složením několika a rostou o to,
      co pohltily; obě proto rolují a obě to mají přiznané číslem.
@@ -325,10 +336,10 @@ const VYJIMKY = {
   'Jobs': 'seznam se součtem, filtr Já a Všichni a zásuvka doplacených po '
     + 'pohlcení Nové zakázky a Boardu; v rámečku galerie 33 bodů, v appce '
     + 'přetečení nula a nad lištou 366 bodů na 390 na 844',
-  'Detail zakázky': 'pět polí k psaní, fázový pásek a sklopná krytka na '
+  'Job detail': 'pět polí k psaní, fázový pásek a sklopná krytka na '
     + 'mazání na jedné desce; v rámečku galerie 100 bodů, v appce přetečení '
     + 'nula a nad lištou 525 bodů na 390 na 844',
-  'Nová zakázka': 'šest polí ve dvou skupinách, míň jich formulář mít '
+  'New job': 'šest polí ve dvou skupinách, míň jich formulář mít '
     + 'nemůže; v rámečku galerie 21 bodů, v appce přetečení nula a nad '
     + 'lištou 215 bodů na 390 na 844 a 38 i na iPhonu SE',
   'Inbox': 'hromádka nezařazených s drážkou hledání nad seznamem, protože '

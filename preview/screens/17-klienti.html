@@ -46,6 +46,14 @@
      táž deska, na které stojí tabulka Rozdělovníku, takže se tím
      nezavádí žádné nové číslo.
 
+     TŘI BOKY POD KRABICÍ. Krabice s kartami bere celou desku, takže
+     vedle ní nic nestojí; boky proto leží pod ní a berou po jedné dráze
+     (docs/20-upgrade.md, rozhodnutí 1). Odpovídají na tři otázky, na
+     které se v mřížce karet nedá koukat naráz: u koho ticho stojí
+     nejvíc, kdo mi vydělal, a kde leží jistý měsíční příjem. Nic se
+     v nich nepočítá podruhé, jsou to tytéž funkce, ze kterých se skládá
+     pořadí karet nad nimi, jen přečtené z druhé strany.
+
      Pořadí není abeceda. Nahoře je ten, u koho ticho stojí nejvíc.
 
      Zbylé místo na desce se nesype pod poslední prvek. Dělí se dvě ku
@@ -166,6 +174,22 @@
      v úzké desce, kde žádné volné není, se obě mezery srazí na nulu. */
   .s-klienti [data-p="seznam"] { display: flex; flex-direction: column; }
   .s-klienti [data-p="seznam"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
+
+  /* PROKLAD V BOKU JE STEJNÝ NA OBOU ZAŘÍZENÍCH. preview/app.css zvedá
+     proklad v postranní dráze na 1,45 (oddíl PROKLAD V POSTRANNÍ DRÁZE),
+     jenže jen tam, kde dráha existuje, tedy od prahu desky. Na telefonu
+     tím zůstalo 14/20, tedy 1,43, a povrch téže součástky se rozešel:
+     brána preview/shoda.js změřila řádek boku 36,0 bodu na 402 proti
+     36,3 na 1440, a na čtyřřádkovém boku z toho bylo 160 proti 161,2.
+     Proklad je přitom povrch, a ten se lišit nesmí (03-design.md, oddíl
+     ZÁVAZNÉ PRAVIDLO: telefon a stůl vypadají stejně).
+
+     Tady se proto srovnává na 1,45 bez ohledu na šířku. Není to mediální
+     dotaz a nic nepřebíjí: na desce vyhraje pravidlo z app.css, které má
+     tutéž hodnotu, na telefonu platí tohle. Až srovná proklad ryté věty
+     sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
+     řádek bez následku. */
+  .s-klienti .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
 </style>
 <div class="phone">
   <div class="screen s-klienti">
@@ -192,14 +216,14 @@
             <span class="q-osoba">
               <span class="q-avatar">KD</span>
               <span class="telo">
-                <span class="jmeno">Klient D</span>
-                <span class="popis">Doporučení, Kuřim</span>
+                <span class="jmeno">Client D</span>
+                <span class="popis">Referral, Kuřim</span>
               </span>
             </span>
-            <span class="q-chip mala pozor">Před 180 dny</span>
+            <span class="q-chip mala pozor">180 days ago</span>
           </div>
           <div class="q-pruh vztah" role="img"
-               aria-label="Teplo vztahu, poslední kontakt před 180 dny, lhůta 30 dní">
+               aria-label="Relationship warmth, last contact 180 days ago, limit 30 days">
             <i class="dil" style="--hodnota:0%"></i>
           </div>
 
@@ -207,12 +231,12 @@
 
             <div class="stats divided">
               <div class="stat">
-                <div class="n tab">120 000</div>
-                <span class="lbl">Utratil</span>
+                <div class="n tab">120,000</div>
+                <span class="lbl">Spent</span>
               </div>
               <div class="stat">
                 <div class="n tab">3</div>
-                <span class="lbl">Zakázky</span>
+                <span class="lbl">Jobs</span>
               </div>
             </div>
 
@@ -221,59 +245,59 @@
                  barvu pozor, zaplaceno včas úspěch; obojí říká i slovo,
                  barva nenese údaj sama. -->
             <div class="hstack mt3">
-              <span class="q-chip mala pozor">Faktura po splatnosti</span>
+              <span class="q-chip mala pozor">1 invoice overdue</span>
             </div>
 
             <div class="pair mt3">
-              <span class="lbl">Další krok</span>
-              <div class="txt">Nic nečeká. Ozvat se dřív, než vychladne.</div>
+              <span class="lbl">Next step</span>
+              <div class="txt">Nothing pending. Call before it cools.</div>
             </div>
 
             <!-- Sekce uvnitř těla drží jeden krok, tedy --s3: čísla, stav
                  plateb, další krok, zakázky, osa, kontakt. -->
-            <span class="lbl mt3">Zakázky</span>
+            <span class="lbl mt3">Jobs</span>
             <!-- Řádky jsou 44 bodů, ne hustých 36: každý vede na zakázku,
                  takže je to cíl dotyku a ten má podle doktríny 44 bodů. -->
             <div class="list">
               <div class="row" data-go="zakazka" data-id="z004">
-                <span class="k">004 Zakázka 004</span>
-                <span class="v tab">80 000</span>
+                <span class="k">004 Job 004</span>
+                <span class="v tab">80,000</span>
               </div>
             </div>
 
             <!-- Časová osa. Nejnovější stopa nahoře a ta jediná má tečku
                  v akcentu, protože to je stav, ne historie. -->
-            <span class="lbl mt3">Co se dělo</span>
+            <span class="lbl mt3">What happened</span>
             <div class="q-osa mt1">
               <div class="q-osa-radek ted">
                 <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
                 <div class="q-osa-obsah">
-                  <div class="cas">Před 180 dny</div>
-                  <div class="co">Faktura zaplacena</div>
+                  <div class="cas">180 days ago</div>
+                  <div class="co">Invoice paid</div>
                 </div>
               </div>
               <div class="q-osa-radek">
                 <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
                 <div class="q-osa-obsah">
-                  <div class="cas">Před 210 dny</div>
-                  <div class="co">Faktura vystavena</div>
+                  <div class="cas">210 days ago</div>
+                  <div class="co">Invoice issued</div>
                 </div>
               </div>
               <div class="q-osa-radek">
                 <div class="q-osa-sloupec"><i class="q-osa-bod"></i></div>
                 <div class="q-osa-obsah">
-                  <div class="cas">Před 240 dny</div>
-                  <div class="co">Fáze předání, 004</div>
+                  <div class="cas">240 days ago</div>
+                  <div class="co">Phase handover, 004</div>
                 </div>
               </div>
             </div>
 
             <div class="hstack between mt3">
               <a class="kontaktni" href="mailto:pavel@example.cz">
-                <span class="lbl">Napsat</span>
+                <span class="lbl">Write</span>
                 <span class="adresa">pavel@example.cz</span>
               </a>
-              <button class="q-btn tichy" data-akce="slib" data-id="k4">Slíbit</button>
+              <button class="q-btn tichy" data-akce="slib" data-id="k4">Promise</button>
             </div>
 
             <!-- Smazat kartu. Sklopná krytka nad spínačem skončila
@@ -284,14 +308,14 @@
                  ostatní, a tlačítko nese barvu pozor, protože barva tady
                  něco znamená. -->
             <div class="hstack mt3">
-              <button class="q-btn obrys pozor" data-akce="smazKlienta" data-id="k4">Smazat kartu</button>
+              <button class="q-btn obrys pozor" data-akce="smazKlienta" data-id="k4">Delete card</button>
             </div>
 
           </div>
 
           <button class="q-polozka klik pausal" data-akce="pausal" data-id="k4">
-            <span class="telo">Péče bez paušálu</span>
-            <span class="akce"><span class="q-chip mala akcent">Sjednat</span></span>
+            <span class="telo">Care without a retainer</span>
+            <span class="akce"><span class="q-chip mala akcent">Set</span></span>
           </button>
         </div>
 
@@ -300,14 +324,14 @@
             <span class="q-osoba">
               <span class="q-avatar">KE</span>
               <span class="telo">
-                <span class="jmeno">Klient E</span>
+                <span class="jmeno">Client E</span>
                 <span class="popis">LinkedIn, Olomouc</span>
               </span>
             </span>
-            <span class="q-chip mala">Před 5 dny</span>
+            <span class="q-chip mala">5 days ago</span>
           </div>
           <div class="q-pruh vztah" role="img"
-               aria-label="Teplo vztahu, poslední kontakt před 5 dny, lhůta 90 dní">
+               aria-label="Relationship warmth, last contact 5 days ago, limit 90 days">
             <i class="dil" style="--hodnota:94%"></i>
           </div>
         </div>
@@ -317,14 +341,14 @@
             <span class="q-osoba">
               <span class="q-avatar">KA</span>
               <span class="telo">
-                <span class="jmeno">Klient A</span>
-                <span class="popis">Doporučení, Brno</span>
+                <span class="jmeno">Client A</span>
+                <span class="popis">Referral, Brno</span>
               </span>
             </span>
-            <span class="q-chip mala">Dnes</span>
+            <span class="q-chip mala">Today</span>
           </div>
           <div class="q-pruh vztah" role="img"
-               aria-label="Teplo vztahu, poslední kontakt dnes, lhůta 90 dní">
+               aria-label="Relationship warmth, last contact today, limit 90 days">
             <i class="dil" style="--hodnota:100%"></i>
           </div>
         </div>
@@ -332,7 +356,38 @@
       </div>
 
       <div class="center mt3 roste1">
-        <button class="q-btn plny akcent" data-akce="novy">Nový klient</button>
+        <button class="q-btn plny akcent" data-akce="novy">New client</button>
+      </div>
+
+      <!-- BOK 1: u koho ticho stojí nejvíc. Táž stupnice jako štítek na
+           kartě, jen zkrácená na tři jména: lhůta chladnutí se u klienta
+           s obratem počítá kratší než u poptávky. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Attention</span>
+        <div class="list tight" data-p="clPozor">
+          <div class="row"><span class="k">Client D</span><span class="v muted">180 days ago</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 2: kdo vydělal. Ze zaplacených faktur, ne z cen zakázek:
+           cena je dohoda, zaplaceno je fakt. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Revenue</span>
+        <div class="list tight" data-p="clObrat">
+          <div class="row"><span class="k">Client D</span><span class="v tab">120,000</span></div>
+          <div class="row"><span class="k">Client A</span><span class="v tab">30,000</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 3: péče a paušály. Poslední řádek je ta příležitost, kvůli
+           které řádek péče na kartě vůbec je. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Care</span>
+        <div class="list tight" data-p="clPece">
+          <div class="row"><span class="k">In care</span><span class="v tab">1</span></div>
+          <div class="row"><span class="k">No retainer</span><span class="v tab">1</span></div>
+          <div class="row"><span class="k">Monthly</span><span class="v tab">0</span></div>
+        </div>
       </div>
 
     </div>

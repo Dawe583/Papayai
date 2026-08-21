@@ -132,7 +132,7 @@
            závažnosti přehazuje 73-pripojeni.js. -->
       <div class="q-alert varovani mt2" data-p="stavBox">
         <span class="znak" aria-hidden="true">!</span>
-        <span class="telo" data-p="stav">Nepřipojeno</span>
+        <span class="telo" data-p="stav">Not connected</span>
       </div>
 
       <!-- ============================================================
@@ -140,36 +140,36 @@
            ============================================================ -->
       <div data-p="odpojeno">
 
-        <div class="title mt3" data-p="pozdrav">Přihlas se, Davide</div>
+        <div class="title mt3" data-p="pozdrav">Sign in, David</div>
         <!-- Dvě věty místo tří. Slib je pořád celý, jen se neopakuje:
              "nikam se neodesílá" nahoře a "odesílá se jedině token,
              a jedině GitHubu" o kus níž říkaly jedno dvakrát, každá
              jinými slovy, a stály dohromady sedm řádků. -->
-        <div class="txt dim mt2">Token zůstane v tomhle přístroji a jde
-          jedině GitHubu. Appka se z něj ptá na tvoje čísla, nic nezapisuje.</div>
+        <div class="txt dim mt2">The token stays in this device and goes only to
+          GitHub. The app asks it for your numbers and writes nothing.</div>
 
         <!-- Tři kroky připojení. Značku kroku přehazuje modul: dokud
              token není, svítí první, po připojení druhý a po prvním
              importu je hotovo všechno. -->
         <div class="q-kroky mt3" data-p="kroky">
-          <div class="q-krok ted"><span class="q-krok-znak">1</span><span class="nazev">Vyrobit</span></div>
+          <div class="q-krok ted"><span class="q-krok-znak">1</span><span class="nazev">Make</span></div>
           <i class="q-krok-spojka"></i>
-          <div class="q-krok"><span class="q-krok-znak">2</span><span class="nazev">Vložit</span></div>
+          <div class="q-krok"><span class="q-krok-znak">2</span><span class="nazev">Paste</span></div>
           <i class="q-krok-spojka"></i>
-          <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Stáhnout</span></div>
+          <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Download</span></div>
         </div>
 
         <div class="q-pole token mt3">
           <input class="q-pole-vstup" id="gh-token" type="password" inputmode="text"
                  autocomplete="off" autocapitalize="off" spellcheck="false"
                  data-pole="token" aria-describedby="gh-token-pod">
-          <label class="q-pole-popisek" for="gh-token">Token z GitHubu</label>
-          <div class="q-pole-napoveda" id="gh-token-pod">Vlož ho ze schránky.
-            Zůstane v tomhle přístroji a nikam se nevypisuje zpátky.</div>
+          <label class="q-pole-popisek" for="gh-token">GitHub token</label>
+          <div class="q-pole-napoveda" id="gh-token-pod">Paste it from the clipboard.
+            It never gets written back out.</div>
         </div>
 
         <div class="center mt2">
-          <button class="q-btn plny akcent" type="button" data-akce="pripoj">Připojit</button>
+          <button class="q-btn plny akcent" type="button" data-akce="pripoj">Connect</button>
         </div>
 
         <!-- Nepovedený pokus. Prázdné hlášení nemá zabírat řádek, tak je
@@ -184,38 +184,35 @@
              za rozbalení se smí to, co si člověk přečte jednou (jak
              vyrobit token), ne to, k čemu tímhle tlačítkem svoluje.
              Proto tahle věta nahoře stojí vždycky a nedá se sbalit. -->
-        <div class="pod mt2">Stáhne se mřížka tvých příspěvků za rok,
-          repozitáře a tvoje commity. Nestahuje se obsah commitů, diffy,
-          texty issues ani cizí osobní údaje.</div>
 
         <div class="q-seznam mt2">
           <button class="q-polozka klik" type="button" data-akce="podrobnost"
                   aria-expanded="false">
-            <span class="telo"><span>Co přesně a jaký token vyrobit</span></span>
-            <span class="akce"><span class="q-chip mala" data-p="podrobnostZnak">Ukázat</span></span>
+            <span class="telo"><span>What exactly, and which token to make</span></span>
+            <span class="akce"><span class="q-chip mala" data-p="podrobnostZnak">Show</span></span>
           </button>
         </div>
 
         <div class="rozbal" data-p="podrobnostVypis" hidden>
           <div class="list tight">
             <div class="row">
-              <span class="k">Mřížka příspěvků</span>
-              <span class="v muted">rok po dnech</span>
+              <span class="k">Contribution grid</span>
+              <span class="v muted">a year, day by day</span>
             </div>
             <div class="row">
-              <span class="k">Repozitáře</span>
-              <span class="v muted">všechny, na které token dosáhne</span>
+              <span class="k">Repositories</span>
+              <span class="v muted">every one the token reaches</span>
             </div>
             <div class="row">
-              <span class="k">Commity a řádky</span>
-              <span class="v muted">jen tvoje</span>
+              <span class="k">Commits and lines</span>
+              <span class="v muted">yours only</span>
             </div>
           </div>
-          <span class="lbl mt3">Jaký token vyrobit</span>
-          <div class="txt dim mt1">Na GitHubu v Settings, Developer settings,
-            Fine-grained tokens. Dej mu <b>jen práva ke čtení</b>: Metadata,
-            Contents, Pull requests, Issues. Klasický token se scope repo umí
-            i zapisovat, tomu se vyhni.</div>
+          <span class="lbl mt3">Which token to make</span>
+          <div class="txt dim mt1">On GitHub under Settings, Developer settings,
+            Fine-grained tokens. Give it <b>read access only</b>: Metadata,
+            Contents, Pull requests, Issues. A classic token with the repo
+            scope can write too, avoid that one.</div>
         </div>
 
       </div>
@@ -228,10 +225,10 @@
         <!-- Účet je jméno, ne číslo, takže titulek a ne hero: hero má
              62 bodů a delší přezdívka by z něj vytekla ven. -->
         <div class="title mt3" data-p="ucet">dawe583</div>
-        <div class="pod mt1" data-p="odkdy">Připojeno 14. srpna.</div>
+        <div class="pod mt1" data-p="odkdy">Connected August 14.</div>
 
         <div class="center mt3">
-          <button class="q-btn plny akcent" type="button" data-akce="import">Importovat data</button>
+          <button class="q-btn plny akcent" type="button" data-akce="import">Import data</button>
         </div>
 
         <!-- Průběh importu. Neurčitý pruh říká, že se pracuje, věta pod
@@ -239,7 +236,7 @@
              lhalo přesněji než věta. -->
         <div class="prubeh mt2" data-p="prubeh" hidden>
           <div class="q-pruh neurcity"><i class="dil"></i><i class="dil2"></i></div>
-          <div class="pod mt1 center" data-p="prubehText">Beru mřížku příspěvků</div>
+          <div class="pod mt1 center" data-p="prubehText">Taking the contribution grid</div>
         </div>
 
         <div class="q-alert pozor mt2" data-p="chyba2Box" hidden>
@@ -248,22 +245,22 @@
         </div>
 
         <div data-p="snimek" hidden>
-          <span class="lbl mt4">Poslední snímek</span>
+          <span class="lbl mt4">Last snapshot</span>
           <div class="stats divided mt1">
             <div class="stat">
               <div class="n tab" data-p="snPrispevku">502</div>
-              <span class="lbl" data-p="snPrispevkuLbl">Příspěvků</span>
+              <span class="lbl" data-p="snPrispevkuLbl">Contributions</span>
             </div>
             <div class="stat">
               <div class="n tab" data-p="snRepa">12</div>
-              <span class="lbl">Repozitářů</span>
+              <span class="lbl">Repositories</span>
             </div>
             <div class="stat">
               <div class="n tab" data-p="snDnu">140</div>
-              <span class="lbl">Aktivních dnů</span>
+              <span class="lbl">Active days</span>
             </div>
           </div>
-          <div class="pod mt1" data-p="snZdroj">Mřížka z kalendáře příspěvků GitHubu.</div>
+          <div class="pod mt1" data-p="snZdroj">The grid comes from the GitHub contribution calendar.</div>
         </div>
 
         <!-- Odhlášení je řádek, ne tlačítko. Hlavní akce téhle polohy je
@@ -272,13 +269,13 @@
         <div class="q-seznam mt4">
           <button class="q-polozka klik" type="button" data-akce="odhlas">
             <span class="telo">
-              <span>Odhlásit a smazat token</span>
-              <span class="druhy">nevratné</span>
+              <span>Sign out and delete the token</span>
+              <span class="druhy">irreversible</span>
             </span>
           </button>
         </div>
-        <div class="pod mt1">Smaže token z tohohle přístroje i stažený snímek.
-          Na GitHubu token dál platí, tam ho zruš zvlášť.</div>
+        <div class="pod mt1">Deletes the token from this device and the snapshot
+          with it. On GitHub the token stays valid, revoke it there.</div>
 
       </div>
 
@@ -290,10 +287,51 @@
            ============================================================ -->
       <i class="vzduch"></i>
 
+      <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA na 1920
+           (docs/20-upgrade.md, rozhodnutí 1): co odejde ven, kam to
+           v appce dosedne a kdo z týmu už se připojil. Všechny tři platí
+           v obou polohách obrazovky, proto stojí přímo na ploše a ne
+           uvnitř bloků odpojeno a pripojeno; ty se navzájem střídají
+           a bok, který zmizí s nimi, by nechal sloupec prázdný.
+
+           Věta o tom, co odejde ven, stála do 21. srpna v ČELE pod
+           tlačítkem Připojit a platila jen v odpojeném stavu. Platí
+           přitom pořád: import se pouští znovu a znovu. -->
+      <div class="deska-bok mt4">
+        <span class="lbl">What leaves the device</span>
+        <div class="pod mt1">The year grid of your contributions, the
+          repositories and your commits. Not commit contents, not diffs,
+          not issue texts, not anyone else's personal data.</div>
+      </div>
+
+      <div class="deska-bok mt4">
+        <span class="lbl">Where the numbers land</span>
+        <div class="q-seznam mt1">
+          <button class="q-polozka klik" type="button" data-go="board">
+            <span class="telo">
+              <span>Roster</span>
+              <span class="druhy">the shared part, branch and commits</span>
+            </span>
+          </button>
+          <button class="q-polozka klik" type="button" data-go="report">
+            <span class="telo">
+              <span>Report</span>
+              <span class="druhy">commits, reviews, volume</span>
+            </span>
+          </button>
+          <button class="q-polozka klik" type="button" data-go="github">
+            <span class="telo">
+              <span>GitHub</span>
+              <span class="druhy">the year grid and repositories</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
       <div class="kdo deska-bok" data-p="kdoBlok" hidden>
-        <span class="lbl mt4">Kdo je připojený</span>
+        <span class="lbl mt4">Who is connected</span>
         <div class="list tight" data-p="kdoSeznam"></div>
-        <div class="pod mt1">Přepnout, kdo u přístroje sedí, jde v Settings.</div>
+        <div class="pod mt1">Who sits at the device is switched in Settings.</div>
       </div>
 
     </div>

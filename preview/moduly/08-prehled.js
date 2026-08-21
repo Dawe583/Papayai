@@ -75,11 +75,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return x;
   }
 
-  /** Vnitřek prvku jedním řetězcem, a jen když se liší. Řetězec skládá
-      modul mřížky ze svých vlastních čísel, nic cizího do něj
-      nevstupuje. */
+  /** Vnitřek prvku jedním řetězcem, a jen když se liší. */
   function seznam(x, kod) {
     if (x && x.innerHTML !== kod) x.innerHTML = kod;
+  }
+
+  /** Jméno zakázky psal člověk a jde do innerHTML, takže projde
+      myčkou. Mřížka roku ji nepotřebuje (skládá se ze samých čísel
+      a z pevného seznamu měsíců), seznam termínů ano. */
+  function esc(x) {
+    return String(x === null || x === undefined ? '' : x)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   /** Počet do řádku rozcestníku. Nula se píše nulou, ne pomlčkou ani
@@ -101,14 +108,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       nad dvanáct měsíců simulace nevidí a vymyšlené číslo by bylo
       horší než přiznání. Obojí dělá i obrazovka Runway sama. */
   function runway(v) {
-    if (!v || !v.maZustatek) return { n: 'Neví se', jm: 'Runway bez zůstatku' };
+    if (!v || !v.maZustatek) return { n: 'Unknown', jm: 'Runway needs a balance' };
     if (v.runwayTydnu === null || v.runwayTydnu === undefined) {
-      return { n: 'Přes rok', jm: 'Runway' };
+      return { n: 'Over a year', jm: 'Runway' };
     }
     var t = v.runwayTydnu;
-    return { n: D.cislo(t), jm: t === 1 ? 'Týden runwaye'
-      : (t >= 2 && t <= 4 ? 'Týdny runwaye' : 'Týdnů runwaye') };
+    return { n: D.cislo(t), jm: (t === 1 ? 'week' : 'weeks') + ' of runway' };
   }
+
+  /** Částka do tichého čísla. Měna zůstává Kč, anglicky je tvar čísla,
+      ne peníze samotné (docs/21-slovnik.md, oddíl Formáty). */
+  function kc(n) { return D.cislo(n) + ' Kč'; }
 
   // ============================================================
   // BLOKY DESKY
@@ -126,16 +136,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     try { h = D.hori() || []; } catch (e) { h = []; }
     ukaz(el, 'hori', h.length > 0);
     if (!h.length) return;
-    pis(el, 'horiTitulek', h.length === 1 ? 'Hoří jedna věc'
-      : 'Hoří ' + D.cislo(h.length) + (h.length < 5 ? ' věci' : ' věcí'));
+    pis(el, 'horiTitulek', D.kusy(h.length, 'urgent thing'));
     pis(el, 'horiText', h[0].text);
   }
 
-  /** Tři čísla ze tří modulů. */
+  /** Tři čísla ze tří modulů. Měsíc se anglicky píše velkým písmenem
+      vždycky, takže tu žádné toLowerCase() není: bylo to české pravidlo
+      (docs/21-slovnik.md, oddíl Formáty). */
   function kresliCisla(el) {
     var p = D.penize();
-    pis(el, 'penize', D.cislo(p.zaplaceno) + ' Kč');
-    pis(el, 'penizeJm', 'Hotovo, ' + D.MESICE_1[D.dnes().getMonth()].toLowerCase());
+    pis(el, 'penize', kc(p.zaplaceno));
+    pis(el, 'penizeJm', 'Paid, ' + D.MESICE_1[D.dnes().getMonth()]);
 
     var r = runway(D.vyhled());
     pis(el, 'runway', r.n);
@@ -143,8 +154,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     var z = D.zive().length;
     pis(el, 'prace', D.cislo(z));
-    pis(el, 'praceJm', z === 1 ? 'Rozdělaná zakázka'
-      : (z >= 2 && z <= 4 ? 'Rozdělané zakázky' : 'Rozdělaných zakázek'));
+    pis(el, 'praceJm', (z === 1 ? 'Job' : 'Jobs') + ' in progress');
   }
 
   /** Mřížka roku. Buď je snímek, nebo není; třetí možnost neexistuje
@@ -199,12 +209,106 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var pr = (t.pr || []).length;
     pocet(el, 'github', pr);
     // Věta se řídí počtem, ne jen tím, jestli soubor je. Množné číslo
-    // nad nulou ("pull requesty čekají na review", 0) tvrdí opak toho,
-    // co říká číslo vedle něj.
-    pis(el, 'githubDruhy', !t.kdy ? 'Činnost týmu, soubor zatím není'
-      : (pr === 0 ? 'Fronta je prázdná, mřížka roku je výš'
-        : (pr === 1 ? 'Pull request čeká na review'
-          : 'Pull requesty čekají na review')));
+    // nad nulou ("Pull requests waiting for review" u nuly) tvrdí opak
+    // toho, co říká číslo vedle něj.
+    pis(el, 'githubDruhy', !t.kdy ? 'Team activity, no file yet'
+      : (pr === 0 ? 'Queue is empty'
+        : (pr === 1 ? 'Pull request waiting for review'
+          : 'Pull requests waiting for review')));
+  }
+
+  // ============================================================
+  // BOKY
+  //
+  // Kontext ke třem číslům v ČELE, jeden bok na jedno číslo. Stolní
+  // plocha je od 21. srpna modulární sloupec 270 (docs/20-upgrade.md,
+  // rozhodnutí 1): ČELO bere dva sloupce a každý .deska-bok jeden,
+  // takže na 1920 zaplní pět sloupců jedině tři boky.
+  //
+  // NA TELEFONU JE DRÁHA POŘÁD JEDNA. Boky tam stojí pod sebou, tedy
+  // týž obsah v jiném pořadí drah. Schovat je na telefonu se NESMÍ:
+  // lišit se smí počet drah rozvržení, ne počet součástek, a to druhé
+  // brána shody hlásí.
+  //
+  // ČÍM TO DNESKA PLATÍ A ČÍM NE. Obsah je na obou zařízeních týž,
+  // ale preview/shoda.js ho na telefonu celý nevidí: ořezává proti
+  // každému předkovi s overflow hidden a tím je .screen, tedy rámeček
+  // displeje. Co je na telefonu pod ohybem, brána nezapočítá, kdežto
+  // na stole to leží vedle ČELA nad ohybem a započítá to. Změřeno na
+  // téhle obrazovce se zkušebními daty: na 402 napočítá 8 štítků,
+  // 2 karty a 4 řádky, na 1440 jich je 10, 4 a 11, a ten rozdíl je
+  // přesně bok Runway a bok Next up. Hlavička shoda.js přitom říká
+  // opak ("obsah pod ohybem plochy se ZÁMĚRNĚ neořezává"), takže je to
+  // vada brány, ne obrazovky; oprava patří agentovi D1 a je v závěrečné
+  // zprávě. Do té doby má Home v bráně šest rozdílů počtu.
+  //
+  // HOME POŘÁD NIC NEPOČÍTÁ. Každé číslo v bocích má svého vlastníka:
+  // peníze D.penize(), výhled D.vyhled(), termíny jsou živé zakázky
+  // s termínem seřazené v čase. Kdyby si Home spočítala vlastní číslo,
+  // začne přístroj o téže věci tvrdit dvě věci naráz; přesně na tohle
+  // umřel Panel.
+  //
+  // PRÁZDNÝ BLOK SE NEKRESLÍ. Čtyři nuly pod sebou nejsou čtení, jsou
+  // to čtyři nuly, a doktrína zakazuje zaplňovat desku výplní
+  // (docs/03-design.md, oddíl Prázdno je stav). V čerstvě
+  // nainstalovaném přístroji tedy Home vypadá přesně jako do 21. srpna,
+  // tedy jedna dráha a nic navíc.
+  // ============================================================
+
+  /** Rozpad peněz. Táž funkce, ze které bere hlavní číslo Cash, jen
+      jiná pole: co je vystavené, co čeká na zaplacení, co je po
+      splatnosti a co se dá vystavit hned. */
+  function kresliBokPenez(el) {
+    var p = D.penize();
+    var neco = !!(p.fakturovano || p.ceka || p.poSplatnosti || p.nefakturovano);
+    ukaz(el, 'hpBokPenize', neco);
+    if (!neco) return;
+    pis(el, 'bpFakturovano', kc(p.fakturovano));
+    pis(el, 'bpCeka', kc(p.ceka));
+    pis(el, 'bpPoSplatnosti', kc(p.poSplatnosti));
+    pis(el, 'bpKVystaveni', kc(p.nefakturovano));
+  }
+
+  /** Z čeho se runway skládá: zůstatek, měsíční odtok, jistý příjem
+      a vážená pipeline. Všechno z jednoho volání D.vyhled(), tedy
+      z téže simulace, jakou kreslí obrazovka Runway. */
+  function kresliBokRunway(el) {
+    var v = D.vyhled() || {};
+    // Odtok je objekt (provoz, odběr, daň, celkem), ne číslo: bere se
+    // z něj celkem, tedy to, co obrazovka Runway kreslí jako měsíční
+    // odtok. Sečíst díly znovu tady by byla druhá pravda o téže věci.
+    var odtok = (v.odtok && typeof v.odtok === 'object') ? v.odtok.celkem : 0;
+    var neco = !!(v.maZustatek || odtok || v.jisteCelkem || v.vazeneCelkem);
+    ukaz(el, 'hpBokRunway', neco);
+    if (!neco) return;
+    pis(el, 'brZustatek', v.maZustatek ? kc(D.db.nastaveni.zustatek) : 'Not set');
+    pis(el, 'brOdtok', kc(odtok));
+    pis(el, 'brJiste', kc(v.jisteCelkem));
+    pis(el, 'brVazene', kc(v.vazeneCelkem));
+  }
+
+  /** Nejbližší termíny živých zakázek. Není to počítání, je to řazení
+      v čase nad tím, co vrací D.zive(): otázka "co je dřív" má na
+      domovské obrazovce co dělat, protože kvůli ní se sem člověk
+      dívá ráno.
+
+      Pět řádků je strop. Delší seznam je obrazovka Deadlines a ta
+      existuje; domovská obrazovka má říct, co je na řadě, ne všechno. */
+  function terminy() {
+    return D.zive()
+      .filter(function (z) { return !!z.termin; })
+      .sort(function (a, b) { return a.termin < b.termin ? -1 : 1; })
+      .slice(0, 5);
+  }
+
+  function kresliBokTerminu(el) {
+    var t = terminy();
+    ukaz(el, 'hpBokNaRade', t.length > 0);
+    if (!t.length) return;
+    seznam(q(el, 'hpNaRadeSeznam'), t.map(function (z) {
+      return '<div class="row"><span class="k">' + esc(z.nazev) + '</span>' +
+        '<span class="v muted">' + esc(D.zbyva(z.termin)) + '</span></div>';
+    }).join(''));
   }
 
   // ============================================================
@@ -226,6 +330,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       kresliCisla(el);
       kresliRok(el);
       kresliSeznam(el);
+      kresliBokPenez(el);
+      kresliBokRunway(el);
+      kresliBokTerminu(el);
 
       // Dosednutí po jednom, ale jen při vstupu na obrazovku. Řádky
       // stojí v jednom q-seznam, takže by pro nájezd plochy byly jeden

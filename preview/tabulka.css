@@ -3,4 +3,374 @@
    protože staví na jejích součástkách a musí je umět přebít, a PŘED
    grafy, protože kresba dat je nejvyšší vrstva.
 
-   Plní agent B3 ve vlně 1. Prázdná vrstva je dovolený stav. */
+   VŠECHNO JE POD .tb, ani jedno pravidlo není holé. Součástky knihovny
+   (.q-tabulka, .q-seznam, .q-polozka, .q-strana, .q-pole) kreslí
+   knihovna.css a vzorník v knihovna.html na nich stojí; kdyby tahle
+   vrstva sáhla na .q-tabulka bez obalu, přepsala by vzorník i všechny
+   tabulky, které model nekreslí.
+
+   APPLE NÁDECH, ČTYŘI ROZHODNUTÍ A JEJICH DŮVODY:
+
+     hlavička je tichá     tuš 3 a normální řez, ne 2 a polotučný.
+                           Hlavička je popisek sloupce, ne nadpis, a číst
+                           se má obsah pod ní.
+     linka jen tam, kde     spodní linka poslední řádky nedělí nic, jen
+     dělí                   uzavírá, tak není. Zebra taky ne: řádky dělí
+                            linka, dvě znamení pro jednu věc.
+     obsah nese sám sebe    krajní buňka nemá odsazení do strany, takže
+                            sloupec začíná tam, kde začíná text kolem
+                            tabulky, a kolem tabulky není žádný rám.
+     číslo vpravo           a v tabular-nums, aby číslice stály pod
+                            sebou. Kdo srovnává čísla, srovnává řády.
+
+   POHYB. Řazení je přesun řádku (třídu .tb-jede nasazuje tabulka.js po
+   změření, viz tamní FLIP), změna hodnoty je prosvětlení buňky, příchod
+   je dosednutí po řádcích. Doby jsou pod stropem doktríny (420 ms)
+   a dvě z nich musí souhlasit s konstantami v tabulka.js: přesun 240 ms
+   je T_PRESUN, prosvětlení 380 ms je T_PROSVIT. Skript podle nich uklízí
+   třídy, styl podle nich kreslí.
+
+   ŽÁDNÝ prefers-reduced-motion. Animace běží na sto procentech zařízení
+   bez výjimky, viz docs/20-upgrade.md, rozhodnutí 4. */
+
+.tb { display: block; }
+
+/* ============================================================
+   NÁŘADÍ NAD TABULKOU
+
+   Filtrační pole stojí MIMO okno tabulky a v obou režimech má tytéž
+   značky. Není to kosmetika: brána preview/shoda.js počítá součástky
+   na telefonu a na stole a pole, které by v jednom režimu bylo v
+   hlavičce a v druhém nad seznamem, by jí přibylo nebo ubylo.
+   ============================================================ */
+.tb-nastroje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  margin-bottom: var(--s2);
+}
+/* Pole se smrskne, ale neroztáhne přes celou desku: filtr je krátké
+   slovo a řádek dlouhý 800 bodů na krátké slovo vypadá jako chyba. */
+.tb-filtr { flex: 1 1 180px; max-width: 320px; min-width: 0; }
+/* Systémový křížek na vymazání se schovává. Kreslí si ho prohlížeč sám
+   a v každém jiným tvarem, takže by se pole na jednom zařízení lišilo
+   od všech ostatních polí v appce. Vymazat se dá výběrem a Backspace,
+   a filtr se prázdným dotazem sundá sám (tabulka.js, autoRemove). */
+.tb-filtr .q-pole-vstup::-webkit-search-cancel-button,
+.tb-filtr .q-pole-vstup::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+
+/* ============================================================
+   TABULKA NA STOLE
+   ============================================================ */
+
+/* Hlavička je tichá. Knihovna ji má na tuši 2 a řezu 500, protože ve
+   vzorníku stojí sama za sebe; v appce stojí nad daty a ta se čtou
+   dřív. Proklad 24 zůstává, drží dotykové minimum řadicí hlavičky. */
+.tb .tb-mrizka th {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+/* Krajní buňka bez odsazení do strany. Tabulka pak začíná i končí
+   přesně tam, kde okolní text, a nepotřebuje kolem sebe rám, aby bylo
+   poznat, kde je. */
+.tb .tb-mrizka th:first-child,
+.tb .tb-mrizka td:first-child { padding-left: 0; }
+.tb .tb-mrizka th:last-child,
+.tb .tb-mrizka td:last-child { padding-right: 0; }
+
+/* Poslední linka nedělí nic. Uzavírat tabulku čárou je rám kolem
+   materiálu a doktrína ho ruší (docs/20-upgrade.md, rozhodnutí 3). */
+.tb .tb-mrizka tbody tr:last-child > td { border-bottom: 0; }
+
+/* Prázdný stav není nula řádků, je to věta. Stojí uprostřed a tiše,
+   protože prázdná tabulka je platný stav, ne chyba. */
+.tb .tb-prazdno > td,
+.tb .tb-prazdno > .telo {
+  padding: var(--s3) 0;
+  text-align: center;
+  color: var(--ink-3);
+}
+
+/* ============================================================
+   PŘILEPENÁ HLAVIČKA
+
+   Přilepuje se na buňku, ne na řádek: thead se v border-collapse
+   collapse přilepit nedá, prohlížeč posouvá buňky.
+
+   Linka pod hlavičkou je STÍN, ne rám, a to je oprava, ne vkus. Ve
+   sloučených rámech patří hrana mezi dvě buňky oběma a přilepená buňka
+   ji při rolování ztratí; vnitřní stín patří jenom jí a jede s ní.
+
+   Podklad je materiál, tedy průsvit s rozostřením (etalon.css, oddíl
+   MATERIÁL). Prohlížeč bez backdrop-filter dostane z téhož tokenu
+   neprůhlednou plochu, takže pod hlavičkou nikdy neprosvítá řádek.
+
+   MATERIÁL SE ZAPÍNÁ AŽ VE CHVÍLI, KDY SE POD HLAVIČKU PODSUNE ŘÁDEK.
+   V klidu je hlavička průhledná, protože neprůhledný pruh přes celou
+   desku nic nedělí a je to rám, který doktrína ruší. Třídu nasazuje
+   tabulka.js podle strážce, viz tamní hlidejPrilepeni(); prohlížeč bez
+   IntersectionObserver ji dostane napořád, tedy materiál pořád.
+   ============================================================ */
+.tb .tb-mrizka thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--rule-d);
+  transition: background-color var(--t-ovladac, 0.25s) var(--ease-out, ease);
+}
+.tb.je-prilepena .tb-mrizka thead th {
+  background: var(--material);
+  -webkit-backdrop-filter: var(--material-rozostreni);
+  backdrop-filter: var(--material-rozostreni);
+}
+/* Strážce nestojí nic. Jeden bod výšky proto, že prvek s nulovou
+   plochou pozorovatel za viditelný nikdy nevezme, a záporný spodní
+   okraj ten bod hned vrací, takže se kresba nehne. */
+.tb-strazce { display: block; height: 1px; margin-bottom: -1px; }
+
+/* Řadicí hlavička je tlačítko přes celou buňku, ne text v ní. Odsazení
+   proto drží tlačítko a buňka je nula: cíl vysoký 24 bodů uvnitř buňky
+   vysoké 48 by byl dvakrát menší, než na kolik se dá trefit prstem. */
+.tb .tb-mrizka th.razeni { padding: 0; }
+.tb .tb-hlava {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+.tb .tb-mrizka th.razeni:first-child .tb-hlava { padding-left: 0; }
+.tb .tb-mrizka th.razeni:last-child .tb-hlava { padding-right: 0; }
+.tb .tb-mrizka th.cislo .tb-hlava { justify-content: flex-end; text-align: right; }
+/* Seřazený sloupec je jediný, který má plnou tuš. Barva tu nese
+   informaci, ale nenese ji sama: vedle ní stojí šipka a aria-sort. */
+.tb .tb-mrizka th[aria-sort] { color: var(--ink); }
+
+/* ============================================================
+   ŘÁDEK JAKO ODKAZ
+
+   Cílem je řádek, ne text v něm. Dělá to odkaz, kterému ::after
+   přetáhne přes celý řádek: tr s rolí tlačítka by z tabulky vypadl
+   a odečítač by přestal číst sloupce, kdežto odkaz uvnitř buňky
+   tabulku tabulkou nechá a přitom nese přístupné jméno řádku.
+
+   Co v řádku má vlastní úkon (štítek, který se dá zmáčknout), musí mít
+   position relative a z-index 1, jinak si ho vezme překryv odkazu.
+   ============================================================ */
+.tb .tb-radek,
+.tb .tb-polozka { position: relative; }
+.tb .tb-radek { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
+.tb .tb-cil { color: inherit; text-decoration: none; }
+.tb .tb-cil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-s);
+}
+
+/* Prstenec zaostření patří ŘÁDKU, protože cílem je řádek. Etalon kreslí
+   prstenec každému [data-go] s !important, takže se odkazu musí sundat
+   vyšší specifičností a týmž !important, jinak by na řádku svítily dva
+   obrysy: jeden kolem textu a druhý kolem řádku.
+
+   Řádek se ptá přes :has(), ne přes :focus-within, a je to rozdíl, na
+   kterém záleží: focus-within svítí i po ťuknutí myší, a prstenec je
+   znamení pro klávesnici. Ptát se rovnou pseudoprvku odkazu
+   (.tb-cil:focus-visible::after) nešlo, v Chromiu se to nekreslí;
+   změřeno na sestavené appce, tabulátor do řádku a outline zůstal
+   none. Řádek prstenec unese sám, i když je to tr. */
+.tb .tb-cil:focus-visible { outline: none !important; }
+.tb .tb-radek:has(.tb-cil:focus-visible),
+.tb .tb-polozka:has(.tb-cil:focus-visible) {
+  outline: var(--w-m) solid var(--prstenec, var(--akcent));
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .tb .tb-radek:hover { background: var(--dotek); }
+  .tb .tb-seznam .tb-polozka:hover { background: var(--dotek); }
+  .tb .tb-hlava:hover { color: var(--ink); }
+}
+/* Stisk je tmavší než najetí a je okamžitý: prst chce odpověď hned,
+   myš si na ni počká. */
+.tb .tb-radek:active,
+.tb .tb-seznam .tb-polozka:active { background: var(--vybrano); transition-duration: var(--t-stisk, 0.08s); }
+
+/* ============================================================
+   ŠIPKA ŘAZENÍ
+
+   Jedna značka pro oba směry a překlápí se. Dvě různé šipky by při
+   přepnutí jedna zmizela a druhá se objevila, tahle se otočí, a otočení
+   je pohyb, ze kterého se dá přečíst, co se právě stalo.
+   ============================================================ */
+.tb .tb-radit .sip {
+  display: inline-block;
+  margin-left: 4px;
+  opacity: 0.35;
+  transition: opacity var(--t-stav, 0.15s) var(--ease-out, ease),
+              transform var(--t-ovladac, 0.25s) var(--ease);
+}
+.tb .tb-radit.je-razeno .sip { opacity: 1; }
+.tb .tb-radit[data-smer="desc"] .sip { transform: rotate(180deg); }
+
+/* ============================================================
+   REŽIM SEZNAM
+
+   Pod prahem šířky (tabulka.js, PRAH) se z řádku stane dvouřádková
+   položka. Přesně to dělal Rozdělovník ručně ve svém fragmentu; tady
+   to je jednou pro všechny obrazovky.
+
+   Hlavička zůstává řádkem i tady, jen z ní je lišta tlačítek řazení.
+   Kdyby se zahodila, měl by telefon o řádek seznamu míň než stůl
+   a preview/shoda.js by hlásila rozdíl počtu.
+   ============================================================ */
+.tb .tb-seznam > .q-polozka,
+.tb .tb-okno > .tb-hlavicka { padding-left: 0; padding-right: 0; }
+
+/* Lišta řazení stojí PŘED seznamem, ne v něm (viz tabulka.js): role
+   list smí obsahovat jenom listitem. Selektor ji proto hledá jako
+   dítě okna, ne uvnitř seznamu, a hlavičku tabulky na stole nechá
+   být, ačkoliv nese tutéž třídu. */
+.tb .tb-okno > .tb-hlavicka {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  min-height: 0;
+  padding-top: var(--u);
+  padding-bottom: var(--u);
+  box-shadow: inset 0 -1px 0 var(--rule-d);
+  transition: background-color var(--t-ovladac, 0.25s) var(--ease-out, ease);
+}
+.tb.je-prilepena .tb-okno > .tb-hlavicka {
+  background: var(--material);
+  -webkit-backdrop-filter: var(--material-rozostreni);
+  backdrop-filter: var(--material-rozostreni);
+}
+.tb .tb-radice { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+
+/* Tlačítko řazení v liště. Kresba je štítek, ne tlačítko: v liště jich
+   stojí vedle sebe tři a tři plná tlačítka by z hlavičky udělaly
+   ovládací panel. Cíl dotyku se rozšiřuje pseudoprvkem na 44 bodů,
+   stejný úchop jako u .q-strana v knihovně. */
+.tb .tb-radit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-s);
+  background: none;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  cursor: pointer;
+  transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease),
+              color var(--t-stav, 0.15s) var(--ease-out, ease);
+}
+.tb .tb-radit::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--dotyk, 44px);
+  transform: translateY(-50%);
+}
+.tb .tb-radit.je-razeno { background: var(--vybrano); color: var(--ink); }
+.tb .tb-radit:active { transition-duration: var(--t-stisk, 0.08s); background: var(--vybrano); }
+@media (hover: hover) {
+  .tb .tb-radit:hover { background: var(--dotek); color: var(--ink-2); }
+}
+
+/* Druhý řádek položky. Sloupce, které se na první řádek nevešly, stojí
+   za sebou a dělí je tečka, tedy táž značka, jakou má appka v druhém
+   řádku Rozdělovníku. Zalomit se smí: jména zakázek a klientů se píšou
+   rukou a useknuté jméno je horší než dva řádky. */
+.tb .tb-polozka .druhy { display: block; overflow-wrap: anywhere; }
+.tb .tb-oddel { margin: 0 6px; opacity: 0.5; }
+.tb .tb-hlavni { display: inline-block; overflow-wrap: anywhere; }
+.tb .tb-polozka > .akce { display: flex; align-items: center; gap: var(--u); }
+/* Číslo v pravém sloupci položky drží řády pod sebou stejně jako
+   v tabulce: je to týž údaj, jen v jiném režimu. */
+.tb .tb-polozka > .akce .tb-akce-kus { font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   PATIČKA
+   ============================================================ */
+.tb-paticka {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  margin-top: var(--s2);
+}
+.tb-paticka[hidden] { display: none; }
+.tb .tb-pocet { margin: 0; }
+.tb .tb-strany { margin-left: auto; }
+.tb .q-strana { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
+.tb .q-strana:active { transition-duration: var(--t-stisk, 0.08s); background: var(--vybrano); }
+
+/* ============================================================
+   POHYB
+
+   Tři pohyby a každý říká něco jiného: příchod, že se tabulka
+   nakreslila, přesun, že se změnilo pořadí, prosvětlení, že se změnila
+   hodnota. Kdyby řazení bylo překreslení, nešlo by poznat, jestli
+   řádek přeskočil, nebo jestli se vyměnila data.
+   ============================================================ */
+
+/* PŘESUN. Třídu nasazuje tabulka.js poté, co řádek posune zpátky na
+   staré místo; doba musí souhlasit s T_PRESUN. */
+.tb .tb-jede { transition: transform 0.24s var(--ease); }
+
+/* PROSVĚTLENÍ změněné buňky. Doba musí souhlasit s T_PROSVIT. Barva je
+   tichý akcent, tedy táž, jakou má vybraný stav v celé appce; kdyby to
+   byla plná barva, četlo by se to jako chyba, ne jako změna. */
+@keyframes tb-prosvit {
+  from { background-color: var(--akcent-tich); }
+  to { background-color: transparent; }
+}
+.tb .tb-prosvit {
+  border-radius: var(--r-s);
+  animation: tb-prosvit 0.38s var(--ease-out, ease);
+}
+.tb .tb-kus,
+.tb .tb-hlavni,
+.tb .tb-akce-kus { border-radius: var(--r-s); }
+
+/* PŘÍCHOD. Jen při prvním vykreslení, třídu sundá tabulka.js. Řádky
+   dosedají po sobě, ne naráz, a pořadí se stupňuje selektorem, ne
+   skriptem: --i zapsané do každého řádku je práce navíc pro tutéž
+   pětici kroků. Pátý krok je strop, aby dvacátý řádek nečekal.  */
+@keyframes tb-prijezd {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: none; }
+}
+.tb-prichod .tb-radek,
+.tb-prichod .tb-polozka {
+  animation: tb-prijezd var(--t-lamela, 0.28s) var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * var(--t-radek, 0.032s));
+}
+.tb-prichod .tb-radek:nth-child(2),
+.tb-prichod .tb-polozka:nth-child(2) { --i: 1; }
+.tb-prichod .tb-radek:nth-child(3),
+.tb-prichod .tb-polozka:nth-child(3) { --i: 2; }
+.tb-prichod .tb-radek:nth-child(4),
+.tb-prichod .tb-polozka:nth-child(4) { --i: 3; }
+.tb-prichod .tb-radek:nth-child(5),
+.tb-prichod .tb-polozka:nth-child(5) { --i: 4; }
+.tb-prichod .tb-radek:nth-child(n+6),
+.tb-prichod .tb-polozka:nth-child(n+6) { --i: 5; }

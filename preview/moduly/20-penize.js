@@ -189,13 +189,33 @@ window.Etalon = window.Etalon || {};
   function kc(n) { return D.cislo(n) + ' Kč'; }
 
   /** Počet česky. Používá se ve zprávě po importu a u splatností. */
-  function kusu(n, jedna, dva, pet) {
-    if (n === 1) return n + ' ' + jedna;
-    if (n >= 2 && n <= 4) return n + ' ' + dva;
-    return n + ' ' + pet;
-  }
+  // Vlastní kusu() odsud odešlo 21. srpna. Množné číslo drží D.kusy
+  // v data.js a angličtina má dva tvary, ne tři (docs/21-slovnik.md).
 
   function dnesPlus(dnu) { return D.den(D.posun(D.dnes(), dnu)); }
+
+  /** Provozní náklady po řádcích a jejich součet. Nic se tu nepočítá
+      podruhé: součet je týž, jaký odtok() v data.js sčítá do provozu.
+      Prázdný seznam schová celý bok, protože nula nákladů není údaj,
+      je to nevyplněné nastavení. */
+  function kresliNaklady(el) {
+    var host = q(el, 'naklady');
+    if (!host) return;
+    var polozky = (D.db.naklady || []).slice().sort(function (a, b) {
+      return b.castka - a.castka;
+    });
+    var soucet = polozky.reduce(function (a, x) { return a + x.castka; }, 0);
+    ukaz(el, 'bokNaklady', polozky.length > 0);
+    pisTise(el, 'nakladySoucet', kc(soucet));
+    var kod = polozky.map(function (x) {
+      return '<div class="row"><span class="k">' + esc(x.nazev) + '</span>' +
+        '<span class="v tab">' + D.cislo(x.castka) + '</span></div>';
+    }).join('');
+    if (host.dataset.slozeno !== kod) {
+      host.innerHTML = kod;
+      host.dataset.slozeno = kod;
+    }
+  }
 
   // ============================================================
   // KASA, MĚSÍC
@@ -308,7 +328,7 @@ window.Etalon = window.Etalon || {};
     // V hlavičce ukazatele stojí ZBYTEK, ne obrat. Otázka, kvůli které se
     // na limit člověk dívá, zní kolik ještě smím; kolik už bylo, odpoví
     // věta pod pruhem, a ta nese obojí i s procenty.
-    pisTise(el, 'dphZbyva', o.prekrocen ? 'limit překročen' : 'zbývá ' + kc(o.zbyva));
+    pisTise(el, 'dphZbyva', o.prekrocen ? 'over the threshold' : kc(o.zbyva) + ' left');
     pis(el, 'dphCislo', vetaDPH(o, procent) + '.');
 
     kresliDphHlasku(el, o, podil);
@@ -321,8 +341,8 @@ window.Etalon = window.Etalon || {};
       podruhé se nesmí, jinak by si přístroj s ukazatelem odporoval, tak
       se místo procent řekne, o kolik je limit přes. */
   function vetaDPH(o, procent) {
-    var zaklad = D.cislo(o.obrat) + ' z ' + D.cislo(o.limit) + ' Kč';
-    if (o.prekrocen) return zaklad + ', o ' + D.cislo(o.obrat - o.limit) + ' Kč přes';
+    var zaklad = D.cislo(o.obrat) + ' of ' + D.cislo(o.limit) + ' Kč';
+    if (o.prekrocen) return zaklad + ', over by ' + D.cislo(o.obrat - o.limit) + ' Kč';
     return zaklad + ', tedy ' + procent + ' procent limitu';
   }
 
@@ -354,17 +374,18 @@ window.Etalon = window.Etalon || {};
     pis(el, 'dphHlaskaZnak', tezke ? '\u00d7' : '!');
 
     if (o.prekrocenIhned) {
-      pis(el, 'dphHlaskaNadpis', 'Plátcem DPH hned');
-      pis(el, 'dphHlaskaText', 'Obrat přesáhl druhou hranici, tedy ' +
-        kc(o.ihned) + '. Registrace nepočká na Nový rok.');
+      pis(el, 'dphHlaskaNadpis', 'VAT registration now');
+      pis(el, 'dphHlaskaText', 'Turnover passed the second line, ' +
+        kc(o.ihned) + '. Registration will not wait for the new year.');
     } else if (o.prekrocen) {
-      pis(el, 'dphHlaskaNadpis', 'Limit DPH překročen');
-      pis(el, 'dphHlaskaText', 'Plátcem DPH od 1. ledna. Do druhé hranice, ' +
-        'tedy ' + kc(o.ihned) + ', zbývá ' + kc(Math.max(0, o.ihned - o.obrat)) + '.');
+      pis(el, 'dphHlaskaNadpis', 'VAT threshold passed');
+      pis(el, 'dphHlaskaText', 'VAT registered from January 1. ' +
+        kc(Math.max(0, o.ihned - o.obrat)) + ' left to the second line of ' +
+        kc(o.ihned) + '.');
     } else {
-      pis(el, 'dphHlaskaNadpis', 'Limit DPH se blíží');
-      pis(el, 'dphHlaskaText', 'Do limitu zbývá ' + kc(o.zbyva) +
-        '. Fakturaci nad limit jde přesunout jedině dopředu, přes Nový rok.');
+      pis(el, 'dphHlaskaNadpis', 'VAT threshold is close');
+      pis(el, 'dphHlaskaText', kc(o.zbyva) + ' left to the threshold. ' +
+        'Invoicing above it can only move forward, past the new year.');
     }
   }
 
@@ -409,9 +430,9 @@ window.Etalon = window.Etalon || {};
     if (sklo) {
       sklo.classList.toggle('prazdne', !jePrijem);
       var popis = jePrijem
-        ? 'Z příjmu ' + kc(p.zaplaceno) + ' nezůstane daň ' + kc(o.dan) +
-          ' a provoz ' + kc(o.provoz)
-        : 'Bez příjmu se díl, který nezůstane, spočítat nedá';
+        ? 'Of income ' + kc(p.zaplaceno) + ', tax ' + kc(o.dan) + ' does not stay' +
+          ' and operating cost ' + kc(o.provoz)
+        : 'Without income there is no share to work out';
       if (sklo.getAttribute('aria-label') !== popis) sklo.setAttribute('aria-label', popis);
     }
 
@@ -430,10 +451,10 @@ window.Etalon = window.Etalon || {};
       priPrichodu(el, function () { rozjedZe(hp, 'height', '0%'); });
     }
 
-    pis(el, 'danNazev', pausalni ? 'Paušální daň' : 'Rezerva na daně');
+    pis(el, 'danNazev', pausalni ? 'Flat tax' : 'Tax reserve');
     pisCislo(el, 'dan', kc(o.dan));
-    pis(el, 'danRezim', (pausalni ? 'Pevná částka' : n.rezerva + ' % z příjmu') +
-      ', provoz ' + kc(o.provoz));
+    pis(el, 'danRezim', (pausalni ? 'Fixed amount' : n.rezerva + ' % of income') +
+      ', operating cost ' + kc(o.provoz));
   }
 
   /** Dvanáct měsíců pod počítadlem. Počítadlo umí říct jedno číslo a to
@@ -460,11 +481,18 @@ window.Etalon = window.Etalon || {};
     ukaz(el, 'pausalBlok', jeCoRict);
     if (!jeCoRict) return;
 
-    pisTise(el, 'pausal', mesicne > 0 ? kc(mesicne) + ' měsíčně' : 'žádný');
+    pisTise(el, 'pausal', mesicne > 0 ? kc(mesicne) + ' a month' : 'none');
+
+    // Provozní náklady rozepsané. Do 21. srpna stál provoz jen jako součet
+    // v jedné větě pod sklenicí daně a rozpad nebyl nikde, přitom je to
+    // jediná ze tří položek odtoku, se kterou jde hnout hned: daň je daná
+    // režimem a osobní odběr je rozhodnutí o životě, kdežto předplatné se
+    // dá zrušit. Slot nemusí existovat, tenhle modul kreslí tři plochy.
+    kresliNaklady(el);
     ukaz(el, 'pausalPece', bez > 0);
     if (bez > 0) {
-      pis(el, 'pausalPece', kusu(bez, 'klient', 'klienti', 'klientů') +
-        ' v péči ' + (bez >= 2 && bez <= 4 ? 'nemají' : 'nemá') + ' paušál.');
+      pis(el, 'pausalPece', D.kusy(bez, 'client') +
+        ' in care ' + (bez === 1 ? 'has' : 'have') + ' no retainer.');
     }
   }
 
@@ -547,7 +575,7 @@ window.Etalon = window.Etalon || {};
       P.kontrolka(lampa, h.length > 0);
       lampa.classList.toggle('poplach', h.length > 0 && h[0].druh === 'peníze');
     }
-    pis(el, 'hori', h.length ? h[0].text : 'Čisto, nic nehoří');
+    pis(el, 'hori', h.length ? h[0].text : 'All clear, nothing urgent');
     if (!pruh) return;
     if (h.length && h[0].kam && h[0].kam !== 'kasa') pruh.setAttribute('data-go', h[0].kam);
     else pruh.removeAttribute('data-go');
@@ -584,10 +612,10 @@ window.Etalon = window.Etalon || {};
       // hotovo je zaplaceno plus práce bez dokladu, obrat jenom zaplacené
       // faktury za kalendářní rok.
       if (obdobi === 'rok') {
-        pis(el, 'mesic', 'Obrat, ' + o.rok);
+        pis(el, 'mesic', 'Turnover, ' + o.rok);
         hlavniCislo(el, o.obrat);
       } else {
-        pis(el, 'mesic', 'Hotovo, ' + D.MESICE_1[m.getMonth()]);
+        pis(el, 'mesic', 'Done, ' + D.MESICE_1[m.getMonth()]);
         hlavniCislo(el, p.hotovo);
       }
       kresliObdobi(el);
@@ -771,8 +799,8 @@ window.Etalon = window.Etalon || {};
       if (dil > 0) ref.style.transform = 'translateY(-' + dil.toFixed(1) + '%)';
     }
 
-    var popis = 'Dvanáct měsíců zpátky, příjem plnou tuší, ' +
-      'čárkovaná ryska je měsíční průměr ' + kc(prumer);
+    var popis = 'Twelve months back, income in full ink, ' +
+      'the dashed line is the monthly average of ' + kc(prumer);
     if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
   }
 
@@ -787,7 +815,7 @@ window.Etalon = window.Etalon || {};
     var jiste = pred.reduce(function (a, m) { return a + m.jiste; }, 0);
     var vazene = pred.reduce(function (a, m) { return a + m.vazene; }, 0);
 
-    pisTise(el, 'predpovedSoucet', jiste > 0 ? 'Jisté ' + kc(jiste) : 'nic jistého');
+    pisTise(el, 'predpovedSoucet', jiste > 0 ? 'Committed ' + kc(jiste) : 'nothing committed');
 
     var prazdno = jiste === 0 && vazene === 0;
     ukaz(el, 'predpovedPrazdno', prazdno);
@@ -795,8 +823,8 @@ window.Etalon = window.Etalon || {};
     ukaz(el, 'predpovedPod', !prazdno);
     // Věta drží jeden řádek. Delší by odsunula odkaz pod okraj panelu.
     pis(el, 'predpovedPod', vazene > 0
-      ? 'Vážené je odhad podle fáze, nesčítá se.'
-      : 'Vážená pipeline je zatím prázdná.');
+      ? 'Weighted is an estimate by phase, it is not added up.'
+      : 'The weighted pipeline is empty so far.');
 
     // Šest měsíců, šest řádků. Seznam se přestavuje po řádcích, protože
     // nová faktura mění jeden měsíc a zbytek předpovědi má zůstat stát.
@@ -837,7 +865,7 @@ window.Etalon = window.Etalon || {};
         vazene.className = 'vaz';
         castka.appendChild(vazene);
       }
-      var text = (m.jiste > 0 ? '+ ' : '') + D.cislo(m.vazene) + ' vážené';
+      var text = (m.jiste > 0 ? '+ ' : '') + D.cislo(m.vazene) + ' weighted';
       if (vazene.textContent !== text) vazene.textContent = text;
     } else if (vazene) {
       castka.removeChild(vazene);
@@ -883,13 +911,13 @@ window.Etalon = window.Etalon || {};
     // Který měsíc to byl, se do třetiny šířky panelu nevejde. Popisek
     // proto zůstává krátký a jméno měsíce nese název prvku.
     var popis = q(el, 'nejlepsiPopis');
-    if (popis) popis.title = 'Nejlepší měsíc, ' + nejlepsi.nazev;
+    if (popis) popis.title = 'Best month, ' + nejlepsi.nazev;
 
     kresliPredpoved(el, D.predpoved());
   }
 
   window.Etalon.plochy['kasa-rok'] = function () {
-    var el = plocha('kasa-rok', 'Rok a předpověď', 's-kasa-rok');
+    var el = plocha('kasa-rok', 'Year and forecast', 's-kasa-rok');
     if (el) kresliRok(el);
   };
 
@@ -988,7 +1016,7 @@ window.Etalon = window.Etalon || {};
   function rozpisZFaze(z, castka) {
     var uz = vystavenoZakazky(z.id);
     return [
-      { nazev: z.nazev, pod: uz > 0 ? 'doplatek' : D.FAZE[z.faze], castka: castka }
+      { nazev: z.nazev, pod: uz > 0 ? 'final payment' : D.FAZE[z.faze], castka: castka }
     ];
   }
 
@@ -996,8 +1024,8 @@ window.Etalon = window.Etalon || {};
       kódem, kde na ní záleží nejvíc. */
   function rozpisZPlatby(p) {
     return [
-      { nazev: 'Faktura', pod: '', text: p.cislo },
-      { nazev: 'Vystaveno', pod: '', text: D.datum(p.vystaveno) }
+      { nazev: 'Invoice', pod: '', text: p.cislo },
+      { nazev: 'Issued', pod: '', text: D.datum(p.vystaveno) }
     ];
   }
 
@@ -1013,8 +1041,8 @@ window.Etalon = window.Etalon || {};
       var zbytek = polozky.slice(ROZPIS_STROP - 1);
       var soucet = zbytek.reduce(function (a, x) { return a + (x.castka || 0); }, 0);
       ukazat = polozky.slice(0, ROZPIS_STROP - 1).concat([{
-        nazev: 'Další položky',
-        pod: kusu(zbytek.length, 'položka', 'položky', 'položek'),
+        nazev: 'More items',
+        pod: D.kusy(zbytek.length, 'item'),
         castka: soucet
       }]);
     }
@@ -1177,14 +1205,14 @@ window.Etalon = window.Etalon || {};
     ukaz(el, 'prazdno', !k);
     ukaz(el, 'telo', !!k);
     if (!k) {
-      pis(el, 'klient', 'Nic k fakturaci');
+      pis(el, 'klient', 'Nothing to invoice');
       hlavniCastka(el, '');
-      pis(el, 'pod', 'Žádná zakázka');
+      pis(el, 'pod', 'No job');
       pis(el, 'splatnost', '');
       kresliStav(el, '', '');
       kresliRozpis(el, []);
       kresliQR(el, 0, '');
-      pis(el, 'akce', 'Vystavit');
+      pis(el, 'akce', 'Issue');
       return;
     }
 
@@ -1197,15 +1225,15 @@ window.Etalon = window.Etalon || {};
       hlavniCastka(el, D.cislo(k.castka));
       // Typ ceny zanikl, tak se nepíše. Zůstává fáze, tedy to, za co
       // se platí, stejným tvarem jako u vystavené faktury.
-      pis(el, 'pod', 'Zakázka ' + z.cislo + ', ' + D.FAZE[z.faze]);
+      pis(el, 'pod', 'Job ' + z.cislo + ', ' + D.FAZE[z.faze]);
       // Podklad, ze kterého se teprve vystavuje, žádný stav dokladu nemá:
       // doklad ještě není. Štítek se proto nekreslí, místo aby hlásil
       // prázdno.
       kresliStav(el, '', '');
       kresliRozpis(el, rozpisZFaze(z, k.castka));
-      pis(el, 'splatnost', 'Splatnost ' + D.datum(dnesPlus(14)) + ', za 14 dní');
+      pis(el, 'splatnost', 'Due ' + D.datum(dnesPlus(14)) + ', in 14 days');
       kresliQR(el, k.castka, 'Zakazka ' + z.cislo);
-      pis(el, 'akce', 'Vystavit');
+      pis(el, 'akce', 'Issue');
     } else if (k.otevrena) {
       // Vystaveno. Faktura leží u klienta, QR je to, co se mu pošle.
       var p = k.otevrena;
@@ -1213,13 +1241,13 @@ window.Etalon = window.Etalon || {};
       hlavniCastka(el, D.cislo(p.castka));
       // Stav odešel z věty do štítku: ve větě se dal přečíst až za číslem
       // faktury, na štítku se pozná barvou dřív, než se začne číst.
-      pis(el, 'pod', 'Faktura ' + p.cislo);
-      kresliStav(el, poSplatnosti ? 'Po splatnosti' : 'Čeká',
+      pis(el, 'pod', 'Invoice ' + p.cislo);
+      kresliStav(el, poSplatnosti ? 'Overdue' : 'Waiting',
         poSplatnosti ? 'pozor' : 'varovani');
       kresliRozpis(el, rozpisZPlatby(p));
-      pis(el, 'splatnost', 'Splatnost ' + D.datum(p.splatnost) + ', ' + D.zbyva(p.splatnost));
+      pis(el, 'splatnost', 'Due ' + D.datum(p.splatnost) + ', ' + D.zbyva(p.splatnost));
       kresliQR(el, p.castka, 'Faktura ' + p.cislo);
-      pis(el, 'akce', 'Zaplaceno');
+      pis(el, 'akce', 'Mark paid');
     }
     // Třetí stav, rozdělaná práce, tady stával a je smazaný, ne
     // schovaný. Po zrušení rozpracovano() by byl nedosažitelný:
@@ -1295,7 +1323,7 @@ window.Etalon = window.Etalon || {};
       zmen(), ale plachta žádnou kresli() nemá a bez tohohle by po
       vystavení pořád hlásila Vystavit. */
   function otevriFakturu() {
-    var el = plocha('faktura', 'Podklad k faktuře', 's-faktura');
+    var el = plocha('faktura', 'Invoice draft', 's-faktura');
     if (!el) return;
     el.addEventListener('click', function (e) {
       var t = e.target.closest('[data-akce]');
@@ -1344,7 +1372,7 @@ window.Etalon = window.Etalon || {};
   function hlavniUkon(tlacitko, hotovo) {
     hotovo = hotovo || function () {};
     var k = vyberZakazku();
-    if (!k) { odmitni(tlacitko, 'Není co fakturovat'); hotovo(); return; }
+    if (!k) { odmitni(tlacitko, 'Nothing to invoice'); hotovo(); return; }
 
     // Vystavená faktura se nevystavuje podruhé, ta se jen odškrtne jako
     // zaplacená. Je to druhý konec téže cesty, proto tlačítko jedno.
@@ -1357,7 +1385,7 @@ window.Etalon = window.Etalon || {};
       // dvou místech naráz jsou o jedno moc, a oznámení stojí na téže
       // ploše, kde se ťuklo. Odmítnutí zůstává v hlášce: to je chyba,
       // a ta patří tam, kde ji appka hlásí odjakživa.
-      oznam(tlacitko, 'Zaplaceno, ' + kc(zaplaceno));
+      oznam(tlacitko, 'Paid, ' + kc(zaplaceno));
       return;
     }
 
@@ -1379,7 +1407,7 @@ window.Etalon = window.Etalon || {};
       // vydat a data.js si ho přihlášenému nevymýšlí, takže by faktura
       // tiše nevznikla a obrazovka by lhala větou "Není co fakturovat".
       if (D.prihlasen && D.prihlasen()) {
-        odmitni(tlacitko, 'Tohle sestavení appky neumí vydat číslo faktury.');
+        odmitni(tlacitko, 'This build cannot issue an invoice number.');
         hotovo();
         return;
       }
@@ -1400,10 +1428,10 @@ window.Etalon = window.Etalon || {};
   function vystav(tlacitko, k, cislo, hotovo) {
     hotovo = hotovo || function () {};
     var castka = D.fakturuj(k.z.id, cislo);
-    if (!castka) { odmitni(tlacitko, 'Není co fakturovat'); hotovo(); return; }
+    if (!castka) { odmitni(tlacitko, 'Nothing to invoice'); hotovo(); return; }
     Z.cvak('cedule');
     hotovo();
-    oznam(tlacitko, 'Vystaveno, ' + kc(castka));
+    oznam(tlacitko, 'Issued, ' + kc(castka));
   }
 
   function odmitni(tlacitko, text) {
@@ -1486,11 +1514,11 @@ window.Etalon = window.Etalon || {};
   function importFakturoid(text) {
     var syrove;
     try { syrove = JSON.parse(text); } catch (e) {
-      throw new Error('Tohle není JSON.');
+      throw new Error('This is not JSON.');
     }
     var faktury = Array.isArray(syrove) ? syrove
       : (syrove && Array.isArray(syrove.invoices) ? syrove.invoices : null);
-    if (!faktury) throw new Error('Čekám pole faktur z Fakturoidu.');
+    if (!faktury) throw new Error('Expecting an array of Fakturoid invoices.');
 
     var pridano = 0, preskoceno = 0, chybne = 0, bezKlienta = 0;
 
@@ -1531,10 +1559,10 @@ window.Etalon = window.Etalon || {};
     // Věta, kterou jde říct rovnou. Import musí umět odpovědět, co udělal,
     // jinak se mu nedá věřit a člověk si to stejně přepočítá ručně.
     var zprava = pridano
-      ? 'Přibylo ' + kusu(pridano, 'platba', 'platby', 'plateb')
-      : 'Nic nového';
-    if (preskoceno) zprava += ', ' + kusu(preskoceno, 'už byla', 'už byly', 'už bylo');
-    if (chybne) zprava += ', ' + chybne + ' se nedalo přečíst';
+      ? 'Added ' + D.kusy(pridano, 'payment')
+      : 'Nothing new';
+    if (preskoceno) zprava += ', ' + preskoceno + ' already there';
+    if (chybne) zprava += ', ' + chybne + ' unreadable';
 
     return {
       pridano: pridano,
@@ -1550,7 +1578,7 @@ window.Etalon = window.Etalon || {};
       v prohlížeči, takže i v letadle. */
   function nactiSoubor(soubor, hotovo) {
     if (!soubor || !window.FileReader) {
-      hotovo(null, new Error('Soubor se nepodařilo otevřít.'));
+      hotovo(null, new Error('The file could not be opened.'));
       return;
     }
     var ctecka = new FileReader();
@@ -1558,7 +1586,7 @@ window.Etalon = window.Etalon || {};
       try { hotovo(importFakturoid(String(ctecka.result)), null); }
       catch (e) { hotovo(null, e); }
     };
-    ctecka.onerror = function () { hotovo(null, new Error('Soubor se nepodařilo přečíst.')); };
+    ctecka.onerror = function () { hotovo(null, new Error('The file could not be read.')); };
     ctecka.readAsText(soubor);
   }
 

@@ -119,11 +119,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function kusy(n, jedna, dve, pet) {
-    if (n === 1) return jedna;
-    if (n >= 2 && n <= 4) return dve;
-    return pet;
-  }
+  /** První písmeno velké. Stavy chodí z dat malým písmem (nazvyStavu
+      v data.js), protože se píšou doprostřed věty ve štítku; na začátku
+      řádku v boku patří velké. Druhá tabulka jmen by byla druhá pravda
+      o téže věci. */
+  function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
   /** Prázdný stav se značkou vlastního modulu. Třetí parametr kam je
       nepovinný: značka se bere doslova z D.MODULY, jen se zvětší,
@@ -153,7 +153,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return r.lide.concat([r.nepriradeno]);
   }
 
-  function dlouheJmeno(s) { return s.id ? s.jm : 'Nepřiřazeno'; }
+  function dlouheJmeno(s) { return s.id ? s.jm : 'Unassigned'; }
 
   /** Iniciála do podobizny. Bere se první znak jména, ne dva: česká
       jména v nastavení jsou křestní, tedy jedno slovo, a druhý znak by
@@ -218,19 +218,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<span class="q-avatar mala prijel">' + iniciala(s) + '</span>' +
       '<span class="telo">' +
       '<span class="jmeno">' + esc(dlouheJmeno(s)) + '</span>' +
-      '<span class="popis">' + s.kolik + ' ' +
-      kusy(s.kolik, 'práce', 'práce', 'prací') + '</span>' +
+      '<span class="popis">' + D.kusy(s.kolik, 'work item') + '</span>' +
       '</span></span>' +
       '<span class="vytizeni">' + podil + ' %</span></div>' +
       // Pruh je táž hodnota podruhé, jen délkou místo číslem, tak se
       // popisek nad ním nekreslí a slovo nese aria-label pro odečítač.
-      '<div class="q-pruh" role="img" aria-label="Vytížení ' + podil + ' procent">' +
+      '<div class="q-pruh" role="img" aria-label="Load ' + podil + ' percent">' +
       '<i class="dil" style="--hodnota:' + podil + '%"></i></div>' +
       '<div class="q-seznam">' +
       (radky.length
         ? radky.map(function (x) { return polozka(x, s, r.nazvyStavu); }).join('')
         : '<div class="q-polozka"><span class="telo">' +
-          '<span class="druhy">Zatím nic</span></span></div>') +
+          '<span class="druhy">Nothing yet</span></span></div>') +
       '</div></div>';
   }
 
@@ -241,16 +240,40 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // se do rozdělovníku nepíše, tak by rada "přidej řádek" lhala.
       // Sem patří i věta o tom, čí data to jsou: čte ji ten, kdo desku
       // vidí poprvé, a plné desce nebere vzduch.
-      return prazdno('Není co dělit',
-        'Rozdělovník se plní sám z rozdělaných zakázek a z nesplněných ' +
-        'slibů, ručně se do něj nezapisuje. Plní se z toho, co leží ' +
-        'v tomhle přístroji: Max u sebe uvidí svoje zakázky, ne tvoje. ' +
-        'Až nějaká práce bude, objeví se tu karty.', 'board') +
+      return prazdno('Nothing to divide',
+        'The roster fills itself from live jobs and unkept promises, ' +
+        'from what lies in this device. Cards show up once there is work.',
+        'board') +
         '<div class="center mt3">' +
-        '<button class="q-btn plny akcent" type="button" data-go="nova">Nová zakázka</button></div>';
+        '<button class="q-btn plny akcent" type="button" data-go="nova">New job</button></div>';
     }
     return '<div class="sloupce">' +
       sl.map(function (s) { return karta(s, r); }).join('') +
+      '</div>';
+  }
+
+  /** Rozpad hlavního čísla po stavech, do BOKU. Karty jsou seřazené po
+      lidech, takže z nich nejde přečíst to druhé dělení, tedy kolik z té
+      práce hoří a kolik čeká. Je to čtení K hlavnímu číslu, ne jeho
+      opis: nahoře stojí součet, tady tři sčítance.
+
+      Nad prázdnou deskou se nekreslí. Tři nuly pod sebou nejsou rozpad,
+      je to prázdno napsané potřetí. */
+  function poStavech(r, sl) {
+    if (!r.kolik) return '';
+    var poc = { hori: 0, dela: 0, ceka: 0 };
+    sl.forEach(function (s) {
+      poc.hori += s.hori.length;
+      poc.dela += s.dela.length;
+      poc.ceka += s.ceka.length;
+    });
+    return '<span class="lbl">By state</span>' +
+      '<div class="list tight mt1">' +
+      ['hori', 'dela', 'ceka'].map(function (k) {
+        return '<div class="row"><span class="k">' +
+          esc(velke(r.nazvyStavu[k] || k)) + '</span>' +
+          '<span class="v tab">' + poc[k] + '</span></div>';
+      }).join('') +
       '</div>';
   }
 
@@ -297,10 +320,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var pocet = c.commitu || 0;
       return '<div class="row"><span class="k">' + esc(jm) +
         (c.vetev ? ', ' + esc(c.vetev) : '') + '</span>' +
-        '<span class="v tab">' + pocet + ' ' +
-        kusy(pocet, 'commit', 'commity', 'commitů') + '</span></div>';
+        '<span class="v tab">' + D.kusy(pocet, 'commit') + '</span></div>';
     }).join('');
-    var kdy = t.kdy ? ', sebráno ' + D.datum(t.kdy) : '';
+    var kdy = t.kdy ? ', collected ' + D.datum(t.kdy) : '';
     // Linka tady není přetažená přes celou plochu jako nad kartami:
     // na desce leží tenhle oddíl v úzkém sloupci a přetažení by ho
     // useklo o kus dřív, než končí poslední karta.
@@ -309,10 +331,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // jméno, větev a počet, celý přístroj (týdny, repozitáře, fronty)
     // je jedno ťuknutí odsud, viz 72-github.js.
     return '<div class="rule mt4"></div>' +
-      '<span class="lbl mt3">Společné, z GitHubu' + esc(kdy) + '</span>' +
+      '<span class="lbl mt3">Shared, from GitHub' + esc(kdy) + '</span>' +
       '<div class="list tight mt2" data-go="github">' + radky + '</div>' +
-      '<span class="lbl mt2">Tahle část je pro celý tým stejná, ' +
-      'na rozdíl od karet nad ní</span>';
+      '<span class="lbl mt2">Same for the whole team, unlike the cards</span>';
   }
 
   // ============================================================
@@ -330,16 +351,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var volby = D.lide().map(function (c) {
       return {
         nadpis: c.jm,
-        pod: c.id === ted ? 'dělá to teď' : (c.id === D.ja() ? 'to jsem já' : ''),
+        pod: c.id === ted ? 'doing it now' : (c.id === D.ja() ? 'that is me' : ''),
         kdo: c.id
       };
     });
-    volby.push({ nadpis: 'Nikomu', pod: 'práce zůstane nepřiřazená', kdo: '' });
-    a.vyber('Kdo to dělá', volby, function (v) {
+    volby.push({ nadpis: 'Nobody', pod: 'the work stays unassigned', kdo: '' });
+    a.vyber('Who is doing it', volby, function (v) {
       if (v.kdo === ted) return;
       D.prirad(druh, id, v.kdo);
       Z.cvak('kov');
-      rekni(v.kdo ? 'Má to ' + D.jmenoCloveka(v.kdo) : 'Bez majitele');
+      rekni(v.kdo ? 'Now with ' + D.jmenoCloveka(v.kdo) : 'No owner');
     });
   }
 
@@ -350,13 +371,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (b.dataset.druh === 'sliby') {
       D.splnSlib(b.dataset.id);
       Z.cvak('cedule');
-      rekni('Splněno');
+      rekni('Done');
       return;
     }
     var faze = D.posunFazi(b.dataset.id, 1);
-    if (!faze) { P.zamitni(b); Z.cvak('chyba'); rekni('Dál už to nejde'); return; }
+    if (!faze) { P.zamitni(b); Z.cvak('chyba'); rekni('That is as far as it goes'); return; }
     Z.cvak('mechanika');
-    rekni('Posunuto na ' + faze);
+    rekni('Moved to ' + faze);
   }
 
   // ============================================================
@@ -468,14 +489,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // čí sloupec je vidět, se neříká, protože vidět jsou všechny.
       var poc = p(el, 'pocet');
       if (poc) P.zmena(poc, String(r.kolik));
-      pis(el, 'pocetPod', kusy(r.kolik, 'práce', 'práce', 'prací'));
+      // Popisek statistiky je vždycky množný, tak se nepočítá tvar:
+      // je to jméno té hromádky, ne věta o jednom kusu.
+      pis(el, 'pocetPod', 'work items');
 
       slozeni(p(el, 'tabulka'), karty(r, sl));
       // Návod je jeden řádek mikropopisku, ne odstavec: gesta se čtou
       // jednou a pak už jen leží.
       slozeni(p(el, 'napoveda'), r.kolik
-        ? 'Ťuknutím vybereš, kdo to dělá, podržením posuneš dál'
+        ? 'Tap to pick who does it, hold to move it on'
         : '');
+      slozeni(p(el, 'boardStavy'), poStavech(r, sl));
       slozeni(p(el, 'spolecne'), spolecne());
 
       // Karty dosednou po jedné, ale jen při vstupu na obrazovku. Při

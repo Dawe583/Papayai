@@ -12,18 +12,31 @@
      Odpovídá na jedinou otázku: co mám napsat jako první, aby to nebylo
      trapné ani protiprávní.
 
+     TEXTY JSOU ANGLICKY, NÁVRH DOPISU NE. Rozhraní appky jde celé do
+     angličtiny (docs/20-upgrade.md, rozhodnutí 5), ale text v pásu je
+     dopis pro českého klienta, tedy obsah, ne rozhraní. Přeložit ho by
+     znamenalo, že appka navrhuje psát českým firmám anglicky. Je to
+     stejná úvaha, kvůli které zůstává měna Kč. Skládá ho sablony.js
+     a ten do vlny 2 nikomu nepatří.
+
+     TŘI BOKY, TEDY TŘI SLOUPCE. Podle rozhodnutí 1 z docs/20-upgrade.md
+     bere ČELO dvě dráhy a každý .deska-bok jednu, takže na 1920 stojí
+     pět sloupců a žádný z nich není prázdný. Boky nesou kontext
+     k hlavnímu čtení, ne výplň: s kým mluvím, čím se smí psát a co
+     přijde po zkopírování. Kreslí je moduly/95-outreach.js, tady leží
+     jen návrhová pravda pro galerii.
+
      TEPLOTA KONTAKTU JE ŠTÍTEK (Chip) a je to jediné barevné místo na
      obrazovce, protože je to jediné místo, kde barva něco znamená:
      studený kontakt je právní stav, ne odstín vztahu. Slovo je ve
      štítku vždycky.
 
      KROKY OSLOVENÍ JSOU SCHODY (Stepper) a nejsou to ozdobné schody:
-     každý ze tří stupňů čte jeden skutečný fakt. Návrh je hotový, když
-     má obrazovka co ukázat. Kopie je hotová, když se text opravdu
-     zkopíroval, a to modul ví, protože kopírování obsluhuje. Po týdnu
-     je stupeň, na kterém stojím, když je vybraná varianta Po týdnu,
-     tedy když nepíšu poprvé, ale připomínám se. Stupně tím říkají, kde
-     v oslovení jsem, ne kolik toho appka umí.
+     každý ze tří stupňů čte jeden skutečný fakt. Draft je hotový, když
+     má obrazovka co ukázat. Copy je hotová, když se text opravdu
+     zkopíroval, a to modul ví, protože kopírování obsluhuje. Follow-up
+     je stupeň, na kterém stojím, když je vybraná táž varianta, tedy
+     když nepíšu poprvé, ale připomínám se.
 
      Nejdůležitější věc na téhle obrazovce je, co na ní není. U studeného
      kontaktu, tedy u firmy, která o mně neví, chybí v řadě kanálů e-mail.
@@ -36,8 +49,8 @@
      tam, kde je vidět, že jeden kanál chybí. Ne dialog: dialog se
      odklikne a příště už si ho nikdo nepřečte.
 
-     Appka nikdy nic neodesílá. Jediné tlačítko je Zkopírovat a odeslání
-     dělá vždycky člověk ze svého účtu, svého telefonu a svého e-mailu.
+     Appka nikdy nic neodesílá. Jediné tlačítko je Copy a odeslání dělá
+     vždycky člověk ze svého účtu, svého telefonu a svého e-mailu.
      Tím taky zůstává v platnosti první zásada: ven neodejde ani bajt,
      protože ven nevede žádná cesta. Že se text opravdu zkopíroval, řekne
      oznámení (Snackbar) nad tlačítkem. Ve fragmentu stojí vidět, protože
@@ -51,11 +64,14 @@
      přes 270 bodů a obsahová šířka telefonu je 290, takže by druhá řada
      přetekla; popisek s tečkou dá tutéž volbu na 200 bodech.
 
-     Text stojí v pásu, který se roluje sám v sobě. Nejdelší návrh má přes
-     sedm set znaků a na displej se nevejde, ale zbytek obrazovky se kvůli
-     tomu nesmí hýbat: kanály nahoře a Zkopírovat dole musí zůstat na svém
-     místě, jinak palec pokaždé hledá znovu. Vlasové linky nad pásem a pod
-     ním říkají, že text pokračuje pod hranou.
+     PÁS S TEXTEM MÁ STROP V BODECH, NE V PRUŽNOSTI. Do dneška si bral
+     zbytek plochy (flex: 1 na .cil i na .navrh) a to fungovalo jen do
+     chvíle, než pod něj přibyl další obsah: pružnost, která má co
+     rozdělovat jen tehdy, když je pod ní prázdno, spadne na výšku obsahu
+     v tu chvíli, kdy pod ni přijdou boky. Strop 340 bodů je proto číslo,
+     ne podíl, a je stejný na telefonu i na stole, takže se o něj brána
+     shody neotře. Zbytek obrazovky se pořád nehýbe: kanály nahoře
+     a Copy dole stojí na svém místě a text se roluje sám v sobě.
 
      Předmět je popisek uvnitř pásu, ne pole. Mají ho jen dva kanály,
      formulář a e-mail, a ťuknutím se zkopíruje sám, aby se nemusel
@@ -67,13 +83,8 @@
 <style>
   .s-outreach [hidden] { display: none !important; }
 
-  /* Obsazený stav je sloupec, který si bere zbytek plochy. Bez toho by
-     se pružnost pásu s textem zastavila na téhle obálce a návrh by
-     vytekl na lištu. Spodní mezera drží vzduch nad lištou: sloupec sahá
-     až na dno plochy, takže si ho musí odsadit sám, jinak by značka
-     v liště dosedla na tlačítko. */
+  /* Obsazený stav je sloupec. Spodní mezera drží vzduch nad lištou. */
   .s-outreach .cil {
-    flex: 1;
     min-height: 0;
     display: flex;
     flex-direction: column;
@@ -136,21 +147,23 @@
     background: var(--ink);
   }
 
-  /* Věta o právu. Je to věta, ne štítek, tak nemá verzálky ani
-     prostrkání. */
+  /* Věta o právu i řádky v boku. Je to věta, ne štítek, tak nemá
+     verzálky ani prostrkání. Proklad 1.45 je spodní mez systému: v boku
+     o 270 bodech se čte dvouřádková věta, ne slepenec. */
   .s-outreach .pod {
     font-size: var(--t6);
     line-height: 1.45;
     color: var(--ink-3);
   }
+  .s-outreach .pod + .pod { margin-top: 6px; }
 
   /* Pás s textem. Roluje se sám v sobě, aby se kvůli délce návrhu
-     nehýbal zbytek obrazovky. Lišta prohlížeče je pryč, protože do
-     panelu nepatří, a že text pokračuje, se pozná useknutým řádkem
-     u spodní linky. */
+     nehýbal zbytek obrazovky. Strop je v bodech, ne v pružnosti, viz
+     hlavička fragmentu. Lišta prohlížeče je pryč, protože do panelu
+     nepatří, a že text pokračuje, se pozná useknutým řádkem u spodní
+     linky. */
   .s-outreach .navrh {
-    flex: 1;
-    min-height: 0;
+    max-height: 340px;
     overflow-y: auto;
     scrollbar-width: none;
   }
@@ -192,19 +205,10 @@
     z-index: 5;
   }
 
-  /* Zbylé místo na desce ve dvou stavech bez návrhu. S návrhem si ho vezme
-     pás s textem, protože .cil roste. Bez návrhu ale zůstávala pod krátkým
-     odstavcem díra přes dvě třetiny desky, tedy nejhorší prázdno v celé
-     appce, a vypadalo to jako nedokreslená obrazovka, ne jako uklizeno.
-
-     Prázdno si proto vezme volné místo celé a svůj text v něm vystředí,
-     takže stojí uprostřed desky, ne zaražené pod hlavičkou. Vzduch nad
-     lištou drží pseudoprvek plochy, stejných 24 bodů jako všude jinde.
-     Rozcestí roste stejně, jen svůj obsah nestředí: je to seznam a ten
-     se čte odshora.
-
-     Roste se jen do plusu. Když je kandidátů moc, flex-grow nedělá nic
-     a obě pravidla stojí přesně nula bodů. */
+  /* Prázdno si vezme volné místo a svůj text v něm vystředí, takže stojí
+     uprostřed desky, ne zaražené pod hlavičkou. Rozcestí roste stejně,
+     jen svůj obsah nestředí: je to seznam a ten se čte odshora. Roste se
+     jen do plusu, takže při plné desce stojí obě pravidla nula bodů. */
   .s-outreach [data-p="prazdno"] {
     flex-grow: 1;
     display: flex;
@@ -224,6 +228,27 @@
      seznamem. Je to sazba seznamu, na který se ťuká, ne chyba zarovnání. */
   .s-outreach .q-polozka .jmeno { overflow-wrap: anywhere; }
   .s-outreach .q-polozka .druhy { overflow-wrap: anywhere; }
+
+  /* Řádek v boku. Popisek vlevo, hodnota vpravo, a delší hodnota se
+     zalomí uvnitř svého sloupce, ne přes popisek. */
+  .s-outreach .deska-bok .list .k { min-width: 0; overflow-wrap: anywhere; }
+  .s-outreach .deska-bok .list .v { flex: none; text-align: right; }
+
+  /* PROKLAD V BOKU JE STEJNÝ NA OBOU ZAŘÍZENÍCH. preview/app.css zvedá
+     proklad v postranní dráze na 1,45 (oddíl PROKLAD V POSTRANNÍ DRÁZE),
+     jenže jen tam, kde dráha existuje, tedy od prahu desky. Na telefonu
+     tím zůstalo 14/20, tedy 1,43, a povrch téže součástky se rozešel:
+     brána preview/shoda.js změřila řádek boku 36,0 bodu na 402 proti
+     36,3 na 1440, a na čtyřřádkovém boku z toho bylo 160 proti 161,2.
+     Proklad je přitom povrch, a ten se lišit nesmí (03-design.md, oddíl
+     ZÁVAZNÉ PRAVIDLO: telefon a stůl vypadají stejně).
+
+     Tady se proto srovnává na 1,45 bez ohledu na šířku. Není to mediální
+     dotaz a nic nepřebíjí: na desce vyhraje pravidlo z app.css, které má
+     tutéž hodnotu, na telefonu platí tohle. Až srovná proklad ryté věty
+     sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
+     řádek bez následku. */
+  .s-outreach .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
 </style>
 <div class="phone">
   <div class="screen s-outreach" data-slot="outreach">
@@ -237,45 +262,45 @@
 
       <div class="head-line mt3">
         <span class="lbl">Outreach</span>
-        <span class="q-chip mala varovani" data-p="teplota">Studený kontakt</span>
+        <span class="q-chip mala varovani" data-p="teplota">Cold contact</span>
       </div>
 
       <div class="cil" data-p="cil">
 
-        <div class="title sm kdo mt2" data-p="jmeno">Automatizace agendy, zadavatel A</div>
-        <div class="txt dim mt1" data-p="odkud">Radar, automatizace procesů</div>
+        <div class="title sm kdo mt2" data-p="jmeno">Agenda automation, authority A</div>
+        <div class="txt dim mt1" data-p="odkud">Radar, Automation</div>
 
         <div class="q-kroky mt2" data-p="kroky">
-          <div class="q-krok hotovo"><span class="q-krok-znak">&check;</span><span class="nazev">Návrh</span></div>
+          <div class="q-krok hotovo"><span class="q-krok-znak">&check;</span><span class="nazev">Draft</span></div>
           <i class="q-krok-spojka"></i>
-          <div class="q-krok ted"><span class="q-krok-znak">2</span><span class="nazev">Kopie</span></div>
+          <div class="q-krok ted"><span class="q-krok-znak">2</span><span class="nazev">Copy</span></div>
           <i class="q-krok-spojka"></i>
-          <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Po týdnu</span></div>
+          <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Follow-up</span></div>
         </div>
 
         <div class="prep mt2" data-p="kanaly">
-          <span data-akce="kanal" data-id="formular" class="on">Formulář</span>
+          <span data-akce="kanal" data-id="formular" class="on">Form</span>
           <span data-akce="kanal" data-id="linkedin">LinkedIn</span>
-          <span data-akce="kanal" data-id="telefon">Telefon</span>
+          <span data-akce="kanal" data-id="telefon">Phone</span>
         </div>
 
         <!-- Věta, kvůli které v řadě nahoře chybí jeden kanál. Stojí hned
              pod ní, protože jinde by vysvětlovala něco, co není vidět. -->
         <div class="pod mt1" data-p="pravo">
-          E-mail tady není: bez souhlasu je protiprávní i vůči firmě (480/2004 Sb.).
+          No e-mail without consent. Act 480/2004 Sb.
         </div>
 
         <div class="prep mt2" data-p="varianty">
-          <span data-akce="varianta" data-id="kratka">Krátká</span>
-          <span data-akce="varianta" data-id="konkretni" class="on">Konkrétní</span>
-          <span data-akce="varianta" data-id="navazani">Po týdnu</span>
+          <span data-akce="varianta" data-id="kratka">Short</span>
+          <span data-akce="varianta" data-id="konkretni" class="on">Specific</span>
+          <span data-akce="varianta" data-id="navazani">Follow-up</span>
         </div>
 
         <div class="rule bleed mt1"></div>
 
         <div class="navrh mt2" data-p="navrh" data-lenis-prevent>
           <div class="predmet" data-akce="predmet" data-p="predmet"
-               title="Ťukni a předmět se zkopíruje">Předmět: Automatizace procesů</div>
+               title="Tap to copy the subject">Subject: Automatizace procesů</div>
           <div class="telo" data-p="text">Dobrý den,
 
 jsem David Sak, vývojář na volné noze z Plzně.
@@ -299,10 +324,10 @@ dsak.tech</div>
         </div>
 
         <div class="konec">
-          <div class="q-toast" data-p="toast" role="status">Text ve schránce, odesíláš ty</div>
+          <div class="q-toast" data-p="toast" role="status">Copied. You send it.</div>
           <div class="rule bleed"></div>
           <div class="center mt2">
-            <button class="q-btn plny akcent" data-akce="kopiruj">Zkopírovat</button>
+            <button class="q-btn plny akcent" data-akce="kopiruj">Copy</button>
           </div>
         </div>
 
@@ -311,17 +336,52 @@ dsak.tech</div>
       <!-- Bez zadaného protějšku. Není to chyba, je to rozcestí: obrazovka
            se dá otevřít i z rejstříku, kde nikdo nic nevybral. -->
       <div data-p="vyber" hidden>
-        <span class="lbl mt3">Komu psát</span>
+        <span class="lbl mt3">Who to write to</span>
         <div class="q-seznam" data-p="seznam"></div>
       </div>
 
       <div class="prazdno" data-p="prazdno" hidden>
         <!-- Značka modulu, táž kresba jako v nabídce a liště. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17v11h-17z"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
-        <b>Není komu psát</b>
-        Radar zatím nic nenašel a v Clients není karta, ze které by se dalo
-        vyjít. Návrh oslovení potřebuje protějšek, jinak by to byl vzor
-        dopisu, ne první věta konkrétnímu člověku.
+        <b>Nobody to write to</b>
+        Radar found nothing and there is no client card to start from.
+      </div>
+
+      <!-- BOK 1: s kým mluvím. Fakta, ne věty: odkud protějšek je, jakou
+           práci z toho šablona odhadla, a u nálezu i za kolik a do kdy.
+           Odhad se píše rovnou, protože stojí na klíčových slovech
+           a splést se může; kdo ho vidí, pozná chybu dřív, než odešle. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Contact</span>
+        <div class="list tight" data-p="otFakta">
+          <div class="row"><span class="k">Source</span><span class="v">Radar</span></div>
+          <div class="row"><span class="k">Service</span><span class="v">Automation</span></div>
+          <div class="row"><span class="k">Amount</span><span class="v tab">200 000 Kč</span></div>
+          <div class="row"><span class="k">Deadline</span><span class="v">Aug 28</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 2: čím se smí psát. Odpovídá na otázku, kterou věta pod
+           řadou kanálů otevírá, tedy proč jich není víc. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Channels</span>
+        <div class="list tight" data-p="otKanaly">
+          <div class="row"><span class="k">Form</span><span class="v">open</span></div>
+          <div class="row"><span class="k">LinkedIn</span><span class="v">open</span></div>
+          <div class="row"><span class="k">Phone</span><span class="v">script</span></div>
+          <div class="row"><span class="k">E-mail</span><span class="v muted">needs consent</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 3: co přijde po zkopírování. Appka neodesílá, takže je to
+           jediné místo, kde se dá říct, kdo to udělá a kdy. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Next</span>
+        <div class="list tight" data-p="otDalsi">
+          <div class="row"><span class="k">1 Copy</span><span class="v muted">done here</span></div>
+          <div class="row"><span class="k">2 Send</span><span class="v muted">your account</span></div>
+          <div class="row"><span class="k">3 Follow up</span><span class="v muted">in 7 days</span></div>
+        </div>
       </div>
 
     </div>
