@@ -730,7 +730,7 @@ stav. Vše rovnou na `main`.
 | `node preview/check.js` | nula problémových obrazovek, nula textu pod kontrastní laťkou |
 | `node preview/projdi.js` | nula k opravě, nula chyb v konzoli, prázdná appka bez potíží |
 | `node preview/stul.js` | nula vodorovných přetečení a nula rozdílů povrchu telefon proti stolu |
-| `node preview/shoda.js` | shoda kresby na 402 a na 1440; tvrdou laťku zapne `--prisne` |
+| `node preview/shoda.js` | shoda kresby na 402 a na 1440, tvrdá laťka je výchozí; `--smirlive` ji sundá pro diagnostiku |
 | `node lovec/nasucho.js` | Lovec nasucho |
 | `node tym/nasucho.js` | Tým nasucho |
 | `python3 ios/Papayai/nasucho.py` | obal pro macOS je celý a nic v projektu neodkazuje do prázdna |

@@ -108,3 +108,52 @@ Z toho plyne pravidlo, které stojí za všechna ostatní: **kdo mění, co
 appka říká, mění i to, co brána čeká.** Falešný nález, který vypadá jako
 práce k udělání, stojí víc času než vada, kterou brána nechytí, protože
 se na něj chytí každý další agent znovu.
+
+## Nejdřív diagnóza, teprve pak dávka agentů
+
+`shoda.js` hlásila 64 rozdílů počtu na jedenácti obrazovkách. Nabízelo
+se pustit na to jedenáct agentů, po jednom na obrazovku. Místo toho šli
+napřed dva, na Runway a na Deadlines, s jediným zadáním: zjistit, čím to
+je.
+
+Bylo to jednou příčinou pro všech jedenáct, a nebyla v obrazovkách. Brána
+měřila viditelnost chůzí po předcích, která se u rolovací plochy
+nezastavila a došla až na `.screen` a `body`; ty mají `overflow: hidden`,
+takže brána škrtala všechno pod ohybem. Jedna oprava na jednom místě
+srovnala všech 27 obrazovek na nulu.
+
+Devět agentů, kteří by mezitím kroutili devět obrazovek, aby se čísla
+potkala, by napáchalo přesně tu škodu, před kterou varuje oddíl "Co agent
+nedělá": devět zkroucených obrazovek kvůli vadnému měřidlu. **Souběh se
+vyplatí na práci, ne na hledání příčiny.** Dokud se neví, jestli je
+příčina jedna nebo devět, jde napřed jeden agent nebo dva.
+
+## Brána, která si sama odporuje
+
+Tahle vada v `shoda.js` ležela pod hlavičkou, která doslova říkala:
+"Ořezání proti rolovacímu předkovi se ZÁMĚRNĚ nepočítá." Záměr byl
+zapsaný správně a kód pod ním dělal opak. Nikdo to nechytil, protože
+hlavičku i kód četli lidé, kteří jednomu z nich věřili.
+
+Když brána hlásí nález, který se opravit nedá bez zkroucení obrazovky,
+je to podezření na vadu brány, ne pokyn kroutit. **Přečti hlavičku
+a zkontroluj, jestli ji kód pod ní plní.** V tomhle repozitáři hlavičky
+drží naměřená čísla a důvody, takže rozpor mezi hlavičkou a kódem je
+měřitelný rozdíl, ne dojem.
+
+Ověřuje se to kopií brány, ne úpravou té ostré: agent si udělal
+`preview/_shoda_zkouska.js` s opravenou chůzí, změřil, že Runway padne
+na nulu, a teprve pak oprava šla do `shoda.js`.
+
+## Strop v bodech si pamatuje, odkud byl počítaný
+
+Ohyb schovával jednu skutečnou vadu, která tím vyplavala, a stojí za
+zapsání jako vzor. Cesty ven v Nastavení měly dráhu mřížky zastropovanou
+na 177 bodů, což byla půlka obsahové šířky PLOCHY na telefonu. Bylo to
+správně spočítané a doložené komentářem. Pak vlna 2 ten blok přesunula
+do BOKu, a BOK je užší než plocha telefonu a mezi stolními šířkami se
+sám mění, od 298,3 do 370 bodů.
+
+**Číslo zůstalo, jeho odvození přestalo platit.** Když se strop píše
+v bodech, patří do komentáře nejen výsledek, ale i z čeho se počítal,
+protože jinak nikdo nepozná, že přesun bloku to číslo zneplatnil.
