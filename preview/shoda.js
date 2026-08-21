@@ -261,7 +261,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
 
 const root = path.resolve(__dirname, '..');
 const ADRESA = 'file://' + path.join(root, 'index.html');

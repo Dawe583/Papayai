@@ -83,7 +83,7 @@
 
 const path = require('path');
 const zlib = require('zlib');
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
 // Žebřík elevace je v repozitáři jednou a sdílejí ho čtyři brány, viz
 // preview/elevace.js (nahradil preview/vyvysene.js při změně doktríny
 // 20. srpna). Do stránky se posílá argumentem, protože zmer() běží
@@ -318,8 +318,8 @@ const VYJIMKY = {
   'Jobs': 'seznam se součtem, filtr Já a Všichni a zásuvka doplacených po '
     + 'pohlcení Nové zakázky a Boardu; v rámečku galerie 33 bodů, v appce '
     + 'přetečení nula a nad lištou 366 bodů na 390 na 844',
-  'Detail zakázky': 'pět polí k psaní, fázový pásek a sklopná krytka na '
-    + 'mazání na jedné desce; v rámečku galerie 100 bodů, v appce přetečení '
+  'Detail zakázky': 'pět polí k psaní, fázový pásek a potvrzení mazání '
+    + 'v dialogu na jedné desce; v rámečku galerie 100 bodů, v appce přetečení '
     + 'nula a nad lištou 525 bodů na 390 na 844',
   'Nová zakázka': 'šest polí ve dvou skupinách, míň jich formulář mít '
     + 'nemůže; v rámečku galerie 21 bodů, v appce přetečení nula a nad '

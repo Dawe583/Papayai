@@ -50,7 +50,7 @@
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
 // Žebřík elevace a soustava povrchu jsou v repozitáři jednou a sdílejí
 // je čtyři brány, viz preview/elevace.js (nahradil preview/vyvysene.js
 // při změně doktríny 20. srpna). Do stránky se posílá argumentem,
@@ -1723,9 +1723,7 @@ async function prazdnaAppka(b) {
     // třídy. Do seznamu přibyly proto, že jim plochý režim dlouho bral
     // hloubku a přechod nechával: sdílené třídy tenhle úkon hlídal a
     // vlastní kresba obrazovek nebyla nikde.
-    ['.drawer .rukojet', 'úchop zásuvky'],
-    ['.krytka .spinac', 'spínač pod krytkou'],
-    ['.krytka .viko', 'víko krytky']
+    ['.drawer .rukojet', 'úchop zásuvky']
   ];
 
   // Komponenty, které obchůzka MUSÍ potkat. Bez tohohle seznamu by

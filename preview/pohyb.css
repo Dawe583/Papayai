@@ -41,19 +41,32 @@
    ============================================================ */
 
 :root {
-  /* --ease je v etalon.css a je výchozí pro všechny dojezdy. Tady
-     přibývají jen křivky, které etalon.css nepotřebuje. */
+  /* Křivky jsou čtyři a doby sedm, doslova z MUI
+     _mui_material/package/styles/createTransitions.js (doktrína
+     03-design.md, oddíl Pohyb, který pružiny zrušil):
 
-  /* Pružina. Dojede, o kousek přejede a vrátí se, jako ručička budíku. */
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  /* Tvrdý dopad bez doznění. Klapka, západka, dosednutí páčky. */
-  --snap: cubic-bezier(0.2, 0.9, 0.1, 1);
-  /* Guma. Zrychlí hned, dosedne pomalu. */
+       easeInOut  cubic-bezier(0.4, 0, 0.2, 1)   výchozí, --ease v etalonu
+       easeOut    cubic-bezier(0.0, 0, 0.2, 1)   věc přijíždí na plochu
+       easeIn     cubic-bezier(0.4, 0, 1, 1)     věc odjíždí
+       sharp      cubic-bezier(0.4, 0, 0.6, 1)   věc se může kdykoliv vrátit
+
+     Jména tokenů zůstávají (--spring, --snap), aby se neškrtalo přes
+     pravidla, která je čtou; mění se to, co v nich stojí. Táž smlouva
+     jako u tokenů materiálu v etalon.css. */
+
+  /* Přijíždění bez přeletu. Věc dojede na místo a zastaví, MUI easeOut.
+     Do 20. srpna tu byla pružina cubic-bezier(0.34, 1.56, 0.64, 1),
+     která o kousek přejela a vrátila se; doktrína ji zrušila jménem. */
+  --spring: cubic-bezier(0.0, 0, 0.2, 1);
+  /* Tvrdý dopad bez doznění. Klapka, západka, dosednutí páčky,
+     MUI sharp: věc se může kdykoliv vrátit, takže žádný dlouhý doběh. */
+  --snap: cubic-bezier(0.4, 0, 0.6, 1);
+  /* Stisk. MUI easeInOut, výchozí křivka. */
   --press: cubic-bezier(0.4, 0, 0.2, 1);
 
   --t-stisk: 0.08s;
-  --t-navrat: 0.24s;
-  --t-prichod: 0.34s;
+  --t-navrat: 0.25s;
+  --t-prichod: 0.225s;
   /* --t-vysun 0.42s tu bylo do 19. srpna a je pryč. Držela ho jediná
      věc, vysouvací plocha .sheet, a ta si dobu bere ze systému
      (--t-plocha-in a --t-plocha-out v etalon.css). Token, který nikdo
@@ -63,13 +76,15 @@
   /* Rozestup mezi lamelami při příchodu. Menší už splyne v jeden skok,
      větší se protáhne přes rozpočet 0.45 s. */
   --t-radek: 32ms;
-  /* Dojezd jedné lamely. Pět kroků po 32 ms a k tomu 0.28 s dojezdu je
-     0.44 s, tedy těsně pod stropem doktríny. Strop na počet kroků drží
+  /* Dojezd jedné lamely. Pět kroků po 32 ms a k tomu 0.25 s dojezdu je
+     0.41 s, tedy pod stropem doktríny. Doba je MUI short (250 ms);
+     dřívějších 0.28 s bylo mimo sedm dob. Strop na počet kroků drží
      pohyb.js, aby se dvacátý řádek nepřidával k rozpočtu. */
-  --t-lamela: 0.28s;
+  --t-lamela: 0.25s;
   /* Práh dlouhého stisku. Zamáčknutí trvá přesně tak dlouho, aby
      dosedlo v okamžiku, kdy se úkon spustí. Konkrétní gesto si číslo
-     může přepsat, drzeni() ho zapisuje přímo na prvek. */
+     může přepsat, drzeni() ho zapisuje přímo na prvek. Není to animace,
+     je to časovač gesta, takže sedm dob MUI se na něj nevztahuje. */
   --t-drzeni: 0.42s;
 }
 
@@ -220,7 +235,7 @@
 }
 .odo .d .col {
   display: block;
-  transition: transform 0.32s var(--ease);
+  transition: transform 0.3s var(--ease);
 }
 .odo .d .col > i {
   display: block;
@@ -331,10 +346,10 @@ i.klesa {
 .dial-hand {
   transform-box: view-box;
   transform-origin: 60px 60px;
-  transition: transform 0.42s var(--spring);
+  transition: transform 0.375s var(--spring);
 }
 .dial-hand.plynula { transition: transform 1s linear; }
-.dial-arc { transition: stroke-dashoffset 0.42s var(--ease); }
+.dial-arc { transition: stroke-dashoffset 0.375s var(--ease); }
 
 /* Přístroj hledá signál: ručička se rozkmitá kolem nuly. Jediný
    ukazatel načítání v celé appce, žádné blikající kostry obsahu. */
@@ -358,7 +373,7 @@ i.klesa {
 }
 .bars .bar i {
   transform-origin: bottom center;
-  transition: height 0.42s var(--ease);
+  transition: height 0.375s var(--ease);
 }
 /* Sloupce jedou po lamelách jako řádky, jen hustěji: dvanáct měsíců
    vedle sebe je řada, ne seznam. Krok 26 ms a strop pěti kroků z
@@ -368,9 +383,9 @@ i.klesa {
   animation-delay: calc(var(--i, 0) * 26ms);
 }
 
-.gauge .hladina { transition: height 0.42s var(--ease), width 0.42s var(--ease); }
+.gauge .hladina { transition: height 0.375s var(--ease), width 0.375s var(--ease); }
 /* Rys na stupnici, tedy značka mezní hodnoty. Dojede jako ručička. */
-.gauge .rys { transition: transform 0.42s var(--spring); }
+.gauge .rys { transition: transform 0.375s var(--spring); }
 
 /* Fázový pásek. Splněné dílky se rozsvěcí zleva, jako když se plní
    nádrž po komorách. */
@@ -703,19 +718,9 @@ i.klesa {
 .chk span { transition: color 0.25s var(--ease); }
 .chk.prave .box { animation: odskrtnuti 0.28s var(--spring); }
 
-/* ============================================================
-   SKLOPNÁ KRYTKA
-   Krytka nad spínačem, viz katalog v 03-design.md. Odklápí se nahoru
-   kolem pantu, dokud nestojí kolmo. Geometrii si kreslí komponenta,
-   tady je jen ten pohyb, protože bez něj to není krytka, ale obrázek.
-   ============================================================ */
-.krytka { perspective: 420px; }
-.krytka .viko {
-  transform-origin: top center;
-  transition: transform 0.3s var(--snap);
-  backface-visibility: hidden;
-}
-.krytka.odklopena .viko { transform: rotateX(-104deg); }
+/* KRYTKA ODEŠLA. Byla skeuomorfní předmět, doktrína ji nahradila
+   dialogem a poslední kus na Detailu zakázky je z něj teď taky.
+   Pohyb dialogu drží .q-dialog v tomhle souboru. */
 
 /* ============================================================
    VYSOUVACÍ PLOCHA
@@ -821,7 +826,7 @@ i.klesa {
   to { max-height: 0; padding-top: 0; padding-bottom: 0; }
 }
 .prirustek {
-  animation: prirustek 0.34s var(--ease) backwards,
+  animation: prirustek 0.375s var(--ease) backwards,
              prirustek-misto 0.12s var(--ease) backwards;
   overflow: hidden;
 }
@@ -847,7 +852,7 @@ i.klesa {
    a to pole je v tu chvíli zaostřené, takže by ho jinak přebilo
    zaostření svým dosednutím a chyba by proběhla beze slova. Zamítnutí
    je poslední slovo, tak musí přebít cokoliv, co na prvku zrovna leží. */
-.zamitnuto.zamitnuto { animation: zamitnuti 0.34s var(--snap); }
+.zamitnuto.zamitnuto { animation: zamitnuti 0.375s var(--snap); }
 
 /* Číslice, která právě tikla. Ne blik, jen dosednutí shora. */
 @keyframes tik {
@@ -918,25 +923,17 @@ body.plochy::after { display: none; }
    režimu v preview/projdi.js, jakmile začala obcházet celou appku. */
 .plochy .chk .box,
 /* Studny, které si obrazovky kreslí samy, mimo sdílené třídy: úchop
-   zásuvky v Settings a v Jobs a spínač pod krytkou na Datech a na
-   Zakázce. Přechod studny nesou stejný jako .well, jen jim ho dává
-   vlastní <style> fragmentu, takže je výčty nahoře minuly a naplocho
-   jim zbyl přechod bez hloubky, tedy přesně ta vada, kterou tenhle
-   soubor popisuje u zaškrtávátka. Selektor musí mít čtyři třídy: styl
-   fragmentu (.s-nastaveni .drawer .rukojet) stojí v sestavené appce AŽ
-   ZA tímhle souborem, takže by shodná síla prohrála pořadím. Proto tu
-   je .screen navíc, ne pro obrazovku, ale pro sílu. */
+   zásuvky v Settings a v Jobs. Přechod studny nesou stejný jako .well,
+   jen jim ho dává vlastní <style> fragmentu, takže je výčty nahoře
+   minuly a naplocho jim zbyl přechod bez hloubky, tedy přesně ta vada,
+   kterou tenhle soubor popisuje u zaškrtávátka. Selektor musí mít čtyři
+   třídy: styl fragmentu (.s-nastaveni .drawer .rukojet) stojí v
+   sestavené appce AŽ ZA tímhle souborem, takže by shodná síla prohrála
+   pořadím. Proto tu je .screen navíc, ne pro obrazovku, ale pro sílu. */
 .plochy .screen .drawer .rukojet,
-.plochy .screen .krytka .spinac,
 .plochy .dock .well-round {
   background-image: none;
   background-color: var(--well-a);
-}
-/* Víko krytky je povrch, ne studna: přechod má z --surf-a do --surf-b.
-   Táž vada o vrstvu vedle a týž důvod pro čtyři třídy. */
-.plochy .screen .krytka .viko {
-  background-image: none;
-  background-color: var(--surf-a);
 }
 .plochy .pill.solid { background-color: var(--ink); }
 .plochy .pill.ghost { background-color: transparent; }
@@ -1000,8 +997,6 @@ body.plochy::after { display: none; }
 .plochy .s-kasa .gauge.sklo,
 .plochy .chk .box,
 .plochy .screen .drawer .rukojet,
-.plochy .screen .krytka .spinac,
-.plochy .screen .krytka .viko,
 .plochy .dock .well-round {
   outline: 1px solid var(--ink-3);
   outline-offset: -1px;
@@ -1123,7 +1118,7 @@ body.plochy::after { display: none; }
 .q-karta.prijel,
 .q-papir.prijel,
 .q-alert.prijel {
-  animation: q-prijel-zdola var(--t-prichod, 0.34s) var(--ease-out, ease) both;
+  animation: q-prijel-zdola var(--t-prichod, 0.225s) var(--ease-out, ease) both;
   animation-delay: calc(var(--i, 0) * var(--t-radek, 32ms));
 }
 
@@ -1131,7 +1126,7 @@ body.plochy::after { display: none; }
    Hláška je cedule, která se přišoupne, ne obrázek, který se rozsvítí.
    Oznámení (MUI Snackbar) přijíždí zdola, protože zdola je v appce
    lišta a oznámení patří k ní. */
-.q-alert { animation: q-prijel-zdola var(--t-prichod, 0.34s) var(--ease-out, ease) both; }
+.q-alert { animation: q-prijel-zdola var(--t-prichod, 0.225s) var(--ease-out, ease) both; }
 .q-toast { animation: q-prijel-zdola var(--t-plocha-in, 0.225s) var(--spring) both; }
 /* Odchod je rychlejší než příchod. MUI leavingScreen 195 proti
    enteringScreen 225: co odjíždí, je už přečtené. */
@@ -1147,7 +1142,7 @@ body.plochy::after { display: none; }
    nemají stejný. */
 .q-nabidka, .q-vyskok { animation: q-vyrostl var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; transform-origin: top center; }
 .q-bublina { animation: q-vyrostl 0.15s var(--ease-out, ease) both; transform-origin: bottom center; }
-.q-dialog { animation: q-vyrostl var(--t-prichod, 0.34s) var(--spring) both; }
+.q-dialog { animation: q-vyrostl var(--t-prichod, 0.225s) var(--spring) both; }
 /* Závěs se jen prolne. Je to plocha bez tvaru, nemá co dojíždět. */
 .q-dialog-zaves { animation: q-zaves var(--t-plocha-in, 0.225s) var(--ease-out, ease) both; }
 @keyframes q-zaves { from { opacity: 0; } to { opacity: 1; } }
@@ -1190,7 +1185,7 @@ body.plochy::after { display: none; }
    (knihovna.css:1660 a 1661), takže doskočení znaku nenaskočilo nikdy.
    Našel to agent, který přepisoval Novou zakázku na schody. */
 .q-krok.hotovo .q-krok-znak,
-.q-krok.ted .q-krok-znak { animation: q-doskocil 0.34s var(--spring) both; }
+.q-krok.ted .q-krok-znak { animation: q-doskocil 0.225s var(--spring) both; }
 @keyframes q-doskocil {
   0%   { transform: scale(0.6); }
   60%  { transform: scale(1.08); }
@@ -1209,7 +1204,7 @@ body.plochy::after { display: none; }
   background: var(--akcent);
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform var(--t-prichod, 0.34s) var(--ease-out, ease);
+  transition: transform var(--t-prichod, 0.225s) var(--ease-out, ease);
 }
 .q-krok.hotovo + .q-krok-spojka::after,
 .q-krok-spojka.hotovo::after { transform: scaleX(1); }

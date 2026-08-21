@@ -133,8 +133,8 @@ body.app :is(.odo, .flap) { user-select: none; -webkit-user-select: none; }
 .app .stage::after { content: ""; display: block; flex: none; height: 24px; }
 
 /* Příchod obrazovky. Klíčové snímky jsou v pohyb.css. */
-.view.on > .screen { animation: prichod var(--t-prichod, 0.34s) var(--ease); }
-.view.on.zpet > .screen { animation: prichod-zpet var(--t-prichod, 0.34s) var(--ease); }
+.view.on > .screen { animation: prichod var(--t-prichod, 0.225s) var(--ease); }
+.view.on.zpet > .screen { animation: prichod-zpet var(--t-prichod, 0.225s) var(--ease); }
 
 /* Všechno, co někam vede, reaguje na dotek stejně. */
 [data-go], [data-back], [data-akce] { cursor: pointer; }
@@ -164,7 +164,7 @@ body.app :is(.odo, .flap) { user-select: none; -webkit-user-select: none; }
      značku o kousek jinam, než kde ji člověk uvidí. */
   padding-inline: var(--sa-l) var(--sa-r);
   background: linear-gradient(145deg, var(--panel-a), var(--panel-b));
-  transition: opacity 0.36s var(--ease);
+  transition: opacity 0.3s var(--ease);
 }
 .start.pryc { opacity: 0; pointer-events: none; }
 .start .znak {
@@ -392,10 +392,10 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
      Doba a křivky se nemění, mění se prvek, na kterém sedí. */
   .app .view.on > .screen { animation: none; }
   .app .view.on > .screen > .stage {
-    animation: prichod var(--t-prichod, 0.34s) var(--ease);
+    animation: prichod var(--t-prichod, 0.225s) var(--ease);
   }
   .app .view.on.zpet > .screen > .stage {
-    animation: prichod-zpet var(--t-prichod, 0.34s) var(--ease);
+    animation: prichod-zpet var(--t-prichod, 0.225s) var(--ease);
   }
   .app .view.odchazi > .screen,
   .app .view.odchazi-zpet > .screen {
@@ -598,7 +598,7 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   /* Krytka masky, která ze slunce ukusuje srpek. V Dni parkuje za rohem
      ciferníku, v Noci přejede dovnitř; pružný dojezd je z předlohy,
      doba je sražená na strop doktríny 0,45 s (03-design.md, backlog 7). */
-  #skinSrpek .srpek { transition: transform 0.45s cubic-bezier(0.41, 0.64, 0.32, 1.575); }
+  #skinSrpek .srpek { transition: transform var(--t-ovladac, 0.25s) var(--ease); }
   .app.skin-noc #skinSrpek .srpek { transform: translate(-7px, 7px); }
 
   /* ===== PLOCHA, DVĚ DRÁHY A MÍRY TEXTU =====

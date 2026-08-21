@@ -651,7 +651,7 @@ window.Etalon = window.Etalon || {};
     void prstence[0].offsetWidth;   // kotouč teď opravdu stojí, kde stál
     dialUhel += smer * DIAL_ZUB;
     prstence.forEach(function (r) {
-      r.style.transition = 'transform var(--t-navrat, 0.24s) var(--spring, ease-out)';
+      r.style.transition = 'transform var(--t-navrat, 0.25s) var(--spring, ease-out)';
       r.style.transform = 'rotate(' + dialUhel + 'deg)';
     });
   }
@@ -1520,7 +1520,7 @@ window.Etalon = window.Etalon || {};
 
   // Co reaguje na dotek. Rám i moduly značí ovládání těmihle atributy,
   // takže stačí jeden seznam na celou appku.
-  var TAHATKA = '[data-go], [data-akce], [data-back], .krytka .viko, [role="button"][tabindex]';
+  var TAHATKA = '[data-go], [data-akce], [data-back], [role="button"][tabindex]';
   // Co už klávesnice umí samo. Tomu se role ani tabulátor nedopisuje,
   // jinak by se Enter obsloužil dvakrát.
   var VLASTNI = 'button, a[href], input, textarea, select, summary';
@@ -1532,16 +1532,14 @@ window.Etalon = window.Etalon || {};
     return !!(el && el.matches && el.matches(VLASTNI));
   }
 
-  /** Zavřená zásuvka a sklopená krytka nejsou vidět, ale v dokumentu
-      jsou: zásuvka je zaražená na nulovou výšku a krytka leží přes
-      spínač. Prstu to nevadí, ten se do nich netrefí. Tabulátoru vadí
-      hodně: bez tohohle projde jedenáct řádků zavřené zásuvky, které
-      nikdo nevidí, a hlavně dojde na spínač "Ano, smazat" pod sklopenou
-      krytkou, tedy na nevratnou akci, kterou má krytka chránit.
+  /** Zavřená zásuvka není vidět, ale v dokumentu je: je zaražená na
+      nulovou výšku. Prstu to nevadí, ten se do ní netrefí. Tabulátoru
+      vadí hodně: bez tohohle projde jedenáct řádků zavřené zásuvky,
+      které nikdo nevidí.
 
-      Vypnutá větev dokumentu se pořád kreslí, jen se do ní nedá stoupnout,
-      takže se pohyb otevírání nemění ani o snímek. Prohlížeč bez inert
-      zůstává tam, kde byl. */
+      Vypnutá větev dokumentu se pořád kreslí, jen se do ní nedá
+      stoupnout, takže se pohyb otevírání nemění ani o snímek.
+      Prohlížeč bez inert zůstává tam, kde byl. */
   function kryty(koren) {
     if (!koren || !koren.querySelectorAll) return;
     var lze = 'inert' in HTMLElement.prototype;
@@ -1551,13 +1549,6 @@ window.Etalon = window.Etalon || {};
       var uchop = s.querySelector('.uchop');
       if (obsah && lze) obsah.inert = !ven;
       if (uchop) uchop.setAttribute('aria-expanded', ven ? 'true' : 'false');
-    });
-    koren.querySelectorAll('.krytka').forEach(function (k) {
-      var odklopena = k.classList.contains('odklopena');
-      var spinac = k.querySelector('.spinac');
-      var viko = k.querySelector('.viko');
-      if (spinac && lze) spinac.inert = !odklopena;
-      if (viko) viko.setAttribute('aria-expanded', odklopena ? 'true' : 'false');
     });
   }
 
@@ -1622,8 +1613,8 @@ window.Etalon = window.Etalon || {};
     var b = e.target.closest('[data-back]');
     if (b) { e.preventDefault(); Z.cvak('guma'); zpet(); return; }
 
-    // Kde se to stalo. Zásuvka i krytka stojí na obrazovce, ale někdy
-    // taky na vysouvací ploše, a přepočítat se musí ta správná.
+    // Kde se to stalo. Zásuvka stojí na obrazovce, ale někdy taky na
+    // vysouvací ploše, a přepočítat se musí ta správná.
     function kde(el) { return el.closest('.view, #plocha') || document; }
 
     var u = e.target.closest('.drawer > .uchop');
@@ -1635,19 +1626,6 @@ window.Etalon = window.Etalon || {};
       // Při zavírání se nehýbe nic, obsah jen zajede pod čelo.
       if (zasuvka.classList.contains('ven')) P.lamely(zasuvka.querySelector('.obsah'));
       kryty(kde(u));
-      Z.cvak('mechanika');
-      return;
-    }
-
-    var v = e.target.closest('.krytka .viko');
-    if (v) {
-      var kr = v.closest('.krytka');
-      kr.classList.add('odklopena');
-      kryty(kde(v));
-      // Odklopená krytka odkryla spínač, tedy jedinou nevratnou akci
-      // v celé appce. Kdo krytku odklopil klávesnicí, má stát na tom,
-      // co odkryl, ne na krytce, kterou už nemá co dělat.
-      if (klavesnice) { var s = kr.querySelector('.spinac'); if (s) { try { s.focus(); } catch (err) {} } }
       Z.cvak('mechanika');
       return;
     }
@@ -2501,7 +2479,7 @@ window.Etalon = window.Etalon || {};
     mimoDosah(false);
     P.povolNaklon();
     zamek.style.transition =
-      'opacity var(--t-prichod, 0.34s) var(--ease), transform var(--t-prichod, 0.34s) var(--ease)';
+      'opacity var(--t-prichod, 0.225s) var(--ease), transform var(--t-prichod, 0.225s) var(--ease)';
     zamek.style.opacity = '0';
     zamek.style.transform = 'translate3d(0, -18px, 0)';
     clearTimeout(zamek.__pryc);

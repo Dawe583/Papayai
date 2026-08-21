@@ -9,9 +9,9 @@
      fázový pásek a kontrolní seznam. Ve vysouvací ploše by se ani jedna
      z nich neotevřela.
 
-     DVĚ DRÁHY. Do ČELA jde hlavička, čára, název práce a to, co se čte
-     souvisle: fázový pásek a Další krok. Do BOKU jde karta se třemi
-     hodnotami k psaní, pod ní hlavní akce a sklopná krytka. Zonová
+      DVĚ DRÁHY. Do ČELA jde hlavička, čára, název práce a to, co se čte
+      souvisle: fázový pásek a Další krok. Do BOKU jde karta se třemi
+      hodnotami k psaní, pod ní hlavní akce a tlačítko na smazání. Zonová
      doktrína to řadí takhle: v ČELE stojí právě jedno hlavní čtení
      a v BOKU kontext, a přepisovatelná pole s popiskem jsou kontext, ne
      próza. Mřížku i práh rozdává preview/app.css podle značky .deska-bok;
@@ -67,10 +67,10 @@
      řádek by z výpisu čísel udělal tabulku. Otvírá se do plochy, v
      odškrtávání se musí mít kde trefit.
 
-     Smazání je nevratné, proto je pod sklopnou krytkou a ne v dialogu.
-     Krytka se musí odklopit, takže se to nestane loktem. -->
+      Smazání je nevratné, proto jde přes dialog s potvrzením a ne
+      rovnou. Dialog žádá dva vědomé úkony, takže se to nestane loktem. -->
 <style>
-  /* Psací pole i krytka jsou společný materiál, sedí v etalon.css. Tady
+  /* Psací pole jsou společný materiál, sedí v etalon.css. Tady
      zůstává jen to, co platí pro tuhle obrazovku. */
 
   /* Hodnoty stojí ve společném sloupci a zarovnávají se na pravou hranu,
@@ -230,22 +230,44 @@
         </div>
 
         <div class="hstack mt3">
-          <div class="krytka">
-            <button class="spinac" data-akce="smaz">Ano, smazat</button>
-            <i class="viko"><span class="lbl">Smazat</span></i>
-          </div>
+          <!-- Smazání je nevratné a doktrína ho nechá potvrdit dialogem
+               na elevaci 24 (03-design.md, "Co se stalo se starými
+               předměty": sklopná krytka nad spínačem → Dialog). Druhá
+               akce na obrazovce je obrysová, takže Smazat nemá plnou
+               výplň; barvu pozoru nese jen tam, kde patří. -->
+          <button class="q-btn obrys pozor" type="button" data-akce="smaz">Smazat</button>
           <!-- Hlavní akce zakázky je vystavit z ní podklad k faktuře.
-               Výška je 44 z min-height knihovny, tedy tolik, kolik má
-               z etalonu krytka vedle ní (120 na 44), takže obě věci
-               v řádce stojí na téže hraně. Čtyřiačtyřicet je zároveň
-               spodní mez cíle dotyku z doktríny.
-               Šířka změřena: krytka 120 plus mezera 14 plus tlačítko
-               nejvýš 126 je 260 bodů a dráha BOKU jich má 270. -->
+               Výšku 44 bodů má obě tlačítka z min-height knihovny,
+               takže v řádce stojí na téže hraně; čtyřiačtyřicet je
+               zároveň spodní mez cíle dotyku z doktríny.
+               Šířka změřena: Smazat nejvýš 110 plus mezera 14 plus
+               Fakturovat nejvýš 126 je 250 bodů a dráha BOKU jich
+               má 270. -->
           <button class="q-btn plny akcent" type="button" data-akce="fakturovat">Fakturovat</button>
         </div>
 
       </div>
 
+    </div>
+
+    <!-- Potvrzení nevratné akce. Leží mimo plochu, protože je to vrstva
+         přes celou obrazovku, ne řádek v ní; plocha se roluje a dialog
+         by rolování sledoval. Otevírá a zavírá ho O.zakazka v
+         10-cas.js, týž vzor jako na Nastavení a na Datech. -->
+    <div class="q-dialog-zaves" data-p="potvrzeni" hidden>
+      <div class="q-dialog" role="dialog" aria-modal="true"
+           aria-labelledby="zak-smazat-nadpis">
+        <div class="q-dialog-titulek" id="zak-smazat-nadpis">Smazat zakázku</div>
+        <div class="q-dialog-telo">
+          Smaže to zakázku i její nezaplacené faktury. Zaplacené platby
+          zůstanou v Cash, ale už se k žádné práci nevážou. Vrátit to
+          nejde.
+        </div>
+        <div class="q-dialog-pata">
+          <button class="q-btn holy" data-akce="smazZpet">Zpátky</button>
+          <button class="q-btn plny pozor" data-akce="smazOpravdu">Smazat</button>
+        </div>
+      </div>
     </div>
 
     <div class="dock" data-slot="zakazky"></div>

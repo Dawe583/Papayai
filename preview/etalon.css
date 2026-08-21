@@ -120,7 +120,13 @@
 }
 
 :root {
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Výchozí křivka pohybu. MUI easeInOut, cubic-bezier(0.4, 0, 0.2, 1),
+     doslova z createTransitions.js:18 ("výchozí, skoro všechno").
+     Doktrína (03-design.md, oddíl Pohyb) zná čtyři křivky a víc jich
+     mít nesmí; do 20. srpna tu stála cubic-bezier(0.16, 1, 0.3, 1),
+     dojezd s dlouhým doběhem, který v čtyřkřivkové soustavě místo
+     nemá. */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
   --tilt: 0;
 
   /* ===== Doby a křivka pro stavy komponent =====
@@ -133,9 +139,8 @@
      standard 300, complex 375, enteringScreen 225, leavingScreen 195)
      a řádek 18 pro křivku easeOut, tedy cubic-bezier(0.0, 0, 0.2, 1).
 
-     Proč easeOut a ne dosavadní --ease: --ease je
-     cubic-bezier(0.16, 1, 0.3, 1), tedy dojezd s dlouhým doběhem, a je
-     správný tam, kde něco DOJÍŽDÍ (ručička, jezdec, lamela). Stav se
+     Proč easeOut vedle easeInOut: --ease je výchozí křivka pro dojezdy
+     a správná tam, kde něco DOJÍŽDÍ (ručička, jezdec, lamela). Stav se
      nikam nedojíždí, ten se rozsvítí a zhasne, a k tomu patří křivka,
      která vyrazí plnou rychlostí a zpomaluje. Obě křivky zůstávají,
      každá u svého druhu pohybu.
@@ -384,12 +389,18 @@
    proto zůstávají, i když už žádný z nich nenese materiál; přejmenování
    by bylo 84 zásahů do pravidel bez jediné změny na obrazovce.
 
-   ODKUD JSOU BARVY. Nic tu není vymyšlené. Světlý skin bere plochy
-   z HeroUI 2.4.26 (dist/colors/semantic.js:175 az 208, tedy background,
-   content1 az content4 nad stupnicí zinc) a tuš z MUI 9.3.1
-   (styles/createPalette.js:25 az 32). Tmavý skin bere plochy z téhož
-   HeroUI (semantic.js:209 az 242) a tuš z MUI (createPalette.js:64 az 70).
-   Linka je HeroUI divider, tedy 0.15.
+   ODKUD JSOU BARVY. Nic tu není vymyšlené. Neutrální stupnice je
+   MUI 9.3.1 grey (_mui_material/package/colors/grey.js, deset kroků,
+   R = G = B ve všech, tedy odchylka kanálů nula) a plochy v Noci
+   nesou bílý překryv podle elevace, spočtený vzorcem MUI
+   getOverlayAlpha.js: e1 0.051 na #0d0d0d, e4 0.092 na #171717,
+   e8 0.119 na #1e1e1e a e24 0.165 na #2a2a2a. Tuš je MUI
+   createPalette.js (getLight 25 az 32, getDark 64 az 70), hlavní tuš
+   v Noci je čistě bílá podle doktríny (03-design.md, oddíl Barva,
+   tabulka Text). Linka je MUI divider, tedy 0.12. Do 20. srpna večer
+   tady stály HeroUI hodnoty nad stupnicí zinc; doktrína je zamítla
+   pro nenulovou sytost zincu (odchylka kanálů 3 až 9 úrovní) a CSS
+   se na ni dotáhlo, viz oddíl Barva v 03-design.md.
 
    JEDNA VĚDOMÁ ODCHYLKA, a je měřená. MUI má text.disabled na krytí 0.38,
    což na bílé dá #9e9e9e a kontrast 2.85:1. Rytý mikropopisek --ink-3 je
@@ -402,23 +413,25 @@
 
 /* Skin Den, bílá plocha */
 :root, .skin-den {
-  /* Plochy. Čtyři stupně, ne dva materiály. HeroUI je jmenuje content1
-     az content4; appka je používá takhle:
-     1 displej, 2 karta a pole, 3 najetá karta a hlavička tabulky,
-     4 vybraný řádek a stopa grafu. */
+  /* Plochy. Čtyři stupně nad bílou, z MUI grey. Doktrína (03-design.md,
+     oddíl Stavba obrazovky, "Proč není žebřík ploch čtyřmi pevnými
+     šedými") dává rolím content1 az content4 žebřík elevace; ve Dni se
+     role kreslí šedým podkladem zapuštěných a vybraných ploch:
+     2 grey 100 pole a drážka, 3 grey 200 hlavička tabulky a najetá
+     karta, 4 grey 300 vybraný řádek a stopa grafu. */
   --plocha-1: #ffffff;
-  --plocha-2: #f4f4f5;  /* zinc 100 */
-  --plocha-3: #e4e4e7;  /* zinc 200 */
-  --plocha-4: #d4d4d8;  /* zinc 300 */
+  --plocha-2: #f5f5f5;  /* grey 100 */
+  --plocha-3: #eeeeee;  /* grey 200 */
+  --plocha-4: #e0e0e0;  /* grey 300 */
 
   /* Stará jména ploch. Dvojice mají obě půlky stejné, takže z každého
      přechodu vyjde jednolitá barva. */
   --panel-a: #ffffff;
   --panel-b: #ffffff;
-  --surf-a: #f4f4f5;
-  --surf-b: #f4f4f5;
-  --well-a: #f4f4f5;
-  --well-b: #f4f4f5;
+  --surf-a: #f5f5f5;
+  --surf-b: #f5f5f5;
+  --well-a: #f5f5f5;
+  --well-b: #f5f5f5;
 
   /* Zkosení. Průhledné, takže 53 stínů, které je čtou, nekreslí nic. */
 
@@ -430,13 +443,15 @@
   --ink-volic: rgba(0, 0, 0, 0.7);
   --ink-3-surf: rgba(0, 0, 0, 0.6);
 
-  /* Linka. HeroUI divider, tloušťku 1 bod má tamtéž dividerWeight.
+  /* Linka. MUI divider, tloušťku 1 bod má tamtéž dividerWeight.
      Druhá linka zkosení (--rule-l) je průhledná: plochá linka je jedna
      čára, ne drážka se světlou hranou. */
-  --rule-d: rgba(17, 17, 17, 0.15);
+  --rule-d: rgba(0, 0, 0, 0.12);
 
-  /* Nepopsaná dráha ukazatele. Netextový prvek, laťka 3:1. */
-  --track: #71717a;  /* zinc 500 */
+  /* Nepopsaná dráha ukazatele. Netextový prvek, laťka 3:1. Grey 500
+     na bílé dává jen 2.68:1, takže jde krok nahoru na grey 600, tentýž
+     krok, který doktrína dělá u vypnutého textu ze stejného důvodu. */
+  --track: #757575;  /* grey 600 */
 
   /* Materiálové koeficienty. Nula znamená, že se sklo, kov ani zrno
      nekreslí. Tokeny zůstávají, aby pravidla, která je čtou, dál
@@ -449,45 +464,53 @@
   --vybrano: rgba(0, 0, 0, 0.08);   /* MUI action.selected */
   --zaostreno: rgba(0, 0, 0, 0.12); /* MUI action.focus */
 
-  /* Plocha kolem rámu přístroje. */
-  --page: #f4f4f5;
+  /* Plocha kolem rámu přístroje. Doktrína: podklad obrazovky je
+     ve Dni #ffffff (MUI background.default), plochu od něj odlišuje
+     jedině stín. */
+  --page: #ffffff;
 }
 
 /* Skin Noc, černá plocha */
 .skin-noc {
-  --plocha-1: #18181b;  /* HeroUI dark content1, zinc 900 */
-  --plocha-2: #27272a;  /* zinc 800 */
-  --plocha-3: #3f3f46;  /* zinc 700 */
-  --plocha-4: #52525b;  /* zinc 600 */
+  /* Žebřík ploch je v Noci bílý překryv na plné černé, hodnoty
+     spočítal vzorec MUI getOverlayAlpha.js a doktrína je vyjmenovává
+     doslova (03-design.md, oddíl Plochy a linky):
+     e1 #0d0d0d, e4 #171717, e8 #1e1e1e, e24 #2a2a2a. */
+  --plocha-1: #0d0d0d;  /* překryv 0.051, tedy elevace 1 */
+  --plocha-2: #171717;  /* překryv 0.092, tedy elevace 4 */
+  --plocha-3: #1e1e1e;  /* překryv 0.119, tedy elevace 8 */
+  --plocha-4: #2a2a2a;  /* překryv 0.165, tedy elevace 24 */
 
-  /* Displej je v Noci čerň, ne zinc 900: HeroUI má background.DEFAULT
-     na #000000 a appka je celoobrazovková, takže displej JE pozadí.
-     Karta nad ním je content1. */
+  /* Displej je v Noci čerň: MUI má background.DEFAULT v tmavém motivu
+     na #121212, appka drží svůj OLED podklad #000000, doktrína ho
+     výslovně nechává ("Noc z dnešního OLED podkladu"). Karta nad ním
+     nese překryv podle elevace. */
   --panel-a: #000000;
   --panel-b: #000000;
-  --surf-a: #18181b;
-  --surf-b: #18181b;
-  --well-a: #27272a;
-  --well-b: #27272a;
+  --surf-a: #0d0d0d;
+  --surf-b: #0d0d0d;
+  --well-a: #171717;
+  --well-b: #171717;
 
 
-  /* Tuš. HeroUI dark foreground pro hlavní, MUI dark.text pro zbytek.
-     Krytí 0.55 u tuše 3 je opět kvůli laťce 4.5:1: MUI má 0.5, což na
-     černé dá 6.1:1 a projde taky, ale rezerva je menší než na pixelech
-     karty, kde podklad není čistě černý. */
-  --ink: #ecedee;
+  /* Tuš. Hlavní tuš je čistě bílá podle doktríny (oddíl Barva,
+     tabulka Text), zbytek nese MUI dark.text. Krytí 0.55 u tuše 3
+     je kvůli laťce 4.5:1: MUI má 0.5, což na černé dá 6.1:1 a projde
+     taky, ale rezerva je menší než na pixelech karty, kde podklad
+     není čistě černý. */
+  --ink: #ffffff;
   --ink-2: rgba(255, 255, 255, 0.7);
   --ink-3: rgba(255, 255, 255, 0.55);
   --ink-vyp: rgba(255, 255, 255, 0.38);
   --ink-volic: rgba(255, 255, 255, 0.7);
   --ink-3-surf: rgba(255, 255, 255, 0.6);
 
-  /* V Noci se linka otáčí: HeroUI kreslí v tmavém motivu světlou čáru
-     rgba(255, 255, 255, 0.15). Skeuomorfní verze tu měla tmavou drážku
+  /* V Noci se linka otáčí: MUI kreslí v tmavém motivu světlou čáru
+     rgba(255,255,255,0.12). Skeuomorfní verze tu měla tmavou drážku
      se světlou hranou, ta končí spolu s materiálem. */
-  --rule-d: rgba(255, 255, 255, 0.15);
+  --rule-d: rgba(255, 255, 255, 0.12);
 
-  --track: #a1a1aa;  /* zinc 400, na černé 3:1 s rezervou */
+  --track: #bdbdbd;  /* grey 400, na černé 11:1 s rezervou */
 
 
 
@@ -503,15 +526,21 @@
    AKCENT A STAVOVÉ BARVY. Nezávisí na skinu v odstínu, jen v tom,
    která hodnota ze stupnice se vezme, aby text na ní prošel.
 
-   Stupnice jsou HeroUI 2.4.26, dist/colors/{blue,green,yellow,red}.js.
-   Modrá 500 je zároveň HeroUI focus.DEFAULT, takže prstenec zaostření
-   a hlavní akcent jsou z definice táž barva a nedají se rozejít.
+   Stupnice je MUI 9.3.1, _mui_material/package/colors/blue.js.
+   Doktrína (03-design.md, oddíl Akcentní barva) vyjmenovává: Den main
+   #1976d2 (blue 700), dark #1565c0 (blue 800) na najetí, Noc #90caf9
+   (blue 200) a contrastText bílá ve Dni, rgba(0,0,0,0.87) v Noci.
+   Proč ne HeroUI #006FEE: v Noci by držel jednu setinu nad laťkou
+   (4.51:1), kdežto zesvětlení na blue 200 dává 12:1. Modrá 700 je
+   zároveň blízko focus.DEFAULT, takže prstenec zaostření a hlavní
+   akcent neztratí souhru.
    ============================================================ */
 :root, .skin-den {
-  --akcent: #006fee;        /* blue 500 */
-  --akcent-tuz: #ffffff;    /* text na akcentu */
-  --akcent-tich: #e6f1fe;   /* blue 50, podklad tichého štítku */
-  --akcent-tich-tuz: #004493; /* blue 700, text na něm, 8.6:1 */
+  --akcent: #1976d2;        /* blue 700, MUI primary light */
+  --akcent-tmava: #1565c0;  /* blue 800, najetí na hlavní tlačítko */
+  --akcent-tuz: #ffffff;    /* text na akcentu, contrastText */
+  --akcent-tich: #e3f2fd;   /* blue 50, podklad tichého štítku */
+  --akcent-tich-tuz: #1565c0; /* blue 800, text na něm, 5.03:1 */
   --uspech: #17c964;
   --uspech-tich: #e8faf0;
   --uspech-tich-tuz: #0e793c;
@@ -524,10 +553,10 @@
 }
 
 .skin-noc {
-  --akcent: #338ef7;        /* blue 400, na černé čitelnější než 500 */
-  --akcent-tuz: #000000;
-  --akcent-tich: #002e62;   /* blue 800 */
-  --akcent-tich-tuz: #99c7fb; /* blue 200 */
+  --akcent: #90caf9;        /* blue 200, MUI primary dark */
+  --akcent-tuz: rgba(0, 0, 0, 0.87); /* contrastText tmavého motivu */
+  --akcent-tich: #0d47a1;   /* blue 900, podklad tichého štítku */
+  --akcent-tich-tuz: #bbdefb; /* blue 100, text na něm, 6.15:1 */
   --uspech: #45d483;
   --uspech-tich: #095028;
   --uspech-tich-tuz: #a2e9c1;
@@ -542,8 +571,16 @@
 /* ============================================================
    TVAR A HLOUBKA.
 
-   Rádiusy jsou HeroUI default-layout.js:44 az 48, tedy 8, 12 a 14.
-   Tloušťky linek tamtéž, borderWidth 1, 2 a 3.
+   Zaoblení je JEDNA hodnota, 4 body, doslova z MUI
+   _mui_system/package/createTheme/shape.js (borderRadius: 4).
+   Doktrína ji bere bez výjimek kromě pilulky (polovina výšky) a
+   kruhu (50 procent); nic mezi tím, žádných 6, 10 ani 12. Tři jména
+   tokenů zůstávají, aby se neškrtalo přes celý vzorník i pravidla,
+   která je čtou, ale vychází ze všech tří tatáž čtyři body.
+
+   Tloušťky linek: jediná skutečná tloušťka je 1 bod (--w-s);
+   --w-m nese výhradně dvojbodový rám pole při zaostření a --w-l je
+   pozůstatek, který už nekreslí nic nového.
 
    Stíny mají dvě sady a každá má svůj úkol. HeroUI kreslí měkký široký
    stín, který nedělá hloubku, ale odděluje vyskakovací plochu od
@@ -558,9 +595,9 @@
    daném podkladu funguje, ne dva různé návrhy.
    ============================================================ */
 :root {
-  --r-s: 8px;
-  --r-m: 12px;
-  --r-l: 14px;
+  --r-s: 4px;
+  --r-m: 4px;
+  --r-l: 4px;
   --r-plny: 9999px;
   --w-s: 1px;
   --w-m: 2px;
@@ -1570,80 +1607,11 @@ body.plochy .skupina { background: var(--panel-a); }
 .tabulka .hlava [aria-sort="ascending"]::after { transform: rotate(180deg); }
 .tabulka .hlava [aria-sort]:not([aria-sort="none"]) { color: var(--ink); }
 
-/* ============================================================
-   KRYTKA NAD SPÍNAČEM. Nevratná akce se nepotvrzuje dialogem, ale
-   odklopením krytky, jako u vypínače, který nesmí jít přehodit loktem.
-
-   Leží v etalonu, ne v jedné obrazovce. Pohyb víka (.krytka .viko
-   v pohyb.css:611), plochý režim (pohyb.css:806 a 879) i výběr toho,
-   co se dá chytit prstem (TAHATKA v app.js:1487), na ni už dávno míří
-   obecně; jen kresba zůstala zamčená pod .s-zakazka, takže ji druhá
-   obrazovka nemohla použít, aniž by si opsala padesát řádků. Sundat
-   ten jeden prefix je celý rozdíl: pravidla jsou doslova ta samá.
-   ============================================================ */
-/* Sklopná krytka nad spínačem. Nevratná akce se nepotvrzuje dialogem,
-   ale odklopením krytky, jako u vypínače, který nesmí jít přehodit loktem.
-   Krytka je plech přiléhající k desce, ne vystouplý předmět: hloubku nese
-   hrana a zapuštěné lůžko pod ní. Pohyb víka je v pohyb.css. */
-.krytka { position: relative; width: 120px; height: 44px; flex: none; }
-.krytka .spinac {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  border: 0;
-  border-radius: 10px;
-  font: inherit;
-  /* Verzálky na spínači jsou týž rytý štítek jako .lbl, takže T6 i s jeho
-     prokládáním. Krytka měří 120 na 44 bodů a popisek se do ní vejde,
-     změřeno v prohlížeči, ne odhadem. */
-  font-size: var(--t6);
-  letter-spacing: var(--t6-ls);
-  text-transform: uppercase;
-  color: var(--ink-2);
-  cursor: pointer;
-  background: linear-gradient(145deg, var(--well-a), var(--well-b));
-  box-shadow: none;
-}
-.krytka .viko {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  cursor: pointer;
-  background: linear-gradient(145deg, var(--surf-a), var(--surf-b));
-  box-shadow: inset 0 0 0 1px var(--rule-d);
-}
-/* Pant nahoře, zvedací okraj dole. Víko se odklápí kolem horní hrany
-   (transform-origin: top center v pohyb.css), takže kresba musí říct
-   dřív, než se na to sáhne, kde se to láme a kde se to chytá.
-   Obojí je rytina do plechu, leží mimo tok a mřížku s nápisem neruší,
-   tedy nula bodů výšky. Vroubkování má funkci: říká prstu, že se tím
-   dá hýbat. Pod 24 body se hloubka nekreslí, proto je to čára a rýhy,
-   ne zkosení. */
-.krytka .viko::before,
-.krytka .viko::after { content: ""; position: absolute; }
-/* Pant vede přes celou šířku, protože se víko láme po celé hraně. */
-.krytka .viko::before {
-  top: 6px;
-  left: 10px;
-  right: 10px;
-  height: 1px;
-  background: var(--rule-d);
-}
-/* Zvedací okraj je naopak jen kousek uprostřed, tam se sahá palcem.
-   Přes celou šířku by z toho bylo šrafování, ne úchop. */
-.krytka .viko::after {
-  bottom: 7px;
-  left: 50%;
-  width: 46px;
-  margin-left: -23px;
-  height: 4px;
-  background: repeating-linear-gradient(90deg,
-    var(--rule-d) 0 1px, transparent 1px 5px);
-  opacity: 0.5;
-}
+/* KRYTKA NAD SPÍNAČEM ODEŠLA. Byla skeuomorfní předmět a doktrína ji
+   20. srpna nahradila dialogem s potvrzením na elevaci 24
+   (03-design.md, "Co se stalo se starými předměty"). Poslední kus
+   stál na Detailu zakázky a je z něj teď q-dialog; jeho chování drží
+   10-cas.js, týž vzor jako Nastavení a Data (50-system.js). */
 
 /* ============================================================
    STATISTIKY. Čísla vedle sebe, bez krabiček, dělené vzduchem.
@@ -1797,9 +1765,9 @@ body.plochy .skupina { background: var(--panel-a); }
 :is([data-go], [data-akce], [data-back]):not(input, textarea, .row, .item, .chk, .pill, .knob, .medallion, .lever, .seg, [class*="q-"]),
 .slot {
   transition:
-    opacity var(--t-navrat, 0.24s) var(--ease),
-    transform var(--t-navrat, 0.24s) var(--ease),
-    background-color var(--t-navrat, 0.24s) var(--ease);
+    opacity var(--t-navrat, 0.25s) var(--ease),
+    transform var(--t-navrat, 0.25s) var(--ease),
+    background-color var(--t-navrat, 0.25s) var(--ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1863,7 +1831,7 @@ body.plochy .skupina { background: var(--panel-a); }
      tady, a ne u komponenty, protože bez ukazovátka se to nikdy
      nespustí. Oba vypínače pohybu dobu srazí na nulu a značka skončí
      ve stejném stavu, jen okamžitě. */
-  .mod .lbl { transition: color var(--t-navrat, 0.24s) var(--ease); }
+  .mod .lbl { transition: color var(--t-navrat, 0.25s) var(--ease); }
 
   /* Pole přizná, že se do něj dá psát, o tón dřív, než se do něj sáhne.
      Řádku k vypsání ztmavne linka pod textem, drážce její obrys. Obojí
@@ -2185,8 +2153,8 @@ body.plochy .skupina { background: var(--panel-a); }
   /* Přehození není prolnutí, je to dosednutí: knoflík vyrazí a na druhém
      konci dráhy se zastaví o doraz, proto --snap a ne --ease. */
   transition:
-    transform var(--t-navrat, 0.24s) var(--snap, var(--ease)),
-    box-shadow var(--t-navrat, 0.24s) var(--ease);
+    transform var(--t-navrat, 0.25s) var(--snap, var(--ease)),
+    box-shadow var(--t-navrat, 0.25s) var(--ease);
 }
 .lever.on::after { content: "I"; --lx: 24px; }
 /* Páčka se pod prstem stlačí do dráhy. Poloha jde přes vlastní proměnnou,
@@ -2239,8 +2207,8 @@ body.plochy .skupina { background: var(--panel-a); }
   box-shadow: 0 0 0 1px var(--ink-3), 0 0 0 5px var(--dotek), 0 0 0 9px var(--dotek);
   transform: translateX(var(--lx)) scale(var(--lsc));
   transition:
-    transform var(--t-navrat, 0.24s) var(--snap, var(--ease)),
-    box-shadow var(--t-navrat, 0.24s) var(--ease);
+    transform var(--t-navrat, 0.25s) var(--snap, var(--ease)),
+    box-shadow var(--t-navrat, 0.25s) var(--ease);
 }
 .lever.skinPrepinac:is(.stisk, :active) { --lsc: 0.9; }
 .lever.skinPrepinac:is(.stisk, :active) .kotouc {
@@ -2284,7 +2252,7 @@ body.plochy .skupina { background: var(--panel-a); }
   background: linear-gradient(145deg, var(--well-b), var(--well-a));
   box-shadow: none;
   transform: translateX(102%);
-  transition: transform var(--t-navrat, 0.24s) var(--snap, var(--ease));
+  transition: transform var(--t-navrat, 0.25s) var(--snap, var(--ease));
 }
 .lever.skinPrepinac.on .mesic { transform: translateX(0); }
 .lever.skinPrepinac .mesic::before,
@@ -2322,9 +2290,10 @@ body.plochy .skupina { background: var(--panel-a); }
 .lever.skinPrepinac.on .dekor i:nth-child(2) { transition-delay: 0.165s; }
 .lever.skinPrepinac.on .dekor i:nth-child(3) { transition-delay: 0.23s; }
 
-/* Cesta kotouče se squash a stretch (JkHuger). Bezier s přestřelem
-   nechá kapku dojet a přejet doraz; pouští se jen pod bránou
-   skin-prehoz, viz komentář nahoře, takže vůči zkouškám nevisí. */
+/* Cesta kotouče se squash a stretch (JkHuger). Kapka dojede a dosedne;
+   pouští se jen pod bránou skin-prehoz, viz komentář nahoře, takže
+   vůči zkouškám nevisí. Křivka je --ease, tedy MUI easeInOut; původní
+   bezier s přestřelem byla pružina a doktrína pružiny zrušila. */
 @keyframes skinPrehozTam {
   0% { transform: translateX(0) scale(1); }
   50% { transform: translateX(12px) scale(1.22, 0.84); }
@@ -2336,10 +2305,10 @@ body.plochy .skupina { background: var(--panel-a); }
   100% { transform: translateX(0) scale(1); }
 }
 .skin-prehoz .lever.skinPrepinac.on .kotouc {
-  animation: skinPrehozTam 0.3s cubic-bezier(0.8, 0.5, 0.2, 1.4);
+  animation: skinPrehozTam 0.3s var(--ease);
 }
 .skin-prehoz .lever.skinPrepinac:not(.on) .kotouc {
-  animation: skinPrehozZpet 0.3s cubic-bezier(0.8, 0.5, 0.2, 1.4);
+  animation: skinPrehozZpet 0.3s var(--ease);
 }
 
 /* ===== Zapuštěný volič =====
@@ -2448,7 +2417,7 @@ body.plochy .skupina { background: var(--panel-a); }
   color: var(--ink-volic);
   cursor: pointer;
   transition:
-    color var(--t-navrat, 0.24s) var(--ease),
+    color var(--t-navrat, 0.25s) var(--ease),
     box-shadow 50ms ease-out,
     filter 50ms ease-out;
 }
@@ -2475,8 +2444,8 @@ body.plochy .skupina { background: var(--panel-a); }
   background:;
   box-shadow: none;
   transition:
-    box-shadow var(--t-navrat, 0.24s) var(--ease),
-    transform var(--t-navrat, 0.24s) var(--ease);
+    box-shadow var(--t-navrat, 0.25s) var(--ease),
+    transform var(--t-navrat, 0.25s) var(--ease);
 }
 .knob::after {
   content: "";
@@ -2484,7 +2453,7 @@ body.plochy .skupina { background: var(--panel-a); }
   inset: 9px;
   border-radius: 50%;
   box-shadow: none;
-  transition: box-shadow var(--t-navrat, 0.24s) var(--ease);
+  transition: box-shadow var(--t-navrat, 0.25s) var(--ease);
 }
 .knob .mark { position: absolute; top: 11px; left: 50%; width: 2px; height: 8px; margin-left: -1px; background: var(--ink); border-radius: 1px; z-index: 2; }
 /* Knoflík se při stisku zatlačí do panelu, nezesvětlá. */
@@ -2842,7 +2811,7 @@ body.plochy .skupina { background: var(--panel-a); }
 .slot .nm { font-size: var(--t6); line-height: 1; letter-spacing: 0; color: var(--ink-3);
   justify-self: stretch; text-align: center;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  transition: color var(--t-navrat, 0.24s) var(--ease); }
+  transition: color var(--t-navrat, 0.25s) var(--ease); }
 .slot.on .nm { color: var(--ink); }
 /* Kolík, kterým slot drží v dosednuté poloze. Stojí pod každým slotem,
    ale mimo ten dosednutý je stažený na nulu, takže nic nezabírá a nic
@@ -2858,7 +2827,7 @@ body.plochy .skupina { background: var(--panel-a); }
   border-radius: 50%;
   background: var(--ink);
   transform: scale(0);
-  transition: transform var(--t-navrat, 0.24s) var(--spring, var(--ease));
+  transition: transform var(--t-navrat, 0.25s) var(--spring, var(--ease));
 }
 .slot.on::after { transform: scale(1); }
 .dock .hole { width: 66px; flex: none; }
@@ -2911,8 +2880,8 @@ body.plochy .skupina { background: var(--panel-a); }
   place-items: center;
   z-index: 2;
   transition:
-    box-shadow var(--t-navrat, 0.24s) var(--ease),
-    transform var(--t-navrat, 0.24s) var(--ease);
+    box-shadow var(--t-navrat, 0.25s) var(--ease),
+    transform var(--t-navrat, 0.25s) var(--ease);
 }
 /* V Noci tu stávalo pravidlo s vlasovým obrysem, protože zinc 900 na
    černé desce drží jenom stínem. Obrácením kotouče do tuše zaniklo:
@@ -2996,9 +2965,9 @@ body.plochy .skupina { background: var(--panel-a); }
 .head-line { display: flex; align-items: flex-start; justify-content: space-between; }
 .head-line .num { line-height: 1; }
 .back { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink-3);
-  transition: color var(--t-navrat, 0.24s) var(--ease); }
+  transition: color var(--t-navrat, 0.25s) var(--ease); }
 .back svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none;
-  transition: transform var(--t-navrat, 0.24s) var(--ease), stroke var(--t-navrat, 0.24s) var(--ease); }
+  transition: transform var(--t-navrat, 0.25s) var(--ease), stroke var(--t-navrat, 0.25s) var(--ease); }
 /* Zpátky je pohyb doleva, tak se šipka pod prstem o kousek posune tam,
    kam ukazuje, a popisek zůstane stát. Zbytek stisku, tedy zatlačení
    do desky, dělá společné pravidlo pro rytinu. */
@@ -3426,7 +3395,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
   height: calc(var(--pas-graf, 84px) - var(--zaklad-graf, 0px));
   z-index: 2;
   pointer-events: none;
-  transition: transform 0.42s var(--ease);
+  transition: transform 0.375s var(--ease);
 }
 .graf .ref::after {
   content: "";
@@ -3582,7 +3551,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
    Průhlednost drží do 62 %, takže je do té doby vidět skutečná deska,
    jak se vzdaluje, ne slábnoucí obrázek. Vyhazuje ho app.js. */
 .start.probouzeni.pryc {
-  animation: odchod var(--t-prichod, 0.34s) var(--ease) both;
+  animation: odchod var(--t-prichod, 0.225s) var(--ease) both;
   pointer-events: none;
 }
 
