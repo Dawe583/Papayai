@@ -635,6 +635,33 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       radek('Contact', hodnota(k.kontakt || 'not set', false));
   }
 
+  // ============================================================
+  // POTVRZENÍ NEVRATNÉ AKCE
+  //
+  // Sklopná krytka nad spínačem byla skeuomorfní předmět a doktrína ji
+  // 20. srpna nahradila dialogem (docs/03-design.md, "Co se stalo se
+  // starými předměty"), stejně jako na Nastavení a na Datech. Dialog
+  // stojí ve fragmentu obrazovky mimo plochu, tady je jen jeho chování.
+  // ============================================================
+
+  function zavriSmazani(el) {
+    var z = el.querySelector('[data-p="potvrzeni"]');
+    if (!z || z.hidden) return;
+    z.hidden = true;
+  }
+
+  function otevriSmazani(el) {
+    var z = el.querySelector('[data-p="potvrzeni"]');
+    if (!z) return false;
+    z.hidden = false;
+    Z.cvak('mechanika');
+    // Zaostření patří do dialogu, jinak by klávesnice zůstala stát na
+    // tlačítku pod závěsem, tedy na něčem, co už není vidět.
+    var zpet = z.querySelector('[data-akce="smazZpet"]');
+    if (zpet) { try { zpet.focus(); } catch (e) {} }
+    return true;
+  }
+
   O.zakazka = {
     sestav: function (el) {
       el.addEventListener('change', function (e) {
@@ -660,7 +687,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           var zf = zakazkaVDetailu();
           if (zf) A().jdi('faktura', zf.id);
         }
-        if (akce === 'smaz') smazZakazku();
+        if (akce === 'smaz') {
+          // Dialog místo okamžitého smazání. Když ho obrazovka nemá,
+          // maže se rovnou: tichý úkon, který se nedá potvrdit, je horší
+          // než úkon bez potvrzení.
+          if (otevriSmazani(el)) return;
+          smazZakazku();
+        }
+        if (akce === 'smazOpravdu') {
+          zavriSmazani(el);
+          smazZakazku();
+        }
+        if (akce === 'smazZpet') zavriSmazani(el);
       });
     },
 
@@ -705,10 +743,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       slozeni(p(el, 'jbHistorie'), bokHistorie(z));
       slozeni(p(el, 'jbKlient'), bokKlienta(z));
 
-      // Krytka se při každém vstupu sklopí zpátky. Otevřená krytka je
-      // rozdělaný úkon, ne stav zakázky.
-      var krytka = el.querySelector('.krytka');
-      if (krytka) krytka.classList.remove('odklopena');
+      // Potvrzení smazání se při každém vstupu zavře. Otevřený dialog
+      // je rozdělaný úkon, ne stav zakázky.
+      var potvrzeni = el.querySelector('[data-p="potvrzeni"]');
+      if (potvrzeni) potvrzeni.hidden = true;
     }
   };
 

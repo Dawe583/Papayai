@@ -74,10 +74,10 @@
      řádek by z výpisu čísel udělal tabulku. Otvírá se do plochy, v
      odškrtávání se musí mít kde trefit.
 
-     Smazání je nevratné, proto je pod sklopnou krytkou a ne v dialogu.
-     Krytka se musí odklopit, takže se to nestane loktem. -->
+      Smazání je nevratné, proto jde přes dialog s potvrzením a ne
+      rovnou. Dialog žádá dva vědomé úkony, takže se to nestane loktem. -->
 <style>
-  /* Psací pole i krytka jsou společný materiál, sedí v etalon.css. Tady
+  /* Psací pole jsou společný materiál, sedí v etalon.css. Tady
      zůstává jen to, co platí pro tuhle obrazovku. */
 
   /* Hodnoty stojí ve společném sloupci a zarovnávají se na pravou hranu,
@@ -258,17 +258,16 @@
         </div>
 
         <div class="hstack mt3">
-          <div class="krytka">
-            <button class="spinac" data-akce="smaz">Yes, delete</button>
-            <i class="viko"><span class="lbl">Delete</span></i>
-          </div>
+          <!-- Smazání je nevratné a doktrína ho nechá potvrdit dialogem
+               na elevaci 24 (03-design.md, "Co se stalo se starými
+               předměty": sklopná krytka nad spínačem → Dialog). Druhá
+               akce na obrazovce je obrysová; barvu pozoru nese jen tam,
+               kde patří. -->
+          <button class="q-btn obrys pozor" type="button" data-akce="smaz">Delete</button>
           <!-- Hlavní akce zakázky je vystavit z ní podklad k faktuře.
-               Výška je 44 z min-height knihovny, tedy tolik, kolik má
-               z etalonu krytka vedle ní (120 na 44), takže obě věci
-               v řádce stojí na téže hraně. Čtyřiačtyřicet je zároveň
-               spodní mez cíle dotyku z doktríny.
-               Šířka změřena: krytka 120 plus mezera 14 plus tlačítko
-               nejvýš 126 je 260 bodů a dráha BOKU jich má 270. -->
+               Výšku 44 bodů má obě tlačítka z min-height knihovny,
+               takže v řádce stojí na téže hraně; čtyřiačtyřicet je
+               zároveň spodní mez cíle dotyku z doktríny. -->
           <button class="q-btn plny akcent" type="button" data-akce="fakturovat">Invoice</button>
         </div>
 
@@ -301,6 +300,25 @@
         </div>
       </div>
 
+    </div>
+
+    <!-- Potvrzení nevratné akce. Leží mimo plochu, protože je to vrstva
+         přes celou obrazovku, ne řádek v ní; plocha se roluje a dialog
+         by rolování sledoval. Otevírá a zavírá ho O.zakazka v
+         10-cas.js, týž vzor jako na Nastavení a na Datech. -->
+    <div class="q-dialog-zaves" data-p="potvrzeni" hidden>
+      <div class="q-dialog" role="dialog" aria-modal="true"
+           aria-labelledby="zak-smazat-nadpis">
+        <div class="q-dialog-titulek" id="zak-smazat-nadpis">Delete job</div>
+        <div class="q-dialog-telo">
+          Deletes the job and its unpaid invoices. Paid payments stay in
+          Cash, but nothing links to them anymore. This cannot be undone.
+        </div>
+        <div class="q-dialog-pata">
+          <button class="q-btn holy" data-akce="smazZpet">Back</button>
+          <button class="q-btn plny pozor" data-akce="smazOpravdu">Delete</button>
+        </div>
+      </div>
     </div>
 
     <div class="dock" data-slot="zakazky"></div>

@@ -423,6 +423,25 @@ zůstane takhle, tedy že doktrína tvrdí jedno a CSS dělá druhé. Kritérium
 je v obou případech totéž a je změřitelné: **odchylka kanálů neutrální
 stupnice a kontrast akcentu v obou skinech.**
 
+**ROZHODNUTO, 22. srpna 2026: CSS se dotáhlo na MUI.** Výše uvedená
+tabulka tím zanikla jako popis stavu; stojí tady jako důkaz sporu.
+`preview/etalon.css` teď nese MUI grey ve všech neutrálních rolích
+(plochy ve Dni grey 100 až 300, v Noci bílý překryv podle elevace,
+tuš v Noci čistě bílou) a akcent #1976d2 ve Dni a #90caf9 v Noci.
+Zároveň s tím došlo na zbývající rozpory, které tenhle přepis znaly:
+
+| Věc | Do 22. srpna | Od 22. srpna |
+| --- | --- | --- |
+| Zaoblení | tři rádiusy 8, 12, 14 z HeroUI | jedna hodnota 4 body, jména tokenů `--r-s/m/l` zůstávají |
+| Dělicí linka | HeroUI divider 0.15 | MUI divider 0.12 |
+| Podklad ve Dni | zinc 100 `#f4f4f5` | bílá, plochu od podkladu odlišuje jedině stín |
+| Poslední krytka | Detail zakázky | dialog s potvrzením na elevaci 24, kresba i pohyb krytky vymazány |
+| Pružiny | `--spring cubic-bezier(0.34,1.56,0.64,1)` a další vlastní bezier křivky | čtyři křivky a sedm dob z createTransitions.js; jména tokenů `--spring`, `--snap`, `--ease` zůstávají, mění se hodnoty |
+| Doby mimo sedmici | 0.24, 0.28, 0.32, 0.34, 0.36, 0.42 s | nejbližší doba ze sedmice; časovač dlouhého stisku (0.42 s) a roztříd lamel zůstávají, protože nejsou animační doby |
+
+Brány po téhle práci běžely: build, check, projdi, stul i shoda
+projdly s nulou problémů.
+
 ### Plochy a linky
 
 | Token | Den | Noc | Zdroj |

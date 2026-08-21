@@ -288,7 +288,6 @@ const KOMPONENTY = [
   ['.datum', 'pole data'],
   ['.chk .box', 'zaškrtávátko'],
   ['.knob', 'knoflík'],
-  ['.krytka', 'krytka'],
   ['.q-vysuv, .drawer', 'vysunutá plocha'],
   ['.q-seznam, .list', 'seznam'],
   ['.list .row', 'řádek seznamu'],
@@ -317,13 +316,18 @@ const KOMPONENTY = [
    o kterých si myslí, že je hlídají.
 
    Pět jmen v seznamu vědomě není: karta, zapuštěná plocha,
-   zaškrtávátko, knoflík a krytka leží za zavřenou zásuvkou nebo
-   v katalogu etalon.css a průchod je nepotká. Až se objeví, začnou se
-   měřit samy; do povinných se doplní, až je průchod potká. */
+   zaškrtávátko a knoflík leží za zavřenou zásuvkou nebo v katalogu
+   etalon.css a průchod je nepotká. Až se objeví, začnou se měřit samy;
+   do povinných se doplní, až je průchod potká.
+   Šesté jméno, krytka, odsud odešlo s tou součástkou: doktrína
+   (docs/03-design.md, tabulka "Co se stalo se starými předměty")
+   nahradila sklopnou krytku dialogem, poslední kus na Detailu zakázky
+   je z něj teď taky, a jméno, které v appce nikdy nebude, by z povinného
+   seznamu dělalo bránu, která spadne pokaždé. */
 const KOMPONENTY_POVINNE = KOMPONENTY
   .map(x => x[1])
   .filter(j => ['karta', 'zapuštěná plocha', 'zaškrtávátko',
-    'knoflík', 'krytka'].indexOf(j) < 0);
+    'knoflík'].indexOf(j) < 0);
 
 /** Povrch součástek v jednom kořeni. BĚŽÍ V PROHLÍŽEČI.
 

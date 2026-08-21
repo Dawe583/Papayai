@@ -1748,9 +1748,7 @@ async function prazdnaAppka(b) {
     // třídy. Do seznamu přibyly proto, že jim plochý režim dlouho bral
     // hloubku a přechod nechával: sdílené třídy tenhle úkon hlídal a
     // vlastní kresba obrazovek nebyla nikde.
-    ['.drawer .rukojet', 'úchop zásuvky'],
-    ['.krytka .spinac', 'spínač pod krytkou'],
-    ['.krytka .viko', 'víko krytky']
+    ['.drawer .rukojet', 'úchop zásuvky']
   ];
 
   // Komponenty, které obchůzka MUSÍ potkat. Bez tohohle seznamu by

@@ -351,8 +351,8 @@ const VYJIMKY = {
   'Jobs': 'seznam se součtem, filtr Já a Všichni a zásuvka doplacených po '
     + 'pohlcení Nové zakázky a Boardu; v rámečku galerie 33 bodů, v appce '
     + 'přetečení nula a nad lištou 366 bodů na 390 na 844',
-  'Job detail': 'pět polí k psaní, fázový pásek a sklopná krytka na '
-    + 'mazání na jedné desce; v rámečku galerie 100 bodů, v appce přetečení '
+  'Job detail': 'pět polí k psaní, fázový pásek a potvrzení mazání '
+    + 'v dialogu na jedné desce; v rámečku galerie 100 bodů, v appce přetečení '
     + 'nula a nad lištou 525 bodů na 390 na 844',
   'New job': 'šest polí ve dvou skupinách, míň jich formulář mít '
     + 'nemůže; v rámečku galerie 21 bodů, v appce přetečení nula a nad '
