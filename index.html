@@ -5561,7 +5561,13 @@ textarea.psaci { resize: none; line-height: 1.55; }
   cursor: pointer;
   -webkit-appearance: none;
   appearance: none;
+  /* Táž vlastnost a doba jako .q-pole-vstup, protože .q-vyber-vstup je
+     tentýž ohraničený tvar se šipkou navíc (viz komentář výš): obrys
+     má na zaostření reagovat stejně plynule, ne skokem. Chytla to nová
+     brána pohybu v projdi.js (D1 Brány, docs/20-upgrade.md). */
+  transition: border-color var(--t-pole) var(--ease-out);
 }
+.q-vyber-vstup:focus { border-color: var(--akcent); }
 .q-vyber .sipka { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
 
 /* ===== Našeptávač. .q-naseptavac =====
@@ -5789,6 +5795,11 @@ textarea.psaci { resize: none; line-height: 1.55; }
   font-size: 24px;
   line-height: 1;
   cursor: pointer;
+  /* Táž doba jako .q-btn (MUI/HeroUI shoda na čtvrt vteřině, viz tam):
+     barva mezi prázdnou a plnou hvězdou skáče beze stopy, dokud tu
+     nestojí, a nová brána pohybu v projdi.js (D1 Brány, docs/20-
+     upgrade.md) na to hlásí nález. */
+  transition: color var(--t-ovladac) var(--ease-inout);
 }
 .q-hvezda.plna { color: var(--varovani); }
 .q-hvezdy.mala .q-hvezda { font-size: 18px; }
@@ -5898,6 +5909,11 @@ textarea.psaci { resize: none; line-height: 1.55; }
   font: inherit;
   cursor: pointer;
   position: relative;
+  /* Táž vlastnost a doba jako ostatní tlačítka s podsvětlením při
+     najetí (var(--t-stav), viz ostatní .je-najeti v tomhle souboru):
+     podklad se má rozsvítit plynule, ne skokem. Chytla to nová brána
+     pohybu v projdi.js (D1 Brány, docs/20-upgrade.md). */
+  transition: background var(--t-stav) var(--ease-out);
 }
 .q-utrzek-kopie::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--dotyk); height: var(--dotyk); transform: translate(-50%, -50%); }
 .q-utrzek-kopie.je-najeti { background: var(--dotek); }

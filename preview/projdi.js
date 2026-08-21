@@ -2575,6 +2575,47 @@ async function prazdnaAppka(b) {
       ', se třídou stisk 0';
   });
 
+  /* POHYB V KNIHOVNĚ SOUČÁSTEK (docs/20-upgrade.md, vlna 3, D1 Brány).
+     "Přidat do projdi.js měření pohybu: každá rodina součástek
+     v knihovna.html musí mít nenulovou dobu přechodu při stisku. Brána
+     proti návratu stížnosti číslo 5", tedy že animace a interaktivní
+     součástky běží na všech zařízeních bez výjimek. Knihovna stojí mimo
+     hlavní obchůzku (POHLEDY ji neobsahuje, viz "pohledy, které hlavní
+     průchod nezkouší" níž), takže potřebuje vlastní krok.
+
+     Měří se v KLIDU, ne simulovaným :active: transition-duration platí
+     na PRAVIDLE, které řídí přechod TAM I ZPĚT, a čte se stejně, ať se
+     prvek zrovna mačká, nebo ne (stejná logika jako "plochý režim
+     zahodí přechody" o kus výš, kde se dřív měřilo totéž). Rodina je
+     .skupina ve vzorníku, jméno nese .lbl; kontroluje se první prvek
+     v .vzorek, který se dá zmáčknout (button, [role="button"], odkaz
+     nebo cokoli s data-akce/data-go). Rodina bez jediného takového
+     prvku (ryze popisná, například vzorek barev) se přeskakuje: nemá co
+     zmáčknout, nemá co animovat. */
+  await p.evaluate(() => window.Etalon.app.jdi('knihovna'));
+  await p.waitForTimeout(320);
+  await zkus('každá rodina v Knihovně součástek má při stisku nenulový přechod', () => {
+    const skupiny = [...document.querySelectorAll('.s-knihovna .skupina')];
+    const bezPohybu = [];
+    let zkousenych = 0;
+    skupiny.forEach(sk => {
+      const lbl = sk.querySelector(':scope > .lbl');
+      const jmeno = lbl ? lbl.textContent.trim() : '(bez jména)';
+      const stisknutelny = sk.querySelector(
+        '.vzorek button, .vzorek [role="button"], .vzorek a, .vzorek [data-akce], .vzorek [data-go]');
+      if (!stisknutelny) return;
+      zkousenych++;
+      const s = getComputedStyle(stisknutelny);
+      const trva = s.transitionDuration.split(',').map(t => parseFloat(t));
+      const maPohyb = s.transitionProperty !== 'none' && trva.some(t => t > 0);
+      if (!maPohyb) bezPohybu.push(jmeno);
+    });
+    if (!zkousenych) throw new Error('ve vzorníku se nenašla ani jedna stisknutelná rodina');
+    if (bezPohybu.length) throw new Error(bezPohybu.length + ' rodin bez přechodu: ' +
+      bezPohybu.join(', '));
+    return zkousenych + ' rodin zkoušeno, všechny mají přechod';
+  });
+
   await p.evaluate(() => {
     document.querySelectorAll('.plocha.on, .sheet.on').forEach(n => n.classList.remove('on'));
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
