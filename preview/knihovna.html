@@ -5,12 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Knihovna součástek Papayai</title>
 
-<!-- Tři vrstvy stylu appky v tom pořadí, ve kterém je skládá
+<!-- Čtyři vrstvy stylu appky v tom pořadí, ve kterém je skládá
      preview/build.py (konstanta VRSTVY). Odkazuje se na ně přes <link>,
      ne přes vložený <style>, aby pult ukazoval přesně ty soubory, které
-     jsou na disku, a ne jejich kopii z doby, kdy se stránka psala. -->
+     jsou na disku, a ne jejich kopii z doby, kdy se stránka psala.
+
+     tabulka.css přibyla s rodinou Deska s daty. Musí stát PŘESNĚ mezi
+     knihovnou a grafy, protože tak ji řadí VRSTVY v build.py
+     ("etalon.css", "knihovna.css", "tabulka.css", "povel.css",
+     "grafy.css", ...) a pult, který by vrstvy poskládal jinak než
+     appka, by ukazoval jinou součástku než appka. -->
 <link rel="stylesheet" href="etalon.css">
 <link rel="stylesheet" href="knihovna.css">
+<link rel="stylesheet" href="tabulka.css">
 <link rel="stylesheet" href="grafy.css">
 
 <style>
@@ -22,6 +29,14 @@
    ze souboru (file://preview/knihovna.html), nepotřebuje sestavení
    a NENÍ zapsaná v OBRAZOVKY v preview/build.py: do appky nepatří, je
    to dílenský stůl.
+
+   JEDNA RODINA JE ŽIVÁ, ostatní jsou značka. Deska s daty (DataTable)
+   se nedá nakreslit staticky: řazení má tři stavy, filtr je pole a
+   stránkování je stav, a pult má podle zadání ukázat, že se to všechno
+   dá ovládat klávesnicí. Značky jí proto skládá model
+   preview/tabulka.js z dat, která stojí dole v tomhle souboru. Záruka
+   "co se mezi panely liší, dělá skin" zůstává: obě desky staví TÝŽ kód
+   z TÝCHŽ dat, což je totéž, co u ostatních rodin dělá klon.
 
    PROČ VEDLE OBRAZOVKY 35-knihovna. Ta ukazuje součástku v telefonním
    rámečku, tedy jak vypadá na displeji 402 bodů širokém; tenhle pult
@@ -55,6 +70,18 @@
    pravidlo: karta a plocha si v Noci braly hranici rámem, a rám se
    počítá do obdélníku, takže táž karta měřila v Noci o dva body víc.
    Opravené v preview/knihovna.css, viz jeho oddíl o hranici v Noci.
+
+   ZNOVU ZMĚŘENO 21. srpna, jenom nad novou rodinou Deska s daty,
+   v Chromiu na 1440 na 900 a na 402 na 900. Šest vzorků krát dva skiny,
+   všech dvanáct se postavilo, 250 prvků v panelu, 4 000 porovnání
+   povrchu. DEN PROTI NOCI: rozdílů rozměru a typografie NULA (barva,
+   stín a krytí se porovnávat nemají, ty skin mění záměrně).
+   Vodorovné přetečení v sekci nula a v dokumentu nula na obou šířkách,
+   chyb v konzoli nula. Panel 370 bodů na 402 i na 1440.
+
+   Ostatních 33 rodin se neměřilo znovu: nová sekce jim nesahá ani na
+   značku, ani na pravidlo, jenom přibyla vrstva tabulka.css, a ta má
+   všechna pravidla pod .tb (viz její hlavičku).
 
    Měření je skript, ne brána: brána shody je preview/shoda.js a měří
    appku, ne pult. Kdo pult změní, ať měření zopakuje.
@@ -150,6 +177,23 @@
 }
 .scena.nizka { height: 120px; }
 
+/* Rolovací okno pro přilepenou hlavičku desky s daty. Jediné místo na
+   pultu, kde se doopravdy roluje, a je to nutnost, ne kulisa: materiál
+   pod hlavičkou zapíná tabulka.js až ve chvíli, kdy se pod ni podsune
+   řádek (hlidejPrilepeni, IntersectionObserver nad rolovadlem). Bez
+   předka s overflow-y: auto by pozorovatel bral za rolovadlo okno
+   prohlížeče a hlavička by se v panelu nepřilepila nikdy.
+
+   168 bodů je změřené, ne vybrané: hlavička desky měří 48 bodů a řádek
+   45, celý vzorek se sedmi řádky 395, takže 168 ukáže hlavičku a dva
+   a půl řádku. Dost na to, aby bylo co podsunout, a málo na to, aby se
+   vešlo všech sedm a rolování se nemělo o co opřít. */
+.roluje {
+  max-height: 168px;
+  overflow-y: auto;
+  border-radius: var(--r-s);
+}
+
 /* Přehled elevace. Čtverce vedle sebe, aby šel žebřík přečíst jako
    žebřík. Rozměr je pevný v bodech, takže se na obou šířkách shoduje. */
 /* Mezera s1, ne s2: pět čtverců po 56 bodech a čtyři mezery po 16 dá
@@ -175,14 +219,18 @@
 
   <header class="pult-hlava">
     <h1>Knihovna součástek</h1>
-    <p class="txt dim">Každá součástka z <b>preview/knihovna.css</b> ve všech
-      stavech a v obou skinech vedle sebe. Tvar je z MUI 9.3.1 a HeroUI 2.4.26,
-      barvy z tokenů <b>preview/etalon.css</b>. Panel má 370 bodů na telefonu
+    <p class="txt dim">Každá součástka z <b>preview/knihovna.css</b> a k tomu deska
+      s daty z <b>preview/tabulka.css</b>, ve všech stavech a v obou skinech vedle
+      sebe. Tvar je z MUI 9.3.1, HeroUI 2.4.26 a shadcn/ui, barvy z tokenů
+      <b>preview/etalon.css</b>. Panel má 370 bodů na telefonu
       i na stole; s šířkou okna se mění jenom počet sloupců.</p>
     <p class="txt dim">Stavy, které nese myš a klávesnice, jsou sázené staticky
       háčky <b>.je-najeti</b>, <b>.je-stisk</b> a <b>.je-zaostreno</b>. Nejsou
       to druhá pravidla: háček stojí na témže řádku jako pseudotřída, takže se
       nemá jak rozejít. Appka háčky nesází.</p>
+    <p class="txt dim">Jediná výjimka je deska s daty: řazení, filtr a strana jsou
+      stav modelu <b>preview/tabulka.js</b>, ne třída na prvku, takže se ta rodina
+      staví živá a zkouší se myší a klávesnicí, ne háčkem.</p>
   </header>
 
   <!-- ================= TLAČÍTKO ================= -->
@@ -511,6 +559,60 @@
             <tr><td>Řádek C</td><td class="cislo">3</td></tr>
           </tbody>
         </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DESKA S DATY =================
+
+       PROČ VEDLE TABULKY A NE MÍSTO NÍ. Rodina nad ní je holá
+       .q-tabulka z knihovna.css a je to jiná součástka, ne starší
+       verze téhle: kreslí ji rukou pět obrazovek (09-kasa, 13-nastaveni,
+       15-faktura, 22-data, 30-report) a žádná z nich model nepotřebuje,
+       protože má tři řádky rozpisu a nic se v nich neřadí. Deska s daty
+       na .q-tabulka STOJÍ, nenahrazuje ji: model jí dává třídu
+       "q-tabulka tb-mrizka" (tabulka.js, kresliTabulku) a tabulka.css
+       má všechna pravidla pod .tb, aby holou tabulku nepřebila. Kdyby
+       se rodina nad ní přepsala na desku, ztratil by vzorník jedinou
+       předlohu pro těch pět obrazovek a zbyla by kresba součástky, ke
+       které se nedá dostat bez skriptu.
+
+       ŽIVÁ, NE SÁZENÁ. Ostatní rodiny na pultu jsou značka a stavy jim
+       sázejí háčky .je-najeti a spol. Tady to nejde: tři stavy řazení,
+       filtr a strana jsou stav MODELU, ne třída na prvku, a zadání žádá,
+       aby se daly ovládat klávesnicí. Vzorky proto staví tabulka.js
+       z dat dole v tomhle souboru. Co z toho plyne: najetí, zaostření
+       a stisk se na téhle rodině zkouší myší a klávesnicí, ne háčkem,
+       protože tabulka.css statické háčky nemá (má :hover, :focus-visible
+       a :active). -->
+  <section class="sada">
+    <span class="lbl">Deska s daty: řazení, filtr, stránkování</span>
+    <div class="pod">shadcn DataTable nad TanStack Table 9.1.2, model je preview/tabulka.js,
+      kresba preview/tabulka.css. Řazení má tři stavy (vzestupně, sestupně, žádné), text se
+      řadí přirozeně, takže 006 stojí před 010 a 9 mezi nimi. Prázdný filtr se sundá, řazení
+      vrací na první stranu.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div><span class="stav">deska, řazeno vzestupně, tři strany po třech řádcích</span>
+            <!-- Práh pádu na seznam je v modelu 480 bodů a panel pultu má
+                 370, takže deska by se na pultu nikdy neukázala. Vzorek si
+                 ho proto vynuluje (prah: 0) a je to jediný stav na téhle
+                 stránce, který ukazuje součástku užší, než jak stojí
+                 v appce. Bez toho by vzorník o desce mlčel. -->
+            <div class="tb-vzorek" data-vzorek="deska"></div></div>
+          <div><span class="stav">pod prahem 480: řádek je dvouřádková položka</span>
+            <div class="tb-vzorek" data-vzorek="seznam"></div></div>
+          <div><span class="stav">filtr &bdquo;alfa&ldquo;, řazeno sestupně podle čísla</span>
+            <div class="tb-vzorek" data-vzorek="filtr"></div></div>
+          <div><span class="stav">filtr bez nálezu</span>
+            <div class="tb-vzorek" data-vzorek="nenalez"></div></div>
+          <div><span class="stav">bez dat</span>
+            <div class="tb-vzorek" data-vzorek="prazdno"></div></div>
+          <div><span class="stav">přilepená hlavička, roluje se uvnitř okna</span>
+            <div class="roluje"><div class="tb-vzorek" data-vzorek="lepi"></div></div></div>
+        </div>
       </div>
     </div>
   </section>
@@ -1323,6 +1425,103 @@
       p.setAttribute('for', p.getAttribute('for') + '-noc');
     });
     obal.appendChild(noc);
+  });
+})();
+</script>
+
+<!-- Model desky s daty. Načítá se AŽ ZA zrcadlením, a to je jediné
+     pravidlo, na kterém tahle rodina stojí: v okamžiku klonování jsou
+     hostitelé prázdné divy, takže se klonuje prázdno a desky se pak
+     postaví v obou panelech zvlášť, každá se svým ovladačem. Kdyby se
+     stavělo dřív, dostala by Noc mrtvý obtisk Dne, ve kterém by nešlo
+     ani seřadit, ani stránkovat.
+
+     Je to týž soubor, jaký appce skládá build.py (VRSTVY vedle
+     tabulka.css), ne jeho kopie. Data.js se schválně nenačítá: sahá při
+     načtení do úložiště appky a pult není appka. Jediné, co tím rodina
+     ztrácí, je slovo v patičce, tedy 7 místo 7 rows (tabulka.js,
+     pocetRadku a jeho poznámka o pravdě bez slova). -->
+<script src="tabulka.js"></script>
+<script>
+/* Vzorky desky s daty.
+
+   PROČ ŽIVÉ. Viz komentář u sekce: řazení, filtr a strana jsou stav
+   modelu, ne třída na prvku, a zadání žádá, aby se daly ovládat
+   klávesnicí. Statická značka by ukázala jeden okamžik a zalhala by
+   o tom, že se ten okamžik dá změnit Tabem a Enterem.
+
+   DATA JSOU SCHVÁLNĚ NIJAKÁ. Vzorník má ukázat součástku, ne příběh,
+   a vymyšlená firma ve vzorníku je první krok k vymyšleným datům
+   v appce (build.py, UKAZKOVE). Čísla vzorků jsou přitom vybraná:
+   006, 007, 9, 010, 021, 042 a 100 v tomhle pořadí dokládají, že se
+   text řadí přirozeně. Obyčejné porovnání řetězců by dalo 006, 007,
+   010, 021, 042, 100, 9, tedy devítku na konec. */
+(function deska() {
+  var T = window.Etalon && window.Etalon.tabulka;
+  if (!T) return;   // bez modelu zůstanou hostitelé prázdní, pult nespadne
+
+  var RADKY = [
+    { vzorek: 'Alfa 006', skupina: 'Kov', cislo: 1240 },
+    { vzorek: 'Beta 010', skupina: 'Sklo', cislo: 860 },
+    { vzorek: 'Alfa 9', skupina: 'Kov', cislo: 3120 },
+    { vzorek: 'Gama 100', skupina: 'Papír', cislo: 470 },
+    { vzorek: 'Beta 021', skupina: 'Sklo', cislo: 2050 },
+    { vzorek: 'Gama 042', skupina: 'Papír', cislo: 90 },
+    { vzorek: 'Alfa 007', skupina: 'Kov', cislo: 1680 }
+  ];
+
+  /* Tři sloupce, protože tři se na 370 bodů vejdou a čtvrtý ne. Číslo
+     je vpravo a v tabular-nums (zarovnani vpravo), formát je anglický
+     podle rozhodnutí 5 v docs/20-upgrade.md, tedy 1,240. */
+  function sloupce(sFiltrem) {
+    return [
+      { klic: 'vzorek', popisek: 'Vzorek', vSeznamu: 'hlavni',
+        filtr: !!sFiltrem, filtrPopisek: 'Filter samples' },
+      { klic: 'skupina', popisek: 'Skupina' },
+      { klic: 'cislo', popisek: 'Číslo', zarovnani: 'vpravo', vSeznamu: 'akce',
+        text: function (h) { return h.toLocaleString('en-US'); } }
+    ];
+  }
+
+  /* Co který vzorek ukazuje. prah 0 znamená "nepadej na seznam", tedy
+     vynucenou desku; vzorek bez prahu bere výchozích 480 a v panelu
+     širokém 370 spadne na seznam sám, což je přesně to, co má ukázat. */
+  var VZORKY = {
+    deska: { prah: 0, strana: 3, razeni: { klic: 'vzorek', desc: false } },
+    seznam: { strana: 3 },
+    filtr: { prah: 0, dotaz: 'alfa', razeni: { klic: 'cislo', desc: true } },
+    nenalez: { prah: 0, dotaz: 'omega' },
+    prazdno: { prah: 0, bezDat: true },
+    lepi: { prah: 0, bezFiltru: true }
+  };
+
+  [].slice.call(document.querySelectorAll('.tb-vzorek')).forEach(function (host) {
+    var v = VZORKY[host.getAttribute('data-vzorek')];
+    if (!v) return;
+    var t = T.sestav(host, {
+      popis: 'Samples',
+      sloupce: sloupce(!v.bezFiltru),
+      data: v.bezDat ? [] : RADKY,
+      klic: function (r) { return r.vzorek; },
+      /* Řádek je cíl, aby bylo vidět, jak vypadá zaostřený řádek a jeho
+         přetažený terč. Kam by vedl, pult neví, tak nevede nikam:
+         obsluha si událost vezme a zahodí, takže odkaz nepřeskočí na
+         začátek stránky. */
+      klik: function (r, e) { if (e && e.preventDefault) e.preventDefault(); },
+      strana: v.strana || 0,
+      prah: v.prah
+    });
+    /* Filtr se nastavuje NAPSÁNÍM do pole, ne zvenku do stavu: hodnotu
+       pole kreslí model jen při stavbě nářadí, takže stav vnucený
+       zvenku by ukázal filtrovanou tabulku nad prázdným polem. */
+    if (v.dotaz) {
+      var pole = host.querySelector('[data-tb-filtr]');
+      if (pole) {
+        pole.value = v.dotaz;
+        pole.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+    if (v.razeni) t.nastav({ razeni: v.razeni });
   });
 })();
 </script>

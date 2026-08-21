@@ -992,8 +992,25 @@ window.Etalon = window.Etalon || {};
    * píše sama a stupně počítá ze sdílených prahů, takže nepotřebuje
    * dohledávat nic zpátky v datech.
    *
-   * @param o { hodnoty, od: 'YYYY-MM-DD', radku, jednotka, popis,
-   *            prahy, dny: true kreslí popisky dnů vlevo }
+   * OD 21. SRPNA TUDY JEDE I MŘÍŽKA PŘÍSPĚVKŮ NA GITHUBU A NA HOME.
+   * Do té chvíle si ji 72-github.js kreslil sám (mrizkaSvg, 125 řádků)
+   * a tahle funkce byla hotová, ale nikde nevolaná. Dvě kresby jedné
+   * věci se rozejdou; navíc ta druhá neměla bublinu s hodnotou, takže
+   * se z mřížky na telefonu nedal přečíst jediný den. Proto sem přibyly
+   * popisky měsíců (mesice) a strop počtu sloupců (sloupcuMax): jsou
+   * to jediné dvě věci, které mřížka příspěvků uměla navíc.
+   *
+   * @param o {
+   *   hodnoty:    řada čísel, jedno na buňku, po sloupcích
+   *   od:         'YYYY-MM-DD', první den řady. Bez něj nejsou popisky
+   *   radku:      kolik řádků má sloupec, výchozí 7
+   *   jednotka:   slovo do bubliny, "commit" nebo "contribution"
+   *   popis:      věta pro odečítač
+   *   prahy:      hranice stupňů. Bez nich se spočítají z hodnot
+   *   dny:        true kreslí popisky dnů vlevo
+   *   mesice:     true kreslí popisky měsíců nahoře
+   *   sloupcuMax: strop počtu sloupců. Co se za něj nevejde, se nekreslí
+   * }
    */
   function hustota(host, o) {
     if (!host) return null;
@@ -1013,11 +1030,19 @@ window.Etalon = window.Etalon || {};
     var M = g.MRIZKA;
     var radku = o.radku > 0 ? o.radku : 7;
     var vlevo = o.dny ? M.vlevo : 0;
+    var nahore = o.mesice ? M.nahore : 0;
+    // Kolik sloupců se doopravdy nakreslí. Napevno 53 nechalo při kratší
+    // řadě mřížku roztaženou na celý rok: u tříměsíčního snímku zbylo
+    // 73 % šířky prázdných, a mřížka tvrdila, že se tři čtvrtiny roku
+    // nedělo nic, přitom ty dny v datech vůbec nejsou.
     var sloupcu = Math.ceil(hodnoty.length / radku) || 1;
+    if (o.sloupcuMax > 0) sloupcu = Math.min(sloupcu, o.sloupcuMax);
     var sirka = vlevo + sloupcu * M.roztec - (M.roztec - M.bunka);
-    var vyska = radku * M.roztec - (M.roztec - M.bunka);
+    var vyska = nahore + radku * M.roztec - (M.roztec - M.bunka);
     var prahy = Array.isArray(o.prahy) ? o.prahy : g.hustotaPrahy(hodnoty);
-    var zacatek = (o.od && d) ? d.zDne(o.od) : null;
+    var zacatek = (o.od && d && d.zDne) ? d.zDne(o.od) : null;
+    if (zacatek && isNaN(zacatek.getTime())) zacatek = null;
+    function den(i) { return new Date(zacatek.getTime() + i * 86400000); }
 
     var s = tvor('svg', 'kresba hustota');
     atr(s, {
@@ -1026,26 +1051,35 @@ window.Etalon = window.Etalon || {};
     });
     if (o.popis) s.setAttribute('aria-label', o.popis);
 
-    if (o.dny && d && d.DNY_2) {
+    if (o.dny && d && d.DNY_2 && zacatek) {
       // Jen tři popisky ze sedmi. Sedm nad sebou se v rozteči 14 bodů
       // slije do šedého pruhu, přesně jako na GitHubu.
+      //
+      // Který den je který řádek, ŘEKNE PRVNÍ DEN ŘADY, ne pořadí
+      // v týdnu. Do 21. srpna tu stálo DNY_2[(radek + 6) % 7], tedy
+      // předpoklad, že řádek 0 je pondělí; mřížka příspěvků má nahoře
+      // NEDĚLI, tak ji dává GitHub (tym/README.md, pravidlo 3), a tři
+      // popisky by seděly o den vedle.
       [1, 3, 5].forEach(function (radek) {
         var t = tvor('text', 'popisek');
-        atr(t, { x: 0, y: radek * M.roztec + M.bunka - 1 });
-        t.textContent = d.DNY_2[(radek + 6) % 7];
+        atr(t, { x: 0, y: nahore + radek * M.roztec + M.bunka - 1 });
+        t.textContent = d.DNY_2[den(radek).getDay()];
         s.appendChild(t);
       });
     }
 
     var tahHrany = 0.5;
+    var poslednyPopisek = -99;
     hodnoty.forEach(function (h, i) {
       var sloupec = Math.floor(i / radku);
+      if (sloupec >= sloupcu) return;
       var radek = i % radku;
+      var x = vlevo + sloupec * M.roztec;
       var u = g.stupenHustoty(h, prahy);
       var c = tvor('rect', 'u' + u);
       atr(c, {
-        x: des(vlevo + sloupec * M.roztec + tahHrany),
-        y: des(radek * M.roztec + tahHrany),
+        x: des(x + tahHrany),
+        y: des(nahore + radek * M.roztec + tahHrany),
         width: M.bunka - 2 * tahHrany,
         height: M.bunka - 2 * tahHrany,
         rx: M.radius
@@ -1055,13 +1089,30 @@ window.Etalon = window.Etalon || {};
       // jako plnící se rok.
       c.style.animationDelay = Math.min(600, sloupec * 12) + 'ms';
       var popis = '';
-      if (zacatek && !isNaN(zacatek.getTime()) && d.datumKratce) {
-        popis = d.datumKratce(iso(new Date(zacatek.getTime() + i * 86400000)));
-      }
+      if (zacatek && d.datumKratce) popis = d.datumKratce(iso(den(i)));
       var hodnota = (typeof h === 'number' && isFinite(h))
         ? (o.jednotka ? kusu(h, o.jednotka) : cislo(h)) : '';
       c.setAttribute('data-bublina', popis ? popis + '\n' + hodnota : hodnota);
       s.appendChild(c);
+
+      // Popisek měsíce patří sloupci, ve kterém měsíc ZAČÍNÁ, ne prvnímu
+      // dni toho sloupce: první den týdne leží před prvním dnem měsíce
+      // klidně o šest dní, takže by popisek ukazoval na týden, ve kterém
+      // ten měsíc ještě nebyl. Dva popisky blíž než tři sloupce od sebe
+      // by se dotkly, tak se druhý vynechá: mřížka má být čitelná, ne
+      // úplná. Doleva se popisek smí posunout nejvýš o půl rozteče, dál
+      // by ukazoval na cizí sloupec a to je horší než žádný popisek.
+      if (!o.mesice || !zacatek || !d.MESICE_3) return;
+      var dat = den(i);
+      if (dat.getDate() !== 1 || sloupec - poslednyPopisek < 3) return;
+      var znacka = d.MESICE_3[dat.getMonth()];
+      var xz = Math.min(x, sirka - (M.znak || 5.6) * znacka.length);
+      if (xz < x - M.roztec / 2) return;
+      var t = tvor('text', 'popisek');
+      atr(t, { x: des(xz), y: nahore - 7 });
+      t.textContent = znacka;
+      s.appendChild(t);
+      poslednyPopisek = sloupec;
     });
     host.appendChild(s);
     return s;

@@ -173,7 +173,16 @@ window.Etalon = window.Etalon || {};
     // body, tedy "Po" měří kolem 11 bodů a 26 mu nechá vzduch.
     vlevo: 26,
     nahore: 20,
-    popisek: 9
+    popisek: 9,
+    // Šířka jednoho znaku popisku při písmu popisek (9 bodů). Odhad ze
+    // sazby, ne z měření znaku: popisek měsíce se podle něj jenom
+    // posouvá doleva, aby nevypadl za pravý okraj kresby, takže chyba
+    // půl bodu nikam nedosáhne. Zkratka měsíce má tři znaky, tedy
+    // kolem sedmnácti bodů. Do 21. srpna stálo totéž číslo jako
+    // MRIZKA_ZNAK v 72-github.js; přestěhovalo se sem ve chvíli, kdy
+    // popisky měsíců přestal kreslit modul a začala je kreslit
+    // hustota() z preview/kresba.js.
+    znak: 5.6
   };
 
   /**

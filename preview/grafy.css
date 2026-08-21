@@ -600,7 +600,18 @@
 }
 .kresba .cil.mirim .vodic-svisly { opacity: 1; }
 .kresba .cil.mirim .tecka { opacity: 1; }
-.kresba .dil.cil { transition: stroke-dasharray 0.62s var(--ease), opacity 0.2s var(--ease-out); }
+/* Dotočení prstence. BYLO TO 0,62 s A JE TO 0,42 s: strop jednoho
+   přechodu je 420 ms (docs/20-upgrade.md, oddíl B4, a pohyb.css, oddíl
+   NEJDELŠÍ PŘECHOD V APPCE) a tenhle zápis byl jediný v repozitáři, co
+   ho překračoval. Zdůvodnění naměřeným číslem u něj nikdy nestálo, tak
+   se srovnal.
+
+   Dotočení tím nezmizí ani se nesrazí do skoku: prstenec má nejvýš pět
+   dílů a každý startuje o 70 ms později (kresba.js, transitionDelay),
+   takže celý pohyb doběhne za 4 krát 70 plus 420, tedy 700 ms, a jeden
+   díl se točí 420 ms. Sráží se doba jednoho dílu, ne jejich počet:
+   zkrácené rozestupy by z pěti dílů udělaly jeden kotouč. */
+.kresba .dil.cil { transition: stroke-dasharray 0.42s var(--ease), opacity 0.2s var(--ease-out); }
 .kresba .dil.cil.mirim { opacity: 0.72; }
 
 /* Tah prstem po grafu nesmí rolovat obrazovku do stran, ale svisle
@@ -839,21 +850,36 @@
    smysl datům: sloupec roste ze základny (drží pohyb.css), čára se
    kreslí zleva doprava, plocha pod ní vystoupá ode dna, prstenec se
    dotočí a buňka hustoty naskočí po sloupcích, tedy jak plyne rok.
+
+   VŠECHNY DOBY JSOU OD 21. SRPNA DO 420 ms. Strop drží pohyb.css
+   (oddíl NEJDELŠÍ PŘECHOD V APPCE) a tenhle soubor v něm byl vypsaný
+   jako místo, které ho překračuje na čtyřech zápisech: čára 0,72 s,
+   plocha 0,62 s, náběh 0,42 s se zpožděním 0,22 s a dotočení prstence
+   0,62 s. Sráželo se to na 0,42 s, a u náběhu na 0,3 s se zpožděním
+   0,12 s, aby se do stropu vešel i s tím zpožděním.
+
+   Má to i druhý, měřený důvod. shoda.js měří obrazovku 580 ms po
+   příchodu (USAZENI z pohyb.js) a check.js místy už po 350 ms: kresba,
+   která se v tu chvíli ještě kreslí, vrací jiné obdélníky a jiné
+   krytí, tedy rozdíl, který v appce není. Se 420 ms je čára hotová
+   dřív, než se poprvé měří.
    ============================================================ */
 @keyframes graf-cara-kresli { to { stroke-dashoffset: 0; } }
 .kresba .cara {
   stroke-dasharray: var(--delka, none);
   stroke-dashoffset: var(--delka, 0);
-  animation: graf-cara-kresli 0.72s var(--ease-out) forwards;
+  animation: graf-cara-kresli 0.42s var(--ease-out) forwards;
 }
 /* Čárkovaná řada se kreslit nemůže, dasharray už nese vzorek čárek.
    Naskočí krytím, což je u druhé řady stejně to správné: přijde AŽ za
-   hlavní, ne s ní. */
+   hlavní, ne s ní. Zpoždění 0,12 s a doba 0,3 s dávají dohromady
+   0,42 s, tedy přesně strop; pořadí (nejdřív hlavní řada, pak druhá)
+   se tím nemění, jen se zkrátí čekání. */
 @keyframes graf-nabeh { from { opacity: 0; } to { opacity: 1; } }
 .kresba .carkovana {
   stroke-dasharray: 4 3;
   stroke-dashoffset: 0;
-  animation: graf-nabeh 0.42s var(--ease-out) 0.22s both;
+  animation: graf-nabeh 0.3s var(--ease-out) 0.12s both;
 }
 @keyframes graf-plocha-vystoupa {
   from { opacity: 0; transform: scaleY(0.2); }
@@ -862,7 +888,7 @@
 .kresba .vypln {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: graf-plocha-vystoupa 0.62s var(--ease-out) both;
+  animation: graf-plocha-vystoupa 0.42s var(--ease-out) both;
 }
 @keyframes graf-bunka-nabeh {
   from { opacity: 0; transform: scale(0.7); }

@@ -8054,7 +8054,18 @@ textarea.psaci { resize: none; line-height: 1.55; }
 }
 .kresba .cil.mirim .vodic-svisly { opacity: 1; }
 .kresba .cil.mirim .tecka { opacity: 1; }
-.kresba .dil.cil { transition: stroke-dasharray 0.62s var(--ease), opacity 0.2s var(--ease-out); }
+/* Dotočení prstence. BYLO TO 0,62 s A JE TO 0,42 s: strop jednoho
+   přechodu je 420 ms (docs/20-upgrade.md, oddíl B4, a pohyb.css, oddíl
+   NEJDELŠÍ PŘECHOD V APPCE) a tenhle zápis byl jediný v repozitáři, co
+   ho překračoval. Zdůvodnění naměřeným číslem u něj nikdy nestálo, tak
+   se srovnal.
+
+   Dotočení tím nezmizí ani se nesrazí do skoku: prstenec má nejvýš pět
+   dílů a každý startuje o 70 ms později (kresba.js, transitionDelay),
+   takže celý pohyb doběhne za 4 krát 70 plus 420, tedy 700 ms, a jeden
+   díl se točí 420 ms. Sráží se doba jednoho dílu, ne jejich počet:
+   zkrácené rozestupy by z pěti dílů udělaly jeden kotouč. */
+.kresba .dil.cil { transition: stroke-dasharray 0.42s var(--ease), opacity 0.2s var(--ease-out); }
 .kresba .dil.cil.mirim { opacity: 0.72; }
 
 /* Tah prstem po grafu nesmí rolovat obrazovku do stran, ale svisle
@@ -17791,11 +17802,26 @@ dsak.tech</div>
      jednu výšku a jeden směr na obou šířkách. Záložka je tlačítko, takže
      na ni dojde i tabulátor: na PC se chodí klávesnicí.
 
-     PO LIDECH JE TABULKA, NE VĚTA. q-tabulka se řazením a zebrou stojí
-     pod grafem a nese tři sloupce: člověk, commity, revize. Táž čísla
-     jsou i v textu na papíru, protože ten jde do schránky a tabulka do
-     schránky nejde; tabulka je na displeji ke srovnání dvou lidí očima,
-     text je k odeslání. Řadí se ťuknutím do hlavičky sloupce.
+     PO LIDECH JE TABULKA, NE VĚTA. Pod grafem stojí tabulka o třech
+     sloupcích: člověk, commity, revize. Táž čísla jsou i v textu na
+     papíru, protože ten jde do schránky a tabulka do schránky nejde;
+     tabulka je na displeji ke srovnání lidí očima, text je k odeslání.
+
+     Kreslí ji MODEL z preview/tabulka.js, ne tenhle fragment. Od 21.
+     srpna, do té doby to byla ručně psaná q-tabulka a k ní vlastní
+     řazení v modulu. Co se tím změnilo měřitelně: řazení má tři stavy
+     místo dvou (třetí je zpátky na výchozí pořadí), hlavička se při
+     rolování přilepí, mezi hlavičkami se jezdí šipkami vlevo a vpravo,
+     po přeřazení se zaostření vrací na tutéž hlavičku a pod 480 body
+     šířky se z řádku stane dvouřádková položka seznamu. Práh potká
+     každý telefon: ČELO měří na iPhonu 402 celkem 354 bodů, na stole
+     1440 je to 564.
+
+     V SEZNAMU SI ČÍSLO VEZE JMÉNO VELIČINY S SEBOU. Nad druhým řádkem
+     položky nestojí hlavička sloupce, takže holé "David 18 2" neříká,
+     co je co; v seznamu se proto tisknou "18 commits" a "2 reviews".
+     Je to jiný TEXT, ne jiné značky: součástka navíc jen v jednom
+     režimu by rozešla počty v preview/shoda.js.
 
      Commity jsou jediné hlavní číslo obrazovky a nesou T1, tedy 60 bodů
      ze stupnice, ne 64 z místního přepisu. Vedle nich stávaly hodiny
@@ -17869,12 +17895,16 @@ dsak.tech</div>
      v pásu a bere si odsazení 6, ne 12. */
   .s-report .q-tab { padding: 4px 6px; }
 
-  /* Tabulka po lidech. Sloupec se jménem si bere, co zbude, čísla mají
-     tabulkové číslice z komponenty. Zalomit se smí jen jméno: číslo
-     na dvou řádcích se čte jako dvě čísla. */
-  .s-report .q-tabulka th:first-child,
-  .s-report .q-tabulka td:first-child { width: 100%; overflow-wrap: anywhere; }
-  .s-report .q-tabulka th.razeni { white-space: nowrap; }
+  /* Tabulka po lidech, tedy model z preview/tabulka.js v režimu tabulka.
+     Sloupec se jménem si bere, co zbude, čísla mají tabulkové číslice
+     z komponenty. Zalomit se smí jen jméno: číslo na dvou řádcích se
+     čte jako dvě čísla, a popisek sloupce zalomený uprostřed by hlavičce
+     přidal řádek, který v jiném sloupci není.
+     Kresbu tabulky drží jinak celá tabulka.css, tady zbývá jen tohle
+     jediné, co je vlastností TĚCHHLE dat: jméno je pružné, čísla ne. */
+  .s-report .tb .tb-mrizka th:first-child,
+  .s-report .tb .tb-mrizka td:first-child { width: 100%; overflow-wrap: anywhere; }
+  .s-report .tb .tb-mrizka th.razeni { white-space: nowrap; }
 
   /* Legenda. Vzorek má vypadat jako to, co pojmenovává, tedy tvarem
      sloupce, ne čtvercem. Řádek se srovnává na výšku vzorku, ne na
@@ -18085,19 +18115,53 @@ dsak.tech</div>
              s hlavičkou je nábytek bez obsahu. -->
         <div class="mt3" data-p="lideBlok">
           <span class="lbl">By people</span>
-          <table class="q-tabulka tesna zebra najeti mt1">
-            <thead>
-              <tr>
-                <th class="razeni" data-akce="razeni" data-klic="jm" aria-sort="ascending">Person<span class="sip" aria-hidden="true">&uarr;</span></th>
-                <th class="razeni cislo" data-akce="razeni" data-klic="commitu">Commits<span class="sip" aria-hidden="true">&uarr;</span></th>
-                <th class="razeni cislo" data-akce="razeni" data-klic="revizi">Reviews<span class="sip" aria-hidden="true">&uarr;</span></th>
-              </tr>
-            </thead>
-            <tbody data-p="lide">
-              <tr><td>David</td><td class="cislo">18</td><td class="cislo">2</td></tr>
-              <tr><td>Max</td><td class="cislo">9</td><td class="cislo">1</td></tr>
-            </tbody>
-          </table>
+          <!-- Hostitel modelu tabulky (preview/tabulka.js). Do 21. srpna
+               tu stála ručně psaná <table class="q-tabulka"> a k ní
+               padesát řádek řazení v 75-report.js: dvoustavové (ne
+               třístavové) přehazování, vlastní localeCompare a vlastní
+               kreslení aria-sort. Model to umí za všechny obrazovky
+               naráz a přidává, co tu nebylo: třetí stav řazení (zpátky
+               na výchozí pořadí), šipky vlevo a vpravo mezi hlavičkami,
+               návrat zaostření po překreslení, přilepenou hlavičku
+               a pád na dvouřádkovou položku pod 480 body šířky.
+
+               STATICKÝ VÝPIS JE PRO GALERII. nahled/index.html kreslí
+               fragmenty BEZ modulů, takže by tu prázdný blok zůstal
+               prázdný; tohle je návrhová pravda pro rámeček 302 na 648,
+               a ten je pod prahem, tedy v režimu seznam. V appce ho
+               vypíchne build.py a přepíše model prvním sestavením.
+               Tvar je doslova ten, který předepisuje hlavička
+               preview/tabulka.js, oddíl HOSTITEL. -->
+          <div class="tabulka mt1" data-p="tabulka">
+            <div class="tb" data-rezim="seznam">
+              <div class="tb-okno">
+                <div class="q-polozka tb-hlavicka">
+                  <span class="tb-radice">
+                    <button type="button" class="tb-radit je-razeno" data-smer="asc"
+                            aria-label="Person, sorted ascending"
+                            >Person<span class="sip" aria-hidden="true">&uarr;</span></button>
+                    <button type="button" class="tb-radit" aria-label="Commits, not sorted"
+                            >Commits<span class="sip" aria-hidden="true">&uarr;</span></button>
+                    <button type="button" class="tb-radit" aria-label="Reviews, not sorted"
+                            >Reviews<span class="sip" aria-hidden="true">&uarr;</span></button>
+                  </span>
+                </div>
+                <div class="q-seznam tb-seznam" role="list" aria-label="By people">
+                  <div class="q-polozka tb-polozka" role="listitem">
+                    <span class="telo"><span class="tb-hlavni">David</span><span class="druhy"
+                      ><span class="tb-kus">18 commits</span><span class="tb-oddel"
+                        aria-hidden="true">&middot;</span><span class="tb-kus">2 reviews</span></span></span>
+                  </div>
+                  <div class="q-polozka tb-polozka" role="listitem">
+                    <span class="telo"><span class="tb-hlavni">Max</span><span class="druhy"
+                      ><span class="tb-kus">9 commits</span><span class="tb-oddel"
+                        aria-hidden="true">&middot;</span><span class="tb-kus">1 review</span></span></span>
+                  </div>
+                </div>
+              </div>
+              <div class="tb-paticka" hidden></div>
+            </div>
+          </div>
         </div>
 
         <!-- Zkopírovat stojí NAD papírem, ne pod ním. Papír je jediný

@@ -8064,7 +8064,18 @@ textarea.psaci { resize: none; line-height: 1.55; }
 }
 .kresba .cil.mirim .vodic-svisly { opacity: 1; }
 .kresba .cil.mirim .tecka { opacity: 1; }
-.kresba .dil.cil { transition: stroke-dasharray 0.62s var(--ease), opacity 0.2s var(--ease-out); }
+/* Dotočení prstence. BYLO TO 0,62 s A JE TO 0,42 s: strop jednoho
+   přechodu je 420 ms (docs/20-upgrade.md, oddíl B4, a pohyb.css, oddíl
+   NEJDELŠÍ PŘECHOD V APPCE) a tenhle zápis byl jediný v repozitáři, co
+   ho překračoval. Zdůvodnění naměřeným číslem u něj nikdy nestálo, tak
+   se srovnal.
+
+   Dotočení tím nezmizí ani se nesrazí do skoku: prstenec má nejvýš pět
+   dílů a každý startuje o 70 ms později (kresba.js, transitionDelay),
+   takže celý pohyb doběhne za 4 krát 70 plus 420, tedy 700 ms, a jeden
+   díl se točí 420 ms. Sráží se doba jednoho dílu, ne jejich počet:
+   zkrácené rozestupy by z pěti dílů udělaly jeden kotouč. */
+.kresba .dil.cil { transition: stroke-dasharray 0.42s var(--ease), opacity 0.2s var(--ease-out); }
 .kresba .dil.cil.mirim { opacity: 0.72; }
 
 /* Tah prstem po grafu nesmí rolovat obrazovku do stran, ale svisle
@@ -13475,12 +13486,16 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      v pásu a bere si odsazení 6, ne 12. */
   .s-report .q-tab { padding: 4px 6px; }
 
-  /* Tabulka po lidech. Sloupec se jménem si bere, co zbude, čísla mají
-     tabulkové číslice z komponenty. Zalomit se smí jen jméno: číslo
-     na dvou řádcích se čte jako dvě čísla. */
-  .s-report .q-tabulka th:first-child,
-  .s-report .q-tabulka td:first-child { width: 100%; overflow-wrap: anywhere; }
-  .s-report .q-tabulka th.razeni { white-space: nowrap; }
+  /* Tabulka po lidech, tedy model z preview/tabulka.js v režimu tabulka.
+     Sloupec se jménem si bere, co zbude, čísla mají tabulkové číslice
+     z komponenty. Zalomit se smí jen jméno: číslo na dvou řádcích se
+     čte jako dvě čísla, a popisek sloupce zalomený uprostřed by hlavičce
+     přidal řádek, který v jiném sloupci není.
+     Kresbu tabulky drží jinak celá tabulka.css, tady zbývá jen tohle
+     jediné, co je vlastností TĚCHHLE dat: jméno je pružné, čísla ne. */
+  .s-report .tb .tb-mrizka th:first-child,
+  .s-report .tb .tb-mrizka td:first-child { width: 100%; overflow-wrap: anywhere; }
+  .s-report .tb .tb-mrizka th.razeni { white-space: nowrap; }
 
   /* Legenda. Vzorek má vypadat jako to, co pojmenovává, tedy tvarem
      sloupce, ne čtvercem. Řádek se srovnává na výšku vzorku, ne na
@@ -16951,16 +16966,24 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
              s hlavičkou je nábytek bez obsahu. -->
         <div class="mt3" data-p="lideBlok">
           <span class="lbl">By people</span>
-          <table class="q-tabulka tesna zebra najeti mt1">
-            <thead>
-              <tr>
-                <th class="razeni" data-akce="razeni" data-klic="jm" aria-sort="ascending">Person<span class="sip" aria-hidden="true">&uarr;</span></th>
-                <th class="razeni cislo" data-akce="razeni" data-klic="commitu">Commits<span class="sip" aria-hidden="true">&uarr;</span></th>
-                <th class="razeni cislo" data-akce="razeni" data-klic="revizi">Reviews<span class="sip" aria-hidden="true">&uarr;</span></th>
-              </tr>
-            </thead>
-            <tbody data-p="lide"></tbody>
-          </table>
+          <!-- Hostitel modelu tabulky (preview/tabulka.js). Do 21. srpna
+               tu stála ručně psaná <table class="q-tabulka"> a k ní
+               padesát řádek řazení v 75-report.js: dvoustavové (ne
+               třístavové) přehazování, vlastní localeCompare a vlastní
+               kreslení aria-sort. Model to umí za všechny obrazovky
+               naráz a přidává, co tu nebylo: třetí stav řazení (zpátky
+               na výchozí pořadí), šipky vlevo a vpravo mezi hlavičkami,
+               návrat zaostření po překreslení, přilepenou hlavičku
+               a pád na dvouřádkovou položku pod 480 body šířky.
+
+               STATICKÝ VÝPIS JE PRO GALERII. nahled/index.html kreslí
+               fragmenty BEZ modulů, takže by tu prázdný blok zůstal
+               prázdný; tohle je návrhová pravda pro rámeček 302 na 648,
+               a ten je pod prahem, tedy v režimu seznam. V appce ho
+               vypíchne build.py a přepíše model prvním sestavením.
+               Tvar je doslova ten, který předepisuje hlavička
+               preview/tabulka.js, oddíl HOSTITEL. -->
+          <div class="tabulka mt1" data-p="tabulka"></div>
         </div>
 
         <!-- Zkopírovat stojí NAD papírem, ne pod ním. Papír je jediný
@@ -31417,8 +31440,25 @@ window.Etalon = window.Etalon || {};
    * píše sama a stupně počítá ze sdílených prahů, takže nepotřebuje
    * dohledávat nic zpátky v datech.
    *
-   * @param o { hodnoty, od: 'YYYY-MM-DD', radku, jednotka, popis,
-   *            prahy, dny: true kreslí popisky dnů vlevo }
+   * OD 21. SRPNA TUDY JEDE I MŘÍŽKA PŘÍSPĚVKŮ NA GITHUBU A NA HOME.
+   * Do té chvíle si ji 72-github.js kreslil sám (mrizkaSvg, 125 řádků)
+   * a tahle funkce byla hotová, ale nikde nevolaná. Dvě kresby jedné
+   * věci se rozejdou; navíc ta druhá neměla bublinu s hodnotou, takže
+   * se z mřížky na telefonu nedal přečíst jediný den. Proto sem přibyly
+   * popisky měsíců (mesice) a strop počtu sloupců (sloupcuMax): jsou
+   * to jediné dvě věci, které mřížka příspěvků uměla navíc.
+   *
+   * @param o {
+   *   hodnoty:    řada čísel, jedno na buňku, po sloupcích
+   *   od:         'YYYY-MM-DD', první den řady. Bez něj nejsou popisky
+   *   radku:      kolik řádků má sloupec, výchozí 7
+   *   jednotka:   slovo do bubliny, "commit" nebo "contribution"
+   *   popis:      věta pro odečítač
+   *   prahy:      hranice stupňů. Bez nich se spočítají z hodnot
+   *   dny:        true kreslí popisky dnů vlevo
+   *   mesice:     true kreslí popisky měsíců nahoře
+   *   sloupcuMax: strop počtu sloupců. Co se za něj nevejde, se nekreslí
+   * }
    */
   function hustota(host, o) {
     if (!host) return null;
@@ -31438,11 +31478,19 @@ window.Etalon = window.Etalon || {};
     var M = g.MRIZKA;
     var radku = o.radku > 0 ? o.radku : 7;
     var vlevo = o.dny ? M.vlevo : 0;
+    var nahore = o.mesice ? M.nahore : 0;
+    // Kolik sloupců se doopravdy nakreslí. Napevno 53 nechalo při kratší
+    // řadě mřížku roztaženou na celý rok: u tříměsíčního snímku zbylo
+    // 73 % šířky prázdných, a mřížka tvrdila, že se tři čtvrtiny roku
+    // nedělo nic, přitom ty dny v datech vůbec nejsou.
     var sloupcu = Math.ceil(hodnoty.length / radku) || 1;
+    if (o.sloupcuMax > 0) sloupcu = Math.min(sloupcu, o.sloupcuMax);
     var sirka = vlevo + sloupcu * M.roztec - (M.roztec - M.bunka);
-    var vyska = radku * M.roztec - (M.roztec - M.bunka);
+    var vyska = nahore + radku * M.roztec - (M.roztec - M.bunka);
     var prahy = Array.isArray(o.prahy) ? o.prahy : g.hustotaPrahy(hodnoty);
-    var zacatek = (o.od && d) ? d.zDne(o.od) : null;
+    var zacatek = (o.od && d && d.zDne) ? d.zDne(o.od) : null;
+    if (zacatek && isNaN(zacatek.getTime())) zacatek = null;
+    function den(i) { return new Date(zacatek.getTime() + i * 86400000); }
 
     var s = tvor('svg', 'kresba hustota');
     atr(s, {
@@ -31451,26 +31499,35 @@ window.Etalon = window.Etalon || {};
     });
     if (o.popis) s.setAttribute('aria-label', o.popis);
 
-    if (o.dny && d && d.DNY_2) {
+    if (o.dny && d && d.DNY_2 && zacatek) {
       // Jen tři popisky ze sedmi. Sedm nad sebou se v rozteči 14 bodů
       // slije do šedého pruhu, přesně jako na GitHubu.
+      //
+      // Který den je který řádek, ŘEKNE PRVNÍ DEN ŘADY, ne pořadí
+      // v týdnu. Do 21. srpna tu stálo DNY_2[(radek + 6) % 7], tedy
+      // předpoklad, že řádek 0 je pondělí; mřížka příspěvků má nahoře
+      // NEDĚLI, tak ji dává GitHub (tym/README.md, pravidlo 3), a tři
+      // popisky by seděly o den vedle.
       [1, 3, 5].forEach(function (radek) {
         var t = tvor('text', 'popisek');
-        atr(t, { x: 0, y: radek * M.roztec + M.bunka - 1 });
-        t.textContent = d.DNY_2[(radek + 6) % 7];
+        atr(t, { x: 0, y: nahore + radek * M.roztec + M.bunka - 1 });
+        t.textContent = d.DNY_2[den(radek).getDay()];
         s.appendChild(t);
       });
     }
 
     var tahHrany = 0.5;
+    var poslednyPopisek = -99;
     hodnoty.forEach(function (h, i) {
       var sloupec = Math.floor(i / radku);
+      if (sloupec >= sloupcu) return;
       var radek = i % radku;
+      var x = vlevo + sloupec * M.roztec;
       var u = g.stupenHustoty(h, prahy);
       var c = tvor('rect', 'u' + u);
       atr(c, {
-        x: des(vlevo + sloupec * M.roztec + tahHrany),
-        y: des(radek * M.roztec + tahHrany),
+        x: des(x + tahHrany),
+        y: des(nahore + radek * M.roztec + tahHrany),
         width: M.bunka - 2 * tahHrany,
         height: M.bunka - 2 * tahHrany,
         rx: M.radius
@@ -31480,13 +31537,30 @@ window.Etalon = window.Etalon || {};
       // jako plnící se rok.
       c.style.animationDelay = Math.min(600, sloupec * 12) + 'ms';
       var popis = '';
-      if (zacatek && !isNaN(zacatek.getTime()) && d.datumKratce) {
-        popis = d.datumKratce(iso(new Date(zacatek.getTime() + i * 86400000)));
-      }
+      if (zacatek && d.datumKratce) popis = d.datumKratce(iso(den(i)));
       var hodnota = (typeof h === 'number' && isFinite(h))
         ? (o.jednotka ? kusu(h, o.jednotka) : cislo(h)) : '';
       c.setAttribute('data-bublina', popis ? popis + '\n' + hodnota : hodnota);
       s.appendChild(c);
+
+      // Popisek měsíce patří sloupci, ve kterém měsíc ZAČÍNÁ, ne prvnímu
+      // dni toho sloupce: první den týdne leží před prvním dnem měsíce
+      // klidně o šest dní, takže by popisek ukazoval na týden, ve kterém
+      // ten měsíc ještě nebyl. Dva popisky blíž než tři sloupce od sebe
+      // by se dotkly, tak se druhý vynechá: mřížka má být čitelná, ne
+      // úplná. Doleva se popisek smí posunout nejvýš o půl rozteče, dál
+      // by ukazoval na cizí sloupec a to je horší než žádný popisek.
+      if (!o.mesice || !zacatek || !d.MESICE_3) return;
+      var dat = den(i);
+      if (dat.getDate() !== 1 || sloupec - poslednyPopisek < 3) return;
+      var znacka = d.MESICE_3[dat.getMonth()];
+      var xz = Math.min(x, sirka - (M.znak || 5.6) * znacka.length);
+      if (xz < x - M.roztec / 2) return;
+      var t = tvor('text', 'popisek');
+      atr(t, { x: des(xz), y: nahore - 7 });
+      t.textContent = znacka;
+      s.appendChild(t);
+      poslednyPopisek = sloupec;
     });
     host.appendChild(s);
     return s;
@@ -31637,6 +31711,12 @@ window.Etalon = window.Etalon || {};
    volby:
      sloupce   pole definic sloupce, viz níž. Povinné.
      data      pole řádků, cokoliv. Povinné.
+     razeni    počáteční řazení. 'klic' znamená prvním směrem sloupce,
+               { klic, desc } znamená doslova. Bere se JEDINĚ při
+               založení ovladače, druhé sestavení ho ignoruje: je to
+               initialState.sorting z table-core, ne řízený stav.
+               Kdyby se bralo pokaždé, přehodilo by kresli() člověku
+               řazení pod rukou při každé změně dat.
      klic      fn(radek, i) vrátí identitu řádku. Podle ní se pozná, že
                je to týž řádek na jiném místě (přesun) a že se mu
                změnila buňka (prosvětlení). Výchozí je pořadí, což
@@ -31658,9 +31738,15 @@ window.Etalon = window.Etalon || {};
      popisek     co stojí v hlavičce.
      hodnota     fn(radek) vrátí hodnotu. Výchozí radek[klic].
      text        fn(hodnota, radek) vrátí holý text. Výchozí String().
-     bunka       fn(hodnota, radek) vrátí ZNAČKY buňky. Kdo ji píše,
-                 escapuje si sám, protože jinak by se do ní nedala
-                 vložit ani jedna značka.
+     bunka       fn(hodnota, radek, rezim) vrátí ZNAČKY buňky. Kdo ji
+                 píše, escapuje si sám, protože jinak by se do ní nedala
+                 vložit ani jedna značka. Třetí parametr je 'tabulka'
+                 nebo 'seznam' a je tu kvůli jediné věci: v seznamu
+                 nestojí nad hodnotou hlavička sloupce, takže si číslo
+                 musí umět přivézt jméno veličiny s sebou ("18 commits"
+                 místo holého "18"). Smí se tím lišit TEXT, ne ZNAČKY:
+                 značka, která je jen v jednom režimu, rozejde počty
+                 součástek v preview/shoda.js a brána to nahlásí.
      zarovnani   'vlevo' (výchozí) nebo 'vpravo'. Vpravo znamená taky
                  tabular-nums, tedy číslice pod sebou.
      radit       true (výchozí, vybere se sama), false, 'text',
@@ -31964,8 +32050,8 @@ window.Etalon = window.Etalon || {};
     return h === null || h === undefined ? '' : String(h);
   }
 
-  function bunka(sl, h, radek) {
-    if (jeFn(sl.bunka)) return String(sl.bunka(h, radek));
+  function bunka(sl, h, radek, rezim) {
+    if (jeFn(sl.bunka)) return String(sl.bunka(h, radek, rezim));
     return esc(text(sl, h, radek));
   }
 
@@ -32183,7 +32269,7 @@ window.Etalon = window.Etalon || {};
       var k = klicRadku(ovl, r, i);
       h += '<tr class="tb-radek" data-radek="' + esc(k) + '">';
       ovl.sloupce.forEach(function (sl) {
-        var obsah = bunka(sl, hodnota(sl, r), r);
+        var obsah = bunka(sl, hodnota(sl, r), r, 'tabulka');
         if (sl.vSeznamu === 'hlavni') obsah = cil(ovl, r, obsah);
         h += '<td' + trida(sl, zmeny[k] && zmeny[k][sl.klic]) + '>' + obsah + '</td>';
       });
@@ -32222,7 +32308,7 @@ window.Etalon = window.Etalon || {};
       var akce = '';
       ovl.sloupce.forEach(function (sl) {
         var zm = zmeny[k] && zmeny[k][sl.klic] ? ' tb-prosvit' : '';
-        var obsah = bunka(sl, hodnota(sl, r), r);
+        var obsah = bunka(sl, hodnota(sl, r), r, 'seznam');
         if (sl.vSeznamu === 'hlavni') {
           hlavni += '<span class="tb-hlavni' + zm + '">' + cil(ovl, r, obsah) + '</span>';
         } else if (sl.vSeznamu === 'akce') {
@@ -32545,10 +32631,19 @@ window.Etalon = window.Etalon || {};
   // ÚKONY
   // ============================================================
 
+  /** Cvaknutí. Zvuk je volitelná vrstva sestavení, takže se hledá při
+      použití a bez ní se mlčí. Řazení i strana jsou přehození ovladače,
+      tedy tik, ne kov: kov nese odchod z obrazovky. */
+  function cvak() {
+    var Z = window.Etalon.zvuk;
+    if (Z && Z.cvak) Z.cvak('tik');
+  }
+
   function razeniKlikem(ovl, klic) {
     var sl = ovl.sloupce.filter(function (x) { return x.klic === klic; })[0];
     if (!sl || !lzeRadit(sl)) return;
     var smer = dalsiRazeni(ovl, sl);
+    cvak();
     ovl.razeni = smer ? { klic: klic, desc: smer === 'desc' } : null;
     // Řazení mění pořadí celého seznamu, takže se stojí zase na
     // začátku. Přepis table_autoResetPageIndex.
@@ -32564,6 +32659,7 @@ window.Etalon = window.Etalon || {};
 
   function stranaKlikem(ovl, kam) {
     var m = model(ovl);
+    cvak();
     if (kam === 'zpet') ovl.strana = Math.max(0, ovl.strana - 1);
     else if (kam === 'dal') ovl.strana = Math.min(m.stran - 1, ovl.strana + 1);
     else ovl.strana = Math.max(0, Math.min(m.stran - 1, Number(kam) || 0));
@@ -32659,6 +32755,22 @@ window.Etalon = window.Etalon || {};
     ovl.radky.forEach(function (r, i) { ovl.podleKlice[klicRadku(ovl, r, i)] = r; });
   }
 
+  /** Počáteční řazení z voleb. Přepis initialState.sorting z table-core:
+      je to stav PŘI ZALOŽENÍ, ne řízený stav, takže se čte jedině tady
+      a druhé sestavení ho ignoruje. Zkratka 'klic' znamená prvním
+      směrem sloupce, tedy u textu od A a u čísla od největšího
+      (column_getAutoSortDir). Kdo chce doslova, píše { klic, desc }. */
+  function pocatecniRazeni(v, sloupce, radky) {
+    if (!v) return null;
+    if (typeof v === 'string') {
+      var sl = sloupce.filter(function (x) { return x.klic === v; })[0];
+      if (!sl || !lzeRadit(sl)) return null;
+      return { klic: v, desc: prvniSmer(sl, radky) === 'desc' };
+    }
+    if (!v.klic) return null;
+    return { klic: v.klic, desc: !!v.desc };
+  }
+
   function sestav(host, volby) {
     if (!host) return null;
     if (host.__tabulka) {
@@ -32683,6 +32795,7 @@ window.Etalon = window.Etalon || {};
       rezim: 'tabulka'
     };
     prevezmi(ovl, volby);
+    ovl.razeni = pocatecniRazeni((volby || {}).razeni, ovl.sloupce, ovl.radky);
 
     ovl.data = function (radky) { prevezmi(ovl, { data: radky }); kresli(ovl); return ovl; };
     ovl.kresli = function () { kresli(ovl); return ovl; };
@@ -34001,7 +34114,16 @@ window.Etalon = window.Etalon || {};
     // body, tedy "Po" měří kolem 11 bodů a 26 mu nechá vzduch.
     vlevo: 26,
     nahore: 20,
-    popisek: 9
+    popisek: 9,
+    // Šířka jednoho znaku popisku při písmu popisek (9 bodů). Odhad ze
+    // sazby, ne z měření znaku: popisek měsíce se podle něj jenom
+    // posouvá doleva, aby nevypadl za pravý okraj kresby, takže chyba
+    // půl bodu nikam nedosáhne. Zkratka měsíce má tři znaky, tedy
+    // kolem sedmnácti bodů. Do 21. srpna stálo totéž číslo jako
+    // MRIZKA_ZNAK v 72-github.js; přestěhovalo se sem ve chvíli, kdy
+    // popisky měsíců přestal kreslit modul a začala je kreslit
+    // hustota() z preview/kresba.js.
+    znak: 5.6
   };
 
   /**
@@ -46922,79 +47044,94 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   //
   // Tři sloupce: kdo, kolik commitů a kolik revizí za okno souboru.
   // Táž čísla stojí i v textu na papíru; tabulka je na displeji ke
-  // srovnání dvou lidí očima, text je k odeslání a do schránky jde jen
-  // on. Dvě podoby jednoho čísla se tím nerozejdou: obojí čte totéž
-  // pole z dvojice().
+  // srovnání lidí očima, text je k odeslání a do schránky jde jen on.
+  // Dvě podoby jednoho čísla se tím nerozejdou: obojí čte totéž pole
+  // z dvojice().
   //
-  // Řazení je stav obrazovky, ne přístroje, tak se neukládá: je to
-  // způsob, jakým se na tabulku zrovna koukám. Výchozí je jméno
-  // vzestupně, protože nad dvěma lidmi je pořadí podle čísla náhoda.
+  // KRESLÍ TO MODEL, NE TENHLE SOUBOR. Do 21. srpna tu leželo padesát
+  // řádek vlastního řazení: dvoustavové přehazování v dataset atributech
+  // obrazovky, vlastní localeCompare a vlastní psaní aria-sort do
+  // hlaviček ve fragmentu. Odešlo celé do preview/tabulka.js, kde je to
+  // jednou pro všechny obrazovky, a s tím přišlo i to, co tu nebylo:
+  // třetí stav řazení (zpátky na výchozí pořadí), přilepená hlavička,
+  // šipky vlevo a vpravo mezi hlavičkami, návrat zaostření po
+  // překreslení a pád na dvouřádkovou položku pod 480 body šířky.
+  //
+  // Řazení zůstává stavem obrazovky, ne přístroje, tak se neukládá: je
+  // to způsob, jakým se na tabulku zrovna koukám. Drží ho ovladač
+  // tabulky, který přežije překreslení, takže se přepnutím období
+  // neztratí. Výchozí je jméno vzestupně (volba razeni), protože nad
+  // dvěma lidmi je pořadí podle čísla náhoda; dvojice() vrací pořadí
+  // souboru, což je pro oči totéž co náhodné.
   // ============================================================
 
-  var SLOUPCE = { jm: 1, commitu: 1, revizi: 1 };
+  // Model tabulky. Vrstva se skládá před moduly (build.py, seznam vrstev
+  // u sestavení skriptu), takže tu při načtení je; null se hlídá kvůli
+  // ořezanému sestavení, kde by chybějící vrstva shodila celou obrazovku
+  // místo jednoho bloku.
+  var T = window.Etalon.tabulka || null;
 
-  function razeni(el) {
-    var klic = el.dataset.razeniKlic;
-    if (!SLOUPCE[klic]) { klic = 'jm'; el.dataset.razeniKlic = klic; }
-    return { klic: klic, dolu: el.dataset.razeniDolu === '1' };
-  }
+  /* Odkdy má tabulka filtrační pole. Není to vkus, je to změřené: v ČELE
+     iPhonu SE (375 na 667) zbývá pod grafem týdnů a nad tlačítkem
+     ZKOPÍROVAT tolik místa, že se do jedné obrazovky vejde hlavička
+     a sedm řádků; osmý už tlačí papír pod jeho dolní mez osmi řádek
+     a plocha se začne rolovat. Dokud se tabulka vejde celá, nemá filtr
+     co zkrátit a byl by to nábytek nad dvěma jmény. Strop souboru je
+     24 účtů (TYM_LIDI v app.js), takže pole má nad čím pracovat. */
+  var FILTR_OD = 8;
 
-  function serad(dv, r) {
-    var out = dv.slice();
-    out.sort(function (a, b) {
-      var x = a[r.klic];
-      var y = b[r.klic];
-      var v;
-      if (r.klic === 'jm') v = String(x).localeCompare(String(y), 'cs');
-      else v = (x || 0) - (y || 0);
-      return r.dolu ? -v : v;
-    });
-    return out;
-  }
-
-  /** Značka řazení v hlavičce. aria-sort nese stav i pro odečítač
-      obrazovky, otočení šipky si komponenta kreslí sama podle něj. */
-  function znackaRazeni(el, r) {
-    var hlavy = el.querySelectorAll('[data-akce="razeni"]');
-    [].forEach.call(hlavy, function (h) {
-      if (h.dataset.klic !== r.klic) { h.removeAttribute('aria-sort'); return; }
-      h.setAttribute('aria-sort', r.dolu ? 'descending' : 'ascending');
-    });
+  /** Sloupce tabulky. Definice se skládá při každém kreslení, protože
+      počet řádků rozhoduje o filtru; model si z ní bere jen to, co se
+      změnilo, a řazení ani stranu tím neztratí. */
+  function sloupceLidi(dv) {
+    return [
+      { klic: 'jm', popisek: 'Person', vSeznamu: 'hlavni',
+        filtr: dv.length >= FILTR_OD, filtrPopisek: 'Find a person' },
+      // Číslo vpravo a v tabulkových číslicích, aby se daly srovnat řády.
+      // V seznamu nad ním nestojí hlavička sloupce, tak si veze jméno
+      // veličiny s sebou; množné číslo drží data.js, ne tenhle soubor.
+      { klic: 'commitu', popisek: 'Commits', zarovnani: 'vpravo',
+        hodnota: function (x) { return x.commitu || 0; },
+        bunka: function (h, x, rezim) {
+          return esc(rezim === 'seznam' ? D.kusy(h, 'commit') : D.cislo(h));
+        } },
+      { klic: 'revizi', popisek: 'Reviews', zarovnani: 'vpravo',
+        hodnota: function (x) { return x.revizi || 0; },
+        bunka: function (h, x, rezim) {
+          return esc(rezim === 'seznam' ? D.kusy(h, 'review') : D.cislo(h));
+        } }
+    ];
   }
 
   function kresliLidi(el, dv) {
     ukaz(el, 'lideBlok', dv.length > 0);
-    var host = q(el, 'lide');
-    if (!host || !dv.length) return;
-    var r = razeni(el);
-    znackaRazeni(el, r);
-    var kod = serad(dv, r).map(function (x) {
-      return '<tr><td>' + esc(x.jm) + '</td>' +
-        '<td class="cislo">' + esc(D.cislo(x.commitu || 0)) + '</td>' +
-        '<td class="cislo">' + esc(D.cislo(x.revizi || 0)) + '</td></tr>';
-    }).join('');
-    if (host.dataset.slozeno === kod) return;
-    host.innerHTML = kod;
-    host.dataset.slozeno = kod;
-    // Přeřazená tabulka dosedne po řádcích, neskočí. Pouští se jedině
-    // při skutečné změně obsahu, tedy po přeřazení nebo po přepnutí
-    // období; kresli() běží při každé změně dat a bez téhle podmínky by
-    // tabulka poskočila pokaždé, když se v appce cokoli zapíše.
-    P.lamely(host);
-  }
-
-  /** Ťuknutí do hlavičky. Druhé ťuknutí do téhož sloupce obrátí směr,
-      první ťuknutí do jiného začíná vzestupně: sestupně by u jména
-      znamenalo od Z, a to nikdo nechce jako první krok. */
-  function prehodRazeni(el, hlava) {
-    var klic = hlava.dataset.klic;
-    if (!SLOUPCE[klic]) return;
-    var r = razeni(el);
-    el.dataset.razeniKlic = klic;
-    el.dataset.razeniDolu = (r.klic === klic && !r.dolu) ? '1' : '';
-    Z.cvak('tik');
-    var a = A();
-    if (a) a.prekresli();
+    var host = q(el, 'tabulka');
+    if (!host || !T) return;
+    if (!dv.length) {
+      // Bez souboru zvenku se blok schová a tabulka s ním odchází celá.
+      // Schovaná tabulka s čísly za jiné okno je pořád tabulka s čísly
+      // za jiné okno a tenhle soubor si na cizí práci dává pozor.
+      // Prázdný zápis je zároveň jediné místo, ze kterého build.py
+      // pozná, že je slot psaný, a vypíchne z ostré appky statický
+      // výpis; ten ve fragmentu stojí kvůli galerii, která moduly
+      // nespouští.
+      host.innerHTML = '';
+      return;
+    }
+    T.sestav(host, {
+      popis: 'By people',
+      sloupce: sloupceLidi(dv),
+      data: dv,
+      // Identita řádku je účet, ne pořadí: podle ní model pozná, že se
+      // týž člověk po přeřazení jen přesunul (a řádek přejede), a že se
+      // mu změnilo číslo (a buňka se prosvětlí).
+      klic: function (x) { return x.jm; },
+      razeni: 'jm',
+      // Kolik je řádků, je vidět z řádků: dva lidi se nepočítají a nad
+      // dvaceti čtyřech je strop souboru, ne zjištění.
+      pocet: false,
+      prazdnoFiltr: 'Nobody matches'
+    });
   }
 
   // ============================================================
@@ -47618,7 +47755,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (!t) return;
         var akce = t.dataset.akce;
         if (akce === 'obdobi' || akce === 'kdo') { prepni(el, akce, t.dataset.id); return; }
-        if (akce === 'razeni') { prehodRazeni(el, t); return; }
+        // Řazení tabulky po lidech tudy nechodí: obsluhuje si ho model
+        // sám na svém hostiteli, i s klávesnicí a s návratem zaostření.
         if (akce === 'kopiruj') {
           // Text se bere z displeje, ne ze skládání znovu. Do schránky
           // pak jde přesně to, co je vidět. Druhé skládání by mohlo

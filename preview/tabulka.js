@@ -94,6 +94,12 @@
    volby:
      sloupce   pole definic sloupce, viz níž. Povinné.
      data      pole řádků, cokoliv. Povinné.
+     razeni    počáteční řazení. 'klic' znamená prvním směrem sloupce,
+               { klic, desc } znamená doslova. Bere se JEDINĚ při
+               založení ovladače, druhé sestavení ho ignoruje: je to
+               initialState.sorting z table-core, ne řízený stav.
+               Kdyby se bralo pokaždé, přehodilo by kresli() člověku
+               řazení pod rukou při každé změně dat.
      klic      fn(radek, i) vrátí identitu řádku. Podle ní se pozná, že
                je to týž řádek na jiném místě (přesun) a že se mu
                změnila buňka (prosvětlení). Výchozí je pořadí, což
@@ -115,9 +121,15 @@
      popisek     co stojí v hlavičce.
      hodnota     fn(radek) vrátí hodnotu. Výchozí radek[klic].
      text        fn(hodnota, radek) vrátí holý text. Výchozí String().
-     bunka       fn(hodnota, radek) vrátí ZNAČKY buňky. Kdo ji píše,
-                 escapuje si sám, protože jinak by se do ní nedala
-                 vložit ani jedna značka.
+     bunka       fn(hodnota, radek, rezim) vrátí ZNAČKY buňky. Kdo ji
+                 píše, escapuje si sám, protože jinak by se do ní nedala
+                 vložit ani jedna značka. Třetí parametr je 'tabulka'
+                 nebo 'seznam' a je tu kvůli jediné věci: v seznamu
+                 nestojí nad hodnotou hlavička sloupce, takže si číslo
+                 musí umět přivézt jméno veličiny s sebou ("18 commits"
+                 místo holého "18"). Smí se tím lišit TEXT, ne ZNAČKY:
+                 značka, která je jen v jednom režimu, rozejde počty
+                 součástek v preview/shoda.js a brána to nahlásí.
      zarovnani   'vlevo' (výchozí) nebo 'vpravo'. Vpravo znamená taky
                  tabular-nums, tedy číslice pod sebou.
      radit       true (výchozí, vybere se sama), false, 'text',
@@ -421,8 +433,8 @@ window.Etalon = window.Etalon || {};
     return h === null || h === undefined ? '' : String(h);
   }
 
-  function bunka(sl, h, radek) {
-    if (jeFn(sl.bunka)) return String(sl.bunka(h, radek));
+  function bunka(sl, h, radek, rezim) {
+    if (jeFn(sl.bunka)) return String(sl.bunka(h, radek, rezim));
     return esc(text(sl, h, radek));
   }
 
@@ -640,7 +652,7 @@ window.Etalon = window.Etalon || {};
       var k = klicRadku(ovl, r, i);
       h += '<tr class="tb-radek" data-radek="' + esc(k) + '">';
       ovl.sloupce.forEach(function (sl) {
-        var obsah = bunka(sl, hodnota(sl, r), r);
+        var obsah = bunka(sl, hodnota(sl, r), r, 'tabulka');
         if (sl.vSeznamu === 'hlavni') obsah = cil(ovl, r, obsah);
         h += '<td' + trida(sl, zmeny[k] && zmeny[k][sl.klic]) + '>' + obsah + '</td>';
       });
@@ -679,7 +691,7 @@ window.Etalon = window.Etalon || {};
       var akce = '';
       ovl.sloupce.forEach(function (sl) {
         var zm = zmeny[k] && zmeny[k][sl.klic] ? ' tb-prosvit' : '';
-        var obsah = bunka(sl, hodnota(sl, r), r);
+        var obsah = bunka(sl, hodnota(sl, r), r, 'seznam');
         if (sl.vSeznamu === 'hlavni') {
           hlavni += '<span class="tb-hlavni' + zm + '">' + cil(ovl, r, obsah) + '</span>';
         } else if (sl.vSeznamu === 'akce') {
@@ -1002,10 +1014,19 @@ window.Etalon = window.Etalon || {};
   // ÚKONY
   // ============================================================
 
+  /** Cvaknutí. Zvuk je volitelná vrstva sestavení, takže se hledá při
+      použití a bez ní se mlčí. Řazení i strana jsou přehození ovladače,
+      tedy tik, ne kov: kov nese odchod z obrazovky. */
+  function cvak() {
+    var Z = window.Etalon.zvuk;
+    if (Z && Z.cvak) Z.cvak('tik');
+  }
+
   function razeniKlikem(ovl, klic) {
     var sl = ovl.sloupce.filter(function (x) { return x.klic === klic; })[0];
     if (!sl || !lzeRadit(sl)) return;
     var smer = dalsiRazeni(ovl, sl);
+    cvak();
     ovl.razeni = smer ? { klic: klic, desc: smer === 'desc' } : null;
     // Řazení mění pořadí celého seznamu, takže se stojí zase na
     // začátku. Přepis table_autoResetPageIndex.
@@ -1021,6 +1042,7 @@ window.Etalon = window.Etalon || {};
 
   function stranaKlikem(ovl, kam) {
     var m = model(ovl);
+    cvak();
     if (kam === 'zpet') ovl.strana = Math.max(0, ovl.strana - 1);
     else if (kam === 'dal') ovl.strana = Math.min(m.stran - 1, ovl.strana + 1);
     else ovl.strana = Math.max(0, Math.min(m.stran - 1, Number(kam) || 0));
@@ -1116,6 +1138,22 @@ window.Etalon = window.Etalon || {};
     ovl.radky.forEach(function (r, i) { ovl.podleKlice[klicRadku(ovl, r, i)] = r; });
   }
 
+  /** Počáteční řazení z voleb. Přepis initialState.sorting z table-core:
+      je to stav PŘI ZALOŽENÍ, ne řízený stav, takže se čte jedině tady
+      a druhé sestavení ho ignoruje. Zkratka 'klic' znamená prvním
+      směrem sloupce, tedy u textu od A a u čísla od největšího
+      (column_getAutoSortDir). Kdo chce doslova, píše { klic, desc }. */
+  function pocatecniRazeni(v, sloupce, radky) {
+    if (!v) return null;
+    if (typeof v === 'string') {
+      var sl = sloupce.filter(function (x) { return x.klic === v; })[0];
+      if (!sl || !lzeRadit(sl)) return null;
+      return { klic: v, desc: prvniSmer(sl, radky) === 'desc' };
+    }
+    if (!v.klic) return null;
+    return { klic: v.klic, desc: !!v.desc };
+  }
+
   function sestav(host, volby) {
     if (!host) return null;
     if (host.__tabulka) {
@@ -1140,6 +1178,7 @@ window.Etalon = window.Etalon || {};
       rezim: 'tabulka'
     };
     prevezmi(ovl, volby);
+    ovl.razeni = pocatecniRazeni((volby || {}).razeni, ovl.sloupce, ovl.radky);
 
     ovl.data = function (radky) { prevezmi(ovl, { data: radky }); kresli(ovl); return ovl; };
     ovl.kresli = function () { kresli(ovl); return ovl; };
