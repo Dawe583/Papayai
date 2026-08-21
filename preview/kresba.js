@@ -917,8 +917,8 @@ window.Etalon = window.Etalon || {};
       var v = parseFloat(st.getPropertyValue(jmeno));
       return isFinite(v) && v > 0 ? v : zaloha;
     }
-    var velikost = o.velikost > 0 ? o.velikost : t('--prstenec', 96);
-    var tah = o.tah > 0 ? o.tah : t('--prstenec-tah', 12);
+    var velikost = o.velikost > 0 ? o.velikost : t('--kolac-prstenec', 96);
+    var tah = o.tah > 0 ? o.tah : t('--kolac-prstenec-tah', 12);
     var polomer = (velikost - tah) / 2;
     var obvod = 2 * Math.PI * polomer;
     var mezera = dily.length > 1 ? Math.min(obvod * 0.02, 6) : 0;

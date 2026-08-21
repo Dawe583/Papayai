@@ -448,9 +448,18 @@
   /* Prstenec podílů. Devadesát šest bodů je čtverec, který se vejde do
      dráhy boku (270 bodů) i vedle textu na telefonu, tah dvanáct je
      osmina průměru: tenčí prstenec se při čtyřech dílech čte jako čára,
-     tlustší jako koláč s dírou. */
-  --prstenec: 96px;
-  --prstenec-tah: 12px;
+     tlustší jako koláč s dírou.
+
+     JMÉNO SCHVÁLNĚ --kolac-prstenec, NE --prstenec. Ten už v knihovna.css
+     patří barvě zaostření (var(--akcent)) a je to jediné místo v knihovně
+     s !important (viz komentář tam). Token :root je globální, takže by
+     tahle velikost v bodech tu barvu přepsala a outline by dostal
+     neplatnou barvu "96px", tedy žádný obrys. Přesně to se stalo, než
+     se jméno rozešlo: čtyři prvky na Úvodu, Přehledu a Nabídce ztratily
+     kroužek při zaostření klávesnicí, protože grafy.css se načítá
+     později a token na :root vyhrál. */
+  --kolac-prstenec: 96px;
+  --kolac-prstenec-tah: 12px;
 
   /* Vodicí linka. Tišší než rytina --rule-d, protože rytina dělí
      materiál a tahle jenom drží rytmus stupnice: čte se koutkem oka,

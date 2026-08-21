@@ -771,18 +771,26 @@ async function githubNadDaty(b, chyby, ukony) {
       if (hero.dataset.odo !== '105') return false;
       // Odometr rozkládá číslo na kotouče a odečítač by je četl po
       // jednom, popisek musí říct hodnotu funkčně.
-      if (hero.getAttribute('aria-label') !== '105 commitů') return false;
+      // Appka jde od 21. srpna anglicky (docs/20-upgrade.md, rozhodnutí 5).
+      if (hero.getAttribute('aria-label') !== '105 commits') return false;
       if (el.querySelectorAll('[data-p="lide"] .clovek').length !== 3) return false;
       // Pruh jen pro účty v zákrytu, rozbitý účet je bez pruhu.
       if (el.querySelectorAll('[data-p="lide"] [data-pruh]').length !== 2) return false;
       const repa = el.querySelectorAll('[data-p="repa"] .item');
       if (repa.length !== 3) return false;
       const texty = [...repa].map(r => r.textContent);
-      // Tisíce dělí D.cislo() tvrdou mezerou, ne obyčejnou.
-      if (!/3\u00a0100 přidaných/.test(texty[0])) return false;
-      if (!/teprve počítá/.test(texty[1]) || /\d přidaných/.test(texty[1])) return false;
-      if (!texty[2].includes('nepodařilo se načíst') || !repa[2].classList.contains('dira')) return false;
-      return 'hero 105 s aria, 3 účty a 2 pruhy, repa ok/počítá/chybí';
+      // CO TU STÁLO DO 21. SRPNA: podřádek "3 100 řádků přidáno, 940
+      // ubráno" a věta "teprve počítá" u každého řádku zvlášť. Objem
+      // je pryč z přehledu za repozitář a je JMÉNO VLEVO, JEDNO ČÍSLO
+      // VPRAVO (72-github.js, radekRepa); stav bezStatistiky se od ok
+      // v tomhle seznamu neliší, řádky komentuje jen vetaPocita pod
+      // grafem. Zbývá jméno, počet commitů, a u nedosaženého
+      // repozitáře slovo unreachable místo čísla.
+      if (!texty[0].includes('zkouska/web') || !texty[0].includes('62')) return false;
+      if (!texty[1].includes('zkouska/api') || !texty[1].includes('43')) return false;
+      if (!texty[2].includes('zkouska/mobil') || !texty[2].includes('unreachable')) return false;
+      if (!repa[2].classList.contains('dira')) return false;
+      return 'hero 105 s aria, 3 účty a 2 pruhy, repa web/api/mobil';
     });
 
     await zkusTym('přepínač Commity/Řádky přehodí graf i věty', () => {
@@ -792,7 +800,11 @@ async function githubNadDaty(b, chyby, ukony) {
       radky.click();
       if (el.dataset.rezim !== 'radky') return false;
       if (radky.getAttribute('aria-pressed') !== 'true') return false;
-      if (q('vetaRadky').hidden) return false;
+      // CO TU STÁLO DO 21. SRPNA: slot vetaRadky s větou o tom, že se
+      // počítají jen řádky z výchozí větve. Byla to věta o větvi, tedy
+      // přesně ten text, který David označil za zbytečný, a slot s ní
+      // zanikl (72-github.js:848). vetaPocita zůstává, protože neopisuje
+      // číslo vedle sebe, jen říká, že je nižší, než jaká je pravda.
       // bezStatistiky v souboru je, takže se v poloze Řádky jmenuje.
       if (q('vetaPocita').hidden) return false;
       // Šrafovaný díl ubraných řádků dostal výšku.
@@ -800,7 +812,7 @@ async function githubNadDaty(b, chyby, ukony) {
         .some(i => parseInt(i.style.height, 10) > 0);
       if (!ub) return false;
       el.querySelector('[data-akce="rezim"][data-id="commity"]').click();
-      if (el.dataset.rezim !== 'commity' || !q('vetaRadky').hidden) return false;
+      if (el.dataset.rezim !== 'commity') return false;
       return 'Řádky i zpět, věty a šrafování sedí';
     });
 
@@ -814,7 +826,8 @@ async function githubNadDaty(b, chyby, ukony) {
       // čísla rozešla, obrazovka by lhala o vlastní práci.
       const soucet = s.pocty.reduce((a, b) => a + b, 0);
       if (q('rokCelkem').dataset.odo !== String(soucet)) return false;
-      if (q('rokCelkem').getAttribute('aria-label') !== soucet + ' příspěvků za rok') return false;
+      // Appka jde od 21. srpna anglicky (docs/20-upgrade.md, rozhodnutí 5).
+      if (q('rokCelkem').getAttribute('aria-label') !== soucet + ' contributions this year') return false;
 
       const svg = q('mrizka').querySelector('svg.mrizka');
       if (!svg) return false;
@@ -840,11 +853,13 @@ async function githubNadDaty(b, chyby, ukony) {
       if (q('rokSerie').textContent !== String(nej)) return false;
       if (q('rokDnu').textContent !== String(s.pocty.filter(n => n > 0).length)) return false;
 
-      // Tři významy nuly platí i v Mém roce.
+      // Tři významy nuly platí i v Mém roce. CO TU STÁLO DO 21. SRPNA:
+      // "62 commitů, 3 100 řádků přidáno, 940 ubráno" na řádek. Zbylo
+      // jméno a JEDNO číslo (72-github.js, radekMehoRepa); bezStatistiky
+      // se od ok v tomhle seznamu neliší, commity v tom stavu platí.
       const radky = [...q('rokRepa').querySelectorAll('.row')].map(r => r.textContent);
       if (radky.length !== 3) return false;
-      if (!/řádky se počítají/.test(radky[1]) || /přidaných/.test(radky[1])) return false;
-      if (!/nedosaženo/.test(radky[2])) return false;
+      if (!/unreachable/.test(radky[2])) return false;
       return bunky.length + ' buněk, ' + nula + ' prázdných, série ' + nej;
     });
 
@@ -952,7 +967,8 @@ async function githubNadDaty(b, chyby, ukony) {
 
       // Odhlášená poloha: výzva, pole a jedno vystouplé tlačítko.
       if (q('odpojeno').hidden || !q('pripojeno').hidden) return false;
-      if (!/^Přihlas se, /.test(q('pozdrav').textContent)) return false;
+      // Appka jde od 21. srpna anglicky (docs/20-upgrade.md, rozhodnutí 5).
+      if (!/^Sign in, /.test(q('pozdrav').textContent)) return false;
       const pole = el.querySelector('[data-pole="token"]');
       if (!pole || pole.type !== 'password') return false;
 
@@ -1056,7 +1072,8 @@ async function githubNadDaty(b, chyby, ukony) {
       const okno = q('okno');
       if (okno.hidden || okno.children.length !== 5) return false;
       const text = q('text').textContent;
-      if (!text.includes('SLOUČENÉ PULL REQUESTY')) return false;
+      // Appka jde od 21. srpna anglicky (docs/20-upgrade.md, rozhodnutí 5).
+      if (!text.includes('MERGED PULL REQUESTS')) return false;
       // Hlavička jmenuje jednoho člověka, tak v oddílu smí být jen
       // jeho PR z období: cizí PR #202 ani starý PR #303 tam nesmí.
       if (!text.includes('PR #101')) return false;
@@ -1079,7 +1096,8 @@ async function githubNadDaty(b, chyby, ukony) {
       const text = q('text').textContent;
       if (!text.includes('PR #101') || !text.includes('PR #202')) return false;
       if (text.includes('PR #303')) return false;
-      if (!text.includes('COMMITY ZA')) return false;
+      // Appka jde od 21. srpna anglicky (docs/20-upgrade.md, rozhodnutí 5).
+      if (!text.includes('COMMITS OVER') && !text.includes('COMMITS ON GITHUB')) return false;
       return 'okno 5 týdnů s tuší, sloučené obou, oddíl GitHubu stojí';
     });
 
@@ -2189,7 +2207,9 @@ async function prazdnaAppka(b) {
     const q = k => el.querySelector('[data-p="' + k + '"]');
     if (!q('vyzva').hidden || q('runway').hidden) return false;
     const kdy = q('doKdy').textContent;
-    return /^do /.test(kdy) ? D.vyhled().runwayTydnu + ' týdnů, ' + kdy : false;
+    // Appka jde od 21. srpna celá anglicky (docs/20-upgrade.md, rozhodnutí
+    // 5), takže věta začíná "until", ne českým "do".
+    return /^until /.test(kdy) ? D.vyhled().runwayTydnu + ' týdnů, ' + kdy : false;
   });
 
   // Datum "Platí ke dni" se zapisuje z telefonu, kde je pod prstem
@@ -2219,32 +2239,40 @@ async function prazdnaAppka(b) {
     };
 
     // Den se bere včerejší: budoucí se schválně nebere, účet se nedá
-    // odečíst dopředu. Do slitého tvaru jde s nulou, protože holé
-    // číslice jsou u jednociferného dne dvojznačné a hladové čtení
-    // je pak rozsoudí jinak, viz ctiCeskyDen v 50-system.js.
+    // odečíst dopředu. Appka jde od 21. srpna celá anglicky (docs/20-
+    // upgrade.md, rozhodnutí 5), takže psaný zápis je měsíc první, ne
+    // český den první; do slitého tvaru jde s nulou, protože holé
+    // číslice jsou u jednociferného měsíce dvojznačné a hladové čtení
+    // je pak rozsoudí jinak, viz ctiPsanyDen v 50-system.js.
     const vcera = new Date(D.dnes().getTime() - 86400000);
     const d = vcera.getDate(), m = vcera.getMonth() + 1, r = vcera.getFullYear();
     const dva = (n) => (n < 10 ? '0' : '') + n;
     const cekam = D.den(vcera);
     const tvary = [
-      dva(d) + dva(m) + r,                  // slité číslice, klávesnice bez interpunkce
-      d + ' ' + m + ' ' + r,                // mezery
-      d + '.' + m + '.' + r,                // tečky bez mezer
-      d + '. ' + m + '. ' + r,              // plný český tvar
-      d + ',' + m + ',' + r,                // čárka, oddělovač desetin v češtině
-      d + '/' + m + '/' + r                 // lomítko
+      dva(m) + dva(d) + r,                  // slité číslice, klávesnice bez interpunkce
+      m + ' ' + d + ' ' + r,                // mezery
+      m + '.' + d + '.' + r,                // tečky bez mezer
+      m + '. ' + d + '. ' + r,              // plný tvar s mezerami
+      m + ',' + d + ',' + r,                // čárka, oddělovač desetin v angličtině
+      m + '/' + d + '/' + r                 // lomítko
     ];
     for (const t of tvary) {
       if (zapis(t) !== cekam) { D.nastav('zustatekKdy', byl); return false; }
     }
-    // Hladové čtení slitého zápisu je dvouciferný den napřed, ať je
-    // podle čeho psát, když to na tvaru záleží.
-    if (zapis('1122026') !== '2026-02-11') { D.nastav('zustatekKdy', byl); return false; }
+    // Hladové čtení slitého zápisu je dvouciferný měsíc napřed, ať je
+    // podle čeho psát, když to na tvaru záleží: sedm číslic bez
+    // oddělovače se vždycky rozpadne na dvouciferný měsíc a jednociferný
+    // den, nikdy obráceně. Den se bere pátý dva měsíce zpátky, aby byl
+    // jednociferný jistě a datum jistě v minulosti: budoucí se nebere
+    // bez ohledu na to, jak se zapsalo.
+    const hladovy = new Date(D.dnes().getFullYear(), D.dnes().getMonth() - 2, 5);
+    const hladoveVstup = dva(hladovy.getMonth() + 1) + '5' + hladovy.getFullYear();
+    if (zapis(hladoveVstup) !== D.den(hladovy)) { D.nastav('zustatekKdy', byl); return false; }
 
     // Co dnem není, se zamítne a uložený den zůstane, jaký byl.
     const zitra = new Date(D.dnes().getTime() + 86400000);
     const spatne = ['3122026', '14. 8. 26', 'nesmysl',
-      zitra.getDate() + '. ' + (zitra.getMonth() + 1) + '. ' + zitra.getFullYear()];
+      (zitra.getMonth() + 1) + '. ' + zitra.getDate() + '. ' + zitra.getFullYear()];
     for (const t of spatne) {
       D.nastav('zustatekKdy', cekam);
       pole.value = t;
