@@ -200,8 +200,13 @@
    ============================================================
    UKÁZKA, tedy co má napsat modul
 
-   Vzorník v knihovna.html tuhle rodinu nemá a mít nemá: model se
-   nekreslí bez dat a vzorník data nemá. Ukázka proto stojí tady.
+   Vzorník v knihovna.html rodinu Deska s daty od 21. srpna MÁ a je
+   jediná živá na celém pultu: ostatní rodiny jsou sázená značka se
+   stavy z háčků, kdežto tři stavy řazení, filtr a strana jsou stav
+   MODELU, ne třída na prvku. Vzorky si proto staví tabulka.js ze sedmi
+   nijakých řádků, které si vzorník nese sám. Co v něm ale není a být
+   nemůže, je JAK SE MODEL VOLÁ z modulu obrazovky, protože pult
+   obrazovky nemá; ukázka proto stojí dál tady.
 
      var T = window.Etalon.tabulka;
 

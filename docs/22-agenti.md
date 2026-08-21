@@ -70,12 +70,16 @@ mu nesedí relativní `require` na `elevace.js`, a Playwright si musí vzít
 plnou cestou z `/opt/node22/lib/node_modules/playwright`, protože
 `node_modules` v repozitáři nejsou.
 
-Takový skript se jmenuje **s podtržítkem na začátku**, tedy
-`preview/_neco.js`, a `.gitignore` ho na ten vzor vyhazuje. Není to
-úklid, je to tvrzení: skript s podtržítkem je pomůcka JEDNOHO doptání
-a nikdo se na něj nesmí spolehnout podruhé. Měření, na které se
-spolehnout DÁ, se jmenuje bez podtržítka, umí vrátit návratový kód
-a v repozitáři je (`check.js`, `projdi.js`, `stul.js`, `shoda.js`).
+Takový skript se jmenuje **`preview/_neco.js` nebo
+`preview/mereni-neco.js`** a `.gitignore` ho na oba vzory vyhazuje. Není
+to úklid, je to tvrzení: takhle pojmenovaný skript je pomůcka JEDNOHO
+doptání a nikdo se na něj nesmí spolehnout podruhé. Měření, na které se
+spolehnout DÁ, se jmenuje jinak, umí vrátit návratový kód a v repozitáři
+je (`check.js`, `projdi.js`, `stul.js`, `shoda.js`).
+
+Vzory jsou dva schválně. Konvence napřed zněla jen na podtržítko a dva
+agenti nezávisle na sobě pojmenovali svou měrku `mereni-neco.js`. Když
+si dva lidé vyberou totéž jiné jméno, je vedle konvence, ne oni.
 
 Agent po sobě skript maže sám. Ignorované jméno je pojistka pro případ,
 že ho něco přeruší dřív, ne povolení nechávat po sobě nepořádek.

@@ -208,39 +208,32 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // na 6,65, tedy o polovinu větší, protože se viewBox 712 široký
   // vynásobil podílem plochy. Uživatel chtěl mřížku jako na GitHubu
   // a tam má buňka pořád stejných jedenáct bodů.
+  //
+  // OD 21. SRPNA JSOU TU JEN DVĚ. Rozteč, pruh na popisky dnů, pruh na
+  // popisky měsíců i šířka znaku odešly s vlastní kresbou mřížky: tu
+  // dělá hustota() z preview/kresba.js a čísla si bere z téhož MRIZKA
+  // v 05-graf.js. Zbylé dvě potřebuje LEGENDA, tedy pět vzorků pod
+  // mřížkou, a ta kresba dat není.
   var MR = (window.Etalon.graf && window.Etalon.graf.MRIZKA) || {};
-  var MRIZKA_ROZTEC = MR.roztec || 14;   // rozteč sloupců i řádků, v bodech
   var MRIZKA_BUNKA = MR.bunka || 11;     // hrana buňky, zbytek je mezera
   var MRIZKA_RADIUS = MR.radius || 2;    // zaoblení buňky
-  var MRIZKA_VLEVO = MR.vlevo || 26;     // pruh na popisky dnů
-  var MRIZKA_NAHORE = MR.nahore || 20;   // pruh na popisky měsíců
-  // Šířka jednoho znaku v popisku měsíce, při písmu z MRIZKA.popisek
-  // (devět bodů). Odhad ze sazby, ne z měření jednotlivého znaku:
-  // popisek se podle něj jen posouvá doleva, aby nevypadl za pravý
-  // okraj. Zkratka měsíce má tři písmena, tedy kolem sedmnácti bodů.
-  var MRIZKA_ZNAK = 5.6;
   // Nejvíc týdnů, které se do mřížky vejdou. Kolik se jich doopravdy
   // nakreslí, řekne délka pocty[]: napevno 53 nechalo při kratší řadě
   // roztaženou mřížku na celý rok, tedy 73 % šířky bílých.
   var MRIZKA_MAX = 53;
 
-  // Zkratky měsíců nad mřížkou a dnů vlevo si tenhle modul NEPÍŠE,
-  // bere je z D.MESICE_3 a D.DNY_2 (data.js, oddíl FORMÁTY). Do
-  // 21. srpna tu stálo vlastní pole arabských čísel s tečkou, tedy
-  // česká sazba data; anglicky se měsíc píše zkratkou (Aug) a druhá
-  // tabulka o téže věci by se s formátovou vrstvou dřív nebo později
-  // rozešla, viz docs/21-slovnik.md.
+  // Zkratky měsíců nad mřížkou a dnů vlevo si tenhle modul NEPÍŠE
+  // a od 21. srpna už je nepíše vůbec nikdo tady: bere je z D.MESICE_3
+  // a D.DNY_2 (data.js, oddíl FORMÁTY) přímo kresba. Do 21. srpna tu
+  // stálo vlastní pole arabských čísel s tečkou, tedy česká sazba
+  // data; anglicky se měsíc píše zkratkou (Aug) a druhá tabulka o téže
+  // věci by se s formátovou vrstvou dřív nebo později rozešla, viz
+  // docs/21-slovnik.md.
 
-  // Kolik nenulových dnů musí být, aby měly kvantily co dělit. Pod
-  // tímhle počtem skáčou prahy mezi dvěma návštěvami: u devíti dnů
-  // posune jediný commit medián o celý stupeň a mřížka se přebarví,
-  // aniž by se v roce cokoli změnilo.
-  var MRIZKA_DOST = 20;
-
-  // Pevné hranice pro krátkou řadu. Jsou to zdvojnásobující se kroky,
-  // tedy táž stupnice, jakou má člověk v hlavě: jeden commit, pár,
-  // hodně, celý den.
-  var MRIZKA_PEVNE = [1, 2, 4, 8];
+  // Kolik nenulových dnů musí být, aby měly kvantily co dělit, a pevné
+  // hranice pro kratší řadu: obojí drží 05-graf.js (HUSTOTA_DOST
+  // a HUSTOTA_PEVNE), protože tam se počítají i prahy samy. Do
+  // 21. srpna tu ta dvě čísla stála opsaná podruhé.
 
   /** Snímek z dat, nebo null. Null znamená "neví se", ne "nic se
       nedělo": prázdný objekt se samými nulami by tvrdil druhé. */
@@ -274,16 +267,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return n;
   }
 
-  /** Kvantil ze setříděné řady, lineárně mezi sousedy. */
-  function kvantil(serazene, p) {
-    if (!serazene.length) return 0;
-    var i = (serazene.length - 1) * p;
-    var dolni = Math.floor(i);
-    var horni = Math.ceil(i);
-    if (dolni === horni) return serazene[dolni];
-    return serazene[dolni] + (serazene[horni] - serazene[dolni]) * (i - dolni);
-  }
-
   /** Čtyři hranice stupňů, tedy od kolika commitů začíná který stupeň.
       Jdou po KVANTILECH nenulových dnů, ne po čtvrtinách maxima: jeden
       den se čtyřiceti commity jinak posadil všechny ostatní dny do
@@ -292,34 +275,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       stejně dnů, takže je v mřížce vidět tvar roku.
 
       Krátká řada kvantily neunese, tak dostane pevné hranice: pod
-      dvaceti nenulovými dny by prahy skákaly mezi dvěma návštěvami. */
-  function prahy(pocty) {
-    var kladne = pocty.filter(function (x) {
-      return typeof x === 'number' && isFinite(x) && x > 0;
-    }).sort(function (a, b) { return a - b; });
-    if (kladne.length < MRIZKA_DOST) return MRIZKA_PEVNE.slice();
-    // První stupeň začíná vždycky na jedničce: den s jedním commitem
-    // není prázdný den a nesmí spadnout pod stupnici.
-    var p = [1,
-      Math.ceil(kvantil(kladne, 0.25)),
-      Math.ceil(kvantil(kladne, 0.5)),
-      Math.ceil(kvantil(kladne, 0.75))];
-    // Řada musí růst. Když se kvantily potkají (spousta dnů po jednom
-    // commitu), rozestoupí se po jedničce, jinak by dva stupně
-    // znamenaly totéž a jeden z nich by v legendě lhal.
-    for (var i = 1; i < p.length; i++) {
-      if (p[i] <= p[i - 1]) p[i] = p[i - 1] + 1;
-    }
-    return p;
-  }
+      dvaceti nenulovými dny by prahy skákaly mezi dvěma návštěvami.
 
-  /** Stupeň sytosti buňky. Nula je vlastní stupeň, ne nejsvětlejší
-      z těch ostatních: prázdný den má být poznat od dne s jedním
-      commitem na první pohled, ne po zaostření. */
-  function stupen(n, p) {
-    if (!(n > 0)) return 0;
-    for (var i = p.length - 1; i >= 0; i--) if (n >= p[i]) return i + 1;
-    return 1;
+      POČÍTÁ TO 05-graf.js (hustotaPrahy), tady zbyly jen dveře. Tatáž
+      funkce tu do 21. srpna stála opsaná znovu, včetně kvantilu, obou
+      konstant i pravidla o rostoucí řadě, a 05-graf.js si u své kopie
+      psal, že tahle zmizí, jakmile na ni někdo sáhne. Prahy musí být
+      TYTÉŽ, jaké si spočítá kresba mřížky, jinak by legenda pod mřížkou
+      popisovala jiné stupně, než jaké jsou nad ní vidět. */
+  function prahy(pocty) {
+    return G().hustotaPrahy(pocty);
   }
 
   /** Hranice stupňů slovy, pro legendu. Stupeň drží celá čísla, takže
@@ -339,15 +304,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return vse;
   }
 
-  /** Jedna buňka mřížky. Prázdný den i plný mají týž tvar a týž tah,
-      liší se jedině výplní: stupnice je od plochého návrhu barevná
+  /** Jedna buňka DO LEGENDY. Prázdný den i plný mají týž tvar a týž
+      tah, liší se jedině výplní: stupnice je od plochého návrhu barevná
       (HeroUI green, viz grafy.css), ne houstnoucí černá tuš.
 
       Vlasový obrys zůstává všem. Není to rytina, je to hranice:
       nejsvětlejší stupeň má proti prázdnému dni kontrast 1,11:1
       a bez obrysu by dva stupně splynuly. Kresba se odsadí o půl
-      tahu, takže vnější hrana tahu leží přesně na rastru a mřížka
-      drží rozteč, ať je buňka plná nebo prázdná. */
+      tahu, takže vnější hrana tahu leží přesně na rastru a vzorek
+      drží rozteč, ať je buňka plná nebo prázdná.
+
+      Buňky SAMOTNÉ MŘÍŽKY tudy od 21. srpna nejdou, kreslí je
+      hustota() z preview/kresba.js. Zbyla legenda, protože ta není
+      kresba dat: je to pět vzorků s čísly, tedy popis stupnice. */
   function bunka(u, x, y) {
     var tah = 0.5;
     var hrana = MRIZKA_BUNKA - 2 * tah;
@@ -370,84 +339,69 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).join('');
   }
 
-  /** Celá mřížka jedním řetězcem. Skládá se jen z čísel a z pevného
-      seznamu měsíců, nic cizího do ní nevstupuje.
+  /** Celá mřížka jedním řetězcem.
+      KRESLÍ JI HUSTOTA() Z PREVIEW/KRESBA.JS, tenhle modul jí jen podá
+      data a odnese si hotové SVG.
 
-      Sloupec je týden, řádek den v týdnu, neděle nahoře. Okno začíná
-      nedělí (zařizuje gh.js), takže první buňka sedí na řádek 0 a
-      mřížka se nikde neposouvá. Dny za dneškem se nekreslí vůbec:
+      PROČ TO TAK JE. Do 21. srpna tady stálo 68 řádků, které skládaly
+      buňky, popisky dnů a popisky měsíců do řetězce. Přesně tutéž
+      kresbu uměla i hustota() v kresba.js, jen ji nikdo nevolal, takže
+      appka měla dvě mřížky jedné věci. Ta druhá měla navíc bublinu
+      s hodnotou, tedy jediný způsob, jak si na telefonu přečíst, kolik
+      commitů má konkrétní den; nativní title, na kterém stála tahle,
+      se na dotykovém displeji neukáže nikdy. Sloučit je znamenalo
+      doplnit hustotě popisky měsíců a strop počtu sloupců, což jsou
+      dvě věci, ne 68 řádků.
+
+      Sloupec je týden, řádek den v týdnu, NEDĚLE NAHOŘE. Okno začíná
+      nedělí (zařizuje gh.js), takže první buňka sedí na řádek 0
+      a mřížka se nikde neposouvá; který den je který řádek, si hustota
+      spočítá z prvního dne řady. Dny za dneškem v řadě nejsou vůbec:
       prázdná buňka by tvrdila, že se ten den nic nedělo, kdežto ten
-      den ještě nebyl. */
+      den ještě nebyl.
+
+      Rozměr jde do atributů width a height, tedy v bodech, a jednotka
+      viewBoxu se rovná bodu. Buňka má proto jedenáct bodů na telefonu
+      i na stole, přesně jako na GitHubu. Rok o 53 týdnech je takhle
+      765 bodů široký a do žádné dráhy se nevejde (telefon 402 nabízí
+      370 bodů, dráha ČELA na stole 564), jenže mřížka se nezmenšuje,
+      mřížka se ROLUJE; o to se stará hostitel v grafy.css.
+
+      VRACÍ SE ŘETĚZEC, ne uzel, a je to kvůli Home. Tuhle mřížku
+      kreslí i 08-prehled.js a ten ji sází přes innerHTML do svého
+      hostitele. Kresba se proto postaví do odloženého obalu, který
+      v dokumentu nikdy nebyl, a ven jde jeho obsah; hustota() si
+      z hostitele nic nečte, takže jí odložený obal nevadí. */
   function mrizkaSvg(s, p) {
-    var pocty = s.pocty;
-    // Kolik týdnů se doopravdy kreslí. Napevno 53 nechalo při kratší
-    // řadě mřížku roztaženou na celý rok: u tříměsíčního snímku zbylo
-    // 73 % šířky bílých a mřížka tvrdila, že se tři čtvrtiny roku
-    // nedělo nic, přitom ty dny v souboru vůbec nejsou.
-    var tydnu = Math.min(MRIZKA_MAX, Math.ceil(pocty.length / 7)) || 1;
-    var sirka = MRIZKA_VLEVO + tydnu * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
-    var vyska = MRIZKA_NAHORE + 7 * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
-    var kod = '';
-
-    // Popisky dnů. Jen pondělí, středa a pátek, jinak by se řádky
-    // slily do šedého pruhu. Řádek 0 je neděle, tedy D.DNY_2[0].
-    [1, 3, 5].forEach(function (r) {
-      var jm = D.DNY_2[r];
-      kod += '<text x="0" y="' + (MRIZKA_NAHORE + r * MRIZKA_ROZTEC + MRIZKA_BUNKA - 1) +
-        '">' + jm + '</text>';
+    var K = window.Etalon.kresba;
+    // Bez kresby se mřížka nenakreslí a je to poctivější než mít tady
+    // druhou kopii, která by se s tou první zase rozešla. Prázdný
+    // soubor nářadí je v sestavení dovolený stav (build.py, řádek 611),
+    // takže se na to musí zeptat, ne to předpokládat.
+    if (!K || typeof K.hustota !== 'function') return '';
+    var obal = document.createElement('div');
+    K.hustota(obal, {
+      hodnoty: s.pocty,
+      od: s.od,
+      radku: 7,
+      // Strop sloupců. Napevno 53 nechalo při kratší řadě mřížku
+      // roztaženou na celý rok: u tříměsíčního snímku zbylo 73 % šířky
+      // prázdných a mřížka tvrdila, že se tři čtvrtiny roku nedělo nic,
+      // přitom ty dny v souboru vůbec nejsou. Kratší snímek je proto
+      // UŽŠÍ, ne roztažený.
+      sloupcuMax: MRIZKA_MAX,
+      dny: true,
+      mesice: true,
+      // Prahy se počítají jednou a kreslí dvakrát, do mřížky i do
+      // legendy. Dvě sady prahů o téže mřížce by si dřív nebo později
+      // začaly protiřečit, tak se sem posílají hotové.
+      prahy: p,
+      // Jednotka do bubliny. Kalendář příspěvků a spočítané commity
+      // NEJSOU totéž číslo, tak se ani v bublině nesmí jmenovat stejně.
+      jednotka: s.zdroj === 'kalendar' ? 'contribution' : 'commit',
+      popis: popisMrizky(s)
     });
-
-    var zacatek = D.zDne(s.od);
-    var poslednyPopisek = -99;
-
-    for (var i = 0; i < pocty.length; i++) {
-      var sloupec = Math.floor(i / 7);
-      var radek = i % 7;
-      if (sloupec >= tydnu) break;
-      var x = MRIZKA_VLEVO + sloupec * MRIZKA_ROZTEC;
-      var y = MRIZKA_NAHORE + radek * MRIZKA_ROZTEC;
-      kod += bunka(stupen(pocty[i], p), x, y);
-
-      // Popisek měsíce patří sloupci, ve kterém měsíc ZAČÍNÁ, ne
-      // neděli, která ten sloupec otevírá. Neděle leží před prvním
-      // dnem měsíce klidně o šest dní, takže popisek dřív ukazoval na
-      // týden, ve kterém ten měsíc ještě nebyl. Dva popisky blíž než
-      // tři sloupce od sebe by se dotkly, tak se druhý vynechá:
-      // mřížka má být čitelná, ne úplná.
-      var d = new Date(zacatek.getTime() + i * 86400000);
-      if (d.getDate() === 1 && sloupec - poslednyPopisek >= 3) {
-        var znacka = D.MESICE_3[d.getMonth()];
-        // Šířka značky v bodech: znak zabere při devítibodovém písmu
-        // kolem 5,6 bodu, zkratka měsíce má tři znaky. Popisek se smí
-        // posunout doleva nejvýš o půl sloupce, tedy do mezery mezi
-        // buňkami; větší posun by ukazoval na cizí týden a to je horší
-        // než žádný popisek.
-        var sirkaZnacky = MRIZKA_ZNAK * znacka.length;
-        var xz = Math.min(x, sirka - sirkaZnacky);
-        if (xz >= x - MRIZKA_ROZTEC / 2) {
-          kod += '<text x="' + (Math.round(xz * 10) / 10) + '" y="' +
-            (MRIZKA_NAHORE - 7) + '">' + znacka + '</text>';
-          poslednyPopisek = sloupec;
-        }
-      }
-    }
-
-    // Rozměr jde do atributů width a height, tedy v bodech, a jednotka
-    // viewBoxu se rovná bodu. Buňka má proto jedenáct bodů na telefonu
-    // i na stole, přesně jako na GitHubu.
-    //
-    // Rok o 53 týdnech je takhle 765 bodů široký a do žádné dráhy se
-    // nevejde: telefon 402 nabízí 370 bodů, dráha ČELA na stole 564.
-    // Mřížka se ale nezmenšuje, mřížka se ROLUJE, o to se stará
-    // hostitel v grafy.css. Zmenšit ji znamenalo mít dvě různě velké
-    // mřížky podle toho, kde se na ni člověk dívá, a právě to byla ta
-    // vada, kvůli které tenhle zásah vznikl.
-    //
-    // Kratší snímek má míň sloupců a je proto UŽŠÍ, ne roztažený:
-    // šířku počítá tydnu výš z délky řady dnů.
-    return '<svg class="mrizka pevna" width="' + sirka + '" height="' + vyska +
-      '" viewBox="0 0 ' + sirka + ' ' + vyska + '" preserveAspectRatio="xMinYMid meet" ' +
-      'role="img" aria-label="' + esc(popisMrizky(s)) + '">' + kod + '</svg>';
+    return obal.innerHTML;
   }
 
   function popisMrizky(s) {

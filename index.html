@@ -8246,8 +8246,16 @@ textarea.psaci { resize: none; line-height: 1.55; }
 
    Táž geometrie i táž stupnice sytosti jako mřížka příspěvků výš, jen
    bez vazby na dvě obrazovky: hustota je typ kresby, ne kresba GitHubu.
-   Až se mřížka příspěvků přepíše na hustota(), můžou vyjmenované výběry
-   :is(.s-github, .s-prehled) výš odejít a zbude tenhle jeden blok.
+
+   OD 21. SRPNA TUDY JEDE I MŘÍŽKA PŘÍSPĚVKŮ. 72-github.js si ji do té
+   chvíle kreslil vlastní funkcí mrizkaSvg() a značka .mrizka.pevna byla
+   její; teď kreslí obě obrazovky přes hustota() z kresba.js, takže je
+   svg značené .kresba.hustota a platí pravidla tady. Vyjmenované výběry
+   :is(.s-github, .s-prehled) .mrizka.pevna výš zůstávají, protože je
+   pořád nosí VZORKY V LEGENDĚ (72-github.js, legendaHtml): vzorek je
+   táž buňka o jedenácti bodech, jen sám v jedenáctibodovém SVG, a musí
+   přebít pravidla z fragmentu 32-github.html, která se skládají až za
+   tuhle vrstvu.
    ============================================================ */
 .kresba.hustota rect {
   stroke: var(--rule-d);
@@ -8259,7 +8267,20 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .kresba.hustota .u2 { fill: var(--mrizka-2); }
 .kresba.hustota .u3 { fill: var(--mrizka-3); }
 .kresba.hustota .u4 { fill: var(--mrizka-4); }
-.kresba.hustota .popisek { fill: var(--ink-3); font-size: var(--mrizka-popisek); }
+/* Popisek dne a měsíce. Devět bodů je velikost z GitHubu a v soustavě
+   1:1 je to rovnou velikost písma.
+
+   VERZÁLKY SE VYPÍNAJÍ SCHVÁLNĚ. Obecné pravidlo .kresba .popisek výš
+   sází popisky osy verzálkami, protože pod pásem stojí zkratky měsíců
+   jako popiska stupnice; tady jsou to jména dnů a měsíců v mřížce, tedy
+   "Mon" a "Aug", ne "MON" a "AUG". Tak je mřížka sázela do 21. srpna
+   a tak je sází GitHub. Prostrkání se nepřepisuje, 0,02 em z obecného
+   pravidla je totéž, co měla mřížka dosud. */
+.kresba.hustota .popisek {
+  fill: var(--ink-3);
+  font-size: var(--mrizka-popisek);
+  text-transform: none;
+}
 
 /* ============================================================
    LEGENDA KRESBY
@@ -8314,21 +8335,36 @@ textarea.psaci { resize: none; line-height: 1.55; }
    smysl datům: sloupec roste ze základny (drží pohyb.css), čára se
    kreslí zleva doprava, plocha pod ní vystoupá ode dna, prstenec se
    dotočí a buňka hustoty naskočí po sloupcích, tedy jak plyne rok.
+
+   VŠECHNY DOBY JSOU OD 21. SRPNA DO 420 ms. Strop drží pohyb.css
+   (oddíl NEJDELŠÍ PŘECHOD V APPCE) a tenhle soubor v něm byl vypsaný
+   jako místo, které ho překračuje na čtyřech zápisech: čára 0,72 s,
+   plocha 0,62 s, náběh 0,42 s se zpožděním 0,22 s a dotočení prstence
+   0,62 s. Sráželo se to na 0,42 s, a u náběhu na 0,3 s se zpožděním
+   0,12 s, aby se do stropu vešel i s tím zpožděním.
+
+   Má to i druhý, měřený důvod. shoda.js měří obrazovku 580 ms po
+   příchodu (USAZENI z pohyb.js) a check.js místy už po 350 ms: kresba,
+   která se v tu chvíli ještě kreslí, vrací jiné obdélníky a jiné
+   krytí, tedy rozdíl, který v appce není. Se 420 ms je čára hotová
+   dřív, než se poprvé měří.
    ============================================================ */
 @keyframes graf-cara-kresli { to { stroke-dashoffset: 0; } }
 .kresba .cara {
   stroke-dasharray: var(--delka, none);
   stroke-dashoffset: var(--delka, 0);
-  animation: graf-cara-kresli 0.72s var(--ease-out) forwards;
+  animation: graf-cara-kresli 0.42s var(--ease-out) forwards;
 }
 /* Čárkovaná řada se kreslit nemůže, dasharray už nese vzorek čárek.
    Naskočí krytím, což je u druhé řady stejně to správné: přijde AŽ za
-   hlavní, ne s ní. */
+   hlavní, ne s ní. Zpoždění 0,12 s a doba 0,3 s dávají dohromady
+   0,42 s, tedy přesně strop; pořadí (nejdřív hlavní řada, pak druhá)
+   se tím nemění, jen se zkrátí čekání. */
 @keyframes graf-nabeh { from { opacity: 0; } to { opacity: 1; } }
 .kresba .carkovana {
   stroke-dasharray: 4 3;
   stroke-dashoffset: 0;
-  animation: graf-nabeh 0.42s var(--ease-out) 0.22s both;
+  animation: graf-nabeh 0.3s var(--ease-out) 0.12s both;
 }
 @keyframes graf-plocha-vystoupa {
   from { opacity: 0; transform: scaleY(0.2); }
@@ -8337,7 +8373,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .kresba .vypln {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: graf-plocha-vystoupa 0.62s var(--ease-out) both;
+  animation: graf-plocha-vystoupa 0.42s var(--ease-out) both;
 }
 @keyframes graf-bunka-nabeh {
   from { opacity: 0; transform: scale(0.7); }
@@ -8351,6 +8387,15 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .kresba .dilek, .kresba .popisek, .graf-legenda, .graf-prazdno {
   animation: graf-nabeh 0.42s var(--ease-out) 0.12s both;
 }
+/* Popisky dnů a měsíců nad hustotou náběh NEMAJÍ a je to jediná
+   výjimka v tomhle oddílu. Dva důvody, oba měřené. Za prvé, mřížka
+   příspěvků je do 21. srpna kreslila bez pohybu a náběh krytím by byl
+   změna, kterou o kresbu nikdo nežádal. Za druhé, check.js čte
+   kontrast textu už 350 ms po vykreslení a popisek uprostřed náběhu má
+   proti podkladu jen zlomek svého kontrastu, tedy nález na text, který
+   v usazené appce laťku drží. Buňky náběh mají dál: nejsou to text
+   a kontrast se u nich neměří. */
+.kresba.hustota .popisek { animation: none; }
 
 /* ============================================================
    Etalon, pohyb.
@@ -32861,10 +32906,18 @@ window.Etalon = window.Etalon || {};
    2). Přebírá se CHOVÁNÍ, tedy čísla a pravidla, a přepisuje se do
    vanilla. Kde je číslo převzaté, stojí u něj odkud.
 
-   CO TENHLE SOUBOR NEDĚLÁ. Nesahá na app.js ani na obrazovky. Volající
-   si vyměňují agenti obrazovek; do té doby paleta i stoh běží vedle
-   dnešní .hlaska a nikomu nepřekážejí. Rozhraní je dole v
-   window.Etalon.povel a je to jediné, co se z tohohle souboru dá volat.
+   CO TENHLE SOUBOR NEDĚLÁ. Nesahá na app.js ani na obrazovky. Rozhraní
+   je dole v window.Etalon.povel a je to jediné, co se z tohohle souboru
+   dá volat.
+
+   JE TO JEDINÉ HLEDÁNÍ MEZI ÚKONY V APPCE. Obrazovka Search si do
+   20. srpna hledala příkazy sama, tedy druhým seznamem úkonů a druhým
+   pravidlem shody (30-zapis.js, oddíl PŘÍKAZY: proste(), KOREN a
+   sediPrikaz()). Dvě hledání vedle sebe znamenají, že se jednoho dne
+   rozejdou a obě budou dál vypadat správně, takže to druhé odešlo
+   a Search volá najdi() odsud. Plán to slibuje doslova
+   (docs/20-upgrade.md, vlna 2, agent C4). Volajícího poznáš podle
+   window.Etalon.povel v preview/moduly/30-zapis.js.
 
    POŘADÍ NAČTENÍ. Soubor stojí v sestavení PŘED moduly i před app.js
    (viz preview/build.py), takže window.Etalon.app v okamžiku načtení
@@ -33054,6 +33107,9 @@ window.Etalon = window.Etalon || {};
   //   pod      tichý druhý řádek, smí chybět
   //   alias    slova navíc do skóre, nikde se nekreslí
   //   spust    co se stane po Enteru
+  //   kod      hotový řádek, jen u úkonů. Paleta ho nepoužívá, kreslí si
+  //            svoje řádky; bere si ho Search, který příkazy ukazuje jako
+  //            řádky desky Actions. Viz cistyRadek() níž.
   //
   // Vlastní zdroj si přidá kdokoli přes window.Etalon.povel.pridejZdroj.
   // ============================================================
@@ -33170,10 +33226,33 @@ window.Etalon = window.Etalon || {};
     });
   }
 
-  /** Úkony z desky Actions.
+  /** Řádek desky jako kód, uklizený k novému použití. Search kreslí
+      příkazy jako řádky desky Actions, i s místem pod názvem a se
+      ztlumením, a tohle je jediné místo, kde ta kopie vzniká.
 
-      SEZNAM SE TU NEOPISUJE, čte se z obrazovky, přesně jako to dělá
-      Search (30-zapis.js, oddíl PŘÍKAZY). Druhý seznam by se s tím
+      Kopie se čistí. Údaj pod názvem a ztlumení dopisuje modul úkonů při
+      kreslení, takže co v ní zůstalo z desky, je z jiné chvíle a lhalo by
+      do okamžiku, než se přepíše. Zaostření a roli dopíše rám sám
+      (dosah() v app.js).
+
+      Čte se při každém sběru, ne jednou. Search po tomhle souboru sahá
+      při každém napsaném písmenu a měřená cena celého sběru je 0,25 ms
+      na 1440 (pět řádků desky, 47 položek dohromady), takže se nemá co
+      šetřit; zapamatovaná kopie by naopak přežila přestavbu desky. */
+  function cistyRadek(radek) {
+    var kopie = radek.cloneNode(true);
+    kopie.classList.remove('nelze');
+    kopie.removeAttribute('aria-disabled');
+    kopie.removeAttribute('tabindex');
+    kopie.removeAttribute('role');
+    kopie.querySelectorAll('[data-p]').forEach(function (s) { s.textContent = ''; });
+    return kopie.outerHTML;
+  }
+
+  /** Úkony z desky Actions. Jediný seznam úkonů v appce, který se dá
+      prohledat: bere si ho paleta i Search.
+
+      SEZNAM SE TU NEOPISUJE, čte se z obrazovky. Druhý seznam by se s tím
       prvním rozešel v den, kdy někdo úkon přidá, a obě obrazovky by dál
       vypadaly správně.
 
@@ -33197,6 +33276,7 @@ window.Etalon = window.Etalon || {};
         skupina: 'Actions',
         nazev: nazev,
         alias: ['action'],
+        kod: cistyRadek(radek),
         spust: function () {
           var zivy = deska.querySelector('[data-ukon="' + radek.dataset.ukon + '"]');
           if (!zivy) return;
@@ -33260,9 +33340,27 @@ window.Etalon = window.Etalon || {};
 
   /** Nalezené položky, seřazené jako v cmdk. Vrací pole skupin, ne
       plochý seznam: nadpis skupiny je jediná věc, která v paletě říká,
-      čeho se nález týká, takže se řazení musí vejít i na ně. */
-  function najdi(dotaz) {
+      čeho se nález týká, takže se řazení musí vejít i na ně.
+
+      DVĚ VOLBY PRO DRUHÉHO VOLAJÍCÍHO. Paleta si je nedává ani jednu,
+      Search obě, a jsou to jeho pravidla zobrazení, ne jiné hledání:
+      hledá se pořád tímhle jedním skore().
+
+        skupina  hledej jen v jedné skupině. Search si bere Actions,
+                 protože nálezy v datech hledá data.js přes celý korpus
+                 (hledej()) a příkazy jsou to jediné, co potřebuje odsud.
+        prah     nejnižší skóre, které se ještě počítá za nález. cmdk
+                 bere všechno nad nulou a v paletě je to správně, tam
+                 slabý nález klesne pod desítky dobrých. V panelu Search
+                 není pod čím klesnout, panel je jen o příkazech
+                 a vyskočí i kvůli jedinému řádku. */
+  function najdi(dotaz, volby) {
+    volby = volby || {};
+    var prah = volby.prah || 0;
     var vse = sberPolozek();
+    if (volby.skupina) {
+      vse = vse.filter(function (p) { return p.skupina === volby.skupina; });
+    }
     var q = String(dotaz || '').trim();
     var nalezy;
 
@@ -33272,7 +33370,7 @@ window.Etalon = window.Etalon || {};
       nalezy = [];
       vse.forEach(function (p, i) {
         var s = skore(p.nazev, q, p.alias);
-        if (s > 0) nalezy.push({ polozka: p, skore: s, poradi: i });
+        if (s > prah) nalezy.push({ polozka: p, skore: s, poradi: i });
       });
       nalezy.sort(function (a, b) {
         if (b.skore !== a.skore) return b.skore - a.skore;
@@ -33910,6 +34008,11 @@ window.Etalon = window.Etalon || {};
 
   // ============================================================
   // ROZHRANÍ
+  //
+  // najdi(), skore() a pridejZdroj() nejsou jen pro paletu. Jsou to
+  // hledací vrstva appky a obrazovka Search je od 21. srpna volá
+  // (30-zapis.js, oddíl PŘÍKAZY). Kdo je změní, mění obojí naráz, a to
+  // je celý smysl: jedno hledání, ne dvě.
   // ============================================================
 
   window.Etalon.povel = {
@@ -38451,16 +38554,43 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // PŘÍKAZY
   //
   // Search hledá v datech a od téhle chvíle nabízí i to, co se dá
-  // UDĚLAT. Kdo napíše faktura, dostane kromě nálezů řádek Podklad
-  // k faktuře. Tím je úkon na dvě ťuknutí odkudkoli, i ten, na který se
+  // UDĚLAT. Kdo napíše invoice, dostane kromě nálezů řádek Invoice
+  // draft. Tím je úkon na dvě ťuknutí odkudkoli, i ten, na který se
   // pod medailonem nedostalo: pětice na desce Actions je zkratka pro
   // ruku, tohle je zkratka pro toho, kdo ví, co chce, a umí to
   // pojmenovat. Oddíl 4 v docs/15-rozdelovnik-reporty-github.md.
   //
-  // SEZNAM ÚKONŮ SE TU NEOPISUJE. Stojí na desce Actions a čte se z ní,
-  // celý řádek i s místem pro údaj pod názvem. Druhý seznam by se s tím
-  // prvním rozešel v den, kdy někdo úkon přidá nebo přejmenuje, a nikdo
-  // by si toho nevšiml: obě obrazovky by dál vypadaly správně.
+  // SEZNAM ÚKONŮ SE TU NEOPISUJE a od 21. srpna se tu ani nehledá.
+  // Obojí dělá povelová paleta (preview/povel.js): čte desku Actions,
+  // skládá z ní položky i s hotovým řádkem a hledá v nich skóre podle
+  // cmdk. Tady zůstalo jen to, kdy se příkazy ukazují a jak se kreslí.
+  //
+  // PROČ TO ODEŠLO. Do 21. srpna tu stálo druhé hledání: vlastní čtení
+  // desky (ukonyDesky), vlastní srovnání (sediPrikaz s kořenem pěti
+  // písmen) a vlastní odstranění háčků (proste). Paleta z vlny 1 dělala
+  // odvedle totéž jinak, a plán je propojit, ne mít dvoje
+  // (docs/20-upgrade.md, vlna 2, agent C4). Dvě hledání vedle sebe se
+  // rozejdou tiše: obě dál vypadají správně a jen odpovídají jinak.
+  //
+  // CO SE TÍM ZMĚNILO, ZMĚŘENO na pěti úkonech desky (New note, File
+  // Inbox, Invoice draft, Weekly report, New job) a 37 dotazech:
+  //
+  //   nic se neztratilo   všech 19 dotazů, na které příkaz vyskočil dřív
+  //                       (in, inv, invo, invoice, no, note, new, "new
+  //                       note", "new job", job, rep, report, week,
+  //                       weekly, file, inbox, ne, we, dr), vrací tytéž
+  //                       řádky a nejnižší z jejich skóre je 0,8909.
+  //   přibyly zkratky     wr najde Weekly report (0,8909) a nj New job
+  //                       (0,8909). Kořen pěti písmen počáteční písmena
+  //                       slov neuměl, skóre cmdk je umí.
+  //   háčky odešly        proste() ohýbalo dotaz i název na holá písmena
+  //                       kvůli českému "Podklad k faktuře". Názvy jsou
+  //                       od vlny 2 anglické a bez háčků, takže to
+  //                       pravidlo nemělo co ohýbat. Kdo napíše háček,
+  //                       dostane nález přes skok doprostřed slova, tedy
+  //                       níž, a pod prahem se ztratí. Vyměněno vědomě:
+  //                       ohýbat cizí text v hledání je horší vada
+  //                       (povel.js, narovnej()).
   //
   // POUŠTÍ JE MODUL ÚKONŮ, ne tenhle soubor. Obslouží ťuknutí na
   // libovolný řádek s data-ukon uvnitř plochy, kterou dostane, takže se
@@ -38477,90 +38607,46 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   // Kratší dotaz než dvě písmena se za příkaz nepovažuje. Jedno písmeno
   // sedí na půlku úkonů a byl by z toho seznam, který se musí louskat,
-  // tedy přesně to, čemu se deska Actions vyhýbá.
+  // tedy přesně to, čemu se deska Actions vyhýbá. Změřeno na pěti
+  // úkonech desky: na "i" sedí dva z pěti přes 0,89 a na "n" taky dva,
+  // tedy skoro polovina desky na jediné písmeno.
   var PRIKAZ_OD = 2;
 
-  // Kolik písmen ze slova se srovnává. Čeština skloňuje a název úkonu je
-  // věta, ne heslo: na desce stojí "Podklad k faktuře", ale člověk píše
-  // faktura. Pět písmen je kořen, na kterém se ty dva tvary potkají
-  // (faktu), a přitom to ještě nespojí dvě různá slova: zápis a zakázka
-  // se rozejdou na třetím. Změřeno na těch šesti názvech, co na desce
-  // jsou, ne odhadnuto.
-  var KOREN = 5;
+  // Nejnižší skóre, které se ještě ukáže jako příkaz. Paleta žádný práh
+  // nemá a v ní je to správně: slabý nález v ní klesne pod desítky
+  // dobrých. Panel pod polem ale vyskočí i kvůli jedinému řádku, takže
+  // v něm je slabý nález vidět stejně jako dobrý.
+  //
+  // Půlka je změřená, ne odhadnutá. Na pěti úkonech desky a 37 dotazech
+  // stojí každý nález, na který sedí začátek slova nebo počáteční
+  // písmena, nejníž na 0,8909 (wr, nj, inbox), kdežto každý nález přes
+  // skok doprostřed slova nejvýš na 0,17 (on, an, ta). Mezi 0,17 a 0,89
+  // nepadlo nic, takže tam dělí kterýkoli práh totéž; půlka je od obou
+  // hranic stejně daleko.
+  var PRIKAZ_SKORE = 0.5;
 
-  /** Slovo bez háčků a bez velkých písmen. Příkazů je pár a jsou to
-      česká slova: kdo na počítači píše zakazka nebo faktura, musí je
-      najít, jinak zkratka není zkratka. Nálezy se takhle nesrovnávají,
-      ty srovnává hledej() v data.js, a cizí text se ohýbat nemá. */
-  function proste(s) {
-    var t = String(s === null || s === undefined ? '' : s).toLowerCase();
-    // Prohlížeč bez normalize() hledá dál, jen s háčky. Výjimka
-    // uprostřed psaní by byla horší než přísnější hledání.
-    if (!t.normalize) return t;
-    return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  }
+  /** Příkazy k dotazu. Hledá povelová paleta, tenhle soubor rozhoduje
+      jenom o tom, kdy se má ptát.
 
-  /** Úkony tak, jak stojí na desce Actions: klíč, jméno a hotový řádek.
-      Čte se to jednou, protože obrazovky v appce leží vedle sebe od
-      začátku a žádná další už nepřibude.
+      Bez palety se příkazy nenabízejí, stejně jako bez modulu úkonů:
+      Search v obou případech dál hledá v datech, jen se z něj nedá nic
+      spustit. Není to chyba, appka se dá sestavit i bez desky Actions.
 
-      Kopie se čistí. Údaj pod názvem a ztlumení dopisuje modul úkonů při
-      kreslení, takže co v ní zůstalo z desky, je z jiné chvíle a lhalo by
-      do chvíle, než se přepíše. Zaostření a roli dopíše rám sám, viz
-      dosah() v app.js. */
-  var ukonyDesky = (function () {
-    var mam = null;
-    return function () {
-      if (mam) return mam;
-      var deska = document.querySelector('.view[data-view="ukony"]');
-      // Bez desky nebo bez modulu úkonů se příkazy nenabízejí. Není to
-      // chyba: appka se dá sestavit i bez Actions a Search v ní musí dál
-      // hledat v datech. Nic se v tu chvíli nezapamatuje, ať se to dá
-      // ještě jednou zkusit.
-      if (!deska || !O.ukony) return [];
-      var out = [];
-      deska.querySelectorAll('[data-ukon]').forEach(function (radek) {
-        // Název úkonu je první řádek položky. Od přestavby desky na
-        // .q-polozka je to .telo > span:first-child; .txt zůstává jako
-        // záloha pro řádek, který se na součástku ještě nepřepsal.
-        var jm = radek.querySelector('.telo > span') || radek.querySelector('.txt');
-        var nazev = jm ? jm.textContent.trim() : '';
-        if (!radek.dataset.ukon || !nazev) return;
-        var kopie = radek.cloneNode(true);
-        kopie.classList.remove('nelze');
-        kopie.removeAttribute('aria-disabled');
-        kopie.removeAttribute('tabindex');
-        kopie.removeAttribute('role');
-        kopie.querySelectorAll('[data-p]').forEach(function (s) { s.textContent = ''; });
-        out.push({ klic: radek.dataset.ukon, nazev: nazev, kod: kopie.outerHTML });
-      });
-      mam = out;
-      return mam;
-    };
-  })();
-
-  /** Sedí dotaz na název úkonu? Srovnávají se začátky slov, ne kus
-      textu kdekoli uvnitř: název úkonu je krátká věta a hledá se v něm
-      sloveso nebo podstatné jméno, ne slabika. Napsaných slov musí sedět
-      každé, takže "nová zakázka" najde jediný úkon, kdežto "nový"
-      najde všechny, které tím slovem začínají. */
-  function sediPrikaz(nazev, slova) {
-    var vNazvu = proste(nazev).split(/\s+/);
-    return slova.every(function (q) {
-      var koren = q.slice(0, KOREN);
-      return vNazvu.some(function (s) { return s.indexOf(koren) === 0; });
-    });
-  }
-
+      Vrací položky palety. Řádek k vykreslení nese položka v .kod
+      a skládá ho zase paleta, aby kopie desky vznikala na jednom
+      místě. */
   function prikazy(dotaz) {
-    var slova = proste(dotaz).split(/\s+/).filter(function (s) { return s; });
+    var PV = window.Etalon.povel;
+    if (!PV || !O.ukony) return [];
     // Krátí se to podle písmen, ne podle počtu slov: dvě jednopísmenná
     // slova jsou pořád jen dvě písmena a nabídnout na ně půlku desky
     // by bylo hádání.
-    if (slova.join('').length < PRIKAZ_OD) return [];
-    return ukonyDesky().filter(function (u) {
-      return sediPrikaz(u.nazev, slova);
-    });
+    if (String(dotaz).replace(/\s+/g, '').length < PRIKAZ_OD) return [];
+    // Jedna skupina, tedy nejvýš jeden prvek: filtr na Actions je ve
+    // volbách a paleta skládá skupiny podle položek, které projdou.
+    var skupiny = PV.najdi(dotaz, { skupina: 'Actions', prah: PRIKAZ_SKORE });
+    if (!skupiny.length) return [];
+    return skupiny[0].polozky.map(function (n) { return n.polozka; });
   }
 
   /** Skupina příkazů. Nekrátí se jako nálezy: úkonů je pět, celá
@@ -44538,39 +44624,32 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // na 6,65, tedy o polovinu větší, protože se viewBox 712 široký
   // vynásobil podílem plochy. Uživatel chtěl mřížku jako na GitHubu
   // a tam má buňka pořád stejných jedenáct bodů.
+  //
+  // OD 21. SRPNA JSOU TU JEN DVĚ. Rozteč, pruh na popisky dnů, pruh na
+  // popisky měsíců i šířka znaku odešly s vlastní kresbou mřížky: tu
+  // dělá hustota() z preview/kresba.js a čísla si bere z téhož MRIZKA
+  // v 05-graf.js. Zbylé dvě potřebuje LEGENDA, tedy pět vzorků pod
+  // mřížkou, a ta kresba dat není.
   var MR = (window.Etalon.graf && window.Etalon.graf.MRIZKA) || {};
-  var MRIZKA_ROZTEC = MR.roztec || 14;   // rozteč sloupců i řádků, v bodech
   var MRIZKA_BUNKA = MR.bunka || 11;     // hrana buňky, zbytek je mezera
   var MRIZKA_RADIUS = MR.radius || 2;    // zaoblení buňky
-  var MRIZKA_VLEVO = MR.vlevo || 26;     // pruh na popisky dnů
-  var MRIZKA_NAHORE = MR.nahore || 20;   // pruh na popisky měsíců
-  // Šířka jednoho znaku v popisku měsíce, při písmu z MRIZKA.popisek
-  // (devět bodů). Odhad ze sazby, ne z měření jednotlivého znaku:
-  // popisek se podle něj jen posouvá doleva, aby nevypadl za pravý
-  // okraj. Zkratka měsíce má tři písmena, tedy kolem sedmnácti bodů.
-  var MRIZKA_ZNAK = 5.6;
   // Nejvíc týdnů, které se do mřížky vejdou. Kolik se jich doopravdy
   // nakreslí, řekne délka pocty[]: napevno 53 nechalo při kratší řadě
   // roztaženou mřížku na celý rok, tedy 73 % šířky bílých.
   var MRIZKA_MAX = 53;
 
-  // Zkratky měsíců nad mřížkou a dnů vlevo si tenhle modul NEPÍŠE,
-  // bere je z D.MESICE_3 a D.DNY_2 (data.js, oddíl FORMÁTY). Do
-  // 21. srpna tu stálo vlastní pole arabských čísel s tečkou, tedy
-  // česká sazba data; anglicky se měsíc píše zkratkou (Aug) a druhá
-  // tabulka o téže věci by se s formátovou vrstvou dřív nebo později
-  // rozešla, viz docs/21-slovnik.md.
+  // Zkratky měsíců nad mřížkou a dnů vlevo si tenhle modul NEPÍŠE
+  // a od 21. srpna už je nepíše vůbec nikdo tady: bere je z D.MESICE_3
+  // a D.DNY_2 (data.js, oddíl FORMÁTY) přímo kresba. Do 21. srpna tu
+  // stálo vlastní pole arabských čísel s tečkou, tedy česká sazba
+  // data; anglicky se měsíc píše zkratkou (Aug) a druhá tabulka o téže
+  // věci by se s formátovou vrstvou dřív nebo později rozešla, viz
+  // docs/21-slovnik.md.
 
-  // Kolik nenulových dnů musí být, aby měly kvantily co dělit. Pod
-  // tímhle počtem skáčou prahy mezi dvěma návštěvami: u devíti dnů
-  // posune jediný commit medián o celý stupeň a mřížka se přebarví,
-  // aniž by se v roce cokoli změnilo.
-  var MRIZKA_DOST = 20;
-
-  // Pevné hranice pro krátkou řadu. Jsou to zdvojnásobující se kroky,
-  // tedy táž stupnice, jakou má člověk v hlavě: jeden commit, pár,
-  // hodně, celý den.
-  var MRIZKA_PEVNE = [1, 2, 4, 8];
+  // Kolik nenulových dnů musí být, aby měly kvantily co dělit, a pevné
+  // hranice pro kratší řadu: obojí drží 05-graf.js (HUSTOTA_DOST
+  // a HUSTOTA_PEVNE), protože tam se počítají i prahy samy. Do
+  // 21. srpna tu ta dvě čísla stála opsaná podruhé.
 
   /** Snímek z dat, nebo null. Null znamená "neví se", ne "nic se
       nedělo": prázdný objekt se samými nulami by tvrdil druhé. */
@@ -44604,16 +44683,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return n;
   }
 
-  /** Kvantil ze setříděné řady, lineárně mezi sousedy. */
-  function kvantil(serazene, p) {
-    if (!serazene.length) return 0;
-    var i = (serazene.length - 1) * p;
-    var dolni = Math.floor(i);
-    var horni = Math.ceil(i);
-    if (dolni === horni) return serazene[dolni];
-    return serazene[dolni] + (serazene[horni] - serazene[dolni]) * (i - dolni);
-  }
-
   /** Čtyři hranice stupňů, tedy od kolika commitů začíná který stupeň.
       Jdou po KVANTILECH nenulových dnů, ne po čtvrtinách maxima: jeden
       den se čtyřiceti commity jinak posadil všechny ostatní dny do
@@ -44622,34 +44691,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       stejně dnů, takže je v mřížce vidět tvar roku.
 
       Krátká řada kvantily neunese, tak dostane pevné hranice: pod
-      dvaceti nenulovými dny by prahy skákaly mezi dvěma návštěvami. */
-  function prahy(pocty) {
-    var kladne = pocty.filter(function (x) {
-      return typeof x === 'number' && isFinite(x) && x > 0;
-    }).sort(function (a, b) { return a - b; });
-    if (kladne.length < MRIZKA_DOST) return MRIZKA_PEVNE.slice();
-    // První stupeň začíná vždycky na jedničce: den s jedním commitem
-    // není prázdný den a nesmí spadnout pod stupnici.
-    var p = [1,
-      Math.ceil(kvantil(kladne, 0.25)),
-      Math.ceil(kvantil(kladne, 0.5)),
-      Math.ceil(kvantil(kladne, 0.75))];
-    // Řada musí růst. Když se kvantily potkají (spousta dnů po jednom
-    // commitu), rozestoupí se po jedničce, jinak by dva stupně
-    // znamenaly totéž a jeden z nich by v legendě lhal.
-    for (var i = 1; i < p.length; i++) {
-      if (p[i] <= p[i - 1]) p[i] = p[i - 1] + 1;
-    }
-    return p;
-  }
+      dvaceti nenulovými dny by prahy skákaly mezi dvěma návštěvami.
 
-  /** Stupeň sytosti buňky. Nula je vlastní stupeň, ne nejsvětlejší
-      z těch ostatních: prázdný den má být poznat od dne s jedním
-      commitem na první pohled, ne po zaostření. */
-  function stupen(n, p) {
-    if (!(n > 0)) return 0;
-    for (var i = p.length - 1; i >= 0; i--) if (n >= p[i]) return i + 1;
-    return 1;
+      POČÍTÁ TO 05-graf.js (hustotaPrahy), tady zbyly jen dveře. Tatáž
+      funkce tu do 21. srpna stála opsaná znovu, včetně kvantilu, obou
+      konstant i pravidla o rostoucí řadě, a 05-graf.js si u své kopie
+      psal, že tahle zmizí, jakmile na ni někdo sáhne. Prahy musí být
+      TYTÉŽ, jaké si spočítá kresba mřížky, jinak by legenda pod mřížkou
+      popisovala jiné stupně, než jaké jsou nad ní vidět. */
+  function prahy(pocty) {
+    return G().hustotaPrahy(pocty);
   }
 
   /** Hranice stupňů slovy, pro legendu. Stupeň drží celá čísla, takže
@@ -44669,15 +44720,19 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return vse;
   }
 
-  /** Jedna buňka mřížky. Prázdný den i plný mají týž tvar a týž tah,
-      liší se jedině výplní: stupnice je od plochého návrhu barevná
+  /** Jedna buňka DO LEGENDY. Prázdný den i plný mají týž tvar a týž
+      tah, liší se jedině výplní: stupnice je od plochého návrhu barevná
       (HeroUI green, viz grafy.css), ne houstnoucí černá tuš.
 
       Vlasový obrys zůstává všem. Není to rytina, je to hranice:
       nejsvětlejší stupeň má proti prázdnému dni kontrast 1,11:1
       a bez obrysu by dva stupně splynuly. Kresba se odsadí o půl
-      tahu, takže vnější hrana tahu leží přesně na rastru a mřížka
-      drží rozteč, ať je buňka plná nebo prázdná. */
+      tahu, takže vnější hrana tahu leží přesně na rastru a vzorek
+      drží rozteč, ať je buňka plná nebo prázdná.
+
+      Buňky SAMOTNÉ MŘÍŽKY tudy od 21. srpna nejdou, kreslí je
+      hustota() z preview/kresba.js. Zbyla legenda, protože ta není
+      kresba dat: je to pět vzorků s čísly, tedy popis stupnice. */
   function bunka(u, x, y) {
     var tah = 0.5;
     var hrana = MRIZKA_BUNKA - 2 * tah;
@@ -44700,84 +44755,69 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).join('');
   }
 
-  /** Celá mřížka jedním řetězcem. Skládá se jen z čísel a z pevného
-      seznamu měsíců, nic cizího do ní nevstupuje.
+  /** Celá mřížka jedním řetězcem.
+      KRESLÍ JI HUSTOTA() Z PREVIEW/KRESBA.JS, tenhle modul jí jen podá
+      data a odnese si hotové SVG.
 
-      Sloupec je týden, řádek den v týdnu, neděle nahoře. Okno začíná
-      nedělí (zařizuje gh.js), takže první buňka sedí na řádek 0 a
-      mřížka se nikde neposouvá. Dny za dneškem se nekreslí vůbec:
+      PROČ TO TAK JE. Do 21. srpna tady stálo 68 řádků, které skládaly
+      buňky, popisky dnů a popisky měsíců do řetězce. Přesně tutéž
+      kresbu uměla i hustota() v kresba.js, jen ji nikdo nevolal, takže
+      appka měla dvě mřížky jedné věci. Ta druhá měla navíc bublinu
+      s hodnotou, tedy jediný způsob, jak si na telefonu přečíst, kolik
+      commitů má konkrétní den; nativní title, na kterém stála tahle,
+      se na dotykovém displeji neukáže nikdy. Sloučit je znamenalo
+      doplnit hustotě popisky měsíců a strop počtu sloupců, což jsou
+      dvě věci, ne 68 řádků.
+
+      Sloupec je týden, řádek den v týdnu, NEDĚLE NAHOŘE. Okno začíná
+      nedělí (zařizuje gh.js), takže první buňka sedí na řádek 0
+      a mřížka se nikde neposouvá; který den je který řádek, si hustota
+      spočítá z prvního dne řady. Dny za dneškem v řadě nejsou vůbec:
       prázdná buňka by tvrdila, že se ten den nic nedělo, kdežto ten
-      den ještě nebyl. */
+      den ještě nebyl.
+
+      Rozměr jde do atributů width a height, tedy v bodech, a jednotka
+      viewBoxu se rovná bodu. Buňka má proto jedenáct bodů na telefonu
+      i na stole, přesně jako na GitHubu. Rok o 53 týdnech je takhle
+      765 bodů široký a do žádné dráhy se nevejde (telefon 402 nabízí
+      370 bodů, dráha ČELA na stole 564), jenže mřížka se nezmenšuje,
+      mřížka se ROLUJE; o to se stará hostitel v grafy.css.
+
+      VRACÍ SE ŘETĚZEC, ne uzel, a je to kvůli Home. Tuhle mřížku
+      kreslí i 08-prehled.js a ten ji sází přes innerHTML do svého
+      hostitele. Kresba se proto postaví do odloženého obalu, který
+      v dokumentu nikdy nebyl, a ven jde jeho obsah; hustota() si
+      z hostitele nic nečte, takže jí odložený obal nevadí. */
   function mrizkaSvg(s, p) {
-    var pocty = s.pocty;
-    // Kolik týdnů se doopravdy kreslí. Napevno 53 nechalo při kratší
-    // řadě mřížku roztaženou na celý rok: u tříměsíčního snímku zbylo
-    // 73 % šířky bílých a mřížka tvrdila, že se tři čtvrtiny roku
-    // nedělo nic, přitom ty dny v souboru vůbec nejsou.
-    var tydnu = Math.min(MRIZKA_MAX, Math.ceil(pocty.length / 7)) || 1;
-    var sirka = MRIZKA_VLEVO + tydnu * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
-    var vyska = MRIZKA_NAHORE + 7 * MRIZKA_ROZTEC - (MRIZKA_ROZTEC - MRIZKA_BUNKA);
-    var kod = '';
-
-    // Popisky dnů. Jen pondělí, středa a pátek, jinak by se řádky
-    // slily do šedého pruhu. Řádek 0 je neděle, tedy D.DNY_2[0].
-    [1, 3, 5].forEach(function (r) {
-      var jm = D.DNY_2[r];
-      kod += '<text x="0" y="' + (MRIZKA_NAHORE + r * MRIZKA_ROZTEC + MRIZKA_BUNKA - 1) +
-        '">' + jm + '</text>';
+    var K = window.Etalon.kresba;
+    // Bez kresby se mřížka nenakreslí a je to poctivější než mít tady
+    // druhou kopii, která by se s tou první zase rozešla. Prázdný
+    // soubor nářadí je v sestavení dovolený stav (build.py, řádek 611),
+    // takže se na to musí zeptat, ne to předpokládat.
+    if (!K || typeof K.hustota !== 'function') return '';
+    var obal = document.createElement('div');
+    K.hustota(obal, {
+      hodnoty: s.pocty,
+      od: s.od,
+      radku: 7,
+      // Strop sloupců. Napevno 53 nechalo při kratší řadě mřížku
+      // roztaženou na celý rok: u tříměsíčního snímku zbylo 73 % šířky
+      // prázdných a mřížka tvrdila, že se tři čtvrtiny roku nedělo nic,
+      // přitom ty dny v souboru vůbec nejsou. Kratší snímek je proto
+      // UŽŠÍ, ne roztažený.
+      sloupcuMax: MRIZKA_MAX,
+      dny: true,
+      mesice: true,
+      // Prahy se počítají jednou a kreslí dvakrát, do mřížky i do
+      // legendy. Dvě sady prahů o téže mřížce by si dřív nebo později
+      // začaly protiřečit, tak se sem posílají hotové.
+      prahy: p,
+      // Jednotka do bubliny. Kalendář příspěvků a spočítané commity
+      // NEJSOU totéž číslo, tak se ani v bublině nesmí jmenovat stejně.
+      jednotka: s.zdroj === 'kalendar' ? 'contribution' : 'commit',
+      popis: popisMrizky(s)
     });
-
-    var zacatek = D.zDne(s.od);
-    var poslednyPopisek = -99;
-
-    for (var i = 0; i < pocty.length; i++) {
-      var sloupec = Math.floor(i / 7);
-      var radek = i % 7;
-      if (sloupec >= tydnu) break;
-      var x = MRIZKA_VLEVO + sloupec * MRIZKA_ROZTEC;
-      var y = MRIZKA_NAHORE + radek * MRIZKA_ROZTEC;
-      kod += bunka(stupen(pocty[i], p), x, y);
-
-      // Popisek měsíce patří sloupci, ve kterém měsíc ZAČÍNÁ, ne
-      // neděli, která ten sloupec otevírá. Neděle leží před prvním
-      // dnem měsíce klidně o šest dní, takže popisek dřív ukazoval na
-      // týden, ve kterém ten měsíc ještě nebyl. Dva popisky blíž než
-      // tři sloupce od sebe by se dotkly, tak se druhý vynechá:
-      // mřížka má být čitelná, ne úplná.
-      var d = new Date(zacatek.getTime() + i * 86400000);
-      if (d.getDate() === 1 && sloupec - poslednyPopisek >= 3) {
-        var znacka = D.MESICE_3[d.getMonth()];
-        // Šířka značky v bodech: znak zabere při devítibodovém písmu
-        // kolem 5,6 bodu, zkratka měsíce má tři znaky. Popisek se smí
-        // posunout doleva nejvýš o půl sloupce, tedy do mezery mezi
-        // buňkami; větší posun by ukazoval na cizí týden a to je horší
-        // než žádný popisek.
-        var sirkaZnacky = MRIZKA_ZNAK * znacka.length;
-        var xz = Math.min(x, sirka - sirkaZnacky);
-        if (xz >= x - MRIZKA_ROZTEC / 2) {
-          kod += '<text x="' + (Math.round(xz * 10) / 10) + '" y="' +
-            (MRIZKA_NAHORE - 7) + '">' + znacka + '</text>';
-          poslednyPopisek = sloupec;
-        }
-      }
-    }
-
-    // Rozměr jde do atributů width a height, tedy v bodech, a jednotka
-    // viewBoxu se rovná bodu. Buňka má proto jedenáct bodů na telefonu
-    // i na stole, přesně jako na GitHubu.
-    //
-    // Rok o 53 týdnech je takhle 765 bodů široký a do žádné dráhy se
-    // nevejde: telefon 402 nabízí 370 bodů, dráha ČELA na stole 564.
-    // Mřížka se ale nezmenšuje, mřížka se ROLUJE, o to se stará
-    // hostitel v grafy.css. Zmenšit ji znamenalo mít dvě různě velké
-    // mřížky podle toho, kde se na ni člověk dívá, a právě to byla ta
-    // vada, kvůli které tenhle zásah vznikl.
-    //
-    // Kratší snímek má míň sloupců a je proto UŽŠÍ, ne roztažený:
-    // šířku počítá tydnu výš z délky řady dnů.
-    return '<svg class="mrizka pevna" width="' + sirka + '" height="' + vyska +
-      '" viewBox="0 0 ' + sirka + ' ' + vyska + '" preserveAspectRatio="xMinYMid meet" ' +
-      'role="img" aria-label="' + esc(popisMrizky(s)) + '">' + kod + '</svg>';
+    return obal.innerHTML;
   }
 
   function popisMrizky(s) {
@@ -47071,14 +47111,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // místo jednoho bloku.
   var T = window.Etalon.tabulka || null;
 
-  /* Odkdy má tabulka filtrační pole. Není to vkus, je to změřené: v ČELE
-     iPhonu SE (375 na 667) zbývá pod grafem týdnů a nad tlačítkem
-     ZKOPÍROVAT tolik místa, že se do jedné obrazovky vejde hlavička
-     a sedm řádků; osmý už tlačí papír pod jeho dolní mez osmi řádek
-     a plocha se začne rolovat. Dokud se tabulka vejde celá, nemá filtr
-     co zkrátit a byl by to nábytek nad dvěma jmény. Strop souboru je
-     24 účtů (TYM_LIDI v app.js), takže pole má nad čím pracovat. */
-  var FILTR_OD = 8;
+  /* Odkdy má tabulka filtrační pole. Číslo je změřené, ne odhadnuté:
+     pole i s mezerou pod sebou měří 75 bodů (změřeno na 402 i na 1440,
+     obojí stejně, protože nářadí stojí mimo okno tabulky), řádek
+     v seznamu 53 bodů a v tabulce 45. Filtr, který sjede na jedno
+     jméno, tedy ušetří (n-1) krát 53 a začne se vyplácet teprve u tří
+     řádků: nad dvěma jmény by si vzal víc místa, než kolik kdy může
+     vrátit, a to je nábytek. Strop souboru je 24 účtů (TYM_LIDI
+     v app.js:2112), takže na horním konci má pole nad čím pracovat. */
+  var FILTR_OD = 3;
 
   /** Sloupce tabulky. Definice se skládá při každém kreslení, protože
       počet řádků rozhoduje o filtru; model si z ní bere jen to, co se

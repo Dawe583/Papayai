@@ -310,14 +310,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // místo jednoho bloku.
   var T = window.Etalon.tabulka || null;
 
-  /* Odkdy má tabulka filtrační pole. Není to vkus, je to změřené: v ČELE
-     iPhonu SE (375 na 667) zbývá pod grafem týdnů a nad tlačítkem
-     ZKOPÍROVAT tolik místa, že se do jedné obrazovky vejde hlavička
-     a sedm řádků; osmý už tlačí papír pod jeho dolní mez osmi řádek
-     a plocha se začne rolovat. Dokud se tabulka vejde celá, nemá filtr
-     co zkrátit a byl by to nábytek nad dvěma jmény. Strop souboru je
-     24 účtů (TYM_LIDI v app.js), takže pole má nad čím pracovat. */
-  var FILTR_OD = 8;
+  /* Odkdy má tabulka filtrační pole. Číslo je změřené, ne odhadnuté:
+     pole i s mezerou pod sebou měří 75 bodů (změřeno na 402 i na 1440,
+     obojí stejně, protože nářadí stojí mimo okno tabulky), řádek
+     v seznamu 53 bodů a v tabulce 45. Filtr, který sjede na jedno
+     jméno, tedy ušetří (n-1) krát 53 a začne se vyplácet teprve u tří
+     řádků: nad dvěma jmény by si vzal víc místa, než kolik kdy může
+     vrátit, a to je nábytek. Strop souboru je 24 účtů (TYM_LIDI
+     v app.js:2112), takže na horním konci má pole nad čím pracovat. */
+  var FILTR_OD = 3;
 
   /** Sloupce tabulky. Definice se skládá při každém kreslení, protože
       počet řádků rozhoduje o filtru; model si z ní bere jen to, co se

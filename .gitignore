@@ -39,12 +39,17 @@ DerivedData/
 
 # Měřicí skripty, které si agenti píšou, aby se něčeho doptali prohlížeče.
 # Musí ležet v preview/, jinak jim nesedí relativní require na elevace.js
-# a na Playwright, takže se nedají odklidit jinam; podtržítko na začátku
-# je proto závazná konvence a drží ji docs/22-agenti.md.
+# a na Playwright, takže se nedají odklidit jinam; jméno je proto jediné,
+# čím se dají odlišit, a konvenci drží docs/22-agenti.md.
 #
 # Ignorují se, ne mažou. Agent má po sobě uklidit sám, ale když ho něco
 # přeruší, zbylý skript nesmí skončit v commitu: je to pomůcka jednoho
 # doptání, ne měření, na které se dá příště spolehnout. Brány, které se
-# spoléhat DAJÍ, jsou pojmenované bez podtržítka a v repozitáři JSOU
-# (check.js, projdi.js, stul.js, shoda.js).
+# spoléhat DAJÍ, jsou pojmenované jinak a v repozitáři JSOU (check.js,
+# projdi.js, stul.js, shoda.js).
+#
+# Vzory jsou dva, protože jeden nestačil. Konvence zněla na podtržítko,
+# ale dva agenti nezávisle na sobě pojmenovali svůj skript mereni-neco.js.
+# Když si dva lidé vyberou totéž jiné jméno, je vedle konvence, ne oni.
 preview/_*.js
+preview/mereni-*.js

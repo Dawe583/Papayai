@@ -782,8 +782,16 @@
 
    Táž geometrie i táž stupnice sytosti jako mřížka příspěvků výš, jen
    bez vazby na dvě obrazovky: hustota je typ kresby, ne kresba GitHubu.
-   Až se mřížka příspěvků přepíše na hustota(), můžou vyjmenované výběry
-   :is(.s-github, .s-prehled) výš odejít a zbude tenhle jeden blok.
+
+   OD 21. SRPNA TUDY JEDE I MŘÍŽKA PŘÍSPĚVKŮ. 72-github.js si ji do té
+   chvíle kreslil vlastní funkcí mrizkaSvg() a značka .mrizka.pevna byla
+   její; teď kreslí obě obrazovky přes hustota() z kresba.js, takže je
+   svg značené .kresba.hustota a platí pravidla tady. Vyjmenované výběry
+   :is(.s-github, .s-prehled) .mrizka.pevna výš zůstávají, protože je
+   pořád nosí VZORKY V LEGENDĚ (72-github.js, legendaHtml): vzorek je
+   táž buňka o jedenácti bodech, jen sám v jedenáctibodovém SVG, a musí
+   přebít pravidla z fragmentu 32-github.html, která se skládají až za
+   tuhle vrstvu.
    ============================================================ */
 .kresba.hustota rect {
   stroke: var(--rule-d);
@@ -795,7 +803,20 @@
 .kresba.hustota .u2 { fill: var(--mrizka-2); }
 .kresba.hustota .u3 { fill: var(--mrizka-3); }
 .kresba.hustota .u4 { fill: var(--mrizka-4); }
-.kresba.hustota .popisek { fill: var(--ink-3); font-size: var(--mrizka-popisek); }
+/* Popisek dne a měsíce. Devět bodů je velikost z GitHubu a v soustavě
+   1:1 je to rovnou velikost písma.
+
+   VERZÁLKY SE VYPÍNAJÍ SCHVÁLNĚ. Obecné pravidlo .kresba .popisek výš
+   sází popisky osy verzálkami, protože pod pásem stojí zkratky měsíců
+   jako popiska stupnice; tady jsou to jména dnů a měsíců v mřížce, tedy
+   "Mon" a "Aug", ne "MON" a "AUG". Tak je mřížka sázela do 21. srpna
+   a tak je sází GitHub. Prostrkání se nepřepisuje, 0,02 em z obecného
+   pravidla je totéž, co měla mřížka dosud. */
+.kresba.hustota .popisek {
+  fill: var(--ink-3);
+  font-size: var(--mrizka-popisek);
+  text-transform: none;
+}
 
 /* ============================================================
    LEGENDA KRESBY
@@ -902,3 +923,12 @@
 .kresba .dilek, .kresba .popisek, .graf-legenda, .graf-prazdno {
   animation: graf-nabeh 0.42s var(--ease-out) 0.12s both;
 }
+/* Popisky dnů a měsíců nad hustotou náběh NEMAJÍ a je to jediná
+   výjimka v tomhle oddílu. Dva důvody, oba měřené. Za prvé, mřížka
+   příspěvků je do 21. srpna kreslila bez pohybu a náběh krytím by byl
+   změna, kterou o kresbu nikdo nežádal. Za druhé, check.js čte
+   kontrast textu už 350 ms po vykreslení a popisek uprostřed náběhu má
+   proti podkladu jen zlomek svého kontrastu, tedy nález na text, který
+   v usazené appce laťku drží. Buňky náběh mají dál: nejsou to text
+   a kontrast se u nich neměří. */
+.kresba.hustota .popisek { animation: none; }

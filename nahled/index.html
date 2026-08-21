@@ -8236,8 +8236,16 @@ textarea.psaci { resize: none; line-height: 1.55; }
 
    Táž geometrie i táž stupnice sytosti jako mřížka příspěvků výš, jen
    bez vazby na dvě obrazovky: hustota je typ kresby, ne kresba GitHubu.
-   Až se mřížka příspěvků přepíše na hustota(), můžou vyjmenované výběry
-   :is(.s-github, .s-prehled) výš odejít a zbude tenhle jeden blok.
+
+   OD 21. SRPNA TUDY JEDE I MŘÍŽKA PŘÍSPĚVKŮ. 72-github.js si ji do té
+   chvíle kreslil vlastní funkcí mrizkaSvg() a značka .mrizka.pevna byla
+   její; teď kreslí obě obrazovky přes hustota() z kresba.js, takže je
+   svg značené .kresba.hustota a platí pravidla tady. Vyjmenované výběry
+   :is(.s-github, .s-prehled) .mrizka.pevna výš zůstávají, protože je
+   pořád nosí VZORKY V LEGENDĚ (72-github.js, legendaHtml): vzorek je
+   táž buňka o jedenácti bodech, jen sám v jedenáctibodovém SVG, a musí
+   přebít pravidla z fragmentu 32-github.html, která se skládají až za
+   tuhle vrstvu.
    ============================================================ */
 .kresba.hustota rect {
   stroke: var(--rule-d);
@@ -8249,7 +8257,20 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .kresba.hustota .u2 { fill: var(--mrizka-2); }
 .kresba.hustota .u3 { fill: var(--mrizka-3); }
 .kresba.hustota .u4 { fill: var(--mrizka-4); }
-.kresba.hustota .popisek { fill: var(--ink-3); font-size: var(--mrizka-popisek); }
+/* Popisek dne a měsíce. Devět bodů je velikost z GitHubu a v soustavě
+   1:1 je to rovnou velikost písma.
+
+   VERZÁLKY SE VYPÍNAJÍ SCHVÁLNĚ. Obecné pravidlo .kresba .popisek výš
+   sází popisky osy verzálkami, protože pod pásem stojí zkratky měsíců
+   jako popiska stupnice; tady jsou to jména dnů a měsíců v mřížce, tedy
+   "Mon" a "Aug", ne "MON" a "AUG". Tak je mřížka sázela do 21. srpna
+   a tak je sází GitHub. Prostrkání se nepřepisuje, 0,02 em z obecného
+   pravidla je totéž, co měla mřížka dosud. */
+.kresba.hustota .popisek {
+  fill: var(--ink-3);
+  font-size: var(--mrizka-popisek);
+  text-transform: none;
+}
 
 /* ============================================================
    LEGENDA KRESBY
@@ -8304,21 +8325,36 @@ textarea.psaci { resize: none; line-height: 1.55; }
    smysl datům: sloupec roste ze základny (drží pohyb.css), čára se
    kreslí zleva doprava, plocha pod ní vystoupá ode dna, prstenec se
    dotočí a buňka hustoty naskočí po sloupcích, tedy jak plyne rok.
+
+   VŠECHNY DOBY JSOU OD 21. SRPNA DO 420 ms. Strop drží pohyb.css
+   (oddíl NEJDELŠÍ PŘECHOD V APPCE) a tenhle soubor v něm byl vypsaný
+   jako místo, které ho překračuje na čtyřech zápisech: čára 0,72 s,
+   plocha 0,62 s, náběh 0,42 s se zpožděním 0,22 s a dotočení prstence
+   0,62 s. Sráželo se to na 0,42 s, a u náběhu na 0,3 s se zpožděním
+   0,12 s, aby se do stropu vešel i s tím zpožděním.
+
+   Má to i druhý, měřený důvod. shoda.js měří obrazovku 580 ms po
+   příchodu (USAZENI z pohyb.js) a check.js místy už po 350 ms: kresba,
+   která se v tu chvíli ještě kreslí, vrací jiné obdélníky a jiné
+   krytí, tedy rozdíl, který v appce není. Se 420 ms je čára hotová
+   dřív, než se poprvé měří.
    ============================================================ */
 @keyframes graf-cara-kresli { to { stroke-dashoffset: 0; } }
 .kresba .cara {
   stroke-dasharray: var(--delka, none);
   stroke-dashoffset: var(--delka, 0);
-  animation: graf-cara-kresli 0.72s var(--ease-out) forwards;
+  animation: graf-cara-kresli 0.42s var(--ease-out) forwards;
 }
 /* Čárkovaná řada se kreslit nemůže, dasharray už nese vzorek čárek.
    Naskočí krytím, což je u druhé řady stejně to správné: přijde AŽ za
-   hlavní, ne s ní. */
+   hlavní, ne s ní. Zpoždění 0,12 s a doba 0,3 s dávají dohromady
+   0,42 s, tedy přesně strop; pořadí (nejdřív hlavní řada, pak druhá)
+   se tím nemění, jen se zkrátí čekání. */
 @keyframes graf-nabeh { from { opacity: 0; } to { opacity: 1; } }
 .kresba .carkovana {
   stroke-dasharray: 4 3;
   stroke-dashoffset: 0;
-  animation: graf-nabeh 0.42s var(--ease-out) 0.22s both;
+  animation: graf-nabeh 0.3s var(--ease-out) 0.12s both;
 }
 @keyframes graf-plocha-vystoupa {
   from { opacity: 0; transform: scaleY(0.2); }
@@ -8327,7 +8363,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .kresba .vypln {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: graf-plocha-vystoupa 0.62s var(--ease-out) both;
+  animation: graf-plocha-vystoupa 0.42s var(--ease-out) both;
 }
 @keyframes graf-bunka-nabeh {
   from { opacity: 0; transform: scale(0.7); }
@@ -8341,6 +8377,15 @@ textarea.psaci { resize: none; line-height: 1.55; }
 .kresba .dilek, .kresba .popisek, .graf-legenda, .graf-prazdno {
   animation: graf-nabeh 0.42s var(--ease-out) 0.12s both;
 }
+/* Popisky dnů a měsíců nad hustotou náběh NEMAJÍ a je to jediná
+   výjimka v tomhle oddílu. Dva důvody, oba měřené. Za prvé, mřížka
+   příspěvků je do 21. srpna kreslila bez pohybu a náběh krytím by byl
+   změna, kterou o kresbu nikdo nežádal. Za druhé, check.js čte
+   kontrast textu už 350 ms po vykreslení a popisek uprostřed náběhu má
+   proti podkladu jen zlomek svého kontrastu, tedy nález na text, který
+   v usazené appce laťku drží. Buňky náběh mají dál: nejsou to text
+   a kontrast se u nich neměří. */
+.kresba.hustota .popisek { animation: none; }
 
 /* ============================================================
    Etalon, pohyb.
@@ -17814,8 +17859,10 @@ dsak.tech</div>
      rolování přilepí, mezi hlavičkami se jezdí šipkami vlevo a vpravo,
      po přeřazení se zaostření vrací na tutéž hlavičku a pod 480 body
      šířky se z řádku stane dvouřádková položka seznamu. Práh potká
-     každý telefon: ČELO měří na iPhonu 402 celkem 354 bodů, na stole
-     1440 je to 564.
+     každý telefon a žádný stůl: ČELO měří na iPhonu 402 celkem 370
+     bodů, na stole 1440 je to 733 (dva modulární sloupce po 354,7
+     a mezera 24). Od tří lidí výš má tabulka nad sebou filtrační pole,
+     proč zrovna od tří stojí v 75-report.js u FILTR_OD.
 
      V SEZNAMU SI ČÍSLO VEZE JMÉNO VELIČINY S SEBOU. Nad druhým řádkem
      položky nestojí hlavička sloupce, takže holé "David 18 2" neříká,

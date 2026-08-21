@@ -11,10 +11,18 @@
    2). Přebírá se CHOVÁNÍ, tedy čísla a pravidla, a přepisuje se do
    vanilla. Kde je číslo převzaté, stojí u něj odkud.
 
-   CO TENHLE SOUBOR NEDĚLÁ. Nesahá na app.js ani na obrazovky. Volající
-   si vyměňují agenti obrazovek; do té doby paleta i stoh běží vedle
-   dnešní .hlaska a nikomu nepřekážejí. Rozhraní je dole v
-   window.Etalon.povel a je to jediné, co se z tohohle souboru dá volat.
+   CO TENHLE SOUBOR NEDĚLÁ. Nesahá na app.js ani na obrazovky. Rozhraní
+   je dole v window.Etalon.povel a je to jediné, co se z tohohle souboru
+   dá volat.
+
+   JE TO JEDINÉ HLEDÁNÍ MEZI ÚKONY V APPCE. Obrazovka Search si do
+   20. srpna hledala příkazy sama, tedy druhým seznamem úkonů a druhým
+   pravidlem shody (30-zapis.js, oddíl PŘÍKAZY: proste(), KOREN a
+   sediPrikaz()). Dvě hledání vedle sebe znamenají, že se jednoho dne
+   rozejdou a obě budou dál vypadat správně, takže to druhé odešlo
+   a Search volá najdi() odsud. Plán to slibuje doslova
+   (docs/20-upgrade.md, vlna 2, agent C4). Volajícího poznáš podle
+   window.Etalon.povel v preview/moduly/30-zapis.js.
 
    POŘADÍ NAČTENÍ. Soubor stojí v sestavení PŘED moduly i před app.js
    (viz preview/build.py), takže window.Etalon.app v okamžiku načtení
@@ -204,6 +212,9 @@ window.Etalon = window.Etalon || {};
   //   pod      tichý druhý řádek, smí chybět
   //   alias    slova navíc do skóre, nikde se nekreslí
   //   spust    co se stane po Enteru
+  //   kod      hotový řádek, jen u úkonů. Paleta ho nepoužívá, kreslí si
+  //            svoje řádky; bere si ho Search, který příkazy ukazuje jako
+  //            řádky desky Actions. Viz cistyRadek() níž.
   //
   // Vlastní zdroj si přidá kdokoli přes window.Etalon.povel.pridejZdroj.
   // ============================================================
@@ -320,10 +331,33 @@ window.Etalon = window.Etalon || {};
     });
   }
 
-  /** Úkony z desky Actions.
+  /** Řádek desky jako kód, uklizený k novému použití. Search kreslí
+      příkazy jako řádky desky Actions, i s místem pod názvem a se
+      ztlumením, a tohle je jediné místo, kde ta kopie vzniká.
 
-      SEZNAM SE TU NEOPISUJE, čte se z obrazovky, přesně jako to dělá
-      Search (30-zapis.js, oddíl PŘÍKAZY). Druhý seznam by se s tím
+      Kopie se čistí. Údaj pod názvem a ztlumení dopisuje modul úkonů při
+      kreslení, takže co v ní zůstalo z desky, je z jiné chvíle a lhalo by
+      do okamžiku, než se přepíše. Zaostření a roli dopíše rám sám
+      (dosah() v app.js).
+
+      Čte se při každém sběru, ne jednou. Search po tomhle souboru sahá
+      při každém napsaném písmenu a měřená cena celého sběru je 0,25 ms
+      na 1440 (pět řádků desky, 47 položek dohromady), takže se nemá co
+      šetřit; zapamatovaná kopie by naopak přežila přestavbu desky. */
+  function cistyRadek(radek) {
+    var kopie = radek.cloneNode(true);
+    kopie.classList.remove('nelze');
+    kopie.removeAttribute('aria-disabled');
+    kopie.removeAttribute('tabindex');
+    kopie.removeAttribute('role');
+    kopie.querySelectorAll('[data-p]').forEach(function (s) { s.textContent = ''; });
+    return kopie.outerHTML;
+  }
+
+  /** Úkony z desky Actions. Jediný seznam úkonů v appce, který se dá
+      prohledat: bere si ho paleta i Search.
+
+      SEZNAM SE TU NEOPISUJE, čte se z obrazovky. Druhý seznam by se s tím
       prvním rozešel v den, kdy někdo úkon přidá, a obě obrazovky by dál
       vypadaly správně.
 
@@ -347,6 +381,7 @@ window.Etalon = window.Etalon || {};
         skupina: 'Actions',
         nazev: nazev,
         alias: ['action'],
+        kod: cistyRadek(radek),
         spust: function () {
           var zivy = deska.querySelector('[data-ukon="' + radek.dataset.ukon + '"]');
           if (!zivy) return;
@@ -410,9 +445,27 @@ window.Etalon = window.Etalon || {};
 
   /** Nalezené položky, seřazené jako v cmdk. Vrací pole skupin, ne
       plochý seznam: nadpis skupiny je jediná věc, která v paletě říká,
-      čeho se nález týká, takže se řazení musí vejít i na ně. */
-  function najdi(dotaz) {
+      čeho se nález týká, takže se řazení musí vejít i na ně.
+
+      DVĚ VOLBY PRO DRUHÉHO VOLAJÍCÍHO. Paleta si je nedává ani jednu,
+      Search obě, a jsou to jeho pravidla zobrazení, ne jiné hledání:
+      hledá se pořád tímhle jedním skore().
+
+        skupina  hledej jen v jedné skupině. Search si bere Actions,
+                 protože nálezy v datech hledá data.js přes celý korpus
+                 (hledej()) a příkazy jsou to jediné, co potřebuje odsud.
+        prah     nejnižší skóre, které se ještě počítá za nález. cmdk
+                 bere všechno nad nulou a v paletě je to správně, tam
+                 slabý nález klesne pod desítky dobrých. V panelu Search
+                 není pod čím klesnout, panel je jen o příkazech
+                 a vyskočí i kvůli jedinému řádku. */
+  function najdi(dotaz, volby) {
+    volby = volby || {};
+    var prah = volby.prah || 0;
     var vse = sberPolozek();
+    if (volby.skupina) {
+      vse = vse.filter(function (p) { return p.skupina === volby.skupina; });
+    }
     var q = String(dotaz || '').trim();
     var nalezy;
 
@@ -422,7 +475,7 @@ window.Etalon = window.Etalon || {};
       nalezy = [];
       vse.forEach(function (p, i) {
         var s = skore(p.nazev, q, p.alias);
-        if (s > 0) nalezy.push({ polozka: p, skore: s, poradi: i });
+        if (s > prah) nalezy.push({ polozka: p, skore: s, poradi: i });
       });
       nalezy.sort(function (a, b) {
         if (b.skore !== a.skore) return b.skore - a.skore;
@@ -1060,6 +1113,11 @@ window.Etalon = window.Etalon || {};
 
   // ============================================================
   // ROZHRANÍ
+  //
+  // najdi(), skore() a pridejZdroj() nejsou jen pro paletu. Jsou to
+  // hledací vrstva appky a obrazovka Search je od 21. srpna volá
+  // (30-zapis.js, oddíl PŘÍKAZY). Kdo je změní, mění obojí naráz, a to
+  // je celý smysl: jedno hledání, ne dvě.
   // ============================================================
 
   window.Etalon.povel = {

@@ -1178,16 +1178,43 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // PŘÍKAZY
   //
   // Search hledá v datech a od téhle chvíle nabízí i to, co se dá
-  // UDĚLAT. Kdo napíše faktura, dostane kromě nálezů řádek Podklad
-  // k faktuře. Tím je úkon na dvě ťuknutí odkudkoli, i ten, na který se
+  // UDĚLAT. Kdo napíše invoice, dostane kromě nálezů řádek Invoice
+  // draft. Tím je úkon na dvě ťuknutí odkudkoli, i ten, na který se
   // pod medailonem nedostalo: pětice na desce Actions je zkratka pro
   // ruku, tohle je zkratka pro toho, kdo ví, co chce, a umí to
   // pojmenovat. Oddíl 4 v docs/15-rozdelovnik-reporty-github.md.
   //
-  // SEZNAM ÚKONŮ SE TU NEOPISUJE. Stojí na desce Actions a čte se z ní,
-  // celý řádek i s místem pro údaj pod názvem. Druhý seznam by se s tím
-  // prvním rozešel v den, kdy někdo úkon přidá nebo přejmenuje, a nikdo
-  // by si toho nevšiml: obě obrazovky by dál vypadaly správně.
+  // SEZNAM ÚKONŮ SE TU NEOPISUJE a od 21. srpna se tu ani nehledá.
+  // Obojí dělá povelová paleta (preview/povel.js): čte desku Actions,
+  // skládá z ní položky i s hotovým řádkem a hledá v nich skóre podle
+  // cmdk. Tady zůstalo jen to, kdy se příkazy ukazují a jak se kreslí.
+  //
+  // PROČ TO ODEŠLO. Do 21. srpna tu stálo druhé hledání: vlastní čtení
+  // desky (ukonyDesky), vlastní srovnání (sediPrikaz s kořenem pěti
+  // písmen) a vlastní odstranění háčků (proste). Paleta z vlny 1 dělala
+  // odvedle totéž jinak, a plán je propojit, ne mít dvoje
+  // (docs/20-upgrade.md, vlna 2, agent C4). Dvě hledání vedle sebe se
+  // rozejdou tiše: obě dál vypadají správně a jen odpovídají jinak.
+  //
+  // CO SE TÍM ZMĚNILO, ZMĚŘENO na pěti úkonech desky (New note, File
+  // Inbox, Invoice draft, Weekly report, New job) a 37 dotazech:
+  //
+  //   nic se neztratilo   všech 19 dotazů, na které příkaz vyskočil dřív
+  //                       (in, inv, invo, invoice, no, note, new, "new
+  //                       note", "new job", job, rep, report, week,
+  //                       weekly, file, inbox, ne, we, dr), vrací tytéž
+  //                       řádky a nejnižší z jejich skóre je 0,8909.
+  //   přibyly zkratky     wr najde Weekly report (0,8909) a nj New job
+  //                       (0,8909). Kořen pěti písmen počáteční písmena
+  //                       slov neuměl, skóre cmdk je umí.
+  //   háčky odešly        proste() ohýbalo dotaz i název na holá písmena
+  //                       kvůli českému "Podklad k faktuře". Názvy jsou
+  //                       od vlny 2 anglické a bez háčků, takže to
+  //                       pravidlo nemělo co ohýbat. Kdo napíše háček,
+  //                       dostane nález přes skok doprostřed slova, tedy
+  //                       níž, a pod prahem se ztratí. Vyměněno vědomě:
+  //                       ohýbat cizí text v hledání je horší vada
+  //                       (povel.js, narovnej()).
   //
   // POUŠTÍ JE MODUL ÚKONŮ, ne tenhle soubor. Obslouží ťuknutí na
   // libovolný řádek s data-ukon uvnitř plochy, kterou dostane, takže se
@@ -1204,90 +1231,46 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   // Kratší dotaz než dvě písmena se za příkaz nepovažuje. Jedno písmeno
   // sedí na půlku úkonů a byl by z toho seznam, který se musí louskat,
-  // tedy přesně to, čemu se deska Actions vyhýbá.
+  // tedy přesně to, čemu se deska Actions vyhýbá. Změřeno na pěti
+  // úkonech desky: na "i" sedí dva z pěti přes 0,89 a na "n" taky dva,
+  // tedy skoro polovina desky na jediné písmeno.
   var PRIKAZ_OD = 2;
 
-  // Kolik písmen ze slova se srovnává. Čeština skloňuje a název úkonu je
-  // věta, ne heslo: na desce stojí "Podklad k faktuře", ale člověk píše
-  // faktura. Pět písmen je kořen, na kterém se ty dva tvary potkají
-  // (faktu), a přitom to ještě nespojí dvě různá slova: zápis a zakázka
-  // se rozejdou na třetím. Změřeno na těch šesti názvech, co na desce
-  // jsou, ne odhadnuto.
-  var KOREN = 5;
+  // Nejnižší skóre, které se ještě ukáže jako příkaz. Paleta žádný práh
+  // nemá a v ní je to správně: slabý nález v ní klesne pod desítky
+  // dobrých. Panel pod polem ale vyskočí i kvůli jedinému řádku, takže
+  // v něm je slabý nález vidět stejně jako dobrý.
+  //
+  // Půlka je změřená, ne odhadnutá. Na pěti úkonech desky a 37 dotazech
+  // stojí každý nález, na který sedí začátek slova nebo počáteční
+  // písmena, nejníž na 0,8909 (wr, nj, inbox), kdežto každý nález přes
+  // skok doprostřed slova nejvýš na 0,17 (on, an, ta). Mezi 0,17 a 0,89
+  // nepadlo nic, takže tam dělí kterýkoli práh totéž; půlka je od obou
+  // hranic stejně daleko.
+  var PRIKAZ_SKORE = 0.5;
 
-  /** Slovo bez háčků a bez velkých písmen. Příkazů je pár a jsou to
-      česká slova: kdo na počítači píše zakazka nebo faktura, musí je
-      najít, jinak zkratka není zkratka. Nálezy se takhle nesrovnávají,
-      ty srovnává hledej() v data.js, a cizí text se ohýbat nemá. */
-  function proste(s) {
-    var t = String(s === null || s === undefined ? '' : s).toLowerCase();
-    // Prohlížeč bez normalize() hledá dál, jen s háčky. Výjimka
-    // uprostřed psaní by byla horší než přísnější hledání.
-    if (!t.normalize) return t;
-    return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  }
+  /** Příkazy k dotazu. Hledá povelová paleta, tenhle soubor rozhoduje
+      jenom o tom, kdy se má ptát.
 
-  /** Úkony tak, jak stojí na desce Actions: klíč, jméno a hotový řádek.
-      Čte se to jednou, protože obrazovky v appce leží vedle sebe od
-      začátku a žádná další už nepřibude.
+      Bez palety se příkazy nenabízejí, stejně jako bez modulu úkonů:
+      Search v obou případech dál hledá v datech, jen se z něj nedá nic
+      spustit. Není to chyba, appka se dá sestavit i bez desky Actions.
 
-      Kopie se čistí. Údaj pod názvem a ztlumení dopisuje modul úkonů při
-      kreslení, takže co v ní zůstalo z desky, je z jiné chvíle a lhalo by
-      do chvíle, než se přepíše. Zaostření a roli dopíše rám sám, viz
-      dosah() v app.js. */
-  var ukonyDesky = (function () {
-    var mam = null;
-    return function () {
-      if (mam) return mam;
-      var deska = document.querySelector('.view[data-view="ukony"]');
-      // Bez desky nebo bez modulu úkonů se příkazy nenabízejí. Není to
-      // chyba: appka se dá sestavit i bez Actions a Search v ní musí dál
-      // hledat v datech. Nic se v tu chvíli nezapamatuje, ať se to dá
-      // ještě jednou zkusit.
-      if (!deska || !O.ukony) return [];
-      var out = [];
-      deska.querySelectorAll('[data-ukon]').forEach(function (radek) {
-        // Název úkonu je první řádek položky. Od přestavby desky na
-        // .q-polozka je to .telo > span:first-child; .txt zůstává jako
-        // záloha pro řádek, který se na součástku ještě nepřepsal.
-        var jm = radek.querySelector('.telo > span') || radek.querySelector('.txt');
-        var nazev = jm ? jm.textContent.trim() : '';
-        if (!radek.dataset.ukon || !nazev) return;
-        var kopie = radek.cloneNode(true);
-        kopie.classList.remove('nelze');
-        kopie.removeAttribute('aria-disabled');
-        kopie.removeAttribute('tabindex');
-        kopie.removeAttribute('role');
-        kopie.querySelectorAll('[data-p]').forEach(function (s) { s.textContent = ''; });
-        out.push({ klic: radek.dataset.ukon, nazev: nazev, kod: kopie.outerHTML });
-      });
-      mam = out;
-      return mam;
-    };
-  })();
-
-  /** Sedí dotaz na název úkonu? Srovnávají se začátky slov, ne kus
-      textu kdekoli uvnitř: název úkonu je krátká věta a hledá se v něm
-      sloveso nebo podstatné jméno, ne slabika. Napsaných slov musí sedět
-      každé, takže "nová zakázka" najde jediný úkon, kdežto "nový"
-      najde všechny, které tím slovem začínají. */
-  function sediPrikaz(nazev, slova) {
-    var vNazvu = proste(nazev).split(/\s+/);
-    return slova.every(function (q) {
-      var koren = q.slice(0, KOREN);
-      return vNazvu.some(function (s) { return s.indexOf(koren) === 0; });
-    });
-  }
-
+      Vrací položky palety. Řádek k vykreslení nese položka v .kod
+      a skládá ho zase paleta, aby kopie desky vznikala na jednom
+      místě. */
   function prikazy(dotaz) {
-    var slova = proste(dotaz).split(/\s+/).filter(function (s) { return s; });
+    var PV = window.Etalon.povel;
+    if (!PV || !O.ukony) return [];
     // Krátí se to podle písmen, ne podle počtu slov: dvě jednopísmenná
     // slova jsou pořád jen dvě písmena a nabídnout na ně půlku desky
     // by bylo hádání.
-    if (slova.join('').length < PRIKAZ_OD) return [];
-    return ukonyDesky().filter(function (u) {
-      return sediPrikaz(u.nazev, slova);
-    });
+    if (String(dotaz).replace(/\s+/g, '').length < PRIKAZ_OD) return [];
+    // Jedna skupina, tedy nejvýš jeden prvek: filtr na Actions je ve
+    // volbách a paleta skládá skupiny podle položek, které projdou.
+    var skupiny = PV.najdi(dotaz, { skupina: 'Actions', prah: PRIKAZ_SKORE });
+    if (!skupiny.length) return [];
+    return skupiny[0].polozky.map(function (n) { return n.polozka; });
   }
 
   /** Skupina příkazů. Nekrátí se jako nálezy: úkonů je pět, celá
