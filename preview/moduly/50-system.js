@@ -1498,6 +1498,24 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '</div>';
   }
 
+  /* CO V PŘÍSTROJI LEŽÍ, TŘETÍ BOK. Komentář ve fragmentu (22-data.html)
+     slibuje tři sloupce vedle ČELA odjakživa: kolik toho leží, odkud se
+     dá načíst, co se nedá vzít zpátky. Druhé dva mají desku, první nikdy
+     neměl a na 1920 po něm zbýval holý smalt (docs/20-upgrade.md, D1
+     Brány, měřeno stul.js). ČELO drží HLAVIČKOVÁ tři čísla (Jobs,
+     Payments, Clients), tenhle bok proto nese zbytek db, ne totéž
+     dvakrát: nabídky, zápisy v hromádce a sliby. Kdo hledá první tři,
+     najde je v ČELE hned nahoře. */
+  function zbytekDb() {
+    var d = D.db;
+    return '<span class="lbl">In the device</span>' +
+      '<div class="list tight mt1">' +
+      radekHodnoty('Proposals', String(d.nabidky.length)) +
+      radekHodnoty('Inbox', String(d.zapisy.length)) +
+      radekHodnoty('Promises', String(d.sliby.length)) +
+      '</div>';
+  }
+
   /** Uložení do souboru. Jméno nese dnešek, protože záloh je za rok
       dvanáct a bez data se v nich nedá vybrat ta poslední. */
   function ulozZalohu() {
@@ -1645,6 +1663,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
                 'data')
       : pocty());
     pis(el, 'odkdy', prazdny ? 'Fresh install' : 'Since ' + datumSRokem(odkdy()));
+    // Nula je poctivé číslo stejně jako v ČELE (viz komentář u prazdny
+    // výš): i na čerstvé instalaci ukazuje sloupec tři nuly, ne prázdno.
+    slozeni(p(el, 'zbytekDb'), zbytekDb());
 
     // Import z Fakturoidu dělá modul Peníze. Když v sestavení není,
     // řádek se neukazuje: nabídnout úkon, který nikam nevede, je horší

@@ -54,11 +54,13 @@
                bodů PŘED pravou hranu obsahu čára nedosáhne. Když je čar
                na obrazovce víc, bere se z každé strany ta nejhorší,
                a znak - znamená, že obrazovka žádnou čáru nemá.
-     prazdno1920  jen na 1920: obsah minus bezcary, tedy kolik bodů
-               vpravo od nejširšího bloku zůstává holých. Laťka 40 je
-               tvrzená (viz níž), na ostatních čtyřech šířkách se
-               neměří, protože jen na 1920 plán slibuje plnou pětici
-               sloupců (docs/20-upgrade.md, tabulka v rozhodnutí 1).
+     prazdno1920  jen na 1920: obsahová hrana minus pravý kraj CELÉ
+               vyplněné řady (ČELO i všechny BOKY vedle něj), tedy
+               kolik bodů holé plochy zůstává vpravo od posledního
+               sloupce. Laťka 40 je tvrzená (viz níž), na ostatních
+               čtyřech šířkách se neměří, protože jen na 1920 plán
+               slibuje plnou pětici sloupců (docs/20-upgrade.md,
+               tabulka v rozhodnutí 1).
 
    ČÍSLA DNEŠNÍHO STAVU, VÝCHOZÍ MÍRA PRO DALŠÍ KROKY
 
@@ -384,6 +386,13 @@ const ZMER = (vstup) => {
      zakryla by to, co se doopravdy ptá: jak široký je nejširší BLOK
      obsahu. Proto druhé číslo bez čar. */
   let nejsirsi = 0, nejsirsiKdo = '-', nejsirsiBlok = 0, nejsirsiBlokKdo = '-';
+  // Pravý kraj obsahu, tedy nejpravější hrana MEZI všemi přímými dětmi
+  // plochy, ne šířka jediné z nich. Modulární sloupec skládá vedle sebe
+  // ČELO a víc BOKŮ (docs/20-upgrade.md, rozhodnutí 1) a ČELO je vždycky
+  // nejširší JEDNOTLIVÝ blok (dva sloupce), i když BOKY vedle něj vyplní
+  // zbytek dráhy. nejsirsiBlok by tam viděl jen ČELO a hlásil prázdno,
+  // i kde žádné není; pravyKraj vidí celou vyplněnou řadu.
+  let pravyKraj = 0;
   [...stage.children].forEach(el => {
     const r = el.getBoundingClientRect();
     if (r.height <= 0 || r.width <= 0) return;
@@ -392,6 +401,7 @@ const ZMER = (vstup) => {
       nejsirsiBlok = r.width;
       nejsirsiBlokKdo = znacka(el);
     }
+    if (!el.classList.contains('rule') && r.right > pravyKraj) pravyKraj = r.right;
   });
 
   // Průměrná šířka znaku při písmu toho konkrétního prvku.
@@ -531,6 +541,7 @@ const ZMER = (vstup) => {
     nejsirsiKdo,
     nejsirsiBlok: Math.round(nejsirsiBlok),
     nejsirsiBlokKdo,
+    prazdnoVpravo: pravyKraj > 0 ? Math.round(obsahR - pravyKraj) : null,
     prozaPx: Math.round(prozaPx),
     prozaZnaku,
     prozaKdo,
@@ -693,10 +704,12 @@ const ZMER = (vstup) => {
            "holému smaltu" vpravo od obsahu na plném HD monitoru. Měří se
            jen na 1920, protože jen tam plán slibuje pět sloupců a jen
            tam se stížnost naměřila (docs/20-upgrade.md, tabulka
-           v rozhodnutí 1). Bere se nejsirsiBlok (bezcary), ne nejsirsi:
-           ryté čáry přes celou desku by mezeru schovaly, i kde sloupce
-           nejsou naplněné. Laťka 40 bodů je z téhož plánu. */
-        const prazdnoVpravo = sirka === 1920 ? m.obsah - m.nejsirsiBlok : null;
+           v rozhodnutí 1). Bere se m.prazdnoVpravo (pravý kraj CELÉ
+           vyplněné řady), ne nejsirsiBlok: ČELO samo je vždycky nejširší
+           JEDNOTLIVÝ blok (dva sloupce), takže by nejsirsiBlok hlásil
+           prázdno i tam, kde BOKY vedle ČELA zbylé sloupce vyplňují.
+           Laťka 40 bodů je z téhož plánu. */
+        const prazdnoVpravo = sirka === 1920 ? m.prazdnoVpravo : null;
         const prazdnoZle = prazdnoVpravo !== null && prazdnoVpravo > 40;
         if (prazdnoZle) spatne++;
         vse.push({ sirka, skin: jmenoSkinu, v, nazev, ...m, prazdnoVpravo });
