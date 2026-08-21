@@ -83,7 +83,7 @@
 
 const path = require('path');
 const zlib = require('zlib');
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
 // Žebřík elevace je v repozitáři jednou a sdílejí ho čtyři brány, viz
 // preview/elevace.js (nahradil preview/vyvysene.js při změně doktríny
 // 20. srpna). Do stránky se posílá argumentem, protože zmer() běží

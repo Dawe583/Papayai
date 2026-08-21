@@ -329,7 +329,7 @@ if (typeof require !== 'undefined' && typeof module !== 'undefined' &&
     require.main === module) {
   var fs = require('fs');
   var path = require('path');
-  var chromium = require('/opt/node22/lib/node_modules/playwright').chromium;
+  var chromium = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright').chromium;
 
   var root = path.resolve(__dirname, '..');
   var css = fs.readFileSync(path.join(root, 'preview/etalon.css'), 'utf8');

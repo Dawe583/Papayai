@@ -261,7 +261,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
 
 /* Kořen, tedy kde leží sestavená appka a galerie. Proměnná prostředí
    PAPAYAI_OUT ho přesměruje, stejně jako u preview/build.py. Vzniklo to
