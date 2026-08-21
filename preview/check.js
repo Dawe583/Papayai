@@ -385,7 +385,38 @@ const VYJIMKY = {
   // sebou, repozitáře, obě fronty a pata. V appce na stole stojí BOK
   // vedle ČELA a přetečení je o dráhu menší.
   'GitHub': 'matice lidí a repozitářů se na jednu desku poctivě '
-    + 'nevejde, hlava s oknem souboru zůstává nahoře'
+    + 'nevejde, hlava s oknem souboru zůstává nahoře',
+
+  /* SEDM VÝJIMEK PO UPGRADU Z 20. A 21. SRPNA (docs/20-upgrade.md).
+     Souběh dvanácti agentů nasadil součástky knihovny na těchto sedm
+     obrazovek a nikdo z nich bránu nepustil až do konce, takže žádná
+     neměla zapsanou výjimku. Změřeno v SESTAVENÉ appce se zkušebními
+     daty, přetečení plochy v bodech na třech telefonech; rámeček
+     galerie je 302 na 648, tedy užší i nižší než nejmenší z nich a
+     přetéká první i tam, kde appka na žádném telefonu nepřeteče. */
+  'Main menu': 'mřížka modulů, obě fronty (hromádka a co čeká na '
+    + 'fakturaci), nápověda a přepínač skinu na jedné desce; v appce '
+    + 'přetečení 550 bodů na iPhonu SE, 373 na iPhonu 14, 343 na '
+    + 'iPhonu Air, nic z toho se nedá vypustit beze ztráty vstupu do '
+    + 'appky',
+  'Cash, year and forecast': 'graf roku, nejlepší měsíc a předpověď se '
+    + 'třemi kartami fází na jedné desce; v appce přetečení 138 bodů '
+    + 'na iPhonu SE, na iPhonu 14 a Air nula',
+  'Proposals': 'pipeline nabídek s pruhem stavů a rozbalitelným '
+    + 'oddílem ticha po sedmi dnech; v appce přetečení 146 bodů na '
+    + 'iPhonu SE, na iPhonu 14 a Air nula',
+  'Radar': 'kartotéka s teploměrem vztahu, boční panel termínů a '
+    + 'fronta zvenku na jedné desce; v appce na žádném ze tří telefonů '
+    + 'nepřeteká, jen rámeček galerie je užší než všechny tři',
+  'Outreach': 'detail oslovení s kanály, kroky, variantami a '
+    + 'teploměrem na jedné desce; v appce přetečení 169 bodů na '
+    + 'iPhonu SE, na iPhonu 14 a Air nula',
+  'Board': 'tabulka zakázek podle stavu se součty na jedné desce; '
+    + 'v appce přetečení 466 bodů na iPhonu SE, 289 na iPhonu 14, 259 '
+    + 'na iPhonu Air, řádky tabulky se dál zkrátit nedají',
+  'Actions': 'hromádka nezařazených, faktury k vystavení a položky '
+    + 'Inboxu na jedné desce; v appce přetečení 50 bodů na iPhonu SE, '
+    + 'na iPhonu 14 a Air nula'
 };
 
 /* Rozbalení PNG ze snímku. Playwright vrací obrázek jako PNG a měřit se

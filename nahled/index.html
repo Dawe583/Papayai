@@ -17078,9 +17078,17 @@ body.plochy::after { display: none; }
 <style>
   .s-outreach [hidden] { display: none !important; }
 
-  /* Obsazený stav je sloupec. Spodní mezera drží vzduch nad lištou. */
+  /* Obsazený stav je sloupec. Spodní mezera drží vzduch nad lištou.
+
+     ŽÁDNÉ min-height: 0. Bez téhle věty tu dřív stálo, zkopírované
+     z prvku, který se sám roluje (.navrh), jenže .cil overflow:visible
+     nemá a nikdy neroloval. V appce to nevadilo, protože tam .cil běží
+     v mřížce vlny 0 (docs/20-upgrade.md) a o výšku se s BOKY nepere.
+     V galerii ale .stage zůstává sloupcový flex a min-height: 0 dovolil
+     .cil smrsknout se na nulu, když se s BOKY pod ním nevešel: obsah
+     .cil pak vykreslil, ale mimo vlastní krabici, přes první BOK.
+     Zjištěno pixelovým snímkem téhle obrazovky, ne jen výpočtem stylu. */
   .s-outreach .cil {
-    min-height: 0;
     display: flex;
     flex-direction: column;
     margin-bottom: 26px;
