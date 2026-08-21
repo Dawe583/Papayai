@@ -14224,10 +14224,29 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      bere podíl z plochy, ať je plocha jakákoliv.
 
      Dráha proto dostává strop v BODECH, ne v procentech, přesně jako
-     kresba dat v preview/grafy.css: 177 je půlka obsahové šířky desky na
-     402 bodech bez mezery, tedy (402 minus dvakrát okraj 16, minus mezera
-     16) děleno dvěma. Buňka pak měří 177 na obou zařízeních a na stole
-     zbude napravo vzduch.
+     kresba dat v preview/grafy.css.
+
+     Strop je 140, ne 177. Původních 177 byla půlka obsahové šířky
+     PLOCHY na telefonu, tedy (370 minus mezera 16) děleno dvěma, a
+     platilo, dokud byl blok přímým potomkem plochy. Vlna 2 ho poslala
+     do BOKu a ten je užší než plocha telefonu, takže se dráha smrskla
+     pod strop a buňka měřila 169,3 proti telefonním 177. Změřeno.
+
+     BOK si navíc šířku mezi stolními šířkami sám mění, protože stojí
+     v repeat(auto-fill, minmax(270px, 1fr)):
+
+       402x874   plocha 370     buňka 177
+       1280x800  BOK 301,3      buňka 142,7
+       1440x900  BOK 354,7      buňka 169,3
+       1680x1050 BOK 320        buňka 152
+       1920x1080 BOK 299,2      buňka 141,6
+       2560x1440 BOK 298,3      buňka 141,1
+
+     Strop proto musí sedět pod nejužší naměřený BOK, tedy pod
+     (298,3 minus mezera 16) děleno dvěma, což je 141,1. Se 140 se
+     dráha zastropuje na všech šesti šířkách a buňka měří 140 všude.
+     Dvojice se středuje, aby zbylý vzduch padl na obě strany: na
+     telefonu je to 370 minus 296, tedy 37 bodů po stranách.
 
      Strop se nesmí psát jako max-width na mřížku: app.css:713 dává
      každému přímému potomkovi plochy max-width: var(--celo) selektorem
@@ -14236,7 +14255,8 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
   .s-nastaveni .cesty {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 177px);
+    grid-auto-columns: minmax(0, 140px);
+    justify-content: center;
     gap: var(--s2);
   }
   .s-nastaveni .cesta {

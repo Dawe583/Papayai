@@ -162,16 +162,23 @@
 
    SMÍŘLIVÝ REŽIM A KDY HO VYPNOUT
 
-   Bez přepínače brána rozdíly VYPÍŠE, ale vrátí nulu. Je to schválně:
-   přestavba na plochý minimalismus zrovna běží, obrazovky se přepisují
-   po jedné a tvrdá brána by v týhle chvíli blokovala každý commit
-   kvůli vadám, na které se právě sahá.
+   PŘÍSNÝ REŽIM JE VÝCHOZÍ. Každý rozdíl je vada a návratový kód je 1.
 
-   S přepínačem --prisne je každý rozdíl vada a návratový kód je 1.
-   Zapnout se má ve chvíli, kdy je poslední obrazovka přepsaná na
-   součástky MUI a HeroUI a protokol hlásí nulu rozdílů. Od té chvíle
-   je smířlivý režim na obtíž, protože jediné, co pak brána dělá, je
-   hlídání návratu vady, a na to musí umět spadnout.
+   Dlouho to bylo obráceně: brána rozdíly vypsala a vrátila nulu,
+   protože přestavba na plochý minimalismus zrovna běžela, obrazovky
+   se přepisovaly po jedné a tvrdá brána by blokovala každý commit
+   kvůli vadám, na které se právě sahalo. Ta výhrada platila do chvíle,
+   kdy je poslední obrazovka přepsaná a protokol hlásí nulu; od té
+   chvíle je smířlivý režim na obtíž, protože jediné, co pak brána
+   dělá, je hlídání návratu vady, a na to musí umět spadnout.
+
+   Ta chvíle nastala: 27 obrazovek z 27 bez jediného rozdílu, počet 0,
+   tvar 0, na bod 0, ve skinu Den i Noc. Je to úkol 3 z backlogu.
+
+   Přepínač --smirlive vrací staré chování, tedy vypsat a nespadnout.
+   Je to nástroj na diagnostiku rozestavěné obrazovky, ne režim, ve
+   kterém se má běhat: kdo ho pustí, dostane míru dnešního stavu, ne
+   posudek.
 
    Návratový kód 1 vrátí i smířlivý režim, a to na skutečné chybě:
    appka nenaběhla, obrazovka se nevykreslila, zkušební data se
@@ -253,9 +260,9 @@
    měření, a hlásí se jedním řádkem na konci protokolu.
 
    Použití:  python3 preview/build.py && node preview/shoda.js
-             node preview/shoda.js --prisne     (tvrdá brána)
              node preview/shoda.js kasa         (jen jedna obrazovka)
-             node preview/shoda.js kasa --prisne                      */
+             node preview/shoda.js --smirlive   (vypíše a nespadne)
+             node preview/shoda.js kasa --smirlive                    */
 
 'use strict';
 
@@ -280,7 +287,10 @@ const ZARIZENI = [
 const SKINY = [['skin-den', 'Den'], ['skin-noc', 'Noc']];
 
 const argy = process.argv.slice(2);
-const PRISNE = argy.includes('--prisne');
+/* --prisne se snáší dál, protože ho volají hotové skripty a zvyk.
+   Dneska nedělá nic, přísný režim je výchozí; vypnout ho umí jedině
+   --smirlive. */
+const PRISNE = !argy.includes('--smirlive');
 const jenPohled = argy.filter(a => a.slice(0, 2) !== '--')[0] || null;
 
 /* Druhy součástek. Pořadí je pořadí přednosti: prvek patří do prvního
@@ -382,7 +392,20 @@ const ZMER = (vstup) => {
      každé delší obrazovce, ačkoliv jsou součástky na obou tytéž, jen
      jinak vysoko. Ořezává se proto jen proti předkovi s overflow
      hidden nebo clip, tedy proti zavřené zásuvce, která obsah opravdu
-     schovává. */
+     schovává.
+
+     Chůze proto končí u rolovacího předka a výš nejde. Nad plochou
+     leží rám appky a ten overflow hidden má: .screen i body. Dokud
+     chůze pokračovala až k nim, ořezával se ohyb plochy a slib
+     předchozího odstavce neplatil ani na jedné delší obrazovce.
+     Změřeno na Runway (402x874 proti 1440x900): pod ohybem leželo
+     517 bodů obsahu na telefonu a 335 na stole, čímž brána hlásila
+     tlačítka 4 proti 3, štítky 13 proti 16 a karty 3 proti 4, ačkoliv
+     bez ořezu ohybem jsou to 7 proti 7, 26 proti 26 a 5 proti 5,
+     tedy tytéž součástky na obou zařízeních.
+
+     Zavřená zásuvka se tím měřit nepřestane: leží uvnitř .stage,
+     takže na ni chůze narazí dřív, než u plochy skončí. */
   const videt = el => {
     let n = el;
     while (n && n.nodeType === 1) {
@@ -397,6 +420,8 @@ const ZMER = (vstup) => {
     while (m && m.nodeType === 1) {
       const s = getComputedStyle(m);
       const skryty = x => x === 'hidden' || x === 'clip';
+      const roluje = x => x === 'auto' || x === 'scroll';
+      if (roluje(s.overflowX) || roluje(s.overflowY)) break;
       if (skryty(s.overflowX) || skryty(s.overflowY)) {
         const q = m.getBoundingClientRect();
         const w = Math.min(r.right, q.right) - Math.max(r.left, q.left);
@@ -863,9 +888,9 @@ const cislo = x => (Math.round(x * 10) / 10).toString();
   console.log('chyby v konzoli: ' + (chyby.length ? chyby.join(' | ') : 'žádné'));
   if (chyby.length) chyby.forEach(x => console.log('  ' + x));
   if (!PRISNE) {
-    console.log('SMÍŘLIVÝ REŽIM: rozdíly výš jsou výchozí míra dnešního stavu, ne posudek.');
-    console.log('Práh tenhle běh netvrdí a vrací nulu. Tvrdou bránu zapne --prisne, a ta se');
-    console.log('má zapnout, až bude poslední obrazovka přepsaná na součástky MUI a HeroUI.');
+    console.log('SMÍŘLIVÝ REŽIM: rozdíly výš jsou míra dnešního stavu, ne posudek.');
+    console.log('Práh tenhle běh netvrdí a vrací nulu. Je to diagnostika rozestavěné');
+    console.log('obrazovky; bez --smirlive je brána tvrdá a na rozdílu spadne.');
   } else if (rozdilu) {
     console.log('PŘÍSNÝ REŽIM: každý rozdíl výš je vada. Appka nevypadá na telefonu a na');
     console.log('počítači stejně.');
