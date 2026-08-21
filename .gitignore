@@ -36,3 +36,15 @@ DerivedData/
 # Pracovní kopie repozitáře, které si vyrábějí souběžně běžící agenti.
 # Vznikají a zanikají za běhu, do repozitáře nepatří.
 .claude/worktrees/
+
+# Měřicí skripty, které si agenti píšou, aby se něčeho doptali prohlížeče.
+# Musí ležet v preview/, jinak jim nesedí relativní require na elevace.js
+# a na Playwright, takže se nedají odklidit jinam; podtržítko na začátku
+# je proto závazná konvence a drží ji docs/22-agenti.md.
+#
+# Ignorují se, ne mažou. Agent má po sobě uklidit sám, ale když ho něco
+# přeruší, zbylý skript nesmí skončit v commitu: je to pomůcka jednoho
+# doptání, ne měření, na které se dá příště spolehnout. Brány, které se
+# spoléhat DAJÍ, jsou pojmenované bez podtržítka a v repozitáři JSOU
+# (check.js, projdi.js, stul.js, shoda.js).
+preview/_*.js

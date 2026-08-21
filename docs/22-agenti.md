@@ -62,6 +62,24 @@ a pouštět je z pěti míst naráz je ztráta času i paměti.
 Revizor nepouští žádnou: odpověď na "je tohle v repozitáři" leží v kódu,
 ne v prohlížeči, a `grep -c` je o tři řády rychlejší.
 
+## Měřicí skript se jmenuje s podtržítkem
+
+Když se agent potřebuje zeptat prohlížeče na něco, na co žádná brána
+neodpovídá, napíše si vlastní skript. Ten musí ležet v `preview/`, jinak
+mu nesedí relativní `require` na `elevace.js`, a Playwright si musí vzít
+plnou cestou z `/opt/node22/lib/node_modules/playwright`, protože
+`node_modules` v repozitáři nejsou.
+
+Takový skript se jmenuje **s podtržítkem na začátku**, tedy
+`preview/_neco.js`, a `.gitignore` ho na ten vzor vyhazuje. Není to
+úklid, je to tvrzení: skript s podtržítkem je pomůcka JEDNOHO doptání
+a nikdo se na něj nesmí spolehnout podruhé. Měření, na které se
+spolehnout DÁ, se jmenuje bez podtržítka, umí vrátit návratový kód
+a v repozitáři je (`check.js`, `projdi.js`, `stul.js`, `shoda.js`).
+
+Agent po sobě skript maže sám. Ignorované jméno je pojistka pro případ,
+že ho něco přeruší dřív, ne povolení nechávat po sobě nepořádek.
+
 ## Co agent nedělá
 
 **Necommituje.** Commit patří integraci, protože teprve tam se ví, jestli
