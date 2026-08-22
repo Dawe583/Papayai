@@ -319,11 +319,27 @@ const KOMPONENTY = [
    Pět jmen v seznamu vědomě není: karta, zapuštěná plocha,
    zaškrtávátko, knoflík a krytka leží za zavřenou zásuvkou nebo
    v katalogu etalon.css a průchod je nepotká. Až se objeví, začnou se
-   měřit samy; do povinných se doplní, až je průchod potká. */
+   měřit samy; do povinných se doplní, až je průchod potká.
+
+   Šesté jméno přibylo 22. srpna: podřádek. Do toho dne ho obchůzka
+   potkávala na Zakázkách, `preview/moduly/10-cas.js`, funkce
+   polozkaZakazky(), .item .sub pod jménem klienta. Ten den zakázky
+   přešly na model z preview/tabulka.js a sekundární řádek dostal
+   třídu .tb-kus uvnitř .druhy, ne .sub. Podřádek v appce dál JE,
+   Radar (preview/moduly/90-radar.js) a stránkování PR na GitHubu
+   (preview/moduly/72-github.js) ho pořád kreslí, jenže obojí čte data
+   z Huntera nebo z připojeného GitHubu, ne ze zkušebních dat, která si
+   preview/stul.js a preview/projdi.js vyrábějí samy (vyrobData() sype
+   zakázky a klienty, ne běh Huntera ani snímek GitHubu). Se seznamem
+   zakázek zmizelo poslední místo, které obchůzka bez zvláštní
+   přípravy potká, takže bez týhle výjimky brána hlásí nález, který
+   není o appce, je o tom, že testovací data neumí nasadit Huntera.
+   Až vyrobData() naučí sypat i nález Huntera nebo snímek GitHubu,
+   patří podřádek z týhle výjimky zpátky mezi povinné. */
 const KOMPONENTY_POVINNE = KOMPONENTY
   .map(x => x[1])
   .filter(j => ['karta', 'zapuštěná plocha', 'zaškrtávátko',
-    'knoflík', 'krytka'].indexOf(j) < 0);
+    'knoflík', 'krytka', 'podřádek'].indexOf(j) < 0);
 
 /** Povrch součástek v jednom kořeni. BĚŽÍ V PROHLÍŽEČI.
 

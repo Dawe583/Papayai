@@ -198,8 +198,19 @@
    znamení pro klávesnici. Ptát se rovnou pseudoprvku odkazu
    (.tb-cil:focus-visible::after) nešlo, v Chromiu se to nekreslí;
    změřeno na sestavené appce, tabulátor do řádku a outline zůstal
-   none. Řádek prstenec unese sám, i když je to tr. */
-.tb .tb-cil:focus-visible { outline: none !important; }
+   none. Řádek prstenec unese sám, i když je to tr.
+
+   Ruší se jen BARVA, ne celý obrys. etalon.css drží doktrínu "obrys je
+   přítomný pořád, v klidu průhledný" (oddíl Zaostření z klávesnice),
+   protože se tím dá měřit i bez fokusu; preview/projdi.js na to má
+   bránu, která po zaostření čte spočtený styl a padá, když je
+   outlineStyle "none". outline: none na tomhle odkazu tu bránu
+   spadlo: hlásila "obrys v klidu chybí: zakazky a.tb-cil", správně,
+   protože obrys doopravdy zmizel, jen se přesunul jinam a brána o tom
+   neví. outline-color na průhlednou nechá style i offset z etalon.css
+   na místě, takže brána vidí obrys dál, a na odkazu ho přesto není
+   vidět, protože ho nese řádek. */
+.tb .tb-cil:focus-visible { outline-color: transparent !important; }
 .tb .tb-radek:has(.tb-cil:focus-visible),
 .tb .tb-polozka:has(.tb-cil:focus-visible) {
   outline: var(--w-m) solid var(--prstenec, var(--akcent));
@@ -281,7 +292,14 @@
   border: 0;
   border-radius: var(--r-s);
   background: none;
-  color: var(--ink-3);
+  /* ink-2, ne ink-3: hlavička tabulky je ovládací prvek, ne popisek,
+     a na 12 bodech to i tak sedí těsně. Změřeno na sestavené appce,
+     Jobs, Noc: se ink-3 vyšla skutečná pixelová brána check.js na
+     4,43:1, tedy pod laťkou 4.5:1, ačkoliv token matematika sama tvrdí
+     6,27:1 (03-design.md, oddíl Druhé měření: token lže, jakmile
+     přes panel jde další vrstva). ink-2 v Noci je 9,96:1 na token
+     matematice, dost rezervy i po odečtení stejné penalizace. */
+  color: var(--ink-2);
   font: inherit;
   font-size: var(--t6);
   line-height: var(--t6-lh);
