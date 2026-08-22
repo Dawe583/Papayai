@@ -9427,23 +9427,11 @@ i.klesa {
   background: var(--track);
 }
 
-/* ============================================================
-   HLÁŠKA
-   Vysune se zpod lišty, chvíli stojí a zajede zpátky. Je to štítek,
-   který přístroj vyplázne, ne bublina.
-   ============================================================ */
-@keyframes hlaska-ven {
-  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
-  to { opacity: 1; transform: translateX(-50%); }
-}
-/* Zpátky pod lištu stejnou dráhou, ne prolnutím na místě. Štítek se
-   zatáhne, nezmizí. Kratší než příchod, protože zatažení pružinou je
-   vždycky rychlejší než vysunutí. */
-@keyframes hlaska-zpet {
-  from { opacity: 1; transform: translateX(-50%); }
-  to { opacity: 0; transform: translateX(-50%) translateY(10px); }
-}
-.hlaska.pryc { animation: hlaska-zpet 0.2s var(--ease) both; }
+/* HLÁŠKA. Starý mechanismus (klíčové snímky hlaska-ven/hlaska-zpet, jeden
+   štítek pod lištou) nahradil stoh v povel.js podle Sonneru, viz jeho
+   vlastní přechody v povel.css. Zbytek starých pravidel, tedy .hlaska
+   a spol. v app.css, patří vlastníkovi app.css, viz hlášení agenta
+   obrazovka: nemá k tomuhle souboru zápis. */
 
 /* ============================================================
    PŘÍRŮSTEK A ÚBYTEK V SEZNAMU

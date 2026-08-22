@@ -800,7 +800,7 @@ window.Etalon = window.Etalon || {};
     // Stane se to u rozpracované appky a u staré adresy v odkazu.
     if (!cil) {
       if (jmeno !== DOMOV && pohledy[DOMOV]) { jdi(DOMOV, null, true); return; }
-      rekni('No such screen');
+      window.Etalon.povel.chyba('No such screen');
       return;
     }
     if (jmeno === aktualni && id === arg) return;
@@ -888,7 +888,7 @@ window.Etalon = window.Etalon || {};
       el.classList.remove('rozbite');
     } catch (e) {
       el.classList.add('rozbite');
-      rekni('This screen failed to draw');
+      window.Etalon.povel.chyba('This screen failed to draw');
       if (window.console) console.error(jmeno, e);
     }
   }
@@ -917,43 +917,10 @@ window.Etalon = window.Etalon || {};
   // ============================================================
   // HLÁŠKA
   //
-  // Štítek, který přístroj vyplázne zpod lišty a po chvíli zatáhne
-  // zpátky stejnou dráhou. Nezhasíná na místě: zhasnutí na místě je
-  // prolnutí a to v appce nic nedělá. Klíčové snímky jsou v pohyb.css,
-  // odsud se jen nasazují a hlavně sundávají, protože odchod má výplň
-  // both a bez úklidu by štítek zůstal viset zaparkovaný pod lištou.
+  // Vlastní stoh podle Sonneru žije v povel.js (window.Etalon.povel.rekni
+  // a spol.), tenhle soubor ho jen volá. Bez závislosti na DOM prvku
+  // #hlaska: kontejner stohu si staví povel.js sám, viz postavStoh().
   // ============================================================
-
-  var hlaska = document.getElementById('hlaska');
-  var casovacHlasky = null;
-  var casovacUklidu = null;
-  var HLASKA_STOJI = 1900;
-  var HLASKA_ZPET = 240;   // 0.2 s zatažení v pohyb.css a rezerva
-
-  function schovejHlasku() {
-    hlaska.classList.remove('on');
-    hlaska.classList.add('pryc');
-    clearTimeout(casovacUklidu);
-    casovacUklidu = setTimeout(function () { hlaska.classList.remove('pryc'); }, HLASKA_ZPET);
-  }
-
-  function rekni(text) {
-    if (!hlaska) return;
-    clearTimeout(casovacHlasky);
-    clearTimeout(casovacUklidu);
-    // Štítek, který je zrovna venku, se kvůli další větě nezatahuje.
-    // Vyjede znovu, protože je to pořád jeden a týž štítek, jen se
-    // přesadil. Zatáhnout ho a hned zase vysunout by byl blik.
-    var venku = hlaska.classList.contains('on');
-    hlaska.classList.remove('pryc');
-    hlaska.textContent = text;
-    if (venku) {
-      hlaska.classList.remove('on');
-      void hlaska.offsetWidth;   // bez přepočtu by se příchod nespustil znovu
-    }
-    hlaska.classList.add('on');
-    casovacHlasky = setTimeout(schovejHlasku, HLASKA_STOJI);
-  }
 
   // ============================================================
   // VYSOUVACÍ PLOCHA
@@ -1498,14 +1465,14 @@ window.Etalon = window.Etalon || {};
         if (!text) return;
         D.novyZapis(text, 'psaní');
         Z.cvak('cedule');
-        rekni('Saved to Inbox');
+        window.Etalon.povel.hotovo('Saved to Inbox');
         jdi('hromadka');
       });
       return;
     }
     D.novyZapis('Recording ' + vterin + ' s', 'hlas');
     Z.cvak('cedule');
-    rekni('Saved, ' + vterin + ' s');
+    window.Etalon.povel.hotovo('Saved, ' + vterin + ' s');
     jdi('hromadka');
   }
 
@@ -1842,14 +1809,14 @@ window.Etalon = window.Etalon || {};
       stav, jen se smaže ruční zámek a režimy se vyhodnotí znovu. */
   function skinPodSystem() {
     var s = D.db.nastaveni.skin;
-    if (s !== 'skin-den' && s !== 'skin-noc') { rekni('Skin already follows the system'); return; }
+    if (s !== 'skin-den' && s !== 'skin-noc') { window.Etalon.povel.rekni('Skin already follows the system'); return; }
     D.nastav('skin', 'auto');
     nastavRezimy();
     // Stejný důvod jako ve skin(): posluchači zápisu kreslili nad
     // starou třídou.
     prekresli();
     Z.cvak('kov');
-    rekni('Skin follows the system');
+    window.Etalon.povel.hotovo('Skin follows the system');
   }
 
   /** Řádek Skin v patě boku. Ťuknutí je ruční přebití proti tomu, co je
@@ -1881,7 +1848,7 @@ window.Etalon = window.Etalon || {};
       var slo = D.db.nastaveni.skin !== 'skin-den' && D.db.nastaveni.skin !== 'skin-noc';
       skin(document.body.classList.contains('skin-noc') ? 'skin-den' : 'skin-noc');
       Z.cvak('kov');
-      if (slo) rekni('Skin set by hand, hold to put it back');
+      if (slo) window.Etalon.povel.hotovo('Skin set by hand, hold to put it back');
     });
   }
 
@@ -1895,8 +1862,8 @@ window.Etalon = window.Etalon || {};
   function sitStav() {
     document.body.classList.toggle('offline', navigator.onLine === false);
   }
-  window.addEventListener('online', function () { sitStav(); rekni('Back online'); });
-  window.addEventListener('offline', function () { sitStav(); rekni('No signal, your data is in the phone'); });
+  window.addEventListener('online', function () { sitStav(); window.Etalon.povel.rekni('Back online'); });
+  window.addEventListener('offline', function () { sitStav(); window.Etalon.povel.rekni('No signal, your data is in the phone'); });
 
   // ============================================================
   // NÁLEZY ZVENKU
@@ -2681,7 +2648,10 @@ window.Etalon = window.Etalon || {};
   window.Etalon.app = {
     jdi: jdi,
     zpet: zpet,
-    rekni: rekni,
+    // Hláška žije v povel.js, tenhle klíč zůstává jen kvůli rozhraní:
+    // nic ho dnes nevolá (ověřeno greppem přes moduly), ale mazat
+    // veřejné jméno z window.Etalon.app bez důvodu je zbytečné riziko.
+    rekni: window.Etalon.povel.rekni,
     dialog: dialog,
     vyber: vyber,
     plachta: plachta,

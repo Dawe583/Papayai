@@ -213,33 +213,10 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
   font-size: var(--t6);
 }
 
-/* ============================================================
-   HLÁŠKA. Krátká zpráva o tom, co appka právě udělala.
-   ============================================================ */
-.hlaska {
-  position: fixed;
-  left: 50%;
-  bottom: calc(122px + var(--sa-b));
-  transform: translateX(-50%);
-  z-index: 40;
-  padding: 12px 20px;
-  border-radius: 999px;
-  /* T6, ale bez jeho prokládání a bez verzálek: hláska je věta, ne štítek.
-     Vlastních 0.04em zůstává, drží tuš desky čitelnou na plné ploše. */
-  font-size: var(--t6);
-  line-height: var(--t6-lh);
-  letter-spacing: 0.04em;
-  color: var(--page);
-  background: var(--ink);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s var(--ease);
-  max-width: calc(100vw - 40px - var(--sa-l) - var(--sa-r));
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.hlaska.on { opacity: 1; animation: hlaska-ven 0.24s var(--ease); }
+/* Hláška, tedy krátká zpráva o tom, co appka právě udělala, žije od
+   22. srpna ve preview/povel.js (stoh podle Sonneru, docs/20-upgrade.md
+   B5). Starý mechanismus .hlaska/#hlaska, jednu větu s pevnou dobou,
+   nahradila plně, appka se dnes na .hlaska nikde neptá. */
 
 /* ============================================================
    VYSOUVACÍ PLOCHA. Místo systémového dialogu, protože ten by
@@ -1146,12 +1123,6 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
   }
   .app .plocha .stage > * { max-width: var(--celo); }
 
-  /* Štítek se vyplázne u dolní hrany okna. Na telefonu ho zvedá lišta,
-     tady žádná dole není. */
-  .app .hlaska {
-    bottom: calc(var(--s4) + var(--sa-b));
-    max-width: calc(100vw - 2 * var(--s4) - var(--sa-l) - var(--sa-r));
-  }
 
   /* ===== UKAZOVÁTKO =====
      Najetí má celý systém v etalon.css, tady přibývá jen to, co si

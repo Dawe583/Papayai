@@ -643,7 +643,6 @@ def sestav_appku(css: str) -> str:
 %s
 %s
 %s
-<div class="hlaska" id="hlaska"></div>
 %s
 %s
 %s
