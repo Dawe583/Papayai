@@ -205,13 +205,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return (location.hash || '').replace('#', '').split(':')[1] || null;
   }
 
-  /** Zakázka jednou řádkou. Když se název kryje s fází, píše se jednou:
-      poptávka jménem Poptávka nemá být Poptávka, poptávka. */
-  function popisPrace(z) {
-    var faze = D.FAZE[z.faze];
-    return z.nazev.toLowerCase() === faze ? velke(faze) : z.nazev + ', ' + faze;
-  }
-
   // ============================================================
   // PANEL ZANIKL
   //
@@ -235,22 +228,150 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // na stole, ale potlačená.
   // ============================================================
 
-  /** Řádek zakázky na ponku.
+  /* PONK JE OD 22. SRPNA TABULKA, NE RUČNĚ PSANÝ SEZNAM.
 
-      Přetížení, tedy prohnutá police a k ní text "46 z 44 hodin", je
-      pryč. Stálo výhradně na zapsaných hodinách proti odhadu a s evidencí
-      hodin nemá z čeho vzniknout. Funkce zdravi(), která ho počítala,
-      odešla s datovou vrstvou. */
-  function polozkaZakazky(z) {
-    var pod = popisPrace(z);
-    var tridy = 'item' + (z.faze === 7 || z.faze === 0 ? ' muted' : '');
-    return '<div class="' + tridy + '" data-go="zakazka" data-id="' + esc(z.id) + '">' +
-      '<div><div class="txt">' + esc(z.cislo + ' ' + D.jmenoKlienta(z.klient)) + '</div>' +
-      '<div class="sub">' + esc(pod) + '</div></div>' +
-      // Cena se píše jen u toho, co na stole opravdu leží. Péče je
-      // doplacená a poptávka ještě není zakázka, tam by číslo lhalo.
-      (z.cena && z.faze < 6 ? '<span class="side txt tab">' + cislo(z.cena) + '</span>' : '') +
-      '</div>';
+     Do téhle chvíle tu stála funkce polozkaZakazky(), která skládala
+     <div class="item"> s číslem, klientem, podřádkem "název, fáze"
+     a částkou vpravo, a k ní popisPrace(). Řadit se nedalo ničím
+     a filtrovat jedině podle majitele. Plán (docs/20-upgrade.md, vlna 2,
+     agent C3) slibuje "seznam zakázek dostane tabulku z B3 s řazením
+     a filtrem"; nedostal ji proto, že tomu agentovi seznam souborů
+     jmenoval 40-obchod.js, jenže Jobs kreslí tenhle modul.
+
+     Kreslí to tedy MODEL z preview/tabulka.js a přináší, co tu nebylo:
+     třístavové řazení nad všemi čtyřmi sloupci, textový filtr nad
+     názvem, přilepenou hlavičku, šipky vlevo a vpravo mezi hlavičkami,
+     návrat zaostření po překreslení a pád na dvouřádkovou položku pod
+     480 body šířky HOSTITELE. Slot data-p="seznam" je přímý potomek
+     plochy, takže na telefonu měří 370 bodů (režim seznam) a na stole
+     ČELO, tedy dvě dráhy: změřeno 733,4 bodu na 1440 (režim tabulka).
+     Třída .tabulka se hostiteli vědomě NEDÁVÁ: vzala by si všech pět
+     sloupců desky (app.css, oddíl Široký obsah) a tři BOKY by spadly
+     pod ni do sloupců 1 až 3, takže by dva sloupce zůstaly prázdné,
+     což zakazuje rozhodnutí 1 z docs/20-upgrade.md.
+
+     CO SE PŘESTALO KRESLIT A PROČ TO NENÍ ZTRÁTA. Řádek péče a poptávky
+     nesl třídu .muted, tedy potlačenou tuš. Model třídu na řádek
+     nezná a dopisovat mu ji by znamenalo sáhnout do cizího souboru.
+     Nahrazuje ji sloupec Phase, který nese fázi jménem, ne odstínem:
+     štítek řekne Care i Inquiry doslova, kdežto potlačená tuš říkala
+     jenom "něco z těch dvou". Informace tím přibyla, ne ubyla.
+
+     Podřádek "název, fáze" se rozpadl na dva sloupce, takže funkce
+     popisPrace() odešla s ním. Zanikl s ní jediný její případ, totiž
+     poptávka jménem Poptávka psaná jednou; v tabulce stojí jméno ve
+     sloupci Job a fáze ve sloupci Phase, což jsou dvě různé veličiny
+     a opakováním slova se z nich nestane jedna. */
+
+  // Model tabulky. Vrstva se skládá před moduly (build.py, seznam
+  // vrstev u sestavení skriptu), takže tu při načtení je; null se hlídá
+  // kvůli ořezanému sestavení, kde by chybějící vrstva shodila celou
+  // obrazovku místo jednoho bloku.
+  var T = window.Etalon.tabulka || null;
+
+  /* Odkdy má ponk filtrační pole. Číslo je změřené na sestavené appce
+     na 402 bodech, ne odhadnuté: pole i s mezerou pod sebou měří 75
+     bodů, dvouřádková položka seznamu 69,6 bodu (na 1440 řádek tabulky
+     45,3). Filtr, který sjede na jednu zakázku, tedy ušetří (n-1) krát
+     69,6 a začne se vyplácet od druhého řádku výš. Práh je přesto tři:
+     nad dvěma zakázkami se hledat nemusí, protože obě jsou vidět naráz,
+     a pole nad nimi by bylo nábytek. Je to totéž číslo a týž výpočet
+     jako u tabulky po lidech v 75-report.js, jen s vyšším řádkem. */
+  var FILTR_OD = 3;
+
+  /** Barva štítku fáze. Akcent nese jenom to, na čem se doopravdy dělá,
+      tedy záloha, stavba a předání (D.FAZE, indexy 3 až 5). Poptávka
+      a hovor jsou cizí rozhodnutí, nabídka čeká na klienta a péče je
+      doplacená: na žádné z nich nic neběží, tak nesvítí. Je to táž
+      trojice, jakou nese statický výpis ve fragmentu (Build s akcentem,
+      Proposal a Care bez něj). */
+  function barvaFaze(i) {
+    return (i >= 3 && i <= 5) ? ' akcent' : '';
+  }
+
+  // Od téhle fáze dál cena na ponku nestojí. Doplacená zakázka je
+  // v zásuvce a péče je doplacená taky, takže by číslo u obojího lhalo
+  // o tom, co na stole leží. Bere se z pořadí v D.FAZE, ne šestkou
+  // natvrdo: pořadí fází je závazné a jméno se čte líp než index.
+  var FAZE_ZAPLACENO = D.FAZE.indexOf('paid');
+
+  /** Sloupce ponku. Skládají se při každém kreslení, protože počet
+      řádků rozhoduje o filtračním poli; model si z definice bere jen
+      to, co se změnilo, a řazením ani stranou tím nehne. */
+  function sloupcePonku(radky) {
+    return [
+      // Číslo a název v jednom sloupci: číslo je jméno zakázky v řeči
+      // faktur a bez něj se řádek nedá odkázat. Řadí se přirozeně, tedy
+      // 006 před 010, o což se stará alfanumerická porovnávačka modelu.
+      { klic: 'nazev', popisek: 'Job', vSeznamu: 'hlavni',
+        filtr: radky.length >= FILTR_OD, filtrPopisek: 'Find a job',
+        hodnota: function (z) { return z.cislo + ' ' + z.nazev; } },
+      { klic: 'klient', popisek: 'Client',
+        hodnota: function (z) { return D.jmenoKlienta(z.klient); } },
+      // Fáze je stav, tak nese barvu. Řadí se podle POŘADÍ v D.FAZE, ne
+      // podle jména: pořadí fází je trychtýř a abecední Build, Call,
+      // Care, Deposit by z něj udělala náhodu. Začíná se vzestupně,
+      // tedy od začátku trychtýře; model by u čísla sám začal sestupně.
+      { klic: 'faze', popisek: 'Phase', vSeznamu: 'akce', prvni: 'asc',
+        text: function (h) { return velke(D.FAZE[h]); },
+        bunka: function (h) {
+          return '<span class="q-chip mala' + barvaFaze(h) + '">' +
+            esc(velke(D.FAZE[h])) + '</span>';
+        } },
+      // Cena se píše jen u toho, co na stole opravdu leží, viz
+      // FAZE_ZAPLACENO. V seznamu nad ní nestojí hlavička sloupce, tak
+      // si veze jednotku s sebou: holých 60,000 vedle jména klienta by
+      // mohlo být cokoliv.
+      { klic: 'cena', popisek: 'Value', zarovnani: 'vpravo',
+        hodnota: function (z) {
+          return z.cena && z.faze < FAZE_ZAPLACENO ? z.cena : 0;
+        },
+        text: function (h) { return h ? cislo(h) : ''; },
+        bunka: function (h, z, rezim) {
+          if (!h) return '';
+          return esc(rezim === 'seznam' ? cislo(h) + ' Kč' : cislo(h));
+        } }
+    ];
+  }
+
+  /** Ponk. Kreslí ho model, tenhle soubor mu jen podává data.
+
+      Prázdný ponk tabulku nedostane: hlavička se čtyřmi tlačítky řazení
+      nad ničím je nábytek a věta se značkou modulu řekne, co s tím.
+      Zápis do hostitele je zároveň jediné místo, ze kterého build.py
+      pozná, že je slot psaný (funkce psane_pres_promennou), a vypíchne
+      z ostré appky statický výpis; ten ve fragmentu stojí kvůli galerii,
+      která moduly nespouští. */
+  function kresliPonk(el, radky) {
+    var host = p(el, 'seznam');
+    if (!host) return;
+    if (!T || !radky.length) {
+      if (host.__tabulka) host.__tabulka.zrus();
+      slozeni(host, prazdno('Nothing on the bench',
+        'Start the first job. Nothing gets invoiced without one.', 'zakazky'));
+      return;
+    }
+    // Otisk prázdné věty musí zmizet, protože hostitele si od téhle
+    // chvíle drží model. Kdyby zůstal, slozeni() by při návratu na
+    // prázdný ponk porovnalo tentýž řetězec a nenapsalo by nic.
+    host.dataset.slozeno = '';
+    T.sestav(host, {
+      popis: 'On the bench',
+      sloupce: sloupcePonku(radky),
+      data: radky,
+      // Identita řádku je zakázka, ne pořadí: podle ní model pozná, že
+      // se týž řádek po přeřazení jen přesunul (a přejede), a že se mu
+      // změnila cena nebo fáze (a buňka se prosvětlí).
+      klic: function (z) { return z.id; },
+      // Výchozí je fáze vzestupně, tedy pořadí trychtýře. Je to totéž
+      // pořadí, jaké tu leželo do dneška (živé napřed, péče na konci),
+      // jen dovnitř seřazené: zive() vrací fáze 0 až 5 a vPeci() fázi 7.
+      razeni: { klic: 'faze' },
+      odkaz: function (z) {
+        return { kam: 'zakazka', id: z.id, popis: z.cislo + ' ' + z.nazev };
+      },
+      prazdnoFiltr: 'No job matches'
+    });
   }
 
   /* FILTR JÁ A VŠICHNI NAD PONKEM.
@@ -392,14 +513,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pisTise(el, 'soucet', cislo(soucet));
       kresliFiltr(el, D.jsouCizi(vseZive.concat(vsePece)));
 
-      // Prázdno mluví řečí téhle obrazovky. Nahoře stojí Na stole, tak se
-      // i tady leží na stole. Ponk je zavržené jméno appky z 01-koncept.md,
-      // ne slovo, kterému má rozumět někdo mimo dílnu.
-      seznam(p(el, 'seznam'), zive.concat(pece).map(function (z) {
-        return { klic: z.id, kod: polozkaZakazky(z) };
-      }), prazdno('Nothing on the bench',
-        'Start the first job. Nothing gets invoiced without one.',
-        'zakazky'));
+      // Živé a péče jsou jedna hromada, protože ponk je jeden stůl.
+      // Do dneška je držel pohromadě zápis zive().concat(pece), od
+      // téhle chvíle je uvnitř seřadí sloupec Phase; péče má v D.FAZE
+      // index 7, tedy poslední, takže zůstává na konci.
+      kresliPonk(el, zive.concat(pece));
 
       var archiv = D.archiv();
       var zasuvka = p(el, 'zasuvka');

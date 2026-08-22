@@ -1,25 +1,58 @@
 /* ============================================================
    Etalon, rozdělovník. Obrazovka Board, oddíl 1 v docs/15.
 
-   Kdo co dělá. Sloupec je člověk a od 20. srpna je ten sloupec KARTA
-   (q-karta z preview/knihovna.css), ne dráha matice. Důvod je změřený,
-   ne vkusový: v matici se na telefonu kreslil jeden sloupec a na stole
-   všechny, takže brána preview/shoda.js hlásila 16 tlačítek proti 30,
-   10 štítků proti 15 a 24 buněk mřížky proti 42. Byly to dvě kompozice
-   jedné obrazovky a doktrína je zakazuje (docs/03-design.md).
+   Kdo co dělá. Řádek je kus práce, sloupec je údaj o něm, a od 22. srpna
+   to kreslí MODEL z preview/tabulka.js, ne tenhle soubor. Plán to slibuje
+   jménem (docs/20-upgrade.md, vlna 1, B3: "Rozdělovník a Report jedou
+   přes nový model"), tabulka.js si Rozdělovník dokonce nese jako ukázku
+   v hlavičce, a přesto tu do téhle chvíle stály karty a v celém modulu
+   nebylo ani jedno volání Etalon.tabulka.
 
-   Karta nese q-osoba (podobizna, jméno, počet prací), q-pruh
-   s vytížením a q-seznam řádků, ve kterých stav nese q-chip. Barva je
-   jen tam, kde něco znamená: hoří je pozor, dělá se akcent, čeká a
-   nepřiřazeno zůstávají bez barvy. Slovo ve štítku stojí vždycky, jas
-   ani barva sama informaci nést nesmí.
+   CO SE 22. SRPNA ZMĚNILO A CO TO STÁLO
+
+   Od 20. srpna byl sloupec KARTA: jedna na člověka, poslední na práci
+   bez majitele, v hlavě podobizna s iniciálou, jméno, počet prací
+   a vytížení v procentech, pod hlavou pruh a v těle řádky práce. Bylo
+   to postavené proti matici, která měla na telefonu jednu dráhu a na
+   stole všechny, a jako oprava té vady to platilo: brána shody spadla
+   z devíti rozdílů na nulu.
+
+   Karta ale dělala ručně přesně to, co model umí za všechny: skládala
+   řádek práce, řadila ho podle naléhavosti a na úzké desce ho lámala do
+   dvou řádek. Co karta neuměla a model umí, je vypsané tady, protože
+   z toho plyne, proč se to vyplatilo:
+
+     řazení tří stavů    podle práce, majitele i stavu, třetí stisk vrací
+                         výchozí pořadí podle naléhavosti
+     filtr nad sloupcem  hledá v čísle i jménu práce, prázdný se sundá
+     přilepená hlavička  při rolování drží popisky sloupců u horní hrany
+     klávesnice          šipky vlevo a vpravo mezi hlavičkami, Home
+                         a End na kraje, po přeřazení se zaostření vrací
+                         na tutéž hlavičku
+     přesun řádku        FLIP, tedy řádek po přeřazení dojede na nové
+                         místo, místo aby se překreslil
+     jedna kompozice     pod 480 body šířky se řádek sám složí na
+                         dvouřádkovou položku, tedy na to, co karta
+                         kreslila napevno
+
+   CO SE ZTRATILO A KAM SE TO PŘESUNULO. Karta seskupovala práci po
+   lidech a nesla u každého vytížení. V tabulce je majitel sloupec, tedy
+   se to seskupení vyrábí řazením podle majitele; vytížení odešlo do
+   BOKU, do bloku By person, kde stojí u každého člověka počet prací
+   a pod ním pruh s jeho podílem. Neztratil se tím ani jeden údaj a dva
+   přibyly: v boku je vidět i člověk, který nemá nic (karta s prázdným
+   tělem se ztrácela mezi plnými), a součet přes všechny lidi.
+
+   Podobizna s iniciálou zanikla. Nesla první písmeno jména, které
+   stálo hned vedle ní, tedy tutéž informaci podruhé, a v boku o 270
+   bodech by z řádku ukousla 32 bodů šířky.
 
    Nová data pro to nevznikají: skládá se to z rozdělané zakázky
    a nesplněného slibu, tedy z toho, co majitele má už podle
    docs/14-tym.md. Počítá to Etalon.data.rozdelovnik(), tenhle soubor
    kreslí a obsluhuje dvě gesta.
 
-   TO NEJDŮLEŽITĚJŠÍ, CO O TÉHLE OBRAZOVCE MUSÍ BÝT VIDĚT: karty se plní
+   TO NEJDŮLEŽITĚJŠÍ, CO O TÉHLE OBRAZOVCE MUSÍ BÝT VIDĚT: řádky se plní
    z dat, která leží v tomhle přístroji, ne v týmu. Max u sebe uvidí
    svoje zakázky, ne Davidovy, protože appka nemá server a mít ho nemá.
    Ta věta stojí v prázdném stavu obrazovky, kde ji čte ten, kdo desku
@@ -31,9 +64,12 @@
      ťuknutí do řádku    výběr, kdo to dělá, i s volbou nikomu
      podržení řádku      práce se posune dál
 
-   Přiřazení ťuknutím do prázdného průsečíku zaniklo s maticí: prázdný
-   průsečík už neexistuje, protože sloupec není dráha, ale karta. Cesta
-   ke komukoli i k nikomu vede dál, jen se otevře výběrem.
+   Řádek je proto cíl s vlastní obsluhou (volba klik modelu), ne odkaz
+   na obrazovku: model umí obojí, ale data-go by rám odvedl do detailu
+   zakázky a výběr majitele by odsud zmizel. Přístupné jméno řádku
+   (jméno práce, majitel, stav) se přesto předává volbou odkaz, která
+   vrací POUZE popis, bez kam a id. Bez ní by odečítač přečetl řádek
+   jako holý odkaz bez jména.
 
    POSUN DÁL je u každého druhu něco jiného, protože stav je odvozený,
    ne uložený. Zakázka se posune o fázi (posunFazi), slib se odškrtne
@@ -43,12 +79,13 @@
    posunout dá, a řekne se to nahlas.
 
    Klávesnicí se posouvá v detailu zakázky, ne odsud: dlouhý stisk
-   klávesnice nemá. Do detailu vede jméno karty? Ne: vede tam výběr,
-   protože řádek je jedna úchytka a dvě role na jednom cíli se pod
-   prstem pletou.
+   klávesnice nemá. Řazení a filtr klávesnici mají celé, obsluhuje je
+   model.
 
    Kresli() se smí spustit kolikrát chce a musí skončit vždycky stejně.
-   Obsah se proto skládá do řetězce a zapisuje se, jen když se změnil.
+   Model je na to psaný (druhé sestavení převezme nová data a řazení ani
+   stranu neztratí), zbytek obrazovky se skládá do řetězce a zapisuje se,
+   jen když se změnil.
    ============================================================ */
 
 window.Etalon = window.Etalon || {};
@@ -60,12 +97,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var D = window.Etalon.data;
   var O = window.Etalon.obrazovky;
 
+  /* Model tabulky. Vrstva se skládá před moduly (build.py, seznam vrstev
+     u sestavení skriptu), takže tu při načtení je; null se hlídá kvůli
+     ořezanému sestavení, kde by chybějící vrstva shodila celou obrazovku
+     místo jednoho bloku. Bez modelu zůstane na desce prázdný stav, tedy
+     věta a cesta k první práci, ne bílé místo. */
+  var T = window.Etalon.tabulka || null;
+
   // Pohyb a zvuk jsou volitelné vrstvy. V sestavení jsou vždycky, ale
   // obrazovka se o ně nesmí opřít: bez nich musí stav naskočit, ne
   // zmizet. Náhrady proto končí ve stejném stavu, jen okamžitě.
   var P = window.Etalon.pohyb || {
     zamitni: function () {},
-    lamely: function () {},
     zmena: function (el, t) { if (el) el.textContent = t; },
     bezPohybu: function () { return true; }
   };
@@ -97,19 +140,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return el;
   }
 
-  /** Co se má rozjet, až obrazovka dosedne, ne při každém překreslení.
-      Rám kreslí a příchod obrazovky pouští hned za kreslením, takže se
-      v kresli() o něm ještě neví. Fronta mikroúloh doběhne na konci téhož
-      kroku, tedy už po příchodu a ještě před vykreslením snímku: třída
-      příchodu v tu chvíli na ploše leží a nic mezitím neproblikne. */
-  function priPrichodu(el, co) {
-    if (!window.Promise) return;
-    Promise.resolve().then(function () {
-      var plocha = el.querySelector('.stage') || el;
-      if (plocha.classList.contains('najezd')) co();
-    });
-  }
-
   /** Do značek nesmí nic syrového. Jména lidí i názvy zakázek se píšou
       rukou a majitel se navíc může jmenovat po značce, kterou by
       prohlížeč vzal vážně. */
@@ -137,44 +167,33 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
-  // KARTY
-  //
-  // Karta je člověk a k lidem patří ještě jedna na práci bez majitele.
-  // Kreslí se vždycky, i prázdná: prázdno je platný stav, ne chyba, a bez
-  // té karty by se práce nedala odebrat zpátky nikomu.
-  //
-  // STROP SLOUPCŮ TU UŽ ŽÁDNÝ NENÍ. V matici byl (pět sloupců, jinak se
-  // popisky dotknou), protože sloupce se dělily o šířku plochy. Karty
-  // stojí pod sebou, takže se o šířku nedělí a šestý člověk nic
-  // nerozbije, jen přibude karta.
+  // ŘÁDEK PRÁCE
   // ============================================================
 
-  function sloupce(r) {
-    return r.lide.concat([r.nepriradeno]);
-  }
+  /** Identita řádku pro model. Druh se do klíče musí připsat: zakázka
+      a slib mají vlastní číselné řady a z006 může být obojí. Podle klíče
+      pozná model přesun (řádek přejede) i změnu hodnoty (buňka se
+      prosvětlí) a tenhle soubor podle něj najde řádek pod prstem. */
+  function klicRadku(radek) { return radek.druh + ':' + radek.id; }
 
-  function dlouheJmeno(s) { return s.id ? s.jm : 'Unassigned'; }
+  /** Sbírka v databázi, do které řádek patří. Data mluví o druhu
+      jednotného čísla (zakazka, slib), prirad() a db o sbírce
+      (zakazky, sliby). Převod stojí na jednom místě, aby se ta dvě
+      jména nikde nepletla. */
+  function sbirka(radek) { return radek.druh === 'slib' ? 'sliby' : 'zakazky'; }
 
-  /** Iniciála do podobizny. Bere se první znak jména, ne dva: česká
-      jména v nastavení jsou křestní, tedy jedno slovo, a druhý znak by
-      byla náhoda. Karta bez majitele nese tečku, protože nikdo iniciálu
-      nemá a otazník by se četl jako chyba. */
-  function iniciala(s) {
-    if (!s.id) return '&middot;';
-    var jm = String(s.jm || '').trim();
-    return jm ? esc(jm.charAt(0).toUpperCase()) : '&middot;';
-  }
-
-  /** Řádky karty ve stejném pořadí, v jakém je seřadil rozdelovnik():
-      hoří, dělá se, čeká. Přihrádka je má rozdělené do tří polí, takže
-      se jen spojí a nic se neřadí podruhé. */
-  function radkyKarty(s) {
-    return s.hori.concat(s.dela, s.ceka);
+  /** Jméno majitele do sloupce. Práce bez majitele se v tabulce
+      nepozná mezerou, ale slovem: prázdná buňka se čte jako chyba
+      dat, kdežto Unassigned je stav, na který se dá ťuknout a změnit
+      ho. Karta to říkala nadpisem sloupce, tabulka to říká v buňce. */
+  function majitel(radek) {
+    return radek.kdo ? (radek.jmeno || String(radek.kdo)) : 'Unassigned';
   }
 
   /** Barva štítku stavu. Barva se objeví jen tam, kde něco znamená:
       hoří je pozor, dělá se akcent, čeká nemá barvu žádnou a práce bez
-      majitele taky ne. Slovo ve štítku stojí vždycky, viz hlavička. */
+      majitele taky ne. Slovo ve štítku stojí vždycky, jas ani barva
+      sama informaci nést nesmí (docs/03-design.md, Přístupnost). */
   function barvaStavu(stav, ma) {
     if (!ma) return '';
     if (stav === 'hori') return ' pozor';
@@ -182,90 +201,127 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return '';
   }
 
-  function polozka(radek, s, nazvy) {
-    var ma = !!s.id;
-    var stav = nazvy[radek.stav] || '';
-    var popis = radek.nazev + ', ' + dlouheJmeno(s) + ', ' + stav;
-    var jm = (radek.cislo ? radek.cislo + ' ' : '') + radek.nazev;
-    return '<button class="q-polozka klik" type="button"' +
-      ' data-akce="cil" data-druh="' + esc(radek.druh === 'slib' ? 'sliby' : 'zakazky') + '"' +
-      ' data-id="' + esc(radek.id) + '" data-kdo="' + esc(s.id) + '"' +
-      (ma ? ' data-ma="ano"' : '') +
-      ' aria-label="' + esc(popis) + '">' +
-      '<span class="telo">' +
-      '<span>' + esc(jm) + '</span>' +
-      (radek.popis ? '<span class="druhy">' + esc(radek.popis) + '</span>' : '') +
-      '</span>' +
-      '<span class="akce"><span class="q-chip mala' + barvaStavu(radek.stav, ma) +
-      ' prijel">' + esc(stav) + '</span></span>' +
-      '</button>';
+  /* Odkdy má tabulka filtrační pole. Číslo je změřené na sestavené appce
+     na 402 bodech: pole i s mezerou pod sebou stojí 75 bodů a položka
+     seznamu 53. Filtr, který sjede na jednu práci, tedy ušetří (n-1)
+     krát 53 a začne se vyplácet teprve u tří řádků; nad dvěma jmény by
+     si vzal víc místa, než kolik kdy může vrátit, a to je nábytek.
+     Totéž číslo a týž důvod má Report (FILTR_OD v 75-report.js), a je
+     to schválně: dvě tabulky v jedné appce nemají mít dvě různé meze,
+     odkdy se v nich dá hledat. */
+  var FILTR_OD = 3;
+
+  /** Sloupce tabulky. Definice se skládá při každém kreslení, protože
+      o filtru rozhoduje počet řádků a o pořadí stavů data; model si
+      z ní bere jen to, co se změnilo, a řazení ani stranu tím
+      neztratí. */
+  function sloupceTabulky(r) {
+    var poradiStavu = r.stavy || ['hori', 'dela', 'ceka'];
+    return [
+      // Číslo zakázky patří ke jménu, ne do vlastního sloupce: slib
+      // číslo nemá a sloupec, který je u poloviny řádků prázdný, je
+      // sloupec navíc. Filtr proto hledá v obojím naráz.
+      { klic: 'nazev', popisek: 'Work', vSeznamu: 'hlavni',
+        filtr: r.kolik >= FILTR_OD, filtrPopisek: 'Find work',
+        hodnota: function (x) {
+          return (x.cislo ? x.cislo + ' ' : '') + x.nazev;
+        } },
+      /* Kontext práce, tedy klient a k němu fáze u zakázky nebo termín
+         u slibu. Skládá ho rozdelovnik() do jednoho pole (popis),
+         takže se tu nedá rozdělit na dva sloupce, aniž by se ta věta
+         parsovala zpátky. Řadit se proto nedá: je to složenina ze dvou
+         různých veličin a řazení by polovinu řádků seřadilo podle
+         klienta a druhou podle data, což nikdo nevysvětlí. Ušetří to
+         zároveň čtvrté tlačítko v liště řazení, které se na 370 bodech
+         láme na druhý řádek (změřeno: tři tlačítka 268 bodů, čtyři
+         320 a lišta má 370 mínus odsazení). */
+      { klic: 'popis', popisek: 'Context', radit: false },
+      { klic: 'kdo', popisek: 'Owner', hodnota: majitel },
+      /* Stav vpravo, tedy tam, kde ho měla karta. Řadí se podle
+         naléhavosti, ne podle abecedy: in progress, urgent, waiting je
+         pořadí slov, kdežto hoří, dělá se, čeká je pořadí, ve kterém se
+         ta práce má brát, a to je jediné pořadí, které o stavu něco
+         říká. Je to táž řada, podle jaké řadí rozdelovnik(), takže
+         první stisk hlavičky vrátí výchozí pořadí tabulky. */
+      { klic: 'stav', popisek: 'State', vSeznamu: 'akce', zarovnani: 'vpravo',
+        hodnota: function (x) { return r.nazvyStavu[x.stav] || x.stav; },
+        radit: function (ha, hb, a, b) {
+          return poradiStavu.indexOf(a.stav) - poradiStavu.indexOf(b.stav);
+        },
+        bunka: function (h, x) {
+          return '<span class="q-chip mala' + barvaStavu(x.stav, !!x.kdo) + '">' +
+            esc(h) + '</span>';
+        } }
+    ];
   }
 
-  /** Vytížení, tedy podíl té karty na vší rozdělané práci. Je to podíl,
-      ne odhad času: appka hodiny nezapisuje a tvářit se, že ví, jak je
-      kdo zavalený, by byla lež o cizí práci. Nad prázdnou deskou se
-      nepočítá vůbec, karty tam žádné nejsou. */
-  function vytizeni(s, celkem) {
-    return celkem ? Math.round(s.kolik / celkem * 100) : 0;
+  // ============================================================
+  // PRÁZDNÁ DESKA
+  //
+  // Prázdno je hlavní stav, protože appka se otevírá prázdná. Musí říct,
+  // odkud se práce bere, a nabídnout první krok: ručně se do rozdělovníku
+  // nepíše, tak by rada "přidej řádek" lhala. Sem patří i věta o tom, čí
+  // data to jsou: čte ji ten, kdo desku vidí poprvé, a plné desce nebere
+  // vzduch.
+  //
+  // Nekreslí ho model. Prázdná tabulka je v modelu jedna věta v řádku
+  // (volba prazdno) a to je správně pro tabulku, do které se člověk
+  // vrátí; tady je prázdno stav, se kterým se appka otevírá, tedy
+  // obrazovka sama. Značka i cesta ven proto zůstávají tady a tabulka
+  // se v tu chvíli nekreslí vůbec.
+  // ============================================================
+
+  function prazdnaDeska() {
+    return prazdno('Nothing to divide',
+      'The roster fills itself from live jobs and unkept promises, ' +
+      'from what lies in this device. Rows show up once there is work.',
+      'board') +
+      '<div class="center mt3">' +
+      '<button class="q-btn plny akcent" type="button" data-go="nova">New job</button></div>';
   }
 
-  function karta(s, r) {
-    var radky = radkyKarty(s);
-    var podil = vytizeni(s, r.kolik);
-    return '<div class="q-karta">' +
-      '<div class="q-karta-hlava">' +
-      '<span class="q-osoba">' +
-      '<span class="q-avatar mala prijel">' + iniciala(s) + '</span>' +
-      '<span class="telo">' +
-      '<span class="jmeno">' + esc(dlouheJmeno(s)) + '</span>' +
-      '<span class="popis">' + D.kusy(s.kolik, 'work item') + '</span>' +
-      '</span></span>' +
-      '<span class="vytizeni">' + podil + ' %</span></div>' +
-      // Pruh je táž hodnota podruhé, jen délkou místo číslem, tak se
-      // popisek nad ním nekreslí a slovo nese aria-label pro odečítač.
-      '<div class="q-pruh" role="img" aria-label="Load ' + podil + ' percent">' +
-      '<i class="dil" style="--hodnota:' + podil + '%"></i></div>' +
-      '<div class="q-seznam">' +
-      (radky.length
-        ? radky.map(function (x) { return polozka(x, s, r.nazvyStavu); }).join('')
-        : '<div class="q-polozka"><span class="telo">' +
-          '<span class="druhy">Nothing yet</span></span></div>') +
-      '</div></div>';
-  }
+  // ============================================================
+  // BOK
+  // ============================================================
 
-  function karty(r, sl) {
-    if (!r.kolik) {
-      // Prázdno je hlavní stav, protože appka se otevírá prázdná.
-      // Musí říct, odkud se práce bere, a nabídnout první krok: ručně
-      // se do rozdělovníku nepíše, tak by rada "přidej řádek" lhala.
-      // Sem patří i věta o tom, čí data to jsou: čte ji ten, kdo desku
-      // vidí poprvé, a plné desce nebere vzduch.
-      return prazdno('Nothing to divide',
-        'The roster fills itself from live jobs and unkept promises, ' +
-        'from what lies in this device. Cards show up once there is work.',
-        'board') +
-        '<div class="center mt3">' +
-        '<button class="q-btn plny akcent" type="button" data-go="nova">New job</button></div>';
-    }
-    return '<div class="sloupce">' +
-      sl.map(function (s) { return karta(s, r); }).join('') +
+  /** Rozpad hlavního čísla po lidech, do BOKU. Tabulka je seřazená podle
+      naléhavosti, ne podle lidí, takže z ní nejde přečíst, kdo kolik má;
+      seskupení se v ní vyrábí až řazením podle majitele. Tenhle blok to
+      říká rovnou a přidává dvě věci, které karta neuměla: člověka, který
+      nemá nic (v kartách to byla prázdná karta mezi plnými), a podíl
+      každého na vší rozdělané práci.
+
+      Pruh je podíl, ne odhad času: appka hodiny nezapisuje a tvářit se,
+      že ví, jak je kdo zavalený, by byla lež o cizí práci. Číslo vedle
+      jména je počet prací, ne procento, protože procento se z počtu
+      a hlavního čísla nahoře dopočítá, kdežto z procenta počet ne;
+      podíl nese pruh délkou a odečítači ho řekne jeho aria-label. */
+  function poLidech(r, sl) {
+    if (!r.kolik) return '';
+    return '<span class="lbl">By person</span>' +
+      '<div class="list tight mt1">' +
+      sl.map(function (s) {
+        var podil = r.kolik ? Math.round(s.kolik / r.kolik * 100) : 0;
+        var jm = s.id ? s.jm : 'Unassigned';
+        return '<div class="row"><span class="k">' + esc(jm) + '</span>' +
+          '<span class="v tab">' + s.kolik + '</span></div>' +
+          '<div class="q-pruh" role="img" aria-label="' + esc(jm) +
+          ', load ' + podil + ' percent">' +
+          '<i class="dil" style="--hodnota:' + podil + '%"></i></div>';
+      }).join('') +
       '</div>';
   }
 
-  /** Rozpad hlavního čísla po stavech, do BOKU. Karty jsou seřazené po
-      lidech, takže z nich nejde přečíst to druhé dělení, tedy kolik z té
-      práce hoří a kolik čeká. Je to čtení K hlavnímu číslu, ne jeho
-      opis: nahoře stojí součet, tady tři sčítance.
+  /** Rozpad hlavního čísla po stavech, do BOKU. Je to čtení K hlavnímu
+      číslu, ne jeho opis: nahoře stojí součet, tady tři sčítance.
 
       Nad prázdnou deskou se nekreslí. Tři nuly pod sebou nejsou rozpad,
       je to prázdno napsané potřetí. */
-  function poStavech(r, sl) {
+  function poStavech(r) {
     if (!r.kolik) return '';
     var poc = { hori: 0, dela: 0, ceka: 0 };
-    sl.forEach(function (s) {
-      poc.hori += s.hori.length;
-      poc.dela += s.dela.length;
-      poc.ceka += s.ceka.length;
+    r.radky.forEach(function (x) {
+      if (poc[x.stav] !== undefined) poc[x.stav]++;
     });
     return '<span class="lbl">By state</span>' +
       '<div class="list tight mt1">' +
@@ -332,9 +388,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         '<span class="v tab">' + D.kusy(pocet, 'commit') + '</span></div>';
     }).join('');
     var kdy = t.kdy ? ', collected ' + D.datum(t.kdy) : '';
-    // Linka tady není přetažená přes celou plochu jako nad kartami:
+    // Linka tady není přetažená přes celou plochu jako nad tabulkou:
     // na desce leží tenhle oddíl v úzkém sloupci a přetažení by ho
-    // useklo o kus dřív, než končí poslední karta.
+    // useklo o kus dřív, než končí poslední řádek.
     //
     // Pruh je zároveň vstup na celou obrazovku GitHub: tady je jen
     // jméno, větev a počet, celý přístroj (týdny, repozitáře, fronty)
@@ -342,7 +398,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return '<div class="rule mt4"></div>' +
       '<span class="lbl mt3">Shared, from GitHub' + esc(kdy) + '</span>' +
       '<div class="list tight mt2" data-go="github">' + radky + '</div>' +
-      '<span class="lbl mt2">Same for the whole team, unlike the cards</span>';
+      '<span class="lbl mt2">Same for the whole team, unlike the rows</span>';
   }
 
   // ============================================================
@@ -351,12 +407,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Řádek je úchytka práce. Ťuknutím se otevře výběr, protože jedině
       z něj vede cesta ke komukoli, i k nikomu. */
-  function zeptejSeKdo(b) {
+  function zeptejSeKdo(radek) {
     var a = A();
     if (!a) return;
-    var druh = b.dataset.druh;
-    var id = b.dataset.id;
-    var ted = b.dataset.kdo || '';
+    var ted = radek.kdo || '';
     var volby = D.lide().map(function (c) {
       return {
         nadpis: c.jm,
@@ -367,7 +421,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     volby.push({ nadpis: 'Nobody', pod: 'the work stays unassigned', kdo: '' });
     a.vyber('Who is doing it', volby, function (v) {
       if (v.kdo === ted) return;
-      D.prirad(druh, id, v.kdo);
+      D.prirad(sbirka(radek), radek.id, v.kdo);
       Z.cvak('kov');
       rekni(v.kdo ? 'Now with ' + D.jmenoCloveka(v.kdo) : 'No owner');
     });
@@ -376,15 +430,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** Posun dál. Zakázka o fázi, slib do splněných. Obojí se dá vzít
       zpátky, zakázka v detailu a slib odškrtnutím v Slibech, takže je
       to posun, ne nevratný úkon. */
-  function posunDal(b) {
-    if (b.dataset.druh === 'sliby') {
-      D.splnSlib(b.dataset.id);
+  function posunDal(radek, el) {
+    if (radek.druh === 'slib') {
+      D.splnSlib(radek.id);
       Z.cvak('cedule');
       rekni('Done');
       return;
     }
-    var faze = D.posunFazi(b.dataset.id, 1);
-    if (!faze) { P.zamitni(b); Z.cvak('chyba'); rekni('That is as far as it goes'); return; }
+    var faze = D.posunFazi(radek.id, 1);
+    if (!faze) { P.zamitni(el); Z.cvak('chyba'); rekni('That is as far as it goes'); return; }
     Z.cvak('mechanika');
     rekni('Moved to ' + faze);
   }
@@ -392,10 +446,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // DLOUHÝ STISK
   //
-  // Obsluhuje se delegací, protože karty se překreslují při každé
-  // změně dat a vázat gesto na každý řádek zvlášť by znamenalo vázat
-  // ho pokaždé znovu. Třídy jsou ze slovníku v pohyb.css, tedy drzi
-  // a cvaklo, ne vlastní animace.
+  // Obsluhuje se delegací, protože řádky překresluje model při každé
+  // změně dat i při každém přeřazení a vázat gesto na každý řádek zvlášť
+  // by znamenalo vázat ho pokaždé znovu. Třídy jsou ze slovníku
+  // v pohyb.css, tedy drzi a cvaklo, ne vlastní animace.
+  //
+  // ÚCHYTKA JE [data-radek], tedy to, čím model značí řádek v obou
+  // režimech naráz: na stole je to tr.tb-radek, na telefonu
+  // div.q-polozka.tb-polozka. Držení se tím nemusí ptát, ve kterém
+  // režimu tabulka zrovna je.
   //
   // Práh je stejných 420 ms jako u medailonu a u nabídky, aby mělo
   // držení v celé appce jednu délku. Tah držení ruší: prst, který se
@@ -405,7 +464,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var DRZENI = 420;
   var POSUN_ZRUSI = 10;
 
-  function navazDrzeni(host) {
+  function navazDrzeni(host, najdi) {
     var casovac = null;
     var drzena = null;
     var drzeno = false;
@@ -426,26 +485,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
 
     host.addEventListener('pointerdown', function (e) {
-      // Nový stisk vždycky zruší minulý. Když se karty překreslily
+      // Nový stisk vždycky zruší minulý. Když se řádky překreslily
       // ještě pod prstem, kliknutí za podržením nemusí vůbec přijít
       // a příznak by jinak zůstal viset a snědl první opravdové ťuknutí.
       drzeno = false;
       pust(false);
       if (e.button > 0) return;
+      var el = e.target.closest('[data-radek]');
+      if (!el) return;
       // Držet se dá jen řádek, který majitele má. Práce bez majitele se
       // nikam neposouvá: nejdřív se rozhodne, kdo ji dělá.
-      var b = e.target.closest('.q-polozka[data-ma]');
-      if (!b) return;
-      drzena = b;
+      var radek = najdi(el.dataset.radek);
+      if (!radek || !radek.kdo) return;
+      drzena = el;
       x0 = e.clientX;
       y0 = e.clientY;
-      b.style.setProperty('--t-drzeni', DRZENI + 'ms');
-      b.classList.add('drzi');
+      el.style.setProperty('--t-drzeni', DRZENI + 'ms');
+      el.classList.add('drzi');
       casovac = setTimeout(function () {
         var cil = drzena;
         drzeno = true;
         pust(true);
-        if (cil) posunDal(cil);
+        if (cil) posunDal(radek, cil);
       }, DRZENI);
     });
 
@@ -460,7 +521,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     // Podržení končí puštěním a to prohlížeč pošle ještě jako kliknutí.
     // Kdyby prošlo dál, otevřelo by výběr nad prací, která se právě
-    // posunula.
+    // posunula. Zachytává se v zachycovací fázi, tedy dřív, než se
+    // ke kliknutí dostane obsluha modelu na témž hostiteli.
     host.addEventListener('click', function (e) {
       if (!drzeno) return;
       drzeno = false;
@@ -476,47 +538,76 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // OBRAZOVKA
   // ============================================================
 
+  // Řádky pod klíčem, ať se z úchytky pod prstem dá dojít k datům bez
+  // lineárního hledání při každém stisku. Model má vlastní kopii téže
+  // mapy, ale je to jeho vnitřek; tenhle soubor si ji drží sám.
+  var podleKlice = {};
+
+  function najdiRadek(klic) { return podleKlice[klic] || null; }
+
   O.board = {
 
     sestav: function (el) {
-      var host = p(el, 'tabulka');
-      if (host) navazDrzeni(host);
-
-      el.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-akce]');
-        if (!b || b.dataset.akce !== 'cil') return;
-        zeptejSeKdo(b);
-      });
+      var host = el.querySelector('[data-p="tabulka"]');
+      if (host) navazDrzeni(host, najdiRadek);
     },
 
     kresli: function (el) {
       var r = D.rozdelovnik();
-      var sl = sloupce(r);
+      var sl = r.lide.concat([r.nepriradeno]);
+
+      podleKlice = {};
+      r.radky.forEach(function (x) { podleKlice[klicRadku(x)] = x; });
 
       // Změněný kus čísla dosedne jako číslice na vodoměru, nezměněné
       // číslo se nehne. Mikropopisek pod ním říká, čeho je to počet;
-      // čí sloupec je vidět, se neříká, protože vidět jsou všechny.
+      // čí práce je vidět, se neříká, protože vidět je všechna.
       var poc = p(el, 'pocet');
       if (poc) P.zmena(poc, String(r.kolik));
       // Popisek statistiky je vždycky množný, tak se nepočítá tvar:
       // je to jméno té hromádky, ne věta o jednom kusu.
       pis(el, 'pocetPod', 'work items');
 
-      slozeni(p(el, 'tabulka'), karty(r, sl));
+      var host = p(el, 'tabulka');
+      if (r.kolik && T) {
+        /* Otisk po prázdnu se musí zahodit. slozeni() si pamatuje, co
+           naposledy zapsalo, a kdyby ta paměť přežila tabulku, druhé
+           vyprázdnění desky by nezapsalo nic: text prázdna by se rovnal
+           tomu zapamatovanému a na desce by zůstala mrtvá tabulka. */
+        if (host && host.dataset.slozeno) delete host.dataset.slozeno;
+        T.sestav(host, {
+          popis: 'Roster',
+          sloupce: sloupceTabulky(r),
+          data: r.radky,
+          klic: klicRadku,
+          /* Odkaz vrací POUZE popis, tedy přístupné jméno řádku, a ani
+             jedno kam. Kdyby vracel cestu, dopsal by model do řádku
+             data-go, rám by ho vzal jako přechod na obrazovku a výběr
+             majitele by se z ťuknutí už nikdy neotevřel. */
+          odkaz: function (x) {
+            return { popis: x.nazev + ', ' + majitel(x) + ', ' +
+              (r.nazvyStavu[x.stav] || x.stav) };
+          },
+          klik: function (x) { zeptejSeKdo(x); },
+          /* Kolik je řádků, stojí hlavním číslem nad tabulkou, tak se
+             patička kreslí jedině tam, kde se od něj může lišit, tedy
+             když je nad tabulkou filtr. Pod třemi řádky by to bylo totéž
+             číslo dvakrát pod sebou. */
+          pocet: r.kolik >= FILTR_OD,
+          prazdnoFiltr: 'No work matches'
+        });
+      } else {
+        slozeni(host, prazdnaDeska());
+      }
+
       // Návod je jeden řádek mikropopisku, ne odstavec: gesta se čtou
       // jednou a pak už jen leží.
       slozeni(p(el, 'napoveda'), r.kolik
         ? 'Tap to pick who does it, hold to move it on'
         : '');
-      slozeni(p(el, 'boardStavy'), poStavech(r, sl));
+      slozeni(p(el, 'boardKdo'), poLidech(r, sl));
+      slozeni(p(el, 'boardStavy'), poStavech(r));
       slozeni(p(el, 'spolecne'), spolecne());
-
-      // Karty dosednou po jedné, ale jen při vstupu na obrazovku. Při
-      // aktualizaci se hýbe řádek, kterého se úkon týkal, ne celá deska.
-      // Prázdná deska karty nemá a nehýbe se nic.
-      priPrichodu(el, function () {
-        P.lamely(el.querySelector('[data-p="tabulka"] .sloupce'));
-      });
     }
   };
 })();

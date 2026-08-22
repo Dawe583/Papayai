@@ -38,21 +38,25 @@
      z tokenu, a jednotka Kč vedle něj je .unit, tedy T4 v tuši 3.
 
      SOUČÁSTKY Z KNIHOVNY (preview/knihovna.css, vzorník
-     preview/screens/35-knihovna.html). Řádek zakázky do dneška nesl
-     jenom text: číslo, klient, popis, částka. Od téhle chvíle nese
-     tři věci, které něco znamenají:
-       * .q-avatar mala s iniciálou klienta. Kdo si práci objednal, je
-         první, na co se na ponku kouká, a iniciála se pozná dřív než
-         přečtený řádek. Barva žádná: jméno klienta nic neznamená
-         (nasazeni.md, pravidlo 2).
-       * .q-chip mala s fází. Fáze stav JE, tak barvu nese: rozdělaná
-         práce akcentem, nabídka a péče bez barvy, protože na nich nic
-         neběží. Do dneška to byl kus podřádku za čárkou.
+     preview/screens/35-knihovna.html):
+       * .q-chip mala s fází ve sloupci Phase. Fáze stav JE, tak barvu
+         nese: záloha, stavba a předání akcentem, poptávka, hovor,
+         nabídka a péče bez barvy, protože na nich nic neběží.
+       * .q-polozka, .q-tabulka a .q-strankovani jsou uvnitř modelu
+         tabulky, takže je tenhle fragment nepíše ani nekreslí.
        * .q-btn plny akcent místo .pill solid u Nové zakázky. Pilulka
          je vystouplý předmět ze zrušené skeuomorfní doktríny
          (03-design.md, tabulka zrušených pravidel); tlačítko z knihovny
          má z ní 44 bodů výšky rovnou v min-height.
      Víc jich tu není schválně. Vzorník je jinde, tohle je ponk.
+
+     .q-avatar mala S INICIÁLOU KLIENTA ODEŠEL. Ležel tu od 21. srpna
+     s odůvodněním, že se iniciála pozná dřív než přečtený řádek, ale
+     kreslil ho jedině tenhle statický výpis: modul ho nikdy nenapsal,
+     takže v ostré appce nebyl ani den. S tabulkou je navíc bezpředmětný,
+     protože klient má vlastní sloupec s celým jménem a s vlastním
+     tlačítkem řazení. Kolečko o 24 bodech by v režimu seznam sedělo na
+     druhém, potlačeném řádku položky, kam se svou velikostí nepatří.
 
      KOSTRA ČEKÁ NA SVŮJ MODUL. Blok [data-p="nacitani"] je hotový tvar
      čekání na data (.q-kostra plus .q-pruh neurcity) a leží tu s hidden,
@@ -71,35 +75,43 @@
      položku. Součet je hodnota všeho, co leží na stole, tedy i nabídky
      a hovory; nasmlouvaná je z toho zatím jen 001, proto ten popisek
      neříká nasmlouváno. Zakázky bez ceny, tedy péče a poptávka, do součtu
-     nic nepřidají. Péče je potlačená, protože se na ní nic nedělá, jen se
-     hlídá. Doplacené zakázky nemizí, počítá se z nich obrat i limit DPH,
-     takže se nesmí zahodit, ale na ponku už nemají co dělat.
+     nic nepřidají a ve sloupci Value mají prázdno. Péče byla do 22. srpna
+     potlačená tuší (.item.muted); od tabulky ji místo odstínu pojmenuje
+     štítek Care ve sloupci Phase a výchozí řazení podle fáze ji drží na
+     konci, protože péče má v D.FAZE poslední index. Doplacené zakázky
+     nemizí, počítá se z nich obrat i limit DPH, takže se nesmí zahodit,
+     ale na ponku už nemají co dělat.
 
      Statický výpis je jen ukázka, v appce ho kreslí data. -->
 <style>
-  /* Přeplnění. Dlouhé jméno klienta se zalomí uvnitř svého sloupce
-     a částka nad milion si vedle něj drží vlastní sloupec. Nic nikdy
-     nepřeteče z řádku ven. Je to ochrana proti obsahu, ne rozvržení,
-     tak zůstává.
-     Flex je na sloupci nový a přišel s iniciálou: řádek má od téhle
-     chvíle tři děti (iniciála, text, částka) a .item je rozhazuje
-     přes space-between, takže bez flexu na prostředním by se u péče
-     a u poptávky, tedy tam, kde částka chybí, text odsunul k pravé
-     hraně a řádek by se četl obráceně než jeho sousedé. */
-  .s-zakazky .item > div { min-width: 0; flex: 1; }
-  .s-zakazky .item .txt,
-  .s-zakazky .item .sub { overflow-wrap: anywhere; }
+  /* PONK JE TABULKA (preview/tabulka.js). Pravidla pro .item odešla
+     s ručně psaným řádkem: obal na tři děti, přeplnění textu i podřádek
+     se štítkem fáze si model kreslí sám a v obou režimech stejně.
 
-  /* Podřádek zakázky: štítek fáze a za ním popis práce. Mezera 8 je --s1,
-     tedy nejmenší rozestup systému, protože obojí je jedna věta o téže
-     zakázce. Odsazení 4 nad ním drží podřádek u titulku: .item .sub má
-     z etalonu margin-top 0 a štítek vysoký 24 bodů by se bez toho lepil
-     na účaří nad sebou.
-     Popis se smršťuje, štítek ne: fáze je jedno slovo a zalomená fáze
-     by z řádku udělala tři úrovně místo dvou. */
-  .s-zakazky .item .stav { display: flex; align-items: center; gap: var(--s1); min-width: 0; margin-top: 4px; }
-  .s-zakazky .item .stav > .q-chip { flex: none; }
-  .s-zakazky .item .stav > .sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+     Zbývá jediné, co je vlastností TĚCHHLE dat, a je to táž věta jako
+     na Reportu: pružné je jméno, ne čísla. Sloupec Job si bere, co
+     zbude, protože jméno zakázky píše člověk a bývá dlouhé; částka
+     zalomená na dva řádky se čte jako dvě částky a popisek sloupce
+     zalomený uprostřed přidá hlavičce řádek, který v jiném sloupci
+     není. Změřeno na 1440, kde ČELO měří 733,4 bodu: bez tohohle
+     pravidla si sloupec Job vzal 331 bodů a vpravo zbylo 118 bodů
+     prázdna, s ním má 449. */
+  .s-zakazky .tb .tb-mrizka th:first-child,
+  .s-zakazky .tb .tb-mrizka td:first-child { width: 100%; overflow-wrap: anywhere; }
+  .s-zakazky .tb .tb-mrizka th.razeni { white-space: nowrap; }
+
+  /* Prázdný ponk se sveze doprostřed zbylého místa. Je to doslova
+     pravidlo .list:has(> .prazdno:only-child) z etalon.css, jen
+     přepsané na hostitele tabulky: třídu .list nést NESMÍ, protože
+     .list > * je v preview/shoda.js druh "řádek seznamu" a celý blok
+     .tb by se počítal jako jeden řádek. Brána by pak srovnávala jeho
+     výšku na telefonu, kde je z tabulky seznam, s výškou na stole, kde
+     je to tabulka, a hlásila by rozdíl, který tam nepatří. */
+  .s-zakazky [data-p="seznam"]:has(> .prazdno) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
 
   /* SOUČÁSTKA KNIHOVNY POD UKAZOVÁTKEM. Etalon má obecné pravidlo pro
      všechno se značkou data-go, data-akce a data-back (etalon.css, oddíl
@@ -119,12 +131,14 @@
      lůžko vysoké 34 bodů. */
   .s-zakazky .volic:empty { display: none; }
 
-  /* Kostra čekání. Řádek má touž anatomii jako skutečný řádek zakázky,
-     tedy kolečko 32 bodů a dva pruhy textu vedle sebe, jinak by po
-     příchodu dat obsah poskočil. Rozestup 12 je odsazení .item shora
-     i zdola, takže tři kostry zaberou přesně tolik místa jako tři řádky. */
-  .s-zakazky .kostra-radek { display: flex; align-items: center; gap: var(--s2); padding: 12px 0; }
-  .s-zakazky .kostra-radek > div { flex: 1; min-width: 0; }
+  /* Kostra čekání. Řádek má touž anatomii jako skutečná položka ponku
+     v režimu seznam, tedy dva pruhy textu pod sebou (jméno a pod ním
+     klient s částkou), jinak by po příchodu dat obsah poskočil.
+     Kolečko z ní odešlo spolu s iniciálou klienta, viz hlavičku.
+     Odsazení 12 shora i zdola je odsazení .q-polozka, takže tři kostry
+     zaberou zhruba tolik místa jako tři položky. */
+  .s-zakazky .kostra-radek { padding: 12px 0; }
+  .s-zakazky .kostra-radek > span { display: block; }
 
   /* ZÁSUVKA DOPLACENÝCH, TVAR PRO PRST. Táhne se za úchyt, tedy za
      vyfrézovanou drážku. Čelo zásuvky je jen rytá linka, protože zavřená
@@ -205,69 +219,90 @@
       <div class="mt3" data-p="nacitani" hidden>
         <div class="q-pruh neurcity"><i class="dil"></i><i class="dil2"></i></div>
         <div class="kostra-radek">
-          <span class="q-kostra kolo" style="width: 32px; height: 32px"></span>
-          <div>
-            <span class="q-kostra text" style="width: 60%"></span>
-            <span class="q-kostra text" style="width: 40%"></span>
-          </div>
+          <span class="q-kostra text" style="width: 60%"></span>
+          <span class="q-kostra text" style="width: 40%"></span>
         </div>
         <div class="kostra-radek">
-          <span class="q-kostra kolo" style="width: 32px; height: 32px"></span>
-          <div>
-            <span class="q-kostra text" style="width: 70%"></span>
-            <span class="q-kostra text" style="width: 35%"></span>
-          </div>
+          <span class="q-kostra text" style="width: 70%"></span>
+          <span class="q-kostra text" style="width: 35%"></span>
         </div>
         <div class="kostra-radek">
-          <span class="q-kostra kolo" style="width: 32px; height: 32px"></span>
-          <div>
-            <span class="q-kostra text" style="width: 50%"></span>
-            <span class="q-kostra text" style="width: 45%"></span>
-          </div>
+          <span class="q-kostra text" style="width: 50%"></span>
+          <span class="q-kostra text" style="width: 45%"></span>
         </div>
       </div>
 
-      <!-- ČELO: jediný hlavní seznam obrazovky. Hustotu dvouúrovňového
-           řádku drží etalon.css (.item), tady se nepřepisuje: obrazovka,
-           která si vlastní odsazení řádku píše sama, je právě ten důvod,
-           proč se dvouúrovňový řádek v etalonu zatím nedostal ze 60 bodů
-           na žádaných 64.
-           Iniciála i štítek fáze přijedou, ne naskočí: třída .prijel je
-           z preview/pohyb.css, oddíl POHYB SOUČÁSTEK KNIHOVNY. -->
-      <div class="list" data-p="seznam">
-        <div class="item" data-go="zakazka" data-id="z001">
-          <span class="q-avatar mala prijel" aria-hidden="true">A</span>
-          <div>
-            <div class="txt">001 Client A</div>
-            <div class="stav">
-              <span class="q-chip mala akcent prijel">Build</span>
-              <span class="sub">Job 001</span>
-            </div>
-          </div>
-          <span class="side txt tab">60,000</span>
-        </div>
+      <!-- ČELO: jediný hlavní seznam obrazovky, a od 22. srpna je to
+           MODEL TABULKY z preview/tabulka.js, ne ručně psané řádky.
+           Čtyři sloupce (Job, Client, Phase, Value), třístavové řazení
+           nad každým z nich, textový filtr nad názvem od tří zakázek
+           výš, přilepená hlavička a pád na dvouřádkovou položku pod 480
+           body šířky HOSTITELE. Skládá to O.zakazky.kresli
+           v preview/moduly/10-cas.js.
 
-        <div class="item" data-go="zakazka" data-id="z002">
-          <span class="q-avatar mala prijel" aria-hidden="true">B</span>
-          <div>
-            <div class="txt">002 Client B</div>
-            <div class="stav">
-              <span class="q-chip mala prijel">Proposal</span>
-              <span class="sub">Job 002</span>
-            </div>
-          </div>
-          <span class="side txt tab">40,000</span>
-        </div>
+           TŘÍDA .tabulka SE HOSTITELI NEDÁVÁ, ačkoliv ji hlavička
+           preview/tabulka.js předepisuje. Vzala by si všech pět sloupců
+           desky (app.css, oddíl Široký obsah) a tři BOKY by spadly pod
+           ni do sloupců 1 až 3, tedy dva sloupce prázdné, což zakazuje
+           rozhodnutí 1 z docs/20-upgrade.md. Bez ní zůstává blok v ČELE
+           a šířku měří dráha: 370 bodů na telefonu (režim seznam), 733,4
+           na 1440 (režim tabulka). Třída .list se mu nedává taky, viz
+           pravidlo o prázdném ponku ve stylu výš.
 
-        <div class="item muted" data-go="zakazka" data-id="z004">
-          <span class="q-avatar mala prijel" aria-hidden="true">D</span>
-          <div>
-            <div class="txt">004 Client D</div>
-            <div class="stav">
-              <span class="q-chip mala prijel">Care</span>
-              <span class="sub">Web</span>
+           STATICKÝ VÝPIS JE PRO GALERII. nahled/index.html kreslí
+           fragmenty BEZ modulů, takže by tu prázdný blok zůstal prázdný;
+           tohle je návrhová pravda pro rámeček 302 na 648, a ten je pod
+           prahem, tedy v režimu seznam. V appce ho vypíchne build.py
+           a přepíše model prvním sestavením. Tvar je doslova ten, který
+           předepisuje hlavička preview/tabulka.js, oddíl HOSTITEL, tedy
+           bez filtračního pole a bez strážce přilepení: obojí staví
+           model sám a do návrhové pravdy o řádku nepatří. -->
+      <div data-p="seznam">
+        <div class="tb" data-rezim="seznam">
+          <div class="tb-okno">
+            <div class="q-polozka tb-hlavicka">
+              <span class="tb-radice">
+                <button type="button" class="tb-radit" aria-label="Job, not sorted"
+                        >Job<span class="sip" aria-hidden="true">&uarr;</span></button>
+                <button type="button" class="tb-radit" aria-label="Client, not sorted"
+                        >Client<span class="sip" aria-hidden="true">&uarr;</span></button>
+                <button type="button" class="tb-radit je-razeno" data-smer="asc"
+                        aria-label="Phase, sorted ascending"
+                        >Phase<span class="sip" aria-hidden="true">&uarr;</span></button>
+                <button type="button" class="tb-radit" aria-label="Value, not sorted"
+                        >Value<span class="sip" aria-hidden="true">&uarr;</span></button>
+              </span>
+            </div>
+            <div class="q-seznam tb-seznam" role="list" aria-label="On the bench">
+              <div class="q-polozka tb-polozka" role="listitem">
+                <span class="telo"><span class="tb-hlavni"><a class="tb-cil" href="#"
+                    data-go="zakazka" data-id="z002" aria-label="002 Job 002"
+                    >002 Job 002</a></span><span class="druhy"><span class="tb-kus"
+                    >Client B</span><span class="tb-oddel" aria-hidden="true"
+                    >&middot;</span><span class="tb-kus">40,000 Kč</span></span></span>
+                <span class="akce"><span class="tb-akce-kus"
+                    ><span class="q-chip mala">Proposal</span></span></span>
+              </div>
+              <div class="q-polozka tb-polozka" role="listitem">
+                <span class="telo"><span class="tb-hlavni"><a class="tb-cil" href="#"
+                    data-go="zakazka" data-id="z001" aria-label="001 Job 001"
+                    >001 Job 001</a></span><span class="druhy"><span class="tb-kus"
+                    >Client A</span><span class="tb-oddel" aria-hidden="true"
+                    >&middot;</span><span class="tb-kus">60,000 Kč</span></span></span>
+                <span class="akce"><span class="tb-akce-kus"
+                    ><span class="q-chip mala akcent">Build</span></span></span>
+              </div>
+              <div class="q-polozka tb-polozka" role="listitem">
+                <span class="telo"><span class="tb-hlavni"><a class="tb-cil" href="#"
+                    data-go="zakazka" data-id="z004" aria-label="004 Job 004"
+                    >004 Job 004</a></span><span class="druhy"><span class="tb-kus"
+                    >Client D</span></span></span>
+                <span class="akce"><span class="tb-akce-kus"
+                    ><span class="q-chip mala">Care</span></span></span>
+              </div>
             </div>
           </div>
+          <div class="tb-paticka"><span class="lbl tb-pocet">3 rows</span></div>
         </div>
       </div>
 

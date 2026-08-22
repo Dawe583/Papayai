@@ -275,6 +275,102 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // PŘEDPOVĚĎ ZŮSTATKU
+  //
+  // Slib plánu (docs/20-upgrade.md, agent C2: "graf předpovědi z B2").
+  // Hlavní číslo desky je runway, tedy den, kdy účet protne nulu; tohle
+  // je totéž číslo nakreslené: hromádka peněz, která se měsíc po měsíci
+  // ztenčuje, až dosedne na základnu.
+  //
+  // KRESLÍ HO KNIHOVNA, ne tenhle modul. plocha() z preview/kresba.js,
+  // tedy táž cesta, jakou od 21. srpna jede mřížka příspěvků přes
+  // hustota() (72-github.js): modul podá řadu čísel a odnese si hotové
+  // SVG. Co z toho appka má, je bublina s hodnotou, která jede na dotyk
+  // i myší; ruční značky ve fragmentu ji mít nemůžou, protože nativní
+  // title se na dotykovém displeji neukáže nikdy.
+  //
+  // PROČ PLOCHA A NE ČÁRA. Zůstatek je STAV, ne dvanáct samostatných
+  // částek: plocha pod čárou JE ta hromádka peněz a to, že se ztenčuje
+  // do ničeho, je celá odpověď obrazovky. Čára by řekla totéž o průběhu,
+  // ale ne o množství, a runway se čte jako množství. Recharts to dělí
+  // stejně: Area na stav, Line na změnu.
+  //
+  // PROČ SLOUPCE NÍŽ ZŮSTÁVAJÍ SLOUPCI. Neměří totéž. Pás měří měsíční
+  // příjem proti odtoku, každý sloupec má dva díly (jisté a vážené)
+  // a jeden z nich navíc díru do výše linky, což je podle hlavičky
+  // fragmentu "celý smysl obrazovky". Kresba sloupcový typ nemá; přepsat
+  // pás na čáru by ty tři věci ztratilo, a graf, který přijde o svoje
+  // sdělení, není napojený na knihovnu, je zmrzačený.
+  //
+  // POD NULOU SE NEKRESLÍ a je to obhajitelné, ne jen dané knihovnou.
+  // radaBodu() z 05-graf.js ořezává zápor na základnu (Math.max(0, ...)),
+  // takže záporný zůstatek leží na základně a hloubka díry z kresby
+  // vidět není. Kdyby ji stupnice pojala, stálo by to celý graf:
+  // změřeno na zkušební databázi se zůstatkem 120 000, kde simulace
+  // končí na -382 608 Kč. Stupnice od -400 000 do 120 000 by nechala
+  // skutečným penězům 23 procent výšky a 77 procent by patřilo dluhu,
+  // který nikdo nedluží; simulace jen dvanáctkrát odečte odtok od účtu,
+  // se kterým se dávno něco stalo. Rozlišení patří tam, kde se dá
+  // jednat, tedy nad nulu.
+  //
+  // Ztráta údaje to není: bublina ukazuje SKUTEČNÉ číslo včetně minusu,
+  // protože si ho bere z hodnoty a ne z výšky (změřeno: "Nov, -6 736 Kč"
+  // až "Jul, -382 608 Kč"), a o kolik chybí v prvním děravém měsíci
+  // stojí slovy v hlášce pod pásem (data-p="dira").
+  //
+  // ŘADA ZAČÍNÁ NA KONCI PRVNÍHO MĚSÍCE, ne dneškem. Dnešní zůstatek
+  // stojí číslem v hlavičce boku, protože jako třináctý bod by roztáhl
+  // stupnici: 120 000 posune hezky() ze 100 000 na 200 000 a křivka by
+  // klesla na 60 procent výšky kvůli jednomu bodu navíc.
+  // ============================================================
+
+  function kresliZustatek(el, v) {
+    // Bez zůstatku vrací simulace v každém měsíci null a graf by neměl
+    // z čeho vyjít. Prázdný stav kresby by tu byl druhý na jedné
+    // obrazovce: nad ním už stojí výzva doplnit zůstatek a ta říká totéž,
+    // jen s tlačítkem. Proto zmizí celý bok.
+    ukaz(el, 'rwZustatek', v.maZustatek);
+    if (!v.maZustatek) return;
+
+    // Kolik je na účtu dneska. Runway je tohle číslo dělené odtokem
+    // a na desce do téhle chvíle nestálo nikde, ačkoliv je to čitatel
+    // hlavního čísla. Křivka z něj vychází, takže patří k ní.
+    //
+    // Píše se pis(), ne pisCislo(): odometr přestavuje ČÍSLO a tady je
+    // před číslem slovo, takže by se překlápěly i písmena. Táž volba,
+    // jakou má "9 items" v hlavičce pipeline a "3 findings" u auditu.
+    pis(el, 'zustatekDnes', 'Today ' + kc(D.db.nastaveni.zustatek));
+
+    var host = q(el, 'zustatekGraf');
+    var K = window.Etalon.kresba;
+    // Kresba je volitelná vrstva sestavení (build.py dovoluje prázdný
+    // soubor nářadí), tak se na ni musí zeptat, ne ji předpokládat. Bez
+    // ní zůstane hostitel prázdný a zbytek desky stojí dál.
+    if (!host || !K || typeof K.plocha !== 'function') return;
+
+    var hodnoty = v.mesice.map(function (m) { return m.zustatek; });
+
+    // Překresluje se jen při změně dat. plocha() staví celé SVG znovu,
+    // takže by se při každém kresli() rozjela kresba čáry od začátku
+    // a bublina by přišla o uzel, na který právě míří.
+    var podpis = hodnoty.join('|');
+    if (host.dataset.podpis === podpis) return;
+    host.dataset.podpis = podpis;
+
+    K.plocha(host, {
+      rady: [{ hodnoty: hodnoty }],
+      popisky: v.mesice.map(function (m) { return m.popisek; }),
+      // Formát je týž jako u ostatních peněz na desce, tedy i s měnou:
+      // dílek osy i bublina mluví o korunách a číslo bez jednotky by
+      // v grafu o penězích bylo hádanka.
+      format: kc,
+      popis: 'Balance month by month, ' + kc(D.db.nastaveni.zustatek) +
+        ' today' + (v.doKdy ? ', zero on ' + datumDne(v.doKdy) : ''),
+      prazdno: 'No balance yet'
+    });
+  }
+
+  // ============================================================
   // DVANÁCT SLOUPCŮ
   //
   // Dole nasmlouvané a jisté, nad tím vážená pipeline. Vodorovná linka
@@ -540,6 +636,7 @@ window.Etalon = window.Etalon || {};
       var pod = prvniPodLinkou(v);
 
       kresliRunway(el, v);
+      kresliZustatek(el, v);
       kresliStaty(el, v);
       kresliOdtok(el, v);
       kresliSloupce(el, v, pod);

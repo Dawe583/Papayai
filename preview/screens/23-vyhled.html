@@ -10,12 +10,17 @@
      (app.css, repeat(auto-fill, minmax(270px, 1fr))), takže na 1920
      leží vedle sebe pět drah: ČELO přes dvě a tři boky. Runway měla
      boky dva a pátá dráha zůstávala prázdná, viz Davidův snímek. Boky
-     jsou od téhle chvíle čtyři a nejsou to výplně:
+     jsou od téhle chvíle pět a nejsou to výplně:
 
+       rwZustatek  předpověď zůstatku, tedy hlavní číslo nakreslené
        staty       kolik peněz je ve hře a jaký díl obzoru runway pokrývá
        rwOdtok     z čeho se skládá odtok, tedy jmenovatel runwaye
        bokAudit    proč je runway krátká, tedy nálezy auditu
        rwPodCarou  co se ke ztrátě nesmí přičíst, a jak se audit ptá
+
+     Pátý bok, předpověď zůstatku, přibyl ve vlně 2 a je to slib plánu
+     (docs/20-upgrade.md, agent C2: "graf předpovědi z B2"). Kreslí ho
+     plocha() z preview/kresba.js, tedy knihovna, ne ruční značky.
 
      Boky stojí ve značkách AŽ ZA ČELEM, kromě legendy grafu, ve které
      není na co zaostřit. Hustý tok mřížky (app.css, grid-auto-flow: row
@@ -262,7 +267,35 @@
         </div>
       </div>
 
-      <!-- BOK 1: legenda grafu a měřítko hlavního čísla. Ve značkách hned
+      <!-- BOK 1: PŘEDPOVĚĎ ZŮSTATKU. Hlavní číslo desky je runway, tedy
+           den, kdy účet protne nulu. Tenhle graf je totéž číslo
+           nakreslené: hromádka peněz, která se měsíc po měsíci ztenčuje,
+           až dosedne na základnu. Stojí hned pod hlavním číslem schválně,
+           protože je to jeho obrázek, ne další údaj.
+
+           KRESLÍ HO KNIHOVNA, ne fragment. plocha() z preview/kresba.js,
+           tedy táž cesta, jakou od 21. srpna jede mřížka příspěvků přes
+           hustota() (72-github.js). Proto je hostitel PRÁZDNÝ a návrhová
+           pravda v něm žádná není: dvanáct ručně napsaných bodů by se
+           s knihovnou rozešlo hned, jak by se změnila stupnice.
+
+           Rozměr drží preview/grafy.css v bodech (--graf-sirka 240,
+           --graf-pas 74), takže je kresba na telefonu i na stole táž
+           a v dráze boku po ní zbude vzduch. Bok měří 370 bodů na
+           telefonu a 354,7 na 1440, kresba 240 na obou.
+
+           Bublina s hodnotou je v kresbě, ne v atributu title: title se
+           na dotykovém displeji neukáže nikdy a graf, ze kterého se na
+           telefonu nedá přečíst číslo, je ozdoba. -->
+      <div class="deska-bok mt3" data-p="rwZustatek">
+        <div class="head-line">
+          <span class="lbl">Balance ahead</span>
+          <span class="lbl" data-p="zustatekDnes">Today 120,000 Kč</span>
+        </div>
+        <div class="mt2" data-p="zustatekGraf"></div>
+      </div>
+
+      <!-- BOK 2: legenda grafu a měřítko hlavního čísla. Ve značkách hned
            za hlavou, protože v něm není jediný prvek, na který jde
            zaostřit, takže tabulátor z hlavičky do kontextu skočit nemůže.
            Na telefonu tím stojí legenda nad grafem, ke kterému patří. -->
@@ -398,7 +431,7 @@
         and the runway shortens by itself.
       </div>
 
-      <!-- BOK 2: z čeho se skládá odtok. Runway je zůstatek dělený
+      <!-- BOK 3: z čeho se skládá odtok. Runway je zůstatek dělený
            odtokem, takže je tohle jmenovatel hlavního čísla rozepsaný na
            tři položky, které se ovládají každá jinde: provoz v nákladech,
            odběr a daň v Settings. Bez rozpadu je odtok jedno číslo, se
@@ -431,7 +464,7 @@
         </div>
       </div>
 
-      <!-- BOK 3: AUDIT. Odpovídá na druhou půlku téže otázky: proč je
+      <!-- BOK 4: AUDIT. Odpovídá na druhou půlku téže otázky: proč je
            runway tak krátká. Runway se dívá dopředu, tenhle bok dvanáct
            měsíců zpátky. Ztráta sčítá jenom peníze, které nedorazí;
            posun, riziko a příležitost do součtu nejdou. Kdyby se sečetly,
@@ -491,7 +524,7 @@
 
       </div>
 
-      <!-- BOK 4: co do součtu nejde, a jak se audit ptá. Posun, riziko
+      <!-- BOK 5: co do součtu nejde, a jak se audit ptá. Posun, riziko
            a příležitost jsou peníze, které se ke ztrátě nesmí přičíst:
            posun dorazí později, riziko může a nemusí, příležitost není
            sjednaná. Kdyby se sečetly, lže si člověk sám směrem nahoru.

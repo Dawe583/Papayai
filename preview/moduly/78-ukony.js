@@ -108,28 +108,142 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       (v ? '<span class="v tab">' + esc(v) + '</span>' : '') + '</div>';
   }
 
-  /** Fronta Inboxu do BOKU. Řádek úkonu říká, KOLIK zápisů se zařadí;
-      který je který, se z něj přečíst nedá, a bez toho je Zařadit Inbox
-      ťuknutí naslepo. Čtyři řádky a dost: je to fronta k nahlédnutí,
-      ne druhý Inbox. */
-  function kodInboxu() {
+  /** Štítek zakázky, tedy číslo a klient. Stojí na téhle desce dvakrát,
+      ve frontě Inboxu a ve frontě k fakturaci, a musí to být tatáž věta:
+      dvě jména jedné zakázky vedle sebe se čtou jako dvě zakázky. */
+  function stitekZakazky(z) {
+    if (!z) return '';
+    return (z.cislo ? z.cislo + ' ' : '') +
+      (D.jmenoKlienta(z.klient) || z.nazev || 'No name');
+  }
+
+  // ============================================================
+  // FRONTA INBOXU, TEDY TABULKA V BOKU
+  //
+  // Řádek úkonu říká, KOLIK zápisů se zařadí; který je který, se z něj
+  // přečíst nedá, a bez toho je Zařadit Inbox ťuknutí naslepo. Tenhle
+  // blok je ta odpověď.
+  //
+  // KRESLÍ TO MODEL, NE TENHLE SOUBOR (preview/tabulka.js, plán B3
+  // v docs/20-upgrade.md). Do 22. srpna tu stálo osm řádek vlastního
+  // skládání: čtyři řádky .row seříznuté slice(0, 4) a pod nimi věta
+  // "ještě tři zápisy". Model přinesl tři věci, které tu nebyly:
+  //
+  //   1. TŘETÍ SLOUPEC. Vedle textu a stáří stojí zakázka, kterou appka
+  //      hádá, a u zápisu bez návrhu slova "without a job". Právě tohle
+  //      Zařadit Inbox udělá (zaradVse() bere w.navrh) a do 22. srpna se
+  //      to na téhle desce dalo přečíst až z oznámení PO ťuknutí.
+  //   2. ŘAZENÍ. Nejnovější napřed je výchozí stav, tedy pořadí, ve
+  //      kterém fronta stála i dřív (data.js, novyZapis() dělá unshift).
+  //      Po zakázce se dá seřadit ťuknutím nebo Enterem a je z toho
+  //      vidět, kolik zápisů spadne na jednu hromádku.
+  //   3. ZBYTEK FRONTY JE DOSAŽITELNÝ. Seříznutí na čtyři řádky
+  //      nahradilo stránkování po čtyřech, takže se pátý zápis dá
+  //      přečíst, ne jenom spočítat. Čtyři řádky zůstávají, je to pořád
+  //      fronta k nahlédnutí, ne druhý Inbox.
+  //
+  // Řazení a strana jsou stav pohledu, ne přístroje, tak se neukládají;
+  // drží je ovladač tabulky, který překreslení přežije.
+  // ============================================================
+
+  // Model tabulky. Vrstva se skládá před moduly (build.py, seznam vrstev
+  // u sestavení skriptu), takže tu při načtení je; null se hlídá kvůli
+  // ořezanému sestavení, kde by chybějící vrstva shodila celou desku
+  // místo jednoho bloku v boku.
+  var T = window.Etalon.tabulka || null;
+
+  /* Kolik zápisů unese strana. Čtyři, tedy přesně tolik, kolik jich
+     tady stálo do 22. srpna: bok měří 355 bodů na 1440 a 370 na 402
+     (změřeno), takže je tabulka na obou zařízeních v režimu seznam
+     a čtyři dvouřádkové položky jsou 212 bodů. Pátý řádek by z fronty
+     k nahlédnutí udělal seznam ke čtení. */
+  var NA_STRANU = 4;
+
+  /* Odkdy má fronta filtrační pole. Není to odhad z Reportu, je to
+     vlastní pravidlo a plyne ze stránkování: dokud se celá fronta vejde
+     na jednu stranu, nemá filtr co schovat, protože je všechno vidět
+     naráz. Teprve pátý zápis je ten, kvůli kterému se listuje, a od něj
+     je levnější napsat slovo než listovat. Změřeno v boku na 402:
+     pole i s mezerou pod sebou 75 bodů, položka fronty 53. */
+  var FILTR_OD = NA_STRANU + 1;
+
+  /** Sloupce fronty. Skládají se při každém kreslení, protože o filtru
+      rozhoduje délka fronty; model si z definice bere jen to, co se
+      změnilo, a řazení ani stranu tím neztratí. */
+  function sloupceFronty(ceka) {
+    return [
+      { klic: 'text', popisek: 'Note', vSeznamu: 'hlavni',
+        filtr: ceka.length >= FILTR_OD, filtrPopisek: 'Find a note' },
+      // Kam zápis spadne. Hodnota je rovnou to, co je vidět, ne id
+      // zakázky: kdyby se řadilo podle id a četlo podle jména, seřadila
+      // by se fronta podle něčeho, co na desce nikde nestojí.
+      { klic: 'navrh', popisek: 'Job',
+        hodnota: function (w) {
+          return stitekZakazky(w.navrh ? D.zakazka(w.navrh) : null) || 'without a job';
+        } },
+      // Stáří vpravo a v tabulkových číslicích. Řadí se podle času
+      // v milisekundách, ne podle věty "2 h ago": ta se řadí abecedně
+      // a 2 h by stálo za 10 min.
+      { klic: 'cas', popisek: 'When', zarovnani: 'vpravo',
+        radit: 'cislo', prvni: 'desc',
+        text: function (h) { return D.pred(h); } }
+    ];
+  }
+
+  function kresliFrontu(el) {
+    // Modul úkonů kreslí i panel příkazů na obrazovce Hledání
+    // (30-zapis.js), a ten bok nemá. Chybějící hostitel je tedy běžný
+    // stav, ne chyba.
+    var host = q(el, 'ukonyFronta');
+    if (!host || !T) return;
     var ceka = cekaVInboxu();
+    ukaz(el, 'ukonyPusto', !ceka.length);
     if (!ceka.length) {
-      return '<span class="lbl">In Inbox</span>' +
-        '<div class="pod mt1">Nothing is waiting.</div>';
+      // Prázdná fronta je věta, ne tabulka o nula řádcích: lišta se
+      // třemi tlačítky řazení nad ničím je nábytek. Prázdný zápis je
+      // zároveň jediné místo, ze kterého build.py pozná, že do slotu
+      // modul píše, a vypíchne z ostré appky statický výpis; ten ve
+      // fragmentu stojí kvůli galerii, která moduly nespouští.
+      host.innerHTML = '';
+      return;
     }
-    var radky = ceka.slice(0, 4).map(function (w) {
-      return radekBoku(w.text, D.pred(w.cas));
-    }).join('');
-    var zbyva = ceka.length - 4;
-    return '<span class="lbl">In Inbox</span>' +
-      '<div class="list tight mt1">' + radky + '</div>' +
-      (zbyva > 0 ? '<div class="pod mt1">' + D.kusy(zbyva, 'more note') + '.</div>' : '');
+    T.sestav(host, {
+      popis: 'In Inbox',
+      sloupce: sloupceFronty(ceka),
+      data: ceka,
+      // Identita řádku je id zápisu, ne pořadí: podle ní model pozná,
+      // že se týž zápis po přeřazení jen přesunul (a řádek přejede).
+      klic: function (w) { return w.id; },
+      razeni: { klic: 'cas', desc: true },
+      strana: NA_STRANU,
+      // Kolik jich čeká, stojí pod názvem úkonu ("3 notes by the
+      // guess"). Druhý počet pod frontou by říkal totéž jinými slovy.
+      pocet: false,
+      prazdnoFiltr: 'No note matches'
+    });
   }
 
   /** Co se dá vystavit, do BOKU. Řádek úkonu nese jedinou zakázku, tu
       s nejvyšší částkou, protože podklad se otevírá s ní v ruce. Kolik
-      jich čeká celkem a za kolik, se z něj nepozná. */
+      jich čeká celkem a za kolik, se z něj nepozná.
+
+      TENHLE BLOK MODELEM TABULKY NEJDE, a je to rozhodnutí, ne opomenutí.
+      Dva důvody, obojí měřené na téže desce:
+
+        1. Poslední řádek je součet, a součet model nemá. Patička
+           preview/tabulka.js umí počet řádků a stránkování, ne sumu
+           sloupce. Celkem by tedy muselo vypadnout z tabulky ven a stát
+           pod ní jako samostatná řádka, tedy dvě kresby jednoho seznamu.
+        2. Fronta je krátká a řadit ji nemá co dát. V zkušebních datech
+           je jedna zakázka k fakturaci, ve skutečném přístroji jich je
+           tolik, kolik je předaných zakázek se sjednanou cenou. Lišta
+           řazení stojí 44 bodů; nad jedním řádkem je to nábytek, který
+           by v boku o 355 bodech ubral místo právě té jediné částce,
+           kvůli které se sem člověk dívá.
+
+      Fronta Inboxu je opačný případ a proto tabulkou je: roste s každým
+      zápisem, do 22. srpna se seřezávala na čtyři řádky větou "ještě tři
+      zápisy" a chyběl v ní třetí údaj, tedy kam zápis spadne. */
   function kodFaktur() {
     var radky = [];
     var celkem = 0;
@@ -138,9 +252,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var castka = D.kFakturaci(z);
       if (castka <= 0) return;
       celkem += castka;
-      radky.push(radekBoku((z.cislo ? z.cislo + ' ' : '') +
-        (D.jmenoKlienta(z.klient) || z.nazev || 'No name'),
-        D.cislo(castka) + ' Kč'));
+      radky.push(radekBoku(stitekZakazky(z), D.cislo(castka) + ' Kč'));
     });
     if (!radky.length) {
       return '<span class="lbl">To invoice</span>' +
@@ -149,6 +261,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return '<span class="lbl">To invoice</span>' +
       '<div class="list tight mt1">' + radky.join('') +
       radekBoku('Total', D.cislo(celkem) + ' Kč') + '</div>';
+  }
+
+  /** Odkrytí a schování. Text se přitom nepřepisuje, a je to podmínka,
+      ne úspora: slot, do kterého modul nepíše, si nechá text i v ostré
+      appce (build.py, psane_sloty), takže se prázdný stav nemusí psát
+      na dvou místech. */
+  function ukaz(el, klic, jak) {
+    var x = q(el, klic);
+    if (x && x.hidden !== !jak) x.hidden = !jak;
   }
 
   /** Zápis textu jen tehdy, když se opravdu liší. Kresli() běží při každé
@@ -481,8 +602,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       oznac(el, 'zakazka', vzdy());
 
       // BOK. Dvě fronty, ze kterých se skládají údaje pod názvy úkonů:
-      // co leží v Inboxu a co se dá vystavit.
-      slozeni(q(el, 'ukonyInbox'), kodInboxu());
+      // co leží v Inboxu a co se dá vystavit. První je tabulka z modelu
+      // (preview/tabulka.js), druhá zůstává seznamem řádků, viz poznámku
+      // nad kodFaktur().
+      kresliFrontu(el);
       slozeni(q(el, 'ukonyFaktury'), kodFaktur());
 
       // Úkony dosednou po jednom, ale jen při vstupu na obrazovku.

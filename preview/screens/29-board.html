@@ -1,28 +1,37 @@
 <!-- Board, česky rozdělovník. Kdo co dělá. Návrh je v oddílu 1
      docs/15-rozdelovnik-reporty-github.md, datový model týmu v docs/14-tym.md.
 
-     CO SE 20. SRPNA ZMĚNILO A PROČ. Do téhle chvíle to byla matice: řádek
-     kus práce, sloupec člověk, v průsečíku slovo stavu. Na telefonu se
-     matice nevešla, tak se pod 900 body kreslil JEDEN sloupec a nad nimi
-     celá tabulka i s hlavičkou, a volič osob se na stole schovával.
-     Změřeno bránou preview/shoda.js: 16 tlačítek na telefonu proti 30 na
-     stole, 10 štítků proti 15, 24 buněk mřížky proti 42 a buňka jména
-     práce 228 bodů proti 237. To nejsou dvě velikosti jedné kompozice,
-     to jsou dvě kompozice, a doktrína je zakazuje doslova
-     (docs/03-design.md, oddíl ZÁVAZNÉ PRAVIDLO).
+     CO SE 22. SRPNA ZMĚNILO A PROČ. Obrazovka jede přes MODEL TABULKY
+     z preview/tabulka.js. Do téhle chvíle byl sloupec karta (q-karta),
+     jedna na člověka, a před tím matice s dráhou na osobu; obojí si
+     kreslilo řazení, hlavičku i pád na úzkou desku ručně. Plán to
+     slibuje jménem (docs/20-upgrade.md, vlna 1, B3: "Rozdělovník
+     a Report jedou přes nový model") a tabulka.js si Rozdělovník nese
+     jako ukázku v hlavičce, jenže v obrazovce nebylo ani jedno volání
+     Etalon.tabulka.
 
-     Nová kompozice je pro obě šířky jedna: sloupec je KARTA (q-karta),
-     jedna na člověka a poslední na práci bez majitele. Karty stojí pod
-     sebou na telefonu i na stole, mění se jen jejich šířka, tedy šířka
-     plochy, a to je jediný rozdíl, který doktrína dovoluje. Mediální
-     dotaz na téhle obrazovce od téhle chvíle není ani jeden.
+     CO TÍM OBRAZOVKA ZÍSKALA: řazení tří stavů podle práce, majitele
+     i stavu (třetí stisk vrací výchozí pořadí podle naléhavosti), filtr
+     nad jménem práce od tří řádků výš, přilepenou hlavičku, ovládání
+     šipkami a návrat zaostření po přeřazení, přesun řádku místo
+     překreslení a jednu kompozici na obě zařízení: pod 480 body šířky
+     se z řádku stane dvouřádková položka seznamu. Práh potká každý
+     telefon a žádný stůl, protože ČELO měří na iPhonu 402 celkem 370
+     bodů a na stole 1440 celých 733.
 
-     CO NESE KARTA:
-       q-osoba    podobizna s iniciálou, jméno a pod ním počet prací
-       q-pruh     vytížení, tedy podíl té osoby na vší rozdělané práci;
-                  číslo k němu stojí v hlavě karty, pruh hned pod ní
-       q-seznam   řádky práce, každý q-polozka s akcí vpravo
-       q-chip     stav práce v akci řádku, barva jen tam, kde znamená
+     CO SE ZTRATILO A KAM SE TO PŘESUNULO. Karta seskupovala práci po
+     lidech a nesla u každého vytížení; v tabulce je majitel sloupec,
+     takže se seskupení vyrábí řazením podle něj, a vytížení odešlo do
+     BOKU (By person), kde stojí počet prací a pod ním pruh s podílem.
+     Neztratil se ani jeden údaj a dva přibyly: člověk, který nemá nic,
+     a součet přes všechny lidi. Podobizna s iniciálou zanikla, nesla
+     první písmeno jména, které stálo hned vedle ní.
+
+     CO NESE TABULKA:
+       Work      číslo a jméno práce, hlavní sloupec a jediný filtrovaný
+       Context   klient a k němu fáze u zakázky nebo termín u slibu
+       Owner     kdo to dělá, nebo Unassigned
+       State     hoří, dělá se, čeká, štítkem q-chip
 
      BARVA NESE VÝZNAM, JINDE ŽÁDNÁ NENÍ. Hoří je pozor, dělá se je
      akcent, čeká zůstává bez barvy a práce bez majitele taky. Slovo
@@ -30,39 +39,33 @@
      (docs/03-design.md, Přístupnost).
 
      Nová data pro to nevznikají. Skládá se to z rozdělané zakázky
-     a nesplněného slibu, tedy z toho, co majitele má už podle 14-tym.md,
-     a počítá to Etalon.data.rozdelovnik(). Tenhle fragment i modul
-     70-board.js to jen kreslí.
+     a nesplněného slibu, tedy z toho, co majitele má už podle
+     14-tym.md, a počítá to Etalon.data.rozdelovnik(). Tenhle fragment
+     i modul 70-board.js to jen kreslí.
 
      CO SE Z TOHO DÁ DĚLAT. Ťuknutí do řádku otevře výběr, kdo to dělá,
      i s volbou nikdo. Podržení posune práci dál, tedy zakázku o fázi
-     a slib do splněných. Gesta jsou táž jako dřív, jen mají jednu
-     úchytku místo dvou: v matici byl cíl průsečík, tady je jím řádek.
-     Přiřazení ťuknutím do prázdného průsečíku zaniklo s maticí, protože
-     prázdný průsečík už neexistuje; výběr, který se ťuknutím otevře, tu
-     cestu nese dál a nabízí i nikoho.
+     a slib do splněných. Řádek je proto cíl s vlastní obsluhou, ne
+     odkaz na obrazovku: data-go by rám odvedl do detailu zakázky
+     a výběr majitele by odsud zmizel.
 
-     CO JE ODKUD. Karty se plní z dat, která leží v tomhle přístroji, ne
+     CO JE ODKUD. Řádky se plní z dat, která leží v tomhle přístroji, ne
      v týmu: Max u sebe uvidí svoje zakázky, ne Davidovy. Ta věta stojí
      v prázdném stavu, kde ji čte ten, kdo desku vidí poprvé. Činnost
      z GitHubu, která opravdu společná je, si modul bere z
-     window.Etalon.zvenku.tym() a kreslí ji až pod kartami pod vlastním
+     window.Etalon.zvenku.tym() a kreslí ji až pod tabulkou pod vlastním
      popiskem. Chybějící soubor není chyba, jen se ta část nekreslí.
 
      PRÁZDNÝ STAV JE HLAVNÍ STAV. Appka se otevírá prázdná, takže bez
-     jediné zakázky tu nestojí ani karta, jen věta o tom, odkud se práce
-     bere, a dvě cesty k první práci.
+     jediné zakázky tu nestojí ani tabulka, jen věta o tom, odkud se
+     práce bere, a dvě cesty k první práci.
 
-     Statický výpis níž je návrhová pravda pro galerii: dvě karty, tedy
-     tolik, kolik se do rámečku 302 na 648 bodů vejde. V appce ho přepíše
-     modul a karet je tolik, kolik je lidí plus jedna. -->
+     Statický výpis níž je návrhová pravda pro galerii, která moduly
+     nespouští: rámeček 302 na 648 bodů je pod prahem, tedy v režimu
+     seznam. Tvar je doslova ten, který předepisuje hlavička
+     preview/tabulka.js, oddíl HOSTITEL. V appce ho vypíchne build.py
+     a přepíše model prvním sestavením. -->
 <style>
-  /* Karty pod sebou, na telefonu i na stole. Není to mřížka a nesmí jí
-     být: mřížka by na stole měla víc drah, buňka by měřila jinou šířku
-     než na telefonu a přesně to hlásila brána shody jako vadu. Sloupec
-     karet má na obou šířkách tutéž kompozici, jen jinou šířku plochy. */
-  .s-board .sloupce { display: flex; flex-direction: column; gap: var(--s2); }
-
   /* Číslo vpravo nahoře s mikropopiskem: kolik práce se dělí. Číslo
      a popisek stojí na jedné účaří vedle sebe, ne pod sebou; je to týž
      úchop jako hlavní číslo na Deadlines a ušetří 21 bodů výšky
@@ -106,32 +109,26 @@
   }
   .s-board:has([data-p="tabulka"] .prazdno) .druha-cesta { display: block; }
 
-  /* Hlava karty nese osobu a vpravo vytížení, tak si osoba vezme zbytek
-     řádku. q-osoba je inline-flex, bez tohohle by se číslo přilepilo
-     za jméno. */
-  .s-board .q-karta-hlava .q-osoba { flex: 1; min-width: 0; }
+  /* Jméno práce si bere, co zbude, kontext je za ním. Zalomit se smí
+     obojí: jsou to jména psaná rukou a useknuté jméno zakázky je horší
+     než dva řádky. Popisek sloupce se nelomí, řádek hlavičky navíc
+     v jednom sloupci by hlavičku roztáhl přes všechny.
+     Kresbu tabulky drží jinak celá tabulka.css, tady zbývá jen to, co
+     je vlastností TĚCHHLE dat. */
+  .s-board .tb .tb-mrizka th:first-child,
+  .s-board .tb .tb-mrizka td:first-child { width: 44%; overflow-wrap: anywhere; }
+  .s-board .tb .tb-mrizka th:nth-child(2),
+  .s-board .tb .tb-mrizka td:nth-child(2) { overflow-wrap: anywhere; }
+  .s-board .tb .tb-mrizka th.razeni { white-space: nowrap; }
 
-  /* Vytížení. Číslo stojí v hlavě karty a pruh hned pod ní, bez
-     vlastního těla karty a bez druhého popisku: je to týž údaj dvakrát,
-     jednou číslem a jednou délkou, a popisek nad ním by řekl potřetí
-     totéž. Změřeno v rámečku galerie (302 na 668): tělo karty s hlavou
-     pruhu stálo 62 bodů na kartu a deska přetékala o 42; takhle stojí
-     čtyři body na kartu a přetečení je nula. Co ten pruh znamená, řekne
-     odečítači obrazovky aria-label na něm. */
-  .s-board .vytizeni {
-    flex: none;
-    font-size: var(--t6);
-    line-height: var(--t6-lh);
-    color: var(--ink-2);
-    font-variant-numeric: tabular-nums;
-  }
+  /* Pruh vytížení pod řádkem člověka. Leží v seznamu jako sourozenec
+     řádku, ne v něm: uvnitř řádku by se dělil o šířku se jménem
+     a číslem a v boku o 270 bodech by mu zbylo pod sto bodů. Odstup
+     dolů je jednotka, aby se pruh nelepil na jméno dalšího člověka;
+     linku mezi dvojicemi kreslit nemusí nic, dělí je právě on. */
+  .s-board .list > .q-pruh { margin-bottom: var(--u); }
 
-  /* Řádek práce. Jméno práce se smí zalomit, popisek pod ním taky:
-     v appce jsou to jména psaná rukou a useknuté jméno zakázky je
-     horší než dva řádky. */
-  .s-board .q-polozka .telo > span { overflow-wrap: anywhere; }
-
-  /* Rytý řádek pod kartami, tedy co gesta dělají. Mizí s kartami. */
+  /* Rytý řádek pod tabulkou, tedy co gesta dělají. Mizí s tabulkou. */
   .s-board .napoveda:empty { display: none; }
 </style>
 <div class="phone">
@@ -155,67 +152,55 @@
       <div class="rule bleed mt2"></div>
 
       <div class="mt2" data-p="tabulka">
-        <div class="sloupce">
-
-          <div class="q-karta">
-            <div class="q-karta-hlava">
-              <span class="q-osoba">
-                <span class="q-avatar mala">D</span>
-                <span class="telo">
-                  <span class="jmeno">David</span>
-                  <span class="popis">2 work items</span>
-                </span>
+        <div class="tb" data-rezim="seznam">
+          <div class="tb-okno">
+            <div class="q-polozka tb-hlavicka">
+              <span class="tb-radice">
+                <button type="button" class="tb-radit" aria-label="Work, not sorted"
+                        >Work<span class="sip" aria-hidden="true">&uarr;</span></button>
+                <button type="button" class="tb-radit" aria-label="Owner, not sorted"
+                        >Owner<span class="sip" aria-hidden="true">&uarr;</span></button>
+                <button type="button" class="tb-radit" aria-label="State, not sorted"
+                        >State<span class="sip" aria-hidden="true">&uarr;</span></button>
               </span>
-              <span class="vytizeni">67 %</span>
             </div>
-            <div class="q-pruh" role="img" aria-label="Load 67 percent"><i class="dil" style="--hodnota:67%"></i></div>
-            <div class="q-seznam">
-              <button class="q-polozka klik" type="button" data-akce="cil"
-                      data-druh="zakazky" data-id="z006" data-kdo="david" data-ma="ano"
-                      aria-label="Job 006, David, urgent">
+            <div class="q-seznam tb-seznam" role="list" aria-label="Roster">
+              <div class="q-polozka tb-polozka" role="listitem">
                 <span class="telo">
-                  <span>006 Job 006</span>
-                  <span class="druhy">Client D, handover</span>
+                  <span class="tb-hlavni"><a class="tb-cil" href="#"
+                        aria-label="Job 006, David, urgent">006 Job 006</a></span>
+                  <span class="druhy"><span class="tb-kus">Client D, handover</span><span
+                        class="tb-oddel" aria-hidden="true">&middot;</span><span
+                        class="tb-kus">David</span></span>
                 </span>
-                <span class="akce"><span class="q-chip mala pozor prijel">urgent</span></span>
-              </button>
-              <button class="q-polozka klik" type="button" data-akce="cil"
-                      data-druh="zakazky" data-id="z002" data-kdo="david" data-ma="ano"
-                      aria-label="Job 002, David, in progress">
+                <span class="akce"><span class="tb-akce-kus"
+                      ><span class="q-chip mala pozor">urgent</span></span></span>
+              </div>
+              <div class="q-polozka tb-polozka" role="listitem">
                 <span class="telo">
-                  <span>002 Job 002</span>
-                  <span class="druhy">Client B, proposal</span>
+                  <span class="tb-hlavni"><a class="tb-cil" href="#"
+                        aria-label="Job 002, David, in progress">002 Job 002</a></span>
+                  <span class="druhy"><span class="tb-kus">Client B, proposal</span><span
+                        class="tb-oddel" aria-hidden="true">&middot;</span><span
+                        class="tb-kus">David</span></span>
                 </span>
-                <span class="akce"><span class="q-chip mala akcent prijel">in progress</span></span>
-              </button>
+                <span class="akce"><span class="tb-akce-kus"
+                      ><span class="q-chip mala akcent">in progress</span></span></span>
+              </div>
+              <div class="q-polozka tb-polozka" role="listitem">
+                <span class="telo">
+                  <span class="tb-hlavni"><a class="tb-cil" href="#"
+                        aria-label="Send a preview, Unassigned, waiting">Send a preview</a></span>
+                  <span class="druhy"><span class="tb-kus">Client A, tomorrow</span><span
+                        class="tb-oddel" aria-hidden="true">&middot;</span><span
+                        class="tb-kus">Unassigned</span></span>
+                </span>
+                <span class="akce"><span class="tb-akce-kus"
+                      ><span class="q-chip mala">waiting</span></span></span>
+              </div>
             </div>
           </div>
-
-          <div class="q-karta">
-            <div class="q-karta-hlava">
-              <span class="q-osoba">
-                <span class="q-avatar mala">&middot;</span>
-                <span class="telo">
-                  <span class="jmeno">Unassigned</span>
-                  <span class="popis">1 work item</span>
-                </span>
-              </span>
-              <span class="vytizeni">33 %</span>
-            </div>
-            <div class="q-pruh" role="img" aria-label="Load 33 percent"><i class="dil" style="--hodnota:33%"></i></div>
-            <div class="q-seznam">
-              <button class="q-polozka klik" type="button" data-akce="cil"
-                      data-druh="sliby" data-id="s1" data-kdo=""
-                      aria-label="Send a preview, unassigned, waiting">
-                <span class="telo">
-                  <span>Send a preview</span>
-                  <span class="druhy">Client A, tomorrow</span>
-                </span>
-                <span class="akce"><span class="q-chip mala prijel">waiting</span></span>
-              </button>
-            </div>
-          </div>
-
+          <div class="tb-paticka" hidden></div>
         </div>
       </div>
 
@@ -225,10 +210,21 @@
       <div class="druha-cesta center mt2">An unkept promise adds a row too.
         <span class="q-odkaz" data-go="sliby">Open Pending</span></div>
 
-      <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA: rozpad hlavního
-           čísla po stavech, návod na gesto a společná část z GitHubu.
-           Do plochy 1920 se vejde pět sloupců (docs/20-upgrade.md,
-           rozhodnutí 1), ČELO bere dva a tyhle tři zbytek. -->
+      <!-- BOK. Čtyři bloky, tedy čtyři sloupce vedle ČELA: rozpad
+           hlavního čísla po lidech a po stavech, návod na gesto
+           a společná část z GitHubu. Do plochy 1920 se vejde pět
+           sloupců (docs/20-upgrade.md, rozhodnutí 1), ČELO bere dva
+           a hustý tok posadí zbytek do volných drah pod sebe. -->
+      <div class="deska-bok mt3" data-p="boardKdo">
+        <span class="lbl">By person</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">David</span><span class="v tab">2</span></div>
+          <div class="q-pruh" role="img" aria-label="David, load 67 percent"><i class="dil" style="--hodnota:67%"></i></div>
+          <div class="row"><span class="k">Unassigned</span><span class="v tab">1</span></div>
+          <div class="q-pruh" role="img" aria-label="Unassigned, load 33 percent"><i class="dil" style="--hodnota:33%"></i></div>
+        </div>
+      </div>
+
       <div class="deska-bok mt3" data-p="boardStavy">
         <span class="lbl">By state</span>
         <div class="list tight mt1">
@@ -254,7 +250,7 @@
             <span class="v tab">9 commits</span>
           </div>
         </div>
-        <span class="lbl mt2">Same for the whole team, unlike the cards</span>
+        <span class="lbl mt2">Same for the whole team, unlike the rows</span>
       </div>
 
     </div>

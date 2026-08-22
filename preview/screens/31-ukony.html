@@ -72,13 +72,15 @@
      šestnáct bodů do stran drží řádek v zákrytu s popiskem nad ním.
      Cíl dotyku hlídá min-height 44 z komponenty, tak se dá odsazení
      stáhnout bez ztráty. */
-  .s-ukony .q-polozka { padding-top: 6px; padding-bottom: 6px; align-items: flex-start; }
+  .s-ukony .q-polozka:not(.tb-polozka):not(.tb-hlavicka) {
+    padding-top: 6px; padding-bottom: 6px; align-items: flex-start;
+  }
 
   /* Seznam přesahuje o odsazení řádku na obě strany, aby text v řádku
      stál v zákrytu s popiskem nad seznamem a ztmavnutí pod prstem
      přeteklo přes okraj plochy, ne pod ním. Je to týž záporný okraj,
      jaký v appce dostává každý řádek, který někam vede (app.css). */
-  .s-ukony .q-seznam { margin-left: -16px; margin-right: -16px; }
+  .s-ukony .q-seznam:not(.tb-seznam) { margin-left: -16px; margin-right: -16px; }
 
   /* Značka úkonu. Tři jsou doslova značky modulů, kam úkon míří (Cash,
      Report, Jobs), dvě sedí na téže mřížce: pero pro zápis a tácek se
@@ -208,14 +210,73 @@
            (docs/20-upgrade.md, rozhodnutí 1). Řádek úkonu nese jedno
            číslo ("3 notes by the guess", "006 Client D, 10,000 Kč");
            do boku jde to, z čeho se to číslo skládá, protože zkratka,
-           která něco udělá naslepo, není zkratka, ale sázka. -->
+           která něco udělá naslepo, není zkratka, ale sázka.
+
+           PRVNÍ Z NICH JE OD 22. SRPNA TABULKA z modelu B3
+           (preview/tabulka.js), druhý zůstal seznamem řádků. Není to
+           nedodělek, důvody stojí v 78-ukony.js nad kodFaktur():
+           poslední řádek fakturační fronty je součet, a součet model
+           nemá, a nad jednou zakázkou k vystavení by lišta řazení za
+           44 bodů byla nábytek. Fronta Inboxu je opačný případ, roste
+           s každým zápisem a chyběl v ní údaj, kam zápis spadne. -->
       <div class="deska-bok mt3" data-p="ukonyInbox">
         <span class="lbl">In Inbox</span>
-        <div class="list tight mt1">
-          <div class="row"><span class="k">Lead scoring in the pipeline</span><span class="v tab">2 h ago</span></div>
-          <div class="row"><span class="k">Get back to them on Friday</span><span class="v tab">4 h ago</span></div>
-          <div class="row"><span class="k">Photos from the site</span><span class="v tab">yesterday</span></div>
+        <!-- Hostitel modelu tabulky (preview/tabulka.js). Do 22. srpna tu
+             stály čtyři řádky .list.tight a pod nimi věta "ještě tři
+             zápisy"; model přidal třetí sloupec (kam zápis spadne),
+             řazení ve třech stavech a stránkování místo seříznutí, takže
+             se pátý zápis dá přečíst, ne jenom spočítat.
+
+             STATICKÝ VÝPIS JE PRO GALERII. nahled/index.html kreslí
+             fragmenty BEZ modulů, takže by tu prázdný blok zůstal
+             prázdný; tohle je návrhová pravda pro rámeček 302 na 648.
+             V appce ho vypíchne build.py a přepíše model prvním
+             sestavením. Tvar je ten, který předepisuje hlavička
+             preview/tabulka.js, oddíl HOSTITEL: bok měří 355 bodů na
+             1440 a 370 na 402, tedy na obou zařízeních pod prahem 480,
+             takže je fronta v režimu seznam vždycky. Filtrační pole tu
+             není schválně, tři zápisy stojí na jedné straně (modul,
+             FILTR_OD). -->
+        <div class="tabulka mt1" data-p="ukonyFronta">
+          <div class="tb" data-rezim="seznam">
+            <div class="tb-okno">
+              <div class="q-polozka tb-hlavicka">
+                <span class="tb-radice">
+                  <button type="button" class="tb-radit" aria-label="Note, not sorted"
+                          >Note<span class="sip" aria-hidden="true">&uarr;</span></button>
+                  <button type="button" class="tb-radit" aria-label="Job, not sorted"
+                          >Job<span class="sip" aria-hidden="true">&uarr;</span></button>
+                  <button type="button" class="tb-radit je-razeno" data-smer="desc"
+                          aria-label="When, sorted descending"
+                          >When<span class="sip" aria-hidden="true">&uarr;</span></button>
+                </span>
+              </div>
+              <div class="q-seznam tb-seznam" role="list" aria-label="In Inbox">
+                <div class="q-polozka tb-polozka" role="listitem">
+                  <span class="telo"><span class="tb-hlavni">Lead scoring in the pipeline</span><span class="druhy"
+                    ><span class="tb-kus">without a job</span><span class="tb-oddel"
+                      aria-hidden="true">&middot;</span><span class="tb-kus">2 h ago</span></span></span>
+                </div>
+                <div class="q-polozka tb-polozka" role="listitem">
+                  <span class="telo"><span class="tb-hlavni">Get back to them on Friday</span><span class="druhy"
+                    ><span class="tb-kus">006 Client D</span><span class="tb-oddel"
+                      aria-hidden="true">&middot;</span><span class="tb-kus">4 h ago</span></span></span>
+                </div>
+                <div class="q-polozka tb-polozka" role="listitem">
+                  <span class="telo"><span class="tb-hlavni">Photos from the site</span><span class="druhy"
+                    ><span class="tb-kus">without a job</span><span class="tb-oddel"
+                      aria-hidden="true">&middot;</span><span class="tb-kus">yesterday</span></span></span>
+                </div>
+              </div>
+            </div>
+            <div class="tb-paticka" hidden></div>
+          </div>
         </div>
+        <!-- Prázdná fronta je věta, ne tabulka o nula řádcích: lišta se
+             třemi tlačítky řazení nad ničím je nábytek. Slot se jen
+             odkrývá a schovává, text se do něj nepíše, takže si ho podle
+             build.py nechá i ostrá appka. -->
+        <div class="pod mt1" data-p="ukonyPusto" hidden>Nothing is waiting.</div>
       </div>
 
       <div class="deska-bok mt3" data-p="ukonyFaktury">
