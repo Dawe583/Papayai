@@ -839,19 +839,34 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
        se stropem 858 a na 1920 z toho zbývalo 734 bodů holého smaltu
        vpravo; to je ta stížnost, kvůli které upgrade vznikl
        (docs/20-upgrade.md, rozhodnutí 1). Sloupec je jeden modul boku,
-       tedy 270, mezera je táž jako dřív, a auto-fill z toho udělá tolik
+       tedy 270, mezera je táž jako dřív, a auto-fit z toho udělá tolik
        drah, kolik se do plochy vejde. Poslední zbytek se rozpustí do
        šířky sloupců (1fr), ne do prázdna vpravo.
 
-       Změřeno na sestavené appce, plocha je okno minus 328:
-         okno   plocha   sloupců   sloupec   ČELO (dva sloupce)
-         1024      696         2     336,0    696,0  (pod prahem, dráha jedna)
-         1194      866         3     272,7    569,3
-         1280      952         3     301,3    626,7
-         1440     1112         3     354,7    733,3
-         1680     1352         4     320,0    664,0
-         1920     1592         5     299,2    622,4
-       Sedí to na tabulku v docs/20-upgrade.md do posledního řádku.
+       PROČ AUTO-FIT A NE AUTO-FILL. Auto-fill dráhu POSTAVÍ, i když do
+       ní nikdy žádný blok nepadne: Cash měl na 1920 pět drah a tři
+       boky, takže prostřední sloupec zůstal holý (snímek Davida
+       z 22. srpna; docs/23-vlna4-promakanost.md, rozhodnutí 5). Auto-fit
+       dráhu bez jediného bloku sbalí na nulovou šířku a obsah se
+       rozpustí po celé ploše, takže díra zmizela a pravý kraj vyplněné
+       řady dosedl na hranu obsahu. Sbaluje se jen PRAZDNÁ dráha: ČELO
+       stojí na span 2, bok na span 1, široká kresba (tabulka, graf,
+       mřížka roku) na 1/-1 a hustý tok zasazuje boky od leva, takže na
+       šířkách se třemi drahami (1194 až 1440) zůstávají tři dráhy
+       naplněné tam, kde je obsah má. Počty drah níž jsou proto HORNÍ
+       MEZ počítaná ze šířky, ne slib o tom, kolik jich obrazovka uvidí:
+
+         okno   plocha   drah nejvýš   sloupec   ČELO (dva sloupce)
+         1024      696             2     336,0    696,0  (pod prahem, dráha jedna)
+         1194      866             3     272,7    569,3
+         1280      952             3     301,3    626,7
+         1440     1112             3     354,7    733,3
+         1680     1352             4     320,0    664,0
+         1920     1592             5     299,2    622,4
+       Změřeno na sestavené appce, plocha je okno minus 328; čísla platí
+       pro desku zaplněnou až po poslední dráhu. Když má obrazovka bloků
+       míň, prázdné dráhy se sbalí a zbývající se roztáhnou širší, takže
+       součet sloupců je pořád celá plocha.
 
        Proč ne minmax(0, 270) na bok jako dřív: pevný sloupec by zbytek
        nechal ležet vpravo a přesně tím se plocha zase nafoukne o smalt.
@@ -859,7 +874,7 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
        velikost dráhy; dráha se šířkou okna měnit smí a shoda.js to
        v oddílu o dovolených rozdílech říká jménem ("Počet drah
        rozvržení", "Šířka plochy"). */
-    grid-template-columns: repeat(auto-fill, minmax(var(--bok-obsah), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(var(--bok-obsah), 1fr));
     column-gap: var(--mezera-drah);
     align-content: start;
     align-items: start;
@@ -974,6 +989,10 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      širokou plochu skládají vedle sebe. Sloupec je TÝŽ modul jako
      u desky, tedy auto-fill z minmax(270, 1fr): kartotéka je vnořená
      deska a dvě různá pravidla pro jednu šířku by se rozešla.
+     Od rozhodnutí 5 ve docs/23-vlna4-promakanost.md deska nad tím
+     používá auto-fit, kartotéka schválně zůstává na auto-fill: karty
+     dorazí za běhu s daty a auto-fill drží kartu na šířce modulu i tam,
+     kde jich přišlo míň, místo aby dvě karty roztáhl přes celou plochu.
 
      Do kroku 10 tu stál auto-fill s minimem 280, který si počet sloupců
      nebral z desky, ale ze stropu --sirka-list 760 (změřeno na 1920 dva

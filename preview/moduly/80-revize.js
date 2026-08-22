@@ -216,11 +216,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function cislo(n) { return D.cislo(n || 0); }
   function kc(n) { return cislo(n) + ' Kč'; }
 
-  function kusy(n, jedna, dve, pet) {
-    if (n === 1) return n + ' ' + jedna;
-    if (n >= 2 && n <= 4) return n + ' ' + dve;
-    return n + ' ' + pet;
-  }
+  // Množné číslo neumíme sami, voláme sdílený D.kusy() z data.js. Vlastní
+  // český kusy(n, jedna, dve, pet) odešel s překladem: angličtina má dva
+  // tvary a dvacet první pravidlo pro jednu věc tu nemá co dělat.
 
   // ============================================================
   // DATA POD ZÁMKEM
@@ -260,10 +258,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
 
   var DRUHY = {
-    'ztráta': 'Peníze, které nedorazí. Sečtené do hlavního čísla.',
-    'posun': 'Peníze, které dorazí později. Do hlavního čísla nejdou.',
-    'riziko': 'Expozice, může a nemusí. Do hlavního čísla nejde.',
-    'příležitost': 'Co není sjednané. Do hlavního čísla nejde.'
+    'ztráta': 'Money that never arrives. Added into the main number.',
+    'posun': 'Money that arrives later. Does not go into the main number.',
+    'riziko': 'Exposure, may or may not happen. Does not go into the main number.',
+    'příležitost': 'Not agreed yet. Does not go into the main number.'
+  };
+
+  // Slovo druhu do podřádku řádku. Klíč (ztráta, posun, ...) zůstává
+  // v datech český, na displej jde přes tenhle překlad.
+  var DRUH_SLOVO = {
+    'ztráta': 'loss', 'posun': 'delay',
+    'riziko': 'risk', 'příležitost': 'opportunity'
   };
 
   // ============================================================
@@ -288,27 +293,26 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
 
   var PRAVIDLA = {
-    R4: { co: 'Klient, který platí po splatnosti pokaždé, ne jednou omylem.',
-          prah: 'Nejmíň tři zaplacené faktury a medián zpoždění od sedmi dní.' },
-    R5: { co: 'Hotová práce, na kterou ještě nešel podklad k faktuře. ' +
-              'Peníze čekají na jeden úkon.',
-          prah: 'Pevná cena od 5 000 Kč, předaná aspoň před 14 dny.' },
-    R6: { co: 'Odeslaná nabídka, na kterou nikdo neodpověděl. Ve výhledu ' +
-              'se přitom pořád počítá.',
-          prah: 'Bez odpovědi aspoň 21 dní.' },
-    R7: { co: 'Fáze, ve které zakázky nejdéle leží, než se pohnou dál.',
-          prah: 'Nejmíň pět ukončených pobytů v té fázi.' },
-    R11: { co: 'Zakázka, která běží bez zaplacené zálohy. ' +
-               'Riziko je celá sjednaná cena.',
-           prah: 'Cena od 30 000 Kč, fáze stavby nebo předání, záloha nula ' +
-                 'a aspoň 14 dní běhu.' },
-    R12: { co: 'Klient, který má za sebou doplacenou práci a od té doby je ticho.',
-           prah: 'Poslední stopa starší než 120 dní.' },
-    R13: { co: 'Zakázka prodaná pod vlastní cenou od, tedy pod ceníkem z nastavení.',
-           prah: 'Rozdíl proti ceníku za posledních dvanáct měsíců.' },
-    R14: { co: 'Obrat, který podle dosavadního tempa dojede na limit ' +
-               'pro plátcovství DPH.',
-           prah: 'Od 80 procent limitu, a ne dřív než v březnu.' }
+    R4: { co: 'A client who pays late every time, not once by accident.',
+          prah: 'At least three paid invoices and a median delay of seven days or more.' },
+    R5: { co: 'Finished work that no invoice draft has covered yet. ' +
+              'The money waits for one action.',
+          prah: 'Fixed price from 5,000 Kč, handed over at least 14 days ago.' },
+    R6: { co: 'A sent proposal nobody answered. It still counts in the ' +
+              'forecast.',
+          prah: 'No answer for at least 21 days.' },
+    R7: { co: 'The phase where jobs sit longest before they move on.',
+          prah: 'At least five completed stays in that phase.' },
+    R11: { co: 'A job running without a paid deposit. ' +
+                'The whole agreed price is at risk.',
+           prah: 'Price from 30,000 Kč, build or handover phase, zero deposit ' +
+                 'and at least 14 days running.' },
+    R12: { co: 'A client whose last job is fully paid and who has been silent ever since.',
+           prah: 'Last trace older than 120 days.' },
+    R13: { co: 'A job sold below your own starting price, that is below the price list from Settings.',
+           prah: 'Difference against the price list over the last twelve months.' },
+    R14: { co: 'Turnover on pace to reach the threshold for VAT registration.',
+           prah: 'From 80 percent of the threshold, and not earlier than March.' }
   };
 
   // ============================================================
@@ -343,7 +347,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '" data-akce="nalez" data-id="' + esc(x.id) + '">' +
       '<span class="znak">' + z.znak + '</span>' +
       '<span class="telo"><span class="nazev">' + esc(x.nadpis) + '</span>' +
-      '<span class="druhy">' + esc(x.veta) + ', ' + esc(x.druh) + '</span></span>' +
+      '<span class="druhy">' + esc(x.veta) + ', ' +
+      esc(DRUH_SLOVO[x.druh] || x.druh) + '</span></span>' +
       '<span class="castka">' + cislo(x.castka) + '</span></button>';
   }
 
@@ -356,11 +361,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
 
   /** Kam nález vede. Modul si jméno nese sám a anglické jméno se neskloňuje,
-      takže se dá vsadit rovnou za "Otevřít". České cíle jsou detailní
+      takže se dá vsadit rovnou za "Open". České cíle jsou detailní
       obrazovky, ty jméno modulu nemají, a stojí tu ve čtvrtém pádě. */
   var KAM = {
-    zakazka: 'zakázku', klient: 'klienta',
-    faktura: 'podklad', 'kasa-rok': 'Cash za rok'
+    zakazka: 'job', klient: 'client',
+    faktura: 'invoice draft', 'kasa-rok': 'Cash for the year'
   };
 
   function jmenoCile(kam) {
@@ -386,12 +391,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   function cislaNalezu(x) {
-    var radky = radek('Částka', kc(x.castka));
+    var radky = radek('Amount', kc(x.castka));
     // Roční číslo jen tehdy, když říká něco jiného než částka. Dvakrát
     // stejné číslo pod sebou vypadá jako dva údaje a je to jeden.
-    if (x.zaRok && x.zaRok !== x.castka) radky += radek('Ročně', kc(x.zaRok));
+    if (x.zaRok && x.zaRok !== x.castka) radky += radek('Per year', kc(x.zaRok));
     if (x.vzorek) {
-      radky += radek('Vzorek', kusy(x.vzorek, 'případ', 'případy', 'případů'));
+      radky += radek('Sample', D.kusy(x.vzorek, 'case'));
     }
     return '<div class="list tight mt3">' + radky + '</div>';
   }
@@ -404,7 +409,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!x.kam) return '';
     var jm = jmenoCile(x.kam);
     return '<div class="center mt4"><button class="pill ghost" data-jdi>' +
-      esc(jm ? 'Otevřít ' + jm : 'Otevřít') + '</button></div>';
+      esc(jm ? 'Open ' + jm : 'Open') + '</button></div>';
   }
 
   /** Odložení. Není to vystouplý předmět, je to rytý řádek: na obrazovce
@@ -418,17 +423,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // a nález sám v sobě nenese, které z toho to bylo. Tvrdit jedno
     // z toho by byl dohad vydávaný za údaj.
     var byl = x.odlozeno
-      ? '<div class="txt muted mt4">Odloženo ' + esc(D.datum(x.odlozeno)) +
-        ', teď je zpátky.</div>'
+      ? '<div class="txt muted mt4">Snoozed ' + esc(D.datum(x.odlozeno)) +
+        ', now back.</div>'
       : '';
     // Řádek s odložením zůstává i u vráceného nálezu. Kdyby zmizel,
     // šlo by nález umlčet jen jednou za život a po devadesáti dnech
     // by se vrátil natrvalo.
     return byl + '<div class="rule bleed mt4"></div>' +
       '<div class="item" data-akce="odloz">' +
-      '<div><div class="txt">Odložit na 90 dní</div>' +
-      '<div class="sub">Vrátí se dřív jen tehdy, když částka povyroste ' +
-      'o 30 procent. To už není tenhle nález, to je nový.</div></div></div>';
+      '<div><div class="txt">Snooze for 90 days</div>' +
+      '<div class="sub">It comes back early only if the amount grows ' +
+      'by 30 percent. That is not this finding anymore, that is a new one.</div></div></div>';
   }
 
   function detail(el, id) {
@@ -440,14 +445,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     // Nadpis plachty je štítek verzálkami a název nálezu se do něj
     // nevejde. Nese ho proto rytý titulek uvnitř, kde má šířku.
-    var telo = a.plachta('Nález',
+    var telo = a.plachta('Finding',
       '<div class="title sm">' + esc(x.nadpis) + '</div>' +
       '<div class="txt dim mt2">' + esc(x.veta) + '</div>' +
       cislaNalezu(x) +
       '<div class="txt mt2">' + esc(DRUHY[x.druh] || '') + '</div>' +
       '<div class="rule bleed mt4"></div>' +
-      '<div class="pair mt3"><span class="lbl">Jak se to spočítalo</span>' +
-      '<div class="txt">' + esc(pr ? pr.co : 'Pravidlo ' + x.pravidlo) + '</div></div>' +
+      '<div class="pair mt3"><span class="lbl">How it was calculated</span>' +
+      '<div class="txt">' + esc(pr ? pr.co : 'Rule ' + x.pravidlo) + '</div></div>' +
       rozpad(x) +
       (pr ? '<div class="txt dim mt2">' + esc(pr.prah) + '</div>' : '') +
       tlacitko(x) +
@@ -472,7 +477,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // na dobu odchodu zamčený.
       odsun(el, x.id);
       D.odlozNalez(x.id);
-      rekni('Odloženo na 90 dní');
+      rekni('Snoozed for 90 days');
     });
   }
 
@@ -527,8 +532,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // se k číslům dostane až za návratem o pár řádků níž.
       ukaz(el, 'auditPodCarou', N.length > 0);
       pis(el, 'auditPocet', N.length
-        ? kusy(N.length, 'nález', 'nálezy', 'nálezů')
-        : 'žádný nález');
+        ? D.kusy(N.length, 'finding')
+        : 'no findings');
       if (!N.length) return;
 
       P.odometr(q(el, 'ztrata'), cislo(s.ztrata));
@@ -538,8 +543,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Obě věty se vejdou na jeden řádek. Dvouřádková by seznam posunula
       // dolů a poslední nález by si sedl na lištu.
       pis(el, 'auditVeta', s.ztrata
-        ? 'Ztráta, peníze, které nedorazí.'
-        : 'Bez ztráty, nálezy jsou pod čarou.');
+        ? 'Loss, money that never arrives.'
+        : 'No loss, findings are below the line.');
 
       var posun = cislo(s.posun);
       var riziko = cislo(s.riziko);

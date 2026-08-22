@@ -72,6 +72,8 @@ Klíč leží v datech a nepřekládá se, popisek z `nazvyStavu()` ano.
 | vážená pipeline | weighted pipeline |
 | limit DPH | VAT threshold |
 | plátcovství DPH | VAT registration |
+| paušál (pravidelná platba) | retainer |
+| druh nálezu: ztráta / posun / riziko / příležitost | loss / delay / risk / opportunity |
 | měna Kč | Kč, nepřekládá se |
 
 ## Práce
@@ -91,6 +93,11 @@ Klíč leží v datech a nepřekládá se, popisek z `nazvyStavu()` ano.
 | rozdělovník | roster |
 | report | report |
 | tým | team |
+| vzorek | sample |
+| stopa klienta | trace |
+| pobyt ve fázi | stay |
+| nevyfakturovaná práce | uninvoiced work |
+| odložení nálezu | snooze |
 
 ## GitHub
 
@@ -229,6 +236,14 @@ neuměla přečíst vlastní data.
 
 Kde se takový klíč dostane na displej, patří k němu popisek, ne
 přejmenování. Vzor je `nazvyStavu()` v `data.js`.
+
+## Texty, které zůstávají česky záměrně
+
+| Co | Proč |
+| --- | --- |
+| `ČTÚ`, `ČOI`, `NÚKIB` | vlastní jména českých úřadů, překlad by je zmát |
+| texty prvního oslovení (`sablony.js`, `SLUZBA` v `data.js`) | odchozí zpráva klientovi je česky; na displej appky nejdou |
+| položky ceníku v osivu (`db.cenik`) | obsahová data, žádný modul je dnes nekreslí a migrace 7 hledá přesný název |
 
 ## Kde čeština ještě je
 

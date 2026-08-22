@@ -704,7 +704,33 @@ i.klesa {
      vidět jako poskočení, je to vidět jako to, že řádek není z papíru.
      --press tady byl do 21. srpna a v souboru zůstává, bere si ho
      zaostření pole a klávesa. */
-  transition: transform var(--t-pruzina-karta) var(--pruzina-karta);
+   transition: transform var(--t-pruzina-karta) var(--pruzina-karta);
+}
+
+/* NAJETÍ S FYZIKOU. Barvu najetí kreslí etalon.css na vrstvě pod obsahem
+   (oddíl "Řádek seznamu"), tady přibývá jen POHYB: řádek se pod
+   ukazovátkem nadlehčí o jeden bod, docs/23-vlna4-promakanost.md,
+   rozhodnutí 4, pravidlo 2 ("zvednutím o bod a tuší, ne jen barvou").
+   Dvě doby na jednom přechodu, stejný trik jako u stisku níž: najetí je
+   stav, který se rozsvítí, a jede proto rychle za --t-stav; návrat po
+   odjetí vede pružina karty z klidového pravidla výš, táž, kterou se
+   řádek vrací ze stisku. Guma se nevrací rovnoměrně, vymrští se.
+   Výjimky .stisk a :active nejsou kosmetika: bez nich by najetí a stisk
+   bojovaly o transform, když prst a ukazovátko leží na témže řádku, a
+   najetí by tahalo proti ruce. Plochý režim tu nemá co brát: pohyb se
+   nezakazuje (docs/16-backlog.md, položka 7) a stín se tady nepíše,
+   takže naplocho zůstane táž reakce bez hloubky. Celé pravidlo stojí
+   za branou (hover: hover) and (pointer: fine), protože na dotykové
+   desce prohlížeč :hover po zvednutí prstu drží a řádek by visel
+   nadlehčený navždy (měří to zkouška "po ťuknutí nezůstává přilepené
+   zvýraznění" v preview/projdi.js). */
+@media (hover: hover) and (pointer: fine) {
+  :is(.row[data-go], .row[data-akce], .item[data-go], .item[data-akce],
+      .chk[data-akce]):hover:not(.stisk, :active) {
+    transform: translate3d(0, -1px, 0);
+    transition-duration: var(--t-stav, 0.15s);
+    transition-timing-function: var(--ease-out, ease);
+  }
 }
 .row[data-go].stisk,
 .row[data-akce].stisk,
@@ -1531,9 +1557,25 @@ body.plochy::after { display: none; }
    kartu podrží, ji podle oddílu DRŽENÍ zmenší, a puštění ji má vrátit
    pružinou, ne skokem. */
 .q-karta.zvedaci { transition: box-shadow var(--t-ovladac, 0.25s) var(--ease-out, ease), transform var(--t-pruzina-karta) var(--pruzina-karta), scale var(--t-pruzina-drzeni) var(--pruzina-drzeni); }
-.q-karta:not(.zvedaci) { transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni); }
-@media (hover: hover) {
+/* Transform je v seznamu kvůli najetí níž: interaktivní karta se pod
+   ukazovátkem nadlehčí o bod a po odjetí ji zpět postaví pružina karty,
+   táž, která vrací řádek a štítek. Karta bez značky úkonu najetí
+   nedostane: karta, která nic nedělá, není předmět, jen plocha. */
+.q-karta:not(.zvedaci) { transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni), transform var(--t-pruzina-karta) var(--pruzina-karta); }
+@media (hover: hover) and (pointer: fine) {
   .q-karta.zvedaci:hover { box-shadow: var(--e-4); transform: translateY(-1px); }
+  /* Interaktivní karta (nález na Radar, klienti v kartotéce). Stejná
+     mechanika jako u řádku výš: barvu nejvyšší kreslí etalon.css nebo
+     knihovna.css podle materiálu, pohyb je tady. Nahoru rychle za
+     --t-stav, zpět pružinou z klidového pravidla. Výjimka .stisk drží
+     stisk nad najetím; plochý režim pohyb nemení, jen mu chybí stín,
+     který tu stejně nestojí. docs/23-vlna4-promakanost.md,
+     rozhodnutí 4, pravidlo 2. */
+  .q-karta:not(.zvedaci):is([data-go], [data-akce], [data-back]):hover:not(.stisk) {
+    transform: translate3d(0, -1px, 0);
+    transition: scale var(--t-pruzina-drzeni) var(--pruzina-drzeni),
+                transform var(--t-stav, 0.15s) var(--ease-out, ease);
+  }
 }
 
 /* ===== Kostra a příchod obsahu =====
@@ -1744,16 +1786,20 @@ body.plochy::after { display: none; }
    protože každý z těch souborů stojí v sestavení až za tímhle a přebil
    by ho:
 
-     720 ms  grafy.css:815   graf-cara-kresli
-     640 ms  grafy.css:824 a :845   graf-nabeh 0.42 s a 0.22 s zpoždění
-     620 ms  grafy.css:833   graf-plocha-vystoupa
-     620 ms  grafy.css:585   stroke-dasharray
-     450 ms  app.css:625   srpek skinu
-     420 ms  etalon.css:3695   mez na stupnici grafu
-     420 ms  screens/04-zakazky.html:161 a 13-nastaveni.html   zásuvka
-     420 ms  screens/09-kasa.html:229   hladina ve sklenici
-     420 ms  screens/26-radar.html:123   ručička radaru
-     420 ms  screens/32-github.html:175   jiskra objemu
+      450 ms  app.css:625   srpek skinu
+      420 ms  etalon.css:3695   mez na stupnici grafu
+      420 ms  screens/04-zakazky.html:161 a 13-nastaveni.html   zásuvka
+      420 ms  screens/09-kasa.html:229   hladina ve sklenici
+      420 ms  screens/26-radar.html:123   ručička radaru
+      420 ms  screens/32-github.html:175   jiskra objemu
+
+   ČTYŘI POLOŽKY Z VÝČTU ODEŠLO 22. SRPNA, proto tu už nestojí: kresba
+   dat (grafy.css) měla čáru 0.72 s, plochu i dotočení prstence po
+   0.62 s a sledy náběhů na 0.54 az 0.64 s. Tenhle soubor je vyčítal
+   jako cizí; od vlny 4A je vlastní tentýž agent jako pohyb a srazila
+   je na strop 420 ms, sledy včetně kroků (kaskáda hustoty se stropuje
+   v kresba.js na 210 ms). Detail je v komentáři oddílu POHYB v
+   grafy.css.
 
    Přechod hodnoty patří na --t-hodnota (0.4 s) a přechod, který něco
    pouští, na příslušnou pružinu; oba tokeny jsou v :root výš a čtou se

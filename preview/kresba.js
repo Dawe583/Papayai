@@ -446,13 +446,29 @@ window.Etalon = window.Etalon || {};
       try { zajato.releasePointerCapture(e.pointerId); } catch (chyba) { /* už pustil sám */ }
       zajato = null;
     }
-    schovej();
+    // Dotyk a pero pouští bublinu se zvednutím prstu, to je jejich řeč.
+    // Myš ne: ukazovátko po ťuknutí zůstává nad grafem a bublina patří
+    // jemu, ne gestu. Schová se, až myš odejde (naPohyb nad cizím
+    // prvkem), opustí okno (posluchač níž) nebo ťukne mimo graf, který
+    // právě čte; bez té podmínky by ťuknutí do sloupce bublinu shodilo
+    // a hned znovu rozsvítilo.
+    if (e.pointerType !== 'mouse') { schovej(); return; }
+    var host = hostUdalosti(e);
+    if (!host || !mirim || mirim.host !== host) schovej();
   }
 
   document.addEventListener('pointerdown', naStisk, true);
   document.addEventListener('pointermove', naPohyb, { passive: true });
   document.addEventListener('pointerup', naKonec, true);
   document.addEventListener('pointercancel', naKonec, true);
+  /* Kurzor, který opustí okno, už nad appkou žádný pointermove nepošle,
+     takže by bublina visela nad posledním sloupcem navíc dokud se
+     nevrátil. relatedTarget null znamená, že ukazovátko dokument
+     opustilo; to je mouseleave celého okna, jen v jednotné řeči
+     pointerů, kterou tu mluví celý soubor. */
+  document.addEventListener('pointerout', function (e) {
+    if (!e.relatedTarget) schovej();
+  }, true);
   /* Rolování bublinu schová, protože leží v okně a kresba pod ní ujede.
      Jenom to musí být SKUTEČNÉ rolování: plynulé rolování (lenis) točí
      vlastní smyčku a hlásí scroll i tehdy, když se nic nepohnulo, a to
@@ -949,7 +965,11 @@ window.Etalon = window.Etalon || {};
       });
       // Dotočení. Cíl se zapíše až v příštím snímku, jinak by prohlížeč
       // neměl mezi čím a čím přejíždět a prstenec by naskočil hotový.
-      c.style.transitionDelay = (i * 70) + 'ms';
+      // Zpoždění sledu je stropované: dílů může být víc než pět a bez
+      // stropu by poslední dotočl ve druhé vteřině. Šedesát milisekund
+      // kaskády plus 360 ms dotočení (grafy.css) = 420 ms, přesně strop
+      // doktríny z pohyb.css.
+      c.style.transitionDelay = Math.min(i * 30, 60) + 'ms';
       c.setAttribute('data-od', des(k.posun / obvod * 1000) / 1000);
       c.setAttribute('data-do', des((k.posun + k.delka) / obvod * 1000) / 1000);
       c.setAttribute('data-bublina', (d.jmeno || '') + '\n' +
@@ -1051,9 +1071,12 @@ window.Etalon = window.Etalon || {};
         rx: M.radius
       });
       // Náběh po sloupcích, ne po buňkách: 371 buněk po jedné je čtyři
-      // vteřiny čekání, po sloupcích je to necelá vteřina a čte se to
-      // jako plnící se rok.
-      c.style.animationDelay = Math.min(600, sloupec * 12) + 'ms';
+      // vteřiny čekání, po sloupcích je to kaskáda, která se čte jako
+      // plnící se rok. Strop na kaskádě drží rozpočet doktríny (420 ms
+      // z pohyb.css): rok o 53 týdnech dá 52 kroků po 4 ms = 208 ms,
+      // k tomu 180 ms náběh buňky z grafy.css, dohromady pod 420 ms.
+      // Dřív stropovalo zpoždění na 600 ms a rok se plnil dvě vteřiny.
+      c.style.animationDelay = Math.min(210, sloupec * 4) + 'ms';
       var popis = '';
       if (zacatek && !isNaN(zacatek.getTime()) && d.datumKratce) {
         popis = d.datumKratce(iso(new Date(zacatek.getTime() + i * 86400000)));

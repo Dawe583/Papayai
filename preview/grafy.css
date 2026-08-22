@@ -600,7 +600,12 @@
 }
 .kresba .cil.mirim .vodic-svisly { opacity: 1; }
 .kresba .cil.mirim .tecka { opacity: 1; }
-.kresba .dil.cil { transition: stroke-dasharray 0.62s var(--ease), opacity 0.2s var(--ease-out); }
+/* Dotočení dílu. Doba drží strop 420 ms z pohyb.css: do 22. srpna tu
+   stálo 0.62 s a audit NEJDELŠÍ PŘECHOD v pohyb.css tuhle položku
+   vyčítal tomu, kdo soubor vlastní. Zpoždění sledu dílů si píše
+   kresba.js a stropuje ho na 60 ms, takže celý dotočení i s kaskádou
+   skončí do 420 ms. */
+.kresba .dil.cil { transition: stroke-dasharray 0.36s var(--ease), opacity 0.2s var(--ease-out); }
 .kresba .dil.cil.mirim { opacity: 0.72; }
 
 /* Tah prstem po grafu nesmí rolovat obrazovku do stran, ale svisle
@@ -836,24 +841,32 @@
    proto není a nesmí být (docs/20-upgrade.md, rozhodnutí 4).
 
    Každý typ kresby má vlastní příchod a každý je ten, který dává
-   smysl datům: sloupec roste ze základny (drží pohyb.css), čára se
-   kreslí zleva doprava, plocha pod ní vystoupá ode dna, prstenec se
-   dotočí a buňka hustoty naskočí po sloupcích, tedy jak plyne rok.
+   smysl datům: sloupec roste ze základny (drží pohyb.css přes
+   --t-hodnota a rozjezd), čára se kreslí zleva doprava, plocha pod ní
+   vystoupá ode dna, prstenec se dotočí a buňka hustoty naskočí po
+   sloupcích, tedy jak plyne rok. Jiskra je čára v řádce a jede s ní.
+
+   VŠECHNY DOBY DRŽÍ STROP 420 ms z pohyb.css. Do 22. srpna jich pět
+   strop překračovalo (0.72 s čára, 0.62 s plocha i dotočení, 0.54 až
+   0.64 s sledy náběhů); audit NEJDELŠÍ PŘECHOD v pohyb.css je vyčítal
+   vlastníkovi tohohle souboru a tenhle den se srazily. Sráženo na době,
+   ne na smyslu: kresba zůstala kresbou, jen nedojíždí ve druhé vteřině.
+   docs/23-vlna4-promakanost.md, rozhodnutí 4, pravidlo 1.
    ============================================================ */
 @keyframes graf-cara-kresli { to { stroke-dashoffset: 0; } }
 .kresba .cara {
   stroke-dasharray: var(--delka, none);
   stroke-dashoffset: var(--delka, 0);
-  animation: graf-cara-kresli 0.72s var(--ease-out) forwards;
+  animation: graf-cara-kresli 0.42s var(--ease-out) forwards;
 }
 /* Čárkovaná řada se kreslit nemůže, dasharray už nese vzorek čárek.
    Naskočí krytím, což je u druhé řady stejně to správné: přijde AŽ za
-   hlavní, ne s ní. */
+   hlavní, ne s ní. Sled 0.12 s zpoždění a 0.24 s náběhu = 0.36 s. */
 @keyframes graf-nabeh { from { opacity: 0; } to { opacity: 1; } }
 .kresba .carkovana {
   stroke-dasharray: 4 3;
   stroke-dashoffset: 0;
-  animation: graf-nabeh 0.42s var(--ease-out) 0.22s both;
+  animation: graf-nabeh 0.24s var(--ease-out) 0.12s both;
 }
 @keyframes graf-plocha-vystoupa {
   from { opacity: 0; transform: scaleY(0.2); }
@@ -862,17 +875,23 @@
 .kresba .vypln {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: graf-plocha-vystoupa 0.62s var(--ease-out) both;
+  animation: graf-plocha-vystoupa 0.42s var(--ease-out) both;
 }
 @keyframes graf-bunka-nabeh {
   from { opacity: 0; transform: scale(0.7); }
   to { opacity: 1; transform: scale(1); }
 }
+/* Buňka hustoty naskočí rychle a zpožďuje ji až kaskáda po sloupcích,
+   kterou stropuje kresba.js na 210 ms: rok o 53 týdnech tak dojede za
+   210 ms kaskády a 180 ms náběhu, dohromady 390 ms, tedy pod stropem.
+   Dřív byla kaskáda 600 ms sama o sobě a rok se plnil dvě vteřiny. */
 .kresba.hustota rect {
   transform-box: fill-box;
   transform-origin: 50% 50%;
-  animation: graf-bunka-nabeh 0.3s var(--ease-out) both;
+  animation: graf-bunka-nabeh 0.18s var(--ease-out) both;
 }
+/* Popisky, legenda i prázdný stav dosednou jako poslední: 0.12 s po
+   startu a 0.28 s náběh, celkem 0.40 s. */
 .kresba .dilek, .kresba .popisek, .graf-legenda, .graf-prazdno {
-  animation: graf-nabeh 0.42s var(--ease-out) 0.12s both;
+  animation: graf-nabeh 0.28s var(--ease-out) 0.12s both;
 }

@@ -245,6 +245,11 @@
   position: sticky;
   top: 0;
   z-index: 2;
+  /* Izolovaný stacking kontext pro lesk skla níž: bez něj by záporný
+     z-index pseudoprvku uletěl pod pozadí hlavičky. Z-index 2 stejně
+     kontext tvoří, tady je jen pojmenovaný, ať pravidlo skla nezávisí
+     na náhodě. */
+  isolation: isolate;
   min-height: 0;
   padding-top: var(--u);
   padding-bottom: var(--u);
@@ -256,6 +261,63 @@
   -webkit-backdrop-filter: var(--material-rozostreni);
   backdrop-filter: var(--material-rozostreni);
 }
+
+/* ============================================================
+   SKLO ÚROVNĚ 1 NA PŘILEPENÉ HLAVIČCE
+
+   Rám se skládá ručně místo z jediného receptu etalonu, protože
+   hlavička není plavoucí deska, ale lišta s dělící linkou: spodek
+   nese --rule-d jako doposud, tedy INFORMACI, kde končí řádky,
+   ne ozdobu. Speculární linka proto přibyla jen nahoře a po stranách.
+   Vše za @supports, aby prohlížeč bez rozostření dostal týž fallback
+   jako doposud: neprůhlednou plochu a samotnou linku.
+
+   Buňky mřížky (thead th) dostanou JEN horní hranu. Po stranách by si
+   každou buňku ohradila sama a mezi sloupci by vznikly svislé čáry,
+   které nikdo neobjednal; lesk v pseudoprvku by se navíc lámal na každé
+   buňce zvlášť a z jemného skla by byl plakát. Měkký stín pod buňkami
+   taky nestojí: kreslil by se přes řádky, které pod hlavičku rolují,
+   tedy tmavý pás přes text. Oddělení dělá rozostření a linka.
+   ============================================================ */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .tb.je-prilepena .tb-mrizka thead th {
+    box-shadow:
+      inset 0 1px 0 var(--material-hrana-hore),
+      inset 0 -1px 0 var(--rule-d);
+  }
+  .tb.je-prilepena .tb-okno > .tb-hlavicka {
+    box-shadow:
+      var(--material-stin),
+      inset 0 1px 0 var(--material-hrana-hore),
+      inset 1px 0 0 var(--material-hrana-bok),
+      inset -1px 0 0 var(--material-hrana-bok),
+      inset 0 -1px 0 var(--rule-d);
+  }
+  /* Lesk pod obsahem hlavičky. Hlavička je sticky, tedy positioned,
+     takže absolutnímu pseudoprvku stačí izolace z jejího základního
+     pravidla; z-index -1 ho drží nad tintem a pod textem. */
+  .tb .tb-okno > .tb-hlavicka::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: var(--material-lesk);
+    mix-blend-mode: screen;
+  }
+}
+
+/* PLOCHÝ REŽIM. Týž vzor jako v etalon.css a pohyb.css: plná barva,
+   žádný filtr, žádný lesk. Rám ubere .plochy * v pohyb.css
+   (box-shadow: none !important), což vrátí hlavičce holou linku. */
+body.plochy .tb.je-prilepena .tb-mrizka thead th,
+body.plochy .tb.je-prilepena .tb-okno > .tb-hlavicka {
+  background: var(--material-plna);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.plochy .tb .tb-okno > .tb-hlavicka::after { display: none; }
 .tb .tb-radice { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
 
 /* Tlačítko řazení v liště. Kresba je štítek, ne tlačítko: v liště jich

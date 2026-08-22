@@ -215,24 +215,24 @@ window.Etalon = window.Etalon || {};
       // zakázka v novaZakazka() rovnou odkazuje. Odškrtnutí je ale na
       // nule, protože odškrtnutá položka je už postup konkrétní práce.
       checklisty: [
-        { id: 'web', nazev: 'Spuštění webu', polozky: [
-          { text: 'Přesměrování ze staré adresy', done: false },
-          { text: 'Certifikát a doména', done: false },
-          { text: 'Měření návštěvnosti', done: false },
-          { text: 'Formulář posílá kam má', done: false },
-          { text: 'Záloha a přístupy předané', done: false }
+        { id: 'web', nazev: 'Website launch', polozky: [
+          { text: 'Redirect from the old address', done: false },
+          { text: 'Certificate and domain', done: false },
+          { text: 'Visitor analytics', done: false },
+          { text: 'Form sends where it should', done: false },
+          { text: 'Deposit and access handed over', done: false }
         ] },
-        { id: 'agent', nazev: 'Nasazení agenta', polozky: [
-          { text: 'Rozsah písemně odsouhlasený', done: false },
-          { text: 'Testovací data od klienta', done: false },
-          { text: 'Limity a náklady na tokeny', done: false },
-          { text: 'Zaškolení obsluhy', done: false },
-          { text: 'Co dělat, když agent selže', done: false }
+        { id: 'agent', nazev: 'Agent deployment', polozky: [
+          { text: 'Scope agreed in writing', done: false },
+          { text: 'Test data from the client', done: false },
+          { text: 'Token limits and costs', done: false },
+          { text: 'Operator training', done: false },
+          { text: 'What to do when the agent fails', done: false }
         ] },
-        { id: 'audit', nazev: 'Technický audit', polozky: [
-          { text: 'Přístupy do systémů', done: false },
-          { text: 'Rozhovor s obsluhou', done: false },
-          { text: 'Zpráva a doporučení', done: false }
+        { id: 'audit', nazev: 'Technical audit', polozky: [
+          { text: 'Access to systems', done: false },
+          { text: 'Interview with the operator', done: false },
+          { text: 'Report and recommendations', done: false }
         ] }
       ],
       // Ceník je můj skutečný, ne vymyšlený, a je to nastavení: říká,
@@ -1718,7 +1718,7 @@ window.Etalon = window.Etalon || {};
     var out = [];
     db.platby.forEach(function (p) {
       if (!p.zaplaceno && p.vystaveno && zDne(p.splatnost) < dnes()) {
-        out.push({ druh: 'peníze', text: 'Faktura ' + p.cislo + ' po splatnosti',
+        out.push({ druh: 'peníze', text: 'Invoice ' + p.cislo + ' past due',
                    kam: 'kasa' });
       }
     });
@@ -1743,7 +1743,7 @@ window.Etalon = window.Etalon || {};
     var out = [];
     db.sliby.forEach(function (s) {
       if (!s.splneno && s.termin === den(dnes())) {
-        out.push({ text: s.text, hodnota: 'dnes', slib: s.id });
+        out.push({ text: s.text, hodnota: 'today', slib: s.id });
       }
     });
     return out;
@@ -1755,7 +1755,20 @@ window.Etalon = window.Etalon || {};
 
   /** Hledání přes všechno. Skupina nálezů se jmenuje po sekci, do které
       řádek vede, aby bylo z nadpisu vidět, kam ťuknutí povede. Rozhodnutí
-      vlastní sekci nemají, tak zůstávají česky. */
+      vlastní sekci nemají; jméno skupiny ale jde na displej přímo, takže
+      je i tady anglicky.
+
+      Zdroj zápisu a stav nabídky jsou klíče (viz glosář), na displej je
+      tady překládají dvě malé tabulky, stejný vzor jako nazvyStavu(). */
+  var SKUPINA_ROZHODNUTI = 'Decisions';
+
+  var ZDROJ_V_HLEDANI = { 'hlas': 'voice', 'psaní': 'typed' };
+
+  var STAV_NABIDKY_V_HLEDANI = {
+    'rozepsaná': 'draft', 'odeslaná': 'sent',
+    'přijatá': 'accepted', 'odmítnutá': 'rejected'
+  };
+
   function hledej(dotaz) {
     var q = (dotaz || '').trim().toLowerCase();
     if (!q) return [];
@@ -1772,28 +1785,28 @@ window.Etalon = window.Etalon || {};
       if (sedi(k.jmeno) || sedi(k.ico) || sedi(k.mesto) || sedi(k.poznamka)) {
         var pocet = db.zakazky.filter(function (z) { return z.klient === k.id; }).length;
         out.push({ skupina: 'Clients', nadpis: k.jmeno,
-                   pod: pocet + ' ' + (pocet === 1 ? 'zakázka'
-                        : (pocet < 5 ? 'zakázky' : 'zakázek')),
+                   pod: kusy(pocet, 'job'),
                    kam: 'klient', id: k.id });
       }
     });
     db.zapisy.forEach(function (w) {
       if (sedi(w.text) || sedi(w.prepis)) {
         out.push({ skupina: 'Capture', nadpis: w.text,
-                   pod: 'z ' + w.zdroj + ', ' + pred(w.cas),
+                   pod: (ZDROJ_V_HLEDANI[w.zdroj] || w.zdroj) + ', ' + pred(w.cas),
                    kam: 'hromadka', id: w.id });
       }
     });
     db.rozhodnuti.forEach(function (r) {
       if (sedi(r.co) || sedi(r.proc) || sedi(r.zavrzeno)) {
-        out.push({ skupina: 'Rozhodnutí', nadpis: r.co,
+        out.push({ skupina: SKUPINA_ROZHODNUTI, nadpis: r.co,
                    pod: datum(r.datum), kam: 'rozhodnuti', id: r.id });
       }
     });
     db.nabidky.forEach(function (n) {
       if (sedi(jmenoKlienta(n.klient)) || sedi(n.stav)) {
         out.push({ skupina: 'Proposals', nadpis: jmenoKlienta(n.klient),
-                   pod: n.stav + ', ' + cislo(n.cena) + ' Kč',
+                   pod: (STAV_NABIDKY_V_HLEDANI[n.stav] || n.stav) + ', ' +
+                        cislo(n.cena) + ' Kč',
                    kam: 'nabidky', id: n.id });
       }
     });
@@ -1846,7 +1859,7 @@ window.Etalon = window.Etalon || {};
       Zbytek zůstává na výchozích vahách, dokud nebude co měřit. */
   function konverze() {
     var v = VAHY_VYCHOZI.map(function (vaha) {
-      return { vaha: vaha, vlastni: false, vzorek: 0, duvod: 'prohrané poptávky se nezapisují' };
+      return { vaha: vaha, vlastni: false, vzorek: 0, duvod: 'lost inquiries are not recorded' };
     });
     var odpovezene = db.nabidky.filter(function (n) {
       return n.stav === 'přijatá' || n.stav === 'odmítnutá';
@@ -1856,7 +1869,7 @@ window.Etalon = window.Etalon || {};
       v[2] = { vaha: prijate / odpovezene.length, vlastni: true,
                vzorek: odpovezene.length, duvod: '' };
     } else {
-      v[2].duvod = 'zatím ' + odpovezene.length + ' z 5 odpovězených nabídek';
+      v[2].duvod = 'so far ' + odpovezene.length + ' of 5 answered proposals';
     }
     return v;
   }
@@ -1889,7 +1902,7 @@ window.Etalon = window.Etalon || {};
     db.platby.forEach(function (p) {
       if (p.zaplaceno || !p.vystaveno) return;
       out.push({
-        druh: 'faktura', id: p.id, nazev: 'Faktura ' + p.cislo,
+        druh: 'faktura', id: p.id, nazev: 'Invoice ' + p.cislo,
         klient: jmenoKlienta((zakazka(p.zakazka) || {}).klient),
         castka: p.castka, vaha: 1, vazene: p.castka,
         kdy: ocekavanaPlatba(p), jiste: true
@@ -1913,7 +1926,7 @@ window.Etalon = window.Etalon || {};
       if (z.faze !== 7 || !z.pausal) return;
       for (var m = 1; m <= 12; m++) {
         out.push({
-          druh: 'pausal', id: z.id + '-' + m, nazev: 'Paušál ' + z.nazev,
+          druh: 'pausal', id: z.id + '-' + m, nazev: 'Retainer ' + z.nazev,
           klient: jmenoKlienta(z.klient), castka: z.pausal, vaha: 1,
           vazene: z.pausal, kdy: posun(dnes(), m * 30), jiste: true
         });
@@ -2172,8 +2185,8 @@ window.Etalon = window.Etalon || {};
         // by ukázalo nulový dopad bez vysvětlení, což je horší než chyba:
         // člověk uvidí, že se nic nestalo, a bude hledat vinu v datech.
         if ((z.cena || 0) < 0) {
-          varuj(varovani, 'zapornaCena', 'Zakázka za zápornou cenu není scénář, ' +
-            'do čísla se nepromítla. Ztrátu peněz kreslí ztráta klienta, ne zakázka.');
+          varuj(varovani, 'zapornaCena', 'A job at a negative price is not a scenario, ' +
+            'it did not get into the number. Losing money is drawn by losing a client, not by a job.');
           return;
         }
         var cena = Math.max(0, Math.round(z.cena || 0));
@@ -2181,7 +2194,7 @@ window.Etalon = window.Etalon || {};
         zakazekNavic++;
         upravena.push({
           druh: 'zakazka', id: 'scenar-z' + zakazekNavic,
-          nazev: 'Zakázka ze scénáře', klient: '',
+          nazev: 'Job from scenario', klient: '',
           castka: cena, vaha: 1, vazene: cena,
           kdy: ocekavanaPlatba({ termin: den(konec) }), jiste: true
         });
@@ -2194,7 +2207,7 @@ window.Etalon = window.Etalon || {};
       if (z.co === 'ztrataKlienta') {
         var kl = klientPodle(z.klient);
         if (!kl) {
-          varuj(varovani, 'neznamy', 'Klienta ze scénáře neznám, do čísla se nepromítl.');
+          varuj(varovani, 'neznamy', 'I do not know the client from the scenario, it did not get into the number.');
           return;
         }
         var moje = zakazkyKlienta(kl);
@@ -2215,13 +2228,13 @@ window.Etalon = window.Etalon || {};
         if (!castka) return;
         for (var m = 1; m <= 12; m++) {
           upravena.push({
-            druh: 'pausal', id: 'scenar-pausal-' + m, nazev: 'Paušál ze scénáře',
+            druh: 'pausal', id: 'scenar-pausal-' + m, nazev: 'Retainer from scenario',
             klient: '', castka: castka, vaha: 1, vazene: castka,
             kdy: posun(dnes(), m * 30), jiste: true
           });
         }
-        varuj(varovani, 'smlouva', 'Paušál se do runway počítá jako jistý příjem. ' +
-          'Dokud není podepsaný, je to slib, a slib se dá vypovědět mailem.');
+        varuj(varovani, 'smlouva', 'A retainer counts into runway as certain income. ' +
+          'Until it is signed it is a promise, and a promise can be cancelled by mail.');
         return;
       }
 
@@ -2238,7 +2251,7 @@ window.Etalon = window.Etalon || {};
         return;
       }
 
-      varuj(varovani, 'neznama', 'Změnu "' + z.co + '" neumím, do čísla se nepromítla.');
+      varuj(varovani, 'neznama', 'I do not know the change "' + z.co + '", it did not get into the number.');
     });
 
     upravena.sort(function (a, b) { return a.kdy - b.kdy; });
@@ -2269,15 +2282,15 @@ window.Etalon = window.Etalon || {};
     // mírnější dopad, než jaký by ve skutečnosti byl. Řekni to nahlas,
     // jinak je delší volno na displeji optimističtější než kratší.
     if (tydnuVolna > 52) {
-      varuj(varovani, 'obzor', 'Volno přes rok je za obzorem simulace, ' +
-        'ta počítá dvanáct měsíců. Rozdíl se opřel o strop a skutečný dopad ' +
-        'je horší než tohle číslo.');
+      varuj(varovani, 'obzor', 'Time off beyond a year sits behind the horizon of the ' +
+        'simulation, it counts twelve months. The difference leaned on the ceiling and the real impact ' +
+        'is worse than this number.');
     }
 
     if (tydnuVolna && !rozdil && !dopad) {
-      varuj(varovani, 'volno', 'Volno se v runwayi neprojevilo, posunuté platby zůstaly ' +
-        'před dnem, kdy účet protíná nulu. Práce, která by za tu dobu přišla, ' +
-        'v datech není, takže ji číslo neumí odečíst.');
+      varuj(varovani, 'volno', 'The time off did not show up in runway, the moved payments stayed ' +
+        'before the day the account crosses zero. Work that would arrive in that time ' +
+        'is not in the data, so the number cannot subtract it.');
     }
 
     return {
@@ -2290,7 +2303,7 @@ window.Etalon = window.Etalon || {};
       // ano. Vrací se proto, co se spočítat dá, a duvod řekne, co chybí.
       // Vymyslet zbytek by bylo horší než nevrátit nic.
       duvod: pred.maZustatek ? ''
-        : 'Bez zůstatku na účtu se runway nepočítá. Dopad v korunách platí i tak.'
+        : 'Without a balance on the account runway is not counted. The impact in korunas holds anyway.'
     };
   }
 
@@ -2304,27 +2317,27 @@ window.Etalon = window.Etalon || {};
   // ============================================================
 
   var POVINNOSTI = [
-    { kdy: '2025-02-02', co: 'AI Act, článek 4: gramotnost v oblasti AI',
-      koho: 'každý provozovatel systému AI, bez ohledu na velikost',
-      dozor: 'ČTÚ', prodam: 'Školení AI gramotnosti pro celý tým, půldenní.' },
-    { kdy: '2026-08-02', co: 'AI Act, článek 50: povinnost transparentnosti',
-      koho: 'kdo nasazuje chatboty a generovaný obsah',
-      dozor: 'ČTÚ', prodam: 'Audit označení výstupů a úprava chatbotů.' },
-    { kdy: '2025-06-28', co: 'Přístupnost, zákon 424/2023 Sb. a EAA',
-      koho: 'e-shopy a poskytovatelé služeb',
-      dozor: 'ČOI', prodam: 'Audit přístupnosti webu a náprava.' },
-    { kdy: '2025-11-01', co: 'NIS2, nový zákon o kybernetické bezpečnosti',
-      koho: 'tisíce firem, které o tom neví',
-      dozor: 'NÚKIB', prodam: 'Vstupní posouzení, jestli se jich to týká.' },
-    { kdy: '2026-01-01', co: 'Novela zákona o účetnictví, 316/2025 Sb.',
-      koho: 'účetní jednotky',
-      dozor: '', prodam: 'Úprava napojení na účetní systém.' },
-    { kdy: '2027-12-02', co: 'AI Act: vysoce rizikové systémy, první vlna',
-      koho: 'provozovatele vysoce rizikových systémů',
-      dozor: 'ČTÚ', prodam: 'Zatím nic, je to daleko. Neprodávej naléhavost, která není.' },
-    { kdy: '2028-08-02', co: 'AI Act: vysoce rizikové systémy, druhá vlna',
-      koho: 'tamtéž',
-      dozor: 'ČTÚ', prodam: 'Zatím nic.' }
+    { kdy: '2025-02-02', co: 'AI Act, article 4: AI literacy',
+      koho: 'every operator of an AI system, regardless of size',
+      dozor: 'ČTÚ', prodam: 'AI literacy training for the whole team, half a day.' },
+    { kdy: '2026-08-02', co: 'AI Act, article 50: transparency duty',
+      koho: 'whoever runs chatbots and generated content',
+      dozor: 'ČTÚ', prodam: 'Audit of output labelling and chatbot adjustments.' },
+    { kdy: '2025-06-28', co: 'Accessibility, act 424/2023 and the EAA',
+      koho: 'e-shops and service providers',
+      dozor: 'ČOI', prodam: 'Website accessibility audit and remediation.' },
+    { kdy: '2025-11-01', co: 'NIS2, the new cybersecurity act',
+      koho: 'thousands of firms that do not know about it',
+      dozor: 'NÚKIB', prodam: 'Initial assessment of whether it applies to them.' },
+    { kdy: '2026-01-01', co: 'Accounting act amendment, 316/2025',
+      koho: 'accounting entities',
+      dozor: '', prodam: 'Adjusting the link to the accounting system.' },
+    { kdy: '2027-12-02', co: 'AI Act: high-risk systems, first wave',
+      koho: 'operators of high-risk systems',
+      dozor: 'ČTÚ', prodam: 'Nothing yet, it is far away. Do not sell urgency that is not there.' },
+    { kdy: '2028-08-02', co: 'AI Act: high-risk systems, second wave',
+      koho: 'the same as above',
+      dozor: 'ČTÚ', prodam: 'Nothing yet.' }
   ];
 
   /** Povinnosti seřazené podle toho, jak jsou naléhavé. Co už platí,
@@ -2504,15 +2517,15 @@ window.Etalon = window.Etalon || {};
       if (m < 7 || visi <= 0) return;
       out.push(slozNalez({
         id: 'R4-' + k.id, pravidlo: 'R4', druh: 'posun',
-        nadpis: 'Klient platí pozdě',
-        veta: k.jmeno + ', medián ' + dnu(Math.round(m)) + ' po splatnosti, visí ' + kc(visi),
+        nadpis: 'Client pays late',
+        veta: k.jmeno + ', median ' + dnu(Math.round(m)) + ' past due, ' + kc(visi) + ' outstanding',
         castka: visi, vzorek: zpozdeni.length,
         kam: 'klient', co: k.id,
         rozpad: [
-          radek('Zaplacených faktur', String(zpozdeni.length)),
-          radek('Medián zpoždění', dnu(Math.round(m))),
-          radek('Nejhorší', dnu(Math.max.apply(null, zpozdeni))),
-          radek('Visí teď', kc(visi))
+          radek('Paid invoices', String(zpozdeni.length)),
+          radek('Median delay', dnu(Math.round(m))),
+          radek('Worst', dnu(Math.max.apply(null, zpozdeni))),
+          radek('Outstanding now', kc(visi))
         ]
       }));
     });
@@ -2539,14 +2552,14 @@ window.Etalon = window.Etalon || {};
       if (lezi < PRAH.r5Dnu) return;
       out.push(slozNalez({
         id: 'R5-' + z.id, pravidlo: 'R5', druh: 'posun',
-        nadpis: 'Nevyfakturovaná práce',
-        veta: jmenoKlienta(z.klient) + ', předáno před ' + dnu(lezi),
+        nadpis: 'Uninvoiced work',
+        veta: jmenoKlienta(z.klient) + ', handed over ' + dnu(lezi) + ' ago',
         castka: castka, kam: 'zakazka', co: z.id,
-        akce: { text: 'Vystavit podklad', kam: 'faktura', co: z.id },
+        akce: { text: 'Create invoice draft', kam: 'faktura', co: z.id },
         rozpad: [
-          radek('Zakázka', z.cislo + ' ' + z.nazev),
-          radek('Zbývá vystavit', kc(castka)),
-          radek('Leží', dnu(lezi))
+          radek('Job', z.cislo + ' ' + z.nazev),
+          radek('Left to invoice', kc(castka)),
+          radek('Waiting', dnu(lezi))
         ]
       }));
     });
@@ -2578,14 +2591,14 @@ window.Etalon = window.Etalon || {};
       if (lezi < 21 || n.cena < PRAH.kusovaCastka) return;
       out.push(slozNalez({
         id: 'R6-' + n.id, pravidlo: 'R6', druh: 'posun',
-        nadpis: 'Nabídka leží bez odpovědi',
-        veta: jmenoKlienta(n.klient) + ', odesláno před ' + dnu(lezi),
+        nadpis: 'Proposal waiting with no answer',
+        veta: jmenoKlienta(n.klient) + ', sent ' + dnu(lezi) + ' ago',
         castka: n.cena, kam: 'nabidky', co: n.id,
         rozpad: [
-          radek('Klient', jmenoKlienta(n.klient)),
-          radek('Nabídka', kc(n.cena)),
-          radek('Odesláno', datum(n.odeslano)),
-          radek('Bez odpovědi', dnu(lezi))
+          radek('Client', jmenoKlienta(n.klient)),
+          radek('Proposal', kc(n.cena)),
+          radek('Sent', datum(n.odeslano)),
+          radek('No answer for', dnu(lezi))
         ]
       }));
     });
@@ -2635,15 +2648,15 @@ window.Etalon = window.Etalon || {};
     if (visi <= 0) return [];
     return [slozNalez({
       id: 'R7-f' + nej.faze, pravidlo: 'R7', druh: 'riziko',
-      nadpis: 'Fáze, ve které se stojí',
-      veta: FAZE[nej.faze] + ', medián ' + dnu(Math.round(nej.m)) + ', teď v ní leží ' + kc(visi),
+      nadpis: 'The phase where work stalls',
+      veta: FAZE[nej.faze] + ', median ' + dnu(Math.round(nej.m)) + ', ' + kc(visi) + ' sitting in it now',
       castka: visi, vzorek: nej.n, kam: 'zakazky',
       rozpad: [
-        radek('Fáze', FAZE[nej.faze]),
-        radek('Medián pobytu', dnu(Math.round(nej.m))),
-        radek('Ostatní fáze', dnu(Math.round(ostatni))),
-        radek('Ukončených pobytů', String(nej.n)),
-        radek('Leží tam', kusu + (kusu === 1 ? ' zakázka' : ' zakázky'))
+        radek('Phase', FAZE[nej.faze]),
+        radek('Median stay', dnu(Math.round(nej.m))),
+        radek('Other phases', dnu(Math.round(ostatni))),
+        radek('Completed stays', String(nej.n)),
+        radek('Sitting there', kusy(kusu, 'job'))
       ]
     })];
   }
@@ -2670,14 +2683,14 @@ window.Etalon = window.Etalon || {};
       if (lezi < PRAH.kusovyDnu) return;
       out.push(slozNalez({
         id: 'R11-' + z.id, pravidlo: 'R11', druh: 'riziko',
-        nadpis: 'Práce bez zálohy',
-        veta: jmenoKlienta(z.klient) + ', ' + kc(z.cena) + ' bez jediné vystavené faktury',
+        nadpis: 'Work without a deposit',
+        veta: jmenoKlienta(z.klient) + ', ' + kc(z.cena) + ' without a single invoice issued',
         castka: z.cena, kam: 'zakazka', co: z.id,
         rozpad: [
-          radek('Zakázka', z.cislo + ' ' + z.nazev),
-          radek('Sjednaná cena', kc(z.cena)),
-          radek('Zaplaceno', kc(0)),
-          radek('Bez zálohy', dnu(lezi))
+          radek('Job', z.cislo + ' ' + z.nazev),
+          radek('Agreed price', kc(z.cena)),
+          radek('Paid', kc(0)),
+          radek('Without deposit', dnu(lezi))
         ]
       }));
     });
@@ -2706,14 +2719,14 @@ window.Etalon = window.Etalon || {};
       var castka = doplacene.reduce(function (a, z) { return a + z.cena; }, 0) / doplacene.length;
       out.push(slozNalez({
         id: 'R12-' + k.id, pravidlo: 'R12', druh: 'příležitost',
-        nadpis: 'Klient se odmlčel',
-        veta: k.jmeno + ', poslední stopa před ' + dnu(stopa),
+        nadpis: 'Client went quiet',
+        veta: k.jmeno + ', last trace ' + dnu(stopa) + ' ago',
         castka: castka, kam: 'klient', co: k.id,
         rozpad: [
-          radek('Klient', k.jmeno),
-          radek('Doplacených zakázek', String(doplacene.length)),
-          radek('Průměrná zakázka', kc(castka)),
-          radek('Ticho', dnu(stopa))
+          radek('Client', k.jmeno),
+          radek('Fully paid jobs', String(doplacene.length)),
+          radek('Average job', kc(castka)),
+          radek('Silent for', dnu(stopa))
         ]
       }));
     });
@@ -2773,17 +2786,17 @@ window.Etalon = window.Etalon || {};
       if (!zacatek || stariDnu(zacatek) > 365) return;
       if (z.cena >= od) return;
       polozky.push(radek(z.cislo + ' ' + z.nazev,
-                         kc(z.cena) + ' proti ' + kc(od)));
+                         kc(z.cena) + ' against ' + kc(od)));
       suma += od - z.cena;
     });
     if (!polozky.length) return [];
     return [slozNalez({
       id: 'R13', pravidlo: 'R13', druh: 'ztráta',
-      nadpis: 'Sleva proti vlastnímu ceníku',
-      veta: polozky.length + (polozky.length === 1 ? ' zakázka' : ' zakázky') +
-            ' pod cenou "od" za posledních dvanáct měsíců',
+      nadpis: 'Discount below your own price list',
+      veta: kusy(polozky.length, 'job') +
+            ' below the "from" price over the last twelve months',
       castka: suma, zaRok: suma, kam: 'zakazky',
-      rozpad: polozky.concat([radek('Rozdíl celkem', kc(suma))])
+      rozpad: polozky.concat([radek('Total difference', kc(suma))])
     })];
   }
 
@@ -2810,15 +2823,16 @@ window.Etalon = window.Etalon || {};
     var castka = projekce * 0.21;
     return [slozNalez({
       id: 'R14', pravidlo: 'R14', druh: 'riziko',
-      nadpis: 'Trajektorie limitu DPH',
-      veta: 'Tempem letoška ' + kc(projekce) + ', do limitu zbývá ' + kc(o.zbyva),
+      nadpis: 'VAT threshold trajectory',
+      veta: 'At the pace of this year ' + kc(projekce) + ', ' +
+            kc(o.zbyva) + ' left to the threshold',
       castka: castka, kam: 'kasa-rok',
       rozpad: [
-        radek('Obrat ' + o.rok, kc(o.obrat)),
-        radek('Uplynulo roku', Math.round(uplynulo * 100) + ' %'),
-        radek('Trajektorie', kc(projekce)),
-        radek('Limit', kc(o.limit)),
-        radek('DPH z trajektorie', kc(castka))
+        radek('Turnover ' + o.rok, kc(o.obrat)),
+        radek('Year elapsed', Math.round(uplynulo * 100) + ' %'),
+        radek('Trajectory', kc(projekce)),
+        radek('Threshold', kc(o.limit)),
+        radek('VAT on the trajectory', kc(castka))
       ]
     })];
   }
@@ -2971,7 +2985,7 @@ window.Etalon = window.Etalon || {};
       chová jinak než karta z ruky. */
   function firmaZNalezu(n) {
     var jm = String((n && (n.firma || n.nadpis)) || '').trim();
-    return jm.slice(0, 60) || 'Nález bez názvu';
+    return jm.slice(0, 60) || 'Unnamed finding';
   }
 
   /** Přijetí nálezu. Z příležitosti se udělá práce: karta klienta, aby
@@ -3028,7 +3042,7 @@ window.Etalon = window.Etalon || {};
       });
       d.sliby.push({
         id: idS,
-        text: 'Odpovědět: ' + nadpis,
+        text: 'Reply: ' + nadpis,
         komu: idK,
         termin: termin,
         splneno: false
@@ -3307,7 +3321,7 @@ window.Etalon = window.Etalon || {};
     // ani zápis z Inboxu majitele mít nemusí a schovat je znamená, že je
     // neuvidí nikdo. Sem spadne i práce člověka, který už v seznamu není:
     // jeho jméno zůstane na řádku, aby byl mrtvý odkaz vidět.
-    var nikoho = prihradka('', 'Nepřiřazeno');
+    var nikoho = prihradka('', 'Unassigned');
 
     function kam(kdo) {
       var out = null;
@@ -3407,7 +3421,7 @@ window.Etalon = window.Etalon || {};
     if (jake === 'mesic') {
       var prvni = new Date(d0.getFullYear(), d0.getMonth() - 1, 1);
       var posledni = new Date(d0.getFullYear(), d0.getMonth(), 0);
-      return { jake: 'mesic', nazev: 'Minulý měsíc',
+      return { jake: 'mesic', nazev: 'Last month',
                od: den(prvni), do: den(posledni), faktura: '' };
     }
 
@@ -3423,12 +3437,12 @@ window.Etalon = window.Etalon || {};
       var od = faktura || db.zalozeno || dnesek;
       if (od > dnesek) od = dnesek;
       return { jake: 'odFaktury',
-               nazev: faktura ? 'Od poslední faktury' : 'Od začátku',
+               nazev: faktura ? 'Since the last invoice' : 'Since the start',
                od: od, do: dnesek, faktura: faktura };
     }
 
     var po = posun(pondeli(d0), -7);
-    return { jake: 'tyden', nazev: 'Minulý týden',
+    return { jake: 'tyden', nazev: 'Last week',
              od: den(po), do: den(posun(po, 6)), faktura: '' };
   }
 
@@ -3591,14 +3605,14 @@ window.Etalon = window.Etalon || {};
         id: id,
         cislo: next,
         klient: pole.klient,
-        nazev: pole.nazev || 'Bez názvu',
+        nazev: pole.nazev || 'Untitled',
         typ: pole.typ || 'Web',
         faze: 0,
         cena: pole.cena || 0,
         zaloha: 0,
         termin: pole.termin || '',
         odhad: pole.odhad || 0,
-        dalsiKrok: pole.dalsiKrok || 'Ozvat se a domluvit hovor.',
+        dalsiKrok: pole.dalsiKrok || 'Reach out and arrange a call.',
         odkazy: [],
         checklist: (pole.typ || 'web').toLowerCase().indexOf('agent') >= 0 ? 'agent' : 'web',
         historie: [{ faze: 0, kdy: den(dnes()) }],
@@ -3635,7 +3649,7 @@ window.Etalon = window.Etalon || {};
       });
       d.zapisy.unshift({
         id: id,
-        text: (text || 'Zápis').split('\n')[0].slice(0, 46),
+        text: (text || 'Note').split('\n')[0].slice(0, 46),
         prepis: text || '',
         zdroj: zdroj || 'hlas',
         vazba: null,
@@ -3789,7 +3803,7 @@ window.Etalon = window.Etalon || {};
 
   function import_(text) {
     var x = JSON.parse(text);
-    if (!x || !x.zakazky) throw new Error('tohle nejsou data Papayai');
+    if (!x || !x.zakazky) throw new Error('these are not Papayai data');
     // Přes migraci, ne kolem ní. Dřív se tady jen přepsalo číslo verze,
     // takže záloha ze starší verze se tvářila jako nová a chybějící pole
     // se doplnila až tím, že na ně někdo spadl.

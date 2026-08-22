@@ -39,8 +39,9 @@
      stagger(prvky, odkud)    postupné zpoždění sledu, vrací nejvyšší krok
      presun(el, prestav)      prvek dojede tam, kam ho přestavba posunula
      prerovnej(rodic, prestav)  totéž pro celý seznam, tabulku nebo mřížku
-     prepni(graf, smer, prestav)  přepnutí polohy grafu
-     vlna(el)                 průběh zvuku, vrací start a stop
+      prepni(graf, smer, prestav)  přepnutí polohy grafu
+      spocti(el)               hlavní číslo, spočte se před očima
+      vlna(el)                 průběh zvuku, vrací start a stop
      svetlo(zapnout)          odlesk podle náklonu
      bezPohybu()              vždycky false, vypínače pohybu už nejsou
 
@@ -287,6 +288,146 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // COUNT-UP HLAVNÍHO ČÍSLA
+  //
+  // Třetí pravidlo interactivity vlny 4 (docs/23-vlna4-promakanost.md,
+  // rozhodnutí 4): hlavní číslo obrazovky se spočte před očima. Jednou
+  // při příchodu, ne při každém překreslení: číslo, které se přepisuje
+  // každou vteřinu, by se přepočítávalo pořád dokola a z přístroje by
+  // byl kolotoč.
+  //
+  // Spouštěč je najezd(), tedy přesně ten okamžik, kdy modul už obsah
+  // dopsal a karta teprve přijíždí: jdi() v app.js kreslí dřív (řádek
+  // 843) a příchod nasazuje potom (řádek 848). Nájezd se ale pustí i
+  // znovu z prekresli() v app.js (řádek 910) do okna po vstupu, proto si
+  // každý prvek pamatuje, kdy naposledy počítal: druhé spuštění těsně po
+  // prvním je no-op.
+  //
+  // Start od třetiny, ne od nuly. Zadání dovoluje obojí a třetina je tu
+  // schválně: drží počet číslic cíle, takže šířka zápisu během děje
+  // nestoupá a sousedé na řádce se nehýbou. Jistota navíc: na dobu děje
+  // se šířka prvku zafixuje min-width a vrátí se, až číslo stojí na
+  // původní hodnotě. Tabular-nums (.hero v etalon.css) dělá z každé
+  // číslice stejně širokou značku, takže ani samotný zápis neposkakuje.
+  //
+  // Co se NEPOČÍTÁ. Počítadlo odometru se protáče samo (viz výš). Hodnota,
+  // která číslem není, zůstane stát ("Over a year", čas "00:12", kde
+  // dvojtečka dělá z číslic čas, ne počet). Desetinná místa taky: formát
+  // drží data.js a ten zaokrouhluje na celky, takže mezihodnota by lhala.
+  // A prvek s víc než jedním číslem uvnitř se nechá být, protože nejde
+  // poznat, které z nich je to hlavní.
+  // ============================================================
+
+  var POCET_DOBA = 300;   // standard count-up, docs/23-vlna4-promakanost.md
+
+  /** Zápis holého čísla: volitelné znaménko a pak číslice, mezi nimi
+      tisícové oddělovače. Všechno ostatní (čas, slovo, desetinná čárka)
+      tím neprojde. */
+  var POCET_ZAPIS = /^[+-]?[0-9][0-9 ,\u00a0]*$/;
+
+  /** Formát čísla. Čte se ZA BĚHU: data.js není tenhle soubor, mohlo
+      mezitím dojít k překladu nebo jiné úpravě. Když formátovač chybí,
+      tisícové skupiny oddělí mezera. */
+  function formatPocet(n) {
+    var d = window.Etalon.data;
+    if (d && typeof d.cislo === 'function') return d.cislo(n);
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  }
+
+  /** Nejhlouběji položené prvky, jejichž celý text je holé číslo.
+      Hlavní číslo může stát přímo v .hero nebo ve značce uvnitř, vedle
+      jednotky, takže se hledá list, ne celý obal. */
+  function ciselneListy(el, nalez) {
+    var deti = el.children;
+    if (!deti.length && POCET_ZAPIS.test((el.textContent || '').trim())) {
+      nalez.push(el);
+      return nalez;
+    }
+    for (var i = 0; i < deti.length; i++) {
+      if (deti[i].nodeType === 1) ciselneListy(deti[i], nalez);
+    }
+    return nalez;
+  }
+
+  /** Spočte jedno číslo před očima: od třetiny hodnoty na celou za
+      300 ms, křivka standard easeInOut. Poslední snímek vrátí PŘESNĚ
+      původní řetězec, aby konečný zápis nezávisel na formátovači: co
+      tam modul napsal, to tam zůstane. */
+  function spocti(el) {
+    if (!el || bezPohybu()) return false;
+    // Odometr má svá kola a počítá si sám; sahat mu do textu znamenalo
+    // by rozbít válce, které projíždějí.
+    if (el.classList.contains('odo') || el.dataset.odo !== undefined) return false;
+    // Skryté hlavní číslo (přepnutá větev obrazovky) se nepočítá: nebylo
+    // by vidět a změřená nula by rozházela fixaci šířky níž.
+    if (!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)) return false;
+    var ted = Date.now();
+    if (ted - Number(el.__spocteno || 0) < 1200) return false;
+    var listy = ciselneListy(el, []);
+    if (listy.length !== 1) return false;
+    var cilEl = listy[0];
+    var cisty = (cilEl.textContent || '').trim().replace(/[ ,\u00a0]/g, '');
+    var m = /^([+-]?)([0-9]+)$/.exec(cisty);
+    if (!m) return false;
+    var cil = parseInt(m[2], 10);
+    if (!isFinite(cil)) return false;
+    el.__spocteno = ted;
+    var start = Math.max(0, Math.round(cil / 3));
+    if (start >= cil) return false;   // jednociferná hodnota nemá co spočítat
+
+    var znamenko = m[1];
+    var puvodni = cilEl.textContent;
+    // Fixace šířky proti posunu rozvržení. Mezihodnota je nikdy neširší
+    // než cíl (větší číslo se skupinami nikdy nevypíše kratším zápisem),
+    // takže stačí min-width a řádka kolem stojí při starém rozměru.
+    var sirka = 0;
+    try { sirka = cilEl.getBoundingClientRect().width; } catch (e) {}
+    var displayZmenen = false;
+    try {
+      // Inline značce by width nic neudělala; inline-block sedí do téže
+      // řádky a baseline zůstává, takže sousedy nehne ničím jiným.
+      if (sirka > 0 && getComputedStyle(cilEl).display === 'inline') {
+        cilEl.style.display = 'inline-block';
+        displayZmenen = true;
+      }
+    } catch (e) {}
+    if (sirka > 0) cilEl.style.minWidth = sirka + 'px';
+
+    function dosadni() {
+      cilEl.textContent = puvodni;
+      if (sirka > 0) cilEl.style.removeProperty('min-width');
+      if (displayZmenen) cilEl.style.removeProperty('display');
+    }
+
+    cancelAnimationFrame(el.__pocetRam);
+    var zacatek = 0;
+    function snimek(t) {
+      if (!zacatek) zacatek = t;
+      var p = Math.min(1, (t - zacatek) / POCET_DOBA);
+      // Standardní easeInOut, kubika odpovídající --ease z etalon.css
+      // (cubic-bezier(0.4, 0, 0.2, 1)): zpomalí na startu, dorazí
+      // plynule, žádný překmit, protože číslo ukazuje fakt.
+      var e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      if (p < 1) {
+        cilEl.textContent = znamenko + formatPocet(start + (cil - start) * e);
+        el.__pocetRam = requestAnimationFrame(snimek);
+        return;
+      }
+      el.__pocetRam = 0;
+      dosadni();
+    }
+    el.__pocetRam = requestAnimationFrame(snimek);
+    return true;
+  }
+
+  /** Count-up všem hlavním číslům pohledu. Volá ho najezd(), tedy jen
+      příchod obrazovky; překreslení obsahu se ho nedotkne. */
+  function spoctiHlavni(korenec) {
+    if (!korenec || !korenec.querySelectorAll) return;
+    [].forEach.call(korenec.querySelectorAll('.hero'), spocti);
+  }
+
+  // ============================================================
   // KLAPKOVÉ POČÍTADLO
   //
   // Cedule na nádraží. Horní půlka staré číslice se sklopí přes spodní
@@ -495,6 +636,12 @@ window.Etalon = window.Etalon || {};
 
     rozjezd(korenec, '.bars');
     rozjezd(korenec, '.phases');
+    // Hlavní číslo se počte při PŘÍCHODU obrazovky, ne při každém
+    // překreslení (docs/23-vlna4-promakanost.md, rozhodnutí 4). Tady je
+    // to možné: modul už obsah dopsal, takže .hero drží cílovou hodnotu.
+    // Znovu puštěný nájezd z prekresli() v app.js zachytí západka
+    // __spocteno v spocti().
+    spoctiHlavni(korenec);
   }
 
   // ============================================================
@@ -1529,6 +1676,7 @@ window.Etalon = window.Etalon || {};
     presun: presun,
     prerovnej: prerovnej,
     prepni: prepni,
+    spocti: spocti,
     bezPohybu: bezPohybu
   };
 })();

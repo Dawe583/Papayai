@@ -642,14 +642,51 @@
   --material-plna: #ffffff;                      /* plocha 1 Dne */
   --material-prusvit: rgba(255, 255, 255, 0.8);
   --material: var(--material-plna);
+
+  /* SKLO ÚROVEŇ 1, vlna 4 (docs/23-vlna4-promakanost.md, Rozhodnutí 2).
+     Tři tokeny spekulárního rámu po receptu webtricks.dev: čtyři inset
+     vrstvy, nahoře nejjasnější linka, dole nejslabší, po stranách mezi
+     tím. Krytí je oproti receptu snížené, aby rám svítil, nekreslil bílý
+     obrys: ve Dni 0.5 na hranu a 0.16 dole, v Noci čtvrtina toho, protože
+     tmavá deska světlou linku vyzývá o víc. */
+  --material-hrana-hore: rgba(255, 255, 255, 0.5);
+  --material-hrana-bok: rgba(255, 255, 255, 0.28);
+  --material-hrana-dole: rgba(255, 255, 255, 0.16);
+  /* Lesk (sheen): diagonální přechod bílé průhlednosti kreslený
+     pseudoprvkem s mix-blend-mode screen POD obsahem, takže se pixelům
+     pod písmenem dotkne jen přes podklad. Ve Dni je neviditelný proti
+     bílé desce (screen s bílou nedosvítí), v Noci nejvýš 0.09, protože
+     screen zesvětlí podklad a kontrastní brána měří nejhorší pixel;
+     při 0.09 vyjde nejhorší místo stále nad 4.5:1 (preview/check.js). */
+  --material-lesk: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.08) 38%,
+      rgba(255, 255, 255, 0) 62%);
 }
 .skin-noc {
   --material-plna: #18181b;                      /* plocha 1 Noci */
   --material-prusvit: rgba(24, 24, 27, 0.8);
   --material: var(--material-plna);
+  --material-hrana-hore: rgba(255, 255, 255, 0.12);
+  --material-hrana-bok: rgba(255, 255, 255, 0.06);
+  --material-hrana-dole: rgba(255, 255, 255, 0.04);
+  --material-lesk: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03) 38%,
+      rgba(255, 255, 255, 0) 62%);
 }
 :root {
+  /* Rozostření je ÚROVEŇ 1 liquid glassu (docs/23-vlna4-promakanost.md,
+     Rozhodnutí 2). Lom světla (refrakce) je úroveň 2 a připraví se jako
+     SVG filtr (feTurbulence plus feDisplacementMap) za @supports
+     (backdrop-filter: url(#x)), umí to jen Chromium. */
   --material-rozostreni: blur(20px) saturate(180%);
+  /* Jemný stín skla pro oddělení od obsahu pod ním. Stojí mimo žebřík
+     elevace schválně: nahrazuje ho tam, kde deska plave a vlastní elevaci
+     neměla; kde element na žebříku stojí (dialog na 24), stín žebříku
+     zůstává a sklo přidává jen rám (viz povel.css a tabulka.css). Recept
+     je jediný pro oba skiny: černý stín na černé desce Noci se neztratí,
+     jen přestane být vidět, což je táž věc, kterou doktrína popisuje
+     u MUI elevace. */
+  --material-stin: 0 8px 32px rgba(0, 0, 0, 0.18);
 }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   :root, .skin-den, .skin-noc { --material: var(--material-prusvit); }
@@ -657,12 +694,113 @@
 /* Kdo materiál nosí, bere obojí naráz: barvu i rozostření pod ní.
    Prohlížeč bez rozostření dostane z tokenu neprůhlednou plochu a obě
    deklarace filtru zahodí jako neznámou vlastnost, takže mu zbude
-   plná lišta, ne průhledná. Dnes je uživatelů nula, viz hlavičku. */
-.material {
+   plná lišta, ne průhledná. Dnes je uživatelů nula, viz hlavičku.
+
+   VLNA 4 DOTÁHLA RECEPT DO CELKU (docs/23-vlna4-promakanost.md,
+   Rozhodnutí 2, úroveň 1): tint, rozostření z tokenu, speculární rám,
+   lesk a měkký stín. Kromě třídy .material se recept nasazuje přímo na
+   plovoucí desky, které si ho dřív psaly samy jen napůl: spodní lišta
+   (.app .dock), deska dialogu (.q-dialog) a DESKA plachty (.sheet.on),
+   nikdy celoobrazovkový závěs kolem ní.
+
+   LESK JE POD OBSAHEM, NE NAD NÍM. Pseudoprvek nese z-index -1 a prvek
+   izolovaný stacking kontext (isolation: isolate). Bez izolace by
+   záporný z-index uletěl pod vlastní pozadí prvku; s izolací kreslí lesk
+   nad tintem a rozostřením, ale pod textem, takže pixelová kontrastní
+   brána měří pořád tutéž tuš. Stavové vrstvy součástek jedou v ::before
+   (03-design.md, Stavy), takže ::after zůstává lesku volné; žádný z
+   nasazených prvků pseudoprvek ::after předtím nekreslil (lišta kreslí
+   kolík slotu v .slot::after, tedy uvnitř, ne na desce).
+
+   OZDOBY JSOU ZA @supports. Prohlížeč bez rozostření dostane neprůhlednou
+   plochu bez rámu, lesku i stínu, tedy přesně ten fallback, který měl
+   doposud; sklo není sklem, když pod ním nic neplave.
+
+   PLOCHÝ REŽIM SKLO RUŠÍ ÚPLNĚ, viz pravidlo body.plochy níž. Rám a stín
+   ubere už .plochy * v pohyb.css (box-shadow: none !important); tenhle
+   blok doplňuje, co box-shadow nezahodí: tint, filtr a lesk. */
+.material,
+.app .dock,
+body .q-dialog,
+.sheet.on {
   background: var(--material);
   -webkit-backdrop-filter: var(--material-rozostreni);
   backdrop-filter: var(--material-rozostreni);
 }
+/* Pozice se přidává jen komponentám, které ji nemají: lišta má
+   position relative už ve svém pravidle výš, deska plachty je fixed
+   přes .plocha (app.css), dialog stojí staticky uvnitř závěsu. */
+.material,
+body .q-dialog {
+  position: relative;
+}
+.material,
+.app .dock,
+body .q-dialog,
+.sheet.on {
+  isolation: isolate;
+}
+/* Speculární rám a jemný stín, jen tam, kde je i rozostření. Čtyři inset
+   vrstvy podle webtricks.dev, hodnoty z tokenů výš. Stín je JEDINÁ
+   hloubková vrstva těchhle desek; kde element už elevaci ze žebříku má,
+   tu nepřebíjíme, ale sklo se tam nasazuje jinak (viz povel.css a
+   tabulka.css, které si rám skládají se svým stínem samy). */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .material,
+  .app .dock,
+  body .q-dialog,
+  .sheet.on {
+    box-shadow:
+      var(--material-stin),
+      inset 0 1px 0 var(--material-hrana-hore),
+      inset 1px 0 0 var(--material-hrana-bok),
+      inset -1px 0 0 var(--material-hrana-bok),
+      inset 0 -1px 0 var(--material-hrana-dole);
+  }
+  /* Lesk pod obsahem. mix-blend-mode screen míchá s tím, co je v izo-
+     lovaném kontextu pod ním, tedy s tintem nad rozostřením; ven z
+     prvku neproleze. border-radius inherit nese zaoblení desky, takže
+     se lesk nevyřeje z rohů. */
+  .material::after,
+  .app .dock::after,
+  body .q-dialog::after,
+  .sheet.on::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: var(--material-lesk);
+    mix-blend-mode: screen;
+  }
+}
+/* Na stole je dock sloupec desky, ne spodní lišta (app.css,
+   .app .screen > .dock), a navíc scrolluje; absolutní lesk by jel
+   s rolovaným obsahem. Sklo tam necháme jen jako tint a filtr, lesk
+   se vypne. */
+@media (min-width: 900px) {
+  .app .dock::after { display: none; }
+}
+/* PLOCHÝ REŽIM. Stejný vzor jako pohyb.css: plná barva místo průsvitu,
+   žádný filtr, žádný lesk. Rám a stín nezabírá tahle pravidla, ale
+   .plochy * v pohyb.css, které maže všechny box-shadow !important.
+   Lišta se ptá přes .dock bez .app: třída .app stojí na body samotném,
+   takže selektor body.plochy .app .dock by se nikdy nesestavil
+   (potomek .app pod body neexistuje); změřeno v prohlížeči, kde první
+   zápis nechal naplocho průsvit i filtr. */
+body.plochy .material,
+body.plochy .dock,
+body.plochy .q-dialog,
+body.plochy .sheet.on {
+  background: var(--material-plna);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.plochy .material::after,
+body.plochy .dock::after,
+body.plochy .q-dialog::after,
+body.plochy .sheet.on::after { display: none; }
 
 /* ============================================================
    TVAR A HLOUBKA.
@@ -1888,6 +2026,37 @@ body.plochy .skupina { background: var(--panel-a); }
    (03-design.md, "Co se stalo se starými předměty"). Poslední kus
    stál na Detailu zakázky a je z něj teď q-dialog; jeho chování drží
    10-cas.js, týž vzor jako Nastavení a Data (50-system.js). */
+
+/* ============================================================
+   ASCII. Minimalistický futurismus: monospace detail, strojácká
+   kresba z písma. Rodina má tři pravidla (docs/23-vlna4-promakanost.md,
+   Rozhodnutí 3):
+
+   1. JEDEN ZDROJ PÍSMA. ui-monospace systémové písmo, ne Space Grotesk:
+      ASCII kresba je strojácký kontrast k sazbě appky a funguje jen,
+      když je opravdu neproporcionální (každý znak stejně široký).
+      Tabulátorová číslice tu nemají co dělat.
+   2. JEN TUŠ 3 A MEZI ŘÁDKY 1.45. Kresba je dekorace, nesmí si
+      přisvojit ani akcent, ani plnou tuš; kontrast ink-3 je měřený
+      (preview/check.js) a projde v obou skinech.
+   3. NEJVÝŠ JEDNA KRESBA MIMO PRÁZDNÉ STAVY. ASCII je koření: v
+      prázdném stavu nese obrázek, mimo něj jen strojáckou popisku
+      sekce (verzálky s interpunkcí "SEKCE · PODROBNOST" přes .lbl).
+   ============================================================ */
+.ascii {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: var(--t6);
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  white-space: pre;
+  color: var(--ink-3);
+}
+/* Zvýrazněný znak kresby: jediná věc, co smí být výš než tuš 3,
+   a to pořád bez akcentu. */
+.ascii em { font-style: normal; color: var(--ink); }
+/* Strojácká popiska sekce: T6 verzálky už .lbl umí; tady jen
+   mezera tečka mezera mezi sekcí a podrobností, jak to kreslí
+   radarový HUD. Zapisuje se přímo do textu, ne CSS. */
 
 /* ============================================================
    STATISTIKY. Čísla vedle sebe, bez krabiček, dělené vzduchem.
