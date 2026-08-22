@@ -1498,7 +1498,7 @@ window.Etalon = window.Etalon || {};
         if (!text) return;
         D.novyZapis(text, 'psaní');
         Z.cvak('cedule');
-        rekni('V Inboxu');
+        rekni('Saved to Inbox');
         jdi('hromadka');
       });
       return;
