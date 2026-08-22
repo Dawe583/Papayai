@@ -84,6 +84,10 @@ OBRAZOVKY = [
     ("19-nabidky", "nabidky", "Proposals"),
     ("20-sliby", "sliby", "Promises"),
     ("24-terminy", "terminy", "Deadlines"),
+    # Kalendar, viz docs/25-vlna5-funkce.md. Jedina obrazovka, kterou
+    # registrace zaklada predem jako prazdny skeleton, aby agent vlny 5B
+    # nemusel sahat do build.py (vlastnictvi souboru, docs/22-agenti.md).
+    ("37-kalendar", "kalendar", "Calendar"),
     ("26-radar", "radar", "Radar"),
     ("27-outreach", "outreach", "Outreach"),
     # Tým, viz docs/15-rozdelovnik-reporty-github.md. Board a Report jsou
@@ -118,6 +122,10 @@ SEKCE = [
                "Days left, the weighted pipeline and the deadlines work flows from. "
                "Audit is a section of Runway and Scenarios its sheet.",
      ["23-vyhled", "28-scenarios", "24-terminy"]),
+    ("Calendar", "Everything that is coming: job phases and deadlines, "
+                 "invoice due dates, promises given and findings from the Radar. "
+                 "One month at a time, with an .ics export for the phone calendar.",
+     ["37-kalendar"]),
     ("Capture", "Stage three. The most used thing in the whole app, the Inbox "
                 "it fills, and search across everything.",
      ["10-zapis", "11-hromadka", "12-hledani"]),

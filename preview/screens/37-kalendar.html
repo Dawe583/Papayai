@@ -1,0 +1,37 @@
+<!-- KALENDAR (skeleton vlny 5B, docs/25-vlna5-funkce.md). Fragment
+     zakládá registrace v build.py; modul 65-kalendar.js ho dovybaví.
+     Jeden pohled na to, co přichází: fáze a termíny zakázek, lhůty
+     faktur, sliby a nálezy Radaru. Měsíční mřížka, detail dne,
+     export .ics. -->
+<div class="phone">
+  <div class="screen s-kalendar" data-slot="kalendar">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="title">
+        <span data-p="mesic">August</span>
+        <span class="sub muted" data-p="rok">2026</span>
+      </div>
+
+      <!-- Ovládání měsíce: zpět, dnes, vpřed. Cíl dotyku 44 bodů
+           nese min-height řádku, kresbu řeší šipky z ikon. -->
+      <div class="hstack between mt2 kal-prepinac">
+        <button class="q-btn tichy" type="button" data-akce="predchozi" aria-label="Previous month">‹</button>
+        <button class="q-btn holy" type="button" data-akce="dnes">Today</button>
+        <button class="q-btn tichy" type="button" data-akce="dalsi" aria-label="Next month">›</button>
+      </div>
+
+      <!-- Měsíční mřížka: hlavička dnů a pole dnů kreslí modul. -->
+      <div class="kal-mrizka" data-p="mrizka"></div>
+
+    </div>
+
+    <div class="dock" data-slot="kalendar"></div>
+
+  </div>
+</div>

@@ -1435,6 +1435,12 @@ window.Etalon = window.Etalon || {};
     // Dvě značky na tutéž obrazovku by lhaly o tom, kolik je v appce míst.
     { jm: 'Radar', kam: 'radar',
       ico: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/>' },
+    // Kalendar (docs/25-vlna5-funkce.md). Ne nová data, ale jeden pohled
+    // na data, která už appka má: fáze a termíny zakázek, lhůty faktur,
+    // sliby a nálezy Radaru. Značka je list papíru se dvěma tečkami
+    // dnů, geometrie Lucide (tah 2 body, mřížka 24).
+    { jm: 'Calendar', kam: 'kalendar',
+      ico: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17"/><path d="M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r="1.1"/><circle cx="13" cy="14" r="1.1"/>' },
     // CO ZE SEZNAMU ODEŠLO SLOUČENÍM na jedenáct rodin (docs/16-backlog.md,
     // položka 12), a proč to nejsou zaniklé funkce:
     //   Audit je oddíl na desce Runwaye a Scenarios jeho vysunutá plocha,
