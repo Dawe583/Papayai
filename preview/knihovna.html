@@ -584,7 +584,22 @@
        z dat dole v tomhle souboru. Co z toho plyne: najetí, zaostření
        a stisk se na téhle rodině zkouší myší a klávesnicí, ne háčkem,
        protože tabulka.css statické háčky nemá (má :hover, :focus-visible
-       a :active). -->
+       a :active).
+
+       V APPCE JE TÁŽ RODINA od 22. srpna, ve vzorníku obrazovky
+       (preview/screens/35-knihovna.html, skupina Data table). Staví se
+       jinak, a je to schválně: pult si data nese v tomhle souboru ve
+       skriptu, kdežto fragment obrazovky žádný skript mít nesmí, tak
+       tam stojí obyčejná <table class="q-tabulka"> a model si z ní
+       vezme sloupce i řádky (preview/soucastky.js, oddíl DESKA
+       Z TABULKY). Fragment tím má i zálohu pro galerii náhledu, která
+       skripty nespouští.
+
+       Druhý rozdíl je práh. Pult si ho u vzorku deska vynuluje, aby
+       ukázal mřížku na panelu širokém 370; v appce práh zůstává na 480
+       a hostitel měří 338 bodů na telefonu i na stole (změřeno
+       22. srpna na 402 na 874 a 1440 na 900), takže se tam ukazuje pád
+       na seznam. Obojí je táž součástka v jiném stavu. -->
   <section class="sada">
     <span class="lbl">Deska s daty: řazení, filtr, stránkování</span>
     <div class="pod">shadcn DataTable nad TanStack Table 9.1.2, model je preview/tabulka.js,

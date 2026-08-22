@@ -772,6 +772,104 @@ window.Etalon = window.Etalon || {};
     });
   }
 
+  /* ============================================================
+     DESKA Z TABULKY
+
+     CO TO DĚLÁ. Vezme obyčejnou <table class="q-tabulka"> napsanou ve
+     fragmentu obrazovky a přepíše ji živou deskou z preview/tabulka.js,
+     tedy s řazením, filtrem a stránkováním. Sloupce čte z thead, řádky
+     z tbody, nic si nevymýšlí.
+
+     PROČ TO NENÍ V MODULU. Vzornik součástek (preview/screens/
+     35-knihovna.html) modul nemá a mít nemá: nekreslí data, kreslí
+     tvary. Deska s daty je ale jediná rodina, kterou nakreslit staticky
+     nejde, protože tři stavy řazení, filtr a strana jsou stav MODELU,
+     ne třída na prvku. Přesně na tohle je tenhle soubor: nekreslí
+     obsah, oživuje značku, kterou obrazovka napsala.
+
+     PROČ SE ČTE ZE ZNAČKY A NE Z KONSTANTY TADY. Data by tím spadla do
+     nářadí, kam nepatří (viz hlavičku souboru), a hlavně by ležela
+     dvakrát: jednou tady a jednou ve fragmentu, aby galerie náhledu,
+     která skripty nespouští, neukázala prázdno. Takhle jsou jednou
+     a záloha pro galerii je TÁŽ tabulka, kterou model přepíše.
+
+     ZNAČKY. Na hostiteli:
+
+       data-deska            hostitel, do kterého se deska postaví
+       data-deska-popis      aria-label desky, tedy čeho je to seznam
+       data-deska-strana     kolik řádků unese strana, 0 nebo nic vypne
+                             stránkování
+
+     na <th>:
+
+       data-deska-filtr="popisek"   nad sloupcem stojí filtrační pole
+       data-deska-hlavni            v režimu seznam jde buňka na první
+                                    řádek položky
+       data-deska-akce              a tahle napravo
+       data-deska-nerad             sloupec se neřadí
+       class="cislo"                číselný sloupec: zarovná se doprava
+                                    a hodnoty se berou jako čísla, aby
+                                    se 9 řadila pod 12 a ne za ně
+
+     CO SE VĚDOMĚ NEČTE. Formát čísla (tisíce, měna) a vlastní kresba
+     buňky. Kdo je potřebuje, volá preview/tabulka.js sám z modulu; do
+     značky by se to psalo jako řetězec s kódem a to je horší než dva
+     řádky v modulu.
+     ============================================================ */
+  function deska(host) {
+    var T = window.Etalon && window.Etalon.tabulka;
+    var tab = host.querySelector('table');
+    if (!T || !tab) return;
+
+    var hlavy = [].slice.call(tab.querySelectorAll('thead th'));
+    if (!hlavy.length) return;
+
+    var sloupce = hlavy.map(function (th, i) {
+      var cislo = th.classList.contains('cislo');
+      var filtr = th.getAttribute('data-deska-filtr');
+      return {
+        klic: 'c' + i,
+        popisek: (th.textContent || '').trim(),
+        zarovnani: cislo ? 'vpravo' : 'vlevo',
+        vSeznamu: th.hasAttribute('data-deska-hlavni') ? 'hlavni'
+          : (th.hasAttribute('data-deska-akce') ? 'akce' : 'druhy'),
+        radit: !th.hasAttribute('data-deska-nerad'),
+        filtr: filtr !== null,
+        filtrPopisek: filtr || undefined
+      };
+    });
+
+    var radky = [].slice.call(tab.querySelectorAll('tbody tr')).map(function (tr) {
+      var r = {};
+      [].slice.call(tr.children).forEach(function (bunka, i) {
+        var t = (bunka.textContent || '').trim();
+        /* Číslo se z textu vytáhne jenom tehdy, když je buňka CELÁ
+           číslo. Půl čísla a půl slova (třeba "12 h") je text a řadit
+           se má jako text, jinak by se z jednotky stalo ticho. */
+        r['c' + i] = (sloupce[i] && sloupce[i].zarovnani === 'vpravo' &&
+          t !== '' && isFinite(Number(t))) ? Number(t) : t;
+      });
+      return r;
+    });
+
+    var naStranu = parseInt(host.getAttribute('data-deska-strana'), 10);
+
+    T.sestav(host, {
+      popis: host.getAttribute('data-deska-popis') || undefined,
+      sloupce: sloupce,
+      data: radky,
+      // Identita řádku je první buňka. Bez ní by model nepoznal, že je
+      // to týž řádek na jiném místě, a řazení by řádky překreslilo
+      // místo toho, aby je přestěhovalo (tabulka.js, oddíl POHYB).
+      klic: function (r) { return String(r.c0); },
+      strana: naStranu > 0 ? naStranu : 0
+      /* Řádek NENÍ cíl a je to schválně. Odkaz, který nikam nevede, je
+         ve vzorníku mrtvé ovládání: součástky kolem nedělají nic, ale
+         taky nic neslibují, kdežto přetažený terč přes celý řádek slib
+         je. Kdo chce cíl, dá modelu odkaz nebo klik z modulu. */
+    });
+  }
+
   // ============================================================
   // NAVĚŠENÍ PODLE ZNAČEK
   //
@@ -840,10 +938,11 @@ window.Etalon = window.Etalon || {};
     if (el.hasAttribute('data-napoveda') && jednou(el, 'napoveda')) napoveda(el);
     if (el.hasAttribute('data-sbaleni') && jednou(el, 'sbaleni')) sbaleni(el);
     if (el.hasAttribute('data-klopka') && jednou(el, 'klopka')) klopka(el);
+    if (el.hasAttribute('data-deska') && jednou(el, 'deska')) deska(el);
   }
 
   var ZNACKY = '[data-vrstva], [data-otevre], [data-putovni], [data-psani], ' +
-    '[data-napoveda], [data-sbaleni], [data-klopka]';
+    '[data-napoveda], [data-sbaleni], [data-klopka], [data-deska]';
 
   function navesit(koren) {
     koren = koren || document;
@@ -877,6 +976,7 @@ window.Etalon = window.Etalon || {};
     napoveda: napoveda,
     sbaleni: sbaleni,
     klopka: klopka,
+    deska: deska,
     navesit: navesit,
     zaostritelne: zaostritelne,
     dalsiShoda: dalsiShoda,

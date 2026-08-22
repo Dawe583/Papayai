@@ -208,6 +208,19 @@
    nemůže, je JAK SE MODEL VOLÁ z modulu obrazovky, protože pult
    obrazovky nemá; ukázka proto stojí dál tady.
 
+   VOLAT SE DÁ DVĚMA ZPŮSOBY a tenhle oddíl ukazuje jen první z nich.
+   Modul obrazovky skládá sloupce a data v kódu, jak je vidět níž.
+   Obrazovka Knihovna součástek je od 22. srpna dělá jinak: fragment
+   nese obyčejnou <table class="q-tabulka"> a značka data-deska řekne
+   nářadí, ať si z ní vezme sloupce i řádky a přepíše ji sebou. Ta
+   tabulka je tím zároveň DATA i ZÁLOHA, protože kde skript neběží,
+   zůstane stát ona. Obsluhuje to oddíl DESKA Z TABULKY v
+   preview/soucastky.js, ne tenhle soubor.
+
+   Který z těch dvou způsobů si vzít, rozhoduje původ dat: co se počítá
+   za běhu z databáze, patří do modulu, a co je ukázka zapsaná jednou,
+   patří do fragmentu.
+
      var T = window.Etalon.tabulka;
 
      O.board = {

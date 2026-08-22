@@ -588,6 +588,60 @@
           </table>
         </div>
 
+        <!-- DESKA S DATY. Jediná rodina vzorníku, která je ŽIVÁ, tedy
+             postavená modelem preview/tabulka.js za běhu. Ostatní jsou
+             sázená značka a stavy jim dávají třídy; tady to nejde, protože
+             řazení má tři stavy, filtr je pole a strana je stav MODELU,
+             ne třída na prvku. Táž rodina stojí na pultu
+             (preview/knihovna.html, sekce Deska s daty), tam v šesti
+             stavech vedle sebe a v obou skinech; sem patří ten jeden
+             stav, který uvidí člověk s telefonem v ruce.
+
+             TABULKA UVNITŘ JE ZÁROVEŇ DATA I ZÁLOHA. Sloupce i řádky si
+             z ní vezme preview/soucastky.js (oddíl DESKA Z TABULKY)
+             a hostitele přepíše modelem. Kde skript neběží, tedy
+             v galerii náhledu, zůstane stát ta tabulka a rodina není
+             prázdná. Data jsou tím zapsaná jednou, ve fragmentu, kam
+             podle doktríny patří: soucastky.js je nářadí a obsah nenese.
+
+             ŠÍŘKA HOSTITELE JE 370 NA OBOU ZAŘÍZENÍCH (okno vzorníku je
+             width: min(100%, 370px), viz hlavičku stylu nahoře), tedy
+             pod prahem 480, pod kterým model padá na dvouřádkovou
+             položku seznamu. Deska se proto v appce ukáže jako seznam
+             a ukáže se tak i na stole. Je to záměr: brána shody
+             preview/shoda.js porovnává 402 se 1440 a režim, který by se
+             s šířkou přepnul, by rozešel počty součástek. Mřížkovou
+             podobu téhož modelu ukazuje pult, kde si vzorek práh
+             vynuluje. -->
+        <div class="skupina">
+          <span class="lbl">Data table: sorting, filter, pagination</span>
+          <div class="vzorek pod-sebou">
+            <div data-deska data-deska-popis="Samples" data-deska-strana="3">
+              <table class="q-tabulka">
+                <thead>
+                  <tr>
+                    <th data-deska-hlavni data-deska-filtr="Filter samples">Sample</th>
+                    <th>Group</th>
+                    <th class="cislo" data-deska-akce>Count</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Sample 006</td><td>Metal</td><td class="cislo">12</td></tr>
+                  <tr><td>Sample 010</td><td>Glass</td><td class="cislo">8</td></tr>
+                  <tr><td>Sample 9</td><td>Metal</td><td class="cislo">31</td></tr>
+                  <tr><td>Sample 100</td><td>Paper</td><td class="cislo">4</td></tr>
+                  <tr><td>Sample 021</td><td>Glass</td><td class="cislo">20</td></tr>
+                  <tr><td>Sample 042</td><td>Paper</td><td class="cislo">9</td></tr>
+                  <tr><td>Sample 007</td><td>Metal</td><td class="cislo">16</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="pod">shadcn DataTable over TanStack Table 9.1.2. Sorting has three states,
+            text sorts naturally, so 006 stands before 010 and 9 between them. An empty filter is
+            dropped and sorting returns to the first page.</div>
+        </div>
+
         <div class="skupina">
           <span class="lbl">Divider</span>
           <div class="vzorek pod-sebou">
