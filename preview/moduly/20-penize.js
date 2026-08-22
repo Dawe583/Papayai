@@ -217,6 +217,126 @@ window.Etalon = window.Etalon || {};
     }
   }
 
+  /** Složení seznamu jedním zápisem. Táž věta jako u kresliNaklady:
+      seznam se překresluje při každé změně dat a zápis jen tehdy, když
+      se obsah opravdu změnil, aby přechody pod rukou nezahodil. */
+  function sloz(host, kod) {
+    if (!host || host.dataset.slozeno === kod) return;
+    host.innerHTML = kod;
+    host.dataset.slozeno = kod;
+  }
+
+  /** Řádek seznamu jako text. Jména klientů píše uživatel, takže volající
+      dostane na starost jen to, aby je předal už přes esc(). */
+  function radekSeznamu(k, v, podK) {
+    return '<div class="row"><span class="k">' + k +
+      (podK ? '<span class="muted"> · ' + podK + '</span>' : '') +
+      '</span><span class="v tab">' + v + '</span></div>';
+  }
+
+  /** Rozpad hotového za měsíc po klientech. Klapky říkají KOLIK přišlo,
+      tenhle bok říká OD KOHO: měsíc nesený jedním klientem je jiné riziko
+      než měsíc roztříštěný mezi pět, a to z čísla na klapkách nepoznáš.
+      Placené faktury se sdružují po klientovi, ne po zakázce, protože dvě
+      zakázky jednoho klienta jsou jeden zdroj peněz. */
+  function kresliKlientiRozpad(el, m) {
+    var host = q(el, 'klientiRozpad');
+    if (!host) return;
+    var podle = {};
+    D.db.platby.forEach(function (p) {
+      if (!p.zaplaceno || !D.stejnyMesic(D.zDne(p.zaplaceno), m)) return;
+      var z = p.zakazka ? D.zakazka(p.zakazka) : null;
+      var jmeno = z ? (D.jmenoKlienta(z.klient) || z.nazev) : 'Without a job';
+      podle[jmeno] = (podle[jmeno] || 0) + p.castka;
+    });
+    var radky = Object.keys(podle).map(function (jmeno) {
+      return { jmeno: jmeno, castka: podle[jmeno] };
+    }).sort(function (a, b) { return b.castka - a.castka; });
+    ukaz(el, 'bokKlienti', radky.length > 0);
+    if (!radky.length) { host.dataset.slozeno = ''; return; }
+    sloz(host, radky.slice(0, 6).map(function (r) {
+      return radekSeznamu(esc(r.jmeno), D.cislo(r.castka));
+    }).join(''));
+  }
+
+  /** Nevystavená práce po klientech. Doplňek k rozpadu placeného výš:
+      tam stojí peníze, které dorazily, tady práce sjednaná a ještě
+      bez dokladu. Je to jediné místo na desce, kde se dá přečíst, KOMU
+      se má fakturovat dál. Fázová brána platí i tady: kFakturaci()
+      vrátí nulu pro každou zakázku před předáním, takže se nic
+      nepředstírá. */
+  function kresliKfakturaciRozpad(el) {
+    var host = q(el, 'kfakturaciRozpad');
+    if (!host) return;
+    var podle = {};
+    var soucet = 0;
+    D.db.zakazky.forEach(function (z) {
+      var castka = D.kFakturaci(z);
+      if (castka <= 0) return;
+      soucet += castka;
+      var jmeno = D.jmenoKlienta(z.klient) || z.nazev;
+      podle[jmeno] = (podle[jmeno] || 0) + castka;
+    });
+    // Není-li co vystavit, bok zmizí celý. Součet v hlavičce je týž
+    // člen rozpadu "To invoice", jen rozepsaný po lidech.
+    ukaz(el, 'bokKfakturaci', soucet > 0);
+    if (!soucet) { host.dataset.slozeno = ''; return; }
+    pisTise(el, 'kfakturaciSoucet', kc(soucet));
+    var radky = Object.keys(podle).map(function (jmeno) {
+      return { jmeno: jmeno, castka: podle[jmeno] };
+    }).sort(function (a, b) { return b.castka - a.castka; });
+    sloz(host, radky.slice(0, 6).map(function (r) {
+      return radekSeznamu(esc(r.jmeno), D.cislo(r.castka));
+    }).join(''));
+  }
+
+  /** Poslední platby bez ohledu na měsíc. Rozpad výš říká, jak stojí
+      tenhle měsíc; tahle řada říká, co dorazilo naposledy, což je na
+      domovské obrazovce odpověď na otázku "funguje to?" hned po otevření.
+      Návrh dat: nejnovější nahoře, datum vedle jména, částka vpravo. */
+  function kresliPosledniPlatby(el) {
+    var host = q(el, 'posledniPlatby');
+    if (!host) return;
+    var posledni = D.db.platby.filter(function (p) { return p.zaplaceno; })
+      .sort(function (a, b) {
+        return a.zaplaceno < b.zaplaceno ? 1 : -1;
+      }).slice(0, 5);
+    ukaz(el, 'bokPosledni', posledni.length > 0);
+    if (!posledni.length) { host.dataset.slozeno = ''; return; }
+    sloz(host, posledni.map(function (p) {
+      var z = p.zakazka ? D.zakazka(p.zakazka) : null;
+      var jmeno = z ? (D.jmenoKlienta(z.klient) || z.nazev) : '';
+      var kdo = p.cislo ? 'Invoice ' + p.cislo : (jmeno || 'Payment');
+      return radekSeznamu(esc(kdo), D.cislo(p.castka),
+        D.datumKratce(p.zaplaceno));
+    }).join(''));
+  }
+
+  /** Lhůty faktur, tedy co se blíží. Vystavené a nezaplacené faktury
+      podle splatnosti; ta nejdřívější je ta, která za chvíli začne hořet
+      v kontrolce nad tím. Řádek neřídí nic, jen dává pár dní navrch:
+      upomínku posílá člověk, ne appka. */
+  function kresliLhuty(el) {
+    var host = q(el, 'lhuty');
+    if (!host) return;
+    // Splatnost je uložený den, takže řetězcové porovnání ISO zápisu je
+    // zároveň chronologické a netřeba nic převádět.
+    var cekajici = D.db.platby.filter(function (p) {
+      return p.vystaveno && !p.zaplaceno;
+    }).sort(function (a, b) {
+      return a.splatnost < b.splatnost ? -1 : 1;
+    }).slice(0, 5);
+    ukaz(el, 'bokLhuty', cekajici.length > 0);
+    if (!cekajici.length) { host.dataset.slozeno = ''; return; }
+    sloz(host, cekajici.map(function (p) {
+      var zbyva = D.dnu(Math.abs(Math.round(
+        (D.zDne(p.splatnost) - D.dnes()) / D.DEN))) + ' late';
+      var text = D.zDne(p.splatnost) < D.dnes() ? zbyva : D.zbyva(p.splatnost);
+      return radekSeznamu('Invoice ' + esc(p.cislo || ''), text,
+        D.datumKratce(p.splatnost));
+    }).join(''));
+  }
+
   // ============================================================
   // KASA, MĚSÍC
   //
@@ -343,7 +463,10 @@ window.Etalon = window.Etalon || {};
   function vetaDPH(o, procent) {
     var zaklad = D.cislo(o.obrat) + ' of ' + D.cislo(o.limit) + ' Kč';
     if (o.prekrocen) return zaklad + ', over by ' + D.cislo(o.obrat - o.limit) + ' Kč';
-    return zaklad + ', tedy ' + procent + ' procent limitu';
+    // Limit DPH se jmenuje threshold, ne limit: glosář (docs/21-slovnik.md)
+    // překládá "limit DPH" jako VAT threshold a táž věta stojí i v
+    // aria-valuetext pruhu, takže čtečka přečte dvakrát totéž slovo.
+    return zaklad + ', ' + procent + ' percent of the threshold';
   }
 
   /** Hláška o limitu DPH. Nahradila kontrolku, kterou doktrína ruší
@@ -646,6 +769,13 @@ window.Etalon = window.Etalon || {};
       kresliDPH(el, o);
       kresliDan(el, p);
       kresliPausaly(el);
+      // Čtení spodní půlky desky: od koho peníze přišly, co dorazilo
+      // naposledy a co se blíží. Každý bok se sám schová, když nemá
+      // řádek jediný, protože prázdná skupina je výplň, ne údaj.
+      kresliKlientiRozpad(el, m);
+      kresliKfakturaciRozpad(el);
+      kresliPosledniPlatby(el);
+      kresliLhuty(el);
       // Řada dvanácti měsíců zůstává i nad prázdnou appkou: dvanáct stop
       // říká, že se měří rok a je zatím prázdný, kdežto schovaná řada by
       // tvrdila, že se rok neměří vůbec.
@@ -872,6 +1002,52 @@ window.Etalon = window.Etalon || {};
     }
   }
 
+  /** Boky plochy Rok. Plocha měřila rok jen shora: graf a tři součty
+      říkají, co BYLO, ale neříkají nic o tom, co z toho bude stát
+      (limit DPH, daň) ani který měsíc rozhodl (nejlepší a nejhorší).
+      Kreslí se jednou při otevření spolu se zbytkem plochy. */
+  function kresliRokBoky(el, mesice, soucet) {
+    // Rozpad VAT: obrat je jmenovatel pruhu na Cash, tady stojí vedle
+    // limitu a zbytku, aby se rok četl i jako vzdálenost ke plátcovství.
+    var o = D.obratRok();
+    sloz(q(el, 'dphRozpad'),
+      radekSeznamu('Turnover', D.cislo(o.obrat)) +
+      radekSeznamu('Threshold', D.cislo(o.limit)) +
+      radekSeznamu('Left', D.cislo(o.zbyva)));
+
+    // Daň a paušál. Všechno už appka ví z nastavení, takže se nic
+    // nepočítá podruhé: daň jde z odtoku(), režim a sazba z nastavení,
+    // paušál z péče. Je to kontext roku, ne druhé hlavní číslo.
+    var n = D.db.nastaveni;
+    var od = D.odtok();
+    var pausalni = n.danovyRezim === 'pausalni';
+    var mesicne = D.pausalniPrijem();
+    sloz(q(el, 'danPausal'),
+      radekSeznamu(pausalni ? 'Flat tax' : 'Tax reserve', kc(od.dan)) +
+      radekSeznamu('Mode', pausalni ? 'fixed amount'
+        : n.rezerva + ' % of income') +
+      radekSeznamu('Retainers',
+        mesicne > 0 ? kc(mesicne) + ' a month' : 'none') +
+      radekSeznamu('No retainer', D.kusy(klientuBezPausalu(), 'client')));
+
+    // Nejlepší a nejhorší měsíc. Graf ukazuje tvar roku, ale ne jména:
+    // extrémní měsíc je ten, kvůli kterému se člověk ptá "co se tehdy
+    // stalo", a to chce datum, ne výšku sloupce. Nad prázdným rokem je
+    // otázka bez odpovědi, tak bok zmizí celý.
+    ukaz(el, 'bokExtemy', soucet > 0);
+    if (soucet > 0) {
+      var nej = mesice.reduce(function (a, m) {
+        return m.castka > a.castka ? m : a;
+      }, mesice[0]);
+      var nejhur = mesice.reduce(function (a, m) {
+        return m.castka < a.castka ? m : a;
+      }, mesice[0]);
+      sloz(q(el, 'extemy'),
+        radekSeznamu('Best', D.cislo(nej.castka), nej.nazev) +
+        radekSeznamu('Worst', D.cislo(nejhur.castka), nejhur.nazev));
+    }
+  }
+
   /** Rok a předpověď. Plocha se překresluje jednou, při otevření: data se
       pod ní za tu chvíli nemají jak změnit, protože se na ní nedá nic
       zmáčknout. Kdyby jednou mohla, stačí zavolat kresliRok(el) znovu. */
@@ -905,6 +1081,7 @@ window.Etalon = window.Etalon || {};
 
     var prumer = mesice.length ? Math.round(soucet / mesice.length) : 0;
     kresliSloupce(el, mesice, prumer);
+    kresliRokBoky(el, mesice, soucet);
     pisCislo(el, 'prumer', D.cislo(prumer));
     pisCislo(el, 'nejlepsi', D.cislo(nejlepsi.castka));
     pisCislo(el, 'zakazka', D.cislo(prumernaZakazka()));
@@ -945,6 +1122,68 @@ window.Etalon = window.Etalon || {};
     return D.db.platby.reduce(function (a, p) {
       return (p.zakazka === id && p.vystaveno) ? a + p.castka : a;
     }, 0);
+  }
+
+  /** Co z zakázky už klient zaplatil, tedy peníze, které dorazily.
+      Vedle vystavenoZakazky výš: to je papír, tohle jsou peníze na
+      účtu, a rozdíl mezi nimi je přesně to, na co se čeká. */
+  function placenoZakazky(id) {
+    return D.db.platby.reduce(function (a, p) {
+      return (p.zakazka === id && p.zaplaceno) ? a + p.castka : a;
+    }, 0);
+  }
+
+  /** Boky podkladu: souhrn zakázky, stav plateb k faktuře a lhůta.
+      Podklad sám ukazuje jednu částku a jeden rozpis; boky doplňují
+      kontext, kvůli kterému se člověk rozhodne, jestli vystavit teď,
+      počkat, nebo nejdřív zabrnkat klientovi. Kreslí se při každém
+      překreslení plochy, tedy i po úkonu. */
+  function kresliFakturaBoky(el, z, k) {
+    var jmeno = D.jmenoKlienta(z.klient) || z.nazev;
+    var placeno = placenoZakazky(z.id);
+    var vystaveno = vystavenoZakazky(z.id);
+
+    // Souhrn zakázky. Cena je dohoda, zaplaceno je fakt, rozdíl mezi
+    // nimi je práce, kterou je pořád potřeba dostat na účet.
+    ukaz(el, 'bokSouhrn', true);
+    sloz(q(el, 'souhrnZakazky'),
+      radekSeznamu('Client', esc(jmeno)) +
+      radekSeznamu('Price', z.cena > 0 ? kc(z.cena) : 'not set') +
+      radekSeznamu('Paid', kc(placeno)) +
+      radekSeznamu('Invoiced', kc(vystaveno)));
+
+    // Stav plateb k faktuře. Čeká je to, co je vystavené a ještě
+    // nedorazilo; po splatnosti se z něj vyčlení vlastní řádek,
+    // protože to je jediná položka, která si žádá reakci dnes.
+    ukaz(el, 'bokStavPlateb', true);
+    var ceka = D.db.platby.reduce(function (a, p) {
+      return (p.zakazka === z.id && p.vystaveno && !p.zaplaceno &&
+              D.zDne(p.splatnost) >= D.dnes()) ? a + p.castka : a;
+    }, 0);
+    var poSplatnostiCelkem = D.db.platby.reduce(function (a, p) {
+      return (p.zakazka === z.id && p.vystaveno && !p.zaplaceno &&
+              D.zDne(p.splatnost) < D.dnes()) ? a + p.castka : a;
+    }, 0);
+    sloz(q(el, 'stavPlateb'),
+      radekSeznamu('To invoice', kc(Math.max(0, k.castka))) +
+      radekSeznamu('Waiting', kc(ceka)) +
+      radekSeznamu('Overdue', kc(poSplatnostiCelkem)));
+
+    // Lhůta a co přijde po ní. Podklad má splatnost až před sebou
+    // (čtrnáct dní od dneška), vystavená faktura svůj den už nese.
+    // Věta říká následek, ne jen datum: po splatnosti faktura začne
+    // hořet v kontrolce na Cash, dokud se nezaplatí.
+    ukaz(el, 'bokLhuta', true);
+    if (k.castka > 0) {
+      pis(el, 'lhutaText', 'Due ' + D.datum(dnesPlus(14)) +
+        ', in 14 days. After it passes, the invoice rings on Cash ' +
+        'until it is paid.');
+    } else {
+      pis(el, 'lhutaText', poSplatnostiCelkem > 0
+        ? 'Past due already. It rings on Cash until it is paid; the QR ' +
+          'code above works as a reminder.'
+        : 'After the due date the invoice rings on Cash until it is paid.');
+    }
   }
 
   /** Vystavená a nezaplacená faktura zakázky. Nejdřív ta nejnaléhavější,
@@ -1185,7 +1424,7 @@ window.Etalon = window.Etalon || {};
     if (!host || moznosti.length < 2) return;
     host.innerHTML = seradKandidaty(moznosti).map(function (k) {
       var stav = k.castka > 0 ? D.cislo(k.castka) + ' Kč'
-        : 'vystaveno ' + D.cislo(k.otevrena.castka);
+        : 'issued ' + D.cislo(k.otevrena.castka);
       var jmeno = k.z.cislo + ' ' + (D.jmenoKlienta(k.z.klient) || k.z.nazev);
       var tady = ted && k.z.id === ted.z.id;
       // Řádek, na kterém se právě stojí, se nedá zmáčknout: ovladač, který
@@ -1219,6 +1458,9 @@ window.Etalon = window.Etalon || {};
     var z = k.z;
     var jmeno = D.jmenoKlienta(z.klient) || z.nazev;
     pis(el, 'klient', jmeno);
+    // Boky patří zakázce, tak se kreslí v obou živých stavech plochy,
+    // podklad i vystaveno; v prázdnu zmizí spolu s tělem.
+    kresliFakturaBoky(el, z, k);
 
     if (k.castka > 0) {
       // Podklad. Je co vystavit, tlačítko to udělá.

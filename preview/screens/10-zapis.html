@@ -34,10 +34,21 @@
      Capture pohlcuje Inbox, takže obrazovka dostává tokenový průchod,
      ne vlastní kompozici.
 
-     ŽÁDNÝ MEDIÁLNÍ ANI KONTEJNEROVÝ DOTAZ TU NENÍ a nesmí přibýt.
-     Telefon a stůl mají mít týž povrch (03-design.md, závazné pravidlo),
-     takže se tvar štítku, výška pruhu ani počet pruhů kostry nesmí měnit
-     s šířkou. Rozvržení rozdává preview/app.css, ne fragment. -->
+      ŽÁDNÝ MEDIÁLNÍ ANI KONTEJNEROVÝ DOTAZ TU NENÍ a nesmí přibýt.
+      Telefon a stůl mají mít týž povrch (03-design.md, závazné pravidlo),
+      takže se tvar štítku, výška pruhu ani počet pruhů kostry nesmí měnit
+      s šířkou. Rozvržení rozdává preview/app.css, ne fragment.
+
+      BOKY, 22. srpna. Plán vlny 4 (docs/23-vlna4-promakanost.md,
+      rozhodnutí 5) jmenuje Capture jako první z obrazovek bez boku,
+      které na 1920 nechávají holý smalt. Dostala proto tři boky:
+      dnešní součet, poslední zápisy a nápovědu syntaxe rychlého
+      zápisu. Stojí přímo na ploše pod značkou .deska-bok, takže
+      mřížku drah rozdává preview/app.css jako všude jinde: čelo bere
+      dvě dráhy a boky tři zbylé, na 1920 pět drah celkem. Svislé
+      středění tím na stole pustí plochu za stav nahrávání, což je
+      cena za plnou desku; na telefonu je dráha jedna a .push dělá
+      pořád totéž. -->
 <style>
   /* Bez lišty si spodní vzduch musí plocha udělat sama. Hodnota ze škály. */
   .s-zapis .stage { padding-bottom: var(--s5); }
@@ -104,11 +115,24 @@
   }
 
   /* Vlastní pravidlo pro schované bloky. Atribut hidden schovává tím, že
-     prohlížeč nastaví display: none, a to přebije každé display v listu
-     stylů: .slova má -webkit-box a .cekam má flex, takže by ani jedno
-     nešlo schovat. Týká se to jenom těch dvou, proto tu není hvězdička. */
+      prohlížeč nastaví display: none, a to přebije každé display v listu
+      stylů: .slova má -webkit-box a .cekam má flex, takže by ani jedno
+      nešlo schovat. Týká se to jenom těch dvou, proto tu není hvězdička. */
   .s-zapis .slova[hidden],
   .s-zapis .cekam[hidden] { display: none; }
+
+  /* BOKY. Obrazovka bez lišty má plochu středěnou na míru prózy
+     (.app .screen:not(:has(.dock)) > .stage v app.css); s boky si bere
+     celou šířku jako každá jiná deska a míru prózy drží bloky čela
+     přes vlastní stropy, ne odsazením plochy. Přepis musí zvítězit nad
+     středovým pravidlem, proto čtyři třídy. Tokeny kraje žijí pod
+     body.app od 900 px; pod tím se deklarace s nedefinovanou proměnnou
+     upustí a platí původní odsazení, což je na úzké ploše týž výsledek:
+     444 se do ní stejně nevejde. */
+  .app .view .screen.s-zapis > .stage {
+    padding-left: var(--stul-l);
+    padding-right: var(--stul-r);
+  }
 </style>
 <div class="phone">
   <div class="screen s-zapis">
@@ -161,6 +185,40 @@
 
       <div class="center mt3" data-p="zpatky" hidden>
         <button class="q-btn obrys" data-back>Back</button>
+      </div>
+
+      <!-- BOKY: dnešní součet, poslední zápisy a nápověda syntaxe.
+           Popisky nesou strojácký tvar SEKCE · PODROBNOST z plánu vlny 4.
+           Obsah píše 30-zapis.js při každém kreslení, proto projdou
+           sestavením jako psané sloty a v ostré appce začínají prázdné.
+           Mezera nad první dráhou boků je táž jako mezi ostatními bloky
+           plochy, proto mt3. -->
+      <div class="deska-bok mt3" data-p="zapisDnes">
+        <span class="lbl">TODAY · CAPTURED</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Captured</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">Waiting in Inbox</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">Filed</span><span class="v tab">0</span></div>
+        </div>
+      </div>
+
+      <div class="deska-bok mt3" data-p="zapisPosledni">
+        <span class="lbl">LAST · NOTES</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">add lead scoring to the pipeline</span><span class="v muted">2 h ago</span></div>
+          <div class="row"><span class="k">Get back to them on Friday</span><span class="v muted">4 h ago</span></div>
+          <div class="row"><span class="k">Photos from the site</span><span class="v muted">yesterday</span></div>
+        </div>
+      </div>
+
+      <div class="deska-bok mt3" data-p="zapisSyntax">
+        <span class="lbl">SYNTAX · QUICK NOTE</span>
+        <div class="pod mt1">Name a client or a job in the text and the note
+          files itself. Anything else waits in Inbox.</div>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Draft for Client A</span><span class="v muted">files itself</span></div>
+          <div class="row"><span class="k">Buy a new SSD</span><span class="v muted">waits in Inbox</span></div>
+        </div>
       </div>
 
     </div>

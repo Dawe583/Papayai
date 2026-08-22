@@ -208,6 +208,25 @@
      berou jen volné místo, takže to stojí nula bodů. */
   .s-scenarios [data-p="vyzva"] { margin-top: auto; margin-bottom: auto; }
   .s-scenarios .cesta { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ===== BOKY =====
+     Vlna 4 dala Scenarios boky (docs/23-vlna4-promakanost.md, tabulka
+     plné desky). Na plachtě stojí v jednom sloupci pod pultem, stejně
+     jako boky jiných obrazovek na telefonu; mřížka drah je věc views,
+     ne vysunuté plochy.
+     Proklad textu v boku je kopie pravidla z etalon.css pro .deska-bok:
+     to se váže na view a na rámeček galerie, plachta mezi ně nepatří,
+     takže si ho fragment drží sám. Bez toho by řádek seznamu v boku
+     stál na dědictví .list a brána mačkání by na něm mohla sáhnout vedle. */
+  .s-scenarios .deska-bok :is(.pod, .txt, .k, .v, .lbl) {
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  /* Klíč řádku dostane pevnou příčku, jinak ho dlouhá hodnota zmáčkne
+     na třetinu šířky a anywhere z něj ulomí "Jo b". Dvanáct bodů mezery
+     si řádek bere sám (--s2); sto dvacet nese i nejdelší klíč
+     "Monthly retainer" na jedné řádce. */
+  .s-scenarios .deska-bok .row .k { flex: 0 0 120px; }
 </style>
 <div class="phone">
   <div class="screen s-scenarios" data-slot="vyhled">
@@ -413,6 +432,51 @@
           <span class="cesta" data-akce="doNove" data-p="cesta">Start a job from this</span>
         </div>
 
+      </div>
+
+      <!-- ===== BOKY (docs/23-vlna4-promakanost.md, tabulka plné desky) =====
+           Tři boky a každý odpovídá na vlastní otázku: jak se páky počítají,
+           co právě teď říkají proti realitě a jak výsledek číst. Popisky
+           jsou strojácké SEKCE · PODROBNOST podle doktríny ASCII
+           (docs/23-vlna4-promakanost.md, Rozhodnutí 3). Střední bok plní
+           modul přes slozeni, vzor jbHistorie na Detailu zakázky;
+           statické boky leží tady, protože nemají co říkat čísly. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Levers · what each one moves</span>
+        <div class="list tight mt2">
+          <div class="row"><span class="k">Job</span><span class="v">One certain
+            income at the full price. It pays in over the weeks after the work
+            is done.</span></div>
+          <div class="row"><span class="k">Client lost</span><span class="v">Removes
+            that client's future work and retainer. Issued invoices stay: paid
+            work gets paid even when the client leaves.</span></div>
+          <div class="row"><span class="k">Monthly retainer</span><span class="v">Twelve
+            monthly payments starting next month, counted as certain income.
+            Until it is signed it stays a promise.</span></div>
+          <div class="row"><span class="k">Time off</span><span class="v">Pushes job
+            income later by a week per step. Burn does not stop, and that is
+            the whole point of this lever.</span></div>
+        </div>
+        <div class="pod mt2">Impact is two runs of the same simulation: today's
+          pipeline and the pipeline with the levers applied. Runway is balance
+          minus burn plus income, month by month, so both runs can never
+          disagree.</div>
+      </div>
+
+      <div class="deska-bok mt3" data-p="bokProti">
+        <span class="lbl">Against today · live</span>
+        <!-- Řádky nebo prázdno skládá modul (85-scenarios.js), vzor
+             jbHistorie: bez zůstatku nejsou čísla k porovnání a prázdno
+             dostane kresbu z písma místo prázdného seznamu. -->
+        <div class="mt2" data-p="bokProtiTelo"></div>
+      </div>
+
+      <div class="deska-bok mt3">
+        <span class="lbl">Sample · one pull</span>
+        <div class="pod mt2">Pull Job to 120,000 Kč and leave everything else at
+          zero: the money arrives as the client pays it, so runway grows by
+          fewer weeks than the price divided by burn would suggest. The meter
+          above always states the exact number for today's settings.</div>
       </div>
 
     </div>

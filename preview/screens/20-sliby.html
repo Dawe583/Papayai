@@ -356,8 +356,8 @@
       </div>
 
       <!-- BOK 3: co je za mnou, nebo čemu ve výhledu věřit. Odškrtnutý
-           slib propadne pod seznam a je z něj doklad; tady je vidět, že
-           se něco stalo, aniž by se muselo rolovat. -->
+            slib propadne pod seznam a je z něj doklad; tady je vidět, že
+            se něco stalo, aniž by se muselo rolovat. -->
       <div class="deska-bok mt3" data-p="kontext2">
         <span class="lbl">Recently done</span>
         <div class="list tight mt1">
@@ -365,6 +365,29 @@
             <span class="k">Send the July invoice draft</span>
             <span class="v muted">Aug 5</span>
           </div>
+        </div>
+      </div>
+
+      <!-- BOK 4: co splnit zítra, a jak jsou na tom sliby celkem. Dnešek
+            v prvním boku říká jen dnešek; zítra stojí vedle něj, protože
+            na tu práci se má člověk připravit večer. Přehled stavů počítá
+            z celé databáze. Stojí v OBĚ polohách voliče, protože sliby
+            běží dál i tehdy, když zrovna čtu nabídky; strojácké popisky
+            SEKCE · PODROBNOST jako u nových boků všude. Obsah píše
+            O.sliby v moduly/40-obchod.js do slotu kontext3. -->
+      <div class="deska-bok mt3" data-p="kontext3">
+        <span class="lbl">Tomorrow · queue</span>
+        <div class="list tight mt1">
+          <div class="row">
+            <span class="k">Send the preview</span>
+            <span class="v muted">Client A</span>
+          </div>
+        </div>
+        <span class="lbl mt3">Promises · states</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Open</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">Done</span><span class="v tab">1</span></div>
+          <div class="row"><span class="k">Unassigned</span><span class="v tab">0</span></div>
         </div>
       </div>
 

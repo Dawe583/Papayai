@@ -285,6 +285,16 @@ const VYJIMKY = {
   // v rámečku galerie roluje dál, protože ji drží čtyři gesta a značka
   // nad nimi, ne to jedno pole.
   'First run': 'čtyři gesta a dvě čísla, bez kterých Runway po instalaci nic neukáže',
+
+  // BOKY CAPTURE, 22. srpna (docs/23-vlna4-promakanost.md, rozhodnutí 5).
+  // Capture dostala tři boky (dnešní součet, poslední zápisy, nápověda
+  // syntaxe), takže přestala být plakátem, který se do rámečku galerie
+  // vejde vždycky. V appce na telefonu plocha roluje jako na jiných
+  // obrazovkách a na stole se boky rozloží do drah; měřeno v appce,
+  // ne v rámečku.
+  'Capture, recording': 'tři boky z plánu vlny 4, které se do rámečku ' +
+    'galerie nevejdou; v appce plocha roluje a na 1920 se boky složí ' +
+    'vedle čela',
   /* SLOUČENÍ OBRAZOVEK NA JEDENÁCT, první dávka (docs/16-backlog.md,
      položka 12). Obě obrazovky vznikly složením několika a rostou o to,
      co pohltily; obě proto rolují a obě to mají přiznané číslem.

@@ -1,5 +1,19 @@
 # Vlna 4: promakanost. Angličtina dopitá, sklo, ASCII futurismus, plná deska
 
+> **STAV 23. srpna 2026: ODVEDENO.** Vlna 4A i 4B proběhly, brány
+> (build, check, projdi, stul, shoda) jsou zelené. Co konkrétně: poslední
+> české celky přeloženy (80-revize.js, data.js, 20-penize.js "tedy limit",
+> mapa záloha/doplatek v reportu), liquid glass na liště, dialogu,
+> plachtě, paletě a přilepených hlavičkách, auto-fit drah s dolíčenou
+> laťkou prázdna na 1920, count-up hlavního čísla, fyzika najetí,
+> bubliny všech grafů na dotyk i myš, boky doplněny na Capture, Cash rok,
+> Fakturu i Scenarios, ASCII prázdné stavy napříč appkou a galerie
+> kreseb ve vzorníku. Poučení pro příště stojí v app.css u "Pád na jednu
+> dráhu": spodní mezera přes .stage::after s grid-column 1/-1 brání
+> auto-fit sbalit prázdnou dráhu; mezeru v mřížce nese padding-bottom.
+> Úroveň 2 skla (SVG lom světla za @supports) zůstává jako jediná
+> otevřená položka tohoto plánu.
+
 Zadání od Davida z 22. srpna, doslova a celé, protože z něj plyne všechno:
 
 1. Appka má být **celá v angličtině se vším všudy**. Na větvi upgradu je

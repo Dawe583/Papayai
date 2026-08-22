@@ -2038,6 +2038,37 @@ body.plochy .skupina { background: var(--panel-a); }
    10-cas.js, týž vzor jako Nastavení a Data (50-system.js). */
 
 /* ============================================================
+   ASCII. Minimalistický futurismus: monospace detail, strojácká
+   kresba z písma. Rodina má tři pravidla (docs/23-vlna4-promakanost.md,
+   Rozhodnutí 3):
+
+   1. JEDEN ZDROJ PÍSMA. ui-monospace systémové písmo, ne Space Grotesk:
+      ASCII kresba je strojácký kontrast k sazbě appky a funguje jen,
+      když je opravdu neproporcionální (každý znak stejně široký).
+      Tabulátorová číslice tu nemají co dělat.
+   2. JEN TUŠ 3 A MEZI ŘÁDKY 1.45. Kresba je dekorace, nesmí si
+      přisvojit ani akcent, ani plnou tuš; kontrast ink-3 je měřený
+      (preview/check.js) a projde v obou skinech.
+   3. NEJVÝŠ JEDNA KRESBA MIMO PRÁZDNÉ STAVY. ASCII je koření: v
+      prázdném stavu nese obrázek, mimo něj jen strojáckou popisku
+      sekce (verzálky s interpunkcí "SEKCE · PODROBNOST" přes .lbl).
+   ============================================================ */
+.ascii {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: var(--t6);
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  white-space: pre;
+  color: var(--ink-3);
+}
+/* Zvýrazněný znak kresby: jediná věc, co smí být výš než tuš 3,
+   a to pořád bez akcentu. */
+.ascii em { font-style: normal; color: var(--ink); }
+/* Strojácká popiska sekce: T6 verzálky už .lbl umí; tady jen
+   mezera tečka mezera mezi sekcí a podrobností, jak to kreslí
+   radarový HUD. Zapisuje se přímo do textu, ne CSS. */
+
+/* ============================================================
    STATISTIKY. Čísla vedle sebe, bez krabiček, dělené vzduchem.
    ============================================================ */
 .stats { display: flex; justify-content: space-between; gap: 12px; }
@@ -11333,11 +11364,14 @@ body.plochy::after { display: none; }
             </div>
 
             <!-- Prázdno sedí ve stejném těle karty jako rozpad, který
-                 nahrazuje. Je to totéž místo na desce, mění se jen to, co
-                 v něm leží. -->
+                  nahrazuje. Je to totéž místo na desce, mění se jen to, co
+                  v něm leží. Kresba je z písma, tuš 3, téma pokladny
+                  (docs/23-vlna4-promakanost.md, rozhodnutí 3). -->
             <div class="prazdno" data-p="prazdno" hidden>
-              <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
-              <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
+              <pre class="ascii" aria-hidden="true"> _________
+| o . . o |
+|_________|
+   /___/</pre>
               <b>The till is empty</b>
               No paid or issued invoice yet. It adds up here on its own once
               the first invoice draft goes out.
@@ -11390,7 +11424,15 @@ body.plochy::after { display: none; }
            nad limitem .pozor. Do té doby zůstává akcentní, protože
            nevyčerpaný limit není stav, o kterém by se mělo mluvit
            barvou. -->
-      <div class="q-karta mt3">
+      <!-- KARTA LIMITU DPH STOJÍ NA DRÁZE BOKU od 22. srpna. Do téhle
+           chvíle byla plnohodnotným dílem ČELA (mřížka jí dávala dva
+           sloupce), takže na 1920 vedle ní ležely tři prázdné dráhy
+           a spodní půlka desky byla holá (docs/23-vlna4-promakanost.md,
+           rozhodnutí 5). Značka .deska-bok ji posadí do jediné dráhy,
+           stejně jako rozpad vedle počítadla; obsah se nezmenšil, dráha
+           na 1920 měří 299 bodů proti 270 z doktríny. Na telefonu se nic
+           nemění, tam je dráha jedna a karta stojí pod kontrolkou. -->
+      <div class="q-karta mt3 deska-bok">
         <div class="q-karta-telo">
           <div class="q-pruh-hlava">
             <span>VAT, this year</span>
@@ -11430,8 +11472,10 @@ body.plochy::after { display: none; }
            Sklenice uvnitř zůstává vlastní kresba a má pro to důvod
            napsaný nahoře ve stylu: je to nádoba se dvěma hladinami
            z různého materiálu, ne ukazatel postupu, a ani MUI, ani HeroUI
-           takovou součástku nemají. Pruh by z dvojice udělal jedno číslo. -->
-      <div class="q-karta mt3">
+           takovou součástku nemají. Pruh by z dvojice udělal jedno číslo.
+           Táž značka .deska-bok jako u karty limitu: na dráhu ČELA už se
+           nevejde, když má deska na 1920 pět drah a každá má mít obsah. -->
+      <div class="q-karta mt3 deska-bok">
         <div class="q-karta-telo">
           <div class="hstack">
             <div class="gauge sklo" data-p="danSklo" role="img"
@@ -11504,6 +11548,64 @@ body.plochy::after { display: none; }
             <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
           </div>
         </div>
+      </div>
+
+      <!-- BOK, čtvrtý díl: hotovo za měsíc rozepsané po klientech.
+           Přibyl s dokrýtím desky na 1920 (docs/23-vlna4-promakanost.md,
+           rozhodnutí 5) a je to kontext hlavního čísla, ne druhé číslo:
+           klapky říkají KOLIK přišlo, tenhle bok OD KOHO. Měsíc nesený
+           jedním klientem je jiné riziko než měsíc roztříštěný mezi pět.
+           Řádky dopisuje modul; bez placené faktury v tomto měsíci bok
+           zmizí celý, protože prázdná skupina je výplň, ne údaj. -->
+      <div class="deska-bok mt3" data-p="bokKlienti">
+        <span class="lbl">Paid · by client</span>
+        <div class="list tight mt2" data-p="klientiRozpad">
+          <div class="row"><span class="k">Client A</span><span class="v tab">20,000</span></div>
+          <div class="row"><span class="k">Client C</span><span class="v tab">10,000</span></div>
+        </div>
+      </div>
+
+      <!-- BOK: nevystavená práce po klientech. Doplňek k rozpadu placeného
+           výš: tam stojí peníze, které dorazily, tady práce sjednaná
+           a ještě bez dokladu, tedy to, co jde na Podklad k faktuře.
+           Součet v hlavičce je týž člen rozpadu To invoice, jen rozepsaný
+           po lidech. Řádky dopisuje modul; bez zakázky za předáním bok
+           zmizí celý. -->
+      <div class="deska-bok mt3" data-p="bokKfakturaci">
+        <div class="head-line zkrat">
+          <span class="lbl">Uninvoiced · by client</span>
+          <span class="lbl cislo" data-p="kfakturaciSoucet">30,000 Kč</span>
+        </div>
+        <div class="list tight mt2" data-p="kfakturaciRozpad">
+          <div class="row"><span class="k">Client B</span><span class="v tab">80,000</span></div>
+          <div class="row"><span class="k">Client C</span><span class="v tab">24,000</span></div>
+        </div>
+      </div>
+
+      <!-- BOK, pátý díl: poslední platby bez ohledu na měsíc. Domovská
+           obrazovka odpovídá za pět vteřin na otázku "jak na tom jsem"
+           a k té patří i odpověď "funguje to", tedy co dorazilo
+           naposledy a kdy. Datum stojí vedle jména potlačený, částka
+           vpravo, stejně jako ve všech řádcích appky. -->
+      <div class="deska-bok mt3" data-p="bokPosledni">
+        <span class="lbl">Last · payments</span>
+        <div class="list tight mt2" data-p="posledniPlatby">
+          <div class="row"><span class="k">Invoice 002<span class="muted"> · Jul 28</span></span><span class="v tab">15,000</span></div>
+          <div class="row"><span class="k">Invoice 001<span class="muted"> · Jun 30</span></span><span class="v tab">20,000</span></div>
+        </div>
+      </div>
+
+      <!-- BOK, šestý díl: lhůty faktur, tedy co se blíží. Vystavené
+           a nezaplacené faktury podle splatnosti; ta nejstarší z nich je
+           ta, která za chvíli začne hořet v kontrolce nad tím. Řádek
+           neřídí nic, jen dá pár dní navrch: upomínku posílá člověk,
+           ne appka. Bez čekající faktury se bok nezobrazí vůbec. -->
+      <div class="deska-bok mt3" data-p="bokLhuty">
+        <span class="lbl">Coming · due dates</span>
+        <div class="list tight mt2" data-p="lhuty">
+          <div class="row"><span class="k">Invoice 003<span class="muted"> · Sep 2</span></span><span class="v muted">in 14 days</span></div>
+        </div>
+        <div class="pod mt2">After the due date an invoice rings on top until it is paid.</div>
       </div>
 
     </div>
@@ -13124,8 +13226,13 @@ body.plochy::after { display: none; }
       </div>
 
       <div class="prazdno" data-p="prazdno" hidden>
-        <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
-        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
+        <!-- Kresba z písma místo ryté značky: sloupcový graf, tuš 3
+             (docs/23-vlna4-promakanost.md, rozhodnutí 3). Téma peníze,
+             tedy rok jako tři rostoucí sloupce mincí. -->
+        <pre class="ascii" aria-hidden="true"> _
+|o| _
+|o||o| _
+|o||o||o|</pre>
         <b>The year is empty so far</b>
         No paid invoice yet. The bars show up as soon as the first month
         adds up.
@@ -13184,6 +13291,62 @@ body.plochy::after { display: none; }
             Weighted is an estimate by phase, it is not added up.
           </div>
 
+        </div>
+      </div>
+
+      <!-- BOKY PLOCHY, první. Do 22. srpna měla plocha jen jeden sloupec:
+           rok, předpověď a nic vedle nich, takže na 1920 stála úzká uprostřed
+           široké desky (docs/23-vlna4-promakanost.md, rozhodnutí 5). Boky
+           nesou kontext roku, který z grafu nečteš: kolik z obratu zbývá
+           do plátcovství, co z toho sežere daň a co chodí jistého paušálem,
+           a který měsíc roční tvar rozhodl. Řádky dopisuje modul
+           (kresliRokBoky v 20-penize.js), plocha se překresluje jednou
+           při otevření. Na telefonu boky složí pod čelo samy. -->
+      <div class="deska-bok mt3" data-p="bokDPH">
+        <span class="lbl">VAT · this year</span>
+        <div class="list tight mt2" data-p="dphRozpad">
+          <div class="row"><span class="k">Turnover</span><span class="v tab">500,000</span></div>
+          <div class="row"><span class="k">Threshold</span><span class="v tab">2,000,000</span></div>
+          <div class="row"><span class="k">Left</span><span class="v tab">1,500,000</span></div>
+        </div>
+      </div>
+
+      <!-- Všechno už appka ví z nastavení, tak tu nic nepřibývá: daň jde
+           z odtoku(), režim a sazba z nastavení, paušál z péče. Je to
+           kontext roku, ne druhé hlavní číslo, proto bok a ne karta. -->
+      <div class="deska-bok mt3" data-p="bokDanPausal">
+        <span class="lbl">Tax · retainer</span>
+        <div class="list tight mt2" data-p="danPausal">
+          <div class="row"><span class="k">Flat tax</span><span class="v tab">9,984</span></div>
+          <div class="row"><span class="k">Mode</span><span class="v muted">fixed amount</span></div>
+          <div class="row"><span class="k">Retainers</span><span class="v tab">10,000 a month</span></div>
+          <div class="row"><span class="k">No retainer</span><span class="v tab">2 clients</span></div>
+        </div>
+      </div>
+
+      <!-- Jména extrémních měsíců. Graf ukazuje tvar roku, ale ne datum:
+           nejlepší a nejhorší měsíc je ten, kvůli kterému se ptám "co se
+           tehdy stalo", a to chci přečíst slovy, ne výškou sloupce.
+           Nad prázdným rokem bok schová modul celý. -->
+      <div class="deska-bok mt3" data-p="bokExtemy">
+        <span class="lbl">Best · worst</span>
+        <div class="list tight mt2" data-p="extemy">
+          <div class="row"><span class="k">Best<span class="muted"> · May</span></span><span class="v tab">200,000</span></div>
+          <div class="row"><span class="k">Worst<span class="muted"> · March</span></span><span class="v tab">27,000</span></div>
+        </div>
+      </div>
+
+      <!-- Odkazový řádek na forecast. Rok dívá zpátky a na šest měsíců
+           dopředu; runway je táž otázka posunutá na dvanáct měsíců
+           a na stav účtu, takže sem patří cesta, ne kopie čísel.
+           Šipka je táž jako u cest na Cash. -->
+      <div class="deska-bok mt3" data-p="bokCesta">
+        <span class="lbl">Further · forecast</span>
+        <div class="list cesty mt2">
+          <div class="row" data-go="vyhled">
+            <span class="k">Runway, twelve months ahead</span>
+            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
+          </div>
         </div>
       </div>
 
@@ -13379,6 +13542,54 @@ body.plochy::after { display: none; }
           </table>
         </div>
 
+        <!-- BOKY PLOCHY, první. Do 22. srpna stál na ploše jen podklad:
+             jedna částka, jeden rozpis a tlačítko, takže plocha na 1920
+             byla úzký sloupec uprostřed desky (docs/23-vlna4-promakanost.md,
+             rozhodnutí 5). Boky nesou kontext rozhodnutí "vystavit teď,
+             nebo počkat": co o zakázce už víme, jak na ní stojí platby
+             a co přijde po splatnosti. Řádky dopisuje modul
+             (kresliFakturaBoky v 20-penize.js) v obou živých stavech;
+             v prázdnu boky zmizí spolu s tělem podkladu.
+
+             Ve značkách jsou SCHOVANÉ, a je to kvůli bráně shody, ne
+             tajnost: plocha se do rámečku galerie vešla na 33 bodů
+             a boky navíc by ji přetekly o 450. Galerie kreslí zástupný
+             obsah, modul boky odkryje při kreslení, takže v appce je
+             vidí každý, kdo plochu otevře. -->
+        <div class="deska-bok mt3" data-p="bokSouhrn" hidden>
+          <span class="lbl">Job · summary</span>
+          <div class="list tight mt2" data-p="souhrnZakazky">
+            <div class="row"><span class="k">Client</span><span class="v muted">Client A</span></div>
+            <div class="row"><span class="k">Price</span><span class="v tab">60,000</span></div>
+            <div class="row"><span class="k">Paid</span><span class="v tab">30,000</span></div>
+            <div class="row"><span class="k">Invoiced</span><span class="v tab">30,000</span></div>
+          </div>
+        </div>
+
+        <!-- Cena je dohoda, zaplaceno je fakt; čeká je papír, po
+             splatnosti průšvih. Tři různé peníze, táž logika jako
+             v rozpadu na Cash, jen zúžená na jedinou zakázku. -->
+        <div class="deska-bok mt3" data-p="bokStavPlateb" hidden>
+          <span class="lbl">Payments · state</span>
+          <div class="list tight mt2" data-p="stavPlateb">
+            <div class="row"><span class="k">To invoice</span><span class="v tab">30,000</span></div>
+            <div class="row"><span class="k">Waiting</span><span class="v tab">0</span></div>
+            <div class="row"><span class="k">Overdue</span><span class="v tab">0</span></div>
+          </div>
+        </div>
+
+        <!-- Lhůta a co se stane po ní. Splatnost sama stojí pod QR kódem;
+             tady je následek: po splatnosti faktura začne hořet v
+             kontrolce na Cash, dokud se nezaplatí. Větu píše modul podle
+             stavu, protože podklad má lhůtu až před sebou a vystavená
+             faktura svůj den už nese. -->
+        <div class="deska-bok mt3" data-p="bokLhuta" hidden>
+          <span class="lbl">Due date · after</span>
+          <div class="pod mt2" data-p="lhutaText">
+            After the due date the invoice rings on Cash until it is paid.
+          </div>
+        </div>
+
       </div>
 
       <!-- Oznámení o hotovém úkonu. Kreslí ho modul a sám ho po čtyřech
@@ -13391,8 +13602,12 @@ body.plochy::after { display: none; }
       <div class="q-toast mt2" data-p="toast" role="status" hidden></div>
 
       <div class="prazdno" data-p="prazdno" hidden>
-        <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
-        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
+        <!-- Kresba z písma místo ryté značky: papír faktury, tuš 3
+             (docs/23-vlna4-promakanost.md, rozhodnutí 3). -->
+        <pre class="ascii" aria-hidden="true"> ________
+| . . . .|
+| . . .  |
+|__. . ._|</pre>
         <b>Nothing to invoice</b>
         No job has uninvoiced work. The draft shows up on its own once a job
         moves to handover.
@@ -14209,6 +14424,25 @@ body.plochy::after { display: none; }
      berou jen volné místo, takže to stojí nula bodů. */
   .s-scenarios [data-p="vyzva"] { margin-top: auto; margin-bottom: auto; }
   .s-scenarios .cesta { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ===== BOKY =====
+     Vlna 4 dala Scenarios boky (docs/23-vlna4-promakanost.md, tabulka
+     plné desky). Na plachtě stojí v jednom sloupci pod pultem, stejně
+     jako boky jiných obrazovek na telefonu; mřížka drah je věc views,
+     ne vysunuté plochy.
+     Proklad textu v boku je kopie pravidla z etalon.css pro .deska-bok:
+     to se váže na view a na rámeček galerie, plachta mezi ně nepatří,
+     takže si ho fragment drží sám. Bez toho by řádek seznamu v boku
+     stál na dědictví .list a brána mačkání by na něm mohla sáhnout vedle. */
+  .s-scenarios .deska-bok :is(.pod, .txt, .k, .v, .lbl) {
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  /* Klíč řádku dostane pevnou příčku, jinak ho dlouhá hodnota zmáčkne
+     na třetinu šířky a anywhere z něj ulomí "Jo b". Dvanáct bodů mezery
+     si řádek bere sám (--s2); sto dvacet nese i nejdelší klíč
+     "Monthly retainer" na jedné řádce. */
+  .s-scenarios .deska-bok .row .k { flex: 0 0 120px; }
 </style>
 <div class="phone">
   <div class="screen s-scenarios" data-slot="vyhled">
@@ -14414,6 +14648,51 @@ body.plochy::after { display: none; }
           <span class="cesta" data-akce="doNove" data-p="cesta">Start a job from this</span>
         </div>
 
+      </div>
+
+      <!-- ===== BOKY (docs/23-vlna4-promakanost.md, tabulka plné desky) =====
+           Tři boky a každý odpovídá na vlastní otázku: jak se páky počítají,
+           co právě teď říkají proti realitě a jak výsledek číst. Popisky
+           jsou strojácké SEKCE · PODROBNOST podle doktríny ASCII
+           (docs/23-vlna4-promakanost.md, Rozhodnutí 3). Střední bok plní
+           modul přes slozeni, vzor jbHistorie na Detailu zakázky;
+           statické boky leží tady, protože nemají co říkat čísly. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Levers · what each one moves</span>
+        <div class="list tight mt2">
+          <div class="row"><span class="k">Job</span><span class="v">One certain
+            income at the full price. It pays in over the weeks after the work
+            is done.</span></div>
+          <div class="row"><span class="k">Client lost</span><span class="v">Removes
+            that client's future work and retainer. Issued invoices stay: paid
+            work gets paid even when the client leaves.</span></div>
+          <div class="row"><span class="k">Monthly retainer</span><span class="v">Twelve
+            monthly payments starting next month, counted as certain income.
+            Until it is signed it stays a promise.</span></div>
+          <div class="row"><span class="k">Time off</span><span class="v">Pushes job
+            income later by a week per step. Burn does not stop, and that is
+            the whole point of this lever.</span></div>
+        </div>
+        <div class="pod mt2">Impact is two runs of the same simulation: today's
+          pipeline and the pipeline with the levers applied. Runway is balance
+          minus burn plus income, month by month, so both runs can never
+          disagree.</div>
+      </div>
+
+      <div class="deska-bok mt3" data-p="bokProti">
+        <span class="lbl">Against today · live</span>
+        <!-- Řádky nebo prázdno skládá modul (85-scenarios.js), vzor
+             jbHistorie: bez zůstatku nejsou čísla k porovnání a prázdno
+             dostane kresbu z písma místo prázdného seznamu. -->
+        <div class="mt2" data-p="bokProtiTelo"></div>
+      </div>
+
+      <div class="deska-bok mt3">
+        <span class="lbl">Sample · one pull</span>
+        <div class="pod mt2">Pull Job to 120,000 Kč and leave everything else at
+          zero: the money arrives as the client pays it, so runway grows by
+          fewer weeks than the price divided by burn would suggest. The meter
+          above always states the exact number for today's settings.</div>
       </div>
 
     </div>
@@ -14748,10 +15027,21 @@ body.plochy::after { display: none; }
      Capture pohlcuje Inbox, takže obrazovka dostává tokenový průchod,
      ne vlastní kompozici.
 
-     ŽÁDNÝ MEDIÁLNÍ ANI KONTEJNEROVÝ DOTAZ TU NENÍ a nesmí přibýt.
-     Telefon a stůl mají mít týž povrch (03-design.md, závazné pravidlo),
-     takže se tvar štítku, výška pruhu ani počet pruhů kostry nesmí měnit
-     s šířkou. Rozvržení rozdává preview/app.css, ne fragment. -->
+      ŽÁDNÝ MEDIÁLNÍ ANI KONTEJNEROVÝ DOTAZ TU NENÍ a nesmí přibýt.
+      Telefon a stůl mají mít týž povrch (03-design.md, závazné pravidlo),
+      takže se tvar štítku, výška pruhu ani počet pruhů kostry nesmí měnit
+      s šířkou. Rozvržení rozdává preview/app.css, ne fragment.
+
+      BOKY, 22. srpna. Plán vlny 4 (docs/23-vlna4-promakanost.md,
+      rozhodnutí 5) jmenuje Capture jako první z obrazovek bez boku,
+      které na 1920 nechávají holý smalt. Dostala proto tři boky:
+      dnešní součet, poslední zápisy a nápovědu syntaxe rychlého
+      zápisu. Stojí přímo na ploše pod značkou .deska-bok, takže
+      mřížku drah rozdává preview/app.css jako všude jinde: čelo bere
+      dvě dráhy a boky tři zbylé, na 1920 pět drah celkem. Svislé
+      středění tím na stole pustí plochu za stav nahrávání, což je
+      cena za plnou desku; na telefonu je dráha jedna a .push dělá
+      pořád totéž. -->
 <style>
   /* Bez lišty si spodní vzduch musí plocha udělat sama. Hodnota ze škály. */
   .s-zapis .stage { padding-bottom: var(--s5); }
@@ -14818,11 +15108,24 @@ body.plochy::after { display: none; }
   }
 
   /* Vlastní pravidlo pro schované bloky. Atribut hidden schovává tím, že
-     prohlížeč nastaví display: none, a to přebije každé display v listu
-     stylů: .slova má -webkit-box a .cekam má flex, takže by ani jedno
-     nešlo schovat. Týká se to jenom těch dvou, proto tu není hvězdička. */
+      prohlížeč nastaví display: none, a to přebije každé display v listu
+      stylů: .slova má -webkit-box a .cekam má flex, takže by ani jedno
+      nešlo schovat. Týká se to jenom těch dvou, proto tu není hvězdička. */
   .s-zapis .slova[hidden],
   .s-zapis .cekam[hidden] { display: none; }
+
+  /* BOKY. Obrazovka bez lišty má plochu středěnou na míru prózy
+     (.app .screen:not(:has(.dock)) > .stage v app.css); s boky si bere
+     celou šířku jako každá jiná deska a míru prózy drží bloky čela
+     přes vlastní stropy, ne odsazením plochy. Přepis musí zvítězit nad
+     středovým pravidlem, proto čtyři třídy. Tokeny kraje žijí pod
+     body.app od 900 px; pod tím se deklarace s nedefinovanou proměnnou
+     upustí a platí původní odsazení, což je na úzké ploše týž výsledek:
+     444 se do ní stejně nevejde. */
+  .app .view .screen.s-zapis > .stage {
+    padding-left: var(--stul-l);
+    padding-right: var(--stul-r);
+  }
 </style>
 <div class="phone">
   <div class="screen s-zapis">
@@ -14875,6 +15178,40 @@ body.plochy::after { display: none; }
 
       <div class="center mt3" data-p="zpatky" hidden>
         <button class="q-btn obrys" data-back>Back</button>
+      </div>
+
+      <!-- BOKY: dnešní součet, poslední zápisy a nápověda syntaxe.
+           Popisky nesou strojácký tvar SEKCE · PODROBNOST z plánu vlny 4.
+           Obsah píše 30-zapis.js při každém kreslení, proto projdou
+           sestavením jako psané sloty a v ostré appce začínají prázdné.
+           Mezera nad první dráhou boků je táž jako mezi ostatními bloky
+           plochy, proto mt3. -->
+      <div class="deska-bok mt3" data-p="zapisDnes">
+        <span class="lbl">TODAY · CAPTURED</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Captured</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">Waiting in Inbox</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">Filed</span><span class="v tab">0</span></div>
+        </div>
+      </div>
+
+      <div class="deska-bok mt3" data-p="zapisPosledni">
+        <span class="lbl">LAST · NOTES</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">add lead scoring to the pipeline</span><span class="v muted">2 h ago</span></div>
+          <div class="row"><span class="k">Get back to them on Friday</span><span class="v muted">4 h ago</span></div>
+          <div class="row"><span class="k">Photos from the site</span><span class="v muted">yesterday</span></div>
+        </div>
+      </div>
+
+      <div class="deska-bok mt3" data-p="zapisSyntax">
+        <span class="lbl">SYNTAX · QUICK NOTE</span>
+        <div class="pod mt1">Name a client or a job in the text and the note
+          files itself. Anything else waits in Inbox.</div>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Draft for Client A</span><span class="v muted">files itself</span></div>
+          <div class="row"><span class="k">Buy a new SSD</span><span class="v muted">waits in Inbox</span></div>
+        </div>
       </div>
 
     </div>
@@ -15492,13 +15829,14 @@ body.plochy::after { display: none; }
      táž deska, na které stojí tabulka Rozdělovníku, takže se tím
      nezavádí žádné nové číslo.
 
-     TŘI BOKY POD KRABICÍ. Krabice s kartami bere celou desku, takže
-     vedle ní nic nestojí; boky proto leží pod ní a berou po jedné dráze
-     (docs/20-upgrade.md, rozhodnutí 1). Odpovídají na tři otázky, na
-     které se v mřížce karet nedá koukat naráz: u koho ticho stojí
-     nejvíc, kdo mi vydělal, a kde leží jistý měsíční příjem. Nic se
-     v nich nepočítá podruhé, jsou to tytéž funkce, ze kterých se skládá
-     pořadí karet nad nimi, jen přečtené z druhé strany.
+      ČTYŘI BOKY POD KRABICÍ. Krabice s kartami bere celou desku, takže
+      vedle ní nic nestojí; boky proto leží pod ní a berou po jedné dráze
+      (docs/20-upgrade.md, rozhodnutí 1). Odpovídají na otázky, na které
+      se v mřížce karet nedá koukat naráz: u koho ticho stojí nejvíc,
+      kdo mi vydělal, kde leží jistý měsíční příjem, a kolik karet knihovna
+      celkem vede. Nic se v nich nepočítá podruhé, jsou to tytéž funkce,
+      ze kterých se skládá pořadí karet nad nimi, jen přečtené z druhé
+      strany.
 
      Pořadí není abeceda. Nahoře je ten, u koho ticho stojí nejvíc.
 
@@ -15620,6 +15958,11 @@ body.plochy::after { display: none; }
      v úzké desce, kde žádné volné není, se obě mezery srazí na nulu. */
   .s-klienti [data-p="seznam"] { display: flex; flex-direction: column; }
   .s-klienti [data-p="seznam"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
+
+  /* Řádek v boku. Popisek vlevo, hodnota vpravo; dlouhé jméno v hodnotě
+     se ustřihne v modulu, zalomený řádek by z boku udělal druhý seznam. */
+  .s-klienti .deska-bok .list .k { min-width: 0; overflow-wrap: anywhere; }
+  .s-klienti .deska-bok .list .v { flex: none; text-align: right; }
 
   /* PROKLAD V BOKU JE STEJNÝ NA OBOU ZAŘÍZENÍCH. preview/app.css zvedá
      proklad v postranní dráze na 1,45 (oddíl PROKLAD V POSTRANNÍ DRÁZE),
@@ -15836,6 +16179,23 @@ body.plochy::after { display: none; }
         </div>
       </div>
 
+      <!-- BOK 4: součty celé knihovny, strojácká popiska SEKCE · PODROBNOST.
+           Krabice nad tím odpovídá na otázku, u koho ticho stojí nejvíc;
+           tady stojí základní čísla, na která se v mřížce karet koukat
+           nedá: kolik karet vede, kolik za celou dobu zaplatil a kdo přišel
+           naposled. Na 1920 je drah pět a tři boky pod krabicí by dvě
+           nechaly stát prázdne (docs/23-vlna4-promakanost.md, rozhodnutí 5).
+           Obsah píše O.klienti v moduly/40-obchod.js, tady leží návrhová
+           pravda pro galerii. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Totals · book</span>
+        <div class="list tight" data-p="clSoucty">
+          <div class="row"><span class="k">Clients</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">Total paid</span><span class="v tab">150,000</span></div>
+          <div class="row"><span class="k">Newest card</span><span class="v muted">Client E, today</span></div>
+        </div>
+      </div>
+
     </div>
 
     <div class="dock">
@@ -15859,21 +16219,24 @@ body.plochy::after { display: none; }
 <div class="ram"><!-- Karta klienta, vytažená z kartotéky a položená na desku. Odpovídá na
      jednu otázku: mám se ozvat, a s čím.
 
-     ČELO A TŘI BOKY. V ČELE stojí karta (Card) s tím, kdo to je: osoba
-     (User) s medailonkem, štítek s tím, jak dávno bylo ticho, pruh
-     (LinearProgress) s teplem vztahu, dvě čísla, štítek platební
-     morálky a další krok. Pod ní seznam zakázek, protože to je hlavní
-     čtení obrazovky. Do boků jde kontext k němu, každý po jedné dráze
-     (docs/20-upgrade.md, rozhodnutí 1), takže na 1920 stojí pět sloupců:
+      ČELO A ČTYŘI BOKY. V ČELE stojí karta (Card) s tím, kdo to je: osoba
+      (User) s medailonkem, štítek s tím, jak dávno bylo ticho, pruh
+      (LinearProgress) s teplem vztahu, dvě čísla, štítek platební
+      morálky a další krok. Pod ní seznam zakázek, protože to je hlavní
+      čtení obrazovky. Do boků jde kontext k němu, každý po jedné dráze
+      (docs/20-upgrade.md, rozhodnutí 1), takže na 1920 stojí pět sloupců:
 
-       Open           co mezi námi ještě není dořešené, tedy nezaplacené
-                      faktury, otevřené sliby a nabídky bez odpovědi
-       What happened  časová osa (Timeline) se stopami v datech
-       Contact        adresa, slib a smazání karty
+        Open           co mezi námi ještě není dořešené, tedy nezaplacené
+                       faktury, otevřené sliby a nabídky bez odpovědi
+        What happened  časová osa (Timeline) se stopami v datech
+        Contact        adresa, slib a smazání karty
+        Profile        poznámka na kartě, první setkání a město
 
-     Do 21. srpna byly karty dvě pod sebou a osa i kontakt visely v ČELE.
-     Na 1920 tím zůstaly tři sloupce prázdné a osa se lámala na 564
-     bodech, přestože je to sloupec dvojic, ne próza.
+      Do 21. srpna byly karty dvě pod sebou a osa i kontakt visely v ČELE.
+      Na 1920 tím zůstaly tři sloupce prázdné a osa se lámala na 564
+      bodech, přestože je to sloupec dvojic, ne próza. Profil přibyl potom:
+      u klienta s jednou zakázkou končil obsah vysoko a pole poznamka bylo
+      mrtvé, zapsalo se a nikdo ho nikdy neviděl.
 
      Platební morálka není historka, je to vlastnost klienta, tak stojí
      jako štítek u čísel, ne ve vyprávění. Otevřená faktura po
@@ -16130,15 +16493,15 @@ body.plochy::after { display: none; }
       </div>
 
       <!-- BOK 3: co se s tím dá udělat. Kontakt je odkaz do pošty, ne
-           tlačítko: napsat mail je odchod z appky a odchod se nenabízí
-           tlačítkem, které vypadá jako hlavní úkon karty.
+            tlačítko: napsat mail je odchod z appky a odchod se nenabízí
+            tlačítkem, které vypadá jako hlavní úkon karty.
 
-           Smazat kartu. Sklopná krytka nad spínačem skončila s metaforou
-           přístroje (03-design.md, tabulka Co se stalo se starými
-           předměty: krytka je teď potvrzení ve vysunuté ploše).
-           Nevratná akce se proto potvrzuje výběrem, tedy týmž zařízením,
-           jakým se v appce potvrzuje všechno ostatní, a tlačítko nese
-           barvu pozor, protože barva tady něco znamená. -->
+            Smazat kartu. Sklopná krytka nad spínačem skončila s metaforou
+            přístroje (03-design.md, tabulka Co se stalo se starými
+            předměty: krytka je teď potvrzení ve vysunuté ploše).
+            Nevratná akce se proto potvrzuje výběrem, tedy týmž zařízením,
+            jakým se v appce potvrzuje všechno ostatní, a tlačítko nese
+            barvu pozor, protože barva tady něco znamená. -->
       <div class="deska-bok mt3" data-p="bokKontakt">
         <span class="lbl">Contact</span>
         <div class="hstack between mt1">
@@ -16150,6 +16513,23 @@ body.plochy::after { display: none; }
         </div>
         <div class="hstack mt3">
           <button class="q-btn obrys pozor" data-akce="smazKlienta">Delete card</button>
+        </div>
+      </div>
+
+      <!-- BOK 4: profil, tedy to, co se měnit nedá. Poznámka na kartě se
+           jinde v appce nekreslí; bez tohoto boku by ji člověk jednou
+           zapsal a nikdy už neviděl. Vedle ní den prvního setkání a město,
+           strojácká popiska SEKCE · PODROBNOST jako u nových boků všude.
+           Obsah píše O.klient v moduly/40-obchod.js; schovává ho spolu s
+           tělem, protože mřížku rozdává app.css podle přímého potomka
+           plochy a bok v přístroji, který není, by byl tlačítko bez
+           protějšku. -->
+      <div class="deska-bok mt3" data-p="bokProfil">
+        <span class="lbl">Profile · note</span>
+        <div class="list tight" data-p="clProfil">
+          <div class="row"><span class="k">Note</span><span class="v muted">No note yet</span></div>
+          <div class="row"><span class="k">Client since</span><span class="v tab">Aug 15</span></div>
+          <div class="row"><span class="k">City</span><span class="v muted">not set</span></div>
         </div>
       </div>
 
@@ -16213,16 +16593,19 @@ body.plochy::after { display: none; }
      vážit tvým. Musí být vidět, kdy se to stane, jinak se člověk dívá na
      výhled a neví, čí čísla čte.
 
-     ČELO A TŘI BOKY. V ČELE stojí hlavní číslo, seznam a jediná akce.
-     Do boků jde kontext k němu, každý po jedné dráze (docs/20-upgrade.md,
-     rozhodnutí 1), takže na 1920 stojí pět sloupců:
+      ČELO A ČTYŘI BOKY. V ČELE stojí hlavní číslo, seznam a jediná akce.
+      Do boků jde kontext k němu, každý po jedné dráze (docs/20-upgrade.md,
+      rozhodnutí 1), takže na 1920 stojí pět sloupců:
 
-       Win rate      úspěšnost a to, na čem obchod padá
-       Runway sample vzorek a věta o tom, čí číslo výhled používá
-       By state      kolik nabídek leží v které fázi jednání a za kolik
+        Win rate      úspěšnost a to, na čem obchod padá
+        Runway sample vzorek a věta o tom, čí číslo výhled používá
+        By state      kolik nabídek leží v které fázi jednání a za kolik
+        Tally         poměr přijatých a odeslaných jako číslo a rekord
+                      ticha, tedy nejdéle ležící nabídka bez odpovědi
 
-     Do 21. srpna stála všechna tři pod seznamem v jedné dráze a na 1920
-     zůstaly tři sloupce prázdné.
+      Do 21. srpna stála všechna tři pod seznamem v jedné dráze a na 1920
+      zůstaly tři sloupce prázdné; čtvrtý přibyl potom, protože u tří
+      nabídek končil obsah vysoko a poušť dole zůstávala půl displeje.
 
      Dvě nabídky ve fragmentu jsou ukázka tvaru, ne celý seznam. -->
 <style>
@@ -16399,7 +16782,7 @@ body.plochy::after { display: none; }
       </div>
 
       <!-- BOK 3: kolik jich leží v které fázi jednání a za kolik.
-           Rozepsaná je práce pro mě, odeslaná čekání, zbytek doklad. -->
+            Rozepsaná je práce pro mě, odeslaná čekání, zbytek doklad. -->
       <div class="deska-bok mt3">
         <span class="lbl">By state</span>
         <div class="list tight" data-p="ppStavy">
@@ -16407,6 +16790,26 @@ body.plochy::after { display: none; }
           <div class="row"><span class="k">Sent 1</span><span class="v tab">40,000</span></div>
           <div class="row"><span class="k">Accepted 1</span><span class="v tab">60,000</span></div>
           <div class="row"><span class="k">Rejected 1</span><span class="v tab">20,000</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 4: poměr přijatých a odeslaných jako číslo, a k tomu rekord
+            ticha. Win rate nad tím počítá jen s nabídkami, které dopadly;
+            tahle bilance říká totéž z druhé strany a stojí v samostatném
+            boku, protože odpovídá na jinou otázku. Strojácká popiska
+            SEKCE · PODROBNOST jako u nových boků všude. Obsah píše
+            O.nabidky v moduly/40-obchod.js. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Tally · pipeline</span>
+        <div class="stats divided mt1">
+          <div class="stat">
+            <div class="n tab" data-p="nbBilance">1 / 3</div>
+            <span class="lbl" title="Accepted proposals of all sent">Accepted / sent</span>
+          </div>
+          <div class="stat">
+            <div class="n tab" data-p="nbTicho">9 days</div>
+            <span class="lbl" title="Longest a sent proposal waits unanswered">Silent record</span>
+          </div>
         </div>
       </div>
 
@@ -16788,8 +17191,8 @@ body.plochy::after { display: none; }
       </div>
 
       <!-- BOK 3: co je za mnou, nebo čemu ve výhledu věřit. Odškrtnutý
-           slib propadne pod seznam a je z něj doklad; tady je vidět, že
-           se něco stalo, aniž by se muselo rolovat. -->
+            slib propadne pod seznam a je z něj doklad; tady je vidět, že
+            se něco stalo, aniž by se muselo rolovat. -->
       <div class="deska-bok mt3" data-p="kontext2">
         <span class="lbl">Recently done</span>
         <div class="list tight mt1">
@@ -16797,6 +17200,29 @@ body.plochy::after { display: none; }
             <span class="k">Send the July invoice draft</span>
             <span class="v muted">Aug 5</span>
           </div>
+        </div>
+      </div>
+
+      <!-- BOK 4: co splnit zítra, a jak jsou na tom sliby celkem. Dnešek
+            v prvním boku říká jen dnešek; zítra stojí vedle něj, protože
+            na tu práci se má člověk připravit večer. Přehled stavů počítá
+            z celé databáze. Stojí v OBĚ polohách voliče, protože sliby
+            běží dál i tehdy, když zrovna čtu nabídky; strojácké popisky
+            SEKCE · PODROBNOST jako u nových boků všude. Obsah píše
+            O.sliby v moduly/40-obchod.js do slotu kontext3. -->
+      <div class="deska-bok mt3" data-p="kontext3">
+        <span class="lbl">Tomorrow · queue</span>
+        <div class="list tight mt1">
+          <div class="row">
+            <span class="k">Send the preview</span>
+            <span class="v muted">Client A</span>
+          </div>
+        </div>
+        <span class="lbl mt3">Promises · states</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Open</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">Done</span><span class="v tab">1</span></div>
+          <div class="row"><span class="k">Unassigned</span><span class="v tab">0</span></div>
         </div>
       </div>
 
@@ -17227,6 +17653,16 @@ body.plochy::after { display: none; }
       <div class="prazdno" data-p="prazdno" hidden>
         <!-- Značka modulu, táž kresba jako v nabídce a liště. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg>
+        <!-- Kresba z písma: paprsek stoupající k nálezu. Prázdno u radaru
+             znamená "nic se neblíží", takže kresba říká směr čtení
+             (zdola nahoru k tečce) dřív než věta pod ní. Znaky jen
+             / | - _ . o a mezera, <em> je jediné místo s plnou tuší,
+             akcent žádný (etalon.css, .ascii). -->
+        <pre class="ascii mt2" aria-hidden="true">       <em>o</em>
+      /
+   __/
+  |
+__|</pre>
         <b>Nothing on the horizon</b>
         Hunter reads public tenders weekly. One good lead a month is the target.
       </div>
@@ -17678,6 +18114,15 @@ dsak.tech</div>
       <div class="prazdno" data-p="prazdno" hidden>
         <!-- Značka modulu, táž kresba jako v nabídce a liště. -->
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17v11h-17z"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+        <!-- Kresba z písma: obálka s otevřenou klapkou a známkou.
+             Prázdno tady znamená "není komu napsat", tedy obálka bez
+             adresy; kresba to řekne dřív než věta pod ní. Znaky jen
+             / | - _ . o a mezera, <em> je jediné místo s plnou tuší,
+             akcent žádný (etalon.css, .ascii). -->
+        <pre class="ascii mt2" aria-hidden="true"> _
+ /<em>o</em>
+|__|
+|__|</pre>
         <b>Nobody to write to</b>
         Radar found nothing and there is no client card to start from.
       </div>
@@ -18417,8 +18862,12 @@ INVOICES ISSUED
            Stojí v ČELE na místě těla, protože jedno z těch dvou je vidět
            vždycky, nikdy obojí. -->
       <div class="prazdno mt2" data-p="prazdno" hidden>
-        <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
-        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg>
+        <!-- Kresba z písma místo ryté značky: řádky papíru, tuš 3
+             (docs/23-vlna4-promakanost.md, rozhodnutí 3). -->
+        <pre class="ascii" aria-hidden="true"> ______
+| ____ |
+| __   |
+|______|</pre>
         <b>Nothing happened</b>
         <span data-p="prazdnoVeta">Last week holds no phase move, no kept promise
         and no invoice issued. Try a longer period, or move a job one phase on.</span>
@@ -18741,9 +19190,9 @@ INVOICES ISSUED
            galerie .ram .stage::after), takže se popisek lišty nedotkne.
            Stojí to nula bodů: automatický okraj bere jen volné místo,
            a když se úkony na desku nevejdou, nedělá nic. -->
-      <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA na 1920
-           (docs/20-upgrade.md, rozhodnutí 1). Řádek úkonu nese jedno
-           číslo ("3 notes by the guess", "006 Client D, 10,000 Kč");
+      <!-- BOK. Tři bloky s obsahem a pata, tedy čtyři sloupce vedle ČELA
+           na 1920 (docs/20-upgrade.md, rozhodnutí 1). Řádek úkonu nese
+           jedno číslo ("3 notes by the guess", "006 Client D, 10,000 Kč");
            do boku jde to, z čeho se to číslo skládá, protože zkratka,
            která něco udělá naslepo, není zkratka, ale sázka. -->
       <div class="deska-bok mt3" data-p="ukonyInbox">
@@ -18761,6 +19210,19 @@ INVOICES ISSUED
           <div class="row"><span class="k">006 Client D</span><span class="v tab">10,000 Kč</span></div>
           <div class="row"><span class="k">003 Client C</span><span class="v tab">6,000 Kč</span></div>
           <div class="row"><span class="k">Total</span><span class="v tab">16,000 Kč</span></div>
+        </div>
+      </div>
+
+      <!-- Třetí blok: minulý týden, který úkon Report slibuje. Řádek
+           úkonu nese jen rozsah dat; co se za ten týden stalo, je druhé
+           čtení a bez něj je ťuknutí na Report sázka. -->
+      <div class="deska-bok mt3" data-p="ukonyTyden">
+        <span class="lbl">LAST WEEK · IN NUMBERS</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Phase moves</span><span class="v tab">2</span></div>
+          <div class="row"><span class="k">Promises kept</span><span class="v tab">1</span></div>
+          <div class="row"><span class="k">Invoices issued</span><span class="v tab">1</span></div>
+          <div class="row"><span class="k">Invoiced</span><span class="v tab">30,000 Kč</span></div>
         </div>
       </div>
 
@@ -19213,7 +19675,11 @@ INVOICES ISSUED
            obrazovku GitHub, ten právě teď chce svoje čísla. Věta říká,
            co se stane, ne jen kam to vede. -->
       <div class="prazdno center vyzva" data-p="vyzvaPripoj" hidden>
-        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5"/></svg>
+        <!-- Kresba z písma místo ryté značky: mřížka roku z teček,
+             tuš 3 (docs/23-vlna4-promakanost.md, rozhodnutí 3). -->
+        <pre class="ascii" aria-hidden="true">. . . .
+. o . .
+. . . .</pre>
         <b>Your year is not loaded yet</b>
         <span>Your contribution grid, repositories and commits. The token
           stays on this device.</span>
@@ -19375,8 +19841,11 @@ INVOICES ISSUED
            tabulka: nula by tvrdila, že se nic neděje, kdežto pravda
            je, že se to neví. -->
       <div class="prazdno mt3" data-p="prazdno" hidden>
-        <!-- Rytá značka modulu: tečka commitu na svislé dráze. -->
-        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5"/></svg>
+        <!-- Kresba z písma místo ryté značky: mřížka roku z teček,
+             táž kresba jako ve výzvě výš, tuš 3. -->
+        <pre class="ascii" aria-hidden="true">. . . .
+. o . .
+. . . .</pre>
         <b>No GitHub snapshot</b>
         <span>Actions collects it once a day.</span>
       </div>
@@ -21830,10 +22299,66 @@ INVOICES ISSUED
   }
 
   /* Živé plochy lavice, tedy plachta a dialog, leží ve značce uvnitř
-     .stage, ale kreslí se přes celý displej: závěs je position:
-     absolute s inset 0 a nejbližší polohovaný předek je .screen, ne
-     .stage, protože .stage žádnou polohu nemá. Deska se pod nimi smí
-     rolovat a plocha zůstane, kde je. */
+      .stage, ale kreslí se přes celý displej: závěs je position:
+      absolute s inset 0 a nejbližší polohovaný předek je .screen, ne
+      .stage, protože .stage žádnou polohu nemá. Deska se pod nimi smí
+      rolovat a plocha zůstane, kde je. */
+
+  /* ===== NOVÉ RODINY Z VLNY 4A (docs/23-vlna4-promakanost.md) ===== */
+
+  /* Sklo nad živým podkladem. Pravidlo kontrastu říká, že sklo smí být
+     sklem jen tam, kde pod ním něco plave; nad plochým podkladem dá
+     .material stejný výsledek jako pevná barva a ukázka by lžela. Pás
+     proto stojí POD deskou: čtyři stavové barvy v pruzích, aby rozostření
+     mělo co rozmazat na každém místě desky. */
+  .s-knihovna .sklo-pas {
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--s2);
+    background: repeating-linear-gradient(-45deg,
+      var(--akcent) 0 28px,
+      var(--uspech) 28px 56px,
+      var(--varovani) 56px 84px,
+      var(--pozor) 84px 112px);
+  }
+  .s-knihovna .sklo-deska {
+    max-width: 250px;
+    border-radius: var(--r-m);
+    padding: var(--s3);
+  }
+
+  /* Galerie prázdnotních kreseb. Figure bez okrajů, popisek pod kresbou,
+     řádky se lámou podle místa; kresby jsou různě široké a mřížka by je
+     nutně usekla. */
+  .s-knihovna .ascii-galerie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--s3) var(--s4);
+    margin-top: var(--s1);
+  }
+  .s-knihovna .ascii-galerie figure { margin: 0; }
+  .s-knihovna .ascii-galerie figcaption { margin-top: 6px; }
+
+  /* DOČASNÝ STISK PRO RODINY BEZ VLASTNÍ ODPOVĚDI (docs/20-upgrade.md,
+     B1 hotovo-když: každá rodina má pohyb při příchodu i stisku).
+     knihovna.css dává :active s transformem jen šesti rodinám (btn.plny,
+     příkazová položka, combobox vstup, kalendářní den, přepážka, toggle)
+     a pohyb.css navíc řádkům seznamů a klíčům. Tyhle osm zůstalo jen
+     s najetím, takže stisk pod prstem nehlásí nic.
+     Patří do knihovna.css, který tahle vlna nevlastní; scoping pod
+     .s-knihovna drží překryv mimo ostatní obrazovky a tvar v klidu se
+     nemění ani o bod, takže bráně shody nic nestojí v cestě. */
+  .s-knihovna :is(.q-segment, .q-strana, .q-polozka.klik, .q-nabidka-polozka,
+    .q-hvezda, .q-tab, .q-sbaleni-hlava, .q-harmonika-hlava,
+    .q-utrzek-kopie, .q-fab):active {
+    transition-duration: var(--t-stisk, 0.08s);
+    background: var(--dotek);
+  }
+  /* Kruhové a drobné cíle se hůř vidí barvou, ty se zatlačí do desky. */
+  .s-knihovna :is(.q-hvezda, .q-utrzek-kopie):active { transform: scale(0.92); }
 </style>
 
 <div class="phone">
@@ -21847,8 +22372,9 @@ INVOICES ISSUED
     <div class="stage">
 
       <div class="title mt3">Components</div>
-      <div class="txt dim mt1">Sampler of 33 families. Shapes from MUI, HeroUI, Radix and
-        shadcn/ui, colors from the tokens.</div>
+      <div class="txt dim mt1">Sampler of 35 families. Shapes from MUI, HeroUI, Radix and
+        shadcn/ui, colors from the tokens; ascii and liquid glass came in with
+        wave 4A.</div>
 
       <div class="rule bleed mt2"></div>
 
@@ -22030,6 +22556,24 @@ INVOICES ISSUED
             <div class="q-papir hl24">24</div>
           </div>
           <div class="pod">In Night the shadow draws nothing, so a hairline carries the depth instead. Same thing, other means.</div>
+        </div>
+
+        <!-- ===== MATERIÁL (liquid glass), vlna 4A =====
+             Odkud chování pochází: etalon.css, oddíl o .material, recept
+             Apple HUD přes token --material-rozostreni
+             (blur(20px) saturate(180%)), speculární rám ze čtyř inset
+             linek a lesk v ::after s mix-blend-mode screen
+             (docs/23-vlna4-promakanost.md, Rozhodnutí 2). Deska stojí nad
+             barevným pásem výš, protože sklo bez živého podkladu není sklo. -->
+        <div class="skupina">
+          <span class="lbl">Liquid glass · material</span>
+          <div class="sklo-pas mt1">
+            <div class="material sklo-deska">
+              <div class="title sm">Glass board</div>
+              <div class="txt dim mt1">The band underneath blurs through the tint. Text on glass keeps full ink, so contrast is still measured against ink, never against the blur.</div>
+            </div>
+          </div>
+          <div class="pod">Apple HUD material: token blur with saturation, a specular rim of four inset lines, and a sheen drawn under the content. In flat mode the recipe collapses to a solid color on purpose.</div>
         </div>
 
         <div class="skupina">
@@ -22640,6 +23184,77 @@ INVOICES ISSUED
               <div class="q-osa-obsah"><div class="cas">First</div><div class="co">First event</div></div>
             </div>
           </div>
+        </div>
+
+        <!-- ===== ASCII, vlna 4A =====
+             Odkud chování pochází: rodina .ascii v etalon.css (monospace,
+             tuš 3, <em> jako jediné místo s plnou tuší), rozhodnutí 3
+             docs/23-vlna4-promakanost.md. Kresby dole NEJSOU vymyšlené,
+             jsou opsané z prázdných stavů jednotlivých obrazovek, přesně
+             jak stojí v appce; původ nese komentář u každé. Znaky jen
+             / | - _ . o a mezera, nejvýš pět řádek. -->
+        <div class="skupina">
+          <span class="lbl">Ascii · the empty states of the app</span>
+          <div class="ascii-galerie mt1">
+            <!-- Capture, moduly/30-zapis.js (KRESBA_ZAPISU): tužka. -->
+            <figure>
+              <pre class="ascii" aria-hidden="true"> ___
+| o |
+|_-_|
+ /_/</pre>
+              <figcaption class="lbl">Capture</figcaption>
+            </figure>
+            <!-- Cash, 09-kasa.html: kasa. -->
+            <figure>
+              <pre class="ascii" aria-hidden="true"> _________
+| o . . o |
+|_________|
+   /___/</pre>
+              <figcaption class="lbl">Cash</figcaption>
+            </figure>
+            <!-- Invoice draft, 15-faktura.html: papír. -->
+            <figure>
+              <pre class="ascii" aria-hidden="true"> ________
+| . . . .|
+| . . .  |
+|__. . ._|</pre>
+              <figcaption class="lbl">Invoice draft</figcaption>
+            </figure>
+            <!-- GitHub, 32-github.html: mřížka teček. -->
+            <figure>
+              <pre class="ascii" aria-hidden="true">. . . .
+. o . .
+. . . .</pre>
+              <figcaption class="lbl">GitHub</figcaption>
+            </figure>
+            <!-- Clients a Jobs prázdno, moduly/40-obchod.js (ASCII_SCHODY): schody. -->
+            <figure>
+              <pre class="ascii" aria-hidden="true">     <em>__</em>
+  __|
+__|</pre>
+              <figcaption class="lbl">Clients</figcaption>
+            </figure>
+            <!-- Outreach prázdno, 27-outreach.html: obálka. -->
+            <figure>
+              <pre class="ascii" aria-hidden="true"> _
+ /<em>o</em>
+|__|
+|__|</pre>
+              <figcaption class="lbl">Outreach</figcaption>
+            </figure>
+            <!-- Radar prázdno, 26-radar.html: kompas, paprsek k nálezu. -->
+            <figure>
+              <pre class="ascii" aria-hidden="true">       <em>o</em>
+      /
+   __/
+  |
+__|</pre>
+              <figcaption class="lbl">Radar</figcaption>
+            </figure>
+          </div>
+          <div class="pod">One drawing per empty state, always ink 3 and never accent:
+            the drawing names the thing that is not there yet, the sentence under it
+            says what to do. These seven are copied verbatim from the screens above.</div>
         </div>
 
         <div class="skupina">

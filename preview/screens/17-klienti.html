@@ -46,13 +46,14 @@
      táž deska, na které stojí tabulka Rozdělovníku, takže se tím
      nezavádí žádné nové číslo.
 
-     TŘI BOKY POD KRABICÍ. Krabice s kartami bere celou desku, takže
-     vedle ní nic nestojí; boky proto leží pod ní a berou po jedné dráze
-     (docs/20-upgrade.md, rozhodnutí 1). Odpovídají na tři otázky, na
-     které se v mřížce karet nedá koukat naráz: u koho ticho stojí
-     nejvíc, kdo mi vydělal, a kde leží jistý měsíční příjem. Nic se
-     v nich nepočítá podruhé, jsou to tytéž funkce, ze kterých se skládá
-     pořadí karet nad nimi, jen přečtené z druhé strany.
+      ČTYŘI BOKY POD KRABICÍ. Krabice s kartami bere celou desku, takže
+      vedle ní nic nestojí; boky proto leží pod ní a berou po jedné dráze
+      (docs/20-upgrade.md, rozhodnutí 1). Odpovídají na otázky, na které
+      se v mřížce karet nedá koukat naráz: u koho ticho stojí nejvíc,
+      kdo mi vydělal, kde leží jistý měsíční příjem, a kolik karet knihovna
+      celkem vede. Nic se v nich nepočítá podruhé, jsou to tytéž funkce,
+      ze kterých se skládá pořadí karet nad nimi, jen přečtené z druhé
+      strany.
 
      Pořadí není abeceda. Nahoře je ten, u koho ticho stojí nejvíc.
 
@@ -174,6 +175,11 @@
      v úzké desce, kde žádné volné není, se obě mezery srazí na nulu. */
   .s-klienti [data-p="seznam"] { display: flex; flex-direction: column; }
   .s-klienti [data-p="seznam"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
+
+  /* Řádek v boku. Popisek vlevo, hodnota vpravo; dlouhé jméno v hodnotě
+     se ustřihne v modulu, zalomený řádek by z boku udělal druhý seznam. */
+  .s-klienti .deska-bok .list .k { min-width: 0; overflow-wrap: anywhere; }
+  .s-klienti .deska-bok .list .v { flex: none; text-align: right; }
 
   /* PROKLAD V BOKU JE STEJNÝ NA OBOU ZAŘÍZENÍCH. preview/app.css zvedá
      proklad v postranní dráze na 1,45 (oddíl PROKLAD V POSTRANNÍ DRÁZE),
@@ -387,6 +393,23 @@
           <div class="row"><span class="k">In care</span><span class="v tab">1</span></div>
           <div class="row"><span class="k">No retainer</span><span class="v tab">1</span></div>
           <div class="row"><span class="k">Monthly</span><span class="v tab">0</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 4: součty celé knihovny, strojácká popiska SEKCE · PODROBNOST.
+           Krabice nad tím odpovídá na otázku, u koho ticho stojí nejvíc;
+           tady stojí základní čísla, na která se v mřížce karet koukat
+           nedá: kolik karet vede, kolik za celou dobu zaplatil a kdo přišel
+           naposled. Na 1920 je drah pět a tři boky pod krabicí by dvě
+           nechaly stát prázdne (docs/23-vlna4-promakanost.md, rozhodnutí 5).
+           Obsah píše O.klienti v moduly/40-obchod.js, tady leží návrhová
+           pravda pro galerii. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Totals · book</span>
+        <div class="list tight" data-p="clSoucty">
+          <div class="row"><span class="k">Clients</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">Total paid</span><span class="v tab">150,000</span></div>
+          <div class="row"><span class="k">Newest card</span><span class="v muted">Client E, today</span></div>
         </div>
       </div>
 

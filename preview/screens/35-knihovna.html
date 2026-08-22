@@ -162,10 +162,66 @@
   }
 
   /* Živé plochy lavice, tedy plachta a dialog, leží ve značce uvnitř
-     .stage, ale kreslí se přes celý displej: závěs je position:
-     absolute s inset 0 a nejbližší polohovaný předek je .screen, ne
-     .stage, protože .stage žádnou polohu nemá. Deska se pod nimi smí
-     rolovat a plocha zůstane, kde je. */
+      .stage, ale kreslí se přes celý displej: závěs je position:
+      absolute s inset 0 a nejbližší polohovaný předek je .screen, ne
+      .stage, protože .stage žádnou polohu nemá. Deska se pod nimi smí
+      rolovat a plocha zůstane, kde je. */
+
+  /* ===== NOVÉ RODINY Z VLNY 4A (docs/23-vlna4-promakanost.md) ===== */
+
+  /* Sklo nad živým podkladem. Pravidlo kontrastu říká, že sklo smí být
+     sklem jen tam, kde pod ním něco plave; nad plochým podkladem dá
+     .material stejný výsledek jako pevná barva a ukázka by lžela. Pás
+     proto stojí POD deskou: čtyři stavové barvy v pruzích, aby rozostření
+     mělo co rozmazat na každém místě desky. */
+  .s-knihovna .sklo-pas {
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--s2);
+    background: repeating-linear-gradient(-45deg,
+      var(--akcent) 0 28px,
+      var(--uspech) 28px 56px,
+      var(--varovani) 56px 84px,
+      var(--pozor) 84px 112px);
+  }
+  .s-knihovna .sklo-deska {
+    max-width: 250px;
+    border-radius: var(--r-m);
+    padding: var(--s3);
+  }
+
+  /* Galerie prázdnotních kreseb. Figure bez okrajů, popisek pod kresbou,
+     řádky se lámou podle místa; kresby jsou různě široké a mřížka by je
+     nutně usekla. */
+  .s-knihovna .ascii-galerie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--s3) var(--s4);
+    margin-top: var(--s1);
+  }
+  .s-knihovna .ascii-galerie figure { margin: 0; }
+  .s-knihovna .ascii-galerie figcaption { margin-top: 6px; }
+
+  /* DOČASNÝ STISK PRO RODINY BEZ VLASTNÍ ODPOVĚDI (docs/20-upgrade.md,
+     B1 hotovo-když: každá rodina má pohyb při příchodu i stisku).
+     knihovna.css dává :active s transformem jen šesti rodinám (btn.plny,
+     příkazová položka, combobox vstup, kalendářní den, přepážka, toggle)
+     a pohyb.css navíc řádkům seznamů a klíčům. Tyhle osm zůstalo jen
+     s najetím, takže stisk pod prstem nehlásí nic.
+     Patří do knihovna.css, který tahle vlna nevlastní; scoping pod
+     .s-knihovna drží překryv mimo ostatní obrazovky a tvar v klidu se
+     nemění ani o bod, takže bráně shody nic nestojí v cestě. */
+  .s-knihovna :is(.q-segment, .q-strana, .q-polozka.klik, .q-nabidka-polozka,
+    .q-hvezda, .q-tab, .q-sbaleni-hlava, .q-harmonika-hlava,
+    .q-utrzek-kopie, .q-fab):active {
+    transition-duration: var(--t-stisk, 0.08s);
+    background: var(--dotek);
+  }
+  /* Kruhové a drobné cíle se hůř vidí barvou, ty se zatlačí do desky. */
+  .s-knihovna :is(.q-hvezda, .q-utrzek-kopie):active { transform: scale(0.92); }
 </style>
 
 <div class="phone">
@@ -179,8 +235,9 @@
     <div class="stage">
 
       <div class="title mt3">Components</div>
-      <div class="txt dim mt1">Sampler of 33 families. Shapes from MUI, HeroUI, Radix and
-        shadcn/ui, colors from the tokens.</div>
+      <div class="txt dim mt1">Sampler of 35 families. Shapes from MUI, HeroUI, Radix and
+        shadcn/ui, colors from the tokens; ascii and liquid glass came in with
+        wave 4A.</div>
 
       <div class="rule bleed mt2"></div>
 
@@ -362,6 +419,24 @@
             <div class="q-papir hl24">24</div>
           </div>
           <div class="pod">In Night the shadow draws nothing, so a hairline carries the depth instead. Same thing, other means.</div>
+        </div>
+
+        <!-- ===== MATERIÁL (liquid glass), vlna 4A =====
+             Odkud chování pochází: etalon.css, oddíl o .material, recept
+             Apple HUD přes token --material-rozostreni
+             (blur(20px) saturate(180%)), speculární rám ze čtyř inset
+             linek a lesk v ::after s mix-blend-mode screen
+             (docs/23-vlna4-promakanost.md, Rozhodnutí 2). Deska stojí nad
+             barevným pásem výš, protože sklo bez živého podkladu není sklo. -->
+        <div class="skupina">
+          <span class="lbl">Liquid glass · material</span>
+          <div class="sklo-pas mt1">
+            <div class="material sklo-deska">
+              <div class="title sm">Glass board</div>
+              <div class="txt dim mt1">The band underneath blurs through the tint. Text on glass keeps full ink, so contrast is still measured against ink, never against the blur.</div>
+            </div>
+          </div>
+          <div class="pod">Apple HUD material: token blur with saturation, a specular rim of four inset lines, and a sheen drawn under the content. In flat mode the recipe collapses to a solid color on purpose.</div>
         </div>
 
         <div class="skupina">
@@ -972,6 +1047,77 @@
               <div class="q-osa-obsah"><div class="cas">First</div><div class="co">First event</div></div>
             </div>
           </div>
+        </div>
+
+        <!-- ===== ASCII, vlna 4A =====
+             Odkud chování pochází: rodina .ascii v etalon.css (monospace,
+             tuš 3, <em> jako jediné místo s plnou tuší), rozhodnutí 3
+             docs/23-vlna4-promakanost.md. Kresby dole NEJSOU vymyšlené,
+             jsou opsané z prázdných stavů jednotlivých obrazovek, přesně
+             jak stojí v appce; původ nese komentář u každé. Znaky jen
+             / | - _ . o a mezera, nejvýš pět řádek. -->
+        <div class="skupina">
+          <span class="lbl">Ascii · the empty states of the app</span>
+          <div class="ascii-galerie mt1">
+            <!-- Capture, moduly/30-zapis.js (KRESBA_ZAPISU): tužka. -->
+            <figure>
+              <pre class="ascii" aria-hidden="true"> ___
+| o |
+|_-_|
+ /_/</pre>
+              <figcaption class="lbl">Capture</figcaption>
+            </figure>
+            <!-- Cash, 09-kasa.html: kasa. -->
+            <figure>
+              <pre class="ascii" aria-hidden="true"> _________
+| o . . o |
+|_________|
+   /___/</pre>
+              <figcaption class="lbl">Cash</figcaption>
+            </figure>
+            <!-- Invoice draft, 15-faktura.html: papír. -->
+            <figure>
+              <pre class="ascii" aria-hidden="true"> ________
+| . . . .|
+| . . .  |
+|__. . ._|</pre>
+              <figcaption class="lbl">Invoice draft</figcaption>
+            </figure>
+            <!-- GitHub, 32-github.html: mřížka teček. -->
+            <figure>
+              <pre class="ascii" aria-hidden="true">. . . .
+. o . .
+. . . .</pre>
+              <figcaption class="lbl">GitHub</figcaption>
+            </figure>
+            <!-- Clients a Jobs prázdno, moduly/40-obchod.js (ASCII_SCHODY): schody. -->
+            <figure>
+              <pre class="ascii" aria-hidden="true">     <em>__</em>
+  __|
+__|</pre>
+              <figcaption class="lbl">Clients</figcaption>
+            </figure>
+            <!-- Outreach prázdno, 27-outreach.html: obálka. -->
+            <figure>
+              <pre class="ascii" aria-hidden="true"> _
+ /<em>o</em>
+|__|
+|__|</pre>
+              <figcaption class="lbl">Outreach</figcaption>
+            </figure>
+            <!-- Radar prázdno, 26-radar.html: kompas, paprsek k nálezu. -->
+            <figure>
+              <pre class="ascii" aria-hidden="true">       <em>o</em>
+      /
+   __/
+  |
+__|</pre>
+              <figcaption class="lbl">Radar</figcaption>
+            </figure>
+          </div>
+          <div class="pod">One drawing per empty state, always ink 3 and never accent:
+            the drawing names the thing that is not there yet, the sentence under it
+            says what to do. These seven are copied verbatim from the screens above.</div>
         </div>
 
         <div class="skupina">

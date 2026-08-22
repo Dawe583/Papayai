@@ -151,6 +151,29 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       radekBoku('Total', D.cislo(celkem) + ' Kč') + '</div>';
   }
 
+  /** Minulý týden v číslech, do BOKU. Úkon Report slibuje týden a řádek
+      nese jen jeho rozsah; co se za ten týden stalo, je druhé čtení,
+      které bez boku vede jedině na jinou obrazovku. Čísla počítá táž
+      funkce report jako na Reportu a s tímtéž filtrem člověka, takže
+      zkratka nikdy neslíbí týden, který tam pak nebude. Prázdno ruší
+      commity ze stejného důvodu jako stavReportu() výš. */
+  function kodTydne() {
+    var ob = tydenReportu();
+    var r = D.report(ob.od, ob.do, kdoDoReportu());
+    var venku = tym().lide.some(function (x) { return x && x.commitu; });
+    var lbl = '<span class="lbl">LAST WEEK · IN NUMBERS</span>';
+    if (r.prazdny && !venku) {
+      return lbl + '<div class="pod mt1">Nothing happened last week.</div>';
+    }
+    var radky = radekBoku('Phase moves', String(r.faze.length)) +
+      radekBoku('Promises kept', String(r.sliby.length)) +
+      radekBoku('Invoices issued', String(r.faktury.length));
+    if (r.fakturovano) {
+      radky += radekBoku('Invoiced', D.cislo(r.fakturovano) + ' Kč');
+    }
+    return lbl + '<div class="list tight mt1">' + radky + '</div>';
+  }
+
   /** Zápis textu jen tehdy, když se opravdu liší. Kresli() běží při každé
       změně dat a zbytečný zápis by shodil výběr textu pod prstem. */
   function pis(el, klic, text) {
@@ -480,10 +503,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       oznac(el, 'zakazka', vzdy());
 
-      // BOK. Dvě fronty, ze kterých se skládají údaje pod názvy úkonů:
-      // co leží v Inboxu a co se dá vystavit.
+      // BOK. Tři fronty, ze kterých se skládají údaje pod názvy úkonů:
+      // co leží v Inboxu, co se dá vystavit a co přinesl minulý týden,
+      // který úkon Report slibuje.
       slozeni(q(el, 'ukonyInbox'), kodInboxu());
       slozeni(q(el, 'ukonyFaktury'), kodFaktur());
+      slozeni(q(el, 'ukonyTyden'), kodTydne());
 
       // Úkony dosednou po jednom, ale jen při vstupu na obrazovku.
       // Do 20. srpna ležely řádky rovnou na ploše a pořadí jim rozdával

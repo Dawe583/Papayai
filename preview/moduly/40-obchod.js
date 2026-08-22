@@ -301,14 +301,36 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   };
   function kc(n) { return cislo(n) + ' Kč'; }
 
+  // Kresby do prázdných stavů. ASCII rodina z etalon.css: monospace,
+  // tuš 3, znaky / | - _ . o a mezera, žádný akcent. Každá obrazovka
+  // má svoji, protože prázdno u ní znamená něco jiného: kartotéka
+  // roste po schodech, nabídka je obálka, slib je zaškrtnutá krabice.
+  // <em> je jediné místo, kde kresba smí mít plnou tuš.
+  var ASCII_SCHODY =
+    '     <em>__</em>\n' +
+    '  __|\n' +
+    '__|\n';
+  var ASCII_OBALK =
+    ' _____\n' +
+    '|     |\n' +
+    '|  <em>o</em>  |\n' +
+    '|_____|\n';
+  var ASCII_KRABICE =
+    ' ____\n' +
+    '|  <em>o</em> |\n' +
+    '|____|\n';
+
   /** Prázdný stav se značkou vlastního modulu. Třetí parametr kam je
       nepovinný: značka se bere doslova z D.MODULY, jen se zvětší,
-      takže je to týž aparát jako v nabídce a liště. */
-  function prazdno(nadpis, veta, kam) {
+      takže je to týž aparát jako v nabídce a liště. Čtvrtý parametr je
+      kresba z písma: prázdno je stav, ne díra, a kresba ho řekne
+      dřív než věta. */
+  function prazdno(nadpis, veta, kam, kresba) {
     var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
     return '<div class="prazdno">' +
       (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">' +
         m.ico + '</svg>' : '') +
+      (kresba ? '<pre class="ascii mt2" aria-hidden="true">' + kresba + '</pre>' : '') +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
 
@@ -955,6 +977,36 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       radek('Monthly', '<span class="tab">' + cislo(mesicne) + '</span>');
   }
 
+  /** Kolik znaků jména se vejde do hodnoty vpravo. Delší se ustřihne
+      výpustkou, stejně jako nadpis nálezu v boku Radaru: zalomený řádek
+      by z hodnoty udělal druhý sloupec. */
+  var JMENO_STROP = 16;
+
+  function kratce(text) {
+    var t = String(text || '');
+    return t.length > JMENO_STROP ? t.slice(0, JMENO_STROP - 1).trim() + '\u2026' : t;
+  }
+
+  /** Součty celé kartotéky, čtvrtý bok pod krabicí. Krabice odpovídá na
+      otázku "u koho ticho stojí nejvíc", tady na tu základní: jak je
+      knihovna velká, kolik za celou dobu zaplatila a kdo přišel naposled.
+      Obrat je tentýž součet, který řadí bok Revenue; poslední karta se
+      čte z data prvního setkání, které si appka píše sama (novyKlient). */
+  function bokSoucty(karty) {
+    var celkem = karty.reduce(function (a, x) { return a + x.obrat; }, 0);
+    var novy = null;
+    D.db.klienti.forEach(function (k) {
+      if (!novy || String(k.prvni || '') > String(novy.prvni || '')) novy = k;
+    });
+    var kdy = novy && novy.prvni
+      ? ', ' + velke(D.predDny(dnuOd(novy.prvni))) : '';
+    return radkyBoku([
+      { k: 'Clients', v: String(karty.length), tab: true },
+      { k: 'Total paid', v: cislo(celkem), tab: true },
+      { k: 'Newest card', v: novy ? kratce(novy.jmeno) + kdy : '', tab: false }
+    ], 'No cards yet');
+  }
+
   O.klienti = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
@@ -1009,11 +1061,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       }), prazdno(
         'No clients yet',
         'A card appears with the first job. You can add one here too.',
-        'klienti'));
+        'klienti', ASCII_SCHODY));
 
       slozeni(p(el, 'clPozor'), bokPozor(karty));
       slozeni(p(el, 'clObrat'), bokObrat(karty));
       slozeni(p(el, 'clPece'), bokPece());
+      slozeni(p(el, 'clSoucty'), bokSoucty(karty));
 
       // Karty dosednou po sobě jen při vstupu na obrazovku. Při aktualizaci
       // se hýbe ta, které se úkon týkal, ne celá krabice.
@@ -1204,6 +1257,33 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         '<span class="tab">' + (nabidek ? cislo(nabidkyCena) : '0') + '</span>');
   }
 
+  /** Profil klienta, čtvrtý bok detailu. Otevřené účty, osa i kontakt
+      odpovídají na otázku "co se s ním děje"; tady stojí to, co se
+      měnit nedá: poznámka, kterou si člověk napsal na kartu, den prvního
+      setkání a město. Poznámka se jinde v appce nekreslí, takže bez
+      tohoto boku by pole poznamka bylo mrtvé: zapsalo by se a nikdo by
+      ho nikdy neviděl.
+
+      Hodnoty v boku stojí vpravo a nezalamují se, proto se dlouhá
+      poznámka ustřihne výpustkou; celý text zůstává na kartě v datech,
+      tady je to ukazatel, ne čtení. */
+  function profilKlienta(k) {
+    var cela = veta(k.poznamka);
+    var pokracuje = cela.length > 26 ||
+      String(k.poznamka || '').indexOf('\n') >= 0;
+    var poznamka = cela.slice(0, 26);
+    return radek('Note', poznamka
+        ? '<span class="muted">' + esc(poznamka) +
+          (pokracuje ? '\u2026' : '') + '</span>'
+        : '<span class="muted">No note yet</span>') +
+      radek('Client since', k.prvni
+        ? '<span class="tab">' + esc(D.datumKratce(k.prvni)) + '</span>'
+        : '<span class="muted">unknown</span>') +
+      radek('City', k.mesto
+        ? '<span class="tab">' + esc(kratce(k.mesto)) + '</span>'
+        : '<span class="muted">not set</span>');
+  }
+
   O.klient = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
@@ -1226,7 +1306,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // přímého potomka plochy. Schovat se proto musí každý zvlášť:
       // kontakt a smazání karty, která v přístroji není, by byla
       // tlačítka bez protějšku.
-      ['telo', 'bokOtevrene', 'bokHistorie', 'bokKontakt'].forEach(function (klic) {
+      ['telo', 'bokOtevrene', 'bokHistorie', 'bokKontakt', 'bokProfil'].forEach(function (klic) {
         var x = p(el, klic);
         if (x) x.hidden = !k;
       });
@@ -1281,11 +1361,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       pis(el, 'krok', dalsiKrok(k));
       seznam(p(el, 'zakazky'), radkyZakazek(k),
-        prazdno('No jobs yet', 'Start one in Jobs.', 'zakazky'));
+        prazdno('No jobs yet', 'Start one in Jobs.', 'zakazky', ASCII_SCHODY));
       // Osa se skládá jedním zápisem: řádky nemají klíč, protože stopa
       // se nepřesouvá ani nemizí, jen jich přibývá odshora.
       slozeni(p(el, 'osa'), osaRadky(stopy(k)));
       slozeni(p(el, 'clOtevrene'), otevreneKlienta(k));
+      slozeni(p(el, 'clProfil'), profilKlienta(k));
       kresliKontakt(el, k);
 
       priPrichodu(el, function () { P.lamely(p(el, 'zakazky')); });
@@ -1389,6 +1470,27 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       rozhodnuto: rozhodnuto,
       podil: rozhodnuto ? Math.round(prijate / rozhodnuto * 100) : 0
     };
+  }
+
+  /** Poměr přijatých a odeslaných jako číslo, a k tomu rekord ticha.
+      Úspěšnost nad tím počítá jen s nabídkami, které dopadly; tahle
+      bilance říká totéž z druhé strany: kolik z toho, co opravdu
+      odešlo, se vrátilo ano, a jak dlouho leží ta, na kterou se ještě
+      neozvalo nikdo. Rozepsané se nepočítají: ještě neodešly, takže
+      o jejich poměru nelze tvrdit nic. Struktura stojí ve fragmentu,
+      modul píše jen dvě čísla, aby galerie a appka nesly stejný tvar. */
+  function kresliBilanci(el) {
+    var prijate = 0, odeslane = 0, nejdyle = 0;
+    D.db.nabidky.forEach(function (n) {
+      if (n.stav === 'rozepsaná') return;
+      if (n.stav === 'odeslaná' || uzavrena(n)) {
+        odeslane++;
+        if (n.stav === 'přijatá') prijate++;
+        nejdyle = Math.max(nejdyle, dnuTicha(n));
+      }
+    });
+    pisTise(el, 'nbBilance', odeslane ? prijate + ' / ' + odeslane : 'none');
+    pisTise(el, 'nbTicho', nejdyle ? D.dnu(nejdyle) : 'none');
   }
 
   /** Důvod se ukládá krátký a malými písmeny, aby se dvě podoby téhož
@@ -1637,7 +1739,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       }), prazdno(
         'No proposals',
         'Log what you sent, watch how long it lies.',
-        'nabidky'));
+        'nabidky', ASCII_OBALK));
 
       var u = uspesnost();
       var duvod = nejcastejsiDuvod();
@@ -1645,6 +1747,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       pis(el, 'duvod', duvod.duvod ? velke(duvod.duvod) : 'none');
       kresliVzorek(el);
       kresliStavy(el, poradi);
+      kresliBilanci(el);
 
       priPrichodu(el, function () { P.lamely(p(el, 'seznam')); });
     }
@@ -1773,10 +1876,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // filtrem Já je prázdno jenom moje, tým může mít práce dost.
       return D.filtr('sliby') === 'ja' && D.db.sliby.length
         ? prazdno('You owe nobody',
-            'Switch to Everyone to see what the others promised.', 'sliby')
+            'Switch to Everyone to see what the others promised.', 'sliby',
+            ASCII_KRABICE)
         : prazdno('You owe nobody',
             'An empty list is good news. Log a promise the moment you make it.',
-            'sliby');
+            'sliby', ASCII_KRABICE);
     }
     var kod = otevrene.map(function (s) { return polozkaSlibu(s, tym); }).join('') +
       splnene.slice(0, SPLNENYCH_STROP).map(function (s) {
@@ -1788,7 +1892,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }
     if (!otevrene.length) {
       kod = prazdno('All done', 'Nothing pending. The done ones lie below.',
-        'sliby') + kod;
+        'sliby', ASCII_KRABICE) + kod;
     }
     return kod;
   }
@@ -1893,7 +1997,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       });
     }
     seznam(p(el, 'dnesek'), radky,
-      prazdno('Nothing due today', 'No promise, no loose note.', 'sliby'));
+      prazdno('Nothing due today', 'No promise, no loose note.', 'sliby',
+        ASCII_KRABICE));
   }
 
   /** Hlavní číslo obrazovky. Jedno na obě polohy, protože hlavní čtení je
@@ -2006,6 +2111,39 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '<div class="list tight mt1">' + kod + '</div>';
   }
 
+  /** Čtvrtý bok Pending: co splnit zítra a jak jsou na tom sliby celkem.
+      Dnešek v prvním boku říká jen dnešek; zítra stojí vedle něj, protože
+      to je práce, na kterou se má člověk připravit večer. Přehled stavů
+      pod tím počítá z celé databáze, ne z vyfiltrovaného seznamu: kolik
+      závazků stojí otevřených, kolik je za mnou a kolik z nich nikdo
+      nevlastní. Stojí v obou polohách voliče, protože sliby existují
+      i tehdy, když zrovna čtu nabídky. */
+  function kontextZitra() {
+    var otevrene = [], zitra = [];
+    D.db.sliby.forEach(function (s) {
+      if (s.splneno) return;
+      otevrene.push(s);
+      if (s.termin && stavSlibu(s).zbyva === 1) zitra.push(s);
+    });
+    var radky = zitra.length
+      ? zitra.slice(0, BOK_STROP).map(function (s) {
+          var komu = s.komu ? D.jmenoKlienta(s.komu) : '';
+          return radek(esc(veta(s.text, 24) || 'Promise'),
+            '<span class="muted">' + esc(komu || D.jmenoCloveka(s.kdo) || '') +
+            '</span>');
+        }).join('')
+      : radek('<span class="muted">Nothing due tomorrow</span>', '');
+    return '<span class="lbl">Tomorrow · queue</span>' +
+      '<div class="list tight mt1">' + radky + '</div>' +
+      '<span class="lbl mt3">Promises · states</span>' +
+      '<div class="list tight mt1">' +
+      radek('Open', '<span class="tab">' + otevrene.length + '</span>') +
+      radek('Done', '<span class="tab">' + (D.db.sliby.length - otevrene.length) + '</span>') +
+      radek('Unassigned', '<span class="tab">' +
+        otevrene.filter(function (s) { return !s.komu; }).length + '</span>') +
+      '</div>';
+  }
+
   O.sliby = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
@@ -2058,6 +2196,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var kontext = p(el, 'kontext');
       var kontext2 = p(el, 'kontext2');
       pis(el, 'akce', jeNabidka ? 'Log a proposal' : 'Promise');
+      // Zítřek a přehled stavů stojí v obou polohách: sliby běží dál,
+      // i když se zrovna dívám na nabídky.
+      slozeni(p(el, 'kontext3'), kontextZitra());
 
       if (jeNabidka) {
         var poradi = poradiNabidek();
@@ -2092,7 +2233,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         }), prazdno(
           'No proposals',
           'Log what you sent, watch how long it lies.',
-          'nabidky'));
+          'nabidky', ASCII_OBALK));
       } else {
         // Filtr se ptá celého seznamu, ne toho vyfiltrovaného: jinak by
         // zmizel v tu chvíli, kdy by se jím schovala poslední cizí položka,

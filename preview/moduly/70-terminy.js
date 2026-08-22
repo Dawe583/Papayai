@@ -192,8 +192,25 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       '</button>';
   }
 
+  /** Stav povinnosti je datový klíč z terminovnik() v data.js a zní
+      'platí', 'blíží se' a 'daleko'. Klíč se nepřekládá (docs/21-slovnik.md,
+      oddíl Klíče v datech), na displej proto smí jen přes tuhle mapu:
+      ta je jediným místem celého modulu, které klíč čte, a říká mu tvar
+      řádku, ne text. Záporný větví fallback počítá ze dnů pro případ,
+      že by data přišla ze starší verze bez stavu. */
+  var TVAR_STAVU = {
+    'platí': { daleky: false },
+    'blíží se': { daleky: false },
+    'daleko': { daleky: true }
+  };
+
+  function jeDaleky(x) {
+    var tvar = TVAR_STAVU[x.stav];
+    return tvar ? tvar.daleky : x.dnu > 180;
+  }
+
   function radekPovinnosti(x) {
-    var daleko = x.stav === 'daleko';
+    var daleko = jeDaleky(x);
     if (daleko) return radekDaleke(x);
     var slib = slibKPovinnosti(x);
     var st = stitekBlizkosti(x);
@@ -334,7 +351,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var x = D.terminovnik().filter(function (y) { return y.kdy === kdy; })[0];
     if (!x) return;
 
-    var daleko = x.stav === 'daleko';
+    var daleko = jeDaleky(x);
     var slib = slibKPovinnosti(x);
     // Nadpis plachty je štítek verzálkami, a do toho se název zákona
     // nevejde. Nese ho proto rytý titulek uvnitř, kde má šířku i velikost.

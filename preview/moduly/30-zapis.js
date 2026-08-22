@@ -206,14 +206,20 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
-  /** Prázdný stav se značkou vlastního modulu. Třetí parametr kam je
-      nepovinný: značka se bere doslova z D.MODULY, jen se zvětší,
-      takže je to týž aparát jako v nabídce a liště. */
+  /** Prázdný stav se kresbou z písma. Značka modulu odešla s ASCII
+      rodinou z etalonu (docs/23-vlna4-promakanost.md, rozhodnutí 3):
+      jedna kresba pro celou rodinu zápisu, tuš 3, bez akcentu. Parametr
+      kam ve voláních zůstává, protože říká, o kterou obrazovku jde,
+      a volající ho pořád posílají. */
+  var KRESBA_ZAPISU =
+    ' ___\n' +
+    '| o |\n' +
+    '|_-_|\n' +
+    ' /_/';
+
   function prazdno(nadpis, veta, kam) {
-    var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
     return '<div class="prazdno">' +
-      (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">' +
-        m.ico + '</svg>' : '') +
+      '<pre class="ascii" aria-hidden="true">' + KRESBA_ZAPISU + '</pre>' +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
 
@@ -542,6 +548,69 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     kresliCekani(el);
     pis(el, 'napoveda', napovedaZapisu());
     objev(el, 'zpatky', !bezi);
+
+    // BOKY. Tři sloupce vedle čela na 1920 (docs/23-vlna4-promakanost.md,
+    // rozhodnutí 5): dnešní součet, poslední zápisy a nápověda syntaxe.
+    // Počítají se při každém kreslení, protože kresli běží i za tikem rámu
+    // a zápis může přibýt kdykoli; složení si drží minulý kód, takže se
+    // značky nepřepisují naslepo.
+    slozeni(p(el, 'zapisDnes'), kodZapisuDnes());
+    slozeni(p(el, 'zapisPosledni'), kodPoslednich());
+    slozeni(p(el, 'zapisSyntax'), kodSyntaxe());
+  }
+
+  // ============================================================
+  // BOKY CAPTURE
+  //
+  // Dnešní součet, poslední zápisy a nápověda syntaxe rychlého zápisu.
+  // Nápověda neopisuje hádání z novyZapis() v data.js slovo od slova,
+  // ale říká totéž jinak: jméno klienta nebo zakázky v textu znamená
+  // zápis zařazený, cokoli jiného zůstává v Inboxu. Kdyby se hádání
+  // změnilo, změní se tahle věta s ním.
+  // ============================================================
+
+  /** Dnešní zápisy. Den se počítá od půlnoci přes D.dnes(), tedy stejně
+      jako všude jinde v appce; zápisů starších se seznam nedotýká. */
+  function kodZapisuDnes() {
+    var zacatek = D.dnes().getTime();
+    var dnesni = D.db.zapisy.filter(function (w) { return w.cas >= zacatek; });
+    var ceka = dnesni.filter(function (w) { return !w.zarazeno; }).length;
+    return '<span class="lbl">TODAY · CAPTURED</span>' +
+      '<div class="list tight mt1">' +
+      radekBoku('Captured', String(dnesni.length)) +
+      radekBoku('Waiting in Inbox', String(ceka)) +
+      radekBoku('Filed', String(dnesni.length - ceka)) +
+      '</div>';
+  }
+
+  /** Poslední zápisy napříč dny. Text bere z w.text, který už data.js
+      srazila na první řádek a 46 znaků; delší řádek by v dráze o 270
+      bodech nesl čas mimo hranu boku. */
+  function kodPoslednich() {
+    var posledni = D.db.zapisy.slice().sort(function (a, b) {
+      return b.cas - a.cas;
+    }).slice(0, 4);
+    if (!posledni.length) {
+      return '<span class="lbl">LAST · NOTES</span>' +
+        '<div class="pod mt1">Nothing captured yet.</div>';
+    }
+    return '<span class="lbl">LAST · NOTES</span>' +
+      '<div class="list tight mt1">' + posledni.map(function (w) {
+        return radekBoku(w.text, D.pred(w.cas));
+      }).join('') + '</div>';
+  }
+
+  /** Nápověda syntaxe. Nezávisí na datech, tak stojí v jedné konstantě
+      a složení ji zapíše jednou; příklady ukazují obě větve hádání,
+      tu zařazenou i tu, která v Inboxu čeká. */
+  function kodSyntaxe() {
+    return '<span class="lbl">SYNTAX · QUICK NOTE</span>' +
+      '<div class="pod mt1">Name a client or a job in the text and the note ' +
+      'files itself. Anything else waits in Inbox.</div>' +
+      '<div class="list tight mt1">' +
+      radekBoku('Draft for Client A', 'files itself') +
+      radekBoku('Buy a new SSD', 'waits in Inbox') +
+      '</div>';
   }
 
   /** Srovnání s rámem. Volá se z pozorovatele hned, jak se medailon

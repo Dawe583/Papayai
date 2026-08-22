@@ -910,10 +910,20 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
   body.app .view > .screen > .stage > * { max-width: var(--sirka-bloku, var(--celo)); }
 
   /* Pád na jednu dráhu. Platí i pro obrazovky, které mřížku nedostaly,
-     kde je grid-column mrtvá deklarace bez následku. */
+     kde je grid-column mrtvá deklarace bez následku.
+
+     POZOR NA ::after A AUTO-FIT, ať to příště nikdo nehledá hodinu.
+     Spodní mezera appky je prázdný blok .app .stage::after (24 bodů,
+     řádek 133). V mřížce by jeho grid-column 1/-1 znamenal, že do
+     KAŽDÉ dráhy zasahuje aspoň on, a auto-fit pak nikdy nesbalí
+     prázdnou dráhu: na Capture s třemi boky zůstávala šestá dráha
+     stát a vpravo bylo 309 bodů holé plochy (změřeno preview/stul.js,
+     laťka 40). Proto tu spodní mezeru nese padding-bottom desky
+     a pseudořádek se v mřížce nezobrazuje; mimo mřížku zůstává. */
   body.app .view > .screen > .stage > *,
-  body.app .view > .screen > .stage::before,
-  body.app .view > .screen > .stage::after { grid-column: 1 / -1; }
+  body.app .view > .screen > .stage::before { grid-column: 1 / -1; }
+  body.app .view > .screen > .stage:has(> .deska-bok)::after { display: none; }
+  body.app .view > .screen > .stage:has(> .deska-bok) { padding-bottom: var(--s3); }
 
   /* Souvislá próza má strop 444, tedy MUI Container maxWidth xs.
      Změřeno na preview/pismo/SpaceGrotesk.woff2: průměrný znak české
@@ -1132,10 +1142,12 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     body.app .view > .screen > .stage > .deska-bok .stats .stat,
     body.app .view > .screen > .stage > .stats.deska-bok .stat { flex: none; }
 
-    /* Čára a vzduch nad lištou jdou přes obě dráhy. */
+    /* Čára a vzduch nad lištou jdou přes obě dráhy. ::after tady
+       záměrně chybí: je to spodní mezera, ne čtení, a s grid-column
+       1/-1 by bránila auto-fit sbalit prázdnou dráhu (viz komentář
+       u "Pád na jednu dráhu" výš). Mezeru nese padding-bottom desky. */
     body.app .view > .screen > .stage > .rule.bleed,
-    body.app .view > .screen > .stage::before,
-    body.app .view > .screen > .stage::after { grid-column: 1 / -1; }
+    body.app .view > .screen > .stage::before { grid-column: 1 / -1; }
     /* Široký obsah taky, jinak by ho ČELO srazilo na dva sloupce.
        Cesta k nové kartě jde s kartotékou, protože stojí na její ose. */
     body.app .view > .screen > .stage > :is(.tabulka, .q-tabulka),

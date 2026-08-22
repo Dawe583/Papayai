@@ -1,21 +1,24 @@
 <!-- Karta klienta, vytažená z kartotéky a položená na desku. Odpovídá na
      jednu otázku: mám se ozvat, a s čím.
 
-     ČELO A TŘI BOKY. V ČELE stojí karta (Card) s tím, kdo to je: osoba
-     (User) s medailonkem, štítek s tím, jak dávno bylo ticho, pruh
-     (LinearProgress) s teplem vztahu, dvě čísla, štítek platební
-     morálky a další krok. Pod ní seznam zakázek, protože to je hlavní
-     čtení obrazovky. Do boků jde kontext k němu, každý po jedné dráze
-     (docs/20-upgrade.md, rozhodnutí 1), takže na 1920 stojí pět sloupců:
+      ČELO A ČTYŘI BOKY. V ČELE stojí karta (Card) s tím, kdo to je: osoba
+      (User) s medailonkem, štítek s tím, jak dávno bylo ticho, pruh
+      (LinearProgress) s teplem vztahu, dvě čísla, štítek platební
+      morálky a další krok. Pod ní seznam zakázek, protože to je hlavní
+      čtení obrazovky. Do boků jde kontext k němu, každý po jedné dráze
+      (docs/20-upgrade.md, rozhodnutí 1), takže na 1920 stojí pět sloupců:
 
-       Open           co mezi námi ještě není dořešené, tedy nezaplacené
-                      faktury, otevřené sliby a nabídky bez odpovědi
-       What happened  časová osa (Timeline) se stopami v datech
-       Contact        adresa, slib a smazání karty
+        Open           co mezi námi ještě není dořešené, tedy nezaplacené
+                       faktury, otevřené sliby a nabídky bez odpovědi
+        What happened  časová osa (Timeline) se stopami v datech
+        Contact        adresa, slib a smazání karty
+        Profile        poznámka na kartě, první setkání a město
 
-     Do 21. srpna byly karty dvě pod sebou a osa i kontakt visely v ČELE.
-     Na 1920 tím zůstaly tři sloupce prázdné a osa se lámala na 564
-     bodech, přestože je to sloupec dvojic, ne próza.
+      Do 21. srpna byly karty dvě pod sebou a osa i kontakt visely v ČELE.
+      Na 1920 tím zůstaly tři sloupce prázdné a osa se lámala na 564
+      bodech, přestože je to sloupec dvojic, ne próza. Profil přibyl potom:
+      u klienta s jednou zakázkou končil obsah vysoko a pole poznamka bylo
+      mrtvé, zapsalo se a nikdo ho nikdy neviděl.
 
      Platební morálka není historka, je to vlastnost klienta, tak stojí
      jako štítek u čísel, ne ve vyprávění. Otevřená faktura po
@@ -272,15 +275,15 @@
       </div>
 
       <!-- BOK 3: co se s tím dá udělat. Kontakt je odkaz do pošty, ne
-           tlačítko: napsat mail je odchod z appky a odchod se nenabízí
-           tlačítkem, které vypadá jako hlavní úkon karty.
+            tlačítko: napsat mail je odchod z appky a odchod se nenabízí
+            tlačítkem, které vypadá jako hlavní úkon karty.
 
-           Smazat kartu. Sklopná krytka nad spínačem skončila s metaforou
-           přístroje (03-design.md, tabulka Co se stalo se starými
-           předměty: krytka je teď potvrzení ve vysunuté ploše).
-           Nevratná akce se proto potvrzuje výběrem, tedy týmž zařízením,
-           jakým se v appce potvrzuje všechno ostatní, a tlačítko nese
-           barvu pozor, protože barva tady něco znamená. -->
+            Smazat kartu. Sklopná krytka nad spínačem skončila s metaforou
+            přístroje (03-design.md, tabulka Co se stalo se starými
+            předměty: krytka je teď potvrzení ve vysunuté ploše).
+            Nevratná akce se proto potvrzuje výběrem, tedy týmž zařízením,
+            jakým se v appce potvrzuje všechno ostatní, a tlačítko nese
+            barvu pozor, protože barva tady něco znamená. -->
       <div class="deska-bok mt3" data-p="bokKontakt">
         <span class="lbl">Contact</span>
         <div class="hstack between mt1">
@@ -292,6 +295,23 @@
         </div>
         <div class="hstack mt3">
           <button class="q-btn obrys pozor" data-akce="smazKlienta">Delete card</button>
+        </div>
+      </div>
+
+      <!-- BOK 4: profil, tedy to, co se měnit nedá. Poznámka na kartě se
+           jinde v appce nekreslí; bez tohoto boku by ji člověk jednou
+           zapsal a nikdy už neviděl. Vedle ní den prvního setkání a město,
+           strojácká popiska SEKCE · PODROBNOST jako u nových boků všude.
+           Obsah píše O.klient v moduly/40-obchod.js; schovává ho spolu s
+           tělem, protože mřížku rozdává app.css podle přímého potomka
+           plochy a bok v přístroji, který není, by byl tlačítko bez
+           protějšku. -->
+      <div class="deska-bok mt3" data-p="bokProfil">
+        <span class="lbl">Profile · note</span>
+        <div class="list tight" data-p="clProfil">
+          <div class="row"><span class="k">Note</span><span class="v muted">No note yet</span></div>
+          <div class="row"><span class="k">Client since</span><span class="v tab">Aug 15</span></div>
+          <div class="row"><span class="k">City</span><span class="v muted">not set</span></div>
         </div>
       </div>
 

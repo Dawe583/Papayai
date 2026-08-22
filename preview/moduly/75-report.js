@@ -794,10 +794,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function oddilFaktury(r) {
     if (!r.faktury.length) return [];
     var radky = ['', 'INVOICES ISSUED'];
+    // Druh faktury je datový klíč ('záloha'/'doplatek', píše ho
+    // 20-penize.js) a do textu reportu patří jeho slovo, ne klíč.
+    // Mapa je tady, protože tenhle oddíl je jediné místo, kde klíč
+    // čte člověk.
+    var DRUH = { 'záloha': 'deposit', 'doplatek': 'balance due' };
     r.faktury.forEach(function (f) {
       var radek = '  ' + D.datumKratce(f.vystaveno) + ' ' +
         (f.cislo || 'no number') + ', ' + D.cislo(f.castka) + ' Kč';
-      if (f.druh) radek += ', ' + f.druh;
+      if (f.druh) radek += ', ' + (DRUH[f.druh] || f.druh);
       if (f.nazev) radek += ', ' + f.nazev + (f.klient ? ' (' + f.klient + ')' : '');
       radky.push(radek);
     });

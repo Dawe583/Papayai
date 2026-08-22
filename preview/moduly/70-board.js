@@ -125,14 +125,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       o téže věci. */
   function velke(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
-  /** Prázdný stav se značkou vlastního modulu. Třetí parametr kam je
-      nepovinný: značka se bere doslova z D.MODULY, jen se zvětší,
-      takže je to týž aparát jako v nabídce a liště. */
+  /** Prázdný stav se kresbou sloupců z písma. Značka modulu odešla
+      s ASCII rodinou z etalonu (docs/23-vlna4-promakanost.md,
+      rozhodnutí 3): prázdný rozdělovník ukazuje tři prázdné sloupce,
+      tuš 3, bez akcentu. Parametr kam ve volání zůstává, protože říká,
+      o kterou obrazovku jde. */
+  var KRESBA_DESKY = '|  |  |\n|  |  |\n|__|__|';
+
   function prazdno(nadpis, veta, kam) {
-    var m = D.MODULY.filter(function (x) { return x.kam === kam; })[0] || {};
     return '<div class="prazdno">' +
-      (m.ico ? '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">' +
-        m.ico + '</svg>' : '') +
+      '<pre class="ascii" aria-hidden="true">' + KRESBA_DESKY + '</pre>' +
       '<b>' + esc(nadpis) + '</b>' + esc(veta) + '</div>';
   }
 

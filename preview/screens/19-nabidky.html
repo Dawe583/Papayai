@@ -38,16 +38,19 @@
      vážit tvým. Musí být vidět, kdy se to stane, jinak se člověk dívá na
      výhled a neví, čí čísla čte.
 
-     ČELO A TŘI BOKY. V ČELE stojí hlavní číslo, seznam a jediná akce.
-     Do boků jde kontext k němu, každý po jedné dráze (docs/20-upgrade.md,
-     rozhodnutí 1), takže na 1920 stojí pět sloupců:
+      ČELO A ČTYŘI BOKY. V ČELE stojí hlavní číslo, seznam a jediná akce.
+      Do boků jde kontext k němu, každý po jedné dráze (docs/20-upgrade.md,
+      rozhodnutí 1), takže na 1920 stojí pět sloupců:
 
-       Win rate      úspěšnost a to, na čem obchod padá
-       Runway sample vzorek a věta o tom, čí číslo výhled používá
-       By state      kolik nabídek leží v které fázi jednání a za kolik
+        Win rate      úspěšnost a to, na čem obchod padá
+        Runway sample vzorek a věta o tom, čí číslo výhled používá
+        By state      kolik nabídek leží v které fázi jednání a za kolik
+        Tally         poměr přijatých a odeslaných jako číslo a rekord
+                      ticha, tedy nejdéle ležící nabídka bez odpovědi
 
-     Do 21. srpna stála všechna tři pod seznamem v jedné dráze a na 1920
-     zůstaly tři sloupce prázdné.
+      Do 21. srpna stála všechna tři pod seznamem v jedné dráze a na 1920
+      zůstaly tři sloupce prázdné; čtvrtý přibyl potom, protože u tří
+      nabídek končil obsah vysoko a poušť dole zůstávala půl displeje.
 
      Dvě nabídky ve fragmentu jsou ukázka tvaru, ne celý seznam. -->
 <style>
@@ -224,7 +227,7 @@
       </div>
 
       <!-- BOK 3: kolik jich leží v které fázi jednání a za kolik.
-           Rozepsaná je práce pro mě, odeslaná čekání, zbytek doklad. -->
+            Rozepsaná je práce pro mě, odeslaná čekání, zbytek doklad. -->
       <div class="deska-bok mt3">
         <span class="lbl">By state</span>
         <div class="list tight" data-p="ppStavy">
@@ -232,6 +235,26 @@
           <div class="row"><span class="k">Sent 1</span><span class="v tab">40,000</span></div>
           <div class="row"><span class="k">Accepted 1</span><span class="v tab">60,000</span></div>
           <div class="row"><span class="k">Rejected 1</span><span class="v tab">20,000</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 4: poměr přijatých a odeslaných jako číslo, a k tomu rekord
+            ticha. Win rate nad tím počítá jen s nabídkami, které dopadly;
+            tahle bilance říká totéž z druhé strany a stojí v samostatném
+            boku, protože odpovídá na jinou otázku. Strojácká popiska
+            SEKCE · PODROBNOST jako u nových boků všude. Obsah píše
+            O.nabidky v moduly/40-obchod.js. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Tally · pipeline</span>
+        <div class="stats divided mt1">
+          <div class="stat">
+            <div class="n tab" data-p="nbBilance">1 / 3</div>
+            <span class="lbl" title="Accepted proposals of all sent">Accepted / sent</span>
+          </div>
+          <div class="stat">
+            <div class="n tab" data-p="nbTicho">9 days</div>
+            <span class="lbl" title="Longest a sent proposal waits unanswered">Silent record</span>
+          </div>
         </div>
       </div>
 

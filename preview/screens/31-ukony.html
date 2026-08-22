@@ -204,9 +204,9 @@
            galerie .ram .stage::after), takže se popisek lišty nedotkne.
            Stojí to nula bodů: automatický okraj bere jen volné místo,
            a když se úkony na desku nevejdou, nedělá nic. -->
-      <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA na 1920
-           (docs/20-upgrade.md, rozhodnutí 1). Řádek úkonu nese jedno
-           číslo ("3 notes by the guess", "006 Client D, 10,000 Kč");
+      <!-- BOK. Tři bloky s obsahem a pata, tedy čtyři sloupce vedle ČELA
+           na 1920 (docs/20-upgrade.md, rozhodnutí 1). Řádek úkonu nese
+           jedno číslo ("3 notes by the guess", "006 Client D, 10,000 Kč");
            do boku jde to, z čeho se to číslo skládá, protože zkratka,
            která něco udělá naslepo, není zkratka, ale sázka. -->
       <div class="deska-bok mt3" data-p="ukonyInbox">
@@ -224,6 +224,19 @@
           <div class="row"><span class="k">006 Client D</span><span class="v tab">10,000 Kč</span></div>
           <div class="row"><span class="k">003 Client C</span><span class="v tab">6,000 Kč</span></div>
           <div class="row"><span class="k">Total</span><span class="v tab">16,000 Kč</span></div>
+        </div>
+      </div>
+
+      <!-- Třetí blok: minulý týden, který úkon Report slibuje. Řádek
+           úkonu nese jen rozsah dat; co se za ten týden stalo, je druhé
+           čtení a bez něj je ťuknutí na Report sázka. -->
+      <div class="deska-bok mt3" data-p="ukonyTyden">
+        <span class="lbl">LAST WEEK · IN NUMBERS</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">Phase moves</span><span class="v tab">2</span></div>
+          <div class="row"><span class="k">Promises kept</span><span class="v tab">1</span></div>
+          <div class="row"><span class="k">Invoices issued</span><span class="v tab">1</span></div>
+          <div class="row"><span class="k">Invoiced</span><span class="v tab">30,000 Kč</span></div>
         </div>
       </div>
 

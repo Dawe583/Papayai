@@ -511,11 +511,14 @@
             </div>
 
             <!-- Prázdno sedí ve stejném těle karty jako rozpad, který
-                 nahrazuje. Je to totéž místo na desce, mění se jen to, co
-                 v něm leží. -->
+                  nahrazuje. Je to totéž místo na desce, mění se jen to, co
+                  v něm leží. Kresba je z písma, tuš 3, téma pokladny
+                  (docs/23-vlna4-promakanost.md, rozhodnutí 3). -->
             <div class="prazdno" data-p="prazdno" hidden>
-              <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
-              <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
+              <pre class="ascii" aria-hidden="true"> _________
+| o . . o |
+|_________|
+   /___/</pre>
               <b>The till is empty</b>
               No paid or issued invoice yet. It adds up here on its own once
               the first invoice draft goes out.
@@ -568,7 +571,15 @@
            nad limitem .pozor. Do té doby zůstává akcentní, protože
            nevyčerpaný limit není stav, o kterém by se mělo mluvit
            barvou. -->
-      <div class="q-karta mt3">
+      <!-- KARTA LIMITU DPH STOJÍ NA DRÁZE BOKU od 22. srpna. Do téhle
+           chvíle byla plnohodnotným dílem ČELA (mřížka jí dávala dva
+           sloupce), takže na 1920 vedle ní ležely tři prázdné dráhy
+           a spodní půlka desky byla holá (docs/23-vlna4-promakanost.md,
+           rozhodnutí 5). Značka .deska-bok ji posadí do jediné dráhy,
+           stejně jako rozpad vedle počítadla; obsah se nezmenšil, dráha
+           na 1920 měří 299 bodů proti 270 z doktríny. Na telefonu se nic
+           nemění, tam je dráha jedna a karta stojí pod kontrolkou. -->
+      <div class="q-karta mt3 deska-bok">
         <div class="q-karta-telo">
           <div class="q-pruh-hlava">
             <span>VAT, this year</span>
@@ -608,8 +619,10 @@
            Sklenice uvnitř zůstává vlastní kresba a má pro to důvod
            napsaný nahoře ve stylu: je to nádoba se dvěma hladinami
            z různého materiálu, ne ukazatel postupu, a ani MUI, ani HeroUI
-           takovou součástku nemají. Pruh by z dvojice udělal jedno číslo. -->
-      <div class="q-karta mt3">
+           takovou součástku nemají. Pruh by z dvojice udělal jedno číslo.
+           Táž značka .deska-bok jako u karty limitu: na dráhu ČELA už se
+           nevejde, když má deska na 1920 pět drah a každá má mít obsah. -->
+      <div class="q-karta mt3 deska-bok">
         <div class="q-karta-telo">
           <div class="hstack">
             <div class="gauge sklo" data-p="danSklo" role="img"
@@ -682,6 +695,64 @@
             <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
           </div>
         </div>
+      </div>
+
+      <!-- BOK, čtvrtý díl: hotovo za měsíc rozepsané po klientech.
+           Přibyl s dokrýtím desky na 1920 (docs/23-vlna4-promakanost.md,
+           rozhodnutí 5) a je to kontext hlavního čísla, ne druhé číslo:
+           klapky říkají KOLIK přišlo, tenhle bok OD KOHO. Měsíc nesený
+           jedním klientem je jiné riziko než měsíc roztříštěný mezi pět.
+           Řádky dopisuje modul; bez placené faktury v tomto měsíci bok
+           zmizí celý, protože prázdná skupina je výplň, ne údaj. -->
+      <div class="deska-bok mt3" data-p="bokKlienti">
+        <span class="lbl">Paid · by client</span>
+        <div class="list tight mt2" data-p="klientiRozpad">
+          <div class="row"><span class="k">Client A</span><span class="v tab">20,000</span></div>
+          <div class="row"><span class="k">Client C</span><span class="v tab">10,000</span></div>
+        </div>
+      </div>
+
+      <!-- BOK: nevystavená práce po klientech. Doplňek k rozpadu placeného
+           výš: tam stojí peníze, které dorazily, tady práce sjednaná
+           a ještě bez dokladu, tedy to, co jde na Podklad k faktuře.
+           Součet v hlavičce je týž člen rozpadu To invoice, jen rozepsaný
+           po lidech. Řádky dopisuje modul; bez zakázky za předáním bok
+           zmizí celý. -->
+      <div class="deska-bok mt3" data-p="bokKfakturaci">
+        <div class="head-line zkrat">
+          <span class="lbl">Uninvoiced · by client</span>
+          <span class="lbl cislo" data-p="kfakturaciSoucet">30,000 Kč</span>
+        </div>
+        <div class="list tight mt2" data-p="kfakturaciRozpad">
+          <div class="row"><span class="k">Client B</span><span class="v tab">80,000</span></div>
+          <div class="row"><span class="k">Client C</span><span class="v tab">24,000</span></div>
+        </div>
+      </div>
+
+      <!-- BOK, pátý díl: poslední platby bez ohledu na měsíc. Domovská
+           obrazovka odpovídá za pět vteřin na otázku "jak na tom jsem"
+           a k té patří i odpověď "funguje to", tedy co dorazilo
+           naposledy a kdy. Datum stojí vedle jména potlačený, částka
+           vpravo, stejně jako ve všech řádcích appky. -->
+      <div class="deska-bok mt3" data-p="bokPosledni">
+        <span class="lbl">Last · payments</span>
+        <div class="list tight mt2" data-p="posledniPlatby">
+          <div class="row"><span class="k">Invoice 002<span class="muted"> · Jul 28</span></span><span class="v tab">15,000</span></div>
+          <div class="row"><span class="k">Invoice 001<span class="muted"> · Jun 30</span></span><span class="v tab">20,000</span></div>
+        </div>
+      </div>
+
+      <!-- BOK, šestý díl: lhůty faktur, tedy co se blíží. Vystavené
+           a nezaplacené faktury podle splatnosti; ta nejstarší z nich je
+           ta, která za chvíli začne hořet v kontrolce nad tím. Řádek
+           neřídí nic, jen dá pár dní navrch: upomínku posílá člověk,
+           ne appka. Bez čekající faktury se bok nezobrazí vůbec. -->
+      <div class="deska-bok mt3" data-p="bokLhuty">
+        <span class="lbl">Coming · due dates</span>
+        <div class="list tight mt2" data-p="lhuty">
+          <div class="row"><span class="k">Invoice 003<span class="muted"> · Sep 2</span></span><span class="v muted">in 14 days</span></div>
+        </div>
+        <div class="pod mt2">After the due date an invoice rings on top until it is paid.</div>
       </div>
 
     </div>

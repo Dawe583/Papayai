@@ -535,9 +535,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var hod = radek.querySelector('.hod');
       if (hod && hod.textContent !== text) hod.textContent = text;
       // Popisek nad hlavou nese hodnotu bez jednotky: jednotku říká řádek
-      // nad dráhou a na 402 bodech by se popisek s ní zalomil.
+      // nad dráhou a na 402 bodech by se popisek s ní zalomil. Strhává se
+      // anglická jednotka (weeks, Kč zůstává podle glosáře), ne česká:
+      // po překladu by starý regex na týdny nedosáhl a popisek by opakoval
+      // to, co stojí o pár bodů vedle.
       var pop = radek.querySelector('.q-jezdec-popis');
-      var krat = String(text).replace(/\s*(Kč|týdnů|týdny|týden)\s*$/, '');
+      var krat = String(text).replace(/\s*(Kč|weeks?)\s*$/, '');
       if (pop && pop.textContent !== krat) pop.textContent = krat;
 
       // Páka na nule nekřičí. Kdyby měla plnou tuš pořád, vypadal by
@@ -677,6 +680,68 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
+  // BOKY
+  //
+  // Vlna 4 dala Scenarios boky (docs/23-vlna4-promakanost.md, tabulka
+  // plné desky): vysvětlení pák, aktuální hodnoty proti scénáři a vzorek
+  // výsledku. První a třetí jsou statické a leží ve fragmentu; tenhle
+  // oddíl kreslí jen střední bok, protože jediný ten mluví čísly.
+  //
+  // Plnění jde přes pis a slozeni, týž vzor jako jbHistorie na Detailu
+  // zakázky: složení se zapíše jen tehdy, když se opravdu změnilo, takže
+  // tažení pákou nerozhodí DOM pod prstem.
+  // ============================================================
+
+  /** Runway slovy. Cifra, nebo věta za obzorem; táž odpověď, kterou
+      dávají pruhy i měřidlo, tady jako řádek v seznamu. */
+  function runwaySlovem(r) {
+    return r.tydnu === null ? 'over a year' : tydnu(r.tydnu);
+  }
+
+  function radekBoku(k, v) {
+    return '<div class="row"><span class="k">' + k +
+      '</span><span class="v tab">' + esc(v) + '</span></div>';
+  }
+
+  /* Prázdno středního boku. Bez zůstatku nejsou žádná čísla k porovnání,
+     a prázdno je stav, ne díra: kresba z písma to řekne dřív než věta.
+     Znaky jen / | - _ . o a mezera, tuš 3 bez akcentu (etalon.css,
+     .ascii), nejvýš pět řádek. */
+  var KRESBA_BOKU =
+    ' ______\n' +
+    '| .  . |\n' +
+    '|______|\n' +
+    '  /__/';
+
+  function kresliBoky(el, v, maZustatek) {
+    var telo;
+
+    if (!maZustatek) {
+      telo = '<div class="prazdno">' +
+        '<pre class="ascii" aria-hidden="true">' + KRESBA_BOKU + '</pre>' +
+        '<b>Nothing to compare against</b>No account balance, so no runway ' +
+        'exists yet. Add it in Settings and this panel fills itself.';
+    } else {
+      // Reality, proti které se scénář čte: runway bez zásahu, peníze
+      // do roka, paušály už sjednané v péči a klienti, o které může
+      // páka Ztráta přijít. Všechno z téže datové vrstvy, ze které
+      // počítá scenar(), takže se bok nemůže rozejít s měřidlem.
+      var pausal = D.pausalniPrijem();
+      var rizikovi = dotcitelni().length;
+      telo =
+        radekBoku('Runway today', runwaySlovem(v.pred)) +
+        radekBoku('In this scenario', runwaySlovem(v.po)) +
+        radekBoku('Within a year', v.dopadKc
+          ? D.cislo(Math.abs(v.dopadKc)) + ' Kč ' + (v.dopadKc > 0 ? 'more' : 'less')
+          : 'no lever pulled') +
+        radekBoku('Retainers in care', pausal ? D.cislo(pausal) + ' Kč a month' : 'none') +
+        radekBoku('Clients at stake', rizikovi ? D.kusy(rizikovi, 'name') : 'nobody');
+    }
+
+    slozeni(q(el, 'bokProtiTelo'), telo);
+  }
+
+  // ============================================================
   // OBRAZOVKA
   // ============================================================
 
@@ -691,6 +756,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     ukaz(el, 'pristroj', maZustatek);
     ukaz(el, 'spodni', maZustatek);
     ukaz(el, 'vyzva', !maZustatek);
+
+    // Bok se kreslí i bez zůstatku: v tom stavu přechází do prázdna
+    // a prázdno má svou kresbu, ne ticho.
+    kresliBoky(el, v, maZustatek);
 
     kresliPaky(el, s);
 

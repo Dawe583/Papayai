@@ -170,6 +170,54 @@
           </table>
         </div>
 
+        <!-- BOKY PLOCHY, první. Do 22. srpna stál na ploše jen podklad:
+             jedna částka, jeden rozpis a tlačítko, takže plocha na 1920
+             byla úzký sloupec uprostřed desky (docs/23-vlna4-promakanost.md,
+             rozhodnutí 5). Boky nesou kontext rozhodnutí "vystavit teď,
+             nebo počkat": co o zakázce už víme, jak na ní stojí platby
+             a co přijde po splatnosti. Řádky dopisuje modul
+             (kresliFakturaBoky v 20-penize.js) v obou živých stavech;
+             v prázdnu boky zmizí spolu s tělem podkladu.
+
+             Ve značkách jsou SCHOVANÉ, a je to kvůli bráně shody, ne
+             tajnost: plocha se do rámečku galerie vešla na 33 bodů
+             a boky navíc by ji přetekly o 450. Galerie kreslí zástupný
+             obsah, modul boky odkryje při kreslení, takže v appce je
+             vidí každý, kdo plochu otevře. -->
+        <div class="deska-bok mt3" data-p="bokSouhrn" hidden>
+          <span class="lbl">Job · summary</span>
+          <div class="list tight mt2" data-p="souhrnZakazky">
+            <div class="row"><span class="k">Client</span><span class="v muted">Client A</span></div>
+            <div class="row"><span class="k">Price</span><span class="v tab">60,000</span></div>
+            <div class="row"><span class="k">Paid</span><span class="v tab">30,000</span></div>
+            <div class="row"><span class="k">Invoiced</span><span class="v tab">30,000</span></div>
+          </div>
+        </div>
+
+        <!-- Cena je dohoda, zaplaceno je fakt; čeká je papír, po
+             splatnosti průšvih. Tři různé peníze, táž logika jako
+             v rozpadu na Cash, jen zúžená na jedinou zakázku. -->
+        <div class="deska-bok mt3" data-p="bokStavPlateb" hidden>
+          <span class="lbl">Payments · state</span>
+          <div class="list tight mt2" data-p="stavPlateb">
+            <div class="row"><span class="k">To invoice</span><span class="v tab">30,000</span></div>
+            <div class="row"><span class="k">Waiting</span><span class="v tab">0</span></div>
+            <div class="row"><span class="k">Overdue</span><span class="v tab">0</span></div>
+          </div>
+        </div>
+
+        <!-- Lhůta a co se stane po ní. Splatnost sama stojí pod QR kódem;
+             tady je následek: po splatnosti faktura začne hořet v
+             kontrolce na Cash, dokud se nezaplatí. Větu píše modul podle
+             stavu, protože podklad má lhůtu až před sebou a vystavená
+             faktura svůj den už nese. -->
+        <div class="deska-bok mt3" data-p="bokLhuta" hidden>
+          <span class="lbl">Due date · after</span>
+          <div class="pod mt2" data-p="lhutaText">
+            After the due date the invoice rings on Cash until it is paid.
+          </div>
+        </div>
+
       </div>
 
       <!-- Oznámení o hotovém úkonu. Kreslí ho modul a sám ho po čtyřech
@@ -182,8 +230,12 @@
       <div class="q-toast mt2" data-p="toast" role="status" hidden></div>
 
       <div class="prazdno" data-p="prazdno" hidden>
-        <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
-        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
+        <!-- Kresba z písma místo ryté značky: papír faktury, tuš 3
+             (docs/23-vlna4-promakanost.md, rozhodnutí 3). -->
+        <pre class="ascii" aria-hidden="true"> ________
+| . . . .|
+| . . .  |
+|__. . ._|</pre>
         <b>Nothing to invoice</b>
         No job has uninvoiced work. The draft shows up on its own once a job
         moves to handover.

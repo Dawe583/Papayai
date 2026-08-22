@@ -122,8 +122,13 @@
       </div>
 
       <div class="prazdno" data-p="prazdno" hidden>
-        <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
-        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg>
+        <!-- Kresba z písma místo ryté značky: sloupcový graf, tuš 3
+             (docs/23-vlna4-promakanost.md, rozhodnutí 3). Téma peníze,
+             tedy rok jako tři rostoucí sloupce mincí. -->
+        <pre class="ascii" aria-hidden="true"> _
+|o| _
+|o||o| _
+|o||o||o|</pre>
         <b>The year is empty so far</b>
         No paid invoice yet. The bars show up as soon as the first month
         adds up.
@@ -182,6 +187,62 @@
             Weighted is an estimate by phase, it is not added up.
           </div>
 
+        </div>
+      </div>
+
+      <!-- BOKY PLOCHY, první. Do 22. srpna měla plocha jen jeden sloupec:
+           rok, předpověď a nic vedle nich, takže na 1920 stála úzká uprostřed
+           široké desky (docs/23-vlna4-promakanost.md, rozhodnutí 5). Boky
+           nesou kontext roku, který z grafu nečteš: kolik z obratu zbývá
+           do plátcovství, co z toho sežere daň a co chodí jistého paušálem,
+           a který měsíc roční tvar rozhodl. Řádky dopisuje modul
+           (kresliRokBoky v 20-penize.js), plocha se překresluje jednou
+           při otevření. Na telefonu boky složí pod čelo samy. -->
+      <div class="deska-bok mt3" data-p="bokDPH">
+        <span class="lbl">VAT · this year</span>
+        <div class="list tight mt2" data-p="dphRozpad">
+          <div class="row"><span class="k">Turnover</span><span class="v tab">500,000</span></div>
+          <div class="row"><span class="k">Threshold</span><span class="v tab">2,000,000</span></div>
+          <div class="row"><span class="k">Left</span><span class="v tab">1,500,000</span></div>
+        </div>
+      </div>
+
+      <!-- Všechno už appka ví z nastavení, tak tu nic nepřibývá: daň jde
+           z odtoku(), režim a sazba z nastavení, paušál z péče. Je to
+           kontext roku, ne druhé hlavní číslo, proto bok a ne karta. -->
+      <div class="deska-bok mt3" data-p="bokDanPausal">
+        <span class="lbl">Tax · retainer</span>
+        <div class="list tight mt2" data-p="danPausal">
+          <div class="row"><span class="k">Flat tax</span><span class="v tab">9,984</span></div>
+          <div class="row"><span class="k">Mode</span><span class="v muted">fixed amount</span></div>
+          <div class="row"><span class="k">Retainers</span><span class="v tab">10,000 a month</span></div>
+          <div class="row"><span class="k">No retainer</span><span class="v tab">2 clients</span></div>
+        </div>
+      </div>
+
+      <!-- Jména extrémních měsíců. Graf ukazuje tvar roku, ale ne datum:
+           nejlepší a nejhorší měsíc je ten, kvůli kterému se ptám "co se
+           tehdy stalo", a to chci přečíst slovy, ne výškou sloupce.
+           Nad prázdným rokem bok schová modul celý. -->
+      <div class="deska-bok mt3" data-p="bokExtemy">
+        <span class="lbl">Best · worst</span>
+        <div class="list tight mt2" data-p="extemy">
+          <div class="row"><span class="k">Best<span class="muted"> · May</span></span><span class="v tab">200,000</span></div>
+          <div class="row"><span class="k">Worst<span class="muted"> · March</span></span><span class="v tab">27,000</span></div>
+        </div>
+      </div>
+
+      <!-- Odkazový řádek na forecast. Rok dívá zpátky a na šest měsíců
+           dopředu; runway je táž otázka posunutá na dvanáct měsíců
+           a na stav účtu, takže sem patří cesta, ne kopie čísel.
+           Šipka je táž jako u cest na Cash. -->
+      <div class="deska-bok mt3" data-p="bokCesta">
+        <span class="lbl">Further · forecast</span>
+        <div class="list cesty mt2">
+          <div class="row" data-go="vyhled">
+            <span class="k">Runway, twelve months ahead</span>
+            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
+          </div>
         </div>
       </div>
 
