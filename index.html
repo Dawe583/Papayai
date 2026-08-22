@@ -6835,7 +6835,17 @@ textarea.psaci { resize: none; line-height: 1.55; }
    ============================================================ */
 .tb .tb-radek,
 .tb .tb-polozka { position: relative; }
-.tb .tb-radek { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
+/* Přechod si nese KAŽDÝ ze dvou režimů sám, i položka seznamu, které ho
+   v appce dává pohyb.css přes .q-polozka. Dvojí zdroj jedné vlastnosti
+   je past a už jednou sklapla: vzorník preview/knihovna.html pohyb.css
+   nenačítá (má jen etalon, knihovna, tabulka a grafy), takže tam měla
+   .tb-polozka "all | 0s", kdežto tatáž položka v appce "background-color
+   | 0.15s". Stisk na pultu problikl skokem a v appce dojel, tedy dvě
+   různé součástky z jednoho souboru. Změřeno 21. srpna na obou.
+   Samotné transition-duration v :active níž na to nestačí: bez
+   transition-property se nemá co animovat. */
+.tb .tb-radek,
+.tb .tb-polozka { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
 .tb .tb-cil { color: inherit; text-decoration: none; }
 .tb .tb-cil::after {
   content: "";
@@ -16154,8 +16164,11 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
                  inputmode="search" enterkeyhint="search"
                  autocomplete="off" autocapitalize="off" spellcheck="false">
         </div>
-        <!-- Příkazy, tedy co se dá udělat. Řádky sem opisuje modul z desky
-             Actions, i s tím, jak vypadá ztlumený úkon. -->
+        <!-- Příkazy, tedy co se dá udělat. Řádky jsou opis desky Actions,
+             i s tím, jak vypadá ztlumený úkon; opisuje je povelová paleta
+             (preview/povel.js), která je taky hledá. Search si od 21. srpna
+             mezi úkony nehledá sám: dvě hledání vedle sebe se rozejdou
+             a obě dál vypadají správně (docs/20-upgrade.md, agent C4). -->
         <div class="nalezy" data-p="prikazy" hidden></div>
       </div>
 
@@ -31503,6 +31516,8 @@ window.Etalon = window.Etalon || {};
    *   dny:        true kreslí popisky dnů vlevo
    *   mesice:     true kreslí popisky měsíců nahoře
    *   sloupcuMax: strop počtu sloupců. Co se za něj nevejde, se nekreslí
+   *   trida:      další třídy na SVG. Volající tím říká, čí ta kresba
+   *               je; viz komentář u tvor() níž
    * }
    */
   function hustota(host, o) {
@@ -31537,7 +31552,14 @@ window.Etalon = window.Etalon || {};
     if (zacatek && isNaN(zacatek.getTime())) zacatek = null;
     function den(i) { return new Date(zacatek.getTime() + i * 86400000); }
 
-    var s = tvor('svg', 'kresba hustota');
+    // Vlastní třídy volajícího. Mřížka příspěvků si sem posílá
+    // "mrizka pevna" a má to dva důvody, oba mimo tenhle soubor:
+    // fragment 32-github.html nese na .mrizka pravidla starého návrhu
+    // (width: 100 %, černá tuš, popisek 17 bodů) a přebít se dají
+    // jedině pravidlem o .mrizka.pevna z grafy.css, které se skládá
+    // dřív; a projdi.js hledá kresbu jako svg.mrizka. Kresba typu je
+    // .kresba.hustota, tohle je jméno té konkrétní kresby.
+    var s = tvor('svg', 'kresba hustota' + (o.trida ? ' ' + o.trida : ''));
     atr(s, {
       width: sirka, height: vyska,
       viewBox: '0 0 ' + sirka + ' ' + vyska, role: 'img'
@@ -31862,8 +31884,13 @@ window.Etalon = window.Etalon || {};
    ============================================================
    UKÁZKA, tedy co má napsat modul
 
-   Vzorník v knihovna.html tuhle rodinu nemá a mít nemá: model se
-   nekreslí bez dat a vzorník data nemá. Ukázka proto stojí tady.
+   Vzorník v knihovna.html rodinu Deska s daty od 21. srpna MÁ a je
+   jediná živá na celém pultu: ostatní rodiny jsou sázená značka se
+   stavy z háčků, kdežto tři stavy řazení, filtr a strana jsou stav
+   MODELU, ne třída na prvku. Vzorky si proto staví tabulka.js ze sedmi
+   nijakých řádků, které si vzorník nese sám. Co v něm ale není a být
+   nemůže, je JAK SE MODEL VOLÁ z modulu obrazovky, protože pult
+   obrazovky nemá; ukázka proto stojí dál tady.
 
      var T = window.Etalon.tabulka;
 
@@ -44815,7 +44842,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Jednotka do bubliny. Kalendář příspěvků a spočítané commity
       // NEJSOU totéž číslo, tak se ani v bublině nesmí jmenovat stejně.
       jednotka: s.zdroj === 'kalendar' ? 'contribution' : 'commit',
-      popis: popisMrizky(s)
+      popis: popisMrizky(s),
+      // Jméno téhle konkrétní kresby. Typ je .kresba.hustota, ale
+      // mřížka příspěvků je v appce pojmenovaná .mrizka.pevna a to
+      // jméno drží dvě věci mimo tenhle modul: pravidla v grafy.css,
+      // která přebíjejí starý návrh z fragmentu 32-github.html
+      // (width: 100 %, černá tuš, popisek 17 bodů), a úkon v projdi.js,
+      // který kresbu hledá jako svg.mrizka.
+      trida: 'mrizka pevna'
     });
     return obal.innerHTML;
   }

@@ -581,6 +581,41 @@ const SBER_TEXTU = (podklady) => {
     return true;
   };
 
+  /* PODKLAD POD OHYBEM SE DOROLUJE, NE ZAHODÍ.
+
+     Políčko se níž zahazuje, když po ořezu měří míň než dva body, a to
+     je správně u schované zásuvky. Jenže týž ořez zahodí i podklad,
+     který na obrazovce POŘÁD JE a jen leží pod ohybem plochy, protože
+     obrazovka povyrostla. Přesně to potkalo papír reportu 21. srpna:
+     tabulka po lidech přešla na model z preview/tabulka.js a ten se na
+     402 bodech skládá na dvouřádkové položky, takže obrazovka narostla
+     a papír spadl pod hranu panelu. Změřeno: papír po ořezu měřil
+     minus 17,4 bodu a jeho text minus 26,8.
+
+     Brána to ohlásila jako "měření nenašlo podklad: papír reportu",
+     tedy správně, ale opravit se to zahozením nedá: kontrast toho textu
+     se měřit MÁ a obrazovka je delší právem. Podklad, který se ořezem
+     ztratil, se proto napřed doroluje do plochy a teprve pak se měří.
+
+     Rolování běží v celém průchodu napřed a měří se až po něm, aby se
+     nezapsaly souřadnice, které jiný posun mezitím zneplatnil. Co se
+     dorolováním dostane pod ohyb samo, se zahodí dál a je to poctivé:
+     radši políčko nezměřit, než ho vyfotit na cizím místě. */
+  document.querySelectorAll('.phone-slot').forEach(slot => {
+    const scr = slot.querySelector('.screen');
+    if (!scr) return;
+    scr.querySelectorAll('*').forEach(el => {
+      let jePodklad = false;
+      for (const dvojice of podklady) {
+        if (el.matches(dvojice[0]) || el.closest(dvojice[0])) { jePodklad = true; break; }
+      }
+      if (!jePodklad) return;
+      const c = orezano(el);
+      if (c.r - c.l >= 2 && c.b - c.t >= 2) return;
+      el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+  });
+
   const out = [];
   let poradi = 0;
   document.querySelectorAll('.phone-slot').forEach(slot => {

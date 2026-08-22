@@ -399,7 +399,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Jednotka do bubliny. Kalendář příspěvků a spočítané commity
       // NEJSOU totéž číslo, tak se ani v bublině nesmí jmenovat stejně.
       jednotka: s.zdroj === 'kalendar' ? 'contribution' : 'commit',
-      popis: popisMrizky(s)
+      popis: popisMrizky(s),
+      // Jméno téhle konkrétní kresby. Typ je .kresba.hustota, ale
+      // mřížka příspěvků je v appce pojmenovaná .mrizka.pevna a to
+      // jméno drží dvě věci mimo tenhle modul: pravidla v grafy.css,
+      // která přebíjejí starý návrh z fragmentu 32-github.html
+      // (width: 100 %, černá tuš, popisek 17 bodů), a úkon v projdi.js,
+      // který kresbu hledá jako svg.mrizka.
+      trida: 'mrizka pevna'
     });
     return obal.innerHTML;
   }

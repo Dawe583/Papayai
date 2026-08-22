@@ -1010,6 +1010,8 @@ window.Etalon = window.Etalon || {};
    *   dny:        true kreslí popisky dnů vlevo
    *   mesice:     true kreslí popisky měsíců nahoře
    *   sloupcuMax: strop počtu sloupců. Co se za něj nevejde, se nekreslí
+   *   trida:      další třídy na SVG. Volající tím říká, čí ta kresba
+   *               je; viz komentář u tvor() níž
    * }
    */
   function hustota(host, o) {
@@ -1044,7 +1046,14 @@ window.Etalon = window.Etalon || {};
     if (zacatek && isNaN(zacatek.getTime())) zacatek = null;
     function den(i) { return new Date(zacatek.getTime() + i * 86400000); }
 
-    var s = tvor('svg', 'kresba hustota');
+    // Vlastní třídy volajícího. Mřížka příspěvků si sem posílá
+    // "mrizka pevna" a má to dva důvody, oba mimo tenhle soubor:
+    // fragment 32-github.html nese na .mrizka pravidla starého návrhu
+    // (width: 100 %, černá tuš, popisek 17 bodů) a přebít se dají
+    // jedině pravidlem o .mrizka.pevna z grafy.css, které se skládá
+    // dřív; a projdi.js hledá kresbu jako svg.mrizka. Kresba typu je
+    // .kresba.hustota, tohle je jméno té konkrétní kresby.
+    var s = tvor('svg', 'kresba hustota' + (o.trida ? ' ' + o.trida : ''));
     atr(s, {
       width: sirka, height: vyska,
       viewBox: '0 0 ' + sirka + ' ' + vyska, role: 'img'

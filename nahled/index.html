@@ -6825,7 +6825,17 @@ textarea.psaci { resize: none; line-height: 1.55; }
    ============================================================ */
 .tb .tb-radek,
 .tb .tb-polozka { position: relative; }
-.tb .tb-radek { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
+/* Přechod si nese KAŽDÝ ze dvou režimů sám, i položka seznamu, které ho
+   v appce dává pohyb.css přes .q-polozka. Dvojí zdroj jedné vlastnosti
+   je past a už jednou sklapla: vzorník preview/knihovna.html pohyb.css
+   nenačítá (má jen etalon, knihovna, tabulka a grafy), takže tam měla
+   .tb-polozka "all | 0s", kdežto tatáž položka v appce "background-color
+   | 0.15s". Stisk na pultu problikl skokem a v appce dojel, tedy dvě
+   různé součástky z jednoho souboru. Změřeno 21. srpna na obou.
+   Samotné transition-duration v :active níž na to nestačí: bez
+   transition-property se nemá co animovat. */
+.tb .tb-radek,
+.tb .tb-polozka { transition: background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
 .tb .tb-cil { color: inherit; text-decoration: none; }
 .tb .tb-cil::after {
   content: "";
@@ -14982,7 +14992,8 @@ body.plochy::after { display: none; }
                      nese příkazy, tedy to, co se dá UDĚLAT, protože
                      přesně tak se chová našeptávač: napsané slovo
                      a pod ním nabídka. Nálezy zůstávají pod ním na
-                     desce, ty se prohlížejí, ne vybírají.
+                     desce, ty se prohlížejí, ne vybírají. Příkazy hledá
+                     povelová paleta z vlny 1, viz komentář u panelu.
        q-pole        drážka se změnila na obrysové pole, tedy MUI
                      TextField outlined. Pole s ikonou lupy říká, že
                      se do něj píše, i když je prázdné.
@@ -15106,8 +15117,11 @@ body.plochy::after { display: none; }
                  inputmode="search" enterkeyhint="search"
                  autocomplete="off" autocapitalize="off" spellcheck="false">
         </div>
-        <!-- Příkazy, tedy co se dá udělat. Řádky sem opisuje modul z desky
-             Actions, i s tím, jak vypadá ztlumený úkon. -->
+        <!-- Příkazy, tedy co se dá udělat. Řádky jsou opis desky Actions,
+             i s tím, jak vypadá ztlumený úkon; opisuje je povelová paleta
+             (preview/povel.js), která je taky hledá. Search si od 21. srpna
+             mezi úkony nehledá sám: dvě hledání vedle sebe se rozejdou
+             a obě dál vypadají správně (docs/20-upgrade.md, agent C4). -->
         <div class="nalezy" data-p="prikazy" hidden></div>
       </div>
 
