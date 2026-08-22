@@ -449,3 +449,35 @@ zůstává. Apple nádech je o prostoru a materiálu, ne o nové paletě.
 
 **Hodinová sazba se nevrací** a evidence hodin taky ne. Obojí je
 škrtnuté Davidovým zadáním ze 16. a 20. srpna.
+
+## Co na plánu našla revize, 22. srpna
+
+Plán proběhl a dva revizoři pak četli, co z něj v repozitáři doopravdy
+stojí. Dvě věci nesedí a je poctivější je dopsat sem než opravit
+potichu.
+
+**Seznam souborů u agenta C3 je vedle.** Plán mu dává `40-obchod`, ale
+zakázky ten modul nekreslí; kreslí je `preview/moduly/10-cas.js`, řádky
+370 a 638. Agent, který měl seznamu zakázek dát tabulku z B3, tedy
+dostal do vlastnictví soubory, ve kterých ta obrazovka není, a tabulku
+seznam nedostal. Je to nejlepší doklad, proč se vlastnictví souboru má
+před vlnou ověřit greppem, ne odvodit ze jména modulu.
+
+**B4 a doktrína si odporují o strop pohybu.** B4 žádá "žádný přechod
+není delší než 420 ms", `docs/03-design.md` staví strop na 0,45 s
+(řádky 667 a 937). Jediný přechod v repozitáři mezi těmi dvěma čísly je
+srpek skinu (`app.css:743`), a ten je na 0,45 doladěný schválně, včetně
+zpoždění paprsků sražených tak, aby poslední doběhl přesně tam.
+Doktrína má přednost, takže zůstal; kdyby měl platit plán, je to změna
+doktríny, ne oprava vady.
+
+**Knihovna se stavěla rychleji, než se nasazovala.** Vlna 1 postavila
+`tabulka.js`, `kresba.js` i `povel.js` a všechny tři prošly vlastními
+branami. Vlna 2 pak obrazovky přepsala na nové sloupce a nový vzhled,
+ale k VOLÁNÍ těch modulů na šesti slíbených místech nedošlo. Report je
+toho učebnicový případ: převzal třídu `q-tabulka`, tedy kabát z B3,
+a řazení si psal vlastní.
+
+Plyne z toho pravidlo pro příští plán: věta "Hotovo, když" se nesmí dát
+splnit tím, že modul existuje. Musí se ptát, kdo ho volá, protože jinak
+je zelená brána u knihovny a mrtvý kód v appce totéž číslo.
