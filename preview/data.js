@@ -1759,6 +1759,89 @@ window.Etalon = window.Etalon || {};
     return db.zapisy.filter(function (z) { return !z.zarazeno; });
   }
 
+  // ============================================================
+  // KALENDÁŘ (docs/25-vlna5-funkce.md, F1). Jeden pohled na to, co
+  // přichází, nad daty, která už appka má. Nic se tady neukládá a nic
+  // nového nevzniká: událost se počítá při každém volání ze čtyř zdrojů,
+  // které už mají svou obrazovku, a kalendář je jen jejich společný
+  // rejstřík podle dne.
+  // ============================================================
+
+  /** Všechny události najednou, bez ohledu na měsíc. Čtyři zdroje:
+      termín zakázky je fáze, ke které práce směřuje, splatnost faktury
+      je lhůta, termín slibu je den, na který jsem dal slovo, a pole do
+      nálezu Radaru je lhůta příležitosti zvenku.
+
+      Tvar jedné události je závazný:
+        { den, druh, nadpis, pod, kam, id }
+      den je řetězec YYYY-MM-DD, druh je datový klíč a zůstává český
+      (docs/21-slovnik.md, oddíl Klíče v datech); na displej ho překládá
+      mapa v 65-kalendar.js. kam je cíl odkazu, id je id zdrojového
+      řádku, takže export .ics má deterministické UID bez další tabulky. */
+  function sesberUdalosti() {
+    var ven = [];
+    db.zakazky.forEach(function (z) {
+      if (!z.termin) return;
+      ven.push({
+        den: z.termin, druh: 'zakazka', nadpis: z.nazev,
+        pod: jmenoKlienta(z.klient) + ', ' + FAZE[z.faze],
+        kam: 'zakazka', id: z.id
+      });
+    });
+    db.platby.forEach(function (pf) {
+      // Nesplacená vystavená faktura hlídá svoji splatnost, stejnou
+      // hromadu jako hori(), jen bez meze "po lhůtě": kalendář ptá i po
+      // lhútách, které teprve přijdou. Zaplacená je fakt a honit
+      // přestala, tu si kalendář připomínat nemá.
+      if (pf.zaplaceno || !pf.vystaveno || !pf.splatnost) return;
+      var z = pf.zakazka ? zakazka(pf.zakazka) : null;
+      ven.push({
+        den: pf.splatnost, druh: 'faktura',
+        nadpis: 'Invoice ' + (pf.cislo || ''),
+        pod: kc(pf.castka || 0) + (z ? ', ' + jmenoKlienta(z.klient) : ''),
+        kam: 'faktura', id: pf.id
+      });
+    });
+    db.sliby.forEach(function (s) {
+      if (!s.termin) return;
+      ven.push({
+        den: s.termin, druh: 'slib', nadpis: s.text,
+        pod: s.splneno ? 'fulfilled' : 'open',
+        kam: 'sliby', id: s.id
+      });
+    });
+    radarStav().nalezy.forEach(function (n) {
+      // Lhůta nálezu smí chybět (lovec/schema.json nese do: null).
+      // Bez dne není co do kalendáře psát a vymyslet ho by bylo horší
+      // než mlčet.
+      if (!n.do) return;
+      ven.push({
+        den: n.do, druh: 'nalez', nadpis: n.nadpis,
+        pod: n.zdroj || '', kam: 'radar', id: n.id
+      });
+    });
+    // Řetězce YYYY-MM-DD se dají řadit přímo, nedává se v tom spletít
+    // časové pásmo.
+    return ven.sort(function (a, b) {
+      return a.den < b.den ? -1 : (a.den > b.den ? 1 : 0);
+    });
+  }
+
+  /** Události jednoho měsíce. Argument je první den měsíce jako Datum;
+      bez něj se počítá s tím aktuálním. Obrazovka kalendáře volá s
+      měsícem z přepínačů, boky si berou udalostiVse() níž. */
+  function udalosti(m) {
+    var m0 = m || new Date(dnes().getFullYear(), dnes().getMonth(), 1);
+    return sesberUdalosti().filter(function (u) {
+      return stejnyMesic(zDne(u.den), m0);
+    });
+  }
+
+  /** Totéž přes všechny měsíce, pro boky Upcoming a This week. */
+  function udalostiVse() {
+    return sesberUdalosti();
+  }
+
   /** Hledání přes všechno. Skupina nálezů se jmenuje po sekci, do které
       řádek vede, aby bylo z nadpisu vidět, kam ťuknutí povede. Rozhodnutí
       vlastní sekci nemají; jméno skupiny ale jde na displej přímo, takže
@@ -3852,6 +3935,8 @@ window.Etalon = window.Etalon || {};
     prvniVolnyTyden: prvniVolnyTyden, pausalniPrijem: pausalniPrijem,
     peceBezPausalu: peceBezPausalu, terminovnik: terminovnik, hori: hori, dnesek: dnesek,
     nezarazene: nezarazene, hledej: hledej,
+    // Kalendář. Jeden pohled na čtyři zdroje, viz oddíl výš.
+    udalosti: udalosti, udalostiVse: udalostiVse,
     historieFazi: historieFazi,
 
     // Lidé. Profil se čte přes ja(), nikdy z db.nastaveni.ja přímo:

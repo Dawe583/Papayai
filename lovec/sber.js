@@ -53,10 +53,14 @@ const hlidac = require('./zdroje/hlidac');
 const res = require('./zdroje/res');
 const smlouvy = require('./zdroje/smlouvy');
 const rss = require('./zdroje/rss');
+// Portály (docs/25-vlna5-funkce.md, F2): hledání na soukromých trzích
+// přes Serper. Nepovinný jako ostatní podkladové zdroje; bez klíče
+// vrátí preskoceno a běh pokračuje.
+const portaly = require('./zdroje/portaly');
 
 /* Pořadí je schválně od nejdůležitějšího. Když dojde čas práce v Actions,
    ať chybí termíny, ne zakázky. */
-const ZDROJE = [hlidac, res, smlouvy, rss];
+const ZDROJE = [hlidac, res, smlouvy, rss, portaly];
 
 /* Mezi zdroji se čeká, i když každý mluví s jiným serverem. Je to laciné
    (běh je týdenní) a drží to jedno pravidlo: agent nikdy nespěchá. */

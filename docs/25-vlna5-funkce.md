@@ -22,7 +22,7 @@ Vlastni: `preview/screens/37-kalendar.html`, `preview/moduly/65-kalendar.js`,
 
 ### Data: jedna funkce, jeden tvar
 
-Do data.js pribyde `D.udalosti()` — vrati pole udalosti pro mesic:
+Do data.js pribyde `D.udalosti()` - vrati pole udalosti pro mesic:
 
 | Druh | Odkud | Znaceni |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ zostavaji ceske (datove klice), zobrazuje se mapa jako vsude.
   download) ze vsech udalosi viditelneho mesice. VEVENT s UID
   deterministickym (druh+id), DTSTART celodenni. Bez knihovny.
 - Boky na 1920: Upcoming (nejblizsich 5), This week (pocet podle
-  druhu), Legend (vysvetleni znaceni) — strojackske popisky SEKCE.
+  druhu), Legend (vysvetleni znaceni) - strojackske popisky SEKCE.
 - Prazdny mesic: ASCII kresba + veta "Nothing planned this month."
 
 Hotovo kdyz: build, check, projdi, stul zelené; kalendar ukaze fazi
@@ -110,7 +110,7 @@ beze zmeny). Uprava je tedy zapojeni a dokumentace:
 - lovec.yml: promenne OPENROUTER_API_KEY a PRIME_* do sekce env
   jobs, kde je dnes ANTHROPIC_API_KEY; komentar proc jeden beh jeden
   klic (mozek.js prostredi() to jiz vynucuje).
-- README: oddil "Beh na OpenRouteru" — co nastavit, jak vyzkouset
+- README: oddil "Beh na OpenRouteru" - co nastavit, jak vyzkouset
   nasucho s podstrcenou binarkou, jak precist chybu modelu.
 - nasucho: kontrola, ze prostredi() pusti OPENROUTER_API_KEY jen pri
   provider=openrouter a ze prelozModel() necha "0x-alpha" byt.
@@ -123,6 +123,6 @@ README popisuje postup po kroku.
 ## Pořadí
 
 Tri agenti soubězne s vlnou 5A (soubory se neprekryvaji; data.js patri
-F1, build.py patri D2 — F1 build.py nepotrebuje, skeleton je
+F1, build.py patri D2 - F1 build.py nepotrebuje, skeleton je
 zaregistrovaný). Závěrečná vlna C: všechny brány nad celkem, snimky,
 review proti tomuto zadání, push na main.

@@ -218,7 +218,9 @@
        knihovnu, tak se do něj nová součástka musí dopsat. */
     .q-prikaz-radek input, .q-prikaz-polozka, .q-kombo-vstup, .q-den,
     .q-vizitka-spoust, .q-prepazka-tah, .q-toggle, .q-sbaleni-hlava,
-    .q-bocnice-polozka):is(:focus-visible, .je-zaostreno) {
+    .q-bocnice-polozka,
+    /* Rodiny z vlny D4 (docs/24-vlna5-design.md). */
+    .q-toggle-skupina-polozka):is(:focus-visible, .je-zaostreno) {
   outline: var(--w-m) solid var(--prstenec) !important;
   outline-offset: 2px !important;
   z-index: 10;
@@ -231,7 +233,8 @@
    ukazatel). Kde je vypnutý jen text, sáhne se po --ink-vyp. */
 .q-vyp,
 :is(.q-btn, .q-fab, .q-chip, .q-segment, .q-tab, .q-strana, .q-vypinac,
-    .q-zatrzitko, .q-radio, .q-jezdec, .q-pole, .q-vyber):disabled,
+    .q-zatrzitko, .q-radio, .q-jezdec, .q-pole, .q-vyber,
+    .q-toggle-skupina-polozka):disabled,
 :is(.q-btn, .q-fab, .q-chip, .q-segment, .q-tab, .q-strana, .q-vypinac,
     .q-zatrzitko, .q-radio, .q-jezdec, .q-pole, .q-vyber)[aria-disabled="true"] {
   opacity: var(--vyp-kryti);
@@ -771,7 +774,16 @@
 .q-karta-hlava .telo { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
 .q-karta-hlava .nadpis { font-size: var(--t4); line-height: var(--t4-lh); font-weight: 500; }
 .q-karta-hlava .podnadpis { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
-.q-karta-telo { padding: 12px; flex: 1; }
+/* Tělo karty 16/20/16/24 (vlna 5A, docs/24-vlna5-design.md, D1):
+   do stran 16 jako řádek seznamu, nahoře 20, dole 24, aby pata karty
+   měla vzduch. Dřív stálo 12 na všech stranách, což bylo těsné proti
+   odsazení řádku seznamu 16 a karty působily stlačeně. Poslední dítě
+   si nuluje spodní margin, aby 24 bylo skutečně spodek. Výška karty
+   není v žebříku tvarů brány shoda.js (měří komponenty na obrazovkách,
+   kde stojí), ale laťky prázdna a přetečení ve stul.js ano, měřeno
+   po změně, nula problémů. */
+.q-karta-telo { padding: 20px 16px 24px; flex: 1; }
+.q-karta-telo > :last-child { margin-bottom: 0; }
 .q-karta-pata { display: flex; align-items: center; gap: var(--u); padding: 8px 12px; }
 .q-karta-pata.vpravo { justify-content: flex-end; }
 /* Obraz karty. MUI CardMedia nemá vlastní výšku, tu určuje obrázek;
@@ -2402,6 +2414,77 @@
 .q-vizitka .telo { margin-top: var(--u); font-size: var(--t5); line-height: var(--t5-lh); color: var(--ink-2); }
 .q-vizitka .pata { margin-top: var(--u); font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
 
+/* Vizitka živá, kterou vyrábí preview/soucastky.js u prvku se značkou
+   data-karta (HoverCard z Radixu 1.1.23, vlna D4). Statická .q-vizitka
+   výš je tvar, tahle je tentýž tvar zavěšený na okno: position fixed,
+   v <body>, umístěná nad spoušť.
+
+   Příchod jede přechodem, ne animací, protože otevírání řídí vrstva
+   dvoufázově (prvek se ukáže, pak dostane třídu), tatáž mechanika jako
+   u plovoucí bubliny níž. Animation both ze statického tvaru se proto
+   tady ruší, aby o dvě pravidla nestálo proti sobě. */
+.q-vizitka.plovouci {
+  position: fixed;
+  z-index: 1500;
+  animation: none;
+  opacity: 0;
+  transform: translateY(-4px) scale(0.96);
+  transition: opacity var(--t-stav) var(--ease-out), transform var(--t-stav) var(--ease-out);
+}
+.q-vizitka.plovouci.je-otevreno { opacity: 1; transform: none; }
+
+/* ===== POPOVER. .q-popover, Radix Popover =====
+
+   @radix-ui/react-popover 1.1.23, vlna D4 (docs/24-vlna5-design.md).
+   Panel na kotvě: otevře ho tlačítko, zavře Escape i ťuknutí vedle,
+   zaostření se při zavření vrací na spoušť; to všechno drží
+   preview/soucastky.js (vrstva bez pasti, role dialog z balíčku).
+
+   Vedle .q-vyskok, který už stojí o kus výš: vyskok je MUI tvar bez
+   chování a bez kotvy, tahle rodina má polohu vůči spoušti ve svých
+   třídách (.dole pod kotvou, .nade nad ní). Mezera 8 mezi spouští
+   a panelem je svislá obdoba odstupu bubliny od terče (doktrína
+   katalogu, ODSTUP_BUBLINY v soucastky.js).
+
+   Příchod 225 ms enteringScreen (--t-plocha-in), odchod 195
+   leavingScreen (--t-plocha-out): pomalejší příchod, rychlejší odchod,
+   stejně jako u plachty a zásuvky. Výchozí bod přechodu je horní levý
+   roh, protože panel visí pod spouštěním; varianta .nade si ho
+   překlápí. */
+.q-popover {
+  position: absolute;
+  z-index: 1200;
+  min-width: 180px;
+  max-width: 300px;
+  padding: 12px;
+  border-radius: var(--r-m);
+  background: var(--plocha-1);
+  color: var(--ink);
+  box-shadow: var(--e-8);
+  transform-origin: top left;
+  opacity: 0;
+  transform: translateY(-4px) scale(0.96);
+  transition: opacity var(--t-plocha-out) var(--ease-in),
+              transform var(--t-plocha-out) var(--ease-in);
+}
+.skin-noc .q-popover { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
+.q-popover.dole { top: calc(100% + 8px); left: 0; }
+.q-popover.nade { bottom: calc(100% + 8px); left: 0; transform-origin: bottom left; transform: translateY(4px) scale(0.96); }
+.q-popover.je-otevreno {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--t-plocha-in) var(--ease-out),
+              transform var(--t-plocha-in) var(--ease-out);
+}
+.q-popover > .nadpis {
+  font-size: var(--t6);
+  line-height: var(--t6-lh);
+  letter-spacing: var(--t6-ls);
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+}
+
 /* ===== POSUV. .q-posuv, shadcn ScrollArea =====
 
    @radix-ui/react-scroll-area 1.2.18. Balíček skrývá systémový
@@ -2410,12 +2493,14 @@
    ::-webkit-scrollbar a příslušenství Radixu (výpočet polohy palce)
    by v jednom souboru bez Reactu stálo víc, než co vrátí.
 
-   Palec je 6 bodů široký, tedy Radix scrollbar size. Dráha je
-   průhledná, protože rám kolem obsahu má nést obsah, ne kolejnice.
+    Palec je 6 bodů široký, tedy Radix scrollbar size, a barvu bere
+    z --ink-3 (zadání D4: palec ve stupni tuše, žádná nová barva;
+    --track z etalonu nechává kolejím etalonových pruhů). Dráha je
+    průhledná, protože rám kolem obsahu má nést obsah, ne kolejnice.
 
-   Rozdíl proti .q-stinovana, která už v knihovně je: ta okraje maskuje
-   a posuvník nekreslí vůbec. Obojí je odpověď na tutéž otázku a liší se
-   tím, jestli má být poznat, kolik obsahu zbývá. */
+    Rozdíl proti .q-stinovana, která už v knihovně je: ta okraje maskuje
+    a posuvník nekreslí vůbec. Obojí je odpověď na tutéž otázku a liší se
+    tím, jestli má být poznat, kolik obsahu zbývá. */
 /* Pohyb rolující plochy JE rolování, ne přechod: proto scroll-behavior
    a ne transition. Skok na kotvu nebo na zaostřený prvek tak dojede,
    místo aby se obsah přesekl. */
@@ -2425,11 +2510,11 @@
   overscroll-behavior: contain;
   scroll-behavior: smooth;
   scrollbar-width: thin;
-  scrollbar-color: var(--plocha-4) transparent;
+  scrollbar-color: var(--ink-3) transparent;
 }
 .q-posuv::-webkit-scrollbar { width: 6px; height: 6px; }
 .q-posuv::-webkit-scrollbar-track { background: transparent; }
-.q-posuv::-webkit-scrollbar-thumb { border-radius: var(--r-plny); background: var(--plocha-4); }
+.q-posuv::-webkit-scrollbar-thumb { border-radius: var(--r-plny); background: var(--ink-3); }
 .q-posuv.vodorovny { overflow-x: auto; overflow-y: hidden; }
 
 /* ===== PŘEPÁŽKA. .q-prepazka, shadcn Resizable =====
@@ -2510,19 +2595,102 @@
 .q-toggle[disabled] { color: var(--ink-vyp); cursor: default; }
 .q-toggle.siroka { width: auto; padding: 0 12px; gap: var(--u); grid-auto-flow: column; font: inherit; font-size: var(--t5); line-height: var(--t5-lh); }
 
+/* ===== PŘEPÍNACÍ SKUPINA. .q-toggle-skupina, Radix ToggleGroup =====
+
+   @radix-ui/react-toggle-group 1.1.19, vlna D4 (docs/24-vlna5-design.md).
+   Je to klopka opakovaná vedle sebe nad jedním putovním tabindexem:
+   chování (šipky, Enter, radiogroup u jednoho výběru a aria-pressed
+   u víc výběrů) drží preview/soucastky.js, značka data-prepinac;
+   tady je tvar.
+
+   OD .q-segmentů SE LIŠÍ STAVBOU. Segmenty jsou MUI ToggleButtonGroup,
+   sousedé slepení do jednoho rámu. Tahle rodina je recept shadcn:
+   tichý podklad obalu a samostatné položky, z nichž vybraná nese plochu
+   1 a stín. Dvě odpovědi na dvě otázky: segment říká "jsem přepínač
+   pohledu", tahle skupina říká "vyber jednu nebo víc voleb".
+
+   VYBRANÁ POLOŽKA ČTE OBA ATRIBUTY. aria-checked i aria-pressed kreslí
+   totéž, protože soucastky.js zapisuje obojí najednou (důvod je u něj):
+   odečítač chce checked u rádia, starší značky nesou pressed.
+
+   Stín vybrané položky je --e-1, tedy stupeň ze žebříku. V Noci stín
+   nekreslí a hloubku nese vlasová linka, stejně jako u papíru výš. */
+.q-toggle-skupina {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--r-m);
+  background: var(--plocha-2);
+}
+.q-toggle-skupina.obrys {
+  background: none;
+  border: var(--w-s) solid var(--rule-d);
+}
+.q-toggle-skupina-polozka {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--u);
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--r-s);
+  background: none;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--t-stav) var(--ease-inout),
+              color var(--t-stav) var(--ease-inout),
+              transform var(--t-stisk, 0.08s) var(--press, cubic-bezier(0.4, 0, 0.2, 1));
+}
+/* Cíl dotyku. Kresba 36 jako u záložek, dosah 44 bere neviditelný
+   pruh přes ::after; jinak by skupina filtrů byla pro prst netrefitelná. */
+.q-toggle-skupina-polozka::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--dotyk);
+  transform: translateY(-50%);
+}
+.q-toggle-skupina-polozka > svg { width: 18px; height: 18px; flex: none; }
+.q-toggle-skupina-polozka.je-najeti { background: var(--dotek); color: var(--ink-2); }
+.q-toggle-skupina-polozka:active, .q-toggle-skupina-polozka.je-stisk { transform: scale(0.96); }
+.q-toggle-skupina-polozka[aria-checked="true"],
+.q-toggle-skupina-polozka[aria-pressed="true"] {
+  background: var(--plocha-1);
+  color: var(--ink);
+  box-shadow: var(--e-1);
+}
+.skin-noc .q-toggle-skupina-polozka[aria-checked="true"],
+.skin-noc .q-toggle-skupina-polozka[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 var(--w-s) var(--rule-d);
+}
+
 /* ===== SBALENÍ. .q-sbaleni, shadcn Collapsible =====
 
    @radix-ui/react-collapsible 1.1.20. Proti harmonice (.q-harmonika)
    je to jeden oddíl bez sousedů a bez rámu: harmonika je seznam, který
    se otevírá po jednom, sbalení je jedna věc, která se schová.
 
-   Výšku obsahu nikdo předem nezná, takže ji balíček měří a zapisuje do
-   proměnné (--radix-collapsible-content-height, :133). Tady se ta
-   proměnná jmenuje --vyska a plní ji preview/soucastky.js; když skript
-   neběží, obsah zůstane zavřený a nic se nerozbije.
+   VÝŠKA SE NEŘEŠÍ MAX-HEIGHT ANI MĚŘENÍM, ale mřížkou. Od vlny D4
+   (docs/24-vlna5-design.md) je tělo grid s řádkem 0fr a otevřením jde
+   na 1fr: fr se přechází stejně jako jakákoli jiná hodnota a znamená
+   "skutečná výška obsahu", kterou dřív měřil skript do --vyska.
+   Radix si výšku měří taky (--radix-collapsible-content-height, :133),
+   tady to umí prohlížeč sám, takže soucastky.js přepíná jen třídu
+   a žádné číslo mezi skriptem a stylem neputuje. Vnitřek nese
+   min-height: 0, bez něj by mřížkový řádek nesplaskl pod obsah,
+   a overflow: hidden, který ořezává při zavírání.
 
-   Doba 375 je MUI complex, tedy nejdelší, co doktrína povoluje: obsah,
-   který se rozbaluje, ujede delší dráhu než podbarvení řádku. */
+   Doba 375 (--t-slozite) zůstává: je to MUI complex, tedy nejdelší,
+   co doktrína povoluje, a obsah, který se rozbaluje, ujede delší dráhu
+   než podbarvení řádku. */
 .q-sbaleni { border-radius: var(--r-m); }
 .q-sbaleni-hlava {
   display: flex;
@@ -2540,19 +2708,33 @@
   font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: color var(--t-stav) var(--ease-inout);
+  transition: color var(--t-stav) var(--ease-inout),
+              transform var(--t-stisk, 0.08s) var(--press, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .q-sbaleni-hlava .sipka { margin-left: auto; display: flex; color: var(--ink-3); transition: transform var(--t-stav) var(--ease-inout); }
 .q-sbaleni-hlava[aria-expanded="true"] .sipka { transform: rotate(180deg); }
+.q-sbaleni-hlava:active { transform: scale(0.99); }
 .q-sbaleni-telo {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height var(--t-slozite) var(--ease-inout),
-              opacity var(--t-stav) var(--ease-inout);
+  display: grid;
+  grid-template-rows: 0fr;
   opacity: 0;
+  transition: grid-template-rows var(--t-slozite) var(--ease-inout),
+              opacity var(--t-stav) var(--ease-inout);
 }
-.q-sbaleni-telo.je-otevreno { max-height: var(--vyska, 400px); opacity: 1; }
-.q-sbaleni-telo .vnitrek { padding: 0 0 12px; font-size: var(--t5); line-height: var(--t5-lh); color: var(--ink-2); }
+.q-sbaleni-telo.je-otevreno { grid-template-rows: 1fr; opacity: 1; }
+/* Odsazení obsahu NENÍ padding na vnitřku: padding se počítá do
+   nejmenší velikosti dráhy i tehdy, když je prvek klipovaný a
+   min-height má nulu, a zavřený oddíl by proto nezplaskl do nuly
+   (měřeno: zbylo 12 bodů). Pseudoprvek s pevnou výškou je obsah jako
+   každý jiný, ten se ořízne úplně. */
+.q-sbaleni-telo > .vnitrek {
+  min-height: 0;
+  overflow: hidden;
+  font-size: var(--t5);
+  line-height: var(--t5-lh);
+  color: var(--ink-2);
+}
+.q-sbaleni-telo > .vnitrek::after { content: ""; display: block; height: 12px; }
 
 /* ===== POMĚR STRAN. .q-pomer, shadcn AspectRatio =====
 
@@ -2734,4 +2916,11 @@
   .q-toggle[aria-pressed="true"]:hover { background: var(--vybrano); }
   .q-bocnice-polozka:hover { background: var(--dotek); }
   .q-sbaleni-hlava:hover { color: var(--akcent); }
+  /* Rodiny z vlny D4. Najetí na přepínací skupině se vztahuje jen na
+     nevybranou položku: vybraná má plnou plochu a stín a podbarvení
+     najetím by ji přebilo, protože tenhle blok stojí na konci souboru. */
+  .q-toggle-skupina-polozka:not([aria-checked="true"]):not([aria-pressed="true"]):hover {
+    background: var(--dotek);
+    color: var(--ink-2);
+  }
 }

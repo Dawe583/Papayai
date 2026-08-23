@@ -16,15 +16,17 @@
    stáhly do scratchpadu (npm pack) a v repozitáři z nich neleží ani
    jeden soubor, což je zákaz z téhož rozhodnutí.
 
-     @radix-ui/react-focus-scope        1.1.16   past na zaostření
-     @radix-ui/react-dismissable-layer  1.1.19   vrstva a její stoh
-     @radix-ui/react-roving-focus       1.1.19   putovní tabindex
-     @radix-ui/react-menu               2.1.24   hledání psaním
-     @radix-ui/react-tooltip            1.2.16   sdílené zpoždění skupiny
-     @radix-ui/react-hover-card         1.1.23   zpoždění vizitky
-     @radix-ui/react-collapsible        1.1.20   sbalený oddíl
-     @radix-ui/react-toggle             1.1.18   dvoustavové tlačítko
-     @radix-ui/react-toggle-group       1.1.19   segmenty nad putovním tabindexem
+      @radix-ui/react-focus-scope        1.1.16   past na zaostření
+      @radix-ui/react-dismissable-layer  1.1.19   vrstva a její stoh
+      @radix-ui/react-roving-focus       1.1.19   putovní tabindex
+      @radix-ui/react-menu               2.1.24   hledání psaním
+      @radix-ui/react-tooltip            1.2.16   sdílené zpoždění skupiny
+      @radix-ui/react-hover-card         1.1.23   zpoždění vizitky
+      @radix-ui/react-collapsible        1.1.20   sbalený oddíl
+      @radix-ui/react-toggle             1.1.18   dvoustavové tlačítko
+      @radix-ui/react-toggle-group       1.1.19   segmenty nad putovním tabindexem
+      @radix-ui/react-popover            1.1.23   panel bez pasti, s návratem
+      react-day-picker                  10.0.1    mapa kláves kalendáře
 
    JE TO NÁŘADÍ, NE MODUL. Nekreslí obsah a nic si nepamatuje mezi
    sezeními. Vystavuje se na window.Etalon.soucastky a hlavně se
@@ -32,8 +34,10 @@
    Značka je datový atribut, protože ten unese jméno chování i jeho
    nastavení, a hlavně ho vidí ten, kdo čte fragment obrazovky:
 
-     data-vrstva="dialog|nabidka|plachta|zasuvka|vyskok"
-                          plocha, která se dá zavřít Escapem a ťuknutím vedle
+     data-vrstva="dialog|nabidka|plachta|zasuvka|vyskok|popover"
+                          plocha, která se dá zavřít Escapem a ťuknutím vedle;
+                          popover je táž vrstva bez pasti, jen s návratem
+                          zaostření na spoušť
      data-otevre="#id"    tlačítko, které tu plochu otevře
      data-zavre           tlačítko uvnitř plochy, které ji zavře
      data-putovni="vodorovne|svisle|obe"   putovní tabindex ve skupině
@@ -43,6 +47,18 @@
      data-napovedy        obal, který sdílené zpoždění drží
      data-sbaleni         hlava sbaleného oddílu (Collapsible)
      data-klopka          dvoustavové tlačítko (Toggle)
+     data-prepinac="jeden|vice"
+                          přepínací skupina nad putovním tabindexem
+                          (ToggleGroup): jeden výběr je radiogroup,
+                          víc výběrů flipuje aria-pressed
+     data-karta="#id"     vizitka (HoverCard) u prvku; obsah vezme klon
+                          prvku, na který značka ukazuje, zpoždění sdílí
+                          se ve skupině jako u bubliny
+     data-kalendar        klávesnice kalendáře: šipky a Home/End jdou přes
+                          putovní tabindex mřížky, PageUp a PageDown předají
+                          úkon přepínači měsíce
+     data-kalendar-krok="-1|1"  tlačítko přepínače měsíce, kterému
+                          PageUp/PageDown předává
 
    POHYB SE NIKDY NEVYPÍNÁ. Systémové snížení pohybu appka vědomě
    ignoruje, je to dvakrát zapsané rozhodnutí majitele appky
@@ -76,6 +92,14 @@ window.Etalon = window.Etalon || {};
   var PRODLEVA_NAPOVEDY = 700;
   var PRESKOK_NAPOVEDY = 300;
   var OKNO_PSANI = 1000;
+
+  /* Vizitka. Zadání D4 (docs/24-vlna5-design.md) žádá zpoždění otevření
+     kolem 200 ms, sdílené ve skupině; dvě stovky je zároveň enterDelay,
+     který má MUI Tooltip.js. Na zavření 300 ms se shodne
+     react-hover-card:33 (closeDelay) s přeskokem nápovědy, takže se
+     sdílí jeden časovač i jedna vlajka prodlevy s oddílem výš: další
+     vizitka ani bublina ve stejné skupině nečekají, první ano. */
+  var PRODLEVA_VIZITKY = 200;
 
   /* Odsazení bubliny od terče. Doktrína, ne balíček: 14 bodů je
      docs/03-design.md, katalog, řádek Popisek (Tooltip). */
@@ -383,6 +407,14 @@ window.Etalon = window.Etalon || {};
       zeStohu(zaznam);
       if (zaznam.spoust) zaznam.spoust.setAttribute('aria-expanded', 'false');
       if (pustPast) { pustPast(); pustPast = null; }
+      else if (volby.vratit && zaznam.spoust && zaznam.spoust.isConnected) {
+        /* Vrstva bez pasti zaostření nehlídá, ale vracet ho musí stejně:
+           Popover v react-popover posílá zaostření zpátky na spoušť při
+           každém zavření, ať je to Escape, ťuknutí vedle nebo položka
+           uvnitř. Bez toho by klávesnice po zavřeném panelu spadla
+           na body. */
+        zaostri(zaznam.spoust, false);
+      }
       var doba = dobaOdchodu(el);
       casovacOdchodu = window.setTimeout(function () {
         if (!el.classList.contains('je-otevreno')) el.hidden = true;
@@ -464,6 +496,10 @@ window.Etalon = window.Etalon || {};
 
   function putovni(skupina, volby) {
     volby = volby || {};
+    /* Idempotence. Skupina může dostat putovní tabindex dvěma cestami,
+       značkou u sebe a od kalendáře nad svou mřížkou; bez hlídky by se
+       posluchač klávesnice navěsil dvakrát a šipka by dělala dva kroky. */
+    if (putovniMapa.has(skupina)) return putovniMapa.get(skupina);
     var osa = volby.osa || skupina.getAttribute('data-putovni') || 'vodorovne';
     var smycka = skupina.getAttribute('data-putovni-smycka') !== 'ne';
 
@@ -724,14 +760,147 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // VIZITKA ŽIVÁ
+  //
+  // Přepis HoverCard z react-hover-card:1.1.23. Mechanika je táž jako
+  // u bubliny výš: plocha nad stránkou otevřená najetím nebo
+  // zaostřením, zavřená odjezdem a Escapem, se sdíleným zpožděním
+  // skupiny. Liší se obsahem a tím i tím, jak k němu přichází: vizitka
+  // unese strukturu, takže si ji vezme KLONEM prvku, na který ukazuje
+  // značka data-karta. Vzorník tak má tvar karty jednou jako statickou
+  // ukázku a appka píše obsah jednou na jednom místě.
+  //
+  // Role tooltip je ze zadání D4; spoušť pak nese aria-describedby,
+  // aby věta u tlačítka měla kam mířit, když kartu čte odečítač.
+  //
+  // KARTA DĚDÍ SKIN SPOUŠTĚ. Leží v <body>, kde skin nemá, a ve vzorníku
+  // stojí panel Den vedle panelu Noc; bez přepsání by karta otevřená
+  // z Noci dojela vybarvená pro Den.
+  // ============================================================
+
+  function vizitka(terc) {
+    var vzor = document.querySelector(terc.getAttribute('data-karta'));
+    if (!vzor) return;
+    var skupina = skupinaProNapovedu(terc);
+    var karta = null;
+    var casovac = 0;
+    var zaznamVrstvy = null;
+
+    function otevri() {
+      if (karta) return;
+      karta = vzor.cloneNode(true);
+      karta.removeAttribute('id');
+      karta.removeAttribute('hidden');
+      karta.classList.remove('je-otevreno');
+      /* Klon žije svým životem nad stránkou: nesmí nést identifikátory
+         vzoru ani háčky stavů vzorníku (.je-najeti a spol.), jinak by
+         ukázka stavu přeběhla do živé karty. */
+      [].slice.call(karta.querySelectorAll('[id]')).forEach(function (p) { p.removeAttribute('id'); });
+      [].slice.call(karta.querySelectorAll('.je-najeti, .je-stisk, .je-zaostreno')).forEach(function (p) {
+        p.classList.remove('je-najeti', 'je-stisk', 'je-zaostreno');
+      });
+      karta.setAttribute('role', 'tooltip');
+      karta.id = 'vizitka-' + (++poradiBubliny);
+      karta.classList.add('plovouci');
+      var skin = terc.closest('.skin-noc');
+      if (skin) karta.classList.add('skin-noc');
+      document.body.appendChild(karta);
+      umistiBublinu(karta, terc);
+      // Třída se sází až po umístění, aby příchod nejel z místa, kde
+      // karta být nemá; stejný dvaakrát fáze jako u bubliny.
+      karta.getBoundingClientRect();
+      karta.classList.add('je-otevreno');
+      terc.setAttribute('aria-describedby', karta.id);
+      skupina.otevrena = terc;
+      window.clearTimeout(skupina.casovac);
+      skupina.prodleva = false;
+      zaznamVrstvy = { el: karta, spoust: terc, escape: true, mimo: false,
+        zavri: function () { zavri(); } };
+      doStohu(zaznamVrstvy);
+    }
+
+    function zavri() {
+      window.clearTimeout(casovac);
+      if (!karta) return;
+      if (zaznamVrstvy) { zeStohu(zaznamVrstvy); zaznamVrstvy = null; }
+      terc.removeAttribute('aria-describedby');
+      var mizi = karta;
+      karta = null;
+      mizi.classList.remove('je-otevreno');
+      window.setTimeout(function () {
+        if (mizi.parentNode) mizi.parentNode.removeChild(mizi);
+      }, dobaOdchodu(mizi));
+      if (skupina.otevrena === terc) skupina.otevrena = null;
+      window.clearTimeout(skupina.casovac);
+      skupina.casovac = window.setTimeout(function () {
+        skupina.prodleva = true;
+      }, PRESKOK_NAPOVEDY);
+    }
+
+    function najeti() {
+      window.clearTimeout(casovac);
+      if (!skupina.prodleva) { otevri(); return; }
+      casovac = window.setTimeout(otevri, PRODLEVA_VIZITKY);
+    }
+
+    terc.addEventListener('pointerenter', function (e) {
+      if (e.pointerType === 'touch') return;
+      najeti();
+    });
+    terc.addEventListener('pointerleave', zavri);
+    terc.addEventListener('focus', function () {
+      // Klávesnice čekat nemá, stejně jako u bubliny.
+      if (terc.matches(':focus-visible')) otevri();
+    });
+    terc.addEventListener('blur', zavri);
+  }
+
+  // ============================================================
+  // KALENDÁŘ, KLÁVESNICE
+  //
+  // Mapa kláves je z react-day-picker 10.0.1: šipky mění den po dnech
+  // a týdnech, Home a End jdou na kraj, PageUp a PageDown mění měsíc.
+  // Šipky i Home/End obstarává putovní tabindex nad mřížkou, protože
+  // mřížka je sedm sloupců a šipka vodorovně je sousední buňka; tenhle
+  // oddíl tedy řeší jen to, co přesahuje jeden měsíc:
+  //
+  //   PageUp/PageDown předají úkon tlačítku s značkou
+  //   data-kalendar-krok="-1" resp. "1", tedy témuž tlačítku, které
+  //   měsíc přepíná kliknutím. Skript tím NIC NEKRESLÍ: obsah mřížky
+  //   generuje ten, komu kalendář patří (obrazovka, modul), nářadí jen
+  //   směruje klávesy.
+  //
+  // Zachytávací fáze a stopPropagation jsou nutné: chůze šipkami níž
+  // mapuje PageUp na "první prvek", což je v kalendáři jiný úkon.
+  // ============================================================
+
+  function kalendar(obal) {
+    var mrizka = obal.querySelector('.q-kalendar-mrizka') || obal;
+    if (!mrizka.hasAttribute('data-putovni')) {
+      mrizka.setAttribute('data-putovni', 'obe');
+      mrizka.setAttribute('data-putovni-prvek', '.q-den');
+    }
+    if (!putovniMapa.has(mrizka)) putovni(mrizka);
+    mrizka.addEventListener('keydown', function (e) {
+      if (e.key !== 'PageUp' && e.key !== 'PageDown') return;
+      var krok = obal.querySelector('[data-kalendar-krok="' + (e.key === 'PageUp' ? '-1' : '1') + '"]');
+      if (!krok) return;
+      e.preventDefault();
+      e.stopPropagation();
+      krok.click();
+    }, true);
+  }
+
+  // ============================================================
   // SBALENÝ ODDÍL, DVOUSTAVOVÉ TLAČÍTKO
   //
   // Collapsible z react-collapsible:1.1.20. Hlava nese aria-expanded
-  // a aria-controls (:66 a :67), tělo se otevírá na svou skutečnou
-  // výšku, kterou si balíček měří do vlastní proměnné
-  // (--radix-collapsible-content-height, :133). Tady se jmenuje
-  // --vyska a čte ji knihovna.css, protože přechod na max-height bez
-  // čísla nejede.
+  // a aria-controls (:66 a :67). Balíček měří výšku obsahu do vlastní
+  // proměnné (--radix-collapsible-content-height, :133); tady se od
+  // vlny D4 (docs/24-vlna5-design.md) měření odpouští úplně: tělo je
+  // mřížka s řádkem 0fr a otevřením jde na 1fr, takže přechod jede na
+  // skutečnou výšku bez jediného čísla ve skriptu. Skript tak přepíná
+  // jen třídy a atributy, kresba zůstává v knihovna.css.
   //
   // Toggle z react-toggle:1.1.18 je proti tomu jeden řádek: klikne se,
   // překlopí se aria-pressed a data-state (:25 a :26). Stav nese
@@ -756,11 +925,8 @@ window.Etalon = window.Etalon || {};
       var obal = telo.parentElement;
       if (obal) obal.classList.toggle('otevrena', nove);
       telo.classList.toggle('je-otevreno', nove);
-      // Výšku zná jen prohlížeč, a jen když je obsah rozbalený.
-      telo.style.setProperty('--vyska', telo.scrollHeight + 'px');
     }
 
-    telo.style.setProperty('--vyska', telo.scrollHeight + 'px');
     hlava.addEventListener('click', preklop);
   }
 
@@ -770,6 +936,90 @@ window.Etalon = window.Etalon || {};
       var zap = tl.getAttribute('aria-pressed') === 'true';
       tl.setAttribute('aria-pressed', zap ? 'false' : 'true');
     });
+  }
+
+  // ============================================================
+  // PŘEPÍNACÍ SKUPINA
+  //
+  // Přepis ToggleGroup z react-toggle-group:1.1.19. Balíček je jen
+  // RovingFocusGroup (tenhle soubor ho má výš jako putovní tabindex)
+  // plus pravidlo pro výběr, a o tohle pravidlo tady jde:
+  //
+  //   data-prepinac="jeden"  jedna volba z několika. ARIA mluví
+  //                          radiogroupem: obal role=radiogroup, prvky
+  //                          role=radio a stav aria-checked. Enter
+  //                          potvrdí vybraný prvek, šipky přesouvají.
+  //   data-prepinac="vice"   nezávislé přepínače vedle sebe. Prvky
+  //                          zůstávají buttony a stav nese aria-pressed,
+  //                          stejně jako u samotné klopky výš.
+  //
+  // STAV SE ZAPISUJE VŽDY DO OBOJÍCH ATRIBUTŮ NAJEDNOU. Čtenář je
+  // odečítač, který u rádia chce aria-checked; kresba knihovny a staré
+  // obrazovky ale čtou aria-pressed (.q-segment[aria-pressed="true"]).
+  // Kdyby skript psal jen jeden z nich, rozešel by se viděný stav od
+  // řečeného. Dvojí zápis je tedy vědomý, ne nedbalost.
+  //
+  // Skupina staré značky se pozná i BEZ ZNAČKY: když každý prvek
+  // putovní skupiny nese aria-pressed, je to přepínací skupina typu
+  // jeden, protože přesně tak vypadá (navěšení níž). Bez toho by
+  // segmenty vzorníku zůstaly u pouhé chůze šipkami a výběr by
+  // klávesnice nezvládla vůbec.
+  // ============================================================
+
+  function prepinac(skupina, rezim) {
+    rezim = rezim || skupina.getAttribute('data-prepinac') || 'jeden';
+    if (!putovniMapa.has(skupina)) putovni(skupina);
+    var jednoduchy = rezim !== 'vice';
+    var sel = skupina.getAttribute('data-putovni-prvek') || PRVKY_SKUPINY;
+
+    function polozky() {
+      return [].slice.call(skupina.querySelectorAll(sel)).filter(function (p) {
+        var druh = p.closest('[data-prepinac], [data-putovni]');
+        return druh === skupina && !p.disabled && p.getAttribute('aria-disabled') !== 'true';
+      });
+    }
+
+    function zapnuto(p) {
+      return p.getAttribute('aria-checked') === 'true' ||
+        p.getAttribute('aria-pressed') === 'true';
+    }
+
+    /* Dvojí zápis stavu, důvod je v hlavičce oddílu. */
+    function pis(p, zap) {
+      p.setAttribute('aria-checked', zap ? 'true' : 'false');
+      p.setAttribute('aria-pressed', zap ? 'true' : 'false');
+    }
+
+    function srovnejRole() {
+      /* Obecná role "group" se u jednoho výběru povyšuje na
+         radiogroup, jaký balíček kreslí sám; konkrétní role (menu,
+         tablist) se nenechávají, protože říkají něco jiného. */
+      var role = skupina.getAttribute('role');
+      if (!role || (jednoduchy && role === 'group')) {
+        skupina.setAttribute('role', jednoduchy ? 'radiogroup' : 'group');
+      }
+      polozky().forEach(function (p) {
+        if (!p.getAttribute('role')) p.setAttribute('role', jednoduchy ? 'radio' : 'button');
+        pis(p, zapnuto(p));
+      });
+    }
+    srovnejRole();
+
+    function prepni(p) {
+      if (jednoduchy) {
+        polozky().forEach(function (x) { pis(x, x === p); });
+      } else {
+        pis(p, !zapnuto(p));
+      }
+    }
+
+    skupina.addEventListener('click', function (e) {
+      var p = e.target.closest ? e.target.closest(sel) : null;
+      if (!p || !skupina.contains(p)) return;
+      prepni(p);
+    });
+
+    return { prepni: prepni, polozky: polozky };
   }
 
   // ============================================================
@@ -809,9 +1059,17 @@ window.Etalon = window.Etalon || {};
         el.setAttribute('aria-modal', 'true');
       }
       if (druh === 'nabidka' && !el.getAttribute('role')) el.setAttribute('role', 'menu');
+      /* Role dialog u popoveru je z balíčku: PopperContent v
+         react-popover ji dává vždycky. aria-modal se nedává, protože
+         popover obsah za sebou nezastíní a stránka zůstává čitelná;
+         Radix ji na Popoveru nemá taky. */
+      if (druh === 'popover' && !el.getAttribute('role')) el.setAttribute('role', 'dialog');
       var v = vrstva(el, {
         past: el.getAttribute('data-past') !== 'ne',
-        mimo: el.getAttribute('data-mimo') !== 'ne'
+        mimo: el.getAttribute('data-mimo') !== 'ne',
+        // Popover past nechce (lehká správa zaostření ze zadání D4),
+        // ale při zavření se zaostření vrací na spoušť.
+        vratit: druh === 'popover'
       });
       vrstvy.set(el, v);
       if (!el.classList.contains('je-otevreno')) el.hidden = true;
@@ -835,15 +1093,32 @@ window.Etalon = window.Etalon || {};
       }
     }
 
-    if (el.hasAttribute('data-putovni') && jednou(el, 'putovni')) putovni(el);
+    if (el.hasAttribute('data-putovni') && jednou(el, 'putovni')) {
+      putovni(el);
+      /* Skupina, kde má každý prvek aria-pressed, je přepínací skupina
+         typu jeden, i když značku data-prepinac nemá: přesně tak
+         vypadají segmenty starých obrazovek. Dostane chování bez
+         značky, jinak by vzorník ukazoval chůzi šipkami a výběr by
+         klávesnice neudělala nikdy. */
+      if (!el.hasAttribute('data-prepinac')) {
+        var kandidati = prvkySkupiny(el, true);
+        if (kandidati.length && kandidati.every(function (p) {
+          return p.hasAttribute('aria-pressed');
+        })) prepinac(el, 'jeden');
+      }
+    }
     if (el.hasAttribute('data-psani') && jednou(el, 'psani')) psani(el);
     if (el.hasAttribute('data-napoveda') && jednou(el, 'napoveda')) napoveda(el);
     if (el.hasAttribute('data-sbaleni') && jednou(el, 'sbaleni')) sbaleni(el);
     if (el.hasAttribute('data-klopka') && jednou(el, 'klopka')) klopka(el);
+    if (el.hasAttribute('data-prepinac') && jednou(el, 'prepinac')) prepinac(el);
+    if (el.hasAttribute('data-karta') && jednou(el, 'karta')) vizitka(el);
+    if (el.hasAttribute('data-kalendar') && jednou(el, 'kalendar')) kalendar(el);
   }
 
   var ZNACKY = '[data-vrstva], [data-otevre], [data-putovni], [data-psani], ' +
-    '[data-napoveda], [data-sbaleni], [data-klopka]';
+    '[data-napoveda], [data-sbaleni], [data-klopka], [data-prepinac], ' +
+    '[data-karta], [data-kalendar]';
 
   function navesit(koren) {
     koren = koren || document;
@@ -877,9 +1152,15 @@ window.Etalon = window.Etalon || {};
     napoveda: napoveda,
     sbaleni: sbaleni,
     klopka: klopka,
+    prepinac: prepinac,
+    vizitka: vizitka,
+    kalendar: kalendar,
     navesit: navesit,
     zaostritelne: zaostritelne,
     dalsiShoda: dalsiShoda,
+    /* Srovnání putovních tabindexů pod kořenem. Volá ho kalendář po
+       přegenerování mřížky: nové buňky nemají krok Tabu rozdělený. */
+    srovnejSkupiny: srovnejSkupiny,
     // Pro bránu a pro ladění: kolik vrstev leží na sobě a která je
     // vrchní. Escape zavírá vždycky tu poslední.
     stoh: function () { return stoh.slice(); }

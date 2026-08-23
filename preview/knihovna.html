@@ -1085,35 +1085,37 @@
     <span class="lbl">Kalendář, jeden měsíc a jeho stavy</span>
     <div class="pod">shadcn Calendar nad react-day-picker 10.0.1. Buňka je 36 bodů zapsaných
       číslem, ne podílem: podíl by na stole nakreslil jiné políčko než na telefonu.
-      Dosah prstu 44 si den bere neviditelným obdélníkem.</div>
+      Dosah prstu 44 si den bere neviditelným obdélníkem. Dny jsou tady reálná data:
+      dnešek nese aria-current="date", vybraný den aria-selected, dny mimo měsíc jsou
+      tlumené a vypnuté. Šipky z klávesnice mění den, PageUp a PageDown měsíc
+      (preview/soucastky.js, značka data-kalendar); plná verze přijde v Kalendáři,
+      tahle je reference pro její anatomii.</div>
     <div class="dvojice" data-zrcadli>
       <div class="panel skin-den">
         <span class="lbl">Den</span>
-        <div class="q-kalendar">
+        <div class="q-kalendar" data-kalendar>
           <div class="q-kalendar-hlava">
-            <button class="q-btn holy mala" aria-label="Předchozí měsíc">&lsaquo;</button>
-            <span class="mesic">Měsíc</span>
-            <button class="q-btn holy mala" aria-label="Další měsíc">&rsaquo;</button>
+            <button class="q-btn holy mala" type="button" aria-label="Previous month" data-kalendar-krok="-1">&lsaquo;</button>
+            <span class="mesic">Month</span>
+            <button class="q-btn holy mala" type="button" aria-label="Next month" data-kalendar-krok="1">&rsaquo;</button>
           </div>
           <div class="q-kalendar-tyden">
-            <span>Po</span><span>Út</span><span>St</span><span>Čt</span><span>Pá</span><span>So</span><span>Ne</span>
+            <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
           </div>
-          <div class="q-kalendar-mrizka">
-            <button class="q-den mimo">28</button>
-            <button class="q-den mimo">29</button>
-            <button class="q-den">1</button>
-            <button class="q-den">2</button>
-            <button class="q-den dnes">3</button>
-            <button class="q-den je-najeti">4</button>
-            <button class="q-den" disabled>5</button>
-            <button class="q-den v-rozsahu">6</button>
-            <button class="q-den v-rozsahu">7</button>
-            <button class="q-den" aria-selected="true">8</button>
-            <button class="q-den">9</button>
-            <button class="q-den">10</button>
-            <button class="q-den je-zaostreno">11</button>
-            <button class="q-den">12</button>
-          </div>
+          <!-- Mřížku plní skript dole v tomhle souboru: dny jsou reálná
+               data a mění se s měsícem. Bez skriptu tu mřížka prostě
+               není a hlavička s přepínači zůstává, což je stav galerie
+               náhledu, který žádný skript nespouští. -->
+          <div class="q-kalendar-mrizka" data-putovni="obe" data-putovni-prvek=".q-den"></div>
+        </div>
+        <!-- Stavy dne, které nese myš a klávesnice, vedle sebe. Háčky
+             jsou závazný způsob vzorníku, ne druhá pravidla: stojí na
+             témže řádku jako pseudotřída. -->
+        <div class="stavy" style="margin-top: var(--s2)">
+          <div><span class="stav">najetí</span><button class="q-den je-najeti" type="button">4</button></div>
+          <div><span class="stav">stisk</span><button class="q-den je-stisk" type="button">5</button></div>
+          <div><span class="stav">zaostření</span><button class="q-den je-zaostreno" type="button">11</button></div>
+          <div><span class="stav">v rozsahu</span><button class="q-den v-rozsahu" type="button">6</button></div>
         </div>
       </div>
     </div>
@@ -1145,10 +1147,50 @@
     </div>
   </section>
 
+  <!-- ================= VIZITKA ŽIVÁ, HOVERCARD ================= -->
+  <section class="sada">
+    <span class="lbl">Vizitka živá, nápověda k metrice</span>
+    <div class="pod">Radix UI HoverCard 1.1.23, chování z preview/soucastky.js
+      (značka data-karta): otevře se najetím po 200 ms, jež sdílí celá skupina,
+      další vizitka ve skupině proto naskočí hned. Zavře se odjezdem, odsunutím
+      zaostření a Escapem; role tooltip. Karta si bere obsah klonem prvku
+      s daným id, takže tvar výš a tahle živá ukázka jsou tatáž značka.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada" data-napovedy>
+          <span class="txt dim">Runway is <button class="q-vizitka-spoust" type="button" data-karta="#karta-runway">3.2 months</button>,
+            burn is <button class="q-vizitka-spoust" type="button" data-karta="#karta-burn">$4.1k / mo</button>.</span>
+        </div>
+        <div class="stavy" style="margin-top: var(--s2)">
+          <div><span class="stav">klid</span><button class="q-vizitka-spoust" type="button" tabindex="-1">Trigger</button></div>
+          <div><span class="stav">najetí</span><button class="q-vizitka-spoust je-najeti" type="button" tabindex="-1">Trigger</button></div>
+          <div><span class="stav">zaostření</span><button class="q-vizitka-spoust je-zaostreno" type="button" tabindex="-1">Trigger</button></div>
+        </div>
+        <!-- Šablony karet. Nejsou vidět: živou kopii nad stránku umístí
+             soucastky.js ve chvíli, kdy někdo najede nebo zaostří. -->
+        <div class="q-vizitka" id="karta-runway" hidden>
+          <span class="q-osoba">
+            <span class="telo"><span class="jmeno">Runway</span><span class="popis">Metric · Cash</span></span>
+          </span>
+          <div class="telo">How long the balance covers current spending at the average of the last three months.</div>
+          <div class="pata">Updated daily · Settings</div>
+        </div>
+        <div class="q-vizitka" id="karta-burn" hidden>
+          <span class="q-osoba">
+            <span class="telo"><span class="jmeno">Burn rate</span><span class="popis">Metric · Cash</span></span>
+          </span>
+          <div class="telo">Average monthly outflow over the same window as the runway.</div>
+          <div class="pata">Updated daily · Settings</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="sada">
     <span class="lbl">Posuv s vlastním palcem</span>
-    <div class="pod">shadcn ScrollArea nad Radixem 1.2.18. Palec 6 bodů, dráha průhledná.
-      Vedle stínované plochy o pár skupin výš je to druhá odpověď na tutéž otázku: tahle
+    <div class="pod">shadcn ScrollArea nad Radixem 1.2.18. Palec 6 bodů v barvě tuše 3,
+      dráha průhledná. Vedle stínované plochy o pár skupin výš je to druhá odpověď na tutéž otázku: tahle
       říká, kolik obsahu zbývá, ta druhá to schová maskou.</div>
     <div class="dvojice" data-zrcadli>
       <div class="panel skin-den">
@@ -1157,6 +1199,14 @@
           <div class="txt dim">Plocha se roluje a posuvník je vidět jako tenký palec u pravé
             hrany. Není to systémový posuvník, každý systém ho kreslí jinak a rozhraní by se
             tím rozešlo. Text pokračuje, aby bylo co rolovat, a končí tady.</div>
+        </div>
+        <div><span class="stav">vodorovně</span></div>
+        <div class="q-posuv vodorovny">
+          <div style="width: 460px" class="rada">
+            <code class="q-kod">invoice-2026-0081</code>
+            <code class="q-kod">quote-draft</code>
+            <code class="q-kod akcent">runway.csv</code>
+          </div>
         </div>
       </div>
     </div>
@@ -1214,21 +1264,162 @@
     </div>
   </section>
 
+  <!-- ================= PŘEPÍNACÍ SKUPINA ================= -->
+  <section class="sada">
+    <span class="lbl">Přepínací skupina, jeden a více výběrů</span>
+    <div class="pod">Radix UI ToggleGroup 1.1.19, chování z preview/soucastky.js
+      (značka data-prepinac) nad putovním tabindexem: skupina je jeden krok Tabu,
+      šipky jezdí, Enter potvrzuje. Jeden výběr mluví radiogroupem a aria-checked
+      (filtr Já/Všichni, Měsíc/Rok), víc výběrů flipuje aria-pressed na každém
+      prvku zvlášť.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div><span class="stav">jeden výběr, filtr Já/Všichni</span>
+            <div class="q-toggle-skupina" data-prepinac="jeden" data-putovni="vodorovne"
+                 data-putovni-prvek=".q-toggle-skupina-polozka" role="radiogroup" aria-label="Scope filter">
+              <button class="q-toggle-skupina-polozka" type="button" role="radio" aria-checked="true" aria-pressed="true">Me</button>
+              <button class="q-toggle-skupina-polozka" type="button" role="radio" aria-checked="false" aria-pressed="false">Everyone</button>
+            </div>
+          </div>
+          <div><span class="stav">jeden výběr, Měsíc/Rok</span>
+            <div class="q-toggle-skupina" data-prepinac="jeden" data-putovni="vodorovne"
+                 data-putovni-prvek=".q-toggle-skupina-polozka" role="radiogroup" aria-label="Period">
+              <button class="q-toggle-skupina-polozka" type="button" role="radio" aria-checked="true" aria-pressed="true">Month</button>
+              <button class="q-toggle-skupina-polozka" type="button" role="radio" aria-checked="false" aria-pressed="false">Year</button>
+            </div>
+          </div>
+          <div><span class="stav">více výběrů, obrys</span>
+            <div class="q-toggle-skupina obrys" data-prepinac="vice" data-putovni="vodorovne"
+                 data-putovni-prvek=".q-toggle-skupina-polozka" aria-label="Kinds">
+              <button class="q-toggle-skupina-polozka" type="button" aria-checked="true" aria-pressed="true">Invoices</button>
+              <button class="q-toggle-skupina-polozka" type="button" aria-checked="false" aria-pressed="false">Quotes</button>
+              <button class="q-toggle-skupina-polozka" type="button" aria-checked="true" aria-pressed="true">Notes</button>
+            </div>
+          </div>
+        </div>
+        <div class="stavy" style="margin-top: var(--s2)">
+          <div><span class="stav">najetí na druhou</span>
+            <div class="q-toggle-skupina">
+              <button class="q-toggle-skupina-polozka" type="button" aria-pressed="true">Month</button>
+              <button class="q-toggle-skupina-polozka je-najeti" type="button" aria-pressed="false">Year</button>
+            </div>
+          </div>
+          <div><span class="stav">stisk</span>
+            <div class="q-toggle-skupina">
+              <button class="q-toggle-skupina-polozka" type="button" aria-pressed="true">Month</button>
+              <button class="q-toggle-skupina-polozka je-stisk" type="button" aria-pressed="false">Year</button>
+            </div>
+          </div>
+          <div><span class="stav">zaostření</span>
+            <div class="q-toggle-skupina">
+              <button class="q-toggle-skupina-polozka" type="button" aria-pressed="true">Month</button>
+              <button class="q-toggle-skupina-polozka je-zaostreno" type="button" aria-pressed="false">Year</button>
+            </div>
+          </div>
+          <div><span class="stav">vypnuto</span>
+            <div class="q-toggle-skupina">
+              <button class="q-toggle-skupina-polozka" type="button" aria-pressed="true" disabled>Month</button>
+              <button class="q-toggle-skupina-polozka" type="button" aria-pressed="false" disabled>Year</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="sada">
     <span class="lbl">Sbalený oddíl</span>
     <div class="pod">shadcn Collapsible nad Radixem 1.1.20. Proti harmonice je to jeden
-      oddíl bez sousedů a bez rámu. Výšku obsahu nikdo předem nezná, takže ji měří skript
-      a zapisuje do proměnné, kterou čte přechod.</div>
+      oddíl bez sousedů a bez rámu. Od vlny D4 se obsah rozbaluje přes mřížku
+      0fr na 1fr, takže jede na skutečnou výšku obsahu bez měření: skript
+      přepíná jen aria-expanded a třídu.</div>
     <div class="dvojice" data-zrcadli>
       <div class="panel skin-den">
         <span class="lbl">Den</span>
         <div class="q-sbaleni">
-          <button class="q-sbaleni-hlava" aria-expanded="true">Otevřený oddíl<i class="sipka"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i></button>
-          <div class="q-sbaleni-telo je-otevreno" style="--vyska: 80px"><div class="vnitrek">Obsah oddílu. Otevírá se na svou skutečnou výšku, ne na odhad.</div></div>
+          <button class="q-sbaleni-hlava" data-sbaleni aria-expanded="true">Otevřený oddíl<i class="sipka"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i></button>
+          <div class="q-sbaleni-telo je-otevreno"><div class="vnitrek">Obsah oddílu. Otevírá se na svou skutečnou výšku, ne na odhad.</div></div>
         </div>
         <div class="q-sbaleni">
-          <button class="q-sbaleni-hlava" aria-expanded="false">Zavřený oddíl<i class="sipka"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i></button>
+          <button class="q-sbaleni-hlava" data-sbaleni aria-expanded="false">Zavřený oddíl<i class="sipka"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i></button>
           <div class="q-sbaleni-telo"><div class="vnitrek">Skrytý obsah.</div></div>
+        </div>
+        <div class="stavy" style="margin-top: var(--s2)">
+          <div><span class="stav">najetí</span>
+            <div class="q-sbaleni">
+              <button class="q-sbaleni-hlava je-najeti" aria-expanded="false">Najetí<i class="sipka"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i></button>
+              <div class="q-sbaleni-telo"><div class="vnitrek">Skrytý obsah.</div></div>
+            </div>
+          </div>
+          <div><span class="stav">stisk</span>
+            <div class="q-sbaleni">
+              <button class="q-sbaleni-hlava je-stisk" aria-expanded="false">Stisk<i class="sipka"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i></button>
+              <div class="q-sbaleni-telo"><div class="vnitrek">Skrytý obsah.</div></div>
+            </div>
+          </div>
+          <div><span class="stav">zaostření</span>
+            <div class="q-sbaleni">
+              <button class="q-sbaleni-hlava je-zaostreno" aria-expanded="false">Zaostření<i class="sipka"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 10l5 5 5-5"/></svg></i></button>
+              <div class="q-sbaleni-telo"><div class="vnitrek">Skrytý obsah.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= POPOVER ================= -->
+  <section class="sada">
+    <span class="lbl">Popover, export menu</span>
+    <div class="pod">Radix UI Popover 1.1.23, chování z preview/soucastky.js
+      (data-vrstva="popover"): panel na kotvě otevře tlačítko, zavře Escape
+      i ťuknutí vedle a zaostření se vrací na spoušť; past na zaostření nemá,
+      jen tenhle lehký návrat. Role dialog je z balíčku, aria-modal ne,
+      protože obsah za panelem nezastíní. Příchod 225 ms enteringScreen,
+      odchod 195 leavingScreen.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <!-- Plovoucí panely jsou absolutní, místo v řádku si proto
+               každá ukázka vyhrazuje výškou slotu, jinak by visela přes
+               řádek následující. -->
+          <div style="height: 260px">
+            <span class="stav">otevřený pod kotvou</span>
+            <span style="position: relative; display: inline-block;">
+              <button class="q-btn obrys" type="button" aria-haspopup="dialog" aria-expanded="true" tabindex="-1">Export</button>
+              <div class="q-popover dole je-otevreno" role="dialog" aria-label="Export">
+                <div class="nadpis">Export</div>
+                <button class="q-nabidka-polozka" type="button" tabindex="-1"><span>PDF</span><span class="zkratka">&#8984;E</span></button>
+                <button class="q-nabidka-polozka" type="button" tabindex="-1"><span>CSV</span></button>
+                <hr class="q-delitko">
+                <button class="q-nabidka-polozka" type="button" tabindex="-1"><span>Copy link</span></button>
+              </div>
+            </span>
+          </div>
+          <div style="height: 150px">
+            <span class="stav">otevřený nad kotvou</span>
+            <span style="position: relative; display: inline-block; margin-left: 120px; margin-top: 96px;">
+              <button class="q-btn obrys mala" type="button" aria-haspopup="dialog" aria-expanded="true" tabindex="-1">Share</button>
+              <div class="q-popover nade je-otevreno" role="dialog" aria-label="Share">
+                <div class="txt">Panel nad spouštěním: překlápí i bod, ze kterého přichází.</div>
+              </div>
+            </span>
+          </div>
+          <div><span class="stav">živá ukázka, otevřete tlačítkem</span>
+            <span style="position: relative; display: inline-block;">
+              <button class="q-btn obrys" type="button" data-otevre="#pop-zivy" aria-haspopup="dialog">Export</button>
+              <div class="q-popover dole" id="pop-zivy" data-vrstva="popover" aria-label="Export">
+                <div class="nadpis">Export</div>
+                <button class="q-nabidka-polozka" type="button" data-zavre><span>PDF</span></button>
+                <button class="q-nabidka-polozka" type="button" data-zavre><span>CSV</span></button>
+                <hr class="q-delitko">
+                <button class="q-nabidka-polozka" type="button" data-zavre><span>Copy link</span></button>
+              </div>
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -1295,6 +1486,12 @@
 
 </div>
 
+<!-- Chování součástek. Pult ho dřív nenačítal a ukazoval jen tvar; od
+     vlny D4 (docs/24-vlna5-design.md) má rodiny s živým chováním
+     (vizitka, popover, přepínací skupina, klávesnice kalendáře), takže
+     nářadí z preview/soucastky.js tady musí běžet taky. Je to tentýž
+     soubor, který skládá build.py do appky, ne kopie. -->
+<script src="soucastky.js"></script>
 <script>
 /* Zrcadlení panelu do druhého skinu.
 
@@ -1323,6 +1520,103 @@
       p.setAttribute('for', p.getAttribute('for') + '-noc');
     });
     obal.appendChild(noc);
+  });
+})();
+
+/* Kalendáře vzorníku.
+
+   OBSAH GENERUJE STRÁNKA, NENÁŘADÍ. soucastky.js jen směruje klávesy
+   (značka data-kalendar) a drží putovní tabindex mřížky; dny jsou
+   reálná data a jejich generování je věc toho, komu kalendář patří,
+   tady pultu. Šest týdnů v každém měsíci: mřížka nemění výšku mezi
+   měsíci, stejně jako fixedWeeks v react-day-pickeru. Dny mimo měsíc
+   jsou tlumené a vypnuté, protože je balíček ve výchozím stavu
+   nevybíratelné. Dnešek nese aria-current="date", vybraný den
+   aria-selected.
+
+   Běží PO zrcadlení, ne před ním: klon panelu Noci nemá posluchače,
+   takže si každý kalendář na stránce navěsí vlastní, ať vznikl jako
+   originál nebo jako klon. */
+(function kalendare() {
+  var MESICE = ['January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'];
+
+  document.querySelectorAll('[data-kalendar]').forEach(function (kal) {
+    var mesicEl = kal.querySelector('.mesic');
+    var mrizka = kal.querySelector('.q-kalendar-mrizka');
+    if (!mesicEl || !mrizka) return;
+    var aktualni = new Date();
+    aktualni.setDate(1);
+    var ted = new Date();
+
+    function render() {
+      var r = aktualni.getFullYear(), m = aktualni.getMonth();
+      mesicEl.textContent = MESICE[m] + ' ' + r;
+      var pred = (new Date(r, m, 1).getDay() + 6) % 7; // pondělí začíná týden
+      mrizka.textContent = '';
+      for (var i = 0; i < 42; i++) {
+        var d = new Date(r, m, 1 - pred + i);
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'q-den';
+        b.textContent = String(d.getDate());
+        if (d.getMonth() !== m) {
+          b.classList.add('mimo');
+          b.disabled = true;
+        } else {
+          if (d.getFullYear() === ted.getFullYear() &&
+              d.getMonth() === ted.getMonth() && d.getDate() === ted.getDate()) {
+            b.classList.add('dnes');
+            b.setAttribute('aria-current', 'date');
+          }
+          if (vybrano && d.getFullYear() === vybrano.getFullYear() &&
+              d.getMonth() === vybrano.getMonth() && d.getDate() === vybrano.getDate()) {
+            b.setAttribute('aria-selected', 'true');
+          }
+        }
+        mrizka.appendChild(b);
+      }
+      /* Nové buňky nemají krok Tabu rozdělený; nářadí to srovná. */
+      if (window.Etalon && Etalon.soucastky) Etalon.soucastky.srovnejSkupiny(mrizka);
+    }
+
+    var vybrano = new Date(ted.getFullYear(), ted.getMonth(), ted.getDate());
+
+    /* Přepnutí měsíce vrací zaostření na tentýž den, když bylo
+       uvnitř mřížky: klávesnice nesmí spadnout na body jen proto,
+       že se obsah překreslil. */
+    function prepnout(krok) {
+      var cislo = null;
+      if (mrizka.contains(document.activeElement)) {
+        cislo = Number(document.activeElement.textContent);
+      }
+      aktualni.setMonth(aktualni.getMonth() + krok);
+      render();
+      if (cislo) {
+        var cile = [].slice.call(mrizka.querySelectorAll('.q-den'))
+          .filter(function (b) { return !b.disabled && Number(b.textContent) === cislo; });
+        if (!cile.length) cile = [].slice.call(mrizka.querySelectorAll('.q-den:not([disabled])'));
+        if (cile[0]) cile[0].focus();
+      }
+    }
+
+    var zpet = kal.querySelector('[data-kalendar-krok="-1"]');
+    var vpred = kal.querySelector('[data-kalendar-krok="1"]');
+    if (zpet) zpet.addEventListener('click', function () { prepnout(-1); });
+    if (vpred) vpred.addEventListener('click', function () { prepnout(1); });
+
+    /* Výběr dne. Delegovaný posluchač přežije přegenerování mřížky
+       a zaostření nerozbije, protože mřížka se při něm nepřestavuje. */
+    mrizka.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.q-den') : null;
+      if (!b || !mrizka.contains(b) || b.disabled || b.classList.contains('mimo')) return;
+      [].slice.call(mrizka.querySelectorAll('[aria-selected]')).forEach(function (x) {
+        x.removeAttribute('aria-selected');
+      });
+      b.setAttribute('aria-selected', 'true');
+    });
+
+    render();
   });
 })();
 </script>

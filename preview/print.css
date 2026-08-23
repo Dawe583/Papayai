@@ -1,0 +1,186 @@
+/* ============================================================
+   TISK REPORTU (docs/24-vlna5-design.md, oddíl D2).
+
+   PDF bez knihovny je tisk do souboru: window.print() na obrazovce
+   Report a tenhle styl pod @media print. Pravidla z docs/16-backlog.md,
+   položky 6: papír bílý, tuš černá, bez stínů, žádné sklo. Report
+   vyjde jako dokument se stránkou, ne jako snímek displeje.
+
+   CO SE TISKNE: jen tělo Reportu, tedy hlavička dokumentu, Summary,
+   People, Merged PRs, Volume a GitHub. Co je ovladač a ne obsah, jde
+   ven: lišta (dock), boční dráhy s voliči, tlačítko Export s nabídkou,
+   sekce Copy text s papírem (ten je nástroj pro schránku, jeho text
+   je v dokumentu už vlastními oddíly) a hláška.
+
+   STRÁNKA: A4 s okrajem 18 mm přes @page. Číslo strany v margin boxu
+   (@bottom-center s counter(page)) není podporované všude, Chromium
+   ho tiše zahodí; proto leží vedle něj ještě zápatí ve flow dokumentu
+   (element .tisk-pata ve fragmentu 30-report.html), které se vytiskne
+   vždycky. Obojí spolu nesoutěží: kde margin box funguje, doplní
+   číslo strany, kde ne, dokument aspoň končí podpisem a datem.
+   ============================================================ */
+
+@media print {
+
+  /* Stránka. A4, okraj 18 mm podle zadání D2. Margin box s čítačem
+     stran je tu pro prohlížeče, které ho umí; Chromium ho ignoruje
+     a nezbyde po něm vada. */
+  @page {
+    size: A4;
+    margin: 18mm;
+
+    @bottom-center {
+      content: counter(page) " / " counter(pages);
+    }
+  }
+
+  /* ------------------------------------------------------------
+     ROZVRŽENÍ Z KUŽE NA TOK DOKUMENTU
+     Appka živí pevné výšky a fixní pozice; tisk potřebuje obyčejný
+     proud stránek. Aktivní pohled se rozepne, ostatní zmizí.
+     ------------------------------------------------------------ */
+  html, body { height: auto !important; overflow: visible !important; }
+
+  body.app .view { display: none !important; }
+  body.app .view.on {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+  }
+  .app .view.on > .screen {
+    height: auto !important;
+    padding: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+    animation: none !important;
+  }
+  .app .view.on > .screen > .stage {
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
+    padding: 0 !important;
+    grid-template-rows: none !important;
+    grid-template-columns: none !important;
+  }
+  /* Vzduch nad lištou je kus obrazovky, ne dokumentu. */
+  .app .stage::after { display: none !important; }
+  .s-report .telo { display: block !important; }
+  .s-report .telo > * { flex: none !important; }
+
+  /* ------------------------------------------------------------
+     CHROME APPKY VEN
+     Lišta, hláška, zámek i startovací kryt, stavový řádek a falešný
+     výřez jsou ovládání. Hlavička obrazovky (head-line s tlačítkem
+     Export) ustupuje hlavičce DOKUMENTU, která má totéž informace
+     v plné formě. Boky nesou voliče a odkazy, to na papíře nemá co
+     dělat. Nabídka Exportu a sekce Copy text jsou úkon, ne obsah.
+     ------------------------------------------------------------ */
+  .dock, .hlaska, .zamek, .start, .plocha, .notch, .statusbar,
+  .head-line, .rule.bleed, .deska-bok, .drawer, .q-nabidka,
+  .s-report .sekce-kopie {
+    display: none !important;
+  }
+
+  /* ------------------------------------------------------------
+     PAPÍR BÍLÝ, TUŠ ČERNÁ, BEZ STÍNŮ
+     Žádné stíny, žádné sklo, žádné materiály. Všechny barvy v těle
+     dokumentu splynou do černé na bílém, takže tiskárna nedostane
+     šedé pole tam, kde měl být vzduch.
+     ------------------------------------------------------------ */
+  body.app {
+    background: #fff !important;
+    font-family: "Space Grotesk", Inter, system-ui, sans-serif !important;
+    font-variant-numeric: tabular-nums;
+  }
+  .s-report .telo,
+  .s-report .telo * {
+    color: #000 !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* Sazba. Stupnice pisma obrazovky zůstává na px, tisk si bere své
+     hodnoty v pt: dokument se čte na papíře, ne na displeji.
+     Tabulkové číslice drží čísla v tabulce i v součtu na jedné
+     svislici. */
+  .s-report .telo { font-size: 10pt; line-height: 1.5; }
+
+  /* Hlavička dokumentu. Značka REPORT · PERIOD, pod ní období a kdo
+     v T3 a řádek Generated malým písmem. */
+  .s-report .dok-hlava { break-inside: avoid; }
+  .s-report .dok-hlava .lbl { font-size: 8.5pt; letter-spacing: 0.12em; }
+  .s-report .dok-hlava .num { font-size: 15pt; margin-top: 4pt; color: #000 !important; }
+  .s-report .dok-hlava .pod { font-size: 8.5pt; margin-top: 2pt; }
+
+  /* Titulky oddílů a dělení vzduchem. Mezery nese margin, linka přijde
+     jen pod řádky tabulky jako základ bloku. */
+  .s-report .dok-oddil { margin-top: 22pt !important; }
+  .s-report .dok-titulek {
+    font-size: 13pt;
+    letter-spacing: 0.08em;
+    break-after: avoid;
+  }
+
+  /* Summary. Statistiky zůstávají čtveřicí ve dvou řadách a berou si
+     celou šířku stránky. */
+  .s-report .stats { gap: 18pt; }
+  .s-report .stats .stat .n { font-size: 13pt; }
+  .s-report .stats .stat .lbl { font-size: 8pt; margin-top: 2pt; }
+
+  /* Tabulka lidí se vejde na šířku: sto procent, čísla vpravo,
+     jemná linka pod řádkem místo zebry, kterou tisk zahodil. */
+  .s-report .q-tabulka { width: 100% !important; }
+  .s-report .q-tabulka th,
+  .s-report .q-tabulka td {
+    padding: 3pt 4pt !important;
+    border-bottom: 0.5pt solid #000 !important;
+  }
+  .s-report .q-tabulka th.cislo,
+  .s-report .q-tabulka td.cislo { text-align: right !important; }
+
+  /* Seznamy (Merged PRs, Volume). Řádky oddělené vzduchem, hodnota
+     vpravo na tabulkových číslicích. */
+  .s-report .list > .row { padding: 3pt 0 !important; break-inside: avoid; }
+  .s-report .list > .row .k,
+  .s-report .list > .row .v { font-size: 10pt; }
+  .s-report .pod { font-size: 8.5pt; }
+
+  /* Graf týdnů. Sloupce jsou kresba perem: obrys černý, výplň černá,
+     patka prázdné pozice světle šedá, aby se nečetla jako hodnota. */
+  .s-report .graf .rule { background: #000 !important; }
+  .s-report .okno .duo i.git { border-color: #000 !important; }
+  .s-report .okno .duo i.git b { background: #000 !important; }
+  .s-report .okno .duo i.pusto::after { background: #bbb !important; }
+  .s-report .legenda .obrys { border-color: #000 !important; }
+  .s-report .legenda .podil {
+    border-color: #000 !important;
+    background: linear-gradient(to top, #000 45%, rgba(0, 0, 0, 0) 45%) !important;
+  }
+
+  /* Zalomení. Malé bloky se netrhnou; tabulka smí přejít na další
+     stranu, hlavičku si prohlížeč opakuje sám. */
+  .s-report .stats,
+  .s-report .graf,
+  .s-report .legenda,
+  .s-report .pod,
+  .s-report .dok-hlava {
+    break-inside: avoid;
+  }
+
+  /* Zápatí dokumentu ve flow. Na obrazovce schované, na papíře poslední
+     věc: podpis přístroje a den vygenerování, oddělené linkou. Když
+     dokument přelomí na víc stran, čísluje margin box výš; když ne,
+     zápatí aspoň dokument uzavře. */
+  .s-report .tisk-pata {
+    display: flex !important;
+    justify-content: space-between;
+    gap: 12pt;
+    margin-top: 26pt;
+    padding-top: 5pt;
+    border-top: 0.5pt solid #000 !important;
+    font-size: 8.5pt;
+  }
+}

@@ -570,11 +570,49 @@ function radaKeKlici() {
     'nebo spusť prime-agent a přihlas se přes /login.';
 }
 
+/* Neznámý model. Výchozí model tohohle setupu je PRIME_MODEL=0x-alpha,
+   Davidovo zadání "model 0x alpha". Slug na OpenRouteru není v době
+   plánu veřejně ověřený a prelozModel() ho proto nechává projít beze
+   změny: jméno je konfigurace, ne znalost kódu. Odmítnutí pak přijde
+   se stavovým kódem 400 nebo 404 a větou o modelu, zabaleno v JSON
+   události nebo na chybovém výstupu. Syrový JSON v logu nikomu neporadí,
+   takže tahle třída chyb má hlášku svoji. */
+const FRAZE_NEZNAMEHO_MODELU = new RegExp([
+  'No endpoints found', 'Not a valid model', 'model not found',
+  'unknown model', 'Invalid model', 'no allowed providers',
+].join('|'), 'i');
+
+/** Pozná odmítnutý model. Kromě známých frází stačí dvojice kód 400 nebo
+    404 a slovo o modelu: obálka odpovědi se mezi verzemi Prime Agenta
+    mění, její smysl ne. Kód bez zmínky o modelu může znamenat cokoli
+    a proto se nechytá. */
+function jeNeznamyModel(text) {
+  const t = String(text || '');
+  if (!t) return false;
+  if (FRAZE_NEZNAMEHO_MODELU.test(t)) return true;
+  return /\b(400|404)\b/.test(t) && /model/i.test(t);
+}
+
+/** Hláška o neznámém modelu. Jmenuje model, který odešel, radí, kde se
+    jméno přepisuje, a nabízí fallback, který druhá strana znát má. */
+function radaKNeznamemuModelu(jmeno) {
+  return 'mozek: poskytovatel ' + poskytovatel() + ' odmítl model ' +
+    JSON.stringify(jmeno || 'neuveden') + ' jako neznámý. Zkontroluj ' +
+    'PRIME_MODEL nebo models.json, případne nastav fallback ' +
+    'openrouter/owl-alpha.';
+}
+
 /** Pošle dotaz a vrátí text odpovědi. Opakuje jen to, co má smysl opakovat:
     spadlý proces a výpadek na druhé straně. Chybějící klíč se neopakuje,
     ten se za pět vteřin sám nespraví. */
 async function zeptejSe(p, zprava) {
   const argumenty = sestavArgumenty(p);
+
+  /* Jméno modelu, které jde do hlášky o neznámém modelu. Čte se z
+     argumentů schválně: tohle je přesně to, co dostal Prime Agent, takže
+     hláška nemůže mlčet, ani když se skládání argumentů někdy změní. */
+  const poziceModelu = argumenty.indexOf('--model');
+  const odeslanyModel = poziceModelu >= 0 ? String(argumenty[poziceModelu + 1] || '') : '';
 
   for (const kus of [...argumenty, zprava]) {
     if (kus.length > MEZ_ARGUMENTU) {
@@ -606,6 +644,13 @@ async function zeptejSe(p, zprava) {
       throw new Error('mozek: prime-agent nemá přístup k modelu. ' + radaKeKlici());
     }
 
+    // Odmítnutý model se neopakuje, stejně jako chybějící klíč: jméno se
+    // za pár vteřin samo nezmění, takže další pokus by jen zaplatil stejnou
+    // chybu znovu. Hlásí se jednou větou s názvem modelu.
+    if (jeNeznamyModel(stderr)) {
+      throw new Error(radaKNeznamemuModelu(odeslanyModel));
+    }
+
     if (kod !== 0) {
       posledni = new Error('mozek: prime-agent skončil kódem ' + kod +
         (stderr.trim() ? ': ' + stderr.trim().slice(0, 300) : ''));
@@ -617,6 +662,10 @@ async function zeptejSe(p, zprava) {
     if (chyba) {
       if (BEZ_KLICE.test(chyba)) {
         throw new Error('mozek: prime-agent nemá přístup k modelu. ' + radaKeKlici());
+      }
+      // Totéž, jen když přijde odmítnutí jako událost s kódem nula.
+      if (jeNeznamyModel(chyba)) {
+        throw new Error(radaKNeznamemuModelu(odeslanyModel));
       }
       posledni = new Error('mozek: model odpověděl chybou: ' + chyba.slice(0, 300));
       continue;

@@ -1,25 +1,44 @@
 <!-- Report, tedy co kdo udělal za období. Návrh je
      v docs/15-rozdelovnik-reporty-github.md, oddíl 2, datový model týmu
-     v docs/14-tym.md.
+     v docs/14-tym.md, tisk a exporty v docs/24-vlna5-design.md, oddíl D2.
 
      Obrazovka odpovídá na jedinou otázku: co se za období udělalo a dej
      mi to ven. Nic se tady nepočítá, počítá to Etalon.data.report(od, do,
      kdo) a období k tomu dá Etalon.data.obdobi(). Modul 75-report.js z
-     toho jen skládá text a kreslí.
+     toho skládá dokument i text a kreslí.
+
+     REPORT JAKO DOKUMENT (D2). ČELO není výpisek, je to dokument: vlna
+     5A ho přestavěla na hlavičku, oddíly s vlastními titulky a zápatí,
+     které se dá vytisknout jako PDF (preview/print.css, window.print()).
+     Hlavička nese strojáckou značku REPORT · PERIOD, pod ní období
+     a kdo v T3 a řádek Generated malým písmem. Oddíly dělí vzduch,
+     ne linky: Summary (hlavní čísla jako .stats), People (tabulka),
+     Merged PRs, Volume, GitHub. Text ke zkopírování ZŮSTÁVÁ, ale stojí
+     v posledním oddíle Copy text: je to rychlá zpráva do schránky,
+     kdežto dokument jde klientovi na papíře.
+
+     JEDEN ZDROJ PRAVDY. Všechny výstupy, tedy text do schránky, Markdown,
+     JSON, CSV i tenhle papír, čtou ze stejné datové struktury: funkce
+     dataReportu() v 75-report.js složí jeden objekt za období a člověka
+     a každý výstup z něj jen formátuje. Žádná věc se neskládá dvakrát,
+     takže se výstupy nemohou rozejít.
+
+     EXPORT MENU. V hlavičce obrazovky stojí tlačítko Export a nad ním
+     vyskočí nabídka .q-nabidka z preview/knihovna.css (Popover podle
+     Radix UI, chování drží preview/soucastky.js přes data-otevre
+     a data-vrstva): PDF pošle obrazovku do tisku, Markdown, JSON
+     a CSV stáhnou soubor. Když skript neběží (galerie náhledu), nabídka
+     zůstane zavřená a hlavička vypadá stejně.
 
      RODINA REPORT. Podle mapy sloučení (docs/16-backlog.md, položka 12)
      Report pohltil GitHub, takže se obě obrazovky sázejí jako jedna
      rodina a GitHub vlastní značku v nabídce nemá; otevírá se odsud
      řádkem v BOKU. Papír s textem roluje sám, jak už dnes roluje.
 
-     DVĚ DRÁHY. ČELO 564 nese jedno hlavní číslo (commity), stupnici
-     týdnů, tlačítko a papír s textem, tedy to, kvůli čemu se sem chodí.
-     BOK 270 nese oba voliče, legendu, věty o okně souboru a cestu na
-     GitHub, tedy kontext. Zonová doktrína zakazuje v BOKU hlavní akci,
-     a proto Zkopírovat zůstalo v ČELE; stěhuje se ale NAHORU, nad papír,
-     jak žádá krok 21. Důvod je měrný: papír je jediný pružný kus
-     obrazovky a tlačítko pod ním sedělo na dně plochy, tedy pokaždé
-     jinde, podle toho, jak dlouhý report zrovna byl.
+     DVĚ DRÁHY. ČELO 564 nese dokument: hlavičku, oddíly a papír s textem,
+     tedy to, kvůli čemu se sem chodí. BOK 270 nese oba voliče, počty
+     obsahu a cestu na GitHub, tedy kontext. Zonová doktrína zakazuje
+     v BOKU hlavní akci, a proto Copy i Export stojí v ČELE.
 
      Období jsou tři možnosti, ne kalendář: minulý týden, minulý měsíc,
      od poslední faktury. Kalendář znamená dvě obrazovky a rozhodování,
@@ -36,48 +55,33 @@
      na ni dojde i tabulátor: na PC se chodí klávesnicí.
 
      PO LIDECH JE TABULKA, NE VĚTA. q-tabulka se řazením a zebrou stojí
-     pod grafem a nese tři sloupce: člověk, commity, revize. Táž čísla
-     jsou i v textu na papíru, protože ten jde do schránky a tabulka do
-     schránky nejde; tabulka je na displeji ke srovnání dvou lidí očima,
-     text je k odeslání. Řadí se ťuknutím do hlavičky sloupce.
+     v oddílu People a nese tři sloupce: člověk, commity, revize. Táž
+     čísla jsou i v textu na papíru, protože ten jde do schránky
+     a tabulka do schránky nejde; tabulka je na displeji ke srovnání
+     dvou lidí očima, text je k odeslání. Řadí se ťuknutím do hlavičky
+     sloupce.
 
-     Commity jsou jediné hlavní číslo obrazovky a nesou T1, tedy 60 bodů
-     ze stupnice, ne 64 z místního přepisu. Vedle nich stávaly hodiny
-     z přístroje; odešly s evidencí hodin a s nimi i rytá věta o tom, že
-     se hodiny a commity rozešly. Zbylo jedno číslo, tedy žádná dvě,
-     která by se o pozornost prala.
+     Commity jsou jediná veličina, kterou sem přináší GitHub, a jsou za
+     jiné období než zbytek reportu: práce v Actions sbírá posledních
+     třicet dní, kdežto report je za týden nebo za měsíc. Proto okno
+     souboru stojí napsané v oddíle GitHub u stupnice. Tvrdit, že je to
+     za totéž období, by byla lež o cizí práci. Chybějící soubor není
+     chyba, jen se souhrn, objem ani graf nekreslí; text na papíru stojí
+     i bez nich, protože se skládá z posunů fází, slibů a faktur.
 
-     Commity jsou zvenku, z window.Etalon.zvenku.tym(), a jsou za jiné
-     období než zbytek reportu: práce v Actions sbírá posledních třicet
-     dní, kdežto report je za týden nebo za měsíc. Proto okno souboru
-     stojí napsané v BOKU u legendy. Tvrdit, že je to za totéž období, by
-     byla lež o cizí práci. Chybějící soubor není chyba, jen se commity
-     ani graf nekreslí; text na papíru stojí i bez nich, protože se
-     skládá z posunů fází, slibů a faktur.
+     Týdny okna souboru leží v oddíle GitHub, pod legendou, která jim
+     patří: jeden sloupec na týden, commity z GitHubu obrysem, JÁ jako
+     vyplněná část uvnitř sloupce, protože je to jeho podmnožina, ne
+     druhá veličina. Prázdná pozice kreslí patku na základně, ne nic.
+     Plnou tuš mají popisky týdnů protnutých obdobím reportu (třída
+     protnuty), a když se období s oknem nepotkává ani jedním dnem,
+     řekne to rytá věta.
 
-     Týdny okna souboru leží rovnou na panelu, oddělené vlasovou linkou
-     a vzduchem, ne na vlastní ploše. Obrazovka má JEDEN vystouplý
-     předmět a je to tlačítko ZKOPÍROVAT: doktrína (03-design.md,
-     Vzduch, pravidlo 2) připouští nejvýš jeden a hlavní tlačítko ve
-     svém výčtu vystouplých předmětů jmenuje. Plocha pod grafem by byla
-     třetí stupeň dělení tam, kde stačí první dva (pravidlo 3: mezera,
-     linka, teprve pak plocha). Sloupec je jeden na týden a je to táž
-     veličina, jaká nad grafem stojí číslem: commity z GitHubu obrysem.
-     JÁ je podmnožina VŠECH, tak leží UVNITŘ sloupce commitů jako
-     vyplněná část obrysu; dva díly vedle sebe z něj dělaly samostatnou
-     veličinu, a to není. Říká to legenda v BOKU. Okno je stupnice
-     a období reportu značka na ní: plnou tuš mají popisky týdnů
-     protnutých obdobím reportu (třída protnuty), a když se období
-     s oknem nepotkává ani jedním dnem, řekne to rytá věta.
-
-     Výstup je TEXT, ne obrázek a ne PDF, protože text se dá opravit, než
-     se odešle. Leží na papíru: linkovaná rytá plocha s hranou, tisk
-     černou. Papír se roluje sám v sobě, takže se zbytek přístroje
-     nehýbe, a do schránky jde přesně to, co je vidět. Papír je schválně
-     rytá plocha, ne předmět s třídou .obj: jediný vystouplý předmět
-     obrazovky je pilulka ZKOPÍROVAT a druhý by porušil pravidlo jednoho
-     předmětu. Appka text nikdy neodesílá sama, zámek ze sablony.js
-     platí dál.
+     Výstup je TEXT, ne obrázek, protože text se dá opravit, než se
+     odešle. Leží na papíru v oddíle Copy text: linkovaná rytá plocha
+     s hranou, tisk černou. Papír se roluje sám v sobě, takže se zbytek
+     přístroje nehýbe, a do schránky jde přesně to, co je vidět. Appka
+     text nikdy neodesílá sama, zámek ze sablony.js platí dál.
 
      Prázdný stav je hlavní stav. Za období, ve kterém se nic nestalo,
      obrazovka řekne, že se nic nestalo, a neukáže tabulku nul. Voliče
@@ -89,29 +93,70 @@
 <style>
   .s-report [hidden] { display: none !important; }
 
-  /* Tělo je ČELO obrazovky a je to sloupec, ve kterém pruží jedině papír.
-     Bez flex none na dětech by si nedostatek místa vzal první poddajný
-     kus, tedy graf týdnů, a ořízl by sloupce i popisky.
-     Dolní mez si tělo NEPŘEPISUJE na nulu, i když to tu dřív stálo: papír
-     má od téhle chvíle dolní mez osm řádek (viz níž) a s min-height nula
-     by se tělo smrsklo pod svůj obsah, papír by vytekl ven a BOK by se
-     přes něj nakreslil. Změřeno v rámečku galerie, byl to překryv přes
-     tři řádky textu. Když se papír nevejde, roluje plocha, ne obsah. */
+  /* Stage na Reportu neroluje VPŘEMO. Rytá čára přes celou desku sahá
+     o obsahový okraj dál, než je obsah, a z toho tu vzniká 16 bodů
+     vodorovného přebyteku; jakmile pak cokoli sroluje k tlačítku Export
+     u pravého kraje (Playwright před klikem, prohlížeč po zaostření),
+     posune se celý dokument o těch 16 bodů doleva a nezůstane tam.
+     Klip, ne hidden: schovaný přebytek se rolovat dá, ořezaný ne.
+     Prohlížeč bez clipu značku zahodí a vrátí se k výchozímu auto,
+     tedy k dnešnímu stavu. Svislé rolování zůstává. */
+  .s-report .stage { overflow-x: clip; }
+
+  /* Tělo je ČELO obrazovky a je to sloupec, ve kterém pruží jedině
+     sekce s papírem. Bez flex none na dětech by si nedostatek místa vzal
+     první poddajný kus, tedy graf týdnů, a ořízl by sloupce i popisky.
+     Dolní mez si tělo NEPŘEPISUJE na nulu: papír má dolní mez osm řádek
+     (viz níž) a s min-height nula by se tělo smrsklo pod svůj obsah. */
   .s-report .telo { display: flex; flex-direction: column; flex: 1 1 auto; }
   .s-report .telo > * { flex: none; }
 
-  /* Mikropopisek pod hlavním číslem je věta, ne ražený štítek: verzálky
-     s prokládáním T6 by z "commitů, 1 200 přidaných" udělaly nápis na
-     plechu. Velikost nese dál .lbl ze stupnice. */
-  .s-report .souhrn .lbl { text-transform: none; letter-spacing: 0; }
+  /* Tlačítko Export a jeho nabídka. Kotva drží pozici, nabídka vyskočí
+     POD tlačítkem, protože hlavička stojí nahoru a pod ní je místo.
+     Vrstva 1200 je táž, jakou nese vzorník knihovny; zavírání řeší
+     preview/soucastky.js (Escape, ťuknutí vedle, položky data-zavre). */
+  .s-report .export { position: relative; display: inline-flex; flex: none; }
+  .s-report .export .q-nabidka {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 1200;
+    min-width: 160px;
+  }
 
-  /* Souhrnná karta s hlavním číslem. Karta si nese vlastní plochu, tak
-     nepotřebuje nic než odsazení těla; hero uvnitř zůstává hero, tedy
-     jediné velké číslo obrazovky.
-     Popisek záložky se musí vejít i do rámečku galerie (302 bodů), a to
-     je užší než každý skutečný telefon: OD FAKTURY je nejdelší popisek
-     v pásu a bere si odsazení 6, ne 12. */
-  .s-report .q-tab { padding: 4px 6px; }
+  /* Hlavička dokumentu. Strojácká značka, pod ní období a kdo v T3
+     (.num) a řádek Generated malým písmem. Patří dokumentu, ne liště:
+     tiskne se, kdežto head-line nad ní zůstává ovládáním obrazovky.
+     Řádkování 1.35, ne 1.2: hlavička je jeden řádek, ale brána
+     mačkání (preview/check.js) měří každý text a laťka je 1.35;
+     tři body výšky nestojí za výjimku v seznamu. */
+  .s-report .dok-hlava .num { line-height: 1.35; }
+
+  /* Titulek oddílu. T3 ze stupnice, prokládání a verzálky jsou táž
+     strojácká řeč jako .lbl, jen o dva kroky větší: dokument se čte
+     z dálky, kdežto popisek z blízka. Barvu nese plná tuš, titulek
+     je nejvyšší věc oddílu. */
+  .s-report .dok-titulek {
+    margin: 0;
+    font-size: var(--t3);
+    line-height: var(--t3-lh);
+    letter-spacing: var(--t6-ls);
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .s-report .dok-oddil > .dok-titulek + * { margin-top: var(--s1); }
+
+  /* Sekce Copy text je jediný poddajný kus těla: papír si vezme, co
+     zbude, ale aspoň osm řádek, stejná laťka jako dřív. Hlava sekce
+     nese titulek a tlačítko vedle sebe, takže úkon stojí u toho, co
+     kopíruje. */
+  .s-report .sekce-kopie { display: flex; flex-direction: column; flex: 1 1 0; }
+  .s-report .kopie-hlava { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+
+  /* Mikropopisek ve statistikách je věta, ne ražený štítek: verzálky
+     s prokládáním T6 by z "2,100 added" udělaly nápis na plechu.
+     Velikost nese dál .lbl ze stupnice. */
+  .s-report .souhrn-cisla .lbl { text-transform: none; letter-spacing: 0; }
 
   /* Tabulka po lidech. Sloupec se jménem si bere, co zbude, čísla mají
      tabulkové číslice z komponenty. Zalomit se smí jen jméno: číslo
@@ -120,13 +165,12 @@
   .s-report .q-tabulka td:first-child { width: 100%; overflow-wrap: anywhere; }
   .s-report .q-tabulka th.razeni { white-space: nowrap; }
 
-  /* Legenda. Vzorek má vypadat jako to, co pojmenovává, tedy tvarem
-     sloupce, ne čtvercem. Řádek se srovnává na výšku vzorku, ne na
-     řádkování popisku, jinak by v BOKU nesl deset bodů prázdna.
-     Materiál nese původ čísla: commity jsou zvenku z GitHubu, tak jsou
-     obrys, a JÁ je týž obrys s vyplněnou spodní částí, přesně jak je JÁ
-     nakreslené v grafu. Obrys je pravý rámeček, ne vnitřní prstenec ve
-     stínu: plochý režim z pohyb.css stíny zahazuje a nezbylo by nic. */
+  /* Legenda grafu. Vzorek má vypadat jako to, co pojmenovává, tedy
+     tvarem sloupce, ne čtvercem. Materiál nese původ čísla: commity
+     jsou zvenku z GitHubu, tak jsou obrys, a JÁ je týž obrys s vyplněnou
+     spodní částí, přesně jak je JÁ nakreslené v grafu. Obrys je pravý
+     rámeček, ne vnitřní prstenec ve stínu: plochý režim z pohyb.css
+     stíny zahazuje a nezbylo by nic. */
   .s-report .legenda { display: flex; flex-wrap: wrap; gap: var(--s2); line-height: 1; }
   .s-report .legenda .cast { display: inline-flex; align-items: center; gap: 5px; }
   .s-report .legenda i { width: 5px; height: 8px; flex: none; border-radius: 2px 2px 0 0; }
@@ -135,10 +179,10 @@
 
   /* Týdny okna souboru. Jeden sloupec na týden a jsou to commity
      z GitHubu; JÁ leží uvnitř sloupce, protože je to jeho podmnožina.
-     VÝŠKU PÁSU DRŽÍ JEDINĚ TENHLE SOUBOR přes --pas a modul píše procenta
-     (05-graf.js), takže rovnice mezi fragmentem a modulem zmizela. Pás je
-     24 a základna 12: popisek leží uvnitř pásu, tak základna sedí nad ním,
-     ne na dně komponenty. */
+     VÝŠKU PÁSU DRŽÍ JEDINĚ TENHLE SOUBOR přes --pas a modul píše
+     procenta (05-graf.js), takže rovnice mezi fragmentem a modulem
+     zmizela. Pás je 24 a základna 12: popisek leží uvnitř pásu, tak
+     základna sedí nad ním, ne na dně komponenty. */
   .s-report .okno { --pas: 24px; --zaklad: 12px; gap: 4px; }
   .s-report .okno .bar { gap: 0; padding-bottom: var(--zaklad); }
   .s-report .okno .duo { display: flex; align-items: flex-end; justify-content: center; gap: 3px; width: 100%; height: 100%; }
@@ -153,8 +197,8 @@
   .s-report .okno.bezJa .duo i.git b { display: none; }
   /* Patka prázdné pozice: rytina na základně, ne nic. Tři z pěti týdnů
      v tym.json mají nula commitů a bez patky by z grafu zbyly dva
-     osamocené sloupce. Prázdný díl přitom přichází o svůj materiál, jinak
-     by po rámečku zůstaly dva body čáry a četly by se jako hodnota. */
+     osamocené sloupce. Prázdný díl přitom přichází o svůj materiál,
+     jinak by po rámečku zůstaly dva body čáry a četly se jako hodnota. */
   .s-report .okno .duo i.pusto { background: none; border-color: transparent; }
   .s-report .okno .duo i.pusto::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 1px; background: var(--rule-d); }
   /* Useknutá hlava, týž zoubek, jaký kreslí komponenta v etalon.css. */
@@ -176,24 +220,16 @@
   }
   .s-report .okno .bar.protnuty .pop { color: var(--ink); }
 
-  /* Papír s textem reportu. Rytá plocha s hranou, ne předmět: vlasový
-     obrys, světlá spodní hrana a linkování po řádcích, tisk černou.
-     Roluje se sám v sobě, aby se kvůli délce reportu nehýbal zbytek
-     přístroje; že text pokračuje, se pozná useknutým řádkem u hrany. */
+  /* Papír s textem reportu v oddíle Copy text. Rytá plocha s hranou,
+     ne předmět: vlasový obrys, světlá spodní hrana a linkování po
+     řádcích, tisk černou. Roluje se sám v sobě, aby se kvůli délce
+     reportu nehýbal zbytek přístroje; že text pokračuje, se pozná
+     useknutým řádkem u hrany. */
   /* DOLNÍ MEZ PAPÍRU JE OSM ŘÁDEK, a je to laťka z brány, ne odhad:
-     preview/projdi.js měří na iPhonu SE (375 na 667) výšku papíru v obou
-     polohách voliče a žádá aspoň osm řádků po dvaceti bodech, tedy tolik,
-     kolik unese oddíl reportu i s nadpisem.
-     Bez dolní meze si papír bere jen to, co zbylo, a od chvíle, kdy pod
-     ním na telefonu stojí BOK, nezbývá skoro nic: v rámečku galerie
-     (302 na 648) měřil 24 bodů, tedy jednu řádku z patnáctiřádkového
-     reportu. Škvíra místo papíru je vada sama o sobě a přinesla i druhou:
-     měřicí brána sbírala na jeho spodní hraně pixely z drážky voliče pod
-     ním a hlásila kontrast 4.30:1 proti laťce 4.5 (preview/check.js,
-     oddíl kontrastu na skle a v drážce).
-     Na skutečném telefonu je to zadarmo; v rámečku galerie a na iPhonu SE
-     za to obrazovka platí rolováním, hlava nad ohybem drží a je to
-     zapsané ve VYJIMKY v check.js. */
+     preview/projdi.js měří na iPhonu SE (375 na 667) výšku papíru
+     a žádá aspoň osm řádků po dvaceti bodech, tedy tolik, kolik unese
+     oddíl reportu i s nadpisem. Sekce Copy text je pružný kus těla,
+     takže papír má z čeho brát; když se nevejde, roluje plocha. */
   .s-report .papir {
     flex: 1 1 0; min-height: calc(8 * var(--t5-lh)); overflow-y: auto; scrollbar-width: none;
     padding: 12px 14px; border-radius: 4px; background: var(--surf-a);
@@ -209,24 +245,17 @@
     background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0 19px, var(--rule-d) 19px 20px);
   }
 
+  /* Zápatí tisku. Na skle se nekreslí, patří papíru: print.css ho
+     probudí pod @media print a modul do něj píše den vygenerování.
+     Na obrazovce je proto jen prázdný, neviditelný kus. */
+  .s-report .tisk-pata { display: none; }
+
   /* Konec plochy si drží vzduch nad lištou sám. Nese ho poslední kus ve
      sloupci, tedy na telefonu BOK a v prázdném stavu prázdno; tělo ho
      mít nesmí, pod ním na telefonu BOK teprve začíná a byla by to mezera
      uprostřed obrazovky. */
   .s-report .prazdno,
   .s-report .deska-bok { margin-bottom: var(--s3); }
-
-  /* CO TU STÁLO DO 20. SRPNA A PROČ JE TO PRYČ: @media (max-height: 740px),
-     které na krátkém displeji schovávalo celý graf týdnů a zmenšovalo
-     hlavní číslo z T1 na T1s. Byl to dotaz, který MĚNIL POČET SOUČÁSTEK
-     A VELIKOST PÍSMA podle rozměru okna, tedy přesně to, co doktrína
-     zakazuje (docs/03-design.md, oddíl ZÁVAZNÉ PRAVIDLO: mediální dotaz
-     smí měnit jenom rozvržení). Report by na iPhonu SE byl jiná obrazovka
-     než na telefonu o dvě stě bodů vyšším.
-     Co ten dotaz řešil, řeší dál papír sám: má dolní mez osm řádek
-     (min-height níž) a když se s ním hlava na desku nevejde, roluje
-     plocha. Rolování je přiznaná výjimka v preview/check.js a je to
-     levnější cena než druhá kompozice obrazovky. */
 
   /* PROČ 1186 A NE PRÁH DRAH. Dráhy jsou dvě podle šířky PLOCHY, ne okna,
      jenže dotaz na kontejner smí obarvit jen POTOMKY kontejneru a
@@ -246,14 +275,6 @@
        a tělo se nad prázdným obdobím schovává: s ním by zmizelo
        i roztažení hlavičky a BOK by dosedl vedle data. */
     body.app .view > .screen.s-report > .stage > .head-line { grid-column: 1 / -1; }
-
-    /* CO TU STÁLO DO 20. SRPNA: volič nastojato, tedy flex-direction
-       column na drážce v BOKU, jiné odsazení segmentu a jiná geometrie
-       jezdce. Byl to dotaz, který MĚNIL SMĚR ROZVRŽENÍ a tvar součástky,
-       a měřilo se na něm 46 bodů výšky segmentu na telefonu proti 44 na
-       stole (preview/shoda.js). Záložky q-tabs stojí naležato na obou
-       šířkách a v dráze o 270 bodech se do nich tři popisky vejdou,
-       protože záložka se smrskne na obsah a OD FAKTURY má odsazení 6. */
   }
 </style>
 <div class="phone">
@@ -266,12 +287,31 @@
 
     <div class="stage">
 
-      <!-- Hlavička stojí nad oběma drahami: je to stavový řádek, tedy
-           kde jsem, a to platí pro ČELO i BOK naráz. Vybírá ji to, že
-           za ní teprve přijde hlava s hlavním číslem (.deska-hlava). -->
+      <!-- Hlavička obrazovky stojí nad oběma drahami: je to stavový řádek,
+           tedy kde jsem, plus jediné nové ovládání, Export. Samotnou
+           značku REPORT · PERIOD nese hlavička dokumentu v ČELE,
+           ta patří papíru, ne liště. Nabídka pod tlačítkem je q-menu
+           z knihovny.css; otevírání, Escape a ťuknutí vedle drží
+           preview/soucastky.js, takže tu není žádný vlastní skript. -->
       <div class="head-line mt3">
         <span class="lbl">Report</span>
         <span class="lbl" data-p="nazev">Last week</span>
+        <span class="export">
+          <button class="q-btn obrys mala" type="button"
+                  aria-label="Export the report" data-otevre="#report-export">Export</button>
+          <div class="q-nabidka" id="report-export" hidden data-vrstva="nabidka"
+               data-putovni="svisle" data-psani data-putovni-prvek=".q-nabidka-polozka">
+            <div class="q-nabidka-nadpis">Export</div>
+            <button class="q-nabidka-polozka" type="button" role="menuitem"
+                    data-zavre data-akce="exportPdf">PDF</button>
+            <button class="q-nabidka-polozka" type="button" role="menuitem"
+                    data-zavre data-akce="exportMd">Markdown</button>
+            <button class="q-nabidka-polozka" type="button" role="menuitem"
+                    data-zavre data-akce="exportJson">JSON</button>
+            <button class="q-nabidka-polozka" type="button" role="menuitem"
+                    data-zavre data-akce="exportCsv">CSV</button>
+          </div>
+        </span>
       </div>
 
       <!-- Rytá čára je přímý potomek plochy, aby ji rám vedl přes celou
@@ -280,55 +320,50 @@
            hranou obsahu. -->
       <div class="rule bleed mt1"></div>
 
-      <!-- ČELO. Hlava s hlavním číslem, stupnice týdnů, tlačítko a papír. -->
+      <!-- ČELO: dokument. Hlavička, oddíly, Copy text a zápatí tisku. -->
       <div class="telo mt2" data-p="telo">
 
-        <!-- Souhrn jako karta s jedním velkým číslem. Karta má vlastní
-             plochu, takže se souhrn oddělí od stupnice pod ním bez další
-             linky (pořadí oddělování: mezera, linka, teprve plocha, a tady
-             už jsou obě předchozí vyčerpané hlavičkou a čárou nad tělem).
-             Do textu na papíru žádná značka ani hierarchie nepatří, ten
-             jde do schránky a v mailu by z ní zbyl binec.
-             Bez souboru zvenku se celá karta schová: nula by tvrdila, že se
-             nic nenacommitovalo, kdežto pravda je, že se to neví. -->
-        <div class="q-karta souhrn" data-p="git">
-          <div class="q-karta-telo">
-            <div class="hero"><span data-p="commity">27</span></div>
-            <span class="lbl mt1" data-p="commityPod">commits, 1,200 added, 340 removed</span>
-          </div>
-        </div>
+        <!-- Hlavička dokumentu. Značka REPORT · PERIOD strojácky, pod ní
+             období a kdo v T3 (.num) a den vygenerování malým písmem.
+             Plní 75-report.js; na papíře ji najdete i v PDF, kdežto
+             head-line nad rytou čárou zůstává jen na skle. -->
+        <header class="dok-hlava">
+          <span class="lbl" data-p="dokZnacka">Report · Last week</span>
+          <div class="num mt1" data-p="dokObdobi">Aug 17 to 23, 2026, everyone</div>
+          <div class="pod" data-p="dokGenerovano">Generated August 23, 2026</div>
+        </header>
 
-        <!-- Týdny okna souboru na panelu, oddělené linkou a vzduchem.
-             Sloupce ukazují celé okno a v každém týdnu stojí commity
-             z GitHubu obrysem, ve kterém je vyplněný podíl člověka
-             u přístroje. Prázdná pozice kreslí patku na základně, ne nic.
-             Plnou tuš mají popisky týdnů protnutých obdobím reportu.
-             Výšky jsou v procentech pásu, pás drží <style> výš přes --pas.
-             Linka je uvnitř obalu, aby odešla s grafem na krátkém
-             displeji: bez sloupců by dělila číslo od ničeho. -->
-        <div class="graf mt2" data-p="graf">
-          <div class="rule"></div>
-          <span class="lbl mt2">Weeks of the window</span>
-          <div class="bars okno mt1" data-p="okno" role="img"
-               aria-label="Weeks of the file window, each with GitHub commits as an outline, the filled part of the outline is the commits of the person at the device, full ink on labels of weeks the report period crosses">
-            <div class="bar" title="week of Jul 12, 3 commits, mine 2"><span class="duo"><i class="git" style="height:30%"><b style="height:67%"></b></i></span><span class="pop">Jul 12</span></div>
-            <div class="bar" title="week of Jul 19, 6 commits, mine 4"><span class="duo"><i class="git" style="height:60%"><b style="height:67%"></b></i></span><span class="pop">Jul 19</span></div>
-            <div class="bar" title="week of Jul 26, 0 commits, mine 0"><span class="duo"><i class="git pusto" style="height:0"><b style="height:0"></b></i></span><span class="pop">Jul 26</span></div>
-            <div class="bar protnuty" title="week of Aug 2, 9 commits, mine 6"><span class="duo"><i class="git" style="height:90%"><b style="height:67%"></b></i></span><span class="pop">Aug 2</span></div>
-            <div class="bar protnuty" title="week of Aug 9, 7 commits, mine 5"><span class="duo"><i class="git" style="height:70%"><b style="height:71%"></b></i></span><span class="pop">Aug 9</span></div>
+        <!-- SUMMARY. Hlavní čísla jako .stats z etalonu, dvě řady po dvou:
+             commity a sloučené PR, pak řádky a aktivní dny. Jedno velké
+             číslo obrazovky odešlo s kartou hero: čtyři čísla vedle sebe
+             se nemohou hádat o to, které je hlavní, a dokument je čte
+             jako řádek účtu, ne jako reklamu.
+             Bez souboru zvenku se celý oddíl schová: nula by tvrdila,
+             že se nic nenacommitovalo, kdežto pravda je, že se to neví. -->
+        <section class="dok-oddil mt3" data-p="git">
+          <h2 class="dok-titulek">Summary</h2>
+          <div class="souhrn-cisla mt1" data-p="souhrn">
+            <div class="stats">
+              <div class="stat"><span class="n">27</span><span class="lbl">Commits</span></div>
+              <div class="stat"><span class="n">2</span><span class="lbl">Merged PRs</span></div>
+            </div>
+            <div class="stats mt2">
+              <div class="stat"><span class="n">+1,200 / -340</span><span class="lbl">Lines</span></div>
+              <div class="stat"><span class="n">15</span><span class="lbl">Active days</span></div>
+            </div>
           </div>
-        </div>
+        </section>
 
-        <!-- Po lidech. Tabulka se řazením a zebrou, tři sloupce: kdo,
+        <!-- PEOPLE. Tabulka se řazením a zebrou, tři sloupce: kdo,
              kolik commitů a kolik revizí. Čísla jsou z window.Etalon.zvenku
              .tym() za okno souboru, tedy za JINÉ období než zbytek reportu,
-             a říká to mikropopisek o okně v BOKU.
+             a říká to mikropopisek o okně v oddíle GitHub.
              Řadí se ťuknutím do hlavičky, značka řazení je šipka v hlavičce
              a stav nese aria-sort, takže ho přečte i odečítač obrazovky.
-             Bez souboru zvenku se celý blok schová: prázdná tabulka
+             Bez souboru zvenku se celý oddíl schová: prázdná tabulka
              s hlavičkou je nábytek bez obsahu. -->
-        <div class="mt3" data-p="lideBlok">
-          <span class="lbl">By people</span>
+        <section class="dok-oddil mt3" data-p="lideBlok">
+          <h2 class="dok-titulek">People</h2>
           <table class="q-tabulka tesna zebra najeti mt1">
             <thead>
               <tr>
@@ -342,20 +377,90 @@
               <tr><td>Max</td><td class="cislo">9</td><td class="cislo">1</td></tr>
             </tbody>
           </table>
-        </div>
+        </section>
 
-        <!-- Zkopírovat stojí NAD papírem, ne pod ním. Papír je jediný
-             pružný kus obrazovky, takže tlačítko pod ním sedělo pokaždé
-             jinde podle délky reportu; nad ním má pevné místo a nese
-             předmět, ze kterého text bere. Výška zůstává 44, ne 40 ze
-             žebříku knihoven: 44 je cíl dotyku z doktríny (bod 9) a měří
-             ho preview/projdi.js. -->
-        <div class="center mt2">
-          <button class="q-btn plny akcent" type="button" data-akce="kopiruj">Copy</button>
-        </div>
+        <!-- MERGED PRS. Hotová práce první, proto oddíl stojí hned za
+             lidmi a před Volume i GitHubem, kde se teprve mluví o PR
+             otevřených. Pod filtrem Já se protíná i s člověkem, ne jen
+             s obdobím. Objem u PR je z celého pull requestu včetně větve,
+             tedy jiné číslo než řádky u člověka, a mikropopisek to nese.
+             Prázdné období oddíl vynechá celý: nadpis nad prázdnom je šum. -->
+        <section class="dok-oddil mt3" data-p="prBlok">
+          <h2 class="dok-titulek">Merged PRs</h2>
+          <div class="list tight mt1" data-p="prSeznam">
+            <div class="row"><span class="k">Aug 8, PR #412, acme/web, David, reviews: 2</span><span class="v tab">+1,240 / -180</span></div>
+            <div class="row"><span class="k">Aug 6, PR #398, acme/api, Max, merged it alone</span><span class="v tab">+420 / -60</span></div>
+          </div>
+        </section>
 
-        <div class="papir mt1" data-lenis-prevent>
-          <div class="text" data-p="text">Report, last week
+        <!-- VOLUME. Přidané a ubrané řádky a dny práce. Řádky u člověka
+             jsou JEN z výchozí větve (pravidlo 1 z tym/README.md) a říká
+             to mikropopisek pod seznamem. Když GitHub řádky teprve počítá,
+             místo čísel stojí věta: nula, která nic neříká, se jako číslo
+             nevypisuje nikdy. -->
+        <section class="dok-oddil mt3" data-p="objemBlok">
+          <h2 class="dok-titulek">Volume</h2>
+          <div class="list tight mt1" data-p="objemSeznam">
+            <div class="row"><span class="k">Added</span><span class="v tab">1,200</span></div>
+            <div class="row"><span class="k">Removed</span><span class="v tab">340</span></div>
+            <div class="row"><span class="k">Work days</span><span class="v tab">David 8, Max 6</span></div>
+          </div>
+          <div class="pod mt1" data-p="objemPod">Lines from the default branch only.</div>
+        </section>
+
+        <!-- GITHUB. Okno souboru a týdny s commity, legenda hned nad nimi,
+             protože pojmenovává tohle kreslení. Sloupce ukazují celé okno
+             a plnou tuš dostanou popisky týdnů protnutých obdobím reportu;
+             když se období s oknem nepotkává ani jedním dnem, řekne to
+             rytá věta. Okno stojí napsané u stupnice: období commitů NENÍ
+             období reportu (pravidlo 5 z tym/README.md).
+             Linka je uvnitř obalu, aby odešla s grafem, kdyby okno bylo
+             prázdné. -->
+        <section class="dok-oddil mt3" data-p="githubBlok">
+          <h2 class="dok-titulek">GitHub</h2>
+
+          <div class="legenda lbl mt1">
+            <span class="cast"><i class="obrys"></i>commits</span>
+            <span class="cast" data-p="legendaJa"><i class="podil"></i>mine</span>
+          </div>
+
+          <div class="graf mt2" data-p="graf">
+            <div class="rule"></div>
+            <span class="lbl mt2">Weeks of the window</span>
+            <div class="bars okno mt1" data-p="okno" role="img"
+                 aria-label="Weeks of the file window, each with GitHub commits as an outline, the filled part of the outline is the commits of the person at the device, full ink on labels of weeks the report period crosses">
+              <div class="bar" title="week of Jul 12, 3 commits, mine 2"><span class="duo"><i class="git" style="height:30%"><b style="height:67%"></b></i></span><span class="pop">Jul 12</span></div>
+              <div class="bar" title="week of Jul 19, 6 commits, mine 4"><span class="duo"><i class="git" style="height:60%"><b style="height:67%"></b></i></span><span class="pop">Jul 19</span></div>
+              <div class="bar" title="week of Jul 26, 0 commits, mine 0"><span class="duo"><i class="git pusto" style="height:0"><b style="height:0"></b></i></span><span class="pop">Jul 26</span></div>
+              <div class="bar protnuty" title="week of Aug 2, 9 commits, mine 6"><span class="duo"><i class="git" style="height:90%"><b style="height:67%"></b></i></span><span class="pop">Aug 2</span></div>
+              <div class="bar protnuty" title="week of Aug 9, 7 commits, mine 5"><span class="duo"><i class="git" style="height:70%"><b style="height:71%"></b></i></span><span class="pop">Aug 9</span></div>
+            </div>
+          </div>
+
+          <!-- Vysvětlení okna jedním mikropopiskem: jak dlouhé okno je
+               a že řádky u lidí jsou JEN z výchozí větve. -->
+          <div class="pod mt2" data-p="oknoPod">File window 34 days from Jul 12,
+          lines from the default branch only.</div>
+          <div class="pod mt1" data-p="oknoVeta" hidden>The report period does not meet
+          the file window on a single day, so no week carries full ink.</div>
+        </section>
+
+        <!-- COPY TEXT. Rychlá zpráva do schránky, poslední oddíl dokumentu:
+             dokument je pro klienta, text je pro mail, který se má poslat
+             teď. Tlačítko stojí v hlavě sekce, u toho, co kopíruje, a je
+             jediným vystouplým předmětem obrazovky. Výška zůstává 44,
+             ne méně ze žebříku knihoven: 44 je cíl dotyku z doktríny
+             (bod 9) a měří ho preview/projdi.js. Do tisku se oddíl
+             nedostane (print.css ho schová), protože jeho text je už
+             v dokumentu vlastními oddíly. -->
+        <section class="dok-oddil sekce-kopie mt3">
+          <div class="kopie-hlava">
+            <h2 class="dok-titulek">Copy text</h2>
+            <button class="q-btn plny akcent" type="button" data-akce="kopiruj">Copy</button>
+          </div>
+
+          <div class="papir mt1" data-lenis-prevent>
+            <div class="text" data-p="text">Report, last week
 Aug 3 to 9, 2026, everyone
 
 MERGED PULL REQUESTS
@@ -380,7 +485,17 @@ PROMISES KEPT
 INVOICES ISSUED
   Aug 6 2026/014, 30,000 Kč, deposit, 001 Job 001 (Client A)
   Total 30,000 Kč.</div>
-        </div>
+          </div>
+        </section>
+
+        <!-- Zápatí tisku. Na skle neviditelné, print.css ho složí na
+             poslední stranu dokumentu: podpis přístroje a den
+             vygenerování. Modul pravou část dopíše při každém kreslení,
+             takže na papíře nestojí staré datum. -->
+        <footer class="tisk-pata" aria-hidden="true">
+          <span>Papayai, report</span>
+          <span data-p="tiskPata">Generated August 23, 2026</span>
+        </footer>
 
       </div>
 
@@ -400,10 +515,9 @@ INVOICES ISSUED
         and no invoice issued. Try a longer period, or move a job one phase on.</span>
       </div>
 
-      <!-- BOK. Kontext k tomu, co stojí v ČELE: čím se report ořezává,
-           co znamenají sloupce, za jaké okno jsou a kde je zbytek čísel
-           z GitHubu. Ve značkách stojí až za ČELEM, aby tabulátor šel
-           hlava, ČELO, BOK; mřížka mění polohu, ne pořadí.
+      <!-- BOK. Kontext k tomu, co stojí v ČELE: čím se report ořezává.
+           Ve značkách stojí až za ČELEM, aby tabulátor šel hlava, ČELO,
+           BOK; mřížka mění polohu, ne pořadí.
            V galerii stojí obrazovka na Všech, i když výchozí v appce je
            Já: podíl JÁ uvnitř sloupce commitů má co ukázat teprve tehdy,
            když je v přístroji víc lidí. -->
@@ -452,35 +566,17 @@ INVOICES ISSUED
         </div>
       </div>
 
-      <!-- TŘETÍ BOK: čím se ta čísla měřila. Legenda ke grafu, okno
-           souboru a cesta na celý GitHub. -->
+      <!-- TŘETÍ BOK: cesta dál. Legendu a věty o okně si vzal oddíl GitHub
+           v ČELE, protože pojmenovávají kresbu, která tam stoji; tady
+           zbyla jediná cesta na celý GitHub, matici lidí, repozitářů
+           a mřížku roku. Je to řádek, ne tlačítko: vystouplý předmět
+           na obrazovce smí být jeden a je jím Copy. -->
       <div class="deska-bok mt2">
 
-        <!-- Legenda sedí u toho, co vysvětluje, ale v BOKU: v hlavičce
-             grafu stála naproti štítku a mezi dvěma kousky textu zbývalo
-             175 bodů prázdna na jednom řádku. -->
-        <div class="legenda lbl">
-          <span class="cast"><i class="obrys"></i>commits</span>
-          <span class="cast" data-p="legendaJa"><i class="podil"></i>mine</span>
-        </div>
-
-        <!-- Vysvětlení okna jedním mikropopiskem: jak dlouhé okno je a že
-             řádky u lidí jsou JEN z výchozí větve (pravidlo 1
-             z tym/README.md). Pětiřádkový odstavec, který tu stával, se
-             nečetl a bral hlavnímu číslu vzduch. -->
-        <div class="pod mt2" data-p="oknoPod">File window 34 days from Jul 12,
-        lines from the default branch only.</div>
-        <div class="pod mt1" data-p="oknoVeta" hidden>The report period does not meet
-        the file window on a single day, so no week carries full ink.</div>
-
-        <!-- Cesta na GitHub. Report GitHub pohltil, takže značku v nabídce
-             nemá a tenhle řádek je jediná cesta k celé matici lidí,
-             repozitářů a mřížce roku. Je to řádek, ne tlačítko: vystouplý
-             předmět na obrazovce smí být jeden a je jím Zkopírovat. -->
         <!-- Klidová hustota, ne hustá: na řádek se ťuká, takže musí měřit
              aspoň 44 bodů (03-design.md, Přístupnost bod 9). Hustý řádek
              měří 36 a je pro výčty ke čtení, ne pro cíle pod prstem. -->
-        <div class="q-seznam mt2">
+        <div class="q-seznam">
           <button class="q-polozka klik" type="button" data-go="github">
             <span class="telo">
               <span>GitHub</span>

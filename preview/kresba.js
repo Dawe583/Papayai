@@ -63,6 +63,28 @@
    (drží pohyb.css), čára se nakreslí, plocha vystoupá, prstenec se
    dotočí, buňka hustoty naskočí. Žádné prefers-reduced-motion, platí
    zadání "na uplne vsech zarizenich bez zadnych vyjimek".
+
+   VLNA 5A, POLOŽKA D3 (docs/24-vlna5-design.md). Přibylo čtyři věci,
+   všechny jako volba nebo vrstva, žádná jako nový rozměr:
+
+   1. HLADKÁ KUBIKA JAKO VOLBA. Řada si ji objedná flagem hladko a
+      dostane monotone kubiku (Fritsch a Carlson 1980, táž anatomie
+      stojí v d3 curveMonotoneX a v Rechartu monotone). Není to default:
+      lomená čára nelže o tom, kde měření bylo, kdežto hladká může
+      naznačit průběh i mezi dvěma dny. Rozhoduje o tom ten, kdo data
+      zná, ne kresba.
+   2. OSA ČASU. Popisky pod grafem už byly; přibyly tiché svislé linky
+      v barvě divider přesně na popsaných datech, kladené ZA čáry.
+   3. SDÍLENÝ KŘÍŽ. Svislá stopa pod aktivním dnem, jeden prvek pro
+      celou appku, postavený v body vedle bubliny. Předtím nesla stopu
+      každá kresba sama (line.vodic-svisly uvnitř SVG) a pásy sloupců
+      ji neměly vůbec; teď je stav jeden (mirim) a z něj se kreslí
+      bublina i stopa napříč všemi osovými typy.
+   4. ZNAČKY JISKRY. Nejméně a nejvíc tlumeně, poslední hodnota plnou
+      tuší, aby řádek seznamu řekl své tři čísla i bez najetí.
+
+   Zdrojem chování zůstávají Recharts a TradingView Lightweight Charts
+   (kříž, osa času); do repozitáře z nich nejde ani řádek.
    ============================================================ */
 
 window.Etalon = window.Etalon || {};
@@ -239,6 +261,68 @@ window.Etalon = window.Etalon || {};
     bublina.style.transform = 'translate(' + Math.round(lx) + 'px, ' + Math.round(ly) + 'px)';
   }
 
+  // ------------------------------------------------------------
+  // KŘÍŽ, tedy svislá stopa pod aktivním dnem
+  //
+  // Jeden prvek pro celou appku, v body vedle bubliny. Pás sloupců a
+  // řada týdnů jsou cizí kresby, takže do nich uzel vložit nelze (bod 2
+  // hlavičky) a vlastní stopa každé kresby zvlášť by znamenala tolik
+  // implementací, kolik je typů. Stav je proto jeden: mirim níž. Z něj
+  // se kreslí bublina i stopa; na dotyk i na myš jede totéž volání,
+  // protože obě události končí ve stejném zpracuj().
+  //
+  // Uzel leží v body ze stejného důvodu jako bublina: shoda.js počítá
+  // součástky uvnitř pásu selektorem .bars > * a vrstva nad grafem by
+  // se ořízla o první předek s overflow hidden.
+  // ------------------------------------------------------------
+
+  var kriz = null;
+
+  function krizUzel() {
+    if (kriz) return kriz;
+    kriz = document.createElement('div');
+    kriz.className = 'kresba-kriz';
+    kriz.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(kriz);
+    return kriz;
+  }
+
+  function skryjKriz() {
+    if (kriz) kriz.classList.remove('je');
+  }
+
+  /** Kam stopu postavit. Osová kresba (pás, jiskra, čára, plocha) se
+      chytá po ose x, takže stopa patří na aktivní den a jede se snímkem
+      po sloupcích. Mřížka se chytá ve dvou rozměrech a prstenec po úhlu;
+      svislá přímka by tam lhala o tom, co ukazuje, tak se tam nekreslí
+      vůbec. Zvýraznění buňky a dílu prstence zůstává jak bylo. */
+  function aktualizujKriz(host, cil) {
+    if (zpusob(host) !== 'osa') { skryjKriz(); return; }
+    var hr = host.getBoundingClientRect();
+    if (!hr.width || !hr.height) { skryjKriz(); return; }
+    var x;
+    if (host.classList.contains('kresba')) {
+      // Kresba si nese x aktivního dne v jednotce viewBoxu (data-x) a
+      // ta se rovná bodu CSS jen dokud kresbu nikdo nezmenší; měřítko
+      // se proto spočítá, ne předpokládá.
+      var dx = parseFloat(cil.getAttribute('data-x'));
+      var vb = host.viewBox && host.viewBox.baseVal;
+      var meritko = (vb && vb.width > 0) ? hr.width / vb.width : 1;
+      x = hr.left + (isFinite(dx) ? dx * meritko : hr.width / 2);
+    } else {
+      // Pás a jiskra: jejich sloupec JE pozice, stačí střed.
+      var cr = cil.getBoundingClientRect();
+      x = cr.left + cr.width / 2;
+    }
+    var k = krizUzel();
+    var vyska = Math.round(hr.height) + 'px';
+    if (k.style.height !== vyska) k.style.height = vyska;
+    // Půlbod doleva: stopa je široká jeden bod a má stát NA x, ne za ním.
+    k.style.transform = 'translate(' + (Math.round(x) - 0.5) + 'px, ' +
+      Math.round(hr.top) + 'px)';
+    k.classList.add('je');
+  }
+
   function odznac() {
     if (mirim && mirim.cil) mirim.cil.classList.remove('mirim');
     mirim = null;
@@ -247,6 +331,7 @@ window.Etalon = window.Etalon || {};
 
   function schovej() {
     odznac();
+    skryjKriz();
     if (bublina) bublina.classList.remove('je');
   }
 
@@ -270,6 +355,10 @@ window.Etalon = window.Etalon || {};
       void bublina.offsetWidth;
     }
     bublina.classList.add('je');
+    // Kříž jede ze stejného stavu jako bublina, tedy i ve stejném snímku:
+    // jeden mirim, dva výstupy. Kdyby měl vlastní cestu, začaly by se
+    // rozhodovat o aktivním dni dvakrát.
+    aktualizujKriz(host, cil);
   }
 
   // ------------------------------------------------------------
@@ -596,39 +685,98 @@ window.Etalon = window.Etalon || {};
     return p;
   }
 
-  /** Cesta čáry. Prázdná hodnota řadu PŘERUŠÍ, nespojí se přes ni:
-      Recharts to má v Line jako connectNulls s výchozím false a je to
-      poctivější než vést čáru přes měsíc, o kterém se nic neví. */
-  function cestaCary(body) {
+  /** Souvislé úseky řady, tedy kusy mezi dírami. Prázdná hodnota řadu
+      PŘERUŠÍ, nespojí se přes ni: Recharts to má v Line jako connectNulls
+      s výchozím false a je to poctivější než vést čáru přes měsíc,
+      o kterém se nic neví. */
+  function usekyRady(body) {
     var useky = [], kus = [];
     body.forEach(function (b) {
       if (b.y === null) { if (kus.length) { useky.push(kus); kus = []; } return; }
       kus.push(b);
     });
     if (kus.length) useky.push(kus);
-    return useky.map(function (usek) {
-      return usek.map(function (b, i) {
-        return (i ? 'L' : 'M') + des(b.x) + ' ' + des(b.y);
-      }).join(' ');
+    return useky;
+  }
+
+  /** Jeden úsek lomeně, tedy tak, jak umí SVG přímo. */
+  function usekLomy(usek) {
+    return usek.map(function (b, i) {
+      return (i ? 'L' : 'M') + des(b.x) + ' ' + des(b.y);
     }).join(' ');
+  }
+
+  /** Tečny monotone kubiky podle Fritsche a Carlsona (1980); táž
+      anatomie stojí v d3 curveMonotoneX a v Rechartu monotone. Tečna
+      se vezme jako průměr sousedních spádů a když by křivka přeskočila
+      mezilehlou hodnotu, zmenší se, dokud nepřeskočit přestane. Výsledek
+      je křivka hladká a přesto NIKDY nevystoupá nad nejvyšší ani pod
+      nejnižší naměřený bod, což je u dat jediná přijatelná hladkost:
+      graf, který kreslí víc, než bylo změřeno, lže.
+      Originál: F. N. Fritsch a R. E. Carlson, SIAM J. Num. Anal. 1980. */
+  function teckyMonotonu(usek) {
+    var n = usek.length;
+    var d = new Array(n - 1), m = new Array(n);
+    for (var i = 0; i < n - 1; i++) {
+      var dx = usek[i + 1].x - usek[i].x;
+      d[i] = dx ? (usek[i + 1].y - usek[i].y) / dx : 0;
+    }
+    m[0] = d[0];
+    m[n - 1] = d[n - 2];
+    for (var j = 1; j < n - 1; j++) {
+      // Změna znaménka spádu znamená vrchol; tečna nula ho drží rovnou,
+      // průměr by kolem něj dělal vlnku.
+      m[j] = (d[j - 1] * d[j] <= 0) ? 0 : (d[j - 1] + d[j]) / 2;
+    }
+    for (var k = 0; k < n - 1; k++) {
+      if (!d[k]) { m[k] = 0; m[k + 1] = 0; continue; }
+      var a = m[k] / d[k], b = m[k + 1] / d[k];
+      var s = a * a + b * b;
+      if (s > 9) {
+        var t = 3 / Math.sqrt(s);
+        m[k] = t * a * d[k];
+        m[k + 1] = t * b * d[k];
+      }
+    }
+    return m;
+  }
+
+  /** Jeden úsek hladce: krychlové Beziery s řídicími body v třetině
+      rozteče a ve výšce dané tečnou. Dva body se krčí lomeně, křivka
+      mezi dvěma měřeními není žádná. */
+  function usekHladky(usek) {
+    if (usek.length < 3) return usekLomy(usek);
+    var m = teckyMonotonu(usek);
+    var s = 'M' + des(usek[0].x) + ' ' + des(usek[0].y);
+    for (var i = 1; i < usek.length; i++) {
+      var dx = (usek[i].x - usek[i - 1].x) / 3;
+      s += ' C' + des(usek[i - 1].x + dx) + ' ' + des(usek[i - 1].y + m[i - 1] * dx) +
+        ' ' + des(usek[i].x - dx) + ' ' + des(usek[i].y - m[i] * dx) +
+        ' ' + des(usek[i].x) + ' ' + des(usek[i].y);
+    }
+    return s;
+  }
+
+  /** Cesta čáry. hladko je volba řady (rada.hladko), ne default: lomená
+      čára ukazuje přesně ta místa, kde se měřilo, a kresba o tom
+      nerozhoduje sama. */
+  function cestaCary(body, hladko) {
+    return usekyRady(body).map(hladko ? usekHladky : usekLomy).join(' ');
   }
 
   /** Cesta plochy pod čárou. Každý souvislý úsek se uzavře na dně, tedy
       na základně stupnice, ne na dně komponenty: pod základnou leží
-      popisky a plocha do nich nepatří. */
-  function cestaPlochy(body, dno) {
-    var useky = [], kus = [];
-    body.forEach(function (b) {
-      if (b.y === null) { if (kus.length) { useky.push(kus); kus = []; } return; }
-      kus.push(b);
-    });
-    if (kus.length) useky.push(kus);
-    return useky.filter(function (u) { return u.length > 1; }).map(function (usek) {
-      var prvni = usek[0], posl = usek[usek.length - 1];
-      return 'M' + des(prvni.x) + ' ' + des(dno) + ' ' +
-        usek.map(function (b) { return 'L' + des(b.x) + ' ' + des(b.y); }).join(' ') +
-        ' L' + des(posl.x) + ' ' + des(dno) + ' Z';
-    }).join(' ');
+      popisky a plocha do nich nepatří. Horní hrana je tatáž křivka jako
+      čára nad ní (stejný spoj, jen s M přepsaným na L), jinak by plocha
+      podebírala čáru o půl bodu a na hladkém oblouku by to bylo vidět. */
+  function cestaPlochy(body, dno, hladko) {
+    return usekyRady(body).filter(function (u) { return u.length > 1; })
+      .map(function (usek) {
+        var prvni = usek[0], posl = usek[usek.length - 1];
+        var horni = (hladko ? usekHladky(usek) : usekLomy(usek)).replace(/^M/, 'L');
+        return 'M' + des(prvni.x) + ' ' + des(dno) + ' ' + horni +
+          ' L' + des(posl.x) + ' ' + des(dno) + ' Z';
+      }).join(' ');
   }
 
   /** Délka cesty do vlastnosti --delka. Čára se kreslí zleva doprava
@@ -670,8 +818,12 @@ window.Etalon = window.Etalon || {};
    *
    * @param host prvek, do kterého se kreslí. Vyprázdní se.
    * @param o    {
-   *   rady:    [{ jmeno, hodnoty: [], plocha: bool, carkovana: bool, tuz }]
-   *   popisky: [] popisky pod osou, jeden na hodnotu
+   *   rady:    [{ jmeno, hodnoty: [], plocha, carkovana, tuz, hladko }]
+   *            hladko přepne řadu na monotone kubiku; je to volba, ne
+   *            default, protože lomená čára ukazuje, kde se měřilo
+   *   popisky: [] popisky pod osou (měsíc, datum), jeden na hodnotu.
+   *            Volitelné: bez nich zůstane jen stupnice a žádná časová
+   *            osa, protože linka bez data by byla rytmus beze smyslu
    *   strop:   horní hrana stupnice. Když chybí, spočítá se ze všech řad.
    *   mez:     hodnota, která se do stupnice musí vejít (odtok na Runwayi)
    *   format:  fn(hodnota) -> text pro osu i pro bublinu
@@ -701,6 +853,9 @@ window.Etalon = window.Etalon || {};
     var format = (typeof o.format === 'function') ? o.format : cislo;
     var popisky = Array.isArray(o.popisky) ? o.popisky : [];
     var pocet = rady[0].hodnoty.length;
+    // Ob kolika dnech stojí popisek, se počítá jednou: stejný krok řídí
+    // popisky pod grafem i svislé linky času nad nimi.
+    var krokCasu = popisky.length ? g.krokPopisku(pocet, 45) : 0;
 
     var s = tvor('svg', 'kresba cara');
     atr(s, {
@@ -731,32 +886,51 @@ window.Etalon = window.Etalon || {};
     });
     s.appendChild(mrez);
 
-    // 2. PLOCHA POD ČÁROU a 3. ČÁRA. Plocha jde první, aby ležela pod
-    //    čárou a ne přes ni.
-    var vsechnyBody = [];
+    // 2. TĚLA ŘAD, všechna předem: časová osa pod nimi potřebuje x první
+    //    řady dřív, než se kreslí čáry.
+    var tela = rady.map(function (rada) {
+      return g.radaBodu(rada.hodnoty, { sirka: r.sirka, vyska: vyskaDat, strop: strop });
+    });
+
+    // 3. ČASOVÁ OSA ZA DATY. Tiché svislé linky v barvě divider přesně na
+    //    popsaných dnech, kladené PŘED čáry, takže pod nimi: říkají rytmus
+    //    času, nesmí řežou data. Krajní dva dny linky nedostávají, protože
+    //    kopírují hranu kresby, kterou oko zná i bez nich.
+    if (krokCasu && pocet > 2) {
+      var casova = tvor('g', 'casova');
+      tela[0].forEach(function (b, i) {
+        if (i % krokCasu !== 0 || i === 0 || i === pocet - 1 || !popisky[i]) return;
+        var l = tvor('line', 'cas-vodic');
+        atr(l, { x1: des(b.x), y1: 0, x2: des(b.x), y2: des(vyskaDat) });
+        casova.appendChild(l);
+      });
+      if (casova.childNodes.length) s.appendChild(casova);
+    }
+
+    // 4. PLOCHA POD ČÁROU A ČÁRA SAMOTNÁ. Plocha jde první, aby ležela
+    //    pod čárou a ne přes ni.
     rady.forEach(function (rada, k) {
-      var body = g.radaBodu(rada.hodnoty, { sirka: r.sirka, vyska: vyskaDat, strop: strop });
-      vsechnyBody.push(body);
+      var body = tela[k];
       var trida = 'rada r' + k + (rada.tuz ? ' ' + rada.tuz : '');
+      var hladko = !!rada.hladko;
       if (rada.plocha) {
         var p = prechod(trida);
         s.appendChild(p.defs);
         var pl = tvor('path', trida + ' vypln');
-        atr(pl, { d: cestaPlochy(body, vyskaDat), fill: 'url(#' + p.id + ')' });
+        atr(pl, { d: cestaPlochy(body, vyskaDat, hladko), fill: 'url(#' + p.id + ')' });
         s.appendChild(pl);
       }
       var c = tvor('path', trida + ' cara' + (rada.carkovana ? ' carkovana' : ''));
-      atr(c, { d: cestaCary(body) });
+      atr(c, { d: cestaCary(body, hladko) });
       s.appendChild(c);
     });
 
-    // 4. POPISKY POD OSOU. Ob kolikátý, to počítá 05-graf.js z šířky
+    // 5. POPISKY POD OSOU. Ob kolikátý, to počítá 05-graf.js z šířky
     //    kresby a šířky popisku; krajní dva se zarovnají k hraně, jinak
     //    by je plocha uřízla. Táž oprava, jakou má pás v grafy.css.
     if (popisky.length && r.zaklad > 0) {
-      var krok = g.krokPopisku(pocet, 45);
-      vsechnyBody[0].forEach(function (b, i) {
-        if (i % krok !== 0 || !popisky[i]) return;
+      tela[0].forEach(function (b, i) {
+        if (i % krokCasu !== 0 || !popisky[i]) return;
         var t = tvor('text', 'popisek');
         var x = b.x, kotva = 'middle';
         if (i === 0) { x = 0; kotva = 'start'; }
@@ -767,24 +941,24 @@ window.Etalon = window.Etalon || {};
       });
     }
 
-    // 5. CÍLE BUBLINY. Sloupec přes celou výšku, ne bod na čáře: prst
+    // 6. CÍLE BUBLINY. Sloupec přes celou výšku, ne bod na čáře: prst
     //    ani kurzor netrefí čáru o dvou bodech a nemá proč. Recharts to
-    //    má stejně, aktivní index se hledá po ose x.
+    //    má stejně, aktivní index se hledá po ose x. Svislou stopu uvnitř
+    //    sloupce nekreslí: tu nese sdílený kříž (viz aktualizujKriz), zde
+    //    si jen řekne, kde aktivní den leží, atributem data-x.
     var cileG = tvor('g', 'cile');
     var sirkaSloupce = pocet > 1 ? r.sirka / (pocet - 1) : r.sirka;
     for (var i = 0; i < pocet; i++) {
-      var b = vsechnyBody[0][i];
+      var b = tela[0][i];
       var g1 = tvor('g', 'cil');
       var x0 = Math.max(0, b.x - sirkaSloupce / 2);
       var w = Math.min(r.sirka - x0, sirkaSloupce);
       var hit = tvor('rect', 'cil-pole');
       atr(hit, { x: des(x0), y: 0, width: des(w), height: r.pas });
       g1.appendChild(hit);
-      var vodic = tvor('line', 'vodic-svisly');
-      atr(vodic, { x1: des(b.x), y1: 0, x2: des(b.x), y2: des(vyskaDat) });
-      g1.appendChild(vodic);
+      g1.setAttribute('data-x', des(b.x));
       var radky = [];
-      vsechnyBody.forEach(function (body, k) {
+      tela.forEach(function (body, k) {
         var bod = body[i];
         if (!bod || bod.y === null) return;
         var t = tvor('circle', 'tecka t' + k + (rady[k].tuz ? ' ' + rady[k].tuz : ''));
@@ -880,6 +1054,36 @@ window.Etalon = window.Etalon || {};
     atr(c, { d: cestaCary(body) });
     s.appendChild(c);
 
+    // Statické značky řady. Nejméně a nejvíc tlumeně, poslední hodnota
+    // plnou tuší: řádek seznamu si na tři čísla vzpomene i bez najetí,
+    // a tím nejmenším je kraj řady a dnešek. Značky leží POD cíli, aby
+    // jim průhledný sloupec bubliny nestál v cestě.
+    var idxMin = -1, idxMax = -1, idxKon = -1;
+    body.forEach(function (b, i) {
+      if (b.y === null || b.hodnota === null) return;
+      if (idxMin < 0 || b.hodnota < body[idxMin].hodnota) idxMin = i;
+      if (idxMax < 0 || b.hodnota > body[idxMax].hodnota) idxMax = i;
+      idxKon = i;
+    });
+    var znacky = tvor('g', 'znacky');
+    [[idxMin, 'min'], [idxMax, 'max']].forEach(function (z) {
+      // Na místě poslední hodnoty by se tečky nakupily na jedno místo;
+      // ta nese plnou tuš, takže vyhrává, a tlumená tam nemá co dělat.
+      // Rovná řada má min, max i konec na jednom bodě, tedy jen konec.
+      if (z[0] < 0 || z[0] === idxKon) return;
+      var b = body[z[0]];
+      var t = tvor('circle', 'znacka ' + z[1]);
+      atr(t, { cx: des(b.x), cy: des(b.y), r: 2 });
+      znacky.appendChild(t);
+    });
+    if (idxKon >= 0) {
+      var bk = body[idxKon];
+      var tk = tvor('circle', 'znacka konec');
+      atr(tk, { cx: des(bk.x), cy: des(bk.y), r: 2.5 });
+      znacky.appendChild(tk);
+    }
+    if (znacky.childNodes.length) s.appendChild(znacky);
+
     var cileG = tvor('g', 'cile');
     var krok = body.length > 1 ? sirka / (body.length - 1) : sirka;
     body.forEach(function (b, i) {
@@ -888,7 +1092,10 @@ window.Etalon = window.Etalon || {};
       var hit = tvor('rect', 'cil-pole');
       atr(hit, { x: des(x0), y: 0, width: des(Math.min(sirka - x0, krok)), height: vyska });
       g1.appendChild(hit);
-      if (b.y !== null) {
+      g1.setAttribute('data-x', des(b.x));
+      // Tečka pod prstem se kreslí jen tam, kde už žádná statická značka
+      // nestojí; jinak by najetí na kraj řady zdvojilo kruh.
+      if (b.y !== null && i !== idxMin && i !== idxMax && i !== idxKon) {
         var tecka = tvor('circle', 'tecka t0');
         atr(tecka, { cx: des(b.x), cy: des(b.y), r: 2.5 });
         g1.appendChild(tecka);
@@ -913,7 +1120,10 @@ window.Etalon = window.Etalon || {};
    * je paddingAngle z Rechartu (polar/Pie.js), jen v bodech obvodu.
    *
    * @param o { dily: [{ jmeno, hodnota, tuz }], format, stred, popis,
-   *            prazdno, jednotka }
+   *            prazdno, jednotka, mezera }
+   *            stred nese hlavní číslo do středu (text, nebo false ho
+   *            vypne), mezera je šíře díry mezi díly v bodech obvodu;
+   *            bez ní dvě procenta obvodu, nejvýš šest bodů
    */
   function prstenec(host, o) {
     if (!host) return null;
@@ -937,7 +1147,12 @@ window.Etalon = window.Etalon || {};
     var tah = o.tah > 0 ? o.tah : t('--kolac-prstenec-tah', 12);
     var polomer = (velikost - tah) / 2;
     var obvod = 2 * Math.PI * polomer;
-    var mezera = dily.length > 1 ? Math.min(obvod * 0.02, 6) : 0;
+    // Mezera patří mezi díly, ne kolem nich: jeden díl je celý kruh
+    // a díra by v něm byla díra v datech, kterou nikdo nezměřil.
+    var mezera = dily.length > 1
+      ? ((typeof o.mezera === 'number' && isFinite(o.mezera) && o.mezera >= 0)
+         ? o.mezera : Math.min(obvod * 0.02, 6))
+      : 0;
     var kusy = g.kruh(hodnoty, { obvod: obvod, mezera: mezera });
     var format = (typeof o.format === 'function') ? o.format : cislo;
     var soucet = hodnoty.reduce(function (a, x) { return a + (x > 0 ? x : 0); }, 0);

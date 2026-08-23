@@ -295,6 +295,24 @@ const VYJIMKY = {
   'Capture, recording': 'tři boky z plánu vlny 4, které se do rámečku ' +
     'galerie nevejdou; v appce plocha roluje a na 1920 se boky složí ' +
     'vedle čela',
+
+  // FAKTURA PO VLNNĚ 4B, 23. srpna. Boky se do rámečku schovávají
+  // (fragment je skrývá značkou hidden a odkrývá je modul podle šířky
+  // okna), ale hlavička dokumentu a souhrn zakázky vyrostly o 27 bodů,
+  // které rámeček 648 nemá. V appce na všech třech telefonech přetečení
+  // nula, plocha roluje; změřeno preview/projdi.js.
+  'Invoice draft': 'hlavička dokumentu a souhrn zakázky po dávce 4B ' +
+    'vyrostly o 27 bodů nad rámeček galerie; v appce přetečení nula ' +
+    'na všech třech telefonech',
+
+  // KALENDAR, 23. srpna (docs/25-vlna5-funkce.md). Měsíční mřížka je
+  // sedm sloupců po nejméně 44 bodech kvůli cíli dotyku, k tomu
+  // hlavička dnů, přepínač měsíce a sekce dne; do rámečku 648 se
+  // měsíc fyzicky nevejde a zmenšovat pole pod 44 se nesmí
+  // (03-design.md, Přístupnost bod 9). V appce plocha roluje,
+  // na 1920 přibývají boky Upcoming, This week a Legend.
+  'Calendar': 'měsíční mřížka s poli 44 bodů se do rámečku galerie ' +
+    'nevejde; v appce plocha roluje a na 1920 má tři boky',
   /* SLOUČENÍ OBRAZOVEK NA JEDENÁCT, první dávka (docs/16-backlog.md,
      položka 12). Obě obrazovky vznikly složením několika a rostou o to,
      co pohltily; obě proto rolují a obě to mají přiznané číslem.
@@ -604,12 +622,35 @@ const SBER_TEXTU = (podklady) => {
       }
       if (!jmenoPodkladu) return;
       const pole = el.tagName === 'INPUT' || el.tagName === 'TEXTAREA';
-      const text = pole
+      let text = pole
         ? (el.value || el.placeholder || '')
         : [...el.childNodes].filter(n => n.nodeType === 3)
             .map(n => n.textContent.trim()).join('');
+      // Text může nést dítě. Papír reportu má od přestavby na dokument
+      // (vlna 5A) text zabalený v <div class="text">, aby ho mohl modul
+      // přepisovat jako celek; samotný papír je pořád tím, na čem text
+      // leží, a měřit se má proti němu. Sestup je jen o jednu úroveň
+      // a jen když prvek sám přímý text nemá, takže se tím nezpřístupní
+      // žádný prvek, který text nemá.
+      let nosic = el;
+      if (!pole && !text) {
+        for (const dite of el.children) {
+          const t = [...dite.childNodes].filter(n => n.nodeType === 3)
+            .map(n => n.textContent.trim()).join('');
+          if (t) { text = t; nosic = dite; break; }
+        }
+      }
       if (!text) return;
       if (!videt(el)) return;
+      /* Galerie má pevný rámeček a obsah za jeho hranou je oříznutý.
+         Papír reportu stojí od přestavby na dokument (vlna 5A) hluboko
+         pod viditelnou částí rámu; bez dojezdu do zřetele je ořez
+         rodičů NAD prvkem, průnik je prázdný a podklad zmizel ze
+         měření (změřeno: clip.dole 7900 nad clip.vrškem 8434, nula
+         políček). Dojezdem do zřetele se oříznuté boxy složí tak, jak
+         to vidí oko; overflow hidden je programově rolovatelný, takže
+         to projde i tam. */
+      try { el.scrollIntoView({ block: 'nearest' }); } catch (e) {}
       const s = getComputedStyle(el);
       /* LAŤKA VELIKOSTI, zvednutá 19. srpna ze 14,5 na 24 bodů.
 
@@ -654,7 +695,7 @@ const SBER_TEXTU = (podklady) => {
                    top: stred - px * 0.62, bottom: stred + px * 0.62 }];
       } else {
         const rg = document.createRange();
-        rg.selectNodeContents(el);
+        rg.selectNodeContents(nosic);
         radky = [...rg.getClientRects()];
       }
       let vzato = false;

@@ -313,6 +313,17 @@
    strop 14 bodů a ten se rovná jeho pozici, takže se nic nemění. */
 .graf .bars.plochy .duo i { width: 100%; }
 
+/* Zaoblení sloupce JEN NAHOŘE a jen na --graf-r, tedy na dva body
+   (zadání D3). Etalon dává dílu rádius 3 body a spodek nechává hranatý;
+   pásky plochého návrhu nesou rádius kresby, aby sloupec sedl k buňce
+   mřížky i ke stopě prázdné pozice. Váha selektoru je schválně těsně nad
+   etalonem a pod fragmenty obrazovek: ty mají vlastní švy mezi díly
+   (ubráno nad přidáno na GitHubu, vážený a jistý díl na Runwayi) a ta
+   pravidla vyhrávají dál, protože kdo zná pořadí dílků, ten je zaobluje. */
+.graf .bars.plochy i {
+  border-radius: var(--graf-r) var(--graf-r) 0 0;
+}
+
 /* Základna stupnice. Plochá linka, ne drážka: druhá hrana (--rule-l)
    je v plochém skinu průhledná, tak se rovnou nekreslí. */
 .graf .bars.plochy::after {
@@ -587,19 +598,40 @@
    a přes celou výšku, protože prst netrefí čáru o dvou bodech a nemá
    proč: aktivní bod se hledá po ose x, přesně jako v Rechartu. */
 .kresba .cil .cil-pole { fill: transparent; }
-.kresba .cil .vodic-svisly {
-  stroke: var(--ink-3);
-  stroke-width: 1;
-  stroke-dasharray: 2 3;
-  opacity: 0;
-  transition: opacity 0.14s var(--ease-out);
-}
 .kresba .cil .tecka {
   opacity: 0;
   transition: opacity 0.14s var(--ease-out);
 }
-.kresba .cil.mirim .vodic-svisly { opacity: 1; }
-.kresba .cil.mirim .tecka { opacity: 1; }
+/* Tečka aktivního dne PLNOU TUŠÍ, i u druhé řady: den, na který se
+   právě čte, je tím nejdůležitějším údajem grafu a tlumená tečka by
+   ho postavila na úroveň okolí. */
+.kresba .cil.mirim .tecka { opacity: 1; fill: var(--ink); }
+
+/* ============================================================
+   KŘÍŽ, tedy sdílený svislý kříž
+
+   Jeden prvek pro celou appku (staví ho kresba.js do body vedle
+   bubliny) místo vlastní stopy v každém SVG: pásy sloupců jsou cizí
+   kresby, takže by do nich uzel stejně nepatřil, a stopa z jednoho
+   stavu vypadá napříč typy stejně. Čárkovaný vzor je táž řeč, jakou
+   mluvila stará linka uvnitř kresby (dasharray 2 3), jen přeložená
+   do vzoru z opakovaného gradientu, protože div stroke nemá.
+   Z-index pod bublinou: bublina je nad kresbou, stopa je V kresbě.
+   ============================================================ */
+.kresba-kriz {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  z-index: 79;
+  background-image: repeating-linear-gradient(to bottom,
+    var(--ink-3) 0 2px, transparent 2px 5px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s var(--ease-out);
+  will-change: transform;
+}
+.kresba-kriz.je { opacity: 1; }
 /* Dotočení dílu. Doba drží strop 420 ms z pohyb.css: do 22. srpna tu
    stálo 0.62 s a audit NEJDELŠÍ PŘECHOD v pohyb.css tuhle položku
    vyčítal tomu, kdo soubor vlastní. Zpoždění sledu dílů si píše
@@ -715,15 +747,33 @@
 .kresba .carkovana { stroke-dasharray: 4 3; }
 .kresba .tecka { fill: var(--ink); }
 .kresba .t1 { fill: var(--ink-3); }
+/* Značky jiskry. Min a max tlumeně (jsou to poznámky u čísla, které
+   řádek nese vedle), poslední hodnota plnou tuší, protože dnešek je
+   z celé řady jediný den, na kterém se dá něco naplánovat. Naskočí
+   až za kresbou čáry: 0.3 s zpoždění a 0.12 s náběh = 0.42 s, přesně
+   strop doktríny z pohyb.css. */
+.kresba .znacka {
+  fill: var(--ink-3);
+  animation: graf-nabeh 0.12s var(--ease-out) 0.3s both;
+}
+.kresba .znacka.konec { fill: var(--ink); }
 .kresba .vypln { stroke: none; }
 /* Přechod pod čárou. Zarážky jsou v CSS, ne v SVG, aby si je Noc mohla
-   přebrat: v Noci je tuš světlá a plocha pod ní musí zesvětlat s ní. */
-.kresba .zac { stop-color: var(--ink); stop-opacity: 0.2; }
-.kresba .kon { stop-color: var(--ink); stop-opacity: 0.02; }
-.kresba .r1 .zac { stop-opacity: 0.1; }
+   přebrat: v Noci je tuš světlá a plocha pod ní musí zesvětlat s ní.
+   Krytí 0.08 na 0, jak stojí v zadání D3: víc by plocha soutěžila
+   s čárou, míň by nebylo vidět. Výjimka pro druhou řadu odešla s ní,
+   protože druhá řada plochu nemá a dvě krytí o téže věci by byla dvě
+   pravda. */
+.kresba .zac { stop-color: var(--ink); stop-opacity: 0.08; }
+.kresba .kon { stop-color: var(--ink); stop-opacity: 0; }
 
 .kresba .vodic { stroke: var(--graf-vodic); stroke-width: 1; }
 .kresba .zaklad { stroke: var(--rule-d); stroke-width: 1; }
+/* Svislé linky času. Divider (--rule-d), ne --graf-vodic: tyhle linky
+   stojí na KONKRÉTNÍCH datech a říkají, kdy se co měřilo, takže smí být
+   o chlup zřetelnější než rytmus stupnice vlevo. Kreslí je kresba.js za
+   čáry, takže data zůstanou navrchu. */
+.kresba .cas-vodic { stroke: var(--rule-d); stroke-width: 1; }
 .kresba .dilek {
   fill: var(--ink-3);
   font-family: inherit;

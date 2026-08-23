@@ -646,6 +646,11 @@ def sestav_appku(css: str) -> str:
 %s
 %s
 </style>
+<style media="print">
+/* Tiskový styl Reportu (docs/24-vlna5-design.md, D2), zdroj preview/print.css.
+   Needituj tenhle soubor, uprav zdroj. */
+%s
+</style>
 </head>
 <body class="app skin-den">
 %s
@@ -667,6 +672,7 @@ window.Etalon.jmeno = "%s";
 </body>
 </html>
 """ % (JMENO, JMENO, css, cti("pohyb.css"), cti("app.css"), "\n".join(styly),
+       cti("print.css"),
        skript_skinu(), DEFS,
        "\n\n".join(pohledy) + "\n\n" + "\n".join(sablony), PLOCHA, ZAMEK, START,
        SESTAVENI, JMENO, skripty)

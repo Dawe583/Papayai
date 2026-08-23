@@ -4,7 +4,7 @@ Zadání od Davida z 23. srpna, designová polovina:
 
 1. **Daleko více prémiový design**, všechno hezky zarovnané a co nejlepší
    kompozice.
-2. **Velké mezery mezi textem** — vzduch je součást prémia.
+2. **Velké mezery mezi textem** - vzduch je součást prémia.
 3. **Report celkově hodně vylepšit** a přidat **export do PDF a dalších
    typů souborů**.
 4. **Daleko lepší grafy** a další UI komponenty z knihoven.
@@ -53,7 +53,7 @@ nový `preview/print.css`, `preview/build.py` (jen registrace print.css
 do šablony hlavičky jako `<style media="print">`; nic jiného).
 
 **Report dnes**: papír s textem ke zkopírování, tabulka lidí přes
-tabulka.js, graf commitů. **Cíl — dokument, ne výpisek:**
+tabulka.js, graf commitů. **Cíl - dokument, ne výpisek:**
 
 - Hlavička dokumentu: období, kdo, vygenerováno kdy, strojácká značka
   `REPORT · PERIOD` podle ASCII rodiny.
@@ -67,7 +67,7 @@ tabulka.js, graf commitů. **Cíl — dokument, ne výpisek:**
   **CSV** (tabulka lidí). Každý formát z jedné datové vrstvy, žádné
   dvě pravdy: funkce dataReportu() složí objekt, z něj se renderují
   všechny výstupy.
-- Print.css: papír A4, okraj 18 mm, písmo systémové serif? NE — Space
+- Print.css: papír A4, okraj 18 mm, písmo systémové serif? NE - Space
   Grotesk zůstává, tabulkové číslice, skryté lišty a docky, barvy jen
   tuš, stránka bez stínů a skla. Report se vytiskne jako dokument
   se stránkou zápatí (číslo stránky CSS counters).
@@ -80,7 +80,7 @@ se stáhnou a mají správný obsah (ověřit v testu přes Blob URL).
 
 Vlastní: `preview/kresba.js`, `preview/grafy.css`. Zdroj chování:
 Recharts (anatomie) a TradingView Lightweight Charts (kříž, osa času)
-— jen chování, žádný kód knihoven.
+- jen chování, žádný kód knihoven.
 
 - **Čára s plochou**: gradient pod čarou (tuš s krytím 0.08 na 0),
   hladké křivky volitelně (monotone kubika), tečka aktivního dne.

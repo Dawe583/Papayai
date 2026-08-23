@@ -897,6 +897,13 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     grid-auto-flow: row dense;
   }
 
+  /* HLAVA DESKY SI BERE VZDUCH DOLE. 16 bodů, které se s mt3 prvního
+     obsahového bloku sečtou na 40, tedy s4 mezi hlavou a obsahem
+     (vlna 5A, docs/24-vlna5-design.md, D1: "velké mezery mezi textem").
+     Dřív hlava na obsah dosedala na 24 a deska působila stlačeně.
+     Na telefonu platí totéž přes stejnou třídu bez dotazu výš. */
+  body.app .view > .screen > .stage > .deska-hlava { margin-bottom: var(--s2); }
+
   /* Šířka bloku je šířka dráhy. Řádek s popiskem vlevo a hodnotou
      vpravo není próza a bere dráhu celou: kdyby jeden stál na 444
      a druhý na 564, měla by plocha roztřepený pravý okraj a hodnoty

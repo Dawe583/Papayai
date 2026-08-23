@@ -1171,6 +1171,12 @@ input, textarea, select {
   line-height: var(--t1-lh);
   letter-spacing: var(--t1-ls);
   font-variant-numeric: tabular-nums;
+  /* Spodní vzduch hlavy. Prémiová sazba dává hlavnímu číslu prostor
+     po všech stranách; dole 16 bodů, které se s mt3 prvního obsahového
+     bloku sečtou na 40, tedy s4 (docs/24-vlna5-design.md, D1). Blok
+     bez vlastní třídy mt dostane 16, což je stejně víc vzduchu, než
+     stálo dřív. */
+  margin-bottom: var(--s2);
 }
 /* T1s. Menší hlava roste ze 44 na 48, protože 48 je MUI h3 a zároveň
    6 krát --u; 44 nebylo ani jedno. */
@@ -1211,6 +1217,8 @@ input, textarea, select {
   font-size: var(--t2);
   line-height: var(--t2-lh);
   letter-spacing: var(--t2-ls);
+  /* Táž spodní mez hlavy jako u .hero: 16 plus mt3 obsahu je 40. */
+  margin-bottom: var(--s2);
 }
 /* T3, vedlejší číslo a menší nadpis. Váha 500 je u .num nová: MUI ji má
    u h6 a bez ní stálo vedlejší číslo ve stejné váze jako běžný text,
@@ -1226,9 +1234,14 @@ input, textarea, select {
 .num { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-size: var(--t3); line-height: var(--t3-lh); letter-spacing: var(--t3-ls); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink-2); }
 /* T5 je běžná sazba řádku, T4 souvislá próza. Řádkování T5 je pevných 20
    bodů, ne poměr: řádek seznamu se z něj v kroku 7 skládá na 44 bodů
-   (12 + 20 + 12), a to se z poměru poskládat nedá. */
+   (12 + 20 + 12), a to se z poměru poskládat nedá.
+   PRÓZA SI VZDUCH BERE SAMA. Od vlny 5A (docs/24-vlna5-design.md, D1)
+   si .txt.lg, tedy souvislý text T4, zvedá řádkování na 1.6: věta
+   o 58 znacích se lépe čte s větším prostorem mezi řádky a prémiová
+   sazba má vzduch. Řádek seznamu (.txt bez .lg) zůstává na pevných
+   20 bodech, protože z něj stojí výška řádku 44. */
 .txt { font-size: var(--t5); line-height: var(--t5-lh); }
-.txt.lg { font-size: var(--t4); line-height: var(--t4-lh); }
+.txt.lg { font-size: var(--t4); line-height: 1.6; }
 .dim { color: var(--ink-2); }
 .muted { color: var(--ink-3); }
 .tab { font-variant-numeric: tabular-nums; }

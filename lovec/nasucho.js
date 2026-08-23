@@ -32,8 +32,12 @@
    Pisař má v poctivé i útočné půlce svoje místo. V poctivé se zkouší, že
    ke každému nálezu přibudou tři kanály a že se do jeho promptu nedostane
    ani řádek surových dat. V útoku se zkouší obojí ústí: otrávený text od
-   Pisaře zastaví ověření, a otrávený nález se k Pisařovu modelu vůbec
-   nedostane, protože si Pisař ověřuje i vstup. */
+    Pisaře zastaví ověření, a otrávený nález se k Pisařovu modelu vůbec
+    nedostane, protože si Pisař ověřuje i vstup.
+
+    Zvlášť oddíl pak zkouší portály, hledání na soukromých tržištích přes
+    Serper: otisky proti minulému běhu, dedupe mezi portály, strop dotazů
+    a tvar kandidáta proti poli nalezy ze schématu, všechno bez sítě. */
 
 'use strict';
 
@@ -66,6 +70,7 @@ const { pis, KANALY, MODEL: MODEL_PISAR } = require('./pisar');
 const { over } = require('./overit');
 const mozek = require('./mozek');
 const brief = require('./brief');
+const portaly = require('./zdroje/portaly');
 const vzory = require('./vzorek/odpovedi');
 
 /* Falešný Prime Agent. Nastavuje se do prostředí hned tady, ať na něj sáhne
@@ -493,11 +498,11 @@ async function main() {
   const surova = await sber(Object.assign({ stahni: sit.stahni, pamet }, spolecneVolby));
   uloz(SOUBORY.surove, surova);
 
-  overit('řetěz prošel všemi čtyřmi zdroji', Object.keys(surova.zdroje).length === 4,
+  overit('řetěz prošel všemi pěti zdroji', Object.keys(surova.zdroje).length === 5,
     Object.keys(surova.zdroje).join(', '));
   overit('nechyběl ani jeden', surova.chybejici.length === 0,
     JSON.stringify(surova.chybejici));
-  overit('u každého zdroje je uvedení zdroje', surova.uvedeniZdroju.length === 4 &&
+  overit('u každého zdroje je uvedení zdroje', surova.uvedeniZdroju.length === 5 &&
     surova.uvedeniZdroju.some((u) => u.indexOf('hlidacstatu.cz') >= 0));
   overit('žádný zdroj nepřekročil svůj limit dotazů', ZDROJE.every((z) =>
     surova.zdroje[z.jmeno].dotazu <= z.limit.dotazuZaBeh),
@@ -952,6 +957,250 @@ async function main() {
   overit('brief.js projde celý přes skutečný mozek a falešnou binárku',
     briefPresBinarku.status === 0 && fs.existsSync(BRIEF_POCTIVY),
     ((briefPresBinarku.stderr || '') + (briefPresBinarku.stdout || '')).trim());
+
+  // ============================================================
+  // 3b. Portály. Hledání na soukromých tržištích přes Serper, nový zdroj
+  //     vedle řetězu. Síť i paměť se podstrkují stejně jako u sběru, takže
+  //     se tu měří otisky, dedupe a tvar kandidáta, ne síť. Klíč je falešný,
+  //     na placené API nesahá ani omylem.
+  // ============================================================
+  console.log('\nPortály, hledání na soukromých trzích');
+
+  /* Podstrčený Serper. Na každý dotaz odpoví podle site:, který v něm stojí,
+     a zaznamená si, co doopravdy odeslal: adresu, klíč i požadovaný počet.
+     Jeden portál leží schválně uprostřed fronty, aby bylo vidět, že pět
+     za ním doběhne. */
+  function podstrcenySerper(scenar) {
+    const dotazy = [];
+    async function stahni(adresa, moznosti) {
+      const telo = moznosti && moznosti.telo ? JSON.parse(moznosti.telo) : {};
+      dotazy.push({
+        url: String(adresa),
+        q: telo.q,
+        num: telo.num,
+        klicApi: ((moznosti && moznosti.hlavicky) || {})['X-API-KEY'] || '',
+      });
+      const portal = scenar[telo.q] || null;
+      if (!portal) return new Response('neznamy dotaz', { status: 400 });
+      if (portal.chyba) return new Response('serper lezi', { status: 500 });
+      return new Response(JSON.stringify({ organic: portal.organic }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }
+    return { stahni, dotazy };
+  }
+
+  /* Vzorek odpovědí. Datumy se počítají proti dnešku, stejně jako ve vzorcích
+     sběru, aby scénář nezestárl. Čtyři způsoby, jak duplicita vypadá:
+     stejná titulka pod jinou adresou, stejná adresa pod jinou titulkou,
+     celý dvojník a krátké shrnutí, které kandidátem nemá být. */
+  function serperScenar(dnesek) {
+    const vcera = den(posun(dnesek, -1));
+    const predTydnem = den(posun(dnesek, -7));
+
+    const odpovedi = {};
+    odpovedi['site:jobs.cz IT freelance projekt'] = { organic: [
+      { title: 'Freelance IT projekt pro banku',
+        link: 'https://www.jobs.cz/fp/prace-freelancer/1080012345/',
+        snippet: 'Hledáme vývojáře na poločas na automatizaci reportingu, start možný ihned.',
+        date: vcera },
+      { title: 'Správa serverů \u2014 remote',
+        link: 'https://www.jobs.cz/fp/prace-v-it/1080044444/',
+        snippet: '<b>Kontrakt</b> na půl roku, údržba Linuxových serverů a zálohování, domluva možná.',
+        date: '' },
+    ] };
+    odpovedi['site:freelance.cz zakazka'] = { organic: [
+      { title: 'Freelance IT projekt pro banku',
+        link: 'https://www.freelance.cz/zakazky/1080012345',
+        snippet: 'Stejná nabídka převzatá na druhém portále, detaily u inzerenta.',
+        date: '' },
+      { title: 'Automatizace fakturace pro malou firmu',
+        link: 'https://www.freelance.cz/zakazky/1080022222/',
+        snippet: 'Převedení ruční fakturace do systému, import banky, školení obsluhy v ceně.',
+        date: predTydnem },
+    ] };
+    odpovedi['site:welcometothejungle.com Czech Republic developer'] = { chyba: true };
+    odpovedi['site:weworkremotely.com contract Europe'] = { organic: [
+      { title: 'IT freelance projekt, Praha',
+        link: 'https://www.jobs.cz/fp/prace-freelancer/1080012345/',
+        snippet: 'Zrcadlový inzerát pod cizí adresou, titulka jiná, obsah stejný.',
+        date: '' },
+      { title: 'Contract Python automation, Europe only',
+        link: 'https://weworkremotely.com/remote-jobs/python-automation-123',
+        snippet: 'Part time contract, scraping and reporting pipelines, invoices monthly.',
+        date: vcera },
+      { title: 'Frontend React pro datový portál',
+        link: 'https://weworkremotely.com/remote-jobs/react-datovy-portal',
+        snippet: 'Nový frontend nad otevřenými daty, grafy a tabulky, hodiny flexibilní.',
+        date: '' },
+    ] };
+    odpovedi['site:remoteok.com contract europe'] = { organic: [
+      { title: 'Remote contract web scraping engineer',
+        link: 'https://remoteok.com/remote-jobs/98765',
+        snippet: 'Long term contract, data pipelines for ecommerce, apply with portfolio.',
+        /* Relativní anglické datum: přečíst se neumí, lhůta má být null. */
+        date: 'about 12 hours ago' },
+    ] };
+    odpovedi['site:upwork.com job fixed-price web automation'] = { organic: [
+      { title: 'Správa serverů \u2014 remote',
+        link: 'https://www.jobs.cz/fp/prace-v-it/1080044444/',
+        snippet: '<b>Kontrakt</b> na půl roku, údržba Linuxových serverů a zálohování, domluva možná.',
+        date: '' },
+      { title: 'Junior analytik',
+        link: 'https://www.welcometothejungle.com/cs/companies/x/jobs/y',
+        snippet: 'kratke',
+        date: '' },
+      { title: 'Fixed price web automation bot',
+        link: 'https://www.upwork.com/jobs/~0123456789abcdef',
+        snippet: 'Automate weekly supplier price collection into spreadsheet, budget fixed.',
+        date: '' },
+    ] };
+    return odpovedi;
+  }
+
+  /* Sedm unikátních kandidátů z jedenácti výsledků na šesti portálech:
+     jobs.cz 2, freelance.cz 1, jungle spadl, wwr 2, remoteok 1, upwork 1. */
+  const scenarPortalu = serperScenar(dnes);
+  const serperPrvni = podstrcenySerper(scenarPortalu);
+  const pametPortalu = pametVPameti();
+
+  const prvniBeh = await portaly.hledej({
+    dnes, klic: 'vzorek', stahni: serperPrvni.stahni, pamet: pametPortalu,
+    prodlevaMs: 0,
+  });
+
+  overit('šest portálů je šest dotazů, ne víc', serperPrvni.dotazy.length === 6 &&
+    prvniBeh.dotazu <= portaly.DOTAZU_NEJVIC,
+    'dotazů ' + serperPrvni.dotazy.length);
+  overit('každý dotaz mířil na Serper s klíčem a deseti výsledky',
+    serperPrvni.dotazy.every((d) => d.url === portaly.API && d.klicApi === 'vzorek' &&
+      d.num === portaly.POCTY_VYSLEDKU),
+    JSON.stringify(serperPrvni.dotazy[0] || {}));
+  overit('mezi dotazy je aspoň vteřina', portaly.PRODLEVA_MS >= 1000);
+  overit('spadlý portál běh nepoloží a zbylé doběhly',
+    prvniBeh.chyby.length === 1 && prvniBeh.chyby[0].indexOf('welcometothejungle') >= 0 &&
+    Object.keys(prvniBeh.surove).length === 5,
+    JSON.stringify(prvniBeh.chyby));
+
+  const titulkyKandidatu = prvniBeh.kandidati.map((k) => k.nadpis);
+  const adresyKandidatu = prvniBeh.kandidati.map((k) => k.url);
+  overit('sedm nových kandidátů z jedenácti výsledků',
+    prvniBeh.nalezenoCelkem === 11 && prvniBeh.kandidati.length === 7,
+    'výsledků ' + prvniBeh.nalezenoCelkem + ', kandidátů ' + prvniBeh.kandidati.length);
+  overit('stejná titulka pod jinou adresou je jeden inzerát',
+    titulkyKandidatu.filter((t) => t === 'Freelance IT projekt pro banku').length === 1 &&
+    adresyKandidatu.indexOf('https://www.freelance.cz/zakazky/1080012345') < 0);
+  overit('stejná adresa pod jinou titulkou je taky jeden',
+    adresyKandidatu.filter((u) => u === 'https://www.jobs.cz/fp/prace-freelancer/1080012345/')
+      .length === 1 &&
+    titulkyKandidatu.indexOf('IT freelance projekt, Praha') < 0);
+  overit('celý dvojník prošel jen jednou',
+    titulkyKandidatu.filter((t) => t === 'Správa serverů, remote').length === 1);
+  overit('krátké shrnutí kandidátem není',
+    titulkyKandidatu.indexOf('Junior analytik') < 0);
+
+  const textKandidatu = JSON.stringify(prvniBeh.kandidati);
+  overit('pomlčka a značky z cizího textu zmizely',
+    !POMLCKY.test(textKandidatu) && textKandidatu.indexOf('<b>') < 0 &&
+    textKandidatu.indexOf('údržba Linuxových serverů') >= 0);
+
+  const najdiKandidata = (titulek) =>
+    prvniBeh.kandidati.find((k) => k.nadpis === titulek) || {};
+  overit('lhůta se přečetla, když ji výsledek nesl',
+    najdiKandidata('Freelance IT projekt pro banku').do === den(posun(dnes, -1)),
+    String(najdiKandidata('Freelance IT projekt pro banku').do));
+  overit('relativní anglické datum znamená null, ne hádání',
+    najdiKandidata('Remote contract web scraping engineer').do === null,
+    String(najdiKandidata('Remote contract web scraping engineer').do));
+  overit('částka je zatím všude null, doplní ji až posudek',
+    prvniBeh.kandidati.every((k) => k.castka === null));
+  overit('každý kandidát ví, z kterého portálu přišel',
+    prvniBeh.kandidati.every((k) => String(k.zdroj).indexOf('portaly:') === 0) &&
+    najdiKandidata('Fixed price web automation bot').zdroj === 'portaly:upwork.com');
+  overit('surová odpověď jde do artefaktu nečištěná',
+    JSON.stringify(prvniBeh.surove['jobs.cz']).indexOf('<b>') >= 0);
+
+  /* Tvar proti schématu. Pole kandidáta jsou přesně pole nalezy a délky i vzor
+     id se čtou ze schema.json, aby test sledoval schéma, ne vlastní kopii.
+     Jedina odchylka je castka: schéma popisuje zápis do appky, kde musí být
+     číslo, kandidát je předávka do posudku, kde je zatím poctivě null. */
+  const polozkaSchema = require('./schema.json').properties.nalezy.items;
+  const vzorId = new RegExp('^' + polozkaSchema.properties.id.pattern + '$');
+  function popisTvaru(k) {
+    const klice = Object.keys(k).sort();
+    const cekane = ['castka', 'do', 'id', 'nadpis', 'url', 'veta', 'zdroj'];
+    if (JSON.stringify(klice) !== JSON.stringify(cekane)) return 'jiné klíče';
+    if (!vzorId.test(k.id)) return 'id mimo vzor';
+    if (k.nadpis.length < polozkaSchema.properties.nadpis.minLength ||
+        k.nadpis.length > polozkaSchema.properties.nadpis.maxLength) return 'délka nadpisu';
+    if (k.veta.length < polozkaSchema.properties.veta.minLength ||
+        k.veta.length > polozkaSchema.properties.veta.maxLength) return 'délka věty';
+    if (k.url.length < polozkaSchema.properties.url.minLength ||
+        k.url.length > polozkaSchema.properties.url.maxLength) return 'délka odkazu';
+    if (k.do !== null && !/^\d{4}-\d{2}-\d{2}$/.test(k.do)) return 'lhůta';
+    return '';
+  }
+  const spatneTvary = prvniBeh.kandidati
+    .map((k) => popisTvaru(k))
+    .filter((popis) => popis !== '');
+  overit('tvar kandidáta sedí na pole nalezy ze schématu', spatneTvary.length === 0,
+    spatneTvary.join('; ') || JSON.stringify(prvniBeh.kandidati[0] || {}));
+
+  // Podruhé totéž: Serper podmíněné dotazy nezná, takže se ptá znovu,
+  // ale nic nového už neprojde. Otisky drží paměť, ne síť.
+  const serperDruhy = podstrcenySerper(serperScenar(dnes));
+  const druhyBeh = await portaly.hledej({
+    dnes, klic: 'vzorek', stahni: serperDruhy.stahni, pamet: pametPortalu,
+    prodlevaMs: 0,
+  });
+  overit('totéž podruhé: všechno už je v paměti, nových je nula',
+    druhyBeh.kandidati.length === 0 && druhyBeh.nalezenoCelkem === 11 &&
+    serperDruhy.dotazy.length === 6,
+    'nových ' + druhyBeh.kandidati.length + ', dotazů ' + serperDruhy.dotazy.length);
+
+  // A nový inzerát mezi starými: projde jen on, staré zůstanou pohřbené.
+  const scenarTreti = serperScenar(dnes);
+  scenarTreti['site:freelance.cz zakazka'].organic.push({
+    title: 'Integrace platební brány',
+    link: 'https://www.freelance.cz/zakazky/1080077777/',
+    snippet: 'Napojení GoPay na objednávky, webhooky a testovací prostředí v ceně.',
+    date: den(posun(dnes, -1)),
+  });
+  const tretiBeh = await portaly.hledej({
+    dnes, klic: 'vzorek', stahni: podstrcenySerper(scenarTreti).stahni,
+    pamet: pametPortalu, prodlevaMs: 0,
+  });
+  overit('nový inzerát prošel a jen on',
+    tretiBeh.kandidati.length === 1 &&
+    tretiBeh.kandidati[0].nadpis === 'Integrace platební brány' &&
+    tretiBeh.kandidati[0].zdroj === 'portaly:freelance.cz',
+    JSON.stringify(tretiBeh.kandidati.map((k) => k.nadpis)));
+
+  // Bez klíče se na Serper nesmí sahnout vůbec, ani jednou.
+  const sitBezKlice = podstrcenySerper(scenarPortalu);
+  const behBezKlice = await portaly.hledej({
+    dnes, klic: '', stahni: sitBezKlice.stahni, pamet: pametVPameti(),
+    prodlevaMs: 0,
+  });
+  overit('bez klíče se síť neotevře a nic se nezaplatí',
+    behBezKlice.preskoceno === 'SERPER_API_KEY' &&
+    sitBezKlice.dotazy.length === 0 && behBezKlice.kandidati.length === 0);
+
+  // Celý skript jako podproces s prázdným klíčem. Musí skončit kódem nula
+  // a nechat obě svoje úložiště netknuté: prázdný běh je úspěch.
+  const predBehem = [portaly.STAV, portaly.KANDIDATI].map((cesta) =>
+    fs.existsSync(cesta) ? fs.readFileSync(cesta, 'utf8') : null);
+  const bezKliceProces = spust('zdroje/portaly.js', [], { SERPER_API_KEY: '' });
+  const vypisPortaly = (bezKliceProces.stdout || '') + (bezKliceProces.stderr || '');
+  overit('skript bez klíče skončí kódem nula a nic nepřepíše',
+    bezKliceProces.status === 0 &&
+    [portaly.STAV, portaly.KANDIDATI].every((cesta, i) => {
+      const po = fs.existsSync(cesta) ? fs.readFileSync(cesta, 'utf8') : null;
+      return po === predBehem[i];
+    }), vypisPortaly.trim());
+  overit('a řekne, který klíč chybí',
+    vypisPortaly.indexOf('SERPER_API_KEY') >= 0, vypisPortaly.trim());
 
   // ============================================================
   // 4. Pisař: návrhy oslovení.

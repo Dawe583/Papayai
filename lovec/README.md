@@ -297,6 +297,110 @@ z dat. Proto ta brána **odmítá nástroje** a proto se v ní briefing, tedy
 jediný krok, který čte živý cizí web, nespustí vůbec. Rozbor obou cest
 i důvody, proč se tahle původně zamítla, jsou v `docs/13-prime-agent.md`.
 
+## Běh na OpenRouteru
+
+Výchozí nastavení tohohle setupu zní: poskytovatel `openrouter`, model
+`0x-alpha`. Stojí na Davidově zadání "model 0x alpha" a platí pro CI i pro
+stůl. Jméno modelu zůstává konfigurací: `prelozModel()` v `mozek.js` ho
+nechá projít beze změny a nic v kódu ho nepřepisuje. Slug `0x alpha` není
+na OpenRouteru v době psaní veřejně ověřený, takže setup počítá s tím, že
+ho poskytovatel může odmítnout, a chyba z toho je čitelná jedna věta,
+viz níž.
+
+### Co nastavit
+
+Na svém stroji:
+
+```
+export OPENROUTER_API_KEY="sk-or-v1-..."
+export PRIME_PROVIDER=openrouter
+export PRIME_MODEL=0x-alpha
+```
+
+V repozitáři: tajemství `OPENROUTER_API_KEY` (Settings, Secrets and
+variables, Actions, záložka Secrets) a volitelně proměnnou `PRIME_MODEL`
+(záložka Variables). Workflow ji předává krokům s modelem a bez ní běží
+výchozí `0x-alpha`. Klíč k Anthropicu může klidně zůstat nastavený vedle:
+přepíná se poskytovatelem, ne mazáním vazby.
+
+Kroky, které si říkají o modely jmény z ceníku Anthropicu, potřebují navíc
+`PRIME_MODEL_MAPA`, viz oddíl Jak to zapnout výš. Ta se tímhle nemění.
+
+### Jak to vyzkoušet nasucho
+
+Celý řetěz se dá projet bez sítě, bez klíče a bez instalovaného Prime
+Agenta. Podstrčená binárka `lovec/vzorek/prime-nasucho.js` se nastaví
+sama, `mozek.js` ji dostane přes `PRIME_AGENT_BIN`:
+
+```
+node lovec/nasucho.js
+```
+
+Překlad jmen modelů pro zvoleného poskytovatele se zkouší zvlášť, také
+bez sítě:
+
+```
+PRIME_PROVIDER=openrouter PRIME_MODEL_MAPA='claude-haiku-4-5-20251001=google/gemini-2.5-flash-lite,claude-opus-5=openai/gpt-5.2' node lovec/mapa.js
+```
+
+Bez mapy skončí nenulovým kódem a napíše, která jména chybí. Schválně:
+přesně to samé by běh udělal až v posudku, jen o dvacet pět minut
+stahování později.
+
+### Jak číst chybu modelu
+
+Když OpenRouter jméno nezná, odpoví kódem 400 nebo 404 a větou o modelu.
+`mozek.js` ji pozná na chybovém výstupu i v události a místo syrového
+JSONu vypíše jednu větu:
+
+```
+mozek: poskytovatel openrouter odmítl model "0x-alpha" jako neznámý. Zkontroluj PRIME_MODEL nebo models.json, případne nastav fallback openrouter/owl-alpha.
+```
+
+Jméno v uvozovkách je to, které odešlo. `PRIME_MODEL` se přepisuje ve
+Variables repozitáře nebo exportem na stole, `models.json` značí vlastní
+definici poskytovatele v Prime Agentovi. Opakování se nezkouší: jméno se
+za pár vteřin samo nezmění, takže běh spadne hned na prvním dotazu a nic
+za to nezaplatí.
+
+### Jak přepnout na jiný model
+
+Jeden řádek, bez změny kódu:
+
+```
+export PRIME_MODEL=openrouter/owl-alpha
+```
+
+nebo v repozitáři proměnnou `PRIME_MODEL`. Krokům, které si říkají o
+model jménem z ceníku Anthropicu (`claude-opus-5` a spol.), mění model
+pravá strana příslušné položky v `PRIME_MODEL_MAPA`, tedy taky jeden
+řádek. Kdyby slug `0x-alpha` nikdy nepotvrdili, doporučený fallback je
+`openrouter/owl-alpha`.
+
+### Proměnné
+
+| Proměnná | Kde | Co dělá |
+| --- | --- | --- |
+| `OPENROUTER_API_KEY` | secret | klíč k účtu OpenRouter |
+| `ANTHROPIC_API_KEY` | secret | klíč k Anthropicu, kdyby se mělo jet tam |
+| `PRIME_PROVIDER` | env v workflow, nebo export | který poskytovatel pojede |
+| `PRIME_MODEL` | variable repozitáře, výchozí `0x-alpha` | model kroků bez vlastního jména |
+| `PRIME_MODEL_MAPA` | variable repozitáře | překlad jmen modelů kroků s vlastním jménem |
+| `SERPER_API_KEY` | secret | klíč k hledání, viz níž |
+
+Jeden běh, jeden klíč: `prostredi()` v `mozek.js` pouští do podprocesu
+jen klíč zvoleného poskytovatele, takže i když jsou nastavené oba, u
+modelu skončí vždycky jen jeden.
+
+### Hledání a SERPER_API_KEY
+
+Klíč k hledání mají dva čtenáři. Briefing ho měl už dřív: skill websearch
+běží v něm uvnitř vestavěného ipythonu a bez klíče se faktů nedohledá,
+jen se briefing přeskočí. Druhým je web-search zdroj `portaly.js`,
+hledání na soukromých portálech (Jobs.cz, Freelance.cz a další), který
+k Lovci přibyl vedle něj a používá ten samý klíč stejným způsobem. Bez
+klíče portály nečte nic jiného, řetěz jede dál.
+
 ## Jak to zapnout
 
 1. **Token k Hlídači státu.** Registrace na
@@ -307,8 +411,11 @@ i důvody, proč se tahle původně zamítla, jsou v `docs/13-prime-agent.md`.
    výrobců a platí se z předplaceného kreditu. Druhá možnost je
    [console.anthropic.com](https://console.anthropic.com), API keys.
    Stačí jeden z těch dvou a když jsou nastavené oba, použije se OpenRouter.
-3. **Klíč k hledání.** Zdarma na [serper.dev](https://serper.dev). Potřebuje
-   ho jen briefing. Bez něj běží všechno ostatní dál.
+3. **Klíč k hledání.** Zdarma na [serper.dev](https://serper.dev). Mají ho
+   dva čtenáři: briefing, který ho měl už dřív, a web-search zdroj
+   `portaly.js` na soukromé portály, který přibyl vedle něj a používá ten
+   samý klíč stejným způsobem. Bez něj briefing doběhne bez fakt a portály
+   se nečtou, všechno ostatní jede dál.
 4. **Uložit klíče jako tajemství repozitáře.** Settings, Secrets and
    variables, Actions, záložka Secrets, New repository secret:
    - `HLIDAC_TOKEN`

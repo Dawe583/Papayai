@@ -29,8 +29,18 @@
       práci, a obvinit z ní jménem konkrétního člověka je z těch lží
       ta nejdražší.
    4. Výstup je text, ne obrázek. Text se dá opravit, než se odešle, a do
-      schránky jde přesně to, co je vidět na displeji. Appka ho nikdy
-      neodesílá sama, ten zámek platí dál.
+       schránky jde přesně to, co je vidět na displeji. Appka ho nikdy
+       neodesílá sama, ten zámek platí dál.
+
+   Od vlny 5A (docs/24-vlna5-design.md, oddíl D2) je výstupů víc a
+   obrazovka není výpisek, ale dokument: hlavička, oddíly Summary,
+   People, Merged PRs, Volume a GitHub, sekce Copy text a exportní
+   nabídka PDF, Markdown, JSON a CSV. PDF je tisk do souboru přes
+   preview/print.css, ostatní jsou soubory přes Blob. VŠECHNY výstupy,
+   tedy i tenhle papír, čtou z JEDNOHO objektu: dataReportu() níž složí
+   data za období a člověka jednou a každý výstup z něj jen formátuje.
+   Žádné dvojí formátování téže věci: když se změní pravidlo, mění se
+   v datech reportu, ne ve čtyřech renderech.
 
    K tomu čtyři věci z tym/README.md (oddíl "Co musí obrazovka vědět,
    aby nelhala"), které se nesmí splést:
@@ -140,16 +150,6 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return String(s === null || s === undefined ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
-  /** Číslo bez směru, tedy stav, u kterého nahoru a dolů nic neznamená.
-      Změněný kus dosedne shora jako číslice na vodoměru. Commity
-      nerostou a neklesají, ty se přepnutím období vymění za jiné,
-      takže by šipka nahoru nebo dolů tvrdila něco, co se nestalo. */
-  function pisTise(el, klic, text) {
-    var x = q(el, klic);
-    if (x) P.cislo(x, text);
-    return x;
   }
 
   /** Den i s rokem. Report se dělá i za loňský měsíc a "August 7" bez
@@ -631,199 +631,442 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
-  // TEXT
+  // JEDNA DATOVÁ VRSTVA
   //
-  // To hlavní, co obrazovka vyrábí. Skládá se z pevných vět a z čísel,
-  // která spočítal data.js, takže stejný přístroj a stejné období dají
-  // vždycky stejný text. Oddíl, ve kterém nic není, se nepíše: nadpis
-  // s prázdnem pod sebou je šum, ne informace.
+  // Všechny výstupy obrazovky, tedy dokument na displeji, text do
+  // schránky, Markdown, JSON i CSV, čtou ze stejného objektu. Složí ho
+  // dataReportu() jednou za období a člověka a renderery z něj jen
+  // formátují. Dvě místa, která by počítala totéž dvakrát, by se dřív
+  // nebo později rozešla; tak se rozejít nemají o krok.
+  //
+  // Čísla jdou do objektu syrová, ne naformátovaná: JSON a CSV čte
+  // stroj, který chce číslo, ne řetězec s dělítky tisíců. Formátovací
+  // vrstva D.cislo() se pustí až v renderech pro člověka.
   // ============================================================
 
-  // Oddíl HODINY, tedy součet za období a rozpad po zakázkách, je
-  // pryč. Report je to, co se posílá klientovi nebo do týmu, a hodiny
-  // se nezapisují ani neúčtují, takže by v něm stál nadpis nad nulami.
-  // report() minuty ani nepočítá, rozpad odešel s datovou vrstvou.
+  /** Jediné místo, kde se report skládá. Období dá obdobi(), souhrn nad
+      přístrojem report(od, do, kdo), činnost z GitHubu tym() a řádky po
+      lidech dvojice(). Objekt nese všechno, o čem se který výstup zmiňuje,
+      takže renderer nikdy nesahá na původní struktury a nemůže tak číst
+      něco jiného, než co čtenáři ostatních výstupů.
 
-  /** Sloučené pull requesty za období reportu. Jediný seznam ze
-      souboru, který se s obdobím dá protnout poctivě: nese den
-      sloučení. Jde od nejčerstvějšího, jak leží v souboru, nadpisy
-      jsou skládané z čísla (PR #412), nikdy opsaný cizí text, a objem
-      je z celého PR včetně větve, tedy jiné číslo než řádky u člověka
-      (pravidlo 1 z hlavičky). Hotová práce jde první, proto oddíl
-      stojí před zmínkou otevřených PR v oddílu GitHubu.
+      Sloučené PR se protínají s obdobím i s člověkem: účet se bere z
+      r.gh a porovnává malými písmeny jako všude. Člověk bez spárovaného
+      gh v části z GitHubu nefiguruje, tedy pod filtrem Já oddíl zmizí
+      celý. Řádky u lidí jsou JEN z výchozí větve, objem u PR je z celého
+      pull requestu včetně větve, a tohle rozhraní to nese povinně
+      v polích, ne v komentářích. */
+  function dataReportu(ob, r, dv, t) {
+    var pocitaRady = pocitane(t);
+    var pridano = 0, ubrano = 0, dnu = 0;
+    dv.forEach(function (x) {
+      pridano += x.pridano;
+      ubrano += x.ubrano;
+      dnu += x.dnuPrace;
+    });
 
-      Pod filtrem Já se oddíl protíná i s člověkem, ne jen s obdobím:
-      hlavička reportu jmenuje, čí práce v něm je, a cizí sloučené PR
-      by z ní dělaly lež. Účet se bere z r.gh (report() ho nese) a
-      porovnává se malými písmeny jako všude. Člověk bez spárovaného
-      gh v části z GitHubu nefiguruje, takže se oddíl vynechá celý,
-      stejně jako se mu vynechává oddíl GitHubu. */
-  function oddilSloucene(r, t) {
     var gh = r.gh ? String(r.gh).toLowerCase() : '';
-    if (r.kdo && !gh) return [];
-    var vObdobi = t.sloucene.filter(function (x) {
+    var sloucene = (r.kdo && !gh) ? [] : t.sloucene.filter(function (x) {
       if (gh && (!x.kdo || x.kdo.toLowerCase() !== gh)) return false;
       return (!r.od || r.od <= x.kdy) && (!r.do || x.kdy <= r.do);
     });
-    if (!vObdobi.length) return [];
-    var radky = ['', 'MERGED PULL REQUESTS'];
-    vObdobi.forEach(function (x) {
-      var radek = '  ' + D.datumKratce(x.kdy) + ' ' + x.nadpis;
-      if (x.repo) radek += ', ' + x.repo;
-      if (x.kdo) radek += ', ' + jmenoUctu(x.kdo);
-      // Nula revizí u sloučeného PR je zpráva, ne prázdno: sloučil si
-      // ho sám a nikdo cizí ho nečetl.
-      radek += ', ' + (x.revizi ? 'reviews: ' + x.revizi : 'merged it alone');
-      if (x.pridano || x.ubrano) {
-        radek += ', ' + D.cislo(x.pridano) + ' added and ' +
-          D.cislo(x.ubrano) + ' removed from the PR including the branch';
+
+    // Druh faktury je datový klíč ('záloha'/'doplatek', píše ho
+    // 20-penize.js) a člověku patří jeho slovo, ne klíč. Překládá se
+    // jednou tady, při skládání, ne v každém rendereru zvlášť.
+    var DRUH = { 'záloha': 'deposit', 'doplatek': 'balance due' };
+
+    return {
+      obdobi: { jake: ob.jake, nazev: nazevObdobi(ob), od: r.od, do: r.do },
+      kdo: r.jmeno || 'everyone',
+      vygenerovano: D.den(D.dnes()),
+      souhrn: {
+        commitu: dv.reduce(function (a, x) { return a + (x.commitu || 0); }, 0),
+        prSloucenych: sloucene.length,
+        pridano: pridano,
+        ubrano: ubrano,
+        dnuPrace: dnu,
+        radkySePocitaji: pocitaRady.length > 0
+      },
+      lide: dv.map(function (x) {
+        return {
+          jmeno: x.jm,
+          commity: x.commitu || 0,
+          prOtevrenych: x.pr || 0,
+          revizi: x.revizi || 0,
+          issuesZavrenych: x.issuesZavrenych || 0,
+          pridano: x.pridano || 0,
+          ubrano: x.ubrano || 0,
+          dnuPrace: x.dnuPrace || 0
+        };
+      }),
+      pr: sloucene.map(function (x) {
+        return {
+          kdy: x.kdy,
+          nadpis: x.nadpis,
+          repo: x.repo || '',
+          kdo: jmenoUctu(x.kdo),
+          revizi: x.revizi || 0,
+          pridano: x.pridano || 0,
+          ubrano: x.ubrano || 0
+        };
+      }),
+      objem: {
+        radkySePocitaji: pocitaRady.length > 0,
+        repaPocitane: pocitaRady,
+        repaNedosazene: nedosazene(t),
+        pridano: pridano,
+        ubrano: ubrano,
+        // Dny práce jen u lidí, kteří nějaké mají. Nula je stav
+        // (neví se, nebo se nedělo), ne výsledek.
+        dnyPrace: dv.filter(function (x) { return x.dnuPrace; }).map(function (x) {
+          return { jmeno: x.jm, dnu: x.dnuPrace };
+        })
+      },
+      github: {
+        snapshot: t.kdy || '',
+        oknoOd: t.od || '',
+        oknoDnu: t.dnu || 0,
+        // Otevřené PR jsou stav, ne období: jen jméno a počet.
+        otevrenePR: dv.filter(function (x) { return x.pr; }).map(function (x) {
+          return { jmeno: x.jm, pr: x.pr };
+        })
+      },
+      dokument: {
+        faze: r.faze.map(function (f) {
+          // První řádek historie není posun, je to založení zakázky.
+          return {
+            kdy: f.kdy,
+            nadpis: popisKusu(f),
+            co: f.zalozeno ? 'created' : f.faze
+          };
+        }),
+        sliby: r.sliby.map(function (s) {
+          // Starý slib den splnění nenese; pole odhad to přiznává.
+          return {
+            kdy: s.kdy,
+            text: s.text || 'Promise',
+            komu: s.komu || '',
+            odhad: !!s.odhad
+          };
+        }),
+        faktury: r.faktury.map(function (f) {
+          return {
+            kdy: f.vystaveno,
+            cislo: f.cislo || 'no number',
+            castka: f.castka,
+            druh: f.druh ? (DRUH[f.druh] || f.druh) : '',
+            zakazkaPopis: f.nazev ? (f.nazev + (f.klient ? ' (' + f.klient + ')' : '')) : ''
+          };
+        }),
+        fakturovano: r.fakturovano
       }
-      radky.push(radek);
-    });
+    };
+  }
+
+  // ============================================================
+  // RENDERERY PRO ČLOVĚKA
+  //
+  // Všechny čtou jen z objektu z dataReportu(). Věty jsou společné:
+  // stejný objekt dá vždycky stejnou větu v každém formátu, takže se
+  // papír, Markdown ani text do schránky nemohou rozejít o jediné číslo.
+  // Oddíl, ve kterém nic není, se nepíše: nadpis s prázdnom pod sebou
+  // je šum, ne informace.
+  // ============================================================
+
+  /** Věta o objemu jednou, pro všechny formáty. Při bezStatistiky jsou
+      nuly řádků nuly, které nic neříkají, tak se místo čísel řekne věta
+      a jmenují se repozitáře. */
+  function vetaObjem(d) {
+    var casti;
+    if (d.objem.radkySePocitaji) {
+      casti = ['Volume: GitHub is still counting the lines from ' +
+        vycet(d.objem.repaPocitane) +
+        ', the commits hold; the next run usually fixes it'];
+    } else {
+      casti = ['Volume, lines from the default branch only: ' +
+        D.cislo(d.objem.pridano) + ' added, ' + D.cislo(d.objem.ubrano) + ' removed'];
+    }
+    if (d.objem.dnyPrace.length) {
+      casti.push('work days: ' + d.objem.dnyPrace.map(function (x) {
+        return x.jmeno + ' ' + x.dnu;
+      }).join(', '));
+    }
+    return casti.join('; ') + '.';
+  }
+
+  /** Řádek jednoho sloučeného PR bez odsazení a bez značek formátu:
+      den, nadpis, repo, kdo, revize a objem. Nula revizí u sloučeného
+      PR je zpráva, ne prázdno: sloučil si ho sám a nikdo cizí ho
+      nečetl. */
+  function vetaPr(x) {
+    var ven = D.datumKratce(x.kdy) + ' ' + x.nadpis;
+    if (x.repo) ven += ', ' + x.repo;
+    if (x.kdo) ven += ', ' + x.kdo;
+    ven += ', ' + (x.revizi ? 'reviews: ' + x.revizi : 'merged it alone');
+    if (x.pridano || x.ubrano) {
+      ven += ', ' + D.cislo(x.pridano) + ' added and ' +
+        D.cislo(x.ubrano) + ' removed from the PR including the branch';
+    }
+    return ven;
+  }
+
+  /** Text do schránky. Struktura stojí odjakživa: hlavička, hotová práce
+      (sloučené PR), pak oddíl GitHubu s objemem a teprve pak posuny fází,
+      splněné sliby a faktury. */
+  function radkyTextu(d) {
+    var radky = [
+      'Report, ' + d.obdobi.nazev.toLowerCase(),
+      rozsahDnu(d.obdobi.od, d.obdobi.do) + ', ' + d.kdo
+    ];
+
+    if (d.pr.length) {
+      radky.push('', 'MERGED PULL REQUESTS');
+      d.pr.forEach(function (x) {
+        radky.push('  ' + vetaPr(x));
+      });
+    }
+
+    radky = radky.concat(radkyGithubTextu(d));
+
+    if (d.dokument.faze.length) {
+      radky.push('', 'PHASE MOVES');
+      d.dokument.faze.forEach(function (f) {
+        radky.push('  ' + D.datumKratce(f.kdy) + ' ' + f.nadpis + ', ' + f.co);
+      });
+    }
+
+    if (d.dokument.sliby.length) {
+      radky.push('', 'PROMISES KEPT');
+      d.dokument.sliby.forEach(function (s) {
+        var radek = '  ' + D.datumKratce(s.kdy) + ' ' + s.text;
+        if (s.komu) radek += ', ' + s.komu;
+        // Starý slib den splnění nenese, tak je ten den jen termín.
+        // Vydávat termín za den splnění by byla lež o vlastní práci.
+        if (s.odhad) radek += ', date taken from the deadline';
+        radky.push(radek);
+      });
+    }
+
+    if (d.dokument.faktury.length) {
+      radky.push('', 'INVOICES ISSUED');
+      d.dokument.faktury.forEach(function (f) {
+        var radek = '  ' + D.datumKratce(f.kdy) + ' ' + f.cislo + ', ' +
+          D.cislo(f.castka) + ' Kč';
+        if (f.druh) radek += ', ' + f.druh;
+        if (f.zakazkaPopis) radek += ', ' + f.zakazkaPopis;
+        radky.push(radek);
+      });
+      radky.push('  Total ' + D.cislo(d.dokument.fakturovano) + ' Kč.');
+    }
+
     return radky;
   }
 
-  /** Pododdíl OBJEM: přidané a ubrané řádky a dny práce. Řádky u
-      člověka jsou JEN z výchozí větve (pravidlo 1 z hlavičky) a věta
-      to nese povinně. Při bezStatistiky jsou nuly řádků nuly, které
-      nic neříkají, tak se místo čísel řekne věta a jmenují se
-      repozitáře: v mailu už kolem čísel žádná obrazovka nebude. */
-  function pododdilObjem(dv, t) {
-    var pocita = pocitane(t);
-    var casti;
-    if (pocita.length) {
-      casti = ['Volume: GitHub is still counting the lines from ' + vycet(pocita) +
-        ', the commits hold; the next run usually fixes it'];
-    } else {
-      var pridano = 0, ubrano = 0;
-      dv.forEach(function (x) { pridano += x.pridano; ubrano += x.ubrano; });
-      casti = ['Volume, lines from the default branch only: ' + D.cislo(pridano) +
-        ' added, ' + D.cislo(ubrano) + ' removed'];
-    }
-    // Dny práce jen u lidí, kteří nějaké mají. Nula je stav (neví se,
-    // nebo se nedělo), ne výsledek, tak se jako číslo nepíše.
-    var dny = dv.filter(function (x) { return x.dnuPrace; });
-    if (dny.length) {
-      casti.push('work days: ' + dny.map(function (x) {
-        return x.jm + ' ' + x.dnuPrace;
-      }).join(', '));
-    }
-    return ['  ' + casti.join('; ') + '.'];
+  function textReportu(d) {
+    return radkyTextu(d).join('\n');
   }
 
-  function oddilGithub(dv, t) {
-    if (!dv.length) return [];
+  /** Oddíl GitHubu textu: commity po lidech za okno souboru, objem,
+      nedosažené repozitáře, otevřené PR a snímek. Období commitů se do
+      nadpisu píše proto, že NENÍ stejné jako období reportu. */
+  function radkyGithubTextu(d) {
+    if (!d.lide.length) return [];
 
-    // Období commitů se do nadpisu píše proto, že NENÍ stejné jako období
-    // reportu. Bez toho by řádka tvrdila, že se devět commitů stalo za
-    // minulý týden, a to nikdo neví.
-    var radky = ['', t.dnu
-      ? 'COMMITS OVER ' + D.dnu(t.dnu).toUpperCase()
+    var radky = ['', d.github.oknoDnu
+      ? 'COMMITS OVER ' + D.dnu(d.github.oknoDnu).toUpperCase()
       : 'COMMITS ON GITHUB'];
 
-    dv.forEach(function (x) {
-      var c = x.commitu ? D.kusy(x.commitu, 'commit') : 'no commit';
+    d.lide.forEach(function (x) {
+      var c = x.commity ? D.kusy(x.commity, 'commit') : 'no commit';
       // Revize a zavřené issues, tedy práce, která v commitech vidět
       // není: kdo čte cizí kód, má klidně nulu commitů. Nulové položky
       // se nepíšou.
-      if (x.revizi) {
-        c += ', ' + D.kusy(x.revizi, 'review');
-      }
+      if (x.revizi) c += ', ' + D.kusy(x.revizi, 'review');
       if (x.issuesZavrenych) {
         c += ', ' + D.kusy(x.issuesZavrenych, 'issue closed', 'issues closed');
       }
-      radky.push('  ' + x.jm + ', ' + c);
+      radky.push('  ' + x.jmeno + ', ' + c);
     });
 
-    radky = radky.concat(pododdilObjem(dv, t));
+    radky.push('  ' + vetaObjem(d));
 
     // Repozitáře, na které se nedosáhlo, jmenuje věta: jejich čísla
     // v souhrnu nejsou a nedosažitelný repozitář nesmí vypadat jako
     // repozitář, kde se nic neděje.
-    var chybi = nedosazene(t);
+    var chybi = d.objem.repaNedosazene;
     if (chybi.length) {
       radky.push('  ' + vycet(chybi) + ' could not be reached, ' +
         (chybi.length === 1 ? 'its' : 'their') + ' numbers are not in the summary.');
     }
 
-    // Pull requesty jsou stav, ne období: kolik jich právě teď leží
-    // otevřených. Proto jen počet a na jednom řádku, ne seznam nadpisů.
-    // Cizí text z GitHubu se do reportu, který jde klientovi, nepřepisuje.
-    var otevrene = dv.filter(function (x) { return x.pr; });
-    if (otevrene.length) {
-      radky.push('  Open pull requests: ' + otevrene.map(function (x) {
-        return x.jm + ' ' + x.pr;
+    // Otevřené PR jen počtem na jednom řádku, ne seznamem nadpisů.
+    // Cizí text z GitHubu se do reportu, který jde klientovi,
+    // nepřepisuje.
+    if (d.github.otevrenePR.length) {
+      radky.push('  Open pull requests: ' + d.github.otevrenePR.map(function (x) {
+        return x.jmeno + ' ' + x.pr;
       }).join(', ') + '.');
     }
+
     // Okno souboru stojí i v textu: v mailu už kolem čísel nebude
     // obrazovka, která by ho nesla, pravidlo 5 z hlavičky.
-    if (t.kdy) {
-      var snimek = '  GitHub snapshot from ' + denRok(t.kdy);
-      if (t.od && t.dnu) snimek += ', window from ' + D.datumKratce(t.od) + ', ' + D.dnu(t.dnu);
+    if (d.github.snapshot) {
+      var snimek = '  GitHub snapshot from ' + denRok(d.github.snapshot);
+      if (d.github.oknoOd && d.github.oknoDnu) {
+        snimek += ', window from ' + D.datumKratce(d.github.oknoOd) + ', ' +
+          D.dnu(d.github.oknoDnu);
+      }
       radky.push(snimek + '.');
     }
     return radky;
   }
 
-  function oddilFaze(r) {
-    if (!r.faze.length) return [];
-    var radky = ['', 'PHASE MOVES'];
-    r.faze.forEach(function (f) {
-      // První řádek historie není posun, je to založení zakázky, a v
-      // reportu je to jiná zpráva než že se něco pohnulo.
-      radky.push('  ' + D.datumKratce(f.kdy) + ' ' + popisKusu(f) + ', ' +
-        (f.zalozeno ? 'created' : f.faze));
-    });
-    return radky;
-  }
+  // ============================================================
+  // EXPORTY
+  //
+  // Markdown, JSON, CSV a PDF. První tři jsou soubory přes Blob,
+  // PDF je tisk do souboru: window.print() a preview/print.css pod
+  // @media print složí z displeje dokument (docs/16-backlog.md,
+  // položka 6). Žádná knihovna. Všechny čtou z objektu z dataReportu().
+  // ============================================================
 
-  function oddilSliby(r) {
-    if (!r.sliby.length) return [];
-    var radky = ['', 'PROMISES KEPT'];
-    r.sliby.forEach(function (s) {
-      var radek = '  ' + D.datumKratce(s.kdy) + ' ' + (s.text || 'Promise');
-      if (s.komu) radek += ', ' + s.komu;
-      // Starý slib den splnění nenese, tak je ten den jen termín.
-      // Vydávat termín za den splnění by byla lež o vlastní práci.
-      if (s.odhad) radek += ', date taken from the deadline';
-      radky.push(radek);
-    });
-    return radky;
-  }
-
-  function oddilFaktury(r) {
-    if (!r.faktury.length) return [];
-    var radky = ['', 'INVOICES ISSUED'];
-    // Druh faktury je datový klíč ('záloha'/'doplatek', píše ho
-    // 20-penize.js) a do textu reportu patří jeho slovo, ne klíč.
-    // Mapa je tady, protože tenhle oddíl je jediné místo, kde klíč
-    // čte člověk.
-    var DRUH = { 'záloha': 'deposit', 'doplatek': 'balance due' };
-    r.faktury.forEach(function (f) {
-      var radek = '  ' + D.datumKratce(f.vystaveno) + ' ' +
-        (f.cislo || 'no number') + ', ' + D.cislo(f.castka) + ' Kč';
-      if (f.druh) radek += ', ' + (DRUH[f.druh] || f.druh);
-      if (f.nazev) radek += ', ' + f.nazev + (f.klient ? ' (' + f.klient + ')' : '');
-      radky.push(radek);
-    });
-    radky.push('  Total ' + D.cislo(r.fakturovano) + ' Kč.');
-    return radky;
-  }
-
-  function textReportu(ob, r, dv, t) {
-    var radky = [
-      'Report, ' + nazevObdobi(ob).toLowerCase(),
-      rozsahDnu(r.od, r.do) + ', ' + (r.jmeno || 'everyone')
+  /** Markdown. Stejná struktura jako text do schránky, jen strojácká:
+      nadpisy # ##, tabulka lidí mezi svislítky a seznamy pomlčkou.
+      Čísla v tabulce jdou syrová, tabulka je pro stroje i lidi naráz. */
+  function mdReportu(d) {
+    var ven = [
+      '# Report, ' + d.obdobi.nazev.toLowerCase(),
+      '',
+      rozsahDnu(d.obdobi.od, d.obdobi.do) + ', ' + d.kdo,
+      '',
+      'Generated ' + denRok(d.vygenerovano)
     ];
-    // Hotová práce první: sloučené PR jsou za období reportu a stojí
-    // před oddílem GitHubu, ve kterém se zmiňují otevřené PR.
-    radky = radky
-      .concat(oddilSloucene(r, t))
-      .concat(oddilGithub(dv, t))
-      .concat(oddilFaze(r))
-      .concat(oddilSliby(r))
-      .concat(oddilFaktury(r));
-    return radky.join('\n');
+
+    if (d.pr.length) {
+      ven.push('', '## Merged pull requests', '');
+      d.pr.forEach(function (x) {
+        var radek = '- ' + D.datumKratce(x.kdy) + ' **' + x.nadpis + '**';
+        if (x.repo) radek += ', ' + x.repo;
+        if (x.kdo) radek += ', ' + x.kdo;
+        radek += ', ' + (x.revizi ? 'reviews: ' + x.revizi : 'merged it alone');
+        if (x.pridano || x.ubrano) {
+          radek += ', ' + D.cislo(x.pridano) + ' added and ' +
+            D.cislo(x.ubrano) + ' removed including the branch';
+        }
+        ven.push(radek);
+      });
+    }
+
+    if (d.lide.length) {
+      ven.push('', '## ' + (d.github.oknoDnu
+        ? 'Commits over ' + D.dnu(d.github.oknoDnu)
+        : 'Commits on GitHub'), '');
+      ven.push('| Person | Commits | Reviews | Issues closed |');
+      ven.push('| --- | ---: | ---: | ---: |');
+      d.lide.forEach(function (x) {
+        ven.push('| ' + x.jmeno + ' | ' + x.commity + ' | ' +
+          x.revizi + ' | ' + x.issuesZavrenych + ' |');
+      });
+      ven.push('', '- ' + vetaObjem(d));
+      var chybi = d.objem.repaNedosazene;
+      if (chybi.length) {
+        ven.push('- ' + vycet(chybi) + ' could not be reached, ' +
+          (chybi.length === 1 ? 'its' : 'their') +
+          ' numbers are not in the summary.');
+      }
+      if (d.github.otevrenePR.length) {
+        ven.push('- Open pull requests: ' + d.github.otevrenePR.map(function (x) {
+          return x.jmeno + ' ' + x.pr;
+        }).join(', ') + '.');
+      }
+      if (d.github.snapshot) {
+        var snimek = 'GitHub snapshot from ' + denRok(d.github.snapshot);
+        if (d.github.oknoOd && d.github.oknoDnu) {
+          snimek += ', window from ' + D.datumKratce(d.github.oknoOd) + ', ' +
+            D.dnu(d.github.oknoDnu);
+        }
+        ven.push('- ' + snimek + '.');
+      }
+    }
+
+    if (d.dokument.faze.length) {
+      ven.push('', '## Phase moves', '');
+      d.dokument.faze.forEach(function (f) {
+        ven.push('- ' + D.datumKratce(f.kdy) + ' ' + f.nadpis + ', ' + f.co);
+      });
+    }
+
+    if (d.dokument.sliby.length) {
+      ven.push('', '## Promises kept', '');
+      d.dokument.sliby.forEach(function (s) {
+        var radek = '- ' + D.datumKratce(s.kdy) + ' ' + s.text;
+        if (s.komu) radek += ', ' + s.komu;
+        if (s.odhad) radek += ', date taken from the deadline';
+        ven.push(radek);
+      });
+    }
+
+    if (d.dokument.faktury.length) {
+      ven.push('', '## Invoices issued', '');
+      d.dokument.faktury.forEach(function (f) {
+        var radek = '- ' + D.datumKratce(f.kdy) + ' ' + f.cislo + ', ' +
+          D.cislo(f.castka) + ' Kč';
+        if (f.druh) radek += ', ' + f.druh;
+        if (f.zakazkaPopis) radek += ', ' + f.zakazkaPopis;
+        ven.push(radek);
+      });
+      ven.push('Total ' + D.cislo(d.dokument.fakturovano) + ' Kč.');
+    }
+
+    return ven.join('\n') + '\n';
+  }
+
+  /** CSV s tabulkou lidí. Oddělovač je středník, protože české prostředí
+      má desetinnou čárku a Excel s čárkou jako oddělovačem počítat
+      nebude. Čísla jdou syrová bez dělítek: soubor čte stroj. */
+  function csvBunka(hodnota) {
+    var s = String(hodnota === null || hodnota === undefined ? '' : hodnota);
+    return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function csvReportu(d) {
+    var radky = [['Person', 'Commits', 'Open PRs', 'Added', 'Removed',
+      'Active days'].join(';')];
+    d.lide.forEach(function (x) {
+      radky.push([
+        csvBunka(x.jmeno), x.commity, x.prOtevrenych,
+        x.pridano, x.ubrano, x.dnuPrace
+      ].join(';'));
+    });
+    return radky.join('\r\n') + '\r\n';
+  }
+
+  /** Stažení souboru. Tatáž cesta jako záloha v 50-system.js: Blob,
+      odkaz s download a odvolání adresy po čtyřech vteřinách. Když
+      prohlížeč ukládat neumí, řekne se to nahlas. */
+  function stahni(text, jmeno, mime) {
+    try {
+      var odkaz = document.createElement('a');
+      var url = URL.createObjectURL(new Blob([text], { type: mime }));
+      odkaz.href = url;
+      odkaz.download = jmeno;
+      document.body.appendChild(odkaz);
+      odkaz.click();
+      document.body.removeChild(odkaz);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      Z.cvak('mechanika');
+      rekni('Saved to ' + jmeno);
+    } catch (e) {
+      rekni('This browser cannot save a file');
+    }
+  }
+
+  /** report-<od>-<do>.<pripona> podle zadání D2. Prázdná hranice dostane
+      jméno, aby v názvu nestály dvě pomlčky vedle sebe. */
+  function jmenoExportu(d, pripona) {
+    return 'report-' + (d.obdobi.od || 'start') + '-' +
+      (d.obdobi.do || 'now') + '.' + pripona;
   }
 
   /** Věta pro období, ve kterém se nic nestalo. Období se v ní jmenuje
@@ -973,6 +1216,71 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
+  // HTML DOKUMENTU
+  //
+  // Oddíly dokumentu v ČELE se skládají z téhož objektu jako text.
+  // Značky se přepisují jen tehdy, když se obsah liší (slozeni()), takže
+  // kresli() při každé změně dat nerozhodí zaostření ani výběr textu.
+  // ============================================================
+
+  /** Jedna statistika souhrnu: číslo a název pod ním, komponenta .stats
+      z etalonu jako všude jinde na desce. */
+  function htmlStat(hodnota, lbl) {
+    return '<div class="stat"><span class="n">' + esc(hodnota) + '</span>' +
+      '<span class="lbl">' + esc(lbl) + '</span></div>';
+  }
+
+  /** Summary. Čtyři hlavní čísla ve dvou řadách po dvou: commity
+      a sloučené PR, pak řádky a aktivní dny. Řádky, které GitHub teprve
+      počítá, se nezobrazují jako číslo: místo nich stojí slovo, protože
+      nula, která nic neříká, se jako číslo nevypisuje nikdy. */
+  function htmlSouhrn(d) {
+    var s = d.souhrn;
+    var radky = s.radkySePocitaji
+      ? 'Counting'
+      : '+' + D.cislo(s.pridano) + ' / -' + D.cislo(s.ubrano);
+    return '<div class="stats">' +
+        htmlStat(D.cislo(s.commitu), 'Commits') +
+        htmlStat(D.cislo(s.prSloucenych), 'Merged PRs') +
+      '</div>' +
+      '<div class="stats mt2">' +
+        htmlStat(radky, 'Lines') +
+        htmlStat(D.cislo(s.dnuPrace), 'Active days') +
+      '</div>';
+  }
+
+  /** Seznam sloučených PR. Řádek nese totéž co řádka textu: den,
+      nadpis, repo, kdo, revize a objem z celého PR včetně větve. */
+  function htmlPr(d) {
+    return d.pr.map(function (x) {
+      var k = D.datumKratce(x.kdy) + ', ' + esc(x.nadpis);
+      if (x.repo) k += ', ' + esc(x.repo);
+      if (x.kdo) k += ', ' + esc(x.kdo);
+      k += ', ' + (x.revizi ? 'reviews: ' + x.revizi : 'merged it alone');
+      return '<div class="row"><span class="k">' + k + '</span>' +
+        '<span class="v tab">+' + D.cislo(x.pridano) + ' / -' +
+        D.cislo(x.ubrano) + '</span></div>';
+    }).join('');
+  }
+
+  /** Objem: přidané, ubrané a dny práce. Větu o výchozí větvi nese
+      mikropopisek pod seznamem, ten píše kresli(). */
+  function htmlObjem(d) {
+    var ven = '<div class="row"><span class="k">Added</span>' +
+        '<span class="v tab">' + D.cislo(d.objem.pridano) + '</span></div>' +
+      '<div class="row"><span class="k">Removed</span>' +
+        '<span class="v tab">' + D.cislo(d.objem.ubrano) + '</span></div>';
+    if (d.objem.dnyPrace.length) {
+      ven += '<div class="row"><span class="k">Work days</span>' +
+        '<span class="v tab">' +
+        esc(d.objem.dnyPrace.map(function (x) {
+          return x.jmeno + ' ' + x.dnu;
+        }).join(', ')) + '</span></div>';
+    }
+    return ven;
+  }
+
+  // ============================================================
   // OBRAZOVKA
   // ============================================================
 
@@ -991,12 +1299,35 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           // vydat něco jiného a nikdo by si toho nevšiml.
           var text = q(el, 'text');
           zkopiruj(t, text ? text.textContent : '');
+          return;
+        }
+
+        // Exporty. Všechny čtou z objektu, který poslední kreslení
+        // nechalo na prvku obrazovky; nic se tu nepočítá znovu.
+        // Nabídka kolem se zavře sama (položky nesou data-zavre),
+        // takže po PDF se vytiskne dokument, ne nabídka nad ním.
+        var d = el._report;
+        if (!d) return;
+        if (akce === 'exportPdf') {
+          Z.cvak('mechanika');
+          // Tiskové okno otevírá prohlížeč samo; nic se před ním neříká,
+          // hláška by stejně zůstala pod dialogem.
+          window.print();
+        } else if (akce === 'exportMd') {
+          stahni(mdReportu(d), jmenoExportu(d, 'md'), 'text/markdown;charset=utf-8');
+        } else if (akce === 'exportJson') {
+          stahni(JSON.stringify(d, null, 2), jmenoExportu(d, 'json'),
+            'application/json;charset=utf-8');
+        } else if (akce === 'exportCsv') {
+          stahni(csvReportu(d), jmenoExportu(d, 'csv'), 'text/csv;charset=utf-8');
         }
       });
 
       // Klávesnici obsluhovat netřeba: segmenty voličů jsou skutečná
       // tlačítka, takže Enter i mezerník pouštějí click sami a tabulátor
-      // na ně dojde. Na PC se chodí klávesnicí, proto tlačítka, ne spany.
+      // na ně dojde. Nabídka Exportu má klávesnici vlastní, drží ji
+      // preview/soucastky.js: Escape zavře, šipky chodí po položkách,
+      // Tab z ní neuteče a zaostření se vrátí na tlačítko Export.
     },
 
     kresli: function (el) {
@@ -1017,14 +1348,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var t = tym();
       var dv = dvojice(kdoId, t);
 
-      var commitu = dv.reduce(function (a, x) { return a + x.commitu; }, 0);
+      // JEDEN ZDROJ PRAVDY. Objekt se složí jednou tady a nechá se
+      // na prvku obrazovky: exportní nabídka v sestav() si ho přečte,
+      // aniž by cokoli počítala znovu. Papír, text do schránky i soubory
+      // tedy vždycky říkají totéž.
+      var d = dataReportu(ob, r, dv, t);
+      el._report = d;
 
-      pis(el, 'nazev', nazevObdobi(ob));
+      pis(el, 'nazev', d.obdobi.nazev);
+
+      // Hlavička dokumentu: značka REPORT · PERIOD strojácky, pod ní
+      // období a kdo v T3 (.num) a den vygenerování malým písmem.
+      // Táž věta jde do zápatí tisku, aby papír nestaral.
+      var generovano = 'Generated ' + denRok(d.vygenerovano);
+      pis(el, 'dokZnacka', 'Report \u00b7 ' + d.obdobi.nazev);
+      pis(el, 'dokObdobi', rozsahDnu(r.od, r.do) + ', ' + d.kdo);
+      pis(el, 'dokGenerovano', generovano);
+      pis(el, 'tiskPata', generovano);
 
       // Prázdno je stav, ne chyba. Commity ho ale ruší: když v přístroji
       // za období nic není a na GitHubu přitom něco je, tak se něco
       // stalo. Zamlčet to větou "nic se nestalo" by bylo to nejhorší.
-      var nic = r.prazdny && !commitu;
+      var nic = r.prazdny && !d.souhrn.commitu;
       ukaz(el, 'telo', !nic);
       ukaz(el, 'prazdno', nic);
 
@@ -1038,31 +1383,36 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         return;
       }
 
-      // Bez souboru zvenku se sloupec s commity nekreslí. Nula by tvrdila,
+      // Souhrn. Bez souboru zvenku se celý oddíl schová: nula by tvrdila,
       // že se nic nenacommitovalo, kdežto pravda je, že se to neví.
       ukaz(el, 'git', dv.length > 0);
-      pisTise(el, 'commity', D.cislo(commitu));
-      // Mikropopisek vedlejší dvojice nese počet a objem. Že jsou řádky
-      // JEN z výchozí větve, říká mikropopisek pod grafem, který nese
-      // i okno; při bezStatistiky jsou nuly řádků nuly, které nic
-      // neříkají, tak se místo čísel řekne, že se řádky teprve
-      // počítají. Nikdy se nevypíšou jako čísla.
-      var sub = [D.kusy(commitu, 'commit')];
-      var pocita = dv.length > 0 && pocitane(t).length > 0;
-      if (dv.length) {
-        if (pocita) {
-          sub.push('lines are still being counted');
-        } else {
-          var pridano = 0, ubrano = 0;
-          dv.forEach(function (x) { pridano += x.pridano; ubrano += x.ubrano; });
-          // Anglické číslo dělí tisíce čárkou, ne mezerou, takže se
-          // uprostřed tisíců zlomit nemá kde. Tvrdá mezera, která tu
-          // stála pro český tvar "1 200", je od formátové vrstvy v
-          // data.js zbytečná.
-          sub.push(D.cislo(pridano) + ' added, ' + D.cislo(ubrano) + ' removed');
-        }
+      slozeni(q(el, 'souhrn'), htmlSouhrn(d));
+
+      // Sloučené PR. Hotová práce první, proto oddíl stojí hned za lidmi
+      // a před Volume i GitHubem, kde se teprve mluví o PR otevřených.
+      ukaz(el, 'prBlok', d.pr.length > 0);
+      slozeni(q(el, 'prSeznam'), htmlPr(d));
+
+      // Objem. Při bezStatistiky jsou nuly řádků nuly, které nic
+      // neříkají, tak se místo čísel řekne, že se řádky teprve počítají.
+      // Nikdy se nevypíšou jako čísla.
+      ukaz(el, 'objemBlok', dv.length > 0);
+      if (d.objem.radkySePocitaji) {
+        ukaz(el, 'objemSeznam', false);
+        ukaz(el, 'objemPod', true);
+        pis(el, 'objemPod', 'GitHub is still counting the lines from ' +
+          vycet(d.objem.repaPocitane) + '; the commits hold, ' +
+          'the next run usually fixes it.');
+      } else {
+        ukaz(el, 'objemSeznam', true);
+        slozeni(q(el, 'objemSeznam'), htmlObjem(d));
+        ukaz(el, 'objemPod', true);
+        pis(el, 'objemPod', 'Lines from the default branch only.');
       }
-      pis(el, 'commityPod', sub.join(', '));
+
+      // Oddíl GitHubu stojí s daty zvenku; graf uvnitř si svou viditelnost
+      // řídí sám podle počtu týdnů okna.
+      ukaz(el, 'githubBlok', dv.length > 0);
 
       // Vysvětlení okna jedním mikropopiskem pod grafem: jak dlouhé
       // okno je, odkdy, a že řádky u lidí jsou JEN z výchozí větve.
@@ -1073,7 +1423,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         oknoPod.push('File window ' + D.dnu(t.dnu) +
           (t.od ? ' from ' + D.datumKratce(t.od) : ''));
       }
-      if (dv.length && !pocita) oknoPod.push('lines from the default branch only');
+      if (dv.length && !d.objem.radkySePocitaji) {
+        oknoPod.push('lines from the default branch only');
+      }
       ukaz(el, 'oknoPod', oknoPod.length > 0);
       if (oknoPod.length) {
         // Tečka se dopisuje jen tomu, kdo ji nemá. Anglické krátké
@@ -1094,7 +1446,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // tabulka a text na papíru čtou tatáž čísla.
       kresliLidi(el, dv);
 
-      pis(el, 'text', textReportu(ob, r, dv, t));
+      pis(el, 'text', textReportu(d));
     }
   };
 })();
