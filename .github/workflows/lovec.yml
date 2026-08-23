@@ -198,15 +198,22 @@ jobs:
           npm install -g --no-fund --no-audit --loglevel=error /tmp/prime-agent.tgz
           prime-agent --version
 
-      # Obě tajemství jdou do prostředí, nastavené je ale vždycky jen jedno,
-      # to podle volby výš. Modelu se navíc předá jen ten klíč, který patří
-      # zvolenému poskytovateli: mozek.js skládá prostředí podprocesu ze
-      # seznamu povolených, viz jeho prostredi(). Node u sebe klíč mít může,
-      # nespouští kód podle cizího textu, prime-agent to při zapnutých
-      # nástrojích umí, a proto dostane jen jeden.
+      # Proč jeden běh, jeden klíč: prostredi() v mozek.js pouští do
+      # podprocesu jen klíč zvoleného poskytovatele, ostatní zahodí.
+      # Vazby níž proto můžou obsahovat obě tajemství, u modelu skončí
+      # vždycky jen jedno. Přepíná se poskytovatelem z volby výš, ne
+      # mazáním řádku s tajemstvím.
+      #
+      # Model je nastavení běhu, ne vlastnost kroku. Výchozí hodnota
+      # tohohle setupu je 0x-alpha, Davidovo zadání "model 0x alpha".
+      # Slug na OpenRouteru ověřený není, proto jde přes proměnnou
+      # repozitáře: jeho potvrzení je změna jednoho řádku ve Variables,
+      # ne změna kódu. Odmítnuté jméno hlásí mozek.js čitelnou větou,
+      # viz lovec/README.md, oddíl Běh na OpenRouteru.
       - name: Protřídit a posoudit
         env:
           PRIME_PROVIDER: ${{ needs.volba.outputs.poskytovatel }}
+          PRIME_MODEL: ${{ vars.PRIME_MODEL || '0x-alpha' }}
           PRIME_MODEL_MAPA: ${{ vars.PRIME_MODEL_MAPA }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -277,7 +284,10 @@ jobs:
       # viz docs/13-prime-agent.md, oddíl "Co ještě zbývá".
       - name: Dohledat veřejná fakta
         env:
+          # Stejné pravidlo jako u posudku výš: jeden běh, jeden klíč,
+          # rozhoduje prostredi() v mozek.js.
           PRIME_PROVIDER: ${{ needs.volba.outputs.poskytovatel }}
+          PRIME_MODEL: ${{ vars.PRIME_MODEL || '0x-alpha' }}
           PRIME_MODEL_MAPA: ${{ vars.PRIME_MODEL_MAPA }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -350,7 +360,10 @@ jobs:
       # viz docs/13-prime-agent.md, oddíl "Co ještě zbývá".
       - name: Napsat návrhy oslovení
         env:
+          # Stejné pravidlo jako u posudku výš: jeden běh, jeden klíč,
+          # rozhoduje prostredi() v mozek.js.
           PRIME_PROVIDER: ${{ needs.volba.outputs.poskytovatel }}
+          PRIME_MODEL: ${{ vars.PRIME_MODEL || '0x-alpha' }}
           PRIME_MODEL_MAPA: ${{ vars.PRIME_MODEL_MAPA }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
