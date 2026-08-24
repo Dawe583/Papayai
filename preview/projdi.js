@@ -2092,7 +2092,21 @@ async function prazdnaAppka(b) {
   const DOTYKOVE_POVINNE = ['segment voliče', 'drážka data', 'klíč kalendáře',
     'vypínač', 'tlačítko Hotovo'];
 
-  const DOTYKOVE_MERENI = (seznam) => {
+  const DOTYKOVE_MERENI = async (seznam) => {
+    // Měří se až PO usazení vstupních animací. Příjezd po lamelách jede
+    // na transformu a transform z prvku dělá stacking kontext: dokud
+    // běží, kreslí pozdější sourozenec nad tím dřívějším, i když v klidu
+    // vyhrává z-index (volič na Radar stojí pod hlavou obrazovky a seznam
+    // nálezů za ní; jejich krabice se v nové kompozici překrývá o pár
+    // bodů). Cíl dotyku je vlastnost klidového stavu, ne fáze příjezdu,
+    // takže kreslicí spor mezi dočasně animovanými kontexty nesmí
+    // rozhodovat o měření. Nekonečné ambientní smyčky (paprsek, aurora,
+    // pulz) se nečekají, ty nikdy nedojedou.
+    const bezici = document.getAnimations().filter(a => {
+      try { return a.effect.getTiming().iterations !== Infinity; }
+      catch (e) { return false; }
+    });
+    await Promise.allSettled(bezici.map(a => a.finished));
     const view = document.querySelector('.view.on');
     const out = [];
     seznam.forEach(dvojice => {

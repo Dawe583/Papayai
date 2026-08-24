@@ -766,7 +766,20 @@
      stlačit, kdežto plocha o kartě neví nic. */
   flex: none;
 }
-.skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
+/* Noční karta nesla hranu obrysem, protože stín na černé nevidí.
+   Od vlny 6 (docs/26-vlna6.md, G1) je karta sklem a hranu jí nese
+   speculární rám z etalonu, takže obrys by nad ním byl dvojí linka.
+   Zůstává ve dvou případech, kdy skla není:
+     naplocho  body.plochy maže všechny box-shadow !important, takže
+               rám zmizí a karta potřebuje hranu zpátky;
+     bez backdrop-filter dostane karta neprůhlednou plochu bez rámu,
+               tedy týž papír jako před vlnou 6, a s ním i týž obrys.
+   Váha body.plochy verze přitom přebije recept skla (body .q-karta
+   v etalonu), takže plochý režim obrys doopravdy dostane. */
+body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); }
+}
 .q-karta-hlava { display: flex; align-items: center; gap: 12px; padding: 12px; }
 /* Nadpis a podnadpis stojí pod sebou, takže je telo sloupec, ne dva
    inline prvky vedle sebe. Bez toho se druhý řádek přilepí za první

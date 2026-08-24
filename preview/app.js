@@ -1997,6 +1997,20 @@ window.Etalon = window.Etalon || {};
     // Jednou za spuštění stačí. Venku se soubor mění jednou týdně, takže
     // opakovat to při každém návratu sítě by byl provoz pro nic.
     if (zvenkuBezi || zvenku.length || !window.fetch) return;
+
+    // OSIVO Z SESTAVENÍ. Z disku (file://) se nechodi na síť a na HTTP
+    // může být soubor právě nedosažitelný; build.py vkládá snímek
+    // nalezy.json přímo do sestavení (window.Etalon.zvenkuOsivo), takže
+    // nálezy vidí i offline. Živý soubor má stále přednost: osivo se
+    // použije jen tehdy, když fetch nepřijde nebo nic nevrátí, a táž
+    // kontrola stáří třiceti dní platí i na něj (zvenkuZpracuj výš).
+    if (!window.Etalon.zvenkuOsivo) return;
+    var osivo = zvenkuZpracuj(window.Etalon.zvenkuOsivo);
+    if (osivo.length) {
+      zvenku = osivo;
+      prekresli();
+    }
+
     // Z disku se nikam neklepe. Galerie i průchod v preview/projdi.js
     // otevírají appku přes file://, kde není koho se ptát, a jediné,
     // co by z toho bylo, je chyba v konzoli.
@@ -2028,9 +2042,12 @@ window.Etalon = window.Etalon || {};
         return r.json();
       })
       .then(function (d) {
-        var novy = zvenkuZpracuj(d);
-        if (!novy.length) return;
-        zvenku = novy;
+        var novy = d ? zvenkuZpracuj(d) : [];
+        // Prázdná odpověď neznamená "žádné nálezy", ale "soubor právě
+        // není"; tohle je jediné místo, kde osivo ze sestavení zachrání
+        // displej. Když živý soubor něco přinese, přepíše osivo.
+        if (!novy.length && !zvenku.length) return;
+        if (novy.length) zvenku = novy;
         // Jen překreslení obrazovky, na kterou se právě dívám. Žádný skok
         // jinam, žádná hláška, žádná notifikace. Když se zrovna koukám
         // někam jinam, nestane se nic a nálezy počkají.

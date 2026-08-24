@@ -521,10 +521,17 @@
               <button class="q-vypinac" role="switch" aria-checked="false"
                       data-akce="packa" data-klic="zvuk" aria-label="Interface sounds"></button>
             </div>
+            <!-- LIQUID GLASS místo Flat mode (vlna 6, docs/26-vlna6.md,
+                 G1). Poloha přepínače znamená SKLO: výchozí je zapnuto.
+                 Klíč v datech se jmenuje pořád plochy a zůstává tím, co
+                 bylo: true = sklo vypnuté, tedy plochý režim. Obrácení
+                 směru dělá stavPacky() v 50-system.js; brány projdi.js
+                 třídou body.plochy měří naplocho, takže jméno třídy i
+                 klíče nesmí změnit. -->
             <div class="row packa">
-              <span class="k">Flat mode</span>
-              <button class="q-vypinac" role="switch" aria-checked="false"
-                      data-akce="packa" data-klic="plochy" aria-label="Flat mode"></button>
+              <span class="k">Liquid glass</span>
+              <button class="q-vypinac" role="switch" aria-checked="true"
+                      data-akce="packa" data-klic="plochy" aria-label="Liquid glass"></button>
             </div>
             <div class="row packa">
               <span class="k">Lock on open</span>

@@ -196,21 +196,45 @@ window.Etalon = window.Etalon || {};
 
   /** Provozní náklady po řádcích a jejich součet. Nic se tu nepočítá
       podruhé: součet je týž, jaký odtok() v data.js sčítá do provozu.
-      Prázdný seznam schová celý bok, protože nula nákladů není údaj,
-      je to nevyplněné nastavení. */
+
+      Od vlny 6 (docs/26-vlna6.md, G2) se náklady zapisují z ruky,
+      takže blok nezmizí ani nad prázdnotou: místo něj stojí věta
+      "No expenses yet." a tlačítko Add expense. Prázdno je tady
+      výzva, ne nevyplněné nastavení. Řádek nese popis, kategorii
+      a u měsíčních opakování štítek monthly; mazání vede přes
+      data-akce="smazVydaj" na kořeni obrazovky, protože seznam se
+      skládá řetězcem a posluchač na řádku by s ním zmizel.
+      Staré záznamy bez popis čtou nazev, tenhle tvar měl osivový
+      import dřív než pole popis. */
   function kresliNaklady(el) {
     var host = q(el, 'naklady');
     if (!host) return;
     var polozky = (D.db.naklady || []).slice().sort(function (a, b) {
+      // Nejdřív nejnovější, pak větší částka. Datum chybějící je
+      // nejstarší možný: řetězcové porovnání ISO zápisu ho strčí na
+      // konec, což je správně.
+      if (a.datum !== b.datum) return (a.datum || '') < (b.datum || '') ? 1 : -1;
       return b.castka - a.castka;
     });
     var soucet = polozky.reduce(function (a, x) { return a + x.castka; }, 0);
-    ukaz(el, 'bokNaklady', polozky.length > 0);
     pisTise(el, 'nakladySoucet', kc(soucet));
+    var prazdno = polozky.length === 0;
+    ukaz(el, 'nakladyPrazdno', prazdno);
+    if (host.hidden !== prazdno) host.hidden = prazdno;
+    if (prazdno) { host.dataset.slozeno = ''; return; }
     var kod = polozky.map(function (x) {
-      return '<div class="row"><span class="k">' + esc(x.nazev) + '</span>' +
-        '<span class="v tab">' + D.cislo(x.castka) + '</span></div>';
+      return '<div class="row"><span class="k">' + esc(x.popis || x.nazev || '') +
+        '<span class="muted"> · ' + esc(x.druh || 'Other') + '</span>' +
+        (x.mesicne ? ' <span class="q-chip mala akcent">monthly</span>' : '') +
+        '</span><span class="v tab">' + D.cislo(x.castka) +
+        '<button class="q-btn holy mala" type="button" ' +
+        'aria-label="Delete expense" data-akce="smazVydaj" data-id="' +
+        esc(x.id) + '">\u00d7</button></span></div>';
     }).join('');
+    // Zápis přes host.innerHTML, ne přes sloz(): sestavení poznává psané
+    // sloty právě přiřazením do proměnné a demo obsah z fragmentu pak
+    // v appce vyprázdní. Nepřepsaný řetězec se nezapisuje, aby přechody
+    // pod rukou nezahodil.
     if (host.dataset.slozeno !== kod) {
       host.innerHTML = kod;
       host.dataset.slozeno = kod;
@@ -246,7 +270,9 @@ window.Etalon = window.Etalon || {};
     D.db.platby.forEach(function (p) {
       if (!p.zaplaceno || !D.stejnyMesic(D.zDne(p.zaplaceno), m)) return;
       var z = p.zakazka ? D.zakazka(p.zakazka) : null;
-      var jmeno = z ? (D.jmenoKlienta(z.klient) || z.nazev) : 'Without a job';
+      // Ruční faktura nese klienta rovnou na sobě, nemá zakázku.
+      var jmeno = z ? (D.jmenoKlienta(z.klient) || z.nazev)
+        : (D.jmenoKlienta(p.klient) || 'Without a job');
       podle[jmeno] = (podle[jmeno] || 0) + p.castka;
     });
     var radky = Object.keys(podle).map(function (jmeno) {
@@ -315,7 +341,14 @@ window.Etalon = window.Etalon || {};
   /** Lhůty faktur, tedy co se blíží. Vystavené a nezaplacené faktury
       podle splatnosti; ta nejdřívější je ta, která za chvíli začne hořet
       v kontrolce nad tím. Řádek neřídí nic, jen dává pár dní navrch:
-      upomínku posílá člověk, ne appka. */
+      upomínku posílá člověk, ne appka.
+
+      Od vlny 6 nese každý řádek tlačítko Paid, tedy odškrtnutí
+      zaplacení stejnou cestou jako na Podkladu (D.zaplat). Bez něj by
+      ruční faktura bez zakázky neměla žádnou cestu k odškrtnutí:
+      podklad ji nenajde, protože hledá po zakázce. Tlačítko patří
+      všem nezaplaceným, ne jen ručním, aby jedna věc dělala jednu
+      věc na celém seznamu. */
   function kresliLhuty(el) {
     var host = q(el, 'lhuty');
     if (!host) return;
@@ -332,8 +365,12 @@ window.Etalon = window.Etalon || {};
       var zbyva = D.dnu(Math.abs(Math.round(
         (D.zDne(p.splatnost) - D.dnes()) / D.DEN))) + ' late';
       var text = D.zDne(p.splatnost) < D.dnes() ? zbyva : D.zbyva(p.splatnost);
-      return radekSeznamu('Invoice ' + esc(p.cislo || ''), text,
-        D.datumKratce(p.splatnost));
+      return '<div class="row"><span class="k">Invoice ' + esc(p.cislo || '') +
+        '<span class="muted"> · ' + D.datumKratce(p.splatnost) + '</span></span>' +
+        '<span class="v"><span class="muted tab">' + text + '</span>' +
+        '<button class="q-btn holy mala akcent" type="button" ' +
+        'aria-label="Mark invoice paid" data-akce="zaplatit" data-id="' +
+        esc(p.id) + '">Paid</button></span></div>';
     }).join(''));
   }
 
@@ -610,8 +647,13 @@ window.Etalon = window.Etalon || {};
     // v jedné větě pod sklenicí daně a rozpad nebyl nikde, přitom je to
     // jediná ze tří položek odtoku, se kterou jde hnout hned: daň je daná
     // režimem a osobní odběr je rozhodnutí o životě, kdežto předplatné se
-    // dá zrušit. Slot nemusí existovat, tenhle modul kreslí tři plochy.
-    kresliNaklady(el);
+    // dá zrušit.
+    //
+    // Od vlny 6 kreslí náklady kresli() SAMOSTATNĚ, ne odsud: blok má být
+    // vidět vždycky, i nad prázdnou péčí, kdežto paušály mizí, když nemají
+    // co říct (jeCoRict níž). Volání uvnitř téhle funkce by se nad prázdnou
+    // appkou vůbec nedostalo na řadu a seznam by zůstal stát na demo
+    // obsahu fragmentu.
     ukaz(el, 'pausalPece', bez > 0);
     if (bez > 0) {
       pis(el, 'pausalPece', D.kusy(bez, 'client') +
@@ -712,12 +754,26 @@ window.Etalon = window.Etalon || {};
         v Jobs (10-cas.js). */
     sestav: function (el) {
       el.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-akce="obdobi"]');
-        if (!b || b.dataset.obdobi === obdobi) return;
-        obdobi = b.dataset.obdobi;
-        Z.cvak('kov');
-        var a = A();
-        if (a) a.prekresli();
+        var b = e.target.closest('[data-akce]');
+        if (!b) return;
+        var akce = b.dataset.akce;
+        // Přepínač období. Ťuknutí na už vybraný segment nic nedělá.
+        if (akce === 'obdobi') {
+          if (b.dataset.obdobi === obdobi) return;
+          obdobi = b.dataset.obdobi;
+          Z.cvak('kov');
+          var a = A();
+          if (a) a.prekresli();
+          return;
+        }
+        // Výdaje a ruční faktura, vlna 6. Všechny čtyři akce se navazují
+        // tady na kořen obrazovky, protože seznamy pod nimi se skládají
+        // řetězcem při každém překreslení a posluchač na řádku by s ním
+        // zmizel.
+        if (akce === 'vydaj') otevriVydaj();
+        if (akce === 'novafaktura') otevriNovouFakturu(b);
+        if (akce === 'smazVydaj') zeptejSeSmazani(b.dataset.id);
+        if (akce === 'zaplatit') zaplatPlatbu(b.dataset.id);
       });
     },
 
@@ -769,6 +825,9 @@ window.Etalon = window.Etalon || {};
       kresliDPH(el, o);
       kresliDan(el, p);
       kresliPausaly(el);
+      // Náklady se kreslí vždycky, i když paušály nad prázdnotou zmizely:
+      // blok je teď živý zápis, ne doplněk paušálů.
+      kresliNaklady(el);
       // Čtení spodní půlky desky: od koho peníze přišly, co dorazilo
       // naposledy a co se blíží. Každý bok se sám schová, když nemá
       // řádek jediný, protože prázdná skupina je výplň, ne údaj.
@@ -1578,6 +1637,10 @@ window.Etalon = window.Etalon || {};
       if (t.dataset.akce === 'hlavni') { hlavniUkon(t, function () { kresliFakturu(el); }); }
       if (t.dataset.akce === 'volba') { drzena = t.dataset.id; kresliFakturu(el); }
       if (t.dataset.akce === 'razeni') { prehodRazeni(t.dataset.sloupec); kresliFakturu(el); }
+      // Ruční faktura, vlna 6. Formulář nahradí podklad na téže plachtě,
+      // protože appka má jedinou vysunutou plochu; po zavření se člověk
+      // vrátí na Cash pod ní.
+      if (t.dataset.akce === 'nova') { otevriNovouFakturu(t); }
     });
     // Hlavička tabulky je th, ne tlačítko, takže si klávesnici obsluhuje
     // sama: tabulátor ji potká přes tabindex a Enter nebo mezerník ji
@@ -1680,6 +1743,279 @@ window.Etalon = window.Etalon || {};
     P.zamitni(tlacitko);
     Z.cvak('chyba');
     rekni(text);
+  }
+
+  // ============================================================
+  // VÝDAJE A RUČNÍ FAKTURA
+  //
+  // Vlna 6 (docs/26-vlna6.md, G2). Dva formuláře, oba na plachtě,
+  // protože appka má jedinou vysunou plochu a plachta z plachty tu
+  // první zahodí, což je známá vlastnost, ne vada: po zavření se
+  // člověk vrátí pod ni, tedy na Cash.
+  //
+  // Pole stojí na .q-pole z knihovny (MUI TextField) s plovoucím
+  // popiskem, výběr na .q-chip.klik a opakování na .q-vypinac. Nic
+  // se tu nekreslí ručně: kategorie je volba jedné z pevné sady,
+  // takže chipy jsou přesný tvar.
+  // ============================================================
+
+  /** Kategorie výdajů. Klíče rovnou anglicky: ukládají se do dat tak,
+      jak stojí tady, a zobrazují se bez překladu, protože jde o nová
+      data, ne o překlad starých polí. */
+  var KATEGORIE = ['Software', 'Hardware', 'Marketing', 'Office',
+                   'Taxes', 'Other'];
+
+  /** Třída pro styl formuláře na .stage plachty. Selektory v
+      09-kasa.html míří na ni, protože plachta třídou obrazovky
+      neoplývá. */
+  function oznamTridu(telo, trida) {
+    var stage = telo && telo.closest ? telo.closest('.stage') : null;
+    if (stage) stage.classList.add(trida);
+  }
+
+  /** Jeden chip výběru. Vybranost nese aria-pressed, barvu k ní přidává
+      CSS; čtečka tak přečte stav i bez vidění. */
+  function chip(k, vybrany) {
+    return '<button class="q-chip klik mala" type="button" aria-pressed="' +
+      (k === vybrany ? 'true' : 'false') + '">' + esc(k) + '</button>';
+  }
+
+  function vybranaVolba(obal) {
+    return obal ? obal.querySelector('[aria-pressed="true"]') : null;
+  }
+
+  function vyberVolbu(obal, chipEl) {
+    if (!obal || !chipEl) return;
+    [].forEach.call(obal.querySelectorAll('[aria-pressed]'), function (b) {
+      b.setAttribute('aria-pressed', b === chipEl ? 'true' : 'false');
+    });
+  }
+
+  /** Posluchač pro skupinu chipů i pro přepínač. Vrací nic, jen navěsí;
+      formulář žije do zavření plachty a s ní zmizí, takže si posluchače
+      může dovolit přímo na prvcích. */
+  function napojVybery(telo) {
+    telo.addEventListener('click', function (e) {
+      var c = e.target.closest('[aria-pressed]');
+      if (c && c.parentNode.classList.contains('chipy')) {
+        vyberVolbu(c.parentNode, c);
+        return;
+      }
+      // Přepínač Every month. role="switch" hlásí stav hodnotou, takže
+      // ťuknutím se jen překlopí.
+      var s = e.target.closest('[role="switch"]');
+      if (s) {
+        s.setAttribute('aria-checked',
+          s.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+        Z.cvak('kov');
+      }
+    });
+  }
+
+  /** Dialog výdaje. Datum předvyplněné dneškem, splatnost nemá, protože
+      náklad se neplatí komu, jen odejde. Částka bere i čárku, táž cesta
+      jako u importu (castkaZ níž). */
+  function otevriVydaj() {
+    var a = A();
+    if (!a) return;
+    var dnesek = D.den(D.dnes());
+    var telo = a.plachta('Add expense',
+      '<label class="q-pole">' +
+        '<input class="q-pole-vstup" inputmode="numeric" placeholder=" " data-pole="castka">' +
+        '<span class="q-pole-popisek">Amount, Kč</span></label>' +
+      '<label class="q-pole mt3">' +
+        '<input class="q-pole-vstup" type="text" maxlength="60" placeholder=" " data-pole="popis">' +
+        '<span class="q-pole-popisek">What</span></label>' +
+      '<div class="mt4"><span class="lbl">Category</span>' +
+        '<div class="chipy mt1" role="group" aria-label="Category">' +
+          KATEGORIE.map(function (k) { return chip(k, 'Other'); }).join('') +
+        '</div></div>' +
+      '<label class="q-pole mt3">' +
+        '<input class="q-pole-vstup" type="date" placeholder=" " value="' + dnesek + '" data-pole="datum">' +
+        '<span class="q-pole-popisek">Date</span></label>' +
+      '<div class="mt4"><span class="lbl">Repeats</span>' +
+        '<label class="q-volba mt1">' +
+          '<button class="q-vypinac" type="button" role="switch" ' +
+            'aria-checked="false" aria-label="Every month" data-pole="mesicne"></button>' +
+          '<span>Every month</span></label></div>' +
+      '<div class="mt4"><button class="q-btn plny akcent siroky" type="button" data-ok>Add expense</button></div>' +
+      '<div class="mt2"><button class="q-btn tichy siroky" type="button" data-zrus>Back</button></div>');
+    if (!telo) return;
+    oznamTridu(telo, 's-vydaj');
+    napojVybery(telo);
+
+    var poleCastka = telo.querySelector('[data-pole="castka"]');
+    var polePopis = telo.querySelector('[data-pole="popis"]');
+    var poleDatum = telo.querySelector('[data-pole="datum"]');
+    var obalKategorii = telo.querySelector('[role="group"]');
+    var prepinac = telo.querySelector('[role="switch"]');
+    var btnOk = telo.querySelector('[data-ok]');
+    var btnZrus = telo.querySelector('[data-zrus]');
+
+    btnZrus.addEventListener('click', function () {
+      Z.cvak('guma');
+      a.zavriPlochu();
+    });
+    btnOk.addEventListener('click', function () {
+      var castka = castkaZ(poleCastka.value);
+      if (!(castka > 0)) { odmitni(btnOk, 'Fill in an amount first.'); return; }
+      var kat = vybranaVolba(obalKategorii);
+      D.novyNaklad({
+        castka: castka,
+        popis: polePopis.value.trim(),
+        druh: kat ? kat.textContent.trim() : 'Other',
+        datum: poleDatum.value || dnesek,
+        mesicne: prepinac.getAttribute('aria-checked') === 'true'
+      });
+      Z.cvak('cedule');
+      a.zavriPlochu();
+      rekni('Expense added, ' + kc(castka));
+    });
+    // Zaostření patří do formuláře hned, ne až po příchodu plachty:
+    // psaní částky je první úmysl, kvůli kterému se dialog otevřel.
+    setTimeout(function () { try { poleCastka.focus(); } catch (e) {} }, 280);
+  }
+
+  /** Potvrzení smazání výdaje. Nevratný úkon, proto dialog, stejná
+      kázeň jako u mazání zakázky (10-cas.js): tlačítko × otevře,
+      Delete teprve smaže, Back vrátí bez zápisu. */
+  function zeptejSeSmazani(id) {
+    var a = A();
+    if (!a) return;
+    var x = (D.db.naklady || []).filter(function (n) {
+      return n && n.id === id;
+    })[0];
+    if (!x) return;
+    var telo = a.plachta('Delete expense?',
+      '<div class="txt mt3">' + esc(x.popis || x.nazev || '') +
+        '<span class="muted"> · ' + esc(x.druh || 'Other') + '</span>, ' +
+        kc(x.castka) + '</div>' +
+      '<div class="pod mt2">The expense leaves the list and the sum of ' +
+        'operating cost with it. Deleting cannot be undone.</div>' +
+      '<div class="mt4"><button class="q-btn plny pozor siroky" type="button" data-smaz>Delete</button></div>' +
+      '<div class="mt2"><button class="q-btn tichy siroky" type="button" data-zpet>Back</button></div>');
+    if (!telo) return;
+    oznamTridu(telo, 's-potvrzeni');
+    telo.querySelector('[data-smaz]').addEventListener('click', function () {
+      Z.cvak('guma');
+      a.zavriPlochu();
+      if (D.smazNaklad(id)) rekni('Expense deleted');
+    });
+    telo.querySelector('[data-zpet]').addEventListener('click', function () {
+      Z.cvak('guma');
+      a.zavriPlochu();
+    });
+  }
+
+  /** Odškrtnutí zaplacení ze seznamu lhůt. Táž funkce D.zaplat jako
+      Podklad, takže se ani u ruční faktury nezavede druhá pravda
+      o tom, co je zaplaceno. */
+  function zaplatPlatbu(id) {
+    var p = D.db.platby.filter(function (x) { return x && x.id === id; })[0];
+    if (!p || p.zaplaceno) return;
+    D.zaplat(id);
+    Z.cvak('kov');
+    rekni('Paid, ' + kc(p.castka));
+  }
+
+  /** Dialog ruční faktury. Klient se vybírá ze všech db.klienti, bez
+      ohledu na zakázky: přesně to je na ní pointa. Číslo dokladu vede
+      tatáž cesta jako Podklad: přihlášenému ho vydá databáze přes
+      sklad.cisloFaktury(), nepřihlášený si ho spočítá sám. Mezi ťuknutím
+      a hotovou fakturou proto může ležet čekání na síť, za které se
+      tlačítko zamkne, aby se neposlaly dvě žádosti. */
+  function otevriNovouFakturu(tlacitko) {
+    var a = A();
+    if (!a) return;
+    var klienti = D.db.klienti.slice().sort(function (x, y) {
+      return String(x.jmeno || '').localeCompare(String(y.jmeno || ''));
+    });
+    if (!klienti.length) {
+      odmitni(tlacitko, 'No clients yet. Add one in Clients first.');
+      return;
+    }
+    var splatnost = D.den(D.posun(D.dnes(), 14));
+    var telo = a.plachta('New invoice',
+      '<div><span class="lbl">Client</span>' +
+        '<div class="chipy mt1" role="group" aria-label="Client">' +
+          klienti.map(function (k) {
+            return '<button class="q-chip klik mala" type="button" ' +
+              'aria-pressed="false" data-id="' + esc(k.id) + '">' +
+              esc(k.jmeno || k.id) + '</button>';
+          }).join('') +
+        '</div></div>' +
+      '<label class="q-pole mt3">' +
+        '<input class="q-pole-vstup" inputmode="numeric" placeholder=" " data-pole="castka">' +
+        '<span class="q-pole-popisek">Amount, Kč</span></label>' +
+      '<label class="q-pole mt3">' +
+        '<input class="q-pole-vstup" type="text" maxlength="60" placeholder=" " data-pole="nazev">' +
+        '<span class="q-pole-popisek">What for</span></label>' +
+      '<label class="q-pole mt3">' +
+        '<input class="q-pole-vstup" type="date" placeholder=" " value="' + splatnost + '" data-pole="splatnost">' +
+        '<span class="q-pole-popisek">Due date</span></label>' +
+      '<div class="mt4"><button class="q-btn plny akcent siroky" type="button" data-ok>Issue invoice</button></div>' +
+      '<div class="mt2"><button class="q-btn tichy siroky" type="button" data-zrus>Back</button></div>');
+    if (!telo) return;
+    oznamTridu(telo, 's-novafaktura');
+    napojVybery(telo);
+
+    var obalKlientu = telo.querySelector('[role="group"]');
+    var poleCastka = telo.querySelector('[data-pole="castka"]');
+    var poleNazev = telo.querySelector('[data-pole="nazev"]');
+    var poleSplatnost = telo.querySelector('[data-pole="splatnost"]');
+    var btnOk = telo.querySelector('[data-ok]');
+    var btnZrus = telo.querySelector('[data-zrus]');
+
+    btnZrus.addEventListener('click', function () {
+      Z.cvak('guma');
+      a.zavriPlochu();
+    });
+
+    function hotovo(z) {
+      Z.cvak('cedule');
+      a.zavriPlochu();
+      rekni('Issued Invoice ' + z.cislo + ', ' + kc(z.castka));
+    }
+
+    function vystavRucne(pole) {
+      // Bez skladu se chová jako Podklad: nepřihlášený přístroj sdílí
+      // databázi s nikým, takže si číslo spočítá sám uvnitř rucnaFaktura.
+      // Skladem přihlášený čeká na databázi, protože číslo vydává ona.
+      var S = window.Etalon.sklad;
+      if (!S) {
+        if (D.prihlasen && D.prihlasen()) {
+          odmitni(btnOk, 'This build cannot issue an invoice number.');
+          return;
+        }
+        var z = D.rucnaFaktura(pole, '');
+        if (!z) { odmitni(btnOk, 'The invoice was not issued.'); return; }
+        hotovo(z);
+        return;
+      }
+      btnOk.disabled = true;
+      S.cisloFaktury(function (cislo, veta) {
+        btnOk.disabled = false;
+        if (veta) { odmitni(btnOk, veta); return; }
+        var zf = D.rucnaFaktura(pole, cislo);
+        if (!zf) { odmitni(btnOk, 'The invoice was not issued.'); return; }
+        hotovo(zf);
+      });
+    }
+
+    btnOk.addEventListener('click', function () {
+      var k = vybranaVolba(obalKlientu);
+      if (!k) { odmitni(btnOk, 'Pick a client first.'); return; }
+      var castka = castkaZ(poleCastka.value);
+      if (!(castka > 0)) { odmitni(btnOk, 'Fill in an amount first.'); return; }
+      vystavRucne({
+        klient: k.dataset.id,
+        castka: castka,
+        nazev: poleNazev.value.trim(),
+        splatnost: /^\d{4}-\d{2}-\d{2}$/.test(poleSplatnost.value)
+          ? poleSplatnost.value : splatnost
+      });
+    });
+    setTimeout(function () { try { poleCastka.focus(); } catch (e) {} }, 280);
   }
 
   // ============================================================

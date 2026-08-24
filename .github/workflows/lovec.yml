@@ -205,15 +205,17 @@ jobs:
       # mazáním řádku s tajemstvím.
       #
       # Model je nastavení běhu, ne vlastnost kroku. Výchozí hodnota
-      # tohohle setupu je 0x-alpha, Davidovo zadání "model 0x alpha".
-      # Slug na OpenRouteru ověřený není, proto jde přes proměnnou
-      # repozitáře: jeho potvrzení je změna jednoho řádku ve Variables,
-      # ne změna kódu. Odmítnuté jméno hlásí mozek.js čitelnou větou,
-      # viz lovec/README.md, oddíl Běh na OpenRouteru.
+      # tohohle setupu je stealth/ox-alpha: Davidovo zadání "model
+      # 0x alpha", slug ověřený proti seznamu modelů OpenRouteru
+      # 23. srpna (klíč odpověděl, jen upstream krátce limitoval).
+      # Jde přes proměnnou repozitáře: změna modelu je změna jednoho
+      # řádku ve Variables, ne změna kódu. Odmítnuté jméno hlásí
+      # mozek.js čitelnou větou, viz lovec/README.md, oddíl Běh
+      # na OpenRouteru.
       - name: Protřídit a posoudit
         env:
           PRIME_PROVIDER: ${{ needs.volba.outputs.poskytovatel }}
-          PRIME_MODEL: ${{ vars.PRIME_MODEL || '0x-alpha' }}
+          PRIME_MODEL: ${{ vars.PRIME_MODEL || 'stealth/ox-alpha' }}
           PRIME_MODEL_MAPA: ${{ vars.PRIME_MODEL_MAPA }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -287,7 +289,7 @@ jobs:
           # Stejné pravidlo jako u posudku výš: jeden běh, jeden klíč,
           # rozhoduje prostredi() v mozek.js.
           PRIME_PROVIDER: ${{ needs.volba.outputs.poskytovatel }}
-          PRIME_MODEL: ${{ vars.PRIME_MODEL || '0x-alpha' }}
+          PRIME_MODEL: ${{ vars.PRIME_MODEL || 'stealth/ox-alpha' }}
           PRIME_MODEL_MAPA: ${{ vars.PRIME_MODEL_MAPA }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -363,7 +365,7 @@ jobs:
           # Stejné pravidlo jako u posudku výš: jeden běh, jeden klíč,
           # rozhoduje prostredi() v mozek.js.
           PRIME_PROVIDER: ${{ needs.volba.outputs.poskytovatel }}
-          PRIME_MODEL: ${{ vars.PRIME_MODEL || '0x-alpha' }}
+          PRIME_MODEL: ${{ vars.PRIME_MODEL || 'stealth/ox-alpha' }}
           PRIME_MODEL_MAPA: ${{ vars.PRIME_MODEL_MAPA }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}

@@ -42,6 +42,14 @@
    Žádné dvojí formátování téže věci: když se změní pravidlo, mění se
    v datech reportu, ne ve čtyřech renderech.
 
+   Od vlny 6 (docs/26-vlna6.md, oddíl G5) je dokument navíc vymakaný:
+   hlavička je obálka s obdobím velkým číslem, Summary dostává jiskru
+   commitů po týdnech z kresba.js, People tabulku z tabulka.js
+   se zvýrazněným řádkem já a součtovým řádkem a prstenec podílů,
+   Merged PRs revize jako chipsy a Volume pruhy řádků po lidech.
+   Grafy se kreslí nad daty, která už má dataReportu(), takže papír,
+   tisk i exporty čtou stále totéž a nic se nepočítá dvakrát.
+
    K tomu čtyři věci z tym/README.md (oddíl "Co musí obrazovka vědět,
    aby nelhala"), které se nesmí splést:
 
@@ -158,6 +166,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function denRok(s) {
     if (!s) return '';
     return D.datum(s) + ', ' + D.zDne(s).getFullYear();
+  }
+
+  /** První písmeno nahoru, pro řádek kdo v obálce: "everyone" je věta
+      v textu, "Everyone" je řádek titulní strany. Jméno člověka to
+      nezmění, to velkým začíná už samo. */
+  function velkePismeno(s) {
+    s = String(s || '');
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
   }
 
   /** Jméno období anglicky. data.js ho dneska vrací česky (obdobi().nazev)
@@ -281,81 +297,56 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // TABULKA PO LIDECH
   //
-  // Tři sloupce: kdo, kolik commitů a kolik revizí za okno souboru.
-  // Táž čísla stojí i v textu na papíru; tabulka je na displeji ke
-  // srovnání dvou lidí očima, text je k odeslání a do schránky jde jen
-  // on. Dvě podoby jednoho čísla se tím nerozejdou: obojí čte totéž
-  // pole z dvojice().
+  // Tabulku kreslí tabulka.js (vlna 6, G5), ne ruční značky. Řazení
+  // tedy drží model: ťuknutí do hlavičky přehází řádky přesunem, na
+  // telefonu spadne tabulka na seznam pod prah 480 a řadí se
+  // tlačítky v liště. Výchozí směr vybere sám: jméno vzestupně, čísla
+  // sestupně, protože nad dvěma lidmi je pořadí podle čísla náhoda.
   //
-  // Řazení je stav obrazovky, ne přístroje, tak se neukládá: je to
-  // způsob, jakým se na tabulku zrovna koukám. Výchozí je jméno
-  // vzestupně, protože nad dvěma lidmi je pořadí podle čísla náhoda.
+  // Sestav() je idempotentní a volá se z kresli() pokaždé: druhé
+  // volání najde ovladač z prvního, převezme nová data a překreslí,
+  // takže řazení ani strana neztratí. Řádek já se zvýrazní podle
+  // data-ja uvnitř buňky, což funguje v režimu tabulky i seznamu;
+  // třídu na tr psát nelze, tabulku skládá model do řetězce.
   // ============================================================
 
-  var SLOUPCE = { jm: 1, commitu: 1, revizi: 1 };
-
-  function razeni(el) {
-    var klic = el.dataset.razeniKlic;
-    if (!SLOUPCE[klic]) { klic = 'jm'; el.dataset.razeniKlic = klic; }
-    return { klic: klic, dolu: el.dataset.razeniDolu === '1' };
-  }
-
-  function serad(dv, r) {
-    var out = dv.slice();
-    out.sort(function (a, b) {
-      var x = a[r.klic];
-      var y = b[r.klic];
-      var v;
-      if (r.klic === 'jm') v = String(x).localeCompare(String(y), 'cs');
-      else v = (x || 0) - (y || 0);
-      return r.dolu ? -v : v;
-    });
-    return out;
-  }
-
-  /** Značka řazení v hlavičce. aria-sort nese stav i pro odečítač
-      obrazovky, otočení šipky si komponenta kreslí sama podle něj. */
-  function znackaRazeni(el, r) {
-    var hlavy = el.querySelectorAll('[data-akce="razeni"]');
-    [].forEach.call(hlavy, function (h) {
-      if (h.dataset.klic !== r.klic) { h.removeAttribute('aria-sort'); return; }
-      h.setAttribute('aria-sort', r.dolu ? 'descending' : 'ascending');
-    });
-  }
-
+  /** Tabulka lidí a pod ní součtový řádek. Čísla čte z dvojice(), tedy
+      ze stejného zdroje jako text na papíru, takže se tabulka a text
+      nemohou rozejít o jediné číslo. */
   function kresliLidi(el, dv) {
     ukaz(el, 'lideBlok', dv.length > 0);
-    var host = q(el, 'lide');
-    if (!host || !dv.length) return;
-    var r = razeni(el);
-    znackaRazeni(el, r);
-    var kod = serad(dv, r).map(function (x) {
-      return '<tr><td>' + esc(x.jm) + '</td>' +
-        '<td class="cislo">' + esc(D.cislo(x.commitu || 0)) + '</td>' +
-        '<td class="cislo">' + esc(D.cislo(x.revizi || 0)) + '</td></tr>';
-    }).join('');
-    if (host.dataset.slozeno === kod) return;
-    host.innerHTML = kod;
-    host.dataset.slozeno = kod;
-    // Přeřazená tabulka dosedne po řádcích, neskočí. Pouští se jedině
-    // při skutečné změně obsahu, tedy po přeřazení nebo po přepnutí
-    // období; kresli() běží při každé změně dat a bez téhle podmínky by
-    // tabulka poskočila pokaždé, když se v appce cokoli zapíše.
-    P.lamely(host);
-  }
+    ukaz(el, 'lideSoucet', dv.length > 0);
+    if (!dv.length) return;
 
-  /** Ťuknutí do hlavičky. Druhé ťuknutí do téhož sloupce obrátí směr,
-      první ťuknutí do jiného začíná vzestupně: sestupně by u jména
-      znamenalo od Z, a to nikdo nechce jako první krok. */
-  function prehodRazeni(el, hlava) {
-    var klic = hlava.dataset.klic;
-    if (!SLOUPCE[klic]) return;
-    var r = razeni(el);
-    el.dataset.razeniKlic = klic;
-    el.dataset.razeniDolu = (r.klic === klic && !r.dolu) ? '1' : '';
-    Z.cvak('tik');
-    var a = A();
-    if (a) a.prekresli();
+    var T = window.Etalon.tabulka;
+    var host = q(el, 'lide');
+    if (T && host) {
+      // Značky buňky se jménem si escapuju samy, protože je píšu ručně.
+      T.sestav(host, {
+        popis: 'People in the window',
+        sloupce: [
+          { klic: 'jm', popisek: 'Person', vSeznamu: 'hlavni',
+            bunka: function (h, radek) {
+              return '<span' + (radek.ja ? ' data-ja="1"' : '') + '>' + esc(h) + '</span>';
+            } },
+          { klic: 'commitu', popisek: 'Commits', zarovnani: 'vpravo' },
+          { klic: 'revizi', popisek: 'Reviews', zarovnani: 'vpravo' }
+        ],
+        data: dv.map(function (x) {
+          return { jm: x.jm, commitu: x.commitu || 0, revizi: x.revizi || 0, ja: !!x.ja };
+        }),
+        klic: function (radek) { return radek.jm; },
+        strana: 0,
+        prazdno: 'No one matched'
+      });
+    }
+
+    var c = 0, rv = 0;
+    dv.forEach(function (x) {
+      c += x.commitu || 0;
+      rv += x.revizi || 0;
+    });
+    pis(el, 'lideSoucetV', D.cislo(c) + ' commits \u00b7 ' + D.cislo(rv) + ' reviews');
   }
 
   // ============================================================
@@ -397,6 +388,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       if (u.gh) ucty[u.gh.toLowerCase()] = u;
     });
 
+    // Který řádek je já. Podle toho tabulka zvýrazní řádek vlastního
+    // člověka: hlavně pod Všichni, kde by se v seznamu ztratil.
+    var jaId = D.ja();
+    var jaGh = '';
+    D.lide().forEach(function (c) {
+      if (c && c.id === jaId && c.gh) jaGh = String(c.gh).toLowerCase();
+    });
+
     var out = [];
     var vzato = {};
 
@@ -419,7 +418,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         dnuPrace: u.dnuPrace,
         prSloucenych: u.prSloucenych,
         revizi: u.revizi,
-        issuesZavrenych: u.issuesZavrenych
+        issuesZavrenych: u.issuesZavrenych,
+        ja: c.id === jaId
       });
     });
 
@@ -431,7 +431,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           jm: u.gh, commitu: u.commitu, pr: u.pr,
           pridano: u.pridano, ubrano: u.ubrano, dnuPrace: u.dnuPrace,
           prSloucenych: u.prSloucenych, revizi: u.revizi,
-          issuesZavrenych: u.issuesZavrenych
+          issuesZavrenych: u.issuesZavrenych,
+          ja: klic === jaGh
         });
       });
     }
@@ -568,10 +569,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     // Po kolikátém sloupci se píše datum. Dřív to bylo "ob sloupec při
     // víc než osmi", jenže kresba je od téhle chvíle široká nejvýš 240
-    // bodů a ne celá plocha: datum "12. 7." potřebuje kolem 45 bodů,
-    // takže se jich na řadu vejde pět, ať je týdnů pět nebo dvacet šest
+    // bodů a ne celá plocha. Šířka popisku je 50, ne 45: od 21. srpna
+    // appka mluví anglicky a "Aug 23" verzálkami se měří širší než
+    // staré "12. 7.", při pěti týdnech se sousední popisky překrývaly.
+    // Při pětadvaceti a víc týdnech to stejně dává řadu po dvou
     // (tym/README.md:49). Počítá to 05-graf.js.
-    var krok = G.krokPopisku(tydny.length, 45);
+    var krok = G.krokPopisku(tydny.length, 50);
     var protnuto = 0;
 
     tydny.forEach(function (x, i) {
@@ -1250,14 +1253,18 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Seznam sloučených PR. Řádek nese totéž co řádka textu: den,
-      nadpis, repo, kdo, revize a objem z celého PR včetně větve. */
+      nadpis, repo, kdo, revize a objem z celého PR včetně větve.
+      Revize je chip (vlna 6, G5), ne text v větě: počet čtenářů
+      stojí vedle nadpisu a "merged it alone" se přeje na první
+      pohled, bez hledání v řádku. */
   function htmlPr(d) {
     return d.pr.map(function (x) {
       var k = D.datumKratce(x.kdy) + ', ' + esc(x.nadpis);
       if (x.repo) k += ', ' + esc(x.repo);
       if (x.kdo) k += ', ' + esc(x.kdo);
-      k += ', ' + (x.revizi ? 'reviews: ' + x.revizi : 'merged it alone');
-      return '<div class="row"><span class="k">' + k + '</span>' +
+      var chip = x.revizi ? D.kusy(x.revizi, 'review') : 'merged it alone';
+      return '<div class="row"><span class="k">' + k +
+        ' <span class="q-chip mala obrys">' + esc(chip) + '</span></span>' +
         '<span class="v tab">+' + D.cislo(x.pridano) + ' / -' +
         D.cislo(x.ubrano) + '</span></div>';
     }).join('');
@@ -1281,6 +1288,120 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   // ============================================================
+  // MINI GRAFY DOKUMENTU
+  //
+  // Tři kresby z kresba.js a jedna vlastní, všechny nad daty, která
+  // už má dataReportu() nebo tym(). Nic se tady nepočítá znovu: jiskra
+  // čte týdny okna, prstenec i pruhy čtou řádky z dvojice(), tedy
+  // týž zdroj jako tabulka lidí a text na papíru.
+  //
+  // Kresli() běží při každé změně dat v appce a kresba se skládá
+  // celá znovu, takže každý host nese podpis svých dat a překreslí
+  // se jen tehdy, když se data změnila. Táž obrana, jakou má slozeni()
+  // u značek: bez ní by animace kresby naskočily znovu při každém
+  // zápisu do appky.
+  // ============================================================
+
+  /** Jiskra commitů po týdnech v Summary. Pod Všichni kreslí kořenové
+      týdny okna, pod Já týdny účtu vybraného člověka: přesně tu řadu,
+      kterou mluví hlavní číslo Commits nad ní. Popisek proto říká,
+      čí commity to jsou; jinak by jiskra slibovala období reportu,
+      které nezná. */
+  function kresliJiskru(el, t, kdoId) {
+    var K = window.Etalon.kresba;
+    var tydny = t.tydny;
+    if (!K || !tydny.length) { ukaz(el, 'souhrnGraf', false); return; }
+
+    var moje = tydnyJa(t);
+    var sJa = D.lide().length > 1 && moje.length === tydny.length;
+    var hodnoty = tydny.map(function (x, i) {
+      return ((sJa && kdoId) ? (moje[i].commitu || 0) : (x.commitu || 0));
+    });
+
+    ukaz(el, 'souhrnGraf', true);
+    pis(el, 'souhrnGrafLbl',
+      ((sJa && kdoId) ? 'My commits' : 'Commits') +
+      ' by week of the GitHub window');
+
+    var sig = hodnoty.join(',') + '|' + (kdoId ? 'ja' : 'vse');
+    var host = q(el, 'souhrnJiskra');
+    if (!host || host.dataset.sig === sig) return;
+    host.dataset.sig = sig;
+    K.jiskra(host, {
+      hodnoty: hodnoty,
+      popisky: tydny.map(function (x) { return D.datumKratce(x.od); }),
+      popis: 'Commits by week of the GitHub window' +
+        ((sJa && kdoId) ? ', mine only' : ''),
+      jednotka: 'commits',
+      prazdno: 'No commits in the file window'
+    });
+  }
+
+  /** Prstenec podílů na commitech vedle tabulky lidí. U jediného
+      člověka je plný kruh bez informace, tak se nekreslí vůbec;
+      totéž když nemá žádný commit. Legenda není: jména nesou řádky
+      tabulky hned vedle, dvojité pojmenování by byl šum. */
+  function kresliPrstenec(el, dv) {
+    var K = window.Etalon.kresba;
+    var host = q(el, 'lidePrstenec');
+    if (!host) return;
+    var celkem = dv.reduce(function (a, x) { return a + (x.commitu || 0); }, 0);
+    if (!K || dv.length < 2 || !celkem) {
+      host.hidden = true;
+      if (host.dataset.sig) { host.textContent = ''; delete host.dataset.sig; }
+      return;
+    }
+    host.hidden = false;
+    var sig = dv.map(function (x) { return x.jm + ':' + (x.commitu || 0); }).join('|');
+    if (host.dataset.sig === sig) return;
+    host.dataset.sig = sig;
+    K.prstenec(host, {
+      dily: dv.map(function (x) {
+        return { jmeno: x.jm, hodnota: x.commitu || 0 };
+      }),
+      stred: D.cislo(celkem),
+      stredPopis: 'commits',
+      jednotka: 'commits',
+      legenda: false,
+      popis: 'Share of commits by person over the file window'
+    });
+  }
+
+  /** Značky jednoho pruhu objemu. Šířky jsou procenta největší
+      hodnoty přes všechny lidi a oba směry, takže se pruhy dají
+      srovnávat očima; zaokrouhlení na desetinu drží podpis stabilní. */
+  function htmlPruhy(d, max) {
+    var ven = '<div class="legenda lbl">' +
+      '<span class="cast"><i class="vz vz-pri"></i>added</span>' +
+      '<span class="cast"><i class="vz vz-ubr"></i>removed</span></div>';
+    ven += d.lide.map(function (x) {
+      var pri = Math.round((x.pridano || 0) / max * 1000) / 10;
+      var ubr = Math.round((x.ubrano || 0) / max * 1000) / 10;
+      return '<div class="pruh"><span class="jm">' + esc(x.jmeno) + '</span>' +
+        '<span class="stopy"><i class="pri" style="width:' + pri + '%"></i>' +
+        '<i class="ubr" style="width:' + ubr + '%"></i></span>' +
+        '<span class="hodnota">+' + D.cislo(x.pridano || 0) + ' / -' +
+        D.cislo(x.ubrano || 0) + '</span></div>';
+    }).join('');
+    return ven;
+  }
+
+  /** Pruhy objemu po lidech. Jsou JEN z výchozí větve, stejně jako
+      všechno ostatní v oddíle Volume, a říká to mikropopisek pod
+      seznamem. Když GitHub řádky teprve počítá nebo nikdo žádné
+      nemá, nekreslí se: stupnice bez hodnoty je nábytek. */
+  function kresliPruhy(el, d) {
+    var max = 0;
+    d.lide.forEach(function (x) {
+      max = Math.max(max, x.pridano || 0, x.ubrano || 0);
+    });
+    var zobraz = !d.objem.radkySePocitaji && d.lide.length > 0 && max > 0;
+    ukaz(el, 'objemPruhy', zobraz);
+    if (!zobraz) return;
+    slozeni(q(el, 'objemPruhy'), htmlPruhy(d, max));
+  }
+
+  // ============================================================
   // OBRAZOVKA
   // ============================================================
 
@@ -1292,7 +1413,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (!t) return;
         var akce = t.dataset.akce;
         if (akce === 'obdobi' || akce === 'kdo') { prepni(el, akce, t.dataset.id); return; }
-        if (akce === 'razeni') { prehodRazeni(el, t); return; }
+        // Řazení tabulky lidí obsluhuje sám model v tabulka.js přes
+        // vlastní posluchače na svém hostiteli, sem se nedostane.
         if (akce === 'kopiruj') {
           // Text se bere z displeje, ne ze skládání znovu. Do schránky
           // pak jde přesně to, co je vidět. Druhé skládání by mohlo
@@ -1357,12 +1479,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       pis(el, 'nazev', d.obdobi.nazev);
 
-      // Hlavička dokumentu: značka REPORT · PERIOD strojácky, pod ní
-      // období a kdo v T3 (.num) a den vygenerování malým písmem.
-      // Táž věta jde do zápatí tisku, aby papír nestaral.
+      // Obálka dokumentu (vlna 6, G5): značka REPORT · PERIOD strojácky,
+      // pod ní období VELKÝM číslem, kdo zvlášť a den vygenerování
+      // malým písmem. Táž věta jde do zápatí tisku, aby papír nestaral.
       var generovano = 'Generated ' + denRok(d.vygenerovano);
       pis(el, 'dokZnacka', 'Report \u00b7 ' + d.obdobi.nazev);
-      pis(el, 'dokObdobi', rozsahDnu(r.od, r.do) + ', ' + d.kdo);
+      pis(el, 'dokObdobi', rozsahDnu(r.od, r.do));
+      pis(el, 'dokKdo', velkePismeno(d.kdo));
       pis(el, 'dokGenerovano', generovano);
       pis(el, 'tiskPata', generovano);
 
@@ -1385,8 +1508,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       // Souhrn. Bez souboru zvenku se celý oddíl schová: nula by tvrdila,
       // že se nic nenacommitovalo, kdežto pravda je, že se to neví.
+      // Jiskra pod čísly kreslí týž týdny okna, tedy stejnou řadu,
+      // jakou mluví hlavní číslo Commits.
       ukaz(el, 'git', dv.length > 0);
       slozeni(q(el, 'souhrn'), htmlSouhrn(d));
+      kresliJiskru(el, t, kdoId);
 
       // Sloučené PR. Hotová práce první, proto oddíl stojí hned za lidmi
       // a před Volume i GitHubem, kde se teprve mluví o PR otevřených.
@@ -1395,8 +1521,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       // Objem. Při bezStatistiky jsou nuly řádků nuly, které nic
       // neříkají, tak se místo čísel řekne, že se řádky teprve počítají.
-      // Nikdy se nevypíšou jako čísla.
+      // Nikdy se nevypíšou jako čísla. Pruhy po lidech kreslí týž
+      // objem, jen rozdělený na osoby.
       ukaz(el, 'objemBlok', dv.length > 0);
+      kresliPruhy(el, d);
       if (d.objem.radkySePocitaji) {
         ukaz(el, 'objemSeznam', false);
         ukaz(el, 'objemPod', true);
@@ -1442,9 +1570,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // člověku, jehož číslo stojí nad nimi.
       kresliOkno(el, t, r, kdoId);
 
-      // Po lidech. Řadí se na obrazovce, počítá se v dvojice(), takže
-      // tabulka a text na papíru čtou tatáž čísla.
+      // Po lidech. Tabulku skládá tabulka.js, řadí se na obrazovce,
+      // počítá se v dvojice(), takže tabulka a text na papíru čtou
+      // tatáž čísla. Prstenec vedle ukazuje podíly na commitech
+      // a součtový řádek pod obojím zavírá mřížku.
       kresliLidi(el, dv);
+      kresliPrstenec(el, dv);
 
       pis(el, 'text', textReportu(d));
     }

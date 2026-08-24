@@ -638,9 +638,20 @@
    umělo dlouho jedině předponu -webkit-, takže čistý dotaz na
    backdrop-filter by na něm vrátil ne a lišta by tam zůstala plná.
    ============================================================ */
+/* KRYTÍ TINTU 0.68 VE DNÍ A 0.62 V NOCI JE ROZHODNUTÍ VLNY 6
+   (docs/26-vlna6.md, G1), ne přehmat. Do téhle vlny stálo 0.8 v obou
+   skinech a počítalo se z nejhoršího scénáře lišty: barevná stavová
+   plocha projetá pod sklem pod drobným textem. Davidova zadání říká,
+   že dosavadní sklo není na oko vidět a má být vidět na první pohled;
+   tint se proto pouští dolů do pásma 0.62 až 0.72 ve Dní a 0.55 až
+   0.65 v Noci, aby aurora pod sklem prošla. Čitelnost nese rozostření:
+   blur(20px) promění podklad v barevnou plochu bez kresby, takže tuš
+   nestojí na žádné hraně, která by pod ní projela. Kontrastní brány
+   (check.js na galerii, projdi.js naplocho) měří vykreslené pixely;
+   když by některá spadla, tahle dvě čísla jsou první, kde se to dotáhne. */
 :root, .skin-den {
   --material-plna: #ffffff;                      /* plocha 1 Dne */
-  --material-prusvit: rgba(255, 255, 255, 0.8);
+  --material-prusvit: rgba(255, 255, 255, 0.68);
   --material: var(--material-plna);
 
   /* SKLO ÚROVEŇ 1, vlna 4 (docs/23-vlna4-promakanost.md, Rozhodnutí 2).
@@ -658,13 +669,21 @@
      bílé desce (screen s bílou nedosvítí), v Noci nejvýš 0.09, protože
      screen zesvětlí podklad a kontrastní brána měří nejhorší pixel;
      při 0.09 vyjde nejhorší místo stále nad 4.5:1 (preview/check.js). */
-  --material-lesk: linear-gradient(135deg,
-      rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.08) 38%,
-      rgba(255, 255, 255, 0) 62%);
+   --material-lesk: linear-gradient(135deg,
+       rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.08) 38%,
+       rgba(255, 255, 255, 0) 62%);
+
+  /* Aurora pod sklem (vlna 6, G1). Tři tóny pro tři paprsky mesh
+     gradientu: modrá, tealová a velmi světlá nebeští. Krytí do 0.05,
+     protože aurora je POZADÍ, ne plakát: text nese plnou tuš a brány
+     kontrastu měří pixely. Čte je oddíl AURORA níž. */
+  --aurora-a: rgba(96, 165, 250, 0.05);   /* modrá 400 */
+  --aurora-b: rgba(45, 212, 191, 0.04);   /* tealová 400 */
+  --aurora-c: rgba(147, 197, 253, 0.05);  /* nebeští 300 */
 }
 .skin-noc {
   --material-plna: #18181b;                      /* plocha 1 Noci */
-  --material-prusvit: rgba(24, 24, 27, 0.8);
+  --material-prusvit: rgba(24, 24, 27, 0.62);
   --material: var(--material-plna);
   --material-hrana-hore: rgba(255, 255, 255, 0.12);
   --material-hrana-bok: rgba(255, 255, 255, 0.06);
@@ -672,6 +691,13 @@
   --material-lesk: linear-gradient(135deg,
       rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03) 38%,
       rgba(255, 255, 255, 0) 62%);
+
+  /* Aurora v Noci: hluboká modř a fialová, krytí do 0.09. Na černém
+     OLED podkladu musí být barevný dech poznat, ale nesmí se dostat
+     pod tuš jako druhý podklad; 0.09 je strop z zadání G1. */
+  --aurora-a: rgba(59, 130, 246, 0.09);   /* modrá 500 */
+  --aurora-b: rgba(139, 92, 246, 0.08);   /* fialová 500 */
+  --aurora-c: rgba(30, 64, 175, 0.08);    /* modrá 800 */
 }
 :root {
   /* Rozostření je ÚROVEŇ 1 liquid glassu (docs/23-vlna4-promakanost.md,
@@ -718,38 +744,74 @@
 
    PLOCHÝ REŽIM SKLO RUŠÍ ÚPLNĚ, viz pravidlo body.plochy níž. Rám a stín
    ubere už .plochy * v pohyb.css (box-shadow: none !important); tenhle
-   blok doplňuje, co box-shadow nezahodí: tint, filtr a lesk. */
+   blok doplňuje, co box-shadow nezahodí: tint, filtr a lesk.
+
+   VLNA 6 ROZŠIŘUJE RECEPT NA CELOU APPKU (docs/26-vlna6.md, G1).
+   Noví nosníci jsou karta (.q-karta), bok desky (.deska-bok) a
+   statistické karty (.stats .stat); lišta, plachta, dialog i povelová
+   paleta ho nesou už z vlny 4. Recept se TADY nerozpisuje znovu po
+   komponentách: každý nový nosník se přidá do výčtu SKLO_NOSNICI,
+   který stojí u každé skupiny pravidel jednou, takže existuje jedna
+   pravda o tom, co je sklem.
+
+   PROČ body PŘED NOVÝMI JMÉNY. knihovna.css stojí ve sestavení za
+   etalonem a její .q-karta si bere pozadí --plocha-1 a stín --e-1
+   v nižší váze než holé .q-karta tady; bez prefixu by vyhrála papírová
+   plocha a recept by na kartách nekreslil nic. body .q-karta váží víc,
+   takže tint i rám projdou, a přitom pořád prohrávají s body.plochy
+   verzí níž i s !important pohyb.css. */
 .material,
 .app .dock,
 body .q-dialog,
-.sheet.on {
+.sheet.on,
+body .q-karta,
+body .deska-bok,
+body .stats .stat {
   background: var(--material);
   -webkit-backdrop-filter: var(--material-rozostreni);
   backdrop-filter: var(--material-rozostreni);
 }
 /* Pozice se přidává jen komponentám, které ji nemají: lišta má
    position relative už ve svém pravidle výš, deska plachty je fixed
-   přes .plocha (app.css), dialog stojí staticky uvnitř závěsu. */
+   přes .plocha (app.css), dialog stojí staticky uvnitř závěsu. Noví
+   nosníci ji potřebují kvůli lesku, který kreslí jejich ::after;
+   žádný z nich nemá absolutně posazeného potomka, který by visel na
+   dalším positioned předkovi, takže se tím nic nepřesadí. */
 .material,
-body .q-dialog {
+body .q-dialog,
+body .q-karta,
+body .deska-bok,
+body .stats .stat {
   position: relative;
 }
 .material,
 .app .dock,
 body .q-dialog,
-.sheet.on {
+.sheet.on,
+body .q-karta,
+body .deska-bok,
+body .stats .stat {
   isolation: isolate;
 }
 /* Speculární rám a jemný stín, jen tam, kde je i rozostření. Čtyři inset
    vrstvy podle webtricks.dev, hodnoty z tokenů výš. Stín je JEDINÁ
    hloubková vrstva těchhle desek; kde element už elevaci ze žebříku má,
    tu nepřebíjíme, ale sklo se tam nasazuje jinak (viz povel.css a
-   tabulka.css, které si rám skládají se svým stínem samy). */
+   tabulka.css, které si rám skládají se svým stínem samy).
+
+   Karta tím schválně ZTRÁCÍ svůj --e-1 a noční obrys: skleněná deska
+   plave a hranu jí nese rám, ne elevace papíru; stejnou výměnu dělal
+   povel.css u desky palety. Recept je přitom tentýž řetězec tokenů jako
+   u lišty, takže bráně elevace nepřibývá jediný nový recept mimo
+   žebřík, jen se mění, kolik prvků ten týž recept nesete. */
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .material,
   .app .dock,
   body .q-dialog,
-  .sheet.on {
+  .sheet.on,
+  body .q-karta,
+  body .deska-bok,
+  body .stats .stat {
     box-shadow:
       var(--material-stin),
       inset 0 1px 0 var(--material-hrana-hore),
@@ -764,7 +826,10 @@ body .q-dialog,
   .material::after,
   .app .dock::after,
   body .q-dialog::after,
-  .sheet.on::after {
+  .sheet.on::after,
+  body .q-karta::after,
+  body .deska-bok::after,
+  body .stats .stat::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -792,7 +857,8 @@ body .q-dialog,
 body.plochy .material,
 body.plochy .dock,
 body.plochy .q-dialog,
-body.plochy .sheet.on {
+body.plochy .sheet.on,
+body.plochy :is(.q-karta, .deska-bok, .stats .stat) {
   background: var(--material-plna);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -800,7 +866,71 @@ body.plochy .sheet.on {
 body.plochy .material::after,
 body.plochy .dock::after,
 body.plochy .q-dialog::after,
-body.plochy .sheet.on::after { display: none; }
+body.plochy .sheet.on::after,
+body.plochy :is(.q-karta, .deska-bok, .stats .stat)::after { display: none; }
+
+/* ============================================================
+   AURORA. Jemný pohyblivý mesh gradient pod celou appkou, vlna 6
+   (docs/26-vlna6.md, G1). Je to POZADÍ, ne plakát: tři radiální
+   paprsky s krytím do 0.05 ve Dni a do 0.09 v Noci (tokeny
+   --aurora-a/b/c u skinů výš), každý na vlastní vrstvě, takže se
+   dva pohybují nezávisle a sklo pod sebou láme opravdovou barvu.
+
+   PROČ PSEUDOPRVKY .screen A NE body. Deska displeje (.screen) je
+   v appce neprůhledná (přechod panelu), takže aurora na body by pod ní
+   zmizela úplně; na displeji leží nad jejím podkladem a pod obsahem.
+   Záporný z-index s izolovaným kontextem (isolation níž) ji maluje za
+   vším, co na displeji stojí, a backdrop-filter skleněných desek ji
+   čte jako podklad: to je jediný důvod, proč aurora existuje.
+
+   PROČ body.app V SELEKTORU. Galerie rámečků (nahled/index.html)
+   třídu .app nemá a kontrastní brána check.js měří právě ji; aurora
+   tak žije jen v appce a měření galerie zůstávají tím, čím byla.
+
+   POHYB JE TRANSFORM, 52 a 44 sekundy alternate infinite. Pomalejší
+   než cokoliv jiného v appce schválně: je to počasí za oknem, ne
+   mechanika přístroje, a proto se na strop doktríny 420 ms neptá;
+   táž výjimka jako pulz kontrolky. Rotace i posun jedou na transform,
+   takže je skládá grafická karta a nijak se nedotýkají rozvržení.
+   inset -30 % dělá vrstvu větší než displej, aby rotace neodhalila
+   hranu plátna; overflow: hidden displeje ji ořezává zpátky. */
+body.app .screen { isolation: isolate; }
+body.app .screen::before,
+body.app .screen::after {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  pointer-events: none;
+}
+/* První vrstva: dva paprsky, modrá vlevo nahoře a tealová vpravo dole,
+   pomalá rotace kolem středu. */
+body.app .screen::before {
+  background:
+    radial-gradient(42% 38% at 24% 22%, var(--aurora-a), transparent 70%),
+    radial-gradient(38% 34% at 78% 72%, var(--aurora-b), transparent 70%);
+  animation: aurora-rotace 52s ease-in-out infinite alternate;
+}
+/* Druhá vrstva: jeden světlejší paprsek nahoře vpravo, plavání šikmo
+   přes displej, vlastní rytmus proti rotaci, aby se mesh nikdy nezacyklil
+   do téže podoby. */
+body.app .screen::after {
+  background:
+    radial-gradient(46% 40% at 68% 26%, var(--aurora-c), transparent 72%);
+  animation: aurora-plavani 44s ease-in-out infinite alternate;
+}
+@keyframes aurora-rotace {
+  from { transform: rotate(0deg) scale(1); }
+  to   { transform: rotate(16deg) scale(1.08); }
+}
+@keyframes aurora-plavani {
+  from { transform: translate3d(-4%, -3%, 0) scale(1); }
+  to   { transform: translate3d(4%, 3%, 0) scale(1.05); }
+}
+/* Plochý režim auroru zahazuje spolu se sklem: vypnuté sklo znamená
+   dnešní plné barvy a holé plochy, pohyb součástek běží dál. */
+body.plochy .screen::before,
+body.plochy .screen::after { display: none; }
 
 /* ============================================================
    TVAR A HLOUBKA.

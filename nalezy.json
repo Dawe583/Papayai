@@ -1,45 +1,159 @@
 {
   "verze": 2,
-  "vzniklo": "2026-08-16",
+  "vzniklo": "2026-08-23",
   "nalezy": [
     {
-      "id": "720fa1a7b16341798187349873afe0b9",
-      "nadpis": "Migrace databáze pro Národní knihovnu",
-      "veta": "Ohraničený technický úkol na pár týdnů pro jednoho člověka, riziko je znalost cizí digitalizační soustavy, do které se migruje.",
-      "castka": 213900,
-      "zdroj": "Hlídač státu",
-      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/720fa1a7b16341798187349873afe0b9",
+      "id": "a2fcd5af8ab17a222b8d23f7cdd3b8fc",
+      "nadpis": "Webhosting, správa a rozvoj webů Akademie věd ČR",
+      "veta": "Komplexní provoz, SLA podpora a rozvoj webových stránek, portálů a aplikací Akademie věd: webhosting, správa databází, programování, grafika a školení editorů. Otevřená výzva, malý rozsah.",
+      "castka": null,
+      "zdroj": "NEN Nipez",
+      "url": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00017477",
       "do": null,
       "navrhy": {
-        "formular": {
-          "text": "Dobrý den,\n\nvypsali jste migraci databáze subsystému digitalizačního workflow. Vím o tom z veřejného seznamu zakázek.\n\nZaujalo mě, že je to ohraničený úkol, ne otevřená podpora. Dělám webové aplikace a automatizace sám. U migrace chci nejdřív pochopit zadání, teprve pak stavět.\n\nJe v zadání popsané, z jaké databáze a do jaké se migruje?\n\nKdyby to dávalo smysl, nabízím třicetiminutový hovor.\n\nDavid Sak"
-        },
-        "linkedin": {
-          "text": "U migrace databáze rozhoduje, co všechno na tom subsystému digitalizačního workflow ještě visí. Právě to z veřejného seznamu zakázek vyčíst nejde. Víte už, které navazující části se budou muset přepojit? Nabízím k tomu třicetiminutový hovor."
-        },
-        "telefon": {
-          "text": "Začni tím, že voláš kvůli vypsané migraci databáze digitalizačního workflow, o které víš z veřejného seznamu zakázek.\nZeptej se, z jaké databáze a do jaké se migruje a jestli je to v zadání popsané.\nZjisti, co na tom subsystému ještě visí a co se bude muset přepojit.\nO sobě řekni jen to, že děláš webové aplikace a automatizace sám.\nNic neslibuj, ani termín, dokud nevíš, co v té databázi je.\nSkonči tím, že si na podrobnosti domluvíte třicet minut."
-        }
+        "formular": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00017477",
+        "linkedin": null,
+        "telefon": null
       }
     },
     {
-      "id": "dd3827e9ff0245d188b4a6b3138fca50",
-      "nadpis": "Provoz a rozvoj webu pro Národní muzeum",
-      "veta": "Weby jsou Davidova hlavní práce, riziko je slovo provoz, tedy dlouhodobá dostupnost, a nároky na reference u velké instituce.",
-      "castka": 1000000,
-      "zdroj": "Hlídač státu",
-      "url": "https://www.hlidacstatu.cz/verejnezakazky/detail/dd3827e9ff0245d188b4a6b3138fca50",
+      "id": "2bdba1fe7a59836d0ab44de6f2ae229a",
+      "nadpis": "FullStack developer pro portálová řešení (akviziční procesy)",
+      "veta": "Dynamický nákupní systém hledá fullstack vývojáře na portálová řešení se zaměřením na akviziční procesy: řízení, koordinace a vývoj dle výzvy. Ideální pro dlouhodobou smlouvu.",
+      "castka": null,
+      "zdroj": "NEN Nipez",
+      "url": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00017378",
       "do": null,
       "navrhy": {
-        "formular": {
-          "text": "Dobrý den,\n\nvypsali jste provoz a rozvoj webových stránek. Vím o tom z veřejného seznamu zakázek.\n\nWeby jsou moje hlavní práce a dělám je sám. Slovo provoz ale čtu jako dlouhodobou dostupnost, a to je jiný závazek než rozvoj. Nechci to zamluvit, radši se zeptám.\n\nJe v zadání popsané, jaká dostupnost se u provozu čeká?\n\nKdyby to dávalo smysl, nabízím třicetiminutový hovor.\n\nDavid Sak"
-        },
-        "linkedin": {
-          "text": "Provoz a rozvoj jsou v zadání spojené do jedné zakázky, ale jsou to dvě různé práce s jiným závazkem. U velké instituce navíc rozhoduje, jaké reference po dodavateli chcete. Podle veřejného seznamu zakázek se to vyčíst nedá. Nabízím k tomu třicetiminutový hovor."
-        },
-        "telefon": {
-          "text": "Začni tím, že voláš kvůli vypsanému provozu a rozvoji webových stránek, o kterém víš z veřejného seznamu zakázek.\nZeptej se, jaká dostupnost se u provozu čeká a jestli je to v zadání popsané.\nZjisti, jestli jde o jeden web nebo o víc a co z toho je rozvoj.\nZeptej se, jaké reference po dodavateli chtějí, je to velká instituce.\nO sobě řekni jen to, že weby jsou tvoje hlavní práce a děláš je sám.\nSkonči tím, že si na podrobnosti domluvíte třicet minut."
-        }
+        "formular": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00017378",
+        "linkedin": null,
+        "telefon": null
+      }
+    },
+    {
+      "id": "e93941469a8be7f972f794b6f6532548",
+      "nadpis": "Analýza webu a návrh prezentace fondů EU, fáze I",
+      "veta": "Webová analytika, UX výzkum, wireframy, uživatelské testování a grafické návrhy pro novou prezentaci fondů EU. Vlastní programování bude samostatná navazující zakázka, tedy druhá příležitost pro stejného dodavatele.",
+      "castka": null,
+      "zdroj": "NEN Nipez",
+      "url": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00016514",
+      "do": null,
+      "navrhy": {
+        "formular": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00016514",
+        "linkedin": null,
+        "telefon": null
+      }
+    },
+    {
+      "id": "18476a9c6ee7b6eca2a7f8ea0ea60b68",
+      "nadpis": "Redesign webových stránek psp.cz, druhé kolo",
+      "veta": "Grafický redesign webu Poslanecké sněmovny: modernizace designu a navigace, sjednocení vizuální identity, kompatibilita s novými prohlížeči. Velký, viditelný projekt s jasným zadáním.",
+      "castka": null,
+      "zdroj": "NEN Nipez",
+      "url": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00008321",
+      "do": null,
+      "navrhy": {
+        "formular": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00008321",
+        "linkedin": null,
+        "telefon": null
+      }
+    },
+    {
+      "id": "81cd7e3d6aa09894a7a7b3840a4e4077",
+      "nadpis": "Vývoj webového konfigurátoru animačních loutek",
+      "veta": "Výzkum a vývoj: webový konfigurátor (front-end), serverová část (back-end), parametrizace konstrukčních prvků a testování prototypů s uživateli. Kombinace kreativy a techniky.",
+      "castka": null,
+      "zdroj": "NEN Nipez",
+      "url": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00018377",
+      "do": null,
+      "navrhy": {
+        "formular": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00018377",
+        "linkedin": null,
+        "telefon": null
+      }
+    },
+    {
+      "id": "3c81c95355694b67998745da197c7769",
+      "nadpis": "Rozšíření služeb webových formulářů a technická podpora",
+      "veta": "Provoz a rozvoj služby webových formulářů včetně technické podpory. Otevřená výzva se smlouvou na míru, hodí se pro stabilní měsíční příjem.",
+      "castka": null,
+      "zdroj": "NEN Nipez",
+      "url": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00018877",
+      "do": null,
+      "navrhy": {
+        "formular": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00018877",
+        "linkedin": null,
+        "telefon": null
+      }
+    },
+    {
+      "id": "118126bbac827ad874eadd58ec584b26",
+      "nadpis": "Programátorská podpora provozu České digitální knihovny 2026",
+      "veta": "Programátorské práce na webovém klientovi Krameria, AI proxy, serveru citací, mapových funkcích a IIIF gateway pro Moravskou zemskou knihovnu. Zdrojové kódy pod svobodnou licencí.",
+      "castka": null,
+      "zdroj": "NEN Nipez",
+      "url": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00022869",
+      "do": null,
+      "navrhy": {
+        "formular": "https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00022869",
+        "linkedin": null,
+        "telefon": null
+      }
+    },
+    {
+      "id": "b3cc80fb37fd59eeedd85eb6bc1aa2b4",
+      "nadpis": "Vývojář e-commerce monolitu, asi rok, Praha",
+      "veta": "Správa, údržba a systematické vylepšování rozsáhlého e-commerce monolitu: hloubka v kódu, databázové pozadí, hledání a odstraňování bottlenecků. Přímý kontakt přes LinkedIn zprávy, řeší se i finanční podmínky.",
+      "castka": null,
+      "zdroj": "LinkedIn, SiVe",
+      "url": "https://cz.linkedin.com/posts/zdenekkoutsky_pro-na%C5%A1eho-klienta-hled%C3%A1m-zku%C5%A1en%C3%A9ho-v%C3%BDvoj%C3%A1%C5%99e-activity-7480201721185689600-5TQH",
+      "do": null,
+      "navrhy": {
+        "formular": "https://cz.linkedin.com/posts/zdenekkoutsky_pro-na%C5%A1eho-klienta-hled%C3%A1m-zku%C5%A1en%C3%A9ho-v%C3%BDvoj%C3%A1%C5%99e-activity-7480201721185689600-5TQH",
+        "linkedin": null,
+        "telefon": null
+      }
+    },
+    {
+      "id": "5d250f79420ce9e6689f8ec5ad6322dd",
+      "nadpis": "Full-stack vývojář na částečný úvazek, MVP startupu",
+      "veta": "Pravá ruka hlavního programátora u projektu těsně před MVP. Django, Vue.js, Tailwind, Docker, GitLab CI/CD. Částečný úvazek, hodí se vedle vlastních zakázek.",
+      "castka": null,
+      "zdroj": "LinkedIn, SiVe",
+      "url": "https://cz.linkedin.com/posts/zdenekkoutsky_n%C3%A1%C5%A1-projekt-se-bl%C3%AD%C5%BE%C3%AD-do-f%C3%A1ze-mvp-a-hled%C3%A1me-activity-7452332826651353088-8WST",
+      "do": null,
+      "navrhy": {
+        "formular": "https://cz.linkedin.com/posts/zdenekkoutsky_n%C3%A1%C5%A1-projekt-se-bl%C3%AD%C5%BE%C3%AD-do-f%C3%A1ze-mvp-a-hled%C3%A1me-activity-7452332826651353088-8WST",
+        "linkedin": null,
+        "telefon": null
+      }
+    },
+    {
+      "id": "bc4a500cfc641d39b883a2e4e7dff007",
+      "nadpis": "Data Engineer, 100% remote, 140 000 až 160 000 Kč měsíčně",
+      "veta": "E-commerce, Apache Spark, Databricks, angličtina. Dlouhodobý projekt 12 měsíců a víc, plně na dálku.",
+      "castka": 150000,
+      "zdroj": "Titans",
+      "url": "https://join.titans.eu/cs",
+      "do": null,
+      "navrhy": {
+        "formular": "https://join.titans.eu/cs",
+        "linkedin": null,
+        "telefon": null
+      }
+    },
+    {
+      "id": "bc4a500cfc641d39b883a2e4e7dff007",
+      "nadpis": "Test Automation Engineer Java, 120 000 až 140 000 Kč měsíčně",
+      "veta": "Bankovnictví, Java EE, Spring Boot, 80 procent remote z Prahy, projekt na 12 měsíců a víc.",
+      "castka": 130000,
+      "zdroj": "Titans",
+      "url": "https://join.titans.eu/cs",
+      "do": null,
+      "navrhy": {
+        "formular": "https://join.titans.eu/cs",
+        "linkedin": null,
+        "telefon": null
       }
     }
   ]

@@ -9,6 +9,7 @@ Spouští se z kořene repozitáře:  python3 preview/build.py
 """
 
 import hashlib
+import json
 import pathlib
 import re
 import subprocess
@@ -493,6 +494,22 @@ START = """<div class="start probouzeni" id="start" aria-hidden="true">
 </div>"""
 
 
+def osivo_nalezy() -> str:
+    """Snímek nalezy.json do sestavení jako JSON. Když soubor chybí nebo
+    se nepodaří přečíst, vkládá se prázdný objekt, nikdy se nespadne
+    sestavení: appka umí žít bez nálezů, to je její normální stav.
+    Živý soubor z Lovce má přednost, tenhle je jen záloha pro offline
+    a disk, viz app.js (zvenkuNacti)."""
+    cesta = pathlib.Path("nalezy.json")
+    try:
+        data = json.loads(cesta.read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or "nalezy" not in data:
+            return "{}"
+        return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    except Exception:
+        return "{}"
+
+
 def skript_skinu() -> str:
     """Synchronní nasazení skinu, dřív než se cokoli vykreslí.
 
@@ -667,6 +684,11 @@ window.Etalon.sestaveni = "%s";
 // identifikátor, na kterém stojí všechny soubory. Kdo píše text pro
 // člověka, ať sáhne sem, ne aby si jméno psal do řetězce znovu.
 window.Etalon.jmeno = "%s";
+// SNÍMEK NÁLEZŮ ZE SESTAVENÍ (docs/26-vlna6.md). Živý soubor /nalezy.json
+// má přednost, když je dosažitelný; tenhle snímek zachrání Radar offline
+// a z disku, kde fetch nenajde koho se zeptat. Čte ho app.js (zvenkuNacti)
+// se týž kontrolou stáří třiceti dní jako živý soubor.
+window.Etalon.zvenkuOsivo = %s;
 %s
 </script>
 </body>
@@ -675,7 +697,7 @@ window.Etalon.jmeno = "%s";
        cti("print.css"),
        skript_skinu(), DEFS,
        "\n\n".join(pohledy) + "\n\n" + "\n".join(sablony), PLOCHA, ZAMEK, START,
-       SESTAVENI, JMENO, skripty)
+       SESTAVENI, JMENO, osivo_nalezy(), skripty)
 
 
 # ============================================================

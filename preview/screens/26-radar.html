@@ -1,14 +1,24 @@
-<!-- Radar. Co je venku a co je za dveřmi, tedy dvě polohy jednoho voliče:
+<!-- Radar. Co je venku a co je za dveřmi, tedy dvě polohy jedné desky:
      Zvenku jsou nálezy Lovce, Termíny je termínovník povinností. Návrh
      v docs/09-agent.md, rozhraní v docs/12-smlouva-radar-outreach.md,
      povinnosti v docs/08-cim-nahradit-cas.md.
 
-     PROČ TO JDE SLOUČIT. Podle mapy sloučení (docs/16-backlog.md,
-     položka 12) Radar pohlcuje Deadlines. Obě polohy odpovídají na jednu
-     otázku, "co se na mě valí zvenku, a co z toho prodám", a obě jsou
-     seznamy s lhůtou, ze kterých vede jediná cesta ven: plachta a z ní
-     slib s termínem. Rozdíl je jen v tom, odkud to přišlo. Dvě obrazovky
-     vedle sebe v nabídce znamenaly dvě zastávky na jednu otázku.
+     KOMPOZICE PO VLNI 6 (docs/26-vlna6.md, G3). Kotouč je hrdina
+     obrazovky: velký ciferník stojí vlevo nahoře v ČELE, vedle něj
+     hlavní číslo nálezů a volič Zvenku/Termíny. Seznam nálezů jede
+     v první boční dráze, statistiky a rozpis důvodů v dalších. Na
+     1920 tak stojí obsah ve všech pěti drahách a žádná nezůstává
+     prázdná; na telefonu všechno padá do jednoho sloupce pod sebe.
+
+     ANIMOVANÁ ZNAČKA. Kotouč nese světelnou výseč z kuželového
+     přechodu (conic-gradient v tuši s krytím, žádný akcent), která se
+     otáčí dokola, 4 s lineárně. Rotace NEKONČÍ a proto na ni strop
+     pohybu 420 ms nesahá: je to ambientní vrstva jako dýchání pozadí
+     nebo sekundová ručička, stav, ne přechod mezi dvěma stavy. Tečky
+     nálezů jemně pulzují ve dvouvteřinovém rytmu, stejná ambientní
+     výjimka; paprsek jako ručička se nad tím otočí rychleji jen tehdy,
+     když se venku doopravdy sahá pro soubor. Vše čistě CSS, žádný
+     canvas a žádný cizí soubor.
 
      ZVENKU. Jediné místo v appce, kam tečou data ze sítě, a tok je
      jednosměrný dovnitř. Nálezy se neukládají, ukládá se jen rozhodnutí
@@ -17,28 +27,17 @@
 
      NÁLEZ JE KARTA (Card) a na ní hvězdy (Rating) a štítek (Chip).
      Hvězdy jsou naléhavost a nejsou to nová data: je to druhé čtení
-     přesně toho, co kreslí ciferník nad seznamem, tedy lhůty a částky.
-     Ciferník to říká polohou a velikostí tečky, karta číslem hvězd, a
-     obojí počítá tentýž kód v moduly/90-radar.js. Kdo se dívá na
-     seznam, nemusí kvůli pořadí naléhavosti luštit ciferník.
-
-     Štítek s tečkou je stav sledování. Kreslí se jen tam, kde je co
-     říct, tedy u přijatého nálezu: z cíle se stala práce, tak přestane
-     svítit i na ciferníku. Barva ve štítku znamená právě tohle a nic
-     jiného; slovo je v něm vždycky.
-
-     Paprsek se otáčí jen tehdy, když se venku opravdu sahá pro soubor.
-     Jinak stojí, protože pohyb bez informace je atrakce, ne přístroj.
-     Výseč za paprskem je vidět taky jen při hledání, aby stojící čára
-     byla ručička v klidu, ne ozdoba.
+     přesně toho, co kreslí ciferník, tedy lhůty a částky. K tomu
+     tečka stavu u nadpisu: pulzující plná tečka patří nálezu, který
+     čeká na rozhodnutí, prázdný kroužek tomu přijatému, ze kterého
+     se stala práce. Je to týž kanál jako na ciferníku, jen na kartě.
 
      Vzdálenost od středu měří LHŮTU, ne stáří nálezu. Zvenku chodí
      { id, nadpis, veta, castka, zdroj, url, do }, tedy datum vzniku
      jednotlivého nálezu v souboru vůbec není: stáří má celý soubor,
-     jedno pro všechny. Kroužek všech teček na stejném poloměru by
-     neřekl nic. Lhůta navíc je to, co z radaru dělá přístroj, protože
-     co je u středu, to za chvíli odletí. Kdy naposledy běžel Lovec,
-     říká řádek pod přístrojem, tam to stáří patří.
+     jedno pro všechny. Lhůta navíc je to, co z radaru dělá přístroj,
+     protože co je u středu, to za chvíli odletí. Kdy naposledy běžel
+     Lovec, říká řádek pod přístrojem, tam to stáří patří.
 
      Velikost tečky je částka. Nulová částka je běžný a poctivý stav,
      zakázky malého rozsahu se s cenou nezveřejňují, a proto má i tečka
@@ -55,11 +54,13 @@
      Jeden z nich je přijatý, aby byl vidět prázdný kroužek i štítek
      v seznamu.
 
-     TŘI BOKY, TEDY PĚT SLOUPCŮ. Podle rozhodnutí 1 z docs/20-upgrade.md
-     bere ČELO dvě dráhy a každý .deska-bok jednu. Zvenku jsou to volič,
-     čísla s legendou a rozpis důvodů; v Termínech volič, dvě čtení
-     a předpověď. V obou polohách jsou boky tři, takže na 1920 nezůstane
-     ani jeden sloupec prázdný.
+     DRAHY. ČELO bere dva sloupce a nese kotouč s číslem a voličem;
+     každý .deska-bok jeden sloupec. Seznam nálezů stojí v první boční
+     dráze schválně, i když zonová doktrína dávat seznam do boku
+     neporučuje: rozhodl o tom přestavba vlny 6, kde je kotouč hlavní
+     čtení a seznam jeho doprovod (docs/26-vlna6.md, G3). V Termínech
+     stojí povinnosti ve stejné dráze, takže přepnutí polohy nemění
+     geometrii, jen obsah.
 
      PROČ TENHLE NÁLEZ. Ciferník i hvězdy říkají, JAK moc to hoří,
      ne PROČ ta položka na radaru je. Bok Why these to dopoví jednou
@@ -71,91 +72,128 @@
      Hlavní číslo je počet těch, které UŽ PLATÍ, protože z nich plyne
      práce teď. Seznam je dělený předěly, takže tenhle týden a za rok
      nevypadají stejně. Dvě čtení k hlavnímu číslu a předpověď jdou do
-     boku, kam podle zonové doktríny patří statistika a předpověď.
-     Kreslí je moduly/70-terminy.js, tahle obrazovka jen drží sloty.
+     boku. Kreslí je moduly/70-terminy.js, tahle obrazovka jen drží
+     sloty.
 
      V appce čísla i tečky přepíše kresli(). -->
 <style>
   /* Prázdno proti obsazenému stavu. Ruční značku hidden systém nemá. */
   .s-radar [hidden] { display: none !important; }
 
-  /* Přístroj měří 96 bodů, tedy dvanáct jednotek mřížky. Do 20. srpna
-     tu stálo 160 na obálce a 132 na kresbě, tedy 28 bodů prázdného rámu,
-     o kterém nikdo nevěděl. Obálka i kresba jsou teď totéž číslo a je
-     menší, protože pod přístrojem musí zůstat celý seznam nálezů, a ten
-     od 20. srpna nese karty s hvězdami, ne dvouřádkové řádky. Souřadnice
-     v modulu jsou v jednotkách viewBox, takže na velikosti kresby nevisí:
-     mění se jen to, kolik bodů zabere celek. */
-  .s-radar .radar { display: grid; place-items: center; }
-  .s-radar .instrument { width: 96px; height: 96px; }
-  .s-radar .instrument svg { width: 100%; height: 100%; }
+  /* ===== HRDINA: KOTOUČ, ČÍSLO, VOLIČ =====
+     Horní řada nese kotouč a vedle něj hlavní číslo, volič stojí pod
+     nimi přes celé čelo. Na desce se kotouč zvětší, protože má být
+     vidět jako hlavní čtení, ne jako ikona. */
+  .s-radar .rada-top { display: flex; align-items: center; gap: var(--s3); }
+  .s-radar .dial-wrap { flex: none; display: flex; flex-direction: column; align-items: center; }
+  .s-radar .hero-info { flex: 1; min-width: 0; }
+
+  /* Přístroj měří 124 bodů na telefonu a 208 na desce, aby vedle něj
+     zbyl prostor pro číslo. Souřadnice v modulu jsou v jednotkách
+     viewBox 132, takže na velikosti kresby nevisí: mění se jen to,
+     kolik bodů zabere celek. Do 20. srpna tu stálo 96, což byl kompromis
+     kvůli starému rozvržení; přestavba G3 dělá z kotouče hrdinu, takže
+     dostane místo zpátky. */
+  .s-radar .instrument { position: relative; width: 124px; height: 124px; }
+  @container deska (min-width: 858px) {
+    body.app .view > .screen > .stage .s-radar .instrument,
+    .s-radar .instrument { width: 208px; height: 208px; }
+  }
+  .s-radar .instrument svg { position: relative; width: 100%; height: 100%; }
+
+  /* Světelná výseč. Kuželový přechod v tuši s krytím, kruhem oříznutý,
+     otáčí se 4 s lineárně dokola. JE TO AMBIENTNÍ ROTACE: nekonečná
+     animace není přechodem mezi dvěma stavy, takže na ni strop 420 ms
+     z doktríny nesahá, platí totéž co pro dýchání pozadí a sekundovou
+     ručičku. Leží NAD kresbou ciferníku, ale jen jako světlý závoj
+     s krytím, takže tečky i ručička zůstávají čitelné; pointer-events
+     none bere, aby nesbírala doteky místo nich. Tuš s krytím, žádný
+     akcent: radar nic nevyzvedává, jen hledá. */
+  .s-radar .instrument::before {
+    content: "";
+    position: absolute;
+    inset: 6%;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 70%, var(--ink));
+    opacity: 0.14;
+    animation: spin 4s linear infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
 
   /* Kroužky jsou stupnice lhůty, tedy nepopsaná dráha ukazatele.
      Proto --track, který je na to v systému a drží 3:1 jako netextový
      prvek. Vlasová linka panelu by na ciferníku zmizela. */
   .s-radar .krouzek { fill: none; stroke: var(--track); stroke-width: 0.75; opacity: 0.65; }
   /* Obruba drží ciferník pohromadě, proto leží až nad ním. */
-  .s-radar .rant { fill: none; stroke: var(--rule-d); stroke-width: 1; }
+  .s-radar .rant { fill: none; stroke: var(--rule-d); stroke-width: 1; pointer-events: none; }
 
-  /* Paprsek. Čára je ručička a stojí, výseč se ukáže jen při hledání.
-     Otáčí se kolem středu ciferníku, ne kolem rohu své obálky, proto
-     transform-box. */
+  /* Paprsek jako ručička. Ta se roztočí jen tehdy, když se venku
+     opravdu sahá pro soubor; světelná výseč nad ním běží pořád jako
+     ambientní vrstva. Otáčí se kolem středu ciferníku, ne kolem rohu
+     své obálky, proto transform-box. */
   .s-radar .paprsek { transform-box: view-box; transform-origin: 66px 66px; }
   .s-radar .paprsek .cara { stroke: var(--ink-2); stroke-width: 1; fill: none; }
-  .s-radar .paprsek .vysec { fill: var(--ink); opacity: 0; }
   .s-radar .paprsek.hleda { animation: spin 2.4s linear infinite; }
-  .s-radar .paprsek.hleda .vysec { opacity: 0.12; }
 
   /* Tečka je nález. Plná je nález, se kterým jsem nic neudělal, prázdný
-     kroužek je přijatý: z cíle se stala práce, tak přestane svítit.
-     Je to druhý kanál ke štítku na kartě, ne jediný.
-
-     Nový nález naskočí a dokmitá, tedy stejně jako ručička v pohyb.css:
-     tatáž doba, tatáž pružina. Karta v seznamu se zasune shora, ale
-     tečka na ciferníku nemá odkud přijet, ta se na svém místě rozvine.
-     Hýbe se jenom transform, souřadnice ani poloměr tečky se nemění,
-     takže je přístroj v klidu pořád stejný. Modul tečku postaví na
-     začátek dráhy zápisem do stylu, viz naskoc(). */
+      kroužek je přijatý: z cíle se stala práce, tak přestane svítit.
+      Pulz ve dvouvteřinovém rytmu je AMBIENTNÍ signál téže rodiny jako
+      otáčení výseče: nekonečná animace, na kterou strop 420 ms nesahá.
+      Nový nález naskočí a dokmitá pružinou (viz naskoc() v modulu),
+      pulz na krytí naskakuje jen jemně, takže se dvě mechaniky nestřetají:
+      pulzí průhlednost, naskok transform. */
   .s-radar .tecka {
     fill: var(--ink);
     transform-box: fill-box;
     transform-origin: center;
     transition: transform 0.375s var(--spring);
+    animation: tep-tecky 2s ease-in-out infinite;
+  }
+  @keyframes tep-tecky {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
   }
   /* Kroužek má slabší tuš než plná tečka. Přijatý nález už nehledám,
-     takže nemá být to nejhlasitější na ciferníku. */
-  .s-radar .tecka.prijata { fill: none; stroke: var(--ink-2); stroke-width: 1.2; }
+     takže nemá být to nejhlasitější na ciferníku; pulz mu proto sjede
+     níž, ale nikdy nezhasne. */
+  .s-radar .tecka.prijata { fill: none; stroke: var(--ink-2); stroke-width: 1.2; animation-name: tep-prijate; }
+  @keyframes tep-prijate {
+    0%, 100% { opacity: 0.9; }
+    50% { opacity: 0.45; }
+  }
 
-  /* Obruba je kresba nad ciferníkem, ne plocha, na kterou se ťuká.
-     Bez tohohle by spolkla dotek mířený na tečku pod ní.
-
-     Sklo nad ciferníkem odsud zmizelo celé, tedy .dial-glass i
-     .dial-lift. Doktrína ho zrušila jmenovitě (03-design.md, tabulka
-     zrušených pravidel: "Vroubkování, drážky, zapuštěná lůžka, sklo nad
-     ciferníkem") a v etalonu po něm zbyly gradienty s krytím 0, takže
-     obě kolečka kreslila přesně nic a jen sbírala doteky. Radar byla
-     poslední obrazovka, která je ještě měla ve značkách. */
-  .s-radar .rant { pointer-events: none; }
-
-  /* ===== KARTA NÁLEZU =====
+  /* ===== SEZNAM NÁLEZŮ =====
      Karty pod sebou dělí nejmenší krok stupnice, stejně jako v kartotéce
      klientů: je to táž součástka na téže úloze a dva různé rozestupy by
      z toho udělaly dvě různé věci. */
   .s-radar .nalez { cursor: pointer; }
   .s-radar .nalez + .nalez { margin-top: var(--s1); }
   /* Text v kartě je sazba etalonu (.txt a .sub), ne hlava karty
-     z knihovny. Je to týž postup, jaký ukazuje vzorník na obrazovce
-     Knihovna součástek (.q-karta-telo txt dim): plochu, rádius a
-     elevaci dává knihovna, písmo dává etalon. Nadpis karty z knihovny
-     jede T4 a nadpis nálezu je dlouhá věta, takže by se ve 154 bodech
-     zbylých po částce a štítku lámal na tři řádky místo dvou a dva
-     nálezy by vytlačily přístroj z desky. Změřeno: 112 bodů na kartu
-     proti 86. */
-  .s-radar .nalez .hlava { display: flex; align-items: flex-start; gap: 12px; }
+     z knihovny. Nadpis karty z knihovny jede T4 a nadpis nálezu je dlouhá
+     věta, takže by se lámal víc, než je třeba. */
+  .s-radar .nalez .hlava { display: flex; align-items: flex-start; gap: 10px; }
   .s-radar .nalez .hlava .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
+  /* Tečka stavu u nadpisu. Pulzující plná tečka znamená "čeká na mé
+     rozhodnutí", prázdný kroužek "přijato, z toho je práce"; táž řeč
+     jako na ciferníku, takže se seznam i přístroj čtou jedním pohledem.
+     Ambientní pulz, táž výjimka ze stropu jako výseč výš. */
+  .s-radar .nalez .stav {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: var(--ink);
+    animation: tep-tecky 2s ease-in-out infinite;
+  }
+  .s-radar .nalez .stav.hotova {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--ink-2);
+    animation: none;
+  }
   /* Zdroj s lhůtou a hvězdy naléhavosti sdílejí jednu řádku. Pod sebou
-     by karta narostla o osmnáct bodů na každý nález; vedle sebe se do
-     246 bodů vejdou obojí, protože hvězdy v kresbě .mala měří 98. */
+     by karta narostla o osmnáct bodů na každý nález. */
   .s-radar .nalez .radek2 {
     display: flex;
     align-items: center;
@@ -164,10 +202,9 @@
     margin-top: 4px;
   }
   /* Zdroj s lhůtou drží JEDNU řádku a dlouhý název zdroje se ořízne
-     výpustkou. Lhůta proto stojí ve větě první: ořezává se konec, a
-     kdyby byla vzadu, uřízlo by se právě to, kvůli čemu se na radar
-     člověk dívá. Bez oříznutí se věta ve 149 bodech, které zbývají po
-     hvězdách, lámala na tři řádky a karta byla o 32 bodů vyšší. */
+     výpustkou. Lhůta stojí ve větě první: ořezává se konec, a kdyby
+     byla vzadu, uřízlo by se právě to, kvůli čemu se na radar člověk
+     dívá. */
   .s-radar .nalez .radek2 .sub {
     min-width: 0;
     white-space: nowrap;
@@ -186,27 +223,20 @@
   }
 
   /* Hvězdy naléhavosti se JEN ČTOU, neťuká se na ně: naléhavost počítá
-     modul z lhůty a částky, nenastavuje ji člověk. Knihovna dává hvězdě
-     44 bodů, protože počítá s hodnocením, do kterého se sahá prstem
-     (03-design.md, Přístupnost bod 9 mluví o cílech dotyku). Tady cíl
-     dotyku není, cílem je celá karta, takže si hvězda bere jen svou
-     kresbu, tedy 18 bodů varianty .mala. Pět hvězd po 44 bodech by
-     v kartě zabralo 220 bodů z 266 na šířku a 44 na výšku, aniž by se
-     na ně dalo ťuknout. Kresba, barva i rozestup zůstávají z knihovny,
-     mění se jedině neviditelná obálka. */
+     modul z lhůty a částky. Knihovna dává hvězdě 44 bodů, protože počítá
+     s hodnocením, do kterého se sahá prstem; tady si hvězda bere jen svou
+     kresbu, tedy 18 bodů varianty .mala. */
   .s-radar .q-hvezdy.cteni .q-hvezda { width: auto; height: auto; cursor: default; }
 
   /* Odkaz na zdroj v plachtě detailu. Je to skutečný odkaz, ne řádek,
-     který odkaz předstírá: dá se podržet a zkopírovat. Vypadat ale má
-     jako každý jiný řádek, tak si bere tuš desky a žádné podtržení.
-     Plachtu skládá rám appky, proto je selektor mimo .s-radar, a je
-     zúžený na odkaz v plachtě, aby nesahal jinam. */
+     který odkaz předstírá. Vypadat ale má jako každý jiný řádek, tak si
+     bere tuš desky a žádné podtržení. Plachtu skládá rám appky, proto je
+     selektor mimo .s-radar a zúžený na odkaz v plachtě. */
   .plocha a.item { color: inherit; text-decoration: none; }
 
   /* Mikropopisek. Je to věta, ne štítek, tak nemá verzálky ani
-     prostrkání. Nese ho legenda pod seznamem i řádek o posledním běhu
-     Lovce pod přístrojem: obojí je poznámka k přístroji, ne obsah, tak
-     to má mít jedno písmo. */
+     prostrkání. Nese ho legenda pod statistikami i řádek o posledním
+     běhu Lovce pod přístrojem: obojí je poznámka k přístroji. */
   .s-radar .pod {
     font-size: var(--t6);
     line-height: 1.45;
@@ -233,7 +263,6 @@
     line-height: 1.35;
     color: var(--ink);
     overflow-wrap: anywhere;
-    /* Souvislá věta má strop 444, viz totéž pravidlo v 24-terminy.html. */
     max-width: var(--mera-text);
   }
   /* Potlačení dalekého řádku je jeden stupeň tuše, ne dva. Proč, stojí
@@ -252,19 +281,10 @@
   }
 
   /* PROKLAD V BOKU JE STEJNÝ NA OBOU ZAŘÍZENÍCH. preview/app.css zvedá
-     proklad v postranní dráze na 1,45 (oddíl PROKLAD V POSTRANNÍ DRÁZE),
-     jenže jen tam, kde dráha existuje, tedy od prahu desky. Na telefonu
-     tím zůstalo 14/20, tedy 1,43, a povrch téže součástky se rozešel:
-     brána preview/shoda.js změřila řádek boku 36,0 bodu na 402 proti
-     36,3 na 1440, a na čtyřřádkovém boku z toho bylo 160 proti 161,2.
-     Proklad je přitom povrch, a ten se lišit nesmí (03-design.md, oddíl
-     ZÁVAZNÉ PRAVIDLO: telefon a stůl vypadají stejně).
-
-     Tady se proto srovnává na 1,45 bez ohledu na šířku. Není to mediální
-     dotaz a nic nepřebíjí: na desce vyhraje pravidlo z app.css, které má
-     tutéž hodnotu, na telefonu platí tohle. Až srovná proklad ryté věty
-     sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
-     řádek bez následku. */
+     proklad v postranní dráze na 1,45 jen od prahu desky; na telefonu
+     tím zůstalo 14/20 a povrch téže součástky se rozešel. Tady se
+     srovnává na 1,45 bez ohledu na šířku. Až srovná proklad ryté věty
+     sám etalon.css, zůstane tenhle řádek bez následku. */
   .s-radar .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
 </style>
 <div class="phone">
@@ -282,146 +302,170 @@
         <span class="lbl" data-p="pocetNalezu">2 findings</span>
       </div>
 
-      <!-- Hlava polohy Zvenku: přístroj a řádek o posledním běhu. -->
-      <div data-p="hlavaZvenku">
-        <div class="radar mt1">
-          <div class="instrument">
-            <svg width="132" height="132" viewBox="0 0 132 132" role="img"
-                 data-p="pristroj" aria-label="Radar, two findings">
-              <circle class="dial-face" cx="66" cy="66" r="62"/>
+      <!-- HLAVNÍ ČTENÍ: kotouč vlevo, číslo a volič vedle něj. Oba bloky
+           si přehazuje modul podle polohy voliče; kotouč patří jen Zvenku,
+           v Termínech ho nahrazuje hlavní číslo povinností. -->
+      <div class="rada-hero deska-hlava mt1">
 
-              <circle class="krouzek" cx="66" cy="66" r="18"/>
-              <circle class="krouzek" cx="66" cy="66" r="36"/>
-              <circle class="krouzek" cx="66" cy="66" r="54"/>
+        <div class="rada-top">
+          <div class="dial-wrap" data-p="hlavaZvenku">
+          <div class="radar">
+            <div class="instrument">
+              <svg width="132" height="132" viewBox="0 0 132 132" role="img"
+                   data-p="pristroj" aria-label="Radar, two findings">
+                <circle class="dial-face" cx="66" cy="66" r="62"/>
 
-              <!-- Výseč leží za čarou, ne před ní: paprsek se točí po směru
-                   hodin, takže dosvit má zůstávat vzadu, jinak by přístroj
-                   vypadal, že jede pozpátku. -->
-              <g class="paprsek" data-p="paprsek">
-                <path class="vysec" d="M66 66L35.8 21.2A54 54 0 0 1 66 12Z"/>
-                <path class="cara" d="M66 66L66 12"/>
-              </g>
+                <circle class="krouzek" cx="66" cy="66" r="18"/>
+                <circle class="krouzek" cx="66" cy="66" r="36"/>
+                <circle class="krouzek" cx="66" cy="66" r="54"/>
 
-              <!-- Souřadnice jsou spočítané stejným pravidlem jako v modulu:
-                   vzdálenost od středu je lhůta, poloměr tečky je částka
-                   a úhly jdou po zlatém úhlu, aby se dvě tečky nesešly. -->
-              <g data-p="tecky">
-                <circle class="tecka prijata" cx="80.3" cy="45.1" r="5">
-                  <title>Agenda automation, authority A</title>
-                </circle>
-                <circle class="tecka" cx="71.3" cy="103.5" r="4.6">
-                  <title>Web and bookings, authority B</title>
-                </circle>
-              </g>
+                <!-- Ručička stojí nahoru, dokud se nesahá pro soubor.
+                     Světelnou výseč kreslí ::before na .instrument, ta se
+                     otáčí pořád. -->
+                <g class="paprsek" data-p="paprsek">
+                  <path class="cara" d="M66 66L66 12"/>
+                </g>
 
-              <circle class="rant" cx="66" cy="66" r="62"/>
-            </svg>
-          </div>
-        </div>
+                <!-- Souřadnice jsou spočítané stejným pravidlem jako v modulu:
+                     vzdálenost od středu je lhůta, poloměr tečky je částka
+                     a úhly jdou po zlatém úhlu, aby se dvě tečky nesešly. -->
+                <g data-p="tecky">
+                  <circle class="tecka prijata" cx="80.3" cy="45.1" r="5">
+                    <title>Agenda automation, authority A</title>
+                  </circle>
+                  <circle class="tecka" cx="71.3" cy="103.5" r="4.6">
+                    <title>Web and bookings, authority B</title>
+                  </circle>
+                </g>
 
-        <!-- Popisek k přístroji, tedy dvojice, ne další sekce. Proto s1. -->
-        <div class="pod center mt1" data-p="beh">Hunter ran 3 days ago, Aug 6.</div>
-      </div>
-
-      <!-- Hlava polohy Termíny: hlavní číslo a co znamená. -->
-      <div class="hstack mt3" data-p="hlavaTerminy" hidden>
-        <div class="hero tab" data-p="pocet">5</div>
-        <span class="lbl" data-p="popis">obligations in force</span>
-      </div>
-
-      <!-- Volič o dvou polohách. Drážka s jezdcem z katalogu doktríny:
-           vlastní kontrastní token --ink-volic z pixelového auditu a
-           neviditelné rozšíření cíle na 44 bodů průhledným rámem, tedy
-           dvě věci, které se z knihoven převzít nedaly. Stojí v hlavě
-           obrazovky, tedy nad ohybem: pod ohyb smí jen seznam. -->
-      <div class="deska-bok">
-        <div class="volic mt1" data-rada="poloha" style="--segu:2"
-             role="group" aria-label="What is on the radar">
-          <i class="jezdec" aria-hidden="true"></i>
-          <button class="seg on" type="button" data-akce="poloha" data-id="zvenku"
-                  aria-pressed="true">Outside</button>
-          <button class="seg" type="button" data-akce="poloha" data-id="terminy"
-                  aria-pressed="false">Deadlines</button>
-        </div>
-      </div>
-
-      <!-- Linka drží krok --s2, ne --s3. Karta nálezu si nese vlastní
-           odsazení 12 dokola, takže mezi linkou a prvním slovem na kartě
-           stojí 16 + 12 = 28 bodů, tedy o čtyři víc, než dělal krok --s3
-           nad holým řádkem. -->
-      <div class="rule bleed mt2"></div>
-
-      <!-- Seřazené podle lhůty, nejbližší nahoře. Seznam pak čte totéž
-           co přístroj nad ním, tedy od středu ven. -->
-      <div class="mt1" data-p="nalezy">
-
-        <div class="q-karta nalez" data-akce="nalez" data-id="hs-2026-08-04-mmp-agenda">
-          <div class="q-karta-telo">
-            <div class="hlava">
-              <div class="txt">Agenda automation, authority A</div>
-              <span class="side">
-                <span class="txt tab">200 000</span>
-                <span class="q-chip mala uspech"><i class="tecka"></i>accepted</span>
-              </span>
-            </div>
-            <div class="radek2">
-              <span class="sub">Due Aug 28, Hlídač státu</span>
-              <span class="q-hvezdy mala cteni" role="img"
-                    aria-label="Urgency 4 of 5">
-                <i class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
-                   class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
-                   class="q-hvezda">&starf;</i>
-              </span>
+                <circle class="rant" cx="66" cy="66" r="62"/>
+              </svg>
             </div>
           </div>
+
+          <!-- Popisek k přístroji: kdy naposledy Lovec běžel. Stáří souboru
+               sem patří, ne do ciferníku. -->
+          <div class="pod center mt1" data-p="beh">Hunter ran 3 days ago, Aug 6.</div>
         </div>
 
-        <div class="q-karta nalez" data-akce="nalez" data-id="hs-2026-08-03-zsplzen">
-          <div class="q-karta-telo">
-            <div class="hlava">
-              <div class="txt">Web and bookings, authority B</div>
-              <span class="side">
-                <span class="txt tab">100 000</span>
-              </span>
+          <div class="hero-info">
+            <!-- Hlavní číslo polohy Zvenku: kolik nálezů leží venku. Počítadlo
+                 je z pohyb.js, číslo se protočí jako na odometru. -->
+            <div data-p="zvenkuInfo">
+              <div class="pair">
+                <div class="hstack">
+                  <div class="hero tab" data-p="rdHero">2</div>
+                  <span class="lbl">findings<br>out there</span>
+                </div>
+              </div>
             </div>
-            <div class="radek2">
-              <span class="sub">Due Sep 15, Hlídač státu</span>
-              <span class="q-hvezdy mala cteni" role="img"
-                    aria-label="Urgency 2 of 5">
-                <i class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
-                   class="q-hvezda">&starf;</i><i class="q-hvezda">&starf;</i><i
-                   class="q-hvezda">&starf;</i>
-              </span>
+
+            <!-- Hlavní číslo polohy Termíny: počet povinností, které už
+                 platí. Jednotku píše modul 70-terminy.js. -->
+            <div class="hstack" data-p="hlavaTerminy" hidden>
+              <div class="hero tab" data-p="pocet">5</div>
+              <span class="lbl" data-p="popis">obligations in force</span>
             </div>
           </div>
+
         </div>
+
+          <!-- Volič o dvou polohách. Drážka s jezdecem z katalogu doktríny:
+               vlastní kontrastní token --ink-volic z pixelového auditu a
+               neviditelné rozšíření cíle na 44 bodů průhledným rámem. Stojí
+               v hlavě obrazovky pod hrdinou, tedy nad ohybem: pod ohyb smí
+               jen seznam. Na celou šířku čela, aby se segmenty nemačkaly. -->
+          <div class="volic mt2" data-rada="poloha" style="--segu:2"
+               role="group" aria-label="What is on the radar">
+            <i class="jezdec" aria-hidden="true"></i>
+            <button class="seg on" type="button" data-akce="poloha" data-id="zvenku"
+                    aria-pressed="true">Outside</button>
+            <button class="seg" type="button" data-akce="poloha" data-id="terminy"
+                    aria-pressed="false">Deadlines</button>
+          </div>
 
       </div>
 
-      <div class="prazdno" data-p="prazdno" hidden>
-        <!-- Značka modulu, táž kresba jako v nabídce a liště. -->
-        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg>
-        <!-- Kresba z písma: paprsek stoupající k nálezu. Prázdno u radaru
-             znamená "nic se neblíží", takže kresba říká směr čtení
-             (zdola nahoru k tečce) dřív než věta pod ní. Znaky jen
-             / | - _ . o a mezera, <em> je jediné místo s plnou tuší,
-             akcent žádný (etalon.css, .ascii). -->
-        <pre class="ascii mt2" aria-hidden="true">       <em>o</em>
+      <!-- PRVNÍ BOČNÍ DRÁHA: seznam nálezů. Na telefonu pokračuje pod
+           hrdinou, na desce stojí vedle něj. Prázdno i hláška o schovaných
+           do ní patří taky, jsou to stavy téhož seznamu. -->
+      <div class="deska-bok nalezy-bok">
+
+        <!-- Seřazené podle lhůty, nejbližší nahoře. Seznam pak čte totéž
+             co přístroj vedle něj, tedy od středu ven. -->
+        <div data-p="nalezy">
+
+          <div class="q-karta nalez" data-akce="nalez" data-id="hs-2026-08-04-mmp-agenda">
+            <div class="q-karta-telo">
+              <div class="hlava">
+                <i class="stav hotova" aria-hidden="true"></i>
+                <div class="txt">Agenda automation, authority A</div>
+                <span class="side">
+                  <span class="txt tab">200 000</span>
+                  <span class="q-chip mala uspech"><i class="tecka"></i>accepted</span>
+                </span>
+              </div>
+              <div class="radek2">
+                <span class="sub">Due Aug 28, Hlidac statu</span>
+                <span class="q-hvezdy mala cteni" role="img"
+                      aria-label="Urgency 4 of 5">
+                  <i class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
+                     class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
+                     class="q-hvezda">&starf;</i>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="q-karta nalez" data-akce="nalez" data-id="hs-2026-08-03-zsplzen">
+            <div class="q-karta-telo">
+              <div class="hlava">
+                <i class="stav" aria-hidden="true"></i>
+                <div class="txt">Web and bookings, authority B</div>
+                <span class="side">
+                  <span class="txt tab">100 000</span>
+                </span>
+              </div>
+              <div class="radek2">
+                <span class="sub">Due Sep 15, Hlídač státu</span>
+                <span class="q-hvezdy mala cteni" role="img"
+                      aria-label="Urgency 2 of 5">
+                  <i class="q-hvezda plna">&starf;</i><i class="q-hvezda plna">&starf;</i><i
+                     class="q-hvezda">&starf;</i><i class="q-hvezda">&starf;</i><i
+                     class="q-hvezda">&starf;</i>
+                </span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="prazdno" data-p="prazdno" hidden>
+          <!-- Značka modulu, táž kresba jako v nabídce a liště. -->
+          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg>
+          <!-- Kresba z písma: paprsek stoupající k nálezu. Prázdno u radaru
+               znamená "nic se neblíží", takže kresba říká směr čtení dřív
+               než věta pod ní. Znaky jen / | - _ . o a mezera, <em> je
+               jediné místo s plnou tuší, akcent žádný (etalon.css, .ascii). -->
+          <pre class="ascii mt2" aria-hidden="true">       <em>o</em>
       /
    __/
   |
 __|</pre>
-        <b>Nothing on the horizon</b>
-        Hunter reads public tenders weekly. One good lead a month is the target.
+          <b>Nothing on the horizon</b>
+          Hunter reads public tenders weekly. One good lead a month is the target.
+        </div>
+
+        <!-- Kolik jsem jich schoval. Hlásí se jen v prázdnu, kde to je
+             odpověď na otázku, proč je radar prázdný. -->
+        <div class="txt muted mt2" data-p="schovane" hidden>2 findings hidden for good.</div>
+
       </div>
 
-      <!-- Kolik jsem jich schoval. Hlásí se jen v prázdnu, kde to je
-           odpověď na otázku, proč je radar prázdný. -->
-      <div class="txt muted mt2" data-p="schovane" hidden>2 findings hidden for good.</div>
-
-      <!-- Seznam povinností, poloha Termíny. Kreslí ho 70-terminy.js do
-           týchž slotů, jaké má obrazovka Deadlines. -->
-      <div data-p="seznam" hidden>
+      <!-- Seznam povinností, poloha Termíny. Stojí ve TÉŽ boční dráze jako
+           nálezy, takže přepnutí voliče nemění geometrii. Kreslí ho
+           70-terminy.js do týchž slotů, jaké má obrazovka Deadlines. -->
+      <div class="deska-bok" data-p="seznam" hidden>
         <div class="skupina">In force</div>
         <div class="item" data-akce="otevri" data-kdy="2026-08-02">
           <div>
@@ -433,9 +477,9 @@ __|</pre>
         </div>
       </div>
 
-      <!-- BOK 2, poloha Zvenku: co je na ciferníku v číslech, a pod nimi
-           legenda k němu. Jedna věta, ne tři: hvězdy na kartách říkají
-           naléhavost samy a kroužek na ciferníku vysvětluje štítek. -->
+      <!-- BOK: co je na ciferníku v číslech, a pod nimi legenda k němu.
+           Jedna věta, ne tři: hvězdy na kartách říkají naléhavost samy
+           a kroužek na ciferníku vysvětluje štítek. -->
       <div class="deska-bok mt2" data-p="bokZvenku">
         <div class="stats divided">
           <div class="stat">
@@ -452,9 +496,18 @@ __|</pre>
         </div>
       </div>
 
-      <!-- BOK 2, poloha Termíny: dvě čtení k hlavnímu číslu.
-           Čísla do nich píše moduly/70-terminy.js, tahle obrazovka drží
-           jen sloty. -->
+      <!-- BOK: proč tam ta položka je. Jedna řádka na nález, a je to táž
+           dvojice, ze které se počítá naléhavost: lhůta, nebo částka. -->
+      <div class="deska-bok mt2" data-p="bokZvenku2">
+        <span class="lbl">Why these</span>
+        <div class="list tight" data-p="rdDuvody">
+          <div class="row"><span class="k">Agenda automation</span><span class="v">Due in 8 days</span></div>
+          <div class="row"><span class="k">Web and bookings</span><span class="v tab">100 000 Kč</span></div>
+        </div>
+      </div>
+
+      <!-- BOK, poloha Termíny: dvě čtení k hlavnímu číslu. Čísla do nich
+           píše moduly/70-terminy.js, tahle obrazovka drží jen sloty. -->
       <div class="deska-bok mt2" data-p="bokTerminy" hidden>
         <div class="stats divided">
           <div class="stat">
@@ -468,18 +521,7 @@ __|</pre>
         </div>
       </div>
 
-      <!-- BOK 3, poloha Zvenku: proč tam ta položka je. Jedna řádka na
-           nález, a je to táž dvojice, ze které se počítá naléhavost:
-           lhůta, nebo částka. -->
-      <div class="deska-bok mt2" data-p="bokZvenku2">
-        <span class="lbl">Why these</span>
-        <div class="list tight" data-p="rdDuvody">
-          <div class="row"><span class="k">Agenda automation</span><span class="v">Due in 8 days</span></div>
-          <div class="row"><span class="k">Web and bookings</span><span class="v tab">100 000 Kč</span></div>
-        </div>
-      </div>
-
-      <!-- BOK 3, poloha Termíny: co přijde potom, a co zatím leží venku.
+      <!-- BOK, poloha Termíny: co přijde potom, a co zatím leží venku.
            Předpověď píše moduly/70-terminy.js do slotu dalsi, řádek
            o radaru tenhle modul. -->
       <div class="deska-bok mt2" data-p="bokTerminy2" hidden>

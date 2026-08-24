@@ -633,6 +633,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (klic === 'auto') return n.skin !== 'skin-den' && n.skin !== 'skin-noc';
     if (klic === 'tma') return skinNoci();
     if (klic === 'svetlo') return n.svetlo !== false;
+    // Liquid glass (vlna 6, docs/26-vlna6.md, G1): poloha přepínače
+    // znamená SKLO a výchozí je zapnuto. V datech se pořád ukládá klíč
+    // plochy ve starém smyslu (true = sklo vypnuté), protože třída
+    // body.plochy je hák bran projdi.js a přejmenovat se nedá; obrácení
+    // směru tedy dělá jedině tahle řádka. Staré instalace s plochým
+    // režimem zapnutým (plochy: true) tak zůstanou naplocho i po
+    // aktualizaci, což je přesně to, co si vybraly.
+    if (klic === 'plochy') return n.plochy !== true;
     return n[klic] === true;
   }
 
@@ -716,7 +724,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // páčka, která zvuk zapíná, by jako jediná zůstala němá.
       Z.nastavZvuk(!byl);
     } else if (klic === 'plochy') {
-      D.nastav('plochy', !byl);
+      // byl je poloha přepínače, tedy stav SKLA; do dat se ukládá
+      // TAŽ poloha, protože klíč plochy nese obrácený význam
+      // (true = sklo vypnuté), viz stavPacky. Přehození se musí
+      // projevit hned: sklo a auroru čte třída na body.
+      D.nastav('plochy', byl);
       if (a) a.nastavRezimy();
     } else {
       D.nastav(klic, !byl);

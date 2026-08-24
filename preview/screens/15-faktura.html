@@ -137,15 +137,20 @@
           </tbody>
         </table>
 
-        <!-- KARTA PLATBY. QR kód, splatnost a tlačítko jsou jedna skupina:
-             je to všechno, co jde klientovi. Pata karty nese jediné plné
-             tlačítko na ploše, takže se s ničím nepřetahuje. -->
+        <!-- KARTA PLATBY. QR kód, splatnost a tlačítka jsou jedna skupina:
+              je to všechno, co jde klientovi. Pata karty nese plné
+              tlačítko úkonu podkladu a vedle něj tiché New invoice
+              (vlna 6): ruční faktura bez zakázky se otevírá z obou cest,
+              kterými člověk k penězům chodí, tedy z Cash i odsud.
+              Tichá varianta schválně: dvě plná akcentní tlačítka vedle
+              sebe by se přetahovala o to, které je hlavní. -->
         <div class="q-karta mt3">
           <div class="q-karta-telo center">
             <div class="qr" data-p="qr" role="img" aria-label="QR payment"></div>
             <span class="lbl center mt1" data-p="splatnost">Due August 19, in 14 days</span>
           </div>
           <div class="q-karta-pata vpravo">
+            <button class="q-btn tichy" type="button" data-akce="nova">New invoice</button>
             <button class="q-btn plny akcent" type="button" data-akce="hlavni" data-p="akce">Issue</button>
           </div>
         </div>

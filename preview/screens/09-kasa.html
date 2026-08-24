@@ -255,11 +255,50 @@
   .s-kasa .horici .k .lamp { flex: none; }
 
   /* Ryté cesty na konci boku. Řádek s hodnotou vpravo, tedy jednoúrovňová
-     hustota 44 bodů z etalonu, protože se do něj ťuká; rozpad nad ním
-     hustou 36 mít smí, ten je jen ke čtení. Šipka je táž linka jako
-     u zpětné šipky, jen otočená, a nese ji hodnotová strana řádku. */
+      hustota 44 bodů z etalonu, protože se do něj ťuká; rozpad nad ním
+      hustou 36 mít smí, ten je jen ke čtení. Šipka je táž linka jako
+      u zpětné šipky, jen otočená, a nese ji hodnotová strana řádku. */
   .s-kasa .cesty .v { display: flex; align-items: center; gap: var(--s1); }
   .s-kasa .cesty svg { stroke: var(--ink-3); stroke-width: 1.6; fill: none; flex: none; }
+
+  /* ===== VÝDAJE A RUČNÍ FAKTURA, vlna 6 (docs/26-vlna6.md, G2) =====
+     Tři tlačítka úkonů, která na desce přibyla: Add expense, New invoice
+     a Paid v řádku lhůty. Všechna se ťukají, takže nesou cíl dotyku
+     44 bodů z doktríny; třída mala by ho dala jen těsně pod. Křížek
+     u výdaje je malý schválně, tak si 44 bodů půjčí na šířku i na výšku:
+     je to cíl dotyku jako každý jiný, jen kresba uvnitř zůstává malá. */
+  .s-kasa [data-akce="vydaj"],
+  .s-kasa [data-akce="novafaktura"],
+  .s-kasa [data-akce="zaplatit"] { min-height: 44px; }
+  .s-kasa [data-akce="smazVydaj"] { min-height: 44px; min-width: 44px; }
+
+  /* Řádky výdajů a lhůt nesou vpravo kromě čísla i tlačítko, tak se
+      zarovnávají na střed a číslo s tlačítkem drží pohromadě. Číslo se
+      nezalamuje nikdy: rozbité "1,23 4" není částka. Ustoupí jméno,
+      které se pozná i z prvních slov. Štítek monthly je plocha 24 bodů,
+      bez středování by zvedl svou polovinu řádku. */
+  .s-kasa [data-p="naklady"] .row,
+  .s-kasa [data-p="lhuty"] .row { align-items: center; }
+  .s-kasa [data-p="naklady"] .row .k,
+  .s-kasa [data-p="lhuty"] .row .k { min-width: 0; overflow: hidden; }
+  .s-kasa [data-p="naklady"] .row .v,
+  .s-kasa [data-p="lhuty"] .row .v {
+    display: flex; align-items: center; gap: var(--s1);
+    flex: none; white-space: nowrap;
+  }
+
+  /* Formuláře výdaje a ruční faktury žijí na plachtě (#plocha), takže
+      třídou obrazovky neoplývají; modul jim ji doplní na .stage
+      (oznamTridu v 20-penize.js) a tady stojí, co jinam nepatří: chipy
+      výběru se lámou do řádků a vybraný chip se převrátí, aby stav nesl
+      materiál, ne jen atribut pro čtečku. */
+  .s-vydaj .chipy, .s-novafaktura .chipy {
+    display: flex; flex-wrap: wrap; gap: var(--s1);
+  }
+  .s-vydaj .q-chip[aria-pressed="true"],
+  .s-novafaktura .q-chip[aria-pressed="true"] {
+    background: var(--ink); color: var(--plocha-1);
+  }
 
   /* ============================================================
      DVĚ VYSUNUTÉ PLOCHY TÉHOŽ MODULU
@@ -428,10 +467,19 @@
            flex) a skupina by se roztáhla přes celou dráhu. V obyčejném
            divu zůstane široká jako svá dvě tlačítka na obou zařízeních,
            tedy stejně, a to je celé, co po ní brána shody chce. -->
+      <!-- Nová faktura vedle přepínače období, vlna 6. Ruční faktura je
+           úkon, ne pohled, takže nese plné akcentní tlačítko; segmenty
+           vedle jsou volba pohledu a ty akcent nenosí. Druhé stejné
+           tlačítko stojí v plachtě Invoice draft (15-faktura.html),
+           protože do ruční faktury se člověk dostane z obou cest,
+           kterými k penězům chodí. -->
       <div class="mt2">
-        <div class="q-segmenty" role="group" aria-label="Period of the main number">
-          <button class="q-segment" type="button" data-akce="obdobi" data-obdobi="mesic" aria-pressed="true">Month</button>
-          <button class="q-segment" type="button" data-akce="obdobi" data-obdobi="rok" aria-pressed="false">Year</button>
+        <div class="hstack">
+          <div class="q-segmenty" role="group" aria-label="Period of the main number">
+            <button class="q-segment" type="button" data-akce="obdobi" data-obdobi="mesic" aria-pressed="true">Month</button>
+            <button class="q-segment" type="button" data-akce="obdobi" data-obdobi="rok" aria-pressed="false">Year</button>
+          </div>
+          <button class="q-btn plny akcent mala" type="button" data-akce="novafaktura">New invoice</button>
         </div>
       </div>
 
@@ -640,23 +688,46 @@
       </div>
 
       <!-- BOK, TŘETÍ DÍL: provozní náklady. Přibyl 21. srpna a je to
-           poslední chybějící dráha z pěti: na 1920 měla Cash čelo a dva
-           boky, tedy čtyři dráhy z pěti, a pátá zůstávala prázdná.
+            poslední chybějící dráha z pěti: na 1920 měla Cash čelo a dva
+            boky, tedy čtyři dráhy z pěti, a pátá zůstávala prázdná.
 
-           Není to výplň. Provoz je jedna ze tří položek odtoku, a je to
-           ta jediná, se kterou se dá hnout hned: daň je daná režimem
-           a osobní odběr je rozhodnutí o životě, kdežto předplatné se dá
-           zrušit. Do téhle chvíle stál provoz v appce jen jako součet
-           v jedné větě pod sklenicí daně ("Pevná částka, provoz 7 000 Kč")
-           a rozepsaný nebyl nikde. Řádky dopisuje modul z db.naklady. -->
+            Není to výplň. Provoz je jedna ze tří položek odtoku, a je to
+            ta jediná, se kterou se dá hnout hned: daň je daná režimem
+            a osobní odběr je rozhodnutí o životě, kdežto předplatné se
+            dá zrušit. Do téhle chvíle stál provoz v appce jen jako součet
+            v jedné větě pod sklenicí daně ("Pevná částka, provoz 7 000 Kč")
+            a rozepsaný nebyl nikde. Řádky dopisuje modul z db.naklady.
+
+            OD VLNY 6 JE BLOK ŽIVÝ (docs/26-vlna6.md, G2). Výdaj se zapíše
+            dialogem Add expense, řádek se maže křížkem po potvrzení
+            a měsíční opakování nese štítek monthly. Blok proto nezmizí
+            ani nad prázdnotou: místo seznamu stojí věta No expenses yet.
+            a tlačítko, protože prázdno je tady výzva k zápisu, ne
+            nevyplněné nastavení. Součet v hlavě jde dál do provozu
+            ve sklenici daně výš, nic se nepočítá podruhé. -->
       <div class="deska-bok mt3" data-p="bokNaklady">
         <div class="head-line zkrat">
           <span class="lbl">Costs a month</span>
           <span class="lbl cislo" data-p="nakladySoucet">7,000 Kč</span>
         </div>
         <div class="list tight mt2" data-p="naklady">
-          <div class="row"><span class="k">Cost A</span><span class="v tab">5,000</span></div>
-          <div class="row"><span class="k">Cost B</span><span class="v tab">2,000</span></div>
+          <div class="row"><span class="k">Cost A<span class="muted"> · Software</span> <span class="q-chip mala akcent">monthly</span></span><span class="v tab">5,000<button class="q-btn holy mala" type="button" aria-label="Delete expense">&times;</button></span></div>
+          <div class="row"><span class="k">Cost B<span class="muted"> · Office</span></span><span class="v tab">2,000<button class="q-btn holy mala" type="button" aria-label="Delete expense">&times;</button></span></div>
+        </div>
+        <!-- Prázdno sedí ve stejném bloku jako seznam, který nahrazuje.
+              Kresba je z písma, tuš 3, téma pokladny
+              (docs/23-vlna4-promakanost.md, rozhodnutí 3): prázdná
+              peněženka s poutkem. -->
+        <div class="prazdno" data-p="nakladyPrazdno" hidden>
+          <pre class="ascii" aria-hidden="true"> _________
+|  _____  |
+| |     | |
+|_|__O___|</pre>
+          <b>No expenses yet.</b>
+          Write your own costs here; the sum feeds operating cost above.
+        </div>
+        <div class="center mt3">
+          <button class="q-btn tichy siroky" type="button" data-akce="vydaj">Add expense</button>
         </div>
         <div class="pod mt2" data-p="nakladyPod">Operating cost is the one part of
           the burn that can be cancelled.</div>

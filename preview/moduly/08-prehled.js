@@ -311,6 +311,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     }).join(''));
   }
 
+  /** Tento týden z kalendáře. Táž vrstva událostí, kterou kreslí
+      obrazovka Calendar (D.udalostiVse), vyfiltrovaná na sedm dní
+      od dneška. Home je čtečka, ne počítadlo: tady se nic nepřičítá,
+      jen se řadí v čase a omezuje na pět řádků, stejný strop jako
+      u Next up. Prázdný týden schovává celý blok.
+      Data jsou řetězce YYYY-MM-DD (D.den vrací řetězec, ne Datum),
+      takže se porovnávají přímo, bez posunu o časové pásmo. */
+  function kresliBokTyden(el) {
+    var dnes = D.den(D.dnes());
+    var mez = D.den(new Date(D.dnes().getTime() + 7 * 24 * 3600 * 1000));
+    var vse = (D.udalostiVse && D.udalostiVse()) || [];
+    var tyden = vse.filter(function (u) {
+      return u && u.den >= dnes && u.den <= mez;
+    }).slice(0, 5);
+    ukaz(el, 'hpBokTyden', tyden.length > 0);
+    if (!tyden.length) return;
+    seznam(q(el, 'hpTydenSeznam'), tyden.map(function (u) {
+      return '<div class="row"><span class="k">' + esc(u.nadpis) + '</span>' +
+        '<span class="v muted">' + esc(D.datumKratce(u.den)) + '</span></div>';
+    }).join(''));
+  }
+
   // ============================================================
   // OBRAZOVKA
   // ============================================================
@@ -333,6 +355,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       kresliBokPenez(el);
       kresliBokRunway(el);
       kresliBokTerminu(el);
+      kresliBokTyden(el);
 
       // Dosednutí po jednom, ale jen při vstupu na obrazovku. Řádky
       // stojí v jednom q-seznam, takže by pro nájezd plochy byly jeden

@@ -300,7 +300,7 @@ i důvody, proč se tahle původně zamítla, jsou v `docs/13-prime-agent.md`.
 ## Běh na OpenRouteru
 
 Výchozí nastavení tohohle setupu zní: poskytovatel `openrouter`, model
-`0x-alpha`. Stojí na Davidově zadání "model 0x alpha" a platí pro CI i pro
+`stealth/ox-alpha`. Stojí na Davidově zadání "model 0x alpha"; slug je
 stůl. Jméno modelu zůstává konfigurací: `prelozModel()` v `mozek.js` ho
 nechá projít beze změny a nic v kódu ho nepřepisuje. Slug `0x alpha` není
 na OpenRouteru v době psaní veřejně ověřený, takže setup počítá s tím, že
@@ -314,13 +314,13 @@ Na svém stroji:
 ```
 export OPENROUTER_API_KEY="sk-or-v1-..."
 export PRIME_PROVIDER=openrouter
-export PRIME_MODEL=0x-alpha
+export PRIME_MODEL=stealth/ox-alpha
 ```
 
 V repozitáři: tajemství `OPENROUTER_API_KEY` (Settings, Secrets and
 variables, Actions, záložka Secrets) a volitelně proměnnou `PRIME_MODEL`
 (záložka Variables). Workflow ji předává krokům s modelem a bez ní běží
-výchozí `0x-alpha`. Klíč k Anthropicu může klidně zůstat nastavený vedle:
+výchozí `stealth/ox-alpha`. Klíč k Anthropicu může klidně zůstat nastavený vedle:
 přepíná se poskytovatelem, ne mazáním vazby.
 
 Kroky, které si říkají o modely jmény z ceníku Anthropicu, potřebují navíc
@@ -384,7 +384,7 @@ pravá strana příslušné položky v `PRIME_MODEL_MAPA`, tedy taky jeden
 | `OPENROUTER_API_KEY` | secret | klíč k účtu OpenRouter |
 | `ANTHROPIC_API_KEY` | secret | klíč k Anthropicu, kdyby se mělo jet tam |
 | `PRIME_PROVIDER` | env v workflow, nebo export | který poskytovatel pojede |
-| `PRIME_MODEL` | variable repozitáře, výchozí `0x-alpha` | model kroků bez vlastního jména |
+| `PRIME_MODEL` | variable repozitáře, výchozí `stealth/ox-alpha` | model kroků bez vlastního jména |
 | `PRIME_MODEL_MAPA` | variable repozitáře | překlad jmen modelů kroků s vlastním jménem |
 | `SERPER_API_KEY` | secret | klíč k hledání, viz níž |
 

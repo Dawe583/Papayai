@@ -38,10 +38,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   // Pohyb a zvuk jsou volitelné vrstvy, zvuk je defaultně vypnutý. Bez
   // nich má obrazovka fungovat celá, jen tiše a bez dojezdu. Náhrady
-  // proto končí ve stejném stavu jako pohyb, jen okamžitě.
+  // proto končí ve stejném stavu jako pohyb, jen okamžitě. Počítadlo
+  // hlavního čísla má náhradu taky: bez pohybu se číslo prostě napíše,
+  // protože počítadlo je ozdoba, číslo je obsah.
   var P = window.Etalon.pohyb || {
     hleda: function (el, stav) { if (el) el.classList.toggle('hleda', !!stav); },
     lamely: function () {},
+    odometr: null,
+    zmena: null,
     bezPohybu: function () { return true; }
   };
   var Z = window.Etalon.zvuk || { cvak: function () {} };
@@ -380,11 +384,33 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       shání signál. Otáčení místo kmitání si kreslí fragment, protože
       radar hledá dokola a ne mezi dvěma krajními polohami.
 
+      Od vlny 6 (docs/26-vlna6.md, G3) se nad tímto paprskem otáčí
+      světelná výseč na kotouči, 4 s lineárně a BEZ KONCE. Ta je
+      ambientní vrstva značky, stejná rodina pohybu jako dýchání
+      pozadí nebo sekundová ručička: nekonečná rotace není přechod
+      mezi dvěma stavy, takže na ni strop 420 ms nesahá. Ručička níž
+      zůstává přístrojem: roztočí se jen tehdy, když se venku opravdu
+      sahá pro soubor, protože pohyb bez informace je atrakce.
+
       Volá se každou vteřinu z tik(). Nasazení třídy, která už na prvku
       leží, ji nesundá a nenasadí znovu, takže se otáčení nerestartuje
       a paprsek nezačíná pořád dokola od nuly. */
   function kresliPaprsek(el, s) {
     P.hleda(q(el, 'paprsek'), hleda(s));
+  }
+
+  /** Hlavní číslo polohy Zvenku. Protočí se počítadlem z pohyb.js, tedy
+      count-up: přibude-li nález, kola dojedou na novou hodnotu. Bez
+      pohybové vrstvy se číslo napíše rovnou, viz náhrady výš. Změna se
+      píše jen tehdy, když se hodnota liší, aby se kola neroztáčela při
+      každém překreslení naprázdno; odometr si to hlídá sám přes
+      data-odo, takže stačí volat ho pokaždé. */
+  function kresliHlavniCislo(el, pocet) {
+    var pole = q(el, 'rdHero');
+    if (!pole) return;
+    var text = String(pocet);
+    if (typeof P.odometr === 'function' && !P.bezPohybu()) P.odometr(pole, text);
+    else if (pole.textContent !== text) pole.textContent = text;
   }
 
   // ============================================================
@@ -455,10 +481,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   }
 
   /** Karta nálezu. Tři součástky z knihovny: karta (.q-karta), hvězdy
-      (.q-hvezdy) a štítek stavu sledování (.q-chip). Do 20. srpna to byl
-      dvouúrovňový řádek a stav nesl vlastní puntík, tedy kresba téhle
-      obrazovky; štítek s tečkou je za něj náhrada přímo z doktríny
-      (03-design.md, tabulka Co se stalo se starými předměty). */
+      (.q-hvezdy) a štítek stavu sledování (.q-chip). K tomu tečka stavu
+      u nadpisu, kresba téhle obrazovky: pulzující plná tečka patří
+      nálezu, který čeká na rozhodnutí, prázdný kroužek tomu přijatému.
+      Je to táž řeč, kterou mluví ciferník, takže seznam i přístroj se
+      čtou jedním pohledem.
+
+      Částka stojí v tabulkové sazbě (.tab), aby se číslice srovnaly
+      do sloupce, a klik na kartu vede do plachty detailu jako dřív. */
   function radekNalezu(n) {
     // Lhůta stojí ve větě první, zdroj druhý. Věta drží jednu řádku a
     // ořezává se zprava, takže vzadu smí být jen to, co se nejmíň
@@ -472,6 +502,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     return '<div class="q-karta nalez" data-akce="nalez" data-id="' + esc(n.id) + '">' +
       '<div class="q-karta-telo">' +
       '<div class="hlava">' +
+      '<i class="stav' + (n.prijato ? ' hotova' : '') + '" aria-hidden="true"></i>' +
       '<div class="txt">' + esc(n.nadpis) + '</div>' +
       '<span class="side">' +
       '<span class="' + trida + '">' + hlavni + '</span>' +
@@ -679,10 +710,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // ============================================================
   // BOKY
   //
-  // Tři sloupce v obou polohách voliče, tedy pět sloupců na 1920
-  // (docs/20-upgrade.md, rozhodnutí 1). Volič je první, druhý nese
-  // čísla a třetí odpověď na otázku, kterou ciferník neumí: PROČ ta
-  // položka na radaru je.
+  // Přestavba G3 (docs/26-vlna6.md) přesunula volič i hlavní číslo do
+  // ČELA, k kotouči. Boků zůstaly dva v poloze Zvenku: čísla s legendou
+  // a rozpis důvodů, tedy odpověď na otázku, kterou ciferník neumí:
+  // PROČ ta položka na radaru je.
   //
   // Ciferník i hvězdy říkají, jak moc to hoří. Důvod je něco jiného
   // a jsou to pořád tytéž dvě veličiny, jen vyslovené slovem: buď
@@ -774,6 +805,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var zvenku = poloha === 'zvenku';
       ukaz(el, 'hlavaZvenku', zvenku);
       ukaz(el, 'hlavaTerminy', !zvenku);
+      // Hlavní číslo nálezů vedle kotouče patří jen Zvenku; v Termínech
+      // na jeho místě stojí počet povinností, který píše termínovník.
+      ukaz(el, 'zvenkuInfo', zvenku);
       ukaz(el, 'bokZvenku', zvenku);
       ukaz(el, 'bokZvenku2', zvenku);
       ukaz(el, 'bokTerminy', !zvenku);
@@ -810,6 +844,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         : 'no findings');
       pis(el, 'beh', vetaBehu(s));
 
+      kresliHlavniCislo(el, nalezene.length);
       pis(el, 'rdPocet', String(nalezene.length));
       pis(el, 'rdPrijato', String(nalezene.filter(function (n) { return n.prijato; }).length));
       kresliBoky(el, s, nalezene);

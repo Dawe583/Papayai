@@ -1798,7 +1798,9 @@ window.Etalon = window.Etalon || {};
       ven.push({
         den: pf.splatnost, druh: 'faktura',
         nadpis: 'Invoice ' + (pf.cislo || ''),
-        pod: kc(pf.castka || 0) + (z ? ', ' + jmenoKlienta(z.klient) : ''),
+        pod: kc(pf.castka || 0) +
+          (z ? ', ' + jmenoKlienta(z.klient)
+             : (pf.klient ? ', ' + jmenoKlienta(pf.klient) : '')),
         kam: 'faktura', id: pf.id
       });
     });
@@ -1990,9 +1992,12 @@ window.Etalon = window.Etalon || {};
     var out = [];
     db.platby.forEach(function (p) {
       if (p.zaplaceno || !p.vystaveno) return;
+      // Ruční faktura (vlna 6) má zakazka null a klienta rovnou na sobě.
+      // Bez této větve by její řádek ve výhledu postrádal jméno klienta.
+      var zk = zakazka(p.zakazka);
       out.push({
         druh: 'faktura', id: p.id, nazev: 'Invoice ' + p.cislo,
-        klient: jmenoKlienta((zakazka(p.zakazka) || {}).klient),
+        klient: zk ? jmenoKlienta(zk.klient) : jmenoKlienta(p.klient),
         castka: p.castka, vaha: 1, vazene: p.castka,
         kdy: ocekavanaPlatba(p), jiste: true
       });
@@ -3639,7 +3644,7 @@ window.Etalon = window.Etalon || {};
         zaplaceno: p.zaplaceno || null,
         zakazka: z ? z.id : '',
         nazev: z ? (z.nazev || '') : '',
-        klient: z ? jmenoKlienta(z.klient) : ''
+        klient: z ? jmenoKlienta(z.klient) : jmenoKlienta(p.klient)
       });
     });
     faktury.sort(function (a, b) {
@@ -3860,6 +3865,78 @@ window.Etalon = window.Etalon || {};
     });
   }
 
+  /** Ruční faktura bez zakázky (vlna 6, docs/26-vlna6.md, G2). Klient
+      je povinný, částka kladná; číslo dokladu se stejně jako u
+      fakturuj() PŘEDÁVÁ, nepočítá se tady: přihlášenému ho vydá RPC
+      dalsi_cislo_faktury přes preview/sklad.js a nepřihlášený si ho
+      spočítá mistniCislo() výš. Prázdné číslo u přihlášeného fakturu
+      NEVYTVÁŘÍ, vrátí se null.
+
+      Tvar záznamu: zakazka je null, klient je id z db.klienti a nazev
+      nese popis z formuláře. Obojí jde cestou nahoru do data jsonb,
+      protože mezi sloupce platby nepatří (K_PLATBY v sklad.js). Druh
+      je doplatek, aby se řádek četl stejně jako poslední faktura
+      zakázky. */
+  function rucnaFaktura(pole, cislo) {
+    var castka = Math.round(Number(pole && pole.castka));
+    if (!isFinite(castka) || castka <= 0) return null;
+    return zmen(function (d) {
+      var doklad = (typeof cislo === 'string' && cislo) ? cislo : mistniCislo(d);
+      if (!doklad) return null;
+      var z = {
+        id: novaId('p'),
+        zakazka: null,
+        klient: (pole.klient || null),
+        cislo: doklad,
+        castka: castka,
+        druh: 'doplatek',
+        nazev: String(pole.nazev || '').trim(),
+        vystaveno: den(dnes()),
+        splatnost: pole.splatnost || den(posun(dnes(), 14)),
+        // null, ne false: nezaplaceno je v datech appky psané jako null
+        // a zaplat() to tak čte; táž věta stojí v sklad.js u plateb.
+        zaplaceno: null
+      };
+      d.platby.push(z);
+      return z;
+    });
+  }
+
+  /** Výdaj z ruky (vlna 6, docs/26-vlna6.md, G2). Náklad nemá zakázku
+      ani klienta, má kategorii a volitelně měsíční opakování. Součet
+      drží odtok(), tenhle zápis se jen přidá do db.naklady: provoz je
+      měsíční veličina, takže mesicne se počítá jednou, stejně jako
+      každý jiný řádek. Id začíná na n, tedy mimo x1 až x5, která maže
+      migrace 8, a mimo prefixy ostatních tabulek. */
+  function novyNaklad(pole) {
+    var castka = Math.round(Number(pole && pole.castka));
+    if (!isFinite(castka) || castka <= 0) return null;
+    var z = {
+      id: 'n' + Date.now().toString(36),
+      datum: (pole.datum && /^\d{4}-\d{2}-\d{2}$/.test(pole.datum))
+        ? pole.datum : den(dnes()),
+      castka: castka,
+      popis: String(pole.popis || '').trim(),
+      druh: String(pole.druh || '').trim(),
+      mesicne: !!pole.mesicne
+    };
+    zmen(function (d) { d.naklady.unshift(z); });
+    return z.id;
+  }
+
+  /** Smazání výdaje. Nevratné, proto za ním stojí potvrzení dialogem;
+      samotný úkon je jeden filtr a nic víc. */
+  function smazNaklad(id) {
+    if (!id) return false;
+    var bylo = false;
+    zmen(function (d) {
+      var pred = d.naklady.length;
+      d.naklady = d.naklady.filter(function (x) { return x && x.id !== id; });
+      bylo = d.naklady.length < pred;
+    });
+    return bylo;
+  }
+
   function nastav(klic, hodnota) {
     zmen(function (d) { d.nastaveni[klic] = hodnota; });
   }
@@ -3965,7 +4042,8 @@ window.Etalon = window.Etalon || {};
 
     novaZakazka: novaZakazka, posunFazi: posunFazi,
     novyZapis: novyZapis, zarad: zarad, zaradVse: zaradVse, odskrtni: odskrtni,
-    splnSlib: splnSlib, fakturuj: fakturuj, zaplat: zaplat,
+    splnSlib: splnSlib, fakturuj: fakturuj, rucnaFaktura: rucnaFaktura,
+    zaplat: zaplat, novyNaklad: novyNaklad, smazNaklad: smazNaklad,
     nastav: nastav, prepniModul: prepniModul,
     githubUloz: githubUloz, githubSmaz: githubSmaz,
 

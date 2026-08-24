@@ -10,12 +10,21 @@
      REPORT JAKO DOKUMENT (D2). ČELO není výpisek, je to dokument: vlna
      5A ho přestavěla na hlavičku, oddíly s vlastními titulky a zápatí,
      které se dá vytisknout jako PDF (preview/print.css, window.print()).
-     Hlavička nese strojáckou značku REPORT · PERIOD, pod ní období
-     a kdo v T3 a řádek Generated malým písmem. Oddíly dělí vzduch,
-     ne linky: Summary (hlavní čísla jako .stats), People (tabulka),
-     Merged PRs, Volume, GitHub. Text ke zkopírování ZŮSTÁVÁ, ale stojí
-     v posledním oddíle Copy text: je to rychlá zpráva do schránky,
-     kdežto dokument jde klientovi na papíře.
+      Hlavička nese strojáckou značku REPORT · PERIOD, pod ní období
+      a kdo a řádek Generated malým písmem. Oddíly dělí vzduch,
+      ne linky: Summary (hlavní čísla jako .stats), People (tabulka),
+      Merged PRs, Volume, GitHub. Text ke zkopírování ZŮSTÁVÁ, ale stojí
+      v posledním oddíle Copy text: je to rychlá zpráva do schránky,
+      kdežto dokument jde klientovi na papíře.
+
+      VLNA 6, G5 (docs/26-vlna6.md). Dokument je tiskovina, ne výpisek:
+      hlavička je OBÁLKA, tedy značka, období velkým číslem ze stupnice,
+      kdo, den vygenerování a jemná linka jako spodek. Summary dostává
+      jiskru commitů po týdnech, People prstenec podílů vedle tabulky
+      z tabulka.js se součtovým řádkem, Merged PRs revize jako chipsy
+      a Volume pruhy řádků po lidech. Grafy kreslí kresba.js nad daty,
+      která už má dataReportu(), takže papír, tisk i exporty čtou
+      stále totéž.
 
      JEDEN ZDROJ PRAVDY. Všechny výstupy, tedy text do schránky, Markdown,
      JSON, CSV i tenhle papír, čtou ze stejné datové struktury: funkce
@@ -220,6 +229,69 @@
   }
   .s-report .okno .bar.protnuty .pop { color: var(--ink); }
 
+  /* OBÁLKA (vlna 6, G5). Hlavička dokumentu je titulní strana
+     tiskoviny: strojácká značka nahoře, pod ní období velkým číslem
+     stupnice (T2), kdo a den vygenerování, a jemná linka jako spodek.
+     Řádkování zůstává 1.35 i u velkého čísla: laťku brány mačkání
+     (preview/check.js) nesnížím kvůli třem bodům výšky. */
+  .s-report .dok-obdobi {
+    font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+    font-size: var(--t2);
+    line-height: 1.35;
+    font-weight: 500;
+    letter-spacing: var(--t3-ls);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .s-report .dok-kdo {
+    font-size: var(--t4);
+    line-height: var(--t4-lh);
+    color: var(--ink-2);
+  }
+
+  /* Jiskra souhrnu. Rozměr drží tokeny z grafy.css, jen si je tady
+     nastavím na míru dokumentu: pás je o deset bodů vyšší než řada
+     týdnů v oddíle GitHub, protože jiskra stojí sama, ne vedle textu
+     řádku. Šířka 232 se vejde do ČELA i na telefon. */
+  .s-report .dok-spark { --jiskra-sirka: 232px; --jiskra-pas: 28px; }
+
+  /* Lidé. Tabulka z tabulka.js a prstenec podílů stojí vedle sebe;
+     když se nevejdou, prstenec se zalamuje pod tabulku. Řádek já se
+     zvýrazňuje pozadím plochy 2 a polotučným jménem: značku nese
+     data-ja uvnitř buňky, takže funguje v režimu tabulky i seznamu. */
+  .s-report .lide-rada { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s3); }
+  .s-report .lide-rada .lide-tabulka { flex: 1 1 220px; min-width: 0; }
+  .s-report .lide-rada .dok-prstenec { flex: none; margin-left: auto; }
+  .s-report [data-ja] { font-weight: 600; }
+  .s-report :is(.tb-radek, .tb-polozka):has([data-ja]) { background: var(--plocha-2); }
+
+  /* Součtový řádek pod tabulkou je řádek seznamu s linkou navrchu:
+     uzavírá mřížku stejně jako patička účtu. */
+  .s-report .lide-soucet .row { border-top: 1px solid var(--rule-d); }
+
+  /* Pruhy objemu. Dvě stopky na člověka, přidané plnou tuší a ubrané
+     obrysem, na jedné společné stupnici od největší hodnoty. Šířky píše
+     modul v procentech, výšku stopek drží jedině tenhle soubor. */
+  .s-report .objem-pruhy .legenda { margin-bottom: var(--s1); }
+  .s-report .objem-pruhy .legenda .vz { width: 12px; height: 5px; border-radius: 2px; }
+  .s-report .objem-pruhy .legenda i.vz-pri { background: var(--ink); border: 0; }
+  .s-report .objem-pruhy .legenda i.vz-ubr { background: none; border: 1px solid var(--ink-3); }
+  .s-report .objem-pruhy .pruh { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
+  .s-report .objem-pruhy .pruh .jm {
+    flex: none; width: 88px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-2);
+  }
+  .s-report .objem-pruhy .pruh .stopy { position: relative; flex: 1; height: 16px; min-width: 72px; }
+  .s-report .objem-pruhy .pruh .stopy i { position: absolute; left: 0; height: 5px; border-radius: 2px; }
+  .s-report .objem-pruhy .pruh .stopy i.pri { top: 2px; background: var(--ink); }
+  .s-report .objem-pruhy .pruh .stopy i.ubr { bottom: 2px; background: none; border: 1px solid var(--ink-3); }
+  .s-report .objem-pruhy .pruh .hodnota {
+    flex: none; white-space: nowrap;
+    font-size: var(--t6); line-height: var(--t6-lh);
+    color: var(--ink-2); font-variant-numeric: tabular-nums;
+  }
+
   /* Papír s textem reportu v oddíle Copy text. Rytá plocha s hranou,
      ne předmět: vlasový obrys, světlá spodní hrana a linkování po
      řádcích, tisk černou. Roluje se sám v sobě, aby se kvůli délce
@@ -323,23 +395,31 @@
       <!-- ČELO: dokument. Hlavička, oddíly, Copy text a zápatí tisku. -->
       <div class="telo mt2" data-p="telo">
 
-        <!-- Hlavička dokumentu. Značka REPORT · PERIOD strojácky, pod ní
-             období a kdo v T3 (.num) a den vygenerování malým písmem.
-             Plní 75-report.js; na papíře ji najdete i v PDF, kdežto
-             head-line nad rytou čárou zůstává jen na skle. -->
+        <!-- OBÁLKA dokumentu (vlna 6, G5). Značka REPORT · PERIOD
+             strojácky, pod ní období VELKÝM číslem stupnice, kdo a den
+             vygenerování malým písmem, dole jemná linka jako spodek
+             titulní strany. Plní 75-report.js; na papíře ji najdete i
+             v PDF, kdežto head-line nad rytou čárou zůstává jen na skle. -->
         <header class="dok-hlava">
           <span class="lbl" data-p="dokZnacka">Report · Last week</span>
-          <div class="num mt1" data-p="dokObdobi">Aug 17 to 23, 2026, everyone</div>
+          <div class="dok-obdobi mt1" data-p="dokObdobi">Aug 17 to 23, 2026</div>
+          <div class="dok-kdo mt1" data-p="dokKdo">Everyone</div>
           <div class="pod" data-p="dokGenerovano">Generated August 23, 2026</div>
+          <div class="rule mt2"></div>
         </header>
 
         <!-- SUMMARY. Hlavní čísla jako .stats z etalonu, dvě řady po dvou:
-             commity a sloučené PR, pak řádky a aktivní dny. Jedno velké
-             číslo obrazovky odešlo s kartou hero: čtyři čísla vedle sebe
-             se nemohou hádat o to, které je hlavní, a dokument je čte
-             jako řádek účtu, ne jako reklamu.
-             Bez souboru zvenku se celý oddíl schová: nula by tvrdila,
-             že se nic nenacommitovalo, kdežto pravda je, že se to neví. -->
+              commity a sloučené PR, pak řádky a aktivní dny. Jedno velké
+              číslo obrazovky odešlo s kartou hero: čtyři čísla vedle sebe
+              se nemohou hádat o to, které je hlavní, a dokument je čte
+              jako řádek účtu, ne jako reklamu.
+              Pod čísly stojí jiskra commitů po týdnech (vlna 6, G5):
+              kreslí ji kresba.js nad týdny okna, pod Já nad týdny
+              vybraného člověka, tedy přesně nad tou řadou, kterou mluví
+              hlavní číslo Commits. Popisek nad grafem proto říká, čí
+              commity to jsou.
+              Bez souboru zvenku se celý oddíl schová: nula by tvrdila,
+              že se nic nenacommitovalo, kdežto pravda je, že se to neví. -->
         <section class="dok-oddil mt3" data-p="git">
           <h2 class="dok-titulek">Summary</h2>
           <div class="souhrn-cisla mt1" data-p="souhrn">
@@ -352,55 +432,104 @@
               <div class="stat"><span class="n">15</span><span class="lbl">Active days</span></div>
             </div>
           </div>
+          <div class="mt2" data-p="souhrnGraf" hidden>
+            <span class="lbl" data-p="souhrnGrafLbl">Commits by week of the GitHub window</span>
+            <div class="dok-spark mt1" data-p="souhrnJiskra"></div>
+          </div>
         </section>
 
-        <!-- PEOPLE. Tabulka se řazením a zebrou, tři sloupce: kdo,
-             kolik commitů a kolik revizí. Čísla jsou z window.Etalon.zvenku
-             .tym() za okno souboru, tedy za JINÉ období než zbytek reportu,
-             a říká to mikropopisek o okně v oddíle GitHub.
-             Řadí se ťuknutím do hlavičky, značka řazení je šipka v hlavičce
-             a stav nese aria-sort, takže ho přečte i odečítač obrazovky.
-             Bez souboru zvenku se celý oddíl schová: prázdná tabulka
-             s hlavičkou je nábytek bez obsahu. -->
+        <!-- PEOPLE. Tabulku kreslí tabulka.js (vlna 6, G5): řazení
+              ťuknutím do hlavičky drží model, na telefonu spadne na
+              seznam pod prah 480. Řádek já se zvýrazní: jméno nese
+              data-ja, podle něj se tintem pozadí a polotučným řezem
+              pozná v obou režimech. Vedle stojí prstenec podílů
+              na commitech z kresba.js; u jediného člověka je plný kruh
+              bez informace, tak se nekreslí vůbec.
+              Pod obojím stojí součtový řádek: táž čísla čte text na
+              papíru i exporty, protože všechno čte dataReportu().
+              Čísla jsou z window.Etalon.zvenku.tym() za okno souboru,
+              tedy za JINÉ období než zbytek reportu, a říká to
+              mikropopisek v oddíle GitHub.
+              Statický opis je návrhová pravda pro galerii v režimu
+              seznam, přesný tvar předepisuje tabulka.js, oddíl GALERIE.
+              Bez souboru zvenku se celý oddíl schová: prázdná tabulka
+              s hlavičkou je nábytek bez obsahu. -->
         <section class="dok-oddil mt3" data-p="lideBlok">
           <h2 class="dok-titulek">People</h2>
-          <table class="q-tabulka tesna zebra najeti mt1">
-            <thead>
-              <tr>
-                <th class="razeni" data-akce="razeni" data-klic="jm" aria-sort="ascending">Person<span class="sip" aria-hidden="true">&uarr;</span></th>
-                <th class="razeni cislo" data-akce="razeni" data-klic="commitu">Commits<span class="sip" aria-hidden="true">&uarr;</span></th>
-                <th class="razeni cislo" data-akce="razeni" data-klic="revizi">Reviews<span class="sip" aria-hidden="true">&uarr;</span></th>
-              </tr>
-            </thead>
-            <tbody data-p="lide">
-              <tr><td>David</td><td class="cislo">18</td><td class="cislo">2</td></tr>
-              <tr><td>Max</td><td class="cislo">9</td><td class="cislo">1</td></tr>
-            </tbody>
-          </table>
+          <div class="lide-rada mt1">
+            <div class="tabulka lide-tabulka" data-p="lide">
+              <div class="tb" data-rezim="seznam">
+                <div class="tb-okno">
+                  <div class="q-polozka tb-hlavicka">
+                    <span class="tb-radice">
+                      <button type="button" class="tb-radit je-razeno" data-smer="asc"
+                              aria-label="Person, sorted ascending">Person<span class="sip" aria-hidden="true">&uarr;</span></button>
+                      <button type="button" class="tb-radit"
+                              aria-label="Commits, not sorted">Commits<span class="sip" aria-hidden="true">&uarr;</span></button>
+                      <button type="button" class="tb-radit"
+                              aria-label="Reviews, not sorted">Reviews<span class="sip" aria-hidden="true">&uarr;</span></button>
+                    </span>
+                  </div>
+                  <div class="q-seznam tb-seznam" role="list" aria-label="People in the window">
+                    <div class="q-polozka tb-polozka" role="listitem">
+                      <span class="telo">
+                        <span class="tb-hlavni"><span data-ja="1">David</span></span>
+                        <span class="druhy"><span class="tb-kus">18</span><span class="tb-oddel" aria-hidden="true">&middot;</span><span class="tb-kus">2</span></span>
+                      </span>
+                    </div>
+                    <div class="q-polozka tb-polozka" role="listitem">
+                      <span class="telo">
+                        <span class="tb-hlavni">Max</span>
+                        <span class="druhy"><span class="tb-kus">9</span><span class="tb-oddel" aria-hidden="true">&middot;</span><span class="tb-kus">1</span></span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="tb-paticka"><span class="lbl tb-pocet">2 rows</span></div>
+              </div>
+            </div>
+            <div class="dok-prstenec" data-p="lidePrstenec"></div>
+          </div>
+          <div class="list tight mt1 lide-soucet" data-p="lideSoucet">
+            <div class="row"><span class="k">Total</span><span class="v tab" data-p="lideSoucetV">27 commits &middot; 3 reviews</span></div>
+          </div>
         </section>
 
         <!-- MERGED PRS. Hotová práce první, proto oddíl stojí hned za
              lidmi a před Volume i GitHubem, kde se teprve mluví o PR
              otevřených. Pod filtrem Já se protíná i s člověkem, ne jen
-             s obdobím. Objem u PR je z celého pull requestu včetně větve,
-             tedy jiné číslo než řádky u člověka, a mikropopisek to nese.
+             s obdobím. Revize stojí jako chip (vlna 6, G5): kdo si
+             přečetl, je vidět na první pohled, "merged it alone" znamená,
+             že nikdo cizí ho nečetl. Objem u PR je z celého pull
+             requestu včetně větve, tedy jiné číslo než řádky u člověka,
+             a mikropopisek to nese.
              Prázdné období oddíl vynechá celý: nadpis nad prázdnom je šum. -->
         <section class="dok-oddil mt3" data-p="prBlok">
           <h2 class="dok-titulek">Merged PRs</h2>
           <div class="list tight mt1" data-p="prSeznam">
-            <div class="row"><span class="k">Aug 8, PR #412, acme/web, David, reviews: 2</span><span class="v tab">+1,240 / -180</span></div>
-            <div class="row"><span class="k">Aug 6, PR #398, acme/api, Max, merged it alone</span><span class="v tab">+420 / -60</span></div>
+            <div class="row"><span class="k">Aug 8, PR #412, acme/web, David <span class="q-chip mala obrys">2 reviews</span></span><span class="v tab">+1,240 / -180</span></div>
+            <div class="row"><span class="k">Aug 6, PR #398, acme/api, Max <span class="q-chip mala obrys">merged it alone</span></span><span class="v tab">+420 / -60</span></div>
           </div>
         </section>
 
-        <!-- VOLUME. Přidané a ubrané řádky a dny práce. Řádky u člověka
-             jsou JEN z výchozí větve (pravidlo 1 z tym/README.md) a říká
-             to mikropopisek pod seznamem. Když GitHub řádky teprve počítá,
-             místo čísel stojí věta: nula, která nic neříká, se jako číslo
-             nevypisuje nikdy. -->
+        <!-- VOLUME. Přidané a ubrané řádky a dny práce. Pruhy po lidech
+             (vlna 6, G5) kreslí modul nad týžmi daty: dvě stopky na
+             člověka, přidané plnou tuší a ubrané obrysem, jedna společná
+             stupnice. Řádky u člověka jsou JEN z výchozí větve (pravidlo 1
+             z tym/README.md) a říká to mikropopisek pod seznamem.
+             Když GitHub řádky teprve počítá, místo čísel i pruhů stojí
+             věta: nula, která nic neříká, se jako číslo nevypisuje nikdy. -->
         <section class="dok-oddil mt3" data-p="objemBlok">
           <h2 class="dok-titulek">Volume</h2>
-          <div class="list tight mt1" data-p="objemSeznam">
+          <div class="objem-pruhy mt1" data-p="objemPruhy">
+            <div class="legenda lbl">
+              <span class="cast"><i class="vz vz-pri"></i>added</span>
+              <span class="cast"><i class="vz vz-ubr"></i>removed</span>
+            </div>
+            <div class="pruh"><span class="jm">David</span><span class="stopy"><i class="pri" style="width:92%"></i><i class="ubr" style="width:25%"></i></span><span class="hodnota">+1,100 / -300</span></div>
+            <div class="pruh"><span class="jm">Max</span><span class="stopy"><i class="pri" style="width:35%"></i><i class="ubr" style="width:5%"></i></span><span class="hodnota">+420 / -60</span></div>
+          </div>
+          <div class="list tight mt2" data-p="objemSeznam">
             <div class="row"><span class="k">Added</span><span class="v tab">1,200</span></div>
             <div class="row"><span class="k">Removed</span><span class="v tab">340</span></div>
             <div class="row"><span class="k">Work days</span><span class="v tab">David 8, Max 6</span></div>
