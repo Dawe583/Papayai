@@ -349,8 +349,10 @@
 
   /* Logo z dsak.tech, vložené jako maska, aby se obarvilo podle skinu
      a aby náhled fungoval i po otevření z disku. Zdroj preview/logo.png. */
+  --logo-svg: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22 role=%22img%22 aria-label=%22Papayai%22%3E %3Cdefs%3E %3ClinearGradient id=%22papaya-flesh%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E %3Cstop offset=%220%22 stop-color=%22%23FFC15E%22/%3E %3Cstop offset=%220.55%22 stop-color=%22%23FF9F1C%22/%3E %3Cstop offset=%221%22 stop-color=%22%23F77F00%22/%3E %3C/linearGradient%3E %3ClinearGradient id=%22papaya-leaf%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E %3Cstop offset=%220%22 stop-color=%22%2374C69D%22/%3E %3Cstop offset=%221%22 stop-color=%22%232D6A4F%22/%3E %3C/linearGradient%3E %3CradialGradient id=%22papaya-glow%22 cx=%220.38%22 cy=%220.30%22 r=%220.75%22%3E %3Cstop offset=%220%22 stop-color=%22%23FFE29A%22 stop-opacity=%220.85%22/%3E %3Cstop offset=%220.55%22 stop-color=%22%23FFB703%22 stop-opacity=%220%22/%3E %3C/radialGradient%3E %3C/defs%3E %3Cpath d=%22M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z%22 fill=%22url(%23papaya-leaf)%22/%3E %3Cpath d=%22M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z%22 fill=%22url(%23papaya-leaf)%22/%3E %3Crect x=%2245%22 y=%227%22 width=%226%22 height=%2212%22 rx=%223%22 fill=%22%236D4C41%22/%3E %3Cpath d=%22M48 15 C 67 15 81 32 81 55 C 81 75 67 89 48 89 C 29 89 15 75 15 55 C 15 32 29 15 48 15 Z%22 fill=%22url(%23papaya-flesh)%22/%3E %3Cpath d=%22M48 15 C 67 15 81 32 81 55 C 81 75 67 89 48 89 C 29 89 15 75 15 55 C 15 32 29 15 48 15 Z%22 fill=%22url(%23papaya-glow)%22/%3E %3Ccircle cx=%2248%22 cy=%2246%22 r=%222.6%22 fill=%22%235D4037%22/%3E %3Ccircle cx=%2248%22 cy=%2257%22 r=%222.6%22 fill=%22%235D4037%22/%3E %3Ccircle cx=%2248%22 cy=%2268%22 r=%222.6%22 fill=%22%235D4037%22/%3E %3C/svg%3E");
   --logo: url("data:image/png;base64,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");
 }
+
 
 /* ============================================================
    BODY ZLOMU. Hodnoty jsou MUI createBreakpoints, výchozí sada, viz
@@ -3600,6 +3602,14 @@ body.plochy .skupina { background: var(--panel-a); }
   -webkit-mask: var(--logo) center / contain no-repeat;
   mask: var(--logo) center / contain no-repeat;
 }
+/* BAREVNÁ ZNAČKA, vlna 7. Papaja jako SVG přímo ve tváři: barvy plodu
+   nechají masku (ta je jednobarevná) a značka je čitelná jako ovoce
+   i v 28 bodech. Velikost táž jako maska, 47 procent průměru kotouče. */
+.medallion .face > svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
 
 /* PRSTENEC JE RYSKA KOTOUČE. Otáčení medailonem přeskakuje o modul dál
    (app.js, otocPrstenec) a do 20. srpna to gesto nemělo na displeji
@@ -4157,10 +4167,65 @@ textarea.psaci { resize: none; line-height: 1.55; }
   width: 73px;
   height: 73px;
 }
+/* BAREVNÁ PAPAJA NA STARTU A ZÁMKU, vlna 7. Kotouč --ink se tu NECHÁVÁ
+   jen v liště; na splashi a zámku plod stojí sám na pozadí, jak to má
+   Apple splash: ovoce, jméno, tenký průběh. Bez kotouče papaja
+   nepřetéká tmavý kruh a barvy plodu vyniknou. */
+.start.probouzeni .medallion,
+.zamek .medallion {
+  background: transparent;
+  box-shadow: none;
+}
+.start.probouzeni .medallion .face,
+.zamek .medallion .face {
+  width: 96px;
+  height: 96px;
+}
+.start.probouzeni .medallion .face > svg,
+.zamek .medallion .face > svg {
+  width: 72px;
+  height: 72px;
+}
+.start.probouzeni .medallion .ring {
+  -webkit-mask: radial-gradient(circle, transparent 0 46px, #000 47px);
+  mask: radial-gradient(circle, transparent 0 46px, #000 47px);
+}
 .start.probouzeni .medallion .logo {
   width: 36px;
   height: 36px;
   animation: none;
+}
+/* Barevná papaja na startu: větší než maska bývala, 64 bodů v kotouči
+   104, s jemným dýcháním (scale 1 na 1.04 za 1.6 s střídavě). Ambientní
+   vrstva, táž výjimka ze stropu jako pulz kontrolky a aurora. */
+.start.probouzeni .medallion .face > svg {
+  width: 64px;
+  height: 64px;
+  animation: start-dech 1.6s ease-in-out infinite alternate;
+}
+@keyframes start-dech {
+  from { transform: scale(1); }
+  to   { transform: scale(1.05); }
+}
+/* Průběh načítání: tenká linka pod jménem, plná tuše, která plyne
+   tam a zpátky. Neindikátor postupu (ten appka nezná), ale znamení
+   života; zmizí spolu s celým startem. */
+.start.probouzeni .start-pas {
+  display: block;
+  width: 132px;
+  height: 2px;
+  margin-top: var(--s2);
+  border-radius: var(--r-plny);
+  background:
+    linear-gradient(90deg, transparent, var(--ink) 45%, var(--ink) 55%, transparent)
+    no-repeat,
+    var(--rule-d);
+  background-size: 40% 100%, 100% 100%;
+  animation: start-pas 1.4s ease-in-out infinite;
+}
+@keyframes start-pas {
+  from { background-position: -40% 0, 0 0; }
+  to   { background-position: 140% 0, 0 0; }
 }
 /* Vroubkování je maska s dírou uprostřed. Poloměr díry drží stejný
    poměr ke kotouči jako v liště, tedy dvě třetiny. */
@@ -11138,6 +11203,19 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 }
 .zamek.on { display: flex; }
 .zamek .lbl { text-align: center; }
+/* AUTOMATICKÉ ODEMČENÍ, vlna 7. Zámek je teď mini-splash: papaja se
+   nadýchá ve stejném rytmu jako na startu a popisek jemně dýchá
+   krytím. Ťuknutí odemyká rovnou, bez čekání. */
+.zamek .medallion .face > svg {
+  width: 64px;
+  height: 64px;
+  animation: start-dech 1.6s ease-in-out infinite alternate;
+}
+.zamek .lbl { animation: zamek-dech 1.6s ease-in-out infinite alternate; }
+@keyframes zamek-dech {
+  from { opacity: 0.55; }
+  to   { opacity: 1; }
+}
 
 
 /* ============================================================
@@ -12069,11 +12147,9 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
   .s-uvod .znak {
     display: block;
     flex: none;
-    width: 40px;
-    height: 40px;
-    background: var(--ink);
-    -webkit-mask: var(--logo) center / contain no-repeat;
-    mask: var(--logo) center / contain no-repeat;
+    width: 56px;
+    height: 56px;
+    background: var(--logo-svg) center / contain no-repeat;
   }
 
   /* Schody přes celou šířku. Spojka mezi kroky si bere zbytek řádku
@@ -16051,7 +16127,7 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
         </div>
       </div>
 
-      <span class="lbl mt3">The medallion in the dock</span>
+      <span class="lbl mt3">The papaya in the dock</span>
       <div class="q-seznam">
         <div class="q-polozka">
           <span class="telo">
@@ -16350,7 +16426,55 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -16442,7 +16566,55 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -16556,7 +16728,55 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -16714,7 +16934,55 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -16834,7 +17102,55 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -17104,7 +17420,55 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -17504,7 +17868,55 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -17668,7 +18080,55 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
         <button data-go="hromadka" class="slot on" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -17731,7 +18191,55 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -17801,7 +18309,55 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -17941,7 +18497,55 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -18038,7 +18642,55 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -18137,7 +18789,55 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -18226,7 +18926,55 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -18301,7 +19049,55 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -18490,7 +19286,55 @@ __|</pre>
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -18602,7 +19446,55 @@ __|</pre>
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -18652,7 +19544,55 @@ __|</pre>
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -18937,7 +19877,55 @@ __|</pre>
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -19042,7 +20030,7 @@ __|</pre>
            čtení a bez něj je ťuknutí na Report sázka. -->
       <div class="deska-bok mt3" data-p="ukonyTyden"></div>
 
-      <span class="lbl mt3 pata deska-bok">Drag the medallion down to go back</span>
+      <span class="lbl mt3 pata deska-bok">Drag the papaya down to go back</span>
 
     </div>
 
@@ -19056,7 +20044,55 @@ __|</pre>
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -19394,7 +20430,55 @@ __|</pre>
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -19633,7 +20717,55 @@ __|</pre>
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -20090,7 +21222,55 @@ __|</pre>
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -20539,7 +21719,55 @@ __|</pre>
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 
   </div>
@@ -21562,7 +22790,55 @@ __|</pre>
         <button data-go="hromadka" class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
       </div>
       <i class="well-round"></i>
-      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><i class="logo"></i></i></button>
+      <button data-medailon class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
     </div>
 </div>
 </div>
@@ -22137,19 +23413,116 @@ __|</pre>
 <div class="sheet plocha" id="plocha"></div>
 <div class="zamek" id="zamek">
   <button class="medallion static" aria-label="Unlock">
-    <i class="ring"></i><i class="face"><i class="logo"></i></i>
+    <i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i>
   </button>
-  <span class="lbl">Tap the medallion</span>
+  <span class="lbl">Unlocking</span>
 </div>
 <div class="start probouzeni" id="start" aria-hidden="true">
   <div class="medallion static">
     <i class="beh"></i>
     <i class="ring"></i>
-    <i class="face"><i class="logo znak"></i></i>
+    <i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i>
   </div>
   <div class="ryty">
     <span class="jm">Papayai</span>
     <i class="rule"></i>
+    <i class="start-pas"></i>
   </div>
 </div>
 <script>
@@ -22283,6 +23656,7 @@ window.Etalon = window.Etalon || {};
   function cenikOd() {
     return {
       'Web': 0,
+      'App': 0,
       'Automatizace': 0,
       'Agent': 0,
       'Audit': 0,
@@ -25382,6 +26756,7 @@ window.Etalon = window.Etalon || {};
   var TYP_SLOVA = [
     ['Agent', /(agent|chatbot|umělá inteligence|\bai\b)/],
     ['Automatizace', /(automatizac|propojen|napojen|integrac|import|export|spisov)/],
+    ['App', /(aplikac|app\b|mobilní|ios|android|obrazovk)/],
     ['Web', /(web|e-?shop|stránk|rezervac|prezentac)/],
     ['Reklamy', /(reklam|kampaň|ppc|inzerc)/],
     ['Školení', /(školen|kurz|gramotnost|workshop)/],
@@ -25393,6 +26768,7 @@ window.Etalon = window.Etalon || {};
       pod ní rozsah. Zapéct ji sem znamená, že ji šablona nedostane pryč. */
   var SLUZBA = {
     'Web': 'web na míru',
+    'App': 'vývoj aplikace',
     'Automatizace': 'automatizace procesů',
     'Agent': 'AI agent na míru',
     'Audit': 'technický audit',
@@ -38418,7 +39794,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // nebo se založí nový, aby se kvůli první zakázce nemuselo nikam chodit.
   // ============================================================
 
-  var TYPY = ['Web', 'Automatizace', 'Agent', 'Audit', 'Školení'];
+  // App development přibyl 23. srpna (David: "do služeb co fakturujeme
+  // přidej app development"). Klíč 'App', slovo drží TYP_EN v 40-obchod.js
+  // a ceníková položka c7 (Tvorba aplikací, 96 000 od).
+  var TYPY = ['Web', 'App', 'Automatizace', 'Agent', 'Audit', 'Školení'];
 
   /** Typ práce je KLÍČ, ne text. Ukládá se do zakázky a čte ho ceník
       (nastaveni.cenik) i odhad služby v data.js, takže se nepřekládá,
@@ -42612,7 +43991,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   var TYP_EN = {
     'Web': 'Web', 'Automatizace': 'Automation', 'Agent': 'Agent',
-    'Audit': 'Audit', 'Školení': 'Training', 'Reklamy': 'Ads'
+    'Audit': 'Audit', 'Školení': 'Training', 'Reklamy': 'Ads',
+    'App': 'App development'
   };
 
   /** Neznámý klíč propadne beze změny: do pole odkud smí člověk napsat
@@ -60194,7 +61574,18 @@ window.Etalon = window.Etalon || {};
     slotyKresli();
 
     var prvni = !D.db.nastaveni.uvidel;
-    if (zamek && D.db.nastaveni.zamek && !prvni) zamek.classList.add('on');
+    if (zamek && D.db.nastaveni.zamek && !prvni) {
+      zamek.classList.add('on');
+      // AUTOMATICKÉ ODEMČENÍ, vlna 7. Zámek ve webu není bezpečnost,
+      // je to brána: David nechce ťukat, když je přihlášený. Papaja
+      // na zámku se nadýchá a po chvíli se appka otevře sama; ťuknutí
+      // zůstává jako okamžitá zkratka (posluchač výš). Doba je dvojnásobek
+      // dechu na startu, aby se obě brány nechodily ve stejném rytmu.
+      clearTimeout(zamek.__auto);
+      zamek.__auto = setTimeout(function () {
+        if (zamek.classList.contains('on')) odemkni();
+      }, 1600);
+    }
 
     var zacatek = (location.hash || '').replace('#', '').split(':');
     jdi(prvniPohled(prvni, zacatek[0]), zacatek[1]);

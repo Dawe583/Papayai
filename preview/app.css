@@ -284,6 +284,19 @@ body.offline .jen-online { opacity: 0.35; pointer-events: none; }
 }
 .zamek.on { display: flex; }
 .zamek .lbl { text-align: center; }
+/* AUTOMATICKÉ ODEMČENÍ, vlna 7. Zámek je teď mini-splash: papaja se
+   nadýchá ve stejném rytmu jako na startu a popisek jemně dýchá
+   krytím. Ťuknutí odemyká rovnou, bez čekání. */
+.zamek .medallion .face > svg {
+  width: 64px;
+  height: 64px;
+  animation: start-dech 1.6s ease-in-out infinite alternate;
+}
+.zamek .lbl { animation: zamek-dech 1.6s ease-in-out infinite alternate; }
+@keyframes zamek-dech {
+  from { opacity: 0.55; }
+  to   { opacity: 1; }
+}
 
 
 /* ============================================================

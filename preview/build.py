@@ -30,6 +30,15 @@ SESTAVENI = "100"
 # na displeji.
 JMENO = "Papayai"
 
+# Značka appky: papaja, svisle symetrická, barevná (preview/logo.svg).
+# Čte se ze souboru a vkládá přímo do všech tváří medailonu, startu
+# i zámku; když soubor chybí, sestavení nespadne, jen značka chybí.
+# Maska z PNG zůstává ve --logo pro cesty, které kreslí jednobarevně.
+try:
+    LOGO_SVG = (pathlib.Path("preview") / "logo.svg").read_text(encoding="utf-8")
+except Exception:
+    LOGO_SVG = ""
+
 # Jména vymyšlených klientů, která v repozitáři bývala. Seznam tu zůstává
 # jako zákaz, ne jako očekávání: dřív se hlídalo, že v appce nejsou a
 # v galerii jsou, protože referenční list se na prázdných obrazovkách
@@ -40,8 +49,7 @@ JMENO = "Papayai"
 # Galerie tím zchudla a je to skutečná ztráta, přiznaná v preview/check.js.
 # Zkušební data ke zkouškám se vyrábějí za běhu ve vyrobData()
 # v preview/projdi.js a do žádného sestavení se nedostanou.
-UKAZKOVE = ("Galochrom", "MedicalStore", "Ippa Caffe",
-            "Autoservis Topinka", "Ergosenc")
+UKAZKOVE = ("Galochrom", "MedicalStore", "Ippa Caffe", "Autoservis Topinka", "Ergosenc")
 
 # ============================================================
 # SPOLEČNÉ
@@ -108,44 +116,87 @@ OBRAZOVKY = [
 # Rozdělení galerie do sekcí. Jména sekcí jdou podle docs/11-pojmenovani.md,
 # takže se nadpis v galerii shoduje s tím, co je vidět v liště a v nabídce.
 SEKCE = [
-    ("Every day", "What I look at every day. Home opens first and sums it "
-                   "all up at once, Cash answers the money question, the menu "
-                   "sits under the medallion.",
-     ["36-prehled", "09-kasa", "02-nabidka"]),
-    ("Jobs", "A job is created, moved through phases and paid off. Hour "
-             "tracking is gone entirely; a job runs on price, phase and deadline.",
-     ["04-zakazky", "05-zakazka", "06-nova-zakazka"]),
-    ("Money", "Stage two. Cash is counted from payments, the VAT threshold "
-              "watches the calendar year and the invoice draft falls out of it. "
-              "The year and the draft are sheets of Cash, not screens of their own.",
-     ["14-kasa-rok", "15-faktura"]),
-    ("Runway", "Predictable income, the main pain according to 05-vyzkum.md. "
-               "Days left, the weighted pipeline and the deadlines work flows from. "
-               "Audit is a section of Runway and Scenarios its sheet.",
-     ["23-vyhled", "28-scenarios", "24-terminy"]),
-    ("Calendar", "Everything that is coming: job phases and deadlines, "
-                 "invoice due dates, promises given and findings from the Radar. "
-                 "One month at a time, with an .ics export for the phone calendar.",
-     ["37-kalendar"]),
-    ("Capture", "Stage three. The most used thing in the whole app, the Inbox "
-                "it fills, and search across everything.",
-     ["10-zapis", "11-hromadka", "12-hledani"]),
-    ("Sales", "Stage four. Who the client is, what I promised and which "
-              "proposal lies unanswered.",
-     ["17-klienti", "18-klient", "19-nabidky", "20-sliby", "26-radar", "27-outreach"]),
-    ("Team", "The roster, who does what, a report for a period and actions in "
-             "one tap. Both table and report are built from work already in the "
-             "device; no new data is made for them.",
-     ["29-board", "30-report", "31-ukony", "32-github", "33-pripojeni",
-      "34-prihlaseni"]),
-    ("Frame", "First run, data backup and settings. This is not a module, "
-              "it is the frame around everything else.",
-     ["21-uvod", "22-data", "13-nastaveni"]),
-    ("Library", "A sample book of components from MUI 9.3.1 and HeroUI 2.4.26, "
-                "rewritten into Papayai tokens. Not an app screen: a place where "
-                "a component is seen before anyone uses it, and where it shows "
-                "that it has drifted from the rest of the system.",
-     ["35-knihovna"]),
+    (
+        "Every day",
+        "What I look at every day. Home opens first and sums it "
+        "all up at once, Cash answers the money question, the menu "
+        "sits under the papaya.",
+        ["36-prehled", "09-kasa", "02-nabidka"],
+    ),
+    (
+        "Jobs",
+        "A job is created, moved through phases and paid off. Hour "
+        "tracking is gone entirely; a job runs on price, phase and deadline.",
+        ["04-zakazky", "05-zakazka", "06-nova-zakazka"],
+    ),
+    (
+        "Money",
+        "Stage two. Cash is counted from payments, the VAT threshold "
+        "watches the calendar year and the invoice draft falls out of it. "
+        "The year and the draft are sheets of Cash, not screens of their own.",
+        ["14-kasa-rok", "15-faktura"],
+    ),
+    (
+        "Runway",
+        "Predictable income, the main pain according to 05-vyzkum.md. "
+        "Days left, the weighted pipeline and the deadlines work flows from. "
+        "Audit is a section of Runway and Scenarios its sheet.",
+        ["23-vyhled", "28-scenarios", "24-terminy"],
+    ),
+    (
+        "Calendar",
+        "Everything that is coming: job phases and deadlines, "
+        "invoice due dates, promises given and findings from the Radar. "
+        "One month at a time, with an .ics export for the phone calendar.",
+        ["37-kalendar"],
+    ),
+    (
+        "Capture",
+        "Stage three. The most used thing in the whole app, the Inbox "
+        "it fills, and search across everything.",
+        ["10-zapis", "11-hromadka", "12-hledani"],
+    ),
+    (
+        "Sales",
+        "Stage four. Who the client is, what I promised and which "
+        "proposal lies unanswered.",
+        [
+            "17-klienti",
+            "18-klient",
+            "19-nabidky",
+            "20-sliby",
+            "26-radar",
+            "27-outreach",
+        ],
+    ),
+    (
+        "Team",
+        "The roster, who does what, a report for a period and actions in "
+        "one tap. Both table and report are built from work already in the "
+        "device; no new data is made for them.",
+        [
+            "29-board",
+            "30-report",
+            "31-ukony",
+            "32-github",
+            "33-pripojeni",
+            "34-prihlaseni",
+        ],
+    ),
+    (
+        "Frame",
+        "First run, data backup and settings. This is not a module, "
+        "it is the frame around everything else.",
+        ["21-uvod", "22-data", "13-nastaveni"],
+    ),
+    (
+        "Library",
+        "A sample book of components from MUI 9.3.1 and HeroUI 2.4.26, "
+        "rewritten into Papayai tokens. Not an app screen: a place where "
+        "a component is seen before anyone uses it, and where it shows "
+        "that it has drifted from the rest of the system.",
+        ["35-knihovna"],
+    ),
 ]
 
 # Vysunuté plochy. Klíč souboru, jméno plochy, popisek.
@@ -187,11 +238,26 @@ def nacti(stem: str) -> str:
 # Výchozí obsazení lišty, zleva doprava. V appce ho přepíše app.js podle
 # nastavení, tohle je start a zároveň to, co vidí galerie.
 SLOTY = [
-    ("zakazky", "Jobs", '<path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/>'),
-    ("vyhled", "Runway", '<path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/>'),
-    ("kasa", "Cash", '<path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/>'),
-    ("hromadka", "Capture",
-     '<path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/>'),
+    (
+        "zakazky",
+        "Jobs",
+        '<path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/>',
+    ),
+    (
+        "vyhled",
+        "Runway",
+        '<path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/>',
+    ),
+    (
+        "kasa",
+        "Cash",
+        '<path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/>',
+    ),
+    (
+        "hromadka",
+        "Capture",
+        '<path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/>',
+    ),
 ]
 
 
@@ -199,34 +265,47 @@ def slot(kam, jmeno, ikona, aktivni, prochozi):
     tridy = "slot on" if kam == aktivni else "slot"
     atr = ' data-go="%s"' % kam if prochozi else ""
     aria = ' aria-current="page"' if kam == aktivni else ""
-    return ('<button%s class="%s"%s>'
-            '<svg width="20" height="20" viewBox="0 0 24 24">%s</svg>'
-            '<span class="nm">%s</span></button>' % (atr, tridy, aria, ikona, jmeno))
+    return (
+        '<button%s class="%s"%s>'
+        '<svg width="20" height="20" viewBox="0 0 24 24">%s</svg>'
+        '<span class="nm">%s</span></button>' % (atr, tridy, aria, ikona, jmeno)
+    )
 
 
 def dock(aktivni: str, prochozi: bool) -> str:
     kusy = [slot(k, j, i, aktivni, prochozi) for k, j, i in SLOTY]
     # Popisek nese i druhou tvář medailonu, tedy tažení nahoru na úkony.
     # Musí být stejný jako ten, který si lišta překresluje v app.js.
-    medailon = ('<button%s class="medallion" '
-                'aria-label="Main menu, arrow up for actions">'
-                '<i class="ring"></i><i class="face"><i class="logo"></i></i>'
-                '</button>' % (' data-medailon' if prochozi else ''))
-    return ('<div class="dock"%s>\n'
-            '      <i class="dock-rule"></i>\n'
-            '      <div class="slots">\n        %s\n        <span class="hole"></span>\n'
-            '        %s\n      </div>\n'
-            '      <i class="well-round"></i>\n      %s\n    </div>'
-            % (' data-slot="%s"' % aktivni if aktivni else "",
-               "\n        ".join(kusy[:2]), "\n        ".join(kusy[2:]), medailon))
+    medailon = (
+        '<button%s class="medallion" '
+        'aria-label="Main menu, arrow up for actions">'
+        '<i class="ring"></i><i class="face">%s</i>'
+        "</button>" % (" data-medailon" if prochozi else "", LOGO_SVG)
+    )
+    return (
+        '<div class="dock"%s>\n'
+        '      <i class="dock-rule"></i>\n'
+        '      <div class="slots">\n        %s\n        <span class="hole"></span>\n'
+        "        %s\n      </div>\n"
+        '      <i class="well-round"></i>\n      %s\n    </div>'
+        % (
+            ' data-slot="%s"' % aktivni if aktivni else "",
+            "\n        ".join(kusy[:2]),
+            "\n        ".join(kusy[2:]),
+            medailon,
+        )
+    )
 
 
 def rozbal_listu(frag: str, prochozi: bool) -> str:
     """Nahradí <div class="dock" data-slot="x"></div> celou lištou."""
+
     def nahrad(m):
         return dock(m.group(1) or "", prochozi)
-    return re.sub(r'<div class="dock"(?:\s+data-slot="([a-z-]+)")?\s*></div>',
-                  nahrad, frag)
+
+    return re.sub(
+        r'<div class="dock"(?:\s+data-slot="([a-z-]+)")?\s*></div>', nahrad, frag
+    )
 
 
 def moduly_z_dat() -> list:
@@ -241,13 +320,19 @@ def moduly_z_dat() -> list:
 def moduly_z_fragmentu() -> list:
     """Totéž ze statického opisu v 02-nabidka.html."""
     frag = nacti("02-nabidka")
-    mrizka = re.search(r'<div class="mods[^"]*"[^>]*>(.*?)\n      </div>',
-                       frag, flags=re.S)
+    mrizka = re.search(
+        r'<div class="mods[^"]*"[^>]*>(.*?)\n      </div>', frag, flags=re.S
+    )
     if not mrizka:
         return []
-    return [(jm, kam) for kam, jm in re.findall(
-        r'<button class="mod" data-go="([a-z]+)">.*?<span class="lbl">([^<]+)</span>',
-        mrizka.group(1), flags=re.S)]
+    return [
+        (jm, kam)
+        for kam, jm in re.findall(
+            r'<button class="mod" data-go="([a-z]+)">.*?<span class="lbl">([^<]+)</span>',
+            mrizka.group(1),
+            flags=re.S,
+        )
+    ]
 
 
 def zkontroluj_nabidku() -> tuple:
@@ -279,16 +364,21 @@ def zkontroluj_nabidku() -> tuple:
     if not frag:
         return (["mřížka .mods se v 02-nabidka.html nenašla"], [])
 
-    chyby = ["přebývá ve fragmentu: %s (%s)" % (jm, kam)
-             for jm, kam in frag if (jm, kam) not in data]
+    chyby = [
+        "přebývá ve fragmentu: %s (%s)" % (jm, kam)
+        for jm, kam in frag
+        if (jm, kam) not in data
+    ]
 
     # Pořadí se porovnává jen na tom, co mají oba seznamy. Modul, který
     # ve fragmentu ještě není, pořadí zbytku nemíchá.
     spolecne_data = [m for m in data if m in frag]
     spolecne_frag = [m for m in frag if m in data]
     if spolecne_data != spolecne_frag:
-        chyby.append("stejné položky, jiné pořadí: %s vs %s"
-                     % ([j for j, _ in spolecne_data], [j for j, _ in spolecne_frag]))
+        chyby.append(
+            "stejné položky, jiné pořadí: %s vs %s"
+            % ([j for j, _ in spolecne_data], [j for j, _ in spolecne_frag])
+        )
     if chyby:
         chyby.insert(0, "nabídka v galerii nesedí s Etalon.data.MODULY")
 
@@ -348,19 +438,23 @@ def psane_pres_promennou(zdroj: str) -> set:
     appka na jeho místě nemá co ukázat: přesně tím se prázdné stavy
     rozbily v 5ea563f. Za psaný se proto počítá teprve ten slot, do
     jehož proměnné se dál doopravdy píše obsah."""
-    VAZBA = re.compile(r"\b(?:var|let|const)\s+([A-Za-z_$][\w$]*)\s*=\s*"
-                       r"[pq]\(\s*[\w.]+\s*,\s*'([^']+)'\s*\)\s*;")
+    VAZBA = re.compile(
+        r"\b(?:var|let|const)\s+([A-Za-z_$][\w$]*)\s*=\s*"
+        r"[pq]\(\s*[\w.]+\s*,\s*'([^']+)'\s*\)\s*;"
+    )
     klice = set()
     for m in VAZBA.finditer(zdroj):
         jmeno, klic = m.group(1), m.group(2)
         # Hledá se jen do konce funkce, ve které vazba stojí. Stejné jméno
         # proměnné, typicky host, nese skoro každá kreslicí funkce v modulu.
         konec = zdroj.find("\n  function ", m.end())
-        telo = zdroj[m.end():konec if konec > 0 else len(zdroj)]
+        telo = zdroj[m.end() : konec if konec > 0 else len(zdroj)]
         n = re.escape(jmeno)
-        zapis = (r"\b%s\s*\.\s*(?:textContent|innerHTML)\s*=(?!=)"
-                 r"|(?:seznam|slozeni|radek)\(\s*%s\b"
-                 r"|\b%s\s*\.\s*(?:appendChild|insertAdjacentHTML|replaceChildren)\(") % (n, n, n)
+        zapis = (
+            r"\b%s\s*\.\s*(?:textContent|innerHTML)\s*=(?!=)"
+            r"|(?:seznam|slozeni|radek)\(\s*%s\b"
+            r"|\b%s\s*\.\s*(?:appendChild|insertAdjacentHTML|replaceChildren)\("
+        ) % (n, n, n)
         if re.search(zapis, telo):
             klice.add(klic)
     return klice
@@ -377,18 +471,29 @@ def psane_sloty() -> set:
     Stejně tak slot, ze kterého si modul text zase čte. To není ukázka,
     ale výchozí hodnota: typ práce a způsob ceny ve formuláři nové
     zakázky stojí ve fragmentu proto, že se z nich zakázka zakládá."""
-    zdroje = sorted((PREVIEW / "moduly").glob("*.js")) if (PREVIEW / "moduly").exists() else []
+    zdroje = (
+        sorted((PREVIEW / "moduly").glob("*.js"))
+        if (PREVIEW / "moduly").exists()
+        else []
+    )
     zdroj = "".join(p.read_text(encoding="utf-8") for p in zdroje)
     if (PREVIEW / "app.js").exists():
         zdroj += (PREVIEW / "app.js").read_text(encoding="utf-8")
     klice = set()
-    for vzor in (r"pis\w*\(\s*[\w.]+\s*,\s*'([^']+)'",
-                 r"(?:slozeni|seznam)\(\s*[pq]\(\s*(?:[\w.]+\s*,\s*)?'([^']+)'",
-                 r"[pq]\(\s*(?:[\w.]+\s*,\s*)?'([^']+)'\s*\)\s*\.\s*(?:textContent|innerHTML)\s*="):
+    for vzor in (
+        r"pis\w*\(\s*[\w.]+\s*,\s*'([^']+)'",
+        r"(?:slozeni|seznam)\(\s*[pq]\(\s*(?:[\w.]+\s*,\s*)?'([^']+)'",
+        r"[pq]\(\s*(?:[\w.]+\s*,\s*)?'([^']+)'\s*\)\s*\.\s*(?:textContent|innerHTML)\s*=",
+    ):
         klice |= set(re.findall(vzor, zdroj, flags=re.S))
     klice |= psane_pres_promennou(zdroj)
-    ctene = set(re.findall(r"[pq]\(\s*(?:[\w.]+\s*,\s*)?'([^']+)'\s*\)\s*\.\s*textContent(?!\s*=)",
-                           zdroj, flags=re.S))
+    ctene = set(
+        re.findall(
+            r"[pq]\(\s*(?:[\w.]+\s*,\s*)?'([^']+)'\s*\)\s*\.\s*textContent(?!\s*=)",
+            zdroj,
+            flags=re.S,
+        )
+    )
     return klice - ctene
 
 
@@ -404,6 +509,7 @@ def bez_ukazky(frag: str, psane: set) -> str:
     předvyplněná políčka. Slot, ve kterém je zanořený další slot, drží
     konstrukci, ne obsah, a slot bez jediného písmene je kresba (třeba
     čárky průběhu zvuku), takže se obojí nechává být."""
+
     def bez_ukazkovych_atributu(m):
         # Ukázka není jen text mezi značkami. Předvyplněná políčka nesou
         # hodnotu v atributu a odkaz na klienta má v href jeho adresu,
@@ -424,7 +530,7 @@ def bez_ukazky(frag: str, psane: set) -> str:
         rozsah = telo_znacky(frag, m.start())
         if not rozsah:
             continue
-        vnitrek = frag[rozsah[0]:rozsah[1]]
+        vnitrek = frag[rozsah[0] : rozsah[1]]
         if 'data-p="' in vnitrek:
             continue
         if not re.sub(r"<[^>]*>", "", vnitrek).strip():
@@ -439,8 +545,9 @@ def vyrez_obrazovku(frag: str):
     """Vrátí (vlastní styl, obsah .screen i s jeho třídami)."""
     styl = "\n".join(re.findall(r"<style>(.*?)</style>", frag, flags=re.S))
     telo = re.sub(r"<style>.*?</style>", "", frag, flags=re.S)
-    m = re.search(r'<div class="phone">\s*(<div class="screen.*</div>)\s*</div>',
-                  telo, flags=re.S)
+    m = re.search(
+        r'<div class="phone">\s*(<div class="screen.*</div>)\s*</div>', telo, flags=re.S
+    )
     return styl, (m.group(1) if m else telo).strip()
 
 
@@ -464,12 +571,16 @@ REJSTRIK = """<div class="screen rejstrik">
 
 PLOCHA = """<div class="sheet plocha" id="plocha"></div>"""
 
-ZAMEK = """<div class="zamek" id="zamek">
+ZAMEK = (
+    """<div class="zamek" id="zamek">
   <button class="medallion static" aria-label="Unlock">
-    <i class="ring"></i><i class="face"><i class="logo"></i></i>
+    <i class="ring"></i><i class="face">"""
+    + LOGO_SVG
+    + """</i>
   </button>
-  <span class="lbl">Tap the medallion</span>
+  <span class="lbl">Unlocking</span>
 </div>"""
+)
 
 # Než doběhne úložiště. Jediný ukazatel načítání v celé appce.
 #
@@ -481,17 +592,24 @@ ZAMEK = """<div class="zamek" id="zamek">
 # Medailon je tatáž součástka, jakou appka nese v liště, jen zvětšená:
 # stejné značky, stejné třídy, velikost přepisuje etalon.css. Kdyby se
 # tady kreslil vlastní kroužek, měl by přístroj dva různé medailony.
-START = """<div class="start probouzeni" id="start" aria-hidden="true">
+START = (
+    """<div class="start probouzeni" id="start" aria-hidden="true">
   <div class="medallion static">
     <i class="beh"></i>
     <i class="ring"></i>
-    <i class="face"><i class="logo znak"></i></i>
+    <i class="face">"""
+    + LOGO_SVG
+    + """</i>
   </div>
   <div class="ryty">
-    <span class="jm">""" + JMENO + """</span>
+    <span class="jm">"""
+    + JMENO
+    + """</span>
     <i class="rule"></i>
+    <i class="start-pas"></i>
   </div>
 </div>"""
+)
 
 
 def osivo_nalezy() -> str:
@@ -531,8 +649,10 @@ def skript_skinu() -> str:
     zdroj = (PREVIEW / "data.js").read_text(encoding="utf-8")
     klic = re.search(r"var KLIC = '([^']+)'", zdroj)
     if not klic:
-        raise SystemExit("build.py: klíč úložiště nejde vytáhnout z preview/data.js "
-                         "(hledá se \"var KLIC = '...'\"), inline skript skinu by mířil vedle")
+        raise SystemExit(
+            "build.py: klíč úložiště nejde vytáhnout z preview/data.js "
+            "(hledá se \"var KLIC = '...'\"), inline skript skinu by mířil vedle"
+        )
     return """<script>
 (function () {
   try {
@@ -558,7 +678,7 @@ def vyrez_plochu(frag: str) -> str:
     if not m:
         return ""
     rozsah = telo_znacky(frag, m.start())
-    return frag[rozsah[0]:rozsah[1]].strip() if rozsah else ""
+    return frag[rozsah[0] : rozsah[1]].strip() if rozsah else ""
 
 
 def sestav_appku(css: str) -> str:
@@ -571,8 +691,10 @@ def sestav_appku(css: str) -> str:
         styl, obrazovka = vyrez_obrazovku(propoj(stem, bez_ukazky(frag, psane)))
         if styl.strip():
             styly.append(styl.strip())
-        pohledy.append('<div class="view" data-view="%s" data-nazev="%s">\n%s\n</div>'
-                       % (jmeno, nazev, obrazovka))
+        pohledy.append(
+            '<div class="view" data-view="%s" data-nazev="%s">\n%s\n</div>'
+            % (jmeno, nazev, obrazovka)
+        )
 
     # Vysunuté plochy. Jdou do <template>, tedy do značek, které prohlížeč
     # nevykreslí a modul si z nich vezme obsah, až se plocha otevře. Styl
@@ -585,16 +707,19 @@ def sestav_appku(css: str) -> str:
         styl, telo = vyrez_obrazovku(bez_ukazky(frag, psane))
         if styl.strip():
             styly.append(styl.strip())
-        sablony.append('<template data-plocha="%s">\n%s\n</template>'
-                       % (jmeno, vyrez_plochu(telo)))
+        sablony.append(
+            '<template data-plocha="%s">\n%s\n</template>' % (jmeno, vyrez_plochu(telo))
+        )
 
     radky = "\n".join(
         '        <div class="row" data-go="%s"><span class="k">'
         '<i class="cislo">%02d</i>%s</span></div>' % (jmeno, i + 1, nazev)
         for i, (_, jmeno, nazev) in enumerate(OBRAZOVKY)
     )
-    pohledy.append('<div class="view" data-view="rejstrik" data-nazev="Index">\n%s\n</div>'
-                   % (REJSTRIK % (radky, dock("", True))))
+    pohledy.append(
+        '<div class="view" data-view="rejstrik" data-nazev="Index">\n%s\n</div>'
+        % (REJSTRIK % (radky, dock("", True)))
+    )
 
     def cti(jmeno):
         c = PREVIEW / jmeno
@@ -608,11 +733,19 @@ def sestav_appku(css: str) -> str:
     # Lenis je přibalený v preview/lenis/ (viz tamní README.md), žádné CDN:
     # appka je offline a pro kód nesmí na síť. Odkaz na mapu se odřízne,
     # mapa v sestavení není a devtools by ji marně hledaly.
-    lenis = "\n".join(r for r in cti("lenis/lenis.min.js").splitlines()
-                      if not r.startswith("//# sourceMappingURL"))
-    moduly = sorted((PREVIEW / "moduly").glob("*.js")) if (PREVIEW / "moduly").exists() else []
+    lenis = "\n".join(
+        r
+        for r in cti("lenis/lenis.min.js").splitlines()
+        if not r.startswith("//# sourceMappingURL")
+    )
+    moduly = (
+        sorted((PREVIEW / "moduly").glob("*.js"))
+        if (PREVIEW / "moduly").exists()
+        else []
+    )
     skripty = "\n".join(
-        [lenis] +
+        [lenis]
+        +
         # ucet.js je nářadí vedle gh.js: síť a trezor, žádná kresba.
         # Musí stát před moduly, protože 74-ucet.js se na window.Etalon.ucet
         # ptá při prvním vykreslení, a před app.js, protože brána v něm
@@ -631,12 +764,25 @@ def sestav_appku(css: str) -> str:
         # kresba.js a tabulka.js si ho berou pro bublinu a pro hlavičku
         # tabulky, povel.js si bere obojí. Prázdný soubor je dovolený
         # stav, cti() vrátí prázdno a sestavení projde.
-        [cti(j) for j in ("data.js", "gh.js", "ucet.js", "sklad.js", "zvuk.js",
-                          "pohyb.js", "qr.js", "sablony.js",
-                          "soucastky.js", "kresba.js", "tabulka.js",
-                          "povel.js")] +
-        [m.read_text(encoding="utf-8") for m in moduly] +
-        [cti("app.js")]
+        [
+            cti(j)
+            for j in (
+                "data.js",
+                "gh.js",
+                "ucet.js",
+                "sklad.js",
+                "zvuk.js",
+                "pohyb.js",
+                "qr.js",
+                "sablony.js",
+                "soucastky.js",
+                "kresba.js",
+                "tabulka.js",
+                "povel.js",
+            )
+        ]
+        + [m.read_text(encoding="utf-8") for m in moduly]
+        + [cti("app.js")]
     )
 
     return """<!doctype html>
@@ -693,11 +839,25 @@ window.Etalon.zvenkuOsivo = %s;
 </script>
 </body>
 </html>
-""" % (JMENO, JMENO, css, cti("pohyb.css"), cti("app.css"), "\n".join(styly),
-       cti("print.css"),
-       skript_skinu(), DEFS,
-       "\n\n".join(pohledy) + "\n\n" + "\n".join(sablony), PLOCHA, ZAMEK, START,
-       SESTAVENI, JMENO, osivo_nalezy(), skripty)
+""" % (
+        JMENO,
+        JMENO,
+        css,
+        cti("pohyb.css"),
+        cti("app.css"),
+        "\n".join(styly),
+        cti("print.css"),
+        skript_skinu(),
+        DEFS,
+        "\n\n".join(pohledy) + "\n\n" + "\n".join(sablony),
+        PLOCHA,
+        ZAMEK,
+        START,
+        SESTAVENI,
+        JMENO,
+        osivo_nalezy(),
+        skripty,
+    )
 
 
 # ============================================================
@@ -707,8 +867,8 @@ window.Etalon.zvenkuOsivo = %s;
 GALERIE_CSS = """
 .wrap { max-width: 1240px; margin: 0 auto; padding: 72px 28px 120px; }
 .head { text-align: center; margin-bottom: 96px; }
-.head .mark { width: 46px; height: 46px; margin: 0 auto 26px; background: var(--ink);
-  -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
+.head .mark { width: 56px; height: 56px; margin: 0 auto 26px;
+  background: var(--logo-svg) center / contain no-repeat; }
 .head h1 { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500;
   font-size: clamp(44px, 7vw, 68px); line-height: 1.02; letter-spacing: -0.015em; text-shadow: var(--engrave); }
 .head p { color: var(--ink-2); max-width: 520px; margin: 20px auto 0; font-size: 15px; }
@@ -788,10 +948,10 @@ GALERIE = """
 <div class="cell">
   <div class="demo">
     <button class="medallion static nahrava" aria-label="Main menu">
-      <i class="ring"></i><i class="face"><i class="logo"></i></i>
+      <i class="ring"></i><i class="face">PAPAYA</i>
     </button>
   </div>
-  <div class="nm">Medallion</div>
+  <div class="nm">Papaya</div>
   <div class="dsc">The only permanently raised object. The ring turns while a note is held.</div>
 </div>
 <div class="cell">
@@ -866,8 +1026,10 @@ POZNAMKY = """
 </ul>
 """
 
-SWATCHES = "".join('<i style="background:%s"></i>' % c
-                   for c in ("#000", "#1e1e1e", "#6b6b6b", "#a8a8a8", "#d6d6d6", "#fff"))
+SWATCHES = "".join(
+    '<i style="background:%s"></i>' % c
+    for c in ("#000", "#1e1e1e", "#6b6b6b", "#a8a8a8", "#d6d6d6", "#fff")
+)
 
 
 def sestav_galerii(css: str) -> str:
@@ -877,19 +1039,25 @@ def sestav_galerii(css: str) -> str:
         for stem in polozky:
             frag = nacti(stem)
             if frag:
-                telo.append('<div class="phone-slot">\n<div class="ram">%s</div>\n'
-                            '<p class="slot-cap">%s</p>\n</div>'
-                            % (rozbal_listu(frag, False), POPISKY.get(stem, stem)))
+                telo.append(
+                    '<div class="phone-slot">\n<div class="ram">%s</div>\n'
+                    '<p class="slot-cap">%s</p>\n</div>'
+                    % (rozbal_listu(frag, False), POPISKY.get(stem, stem))
+                )
         if telo:
-            kusy.append('<section class="sect">\n<h2>%s</h2>\n<p class="sub">%s</p>\n'
-                        '<div class="line"></div>\n<div class="phones">\n%s\n</div>\n</section>'
-                        % (nadpis, popis, "\n".join(telo)))
+            kusy.append(
+                '<section class="sect">\n<h2>%s</h2>\n<p class="sub">%s</p>\n'
+                '<div class="line"></div>\n<div class="phones">\n%s\n</div>\n</section>'
+                % (nadpis, popis, "\n".join(telo))
+            )
 
-    kusy.append('<section class="sect">\n<h2>Components</h2>\n'
-                '<p class="sub">The catalogue is short on purpose. Most of what is '
-                'in the app is not a component, it is text on a panel.</p>\n'
-                '<div class="line"></div>\n<div class="gal">%s</div>\n</section>'
-                % GALERIE.replace("SWATCHES", SWATCHES))
+    kusy.append(
+        '<section class="sect">\n<h2>Components</h2>\n'
+        '<p class="sub">The catalogue is short on purpose. Most of what is '
+        "in the app is not a component, it is text on a panel.</p>\n"
+        '<div class="line"></div>\n<div class="gal">%s</div>\n</section>'
+        % GALERIE.replace("SWATCHES", SWATCHES).replace("PAPAYA", LOGO_SVG)
+    )
 
     return """<!doctype html>
 <html lang="en">
@@ -949,9 +1117,18 @@ def sestav_galerii(css: str) -> str:
 </script>
 </body>
 </html>
-""" % (JMENO, css, (PREVIEW / "pohyb.css").read_text(encoding="utf-8")
-       if (PREVIEW / "pohyb.css").exists() else "",
-       GALERIE_CSS, DEFS, JMENO, "\n\n".join(kusy), POZNAMKY)
+""" % (
+        JMENO,
+        css,
+        (PREVIEW / "pohyb.css").read_text(encoding="utf-8")
+        if (PREVIEW / "pohyb.css").exists()
+        else "",
+        GALERIE_CSS,
+        DEFS,
+        JMENO,
+        "\n\n".join(kusy),
+        POZNAMKY,
+    )
 
 
 # ============================================================
@@ -980,8 +1157,9 @@ def orazitkuj_obsluhu(app: str) -> str:
         return ""
     otisk = hashlib.sha256(app.encode("utf-8")).hexdigest()[:12]
     puvodni = sw.read_text(encoding="utf-8")
-    novy = re.sub(r"const KES = '[^']*';",
-                  "const KES = 'etalon-%s';" % otisk, puvodni, count=1)
+    novy = re.sub(
+        r"const KES = '[^']*';", "const KES = 'etalon-%s';" % otisk, puvodni, count=1
+    )
     if novy != puvodni:
         sw.write_text(novy, encoding="utf-8")
     return otisk
@@ -1018,14 +1196,17 @@ def zkontroluj_zapsane(cesty) -> list:
             continue
         for i, radek in enumerate(cesta.read_text(encoding="utf-8").splitlines(), 1):
             if znacka.match(radek):
-                potize.append("%s:%d nese znak sloučení: %s"
-                              % (cesta.relative_to(ROOT), i, radek[:40]))
+                potize.append(
+                    "%s:%d nese znak sloučení: %s"
+                    % (cesta.relative_to(ROOT), i, radek[:40])
+                )
 
     sw = ROOT / "sw.js"
     if sw.exists():
         try:
-            hotovo = subprocess.run(["node", "--check", str(sw)],
-                                    capture_output=True, text=True)
+            hotovo = subprocess.run(
+                ["node", "--check", str(sw)], capture_output=True, text=True
+            )
         except (OSError, ValueError):
             print("syntaxe sw.js: neověřeno, node na tomhle stroji není")
         else:
@@ -1049,8 +1230,7 @@ def zkontroluj_zapsane(cesty) -> list:
 # součástkách a musí je umět přebít; před grafy proto, že kresba dat je
 # nejvyšší vrstva a nesmí ji přebít nic, jinak by graf vypadal jinak
 # podle toho, co kolem něj na obrazovce stojí.
-VRSTVY = ("etalon.css", "knihovna.css", "tabulka.css", "povel.css",
-           "grafy.css")
+VRSTVY = ("etalon.css", "knihovna.css", "tabulka.css", "povel.css", "grafy.css")
 
 
 def slozeny_styl() -> str:
@@ -1061,8 +1241,10 @@ def slozeny_styl() -> str:
         soubor = PREVIEW / jmeno
         if not soubor.exists():
             continue
-        kusy.append("/* ===== vrstva %s ===== */\n%s"
-                    % (jmeno, soubor.read_text(encoding="utf-8")))
+        kusy.append(
+            "/* ===== vrstva %s ===== */\n%s"
+            % (jmeno, soubor.read_text(encoding="utf-8"))
+        )
     return "\n\n".join(kusy)
 
 
@@ -1080,6 +1262,7 @@ def kam_sestavit() -> pathlib.Path:
     pracovní, ne nasaditelná: obsluha sw.js se razítkuje podle appky
     v kořeni a razítko z vedlejší cesty by keši lhalo."""
     import os
+
     kam = os.environ.get("PAPAYAI_OUT", "").strip()
     if not kam:
         return ROOT
@@ -1124,8 +1307,11 @@ def main() -> int:
     if chybi:
         print("chybí fragmenty: %s" % ", ".join(chybi))
 
-    navic = sorted(p.stem for p in SCREENS.glob("*.html")
-                   if p.stem not in {s for s, _, _ in OBRAZOVKY + PLACHTY})
+    navic = sorted(
+        p.stem
+        for p in SCREENS.glob("*.html")
+        if p.stem not in {s for s, _, _ in OBRAZOVKY + PLACHTY}
+    )
     if navic:
         print("fragmenty mimo pořadí: %s" % ", ".join(navic))
 
@@ -1135,12 +1321,18 @@ def main() -> int:
         return 1
     print("moduly v nabídce: %d" % len(moduly_z_dat()))
     if zaostava:
-        print("opis nabídky v 02-nabidka.html zaostává o: %s"
-              % ", ".join("%s (%s)" % (jm, kam) for jm, kam in zaostava))
-        print("  appka je v pořádku, mřížku si kreslí z MODULY. Doplnit "
-              "to patří k obrazovce nabídky, ne k datům.")
+        print(
+            "opis nabídky v 02-nabidka.html zaostává o: %s"
+            % ", ".join("%s (%s)" % (jm, kam) for jm, kam in zaostava)
+        )
+        print(
+            "  appka je v pořádku, mřížku si kreslí z MODULY. Doplnit "
+            "to patří k obrazovce nabídky, ne k datům."
+        )
 
-    zakazane = [chr(c) for c in (0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2015, 0x2212)]
+    zakazane = [
+        chr(c) for c in (0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2015, 0x2212)
+    ]
     for jmeno, obsah in (("appka", app), ("galerie", galerie)):
         p = [c for c in zakazane if c in obsah]
         if p:
@@ -1160,7 +1352,9 @@ def main() -> int:
     if spatne:
         return 1
     if (PREVIEW / "ukazka.js").exists():
-        print("POZOR, preview/ukazka.js je zpátky, vymyšlená databáze do repozitáře nepatří")
+        print(
+            "POZOR, preview/ukazka.js je zpátky, vymyšlená databáze do repozitáře nepatří"
+        )
         return 1
     print("vymyšlená data: ani v appce, ani v galerii")
     return 0
@@ -1170,7 +1364,8 @@ if __name__ == "__main__":
     # Jeden rozbalený fragment na výstup, pro preview/dev.js. Lišta se
     # skládá jen tady, aby nebyla ve dvou souborech dvakrát.
     if len(sys.argv) > 2 and sys.argv[1] == "--fragment":
-        sys.stdout.write(rozbal_listu(
-            pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"), False))
+        sys.stdout.write(
+            rozbal_listu(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"), False)
+        )
         sys.exit(0)
     sys.exit(main())

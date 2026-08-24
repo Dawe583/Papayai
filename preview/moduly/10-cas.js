@@ -756,7 +756,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // nebo se založí nový, aby se kvůli první zakázce nemuselo nikam chodit.
   // ============================================================
 
-  var TYPY = ['Web', 'Automatizace', 'Agent', 'Audit', 'Školení'];
+  // App development přibyl 23. srpna (David: "do služeb co fakturujeme
+  // přidej app development"). Klíč 'App', slovo drží TYP_EN v 40-obchod.js
+  // a ceníková položka c7 (Tvorba aplikací, 96 000 od).
+  var TYPY = ['Web', 'App', 'Automatizace', 'Agent', 'Audit', 'Školení'];
 
   /** Typ práce je KLÍČ, ne text. Ukládá se do zakázky a čte ho ceník
       (nastaveni.cenik) i odhad služby v data.js, takže se nepřekládá,

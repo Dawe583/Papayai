@@ -284,7 +284,8 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   var TYP_EN = {
     'Web': 'Web', 'Automatizace': 'Automation', 'Agent': 'Agent',
-    'Audit': 'Audit', 'Školení': 'Training', 'Reklamy': 'Ads'
+    'Audit': 'Audit', 'Školení': 'Training', 'Reklamy': 'Ads',
+    'App': 'App development'
   };
 
   /** Neznámý klíč propadne beze změny: do pole odkud smí člověk napsat

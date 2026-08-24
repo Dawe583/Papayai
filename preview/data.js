@@ -116,6 +116,7 @@ window.Etalon = window.Etalon || {};
   function cenikOd() {
     return {
       'Web': 0,
+      'App': 0,
       'Automatizace': 0,
       'Agent': 0,
       'Audit': 0,
@@ -3215,6 +3216,7 @@ window.Etalon = window.Etalon || {};
   var TYP_SLOVA = [
     ['Agent', /(agent|chatbot|umělá inteligence|\bai\b)/],
     ['Automatizace', /(automatizac|propojen|napojen|integrac|import|export|spisov)/],
+    ['App', /(aplikac|app\b|mobilní|ios|android|obrazovk)/],
     ['Web', /(web|e-?shop|stránk|rezervac|prezentac)/],
     ['Reklamy', /(reklam|kampaň|ppc|inzerc)/],
     ['Školení', /(školen|kurz|gramotnost|workshop)/],
@@ -3226,6 +3228,7 @@ window.Etalon = window.Etalon || {};
       pod ní rozsah. Zapéct ji sem znamená, že ji šablona nedostane pryč. */
   var SLUZBA = {
     'Web': 'web na míru',
+    'App': 'vývoj aplikace',
     'Automatizace': 'automatizace procesů',
     'Agent': 'AI agent na míru',
     'Audit': 'technický audit',

@@ -2610,7 +2610,18 @@ window.Etalon = window.Etalon || {};
     slotyKresli();
 
     var prvni = !D.db.nastaveni.uvidel;
-    if (zamek && D.db.nastaveni.zamek && !prvni) zamek.classList.add('on');
+    if (zamek && D.db.nastaveni.zamek && !prvni) {
+      zamek.classList.add('on');
+      // AUTOMATICKÉ ODEMČENÍ, vlna 7. Zámek ve webu není bezpečnost,
+      // je to brána: David nechce ťukat, když je přihlášený. Papaja
+      // na zámku se nadýchá a po chvíli se appka otevře sama; ťuknutí
+      // zůstává jako okamžitá zkratka (posluchač výš). Doba je dvojnásobek
+      // dechu na startu, aby se obě brány nechodily ve stejném rytmu.
+      clearTimeout(zamek.__auto);
+      zamek.__auto = setTimeout(function () {
+        if (zamek.classList.contains('on')) odemkni();
+      }, 1600);
+    }
 
     var zacatek = (location.hash || '').replace('#', '').split(':');
     jdi(prvniPohled(prvni, zacatek[0]), zacatek[1]);
