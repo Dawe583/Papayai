@@ -323,11 +323,16 @@ const KOMPONENTY = [
    (docs/03-design.md, tabulka "Co se stalo se starými předměty")
    nahradila sklopnou krytku dialogem, poslední kus na Detailu zakázky
    je z něj teď taky, a jméno, které v appce nikdy nebude, by z povinného
-   seznamu dělalo bránu, která spadne pokaždé. */
+   seznamu dělalo bránu, která spadne pokaždé.
+   Sedmé jméno, sloupec grafu, odešlo 23. srpna (vlna 7): Runway
+   přestavěl sloupce na čárovou předpověď zůstatku (kresba.cara),
+   a sloupce pak zbyly jen v plachtě Cash rok a v Reportu nad živým
+   tym.json, kam průchod bez dat a bez otevřené plachty nedosáhne.
+   Z KOMPONENTY nezmizel: kdo sloupce potká, měří je dál. */
 const KOMPONENTY_POVINNE = KOMPONENTY
   .map(x => x[1])
   .filter(j => ['karta', 'zapuštěná plocha', 'zaškrtávátko',
-    'knoflík'].indexOf(j) < 0);
+    'knoflík', 'sloupec grafu'].indexOf(j) < 0);
 
 /** Povrch součástek v jednom kořeni. BĚŽÍ V PROHLÍŽEČI.
 

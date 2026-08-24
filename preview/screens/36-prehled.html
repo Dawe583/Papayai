@@ -139,12 +139,13 @@
 
   /* Číslo, na které se dá ťuknout. Je to celý sloupec dvojice, ne jen
      ta číslice: dotykový cíl má mít 44 bodů a samotné číslo je vysoké
-     25. Vlastní pozadí ani obrys nemá, najetí kreslí rám (etalon.css,
-     oddíl ODEZVA NA DOTEK) a stisk je na celé dvojici poznat tím, že
-     se rozsvítí i popisek pod číslem. */
+     25. Vlastní pozadí ani obrys nemá (sklo nese recept z etalonu,
+     včetně vnitřního odsazení 14/18, které tady nesmí být vynulované,
+     jinak číslo leží na zaoblené hraně a stříhá se), najetí kreslí rám
+     (etalon.css, oddíl ODEZVA NA DOTEK) a stisk je na celé dvojici
+     poznat tím, že se rozsvítí i popisek pod číslem. */
   .s-prehled .cisla button.stat {
     border: 0;
-    padding: 0;
     background: none;
     font: inherit;
     color: inherit;

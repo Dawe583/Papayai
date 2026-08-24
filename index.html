@@ -671,68 +671,79 @@
    když by některá spadla, tahle dvě čísla jsou první, kde se to dotáhne. */
 :root, .skin-den {
   --material-plna: #ffffff;                      /* plocha 1 Dne */
-  --material-prusvit: rgba(255, 255, 255, 0.68);
+  /* VLNA 7: OPRAVDIVÁ PRŮHLEDNOST. Do teď tint 0.68 nad téměř bílým
+     pozadím = sklo neviditelné (Davidova výtka). Apple Regular material
+     sedí na 10 až 30 procentech tintu a definici hrany nesou RIM LIGHT
+     a stín, ne mléko. 0.38 ve Dni nechá auroru prosvítit a pořád drží
+     text nad laťkou (kontrola níž u check.js). */
+  --material-prusvit: rgba(255, 255, 255, 0.38);
   --material: var(--material-plna);
 
-  /* SKLO ÚROVEŇ 1, vlna 4 (docs/23-vlna4-promakanost.md, Rozhodnutí 2).
-     Tři tokeny spekulárního rámu po receptu webtricks.dev: čtyři inset
-     vrstvy, nahoře nejjasnější linka, dole nejslabší, po stranách mezi
-     tím. Krytí je oproti receptu snížené, aby rám svítil, nekreslil bílý
-     obrys: ve Dni 0.5 na hranu a 0.16 dole, v Noci čtvrtina toho, protože
-     tmavá deska světlou linku vyzývá o víc. */
-  --material-hrana-hore: rgba(255, 255, 255, 0.5);
-  --material-hrana-bok: rgba(255, 255, 255, 0.28);
-  --material-hrana-dole: rgba(255, 255, 255, 0.16);
+  /* RIM LIGHT, jediný zdroj světla vlevo nahoře pod 35 stupňů
+     (wolfnhare.com, tokeny Liquid Glass; táž konvence jako MUI shadow
+     x=0). Nahoře jasná linka, po stranách polovina, dole přechod do
+     tmavé hrany, která dává spodní hraně objem. Ve Dni rám nese
+     definici skla, protože bílý tint na bílém podkladu sám hranu
+     nekreslí. */
+  --material-hrana-hore: rgba(255, 255, 255, 0.85);
+  --material-hrana-bok: rgba(255, 255, 255, 0.45);
+  --material-hrana-dole: rgba(255, 255, 255, 0.18);
+  --material-hrana-tma: rgba(15, 23, 42, 0.10);
+  /* Vlasový vnější obrys. Druhá půlka definice hrany ve Dni: 1 bod
+     tmavé linky kolem celého skla, takže je sklo vidět i nad bílým
+     podkladem, kde inset bílá zmizí. V Noci se nekrese (na černé by
+     byla špína). */
+  --material-obrys: rgba(15, 23, 42, 0.08);
   /* Lesk (sheen): diagonální přechod bílé průhlednosti kreslený
-     pseudoprvkem s mix-blend-mode screen POD obsahem, takže se pixelům
-     pod písmenem dotkne jen přes podklad. Ve Dni je neviditelný proti
-     bílé desce (screen s bílou nedosvítí), v Noci nejvýš 0.09, protože
-     screen zesvětlí podklad a kontrastní brána měří nejhorší pixel;
-     při 0.09 vyjde nejhorší místo stále nad 4.5:1 (preview/check.js). */
+     pseudoprvkem s mix-blend-mode screen POD obsahem. Ve Dni 0.45,
+     protože screen nad bílou nedosvítí a lesk tak zůstane jemný. */
    --material-lesk: linear-gradient(135deg,
-       rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.08) 38%,
+       rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.10) 38%,
        rgba(255, 255, 255, 0) 62%);
 
-  /* Aurora pod sklem (vlna 6, G1). Tři tóny pro tři paprsky mesh
-     gradientu: modrá, tealová a velmi světlá nebeští. Krytí do 0.05,
-     protože aurora je POZADÍ, ne plakát: text nese plnou tuš a brány
-     kontrastu měří pixely. Čte je oddíl AURORA níž. */
-  --aurora-a: rgba(96, 165, 250, 0.05);   /* modrá 400 */
-  --aurora-b: rgba(45, 212, 191, 0.04);   /* tealová 400 */
-  --aurora-c: rgba(147, 197, 253, 0.05);  /* nebeští 300 */
+  /* Aurora pod sklem (vlna 7). Krytí ZVEDNUTÉ oproti vlně 6: sklo s
+     nízkým tintem potřebuje, co lámat, jinak je průhledné jen na papíře.
+     Ve Dni 0.10 je stále pozadí, ne plakát: nejsilnější paprsek posune
+     kanály o ~25 úrovní v jádru, text plné tuše na tom drží kontrast
+     s rezervou (kontrola preview/check.js po změně). */
+  --aurora-a: rgba(96, 165, 250, 0.10);   /* modrá 400 */
+  --aurora-b: rgba(45, 212, 191, 0.08);   /* tealová 400 */
+  --aurora-c: rgba(167, 139, 250, 0.07);  /* fialová 400 */
 }
 .skin-noc {
   --material-plna: #18181b;                      /* plocha 1 Noci */
-  --material-prusvit: rgba(24, 24, 27, 0.62);
+  --material-prusvit: rgba(22, 24, 34, 0.42);
   --material: var(--material-plna);
-  --material-hrana-hore: rgba(255, 255, 255, 0.12);
-  --material-hrana-bok: rgba(255, 255, 255, 0.06);
-  --material-hrana-dole: rgba(255, 255, 255, 0.04);
+  --material-hrana-hore: rgba(255, 255, 255, 0.22);
+  --material-hrana-bok: rgba(255, 255, 255, 0.10);
+  --material-hrana-dole: rgba(255, 255, 255, 0.05);
+  --material-hrana-tma: rgba(0, 0, 0, 0.40);
+  --material-obrys: rgba(0, 0, 0, 0);
   --material-lesk: linear-gradient(135deg,
-      rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03) 38%,
+      rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04) 38%,
       rgba(255, 255, 255, 0) 62%);
 
-  /* Aurora v Noci: hluboká modř a fialová, krytí do 0.09. Na černém
-     OLED podkladu musí být barevný dech poznat, ale nesmí se dostat
-     pod tuš jako druhý podklad; 0.09 je strop z zadání G1. */
-  --aurora-a: rgba(59, 130, 246, 0.09);   /* modrá 500 */
-  --aurora-b: rgba(139, 92, 246, 0.08);   /* fialová 500 */
-  --aurora-c: rgba(30, 64, 175, 0.08);    /* modrá 800 */
+  /* Aurora v Noci: hluboká modř a fialová. Na černém OLED podkladu
+     musí být barevný dech poznat, ale nesmí se dostat pod tuš jako
+     druhý podklad. */
+  --aurora-a: rgba(59, 130, 246, 0.11);   /* modrá 500 */
+  --aurora-b: rgba(139, 92, 246, 0.10);   /* fialová 500 */
+  --aurora-c: rgba(14, 165, 233, 0.08);   /* sky 500 */
 }
 :root {
-  /* Rozostření je ÚROVEŇ 1 liquid glassu (docs/23-vlna4-promakanost.md,
-     Rozhodnutí 2). Lom světla (refrakce) je úroveň 2 a připraví se jako
-     SVG filtr (feTurbulence plus feDisplacementMap) za @supports
-     (backdrop-filter: url(#x)), umí to jen Chromium. */
-  --material-rozostreni: blur(20px) saturate(180%);
-  /* Jemný stín skla pro oddělení od obsahu pod ním. Stojí mimo žebřík
-     elevace schválně: nahrazuje ho tam, kde deska plave a vlastní elevaci
-     neměla; kde element na žebříku stojí (dialog na 24), stín žebříku
-     zůstává a sklo přidává jen rám (viz povel.css a tabulka.css). Recept
-     je jediný pro oba skiny: černý stín na černé desce Noci se neztratí,
-     jen přestane být vidět, což je táž věc, kterou doktrína popisuje
-     u MUI elevace. */
-  --material-stin: 0 8px 32px rgba(0, 0, 0, 0.18);
+  /* Rozostření a sytost. Výzkum (lucky.graphics, dpawlikowski/liquid-glass)
+     doporučuje NIŽŠÍ rádius rozostření a VYŠŠÍ saturaci: méně paměti GPU,
+     víc "skla". 14 px a 200 procent sedí na obou skinech. */
+  --material-rozostreni: blur(14px) saturate(200%) brightness(1.02);
+  /* Stín skla: dvouvrstvý, měkký a daleko, s chladným nádechem
+     ve Dni (slate, ne čistě černá), v Noci hluboký. Stojí mimo žebřík
+     elevace schválně: nahrazuje ho tam, kde deska plave. */
+  --material-stin: 0 2px 8px rgba(15, 23, 42, 0.06), 0 12px 40px rgba(15, 23, 42, 0.10);
+  /* RÁDIUS SKLA. David: "všechny boxy zaoblené úplně". Apple karty
+     sedí na 20 až 28 px spojitých obloucích (dpawlikowski výchozí 24).
+     Rodina rádiusů se tím roztřídí: sklo 24, malé ovladače 12, pilulky
+     a kruhy zůstávají. --r-s/m/l se dotahují níž u tvarů. */
+  --r-sklo: 24px;
 }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   :root, .skin-den, .skin-noc { --material: var(--material-prusvit); }
@@ -804,6 +815,14 @@ body .deska-bok,
 body .stats .stat {
   position: relative;
 }
+/* VNITŘNÍ ODSAZENÍ SKLA, vlna 7. Bok a statistika jsou syrové nádoby:
+   jejich obsah (hlavička, řádky) ležel přímo na zaoblené hraně a při
+   rádiusu 24 vypadal, jako přesahuje. Řádky s bleed marginem -10 px
+   (app.css, Stavy) teď dosáhnou přesně k okraji výplně, takže pilulka
+   najetí zůstane uvnitř oblouku. Karta odsazení nepotřebuje, to nese
+   její telo (20/16/24). */
+body .deska-bok { padding: 16px 20px 20px; }
+body .stats .stat { padding: 14px 18px; }
 .material,
 .app .dock,
 body .q-dialog,
@@ -832,12 +851,34 @@ body .stats .stat {
   body .q-karta,
   body .deska-bok,
   body .stats .stat {
+    border-radius: var(--r-sklo);
     box-shadow:
+      0 0 0 1px var(--material-obrys),
       var(--material-stin),
       inset 0 1px 0 var(--material-hrana-hore),
       inset 1px 0 0 var(--material-hrana-bok),
       inset -1px 0 0 var(--material-hrana-bok),
+      inset 0 -1px 0 var(--material-hrana-tma);
+  }
+  /* SKLO VE SKLE SE NEREŠÍ PŘIDÁVÁNÍM, ALE SLEHÁNÍM. Karta uvnitř
+     skleněného boku by zaoblila a rozostřila dvakrát: vznikne mléčná
+     hrouda, přesně to, co Apple HIG zakazují ("glass sits on a single
+     plane"). Karta v boku proto slehne na tint bez filtru, rámu i
+     stínu; hranu jí dá jen o chlup silnější podklad. Týž princip
+     u statistiky v boku. */
+  body .deska-bok .q-karta,
+  body .deska-bok .stats .stat {
+    background: rgba(255, 255, 255, 0.02);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-radius: calc(var(--r-sklo) - 8px);
+    box-shadow:
+      inset 0 1px 0 var(--material-hrana-bok),
       inset 0 -1px 0 var(--material-hrana-dole);
+  }
+  .skin-noc body .deska-bok .q-karta,
+  .skin-noc body .deska-bok .stats .stat {
+    background: rgba(255, 255, 255, 0.02);
   }
   /* Lesk pod obsahem. mix-blend-mode screen míchá s tím, co je v izo-
      lovaném kontextu pod ním, tedy s tintem nad rozostřením; ven z
@@ -890,11 +931,12 @@ body.plochy .sheet.on::after,
 body.plochy :is(.q-karta, .deska-bok, .stats .stat)::after { display: none; }
 
 /* ============================================================
-   AURORA. Jemný pohyblivý mesh gradient pod celou appkou, vlna 6
-   (docs/26-vlna6.md, G1). Je to POZADÍ, ne plakát: tři radiální
-   paprsky s krytím do 0.05 ve Dni a do 0.09 v Noci (tokeny
-   --aurora-a/b/c u skinů výš), každý na vlastní vrstvě, takže se
-   dva pohybují nezávisle a sklo pod sebou láme opravdovou barvu.
+   AURORA. Pohyblivý mesh gradient pod celou appkou, vlna 6, zesílená
+   ve vlně 7: sklo s nízkým tintem potřebuje, co lámat, jinak je
+   průhledné jen na papíře. Tři radiální paprsky (tokeny --aurora-a/b/c
+   u skinů výš, ve Dni do 0.10, v Noci do 0.11), každý na vlastní
+   vrstvě, takže se dva pohybují nezávisle a sklo pod sebou láme
+   opravdovou barvu.
 
    PROČ PSEUDOPRVKY .screen A NE body. Deska displeje (.screen) je
    v appce neprůhledná (přechod panelu), takže aurora na body by pod ní
@@ -924,19 +966,20 @@ body.app .screen::after {
   pointer-events: none;
 }
 /* První vrstva: dva paprsky, modrá vlevo nahoře a tealová vpravo dole,
-   pomalá rotace kolem středu. */
+   pomalá rotace kolem středu. Paprsky jsou VĚTŠÍ než ve vlně 6 (55/48
+   procent), aby barva nezmizela v rozostření skla. */
 body.app .screen::before {
   background:
-    radial-gradient(42% 38% at 24% 22%, var(--aurora-a), transparent 70%),
-    radial-gradient(38% 34% at 78% 72%, var(--aurora-b), transparent 70%);
+    radial-gradient(55% 48% at 22% 20%, var(--aurora-a), transparent 72%),
+    radial-gradient(48% 42% at 80% 74%, var(--aurora-b), transparent 72%);
   animation: aurora-rotace 52s ease-in-out infinite alternate;
 }
-/* Druhá vrstva: jeden světlejší paprsek nahoře vpravo, plavání šikmo
-   přes displej, vlastní rytmus proti rotaci, aby se mesh nikdy nezacyklil
+/* Druhá vrstva: jeden paprsek nahoře vpravo, plavání šikmo přes
+   displej, vlastní rytmus proti rotaci, aby se mesh nikdy nezacyklil
    do téže podoby. */
 body.app .screen::after {
   background:
-    radial-gradient(46% 40% at 68% 26%, var(--aurora-c), transparent 72%);
+    radial-gradient(52% 46% at 70% 24%, var(--aurora-c), transparent 74%);
   animation: aurora-plavani 44s ease-in-out infinite alternate;
 }
 @keyframes aurora-rotace {
@@ -955,11 +998,12 @@ body.plochy .screen::after { display: none; }
 /* ============================================================
    TVAR A HLOUBKA.
 
-   Zaoblení je JEDNA hodnota, 4 body, doslova z MUI
-   _mui_system/package/createTheme/shape.js (borderRadius: 4).
-   Doktrína ji bere bez výjimek kromě pilulky (polovina výšky) a
-   kruhu (50 procent); nic mezi tím, žádných 6, 10 ani 12. Tři jména
-   tokenů zůstávají, aby se neškrtalo přes celý vzorník i pravidla,
+   RODINA RÁDIUSŮ, vlna 7 (tokeny výš): 8 drobné prvky, 12 tlačítka
+   a pole, 16 velké vnitřní plochy, 24 skleněné desky. Do 23. srpna
+   stály tři čtyřky z MUI shape.js; David je zrušil větou "všechny
+   boxy zaoblené úplně" a rodina 8/12/16/24 je rodina, kterou používají
+   Apple povrchy (dpawlikowski/liquid-glass výchozí 24). Pilulka a kruh
+   zůstávají výjimkami, jak byly.
    která je čtou, ale vychází ze všech tří tatáž čtyři body.
 
    Tloušťky linek: jediná skutečná tloušťka je 1 bod (--w-s);
@@ -1005,9 +1049,16 @@ body.plochy .screen::after { display: none; }
    daném podkladu funguje, ne dva různé návrhy.
    ============================================================ */
 :root {
-  --r-s: 4px;
-  --r-m: 4px;
-  --r-l: 4px;
+  /* RODINA RÁDIUSŮ, vlna 7. Do šesté vlny stály tři čtyřky: doktrína
+     MUI držela jedinou hodnotu 4 body. David ji 23. srpna zrušil
+     výslovně ("všechny boxy zaoblené úplně"), a tak má rodina tři
+     kroky, které se na Apple površích potkávají: 8 drobné prvky,
+     12 tlačítka a pole, 16 velké plochy uvnitř skla. Skleněné desky
+     nese --r-sklo 24 výš. Jména tokenů zůstávají, mění se hodnoty,
+     táž smlouva jako u tokenů materiálu. */
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 16px;
   --r-plny: 9999px;
   --w-s: 1px;
   --w-m: 2px;
@@ -12095,12 +12146,13 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
 
   /* Číslo, na které se dá ťuknout. Je to celý sloupec dvojice, ne jen
      ta číslice: dotykový cíl má mít 44 bodů a samotné číslo je vysoké
-     25. Vlastní pozadí ani obrys nemá, najetí kreslí rám (etalon.css,
-     oddíl ODEZVA NA DOTEK) a stisk je na celé dvojici poznat tím, že
-     se rozsvítí i popisek pod číslem. */
+     25. Vlastní pozadí ani obrys nemá (sklo nese recept z etalonu,
+     včetně vnitřního odsazení 14/18, které tady nesmí být vynulované,
+     jinak číslo leží na zaoblené hraně a stříhá se), najetí kreslí rám
+     (etalon.css, oddíl ODEZVA NA DOTEK) a stisk je na celé dvojici
+     poznat tím, že se rozsvítí i popisek pod číslem. */
   .s-prehled .cisla button.stat {
     border: 0;
-    padding: 0;
     background: none;
     font: inherit;
     color: inherit;
@@ -12601,6 +12653,12 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      rovnice. */
   .s-vyhled .bars,
   .s-vyhled .graf .ref { --pas-graf: 68px; --zaklad-graf: 20px; }
+  /* Předpověď je široká kresba, ne sloupec: na 1920 se graf, který
+     vypráví o dvanácti měsících, nevejde do jedné dráhy. Táž cesta,
+     jakou jedou tabulky a mřížka roku (app.css, 1/-1). */
+  @media (min-width: 900px) {
+    .s-vyhled .graf { grid-column: 1 / -1; }
+  }
   .s-vyhled .bars { gap: 4px; }
   /* Mezera mezi díly by z jedné hodnoty udělala dvě, tak je nula.
      Odsazený je jen popisek pod sloupcem. */
@@ -16868,12 +16926,14 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
       </div>
 
       <div class="graf mt3">
-        <div class="bars" data-p="sloupce" role="img"
-             aria-label="Twelve months ahead, income against burn"></div>
-        <!-- Odtok je mez na stupnici, tedy táž součástka jako ryska
-             průměru na Cash: leží nad sloupci, měří se od základny a
-             posouvá se procentem vlastní výšky. -->
-        <i class="ref plna" data-p="linka" style="transform:translateY(-42%)"></i>
+        <!-- PŘEDPOVĚĎ ZŮSTATKU, vlna 7. Kumulativní bilance dvanáct
+             měsíců dopředu: jistá čára s plochou, vážená čárkovaná.
+             Kreslí ji kresba.cara (Recharts anatomie), takže má osu,
+             tiché vodící linky a bublinu na dotyk i myš. Když klesne
+             pod nulu, kresba se u nuly zastaví a o průniku řekne
+             žluté hlášení nad grafem, které už dřív počítalo první
+             měsíc pod linkou odtoku. -->
+        <div data-p="sloupce" role="img" aria-label="Twelve months ahead, balance forecast"></div>
       </div>
 
       <!-- Věta pod grafem je jeho závěr, ne další sekce, tak k němu
@@ -46744,97 +46804,59 @@ window.Etalon = window.Etalon || {};
   }
 
   function kresliSloupce(el, v, pod) {
+    // VLNA 7: PŘEDPOVĚĎ ZŮSTATKU JAKO ČÁRA. Sloupcové dvojité díly
+    // (jisté/vážená) vypadaly u grafu, který má vyprávět o budoucnosti,
+    // neprofesionálně a do malé krabičky se nevešly. Nově kreslí
+    // kresba.cara kumulativní bilanci dvanáct měsíců dopředu: jistá
+    // čára s plochou a hladkou kubikou, vážená čárkovaná nad ní.
+    // Průnik pod nulu se nekreslí (kresba neumí zápornou základnu),
+    // o měsíci, kdy příjem přestane pokrývat odtok, říká žluté hlášení
+    // nad grafem, které už tu dřív bylo.
     var host = q(el, 'sloupce');
-    // Sloupce se nepřestavují zápisem, ale po dílech. Výška dílu se pak
-    // mění přechodem z pohyb.css, tedy hladina stoupá a neskáče, a při
-    // příchodu obrazovky sloupce vyrostou ze základny, protože najezd()
-    // pustí rozjezd na celou řadu.
     if (!host) return;
+    var K = window.Etalon.kresba;
+    if (!K || typeof K.cara !== 'function') return;
+
     var odtok = v.odtok.celkem;
-    // Stupnice se počítá sdíleným nářadím z 05-graf.js. Dřív šla po
-    // nejvyšší hodnotu, což znamenalo, že jedna velká zakázka srazila
-    // zbytek grafu na nerozeznatelné dvoubodové dlaždice: změřeno,
-    // 900 000 proti 60 000 udělalo sloupce 3, 2 a 2 body, takže šedesát
-    // tisíc a třicet tisíc vypadaly stejně. Strop teď jde po 95.
-    // percentil zaokrouhlený na hezké číslo a hlava, která přeteče, se
-    // usekne a přizná.
-    //
-    // Odtok je v mezi vždycky, jinak by linka utekla z plochy ven.
-    var G = window.Etalon.graf;
-    var s = G.stupnice(v.mesice.map(function (m) { return m.prijem; }), odtok);
-    var nej = s.strop;
-
-    // Šířka kresby se počítá z počtu sloupců, ne z plochy. Runway na
-    // tom byl ze všech grafů nejhůř: díl vyplňoval celou pozici a ta
-    // brala šířku z flex: 1, takže sloupec měřil 27,17 bodu na 402
-    // a 64,17 na 1440, tedy dva a půl krát tolik. Změřeno. Rozměry
-    // drží grafy.css, tady se jen řekne, kolik sloupců to je.
-    G.osad(host, v.mesice.length);
-
-    // Vrací procenta pásu, ne body. Výšku pásu drží jedině CSS přes
-    // --pas, takže se rovnice mezi fragmentem a modulem zrušila. Dřív
-    // se rozešly a flex to tiše dorovnal: modul zapsal 50 bodů do pásu
-    // vysokého 48 a slíbené minimum přestalo platit.
-    function dil(castka) {
-      return G.pomer(castka, nej);
-    }
-
-    var stavba = host.childElementCount !== v.mesice.length;
-    if (stavba) host.textContent = '';
-
-    v.mesice.forEach(function (m, i) {
-      var bar = stavba ? null : host.children[i];
-      if (!bar) { bar = novySloupec(); host.appendChild(bar); }
-
-      var vazene = dil(m.vazene);
-      var jiste = dil(m.jiste);
-      bar.children[1].style.height = vazene + '%';
-      bar.children[2].style.height = jiste + '%';
-      // Chybějící díl se kreslí jen u prvního sloupce pod linkou. U všech
-      // by z grafu byla mříž a první pád by v ní zanikl.
-      bar.children[0].style.height =
-        (i === pod ? dil(odtok - m.prijem) : 0) + '%';
-
-      bar.classList.toggle('dira', i === pod);
-      // Prázdný měsíc kreslí stopu, tedy rytinu na základně. Dřív
-      // nekreslil nic, takže nad prázdnou appkou zmizelo 11 z 12 sloupců
-      // a zbyly popisky, které nad sebou neměly nic. Právě tohle bylo to
-      // divné prázdné místo napravo od grafu: pipeline je napravo prázdná
-      // vždycky, není to smůla na data.
-      bar.classList.toggle('pusto', vazene === 0 && jiste === 0 && i !== pod);
-      // Useknutá hlava. Sloupec nad stropem se neškáluje dolů, usekne se
-      // a zoubek to přizná.
-      bar.classList.toggle('pretekla', G.pretekla(m.prijem, nej));
-      // Zaoblená hlava patří hornímu dílu. Když vážený díl chybí, dědí ji
-      // jistý, jinak by sloupec končil useknutě.
-      bar.classList.toggle('plny', vazene === 0);
-
-      // Popisek jen u čtvrtletí, plus u sloupce s dírou. Dvanáct popisků
-      // vedle sebe se na šířku panelu nevejde a slilo by se to v pruh.
-      var mesic = m.mesic.getMonth();
-      var popisek = (mesic % 3 === 0 || i === pod) ? D.MESICE_3[mesic] : '';
-      if (bar.children[3].textContent !== popisek) bar.children[3].textContent = popisek;
-
-      var titulek = m.nazev + ', committed ' + kc(m.jiste) + ', weighted ' + kc(m.vazene);
-      if (bar.title !== titulek) bar.title = titulek;
+    var zustatek = (D.db.nastaveni && D.db.nastaveni.zustatek) || 0;
+    var jiste = [], vazene = [], popisky = [];
+    var bj = zustatek, bv = zustatek;
+    v.mesice.forEach(function (m) {
+      bj += m.jiste - odtok; if (bj < 0) bj = 0;
+      bv += m.vazene - odtok; if (bv < 0) bv = 0;
+      jiste.push(Math.round(bj));
+      vazene.push(Math.round(bv));
+      popisky.push(D.MESICE_3[m.mesic.getMonth()]);
     });
 
-    // Linka odtoku. Měří se od základny stupnice, ne od dna grafu, pod
-    // kterým leží ještě popisky měsíců.
-    //
-    // Je to ryska mezní hodnoty na stupnici, tedy totéž, co dělá rys
-    // u budíku: při příchodu vyjede od základny na svou hodnotu a pak už
-    // se hýbe, jen když se odtok opravdu změní. Dojezd si drží fragment,
-    // tady se ryska jen postaví na začátek dráhy.
-    var linka = q(el, 'linka');
-    if (linka) {
-      linka.style.transform = 'translateY(-' + G.pomer(odtok, nej).toFixed(1) + '%)';
-      priPrichodu(el, function () { rozjedZe(linka, 'transform', 'translateY(0%)'); });
+    // Bez zůstatku a bez příjmu je celá předpověď nula a čára by kreslila
+    // plochou nulu u nuly, což není graf, to je zástupka. Kresba má na to
+    // prázdný stav a ten se sem hodí víc (prazdno() z 05-graf.js bral
+    // nulu jako číslo, takže by sám nerozeznal prázdno).
+    var neco = jiste.some(function (x) { return x > 0; }) ||
+               vazene.some(function (x) { return x > 0; });
+    if (!neco) {
+      K.prazdno(host, 'No balance yet. Add one in Settings and the forecast draws itself.');
+      return;
     }
 
-    var popis = 'Twelve months ahead, income against burn of ' + kc(odtok) +
-      (pod >= 0 ? ', first month below it ' + v.mesice[pod].nazev : ', never below burn');
-    if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
+    // Šířka se MĚŘÍ z hostitele, ne se natahuje procenty: kresba si ji
+    // vezme v bodech v okamžiku kreslení (rozmer čte --graf-sirka s
+    // defaultem 240, což je míra malého grafu, ne předpovědi přes celou
+    // desku). Pás 200 bodů, aby dvanáct měsíců mělo kde dýchat.
+    K.cara(host, {
+      sirka: Math.max(320, Math.round(host.clientWidth || 960)),
+      pas: 200,
+      rady: [
+        { jmeno: 'Balance, committed', hodnoty: jiste, plocha: true, hladko: true },
+        { jmeno: 'Weighted', hodnoty: vazene, carkovana: true, hladko: true }
+      ],
+      popisky: popisky,
+      format: function (x) { return kc(x); },
+      popis: 'Twelve months ahead, balance forecast, burn ' + kc(odtok) + ' a month' +
+        (pod >= 0 ? ', first month below it ' + v.mesice[pod].nazev : ', never below burn'),
+      prazdno: 'No balance yet. Add one in Settings and the forecast draws itself.'
+    });
   }
 
   // ============================================================

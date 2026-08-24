@@ -124,6 +124,12 @@
      rovnice. */
   .s-vyhled .bars,
   .s-vyhled .graf .ref { --pas-graf: 68px; --zaklad-graf: 20px; }
+  /* Předpověď je široká kresba, ne sloupec: na 1920 se graf, který
+     vypráví o dvanácti měsících, nevejde do jedné dráhy. Táž cesta,
+     jakou jedou tabulky a mřížka roku (app.css, 1/-1). */
+  @media (min-width: 900px) {
+    .s-vyhled .graf { grid-column: 1 / -1; }
+  }
   .s-vyhled .bars { gap: 4px; }
   /* Mezera mezi díly by z jedné hodnoty udělala dvě, tak je nula.
      Odsazený je jen popisek pod sloupcem. */
@@ -310,49 +316,14 @@
       </div>
 
       <div class="graf mt3">
-        <div class="bars" data-p="sloupce" role="img"
-             aria-label="Twelve months ahead, income against burn">
-          <div class="bar plny">
-            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:88%"></i><span></span>
-          </div>
-          <div class="bar">
-            <i class="chybi"></i><i class="vazene" style="height:19%"></i><i class="jiste" style="height:63%"></i><span></span>
-          </div>
-          <div class="bar">
-            <i class="chybi"></i><i class="vazene" style="height:17%"></i><i class="jiste" style="height:42%"></i><span>Oct</span>
-          </div>
-          <div class="bar dira">
-            <i class="chybi" style="height:25%"></i><i class="vazene" style="height:15%"></i><i class="jiste" style="height:23%"></i><span>Nov</span>
-          </div>
-          <div class="bar">
-            <i class="chybi"></i><i class="vazene" style="height:13%"></i><i class="jiste" style="height:17%"></i><span></span>
-          </div>
-          <div class="bar">
-            <i class="chybi"></i><i class="vazene" style="height:8%"></i><i class="jiste" style="height:10%"></i><span>Jan</span>
-          </div>
-          <div class="bar">
-            <i class="chybi"></i><i class="vazene" style="height:6%"></i><i class="jiste" style="height:8%"></i><span></span>
-          </div>
-          <div class="bar">
-            <i class="chybi"></i><i class="vazene" style="height:6%"></i><i class="jiste" style="height:6%"></i><span></span>
-          </div>
-          <div class="bar plny">
-            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:6%"></i><span>Apr</span>
-          </div>
-          <div class="bar plny">
-            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:6%"></i><span></span>
-          </div>
-          <div class="bar plny">
-            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:6%"></i><span></span>
-          </div>
-          <div class="bar plny">
-            <i class="chybi"></i><i class="vazene"></i><i class="jiste" style="height:6%"></i><span>Jul</span>
-          </div>
-        </div>
-        <!-- Odtok je mez na stupnici, tedy táž součástka jako ryska
-             průměru na Cash: leží nad sloupci, měří se od základny a
-             posouvá se procentem vlastní výšky. -->
-        <i class="ref plna" data-p="linka" style="transform:translateY(-42%)"></i>
+        <!-- PŘEDPOVĚĎ ZŮSTATKU, vlna 7. Kumulativní bilance dvanáct
+             měsíců dopředu: jistá čára s plochou, vážená čárkovaná.
+             Kreslí ji kresba.cara (Recharts anatomie), takže má osu,
+             tiché vodící linky a bublinu na dotyk i myš. Když klesne
+             pod nulu, kresba se u nuly zastaví a o průniku řekne
+             žluté hlášení nad grafem, které už dřív počítalo první
+             měsíc pod linkou odtoku. -->
+        <div data-p="sloupce" role="img" aria-label="Twelve months ahead, balance forecast"></div>
       </div>
 
       <!-- Věta pod grafem je jeho závěr, ne další sekce, tak k němu

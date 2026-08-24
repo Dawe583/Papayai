@@ -305,97 +305,59 @@ window.Etalon = window.Etalon || {};
   }
 
   function kresliSloupce(el, v, pod) {
+    // VLNA 7: PŘEDPOVĚĎ ZŮSTATKU JAKO ČÁRA. Sloupcové dvojité díly
+    // (jisté/vážená) vypadaly u grafu, který má vyprávět o budoucnosti,
+    // neprofesionálně a do malé krabičky se nevešly. Nově kreslí
+    // kresba.cara kumulativní bilanci dvanáct měsíců dopředu: jistá
+    // čára s plochou a hladkou kubikou, vážená čárkovaná nad ní.
+    // Průnik pod nulu se nekreslí (kresba neumí zápornou základnu),
+    // o měsíci, kdy příjem přestane pokrývat odtok, říká žluté hlášení
+    // nad grafem, které už tu dřív bylo.
     var host = q(el, 'sloupce');
-    // Sloupce se nepřestavují zápisem, ale po dílech. Výška dílu se pak
-    // mění přechodem z pohyb.css, tedy hladina stoupá a neskáče, a při
-    // příchodu obrazovky sloupce vyrostou ze základny, protože najezd()
-    // pustí rozjezd na celou řadu.
     if (!host) return;
+    var K = window.Etalon.kresba;
+    if (!K || typeof K.cara !== 'function') return;
+
     var odtok = v.odtok.celkem;
-    // Stupnice se počítá sdíleným nářadím z 05-graf.js. Dřív šla po
-    // nejvyšší hodnotu, což znamenalo, že jedna velká zakázka srazila
-    // zbytek grafu na nerozeznatelné dvoubodové dlaždice: změřeno,
-    // 900 000 proti 60 000 udělalo sloupce 3, 2 a 2 body, takže šedesát
-    // tisíc a třicet tisíc vypadaly stejně. Strop teď jde po 95.
-    // percentil zaokrouhlený na hezké číslo a hlava, která přeteče, se
-    // usekne a přizná.
-    //
-    // Odtok je v mezi vždycky, jinak by linka utekla z plochy ven.
-    var G = window.Etalon.graf;
-    var s = G.stupnice(v.mesice.map(function (m) { return m.prijem; }), odtok);
-    var nej = s.strop;
-
-    // Šířka kresby se počítá z počtu sloupců, ne z plochy. Runway na
-    // tom byl ze všech grafů nejhůř: díl vyplňoval celou pozici a ta
-    // brala šířku z flex: 1, takže sloupec měřil 27,17 bodu na 402
-    // a 64,17 na 1440, tedy dva a půl krát tolik. Změřeno. Rozměry
-    // drží grafy.css, tady se jen řekne, kolik sloupců to je.
-    G.osad(host, v.mesice.length);
-
-    // Vrací procenta pásu, ne body. Výšku pásu drží jedině CSS přes
-    // --pas, takže se rovnice mezi fragmentem a modulem zrušila. Dřív
-    // se rozešly a flex to tiše dorovnal: modul zapsal 50 bodů do pásu
-    // vysokého 48 a slíbené minimum přestalo platit.
-    function dil(castka) {
-      return G.pomer(castka, nej);
-    }
-
-    var stavba = host.childElementCount !== v.mesice.length;
-    if (stavba) host.textContent = '';
-
-    v.mesice.forEach(function (m, i) {
-      var bar = stavba ? null : host.children[i];
-      if (!bar) { bar = novySloupec(); host.appendChild(bar); }
-
-      var vazene = dil(m.vazene);
-      var jiste = dil(m.jiste);
-      bar.children[1].style.height = vazene + '%';
-      bar.children[2].style.height = jiste + '%';
-      // Chybějící díl se kreslí jen u prvního sloupce pod linkou. U všech
-      // by z grafu byla mříž a první pád by v ní zanikl.
-      bar.children[0].style.height =
-        (i === pod ? dil(odtok - m.prijem) : 0) + '%';
-
-      bar.classList.toggle('dira', i === pod);
-      // Prázdný měsíc kreslí stopu, tedy rytinu na základně. Dřív
-      // nekreslil nic, takže nad prázdnou appkou zmizelo 11 z 12 sloupců
-      // a zbyly popisky, které nad sebou neměly nic. Právě tohle bylo to
-      // divné prázdné místo napravo od grafu: pipeline je napravo prázdná
-      // vždycky, není to smůla na data.
-      bar.classList.toggle('pusto', vazene === 0 && jiste === 0 && i !== pod);
-      // Useknutá hlava. Sloupec nad stropem se neškáluje dolů, usekne se
-      // a zoubek to přizná.
-      bar.classList.toggle('pretekla', G.pretekla(m.prijem, nej));
-      // Zaoblená hlava patří hornímu dílu. Když vážený díl chybí, dědí ji
-      // jistý, jinak by sloupec končil useknutě.
-      bar.classList.toggle('plny', vazene === 0);
-
-      // Popisek jen u čtvrtletí, plus u sloupce s dírou. Dvanáct popisků
-      // vedle sebe se na šířku panelu nevejde a slilo by se to v pruh.
-      var mesic = m.mesic.getMonth();
-      var popisek = (mesic % 3 === 0 || i === pod) ? D.MESICE_3[mesic] : '';
-      if (bar.children[3].textContent !== popisek) bar.children[3].textContent = popisek;
-
-      var titulek = m.nazev + ', committed ' + kc(m.jiste) + ', weighted ' + kc(m.vazene);
-      if (bar.title !== titulek) bar.title = titulek;
+    var zustatek = (D.db.nastaveni && D.db.nastaveni.zustatek) || 0;
+    var jiste = [], vazene = [], popisky = [];
+    var bj = zustatek, bv = zustatek;
+    v.mesice.forEach(function (m) {
+      bj += m.jiste - odtok; if (bj < 0) bj = 0;
+      bv += m.vazene - odtok; if (bv < 0) bv = 0;
+      jiste.push(Math.round(bj));
+      vazene.push(Math.round(bv));
+      popisky.push(D.MESICE_3[m.mesic.getMonth()]);
     });
 
-    // Linka odtoku. Měří se od základny stupnice, ne od dna grafu, pod
-    // kterým leží ještě popisky měsíců.
-    //
-    // Je to ryska mezní hodnoty na stupnici, tedy totéž, co dělá rys
-    // u budíku: při příchodu vyjede od základny na svou hodnotu a pak už
-    // se hýbe, jen když se odtok opravdu změní. Dojezd si drží fragment,
-    // tady se ryska jen postaví na začátek dráhy.
-    var linka = q(el, 'linka');
-    if (linka) {
-      linka.style.transform = 'translateY(-' + G.pomer(odtok, nej).toFixed(1) + '%)';
-      priPrichodu(el, function () { rozjedZe(linka, 'transform', 'translateY(0%)'); });
+    // Bez zůstatku a bez příjmu je celá předpověď nula a čára by kreslila
+    // plochou nulu u nuly, což není graf, to je zástupka. Kresba má na to
+    // prázdný stav a ten se sem hodí víc (prazdno() z 05-graf.js bral
+    // nulu jako číslo, takže by sám nerozeznal prázdno).
+    var neco = jiste.some(function (x) { return x > 0; }) ||
+               vazene.some(function (x) { return x > 0; });
+    if (!neco) {
+      K.prazdno(host, 'No balance yet. Add one in Settings and the forecast draws itself.');
+      return;
     }
 
-    var popis = 'Twelve months ahead, income against burn of ' + kc(odtok) +
-      (pod >= 0 ? ', first month below it ' + v.mesice[pod].nazev : ', never below burn');
-    if (host.getAttribute('aria-label') !== popis) host.setAttribute('aria-label', popis);
+    // Šířka se MĚŘÍ z hostitele, ne se natahuje procenty: kresba si ji
+    // vezme v bodech v okamžiku kreslení (rozmer čte --graf-sirka s
+    // defaultem 240, což je míra malého grafu, ne předpovědi přes celou
+    // desku). Pás 200 bodů, aby dvanáct měsíců mělo kde dýchat.
+    K.cara(host, {
+      sirka: Math.max(320, Math.round(host.clientWidth || 960)),
+      pas: 200,
+      rady: [
+        { jmeno: 'Balance, committed', hodnoty: jiste, plocha: true, hladko: true },
+        { jmeno: 'Weighted', hodnoty: vazene, carkovana: true, hladko: true }
+      ],
+      popisky: popisky,
+      format: function (x) { return kc(x); },
+      popis: 'Twelve months ahead, balance forecast, burn ' + kc(odtok) + ' a month' +
+        (pod >= 0 ? ', first month below it ' + v.mesice[pod].nazev : ', never below burn'),
+      prazdno: 'No balance yet. Add one in Settings and the forecast draws itself.'
+    });
   }
 
   // ============================================================
