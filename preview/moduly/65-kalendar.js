@@ -167,20 +167,6 @@ function mrizka(udalosti) {
   return hlavicka + '<div class="kal-dny">' + kod + '</div>';
 }
 
-// Prázdný měsíc: kresba místo čísel. Pět řádků, znaky _ | o a mezera,
-// o je jediný označený den, tedy jediná věc, kterou mřížka říká.
-var ASCII_MRIZKA =
-  ' __ __ __ __ __ __ __\n' +
-  '|__|__|__|__|__|__|__|\n' +
-  '|__|__|_o|__|__|__|__|\n' +
-  '|__|__|__|__|__|__|__|';
-
-function prazdnaMrizka() {
-  return '<pre class="ascii kal-prazdno" aria-hidden="true">' +
-    ASCII_MRIZKA + '</pre>' +
-    '<div class="kal-veta">Nothing planned this month.</div>';
-}
-
 // ============================================================
 // DEN POD MŘÍŽKOU
 // ============================================================
@@ -408,7 +394,10 @@ O.kalendar = {
 
     // Prázdný měsíc není prázdná mřížka: kresba a věta řeknou víc než
     // padesát tlumených čísel.
-    slozeni(p(el, 'mrizka'), u.length ? mrizka(u) : prazdnaMrizka());
+    // MŘÍŽKA VŽDY, i nad prázdným měsícem (vlna 8): kalendář bez čísel
+    // dnů není kalendář, je to obrázek. Prázdno řekne věta POD mřížkou,
+    // kde dřív stála ASCII náhrada.
+    slozeni(p(el, 'mrizka'), mrizka(u));
 
     kresliDen(el, u);
 

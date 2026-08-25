@@ -34,9 +34,13 @@
   .s-kalendar .kal-hlavicka,
   .s-kalendar .kal-dny {
     display: grid;
-    grid-template-columns: repeat(7, 48px);
-    gap: 2px;
-    justify-content: start;
+    /* VLNA 8: mřížka roste do šířky čela (minmax 48, ne pevné 48),
+       aby na 1920 neplavala malá v rohu; buňka si drží minimálně 48,
+       takže cíl dotyku nepadá. */
+    grid-template-columns: repeat(7, minmax(48px, 1fr));
+    gap: 3px;
+    width: 100%;
+    max-width: 560px;
   }
   .s-kalendar .kal-dny { margin-top: 2px; }
 
@@ -53,6 +57,7 @@
     justify-content: center;
     gap: 3px;
     padding: 0;
+    min-height: 52px;
   }
 
   .s-kalendar .kal-cislo {
@@ -115,17 +120,20 @@
 
     <div class="stage">
 
-      <div class="title">
-        <span data-p="mesic">August</span>
-        <span class="sub muted" data-p="rok">2026</span>
-      </div>
-
-      <!-- Ovládání měsíce: zpět, dnes, vpřed. Cíl dotyku 44 bodů nese
-           .q-btn z knihovny, kresbu řeší šipky jako text. -->
-      <div class="hstack between mt2 kal-prepinac">
-        <button class="q-btn tichy" type="button" data-akce="predchozi" aria-label="Previous month">‹</button>
+      <!-- Hlavička s ovládáním na jedné řádce (vlna 8, docs/27-vlna8.md
+           oddíl 2): měsíc a rok vlevo jako hlavní čtení, šipky a Today
+           vpravo u něj, .ics vpravo dole v boku. Nic neplave uprostřed
+           ničeho. -->
+      <div class="hstack between kal-hlava">
+        <div class="hstack">
+          <button class="q-btn tichy" type="button" data-akce="predchozi" aria-label="Previous month">‹</button>
+          <div class="title" style="margin-bottom: 0">
+            <span data-p="mesic">August</span>
+            <span class="sub muted" data-p="rok">2026</span>
+          </div>
+          <button class="q-btn tichy" type="button" data-akce="dalsi" aria-label="Next month">›</button>
+        </div>
         <button class="q-btn holy" type="button" data-akce="dnes">Today</button>
-        <button class="q-btn tichy" type="button" data-akce="dalsi" aria-label="Next month">›</button>
       </div>
 
       <!-- Měsíční mřížka: hlavičku dnů i pole dnů píše modul. Ukázka

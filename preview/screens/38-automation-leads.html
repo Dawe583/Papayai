@@ -1,0 +1,145 @@
+<!-- LAutomation, modul Leads: fronta firem k oslovení z jejich tabulky
+     leads, viz docs/27-vlna8.md, oddíl 5 a hlavičku moduly/
+     96-lautomation.js. Obsah sem píše tenhle modul; tady leží jen
+     návrhová pravda pro galerii, a tou je stav NEPŘIPOJENO: bez vyplněné
+     URL a anon klíče v Settings nemá obrazovka co ukázat, a prázdno je
+     tu stav s cestou ven, ne chyba.
+
+     Stavy, které modul přehazuje:
+
+       nacti      kostra (Skeleton), dokud netahá REST
+       chybaBox   hlášení s důvodem, proč se nečetlo (404, klíč, síť)
+       prazdno    bez spojení návod s tlačítkem do Settings,
+                  se spojením zpráva o jejich prázdné frontě
+       filtry     čipy podle stavu cesty (NEW az CLOSED)
+       seznam     řádky firem; řádek s adresou vede na jejich inzerát
+
+     BOKY: počty podle stavu, poslední přidané a odkaz do LAutomation
+     appky (/app), kde se dávky odklepávají ručně. Čtení je jen pro
+     čtení: odesílání zůstává uvnitř LAutomation. -->
+<style>
+  .s-leads [hidden] { display: none !important; }
+
+  /* Kostra načítání drží výšku řádků seznamu, aby se obsah po dočtení
+     neposkočil. Tři řádky stačí: fronta má padesát, pohyb to řekne sám. */
+  .s-leads .q-kostra.radek { height: 44px; margin-bottom: 4px; }
+
+  /* Filtr stavů. Popisky s tečkou jako kanály na Outreach: aktivní volba
+     má plnou tuš a tečku pod sebou. */
+  .s-leads .prep { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .s-leads .prep span {
+    font-size: var(--t5); line-height: var(--t5-lh);
+    color: var(--ink-3); cursor: pointer;
+    display: inline-flex; flex-direction: column; align-items: center;
+  }
+  .s-leads .prep span.on { color: var(--ink); }
+  .s-leads .prep span.on::after {
+    content: ""; width: 4px; height: 4px; border-radius: 50%;
+    background: currentColor; margin-top: 2px;
+  }
+</style>
+
+<div class="phone">
+  <div class="screen s-leads">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <span class="lbl">Leads</span>
+        <span class="q-chip mala varovani" data-p="lauChip"><i class="tecka"></i><span data-p="lauChipText">Not connected</span></span>
+      </div>
+
+      <!-- Načítání: kostra místo čísel. Neurčitá doba sítě si žádá
+           neurčitý tvar, procenta by lhala přesněji než prázdno. -->
+      <div data-p="nacti" hidden>
+        <div class="mt2"></div>
+        <div class="q-kostra radek"></div>
+        <div class="q-kostra radek"></div>
+        <div class="q-kostra radek"></div>
+      </div>
+
+      <!-- Chyba čtení s důvodem. Závažnost nese plocha hlášení, slovo
+          v něm říká totéž bez barvy. -->
+      <div class="q-alert pozor mt2" data-p="chybaBox" hidden>
+        <span class="znak" aria-hidden="true">&times;</span>
+        <span class="telo" data-p="chyba" role="alert"></span>
+      </div>
+
+      <!-- Bez spojení. Kresba zásuvky a věta, která říká, kam jít;
+          tlačítko vede do Settings a modul ho schová ve stavu, kdy už
+          je připojeno a fronta je prostě prázdná. -->
+      <div class="prazdno" data-p="prazdno">
+        <!-- Kresba z písma: zásuvka s dvěma kolíky a odpojeným kabelem.
+             Prázdno tady znamená "není zapojeno"; znaky jen _ | ( ) o
+             a mezera, žádná tuš navíc (etalon.css, .ascii). -->
+        <pre class="ascii mt2" aria-hidden="true"> _____
+|     |
+| o o |
+|_____|
+   ||
+   ||</pre>
+        <b data-p="prazdnoNadpis">Connect LAutomation in Settings</b>
+        <span data-p="prazdnoVeta">Paste the project URL and the anon key there, then come back.</span>
+        <div class="center mt3">
+          <button class="q-btn plny akcent" type="button"
+                  data-go="nastaveni" data-p="prazdnoTlacitko">Open Settings</button>
+        </div>
+      </div>
+
+      <!-- Filtr podle stavu cesty. Volby složí modul z toho, co ve
+           frontě doopravdy je, takže tady stojí jen prázdný host. -->
+      <div class="prep mt2" data-p="filtry" hidden>
+        <span data-akce="filtr" data-id="" class="on">All</span>
+        <span data-akce="filtr" data-id="NEW">New</span>
+        <span data-akce="filtr" data-id="INVITED">Invited</span>
+      </div>
+
+      <div class="q-seznam mt1" data-p="seznam"></div>
+
+      <!-- BOK 1: počty podle stavu, pevné pořadí jejich cesty. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">By stage</span>
+        <div class="list tight mt1" data-p="otStavy">
+          <div class="row"><span class="k">New</span><span class="v tab">12</span></div>
+          <div class="row"><span class="k">Invited</span><span class="v tab">5</span></div>
+          <div class="row"><span class="k">Replied</span><span class="v tab">2</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 2: poslední přidané, den u každého. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Latest added</span>
+        <div class="list tight mt1" data-p="otPosledni">
+          <div class="row"><span class="k">Company A</span><span class="v tab">Aug 20</span></div>
+          <div class="row"><span class="k">Company B</span><span class="v tab">Aug 19</span></div>
+          <div class="row"><span class="k">Company C</span><span class="v tab">Aug 18</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 3: cesta do pipeline. Moduly umí jen číst; dávky pozvánek
+           se odklepávají v jejich appce, proto sem patří odkaz, ne
+           tlačítko Odeslat. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Pipeline</span>
+        <div class="q-seznam mt1">
+          <button class="q-polozka klik" type="button" data-akce="app">
+            <span class="telo">
+              <span>Open LAutomation</span>
+              <span class="druhy">the sending side, /app</span>
+            </span>
+          </button>
+        </div>
+        <div class="pod mt1">Read only here. Sending stays inside LAutomation.</div>
+      </div>
+
+    </div>
+
+    <div class="dock"></div>
+
+  </div>
+</div>

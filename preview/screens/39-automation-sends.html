@@ -1,0 +1,148 @@
+<!-- LAutomation, modul Sends: co dnes odešlo proti dennímu stropu,
+     viz docs/27-vlna8.md, oddíl 5 a hlavičku moduly/96-lautomation.js.
+     Obsah sem píše tenhle modul; tady leží návrhová pravda pro galerii
+     a tou je stav ZAPNUTO s kulatými čísly, protože tvar tří čísel
+     hrdiny se na prázdnu nepozná. Appka všechno přepíše z jejich
+     tabulek: akce dne (dry_run false), stropy ze settings a openery
+     čekající na schválení.
+
+     Stavy, které modul přehazuje:
+
+       nacti      kostra, dokud netahá REST
+       chybaBox   hlášení s důvodem; 404 říká "Table not found"
+       prazdno    bez spojení návod do Settings, se spojením klid
+       seznam     akce dne, nejnovější nahoře
+
+     Tři čísla hrdiny odpovídají na tři otázky: kolik smíme dnes,
+     kolik už odešlo a co na nás čeká. Boky nesou rozpad proti stropům
+     a frontu pomocníka; odkaz vede do LAutomation appky, protože odesílat
+     se bude tam, ne tady. -->
+<style>
+  .s-sends [hidden] { display: none !important; }
+
+  /* Kostra načítání drží výšku řádků seznamu. */
+  .s-sends .q-kostra.radek { height: 44px; margin-bottom: 4px; }
+</style>
+
+<div class="phone">
+  <div class="screen s-sends">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <span class="lbl">Sends</span>
+        <span class="q-chip mala uspech" data-p="lauChip"><i class="tecka"></i><span data-p="lauChipText">Connected</span></span>
+      </div>
+
+      <!-- Tři čísla hrdiny. Strop je součet obou denních limitů z jejich
+           settings, odesláno počítá akce dne bez zkoušky, ceká jsou
+           openery ve stavu draft. -->
+      <div class="stats divided mt2">
+        <div class="stat">
+          <div class="n tab" data-p="nStrop">45</div>
+          <span class="lbl">Daily cap</span>
+        </div>
+        <div class="stat">
+          <div class="n tab" data-p="nPoslane">8</div>
+          <span class="lbl">Sent today</span>
+        </div>
+        <div class="stat">
+          <div class="n tab" data-p="nCeka">3</div>
+          <span class="lbl">Waiting approval</span>
+        </div>
+      </div>
+
+      <!-- Načítání: kostra místo řádků. -->
+      <div data-p="nacti" hidden>
+        <div class="mt3"></div>
+        <div class="q-kostra radek"></div>
+        <div class="q-kostra radek"></div>
+        <div class="q-kostra radek"></div>
+      </div>
+
+      <!-- Chyba čtení s důvodem. -->
+      <div class="q-alert pozor mt2" data-p="chybaBox" hidden>
+        <span class="znak" aria-hidden="true">&times;</span>
+        <span class="telo" data-p="chyba" role="alert"></span>
+      </div>
+
+      <!-- Bez spojení. Stejná kresba jako u Leads, jiná věta pod ní:
+          tady prázdno znamená "dnes nic neodešlo", ne "není zapojeno". -->
+      <div class="prazdno" data-p="prazdno" hidden>
+        <pre class="ascii mt2" aria-hidden="true"> _____
+|     |
+| o o |
+|_____|
+   ||
+   ||</pre>
+        <b data-p="prazdnoNadpis">Connect LAutomation in Settings</b>
+        <span data-p="prazdnoVeta">Paste the project URL and the anon key there, then come back.</span>
+        <div class="center mt3">
+          <button class="q-btn plny akcent" type="button"
+                  data-go="nastaveni" data-p="prazdnoTlacitko">Open Settings</button>
+        </div>
+      </div>
+
+      <div class="q-seznam mt2" data-p="seznam">
+        <div class="q-polozka">
+          <span class="telo">
+            <span class="jmeno">Invite</span>
+            <span class="druhy">max, Jednatelka hledá asistenci</span>
+          </span>
+          <span class="akce"><span class="q-chip mala">Aug 25</span></span>
+        </div>
+        <div class="q-polozka">
+          <span class="telo">
+            <span class="jmeno">Message</span>
+            <span class="druhy">oliver, odpoved na inzerat</span>
+          </span>
+          <span class="akce"><span class="q-chip mala">Aug 25</span></span>
+        </div>
+      </div>
+
+      <!-- BOK 1: dnešek proti stropům, každý druh zvlášť. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Today against the caps</span>
+        <div class="list tight mt1" data-p="otDnes">
+          <div class="row"><span class="k">Invites</span><span class="v tab">3 of 15</span></div>
+          <div class="row"><span class="k">Messages</span><span class="v tab">5 of 30</span></div>
+          <div class="row"><span class="k">Total cap</span><span class="v tab">45</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 2: fronta pomocníka. Pending úlohy odejde jejich robot;
+           nula znamená, že všechno zpracoval. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Queue</span>
+        <div class="list tight mt1" data-p="otFronta">
+          <div class="row"><span class="k">Openers to approve</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">Jobs in queue</span><span class="v tab">0</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 3: cesta do pipeline. Odesílání zůstává uvnitř
+           LAutomation, tady se jen čte. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Pipeline</span>
+        <div class="q-seznam mt1">
+          <button class="q-polozka klik" type="button" data-akce="app">
+            <span class="telo">
+              <span>Open LAutomation</span>
+              <span class="druhy">the sending side, /app</span>
+            </span>
+          </button>
+        </div>
+        <div class="pod mt1">Read only here. Sending stays inside LAutomation.</div>
+      </div>
+
+    </div>
+
+    <div class="dock"></div>
+
+  </div>
+</div>

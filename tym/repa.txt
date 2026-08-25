@@ -21,3 +21,6 @@
 # Příklad, jak by to vypadalo se dvěma repozitáři navíc:
 #   DavidSak/etalon-ios
 #   DavidSak/etalon-web
+
+# LAutomation pipeline (Max), veřejné repo, čte se jen činnost.
+MaxHruby/LAuotomation

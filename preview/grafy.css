@@ -760,11 +760,12 @@
 .kresba .vypln { stroke: none; }
 /* Přechod pod čárou. Zarážky jsou v CSS, ne v SVG, aby si je Noc mohla
    přebrat: v Noci je tuš světlá a plocha pod ní musí zesvětlat s ní.
-   Krytí 0.08 na 0, jak stojí v zadání D3: víc by plocha soutěžila
-   s čárou, míň by nebylo vidět. Výjimka pro druhou řadu odešla s ní,
+   Krytí 0.10 na 0, jak doladila vlna 8 (docs/27-vlna8.md, oddíl 8);
+   zadání D3 původně chtělo 0.08, plocha ale u čáry musí být čitelná
+   a ke základně stejně zmizí. Výjimka pro druhou řadu odešla s ní,
    protože druhá řada plochu nemá a dvě krytí o téže věci by byla dvě
    pravda. */
-.kresba .zac { stop-color: var(--ink); stop-opacity: 0.08; }
+.kresba .zac { stop-color: var(--ink); stop-opacity: 0.10; }
 .kresba .kon { stop-color: var(--ink); stop-opacity: 0; }
 
 .kresba .vodic { stroke: var(--graf-vodic); stroke-width: 1; }
@@ -787,6 +788,41 @@
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
+
+/* ============================================================
+   HODNOTA BEZ ŤUKNUTÍ, vlna 8 (docs/27-vlna8.md, oddíl 8)
+
+   Graf má i bez bubliny říct jedno konkrétní číslo. U čáry je to
+   poslední bod první ploché řady (odpověď na "kolik toho bude"), u
+   sloupců vrchol roku ("kdy toho bylo nejvíc"). Tuš 2 a T6 tabulkově:
+   je to hodnota, ne popisek, ale ne plnou tuší, aby nepřerostla
+   kresbu. Text píše kresba.js; CSS tu jen říká jak.
+   ============================================================ */
+.kresba .kon-cifra {
+  fill: var(--ink-2);
+  font-family: inherit;
+  font-size: var(--t6);
+  font-variant-numeric: tabular-nums;
+}
+/* U sloupce visí nad hlavou, mimo tok: výšku pásu nesmí posunout ani
+   o bod. Přepisuje sazbu .bars .bar span z etalonu, jinak by z hodnoty
+   byl verzálkový popisek měsíce. --zaklad dědí z pásu, takže label
+   stojí nad základnou stupnice stejně jako .cif u pozice, na které se
+   stojí. */
+.bars .bar .kon-cifra {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--zaklad, 0px) + 100%);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: var(--t6);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
+  color: var(--ink-2);
+  pointer-events: none;
+}
+.bars .bar .kon-cifra:empty { display: none; }
 
 /* ============================================================
    PRSTENEC PRO PODÍLY
@@ -941,7 +977,19 @@
   animation: graf-bunka-nabeh 0.18s var(--ease-out) both;
 }
 /* Popisky, legenda i prázdný stav dosednou jako poslední: 0.12 s po
-   startu a 0.28 s náběh, celkem 0.40 s. */
+   startu a 0.28 s náběh, celkem 0.40 s. Hodnota u bodu a nad sloupcem
+   s nimi, protože patří k téže vrstvě "psaného" grafu. */
+.kresba .kon-cifra, .bars .bar .kon-cifra,
 .kresba .dilek, .kresba .popisek, .graf-legenda, .graf-prazdno {
   animation: graf-nabeh 0.28s var(--ease-out) 0.12s both;
+}
+
+/* Hodnota u posledního bodu čáry (vlna 8). Tuš 2, tabulkové číslice,
+   T6: je to popisek hodnoty, ne hlavní číslo. */
+.kresba-hodnota {
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink-2);
 }

@@ -30,7 +30,7 @@ on:
   # kadence vyrobí stejné nálezy dokola za šestkrát vyšší cenu.
   # Pondělí 4:17 UTC, tedy 6:17 našeho letního času.
   schedule:
-    - cron: '17 4 * * 1'
+    - cron: '7 */4 * * *'
   workflow_dispatch:
 
 # Výchozí stav je nic. Každá práce si přidá jen to, bez čeho se neobejde.

@@ -459,7 +459,22 @@ const VYJIMKY = {
     + 'na iPhonu Air, řádky tabulky se dál zkrátit nedají',
   'Actions': 'hromádka nezařazených, faktury k vystavení a položky '
     + 'Inboxu na jedné desce; v appce přetečení 50 bodů na iPhonu SE, '
-    + 'na iPhonu 14 a Air nula'
+    + 'na iPhonu 14 a Air nula',
+
+  // LAutomation, vlna 8 (docs/27-vlna8.md, oddíl 5). Obě obrazovky
+  // nesou tři boky (počty, poslední, cesta do pipeline), takže jako
+  // Capture přestaly být plakátem: do rámečku galerie se ČELO s boky
+  // pod ním nevejde, v appce plocha roluje a na 1920 se boky složí
+  // vedle čela. Leads ukazuje v galerii stav Nepřipojeno schválně:
+  // prázdno bez spojení je její návrhová pravda a kresba zásuvky
+  // s tlačítkem do Settings je to jediné, co tam v tom stavu patří.
+  'Leads': 'prázdný stav s kresbou, větou a tlačítkem do Settings plus '
+    + 'tři boky; boky se do rámečku galerie nevejdou, v appce plocha '
+    + 'roluje a na 1920 se složí vedle čela',
+  'Sends': 'tři čísla hrdiny, akce dne a tři boky (rozpad proti '
+    + 'stropům, fronta pomocníka, cesta do pipeline); kulatá čísla jsou '
+    + 'návrhová pravda a boky se do rámečku galerie nevejdou, v appce '
+    + 'plocha roluje a na 1920 se složí vedle čela'
 };
 
 /* Rozbalení PNG ze snímku. Playwright vrací obrázek jako PNG a měřit se

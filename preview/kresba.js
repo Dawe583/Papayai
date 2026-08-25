@@ -243,15 +243,20 @@ window.Etalon = window.Etalon || {};
   /**
    * Kam bublinu postavit.
    *
-   * Nad ukazatel, ne pod něj: pod prstem leží ruka a ta by bublinu
-   * zakryla celou. Když se nahoru nevejde, překlopí se dolů, a totéž
-   * doleva. Je to pravidlo z Rechartu (getTooltipTranslateXY): raději
-   * překlopit než přetéct.
+   * STŘEDEM NAD prstem, vlna 8: bublina patří svému bodu, takže nad ním
+   * stojí na středové ose a nesjíždí do boku, kde by překrývala
+   * sousední sloupec nebo samotný bod, ke kterému patří. Svisle platí
+   * staré pravidlo: nad ukazatel, ne pod něj, protože pod prstem leží
+   * ruka a ta by bublinu zakryla celou. Když se nahoru nevejde,
+   * překlopí se dolů. Vodorovně se jen drží uvnitř okna o OKRAJ:
+   * raději posunuté než přetéct (Recharts, getTooltipTranslateXY).
    */
   function umisti(x, y) {
     var r = bublina.getBoundingClientRect();
-    var lx = x + ODSTUP;
-    if (lx + r.width > window.innerWidth - OKRAJ) lx = x - r.width - ODSTUP;
+    var lx = x - r.width / 2;
+    if (lx + r.width > window.innerWidth - OKRAJ) {
+      lx = window.innerWidth - OKRAJ - r.width;
+    }
     if (lx < OKRAJ) lx = OKRAJ;
     var ly = y - r.height - ODSTUP;
     if (ly < OKRAJ) ly = y + ODSTUP * 2;
@@ -634,6 +639,53 @@ window.Etalon = window.Etalon || {};
     }
   }
 
+  /**
+   * Hodnota nad hlavou NEJVYŠŠÍHO sloupce, vlna 8 (docs/27-vlna8.md,
+   * oddíl 8). Týž záměr jako kon-cifra u čáry: pás má bez ťuknutí říct
+   * jedno konkrétní číslo a tím je vrchol roku. Sloupce kreslí moduly,
+   * kresba do nich jen doplňuje, takže tohle běží v osaz(), kterým
+   * projde každé překreslení každého pásu v appce.
+   *
+   * Výška se čte z INLINE stylů, ne z měření: díly rostou přechodem
+   * (pohyb.css) a měřené výšky by závodily s animací, takže nejvyšší
+   * sloupec by se při prvním náběhu určil špatně. Hodnotu nese titulek
+   * ve tvaru "jméno, hodnota"; píše se jen tam, kde za poslední čárkou
+   * stojí jediný segment s číslicí. Tam, kde jich je víc (řada týdnů
+   * GitHubu), by volba hádala, a graf, který hádá, raději mlčí.
+   */
+  function konCifra(pas, bezDat) {
+    if (!pas.classList.contains('bars')) return;
+    var stara = pas.querySelectorAll('.bar > .kon-cifra');
+    for (var s = 0; s < stara.length; s++) stara[s].textContent = '';
+    if (bezDat) return;
+    var vitez = null, nejVyska = 0;
+    [].slice.call(pas.children).forEach(function (sloupec) {
+      // Dvojdílné sloupce se sčítají: oba díly jdou proti témuž stropu,
+      // takže součet je ta hodnota, kterou stupnice měří.
+      var vyska = 0;
+      [].slice.call(sloupec.querySelectorAll('i')).forEach(function (dil) {
+        var p = parseFloat(dil.style.height);
+        if (isFinite(p)) vyska += p;
+      });
+      if (vyska > nejVyska) { nejVyska = vyska; vitez = sloupec; }
+    });
+    if (!vitez || nejVyska < 1) return;
+    var t = vitez.title || '';
+    var carka = t.indexOf(', ');
+    if (carka < 0) return;
+    var hodnota = t.slice(carka + 2);
+    if (hodnota.indexOf(', ') >= 0 || !/\d/.test(hodnota)) return;
+    var span = vitez.querySelector('.kon-cifra');
+    if (!span) {
+      span = document.createElement('span');
+      span.className = 'kon-cifra';
+      // Až na konec sloupce: moduly sahají na děti indexem (duo, pop),
+      // uzel vložený dopředu by jim posunul pořadí.
+      vitez.appendChild(span);
+    }
+    span.textContent = hodnota;
+  }
+
   function dopln(pas) {
     if (!pas || !pas.isConnected) return;
     var deti = [].slice.call(pas.children);
@@ -641,6 +693,7 @@ window.Etalon = window.Etalon || {};
       return d.classList && d.classList.contains('pusto');
     });
     pas.classList.toggle('bez-dat', bezDat);
+    konCifra(pas, bezDat);
     var rodic = pas.parentElement;
     if (!rodic) return;
     var veta = null;
@@ -925,6 +978,34 @@ window.Etalon = window.Etalon || {};
       s.appendChild(c);
     });
 
+    // 4b. HODNOTA U POSLEDNÍHO BODU PRVNÍ PLOCHÉ ŘADY, vlna 8
+    //     (docs/27-vlna8.md, oddíl 8). Graf má bez ťuknutí říct aspoň
+    //     jedno konkrétní číslo a tím přirozeným je konec řady, která
+    //     nese plochu, tedy na Runwayi zůstatek napříště. Kotva end a x
+    //     nejvýš 8 bodů od pravé hrany SVG: číslo tak končí uvnitř
+    //     kresby i když bod leží na samotném kraji. Y se stejně chrání
+    //     proti horní hraně, kdyby řada končila vysoko.
+    var plochova = -1;
+    rady.forEach(function (rada, k) {
+      if (plochova < 0 && rada.plocha) plochova = k;
+    });
+    if (plochova >= 0) {
+      var koncovy = null;
+      tela[plochova].forEach(function (b) {
+        if (b.y !== null && b.hodnota !== null && b.hodnota !== undefined) koncovy = b;
+      });
+      if (koncovy) {
+        var cifraKon = tvor('text', 'kon-cifra');
+        atr(cifraKon, {
+          x: des(Math.min(koncovy.x, r.sirka - 8)),
+          y: des(Math.max(9, koncovy.y - 7)),
+          'text-anchor': 'end'
+        });
+        cifraKon.textContent = format(koncovy.hodnota);
+        s.appendChild(cifraKon);
+      }
+    }
+
     // 5. POPISKY POD OSOU. Ob kolikátý, to počítá 05-graf.js z šířky
     //    kresby a šířky popisku; krajní dva se zarovnají k hraně, jinak
     //    by je plocha uřízla. Táž oprava, jakou má pás v grafy.css.
@@ -970,6 +1051,7 @@ window.Etalon = window.Etalon || {};
         [popisky[i] || ''].concat(radky).join('\n'));
       cileG.appendChild(g1);
     }
+
     s.appendChild(cileG);
     host.appendChild(s);
     delkyCest(s);
@@ -1106,6 +1188,7 @@ window.Etalon = window.Etalon || {};
       g1.setAttribute('data-bublina', popis ? popis + '\n' + hodnota : hodnota);
       cileG.appendChild(g1);
     });
+
     s.appendChild(cileG);
     host.appendChild(s);
     delkyCest(s);

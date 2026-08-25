@@ -475,6 +475,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     A().rekni('Saved');
   }
 
+  /** WHO volič. Označí chip člena, na kterého je zakázka přiřazená;
+      prázdno = Anyone. Čte D.lide(), takže se přejmenování člověka
+      v Nastavení promítne bez zásahu sem. */
+  function kresliKdo(el, z) {
+    var host = p(el, 'jbKdo');
+    if (!host) return;
+    var ted = z.kdo || '';
+    var chipsy = host.querySelectorAll('[data-kdo]');
+    for (var i = 0; i < chipsy.length; i++) {
+      var c = chipsy[i];
+      var je = (c.dataset.kdo === ted) || (!ted && c.dataset.kdo === '');
+      c.classList.toggle('akcent', je);
+      c.setAttribute('aria-pressed', je ? 'true' : 'false');
+    }
+  }
+
   /** Fáze a její historie. Na panel patří stav, ne log, takže se historie
       vysune do plochy spolu s posunem. Obojí je o tomtéž pásku. */
   function plochaFazi() {
@@ -675,6 +691,22 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (d && d.showPicker) { try { d.showPicker(); } catch (chyba) {} }
       });
       el.addEventListener('click', function (e) {
+        // WHO, vlna 8 (docs/27-vlna8.md, oddíl 3). Ťuk na člena týmu
+        // přiřadí zakázku; hodnota jde do z.kdo, tutéž čte filtr
+        // Já/Všichni na Jobs a píše synchronizace do sloupce kdo.
+        var kdo = e.target.closest('[data-kdo]');
+        if (kdo && kdo.dataset.kdo !== undefined) {
+          var zk = zakazkaVDetailu();
+          if (zk) {
+            D.zmen(function (d) {
+              var x = d.zakazky.filter(function (y) { return y.id === zk.id; })[0];
+              if (x) x.kdo = kdo.dataset.kdo;
+            });
+            Z.cvak('tik');
+            projev();
+          }
+          return;
+        }
         var b = e.target.closest('[data-akce]');
         if (!b) return;
         var akce = b.dataset.akce;
@@ -742,6 +774,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
       slozeni(p(el, 'jbHistorie'), bokHistorie(z));
       slozeni(p(el, 'jbKlient'), bokKlienta(z));
+      kresliKdo(el, z);
 
       // Potvrzení smazání se při každém vstupu zavře. Otevřený dialog
       // je rozdělaný úkon, ne stav zakázky.

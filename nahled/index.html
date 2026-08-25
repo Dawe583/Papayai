@@ -4153,6 +4153,70 @@ textarea.psaci { resize: none; line-height: 1.55; }
   box-shadow: var(--e-8);
   animation: najezd var(--t-lamela, 0.28s) var(--ease) var(--probuzeni) both;
 }
+
+/* SKENOVACÍ LINKA, vlna 8 (docs/27-vlna8.md, oddíl 6). Pixelová řada,
+   která jede shora dolů a říká, že přístroj při probouzení prohledává
+   sám sebe. Krytí 0.03 je pod prahem vědomí: čte se koutkem oka, jako
+   aurora, se kterou sdílí výjimku ze stropu doktríny (nekonečná
+   ambientní smyčka). Transform, ne top: animace rozvržení by tři
+   vteřiny přepočítávala desku. Záloha je tuš Dne natvrdo pro
+   prohlížeče bez relativních barev; druhá deklarace ji přebarví na
+   token inkoutu s krytím 0.03 tam, kde ten zápis projde. */
+.start.probouzeni::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(17, 17, 17, 0.03) 30% 70%, transparent);
+  background: linear-gradient(90deg, transparent, rgb(from var(--ink) r g b / 0.03) 30% 70%, transparent);
+  animation: start-sken 3s linear infinite;
+}
+@keyframes start-sken {
+  from { transform: translateY(-2px); }
+  to   { transform: translateY(100vh); }
+}
+
+/* OBĚŽNÉ DRÁHY, vlna 8 (docs/27-vlna8.md, oddíl 6). Dvě soustředné
+   kružnice kolem medailonu, po každé jedna tečka o osmi bodech.
+   Dráha je hrana 1 px v barvě auroy s krytím 0.25, tečka plná tuše;
+   otáčí se celý pseudoprvek, takže tečka obíhá bez jediného uzlu
+   navíc. Tečka sedí na horní hraně dráhy se středem 4 px pod okrajem:
+   celá uvnitř boxu, protože pozadí za něj neleze. Doby 6 a 9 s proti
+   sobě se potkají každých 18 s, takže pohled neklesne do jednotného
+   rytmu. Náběh dělá nejezd ze stejného důvodu jako u .beh: součástky
+   se zpožděním delším, než je obvyklý start, se při rychlém náběhu
+   nestihnou ukázat vůbec. */
+.start.probouzeni .medallion::before,
+.start.probouzeni .medallion::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--ink) 0 4px, transparent 4px);
+  background-size: 8px 8px;
+  background-position: 50% 0;
+  background-repeat: no-repeat;
+  animation:
+    najezd var(--t-lamela, 0.28s) var(--ease) var(--probuzeni) both,
+    spin 6s linear var(--probuzeni) infinite;
+}
+.start.probouzeni .medallion::before {
+  inset: -8px;
+  /* Záloha je token auroy tak, jak je; relativní barvu umí až novější
+     prohlížeč a ten dorazí krytí na 0.25 ze zadání. */
+  border: 1px solid var(--aurora-a);
+  border-color: rgb(from var(--aurora-a) r g b / 0.25);
+}
+.start.probouzeni .medallion::after {
+  inset: -28px;
+  border: 1px solid var(--aurora-b);
+  border-color: rgb(from var(--aurora-b) r g b / 0.25);
+  animation:
+    najezd var(--t-lamela, 0.28s) var(--ease) var(--probuzeni) both,
+    spin 9s linear var(--probuzeni) infinite reverse;
+}
 .start.probouzeni .medallion .face {
   width: 73px;
   height: 73px;
@@ -4176,6 +4240,55 @@ textarea.psaci { resize: none; line-height: 1.55; }
   width: 72px;
   height: 72px;
 }
+/* OBĚŽNÉ DRÁHY, vlna 8 (docs/27-vlna8.md, oddíl 6): dvě kružnice
+   v barvách auroy, na každé jedna tečka, otáčejí se proti sobě.
+   Čistě CSS: tečka je radial-gradient pozadí na ohraničeném kruhu,
+   otáčí se celý prvek, takže se skládá na grafické kartě. */
+.start.probouzeni .medallion::before,
+.start.probouzeni .medallion::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid;
+  pointer-events: none;
+}
+.start.probouzeni .medallion::before {
+  inset: -18px;
+  border-color: color-mix(in srgb, var(--aurora-a) 60%, transparent);
+  animation: start-obeh 6s linear infinite;
+  background:
+    radial-gradient(circle 4px at 50% 0, var(--aurora-a), transparent 5px)
+    no-repeat;
+}
+.start.probouzeni .medallion::after {
+  inset: -38px;
+  border-color: color-mix(in srgb, var(--aurora-b) 45%, transparent);
+  animation: start-obeh 9s linear infinite reverse;
+  background:
+    radial-gradient(circle 3px at 50% 100%, var(--aurora-b), transparent 4px)
+    no-repeat;
+}
+@keyframes start-obeh {
+  to { transform: rotate(360deg); }
+}
+/* SCANLINE: jednopixelová linka jedoucí shora dolů, krytí 0.03.
+   Futuristický nádech bez plakátu; v plochém režimu zmizí s aurorou. */
+.start.probouzeni::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: -10%;
+  height: 10%;
+  background: linear-gradient(180deg, transparent, rgba(255,255,255,0.04), transparent);
+  animation: start-sken 3s linear infinite;
+  pointer-events: none;
+}
+@keyframes start-sken {
+  from { top: -10%; }
+  to   { top: 110%; }
+}
+body.plochy .start.probouzeni .medallion::before,
+body.plochy .start.probouzeni .medallion::after,
+body.plochy .start.probouzeni::after { display: none; }
 .start.probouzeni .medallion .ring {
   -webkit-mask: radial-gradient(circle, transparent 0 46px, #000 47px);
   mask: radial-gradient(circle, transparent 0 46px, #000 47px);
@@ -4186,12 +4299,21 @@ textarea.psaci { resize: none; line-height: 1.55; }
   animation: none;
 }
 /* Barevná papaja na startu: větší než maska bývala, 64 bodů v kotouči
-   104, s jemným dýcháním (scale 1 na 1.04 za 1.6 s střídavě). Ambientní
-   vrstva, táž výjimka ze stropu jako pulz kontrolky a aurora. */
+   104. Přijde JEMNĚ (scale 0.9 na 1, krytí 0 na 1, rozostření 4 px na
+   0 za 0.9 s ease-out, jen jednou) a teprve pak dýchá dál. Obě animace
+   řídí transform, ale nepřekrývají se: dech nastupuje až po příchodu,
+   takže se o něj netahají. Ambientní vrstva, táž výjimka ze stropu
+   jako pulz kontrolky a aurora. */
 .start.probouzeni .medallion .face > svg {
   width: 64px;
   height: 64px;
-  animation: start-dech 1.6s ease-in-out infinite alternate;
+  animation:
+    start-prichod 0.9s var(--ease-out) var(--probuzeni) both,
+    start-dech 1.6s ease-in-out calc(var(--probuzeni) + 0.9s) infinite alternate;
+}
+@keyframes start-prichod {
+  from { opacity: 0; transform: scale(0.9); filter: blur(4px); }
+  to   { opacity: 1; transform: scale(1); filter: blur(0); }
 }
 @keyframes start-dech {
   from { transform: scale(1); }
@@ -4296,6 +4418,46 @@ textarea.psaci { resize: none; line-height: 1.55; }
   border-top-color: var(--ink);
   box-shadow: none;
 }
+/* Dráhy i sken v plochém režimu rusí ÚPLNĚ (zadání vlna 8, oddíl 6):
+   bez stínů a skla by kroužky visely ve vzduchu jako drátěná stavba
+   a linka by byla jen šum. Točení samotné zůstává, protože nese stav. */
+.plochy .start.probouzeni .medallion::before,
+.plochy .start.probouzeni .medallion::after,
+.plochy .start.probouzeni::after { display: none; }
+
+/* ============================================================
+   KOMPOZIČNÍ ZÁKON, vlna 8 (docs/27-vlna8.md, oddíl 1). Jedno pravidlo
+   pro celou appku, žádné výjimky na jednotlivých obrazovkách:
+
+   1. TEXT UVNITŘ DLAŽDICE, TLAČÍTKA, ČIPU A ZÁLOŽKY STOJÍ NA STŘEDU.
+      Ovládací prvky jsou terče; jejich popisek je střed terče, ne
+      zarovnaný k okraji, který je náhodně blíž.
+   2. NIC NEPŘETÉKÁ. Každé flex dítě nesoucí text má min-width: 0
+      (bez toho se flex nenechá zúžit a text tlačí sousedy ven),
+      dlouhá jména a cesty se lámkou kdekoli (overflow-wrap: anywhere).
+   3. MEZERY MEZI BLOKY ŘÍDÍ JEDNA STUPNICE (s1 až s6) a nic mezi tím:
+      karta uvnitř boku 16, blok na desce 24, hlava 40. Kdo potřebuje
+      jinou mezeru, bere sousední krok stupnice, ne nové číslo. */
+.hp-cesta,
+.q-chip,
+.q-tab,
+.seg,
+.q-krok-znak,
+.q-strana {
+  text-align: center;
+}
+.q-karta, .deska-bok, .stats .stat, .q-panel, .list .row,
+.q-polozka .telo, .q-alert .telo, .dok-telo, .txt {
+  min-width: 0;
+}
+.k, .nazev, .nadpis, .txt, .sub, .druhy {
+  overflow-wrap: anywhere;
+}
+/* Mezera mezi kartami uvnitř boku: 16, krok stupně s2. Boky, které
+   skládají více karet pod sebou, je měly dosud po svém (mt2/mt3
+   dohromady); tohle to srovná na jedno číslo. */
+.deska-bok > .q-karta + .q-karta { margin-top: var(--s2); }
+
 
 
 /* ===== vrstva knihovna.css ===== */
@@ -8913,11 +9075,12 @@ body.plochy .povel-deska::after { display: none; }
 .kresba .vypln { stroke: none; }
 /* Přechod pod čárou. Zarážky jsou v CSS, ne v SVG, aby si je Noc mohla
    přebrat: v Noci je tuš světlá a plocha pod ní musí zesvětlat s ní.
-   Krytí 0.08 na 0, jak stojí v zadání D3: víc by plocha soutěžila
-   s čárou, míň by nebylo vidět. Výjimka pro druhou řadu odešla s ní,
+   Krytí 0.10 na 0, jak doladila vlna 8 (docs/27-vlna8.md, oddíl 8);
+   zadání D3 původně chtělo 0.08, plocha ale u čáry musí být čitelná
+   a ke základně stejně zmizí. Výjimka pro druhou řadu odešla s ní,
    protože druhá řada plochu nemá a dvě krytí o téže věci by byla dvě
    pravda. */
-.kresba .zac { stop-color: var(--ink); stop-opacity: 0.08; }
+.kresba .zac { stop-color: var(--ink); stop-opacity: 0.10; }
 .kresba .kon { stop-color: var(--ink); stop-opacity: 0; }
 
 .kresba .vodic { stroke: var(--graf-vodic); stroke-width: 1; }
@@ -8940,6 +9103,41 @@ body.plochy .povel-deska::after { display: none; }
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
+
+/* ============================================================
+   HODNOTA BEZ ŤUKNUTÍ, vlna 8 (docs/27-vlna8.md, oddíl 8)
+
+   Graf má i bez bubliny říct jedno konkrétní číslo. U čáry je to
+   poslední bod první ploché řady (odpověď na "kolik toho bude"), u
+   sloupců vrchol roku ("kdy toho bylo nejvíc"). Tuš 2 a T6 tabulkově:
+   je to hodnota, ne popisek, ale ne plnou tuší, aby nepřerostla
+   kresbu. Text píše kresba.js; CSS tu jen říká jak.
+   ============================================================ */
+.kresba .kon-cifra {
+  fill: var(--ink-2);
+  font-family: inherit;
+  font-size: var(--t6);
+  font-variant-numeric: tabular-nums;
+}
+/* U sloupce visí nad hlavou, mimo tok: výšku pásu nesmí posunout ani
+   o bod. Přepisuje sazbu .bars .bar span z etalonu, jinak by z hodnoty
+   byl verzálkový popisek měsíce. --zaklad dědí z pásu, takže label
+   stojí nad základnou stupnice stejně jako .cif u pozice, na které se
+   stojí. */
+.bars .bar .kon-cifra {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--zaklad, 0px) + 100%);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: var(--t6);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
+  color: var(--ink-2);
+  pointer-events: none;
+}
+.bars .bar .kon-cifra:empty { display: none; }
 
 /* ============================================================
    PRSTENEC PRO PODÍLY
@@ -9094,9 +9292,21 @@ body.plochy .povel-deska::after { display: none; }
   animation: graf-bunka-nabeh 0.18s var(--ease-out) both;
 }
 /* Popisky, legenda i prázdný stav dosednou jako poslední: 0.12 s po
-   startu a 0.28 s náběh, celkem 0.40 s. */
+   startu a 0.28 s náběh, celkem 0.40 s. Hodnota u bodu a nad sloupcem
+   s nimi, protože patří k téže vrstvě "psaného" grafu. */
+.kresba .kon-cifra, .bars .bar .kon-cifra,
 .kresba .dilek, .kresba .popisek, .graf-legenda, .graf-prazdno {
   animation: graf-nabeh 0.28s var(--ease-out) 0.12s both;
+}
+
+/* Hodnota u posledního bodu čáry (vlna 8). Tuš 2, tabulkové číslice,
+   T6: je to popisek hodnoty, ne hlavní číslo. */
+.kresba-hodnota {
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink-2);
 }
 
 /* ============================================================
@@ -12788,6 +12998,26 @@ body.plochy::after { display: none; }
           </span>
         </button>
 
+        <!-- LAutomation, docs/27-vlna8.md, oddíl 5. Opis značek z MODULY
+             v data.js; pořadí hlídá build.py. -->
+        <button class="mod" data-go="automation-leads">
+          <span class="q-polozka klik">
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="9" cy="7.5" r="3.5"/><path d="M3.5 20.5c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><path d="M16.5 6h4"/><path d="M18.5 4v4"/></svg>
+            </span></span>
+            <span class="telo"><span class="lbl">Leads</span></span>
+          </span>
+        </button>
+
+        <button class="mod" data-go="automation-sends">
+          <span class="q-polozka klik">
+            <span class="znak"><span class="q-odznak">
+              <svg width="24" height="24" viewBox="0 0 24 24"><path d="M20.5 3.5L10.5 13.5"/><path d="M20.5 3.5l-6.3 17-3.7-7-7-3.7z"/></svg>
+            </span></span>
+            <span class="telo"><span class="lbl">Sends</span></span>
+          </span>
+        </button>
+
         <button class="mod" data-go="nastaveni">
           <span class="q-polozka klik">
             <span class="znak"><span class="q-odznak">
@@ -13605,12 +13835,21 @@ body.plochy::after { display: none; }
         </div>
       </div>
 
-      <!-- BOK 3: kdo si to objednal. Odpověď na otázku, kvůli které se
-           z detailu chodí zpátky do kartotéky. Utraceno je ze zaplacených
-           faktur, ne z cen zakázek: cena je dohoda, zaplaceno je fakt. -->
+      <!-- BOK 3: kdo si to objednal a kdo na tom dělá. Utraceno je ze
+           zaplacených faktur, ne z cen zakázek: cena je dohoda,
+           zaplaceno je fakt. WHO je nový volič z vlny 8 (docs/27-vlna8.md,
+           oddíl 3): práci jde přiřadit komukoli z týmu, tři lidé vidí
+           všechno a filtr Já/Všichni na Jobs čte tutéž hodnotu. -->
       <div class="deska-bok mt3" data-p="bokKdo">
-        <span class="lbl">Client</span>
-        <div class="list tight" data-p="jbKlient">
+        <span class="lbl">Who · TEAM</span>
+        <div class="kdo-volic mt1" data-p="jbKdo" role="radiogroup" aria-label="Who does this job">
+          <button class="q-chip mala klik" type="button" data-kdo="max">Max</button>
+          <button class="q-chip mala klik" type="button" data-kdo="david">David</button>
+          <button class="q-chip mala klik" type="button" data-kdo="oliver">Oliver</button>
+          <button class="q-chip mala klik" type="button" data-kdo="">Anyone</button>
+        </div>
+        <span class="lbl mt3">Client</span>
+        <div class="list tight mt1" data-p="jbKlient">
           <div class="row" data-go="klient" data-id="k1">
             <span class="k">Client A</span><span class="v muted">open</span>
           </div>
@@ -16183,9 +16422,13 @@ body.plochy::after { display: none; }
   .s-kalendar .kal-hlavicka,
   .s-kalendar .kal-dny {
     display: grid;
-    grid-template-columns: repeat(7, 48px);
-    gap: 2px;
-    justify-content: start;
+    /* VLNA 8: mřížka roste do šířky čela (minmax 48, ne pevné 48),
+       aby na 1920 neplavala malá v rohu; buňka si drží minimálně 48,
+       takže cíl dotyku nepadá. */
+    grid-template-columns: repeat(7, minmax(48px, 1fr));
+    gap: 3px;
+    width: 100%;
+    max-width: 560px;
   }
   .s-kalendar .kal-dny { margin-top: 2px; }
 
@@ -16202,6 +16445,7 @@ body.plochy::after { display: none; }
     justify-content: center;
     gap: 3px;
     padding: 0;
+    min-height: 52px;
   }
 
   .s-kalendar .kal-cislo {
@@ -16264,17 +16508,20 @@ body.plochy::after { display: none; }
 
     <div class="stage">
 
-      <div class="title">
-        <span data-p="mesic">August</span>
-        <span class="sub muted" data-p="rok">2026</span>
-      </div>
-
-      <!-- Ovládání měsíce: zpět, dnes, vpřed. Cíl dotyku 44 bodů nese
-           .q-btn z knihovny, kresbu řeší šipky jako text. -->
-      <div class="hstack between mt2 kal-prepinac">
-        <button class="q-btn tichy" type="button" data-akce="predchozi" aria-label="Previous month">‹</button>
+      <!-- Hlavička s ovládáním na jedné řádce (vlna 8, docs/27-vlna8.md
+           oddíl 2): měsíc a rok vlevo jako hlavní čtení, šipky a Today
+           vpravo u něj, .ics vpravo dole v boku. Nic neplave uprostřed
+           ničeho. -->
+      <div class="hstack between kal-hlava">
+        <div class="hstack">
+          <button class="q-btn tichy" type="button" data-akce="predchozi" aria-label="Previous month">‹</button>
+          <div class="title" style="margin-bottom: 0">
+            <span data-p="mesic">August</span>
+            <span class="sub muted" data-p="rok">2026</span>
+          </div>
+          <button class="q-btn tichy" type="button" data-akce="dalsi" aria-label="Next month">›</button>
+        </div>
         <button class="q-btn holy" type="button" data-akce="dnes">Today</button>
-        <button class="q-btn tichy" type="button" data-akce="dalsi" aria-label="Next month">›</button>
       </div>
 
       <!-- Měsíční mřížka: hlavičku dnů i pole dnů píše modul. Ukázka
@@ -20151,6 +20398,431 @@ dsak.tech</div>
   </div>
 </div></div>
 <p class="slot-cap">Outreach</p>
+</div>
+</div>
+</section>
+
+<section class="sect">
+<h2>Automation</h2>
+<p class="sub">The LinkedIn pipeline lives in LAutomation, its own Supabase project. Leads is the queue of companies to approach, Sends is what went out today against the daily cap. Read only: the sending itself stays inside LAutomation.</p>
+<div class="line"></div>
+<div class="phones">
+<div class="phone-slot">
+<div class="ram"><!-- LAutomation, modul Leads: fronta firem k oslovení z jejich tabulky
+     leads, viz docs/27-vlna8.md, oddíl 5 a hlavičku moduly/
+     96-lautomation.js. Obsah sem píše tenhle modul; tady leží jen
+     návrhová pravda pro galerii, a tou je stav NEPŘIPOJENO: bez vyplněné
+     URL a anon klíče v Settings nemá obrazovka co ukázat, a prázdno je
+     tu stav s cestou ven, ne chyba.
+
+     Stavy, které modul přehazuje:
+
+       nacti      kostra (Skeleton), dokud netahá REST
+       chybaBox   hlášení s důvodem, proč se nečetlo (404, klíč, síť)
+       prazdno    bez spojení návod s tlačítkem do Settings,
+                  se spojením zpráva o jejich prázdné frontě
+       filtry     čipy podle stavu cesty (NEW az CLOSED)
+       seznam     řádky firem; řádek s adresou vede na jejich inzerát
+
+     BOKY: počty podle stavu, poslední přidané a odkaz do LAutomation
+     appky (/app), kde se dávky odklepávají ručně. Čtení je jen pro
+     čtení: odesílání zůstává uvnitř LAutomation. -->
+<style>
+  .s-leads [hidden] { display: none !important; }
+
+  /* Kostra načítání drží výšku řádků seznamu, aby se obsah po dočtení
+     neposkočil. Tři řádky stačí: fronta má padesát, pohyb to řekne sám. */
+  .s-leads .q-kostra.radek { height: 44px; margin-bottom: 4px; }
+
+  /* Filtr stavů. Popisky s tečkou jako kanály na Outreach: aktivní volba
+     má plnou tuš a tečku pod sebou. */
+  .s-leads .prep { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .s-leads .prep span {
+    font-size: var(--t5); line-height: var(--t5-lh);
+    color: var(--ink-3); cursor: pointer;
+    display: inline-flex; flex-direction: column; align-items: center;
+  }
+  .s-leads .prep span.on { color: var(--ink); }
+  .s-leads .prep span.on::after {
+    content: ""; width: 4px; height: 4px; border-radius: 50%;
+    background: currentColor; margin-top: 2px;
+  }
+</style>
+
+<div class="phone">
+  <div class="screen s-leads">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <span class="lbl">Leads</span>
+        <span class="q-chip mala varovani" data-p="lauChip"><i class="tecka"></i><span data-p="lauChipText">Not connected</span></span>
+      </div>
+
+      <!-- Načítání: kostra místo čísel. Neurčitá doba sítě si žádá
+           neurčitý tvar, procenta by lhala přesněji než prázdno. -->
+      <div data-p="nacti" hidden>
+        <div class="mt2"></div>
+        <div class="q-kostra radek"></div>
+        <div class="q-kostra radek"></div>
+        <div class="q-kostra radek"></div>
+      </div>
+
+      <!-- Chyba čtení s důvodem. Závažnost nese plocha hlášení, slovo
+          v něm říká totéž bez barvy. -->
+      <div class="q-alert pozor mt2" data-p="chybaBox" hidden>
+        <span class="znak" aria-hidden="true">&times;</span>
+        <span class="telo" data-p="chyba" role="alert"></span>
+      </div>
+
+      <!-- Bez spojení. Kresba zásuvky a věta, která říká, kam jít;
+          tlačítko vede do Settings a modul ho schová ve stavu, kdy už
+          je připojeno a fronta je prostě prázdná. -->
+      <div class="prazdno" data-p="prazdno">
+        <!-- Kresba z písma: zásuvka s dvěma kolíky a odpojeným kabelem.
+             Prázdno tady znamená "není zapojeno"; znaky jen _ | ( ) o
+             a mezera, žádná tuš navíc (etalon.css, .ascii). -->
+        <pre class="ascii mt2" aria-hidden="true"> _____
+|     |
+| o o |
+|_____|
+   ||
+   ||</pre>
+        <b data-p="prazdnoNadpis">Connect LAutomation in Settings</b>
+        <span data-p="prazdnoVeta">Paste the project URL and the anon key there, then come back.</span>
+        <div class="center mt3">
+          <button class="q-btn plny akcent" type="button"
+                  data-go="nastaveni" data-p="prazdnoTlacitko">Open Settings</button>
+        </div>
+      </div>
+
+      <!-- Filtr podle stavu cesty. Volby složí modul z toho, co ve
+           frontě doopravdy je, takže tady stojí jen prázdný host. -->
+      <div class="prep mt2" data-p="filtry" hidden>
+        <span data-akce="filtr" data-id="" class="on">All</span>
+        <span data-akce="filtr" data-id="NEW">New</span>
+        <span data-akce="filtr" data-id="INVITED">Invited</span>
+      </div>
+
+      <div class="q-seznam mt1" data-p="seznam"></div>
+
+      <!-- BOK 1: počty podle stavu, pevné pořadí jejich cesty. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">By stage</span>
+        <div class="list tight mt1" data-p="otStavy">
+          <div class="row"><span class="k">New</span><span class="v tab">12</span></div>
+          <div class="row"><span class="k">Invited</span><span class="v tab">5</span></div>
+          <div class="row"><span class="k">Replied</span><span class="v tab">2</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 2: poslední přidané, den u každého. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Latest added</span>
+        <div class="list tight mt1" data-p="otPosledni">
+          <div class="row"><span class="k">Company A</span><span class="v tab">Aug 20</span></div>
+          <div class="row"><span class="k">Company B</span><span class="v tab">Aug 19</span></div>
+          <div class="row"><span class="k">Company C</span><span class="v tab">Aug 18</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 3: cesta do pipeline. Moduly umí jen číst; dávky pozvánek
+           se odklepávají v jejich appce, proto sem patří odkaz, ne
+           tlačítko Odeslat. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Pipeline</span>
+        <div class="q-seznam mt1">
+          <button class="q-polozka klik" type="button" data-akce="app">
+            <span class="telo">
+              <span>Open LAutomation</span>
+              <span class="druhy">the sending side, /app</span>
+            </span>
+          </button>
+        </div>
+        <div class="pod mt1">Read only here. Sending stays inside LAutomation.</div>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
+        <span class="hole"></span>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
+    </div>
+
+  </div>
+</div></div>
+<p class="slot-cap">Leads</p>
+</div>
+<div class="phone-slot">
+<div class="ram"><!-- LAutomation, modul Sends: co dnes odešlo proti dennímu stropu,
+     viz docs/27-vlna8.md, oddíl 5 a hlavičku moduly/96-lautomation.js.
+     Obsah sem píše tenhle modul; tady leží návrhová pravda pro galerii
+     a tou je stav ZAPNUTO s kulatými čísly, protože tvar tří čísel
+     hrdiny se na prázdnu nepozná. Appka všechno přepíše z jejich
+     tabulek: akce dne (dry_run false), stropy ze settings a openery
+     čekající na schválení.
+
+     Stavy, které modul přehazuje:
+
+       nacti      kostra, dokud netahá REST
+       chybaBox   hlášení s důvodem; 404 říká "Table not found"
+       prazdno    bez spojení návod do Settings, se spojením klid
+       seznam     akce dne, nejnovější nahoře
+
+     Tři čísla hrdiny odpovídají na tři otázky: kolik smíme dnes,
+     kolik už odešlo a co na nás čeká. Boky nesou rozpad proti stropům
+     a frontu pomocníka; odkaz vede do LAutomation appky, protože odesílat
+     se bude tam, ne tady. -->
+<style>
+  .s-sends [hidden] { display: none !important; }
+
+  /* Kostra načítání drží výšku řádků seznamu. */
+  .s-sends .q-kostra.radek { height: 44px; margin-bottom: 4px; }
+</style>
+
+<div class="phone">
+  <div class="screen s-sends">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <span class="lbl">Sends</span>
+        <span class="q-chip mala uspech" data-p="lauChip"><i class="tecka"></i><span data-p="lauChipText">Connected</span></span>
+      </div>
+
+      <!-- Tři čísla hrdiny. Strop je součet obou denních limitů z jejich
+           settings, odesláno počítá akce dne bez zkoušky, ceká jsou
+           openery ve stavu draft. -->
+      <div class="stats divided mt2">
+        <div class="stat">
+          <div class="n tab" data-p="nStrop">45</div>
+          <span class="lbl">Daily cap</span>
+        </div>
+        <div class="stat">
+          <div class="n tab" data-p="nPoslane">8</div>
+          <span class="lbl">Sent today</span>
+        </div>
+        <div class="stat">
+          <div class="n tab" data-p="nCeka">3</div>
+          <span class="lbl">Waiting approval</span>
+        </div>
+      </div>
+
+      <!-- Načítání: kostra místo řádků. -->
+      <div data-p="nacti" hidden>
+        <div class="mt3"></div>
+        <div class="q-kostra radek"></div>
+        <div class="q-kostra radek"></div>
+        <div class="q-kostra radek"></div>
+      </div>
+
+      <!-- Chyba čtení s důvodem. -->
+      <div class="q-alert pozor mt2" data-p="chybaBox" hidden>
+        <span class="znak" aria-hidden="true">&times;</span>
+        <span class="telo" data-p="chyba" role="alert"></span>
+      </div>
+
+      <!-- Bez spojení. Stejná kresba jako u Leads, jiná věta pod ní:
+          tady prázdno znamená "dnes nic neodešlo", ne "není zapojeno". -->
+      <div class="prazdno" data-p="prazdno" hidden>
+        <pre class="ascii mt2" aria-hidden="true"> _____
+|     |
+| o o |
+|_____|
+   ||
+   ||</pre>
+        <b data-p="prazdnoNadpis">Connect LAutomation in Settings</b>
+        <span data-p="prazdnoVeta">Paste the project URL and the anon key there, then come back.</span>
+        <div class="center mt3">
+          <button class="q-btn plny akcent" type="button"
+                  data-go="nastaveni" data-p="prazdnoTlacitko">Open Settings</button>
+        </div>
+      </div>
+
+      <div class="q-seznam mt2" data-p="seznam">
+        <div class="q-polozka">
+          <span class="telo">
+            <span class="jmeno">Invite</span>
+            <span class="druhy">max, Jednatelka hledá asistenci</span>
+          </span>
+          <span class="akce"><span class="q-chip mala">Aug 25</span></span>
+        </div>
+        <div class="q-polozka">
+          <span class="telo">
+            <span class="jmeno">Message</span>
+            <span class="druhy">oliver, odpoved na inzerat</span>
+          </span>
+          <span class="akce"><span class="q-chip mala">Aug 25</span></span>
+        </div>
+      </div>
+
+      <!-- BOK 1: dnešek proti stropům, každý druh zvlášť. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Today against the caps</span>
+        <div class="list tight mt1" data-p="otDnes">
+          <div class="row"><span class="k">Invites</span><span class="v tab">3 of 15</span></div>
+          <div class="row"><span class="k">Messages</span><span class="v tab">5 of 30</span></div>
+          <div class="row"><span class="k">Total cap</span><span class="v tab">45</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 2: fronta pomocníka. Pending úlohy odejde jejich robot;
+           nula znamená, že všechno zpracoval. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Queue</span>
+        <div class="list tight mt1" data-p="otFronta">
+          <div class="row"><span class="k">Openers to approve</span><span class="v tab">3</span></div>
+          <div class="row"><span class="k">Jobs in queue</span><span class="v tab">0</span></div>
+        </div>
+      </div>
+
+      <!-- BOK 3: cesta do pipeline. Odesílání zůstává uvnitř
+           LAutomation, tady se jen čte. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Pipeline</span>
+        <div class="q-seznam mt1">
+          <button class="q-polozka klik" type="button" data-akce="app">
+            <span class="telo">
+              <span>Open LAutomation</span>
+              <span class="druhy">the sending side, /app</span>
+            </span>
+          </button>
+        </div>
+        <div class="pod mt1">Read only here. Sending stays inside LAutomation.</div>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
+        <span class="hole"></span>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
+    </div>
+
+  </div>
+</div></div>
+<p class="slot-cap">Sends</p>
 </div>
 </div>
 </section>
@@ -24515,6 +25187,55 @@ INVOICES ISSUED
             </div>
           </div>
           <div class="pod mt1">The token stays in this device and goes only to GitHub.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           AUTOMATION CONNECTION, sedmý blok
+           Připojení k Supabase projektu LAutomation, viz docs/27-vlna8.md,
+           oddíl 5. Ukládá se do nastaveni.lautomation {url, key} a čtou ho
+           moduly Leads a Sends přes PostgREST. Klíč je anon public, tedy
+           klíč určený do prohlížeče, ne service_role; i tak leží jen tady,
+           stejně jako token GitHubu ve své zásuvce výš. Test je jeden
+           REST dotaz na leads, výsledek hlásí blok pod polem.
+           ============================================================ -->
+      <div class="drawer q-harmonika" id="nast-lautomation">
+        <button class="uchop q-harmonika-hlava" aria-controls="nast-lautomation-obsah">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5V5a3 3 0 0 1 6 0v2.5"/><rect x="6" y="7.5" width="12" height="9" rx="2"/><path d="M12 16.5v4"/></svg>
+          <span class="nm" id="nast-lautomation-nm" data-p="lauPopis">Automation connection, not set</span>
+          <i class="sipka"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></i>
+        </button>
+        <div class="obsah q-harmonika-telo" id="nast-lautomation-obsah" role="region" aria-labelledby="nast-lautomation-nm">
+          <div class="vnitrek">
+            <div class="q-pole mt1">
+              <input class="q-pole-vstup" id="lau-url" type="url" inputmode="url"
+                     autocomplete="off" autocapitalize="off" spellcheck="false"
+                     data-pole="lauUrl" aria-describedby="lau-url-pod">
+              <label class="q-pole-popisek" for="lau-url">Project URL</label>
+              <div class="q-pole-napoveda" id="lau-url-pod">The Supabase address of LAutomation,
+                https://xxx.supabase.co.</div>
+            </div>
+            <div class="q-pole mt2">
+              <input class="q-pole-vstup" id="lau-key" type="password" inputmode="text"
+                     autocomplete="off" autocapitalize="off" spellcheck="false"
+                     data-pole="lauKey" aria-describedby="lau-key-pod">
+              <label class="q-pole-popisek" for="lau-key">anon key</label>
+              <div class="q-pole-napoveda" id="lau-key-pod">Anon public key from Project
+                Settings, API. It is meant for the browser, never the service key.</div>
+            </div>
+            <div class="center mt2">
+              <button class="q-btn plny akcent" type="button" data-akce="lauTest">Test connection</button>
+            </div>
+            <!-- Výsledek testu. Prázdné hlášení nechce řádek, proto je
+                 schované i tady; píše ho 50-system.js po každém testu
+                 a kresliLau ho při překreslení uklidí. -->
+            <div class="q-alert varovani mt2" data-p="lauStavBox" hidden>
+              <span class="znak" aria-hidden="true">!</span>
+              <span class="telo" data-p="lauStav" role="status"></span>
+            </div>
+            <div class="pod mt1">Read only. The modules look at the queue, sending
+              itself stays inside LAutomation.</div>
           </div>
         </div>
       </div>

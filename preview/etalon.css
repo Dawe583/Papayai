@@ -4143,6 +4143,70 @@ textarea.psaci { resize: none; line-height: 1.55; }
   box-shadow: var(--e-8);
   animation: najezd var(--t-lamela, 0.28s) var(--ease) var(--probuzeni) both;
 }
+
+/* SKENOVACÍ LINKA, vlna 8 (docs/27-vlna8.md, oddíl 6). Pixelová řada,
+   která jede shora dolů a říká, že přístroj při probouzení prohledává
+   sám sebe. Krytí 0.03 je pod prahem vědomí: čte se koutkem oka, jako
+   aurora, se kterou sdílí výjimku ze stropu doktríny (nekonečná
+   ambientní smyčka). Transform, ne top: animace rozvržení by tři
+   vteřiny přepočítávala desku. Záloha je tuš Dne natvrdo pro
+   prohlížeče bez relativních barev; druhá deklarace ji přebarví na
+   token inkoutu s krytím 0.03 tam, kde ten zápis projde. */
+.start.probouzeni::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(17, 17, 17, 0.03) 30% 70%, transparent);
+  background: linear-gradient(90deg, transparent, rgb(from var(--ink) r g b / 0.03) 30% 70%, transparent);
+  animation: start-sken 3s linear infinite;
+}
+@keyframes start-sken {
+  from { transform: translateY(-2px); }
+  to   { transform: translateY(100vh); }
+}
+
+/* OBĚŽNÉ DRÁHY, vlna 8 (docs/27-vlna8.md, oddíl 6). Dvě soustředné
+   kružnice kolem medailonu, po každé jedna tečka o osmi bodech.
+   Dráha je hrana 1 px v barvě auroy s krytím 0.25, tečka plná tuše;
+   otáčí se celý pseudoprvek, takže tečka obíhá bez jediného uzlu
+   navíc. Tečka sedí na horní hraně dráhy se středem 4 px pod okrajem:
+   celá uvnitř boxu, protože pozadí za něj neleze. Doby 6 a 9 s proti
+   sobě se potkají každých 18 s, takže pohled neklesne do jednotného
+   rytmu. Náběh dělá nejezd ze stejného důvodu jako u .beh: součástky
+   se zpožděním delším, než je obvyklý start, se při rychlém náběhu
+   nestihnou ukázat vůbec. */
+.start.probouzeni .medallion::before,
+.start.probouzeni .medallion::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--ink) 0 4px, transparent 4px);
+  background-size: 8px 8px;
+  background-position: 50% 0;
+  background-repeat: no-repeat;
+  animation:
+    najezd var(--t-lamela, 0.28s) var(--ease) var(--probuzeni) both,
+    spin 6s linear var(--probuzeni) infinite;
+}
+.start.probouzeni .medallion::before {
+  inset: -8px;
+  /* Záloha je token auroy tak, jak je; relativní barvu umí až novější
+     prohlížeč a ten dorazí krytí na 0.25 ze zadání. */
+  border: 1px solid var(--aurora-a);
+  border-color: rgb(from var(--aurora-a) r g b / 0.25);
+}
+.start.probouzeni .medallion::after {
+  inset: -28px;
+  border: 1px solid var(--aurora-b);
+  border-color: rgb(from var(--aurora-b) r g b / 0.25);
+  animation:
+    najezd var(--t-lamela, 0.28s) var(--ease) var(--probuzeni) both,
+    spin 9s linear var(--probuzeni) infinite reverse;
+}
 .start.probouzeni .medallion .face {
   width: 73px;
   height: 73px;
@@ -4166,6 +4230,55 @@ textarea.psaci { resize: none; line-height: 1.55; }
   width: 72px;
   height: 72px;
 }
+/* OBĚŽNÉ DRÁHY, vlna 8 (docs/27-vlna8.md, oddíl 6): dvě kružnice
+   v barvách auroy, na každé jedna tečka, otáčejí se proti sobě.
+   Čistě CSS: tečka je radial-gradient pozadí na ohraničeném kruhu,
+   otáčí se celý prvek, takže se skládá na grafické kartě. */
+.start.probouzeni .medallion::before,
+.start.probouzeni .medallion::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid;
+  pointer-events: none;
+}
+.start.probouzeni .medallion::before {
+  inset: -18px;
+  border-color: color-mix(in srgb, var(--aurora-a) 60%, transparent);
+  animation: start-obeh 6s linear infinite;
+  background:
+    radial-gradient(circle 4px at 50% 0, var(--aurora-a), transparent 5px)
+    no-repeat;
+}
+.start.probouzeni .medallion::after {
+  inset: -38px;
+  border-color: color-mix(in srgb, var(--aurora-b) 45%, transparent);
+  animation: start-obeh 9s linear infinite reverse;
+  background:
+    radial-gradient(circle 3px at 50% 100%, var(--aurora-b), transparent 4px)
+    no-repeat;
+}
+@keyframes start-obeh {
+  to { transform: rotate(360deg); }
+}
+/* SCANLINE: jednopixelová linka jedoucí shora dolů, krytí 0.03.
+   Futuristický nádech bez plakátu; v plochém režimu zmizí s aurorou. */
+.start.probouzeni::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: -10%;
+  height: 10%;
+  background: linear-gradient(180deg, transparent, rgba(255,255,255,0.04), transparent);
+  animation: start-sken 3s linear infinite;
+  pointer-events: none;
+}
+@keyframes start-sken {
+  from { top: -10%; }
+  to   { top: 110%; }
+}
+body.plochy .start.probouzeni .medallion::before,
+body.plochy .start.probouzeni .medallion::after,
+body.plochy .start.probouzeni::after { display: none; }
 .start.probouzeni .medallion .ring {
   -webkit-mask: radial-gradient(circle, transparent 0 46px, #000 47px);
   mask: radial-gradient(circle, transparent 0 46px, #000 47px);
@@ -4176,12 +4289,21 @@ textarea.psaci { resize: none; line-height: 1.55; }
   animation: none;
 }
 /* Barevná papaja na startu: větší než maska bývala, 64 bodů v kotouči
-   104, s jemným dýcháním (scale 1 na 1.04 za 1.6 s střídavě). Ambientní
-   vrstva, táž výjimka ze stropu jako pulz kontrolky a aurora. */
+   104. Přijde JEMNĚ (scale 0.9 na 1, krytí 0 na 1, rozostření 4 px na
+   0 za 0.9 s ease-out, jen jednou) a teprve pak dýchá dál. Obě animace
+   řídí transform, ale nepřekrývají se: dech nastupuje až po příchodu,
+   takže se o něj netahají. Ambientní vrstva, táž výjimka ze stropu
+   jako pulz kontrolky a aurora. */
 .start.probouzeni .medallion .face > svg {
   width: 64px;
   height: 64px;
-  animation: start-dech 1.6s ease-in-out infinite alternate;
+  animation:
+    start-prichod 0.9s var(--ease-out) var(--probuzeni) both,
+    start-dech 1.6s ease-in-out calc(var(--probuzeni) + 0.9s) infinite alternate;
+}
+@keyframes start-prichod {
+  from { opacity: 0; transform: scale(0.9); filter: blur(4px); }
+  to   { opacity: 1; transform: scale(1); filter: blur(0); }
 }
 @keyframes start-dech {
   from { transform: scale(1); }
@@ -4286,3 +4408,43 @@ textarea.psaci { resize: none; line-height: 1.55; }
   border-top-color: var(--ink);
   box-shadow: none;
 }
+/* Dráhy i sken v plochém režimu rusí ÚPLNĚ (zadání vlna 8, oddíl 6):
+   bez stínů a skla by kroužky visely ve vzduchu jako drátěná stavba
+   a linka by byla jen šum. Točení samotné zůstává, protože nese stav. */
+.plochy .start.probouzeni .medallion::before,
+.plochy .start.probouzeni .medallion::after,
+.plochy .start.probouzeni::after { display: none; }
+
+/* ============================================================
+   KOMPOZIČNÍ ZÁKON, vlna 8 (docs/27-vlna8.md, oddíl 1). Jedno pravidlo
+   pro celou appku, žádné výjimky na jednotlivých obrazovkách:
+
+   1. TEXT UVNITŘ DLAŽDICE, TLAČÍTKA, ČIPU A ZÁLOŽKY STOJÍ NA STŘEDU.
+      Ovládací prvky jsou terče; jejich popisek je střed terče, ne
+      zarovnaný k okraji, který je náhodně blíž.
+   2. NIC NEPŘETÉKÁ. Každé flex dítě nesoucí text má min-width: 0
+      (bez toho se flex nenechá zúžit a text tlačí sousedy ven),
+      dlouhá jména a cesty se lámkou kdekoli (overflow-wrap: anywhere).
+   3. MEZERY MEZI BLOKY ŘÍDÍ JEDNA STUPNICE (s1 až s6) a nic mezi tím:
+      karta uvnitř boku 16, blok na desce 24, hlava 40. Kdo potřebuje
+      jinou mezeru, bere sousední krok stupnice, ne nové číslo. */
+.hp-cesta,
+.q-chip,
+.q-tab,
+.seg,
+.q-krok-znak,
+.q-strana {
+  text-align: center;
+}
+.q-karta, .deska-bok, .stats .stat, .q-panel, .list .row,
+.q-polozka .telo, .q-alert .telo, .dok-telo, .txt {
+  min-width: 0;
+}
+.k, .nazev, .nadpis, .txt, .sub, .druhy {
+  overflow-wrap: anywhere;
+}
+/* Mezera mezi kartami uvnitř boku: 16, krok stupně s2. Boky, které
+   skládají více karet pod sebou, je měly dosud po svém (mt2/mt3
+   dohromady); tohle to srovná na jedno číslo. */
+.deska-bok > .q-karta + .q-karta { margin-top: var(--s2); }
+

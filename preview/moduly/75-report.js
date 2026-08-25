@@ -278,6 +278,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   function znacka(el, rada, vybrane) {
     var host = el.querySelector('[data-rada="' + rada + '"]');
     if (!host) return;
+    // RAZÍTKO NA POHLED, vlna 8. Stav přepínačů je vlastnost obrazovky,
+    // ne jen aria na tabech: brána projdi.js si ho čte z datasetu
+    // pohledu (Report pod Já / pod Všichni), a přestavba na q-tab ho
+    // odnesla. Bez něj by zkouška měřila přepínač, který nikdo
+    // nepřepnul.
+    if (el.dataset[rada] !== vybrane) el.dataset[rada] = vybrane;
     var vse = host.querySelectorAll('[data-akce="' + rada + '"]');
     var kde = 0;
     [].forEach.call(vse, function (x, i) {

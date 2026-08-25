@@ -99,6 +99,12 @@ OBRAZOVKY = [
     ("37-kalendar", "kalendar", "Calendar"),
     ("26-radar", "radar", "Radar"),
     ("27-outreach", "outreach", "Outreach"),
+    # LAutomation, viz docs/27-vlna8.md, oddíl 5. Dva moduly nad cizí
+    # pipeline (Next.js + Supabase). Čtou RESTem (PostgREST) jen pro
+    # čtení; připojení si člověk vyplní v Settings, takže appka se do
+    # cizí databáze nepřihlašuje natvrdo.
+    ("38-automation-leads", "automation-leads", "Leads"),
+    ("39-automation-sends", "automation-sends", "Sends"),
     # Tým, viz docs/15-rozdelovnik-reporty-github.md. Board a Report jsou
     # moduly a stojí v nabídce, Actions ne: ty se otevírají tažením
     # medailonu nahoru, protože rozcestník vede na místa, ne na úkony.
@@ -168,6 +174,14 @@ SEKCE = [
             "26-radar",
             "27-outreach",
         ],
+    ),
+    (
+        "Automation",
+        "The LinkedIn pipeline lives in LAutomation, its own Supabase "
+        "project. Leads is the queue of companies to approach, Sends is "
+        "what went out today against the daily cap. Read only: the "
+        "sending itself stays inside LAutomation.",
+        ["38-automation-leads", "39-automation-sends"],
     ),
     (
         "Team",
@@ -328,7 +342,8 @@ def moduly_z_fragmentu() -> list:
     return [
         (jm, kam)
         for kam, jm in re.findall(
-            r'<button class="mod" data-go="([a-z]+)">.*?<span class="lbl">([^<]+)</span>',
+            # Pohled smí nést i pomlčku (automation-leads), proto [a-z-].
+            r'<button class="mod" data-go="([a-z-]+)">.*?<span class="lbl">([^<]+)</span>',
             mrizka.group(1),
             flags=re.S,
         )

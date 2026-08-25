@@ -859,6 +859,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (klic === 'zustatekKdyKalendar') { ulozDen(el, pole, String(pole.value || '')); return; }
     if (klic.indexOf(CENIK) === 0) { ulozCenu(el, pole, klic.slice(CENIK.length)); return; }
     if (klic.indexOf(GH) === 0) { ulozGh(el, pole, klic.slice(GH.length)); return; }
+    // Připojení k LAutomation. Textové hodnoty, ne čísla, takže míří
+    // svou cestou dřív, než se pole ptá na meze čísel.
+    if (klic === 'lauUrl' || klic === 'lauKey') { ulozLau(el, pole, klic); return; }
     var mez = POLE[klic];
     if (!mez) return;
     // Vymazaný zůstatek je odpověď, ne chyba: nevím, kolik mám. Nula se
@@ -1058,6 +1061,108 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     if (!D.prepniJa(id)) return;
     Z.cvak('kov');
     rekni(D.jmenoCloveka(id) + ' at the device');
+  }
+
+  // ============================================================
+  // AUTOMATION CONNECTION
+  //
+  // Připojení k Supabase projektu LAutomation, viz docs/27-vlna8.md,
+  // oddíl 5. Dvě pole a test; ukládá se do nastaveni.lautomation jako
+  // jeden objekt {url, key}, protože půlka připojení je k ničemu.
+  //
+  // Klíč je anon public, tedy klíč URČENÝ do prohlížeče, takže pole
+  // typu password je tu jen proto, aby se klíč nečetl přes rameno.
+  // Service role key sem nepatří a appka ho nikdy nechce: ten obchází
+  // všechna oprávnění cizí databáze. Moduly Leads a Sends si spojení
+  // čtou z téhož místa (96-lautomation.js), tady se jen zapíše.
+  // ============================================================
+
+  /** Připojení z dat. Chybějící nebo rozbité připojení je prázdno,
+      ne chyba: moduly z toho poznají stav Nepřipojeno. */
+  function lauSpojeni() {
+    var l = D.db.nastaveni.lautomation;
+    return (l && typeof l === 'object') ? l : {};
+  }
+
+  /** Zápis jednoho pole. Ukládá se vždy celý objekt, aby se zápis URL
+      neztratil tím, kdo pak píše klíč. URL se uloží bez koncových
+      lomítek a bez schématu se doplní https, protože PostgREST bez
+      něj nefunguje a člověk píše rád jen "xxx.supabase.co". */
+  function ulozLau(el, pole, klic) {
+    var l = lauSpojeni();
+    var url = String(l.url || '');
+    var key = String(l.key || '');
+    var zadane = String(pole.value).trim().replace(/\/+$/, '');
+    if (klic === 'lauUrl') {
+      url = zadane;
+      if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url.replace(/^\/+/, '');
+    } else {
+      key = zadane;
+    }
+    if (!url && !key) D.nastav('lautomation', null);
+    else D.nastav('lautomation', { url: url, key: key });
+    // Normalizovaná URL se hned vrátí do pole, ať člověk vidí, jak ji
+    // přístroj přečetl. Pole s heslem se naopak nikam nepíše zpátky,
+    // stejně jako token GitHubu.
+    if (klic === 'lauUrl') doPole(el, 'lauUrl', url);
+    Z.cvak('tik');
+  }
+
+  /** Stav připojení na displeji. Popisek zavřené zásuvky nese to hlavní,
+      co je uvnitř: jestli je co číst. Hlášku po testu tu kresba maže,
+      protože patří k jednomu pokusu, ne ke stavu. */
+  function kresliLau(el) {
+    var l = lauSpojeni();
+    doPole(el, 'lauUrl', l.url || '');
+    pis(el, 'lauPopis', 'Automation connection, ' +
+      ((l.url && l.key) ? 'saved' : 'not set'));
+    var box = p(el, 'lauStavBox');
+    if (box) box.hidden = true;
+  }
+
+  /** Test spojení. Jeden REST dotaz (PostgREST) na leads s apikey
+      hlavičkou, tedy přesně to, co pak dělají moduly. Výsledek jde
+      do hlášení pod polem i nahlas, protože čekání na síť je dlouhé
+      a mlčení by vypadalo jako zamrznutí.
+
+      fetch() je volitelný v tom smyslu, že ho každý dnešní prohlížeč
+      umí; kdyby prostředí bylo bez sítě, chytí to catch a řekne se
+      pravda. Nic se tady neukládá a nic jiného než leads se neptá. */
+  function lauTest(el) {
+    function hlas(trida, text) {
+      var box = p(el, 'lauStavBox');
+      if (box) {
+        box.hidden = false;
+        box.classList.remove('uspech', 'varovani', 'pozor');
+        box.classList.add(trida);
+        pis(el, 'lauStav', text);
+      }
+      rekni(text);
+    }
+
+    var l = lauSpojeni();
+    var url = String(l.url || '').replace(/\/+$/, '');
+    var key = String(l.key || '');
+    if (!/^https:\/\/[^/]+\.[^/]+/i.test(url)) {
+      hlas('varovani', 'Fill in the project URL first.');
+      return;
+    }
+    if (!key) { hlas('varovani', 'Fill in the anon key first.'); return; }
+
+    hlas('varovani', 'Testing the connection...');
+    window.fetch(url + '/rest/v1/leads?select=id&limit=1', {
+      headers: { apikey: key, Authorization: 'Bearer ' + key }
+    }).then(function (r) {
+      if (r.ok) { hlas('uspech', 'Connection works. The leads table answered.'); return; }
+      if (r.status === 401 || r.status === 403) {
+        hlas('pozor', 'The anon key was rejected.');
+        return;
+      }
+      if (r.status === 404) { hlas('pozor', 'Table not found in LAutomation'); return; }
+      hlas('pozor', 'LAutomation answered ' + r.status + '.');
+    }, function () {
+      hlas('pozor', 'Could not reach the project. Check the URL and the network.');
+    });
   }
 
   function radkySlotu() {
@@ -1263,6 +1368,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var sn = D.db ? D.db.github : null;
     pis(el, 'ghSnimekPod', sn && sn.kdy ? datumSRokem(sn.kdy) : 'none');
 
+    // Připojení k LAutomation. Pole se přepisují jen tehdy, když pod
+    // nimi nestojí ruka, viz doPole; hláška po testu se tady maže.
+    kresliLau(el);
+
     // Přihlášení k databázi. Sestavení bez ucet.js je legitimní, stejně
     // jako sestavení bez gh.js, a řekne se to slovem místo pádu.
     var u = window.Etalon.ucet || null;
@@ -1281,6 +1390,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         if (akce === 'rezim') { prehodRezim(b); return; }
         if (akce === 'auto') { skinPodleSystemu(); return; }
         if (akce === 'ja') { prepniJa(b.dataset.kdo, b); return; }
+        if (akce === 'lauTest') { lauTest(el); return; }
         if (akce === 'kalendar') { otevriKalendar(b); return; }
         if (akce === 'slot') obsadSlot(Number(b.dataset.i));
       });

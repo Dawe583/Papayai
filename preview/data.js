@@ -1466,6 +1466,15 @@ window.Etalon = window.Etalon || {};
       ico: '<circle cx="7" cy="6" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="8" r="2.5"/><path d="M7 8.5v7"/><path d="M17 10.5v1a4 4 0 0 1-4 4H9.5"/>' },
     { jm: 'Report', kam: 'report',
       ico: '<path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/>' },
+    // LAutomation, docs/27-vlna8.md, oddíl 5. Dvě značky pro cizí
+    // pipeline na LinkedIn: Leads je fronta firem k oslovení, Sends
+    // nese to, co z ní dnes odešlo. Čte se RESTem jen pro čtení a
+    // připojení stojí v Settings, takže do dat appky nic z toho nepatří.
+    // Geometrie Lucide (tah 1.5 body, mřížka 24) jako u značek výš.
+    { jm: 'Leads', kam: 'automation-leads',
+      ico: '<circle cx="9" cy="7.5" r="3.5"/><path d="M3.5 20.5c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><path d="M16.5 6h4"/><path d="M18.5 4v4"/>' },
+    { jm: 'Sends', kam: 'automation-sends',
+      ico: '<path d="M20.5 3.5L10.5 13.5"/><path d="M20.5 3.5l-6.3 17-3.7-7-7-3.7z"/>' },
     // Settings pohltil Data a zálohu i Připojení: obojí je zásuvka, ne
     // vlastní obrazovka, protože se na to sáhne jednou za čas.
     { jm: 'Settings', kam: 'nastaveni',

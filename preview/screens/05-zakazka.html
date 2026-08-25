@@ -285,12 +285,21 @@
         </div>
       </div>
 
-      <!-- BOK 3: kdo si to objednal. Odpověď na otázku, kvůli které se
-           z detailu chodí zpátky do kartotéky. Utraceno je ze zaplacených
-           faktur, ne z cen zakázek: cena je dohoda, zaplaceno je fakt. -->
+      <!-- BOK 3: kdo si to objednal a kdo na tom dělá. Utraceno je ze
+           zaplacených faktur, ne z cen zakázek: cena je dohoda,
+           zaplaceno je fakt. WHO je nový volič z vlny 8 (docs/27-vlna8.md,
+           oddíl 3): práci jde přiřadit komukoli z týmu, tři lidé vidí
+           všechno a filtr Já/Všichni na Jobs čte tutéž hodnotu. -->
       <div class="deska-bok mt3" data-p="bokKdo">
-        <span class="lbl">Client</span>
-        <div class="list tight" data-p="jbKlient">
+        <span class="lbl">Who · TEAM</span>
+        <div class="kdo-volic mt1" data-p="jbKdo" role="radiogroup" aria-label="Who does this job">
+          <button class="q-chip mala klik" type="button" data-kdo="max">Max</button>
+          <button class="q-chip mala klik" type="button" data-kdo="david">David</button>
+          <button class="q-chip mala klik" type="button" data-kdo="oliver">Oliver</button>
+          <button class="q-chip mala klik" type="button" data-kdo="">Anyone</button>
+        </div>
+        <span class="lbl mt3">Client</span>
+        <div class="list tight mt1" data-p="jbKlient">
           <div class="row" data-go="klient" data-id="k1">
             <span class="k">Client A</span><span class="v muted">open</span>
           </div>
