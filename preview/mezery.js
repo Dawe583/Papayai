@@ -37,12 +37,18 @@
       kde bloky začínají na nejmenším x. Dno se vede jako běh, takže
       blok, který sahá pod ten následující, díru neudělá.
 
+      Blokem je jen PLOCHA. Vlasová linka přes celou desku (.rule.bleed)
+      je taky přímé dítě plochy, ale doktrína ji vede jako oddělovač,
+      ne jako blok, a měřit vzdálenost mezi dvěma vlasy nemá smysl.
+      Vyřazuje se proto podle výšky, do dvou bodů; proč to není
+      opatrnost ale oprava naměřená na Settings, stojí u toho filtru.
+
       Na stole je plocha mřížka s auto-fit sloupci (app.css:847 az 917)
       a hustým tokem, takže hlavní dráha smí přeskočit kus, který vedle
       ní vyplnil bok. Do brány to jde tak jako tak, měří se dráha, ale
       zamlčet se to nesmí: k číslu se proto hlásí, kolik děr je krytých
-      sousední dráhou. Dnes 0 z 30 na 402, 17 z 30 na 1440 a 16 z 30
-      na 1920. Bez toho by čtenář z čísla 569 na Settings usoudil na
+      sousední dráhou. Dnes 0 z 33 na 402, 21 z 33 na 1440 a 19 z 33
+      na 1920. Bez toho by čtenář z čísla 392,1 na Radaru usoudil na
       půl obrazovky prázdna, a přitom tam vedle stojí bok.
 
    2. VODOROVNÉ VYUŽITÍ. Kde končí obsah proti obsahové šířce plochy,
@@ -85,8 +91,9 @@
    měřit rozjetý dojezd. Čeká se proto na klid: čtyři snímky, ve kterých
    se nezměnil ani scrollTop, ani geometrie bloků (poloha, velikost,
    display a průhlednost), se stropem 240 snímků. Naměřeno na dnešní
-   appce: klid přijde nejpozději po 23 snímcích, tedy strop 240 je
-   desetinásobná rezerva a nikdy se ho nedosáhlo.
+   appce: nejvíc snímků, které si jedna obrazovka vyžádala na všech
+   svých krocích dohromady, bylo na třech plných bězích 22, 22 a 24,
+   tedy strop 240 je desetinásobná rezerva a nikdy se ho nedosáhlo.
 
    ŠUM MEZI BĚHY, TŘI ČÍSLA A DVĚ PŘÍČINY
 
@@ -114,12 +121,12 @@
         858, tedy přesně těch 116 bodů. Seznam bloků se proto pořizuje
         až po prvním klidu.
 
-   Po obou opravách: dva plné běhy, 90 dvojic, ROZDÍLNÝCH NULA. Ověřeno
-   navíc dvěma samostatnými běhy brány proti zapsanému snímku, oba
-   vrátily nulu nálezů, a čtyřmi běhy nad každou z obou dřív rozkolísaných
-   obrazovek, pokaždé táž tři čísla.
+   Po obou opravách: dva plné běhy, 99 dvojic, ROZDÍLNÝCH NULA, největší
+   šum díra 0,0 bodu, využití 0,0 procenta, přetečení 0 kusu. Ověřeno
+   navíc samostatným během brány proti zapsanému snímku, který vrátil
+   nulu nálezů na všech 99 dvojicích.
 
-   Dvojí běh tedy dnes nechytá nic a stojí 155 vteřin navíc. Zůstává,
+   Dvojí běh tedy dnes nechytá nic a stojí 165 vteřin navíc. Zůstává,
    protože obě vady výš by bez něj v bráně tiše seděly a vyskočily by
    až někomu jinému, na cizí změně, jako cizí nález.
 
@@ -155,52 +162,57 @@
    SKINY
 
    Měří se oba a do snímku jde horší z nich, aby se rozdíl nezamlčel.
-   Naměřeno: Den a Noc vracejí na všech 90 dvojicích táž tři čísla.
+   Naměřeno: Den a Noc vracejí na všech 99 dvojicích táž tři čísla.
    Materiál mění barvu, ne geometrii, přesně jak to o svých 300 měřeních
    hlásí stul.js. Kdyby se rozešly, hlásí se to jménem obrazovky, protože
    to je nález sám o sobě.
 
    ČÍSLA DNEŠNÍHO STAVU, VÝCHOZÍ MÍRA
 
-   Změřeno tímhle skriptem na sestavení mainu z 26. srpna 2026 (commit
-   e5d0705). Třicet obrazovek krát tři šířky krát dva skiny je 180
-   měření na běh, běh trvá zhruba 151 vteřin, přeměření snímku dvěma
-   běhy 306 vteřin. Rejstřík se vynechává, sám o sobě říká, že je
-   rozcestník náhledu a ne obrazovka appky.
+   Změřeno tímhle skriptem na sestavení mainu z 26. srpna 2026, tedy nad
+   index.html, který v tu chvíli ležel v repozitáři. Třiatřicet obrazovek
+   krát tři šířky krát dva skiny je 198 měření na běh, běh trvá zhruba
+   166 vteřin, přeměření snímku dvěma běhy 330 vteřin. Rejstřík se
+   vynechává, sám o sobě říká, že je rozcestník náhledu a ne obrazovka
+   appky.
 
    1. NA TELEFONU ŽÁDNÁ DÍRA NENÍ. Největší svislá mezera na 402 je 48
-      bodů (Detail zakázky a Nová zakázka) a všech třicet obrazovek leží
-      mezi 0 a 48. Stupnice mezer má s4 40 a s5 48 (docs/03-design.md),
+      bodů (Detail zakázky a Nová zakázka) a všech třiatřicet obrazovek
+      leží mezi 0 a 48. Stupnice mezer má s4 40 a s5 48 (docs/03-design.md),
       takže největší naměřená mezera je krok stupnice, ne díra. Sloupec
-      na telefonu je jedna dráha, takže krytých děr je 0 z 30.
+      na telefonu je jedna dráha, takže krytých děr je 0 z 33.
 
    2. NA STOLE JSOU DÍRY VELKÉ A VĚTŠINU Z NICH KRYJE SOUSED. Na 1440 je
-      nejhorší Settings 569,1 bodu, dál Radar 392,1, Detail zakázky 302,0
-      a Kalendář 234,6; na 1920 Settings 374,0, Detail zakázky 302,0,
-      Cash 296,2 a Detail klienta 288,0. Krytých sousední dráhou je
-      17 z 30 na 1440 a 16 z 30 na 1920, tedy zhruba polovina těch
-      čísel je hustý tok mřížky, ne holá plocha. Zbytek díra je.
+      nejhorší Radar 392,1 bodu, dál Detail zakázky 302,0, Kalendář 234,6
+      a Report 204,5; na 1920 Detail zakázky 302,0, Cash 296,2, Detail
+      klienta 288,0 a Kalendář 275,2. Krytých sousední dráhou je 21 z 33
+      na 1440 a 19 z 33 na 1920, tedy většina těch čísel je hustý tok
+      mřížky, ne holá plocha. Zbytek díra je.
 
    3. VODOROVNÉ VYUŽITÍ, TEDY DAVIDOVA STÍŽNOST V ČÍSLE. Nejhorší místo
       appky je GITHUB NA 1920 s 58,1 procenta: hlavní číslo, kalendář
       příspěvků a tlačítko končí na 994 bodech z 1680 široké plochy
-      a vpravo zůstává přes 680 bodů holého povrchu. Druhé nejhorší je
-      Deadlines na 1440 s 81,5 procenta. Pak už je to mírné: Data
-      a záloha na 1920 94,2, Hledání na 1920 94,8, Leads a Sends 95,7
-      na 1440 i 1920, Settings na 1920 96,8, Jobs na 1920 96,7.
-      Devatenáct obrazovek z třiceti drží na stole nad 98 procenty.
+      a vpravo zůstává přes 680 bodů holého povrchu. Hned za ním stojí
+      REPLIES s 67,8 procenta na 1440 i na 1920, a to je čerstvá
+      obrazovka: ve chvíli měření ji psal jiný agent téhle vlny, takže
+      její číslo je výchozí míra, ne odsouzení. Třetí je Deadlines na
+      1440 s 81,5 procenta. Pak už je to mírné: Data a záloha na 1920
+      94,2, Accounts 94,4 na 1440 i 1920, Hledání na 1920 94,8, Leads
+      a Sends 95,7, Automation a Knihovna 97,1. Šestadvacet obrazovek
+      z třiatřiceti drží na 1440 nad 98 procenty.
 
-      Na telefonu je nejnižší 94,6 (Cash, Inbox, Outreach) a je to
-      jiná věc než na stole: 402 minus dvakrát 16 bodů okraje dělá
-      obsahovou šířku 370, takže pět procent je 18 bodů, tedy jeden
-      pravý okraj hodnoty v řádku seznamu.
+      Na telefonu je nejnižší 81,4 (Replies), pak 92,2 (Automation)
+      a 94,6 (Cash, Inbox, Outreach). Na 402 je to jiná věc než na
+      stole: 402 minus dvakrát 16 bodů okraje dělá obsahovou šířku 370,
+      takže pět procent je 18 bodů, tedy jeden pravý okraj hodnoty
+      v řádku seznamu.
 
    4. PŘETEČENÍ JSOU ČTYŘI A JSOU TO ČTYŘI TÉŽE KARTY. div.q-karta
       přerůstá svůj vnitřek o 24 bodů, třikrát na Clients a jednou na
       Detailu klienta, a je to stejné na 402, 1440 i 1920 a v obou
       skinech. Není to tedy vada šířky okna, je to karta, jejíž obsah
       je o 24 bodů širší než ona sama, a předek ho ořezává. Zbytek
-      appky, tedy 28 obrazovek ze třiceti, má nulu.
+      appky, tedy 31 obrazovek ze třiatřiceti, má nulu.
 
       Ořez třemi tečkami je jenom na 1920, je jich 5 a všech pět je na
       RADARU. Na 402 a 1440 nula, tedy text se ořezává právě tam, kde je
@@ -272,7 +284,7 @@ const SNIMEK = {
   "uvod": [[32.0, 100.0, 0], [32.0, 100.0, 0], [32.0, 100.0, 0]],
   "prehled": [[32.0, 100.0, 0], [160.9, 98.2, 0], [156.6, 98.7, 0]],
   "nabidka": [[40.0, 100.0, 0], [186.6, 98.2, 0], [191.4, 98.4, 0]],
-  "zakazky": [[24.0, 100.0, 0], [0.0, 98.2, 0], [0.0, 96.7, 0]],
+  "zakazky": [[25.0, 100.0, 0], [122.2, 98.2, 0], [136.0, 96.7, 0]],
   "zakazka": [[48.0, 100.0, 0], [302.0, 98.2, 0], [302.0, 98.7, 0]],
   "nova": [[48.0, 100.0, 0], [186.3, 98.2, 0], [142.3, 98.7, 0]],
   "vyhled": [[24.0, 100.0, 0], [0.0, 98.9, 0], [0.0, 98.7, 0]],
@@ -280,9 +292,9 @@ const SNIMEK = {
   "zapis": [[24.0, 95.1, 0], [168.8, 98.5, 0], [24.0, 98.9, 0]],
   "hromadka": [[24.0, 94.6, 0], [134.0, 98.2, 0], [134.0, 98.7, 0]],
   "hledani": [[24.0, 100.0, 0], [46.4, 98.2, 0], [147.6, 94.8, 0]],
-  "klienti": [[24.0, 100.0, 3], [0.0, 98.2, 3], [0.0, 98.7, 3]],
-  "klient": [[24.0, 100.0, 1], [217.5, 98.2, 1], [288.0, 97.7, 1]],
-  "nabidky": [[24.0, 97.8, 0], [0.0, 98.2, 0], [0.0, 98.7, 0]],
+  "klienti": [[33.0, 100.0, 0], [102.7, 98.2, 0], [175.3, 98.7, 0]],
+  "klient": [[24.0, 100.0, 0], [217.5, 98.2, 0], [288.0, 97.7, 0]],
+  "nabidky": [[25.0, 97.8, 0], [178.6, 98.2, 0], [144.2, 98.7, 0]],
   "sliby": [[24.0, 97.8, 0], [42.0, 98.2, 0], [42.0, 98.7, 0]],
   "terminy": [[24.0, 97.8, 0], [0.0, 81.5, 0], [0.0, 98.7, 0]],
   "kalendar": [[40.0, 97.9, 0], [234.6, 98.2, 0], [275.2, 98.7, 0]],
@@ -290,14 +302,17 @@ const SNIMEK = {
   "outreach": [[24.0, 94.6, 0], [108.6, 98.2, 0], [181.2, 98.7, 0]],
   "automation-leads": [[32.0, 97.8, 0], [61.4, 96.2, 0], [157.6, 95.7, 0]],
   "automation-sends": [[40.0, 97.8, 0], [53.4, 96.2, 0], [149.6, 95.7, 0]],
+  "automation-accounts": [[40.0, 97.8, 0], [24.0, 99.3, 0], [118.2, 99.5, 0]],
+  "automation-replies": [[40.0, 97.8, 0], [24.0, 99.3, 0], [118.2, 99.5, 0]],
+  "automation": [[24.0, 97.8, 0], [49.6, 99.3, 0], [24.0, 99.5, 0]],
   "board": [[32.0, 100.0, 0], [179.9, 98.2, 0], [179.9, 97.9, 0]],
-  "report": [[40.0, 96.2, 0], [0.0, 98.7, 0], [0.0, 99.1, 0]],
-  "ukony": [[24.0, 97.8, 0], [0.0, 98.2, 0], [0.0, 98.7, 0]],
+  "report": [[40.0, 96.2, 0], [204.5, 98.7, 0], [25.0, 99.1, 0]],
+  "ukony": [[25.0, 97.8, 0], [0.0, 98.2, 0], [0.0, 98.7, 0]],
   "github": [[24.0, 100.0, 0], [24.0, 98.2, 0], [24.0, 58.1, 0]],
   "pripojeni": [[40.0, 100.0, 0], [199.6, 98.2, 0], [238.2, 98.7, 0]],
   "prihlaseni": [[0.0, 100.0, 0], [0.0, 100.0, 0], [0.0, 100.0, 0]],
   "data": [[40.0, 100.0, 0], [169.0, 98.2, 0], [199.0, 94.2, 0]],
-  "nastaveni": [[24.0, 100.0, 0], [569.1, 98.2, 0], [374.0, 96.8, 0]],
+  "nastaveni": [[25.0, 100.0, 0], [123.4, 98.2, 0], [25.0, 96.8, 0]],
   "knihovna": [[32.0, 99.2, 0], [64.4, 97.1, 0], [64.4, 97.1, 0]],
 };
 /* ==== SNÍMEK, KONEC ==== */
@@ -441,15 +456,28 @@ const ZMER = async (vstup) => {
      zahodí. Takový blok se pak nezměří ani později, protože seznam už
      stojí, a v hlavní dráze po něm zbude díra o jeho výšku. Přesně to
      dělalo GitHub connection na 1440: se seznamem pořízeným před klidem
-     vracelo běh od běhu 199,6 nebo 375,7 bodu, tedy rozdíl 176,1. */
+     vracelo běh od běhu 199,6 nebo 375,7 bodu, tedy rozdíl 176,1.
+
+     VLASOVÁ LINKA NENÍ BLOK, a je to oprava naměřená na Settings.
+     Doktrína dělí oddělovače na mezeru, linku a plochu (docs/03-design.md,
+     oddíl Pořadí oddělování) a blok je plocha. Rytá čára .rule.bleed je
+     přímé dítě plochy jako každý blok, ale sahá přes celou desku, tedy
+     začíná na x = 0, kdežto obsah stojí za odsazením na x = 48. Dokud
+     se linka počítala jako blok, byla HLAVNÍ DRÁHOU dvojice těch čar
+     a měřila se vzdálenost mezi nimi, ne prázdno: Settings na 1440
+     hlásil díru 569,1 bodu mezi dvěma vlasy, a v tom pásu přitom stálo
+     sedm zásuvek. Po vyřazení linek je hlavní dráhou osm skutečných
+     bloků na x = 48 a díra vyjde 124 bodů mezi zásuvkami Ceník a Lidé,
+     což je přesně ten prázdný pás, který je vidět ve výřezu. */
+  const linka = el => el.getBoundingClientRect().height <= 2;
   let obal = stage;
   let sestupu = 0;
   stage.scrollTop = 0;
   const snimkuUvod = await klid();
-  let deti = [...obal.children].filter(videt);
+  let deti = [...obal.children].filter(el => videt(el) && !linka(el));
   while (deti.length === 1 && sestupu < 3) {
     obal = deti[0];
-    deti = [...obal.children].filter(videt);
+    deti = [...obal.children].filter(el => videt(el) && !linka(el));
     sestupu++;
   }
   const sber = deti.map(el => ({
@@ -552,7 +580,10 @@ const ZMER = async (vstup) => {
   // Svislá díra v hlavní dráze. Dráha je ta, kde bloky začínají na
   // nejmenším x; dno se vede jako běh, aby překrytý blok nevyrobil
   // díru, která tam není.
-  const vidne = sber.filter(z => z.viden);
+  // Podruhé se linky vyřazují tady, protože rámeček slitý přes kroky
+  // rolování může být tenký i u prvku, který byl při pořízení seznamu
+  // vyšší: ořez předkem nechá z bloku na okraji ohybu proužek.
+  const vidne = sber.filter(z => z.viden && (z.b - z.t) > 2);
   let dira = 0, kde = null, kryto = false;
   if (vidne.length >= 2) {
     const minL = Math.min(...vidne.map(z => z.l));

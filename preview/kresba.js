@@ -652,29 +652,68 @@ window.Etalon = window.Etalon || {};
    * ve tvaru "jméno, hodnota"; píše se jen tam, kde za poslední čárkou
    * stojí jediný segment s číslicí. Tam, kde jich je víc (řada týdnů
    * GitHubu), by volba hádala, a graf, který hádá, raději mlčí.
+   *
+   * DVĚ VĚCI, KTERÉ SE SEM DODĚLALY PODLE MĚŘENÍ, obojí na plachtě Year
+   * and forecast, kde má pás 234 bodů a pozice 14:
+   *
+   * 1. VÍTĚZ, KTERÝ UŽ SVOJE ČÍSLO MÁ, druhé nedostane. Cash píše na
+   *    měsíc, ve kterém se stojí, vlastní číslo (.cif, 20-penize.js) a
+   *    tenhle měsíc je v pásu vždycky poslední. Když je zrovna nejlepší
+   *    z roku, ležely obě cifry na sobě: obě mimo tok, obě u téže hrany
+   *    sloupce. Změřeno jako překryv rámečků, ne odhadnuto.
+   *
+   * 2. VODOROVNÉ DORAŽENÍ DO PÁSU. Cifra visí na středu pozice, ale
+   *    "1,250,000 Kč" má 74,89 bodu proti čtrnácti, které má pozice, tak
+   *    přetéká na obě strany. U krajních dvou pozic to dorovná grafy.css
+   *    (pravidlo o krajním popisku), u DRUHÉ a PŘEDPOSLEDNÍ ale ne
+   *    a text přetekl přes hranu plochy o 10,45 bodu, kde ho plocha
+   *    ořízla. Šířku textu zná jedině prohlížeč, takže se musí změřit;
+   *    CSS na to nemá čím. Posun jde do vlastnosti --posun, kterou si
+   *    grafy.css přičte k vlastnímu vystředění.
    */
   function konCifra(pas, bezDat) {
     if (!pas.classList.contains('bars')) return;
-    var stara = pas.querySelectorAll('.bar > .kon-cifra');
-    for (var s = 0; s < stara.length; s++) stara[s].textContent = '';
-    if (bezDat) return;
+
     var vitez = null, nejVyska = 0;
-    [].slice.call(pas.children).forEach(function (sloupec) {
-      // Dvojdílné sloupce se sčítají: oba díly jdou proti témuž stropu,
-      // takže součet je ta hodnota, kterou stupnice měří.
-      var vyska = 0;
-      [].slice.call(sloupec.querySelectorAll('i')).forEach(function (dil) {
-        var p = parseFloat(dil.style.height);
-        if (isFinite(p)) vyska += p;
+    if (!bezDat) {
+      [].slice.call(pas.children).forEach(function (sloupec) {
+        // Dvojdílné sloupce se sčítají: oba díly jdou proti témuž stropu,
+        // takže součet je ta hodnota, kterou stupnice měří.
+        var vyska = 0;
+        [].slice.call(sloupec.querySelectorAll('i')).forEach(function (dil) {
+          var p = parseFloat(dil.style.height);
+          if (isFinite(p)) vyska += p;
+        });
+        if (vyska > nejVyska) { nejVyska = vyska; vitez = sloupec; }
       });
-      if (vyska > nejVyska) { nejVyska = vyska; vitez = sloupec; }
-    });
-    if (!vitez || nejVyska < 1) return;
-    var t = vitez.title || '';
-    var carka = t.indexOf(', ');
-    if (carka < 0) return;
-    var hodnota = t.slice(carka + 2);
-    if (hodnota.indexOf(', ') >= 0 || !/\d/.test(hodnota)) return;
+      if (nejVyska < 1) vitez = null;
+    }
+    // Viz bod 1 v hlavičce: kdo už svoje číslo má, druhé nedostane.
+    if (vitez) {
+      var vlastni = vitez.querySelector('.cif');
+      if (vlastni && vlastni.textContent) vitez = null;
+    }
+
+    var hodnota = '';
+    if (vitez) {
+      var t = vitez.title || '';
+      var carka = t.indexOf(', ');
+      hodnota = carka < 0 ? '' : t.slice(carka + 2);
+      if (hodnota.indexOf(', ') >= 0 || !/\d/.test(hodnota)) hodnota = '';
+      if (!hodnota) vitez = null;
+    }
+
+    // Cizí cifry pryč, vítězova zůstává i s uzlem. Přestavět uzel
+    // pokaždé by znovu pustilo náběh z grafy.css a pás by při každém
+    // překreslení blikl.
+    var stara = pas.querySelectorAll('.bar > .kon-cifra');
+    for (var s = 0; s < stara.length; s++) {
+      if (!vitez || stara[s].parentNode !== vitez) {
+        stara[s].parentNode.removeChild(stara[s]);
+      }
+    }
+    if (!vitez) return;
+
     var span = vitez.querySelector('.kon-cifra');
     if (!span) {
       span = document.createElement('span');
@@ -683,7 +722,74 @@ window.Etalon = window.Etalon || {};
       // uzel vložený dopředu by jim posunul pořadí.
       vitez.appendChild(span);
     }
-    span.textContent = hodnota;
+    if (span.textContent !== hodnota) span.textContent = hodnota;
+    // Když se cifra nemá kam vejít, mlčí se: dvě čísla přes sebe jsou
+    // horší než jedno číslo míň.
+    if (!dorazCifru(pas, span)) span.parentNode.removeChild(span);
+  }
+
+  /**
+   * Vodorovné usazení cifry v pásu. Vrací, jestli se povedlo.
+   *
+   * Tři kroky a všechny tři vzešly z měření na plachtě Year and
+   * forecast (pás 234 bodů, pozice 14, cifra "1,250,000 Kč" 74,89):
+   *
+   * 1. UHNOUT CIZÍMU ČÍSLU. Cash píše vlastní číslo měsíci, na kterém
+   *    se stojí (.cif), a ten je v pásu poslední. Obě čísla visí ve
+   *    stejné výšce, takže se u pravého konce pásu potkají i tehdy, když
+   *    každé patří jinému sloupci: změřeno jako sedm bodů překryvu pro
+   *    vítěze na desáté pozici z dvanácti.
+   * 2. DORAZIT DO PÁSU. Cifra visí na středu pozice, ale na pozici se
+   *    nevejde, tak přetéká na obě strany. U krajních dvou pozic to
+   *    dorovná grafy.css, u druhé a předposlední ne a text přetekl přes
+   *    hranu plochy o 10,45 bodu, kde ho plocha ořízla.
+   * 3. ZKONTROLOVAT ZNOVU. Doražení do pásu umí cifru vrátit zpátky na
+   *    cizí číslo. Když se to stane, není kam uhnout.
+   *
+   * Posun se zaokrouhluje OD překážky, ne na nejbližší desetinu:
+   * desetina zaokrouhlená dovnitř nechala cifru viset 0,05 bodu za
+   * hranou pásu, a to je pořád přetečení, jen malé.
+   */
+  function dorazCifru(pas, span) {
+    // Vzduch mezi dvěma čísly, aby se četla jako dvě.
+    var MEZERA = 6;
+    // Starý posun musí pryč dřív, než se měří: jinak by se měřila cifra
+    // už jednou doražená a posuny by se sčítaly, dokud by cifra
+    // neodešla z opačné strany.
+    span.style.removeProperty('--posun');
+    var rp = pas.getBoundingClientRect();
+    var rs = span.getBoundingClientRect();
+    if (!rp.width || !rs.width) return true;
+
+    var levy = rs.left, pravy = rs.right, posun = 0;
+    function uhni(o) { posun += o; levy += o; pravy += o; }
+    function sedi(rc) {
+      return levy < rc.right && rc.left < pravy &&
+             rs.top < rc.bottom && rc.top < rs.bottom;
+    }
+
+    var cizi = [];
+    [].slice.call(pas.querySelectorAll('.bar > .cif')).forEach(function (c) {
+      if (!c.textContent) return;
+      var rc = c.getBoundingClientRect();
+      if (rc.width) cizi.push(rc);
+    });
+
+    cizi.forEach(function (rc) {
+      if (!sedi(rc)) return;
+      // Na tu stranu, kde je to od cizího čísla blíž ven.
+      var doleva = rc.left - MEZERA - pravy;
+      var doprava = rc.right + MEZERA - levy;
+      uhni(Math.abs(doleva) <= Math.abs(doprava)
+        ? Math.floor(doleva * 10) / 10 : Math.ceil(doprava * 10) / 10);
+    });
+
+    if (levy < rp.left) uhni(Math.ceil((rp.left - levy) * 10) / 10);
+    else if (pravy > rp.right) uhni(Math.floor((rp.right - pravy) * 10) / 10);
+
+    for (var i = 0; i < cizi.length; i++) if (sedi(cizi[i])) return false;
+    if (posun) span.style.setProperty('--posun', posun + 'px');
+    return true;
   }
 
   function dopln(pas) {
@@ -850,20 +956,86 @@ window.Etalon = window.Etalon || {};
 
   /** Svislý přechod pod čáru. Recharts to dělá stejně, tedy defs
       a linearGradient s dvěma zarážkami (Area s fill url(#id)); barvu
-      drží CSS přes stop-color, aby se v Noci nemíchala ručně. */
+      drží CSS přes stop-color, aby se v Noci nemíchala ručně.
+
+      ZARÁŽKY JSOU ČTYŘI, ne dvě (doladění slíbené v docs/27-vlna8.md,
+      oddíl 8). Dvě zarážky znamenají LINEÁRNÍ pokles krytí, a lineární
+      pokles má na pásu vysokém 200 bodů pořád ještě 0,05 krytí uprostřed
+      plochy, tedy polovinu toho, co má hned pod čárou. Plocha tím dole
+      končí viditelnou hranou proti papíru místo aby se rozplynula.
+      Zarážky ve 30 a 60 procentech vedou krytí po křivce, která spadne
+      dřív: 0,10 az 0,042 az 0,013 az 0. Hodnoty drží CSS, tady se jen
+      říká, na kterých procentech pásu stojí. */
   function prechod(trida) {
     var id = noveId('prech');
     var defs = tvor('defs');
     var lg = tvor('linearGradient', trida);
     atr(lg, { id: id, x1: '0', y1: '0', x2: '0', y2: '1' });
-    var a = tvor('stop', 'zac');
-    atr(a, { offset: '0%' });
-    var b = tvor('stop', 'kon');
-    atr(b, { offset: '100%' });
-    lg.appendChild(a);
-    lg.appendChild(b);
+    [['zac', '0%'], ['s1', '30%'], ['s2', '60%'], ['kon', '100%']]
+      .forEach(function (z) {
+        var stop = tvor('stop', z[0]);
+        atr(stop, { offset: z[1] });
+        lg.appendChild(stop);
+      });
     defs.appendChild(lg);
     return { defs: defs, id: id };
+  }
+
+  /**
+   * USAZENÍ KONCOVÉ HODNOTY, aby neležela v tuši čáry.
+   *
+   * Volá se AZ po vložení kresby do dokumentu: šířku textu zná jedině
+   * prohlížeč a getBBox nad odpojeným SVG vrací nuly.
+   *
+   * Kudy čára v pruhu pod popiskem vede, se čte z BODŮ řad, ne
+   * vzorkováním cesty. Monotónní kubika ani lomená čára nevyjede
+   * v úseku nad krajní hodnoty toho úseku, takže minimum z bodů
+   * v pruhu, doplněné o krajní body úseku, který do pruhu vede, je
+   * poctivá horní mez, a stojí to nula volání getPointAtLength.
+   *
+   * PROČ TO VZNIKLO, změřeno na sestavené appce nad obrazovkou Forecast:
+   * mezi rámečkem popisku a osou čáry zbývalo 0,41 bodu na šířce 320,
+   * 0,94 na 375 a 1,37 na 402. Čára je dva body tlustá, tedy jeden bod
+   * na každou stranu od osy, takže na 320 i na 375 prokreslila tuš do
+   * popisku. Předpověď zůstatku končí u nuly, tedy u dna, a popisek
+   * "0 Kč" na tom dně seděl přesně tam, kudy obě čáry doklesávají.
+   */
+  function usadCifru(text, tela, koncovy, vyskaDat) {
+    // Bod je půlka nejtlustší čáry, tři body je vzduch kolem písma.
+    var MEZERA = 4;
+    var bb;
+    try { bb = text.getBBox(); } catch (chyba) { return; }
+    if (!bb || !bb.width) return;
+
+    var levy = bb.x, pravy = bb.x + bb.width, strop = null;
+    function niz(y) { strop = (strop === null) ? y : Math.min(strop, y); }
+    tela.forEach(function (body) {
+      body.forEach(function (b, i) {
+        if (b.y === null) return;
+        if (b.x >= levy && b.x <= pravy) niz(b.y);
+        // Úsek, který do pruhu teprve vede, drží čáru nad jeho levým
+        // krajem: bod před pruhem leží u strmého klesání klidně o půl
+        // pásu výš než první bod v pruhu.
+        var dalsi = body[i + 1];
+        if (dalsi && dalsi.y !== null && b.x < levy && dalsi.x > levy) {
+          niz(b.y); niz(dalsi.y);
+        }
+      });
+    });
+    if (strop === null) return;
+
+    var y = parseFloat(text.getAttribute('y'));
+    if (!isFinite(y)) return;
+    var dno = bb.y + bb.height;
+    var posun = dno - (strop - MEZERA);
+    if (posun <= 0) return;
+
+    // Nahoru, dokud se popisek vejde do kresby. Když se nevejde, jde
+    // pod koncový bod: tam leží plocha o krytí 0,10, přes kterou se
+    // tuš 2 přečte, kdežto přes čáru ne.
+    if (bb.y - posun >= 0) { text.setAttribute('y', des(y - posun)); return; }
+    var dolu = koncovy.y + MEZERA - bb.y;
+    text.setAttribute('y', des(Math.min(y + dolu, vyskaDat - (dno - y))));
   }
 
   /**
@@ -986,16 +1158,16 @@ window.Etalon = window.Etalon || {};
     //     kresby i když bod leží na samotném kraji. Y se stejně chrání
     //     proti horní hraně, kdyby řada končila vysoko.
     var plochova = -1;
+    var cifraKon = null, koncovy = null;
     rady.forEach(function (rada, k) {
       if (plochova < 0 && rada.plocha) plochova = k;
     });
     if (plochova >= 0) {
-      var koncovy = null;
       tela[plochova].forEach(function (b) {
         if (b.y !== null && b.hodnota !== null && b.hodnota !== undefined) koncovy = b;
       });
       if (koncovy) {
-        var cifraKon = tvor('text', 'kon-cifra');
+        cifraKon = tvor('text', 'kon-cifra');
         atr(cifraKon, {
           x: des(Math.min(koncovy.x, r.sirka - 8)),
           y: des(Math.max(9, koncovy.y - 7)),
@@ -1055,6 +1227,10 @@ window.Etalon = window.Etalon || {};
     s.appendChild(cileG);
     host.appendChild(s);
     delkyCest(s);
+    // Az tady, ne u bodu 4b: usadCifru měří šířku textu a getBBox nad
+    // odpojeným SVG vrací nuly. Ze stejného důvodu tu stojí i delkyCest,
+    // takže se obojí drží pohromadě.
+    if (cifraKon && koncovy) usadCifru(cifraKon, tela, koncovy, vyskaDat);
 
     // 6. LEGENDA. Jen když je řad víc než jedna: legenda k jedné řadě
     //    říká jméno, které stojí v nadpisu nad grafem.

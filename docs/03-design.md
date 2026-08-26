@@ -995,21 +995,49 @@ vektor. Nezměněný dluh z minulé verze doktríny.
 
 Doktrína je normativní jen potud, pokud ji něco měří.
 
-Povinných bran je od 20. srpna sedm. Šest jich zavádí `16-backlog.md`,
-oddíl Pravidla, která platí u všeho, sedmá je nová:
+Povinných bran bylo od 20. srpna sedm. **Od 26. srpna je jich devět**
+a tenhle oddíl je do toho dne o dvou z nich mlčel, i když obě už v
+repozitáři ležely a obě se daly pustit: `ios/Papayai/nasucho.py`
+a `preview/mezery.js`. Rozpor byl v repozitáři vidět, protože
+`16-backlog.md` (řádek 21 a tabulka na 805) i `28-main-dodelani.md`
+(oddíl 6) devítku psaly a doktrína u toho stála se sedmičkou.
+Doplněno po měření, ne po čtení: obě chybějící brány byly 26. srpna
+puštěné a čísla z toho běhu jsou v posledním sloupci níž.
 
-| Brána | Kde měří | Laťka |
-| --- | --- | --- |
-| `preview/build.py` | složí `/index.html` a `/nahled/index.html` z `etalon.css` a fragmentů | sestavení projde, sedí počet obrazovek a modulů, nula vymyšlených dat |
-| `preview/check.js` | galerie `nahled/index.html`, rámečky telefonu | nula problémových |
-| `preview/projdi.js` | živá appka na 390 na 844 a 375 na 667, tři průchody (zkušební data, data z GitHubu, prázdná appka) | nula k opravě, nula chyb v konzoli, nula potíží v prázdné appce |
-| `preview/stul.js` | sestavená appka na 1024, 1194, 1280, 1440 a 1920 při výšce 900 a k tomu telefon 390 na 844, oba skiny | vodorovné přetečení nula, rozdílů povrchu proti telefonu nula |
-| `preview/shoda.js` | sestavená appka na 402 na 874 a 1440 na 900, oba skiny | nula rozdílů v počtu, tvaru a v kresbě dat |
-| `lovec/nasucho.js` | celý řetěz Lovce nasucho, bez sítě | nula selhání |
-| `tym/nasucho.js` | celý řetěz Týmu nasucho, bez sítě | nula selhání |
+| Brána | Kde měří | Laťka | Naměřeno 26. srpna |
+| --- | --- | --- | --- |
+| `preview/build.py` | složí `/index.html` a `/nahled/index.html` z `etalon.css` a fragmentů | sestavení projde, sedí počet obrazovek a modulů, nula vymyšlených dat | kód 0; 33 obrazovek, 3 vysunuté plochy, 18 modulů, vymyšlená data nikde |
+| `preview/check.js` | galerie `nahled/index.html`, rámečky telefonu | nula problémových | **kód 1**; 36 obrazovek, problémové 3 (Automation, Accounts, Replies) |
+| `preview/projdi.js` | živá appka na 390 na 844 a 375 na 667, tři průchody (zkušební data, data z GitHubu, prázdná appka) | nula k opravě, nula chyb v konzoli, nula potíží v prázdné appce | kód 0; 27 obrazovek, 39 úkonů, 0 selhalo, 0 chyb, použitelná za 194 ms |
+| `preview/stul.js` | sestavená appka na 1024, 1194, 1280, 1440 a 1920 při výšce 900 a k tomu telefon 390 na 844, oba skiny | vodorovné přetečení nula, rozdílů povrchu proti telefonu nula | kód 0; 330 měření, přetečení 0, rozdílů povrchu 0, 319 s |
+| `preview/shoda.js` | sestavená appka na 402 na 874 a 1440 na 900, oba skiny | nula rozdílů v počtu, tvaru a v kresbě dat | kód 0, ale ve smířlivém režimu: 560 vzorků, 194 rozdílů se vypisuje jako výchozí míra. Tvrdou laťku zapne `--prisne` |
+| `lovec/nasucho.js` | celý řetěz Lovce nasucho, bez sítě | nula selhání | kód 0; 229 kontrol |
+| `tym/nasucho.js` | celý řetěz Týmu nasucho, bez sítě | nula selhání | kód 0; 190 kontrol |
+| `ios/Papayai/nasucho.py` | obal pro macOS: projekt, schéma, ikona, `Info.plist` a to, na co appka obal žádá | nula selhání; že projekt zkompiluje, netvrdí, Xcode na stroji není | kód 0; 31 kontrol |
+| `preview/mezery.js` | sestavená appka na 402, 1440 a 1920, oba skiny: svislé díry, vodorovné využití a přetečení proti zapsanému snímku | žádné číslo horší než ve snímku | **kód 1**; 4 čísla horší (Accounts 402 a 1920, Replies 1920, Automation 1440), 242 s |
 
-Poslední dvě s designem nesouvisí a přesto tady stojí: běží nad týmiž
-soubory, takže překreslení povrchu je umí položit, a položí je tiše.
+`lovec/nasucho.js`, `tym/nasucho.js` a `ios/Papayai/nasucho.py`
+s designem nesouvisí a přesto tady stojí: běží nad týmiž soubory,
+takže překreslení povrchu je umí položit, a položí je tiše. U obalu
+to platí dvojnásob, protože ten se z Linuxu nedá zkompilovat, takže
+zkouška nasucho je jediné, co o něm vůbec něco tvrdí.
+
+**Nula na dvou z devíti bran 26. srpna nejdřív neplatila a je to
+zapsané jménem, ne zameteno.** `check.js` hlásil tři obrazovky bez
+přiznaného důvodu v tabulce `VYJIMKY` (`preview/check.js`), `mezery.js`
+čtyři čísla horší proti snímku na obrazovkách, které v téže vlně
+vznikaly pod rukama jiných agentů. Obojí leželo mimo doktrínu,
+v souborech vlny 4 a v snímku brány.
+
+**Téhož dne to vlna 5 srovnala a devět z devíti vrací nulu.** Řádky
+do `VYJIMKY` se dopsaly s měřením, snímek `mezery.js` se přeměřil ze
+dvou běhů nad hotovou appkou a na dvou obrazovkách se přitom zpřísnil
+(`klienti` a `klient` měly ve snímku přetečení 3 a 1 kusu, dnes nulu).
+Čísla ze všech devíti běhů, i to, co se změkčilo a proč, má
+`28-main-dodelani.md`, oddíl 6.2. Sloupec Naměřeno v tabulce výš je
+z běhu vlny 4, tedy před tím srovnáním; kdo chce dnešní čísla, ať čte
+oddíl 6.2, kdo chce vidět, na čem brány stály uprostřed vlny, ať čte
+tabulku tady.
 
 A tady je, co která věta doktríny má za měření:
 
@@ -1027,6 +1055,8 @@ A tady je, co která věta doktríny má za měření:
 | Vodorovné přetečení | `preview/stul.js` | Na dokumentu i uvnitř plochy. Laťka nula. |
 | Míra prózy 444 | `preview/stul.js` | Vypisuje nejdelší řádku v bodech i ve znacích. Zatím měření, ne laťka. |
 | Prázdno je stav | `preview/projdi.js` | Vlastní průchod nad appkou bez jediného řádku dat. |
+| Rytmus mezer, největší krok je 72 | `preview/mezery.js` | Měří největší souvislé prázdno mezi dvěma bloky hlavní dráhy. Není to laťka na stupnici s1 az s6, protože díra mezi bloky není mezera z rozvržení: rohatka drží číslo proti zapsanému snímku, takže smí klesat, ne růst. Naměřeno 26. srpna: na telefonu 402 nejvýš 48,0 bodu (Job detail), na 1440 nejvýš 392,1 (Radar), na 1920 nejvýš 302,0 (Job detail). |
+| Obsah nenechá plochu ležet ladem | `preview/mezery.js` | Druhé měření téže brány, a je to jediné, které odpovídá na Davidovu větu "vsechno nahrnute doleva" číslem: kde končí inkoust proti obsahové šířce. Naměřeno 26. srpna nejhůř GitHub na 1920 s 58,1 procenta, tedy 41,9 procenta plochy holé. |
 
 **Co brána nehlídá a hlídat neumí:** jazyk rozhraní, pořadí oddělování
 (mezera, linka, plocha) a pravidlo, že se komponenta nekreslí ručně,

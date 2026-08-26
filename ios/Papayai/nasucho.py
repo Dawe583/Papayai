@@ -143,11 +143,51 @@ def main():
 
     print("\nObal pro macOS")
     swift = (OBAL / "Papayai" / "PapayaiApp.swift").read_text(encoding="utf-8")
-    # Bez obsluhy WKUIDelegate WebKit dotaz na mikrofon tiše odmítne
-    # a Capture nikdy nezačne nahrávat.
-    rekni("requestMediaCapturePermissionFor" in swift and "uiDelegate" in swift,
-          "povolení mikrofonu má kdo obsloužit (WKUIDelegate)")
     rekni("papayai://" in swift, "obal načítá appku z vlastního schématu")
+
+    print("\nAppka proti obalu")
+    # PROČ SE TOHLE MĚŘÍ PROTI SESTAVENÉ APPCE. Obal drží slib "podá
+    # index.html a nic víc", jenže o tři věci si stránka říká systému
+    # a WebKit se na ně ptá obalu, ne systému. Když v appce takové místo
+    # přibude a obal o něm neví, NIC NESPADNE: tlačítko jen přestane
+    # dělat cokoli. Přesně takhle se 26. srpna našlo, že appka od vlny 5
+    # vyváží soubory a od vlny 8 otevírá odkazy ven, a obal ani jedno
+    # neuměl. Seznam v hlavě by se rozešel znovu, změřený počet ne.
+    html = (KOREN / "index.html").read_text(encoding="utf-8", errors="replace")
+    vyvozu = len(re.findall(r"\.download\s*=", html))
+    oken = len(re.findall(r'target="_blank"', html)) + len(re.findall(r"window\.open", html))
+    mikrofonu = len(re.findall(r"getUserMedia", html))
+
+    rekni(mikrofonu == 0 or ("requestMediaCapturePermissionFor" in swift and "uiDelegate" in swift),
+          "appka nahrává hlas na %d místech, obal má povolení kdo obsloužit" % mikrofonu)
+    rekni(vyvozu == 0 or ("WKDownloadDelegate" in swift
+                          and "decideDestinationUsing" in swift
+                          and "navigationDelegate" in swift),
+          "appka vyváží soubory na %d místech, obal má stahování kdo dokončit" % vyvozu)
+    rekni(oken == 0 or "createWebViewWith" in swift,
+          "appka otevírá odkazy ven na %d místech, obal má kam je poslat" % oken)
+
+    # Soubory, o které si appka řekne adresou. Podat je umí jedině Zdroj
+    # z balíčku, a v balíčku je jen to, co tam dá pripravit.sh. Šest
+    # známých adres se tam vědomě nedostane a u každé je napsané proč;
+    # nová adresa je nález, protože by se na obrazovce projevila jako
+    # tiché prázdno.
+    ZNAME = {
+        "/sw.js": "service worker se na vlastním schématu neregistruje",
+        "/nalezy.json": "mimo http se o něj appka nehlásí, Radar má osivo v sestavení",
+        "/tym.json": "mimo http se o něj appka nehlásí, Team zůstává prázdný",
+        "/manifest.webmanifest": "manifest čte prohlížeč, obal ne",
+        "/icons/icon-180.png": "ikonu appky nese Assets.xcassets",
+        "/icons/icon-192.png": "ikonu appky nese Assets.xcassets",
+    }
+    adresy = set(re.findall(
+        r"""['"](/[A-Za-z0-9][A-Za-z0-9./_-]*"""
+        r"""\.(?:json|js|css|png|svg|webmanifest|woff2))['"]""", html))
+    nove = sorted(a for a in adresy if a not in ZNAME)
+    rekni(not nove,
+          "appka si neříká o soubor, o kterém obal neví (adres celkem %d)" % len(adresy))
+    for x in nove:
+        print("        neznámá adresa: %s" % x)
 
     print("\nPsaní")
     zakazane = [chr(c) for c in (0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2015, 0x2212)]

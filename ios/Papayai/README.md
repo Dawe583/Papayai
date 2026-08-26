@@ -53,10 +53,11 @@ nabídl i simulátory iPhonu a `Cmd R` mohl klidně spustit simulátor místo
 Macu. Jedna platforma znamená jeden cíl v nabídce a žádnou volbu.
 Jak se iOS vrátí, je popsané dole.
 
-**4. Ikona je přibalená.** `Papayai/Assets.xcassets`, deset velikostí
-od 16 do 1024 bodů, vyrobených z `icons/icon-512.png`. Art je na 82 %
-plátna s průhledným okrajem, protože macOS ikona si zaoblený tvar nese
-sama a bez okraje by Papayai v Docku přečnívala nad sousedy.
+**4. Ikona je přibalená.** `Papayai/Assets.xcassets`, deset položek, tedy
+pět velikostí od 16 do 512 bodů ve dvou měřítkách, vyrobených
+z `icons/icon-512.png`. Art je na 82 % plátna s průhledným okrajem,
+protože macOS ikona si zaoblený tvar nese sama a bez okraje by Papayai
+v Docku přečnívala nad sousedy.
 
 ## Mikrofon
 
@@ -72,6 +73,36 @@ naráz**, a každá selhává jinak:
 Hardened runtime je vypnutý (`ENABLE_HARDENED_RUNTIME = NO`). Se zapnutým
 by k mikrofonu bylo potřeba ještě oprávnění v souboru entitlements, a to
 je papír navíc pro appku, která se nikam nedistribuuje.
+
+## Vývoz souboru a odkaz ven
+
+Mikrofon není jediné, co si stránka říká systému a co WKWebView sám
+nedokončí. Od vlny 5 appka **vyváží soubory** a od vlny 8 **otevírá cizí
+stránky**, a obal o tom do 26. srpna nevěděl. Obojí selhává tiše, tedy
+přesně jako mikrofon: nic nespadne, tlačítko jen nedělá nic.
+
+| Co appka dělá | Kolik míst | Kdo to v obalu obslouží | Bez toho |
+| --- | --- | --- | --- |
+| Blob, odkaz s `download`, klik (záloha dat, Report do MD a CSV, kalendář do .ics) | 4 | `WKNavigationDelegate` řekne `.download`, `WKDownloadDelegate` dá cestu | soubor se **neuloží** |
+| `target="_blank"` a `window.open` (zdroje Radaru, README a `/app` LAutomation) | 7 | `createWebViewWith`, odkaz jde do systémového prohlížeče | odkaz je **mrtvý** |
+| `getUserMedia` | 2 | `WKUIDelegate`, viz oddíl výš | mikrofon **nezačne** nahrávat |
+
+Počty jsou změřené nad sestaveným `index.html` 26. srpna a měří je
+`nasucho.py`, oddíl "Appka proti obalu": brána porovná appku s obalem,
+takže příští takové místo se najde tady, ne na Macu.
+
+Vývoz padá do **Stažených** a Finder ho ukáže. Tiché uložení někam, kde
+ho nikdo nehledá, je skoro totéž jako neuložení. Soubor se nikdy
+nepřepisuje, druhá záloha se uloží vedle první jako `... 2`.
+
+Cizí stránka jde ven, do prohlížeče, a v okně zůstane appka. Druhé okno
+s cizí stránkou uvnitř obalu by nemělo ani jak zpátky, obal nemá adresní
+řádek.
+
+**Tisk do PDF v Reportu se neověřil.** Report nabízí PDF jako
+`window.print()`. Tisk z JavaScriptu nemá ve WKWebView veřejnou obsluhu,
+takže se v obalu nejspíš nestane nic; zjistit se to dá jedině na Macu.
+Ostatní tři vývozy Reportu (MD, JSON, CSV) jdou cestou stahování výš.
 
 ## Jak se index.html dostane do aplikace
 
@@ -94,6 +125,18 @@ zdrojů, aby měla kam psát.
 Kdyby build i tak padal na `deny(1) file-read-data`, je to nouzová páka:
 v nastavení targetu přepnout `ENABLE_USER_SCRIPT_SANDBOXING` na `NO`.
 Je to ústupek, ne oprava, tak si k tomu poznamenej proč.
+
+**V balíčku je jedině `index.html`.** Na webu si appka tahá z kořene
+ještě `/nalezy.json` (Radar) a `/tym.json` (Team), takže se nabízí
+zkopírovat je vedle. Nemá to smysl a je to změřeno: čtečky
+v `preview/app.js` (`zvenkuNacti` na řádku 2017, `tymNacti` na 2402)
+se hned na začátku ptají na protokol a mimo `http` a `https` se vrátí
+bez dotazu. V obalu je protokol `papayai:`, takže appka si o soubor
+neřekne, i kdyby v balíčku ležel. Změřeno nad sestavenou appkou mimo
+`http`: žádostí o oba soubory **nula**, Radar přesto ukáže pět nálezů,
+protože `build.py` peče snímek `nalezy.json` rovnou do `index.html`
+(`osivo_nalezy`). **Team takový snímek nemá a v obalu zůstane prázdný**;
+je to vada appky, ne obalu, a soubor v balíčku by ji nespravil.
 
 **Složka `Papayai/Web/` v projektu není a nemá být.** Sestavená appka jde
 do balíčku rovnou při buildu, do gitu nepatří a mezi zdroji projektu taky
@@ -149,7 +192,8 @@ protože ta běží na `https`.
 
 Stránka načtená z `file://` dostane ve WebKitu neprůhledný původ a s ním
 zakázané `localStorage` i IndexedDB. Papayai na obojím stojí, v sestavené
-appce je 28 míst, která na ně sahají, takže by z ní ve `file://` byl
+appce je 62 zmínek o obojím (42 `localStorage` a 20 IndexedDB, změřeno
+26. srpna; do té doby tu stálo 28), takže by z ní ve `file://` byl
 přístroj, který si nic nepamatuje. Vlastní schéma má původ normální, takže
 data přežijí zavření aplikace.
 
@@ -165,6 +209,20 @@ provoz, bez Xcode a bez vývojářského účtu. Xcode potřebuješ jedině tehd
 když chceš appku jako nativní okno na Macu, nebo se chystáš na App Store.
 
 ## Co se v tomhle projektu neověřilo
+
+**Obal neví o obrazovkách a vědět nemá.** Appka má 32 obrazovek, změřeno
+26. srpna nad sestaveným souborem, a mezi nimi tři nové kolem
+LAutomation (Automation, Accounts, Replies). Všechny leží v jediném
+`index.html`, takže obal na nové obrazovky nesahá: podává pořád jeden
+soubor. Rozejít se s appkou může jen v tom, co si stránka říká systému,
+a to měří `nasucho.py`.
+
+**Čtení z LAutomation z vlastního schématu se neověřilo.** Moduly
+Automation čtou cizí Supabase RESTem, tedy dotaz z původu `papayai://`
+na `https://`. Serveru na to musí stačit jeho CORS; z Linuxu se to
+vyzkoušet nedá, protože WKWebView tady není. Kdyby se moduly v obalu
+tvářily jako bez sítě a v prohlížeči jely, hledej to tady. Zápis to
+nezmění: modul čte, jen SELECT.
 
 **Nikdy to nebylo zkompilované.** Vzniklo to na Linuxu, kde Xcode ani macOS
 SDK není. Struktura projektu je strojově zkontrolovaná, tedy že každý

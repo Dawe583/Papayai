@@ -85,6 +85,77 @@
   }
 
   /* ------------------------------------------------------------
+     OVLADAČE UVNITŘ DOKUMENTU
+     Tabulka lidí je i na papíře pořád součástka z tabulka.js: hlavička
+     sloupce je TLAČÍTKO řazení se šipkou a pod řádky stojí počítadlo
+     "1 row". Změřeno v tisku 26. srpna: sedm ovladačů uvnitř těla
+     dokumentu, tři tlačítka 444, 100 a 81 bodů široká a 48 vysoká,
+     v každém šipka 10 na 24, a pod tabulkou pruh počítadla 658 na 17.
+     Jméno sloupce zůstává, to je hlavička tabulky. Šipka je stav
+     ovládání a počítadlo říká totéž co součtový řádek hned pod ním,
+     takže obojí jde ven.
+     Ven jde i cíl dotyku: hlavička měřila 48 bodů na jeden řádek písma
+     (tabulka.css, .tb .tb-hlava), protože 48 je mez pro prst z doktríny
+     (03-design.md, Přístupnost bod 9). Na papíře po prstu zbyde jen
+     vzduch, tak hlavička klesá na sazbu, tedy na týchž 3 na 4 body,
+     jaké má mřížkový režim níž. Změřeno: hlavička 48 na 32 bodů, blok
+     hlavičky 57 na 41, počítadlo 17 na 0, a s ním tělo dokumentu
+     z 1055 na 1021 bodů. */
+  .s-report .telo .sip,
+  .s-report .telo .tb-paticka {
+    display: none !important;
+  }
+  .s-report .telo .tb-hlava {
+    min-height: 0 !important;
+    padding: 3pt 4pt 3pt 0 !important;
+  }
+
+  /* ------------------------------------------------------------
+     SKLO JE PSEUDOPRVEK, A HVĚZDIČKA NA NĚJ NEDOSÁHNE
+     Oddíl PAPÍR BÍLÝ níž ruší podklady selektorem `.s-report .telo *`.
+     Hvězdička ale nikdy nesedne na ::before ani ::after, a Liquid Glass
+     leží právě tam. Změřeno v tiskovém médiu 26. srpna, osm vrstev:
+
+       .screen::before    1053 na 1608 b, radial-gradient rgba(96,165,250,.10)
+       .screen::after     1053 na 1608 b, radial-gradient rgba(167,139,250,.07)
+       .stat::after       4x, 317 na 66 b, linear-gradient rgba(255,255,255,.45)
+       .list .row::before 2x, 658 na 28 b, rgba(0, 0, 0, 0.04)
+
+     První dvě jsou mytí obrazovky a leží MIMO tělo, takže na ně
+     doktrína papíru nedosáhla ani omylem; jsou navíc o 395 bodů širší
+     než plocha stránky a táhly scrollWidth dokumentu na 855 proti
+     658 bodům papíru a jeho výšku o 332 bodů nad tělo. Zbylých šest je
+     přesně to šedé pole, kterému se oddíl PAPÍR BÍLÝ chtěl vyhnout,
+     jen nakreslené vrstvou.
+
+     Že to na papír doopravdy teklo, se pozná na souboru: PDF vytištěné
+     s podklady měřilo 427 139 B proti 158 303 B bez nich, tedy o 170
+     procent víc. Po tomhle bloku je to 150 542 proti 147 878 B, rozdíl
+     1,8 procenta: papír vypadá stejně, ať tiskárna podklady bere,
+     nebo ne.
+
+     Mytí obrazovky se ruší celé: je to dekorace displeje. Zbylým
+     vrstvám se bere podklad, ne hrana: obrys chipu i základna pásu
+     (.bars::after) jsou kresba, ne sklo, a zůstávají. Tenhle blok
+     stojí NAD kresbou grafů schválně: pravidla níž mají vyšší váhu
+     (čtyři třídy proti dvěma), takže patka prázdného týdne i podíly
+     prstence si svou šeď vezmou zpátky. */
+  .app .view.on > .screen::before,
+  .app .view.on > .screen::after {
+    display: none !important;
+  }
+  .s-report .telo::before,
+  .s-report .telo::after,
+  .s-report .telo *::before,
+  .s-report .telo *::after {
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    filter: none !important;
+  }
+
+  /* ------------------------------------------------------------
      PAPÍR BÍLÝ, TUŠ ČERNÁ, BEZ STÍNŮ
      Žádné stíny, žádné sklo, žádné materiály. Všechny barvy v těle
      dokumentu splynou do černé na bílém, takže tiskárna nedostane
@@ -259,12 +330,42 @@
     break-inside: avoid;
   }
 
+  /* Oddíl s kresbou se netrhne vůbec. Změřeno 26. srpna: oddíl GitHub
+     ležel v dokumentu na 849 az 1011 bodech, hrana stránky padla na
+     986, takže na druhou stranu přešlo 25 bodů, tedy samotný
+     mikropopisek utržený od grafu, který vysvětluje. V PDF to byla
+     druhá strana s obsahovým proudem 633 B a třemi bloky sazby proti
+     23 137 B a 480 blokům na první; po tomhle pravidle a po patě níž
+     nese druhá strana 9 576 B a 128 bloků. Oddíl s kresbou
+     měří 163 bodů a na stránku vysokou 986 se vejde celý; když se
+     nevejde do zbytku, přejde celý, ne po kusech.
+     Omezuje se to na oddíl S KRESBOU schválně: tabulka lidí smí být
+     delší než stránka a `break-inside: avoid` by z ní udělal blok,
+     který se pokusí přeskočit na čistou stranu a nechá za sebou díru.
+     Legenda a kresba k sobě navíc drží zvlášť: legenda pojmenovává to,
+     co je pod ní, takže mezi nimi se stránka lámat nesmí ani tehdy,
+     když oddíl na jednu stránku nevyjde. */
+  .s-report .dok-oddil:has(.graf),
+  .s-report .dok-oddil:has(.dok-spark) {
+    break-inside: avoid;
+  }
+  .s-report .legenda,
+  .s-report .graf {
+    break-after: avoid;
+  }
+
   /* Zápatí dokumentu ve flow. Na obrazovce schované, na papíře poslední
      věc: podpis přístroje a den vygenerování, oddělené linkou. Když
      dokument přelomí na víc stran, čísluje margin box výš; když ne,
      zápatí aspoň dokument uzavře. */
   .s-report .tisk-pata {
     display: flex !important;
+    /* Podpis nesmí zůstat na stránce sám. Změřeno 26. srpna: dokument
+       nad zkušebními daty měří 1021 bodů a stránka 986, takže na druhou
+       stranu přetekla jenom pata, 35 bodů obsahu na 951 bodů prázdna.
+       `break-before: avoid` vezme s sebou poslední oddíl: díra se
+       přesune ze druhé strany na konec první, kam v tiskovině patří. */
+    break-before: avoid;
     justify-content: space-between;
     gap: 12pt;
     margin-top: 26pt;

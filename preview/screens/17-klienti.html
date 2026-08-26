@@ -89,8 +89,18 @@
   /* Pruh tepla vztahu. Leží pod hlavou a drží její odsazení, tedy 12
      z HeroUI karty, ne 16: kdyby si vzal svoje, nesrovnal by se
      s medailonkem nad sebou. Odsazení zdola je taky 12, aby zavřená
-     karta měla vzduch pod pruhem stejný jako nad jménem. */
-  .s-klienti .vztah { margin: 0 12px 12px; }
+     karta měla vzduch pod pruhem stejný jako nad jménem.
+
+     ŠÍŘKA MUSÍ BÝT auto, ne 100 %. Knihovna dává .q-pruh width: 100 %
+     (knihovna.css:1183) a karta je svislý flex s overflow: hidden, takže
+     stobodový pruh plus obě dvanáctky okraje daly 394 bodů obsahu do
+     karty široké 370: přetečení 24 bodů, které karta uřízla, na všech
+     třech kartách této obrazovky a na 402, 1440 i 1920 stejně. Naměřeno
+     bránou preview/mezery.js jako "div.q-karta o 24 b" třikrát; po
+     přepsání na auto je scrollWidth roven clientWidth a přetečení je
+     nula. Auto, a ne calc(100 % minus 24), protože se šířku dopočítá
+     natažení flexu a nezastará s okrajem. */
+  .s-klienti .vztah { margin: 0 12px 12px; width: auto; }
 
   /* Položka paušálu je poslední kus karty, takže ji od těla dělí linka.
      Knihovna kreslí linku mezi dvěma položkami (.q-polozka + .q-polozka),

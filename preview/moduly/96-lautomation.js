@@ -1,13 +1,15 @@
 /* ============================================================
-   Etalon, LAutomation. Dva moduly nad cizí pipeline:
+   Etalon, LAutomation. Čtyři moduly nad cizí pipeline:
 
-     automation-leads   fronta firem k oslovení (jejich tabulka leads)
-     automation-sends   co dnes odešlo proti dennímu stropu
+     automation-leads     fronta firem k oslovení (jejich tabulka leads)
+     automation-sends     co dnes odešlo proti dennímu stropu
+     automation-accounts  která schránka odesílá a kdy chybovala
+     automation-replies   co přišlo zpátky a čeká na oko
 
    Zdroj je Supabase projekt LAutomation
    (github.com/MaxHruby/LAuotomation, docs/27-vlna8.md, oddíl 5).
    Appka se tam nepřihlašuje: člověk jednou vyplní URL projektu a
-   anon klíč v Settings (50-system.js) a oba moduly si pak čtou
+   anon klíč v Settings (50-system.js) a moduly si pak čtou
    RESTem přes PostgREST. JEN PRO ČTENÍ: nic se nezapisuje, nic
    se nespouští, odesílání zůstává uvnitř LAutomation.
 
@@ -21,11 +23,31 @@
      actions  id, kind (invite, message, ...), day, dry_run, account, detail
      settings key/value, z toho daily_invite_limit a daily_message_limit
      jobs     id, status (pending = čekající fronta pomocníka)
+     accounts schránky; jejich migrace v našem repozitáři NEJSOU, takže
+              se sloupce jen zkoušejí (name, email, status, daily_limit,
+              last_error, last_error_at) a co tam není, vypadne z dotazu
+
+   Tabulka accounts je proto jediná, kterou modul čte na zkoušku, a
+   nikdy přes select=*: cizí odesílací pipeline v ní skoro jistě drží
+   přihlášení do LinkedInu a stahovat si cizí sušenky do paměti naší
+   stránky kvůli jménu schránky není výměna, která by za to stála.
+   Jméno stejně nese sloupec actions.account. Jak se to dělá, popisuje
+   oddíl CIZÍ SCHÉMA níž.
 
    Každou z těch věcí umí modul i bez toho, že tam je: chybějící sloupec
    se projeví jako nula nebo jako prázdno, ne jako pád. Jediná chyba,
    která se říká nahlas, je 404: tabulka vůbec není, tedy připojil se
    někdo jinam, než kam chtěl.
+
+   KLÍČE data-p. Leads, Sends a Replies sdílejí sadu bez předpony
+   (lauChip, nacti, chybaBox, prazdno a spol.), Accounts má tutéž sadu
+   s předponou acc. Není to rozmar: sloty se skládají do jedné globální
+   sady přes všechny moduly (preview/build.py, funkce psane_sloty) a
+   fragment 40-automation-accounts.html je psaný s předponou, protože
+   jeho prázdný stav má vlastní, delší větu. Klíč se do zápisu píše
+   VŽDYCKY literálem, ne složený z předpony a jména za běhu: sestavení
+   psané sloty hledá vzorem nad zdrojem, klíč složený za běhu by v něm
+   nebyl a ukázková čísla z fragmentu by zůstala v sestavené appce.
 
    Stavy načítání se DRŽÍ V MODULU, ne v datech. Cizí databáze patří
    do zálohy stejně málo jako token, takže tady žádné db.nastaveni
@@ -229,15 +251,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   /** Prázdný stav. Bez spojení vede ven tlačítko do Settings; se
       spojením je prázdno zprávou o jejich frontě, ne pokynem. Druh
       říká, o kterou frontu jde, protože prázdno u Sends znamená něco
-      jiného než prázdno u Leads. */
+      jiného než prázdno u Leads a u Replies zas něco třetího: tam
+      neznamená "nic nepřišlo", ale "v jejich leads není ani řádek".
+      Fronta bez čekající odpovědi prázdno není, viz kresliOdpovedi. */
+  var PRAZDNO = {
+    sends: ['Nothing sent today',
+      'Their actions table has nothing for today against the caps.'],
+    replies: ['No leads yet',
+      'Their leads table is empty, so nothing can come back yet.'],
+    leads: ['No leads yet',
+      'Their queue is empty. The weekly hunt in LAutomation fills it.']
+  };
+
   function kresliPrazdno(el, pripojeno, druh) {
     if (pripojeno) {
-      pis(el, 'prazdnoNadpis', druh === 'sends' ? 'Nothing sent today'
-        : 'No leads yet');
-      pis(el, 'prazdnoVeta',
-        druh === 'sends'
-          ? 'Their actions table has nothing for today against the caps.'
-          : 'Their queue is empty. The weekly hunt in LAutomation fills it.');
+      var v = PRAZDNO[druh] || PRAZDNO.leads;
+      pis(el, 'prazdnoNadpis', v[0]);
+      pis(el, 'prazdnoVeta', v[1]);
     } else {
       pis(el, 'prazdnoNadpis', 'Connect LAutomation in Settings');
       pis(el, 'prazdnoVeta',
@@ -627,10 +657,649 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     kresli: kresliPosilani
   };
 
+  // ============================================================
+  // CIZÍ SCHÉMA: DOTAZ, KTERÝ SE SMÍŘÍ S CHYBĚJÍCÍM SLOUPCEM
+  //
+  // Leads a Sends se ptají na sloupce, o kterých se z jejich migrací ví.
+  // Accounts a Replies to štěstí nemají: tabulku accounts jejich migrace
+  // v našem repozitáři nepopisují vůbec (docs/27-vlna8.md, oddíl 5, ji
+  // jmenuje a nic víc) a reply_needs_review s opener_status přibyly až
+  // jejich krokem 7. Ptát se na sloupec, který tam není, znamená v
+  // PostgRESTu 400 na CELÝ dotaz: kvůli jednomu chybějícímu sloupci by
+  // nepřišel ani jeden řádek, tedy pád obrazovky na věci, která se má
+  // podle hlavičky tohohle souboru projevit jako prázdno.
+  //
+  // Odpověď na to není select=*. Tabulka accounts cizí odesílací
+  // pipeline v sobě skoro jistě nese přihlášení do LinkedInu, tedy
+  // sušenky nebo token, a stáhnout si je do paměti naší stránky kvůli
+  // jménu schránky je cena, kterou nemá smysl platit; jméno stejně nese
+  // sloupec actions.account, který čte Sends už dnes.
+  //
+  // Cesta je tedy třetí: zeptat se na jmenované sloupce a NECHAT SI OD
+  // NICH ŘÍCT, které z nich nejsou. PostgREST na chybějící sloupec
+  // odpovídá 400 s kódem 42703 a zprávou "column accounts.status does
+  // not exist"; jméno se z ní vytáhne, sloupec vypadne z výběru a dotaz
+  // jde znovu. Kol je nejvýš tolik, kolik je sloupců a filtrů, takže se
+  // to nemůže zacyklit ani na odpovědi, které nerozumíme.
+  //
+  // Co to stojí, změřeno v Chromiu nad sestavenou appkou proti podstrčené
+  // odpovědi: na úplném schématu sáhne Accounts na síť třikrát a Replies
+  // dvakrát; na schématu, kde accounts nemá pět sloupců, actions dva a
+  // leads oba nové, je to deset a pět. Platí se to jednou za minutu
+  // (CTENI_STOJI), ne při každém překreslení: druhé otevření téže
+  // obrazovky nesáhlo na síť ani jednou.
+  // ============================================================
+
+  /** Jméno sloupce z hlášky PostgRESTu, nebo prázdno. Hláška chodí ve
+      dvou tvarech podle verze (s uvozovkami i bez) a jméno tabulky v ní
+      být může a nemusí. */
+  function chybejiciSloupec(res) {
+    var j = res && res.json;
+    var zprava = j && (j.message || j.details || j.hint) || '';
+    var m = /column\s+"?(?:[\w]+\.)?([\w]+)"?\s+does not exist/i.exec(String(zprava));
+    return m ? m[1] : '';
+  }
+
+  /** SELECT nad tabulkou, jejíž schéma neznáme.
+
+      sloupce  co se chce; co tam není, vypadne
+      filtry   ['day=gte.2026-08-20'], chybějící sloupec vyhodí filtr,
+               ne dotaz
+      ocas     order a limit, tedy to, co se nezkracuje
+
+      404 letí ven, protože to není chybějící sloupec, ale chybějící
+      tabulka: připojili jsme se jinam, než jsme chtěli. Jiná chyba než
+      404 a 42703 vrací prázdno, tedy nulu, ne pád. */
+  function ctiTabulku(s, tabulka, sloupce, filtry, ocas) {
+    var zbyva = sloupce.slice();
+    var f = (filtry || []).slice();
+    var kol = 0;
+    var strop = sloupce.length + f.length + 1;
+
+    function kolo() {
+      if (!zbyva.length || ++kol > strop) return Promise.resolve([]);
+      var path = '/rest/v1/' + tabulka + '?select=' +
+        encodeURIComponent(zbyva.join(',')) +
+        (f.length ? '&' + f.join('&') : '') + (ocas || '');
+      return dotaz(s, path).then(function (res) {
+        if (res.status === 404) throw res;
+        if (res.status >= 400) {
+          var chybi = chybejiciSloupec(res);
+          if (!chybi) return [];
+          var i = zbyva.indexOf(chybi);
+          if (i >= 0) { zbyva.splice(i, 1); return kolo(); }
+          var byl = f.length;
+          f = f.filter(function (x) { return x.split(/[=.]/)[0] !== chybi; });
+          if (f.length < byl) return kolo();
+          return [];
+        }
+        return Array.isArray(res.json) ? res.json : [];
+      });
+    }
+    return kolo();
+  }
+
+  /** Které sloupce odpověď doopravdy přinesla. Vypadlý sloupec v řádcích
+      není, takže se dá poznat na prvním řádku a nemusí se hádat podle
+      hodnot: null je platná hodnota, kdežto chybějící klíč je odpověď na
+      otázku "má to jejich schéma vůbec". */
+  function maSloupec(radky, jmeno) {
+    for (var i = 0; i < radky.length; i++) {
+      if (radky[i] && Object.prototype.hasOwnProperty.call(radky[i], jmeno)) return true;
+    }
+    return false;
+  }
+
+  /** Novější ze dvou dnů ve tvaru YYYY-MM-DD. Text stačí porovnat jako
+      text, tvar je na to udělaný. */
+  function pozdejsi(a, b) {
+    a = String(a || '').slice(0, 10);
+    b = String(b || '').slice(0, 10);
+    return a > b ? a : b;
+  }
+
+  // ============================================================
+  // ACCOUNTS
+  //
+  // Která schránka odesílá, kolik dnes odeslala proti svému stropu a kdy
+  // naposledy chybovala (docs/28-main-dodelani.md, oddíl 4.2).
+  //
+  // Schránka je pro modul JMÉNO, ne řádek jejich tabulky: sloupec
+  // actions.account nese, kdo akci provedl, a to je jediné pojítko mezi
+  // odesíláním a schránkou, které je jisté. Tabulka accounts se čte taky,
+  // ale jen kvůli schránkám, které tenhle týden nic neposlaly; kdyby
+  // nešla přečíst, seznam stojí na akcích a nechybí v něm nic než právě
+  // ony. Klíč se srovnává na malá písmena a bez části za zavináčem, aby
+  // se max@firma.cz z accounts a max z actions nesešli jako dvě schránky.
+  //
+  // Okno chyb je sedm dní schválně: schránka, která spadla včera, je
+  // pořád rozbitá a nula na dnešku by to zakryla. Je to zároveň strop
+  // toho, co modul o poslední chybě ví; starší chyba se dozví jen ze
+  // sloupce last_error_at, když ho jejich accounts má. Změřeno na
+  // podstrčené odpovědi se čtrnáct dní starou chybou: v čísle Failed, 7d
+  // není, ve větě pod schránkou ano (Last failure Aug 12, auth).
+  // ============================================================
+
+  var OKNO_CHYB = 7;
+
+  /** Akce, která doopravdy něco odeslala. Jejich actions nese i řádky,
+      po kterých nic neodešlo (check, skip, resolve), a zkušební běhy
+      (dry_run), takže se dnešní číslo počítá jen z pozvánek a zpráv.
+      Když sloupec dry_run v jejich schématu není, vypadne z výběru a
+      podmínka na něm je nepravdivá, tedy akce se počítá: raději o jednu
+      víc než tvrdit, že se dnes neodeslalo nic. */
+  function jeOdeslani(a) {
+    return !!a && (a.kind === 'invite' || a.kind === 'message') && a.dry_run !== true;
+  }
+
+  /** Akce, která znamená chybu. Jejich kind není číselník, který bychom
+      měli v ruce: migrace popisují invite, message, reply, check, skip a
+      resolve, chybová jména si jejich robot pojmenovává sám. Neptáme se
+      proto na výčet, ale na tvar slova. */
+  function jeChyba(a) {
+    return !!a && /fail|error/i.test(String(a.kind || ''));
+  }
+
+  /** Klíč schránky. max, Max a max@firma.cz je jedna a tatáž. */
+  function klicUctu(jm) {
+    return String(jm || '').trim().toLowerCase().split('@')[0];
+  }
+
+  function nactiUcty(s) {
+    var dnesDen = D.den(D.dnes());
+    var od = D.den(new Date(D.dnes().getTime() - (OKNO_CHYB - 1) * 86400000));
+    var limity = '/rest/v1/settings?select=key,value' +
+      "&key=in.(daily_invite_limit,daily_message_limit)";
+
+    return Promise.all([
+      // Akce jsou jádro obrazovky, takže jejich 404 letí nahlas: bez
+      // tabulky actions nejsme připojení k jejich pipeline.
+      ctiTabulku(s, 'actions', ['id', 'kind', 'day', 'dry_run', 'account', 'detail'],
+        ['day=gte.' + od], '&order=id.desc&limit=1000'),
+
+      // Tabulka schránek je doplněk. Když není (404), seznam stojí na
+      // akcích: jméno schránky nese actions.account, takže se ztratí jen
+      // schránky, které týden mlčely, a to je menší škoda než hlásit
+      // chybu tam, kde jsme připojení správně a jen jejich schéma
+      // pojmenovává tabulku jinak.
+      ctiTabulku(s, 'accounts',
+        ['id', 'name', 'email', 'status', 'daily_limit', 'last_error', 'last_error_at'],
+        [], '&order=id.asc&limit=50').catch(function () { return []; }),
+
+      zkus(s, limity).catch(function () { return []; })
+    ]).then(function (v) {
+      var akce = v[0], ucty = v[1];
+      var limityDnes = {};
+      v[2].forEach(function (r) {
+        if (r && r.key) {
+          var n = Number(r.value);
+          if (isFinite(n) && n > 0) limityDnes[r.key] = Math.round(n);
+        }
+      });
+      // Strop na schránku. Jejich settings drží jedno číslo pro celou
+      // pipeline (pozvánky plus zprávy), takže je stejné pro všechny
+      // schránky; sloupec daily_limit v accounts by ho přebil, ale
+      // jejich schéma ho dnes nemá, tak se počítá se součtem.
+      var strop = (limityDnes.daily_invite_limit || LIMITY_VYCHOZI.invite) +
+        (limityDnes.daily_message_limit || LIMITY_VYCHOZI.message);
+
+      var mapa = {}, poradi = [];
+      function radek(jm, hezky) {
+        var k = klicUctu(jm);
+        if (!k) return null;
+        if (!mapa[k]) {
+          mapa[k] = { jmeno: hezky || jm, dnes: 0, chyby: 0,
+            odeslano: '', chyba: '', duvod: '', stav: '', strop: strop };
+          poradi.push(mapa[k]);
+        }
+        return mapa[k];
+      }
+
+      ucty.forEach(function (u) {
+        if (!u) return;
+        // Schránka bez jména a bez adresy se do seznamu nedostane, a je
+        // to schválně. Jediné, co by o ní šlo napsat, je její id, jenže
+        // podle id se k akcím přiřadit nedá (actions.account nese jméno),
+        // takže by v seznamu stála jako druhá, prázdná kopie schránky,
+        // která už tam z akcí je. Změřeno na schématu bez sloupců name
+        // i email: bez tohohle vyšlo ze tří schránek šest a číslo
+        // Mailboxes tvrdilo dvojnásobek pravdy.
+        var jm = u.name || u.email || '';
+        var r = radek(jm, jm);
+        if (!r) return;
+        if (u.status) r.stav = String(u.status);
+        var vlastni = Number(u.daily_limit);
+        if (isFinite(vlastni) && vlastni > 0) r.strop = Math.round(vlastni);
+        // Poslední chyba z jejich tabulky. Sahá dál než okno akcí, tak
+        // se bere ta pozdější z obou.
+        if (u.last_error_at) r.chyba = pozdejsi(r.chyba, u.last_error_at);
+        if (u.last_error) r.duvod = kratce(String(u.last_error), 40);
+      });
+
+      akce.forEach(function (a) {
+        if (!a) return;
+        var r = radek(a.account || 'Unknown', null);
+        if (!r) return;
+        if (jeOdeslani(a)) {
+          if (String(a.day || '').slice(0, 10) === dnesDen) r.dnes++;
+          r.odeslano = pozdejsi(r.odeslano, a.day);
+        }
+        if (jeChyba(a)) {
+          r.chyby++;
+          var kdy = pozdejsi(r.chyba, a.day);
+          if (kdy !== r.chyba) { r.chyba = kdy; r.duvod = kratce(String(a.detail || ''), 40); }
+        }
+      });
+
+      // Pořadí: nejdřív ta, která dnes odeslala nejvíc. Schránka bez
+      // odeslání spadne dolů, ale nezmizí, protože právě ta bývá ta
+      // rozbitá.
+      poradi.sort(function (a, b) {
+        return b.dnes - a.dnes || (a.jmeno < b.jmeno ? -1 : a.jmeno > b.jmeno ? 1 : 0);
+      });
+
+      var dnesCelkem = 0, chybCelkem = 0, stropCelkem = 0;
+      poradi.forEach(function (r) {
+        dnesCelkem += r.dnes;
+        chybCelkem += r.chyby;
+        stropCelkem += r.strop;
+      });
+
+      return { ucty: poradi, dnes: dnesCelkem, chyby: chybCelkem,
+        strop: stropCelkem };
+    });
+  }
+
+  /** Řádek schránky: jméno, dnešek proti stropu číslem i pruhem, a pod
+      tím věta o poslední chybě. Tvar drží fragment 40-automation-accounts.
+
+      Barva pruhu něco znamená, takže se nasazuje jen tehdy, když je co
+      říct: do čtyř pětin stropu zůstává akcentní (nevyčerpaný strop není
+      stav), od čtyř pětin varuje a na stropu nebo nad ním je pozor,
+      protože další pozvánka už bude odmítnutá jejich stranou. */
+  function radekUctu(r) {
+    var podil = r.strop > 0 ? Math.min(100, Math.round(r.dnes / r.strop * 100)) : 0;
+    var trida = r.strop > 0 && r.dnes >= r.strop ? ' pozor'
+      : (r.strop > 0 && r.dnes >= r.strop * 0.8 ? ' varovani' : '');
+
+    var pod = [];
+    if (r.stav && !/^(active|enabled|ok|running)$/i.test(r.stav)) pod.push(velke(r.stav));
+    if (r.chyba) {
+      pod.push('Last failure ' + D.datumKratce(String(r.chyba).slice(0, 10)) +
+        (r.duvod ? ', ' + r.duvod : ''));
+    } else if (r.chyby) {
+      pod.push(D.kusy(r.chyby, 'failure') + ' in ' + OKNO_CHYB + ' days');
+    } else {
+      pod.push('No failures.');
+    }
+
+    var hodnota = r.dnes + ' of ' + r.strop;
+    var slovy = r.dnes
+      ? hodnota + ' sent today, ' + podil + ' percent of the cap'
+      : 'nothing sent today, cap ' + r.strop;
+
+    return '<div class="item ucet">' +
+      '<div class="q-pruh-hlava">' +
+      '<span class="jmeno">' + esc(r.jmeno) + '</span>' +
+      '<span class="hodnota">' + esc(hodnota) + '</span>' +
+      '</div>' +
+      '<div class="q-pruh' + trida + '" role="progressbar"' +
+      ' aria-valuemin="0" aria-valuemax="' + esc(r.strop) + '"' +
+      ' aria-valuenow="' + esc(r.dnes) + '"' +
+      ' aria-valuetext="' + esc(slovy) + '"' +
+      ' aria-label="Sent today against the daily cap">' +
+      '<i class="dil" style="--hodnota: ' + podil + '%"></i>' +
+      '</div>' +
+      '<div class="sub">' + esc(pod.join(', ')) + '</div>' +
+      '</div>';
+  }
+
+  function vykresliUcty(el, u) {
+    pis(el, 'accNUctu', D.cislo(u.ucty.length));
+    pis(el, 'accNDnes', D.cislo(u.dnes));
+    pis(el, 'accNChyb', D.cislo(u.chyby));
+
+    slozeni(q(el, 'accSeznam'), u.ucty.map(radekUctu).join(''));
+
+    // BOK 1: dnešek proti součtu stropů. Zbytek se nesmí utrhnout pod
+    // nulu, i když je jejich strop nižší než to, co už dnes odešlo:
+    // záporný zbytek by tvrdil něco, co se stát nedá.
+    slozeni(q(el, 'accOtStrop'),
+      radekHodnoty('Sent', D.cislo(u.dnes), 'tab') +
+      radekHodnoty('Remaining', D.cislo(Math.max(0, u.strop - u.dnes)), 'tab') +
+      radekHodnoty('Total cap', D.cislo(u.strop), 'tab'));
+
+    // BOK 2: kdy která schránka naposledy odeslala. Bez tohohle vypadá
+    // schránka, která tiše přestala, stejně jako ta, která dnes jen
+    // zatím nezačala: obě mají nulu.
+    slozeni(q(el, 'accOtPosledni'), u.ucty.map(function (r) {
+      return radekHodnoty(r.jmeno,
+        r.odeslano ? D.datumKratce(String(r.odeslano).slice(0, 10)) : 'never', 'tab');
+    }).join('') || '<div class="pod">Nothing sent yet.</div>');
+  }
+
+  /** Stavy obrazovky Accounts. Píšou se sem literálem, ne přes proměnnou
+      s předponou: sestavení hledá psané sloty vzorem nad zdrojem
+      (build.py, psane_sloty) a klíč složený za běhu by v tom vzoru
+      nebyl. Ukázková čísla z fragmentu by pak zůstala v sestavené appce
+      a obrazovka by tvrdila, že schránky jsou tři, i když jich je pět. */
+  function accChip(el, pripojeno) {
+    var c = q(el, 'accChip');
+    if (c) {
+      c.classList.toggle('uspech', pripojeno);
+      c.classList.toggle('varovani', !pripojeno);
+    }
+    pis(el, 'accChipText', pripojeno ? 'Connected' : 'Not connected');
+  }
+
+  function accChybu(el, e) {
+    var veta = vetaChyby(e);
+    var box = q(el, 'accChybaBox');
+    if (box) {
+      box.classList.remove('uspech', 'varovani');
+      box.classList.add('pozor');
+      box.hidden = false;
+    }
+    pis(el, 'accChyba', veta);
+    rekni(veta);
+  }
+
+  function accUklid(el) {
+    var box = q(el, 'accChybaBox');
+    if (box) box.hidden = true;
+    pis(el, 'accChyba', '');
+  }
+
+  function accKresliPrazdno(el, pripojeno) {
+    if (pripojeno) {
+      pis(el, 'accPrazdnoNadpis', 'No mailboxes yet');
+      pis(el, 'accPrazdnoVeta',
+        'Their accounts table is empty and nothing has sent this week.');
+    } else {
+      pis(el, 'accPrazdnoNadpis', 'Connect LAutomation in Settings');
+      pis(el, 'accPrazdnoVeta',
+        'Paste the project URL and the anon key there, then come back. ' +
+        'The key only reads: this screen runs SELECT and nothing else.');
+    }
+    ukaz(el, 'accPrazdnoTlacitko', !pripojeno);
+    ukaz(el, 'accPrazdno', true);
+  }
+
+  var posledniUcty = null;
+
+  function kresliUcty(el) {
+    // Pořadník, stejně jako u Leads: kresli() běží při každé změně dat a
+    // odpověď ze sítě chodí asynchronně, takže se stará odpověď nesmí
+    // dostat na obrazovku přes novější kolo.
+    var tah = String((parseInt(el.dataset.tah, 10) || 0) + 1);
+    el.dataset.tah = tah;
+
+    var s = spojeni();
+    accChip(el, !!s);
+
+    if (!s) {
+      slozeni(q(el, 'accSeznam'), '');
+      slozeni(q(el, 'accOtStrop'), '');
+      slozeni(q(el, 'accOtPosledni'), '');
+      pis(el, 'accNUctu', '0');
+      pis(el, 'accNDnes', '0');
+      pis(el, 'accNChyb', '0');
+      ukaz(el, 'accNacti', false);
+      accUklid(el);
+      accKresliPrazdno(el, false);
+      return;
+    }
+
+    if (!posledniUcty) ukaz(el, 'accNacti', true);
+    ukaz(el, 'accPrazdno', false);
+    accUklid(el);
+
+    cti(s, 'ucty', nactiUcty).then(function (u) {
+      if (el.dataset.tah !== tah) return;
+      posledniUcty = u;
+      ukaz(el, 'accNacti', false);
+      if (!u.ucty.length) {
+        slozeni(q(el, 'accSeznam'), '');
+        slozeni(q(el, 'accOtStrop'), '');
+        slozeni(q(el, 'accOtPosledni'), '');
+        pis(el, 'accNUctu', '0');
+        pis(el, 'accNDnes', '0');
+        pis(el, 'accNChyb', '0');
+        accKresliPrazdno(el, true);
+        return;
+      }
+      ukaz(el, 'accPrazdno', false);
+      vykresliUcty(el, u);
+    }, function (e) {
+      // Čísla hrdiny se při chybě nenulují. Nula by tvrdila, že dnes
+      // neodeslala žádná schránka, kdežto prázdné místo říká, že se to
+      // nezjistilo; důvod stojí kus nad ním v hlášení. Sends to má
+      // stejně a je to tentýž rozdíl mezi nulou a neznámem.
+      if (el.dataset.tah !== tah) return;
+      ukaz(el, 'accNacti', false);
+      accChybu(el, e);
+    });
+  }
+
+  O['automation-accounts'] = {
+    sestav: function (el) {
+      el.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-akce]');
+        if (!t) return;
+        if (t.dataset.akce === 'app') otevriApp(spojeni());
+      });
+    },
+
+    kresli: kresliUcty
+  };
+
+  // ============================================================
+  // REPLIES
+  //
+  // Co přišlo zpátky a čeká na oko. Čte se jediná tabulka leads a z ní
+  // dva sloupce, které přibyly jejich krokem 7 (reply_needs_review,
+  // opener_status); oba tedy smějí chybět a chybějící se pozná na tom,
+  // že v odpovědi nejsou, ne na tom, že by se dopočítal z nul.
+  //
+  // Dotazy jsou dva a jdou za sebou, ne vedle sebe, a je to schválně:
+  // první přinese přehled (stav, vlaječka, opener) a teprve z něj se
+  // pozná, čím filtrovat ten druhý. Kdyby se filtr na reply_needs_review
+  // poslal naslepo a sloupec by nebyl, PostgREST by filtr odmítl a
+  // seznam by ukázal VŠECHNY leady jako čekající na oko. Radši o jedno
+  // kolo sítě víc než obrazovka, která lže.
+  //
+  // Přehled bere nejvýš 1000 řádků, tedy poslední tisíc leadů podle id.
+  // Kolik jich v jejich tabulce doopravdy je, odsud nevíme a hádat se to
+  // nebude; tisíc je strop, který drží jedno kolo sítě v rozumné velikosti
+  // a přetéká tím koncem fronty, který se stejně už neřeší, tedy tím
+  // nejstarším. Kdyby se ukázalo, že fronta je větší, je to jedno číslo
+  // na jednom místě.
+  // ============================================================
+
+  var OPENERY = [
+    { id: 'draft', jm: 'Draft' },
+    { id: 'approved', jm: 'Approved' },
+    { id: 'sent', jm: 'Sent' }
+  ];
+
+  function nactiOdpovedi(s) {
+    var prehled = ['id', 'stage', 'reply_needs_review', 'opener_status'];
+    return ctiTabulku(s, 'leads', prehled, [], '&order=id.desc&limit=1000')
+      .then(function (radky) {
+        var maVlajku = maSloupec(radky, 'reply_needs_review');
+        var maOpener = maSloupec(radky, 'opener_status');
+
+        var pocty = { ceka: 0, odpoved: 0, koncept: 0, zavreno: 0 };
+        var openery = { draft: 0, approved: 0, sent: 0 };
+        radky.forEach(function (r) {
+          if (!r) return;
+          if (r.reply_needs_review === true) pocty.ceka++;
+          if (r.stage === 'REPLIED') pocty.odpoved++;
+          if (r.stage === 'CLOSED') pocty.zavreno++;
+          var o = String(r.opener_status || '').toLowerCase();
+          if (o === 'draft') { openery.draft++; pocty.koncept++; }
+          else if (o === 'approved') openery.approved++;
+          else if (o === 'sent') openery.sent++;
+        });
+
+        // Čím se plní seznam. S vlaječkou jsou to leady, které někdo
+        // označil k přečtení; bez ní zbývá jediná věc, kterou o odpovědi
+        // jejich schéma pořád ví, tedy stav cesty REPLIED.
+        //
+        // Bez vlaječky se tomutéž přizpůsobí i první číslo hrdiny. Nula
+        // by tam byla podle litery pravidla o chybějícím sloupci, jenže
+        // pod ní by stálo pět řádků odpovědí a obrazovka by si odporovala
+        // sama se sebou; číslo proto říká totéž co seznam pod ním, tedy
+        // kolik odpovědí leží, když se o nich neví, jestli je někdo četl.
+        // Změřeno na schématu bez reply_needs_review: Needs review 5,
+        // seznam 5 řádků, místo Needs review 0 nad pěti řádky.
+        var filtr = maVlajku ? ['reply_needs_review=is.true'] : ['stage=eq.REPLIED'];
+        if (!maVlajku) pocty.ceka = pocty.odpoved;
+
+        return ctiTabulku(s, 'leads',
+          ['id', 'full_name', 'title', 'stage', 'opener_status', 'linkedin_url', 'created_at'],
+          filtr, '&order=id.desc&limit=50')
+          .then(function (seznam) {
+            return { seznam: seznam, pocty: pocty, openery: openery,
+              maOpener: maOpener };
+          });
+      });
+  }
+
+  /** Řádek odpovědi. Štítek vpravo nese stav openeru, protože to je
+      jediná věc, která se s odpovědí dá udělat, a dělá se v jejich
+      appce; když ten sloupec nemají, nese stav cesty, ať štítek není
+      prázdný. Řádek vede na LinkedIn, když adresa je a je http(s):
+      cizí databáze nemá právo vkládat do obrazovky jiné schéma. */
+  function radekOdpovedi(x) {
+    var jmeno = x.full_name || ('Lead ' + (x.id === undefined ? '' : '#' + x.id));
+    var pod = [];
+    if (x.title) pod.push(kratce(x.title, 42));
+    if (x.created_at) pod.push(D.datumKratce(String(x.created_at).slice(0, 10)));
+
+    var opener = String(x.opener_status || '').toLowerCase();
+    var stitek = opener ? velke(opener) : stavJmeno(x.stage);
+
+    var adresa = String(x.linkedin_url || '');
+    if (!/^https?:\/\//i.test(adresa)) adresa = '';
+    var otevri = adresa
+      ? '<a class="q-polozka klik" href="' + esc(adresa) + '"' +
+        ' target="_blank" rel="noopener noreferrer">'
+      : '<div class="q-polozka">';
+
+    return otevri +
+      '<span class="telo">' +
+      '<span class="jmeno">' + esc(jmeno) + '</span>' +
+      (pod.length ? '<span class="druhy">' + esc(pod.join(', ')) + '</span>' : '') +
+      '</span>' +
+      '<span class="akce"><span class="q-chip mala">' + esc(stitek) + '</span></span>' +
+      (adresa ? '</a>' : '</div>');
+  }
+
+  function vykresliOdpovedi(el, o) {
+    pis(el, 'repNCeka', D.cislo(o.pocty.ceka));
+    pis(el, 'repNOdpoved', D.cislo(o.pocty.odpoved));
+    pis(el, 'repNKoncept', D.cislo(o.pocty.koncept));
+
+    slozeni(q(el, 'repSeznam'), o.seznam.length
+      ? o.seznam.map(radekOdpovedi).join('')
+      : '<div class="pod mt1">Nothing is waiting for an answer.</div>');
+
+    // BOK 1: rozpad openerů. Pevné pořadí jejich cesty a všechny tři
+    // řádky pokaždé, i s nulami: mizející řádek by vypadal jako vada
+    // obrazovky, kdežto nula je odpověď. Když sloupec v jejich schématu
+    // není, řekne se to jednou větou místo tří nul, protože tři nuly by
+    // tvrdily, že žádný opener neleží, a to modul neví.
+    slozeni(q(el, 'repOtOpener'), o.maOpener
+      ? OPENERY.map(function (s) {
+          return radekHodnoty(s.jm, D.cislo(o.openery[s.id]), 'tab');
+        }).join('')
+      : '<div class="pod">Their leads table has no opener_status column.</div>');
+
+    // BOK 2: co z odpovědí bylo. Dvě čísla stačí, dál už zakázka žije
+    // u nás.
+    slozeni(q(el, 'repOtCesta'),
+      radekHodnoty('Replied', D.cislo(o.pocty.odpoved), 'tab') +
+      radekHodnoty('Closed', D.cislo(o.pocty.zavreno), 'tab'));
+  }
+
+  var posledniOdpovedi = null;
+
+  function kresliOdpovedi(el) {
+    var tah = String((parseInt(el.dataset.tah, 10) || 0) + 1);
+    el.dataset.tah = tah;
+
+    var s = spojeni();
+    kresliChip(el, !!s);
+
+    if (!s) {
+      slozeni(q(el, 'repSeznam'), '');
+      slozeni(q(el, 'repOtOpener'), '');
+      slozeni(q(el, 'repOtCesta'), '');
+      pis(el, 'repNCeka', '0');
+      pis(el, 'repNOdpoved', '0');
+      pis(el, 'repNKoncept', '0');
+      ukaz(el, 'nacti', false);
+      uklidChybu(el);
+      kresliPrazdno(el, false, 'replies');
+      return;
+    }
+
+    if (!posledniOdpovedi) ukaz(el, 'nacti', true);
+    ukaz(el, 'prazdno', false);
+    uklidChybu(el);
+
+    cti(s, 'odpovedi', nactiOdpovedi).then(function (o) {
+      if (el.dataset.tah !== tah) return;
+      posledniOdpovedi = o;
+      ukaz(el, 'nacti', false);
+      // Prázdno je tu jen tehdy, když v jejich tabulce není ani jeden
+      // lead. Fronta bez čekající odpovědi prázdno není: čísla hrdiny
+      // pořád odpovídají na otázku, kvůli které sem člověk přišel, a
+      // nula v nich je ta nejlepší možná odpověď.
+      var nic = !o.seznam.length && !o.pocty.odpoved && !o.pocty.koncept &&
+        !o.pocty.ceka;
+      if (nic) {
+        slozeni(q(el, 'repSeznam'), '');
+        slozeni(q(el, 'repOtOpener'), '');
+        slozeni(q(el, 'repOtCesta'), '');
+        pis(el, 'repNCeka', '0');
+        pis(el, 'repNOdpoved', '0');
+        pis(el, 'repNKoncept', '0');
+        kresliPrazdno(el, true, 'replies');
+        return;
+      }
+      ukaz(el, 'prazdno', false);
+      vykresliOdpovedi(el, o);
+    }, function (e) {
+      if (el.dataset.tah !== tah) return;
+      ukaz(el, 'nacti', false);
+      oznamChybu(el, e);
+    });
+  }
+
+  O['automation-replies'] = {
+    sestav: function (el) {
+      el.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-akce]');
+        if (!t) return;
+        if (t.dataset.akce === 'app') otevriApp(spojeni());
+      });
+    },
+
+    kresli: kresliOdpovedi
+  };
+
   // Změna připojení ve Settings platí okamžitě: staré odpovědi se
   // zapomenou, ať další kreslení neukazuje cizí projekt.
   D.pri(function () {
     var s = spojeni();
-    if (!s) { zapomen(''); posledniLeady = []; posledniPosilani = null; }
+    if (!s) {
+      zapomen('');
+      posledniLeady = [];
+      posledniPosilani = null;
+      posledniUcty = null;
+      posledniOdpovedi = null;
+    }
   });
 })();

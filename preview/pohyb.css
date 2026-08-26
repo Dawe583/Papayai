@@ -49,7 +49,12 @@
 :root {
   /* Křivky jsou čtyři a doby sedm, doslova z MUI
      _mui_material/package/styles/createTransitions.js (doktrína
-     03-design.md, oddíl Pohyb, který pružiny zrušil):
+     03-design.md, oddíl Pohyb, který pružiny zrušil). Nebydlí tady,
+     bydlí v etalon.css:129 az 156 (--ease, --ease-out, --t-stav,
+     --t-pole, --t-ovladac, --t-plocha-in, --t-plocha-out) a tenhle
+     soubor je odtud čte. Věta tu do 26. srpna končila dvojtečkou
+     a výčet za ní nebyl: komentář se nezavřel a spolkl ho začátek
+     toho následujícího, takže slib visel bez splnění. */
 
   /* Pružina. Dojede, o kousek přejede a vrátí se, jako ručička budíku.
      Tenhle zápis je ZÁLOHA pro prohlížeč, který neumí linear(). Skutečná
@@ -355,7 +360,26 @@
 /* Mřížka modulů se nenajíždí jako celek, ale po značkách: jinak by
    dvanáct značek naskočilo jedním skokem. Pořadí pokračuje v číslování
    rodiče, aby se řada nepředběhla. */
-.najezd > *:not(.mods),
+/* KOMU SE LAMELA NENASAZUJE A PROČ. Součástka, která si příchod nese
+   sama na trvalé třídě (.q-alert, .q-toast, .prazdno níž), tady stojí
+   ve výjimce, jinak se přihlásí DVAKRÁT. Mechanika je v kaskádě a je
+   změřená, ne odhadnutá: .najezd > *:not(.mods) má váhu dvou tříd,
+   kdežto .q-alert jednu, takže dokud třída .najezd na ploše leží, běží
+   prvku najezd. Po 520 ms ji sundá uklidPo() z pohyb.js, jméno animace
+   se tím přepne z najezd na q-prijel-zdola, a prohlížeč přepnuté jméno
+   čte jako NOVOU animaci a pustí ji od začátku.
+
+   Naměřeno na sestavené appce, hláška na obrazovce Search, krytí
+   vzorkované snímek po snímku: příchod 24 az 455 ms (krytí 0 na 1),
+   pak 84 ms klidu, a v 539 ms krytí spadlo zpátky na 0.000 a hláška
+   přijela podruhé, dojezd v 772 ms. Totéž měřilo prázdno na Leads
+   (druhý příchod v 551 ms) a hláška na Connection (550 ms). Po téhle
+   výjimce jede každý z těch tří jednou.
+
+   Kdo sem přidá další součástku s vlastní vstupní animací na trvalé
+   třídě, ať ji dopíše do výčtu. Vlastní pravidlo v kaskádě prohraje
+   a past sklapne znovu. */
+.najezd > *:not(.mods, .q-alert, .q-toast, .prazdno),
 .najezd .mods > *,
 .lamely > * {
   animation: najezd var(--t-lamela) var(--ease) backwards;
@@ -1385,11 +1409,26 @@ body.plochy::after { display: none; }
    Hláška je cedule, která se přišoupne, ne obrázek, který se rozsvítí.
    Oznámení (MUI Snackbar) přijíždí zdola, protože zdola je v appce
    lišta a oznámení patří k ní. */
-.q-alert { animation: q-prijel-zdola var(--t-prichod, 0.34s) var(--ease-out, ease) both; }
+/* VÝPLŇ JE BACKWARDS, NE BOTH, ZE STEJNÉHO DŮVODU JAKO U LAMEL (oddíl
+   PŘÍCHOD PO LAMELÁCH výš). Poslední snímek q-prijel-zdola je klidový
+   stav, tedy plné krytí a nulový posun, takže výplň dopředu nic
+   nekreslí, zato drží zápis do animace napořád a přebije jím všechno,
+   co by hláška chtěla udělat potom. Hláška přitom bývá tlačítko
+   (80-revize.js:346 kreslí button.q-alert), takže by jí ta výplň brala
+   stisk. Zpoždění je sled lamel: hláška stojí v obsahu a přijíždí
+   ve své řadě, ne před ní. Strop pořadí drží pohyb.js, tedy nejvýš
+   čtyři kroky po 32 ms a k tomu 225 ms dojezdu, dohromady 0.353 s. */
+.q-alert {
+  animation: q-prijel-zdola var(--t-prichod, 0.225s) var(--ease-out, ease) backwards;
+  animation-delay: calc(var(--i, 0) * var(--t-radek, 32ms));
+}
 /* Oznámení je cedule, která vyjede a dosedne, tedy pružina plachty.
    Do 21. srpna nesla --spring jako křivku; token se nezměnil, ale
-   uvnitř je teď skutečná pružina, tak si tady bere tu svou. */
-.q-toast { animation: q-prijel-zdola var(--t-pruzina-plachta) var(--pruzina-plachta) both; }
+   uvnitř je teď skutečná pružina, tak si tady bere tu svou.
+   Sled lamel si oznámení schválně nebere, na rozdíl od hlášky: přijíždí
+   na událost, ne v řadě s obsahem, a čtyři kroky po 32 ms k pružině
+   plachty by daly 0.468 s, tedy sled nad rozpočtem 420 ms. */
+.q-toast { animation: q-prijel-zdola var(--t-pruzina-plachta) var(--pruzina-plachta) backwards; }
 /* Odchod je rychlejší než příchod. MUI leavingScreen 195 proti
    enteringScreen 225: co odjíždí, je už přečtené. */
 .q-alert.odchazi,
@@ -1486,9 +1525,31 @@ body.plochy::after { display: none; }
 .q-osa-radek.prijel .q-osa-bod { animation: q-vyrostl var(--t-pruzina-dialog) var(--pruzina-dialog) both; }
 
 /* ===== Záložky, jezdec a ukazatele =====
-   Ukazatel záložek jezdí, nepřeskakuje. Sto padesát milisekund je MUI
-   shortest a je to dřív, než prst odejde z obrazovky. */
-.q-tabs-ukazatel { transition: transform var(--t-stav, 0.15s) var(--ease-out, ease), width var(--t-stav, 0.15s) var(--ease-out, ease); }
+   Ukazatel záložek jezdí, nepřeskakuje.
+
+   PŘECHOD SE PÍŠE NA TU VLASTNOST, KTERÁ PRVKEM DOOPRAVDY HÝBE. Tady
+   stálo transform a width, jenže ukazatel se nikde neposouvá
+   transformem: knihovna.css:1014 mu píše polohu do left (left:
+   var(--tab-x)) a šířku do width. Transform tak přecházel vlastnost,
+   kterou nikdo nenastavuje, a left, tedy to jediné, co ukazatel
+   přemisťuje, zůstal bez přechodu. Naměřeno v prohlížeči, přepnutí
+   záložky na Reportu, vzorkováno snímek po snímku: left 4px na 160px
+   v JEDNOM snímku, tedy skok o 156 bodů, a width 101.98px na 90px
+   v deseti snímcích. Ukazatel se teleportoval a teprve pak se
+   roztahoval.
+
+   DVA SOUBORY O TÉMŽE PRVKU. knihovna.css:1019 má vlastní přechod na
+   left a width za --t-ovladac, tedy 250 ms. Tenhle zápis má stejnou
+   váhu a stojí v sestavení az za ním (build.py, VRSTVY a pak
+   pohyb.css), takže ho tiše přebíjel a srážel dobu na 150 ms. Doba je
+   teď táž, --t-ovladac: dva soubory tvrdily o jednom prvku dvě čísla
+   a to je horší než kterékoli z nich.
+
+   Ukazatel na transformu by byl na pohyb levnější a doktrína ho chce
+   (03-design.md, oddíl Pohyb), jenže polohu píše komponenta do left
+   a odsud se přepsat nedá: tenhle soubor nevlastní knihovna.css. Az to
+   její vlastník přepíše na translate, přijde přechod sem za ním. */
+.q-tabs-ukazatel { transition: left var(--t-ovladac, 0.25s) var(--ease-out, ease), width var(--t-ovladac, 0.25s) var(--ease-out, ease); }
 .q-tab { transition: color var(--t-stav, 0.15s) var(--ease-out, ease), background-color var(--t-stav, 0.15s) var(--ease-out, ease); }
 /* Hlava jezdce se pod prstem zvětší a kolem ní naskočí prstenec,
    stejně jako u MUI Slideru (thumb :hover boxShadow). */
@@ -1623,6 +1684,11 @@ body.plochy::after { display: none; }
   from { transform: scale(0.72); }
   to { transform: scale(1); }
 }
+/* SLED LAMEL SI PRÁZDNO NEBERE a stojí proto ve výjimce nahoře, u
+   pravidla .najezd > *. Odkrývá ho modul sundáním hidden, tedy vlastní
+   událost, ne řada s obsahem; a jeho vlastní sled, tedy značka a o krok
+   později věta, končí ve 0.3 s. Se čtyřmi kroky lamely by značka
+   dojížděla ve 0.428 s, tedy nad rozpočtem 420 ms. */
 .prazdno {
   animation: prazdno-dosedlo 0.24s var(--ease) backwards;
 }
@@ -1651,8 +1717,11 @@ body.plochy::after { display: none; }
    třese, se nedá číst; značka je 22 bodů čtverec a nemá co číst.
    Zpoždění je tak dlouhé, aby hláška stihla dosednout: dvě animace
    přes sebe by z toho udělaly chvění, ne dvě sdělení.
-   Rozpočet: příchod hlášky 0.34 s, zavrtění značky od 0.1 do 0.3 s,
-   tedy celý děj do 0.34 s a pod stropem 420 ms. */
+   Rozpočet: příchod hlášky 0.225 s (--t-prichod), zavrtění značky od
+   0.1 do 0.3 s, tedy celý děj do 0.3 s a pod stropem 420 ms. Do téhle
+   vlny tu stálo 0.34 s dvakrát a byl to opis doby, kterou --t-prichod
+   nese od 21. srpna, kdy klesla na 0.225 s. Změřeno v prohlížeči:
+   hláška jede 233 ms od začátku do konce animace, ne 340. */
 .q-alert.pozor > .znak {
   animation: zamitnuti 0.2s var(--snap) 0.1s backwards;
 }
@@ -1709,7 +1778,11 @@ body.plochy::after { display: none; }
 .q-tabulka tbody tr.prijel,
 .q-osa-radek.prijel,
 .q-krok.prijel {
-  animation: q-prijel-zdola var(--t-prichod, 0.34s) var(--ease-out, ease) both;
+  /* Záloha za tokenem je 0.225s, ne 0.34s: --t-prichod nese 0.225 s od
+     21. srpna a záloha, která tvrdí něco jiného, je druhá pravda o téže
+     době. Prohlížeč bez toho tokenu by tudy jel o 115 ms déle než
+     appka a nikdo by se to nedozvěděl. */
+  animation: q-prijel-zdola var(--t-prichod, 0.225s) var(--ease-out, ease) both;
   animation-delay: calc(var(--i, 0) * var(--t-radek, 32ms));
 }
 
@@ -1743,16 +1816,27 @@ body.plochy::after { display: none; }
      400 ms  --t-pruzina-rucicka a --t-hodnota, tedy ručička budíku,
              rys stupnice, sloupec grafu, hladina a oblouk ciferníku.
              Do 21. srpna tu stálo 0.42 s, tedy šest zápisů na stropu.
-     340 ms  --t-pruzina-plachta a --t-prichod, tedy plachta, zásuvka,
-             oznámení a příchod i odchod obrazovky.
+     340 ms  --t-pruzina-plachta, tedy plachta, zásuvka a oznámení,
+             a k tomu doskočení znaku schodů (q-doskocil, křivka
+             --snap). Do téhle vlny tu stálo "--t-pruzina-plachta
+             a --t-prichod": --t-prichod ale nese 0.225 s (řádek 69
+             tohohle souboru) a na 340 ms mu zůstaly jen dvě zálohy
+             za var(), obě opsané z doby před 21. srpnem. Obě jsou
+             srovnané, viz řádek níž.
      300 ms  --t-pruzina-dialog, tedy dialog, nabídka, výskok a značka
              prázdného stavu.
      270 ms  --t-pruzina-karta, tedy návrat řádku, štítku, klávesy
              a zvednuté karty po zvednutí prstu.
      260 ms  --t-pruzina-prepinac, tedy knoflík vypínače, terč
              přepínače a šipka řazení v tabulce.
+     250 ms  --t-ovladac (etalon.css), tedy ukazatel záložek. Spadl sem
+             26. srpna ze 150 ms a je to srovnání s vlastním zápisem
+             komponenty v knihovna.css:1019, ne nová doba, viz oddíl
+             Záložky, jezdec a ukazatele.
      230 ms  --t-pruzina-drzeni, návrat medailonu, knoflíku, karty
              a položky rozdělovníku po puštění.
+     225 ms  --t-prichod, tedy příchod i odchod obrazovky, hláška,
+             karta, papír, položka seznamu a přepnutí polohy grafu.
 
    Jediná animace nad stropem je plynulá vteřinovka (.dial-hand.plynula,
    1 s lineárně). Není to přechod, je to stav: mezi dvěma tiky musí

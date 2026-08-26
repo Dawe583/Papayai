@@ -489,6 +489,44 @@ def psane_pres_promennou(zdroj: str) -> set:
     return klice
 
 
+def zaloha_kopie(p: pathlib.Path) -> bool:
+    """Je tenhle soubor zapomenutá kopie svého souseda?
+
+    Správce souborů dělá kopii tak, že za jméno přilepí mezeru a číslo:
+    z 75-report.js vznikne "75-report 2.js". Obrazovky takovou kopii
+    odchytí, protože jdou do sestavení podle jmenného seznamu OBRAZOVKY
+    a to, co v seznamu není, se hlásí jako "fragmenty mimo pořadí".
+    Moduly seznam nemají, berou se slepě přes glob("*.js"), takže se
+    kopie do appky zapekla: naměřeno na sestavení z 26. srpna, kdy
+    "75-report 2.js" nesl 67063 znaků mrtvého kódu, který stejnou
+    obrazovku O.report zapsal jako první a živý 75-report.js ho hned
+    za ním přepsal. V appce se to neprojevilo ničím než velikostí,
+    a právě proto to nikdo nenašel.
+
+    Poznat se to musí měřením, ne citem: nestačí, že jméno končí číslem
+    (05-graf.js taky začíná číslem). Kopie je jen ten soubor, u kterého
+    po odříznutí " <číslo>" zbyde jméno, které vedle něj doopravdy leží.
+    Když sourozenec chybí, je to samostatný soubor a do sestavení jde."""
+    m = re.match(r"^(.+) \d+$", p.stem)
+    return bool(m) and (p.with_name(m.group(1) + p.suffix)).exists()
+
+
+def moduly_soubory() -> tuple:
+    """Moduly do sestavení, a zvlášť kopie, které se vynechaly.
+
+    Jediné místo, kde se sáhne na preview/moduly/*.js. Dřív se tentýž
+    glob psal dvakrát, v psane_sloty() a při skládání skriptů, takže
+    kopie kazila obojí: zvětšovala appku a mluvila do toho, které sloty
+    se v appce vyprazdňují.
+
+    Vrací (moduly, kopie), obojí seřazené."""
+    if not (PREVIEW / "moduly").exists():
+        return ([], [])
+    vse = sorted((PREVIEW / "moduly").glob("*.js"))
+    kopie = [p for p in vse if zaloha_kopie(p)]
+    return ([p for p in vse if p not in kopie], kopie)
+
+
 def psane_sloty() -> set:
     """Klíče slotů, do kterých moduly píšou obsah.
 
@@ -500,11 +538,7 @@ def psane_sloty() -> set:
     Stejně tak slot, ze kterého si modul text zase čte. To není ukázka,
     ale výchozí hodnota: typ práce a způsob ceny ve formuláři nové
     zakázky stojí ve fragmentu proto, že se z nich zakázka zakládá."""
-    zdroje = (
-        sorted((PREVIEW / "moduly").glob("*.js"))
-        if (PREVIEW / "moduly").exists()
-        else []
-    )
+    zdroje, _ = moduly_soubory()
     zdroj = "".join(p.read_text(encoding="utf-8") for p in zdroje)
     if (PREVIEW / "app.js").exists():
         zdroj += (PREVIEW / "app.js").read_text(encoding="utf-8")
@@ -767,11 +801,7 @@ def sestav_appku(css: str) -> str:
         for r in cti("lenis/lenis.min.js").splitlines()
         if not r.startswith("//# sourceMappingURL")
     )
-    moduly = (
-        sorted((PREVIEW / "moduly").glob("*.js"))
-        if (PREVIEW / "moduly").exists()
-        else []
-    )
+    moduly, _ = moduly_soubory()
     skripty = "\n".join(
         [lenis]
         +
@@ -1343,6 +1373,15 @@ def main() -> int:
     )
     if navic:
         print("fragmenty mimo pořadí: %s" % ", ".join(navic))
+
+    # Kopie modulu se do sestavení nedostane, ale zamlčet se nesmí:
+    # dokud leží v preview/moduly/, čte ji každý, kdo tam přijde hledat.
+    _, kopie = moduly_soubory()
+    if kopie:
+        print(
+            "moduly vynechané jako kopie: %s"
+            % ", ".join("%s (%d znaků)" % (p.name, len(p.read_text("utf-8"))) for p in kopie)
+        )
 
     rozpor, zaostava = zkontroluj_nabidku()
     if rozpor:

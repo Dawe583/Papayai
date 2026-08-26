@@ -56,6 +56,16 @@
    počítá do obdélníku, takže táž karta měřila v Noci o dva body víc.
    Opravené v preview/knihovna.css, viz jeho oddíl o hranici v Noci.
 
+   PŘEMĚŘENO 26. srpna, po vlně D1, která pult rozšířila ze 36 skupin
+   na 40 (docs/28-main-dodelani.md, oddíl 3.1): 2 502 prvků v panelech,
+   22 vlastností na každém, tedy 55 044 porovnání telefonu se stolem.
+   ROZDÍLŮ 32 a všech 32 dělají čtyři BĚŽÍCÍ ukazatele ve skupině
+   Ukazatel průběhu (neurčitý pruh a neurčité kolečko), tedy dvě
+   měření téže animace v jiný okamžik, ne rozvržení; ve zbylých
+   39 skupinách rozdíl žádný. Den proti Noci: 15 012 porovnání rozměru
+   a typografie, ROZDÍLŮ NULA. Vodorovné přetečení nula na 402 i na
+   1440, prázdných skupin nula.
+
    Měření je skript, ne brána: brána shody je preview/shoda.js a měří
    appku, ne pult. Kdo pult změní, ať měření zopakuje.
    ============================================================ */
@@ -176,7 +186,10 @@
   <header class="pult-hlava">
     <h1>Knihovna součástek</h1>
     <p class="txt dim">Každá součástka z <b>preview/knihovna.css</b> ve všech
-      stavech a v obou skinech vedle sebe. Tvar je z MUI 9.3.1 a HeroUI 2.4.26,
+      stavech a v obou skinech vedle sebe. Jediná výjimka je zpětná šipka
+      <b>.back</b> ve skupině Cesta zpět: ta je z <b>etalon.css</b> a stojí tady
+      proto, že appka cestu zpět kreslí jí, ne drobečky. Kdyby tu nebyla,
+      knihovna by o vlastní appce mlčela. Tvar je z MUI 9.3.1 a HeroUI 2.4.26,
       barvy z tokenů <b>preview/etalon.css</b>. Panel má 370 bodů na telefonu
       i na stole; s šířkou okna se mění jenom počet sloupců.</p>
     <p class="txt dim">Stavy, které nese myš a klávesnice, jsou sázené staticky
@@ -769,9 +782,10 @@
 
   <!-- ================= UKAZATELE ================= -->
   <section class="sada">
-    <span class="lbl">Ukazatel průběhu pruhem i kolečkem, kostra</span>
-    <div class="pod">MUI LinearProgress pruh 4 body, CircularProgress kruh; Skeleton pulzuje 2 s.
-      Kostra je povolená jedině tam, kde se doopravdy čeká na data (03-design.md, Prázdno je stav).</div>
+    <span class="lbl">Ukazatel průběhu pruhem i kolečkem</span>
+    <div class="pod">MUI LinearProgress pruh 4 body, CircularProgress kruh. Kostra odsud odešla
+      do vlastní rodiny o kus níž: postup, který se dá spočítat, a čekání, které spočítat nejde,
+      jsou dvě otázky a v jedné skupině se pletly.</div>
     <div class="dvojice" data-zrcadli>
       <div class="panel skin-den">
         <span class="lbl">Den</span>
@@ -788,35 +802,162 @@
           <div><span class="stav">neurčitý</span><div class="q-kruh neurcity"></div></div>
           <div><span class="stav">točítko</span><div class="q-tocitko"></div></div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= KOSTRA ================= -->
+  <!-- KOSTRA. Vlastní rodina od vlny D1. Do té doby byla poslední dvě
+       řady ve skupině ukazatelů průběhu, a to je jiná otázka: ukazatel
+       říká, kolik už je hotovo, kostra říká, že se neví.
+
+       PROČ MÁ TA RODINA VÍC NEŽ ČTYŘI TVARY. Appka jich kreslí pět
+       a knihovna znala čtyři. Pátý je CELÝ ŘÁDEK SEZNAMU (.radek):
+       LAutomation ho drží třikrát pod sebou, dokud se cizí REST
+       neozve, a výšku 44 si obě jeho obrazovky do dneška psaly samy
+       (38-automation-leads.html:25, 39-automation-sends.html:24).
+       Teď je v knihovna.css a je to táž čísla, takže se na těch dvou
+       obrazovkách nic nepřekreslí.
+
+       CO SE TADY NEUKAZUJE. Odchod kostry (.odchazi, opacity na nulu)
+       drží preview/pohyb.css a pult ho nenačítá; ukázka by byla
+       neviditelný obdélník, tedy obrázek ničeho.
+
+       KDY SE KOSTRA VŮBEC SMÍ POUŽÍT, je pravidlo doktríny a ne věc
+       vkusu: jedině dokud běží dotaz. Prázdná odpověď je věta, ne
+       kostra (03-design.md, Prázdno je stav). -->
+  <section class="sada">
+    <span class="lbl">Kostra, pět tvarů čekání</span>
+    <div class="pod">MUI Skeleton. Plocha je action.hover, tedy táž vrstva jako najetí:
+      je to plocha, na které ještě nic není, ne nová barva. Puls 2 s ease-in-out,
+      vlna 2 s lineárně; obojí se zpožděním 0,5 s, aby krátký dotaz neproblikl.
+      Změřeno v Chromiu na 402 bodech nad sestavenou appkou, obrazovka Leads:
+      řádek 44 na 370, odstup 4, podklad rgba(0,0,0,0.04), animace q-puls 2 s,
+      rádius 0. Text má rádius 8 a výšku 1,2 em zmáčknutou na 0,6, kolo rádius naplno.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div><span class="stav">řádek seznamu, jak čeká LAutomation</span>
+            <div class="q-kostra radek"></div>
+            <div class="q-kostra radek"></div>
+            <div class="q-kostra radek"></div>
+          </div>
+          <div><span class="stav">text, dvě délky</span>
+            <div class="q-kostra text" style="width: 100%"></div>
+            <div class="q-kostra text" style="width: 70%"></div>
+          </div>
+          <div><span class="stav">obdélník s vlnou, jak čeká Faktura</span>
+            <div class="q-kostra obdelnik vlna" style="width: 100%; height: 88px"></div>
+          </div>
+        </div>
         <div class="rada">
-          <div class="q-kostra kolo" style="width: 40px; height: 40px"></div>
-          <div class="q-kostra kolo vlna" style="width: 40px; height: 40px"></div>
+          <div><span class="stav">kolo</span><div class="q-kostra kolo" style="width: 40px; height: 40px"></div></div>
+          <div><span class="stav">kolo s vlnou</span><div class="q-kostra kolo vlna" style="width: 40px; height: 40px"></div></div>
         </div>
         <div class="rada sloupec">
-          <div class="q-kostra text" style="width: 100%"></div>
-          <div class="q-kostra text" style="width: 70%"></div>
-          <div class="q-kostra obdelnik vlna" style="width: 100%; height: 40px"></div>
+          <span class="stav">složený řádek, jak čekají Zakázky: kolo 32 a dva pruhy</span>
+          <div class="rada">
+            <span class="q-kostra kolo" style="width: 32px; height: 32px"></span>
+            <div style="flex: 1; min-width: 0">
+              <span class="q-kostra text" style="width: 60%"></span>
+              <span class="q-kostra text" style="width: 40%"></span>
+            </div>
+          </div>
+          <div class="rada">
+            <span class="q-kostra kolo" style="width: 32px; height: 32px"></span>
+            <div style="flex: 1; min-width: 0">
+              <span class="q-kostra text" style="width: 70%"></span>
+              <span class="q-kostra text" style="width: 35%"></span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ================= NAVIGACE ================= -->
+  <!-- CESTA ZPĚT. Vlastní rodina od vlny D1 (docs/28-main-dodelani.md,
+       oddíl 3.1). Do té doby byly drobečky třetina jedné skupiny vedle
+       stránkování a dělicí linky, takže se rodina, kterou appka nese na
+       osmi obrazovkách, četla jako vzorek.
+
+       PROČ TU STOJÍ DVĚ VĚCI VEDLE SEBE. Knihovna má .q-drobky, tedy
+       plnou cestu o třech stupních. Appka jimi ale cestu zpět nekreslí
+       ani jednou: kreslí ji .back z etalon.css, tedy jeden stupeň,
+       šipka a popisek. Ukázat tady jen drobečky by znamenalo tvrdit,
+       že se appka vrací jinak, než se doopravdy vrací. Proto stojí
+       vedle sebe a je u obou napsané, kdo je kde. -->
   <section class="sada">
-    <span class="lbl">Drobečková navigace, stránkování, dělicí linka</span>
-    <div class="pod">MUI Breadcrumbs, Pagination a Divider. Poslední drobeček není odkaz.
-      Stránkovací položka je pilulka 32 na 32, tedy rádius 16.</div>
+    <span class="lbl">Cesta zpět, drobečková navigace</span>
+    <div class="pod">MUI Breadcrumbs a zpětná šipka appky. Poslední drobeček není odkaz,
+      nese aria-current="page". Změřeno v Chromiu na 402 bodech nad sestavenou appkou:
+      drobečky T5 (14 na 20) v tuši ink 3, oddělovač s okrajem 8 do stran;
+      .back vysoké 17,4 bodu samo o sobě, mezera 8, šipka 14 na 14, popisek T6
+      verzálkami s prostrkáním 1 bod. Na Detailu zakázky a na Nové zakázce má .back
+      44 bodů, ale bere si je místní zápis té obrazovky (05-zakazka.html:143,
+      06-nova-zakazka.html:125), ne etalon; na zbylých šesti obrazovkách s .back
+      cíl dotyku nikdo nedrží. Je to nález, ne návrh: etalon.css ani obrazovky
+      v téhle vlně nepatří téhle rodině.</div>
     <div class="dvojice" data-zrcadli>
       <div class="panel skin-den">
         <span class="lbl">Den</span>
         <div class="rada sloupec">
-          <nav class="q-drobky">
-            <a href="#" class="q-odkaz tichy">Kořen</a>
-            <span class="oddel">/</span>
-            <a href="#" class="q-odkaz tichy je-najeti">Oddíl</a>
-            <span class="oddel">/</span>
-            <span aria-current="page">Tady</span>
-          </nav>
+          <div><span class="stav">cesta zpět, jak ji appka kreslí (.back)</span>
+            <button class="back" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+              <span class="lbl">Zakázky</span>
+            </button>
+          </div>
+          <div><span class="stav">tři stupně</span>
+            <nav class="q-drobky" aria-label="Cesta">
+              <a href="#" class="q-odkaz tichy">Kořen</a>
+              <span class="oddel">/</span>
+              <a href="#" class="q-odkaz tichy">Oddíl</a>
+              <span class="oddel">/</span>
+              <span aria-current="page">Tady</span>
+            </nav>
+          </div>
+          <div><span class="stav">najetí na odkaz</span>
+            <nav class="q-drobky" aria-label="Cesta">
+              <a href="#" class="q-odkaz tichy">Kořen</a>
+              <span class="oddel">/</span>
+              <a href="#" class="q-odkaz tichy je-najeti">Oddíl</a>
+              <span class="oddel">/</span>
+              <span aria-current="page">Tady</span>
+            </nav>
+          </div>
+          <div><span class="stav">jeden stupeň</span>
+            <nav class="q-drobky" aria-label="Cesta">
+              <a href="#" class="q-odkaz tichy">Zakázky</a>
+              <span class="oddel">/</span>
+              <span aria-current="page">Zakázka 001</span>
+            </nav>
+          </div>
+          <div><span class="stav">dlouhá cesta se zalomením</span>
+            <nav class="q-drobky" aria-label="Cesta">
+              <a href="#" class="q-odkaz tichy">Kořen</a>
+              <span class="oddel">/</span>
+              <a href="#" class="q-odkaz tichy">Klienti</a>
+              <span class="oddel">/</span>
+              <a href="#" class="q-odkaz tichy">Klient s dlouhým jménem</a>
+              <span class="oddel">/</span>
+              <span aria-current="page">Zakázka 001, stavba</span>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Stránkování a lišta</span>
+    <div class="pod">MUI Pagination a AppBar. Stránkovací položka je pilulka 32 na 32,
+      tedy rádius 16; cíl dotyku 44 jí dělá pseudoprvek, ne výška.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
           <div class="q-strankovani">
             <button class="q-strana" aria-label="Předchozí">&lsaquo;</button>
             <button class="q-strana" aria-current="page">1</button>
@@ -830,9 +971,22 @@
             <span class="znacka">Značka</span>
             <button class="q-btn holy akcent mala">Akce</button>
           </div>
-          <hr class="q-delitko">
-          <div class="q-delitko s-textem"><span>Nebo</span></div>
-          <hr class="q-delitko odsazene">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sada">
+    <span class="lbl">Dělicí linka</span>
+    <div class="pod">MUI Divider. Vlastní skupina od chvíle, kdy se z ní odstěhovaly drobečky:
+      po nich zbyly ve staré skupině tři nepříbuzné věci a linka byla ta nejtišší z nich.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div><span class="stav">plná</span><hr class="q-delitko"></div>
+          <div><span class="stav">s textem</span><div class="q-delitko s-textem"><span>Nebo</span></div></div>
+          <div><span class="stav">odsazená</span><hr class="q-delitko odsazene"></div>
         </div>
         <div class="rada">
           <span class="txt dim">Vlevo</span>
@@ -843,27 +997,147 @@
     </div>
   </section>
 
+  <!-- ================= SCHODY ================= -->
+  <!-- KROKY. Vlastní rodina od vlny D1. Do té doby stály schody a osa
+       v jedné skupině, každá po jednom vzorku, a ani jeden z těch dvou
+       vzorků nebyl to, co appka doopravdy kreslí: schody mají v appce
+       na pěti obrazovkách plnou šířku a stojí na PRVNÍM kroku, ne na
+       druhém, protože formulář se otevírá prázdný.
+
+       CO SEM NEPATŘÍ A PROČ. Dokreslení spojky, doskok znaku a příchod
+       kroku zdola drží preview/pohyb.css a ten pult nenačítá; ukazuje
+       tvar, ne chování, stejně jako u vyskakovacích ploch. Spojka se
+       proto dá ukázat prázdná i dokreslená jen tak, že se jí háček
+       .hotovo napíše rovnou, což je tentýž zápis, jaký na ni v appce
+       sedne z .q-krok.hotovo + .q-krok-spojka.
+       SCHODY STOJÍ PŘÍMO NA PANELU, ne uvnitř .rada.sloupec jako
+       ostatní vzorky téhle stránky, a je to naměřený důvod: sloupcový
+       flex bere šířku řádky z nejširšího dítěte v jeho VLASTNÍ šířce,
+       tedy z max-content, a schody s pojmenovanými kroky mají
+       max-content 385 bodů. Řádka se tím roztáhla o 47 bodů za hranu
+       panelu a panel je má overflow: hidden, takže třetí krok TIŠE
+       zmizel. Blokový potomek panelu má 338 a flex uvnitř se do nich
+       smrskne, jak má; zkrácení názvu pak dělá ellipsis a ne nůžky. -->
   <section class="sada">
-    <span class="lbl">Kroky a časová osa</span>
-    <div class="pod">MUI Stepper a vlastní osa. Hotový krok nese fajfku, ne jenom barvu.</div>
+    <span class="lbl">Kroky, tři stavy a dvě polohy</span>
+    <div class="pod">MUI Stepper. Značka 24 bodů se zaoblením naplno, číslo v ní T6;
+      spojka je vlásek přes zbytek řádku a začíná na ose značky (StepConnector.js:52).
+      Hotový krok nese fajfku, ne jenom barvu. Změřeno v Chromiu na 402 bodech nad
+      sestavenou appkou, obrazovka Nová zakázka: schody 370 na 24, znak 24 na 24,
+      rádius 9999, znak kroku ted podklad rgb(25,118,210) a tuš bílá, znak klidného
+      kroku rgb(224,224,224), název T6 (12 na 16), název kroku ted váha 500 v plné tuši,
+      spojka 1 bod vysoká v rgba(0,0,0,0.12), mezera uvnitř kroku 8.
+      Spojka za hotovým krokem se v appce dokresluje akcentem zleva doprava; kreslí to
+      preview/pohyb.css a ten pult nenačítá, takže je tady vidět jenom její klidový tvar.</div>
     <div class="dvojice" data-zrcadli>
       <div class="panel skin-den">
         <span class="lbl">Den</span>
+        <span class="stav">jak to kreslí Nová zakázka: stojí se na prvním</span>
         <div class="q-kroky">
-          <div class="q-krok hotovo"><span class="q-krok-znak">&check;</span><span class="nazev">Krok</span></div>
+          <div class="q-krok ted"><span class="q-krok-znak">1</span><span class="nazev">Co to je</span></div>
           <i class="q-krok-spojka"></i>
-          <div class="q-krok ted"><span class="q-krok-znak">2</span><span class="nazev">Krok</span></div>
+          <div class="q-krok"><span class="q-krok-znak">2</span><span class="nazev">Za kolik</span></div>
           <i class="q-krok-spojka"></i>
-          <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Krok</span></div>
+          <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Založit</span></div>
         </div>
-        <div class="q-osa" style="margin-top: var(--s3)">
-          <div class="q-osa-radek ted">
-            <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
-            <div class="q-osa-obsah"><div class="cas">Teď</div><div class="co">Poslední událost</div></div>
+        <span class="stav" style="margin-top: var(--s2)">uprostřed: hotovo, ted, klid</span>
+        <div class="q-kroky">
+          <div class="q-krok hotovo"><span class="q-krok-znak">&check;</span><span class="nazev">Co to je</span></div>
+          <i class="q-krok-spojka hotovo"></i>
+          <div class="q-krok ted"><span class="q-krok-znak">2</span><span class="nazev">Za kolik</span></div>
+          <i class="q-krok-spojka"></i>
+          <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Založit</span></div>
+        </div>
+        <span class="stav" style="margin-top: var(--s2)">dojito</span>
+        <div class="q-kroky">
+          <div class="q-krok hotovo"><span class="q-krok-znak">&check;</span><span class="nazev">Co to je</span></div>
+          <i class="q-krok-spojka hotovo"></i>
+          <div class="q-krok hotovo"><span class="q-krok-znak">&check;</span><span class="nazev">Za kolik</span></div>
+          <i class="q-krok-spojka hotovo"></i>
+          <div class="q-krok ted"><span class="q-krok-znak">3</span><span class="nazev">Založit</span></div>
+        </div>
+        <span class="stav" style="margin-top: var(--s2)">dlouhý název se zkrátí, řádek se nezalomí</span>
+        <div class="q-kroky">
+          <div class="q-krok ted"><span class="q-krok-znak">1</span><span class="nazev">Název, který se do kroku nevejde ani omylem</span></div>
+          <i class="q-krok-spojka"></i>
+          <div class="q-krok"><span class="q-krok-znak">2</span><span class="nazev">Druhý</span></div>
+        </div>
+        <span class="stav" style="margin-top: var(--s2)">svisle, tedy .q-kroky.svisle</span>
+        <div class="q-kroky svisle">
+          <div class="q-krok hotovo"><span class="q-krok-znak">&check;</span><span class="nazev">Vyrobit token</span></div>
+          <i class="q-krok-spojka hotovo"></i>
+          <div class="q-krok ted"><span class="q-krok-znak">2</span><span class="nazev">Vložit ho sem</span></div>
+          <i class="q-krok-spojka"></i>
+          <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Stáhnout, co je vidět</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ČASOVÁ OSA ================= -->
+  <!-- ČASOVÁ OSA. MUI Timeline žije v @mui/lab, který v balíčcích na
+       disku není, takže je to jediná z těchhle čtyř rodin, která
+       předlohu nemá a smí být vlastní; důvod stojí u ní v knihovna.css.
+       Appka ji kreslí na třech místech a ve třech tvarech: dvouřádkově
+       na Klientovi (17 a 18), třířádkově na GitHubu (32, k události
+       ještě věta) a prázdnou z modulu 40-obchod.js, když klient nemá
+       ani jednu stopu. Vzorek do dneška uměl jen ten první z nich. -->
+  <section class="sada">
+    <span class="lbl">Časová osa, jak ji kreslí Klient a GitHub</span>
+    <div class="pod">Bod 12 bodů se zaoblením naplno, čára z něj vedená přes zbytek řádku,
+      obsah odsazený o 12. Nejnovější řádek je .ted a nese akcent, protože to je stav,
+      ne historie; poslední řádek nemá čáru, osa končí u nejstarší stopy a ne ve vzduchu.
+      Změřeno v Chromiu na 402 bodech: bod 12 na 12 s rádiusem 9999, bod řádku ted
+      rgb(25,118,210) a klidný rgb(224,224,224), čára 1 bod v rgba(0,0,0,0.12)
+      s okrajem 4 nahoře i dole, mezera sloupce a obsahu 12, obsah odsazený 16 dolů,
+      čas T6 v ink 3, událost T5, věta pod ní T6 v ink 3.</div>
+    <div class="dvojice" data-zrcadli>
+      <div class="panel skin-den">
+        <span class="lbl">Den</span>
+        <div class="rada sloupec">
+          <div><span class="stav">dva řádky, jak to kreslí Klient</span>
+            <div class="q-osa">
+              <div class="q-osa-radek ted">
+                <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
+                <div class="q-osa-obsah"><div class="cas">Před 180 dny</div><div class="co">Faktura zaplacena</div></div>
+              </div>
+              <div class="q-osa-radek">
+                <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
+                <div class="q-osa-obsah"><div class="cas">Před 210 dny</div><div class="co">Faktura vystavena</div></div>
+              </div>
+              <div class="q-osa-radek">
+                <div class="q-osa-sloupec"><i class="q-osa-bod"></i></div>
+                <div class="q-osa-obsah"><div class="cas">Před 240 dny</div><div class="co">Předání fáze, 004</div></div>
+              </div>
+            </div>
           </div>
-          <div class="q-osa-radek">
-            <div class="q-osa-sloupec"><i class="q-osa-bod"></i></div>
-            <div class="q-osa-obsah"><div class="cas">Dřív</div><div class="co">První událost</div></div>
+          <div><span class="stav">tři řádky s odkazem, jak to kreslí GitHub</span>
+            <div class="q-osa">
+              <div class="q-osa-radek ted">
+                <div class="q-osa-sloupec"><i class="q-osa-bod"></i><i class="q-osa-cara"></i></div>
+                <div class="q-osa-obsah">
+                  <div class="cas">sloučeno 11. srpna</div>
+                  <div class="co"><a class="q-odkaz txt" href="#">PR 412, acme/web</a></div>
+                  <div class="sub">David, 2 posudky</div>
+                </div>
+              </div>
+              <div class="q-osa-radek">
+                <div class="q-osa-sloupec"><i class="q-osa-bod"></i></div>
+                <div class="q-osa-obsah">
+                  <div class="cas">otevřeno 8 dní</div>
+                  <div class="co"><a class="q-odkaz txt" href="#">PR 405, acme/web</a></div>
+                  <div class="sub">Max, posuzuje David</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div><span class="stav">prázdná, jak ji vrací modul</span>
+            <div class="q-osa">
+              <div class="q-osa-radek">
+                <div class="q-osa-sloupec"><i class="q-osa-bod"></i></div>
+                <div class="q-osa-obsah"><div class="co muted">Zatím nic</div></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

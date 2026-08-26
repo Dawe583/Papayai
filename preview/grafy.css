@@ -357,15 +357,21 @@
    datum se do ní vešlo. Pozice má dnes 26,4 bodu a datum kolem 45,
    takže první popisek přetekl přes levou hranu plochy a ta ho ořízla:
    změřeno, z "19. 7." zbylo "9. 7.". Krajní dva se proto zarovnávají
-   k hraně kresby, ne na střed sloupce. */
-.graf .bars.plochy .bar:first-child span,
+   k hraně kresby, ne na střed sloupce.
+
+   Hodnota nejvyššího sloupce (.kon-cifra) se sem NEPOČÍTÁ. Tohle
+   pravidlo srovná jen krajní dvě pozice, kdežto ona přetekla i u druhé
+   a předposlední (změřeno 10,45 bodu na 320, 375 i 402), takže si nese
+   doražení vlastní, měřené, přes --posun. Kdyby padla i sem, transform:
+   none by --posun zahodil a zbyla by polovina opravy. */
+.graf .bars.plochy .bar:first-child span:not(.kon-cifra),
 .graf .bars.plochy .bar:first-child .pop {
   left: 0;
   right: auto;
   transform: none;
   text-align: left;
 }
-.graf .bars.plochy .bar:last-child span,
+.graf .bars.plochy .bar:last-child span:not(.kon-cifra),
 .graf .bars.plochy .bar:last-child .pop {
   left: auto;
   right: 0;
@@ -764,8 +770,19 @@
    zadání D3 původně chtělo 0.08, plocha ale u čáry musí být čitelná
    a ke základně stejně zmizí. Výjimka pro druhou řadu odešla s ní,
    protože druhá řada plochu nemá a dvě krytí o téže věci by byla dvě
-   pravda. */
+   pravda.
+
+   ZARÁŽKY JSOU ČTYŘI, ne dvě, a je to ten "jemnější přechod", který
+   slíbil oddíl 8. Dvě zarážky vedou krytí LINEÁRNĚ, takže uprostřed
+   pásu drží 0.05, tedy půlku toho, co má hned pod čárou, a plocha
+   končí dole viditelnou hranou proti papíru. Prostřední dvě zarážky
+   tu hranu ruší tím, že pokles zrychlí: v 30 procentech pásu 0.042
+   místo lineárních 0.070 a v 60 procentech 0.013 místo 0.040. Nad
+   čárou se nezměnilo nic, protože první zarážka zůstala na 0.10.
+   Kudy zarážky stojí, píše kresba.js ve funkci prechod. */
 .kresba .zac { stop-color: var(--ink); stop-opacity: 0.10; }
+.kresba .s1 { stop-color: var(--ink); stop-opacity: 0.042; }
+.kresba .s2 { stop-color: var(--ink); stop-opacity: 0.013; }
 .kresba .kon { stop-color: var(--ink); stop-opacity: 0; }
 
 .kresba .vodic { stroke: var(--graf-vodic); stroke-width: 1; }
@@ -808,12 +825,19 @@
    o bod. Přepisuje sazbu .bars .bar span z etalonu, jinak by z hodnoty
    byl verzálkový popisek měsíce. --zaklad dědí z pásu, takže label
    stojí nad základnou stupnice stejně jako .cif u pozice, na které se
-   stojí. */
+   stojí.
+
+   --posun je vodorovné doražení do pásu a píše ho kresba.js (funkce
+   dorazCifru) v bodech. Vystředění na pozici je správně jen dotud,
+   dokud se cifra na pozici vejde: "1,250,000 Kč" má 74,89 bodu proti
+   čtrnácti, které má pozice na plachtě Year and forecast, takže
+   u druhé pozice zleva přetekla přes hranu plochy o 10,45 bodu
+   a ořízla se. Šířku textu tady CSS neví, tak ji dodá měření. */
 .bars .bar .kon-cifra {
   position: absolute;
   left: 50%;
   bottom: calc(var(--zaklad, 0px) + 100%);
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--posun, 0px)));
   white-space: nowrap;
   font-size: var(--t6);
   letter-spacing: 0.02em;
@@ -984,12 +1008,9 @@
   animation: graf-nabeh 0.28s var(--ease-out) 0.12s both;
 }
 
-/* Hodnota u posledního bodu čáry (vlna 8). Tuš 2, tabulkové číslice,
-   T6: je to popisek hodnoty, ne hlavní číslo. */
-.kresba-hodnota {
-  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
-  font-size: 11px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  fill: var(--ink-2);
-}
+/* CO TU STÁLO DO 26. SRPNA: pravidlo .kresba-hodnota, druhý zápis téže
+   věci jako .kon-cifra výš, s vlastní rodinou písma a vlastními jedenácti
+   body. Třída se v appce nevyskytovala ani jednou, protože kresba.js
+   kreslí text s třídou kon-cifra; bylo to tedy zbytečné pravidlo, které
+   příštího čtenáře pošle špatným směrem, přesně ten druh mrtvého zápisu,
+   který popisuje docs/28-main-dodelani.md v oddílu 3.3. Odešlo celé. */

@@ -475,13 +475,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     A().rekni('Saved');
   }
 
-  /** WHO volič. Označí chip člena, na kterého je zakázka přiřazená;
-      prázdno = Anyone. Čte D.lide(), takže se přejmenování člověka
-      v Nastavení promítne bez zásahu sem. */
-  function kresliKdo(el, z) {
-    var host = p(el, 'jbKdo');
+  /** Označení chipu ve voliči WHO. Stojí zvlášť, protože voliče jsou od
+      26. srpna dva: na Detailu zakázky ukazuje, komu je zakázka
+      přiřazená, na Nové zakázce, komu se přiřadí (docs/28-main-dodelani.md,
+      oddíl 3.2). Zadání říká přenést volič beze změny tvaru, a tvar drží
+      i tahle funkce: dvě kopie téhož cyklu by se rozešly při první
+      opravě jedné z nich. */
+  function oznacKdo(host, ted) {
     if (!host) return;
-    var ted = z.kdo || '';
+    ted = ted || '';
     var chipsy = host.querySelectorAll('[data-kdo]');
     for (var i = 0; i < chipsy.length; i++) {
       var c = chipsy[i];
@@ -489,6 +491,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       c.classList.toggle('akcent', je);
       c.setAttribute('aria-pressed', je ? 'true' : 'false');
     }
+  }
+
+  /** WHO volič na Detailu. Označí chip člena, na kterého je zakázka
+      přiřazená; prázdno = Anyone. */
+  function kresliKdo(el, z) {
+    oznacKdo(p(el, 'jbKdo'), z.kdo || '');
   }
 
   /** Fáze a její historie. Na panel patří stav, ne log, takže se historie
@@ -850,6 +858,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     });
   }
 
+  /** Komu se nová zakázka přiřadí. Volič WHO na Nové zakázce nemá kam
+      zapisovat, protože zakázka ještě není, tak se rozhodnutí drží tady
+      a použije se až při Create.
+
+      null NENÍ totéž co prázdný řetězec: prázdno je platná volba (chip
+      Anyone), null znamená, že člověk zatím nevybral nic a platí výchozí
+      D.ja(). Kdyby se výchozí stav držel prázdnem, ťuk na Anyone by se
+      nedal odlišit od nedotčeného formuláře a zakázka by spadla zpátky
+      na mě. */
+  var novaKdo = null;
+
   function zalozZakazku(el) {
     function pole(n) { return el.querySelector('[data-pole="' + n + '"]'); }
     var klient = pole('klient');
@@ -866,7 +885,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       termin: pole('termin').value || ''
     });
 
+    // Přiřazení z voliče WHO. D.novaZakazka() zapisuje kdo: ja() napevno
+    // a data.js do téhle vlny nepatří, takže se volba dopisuje hned za
+    // založením, ne skrz to volání. Píše se jen tehdy, když se od výchozí
+    // hodnoty liší: shodný zápis by byl uložení navíc bez jediné změny.
+    if (novaKdo !== null && novaKdo !== D.ja()) {
+      D.zmen(function (d) {
+        var x = d.zakazky.filter(function (y) { return y.id === id; })[0];
+        if (x) x.kdo = novaKdo;
+      });
+    }
+
     el.querySelectorAll('[data-pole]').forEach(function (x) { x.value = ''; });
+    // Volič se vrací na výchozí spolu s poli. Vyprázdněný formulář, ve
+    // kterém by zůstal svítit Oliver z minulé zakázky, je past: příště
+    // by se přiřadilo cizímu člověku bez toho, že by na to někdo sáhl.
+    novaKdo = null;
+    oznacKdo(p(el, 'nzKdo'), D.ja());
     Z.cvak('cedule');
     A().rekni('Job ' + D.zakazka(id).cislo + ' created');
     A().jdi('zakazka', id);
@@ -920,12 +955,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // V appce se otevírá prázdný, jinak by jedno ťuknutí založilo
       // zakázku pro cizího klienta.
       el.querySelectorAll('[data-pole]').forEach(function (x) { x.value = ''; });
+      // Volič WHO patří ke stejnému úklidu. Fragment žádný chip označený
+      // nemá, stejně jako na Detailu; označí ho až kresli() podle novaKdo,
+      // a ten musí po sestavení stát na výchozí hodnotě.
+      novaKdo = null;
 
       el.addEventListener('input', function (e) {
         if (e.target.closest('[data-pole="klient"]')) hintKlienta(el);
       });
 
       el.addEventListener('click', function (e) {
+        // WHO. Týž ťuk jako na Detailu zakázky, jen bez zápisu: tam se
+        // mění hotová zakázka, tady se teprve zakládá, takže volba čeká
+        // v novaKdo do Create. Chip stojí před výčtem akcí, protože
+        // vlastní data-akce nemá; nese jen data-kdo, přesně jako na
+        // Detailu.
+        var kdo = e.target.closest('[data-kdo]');
+        if (kdo && kdo.dataset.kdo !== undefined) {
+          novaKdo = kdo.dataset.kdo;
+          oznacKdo(p(el, 'nzKdo'), novaKdo);
+          Z.cvak('tik');
+          return;
+        }
         var b = e.target.closest('[data-akce]');
         if (!b) return;
         var akce = b.dataset.akce;
@@ -957,6 +1008,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // po galerii: v appce se pole vyprazdňují a bez tohohle by na
       // tlačítku po startu nestálo nic.
       nastavTyp(el, typZPole(el));
+      // Volič WHO. Nedotčený formulář ukazuje D.ja(), tedy přesně tu
+      // hodnotu, kterou zakázce dá D.novaZakazka(), když se do ní nesáhne
+      // (data.js, "Zakázku vede ten, kdo ji zakládá"). Výchozí hodnota
+      // obou voličů je tím táž, jak žádá docs/28-main-dodelani.md, 3.2.
+      oznacKdo(p(el, 'nzKdo'), novaKdo === null ? D.ja() : novaKdo);
       slozeni(p(el, 'nzCenik'), bokCeniku());
       slozeni(p(el, 'nzPosledni'), bokPoslednich());
       slozeni(p(el, 'nzPonk'), bokPonku());

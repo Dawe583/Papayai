@@ -1,9 +1,37 @@
 # Backlog: co zbývá udělat
 
-## Kde přestavba stojí. Platí od 16. srpna
+## Kde přestavba stojí. Základ ze 16. srpna, přeměřeno 26. srpna
 
-Smyčky zase běží. Tenhle oddíl je pro ně a je závazný: říká, co je
-hotové, v jakém pořadí se smí brát zbytek, a co čeká na Davida.
+**ČTI TOHLE PRVNÍ.** Tenhle dokument byl do 26. srpna datovaný 16.
+srpnem a od toho data proběhly vlny 6, 7 a 8 a rozjela se 9. Označoval
+proto jako otevřené věci, které jsou dávno hotové, a jako "čeká na
+Davidovo slovo" věci, o kterých David dávno rozhodl. Úklid z 26. srpna
+nic nevyškrtl: hotová položka dostala **Stav: hotovo** a adresu v kódu,
+rozhodnutá dostala **ROZHODNUTO** a jméno toho, kdo rozhodl. Historie
+se nemaže, jen přestává lhát o dnešku.
+
+Co se tím kolem dokumentu srovnalo, změřeno 26. srpna:
+
+| údaj | naměřeno 16. az 20. srpna | naměřeno 26. srpna |
+| --- | --- | --- |
+| obrazovek v sestavení | 30 | **obrazovek: 33** (`python3 preview/build.py`), k tomu 3 vysunuté plochy |
+| modulů v nabídce | 18 | 18, sedí |
+| `index.html` | 1 468 116 B, po gzipu 471 580 B | **2 996 503 B, po gzipu 949 531 B** (přeměřeno na sestavení z vlny 4; dřív tady stálo 3 051 731 B / 969 642 B ze sestavení o pár hodin staršího, appka se během vlny mění) |
+| `VERZE` datové vrstvy | 8, pak 10 | **`VERZE` je dnes 11** (`preview/data.js:47`) |
+| povinných bran | 8 | **9**, přibyla `preview/mezery.js` |
+| migrací v `supabase/migrations/` | 4 | 5, přibyla `0005_tym_snimek.sql` |
+
+Sestavení se ztrojnásobilo a není to regrese ze škrtu hodin: mezi
+16. a 26. srpnem přibyly liquid glass plošně, Report s exporty, Kalendar,
+knihovna součástek, LAutomation a loading v2. Kdo bude honit velikost,
+ať měří proti tomuhle číslu, ne proti tomu ze 16. srpna.
+
+Věta "Smyčky zase běží" tady stála do 26. srpna a odporovala tomu, co
+tentýž dokument píše o kus níž: **smyčky jsou zrušené od 20. srpna**
+Davidovým příkazem "tu rutine uplne smaz, tedy ten loop". Oddíl proto
+neplatí pro smyčku, ale pro agenta a pro člověka, a závazný je pořád:
+říká, co je hotové, v jakém pořadí se smí brát zbytek, a co čeká na
+Davida.
 **Pořadí není doporučení.** Schéma databáze postavené nad tabulkami,
 které mají za týden zaniknout, je práce na vyhození, a stejně tak
 design obrazovky, která se má sloučit.
@@ -449,9 +477,12 @@ vyjít opačně a nesmí ho to překvapit.
    nová, ale tenhle škrt je první, kdy na ní záleží.
 
 **Vada v migraci 7, nesouvisí s hodinami, opravit samostatně.**
-`data.js:652` zní `if (!Array.isArray(x.cenik)) x.cenik = cenikOd();`
-a hned na dalším řádku volá `x.cenik.some(...)`, jenže `cenikOd()`
-(`data.js:111`) vrací OBJEKT, ne pole. Ověřeno v node: TypeError, "some
+**Stále otevřená, přeměřeno 26. srpna, a čísla řádků se posunula.**
+`preview/data.js:661` zní `if (!Array.isArray(x.cenik)) x.cenik = cenikOd();`
+a na řádku 662 volá `x.cenik.some(...)`, jenže `cenikOd()`
+(`preview/data.js:116`) vrací OBJEKT se sedmi klíči, ne pole. Dřív tady
+stály adresy `data.js:652` a `data.js:111`; obě ukazovaly vedle, protože
+soubor mezitím povyrostl. Ověřeno v node: TypeError, "some
 is not a function". Spustí se to jedině nad daty, kde `cenik` není pole,
 tedy nad daty z ruky. Import je proti tomu chráněný (`jeEtalon()`
 v `50-system.js:1209` plus try/catch), start z localStorage
@@ -604,16 +635,48 @@ předvídatelnost příjmu**, kterou appka umí místo hodin, **nikdo
 nespočítal** a z ničeho v repozitáři to spočítat nejde; rozvaha
 v `06-penize.md` proto zůstává nedopočítaná.
 
-**4. Sloučení obrazovek na 11**, viz mapa v položce 12.
+**4. Sloučení obrazovek na 11. OTEVŘENÉ, a mezitím jich přibylo.**
+Mapa v položce 12 platí jako záměr, ale skutečnost se od ní vzdálila
+a musí to tady stát natvrdo. Změřeno 26. srpna: `python3 preview/build.py`
+hlásí **33 obrazovek**, ne 30 a ne 11. Z mapy se doopravdy provedl
+jediný krok, a ten zafungoval: **Panel zanikl** a domovskou obrazovkou
+se stala Cash (`preview/screens/` už žádný `01-panel.html` nemá,
+`preview/moduly/10-cas.js:221` to o sobě píše v komentáři). Timesheet
+zanikl už dřív se škrtem hodin. Proti tomu vlny 5 az 8 přidaly Knihovnu
+(`35-knihovna.html`), Přehled (`36-prehled.html`), Kalendar
+(`37-kalendar.html`) a pět obrazovek Automation (`38` az `42`).
 
-**5. Design a mobil.** Až po sloučení. Designovat obrazovku, která má
-zaniknout, je práce na vyhození.
+Davidovo zadání "z 32 obrazovek udělat nejvýš 15" tedy dnes NEDRŽÍ
+a vzdálenost k němu se zvětšila, ne zmenšila. Kdo bude položku zavírat,
+ať nejdřív předloží Davidovi tenhle rozpor, protože sloučit 33 obrazovek
+na 15 je jiná práce než sloučit 30 na 11, a rozhodnutí, které obrazovky
+z vln 5 az 8 mají zaniknout, není agentovo.
 
-**6. Okruh 1 databáze, data týmu.** Nejlevnější vítězství. Appka
-`tym.json` a `nalezy.json` jen čte, nikdy do nich nezapisuje, takže
-žádný konflikt a žádná migrace uživatelských dat. Dvě tabulky, čtení
-jen pro přihlášené, Action píše vlastním klíčem. Tím se sběr vrátí
-k životu bez commitů.
+**5. Design a mobil. POŘADÍ BYLO PŘEBITO SKUTEČNOSTÍ.** Tady stálo
+"až po sloučení, designovat obrazovku, která má zaniknout, je práce na
+vyhození". Ve vlnách 4 az 8 se designovalo bez slučování, protože si to
+David vyžádal přímo: liquid glass plošně, přepsaný graf předpovědi,
+opravené přesahy, kompoziční zákon, loading v2. Pravidlo tím nezaniklo,
+jen se ukázalo, že David dává designu přednost před slučováním. Kdo
+bude slučovat, ať počítá s tím, že vyhazuje i práci z vln 4 az 8; je
+to cena rozhodnutí, které padlo, ne opomenutí.
+
+**6. Okruh 1 databáze, data týmu. REPOZITÁŘOVÁ ČÁST HOTOVÁ,
+čeká na Davida.** Nejlevnější vítězství. Appka `tym.json` a
+`nalezy.json` jen čte, nikdy do nich nezapisuje, takže žádný konflikt
+a žádná migrace uživatelských dat. Tabulka, čtení jen pro přihlášené,
+Action píše vlastním klíčem. Tím se sběr vrátí k životu bez commitů.
+
+**Stav 26. srpna, ověřeno čtením souborů:** schéma leží v
+`supabase/migrations/0005_tym_snimek.sql` (tabulka `tym_snimek`, RLS
+podle `je_nas()`, idempotentní jako 0001 az 0004) a `tym/zapis.js:141`
+má druhou cestu: když jsou v prostředí `TYM_SUPABASE_URL` a
+`TYM_SUPABASE_KLIC`, píše RESTem, jinak dělá přesně to co dřív. Bez
+tajemství se tedy nic nerozbije. **Agent to dokončit nemůže**, chybějí
+dva kroky, které jsou jen Davidovy: spustit migraci 0005 (DDL chce
+osobní token `sbp_`) a doplnit ta dvě tajemství do Actions. Teprve
+potom má smysl zapínat rozvrh, a zapíná ho David, ne agent, viz
+položka 8 níž.
 
 **7. Přihlášení. HOTOVO** (`4855586` a `fb96098`). E-mail a heslo přes
 Supabase Auth. Proti magic linku i GitHub OAuth mluví totéž: appka je
@@ -675,6 +738,12 @@ vzhledu přepíše Davidovi lištu.
   sazbu neposílá. Agent to spustit nemůže, DDL chce osobní token `sbp_`.
   Zálohu tenhle krok nepotřebuje: jde o jedno číslo z nastavení, ne
   o záznamy.
+- **Spustit `supabase/migrations/0005_tym_snimek.sql`** a doplnit do
+  Actions tajemství `TYM_SUPABASE_URL` a `TYM_SUPABASE_KLIC`. Bez obojího
+  sběr týmu píše dál do repozitáře a hodinový rozvrh musí zůstat vypnutý.
+  DDL chce osobní token `sbp_`, agent ho mít nesmí a mít nebude. Pořadí
+  je volné, skript ani zápis na sobě nezávisí; teprve po obojím má smysl
+  rozvrh zapnout, a zapíná ho David.
 - **Vypnout veřejnou registraci** v Supabase. Dnes si účet může založit
   kdokoli, kdo najde veřejný klíč v appce, a ten je v commitnutém
   `index.html` z principu.
@@ -713,9 +782,18 @@ agenta startuje bez paměti té předchozí, ať ji pustí spouštěč, nebo
 Stav a jednou větou co se udělalo**. Bez toho spálí příští běh čas na
 něčem, co už stojí.
 
-Priorita číslo jedna je Lovec, dokud nebude hotový. Teprve pak se bere
-odsud, shora dolů, s přeskočením položek označených Stav: hotovo
-a položek, které čekají na Davidovo rozhodnutí.
+**Lovec už prioritou číslo jedna není, protože je hotový.** Tahle věta
+tu stála od 12. srpna a platila do vlny 8. Změřeno 26. srpna:
+`.github/workflows/lovec.yml` má `cron: '7 */4 * * *'`, tedy šest běhů
+denně místo týdenního, hledá přes šest portálů a posudek dělá
+OpenRouter; k tomu je hotová Edge Function
+`supabase/functions/lovec-hunt/index.ts`. Jediné, co Lovci schází,
+je `HLIDAC_TOKEN`, a ten je Davidův, viz seznam "Co čeká na Davida" výš.
+
+Bere se tedy odsud, shora dolů, s přeskočením položek označených
+Stav: hotovo a položek, které čekají na Davidovo rozhodnutí. Kde je
+otevřená vlna, má přednost její vlastní zadání: dnes je to
+`docs/28-main-dodelani.md`.
 
 ## Pravidla, která platí u všeho
 
@@ -734,8 +812,26 @@ stav. Vše rovnou na `main`.
 | `node lovec/nasucho.js` | Lovec nasucho |
 | `node tym/nasucho.js` | Tým nasucho |
 | `python3 ios/Papayai/nasucho.py` | obal pro macOS je celý a nic v projektu neodkazuje do prázdna |
+| `node preview/mezery.js` | devátá brána, přidaná 26. srpna: svislé díry, vodorovné využití a přetečení proti zapsanému snímku |
 
-Poslední z nich netvrdí, že build v Xcode projde. Xcode na Linuxu není
+**Naměřený stav všech devíti z 26. srpna** (jedno sestavení, devět běhů
+nad ním) leží v `docs/28-main-dodelani.md`, oddíl 6.1, i s kódy a čísly.
+Uprostřed vlny vrátilo nulu sedm bran, `check.js` a `mezery.js` ne, a
+ani v jednom případě to nebyl nález na obrazovce: `check.js` chybějí
+tři řádky v tabulce `VYJIMKY` a `mezery.js` měřil proti snímku staršímu
+než obrazovky, které hlásil. **Závěrečná vlna obojí srovnala a devět
+z devíti dnes vrací nulu**, viz oddíl 6.2 téhož dokumentu; snímek
+`mezery.js` se přitom na dvou obrazovkách zpřísnil, ne povolil.
+Doktrína tenhle seznam do 26. srpna nesla o dvě brány kratší, viz
+`03-design.md`, oddíl Brány.
+
+Devátá, `preview/mezery.js`, vznikla 26. srpna a zavírá slib z vlny 8,
+který se tehdy nesplnil (`docs/27-vlna8.md`, oddíl 1). Vrací kód 1, když
+se některé číslo zhorší proti zapsanému snímku; snímek se pořizuje ze
+dvou běhů a bere se to horší z nich, protože jednorázový snímek padá na
+šumu. Zadání je v `docs/28-main-dodelani.md`, oddíl 3.4.
+
+Předposlední z nich netvrdí, že build v Xcode projde. Xcode na Linuxu není
 a tvrdit se dá jen to, co se dá změřit: že projekt je celý, že soubory,
 na které ukazuje, existují, a že v nastavení stojí ta čtveřice hodnot,
 na které stojí slib "otevřít a zmáčknout Cmd R".
@@ -843,7 +939,7 @@ gesto podržení, které si vyžádalo ~120 nových řádků v `50-system.js`
 (klávesová emulace podržení, obnova fokusu po překreslení, skryté
 tlačítko pro čtečky), nový perzistentní stav `naselUpravy`, migraci dat
 č. 5 a nový CSS aparát v `02-nabidka.html`; celý diff přestavby je
-+831/−358 řádků. Systém jako celek je tedy měřitelně SLOŽITĚJŠÍ, ne
++831 a 358 smazaných řádků. Systém jako celek je tedy měřitelně SLOŽITĚJŠÍ, ne
 jednodušší, a tvrdit opak by bylo klamání sebe sama. Věta "Dají se
 přeobsadit v nastavení" v `docs/02-moduly.md` platí dál; kdyby se sloty
 někdy stěhovaly, musí se přepsat i ona.
@@ -996,7 +1092,7 @@ Odvozená čísla se **neukládají** a počítají se z pole `pocty` při
 každém kreslení. Dvě uložená čísla o téže věci si dřív nebo později
 začnou protiřečit.
 
-## 6. Reporty do PDF
+## 6. Reporty do PDF. Hotovo
 
 Dnes je výstup text do schránky. PDF se v prohlížeči bez knihovny dá
 udělat jedině přes tisk do PDF, tedy vlastním stylem pro `@media print`
@@ -1005,6 +1101,15 @@ a vypadá to jako dokument, ne jako snímek obrazovky.
 
 Text do schránky musí zůstat. PDF je pro klienta, text je pro rychlou
 zprávu.
+
+**Stav: hotovo ve vlně 5, ověřeno čtením kódu 26. srpna.** A je toho
+víc, než se tady slíbilo: Report nabízí čtyři vývozy, ne jeden.
+`preview/moduly/75-report.js:1443` volá `window.print()` a styl pro
+`@media print` leží v `preview/print.css` (17 008 B), takže PDF vzniklo
+přesně tou cestou, kterou tenhle odstavec předepsal, bez knihovny
+a offline. Vedle PDF přibyly Markdown, JSON a CSV jako soubory přes
+Blob (`preview/moduly/75-report.js:937`). **Text do schránky zůstal**,
+tedy podmínka z odstavce výš drží.
 
 ## 7. Design a pohyb: víc než text
 
@@ -1102,19 +1207,65 @@ Z původní doktríny `03-design.md` dál platí: hmota, dojezdy, nic přes
 0,45 s, nejvýš jeden vystouplý předmět a rozpočet vystouplých ploch do
 18 procent.
 
-## 8. Hluk v historii od sběru
+## 8. Hluk v historii od sběru. ROZHODNUTO Davidem 16. srpna
 
-`tym.yml` běží po každém push do `main`, takže po každé změně přibude
-commit "Tým: činnost". Za jeden den jich bylo 13. Návrh: nechat jen
-hodinový rozvrh a spouštění po push zrušit, protože otázka, na čem se
-dělá, se za hodinu nezmění. Čeká na Davidovo slovo.
+Tenhle oddíl do 26. srpna končil větou "Čeká na Davidovo slovo".
+To slovo padlo už 16. srpna a je to **rozhodnutí, ne nedodělek**.
+Ponechává se tady celý původní text, aby bylo vidět, na co se
+odpovídalo, a hned pod ním odpověď.
 
-## 9. Fiktivní data v galerii
+*Původní zápis:* `tym.yml` běží po každém push do `main`, takže po každé
+změně přibude commit "Tým: činnost". Za jeden den jich bylo 13. Návrh:
+nechat jen hodinový rozvrh a spouštění po push zrušit, protože otázka,
+na čem se dělá, se za hodinu nezmění.
 
-David zadal smazat všechna fiktivní data. V appce žádná nejsou od
-commitu `a1eb281`, zbývají jen v galerii `/nahled/` a ve zkouškách, kde
-drží měření rozpočtů 29 obrazovek a 18 úkonů průchodu. Smazat je znamená
-přijít o ně. Čeká na Davidovo rozhodnutí, ptát se až nad hotovou appkou.
+**ROZHODNUTÍ Davida ze 16. srpna, doslova:** "odteď už nedělej žádné
+commity, nic co se potom zobrazuje na Vercelu jako tym: činnost
+a datum". Šlo dál než návrh: **zrušilo se obojí**, spouštění po push
+i hodinový rozvrh. Změřeno a zapsané přímo v
+`.github/workflows/tym.yml`: sběr tvořil 69 ze 100 posledních commitů,
+čtyři dny po sobě 17, 14, 17 a 21 commitů denně, a obsah přitom jen
+blikal, protože GitHub na statistiku občas odpoví 202 a uloží se nuly.
+Ověřeno 26. srpna čtením souboru: v `on:` je jedině `workflow_dispatch`,
+rozvrh je zakomentovaný i s důvodem a spouštění po push tam není.
+
+**KDO TENHLE ODDÍL ČTE JAKO ÚKOL, ČTE HO ŠPATNĚ.** Rozvrh se nezapíná.
+Zapnout ho zpátky nálezem brány nebo revize by znamenalo přepsat
+rozhodnutí zadavatele, a to se nedělá. Odejde to jinak, a je to napsané
+v témže komentáři: až sběr začne psát do Supabase místo do repozitáře,
+zmizí hluk i důvod k vypnutí, a rozvrh zapne David. Zápis je hotový,
+viz položka 6 v pořadí prací výš.
+
+**Co to zatím stojí:** `tym.json` stojí na snímku z 18. srpna a sám se
+nepohne, takže rozdělovník i společná část Reportu ukazují ta stará
+čísla. Matice na obrazovce GitHub proto nese `Dawe583`, `claude` a `tym`,
+tedy autory commitů, ne členy týmu. Ruční spuštění přes
+`workflow_dispatch` zůstalo jako nouzový ventil, ale commit z něj pořád
+bude, takže to není náhrada.
+
+## 9. Fiktivní data v galerii. Hotovo, otázka zanikla
+
+*Původní zápis:* David zadal smazat všechna fiktivní data. V appce
+žádná nejsou od commitu `a1eb281`, zbývají jen v galerii `/nahled/`
+a ve zkouškách, kde drží měření rozpočtů 29 obrazovek a 18 úkonů
+průchodu. Smazat je znamená přijít o ně. Čeká na Davidovo rozhodnutí.
+
+**Stav: hotovo, ověřeno čtením kódu 26. srpna, a rozhodovat se nemělo
+o čem.** Soubor `preview/ukazka.js`, tedy ta vymyšlená databáze, kterou
+galerie brala, v repozitáři NENÍ. Není to náhoda ani ztráta: `build.py`
+na jeho návrat tvrdě padá (`preview/build.py:1383` az `:1385`, hláška
+"POZOR, preview/ukazka.js je zpátky, vymyšlená databáze do repozitáře
+nepatří"). Sloty se v obou sestaveních vyprazdňují funkcí `bez_ukazky()`
+(`preview/build.py:529`), takže galerie ukazuje tvar obrazovky, ne
+vymyšlená čísla. Poslední běh sestavení hlásí doslova "vymyšlená data:
+ani v appce, ani v galerii".
+
+**Co se tím doopravdy ztratilo:** ukázka v galerii je prázdná, takže
+`/nahled/` dnes ukazuje prázdný stav, ne zaplněnou obrazovku. Prázdná
+appka je hlavní stav (viz pravidla níž), takže je to v souladu
+s doktrínou, ale kdo galerii otevře kvůli tomu, jak vypadá plná
+obrazovka, ať neztrácí čas: takový pohled v repozitáři není a nebude,
+dokud David neřekne jinak.
 
 ## 10. Stropy ve čtenáři tym.json přestaly sedět se schématem. Hotovo
 
@@ -1164,15 +1315,29 @@ před zmínkou otevřených PR), na řádcích lidí revize a zavřené issues,
 pododdíl Objem s povinnou větou o výchozí větvi, věty jmenující
 repozitáře ve stavech bezStatistiky a chybi a okno souboru u snímku.
 
-## 12. Mapa sloučení obrazovek, z 30 na 11
+## 12. Mapa sloučení obrazovek, z 30 na 11. Provedený je z ní jeden krok
 
 Vybrala ji porota ze tří nezávislých návrhů, každý z jiného hlediska.
 Vyhrál ten, který jako jediný pojmenoval nejlépe doloženou duplicitu
-v celé appce: **hlavní číslo Panelu a hlavní číslo Cash je tatáž
-hodnota z téže funkce** (`10-cas.js:457` a `20-penize.js:327`, obě nad
-`D.penize()`), a hlavička Panelu to o sobě sama píše
-(`01-panel.html:5`). Panel proto zaniká a Cash se stává domovskou
+v celé appce: **hlavní číslo Panelu a hlavní číslo Cash byla tatáž
+hodnota z téže funkce**, obě nad `D.penize()`, a hlavička Panelu to
+o sobě sama psala. Panel proto zaniká a Cash se stává domovskou
 obrazovkou appky.
+
+**Ten jediný krok je hotový, ověřeno 26. srpna.** Panel v repozitáři
+není: `preview/screens/` už žádný `01-panel.html` nemá a
+`preview/moduly/10-cas.js:221` v komentáři píše, že domovskou obrazovkou
+je Cash. Hlavní číslo dnes kreslí `hlavniCislo()` v
+`preview/moduly/20-penize.js:415` a volá se na `:798` nad `D.penize()`
+z `:781`. **Adresy, které tu stály dřív, tedy `10-cas.js:457`,
+`20-penize.js:327` a `01-panel.html:5`, dnes neukazují nikam** a jsou to
+ty poslední tři odkazy v tomhle dokumentu, které mířily do smazaného
+souboru; zůstávají tady vypsané schválně, aby si je nikdo nezkoušel
+dohledávat znovu.
+
+**Zbytek mapy provedený NENÍ a vzdálil se.** Obrazovek je 33, ne 11,
+viz položka 4 v pořadí prací výš. Tabulka níž proto platí jako záměr,
+ne jako popis appky.
 
 | Zůstane | Pohltí | Jak |
 | --- | --- | --- |
@@ -1190,18 +1355,42 @@ obrazovkou appky.
 
 **Detail zakázky se do plachty dát nedá**, a není to riziko, je to
 známá vlastnost kódu: v `index.html` je právě jeden uzel `id="plocha"`
-a `plachta()` přepisuje `plocha.innerHTML` (`app.js:953 az 961`).
-Detail si přitom dnes otevírá dvě další plachty ze sebe
-(`10-cas.js:750` a `:794`). V plachtě by se fázový pásek ani kontrolní
+a `plachta()` přepisuje `plocha.innerHTML`. Přeměřeno 26. srpna:
+`preview/app.js:1002` je hlavička `plachta()` a `:1009` je ten přepis;
+dřív tady stálo `app.js:953 az 961`. Detail si přitom dnes otevírá dvě
+další plachty ze sebe (`preview/moduly/10-cas.js:507` a `:551`, dřív
+zapsané jako `:750` a `:794`). V plachtě by se fázový pásek ani kontrolní
 seznam neotevřely vůbec.
 
 **Nerolování není v appce absolutní** a kdo bude slučovat, ať s tím
-počítá: `.app .stage` se rolovat smí (`app.css:37 az 42`) a `VYJIMKY`
-v `check.js:55 az 88` nese šest přiznaných obrazovek. Platí slabší, ale
-měřitelné pravidlo: hlava obrazovky (popisek, hlavní číslo, přístroj,
-volič) drží nad ohybem, pod ohyb smí jen seznam.
+počítá: `.app .stage` se rolovat smí (`preview/app.css:117` az `:126`,
+dřív zapsané jako `app.css:37 az 42`).
 
-**Dvě vady, na které se přišlo cestou** a se sloučením nesouvisí:
-hlavička `27-outreach.html:557` tvrdí cestu z karty klienta, která
-v kódu neexistuje, a prázdný stav Deadlines (`70-terminy.js:196`) je
-mrtvý kód, protože `terminovnik()` vrací vždycky sedm řádků.
+**A tohle je nález úklidu, ne opis: výjimek už není šest.** Do 26. srpna
+tady stálo "`VYJIMKY` v `check.js:55 az 88` nese šest přiznaných
+obrazovek". Změřeno čtením souboru: `VYJIMKY` leží v
+`preview/check.js:123` az `:478` a nese **31 obrazovek**, tedy 31 z 33,
+které sestavení hlásí. Jmenovitě Home, Settings, Data and backup,
+Scenarios, GitHub connection, Client detail, Clients, Promises,
+Deadlines, First run, Capture, Invoice draft, Calendar, Cash, Runway,
+Jobs, Job detail, New job, Inbox, Search, Report, GitHub, Main menu,
+Cash year and forecast, Proposals, Radar, Outreach, Board, Actions,
+Leads a Sends.
+
+Znamená to, že **pravidlo "obrazovka se neroluje" v appce fakticky
+neplatí** a drží ho jen ta slabší, měřitelná půlka: hlava obrazovky
+(popisek, hlavní číslo, přístroj, volič) nad ohybem, pod ohyb jen
+seznam. Kdo bude výjimky honit zpátky k šestce, ať to bere jako
+samostatnou práci s vlastním zadáním a hlavně jako rozhodnutí, které
+patří Davidovi: každá z těch 31 výjimek má v `check.js` napsaný důvod
+a odebrat výjimku znamená obrazovku přestavět, ne přepsat řádek.
+
+**Dvě vady, na které se přišlo cestou** a se sloučením nesouvisely:
+hlavička Outreach tvrdila cestu z karty klienta, která v kódu není,
+a prázdný stav Deadlines byl mrtvý kód, protože `terminovnik()` vrací
+vždycky sedm řádků. **Obě jsou HOTOVÉ, ověřeno čtením kódu 26. srpna.**
+Hlavička `preview/screens/27-outreach.html` dnes v komentáři sama píše,
+že z karty klienta cesta nevede a kudy se tam klient dostane místo toho
+(rozcestím přes `kontextOsloveni()`), a v `preview/moduly/70-terminy.js:81`
+stojí, že funkce `prazdno()` je smazaná právě proto, že se seznam
+vyprázdnit nedá. Odstavec zůstává jako záznam, ne jako úkol.

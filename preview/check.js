@@ -474,7 +474,40 @@ const VYJIMKY = {
   'Sends': 'tři čísla hrdiny, akce dne a tři boky (rozpad proti '
     + 'stropům, fronta pomocníka, cesta do pipeline); kulatá čísla jsou '
     + 'návrhová pravda a boky se do rámečku galerie nevejdou, v appce '
-    + 'plocha roluje a na 1920 se složí vedle čela'
+    + 'plocha roluje a na 1920 se složí vedle čela',
+
+  // LAUTOMATION, DRUHÁ POLOVINA, vlna dodělání mainu (docs/28-main-dodelani.md,
+  // oddíly 4.2 a 6.1). Tři obrazovky přibyly ve vlnách 2 a 3 a řádek jim
+  // dopisuje až vlna 5, protože dřív se nedaly změřit nad appkou, která
+  // stojí. Vada to není: obě čísla, na kterých bráně záleží, jsou nula.
+  //
+  // Změřeno nad SESTAVENÝM index.html se zkušebními daty z projdi.js,
+  // vodorovné přetečení nula na 375, 390, 402, 1440 i 1920 (potvrzuje
+  // to i preview/mezery.js, sloupec pret, na všech třech svých šířkách).
+  // Výška plochy proti 874 bodům iPhonu Air: Automation 1008, Accounts
+  // 867, Replies 804, tedy o 261, 120 a 57 bodů pod ohyb. Do rámečku
+  // galerie, který má 302 na 648, chybí po řadě 556, 472 a 328 bodů.
+  //
+  // Všechny tři jsou stavěné jako Leads a Sends: čelo a pod ním TŘI boky,
+  // které se na 1440 složí do tří sloupců a na 1920 do pěti. Rámeček
+  // galerie je užší než všechny tři telefony, takže v něm boky zůstanou
+  // pod čelem a plocha se roluje.
+  'Automation': 'přehled čtyř modulů: čtyři čísla (fronta, dnes, '
+    + 'schránky, k oku), věta o tom, jestli pipeline jede, a tři boky '
+    + '(moduly, nálezy pravidel, cesta do pipeline); čísel jsou čtyři, '
+    + 'protože moduly jsou čtyři, a boky se do rámečku galerie nevejdou, '
+    + 'v appce plocha roluje a na 1920 se složí vedle čela',
+  'Accounts': 'tři čísla hrdiny (schránky, dnes odesláno, chyby za '
+    + 'sedm dní), seznam schránek a tři boky (strop dne, poslední '
+    + 'odeslání, cesta do pipeline); seznam schránek je celý smysl '
+    + 'obrazovky a zkrátit se nedá, boky se do rámečku galerie nevejdou, '
+    + 'v appce plocha roluje a na 1920 se složí vedle čela',
+  'Replies': 'tři čísla hrdiny (k oku, odpovězeno, koncepty openerů), '
+    + 'seznam odpovědí a tři boky (stav openeru, kde stojí, cesta do '
+    + 'pipeline); je to '
+    + 'nejkratší z pěti obrazovek LAutomation a rámečku galerie chybí '
+    + 'i tak 328 bodů, v appce plocha roluje a na 1920 se boky složí '
+    + 'vedle čela'
 };
 
 /* Rozbalení PNG ze snímku. Playwright vrací obrázek jako PNG a měřit se

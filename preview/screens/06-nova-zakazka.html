@@ -9,6 +9,11 @@
      přijít sám. Barva je na schodech jediná, u kroku, na kterém se
      zrovna stojí (.q-krok.ted).
 
+     KROK JEDNA JE OD 26. SRPNA O JEDNU POLOŽKU DELŠÍ: přibyl v něm
+     volič Who (docs/28-main-dodelani.md, oddíl 3.2). Skupiny se tím
+     nemění, pořád jsou dvě, jen ta horní nese kdo si to objednal, co to
+     je a kdo to bude dělat.
+
      KROKY SE ZATÍM NEPOSOUVAJÍ SAMY a je to jediná věc, která tady na
      modul čeká. Přehazovat .ted a .hotovo podle toho, co je vyplněné,
      musí O.nova v preview/moduly/10-cas.js, ve funkci hintKlienta nebo
@@ -192,6 +197,39 @@
         <input class="q-pole-vstup" id="nz-nazev" data-pole="nazev"
                placeholder="Short name" value="Job 001" aria-label="Name">
         <label class="q-pole-popisek" for="nz-nazev">What it is</label>
+      </div>
+
+      <!-- WHO. Týž volič jako na Detailu zakázky (05-zakazka.html:295),
+           přenesený beze změny tvaru: tytéž čtyři chipy, týž sloupec
+           kdo, táž výchozí hodnota D.ja(). Do dneška se přiřazení dalo
+           zadat jedině tak, že se zakázka založila a hned nato upravila
+           (docs/28-main-dodelani.md, oddíl 3.2).
+
+           STOJÍ V ČELE, ne v boku, přestože na Detailu je v boku. Tam je
+           to údaj o hotové zakázce, tady je to pole formuláře, a boky
+           téhle obrazovky se na telefonu kreslí AŽ ZA tlačítkem Create.
+           Volič v boku by znamenal přiřazovat po založení, tedy přesně
+           to, co tahle položka odstraňuje.
+
+           ŽÁDNÉ VLASTNÍ PRAVIDLO K .kdo-volic tu nepřibývá a přibýt
+           nesmí. V repozitáři na tu třídu žádné pravidlo není: chipy
+           stojí v řádce jako inline prvky a mezera 4 body mezi nimi je
+           mezislovní mezera šestnáctibodového rodiče. Vlastní flex
+           s gapem by z jednoho voliče udělal dva, které se od sebe liší.
+           Změřeno vedle sebe na 402 i na 1440: chipy 40, 48, 48 a 59
+           bodů široké, 24 vysoké, odsazené 0, 44, 96 a 148 bodů od
+           levého kraje voliče, na obou obrazovkách i na obou šířkách
+           táž čísla.
+
+           Cíl dotyku je 24 bodů, ne 44, stejně jako na Detailu. Je to
+           vědomě přenesená vada, ne nová: srovnat ji na jedné ze dvou
+           obrazovek by voliče rozešlo a řešit se má na obou naráz. -->
+      <span class="lbl mt3">Who · TEAM</span>
+      <div class="kdo-volic mt1" data-p="nzKdo" role="radiogroup" aria-label="Who does this job">
+        <button class="q-chip mala klik" type="button" data-kdo="max">Max</button>
+        <button class="q-chip mala klik" type="button" data-kdo="david">David</button>
+        <button class="q-chip mala klik" type="button" data-kdo="oliver">Oliver</button>
+        <button class="q-chip mala klik" type="button" data-kdo="">Anyone</button>
       </div>
 
       <!-- Druhá skupina, tedy za kolik a do kdy. Rozestup s4 mezi

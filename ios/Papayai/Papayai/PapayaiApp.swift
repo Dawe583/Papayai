@@ -14,9 +14,24 @@
 //  PROČ VLASTNÍ SCHÉMA A NE file://
 //  Stránka načtená z file:// dostane ve WebKitu neprůhledný původ a s ním
 //  zakázané localStorage i IndexedDB. Papayai na obojím stojí, v sestavené
-//  appce je 28 míst, která na ně sahají, takže by se z ní ve file:// stal
-//  přístroj, který si nic nepamatuje. Vlastní schéma papayai:// má původ
-//  normální, takže úložiště funguje a data přežijí zavření appky.
+//  appce je 62 zmínek o obojím (42 localStorage a 20 IndexedDB, změřeno
+//  26. srpna; do té doby tu stálo 28, appka mezitím vyrostla), takže by
+//  se z ní ve file:// stal přístroj, který si nic nepamatuje. Vlastní
+//  schéma papayai:// má původ normální, takže úložiště funguje a data
+//  přežijí zavření appky.
+//
+//  CO OBAL MUSÍ UMĚT NAVÍC K PODÁNÍ SOUBORU
+//  Stránka si o tři věci říká systému, a WKWebView žádnou z nich sám
+//  nedokončí. Všechny tři selžou tiše, tedy nic nespadne a nic se
+//  nestane, což je nejhorší druh vady:
+//    mikrofon    Capture nahrává hlas, obsluhuje WKUIDelegate níž
+//    vývoz       záloha dat, Report do MD a CSV, kalendář do .ics;
+//                v sestaveném index.html čtyři místa, změřeno
+//                26. srpna. Bez WKNavigationDelegate a WKDownloadDelegate
+//                se soubor neuloží.
+//    odkaz ven   pět odkazů target="_blank" a dvě volání window.open
+//                (LAutomation /app), tedy sedm míst, změřeno tamtéž.
+//                Bez createWebViewWith je odkaz mrtvý.
 //
 //  CO SE VĚDOMĚ NEDĚLÁ
 //  Service worker se na vlastním schématu nezaregistruje, protože WebKit ho
@@ -115,8 +130,14 @@ final class Zdroj: NSObject, WKURLSchemeHandler {
 // nezeptá, nic nespadne, jen se nikdy nezačne nahrávat. Systémová
 // otázka se člověku ukáže až za tímhle povolením, takže se tady nic
 // neobchází; jen se WebKitu řekne, že ten dotaz do appky patří.
-final class Drzitel: NSObject, WKUIDelegate {
+final class Drzitel: NSObject, WKUIDelegate, WKNavigationDelegate, WKDownloadDelegate {
   let zdroj = Zdroj()
+
+  // Kam se který vývoz ukládá. Drží se to jen mezi rozhodnutím o cestě
+  // a doběhnutím, aby šlo hotový soubor ukázat ve Finderu; WKDownload
+  // si cíl sám nepamatuje a bez tohohle by se člověk soubor dozvěděl
+  // jedině tak, že si ho půjde hledat.
+  private var kamSeUklada: [ObjectIdentifier: URL] = [:]
 
   func webView(_ webView: WKWebView,
                requestMediaCapturePermissionFor origin: WKSecurityOrigin,
@@ -126,6 +147,130 @@ final class Drzitel: NSObject, WKUIDelegate {
     // Jen mikrofon. Kamera ani obojí naráz: appka nic nefilmuje a
     // povolení, o které si nikdo neřekl, je povolení navíc.
     decisionHandler(type == .microphone ? .grant : .deny)
+  }
+
+  // ODKAZ DO NOVÉHO OKNA. Appka má pět odkazů target="_blank" (zdroje
+  // Radaru, README LAutomation, nabídky na portálech) a dvě volání
+  // window.open na LAutomation /app. WKWebView bez téhle metody vrátí
+  // nic a odkaz vypadá jako mrtvý: nic se neotevře, nic se neřekne.
+  // Druhé okno s cizí stránkou uvnitř obalu by navíc nemělo ani jak
+  // zpátky, obal nemá adresní řádek. Cizí stránka proto patří do
+  // prohlížeče, ne sem.
+  func webView(_ webView: WKWebView,
+               createWebViewWith configuration: WKWebViewConfiguration,
+               for navigationAction: WKNavigationAction,
+               windowFeatures: WKWindowFeatures) -> WKWebView? {
+    if let url = navigationAction.request.url { otevriVen(url) }
+    return nil
+  }
+
+  // VÝVOZ SOUBORU. Appka vyváží přes Blob a odkaz s atributem download
+  // (záloha dat, Report do MD a CSV, kalendář do .ics). WKWebView takový
+  // klik sám nedokončí: dokud se tady neřekne .download, WebKit se
+  // pokusí soubor zobrazit, a u application/json to znamená, že se
+  // nestane nic. Odsud se to pozná podle shouldPerformDownload, což je
+  // právě ten atribut download na odkazu.
+  func webView(_ webView: WKWebView,
+               decidePolicyFor navigationAction: WKNavigationAction,
+               decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+    if navigationAction.shouldPerformDownload {
+      decisionHandler(.download)
+      return
+    }
+    // Odkaz na cizí stránku bez target="_blank" by obalu přepsal
+    // jedinou obrazovku a appka by z okna zmizela. Jde ven, do
+    // prohlížeče, a v obalu zůstane appka.
+    if navigationAction.navigationType == .linkActivated,
+       let url = navigationAction.request.url,
+       url.scheme?.lowercased() != "papayai" {
+      otevriVen(url)
+      decisionHandler(.cancel)
+      return
+    }
+    decisionHandler(.allow)
+  }
+
+  func webView(_ webView: WKWebView,
+               navigationAction: WKNavigationAction,
+               didBecome download: WKDownload) {
+    download.delegate = self
+  }
+
+  func webView(_ webView: WKWebView,
+               navigationResponse: WKNavigationResponse,
+               didBecome download: WKDownload) {
+    download.delegate = self
+  }
+
+  func download(_ download: WKDownload,
+                decideDestinationUsing response: URLResponse,
+                suggestedFilename: String,
+                completionHandler: @escaping (URL?) -> Void) {
+    let jmeno = suggestedFilename.isEmpty ? "papayai" : suggestedFilename
+    let slozka = slozkaNaVyvoz()
+    var cil = slozka.appendingPathComponent(jmeno)
+
+    // Nikdy se nepřepíše soubor, který už tam leží. Záloha se dělá
+    // opakovaně a druhá záloha, která smaže první, není úspora místa,
+    // je to ztráta dat.
+    let zaklad = cil.deletingPathExtension().lastPathComponent
+    let pripona = cil.pathExtension
+    var poradi = 2
+    while FileManager.default.fileExists(atPath: cil.path) {
+      let dalsi = pripona.isEmpty ? "\(zaklad) \(poradi)" : "\(zaklad) \(poradi).\(pripona)"
+      cil = slozka.appendingPathComponent(dalsi)
+      poradi += 1
+    }
+
+    kamSeUklada[ObjectIdentifier(download)] = cil
+    completionHandler(cil)
+  }
+
+  func downloadDidFinish(_ download: WKDownload) {
+    let cil = kamSeUklada.removeValue(forKey: ObjectIdentifier(download))
+    #if canImport(UIKit)
+    _ = cil    // na telefonu není Finder, kam soubor ukázat
+    #else
+    // Tiché uložení do Stažených je skoro totéž jako neuložení: člověk
+    // zmáčkl tlačítko a okno se nehnulo. Finder to ukáže.
+    if let cil = cil { NSWorkspace.shared.activateFileViewerSelecting([cil]) }
+    #endif
+  }
+
+  func download(_ download: WKDownload,
+                didFailWithError error: Error,
+                resumeData: Data?) {
+    kamSeUklada.removeValue(forKey: ObjectIdentifier(download))
+    // Neuložený vývoz se neututlá, ze stejného důvodu jako chybějící
+    // soubor ve Zdroji výš.
+    NSLog("Papayai: vývoz se neuložil: %@", error.localizedDescription)
+  }
+
+  // Kam vývoz padá. Na Macu do Stažených, tedy tam, kde ho člověk čeká
+  // z prohlížeče. Sandbox appky zapnutý není, takže na to stačí
+  // obyčejný zápis.
+  private func slozkaNaVyvoz() -> URL {
+    #if canImport(UIKit)
+    let druh = FileManager.SearchPathDirectory.documentDirectory
+    #else
+    let druh = FileManager.SearchPathDirectory.downloadsDirectory
+    #endif
+    if let slozka = FileManager.default.urls(for: druh, in: .userDomainMask).first {
+      return slozka
+    }
+    return FileManager.default.temporaryDirectory
+  }
+
+  // Ven jde jedině to, co umí otevřít prohlížeč nebo pošta. Vlastní
+  // schéma appky se ven nepouští: to je ona sama.
+  private func otevriVen(_ url: URL) {
+    guard let schema = url.scheme?.lowercased(),
+          schema == "https" || schema == "http" || schema == "mailto" else { return }
+    #if canImport(UIKit)
+    UIApplication.shared.open(url)
+    #else
+    _ = NSWorkspace.shared.open(url)
+    #endif
   }
 }
 
@@ -146,6 +291,10 @@ func postavWeb(_ drzitel: Drzitel) -> WKWebView {
 
     let web = WKWebView(frame: .zero, configuration: nastaveni)
     web.uiDelegate = drzitel
+    // Bez navigationDelegate se vývoz souboru nikdy nestane stahováním
+    // a odkaz na cizí stránku přepíše appku v okně. Obojí selže tiše,
+    // viz Drzitel.
+    web.navigationDelegate = drzitel
 
     #if canImport(UIKit)
     web.isOpaque = false

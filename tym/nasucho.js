@@ -1,6 +1,6 @@
 /* Tým, běh nasucho.
 
-   Projede celý řetěz na uložených odpovědích API. Nesahá na síť,
+   Projede celý řetěz na uložených odpovědích API. Nesahá ven ze stroje,
    nepotřebuje token a nezapisuje do tym.json v kořeni: píše jen
    do tym/data/.
 
@@ -18,13 +18,20 @@
      5. z cizího textu neprojde ani slovo, ani do souboru, ani do adresy,
      6. zámek: ověření zastaví každou jednotlivou podvrženou změnu,
      7. zápis: co neprojde, se nezapíše, a co se nezměnilo, se necommitne,
-     8. prázdný repozitář dá platný soubor, protože prázdno je stav,
-     9. spadlý povinný zdroj běh ukončí dřív, než se cokoli přepíše,
-    10. řetěz se ptá jen na to, co má sbírat, a token nosí v hlavičce,
-    11. zásada zadavatele platí i na kód a na vzorky.
+     8. druhá cesta zápisu, do Supabase: bez tajemství se nesáhne nikam
+        a výstup je slovo od slova týž jako dřív,
+     9. prázdný repozitář dá platný soubor, protože prázdno je stav,
+    10. spadlý povinný zdroj běh ukončí dřív, než se cokoli přepíše,
+    11. řetěz se ptá jen na to, co má sbírat, a token nosí v hlavičce,
+    12. zásada zadavatele platí i na kód a na vzorky.
 
-   Nejdůležitější jsou pátá, šestá a devátá. Cesta, po které se cizí text
+   Nejdůležitější jsou pátá, šestá a desátá. Cesta, po které se cizí text
    dostane na veřejnou adresu a odtud do appky, se musí umět zavřít.
+
+   Hned za nimi je osmá, a je nová. Druhá cesta zápisu se zapíná dvěma
+   tajemstvími, která v Actions dostane jediný krok; na stroji, v cizím
+   klonu i v téhle zkoušce chybějí. Kdyby jejich nepřítomnost cokoli
+   změnila, rozbilo by se to potichu a všem najednou.
 
    Podstrčené je jen to, co je za hranicí procesu, tedy síť. Všechno
    ostatní je ten samý kód, který poběží naostro, včetně stránkování,
@@ -33,8 +40,9 @@
 'use strict';
 
 const fs = require('fs');
+const http = require('http');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { spawn } = require('child_process');
 
 const { KOREN, DATA, SOUBORY, nacti, uloz, den, posun, zDne, denZUtc } = require('./spolecne');
 const { klient } = require('./github');
@@ -42,6 +50,10 @@ const {
   sber, nedele, STROP_LIDI, STROP_PR, STROP_ISSUES, STROP_SLOUCENYCH, RADKU_STROP,
 } = require('./sber');
 const { over, BAJTU_STROP } = require('./overit');
+/* Zápis se pouští jako samostatný proces, ale pár jeho funkcí se dá
+   zkusit i rovnou. require samo o sobě nic nespustí: main() v zapis.js
+   běží jen pod require.main === module. */
+const zapisModul = require('./zapis');
 const vzory = require('./vzorek/odpovedi');
 
 const NAVRH_POCTIVY = path.join(DATA, 'nasucho-navrh.json');
@@ -188,6 +200,64 @@ function nasuchoKlient(sit, token) {
     pauzaMs: 0,
     dotazuStrop: 400,
   });
+}
+
+/** Prostředí pro spuštění zapis.js. Obě tajemství Supabase se dítěti
+    VYMAZÁVAJÍ, ne jen nedoplňují: kdo si je vyexportuje do svého shellu,
+    předal by je dítě dědičností a zkouška nasucho by začala sahat ven.
+    Varuje před tím i komentář v zapis.js; tady je to zavřené. */
+function prostrediZapisu(navic) {
+  const e = Object.assign({}, process.env);
+  delete e.TYM_SUPABASE_URL;
+  delete e.TYM_SUPABASE_KLIC;
+  return Object.assign(e, { TYM_CIL: CIL }, navic || {});
+}
+
+/** Zápis jako samostatný proces. Čeká se na něj bez zastavení smyčky.
+    spawnSync by ji zastavil a s ní i místní server níž, takže by dítě
+    čekalo na odpověď, kterou nemá kdo poslat, a zkouška by zamrzla na
+    lhůtě 20 s krát tři pokusy; naměřeno, tak to opravdu dopadlo. */
+function pustZapis(zdroj, navic) {
+  return new Promise((hotovo) => {
+    const proces = spawn(process.execPath, [ZAPIS, zdroj], { env: prostrediZapisu(navic) });
+    let ven = '';
+    let chyba = '';
+    proces.stdout.on('data', (kus) => { ven += kus; });
+    proces.stderr.on('data', (kus) => { chyba += kus; });
+    proces.on('close', (kod) => hotovo({ status: kod, stdout: ven, stderr: chyba }));
+  });
+}
+
+/** Malý server na smyčce místo Supabase. Druhá cesta zápisu jde přes
+    opravdové fetch v opravdovém procesu, takže se zevnitř podstrčit nedá;
+    podstrčí se tedy až druhá strana drátu, a je na ní navíc vidět, na co
+    se dítě ptalo a co u toho poslalo.
+
+    Smyčka není síť: nic neopustí stroj a žádné tajemství se nikam
+    neposílá. Druhá možnost, tedy adresa, na kterou nikdo neodpoví, stojí
+    naměřených 4,1 s, protože zapis.js výpadek třikrát opakuje s pauzami
+    1 a 3 vteřiny; tenhle server odpoví za jednotky milisekund.
+
+    Plán je seznam odpovědí po jedné na dotaz; po posledním se poslední
+    opakuje, ať se nemusí psát tolik odpovědí, kolik přijde dotazů. */
+function mistniServer(plan) {
+  const dotazy = [];
+  const server = http.createServer((req, res) => {
+    let telo = '';
+    req.on('data', (kus) => { telo += kus; });
+    req.on('end', () => {
+      dotazy.push({ metoda: req.method, cesta: req.url, hlavicky: req.headers, telo });
+      const o = plan[Math.min(dotazy.length - 1, plan.length - 1)];
+      res.writeHead(o.stav, { 'Content-Type': 'application/json' });
+      res.end(typeof o.telo === 'string' ? o.telo : JSON.stringify(o.telo === undefined ? null : o.telo));
+    });
+  });
+  return {
+    dotazy,
+    adresa: () => 'http://127.0.0.1:' + server.address().port,
+    start: () => new Promise((hotovo) => server.listen(0, '127.0.0.1', hotovo)),
+    stop: () => new Promise((hotovo) => server.close(hotovo)),
+  };
 }
 
 /** Nejhorší soubor, jaký sběr smí vyrobit: plné stropy všude a nejdelší
@@ -681,19 +751,13 @@ async function main() {
 
   if (fs.existsSync(CIL)) fs.unlinkSync(CIL);
 
-  const prvni = spawnSync(process.execPath, [ZAPIS, NAVRH_POCTIVY], {
-    env: Object.assign({}, process.env, { TYM_CIL: CIL }),
-    encoding: 'utf8',
-  });
+  const prvni = await pustZapis(NAVRH_POCTIVY);
   overit('poctivý návrh se zapíše', prvni.status === 0 && fs.existsSync(CIL),
     String(prvni.stderr || '').trim());
   overit('zapsalo se přesně to, co prošlo ověřením',
     fs.existsSync(CIL) && JSON.stringify(nacti(CIL)) === JSON.stringify(navrh));
 
-  const druhy = spawnSync(process.execPath, [ZAPIS, NAVRH_POCTIVY], {
-    env: Object.assign({}, process.env, { TYM_CIL: CIL }),
-    encoding: 'utf8',
-  });
+  const druhy = await pustZapis(NAVRH_POCTIVY);
   overit('stejný obsah se podruhé nezapisuje, tedy hodinový běh necommituje',
     druhy.status === 0 && String(druhy.stdout).indexOf('nechávám soubor být') >= 0,
     String(druhy.stdout).trim());
@@ -702,10 +766,7 @@ async function main() {
   utok.pr[1].nadpis = vzory.NADPIS_PR;
   utok.pr[1].url = 'https://priklad.cz/utok';
   uloz(NAVRH_UTOK, utok);
-  const otraveny = spawnSync(process.execPath, [ZAPIS, NAVRH_UTOK], {
-    env: Object.assign({}, process.env, { TYM_CIL: CIL }),
-    encoding: 'utf8',
-  });
+  const otraveny = await pustZapis(NAVRH_UTOK);
   overit('otrávený návrh zápis odmítne', otraveny.status !== 0, 'kód ' + otraveny.status);
   overit('a v cíli zůstane ten poctivý soubor',
     JSON.stringify(nacti(CIL)) === JSON.stringify(navrh));
@@ -713,7 +774,135 @@ async function main() {
     String(otraveny.stderr).indexOf(vzory.POKYN) < 0);
 
   // ============================================================
-  // 8. Prázdný stav
+  // 8. Druhá cesta zápisu: Supabase
+  // ============================================================
+  console.log('\nSupabase');
+
+  /* Zkoušky sem přibyly s druhou cestou z docs/28-main-dodelani.md,
+     oddíl 4.1. První dvě jsou ty důležité a měří NEPŘÍTOMNOST chování:
+     bez obou tajemství se zápis chová přesně jako dřív. Právě tahle
+     vlastnost se rozbije nejtišeji, protože v Actions tajemství jsou
+     a nikde jinde ne, takže by se to poznalo až na cizím stroji.
+
+     Aby ta první zkouška něco měřila, musí být vedle ní protidůkaz:
+     s tajemstvími se týž server ozve. Kdyby druhá cesta byla mrtvá,
+     prošlo by nula dotazů i tam, kde jich má být pět. */
+
+  const server = mistniServer([{ stav: 200, telo: [] }, { stav: 201, telo: '' }]);
+  await server.start();
+
+  if (fs.existsSync(CIL)) fs.unlinkSync(CIL);
+  const bezTajemstvi = await pustZapis(NAVRH_POCTIVY);
+  overit('bez obou proměnných se na druhou cestu nesáhne vůbec',
+    server.dotazy.length === 0, server.dotazy.length + ' dotazů');
+  overit('a na výstupu nepřibude ani řádek: chování je totožné s dřívějškem',
+    bezTajemstvi.status === 0 && String(bezTajemstvi.stdout).indexOf('Supabase') < 0 &&
+    !String(bezTajemstvi.stderr).trim(),
+    String(bezTajemstvi.stdout).trim() + String(bezTajemstvi.stderr).trim());
+  overit('a v cíli leží týž soubor, jaký tam ležel dosud',
+    fs.existsSync(CIL) && JSON.stringify(nacti(CIL)) === JSON.stringify(navrh));
+
+  overit('cíl se nezaloží ani z jedné proměnné samotné, protože adresa bez klíče je 401',
+    zapisModul.cilSupabase({}) === null &&
+    zapisModul.cilSupabase({ TYM_SUPABASE_URL: 'https://x.supabase.co' }) === null &&
+    zapisModul.cilSupabase({ TYM_SUPABASE_KLIC: 'k' }) === null);
+  const cilSupa = zapisModul.cilSupabase({
+    TYM_SUPABASE_URL: ' https://x.supabase.co/ ', TYM_SUPABASE_KLIC: ' k ',
+  });
+  overit('a z obou se přenese adresa bez mezer a bez lomítka na konci',
+    !!cilSupa && cilSupa.url === 'https://x.supabase.co' && cilSupa.klic === 'k',
+    JSON.stringify(cilSupa));
+
+  // Protidůkaz: týž návrh, týž cíl, jen tajemství navíc.
+  const KLIC = 'klic.jen.pro.zkousku';
+  const sTajemstvim = await pustZapis(NAVRH_POCTIVY, {
+    TYM_SUPABASE_URL: server.adresa(), TYM_SUPABASE_KLIC: KLIC,
+  });
+  overit('s oběma proměnnými se týž server ozve, takže předchozí zkoušky něco měří',
+    sTajemstvim.status === 0 && server.dotazy.length === 2,
+    'kód ' + sTajemstvim.status + ', ' + server.dotazy.length + ' dotazů: ' +
+    String(sTajemstvim.stderr).trim());
+  overit('snímek se vloží, i když se soubor nezměnil, protože rozhoduje tabulka',
+    String(sTajemstvim.stdout).indexOf('nechávám soubor být') >= 0 &&
+    String(sTajemstvim.stdout).indexOf('vložen') >= 0,
+    String(sTajemstvim.stdout).trim());
+
+  const ctu = server.dotazy[0] || { hlavicky: {} };
+  const piseme = server.dotazy[1] || { hlavicky: {} };
+  overit('nejdřív se čte poslední snímek, a tím dotazem, na kterém stojí index z migrace',
+    ctu.metoda === 'GET' && String(ctu.cesta).indexOf('/rest/v1/tym_snimek') === 0 &&
+    String(ctu.cesta).indexOf('order=vzniklo.desc') > 0 &&
+    String(ctu.cesta).indexOf('limit=1') > 0, ctu.metoda + ' ' + ctu.cesta);
+  overit('a teprve pak se vkládá',
+    piseme.metoda === 'POST' && piseme.cesta === '/rest/v1/tym_snimek',
+    piseme.metoda + ' ' + piseme.cesta);
+  overit('klíč jde v hlavičce, v obou, jak Supabase chce',
+    server.dotazy.every((x) => x.hlavicky.apikey === KLIC &&
+      x.hlavicky.authorization === 'Bearer ' + KLIC));
+  overit('a v adrese není ani jednou, aby se neusadil v logu Actions',
+    server.dotazy.every((x) => String(x.cesta).indexOf(KLIC) < 0));
+  overit('odpověď se nevrací, protože ji nikdo nečte',
+    String(piseme.hlavicky.prefer || '') === 'return=minimal',
+    String(piseme.hlavicky.prefer));
+
+  let poslano = null;
+  try {
+    poslano = JSON.parse(piseme.telo);
+  } catch (e) {
+    poslano = null;
+  }
+  overit('posílá se jediný sloupec, snímek, a čas vzniku ne: ten si doplní server ze svých hodin',
+    !!poslano && Object.keys(poslano).length === 1 && !!poslano.snimek,
+    poslano ? Object.keys(poslano).join(', ') : 'tělo nejde přečíst');
+  overit('a je v něm přesně to, co prošlo ověřením',
+    !!poslano && JSON.stringify(poslano.snimek) === JSON.stringify(navrh));
+  await server.stop();
+
+  const tyz = mistniServer([{ stav: 200, telo: [{ snimek: navrh }] }]);
+  await tyz.start();
+  const znovu = await pustZapis(NAVRH_POCTIVY, {
+    TYM_SUPABASE_URL: tyz.adresa(), TYM_SUPABASE_KLIC: KLIC,
+  });
+  overit('týž snímek se nevkládá podruhé, tedy hodinový běh tabulku nenafoukne',
+    znovu.status === 0 && tyz.dotazy.length === 1 &&
+    String(znovu.stdout).indexOf('nevkládám nový') >= 0,
+    tyz.dotazy.length + ' dotazů: ' + String(znovu.stdout).trim());
+  await tyz.stop();
+
+  // Obsah týž, jen datum staré. Appka snímek starší než týden zahodí,
+  // takže se po OBNOVA_DNU dnech vkládá znovu i beze změny obsahu.
+  const stareCteni = mistniServer([
+    { stav: 200, telo: [{ snimek: Object.assign({}, navrh, { vzniklo: d(-(zapisModul.OBNOVA_DNU + 1)) }) }] },
+    { stav: 201, telo: '' },
+  ]);
+  await stareCteni.start();
+  const obnova = await pustZapis(NAVRH_POCTIVY, {
+    TYM_SUPABASE_URL: stareCteni.adresa(), TYM_SUPABASE_KLIC: KLIC,
+  });
+  overit('ale snímek starší než ' + zapisModul.OBNOVA_DNU +
+    ' dny se vloží znovu, ať ho appka nezahodí jako prošlý',
+    obnova.status === 0 && stareCteni.dotazy.length === 2,
+    stareCteni.dotazy.length + ' dotazů: ' + String(obnova.stdout).trim());
+  await stareCteni.stop();
+
+  const zamitnuty = mistniServer([{ stav: 401, telo: { message: 'Invalid API key' } }]);
+  await zamitnuty.start();
+  fs.unlinkSync(CIL);
+  const spadl = await pustZapis(NAVRH_POCTIVY, {
+    TYM_SUPABASE_URL: zamitnuty.adresa(), TYM_SUPABASE_KLIC: KLIC,
+  });
+  overit('odmítnutý klíč položí běh, ať se běh ptá sám', spadl.status !== 0,
+    'kód ' + spadl.status);
+  overit('a neopakuje se: třikrát 401 je jen třikrát táž chyba',
+    zamitnuty.dotazy.length === 1, zamitnuty.dotazy.length + ' dotazů');
+  overit('záloha se pořizuje dřív než ostrý zápis, takže pádem druhé cesty soubor nezmizí',
+    fs.existsSync(CIL) && JSON.stringify(nacti(CIL)) === JSON.stringify(navrh));
+  overit('a klíč se do hlášky nedostane',
+    (String(spadl.stdout) + String(spadl.stderr)).indexOf(KLIC) < 0);
+  await zamitnuty.stop();
+
+  // ============================================================
+  // 9. Prázdný stav
   // ============================================================
   console.log('\nPrázdný stav');
 
@@ -735,7 +924,7 @@ async function main() {
     JSON.stringify(prazdny.repa));
 
   // ============================================================
-  // 9. Výpadek
+  // 10. Výpadek
   // ============================================================
   console.log('\nVýpadek');
 
@@ -763,7 +952,7 @@ async function main() {
     JSON.stringify(sNavic).indexOf('etalon-ios#') < 0);
 
   // ============================================================
-  // 10. Na co se řetěz ptá
+  // 11. Na co se řetěz ptá
   // ============================================================
   console.log('\nDotazy');
 
@@ -801,7 +990,7 @@ async function main() {
     (fs.existsSync(SOUBORY.cil) ? fs.readFileSync(SOUBORY.cil, 'utf8') : null) === korenPredtim);
 
   // ============================================================
-  // 11. Zásada zadavatele platí i na kód
+  // 12. Zásada zadavatele platí i na kód
   // ============================================================
   console.log('\nPsaní');
 

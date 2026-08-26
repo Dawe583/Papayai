@@ -35,4 +35,23 @@ fi
 mkdir -p "$CIL"
 cp "$KOREN/index.html" "$CIL/index.html"
 
+# PROČ SE VEDLE APPKY NEPŘIBALUJE NIC DALŠÍHO, ani nalezy.json a tym.json.
+# Na webu si appka oba soubory tahá z kořene (Radar a Team), takže se
+# nabízí je sem zkopírovat. Nemá to smysl a je to změřeno 26. srpna:
+# appka se o ně mimo http vůbec nepřihlásí. Čtečky v preview/app.js
+# (zvenkuNacti na řádku 2017, tymNacti na 2402) hned na začátku dělají
+#
+#     if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+#
+# a v obalu je protokol papayai:. Změřeno nad sestavenou appkou mimo http
+# (chromium, file://): žádostí o /nalezy.json a /tym.json nula, Radar
+# přesto ukazuje pět nálezů, protože build.py peče snímek nalezy.json
+# rovnou do index.html (osivo_nalezy, window.Etalon.zvenkuOsivo). Team
+# zůstává prázdný, ten snímek nemá; je to vada appky, ne obalu, a soubor
+# v balíčku by ji nespravil, protože si o něj nikdo neřekne.
+#
+# sw.js se nepřibaluje ze stejného rodu důvodu: service worker se na
+# vlastním schématu nezaregistruje, WebKit ho pouští jen na https a na
+# localhost. Appka registraci obaluje do catch a jede dál.
+
 echo "přibaleno: $(wc -c < "$CIL/index.html") znaků do $CIL"

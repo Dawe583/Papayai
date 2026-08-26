@@ -352,14 +352,25 @@ Pět minut, ale bez nich může všechno ostatní stát nadarmo.
 - **Workflow permissions.** Tamtéž dole. Poslední práce obou agentů
   commituje výsledek, takže potřebuje právo zápisu. Když je tam nastavené
   jen čtení, práce projde až na `git push` a tam spadne.
-- **Rozvrh běží jen z hlavní větve.** Lovec je nastavený na pondělí 4:17 UTC,
-  tedy 6:17 letního času, Tým na každou hodinu ve 23. minutě. Dokud jsou
-  soubory workflow jinde než v hlavní větvi, žádný rozvrh nejede.
+- **Rozvrh běží jen z hlavní větve.** Dokud jsou soubory workflow jinde
+  než v hlavní větvi, žádný rozvrh nejede. Co která práce má za rozvrh,
+  přečtené 26. srpna přímo ze souborů, ne z komentářů nad nimi:
+  - **Lovec jede šestkrát denně**, `cron: '7 */4 * * *'`
+    (`.github/workflows/lovec.yml:33`), tedy 0:07, 4:07, 8:07, 12:07,
+    16:07 a 20:07 UTC; letního času o dvě hodiny víc. Komentář o tři
+    řádky výš pořád mluví o pondělku 4:17 UTC, tedy o týdnu. **Ten
+    komentář lže, platí cron.** Návod do 26. srpna opisoval komentář.
+  - **Tým nejede vůbec.** Rozvrh `'23 * * * *'` je v `tym.yml`
+    zakomentovaný (řádky 60 a 61) od 16. srpna Davidovým rozhodnutím
+    s naměřeným důvodem přímo v tom souboru: sběr tvořil 69 ze 100
+    posledních commitů. Spustit se dá ručně přes Run workflow, ale
+    commit z něj pořád bude. Zapne ho zpátky David, az bude sběr
+    zapisovat do Supabase (`docs/28-main-dodelani.md`, oddíl 4.1).
 - **Nečinnost repozitář uspí.** Když se do repozitáře dva měsíce nic
   nepushne, GitHub rozvržené běhy vypne a napíše o tom mail. Zapnout se
   dají zpátky jedním kliknutím v Actions.
 - **První běh si pusť ručně.** Actions, Lovec, Run workflow. Nečekej
-  do pondělí na to, jestli sedí jméno tajemství.
+  ani ty čtyři hodiny na to, jestli sedí jméno tajemství.
 
 Co hledat v prvním ostrém běhu, je vypsané v `lovec/README.md`, oddíl
 "Po prvním ostrém běhu". Je toho hodně a je to tam schválně na jednom místě.

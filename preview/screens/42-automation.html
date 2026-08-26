@@ -1,19 +1,153 @@
-<!-- Automation. PRÁZDNÝ SKELETON, ZALOŽENÝ REGISTRACÍ, ne agentem.
+<!-- Přehled Automation, viz docs/28-main-dodelani.md, oddíl 4.2 a 4.3.
+     Jedna obrazovka, která shrne čtyři moduly LAutomation do čtyř čísel,
+     vypíše nálezy pravidel a jednou větou řekne, jestli pipeline dnes
+     jede.
 
-     Je to týž postup, jakým vznikl Kalendar (preview/build.py, poznámka
-     u 37-kalendar): registrace obrazovky sahá na čtyři místa naráz,
-     build.py dvakrát, data.js a nabídku. Kdyby si každý agent
-     registroval svou obrazovku sám, psali by čtyři agenti do týchž
-     čtyř souborů a přepsali by si práci. Skeleton proto zakládá jeden
-     člověk předem a agent pak vlastní JEDINÝ soubor, tenhle.
+     CO SE ODKUD BERE
 
-     Obsah sem napíše agent vlny podle docs/28-main-dodelani.md.
-     Do té doby je tu návrhová pravda: Four numbers from four modules and whether the pipeline runs today. -->
+       fronta      jejich leads mimo stav CLOSED
+       dnes        jejich actions dneška, dry_run false
+       schránky    jejich accounts
+       k oku       jejich leads s reply_needs_review
+
+     Čtyři čísla, čtyři moduly, čtyři dotazy. Nečtou se ŘÁDKY, ale
+     POČTY: dotaz jde s limit=1 a hlavičkou Prefer: count=exact, takže
+     PostgREST vrátí prázdné tělo a číslo v Content-Range. Přehled tím
+     stojí čtyři odpovědi po pár stech bajtech místo čtyř seznamů; řádky
+     patří modulům Leads, Sends, Accounts a Replies, ne přehledu nad
+     nimi. Když hlavička chybí (proxy ji umí odříznout), spadne se na
+     délku vráceného pole a číslo je pak nejvýš limit; je to horší
+     odpověď, ne žádná.
+
+     JEN PRO ČTENÍ. Nic se nezapisuje, nic se nespouští, odesílání
+     zůstává uvnitř LAutomation (docs/28-main-dodelani.md, oddíl 2).
+
+     CHYBĚJÍCÍ VĚC JE NULA, NE PÁD. Starší schéma nemá sloupec stage
+     ani dry_run: 400 znamená "takhle se to spočítat nedá", tak se
+     otázka položí znovu bez toho sloupce a teprve pak je z ní nula.
+     Nahlas se říká jediná porucha, 404 nad tabulkou leads: ta říká,
+     že připojení míří jinam, než kam mělo. 404 nad actions, accounts
+     nebo nad review vlaječkou je jen nula, protože ty tři věci jejich
+     schéma dostalo později (jejich KROK7) a starší projekt je nemá.
+
+     MODULY ACCOUNTS A REPLIES PÍŠOU SOUBĚŽNĚ AGENTI B2 A B3
+     (obrazovky 40 a 41, obsluha v moduly/96-lautomation.js). Přehled
+     na ně nečeká a nesmí na nich stát: čte si vlastní počty přímo
+     z jejich tabulek, takže dokud obsluha těch dvou obrazovek nevznikne,
+     jsou tady čísla stejně platná jako potom. Odkazy do modulů vedou
+     přes data-go na pohledy, které zakládá registrace v build.py, tedy
+     na obrazovky, které v appce jsou, i když je zatím nikdo nekreslí.
+     Chybějící modul je prázdná obrazovka, ne pád tady.
+
+     PRAVIDLA JSOU NAŠE DATA, NE JEJICH. Nálezy si bere z
+     preview/moduly/97-pravidla.js (píše agent B6), a ten čte vlastní
+     databázi Papayai. Proto se kreslí i bez připojení k LAutomation:
+     polovina obrazovky žije, i když druhá nemá kam sáhnout. Než modul
+     vznikne, stojí na jeho místě věta, ne prázdno a ne nula.
+
+     PROČ JE OBSLUHA V TOMHLE SOUBORU A NE V preview/moduly/
+
+     Vlna dodělání mainu dává agentovi přehledu JEDINÝ soubor, tuhle
+     obrazovku (docs/28-main-dodelani.md, oddíl 5, řádek vlny 3:
+     "97-pravidla.js, obrazovka přehledu"). Soubor 96-lautomation.js
+     patří v téže vlně někomu jinému a dva agenti do jednoho souboru
+     nepíšou. Sáhnout se tam nedá ani pro nářadí: jeho čtecí vrstva
+     (dotaz, cti, vetaChyby) leží uvnitř IIFE a ven nevede nic než
+     Etalon.obrazovky, takže se odsud volat nedá tak jako tak.
+
+     Skript proto stojí na konci .screen a registruje se do
+     window.Etalon.obrazovky['automation'] přesně tak, jako by ležel
+     v modulu. Sestavení ho nechá být: vyrez_obrazovku() v build.py
+     bere celý vnitřek .screen, takže v appce skript je, a v galerii
+     taky, jenže tam není ani data.js, ani app.js, takže se kresli()
+     nikdy nezavolá a v rámečku zůstane návrhová pravda. Skript leží AŽ
+     ZA lištou, mimo .stage: brány, které měří text a prózu (check.js,
+     stul.js, shoda.js), se dívají dovnitř .stage a kód se jim tam
+     nesmí připlést.
+
+     KLÍČE data-p NESOU PŘEDPONU aut. Sloty se skládají do jedné
+     globální sady přes všechny moduly (build.py, funkce psane_sloty),
+     takže klíč, který už má někdo jiný, by tuhle obrazovku v appce
+     tiše vyprázdnil. Sdílená jména z Leads a Sends (nacti, chybaBox,
+     prazdno) se sem proto NEBEROU, i když jde o tytéž stavy.
+
+     ZMĚŘENO NAD SESTAVENOU APPKOU, 402 na 874, se stubovanou sítí
+     (počty 88, 7, 2 a 5 v Content-Range):
+
+       bez připojení    čtyři čísla i věta schované, prázdno s cestou
+                        do Settings, pravidla se kreslí dál
+       spojeno          88, 7, 2, 5 a věta "Yes, 7 went out today and
+                        88 wait in the queue.", čtyři dotazy
+       404              hlášení "Table not found in LAutomation",
+                        čísla schovaná, obrazovka stojí
+       deset překreslení  nula dotazů navíc, paměť drží minutu
+
+     BRÁNA check.js: obrazovka se v rámečku galerie roluje, obsah 1061
+     bodů proti 505 místa, tedy o 556. V appce je to 170 bodů na 402,
+     200 na 390 a nula na 1440 i 1920, kde se plocha složí vedle čela;
+     vodorovné přetečení je na všech čtyřech šířkách nula. Výjimku
+     v preview/check.js tahle obrazovka zatím nemá a mít ji musí, jinak
+     brána hlásí POZOR; ten soubor ale patří vlně bran, ne téhle
+     obrazovce, takže si ji tam dopíše agent bran. Totéž čeká Accounts
+     a Replies, ze stejného důvodu a v týchž dnech.
+
+     NÁVRHOVÁ PRAVDA JE ZAPNUTÝ STAV, ze stejného důvodu jako u Sends:
+     tvar čtyř čísel a věty pod nimi se na prázdnu nepozná. Stav
+     NEPŘIPOJENO nese v galerii Leads. V appce se ukázková čísla
+     neukážou nikdy: kresli() blok čísel schová dřív, než se poprvé
+     vykreslí, a odkryje ho, až má odpověď. -->
 <style>
-  .s-automation [hidden] { display: none !important; }
+  .s-auto [hidden] { display: none !important; }
+
+  /* Kostra načítání drží výšku dvou řad čísel, aby obsah po dočtení
+     neposkočil. Změřeno v sestavené appce na 402 na 874: řada čísel měří
+     71,39 bodu (číslo 20, mezera k popisku 6, popisek 17,39 a k tomu
+     svislé odsazení karty 2 krát 14), obě řady s mezerami po 16 dají
+     174,78. Kostra ze dvou řádků po 71 s týmiž mezerami dá 174, tedy
+     0,78 bodu rozdílu na celý blok. Přesněji to nejde: kostra je
+     v celých bodech a číslo si výšku dopočítává z písma. */
+  .s-auto .q-kostra.rada { height: 71px; }
+
+  /* HLAVIČKA STOJÍ NAD OBĚMA DRAHAMI, ne v ČELE.
+
+     app.css to už jednou říká a má na to naměřený důvod: pravidlo
+     ".stage > .lbl:first-child { grid-column: 1 / -1 }" (app.css:1131)
+     vzniklo proti tomu, že hustý tok vezme popisek "kde jsem" jako
+     první řádek ČELA a vysoký bok mu ten řádek nafoukne. Tam se to
+     měřilo na Deadlines: 185 bodů prázdna mezi popiskem a hlavním
+     číslem.
+
+     Tahle obrazovka má popisek uvnitř .head-line, protože k němu patří
+     štítek stavu spojení, takže na .lbl:first-child nesedí a vada se
+     vrátila v plné síle. Naměřeno bránou preview/mezery.js nad
+     sestavenou appkou, skin Den:
+
+       1440   svislá díra 278,0 bodu mezi .head-line a .prazdno,
+              vodorovné využití 93,7 procenta
+       1920   táž díra 278,0 bodu, využití 95,7 procenta
+
+     Těch 278 bodů je výška boku Modules: hlavička sedí sama v ČELE
+     první řady, bok vedle ní je vysoký, a obsah ČELA proto začíná až
+     pod ním. Po nasazení pravidla:
+
+       1440   díra 49,6 bodu, využití 99,3 procenta
+       1920   díra 24,0 bodu, využití 99,5 procenta
+
+     PROČ JE PRAVIDLO TADY A NE V app.css. Sedí do app.css hned pod
+     .lbl:first-child a jednou řádkou by spravilo všech deset obrazovek,
+     které mají .head-line jako první blok desky. Ten soubor ale v téhle
+     vlně patří někomu jinému, tak si ho tady bere obrazovka za sebe.
+     Změřený zisk pro celou appku i cenu, kterou to stojí, nese report
+     agenta G2. */
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-auto > .stage > .head-line:first-child {
+      grid-column: 1 / -1;
+    }
+  }
 </style>
+
 <div class="phone">
-  <div class="screen s-automation">
+  <div class="screen s-auto">
     <i class="notch"></i>
     <div class="statusbar">
       <span>9:41</span>
@@ -24,13 +158,528 @@
 
       <div class="head-line mt3">
         <span class="lbl">Automation</span>
+        <span class="q-chip mala uspech" data-p="autChip"><i class="tecka"></i><span data-p="autChipText">Connected</span></span>
       </div>
-      <div class="rule bleed mt2"></div>
 
-      <div class="prazdno mt3">
-        <div class="txt">Four numbers from four modules and whether the pipeline runs today.</div>
+      <!-- Čtyři čísla ze čtyř modulů, dvě řady po dvou. Do jedné řady
+           se čtyři nevejdou a je to změřeno v galerii, ne odhadnuto:
+           rámeček má .stage široký 210,6 bodu, tři mezery po 12 z toho
+           uberou 36 a na sloupec zbyde 43,65. Karta čísla má vodorovné
+           odsazení 18 plus 18 (u druhé a další 12 plus 18), takže by na
+           text zůstalo 7,65 bodu, kdežto popisek "Sent today" měří
+           61,62. Dvě řady po dvou je navíc tvar, kterým už čtyři čísla
+           nese Radar, Proposals i Deadlines. -->
+      <div data-p="autCisla">
+        <div class="stats divided mt2">
+          <div class="stat">
+            <div class="n tab" data-p="autNFronta">137</div>
+            <span class="lbl">In queue</span>
+          </div>
+          <div class="stat">
+            <div class="n tab" data-p="autNDnes">12</div>
+            <span class="lbl">Sent today</span>
+          </div>
+        </div>
+        <div class="stats divided mt2">
+          <div class="stat">
+            <div class="n tab" data-p="autNSchranky">3</div>
+            <span class="lbl">Mailboxes</span>
+          </div>
+          <div class="stat">
+            <div class="n tab" data-p="autNKOku">4</div>
+            <span class="lbl">To review</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Věta o dnešku. Je to odpověď na jedinou otázku, kvůli které
+           sem člověk chodí, tak stojí hned pod čísly a ne dole. -->
+      <div class="pod mt2" data-p="autVeta">Yes, 12 went out today and 137 wait in the queue.</div>
+
+      <!-- Načítání: kostra místo čísel. Neurčitá doba sítě si žádá
+           neurčitý tvar, procenta by lhala přesněji než prázdno. -->
+      <div data-p="autNacti" hidden>
+        <div class="q-kostra rada mt2"></div>
+        <div class="q-kostra rada mt2"></div>
+      </div>
+
+      <!-- Chyba čtení s důvodem. Závažnost nese plocha hlášení, slovo
+           v něm říká totéž bez barvy. -->
+      <div class="q-alert pozor mt2" data-p="autChybaBox" hidden>
+        <span class="znak" aria-hidden="true">&times;</span>
+        <span class="telo" data-p="autChyba" role="alert"></span>
+      </div>
+
+      <!-- Bez spojení. Táž kresba zásuvky jako u Leads a Sends, protože
+           je to týž stav a dvě kresby pro jednu věc by lhaly. -->
+      <div class="prazdno" data-p="autPrazdno" hidden>
+        <pre class="ascii mt2" aria-hidden="true"> _____
+|     |
+| o o |
+|_____|
+   ||
+   ||</pre>
+        <b>Connect LAutomation in Settings</b>
+        <span>Paste the project URL and the anon key there, then come back.
+          Rules below work without it.</span>
+        <div class="center mt3">
+          <button class="q-btn plny akcent" type="button" data-go="nastaveni">Open Settings</button>
+        </div>
+      </div>
+
+      <!-- BOK 1: čtyři moduly, každý svou řádkou. Číslo tady znovu
+           nestojí, to už je nahoře; řádek říká, co se za ním skrývá,
+           a vede tam. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Modules</span>
+        <div class="q-seznam mt1">
+          <button class="q-polozka klik" type="button" data-go="automation-leads">
+            <span class="telo">
+              <span class="jmeno">Leads</span>
+              <span class="druhy">the queue and where each one stands</span>
+            </span>
+          </button>
+          <button class="q-polozka klik" type="button" data-go="automation-sends">
+            <span class="telo">
+              <span class="jmeno">Sends</span>
+              <span class="druhy">today against the daily caps</span>
+            </span>
+          </button>
+          <button class="q-polozka klik" type="button" data-go="automation-accounts">
+            <span class="telo">
+              <span class="jmeno">Accounts</span>
+              <span class="druhy">which mailbox sends and when it failed</span>
+            </span>
+          </button>
+          <button class="q-polozka klik" type="button" data-go="automation-replies">
+            <span class="telo">
+              <span class="jmeno">Replies</span>
+              <span class="druhy">what came back and waits for an eye</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- BOK 2: nálezy pravidel. Naše data, ne jejich, takže se kreslí
+           i bez připojení. Řádek vede tam, kde se s nálezem dá něco
+           udělat. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Rules</span>
+        <div class="q-seznam mt1" data-p="autPravidla">
+          <div class="q-polozka">
+            <span class="telo">
+              <span class="jmeno">Ready to invoice</span>
+              <span class="druhy">a handed over job with a price and no invoice</span>
+            </span>
+          </div>
+          <div class="q-polozka">
+            <span class="telo">
+              <span class="jmeno">Silent proposal</span>
+              <span class="druhy">no answer for more than seven days</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOK 3: cesta do pipeline. Moduly umí jen číst; dávky se
+           odklepávají v jejich appce, proto sem patří odkaz, ne
+           tlačítko Odeslat. -->
+      <div class="deska-bok mt3">
+        <span class="lbl">Pipeline</span>
+        <div class="q-seznam mt1">
+          <button class="q-polozka klik" type="button" data-akce="autApp">
+            <span class="telo">
+              <span>Open LAutomation</span>
+              <span class="druhy">the sending side, /app</span>
+            </span>
+          </button>
+        </div>
+        <div class="pod mt1">Read only here. Sending stays inside LAutomation.</div>
       </div>
 
     </div>
+
+    <div class="dock"></div>
+
+    <script>
+      /* Obsluha přehledu. Proč leží v obrazovce a ne v preview/moduly/,
+         stojí v hlavičce souboru. Registruje se stejně jako modul, jen
+         o kus dřív: skript běží při rozbalení značek, tedy dřív než
+         data.js a app.js, takže se na window.Etalon.data ptá až uvnitř
+         funkcí a nikdy při registraci. */
+      (function () {
+        'use strict';
+
+        window.Etalon = window.Etalon || {};
+        window.Etalon.obrazovky = window.Etalon.obrazovky || {};
+        var O = window.Etalon.obrazovky;
+
+        function D() { return window.Etalon.data || null; }
+        function A() { return window.Etalon.app || null; }
+        function rekni(text) { var a = A(); if (a && a.rekni) a.rekni(text); }
+
+        function q(el, klic) { return el ? el.querySelector('[data-p="' + klic + '"]') : null; }
+
+        /* Zápis jen tehdy, když se text opravdu liší. kresli() běží při
+           každé změně dat kdekoliv v appce a přepis DOM naslepo shazuje
+           výběr pod prstem. */
+        function pis(el, klic, text) {
+          var x = q(el, klic);
+          if (x && x.textContent !== text) x.textContent = text;
+          return x;
+        }
+
+        function ukaz(el, klic, stav) {
+          var x = q(el, klic);
+          if (x) x.hidden = !stav;
+          return x;
+        }
+
+        /* Obsah jen když se změnil, jinak by řádky znovu najížděly při
+           každém překreslení. */
+        function slozeni(x, kod) {
+          if (!x || x.dataset.slozeno === kod) return x;
+          x.innerHTML = kod;
+          x.dataset.slozeno = kod;
+          return x;
+        }
+
+        function esc(s) {
+          return String(s === null || s === undefined ? '' : s)
+            .replace(/&/g, '&amp;').replace(/[<]/g, '&lt;')
+            .replace(/[>]/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function cislo(n) {
+          var d = D();
+          return d && d.cislo ? d.cislo(n) : String(n);
+        }
+
+        /* ---------- SPOJENÍ ----------
+           Táž půlka nastavení, jakou čte 96-lautomation.js. Bez některé
+           z půlek se číst nedá a obrazovka pak kreslí stav Nepřipojeno,
+           ne chybu. */
+        function spojeni() {
+          var d = D();
+          var l = d && d.db && d.db.nastaveni ? d.db.nastaveni.lautomation : null;
+          if (!l || typeof l !== 'object') return null;
+          var url = String(l.url || '').trim().replace(/\/+$/, '');
+          var key = String(l.key || '').trim();
+          if (!/^https:\/\/[^/]+/i.test(url) || !key) return null;
+          return { url: url, key: key };
+        }
+
+        /* ---------- POČTY ----------
+           Jeden dotaz, jedno číslo. Vrací:
+             číslo   spočítalo se
+             null    dá se zeptat jinak (400: sloupec nebo filtr chybí)
+           a hází:
+             {status: 404}  tabulka není
+             {sit: true}    na projekt se nedá dosáhnout */
+        function pocet(s, cesta) {
+          return window.fetch(s.url + cesta, {
+            headers: {
+              apikey: s.key,
+              Authorization: 'Bearer ' + s.key,
+              Prefer: 'count=exact'
+            }
+          }).then(function (r) {
+            if (r.status === 404) throw { status: 404 };
+            if (r.status === 401 || r.status === 403) throw { status: r.status };
+            if (r.status >= 400) return null;
+            var rozsah = r.headers && r.headers.get ? (r.headers.get('content-range') || '') : '';
+            var za = rozsah.split('/')[1];
+            var n = parseInt(za, 10);
+            if (isFinite(n)) return n;
+            // Bez hlavičky zbývá délka těla. Je to nejvýš limit dotazu,
+            // tedy horší odpověď, ne žádná.
+            return r.json().then(function (j) {
+              return Array.isArray(j) ? j.length : 0;
+            }, function () { return 0; });
+          }, function () {
+            throw { sit: true };
+          });
+        }
+
+        /* Nula za všechno kromě sítě. Chybějící tabulka je u tří ze
+           čtyř otázek platný stav staršího schématu, kdežto nedosažitelný
+           projekt není stav, ale porucha, a ta musí projít nahoru. */
+        function nula(e) {
+          if (e && e.sit) throw e;
+          if (e && (e.status === 401 || e.status === 403)) throw e;
+          return 0;
+        }
+
+        function nebo0(n) { return typeof n === 'number' ? n : 0; }
+
+        /* Fronta: leady mimo uzavřený stav. Starší schéma sloupec stage
+           nemá, tak se pak počítají všechny. */
+        function pocetFronty(s) {
+          return pocet(s, '/rest/v1/leads?select=id&stage=neq.CLOSED&limit=1')
+            .then(function (n) {
+              if (n !== null) return n;
+              return pocet(s, '/rest/v1/leads?select=id&limit=1');
+            }).then(nebo0);
+        }
+
+        /* Dnešek: jejich akce dneška bez zkušebních běhů. Sloupec dry_run
+           smí chybět, pak se počítají všechny akce dne. */
+        function pocetDneska(s) {
+          var d = D();
+          var den = d && d.den && d.dnes ? d.den(d.dnes()) : null;
+          if (!den) {
+            var t = new Date();
+            den = t.getFullYear() + '-' +
+              String(t.getMonth() + 1).padStart(2, '0') + '-' +
+              String(t.getDate()).padStart(2, '0');
+          }
+          var zaklad = '/rest/v1/actions?select=id&day=eq.' + den + '&limit=1';
+          return pocet(s, zaklad + '&dry_run=eq.false')
+            .then(function (n) {
+              if (n !== null) return n;
+              return pocet(s, zaklad);
+            }).then(nebo0).catch(nula);
+        }
+
+        function nactiVse(s) {
+          return Promise.all([
+            pocetFronty(s),
+            pocetDneska(s),
+            pocet(s, '/rest/v1/accounts?select=id&limit=1').then(nebo0).catch(nula),
+            pocet(s, '/rest/v1/leads?select=id&reply_needs_review=eq.true&limit=1')
+              .then(nebo0).catch(nula)
+          ]).then(function (v) {
+            return { fronta: v[0], dnes: v[1], schranky: v[2], kOku: v[3] };
+          });
+        }
+
+        /* Paměť na minutu, stejná lhůta jako v 96-lautomation.js:
+           kresli() běží při každém zápisu kamkoliv v appce a čtyři
+           dotazy na každé překreslení by byly čtyři dotazy zbytečně.
+           Podpis nese i klíč, protože dva lidé můžou mít v jednom
+           přístroji za sebou různá připojení. */
+        var STOJI = 60000;
+        var pamet = null;
+
+        function cti(s) {
+          var podpis = s.url + '|' + s.key;
+          if (pamet && pamet.podpis === podpis && Date.now() - pamet.kdy < STOJI) {
+            return pamet.slib;
+          }
+          var p = { podpis: podpis, kdy: Date.now(), slib: null };
+          p.slib = nactiVse(s).then(function (v) {
+            p.kdy = Date.now();
+            return v;
+          }, function (e) {
+            // Neúspěšné čtení se nepamatuje: příště se to zkusí znovu,
+            // třeba už jen proto, že člověk mezitím opravil klíč.
+            if (pamet === p) pamet = null;
+            throw e;
+          });
+          pamet = p;
+          return p.slib;
+        }
+
+        function vetaChyby(e) {
+          if (e && e.sit) return 'Cannot reach the project. Check the URL and the network.';
+          var s = e && e.status;
+          if (s === 404) return 'Table not found in LAutomation';
+          if (s === 401 || s === 403) return 'The anon key was rejected.';
+          if (s) return 'LAutomation answered ' + s + '.';
+          return 'The answer from LAutomation was unreadable.';
+        }
+
+        /* ---------- PRAVIDLA ----------
+           Nálezy z preview/moduly/97-pravidla.js (agent B6). Modul tady
+           v době psaní obrazovky ještě není, takže se přijímá víc tvarů
+           a žádný se nevynucuje: přehled je čtenář nálezů, ne jejich
+           majitel. Hledá se, v tomhle pořadí:
+
+             Etalon.pravidla.nalezy()   funkce vracející pole
+             Etalon.pravidla.spust()    totéž jiným jménem
+             Etalon.pravidla()          modul sám funkcí
+             Etalon.pravidla.seznam     hotové pole
+             Etalon.pravidla            pole rovnou
+
+           Z nálezu se čte jméno (jm, jmeno, nazev, titulek, id), věta
+           (veta, popis, text, druhy) a cíl (kam, go, pohled). Cíl se
+           použije jen tehdy, když taková obrazovka v appce doopravdy
+           je: nález, který ukazuje na pohled, co neexistuje, by po
+           ťuknutí nechal člověka stát na prázdnu.
+
+           Modul, který při volání spadne, se počítá stejně jako modul,
+           který tu vůbec není. Přehled o nálezech neví ani v jednom
+           z těch dvou případů a nula by v obou lhala, že je uklizeno.
+           Změřeno na sestavené appce: pravidla, která hodí výjimku,
+           nechají obrazovku stát, čtyři čísla se vykreslí a v konzoli
+           nepřibude nic. */
+        function nalezy() {
+          var P = window.Etalon.pravidla;
+          if (!P) return null;
+          var v = null;
+          try {
+            if (typeof P.nalezy === 'function') v = P.nalezy();
+            else if (typeof P.spust === 'function') v = P.spust();
+            else if (typeof P === 'function') v = P();
+            else if (Array.isArray(P.seznam)) v = P.seznam;
+            else if (Array.isArray(P)) v = P;
+          } catch (e) {
+            return null;
+          }
+          return Array.isArray(v) ? v : null;
+        }
+
+        function radekNalezu(x) {
+          if (!x || typeof x !== 'object') {
+            return '<div class="q-polozka"><span class="telo">' +
+              '<span class="jmeno">' + esc(x) + '</span></span></div>';
+          }
+          var jmeno = x.jm || x.jmeno || x.nazev || x.titulek || x.id || 'Rule';
+          var veta = x.veta || x.popis || x.text || x.druhy || '';
+          var kam = String(x.kam || x.go || x.pohled || '');
+          var jde = /^[a-z][a-z-]*$/.test(kam) &&
+            !!document.querySelector('.view[data-view="' + kam + '"]');
+          var telo = '<span class="telo">' +
+            '<span class="jmeno">' + esc(jmeno) + '</span>' +
+            (veta ? '<span class="druhy">' + esc(veta) + '</span>' : '') +
+            '</span>';
+          if (jde) {
+            return '<button class="q-polozka klik" type="button" data-go="' +
+              esc(kam) + '">' + telo + '</button>';
+          }
+          return '<div class="q-polozka">' + telo + '</div>';
+        }
+
+        function kresliPravidla(el) {
+          var n = nalezy();
+          if (n === null) {
+            // Modul pravidel ještě není. Nula by lhala, že je uklizeno,
+            // tak se místo čísla řekne, jak to je.
+            slozeni(q(el, 'autPravidla'),
+              '<div class="pod">Rules are not loaded, so nothing is being watched.</div>');
+            return;
+          }
+          slozeni(q(el, 'autPravidla'), n.length
+            ? n.map(radekNalezu).join('')
+            : '<div class="pod">Nothing to flag. Everything the rules watch is in order.</div>');
+        }
+
+        /* ---------- VĚTA O DNEŠKU ----------
+           Otázka zní "jede to dnes", ne "kolik toho je", takže odpověď
+           začíná ano nebo ne a číslo je až za ním. */
+        function vetaDneska(p) {
+          if (p.dnes > 0) {
+            return 'Yes, ' + cislo(p.dnes) + ' went out today and ' +
+              cislo(p.fronta) + ' wait in the queue.';
+          }
+          if (p.fronta > 0) {
+            return 'Not yet today, ' + cislo(p.fronta) + ' wait in the queue.';
+          }
+          return 'Nothing to do today, the queue is empty.';
+        }
+
+        function kresliCisla(el, p) {
+          pis(el, 'autNFronta', cislo(p.fronta));
+          pis(el, 'autNDnes', cislo(p.dnes));
+          pis(el, 'autNSchranky', cislo(p.schranky));
+          pis(el, 'autNKOku', cislo(p.kOku));
+          pis(el, 'autVeta', vetaDneska(p));
+          ukaz(el, 'autCisla', true);
+          ukaz(el, 'autVeta', true);
+        }
+
+        function chip(el, pripojeno) {
+          var c = q(el, 'autChip');
+          if (c) {
+            c.classList.toggle('uspech', pripojeno);
+            c.classList.toggle('varovani', !pripojeno);
+          }
+          pis(el, 'autChipText', pripojeno ? 'Connected' : 'Not connected');
+        }
+
+        /* Poslední známá odpověď. Díky ní se při překreslení nekreslí
+           kostra znovu, jen když se čte poprvé. */
+        var posledni = null;
+        var poslednizdroj = '';
+
+        function kresli(el) {
+          // Pořadník: kresli() běží při každé změně dat, odpověď ze sítě
+          // jde asynchronně. Stará odpověď starého kola se nesmí dostat
+          // na obrazovku přes novější kolo, takže si každé kolo vytiskne
+          // své číslo a výsledek se použije jen tehdy, když číslo sedí.
+          var tah = String((parseInt(el.dataset.tah, 10) || 0) + 1);
+          el.dataset.tah = tah;
+
+          // Pravidla jsou naše data a na LAutomation nestojí, tak se
+          // kreslí první a vždycky.
+          kresliPravidla(el);
+
+          var s = spojeni();
+          chip(el, !!s);
+
+          var zdroj = s ? s.url + '|' + s.key : '';
+          if (zdroj !== poslednizdroj) {
+            poslednizdroj = zdroj;
+            posledni = null;
+            pamet = null;
+          }
+
+          if (!s) {
+            ukaz(el, 'autCisla', false);
+            ukaz(el, 'autVeta', false);
+            ukaz(el, 'autNacti', false);
+            ukaz(el, 'autChybaBox', false);
+            ukaz(el, 'autPrazdno', true);
+            return;
+          }
+
+          ukaz(el, 'autPrazdno', false);
+          ukaz(el, 'autChybaBox', false);
+          if (posledni) {
+            kresliCisla(el, posledni);
+          } else {
+            // Ukázková čísla z fragmentu se v appce nesmí ani mihnout,
+            // tak jde blok pryč a na jeho místo kostra.
+            ukaz(el, 'autCisla', false);
+            ukaz(el, 'autVeta', false);
+            ukaz(el, 'autNacti', true);
+          }
+
+          cti(s).then(function (p) {
+            if (el.dataset.tah !== tah) return;
+            posledni = p;
+            ukaz(el, 'autNacti', false);
+            kresliCisla(el, p);
+          }, function (e) {
+            if (el.dataset.tah !== tah) return;
+            posledni = null;
+            ukaz(el, 'autNacti', false);
+            ukaz(el, 'autCisla', false);
+            ukaz(el, 'autVeta', false);
+            var veta = vetaChyby(e);
+            ukaz(el, 'autChybaBox', true);
+            pis(el, 'autChyba', veta);
+            rekni(veta);
+          });
+        }
+
+        O['automation'] = {
+          sestav: function (el) {
+            el.addEventListener('click', function (e) {
+              var t = e.target.closest('[data-akce]');
+              if (!t || t.dataset.akce !== 'autApp') return;
+              var s = spojeni();
+              if (!s) { rekni('Connect LAutomation in Settings.'); return; }
+              // Adresa se doplní o /app, tedy o tu stranu pipeline, kde
+              // se dávky odklepávají. Odesílání zůstává tam.
+              window.open(s.url + '/app', '_blank', 'noopener');
+            });
+          },
+
+          kresli: kresli
+        };
+      })();
+    </script>
+
   </div>
 </div>

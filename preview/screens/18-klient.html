@@ -68,8 +68,14 @@
 
   /* Pruh tepla vztahu drží odsazení hlavy karty, tedy 12 z HeroUI, ne
      16 z etalonu: kdyby si vzal svoje, nesrovnal by se s medailonkem
-     nad sebou. */
-  .s-klient .vztah { margin: 0 12px 12px; }
+     nad sebou.
+
+     ŠÍŘKA auto ze stejného důvodu jako na Klientech (17-klienti.html):
+     knihovní .q-pruh má width: 100 % (knihovna.css:1183), takže pruh
+     s okraji 12 plus 12 měřil 394 bodů v kartě široké 370 a karta mu
+     těch 24 bodů uřízla. Naměřeno bránou preview/mezery.js jako
+     "div.q-karta o 24 b" na 402, 1440 i 1920; po přepsání nula. */
+  .s-klient .vztah { margin: 0 12px 12px; width: auto; }
 
   /* Tělo karty je .q-karta-telo z knihovny. Od hlavy ho dělí vlasová
      linka, ne druhá plocha. Pořadí oddělování drží doktrína

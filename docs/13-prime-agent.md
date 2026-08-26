@@ -369,7 +369,10 @@ zapsal na disk. Tři důsledky, každý sám o sobě dost špatný:
   právo měnit tajemství repozitáře. To by byla ta nejhorší kombinace
   v celém Lovci: proces, který čte cizí web, s právem měnit tajemství.
 - **Podmínky.** Předplatné je pro práci člověka v nástroji, ne pro robota,
-  který běží v pondělí ve čtyři ráno bez dozoru.
+  který běží šestkrát denně bez dozoru. (Do 26. srpna tady stálo "v pondělí
+  ve čtyři ráno" podle komentáře v `lovec.yml`; podle cronu v tomtéž
+  souboru je to `7 */4 * * *`, tedy šest běhů denně, a proti předplatnému
+  to mluví ještě víc.)
 
 **3. Nebylo by to zadarmo, a to je ten hlavní důvod.** Dokumentace Prime
 Agenta to říká rovnou: použití předplatného Claude Pro nebo Max z nástroje

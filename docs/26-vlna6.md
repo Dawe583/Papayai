@@ -3,15 +3,15 @@
 Zadání od Davida z 23. srpna večer, celé:
 
 1. **Ruční faktura** pro jakéhokoli klienta, bez procházení procesem Jobs.
-2. **Ruční výdaje** v Cash — zápis vlastních nákladů.
+2. **Ruční výdaje** v Cash: zápis vlastních nákladů.
 3. **Daleko víc animací a efektů** v Radar, Cash, Jobs, Runway a dalších;
    nevyužité místo a divná kompozice (Pending zvlášť) se mají překopat.
 4. **Daleko lepší grafy**, které měly být od začátku.
-5. **Liquid glass místo flat mode** — na CELOU appku, precizně; dosavadní
+5. **Liquid glass místo flat mode**: na CELOU appku, precizně; dosavadní
    změny jsou podle Davida na oko skoro neviditelné, Home se skoro
    nezměnila. Změna musí být vidět na první pohled.
 6. **Report** má být vymakaný dokument, ne textové pole ke zkopírování.
-7. **Animované ikony** — radar má mít pohybující se paprsek, totéž
+7. **Animované ikony**: radar má mít pohybující se paprsek, totéž
    ostatní sekce; smí se využít hotová řešení z webu (framer/motion).
 8. **Research zakázek**: najít aspoň 10 reálných a zapsat je do Radaru.
 9. Stáhnout si nástroje/skills pro frontend a backend práci.
@@ -37,7 +37,7 @@ soubor.
 - Kontrastní brána musí zůstat na nule: text nese plnou tuš, tint skla
   se ladí podle měření check.js.
 
-## G2: Cash — výdaje a ruční faktura (20-penize.js, data.js, 09-kasa.html, 15-faktura.html)
+## G2: Cash, výdaje a ruční faktura (20-penize.js, data.js, 09-kasa.html, 15-faktura.html)
 
 - **Výdaje**: tlačítko Add expense na Cash (blok nákladů) → dialog
   (částka, co, kategorie chipem, datum, opakuje se měsíčně?) → db.naklady
@@ -52,15 +52,15 @@ soubor.
 
 ## G3: Radar a Pending překopány (90-radar.js, 95-outreach.js, 26-radar.html, 20-sliby.html)
 
-- **Radar**: animovaná značka — paprsek se otáčí (conic-gradient maska,
+- **Radar**: animovaná značka: paprsek se otáčí (conic-gradient maska,
   rotace 4 s lineárně, běží pořád), nálezy blikají tečkou při příchodu.
   Kompozice: velký paprskový kotouč jako hlavní čtení vlevo, nálezy
   vpravo, boky do třetí dráhy; žádné prázdné sloupce.
-- **Pending**: celá nová kompozice — hlavní číslo, dvě polohy voliče
+- **Pending**: celá nová kompozice: hlavní číslo, dvě polohy voliče
   jako dvě karty vedle sebe (Promises | Proposals), Dnešek jako pás
   úkolů s odškrtáváním, žádné divné mezery.
 - Animace: řádky přijíždějí po lamelách, čísla count-up, karty zvednutí
-  pod ukazovátkem — vše ze systému, žádné nové doby.
+  pod ukazovátkem, vše ze systému, žádné nové doby.
 
 ## G4: Jobs, Runway a Home (10-cas.js, 60-vyhled.js, 08-prehled.js, fragmenty)
 

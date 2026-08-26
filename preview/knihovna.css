@@ -585,7 +585,30 @@
 }
 .q-chip .smaz.je-najeti { opacity: 1; background: var(--dotek); }
 
-.q-chip.klik { cursor: pointer; position: relative; }
+/* CÍL DOTYKU KLIKACÍHO ŠTÍTKU, dvě opravy z 26. srpna 2026, obě naměřené
+   bránou preview/projdi.js (zkouška "cíle dotyku drží 44 bodů napříč
+   appkou"), která na nich padala: volič Who na Nové zakázce dával prstem
+   40 na 24 a třikrát 45 na 24 bodů místo 44.
+
+   1. OŘEZ SNĚDL PSEUDOPRVEK. .q-chip má overflow: hidden, a ten ořezával
+      i ::after níž, tedy tu neviditelnou čtyřiačtyřicítku navíc; naměřeno
+      44px v getComputedStyle a 24 bodů pod prstem. Ořez na klikacím
+      štítku nic nedrží: přes všech 42 viditelných štítků appky na 402
+      i na 1440 se scrollWidth rovná clientWidth, tedy vodorovně
+      nepřerůstá obsah vnitřek ani jednou, a svisle přerůstal jenom ten
+      pseudoprvek sám. Neklikacímu štítku ořez zůstává, ten je popisek
+      stavu a delší bývá.
+
+   2. ŠTÍTEK UŽŠÍ NEŽ PRST. Chip "Max" měří 40 bodů a stojí přesně na
+      levé hraně rolující plochy .stage (obojí na x=16, app.css). Cíl se
+      měří od těžiště prvku ven, takže vlevo od těžiště je k dispozici
+      20 bodů a víc jich pseudoprvek dostat nemůže: .stage má overflow
+      auto a všechno pod x=16 uřízne. Změřeno na čtyřech tvarech ::after
+      (44, 48 a 52 bodů široký, na střed i od kraje) a nejvíc, co daly,
+      bylo 43 bodů. Jediné, co zbývá, je dolní mez šířky na samotném
+      štítku; kresba se tím mění o čtyři body u jednoho chipu ze čtyřiceti
+      dvou, ostatní klikací štítky jsou širší a nehnou se. */
+.q-chip.klik { cursor: pointer; position: relative; overflow: visible; min-width: var(--dotyk); }
 .q-chip.klik::after {
   content: "";
   position: absolute;
@@ -1320,6 +1343,20 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 .q-kostra.text { height: 1.2em; border-radius: var(--r-s); transform: scale(1, 0.6); }
 .q-kostra.kolo { border-radius: var(--r-plny); }
 .q-kostra.obdelnik { border-radius: var(--r-s); }
+/* Kostra za CELY RADEK SEZNAMU. Není to nová varianta, je to ta, kterou
+   appka kreslí od vlny 8: LAutomation čeká na cizí REST a místo řádků
+   drží tři takové obdélníky (screens/38-automation-leads.html:61 a
+   39-automation-sends.html:63). Do dneška si výšku psala každá z těch
+   dvou obrazovek sama, týmiž čísly, takže knihovna o vlastní součástce
+   nevěděla. Změřeno v Chromiu na 402 bodech: 44 na 370, odstup 4,
+   podklad rgba(0,0,0,0.04), puls 2 s.
+   44 NENÍ VKUS: kostra stojí za řádkem seznamu, a řádek se ťuká, tedy
+   drží cíl dotyku (03-design.md, Přístupnost bod 9). Odstup 4 je půl
+   jednotky schválně, protože mezi kostrami není mezera obsahu, ale
+   spára; se šestnácti by ze tří pruhů byly tři karty.
+   Rádius žádný, tedy MUI variant rectangular: zaoblený obdélník
+   (.obdelnik) tvrdí, že pod ním je karta, a pod řádkem seznamu není. */
+.q-kostra.radek { height: 44px; margin-bottom: 4px; }
 @keyframes q-puls { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
 .q-kostra.vlna { position: relative; overflow: hidden; animation: none; }
 .q-kostra.vlna::after {
@@ -1938,6 +1975,16 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 .q-osa-obsah { padding-bottom: var(--s2); min-width: 0; }
 .q-osa-obsah .cas { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
 .q-osa-obsah .co { font-size: var(--t5); line-height: var(--t5-lh); }
+/* Třetí řádek obsahu, tedy věta pod událostí. Osa na GitHubu ji kreslí
+   od vlny 6 (screens/32-github.html:733, kdo PR poslal a kdo ho
+   posuzoval) a musela si ji napsat sama, protože .sub je v etalon.css
+   vázané na .item a osa .item nemá ani mít nemá; ten místní zápis to
+   říká rovnou. Je to tedy vlastnost rodiny, ne obrazovky, a patří sem.
+   Táž velikost a tuš jako podřádek seznamu, tedy T6 a ink 3: hierarchie
+   uvnitř osy je čas, událost, poznámka, a poznámka je nejtišší.
+   Číselně se to s místním zápisem shoduje, takže se na GitHubu nic
+   nepřekreslí; jeho kopie smí odejít, az na ten soubor někdo sáhne. */
+.q-osa-obsah .sub { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
 
 /* ============================================================
    KLÁVESA, KÓD, ÚTRŽEK

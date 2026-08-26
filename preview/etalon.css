@@ -4144,77 +4144,19 @@ textarea.psaci { resize: none; line-height: 1.55; }
   animation: najezd var(--t-lamela, 0.28s) var(--ease) var(--probuzeni) both;
 }
 
-/* SKENOVACÍ LINKA, vlna 8 (docs/27-vlna8.md, oddíl 6). Pixelová řada,
-   která jede shora dolů a říká, že přístroj při probouzení prohledává
-   sám sebe. Krytí 0.03 je pod prahem vědomí: čte se koutkem oka, jako
-   aurora, se kterou sdílí výjimku ze stropu doktríny (nekonečná
-   ambientní smyčka). Transform, ne top: animace rozvržení by tři
-   vteřiny přepočítávala desku. Záloha je tuš Dne natvrdo pro
-   prohlížeče bez relativních barev; druhá deklarace ji přebarví na
-   token inkoutu s krytím 0.03 tam, kde ten zápis projde. */
-.start.probouzeni::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(17, 17, 17, 0.03) 30% 70%, transparent);
-  background: linear-gradient(90deg, transparent, rgb(from var(--ink) r g b / 0.03) 30% 70%, transparent);
-  animation: start-sken 3s linear infinite;
-}
-@keyframes start-sken {
-  from { transform: translateY(-2px); }
-  to   { transform: translateY(100vh); }
-}
-
-/* OBĚŽNÉ DRÁHY, vlna 8 (docs/27-vlna8.md, oddíl 6). Dvě soustředné
-   kružnice kolem medailonu, po každé jedna tečka o osmi bodech.
-   Dráha je hrana 1 px v barvě auroy s krytím 0.25, tečka plná tuše;
-   otáčí se celý pseudoprvek, takže tečka obíhá bez jediného uzlu
-   navíc. Tečka sedí na horní hraně dráhy se středem 4 px pod okrajem:
-   celá uvnitř boxu, protože pozadí za něj neleze. Doby 6 a 9 s proti
-   sobě se potkají každých 18 s, takže pohled neklesne do jednotného
-   rytmu. Náběh dělá nejezd ze stejného důvodu jako u .beh: součástky
-   se zpožděním delším, než je obvyklý start, se při rychlém náběhu
-   nestihnou ukázat vůbec. */
-.start.probouzeni .medallion::before,
-.start.probouzeni .medallion::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  background-image: radial-gradient(circle, var(--ink) 0 4px, transparent 4px);
-  background-size: 8px 8px;
-  background-position: 50% 0;
-  background-repeat: no-repeat;
-  animation:
-    najezd var(--t-lamela, 0.28s) var(--ease) var(--probuzeni) both,
-    spin 6s linear var(--probuzeni) infinite;
-}
-.start.probouzeni .medallion::before {
-  inset: -8px;
-  /* Záloha je token auroy tak, jak je; relativní barvu umí až novější
-     prohlížeč a ten dorazí krytí na 0.25 ze zadání. */
-  border: 1px solid var(--aurora-a);
-  border-color: rgb(from var(--aurora-a) r g b / 0.25);
-}
-.start.probouzeni .medallion::after {
-  inset: -28px;
-  border: 1px solid var(--aurora-b);
-  border-color: rgb(from var(--aurora-b) r g b / 0.25);
-  animation:
-    najezd var(--t-lamela, 0.28s) var(--ease) var(--probuzeni) both,
-    spin 9s linear var(--probuzeni) infinite reverse;
-}
-.start.probouzeni .medallion .face {
-  width: 73px;
-  height: 73px;
-}
 /* BAREVNÁ PAPAJA NA STARTU A ZÁMKU, vlna 7. Kotouč --ink se tu NECHÁVÁ
    jen v liště; na splashi a zámku plod stojí sám na pozadí, jak to má
    Apple splash: ovoce, jméno, tenký průběh. Bez kotouče papaja
-   nepřetéká tmavý kruh a barvy plodu vyniknou. */
+   nepřetéká tmavý kruh a barvy plodu vyniknou.
+
+   ÚKLID 26. srpna 2026 (docs/28-main-dodelani.md, oddíl 3.3). Nad
+   tímhle pravidlem stál druhý zápis selektoru
+   .start.probouzeni .medallion .face, který dával 73 bodů. Vyhrával
+   ten zdejší, protože obě pravidla mají stejnou váhu a rozhoduje
+   pořadí. Změřeno nad sestavenou appkou se zadrženým zákrytem #start:
+   .face má 96 na 96 bodů na 402 na 874 i na 1440 na 900. Mrtvý zápis
+   proto šel pryč. Zámek si své pravidlo drží dál, tedy se ho úklid
+   nedotkl. */
 .start.probouzeni .medallion,
 .zamek .medallion {
   background: transparent;
@@ -4225,15 +4167,36 @@ textarea.psaci { resize: none; line-height: 1.55; }
   width: 96px;
   height: 96px;
 }
-.start.probouzeni .medallion .face > svg,
-.zamek .medallion .face > svg {
-  width: 72px;
-  height: 72px;
-}
+/* ÚKLID 26. srpna 2026: tady stálo
+   .start.probouzeni .medallion .face > svg, .zamek .medallion .face > svg
+   se 72 body a nekreslilo to ani na jedné z těch dvou obrazovek.
+   Startu bere svg pravidlo o necelou stovku řádků níž (příchod a dech),
+   zámku ho bere app.css:290, a ta vrstva se v build.py skládá az za
+   etalon.css. Změřeno na obou koncích: start 64 na 64, zámek po
+   nasazení třídy .on taky 64 na 64. V galerii se pravidlo nechytne
+   vůbec, protože nahled/index.html žádný prvek .zamek nemá, jen
+   přepínač s data-klic="zamek". Celý zápis proto šel pryč; kdo bude
+   velikost papaje na zámku měnit, mění app.css, ne tenhle soubor. */
 /* OBĚŽNÉ DRÁHY, vlna 8 (docs/27-vlna8.md, oddíl 6): dvě kružnice
    v barvách auroy, na každé jedna tečka, otáčejí se proti sobě.
    Čistě CSS: tečka je radial-gradient pozadí na ohraničeném kruhu,
-   otáčí se celý prvek, takže se skládá na grafické kartě. */
+   otáčí se celý prvek, takže se skládá na grafické kartě.
+
+   ÚKLID 26. srpna 2026 (docs/28-main-dodelani.md, oddíl 3.3). Vlna 8
+   napsala tenhle selektor dvakrát a nad ním stála druhá verze: dráhy
+   na insetu -8 a -28 bodů, tečka jako dlaždice background-image v tuši
+   a otáčení klíčovými snímky spin s náběhem najezd. Kaskádou nevyhrála
+   ani v jedné vlastnosti. Obě verze mají stejnou váhu, takže rozhodlo
+   pořadí a poslední zápis přebil i to, co ten první nastavoval sám za
+   sebe, protože background i border šly zkratkou.
+
+   Nehádalo se, měřilo se. Nad sestavenou appkou, se zákrytem #start
+   zadrženým v DOM, vrací getComputedStyle na obou rozměrech (402 na
+   874 i 1440 na 900) tohle: ::before animation-name start-obeh, doba
+   6 s, inset -18 bodů, 138 na 138; ::after start-obeh, 9 s, reverse,
+   inset -38 bodů, 178 na 178. Jméno spin ani najezd se na těch dvou
+   pseudoprvcích neobjevilo v žádném z osmi změřených snímků. Proto šel
+   mrtvý zápis pryč celý a otisky snímků se nezměnily ani o bit. */
 .start.probouzeni .medallion::before,
 .start.probouzeni .medallion::after {
   content: "";
@@ -4261,8 +4224,24 @@ textarea.psaci { resize: none; line-height: 1.55; }
 @keyframes start-obeh {
   to { transform: rotate(360deg); }
 }
-/* SCANLINE: jednopixelová linka jedoucí shora dolů, krytí 0.03.
-   Futuristický nádech bez plakátu; v plochém režimu zmizí s aurorou. */
+/* SCANLINE: pruh vysoký desetinu desky, který jede shora dolů se
+   světlem 0.04 uprostřed. Futuristický nádech bez plakátu; v plochém
+   režimu zmizí s aurorou.
+
+   ÚKLID 26. srpna 2026: druhý zdvojený selektor téhle vrstvy, i se
+   svými klíčovými snímky. Ten dřívější zápis kreslil řadu vysokou
+   1 bod vodorovným přechodem v tuši a jel translateY. Vyhrál tenhle,
+   zase jen pořadím. Změřeno: .start.probouzeni::after má výšku 87,39
+   bodu na telefonu a 90 bodů na stole, tedy desetinu desky, pozadí je
+   svislý přechod s bílou 0.04 a klíčové snímky start-sken hýbou
+   vlastností top. Popis nad pravidlem přitom mluvil o lince za 1 bod
+   a krytí 0.03, což byl text toho mrtvého zápisu; opravuje se na to,
+   co appka doopravdy kreslí.
+
+   Že se hýbe top a ne transform, je věc, kterou tenhle úklid
+   NEOPRAVUJE. Mazal se mrtvý zápis, živý se nechal, jak je; výměna
+   animace rozvržení za transform je změna vzhledu i výkonu a patří do
+   vlastní vlny s vlastním měřením. */
 .start.probouzeni::after {
   content: "";
   position: absolute;
@@ -4279,10 +4258,6 @@ textarea.psaci { resize: none; line-height: 1.55; }
 body.plochy .start.probouzeni .medallion::before,
 body.plochy .start.probouzeni .medallion::after,
 body.plochy .start.probouzeni::after { display: none; }
-.start.probouzeni .medallion .ring {
-  -webkit-mask: radial-gradient(circle, transparent 0 46px, #000 47px);
-  mask: radial-gradient(circle, transparent 0 46px, #000 47px);
-}
 .start.probouzeni .medallion .logo {
   width: 36px;
   height: 36px;
@@ -4330,7 +4305,14 @@ body.plochy .start.probouzeni::after { display: none; }
   to   { background-position: 140% 0, 0 0; }
 }
 /* Vroubkování je maska s dírou uprostřed. Poloměr díry drží stejný
-   poměr ke kotouči jako v liště, tedy dvě třetiny. */
+   poměr ke kotouči jako v liště, tedy dvě třetiny.
+
+   ÚKLID 26. srpna 2026: třetí zdvojený selektor téhle vrstvy. Ten
+   dřívější zápis stál o padesát řádků výš, tedy hned pod plochým
+   režimem, dával masce díru 46 az 47
+   bodů a žádnou animaci. Vyhrál zdejší: změřeno mask-image
+   radial-gradient s dírou 34 az 35 bodů a animation-name spin, doba
+   1,1 s, zpoždění 0,24 s. Mrtvý zápis šel pryč. */
 .start.probouzeni .medallion .ring {
   -webkit-mask: radial-gradient(circle, transparent 0 34px, #000 35px);
   mask: radial-gradient(circle, transparent 0 34px, #000 35px);

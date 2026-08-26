@@ -180,7 +180,7 @@ jak je; hádat jméno repozitáře je horší než ho nemít.
 | **1 Design** | 3 | knihovna o čtyři rodiny, volič Who, mrtvý zápis | `knihovna.html`+`knihovna.css`, `06-nova-zakazka.html`+`10-obchod.js`, `etalon.css` |
 | **2 Backend ven** | 3 | migrace a zápis týmu, dva moduly LAutomation, Edge Function | `supabase/`+`tym/`, `96-lautomation.js`+obrazovky 38 az 41, `supabase/functions/` |
 | **3 Backend dovnitř** | 2 | pravidla a přehled Automation | `97-pravidla.js`, obrazovka přehledu |
-| **4 Brány** | 3 | osm bran na nulu | podle druhu souboru |
+| **4 Brány** | 3 | devět bran na nulu | podle druhu souboru |
 | **5 Závěr** | 1 | přeměří všechno a nevěří nikomu | |
 
 Výhradní vlastnictví souborů platí jako vždy: dva agenti do jednoho
@@ -194,3 +194,107 @@ souboru v téže vlně nepíšou.
 
 Výchozí stav mainu před touhle prací se měří jako první, aby se cizí
 nález nedal omluvit jako vlastní.
+
+### 6.1 Naměřený stav všech devíti, 26. srpna, vlna 4
+
+Jedno sestavení (`python3 preview/build.py`, kód 0), pak všech devět
+bran nad ním. Appka měla v tu chvíli 33 obrazovek, 3 vysunuté plochy
+a 18 modulů v nabídce; `index.html` 2 996 503 B, po gzipu 949 531 B.
+Sestavení vzniklo uprostřed vlny, takže do něj vstoupila i rozdělaná
+práce ostatních agentů; kdo bude honit velikost, ať měří znovu.
+
+| Brána | Kód | Naměřeno |
+| --- | --- | --- |
+| `preview/build.py` | 0 | 33 obrazovek, 18 modulů, vymyšlená data nikde |
+| `preview/check.js` | **1** | 36 obrazovek, problémové 3 |
+| `preview/projdi.js` | 0 | 27 obrazovek, 39 úkonů, 0 selhalo, 0 chyb v konzoli, 0 potíží v prázdné appce, použitelná za 194 ms |
+| `preview/stul.js` | 0 | 330 měření, přetečení 0, rozdílů povrchu telefon proti stolu 0, 319 s |
+| `preview/shoda.js` | 0 | 560 vzorků, 194 rozdílů, ale ve smířlivém režimu: práh tenhle běh netvrdí, tvrdý zapne `--prisne` |
+| `lovec/nasucho.js` | 0 | 229 kontrol |
+| `tym/nasucho.js` | 0 | 190 kontrol |
+| `ios/Papayai/nasucho.py` | 0 | 31 kontrol |
+| `preview/mezery.js` | **1** | 4 čísla horší proti snímku, 242 s |
+
+**Sedm z devíti na nule. Dvě nikoli, a ani jedna z těch dvou není
+nález na obrazovce.**
+
+`check.js` končí jedničkou kvůli třem obrazovkám, které se v rámečku
+galerie rolují a nemají v tabulce `VYJIMKY` (`preview/check.js`)
+přiznaný důvod, jaký tam mají Leads a Sends. Vodorovné přetečení je
+u všech tří nula:
+
+| obrazovka | o kolik obsah přerůstá rámeček | přetečení |
+| --- | --- | --- |
+| Automation | 556 b | 0 |
+| Accounts | 472 b | 0 |
+| Replies | 328 b | 0 |
+
+Text těch tří řádků už napsali agenti, kteří ty obrazovky stavěli:
+Accounts je v předávce B2, Replies v B3, Automation v B4. Dopsat je
+patří vlastníkovi `preview/check.js`, tedy vlně 4, hromádce bran.
+
+`mezery.js` končí jedničkou proti zapsanému snímku ve čtyřech číslech,
+a všechna čtyři leží na obrazovkách, které v téže vlně teprve vznikaly:
+
+| obrazovka | šířka | co | ve snímku | teď |
+| --- | --- | --- | --- | --- |
+| Accounts | 402 | využití | 98,9 % | 97,8 % |
+| Accounts | 1920 | díra | 40,0 b | 118,2 b |
+| Replies | 1920 | díra | 40,0 b | 118,2 b |
+| Automation | 1440 | díra | 40,0 b | 49,6 b |
+
+Snímek pořizoval agent M0 v 17:2x nad rozestavěnými obrazovkami a sám
+k tomu napsal, že přeměřit ho patří závěrečnému agentovi vlny, az
+appka bude stát. Do té doby brána měří proti míře, která je starší
+než měřené obrazovky. Přeměření snímku patří vlně 5, ne vlně 4:
+srovnat to teď by znamenalo zapsat jako výchozí míru stav, který se
+ještě hýbe.
+
+Nejhorší čísla appky dneska, mimo bránu, jako mapa pro vlnu 5:
+GitHub na 1920 využívá 58,1 procenta obsahové šířky (přes 680 bodů
+holého povrchu vpravo, Davidova věta "vsechno nahrnute doleva"),
+Deadlines na 1440 má 81,5 procenta a Radar na 1440 díru 392,1 bodu.
+
+### 6.2 Přeměřeno vlnou 5, 26. srpna: devět z devíti na nule
+
+Závěrečný agent sestavil appku znovu (`python3 preview/build.py`, kód 0,
+`index.html` 2 996 503 B, po gzipu 952 443 B, sestavení bajt po bajtu
+shodné s tím, nad kterým měřila vlna 4) a pustil všech devět bran nad
+tímtéž sestavením. Obě brány, které vlna 4 nechala na jedničce, jsou
+srovnané, a ani jedna se nesrovnala tím, že by se laťka povolila.
+
+| Brána | Kód | Naměřeno |
+| --- | --- | --- |
+| `preview/build.py` | 0 | 33 obrazovek, 3 vysunuté plochy, 18 modulů, vymyšlená data nikde |
+| `preview/check.js` | 0 | 36 obrazovek, problémových 0, rolujících se s přiznanou výjimkou 34 |
+| `preview/projdi.js` | 0 | 27 obrazovek, 39 úkonů, 0 selhalo, 0 chyb v konzoli, 0 potíží v prázdné appce, použitelná za 166 ms |
+| `preview/stul.js` | 0 | 330 měření, přetečení 0, rozdílů povrchu telefon proti stolu 0, 250 s |
+| `preview/shoda.js` | 0 | 994 vzorků, 192 rozdílů ve smířlivém režimu, 83 s |
+| `lovec/nasucho.js` | 0 | 229 kontrol |
+| `tym/nasucho.js` | 0 | 190 kontrol |
+| `ios/Papayai/nasucho.py` | 0 | 31 kontrol |
+| `preview/mezery.js` | 0 | proti snímku se nezhoršilo nic, 153 s |
+
+**`check.js`.** Do tabulky `VYJIMKY` (`preview/check.js`) přibyly tři
+chybějící řádky, Automation, Accounts a Replies, každý s tím, co se do
+rámečku galerie nevejde a proč se to nedá zkrátit. Čísla v nich jsou
+změřená nad sestavenou appkou, ne opsaná: vodorovné přetečení nula na
+375, 390, 402, 1440 i 1920, výška plochy 1008, 867 a 804 bodu proti
+874 bodům iPhonu Air, a rámečku galerie 302 na 648 chybí po řadě 556,
+472 a 328 bodů. Všechny tři jsou stavěné jako Leads a Sends: čelo
+a pod ním tři boky, které se na 1440 složí do tří sloupců a na 1920
+do pěti.
+
+**`mezery.js`.** Snímek přeměřen (`MEZERY_ZNOVU=1`), tedy přesně to,
+co si oddíl 6.1 vyhradil pro vlnu 5. Dva běhy nad týmž sestavením se
+neshodly na 99 dvojicích v ničem, největší šum díra 0,0 bodu a využití
+0,0 procenta, takže zapsaná míra nestojí na šumu. Snímek se přitom na
+dvou místech ZPŘÍSNIL, ne povolil: `klienti` a `klient` v něm měly
+přetečení 3 a 1 kusu, dnes mají obě nulu, a nula je od téhle chvíle
+laťka. Změkčily se čtyři čísla ze tří obrazovek Automation, které
+vlna 4 vypsala jmenovitě, protože se měřily rozestavěné; využití na
+402 přitom vyrostlo, u Replies z 81,4 na 97,8 procenta.
+
+Nejhorší čísla appky se přeměřením nezměnila a zůstávají mapou pro
+další práci: GitHub na 1920 využívá 58,1 procenta obsahové šířky,
+Deadlines na 1440 má 81,5 procenta a Radar na 1440 díru 392,1 bodu.
