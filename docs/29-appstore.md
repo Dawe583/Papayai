@@ -139,14 +139,75 @@ argumentuje jako nedostatečnými a přinesly by APNs, entitlement a další
 "collect" definuje jako odeslání dat z přístroje; data, která ho neopustí,
 se nevykazují. Hlásí se jen to, co jde do Supabase.
 
-## 7. Kompozice a zarovnání
+## 7. Kompozice a zarovnání. Deset pravidel, devět z nich dnes padá
 
-Druhá půlka zadání. Řídí se samostatným průzkumem a jeho deseti měřitelnými
-pravidly; ta se zapíšou jako brána, ne jako doporučení. Vlna dostane tvar
-až podle nich, aby se čísla nevymýšlela od stolu.
+Průzkum osm předních rozhraní ZMĚŘIL v prohlížeči (Linear, Stripe, Vercel,
+Notion, Radix, Tailwind, MUI, shadcn) a proti nim změřil Papayai. Čísla níž
+jsou naměřená, ne opsaná z článků.
 
-Jedno pravidlo platí bez ohledu na průzkum, protože ho David řekl přímo:
-**mezi plochami musí být vidět mezera.** Nalepené karty jsou vada.
+### 7.1 Proč věci vypadají nalepené, a je na to zákon
+
+**Pure Distance Law** (Kubovy a Wagemans 1995): seskupování podle blízkosti
+nezávisí na absolutní vzdálenosti, ale na POMĚRU vzdáleností. Správná
+měřená veličina tedy není "kolik bodů je mezi kartami", ale **poměr vnější
+mezery k největšímu vnitřnímu odsazení**. Když klesne k jedné, oko přestane
+vědět, co k čemu patří.
+
+Apple to má v HIG jako jediné číslo o odstupech v celém dokumentu: **12
+bodů kolem prvku s rámečkem, 24 bodů kolem prvku bez rámečku.** Nakreslená
+hranice nahradí polovinu potřebné mezery.
+
+Naměřeno: Vercel 2,2. Linear 1,25 az 1,33. Notion 0,7 az 0,9 (spodní hrana,
+drží to jen dvoubodovým rámem). Papayai medián 1,5, ale **nejhůř 0,5** na
+Clients na 402: karty jsou 8 bodů od sebe a 15 bodů od obsahu uvnitř. Přesně
+to David popisuje jako nalepené.
+
+**Vnitřní odsazení se musí měřit k INKOUSTU, ne z padding.** Naměřeno, že
+u Vercelu, Notionu i Stripu je padding na kartě nula a odsazení nese vnořený
+obal. Měřit padding proto vrátí nulu tam, kde je opticky 26 bodů.
+
+### 7.2 Deset pravidel
+
+| # | jméno | laťka | čím doloženo |
+| --- | --- | --- | --- |
+| 1 | **proximita** | poměr vnější mezery k vnitřnímu odsazení **≥ 1,0** u plochy s hranicí, **≥ 1,5** bez hranice | Apple 12/24, Pure Distance Law, Vercel 2,2, Linear 1,3 |
+| 2 | **žebřík** | každá svislá mezera ze sady 8, 16, 24, 40, 48, 72 ± 0,5 | MUI 8n, M3 8 dp, Radix 4 az 64 |
+| 3 | **osy** | **≤ 5** svislých os mimo mřížky a tabulky, a **nula** téměř-os v pásmu 0,5 az 4,0 bodu | medián osmi rozhraní 4,5 osy |
+| 4 | **číslice** | 100 procent číselných políček tabulkových | Space Grotesk má jedničku o 3 body užší, čtyřmístné číslo se posune až o 9 |
+| 5 | **rastr řádky** | proklad je násobek 4, velikostí písma ≤ 6, prokladů ≤ 6 | doktrína má šest stupňů |
+| 6 | **dotyk** | ≥ 44x44, nebo ≥ 24x24 se středy ≥ 24 od sebe a zapsanou výjimkou | Apple 44, Material 48, WCAG 2.2 AA 24 |
+| 7 | **hustota** | pokrytí inkoustem **12 az 55 procent** prvního okna | Radix 10,6, Tailwind 18,2, MUI 22,8, shadcn 26, Notion 32,8, Vercel 37,8, Linear 50,9 |
+| 8 | **rádius** | ≤ 3 různé hodnoty na obrazovku | doktrína povoluje jednu plus pilulku a kruh |
+| 9 | **stín** | ≤ 5 receptů, každý ze žebříku elevace | dnes prochází, je to rohatka proti rozjetí |
+| 10 | **okraj a díra** | levý a pravý okraj se liší ≤ 1 bod, největší díra ≤ 72 bodů | největší krok žebříku |
+
+### 7.3 Co appka dnes NEPLNÍ, naměřeno
+
+Devět z deseti. Prochází jedině pravidlo 9.
+
+| pravidlo | dnešní stav |
+| --- | --- |
+| 1 proximita | nejhůř **0,5** proti laťce 1,0 (Clients na 402) |
+| 2 žebřík | **12 mezer mimo žebřík** na jediné obrazovce (Home na 1440) |
+| 3 osy | **11 os a šest téměř-os po 3,5 bodu** na Kalendáři |
+| 4 číslice | tabulkových je **5 z 11** čísel na Home |
+| 5 rastr | **9 velikostí písma** místo 6, čtyři proklady mimo rastr 4 |
+| 6 dotyk | **osm cílů pod 44 bodů**, z toho čtyři na Kalendáři |
+| 7 hustota | **2,8 az 10,2 procenta** na stole, pod dolní mezí celého pole |
+| 8 rádius | až **sedm rádiusů** na obrazovku proti třem |
+| 10 díra | **392 bodů** na Radaru proti stropu 72 |
+
+Pravidla 1, 3 a 7 odpovídají přímo na Davidovy dvě věty: 1 měří nalepenost,
+3 měří zarovnání a 7 měří, jestli obrazovka na stole nezůstává prázdná.
+**Ani jedno z nich dnes žádná z devíti bran nepočítá.**
+
+### 7.4 Jedno číslo, kterému se v téhle vlně vyhneme
+
+Věta "bílé místo zvyšuje porozumění o 20 procent (Lin, 2004)" koluje po
+designové literatuře a je to CHYBNÁ CITACE: Lin ve své studii o bílém místě
+ani o okrajích nezjistil nic. Doložitelná je Chaparro: čtenáři rozumí textu
+s okraji lépe a 80 procent dává přednost více bílého místa. Kdo bude tuhle
+vlnu obhajovat čísly, ať cituje Chaparra, ne Lina.
 
 ## 8. Brána, která to udrží
 
