@@ -14699,6 +14699,9 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
 
   /* Kostra načítání drží výšku řádků seznamu. */
   .s-sends .q-kostra.radek { height: 44px; margin-bottom: 4px; }
+.s-accounts [hidden] { display: none !important; }
+.s-replies [hidden] { display: none !important; }
+.s-automation [hidden] { display: none !important; }
 /* Karty pod sebou, na telefonu i na stole. Není to mřížka a nesmí jí
      být: mřížka by na stole měla víc drah, buňka by měřila jinou šířku
      než na telefonu a přesně to hlásila brána shody jako vadu. Sloupec
@@ -20050,6 +20053,57 @@ __|</pre>
   </div>
 </div>
 
+<div class="view" data-view="automation-accounts" data-nazev="Accounts">
+<div class="screen s-accounts">
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <span class="lbl">Accounts</span>
+      </div>
+      <div class="rule bleed mt2"></div>
+
+      <div class="prazdno mt3">
+        <div class="txt">Which mailbox sends, how much it sent today against its cap, when it last failed.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="view" data-view="automation-replies" data-nazev="Replies">
+<div class="screen s-replies">
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <span class="lbl">Replies</span>
+      </div>
+      <div class="rule bleed mt2"></div>
+
+      <div class="prazdno mt3">
+        <div class="txt">What came back and waits for a human eye.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="view" data-view="automation" data-nazev="Automation">
+<div class="screen s-automation">
+    <div class="stage">
+
+      <div class="head-line mt3">
+        <span class="lbl">Automation</span>
+      </div>
+      <div class="rule bleed mt2"></div>
+
+      <div class="prazdno mt3">
+        <div class="txt">Four numbers from four modules and whether the pipeline runs today.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
 <div class="view" data-view="board" data-nazev="Board">
 <div class="screen s-board">
     <div class="stage">
@@ -23367,15 +23421,18 @@ __|</pre>
         <div class="row" data-go="outreach"><span class="k"><i class="cislo">19</i>Outreach</span></div>
         <div class="row" data-go="automation-leads"><span class="k"><i class="cislo">20</i>Leads</span></div>
         <div class="row" data-go="automation-sends"><span class="k"><i class="cislo">21</i>Sends</span></div>
-        <div class="row" data-go="board"><span class="k"><i class="cislo">22</i>Board</span></div>
-        <div class="row" data-go="report"><span class="k"><i class="cislo">23</i>Report</span></div>
-        <div class="row" data-go="ukony"><span class="k"><i class="cislo">24</i>Actions</span></div>
-        <div class="row" data-go="github"><span class="k"><i class="cislo">25</i>GitHub</span></div>
-        <div class="row" data-go="pripojeni"><span class="k"><i class="cislo">26</i>GitHub connection</span></div>
-        <div class="row" data-go="prihlaseni"><span class="k"><i class="cislo">27</i>Sign in</span></div>
-        <div class="row" data-go="data"><span class="k"><i class="cislo">28</i>Data and backup</span></div>
-        <div class="row" data-go="nastaveni"><span class="k"><i class="cislo">29</i>Settings</span></div>
-        <div class="row" data-go="knihovna"><span class="k"><i class="cislo">30</i>Component library</span></div>
+        <div class="row" data-go="automation-accounts"><span class="k"><i class="cislo">22</i>Accounts</span></div>
+        <div class="row" data-go="automation-replies"><span class="k"><i class="cislo">23</i>Replies</span></div>
+        <div class="row" data-go="automation"><span class="k"><i class="cislo">24</i>Automation</span></div>
+        <div class="row" data-go="board"><span class="k"><i class="cislo">25</i>Board</span></div>
+        <div class="row" data-go="report"><span class="k"><i class="cislo">26</i>Report</span></div>
+        <div class="row" data-go="ukony"><span class="k"><i class="cislo">27</i>Actions</span></div>
+        <div class="row" data-go="github"><span class="k"><i class="cislo">28</i>GitHub</span></div>
+        <div class="row" data-go="pripojeni"><span class="k"><i class="cislo">29</i>GitHub connection</span></div>
+        <div class="row" data-go="prihlaseni"><span class="k"><i class="cislo">30</i>Sign in</span></div>
+        <div class="row" data-go="data"><span class="k"><i class="cislo">31</i>Data and backup</span></div>
+        <div class="row" data-go="nastaveni"><span class="k"><i class="cislo">32</i>Settings</span></div>
+        <div class="row" data-go="knihovna"><span class="k"><i class="cislo">33</i>Component library</span></div>
       </div>
     </div>
     <span class="lbl mt5">A preview index, not an app screen.
@@ -25616,6 +25673,17 @@ window.Etalon = window.Etalon || {};
       ico: '<circle cx="9" cy="7.5" r="3.5"/><path d="M3.5 20.5c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><path d="M16.5 6h4"/><path d="M18.5 4v4"/>' },
     { jm: 'Sends', kam: 'automation-sends',
       ico: '<path d="M20.5 3.5L10.5 13.5"/><path d="M20.5 3.5l-6.3 17-3.7-7-7-3.7z"/>' },
+    // Tri znacky vlny dodelani mainu (docs/28-main-dodelani.md).
+    // Accounts a Replies ctou tytez cizi tabulky jako Leads a Sends,
+    // porad jen pro cteni. Automation je prehled nad vsemi ctyrmi
+    // a nad pravidly, ktera bezi nad vlastnimi daty appky.
+    // Geometrie Lucide (tah 1.5 body, mrizka 24) jako u znacek vys.
+    { jm: 'Accounts', kam: 'automation-accounts',
+      ico: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M3.5 8.5l8.5 5.5 8.5-5.5"/>' },
+    { jm: 'Replies', kam: 'automation-replies',
+      ico: '<path d="M9 10.5L4.5 15 9 19.5"/><path d="M4.5 15h9a6 6 0 0 0 6-6v-4"/>' },
+    { jm: 'Automation', kam: 'automation',
+      ico: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/><path d="M6.5 6.5l2 2M15.5 15.5l2 2M17.5 6.5l-2 2M8.5 15.5l-2 2"/>' },
     // Settings pohltil Data a zálohu i Připojení: obojí je zásuvka, ne
     // vlastní obrazovka, protože se na to sáhne jednou za čas.
     { jm: 'Settings', kam: 'nastaveni',

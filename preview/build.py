@@ -105,6 +105,14 @@ OBRAZOVKY = [
     # cizí databáze nepřihlašuje natvrdo.
     ("38-automation-leads", "automation-leads", "Leads"),
     ("39-automation-sends", "automation-sends", "Sends"),
+    # Tri obrazovky vlny dodelani mainu (docs/28-main-dodelani.md).
+    # Registrace je zaklada predem jako prazdny skeleton, tymz postupem
+    # jako Kalendar vys: registrace saha na ctyri mista naraz a kdyby si
+    # ji delal kazdy agent sam, prepsali by si praci v build.py, data.js
+    # i v nabidce. Agent pak vlastni jediny soubor, svou obrazovku.
+    ("40-automation-accounts", "automation-accounts", "Accounts"),
+    ("41-automation-replies", "automation-replies", "Replies"),
+    ("42-automation", "automation", "Automation"),
     # Tým, viz docs/15-rozdelovnik-reporty-github.md. Board a Report jsou
     # moduly a stojí v nabídce, Actions ne: ty se otevírají tažením
     # medailonu nahoru, protože rozcestník vede na místa, ne na úkony.
@@ -181,7 +189,13 @@ SEKCE = [
         "project. Leads is the queue of companies to approach, Sends is "
         "what went out today against the daily cap. Read only: the "
         "sending itself stays inside LAutomation.",
-        ["38-automation-leads", "39-automation-sends"],
+        [
+            "42-automation",
+            "38-automation-leads",
+            "39-automation-sends",
+            "40-automation-accounts",
+            "41-automation-replies",
+        ],
     ),
     (
         "Team",

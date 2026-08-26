@@ -1475,6 +1475,17 @@ window.Etalon = window.Etalon || {};
       ico: '<circle cx="9" cy="7.5" r="3.5"/><path d="M3.5 20.5c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><path d="M16.5 6h4"/><path d="M18.5 4v4"/>' },
     { jm: 'Sends', kam: 'automation-sends',
       ico: '<path d="M20.5 3.5L10.5 13.5"/><path d="M20.5 3.5l-6.3 17-3.7-7-7-3.7z"/>' },
+    // Tri znacky vlny dodelani mainu (docs/28-main-dodelani.md).
+    // Accounts a Replies ctou tytez cizi tabulky jako Leads a Sends,
+    // porad jen pro cteni. Automation je prehled nad vsemi ctyrmi
+    // a nad pravidly, ktera bezi nad vlastnimi daty appky.
+    // Geometrie Lucide (tah 1.5 body, mrizka 24) jako u znacek vys.
+    { jm: 'Accounts', kam: 'automation-accounts',
+      ico: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M3.5 8.5l8.5 5.5 8.5-5.5"/>' },
+    { jm: 'Replies', kam: 'automation-replies',
+      ico: '<path d="M9 10.5L4.5 15 9 19.5"/><path d="M4.5 15h9a6 6 0 0 0 6-6v-4"/>' },
+    { jm: 'Automation', kam: 'automation',
+      ico: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/><path d="M6.5 6.5l2 2M15.5 15.5l2 2M17.5 6.5l-2 2M8.5 15.5l-2 2"/>' },
     // Settings pohltil Data a zálohu i Připojení: obojí je zásuvka, ne
     // vlastní obrazovka, protože se na to sáhne jednou za čas.
     { jm: 'Settings', kam: 'nastaveni',
