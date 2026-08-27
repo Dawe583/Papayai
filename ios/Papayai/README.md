@@ -225,9 +225,11 @@ z jedné větve, na iOS přes `UIViewRepresentable`, na macOS přes
 běží nativně, ne jako přenesený iPad.
 
 Hlídají to dvě brány a obě dnes projdou celé: `nasucho.py` (struktura obalu
-a appka proti obalu) a `store.py` (21 ověření pro App Store, z toho ikona bez
-alfy, `TARGETED_DEVICE_FAMILY`, `PrivacyInfo.xcprivacy`, verze z proměnných
-a nula tajemství v 260 souborech).
+a appka proti obalu, nově i to, že obal nese tytéž čtyři rychlé akce jako
+`manifest.webmanifest`) a `store.py` (27 ověření pro App Store, z toho ikona
+bez alfy, `TARGETED_DEVICE_FAMILY`, `PrivacyInfo.xcprivacy`, verze
+z proměnných, čtyři orientace, vyplněný copyright, tři klíče, které se do
+plistu přidat NESMÍ, a nula tajemství v 261 souborech).
 
 ### Tři věci, které musí udělat David
 

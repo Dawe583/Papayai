@@ -360,7 +360,7 @@ def verze(plist, s):
 
 
 def cela_obrazovka(plist):
-    print("\n8. UIRequiresFullScreen")
+    print("\n8. Info.plist podle oddílu 6 zadání")
     # Pryč být MUSÍ, ne SMÍ. S rodinou "1,2" by na Macu držel okno v pevné
     # velikosti telefonu a široké rozvržení stolu od 900 bodů by se
     # neukázalo nikdy. Od iPadOS 26 je klíč navíc zastaralý (TN3192).
@@ -378,6 +378,47 @@ def cela_obrazovka(plist):
           zminky if je
           else ["%s: klíč v plistu není, zmínek jména v komentáři: %d"
                 % (kde(PLIST), len(zminky))])
+
+    # ORIENTACE, oddíl 6, řádek D3. Patří k UIRequiresFullScreen a k rodině
+    # "1,2" jako trojice, která bez sebe nedává smysl (oddíl 2 zadání):
+    # samotný portrét by na Macu držel okno v šířce telefonu a dvě dráhy
+    # stolu, které začínají na 900 bodech, by nikdo neuviděl. Hlídají se
+    # OBA klíče: bez varianty ~ipad platí na iPadu a na Macu ten první,
+    # takže by se tichým vypuštěním jednoho řádku vrátil portrét zpátky.
+    CTYRI = ["UIInterfaceOrientationPortrait",
+             "UIInterfaceOrientationPortraitUpsideDown",
+             "UIInterfaceOrientationLandscapeLeft",
+             "UIInterfaceOrientationLandscapeRight"]
+    for klic in ("UISupportedInterfaceOrientations",
+                 "UISupportedInterfaceOrientations~ipad"):
+        mam = list(plist.get(klic) or [])
+        chybi = [o for o in CTYRI if o not in mam]
+        rekni(not chybi,
+              "%s nese všechny čtyři orientace (nalezeno %d)" % (klic, len(mam)),
+              ["%s: chybí %s" % (kde(PLIST), ", ".join(chybi))] if chybi
+              else radky(PLIST, re.escape(klic), 1))
+
+    # COPYRIGHT, oddíl 6, řádek D4. Prázdné pole je v App Store Connectu
+    # vidět jako prázdný řádek u appky, ne jako nic. Držitele volí člověk,
+    # brána hlídá jen to, že tam něco stojí.
+    cop = str(plist.get("NSHumanReadableCopyright") or "").strip()
+    rekni(bool(cop),
+          "NSHumanReadableCopyright je vyplněný (%d znaků)" % len(cop),
+          radky(PLIST, r"NSHumanReadableCopyright", 1))
+
+    # CO SE NEPŘIDÁVÁ, oddíl 6, řádek D5. Každý z těch tří klíčů je
+    # v recenzi otázka navíc a ani na jednu z nich appka nemá důvod
+    # odpovídat. Brána je hlídá proto, že se přidávají snadno a mlčky:
+    # kdokoliv, kdo bude ladit síť nebo schéma, po nich sáhne první.
+    NEPRIDAVAT = (
+        ("NSAppTransportSecurity", "všechno jde přes https, výjimka není k čemu"),
+        ("UIBackgroundModes", "na pozadí neběží nic"),
+        ("CFBundleURLTypes", "schéma papayai:// se registruje v kódu obalu"),
+    )
+    for klic, duvod in NEPRIDAVAT:
+        rekni(klic not in plist,
+              "%s v plistu není (%s)" % (klic, duvod),
+              radky(PLIST, re.escape(klic), 3))
 
 
 # --- 9. Odkaz na zásady soukromí --------------------------------------------
