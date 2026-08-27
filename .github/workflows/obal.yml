@@ -12,6 +12,10 @@
 #
 #   Papayai-mac    .app pro macOS, podepsaný nastojato, spustí se hned
 #   Papayai-ios    .ipa pro telefon, NEpodepsaný, podepíše se až v telefonu
+
+# Artefakt z Actions vydrží 90 dní a stáhne ho jen přihlášený. Když se
+# tenhle soubor pustí značkou v'neco', přiloží druhá práce oba balíčky
+# ještě k vydání, a to drží napořád a odkaz jde otevřít rovnou v telefonu.
 #
 # PROČ JE TELEFONNÍ BALÍČEK NEPODEPSANÝ SCHVÁLNĚ. Podepsat ho tady by
 # znamenalo dát do repozitáře certifikát a profil, tedy Team ID a klíč
@@ -170,3 +174,53 @@ jobs:
           name: Papayai-ios
           path: Papayai-ios.ipa
           if-no-files-found: error
+
+  # DRUHÁ PRÁCE, JINÁ PRÁVA. Je to týž postup, jaký v repozitáři drží
+  # lovec.yml a tym.yml: práce, která staví, nesmí být práce, která
+  # zapisuje. Build sahá na cizí kód, tedy na balíčky a nástroje běžce,
+  # a proto má jen čtení. Zápis do vydání má práce, která nestaví nic
+  # a jen bere hotové artefakty.
+  #
+  # PROČ VYDÁNÍ A NE JEN ARTEFAKT. Artefakt z Actions vydrží 90 dní
+  # a stáhne ho jen přihlášený. Vydání drží napořád a odkaz jde otevřít
+  # rovnou v telefonu, což je celý smysl téhle cesty.
+  vydani:
+    name: Přiložit k vydání
+    needs: balicky
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - name: Zdroje
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Stáhnout artefakty
+        uses: actions/download-artifact@v4
+        with:
+          path: balicky
+          merge-multiple: true
+
+      # gh, ne cizí akce. Nabízí se softprops/action-gh-release a je
+      # rozšířená, jenže tahle práce jako jediná v souboru drží právo
+      # zápisu a doktrína repozitáře je v tomhle jednoznačná: proces se
+      # zápisem si nemá do sebe pouštět cizí kód. gh je na běžci
+      # předinstalované a je od GitHubu, takže se nic nepřidává.
+      - name: Vydání
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ZNACKA: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          test -f balicky/Papayai-mac.zip
+          test -f balicky/Papayai-ios.ipa
+          gh release create "$ZNACKA" \
+            --repo "${{ github.repository }}" \
+            --title "Papayai $ZNACKA" \
+            --notes-file .github/vydani.md \
+            balicky/Papayai-mac.zip \
+            balicky/Papayai-ios.ipa

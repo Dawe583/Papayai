@@ -95,6 +95,24 @@ V repozitáři je na to `.github/workflows/obal.yml`. Postup:
 5. Rozbalit, `Papayai.app` přetáhnout do Aplikací.
 6. **První spuštění pravým tlačítkem a Otevřít**, ne dvojklikem.
 
+Artefakt z Actions ale vydrží **90 dní** a stáhne ho jen přihlášený.
+Když chceš odkaz, který drží napořád a dá se otevřít rovnou v telefonu,
+pusť to značkou:
+
+```
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+Druhá práce v tomtéž souboru pak oba balíčky přiloží k vydání. Práce,
+která staví, u toho zůstává jen se čtením a právo zápisu má ta, která
+nestaví nic; je to týž postup, jaký v repozitáři drží `lovec.yml`
+a `tym.yml`. Ze stejného důvodu se vydání zakládá přes `gh`, které je na
+běžci od GitHubu, a ne přes rozšířenou cizí akci: **jediná práce se
+zápisem si do sebe nemá pouštět cizí kód.**
+
+Tahle druhá práce je jediná část souboru, která **ještě neběžela**.
+První, ta stavějící, běžela dvakrát, viz čísla níž.
+
 Ten šestý krok je jediné místo, kde to zadrhne, a je dobré vědět proč.
 Balíček je podepsaný nastojato, tedy sám sebou, ne certifikátem od Applu.
 Na tomhle Macu se spustí, ale protože přišel ze sítě, má na sobě značku
