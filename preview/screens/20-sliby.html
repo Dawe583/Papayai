@@ -105,7 +105,10 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
+    /* Čtyřka mezi jménem polohy a jeho popisem je mimo žebřík pravidla 2
+       a brána preview/kompozice.js ji hlásila dvakrát na obrazovku,
+       v klidu i ve stavu .on. Nejmenší rung je 8. */
+    gap: var(--s1);
     padding: 14px 16px;
     margin: 0;
     border: var(--w-s) solid rgba(0, 0, 0, 0);
@@ -141,7 +144,12 @@
      úkol, ne řádek tabulky, tak nemá dělicí linky ani levý sloupec
      hodnot. Pás se při nedostatku místa zalomí, nikdy nescrolluje
        do boku, protože vodorovný posuvník by skrýval, co čeká. */
-  .s-sliby .pas { display: flex; flex-wrap: wrap; gap: 10px; }
+  /* Mezera byla 10 px. Deset není na žebříku pravidla 2 (8, 16, 24, 40,
+     48, 72) a brána preview/kompozice.js ji hlásila jako jednu ze čtyř
+     hodnot mimo na 402. Šestnáctka je nejbližší rung a proximitě chipsů
+     prospívá: chip nese uvnitř 14 bodů, takže z 10 ku 14, tedy 0,7,
+     je 16 ku 14, tedy 1,14. */
+  .s-sliby .pas { display: flex; flex-wrap: wrap; gap: var(--s2); }
   .s-sliby .pas .row {
     display: inline-flex;
     align-items: center;
@@ -171,7 +179,10 @@
      staví na střed, protože počítá s jednořádkovou položkou. */
   .s-sliby .q-polozka.slib { align-items: flex-start; }
   .s-sliby .q-polozka.slib > .q-zatrzitko { margin-top: 12px; }
-  .s-sliby .q-polozka.slib > .telo { gap: 2px; }
+  /* Dva body mezi větou slibu a řádkem komu nejsou na žebříku pravidla 2
+     a brána preview/kompozice.js je hlásila dvakrát na obrazovku.
+     Nejmenší rung je 8. */
+  .s-sliby .q-polozka.slib > .telo { gap: var(--s1); }
   .s-sliby .q-polozka.slib > .akce { margin-top: 10px; }
   .s-sliby .q-polozka .co { overflow-wrap: anywhere; }
   .s-sliby .q-polozka .komu {
@@ -283,6 +294,29 @@
      ZÁVAZNÉ PRAVIDLO: telefon a stůl vypadají stejně). Tady se proto
      srovnává na 1,45 bez ohledu na šířku. */
   .s-sliby .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+
+  /* ODSTUP BOKŮ NA TELEFONU. Boky jsou na 402 pod sebou v jednom sloupci
+     a brána preview/kompozice.js na téhle dvojici naměřila nejhorší
+     proximitu obrazovky: mezera 24,0 proti vnitřnímu odsazení 28,0
+     u dvojice div.deska-bok a div.deska-bok, tedy poměr 0,9 proti
+     laťce 1,0 pravidla 1.
+
+     TĚCH 28 BODŮ SE UBRAT NEDÁ A NEMÁ. Bok má vlastní odsazení 16
+     (etalon.css:867) a statistická karta v něm dalších 12
+     (etalon.css:869), protože sklo ve skle se v doktríně řeší slehnutím
+     a vlastním odsazením, ne přidáváním filtru. Ink tedy začíná 28 bodů
+     od hrany boku a to je návrh, ne nedbalost; opravit se to musí VNĚJŠÍ
+     mezerou. Nejbližší rung žebříku nad 28 je --s4, tedy 40, a poměr
+     vychází 1,43.
+
+     NA STOLE SE NIC NEMĚNÍ. Od 900 bodů stojí boky vedle sebe ve
+     vlastních drahách mřížky, jejich vodorovnou mezeru drží
+     --mezera-drah v app.css a margin-top by jim jen rozházel horní
+     hranu. Proto se tam vrací na --s3. */
+  .s-sliby .deska-bok.mt3 { margin-top: var(--s4); }
+  @media (min-width: 900px) {
+    body.app .view .screen.s-sliby > .stage > .deska-bok.mt3 { margin-top: var(--s3); }
+  }
 </style>
 <div class="phone">
   <div class="screen s-sliby">

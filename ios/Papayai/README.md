@@ -40,7 +40,13 @@ o důvodu je oddíl o skriptu níž.
 
 ## Co je potřeba
 
-Mac s Xcodem 16 nebo novějším a macOS 14 Sonoma nebo novější.
+Na spuštění appky na Macu Xcode 16 nebo novější a macOS 14 Sonoma nebo
+novější, tedy táž hodnota jako `MACOSX_DEPLOYMENT_TARGET` v projektu.
+
+**Na odeslání do App Store ale Xcode 26 nebo novější.** Od 28. dubna 2026
+App Store Connect nic staršího nepřijme, viz `docs/29-appstore.md`,
+blokátor A6. Je to jediné z šesti blokátorů uploadu, které nedrží
+repozitář, ale stroj: v souborech se to nedá splnit ani změřit.
 
 ## Čtyři věci, které dělají to "jen otevřít a spustit"
 
@@ -86,9 +92,11 @@ Mac, tedy pět velikostí od 16 do 512 bodů ve dvou měřítkách, vyrobených
 z `icons/icon-512.png`, a k tomu jedenáctá položka pro telefon, plátno
 1024 **bez alfy**. Bez alfy je nutnost, ne volba: App Store Connect
 odmítne nahrání s ITMS-90717, a udělá to až po nahrání celého balíčku.
-Proto to měří `nasucho.py` z hlavičky PNG, ne oko. Art je na 82 % plátna s průhledným okrajem,
-protože macOS ikona si zaoblený tvar nese sama a bez okraje by Papayai
-v Docku přečnívala nad sousedy.
+Proto to měří `nasucho.py` z hlavičky PNG, ne oko. Art drží 82 % strany
+plátna, tedy 840 z 1024 bodů, což je 64,6 % plochy (měřeno 27. srpna nad
+`papayai-512x512@2x.png`); zbytek je průhledný okraj, protože macOS ikona
+si zaoblený tvar nese sama a bez okraje by Papayai v Docku přečnívala nad
+sousedy. Ikona pro telefon takový okraj nemá a mít nesmí, viz oddíl výš.
 
 ## Mikrofon
 
@@ -102,8 +110,13 @@ naráz**, a každá selhává jinak:
 | `WKUIDelegate` s `requestMediaCapturePermissionFor` | `PapayaiApp.swift`, třída `Drzitel` | WebKit se ptá obalu, ne systému, a když se nemá koho zeptat, **tiše odmítne**. Vypadá to jako rozbitý mikrofon: nic nespadne, jen se nikdy nezačne nahrávat. |
 
 Hardened runtime je vypnutý (`ENABLE_HARDENED_RUNTIME = NO`). Se zapnutým
-by k mikrofonu bylo potřeba ještě oprávnění v souboru entitlements, a to
-je papír navíc pro appku, která se nikam nedistribuuje.
+by k mikrofonu bylo potřeba ještě oprávnění v souboru entitlements.
+Do vlny 9 tu jako důvod stálo, že se appka nikam nedistribuuje; to už
+neplatí. Platí něco jiného a užšího: je to klíč jen pro macOS a první
+odeslání jde jako iOS appka, která na Macu poběží přes zaškrtávátko
+"iPhone and iPad Apps on Apple Silicon Mac". Na iOS se hardened runtime
+nepoužívá, takže na první build nesahá. Až přijde nativní macOS cíl
+ve druhé vlně, tenhle řádek se musí otevřít znovu.
 
 ## Vývoz souboru a odkaz ven
 
@@ -114,13 +127,18 @@ přesně jako mikrofon: nic nespadne, tlačítko jen nedělá nic.
 
 | Co appka dělá | Kolik míst | Kdo to v obalu obslouží | Bez toho |
 | --- | --- | --- | --- |
-| Blob, odkaz s `download`, klik (záloha dat, Report do MD a CSV, kalendář do .ics) | 4 | `WKNavigationDelegate` řekne `.download`, `WKDownloadDelegate` dá cestu | soubor se **neuloží** |
+| Blob, odkaz s `download`, klik (záloha dat, Report do MD a CSV, kalendář do .ics) | 3 | `WKNavigationDelegate` řekne `.download`, `WKDownloadDelegate` dá cestu | soubor se **neuloží** |
 | `target="_blank"` a `window.open` (zdroje Radaru, README a `/app` LAutomation) | 7 | `createWebViewWith`, odkaz jde do systémového prohlížeče | odkaz je **mrtvý** |
 | `getUserMedia` | 2 | `WKUIDelegate`, viz oddíl výš | mikrofon **nezačne** nahrávat |
 
-Počty jsou změřené nad sestaveným `index.html` 26. srpna a měří je
+Počty jsou změřené nad sestaveným `index.html` 27. srpna a měří je
 `nasucho.py`, oddíl "Appka proti obalu": brána porovná appku s obalem,
 takže příští takové místo se najde tady, ne na Macu.
+
+U vývozu tu do 27. srpna stály 4 místo 3. Ve zdrojích jsou `odkaz.download`
+doopravdy čtyři, jenže čtvrtý leží v `preview/moduly/75-report 2.js`, což je
+kopie, kterou `build.py` do appky nedává. Nad sestaveným souborem jsou tři
+a obal obsluhuje ten sestavený, ne zdroje.
 
 Vývoz padá do **Stažených** a Finder ho ukáže. Tiché uložení někam, kde
 ho nikdo nehledá, je skoro totéž jako neuložení. Soubor se nikdy
@@ -181,32 +199,67 @@ Nová kompozice má na širokém okně **dvě dráhy**, čelo 564 bodů na hlavn
 proto otevírá na 1440 na 900 bodů, což je nejmenší šířka, kde je stůl celý
 vidět, a menší než 900 ho nepustí.
 
-## Telefon
+## Telefon a co zbývá na Davida
 
-Řada na iPhone přišla ve vlně 9 a v projektu je hotová. Čtyři změny,
-každou hlídá `nasucho.py`:
+Řada na iPhone přišla ve vlně 9 a v projektu je hotová. Ověřeno čtením
+`Papayai.xcodeproj/project.pbxproj` 27. srpna, ne pamětí; čísla řádků platí
+k témuž dni, hodnoty přežijí i jejich posun:
 
-| Kde | Z | Na |
+| Kde | Hodnota | Řádek v `project.pbxproj` |
 | --- | --- | --- |
-| projekt, `SDKROOT` | `macosx` | `auto` |
-| projekt, `SUPPORTED_PLATFORMS` | `macosx` | `"iphoneos iphonesimulator macosx"` |
-| cíl, `SUPPORTED_PLATFORMS` | `macosx` | `"iphoneos iphonesimulator macosx"` |
-| cíl, `TARGETED_DEVICE_FAMILY` | není | `"1,2"` |
+| projekt, `SDKROOT` | `auto` | 194 a 215, tedy obě konfigurace |
+| projekt, `SUPPORTED_PLATFORMS` | `"iphoneos iphonesimulator macosx"` | 195 a 216 |
+| cíl, `SUPPORTED_PLATFORMS` | `"iphoneos iphonesimulator macosx"` | 233 a 262 |
+| cíl, `TARGETED_DEVICE_FAMILY` | `"1,2"` | 236 a 265 |
+| cíl, `CODE_SIGN_STYLE` | `Automatic` | 229 a 258 |
+| cíl, `DEVELOPMENT_TEAM` | prázdný schválně | 230 a 259 |
 
-K tomu se pro telefon podepisuje doopravdy: `CODE_SIGN_STYLE` je
-`Automatic` a v `Signing and Capabilities` se vybere u `Team` svoje Apple
-ID. Ad hoc podpis `"-"` platí jen na Macu, do telefonu s ním appka nepůjde.
+`CODE_SIGN_IDENTITY = "-"`, tedy ad hoc podpis, v souboru není ani jednou.
+Ad hoc podpis platí jen na Macu, do telefonu s ním appka nepůjde, a telefon
+je od vlny 9 cíl. Na Macu se používat nepřestal, jen se předává na příkazové
+řádce v `.github/workflows/obal.yml`.
 
 Kód obalu se kvůli tomu měnit nemusel: `PapayaiApp.swift` staví pro obojí
 z jedné větve, na iOS přes `UIViewRepresentable`, na macOS přes
 `NSViewRepresentable`. Mac Catalyst zůstává vědomě vypnutý, appka na Macu
 běží nativně, ne jako přenesený iPad.
 
+Hlídají to dvě brány a obě dnes projdou celé: `nasucho.py` (struktura obalu
+a appka proti obalu) a `store.py` (21 ověření pro App Store, z toho ikona bez
+alfy, `TARGETED_DEVICE_FAMILY`, `PrivacyInfo.xcprivacy`, verze z proměnných
+a nula tajemství v 260 souborech).
+
+### Tři věci, které musí udělat David
+
+V repozitáři se udělat nedají, protože každá chce jeho účet nebo jeho Mac.
+
+**1. Team ID.** V Xcode `Signing and Capabilities`, u `Team` vybrat svůj
+tým. `DEVELOPMENT_TEAM` zůstává v souborech prázdný a hlídá to `nasucho.py`
+i `store.py`: Team ID je údaj Davidova účtu a tenhle repozitář je veřejný.
+Xcode si volbu uloží mimo git, do `xcuserdata`. Na první spuštění na Macu
+stačí Apple ID zdarma; do App Store je potřeba placený Apple Developer
+Program, 99 USD ročně.
+
+**2. Xcode 26 nebo novější.** Od 28. dubna 2026 App Store Connect nepřijme
+build z ničeho staršího. Na Linuxu, kde tenhle repozitář vzniká, Xcode není
+vůbec, takže tohle nikdo odsud neověří ani neobejde.
+
+**3. Archive a odeslání.** `Product, Archive` s cílem `Any iOS Device`,
+pak `Distribute App, App Store Connect`. Cíl je jeden a staví pro obojí,
+takže se na Macu appka objeví přes zaškrtávátko "iPhone and iPad Apps on
+Apple Silicon Mac", ne druhým odesláním. Cena té volby: iPad screenshoty
+jsou povinné, protože rodina zařízení je `"1,2"`.
+
+Zbytek, co Xcode neudělá, drží `docs/29-appstore.md`, oddíl 4: demo účet
+pro recenzenta (B3) a CORS pro původ `papayai://` (B7). Obojí je zásah
+v Supabase, tedy taky Davidův.
+
 **S bezplatným Apple ID vydrží aplikace v telefonu sedm dní**, pak přestane
-jít spustit a musí se z Xcode nasadit znovu. Placený vývojářský účet za 99
-dolarů ročně to protáhne na rok. Je to omezení Applu, ne téhle appky.
-Telefon navíc musí při prvním spuštění důvěřovat vývojáři: Nastavení,
-Obecné, VPN a správa zařízení, tam potvrdit svůj profil.
+jít spustit a musí se z Xcode nasadit znovu. Placený účet to protáhne na
+rok. Je to omezení Applu, ne téhle appky. Telefon navíc musí při prvním
+spuštění důvěřovat vývojáři: Nastavení, Obecné, VPN a správa zařízení,
+tam potvrdit svůj profil. Přes App Store tohle odpadá, appka se instaluje
+jako každá jiná.
 
 ## Odkaz z mailu sem nedosáhne
 
@@ -224,8 +277,8 @@ protože ta běží na `https`.
 
 Stránka načtená z `file://` dostane ve WebKitu neprůhledný původ a s ním
 zakázané `localStorage` i IndexedDB. Papayai na obojím stojí, v sestavené
-appce je 62 zmínek o obojím (42 `localStorage` a 20 IndexedDB, změřeno
-26. srpna; do té doby tu stálo 28), takže by z ní ve `file://` byl
+appce je 66 zmínek o obojím (44 `localStorage` a 22 IndexedDB, změřeno
+27. srpna; 26. srpna to bylo 62 a předtím 28), takže by z ní ve `file://` byl
 přístroj, který si nic nepamatuje. Vlastní schéma má původ normální, takže
 data přežijí zavření aplikace.
 
@@ -247,8 +300,9 @@ stojí, drží `docs/31-bez-xcode.md`.
 
 ## Co se v tomhle projektu neověřilo
 
-**Obal neví o obrazovkách a vědět nemá.** Appka má 32 obrazovek, změřeno
-26. srpna nad sestaveným souborem, a mezi nimi tři nové kolem
+**Obal neví o obrazovkách a vědět nemá.** Appka má 35 obrazovek, změřeno
+27. srpna nad sestaveným souborem jako počet bloků `class="screen ..."`
+(26. srpna jich bylo 32), a mezi nimi tři kolem
 LAutomation (Automation, Accounts, Replies). Všechny leží v jediném
 `index.html`, takže obal na nové obrazovky nesahá: podává pořád jeden
 soubor. Rozejít se s appkou může jen v tom, co si stránka říká systému,

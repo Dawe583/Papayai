@@ -14,12 +14,12 @@ Co se tím kolem dokumentu srovnalo, změřeno 26. srpna:
 
 | údaj | naměřeno 16. az 20. srpna | naměřeno 26. srpna |
 | --- | --- | --- |
-| obrazovek v sestavení | 30 | **obrazovek: 33** (`python3 preview/build.py`), k tomu 3 vysunuté plochy |
+| obrazovek v sestavení | 30 | **obrazovek: 34** (`python3 preview/build.py`, přeměřeno 27. srpna ve vlně 9), k tomu 3 vysunuté plochy |
 | modulů v nabídce | 18 | 18, sedí |
 | `index.html` | 1 468 116 B, po gzipu 471 580 B | **2 996 503 B, po gzipu 949 531 B** (přeměřeno na sestavení z vlny 4; dřív tady stálo 3 051 731 B / 969 642 B ze sestavení o pár hodin staršího, appka se během vlny mění) |
 | `VERZE` datové vrstvy | 8, pak 10 | **`VERZE` je dnes 11** (`preview/data.js:47`) |
-| povinných bran | 8 | **9**, přibyla `preview/mezery.js` |
-| migrací v `supabase/migrations/` | 4 | 5, přibyla `0005_tym_snimek.sql` |
+| povinných bran | 8 | **11** (27. srpna), přibyly `preview/kompozice.js` a `ios/Papayai/store.py` |
+| migrací v `supabase/migrations/` | 4 | **6** (27. srpna), přibyly `0005_tym_snimek.sql` a `0006_smazani_uctu.sql` |
 
 Sestavení se ztrojnásobilo a není to regrese ze škrtu hodin: mezi
 16. a 26. srpnem přibyly liquid glass plošně, Report s exporty, Kalendar,
@@ -813,6 +813,8 @@ stav. Vše rovnou na `main`.
 | `node tym/nasucho.js` | Tým nasucho |
 | `python3 ios/Papayai/nasucho.py` | obal pro macOS je celý a nic v projektu neodkazuje do prázdna |
 | `node preview/mezery.js` | devátá brána, přidaná 26. srpna: svislé díry, vodorovné využití a přetečení proti zapsanému snímku |
+| `node preview/kompozice.js` | desátá brána, přidaná ve vlně 9: deset pravidel kompozice ze zadání `docs/29-appstore.md`, oddíl 7.2, proti zapsané rohatce |
+| `python3 ios/Papayai/store.py` | jedenáctá brána, přidaná ve vlně 9: blokátory odeslání do App Store, tedy ikona bez alfy, platformy a rodina zařízení, `PrivacyInfo.xcprivacy`, verze z proměnných, odkaz na zásady soukromí a nula tajemství v repozitáři |
 
 **Naměřený stav všech devíti z 26. srpna** (jedno sestavení, devět běhů
 nad ním) leží v `docs/28-main-dodelani.md`, oddíl 6.1, i s kódy a čísly.
@@ -831,7 +833,22 @@ se některé číslo zhorší proti zapsanému snímku; snímek se pořizuje ze
 dvou běhů a bere se to horší z nich, protože jednorázový snímek padá na
 šumu. Zadání je v `docs/28-main-dodelani.md`, oddíl 3.4.
 
-Předposlední z nich netvrdí, že build v Xcode projde. Xcode na Linuxu není
+**Naměřený stav všech jedenácti z 27. srpna, uprostřed vlny 9** (jedno
+sestavení, jedenáct běhů nad ním): nulu vrací osm z nich, tedy `build.py`,
+`projdi.js`, `stul.js`, `shoda.js`, `lovec/nasucho.js`, `tym/nasucho.js`,
+`ios/Papayai/nasucho.py` a `ios/Papayai/store.py` (21 ověření, všechna
+prošla). Kód 1 vrací trojice, která měří kompozici appky: `check.js` na
+jediné problémové obrazovce ze sedmatřiceti (zásady soukromí, v rámečku
+galerie 874 bodů jim přetéká 3724 bodů právního textu a chybí jim řádek
+v tabulce `VYJIMKY`), `mezery.js` na šesti řádcích proti snímku
+a `kompozice.js` na 28 řádcích proti rohatce. Ani v jednom z těch tří
+případů to není nález v obalu ani v datech: vlnu 9 dělá osmnáct agentů
+nad jedním sestavením, takže obě rohatky měří rozdělanou práci. Přeměří
+se jedním během na konci vlny, `MEZERY_ZNOVU=1 node preview/mezery.js`
+a `KOMPOZICE_ZNOVU=1 node preview/kompozice.js`, a nesmí to udělat
+agent, který zrovna mění obrazovky, protože by si zapsal vlastní mezistav.
+
+`ios/Papayai/nasucho.py` netvrdí, že build v Xcode projde. Xcode na Linuxu není
 a tvrdit se dá jen to, co se dá změřit: že projekt je celý, že soubory,
 na které ukazuje, existují, a že v nastavení stojí ta čtveřice hodnot,
 na které stojí slib "otevřít a zmáčknout Cmd R".

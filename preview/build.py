@@ -702,6 +702,35 @@ def osivo_nalezy() -> str:
         return "{}"
 
 
+def osivo_tym() -> str:
+    """Snímek tym.json do sestavení jako JSON, doslovný protějšek
+    osivo_nalezy() nad druhým souborem. Když soubor chybí nebo se
+    nepodaří přečíst, vkládá se prázdný objekt, sestavení se nikdy
+    nezastaví: tymZpracuj({}) v app.js vrátí null a obrazovka se chová
+    přesně jako dneska.
+
+    Proč to vzniklo: app.js (tymNacti) čte window.Etalon.tymOsivo od
+    zadání B4, ale nikdo ho nevyráběl, takže ta půlka byla nečinná.
+    Naměřeno v sestavené appce před opravou: window.Etalon.tymOsivo bylo
+    undefined a Team v obalu, kde fetch přes schéma papayai: ven vůbec
+    nejde, zůstal na 12 viditelných prvcích a 2,0 procenta pokrytí
+    inkoustem proti dolní mezi 12 procent (docs/29-appstore.md,
+    pravidlo 7).
+
+    Živý /tym.json má přednost, tenhle snímek je záloha pro obal
+    a offline. Strop stáří sedmi dnů platí i na osivo, takže snímek se
+    musí péct z čerstvého souboru: dnešní tym.json vznikl 2026-08-15,
+    tedy 12 dní, a app.js ho zahodí."""
+    cesta = pathlib.Path("tym.json")
+    try:
+        data = json.loads(cesta.read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or "repa" not in data:
+            return "{}"
+        return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    except Exception:
+        return "{}"
+
+
 def skript_skinu() -> str:
     """Synchronní nasazení skinu, dřív než se cokoli vykreslí.
 
@@ -905,6 +934,11 @@ window.Etalon.jmeno = "%s";
 // a z disku, kde fetch nenajde koho se zeptat. Čte ho app.js (zvenkuNacti)
 // se týž kontrolou stáří třiceti dní jako živý soubor.
 window.Etalon.zvenkuOsivo = %s;
+// SNÍMEK TÝMU ZE SESTAVENÍ (docs/29-appstore.md, blokátor B4). Táž cesta
+// jako u nálezů o řádek výš. Čte ho app.js (tymNacti) a živý /tym.json
+// má přednost; v obalu je protokol papayai:, kde žádost ven nejde, tak
+// je snímek jediné, z čeho Team vykreslí čísla.
+window.Etalon.tymOsivo = %s;
 %s
 </script>
 </body>
@@ -926,6 +960,7 @@ window.Etalon.zvenkuOsivo = %s;
         SESTAVENI,
         JMENO,
         osivo_nalezy(),
+        osivo_tym(),
         skripty,
     )
 

@@ -1717,6 +1717,54 @@ body .view > .screen > .stage > [data-p="otevreny"] :is(.pod, .sub, .txt, .k, .v
 .rule:not(.svisla):is(.mt2, .mt3, .mt4, .mt5, .mt6):has(+ [hidden] + :is(.mt2, .mt3, .mt4, .mt5, .mt6):not([hidden])) {
   height: 0;
   background: none;
+  /* Nulová výška už se do mezery nepřičítá, takže tady se nic
+     nevyrovnává. Stojí to tu jmenovitě proti pravidlu níž, které
+     záporným okrajem vyrovnává čáru VYSOKOU jeden bod: kdyby zaplatilo
+     i za čáru nulovou, ubral by se bod mezeře, která ho nemá odkud
+     vzít, a mezera 48,0 mezi dvěma oddíly by spadla na 47,0, tedy
+     z žebříku ven. */
+  margin-bottom: 0;
+}
+
+/* ČÁRA LEŽÍ V MEZEŘE, NE NAD NÍ, a je to celé pravidlo 2 zadání.
+   Tam, kde čáře výška zůstane, se ten jeden bod k mezeře PŘIČÍTAL:
+   naměřeno 25,0 bodu mezi dvěma bloky plochy, tedy rung 24 plus čára,
+   na Jobs (1440 i 1920), Proposals (1440 i 1920), Settings (1440
+   i 1920) a Actions (402, 1440 i 1920). Žebřík 8, 16, 24, 40, 48, 72
+   tím padal na pěti dvojicích obrazovka a šířka naráz, a byla to
+   pokaždé tatáž jednička.
+
+   Záporný spodní okraj o výšce čáry vrací mezeru na rung: naměřeno
+   25,0 na 24,0 na všech čtyřech obrazovkách. Blok pod čarou se tím
+   posune o jeden bod výš, což je pod rozlišením oka a pod tolerancí
+   ostatních bran (osy 1 bod, díra 3 body v preview/kompozice.js).
+
+   Jen .bleed, tedy čára přes celou desku. Úzká .rule uvnitř součástky
+   mezi dvěma bloky plochy nestojí a měřenou mezeru nedělá; posouvat
+   kvůli tomu o bod i řádky seznamu by bylo 43 posunů za nic. */
+.rule.bleed:not(.svisla) { margin-bottom: -1px; }
+
+/* CO PO ČÁŘE ZBUDE, MUSÍ BÝT TAKY RUNG. Odklizená čára nechává za sebou
+   součet svého okraje a okraje bloku pod ní. Pro dvojici mt3 a mt3 je
+   to 48, pro mt3 a mt2 nebo mt2 a mt3 je to 40, tedy pokaždé krok
+   žebříku. Jediná dvojice, která na žebřík nedosedne, je mt2 a mt2:
+   16 plus 16 je 32 a mezi 24 a 40 nic není. Naměřeno preview/kompozice.js
+   na Board (402, 1440 i 1920, jediná hodnota mimo žebřík na té
+   obrazovce, 32,0).
+
+   Ke 32 jsou oba sousední rungy stejně daleko, 24 i 40 je osm bodů, tak
+   o tom nerozhodla vzdálenost, ale dvě další měřidla. Dolů, tedy okraj
+   čáry na --s1 a součet 24: díra na Board klesla ze 32,0 na 24,0
+   (pravidlo 10, strop 72), hustota se o osm bodů výšky zlepšila na
+   obrazovce, která ji má 5,5 az 14,0 procenta proti dolní mezi 12,
+   a nad lištou zbude o osm bodů víc, což je přesně ten práh 24 bodů,
+   kterým se preview/check.js bál zmenšování v hlavičce tohohle oddílu.
+   Nahoru by všechna tři čísla šla proti sobě. Čára je v téhle dvojici
+   odklizená, výška nula a bez podkladu, takže se nezmenšuje předěl,
+   jen vzduch, který po neviditelné čáře zbyl. */
+.rule:not(.svisla).mt2:has(+ .mt2:not([hidden])),
+.rule:not(.svisla).mt2:has(+ [hidden] + .mt2:not([hidden])) {
+  margin-top: var(--s1);
 }
 
 /* ============================================================
@@ -2390,10 +2438,18 @@ body.plochy .skupina { background: var(--panel-a); }
    tedy skoro dvojnásobek laťky 4.5:1 (změřeno preview/check.js na
    vykreslených pixelech, oddíl kontrastu panelu). */
 .stats .stat .n { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500; font-size: var(--t3); line-height: 1; letter-spacing: var(--t3-ls); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-2); }
-/* Šest, ne sedm. Sedmička nebyla ani krok stupnice mezer (8, 16, 24,
-   40, 48, 72), ani hustotní hodnota systému (4, 6, 12), takže byla
-   jediným číslem v souboru, které se nedalo odvodit odnikud. */
-.stats .stat .lbl { margin-top: 6px; }
+/* OSM, NE ŠEST. Sedmička tu kdysi nebyla ani krok stupnice mezer, ani
+   hustotní hodnota systému, a proto z ní byla šestka. Jenže pravidlo 2
+   zadání (docs/29-appstore.md, oddíl 7.2) měří KAŽDOU svislou mezeru
+   proti žebříku 8, 16, 24, 40, 48, 72, a hustotní stupnice 4, 6, 12 je
+   stupnice odsazení, ne mezer. Naměřeno preview/kompozice.js: šestka
+   stála mimo žebřík čtyřikrát na Proposals a dvakrát na Radaru, na
+   všech třech šířkách, a na obou obrazovkách to byla jedna ze dvou
+   hodnot, kvůli kterým pravidlo 2 padalo.
+
+   Osm je nejbližší rung a zároveň nejmenší z nich, takže popisek od
+   svého čísla neodplouvá: dvojice se rozestoupí o dva body. */
+.stats .stat .lbl { margin-top: var(--s1); }
 /* DĚLÍ VZDUCH, NE ČÁRA, jak ostatně říká nadpis tohohle oddílu.
    Do téhle chvíle tu stála svislá linka a k ní odsazení 14 bodů, tedy
    čára uprostřed 26 bodů vzduchu (12 mezera plus 14 odsazení): dělila
@@ -7887,7 +7943,31 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 }
 .tb .tb-mrizka th.razeni:first-child .tb-hlava { padding-left: 0; }
 .tb .tb-mrizka th.razeni:last-child .tb-hlava { padding-right: 0; }
-.tb .tb-mrizka th.cislo .tb-hlava { justify-content: flex-end; text-align: right; }
+/* ČÍSELNÝ SLOUPEC MÁ JEDNU PRAVOU OSU A STOJÍ NA NÍ I POPISEK.
+   Šipka řazení je v DOM za popiskem, takže s justify-content: flex-end
+   dosedla na pravou hranu ona a popisek zůstal o svou šířku vlevo.
+   Změřeno nad sestavenou appkou, model o šesti řádcích a sloupci
+   Amount na 1440: šest hodnot stálo na jediné ose 1399,98, popisek
+   sloupce končil na 1381,92, tedy 18,06 bodu vedle. Zadání
+   (docs/29-appstore.md, pravidlo 3) chce pravé hrany srovnané a hlava
+   sloupce je pravá hrana jako každá jiná.
+
+   Řeší to obrácený směr osy, ne přesun značek: row-reverse s flex-start
+   balí položky k pravé hraně a bere je od konce, takže popisek dosedne
+   na osu čísel a šipka se posune vlevo od něj. Značky ani pořadí pro
+   odečítač se nehnou a textové sloupce zůstávají, jak byly: přeměřeno
+   na modelu o čtyřech sloupcích, Work i Owner mají popisek pořád na
+   levé ose svých buněk a šipku za ním.
+
+   Že to není kosmetika, ukazuje týž model: sloupec Amount s hodnotami
+   od jedné do pěti číslic má JEDNU pravou osu a PĚT levých hran po
+   9,0 bodu od sebe, tedy přesně po jedné tabulkové číslici. Pravá osa
+   je u čísel ta jediná, na kterou se dá zarovnat. */
+.tb .tb-mrizka th.cislo .tb-hlava {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  text-align: right;
+}
 /* Seřazený sloupec je jediný, který má plnou tuš. Barva tu nese
    informaci, ale nenese ji sama: vedle ní stojí šipka a aria-sort. */
 .tb .tb-mrizka th[aria-sort] { color: var(--ink); }
@@ -8710,6 +8790,50 @@ body.plochy .povel-deska::after { display: none; }
    níž tu třídu čtou. Není to ozdoba, je to váha selektoru. Až
    fragmenty svoje grafové bloky ztratí, značka může odejít.
    ============================================================ */
+
+/* ============================================================
+   TABULKOVÉ ČÍSLICE PRO CELOU APPKU (pravidlo 4, docs/29-appstore.md)
+
+   PROČ TO STOJÍ TADY A NE U KRESBY. Doktrína chce sto procent
+   číselných políček tabulkových. Do 27. srpna to bylo tvrzení, ne
+   stav: nad sestavenou appkou vyšlo 446 tabulkových ze 463 čísel,
+   tedy 96,3 procenta, a zbylých sedmnáct viselo na čtyřech voličích
+   ve dvou vrstvách a na čtyřech obrazovkách: legenda hustoty
+   (.graf-legenda i, pětkrát na Home a pětkrát na GitHubu) je zdejší,
+   .lbl.cislo na Home, .muted u pěti dat na Cash a .lbl.nowrap na
+   Offers jsou z etalonu. Sedmnáct oprav na čtyřech místech jsou čtyři
+   příležitosti, jak osmnácté číslo zapomenout. Dědičnost je udělá
+   všechny naráz a příští číslo je tabulkové rovnou, ať ho napíše
+   kdokoliv a do které vrstvy chce.
+
+   grafy.css je POSLEDNÍ vrstva sestavení (build.py, VRSTVY), takže
+   tohle pravidlo nemůže přebít žádná vrstva před ním. Přebít ho smí
+   každý prvek, který si font-variant-numeric napíše sám: zděděná
+   hodnota prohrává s jakoukoliv deklarací na prvku. Dnes ji na normal
+   nevrací nikdo, ověřeno hledáním v pěti vrstvách i ve fragmentech,
+   a font: inherit u ovládacích prvků dědičnost neruší, protože
+   klíčové slovo inherit se v té zkratce rozdá do všech jejích
+   složek, font-variant-numeric včetně.
+
+   PROČ TO NENÍ KOSMETIKA. Změřeno nad sestavenou appkou v Space
+   Grotesku, řez 500, šířka jedné číslice v bodech CSS:
+
+     velikost   1     7     většina   0     tabulkově   čtyřmístné číslo
+     13 px      6     7     8         8     8           kolísá o 8
+     15 px      7     8     9         10    9           kolísá o 12
+     17 px      7    10    10        11    11           kolísá o 16
+
+   Zadání mluví o jedničce o tři body užší (sedí na 15 px: 7 proti 9)
+   a o posunu čtyřmístného čísla až o devět bodů; naměřeno je jich
+   dvanáct, protože nejširší číslice není osmička, ale nula (na 17 px
+   s ní i čtyřka). Sedmička je o bod užší na 13 i 15 px, na 17 px už
+   ne. Tabulkově je každá číslice stejně široká, takže sloupec čísel
+   drží řády pod sebou a hodnota se pod prstem nehýbe, když se
+   přepočítá.
+   ============================================================ */
+:root {
+  font-variant-numeric: tabular-nums;
+}
 
 /* ============================================================
    ROZMĚRY KRESBY. Všechno v bodech CSS, nic v procentech plochy.
@@ -10070,6 +10194,18 @@ body.plochy .povel-deska::after { display: none; }
    násobky té výšky. Sloupec má na obou koncích číslici navíc, aby se
    devítka mohla překlopit na nulu dopředu a ne couvnutím přes celý
    válec. Sesazení zpátky do rozsahu dělá pohyb.js.
+
+   PRAVIDLO 5, RASTR ŘÁDKY. Tři zápisy line-height: 1 níž jsou
+   MECHANIKA, ne sazba: okno .odo .d má výšku 1em a sloupec se posouvá
+   o celé násobky téhle výšky, takže jakýkoliv proklad nad jedničku by
+   se do kroku válce přičetl a číslice by se v okně sesypaly. Naměřeno
+   27. srpna nad živou appkou, na kolika velikostech odometr doopravdy
+   stojí: dvě, 60 px (.hero, 156 výskytů) a 48 px (.hero.sm, 183),
+   obojí ze stupnice etalon.css T1 a T1s. Krabice řádky je tedy 60
+   a 48 bodů a OBOJÍ JE NÁSOBEK ČTYŘ, takže tenhle soubor do dvanácti
+   naměřených prokladů appky nepřidává ani jeden mimo rastr. Kdyby
+   odometr někdy dostal velikost mimo stupnici, mimo rastr bude
+   i proklad a srovná se ta velikost, ne tenhle řádek.
    ============================================================ */
 .odo {
   display: inline-flex;
@@ -10175,13 +10311,39 @@ i.klesa {
       rgba(0, 0, 0, 0.14) 100%),
     linear-gradient(145deg, #1e1e1e, #000);
   background-size: 100% 200%;
+  /* ODSAZENÍ SE DĚDÍ, NEOPISUJE. Do 27. srpna stálo natvrdo
+     padding-top: 7px na span níž, opsané z .flap v etalon.css:3336
+     (padding: 7px 5px 8px). Jenže jediná obrazovka s klapkami si
+     odsazení přepisuje místním stylem: 09-kasa.html:109 dává
+     .s-kasa .flap padding 5px 4px 6px, řádek 111 u .uzke 5px 3px 6px
+     a řádek 113 u .drobne 4px 3px 5px. Změřeno na Kase (402 i stůl,
+     obě obrazovky s klapkami): .flap má padding-top 5 px, span 7 px,
+     a inkoust číslice leží na kartě 1 px pod hranou, v klapce 3 px,
+     tedy o DVA BODY níž. U .drobne by to byly tři. Klapka se přitom
+     má krýt s kartou bod na bod, jinak číslice při překlopení nadskočí.
+     `inherit` bere spočtenou hodnotu z .flap, takže platí i pro
+     přepis obrazovkou. Klapka je absolutně umístěná do padding boxu
+     .flap, takže odsazení musí zopakovat; box-sizing je border-box
+     globálně (etalon.css:1230), takže výška 50 procent zůstane. */
+  padding-top: inherit;
 }
 /* Číslice uvnitř klapky sedí na stejném místě jako na kartě, jen ji
-   okno klapky ukazuje z poloviny. Odsazení je opsané z .flap. */
+   okno klapky ukazuje z poloviny.
+
+   PRAVIDLO 5, RASTR ŘÁDKY: line-height 1 je tady MIMO násobek čtyř
+   a je to schválně. Naměřeno 27. srpna nad živou appkou: klapková
+   číslice měří 26 px (09-kasa.html:109, mimo stupnici, ta má na tom
+   místě T2 24 px), takže krabice řádky vyjde taky 26 a to není
+   násobek čtyř. Srovnat ji na 24 nebo 28 nejde: kartu pod klapkou
+   sází etalon.css:3360 taky na line-height 1 a klapka je její horní
+   polovina. Jiný proklad tady znamená jinou výšku inkoustu než na
+   kartě, tedy nadskočení číslice uprostřed překlopení, což je přesně
+   ta vada, kterou padding-top výš odstraňuje. Rastr se srovná až
+   tam, kde vzniká, tedy u velikosti 26 px v obrazovkové dávce Kasy;
+   dokud je velikost mimo stupnici, je mimo rastr i proklad. */
 .flap .klapka > span {
   display: block;
   height: 200%;
-  padding-top: 7px;
   line-height: 1;
 }
 @keyframes klapnuti {
@@ -12695,7 +12857,29 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
        na 1920 do 3, 4 a 5. */
     body.app .view > .screen > .stage > .deska-bok,
     body.app .view > .screen > .stage > .drawer[data-p="zasuvka"],
-    body.app .view > .screen > .stage > [data-p="otevreny"] { grid-column: span 1; }
+    body.app .view > .screen > .stage > [data-p="otevreny"] {
+      grid-column: span 1;
+      /* BOK SE ROZPOČÍTÁ PŘES CELOU DESKU, NE DO JEDNÉ ŘADY. Tohle je
+         oprava pravidla 10 a je celá naměřená. Dokud bok bral jednu
+         řadu, měřila se ta řada podle NĚJ, a kus ČELA vedle něj dostal
+         pod sebe díru přes celý rozdíl: největší v appce byla 371,8
+         bodu na Radaru na 1440 a 302,0 na Zakázce, proti stropu 72.
+         Rozpětí 99 řad tu výšku rozdělí mezi všechny řady desky, takže
+         řadu s krátkou hlavičkou už nikdo nenafoukne. Naměřeno na 34
+         obrazovkách krát dvě šířky: samo tohle rozpětí sráží největší
+         díru z 371,8 na 204,5 bodu na 1440 a z 302,0 na 64,4 na 1920.
+         Zbytek na 1440 dorovnává pin bokové dráhy níž; s ním je pod
+         stropem 72 všech 34 měření na obou šířkách místo 15 a 14.
+
+         99, a ne dvacet ani tisíc: číslo musí být větší než počet bloků,
+         které obrazovka na desku postaví, jinak se výška nerozdělí přes
+         celou desku, ale jen přes její začátek. Nejvíc bloků má
+         Nastavení na 1920, třináct. Naměřeno, že 24 vrací na Cash 8,8
+         a na Search 11,0 procenta hustoty, kdežto 99 vrací 9,1 a 11,4;
+         čím jemněji se výška rozdělí, tím míň se pod obsah dostane
+         prázdno, které by ho odsunulo z prvního okna. */
+      grid-row: span 99;
+    }
     /* Statistiky v BOKU stojí pod sebou, ne vedle sebe, a rozhoduje o tom
        dráha, ne obrazovka. V boku o 270 bodech má trojice vedle sebe po
        devadesáti bodech na dvojici, což neunese ani šestimístná částka
@@ -12729,6 +12913,54 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     body.app .view > .screen > .stage > .graf,
     body.app .view > .screen > .stage > [data-p="seznam"]:has(> .karta),
     body.app .view > .screen > .stage > [data-p="seznam"]:has(> .karta) ~ .center { grid-column: 1 / -1; }
+  }
+
+  /* ===== DESKA S JEDINOU BOKOVOU DRÁHOU =====
+     Mezi 858 a 1151 body desky stojí tři dráhy, dvě bere ČELO a na bok
+     zbývá jediná. Čtvrtý bok už nemá kam, takže ho hustý tok vysype
+     do ČELA pod obsah, a tam je z něj blok hlavní dráhy: mezi ním
+     a tím, co stojí nad ním, se pak měří díra. Naměřeno na 1440:
+     Report 204,5 bodu, Clients 96,6, Cash 95,0, Pending 182,3, pokaždé
+     s .deska-bok na kraji ČELA.
+
+     Bok se proto na téhle desce drží své dráhy, ale jen tam, kde se do
+     ní vejde, tedy do tří boků. Přes tři se pin nedělá, a je to
+     naměřené, ne opatrné: Cash má boků sedm a se stálým pinem se
+     všech sedm srovná pod sebe do jedné dráhy, deska naroste do výšky
+     a z prvního okna vypadne obsah, který v něm byl. Hustota tam
+     spadla z 9,1 na 5,6 procenta, tedy skoro o polovinu, kdežto díra
+     se zmenšila o 63 bodů. Za díru, která je pod stropem už bez pinu,
+     se polovina obsahu prvního okna neplatí.
+
+     S pinem je největší díra v celé appce 64,4 bodu (Knihovna) na 1440
+     i na 1920, tedy pod stropem 72 na všech 34 obrazovkách obou šířek.
+     Cenu má dvě, obě zapsané: Proposals na 1440 a Clients na 1920 měly
+     boky nahoře vedle hlavičky a inkoust jim tím sahal až k pravé
+     hraně; teď stojí v pásu pod obsahem a nejpravější dráha zůstává na
+     těch dvou obrazovkách holá, takže okraj vyskočil z 16,0 na 211,7
+     a 339,2 bodu. Naproti tomu Deadlines na 1440 spadl z 215,7 na 24,0
+     a Capture ze 17,0 na 0. */
+  @container deska (min-width: 858px) and (max-width: 1151px) {
+    body.app .view > .screen > .stage:not(:has(> .deska-bok ~ .deska-bok ~ .deska-bok ~ .deska-bok))
+      > :is(.deska-bok, .drawer[data-p="zasuvka"], [data-p="otevreny"]) {
+      grid-column: 3 / span 1;
+    }
+    /* A DRUHÁ POLOVINA TÉŽE ÚVAHY: kde se boky do bokové dráhy nevejdou,
+       ať aspoň dosednou na jednu čáru. Obrazovka se čtyřmi a víc boky
+       pin nedostane, takže jí přebytek spadne do ČELA a stojí tam vedle
+       sebe po dvou. Dokud každý končil tam, kam sahal jeho text, zbyla
+       pod tím kratším díra do další řady: naměřeno 95,0 bodu na Cash
+       a 96,6 na Clients, obojí mezi dvěma .deska-bok. Se společnou
+       spodní hranou je z toho 32,0 a 33,0. Je to zarovnání, ne
+       vycpávka, a je to jediné místo, kde se nasazuje: mimo tyhle dvě
+       obrazovky by strop 72 udrželo i bez něj a stálo by to tvar
+       součástky proti telefonu: preview/shoda.js v přísném režimu hlásí
+       s tímhle omezením 22 rozdílů tvaru proti 12 před vlnou, kdežto
+       nasazené na všechny obrazovky jich hlásilo 44. */
+    body.app .view > .screen > .stage:has(> .deska-bok ~ .deska-bok ~ .deska-bok ~ .deska-bok)
+      > :is(.deska-bok, .drawer[data-p="zasuvka"], [data-p="otevreny"]) {
+      align-self: stretch;
+    }
   }
 
   /* Bok si šířku bere z dráhy, ne od sebe. Pravý okraj var(--s5), tedy
@@ -12807,6 +13039,25 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      čísla v dráze 1, Runway bok ve druhé, tři dráhy holé). */
   .s-prehled .cisla { flex-wrap: wrap; row-gap: var(--s3); }
   .s-prehled .cisla .stat { min-width: 96px; }
+
+  /* JEDNA OSA INKOUSTU MÍSTO DVOU O ČTYŘI BODY VEDLE SEBE.
+     Statistická karta nese do stran 12 bodů (etalon.css, oddíl VNITŘNÍ
+     ODSAZENÍ SKLA), kdežto řádek rozcestníku i výstražná deska 16, takže
+     text čísla začínal na x rovném 300 a text řádku na 304. Pravidlo 3
+     zadání (docs/29-appstore.md, oddíl 7.2) zakazuje dvojici os ve
+     vzdálenosti 0,5 az 4,0 bodu a tahle stála přesně na 4,0. Naměřeno
+     na sestavené appce se zkušebními daty: 300 proti 304 na 1440 i na
+     1920, na 402 táž dvojice jako 28 proti 32.
+
+     Šestnáctka srovná číslo i jeho popisek na tutéž osu, na které stojí
+     zbytek ČELA. Proximita se tím nezhoršuje, zlepšuje: mezera mezi
+     kartami roste ze 16 na 24, takže poměr vnější mezery k vnitřnímu
+     odsazení jde z 16 ku 12, tedy 1,3, na 24 ku 14, tedy 1,7, a je nad
+     laťkou 1,5 pro plochu bez nakreslené hranice. Cena je šířka karty:
+     na 402 klesne ze 113 na 107 bodů, tedy pořád nad min-width 96,
+     takže se trojice nezalomí. */
+  .s-prehled .cisla { column-gap: var(--s3); }
+  .s-prehled .cisla .stat { padding-left: var(--s2); padding-right: var(--s2); }
   @media (min-width: 900px) {
     body.app .view .screen.s-prehled > .stage > .cisla { grid-column: 1 / -1; }
   }
@@ -12816,7 +13067,18 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      v etalonu), výška 64 bodů dává ikoně i popisku vzduch a drží
      cíl dotyku 44 s rezervou. Ikona 22, popisek T6 verzálkami:
      strojácká řeč ovládání, ne obsahu. */
-  .hp-cesty { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--u); margin-top: var(--s3); }
+  /* MEZERA MEZI DLAŽDICEMI BYLA --u, TEDY 8. Brána preview/kompozice.js
+     na ní naměřila nejhorší proximitu celé appky: mezera 8,0 proti
+     vnitřnímu odsazení 17,0 u dvojice button.hp-cesta a button.hp-cesta,
+     tedy poměr 0,5 proti laťce 1,0 pravidla 1 na 402. Těch 17 bodů není
+     padding, ten je 8: dlaždice má min-height 64 a obsah kolem 30, takže
+     svislé vystředění nechá nad ikonou 17 bodů vzduchu, a to je odsazení
+     k inkoustu, které pravidlo měří (zadání, oddíl 7.1).
+     Šestnáctka nestačí, 16 ku 17 je 0,94; --s3 dá 24 ku 17, tedy 1,41.
+     Cena je šířka dlaždice na 402: ze 4 krát 86,5 na 4 krát 74,5 bodu,
+     tedy pořád nad 44 z pravidla 6, a popisek stojí na dvou řádcích
+     tak jako tak (pravidlo o dvou řádkách je o pár řádků níž). */
+  .hp-cesty { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); margin-top: var(--s3); }
   .hp-cesta {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: var(--s1); min-height: 64px; padding: var(--u);
@@ -12855,6 +13117,14 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      ji přidá; tři řádky pod číslem už ale nejsou popisek, to je věta
      a patří jinam. */
   .s-prehled .cisla .stat .lbl { min-height: calc(2 * 1.45em); }
+
+  /* ŽEBŘÍK, PRAVIDLO 2. Popisek visel 6 bodů pod číslem (.stats .stat
+     .lbl v etalonu) a šestka na žebříku 8, 16, 24, 40, 48, 72 není.
+     Brána preview/kompozice.js ji hlásila třikrát na každé ze tří šířek,
+     tedy tři ze čtyř kusů, které měla celá tahle obrazovka mimo žebřík.
+     Osmička je krok s1, tedy popisek k hodnotě, a stojí to dva body na
+     statistiku. */
+  .s-prehled .cisla .stat .lbl { margin-top: var(--s1); }
 
   /* Číslo, na které se dá ťuknout. Je to celý sloupec dvojice, ne jen
      ta číslice: dotykový cíl má mít 44 bodů a samotné číslo je vysoké
@@ -12905,6 +13175,25 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
 /* Nápověda a tlačítko úpravy se skrývají atributem. Kdyby jim někdo
      přidal vlastní display, přebil by systémové skrytí, tak je pojištěné. */
   .s-nabidka [hidden] { display: none !important; }
+
+  /* PRÁZDNÝ OBAL SI V ÚPRAVĚ NECHÁVAL SVŮJ ODSTUP. Tlačítko Upravit
+     nabídku zhasíná v úpravě atributem (50-system.js, ukaz(el, 'uprava',
+     !edit)), jenže atribut sedí na tlačítku, ne na obalu, který nese
+     mt2. Obal tím zůstal stát jako blok nulové výšky se šestnácti body
+     nad sebou a mřížka značek pod ním má vlastních šestnáct, takže mezi
+     řádkem nápovědy a mřížkou měřila brána 32,0 bodu, tedy hodnotu mimo
+     žebřík 8, 16, 24, 40, 48, 72. Naměřeno na sestavené appce v úpravě
+     na 402 i na 1440; na rozcestníku, kde je tlačítko vidět, jsou to
+     dvakrát 16 a žebřík drží.
+
+     Obal odejde s tlačítkem, takže v úpravě zbude čistých 16. Je to
+     táž vada jako rytá čára bez výšky na Home: co nekreslí, nemá si
+     ponechávat odstup. Selektor sahá na obal skrz stav tlačítka, protože
+     klíč data-p je jedna globální množina přes všechny moduly
+     (build.py, psane_sloty) a druhý klíč na obal se sem vymyslet nedá.
+     Prohlížeč bez :has() blok neschová a zůstane mu dnešních 32, tedy
+     táž obrazovka jako dosud, ne rozbitá. */
+  .s-nabidka .stage > div:has(> [data-p="uprava"][hidden]) { display: none; }
 
   /* Rytmus mezer: první prvek pod stavovým řádkem dostává krok s3.
      Na rozcestníku je hlavička schovaná a první stojí řádek nápovědy
@@ -13049,7 +13338,11 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    /* Osm, ne šest: šestka není krok žebříku 8, 16, 24, 40, 48, 72
+       a osmička je s1, tedy popisek k hodnotě, což tahle dvojice je.
+       Skupina tím naroste o dva body a středy obou cílů se o ty dva body
+       rozestoupí, takže se ani pravidlo dotyku nezhorší. */
+    gap: var(--s1);
     flex: none;
   }
   .s-nabidka .zdroj { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
@@ -13231,7 +13524,11 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
   .s-zakazka .deska-bok .list .v { flex: none; text-align: right; }
 
   /* Dvojice popisků nad polem. */
-  .s-zakazka .pair > .hstack + .psaci { margin-top: 10px; }
+  /* Desítka není na žebříku pravidla 2 (8, 16, 24, 40, 48, 72) a brána
+     preview/kompozice.js ji na téhle obrazovce hlásila jako hodnotu mimo
+     (na 402, 1440 i 1920). Nejmenší rung je 8 a mezera je uvnitř jedné dvojice, takže
+     větší rung by ji rozpojil. */
+  .s-zakazka .pair > .hstack + .psaci { margin-top: var(--s1); }
 
   /* Cíl dotyku má 44 bodů, a nese ho výška prvku, ne pole mimo tok.
      Zpátky je jen šipka a rytý popisek, tedy řádek vysoký 16 bodů;
@@ -13410,7 +13707,11 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
   .s-vyhled .q-seznam { margin-left: calc(var(--pad-x) * -1); margin-right: calc(var(--pad-x) * -1); }
   .s-vyhled .q-polozka .nazev,
   .s-vyhled .q-polozka .druhy { overflow-wrap: anywhere; line-height: 1.3; }
-  .s-vyhled .q-polozka .druhy { margin-top: 2px; }
+  /* Dvojka není na žebříku pravidla 2 (8, 16, 24, 40, 48, 72) a brána
+     preview/kompozice.js ji na téhle obrazovce hlásila jako hodnotu mimo
+     (na 402, 1440 i 1920). Nejmenší rung je 8 a mezera je uvnitř jedné dvojice, takže
+     větší rung by ji rozpojil. */
+  .s-vyhled .q-polozka .druhy { margin-top: var(--s1); }
   /* Částka a pod ní štítek. Je to poznámka k tomu číslu, ne druhý údaj
      na řádku, tak stojí pod ním a zarovnané doprava. */
   .s-vyhled .q-polozka > .akce {
@@ -13812,7 +14113,11 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      .pair > .lbl + *, tedy deset bodů, jenže v hlavě obrazovky dnes
      nestojí popisek, ale štítek. Deset je opsaných z etalonu schválně:
      dvě různá čísla pro tutéž mezeru by se rozešla. */
-  .s-zapis .pair > .q-chip + * { margin-top: 10px; }
+  /* Desítka není na žebříku pravidla 2 (8, 16, 24, 40, 48, 72) a brána
+     preview/kompozice.js ji na téhle obrazovce hlásila jako hodnotu mimo
+     (na 402, 1440 i 1920). Nejmenší rung je 8 a mezera je uvnitř jedné dvojice, takže
+     větší rung by ji rozpojil. */
+  .s-zapis .pair > .q-chip + * { margin-top: var(--s1); }
 
   /* Medailon se drží prstem, takže je zamáčknutý v lůžku. Stav :active snímek
      nezachytí, proto je zapsaný natvrdo. Hodnoty jsou opsané ze systému, včetně
@@ -14014,7 +14319,7 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
   .s-hledani [data-p="rozcestnik"]:empty { display: none; }
 /* Karta klienta je .q-karta z knihovny, tedy MUI Card na elevaci 1.
      Vlastního tady zůstává jen to, co knihovna vědět nemůže: že se na
-     kartu ťuká a že karty pod sebou dělí nejmenší krok stupnice.
+     kartu ťuká a jak daleko od sebe karty pod sebou stojí.
 
      Dřív si tenhle soubor kreslil vlastní kartu vytlačenou do papíru,
      tedy vnitřní stín s tmavou hranou nahoře vlevo a světlou dole
@@ -14022,7 +14327,28 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      Elevace) a s ním odešel i důvod, proč mít vlastní kresbu: karta
      z knihovny umí totéž jedním jménem. */
   .s-klienti .karta { cursor: pointer; }
-  .s-klienti .karta + .karta { margin-top: var(--s1); }
+
+  /* MEZERA MEZI KARTAMI JE 24, NE 8, A JE TO NEJHORŠÍ MÍSTO CELÉ APPKY.
+     Brána preview/kompozice.js měřila na 402 poměr proximity 0,5: mezera
+     8,0 bodu proti odsazení 15,0 bodu k inkoustu uvnitř karty (hlava
+     karty má odsazení 12 a první řádek jména leží o 3 níž). Poměr pod
+     jednou znamená, že oko nemá podle čeho poznat, co k čemu patří
+     (Pure Distance Law; zadání docs/29-appstore.md, oddíl 7.1), a to je
+     přesně Davidovo "nalepené na sobě".
+
+     Čtyřiadvacet, a ne šestnáct, ze dvou naměřených důvodů. Za prvé:
+     16 dá poměr 1,07, tedy laťku 1,0 splní o sedm setin, kdežto 24 dá
+     1,6, což je nad Linearem (1,3) a v půli cesty k Vercelu (2,2).
+     Za druhé, a to rozhodlo: na stole appka mezi týmiž kartami už dnes
+     má 24 (mřížka krabice v preview/app.css, naměřeno gap 24px na 1440
+     i 1920), takže osmička byla rozdíl mezi telefonem a stolem na téže
+     součástce, a povrch se lišit nesmí (03-design.md, ZÁVAZNÉ PRAVIDLO:
+     telefon a stůl vypadají stejně). Na stole je krabice mřížka a tohle
+     pravidlo tam nedělá nic: naměřeno margin-top 0px na 1440 i 1920.
+
+     Dvacet čtyři je krok žebříku (pravidlo 2), takže se tím nezavádí
+     žádná mezera mimo sadu 8, 16, 24, 40, 48, 72. */
+  .s-klienti .karta + .karta { margin-top: var(--s3); }
 
   /* Osoba v hlavě karty. Knihovna ji kreslí jako inline-flex, tedy
      přesně tak široká, jak je jméno; v hlavě karty ale musí zabrat
@@ -14047,7 +14373,14 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      přepsání na auto je scrollWidth roven clientWidth a přetečení je
      nula. Auto, a ne calc(100 % minus 24), protože se šířku dopočítá
      natažení flexu a nezastará s okrajem. */
-  .s-klienti .vztah { margin: 0 12px 12px; width: auto; }
+  /* SVISLÝ ODSTUP POD PRUHEM JE --s1, VODOROVNÝ ZŮSTÁVÁ 12. Dvanáctka
+     do stran je odsazení hlavy karty a pruh se s ním musí srovnat, ale
+     svisle dělala mezeru 12,0 bodu, a ta na žebříku pravidla 2
+     (8, 16, 24, 40, 48, 72) neleží; brána preview/kompozice.js ji na
+     téhle obrazovce hlásila jako jednu ze tří hodnot mimo, na 402,
+     1440 i 1920. Osmička je nejbližší rung a pruh k tomu, co pod ním
+     stojí, patří blíž než k okrajům karty. */
+  .s-klienti .vztah { margin: 0 12px var(--s1); width: auto; }
 
   /* Položka paušálu je poslední kus karty, takže ji od těla dělí linka.
      Knihovna kreslí linku mezi dvěma položkami (.q-polozka + .q-polozka),
@@ -14160,6 +14493,31 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      na Radaru a v Outreachi. */
   .s-klient [hidden] { display: none !important; }
 
+  /* Zpátky je jediný cíl dotyku téhle obrazovky pod laťkou. Brána
+     preview/kompozice.js ho naměřila 370x17 na 402, 733x17 na 1440 a
+     622x17 na 1920: široký je přes celou dráhu, vysoký ale jen 17 bodů,
+     protože .back v preview/etalon.css:3745 nemá odsazení a výšku mu
+     dává jen řádek popisku. Laťka je 44 (Apple HIG, doktrína 03-design.md
+     bod 9 přístupnosti) a výjimka 24x24 se středy 24 od sebe tady
+     nepomůže, sedmnáct je pod ní taky.
+
+     CHYBĚJÍCÍCH 27 BODŮ SE BERE Z MEZERY NAD TLAČÍTKEM, NE ZPOD NĚJ.
+     Prosté min-height: 44px se změřilo taky: odsunulo celý zbytek
+     obrazovky o 27 bodů dolů, inkoust vyjel z prvního okna a hustota
+     spadla z 11,2 na 10,5 procenta na 402 a z 6,8 na 6,7 na 1440.
+
+     Tady se proto tatáž čtyřiadvacítka jen přesune z vnějšku dovnitř:
+     .mt3 dá tlačítku 24 bodů odstupu od stavového řádku a to je prázdno,
+     ve kterém stejně nic jiného neleží, takže je smí zabrat cíl dotyku.
+     Z 24 plus 17 je 41, min-height dorovná na 44, .back má
+     align-items: center (etalon.css:3745), takže rytina klesne o 1,5
+     bodu a obsah pod tlačítkem o 3 body místo o 27. Naměřeno bránou
+     kompozice.js proti témuž sestavení bez tohohle řádku: cíl dotyku pod
+     laťkou 1 na nulu na 402, 1440 i 1920, a jediná daň je hustota
+     11,2 na 11,1 a 6,8 na 6,7. Ostatních třináct čísel obrazovky se
+     nehnulo o nic. */
+  .s-klient .back { margin-top: 0; padding-top: var(--s3); min-height: 44px; }
+
   /* Osoba v hlavě karty. Knihovna ji kreslí jako inline-flex, tedy přesně
      tak širokou, jak je jméno; v hlavě karty musí zabrat zbytek řádku,
      aby štítek stavu odplul k pravé hraně. */
@@ -14181,7 +14539,14 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      s okraji 12 plus 12 měřil 394 bodů v kartě široké 370 a karta mu
      těch 24 bodů uřízla. Naměřeno bránou preview/mezery.js jako
      "div.q-karta o 24 b" na 402, 1440 i 1920; po přepsání nula. */
-  .s-klient .vztah { margin: 0 12px 12px; width: auto; }
+  /* SVISLÝ ODSTUP POD PRUHEM JE --s1, VODOROVNÝ ZŮSTÁVÁ 12. Dvanáctka
+     do stran je odsazení hlavy karty a pruh se s ním musí srovnat, ale
+     svisle dělala mezeru 12,0 bodu, a ta na žebříku pravidla 2
+     (8, 16, 24, 40, 48, 72) neleží; brána preview/kompozice.js ji na
+     téhle obrazovce hlásila jako jednu ze tří hodnot mimo, na 402,
+     1440 i 1920. Osmička je nejbližší rung a pruh k tomu, co pod ním
+     stojí, patří blíž než k okrajům karty. */
+  .s-klient .vztah { margin: 0 12px var(--s1); width: auto; }
 
   /* Tělo karty je .q-karta-telo z knihovny. Od hlavy ho dělí vlasová
      linka, ne druhá plocha. Pořadí oddělování drží doktrína
@@ -14209,9 +14574,12 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     text-decoration: none;
     color: var(--ink);
   }
+  /* Adresa je od popisku o --s1, ne o 4 body: čtyřka není na žebříku
+     pravidla 2 (8, 16, 24, 40, 48, 72) a brána preview/kompozice.js ji
+     na téhle obrazovce hlásila jako jednu ze tří hodnot mimo. */
   .s-klient .kontaktni .adresa {
     display: block;
-    margin-top: 4px;
+    margin-top: var(--s1);
     font-size: var(--t5);
     line-height: var(--t5-lh);
     white-space: nowrap;
@@ -14358,6 +14726,29 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
      řádek bez následku. */
   .s-nabidky .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+
+  /* ODSTUP BOKŮ NA TELEFONU. Boky jsou na 402 pod sebou v jednom sloupci
+     a brána preview/kompozice.js na téhle dvojici naměřila nejhorší
+     proximitu obrazovky: mezera 24,0 proti vnitřnímu odsazení 28,0
+     u dvojice div.deska-bok a div.deska-bok, tedy poměr 0,9 proti
+     laťce 1,0 pravidla 1.
+
+     TĚCH 28 BODŮ SE UBRAT NEDÁ A NEMÁ. Bok má vlastní odsazení 16
+     (etalon.css:867) a statistická karta v něm dalších 12
+     (etalon.css:869), protože sklo ve skle se v doktríně řeší slehnutím
+     a vlastním odsazením, ne přidáváním filtru. Ink tedy začíná 28 bodů
+     od hrany boku a to je návrh, ne nedbalost; opravit se to musí VNĚJŠÍ
+     mezerou. Nejbližší rung žebříku nad 28 je --s4, tedy 40, a poměr
+     vychází 1,43.
+
+     NA STOLE SE NIC NEMĚNÍ. Od 900 bodů stojí boky vedle sebe ve
+     vlastních drahách mřížky, jejich vodorovnou mezeru drží
+     --mezera-drah v app.css a margin-top by jim jen rozházel horní
+     hranu. Proto se tam vrací na --s3. */
+  .s-nabidky .deska-bok.mt3 { margin-top: var(--s4); }
+  @media (min-width: 900px) {
+    body.app .view .screen.s-nabidky > .stage > .deska-bok.mt3 { margin-top: var(--s3); }
+  }
 /* ===== HRDINA A KARTY =====
      Vlevo nahoře hlavní číslo, pod ním karty. Blok si drží jeden sloupec
      toku, takže na telefonu všechno padá pod sebe a na desce stojí
@@ -14391,7 +14782,10 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
+    /* Čtyřka mezi jménem polohy a jeho popisem je mimo žebřík pravidla 2
+       a brána preview/kompozice.js ji hlásila dvakrát na obrazovku,
+       v klidu i ve stavu .on. Nejmenší rung je 8. */
+    gap: var(--s1);
     padding: 14px 16px;
     margin: 0;
     border: var(--w-s) solid rgba(0, 0, 0, 0);
@@ -14427,7 +14821,12 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      úkol, ne řádek tabulky, tak nemá dělicí linky ani levý sloupec
      hodnot. Pás se při nedostatku místa zalomí, nikdy nescrolluje
        do boku, protože vodorovný posuvník by skrýval, co čeká. */
-  .s-sliby .pas { display: flex; flex-wrap: wrap; gap: 10px; }
+  /* Mezera byla 10 px. Deset není na žebříku pravidla 2 (8, 16, 24, 40,
+     48, 72) a brána preview/kompozice.js ji hlásila jako jednu ze čtyř
+     hodnot mimo na 402. Šestnáctka je nejbližší rung a proximitě chipsů
+     prospívá: chip nese uvnitř 14 bodů, takže z 10 ku 14, tedy 0,7,
+     je 16 ku 14, tedy 1,14. */
+  .s-sliby .pas { display: flex; flex-wrap: wrap; gap: var(--s2); }
   .s-sliby .pas .row {
     display: inline-flex;
     align-items: center;
@@ -14457,7 +14856,10 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      staví na střed, protože počítá s jednořádkovou položkou. */
   .s-sliby .q-polozka.slib { align-items: flex-start; }
   .s-sliby .q-polozka.slib > .q-zatrzitko { margin-top: 12px; }
-  .s-sliby .q-polozka.slib > .telo { gap: 2px; }
+  /* Dva body mezi větou slibu a řádkem komu nejsou na žebříku pravidla 2
+     a brána preview/kompozice.js je hlásila dvakrát na obrazovku.
+     Nejmenší rung je 8. */
+  .s-sliby .q-polozka.slib > .telo { gap: var(--s1); }
   .s-sliby .q-polozka.slib > .akce { margin-top: 10px; }
   .s-sliby .q-polozka .co { overflow-wrap: anywhere; }
   .s-sliby .q-polozka .komu {
@@ -14569,6 +14971,29 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      ZÁVAZNÉ PRAVIDLO: telefon a stůl vypadají stejně). Tady se proto
      srovnává na 1,45 bez ohledu na šířku. */
   .s-sliby .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+
+  /* ODSTUP BOKŮ NA TELEFONU. Boky jsou na 402 pod sebou v jednom sloupci
+     a brána preview/kompozice.js na téhle dvojici naměřila nejhorší
+     proximitu obrazovky: mezera 24,0 proti vnitřnímu odsazení 28,0
+     u dvojice div.deska-bok a div.deska-bok, tedy poměr 0,9 proti
+     laťce 1,0 pravidla 1.
+
+     TĚCH 28 BODŮ SE UBRAT NEDÁ A NEMÁ. Bok má vlastní odsazení 16
+     (etalon.css:867) a statistická karta v něm dalších 12
+     (etalon.css:869), protože sklo ve skle se v doktríně řeší slehnutím
+     a vlastním odsazením, ne přidáváním filtru. Ink tedy začíná 28 bodů
+     od hrany boku a to je návrh, ne nedbalost; opravit se to musí VNĚJŠÍ
+     mezerou. Nejbližší rung žebříku nad 28 je --s4, tedy 40, a poměr
+     vychází 1,43.
+
+     NA STOLE SE NIC NEMĚNÍ. Od 900 bodů stojí boky vedle sebe ve
+     vlastních drahách mřížky, jejich vodorovnou mezeru drží
+     --mezera-drah v app.css a margin-top by jim jen rozházel horní
+     hranu. Proto se tam vrací na --s3. */
+  .s-sliby .deska-bok.mt3 { margin-top: var(--s4); }
+  @media (min-width: 900px) {
+    body.app .view .screen.s-sliby > .stage > .deska-bok.mt3 { margin-top: var(--s3); }
+  }
 /* Lepivý nadpis skupiny je z etalon.css, mění se mu jediná věc: svislice.
      Etalon mu dává vodorovných šestnáct a řádek seznamu z knihovny má
      přesně tolik taky (.q-polozka, padding 8px 16px), takže se nadpis
@@ -14605,8 +15030,12 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
   /* Věta o prodeji. Jediný řádek v tabulce s plnou tuší, protože je to
      jediný důvod, proč tahle obrazovka existuje. Sazba je T5, tedy běžný
      řádek seznamu. Řádkování zůstává sražené, je to tabulka. */
+  /* Šestka není na žebříku pravidla 2 (8, 16, 24, 40, 48, 72) a brána
+     preview/kompozice.js ji na téhle obrazovce hlásila jako hodnotu mimo
+     (na 402, 1440 i 1920). Nejmenší rung je 8 a mezera je uvnitř jedné dvojice, takže
+     větší rung by ji rozpojil. */
   .s-terminy .prodam {
-    margin-top: 6px;
+    margin-top: var(--s1);
     font-size: var(--t5);
     line-height: 1.35;
     color: var(--ink);
@@ -14666,7 +15095,28 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     width: 100%;
     max-width: 560px;
   }
-  .s-kalendar .kal-dny { margin-top: 2px; }
+  /* Mřížka dnů je od řádky se jmény dnů o --s1. Dvojka nebyla na žebříku
+     pravidla 2 (8, 16, 24, 40, 48, 72) a brána preview/kompozice.js ji
+     na Kalendáři hlásila jako hodnotu mimo. Vnitřní mezery mřížky
+     (gap: 3px) se nechávají: mřížka je tabulka a rozestup buněk je
+     její sazba, ne mezera mezi bloky. */
+  .s-kalendar .kal-dny { margin-top: var(--s1); }
+
+  /* VLNA 9, PRAVIDLO 3 (docs/29-appstore.md, oddíl 7.2): OBSAH BUŇKY
+     STOJÍ VLEVO, NE UPROSTŘED. Středěná číslice dělala ze sloupce dvě
+     osy místo jedné: dvojciferný den má inkoust široký 14 bodů,
+     jednociferný 7, a při středění je rozdíl půlka toho, tedy 3,5 bodu.
+     Naměřeno sedm takových dvojic na 1440, jednu na každý sloupec;
+     šest z nich vypisuje zadání jmenovitě (400,1 proti 403,6; 480,6
+     proti 484,1; 561,0 proti 564,5; 641,4 proti 644,9; 721,8 proti
+     725,3; 802,3 proti 805,8). Na 402 jich bylo deset, na 1920 šest,
+     všechny v zakázaném pásmu 0,5 az 4,0 bodu. Po srovnání vlevo je
+     jich nula na všech třech šířkách. Téměř-osa je horší než osa navíc:
+     oko z ní čte rozostřenou hranu, ale žádná brána ji sama nehlásí.
+     Vlevo čtou hlavička týdne i všechny dny
+     sloupce z jedné osy a rozdíl je nula. Odsazení 8 bodů je krok
+     žebříku, ne oko: na buňce 48 bodů zbývá číslici pořád 40. */
+  .s-kalendar { --kal-vlevo: 8px; }
 
   /* Buňka dne. Číslo nahoře, tečky pod ním. Výška 44 bodů drží cíl
      dotyku na celém poli, ne jen na čísle (::after z knihovny pak
@@ -14677,11 +15127,25 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     height: 44px;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     gap: 3px;
-    padding: 0;
+    padding: 0 0 0 var(--kal-vlevo);
     min-height: 52px;
+  }
+
+  /* Dnešek nese rám jednoho bodu (knihovna.css:2617) a rám při
+     border-box odsazuje obsah dovnitř. Bez téhle srážky by číslice
+     dneška stála o 1 bod vpravo od ostatních, tedy zpátky v pásmu
+     téměř-osy, jen o jednu buňku místo o sedm. */
+  .s-kalendar .kal-dny .q-den.dnes { padding-left: calc(var(--kal-vlevo) - var(--w-s)); }
+
+  /* Hlavička týdne čte z téže osy jako číslice pod ní. Knihovna ji
+     staví na place-items center (knihovna.css:2588), takže by "MON"
+     o šířce 29 bodů začínalo o 7,5 bodu jinde než dvojciferný den. */
+  .s-kalendar .kal-hlavicka > span {
+    justify-items: start;
+    padding-left: var(--kal-vlevo);
   }
 
   .s-kalendar .kal-cislo {
@@ -14722,8 +15186,32 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     margin-left: 1px;
   }
 
-  /* Tečka v legendě stojí v textu řádku, ne v mřížce. */
-  .s-kalendar .row .k .kal-tecka { vertical-align: -1px; margin-right: 6px; }
+  /* Tečka v legendě stojí v textu řádku, ne v mřížce, a stojí ZA
+     popiskem. Před popiskem odsouvala text o 11 bodů (tečka 5 a mezera
+     6) a bok tím dostal druhou osu jen kvůli legendě: naměřeno na 1440
+     osa 821,5 pro nadpis boku i pro řádky Upcoming a This week, ale
+     832,5 pro čtyři řádky legendy. Za popiskem čtou všechny řádky boku
+     z jedné osy a tečka je pořád u svého jména. */
+  .s-kalendar .row .k .kal-tecka { margin: 0 0 0 6px; }
+  .s-kalendar [data-p="kalLegenda"] .row .k { display: flex; align-items: center; }
+  .s-kalendar [data-p="kalLegenda"] .row .k .kal-tecka { order: 2; }
+
+  /* Datum v řádku Upcoming jde pod jméno, ne za něj. Za jménem začínalo
+     tam, kam ho posunula šířka jména, takže dvě jména stejné šířky
+     z něj udělala osu navíc: naměřeno na 1440 osa 907,5 ("· Sep 10"
+     a "· Oct 11") a 971,5, na 1920 osa 796,5, na 402 osy 102,0 a 177,0.
+     Pod jménem čte datum z osy boku. Ťukací cíl řádku tím zároveň
+     vyroste z 36,3 bodu nad laťku 44, viz pravidlo 6 níž. */
+  .s-kalendar [data-p="kalPripravy"] .row .k > .muted { display: block; }
+
+  /* PRAVIDLO 6, DOTYK. Řádek Upcoming je ťukací cíl, nese data-go, a
+     měřil 36,3 bodu na výšku, tedy pod laťkou 44, kterou žádá doktrína
+     (03-design.md, Přístupnost bod 9) i preview/projdi.js. Takové řádky
+     byly čtyři na 402 i na 1440 a dva na 1920, a byly to jediné cíle
+     Kalendáře pod laťkou: pole dne měří 48 na 52 a výjimku podle WCAG
+     2.2 SC 2.5.8 nepotřebuje. 44 je dolní mez, ne rozměr, text si výšku
+     bere dál sám. */
+  .s-kalendar .deska-bok .row[data-go] { min-height: 44px; }
 
   /* Prázdný měsíc. Kresba je tuš 3 z etalonu (.ascii), věta taky. */
   .s-kalendar .kal-prazdno { margin: var(--u) 0 0; }
@@ -14849,14 +15337,43 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     animation: none;
   }
   /* Zdroj s lhůtou a hvězdy naléhavosti sdílejí jednu řádku. Pod sebou
-     by karta narostla o osmnáct bodů na každý nález. */
+     by karta narostla o osmnáct bodů na každý nález.
+
+     ŘÁDKA SE ZALOMÍ, TEPRVE KDYŽ SE NEVEJDE, a je to oprava naměřená
+     na 1920. Věta zdroje měří v plné délce 174,0 bodu a hvězdy 88,7,
+     s mezerou tedy 270,7. Vnitřek karty má 322 bodů na 402 a 307 na
+     1440, ale jen 251 na 1920: dráha je tam ze všech tří šířek
+     nejužší (299,2 proti 354,7 na 1440), protože se plocha dělí na
+     pět drah místo tří. Řádce tak chybí 19,7 bodu a bere si je věta:
+     ze změřených 174,0 jí zbylo 154,5, takže všech PĚT nálezů mělo
+     na 1920 uříznutý konec a zmizel z nich název rejstříku; přesně těch pět ořezů výpustkou hlásila brána
+     preview/mezery.js zvlášť a jinde v appce žádný není. Zalomení je
+     vrátí celé. Na 402 a 1440 se nezmění nic, tam se 270,7 vejde,
+     takže ani počet součástek mezi telefonem a stolem. Zalamuje se
+     podle PŘIROZENÉ šířky prvků, ne podle smrštěné, proto min-width 0
+     a výpustka níž zůstávají jako pojistka pro řádku ještě užší.
+
+     SVISLÁ MEZERA BYLA 4 BODY, TEĎ JE --s1. Čtyřka není na žebříku
+     pravidla 2 (8, 16, 24, 40, 48, 72) a brána preview/kompozice.js ji
+     na Radaru hlásila pětkrát na obrazovku, tedy jako nejčastější
+     hodnotu mimo: jednou jako odsazení téhle řádky od hlavy karty
+     a čtyřikrát jako mezeru zalomené řádky. Osmička je nejbližší rung
+     a je to táž hodnota, kterou řádka drží vodorovně, takže zalomená
+     řádka teď stojí na stejné mřížce v obou směrech. Karta nálezu tím
+     naroste o 4 body. */
   .s-radar .nalez .radek2 {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: var(--s1);
-    margin-top: 4px;
+    margin-top: var(--s1);
   }
+  /* Hvězdy drží u pravé hrany karty automatický okraj vlevo, ne
+     space-between: po zalomení zůstane na druhé řádce jediný prvek
+     a space-between by ho posadil doleva, kdežto auto ho nechá pod
+     částkou, se kterou tvoří pravý sloupec karty. Na nezalomené řádce
+     dělá obojí totéž. */
+  .s-radar .nalez .radek2 .q-hvezdy { margin-left: auto; }
   /* Zdroj s lhůtou drží JEDNU řádku a dlouhý název zdroje se ořízne
      výpustkou. Lhůta stojí ve větě první: ořezává se konec, a kdyby
      byla vzadu, uřízlo by se právě to, kvůli čemu se na radar člověk
@@ -14942,6 +15459,29 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      srovnává na 1,45 bez ohledu na šířku. Až srovná proklad ryté věty
      sám etalon.css, zůstane tenhle řádek bez následku. */
   .s-radar .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+
+  /* ODSTUP BOKŮ NA TELEFONU. Boky jsou na 402 pod sebou v jednom sloupci
+     a brána preview/kompozice.js na téhle dvojici naměřila nejhorší
+     proximitu obrazovky: mezera 16,0 proti vnitřnímu odsazení 28,0
+     u dvojice div.deska-bok a div.deska-bok, tedy poměr 0,6 proti
+     laťce 1,0 pravidla 1.
+
+     TĚCH 28 BODŮ SE UBRAT NEDÁ A NEMÁ. Bok má vlastní odsazení 16
+     (etalon.css:867) a statistická karta v něm dalších 12
+     (etalon.css:869), protože sklo ve skle se v doktríně řeší slehnutím
+     a vlastním odsazením, ne přidáváním filtru. Ink tedy začíná 28 bodů
+     od hrany boku a to je návrh, ne nedbalost; opravit se to musí VNĚJŠÍ
+     mezerou. Nejbližší rung žebříku nad 28 je --s4, tedy 40, a poměr
+     vychází 1,43.
+
+     NA STOLE SE NIC NEMĚNÍ. Od 900 bodů stojí boky vedle sebe ve
+     vlastních drahách mřížky, jejich vodorovnou mezeru drží
+     --mezera-drah v app.css a margin-top by jim jen rozházel horní
+     hranu. Proto se tam vrací na --s3. */
+  .s-radar .deska-bok.mt2 { margin-top: var(--s4); }
+  @media (min-width: 900px) {
+    body.app .view .screen.s-radar > .stage > .deska-bok.mt2 { margin-top: var(--s2); }
+  }
 .s-outreach [hidden] { display: none !important; }
 
   /* Obsazený stav je sloupec. Spodní mezera drží vzduch nad lištou.
@@ -15921,6 +16461,30 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      viz výsledek; tady je to zatím na obrazovce. */
   .s-pripojeni .back { font-family: inherit; }
 
+  /* CÍL DOTYKU ŠIPKY ZPÁTKY. Brána preview/kompozice.js naměřila na tomhle
+     sestavení button.back 70x17 na 402 i na 1440: široká je přes popisek, vysoká ale jen
+     17,4 bodu, protože .back v preview/etalon.css:3745 nemá odsazení a výšku
+     mu dává jen řádek popisku. Laťka pravidla 6 je 44 (Apple HIG) a výjimka
+     24x24 se středy 24 od sebe pod sedmnácti neplatí taky.
+
+     CHYBĚJÍCÍCH 27 BODŮ SE BERE Z MEZERY NAD HLAVIČKOU, NE ZPOD NÍ. Prosté
+     min-height: 44px odsune celý zbytek obrazovky o 27 bodů dolů a vytlačí
+     inkoust z prvního okna; naměřený důvod i cena stojí v 18-klient.html:80,
+     kde se táž oprava dělala první.
+
+     Odsazení dostává HLAVIČKA, ne tlačítko: v řádku stojí vpravo ještě
+     popisek a ten musí zůstat na své lince. Tlačítko si těch 24 bodů bere
+     zpátky záporným margin-top, takže jeho krabice sahá nahoru do prázdna,
+     ve kterém stejně nic jiného neleží. Z 24 plus 17,4 je 41,4, min-height
+     dorovná na 44, .back má align-items: center, takže rytina klesne o 1,3
+     bodu a obsah pod hlavičkou o 2,6 bodu místo o 27. */
+  .s-pripojeni .head-line.mt3 { margin-top: 0; padding-top: var(--s3); }
+  .s-pripojeni .head-line .back {
+    margin-top: calc(-1 * var(--s3));
+    padding-top: var(--s3);
+    min-height: 44px;
+  }
+
   /* Vzduch, který se dělí o zbytek desky. Nemá vlastní výšku, takže
      na krátké desce nezabere nic. Ve stavu nepřipojeno zbývá na iPhonu
      Air kolem sto padesáti bodů a bez tohohle by celé ležely pod
@@ -15972,6 +16536,30 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      jako v 33-pripojeni.html a ze stejného důvodu: popisek u šipky
      zpátky by jinak celou dobu stál systémovým bezpatkovým písmem. */
   .s-prihlaseni .back { font-family: inherit; }
+
+  /* CÍL DOTYKU ŠIPKY ZPÁTKY. Brána preview/kompozice.js naměřila na tomhle
+     sestavení button.back 57x17 na 402: široká je přes popisek, vysoká ale jen
+     17,4 bodu, protože .back v preview/etalon.css:3745 nemá odsazení a výšku
+     mu dává jen řádek popisku. Laťka pravidla 6 je 44 (Apple HIG) a výjimka
+     24x24 se středy 24 od sebe pod sedmnácti neplatí taky.
+
+     CHYBĚJÍCÍCH 27 BODŮ SE BERE Z MEZERY NAD HLAVIČKOU, NE ZPOD NÍ. Prosté
+     min-height: 44px odsune celý zbytek obrazovky o 27 bodů dolů a vytlačí
+     inkoust z prvního okna; naměřený důvod i cena stojí v 18-klient.html:80,
+     kde se táž oprava dělala první.
+
+     Odsazení dostává HLAVIČKA, ne tlačítko: v řádku stojí vpravo ještě
+     popisek a ten musí zůstat na své lince. Tlačítko si těch 24 bodů bere
+     zpátky záporným margin-top, takže jeho krabice sahá nahoru do prázdna,
+     ve kterém stejně nic jiného neleží. Z 24 plus 17,4 je 41,4, min-height
+     dorovná na 44, .back má align-items: center, takže rytina klesne o 1,3
+     bodu a obsah pod hlavičkou o 2,6 bodu místo o 27. */
+  .s-prihlaseni .head-line.mt3 { margin-top: 0; padding-top: var(--s3); }
+  .s-prihlaseni .head-line .back {
+    margin-top: calc(-1 * var(--s3));
+    padding-top: var(--s3);
+    min-height: 44px;
+  }
 
   /* Hlava drží stav vpravo v obou polohách. Šipka zpátky je vidět jedině
      v přihlášené poloze, takže se se space-between stavem přeskočil při
@@ -16057,6 +16645,30 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      přibaleným písmem appky. Patří to opravit v etalon.css u .back,
      viz výsledek; tady je to zatím na obrazovce. */
   .s-data .back { font-family: inherit; }
+
+  /* CÍL DOTYKU ŠIPKY ZPÁTKY. Brána preview/kompozice.js naměřila na tomhle
+     sestavení button.back 55x17 na 402: široká je přes popisek, vysoká ale jen
+     17,4 bodu, protože .back v preview/etalon.css:3745 nemá odsazení a výšku
+     mu dává jen řádek popisku. Laťka pravidla 6 je 44 (Apple HIG) a výjimka
+     24x24 se středy 24 od sebe pod sedmnácti neplatí taky.
+
+     CHYBĚJÍCÍCH 27 BODŮ SE BERE Z MEZERY NAD HLAVIČKOU, NE ZPOD NÍ. Prosté
+     min-height: 44px odsune celý zbytek obrazovky o 27 bodů dolů a vytlačí
+     inkoust z prvního okna; naměřený důvod i cena stojí v 18-klient.html:80,
+     kde se táž oprava dělala první.
+
+     Odsazení dostává HLAVIČKA, ne tlačítko: v řádku stojí vpravo ještě
+     popisek a ten musí zůstat na své lince. Tlačítko si těch 24 bodů bere
+     zpátky záporným margin-top, takže jeho krabice sahá nahoru do prázdna,
+     ve kterém stejně nic jiného neleží. Z 24 plus 17,4 je 41,4, min-height
+     dorovná na 44, .back má align-items: center, takže rytina klesne o 1,3
+     bodu a obsah pod hlavičkou o 2,6 bodu místo o 27. */
+  .s-data .head-line.mt3 { margin-top: 0; padding-top: var(--s3); }
+  .s-data .head-line .back {
+    margin-top: calc(-1 * var(--s3));
+    padding-top: var(--s3);
+    min-height: 44px;
+  }
 
   /* Vzduch, který se dělí o zbytek desky.
      Obrazovka je kratší než deska a když zbytek zůstane vespod, vypadá
@@ -16242,7 +16854,11 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     display: grid;
     justify-items: center;
     align-content: start;
-    gap: 9px;
+    /* Devítka není na žebříku pravidla 2 (8, 16, 24, 40, 48, 72); brána
+       preview/kompozice.js ji na Settings hlásila dvakrát, mezi značkou
+       a jménem cíle a mezi jménem a údajem pod ním. Osmička je nejbližší
+       rung a značka se od popisku o bod nerozejde. */
+    gap: var(--s1);
     /* Cíl dotyku je celá značka i s odsazením, tedy nejméně 44 bodů
        na výšku. Vodorovně je široká třetina desky, tam je rezerva. */
     padding: 8px 2px;
@@ -16366,12 +16982,27 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     overscroll-behavior: contain;
   }
 
-  /* Lavice. Přisazená dolů, protože okno vzorníku má pevnou výšku
-     a zbytek desky by jinak zůstal nahoře jako díra. Tři tlačítka
-     a věta pod nimi; víc na lavici nepatří, je to zkušební stůl, ne
-     další oddíl vzorníku. */
-  .s-knihovna .lavice { flex: none; margin-top: auto; padding-top: var(--s2); }
-  .s-knihovna .lavice .pod { margin-top: 6px; }
+  /* Lavice. Tři tlačítka a věta pod nimi; víc na lavici nepatří, je to
+     zkušební stůl, ne další oddíl vzorníku.
+
+     DO 27. SRPNA BYLA PŘISAZENÁ DOLŮ přes margin-top: auto. Tím se ale
+     všechen zbytek desky nasypal MEZI vzorník a lavici, a to je díra
+     uprostřed obrazovky, ne vzduch na jejím konci. Naměřeno bránou
+     preview/kompozice.js na tomhle sestavení: mezera 64,4 bodu na 1440
+     i na 1920, tedy jediná největší díra celé appky hned pod stropem 72
+     z pravidla 10, a současně hodnota, která na žebříku pravidla 2
+     (8, 16, 24, 40, 48, 72) neleží. Pohyblivá byla i mezi šířkami, takže
+     ji na žebřík nešlo dostat žádným pevným číslem.
+
+     S --s4, tedy 40, je z ní rung a díra obrazovky spadla na 40,0.
+     Zbytek desky zůstane pod lavicí, kde je vzduch koncem obrazovky
+     a ne dírou v ní. */
+  .s-knihovna .lavice { flex: none; margin-top: var(--s4); padding-top: var(--s2); }
+  /* Šest bodů je mimo žebřík pravidla 2 (8, 16, 24, 40, 48, 72) a brána
+     preview/kompozice.js je hlásila třikrát na obrazovku, tady i pod
+     skupinou níž. Osmička je nejbližší rung a vysvětlivka zůstává
+     přilepená k tomu, co vysvětluje. */
+  .s-knihovna .lavice .pod { margin-top: var(--s1); }
   /* Kotva pro nabídku. Nabídka vyskakuje NAD tlačítko, ne pod ně:
      tlačítko stojí u spodní hrany displeje a pod ním není kam. */
   .s-knihovna .kotva { position: relative; display: inline-block; }
@@ -16385,14 +17016,27 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
 
   /* Řádek vzorku. Součástky v něm leží vedle sebe a zalomí se, protože
      jich je v každé skupině pět az deset a na 290 bodů obsahové šířky
-     se do řádku vejdou dvě. Mezera 8 je --s1, tedy nejmenší rozestup
-     systému: uvnitř jedné skupiny je to pořád jedna věc. */
+     se do řádku vejdou dvě.
+
+     MEZERA BYLA --s1, TEDY 8. Brána preview/kompozice.js na ní naměřila
+     nejhorší proximitu obrazovky: mezera 8,0 proti vnitřnímu odsazení
+     14,0 u dvojice button.q-btn a button.q-btn, tedy poměr 0,6 proti
+     laťce 1,0 pravidla 1 na všech třech šířkách (402, 1440 i 1920).
+     Osm bodů uvnitř skupiny bylo správné číslo pro řádky textu, ale ne
+     pro tlačítka: ta si vnitřkem berou 14 bodů, takže vedle sebe stojí
+     těsněji, než jsou uvnitř široká, a oko je slepí do jednoho pruhu.
+     S --s2 vychází 16 ku 14, tedy 1,14, a mezera zůstává na žebříku
+     pravidla 2.
+
+     Odsazení shora bylo 10 px, tedy hodnota mimo žebřík 8, 16, 24, 40,
+     48, 72; brána ji hlásila pětkrát na obrazovku. Osmička je nejbližší
+     rung a popisek skupiny drží nad vzorkem stejně blízko. */
   .s-knihovna .vzorek {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--s1);
-    margin-top: 10px;
+    gap: var(--s2);
+    margin-top: var(--s1);
   }
   .s-knihovna .vzorek.pod-sebou { flex-direction: column; align-items: stretch; }
 
@@ -16403,7 +17047,7 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
 
   /* Vysvětlivka pod skupinou. Je to .pod z etalonu, jen se sem píše
      jménem, aby bylo vidět, že vzorník nezavádí čtvrtou velikost textu. */
-  .s-knihovna .skupina .pod { margin-top: 6px; }
+  .s-knihovna .skupina .pod { margin-top: var(--s1); }
 
   /* Rámeček kolem vyskakovací plochy. Vzorník ji ukazuje na místě, ne
      přes obrazovku, takže potřebuje vlastní obdélník, ve kterém stojí.
@@ -16850,22 +17494,78 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
   /* Sazba. Stupnice pisma obrazovky zůstává na px, tisk si bere své
      hodnoty v pt: dokument se čte na papíře, ne na displeji.
      Tabulkové číslice drží čísla v tabulce i v součtu na jedné
-     svislici. */
-  .s-report .telo { font-size: 10pt; line-height: 1.5; }
+     svislici.
+
+     RASTR ŘÁDKY, pravidlo 5 zadání docs/29-appstore.md, oddíl 7.2.
+     Změřeno v tiskovém médiu 27. srpna sondou pod skutečné
+     .s-report .telo (obsah Reportu vyjde nad file:// prázdný, protože
+     čtečka /tym.json na disk nesahá, takže se sazba měřila z pravidel,
+     ne z obsahu). PŘED zásahem osm velikostí písma (8, 8,5, 9, 10,
+     10,5, 11, 13 a 22 pt) a deset prokladů (15,47 / 16 / 16,43 / 17 /
+     17,33 / 20 / 22 / 24 / 27,73 / 39,6 px), z toho ČTYŘI mimo
+     násobek čtyř: 15,47 u popisku statistiky, 17 v zápatí, 17,33
+     u statistického čísla a 22 u řádku Generated.
+
+     Odkud se ty čtyři braly: print.css jim proklad nikdy nepředepsal
+     a spadl na ně proklad z obrazovky. 15,47 je 8 pt krát 1,45
+     z etalon.css:1530, 17,33 je 13 pt krát line-height 1 z .stats
+     .stat .n (etalon.css:2372), 17 a 22 je 8,5 a 11 pt krát 1,5
+     zděděných z .telo tady o řádek níž. Zděděný násobek dá na rastru
+     jen tu velikost, kterou jím násobíš, u ostatních rozsype leading
+     na desetiny bodu.
+
+     VÝŠKA DOKUMENTU SE TÍM NEZVEDLA, a to je podmínka: komentář
+     u .tisk-pata dole měřil 1021 bodů dokumentu proti 986 bodům
+     stránky, takže každý přidaný bod tlačí patu na druhou stranu.
+     Změřeno v tiskovém médiu nad obálkou a patou (obsah je prázdný,
+     viz výš): 184,0 px PŘED, 180,6 px PO, tedy o 3,4 px níž. Šetří
+     nižší pata a užší obálka; buňky tabulky níž ubraly další bod na
+     řádek.
+
+     PO zásahu jsou stupně čtyři (8, 10, 13 a 22 pt) a proklad je
+     u každého z nich vypsaný natvrdo v pt tak, aby vyšel na násobek
+     čtyř bodů: 12 pt je 16 px, 15 pt je 20 px, 21 pt je 28 px
+     a 30 pt je 40 px. Násobek se počítá v px a ne v pt schválně:
+     pravidlo 5 měří body rozvržení, a bod rozvržení je px, ne
+     typografický bod. Čtyři pt jsou 5,33 px a na rastr by nesedly.
+
+     PŮLVEDENÍ. Krabice řádky je vyšší než inkoust a rozdíl se dělí
+     na půl nahoru a na půl dolů, takže se přičítá ke KAŽDÉMU odsazení
+     nad i pod. Změřeno tady: tělo má inkoust 13,33 px v krabici 20 px,
+     tedy 3,33 px prázdna nahoře a 3,33 dole; popisek 10,67 px
+     v krabici 16, tedy 2,67 a 2,67. Kdo počítá mezeru mezi bloky
+     z margin, o těch dvakrát třech bodech neví a vyjde mu proximita
+     lepší, než jaká je na papíře. */
+  .s-report .telo { font-size: 10pt; line-height: 15pt; }
 
   /* Obálka dokumentu (vlna 6, G5). Značka REPORT · PERIOD strojácky,
      pod ní období velkým číslem, kdo a řádek Generated, dole jemná
      linka černě: titulní strana tiskoviny na první stránce. */
   .s-report .dok-hlava { break-inside: avoid; }
-  .s-report .dok-hlava .lbl { font-size: 8.5pt; letter-spacing: 0.12em; }
+  /* 8,5 pt byl jediný půlbodový stupeň v celé tiskovině a stál sám:
+     měřen 3x (značka, řádek Generated a zápatí), kdežto 8 pt drží
+     popisek statistiky i revizní chip. Sloučeno na 8 pt, tedy o 0,5 pt
+     níž, a stupňů je o jeden míň. */
+  .s-report .dok-hlava .lbl { font-size: 8pt; line-height: 12pt; letter-spacing: 0.12em; }
   .s-report .dok-obdobi {
     font-size: 22pt;
+    /* 22 pt je MIMO stupnici obrazovky a zůstává. Důvod je naměřený:
+       je to jediné velké číslo tiskoviny, období na titulní straně,
+       a nejbližší rungy pod ním a nad ním jsou 13 a nic. Na displeji
+       nese totéž místo T2, tedy 24 px, což je 18 pt; na papíře by
+       18 pt v okraji 18 mm neuneslo titulní stranu. Proklad 30 pt je
+       40 px, tedy na rastru; dřív z něj násobek 1,35 dělal 39,6 px. */
+    line-height: 30pt;
     margin-top: 6pt;
     letter-spacing: 0.01em;
     color: #000 !important;
   }
-  .s-report .dok-kdo { font-size: 11pt; margin-top: 2pt; color: #000 !important; }
-  .s-report .dok-hlava .pod { font-size: 8.5pt; margin-top: 2pt; }
+  /* 11 pt stálo mezi 10 a 13 a nedrželo nic jiného. Zvedá se na 13 pt,
+     tedy na rung titulků oddílů: podpis autora zůstane nad tělem
+     dokumentu (10 pt) a stupnice ztratí další stupeň. Proklad byl
+     22 px z děděného násobku 1,5, teď 15 pt, tedy 20 px. */
+  .s-report .dok-kdo { font-size: 13pt; line-height: 15pt; margin-top: 2pt; color: #000 !important; }
+  .s-report .dok-hlava .pod { font-size: 8pt; line-height: 12pt; margin-top: 2pt; }
   .s-report .dok-hlava .rule { background: #000 !important; }
 
   /* Titulky oddílů a dělení vzduchem. Mezery nese margin, linka přijde
@@ -16873,6 +17573,9 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
   .s-report .dok-oddil { margin-top: 22pt !important; }
   .s-report .dok-titulek {
     font-size: 13pt;
+    /* 21 pt je 28 px. Dřív sem padal --t3-lh 1,6 z obrazovky a dělal
+       27,73 px: uvnitř tolerance půl bodu, ale ne na rastru. */
+    line-height: 21pt;
     letter-spacing: 0.08em;
     break-after: avoid;
   }
@@ -16880,8 +17583,13 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
   /* Summary. Statistiky zůstávají čtveřicí ve dvou řadách a berou si
      celou šířku stránky. */
   .s-report .stats { gap: 18pt; }
-  .s-report .stats .stat .n { font-size: 13pt; }
-  .s-report .stats .stat .lbl { font-size: 8pt; margin-top: 2pt; }
+  /* Číslo statistiky mělo z obrazovky line-height 1 (etalon.css:2372),
+     tedy 17,33 px na 13 pt. Na papíře nemá co držet: na displeji sráží
+     řádek proto, aby velké číslo sedlo těsně na svůj popisek, kdežto
+     tady je pod ním margin 2 pt. Dostává tedy 15 pt, tedy 20 px, týž
+     stupeň jako tělo dokumentu. */
+  .s-report .stats .stat .n { font-size: 13pt; line-height: 15pt; }
+  .s-report .stats .stat .lbl { font-size: 8pt; line-height: 12pt; margin-top: 2pt; }
 
   /* Tabulka lidí z tabulka.js se vejde na šířku: sto procent, čísla
       vpravo, jemná linka pod řádkem místo zebry, kterou tisk zahodil.
@@ -16891,6 +17599,22 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      řezem, protože tint pozadí, který nese řádek na displeji, tisk
      zahodí spolu se všemi podklady. */
   .s-report .q-tabulka { width: 100% !important; }
+  /* Buňky si do 27. srpna nesly velikost z obrazovkové stupnice, protože
+     jim ji print.css nikdy nepředepsal: změřeno v tiskovém médiu, hlavička
+     12 px (T6, tedy 9 pt) a buňka 14 px (T5, tedy 10,5 pt). Tělo dokumentu
+     má přitom 10 pt, takže tabulka sázela půl bodu vedle zbytku tiskoviny
+     a přidávala do stupnice dva stupně navíc. Sráží se na stupně papíru,
+     tedy hlavička na 8 pt jako ostatní popisky a buňka na 10 pt jako tělo.
+     Proklady 12 a 15 pt jsou 16 a 20 px, tedy na rastru; hlavička měla
+     24 px a buňka 20. */
+  .s-report .q-tabulka th {
+    font-size: 8pt !important;
+    line-height: 12pt !important;
+  }
+  .s-report .q-tabulka td {
+    font-size: 10pt !important;
+    line-height: 15pt !important;
+  }
   .s-report .q-tabulka th,
   .s-report .q-tabulka td {
     padding: 3pt 4pt !important;
@@ -16919,15 +17643,16 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
      podklady tisk nebere, tak mu zbývá jen černý rámeček. */
   .s-report .list > .row { padding: 3pt 0 !important; break-inside: avoid; }
   .s-report .list > .row .k,
-  .s-report .list > .row .v { font-size: 10pt; }
+  .s-report .list > .row .v { font-size: 10pt; line-height: 15pt; }
   .s-report .list .row .q-chip {
     height: auto;
     padding: 0 5pt;
     font-size: 8pt;
+    line-height: 12pt;
     color: #000 !important;
     border-color: #666 !important;
   }
-  .s-report .pod { font-size: 8.5pt; }
+  .s-report .pod { font-size: 8pt; line-height: 12pt; }
 
   /* Graf týdnů. Sloupce jsou kresba perem: obrys černý, výplň černá,
      patka prázdné pozice světle šedá, aby se nečetla jako hodnota. */
@@ -17042,7 +17767,12 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     margin-top: 26pt;
     padding-top: 5pt;
     border-top: 0.5pt solid #000 !important;
-    font-size: 8.5pt;
+    /* Zápatí bralo 8,5 pt a proklad mu spadl na 17 px z děděného
+       násobku 1,5, tedy mimo rastr o jeden bod. 8 pt s 12 pt (16 px)
+       ho staví na týž stupeň jako značku nahoře, a pata je o jeden
+       bod nižší, což se s break-before: avoid výš počítá jako zisk. */
+    font-size: 8pt;
+    line-height: 12pt;
   }
 }
 
@@ -17178,7 +17908,21 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
       <!-- Stavový mikropopisek, tedy "kdy jsem". Táž věta jako na Cash,
            protože je to táž otázka. -->
       <span class="lbl mt3" data-p="datum"></span>
-      <div class="rule bleed mt2"></div>
+
+      <!-- RYTÁ ČÁRA TU BYLA A NEKRESLILA NIC. Etalon (oddíl LINKA, KOLEM
+           KTERÉ UŽ JE VZDUCH) sráží čáře výšku na nulu a bere jí podklad
+           všude, kde má nad sebou i pod sebou aspoň s2; tady to platilo
+           v obou stavech desky, protože i skrytou výstražnou desku
+           přeskočí druhé rameno toho selektoru a za ní stojí trojice
+           čísel s mt2. Čára tedy nebyla vidět a zbyl po ní jen její
+           vlastní odstup: mezi datem a tím, co následuje, měřila brána
+           kompozice 32,0 bodu, tedy 16 nad neviditelnou čárou a 16 pod
+           ní, a 32 na žebříku 8, 16, 24, 40, 48, 72 není. Byl to čtvrtý
+           a poslední kus téhle obrazovky mimo žebřík.
+           Se čárou odešel i její odstup a zbylo čistých 16 bodů. Deska
+           se tím zkrátí o 16 bodů, což je na obrazovce, která už jednou
+           přerostla displej (viz značka o odešlé ryté větě dole), zisk,
+           ne ztráta. -->
 
       <!-- CO HOŘÍ. Jediné místo na desce, kde smí být barva poplachu,
            a je schované, dokud nehoří nic. Bere D.hori(), tedy tři
@@ -17204,8 +17948,10 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
            řádek na popisek (viz styl výš) přidala desce 17 bodů a brána
            check.js hned nato hlásila přetečení plochy o 1 bod a vzduch
            nad lištou 23 proti požadovaným 24. Osm bodů odsud spor uklidí
-           a nic za ně neplatí: nad trojicí čísel stojí rytá čára a ta je
-           předěl sama o sobě, takže tam vzduch nemusí dělat druhý. -->
+           a nic za ně neplatí: nad trojicí čísel stojí výstražná deska,
+           a když nehoří nic, tak datum, a obojí je předěl samo o sobě.
+           Šestnáctka je zároveň krok žebříku, kdežto někdejší souběh
+           s rytou čárou nad ní dělal 32. -->
       <div class="stats cisla mt2">
         <button class="stat" type="button" data-go="kasa">
           <span class="n" data-p="penize"></span>
@@ -17499,11 +18245,6 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
         </div>
       </div>
 
-      <!-- Klik bez délky vede do úpravy taky. Kdo neumí podržet, tedy
-           čtečka nebo spínač, by se jinak k přepínání modulů nedostal
-           nikdy. Tlačítko je holé, tedy MUI text button: cesta ke stavu
-           obrazovky, ne akce, kvůli které se sem chodí. V úpravě zhasne
-           atributem, protože už není kam vést. -->
       <!-- Klik bez délky vede do úpravy taky. Kdo neumí podržet, tedy
            čtečka nebo spínač, by se jinak k přepínání modulů nedostal
            nikdy. Tlačítko je holé, tedy MUI text button: cesta ke stavu
@@ -22137,7 +22878,14 @@ __|</pre>
                   aria-selected="false">From invoice</button>
         </div>
 
-        <div class="q-tabs mt1" data-rada="kdo" role="tablist"
+        <!-- Druhý pás je od prvního o --s3, ne o --s1. Brána
+             preview/kompozice.js naměřila mezeru 8,0 proti vnitřnímu
+             odsazení 13,0, tedy poměr 0,6 proti laťce 1,5 pravidla 1
+             pro plochu bez nakreslené hranice, a to na 402, 1440 i 1920.
+             Šestnáctka nestačí (1,23), 24 dá 1,85. Jsou to dvě různé
+             otázky, období a kdo, takže větší odstup je i významově
+             správně: uvnitř pásu je 8, mezi pásy 24. -->
+        <div class="q-tabs mt3" data-rada="kdo" role="tablist"
              aria-label="Whose work">
           <i class="q-tabs-ukazatel" aria-hidden="true"
              style="--tab-w: calc((100% - 16px) / 2); --tab-x: calc(4px + (100% - 16px) / 2 + 8px)"></i>
@@ -24385,7 +25133,13 @@ __|</pre>
 
       <div class="rule bleed mt2"></div>
 
-      <div class="vzornik q-posuv mt2">
+      <!-- Vzorník je pod vlasovou linkou o osmičku, ne o šestnáctku. Brána
+           preview/kompozice.js linku nevidí: měří 0,0 bodu na výšku, takže
+           z 16 nad ní a 16 pod ní udělá jedinou mezeru 32,0, a ta na žebříku
+           pravidla 2 (8, 16, 24, 40, 48, 72) není. S osmičkou je z toho 24,0,
+           tedy rung, a obrazovka si k tomu polepší o 8 bodů výšky. Appka
+           tutéž dvojici mt1 pod linkou používá na třech dalších místech. -->
+      <div class="vzornik q-posuv mt1">
 
         <!-- ===== Tlačítka ===== -->
         <div class="skupina">
@@ -26144,6 +26898,11 @@ window.Etalon.jmeno = "Papayai";
 // a z disku, kde fetch nenajde koho se zeptat. Čte ho app.js (zvenkuNacti)
 // se týž kontrolou stáří třiceti dní jako živý soubor.
 window.Etalon.zvenkuOsivo = {"verze":2,"vzniklo":"2026-08-23","nalezy":[{"id":"a2fcd5af8ab17a222b8d23f7cdd3b8fc","nadpis":"Webhosting, správa a rozvoj webů Akademie věd ČR","veta":"Komplexní provoz, SLA podpora a rozvoj webových stránek, portálů a aplikací Akademie věd: webhosting, správa databází, programování, grafika a školení editorů. Otevřená výzva, malý rozsah.","castka":null,"zdroj":"NEN Nipez","url":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00017477","do":null,"navrhy":{"formular":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00017477","linkedin":null,"telefon":null}},{"id":"2bdba1fe7a59836d0ab44de6f2ae229a","nadpis":"FullStack developer pro portálová řešení (akviziční procesy)","veta":"Dynamický nákupní systém hledá fullstack vývojáře na portálová řešení se zaměřením na akviziční procesy: řízení, koordinace a vývoj dle výzvy. Ideální pro dlouhodobou smlouvu.","castka":null,"zdroj":"NEN Nipez","url":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00017378","do":null,"navrhy":{"formular":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00017378","linkedin":null,"telefon":null}},{"id":"e93941469a8be7f972f794b6f6532548","nadpis":"Analýza webu a návrh prezentace fondů EU, fáze I","veta":"Webová analytika, UX výzkum, wireframy, uživatelské testování a grafické návrhy pro novou prezentaci fondů EU. Vlastní programování bude samostatná navazující zakázka, tedy druhá příležitost pro stejného dodavatele.","castka":null,"zdroj":"NEN Nipez","url":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00016514","do":null,"navrhy":{"formular":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00016514","linkedin":null,"telefon":null}},{"id":"18476a9c6ee7b6eca2a7f8ea0ea60b68","nadpis":"Redesign webových stránek psp.cz, druhé kolo","veta":"Grafický redesign webu Poslanecké sněmovny: modernizace designu a navigace, sjednocení vizuální identity, kompatibilita s novými prohlížeči. Velký, viditelný projekt s jasným zadáním.","castka":null,"zdroj":"NEN Nipez","url":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00008321","do":null,"navrhy":{"formular":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00008321","linkedin":null,"telefon":null}},{"id":"81cd7e3d6aa09894a7a7b3840a4e4077","nadpis":"Vývoj webového konfigurátoru animačních loutek","veta":"Výzkum a vývoj: webový konfigurátor (front-end), serverová část (back-end), parametrizace konstrukčních prvků a testování prototypů s uživateli. Kombinace kreativy a techniky.","castka":null,"zdroj":"NEN Nipez","url":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00018377","do":null,"navrhy":{"formular":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00018377","linkedin":null,"telefon":null}},{"id":"3c81c95355694b67998745da197c7769","nadpis":"Rozšíření služeb webových formulářů a technická podpora","veta":"Provoz a rozvoj služby webových formulářů včetně technické podpory. Otevřená výzva se smlouvou na míru, hodí se pro stabilní měsíční příjem.","castka":null,"zdroj":"NEN Nipez","url":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00018877","do":null,"navrhy":{"formular":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00018877","linkedin":null,"telefon":null}},{"id":"118126bbac827ad874eadd58ec584b26","nadpis":"Programátorská podpora provozu České digitální knihovny 2026","veta":"Programátorské práce na webovém klientovi Krameria, AI proxy, serveru citací, mapových funkcích a IIIF gateway pro Moravskou zemskou knihovnu. Zdrojové kódy pod svobodnou licencí.","castka":null,"zdroj":"NEN Nipez","url":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00022869","do":null,"navrhy":{"formular":"https://nen.nipez.cz/verejne-zakazky/detail-zakazky/N006-26-V00022869","linkedin":null,"telefon":null}},{"id":"b3cc80fb37fd59eeedd85eb6bc1aa2b4","nadpis":"Vývojář e-commerce monolitu, asi rok, Praha","veta":"Správa, údržba a systematické vylepšování rozsáhlého e-commerce monolitu: hloubka v kódu, databázové pozadí, hledání a odstraňování bottlenecků. Přímý kontakt přes LinkedIn zprávy, řeší se i finanční podmínky.","castka":null,"zdroj":"LinkedIn, SiVe","url":"https://cz.linkedin.com/posts/zdenekkoutsky_pro-na%C5%A1eho-klienta-hled%C3%A1m-zku%C5%A1en%C3%A9ho-v%C3%BDvoj%C3%A1%C5%99e-activity-7480201721185689600-5TQH","do":null,"navrhy":{"formular":"https://cz.linkedin.com/posts/zdenekkoutsky_pro-na%C5%A1eho-klienta-hled%C3%A1m-zku%C5%A1en%C3%A9ho-v%C3%BDvoj%C3%A1%C5%99e-activity-7480201721185689600-5TQH","linkedin":null,"telefon":null}},{"id":"5d250f79420ce9e6689f8ec5ad6322dd","nadpis":"Full-stack vývojář na částečný úvazek, MVP startupu","veta":"Pravá ruka hlavního programátora u projektu těsně před MVP. Django, Vue.js, Tailwind, Docker, GitLab CI/CD. Částečný úvazek, hodí se vedle vlastních zakázek.","castka":null,"zdroj":"LinkedIn, SiVe","url":"https://cz.linkedin.com/posts/zdenekkoutsky_n%C3%A1%C5%A1-projekt-se-bl%C3%AD%C5%BE%C3%AD-do-f%C3%A1ze-mvp-a-hled%C3%A1me-activity-7452332826651353088-8WST","do":null,"navrhy":{"formular":"https://cz.linkedin.com/posts/zdenekkoutsky_n%C3%A1%C5%A1-projekt-se-bl%C3%AD%C5%BE%C3%AD-do-f%C3%A1ze-mvp-a-hled%C3%A1me-activity-7452332826651353088-8WST","linkedin":null,"telefon":null}},{"id":"bc4a500cfc641d39b883a2e4e7dff007","nadpis":"Data Engineer, 100% remote, 140 000 až 160 000 Kč měsíčně","veta":"E-commerce, Apache Spark, Databricks, angličtina. Dlouhodobý projekt 12 měsíců a víc, plně na dálku.","castka":150000,"zdroj":"Titans","url":"https://join.titans.eu/cs","do":null,"navrhy":{"formular":"https://join.titans.eu/cs","linkedin":null,"telefon":null}},{"id":"bc4a500cfc641d39b883a2e4e7dff007","nadpis":"Test Automation Engineer Java, 120 000 až 140 000 Kč měsíčně","veta":"Bankovnictví, Java EE, Spring Boot, 80 procent remote z Prahy, projekt na 12 měsíců a víc.","castka":130000,"zdroj":"Titans","url":"https://join.titans.eu/cs","do":null,"navrhy":{"formular":"https://join.titans.eu/cs","linkedin":null,"telefon":null}}]};
+// SNÍMEK TÝMU ZE SESTAVENÍ (docs/29-appstore.md, blokátor B4). Táž cesta
+// jako u nálezů o řádek výš. Čte ho app.js (tymNacti) a živý /tym.json
+// má přednost; v obalu je protokol papayai:, kde žádost ven nejde, tak
+// je snímek jediné, z čeho Team vykreslí čísla.
+window.Etalon.tymOsivo = {"verze":1,"vzniklo":"2026-08-15","od":"2026-07-12","dnu":35,"repa":[{"repo":"Dawe583/dsakapp","stav":"bezStatistiky","commitu":146,"pridano":0,"ubrano":0,"pr":0,"prSloucenych":1,"prZavrenych":0,"revizi":0,"issues":0,"issuesZavrenych":0,"lidi":3,"kdy":"2026-08-15"}],"lide":[{"gh":"Dawe583","commitu":59,"dnuPrace":3,"pridano":0,"ubrano":0,"souboru":49,"pr":0,"prSloucenych":1,"prZavrenych":0,"revizi":0,"issues":0,"issuesZavrenych":0,"vetev":"claude/graphify-install-setup-vjir16","repo":"Dawe583/dsakapp","kdy":"2026-08-15","tydny":[{"od":"2026-07-12","commitu":0,"dnu":0,"pridano":0,"ubrano":0},{"od":"2026-07-19","commitu":0,"dnu":0,"pridano":0,"ubrano":0},{"od":"2026-07-26","commitu":0,"dnu":0,"pridano":0,"ubrano":0},{"od":"2026-08-02","commitu":0,"dnu":0,"pridano":0,"ubrano":0},{"od":"2026-08-09","commitu":59,"dnu":3,"pridano":0,"ubrano":0}],"repa":[{"repo":"Dawe583/dsakapp","commitu":59,"pridano":0,"ubrano":0,"kdy":"2026-08-15"}]},{"gh":"claude","commitu":57,"dnuPrace":8,"pridano":0,"ubrano":0,"souboru":0,"pr":0,"prSloucenych":0,"prZavrenych":0,"revizi":0,"issues":0,"issuesZavrenych":0,"vetev":"main","repo":"Dawe583/dsakapp","kdy":"2026-08-13","tydny":[{"od":"2026-07-12","commitu":0,"dnu":0,"pridano":0,"ubrano":0},{"od":"2026-07-19","commitu":0,"dnu":0,"pridano":0,"ubrano":0},{"od":"2026-07-26","commitu":0,"dnu":0,"pridano":0,"ubrano":0},{"od":"2026-08-02","commitu":27,"dnu":3,"pridano":0,"ubrano":0},{"od":"2026-08-09","commitu":30,"dnu":5,"pridano":0,"ubrano":0}],"repa":[{"repo":"Dawe583/dsakapp","commitu":57,"pridano":0,"ubrano":0,"kdy":"2026-08-13"}]},{"gh":"tym","commitu":30,"dnuPrace":2,"pridano":0,"ubrano":0,"souboru":0,"pr":0,"prSloucenych":0,"prZavrenych":0,"revizi":0,"issues":0,"issuesZavrenych":0,"vetev":"main","repo":"Dawe583/dsakapp","kdy":"2026-08-13","tydny":[{"od":"2026-07-12","commitu":0,"dnu":0,"pridano":0,"ubrano":0},{"od":"2026-07-19","commitu":0,"dnu":0,"pridano":0,"ubrano":0},{"od":"2026-07-26","commitu":0,"dnu":0,"pridano":0,"ubrano":0},{"od":"2026-08-02","commitu":0,"dnu":0,"pridano":0,"ubrano":0},{"od":"2026-08-09","commitu":30,"dnu":2,"pridano":0,"ubrano":0}],"repa":[{"repo":"Dawe583/dsakapp","commitu":30,"pridano":0,"ubrano":0,"kdy":"2026-08-13"}]}],"tydny":[{"od":"2026-07-12","commitu":0,"pridano":0,"ubrano":0,"lidi":0},{"od":"2026-07-19","commitu":0,"pridano":0,"ubrano":0,"lidi":0},{"od":"2026-07-26","commitu":0,"pridano":0,"ubrano":0,"lidi":0},{"od":"2026-08-02","commitu":27,"pridano":0,"ubrano":0,"lidi":1},{"od":"2026-08-09","commitu":119,"pridano":0,"ubrano":0,"lidi":3}],"pr":[],"sloucene":[{"id":"Dawe583/dsakapp#1","nadpis":"PR #1","kdo":"Dawe583","kdy":"2026-08-06","dnu":9,"revizi":0,"pridano":28457,"ubrano":2511,"souboru":49,"repo":"Dawe583/dsakapp","url":"https://github.com/Dawe583/dsakapp/pull/1"}],"issues":[]};
 (function(){var e=`1.3.26`;function t(e,t,n){return Math.max(e,Math.min(t,n))}function n(e,t,n){return(1-n)*e+n*t}function r(e,t,r,i){return n(e,t,1-Math.exp(-r*i))}function i(e,t){return(e%t+t)%t}var a=class{isRunning=!1;value=0;from=0;to=0;currentTime=0;lerp;duration;easing;onUpdate;advance(e){if(!this.isRunning)return;let n=!1;if(this.duration&&this.easing){this.currentTime+=e;let r=t(0,this.currentTime/this.duration,1);n=r>=1;let i=n?1:this.easing(r);this.value=this.from+(this.to-this.from)*i}else this.lerp?(this.value=r(this.value,this.to,this.lerp*60,e),Math.round(this.value)===Math.round(this.to)&&(this.value=this.to,n=!0)):(this.value=this.to,n=!0);n&&this.stop(),this.onUpdate?.(this.value,n)}stop(){this.isRunning=!1}fromTo(e,t,{lerp:n,duration:r,easing:i,onStart:a,onUpdate:o}){this.from=this.value=e,this.to=t,this.lerp=n,this.duration=r,this.easing=i,this.currentTime=0,this.isRunning=!0,a?.(),this.onUpdate=o}};function o(e,t){let n;return function(...r){clearTimeout(n),n=setTimeout(()=>{n=void 0,e.apply(this,r)},t)}}var s=class{width=0;height=0;scrollHeight=0;scrollWidth=0;debouncedResize;wrapperResizeObserver;contentResizeObserver;constructor(e,t,{autoResize:n=!0,debounce:r=250}={}){this.wrapper=e,this.content=t,n&&(this.debouncedResize=o(this.resize,r),this.wrapper instanceof Window?window.addEventListener(`resize`,this.debouncedResize):(this.wrapperResizeObserver=new ResizeObserver(this.debouncedResize),this.wrapperResizeObserver.observe(this.wrapper)),this.contentResizeObserver=new ResizeObserver(this.debouncedResize),this.contentResizeObserver.observe(this.content)),this.resize()}destroy(){this.wrapperResizeObserver?.disconnect(),this.contentResizeObserver?.disconnect(),this.wrapper===window&&this.debouncedResize&&window.removeEventListener(`resize`,this.debouncedResize)}resize=()=>{this.onWrapperResize(),this.onContentResize()};onWrapperResize=()=>{this.wrapper instanceof Window?(this.width=window.innerWidth,this.height=window.innerHeight):(this.width=this.wrapper.clientWidth,this.height=this.wrapper.clientHeight)};onContentResize=()=>{this.wrapper instanceof Window?(this.scrollHeight=this.content.scrollHeight,this.scrollWidth=this.content.scrollWidth):(this.scrollHeight=this.wrapper.scrollHeight,this.scrollWidth=this.wrapper.scrollWidth)};get limit(){return{x:this.scrollWidth-this.width,y:this.scrollHeight-this.height}}},c=class{events={};emit(e,...t){let n=this.events[e]||[];for(let e=0,r=n.length;e<r;e++)n[e]?.(...t)}on(e,t){return this.events[e]?this.events[e].push(t):this.events[e]=[t],()=>{this.events[e]=this.events[e]?.filter(e=>t!==e)}}off(e,t){this.events[e]=this.events[e]?.filter(e=>t!==e)}destroy(){this.events={}}};let l={passive:!1};function u(e,t){return e===1?16.666666666666668:e===2?t:1}var d=class{touchStart={x:0,y:0};lastDelta={x:0,y:0};window={width:0,height:0};emitter=new c;constructor(e,t={wheelMultiplier:1,touchMultiplier:1}){this.element=e,this.options=t,window.addEventListener(`resize`,this.onWindowResize),this.onWindowResize(),this.element.addEventListener(`wheel`,this.onWheel,l),this.element.addEventListener(`touchstart`,this.onTouchStart,l),this.element.addEventListener(`touchmove`,this.onTouchMove,l),this.element.addEventListener(`touchend`,this.onTouchEnd,l)}on(e,t){return this.emitter.on(e,t)}destroy(){this.emitter.destroy(),window.removeEventListener(`resize`,this.onWindowResize),this.element.removeEventListener(`wheel`,this.onWheel,l),this.element.removeEventListener(`touchstart`,this.onTouchStart,l),this.element.removeEventListener(`touchmove`,this.onTouchMove,l),this.element.removeEventListener(`touchend`,this.onTouchEnd,l)}onTouchStart=e=>{let{clientX:t,clientY:n}=e.targetTouches?e.targetTouches[0]:e;this.touchStart.x=t,this.touchStart.y=n,this.lastDelta={x:0,y:0},this.emitter.emit(`scroll`,{deltaX:0,deltaY:0,event:e})};onTouchMove=e=>{let{clientX:t,clientY:n}=e.targetTouches?e.targetTouches[0]:e,r=-(t-this.touchStart.x)*this.options.touchMultiplier,i=-(n-this.touchStart.y)*this.options.touchMultiplier;this.touchStart.x=t,this.touchStart.y=n,this.lastDelta={x:r,y:i},this.emitter.emit(`scroll`,{deltaX:r,deltaY:i,event:e})};onTouchEnd=e=>{this.emitter.emit(`scroll`,{deltaX:this.lastDelta.x,deltaY:this.lastDelta.y,event:e})};onWheel=e=>{let{deltaX:t,deltaY:n,deltaMode:r}=e,i=u(r,this.window.width),a=u(r,this.window.height);t*=i,n*=a,t*=this.options.wheelMultiplier,n*=this.options.wheelMultiplier,this.emitter.emit(`scroll`,{deltaX:t,deltaY:n,event:e})};onWindowResize=()=>{this.window={width:window.innerWidth,height:window.innerHeight}}};let f=e=>Math.min(1,1.001-2**(-10*e));var p=class{_isScrolling=!1;_isStopped=!1;_isLocked=!1;_preventNextNativeScrollEvent=!1;_resetVelocityTimeout=null;_rafId=null;_isDraggingSelection=!1;reducedMotionMediaQuery=window.matchMedia(`(prefers-reduced-motion: reduce)`);isTouching;isIos;time=0;userData={};lastVelocity=0;velocity=0;direction=0;options;targetScroll;animatedScroll;animate=new a;emitter=new c;dimensions;virtualScroll;constructor({wrapper:t=window,content:n=document.documentElement,eventsTarget:r=t,smoothWheel:i=!0,syncTouch:a=!1,syncTouchLerp:o=.075,touchInertiaExponent:c=1.7,duration:l,easing:u,lerp:p=.1,infinite:m=!1,orientation:h=`vertical`,gestureOrientation:g=h===`horizontal`?`both`:`vertical`,touchMultiplier:_=1,wheelMultiplier:v=1,autoResize:y=!0,prevent:b,virtualScroll:x,overscroll:S=!0,autoRaf:C=!1,anchors:w=!1,autoToggle:T=!1,allowNestedScroll:E=!1,__experimental__naiveDimensions:D=!1,naiveDimensions:O=D,stopInertiaOnNavigate:k=!1,respectReducedMotion:A=!0}={}){window.lenisVersion=e,window.lenis||(window.lenis={}),window.lenis.version=e,h===`horizontal`&&(window.lenis.horizontal=!0),a===!0&&(window.lenis.touch=!0),this.isIos=/(iPad|iPhone|iPod)/g.test(navigator.userAgent),(!t||t===document.documentElement)&&(t=window),typeof l==`number`&&typeof u!=`function`?u=f:typeof u==`function`&&typeof l!=`number`&&(l=1),this.options={wrapper:t,content:n,eventsTarget:r,smoothWheel:i,syncTouch:a,syncTouchLerp:o,touchInertiaExponent:c,duration:l,easing:u,lerp:p,infinite:m,gestureOrientation:g,orientation:h,touchMultiplier:_,wheelMultiplier:v,autoResize:y,prevent:b,virtualScroll:x,overscroll:S,autoRaf:C,anchors:w,autoToggle:T,allowNestedScroll:E,naiveDimensions:O,stopInertiaOnNavigate:k,respectReducedMotion:A},this.dimensions=new s(t,n,{autoResize:y}),this.updateClassName(),this.targetScroll=this.animatedScroll=this.actualScroll,this.options.wrapper.addEventListener(`scroll`,this.onNativeScroll),this.options.wrapper.addEventListener(`scrollend`,this.onScrollEnd,{capture:!0}),(this.options.anchors||this.options.stopInertiaOnNavigate)&&this.options.wrapper.addEventListener(`click`,this.onClick),this.options.wrapper.addEventListener(`pointerdown`,this.onPointerDown),this.virtualScroll=new d(r,{touchMultiplier:_,wheelMultiplier:v}),this.virtualScroll.on(`scroll`,this.onVirtualScroll),this.options.autoToggle&&(this.checkOverflow(),this.rootElement.addEventListener(`transitionend`,this.onTransitionEnd)),this.options.autoRaf&&(this._rafId=requestAnimationFrame(this.raf))}destroy(){this.emitter.destroy(),this.options.wrapper.removeEventListener(`scroll`,this.onNativeScroll),this.options.wrapper.removeEventListener(`scrollend`,this.onScrollEnd,{capture:!0}),this.options.wrapper.removeEventListener(`pointerdown`,this.onPointerDown),(this.options.anchors||this.options.stopInertiaOnNavigate)&&this.options.wrapper.removeEventListener(`click`,this.onClick),this.virtualScroll.destroy(),this.dimensions.destroy(),this.cleanUpClassName(),this._rafId&&cancelAnimationFrame(this._rafId)}on(e,t){return this.emitter.on(e,t)}off(e,t){return this.emitter.off(e,t)}onScrollEnd=e=>{e instanceof CustomEvent||(this.isScrolling===`smooth`||this.isScrolling===!1)&&e.stopPropagation()};dispatchScrollendEvent=()=>{this.options.wrapper.dispatchEvent(new CustomEvent(`scrollend`,{bubbles:this.options.wrapper===window,detail:{lenisScrollEnd:!0}}))};get overflow(){let e=this.isHorizontal?`overflow-x`:`overflow-y`;return getComputedStyle(this.rootElement)[e]}checkOverflow(){[`hidden`,`clip`].includes(this.overflow)?this.internalStop():this.internalStart()}onTransitionEnd=e=>{e.propertyName?.includes(`overflow`)&&e.target===this.rootElement&&this.checkOverflow()};setScroll(e){this.isHorizontal?this.options.wrapper.scrollTo({left:e,behavior:`instant`}):this.options.wrapper.scrollTo({top:e,behavior:`instant`})}onClick=e=>{let t=e.composedPath().filter(e=>e instanceof HTMLAnchorElement&&e.href).map(e=>new URL(e.href)),n=new URL(window.location.href);if(this.options.anchors){let e=t.find(e=>n.host===e.host&&n.pathname===e.pathname&&e.hash);if(e){let t=typeof this.options.anchors==`object`&&this.options.anchors?this.options.anchors:void 0,n=decodeURIComponent(e.hash);this.scrollTo(n,t);return}}if(this.options.stopInertiaOnNavigate&&t.some(e=>n.host===e.host&&n.pathname!==e.pathname)){this.reset();return}};onPointerDown=e=>{e.button===1&&this.reset()};isTouchOnSelectionHandle(e){let t=window.getSelection();if(!t||t.isCollapsed||t.rangeCount===0)return!1;let n=e.targetTouches[0]??e.changedTouches[0];if(!n)return!1;let r=t.getRangeAt(0).getClientRects();if(r.length===0)return!1;let i=r[0],a=r[r.length-1],o=Math.hypot(n.clientX-i.left,n.clientY-i.top)<=40,s=Math.hypot(n.clientX-a.right,n.clientY-a.bottom)<=40;return o||s}onVirtualScroll=e=>{if(typeof this.options.virtualScroll==`function`&&this.options.virtualScroll(e)===!1)return;let{deltaX:t,deltaY:n,event:r}=e;if(this.emitter.emit(`virtual-scroll`,{deltaX:t,deltaY:n,event:r}),r.ctrlKey||r.lenisStopPropagation)return;let i=r.type.includes(`touch`),a=r.type.includes(`wheel`);if(i&&this.isIos&&(r.type===`touchstart`&&(this._isDraggingSelection=this.isTouchOnSelectionHandle(r)),this._isDraggingSelection)){r.type===`touchend`&&(this._isDraggingSelection=!1);return}this.isTouching=r.type===`touchstart`||r.type===`touchmove`;let o=t===0&&n===0;if(this.options.syncTouch&&i&&r.type===`touchstart`&&o&&!this.isStopped&&!this.isLocked){this.reset();return}let s=this.options.gestureOrientation===`vertical`&&n===0||this.options.gestureOrientation===`horizontal`&&t===0;if(o||s)return;let c=r.composedPath();c=c.slice(0,c.indexOf(this.rootElement));let l=this.options.prevent,u=Math.abs(t)>=Math.abs(n)?`horizontal`:`vertical`;if(c.find(e=>e instanceof HTMLElement&&(typeof l==`function`&&l?.(e)||e.hasAttribute?.(`data-lenis-prevent`)||u===`vertical`&&e.hasAttribute?.(`data-lenis-prevent-vertical`)||u===`horizontal`&&e.hasAttribute?.(`data-lenis-prevent-horizontal`)||i&&e.hasAttribute?.(`data-lenis-prevent-touch`)||a&&e.hasAttribute?.(`data-lenis-prevent-wheel`)||this.options.allowNestedScroll&&this.hasNestedScroll(e,{deltaX:t,deltaY:n}))))return;if(this.isStopped||this.isLocked){r.cancelable&&r.preventDefault();return}if(!(this.options.syncTouch&&i||this.options.smoothWheel&&a)){this.isScrolling=`native`,this.animate.stop(),r.lenisStopPropagation=!0;return}let d=n;this.options.gestureOrientation===`both`?d=Math.abs(n)>Math.abs(t)?n:t:this.options.gestureOrientation===`horizontal`&&(d=t),(!this.options.overscroll||this.options.infinite||this.options.wrapper!==window&&this.limit>0&&(this.animatedScroll>0&&this.animatedScroll<this.limit||this.animatedScroll===0&&n>0||this.animatedScroll===this.limit&&n<0))&&(r.lenisStopPropagation=!0),r.cancelable&&r.preventDefault();let f=i&&this.options.syncTouch,p=i&&r.type===`touchend`;p&&(d=Math.sign(d)*Math.abs(this.velocity)**this.options.touchInertiaExponent),this.scrollTo(this.targetScroll+d,{programmatic:!1,...f?{lerp:p?this.options.syncTouchLerp:1}:{lerp:this.options.lerp,duration:this.options.duration,easing:this.options.easing}})};resize(){this.dimensions.resize(),this.animatedScroll=this.targetScroll=this.actualScroll,this.emit()}emit(){this.emitter.emit(`scroll`,this)}onNativeScroll=()=>{if(this._resetVelocityTimeout!==null&&(clearTimeout(this._resetVelocityTimeout),this._resetVelocityTimeout=null),this._preventNextNativeScrollEvent){this._preventNextNativeScrollEvent=!1;return}if(this.isScrolling===!1||this.isScrolling===`native`){let e=this.animatedScroll;this.animatedScroll=this.targetScroll=this.actualScroll,this.lastVelocity=this.velocity,this.velocity=this.animatedScroll-e,this.direction=Math.sign(this.animatedScroll-e),this.isStopped||(this.isScrolling=`native`),this.emit(),this.velocity!==0&&(this._resetVelocityTimeout=setTimeout(()=>{this.lastVelocity=this.velocity,this.velocity=0,this.isScrolling=!1,this.emit()},400))}};reset(){this.isLocked=!1,this.isScrolling=!1,this.animatedScroll=this.targetScroll=this.actualScroll,this.lastVelocity=this.velocity=0,this.animate.stop()}start(){if(this.isStopped){if(this.options.autoToggle){this.rootElement.style.removeProperty(`overflow`);return}this.internalStart()}}internalStart(){this.isStopped&&(this.reset(),this.isStopped=!1,this.emit())}stop(){if(!this.isStopped){if(this.options.autoToggle){this.rootElement.style.setProperty(`overflow`,`clip`);return}this.internalStop()}}internalStop(){this.isStopped||(this.reset(),this.isStopped=!0,this.emit())}raf=e=>{let t=e-(this.time||e);this.time=e,this.animate.advance(t*.001),this.options.autoRaf&&(this._rafId=requestAnimationFrame(this.raf))};scrollTo(e,{offset:n=0,immediate:r=!1,lock:i=!1,programmatic:a=!0,lerp:o=a?this.options.lerp:void 0,duration:s=a?this.options.duration:void 0,easing:c=a?this.options.easing:void 0,onStart:l,onComplete:u,force:d=!1,userData:p}={}){if(this.prefersReducedMotion&&(a?r=!0:(o=1,s=void 0,c=void 0)),(this.isStopped||this.isLocked)&&!d)return;let m=e,h=n;if(typeof m==`string`&&[`top`,`left`,`start`,`#`].includes(m))m=0;else if(typeof m==`string`&&[`bottom`,`right`,`end`].includes(m))m=this.limit;else{let e=null;if(typeof m==`string`?(e=m.startsWith(`#`)?document.getElementById(m.slice(1)):document.querySelector(m),e||(m===`#top`?m=0:console.warn(`Lenis: Target not found`,m))):m instanceof HTMLElement&&m?.nodeType&&(e=m),e){if(this.options.wrapper!==window){let e=this.rootElement.getBoundingClientRect();h-=this.isHorizontal?e.left:e.top}let t=e.getBoundingClientRect(),n=getComputedStyle(e),r=this.isHorizontal?Number.parseFloat(n.scrollMarginLeft):Number.parseFloat(n.scrollMarginTop),i=getComputedStyle(this.rootElement),a=this.isHorizontal?Number.parseFloat(i.scrollPaddingLeft):Number.parseFloat(i.scrollPaddingTop);m=(this.isHorizontal?t.left:t.top)+this.animatedScroll-(Number.isNaN(r)?0:r)-(Number.isNaN(a)?0:a)}}if(typeof m==`number`){if(m+=h,this.options.infinite){if(a){this.targetScroll=this.animatedScroll=this.scroll;let e=m-this.animatedScroll;e>this.limit/2?m-=this.limit:e<-this.limit/2&&(m+=this.limit)}}else m=t(0,m,this.limit);if(m===this.targetScroll){l?.(this),u?.(this);return}if(this.userData=p??{},r){this.animatedScroll=this.targetScroll=m,this.setScroll(this.scroll),this.reset(),this.preventNextNativeScrollEvent(),this.emit(),u?.(this),this.userData={},requestAnimationFrame(()=>{this.dispatchScrollendEvent()});return}a||(this.targetScroll=m),typeof s==`number`&&typeof c!=`function`?c=f:typeof c==`function`&&typeof s!=`number`&&(s=1),this.animate.fromTo(this.animatedScroll,m,{duration:s,easing:c,lerp:o,onStart:()=>{i&&(this.isLocked=!0),this.isScrolling=`smooth`,l?.(this)},onUpdate:(e,t)=>{this.isScrolling=`smooth`,this.lastVelocity=this.velocity,this.velocity=e-this.animatedScroll,this.direction=Math.sign(this.velocity),this.animatedScroll=e,this.setScroll(this.scroll),a&&(this.targetScroll=e),t||this.emit(),t&&(this.reset(),this.emit(),u?.(this),this.userData={},requestAnimationFrame(()=>{this.dispatchScrollendEvent()}),this.preventNextNativeScrollEvent())}})}}preventNextNativeScrollEvent(){this._preventNextNativeScrollEvent=!0,requestAnimationFrame(()=>{this._preventNextNativeScrollEvent=!1})}hasNestedScroll(e,{deltaX:t,deltaY:n}){let r=Date.now();e._lenis||={};let i=e._lenis,a,o,s,c,l,u,d,f,p,m;if(r-(i.time??0)>2e3){i.time=Date.now();let t=window.getComputedStyle(e);if(i.computedStyle=t,a=[`auto`,`overlay`,`scroll`].includes(t.overflowX),o=[`auto`,`overlay`,`scroll`].includes(t.overflowY),l=[`auto`].includes(t.overscrollBehaviorX),u=[`auto`].includes(t.overscrollBehaviorY),i.hasOverflowX=a,i.hasOverflowY=o,!(a||o))return!1;d=e.scrollWidth,f=e.scrollHeight,p=e.clientWidth,m=e.clientHeight,s=d>p,c=f>m,i.isScrollableX=s,i.isScrollableY=c,i.scrollWidth=d,i.scrollHeight=f,i.clientWidth=p,i.clientHeight=m,i.hasOverscrollBehaviorX=l,i.hasOverscrollBehaviorY=u}else s=i.isScrollableX,c=i.isScrollableY,a=i.hasOverflowX,o=i.hasOverflowY,d=i.scrollWidth,f=i.scrollHeight,p=i.clientWidth,m=i.clientHeight,l=i.hasOverscrollBehaviorX,u=i.hasOverscrollBehaviorY;if(!(a&&s||o&&c))return!1;let h=Math.abs(t)>=Math.abs(n)?`horizontal`:`vertical`,g,_,v,y,b,x;if(h===`horizontal`)g=Math.round(e.scrollLeft),_=d-p,v=t,y=a,b=s,x=l;else if(h===`vertical`)g=Math.round(e.scrollTop),_=f-m,v=n,y=o,b=c,x=u;else return!1;return!x&&(g>=_||g<=0)?!0:(v>0?g<_:g>0)&&y&&b}get rootElement(){return this.options.wrapper===window?document.documentElement:this.options.wrapper}get limit(){return this.options.naiveDimensions?this.isHorizontal?this.rootElement.scrollWidth-this.rootElement.clientWidth:this.rootElement.scrollHeight-this.rootElement.clientHeight:this.dimensions.limit[this.isHorizontal?`x`:`y`]}get isHorizontal(){return this.options.orientation===`horizontal`}get actualScroll(){let e=this.options.wrapper;return this.isHorizontal?e.scrollX??e.scrollLeft:e.scrollY??e.scrollTop}get scroll(){return this.options.infinite?i(this.animatedScroll,this.limit):this.animatedScroll}get progress(){return this.limit===0?1:this.scroll/this.limit}get isScrolling(){return this._isScrolling}set isScrolling(e){this._isScrolling!==e&&(this._isScrolling=e,this.updateClassName())}get isStopped(){return this._isStopped}set isStopped(e){this._isStopped!==e&&(this._isStopped=e,this.updateClassName())}get isLocked(){return this._isLocked}set isLocked(e){this._isLocked!==e&&(this._isLocked=e,this.updateClassName())}get isSmooth(){return this.isScrolling===`smooth`}get prefersReducedMotion(){return this.options.respectReducedMotion&&this.reducedMotionMediaQuery.matches}get className(){let e=`lenis`;return this.options.autoToggle&&(e+=` lenis-autoToggle`),this.isStopped&&(e+=` lenis-stopped`),this.isLocked&&(e+=` lenis-locked`),this.isScrolling&&(e+=` lenis-scrolling`),this.isScrolling===`smooth`&&(e+=` lenis-smooth`),e}updateClassName(){this.cleanUpClassName(),this.className.split(` `).forEach(e=>{this.rootElement.classList.add(e)})}cleanUpClassName(){for(let e of Array.from(this.rootElement.classList))(e===`lenis`||e.startsWith(`lenis-`))&&this.rootElement.classList.remove(e)}};globalThis.Lenis=p,globalThis.Lenis.prototype=p.prototype})();
 /* ============================================================
    Papayai, data.
@@ -38179,6 +38938,16 @@ window.Etalon = window.Etalon || {};
       kreslit". Graf o dvanácti nulách by tvrdil, že se dvanáct nul
       změřilo, a to je nepravda o datech, ne o kresbě. */
   function prazdno(host, text) {
+    // Hostitel se VYPRÁZDNÍ, teprve pak se hláška postaví. Naměřeno na
+    // Runway na 402: čtyři návštěvy obrazovky bez znovunačtení daly
+    // čtyři odstavce, graf vyrostl 42,8 na 85,6 na 128,3 na 171,1 bodu
+    // a 66 na 264 znaků, protože jediný volající mimo tenhle soubor
+    // (60-vyhled.js, kresliSloupce) volá prázdný stav rovnou, tedy
+    // bez vyprázdnění, které si cara(), jiskra() a spol. dělají samy.
+    // Dvojí vyprázdnění nic nestojí, chybějící posunulo všechno pod
+    // grafem o 42,8 bodu na každou návštěvu.
+    if (!host) return null;
+    host.textContent = '';
     var p = document.createElement('p');
     p.className = 'graf-prazdno';
     p.textContent = text || 'Nothing to show yet';
@@ -50200,6 +50969,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // oddíl 5. Dvě pole a test; ukládá se do nastaveni.lautomation jako
   // jeden objekt {url, key}, protože půlka připojení je k ničemu.
   //
+  // OD 27. SRPNA SE TU NEMUSÍ VYPLNIT NIC. Projekt je jeden, patří
+  // témuž člověku jako appka a nikdy se nemění, takže je vestavěný
+  // v 96-lautomation.js a appka čte hned po instalaci. Tahle dvě pole
+  // zůstala jako PŘEPIS, kdyby se někdy mělo číst odjinud; prázdná
+  // znamenají vestavěný projekt, ne nepřipojeno.
+  //
   // Klíč je anon public, tedy klíč URČENÝ do prohlížeče, takže pole
   // typu password je tu jen proto, aby se klíč nečetl přes rameno.
   // Service role key sem nepatří a appka ho nikdy nechce: ten obchází
@@ -50240,12 +51015,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Stav připojení na displeji. Popisek zavřené zásuvky nese to hlavní,
       co je uvnitř: jestli je co číst. Hlášku po testu tu kresba maže,
-      protože patří k jednomu pokusu, ne ke stavu. */
+      protože patří k jednomu pokusu, ne ke stavu.
+
+      TŘI STAVY, ne dva, a jsou to přesně ty tři, které rozlišuje
+      96-lautomation.js ve funkci spojeni(). Prázdno tady neznamená
+      nepřipojeno: od 27. srpna je projekt vestavěný v appce a pole
+      jsou přepis pro případ, že by se mělo číst odjinud. Vyplněná
+      půlka je jediná cesta ke stavu Nepřipojeno a popisek to musí
+      říct, jinak by člověk hledal vadu v síti. */
   function kresliLau(el) {
     var l = lauSpojeni();
+    var url = String(l.url || '').trim();
+    var key = String(l.key || '').trim();
+    var stav = (!url && !key) ? 'built in'
+      : (url && key) ? 'custom project'
+      : 'half filled, not connected';
     doPole(el, 'lauUrl', l.url || '');
-    pis(el, 'lauPopis', 'Automation connection, ' +
-      ((l.url && l.key) ? 'saved' : 'not set'));
+    pis(el, 'lauPopis', 'Automation connection, ' + stav);
     var box = p(el, 'lauStavBox');
     if (box) box.hidden = true;
   }
@@ -59354,8 +60140,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Plná tečka je cíl, prázdný kroužek je nález, ze kterého se stala
     // práce. Přijatý nález přestane svítit, protože už ho nehledám.
     c.setAttribute('class', 'tecka' + (n.prijato ? ' prijata' : ''));
-    c.setAttribute('data-akce', 'nalez');
-    c.setAttribute('data-id', n.id);
+    // TEČKA UŽ NENÍ CÍL DOTYKU, a nejde to spravit zvětšením. Naměřeno
+    // v sestavené appce: ciferník je 124 bodů široký na 402 a 208 na
+    // 1440, tečka 4,9 a 8,2 bodu. Laťka je 44 bodů (Apple HIG,
+    // docs/29-appstore.md, pravidlo 6), takže na 124 bodů se vedle sebe
+    // nevejdou ani tři cíle, natož pět nálezů. Tečka měla data-akce
+    // a přes app.css:140 i cursor: pointer, tedy pět cílů 4,9 na 4,9
+    // bodu, do kterých se palec netrefí. Cesta k detailu se neztrácí:
+    // naměřeno 5 nálezů a k nim 5 karet [data-akce="nalez"] s týmiž
+    // data-id, 338 na 115,8 bodu na 402 a 322,7 na 115,8 na 1440.
+    // Bublina se jménem nálezu (title) na tečce zůstává.
     var t = document.createElementNS(NS, 'title');
     t.textContent = n.nadpis;
     c.appendChild(t);
@@ -59835,9 +60629,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var r = e.target.closest('[data-akce="otevri"]');
         if (r && T()) { T().otevri(r.dataset.kdy); return; }
         var t = e.target.closest('[data-akce="nalez"]');
-        // Tečka na přístroji i řádek v seznamu vedou na tentýž detail.
-        // Na kruhové obrazovce se do malé tečky trefí palec hůř, tak
-        // je řádek plnohodnotná cesta, ne náhradní.
+        // Do detailu se jde KARTOU, tečka na přístroji cíl dotyku není:
+        // měří 4,9 bodu na 402 a 8,2 na 1440, laťka je 44 (viz tecka()).
+        // Karta má naměřeno 338 na 115,8 bodu a je jich tolik co nálezů,
+        // takže se ťuknutím nedá minout ani jeden.
         if (t) detail(t.getAttribute('data-id'));
       });
     },
@@ -60698,6 +61493,31 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var D = window.Etalon.data;
   var O = window.Etalon.obrazovky;
 
+  // ============================================================
+  // VESTAVĚNÉ PŘIPOJENÍ
+  //
+  // Do 27. srpna se URL a klíč vyplňovaly v Settings z ruky a modul
+  // bez nich kreslil Nepřipojeno. Byl to zbytečný krok: projekt je
+  // jeden, patří témuž člověku jako appka a nikdy se nemění. Teď je
+  // vestavěný a Settings zůstává jen jako přepis, kdyby se někdy
+  // ukazovalo jinam.
+  //
+  // PROČ TU KLÍČ SMÍ STÁT. Je to klíč publishable, tedy klíč URČENÝ
+  // do prohlížeče, a je to táž věc, jakou v repozitáři drží
+  // preview/ucet.js:78 pro vlastní projekt appky. Co s ním jde udělat,
+  // rozhoduje RLS na straně databáze, ne to, jestli ho někdo zná;
+  // schovat ho ve veřejné appce stejně nejde, sestavený index.html
+  // si přečte kdokoli.
+  //
+  // CO SEM NEPATŘÍ A NIKDY NEPŘIBUDE. Service role klíč obchází RLS
+  // úplně a s ním by kdokoli s tímhle souborem měl cizí databázi
+  // celou, ke čtení i k zápisu. Stejně tak connection string
+  // s heslem k Postgresu. Ani jedno appka nepotřebuje: čte se
+  // výhradně RESTem přes PostgREST a výhradně GETem, viz dotaz() níž.
+  // ============================================================
+  var URL_VESTAVENA = 'https://vlwfmlrpsdpzkkuqxtex.supabase.co';
+  var KLIC_VESTAVENY = 'sb_publishable_kt0fepcbYdO2VYK5YAgNaQ_vXnIVDhP';
+
   // Rám se skládá až za moduly, takže se hledá při každém použití.
   function A() { return window.Etalon.app || null; }
   function rekni(text) { var a = A(); if (a) a.rekni(text); }
@@ -60762,14 +61582,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // SPOJENÍ A DOTAZY
   // ============================================================
 
-  /** Připojení ze Settings. Vrací objekt {url, key}, nebo nic: bez
-      některé z půlek se číst nedá a modul pak kreslí stav Nepřipojeno,
-      ne chybu. */
+  /** Připojení. Tři stavy, ne dva, a ten prostřední je tu schválně:
+
+        v Settings nic          vestavěné, appka čte hned po instalaci
+        v Settings celý přepis  přepis, ukazuje se, kam člověk chtěl
+        v Settings PŮLKA        NIC, tedy stav Nepřipojeno
+
+      Půlka připojení se nedoplňuje z vestavěného. Tichý pád zpátky by
+      z ní udělal past: člověk přepíše URL na jiný projekt, klíč nechá
+      nevyplněný a appka by mu bez hlesnutí četla z projektu, o kterém
+      si myslí, že ho opustil. Nepřipojeno je poctivější a je to jediná
+      cesta, jak se do toho stavu dostat, protože prázdné Settings ho
+      nevyrábí. */
   function spojeni() {
     var l = D.db.nastaveni.lautomation;
-    if (!l || typeof l !== 'object') return null;
-    var url = String(l.url || '').trim().replace(/\/+$/, '');
-    var key = String(l.key || '').trim();
+    var url = (l && typeof l === 'object') ? String(l.url || '').trim().replace(/\/+$/, '') : '';
+    var key = (l && typeof l === 'object') ? String(l.key || '').trim() : '';
+    if (!url && !key) return { url: URL_VESTAVENA, key: KLIC_VESTAVENY };
     if (!/^https:\/\/[^/]+/i.test(url) || !key) return null;
     return { url: url, key: key };
   }

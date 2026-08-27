@@ -66,6 +66,50 @@
    ============================================================ */
 
 /* ============================================================
+   TABULKOVÉ ČÍSLICE PRO CELOU APPKU (pravidlo 4, docs/29-appstore.md)
+
+   PROČ TO STOJÍ TADY A NE U KRESBY. Doktrína chce sto procent
+   číselných políček tabulkových. Do 27. srpna to bylo tvrzení, ne
+   stav: nad sestavenou appkou vyšlo 446 tabulkových ze 463 čísel,
+   tedy 96,3 procenta, a zbylých sedmnáct viselo na čtyřech voličích
+   ve dvou vrstvách a na čtyřech obrazovkách: legenda hustoty
+   (.graf-legenda i, pětkrát na Home a pětkrát na GitHubu) je zdejší,
+   .lbl.cislo na Home, .muted u pěti dat na Cash a .lbl.nowrap na
+   Offers jsou z etalonu. Sedmnáct oprav na čtyřech místech jsou čtyři
+   příležitosti, jak osmnácté číslo zapomenout. Dědičnost je udělá
+   všechny naráz a příští číslo je tabulkové rovnou, ať ho napíše
+   kdokoliv a do které vrstvy chce.
+
+   grafy.css je POSLEDNÍ vrstva sestavení (build.py, VRSTVY), takže
+   tohle pravidlo nemůže přebít žádná vrstva před ním. Přebít ho smí
+   každý prvek, který si font-variant-numeric napíše sám: zděděná
+   hodnota prohrává s jakoukoliv deklarací na prvku. Dnes ji na normal
+   nevrací nikdo, ověřeno hledáním v pěti vrstvách i ve fragmentech,
+   a font: inherit u ovládacích prvků dědičnost neruší, protože
+   klíčové slovo inherit se v té zkratce rozdá do všech jejích
+   složek, font-variant-numeric včetně.
+
+   PROČ TO NENÍ KOSMETIKA. Změřeno nad sestavenou appkou v Space
+   Grotesku, řez 500, šířka jedné číslice v bodech CSS:
+
+     velikost   1     7     většina   0     tabulkově   čtyřmístné číslo
+     13 px      6     7     8         8     8           kolísá o 8
+     15 px      7     8     9         10    9           kolísá o 12
+     17 px      7    10    10        11    11           kolísá o 16
+
+   Zadání mluví o jedničce o tři body užší (sedí na 15 px: 7 proti 9)
+   a o posunu čtyřmístného čísla až o devět bodů; naměřeno je jich
+   dvanáct, protože nejširší číslice není osmička, ale nula (na 17 px
+   s ní i čtyřka). Sedmička je o bod užší na 13 i 15 px, na 17 px už
+   ne. Tabulkově je každá číslice stejně široká, takže sloupec čísel
+   drží řády pod sebou a hodnota se pod prstem nehýbe, když se
+   přepočítá.
+   ============================================================ */
+:root {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
    ROZMĚRY KRESBY. Všechno v bodech CSS, nic v procentech plochy.
    ============================================================ */
 :root {

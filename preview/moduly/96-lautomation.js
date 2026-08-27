@@ -64,6 +64,31 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var D = window.Etalon.data;
   var O = window.Etalon.obrazovky;
 
+  // ============================================================
+  // VESTAVĚNÉ PŘIPOJENÍ
+  //
+  // Do 27. srpna se URL a klíč vyplňovaly v Settings z ruky a modul
+  // bez nich kreslil Nepřipojeno. Byl to zbytečný krok: projekt je
+  // jeden, patří témuž člověku jako appka a nikdy se nemění. Teď je
+  // vestavěný a Settings zůstává jen jako přepis, kdyby se někdy
+  // ukazovalo jinam.
+  //
+  // PROČ TU KLÍČ SMÍ STÁT. Je to klíč publishable, tedy klíč URČENÝ
+  // do prohlížeče, a je to táž věc, jakou v repozitáři drží
+  // preview/ucet.js:78 pro vlastní projekt appky. Co s ním jde udělat,
+  // rozhoduje RLS na straně databáze, ne to, jestli ho někdo zná;
+  // schovat ho ve veřejné appce stejně nejde, sestavený index.html
+  // si přečte kdokoli.
+  //
+  // CO SEM NEPATŘÍ A NIKDY NEPŘIBUDE. Service role klíč obchází RLS
+  // úplně a s ním by kdokoli s tímhle souborem měl cizí databázi
+  // celou, ke čtení i k zápisu. Stejně tak connection string
+  // s heslem k Postgresu. Ani jedno appka nepotřebuje: čte se
+  // výhradně RESTem přes PostgREST a výhradně GETem, viz dotaz() níž.
+  // ============================================================
+  var URL_VESTAVENA = 'https://vlwfmlrpsdpzkkuqxtex.supabase.co';
+  var KLIC_VESTAVENY = 'sb_publishable_kt0fepcbYdO2VYK5YAgNaQ_vXnIVDhP';
+
   // Rám se skládá až za moduly, takže se hledá při každém použití.
   function A() { return window.Etalon.app || null; }
   function rekni(text) { var a = A(); if (a) a.rekni(text); }
@@ -128,14 +153,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // SPOJENÍ A DOTAZY
   // ============================================================
 
-  /** Připojení ze Settings. Vrací objekt {url, key}, nebo nic: bez
-      některé z půlek se číst nedá a modul pak kreslí stav Nepřipojeno,
-      ne chybu. */
+  /** Připojení. Tři stavy, ne dva, a ten prostřední je tu schválně:
+
+        v Settings nic          vestavěné, appka čte hned po instalaci
+        v Settings celý přepis  přepis, ukazuje se, kam člověk chtěl
+        v Settings PŮLKA        NIC, tedy stav Nepřipojeno
+
+      Půlka připojení se nedoplňuje z vestavěného. Tichý pád zpátky by
+      z ní udělal past: člověk přepíše URL na jiný projekt, klíč nechá
+      nevyplněný a appka by mu bez hlesnutí četla z projektu, o kterém
+      si myslí, že ho opustil. Nepřipojeno je poctivější a je to jediná
+      cesta, jak se do toho stavu dostat, protože prázdné Settings ho
+      nevyrábí. */
   function spojeni() {
     var l = D.db.nastaveni.lautomation;
-    if (!l || typeof l !== 'object') return null;
-    var url = String(l.url || '').trim().replace(/\/+$/, '');
-    var key = String(l.key || '').trim();
+    var url = (l && typeof l === 'object') ? String(l.url || '').trim().replace(/\/+$/, '') : '';
+    var key = (l && typeof l === 'object') ? String(l.key || '').trim() : '';
+    if (!url && !key) return { url: URL_VESTAVENA, key: KLIC_VESTAVENY };
     if (!/^https:\/\/[^/]+/i.test(url) || !key) return null;
     return { url: url, key: key };
   }

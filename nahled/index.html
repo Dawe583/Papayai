@@ -1707,6 +1707,54 @@ body .view > .screen > .stage > [data-p="otevreny"] :is(.pod, .sub, .txt, .k, .v
 .rule:not(.svisla):is(.mt2, .mt3, .mt4, .mt5, .mt6):has(+ [hidden] + :is(.mt2, .mt3, .mt4, .mt5, .mt6):not([hidden])) {
   height: 0;
   background: none;
+  /* Nulová výška už se do mezery nepřičítá, takže tady se nic
+     nevyrovnává. Stojí to tu jmenovitě proti pravidlu níž, které
+     záporným okrajem vyrovnává čáru VYSOKOU jeden bod: kdyby zaplatilo
+     i za čáru nulovou, ubral by se bod mezeře, která ho nemá odkud
+     vzít, a mezera 48,0 mezi dvěma oddíly by spadla na 47,0, tedy
+     z žebříku ven. */
+  margin-bottom: 0;
+}
+
+/* ČÁRA LEŽÍ V MEZEŘE, NE NAD NÍ, a je to celé pravidlo 2 zadání.
+   Tam, kde čáře výška zůstane, se ten jeden bod k mezeře PŘIČÍTAL:
+   naměřeno 25,0 bodu mezi dvěma bloky plochy, tedy rung 24 plus čára,
+   na Jobs (1440 i 1920), Proposals (1440 i 1920), Settings (1440
+   i 1920) a Actions (402, 1440 i 1920). Žebřík 8, 16, 24, 40, 48, 72
+   tím padal na pěti dvojicích obrazovka a šířka naráz, a byla to
+   pokaždé tatáž jednička.
+
+   Záporný spodní okraj o výšce čáry vrací mezeru na rung: naměřeno
+   25,0 na 24,0 na všech čtyřech obrazovkách. Blok pod čarou se tím
+   posune o jeden bod výš, což je pod rozlišením oka a pod tolerancí
+   ostatních bran (osy 1 bod, díra 3 body v preview/kompozice.js).
+
+   Jen .bleed, tedy čára přes celou desku. Úzká .rule uvnitř součástky
+   mezi dvěma bloky plochy nestojí a měřenou mezeru nedělá; posouvat
+   kvůli tomu o bod i řádky seznamu by bylo 43 posunů za nic. */
+.rule.bleed:not(.svisla) { margin-bottom: -1px; }
+
+/* CO PO ČÁŘE ZBUDE, MUSÍ BÝT TAKY RUNG. Odklizená čára nechává za sebou
+   součet svého okraje a okraje bloku pod ní. Pro dvojici mt3 a mt3 je
+   to 48, pro mt3 a mt2 nebo mt2 a mt3 je to 40, tedy pokaždé krok
+   žebříku. Jediná dvojice, která na žebřík nedosedne, je mt2 a mt2:
+   16 plus 16 je 32 a mezi 24 a 40 nic není. Naměřeno preview/kompozice.js
+   na Board (402, 1440 i 1920, jediná hodnota mimo žebřík na té
+   obrazovce, 32,0).
+
+   Ke 32 jsou oba sousední rungy stejně daleko, 24 i 40 je osm bodů, tak
+   o tom nerozhodla vzdálenost, ale dvě další měřidla. Dolů, tedy okraj
+   čáry na --s1 a součet 24: díra na Board klesla ze 32,0 na 24,0
+   (pravidlo 10, strop 72), hustota se o osm bodů výšky zlepšila na
+   obrazovce, která ji má 5,5 az 14,0 procenta proti dolní mezi 12,
+   a nad lištou zbude o osm bodů víc, což je přesně ten práh 24 bodů,
+   kterým se preview/check.js bál zmenšování v hlavičce tohohle oddílu.
+   Nahoru by všechna tři čísla šla proti sobě. Čára je v téhle dvojici
+   odklizená, výška nula a bez podkladu, takže se nezmenšuje předěl,
+   jen vzduch, který po neviditelné čáře zbyl. */
+.rule:not(.svisla).mt2:has(+ .mt2:not([hidden])),
+.rule:not(.svisla).mt2:has(+ [hidden] + .mt2:not([hidden])) {
+  margin-top: var(--s1);
 }
 
 /* ============================================================
@@ -2380,10 +2428,18 @@ body.plochy .skupina { background: var(--panel-a); }
    tedy skoro dvojnásobek laťky 4.5:1 (změřeno preview/check.js na
    vykreslených pixelech, oddíl kontrastu panelu). */
 .stats .stat .n { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500; font-size: var(--t3); line-height: 1; letter-spacing: var(--t3-ls); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-2); }
-/* Šest, ne sedm. Sedmička nebyla ani krok stupnice mezer (8, 16, 24,
-   40, 48, 72), ani hustotní hodnota systému (4, 6, 12), takže byla
-   jediným číslem v souboru, které se nedalo odvodit odnikud. */
-.stats .stat .lbl { margin-top: 6px; }
+/* OSM, NE ŠEST. Sedmička tu kdysi nebyla ani krok stupnice mezer, ani
+   hustotní hodnota systému, a proto z ní byla šestka. Jenže pravidlo 2
+   zadání (docs/29-appstore.md, oddíl 7.2) měří KAŽDOU svislou mezeru
+   proti žebříku 8, 16, 24, 40, 48, 72, a hustotní stupnice 4, 6, 12 je
+   stupnice odsazení, ne mezer. Naměřeno preview/kompozice.js: šestka
+   stála mimo žebřík čtyřikrát na Proposals a dvakrát na Radaru, na
+   všech třech šířkách, a na obou obrazovkách to byla jedna ze dvou
+   hodnot, kvůli kterým pravidlo 2 padalo.
+
+   Osm je nejbližší rung a zároveň nejmenší z nich, takže popisek od
+   svého čísla neodplouvá: dvojice se rozestoupí o dva body. */
+.stats .stat .lbl { margin-top: var(--s1); }
 /* DĚLÍ VZDUCH, NE ČÁRA, jak ostatně říká nadpis tohohle oddílu.
    Do téhle chvíle tu stála svislá linka a k ní odsazení 14 bodů, tedy
    čára uprostřed 26 bodů vzduchu (12 mezera plus 14 odsazení): dělila
@@ -7877,7 +7933,31 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 }
 .tb .tb-mrizka th.razeni:first-child .tb-hlava { padding-left: 0; }
 .tb .tb-mrizka th.razeni:last-child .tb-hlava { padding-right: 0; }
-.tb .tb-mrizka th.cislo .tb-hlava { justify-content: flex-end; text-align: right; }
+/* ČÍSELNÝ SLOUPEC MÁ JEDNU PRAVOU OSU A STOJÍ NA NÍ I POPISEK.
+   Šipka řazení je v DOM za popiskem, takže s justify-content: flex-end
+   dosedla na pravou hranu ona a popisek zůstal o svou šířku vlevo.
+   Změřeno nad sestavenou appkou, model o šesti řádcích a sloupci
+   Amount na 1440: šest hodnot stálo na jediné ose 1399,98, popisek
+   sloupce končil na 1381,92, tedy 18,06 bodu vedle. Zadání
+   (docs/29-appstore.md, pravidlo 3) chce pravé hrany srovnané a hlava
+   sloupce je pravá hrana jako každá jiná.
+
+   Řeší to obrácený směr osy, ne přesun značek: row-reverse s flex-start
+   balí položky k pravé hraně a bere je od konce, takže popisek dosedne
+   na osu čísel a šipka se posune vlevo od něj. Značky ani pořadí pro
+   odečítač se nehnou a textové sloupce zůstávají, jak byly: přeměřeno
+   na modelu o čtyřech sloupcích, Work i Owner mají popisek pořád na
+   levé ose svých buněk a šipku za ním.
+
+   Že to není kosmetika, ukazuje týž model: sloupec Amount s hodnotami
+   od jedné do pěti číslic má JEDNU pravou osu a PĚT levých hran po
+   9,0 bodu od sebe, tedy přesně po jedné tabulkové číslici. Pravá osa
+   je u čísel ta jediná, na kterou se dá zarovnat. */
+.tb .tb-mrizka th.cislo .tb-hlava {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  text-align: right;
+}
 /* Seřazený sloupec je jediný, který má plnou tuš. Barva tu nese
    informaci, ale nenese ji sama: vedle ní stojí šipka a aria-sort. */
 .tb .tb-mrizka th[aria-sort] { color: var(--ink); }
@@ -8700,6 +8780,50 @@ body.plochy .povel-deska::after { display: none; }
    níž tu třídu čtou. Není to ozdoba, je to váha selektoru. Až
    fragmenty svoje grafové bloky ztratí, značka může odejít.
    ============================================================ */
+
+/* ============================================================
+   TABULKOVÉ ČÍSLICE PRO CELOU APPKU (pravidlo 4, docs/29-appstore.md)
+
+   PROČ TO STOJÍ TADY A NE U KRESBY. Doktrína chce sto procent
+   číselných políček tabulkových. Do 27. srpna to bylo tvrzení, ne
+   stav: nad sestavenou appkou vyšlo 446 tabulkových ze 463 čísel,
+   tedy 96,3 procenta, a zbylých sedmnáct viselo na čtyřech voličích
+   ve dvou vrstvách a na čtyřech obrazovkách: legenda hustoty
+   (.graf-legenda i, pětkrát na Home a pětkrát na GitHubu) je zdejší,
+   .lbl.cislo na Home, .muted u pěti dat na Cash a .lbl.nowrap na
+   Offers jsou z etalonu. Sedmnáct oprav na čtyřech místech jsou čtyři
+   příležitosti, jak osmnácté číslo zapomenout. Dědičnost je udělá
+   všechny naráz a příští číslo je tabulkové rovnou, ať ho napíše
+   kdokoliv a do které vrstvy chce.
+
+   grafy.css je POSLEDNÍ vrstva sestavení (build.py, VRSTVY), takže
+   tohle pravidlo nemůže přebít žádná vrstva před ním. Přebít ho smí
+   každý prvek, který si font-variant-numeric napíše sám: zděděná
+   hodnota prohrává s jakoukoliv deklarací na prvku. Dnes ji na normal
+   nevrací nikdo, ověřeno hledáním v pěti vrstvách i ve fragmentech,
+   a font: inherit u ovládacích prvků dědičnost neruší, protože
+   klíčové slovo inherit se v té zkratce rozdá do všech jejích
+   složek, font-variant-numeric včetně.
+
+   PROČ TO NENÍ KOSMETIKA. Změřeno nad sestavenou appkou v Space
+   Grotesku, řez 500, šířka jedné číslice v bodech CSS:
+
+     velikost   1     7     většina   0     tabulkově   čtyřmístné číslo
+     13 px      6     7     8         8     8           kolísá o 8
+     15 px      7     8     9         10    9           kolísá o 12
+     17 px      7    10    10        11    11           kolísá o 16
+
+   Zadání mluví o jedničce o tři body užší (sedí na 15 px: 7 proti 9)
+   a o posunu čtyřmístného čísla až o devět bodů; naměřeno je jich
+   dvanáct, protože nejširší číslice není osmička, ale nula (na 17 px
+   s ní i čtyřka). Sedmička je o bod užší na 13 i 15 px, na 17 px už
+   ne. Tabulkově je každá číslice stejně široká, takže sloupec čísel
+   drží řády pod sebou a hodnota se pod prstem nehýbe, když se
+   přepočítá.
+   ============================================================ */
+:root {
+  font-variant-numeric: tabular-nums;
+}
 
 /* ============================================================
    ROZMĚRY KRESBY. Všechno v bodech CSS, nic v procentech plochy.
@@ -10060,6 +10184,18 @@ body.plochy .povel-deska::after { display: none; }
    násobky té výšky. Sloupec má na obou koncích číslici navíc, aby se
    devítka mohla překlopit na nulu dopředu a ne couvnutím přes celý
    válec. Sesazení zpátky do rozsahu dělá pohyb.js.
+
+   PRAVIDLO 5, RASTR ŘÁDKY. Tři zápisy line-height: 1 níž jsou
+   MECHANIKA, ne sazba: okno .odo .d má výšku 1em a sloupec se posouvá
+   o celé násobky téhle výšky, takže jakýkoliv proklad nad jedničku by
+   se do kroku válce přičetl a číslice by se v okně sesypaly. Naměřeno
+   27. srpna nad živou appkou, na kolika velikostech odometr doopravdy
+   stojí: dvě, 60 px (.hero, 156 výskytů) a 48 px (.hero.sm, 183),
+   obojí ze stupnice etalon.css T1 a T1s. Krabice řádky je tedy 60
+   a 48 bodů a OBOJÍ JE NÁSOBEK ČTYŘ, takže tenhle soubor do dvanácti
+   naměřených prokladů appky nepřidává ani jeden mimo rastr. Kdyby
+   odometr někdy dostal velikost mimo stupnici, mimo rastr bude
+   i proklad a srovná se ta velikost, ne tenhle řádek.
    ============================================================ */
 .odo {
   display: inline-flex;
@@ -10165,13 +10301,39 @@ i.klesa {
       rgba(0, 0, 0, 0.14) 100%),
     linear-gradient(145deg, #1e1e1e, #000);
   background-size: 100% 200%;
+  /* ODSAZENÍ SE DĚDÍ, NEOPISUJE. Do 27. srpna stálo natvrdo
+     padding-top: 7px na span níž, opsané z .flap v etalon.css:3336
+     (padding: 7px 5px 8px). Jenže jediná obrazovka s klapkami si
+     odsazení přepisuje místním stylem: 09-kasa.html:109 dává
+     .s-kasa .flap padding 5px 4px 6px, řádek 111 u .uzke 5px 3px 6px
+     a řádek 113 u .drobne 4px 3px 5px. Změřeno na Kase (402 i stůl,
+     obě obrazovky s klapkami): .flap má padding-top 5 px, span 7 px,
+     a inkoust číslice leží na kartě 1 px pod hranou, v klapce 3 px,
+     tedy o DVA BODY níž. U .drobne by to byly tři. Klapka se přitom
+     má krýt s kartou bod na bod, jinak číslice při překlopení nadskočí.
+     `inherit` bere spočtenou hodnotu z .flap, takže platí i pro
+     přepis obrazovkou. Klapka je absolutně umístěná do padding boxu
+     .flap, takže odsazení musí zopakovat; box-sizing je border-box
+     globálně (etalon.css:1230), takže výška 50 procent zůstane. */
+  padding-top: inherit;
 }
 /* Číslice uvnitř klapky sedí na stejném místě jako na kartě, jen ji
-   okno klapky ukazuje z poloviny. Odsazení je opsané z .flap. */
+   okno klapky ukazuje z poloviny.
+
+   PRAVIDLO 5, RASTR ŘÁDKY: line-height 1 je tady MIMO násobek čtyř
+   a je to schválně. Naměřeno 27. srpna nad živou appkou: klapková
+   číslice měří 26 px (09-kasa.html:109, mimo stupnici, ta má na tom
+   místě T2 24 px), takže krabice řádky vyjde taky 26 a to není
+   násobek čtyř. Srovnat ji na 24 nebo 28 nejde: kartu pod klapkou
+   sází etalon.css:3360 taky na line-height 1 a klapka je její horní
+   polovina. Jiný proklad tady znamená jinou výšku inkoustu než na
+   kartě, tedy nadskočení číslice uprostřed překlopení, což je přesně
+   ta vada, kterou padding-top výš odstraňuje. Rastr se srovná až
+   tam, kde vzniká, tedy u velikosti 26 px v obrazovkové dávce Kasy;
+   dokud je velikost mimo stupnici, je mimo rastr i proklad. */
 .flap .klapka > span {
   display: block;
   height: 200%;
-  padding-top: 7px;
   line-height: 1;
 }
 @keyframes klapnuti {
@@ -11717,6 +11879,25 @@ body.plochy::after { display: none; }
      čísla v dráze 1, Runway bok ve druhé, tři dráhy holé). */
   .s-prehled .cisla { flex-wrap: wrap; row-gap: var(--s3); }
   .s-prehled .cisla .stat { min-width: 96px; }
+
+  /* JEDNA OSA INKOUSTU MÍSTO DVOU O ČTYŘI BODY VEDLE SEBE.
+     Statistická karta nese do stran 12 bodů (etalon.css, oddíl VNITŘNÍ
+     ODSAZENÍ SKLA), kdežto řádek rozcestníku i výstražná deska 16, takže
+     text čísla začínal na x rovném 300 a text řádku na 304. Pravidlo 3
+     zadání (docs/29-appstore.md, oddíl 7.2) zakazuje dvojici os ve
+     vzdálenosti 0,5 az 4,0 bodu a tahle stála přesně na 4,0. Naměřeno
+     na sestavené appce se zkušebními daty: 300 proti 304 na 1440 i na
+     1920, na 402 táž dvojice jako 28 proti 32.
+
+     Šestnáctka srovná číslo i jeho popisek na tutéž osu, na které stojí
+     zbytek ČELA. Proximita se tím nezhoršuje, zlepšuje: mezera mezi
+     kartami roste ze 16 na 24, takže poměr vnější mezery k vnitřnímu
+     odsazení jde z 16 ku 12, tedy 1,3, na 24 ku 14, tedy 1,7, a je nad
+     laťkou 1,5 pro plochu bez nakreslené hranice. Cena je šířka karty:
+     na 402 klesne ze 113 na 107 bodů, tedy pořád nad min-width 96,
+     takže se trojice nezalomí. */
+  .s-prehled .cisla { column-gap: var(--s3); }
+  .s-prehled .cisla .stat { padding-left: var(--s2); padding-right: var(--s2); }
   @media (min-width: 900px) {
     body.app .view .screen.s-prehled > .stage > .cisla { grid-column: 1 / -1; }
   }
@@ -11726,7 +11907,18 @@ body.plochy::after { display: none; }
      v etalonu), výška 64 bodů dává ikoně i popisku vzduch a drží
      cíl dotyku 44 s rezervou. Ikona 22, popisek T6 verzálkami:
      strojácká řeč ovládání, ne obsahu. */
-  .hp-cesty { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--u); margin-top: var(--s3); }
+  /* MEZERA MEZI DLAŽDICEMI BYLA --u, TEDY 8. Brána preview/kompozice.js
+     na ní naměřila nejhorší proximitu celé appky: mezera 8,0 proti
+     vnitřnímu odsazení 17,0 u dvojice button.hp-cesta a button.hp-cesta,
+     tedy poměr 0,5 proti laťce 1,0 pravidla 1 na 402. Těch 17 bodů není
+     padding, ten je 8: dlaždice má min-height 64 a obsah kolem 30, takže
+     svislé vystředění nechá nad ikonou 17 bodů vzduchu, a to je odsazení
+     k inkoustu, které pravidlo měří (zadání, oddíl 7.1).
+     Šestnáctka nestačí, 16 ku 17 je 0,94; --s3 dá 24 ku 17, tedy 1,41.
+     Cena je šířka dlaždice na 402: ze 4 krát 86,5 na 4 krát 74,5 bodu,
+     tedy pořád nad 44 z pravidla 6, a popisek stojí na dvou řádcích
+     tak jako tak (pravidlo o dvou řádkách je o pár řádků níž). */
+  .hp-cesty { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); margin-top: var(--s3); }
   .hp-cesta {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: var(--s1); min-height: 64px; padding: var(--u);
@@ -11765,6 +11957,14 @@ body.plochy::after { display: none; }
      ji přidá; tři řádky pod číslem už ale nejsou popisek, to je věta
      a patří jinam. */
   .s-prehled .cisla .stat .lbl { min-height: calc(2 * 1.45em); }
+
+  /* ŽEBŘÍK, PRAVIDLO 2. Popisek visel 6 bodů pod číslem (.stats .stat
+     .lbl v etalonu) a šestka na žebříku 8, 16, 24, 40, 48, 72 není.
+     Brána preview/kompozice.js ji hlásila třikrát na každé ze tří šířek,
+     tedy tři ze čtyř kusů, které měla celá tahle obrazovka mimo žebřík.
+     Osmička je krok s1, tedy popisek k hodnotě, a stojí to dva body na
+     statistiku. */
+  .s-prehled .cisla .stat .lbl { margin-top: var(--s1); }
 
   /* Číslo, na které se dá ťuknout. Je to celý sloupec dvojice, ne jen
      ta číslice: dotykový cíl má mít 44 bodů a samotné číslo je vysoké
@@ -11827,7 +12027,21 @@ body.plochy::after { display: none; }
       <!-- Stavový mikropopisek, tedy "kdy jsem". Táž věta jako na Cash,
            protože je to táž otázka. -->
       <span class="lbl mt3" data-p="datum">Monday August 4</span>
-      <div class="rule bleed mt2"></div>
+
+      <!-- RYTÁ ČÁRA TU BYLA A NEKRESLILA NIC. Etalon (oddíl LINKA, KOLEM
+           KTERÉ UŽ JE VZDUCH) sráží čáře výšku na nulu a bere jí podklad
+           všude, kde má nad sebou i pod sebou aspoň s2; tady to platilo
+           v obou stavech desky, protože i skrytou výstražnou desku
+           přeskočí druhé rameno toho selektoru a za ní stojí trojice
+           čísel s mt2. Čára tedy nebyla vidět a zbyl po ní jen její
+           vlastní odstup: mezi datem a tím, co následuje, měřila brána
+           kompozice 32,0 bodu, tedy 16 nad neviditelnou čárou a 16 pod
+           ní, a 32 na žebříku 8, 16, 24, 40, 48, 72 není. Byl to čtvrtý
+           a poslední kus téhle obrazovky mimo žebřík.
+           Se čárou odešel i její odstup a zbylo čistých 16 bodů. Deska
+           se tím zkrátí o 16 bodů, což je na obrazovce, která už jednou
+           přerostla displej (viz značka o odešlé ryté větě dole), zisk,
+           ne ztráta. -->
 
       <!-- CO HOŘÍ. Jediné místo na desce, kde smí být barva poplachu,
            a je schované, dokud nehoří nic. Bere D.hori(), tedy tři
@@ -11853,8 +12067,10 @@ body.plochy::after { display: none; }
            řádek na popisek (viz styl výš) přidala desce 17 bodů a brána
            check.js hned nato hlásila přetečení plochy o 1 bod a vzduch
            nad lištou 23 proti požadovaným 24. Osm bodů odsud spor uklidí
-           a nic za ně neplatí: nad trojicí čísel stojí rytá čára a ta je
-           předěl sama o sobě, takže tam vzduch nemusí dělat druhý. -->
+           a nic za ně neplatí: nad trojicí čísel stojí výstražná deska,
+           a když nehoří nic, tak datum, a obojí je předěl samo o sobě.
+           Šestnáctka je zároveň krok žebříku, kdežto někdejší souběh
+           s rytou čárou nad ní dělal 32. -->
       <div class="stats cisla mt2">
         <button class="stat" type="button" data-go="kasa">
           <span class="n" data-p="penize">0</span>
@@ -13073,6 +13289,25 @@ body.plochy::after { display: none; }
      přidal vlastní display, přebil by systémové skrytí, tak je pojištěné. */
   .s-nabidka [hidden] { display: none !important; }
 
+  /* PRÁZDNÝ OBAL SI V ÚPRAVĚ NECHÁVAL SVŮJ ODSTUP. Tlačítko Upravit
+     nabídku zhasíná v úpravě atributem (50-system.js, ukaz(el, 'uprava',
+     !edit)), jenže atribut sedí na tlačítku, ne na obalu, který nese
+     mt2. Obal tím zůstal stát jako blok nulové výšky se šestnácti body
+     nad sebou a mřížka značek pod ním má vlastních šestnáct, takže mezi
+     řádkem nápovědy a mřížkou měřila brána 32,0 bodu, tedy hodnotu mimo
+     žebřík 8, 16, 24, 40, 48, 72. Naměřeno na sestavené appce v úpravě
+     na 402 i na 1440; na rozcestníku, kde je tlačítko vidět, jsou to
+     dvakrát 16 a žebřík drží.
+
+     Obal odejde s tlačítkem, takže v úpravě zbude čistých 16. Je to
+     táž vada jako rytá čára bez výšky na Home: co nekreslí, nemá si
+     ponechávat odstup. Selektor sahá na obal skrz stav tlačítka, protože
+     klíč data-p je jedna globální množina přes všechny moduly
+     (build.py, psane_sloty) a druhý klíč na obal se sem vymyslet nedá.
+     Prohlížeč bez :has() blok neschová a zůstane mu dnešních 32, tedy
+     táž obrazovka jako dosud, ne rozbitá. */
+  .s-nabidka .stage > div:has(> [data-p="uprava"][hidden]) { display: none; }
+
   /* Rytmus mezer: první prvek pod stavovým řádkem dostává krok s3.
      Na rozcestníku je hlavička schovaná a první stojí řádek nápovědy
      s páčkou skinu, v úpravě je první hlavička (mt3) a řádek drží s1
@@ -13216,7 +13451,11 @@ body.plochy::after { display: none; }
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    /* Osm, ne šest: šestka není krok žebříku 8, 16, 24, 40, 48, 72
+       a osmička je s1, tedy popisek k hodnotě, což tahle dvojice je.
+       Skupina tím naroste o dva body a středy obou cílů se o ty dva body
+       rozestoupí, takže se ani pravidlo dotyku nezhorší. */
+    gap: var(--s1);
     flex: none;
   }
   .s-nabidka .zdroj { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
@@ -13299,11 +13538,6 @@ body.plochy::after { display: none; }
         </div>
       </div>
 
-      <!-- Klik bez délky vede do úpravy taky. Kdo neumí podržet, tedy
-           čtečka nebo spínač, by se jinak k přepínání modulů nedostal
-           nikdy. Tlačítko je holé, tedy MUI text button: cesta ke stavu
-           obrazovky, ne akce, kvůli které se sem chodí. V úpravě zhasne
-           atributem, protože už není kam vést. -->
       <!-- Klik bez délky vede do úpravy taky. Kdo neumí podržet, tedy
            čtečka nebo spínač, by se jinak k přepínání modulů nedostal
            nikdy. Tlačítko je holé, tedy MUI text button: cesta ke stavu
@@ -14174,7 +14408,11 @@ body.plochy::after { display: none; }
   .s-zakazka .deska-bok .list .v { flex: none; text-align: right; }
 
   /* Dvojice popisků nad polem. */
-  .s-zakazka .pair > .hstack + .psaci { margin-top: 10px; }
+  /* Desítka není na žebříku pravidla 2 (8, 16, 24, 40, 48, 72) a brána
+     preview/kompozice.js ji na téhle obrazovce hlásila jako hodnotu mimo
+     (na 402, 1440 i 1920). Nejmenší rung je 8 a mezera je uvnitř jedné dvojice, takže
+     větší rung by ji rozpojil. */
+  .s-zakazka .pair > .hstack + .psaci { margin-top: var(--s1); }
 
   /* Cíl dotyku má 44 bodů, a nese ho výška prvku, ne pole mimo tok.
      Zpátky je jen šipka a rytý popisek, tedy řádek vysoký 16 bodů;
@@ -15627,7 +15865,11 @@ body.plochy::after { display: none; }
   .s-vyhled .q-seznam { margin-left: calc(var(--pad-x) * -1); margin-right: calc(var(--pad-x) * -1); }
   .s-vyhled .q-polozka .nazev,
   .s-vyhled .q-polozka .druhy { overflow-wrap: anywhere; line-height: 1.3; }
-  .s-vyhled .q-polozka .druhy { margin-top: 2px; }
+  /* Dvojka není na žebříku pravidla 2 (8, 16, 24, 40, 48, 72) a brána
+     preview/kompozice.js ji na téhle obrazovce hlásila jako hodnotu mimo
+     (na 402, 1440 i 1920). Nejmenší rung je 8 a mezera je uvnitř jedné dvojice, takže
+     větší rung by ji rozpojil. */
+  .s-vyhled .q-polozka .druhy { margin-top: var(--s1); }
   /* Částka a pod ní štítek. Je to poznámka k tomu číslu, ne druhý údaj
      na řádku, tak stojí pod ním a zarovnané doprava. */
   .s-vyhled .q-polozka > .akce {
@@ -16698,8 +16940,12 @@ body.plochy::after { display: none; }
   /* Věta o prodeji. Jediný řádek v tabulce s plnou tuší, protože je to
      jediný důvod, proč tahle obrazovka existuje. Sazba je T5, tedy běžný
      řádek seznamu. Řádkování zůstává sražené, je to tabulka. */
+  /* Šestka není na žebříku pravidla 2 (8, 16, 24, 40, 48, 72) a brána
+     preview/kompozice.js ji na téhle obrazovce hlásila jako hodnotu mimo
+     (na 402, 1440 i 1920). Nejmenší rung je 8 a mezera je uvnitř jedné dvojice, takže
+     větší rung by ji rozpojil. */
   .s-terminy .prodam {
-    margin-top: 6px;
+    margin-top: var(--s1);
     font-size: var(--t5);
     line-height: 1.35;
     color: var(--ink);
@@ -16936,8 +17182,9 @@ body.plochy::after { display: none; }
      kolega D4): hlavička je .q-kalendar-tyden, pole je .q-den s
      .dnes a .mimo a s neviditelným cílem dotyku ::after přes 44 bodů.
      Co knihovna nedá, stojí tady ve stylech níž: buňka se rozšiřuje
-     na 48 bodů, aby sedm sloupců vyplnilo desku na 402, a pod číslem
-     dne přibývá řada teček podle druhů událostí.
+     na 48 bodů, aby sedm sloupců vyplnilo desku na 402, číslo dne
+     stojí u levé hrany buňky (viz pravidlo 3 níž) a pod ním přibývá
+     řada teček podle druhů událostí.
 
      TEČKY JSOU TVARY, NE BARVY. Appka je černobílá, tak se druhy
      od sebe poznají tvarem: plný puntík je fáze zakázky, prázdný
@@ -16965,7 +17212,28 @@ body.plochy::after { display: none; }
     width: 100%;
     max-width: 560px;
   }
-  .s-kalendar .kal-dny { margin-top: 2px; }
+  /* Mřížka dnů je od řádky se jmény dnů o --s1. Dvojka nebyla na žebříku
+     pravidla 2 (8, 16, 24, 40, 48, 72) a brána preview/kompozice.js ji
+     na Kalendáři hlásila jako hodnotu mimo. Vnitřní mezery mřížky
+     (gap: 3px) se nechávají: mřížka je tabulka a rozestup buněk je
+     její sazba, ne mezera mezi bloky. */
+  .s-kalendar .kal-dny { margin-top: var(--s1); }
+
+  /* VLNA 9, PRAVIDLO 3 (docs/29-appstore.md, oddíl 7.2): OBSAH BUŇKY
+     STOJÍ VLEVO, NE UPROSTŘED. Středěná číslice dělala ze sloupce dvě
+     osy místo jedné: dvojciferný den má inkoust široký 14 bodů,
+     jednociferný 7, a při středění je rozdíl půlka toho, tedy 3,5 bodu.
+     Naměřeno sedm takových dvojic na 1440, jednu na každý sloupec;
+     šest z nich vypisuje zadání jmenovitě (400,1 proti 403,6; 480,6
+     proti 484,1; 561,0 proti 564,5; 641,4 proti 644,9; 721,8 proti
+     725,3; 802,3 proti 805,8). Na 402 jich bylo deset, na 1920 šest,
+     všechny v zakázaném pásmu 0,5 az 4,0 bodu. Po srovnání vlevo je
+     jich nula na všech třech šířkách. Téměř-osa je horší než osa navíc:
+     oko z ní čte rozostřenou hranu, ale žádná brána ji sama nehlásí.
+     Vlevo čtou hlavička týdne i všechny dny
+     sloupce z jedné osy a rozdíl je nula. Odsazení 8 bodů je krok
+     žebříku, ne oko: na buňce 48 bodů zbývá číslici pořád 40. */
+  .s-kalendar { --kal-vlevo: 8px; }
 
   /* Buňka dne. Číslo nahoře, tečky pod ním. Výška 44 bodů drží cíl
      dotyku na celém poli, ne jen na čísle (::after z knihovny pak
@@ -16976,11 +17244,25 @@ body.plochy::after { display: none; }
     height: 44px;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     gap: 3px;
-    padding: 0;
+    padding: 0 0 0 var(--kal-vlevo);
     min-height: 52px;
+  }
+
+  /* Dnešek nese rám jednoho bodu (knihovna.css:2617) a rám při
+     border-box odsazuje obsah dovnitř. Bez téhle srážky by číslice
+     dneška stála o 1 bod vpravo od ostatních, tedy zpátky v pásmu
+     téměř-osy, jen o jednu buňku místo o sedm. */
+  .s-kalendar .kal-dny .q-den.dnes { padding-left: calc(var(--kal-vlevo) - var(--w-s)); }
+
+  /* Hlavička týdne čte z téže osy jako číslice pod ní. Knihovna ji
+     staví na place-items center (knihovna.css:2588), takže by "MON"
+     o šířce 29 bodů začínalo o 7,5 bodu jinde než dvojciferný den. */
+  .s-kalendar .kal-hlavicka > span {
+    justify-items: start;
+    padding-left: var(--kal-vlevo);
   }
 
   .s-kalendar .kal-cislo {
@@ -17021,8 +17303,32 @@ body.plochy::after { display: none; }
     margin-left: 1px;
   }
 
-  /* Tečka v legendě stojí v textu řádku, ne v mřížce. */
-  .s-kalendar .row .k .kal-tecka { vertical-align: -1px; margin-right: 6px; }
+  /* Tečka v legendě stojí v textu řádku, ne v mřížce, a stojí ZA
+     popiskem. Před popiskem odsouvala text o 11 bodů (tečka 5 a mezera
+     6) a bok tím dostal druhou osu jen kvůli legendě: naměřeno na 1440
+     osa 821,5 pro nadpis boku i pro řádky Upcoming a This week, ale
+     832,5 pro čtyři řádky legendy. Za popiskem čtou všechny řádky boku
+     z jedné osy a tečka je pořád u svého jména. */
+  .s-kalendar .row .k .kal-tecka { margin: 0 0 0 6px; }
+  .s-kalendar [data-p="kalLegenda"] .row .k { display: flex; align-items: center; }
+  .s-kalendar [data-p="kalLegenda"] .row .k .kal-tecka { order: 2; }
+
+  /* Datum v řádku Upcoming jde pod jméno, ne za něj. Za jménem začínalo
+     tam, kam ho posunula šířka jména, takže dvě jména stejné šířky
+     z něj udělala osu navíc: naměřeno na 1440 osa 907,5 ("· Sep 10"
+     a "· Oct 11") a 971,5, na 1920 osa 796,5, na 402 osy 102,0 a 177,0.
+     Pod jménem čte datum z osy boku. Ťukací cíl řádku tím zároveň
+     vyroste z 36,3 bodu nad laťku 44, viz pravidlo 6 níž. */
+  .s-kalendar [data-p="kalPripravy"] .row .k > .muted { display: block; }
+
+  /* PRAVIDLO 6, DOTYK. Řádek Upcoming je ťukací cíl, nese data-go, a
+     měřil 36,3 bodu na výšku, tedy pod laťkou 44, kterou žádá doktrína
+     (03-design.md, Přístupnost bod 9) i preview/projdi.js. Takové řádky
+     byly čtyři na 402 i na 1440 a dva na 1920, a byly to jediné cíle
+     Kalendáře pod laťkou: pole dne měří 48 na 52 a výjimku podle WCAG
+     2.2 SC 2.5.8 nepotřebuje. 44 je dolní mez, ne rozměr, text si výšku
+     bere dál sám. */
+  .s-kalendar .deska-bok .row[data-go] { min-height: 44px; }
 
   /* Prázdný měsíc. Kresba je tuš 3 z etalonu (.ascii), věta taky. */
   .s-kalendar .kal-prazdno { margin: var(--u) 0 0; }
@@ -17309,7 +17615,11 @@ body.plochy::after { display: none; }
      .pair > .lbl + *, tedy deset bodů, jenže v hlavě obrazovky dnes
      nestojí popisek, ale štítek. Deset je opsaných z etalonu schválně:
      dvě různá čísla pro tutéž mezeru by se rozešla. */
-  .s-zapis .pair > .q-chip + * { margin-top: 10px; }
+  /* Desítka není na žebříku pravidla 2 (8, 16, 24, 40, 48, 72) a brána
+     preview/kompozice.js ji na téhle obrazovce hlásila jako hodnotu mimo
+     (na 402, 1440 i 1920). Nejmenší rung je 8 a mezera je uvnitř jedné dvojice, takže
+     větší rung by ji rozpojil. */
+  .s-zapis .pair > .q-chip + * { margin-top: var(--s1); }
 
   /* Medailon se drží prstem, takže je zamáčknutý v lůžku. Stav :active snímek
      nezachytí, proto je zapsaný natvrdo. Hodnoty jsou opsané ze systému, včetně
@@ -18202,7 +18512,7 @@ body.plochy::after { display: none; }
 <style>
   /* Karta klienta je .q-karta z knihovny, tedy MUI Card na elevaci 1.
      Vlastního tady zůstává jen to, co knihovna vědět nemůže: že se na
-     kartu ťuká a že karty pod sebou dělí nejmenší krok stupnice.
+     kartu ťuká a jak daleko od sebe karty pod sebou stojí.
 
      Dřív si tenhle soubor kreslil vlastní kartu vytlačenou do papíru,
      tedy vnitřní stín s tmavou hranou nahoře vlevo a světlou dole
@@ -18210,7 +18520,28 @@ body.plochy::after { display: none; }
      Elevace) a s ním odešel i důvod, proč mít vlastní kresbu: karta
      z knihovny umí totéž jedním jménem. */
   .s-klienti .karta { cursor: pointer; }
-  .s-klienti .karta + .karta { margin-top: var(--s1); }
+
+  /* MEZERA MEZI KARTAMI JE 24, NE 8, A JE TO NEJHORŠÍ MÍSTO CELÉ APPKY.
+     Brána preview/kompozice.js měřila na 402 poměr proximity 0,5: mezera
+     8,0 bodu proti odsazení 15,0 bodu k inkoustu uvnitř karty (hlava
+     karty má odsazení 12 a první řádek jména leží o 3 níž). Poměr pod
+     jednou znamená, že oko nemá podle čeho poznat, co k čemu patří
+     (Pure Distance Law; zadání docs/29-appstore.md, oddíl 7.1), a to je
+     přesně Davidovo "nalepené na sobě".
+
+     Čtyřiadvacet, a ne šestnáct, ze dvou naměřených důvodů. Za prvé:
+     16 dá poměr 1,07, tedy laťku 1,0 splní o sedm setin, kdežto 24 dá
+     1,6, což je nad Linearem (1,3) a v půli cesty k Vercelu (2,2).
+     Za druhé, a to rozhodlo: na stole appka mezi týmiž kartami už dnes
+     má 24 (mřížka krabice v preview/app.css, naměřeno gap 24px na 1440
+     i 1920), takže osmička byla rozdíl mezi telefonem a stolem na téže
+     součástce, a povrch se lišit nesmí (03-design.md, ZÁVAZNÉ PRAVIDLO:
+     telefon a stůl vypadají stejně). Na stole je krabice mřížka a tohle
+     pravidlo tam nedělá nic: naměřeno margin-top 0px na 1440 i 1920.
+
+     Dvacet čtyři je krok žebříku (pravidlo 2), takže se tím nezavádí
+     žádná mezera mimo sadu 8, 16, 24, 40, 48, 72. */
+  .s-klienti .karta + .karta { margin-top: var(--s3); }
 
   /* Osoba v hlavě karty. Knihovna ji kreslí jako inline-flex, tedy
      přesně tak široká, jak je jméno; v hlavě karty ale musí zabrat
@@ -18235,7 +18566,14 @@ body.plochy::after { display: none; }
      přepsání na auto je scrollWidth roven clientWidth a přetečení je
      nula. Auto, a ne calc(100 % minus 24), protože se šířku dopočítá
      natažení flexu a nezastará s okrajem. */
-  .s-klienti .vztah { margin: 0 12px 12px; width: auto; }
+  /* SVISLÝ ODSTUP POD PRUHEM JE --s1, VODOROVNÝ ZŮSTÁVÁ 12. Dvanáctka
+     do stran je odsazení hlavy karty a pruh se s ním musí srovnat, ale
+     svisle dělala mezeru 12,0 bodu, a ta na žebříku pravidla 2
+     (8, 16, 24, 40, 48, 72) neleží; brána preview/kompozice.js ji na
+     téhle obrazovce hlásila jako jednu ze tří hodnot mimo, na 402,
+     1440 i 1920. Osmička je nejbližší rung a pruh k tomu, co pod ním
+     stojí, patří blíž než k okrajům karty. */
+  .s-klienti .vztah { margin: 0 12px var(--s1); width: auto; }
 
   /* Položka paušálu je poslední kus karty, takže ji od těla dělí linka.
      Knihovna kreslí linku mezi dvěma položkami (.q-polozka + .q-polozka),
@@ -18682,6 +19020,31 @@ body.plochy::after { display: none; }
      na Radaru a v Outreachi. */
   .s-klient [hidden] { display: none !important; }
 
+  /* Zpátky je jediný cíl dotyku téhle obrazovky pod laťkou. Brána
+     preview/kompozice.js ho naměřila 370x17 na 402, 733x17 na 1440 a
+     622x17 na 1920: široký je přes celou dráhu, vysoký ale jen 17 bodů,
+     protože .back v preview/etalon.css:3745 nemá odsazení a výšku mu
+     dává jen řádek popisku. Laťka je 44 (Apple HIG, doktrína 03-design.md
+     bod 9 přístupnosti) a výjimka 24x24 se středy 24 od sebe tady
+     nepomůže, sedmnáct je pod ní taky.
+
+     CHYBĚJÍCÍCH 27 BODŮ SE BERE Z MEZERY NAD TLAČÍTKEM, NE ZPOD NĚJ.
+     Prosté min-height: 44px se změřilo taky: odsunulo celý zbytek
+     obrazovky o 27 bodů dolů, inkoust vyjel z prvního okna a hustota
+     spadla z 11,2 na 10,5 procenta na 402 a z 6,8 na 6,7 na 1440.
+
+     Tady se proto tatáž čtyřiadvacítka jen přesune z vnějšku dovnitř:
+     .mt3 dá tlačítku 24 bodů odstupu od stavového řádku a to je prázdno,
+     ve kterém stejně nic jiného neleží, takže je smí zabrat cíl dotyku.
+     Z 24 plus 17 je 41, min-height dorovná na 44, .back má
+     align-items: center (etalon.css:3745), takže rytina klesne o 1,5
+     bodu a obsah pod tlačítkem o 3 body místo o 27. Naměřeno bránou
+     kompozice.js proti témuž sestavení bez tohohle řádku: cíl dotyku pod
+     laťkou 1 na nulu na 402, 1440 i 1920, a jediná daň je hustota
+     11,2 na 11,1 a 6,8 na 6,7. Ostatních třináct čísel obrazovky se
+     nehnulo o nic. */
+  .s-klient .back { margin-top: 0; padding-top: var(--s3); min-height: 44px; }
+
   /* Osoba v hlavě karty. Knihovna ji kreslí jako inline-flex, tedy přesně
      tak širokou, jak je jméno; v hlavě karty musí zabrat zbytek řádku,
      aby štítek stavu odplul k pravé hraně. */
@@ -18703,7 +19066,14 @@ body.plochy::after { display: none; }
      s okraji 12 plus 12 měřil 394 bodů v kartě široké 370 a karta mu
      těch 24 bodů uřízla. Naměřeno bránou preview/mezery.js jako
      "div.q-karta o 24 b" na 402, 1440 i 1920; po přepsání nula. */
-  .s-klient .vztah { margin: 0 12px 12px; width: auto; }
+  /* SVISLÝ ODSTUP POD PRUHEM JE --s1, VODOROVNÝ ZŮSTÁVÁ 12. Dvanáctka
+     do stran je odsazení hlavy karty a pruh se s ním musí srovnat, ale
+     svisle dělala mezeru 12,0 bodu, a ta na žebříku pravidla 2
+     (8, 16, 24, 40, 48, 72) neleží; brána preview/kompozice.js ji na
+     téhle obrazovce hlásila jako jednu ze tří hodnot mimo, na 402,
+     1440 i 1920. Osmička je nejbližší rung a pruh k tomu, co pod ním
+     stojí, patří blíž než k okrajům karty. */
+  .s-klient .vztah { margin: 0 12px var(--s1); width: auto; }
 
   /* Tělo karty je .q-karta-telo z knihovny. Od hlavy ho dělí vlasová
      linka, ne druhá plocha. Pořadí oddělování drží doktrína
@@ -18731,9 +19101,12 @@ body.plochy::after { display: none; }
     text-decoration: none;
     color: var(--ink);
   }
+  /* Adresa je od popisku o --s1, ne o 4 body: čtyřka není na žebříku
+     pravidla 2 (8, 16, 24, 40, 48, 72) a brána preview/kompozice.js ji
+     na téhle obrazovce hlásila jako jednu ze tří hodnot mimo. */
   .s-klient .kontaktni .adresa {
     display: block;
-    margin-top: 4px;
+    margin-top: var(--s1);
     font-size: var(--t5);
     line-height: var(--t5-lh);
     white-space: nowrap;
@@ -19170,6 +19543,29 @@ body.plochy::after { display: none; }
      sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
      řádek bez následku. */
   .s-nabidky .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+
+  /* ODSTUP BOKŮ NA TELEFONU. Boky jsou na 402 pod sebou v jednom sloupci
+     a brána preview/kompozice.js na téhle dvojici naměřila nejhorší
+     proximitu obrazovky: mezera 24,0 proti vnitřnímu odsazení 28,0
+     u dvojice div.deska-bok a div.deska-bok, tedy poměr 0,9 proti
+     laťce 1,0 pravidla 1.
+
+     TĚCH 28 BODŮ SE UBRAT NEDÁ A NEMÁ. Bok má vlastní odsazení 16
+     (etalon.css:867) a statistická karta v něm dalších 12
+     (etalon.css:869), protože sklo ve skle se v doktríně řeší slehnutím
+     a vlastním odsazením, ne přidáváním filtru. Ink tedy začíná 28 bodů
+     od hrany boku a to je návrh, ne nedbalost; opravit se to musí VNĚJŠÍ
+     mezerou. Nejbližší rung žebříku nad 28 je --s4, tedy 40, a poměr
+     vychází 1,43.
+
+     NA STOLE SE NIC NEMĚNÍ. Od 900 bodů stojí boky vedle sebe ve
+     vlastních drahách mřížky, jejich vodorovnou mezeru drží
+     --mezera-drah v app.css a margin-top by jim jen rozházel horní
+     hranu. Proto se tam vrací na --s3. */
+  .s-nabidky .deska-bok.mt3 { margin-top: var(--s4); }
+  @media (min-width: 900px) {
+    body.app .view .screen.s-nabidky > .stage > .deska-bok.mt3 { margin-top: var(--s3); }
+  }
 </style>
 <div class="phone">
   <div class="screen s-nabidky">
@@ -19452,7 +19848,10 @@ body.plochy::after { display: none; }
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
+    /* Čtyřka mezi jménem polohy a jeho popisem je mimo žebřík pravidla 2
+       a brána preview/kompozice.js ji hlásila dvakrát na obrazovku,
+       v klidu i ve stavu .on. Nejmenší rung je 8. */
+    gap: var(--s1);
     padding: 14px 16px;
     margin: 0;
     border: var(--w-s) solid rgba(0, 0, 0, 0);
@@ -19488,7 +19887,12 @@ body.plochy::after { display: none; }
      úkol, ne řádek tabulky, tak nemá dělicí linky ani levý sloupec
      hodnot. Pás se při nedostatku místa zalomí, nikdy nescrolluje
        do boku, protože vodorovný posuvník by skrýval, co čeká. */
-  .s-sliby .pas { display: flex; flex-wrap: wrap; gap: 10px; }
+  /* Mezera byla 10 px. Deset není na žebříku pravidla 2 (8, 16, 24, 40,
+     48, 72) a brána preview/kompozice.js ji hlásila jako jednu ze čtyř
+     hodnot mimo na 402. Šestnáctka je nejbližší rung a proximitě chipsů
+     prospívá: chip nese uvnitř 14 bodů, takže z 10 ku 14, tedy 0,7,
+     je 16 ku 14, tedy 1,14. */
+  .s-sliby .pas { display: flex; flex-wrap: wrap; gap: var(--s2); }
   .s-sliby .pas .row {
     display: inline-flex;
     align-items: center;
@@ -19518,7 +19922,10 @@ body.plochy::after { display: none; }
      staví na střed, protože počítá s jednořádkovou položkou. */
   .s-sliby .q-polozka.slib { align-items: flex-start; }
   .s-sliby .q-polozka.slib > .q-zatrzitko { margin-top: 12px; }
-  .s-sliby .q-polozka.slib > .telo { gap: 2px; }
+  /* Dva body mezi větou slibu a řádkem komu nejsou na žebříku pravidla 2
+     a brána preview/kompozice.js je hlásila dvakrát na obrazovku.
+     Nejmenší rung je 8. */
+  .s-sliby .q-polozka.slib > .telo { gap: var(--s1); }
   .s-sliby .q-polozka.slib > .akce { margin-top: 10px; }
   .s-sliby .q-polozka .co { overflow-wrap: anywhere; }
   .s-sliby .q-polozka .komu {
@@ -19630,6 +20037,29 @@ body.plochy::after { display: none; }
      ZÁVAZNÉ PRAVIDLO: telefon a stůl vypadají stejně). Tady se proto
      srovnává na 1,45 bez ohledu na šířku. */
   .s-sliby .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+
+  /* ODSTUP BOKŮ NA TELEFONU. Boky jsou na 402 pod sebou v jednom sloupci
+     a brána preview/kompozice.js na téhle dvojici naměřila nejhorší
+     proximitu obrazovky: mezera 24,0 proti vnitřnímu odsazení 28,0
+     u dvojice div.deska-bok a div.deska-bok, tedy poměr 0,9 proti
+     laťce 1,0 pravidla 1.
+
+     TĚCH 28 BODŮ SE UBRAT NEDÁ A NEMÁ. Bok má vlastní odsazení 16
+     (etalon.css:867) a statistická karta v něm dalších 12
+     (etalon.css:869), protože sklo ve skle se v doktríně řeší slehnutím
+     a vlastním odsazením, ne přidáváním filtru. Ink tedy začíná 28 bodů
+     od hrany boku a to je návrh, ne nedbalost; opravit se to musí VNĚJŠÍ
+     mezerou. Nejbližší rung žebříku nad 28 je --s4, tedy 40, a poměr
+     vychází 1,43.
+
+     NA STOLE SE NIC NEMĚNÍ. Od 900 bodů stojí boky vedle sebe ve
+     vlastních drahách mřížky, jejich vodorovnou mezeru drží
+     --mezera-drah v app.css a margin-top by jim jen rozházel horní
+     hranu. Proto se tam vrací na --s3. */
+  .s-sliby .deska-bok.mt3 { margin-top: var(--s4); }
+  @media (min-width: 900px) {
+    body.app .view .screen.s-sliby > .stage > .deska-bok.mt3 { margin-top: var(--s3); }
+  }
 </style>
 <div class="phone">
   <div class="screen s-sliby">
@@ -20074,14 +20504,43 @@ body.plochy::after { display: none; }
     animation: none;
   }
   /* Zdroj s lhůtou a hvězdy naléhavosti sdílejí jednu řádku. Pod sebou
-     by karta narostla o osmnáct bodů na každý nález. */
+     by karta narostla o osmnáct bodů na každý nález.
+
+     ŘÁDKA SE ZALOMÍ, TEPRVE KDYŽ SE NEVEJDE, a je to oprava naměřená
+     na 1920. Věta zdroje měří v plné délce 174,0 bodu a hvězdy 88,7,
+     s mezerou tedy 270,7. Vnitřek karty má 322 bodů na 402 a 307 na
+     1440, ale jen 251 na 1920: dráha je tam ze všech tří šířek
+     nejužší (299,2 proti 354,7 na 1440), protože se plocha dělí na
+     pět drah místo tří. Řádce tak chybí 19,7 bodu a bere si je věta:
+     ze změřených 174,0 jí zbylo 154,5, takže všech PĚT nálezů mělo
+     na 1920 uříznutý konec a zmizel z nich název rejstříku; přesně těch pět ořezů výpustkou hlásila brána
+     preview/mezery.js zvlášť a jinde v appce žádný není. Zalomení je
+     vrátí celé. Na 402 a 1440 se nezmění nic, tam se 270,7 vejde,
+     takže ani počet součástek mezi telefonem a stolem. Zalamuje se
+     podle PŘIROZENÉ šířky prvků, ne podle smrštěné, proto min-width 0
+     a výpustka níž zůstávají jako pojistka pro řádku ještě užší.
+
+     SVISLÁ MEZERA BYLA 4 BODY, TEĎ JE --s1. Čtyřka není na žebříku
+     pravidla 2 (8, 16, 24, 40, 48, 72) a brána preview/kompozice.js ji
+     na Radaru hlásila pětkrát na obrazovku, tedy jako nejčastější
+     hodnotu mimo: jednou jako odsazení téhle řádky od hlavy karty
+     a čtyřikrát jako mezeru zalomené řádky. Osmička je nejbližší rung
+     a je to táž hodnota, kterou řádka drží vodorovně, takže zalomená
+     řádka teď stojí na stejné mřížce v obou směrech. Karta nálezu tím
+     naroste o 4 body. */
   .s-radar .nalez .radek2 {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: var(--s1);
-    margin-top: 4px;
+    margin-top: var(--s1);
   }
+  /* Hvězdy drží u pravé hrany karty automatický okraj vlevo, ne
+     space-between: po zalomení zůstane na druhé řádce jediný prvek
+     a space-between by ho posadil doleva, kdežto auto ho nechá pod
+     částkou, se kterou tvoří pravý sloupec karty. Na nezalomené řádce
+     dělá obojí totéž. */
+  .s-radar .nalez .radek2 .q-hvezdy { margin-left: auto; }
   /* Zdroj s lhůtou drží JEDNU řádku a dlouhý název zdroje se ořízne
      výpustkou. Lhůta stojí ve větě první: ořezává se konec, a kdyby
      byla vzadu, uřízlo by se právě to, kvůli čemu se na radar člověk
@@ -20167,6 +20626,29 @@ body.plochy::after { display: none; }
      srovnává na 1,45 bez ohledu na šířku. Až srovná proklad ryté věty
      sám etalon.css, zůstane tenhle řádek bez následku. */
   .s-radar .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+
+  /* ODSTUP BOKŮ NA TELEFONU. Boky jsou na 402 pod sebou v jednom sloupci
+     a brána preview/kompozice.js na téhle dvojici naměřila nejhorší
+     proximitu obrazovky: mezera 16,0 proti vnitřnímu odsazení 28,0
+     u dvojice div.deska-bok a div.deska-bok, tedy poměr 0,6 proti
+     laťce 1,0 pravidla 1.
+
+     TĚCH 28 BODŮ SE UBRAT NEDÁ A NEMÁ. Bok má vlastní odsazení 16
+     (etalon.css:867) a statistická karta v něm dalších 12
+     (etalon.css:869), protože sklo ve skle se v doktríně řeší slehnutím
+     a vlastním odsazením, ne přidáváním filtru. Ink tedy začíná 28 bodů
+     od hrany boku a to je návrh, ne nedbalost; opravit se to musí VNĚJŠÍ
+     mezerou. Nejbližší rung žebříku nad 28 je --s4, tedy 40, a poměr
+     vychází 1,43.
+
+     NA STOLE SE NIC NEMĚNÍ. Od 900 bodů stojí boky vedle sebe ve
+     vlastních drahách mřížky, jejich vodorovnou mezeru drží
+     --mezera-drah v app.css a margin-top by jim jen rozházel horní
+     hranu. Proto se tam vrací na --s3. */
+  .s-radar .deska-bok.mt2 { margin-top: var(--s4); }
+  @media (min-width: 900px) {
+    body.app .view .screen.s-radar > .stage > .deska-bok.mt2 { margin-top: var(--s2); }
+  }
 </style>
 <div class="phone">
   <div class="screen s-radar" data-slot="radar">
@@ -23788,7 +24270,14 @@ INVOICES ISSUED
                   aria-selected="false">From invoice</button>
         </div>
 
-        <div class="q-tabs mt1" data-rada="kdo" role="tablist"
+        <!-- Druhý pás je od prvního o --s3, ne o --s1. Brána
+             preview/kompozice.js naměřila mezeru 8,0 proti vnitřnímu
+             odsazení 13,0, tedy poměr 0,6 proti laťce 1,5 pravidla 1
+             pro plochu bez nakreslené hranice, a to na 402, 1440 i 1920.
+             Šestnáctka nestačí (1,23), 24 dá 1,85. Jsou to dvě různé
+             otázky, období a kdo, takže větší odstup je i významově
+             správně: uvnitř pásu je 8, mezi pásy 24. -->
+        <div class="q-tabs mt3" data-rada="kdo" role="tablist"
              aria-label="Whose work">
           <i class="q-tabs-ukazatel" aria-hidden="true"
              style="--tab-w: calc((100% - 16px) / 2); --tab-x: calc(4px + (100% - 16px) / 2 + 8px)"></i>
@@ -25120,6 +25609,30 @@ INVOICES ISSUED
      viz výsledek; tady je to zatím na obrazovce. */
   .s-pripojeni .back { font-family: inherit; }
 
+  /* CÍL DOTYKU ŠIPKY ZPÁTKY. Brána preview/kompozice.js naměřila na tomhle
+     sestavení button.back 70x17 na 402 i na 1440: široká je přes popisek, vysoká ale jen
+     17,4 bodu, protože .back v preview/etalon.css:3745 nemá odsazení a výšku
+     mu dává jen řádek popisku. Laťka pravidla 6 je 44 (Apple HIG) a výjimka
+     24x24 se středy 24 od sebe pod sedmnácti neplatí taky.
+
+     CHYBĚJÍCÍCH 27 BODŮ SE BERE Z MEZERY NAD HLAVIČKOU, NE ZPOD NÍ. Prosté
+     min-height: 44px odsune celý zbytek obrazovky o 27 bodů dolů a vytlačí
+     inkoust z prvního okna; naměřený důvod i cena stojí v 18-klient.html:80,
+     kde se táž oprava dělala první.
+
+     Odsazení dostává HLAVIČKA, ne tlačítko: v řádku stojí vpravo ještě
+     popisek a ten musí zůstat na své lince. Tlačítko si těch 24 bodů bere
+     zpátky záporným margin-top, takže jeho krabice sahá nahoru do prázdna,
+     ve kterém stejně nic jiného neleží. Z 24 plus 17,4 je 41,4, min-height
+     dorovná na 44, .back má align-items: center, takže rytina klesne o 1,3
+     bodu a obsah pod hlavičkou o 2,6 bodu místo o 27. */
+  .s-pripojeni .head-line.mt3 { margin-top: 0; padding-top: var(--s3); }
+  .s-pripojeni .head-line .back {
+    margin-top: calc(-1 * var(--s3));
+    padding-top: var(--s3);
+    min-height: 44px;
+  }
+
   /* Vzduch, který se dělí o zbytek desky. Nemá vlastní výšku, takže
      na krátké desce nezabere nic. Ve stavu nepřipojeno zbývá na iPhonu
      Air kolem sto padesáti bodů a bez tohohle by celé ležely pod
@@ -25543,6 +26056,30 @@ INVOICES ISSUED
      jako v 33-pripojeni.html a ze stejného důvodu: popisek u šipky
      zpátky by jinak celou dobu stál systémovým bezpatkovým písmem. */
   .s-prihlaseni .back { font-family: inherit; }
+
+  /* CÍL DOTYKU ŠIPKY ZPÁTKY. Brána preview/kompozice.js naměřila na tomhle
+     sestavení button.back 57x17 na 402: široká je přes popisek, vysoká ale jen
+     17,4 bodu, protože .back v preview/etalon.css:3745 nemá odsazení a výšku
+     mu dává jen řádek popisku. Laťka pravidla 6 je 44 (Apple HIG) a výjimka
+     24x24 se středy 24 od sebe pod sedmnácti neplatí taky.
+
+     CHYBĚJÍCÍCH 27 BODŮ SE BERE Z MEZERY NAD HLAVIČKOU, NE ZPOD NÍ. Prosté
+     min-height: 44px odsune celý zbytek obrazovky o 27 bodů dolů a vytlačí
+     inkoust z prvního okna; naměřený důvod i cena stojí v 18-klient.html:80,
+     kde se táž oprava dělala první.
+
+     Odsazení dostává HLAVIČKA, ne tlačítko: v řádku stojí vpravo ještě
+     popisek a ten musí zůstat na své lince. Tlačítko si těch 24 bodů bere
+     zpátky záporným margin-top, takže jeho krabice sahá nahoru do prázdna,
+     ve kterém stejně nic jiného neleží. Z 24 plus 17,4 je 41,4, min-height
+     dorovná na 44, .back má align-items: center, takže rytina klesne o 1,3
+     bodu a obsah pod hlavičkou o 2,6 bodu místo o 27. */
+  .s-prihlaseni .head-line.mt3 { margin-top: 0; padding-top: var(--s3); }
+  .s-prihlaseni .head-line .back {
+    margin-top: calc(-1 * var(--s3));
+    padding-top: var(--s3);
+    min-height: 44px;
+  }
 
   /* Hlava drží stav vpravo v obou polohách. Šipka zpátky je vidět jedině
      v přihlášené poloze, takže se se space-between stavem přeskočil při
@@ -26169,6 +26706,30 @@ INVOICES ISSUED
      viz výsledek; tady je to zatím na obrazovce. */
   .s-data .back { font-family: inherit; }
 
+  /* CÍL DOTYKU ŠIPKY ZPÁTKY. Brána preview/kompozice.js naměřila na tomhle
+     sestavení button.back 55x17 na 402: široká je přes popisek, vysoká ale jen
+     17,4 bodu, protože .back v preview/etalon.css:3745 nemá odsazení a výšku
+     mu dává jen řádek popisku. Laťka pravidla 6 je 44 (Apple HIG) a výjimka
+     24x24 se středy 24 od sebe pod sedmnácti neplatí taky.
+
+     CHYBĚJÍCÍCH 27 BODŮ SE BERE Z MEZERY NAD HLAVIČKOU, NE ZPOD NÍ. Prosté
+     min-height: 44px odsune celý zbytek obrazovky o 27 bodů dolů a vytlačí
+     inkoust z prvního okna; naměřený důvod i cena stojí v 18-klient.html:80,
+     kde se táž oprava dělala první.
+
+     Odsazení dostává HLAVIČKA, ne tlačítko: v řádku stojí vpravo ještě
+     popisek a ten musí zůstat na své lince. Tlačítko si těch 24 bodů bere
+     zpátky záporným margin-top, takže jeho krabice sahá nahoru do prázdna,
+     ve kterém stejně nic jiného neleží. Z 24 plus 17,4 je 41,4, min-height
+     dorovná na 44, .back má align-items: center, takže rytina klesne o 1,3
+     bodu a obsah pod hlavičkou o 2,6 bodu místo o 27. */
+  .s-data .head-line.mt3 { margin-top: 0; padding-top: var(--s3); }
+  .s-data .head-line .back {
+    margin-top: calc(-1 * var(--s3));
+    padding-top: var(--s3);
+    min-height: 44px;
+  }
+
   /* Vzduch, který se dělí o zbytek desky.
      Obrazovka je kratší než deska a když zbytek zůstane vespod, vypadá
      jako useknutá uprostřed; když se rozpustí do pevných mezer, přetáhne
@@ -26685,7 +27246,11 @@ INVOICES ISSUED
     display: grid;
     justify-items: center;
     align-content: start;
-    gap: 9px;
+    /* Devítka není na žebříku pravidla 2 (8, 16, 24, 40, 48, 72); brána
+       preview/kompozice.js ji na Settings hlásila dvakrát, mezi značkou
+       a jménem cíle a mezi jménem a údajem pod ním. Osmička je nejbližší
+       rung a značka se od popisku o bod nerozejde. */
+    gap: var(--s1);
     /* Cíl dotyku je celá značka i s odsazením, tedy nejméně 44 bodů
        na výšku. Vodorovně je široká třetina desky, tam je rezerva. */
     padding: 8px 2px;
@@ -27791,12 +28356,27 @@ INVOICES ISSUED
     overscroll-behavior: contain;
   }
 
-  /* Lavice. Přisazená dolů, protože okno vzorníku má pevnou výšku
-     a zbytek desky by jinak zůstal nahoře jako díra. Tři tlačítka
-     a věta pod nimi; víc na lavici nepatří, je to zkušební stůl, ne
-     další oddíl vzorníku. */
-  .s-knihovna .lavice { flex: none; margin-top: auto; padding-top: var(--s2); }
-  .s-knihovna .lavice .pod { margin-top: 6px; }
+  /* Lavice. Tři tlačítka a věta pod nimi; víc na lavici nepatří, je to
+     zkušební stůl, ne další oddíl vzorníku.
+
+     DO 27. SRPNA BYLA PŘISAZENÁ DOLŮ přes margin-top: auto. Tím se ale
+     všechen zbytek desky nasypal MEZI vzorník a lavici, a to je díra
+     uprostřed obrazovky, ne vzduch na jejím konci. Naměřeno bránou
+     preview/kompozice.js na tomhle sestavení: mezera 64,4 bodu na 1440
+     i na 1920, tedy jediná největší díra celé appky hned pod stropem 72
+     z pravidla 10, a současně hodnota, která na žebříku pravidla 2
+     (8, 16, 24, 40, 48, 72) neleží. Pohyblivá byla i mezi šířkami, takže
+     ji na žebřík nešlo dostat žádným pevným číslem.
+
+     S --s4, tedy 40, je z ní rung a díra obrazovky spadla na 40,0.
+     Zbytek desky zůstane pod lavicí, kde je vzduch koncem obrazovky
+     a ne dírou v ní. */
+  .s-knihovna .lavice { flex: none; margin-top: var(--s4); padding-top: var(--s2); }
+  /* Šest bodů je mimo žebřík pravidla 2 (8, 16, 24, 40, 48, 72) a brána
+     preview/kompozice.js je hlásila třikrát na obrazovku, tady i pod
+     skupinou níž. Osmička je nejbližší rung a vysvětlivka zůstává
+     přilepená k tomu, co vysvětluje. */
+  .s-knihovna .lavice .pod { margin-top: var(--s1); }
   /* Kotva pro nabídku. Nabídka vyskakuje NAD tlačítko, ne pod ně:
      tlačítko stojí u spodní hrany displeje a pod ním není kam. */
   .s-knihovna .kotva { position: relative; display: inline-block; }
@@ -27810,14 +28390,27 @@ INVOICES ISSUED
 
   /* Řádek vzorku. Součástky v něm leží vedle sebe a zalomí se, protože
      jich je v každé skupině pět az deset a na 290 bodů obsahové šířky
-     se do řádku vejdou dvě. Mezera 8 je --s1, tedy nejmenší rozestup
-     systému: uvnitř jedné skupiny je to pořád jedna věc. */
+     se do řádku vejdou dvě.
+
+     MEZERA BYLA --s1, TEDY 8. Brána preview/kompozice.js na ní naměřila
+     nejhorší proximitu obrazovky: mezera 8,0 proti vnitřnímu odsazení
+     14,0 u dvojice button.q-btn a button.q-btn, tedy poměr 0,6 proti
+     laťce 1,0 pravidla 1 na všech třech šířkách (402, 1440 i 1920).
+     Osm bodů uvnitř skupiny bylo správné číslo pro řádky textu, ale ne
+     pro tlačítka: ta si vnitřkem berou 14 bodů, takže vedle sebe stojí
+     těsněji, než jsou uvnitř široká, a oko je slepí do jednoho pruhu.
+     S --s2 vychází 16 ku 14, tedy 1,14, a mezera zůstává na žebříku
+     pravidla 2.
+
+     Odsazení shora bylo 10 px, tedy hodnota mimo žebřík 8, 16, 24, 40,
+     48, 72; brána ji hlásila pětkrát na obrazovku. Osmička je nejbližší
+     rung a popisek skupiny drží nad vzorkem stejně blízko. */
   .s-knihovna .vzorek {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--s1);
-    margin-top: 10px;
+    gap: var(--s2);
+    margin-top: var(--s1);
   }
   .s-knihovna .vzorek.pod-sebou { flex-direction: column; align-items: stretch; }
 
@@ -27828,7 +28421,7 @@ INVOICES ISSUED
 
   /* Vysvětlivka pod skupinou. Je to .pod z etalonu, jen se sem píše
      jménem, aby bylo vidět, že vzorník nezavádí čtvrtou velikost textu. */
-  .s-knihovna .skupina .pod { margin-top: 6px; }
+  .s-knihovna .skupina .pod { margin-top: var(--s1); }
 
   /* Rámeček kolem vyskakovací plochy. Vzorník ji ukazuje na místě, ne
      přes obrazovku, takže potřebuje vlastní obdélník, ve kterém stojí.
@@ -27955,7 +28548,13 @@ INVOICES ISSUED
 
       <div class="rule bleed mt2"></div>
 
-      <div class="vzornik q-posuv mt2">
+      <!-- Vzorník je pod vlasovou linkou o osmičku, ne o šestnáctku. Brána
+           preview/kompozice.js linku nevidí: měří 0,0 bodu na výšku, takže
+           z 16 nad ní a 16 pod ní udělá jedinou mezeru 32,0, a ta na žebříku
+           pravidla 2 (8, 16, 24, 40, 48, 72) není. S osmičkou je z toho 24,0,
+           tedy rung, a obrazovka si k tomu polepší o 8 bodů výšky. Appka
+           tutéž dvojici mt1 pod linkou používá na třech dalších místech. -->
+      <div class="vzornik q-posuv mt1">
 
         <!-- ===== Tlačítka ===== -->
         <div class="skupina">

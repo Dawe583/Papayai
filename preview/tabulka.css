@@ -151,7 +151,31 @@
 }
 .tb .tb-mrizka th.razeni:first-child .tb-hlava { padding-left: 0; }
 .tb .tb-mrizka th.razeni:last-child .tb-hlava { padding-right: 0; }
-.tb .tb-mrizka th.cislo .tb-hlava { justify-content: flex-end; text-align: right; }
+/* ČÍSELNÝ SLOUPEC MÁ JEDNU PRAVOU OSU A STOJÍ NA NÍ I POPISEK.
+   Šipka řazení je v DOM za popiskem, takže s justify-content: flex-end
+   dosedla na pravou hranu ona a popisek zůstal o svou šířku vlevo.
+   Změřeno nad sestavenou appkou, model o šesti řádcích a sloupci
+   Amount na 1440: šest hodnot stálo na jediné ose 1399,98, popisek
+   sloupce končil na 1381,92, tedy 18,06 bodu vedle. Zadání
+   (docs/29-appstore.md, pravidlo 3) chce pravé hrany srovnané a hlava
+   sloupce je pravá hrana jako každá jiná.
+
+   Řeší to obrácený směr osy, ne přesun značek: row-reverse s flex-start
+   balí položky k pravé hraně a bere je od konce, takže popisek dosedne
+   na osu čísel a šipka se posune vlevo od něj. Značky ani pořadí pro
+   odečítač se nehnou a textové sloupce zůstávají, jak byly: přeměřeno
+   na modelu o čtyřech sloupcích, Work i Owner mají popisek pořád na
+   levé ose svých buněk a šipku za ním.
+
+   Že to není kosmetika, ukazuje týž model: sloupec Amount s hodnotami
+   od jedné do pěti číslic má JEDNU pravou osu a PĚT levých hran po
+   9,0 bodu od sebe, tedy přesně po jedné tabulkové číslici. Pravá osa
+   je u čísel ta jediná, na kterou se dá zarovnat. */
+.tb .tb-mrizka th.cislo .tb-hlava {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  text-align: right;
+}
 /* Seřazený sloupec je jediný, který má plnou tuš. Barva tu nese
    informaci, ale nenese ji sama: vedle ní stojí šipka a aria-sort. */
 .tb .tb-mrizka th[aria-sort] { color: var(--ink); }

@@ -837,6 +837,16 @@ window.Etalon = window.Etalon || {};
       kreslit". Graf o dvanácti nulách by tvrdil, že se dvanáct nul
       změřilo, a to je nepravda o datech, ne o kresbě. */
   function prazdno(host, text) {
+    // Hostitel se VYPRÁZDNÍ, teprve pak se hláška postaví. Naměřeno na
+    // Runway na 402: čtyři návštěvy obrazovky bez znovunačtení daly
+    // čtyři odstavce, graf vyrostl 42,8 na 85,6 na 128,3 na 171,1 bodu
+    // a 66 na 264 znaků, protože jediný volající mimo tenhle soubor
+    // (60-vyhled.js, kresliSloupce) volá prázdný stav rovnou, tedy
+    // bez vyprázdnění, které si cara(), jiskra() a spol. dělají samy.
+    // Dvojí vyprázdnění nic nestojí, chybějící posunulo všechno pod
+    // grafem o 42,8 bodu na každou návštěvu.
+    if (!host) return null;
+    host.textContent = '';
     var p = document.createElement('p');
     p.className = 'graf-prazdno';
     p.textContent = text || 'Nothing to show yet';

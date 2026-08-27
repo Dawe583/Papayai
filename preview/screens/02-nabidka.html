@@ -68,6 +68,25 @@
      přidal vlastní display, přebil by systémové skrytí, tak je pojištěné. */
   .s-nabidka [hidden] { display: none !important; }
 
+  /* PRÁZDNÝ OBAL SI V ÚPRAVĚ NECHÁVAL SVŮJ ODSTUP. Tlačítko Upravit
+     nabídku zhasíná v úpravě atributem (50-system.js, ukaz(el, 'uprava',
+     !edit)), jenže atribut sedí na tlačítku, ne na obalu, který nese
+     mt2. Obal tím zůstal stát jako blok nulové výšky se šestnácti body
+     nad sebou a mřížka značek pod ním má vlastních šestnáct, takže mezi
+     řádkem nápovědy a mřížkou měřila brána 32,0 bodu, tedy hodnotu mimo
+     žebřík 8, 16, 24, 40, 48, 72. Naměřeno na sestavené appce v úpravě
+     na 402 i na 1440; na rozcestníku, kde je tlačítko vidět, jsou to
+     dvakrát 16 a žebřík drží.
+
+     Obal odejde s tlačítkem, takže v úpravě zbude čistých 16. Je to
+     táž vada jako rytá čára bez výšky na Home: co nekreslí, nemá si
+     ponechávat odstup. Selektor sahá na obal skrz stav tlačítka, protože
+     klíč data-p je jedna globální množina přes všechny moduly
+     (build.py, psane_sloty) a druhý klíč na obal se sem vymyslet nedá.
+     Prohlížeč bez :has() blok neschová a zůstane mu dnešních 32, tedy
+     táž obrazovka jako dosud, ne rozbitá. */
+  .s-nabidka .stage > div:has(> [data-p="uprava"][hidden]) { display: none; }
+
   /* Rytmus mezer: první prvek pod stavovým řádkem dostává krok s3.
      Na rozcestníku je hlavička schovaná a první stojí řádek nápovědy
      s páčkou skinu, v úpravě je první hlavička (mt3) a řádek drží s1
@@ -211,7 +230,11 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    /* Osm, ne šest: šestka není krok žebříku 8, 16, 24, 40, 48, 72
+       a osmička je s1, tedy popisek k hodnotě, což tahle dvojice je.
+       Skupina tím naroste o dva body a středy obou cílů se o ty dva body
+       rozestoupí, takže se ani pravidlo dotyku nezhorší. */
+    gap: var(--s1);
     flex: none;
   }
   .s-nabidka .zdroj { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
@@ -294,11 +317,6 @@
         </div>
       </div>
 
-      <!-- Klik bez délky vede do úpravy taky. Kdo neumí podržet, tedy
-           čtečka nebo spínač, by se jinak k přepínání modulů nedostal
-           nikdy. Tlačítko je holé, tedy MUI text button: cesta ke stavu
-           obrazovky, ne akce, kvůli které se sem chodí. V úpravě zhasne
-           atributem, protože už není kam vést. -->
       <!-- Klik bez délky vede do úpravy taky. Kdo neumí podržet, tedy
            čtečka nebo spínač, by se jinak k přepínání modulů nedostal
            nikdy. Tlačítko je holé, tedy MUI text button: cesta ke stavu

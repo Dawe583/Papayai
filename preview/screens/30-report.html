@@ -669,7 +669,14 @@ INVOICES ISSUED
                   aria-selected="false">From invoice</button>
         </div>
 
-        <div class="q-tabs mt1" data-rada="kdo" role="tablist"
+        <!-- Druhý pás je od prvního o --s3, ne o --s1. Brána
+             preview/kompozice.js naměřila mezeru 8,0 proti vnitřnímu
+             odsazení 13,0, tedy poměr 0,6 proti laťce 1,5 pravidla 1
+             pro plochu bez nakreslené hranice, a to na 402, 1440 i 1920.
+             Šestnáctka nestačí (1,23), 24 dá 1,85. Jsou to dvě různé
+             otázky, období a kdo, takže větší odstup je i významově
+             správně: uvnitř pásu je 8, mezi pásy 24. -->
+        <div class="q-tabs mt3" data-rada="kdo" role="tablist"
              aria-label="Whose work">
           <i class="q-tabs-ukazatel" aria-hidden="true"
              style="--tab-w: calc((100% - 16px) / 2); --tab-x: calc(4px + (100% - 16px) / 2 + 8px)"></i>

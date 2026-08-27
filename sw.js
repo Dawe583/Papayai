@@ -23,14 +23,24 @@
    orazitkuj_obsluhu(). Ručně se nemění a smí tu být PRÁVĚ JEDNOU:
    přepis běží přes re.sub(count=1), takže druhá deklarace by si držela
    starý otisk a stará keš by se v activate nikdy nesmazala. */
-const KES = 'etalon-6b9d943cd8b4';
+const KES = 'etalon-2dca63afb6bf';
 
+/* Předkešuje se appka, manifest a VŠECH PĚT ikon, které manifest
+   deklaruje. Do 27. srpna 2026 tu byly jenom tři a chyběly
+   /icons/favicon-32.png a /icons/icon-maskable.png. Změřeno nad živou
+   appkou: hned po instalaci obsluhy měla keš 5 položek ze 7 a obě
+   chybějící ikony se do ní dostaly jedině tehdy, když si je prohlížeč
+   stihl vyžádat ještě online. Maskable je přitom jediná ikona, kterou
+   si Android bere na plochu, takže právě ta se nesmí donášet až potom.
+   Cena je 55 kB navíc v install, tedy 54 469 a 817 bajtů. */
 const ZAKLAD = [
   '/',
   '/manifest.webmanifest',
+  '/icons/favicon-32.png',
   '/icons/icon-180.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/icons/icon-maskable.png',
 ];
 
 /* Soubory, které vyrábí práce venku a appka je jenom čte, každý jedním
@@ -75,6 +85,27 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+/* Do keše smí jenom odpověď, která doopravdy nese appku.
+
+   PROČ TO VZNIKLO. Změřeno nad živou appkou: stačila JEDNA chybová
+   odpověď ze serveru a obsluha jí v keši přepsala sestavenou appku,
+   3 071 833 bajtů za 71. Po vypnutí sítě se pak místo appky otevřela
+   ta chybová stránka, 25 znaků textu proti 15 090 při zdravé keši
+   a window.Etalon.app v ní nebyl vůbec. Obsluha je na stránku síť
+   první, takže se to samo nespraví: chybová stránka v keši zůstane,
+   dokud server neožije A uživatel zrovna nebude online. Offline mu
+   appka zmizí a nemá odkud ji vrátit.
+
+   Podmínka je na dvě věci, ne na jednu. Status vyřadí 4xx a 5xx, typ
+   'basic' odpovědi z cizího původu: sem se dostanou přesměrováním
+   i přesto, že se cizí původ nahoře vyřazuje podle url.origin. */
+function uloz(req, odpoved) {
+  if (!odpoved || !odpoved.ok || odpoved.type !== 'basic') return odpoved;
+  const kopie = odpoved.clone();
+  caches.open(KES).then((k) => k.put(req, kopie));
+  return odpoved;
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -91,21 +122,13 @@ self.addEventListener('fetch', (e) => {
   if (jeStranka) {
     e.respondWith(
       fetch(req)
-        .then((odpoved) => {
-          const kopie = odpoved.clone();
-          caches.open(KES).then((k) => k.put(req, kopie));
-          return odpoved;
-        })
+        .then((odpoved) => uloz(req, odpoved))
         .catch(() => caches.match(req).then((c) => c || caches.match('/')))
     );
     return;
   }
 
   e.respondWith(
-    caches.match(req).then((c) => c || fetch(req).then((odpoved) => {
-      const kopie = odpoved.clone();
-      caches.open(KES).then((k) => k.put(req, kopie));
-      return odpoved;
-    }))
+    caches.match(req).then((c) => c || fetch(req).then((odpoved) => uloz(req, odpoved)))
   );
 });

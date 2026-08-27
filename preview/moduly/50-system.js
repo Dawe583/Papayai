@@ -1070,6 +1070,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // oddíl 5. Dvě pole a test; ukládá se do nastaveni.lautomation jako
   // jeden objekt {url, key}, protože půlka připojení je k ničemu.
   //
+  // OD 27. SRPNA SE TU NEMUSÍ VYPLNIT NIC. Projekt je jeden, patří
+  // témuž člověku jako appka a nikdy se nemění, takže je vestavěný
+  // v 96-lautomation.js a appka čte hned po instalaci. Tahle dvě pole
+  // zůstala jako PŘEPIS, kdyby se někdy mělo číst odjinud; prázdná
+  // znamenají vestavěný projekt, ne nepřipojeno.
+  //
   // Klíč je anon public, tedy klíč URČENÝ do prohlížeče, takže pole
   // typu password je tu jen proto, aby se klíč nečetl přes rameno.
   // Service role key sem nepatří a appka ho nikdy nechce: ten obchází
@@ -1110,12 +1116,23 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Stav připojení na displeji. Popisek zavřené zásuvky nese to hlavní,
       co je uvnitř: jestli je co číst. Hlášku po testu tu kresba maže,
-      protože patří k jednomu pokusu, ne ke stavu. */
+      protože patří k jednomu pokusu, ne ke stavu.
+
+      TŘI STAVY, ne dva, a jsou to přesně ty tři, které rozlišuje
+      96-lautomation.js ve funkci spojeni(). Prázdno tady neznamená
+      nepřipojeno: od 27. srpna je projekt vestavěný v appce a pole
+      jsou přepis pro případ, že by se mělo číst odjinud. Vyplněná
+      půlka je jediná cesta ke stavu Nepřipojeno a popisek to musí
+      říct, jinak by člověk hledal vadu v síti. */
   function kresliLau(el) {
     var l = lauSpojeni();
+    var url = String(l.url || '').trim();
+    var key = String(l.key || '').trim();
+    var stav = (!url && !key) ? 'built in'
+      : (url && key) ? 'custom project'
+      : 'half filled, not connected';
     doPole(el, 'lauUrl', l.url || '');
-    pis(el, 'lauPopis', 'Automation connection, ' +
-      ((l.url && l.key) ? 'saved' : 'not set'));
+    pis(el, 'lauPopis', 'Automation connection, ' + stav);
     var box = p(el, 'lauStavBox');
     if (box) box.hidden = true;
   }

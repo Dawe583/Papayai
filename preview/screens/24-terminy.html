@@ -99,8 +99,12 @@
   /* Věta o prodeji. Jediný řádek v tabulce s plnou tuší, protože je to
      jediný důvod, proč tahle obrazovka existuje. Sazba je T5, tedy běžný
      řádek seznamu. Řádkování zůstává sražené, je to tabulka. */
+  /* Šestka není na žebříku pravidla 2 (8, 16, 24, 40, 48, 72) a brána
+     preview/kompozice.js ji na téhle obrazovce hlásila jako hodnotu mimo
+     (na 402, 1440 i 1920). Nejmenší rung je 8 a mezera je uvnitř jedné dvojice, takže
+     větší rung by ji rozpojil. */
   .s-terminy .prodam {
-    margin-top: 6px;
+    margin-top: var(--s1);
     font-size: var(--t5);
     line-height: 1.35;
     color: var(--ink);

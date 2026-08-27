@@ -151,6 +151,29 @@
      sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
      řádek bez následku. */
   .s-nabidky .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+
+  /* ODSTUP BOKŮ NA TELEFONU. Boky jsou na 402 pod sebou v jednom sloupci
+     a brána preview/kompozice.js na téhle dvojici naměřila nejhorší
+     proximitu obrazovky: mezera 24,0 proti vnitřnímu odsazení 28,0
+     u dvojice div.deska-bok a div.deska-bok, tedy poměr 0,9 proti
+     laťce 1,0 pravidla 1.
+
+     TĚCH 28 BODŮ SE UBRAT NEDÁ A NEMÁ. Bok má vlastní odsazení 16
+     (etalon.css:867) a statistická karta v něm dalších 12
+     (etalon.css:869), protože sklo ve skle se v doktríně řeší slehnutím
+     a vlastním odsazením, ne přidáváním filtru. Ink tedy začíná 28 bodů
+     od hrany boku a to je návrh, ne nedbalost; opravit se to musí VNĚJŠÍ
+     mezerou. Nejbližší rung žebříku nad 28 je --s4, tedy 40, a poměr
+     vychází 1,43.
+
+     NA STOLE SE NIC NEMĚNÍ. Od 900 bodů stojí boky vedle sebe ve
+     vlastních drahách mřížky, jejich vodorovnou mezeru drží
+     --mezera-drah v app.css a margin-top by jim jen rozházel horní
+     hranu. Proto se tam vrací na --s3. */
+  .s-nabidky .deska-bok.mt3 { margin-top: var(--s4); }
+  @media (min-width: 900px) {
+    body.app .view .screen.s-nabidky > .stage > .deska-bok.mt3 { margin-top: var(--s3); }
+  }
 </style>
 <div class="phone">
   <div class="screen s-nabidky">

@@ -130,7 +130,15 @@ byl jediné číslo v celém dokumentu, které by nemělo oporu.
 
 ## Praktické věci kolem vydání
 
-- Appka jde jen na moje zařízení, nikdy do App Store.
+- ~~Appka jde jen na moje zařízení, nikdy do App Store.~~
+  **ZRUŠENÉ ROZHODNUTÍ, 26. srpna 2026.** Otočilo ho zadání Davida z téhož
+  dne: první ostrý build má jít do App Store a appka na iPhone i MacBook
+  zároveň. Plán té otočky je `docs/29-appstore.md`, oddíl 0. Řádek se maže
+  nerad, protože se s ním ztratí důvod, proč tu stál: appka vznikala jako
+  přístroj pro jednoho člověka, kde recenze ani obchod nedávaly smysl.
+  Co otočka stojí, je spočítané v `docs/29-appstore.md`: 6 blokátorů
+  uploadu a 8 blokátorů review, z toho tři (A6 Xcode 26, B3 demo účet,
+  B7 CORS) zbývají na Davida, protože chtějí jeho účet nebo jeho Mac.
 - **Bezplatné podepsání v Xcode vyprší po 7 dnech** a neumí widgety ani
   CloudKit. Na denní používání to nestačí.
 - Placený Apple Developer Program (99 USD ročně) je tedy prakticky podmínka:
@@ -150,8 +158,20 @@ Stejně důležité jako seznam funkcí.
 - **Není pro tým.** Žádné sdílení, role, komentáře, přiřazování.
 - **Není klientský portál.** Klient do ní nikdy nevidí.
 - **Není chat ani e-mail.** Odkaz na hovor otevře telefon, na mail otevře mail.
-- **Nemá webovou ani androidí verzi.**
-- **Nemá cloudový účet.** Když spadne cizí služba, appka funguje dál.
+- ~~**Nemá webovou ani androidí verzi.**~~
+  **ZRUŠENÉ ROZHODNUTÍ, 26. srpna 2026, jen v půlce o webu.** Webová verze
+  je dneska ta appka, co existuje: 35 obrazovek v jediném sestaveném
+  `index.html` (měřeno 27. srpna, počet bloků `class="screen"`), offline
+  přes `sw.js`, a zadání z 26. srpna říká, že web zůstat musí. Velikost
+  souboru se tu vědomě nepíše, mění se každou vlnou. Androidí verze pořád
+  není a neplánuje se.
+- ~~**Nemá cloudový účet.**~~ Když spadne cizí služba, appka funguje dál.
+  **ZRUŠENÉ ROZHODNUTÍ, jen v první větě.** Účet přes Supabase v appce je:
+  36 zmínek Supabase v sestaveném `index.html`, obrazovka Přihlášení
+  a 5 migrací v `supabase/migrations/` (měřeno 27. srpna). Druhá věta platí
+  dál a je to podmínka: data leží v IndexedDB v přístroji, účet je navrch,
+  ne pod tím. Odsud plyne blokátor B6 v `docs/29-appstore.md`, tedy že
+  smazání účtu musí mazat záznam, ne jen přihlášení z přístroje.
 - **Nemá reklamu, analytiku ani SDK třetích stran.**
 - **Nemá barvu.**
 - **Nemá notifikace na všechno.** Tři důvody zazvonit, jinak mlčí.

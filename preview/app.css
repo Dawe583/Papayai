@@ -1140,7 +1140,29 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
        na 1920 do 3, 4 a 5. */
     body.app .view > .screen > .stage > .deska-bok,
     body.app .view > .screen > .stage > .drawer[data-p="zasuvka"],
-    body.app .view > .screen > .stage > [data-p="otevreny"] { grid-column: span 1; }
+    body.app .view > .screen > .stage > [data-p="otevreny"] {
+      grid-column: span 1;
+      /* BOK SE ROZPOČÍTÁ PŘES CELOU DESKU, NE DO JEDNÉ ŘADY. Tohle je
+         oprava pravidla 10 a je celá naměřená. Dokud bok bral jednu
+         řadu, měřila se ta řada podle NĚJ, a kus ČELA vedle něj dostal
+         pod sebe díru přes celý rozdíl: největší v appce byla 371,8
+         bodu na Radaru na 1440 a 302,0 na Zakázce, proti stropu 72.
+         Rozpětí 99 řad tu výšku rozdělí mezi všechny řady desky, takže
+         řadu s krátkou hlavičkou už nikdo nenafoukne. Naměřeno na 34
+         obrazovkách krát dvě šířky: samo tohle rozpětí sráží největší
+         díru z 371,8 na 204,5 bodu na 1440 a z 302,0 na 64,4 na 1920.
+         Zbytek na 1440 dorovnává pin bokové dráhy níž; s ním je pod
+         stropem 72 všech 34 měření na obou šířkách místo 15 a 14.
+
+         99, a ne dvacet ani tisíc: číslo musí být větší než počet bloků,
+         které obrazovka na desku postaví, jinak se výška nerozdělí přes
+         celou desku, ale jen přes její začátek. Nejvíc bloků má
+         Nastavení na 1920, třináct. Naměřeno, že 24 vrací na Cash 8,8
+         a na Search 11,0 procenta hustoty, kdežto 99 vrací 9,1 a 11,4;
+         čím jemněji se výška rozdělí, tím míň se pod obsah dostane
+         prázdno, které by ho odsunulo z prvního okna. */
+      grid-row: span 99;
+    }
     /* Statistiky v BOKU stojí pod sebou, ne vedle sebe, a rozhoduje o tom
        dráha, ne obrazovka. V boku o 270 bodech má trojice vedle sebe po
        devadesáti bodech na dvojici, což neunese ani šestimístná částka
@@ -1174,6 +1196,54 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     body.app .view > .screen > .stage > .graf,
     body.app .view > .screen > .stage > [data-p="seznam"]:has(> .karta),
     body.app .view > .screen > .stage > [data-p="seznam"]:has(> .karta) ~ .center { grid-column: 1 / -1; }
+  }
+
+  /* ===== DESKA S JEDINOU BOKOVOU DRÁHOU =====
+     Mezi 858 a 1151 body desky stojí tři dráhy, dvě bere ČELO a na bok
+     zbývá jediná. Čtvrtý bok už nemá kam, takže ho hustý tok vysype
+     do ČELA pod obsah, a tam je z něj blok hlavní dráhy: mezi ním
+     a tím, co stojí nad ním, se pak měří díra. Naměřeno na 1440:
+     Report 204,5 bodu, Clients 96,6, Cash 95,0, Pending 182,3, pokaždé
+     s .deska-bok na kraji ČELA.
+
+     Bok se proto na téhle desce drží své dráhy, ale jen tam, kde se do
+     ní vejde, tedy do tří boků. Přes tři se pin nedělá, a je to
+     naměřené, ne opatrné: Cash má boků sedm a se stálým pinem se
+     všech sedm srovná pod sebe do jedné dráhy, deska naroste do výšky
+     a z prvního okna vypadne obsah, který v něm byl. Hustota tam
+     spadla z 9,1 na 5,6 procenta, tedy skoro o polovinu, kdežto díra
+     se zmenšila o 63 bodů. Za díru, která je pod stropem už bez pinu,
+     se polovina obsahu prvního okna neplatí.
+
+     S pinem je největší díra v celé appce 64,4 bodu (Knihovna) na 1440
+     i na 1920, tedy pod stropem 72 na všech 34 obrazovkách obou šířek.
+     Cenu má dvě, obě zapsané: Proposals na 1440 a Clients na 1920 měly
+     boky nahoře vedle hlavičky a inkoust jim tím sahal až k pravé
+     hraně; teď stojí v pásu pod obsahem a nejpravější dráha zůstává na
+     těch dvou obrazovkách holá, takže okraj vyskočil z 16,0 na 211,7
+     a 339,2 bodu. Naproti tomu Deadlines na 1440 spadl z 215,7 na 24,0
+     a Capture ze 17,0 na 0. */
+  @container deska (min-width: 858px) and (max-width: 1151px) {
+    body.app .view > .screen > .stage:not(:has(> .deska-bok ~ .deska-bok ~ .deska-bok ~ .deska-bok))
+      > :is(.deska-bok, .drawer[data-p="zasuvka"], [data-p="otevreny"]) {
+      grid-column: 3 / span 1;
+    }
+    /* A DRUHÁ POLOVINA TÉŽE ÚVAHY: kde se boky do bokové dráhy nevejdou,
+       ať aspoň dosednou na jednu čáru. Obrazovka se čtyřmi a víc boky
+       pin nedostane, takže jí přebytek spadne do ČELA a stojí tam vedle
+       sebe po dvou. Dokud každý končil tam, kam sahal jeho text, zbyla
+       pod tím kratším díra do další řady: naměřeno 95,0 bodu na Cash
+       a 96,6 na Clients, obojí mezi dvěma .deska-bok. Se společnou
+       spodní hranou je z toho 32,0 a 33,0. Je to zarovnání, ne
+       vycpávka, a je to jediné místo, kde se nasazuje: mimo tyhle dvě
+       obrazovky by strop 72 udrželo i bez něj a stálo by to tvar
+       součástky proti telefonu: preview/shoda.js v přísném režimu hlásí
+       s tímhle omezením 22 rozdílů tvaru proti 12 před vlnou, kdežto
+       nasazené na všechny obrazovky jich hlásilo 44. */
+    body.app .view > .screen > .stage:has(> .deska-bok ~ .deska-bok ~ .deska-bok ~ .deska-bok)
+      > :is(.deska-bok, .drawer[data-p="zasuvka"], [data-p="otevreny"]) {
+      align-self: stretch;
+    }
   }
 
   /* Bok si šířku bere z dráhy, ne od sebe. Pravý okraj var(--s5), tedy

@@ -77,12 +77,27 @@
     overscroll-behavior: contain;
   }
 
-  /* Lavice. Přisazená dolů, protože okno vzorníku má pevnou výšku
-     a zbytek desky by jinak zůstal nahoře jako díra. Tři tlačítka
-     a věta pod nimi; víc na lavici nepatří, je to zkušební stůl, ne
-     další oddíl vzorníku. */
-  .s-knihovna .lavice { flex: none; margin-top: auto; padding-top: var(--s2); }
-  .s-knihovna .lavice .pod { margin-top: 6px; }
+  /* Lavice. Tři tlačítka a věta pod nimi; víc na lavici nepatří, je to
+     zkušební stůl, ne další oddíl vzorníku.
+
+     DO 27. SRPNA BYLA PŘISAZENÁ DOLŮ přes margin-top: auto. Tím se ale
+     všechen zbytek desky nasypal MEZI vzorník a lavici, a to je díra
+     uprostřed obrazovky, ne vzduch na jejím konci. Naměřeno bránou
+     preview/kompozice.js na tomhle sestavení: mezera 64,4 bodu na 1440
+     i na 1920, tedy jediná největší díra celé appky hned pod stropem 72
+     z pravidla 10, a současně hodnota, která na žebříku pravidla 2
+     (8, 16, 24, 40, 48, 72) neleží. Pohyblivá byla i mezi šířkami, takže
+     ji na žebřík nešlo dostat žádným pevným číslem.
+
+     S --s4, tedy 40, je z ní rung a díra obrazovky spadla na 40,0.
+     Zbytek desky zůstane pod lavicí, kde je vzduch koncem obrazovky
+     a ne dírou v ní. */
+  .s-knihovna .lavice { flex: none; margin-top: var(--s4); padding-top: var(--s2); }
+  /* Šest bodů je mimo žebřík pravidla 2 (8, 16, 24, 40, 48, 72) a brána
+     preview/kompozice.js je hlásila třikrát na obrazovku, tady i pod
+     skupinou níž. Osmička je nejbližší rung a vysvětlivka zůstává
+     přilepená k tomu, co vysvětluje. */
+  .s-knihovna .lavice .pod { margin-top: var(--s1); }
   /* Kotva pro nabídku. Nabídka vyskakuje NAD tlačítko, ne pod ně:
      tlačítko stojí u spodní hrany displeje a pod ním není kam. */
   .s-knihovna .kotva { position: relative; display: inline-block; }
@@ -96,14 +111,27 @@
 
   /* Řádek vzorku. Součástky v něm leží vedle sebe a zalomí se, protože
      jich je v každé skupině pět az deset a na 290 bodů obsahové šířky
-     se do řádku vejdou dvě. Mezera 8 je --s1, tedy nejmenší rozestup
-     systému: uvnitř jedné skupiny je to pořád jedna věc. */
+     se do řádku vejdou dvě.
+
+     MEZERA BYLA --s1, TEDY 8. Brána preview/kompozice.js na ní naměřila
+     nejhorší proximitu obrazovky: mezera 8,0 proti vnitřnímu odsazení
+     14,0 u dvojice button.q-btn a button.q-btn, tedy poměr 0,6 proti
+     laťce 1,0 pravidla 1 na všech třech šířkách (402, 1440 i 1920).
+     Osm bodů uvnitř skupiny bylo správné číslo pro řádky textu, ale ne
+     pro tlačítka: ta si vnitřkem berou 14 bodů, takže vedle sebe stojí
+     těsněji, než jsou uvnitř široká, a oko je slepí do jednoho pruhu.
+     S --s2 vychází 16 ku 14, tedy 1,14, a mezera zůstává na žebříku
+     pravidla 2.
+
+     Odsazení shora bylo 10 px, tedy hodnota mimo žebřík 8, 16, 24, 40,
+     48, 72; brána ji hlásila pětkrát na obrazovku. Osmička je nejbližší
+     rung a popisek skupiny drží nad vzorkem stejně blízko. */
   .s-knihovna .vzorek {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--s1);
-    margin-top: 10px;
+    gap: var(--s2);
+    margin-top: var(--s1);
   }
   .s-knihovna .vzorek.pod-sebou { flex-direction: column; align-items: stretch; }
 
@@ -114,7 +142,7 @@
 
   /* Vysvětlivka pod skupinou. Je to .pod z etalonu, jen se sem píše
      jménem, aby bylo vidět, že vzorník nezavádí čtvrtou velikost textu. */
-  .s-knihovna .skupina .pod { margin-top: 6px; }
+  .s-knihovna .skupina .pod { margin-top: var(--s1); }
 
   /* Rámeček kolem vyskakovací plochy. Vzorník ji ukazuje na místě, ne
      přes obrazovku, takže potřebuje vlastní obdélník, ve kterém stojí.
@@ -241,7 +269,13 @@
 
       <div class="rule bleed mt2"></div>
 
-      <div class="vzornik q-posuv mt2">
+      <!-- Vzorník je pod vlasovou linkou o osmičku, ne o šestnáctku. Brána
+           preview/kompozice.js linku nevidí: měří 0,0 bodu na výšku, takže
+           z 16 nad ní a 16 pod ní udělá jedinou mezeru 32,0, a ta na žebříku
+           pravidla 2 (8, 16, 24, 40, 48, 72) není. S osmičkou je z toho 24,0,
+           tedy rung, a obrazovka si k tomu polepší o 8 bodů výšky. Appka
+           tutéž dvojici mt1 pod linkou používá na třech dalších místech. -->
+      <div class="vzornik q-posuv mt1">
 
         <!-- ===== Tlačítka ===== -->
         <div class="skupina">

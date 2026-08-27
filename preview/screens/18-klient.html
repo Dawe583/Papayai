@@ -54,6 +54,31 @@
      na Radaru a v Outreachi. */
   .s-klient [hidden] { display: none !important; }
 
+  /* Zpátky je jediný cíl dotyku téhle obrazovky pod laťkou. Brána
+     preview/kompozice.js ho naměřila 370x17 na 402, 733x17 na 1440 a
+     622x17 na 1920: široký je přes celou dráhu, vysoký ale jen 17 bodů,
+     protože .back v preview/etalon.css:3745 nemá odsazení a výšku mu
+     dává jen řádek popisku. Laťka je 44 (Apple HIG, doktrína 03-design.md
+     bod 9 přístupnosti) a výjimka 24x24 se středy 24 od sebe tady
+     nepomůže, sedmnáct je pod ní taky.
+
+     CHYBĚJÍCÍCH 27 BODŮ SE BERE Z MEZERY NAD TLAČÍTKEM, NE ZPOD NĚJ.
+     Prosté min-height: 44px se změřilo taky: odsunulo celý zbytek
+     obrazovky o 27 bodů dolů, inkoust vyjel z prvního okna a hustota
+     spadla z 11,2 na 10,5 procenta na 402 a z 6,8 na 6,7 na 1440.
+
+     Tady se proto tatáž čtyřiadvacítka jen přesune z vnějšku dovnitř:
+     .mt3 dá tlačítku 24 bodů odstupu od stavového řádku a to je prázdno,
+     ve kterém stejně nic jiného neleží, takže je smí zabrat cíl dotyku.
+     Z 24 plus 17 je 41, min-height dorovná na 44, .back má
+     align-items: center (etalon.css:3745), takže rytina klesne o 1,5
+     bodu a obsah pod tlačítkem o 3 body místo o 27. Naměřeno bránou
+     kompozice.js proti témuž sestavení bez tohohle řádku: cíl dotyku pod
+     laťkou 1 na nulu na 402, 1440 i 1920, a jediná daň je hustota
+     11,2 na 11,1 a 6,8 na 6,7. Ostatních třináct čísel obrazovky se
+     nehnulo o nic. */
+  .s-klient .back { margin-top: 0; padding-top: var(--s3); min-height: 44px; }
+
   /* Osoba v hlavě karty. Knihovna ji kreslí jako inline-flex, tedy přesně
      tak širokou, jak je jméno; v hlavě karty musí zabrat zbytek řádku,
      aby štítek stavu odplul k pravé hraně. */
@@ -75,7 +100,14 @@
      s okraji 12 plus 12 měřil 394 bodů v kartě široké 370 a karta mu
      těch 24 bodů uřízla. Naměřeno bránou preview/mezery.js jako
      "div.q-karta o 24 b" na 402, 1440 i 1920; po přepsání nula. */
-  .s-klient .vztah { margin: 0 12px 12px; width: auto; }
+  /* SVISLÝ ODSTUP POD PRUHEM JE --s1, VODOROVNÝ ZŮSTÁVÁ 12. Dvanáctka
+     do stran je odsazení hlavy karty a pruh se s ním musí srovnat, ale
+     svisle dělala mezeru 12,0 bodu, a ta na žebříku pravidla 2
+     (8, 16, 24, 40, 48, 72) neleží; brána preview/kompozice.js ji na
+     téhle obrazovce hlásila jako jednu ze tří hodnot mimo, na 402,
+     1440 i 1920. Osmička je nejbližší rung a pruh k tomu, co pod ním
+     stojí, patří blíž než k okrajům karty. */
+  .s-klient .vztah { margin: 0 12px var(--s1); width: auto; }
 
   /* Tělo karty je .q-karta-telo z knihovny. Od hlavy ho dělí vlasová
      linka, ne druhá plocha. Pořadí oddělování drží doktrína
@@ -103,9 +135,12 @@
     text-decoration: none;
     color: var(--ink);
   }
+  /* Adresa je od popisku o --s1, ne o 4 body: čtyřka není na žebříku
+     pravidla 2 (8, 16, 24, 40, 48, 72) a brána preview/kompozice.js ji
+     na téhle obrazovce hlásila jako jednu ze tří hodnot mimo. */
   .s-klient .kontaktni .adresa {
     display: block;
-    margin-top: 4px;
+    margin-top: var(--s1);
     font-size: var(--t5);
     line-height: var(--t5-lh);
     white-space: nowrap;

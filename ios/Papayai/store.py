@@ -438,6 +438,16 @@ TAJEMSTVI = (
      re.compile(r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----")),
     ("klíč service_role Supabase",
      re.compile(r"service_role[\"']?\s*[:=]\s*[\"'][^\"']{20,}")),
+    # PŘIPOJOVACÍ ŘETĚZEC K POSTGRESU. Přibyl 27. srpna a byla to díra:
+    # ostatní vzorky hledají klíče, tenhle tvar ale klíč není, je to
+    # adresa s heslem uvnitř. Zrovna u Supabase se rozdává v dashboardu
+    # vedle klíčů, takže se do repozitáře dostane nejsnáz ze všech,
+    # a přitom je ze všech nejhorší: obchází RLS i PostgREST a dává
+    # databázi celou, včetně mazání. Heslo se poznává tím, že za
+    # dvojtečkou něco stojí; postgres://host bez hesla je adresa,
+    # ne tajemství, a ten se hlásit nemá.
+    ("připojovací řetězec s heslem",
+     re.compile(r"\bpostgres(?:ql)?://[^\s:@/]+:[^\s@/]+@")),
     ("Team ID",
      re.compile(r"(?:DEVELOPMENT_TEAM|TeamIdentifierPrefix|teamID|team_id)"
                 r"\s*[:=]\s*[\"']?[0-9A-Z]{10}\b")),

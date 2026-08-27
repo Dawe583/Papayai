@@ -60,6 +60,30 @@
      viz výsledek; tady je to zatím na obrazovce. */
   .s-pripojeni .back { font-family: inherit; }
 
+  /* CÍL DOTYKU ŠIPKY ZPÁTKY. Brána preview/kompozice.js naměřila na tomhle
+     sestavení button.back 70x17 na 402 i na 1440: široká je přes popisek, vysoká ale jen
+     17,4 bodu, protože .back v preview/etalon.css:3745 nemá odsazení a výšku
+     mu dává jen řádek popisku. Laťka pravidla 6 je 44 (Apple HIG) a výjimka
+     24x24 se středy 24 od sebe pod sedmnácti neplatí taky.
+
+     CHYBĚJÍCÍCH 27 BODŮ SE BERE Z MEZERY NAD HLAVIČKOU, NE ZPOD NÍ. Prosté
+     min-height: 44px odsune celý zbytek obrazovky o 27 bodů dolů a vytlačí
+     inkoust z prvního okna; naměřený důvod i cena stojí v 18-klient.html:80,
+     kde se táž oprava dělala první.
+
+     Odsazení dostává HLAVIČKA, ne tlačítko: v řádku stojí vpravo ještě
+     popisek a ten musí zůstat na své lince. Tlačítko si těch 24 bodů bere
+     zpátky záporným margin-top, takže jeho krabice sahá nahoru do prázdna,
+     ve kterém stejně nic jiného neleží. Z 24 plus 17,4 je 41,4, min-height
+     dorovná na 44, .back má align-items: center, takže rytina klesne o 1,3
+     bodu a obsah pod hlavičkou o 2,6 bodu místo o 27. */
+  .s-pripojeni .head-line.mt3 { margin-top: 0; padding-top: var(--s3); }
+  .s-pripojeni .head-line .back {
+    margin-top: calc(-1 * var(--s3));
+    padding-top: var(--s3);
+    min-height: 44px;
+  }
+
   /* Vzduch, který se dělí o zbytek desky. Nemá vlastní výšku, takže
      na krátké desce nezabere nic. Ve stavu nepřipojeno zbývá na iPhonu
      Air kolem sto padesáti bodů a bez tohohle by celé ležely pod

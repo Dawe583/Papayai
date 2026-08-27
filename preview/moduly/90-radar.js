@@ -312,8 +312,16 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     // Plná tečka je cíl, prázdný kroužek je nález, ze kterého se stala
     // práce. Přijatý nález přestane svítit, protože už ho nehledám.
     c.setAttribute('class', 'tecka' + (n.prijato ? ' prijata' : ''));
-    c.setAttribute('data-akce', 'nalez');
-    c.setAttribute('data-id', n.id);
+    // TEČKA UŽ NENÍ CÍL DOTYKU, a nejde to spravit zvětšením. Naměřeno
+    // v sestavené appce: ciferník je 124 bodů široký na 402 a 208 na
+    // 1440, tečka 4,9 a 8,2 bodu. Laťka je 44 bodů (Apple HIG,
+    // docs/29-appstore.md, pravidlo 6), takže na 124 bodů se vedle sebe
+    // nevejdou ani tři cíle, natož pět nálezů. Tečka měla data-akce
+    // a přes app.css:140 i cursor: pointer, tedy pět cílů 4,9 na 4,9
+    // bodu, do kterých se palec netrefí. Cesta k detailu se neztrácí:
+    // naměřeno 5 nálezů a k nim 5 karet [data-akce="nalez"] s týmiž
+    // data-id, 338 na 115,8 bodu na 402 a 322,7 na 115,8 na 1440.
+    // Bublina se jménem nálezu (title) na tečce zůstává.
     var t = document.createElementNS(NS, 'title');
     t.textContent = n.nadpis;
     c.appendChild(t);
@@ -793,9 +801,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         var r = e.target.closest('[data-akce="otevri"]');
         if (r && T()) { T().otevri(r.dataset.kdy); return; }
         var t = e.target.closest('[data-akce="nalez"]');
-        // Tečka na přístroji i řádek v seznamu vedou na tentýž detail.
-        // Na kruhové obrazovce se do malé tečky trefí palec hůř, tak
-        // je řádek plnohodnotná cesta, ne náhradní.
+        // Do detailu se jde KARTOU, tečka na přístroji cíl dotyku není:
+        // měří 4,9 bodu na 402 a 8,2 na 1440, laťka je 44 (viz tecka()).
+        // Karta má naměřeno 338 na 115,8 bodu a je jich tolik co nálezů,
+        // takže se ťuknutím nedá minout ani jeden.
         if (t) detail(t.getAttribute('data-id'));
       });
     },

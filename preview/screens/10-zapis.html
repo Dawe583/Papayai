@@ -60,7 +60,11 @@
      .pair > .lbl + *, tedy deset bodů, jenže v hlavě obrazovky dnes
      nestojí popisek, ale štítek. Deset je opsaných z etalonu schválně:
      dvě různá čísla pro tutéž mezeru by se rozešla. */
-  .s-zapis .pair > .q-chip + * { margin-top: 10px; }
+  /* Desítka není na žebříku pravidla 2 (8, 16, 24, 40, 48, 72) a brána
+     preview/kompozice.js ji na téhle obrazovce hlásila jako hodnotu mimo
+     (na 402, 1440 i 1920). Nejmenší rung je 8 a mezera je uvnitř jedné dvojice, takže
+     větší rung by ji rozpojil. */
+  .s-zapis .pair > .q-chip + * { margin-top: var(--s1); }
 
   /* Medailon se drží prstem, takže je zamáčknutý v lůžku. Stav :active snímek
      nezachytí, proto je zapsaný natvrdo. Hodnoty jsou opsané ze systému, včetně

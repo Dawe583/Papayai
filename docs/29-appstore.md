@@ -106,7 +106,13 @@ nikdo.** Papayai má dva silné argumenty a jednu slabinu:
 * **pro:** celý obsah je v balíčku, nic se netahá ze sítě. Není to
   přebalený web, recenzent nemá adresu, kterou by otevřel v Safari se
   stejným výsledkem. Splňuje 2.5.2 nadprůměrně.
-* **pro:** funguje celá offline, 32 obrazovek, ne stránka s odkazy.
+* **pro:** funguje celá offline, 37 pohledů, ne stránka s odkazy.
+  Číslo je naměřené nad sestavením 27. srpna, ne odhadnuté: `build.py`
+  hlásí 34 obrazovek a 3 vysunuté plochy, galerie kreslí 37 rámečků
+  telefonu a v `index.html` je 35 bloků `class="screen"` (34 obrazovek
+  a rejstřík; vysunuté plochy blok `screen` nemají, otevírají se nad
+  obrazovkou). V zadání stálo 32 a podstřelené číslo tenhle argument
+  proti 4.2 zbytečně oslabovalo.
 * **proti:** jediné `WKWebView` přes celou obrazovku, ani jeden nativní
   prvek. Obal sám v komentáři říká, že nedělá nic víc.
 
@@ -173,13 +179,21 @@ obal. Měřit padding proto vrátí nulu tam, kde je opticky 26 bodů.
 | 1 | **proximita** | poměr vnější mezery k vnitřnímu odsazení **≥ 1,0** u plochy s hranicí, **≥ 1,5** bez hranice | Apple 12/24, Pure Distance Law, Vercel 2,2, Linear 1,3 |
 | 2 | **žebřík** | každá svislá mezera ze sady 8, 16, 24, 40, 48, 72 ± 0,5 | MUI 8n, M3 8 dp, Radix 4 az 64 |
 | 3 | **osy** | **≤ 5** svislých os mimo mřížky a tabulky, a **nula** téměř-os v pásmu 0,5 az 4,0 bodu | medián osmi rozhraní 4,5 osy |
-| 4 | **číslice** | 100 procent číselných políček tabulkových | Space Grotesk má jedničku o 3 body užší, čtyřmístné číslo se posune až o 9 |
+| 4 | **číslice** | 100 procent číselných políček tabulkových | Space Grotesk má jedničku o 3 body užší, čtyřmístné číslo se posune až o 12 |
 | 5 | **rastr řádky** | proklad je násobek 4, velikostí písma ≤ 6, prokladů ≤ 6 | doktrína má šest stupňů |
 | 6 | **dotyk** | ≥ 44x44, nebo ≥ 24x24 se středy ≥ 24 od sebe a zapsanou výjimkou | Apple 44, Material 48, WCAG 2.2 AA 24 |
 | 7 | **hustota** | pokrytí inkoustem **12 az 55 procent** prvního okna | Radix 10,6, Tailwind 18,2, MUI 22,8, shadcn 26, Notion 32,8, Vercel 37,8, Linear 50,9 |
 | 8 | **rádius** | ≤ 3 různé hodnoty na obrazovku | doktrína povoluje jednu plus pilulku a kruh |
 | 9 | **stín** | ≤ 5 receptů, každý ze žebříku elevace | dnes prochází, je to rohatka proti rozjetí |
 | 10 | **okraj a díra** | levý a pravý okraj se liší ≤ 1 bod, největší díra ≤ 72 bodů | největší krok žebříku |
+
+Číslo v pravidle 4 se opravilo z 9 na 12. Přeměřeno 27. srpna nad
+sestavenou appkou v písmu appky (Space Grotesk, proporcionální číslice,
+`font-variant-numeric: normal`): nejužší číslice je jednička, nejširší
+je NULA, ne sedmička, a rozdíl mezi nimi je 3 body na 12, 13, 14 i 16 px,
+tedy ve všech velikostech, kde v appce stojí čísla. Čtyřmístné číslo se
+tím posune o čtyřnásobek, tedy o 12 bodů (naměřeno: 12 px dává 12,0,
+15 px 16,0 a 32 px 32,0). Laťka pravidla se tím nemění, jen jeho doklad.
 
 ### 7.3 Co appka dnes NEPLNÍ, naměřeno
 

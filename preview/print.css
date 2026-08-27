@@ -179,22 +179,78 @@
   /* Sazba. Stupnice pisma obrazovky zůstává na px, tisk si bere své
      hodnoty v pt: dokument se čte na papíře, ne na displeji.
      Tabulkové číslice drží čísla v tabulce i v součtu na jedné
-     svislici. */
-  .s-report .telo { font-size: 10pt; line-height: 1.5; }
+     svislici.
+
+     RASTR ŘÁDKY, pravidlo 5 zadání docs/29-appstore.md, oddíl 7.2.
+     Změřeno v tiskovém médiu 27. srpna sondou pod skutečné
+     .s-report .telo (obsah Reportu vyjde nad file:// prázdný, protože
+     čtečka /tym.json na disk nesahá, takže se sazba měřila z pravidel,
+     ne z obsahu). PŘED zásahem osm velikostí písma (8, 8,5, 9, 10,
+     10,5, 11, 13 a 22 pt) a deset prokladů (15,47 / 16 / 16,43 / 17 /
+     17,33 / 20 / 22 / 24 / 27,73 / 39,6 px), z toho ČTYŘI mimo
+     násobek čtyř: 15,47 u popisku statistiky, 17 v zápatí, 17,33
+     u statistického čísla a 22 u řádku Generated.
+
+     Odkud se ty čtyři braly: print.css jim proklad nikdy nepředepsal
+     a spadl na ně proklad z obrazovky. 15,47 je 8 pt krát 1,45
+     z etalon.css:1530, 17,33 je 13 pt krát line-height 1 z .stats
+     .stat .n (etalon.css:2372), 17 a 22 je 8,5 a 11 pt krát 1,5
+     zděděných z .telo tady o řádek níž. Zděděný násobek dá na rastru
+     jen tu velikost, kterou jím násobíš, u ostatních rozsype leading
+     na desetiny bodu.
+
+     VÝŠKA DOKUMENTU SE TÍM NEZVEDLA, a to je podmínka: komentář
+     u .tisk-pata dole měřil 1021 bodů dokumentu proti 986 bodům
+     stránky, takže každý přidaný bod tlačí patu na druhou stranu.
+     Změřeno v tiskovém médiu nad obálkou a patou (obsah je prázdný,
+     viz výš): 184,0 px PŘED, 180,6 px PO, tedy o 3,4 px níž. Šetří
+     nižší pata a užší obálka; buňky tabulky níž ubraly další bod na
+     řádek.
+
+     PO zásahu jsou stupně čtyři (8, 10, 13 a 22 pt) a proklad je
+     u každého z nich vypsaný natvrdo v pt tak, aby vyšel na násobek
+     čtyř bodů: 12 pt je 16 px, 15 pt je 20 px, 21 pt je 28 px
+     a 30 pt je 40 px. Násobek se počítá v px a ne v pt schválně:
+     pravidlo 5 měří body rozvržení, a bod rozvržení je px, ne
+     typografický bod. Čtyři pt jsou 5,33 px a na rastr by nesedly.
+
+     PŮLVEDENÍ. Krabice řádky je vyšší než inkoust a rozdíl se dělí
+     na půl nahoru a na půl dolů, takže se přičítá ke KAŽDÉMU odsazení
+     nad i pod. Změřeno tady: tělo má inkoust 13,33 px v krabici 20 px,
+     tedy 3,33 px prázdna nahoře a 3,33 dole; popisek 10,67 px
+     v krabici 16, tedy 2,67 a 2,67. Kdo počítá mezeru mezi bloky
+     z margin, o těch dvakrát třech bodech neví a vyjde mu proximita
+     lepší, než jaká je na papíře. */
+  .s-report .telo { font-size: 10pt; line-height: 15pt; }
 
   /* Obálka dokumentu (vlna 6, G5). Značka REPORT · PERIOD strojácky,
      pod ní období velkým číslem, kdo a řádek Generated, dole jemná
      linka černě: titulní strana tiskoviny na první stránce. */
   .s-report .dok-hlava { break-inside: avoid; }
-  .s-report .dok-hlava .lbl { font-size: 8.5pt; letter-spacing: 0.12em; }
+  /* 8,5 pt byl jediný půlbodový stupeň v celé tiskovině a stál sám:
+     měřen 3x (značka, řádek Generated a zápatí), kdežto 8 pt drží
+     popisek statistiky i revizní chip. Sloučeno na 8 pt, tedy o 0,5 pt
+     níž, a stupňů je o jeden míň. */
+  .s-report .dok-hlava .lbl { font-size: 8pt; line-height: 12pt; letter-spacing: 0.12em; }
   .s-report .dok-obdobi {
     font-size: 22pt;
+    /* 22 pt je MIMO stupnici obrazovky a zůstává. Důvod je naměřený:
+       je to jediné velké číslo tiskoviny, období na titulní straně,
+       a nejbližší rungy pod ním a nad ním jsou 13 a nic. Na displeji
+       nese totéž místo T2, tedy 24 px, což je 18 pt; na papíře by
+       18 pt v okraji 18 mm neuneslo titulní stranu. Proklad 30 pt je
+       40 px, tedy na rastru; dřív z něj násobek 1,35 dělal 39,6 px. */
+    line-height: 30pt;
     margin-top: 6pt;
     letter-spacing: 0.01em;
     color: #000 !important;
   }
-  .s-report .dok-kdo { font-size: 11pt; margin-top: 2pt; color: #000 !important; }
-  .s-report .dok-hlava .pod { font-size: 8.5pt; margin-top: 2pt; }
+  /* 11 pt stálo mezi 10 a 13 a nedrželo nic jiného. Zvedá se na 13 pt,
+     tedy na rung titulků oddílů: podpis autora zůstane nad tělem
+     dokumentu (10 pt) a stupnice ztratí další stupeň. Proklad byl
+     22 px z děděného násobku 1,5, teď 15 pt, tedy 20 px. */
+  .s-report .dok-kdo { font-size: 13pt; line-height: 15pt; margin-top: 2pt; color: #000 !important; }
+  .s-report .dok-hlava .pod { font-size: 8pt; line-height: 12pt; margin-top: 2pt; }
   .s-report .dok-hlava .rule { background: #000 !important; }
 
   /* Titulky oddílů a dělení vzduchem. Mezery nese margin, linka přijde
@@ -202,6 +258,9 @@
   .s-report .dok-oddil { margin-top: 22pt !important; }
   .s-report .dok-titulek {
     font-size: 13pt;
+    /* 21 pt je 28 px. Dřív sem padal --t3-lh 1,6 z obrazovky a dělal
+       27,73 px: uvnitř tolerance půl bodu, ale ne na rastru. */
+    line-height: 21pt;
     letter-spacing: 0.08em;
     break-after: avoid;
   }
@@ -209,8 +268,13 @@
   /* Summary. Statistiky zůstávají čtveřicí ve dvou řadách a berou si
      celou šířku stránky. */
   .s-report .stats { gap: 18pt; }
-  .s-report .stats .stat .n { font-size: 13pt; }
-  .s-report .stats .stat .lbl { font-size: 8pt; margin-top: 2pt; }
+  /* Číslo statistiky mělo z obrazovky line-height 1 (etalon.css:2372),
+     tedy 17,33 px na 13 pt. Na papíře nemá co držet: na displeji sráží
+     řádek proto, aby velké číslo sedlo těsně na svůj popisek, kdežto
+     tady je pod ním margin 2 pt. Dostává tedy 15 pt, tedy 20 px, týž
+     stupeň jako tělo dokumentu. */
+  .s-report .stats .stat .n { font-size: 13pt; line-height: 15pt; }
+  .s-report .stats .stat .lbl { font-size: 8pt; line-height: 12pt; margin-top: 2pt; }
 
   /* Tabulka lidí z tabulka.js se vejde na šířku: sto procent, čísla
       vpravo, jemná linka pod řádkem místo zebry, kterou tisk zahodil.
@@ -220,6 +284,22 @@
      řezem, protože tint pozadí, který nese řádek na displeji, tisk
      zahodí spolu se všemi podklady. */
   .s-report .q-tabulka { width: 100% !important; }
+  /* Buňky si do 27. srpna nesly velikost z obrazovkové stupnice, protože
+     jim ji print.css nikdy nepředepsal: změřeno v tiskovém médiu, hlavička
+     12 px (T6, tedy 9 pt) a buňka 14 px (T5, tedy 10,5 pt). Tělo dokumentu
+     má přitom 10 pt, takže tabulka sázela půl bodu vedle zbytku tiskoviny
+     a přidávala do stupnice dva stupně navíc. Sráží se na stupně papíru,
+     tedy hlavička na 8 pt jako ostatní popisky a buňka na 10 pt jako tělo.
+     Proklady 12 a 15 pt jsou 16 a 20 px, tedy na rastru; hlavička měla
+     24 px a buňka 20. */
+  .s-report .q-tabulka th {
+    font-size: 8pt !important;
+    line-height: 12pt !important;
+  }
+  .s-report .q-tabulka td {
+    font-size: 10pt !important;
+    line-height: 15pt !important;
+  }
   .s-report .q-tabulka th,
   .s-report .q-tabulka td {
     padding: 3pt 4pt !important;
@@ -248,15 +328,16 @@
      podklady tisk nebere, tak mu zbývá jen černý rámeček. */
   .s-report .list > .row { padding: 3pt 0 !important; break-inside: avoid; }
   .s-report .list > .row .k,
-  .s-report .list > .row .v { font-size: 10pt; }
+  .s-report .list > .row .v { font-size: 10pt; line-height: 15pt; }
   .s-report .list .row .q-chip {
     height: auto;
     padding: 0 5pt;
     font-size: 8pt;
+    line-height: 12pt;
     color: #000 !important;
     border-color: #666 !important;
   }
-  .s-report .pod { font-size: 8.5pt; }
+  .s-report .pod { font-size: 8pt; line-height: 12pt; }
 
   /* Graf týdnů. Sloupce jsou kresba perem: obrys černý, výplň černá,
      patka prázdné pozice světle šedá, aby se nečetla jako hodnota. */
@@ -371,6 +452,11 @@
     margin-top: 26pt;
     padding-top: 5pt;
     border-top: 0.5pt solid #000 !important;
-    font-size: 8.5pt;
+    /* Zápatí bralo 8,5 pt a proklad mu spadl na 17 px z děděného
+       násobku 1,5, tedy mimo rastr o jeden bod. 8 pt s 12 pt (16 px)
+       ho staví na týž stupeň jako značku nahoře, a pata je o jeden
+       bod nižší, což se s break-before: avoid výš počítá jako zisk. */
+    font-size: 8pt;
+    line-height: 12pt;
   }
 }

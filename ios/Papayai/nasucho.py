@@ -249,6 +249,30 @@ def main():
     for x in nove:
         print("        neznámá adresa: %s" % x)
 
+    # RYCHLÉ AKCE. Manifest webu a obal musí nést TUTÉŽ čtveřici. Zadání
+    # docs/29-appstore.md, oddíl 5, položka C3 to říká slovem "zrcadlí
+    # se, nevymýšlí". Naměřeno 27. srpna: manifest nese 4 zkratky
+    # (zapis, zakazky, kasa, vyhled) a obal tytéž 4 ve výčtu Zkratka,
+    # se stejnými jmény. Kdyby se rozešly, NIC NESPADNE: dlouhý stisk
+    # ikony na telefonu jen nabídne něco jiného než táž appka
+    # v prohlížeči, a všimne si toho až člověk. Týž důvod jako u tří
+    # měření výš, proto to stojí tady a ne v store.py.
+    try:
+        manifest = json.loads(
+            (KOREN / "manifest.webmanifest").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        manifest = {}
+        rekni(False, "manifest.webmanifest se nedá přečíst: %s" % e)
+    zkratky = [(z.get("url", "").split("#")[-1], z.get("name", ""))
+               for z in manifest.get("shortcuts", [])]
+    rozesle = [p for p, jmeno in zkratky
+               if ('case .%s: return "%s"' % (p, jmeno)) not in swift]
+    rekni(bool(zkratky) and not rozesle,
+          "obal nese tytéž rychlé akce jako manifest (v manifestu jich je %d)"
+          % len(zkratky))
+    for x in rozesle:
+        print("        zkratka z manifestu, kterou obal nezná: %s" % x)
+
     print("\nPsaní")
     zakazane = [chr(c) for c in (0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2015, 0x2212)]
     nalez = []

@@ -13,8 +13,9 @@
      kolega D4): hlavička je .q-kalendar-tyden, pole je .q-den s
      .dnes a .mimo a s neviditelným cílem dotyku ::after přes 44 bodů.
      Co knihovna nedá, stojí tady ve stylech níž: buňka se rozšiřuje
-     na 48 bodů, aby sedm sloupců vyplnilo desku na 402, a pod číslem
-     dne přibývá řada teček podle druhů událostí.
+     na 48 bodů, aby sedm sloupců vyplnilo desku na 402, číslo dne
+     stojí u levé hrany buňky (viz pravidlo 3 níž) a pod ním přibývá
+     řada teček podle druhů událostí.
 
      TEČKY JSOU TVARY, NE BARVY. Appka je černobílá, tak se druhy
      od sebe poznají tvarem: plný puntík je fáze zakázky, prázdný
@@ -42,7 +43,28 @@
     width: 100%;
     max-width: 560px;
   }
-  .s-kalendar .kal-dny { margin-top: 2px; }
+  /* Mřížka dnů je od řádky se jmény dnů o --s1. Dvojka nebyla na žebříku
+     pravidla 2 (8, 16, 24, 40, 48, 72) a brána preview/kompozice.js ji
+     na Kalendáři hlásila jako hodnotu mimo. Vnitřní mezery mřížky
+     (gap: 3px) se nechávají: mřížka je tabulka a rozestup buněk je
+     její sazba, ne mezera mezi bloky. */
+  .s-kalendar .kal-dny { margin-top: var(--s1); }
+
+  /* VLNA 9, PRAVIDLO 3 (docs/29-appstore.md, oddíl 7.2): OBSAH BUŇKY
+     STOJÍ VLEVO, NE UPROSTŘED. Středěná číslice dělala ze sloupce dvě
+     osy místo jedné: dvojciferný den má inkoust široký 14 bodů,
+     jednociferný 7, a při středění je rozdíl půlka toho, tedy 3,5 bodu.
+     Naměřeno sedm takových dvojic na 1440, jednu na každý sloupec;
+     šest z nich vypisuje zadání jmenovitě (400,1 proti 403,6; 480,6
+     proti 484,1; 561,0 proti 564,5; 641,4 proti 644,9; 721,8 proti
+     725,3; 802,3 proti 805,8). Na 402 jich bylo deset, na 1920 šest,
+     všechny v zakázaném pásmu 0,5 az 4,0 bodu. Po srovnání vlevo je
+     jich nula na všech třech šířkách. Téměř-osa je horší než osa navíc:
+     oko z ní čte rozostřenou hranu, ale žádná brána ji sama nehlásí.
+     Vlevo čtou hlavička týdne i všechny dny
+     sloupce z jedné osy a rozdíl je nula. Odsazení 8 bodů je krok
+     žebříku, ne oko: na buňce 48 bodů zbývá číslici pořád 40. */
+  .s-kalendar { --kal-vlevo: 8px; }
 
   /* Buňka dne. Číslo nahoře, tečky pod ním. Výška 44 bodů drží cíl
      dotyku na celém poli, ne jen na čísle (::after z knihovny pak
@@ -53,11 +75,25 @@
     height: 44px;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     gap: 3px;
-    padding: 0;
+    padding: 0 0 0 var(--kal-vlevo);
     min-height: 52px;
+  }
+
+  /* Dnešek nese rám jednoho bodu (knihovna.css:2617) a rám při
+     border-box odsazuje obsah dovnitř. Bez téhle srážky by číslice
+     dneška stála o 1 bod vpravo od ostatních, tedy zpátky v pásmu
+     téměř-osy, jen o jednu buňku místo o sedm. */
+  .s-kalendar .kal-dny .q-den.dnes { padding-left: calc(var(--kal-vlevo) - var(--w-s)); }
+
+  /* Hlavička týdne čte z téže osy jako číslice pod ní. Knihovna ji
+     staví na place-items center (knihovna.css:2588), takže by "MON"
+     o šířce 29 bodů začínalo o 7,5 bodu jinde než dvojciferný den. */
+  .s-kalendar .kal-hlavicka > span {
+    justify-items: start;
+    padding-left: var(--kal-vlevo);
   }
 
   .s-kalendar .kal-cislo {
@@ -98,8 +134,32 @@
     margin-left: 1px;
   }
 
-  /* Tečka v legendě stojí v textu řádku, ne v mřížce. */
-  .s-kalendar .row .k .kal-tecka { vertical-align: -1px; margin-right: 6px; }
+  /* Tečka v legendě stojí v textu řádku, ne v mřížce, a stojí ZA
+     popiskem. Před popiskem odsouvala text o 11 bodů (tečka 5 a mezera
+     6) a bok tím dostal druhou osu jen kvůli legendě: naměřeno na 1440
+     osa 821,5 pro nadpis boku i pro řádky Upcoming a This week, ale
+     832,5 pro čtyři řádky legendy. Za popiskem čtou všechny řádky boku
+     z jedné osy a tečka je pořád u svého jména. */
+  .s-kalendar .row .k .kal-tecka { margin: 0 0 0 6px; }
+  .s-kalendar [data-p="kalLegenda"] .row .k { display: flex; align-items: center; }
+  .s-kalendar [data-p="kalLegenda"] .row .k .kal-tecka { order: 2; }
+
+  /* Datum v řádku Upcoming jde pod jméno, ne za něj. Za jménem začínalo
+     tam, kam ho posunula šířka jména, takže dvě jména stejné šířky
+     z něj udělala osu navíc: naměřeno na 1440 osa 907,5 ("· Sep 10"
+     a "· Oct 11") a 971,5, na 1920 osa 796,5, na 402 osy 102,0 a 177,0.
+     Pod jménem čte datum z osy boku. Ťukací cíl řádku tím zároveň
+     vyroste z 36,3 bodu nad laťku 44, viz pravidlo 6 níž. */
+  .s-kalendar [data-p="kalPripravy"] .row .k > .muted { display: block; }
+
+  /* PRAVIDLO 6, DOTYK. Řádek Upcoming je ťukací cíl, nese data-go, a
+     měřil 36,3 bodu na výšku, tedy pod laťkou 44, kterou žádá doktrína
+     (03-design.md, Přístupnost bod 9) i preview/projdi.js. Takové řádky
+     byly čtyři na 402 i na 1440 a dva na 1920, a byly to jediné cíle
+     Kalendáře pod laťkou: pole dne měří 48 na 52 a výjimku podle WCAG
+     2.2 SC 2.5.8 nepotřebuje. 44 je dolní mez, ne rozměr, text si výšku
+     bere dál sám. */
+  .s-kalendar .deska-bok .row[data-go] { min-height: 44px; }
 
   /* Prázdný měsíc. Kresba je tuš 3 z etalonu (.ascii), věta taky. */
   .s-kalendar .kal-prazdno { margin: var(--u) 0 0; }

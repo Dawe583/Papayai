@@ -67,7 +67,7 @@
 <style>
   /* Karta klienta je .q-karta z knihovny, tedy MUI Card na elevaci 1.
      Vlastního tady zůstává jen to, co knihovna vědět nemůže: že se na
-     kartu ťuká a že karty pod sebou dělí nejmenší krok stupnice.
+     kartu ťuká a jak daleko od sebe karty pod sebou stojí.
 
      Dřív si tenhle soubor kreslil vlastní kartu vytlačenou do papíru,
      tedy vnitřní stín s tmavou hranou nahoře vlevo a světlou dole
@@ -75,7 +75,28 @@
      Elevace) a s ním odešel i důvod, proč mít vlastní kresbu: karta
      z knihovny umí totéž jedním jménem. */
   .s-klienti .karta { cursor: pointer; }
-  .s-klienti .karta + .karta { margin-top: var(--s1); }
+
+  /* MEZERA MEZI KARTAMI JE 24, NE 8, A JE TO NEJHORŠÍ MÍSTO CELÉ APPKY.
+     Brána preview/kompozice.js měřila na 402 poměr proximity 0,5: mezera
+     8,0 bodu proti odsazení 15,0 bodu k inkoustu uvnitř karty (hlava
+     karty má odsazení 12 a první řádek jména leží o 3 níž). Poměr pod
+     jednou znamená, že oko nemá podle čeho poznat, co k čemu patří
+     (Pure Distance Law; zadání docs/29-appstore.md, oddíl 7.1), a to je
+     přesně Davidovo "nalepené na sobě".
+
+     Čtyřiadvacet, a ne šestnáct, ze dvou naměřených důvodů. Za prvé:
+     16 dá poměr 1,07, tedy laťku 1,0 splní o sedm setin, kdežto 24 dá
+     1,6, což je nad Linearem (1,3) a v půli cesty k Vercelu (2,2).
+     Za druhé, a to rozhodlo: na stole appka mezi týmiž kartami už dnes
+     má 24 (mřížka krabice v preview/app.css, naměřeno gap 24px na 1440
+     i 1920), takže osmička byla rozdíl mezi telefonem a stolem na téže
+     součástce, a povrch se lišit nesmí (03-design.md, ZÁVAZNÉ PRAVIDLO:
+     telefon a stůl vypadají stejně). Na stole je krabice mřížka a tohle
+     pravidlo tam nedělá nic: naměřeno margin-top 0px na 1440 i 1920.
+
+     Dvacet čtyři je krok žebříku (pravidlo 2), takže se tím nezavádí
+     žádná mezera mimo sadu 8, 16, 24, 40, 48, 72. */
+  .s-klienti .karta + .karta { margin-top: var(--s3); }
 
   /* Osoba v hlavě karty. Knihovna ji kreslí jako inline-flex, tedy
      přesně tak široká, jak je jméno; v hlavě karty ale musí zabrat
@@ -100,7 +121,14 @@
      přepsání na auto je scrollWidth roven clientWidth a přetečení je
      nula. Auto, a ne calc(100 % minus 24), protože se šířku dopočítá
      natažení flexu a nezastará s okrajem. */
-  .s-klienti .vztah { margin: 0 12px 12px; width: auto; }
+  /* SVISLÝ ODSTUP POD PRUHEM JE --s1, VODOROVNÝ ZŮSTÁVÁ 12. Dvanáctka
+     do stran je odsazení hlavy karty a pruh se s ním musí srovnat, ale
+     svisle dělala mezeru 12,0 bodu, a ta na žebříku pravidla 2
+     (8, 16, 24, 40, 48, 72) neleží; brána preview/kompozice.js ji na
+     téhle obrazovce hlásila jako jednu ze tří hodnot mimo, na 402,
+     1440 i 1920. Osmička je nejbližší rung a pruh k tomu, co pod ním
+     stojí, patří blíž než k okrajům karty. */
+  .s-klienti .vztah { margin: 0 12px var(--s1); width: auto; }
 
   /* Položka paušálu je poslední kus karty, takže ji od těla dělí linka.
      Knihovna kreslí linku mezi dvěma položkami (.q-polozka + .q-polozka),

@@ -250,7 +250,11 @@
     display: grid;
     justify-items: center;
     align-content: start;
-    gap: 9px;
+    /* Devítka není na žebříku pravidla 2 (8, 16, 24, 40, 48, 72); brána
+       preview/kompozice.js ji na Settings hlásila dvakrát, mezi značkou
+       a jménem cíle a mezi jménem a údajem pod ním. Osmička je nejbližší
+       rung a značka se od popisku o bod nerozejde. */
+    gap: var(--s1);
     /* Cíl dotyku je celá značka i s odsazením, tedy nejméně 44 bodů
        na výšku. Vodorovně je široká třetina desky, tam je rezerva. */
     padding: 8px 2px;

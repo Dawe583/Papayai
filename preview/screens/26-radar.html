@@ -193,14 +193,43 @@
     animation: none;
   }
   /* Zdroj s lhůtou a hvězdy naléhavosti sdílejí jednu řádku. Pod sebou
-     by karta narostla o osmnáct bodů na každý nález. */
+     by karta narostla o osmnáct bodů na každý nález.
+
+     ŘÁDKA SE ZALOMÍ, TEPRVE KDYŽ SE NEVEJDE, a je to oprava naměřená
+     na 1920. Věta zdroje měří v plné délce 174,0 bodu a hvězdy 88,7,
+     s mezerou tedy 270,7. Vnitřek karty má 322 bodů na 402 a 307 na
+     1440, ale jen 251 na 1920: dráha je tam ze všech tří šířek
+     nejužší (299,2 proti 354,7 na 1440), protože se plocha dělí na
+     pět drah místo tří. Řádce tak chybí 19,7 bodu a bere si je věta:
+     ze změřených 174,0 jí zbylo 154,5, takže všech PĚT nálezů mělo
+     na 1920 uříznutý konec a zmizel z nich název rejstříku; přesně těch pět ořezů výpustkou hlásila brána
+     preview/mezery.js zvlášť a jinde v appce žádný není. Zalomení je
+     vrátí celé. Na 402 a 1440 se nezmění nic, tam se 270,7 vejde,
+     takže ani počet součástek mezi telefonem a stolem. Zalamuje se
+     podle PŘIROZENÉ šířky prvků, ne podle smrštěné, proto min-width 0
+     a výpustka níž zůstávají jako pojistka pro řádku ještě užší.
+
+     SVISLÁ MEZERA BYLA 4 BODY, TEĎ JE --s1. Čtyřka není na žebříku
+     pravidla 2 (8, 16, 24, 40, 48, 72) a brána preview/kompozice.js ji
+     na Radaru hlásila pětkrát na obrazovku, tedy jako nejčastější
+     hodnotu mimo: jednou jako odsazení téhle řádky od hlavy karty
+     a čtyřikrát jako mezeru zalomené řádky. Osmička je nejbližší rung
+     a je to táž hodnota, kterou řádka drží vodorovně, takže zalomená
+     řádka teď stojí na stejné mřížce v obou směrech. Karta nálezu tím
+     naroste o 4 body. */
   .s-radar .nalez .radek2 {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: var(--s1);
-    margin-top: 4px;
+    margin-top: var(--s1);
   }
+  /* Hvězdy drží u pravé hrany karty automatický okraj vlevo, ne
+     space-between: po zalomení zůstane na druhé řádce jediný prvek
+     a space-between by ho posadil doleva, kdežto auto ho nechá pod
+     částkou, se kterou tvoří pravý sloupec karty. Na nezalomené řádce
+     dělá obojí totéž. */
+  .s-radar .nalez .radek2 .q-hvezdy { margin-left: auto; }
   /* Zdroj s lhůtou drží JEDNU řádku a dlouhý název zdroje se ořízne
      výpustkou. Lhůta stojí ve větě první: ořezává se konec, a kdyby
      byla vzadu, uřízlo by se právě to, kvůli čemu se na radar člověk
@@ -286,6 +315,29 @@
      srovnává na 1,45 bez ohledu na šířku. Až srovná proklad ryté věty
      sám etalon.css, zůstane tenhle řádek bez následku. */
   .s-radar .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+
+  /* ODSTUP BOKŮ NA TELEFONU. Boky jsou na 402 pod sebou v jednom sloupci
+     a brána preview/kompozice.js na téhle dvojici naměřila nejhorší
+     proximitu obrazovky: mezera 16,0 proti vnitřnímu odsazení 28,0
+     u dvojice div.deska-bok a div.deska-bok, tedy poměr 0,6 proti
+     laťce 1,0 pravidla 1.
+
+     TĚCH 28 BODŮ SE UBRAT NEDÁ A NEMÁ. Bok má vlastní odsazení 16
+     (etalon.css:867) a statistická karta v něm dalších 12
+     (etalon.css:869), protože sklo ve skle se v doktríně řeší slehnutím
+     a vlastním odsazením, ne přidáváním filtru. Ink tedy začíná 28 bodů
+     od hrany boku a to je návrh, ne nedbalost; opravit se to musí VNĚJŠÍ
+     mezerou. Nejbližší rung žebříku nad 28 je --s4, tedy 40, a poměr
+     vychází 1,43.
+
+     NA STOLE SE NIC NEMĚNÍ. Od 900 bodů stojí boky vedle sebe ve
+     vlastních drahách mřížky, jejich vodorovnou mezeru drží
+     --mezera-drah v app.css a margin-top by jim jen rozházel horní
+     hranu. Proto se tam vrací na --s3. */
+  .s-radar .deska-bok.mt2 { margin-top: var(--s4); }
+  @media (min-width: 900px) {
+    body.app .view .screen.s-radar > .stage > .deska-bok.mt2 { margin-top: var(--s2); }
+  }
 </style>
 <div class="phone">
   <div class="screen s-radar" data-slot="radar">

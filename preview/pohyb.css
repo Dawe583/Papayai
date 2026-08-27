@@ -407,6 +407,18 @@
    násobky té výšky. Sloupec má na obou koncích číslici navíc, aby se
    devítka mohla překlopit na nulu dopředu a ne couvnutím přes celý
    válec. Sesazení zpátky do rozsahu dělá pohyb.js.
+
+   PRAVIDLO 5, RASTR ŘÁDKY. Tři zápisy line-height: 1 níž jsou
+   MECHANIKA, ne sazba: okno .odo .d má výšku 1em a sloupec se posouvá
+   o celé násobky téhle výšky, takže jakýkoliv proklad nad jedničku by
+   se do kroku válce přičetl a číslice by se v okně sesypaly. Naměřeno
+   27. srpna nad živou appkou, na kolika velikostech odometr doopravdy
+   stojí: dvě, 60 px (.hero, 156 výskytů) a 48 px (.hero.sm, 183),
+   obojí ze stupnice etalon.css T1 a T1s. Krabice řádky je tedy 60
+   a 48 bodů a OBOJÍ JE NÁSOBEK ČTYŘ, takže tenhle soubor do dvanácti
+   naměřených prokladů appky nepřidává ani jeden mimo rastr. Kdyby
+   odometr někdy dostal velikost mimo stupnici, mimo rastr bude
+   i proklad a srovná se ta velikost, ne tenhle řádek.
    ============================================================ */
 .odo {
   display: inline-flex;
@@ -512,13 +524,39 @@ i.klesa {
       rgba(0, 0, 0, 0.14) 100%),
     linear-gradient(145deg, #1e1e1e, #000);
   background-size: 100% 200%;
+  /* ODSAZENÍ SE DĚDÍ, NEOPISUJE. Do 27. srpna stálo natvrdo
+     padding-top: 7px na span níž, opsané z .flap v etalon.css:3336
+     (padding: 7px 5px 8px). Jenže jediná obrazovka s klapkami si
+     odsazení přepisuje místním stylem: 09-kasa.html:109 dává
+     .s-kasa .flap padding 5px 4px 6px, řádek 111 u .uzke 5px 3px 6px
+     a řádek 113 u .drobne 4px 3px 5px. Změřeno na Kase (402 i stůl,
+     obě obrazovky s klapkami): .flap má padding-top 5 px, span 7 px,
+     a inkoust číslice leží na kartě 1 px pod hranou, v klapce 3 px,
+     tedy o DVA BODY níž. U .drobne by to byly tři. Klapka se přitom
+     má krýt s kartou bod na bod, jinak číslice při překlopení nadskočí.
+     `inherit` bere spočtenou hodnotu z .flap, takže platí i pro
+     přepis obrazovkou. Klapka je absolutně umístěná do padding boxu
+     .flap, takže odsazení musí zopakovat; box-sizing je border-box
+     globálně (etalon.css:1230), takže výška 50 procent zůstane. */
+  padding-top: inherit;
 }
 /* Číslice uvnitř klapky sedí na stejném místě jako na kartě, jen ji
-   okno klapky ukazuje z poloviny. Odsazení je opsané z .flap. */
+   okno klapky ukazuje z poloviny.
+
+   PRAVIDLO 5, RASTR ŘÁDKY: line-height 1 je tady MIMO násobek čtyř
+   a je to schválně. Naměřeno 27. srpna nad živou appkou: klapková
+   číslice měří 26 px (09-kasa.html:109, mimo stupnici, ta má na tom
+   místě T2 24 px), takže krabice řádky vyjde taky 26 a to není
+   násobek čtyř. Srovnat ji na 24 nebo 28 nejde: kartu pod klapkou
+   sází etalon.css:3360 taky na line-height 1 a klapka je její horní
+   polovina. Jiný proklad tady znamená jinou výšku inkoustu než na
+   kartě, tedy nadskočení číslice uprostřed překlopení, což je přesně
+   ta vada, kterou padding-top výš odstraňuje. Rastr se srovná až
+   tam, kde vzniká, tedy u velikosti 26 px v obrazovkové dávce Kasy;
+   dokud je velikost mimo stupnici, je mimo rastr i proklad. */
 .flap .klapka > span {
   display: block;
   height: 200%;
-  padding-top: 7px;
   line-height: 1;
 }
 @keyframes klapnuti {

@@ -88,6 +88,25 @@
      čísla v dráze 1, Runway bok ve druhé, tři dráhy holé). */
   .s-prehled .cisla { flex-wrap: wrap; row-gap: var(--s3); }
   .s-prehled .cisla .stat { min-width: 96px; }
+
+  /* JEDNA OSA INKOUSTU MÍSTO DVOU O ČTYŘI BODY VEDLE SEBE.
+     Statistická karta nese do stran 12 bodů (etalon.css, oddíl VNITŘNÍ
+     ODSAZENÍ SKLA), kdežto řádek rozcestníku i výstražná deska 16, takže
+     text čísla začínal na x rovném 300 a text řádku na 304. Pravidlo 3
+     zadání (docs/29-appstore.md, oddíl 7.2) zakazuje dvojici os ve
+     vzdálenosti 0,5 az 4,0 bodu a tahle stála přesně na 4,0. Naměřeno
+     na sestavené appce se zkušebními daty: 300 proti 304 na 1440 i na
+     1920, na 402 táž dvojice jako 28 proti 32.
+
+     Šestnáctka srovná číslo i jeho popisek na tutéž osu, na které stojí
+     zbytek ČELA. Proximita se tím nezhoršuje, zlepšuje: mezera mezi
+     kartami roste ze 16 na 24, takže poměr vnější mezery k vnitřnímu
+     odsazení jde z 16 ku 12, tedy 1,3, na 24 ku 14, tedy 1,7, a je nad
+     laťkou 1,5 pro plochu bez nakreslené hranice. Cena je šířka karty:
+     na 402 klesne ze 113 na 107 bodů, tedy pořád nad min-width 96,
+     takže se trojice nezalomí. */
+  .s-prehled .cisla { column-gap: var(--s3); }
+  .s-prehled .cisla .stat { padding-left: var(--s2); padding-right: var(--s2); }
   @media (min-width: 900px) {
     body.app .view .screen.s-prehled > .stage > .cisla { grid-column: 1 / -1; }
   }
@@ -97,7 +116,18 @@
      v etalonu), výška 64 bodů dává ikoně i popisku vzduch a drží
      cíl dotyku 44 s rezervou. Ikona 22, popisek T6 verzálkami:
      strojácká řeč ovládání, ne obsahu. */
-  .hp-cesty { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--u); margin-top: var(--s3); }
+  /* MEZERA MEZI DLAŽDICEMI BYLA --u, TEDY 8. Brána preview/kompozice.js
+     na ní naměřila nejhorší proximitu celé appky: mezera 8,0 proti
+     vnitřnímu odsazení 17,0 u dvojice button.hp-cesta a button.hp-cesta,
+     tedy poměr 0,5 proti laťce 1,0 pravidla 1 na 402. Těch 17 bodů není
+     padding, ten je 8: dlaždice má min-height 64 a obsah kolem 30, takže
+     svislé vystředění nechá nad ikonou 17 bodů vzduchu, a to je odsazení
+     k inkoustu, které pravidlo měří (zadání, oddíl 7.1).
+     Šestnáctka nestačí, 16 ku 17 je 0,94; --s3 dá 24 ku 17, tedy 1,41.
+     Cena je šířka dlaždice na 402: ze 4 krát 86,5 na 4 krát 74,5 bodu,
+     tedy pořád nad 44 z pravidla 6, a popisek stojí na dvou řádcích
+     tak jako tak (pravidlo o dvou řádkách je o pár řádků níž). */
+  .hp-cesty { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); margin-top: var(--s3); }
   .hp-cesta {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: var(--s1); min-height: 64px; padding: var(--u);
@@ -136,6 +166,14 @@
      ji přidá; tři řádky pod číslem už ale nejsou popisek, to je věta
      a patří jinam. */
   .s-prehled .cisla .stat .lbl { min-height: calc(2 * 1.45em); }
+
+  /* ŽEBŘÍK, PRAVIDLO 2. Popisek visel 6 bodů pod číslem (.stats .stat
+     .lbl v etalonu) a šestka na žebříku 8, 16, 24, 40, 48, 72 není.
+     Brána preview/kompozice.js ji hlásila třikrát na každé ze tří šířek,
+     tedy tři ze čtyř kusů, které měla celá tahle obrazovka mimo žebřík.
+     Osmička je krok s1, tedy popisek k hodnotě, a stojí to dva body na
+     statistiku. */
+  .s-prehled .cisla .stat .lbl { margin-top: var(--s1); }
 
   /* Číslo, na které se dá ťuknout. Je to celý sloupec dvojice, ne jen
      ta číslice: dotykový cíl má mít 44 bodů a samotné číslo je vysoké
@@ -198,7 +236,21 @@
       <!-- Stavový mikropopisek, tedy "kdy jsem". Táž věta jako na Cash,
            protože je to táž otázka. -->
       <span class="lbl mt3" data-p="datum">Monday August 4</span>
-      <div class="rule bleed mt2"></div>
+
+      <!-- RYTÁ ČÁRA TU BYLA A NEKRESLILA NIC. Etalon (oddíl LINKA, KOLEM
+           KTERÉ UŽ JE VZDUCH) sráží čáře výšku na nulu a bere jí podklad
+           všude, kde má nad sebou i pod sebou aspoň s2; tady to platilo
+           v obou stavech desky, protože i skrytou výstražnou desku
+           přeskočí druhé rameno toho selektoru a za ní stojí trojice
+           čísel s mt2. Čára tedy nebyla vidět a zbyl po ní jen její
+           vlastní odstup: mezi datem a tím, co následuje, měřila brána
+           kompozice 32,0 bodu, tedy 16 nad neviditelnou čárou a 16 pod
+           ní, a 32 na žebříku 8, 16, 24, 40, 48, 72 není. Byl to čtvrtý
+           a poslední kus téhle obrazovky mimo žebřík.
+           Se čárou odešel i její odstup a zbylo čistých 16 bodů. Deska
+           se tím zkrátí o 16 bodů, což je na obrazovce, která už jednou
+           přerostla displej (viz značka o odešlé ryté větě dole), zisk,
+           ne ztráta. -->
 
       <!-- CO HOŘÍ. Jediné místo na desce, kde smí být barva poplachu,
            a je schované, dokud nehoří nic. Bere D.hori(), tedy tři
@@ -224,8 +276,10 @@
            řádek na popisek (viz styl výš) přidala desce 17 bodů a brána
            check.js hned nato hlásila přetečení plochy o 1 bod a vzduch
            nad lištou 23 proti požadovaným 24. Osm bodů odsud spor uklidí
-           a nic za ně neplatí: nad trojicí čísel stojí rytá čára a ta je
-           předěl sama o sobě, takže tam vzduch nemusí dělat druhý. -->
+           a nic za ně neplatí: nad trojicí čísel stojí výstražná deska,
+           a když nehoří nic, tak datum, a obojí je předěl samo o sobě.
+           Šestnáctka je zároveň krok žebříku, kdežto někdejší souběh
+           s rytou čárou nad ní dělal 32. -->
       <div class="stats cisla mt2">
         <button class="stat" type="button" data-go="kasa">
           <span class="n" data-p="penize">0</span>

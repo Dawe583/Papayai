@@ -126,11 +126,28 @@ Zvuk se do souboru nenahrává. V modulu není ani jedno volání
 ## 2. Co tenhle dokument NEŘEŠÍ
 
 Položka B6 zadání, tedy mazání účtu z appky podle Guideline 5.1.1(v),
-je práce v `preview/ucet.js` a dělá ji někdo jiný. Zásady proto dnes
-říkají pravdu, jaká je: smazání se žádá mailem. Až B6 doběhne, patří
-sem věta o tlačítku a text obrazovky se musí opravit s ní, jinak bude
-appka slibovat cestu, kterou nenabízí, nebo naopak nabízet cestu, o
-které zásady mlčí.
+stojí na třech vrstvách a hotové jsou dvě: vrstva v `preview/ucet.js`
+(`smazUcet()`, volá `/rest/v1/rpc/smaz_ucet`) a od téhle vlny i funkce
+v databázi, `supabase/migrations/0006_smazani_uctu.sql`. Chybí třetí,
+tedy řádek na obrazovce v `preview/moduly/74-ucet.js`. Naměřeno nad
+sestavením: slovo `smazUcet` je v `index.html` dvakrát a obojí ve
+vrstvě, v modulu ani jednou, takže se člověk k mazání v appce zatím
+nedostane. Zásady proto dál říkají pravdu, jaká je: smazání se žádá
+mailem. Až řádek přibude, patří sem věta o něm a text obrazovky se musí
+opravit s ní, jinak bude appka slibovat cestu, kterou nenabízí, nebo
+naopak nabízet cestu, o které zásady mlčí.
+
+**Co ta funkce smaže, až ji David spustí.** Řádek účtu v `auth.users`,
+tedy e-mail a heslo; profil s přezdívkou kaskádou (`profily.uid` má
+`on delete cascade`, `0001_zaklad.sql:87`); relace, tedy přihlášení na
+všech přístrojích; a řádek se stejnou adresou v `public.povoleni`.
+Ten poslední se maže schválně a je to jediné místo, kde funkce jde nad
+seznam z obrazovky: appka slibuje smazání e-mailu ze serveru, a adresa
+ležící dál v seznamu povolených by ten slib rušila, jen o tabulku
+vedle. Firemní knihy (klienti, zakázky, platby, zápisy) odchodem
+jednoho člověka NEMIZÍ. Nemají sloupec s vlastníkem, patří týmu a čte
+je každý ze seznamu povolených; anglický text to v oddílu 5 říká
+stejně a nemění se.
 
 ## 3. Kde je odkaz v appce
 
@@ -198,6 +215,16 @@ text z oddílu 5 jako statickou stránku na doméně appky.
 
 Ať se vybere cokoliv, adresa musí být na obou místech stejná: v poli
 v obchodě a v tomhle dokumentu.
+
+**Spustit migraci 0006.** `supabase/migrations/0006_smazani_uctu.sql`
+zakládá funkci `public.smaz_ucet()`, kterou appka volá už dnes. Naměřeno
+27. srpna: dokud funkce v databázi není, vrací volání 404 s kódem
+PGRST202 a appka poctivě odpoví slovem `zadost` místo `smazano`. Spustí
+se stejně jako 0001 az 0005, tedy vložením celého souboru do SQL
+Editoru; agent ji spustit nemůže, DDL chce osobní token `sbp_` a ten do
+veřejného repozitáře nepatří. Po spuštění patří k ověření čtyři dotazy
+vypsané na konci té migrace, a hlavně poslední z nich: `select count(*)
+from public.zakazky` se smazáním jednoho účtu NESMÍ změnit.
 
 **Kontaktní adresa.** V textu stojí `david@dsak.tech`, tedy adresa
 účtu, který v projektu už existuje (`docs/16-backlog.md:684`). Když se
