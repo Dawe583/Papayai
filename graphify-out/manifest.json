@@ -192,15 +192,15 @@
     "semantic_hash": ""
   },
   "preview/app.js": {
-    "mtime": 1787760344.0492823,
-    "seen": 1787760480.3588054,
-    "ast_hash": "46d6ed67e17d6ba58345ba86511f22fd",
+    "mtime": 1787791709.174461,
+    "seen": 1787848904.3128858,
+    "ast_hash": "a70c6223642c74a7503a134d5ade8208",
     "semantic_hash": ""
   },
   "preview/build.py": {
-    "mtime": 1787778125.8023393,
-    "seen": 1787782219.3155255,
-    "ast_hash": "5069a8b54eccb08aeb2134baffda50e5",
+    "mtime": 1787788754.3824682,
+    "seen": 1787848904.3128884,
+    "ast_hash": "0c1f5c07496204cfccfadfd4d3d78e72",
     "semantic_hash": ""
   },
   "preview/check.js": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1787778160.7601953,
-    "seen": 1787782219.3165076,
-    "ast_hash": "39d4c84654b527b6c6038e0d20759a74",
+    "mtime": 1787850166.3593671,
+    "seen": 1787850189.8594072,
+    "ast_hash": "54a387249dc8a5ef62fb641e3ab38ebe",
     "semantic_hash": ""
   },
   "tym.json": {
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1787263554.6354516,
-    "seen": 1787760480.3588784,
-    "ast_hash": "5964bfefdb1a254222be2cf5d717bb8f",
+    "mtime": 1787849754.18408,
+    "seen": 1787850189.859855,
+    "ast_hash": "ab1a25f284ab45a93d4932a185deeed0",
     "semantic_hash": ""
   },
   "docs/01-koncept.md": {
@@ -588,9 +588,9 @@
     "semantic_hash": ""
   },
   "preview/screens/02-nabidka.html": {
-    "mtime": 1787764222.489513,
-    "seen": 1787764481.2168589,
-    "ast_hash": "8f00d487061da879bef9ea4048bf0e9e",
+    "mtime": 1787789941.4913962,
+    "seen": 1787848904.3169863,
+    "ast_hash": "f7622686cafb6cbb76a7dfdd7d775881",
     "semantic_hash": ""
   },
   "preview/screens/04-zakazky.html": {
@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   "ios/Papayai/Papayai/Assets.xcassets/AppIcon.appiconset/Contents.json": {
-    "mtime": 1787263554.660335,
-    "seen": 1787760480.3587682,
-    "ast_hash": "ce10ca183db622ec4094e5d5089500d3",
+    "mtime": 1787786725.2765253,
+    "seen": 1787848904.3116693,
+    "ast_hash": "cc2209a75ac230b8c67cf8cb163a6848",
     "semantic_hash": ""
   },
   "ios/Papayai/Papayai/Assets.xcassets/Contents.json": {
@@ -822,15 +822,15 @@
     "semantic_hash": ""
   },
   "ios/Papayai/Papayai/PapayaiApp.swift": {
-    "mtime": 1787774640.454132,
-    "seen": 1787782219.3148735,
-    "ast_hash": "651dadba7f1cdab5f5c3df9af2019be3",
+    "mtime": 1787791924.8262792,
+    "seen": 1787848904.3117197,
+    "ast_hash": "9780740e17c927f2ff5033b01cb0af2f",
     "semantic_hash": ""
   },
   "ios/Papayai/nasucho.py": {
-    "mtime": 1787774538.456491,
-    "seen": 1787782219.314875,
-    "ast_hash": "8b0562b1df523474a1194d3b409b99b4",
+    "mtime": 1787849910.4633002,
+    "seen": 1787850189.8567553,
+    "ast_hash": "d122815c1b4d8c3ddf5c3e1eb2e0b9d8",
     "semantic_hash": ""
   },
   "ios/Papayai/pripravit.sh": {
@@ -876,15 +876,15 @@
     "semantic_hash": ""
   },
   "preview/ucet.js": {
-    "mtime": 1787760252.133277,
-    "seen": 1787760480.3588593,
-    "ast_hash": "1d798fde62481f6f7ee6ebb72229ea21",
+    "mtime": 1787790916.5312872,
+    "seen": 1787848904.3147087,
+    "ast_hash": "a8b882f4bf1490a7ac8322bc23bbd888",
     "semantic_hash": ""
   },
   "ios/Papayai/README.md": {
-    "mtime": 1787774604.007131,
-    "seen": 1787782219.317201,
-    "ast_hash": "a04a4b3a41f01feda35e7e4ca6c827f4",
+    "mtime": 1787850001.6599104,
+    "seen": 1787850189.8611295,
+    "ast_hash": "8b2e707cd518e97cbe6648a9033ceffb",
     "semantic_hash": ""
   },
   "preview/knihovna.html": {
@@ -1179,6 +1179,78 @@
     "mtime": 1787786037.329367,
     "seen": 1787786338.8463302,
     "ast_hash": "14e12d20e38b31c68c8a9e3e5da9dc3c",
+    "semantic_hash": ""
+  },
+  "ios/Papayai/store.py": {
+    "mtime": 1787788128.4383688,
+    "seen": 1787848904.3117998,
+    "ast_hash": "8b87262de5e59b92ea51fabd0ef0dee8",
+    "semantic_hash": ""
+  },
+  "preview/kompozice.js": {
+    "mtime": 1787789978.8843772,
+    "seen": 1787848904.313086,
+    "ast_hash": "beca1b614821ec999a8815ee40148288",
+    "semantic_hash": ""
+  },
+  "docs/30-soukromi.md": {
+    "mtime": 1787791237.231163,
+    "seen": 1787848904.3164976,
+    "ast_hash": "f7075e1a609db183eece65022c61927a",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20260826_234902_jak_se_hl\u00edd\u00e1_odeslatelnost_papayai_na_app_store_a.md": {
+    "mtime": 1787788142.9314926,
+    "seen": 1787848904.3167226,
+    "ast_hash": "9edfa2927f407a3253aa3c0e45f5dc8b",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20260827_003823_jak_appka_maze_ucet_podle_guideline_5_1_1_v.md": {
+    "mtime": 1787791103.3758726,
+    "seen": 1787848904.3167253,
+    "ast_hash": "e063cc751369e2f6d0400f8da45b6e05",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20260827_004123_kde_v_papayai_vzniknou_z\u00e1sady_soukrom\u00ed_a_co_appka.md": {
+    "mtime": 1787791283.9679213,
+    "seen": 1787848904.3167274,
+    "ast_hash": "8a74d76ec933ba6417439c9142d20bb6",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20260827_005106_proc_je_team__github__v_ios_obalu_prazdny_a_jak_to.md": {
+    "mtime": 1787791866.1403024,
+    "seen": 1787848904.3167293,
+    "ast_hash": "7a93db7049229903a7a9c6fe2e3fa1ec",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20260827_012636_kolik_r\u00e1dius\u016f_nese_knihovna_sou\u010d\u00e1stek_a_jak_se_sro.md": {
+    "mtime": 1787793996.2643178,
+    "seen": 1787848904.3167322,
+    "ast_hash": "b61c2d9bfbce456981d8e9a1a39d4132",
+    "semantic_hash": ""
+  },
+  "preview/screens/43-soukromi.html": {
+    "mtime": 1787790603.128774,
+    "seen": 1787848904.3186731,
+    "ast_hash": "f159e9fff2784147dd0fc732d0c3ca53",
+    "semantic_hash": ""
+  },
+  "ios/Papayai/Papayai/Assets.xcassets/AppIcon.appiconset/papayai-1024x1024-ios.png": {
+    "mtime": 1787786696.0304732,
+    "seen": 1787848904.318948,
+    "ast_hash": "d4c382dd89107fe2ef657455c2faa6df",
+    "semantic_hash": ""
+  },
+  ".github/workflows/obal.yml": {
+    "mtime": 1787849440.9873881,
+    "seen": 1787850189.859789,
+    "ast_hash": "de714141fedc15a77e8c3826d14a3c34",
+    "semantic_hash": ""
+  },
+  "docs/31-bez-xcode.md": {
+    "mtime": 1787849735.478665,
+    "seen": 1787850189.8607264,
+    "ast_hash": "63f25996191f8aef128c1cd7d4f7d255",
     "semantic_hash": ""
   }
 }

@@ -108,7 +108,21 @@ jobs:
           set -euo pipefail
           APP="$(find build/mac/Build/Products -maxdepth 2 -name 'Papayai.app' -type d | head -1)"
           test -n "$APP"
-          codesign -dv "$APP" 2>&1 | head -5 || true
+
+          # PODPIS SE OVĚŘUJE, NETISKNE. První verze tohohle kroku podpis
+          # jen vypsala s "|| true" na konci, takže by balíček bez podpisu
+          # prošel zelený a nespustil by se až u Davida na stole. Na Apple
+          # silicon je podpis podmínka spuštění, ne ozdoba, tak ať to spadne
+          # tady. Adhoc je očekávaná hodnota: podepisuje se identitou "-".
+          codesign --verify --strict --verbose=2 "$APP"
+          codesign -dvv "$APP" 2>&1 | tee /tmp/podpis.txt
+          grep -q 'Signature=adhoc' /tmp/podpis.txt
+
+          # Appka musí být UVNITŘ balíčku. Kdyby fáze "Přibalit index.html"
+          # tiše selhala, vznikl by obal kolem prázdna a poznalo by se to
+          # až bílou obrazovkou po spuštění.
+          test -f "$APP/Contents/Resources/Web/index.html"
+
           ditto -c -k --sequesterRsrc --keepParent "$APP" Papayai-mac.zip
           ls -lh Papayai-mac.zip
 

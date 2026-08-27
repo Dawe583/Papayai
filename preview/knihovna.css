@@ -860,16 +860,37 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
    není v žebříku tvarů brány shoda.js (měří komponenty na obrazovkách,
    kde stojí), ale laťky prázdna a přetečení ve stul.js ano, měřeno
    po změně, nula problémů. */
-/* PRAVIDLO 1 NA KARTĚ SE ODSUD NESPRAVÍ, a stojí za tím číslo.
-   Naměřeno na Radaru na 402 bodech: dvě karty 8,8 bodu od sebe, obsah
-   24,6 bodu od hrany, tedy poměr 0,36 proti laťce 1,0 u plochy
-   s hranicí. Ubrat odsazení zpátky na 12 na všech stranách (stav před
-   vlnou 5A) zvedne poměr na 0,70 a pořád je pod laťkou, zato zruší
-   rozhodnutí, které si vlna 5A změřila. Na 0,98 se karta dostane
-   zvětšením VNĚJŠÍ mezery ze 16 na 24, a to je jediný řádek
-   v etalon.css (.deska-bok > .q-karta + .q-karta, dnes var(--s2)),
-   tedy cizí soubor. Zapsáno sem, aby se to hledalo u karty. */
-.q-karta-telo { padding: 20px 16px 24px; flex: 1; }
+/* PRAVIDLO 1 A DVANÁCTKA, KTEROU SI KARTA BERE ZPÁTKY.
+   Naměřeno nad sestavenou appkou v Chromiu, 34 obrazovek na 402 a na
+   1440 bodech, odsazení k INKOUSTU a nejmenší ze čtyř stran:
+
+     .q-karta.nalez  Radar 402   16 / 21 / 16 / 24,6, mezera 8, poměr 0,50
+     .q-karta.karta  Clients 402 21,5 / 15 / 20 / 30, mezera 8, poměr 0,53
+
+   Nejmenší strana byla na Radaru bok, tedy těch 16 z tohohle řádku.
+   Doktrína (Apple HIG, zadání 7.1) žádá kolem plochy s hranicí 12 bodů,
+   takže vnitřní odsazení 16 je o čtyři body VĚTŠÍ, než smí být vnější
+   mezera. Poměr pak nemůže vyjít, ať je mezera jakákoli.
+
+   ČTYŘI BODY BYLY NAVÍC TÉMĚŘ-OSA, a to je druhé číslo. Hlava karty
+   měla 12 a tělo 16, takže nadpis a text v jedné kartě začínaly 4,0
+   bodu od sebe, přesně v pásmu 0,5 az 4,0 z pravidla 3. Jedna karta
+   tedy vyráběla téměř-osu sama v sobě. Se dvanáctkou stojí hlava, tělo
+   i pata na jedné svislici.
+
+   SVISLÉ ODSAZENÍ Z VLNY 5A (20 nahoře, 24 dole) ZŮSTÁVÁ, a je to
+   šetrnost, ne nedůslednost: o poměr se hraje NEJMENŠÍ stranou a tou je
+   na kartě bok. Nahoře je i po změně 20, dole 24, takže rozhodnutí,
+   které si vlna 5A změřila, drží dál. Mění se jedna strana, ta, kterou
+   měření ukázalo. Dvanáctka do boku je zároveň HeroUI card.js:262, 277
+   a 289, tedy tvar, ze kterého si tenhle soubor kartu bere, a je to táž
+   dvanáctka, jakou má hlava karty o čtyři řádky výš.
+
+   NA LAŤKU 1,0 TO SAMO NESTAČÍ a stojí za tím číslo: s dvanáctkou vyjde
+   Radar 8 ku 12, tedy 0,67. Zbytek je VNĚJŠÍ mezera a ta je v cizím
+   souboru, v etalon.css na řádku .deska-bok > .q-karta + .q-karta
+   (dnes var(--s2)). Jakmile bude 12, vyjde poměr 1,0. */
+.q-karta-telo { padding: 20px 12px 24px; flex: 1; }
 .q-karta-telo > :last-child { margin-bottom: 0; }
 .q-karta-pata { display: flex; align-items: center; gap: var(--u); padding: 8px 12px; }
 .q-karta-pata.vpravo { justify-content: flex-end; }
