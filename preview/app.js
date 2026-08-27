@@ -2399,6 +2399,31 @@ window.Etalon = window.Etalon || {};
     // se otevírá na minuty, a překreslit tabulku uprostřed čtení je
     // horší než mít čísla o hodinu starší.
     if (tymBezi || tym || !window.fetch) return;
+
+    // OSIVO ZE SESTAVENÍ, táž cesta jako u nálezů (zvenkuNacti výš).
+    // V obalu je protokol papayai:, takže se řádek níž vrátí bez dotazu
+    // a žádost o /tym.json neodejde: naměřeno nad sestavenou appkou
+    // mimo http, žádostí nula. Bez osiva zůstane v obalu z celé
+    // obrazovky značka a věta, naměřeno 12 viditelných prvků, 230 znaků
+    // textu a pokrytí inkoustem 2,0 procenta prvního okna na 1440 na
+    // 900 proti dolní mezi 12 procent (docs/29-appstore.md, pravidlo 7),
+    // a prázdná obrazovka je nález 2.1. Radar tohle nemá, protože
+    // build.py mu snímek nalezy.json peče do sestavení.
+    //
+    // Živý soubor má přednost: osivo se použije jen tehdy, když fetch
+    // nepřijde nebo nic nevrátí, a týž strop stáří TYM_STARI platí
+    // i na něj (tymZpracuj výš). Sedmidenní lhůta je i na obrazovce
+    // jako pruh "expires soon", takže osivo starší než ona zmizet MÁ:
+    // snímek se proto musí péct z čerstvého souboru, jinak je osivo
+    // mrtvé už při prvním spuštění. Naměřeno na dnešním /tym.json,
+    // vzniklo 2026-08-15, tedy 12 dní: tymZpracuj ho zahodí a Team je
+    // prázdný i na webu, kde žádost projde a vrátí 200.
+    var osivo = window.Etalon.tymOsivo ? tymZpracuj(window.Etalon.tymOsivo) : null;
+    if (osivo) {
+      tym = osivo;
+      prekresli();
+    }
+
     if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
     if (navigator.onLine === false) return;
     tymBezi = true;
@@ -2426,6 +2451,9 @@ window.Etalon = window.Etalon || {};
       })
       .then(function (d) {
         var novy = tymZpracuj(d);
+        // Prázdná odpověď neznamená "žádný tým", ale "soubor právě
+        // není", a od téhle vlny je pod ní osivo ze sestavení. Návrat
+        // bez zápisu je tedy to jediné, co ho nechá na displeji.
         if (!novy) return;
         tym = novy;
         // Jen překreslení obrazovky, na kterou se právě dívám. Žádný skok

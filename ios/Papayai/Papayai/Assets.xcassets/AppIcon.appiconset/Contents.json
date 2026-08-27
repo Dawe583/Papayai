@@ -1,6 +1,12 @@
 {
   "images": [
     {
+      "filename": "papayai-1024x1024-ios.png",
+      "idiom": "universal",
+      "platform": "ios",
+      "size": "1024x1024"
+    },
+    {
       "size": "16x16",
       "idiom": "mac",
       "filename": "papayai-16x16@1x.png",

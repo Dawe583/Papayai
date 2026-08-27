@@ -614,6 +614,176 @@ window.Etalon = window.Etalon || {};
   }
 
   // ============================================================
+  // MAZÁNÍ ÚČTU
+  //
+  // Guideline 5.1.1(v): appka, která umí účet založit, musí umět účet
+  // i smazat, a nabídnout místo toho odhlášení je zamítací důvod. Je to
+  // položka B6 z docs/29-appstore.md. smaz() o kus výš maže TREZOR, tedy
+  // přihlášení z tohohle přístroje, a účet na serveru po něm stojí dál.
+  // Změřeno 27. srpna nad sestavenou appkou: smaz() vrátí true, klíč
+  // etalon-ucet zmizí a na *.supabase.co při tom odejde NULA dotazů.
+  //
+  // SERVISNÍ KLÍČ TADY NEBUDE, A PROTO NEJDE TA PŘÍMÁ CESTA. Účet umí
+  // v Supabase smazat DELETE /auth/v1/admin/users/{id} a ta chce
+  // service_role. Změřeno 27. srpna zvenku veřejným klíčem: 401
+  // no_authorization. Servisní klíč by obešel RLS na všech dvanácti
+  // tabulkách a repozitář je veřejný, takže je ta cesta zavřená natrvalo,
+  // ne dočasně; viz hlavička souboru.
+  //
+  // ZBÝVAJÍ TŘI CESTY A APPKA JE ZKOUŠÍ V TOMHLE POŘADÍ:
+  //
+  //   1. public.smaz_ucet(), funkce v databázi se security definer. Ta
+  //      jediná smaže řádek z auth.users bez servisního klíče: běží
+  //      s právy vlastníka a koho mazat, pozná z auth.uid(), tedy
+  //      z tokenu, ne z argumentu. DNES V DATABÁZI NENÍ. Změřeno
+  //      27. srpna na třech jménech (smaz_ucet, smaz_muj_ucet,
+  //      zadost_o_smazani): všechna tři vrací 404 s kódem PGRST202
+  //      "Could not find the function". Až migrace proběhne, začne být
+  //      mazání skutečné bez jediné změny v appce.
+  //
+  //   2. DELETE /auth/v1/user s přihlášeným tokenem. Cesta /auth/v1/user
+  //      registrovaná JE: DELETE na vymyšlenou cestu vrátí "404 page not
+  //      found", kdežto tahle vrátí 401 no_authorization bez tokenu a 403
+  //      bad_jwt s rozbitým. Co odpoví PLATNÉMU tokenu, se odsud změřit
+  //      nedá, na to je potřeba heslo k živému účtu. Proto je to POKUS,
+  //      ne slib: 2xx znamená smazáno, cokoliv jiného appka mlčky pustí
+  //      dál a netvrdí nic.
+  //
+  //   3. Žádost. Když neuspěje ani jedna cesta, appka NESMÍ říct
+  //      "smazáno". Vrátí slovo 'zadost' a mazaniUctu() k němu dá hotovou
+  //      adresu, předmět i text; obrazovka z toho udělá řádek.
+  //
+  // HESLO SE ŽÁDÁ ZNOVU a není to obtěžování. Mazání účtu je jediná
+  // nevratná věc, kterou appka umí, a odemčený přístroj se dá podat dál.
+  // Heslo jde toutéž cestou jako při přihlášení, tedy se nikam neukládá.
+  // ============================================================
+
+  // Jméno funkce v databázi je SMLOUVA s migrací, ne návrh téhle vrstvy.
+  // Volá se BEZ argumentů schválně: mailProPrezdivku stálo jedno měření
+  // právě na tom, že se klíč v těle páruje na pojmenovaný argument
+  // funkce, a argument, který není, se nemá jak rozejít.
+  var RPC_SMAZANI = '/rest/v1/rpc/smaz_ucet';
+
+  // Komu chodí žádost, když ji server neumí vyřídit sám, a do kdy se
+  // vyřídí. Adresa v repozitáři už je, stojí v měření u mailProPrezdivku,
+  // takže se jí nic nového neodkrývá. Třicet dnů je lhůta, kterou appka
+  // slibuje ČLOVĚKU; drží ji David, ne kód, a proto je to jedno číslo na
+  // jednom místě a ne věta opsaná do tří obrazovek.
+  var SPRAVCE = 'david@dsak.tech';
+  var LHUTA_ZADOSTI = 30;
+
+  /** Co appka o mazání účtu tvrdí. Hotová slova pro obrazovku, která si
+      je nesmí vymýšlet podruhé: dvě pravdy o tom, co se maže, se rozejdou
+      při první opravě. Nic neposílá a na nic nesahá.
+
+      Seznam zustane je stejně důležitý jako smaze. Data v přístroji do
+      Supabase nikdy neodešla (localStorage a IndexedDB, viz oddíl 6
+      zadání), takže je smazání účtu NEODNESE, a slíbit opak by byla ta
+      horší polovina lži: člověk by si myslel, že po sobě uklidil. */
+  function mazaniUctu() {
+    var r = relace() || {};
+    var mail = typeof r.mail === 'string' ? r.mail : '';
+    return {
+      spravce: SPRAVCE,
+      lhuta: LHUTA_ZADOSTI,
+      mail: mail,
+      predmet: 'Smazání účtu Papayai',
+      zprava: 'Žádám o smazání svého účtu v Papayai.\n' +
+        'E-mail účtu: ' + (mail || '(doplň adresu, kterou se přihlašuješ)') + '\n',
+      smaze: [
+        'záznam účtu na serveru, tedy e-mail a heslo',
+        'profil s přezdívkou',
+        'přihlášení na všech přístrojích, ne jen na tomhle'
+      ],
+      zustane: [
+        'data uložená v tomhle přístroji; ta na server nikdy neodešla ' +
+          'a mizí smazáním appky',
+        'nic dalšího: appka o tobě jinde nic nemá'
+      ]
+    };
+  }
+
+  /** Pokus o smazání funkcí v databázi. Splní se true, když server
+      smazání potvrdil, a false, když funkci nemá. Odmítne se českou
+      větou u všeho ostatního: 403 z RLS ani 500 z databáze se nesmí
+      vydávat za "server tuhle cestu nemá", to by byla lež o serveru,
+      který právě odpověděl něco jiného. */
+  function zkusRpc() {
+    return posli(RPC_SMAZANI, {}, { Authorization: 'Bearer ' + token() })
+      .then(function (o) {
+        // 200 i 204: funkce nemusí vracet nic a PostgREST na void
+        // odpovídá prázdným tělem.
+        if (o.ok) return true;
+        return telo(o).then(function (d) {
+          if (o.status === 404) return false;
+          throw vetaZeStavu(o.status, d && d.error_code);
+        });
+      });
+  }
+
+  /** Pokus o smazání přes Auth API. Nikdy se neodmítne a nikdy nemluví:
+      vrací jen true nebo false. Kdyby se z 404 nebo 405 dělala česká
+      věta, člověk by dostal hlášku o cestě, o které v životě neslyšel,
+      místo odpovědi na svou otázku. Tou odpovědí je žádost. */
+  function zkusAuthApi() {
+    return dotaz('DELETE', '/auth/v1/user', null,
+      { Authorization: 'Bearer ' + token() }
+    ).then(function (o) { return !!o.ok; }, function () { return false; });
+  }
+
+  /** Smazání účtu. Splní se JEDNÍM ZE DVOU SLOV, nikdy ne mlčky:
+
+        'smazano'  server smazání potvrdil a trezor je prázdný
+        'zadost'   server tuhle cestu nemá, NIC SE NESMAZALO a člověk
+                   o smazání musí požádat; text k tomu drží mazaniUctu()
+
+      Odmítne se chybou, jejíž .message JE hotová česká věta, stejně jako
+      u prihlas(). Dvě slova místo jednoho jsou tvar z obnov(): rozdíl
+      mezi "hotovo" a "tudy to nejde" není chyba, jsou to dvě různé
+      pravdy a obě se musí říct nahlas.
+
+      POŘADÍ JE OBRÁCENÉ NEŽ U ODHLÁŠENÍ, a je to schválně. odhlas() maže
+      trezor DŘÍV, než se ptá serveru, protože slibuje jen smazání
+      z tohohle přístroje. Tady se trezor maže AŽ POTOM, co server
+      odpoví: dokud účet stojí, musí se do něj člověk umět vrátit. */
+  function smazUcet(heslo) {
+    var r = relace();
+    if (!r || !r.obnova) {
+      return Promise.reject(chyba('Nejsi přihlášený. Smazat jde jedině účet, ' +
+        'do kterého jsi přihlášený.', true));
+    }
+    var adresa = String(r.mail || '');
+    if (!adresa) {
+      return Promise.reject(chyba('Appka nezná adresu tvého účtu. Odhlas se, ' +
+        'přihlas se e-mailem a zkus to znovu.', true));
+    }
+    var tajne = String(heslo == null ? '' : heslo);
+    if (!tajne) {
+      return Promise.reject(chyba('Napiš heslo. Mazání účtu je nevratné, tak ' +
+        'se appka ptá, jestli u přístroje stojíš ty.', true, 'validation_failed'));
+    }
+    if (!poSiti()) {
+      return Promise.reject(chyba('Na server se nedá dosáhnout. ' +
+        'Zkontroluj připojení.', true));
+    }
+    // Heslo znovu, a je to zároveň čerstvý token: ten v trezoru může být
+    // hodinu starý, kdežto mazání je jediná nevratná věc v appce. Špatné
+    // heslo tady končí toutéž větou jako na přihlašovací obrazovce,
+    // protože jde toutéž tabulkou VETY.
+    return heslem(adresa, tajne).then(function () {
+      return zkusRpc();
+    }).then(function (hotovo) {
+      if (hotovo) return true;
+      return zkusAuthApi();
+    }).then(function (hotovo) {
+      if (!hotovo) return 'zadost';
+      smaz();
+      duvodStavu = 'smazano';
+      return 'smazano';
+    }, chybaSite);
+  }
+
+  // ============================================================
   // ODKAZ Z MAILU
   //
   // Supabase po kliknutí na odkaz neposílá tokeny v těle odpovědi ani
@@ -872,6 +1042,8 @@ window.Etalon = window.Etalon || {};
     prihlas: prihlas,
     obnov: obnov,
     odhlas: odhlas,
+    smazUcet: smazUcet,
+    mazaniUctu: mazaniUctu,
     stavServeru: stavServeru,
     posliPotvrzeni: posliPotvrzeni,
     posliObnovu: posliObnovu,

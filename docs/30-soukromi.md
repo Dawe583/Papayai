@@ -1,0 +1,390 @@
+# Zásady soukromí Papayai
+
+27. srpna 2026. Plní položky B1 a B2 z `docs/29-appstore.md`, oddíl 4.
+Bez nich se odeslání do App Store nedá dokončit: pole s adresou zásad je
+v App Store Connect povinné a Guideline 5.1.1(i) chce k tomu ještě odkaz
+UVNITŘ appky. V repozitáři do téhle chvíle nebylo ani jedno.
+
+Dokument má dvě půlky. První je česky a je pro nás: co se změřilo, kde
+to v kódu stojí a co zbývá na Davida. Druhá je anglický text zásad slovo
+od slova tak, jak stojí na obrazovce v appce. Obojí musí říkat totéž;
+dva různé texty téhož slibu se rozejdou a rozejdou se tiše.
+
+## 1. Nic z toho není opsané ze vzoru
+
+Vzorové zásady soukromí popisují analytiku, reklamní partnery a cookies
+třetích stran. Papayai nemá ani jedno a text, který by to tvrdil, by byl
+nepravdivý ve prospěch appky, tedy přesně ten druh nepřesnosti, který
+recenzent hledá. Každá věta níž proto stojí na přečteném kódu a nese
+soubor a řádek.
+
+### Co přístroj OPOUŠTÍ
+
+| co | kam | kde se to změřilo |
+| --- | --- | --- |
+| e-mailová adresa účtu | Supabase Auth | `preview/ucet.js:166`, `mail` z `odpoved.user.email` |
+| id účtu (UUID) | Supabase Auth | `preview/ucet.js:167`, `uid` z `odpoved.user.id` |
+| přístupový a obnovovací token | Supabase Auth | `preview/ucet.js:162` a `:163` |
+| provozní data do jedenácti tabulek | Supabase REST | `preview/sklad.js`, hlavička, MAPOVÁNÍ KOLEKCÍ NA TABULKY |
+| firemní nastavení, sedm klíčů plus `data` | tabulka `firma` | `firmaNahoru()`, `preview/sklad.js:547` |
+| přezdívka, jméno a účet na GitHubu | tabulka `profily` | `profilNahoru()`, `preview/sklad.js:606` |
+
+Jedenáct tabulek, do kterých sklad píše, je vyjmenovaných v hlavičce
+`preview/sklad.js`: `klienti`, `zakazky`, `platby`, `sliby`, `zapisy`,
+`nabidky`, `naklady`, `rozhodnuti`, `checklisty`, `firma` a `profily`.
+Tabulky `tym` a `nalezy` se JEN ČTOU a vynucuje to RLS z migrace 0001
+(`supabase/migrations/0001_zaklad.sql:326` a `:327`).
+
+Heslo mezi tím není a nikde se neukládá. Drží se v argumentu po dobu
+jednoho volání, odejde do těla dotazu a víc se ho nikdo nedotkne; říká
+to hlavička `preview/ucet.js` a potvrzuje to trezor, do kterého se
+zapisuje jen tvar `{ token, obnova, platnost, mail, uid, kdy }`.
+
+**Data jsou týmová, ne osobní.** RLS z migrace 0001 dává přihlášenému
+členovi týmu na provozní tabulky `for all using (public.je_nas())`, tedy
+každý na seznamu povolených vidí a mění všechno. Sloupec, který by řekl
+"tenhle řádek je Maxův", ve schématu není. Plyne z toho věta v zásadách
+o tom, co se maže na požádání a co ne: účet ano, knihy firmy ne.
+
+### Co v přístroji ZŮSTÁVÁ
+
+Osm klíčů v localStorage. Změřeno 26. srpna nad `preview/*.js`
+a `preview/moduly/*.js`, tedy nad tím, co jde do sestavení:
+
+| klíč | co v něm je | kde vzniká |
+| --- | --- | --- |
+| `etalon-data` | kopie provozních dat | `preview/data.js:30` |
+| `etalon-ucet` | relace, tedy oba tokeny a mail | `preview/ucet.js:97` |
+| `etalon-gh` | tokeny GitHubu, jeden na člověka | `preview/gh.js:90` |
+| `etalon-povel` | četnost povelů v paletě | `preview/povel.js:177` |
+| `etalon-sklad-zaloha` | záloha před prvním srovnáním | `preview/sklad.js:239` |
+| `etalon-osivo-zaloha` | záloha před migrací 8 | `preview/data.js:738` |
+| `etalon-cenatyp-zaloha` | záloha před migrací 9 | `preview/data.js:868` |
+| `etalon-hodiny-zaloha` | záloha před migrací 10 | `preview/data.js:909` |
+
+K tomu IndexedDB: databáze `etalon`, sklad `stav`, klíč `etalon-data`
+(`preview/data.js:503` az `:504`). To je autoritativní místní kopie,
+localStorage je druhá kopie pro rychlý start.
+
+Nahoru NEJDE přístrojová část nastavení a je to napsané v hlavičce
+skladu jmenovitě: skin, zvuk, plochy, zámek, světlo, mikrofon, sloty,
+vypnuté moduly, probuzeno, uvidel, naselUpravy a ja. Připojení
+k LAutomation (adresa projektu a jeho klíč) taky ne, a dá se to ověřit
+na jednom místě: `firmaNahoru()` v `preview/sklad.js:547` posílá sedm
+pojmenovaných klíčů plus `data` se čtyřmi dalšími a `lautomation` mezi
+nimi není.
+
+### Kam appka vůbec může sáhnout
+
+Tři hostitelé, žádný čtvrtý. Ověřeno vypsáním všech `https://` adres
+ze zdrojů, které jdou do sestavení:
+
+1. `bsjsrzrdryrltjoobqdv.supabase.co`, účet a data (`preview/ucet.js:78`).
+2. `api.github.com`, a jedině s tokenem, který někdo ručně vložil
+   (`preview/gh.js`). Appka tam čte, nezapisuje.
+3. Projekt LAutomation, jehož adresu si člověk vyplní sám v Settings.
+   JEN PRO ČTENÍ, což je zapsané v hlavičce
+   `preview/moduly/96-lautomation.js` a platí i pro tuhle vlnu.
+
+Analytika, reklamní SDK, hlásič pádů ani CDN v appce nejsou. Celý obsah
+je v jednom souboru, který se s appkou nasazuje, takže žádná obrazovka
+nepotřebuje k vykreslení nikoho třetího. Polohu, kontakty, fotky,
+fotoaparát ani notifikace appka nežádá; notifikace se podle oddílu 5
+zadání schválně nepřidávají.
+
+### Mikrofon, a proč o něm zásady MUSÍ mluvit
+
+Dvě různá volání, každé s jiným dosahem:
+
+* `navigator.mediaDevices.getUserMedia({ audio: true })`
+  (`preview/pohyb.js:806`) krmí ukazatel hlasitosti. Proud se zavírá
+  hned po puštění medailonu (`zavri()` o pár řádků výš) a nikam nejde.
+* `SpeechRecognition` nebo `webkitSpeechRecognition`
+  (`preview/moduly/30-zapis.js:295`). Tohle je služba PROHLÍŽEČE, ne
+  naše: v Safari a v Chrome se řeč rozpoznává mimo appku a řídí se
+  pravidly Applu, respektive Googlu. Zamlčet to nejde a v anglickém
+  textu níž to stojí větou.
+
+Zvuk se do souboru nenahrává. V modulu není ani jedno volání
+`MediaRecorder` a ani jeden `Blob`; ukládá se jen přepsaný text.
+
+### Jak dlouho se to drží
+
+* Přístupový token má strop jeden den (`STROP_PLATNOSTI` v
+  `preview/ucet.js:104`) a obnovuje se pět minut před koncem
+  (`PRED_KONCEM`, `:109`). Obnovovací token platí, dokud se člověk
+  neodhlásí nebo dokud ho server neodmítne.
+* Mazání záznamu v appce je MĚKKÉ. Řádek zůstane v Supabase s příznakem
+  `smazano` (sloupec zakládá `supabase/migrations/0001_zaklad.sql`
+  u osmi tabulek), protože jinak by se ostatní přístroje o smazání
+  nedozvěděly. Sám od sebe nezmizí.
+* Nic dalšího nevyprší samo. Žádná migrace nezakládá úlohu, která by
+  data po čase promazávala.
+* Odhlášení maže trezor z přístroje dřív, než se ptá serveru
+  (`smaz()`, `preview/ucet.js:201`). Kopie v Supabase se tím nedotkne.
+
+## 2. Co tenhle dokument NEŘEŠÍ
+
+Položka B6 zadání, tedy mazání účtu z appky podle Guideline 5.1.1(v),
+je práce v `preview/ucet.js` a dělá ji někdo jiný. Zásady proto dnes
+říkají pravdu, jaká je: smazání se žádá mailem. Až B6 doběhne, patří
+sem věta o tlačítku a text obrazovky se musí opravit s ní, jinak bude
+appka slibovat cestu, kterou nenabízí, nebo naopak nabízet cestu, o
+které zásady mlčí.
+
+## 3. Kde je odkaz v appce
+
+Obrazovka je `preview/screens/43-soukromi.html`, v sestavení pod jménem
+pohledu `soukromi`. Zaregistrovaná je na dvou místech v
+`preview/build.py`: v seznamu `OBRAZOVKY` a v sekci galerie `Frame`
+vedle Prvního spuštění, Dat a Settings.
+
+Cesta do ní vede z hlavní nabídky, řádkem pod mřížkou modulů
+(`preview/screens/02-nabidka.html`). **Není to modul** a jsou pro to
+tři měřené důvody:
+
+1. Mřížku modulů appka překresluje z `Etalon.data.MODULY`
+   (`kresliNabidku()` v `preview/moduly/50-system.js`), takže cokoliv
+   uvnitř `.mods` se při prvním vykreslení přepíše.
+2. Modul jde v úpravě nabídky vypnout a vypnutý z rozcestníku zmizí.
+   Odkaz na zásady, který jde vypnout, u recenze nemusí být.
+3. Rozcestník vede na místa, kam se chodí pracovat. Zásady jsou totéž
+   co Data a Připojení, tedy věc za jedním ťuknutím z rámu.
+
+Obrazovka nemá modul v `preview/moduly/` a mít ho nemá: je to jediný
+text v appce, který se nemění podle dat. `vykresli()` v
+`preview/app.js:870` obrazovku bez modulu nakreslí rovnou ze značek.
+
+Brána `ios/Papayai/store.py`, oddíl 9, tohle hlídá. Před touhle prací
+hlásila `sestavená appka zmiňuje zásady soukromí na 0 řádcích` a
+`žádný soubor v preview/ zásady nezmiňuje`. Po ní hlásí 6 řádků
+v `index.html` a celý běh brány spadl z 2 nálezů z 21 ověření na 1.
+
+**Co ten jeden řádek v nabídce stál, změřeno.** Rozcestník je jediná
+obrazovka, na kterou tahle práce sáhla mimo vlastní soubor, a odkaz
+tam není zadarmo. Pravidlo 3 zadání počítá svislé osy, tedy hodnoty x,
+na kterých stojí aspoň dva kusy inkoustu. Text odkazu stojí na témže x
+jako text tlačítka Upravit nabídku (obojí `.q-btn.holy`, výplň 8 bodů),
+takže z osamělé hodnoty se stala dvojice a brána kompozice napočítá na
+1920 sedm os proti šesti. Na 402 a 1440 se číslo nemění. Zkoušené jiné
+polohy stály přesně jednu osu taky, jen na jiné šířce: odkaz v řádku
+vedle tlačítka úpravy posunul 1440 z osmi na devět, odkaz zarovnaný na
+osu obsahu (bez levé výplně) posunul obojí. Osa se tedy neušetří, dá se
+jen vybrat, kde se zaplatí, a nejlevnější je 1920. Rozcestník laťku pěti
+os nesplňuje ani bez odkazu (osm na 1440, šest na 1920); srovnat to je
+práce na celé obrazovce, ne na jednom tlačítku.
+
+Pozor na jednu věc, která se stala během téhle vlny: rohatka v
+`preview/kompozice.js` se mezitím přepsala (`KOMPOZICE_ZNOVU=1`) a
+zapekla si mezistav, ve kterém odkaz stál v řádku vedle tlačítka úpravy.
+Nese proto u rozcestníku na 1440 devět os, kdežto sestavená appka jich
+má osm. Rohatka je o jednu volnější, než má být, a patří přeměřit.
+
+## 4. Co zbývá na Davida
+
+**Adresa do App Store Connect.** Pole Privacy Policy URL chce veřejnou
+stránku, na kterou se dá kliknout bez přihlášení.
+
+Adresa `https://<doména appky>/#soukromi` se na první pohled nabízí a
+NEFUNGUJE. Stojí to v `preview/app.js:2578`: `prvniPohled()` se na
+fragment adresy podívá teprve tehdy, když nejde o první spuštění.
+Změřeno nad sestavenou appkou, ne jen přečteno: v čerstvém profilu
+prohlížeče vede `index.html#soukromi` na pohled `uvod`, ve druhém
+otevření téhož profilu už na `soukromi`. Recenzent, který appku otevře
+poprvé, by tedy skončil na Prvním spuštění a zásady by nikdy neuviděl. Do pole proto patří obyčejná veřejná stránka.
+Nejlevnější je tenhle soubor v repozitáři: repozitář je veřejný, GitHub
+markdown vykreslí a adresa se nemění. Kdo chce hezčí, vystaví anglický
+text z oddílu 5 jako statickou stránku na doméně appky.
+
+Ať se vybere cokoliv, adresa musí být na obou místech stejná: v poli
+v obchodě a v tomhle dokumentu.
+
+**Kontaktní adresa.** V textu stojí `david@dsak.tech`, tedy adresa
+účtu, který v projektu už existuje (`docs/16-backlog.md:684`). Když se
+má žádost o smazání chodit jinam, mění se to na dvou místech naráz:
+tady a v `preview/screens/43-soukromi.html`.
+
+**Jeden řádek v cizí bráně.** `preview/check.js` drží mapu `VYJIMKY`,
+tedy seznam obrazovek, které se v rámečku galerie schválně rolují,
+s důvodem u každé. Zásady v ní zatím nejsou, takže je brána hlásí jako
+jedinou problémovou obrazovku z sedmatřiceti: v rámečku 874 bodů jim
+přetéká 3724 bodů. Není to vada, právní text je dlouhý z podstaty a
+v appce se plocha roluje jako všude jinde (brána vrací nulu a chyby
+v konzoli hlásí žádné). Patří tam řádek s tímhle důvodem a napsat ho
+má ten, kdo `check.js` vlastní; sahat do cizího souboru kvůli vlastní
+obrazovce se v téhle vlně nesmí.
+
+**Kdy text zestárne.** Zásady mluví o tom, co appka DĚLÁ. Každá změna,
+po které z přístroje odchází něco nového, je změna téhle stránky, a to
+platí i pro věci, které se tváří jako drobnost: nový sloupec v tabulce,
+nová tabulka, nový hostitel v `fetch`, nová systémová služba. Nejlevnější
+kontrola je ta z oddílu 1: vypsat všechny `https://` adresy ze zdrojů
+sestavení a projít `firmaNahoru()`.
+
+## 5. Anglický text, slovo od slova
+
+Tohle je obsah obrazovky `43-soukromi.html`. Anglicky proto, že appka
+je anglicky (`docs/21-slovnik.md`).
+
+---
+
+### Privacy Policy
+
+Last updated August 26, 2026.
+
+Papayai is a workbench for one small team. It runs in the device and
+keeps a copy of the team's records in one Supabase project. This page
+says what leaves the device, what never does, how long it is kept and
+how to have it deleted.
+
+**In short.** To Supabase: the account and the team's records. In the
+device: settings and tokens. Tracking: none. Deletion: david@dsak.tech.
+
+#### What leaves this device
+
+Only after you sign in, and only to Supabase. Signing in takes an
+e-mail address (or a nickname) and a password. There is no sign-up
+inside the app.
+
+Your e-mail address and your account id, both handed back by Supabase
+when you sign in, and the two tokens of that session. The password
+itself is held for the length of one request and is never stored, never
+written to a log and never carried into a backup.
+
+The team's working records, written into eleven tables: clients, jobs,
+payments, promises, notes, proposals, costs, decisions, checklists,
+company settings and your own profile row, which holds your nickname,
+your display name and your GitHub handle. Whatever you type into a
+client, a note or a proposal goes up with it, including names,
+addresses and free text about people outside the team.
+
+Nothing else. The device half of Settings, the GitHub token and the
+Automation connection stay behind on purpose and the app has no code
+that would send them.
+
+#### What never leaves this device
+
+The app keeps its own copy of everything in IndexedDB, in a database
+named etalon, and mirrors it into localStorage under eight keys: the
+working data, the session, the GitHub tokens, how often each command is
+used, and four backups written before a data migration.
+
+The GitHub token is one of those keys. It is stored per person, it goes
+only to GitHub, and it is never written back out to the screen, not
+even shortened.
+
+The Automation connection, that is the project address and its key, is
+typed in Settings and stays in the device with the rest of the device
+settings: the skin, sound, locks, dock slots and which modules are
+switched on.
+
+Signing out deletes the session from this device before it even asks
+the server, so the promise holds with a dead network. It does not touch
+the copy in Supabase.
+
+#### The three servers this app can reach
+
+Supabase holds the account and the team's records. It is the only place
+the app writes to, and it only lets in an address that is on the team's
+list.
+
+The GitHub API is asked for the team's activity, and only after someone
+pastes a personal token. The app reads there and writes nothing.
+
+The Automation project is one you point the app at yourself. It is read
+only: the app never writes there and never starts anything there. It
+reads a queue of prospects, with the name, the title and the LinkedIn
+address that the project already holds, and shows it to you.
+
+That is the whole list. There is no analytics, no advertising, no crash
+reporter and no content delivery network. The app is one file that
+ships inside the app, so no screen needs a third party to draw itself.
+Location, contacts, camera, photos and push notifications are not used
+at all and the app asks for none of them.
+
+#### Microphone and dictation
+
+Holding the medallion records a note. The microphone is used for two
+things while you hold it: the level meter that shows the app is
+listening, and, where the browser offers it, turning speech into text.
+The stream is closed the moment you let go.
+
+Speech to text is the browser's own service, not ours. In Safari and in
+Chrome that means what you say is handled by Apple's or Google's
+recognition service under their own terms. Papayai gets back the text,
+saves the text, and never records the audio to a file.
+
+#### How long it is kept
+
+The session lasts until you sign out or until the server refuses it.
+The short-lived half of it is capped at one day and is renewed five
+minutes before it runs out.
+
+Deleting a record inside the app is a soft delete: the row stays in
+Supabase with a deleted flag, so that the other devices learn the
+record is gone. It is not erased on its own and it stays until someone
+erases it in the database.
+
+Nothing else expires by itself. The records stay for as long as the
+account does. Clearing the site data, or deleting the app, wipes the
+copy in the device and leaves the copy in Supabase where it is.
+
+#### How to have it deleted
+
+Write to david@dsak.tech from the address the account uses and ask for
+it. Deleted are the account itself, that is the e-mail address and the
+id behind it, the profile row that carries your name, and the session.
+
+The working records are the firm's books and belong to the team, not to
+one person, so they are not deleted with one account. They go when the
+whole workspace goes, and that can be asked for at the same address.
+
+Papayai is run by David and david@dsak.tech is the address to write to
+about anything on this page.
+
+---
+
+## 6. Kompozice obrazovky, naměřeno
+
+Brána `preview/kompozice.js` nad sestavenou appkou, obě skiny, tři
+šířky. Pořadí čísel je 402, 1440, 1920.
+
+| pravidlo | laťka | naměřeno |
+| --- | --- | --- |
+| 1 proximita | poměr >= 1,0 se hranicí | neměří se, plocha je na obrazovce jediná |
+| 2 žebřík | nula mezer mimo žebřík | 0, 0, 0 |
+| 3 osy | <= 5 os, nula téměř-os | 3, 3, 3 osy a 0, 0, 0 téměř-os |
+| 4 číslice | 100 procent tabulkových | 100, 100, 100 |
+| 5 rastr | <= 6 velikostí a prokladů | 3 velikosti, 5 prokladů |
+| 5 rastr 4 | nula prokladů mimo násobek 4 | 1, 1, 1 |
+| 6 dotyk | nula cílů pod 44 bodů | 0, 0, 0 |
+| 7 hustota | 12 az 55 procent okna | 28,9, 17,1 a 12,8 |
+| 8 rádius | <= 3 rádiusy | 1, 1, 1 |
+| 9 stín | <= 5 receptů | 1, 1, 1 |
+| 10 okraje | rozdíl <= 1 bod | 0, 20, 20 |
+| 10 díra | <= 72 bodů | 40, 40, 40 |
+
+Dvanáct ze čtrnácti měření je pod laťkou. Zbylá dvě nese appka všude,
+ne tahle obrazovka:
+
+* **proklad mimo rastr 4** je `.lbl` z knihovny, `1.45` na písmu 12
+  bodů, tedy 17,4 (`preview/etalon.css:1337`). Opravit se to smí jedině
+  v knihovně, protože `.lbl` stojí na každé obrazovce v appce: v rohatce
+  brány má aspoň jeden proklad mimo rastr 4 všech 33 obrazovek.
+* **rozdíl okrajů 20 bodů na stole** stojí v rohatce brány přesně
+  u jedenadvaceti obrazovek z třiatřiceti na šířce 1440, tedy je to
+  vlastnost plochy na stole, ne tahle stránka.
+
+Tři čísla, která si zaslouží zápis, protože je změnila práce na téhle
+obrazovce a byla by škoda je hledat znovu:
+
+1. Bez `.deska-bok` se plocha na stole vůbec nemění v mřížku
+   (`preview/app.css:847`), obrazovka zůstane ve sloupci `--celo`
+   a rozdíl okrajů na 1920 je **1148 bodů**, tedy nejhorší číslo
+   pravidla 10 v celé appce. S bokem je z toho **20**.
+2. Bok bez `grid-row: span` sedne do prvního řádku mřížky a nafoukne
+   ho na svou výšku: díra mezi hlavičkou a nadpisem je pak **229,2
+   bodu** proti stropu 72. Se `span 4` je **40**.
+3. `span 3` místo `span 4` opraví díru jen na 59,1 a rozbije žebřík
+   na dvě hodnoty mimo (59,0 a 51,0). Čtyřka je počet řádků, které bok
+   opravdu překrývá, tedy hlavička, nadpis, datum a úvod.

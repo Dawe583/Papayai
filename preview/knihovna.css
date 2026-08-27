@@ -31,10 +31,13 @@
    napsané, čí tvar se vzal a proč, ne průměr obou.
 
    CO SE ZE ZDROJŮ VĚDOMĚ NEPŘEBÍRÁ. Tři věci:
-     * MUI shape.borderRadius 4. Smlouva o tokenech bere rádiusy
-       z HeroUI default-layout.js:43 az 47, tedy 8, 12 a 14, a čtvrtá
-       hodnota by z nich udělala čtyřstupňovou stupnici s krokem 4.
-       Kde MUI kreslí 4 (bublina, kostra, segment), kreslí se tady 8.
+     * MUI shape.borderRadius 4 a s ním celá stupnice rádiusů. Do vlny 9
+       si knihovna brala z tokenů tři nepilulkové hodnoty (8, 12, 16)
+       a byla to čtyřstupňová stupnice s krokem 4, tedy přesně to, co
+       doktrína zakazuje: naměřeno sedm rádiusů na Cash proti třem
+       povoleným. Od vlny 9 nese knihovna jediný základ --r-m a k němu
+       pilulku, viz oddíl TŘI RÁDIUSY níž. Kde MUI kreslí 4 (bublina,
+       kostra, segment), kreslí se tady 12.
      * Vlastní barvy stavů. Hover, vybráno a zaostření se kreslí krytím
        z tokenů --dotek, --vybrano a --zaostreno, tedy vrstvou nad
        plochou, ne druhou sadou barev. MUI to dělá stejně
@@ -191,6 +194,41 @@
    prohlížeč nese sám. Kdo ho najde v preview/screens, ať ho smaže.
    Patří do preview/knihovna.html a do bran, nikam jinam.
    ============================================================ */
+
+/* ============================================================
+   TŘI RÁDIUSY, A PROČ PRÁVĚ TŘI
+
+   Naměřeno v Chromiu nad sestavenou appkou, 68 obrazovek (34 pohledů
+   na 402 a na 1440 bodech): sedm různých rádiusů na Cash, šest na
+   Vyhledávání, na Kalendáři a v Knihovně. Doktrína (docs/29-appstore.md,
+   pravidlo 8) povoluje tři: základ, pilulku a kruh. Pro srovnání
+   Vercel má 4, Tailwind 5, Radix 7, MUI 9.
+
+   Z těch sedmi nesla knihovna čtyři hodnoty naráz: --r-s 8, --r-m 12,
+   --r-l 16 a --r-plny. Bylo to čtyřstupňové schodiště, ne tvarosloví:
+   tlačítko mělo 8 v malé, 12 ve střední a 16 ve velké velikosti, takže
+   tři velikosti jedné součástky vedle sebe daly tři rádiusy.
+
+   OD VLNY 9 MÁ KNIHOVNA JEDEN ZÁKLAD. Základ je --r-m, tedy 12, a bere
+   ho všechno, co není pilulka ani kruh. Dvanáct proto, že ho už nesla
+   nadpoloviční většina součástek (25 zápisů proti 20 s osmičkou a 12
+   se šestnáctkou), takže se sjednocením hne nejmíň kresby.
+
+   PILULKA A KRUH JSOU TÝŽ ZÁPIS, --r-plny. V prohlížeči je to jedna
+   hodnota (9999), takže se do počtu na obrazovku počítají jako jedna;
+   liší se poměrem stran prvku, ne rádiusem. Čtyři místa, která pilulku
+   psala číslem, ji teď píšou tokenem: odznak 10 na výšce 20, tečka
+   odznaku 4 na 8, široké plovoucí tlačítko 24 na výšce 48
+   a stránkovací číslo 16 na výšce 32. Všechna čtyři čísla byla přesně
+   půlka výšky, tedy pilulka zapsaná ručně.
+
+   KRÁTKÝ PRVEK SI DVANÁCT ZKRÁTÍ SÁM. Prohlížeč rádius úměrně sníží,
+   když součet dvou sousedních přeroste stranu (CSS Backgrounds 5.3),
+   takže klávesa 20 na 24 dostane 10 a vyjde z ní pilulka. Je to táž
+   deklarace, tedy pořád jedna hodnota v souboru.
+
+   JEDINÁ VÝJIMKA JE ZAŠKRTÁVÁTKO a stojí u ní naměřený důvod
+   u .q-zatrzitko níž. ============================================================ */
 
 /* ============================================================
    SPOLEČNÝ ZÁKLAD
@@ -435,8 +473,8 @@
    nesplňují 44, takže z balíčku zůstává odsazení do stran a velikost
    písma, a výšku drží dotyk. Velké tlačítko má 48, tedy nad 44, a to se
    respektuje. */
-.q-btn.mala { padding: 4px 12px; font-size: var(--t6); line-height: var(--t6-lh); border-radius: var(--r-s); }
-.q-btn.velka { min-height: 48px; padding: 8px 24px; font-size: var(--t4); line-height: var(--t4-lh); border-radius: var(--r-l); }
+.q-btn.mala { padding: 4px 12px; font-size: var(--t6); line-height: var(--t6-lh); border-radius: var(--r-m); }
+.q-btn.velka { min-height: 48px; padding: 8px 24px; font-size: var(--t4); line-height: var(--t4-lh); border-radius: var(--r-m); }
 .q-btn.siroky { width: 100%; }     /* HeroUI button.js:384, w-full */
 
 /* Kruhové tlačítko s ikonou, MUI IconButton. HeroUI to řeší jinou cestou
@@ -508,7 +546,8 @@
 .q-fab.je-najeti { box-shadow: var(--e-8); }
 .q-fab.mala { width: 40px; height: 40px; }
 .q-fab.stredni { width: 48px; height: 48px; }
-.q-fab.siroka { width: auto; height: 48px; padding: 0 16px; border-radius: 24px; }
+/* Dvacet čtyři na výšce 48 je pilulka psaná číslem, viz tři rádiusy. */
+.q-fab.siroka { width: auto; height: 48px; padding: 0 16px; border-radius: var(--r-plny); }
 .skin-noc .q-fab { box-shadow: none; }
 
 /* ============================================================
@@ -652,7 +691,9 @@
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
-  border-radius: 10px;
+  /* Desítka na výšce 20 byla pilulka zapsaná číslem. Tokenem se kreslí
+     totéž a v počtu rádiusů na obrazovku ubyla jedna hodnota. */
+  border-radius: var(--r-plny);
   background: var(--pozor);
   color: var(--pozor-tuz);
   font-size: var(--t6);
@@ -661,7 +702,8 @@
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-.q-odznak > .znak.bod { min-width: 8px; width: 8px; height: 8px; padding: 0; border-radius: 4px; }
+/* Tečka je 8 na 8 se čtyřkou, tedy kruh psaný číslem. Teď tokenem. */
+.q-odznak > .znak.bod { min-width: 8px; width: 8px; height: 8px; padding: 0; border-radius: var(--r-plny); }
 .q-odznak > .znak.akcent { background: var(--akcent); color: var(--akcent-tuz); }
 .q-odznak > .znak.uspech { background: var(--uspech); color: var(--uspech-tuz); }
 .q-odznak > .znak.tise { background: var(--plocha-3); color: var(--ink); }
@@ -743,7 +785,7 @@
    stupeň místo toho z MUI. */
 .q-papir {
   background: var(--plocha-1);
-  border-radius: var(--r-l);
+  border-radius: var(--r-m);
   color: var(--ink);
 }
 .q-papir.hl0 { box-shadow: none; border: var(--w-s) solid var(--rule-d); }
@@ -773,7 +815,7 @@
 .q-karta {
   display: flex;
   flex-direction: column;
-  border-radius: var(--r-l);
+  border-radius: var(--r-m);
   background: var(--plocha-1);
   color: var(--ink);
   overflow: hidden;
@@ -818,6 +860,15 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
    není v žebříku tvarů brány shoda.js (měří komponenty na obrazovkách,
    kde stojí), ale laťky prázdna a přetečení ve stul.js ano, měřeno
    po změně, nula problémů. */
+/* PRAVIDLO 1 NA KARTĚ SE ODSUD NESPRAVÍ, a stojí za tím číslo.
+   Naměřeno na Radaru na 402 bodech: dvě karty 8,8 bodu od sebe, obsah
+   24,6 bodu od hrany, tedy poměr 0,36 proti laťce 1,0 u plochy
+   s hranicí. Ubrat odsazení zpátky na 12 na všech stranách (stav před
+   vlnou 5A) zvedne poměr na 0,70 a pořád je pod laťkou, zato zruší
+   rozhodnutí, které si vlna 5A změřila. Na 0,98 se karta dostane
+   zvětšením VNĚJŠÍ mezery ze 16 na 24, a to je jediný řádek
+   v etalon.css (.deska-bok > .q-karta + .q-karta, dnes var(--s2)),
+   tedy cizí soubor. Zapsáno sem, aby se to hledalo u karty. */
 .q-karta-telo { padding: 20px 16px 24px; flex: 1; }
 .q-karta-telo > :last-child { margin-bottom: 0; }
 .q-karta-pata { display: flex; align-items: center; gap: var(--u); padding: 8px 12px; }
@@ -882,7 +933,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   gap: 12px;
   min-height: 48px;
   padding: 6px 16px;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: var(--ink);
   color: var(--plocha-1);
   font-size: var(--t5);
@@ -1005,7 +1056,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   min-height: 36px;
   padding: 4px 12px;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: none;
   color: var(--ink-3);
   font: inherit;
@@ -1036,7 +1087,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   bottom: 4px;
   left: var(--tab-x, 4px);
   width: var(--tab-w, 33%);
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: var(--plocha-1);
   box-shadow: var(--e-1);
   transition: left var(--t-ovladac) var(--ease-out),
@@ -1340,9 +1391,9 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   background: var(--dotek);
   animation: q-puls 2s ease-in-out 0.5s infinite;
 }
-.q-kostra.text { height: 1.2em; border-radius: var(--r-s); transform: scale(1, 0.6); }
+.q-kostra.text { height: 1.2em; border-radius: var(--r-m); transform: scale(1, 0.6); }
 .q-kostra.kolo { border-radius: var(--r-plny); }
-.q-kostra.obdelnik { border-radius: var(--r-s); }
+.q-kostra.obdelnik { border-radius: var(--r-m); }
 /* Kostra za CELY RADEK SEZNAMU. Není to nová varianta, je to ta, kterou
    appka kreslí od vlny 8: LAutomation čeká na cizí REST a místo řádků
    drží tři takové obdélníky (screens/38-automation-leads.html:61 a
@@ -1441,6 +1492,16 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   flex: none;
   padding: 0;
   border: var(--w-m) solid var(--ink-3);
+  /* JEDINÁ VÝJIMKA ZE TŘÍ RÁDIUSŮ, a je to výjimka o významu, ne
+     o vkusu. Kresba je 20 na 20 (viz výš) a základ 12 se na ní podle
+     CSS Backgrounds 5.3 zkrátí faktorem 20 ku 24, tedy na 10, což je
+     přesně půlka strany: ze zaškrtávátka se stane kolečko a od
+     rádiového tlačítka o řádek níž se nedá rozeznat. Naměřeno
+     v Chromiu porovnáním obrázků: výřez 24 na 24 kolem čtverce 20 na 20
+     s rádiusem 12 vyšel bajt po bajtu STEJNÝ jako týž čtverec s rádiusem
+     9999, tedy jako kruh. S osmičkou se liší.
+     Osmička je nejbližší hodnota, která se nezkracuje (8 a 8 je 16,
+     tedy míň než 20), a je to jediné místo v knihovně, kde stojí. */
   border-radius: var(--r-s);
   background: none;
   cursor: pointer;
@@ -1534,7 +1595,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   left: var(--hodnota, 0%);
   transform: translateX(-50%);
   padding: 2px 6px;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: var(--ink);
   color: var(--plocha-1);
   font-size: var(--t6);
@@ -1752,7 +1813,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   min-height: var(--dotyk);
   padding: 6px 12px;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: none;
   color: var(--ink);
   font: inherit;
@@ -1764,7 +1825,9 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 .q-nabidka-polozka.je-najeti { background: var(--dotek); }
 .q-nabidka-polozka[aria-selected="true"] { background: var(--vybrano); }
 .q-nabidka-polozka.pozor { color: var(--pozor-tich-tuz); }
-.q-nabidka-polozka .zkratka { margin-left: auto; padding: 1px 4px; border-radius: 4px; font-size: var(--t6); color: var(--ink-3); }
+/* Čtyřka byla pátá hodnota rádiusu v knihovně a nesla ji jediná
+   součástka. Základ se na výšce 22 zkrátí na 11, tedy pilulka. */
+.q-nabidka-polozka .zkratka { margin-left: auto; padding: 1px 4px; border-radius: var(--r-m); font-size: var(--t6); color: var(--ink-3); }
 
 /* ============================================================
    DROBEČKY, STRÁNKOVÁNÍ, KROKY
@@ -1780,9 +1843,11 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 .q-drobky [aria-current="page"] { color: var(--ink); }
 
 /* Stránkování. MUI PaginationItem.js:71 az :73: nejmenší šířka 32,
-   rádius 16, odsazení 6, okraj 3. Třicet dva je pod dotykem, tak se cíl
-   rozšiřuje pseudoprvkem; kresba zůstává 32, protože devět kulatých
-   čtyřiačtyřicítek vedle sebe se na 402 bodů nevejde. */
+   rádius 16, odsazení 6, okraj 3. Šestnáctka na výšce 32 je půlka
+   strany, tedy pilulka, a píše se proto tokenem. Třicet dva je pod
+   dotykem, tak se cíl rozšiřuje pseudoprvkem; kresba zůstává 32,
+   protože devět kulatých čtyřiačtyřicítek vedle sebe se na 402 bodů
+   nevejde. */
 .q-strankovani { display: flex; align-items: center; flex-wrap: wrap; }
 .q-strana {
   position: relative;
@@ -1791,10 +1856,22 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   justify-content: center;
   min-width: 32px;
   height: 32px;
-  margin: 0 3px;
+  /* PRAVIDLO 1, POMĚR PROXIMITY. Naměřeno v Chromiu na 402 bodech:
+     dvě sousední čísla stála 6 bodů od sebe (dvakrát okraj 3) a číslice
+     v nich 11,5 bodu od hrany kresby, tedy poměr 0,52 proti laťce 1,5
+     u plochy bez hranice. Trojka navíc není na žebříku rozestupů
+     (8, 16, 24, 40, 48, 72 ani jeho půlkrok 4), takže je to zároveň
+     nález pravidla 2. Osmičkou je mezera 16, poměr 1,39 a rozteč středů
+     40 bodů, tedy pořád nad 24 z pravidla 6. Na 1,5 se to nedostane:
+     kresba 32 je závazná z balíčku (PaginationItem.js:71) a jedenáct
+     a půl bodu je slack středění číslice v ní, ne odsazení, které by
+     šlo ubrat. */
+  margin: 0 8px;
   padding: 0 6px;
   border: 0;
-  border-radius: 16px;
+  /* MUI píše 16 na výšce 32, tedy pilulku číslem. Tokenem je to táž
+     kresba a o hodnotu míň v počtu na obrazovku. */
+  border-radius: var(--r-plny);
   background: none;
   color: var(--ink-2);
   font: inherit;
@@ -1853,7 +1930,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   display: inline-block;
   max-width: 300px;
   padding: 4px 8px;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: var(--ink);
   color: var(--plocha-1);
   font-size: var(--t6);
@@ -1867,9 +1944,11 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 
 /* Dialog. MUI Dialog.js:115 dává listu okraj 32 a strop šířky
    calc(100% - 64px) (:147). Titulek má 16 na 24 (DialogTitle.js:33),
-   pata 8 (DialogActions.js:40). Rádius je --r-l, ne tvarový, protože
-   dialog je největší plocha, která se v appce vyskočí, a na velké ploše
-   je malý rádius k nepoznání.
+   pata 8 (DialogActions.js:40). Rádius byl --r-l s odůvodněním, že na
+   největší vyskočené ploše je malý rádius k nepoznání; naměřeno je ten
+   rozdíl 4 body na desce široké 338, tedy 1,2 procenta strany, a stál
+   celou jednu hodnotu z rozpočtu tří na obrazovku. Dialog proto bere
+   týž základ jako všechno ostatní.
 
    ZÁVĚS je černá s krytím 0.5, což je MUI Backdrop; není to token
    plochy, je to zatemnění, tedy táž věc v obou skinech. */
@@ -1882,7 +1961,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 .q-dialog {
   width: 100%;
   max-width: 444px;
-  border-radius: var(--r-l);
+  border-radius: var(--r-m);
   background: var(--plocha-1);
   color: var(--ink);
   box-shadow: var(--e-24);
@@ -1902,9 +1981,9 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   box-shadow: var(--e-8);
   transition: transform var(--t-plocha-in) var(--ease-out);
 }
-.q-vysuv.zleva { left: 0; top: 0; bottom: 0; width: 75%; border-radius: 0 var(--r-l) var(--r-l) 0; }
-.q-vysuv.zprava { right: 0; top: 0; bottom: 0; width: 75%; border-radius: var(--r-l) 0 0 var(--r-l); }
-.q-vysuv.zdola { left: 0; right: 0; bottom: 0; border-radius: var(--r-l) var(--r-l) 0 0; }
+.q-vysuv.zleva { left: 0; top: 0; bottom: 0; width: 75%; border-radius: 0 var(--r-m) var(--r-m) 0; }
+.q-vysuv.zprava { right: 0; top: 0; bottom: 0; width: 75%; border-radius: var(--r-m) 0 0 var(--r-m); }
+.q-vysuv.zdola { left: 0; right: 0; bottom: 0; border-radius: var(--r-m) var(--r-m) 0 0; }
 /* Rukojeť dole. Není to ozdoba, je to jediná zpráva o tom, že se plocha
    dá stáhnout prstem; 36 na 4 je nejmenší čárka, kterou prst trefí jako
    úchop, a leží 8 bodů od hrany. */
@@ -2001,7 +2080,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   align-items: center;
   gap: 2px;
   padding: 2px 6px;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: var(--plocha-2);
   color: var(--ink-2);
   font-size: var(--t5);
@@ -2014,7 +2093,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 .q-kod {
   display: inline-block;
   padding: 4px 8px;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: var(--plocha-2);
   color: var(--ink);
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -2035,7 +2114,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   gap: var(--u);
   max-width: 100%;
   padding: 6px 12px;
-  border-radius: var(--r-l);
+  border-radius: var(--r-m);
   background: var(--plocha-2);
   color: var(--ink);
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -2049,7 +2128,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   width: 32px;
   height: 32px;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: none;
   color: var(--ink-2);
   font: inherit;
@@ -2215,10 +2294,10 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   transition: transform var(--t-plocha-out) var(--ease-in);
 }
 .skin-noc .q-plachta { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
-.q-plachta.zprava { top: 0; bottom: 0; right: 0; width: 300px; transform: translateX(100%); border-radius: var(--r-l) 0 0 var(--r-l); }
-.q-plachta.zleva { top: 0; bottom: 0; left: 0; width: 300px; transform: translateX(-100%); border-radius: 0 var(--r-l) var(--r-l) 0; }
-.q-plachta.shora { left: 0; right: 0; top: 0; transform: translateY(-100%); border-radius: 0 0 var(--r-l) var(--r-l); }
-.q-plachta.zdola { left: 0; right: 0; bottom: 0; transform: translateY(100%); border-radius: var(--r-l) var(--r-l) 0 0; }
+.q-plachta.zprava { top: 0; bottom: 0; right: 0; width: 300px; transform: translateX(100%); border-radius: var(--r-m) 0 0 var(--r-m); }
+.q-plachta.zleva { top: 0; bottom: 0; left: 0; width: 300px; transform: translateX(-100%); border-radius: 0 var(--r-m) var(--r-m) 0; }
+.q-plachta.shora { left: 0; right: 0; top: 0; transform: translateY(-100%); border-radius: 0 0 var(--r-m) var(--r-m); }
+.q-plachta.zdola { left: 0; right: 0; bottom: 0; transform: translateY(100%); border-radius: var(--r-m) var(--r-m) 0 0; }
 /* Otevřeno se sází na ZÁVĚS, ne na plachtu: vrstvu obsluhuje
    preview/soucastky.js a ta zná jeden prvek, tedy ten se značkou
    data-vrstva. Pravidlo proto bere obě cesty, aby vzorník mohl plachtu
@@ -2256,7 +2335,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   display: flex;
   flex-direction: column;
   max-height: 88%;
-  border-radius: var(--r-l) var(--r-l) 0 0;
+  border-radius: var(--r-m) var(--r-m) 0 0;
   background: var(--plocha-1);
   color: var(--ink);
   box-shadow: var(--e-8);
@@ -2323,7 +2402,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   height: 40px;
   padding: 0 8px;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: none;
   color: var(--ink);
   font: inherit;
@@ -2375,6 +2454,11 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 .q-kombo-vstup.je-najeti { border-color: var(--ink-3); }
 .q-kombo-vstup:active, .q-kombo-vstup.je-stisk { background: var(--dotek); }
 .q-kombo-vstup.prazdny { color: var(--ink-3); }
+/* Čtyři body pod polem jsou sideOffset z Radixu a poměr proximity na
+   nich vyjde 0,31 (naměřeno: mezera 4, uvnitř pole 13). Nesrovnává se:
+   rozbalená plocha k tomu poli PATŘÍ a proximita chce, aby k němu byla
+   blíž než k čemukoliv jinému. Poměr pod laťkou je tady zpráva, že
+   ty dva prvky jsou jedna věc, ne že jsou nalepené. */
 .q-kombo-plocha { margin-top: 4px; }
 .q-kombo-polozka .znak { flex: none; display: flex; color: var(--akcent); opacity: 0; transition: opacity var(--t-stav) var(--ease-inout); }
 .q-kombo-polozka[aria-selected="true"] .znak { opacity: 1; }
@@ -2396,6 +2480,15 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 .q-kalendar { display: inline-block; }
 .q-kalendar-hlava { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--u); }
 .q-kalendar-hlava .mesic { font-size: var(--t5); line-height: var(--t5-lh); font-weight: 500; }
+/* PRAVIDLO 1 SEM NESAHÁ, A JE TO NAMĚŘENÉ, NE VÝMLUVA. Poměr proximity
+   vyjde na dni 2 ku 9 svisle a 2 ku 13,5 vodorovně, tedy 0,22 a 0,15
+   proti laťce 1,5. Rozšířit mezeru na krok žebříku 8 by šlo do šířky
+   (sedm buněk po 36 a šest mezer po 8 dá 300 bodů, panel pultu má 338),
+   ale rozbilo by to rozsah: .q-den.v-rozsahu si níž ruší rádius právě
+   proto, aby vybrané dny četly jako jeden souvislý pás, a osmibodová
+   díra mezi nimi z pásu udělá řadu čtverců. Devět a třináct a půl bodu
+   uvnitř navíc není odsazení, je to slack středění číslice v buňce 36
+   na 36, kterou drží balíček; ubrat se nedá ani z jedné strany. */
 .q-kalendar-tyden, .q-kalendar-mrizka { display: grid; grid-template-columns: repeat(7, 36px); gap: 2px; }
 .q-kalendar-tyden > span {
   height: 24px;
@@ -2414,7 +2507,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: none;
   color: var(--ink);
   font: inherit;
@@ -2637,7 +2730,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   width: 40px;
   height: 40px;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: none;
   color: var(--ink-2);
   cursor: pointer;
@@ -2695,7 +2788,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   min-height: 36px;
   padding: 4px 12px;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: none;
   color: var(--ink-3);
   font: inherit;
@@ -2852,7 +2945,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 }
 .q-bocnice.uzka { width: 56px; }
 .q-bocnice-hlava { display: flex; align-items: center; gap: var(--u); height: 40px; padding: 0 8px; flex: none; }
-.q-bocnice-hlava .znacka { width: 24px; height: 24px; border-radius: var(--r-s); background: var(--ink); flex: none; }
+.q-bocnice-hlava .znacka { width: 24px; height: 24px; border-radius: var(--r-m); background: var(--ink); flex: none; }
 .q-bocnice-hlava .jmeno { font-size: var(--t5); line-height: var(--t5-lh); font-weight: 500; white-space: nowrap; overflow: hidden; }
 .q-bocnice-skupina { margin-top: var(--u); }
 .q-bocnice-skupina > .nadpis {
@@ -2877,7 +2970,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   height: 40px;
   padding: 0 8px;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: none;
   color: var(--ink-2);
   font: inherit;

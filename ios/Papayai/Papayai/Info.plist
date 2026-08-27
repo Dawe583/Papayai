@@ -16,10 +16,27 @@
   <string>$(PRODUCT_NAME)</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
+
+  <!-- VERZE SE ČTE Z PROJEKTU, NE NATVRDO. Tady stálo 1.0 a 1 opsané.
+       Titíž dvě čísla drží project.pbxproj pro obě konfigurace, tedy na
+       čtyřech řádcích (226 a 255 CURRENT_PROJECT_VERSION, 234 a 263
+       MARKETING_VERSION), takže opis tady byl pátý a šestý výskyt téhož.
+       Hodnota se nemění, mizí druhá pravda: build číslo se před každým
+       odesláním zvedá v projektu a plist se o tom dosud nedozvěděl. -->
   <key>CFBundleShortVersionString</key>
-  <string>1.0</string>
+  <string>$(MARKETING_VERSION)</string>
   <key>CFBundleVersion</key>
-  <string>1</string>
+  <string>$(CURRENT_PROJECT_VERSION)</string>
+
+  <!-- ŠIFROVÁNÍ. Appka žádnou vlastní šifru nemá, ven volá tři hostitele
+       a všechny přes https (supabase.co, github.com, api.github.com,
+       změřeno 26. srpna v preview/*.js; obě adresy s http:// jsou
+       jmenný prostor SVG a localhost, ne požadavek). Systémové HTTPS je
+       z vývozního režimu osvobozené. Bez tohohle klíče se dotazník
+       o šifrování otevírá při KAŽDÉM uploadu, tedy i u opravného buildu
+       vydaného za pět minut. -->
+  <key>ITSAppUsesNonExemptEncryption</key>
+  <false/>
 
   <!-- MIKROFON. Capture nahrává hlas, tedy stránka v obalu volá
        getUserMedia({ audio: true }) (preview/pohyb.js). Bez tohohle klíče
@@ -37,23 +54,41 @@
   <string>public.app-category.productivity</string>
   <key>LSMinimumSystemVersion</key>
   <string>14.0</string>
+
+  <!-- COPYRIGHT. Pole bylo prázdné, tedy nula znaků, a na Macu se prázdný
+       řetězec ukáže v okně "O aplikaci" jako prázdný řádek. Držitele si
+       David může přepsat na jméno právnické osoby, až nějakou bude mít;
+       prázdno není lepší volba než jméno appky. -->
   <key>NSHumanReadableCopyright</key>
-  <string></string>
+  <string>Copyright © 2026 Papayai. Všechna práva vyhrazena.</string>
 
   <!-- iOS. Na macOS jsou tyhle klíče mrtvé a systém je ignoruje;
        zůstávají, protože obal staví pro obojí z jednoho cíle a druhá
        Info.plist by znamenala dvě pravdy o jedné appce. -->
   <key>UILaunchScreen</key>
   <dict/>
-  <key>UIRequiresFullScreen</key>
-  <true/>
   <key>UIStatusBarStyle</key>
   <string>UIStatusBarStyleDefault</string>
   <key>UIViewControllerBasedStatusBarAppearance</key>
   <false/>
+
+  <!-- UIRequiresFullScreen tu byl s hodnotou true a je PRYČ. Od iPadOS 26
+       je zastaralý (TN3192) a v rodině zařízení "1,2" by na Macu držel
+       okno v pevné velikosti telefonu.
+
+       ORIENTACE: dřív jediná, portrét. Teď všechny čtyři, a to i pro
+       iPhone. První build jde na Mac jako iOS appka na Apple silicon
+       a okno se tam dá roztáhnout jen do orientací, které plist povolí.
+       Široké rozvržení stolu naskočí od 900 bodů a plnou šířku má na
+       1440 (PapayaiApp.swift:62), takže sám portrét by okno zamkl na
+       šířku telefonu a dvě dráhy stolu by se nikdy neukázaly. Cena je
+       zapsaná v zadání: iPad screenshoty se tím stávají povinnými. -->
   <key>UISupportedInterfaceOrientations</key>
   <array>
     <string>UIInterfaceOrientationPortrait</string>
+    <string>UIInterfaceOrientationPortraitUpsideDown</string>
+    <string>UIInterfaceOrientationLandscapeLeft</string>
+    <string>UIInterfaceOrientationLandscapeRight</string>
   </array>
   <key>UISupportedInterfaceOrientations~ipad</key>
   <array>

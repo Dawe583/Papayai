@@ -7,9 +7,29 @@
 //  telefonu nikdy neukážou.
 //
 //  Appka je jeden statický soubor index.html, který se skládá z preview/
-//  pomocí preview/build.py. Tenhle obal ho jen podá WKWebView a nic víc
-//  nedělá: žádnou logiku, žádné vlastní obrazovky. Kdo chce appku měnit,
-//  mění preview/, ne tenhle soubor.
+//  pomocí preview/build.py. Obal si žádnou vlastní obrazovku nekreslí:
+//  kdo chce appku měnit, mění preview/, ne tenhle soubor. Nativní prvky
+//  níž do stránky jen VOLAJÍ, obsah je pořád její.
+//
+//  PROČ TU NATIVNÍ PRVKY VŮBEC JSOU
+//  Guideline 4.2. Na obal nad webem posílá Apple větu "not sufficiently
+//  different from a mobile browsing experience" a rovnou dodává, že
+//  sdílení a notifikace samy o sobě nestačí. Obal, který jen podá soubor
+//  do WKWebView, je přesně ten případ. Jsou tu proto tři věci a každá
+//  z nich navíc opravuje naměřenou vadu, ne aby dělala počet:
+//    sdílení     vývoz padal na iPhonu do documentDirectory a Info.plist
+//                nemá UIFileSharingEnabled (0 výskytů, změřeno
+//                26. srpna), takže se tam k němu nikdo nedostal.
+//                Tlačítko, po kterém není vidět nic, je mrtvé tlačítko
+//                a nález 2.1. Teď se otevře systémový panel.
+//    menu        Mac bez menu a bez zkratek je cizí těleso. Nese je
+//                PrikazyMenu níž, jen na macOS.
+//    zkratky     dlouhý stisk ikony. manifest.webmanifest je má čtyři
+//                (Capture, Jobs, Cash, Runway), obal je neměl žádnou.
+//                Zrcadlí se, nevymýšlí.
+//  Notifikace se VĚDOMĚ nepřidávají: Apple jimi v zamítacím textu sám
+//  argumentuje jako nedostatečnými a přinesly by APNs, entitlement
+//  a další štítek v soukromí.
 //
 //  PROČ VLASTNÍ SCHÉMA A NE file://
 //  Stránka načtená z file:// dostane ve WebKitu neprůhledný původ a s ním
@@ -50,6 +70,13 @@ import AppKit
 
 @main
 struct PapayaiApp: App {
+  // Zástupce appky drží zkratky a směruje je do stránky. Na macOS
+  // neexistuje ani UIApplicationDelegateAdaptor, ani dlouhý stisk ikony,
+  // takže se tam celá větev nepřekládá.
+  #if canImport(UIKit)
+  @UIApplicationDelegateAdaptor(Zastupce.self) var zastupce
+  #endif
+
   var body: some Scene {
     WindowGroup {
       Obal()
@@ -65,9 +92,223 @@ struct PapayaiApp: App {
     #if os(macOS)
     .defaultSize(width: 1440, height: 900)
     .windowResizability(.contentMinSize)
+    .commands { PrikazyMenu() }
     #endif
   }
 }
+
+// ZKRATKY. Čtyři, a všechny čtyři jsou opsané z manifest.webmanifest,
+// kde stojí od vlny webu: Capture na #zapis, Jobs na #zakazky, Cash na
+// #kasa a Runway na #vyhled. Nová se sem nepřidává, protože zkratka
+// v obalu a zkratka na webu, které se rozejdou, jsou dvě pravdy o jedné
+// appce; obojí čte tenhle seznam a manifest.
+//
+// PODTITUL SE NEBERE. Manifest má u každé i popis, jenže měří 63, 29, 53
+// a 41 znaků, kdežto na řádek podtitulu se na 6.1 palce vejde kolem
+// třiceti. Tři ze čtyř by se uřízly uprostřed věty, a půl věty je horší
+// než žádná.
+enum Zkratka: String, CaseIterable {
+  case zapis, zakazky, kasa, vyhled
+
+  // Jméno se ukazuje člověku, takže je v jazyce appky. Obsah appky je
+  // anglicky (index.html), manifest taky, tak i tady.
+  var jmeno: String {
+    switch self {
+    case .zapis: return "Capture"
+    case .zakazky: return "Jobs"
+    case .kasa: return "Cash"
+    case .vyhled: return "Runway"
+    }
+  }
+
+  // SF Symbols, všechny čtyři jsou v systému od iOS 15 a cíl je 17.0,
+  // takže se nemá jak stát, že zkratka vyjede bez ikony.
+  var ikona: String {
+    switch self {
+    case .zapis: return "square.and.pencil"
+    case .zakazky: return "list.bullet.rectangle"
+    case .kasa: return "banknote"
+    case .vyhled: return "chart.line.uptrend.xyaxis"
+    }
+  }
+
+  // Zkratka na Macu. Čísla, ne písmena: písmenné zkratky si appka ve
+  // stránce bere sama a přebít je z menu by znamenalo, že táž klávesa
+  // dělá dvě věci podle toho, kde stojí zaostření.
+  var klavesa: KeyEquivalent {
+    switch self {
+    case .zapis: return "1"
+    case .zakazky: return "2"
+    case .kasa: return "3"
+    case .vyhled: return "4"
+    }
+  }
+
+  var typ: String { Zkratka.predpona + rawValue }
+  private static let predpona = "papayai.zkratka."
+
+  init?(typ: String) {
+    guard typ.hasPrefix(Zkratka.predpona) else { return nil }
+    self.init(rawValue: String(typ.dropFirst(Zkratka.predpona.count)))
+  }
+
+  // Most do stránky. Appka vystavuje window.Etalon.app.jdi(jmeno),
+  // ověřeno nad sestavenou appkou v prohlížeči: čtyři ze čtyř zkratek
+  // dosedly na svou obrazovku a stránka nehlásila ani jednu chybu
+  // (35 obrazovek, měřeno 27. srpna). Hash je záloha pro případ, že by
+  // se skript stránky nerozjel: appka si ho čte při startu i v popstate,
+  // takže i tudy se na obrazovku dá dostat.
+  //
+  // Do skriptu jde jen rawValue z tohohle výčtu, tedy nikdy nic, co by
+  // přišlo zvenčí; jinak by tu musel stát escaper.
+  var skript: String {
+    return "(function(){var a=window.Etalon&&window.Etalon.app;"
+      + "if(a&&a.jdi){a.jdi('" + rawValue + "');return 1;}"
+      + "try{location.hash='" + rawValue + "';}catch(e){}return 0;})()"
+  }
+}
+
+// Kudy zkratka doteče do stránky. Stojí to zvlášť, protože zkratku
+// přinese systém dřív, než je co obsloužit: při studeném startu ji appka
+// dostane ve chvíli, kdy se WKWebView teprve staví a stránka v něm ještě
+// není. Volání do prázdna by tiše zmizelo, tedy člověk zmáčkne Cash
+// a otevře se mu Home. Proto se poslední přání drží a doručí se v tu
+// chvíli, kdy stránka doběhne (didFinish níž).
+final class Smerovac {
+  static let sdilena = Smerovac()
+  private init() {}
+
+  // Slabý odkaz: pohled drží SwiftUI, ne tenhle směrovač. Silný by
+  // WKWebView držel naživu i po zavření okna na Macu.
+  private weak var web: WKWebView?
+  private var ceka: Zkratka?
+  private var nacteno = false
+
+  func prihlas(_ web: WKWebView) {
+    self.web = web
+    // Nová instance pohledu znamená znovu nenačtenou stránku. Bez
+    // tohohle by se přání poslalo do pohledu, který ještě nic neumí.
+    nacteno = false
+  }
+
+  func strankaNacetla() {
+    nacteno = true
+    doruc()
+  }
+
+  func pozadej(_ zkratka: Zkratka) {
+    ceka = zkratka
+    doruc()
+  }
+
+  func pozadej(typ: String) {
+    guard let zkratka = Zkratka(typ: typ) else { return }
+    pozadej(zkratka)
+  }
+
+  // Krok zpátky z menu. Appka si historii vede sama, proto se volá její
+  // zpet() a ne šipky WKWebView: ty jsou vypnuté, appka je jednostránková.
+  func zpet() {
+    spust("(function(){var a=window.Etalon&&window.Etalon.app;"
+      + "if(a&&a.zpet){a.zpet();return 1;}return 0;})()")
+  }
+
+  private func doruc() {
+    guard nacteno, let zkratka = ceka else { return }
+    ceka = nil
+    spust(zkratka.skript)
+  }
+
+  private func spust(_ skript: String) {
+    guard nacteno, let web = web else { return }
+    web.evaluateJavaScript(skript, completionHandler: nil)
+  }
+}
+
+#if os(macOS)
+// NATIVNÍ MENU. Appka bez menu je na Macu cizí těleso: lišta nahoře je
+// tam vždycky a když v ní pod jménem appky nic není, je vidět, že okno
+// je jen rám kolem stránky. To je přesně obrázek, kterým se argumentuje
+// zamítnutí podle 4.2.
+//
+// Menu si nevymýšlí vlastní obrazovky, vede na tytéž čtyři, co zkratky
+// ikony. Jedna sada, dvě dvířka.
+struct PrikazyMenu: Commands {
+  var body: some Commands {
+    // Nové okno se nahrazuje, neruší. Dvě okna nad jednou appkou by
+    // sdílela totéž localStorage a rozešla by se: druhé okno by
+    // nevědělo o zápisu z prvního, dokud se nepřekreslí. Cmd N tedy
+    // dělá to, co člověk od appky na zápisky čeká.
+    CommandGroup(replacing: .newItem) {
+      Button("New Note") { Smerovac.sdilena.pozadej(.zapis) }
+        .keyboardShortcut("n", modifiers: .command)
+    }
+    CommandMenu("Go") {
+      ForEach(Zkratka.allCases, id: \.self) { zkratka in
+        Button(zkratka.jmeno) { Smerovac.sdilena.pozadej(zkratka) }
+          .keyboardShortcut(zkratka.klavesa, modifiers: .command)
+      }
+      Divider()
+      Button("Back") { Smerovac.sdilena.zpet() }
+        .keyboardShortcut("[", modifiers: .command)
+    }
+  }
+}
+#endif
+
+#if canImport(UIKit)
+// RYCHLÉ AKCE NA DLOUHÝ STISK IKONY. Sázejí se z kódu, ne z Info.plist,
+// a to schválně: seznam pak stojí v jednom souboru vedle mostu, kterým
+// se obsluhuje. Daň je jedna a je malá, akce naskočí až po prvním
+// spuštění appky.
+final class Zastupce: NSObject, UIApplicationDelegate {
+  func application(_ appka: UIApplication,
+                   didFinishLaunchingWithOptions volby: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+    appka.shortcutItems = Zkratka.allCases.map { zkratka in
+      UIApplicationShortcutItem(
+        type: zkratka.typ,
+        localizedTitle: zkratka.jmeno,
+        localizedSubtitle: nil,
+        icon: UIApplicationShortcutIcon(systemImageName: zkratka.ikona),
+        userInfo: nil
+      )
+    }
+    return true
+  }
+
+  // Zástupce SCÉNY, ne appky. Appka postavená na SwiftUI běží na scénách,
+  // a systém pak zkratku doručuje scéně; kdyby se tady stavěla jen
+  // metoda na zástupci appky, NIKDY BY SE NEZAVOLALA a zkratky by mlčely.
+  // Tohle je jediná cesta, jak si u SwiftUI o zástupce scény říct.
+  func application(_ appka: UIApplication,
+                   configurationForConnecting relace: UISceneSession,
+                   options volby: UIScene.ConnectionOptions) -> UISceneConfiguration {
+    let konfigurace = UISceneConfiguration(name: nil, sessionRole: relace.role)
+    konfigurace.delegateClass = ScenaZastupce.self
+    return konfigurace
+  }
+}
+
+final class ScenaZastupce: NSObject, UIWindowSceneDelegate {
+  // Studený start ze zkratky. Sem přijde přání dřív, než je stránka
+  // načtená, a Smerovac si ho podrží.
+  func scene(_ scena: UIScene,
+             willConnectTo relace: UISceneSession,
+             options volby: UIScene.ConnectionOptions) {
+    if let polozka = volby.shortcutItem {
+      Smerovac.sdilena.pozadej(typ: polozka.type)
+    }
+  }
+
+  // Zkratka do appky, která už běží na pozadí.
+  func windowScene(_ scena: UIWindowScene,
+                   performActionFor polozka: UIApplicationShortcutItem,
+                   completionHandler hotovo: @escaping (Bool) -> Void) {
+    Smerovac.sdilena.pozadej(typ: polozka.type)
+    hotovo(true)
+  }
+}
+#endif
 
 // Podává soubory z přibalené složky Web. Číst se smí jen z ní, takže
 // se přes ../ nedá dostat jinam do aplikace.
@@ -190,6 +431,14 @@ final class Drzitel: NSObject, WKUIDelegate, WKNavigationDelegate, WKDownloadDel
     decisionHandler(.allow)
   }
 
+  // Stránka doběhla. Teprve odsud umí window.Etalon.app přijmout
+  // zkratku, takže se tady pouští to, co na ni čekalo od studeného
+  // startu. Volalo by se to i bez zkratky, a to nic nestojí: Smerovac
+  // si jen poznamená, že už je kam volat.
+  func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+    Smerovac.sdilena.strankaNacetla()
+  }
+
   func webView(_ webView: WKWebView,
                navigationAction: WKNavigationAction,
                didBecome download: WKDownload) {
@@ -227,15 +476,65 @@ final class Drzitel: NSObject, WKUIDelegate, WKNavigationDelegate, WKDownloadDel
   }
 
   func downloadDidFinish(_ download: WKDownload) {
-    let cil = kamSeUklada.removeValue(forKey: ObjectIdentifier(download))
+    guard let cil = kamSeUklada.removeValue(forKey: ObjectIdentifier(download)) else { return }
     #if canImport(UIKit)
-    _ = cil    // na telefonu není Finder, kam soubor ukázat
+    // Na telefonu není Finder, ale je systémový panel sdílení, a ten je
+    // tu jediné místo, kde se hotový vývoz dá předat dál.
+    sdilej(cil)
     #else
     // Tiché uložení do Stažených je skoro totéž jako neuložení: člověk
     // zmáčkl tlačítko a okno se nehnulo. Finder to ukáže.
-    if let cil = cil { NSWorkspace.shared.activateFileViewerSelecting([cil]) }
+    NSWorkspace.shared.activateFileViewerSelecting([cil])
     #endif
   }
+
+  #if canImport(UIKit)
+  // SDÍLENÍ VÝVOZU. Appka staví odkaz s atributem download na třech
+  // místech sestaveného index.html (řádky 50495, 51688 a 56286, tedy
+  // záloha dat a dvě obsluhy stahni(); počítá je i brána nasucho.py)
+  // a chodí se k nim sedmi voláními ve čtyřech příponách: json, ics,
+  // md, csv (application/json, text/calendar, text/markdown, text/csv,
+  // změřeno 27. srpna). Na Macu
+  // spadly do Stažených a Finder je ukázal. Na iPhonu spadly do
+  // documentDirectory a TÍM TO SKONČILO: Info.plist nemá
+  // UIFileSharingEnabled (0 výskytů, změřeno 26. srpna), takže se ta
+  // složka v Souborech vůbec neukáže a soubor se dal jedině zálohovat
+  // s celou appkou. Vývoz, ke kterému se nedá dostat, je mrtvé tlačítko
+  // a přesně tenhle druh nálezu je 2.1.
+  //
+  // Panel dělá obojí naráz: vyřeší 4.2 nativním prvkem a vývoz konečně
+  // někam vede, protože si člověk sám vybere kam.
+  private func sdilej(_ soubor: URL) {
+    guard let scena = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene })
+            .first(where: { $0.activationState == .foregroundActive }),
+          let okno = scena.keyWindow ?? scena.windows.first,
+          let koren = okno.rootViewController else {
+      // Neututlá se to ze stejného důvodu jako neuložený vývoz níž.
+      NSLog("Papayai: vývoz %@ nemá kam otevřít panel sdílení", soubor.lastPathComponent)
+      return
+    }
+
+    // Panel se podává tomu, kdo je na vrchu. Kdyby appka zrovna měla
+    // otevřený jiný list, podání kořeni by tiše selhalo.
+    var vrchni = koren
+    while let dalsi = vrchni.presentedViewController { vrchni = dalsi }
+
+    let panel = UIActivityViewController(activityItems: [soubor], applicationActivities: nil)
+
+    // POZOR, TOHLE NENÍ OZDOBA. Cíl je nově rodina "1,2", tedy i iPad,
+    // a na iPadu se panel podává jako popover. Popover bez zdroje UIKit
+    // NEODMÍTNE, ON SHODÍ APPKU. Na iPhonu je popoverPresentationController
+    // nil a větev se přeskočí.
+    if let popover = panel.popoverPresentationController {
+      popover.sourceView = okno
+      popover.sourceRect = CGRect(x: okno.bounds.midX, y: okno.bounds.midY, width: 0, height: 0)
+      popover.permittedArrowDirections = []
+    }
+
+    vrchni.present(panel, animated: true)
+  }
+  #endif
 
   func download(_ download: WKDownload,
                 didFailWithError error: Error,
@@ -249,16 +548,23 @@ final class Drzitel: NSObject, WKUIDelegate, WKNavigationDelegate, WKDownloadDel
   // Kam vývoz padá. Na Macu do Stažených, tedy tam, kde ho člověk čeká
   // z prohlížeče. Sandbox appky zapnutý není, takže na to stačí
   // obyčejný zápis.
+  //
+  // Na iPhonu do dočasné složky, ne do documentDirectory jako dřív.
+  // Documents je bez UIFileSharingEnabled pro člověka neviditelná, takže
+  // by tam vývozy jen přibývaly, každý si nesl svou kopii dat a nikdo
+  // by je neuklidil ani neviděl. Odsud jde soubor rovnou do panelu
+  // sdílení (sdilej výš) a co si člověk uloží, uloží si sám; zbytek
+  // systém sám vymete.
   private func slozkaNaVyvoz() -> URL {
     #if canImport(UIKit)
-    let druh = FileManager.SearchPathDirectory.documentDirectory
+    return FileManager.default.temporaryDirectory
     #else
-    let druh = FileManager.SearchPathDirectory.downloadsDirectory
-    #endif
-    if let slozka = FileManager.default.urls(for: druh, in: .userDomainMask).first {
+    if let slozka = FileManager.default
+        .urls(for: .downloadsDirectory, in: .userDomainMask).first {
       return slozka
     }
     return FileManager.default.temporaryDirectory
+    #endif
   }
 
   // Ven jde jedině to, co umí otevřít prohlížeč nebo pošta. Vlastní
@@ -313,6 +619,11 @@ func postavWeb(_ drzitel: Drzitel) -> WKWebView {
     #else
     web.setValue(false, forKey: "drawsBackground")
     #endif
+
+    // Až sem, ne dřív: směrovač si pohled bere až hotový a rovnou si
+    // s ním nuluje příznak načtení. Přihlásit ho před load() by
+    // znamenalo, že stará stránka je chvíli považovaná za novou.
+    Smerovac.sdilena.prihlas(web)
 
     if let url = URL(string: "papayai://local/index.html") {
       web.load(URLRequest(url: url))

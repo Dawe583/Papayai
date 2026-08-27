@@ -1,0 +1,302 @@
+<!-- Zásady soukromí, docs/29-appstore.md oddíl 4, položky B1 a B2.
+     Text patří k docs/30-soukromi.md a obojí musí říkat totéž: obchod
+     chce URL na veřejnou stránku, Guideline 5.1.1(i) k tomu chce odkaz
+     UVNITŘ appky, a dva různé texty téhož slibu se rozejdou.
+
+     KAŽDÁ VĚTA JE ZMĚŘENÁ ČTENÍM KÓDU, ne opsaná ze vzoru zásad.
+     Co odchází ven: preview/ucet.js (mail, uid, dva tokeny) a
+     preview/sklad.js (jedenáct tabulek). Co zůstává v přístroji: osm
+     klíčů localStorage (etalon-data, etalon-ucet, etalon-gh,
+     etalon-povel a čtyři zálohy migrací, změřeno 26. srpna nad
+     preview/*.js a preview/moduly/*.js) a IndexedDB etalon, sklad stav
+     (data.js:503). Připojení k LAutomation nahoru nejde: firmaNahoru()
+     v sklad.js:547 posílá sedm klíčů a lautomation mezi nimi není.
+
+     OBRAZOVKA NEMÁ MODUL A MÍT HO NEMÁ. Je to jediný text, který se
+     nemění podle dat, takže by modul jen překreslil totéž; app.js:870
+     obrazovku bez modulu kreslí rovnou ze značek a jen jí dopíše dosah
+     klávesnice. Ze stejného důvodu tu není ani jediný slot, do kterého
+     by nějaký modul psal: bez_ukazky() v build.py vyprazdňuje jen ty
+     sloty, do kterých modul prokazatelně píše, takže text obrazovky
+     dojde do appky celý.
+
+     PROČ ŽÁDNÁ KARTA A JEDEN JEDINÝ BOK. Pravidlo 1 zadání měří poměr
+     vnější mezery k vnitřnímu odsazení a měří ho JEN mezi dvěma
+     plochami pod týmž rodičem. Text zásad kartu nepotřebuje, a bok je
+     tu jeden, takže pravidlo nemá co s čím porovnat a brána vrací
+     tečku. Zároveň tím drží pravidlo 3: každý blok je přímé dítě
+     plochy a začíná na témže x, takže obrazovka nese tři svislé osy
+     (text, popisky v boku a jejich hodnoty u pravé hrany boku) proti
+     stropu pěti a ani jednu téměř-osu.
+
+     ČÍSLA, JAK JE VRÁTILA BRÁNA preview/kompozice.js po sestavení.
+     Pořadí je 402, 1440, 1920:
+       pravidlo  1 proximita   tečka, tečka, tečka (jedna plocha)
+       pravidlo  2 žebřík      0, 0, 0 mezer mimo 8/16/24/40/48/72
+       pravidlo  3 osy         3, 3, 3 proti stropu 5; téměř-os 0
+       pravidlo  4 číslice     100, 100, 100 procent tabulkových
+       pravidlo  5 písmo       3, 3, 3 velikosti; prokladů 5
+       pravidlo  5 rastr 4     1, 1, 1 mimo, a je to .lbl z knihovny
+       pravidlo  6 dotyk       0, 0, 0 cílů pod 44 body
+       pravidlo  7 hustota     28,9, 17,1 a 12,8 procenta, pásmo 12 az 55
+       pravidlo  8 rádius      1, 1, 1 proti stropu 3
+       pravidlo  9 stín        1, 1, 1 recept ze žebříku elevace
+       pravidlo 10 okraje      0, 20, 20 bodů rozdílu
+       pravidlo 10 díra        40, 40, 40 bodů proti stropu 72
+     Dvanáct ze čtrnácti měření pod laťkou. Zbylá dvě appka nese všude,
+     ne tahle obrazovka: proklad .lbl (etalon.css:1337) má v rohatce
+     brány všech 33 obrazovek, rozdíl okrajů přesně 20 bodů na 1440
+     jedenadvacet z nich.
+
+     ODDÍLY DĚLÍ KROK 40, uvnitř oddílu 16 a 8. Všechno ze žebříku
+     zadání (8, 16, 24, 40, 48, 72), tedy pravidlo 2 vyjde na nulu mezer
+     mimo něj. 40 je nejmenší krok žebříku, který je nad dvojnásobkem
+     vnitřního kroku 16: kdyby oddíly dělilo 24, čtou se nadpisy jako
+     součást odstavce nad sebou.
+
+     TŘI VELIKOSTI PÍSMA, ne víc: .title na nadpis stránky, .lbl na
+     nadpis oddílu a .txt na text. Pravidlo 5 povoluje šest a zbylé tři
+     spotřebuje rám appky (stavový řádek, lišta, medailon).
+
+     ČÍSLA STOJÍ VE VĚTÁCH, ne v políčkách. Pravidlo 4 počítá jen text
+     kratší než 24 znaků a nejvýš o třech písmenech (kompozice.js:282),
+     takže věta s číslem se neměří a obrazovka nemá jediné číselné
+     políčko, které by muselo být tabulkové.
+
+     ANGLICKY, protože appka je anglicky (docs/21-slovnik.md). Komentář
+     je česky jako všude jinde v repozitáři. -->
+
+<style>
+  /* Odstavec za odstavcem. Souvislý text potřebuje vzduch mezi řádky,
+     jinak se čte jako blok: .txt drží pevné řádkování řádku seznamu
+     (etalon.css:1426, tedy 20 bodů na písmu 14), a to je pro pět řádků
+     za sebou málo.
+
+     24 BODŮ, NE NÁSOBEK. Psáno to bylo jako 1.5 a bylo to měřitelně
+     špatně: 14 krát 1,5 je 21 a pravidlo 5 zadání žádá proklad
+     v násobcích čtyř. Naměřeno bránou kompozice, prokladů mimo rastr
+     4 bylo 2 z 4; s 24 body je z toho 1, a ta jedna zbylá je .lbl
+     z knihovny (etalon.css:1337, 1.45 na písmu 12, tedy 17,4), tedy
+     společná součástka, do které jedna obrazovka sahat nemá. */
+  .s-soukromi .odstavec { line-height: 24px; }
+
+  /* ŠIPKA ZPÁTKY DOSTÁVÁ 44 BODŮ POD PRST. Součástka .back
+     (etalon.css:3638) má padding nula, takže cíl měří 81 na 17 a
+     pravidlo 6 zadání na něm padá; naměřeno bránou kompozice na všech
+     třech šířkách. Přidat body do knihovny by znamenalo sáhnout na
+     každou obrazovku v appce naráz, tak se to dělá tady a stejnou
+     dvojicí, jakou má .tuk v 02-nabidka.html: výplň cíl zvětší,
+     záporný okraj vrátí kresbu na místo, takže 17 plus dvakrát 14 je
+     45 bodů a rozvržení se nehne ani o bod. */
+  .s-soukromi .back { padding: 14px 0; margin: -14px 0; }
+
+  /* BOK SE ROZLOŽÍ PŘES ČTYŘI ŘÁDKY MŘÍŽKY. Na stole je plocha mřížka
+     s hustým tokem (app.css:910), takže bok dosedne do třetí dráhy
+     PRVNÍHO řádku, i když ve značkách stojí až za úvodem. Řádek je pak
+     vysoký jako bok, a hlavička s jedním řádkem textu v něm plave:
+     bez tohohle pravidla naměřila brána kompozice na 1440 i na 1920
+     díru 229,2 bodu proti stropu 72 z pravidla 10.
+
+     ČTYŘI, NE TŘI, a rozhodlo měření, ne odhad. Span roztahuje výšku
+     boku do tolika řádků, kolik dostane, a zbytek se rozdělí mezi ně.
+     Se span 3 zbylo na řádek tolik, že žebřík pravidla 2 dostal dvě
+     hodnoty mimo (59,0 a 51,0) a díra klesla jen na 59,1. Se span 4
+     se bok kryje s hlavičkou, nadpisem, datem a úvodem, tedy s tím,
+     co je i tak vysoké dohromady: žebřík je zpátky na nule, díra na
+     40 a hustota se přitom zvedla z 10,8 na 12,8 procenta na 1920,
+     tedy nad dolní mez pásma pravidla 7. Na telefonu je deklarace
+     mrtvá, tam plocha mřížka není. */
+  .s-soukromi .deska-bok { grid-row: span 4; }
+
+  /* Vlasová linka pod nadpisem oddílu se NEKRESLÍ. Doktrína vede
+     nejdřív mezeru a pak linku, a mezera 40 mezi oddíly rozdíl unese
+     sama; linka by k pravidlu 8 přidala hranu, kterou nikdo nečte. */
+</style>
+
+<div class="phone">
+  <div class="screen s-soukromi">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <!-- Hlavička je jeden řádek se šipkou zpátky, stejně jako Data
+           a Připojení. Popisek u šipky nese jméno TÉHLE obrazovky, ne
+           cíle: tak to má 22-data.html i 33-pripojeni.html. -->
+      <div class="head-line mt3">
+        <button class="back" data-back>
+          <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+          <span class="lbl">Privacy</span>
+        </button>
+      </div>
+
+      <!-- Nadpis nese slova Privacy Policy celá. Není to opakování
+           popisku u šipky: brána ios/Papayai/store.py, oddíl 9, hledá
+           v sestavené appce vzorek privacy[\s_-]?polic a samotné slovo
+           Privacy jí nestačí, protože v appce stojí i v komentářích
+           o soukromém okně prohlížeče. -->
+      <div class="title mt3" data-p="soukrNadpis">Privacy Policy</div>
+      <div class="txt dim mt1" data-p="soukrDatum">Last updated August 26, 2026.</div>
+
+      <div class="txt odstavec mt2">Papayai is a workbench for one small team.
+        It runs in the device and keeps a copy of the team's records in one
+        Supabase project. This page says what leaves the device, what never
+        does, how long it is kept and how to have it deleted.</div>
+
+      <!-- BOK. Čtyři řádky, na které se lidé ptají první, a zároveň
+           JEDINÝ důvod, proč tahle obrazovka na stole nezůstane
+           nahrnutá doleva: plocha .stage se mění v mřížku teprve
+           tehdy, když má mezi svými dětmi .deska-bok (app.css:847).
+           Bez boku stála obrazovka na 1920 ve sloupci --celo a mezi
+           levým a pravým okrajem inkoustu bylo 1148 bodů rozdílu,
+           tedy nejhorší číslo pravidla 10 v celé appce; s bokem se
+           oddíly rozlijí do drah. Změřeno bránou kompozice.
+
+           JEDEN BOK, NE DVA. Pravidlo 1 měří poměr mezery k odsazení
+           mezi dvěma plochami pod týmž rodičem. Jedna plocha nemá
+           s čím být porovnána, dvě už ano, a poměr by rozhodovala
+           mezera drah, kterou tahle obrazovka neurčuje. -->
+      <div class="deska-bok mt4">
+        <span class="lbl">In short</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">To Supabase</span><span class="v">Account, records</span></div>
+          <div class="row"><span class="k">In the device</span><span class="v">Settings, tokens</span></div>
+          <div class="row"><span class="k">Tracking</span><span class="v">None</span></div>
+          <div class="row"><span class="k">Deletion</span><span class="v">david@dsak.tech</span></div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           CO ODCHÁZÍ VEN
+           ============================================================ -->
+      <div class="mt4">
+        <span class="lbl">What leaves this device</span>
+        <div class="txt odstavec mt2">Only after you sign in, and only to
+          Supabase. Signing in takes an e-mail address (or a nickname) and
+          a password. There is no sign-up inside the app.</div>
+        <div class="txt odstavec mt2">Your e-mail address and your account
+          id, both handed back by Supabase when you sign in, and the two
+          tokens of that session. The password itself is held for the length
+          of one request and is never stored, never written to a log and
+          never carried into a backup.</div>
+        <div class="txt odstavec mt2">The team's working records, written
+          into eleven tables: clients, jobs, payments, promises, notes,
+          proposals, costs, decisions, checklists, company settings and your
+          own profile row, which holds your nickname, your display name and
+          your GitHub handle. Whatever you type into a client, a note or
+          a proposal goes up with it, including names, addresses and free
+          text about people outside the team.</div>
+        <div class="txt odstavec mt2">Nothing else. The device half of
+          Settings, the GitHub token and the Automation connection stay
+          behind on purpose and the app has no code that would send them.</div>
+      </div>
+
+      <!-- ============================================================
+           CO ZŮSTÁVÁ V PŘÍSTROJI
+           ============================================================ -->
+      <div class="mt4">
+        <span class="lbl">What never leaves this device</span>
+        <div class="txt odstavec mt2">The app keeps its own copy of
+          everything in IndexedDB, in a database named etalon, and mirrors it
+          into localStorage under eight keys: the working data, the session,
+          the GitHub tokens, how often each command is used, and four
+          backups written before a data migration.</div>
+        <div class="txt odstavec mt2">The GitHub token is one of those keys.
+          It is stored per person, it goes only to GitHub, and it is never
+          written back out to the screen, not even shortened.</div>
+        <div class="txt odstavec mt2">The Automation connection, that is the
+          project address and its key, is typed in Settings and stays in the
+          device with the rest of the device settings: the skin, sound,
+          locks, dock slots and which modules are switched on.</div>
+        <div class="txt odstavec mt2">Signing out deletes the session from
+          this device before it even asks the server, so the promise holds
+          with a dead network. It does not touch the copy in Supabase.</div>
+      </div>
+
+      <!-- ============================================================
+           KAM APPKA VŮBEC MŮŽE SÁHNOUT
+           ============================================================ -->
+      <div class="mt4">
+        <span class="lbl">The three servers this app can reach</span>
+        <div class="txt odstavec mt2">Supabase holds the account and the
+          team's records. It is the only place the app writes to, and it
+          only lets in an address that is on the team's list.</div>
+        <div class="txt odstavec mt2">The GitHub API is asked for the team's
+          activity, and only after someone pastes a personal token. The app
+          reads there and writes nothing.</div>
+        <div class="txt odstavec mt2">The Automation project is one you
+          point the app at yourself. It is read only: the app never writes
+          there and never starts anything there. It reads a queue of
+          prospects, with the name, the title and the LinkedIn address that
+          the project already holds, and shows it to you.</div>
+        <div class="txt odstavec mt2">That is the whole list. There is no
+          analytics, no advertising, no crash reporter and no content
+          delivery network. The app is one file that ships inside the app,
+          so no screen needs a third party to draw itself. Location,
+          contacts, camera, photos and push notifications are not used at
+          all and the app asks for none of them.</div>
+      </div>
+
+      <!-- ============================================================
+           MIKROFON
+           ============================================================ -->
+      <div class="mt4">
+        <span class="lbl">Microphone and dictation</span>
+        <div class="txt odstavec mt2">Holding the medallion records a note.
+          The microphone is used for two things while you hold it: the level
+          meter that shows the app is listening, and, where the browser
+          offers it, turning speech into text. The stream is closed the
+          moment you let go.</div>
+        <div class="txt odstavec mt2">Speech to text is the browser's own
+          service, not ours. In Safari and in Chrome that means what you say
+          is handled by Apple's or Google's recognition service under their
+          own terms. Papayai gets back the text, saves the text, and never
+          records the audio to a file.</div>
+      </div>
+
+      <!-- ============================================================
+           JAK DLOUHO
+           ============================================================ -->
+      <div class="mt4">
+        <span class="lbl">How long it is kept</span>
+        <div class="txt odstavec mt2">The session lasts until you sign out
+          or until the server refuses it. The short-lived half of it is
+          capped at one day and is renewed five minutes before it runs
+          out.</div>
+        <div class="txt odstavec mt2">Deleting a record inside the app is
+          a soft delete: the row stays in Supabase with a deleted flag, so
+          that the other devices learn the record is gone. It is not erased
+          on its own and it stays until someone erases it in the database.</div>
+        <div class="txt odstavec mt2">Nothing else expires by itself. The
+          records stay for as long as the account does. Clearing the site
+          data, or deleting the app, wipes the copy in the device and leaves
+          the copy in Supabase where it is.</div>
+      </div>
+
+      <!-- ============================================================
+           SMAZÁNÍ
+           ============================================================ -->
+      <div class="mt4">
+        <span class="lbl">How to have it deleted</span>
+        <div class="txt odstavec mt2">Write to david@dsak.tech from the
+          address the account uses and ask for it. Deleted are the account
+          itself, that is the e-mail address and the id behind it, the
+          profile row that carries your name, and the session.</div>
+        <div class="txt odstavec mt2">The working records are the firm's
+          books and belong to the team, not to one person, so they are not
+          deleted with one account. They go when the whole workspace goes,
+          and that can be asked for at the same address.</div>
+        <div class="txt odstavec mt2">Papayai is run by David and
+          david@dsak.tech is the address to write to about anything on this
+          page.</div>
+      </div>
+
+    </div>
+
+    <div class="dock"></div>
+
+  </div>
+</div>

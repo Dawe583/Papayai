@@ -802,9 +802,33 @@ body .stats .stat {
    rádiusu 24 vypadal, jako přesahuje. Řádky s bleed marginem -10 px
    (app.css, Stavy) teď dosáhnou přesně k okraji výplně, takže pilulka
    najetí zůstane uvnitř oblouku. Karta odsazení nepotřebuje, to nese
-   její telo (20/16/24). */
+   její telo (20/16/24).
+
+   STATISTIKA MÁ DO STRAN 12, NE 18, A JE TO PRAVIDLO PROXIMITY
+   (docs/29-appstore.md, oddíl 7.2, pravidlo 1). Osmnáctka nebyla ani krok
+   stupnice mezer (8, 16, 24, 40, 48, 72), ani hustotní hodnota systému
+   (4, 6, 12), a hlavně byla VĚTŠÍ než mezera mezi dvěma statistikami
+   vedle sebe, tedy dvanáct. Poměr vnější mezery k vnitřnímu odsazení
+   proto vycházel pod laťkou: naměřeno 0,7 na Sends, 0,9 na Proposals
+   a Promises, 1,0 na Promises a 1,1 na Runway, Accounts, Replies i Data
+   (preview/kompozice.js, 402, 1440 i 1920, oba vzhledy). S dvanácti do
+   stran a mezerou --s2 (níž, u .stats) je z toho 1,3 az 1,5 a všech
+   osmnáct těch měření je nad laťkou.
+
+   KARTA, KTERÁ JE ZÁROVEŇ BOKEM, si odsazení bere jednou, ne dvakrát.
+   Cash nese na dvou obrazovkových kartách obě značky najednou
+   (q-karta deska-bok), takže se zdejší odsazení boku 16/20/20 sečetlo
+   s odsazením těla karty 20/16/24 a k inkoustu bylo 36 bodů, zatímco
+   k sousední ploše jen 24: poměr 0,7. Věta o dva odstavce výš přitom
+   říká, že karta odsazení nepotřebuje, tak jí ho tady neúčtujeme
+   podruhé. Naměřeno po zásahu: Cash na 402 z 0,7 na 1,0, Detail klienta
+   z 1,1 na 1,5 na všech třech šířkách. Cenu to má jednu a je změřená:
+   karta se zkrátí o 36 bodů, takže na Cash na 1440 povyroste díra
+   v dráze desky ze 197,1 na 233,1 bodu. Díra je pravidlo 10 a leží
+   v rozvržení desky, ne v tomhle odsazení. */
 body .deska-bok { padding: 16px 20px 20px; }
-body .stats .stat { padding: 14px 18px; }
+body .deska-bok.q-karta { padding: 0; }
+body .stats .stat { padding: 14px 12px; }
 .material,
 .app .dock,
 body .q-dialog,
@@ -845,16 +869,35 @@ body .stats .stat {
   /* SKLO VE SKLE SE NEREŠÍ PŘIDÁVÁNÍM, ALE SLEHÁNÍM. Karta uvnitř
      skleněného boku by zaoblila a rozostřila dvakrát: vznikne mléčná
      hrouda, přesně to, co Apple HIG zakazují ("glass sits on a single
-     plane"). Karta v boku proto slehne na tint bez filtru, rámu i
-     stínu; hranu jí dá jen o chlup silnější podklad. Týž princip
-     u statistiky v boku. */
+     plane"). Karta v boku proto slehne na tint bez filtru, skleněného
+     rámu i stínu; hranu jí dá o chlup silnější podklad a jedna vlasová
+     linka dokola (proč zrovna linka, stojí u box-shadow níž). Týž
+     princip u statistiky v boku. */
   body .deska-bok .q-karta,
   body .deska-bok .stats .stat {
     background: rgba(255, 255, 255, 0.02);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     border-radius: calc(var(--r-sklo) - 8px);
+    /* PRVNÍ VRSTVA JE NAKRESLENÁ HRANICE, A JE TO DRUHÁ POLOVINA
+       PRAVIDLA PROXIMITY. Apple má v HIG jediné číslo o odstupech:
+       12 bodů kolem prvku s rámečkem, 24 kolem prvku bez rámečku, tedy
+       nakreslená hranice nahradí polovinu potřebné mezery
+       (docs/29-appstore.md, oddíl 7.1). Slehnutá plocha do téhle chvíle
+       hranici neměla: dvě vodorovné vlásenky nahoře a dole nejsou obrys,
+       po stranách nekreslily nic, a karta v boku tak na laťku bez
+       hranice, tedy 1,5, nedosáhla. Naměřeno preview/kompozice.js:
+       statistika v boku měla 1,3 (Proposals a Promises na 402) a karta
+       v boku 0,5 (Radar na 402), obojí proti laťce 1,5; s prstencem
+       platí laťka 1,0 a 1,3 je nad ní. Vzduch tím nikdo nešidí, ten se
+       nedá zvětšit odsud: mezeru mezi kartami na Radaru sází obrazovka
+       (26-radar.html:171, --s1). Doktrína pořadí drží: vzduch je první
+       volba, vlasová linka druhá, plocha třetí, a když vzduch nepatří
+       téhle vrstvě, přichází na řadu linka.
+       Recept je týž řetězec jako u .obj a .well, takže bráně elevace
+       nepřibývá nový. */
     box-shadow:
+      inset 0 0 0 var(--w-s) var(--rule-d),
       inset 0 1px 0 var(--material-hrana-bok),
       inset 0 -1px 0 var(--material-hrana-dole);
   }
@@ -2257,7 +2300,15 @@ body.plochy .skupina { background: var(--panel-a); }
 /* ============================================================
    STATISTIKY. Čísla vedle sebe, bez krabiček, dělené vzduchem.
    ============================================================ */
-.stats { display: flex; justify-content: space-between; gap: 12px; }
+/* MEZERA MEZI STATISTIKAMI JE KROK STUPNICE, NE DVANÁCTKA. Dvanáct
+   nestálo na žebříku 8, 16, 24, 40, 48, 72 (pravidlo 2 zadání) a proti
+   vnitřnímu odsazení statistiky bylo příliš málo: poměr 12 ku 18 dělal
+   0,7 na Sends. Šestnáct je --s2, tedy "mezi řádky jedné skupiny", a to
+   dvě statistiky vedle sebe jsou. Změřeno po zásahu: Sends 1,3 na všech
+   třech šířkách, Runway, Accounts, Replies a Data 1,5.
+   Na desce si mezeru přepisuje app.css na --s3, protože tam statistiky
+   stojí pod sebou; tohle číslo tedy platí na telefonu a v galerii. */
+.stats { display: flex; justify-content: space-between; gap: var(--s2); }
 .stats .stat { flex: 1; }
 /* Číslo se nezalomí nikdy: Space Grotesk je širší než býval fallback,
    a zalomené číslo je horší vada než o pár bodů užší mezera vedle. */
@@ -2288,9 +2339,11 @@ body.plochy .skupina { background: var(--panel-a); }
 /* DĚLÍ VZDUCH, NE ČÁRA, jak ostatně říká nadpis tohohle oddílu.
    Do téhle chvíle tu stála svislá linka a k ní odsazení 14 bodů, tedy
    čára uprostřed 26 bodů vzduchu (12 mezera plus 14 odsazení): dělila
-   dva sloupce, které od sebe už oddělené byly. Zbývá vzduch 24 bodů,
-   tedy 12 plus 12, a obě čísla jsou hustotní hodnoty systému, kdežto
-   čtrnáctka nebyla ani jedna. Obsahu se tím nic neubralo, naopak
+   dva sloupce, které od sebe už oddělené byly. Zbývá vzduch 28 bodů,
+   tedy 16 mezery plus 12 odsazení, a obě čísla systém zná (16 je krok
+   --s2, 12 je hustotní hodnota), kdežto čtrnáctka nebyla ani jedna.
+   Do 27. srpna tu stálo 24, tedy 12 plus 12; mezera se zvedla na --s2
+   kvůli pravidlu proximity, viz komentář u .stats výš. Obsahu se tím nic neubralo, naopak
    přibyly dva body šířky, takže se nemá kde zalomit nic, co se dosud
    nelámalo. Změřeno v sestavené appce: tři svislá dělítka na třech
    obrazovkách (Detail klienta, Proposals, Deadlines), po zásahu nula. */

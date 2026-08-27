@@ -299,6 +299,11 @@
            nikdy. Tlačítko je holé, tedy MUI text button: cesta ke stavu
            obrazovky, ne akce, kvůli které se sem chodí. V úpravě zhasne
            atributem, protože už není kam vést. -->
+      <!-- Klik bez délky vede do úpravy taky. Kdo neumí podržet, tedy
+           čtečka nebo spínač, by se jinak k přepínání modulů nedostal
+           nikdy. Tlačítko je holé, tedy MUI text button: cesta ke stavu
+           obrazovky, ne akce, kvůli které se sem chodí. V úpravě zhasne
+           atributem, protože už není kam vést. -->
       <div class="mt2">
         <button class="q-btn holy" data-p="uprava" data-akce="uprava">Edit the menu</button>
       </div>
@@ -477,6 +482,43 @@
           </span>
         </button>
 
+      </div>
+
+      <!-- ZÁSADY SOUKROMÍ. docs/29-appstore.md, oddíl 4, položka B2:
+           Guideline 5.1.1(i) chce odkaz na zásady i uvnitř appky, ne jen
+           pole v obchodě. Řádek stojí POD mřížkou a NENÍ to modul.
+
+           Tři důvody, každý měřený, ne názor:
+             * Mřížku appka překresluje z Etalon.data.MODULY
+               (50-system.js, kresliNabidku slozeni nad slotem mods),
+               takže cokoliv uvnitř .mods se při prvním vykreslení
+               přepíše. Odkaz proto musí stát mimo ni.
+             * Modul se dá v úpravě nabídky vypnout a vypnutý z rozcestníku
+               zmizí. Odkaz, který jde vypnout, u recenze nemusí být.
+             * Rozcestník vede na místa, kam se chodí pracovat. Zásady
+               nejsou práce, jsou to Data a Připojení, tedy věc za jedním
+               ťuknutím z rámu.
+
+           Bez třídy mt: .mods si nese margin-bottom s2, tedy 16 bodů,
+           a mt2 by na stole (mřížka .stage, kde se okraje nestékají)
+           udělalo 32, což je mimo žebřík 8, 16, 24, 40, 48, 72.
+
+           CO TO STOJÍ, ZMĚŘENO. Odkaz je text navíc v ČELE desky a
+           pravidlo 3 zadání počítá svislé osy, tedy hodnoty x, na
+           kterých stojí aspoň dva kusy inkoustu. Text tlačítka stojí na
+           témže x jako text tlačítka Upravit nabídku (obojí .q-btn.holy
+           s výplní 8 bodů), takže z osamělé hodnoty je dvojice a brána
+           kompozice napočítá na 1920 sedm os proti šesti v rohatce. Na
+           402 a na 1440 se číslo nemění. Zkoušely se tři jiné polohy
+           a každá stála přesně jednu osu, jen jinde: odkaz v řádku
+           k tlačítku úpravy posunul 1440 z osmi na devět, odkaz zarovnaný
+           na osu obsahu (bez levé výplně) posunul 1440 i 1920. Osa se
+           tedy neušetří, dá se jen vybrat, na které šířce se zaplatí,
+           a nejlevnější je 1920. Rozcestník laťku pěti os stejně nesplňuje
+           ani bez odkazu (osm na 1440, šest na 1920) a srovnat to je práce
+           na celé obrazovce, ne na jednom tlačítku. -->
+      <div>
+        <button class="q-btn holy" type="button" data-go="soukromi">Privacy policy</button>
       </div>
 
       <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA na 1920

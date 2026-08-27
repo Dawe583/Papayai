@@ -812,9 +812,33 @@ body .stats .stat {
    rádiusu 24 vypadal, jako přesahuje. Řádky s bleed marginem -10 px
    (app.css, Stavy) teď dosáhnou přesně k okraji výplně, takže pilulka
    najetí zůstane uvnitř oblouku. Karta odsazení nepotřebuje, to nese
-   její telo (20/16/24). */
+   její telo (20/16/24).
+
+   STATISTIKA MÁ DO STRAN 12, NE 18, A JE TO PRAVIDLO PROXIMITY
+   (docs/29-appstore.md, oddíl 7.2, pravidlo 1). Osmnáctka nebyla ani krok
+   stupnice mezer (8, 16, 24, 40, 48, 72), ani hustotní hodnota systému
+   (4, 6, 12), a hlavně byla VĚTŠÍ než mezera mezi dvěma statistikami
+   vedle sebe, tedy dvanáct. Poměr vnější mezery k vnitřnímu odsazení
+   proto vycházel pod laťkou: naměřeno 0,7 na Sends, 0,9 na Proposals
+   a Promises, 1,0 na Promises a 1,1 na Runway, Accounts, Replies i Data
+   (preview/kompozice.js, 402, 1440 i 1920, oba vzhledy). S dvanácti do
+   stran a mezerou --s2 (níž, u .stats) je z toho 1,3 az 1,5 a všech
+   osmnáct těch měření je nad laťkou.
+
+   KARTA, KTERÁ JE ZÁROVEŇ BOKEM, si odsazení bere jednou, ne dvakrát.
+   Cash nese na dvou obrazovkových kartách obě značky najednou
+   (q-karta deska-bok), takže se zdejší odsazení boku 16/20/20 sečetlo
+   s odsazením těla karty 20/16/24 a k inkoustu bylo 36 bodů, zatímco
+   k sousední ploše jen 24: poměr 0,7. Věta o dva odstavce výš přitom
+   říká, že karta odsazení nepotřebuje, tak jí ho tady neúčtujeme
+   podruhé. Naměřeno po zásahu: Cash na 402 z 0,7 na 1,0, Detail klienta
+   z 1,1 na 1,5 na všech třech šířkách. Cenu to má jednu a je změřená:
+   karta se zkrátí o 36 bodů, takže na Cash na 1440 povyroste díra
+   v dráze desky ze 197,1 na 233,1 bodu. Díra je pravidlo 10 a leží
+   v rozvržení desky, ne v tomhle odsazení. */
 body .deska-bok { padding: 16px 20px 20px; }
-body .stats .stat { padding: 14px 18px; }
+body .deska-bok.q-karta { padding: 0; }
+body .stats .stat { padding: 14px 12px; }
 .material,
 .app .dock,
 body .q-dialog,
@@ -855,16 +879,35 @@ body .stats .stat {
   /* SKLO VE SKLE SE NEREŠÍ PŘIDÁVÁNÍM, ALE SLEHÁNÍM. Karta uvnitř
      skleněného boku by zaoblila a rozostřila dvakrát: vznikne mléčná
      hrouda, přesně to, co Apple HIG zakazují ("glass sits on a single
-     plane"). Karta v boku proto slehne na tint bez filtru, rámu i
-     stínu; hranu jí dá jen o chlup silnější podklad. Týž princip
-     u statistiky v boku. */
+     plane"). Karta v boku proto slehne na tint bez filtru, skleněného
+     rámu i stínu; hranu jí dá o chlup silnější podklad a jedna vlasová
+     linka dokola (proč zrovna linka, stojí u box-shadow níž). Týž
+     princip u statistiky v boku. */
   body .deska-bok .q-karta,
   body .deska-bok .stats .stat {
     background: rgba(255, 255, 255, 0.02);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     border-radius: calc(var(--r-sklo) - 8px);
+    /* PRVNÍ VRSTVA JE NAKRESLENÁ HRANICE, A JE TO DRUHÁ POLOVINA
+       PRAVIDLA PROXIMITY. Apple má v HIG jediné číslo o odstupech:
+       12 bodů kolem prvku s rámečkem, 24 kolem prvku bez rámečku, tedy
+       nakreslená hranice nahradí polovinu potřebné mezery
+       (docs/29-appstore.md, oddíl 7.1). Slehnutá plocha do téhle chvíle
+       hranici neměla: dvě vodorovné vlásenky nahoře a dole nejsou obrys,
+       po stranách nekreslily nic, a karta v boku tak na laťku bez
+       hranice, tedy 1,5, nedosáhla. Naměřeno preview/kompozice.js:
+       statistika v boku měla 1,3 (Proposals a Promises na 402) a karta
+       v boku 0,5 (Radar na 402), obojí proti laťce 1,5; s prstencem
+       platí laťka 1,0 a 1,3 je nad ní. Vzduch tím nikdo nešidí, ten se
+       nedá zvětšit odsud: mezeru mezi kartami na Radaru sází obrazovka
+       (26-radar.html:171, --s1). Doktrína pořadí drží: vzduch je první
+       volba, vlasová linka druhá, plocha třetí, a když vzduch nepatří
+       téhle vrstvě, přichází na řadu linka.
+       Recept je týž řetězec jako u .obj a .well, takže bráně elevace
+       nepřibývá nový. */
     box-shadow:
+      inset 0 0 0 var(--w-s) var(--rule-d),
       inset 0 1px 0 var(--material-hrana-bok),
       inset 0 -1px 0 var(--material-hrana-dole);
   }
@@ -2267,7 +2310,15 @@ body.plochy .skupina { background: var(--panel-a); }
 /* ============================================================
    STATISTIKY. Čísla vedle sebe, bez krabiček, dělené vzduchem.
    ============================================================ */
-.stats { display: flex; justify-content: space-between; gap: 12px; }
+/* MEZERA MEZI STATISTIKAMI JE KROK STUPNICE, NE DVANÁCTKA. Dvanáct
+   nestálo na žebříku 8, 16, 24, 40, 48, 72 (pravidlo 2 zadání) a proti
+   vnitřnímu odsazení statistiky bylo příliš málo: poměr 12 ku 18 dělal
+   0,7 na Sends. Šestnáct je --s2, tedy "mezi řádky jedné skupiny", a to
+   dvě statistiky vedle sebe jsou. Změřeno po zásahu: Sends 1,3 na všech
+   třech šířkách, Runway, Accounts, Replies a Data 1,5.
+   Na desce si mezeru přepisuje app.css na --s3, protože tam statistiky
+   stojí pod sebou; tohle číslo tedy platí na telefonu a v galerii. */
+.stats { display: flex; justify-content: space-between; gap: var(--s2); }
 .stats .stat { flex: 1; }
 /* Číslo se nezalomí nikdy: Space Grotesk je širší než býval fallback,
    a zalomené číslo je horší vada než o pár bodů užší mezera vedle. */
@@ -2298,9 +2349,11 @@ body.plochy .skupina { background: var(--panel-a); }
 /* DĚLÍ VZDUCH, NE ČÁRA, jak ostatně říká nadpis tohohle oddílu.
    Do téhle chvíle tu stála svislá linka a k ní odsazení 14 bodů, tedy
    čára uprostřed 26 bodů vzduchu (12 mezera plus 14 odsazení): dělila
-   dva sloupce, které od sebe už oddělené byly. Zbývá vzduch 24 bodů,
-   tedy 12 plus 12, a obě čísla jsou hustotní hodnoty systému, kdežto
-   čtrnáctka nebyla ani jedna. Obsahu se tím nic neubralo, naopak
+   dva sloupce, které od sebe už oddělené byly. Zbývá vzduch 28 bodů,
+   tedy 16 mezery plus 12 odsazení, a obě čísla systém zná (16 je krok
+   --s2, 12 je hustotní hodnota), kdežto čtrnáctka nebyla ani jedna.
+   Do 27. srpna tu stálo 24, tedy 12 plus 12; mezera se zvedla na --s2
+   kvůli pravidlu proximity, viz komentář u .stats výš. Obsahu se tím nic neubralo, naopak
    přibyly dva body šířky, takže se nemá kde zalomit nic, co se dosud
    nelámalo. Změřeno v sestavené appce: tři svislá dělítka na třech
    obrazovkách (Detail klienta, Proposals, Deadlines), po zásahu nula. */
@@ -4476,10 +4529,13 @@ body.plochy .start.probouzeni::after { display: none; }
    napsané, čí tvar se vzal a proč, ne průměr obou.
 
    CO SE ZE ZDROJŮ VĚDOMĚ NEPŘEBÍRÁ. Tři věci:
-     * MUI shape.borderRadius 4. Smlouva o tokenech bere rádiusy
-       z HeroUI default-layout.js:43 az 47, tedy 8, 12 a 14, a čtvrtá
-       hodnota by z nich udělala čtyřstupňovou stupnici s krokem 4.
-       Kde MUI kreslí 4 (bublina, kostra, segment), kreslí se tady 8.
+     * MUI shape.borderRadius 4 a s ním celá stupnice rádiusů. Do vlny 9
+       si knihovna brala z tokenů tři nepilulkové hodnoty (8, 12, 16)
+       a byla to čtyřstupňová stupnice s krokem 4, tedy přesně to, co
+       doktrína zakazuje: naměřeno sedm rádiusů na Cash proti třem
+       povoleným. Od vlny 9 nese knihovna jediný základ --r-m a k němu
+       pilulku, viz oddíl TŘI RÁDIUSY níž. Kde MUI kreslí 4 (bublina,
+       kostra, segment), kreslí se tady 12.
      * Vlastní barvy stavů. Hover, vybráno a zaostření se kreslí krytím
        z tokenů --dotek, --vybrano a --zaostreno, tedy vrstvou nad
        plochou, ne druhou sadou barev. MUI to dělá stejně
@@ -4636,6 +4692,41 @@ body.plochy .start.probouzeni::after { display: none; }
    prohlížeč nese sám. Kdo ho najde v preview/screens, ať ho smaže.
    Patří do preview/knihovna.html a do bran, nikam jinam.
    ============================================================ */
+
+/* ============================================================
+   TŘI RÁDIUSY, A PROČ PRÁVĚ TŘI
+
+   Naměřeno v Chromiu nad sestavenou appkou, 68 obrazovek (34 pohledů
+   na 402 a na 1440 bodech): sedm různých rádiusů na Cash, šest na
+   Vyhledávání, na Kalendáři a v Knihovně. Doktrína (docs/29-appstore.md,
+   pravidlo 8) povoluje tři: základ, pilulku a kruh. Pro srovnání
+   Vercel má 4, Tailwind 5, Radix 7, MUI 9.
+
+   Z těch sedmi nesla knihovna čtyři hodnoty naráz: --r-s 8, --r-m 12,
+   --r-l 16 a --r-plny. Bylo to čtyřstupňové schodiště, ne tvarosloví:
+   tlačítko mělo 8 v malé, 12 ve střední a 16 ve velké velikosti, takže
+   tři velikosti jedné součástky vedle sebe daly tři rádiusy.
+
+   OD VLNY 9 MÁ KNIHOVNA JEDEN ZÁKLAD. Základ je --r-m, tedy 12, a bere
+   ho všechno, co není pilulka ani kruh. Dvanáct proto, že ho už nesla
+   nadpoloviční většina součástek (25 zápisů proti 20 s osmičkou a 12
+   se šestnáctkou), takže se sjednocením hne nejmíň kresby.
+
+   PILULKA A KRUH JSOU TÝŽ ZÁPIS, --r-plny. V prohlížeči je to jedna
+   hodnota (9999), takže se do počtu na obrazovku počítají jako jedna;
+   liší se poměrem stran prvku, ne rádiusem. Čtyři místa, která pilulku
+   psala číslem, ji teď píšou tokenem: odznak 10 na výšce 20, tečka
+   odznaku 4 na 8, široké plovoucí tlačítko 24 na výšce 48
+   a stránkovací číslo 16 na výšce 32. Všechna čtyři čísla byla přesně
+   půlka výšky, tedy pilulka zapsaná ručně.
+
+   KRÁTKÝ PRVEK SI DVANÁCT ZKRÁTÍ SÁM. Prohlížeč rádius úměrně sníží,
+   když součet dvou sousedních přeroste stranu (CSS Backgrounds 5.3),
+   takže klávesa 20 na 24 dostane 10 a vyjde z ní pilulka. Je to táž
+   deklarace, tedy pořád jedna hodnota v souboru.
+
+   JEDINÁ VÝJIMKA JE ZAŠKRTÁVÁTKO a stojí u ní naměřený důvod
+   u .q-zatrzitko níž. ============================================================ */
 
 /* ============================================================
    SPOLEČNÝ ZÁKLAD
@@ -4880,8 +4971,8 @@ body.plochy .start.probouzeni::after { display: none; }
    nesplňují 44, takže z balíčku zůstává odsazení do stran a velikost
    písma, a výšku drží dotyk. Velké tlačítko má 48, tedy nad 44, a to se
    respektuje. */
-.q-btn.mala { padding: 4px 12px; font-size: var(--t6); line-height: var(--t6-lh); border-radius: var(--r-s); }
-.q-btn.velka { min-height: 48px; padding: 8px 24px; font-size: var(--t4); line-height: var(--t4-lh); border-radius: var(--r-l); }
+.q-btn.mala { padding: 4px 12px; font-size: var(--t6); line-height: var(--t6-lh); border-radius: var(--r-m); }
+.q-btn.velka { min-height: 48px; padding: 8px 24px; font-size: var(--t4); line-height: var(--t4-lh); border-radius: var(--r-m); }
 .q-btn.siroky { width: 100%; }     /* HeroUI button.js:384, w-full */
 
 /* Kruhové tlačítko s ikonou, MUI IconButton. HeroUI to řeší jinou cestou
@@ -4953,7 +5044,8 @@ body.plochy .start.probouzeni::after { display: none; }
 .q-fab.je-najeti { box-shadow: var(--e-8); }
 .q-fab.mala { width: 40px; height: 40px; }
 .q-fab.stredni { width: 48px; height: 48px; }
-.q-fab.siroka { width: auto; height: 48px; padding: 0 16px; border-radius: 24px; }
+/* Dvacet čtyři na výšce 48 je pilulka psaná číslem, viz tři rádiusy. */
+.q-fab.siroka { width: auto; height: 48px; padding: 0 16px; border-radius: var(--r-plny); }
 .skin-noc .q-fab { box-shadow: none; }
 
 /* ============================================================
@@ -5097,7 +5189,9 @@ body.plochy .start.probouzeni::after { display: none; }
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
-  border-radius: 10px;
+  /* Desítka na výšce 20 byla pilulka zapsaná číslem. Tokenem se kreslí
+     totéž a v počtu rádiusů na obrazovku ubyla jedna hodnota. */
+  border-radius: var(--r-plny);
   background: var(--pozor);
   color: var(--pozor-tuz);
   font-size: var(--t6);
@@ -5106,7 +5200,8 @@ body.plochy .start.probouzeni::after { display: none; }
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-.q-odznak > .znak.bod { min-width: 8px; width: 8px; height: 8px; padding: 0; border-radius: 4px; }
+/* Tečka je 8 na 8 se čtyřkou, tedy kruh psaný číslem. Teď tokenem. */
+.q-odznak > .znak.bod { min-width: 8px; width: 8px; height: 8px; padding: 0; border-radius: var(--r-plny); }
 .q-odznak > .znak.akcent { background: var(--akcent); color: var(--akcent-tuz); }
 .q-odznak > .znak.uspech { background: var(--uspech); color: var(--uspech-tuz); }
 .q-odznak > .znak.tise { background: var(--plocha-3); color: var(--ink); }
@@ -5188,7 +5283,7 @@ body.plochy .start.probouzeni::after { display: none; }
    stupeň místo toho z MUI. */
 .q-papir {
   background: var(--plocha-1);
-  border-radius: var(--r-l);
+  border-radius: var(--r-m);
   color: var(--ink);
 }
 .q-papir.hl0 { box-shadow: none; border: var(--w-s) solid var(--rule-d); }
@@ -5218,7 +5313,7 @@ body.plochy .start.probouzeni::after { display: none; }
 .q-karta {
   display: flex;
   flex-direction: column;
-  border-radius: var(--r-l);
+  border-radius: var(--r-m);
   background: var(--plocha-1);
   color: var(--ink);
   overflow: hidden;
@@ -5263,6 +5358,15 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
    není v žebříku tvarů brány shoda.js (měří komponenty na obrazovkách,
    kde stojí), ale laťky prázdna a přetečení ve stul.js ano, měřeno
    po změně, nula problémů. */
+/* PRAVIDLO 1 NA KARTĚ SE ODSUD NESPRAVÍ, a stojí za tím číslo.
+   Naměřeno na Radaru na 402 bodech: dvě karty 8,8 bodu od sebe, obsah
+   24,6 bodu od hrany, tedy poměr 0,36 proti laťce 1,0 u plochy
+   s hranicí. Ubrat odsazení zpátky na 12 na všech stranách (stav před
+   vlnou 5A) zvedne poměr na 0,70 a pořád je pod laťkou, zato zruší
+   rozhodnutí, které si vlna 5A změřila. Na 0,98 se karta dostane
+   zvětšením VNĚJŠÍ mezery ze 16 na 24, a to je jediný řádek
+   v etalon.css (.deska-bok > .q-karta + .q-karta, dnes var(--s2)),
+   tedy cizí soubor. Zapsáno sem, aby se to hledalo u karty. */
 .q-karta-telo { padding: 20px 16px 24px; flex: 1; }
 .q-karta-telo > :last-child { margin-bottom: 0; }
 .q-karta-pata { display: flex; align-items: center; gap: var(--u); padding: 8px 12px; }
@@ -5327,7 +5431,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   gap: 12px;
   min-height: 48px;
   padding: 6px 16px;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: var(--ink);
   color: var(--plocha-1);
   font-size: var(--t5);
@@ -5450,7 +5554,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   min-height: 36px;
   padding: 4px 12px;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: none;
   color: var(--ink-3);
   font: inherit;
@@ -5481,7 +5585,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   bottom: 4px;
   left: var(--tab-x, 4px);
   width: var(--tab-w, 33%);
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: var(--plocha-1);
   box-shadow: var(--e-1);
   transition: left var(--t-ovladac) var(--ease-out),
@@ -5785,9 +5889,9 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   background: var(--dotek);
   animation: q-puls 2s ease-in-out 0.5s infinite;
 }
-.q-kostra.text { height: 1.2em; border-radius: var(--r-s); transform: scale(1, 0.6); }
+.q-kostra.text { height: 1.2em; border-radius: var(--r-m); transform: scale(1, 0.6); }
 .q-kostra.kolo { border-radius: var(--r-plny); }
-.q-kostra.obdelnik { border-radius: var(--r-s); }
+.q-kostra.obdelnik { border-radius: var(--r-m); }
 /* Kostra za CELY RADEK SEZNAMU. Není to nová varianta, je to ta, kterou
    appka kreslí od vlny 8: LAutomation čeká na cizí REST a místo řádků
    drží tři takové obdélníky (screens/38-automation-leads.html:61 a
@@ -5886,6 +5990,16 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   flex: none;
   padding: 0;
   border: var(--w-m) solid var(--ink-3);
+  /* JEDINÁ VÝJIMKA ZE TŘÍ RÁDIUSŮ, a je to výjimka o významu, ne
+     o vkusu. Kresba je 20 na 20 (viz výš) a základ 12 se na ní podle
+     CSS Backgrounds 5.3 zkrátí faktorem 20 ku 24, tedy na 10, což je
+     přesně půlka strany: ze zaškrtávátka se stane kolečko a od
+     rádiového tlačítka o řádek níž se nedá rozeznat. Naměřeno
+     v Chromiu porovnáním obrázků: výřez 24 na 24 kolem čtverce 20 na 20
+     s rádiusem 12 vyšel bajt po bajtu STEJNÝ jako týž čtverec s rádiusem
+     9999, tedy jako kruh. S osmičkou se liší.
+     Osmička je nejbližší hodnota, která se nezkracuje (8 a 8 je 16,
+     tedy míň než 20), a je to jediné místo v knihovně, kde stojí. */
   border-radius: var(--r-s);
   background: none;
   cursor: pointer;
@@ -5979,7 +6093,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   left: var(--hodnota, 0%);
   transform: translateX(-50%);
   padding: 2px 6px;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: var(--ink);
   color: var(--plocha-1);
   font-size: var(--t6);
@@ -6197,7 +6311,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   min-height: var(--dotyk);
   padding: 6px 12px;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: none;
   color: var(--ink);
   font: inherit;
@@ -6209,7 +6323,9 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 .q-nabidka-polozka.je-najeti { background: var(--dotek); }
 .q-nabidka-polozka[aria-selected="true"] { background: var(--vybrano); }
 .q-nabidka-polozka.pozor { color: var(--pozor-tich-tuz); }
-.q-nabidka-polozka .zkratka { margin-left: auto; padding: 1px 4px; border-radius: 4px; font-size: var(--t6); color: var(--ink-3); }
+/* Čtyřka byla pátá hodnota rádiusu v knihovně a nesla ji jediná
+   součástka. Základ se na výšce 22 zkrátí na 11, tedy pilulka. */
+.q-nabidka-polozka .zkratka { margin-left: auto; padding: 1px 4px; border-radius: var(--r-m); font-size: var(--t6); color: var(--ink-3); }
 
 /* ============================================================
    DROBEČKY, STRÁNKOVÁNÍ, KROKY
@@ -6225,9 +6341,11 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 .q-drobky [aria-current="page"] { color: var(--ink); }
 
 /* Stránkování. MUI PaginationItem.js:71 az :73: nejmenší šířka 32,
-   rádius 16, odsazení 6, okraj 3. Třicet dva je pod dotykem, tak se cíl
-   rozšiřuje pseudoprvkem; kresba zůstává 32, protože devět kulatých
-   čtyřiačtyřicítek vedle sebe se na 402 bodů nevejde. */
+   rádius 16, odsazení 6, okraj 3. Šestnáctka na výšce 32 je půlka
+   strany, tedy pilulka, a píše se proto tokenem. Třicet dva je pod
+   dotykem, tak se cíl rozšiřuje pseudoprvkem; kresba zůstává 32,
+   protože devět kulatých čtyřiačtyřicítek vedle sebe se na 402 bodů
+   nevejde. */
 .q-strankovani { display: flex; align-items: center; flex-wrap: wrap; }
 .q-strana {
   position: relative;
@@ -6236,10 +6354,22 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   justify-content: center;
   min-width: 32px;
   height: 32px;
-  margin: 0 3px;
+  /* PRAVIDLO 1, POMĚR PROXIMITY. Naměřeno v Chromiu na 402 bodech:
+     dvě sousední čísla stála 6 bodů od sebe (dvakrát okraj 3) a číslice
+     v nich 11,5 bodu od hrany kresby, tedy poměr 0,52 proti laťce 1,5
+     u plochy bez hranice. Trojka navíc není na žebříku rozestupů
+     (8, 16, 24, 40, 48, 72 ani jeho půlkrok 4), takže je to zároveň
+     nález pravidla 2. Osmičkou je mezera 16, poměr 1,39 a rozteč středů
+     40 bodů, tedy pořád nad 24 z pravidla 6. Na 1,5 se to nedostane:
+     kresba 32 je závazná z balíčku (PaginationItem.js:71) a jedenáct
+     a půl bodu je slack středění číslice v ní, ne odsazení, které by
+     šlo ubrat. */
+  margin: 0 8px;
   padding: 0 6px;
   border: 0;
-  border-radius: 16px;
+  /* MUI píše 16 na výšce 32, tedy pilulku číslem. Tokenem je to táž
+     kresba a o hodnotu míň v počtu na obrazovku. */
+  border-radius: var(--r-plny);
   background: none;
   color: var(--ink-2);
   font: inherit;
@@ -6298,7 +6428,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   display: inline-block;
   max-width: 300px;
   padding: 4px 8px;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: var(--ink);
   color: var(--plocha-1);
   font-size: var(--t6);
@@ -6312,9 +6442,11 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 
 /* Dialog. MUI Dialog.js:115 dává listu okraj 32 a strop šířky
    calc(100% - 64px) (:147). Titulek má 16 na 24 (DialogTitle.js:33),
-   pata 8 (DialogActions.js:40). Rádius je --r-l, ne tvarový, protože
-   dialog je největší plocha, která se v appce vyskočí, a na velké ploše
-   je malý rádius k nepoznání.
+   pata 8 (DialogActions.js:40). Rádius byl --r-l s odůvodněním, že na
+   největší vyskočené ploše je malý rádius k nepoznání; naměřeno je ten
+   rozdíl 4 body na desce široké 338, tedy 1,2 procenta strany, a stál
+   celou jednu hodnotu z rozpočtu tří na obrazovku. Dialog proto bere
+   týž základ jako všechno ostatní.
 
    ZÁVĚS je černá s krytím 0.5, což je MUI Backdrop; není to token
    plochy, je to zatemnění, tedy táž věc v obou skinech. */
@@ -6327,7 +6459,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 .q-dialog {
   width: 100%;
   max-width: 444px;
-  border-radius: var(--r-l);
+  border-radius: var(--r-m);
   background: var(--plocha-1);
   color: var(--ink);
   box-shadow: var(--e-24);
@@ -6347,9 +6479,9 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   box-shadow: var(--e-8);
   transition: transform var(--t-plocha-in) var(--ease-out);
 }
-.q-vysuv.zleva { left: 0; top: 0; bottom: 0; width: 75%; border-radius: 0 var(--r-l) var(--r-l) 0; }
-.q-vysuv.zprava { right: 0; top: 0; bottom: 0; width: 75%; border-radius: var(--r-l) 0 0 var(--r-l); }
-.q-vysuv.zdola { left: 0; right: 0; bottom: 0; border-radius: var(--r-l) var(--r-l) 0 0; }
+.q-vysuv.zleva { left: 0; top: 0; bottom: 0; width: 75%; border-radius: 0 var(--r-m) var(--r-m) 0; }
+.q-vysuv.zprava { right: 0; top: 0; bottom: 0; width: 75%; border-radius: var(--r-m) 0 0 var(--r-m); }
+.q-vysuv.zdola { left: 0; right: 0; bottom: 0; border-radius: var(--r-m) var(--r-m) 0 0; }
 /* Rukojeť dole. Není to ozdoba, je to jediná zpráva o tom, že se plocha
    dá stáhnout prstem; 36 na 4 je nejmenší čárka, kterou prst trefí jako
    úchop, a leží 8 bodů od hrany. */
@@ -6446,7 +6578,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   align-items: center;
   gap: 2px;
   padding: 2px 6px;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: var(--plocha-2);
   color: var(--ink-2);
   font-size: var(--t5);
@@ -6459,7 +6591,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 .q-kod {
   display: inline-block;
   padding: 4px 8px;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: var(--plocha-2);
   color: var(--ink);
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -6480,7 +6612,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   gap: var(--u);
   max-width: 100%;
   padding: 6px 12px;
-  border-radius: var(--r-l);
+  border-radius: var(--r-m);
   background: var(--plocha-2);
   color: var(--ink);
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -6494,7 +6626,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   width: 32px;
   height: 32px;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: none;
   color: var(--ink-2);
   font: inherit;
@@ -6660,10 +6792,10 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   transition: transform var(--t-plocha-out) var(--ease-in);
 }
 .skin-noc .q-plachta { box-shadow: var(--e-8), inset 0 0 0 var(--w-s) var(--rule-d); }
-.q-plachta.zprava { top: 0; bottom: 0; right: 0; width: 300px; transform: translateX(100%); border-radius: var(--r-l) 0 0 var(--r-l); }
-.q-plachta.zleva { top: 0; bottom: 0; left: 0; width: 300px; transform: translateX(-100%); border-radius: 0 var(--r-l) var(--r-l) 0; }
-.q-plachta.shora { left: 0; right: 0; top: 0; transform: translateY(-100%); border-radius: 0 0 var(--r-l) var(--r-l); }
-.q-plachta.zdola { left: 0; right: 0; bottom: 0; transform: translateY(100%); border-radius: var(--r-l) var(--r-l) 0 0; }
+.q-plachta.zprava { top: 0; bottom: 0; right: 0; width: 300px; transform: translateX(100%); border-radius: var(--r-m) 0 0 var(--r-m); }
+.q-plachta.zleva { top: 0; bottom: 0; left: 0; width: 300px; transform: translateX(-100%); border-radius: 0 var(--r-m) var(--r-m) 0; }
+.q-plachta.shora { left: 0; right: 0; top: 0; transform: translateY(-100%); border-radius: 0 0 var(--r-m) var(--r-m); }
+.q-plachta.zdola { left: 0; right: 0; bottom: 0; transform: translateY(100%); border-radius: var(--r-m) var(--r-m) 0 0; }
 /* Otevřeno se sází na ZÁVĚS, ne na plachtu: vrstvu obsluhuje
    preview/soucastky.js a ta zná jeden prvek, tedy ten se značkou
    data-vrstva. Pravidlo proto bere obě cesty, aby vzorník mohl plachtu
@@ -6701,7 +6833,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   display: flex;
   flex-direction: column;
   max-height: 88%;
-  border-radius: var(--r-l) var(--r-l) 0 0;
+  border-radius: var(--r-m) var(--r-m) 0 0;
   background: var(--plocha-1);
   color: var(--ink);
   box-shadow: var(--e-8);
@@ -6768,7 +6900,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   height: 40px;
   padding: 0 8px;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: none;
   color: var(--ink);
   font: inherit;
@@ -6820,6 +6952,11 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 .q-kombo-vstup.je-najeti { border-color: var(--ink-3); }
 .q-kombo-vstup:active, .q-kombo-vstup.je-stisk { background: var(--dotek); }
 .q-kombo-vstup.prazdny { color: var(--ink-3); }
+/* Čtyři body pod polem jsou sideOffset z Radixu a poměr proximity na
+   nich vyjde 0,31 (naměřeno: mezera 4, uvnitř pole 13). Nesrovnává se:
+   rozbalená plocha k tomu poli PATŘÍ a proximita chce, aby k němu byla
+   blíž než k čemukoliv jinému. Poměr pod laťkou je tady zpráva, že
+   ty dva prvky jsou jedna věc, ne že jsou nalepené. */
 .q-kombo-plocha { margin-top: 4px; }
 .q-kombo-polozka .znak { flex: none; display: flex; color: var(--akcent); opacity: 0; transition: opacity var(--t-stav) var(--ease-inout); }
 .q-kombo-polozka[aria-selected="true"] .znak { opacity: 1; }
@@ -6841,6 +6978,15 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 .q-kalendar { display: inline-block; }
 .q-kalendar-hlava { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--u); }
 .q-kalendar-hlava .mesic { font-size: var(--t5); line-height: var(--t5-lh); font-weight: 500; }
+/* PRAVIDLO 1 SEM NESAHÁ, A JE TO NAMĚŘENÉ, NE VÝMLUVA. Poměr proximity
+   vyjde na dni 2 ku 9 svisle a 2 ku 13,5 vodorovně, tedy 0,22 a 0,15
+   proti laťce 1,5. Rozšířit mezeru na krok žebříku 8 by šlo do šířky
+   (sedm buněk po 36 a šest mezer po 8 dá 300 bodů, panel pultu má 338),
+   ale rozbilo by to rozsah: .q-den.v-rozsahu si níž ruší rádius právě
+   proto, aby vybrané dny četly jako jeden souvislý pás, a osmibodová
+   díra mezi nimi z pásu udělá řadu čtverců. Devět a třináct a půl bodu
+   uvnitř navíc není odsazení, je to slack středění číslice v buňce 36
+   na 36, kterou drží balíček; ubrat se nedá ani z jedné strany. */
 .q-kalendar-tyden, .q-kalendar-mrizka { display: grid; grid-template-columns: repeat(7, 36px); gap: 2px; }
 .q-kalendar-tyden > span {
   height: 24px;
@@ -6859,7 +7005,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: none;
   color: var(--ink);
   font: inherit;
@@ -7082,7 +7228,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   width: 40px;
   height: 40px;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: none;
   color: var(--ink-2);
   cursor: pointer;
@@ -7140,7 +7286,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   min-height: 36px;
   padding: 4px 12px;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: none;
   color: var(--ink-3);
   font: inherit;
@@ -7297,7 +7443,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
 }
 .q-bocnice.uzka { width: 56px; }
 .q-bocnice-hlava { display: flex; align-items: center; gap: var(--u); height: 40px; padding: 0 8px; flex: none; }
-.q-bocnice-hlava .znacka { width: 24px; height: 24px; border-radius: var(--r-s); background: var(--ink); flex: none; }
+.q-bocnice-hlava .znacka { width: 24px; height: 24px; border-radius: var(--r-m); background: var(--ink); flex: none; }
 .q-bocnice-hlava .jmeno { font-size: var(--t5); line-height: var(--t5-lh); font-weight: 500; white-space: nowrap; overflow: hidden; }
 .q-bocnice-skupina { margin-top: var(--u); }
 .q-bocnice-skupina > .nadpis {
@@ -7322,7 +7468,7 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   height: 40px;
   padding: 0 8px;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r-m);
   background: none;
   color: var(--ink-2);
   font: inherit;
@@ -13012,6 +13158,11 @@ body.plochy::after { display: none; }
            nikdy. Tlačítko je holé, tedy MUI text button: cesta ke stavu
            obrazovky, ne akce, kvůli které se sem chodí. V úpravě zhasne
            atributem, protože už není kam vést. -->
+      <!-- Klik bez délky vede do úpravy taky. Kdo neumí podržet, tedy
+           čtečka nebo spínač, by se jinak k přepínání modulů nedostal
+           nikdy. Tlačítko je holé, tedy MUI text button: cesta ke stavu
+           obrazovky, ne akce, kvůli které se sem chodí. V úpravě zhasne
+           atributem, protože už není kam vést. -->
       <div class="mt2">
         <button class="q-btn holy" data-p="uprava" data-akce="uprava">Edit the menu</button>
       </div>
@@ -13190,6 +13341,43 @@ body.plochy::after { display: none; }
           </span>
         </button>
 
+      </div>
+
+      <!-- ZÁSADY SOUKROMÍ. docs/29-appstore.md, oddíl 4, položka B2:
+           Guideline 5.1.1(i) chce odkaz na zásady i uvnitř appky, ne jen
+           pole v obchodě. Řádek stojí POD mřížkou a NENÍ to modul.
+
+           Tři důvody, každý měřený, ne názor:
+             * Mřížku appka překresluje z Etalon.data.MODULY
+               (50-system.js, kresliNabidku slozeni nad slotem mods),
+               takže cokoliv uvnitř .mods se při prvním vykreslení
+               přepíše. Odkaz proto musí stát mimo ni.
+             * Modul se dá v úpravě nabídky vypnout a vypnutý z rozcestníku
+               zmizí. Odkaz, který jde vypnout, u recenze nemusí být.
+             * Rozcestník vede na místa, kam se chodí pracovat. Zásady
+               nejsou práce, jsou to Data a Připojení, tedy věc za jedním
+               ťuknutím z rámu.
+
+           Bez třídy mt: .mods si nese margin-bottom s2, tedy 16 bodů,
+           a mt2 by na stole (mřížka .stage, kde se okraje nestékají)
+           udělalo 32, což je mimo žebřík 8, 16, 24, 40, 48, 72.
+
+           CO TO STOJÍ, ZMĚŘENO. Odkaz je text navíc v ČELE desky a
+           pravidlo 3 zadání počítá svislé osy, tedy hodnoty x, na
+           kterých stojí aspoň dva kusy inkoustu. Text tlačítka stojí na
+           témže x jako text tlačítka Upravit nabídku (obojí .q-btn.holy
+           s výplní 8 bodů), takže z osamělé hodnoty je dvojice a brána
+           kompozice napočítá na 1920 sedm os proti šesti v rohatce. Na
+           402 a na 1440 se číslo nemění. Zkoušely se tři jiné polohy
+           a každá stála přesně jednu osu, jen jinde: odkaz v řádku
+           k tlačítku úpravy posunul 1440 z osmi na devět, odkaz zarovnaný
+           na osu obsahu (bez levé výplně) posunul 1440 i 1920. Osa se
+           tedy neušetří, dá se jen vybrat, na které šířce se zaplatí,
+           a nejlevnější je 1920. Rozcestník laťku pěti os stejně nesplňuje
+           ani bez odkazu (osm na 1440, šest na 1920) a srovnat to je práce
+           na celé obrazovce, ne na jednom tlačítku. -->
+      <div>
+        <button class="q-btn holy" type="button" data-go="soukromi">Privacy policy</button>
       </div>
 
       <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA na 1920
@@ -25604,7 +25792,7 @@ INVOICES ISSUED
 
 <section class="sect">
 <h2>Frame</h2>
-<p class="sub">First run, data backup and settings. This is not a module, it is the frame around everything else.</p>
+<p class="sub">First run, data backup and settings. This is not a module, it is the frame around everything else. The privacy policy sits here too: it is the same promise the App Store listing links to, written once and shown inside the app.</p>
 <div class="line"></div>
 <div class="phones">
 <div class="phone-slot">
@@ -27004,6 +27192,370 @@ INVOICES ISSUED
   </div>
 </div></div>
 <p class="slot-cap">Settings</p>
+</div>
+<div class="phone-slot">
+<div class="ram"><!-- Zásady soukromí, docs/29-appstore.md oddíl 4, položky B1 a B2.
+     Text patří k docs/30-soukromi.md a obojí musí říkat totéž: obchod
+     chce URL na veřejnou stránku, Guideline 5.1.1(i) k tomu chce odkaz
+     UVNITŘ appky, a dva různé texty téhož slibu se rozejdou.
+
+     KAŽDÁ VĚTA JE ZMĚŘENÁ ČTENÍM KÓDU, ne opsaná ze vzoru zásad.
+     Co odchází ven: preview/ucet.js (mail, uid, dva tokeny) a
+     preview/sklad.js (jedenáct tabulek). Co zůstává v přístroji: osm
+     klíčů localStorage (etalon-data, etalon-ucet, etalon-gh,
+     etalon-povel a čtyři zálohy migrací, změřeno 26. srpna nad
+     preview/*.js a preview/moduly/*.js) a IndexedDB etalon, sklad stav
+     (data.js:503). Připojení k LAutomation nahoru nejde: firmaNahoru()
+     v sklad.js:547 posílá sedm klíčů a lautomation mezi nimi není.
+
+     OBRAZOVKA NEMÁ MODUL A MÍT HO NEMÁ. Je to jediný text, který se
+     nemění podle dat, takže by modul jen překreslil totéž; app.js:870
+     obrazovku bez modulu kreslí rovnou ze značek a jen jí dopíše dosah
+     klávesnice. Ze stejného důvodu tu není ani jediný slot, do kterého
+     by nějaký modul psal: bez_ukazky() v build.py vyprazdňuje jen ty
+     sloty, do kterých modul prokazatelně píše, takže text obrazovky
+     dojde do appky celý.
+
+     PROČ ŽÁDNÁ KARTA A JEDEN JEDINÝ BOK. Pravidlo 1 zadání měří poměr
+     vnější mezery k vnitřnímu odsazení a měří ho JEN mezi dvěma
+     plochami pod týmž rodičem. Text zásad kartu nepotřebuje, a bok je
+     tu jeden, takže pravidlo nemá co s čím porovnat a brána vrací
+     tečku. Zároveň tím drží pravidlo 3: každý blok je přímé dítě
+     plochy a začíná na témže x, takže obrazovka nese tři svislé osy
+     (text, popisky v boku a jejich hodnoty u pravé hrany boku) proti
+     stropu pěti a ani jednu téměř-osu.
+
+     ČÍSLA, JAK JE VRÁTILA BRÁNA preview/kompozice.js po sestavení.
+     Pořadí je 402, 1440, 1920:
+       pravidlo  1 proximita   tečka, tečka, tečka (jedna plocha)
+       pravidlo  2 žebřík      0, 0, 0 mezer mimo 8/16/24/40/48/72
+       pravidlo  3 osy         3, 3, 3 proti stropu 5; téměř-os 0
+       pravidlo  4 číslice     100, 100, 100 procent tabulkových
+       pravidlo  5 písmo       3, 3, 3 velikosti; prokladů 5
+       pravidlo  5 rastr 4     1, 1, 1 mimo, a je to .lbl z knihovny
+       pravidlo  6 dotyk       0, 0, 0 cílů pod 44 body
+       pravidlo  7 hustota     28,9, 17,1 a 12,8 procenta, pásmo 12 az 55
+       pravidlo  8 rádius      1, 1, 1 proti stropu 3
+       pravidlo  9 stín        1, 1, 1 recept ze žebříku elevace
+       pravidlo 10 okraje      0, 20, 20 bodů rozdílu
+       pravidlo 10 díra        40, 40, 40 bodů proti stropu 72
+     Dvanáct ze čtrnácti měření pod laťkou. Zbylá dvě appka nese všude,
+     ne tahle obrazovka: proklad .lbl (etalon.css:1337) má v rohatce
+     brány všech 33 obrazovek, rozdíl okrajů přesně 20 bodů na 1440
+     jedenadvacet z nich.
+
+     ODDÍLY DĚLÍ KROK 40, uvnitř oddílu 16 a 8. Všechno ze žebříku
+     zadání (8, 16, 24, 40, 48, 72), tedy pravidlo 2 vyjde na nulu mezer
+     mimo něj. 40 je nejmenší krok žebříku, který je nad dvojnásobkem
+     vnitřního kroku 16: kdyby oddíly dělilo 24, čtou se nadpisy jako
+     součást odstavce nad sebou.
+
+     TŘI VELIKOSTI PÍSMA, ne víc: .title na nadpis stránky, .lbl na
+     nadpis oddílu a .txt na text. Pravidlo 5 povoluje šest a zbylé tři
+     spotřebuje rám appky (stavový řádek, lišta, medailon).
+
+     ČÍSLA STOJÍ VE VĚTÁCH, ne v políčkách. Pravidlo 4 počítá jen text
+     kratší než 24 znaků a nejvýš o třech písmenech (kompozice.js:282),
+     takže věta s číslem se neměří a obrazovka nemá jediné číselné
+     políčko, které by muselo být tabulkové.
+
+     ANGLICKY, protože appka je anglicky (docs/21-slovnik.md). Komentář
+     je česky jako všude jinde v repozitáři. -->
+
+<style>
+  /* Odstavec za odstavcem. Souvislý text potřebuje vzduch mezi řádky,
+     jinak se čte jako blok: .txt drží pevné řádkování řádku seznamu
+     (etalon.css:1426, tedy 20 bodů na písmu 14), a to je pro pět řádků
+     za sebou málo.
+
+     24 BODŮ, NE NÁSOBEK. Psáno to bylo jako 1.5 a bylo to měřitelně
+     špatně: 14 krát 1,5 je 21 a pravidlo 5 zadání žádá proklad
+     v násobcích čtyř. Naměřeno bránou kompozice, prokladů mimo rastr
+     4 bylo 2 z 4; s 24 body je z toho 1, a ta jedna zbylá je .lbl
+     z knihovny (etalon.css:1337, 1.45 na písmu 12, tedy 17,4), tedy
+     společná součástka, do které jedna obrazovka sahat nemá. */
+  .s-soukromi .odstavec { line-height: 24px; }
+
+  /* ŠIPKA ZPÁTKY DOSTÁVÁ 44 BODŮ POD PRST. Součástka .back
+     (etalon.css:3638) má padding nula, takže cíl měří 81 na 17 a
+     pravidlo 6 zadání na něm padá; naměřeno bránou kompozice na všech
+     třech šířkách. Přidat body do knihovny by znamenalo sáhnout na
+     každou obrazovku v appce naráz, tak se to dělá tady a stejnou
+     dvojicí, jakou má .tuk v 02-nabidka.html: výplň cíl zvětší,
+     záporný okraj vrátí kresbu na místo, takže 17 plus dvakrát 14 je
+     45 bodů a rozvržení se nehne ani o bod. */
+  .s-soukromi .back { padding: 14px 0; margin: -14px 0; }
+
+  /* BOK SE ROZLOŽÍ PŘES ČTYŘI ŘÁDKY MŘÍŽKY. Na stole je plocha mřížka
+     s hustým tokem (app.css:910), takže bok dosedne do třetí dráhy
+     PRVNÍHO řádku, i když ve značkách stojí až za úvodem. Řádek je pak
+     vysoký jako bok, a hlavička s jedním řádkem textu v něm plave:
+     bez tohohle pravidla naměřila brána kompozice na 1440 i na 1920
+     díru 229,2 bodu proti stropu 72 z pravidla 10.
+
+     ČTYŘI, NE TŘI, a rozhodlo měření, ne odhad. Span roztahuje výšku
+     boku do tolika řádků, kolik dostane, a zbytek se rozdělí mezi ně.
+     Se span 3 zbylo na řádek tolik, že žebřík pravidla 2 dostal dvě
+     hodnoty mimo (59,0 a 51,0) a díra klesla jen na 59,1. Se span 4
+     se bok kryje s hlavičkou, nadpisem, datem a úvodem, tedy s tím,
+     co je i tak vysoké dohromady: žebřík je zpátky na nule, díra na
+     40 a hustota se přitom zvedla z 10,8 na 12,8 procenta na 1920,
+     tedy nad dolní mez pásma pravidla 7. Na telefonu je deklarace
+     mrtvá, tam plocha mřížka není. */
+  .s-soukromi .deska-bok { grid-row: span 4; }
+
+  /* Vlasová linka pod nadpisem oddílu se NEKRESLÍ. Doktrína vede
+     nejdřív mezeru a pak linku, a mezera 40 mezi oddíly rozdíl unese
+     sama; linka by k pravidlu 8 přidala hranu, kterou nikdo nečte. */
+</style>
+
+<div class="phone">
+  <div class="screen s-soukromi">
+    <i class="notch"></i>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="stage">
+
+      <!-- Hlavička je jeden řádek se šipkou zpátky, stejně jako Data
+           a Připojení. Popisek u šipky nese jméno TÉHLE obrazovky, ne
+           cíle: tak to má 22-data.html i 33-pripojeni.html. -->
+      <div class="head-line mt3">
+        <button class="back" data-back>
+          <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+          <span class="lbl">Privacy</span>
+        </button>
+      </div>
+
+      <!-- Nadpis nese slova Privacy Policy celá. Není to opakování
+           popisku u šipky: brána ios/Papayai/store.py, oddíl 9, hledá
+           v sestavené appce vzorek privacy[\s_-]?polic a samotné slovo
+           Privacy jí nestačí, protože v appce stojí i v komentářích
+           o soukromém okně prohlížeče. -->
+      <div class="title mt3" data-p="soukrNadpis">Privacy Policy</div>
+      <div class="txt dim mt1" data-p="soukrDatum">Last updated August 26, 2026.</div>
+
+      <div class="txt odstavec mt2">Papayai is a workbench for one small team.
+        It runs in the device and keeps a copy of the team's records in one
+        Supabase project. This page says what leaves the device, what never
+        does, how long it is kept and how to have it deleted.</div>
+
+      <!-- BOK. Čtyři řádky, na které se lidé ptají první, a zároveň
+           JEDINÝ důvod, proč tahle obrazovka na stole nezůstane
+           nahrnutá doleva: plocha .stage se mění v mřížku teprve
+           tehdy, když má mezi svými dětmi .deska-bok (app.css:847).
+           Bez boku stála obrazovka na 1920 ve sloupci --celo a mezi
+           levým a pravým okrajem inkoustu bylo 1148 bodů rozdílu,
+           tedy nejhorší číslo pravidla 10 v celé appce; s bokem se
+           oddíly rozlijí do drah. Změřeno bránou kompozice.
+
+           JEDEN BOK, NE DVA. Pravidlo 1 měří poměr mezery k odsazení
+           mezi dvěma plochami pod týmž rodičem. Jedna plocha nemá
+           s čím být porovnána, dvě už ano, a poměr by rozhodovala
+           mezera drah, kterou tahle obrazovka neurčuje. -->
+      <div class="deska-bok mt4">
+        <span class="lbl">In short</span>
+        <div class="list tight mt1">
+          <div class="row"><span class="k">To Supabase</span><span class="v">Account, records</span></div>
+          <div class="row"><span class="k">In the device</span><span class="v">Settings, tokens</span></div>
+          <div class="row"><span class="k">Tracking</span><span class="v">None</span></div>
+          <div class="row"><span class="k">Deletion</span><span class="v">david@dsak.tech</span></div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           CO ODCHÁZÍ VEN
+           ============================================================ -->
+      <div class="mt4">
+        <span class="lbl">What leaves this device</span>
+        <div class="txt odstavec mt2">Only after you sign in, and only to
+          Supabase. Signing in takes an e-mail address (or a nickname) and
+          a password. There is no sign-up inside the app.</div>
+        <div class="txt odstavec mt2">Your e-mail address and your account
+          id, both handed back by Supabase when you sign in, and the two
+          tokens of that session. The password itself is held for the length
+          of one request and is never stored, never written to a log and
+          never carried into a backup.</div>
+        <div class="txt odstavec mt2">The team's working records, written
+          into eleven tables: clients, jobs, payments, promises, notes,
+          proposals, costs, decisions, checklists, company settings and your
+          own profile row, which holds your nickname, your display name and
+          your GitHub handle. Whatever you type into a client, a note or
+          a proposal goes up with it, including names, addresses and free
+          text about people outside the team.</div>
+        <div class="txt odstavec mt2">Nothing else. The device half of
+          Settings, the GitHub token and the Automation connection stay
+          behind on purpose and the app has no code that would send them.</div>
+      </div>
+
+      <!-- ============================================================
+           CO ZŮSTÁVÁ V PŘÍSTROJI
+           ============================================================ -->
+      <div class="mt4">
+        <span class="lbl">What never leaves this device</span>
+        <div class="txt odstavec mt2">The app keeps its own copy of
+          everything in IndexedDB, in a database named etalon, and mirrors it
+          into localStorage under eight keys: the working data, the session,
+          the GitHub tokens, how often each command is used, and four
+          backups written before a data migration.</div>
+        <div class="txt odstavec mt2">The GitHub token is one of those keys.
+          It is stored per person, it goes only to GitHub, and it is never
+          written back out to the screen, not even shortened.</div>
+        <div class="txt odstavec mt2">The Automation connection, that is the
+          project address and its key, is typed in Settings and stays in the
+          device with the rest of the device settings: the skin, sound,
+          locks, dock slots and which modules are switched on.</div>
+        <div class="txt odstavec mt2">Signing out deletes the session from
+          this device before it even asks the server, so the promise holds
+          with a dead network. It does not touch the copy in Supabase.</div>
+      </div>
+
+      <!-- ============================================================
+           KAM APPKA VŮBEC MŮŽE SÁHNOUT
+           ============================================================ -->
+      <div class="mt4">
+        <span class="lbl">The three servers this app can reach</span>
+        <div class="txt odstavec mt2">Supabase holds the account and the
+          team's records. It is the only place the app writes to, and it
+          only lets in an address that is on the team's list.</div>
+        <div class="txt odstavec mt2">The GitHub API is asked for the team's
+          activity, and only after someone pastes a personal token. The app
+          reads there and writes nothing.</div>
+        <div class="txt odstavec mt2">The Automation project is one you
+          point the app at yourself. It is read only: the app never writes
+          there and never starts anything there. It reads a queue of
+          prospects, with the name, the title and the LinkedIn address that
+          the project already holds, and shows it to you.</div>
+        <div class="txt odstavec mt2">That is the whole list. There is no
+          analytics, no advertising, no crash reporter and no content
+          delivery network. The app is one file that ships inside the app,
+          so no screen needs a third party to draw itself. Location,
+          contacts, camera, photos and push notifications are not used at
+          all and the app asks for none of them.</div>
+      </div>
+
+      <!-- ============================================================
+           MIKROFON
+           ============================================================ -->
+      <div class="mt4">
+        <span class="lbl">Microphone and dictation</span>
+        <div class="txt odstavec mt2">Holding the medallion records a note.
+          The microphone is used for two things while you hold it: the level
+          meter that shows the app is listening, and, where the browser
+          offers it, turning speech into text. The stream is closed the
+          moment you let go.</div>
+        <div class="txt odstavec mt2">Speech to text is the browser's own
+          service, not ours. In Safari and in Chrome that means what you say
+          is handled by Apple's or Google's recognition service under their
+          own terms. Papayai gets back the text, saves the text, and never
+          records the audio to a file.</div>
+      </div>
+
+      <!-- ============================================================
+           JAK DLOUHO
+           ============================================================ -->
+      <div class="mt4">
+        <span class="lbl">How long it is kept</span>
+        <div class="txt odstavec mt2">The session lasts until you sign out
+          or until the server refuses it. The short-lived half of it is
+          capped at one day and is renewed five minutes before it runs
+          out.</div>
+        <div class="txt odstavec mt2">Deleting a record inside the app is
+          a soft delete: the row stays in Supabase with a deleted flag, so
+          that the other devices learn the record is gone. It is not erased
+          on its own and it stays until someone erases it in the database.</div>
+        <div class="txt odstavec mt2">Nothing else expires by itself. The
+          records stay for as long as the account does. Clearing the site
+          data, or deleting the app, wipes the copy in the device and leaves
+          the copy in Supabase where it is.</div>
+      </div>
+
+      <!-- ============================================================
+           SMAZÁNÍ
+           ============================================================ -->
+      <div class="mt4">
+        <span class="lbl">How to have it deleted</span>
+        <div class="txt odstavec mt2">Write to david@dsak.tech from the
+          address the account uses and ask for it. Deleted are the account
+          itself, that is the e-mail address and the id behind it, the
+          profile row that carries your name, and the session.</div>
+        <div class="txt odstavec mt2">The working records are the firm's
+          books and belong to the team, not to one person, so they are not
+          deleted with one account. They go when the whole workspace goes,
+          and that can be asked for at the same address.</div>
+        <div class="txt odstavec mt2">Papayai is run by David and
+          david@dsak.tech is the address to write to about anything on this
+          page.</div>
+      </div>
+
+    </div>
+
+    <div class="dock">
+      <i class="dock-rule"></i>
+      <div class="slots">
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg><span class="nm">Jobs</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg><span class="nm">Runway</span></button>
+        <span class="hole"></span>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 7.5h17v11h-17z"/><path d="M3.5 11.5h17"/><path d="M7 15.5h3.5"/></svg><span class="nm">Cash</span></button>
+        <button class="slot"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3.5"/></svg><span class="nm">Capture</span></button>
+      </div>
+      <i class="well-round"></i>
+      <button class="medallion" aria-label="Main menu, arrow up for actions"><i class="ring"></i><i class="face"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">
+  <!-- Papayai: papaja. Svisle symetrická kolem osy x=48, takže sedí
+       do kruhu značky bez optického dorovnávání. Barvy plodu jsou
+       papája: dužina od medové po sytou oranžovou, listy zelené.
+       Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
+  <defs>
+    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC15E"/>
+      <stop offset="0.55" stop-color="#FF9F1C"/>
+      <stop offset="1" stop-color="#F77F00"/>
+    </linearGradient>
+    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#74C69D"/>
+      <stop offset="1" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+      <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+
+  <!-- Stopka. -->
+  <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
+
+  <!-- Plod: papaja, mírně hruškovitá, svisle symetrická. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-flesh)"/>
+  <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
+  <path d="M48 15
+           C 67 15 81 32 81 55
+           C 81 75 67 89 48 89
+           C 29 89 15 75 15 55
+           C 15 32 29 15 48 15 Z"
+        fill="url(#papaya-glow)"/>
+  <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
+       do textury, ve velké řeknou "papaja" bez slov. -->
+  <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="57" r="2.6" fill="#5D4037"/>
+  <circle cx="48" cy="68" r="2.6" fill="#5D4037"/>
+</svg>
+</i></button>
+    </div>
+
+  </div>
+</div></div>
+<p class="slot-cap">Privacy policy</p>
 </div>
 </div>
 </section>

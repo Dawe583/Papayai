@@ -124,6 +124,15 @@ OBRAZOVKY = [
     ("34-prihlaseni", "prihlaseni", "Sign in"),
     ("22-data", "data", "Data and backup"),
     ("13-nastaveni", "nastaveni", "Settings"),
+    # Zásady soukromí, docs/29-appstore.md oddíl 4, položky B1 a B2.
+    # Guideline 5.1.1(i) chce obojí: pole s adresou v obchodě a odkaz
+    # uvnitř appky. Obrazovka schválně NENÍ v Etalon.data.MODULY:
+    # rozcestník vede na místa, kam se chodí pracovat, a modul se dá
+    # v úpravě nabídky vypnout (50-system.js, zapnuteModuly). Odkaz na
+    # zásady, který jde vypnout, je odkaz, který u recenze nemusí být.
+    # Cesta do ní je proto řádek pod mřížkou v 02-nabidka.html, tedy
+    # táž cesta, jakou mají Data a Připojení ze Settings.
+    ("43-soukromi", "soukromi", "Privacy policy"),
     ("35-knihovna", "knihovna", "Component library"),
 ]
 
@@ -214,8 +223,10 @@ SEKCE = [
     (
         "Frame",
         "First run, data backup and settings. This is not a module, "
-        "it is the frame around everything else.",
-        ["21-uvod", "22-data", "13-nastaveni"],
+        "it is the frame around everything else. The privacy policy sits "
+        "here too: it is the same promise the App Store listing links to, "
+        "written once and shown inside the app.",
+        ["21-uvod", "22-data", "13-nastaveni", "43-soukromi"],
     ),
     (
         "Library",
