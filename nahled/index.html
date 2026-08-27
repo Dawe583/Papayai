@@ -683,8 +683,8 @@
   --material-hrana-tma: rgba(15, 23, 42, 0.10);
   /* Vlasový vnější obrys. Druhá půlka definice hrany ve Dni: 1 bod
      tmavé linky kolem celého skla, takže je sklo vidět i nad bílým
-     podkladem, kde inset bílá zmizí. V Noci se nekrese (na černé by
-     byla špína). */
+     podkladem, kde inset bílá zmizí. Noc má vlastní hodnotu níž, tmavá
+     linka by na černé byla špína. */
   --material-obrys: rgba(15, 23, 42, 0.08);
   /* Lesk (sheen): diagonální přechod bílé průhlednosti kreslený
      pseudoprvkem s mix-blend-mode screen POD obsahem. Ve Dni 0.45,
@@ -710,7 +710,25 @@
   --material-hrana-bok: rgba(255, 255, 255, 0.10);
   --material-hrana-dole: rgba(255, 255, 255, 0.05);
   --material-hrana-tma: rgba(0, 0, 0, 0.40);
-  --material-obrys: rgba(0, 0, 0, 0);
+  /* NOC MĚLA OBRYS PRŮHLEDNÝ A STÁLO TO 40 DVOJIC. Do téhle chvíle tu
+     stálo rgba(0, 0, 0, 0), tedy sklo v Noci nemělo NAKRESLENOU HRANICI
+     vůbec. Pravidlo proximity (docs/29-appstore.md, oddíl 7.1) přitom
+     stojí na Apple 12 proti 24 bodům: hranice nahradí polovinu potřebné
+     mezery, takže plocha bez ní musí držet 1,5 místo 1,0. Táž appka,
+     táž geometrie, jiná laťka.
+
+     NAMĚŘENO na sestavené appce (34 obrazovek, šířky 402, 1440 a 1920,
+     obě sady): Den má 84 dvojic pod laťkou z 506, Noc 124 z 506. Celý
+     ten rozdíl dělá tenhle jeden token. Dvojic, kde obě plochy jsou
+     sklo a poměr už dnes 1,0 přesahuje, tedy takových, které srovná
+     samo vrácení obrysu, je 256 z 506 měření Noci.
+
+     Tmavá linka na černé je špína, to platí dál. Světlá není: 0.12 bílé
+     je přesně to, čím Apple na tmavém skle hranu kreslí, a je to táž
+     rodina jako --material-hrana-bok o dva řádky výš. Recept stínu se
+     nemění ani o znak (týž řetězec tokenů), takže bráně elevace
+     nepřibývá nový recept. */
+  --material-obrys: rgba(255, 255, 255, 0.12);
   --material-lesk: linear-gradient(135deg,
       rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04) 38%,
       rgba(255, 255, 255, 0) 62%);
@@ -827,7 +845,8 @@ body .stats .stat {
 
    KARTA, KTERÁ JE ZÁROVEŇ BOKEM, si odsazení bere jednou, ne dvakrát.
    Cash nese na dvou obrazovkových kartách obě značky najednou
-   (q-karta deska-bok), takže se zdejší odsazení boku 16/20/20 sečetlo
+   (q-karta deska-bok), takže se zdejší odsazení boku (tehdy 16/20/20)
+   sečetlo
    s odsazením těla karty 20/16/24 a k inkoustu bylo 36 bodů, zatímco
    k sousední ploše jen 24: poměr 0,7. Věta o dva odstavce výš přitom
    říká, že karta odsazení nepotřebuje, tak jí ho tady neúčtujeme
@@ -836,7 +855,26 @@ body .stats .stat {
    karta se zkrátí o 36 bodů, takže na Cash na 1440 povyroste díra
    v dráze desky ze 197,1 na 233,1 bodu. Díra je pravidlo 10 a leží
    v rozvržení desky, ne v tomhle odsazení. */
-body .deska-bok { padding: 16px 20px 20px; }
+/* DO STRAN 16, NE 20, A JE TO TÁŽ ÚVAHA JAKO U STATISTIKY O ODSTAVEC
+   VÝŠ. Dvacítka nebyla ani krok stupnice mezer (8, 16, 24, 40, 48, 72),
+   ani hustotní hodnota systému (4, 6, 12), a hlavně byla VĚTŠÍ než
+   vodorovná mezera mezi dvěma boky vedle sebe na stole, tedy 24
+   (app.css, --mezera-drah). Poměr vnější mezery k vnitřnímu odsazení
+   proto vycházel 24 ku 20, tedy 1,2, pod laťkou 1,5 pro plochu bez
+   nakreslené hranice. Naměřeno preview/kompozice.js na deseti dvojicích
+   obrazovka a šířka: Jobs, Deadlines, Cash, Search, Board, Connection
+   a Settings, na 402 i na obou stolních šířkách.
+
+   Se šestnáctkou je z toho 24 ku 16, tedy přesně 1,5. Výš to odsud
+   nejde: mezeru mezi dráhami desky sází app.css, ne tenhle soubor.
+
+   Šestnáctka není nové číslo, je to --pad-x, tedy týž okraj, jaký má
+   obrazovka sama. Deska tím má jedno odsazení místo dvou.
+
+   ŘÁDKY S BLEED MARGINEM to přežijí: -10 bodů (app.css, Stavy) sáhne
+   do výplně deset a šest jich zbude, takže pilulka najetí zůstává
+   uvnitř oblouku rádiusu 24, kvůli čemuž tu výplň vznikla. */
+body .deska-bok { padding: 16px 16px 20px; }
 body .deska-bok.q-karta { padding: 0; }
 body .stats .stat { padding: 14px 12px; }
 .material,
@@ -3685,7 +3723,23 @@ body.plochy .skupina { background: var(--panel-a); }
 /* ============================================================
    DROBNOSTI
    ============================================================ */
-.hstack { display: flex; align-items: center; gap: 14px; }
+/* MEZERA 24, NE 14. Čtrnáctka nebyla ani krok stupnice mezer (8, 16,
+   24, 40, 48, 72), ani hustotní hodnota systému (4, 6, 12), takže byla
+   jedním z posledních čísel v souboru, které se nedalo odvodit odnikud.
+   Rozhodlo ale měření, ne úklid: v řádce stojí plná tlačítka, a ta
+   nakreslenou hranici nemají v žádném vzhledu, takže na ně platí laťka
+   1,5 (Apple 24 bodů kolem prvku bez rámečku). Naměřeno
+   preview/kompozice.js: Job detail 14 ku 13, tedy 1,1, a Cash 14 ku 14,
+   tedy 1,0, na 402, 1440 i 1920 a v obou vzhledech, tedy dvanáct měření
+   pod laťkou. Se čtyřiadvaceti je z toho 1,7 a 1,7.
+
+   Šestnáctka by nestačila, proto se nebere sousední krok: 16 ku 14 je
+   1,1 a laťka zůstává 1,5. Vejde se to i na telefon, kde je řádka
+   nejužší: dvě tlačítka Job detailu měří na 402 dohromady 157 bodů
+   v řádce široké 338, takže i s mezerou 24 zbývá 157 bodů volna,
+   a řádka Cash se segmenty a tlačítkem 234 bodů v 370, tedy volno 112.
+   Změřeno nad sestavenou appkou, přetečení nula v obou. */
+.hstack { display: flex; align-items: center; gap: var(--s3); }
 .hstack.between { justify-content: space-between; }
 .vstack { display: flex; flex-direction: column; }
 .grow { flex: 1; min-height: 0; }
@@ -4753,7 +4807,7 @@ body.plochy .start.probouzeni::after { display: none; }
    1440 bodech, u každé plochy nejmenší ze čtyř stran:
 
      součástka        odsazení  proč tolik
-     .q-karta-telo    16 -> 12  srovnáno, viz komentář u karty
+     .q-karta-telo    16 -> 8   srovnáno, viz komentář u karty
      .q-btn           13 svisle kresba MUI 36, ale min-height je 44
      .q-tab           13 svisle pás 4 a záložka 36
      .q-segment       13 svisle min-height 44
@@ -4775,11 +4829,13 @@ body.plochy .start.probouzeni::after { display: none; }
 
    OSM BODŮ MEZERY NEUNESE NIC NAD OSM. Vnější mezera mezi součástkami
    je dnes na většině obrazovek 8 bodů, takže poměr 1,0 vyjde jedině
-   ploše s odsazením do 8. Doktrína přitom kolem plochy s hranicí žádá
-   12 (Apple HIG, zadání 7.1). Knihovna proto drží 12 jako STROP na té
-   straně, která o poměr hraje, tedy na nejmenší ze čtyř; zbytek je
-   vnější mezera a ta je v etalon.css. Se dvanáctkou na obou stranách
-   vyjde poměr 1,0 bez jediné další změny.
+   ploše, která má do inkoustu nejvýš 8. Doktrína přitom kolem plochy
+   s hranicí žádá 12 (Apple HIG, zadání 7.1), tedy o čtyři víc, než
+   appka dnes mezi plochy dává. Karta se proto svým bokem srovnala na 8
+   a projde; tlačítko, záložka, segment ani plovoucí tlačítko se
+   srovnat nemůžou, drží je pravidlo 6 a tvar z balíčku. Zbytek je
+   vnější mezera a ta je v etalon.css: jakmile bude 12, smí jít vnitřky
+   zpátky na 12 a poměr vyjde 1,0 i s nimi.
    ============================================================ */
 
 /* ============================================================
@@ -5412,37 +5468,52 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
    není v žebříku tvarů brány shoda.js (měří komponenty na obrazovkách,
    kde stojí), ale laťky prázdna a přetečení ve stul.js ano, měřeno
    po změně, nula problémů. */
-/* PRAVIDLO 1 A DVANÁCTKA, KTEROU SI KARTA BERE ZPÁTKY.
-   Naměřeno nad sestavenou appkou v Chromiu, 34 obrazovek na 402 a na
-   1440 bodech, odsazení k INKOUSTU a nejmenší ze čtyř stran:
+/* PRAVIDLO 1 NA KARTĚ, A PROČ TU STOJÍ OSMIČKA A NE ŠESTNÁCTKA.
+   Naměřeno nad sestavenou appkou v Chromiu, 34 obrazovek na 402, 1440
+   a 1920 bodech, odsazení k INKOUSTU a nejmenší ze čtyř stran, protože
+   přebytek na delší straně je zbytek po kratším obsahu, ne odsazení:
 
-     .q-karta.nalez  Radar 402   16 / 21 / 16 / 24,6, mezera 8, poměr 0,50
-     .q-karta.karta  Clients 402 21,5 / 15 / 20 / 30, mezera 8, poměr 0,53
+     .q-karta.nalez  Radar 402    16 / 21 / 16 / 24,6   mezera 8
+     .q-karta        Job detail   16 / 32 / 16 / 36     mezera 8
 
-   Nejmenší strana byla na Radaru bok, tedy těch 16 z tohohle řádku.
-   Doktrína (Apple HIG, zadání 7.1) žádá kolem plochy s hranicí 12 bodů,
-   takže vnitřní odsazení 16 je o čtyři body VĚTŠÍ, než smí být vnější
-   mezera. Poměr pak nemůže vyjít, ať je mezera jakákoli.
+   Nejmenší strana je bok, tedy číslo z tohohle řádku. S šestnáctkou
+   vychází poměr 8 ku 16, tedy 0,5 proti laťce 1,0 u plochy s hranicí.
+   Vnější mezera mezi kartami je 8 bodů a je v cizím souboru, takže
+   jediné, co odsud jde, je nepřerůst ji.
 
-   ČTYŘI BODY BYLY NAVÍC TÉMĚŘ-OSA, a to je druhé číslo. Hlava karty
-   měla 12 a tělo 16, takže nadpis a text v jedné kartě začínaly 4,0
-   bodu od sebe, přesně v pásmu 0,5 az 4,0 z pravidla 3. Jedna karta
-   tedy vyráběla téměř-osu sama v sobě. Se dvanáctkou stojí hlava, tělo
-   i pata na jedné svislici.
+   ZKOUŠELY SE TŘI HODNOTY A KAŽDÁ SE ZMĚŘILA CELOU BRANOU
+   (node preview/kompozice.js <obrazovka>, 27. srpna 2026):
 
-   SVISLÉ ODSAZENÍ Z VLNY 5A (20 nahoře, 24 dole) ZŮSTÁVÁ, a je to
-   šetrnost, ne nedůslednost: o poměr se hraje NEJMENŠÍ stranou a tou je
-   na kartě bok. Nahoře je i po změně 20, dole 24, takže rozhodnutí,
-   které si vlna 5A změřila, drží dál. Mění se jedna strana, ta, kterou
-   měření ukázalo. Dvanáctka do boku je zároveň HeroUI card.js:262, 277
-   a 289, tedy tvar, ze kterého si tenhle soubor kartu bere, a je to táž
-   dvanáctka, jakou má hlava karty o čtyři řádky výš.
+     bok   proximita 402/1440/1920            co spadlo
+     16    Radar 0,5 0,5 0,5   Cash 1,2 0,8 0,8   nic, ale nic nezlepší
+     12    Radar 0,6 0,7 0,7   Cash 1,2 0,9 0,9   téměř-osy na Job
+           detail 1440 ze 2 na 3 proti rohatce 1, třikrát po sobě týž
+           výsledek, tedy ne šum
+      8    Radar 0,6 0,9 0,9   Cash 1,2 1,0 1,0   nic
 
-   NA LAŤKU 1,0 TO SAMO NESTAČÍ a stojí za tím číslo: s dvanáctkou vyjde
-   Radar 8 ku 12, tedy 0,67. Zbytek je VNĚJŠÍ mezera a ta je v cizím
-   souboru, v etalon.css na řádku .deska-bok > .q-karta + .q-karta
-   (dnes var(--s2)). Jakmile bude 12, vyjde poměr 1,0. */
-.q-karta-telo { padding: 20px 12px 24px; flex: 1; }
+   DVANÁCTKA PADLA NA PRAVIDLE 3, a je to poučné: tělo 12 vedle řádku
+   seznamu 16 dá rozdíl 4,0 bodu, což je přesně pásmo téměř-osy
+   z pravidla 3. Osmička je od šestnáctky 8 bodů, tedy z pásma ven.
+   Doktrína si tady odporuje jen zdánlivě: 12 je správně AŽ TEHDY, když
+   je vnější mezera taky 12.
+
+   S OSMIČKOU POPRVÉ PROJDE PRAVIDLO 1 NA DVOU OBRAZOVKÁCH: Job detail
+   1,0 na všech třech šířkách a Cash 1,0 na 1440 i 1920. K tomu spadly
+   téměř-osy na Cash 402 ze 2 na 1 a rozdíl okrajů na Cash ze 16 na 8.
+
+   HLAVA A PATA ZŮSTÁVAJÍ NA DVANÁCTCE, ačkoliv by je jednotný vnitřek
+   chtěl taky na osmi. Změřeno: hlava na 8 zvedne osy na Boardu na 1920
+   ze 14 na 17 proti rohatce 14, tedy tři osy navíc; karta na Boardu
+   totiž hlavou míří na svislici, kterou drží zbytek obrazovky. Rozdíl
+   hlava 12 proti tělu 8 je 4 body, jenže týž rozdíl 4 body byl mezi
+   hlavou 12 a tělem 16 i předtím, takže se tím nic nezhoršilo. Zmizí
+   naráz, až bude vnější mezera 12: pak jde hlava, tělo i pata na 12,
+   karta má jednu svislici a poměr vyjde 1,0.
+
+   SVISLÉ ODSAZENÍ Z VLNY 5A (20 nahoře, 24 dole) ZŮSTÁVÁ. O poměr hraje
+   nejmenší strana a tou je bok; svislé odsazení se změřilo a na žádné
+   z deseti pravidel nesáhlo, takže není důvod cizí rozhodnutí rušit. */
+.q-karta-telo { padding: 20px 8px 24px; flex: 1; }
 .q-karta-telo > :last-child { margin-bottom: 0; }
 .q-karta-pata { display: flex; align-items: center; gap: var(--u); padding: 8px 12px; }
 .q-karta-pata.vpravo { justify-content: flex-end; }
