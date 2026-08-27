@@ -1,0 +1,158 @@
+# Obal, hotová aplikace pro Mac a pro telefon bez Xcode na vlastním stroji.
+#
+# PROČ TENHLE SOUBOR VŮBEC JE. Repozitář drží obal kolem sestavené appky,
+# ios/Papayai. Postavit ho umí jenom Xcode a Xcode běží jenom na macOS,
+# takže do 27. srpna platilo, že bez Macu s patnácti giga staženého Xcode
+# se k appce na ploše nedá dostat. To není pravda. macOS běžec v GitHub
+# Actions JE Mac s Xcode a na veřejném repozitáři je zadarmo a bez stropu
+# minut, viz docs/31-bez-xcode.md, oddíl 3. Stroj se tedy nepůjčuje na rok
+# za peníze, půjčí se na deset minut a vrátí hotový balíček.
+#
+# CO ODSUD VYPADNE. Dva artefakty, obojí ke stažení ze stránky běhu:
+#
+#   Papayai-mac    .app pro macOS, podepsaný nastojato, spustí se hned
+#   Papayai-ios    .ipa pro telefon, NEpodepsaný, podepíše se až v telefonu
+#
+# PROČ JE TELEFONNÍ BALÍČEK NEPODEPSANÝ SCHVÁLNĚ. Podepsat ho tady by
+# znamenalo dát do repozitáře certifikát a profil, tedy Team ID a klíč
+# Davidova účtu. Repozitář je veřejný, takže se to nestane. Nepodepsaný
+# .ipa je přesně to, co chce SideStore nebo AltStore: ty ho podepíšou
+# v telefonu Apple ID zdarma. Postup drží docs/31-bez-xcode.md, oddíl 4.
+#
+# PROČ SE SPOUŠTÍ JEN RUKOU. Žádný rozvrh. Appka se nemění tím, že se
+# postaví, a běh na macOS běžci stojí desetkrát víc strojového času než
+# na Linuxu. Kdo chce balíček, klikne. Značka v'neco' staví taky, aby
+# vydání mělo své soubory.
+name: Obal
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+# Výchozí stav je nic, práce si přidá jen čtení zdrojů.
+permissions: {}
+
+# Dva běhy nad týmž stromem by si přepsaly artefakty stejného jména.
+concurrency:
+  group: obal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  balicky:
+    name: Postavit obal
+    runs-on: macos-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+
+    steps:
+      - name: Zdroje
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Nasucho dřív než build. Projektová vada, tedy rozbité závorky nebo
+      # odkaz do prázdna, se pozná za dvě vteřiny na Linuxu i tady, kdežto
+      # xcodebuild na ni přijde až po pěti minutách kompilace.
+      - name: Projekt nasucho
+        run: python3 ios/Papayai/nasucho.py
+
+      # Nejnovější Xcode, který na běžci je. Napevno napsaná cesta
+      # /Applications/Xcode_16.app je nejčastější důvod, proč tenhle druh
+      # souboru přestane fungovat: obraz běžce se mění a verze mizí.
+      - name: Vybrat Xcode
+        run: |
+          set -euo pipefail
+          NEJ="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          echo "Xcode: $NEJ"
+          sudo xcode-select -s "$NEJ/Contents/Developer"
+          xcodebuild -version
+
+      # Sestavená appka MUSÍ ležet v kořeni dřív, než se pustí build:
+      # ios/Papayai/pripravit.sh ji jenom kopíruje a bez ní build zastaví.
+      # V repozitáři je verzovaná, tohle je jen pojistka a zároveň důkaz,
+      # že to, co se balí, odpovídá zdrojům v preview/.
+      - name: Zkontrolovat sestavenou appku
+        run: |
+          set -euo pipefail
+          test -f index.html
+          ls -l index.html
+
+      # MAC. Podpis nastojato, tedy identita "-". Je to totéž co volba
+      # "Sign to Run Locally" v okně Xcode. Nepotřebuje účet ani tým, ale
+      # NENÍ to nic: na Apple silicon se nepodepsaná appka nespustí vůbec,
+      # takže CODE_SIGNING_ALLOWED=NO by tady vyrobilo balíček, který na
+      # Macu jenom spadne. Styl se přepisuje na příkazové řádce, v projektu
+      # zůstává Automatic kvůli telefonu, viz komentář v project.pbxproj.
+      - name: Postavit pro Mac
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project ios/Papayai/Papayai.xcodeproj \
+            -scheme Papayai \
+            -configuration Release \
+            -destination 'generic/platform=macOS' \
+            -derivedDataPath build/mac \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY='-' \
+            DEVELOPMENT_TEAM='' \
+            build
+
+      # ditto, ne zip. Balíček aplikace je složka se symbolickými odkazy
+      # a s podpisem; obyčejný zip odkazy rozbalí do kopií a podpis tím
+      # přestane sedět, takže se appka po stažení neotevře.
+      - name: Zabalit Mac
+        run: |
+          set -euo pipefail
+          APP="$(find build/mac/Build/Products -maxdepth 2 -name 'Papayai.app' -type d | head -1)"
+          test -n "$APP"
+          codesign -dv "$APP" 2>&1 | head -5 || true
+          ditto -c -k --sequesterRsrc --keepParent "$APP" Papayai-mac.zip
+          ls -lh Papayai-mac.zip
+
+      # TELEFON. Bez podpisu, důvod je v hlavičce. Balíček z tohohle kroku
+      # se do telefonu nedostane přímo, podepíše ho až SideStore v telefonu.
+      - name: Postavit pro telefon
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project ios/Papayai/Papayai.xcodeproj \
+            -scheme Papayai \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/ios \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY='' \
+            DEVELOPMENT_TEAM='' \
+            build
+
+      # .ipa není nic jiného než zip se složkou Payload. Xcode ho jinak
+      # skládá krokem "Export", ten ale bez podpisu odmítne pracovat,
+      # takže se složka poskládá ručně. Je to táž struktura.
+      - name: Zabalit telefon
+        run: |
+          set -euo pipefail
+          APP="$(find build/ios/Build/Products -maxdepth 2 -name 'Papayai.app' -type d | head -1)"
+          test -n "$APP"
+          mkdir -p balik/Payload
+          ditto "$APP" "balik/Payload/Papayai.app"
+          test -f balik/Payload/Papayai.app/Web/index.html
+          (cd balik && zip -qry ../Papayai-ios.ipa Payload)
+          ls -lh Papayai-ios.ipa
+
+      - name: Odevzdat Mac
+        uses: actions/upload-artifact@v4
+        with:
+          name: Papayai-mac
+          path: Papayai-mac.zip
+          if-no-files-found: error
+
+      - name: Odevzdat telefon
+        uses: actions/upload-artifact@v4
+        with:
+          name: Papayai-ios
+          path: Papayai-ios.ipa
+          if-no-files-found: error
