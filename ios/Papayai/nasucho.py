@@ -16,6 +16,7 @@ která by se jinak našla až na cizím stroji.
 """
 import json
 import pathlib
+import struct
 import plistlib
 import re
 import sys
@@ -67,20 +68,55 @@ def main():
     for x in chybi:
         print("        odkaz do prázdna: %s" % x)
 
-    print("\nNastavení, na kterém stojí Cmd R")
+    print("\nNastavení, na kterém stojí build")
     # Každá hodnota musí stát v OBOU konfiguracích, Debug i Release.
     # Jedna z nich by znamenala, že build projde jen napůl a druhá půlka
     # se najde až ve chvíli, kdy se přepne na Release.
+    #
+    # ČTYŘI Z TĚCHHLE HODNOT SE 27. SRPNA OTOČILY a stálo to pět planých
+    # nálezů, tak ať je důvod na jednom místě. Do vlny 9 stavěl projekt
+    # jenom pro macOS: SDKROOT = macosx, podpis nastojato identitou "-",
+    # styl Manual. Bylo to schválně, protože ad hoc podpis nepotřebuje
+    # účet ani tým a "otevřít a Cmd R" tím platilo doslova.
+    #
+    # Ad hoc podpis ale platí JEN na Macu. Do telefonu s ním appka nejde
+    # a vlna 9 přidala telefon jako cíl, viz docs/29-appstore.md, oddíl 2.
+    # Proto je SDKROOT = auto a v SUPPORTED_PLATFORMS stojí obě soustavy,
+    # proto je styl Automatic a proto je CODE_SIGN_IDENTITY pryč.
+    # Na Macu se ad hoc podpis nepoužívat nepřestal, jen se předává na
+    # příkazové řádce, viz .github/workflows/obal.yml.
     for klic, hodnota, kolikrat in (
-            ("SDKROOT", "macosx", 2),
-            ("CODE_SIGN_IDENTITY", '"-"', 2),
-            ("CODE_SIGN_STYLE", "Manual", 2),
+            ("SDKROOT", "auto", 2),
+            ("CODE_SIGN_STYLE", "Automatic", 2),
+            ("TARGETED_DEVICE_FAMILY", '"1,2"', 2),
             ("ENABLE_HARDENED_RUNTIME", "NO", 2),
             ("ASSETCATALOG_COMPILER_APPICON_NAME", "AppIcon", 2),
             ("PRODUCT_BUNDLE_IDENTIFIER", "tech.dsak.papayai", 2),
             ("INFOPLIST_FILE", "Papayai/Info.plist", 2)):
         n = len(re.findall(r"%s = %s;" % (re.escape(klic), re.escape(hodnota)), s))
         rekni(n >= kolikrat, "%s = %s v obou konfiguracích" % (klic, hodnota))
+
+    # Obě soustavy v jedné hodnotě, ne dva cíle. Jeden záznam v obchodě,
+    # jedna sada review. Rodina 1,2 výš je podmínka toho, aby appka na
+    # Apple silicon Macu dostala okno šířky iPadu a ne šířky telefonu.
+    for co in ("iphoneos", "macosx"):
+        n = len(re.findall(r'SUPPORTED_PLATFORMS = "[^"]*\b%s\b[^"]*";' % co, s))
+        rekni(n >= 2, "SUPPORTED_PLATFORMS zná %s v obou konfiguracích" % co)
+
+    # TEAM ID SEM NEPATŘÍ. Repozitář je veřejný a Team ID je údaj Davidova
+    # účtu. Není to tajemství jako klíč, ale je to jeho jméno v Applu
+    # a nemá důvod ležet v cizím klonu. Do Xcode se doplní na místě.
+    # Tahle kontrola je jediná v souboru, která hlídá únik, ne build.
+    tymy = set(re.findall(r"DEVELOPMENT_TEAM = ([^;]*);", s))
+    rekni(tymy <= {'""'}, "DEVELOPMENT_TEAM je prázdný, Team ID není v repozitáři")
+    for x in sorted(tymy - {'""'}):
+        print("        team v projektu: %s" % x)
+
+    # Ad hoc podpis se do projektu nesmí vrátit: s ním by build pro telefon
+    # tiše vyrobil balíček, který na telefonu neběží, a poznalo by se to až
+    # při instalaci.
+    rekni('CODE_SIGN_IDENTITY = "-"' not in s,
+          'CODE_SIGN_IDENTITY = "-" v projektu není, ad hoc podpis platí jen na Macu')
 
     print("\nSoubory, na které projekt ukazuje")
     for cesta in ("Papayai/PapayaiApp.swift",
@@ -106,14 +142,38 @@ def main():
         obsah = {"images": []}
         rekni(False, "Contents.json ikony se nedá přečíst: %s" % e)
     obrazky = obsah.get("images", [])
-    rekni(len(obrazky) == 10, "deset položek, tedy pět velikostí ve dvou měřítkách")
+    macove = [o for o in obrazky if o.get("idiom") == "mac"]
+    telefonni = [o for o in obrazky if o.get("idiom") in ("universal", "ios-marketing")]
+    rekni(len(macove) == 10, "deset položek pro mac, tedy pět velikostí ve dvou měřítkách")
+    rekni(len(telefonni) == 1, "jedna položka pro telefon, tedy plátno 1024")
+    rekni(len(obrazky) == len(macove) + len(telefonni),
+          "žádná položka navíc s cizím idiomem")
     chybne = [o.get("filename") for o in obrazky
               if not (kat / (o.get("filename") or "")).exists()]
     rekni(not chybne, "každá položka ukazuje na soubor, který existuje")
     for x in chybne:
         print("        chybí: %s" % x)
-    rekni(all(o.get("idiom") == "mac" for o in obrazky),
-          "všechny položky jsou pro mac")
+
+    # ALFA V IKONĚ PRO OBCHOD JE TVRDÝ BLOKÁTOR, ne kosmetika. App Store
+    # Connect odmítne nahrání s ITMS-90717 a udělá to až po nahrání
+    # celého balíčku, takže se to jinak zjistí na konci, ne na začátku.
+    # macOS ikona alfu naopak MÁ MÍT: tam si zaoblený tvar nese soubor sám.
+    # Proto se čte typ barvy z hlavičky PNG, bajt 25, a proto se čte jen
+    # u položky pro telefon. Typ 4 a 6 nesou alfu, typ 0 a 2 ne; typ 3 je
+    # paleta a ta může nést alfu ve zvláštním úseku tRNS.
+    for o in telefonni:
+        f = kat / (o.get("filename") or "")
+        if not f.exists():
+            continue
+        d = f.read_bytes()
+        if d[:8] != b"\x89PNG\r\n\x1a\n":
+            rekni(False, "ikona pro telefon není PNG: %s" % f.name)
+            continue
+        sirka, vyska, _hloubka, typ = struct.unpack(">IIBB", d[16:26])
+        rekni(sirka == vyska == 1024,
+              "ikona pro telefon je 1024x1024 (je %dx%d)" % (sirka, vyska))
+        rekni(typ in (0, 2) and b"tRNS" not in d[:2000],
+              "ikona pro telefon nemá alfu, typ barvy %d (ITMS-90717)" % typ)
 
     print("\nInfo.plist")
     try:

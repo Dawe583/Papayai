@@ -8,6 +8,17 @@ Je to jiná věc než `ios/EtalonUI`. Ten balíček je nativní přepis designu 
 SwiftUI, je to dlouhá cesta a od zploštění návrhu 20. srpna popisuje stav,
 který v appce už není. Tohle je krátká cesta k appce na ploše.
 
+## Bez Xcode vůbec
+
+Nejrychlejší cesta k appce na ploše přes tenhle projekt nevede. Na
+telefonu i na Macu stačí otevřít appku v Safari a přidat ji na plochu,
+respektive do Docku. Kdo chce doopravdy balíček, spustí v GitHub Actions
+workflow **Obal**: macOS běžec je Mac s Xcode a na veřejném repozitáři
+je zadarmo, takže postaví `.app` i nepodepsaný `.ipa` a nechá je ke
+stažení. Celé to drží `docs/31-bez-xcode.md`.
+
+Zbytek tohohle souboru je pro případ, že Xcode po ruce je.
+
 ## Spuštění na Macu, tři kroky
 
 ```
@@ -17,8 +28,10 @@ open dsakapp/ios/Papayai/Papayai.xcodeproj
 
 a v Xcode **Cmd R**.
 
-Nic víc. Žádný Apple ID, žádný tým, žádné klikání v `Signing and
-Capabilities`, žádné vybírání cíle. Proč to jde takhle, drží oddíl níž.
+Jedna věc navíc od 27. srpna: v `Signing and Capabilities` se musí jednou
+vybrat tým. Stačí Apple ID zdarma, žádný placený účet. Do vlny 9 se
+nevybíralo nic, protože se podepisovalo nastojato; proč to skončilo,
+drží bod 2 níž.
 
 `index.html` v kořeni repozitáře **je verzovaný**, takže čerstvý klon má co
 přibalit. Znovu ho složit (`python3 preview/build.py`) je potřeba jedině
@@ -39,23 +52,41 @@ vlastní, uloží ho do `xcuserdata` a nikdo nemá jistotu, že staví totéž c
 soused. Schéma naopak MÁ být sdílené, `xcuserdata` naopak nemá být
 v gitu, a `.gitignore` to tak drží.
 
-**2. Podepisuje se nastojato, bez týmu.** `CODE_SIGN_IDENTITY = "-"`
-a `CODE_SIGN_STYLE = Manual`, což je v okně Xcode volba "Sign to Run
-Locally". Appka se tím podepíše sama sebou a na tomhle Macu se spustí.
-S výchozím `Automatic` a prázdným `DEVELOPMENT_TEAM` by Xcode build
-zastavil hláškou, že podepsání vyžaduje vývojářský tým, a to je přesně
-ta hláška, kvůli které se první spuštění odkládá na večer.
+**2. Tým se vybírá jednou, klíč v repozitáři není.**
+`CODE_SIGN_STYLE = Automatic` a `DEVELOPMENT_TEAM` prázdný.
 
-**3. Staví se jen pro macOS.** `SDKROOT = macosx` a
-`SUPPORTED_PLATFORMS = macosx`. Do 20. srpna tu stálo
-`SDKROOT = auto` a k tomu tři platformy, takže Xcode v nabídce cílů
-nabídl i simulátory iPhonu a `Cmd R` mohl klidně spustit simulátor místo
-Macu. Jedna platforma znamená jeden cíl v nabídce a žádnou volbu.
-Jak se iOS vrátí, je popsané dole.
+Do vlny 9 tu stálo `CODE_SIGN_IDENTITY = "-"` a `CODE_SIGN_STYLE =
+Manual`, tedy volba "Sign to Run Locally": appka se podepsala sama sebou
+a na tomhle Macu se spustila bez jakéhokoli účtu. Bylo to dobré, dokud
+byl cílem jenom Mac. **Ad hoc podpis ale platí jen na Macu, do telefonu
+s ním appka nejde**, a telefon je od vlny 9 cíl, viz `docs/29-appstore.md`.
 
-**4. Ikona je přibalená.** `Papayai/Assets.xcassets`, deset položek, tedy
-pět velikostí od 16 do 512 bodů ve dvou měřítkách, vyrobených
-z `icons/icon-512.png`. Art je na 82 % plátna s průhledným okrajem,
+`DEVELOPMENT_TEAM` zůstává prázdný schválně a hlídá to
+`nasucho.py`: Team ID je údaj Davidova účtu a tenhle repozitář je
+veřejný. Vybere se v okně Xcode, do souborů se nedostane. Na Macu se ad
+hoc podpis nepoužívat nepřestal, jen se předává na příkazové řádce, viz
+`.github/workflows/obal.yml`.
+
+**3. Jeden cíl staví pro obojí.** `SDKROOT = auto`,
+`SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx"` a
+`TARGETED_DEVICE_FAMILY = "1,2"`.
+
+Daň za to se pozná hned: v nabídce cílů je zase víc než jedna položka
+a `Cmd R` může spustit simulátor telefonu místo Macu, když se cíl
+nepřepne. Přesně kvůli tomu tu od 20. srpna do vlny 9 stálo
+`SDKROOT = macosx`. Dva nativní cíle by ale znamenaly dvojí review
+a dvojí sadu screenshotů, takže cíl zůstává jeden a na Macu appka
+poběží přes zaškrtávátko "iPhone and iPad Apps on Apple Silicon Mac".
+Rodina `1,2` je podmínka té volby: bez rodiny 2 se okno na Macu drží
+velikosti telefonu a dvě dráhy stolu nad prahem 900 bodů by se
+neukázaly nikdy.
+
+**4. Ikona je přibalená.** `Papayai/Assets.xcassets`, deset položek pro
+Mac, tedy pět velikostí od 16 do 512 bodů ve dvou měřítkách, vyrobených
+z `icons/icon-512.png`, a k tomu jedenáctá položka pro telefon, plátno
+1024 **bez alfy**. Bez alfy je nutnost, ne volba: App Store Connect
+odmítne nahrání s ITMS-90717, a udělá to až po nahrání celého balíčku.
+Proto to měří `nasucho.py` z hlavičky PNG, ne oko. Art je na 82 % plátna s průhledným okrajem,
 protože macOS ikona si zaoblený tvar nese sama a bez okraje by Papayai
 v Docku přečnívala nad sousedy.
 
@@ -150,9 +181,10 @@ Nová kompozice má na širokém okně **dvě dráhy**, čelo 564 bodů na hlavn
 proto otevírá na 1440 na 900 bodů, což je nejmenší šířka, kde je stůl celý
 vidět, a menší než 900 ho nepustí.
 
-## Až přijde řada na iPhone
+## Telefon
 
-Tři změny v nastavení projektu a jedna v cíli:
+Řada na iPhone přišla ve vlně 9 a v projektu je hotová. Čtyři změny,
+každou hlídá `nasucho.py`:
 
 | Kde | Z | Na |
 | --- | --- | --- |
@@ -161,12 +193,12 @@ Tři změny v nastavení projektu a jedna v cíli:
 | cíl, `SUPPORTED_PLATFORMS` | `macosx` | `"iphoneos iphonesimulator macosx"` |
 | cíl, `TARGETED_DEVICE_FAMILY` | není | `"1,2"` |
 
-K tomu se pro telefon musí podepisovat doopravdy: `CODE_SIGN_STYLE` zpátky
-na `Automatic` a v `Signing and Capabilities` vybrat u `Team` svoje Apple
+K tomu se pro telefon podepisuje doopravdy: `CODE_SIGN_STYLE` je
+`Automatic` a v `Signing and Capabilities` se vybere u `Team` svoje Apple
 ID. Ad hoc podpis `"-"` platí jen na Macu, do telefonu s ním appka nepůjde.
 
-Kód obalu měnit nebude potřeba: `PapayaiApp.swift` staví pro obojí z jedné
-větve, na iOS přes `UIViewRepresentable`, na macOS přes
+Kód obalu se kvůli tomu měnit nemusel: `PapayaiApp.swift` staví pro obojí
+z jedné větve, na iOS přes `UIViewRepresentable`, na macOS přes
 `NSViewRepresentable`. Mac Catalyst zůstává vědomě vypnutý, appka na Macu
 běží nativně, ne jako přenesený iPad.
 
@@ -203,10 +235,15 @@ v aplikaci, takže offline funguje bez něj.
 
 ## Cesta bez Xcode, když ti stačí ikona na ploše
 
-Appka je plnohodnotná PWA. Otevři nasazenou adresu v prohlížeči a přidej ji
-na plochu. Dostaneš ikonu, celou obrazovku bez adresního řádku a offline
-provoz, bez Xcode a bez vývojářského účtu. Xcode potřebuješ jedině tehdy,
-když chceš appku jako nativní okno na Macu, nebo se chystáš na App Store.
+Appka je plnohodnotná PWA. Otevři nasazenou adresu v Safari a přidej ji
+na plochu, na Macu do Docku. Dostaneš ikonu, celou obrazovku bez adresního
+řádku a offline provoz, bez Xcode a bez vývojářského účtu.
+
+Ani nativní okno na Macu už Xcode nevyžaduje: `.github/workflows/obal.yml`
+ho postaví na macOS běžci v Actions, který je na veřejném repozitáři
+zadarmo. Vlastní Xcode potřebuješ jedině tehdy, když chceš appku ladit,
+nebo když se chystáš do App Store. Tři cesty vedle sebe i s tím, co která
+stojí, drží `docs/31-bez-xcode.md`.
 
 ## Co se v tomhle projektu neověřilo
 
