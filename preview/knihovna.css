@@ -228,7 +228,61 @@
    deklarace, tedy pořád jedna hodnota v souboru.
 
    JEDINÁ VÝJIMKA JE ZAŠKRTÁVÁTKO a stojí u ní naměřený důvod
-   u .q-zatrzitko níž. ============================================================ */
+   u .q-zatrzitko níž. Přeměřeno 27. srpna 2026 samostatně, výřez 20 na
+   20 s obrysem 2: rádius 12 vyšel bajt po bajtu STEJNÝ jako 9999,
+   rádius 8 se liší. Výjimka platí dál.
+
+   CO Z RÁDIUSŮ NA OBRAZOVCE UŽ NENÍ ODSUD. Naměřeno nad sestavenou
+   appkou na 402 bodech, počítají se plochy s pozadím, hranicí nebo
+   stínem: knihovna dnes na obrazovku posílá 12, pilulku a osmičku
+   zaškrtávátka. Zbylé hodnoty nese cizí soubor a jsou vidět takhle:
+
+     24  .deska-bok, .q-karta, .q-dialog   etalon.css --r-sklo
+     16  .stat, .q-karta uvnitř boku       etalon.css calc(--r-sklo - 8)
+      1  i.kal-tecka, i.vaz                app.css, tečky kalendáře
+      3 3 8 8  .gauge.sklo                 app.css
+
+   Cash má proto pět rádiusů (24, pilulka, 12, 16, 3/8) a z nich jsou
+   dva odsud. Doraz na tři je v --r-sklo, tedy v etalonu, ne tady.
+   ============================================================ */
+
+/* ============================================================
+   PRAVIDLO 1, VNITŘNÍ ODSAZENÍ SOUČÁSTEK
+
+   Poměr z pravidla 1 (zadání, oddíl 7.2) je vnější mezera děleno
+   největším vnitřním odsazením, a měří se k INKOUSTU, ne z padding.
+   Naměřeno nad sestavenou appkou v Chromiu, 34 obrazovek na 402 a na
+   1440 bodech, u každé plochy nejmenší ze čtyř stran:
+
+     součástka        odsazení  proč tolik
+     .q-karta-telo    16 -> 12  srovnáno, viz komentář u karty
+     .q-btn           13 svisle kresba MUI 36, ale min-height je 44
+     .q-tab           13 svisle pás 4 a záložka 36
+     .q-segment       13 svisle min-height 44
+     .q-segmenty      14 svisle totéž a k tomu rám 1
+     .q-fab.stredni   14        kruh 48 se značkou 20 uprostřed
+     .q-alert         10        plní
+     .q-toggle        10        plní
+     .q-chip           8        plní
+
+   TŘINÁCTKA U TLAČÍTKA NENÍ NEDBALOST, JE TO PRAVIDLO 6. Kresba je
+   z balíčku 36 bodů vysoká, prst žádá 44 (03-design.md, Přístupnost
+   bod 9), a těch osm bodů navíc se rozdělí nad text a pod text, tedy
+   (44 - 18) / 2 = 13. Zmenšit odsazení na 12 jde jedině tak, že se
+   tlačítko nechá kreslit na 36 a cíl se rozšíří pseudoprvkem ::after.
+   Naměřeno, proč se to nedělá: brána kompozice.js měří cíl dotyku
+   z rámečku prvku, ne z ::after, takže by pravidlo 6 spadlo ze 102
+   splněných měření na desítky nálezů. Pravidlo 1 se nesmí platit
+   pravidlem 6.
+
+   OSM BODŮ MEZERY NEUNESE NIC NAD OSM. Vnější mezera mezi součástkami
+   je dnes na většině obrazovek 8 bodů, takže poměr 1,0 vyjde jedině
+   ploše s odsazením do 8. Doktrína přitom kolem plochy s hranicí žádá
+   12 (Apple HIG, zadání 7.1). Knihovna proto drží 12 jako STROP na té
+   straně, která o poměr hraje, tedy na nejmenší ze čtyř; zbytek je
+   vnější mezera a ta je v etalon.css. Se dvanáctkou na obou stranách
+   vyjde poměr 1,0 bez jediné další změny.
+   ============================================================ */
 
 /* ============================================================
    SPOLEČNÝ ZÁKLAD

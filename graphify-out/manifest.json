@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1787850166.3593671,
-    "seen": 1787850189.8594072,
-    "ast_hash": "54a387249dc8a5ef62fb641e3ab38ebe",
+    "mtime": 1787850359.0124936,
+    "seen": 1787850614.2302222,
+    "ast_hash": "d1cd20499bc1ef3d7a69ae6548c515e1",
     "semantic_hash": ""
   },
   "tym.json": {
@@ -1242,15 +1242,21 @@
     "semantic_hash": ""
   },
   ".github/workflows/obal.yml": {
-    "mtime": 1787849440.9873881,
-    "seen": 1787850189.859789,
-    "ast_hash": "de714141fedc15a77e8c3826d14a3c34",
+    "mtime": 1787850571.4265583,
+    "seen": 1787850614.2306123,
+    "ast_hash": "68fd5267af771c407f8eff94b68036f3",
     "semantic_hash": ""
   },
   "docs/31-bez-xcode.md": {
-    "mtime": 1787849735.478665,
-    "seen": 1787850189.8607264,
-    "ast_hash": "63f25996191f8aef128c1cd7d4f7d255",
+    "mtime": 1787850571.4269543,
+    "seen": 1787850614.231572,
+    "ast_hash": "2f3e68f05a16ac90b92dd4b03ac3c035",
+    "semantic_hash": ""
+  },
+  ".github/vydani.md": {
+    "mtime": 1787850538.8717687,
+    "seen": 1787850614.2305632,
+    "ast_hash": "9f374d456219d08870623992c21b3d88",
     "semantic_hash": ""
   }
 }

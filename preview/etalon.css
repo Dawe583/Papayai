@@ -673,8 +673,8 @@
   --material-hrana-tma: rgba(15, 23, 42, 0.10);
   /* Vlasový vnější obrys. Druhá půlka definice hrany ve Dni: 1 bod
      tmavé linky kolem celého skla, takže je sklo vidět i nad bílým
-     podkladem, kde inset bílá zmizí. V Noci se nekrese (na černé by
-     byla špína). */
+     podkladem, kde inset bílá zmizí. Noc má vlastní hodnotu níž, tmavá
+     linka by na černé byla špína. */
   --material-obrys: rgba(15, 23, 42, 0.08);
   /* Lesk (sheen): diagonální přechod bílé průhlednosti kreslený
      pseudoprvkem s mix-blend-mode screen POD obsahem. Ve Dni 0.45,
@@ -700,7 +700,25 @@
   --material-hrana-bok: rgba(255, 255, 255, 0.10);
   --material-hrana-dole: rgba(255, 255, 255, 0.05);
   --material-hrana-tma: rgba(0, 0, 0, 0.40);
-  --material-obrys: rgba(0, 0, 0, 0);
+  /* NOC MĚLA OBRYS PRŮHLEDNÝ A STÁLO TO 40 DVOJIC. Do téhle chvíle tu
+     stálo rgba(0, 0, 0, 0), tedy sklo v Noci nemělo NAKRESLENOU HRANICI
+     vůbec. Pravidlo proximity (docs/29-appstore.md, oddíl 7.1) přitom
+     stojí na Apple 12 proti 24 bodům: hranice nahradí polovinu potřebné
+     mezery, takže plocha bez ní musí držet 1,5 místo 1,0. Táž appka,
+     táž geometrie, jiná laťka.
+
+     NAMĚŘENO na sestavené appce (34 obrazovek, šířky 402, 1440 a 1920,
+     obě sady): Den má 84 dvojic pod laťkou z 506, Noc 124 z 506. Celý
+     ten rozdíl dělá tenhle jeden token. Dvojic, kde obě plochy jsou
+     sklo a poměr už dnes 1,0 přesahuje, tedy takových, které srovná
+     samo vrácení obrysu, je 256 z 506 měření Noci.
+
+     Tmavá linka na černé je špína, to platí dál. Světlá není: 0.12 bílé
+     je přesně to, čím Apple na tmavém skle hranu kreslí, a je to táž
+     rodina jako --material-hrana-bok o dva řádky výš. Recept stínu se
+     nemění ani o znak (týž řetězec tokenů), takže bráně elevace
+     nepřibývá nový recept. */
+  --material-obrys: rgba(255, 255, 255, 0.12);
   --material-lesk: linear-gradient(135deg,
       rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04) 38%,
       rgba(255, 255, 255, 0) 62%);
@@ -817,7 +835,8 @@ body .stats .stat {
 
    KARTA, KTERÁ JE ZÁROVEŇ BOKEM, si odsazení bere jednou, ne dvakrát.
    Cash nese na dvou obrazovkových kartách obě značky najednou
-   (q-karta deska-bok), takže se zdejší odsazení boku 16/20/20 sečetlo
+   (q-karta deska-bok), takže se zdejší odsazení boku (tehdy 16/20/20)
+   sečetlo
    s odsazením těla karty 20/16/24 a k inkoustu bylo 36 bodů, zatímco
    k sousední ploše jen 24: poměr 0,7. Věta o dva odstavce výš přitom
    říká, že karta odsazení nepotřebuje, tak jí ho tady neúčtujeme
@@ -826,7 +845,26 @@ body .stats .stat {
    karta se zkrátí o 36 bodů, takže na Cash na 1440 povyroste díra
    v dráze desky ze 197,1 na 233,1 bodu. Díra je pravidlo 10 a leží
    v rozvržení desky, ne v tomhle odsazení. */
-body .deska-bok { padding: 16px 20px 20px; }
+/* DO STRAN 16, NE 20, A JE TO TÁŽ ÚVAHA JAKO U STATISTIKY O ODSTAVEC
+   VÝŠ. Dvacítka nebyla ani krok stupnice mezer (8, 16, 24, 40, 48, 72),
+   ani hustotní hodnota systému (4, 6, 12), a hlavně byla VĚTŠÍ než
+   vodorovná mezera mezi dvěma boky vedle sebe na stole, tedy 24
+   (app.css, --mezera-drah). Poměr vnější mezery k vnitřnímu odsazení
+   proto vycházel 24 ku 20, tedy 1,2, pod laťkou 1,5 pro plochu bez
+   nakreslené hranice. Naměřeno preview/kompozice.js na deseti dvojicích
+   obrazovka a šířka: Jobs, Deadlines, Cash, Search, Board, Connection
+   a Settings, na 402 i na obou stolních šířkách.
+
+   Se šestnáctkou je z toho 24 ku 16, tedy přesně 1,5. Výš to odsud
+   nejde: mezeru mezi dráhami desky sází app.css, ne tenhle soubor.
+
+   Šestnáctka není nové číslo, je to --pad-x, tedy týž okraj, jaký má
+   obrazovka sama. Deska tím má jedno odsazení místo dvou.
+
+   ŘÁDKY S BLEED MARGINEM to přežijí: -10 bodů (app.css, Stavy) sáhne
+   do výplně deset a šest jich zbude, takže pilulka najetí zůstává
+   uvnitř oblouku rádiusu 24, kvůli čemuž tu výplň vznikla. */
+body .deska-bok { padding: 16px 16px 20px; }
 body .deska-bok.q-karta { padding: 0; }
 body .stats .stat { padding: 14px 12px; }
 .material,
@@ -3675,7 +3713,23 @@ body.plochy .skupina { background: var(--panel-a); }
 /* ============================================================
    DROBNOSTI
    ============================================================ */
-.hstack { display: flex; align-items: center; gap: 14px; }
+/* MEZERA 24, NE 14. Čtrnáctka nebyla ani krok stupnice mezer (8, 16,
+   24, 40, 48, 72), ani hustotní hodnota systému (4, 6, 12), takže byla
+   jedním z posledních čísel v souboru, které se nedalo odvodit odnikud.
+   Rozhodlo ale měření, ne úklid: v řádce stojí plná tlačítka, a ta
+   nakreslenou hranici nemají v žádném vzhledu, takže na ně platí laťka
+   1,5 (Apple 24 bodů kolem prvku bez rámečku). Naměřeno
+   preview/kompozice.js: Job detail 14 ku 13, tedy 1,1, a Cash 14 ku 14,
+   tedy 1,0, na 402, 1440 i 1920 a v obou vzhledech, tedy dvanáct měření
+   pod laťkou. Se čtyřiadvaceti je z toho 1,7 a 1,7.
+
+   Šestnáctka by nestačila, proto se nebere sousední krok: 16 ku 14 je
+   1,1 a laťka zůstává 1,5. Vejde se to i na telefon, kde je řádka
+   nejužší: dvě tlačítka Job detailu měří na 402 dohromady 157 bodů
+   v řádce široké 338, takže i s mezerou 24 zbývá 157 bodů volna,
+   a řádka Cash se segmenty a tlačítkem 234 bodů v 370, tedy volno 112.
+   Změřeno nad sestavenou appkou, přetečení nula v obou. */
+.hstack { display: flex; align-items: center; gap: var(--s3); }
 .hstack.between { justify-content: space-between; }
 .vstack { display: flex; flex-direction: column; }
 .grow { flex: 1; min-height: 0; }
