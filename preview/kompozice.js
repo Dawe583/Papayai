@@ -284,6 +284,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const { bezSite } = require('./sit');
 const { ELEVACE } = require('./elevace.js');
 
 const root = process.env.PAPAYAI_OUT
@@ -1233,6 +1234,7 @@ function zapisRohatku(data, cile) {
     viewport: { width: SIRKY[0].sirka, height: SIRKY[0].vyska },
     deviceScaleFactor: 1
   });
+  await bezSite(p);
   p.on('pageerror', e => chyby.push('CHYBA: ' + e.message));
   p.on('console', m => {
     if (m.type() === 'error' && !/service|sw\.js|manifest|favicon|icon/i.test(m.text())) {

@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "preview/check.js": {
-    "mtime": 1787780438.8824768,
-    "seen": 1787782219.315527,
-    "ast_hash": "10c45b847462254a25547701ae4447c1",
+    "mtime": 1787874929.6461916,
+    "seen": 1787874976.3363807,
+    "ast_hash": "35e9b7139fa1d374f35e1ce86b3ffe7d",
     "semantic_hash": ""
   },
   "preview/data.js": {
@@ -546,9 +546,9 @@
     "semantic_hash": ""
   },
   "docs/16-backlog.md": {
-    "mtime": 1787869580.8983378,
-    "seen": 1787870410.99779,
-    "ast_hash": "24e8cf689ea872721e362117df188963",
+    "mtime": 1787871132.9964979,
+    "seen": 1787873644.7882404,
+    "ast_hash": "330192d07c10cd950a30d73f7e2962a3",
     "semantic_hash": ""
   },
   "docs/17-navod.md": {
@@ -858,9 +858,9 @@
     "semantic_hash": ""
   },
   "preview/shoda.js": {
-    "mtime": 1787760344.0932825,
-    "seen": 1787760480.3588538,
-    "ast_hash": "0a07f875131a2a89cf6f7d5e5ad9067a",
+    "mtime": 1787874929.642666,
+    "seen": 1787874976.3373296,
+    "ast_hash": "c98ee135acdedeac7dc177a3f65e273a",
     "semantic_hash": ""
   },
   "preview/sklad.js": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "preview/stul.js": {
-    "mtime": 1787760344.0932825,
-    "seen": 1787760480.3588567,
-    "ast_hash": "42f474fac181caf00fb0903e6bc34025",
+    "mtime": 1787874929.641015,
+    "seen": 1787874976.337376,
+    "ast_hash": "6097965266e6abce8f3132319a608a1c",
     "semantic_hash": ""
   },
   "preview/ucet.js": {
@@ -1110,9 +1110,9 @@
     "semantic_hash": ""
   },
   "preview/mezery.js": {
-    "mtime": 1787781093.5745158,
-    "seen": 1787782219.3156657,
-    "ast_hash": "bde78bf8cd30dafb6518c41db75708fa",
+    "mtime": 1787874929.6434395,
+    "seen": 1787874976.336623,
+    "ast_hash": "7260af7745652eafc958ba3699f55cc6",
     "semantic_hash": ""
   },
   "preview/screens/40-automation-accounts.html": {
@@ -1182,21 +1182,21 @@
     "semantic_hash": ""
   },
   "ios/Papayai/store.py": {
-    "mtime": 1787870394.1483698,
-    "seen": 1787870410.9946184,
-    "ast_hash": "a5e75c76e21a10b270a084815430cb88",
+    "mtime": 1787871173.791603,
+    "seen": 1787873644.7863626,
+    "ast_hash": "e3eb45f20956577ed526f762acf04c2a",
     "semantic_hash": ""
   },
   "preview/kompozice.js": {
-    "mtime": 1787789978.8843772,
-    "seen": 1787848904.313086,
-    "ast_hash": "beca1b614821ec999a8815ee40148288",
+    "mtime": 1787874929.644795,
+    "seen": 1787874976.3365235,
+    "ast_hash": "d5a49501f4aa01ef1dbdc9c30ccd5c4f",
     "semantic_hash": ""
   },
   "docs/30-soukromi.md": {
-    "mtime": 1787869350.8248127,
-    "seen": 1787870410.9980514,
-    "ast_hash": "9db0dd7c3f55c9b2cd0d909f0ab120a2",
+    "mtime": 1787871092.7742364,
+    "seen": 1787873644.7884457,
+    "ast_hash": "695f68c3bd8a534917a472bf50d9fc4f",
     "semantic_hash": ""
   },
   "graphify-out/memory/query_20260826_234902_jak_se_hl\u00edd\u00e1_odeslatelnost_papayai_na_app_store_a.md": {
@@ -1287,6 +1287,12 @@
     "mtime": 1787860481.2161741,
     "seen": 1787870410.9985192,
     "ast_hash": "2a311148db1052798dc8f95b47801606",
+    "semantic_hash": ""
+  },
+  "preview/sit.js": {
+    "mtime": 1787874917.6796257,
+    "seen": 1787874976.3373318,
+    "ast_hash": "8b3fdbba8fb0b9529d336b34ad53ddcb",
     "semantic_hash": ""
   }
 }

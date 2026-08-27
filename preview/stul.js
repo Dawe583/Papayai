@@ -219,6 +219,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const { bezSite } = require('./sit');
 // Žebřík elevace je v repozitáři jednou a sdílejí ho brány, viz
 // preview/elevace.js (nahradil preview/vyvysene.js při změně doktríny
 // 20. srpna). Do stránky se posílá argumentem, protože ZMER běží
@@ -564,6 +565,7 @@ const ZMER = (vstup) => {
     viewport: { width: SIRKY[0], height: VYSKA },
     deviceScaleFactor: 1
   });
+  await bezSite(p);
   p.on('pageerror', e => chyby.push('CHYBA: ' + e.message));
   p.on('console', m => {
     if (m.type() === 'error' && !/service|sw\.js|manifest|favicon|icon/i.test(m.text())) {

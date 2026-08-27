@@ -262,6 +262,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const { bezSite } = require('./sit');
 
 /* Kořen, tedy kde leží sestavená appka a galerie. Proměnná prostředí
    PAPAYAI_OUT ho přesměruje, stejně jako u preview/build.py. Vzniklo to
@@ -556,6 +557,7 @@ const cislo = x => (Math.round(x * 10) / 10).toString();
     viewport: { width: ZARIZENI[0].sirka, height: ZARIZENI[0].vyska },
     deviceScaleFactor: 1
   });
+  await bezSite(p);
   p.on('pageerror', e => chyby.push('CHYBA: ' + e.message));
   p.on('console', m => {
     if (m.type() === 'error' && !/service|sw\.js|manifest|favicon|icon/i.test(m.text())) {

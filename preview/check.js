@@ -84,6 +84,7 @@
 const path = require('path');
 const zlib = require('zlib');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/node_modules/playwright');
+const { bezSite } = require('./sit');
 // Žebřík elevace je v repozitáři jednou a sdílejí ho čtyři brány, viz
 // preview/elevace.js (nahradil preview/vyvysene.js při změně doktríny
 // 20. srpna). Do stránky se posílá argumentem, protože zmer() běží
@@ -1103,6 +1104,7 @@ const zmer = () => [...document.querySelectorAll('.phone-slot')].map(slot => {
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1240, height: 1000 }, deviceScaleFactor: 2 });
+  await bezSite(p);
   const errs = [];
   p.on('pageerror', e => errs.push(String(e)));
   // Konzole se hlídá dál, i když v galerii žádná data nejsou. Skript
