@@ -507,7 +507,29 @@ const VYJIMKY = {
     + 'pipeline); je to '
     + 'nejkratší z pěti obrazovek LAutomation a rámečku galerie chybí '
     + 'i tak 328 bodů, v appce plocha roluje a na 1920 se boky složí '
-    + 'vedle čela'
+    + 'vedle čela',
+  // ZÁSADY SOUKROMÍ, obrazovka přibyla ve vlně 9 (docs/29-appstore.md,
+  // oddíl 4, položky B1 a B2). Na téhle obrazovce se neměří rozvržení,
+  // ale délka právního textu: do rámečku galerie 302 na 648 bodů ho
+  // přeteče 3724 bodů. Přeměřeno nad SESTAVENOU appkou se zkušebními
+  // daty z projdi.js, jdi('soukromi'), na ploše .stage: obsah 3396
+  // bodů proti oknu 747 na 402 na 874, tedy 2649 bodů pod ohybem,
+  // 2751 na 390 na 844, 3072 na 375 na 667 a 1986 na 1440 i na 1920.
+  // Vodorovné přetečení dokumentu je přitom NULA na všech pěti šířkách,
+  // takže se nic neusekne natrvalo a plocha se roluje stejně jako
+  // Report nebo Settings.
+  //
+  // Co se nedá zkrátit: guideline 5.1.1(i) chce, aby text řekl, co jde
+  // do Supabase, co zůstává v přístroji a jak požádat o smazání, a
+  // každá z těch tří odpovědí je jeden oddíl. Kdyby se text sbalil za
+  // rozbalení, schová se přesně to, kvůli čemu obrazovka vznikla, a to
+  // je tentýž důvod, pro který se nesmí sbalit věta o odesílání na
+  // GitHub connection.
+  'Privacy policy': 'právní text zásad soukromí, tři oddíly, které chce '
+    + 'guideline 5.1.1(i): co jde do Supabase, co zůstává v přístroji '
+    + 'a jak požádat o smazání; v rámečku galerie přetéká 3724 bodů, '
+    + 'v appce je vodorovné přetečení nula a plocha roluje, obsah 3396 '
+    + 'bodů proti oknu 747 na 402 na 874'
 };
 
 /* Rozbalení PNG ze snímku. Playwright vrací obrázek jako PNG a měřit se

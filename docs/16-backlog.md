@@ -834,19 +834,33 @@ dvou běhů a bere se to horší z nich, protože jednorázový snímek padá na
 šumu. Zadání je v `docs/28-main-dodelani.md`, oddíl 3.4.
 
 **Naměřený stav všech jedenácti z 27. srpna, uprostřed vlny 9** (jedno
-sestavení, jedenáct běhů nad ním): nulu vrací osm z nich, tedy `build.py`,
-`projdi.js`, `stul.js`, `shoda.js`, `lovec/nasucho.js`, `tym/nasucho.js`,
-`ios/Papayai/nasucho.py` a `ios/Papayai/store.py` (21 ověření, všechna
-prošla). Kód 1 vrací trojice, která měří kompozici appky: `check.js` na
-jediné problémové obrazovce ze sedmatřiceti (zásady soukromí, v rámečku
-galerie 874 bodů jim přetéká 3724 bodů právního textu a chybí jim řádek
-v tabulce `VYJIMKY`), `mezery.js` na šesti řádcích proti snímku
-a `kompozice.js` na 28 řádcích proti rohatce. Ani v jednom z těch tří
-případů to není nález v obalu ani v datech: vlnu 9 dělá osmnáct agentů
-nad jedním sestavením, takže obě rohatky měří rozdělanou práci. Přeměří
-se jedním během na konci vlny, `MEZERY_ZNOVU=1 node preview/mezery.js`
-a `KOMPOZICE_ZNOVU=1 node preview/kompozice.js`, a nesmí to udělat
-agent, který zrovna mění obrazovky, protože by si zapsal vlastní mezistav.
+sestavení, jedenáct běhů nad ním). Nulu vrací pět: `build.py`,
+`projdi.js`, `lovec/nasucho.js`, `tym/nasucho.js` a obě brány obalu,
+`ios/Papayai/nasucho.py` a `ios/Papayai/store.py` (27 ověření, všechna
+prošla). Kód 1 vrací šest a dělí se na dvě příčiny, ani jedna z nich
+není vada obalu:
+
+* **rohatky měří rozdělanou práci osmnácti agentů.** `check.js` hlásí
+  jedinou problémovou obrazovku ze sedmatřiceti (zásady soukromí,
+  v rámečku galerie 874 bodů jim přetéká 3724 bodů právního textu
+  a chybí jim řádek v mapě `VYJIMKY`), `mezery.js` šest řádků proti
+  snímku a `kompozice.js` 28 řádků proti rohatce. Přeměří se jedním
+  během na konci vlny, `MEZERY_ZNOVU=1 node preview/mezery.js`
+  a `KOMPOZICE_ZNOVU=1 node preview/kompozice.js`, a nesmí to udělat
+  agent, který zrovna mění obrazovky: zapsal by si vlastní mezistav.
+* **odchozí síť.** `stul.js`, `shoda.js` a `mezery.js` počítají chyby
+  v konzoli a od 27. srpna 22:30 jich napočítají desítky, ačkoliv
+  rozvržení je v pořádku (`stul.js` hlásí ve stejném běhu problémových
+  0 a rozdílů povrchu telefon proti stolu 0). Příčina je změřená:
+  `preview/moduly/96-lautomation.js` dostal vestavěnou adresu projektu
+  a publikovatelný klíč (`:89` a `:90`) a `spojeni()` (`:168`) na ně
+  padá při prázdném nastavení, takže obrazovky Automation sáhnou na
+  cizí projekt samy od sebe. Na stroji, kde brány běží, ven nic
+  neprojde a každý takový dotaz skončí jako `ERR_CONNECTION_RESET`
+  v konzoli. Naměřeno: čerstvý profil prohlížeče bez jediného
+  vyplněného pole vypustí při průchodu obrazovkami 10 dotazů GET,
+  `stul.js` na pěti šířkách a dvou skinech jich nasbírá kolem stovky
+  a `mezery.js` padesát. Dva běhy `stul.js` za sebou to potvrdily oba.
 
 `ios/Papayai/nasucho.py` netvrdí, že build v Xcode projde. Xcode na Linuxu není
 a tvrdit se dá jen to, co se dá změřit: že projekt je celý, že soubory,

@@ -479,6 +479,15 @@ TAJEMSTVI = (
      re.compile(r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----")),
     ("klíč service_role Supabase",
      re.compile(r"service_role[\"']?\s*[:=]\s*[\"'][^\"']{20,}")),
+    # NOVÉ KLÍČE SUPABASE. Přibyly 27. srpna a byla to díra: Supabase od
+    # roku 2025 rozdává vedle starých JWT i klíče tvaru sb_secret_ a sbp_,
+    # a ani jeden z nich neprojde vzorkem na JWT, protože to JWT není.
+    # Publikovatelný sb_publishable_ se schválně NEHLÁSÍ: ten v appce
+    # veřejně leží (preview/ucet.js a preview/moduly/96-lautomation.js)
+    # a hlídá ho RLS, ne utajení. Tajný a osobní jsou opak: sb_secret_
+    # obchází RLS a sbp_ je admin k celému účtu.
+    ("tajný klíč Supabase", re.compile(r"\bsb_secret_[A-Za-z0-9_-]{20,}\b")),
+    ("osobní token Supabase", re.compile(r"\bsbp_[A-Za-z0-9]{30,}\b")),
     # PŘIPOJOVACÍ ŘETĚZEC K POSTGRESU. Přibyl 27. srpna a byla to díra:
     # ostatní vzorky hledají klíče, tenhle tvar ale klíč není, je to
     # adresa s heslem uvnitř. Zrovna u Supabase se rozdává v dashboardu

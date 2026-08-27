@@ -82,9 +82,18 @@ ze zdrojů, které jdou do sestavení:
 1. `bsjsrzrdryrltjoobqdv.supabase.co`, účet a data (`preview/ucet.js:78`).
 2. `api.github.com`, a jedině s tokenem, který někdo ručně vložil
    (`preview/gh.js`). Appka tam čte, nezapisuje.
-3. Projekt LAutomation, jehož adresu si člověk vyplní sám v Settings.
-   JEN PRO ČTENÍ, což je zapsané v hlavičce
-   `preview/moduly/96-lautomation.js` a platí i pro tuhle vlnu.
+3. Projekt LAutomation. JEN PRO ČTENÍ, což je zapsané v hlavičce
+   `preview/moduly/96-lautomation.js` a platí i pro tuhle vlnu:
+   posílá se jedině GET (`dotaz()`, `:177`).
+   **Věta "adresu si člověk vyplní sám v Settings" tady stála do 27.
+   srpna a od té chvíle není pravdivá.** `spojeni()` (`:168`) padá při
+   PRÁZDNÉM nastavení zpátky na vestavěnou adresu a publikovatelný klíč
+   (`:89` a `:90`). Naměřeno nad sestavením v čerstvém profilu
+   prohlížeče, bez jediného vyplněného pole: průchod obrazovkami
+   Automation vypustí 10 dotazů GET na
+   `vlwfmlrpsdpzkkuqxtex.supabase.co` (tabulky leads, actions, settings,
+   accounts a jobs). Appka tedy sáhne na cizí projekt sama od sebe,
+   jakmile na tu obrazovku někdo vejde.
 
 Analytika, reklamní SDK, hlásič pádů ani CDN v appce nejsou. Celý obsah
 je v jednom souboru, který se s appkou nasazuje, takže žádná obrazovka
@@ -221,8 +230,13 @@ zakládá funkci `public.smaz_ucet()`, kterou appka volá už dnes. Naměřeno
 27. srpna: dokud funkce v databázi není, vrací volání 404 s kódem
 PGRST202 a appka poctivě odpoví slovem `zadost` místo `smazano`. Spustí
 se stejně jako 0001 az 0005, tedy vložením celého souboru do SQL
-Editoru; agent ji spustit nemůže, DDL chce osobní token `sbp_` a ten do
-veřejného repozitáře nepatří. Po spuštění patří k ověření čtyři dotazy
+Editoru; na živý projekt ji agent pustit nemůže, DDL chce osobní token
+`sbp_` a ten do veřejného repozitáře nepatří. Sama funkce ale změřená
+je: 27. srpna proběhla nad dočasným clusterem PostgreSQL 16.13
+s náhradním schématem `auth` a bez přihlášení vyhodila výjimku,
+s přihlášením smazala čtyři řádky (účet, profil, relaci a adresu ze
+seznamu povolených) a zakázku firmy nechala stát. Čísla jsou v patě té
+migrace. Po spuštění patří k ověření čtyři dotazy
 vypsané na konci té migrace, a hlavně poslední z nich: `select count(*)
 from public.zakazky` se smazáním jednoho účtu NESMÍ změnit.
 
@@ -240,6 +254,19 @@ v appce se plocha roluje jako všude jinde (brána vrací nulu a chyby
 v konzoli hlásí žádné). Patří tam řádek s tímhle důvodem a napsat ho
 má ten, kdo `check.js` vlastní; sahat do cizího souboru kvůli vlastní
 obrazovce se v téhle vlně nesmí.
+
+**JEDNA VĚTA V ANGLICKÉM TEXTU JE OD 27. SRPNA NEPRAVDIVÁ A PATŘÍ
+CIZÍMU SOUBORU.** V oddílu 5 stojí "The Automation project is one you
+point the app at yourself." Po změně v `preview/moduly/96-lautomation.js`
+(vestavěná adresa a publikovatelný klíč, `:89` a `:90`, prázdné
+nastavení na ně padá v `spojeni()`, `:168`) to už neplatí: appka si
+projekt vybere sama. Anglický text je slovo od slova obsah obrazovky
+`preview/screens/43-soukromi.html`, což NENÍ můj soubor, a přepsat ho
+jen tady by rozešlo dokument s appkou. Opravit se to má na obou místech
+naráz, jednou větou v duchu "The app ships with one Automation project
+built in and you can point it at your own in Settings; either way it is
+read only." Dokud se to nestane, slibují zásady méně, než co appka
+dělá, a to je přesně ten druh nepřesnosti, který recenzent hledá.
 
 **Kdy text zestárne.** Zásady mluví o tom, co appka DĚLÁ. Každá změna,
 po které z přístroje odchází něco nového, je změna téhle stránky, a to

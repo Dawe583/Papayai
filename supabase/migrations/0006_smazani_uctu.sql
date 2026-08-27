@@ -142,20 +142,32 @@ grant execute on function public.smaz_ucet() to authenticated;
 -- ============================================================
 -- ZKOUŠKA, KTERÁ ZA TÍMHLE SOUBOREM STOJÍ
 --
--- Nespuštěno proti serveru: DDL chce osobní token sbp_, ten je admin
--- k celému účtu a do veřejného repozitáře nepatří. Co se tvrdí a co ne:
+-- SPUŠTĚNO, ale ne proti živému projektu: 27. srpna nad dočasným
+-- clusterem PostgreSQL 16.13 na stroji, kde tenhle repozitář vzniká.
+-- Cluster dostal náhradní schéma auth (tabulky users a sessions
+-- s kaskádou a funkce auth.uid() čtená z proměnné sezení) a tři tabulky
+-- z migrací 0001 a 0002: profily s kaskádou, povoleni a zakazky.
+-- Naměřeno, pět čísel:
 --
---   tvrdí se   idempotence tvaru. Funkce je "create or replace", práva
---              se odebírají a přidělují nepodmíněně, takže druhý
---              průchod skončí ve stejném stavu jako první.
---   tvrdí se   že jméno a tvar volání sedí s appkou. Naměřeno
---              v preview/ucet.js:665: cesta /rest/v1/rpc/smaz_ucet,
---              tělo prázdný objekt, hlavička s tokenem, bez argumentů.
---   tvrdí se   že skript nepotřebuje nic než 0001 (profily s kaskádou)
---              a 0002 (tabulka povoleni).
---   NETVRDÍ SE že to na živém projektu proběhlo, a netvrdí se ani to,
---              že kaskáda v auth schématu odnese úplně všechno, co si
---              Supabase u účtu vede. To se ověří až dotazy níž.
+--   1. soubor projde bez chyby a funkce vznikne
+--   2. volání BEZ přihlášení vyhodí výjimku, tedy 2xx nepřijde a appka
+--      nemá jak si myslet, že se smazalo (naměřeno: ERROR "Smazat jde
+--      jedině účet, do kterého jsi přihlášený.")
+--   3. volání S přihlášením smaže čtyři řádky a nechá jeden: users,
+--      profily, povoleni a sessions spadly z 1 na 0, zakazky zůstaly
+--      na 1. Adresa v seznamu povolených byla schválně psaná jinou
+--      velikostí písmen (Max@ proti max@) a smazala se, tedy lower()
+--      na obou stranách drží.
+--   4. druhé volání týmž tokenem vyhodí "Účet už neexistuje.", ne 2xx
+--   5. druhý běh celého souboru projde znovu a nic nerozbije, tedy
+--      idempotence je změřená, ne slíbená. Práva po obou bězích:
+--      EXECUTE má vlastník a authenticated, anon ani PUBLIC nic.
+--
+-- CO SE PŘESTO NETVRDÍ: že to proběhlo na živém projektu (DDL chce
+-- osobní token sbp_, ten je admin k celému účtu a do veřejného
+-- repozitáře nepatří), a že kaskáda ve SKUTEČNÉM schématu auth od
+-- Supabase odnese úplně všechno, co si tam Supabase u účtu vede.
+-- Náhradní schéma má jen dvě tabulky, to pravé jich má víc.
 --
 -- JAK SE TO OVĚŘÍ PO SPUŠTĚNÍ, na demo účtu z B3, ne na svém:
 --
