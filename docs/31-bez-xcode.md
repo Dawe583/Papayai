@@ -109,6 +109,29 @@ xattr -dr com.apple.quarantine /Applications/Papayai.app
 Placený účet by tenhle krok odstranil, protože by se dal balíček
 notarizovat. Nic jiného by nepřinesl.
 
+### Změřeno, ne odhadnuto
+
+Workflow běžel 27. srpna dvakrát a obojí prošlo napoprvé.
+
+| | běh 33096294001 | běh 33096542228 |
+| --- | --- | --- |
+| stroj | macos-latest | macos-latest |
+| kroků zelených | 11 z 11 | 11 z 11 |
+| build pro Mac | 43 s | 48 s |
+| build pro telefon | 19 s | 60 s |
+| celý běh | 79 s | 125 s |
+| `Papayai-mac.zip` | 1 423 983 B | odevzdán |
+| `Papayai-ios.ipa` | 1 439 705 B | odevzdán |
+
+Druhý běh je ten, který něco dokazuje. V prvním se podpis jen VYPSAL
+a krok měl na konci `|| true`, takže balíček bez podpisu by prošel
+zelený a nespustil by se až na stole. Druhý běh podpis ověřuje tvrdě,
+`codesign --verify --strict` a `grep -q 'Signature=adhoc'`, a k tomu
+kontroluje, že `Contents/Resources/Web/index.html` v balíčku doopravdy
+je. Krok "Zabalit Mac" prošel, takže obojí sedí.
+
+Deset minut z prvního odhadu tady nikdo nepotřeboval. Ani dvě.
+
 ## 3. Cesta třetí, balíček pro telefon
 
 Tentýž běh vyrábí i druhý artefakt, **Papayai-ios**, a je to `.ipa`.
