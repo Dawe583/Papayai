@@ -53,12 +53,25 @@ kliknutý kdekoli jinde se otevře rovnou v ní.
 
 ### Co u téhle cesty vědět
 
-Appka drží databázi v `localStorage`, viz `preview/data.js`. iOS umí
-úložiště webových appek uklidit, když v telefonu dochází místo. Není to
-těch sedm dní jako u obyčejných stránek, appka na ploše je proti tomu
-chráněná, ale jistota to není. Proto v appce je záloha, System a
-zálohovat, a proto ji má smysl jednou za čas sundat do souboru. Platí to
-i pro cestu 2 a 3, ta ukládá do téhož místa.
+Appka drží data v prohlížeči, hlavní úložiště je IndexedDB a záložní
+`localStorage`, viz `preview/data.js` (`DB_JMENO`, `SKLAD`, `KLIC`).
+Server v tom není žádný, takže data jsou jen tam, kde je appka spuštěná.
+Dvě věci z toho plynou a obě platí pro všechny tři cesty stejně.
+
+Za prvé, iOS umí úložiště webových appek uklidit, když v telefonu dochází
+místo. Není to těch sedm dní jako u obyčejných stránek, appka přidaná na
+plochu je proti tomu chráněná, ale jistota to není.
+
+Za druhé, a to je důležitější, **appka na telefonu a appka na Macu jsou
+dvě různé databáze.** Nic se mezi nimi nesynchronizuje. Přenáší se ručně
+přes zálohu, System a zálohovat na jednom a načíst na druhém.
+
+Neplatí to jen mezi zařízeními. Každá z těch tří cest má vlastní
+úložiště, protože každá běží v jiném kontextu: web app na ploše má svoje,
+web app v Docku má svoje oddělené i od Safari na témž Macu a nativní obal
+má vlastní datové úložiště WKWebView. **Vybrat si jednu cestu na zařízení
+a držet se jí** je proto lepší než mít appku dvakrát a divit se, že
+zakázka zadaná v jedné není v druhé.
 
 Appka musí být jednou dosažitelná po https, aby si ji Safari vzalo. To už
 platí, repozitář má `vercel.json` a nasazuje se na Vercel.

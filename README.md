@@ -22,6 +22,22 @@ open index.html
 open nahled/index.html
 ```
 
+## Jak si ji dát na plochu
+
+Zadarmo a bez Xcode, obojí do minuty.
+
+**iPhone.** Otevřít v Safari, tlačítko sdílení, **Přidat na plochu**.
+**MacBook.** Otevřít v Safari, nabídka **Soubor a Přidat do Docku**.
+
+Obojí udělá skutečnou appku: vlastní ikonu, vlastní okno bez adresního
+řádku a offline provoz, protože `sw.js` si appku uloží při první
+návštěvě. Kdo chce na Macu doopravdy balíček v Aplikacích, spustí
+v Actions workflow **Obal**; postaví `.app` i nepodepsaný `.ipa` na
+macOS běžci, který je na veřejném repozitáři zadarmo. Celé to i s tím,
+co která cesta stojí a co nedá, drží `docs/31-bez-xcode.md`.
+
+Cesta do App Store je jiná otázka a má vlastní plán, `docs/29-appstore.md`.
+
 ## Živá, ne proklikávací
 
 `07-dodelani.md` říká, že v appce nebyl ani jeden skutečný údaj a že hotovo
