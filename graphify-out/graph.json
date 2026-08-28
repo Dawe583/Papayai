@@ -464,6 +464,19 @@
       "source_location": "L47"
     },
     {
+      "id": "ios_etalonui_sources_etalonui_depth_etaloninnershadow",
+      "label": "EtalonInnerShadow",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "EtalonShadow",
+      "file_type": "code",
+      "norm_label": "etaloninnershadow",
+      "source_file": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
+      "source_location": "L89"
+    },
+    {
       "id": "ios_etalonui_sources_etalonui_depth_etaloninset",
       "label": "EtalonInset",
       "_callable": true,
@@ -475,19 +488,6 @@
       "norm_label": "etaloninset",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
       "source_location": "L79"
-    },
-    {
-      "id": "ios_etalonui_sources_etalonui_depth_etalonraised",
-      "label": "EtalonRaised",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 36,
-      "community_name": "EtalonShadow",
-      "file_type": "code",
-      "norm_label": "etalonraised",
-      "source_file": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
-      "source_location": "L116"
     },
     {
       "id": "ios_etalonui_sources_etalonui_depth_etalonrecessed",
@@ -529,6 +529,32 @@
       "source_location": "L155"
     },
     {
+      "id": "ios_etalonui_sources_etalonui_tokens_color",
+      "label": "Color",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "EtalonShadow",
+      "file_type": "code",
+      "norm_label": "color",
+      "source_file": "ios/EtalonUI/Sources/EtalonUI/Tokens.swift",
+      "source_location": "L37"
+    },
+    {
+      "id": "ios_etalonui_sources_etalonui_typography_level",
+      "label": "Level",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "EtalonShadow",
+      "file_type": "code",
+      "norm_label": "level",
+      "source_file": "ios/EtalonUI/Sources/EtalonUI/Typography.swift",
+      "source_location": "L233"
+    },
+    {
       "id": "ios_etalonui_sources_etalonui_typography_etalonengraved",
       "label": "EtalonEngraved",
       "_callable": true,
@@ -553,6 +579,19 @@
       "norm_label": "etalonfonts",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Typography.swift",
       "source_location": "L25"
+    },
+    {
+      "id": "ios_etalonui_sources_etalonui_depth_etalonraised",
+      "label": "EtalonRaised",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "Typography.swift",
+      "file_type": "code",
+      "norm_label": "etalonraised",
+      "source_file": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
+      "source_location": "L116"
     },
     {
       "id": "ios_etalonui_sources_etalonui_typography_etalonherostyle",
@@ -659,19 +698,6 @@
       "source_location": "L117"
     },
     {
-      "id": "ios_etalonui_sources_etalonui_typography_level",
-      "label": "Level",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "Typography.swift",
-      "file_type": "code",
-      "norm_label": "level",
-      "source_file": "ios/EtalonUI/Sources/EtalonUI/Typography.swift",
-      "source_location": "L233"
-    },
-    {
       "id": "ios_etalonui_sources_etalonui_typography_view",
       "label": "View",
       "_callable": true,
@@ -737,19 +763,6 @@
       "source_location": "L195"
     },
     {
-      "id": "ios_etalonui_sources_etalonui_tokens_etalonlight",
-      "label": "EtalonLight",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 40,
-      "community_name": "EtalonSkin",
-      "file_type": "code",
-      "norm_label": "etalonlight",
-      "source_file": "ios/EtalonUI/Sources/EtalonUI/Tokens.swift",
-      "source_location": "L104"
-    },
-    {
       "id": "ios_etalonui_sources_etalonui_dock_etalondock",
       "label": "EtalonDock",
       "_callable": true,
@@ -813,19 +826,6 @@
       "norm_label": "etalondockslotbuttonstyle",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Dock.swift",
       "source_location": "L108"
-    },
-    {
-      "id": "ios_etalonui_sources_etalonui_depth_etaloninnershadow",
-      "label": "EtalonInnerShadow",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "View",
-      "file_type": "code",
-      "norm_label": "etaloninnershadow",
-      "source_file": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
-      "source_location": "L89"
     },
     {
       "id": "ios_etalonui_sources_etalonui_medallion_etalonknurledring",
@@ -932,19 +932,6 @@
       "source_location": "L144"
     },
     {
-      "id": "ios_etalonui_sources_etalonui_tokens_color",
-      "label": "Color",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "View",
-      "file_type": "code",
-      "norm_label": "color",
-      "source_file": "ios/EtalonUI/Sources/EtalonUI/Tokens.swift",
-      "source_location": "L37"
-    },
-    {
       "id": "ios_etalonui_sources_etalonui_tokens_etalongrain",
       "label": "EtalonGrain",
       "_callable": true,
@@ -956,6 +943,19 @@
       "norm_label": "etalongrain",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Tokens.swift",
       "source_location": "L160"
+    },
+    {
+      "id": "ios_etalonui_sources_etalonui_tokens_etalonlight",
+      "label": "EtalonLight",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 61,
+      "community_name": "Tokens.swift",
+      "file_type": "code",
+      "norm_label": "etalonlight",
+      "source_file": "ios/EtalonUI/Sources/EtalonUI/Tokens.swift",
+      "source_location": "L104"
     },
     {
       "id": "ios_etalonui_sources_etalonui_tokens_etalonmotion",
@@ -18942,7 +18942,7 @@
       "source_location": "L122"
     },
     {
-      "id": "ios_etalonui_sources_etalonui_depth_etalonraised_init",
+      "id": "ios_etalonui_sources_etalonui_depth_etaloninnershadow_init",
       "label": ".init()",
       "_callable": true,
       "_origin": "ast",
@@ -18951,7 +18951,7 @@
       "file_type": "code",
       "norm_label": ".init()",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
-      "source_location": "L120"
+      "source_location": "L94"
     },
     {
       "id": "ios_etalonui_sources_etalonui_depth_etalonrecessed_init",
@@ -19024,6 +19024,18 @@
       "norm_label": ".recessed()",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
       "source_location": "L173"
+    },
+    {
+      "id": "ios_etalonui_sources_etalonui_typography_etaloninktone_init",
+      "label": ".init()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "EtalonShadow",
+      "file_type": "code",
+      "norm_label": ".init()",
+      "source_file": "ios/EtalonUI/Sources/EtalonUI/Typography.swift",
+      "source_location": "L241"
     },
     {
       "id": "ios_etalonui_sources_etalonui_typography_etalonengraved_body",
@@ -19806,6 +19818,18 @@
       "source_location": "L397"
     },
     {
+      "id": "ios_etalonui_sources_etalonui_depth_etalonraised_init",
+      "label": ".init()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "Typography.swift",
+      "file_type": "code",
+      "norm_label": ".init()",
+      "source_file": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
+      "source_location": "L120"
+    },
+    {
       "id": "ios_etalonui_sources_etalonui_typography_etalonherostyle_init",
       "label": ".init()",
       "_callable": true,
@@ -19828,18 +19852,6 @@
       "norm_label": ".body()",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Typography.swift",
       "source_location": "L245"
-    },
-    {
-      "id": "ios_etalonui_sources_etalonui_typography_etaloninktone_init",
-      "label": ".init()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "Typography.swift",
-      "file_type": "code",
-      "norm_label": ".init()",
-      "source_file": "ios/EtalonUI/Sources/EtalonUI/Typography.swift",
-      "source_location": "L241"
     },
     {
       "id": "ios_etalonui_sources_etalonui_typography_etalonlabelstyle_init",
@@ -21196,18 +21208,6 @@
       "norm_label": "zive()",
       "source_file": "preview/data.js",
       "source_location": "L1643"
-    },
-    {
-      "id": "ios_etalonui_sources_etalonui_depth_etaloninnershadow_init",
-      "label": ".init()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "View",
-      "file_type": "code",
-      "norm_label": ".init()",
-      "source_file": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
-      "source_location": "L94"
     },
     {
       "id": "ios_etalonui_sources_etalonui_depth_etalonraised_body",
@@ -27255,7 +27255,7 @@
       "file_type": "code",
       "norm_label": "c1()",
       "source_file": "preview/mezery.js",
-      "source_location": "L654"
+      "source_location": "L655"
     },
     {
       "id": "preview_mezery_horsi",
@@ -27267,7 +27267,7 @@
       "file_type": "code",
       "norm_label": "horsi()",
       "source_file": "preview/mezery.js",
-      "source_location": "L658"
+      "source_location": "L659"
     },
     {
       "id": "preview_mezery_namir",
@@ -27279,7 +27279,7 @@
       "file_type": "code",
       "norm_label": "namir()",
       "source_file": "preview/mezery.js",
-      "source_location": "L633"
+      "source_location": "L634"
     },
     {
       "id": "preview_mezery_poskinech",
@@ -27291,7 +27291,7 @@
       "file_type": "code",
       "norm_label": "poskinech()",
       "source_file": "preview/mezery.js",
-      "source_location": "L707"
+      "source_location": "L708"
     },
     {
       "id": "preview_mezery_pruchod",
@@ -27303,7 +27303,7 @@
       "file_type": "code",
       "norm_label": "pruchod()",
       "source_file": "preview/mezery.js",
-      "source_location": "L679"
+      "source_location": "L680"
     },
     {
       "id": "preview_mezery_vyriznivyrobdata",
@@ -27315,7 +27315,7 @@
       "file_type": "code",
       "norm_label": "vyriznivyrobdata()",
       "source_file": "preview/mezery.js",
-      "source_location": "L321"
+      "source_location": "L322"
     },
     {
       "id": "preview_mezery_zapissnimek",
@@ -27327,7 +27327,7 @@
       "file_type": "code",
       "norm_label": "zapissnimek()",
       "source_file": "preview/mezery.js",
-      "source_location": "L734"
+      "source_location": "L735"
     },
     {
       "id": "preview_mezery_zmer",
@@ -27339,7 +27339,7 @@
       "file_type": "code",
       "norm_label": "zmer()",
       "source_file": "preview/mezery.js",
-      "source_location": "L351"
+      "source_location": "L352"
     },
     {
       "id": "preview_mezery_zmer_klid",
@@ -27351,7 +27351,7 @@
       "file_type": "code",
       "norm_label": "klid()",
       "source_file": "preview/mezery.js",
-      "source_location": "L389"
+      "source_location": "L390"
     },
     {
       "id": "preview_mezery_zmer_krokmereni",
@@ -27363,7 +27363,7 @@
       "file_type": "code",
       "norm_label": "krokmereni()",
       "source_file": "preview/mezery.js",
-      "source_location": "L498"
+      "source_location": "L499"
     },
     {
       "id": "preview_moduly_75_report_2_a",
@@ -28659,7 +28659,7 @@
       "file_type": "code",
       "norm_label": "c0()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1073"
+      "source_location": "L1108"
     },
     {
       "id": "preview_kompozice_c1",
@@ -28671,7 +28671,7 @@
       "file_type": "code",
       "norm_label": "c1()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1072"
+      "source_location": "L1107"
     },
     {
       "id": "preview_kompozice_horsi",
@@ -28683,7 +28683,7 @@
       "file_type": "code",
       "norm_label": "horsi()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1082"
+      "source_location": "L1117"
     },
     {
       "id": "preview_kompozice_nacti",
@@ -28695,7 +28695,7 @@
       "file_type": "code",
       "norm_label": "nacti()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1124"
+      "source_location": "L1159"
     },
     {
       "id": "preview_kompozice_namir",
@@ -28707,7 +28707,7 @@
       "file_type": "code",
       "norm_label": "namir()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1051"
+      "source_location": "L1086"
     },
     {
       "id": "preview_kompozice_odchylkahustoty",
@@ -28719,7 +28719,7 @@
       "file_type": "code",
       "norm_label": "odchylkahustoty()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1077"
+      "source_location": "L1112"
     },
     {
       "id": "preview_kompozice_poskinech",
@@ -28731,7 +28731,7 @@
       "file_type": "code",
       "norm_label": "poskinech()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1163"
+      "source_location": "L1198"
     },
     {
       "id": "preview_kompozice_pruchod",
@@ -28743,7 +28743,7 @@
       "file_type": "code",
       "norm_label": "pruchod()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1135"
+      "source_location": "L1170"
     },
     {
       "id": "preview_kompozice_vyriznivyrobdata",
@@ -28755,7 +28755,7 @@
       "file_type": "code",
       "norm_label": "vyriznivyrobdata()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L388"
+      "source_location": "L423"
     },
     {
       "id": "preview_kompozice_zapisrohatku",
@@ -28767,7 +28767,7 @@
       "file_type": "code",
       "norm_label": "zapisrohatku()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1192"
+      "source_location": "L1227"
     },
     {
       "id": "preview_kompozice_zhorseni",
@@ -28779,7 +28779,7 @@
       "file_type": "code",
       "norm_label": "zhorseni()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1362"
+      "source_location": "L1397"
     },
     {
       "id": "preview_kompozice_zmer",
@@ -28791,7 +28791,7 @@
       "file_type": "code",
       "norm_label": "zmer()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L417"
+      "source_location": "L452"
     },
     {
       "id": "preview_kompozice_zmer_hustota",
@@ -28803,7 +28803,7 @@
       "file_type": "code",
       "norm_label": "hustota()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L773"
+      "source_location": "L808"
     },
     {
       "id": "preview_kompozice_zmer_klid",
@@ -28815,7 +28815,7 @@
       "file_type": "code",
       "norm_label": "klid()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L477"
+      "source_location": "L512"
     },
     {
       "id": "preview_kompozice_zmer_krokmereni",
@@ -28827,7 +28827,7 @@
       "file_type": "code",
       "norm_label": "krokmereni()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L609"
+      "source_location": "L644"
     },
     {
       "id": "preview_kompozice_zmer_zebrik_je",
@@ -28839,7 +28839,7 @@
       "file_type": "code",
       "norm_label": "zebrik_je()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L930"
+      "source_location": "L965"
     },
     {
       "id": "preview_icons_strana",
@@ -36059,6 +36059,50 @@
       "source_location": "L19"
     },
     {
+      "id": "tym_schema_lide_description",
+      "label": "description",
+      "_origin": "ast",
+      "community": 208,
+      "community_name": "lide",
+      "file_type": "code",
+      "norm_label": "description",
+      "source_file": "tym/schema.json",
+      "source_location": "L69"
+    },
+    {
+      "id": "tym_schema_lide_maxitems",
+      "label": "maxItems",
+      "_origin": "ast",
+      "community": 208,
+      "community_name": "lide",
+      "file_type": "code",
+      "norm_label": "maxitems",
+      "source_file": "tym/schema.json",
+      "source_location": "L68"
+    },
+    {
+      "id": "tym_schema_lide_type",
+      "label": "type",
+      "_origin": "ast",
+      "community": 208,
+      "community_name": "lide",
+      "file_type": "code",
+      "norm_label": "type",
+      "source_file": "tym/schema.json",
+      "source_location": "L67"
+    },
+    {
+      "id": "tym_schema_properties_lide",
+      "label": "lide",
+      "_origin": "ast",
+      "community": 208,
+      "community_name": "lide",
+      "file_type": "code",
+      "norm_label": "lide",
+      "source_file": "tym/schema.json",
+      "source_location": "L66"
+    },
+    {
       "id": "graphify_out_memory_query_20260826_234902_jak_se_hl\u00edd\u00e1_odeslatelnost_papayai_na_app_store_a",
       "label": "query_20260826_234902_jak_se_hl\u00edd\u00e1_odeslatelnost_papayai_na_app_store_a.md",
       "_origin": "ast",
@@ -36814,50 +36858,6 @@
       "source_location": "L7"
     },
     {
-      "id": "tym_schema_properties_sloucene",
-      "label": "sloucene",
-      "_origin": "ast",
-      "community": 222,
-      "community_name": "sloucene",
-      "file_type": "code",
-      "norm_label": "sloucene",
-      "source_file": "tym/schema.json",
-      "source_location": "L233"
-    },
-    {
-      "id": "tym_schema_sloucene_description",
-      "label": "description",
-      "_origin": "ast",
-      "community": 222,
-      "community_name": "sloucene",
-      "file_type": "code",
-      "norm_label": "description",
-      "source_file": "tym/schema.json",
-      "source_location": "L236"
-    },
-    {
-      "id": "tym_schema_sloucene_maxitems",
-      "label": "maxItems",
-      "_origin": "ast",
-      "community": 222,
-      "community_name": "sloucene",
-      "file_type": "code",
-      "norm_label": "maxitems",
-      "source_file": "tym/schema.json",
-      "source_location": "L235"
-    },
-    {
-      "id": "tym_schema_sloucene_type",
-      "label": "type",
-      "_origin": "ast",
-      "community": 222,
-      "community_name": "sloucene",
-      "file_type": "code",
-      "norm_label": "type",
-      "source_file": "tym/schema.json",
-      "source_location": "L234"
-    },
-    {
       "id": "graphify_out_memory_query_20260827_173615_jak_zvednout_pom\u011br_proximity_pravidlo_1_u_sou\u010d\u00e1s",
       "label": "query_20260827_173615_jak_zvednout_pom\u011br_proximity__pravidlo_1__u_sou\u010d\u00e1s.md",
       "_origin": "ast",
@@ -37281,39 +37281,6 @@
       "source_location": "L24"
     },
     {
-      "id": "tym_schema_lide_description",
-      "label": "description",
-      "_origin": "ast",
-      "community": 29,
-      "community_name": "properties",
-      "file_type": "code",
-      "norm_label": "description",
-      "source_file": "tym/schema.json",
-      "source_location": "L69"
-    },
-    {
-      "id": "tym_schema_lide_maxitems",
-      "label": "maxItems",
-      "_origin": "ast",
-      "community": 29,
-      "community_name": "properties",
-      "file_type": "code",
-      "norm_label": "maxitems",
-      "source_file": "tym/schema.json",
-      "source_location": "L68"
-    },
-    {
-      "id": "tym_schema_lide_type",
-      "label": "type",
-      "_origin": "ast",
-      "community": 29,
-      "community_name": "properties",
-      "file_type": "code",
-      "norm_label": "type",
-      "source_file": "tym/schema.json",
-      "source_location": "L67"
-    },
-    {
       "id": "tym_schema_pr_description",
       "label": "description",
       "_origin": "ast",
@@ -37391,17 +37358,6 @@
       "source_location": "L23"
     },
     {
-      "id": "tym_schema_properties_lide",
-      "label": "lide",
-      "_origin": "ast",
-      "community": 29,
-      "community_name": "properties",
-      "file_type": "code",
-      "norm_label": "lide",
-      "source_file": "tym/schema.json",
-      "source_location": "L66"
-    },
-    {
       "id": "tym_schema_properties_pr",
       "label": "pr",
       "_origin": "ast",
@@ -37411,6 +37367,17 @@
       "norm_label": "pr",
       "source_file": "tym/schema.json",
       "source_location": "L51"
+    },
+    {
+      "id": "tym_schema_properties_sloucene",
+      "label": "sloucene",
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "properties",
+      "file_type": "code",
+      "norm_label": "sloucene",
+      "source_file": "tym/schema.json",
+      "source_location": "L233"
     },
     {
       "id": "tym_schema_properties_verze",
@@ -37433,6 +37400,39 @@
       "norm_label": "vzniklo",
       "source_file": "tym/schema.json",
       "source_location": "L13"
+    },
+    {
+      "id": "tym_schema_sloucene_description",
+      "label": "description",
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "properties",
+      "file_type": "code",
+      "norm_label": "description",
+      "source_file": "tym/schema.json",
+      "source_location": "L236"
+    },
+    {
+      "id": "tym_schema_sloucene_maxitems",
+      "label": "maxItems",
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "properties",
+      "file_type": "code",
+      "norm_label": "maxitems",
+      "source_file": "tym/schema.json",
+      "source_location": "L235"
+    },
+    {
+      "id": "tym_schema_sloucene_type",
+      "label": "type",
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "properties",
+      "file_type": "code",
+      "norm_label": "type",
+      "source_file": "tym/schema.json",
+      "source_location": "L234"
     },
     {
       "id": "tym_schema_verze_const",
@@ -38172,6 +38172,17 @@
       "source_location": "L58"
     },
     {
+      "id": "ios_etalonui_sources_etalonui_depth_etaloninnershadow_body",
+      "label": ".body",
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "EtalonShadow",
+      "file_type": "code",
+      "norm_label": ".body",
+      "source_file": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
+      "source_location": "L100"
+    },
+    {
       "id": "ios_etalonui_sources_etalonui_depth_etalonshadow_radius",
       "label": ".radius",
       "_origin": "ast",
@@ -38194,6 +38205,39 @@
       "source_location": ""
     },
     {
+      "id": "ios_etalonui_sources_etalonui_typography_level_dim",
+      "label": "dim",
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "EtalonShadow",
+      "file_type": "code",
+      "norm_label": "dim",
+      "source_file": "ios/EtalonUI/Sources/EtalonUI/Typography.swift",
+      "source_location": "L235"
+    },
+    {
+      "id": "ios_etalonui_sources_etalonui_typography_level_full",
+      "label": "full",
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "EtalonShadow",
+      "file_type": "code",
+      "norm_label": "full",
+      "source_file": "ios/EtalonUI/Sources/EtalonUI/Typography.swift",
+      "source_location": "L234"
+    },
+    {
+      "id": "ios_etalonui_sources_etalonui_typography_level_muted",
+      "label": "muted",
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "EtalonShadow",
+      "file_type": "code",
+      "norm_label": "muted",
+      "source_file": "ios/EtalonUI/Sources/EtalonUI/Typography.swift",
+      "source_location": "L236"
+    },
+    {
       "id": "s",
       "label": "S",
       "_origin": "ast",
@@ -38205,13 +38249,13 @@
       "source_location": ""
     },
     {
-      "id": "viewmodifier",
-      "label": "ViewModifier",
+      "id": "sendable",
+      "label": "Sendable",
       "_origin": "ast",
       "community": 36,
       "community_name": "EtalonShadow",
       "file_type": "code",
-      "norm_label": "viewmodifier",
+      "norm_label": "sendable",
       "source_file": "",
       "source_location": ""
     },
@@ -38414,39 +38458,6 @@
       "source_location": "L1"
     },
     {
-      "id": "ios_etalonui_sources_etalonui_typography_level_dim",
-      "label": "dim",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "Typography.swift",
-      "file_type": "code",
-      "norm_label": "dim",
-      "source_file": "ios/EtalonUI/Sources/EtalonUI/Typography.swift",
-      "source_location": "L235"
-    },
-    {
-      "id": "ios_etalonui_sources_etalonui_typography_level_full",
-      "label": "full",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "Typography.swift",
-      "file_type": "code",
-      "norm_label": "full",
-      "source_file": "ios/EtalonUI/Sources/EtalonUI/Typography.swift",
-      "source_location": "L234"
-    },
-    {
-      "id": "ios_etalonui_sources_etalonui_typography_level_muted",
-      "label": "muted",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "Typography.swift",
-      "file_type": "code",
-      "norm_label": "muted",
-      "source_file": "ios/EtalonUI/Sources/EtalonUI/Typography.swift",
-      "source_location": "L236"
-    },
-    {
       "id": "ios_etalonui_sources_etalonui_typography_swift_bool",
       "label": "Bool",
       "_origin": "ast",
@@ -38458,13 +38469,13 @@
       "source_location": ""
     },
     {
-      "id": "sendable",
-      "label": "Sendable",
+      "id": "viewmodifier",
+      "label": "ViewModifier",
       "_origin": "ast",
       "community": 4,
       "community_name": "Typography.swift",
       "file_type": "code",
-      "norm_label": "sendable",
+      "norm_label": "viewmodifier",
       "source_file": "",
       "source_location": ""
     },
@@ -38599,6 +38610,18 @@
       "norm_label": "lineargradient",
       "source_file": "",
       "source_location": ""
+    },
+    {
+      "id": "swiftui",
+      "label": "SwiftUI",
+      "_origin": "ast",
+      "community": 40,
+      "community_name": "EtalonSkin",
+      "file_type": "code",
+      "norm_label": "swiftui",
+      "source_file": "ios/Papayai/Papayai/PapayaiApp.swift",
+      "source_location": "L62",
+      "type": "module"
     },
     {
       "id": "preview_data",
@@ -38744,18 +38767,6 @@
       "source_location": ""
     },
     {
-      "id": "swiftui",
-      "label": "SwiftUI",
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "EtalonDock",
-      "file_type": "code",
-      "norm_label": "swiftui",
-      "source_file": "ios/Papayai/Papayai/PapayaiApp.swift",
-      "source_location": "L62",
-      "type": "module"
-    },
-    {
       "id": "preview_moduly_70_terminy",
       "label": "70-terminy.js",
       "_origin": "ast",
@@ -38767,17 +38778,6 @@
       "source_location": "L1"
     },
     {
-      "id": "ios_etalonui_sources_etalonui_depth_etaloninnershadow_body",
-      "label": ".body",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "View",
-      "file_type": "code",
-      "norm_label": ".body",
-      "source_file": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
-      "source_location": "L100"
-    },
-    {
       "id": "ios_etalonui_sources_etalonui_depth_swift_content",
       "label": "Content",
       "_origin": "ast",
@@ -38787,17 +38787,6 @@
       "norm_label": "content",
       "source_file": "",
       "source_location": ""
-    },
-    {
-      "id": "ios_etalonui_sources_etalonui_dock_etalondock_body",
-      "label": ".body",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "View",
-      "file_type": "code",
-      "norm_label": ".body",
-      "source_file": "ios/EtalonUI/Sources/EtalonUI/Dock.swift",
-      "source_location": "L148"
     },
     {
       "id": "ios_etalonui_sources_etalonui_medallion",
@@ -40021,6 +40010,17 @@
       "source_location": "L1"
     },
     {
+      "id": "ios_etalonui_sources_etalonui_dock_etalondock_body",
+      "label": ".body",
+      "_origin": "ast",
+      "community": 79,
+      "community_name": "EtalonRule",
+      "file_type": "code",
+      "norm_label": ".body",
+      "source_file": "ios/EtalonUI/Sources/EtalonUI/Dock.swift",
+      "source_location": "L148"
+    },
+    {
       "id": "ios_etalonui_sources_etalonui_rule",
       "label": "Rule.swift",
       "_origin": "ast",
@@ -40568,7 +40568,7 @@
       "file_type": "code",
       "norm_label": "zdroj_dat",
       "source_file": "preview/mezery.js",
-      "source_location": "L340"
+      "source_location": "L341"
     },
     {
       "id": "preview_mezery_zdroj_pohybu",
@@ -40579,7 +40579,7 @@
       "file_type": "code",
       "norm_label": "zdroj_pohybu",
       "source_file": "preview/mezery.js",
-      "source_location": "L344"
+      "source_location": "L345"
     },
     {
       "id": "lovec_schema_navrhy_additionalproperties",
@@ -40986,7 +40986,7 @@
       "file_type": "code",
       "norm_label": "argy",
       "source_file": "preview/kompozice.js",
-      "source_location": "L302"
+      "source_location": "L337"
     },
     {
       "id": "preview_kompozice_bezsite",
@@ -40997,7 +40997,7 @@
       "file_type": "code",
       "norm_label": "{ bezsite }",
       "source_file": "preview/kompozice.js",
-      "source_location": "L287"
+      "source_location": "L322"
     },
     {
       "id": "preview_kompozice_chromium",
@@ -41008,7 +41008,7 @@
       "file_type": "code",
       "norm_label": "{ chromium }",
       "source_file": "preview/kompozice.js",
-      "source_location": "L286"
+      "source_location": "L321"
     },
     {
       "id": "preview_kompozice_elevace",
@@ -41019,7 +41019,7 @@
       "file_type": "code",
       "norm_label": "{ elevace }",
       "source_file": "preview/kompozice.js",
-      "source_location": "L288"
+      "source_location": "L323"
     },
     {
       "id": "preview_kompozice_fs",
@@ -41030,7 +41030,7 @@
       "file_type": "code",
       "norm_label": "fs",
       "source_file": "preview/kompozice.js",
-      "source_location": "L284"
+      "source_location": "L319"
     },
     {
       "id": "preview_kompozice_path",
@@ -41041,7 +41041,7 @@
       "file_type": "code",
       "norm_label": "path",
       "source_file": "preview/kompozice.js",
-      "source_location": "L285"
+      "source_location": "L320"
     },
     {
       "id": "preview_kompozice_pravidla",
@@ -41052,7 +41052,7 @@
       "file_type": "code",
       "norm_label": "pravidla",
       "source_file": "preview/kompozice.js",
-      "source_location": "L321"
+      "source_location": "L356"
     },
     {
       "id": "preview_kompozice_rohatka",
@@ -41063,7 +41063,7 @@
       "file_type": "code",
       "norm_label": "rohatka",
       "source_file": "preview/kompozice.js",
-      "source_location": "L350"
+      "source_location": "L385"
     },
     {
       "id": "preview_kompozice_sirky",
@@ -41074,7 +41074,7 @@
       "file_type": "code",
       "norm_label": "sirky",
       "source_file": "preview/kompozice.js",
-      "source_location": "L295"
+      "source_location": "L330"
     },
     {
       "id": "preview_kompozice_skiny",
@@ -41085,7 +41085,7 @@
       "file_type": "code",
       "norm_label": "skiny",
       "source_file": "preview/kompozice.js",
-      "source_location": "L300"
+      "source_location": "L335"
     },
     {
       "id": "preview_kompozice_zdroj_dat",
@@ -41096,7 +41096,7 @@
       "file_type": "code",
       "norm_label": "zdroj_dat",
       "source_file": "preview/kompozice.js",
-      "source_location": "L407"
+      "source_location": "L442"
     },
     {
       "id": "preview_kompozice_zdroj_pohybu",
@@ -41107,7 +41107,7 @@
       "file_type": "code",
       "norm_label": "zdroj_pohybu",
       "source_file": "preview/kompozice.js",
-      "source_location": "L411"
+      "source_location": "L446"
     },
     {
       "id": "preview_kompozice_zebrik",
@@ -41118,7 +41118,7 @@
       "file_type": "code",
       "norm_label": "zebrik",
       "source_file": "preview/kompozice.js",
-      "source_location": "L316"
+      "source_location": "L351"
     },
     {
       "id": "tym_schema",
@@ -42236,63 +42236,18 @@
       "source_url": null
     },
     {
-      "id": "docs_07_dodelani_datova_vrstva",
-      "label": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 159,
-      "community_name": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "datova vrstva (indexeddb, swiftdata)",
-      "source_file": "docs/07-dodelani.md",
-      "source_location": "Co chyb\u00ed, po vrstv\u00e1ch, 1",
-      "source_url": null
-    },
-    {
-      "id": "docs_07_dodelani_etapa_1_cas",
-      "label": "Etapa 1: web appka, kter\u00e1 opravdu m\u011b\u0159\u00ed \u010das",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 159,
-      "community_name": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "etapa 1: web appka, ktera opravdu meri cas",
-      "source_file": "docs/07-dodelani.md",
-      "source_location": "Po\u0159ad\u00ed prac\u00ed",
-      "source_url": null
-    },
-    {
       "id": "docs_07_dodelani_export_zaloha",
       "label": "Export a z\u00e1loha do JSON",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
       "community": 159,
-      "community_name": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
+      "community_name": "P\u0159ihl\u00e1\u0161en\u00ed do GitHubu z appky",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "export a zaloha do json",
       "source_file": "docs/07-dodelani.md",
       "source_location": "Co chyb\u00ed, po vrstv\u00e1ch, 1",
-      "source_url": null
-    },
-    {
-      "id": "docs_07_dodelani_odhad_prace",
-      "label": "Odhad pr\u00e1ce 65 a\u017e 115 hodin na etapy 1 a\u017e 4",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 159,
-      "community_name": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "odhad prace 65 az 115 hodin na etapy 1 az 4",
-      "source_file": "docs/07-dodelani.md",
-      "source_location": "Odhad pr\u00e1ce",
       "source_url": null
     },
     {
@@ -42302,7 +42257,7 @@
       "author": null,
       "captured_at": null,
       "community": 159,
-      "community_name": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
+      "community_name": "P\u0159ihl\u00e1\u0161en\u00ed do GitHubu z appky",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "radar pres syften (agenti 24/7)",
@@ -42311,18 +42266,33 @@
       "source_url": null
     },
     {
-      "id": "docs_08_cim_nahradit_cas_zrychleni_startu",
-      "label": "Zrychlen\u00ed startu z 1 284 ms na 91 a\u017e 98 ms",
+      "id": "docs_16_backlog_mrizka_prispevku",
+      "label": "M\u0159\u00ed\u017eka p\u0159\u00edsp\u011bvk\u016f a M\u016fj rok",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
       "community": 159,
-      "community_name": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
+      "community_name": "P\u0159ihl\u00e1\u0161en\u00ed do GitHubu z appky",
       "contributor": null,
       "file_type": "concept",
-      "norm_label": "zrychleni startu z 1 284 ms na 91 az 98 ms",
-      "source_file": "docs/08-cim-nahradit-cas.md",
-      "source_location": "Rychlost appky",
+      "norm_label": "mrizka prispevku a muj rok",
+      "source_file": "docs/16-backlog.md",
+      "source_location": "5b",
+      "source_url": null
+    },
+    {
+      "id": "docs_16_backlog_obrazovka_github",
+      "label": "Obrazovka GitHub",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 159,
+      "community_name": "P\u0159ihl\u00e1\u0161en\u00ed do GitHubu z appky",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "obrazovka github",
+      "source_file": "docs/16-backlog.md",
+      "source_location": "4",
       "source_url": null
     },
     {
@@ -42332,7 +42302,7 @@
       "author": null,
       "captured_at": null,
       "community": 159,
-      "community_name": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
+      "community_name": "P\u0159ihl\u00e1\u0161en\u00ed do GitHubu z appky",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "prihlaseni do githubu z appky",
@@ -42347,7 +42317,7 @@
       "author": null,
       "captured_at": null,
       "community": 159,
-      "community_name": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
+      "community_name": "P\u0159ihl\u00e1\u0161en\u00ed do GitHubu z appky",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "trezor tokenu pod id cloveka (etalon-gh)",
@@ -42362,12 +42332,27 @@
       "author": null,
       "captured_at": null,
       "community": 159,
-      "community_name": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
+      "community_name": "P\u0159ihl\u00e1\u0161en\u00ed do GitHubu z appky",
       "contributor": null,
       "file_type": "rationale",
       "norm_label": "data jen v telefonu plus export",
       "source_file": "docs/07-dodelani.md",
       "source_location": "Rozhodnut\u00ed, kter\u00e1 to blokuj\u00ed",
+      "source_url": null
+    },
+    {
+      "id": "docs_16_backlog_hlavni_cislo_jedno",
+      "label": "Hlavn\u00ed \u010d\u00edslo sm\u00ed b\u00fdt na desce jedno",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 159,
+      "community_name": "P\u0159ihl\u00e1\u0161en\u00ed do GitHubu z appky",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "hlavni cislo smi byt na desce jedno",
+      "source_file": "docs/16-backlog.md",
+      "source_location": "5b",
       "source_url": null
     },
     {
@@ -42776,198 +42761,228 @@
       "source_url": null
     },
     {
-      "id": "docs_05_vyzkum_clockify",
-      "label": "Clockify",
+      "id": "_github_workflows_tym_sber",
+      "label": "Pr\u00e1ce sber t\u00fdmu (dr\u017e\u00ed token)",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
       "community": 187,
-      "community_name": "Ekonomika stavby nevych\u00e1z\u00ed",
+      "community_name": "T\u00fdm, sb\u011br \u010dinnosti z GitHubu",
       "contributor": null,
-      "file_type": "concept",
-      "norm_label": "clockify",
-      "source_file": "docs/05-vyzkum.md",
-      "source_location": "2. M\u011b\u0159i\u010de \u010dasu",
-      "source_url": null
-    },
-    {
-      "id": "docs_05_vyzkum_notion_sablony",
-      "label": "Notion \u0161ablony pro freelancery",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 187,
-      "community_name": "Ekonomika stavby nevych\u00e1z\u00ed",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "notion sablony pro freelancery",
-      "source_file": "docs/05-vyzkum.md",
-      "source_location": "2. \u010cesk\u00e9 a p\u0159\u00edbuzn\u00e9 n\u00e1stroje",
-      "source_url": null
-    },
-    {
-      "id": "docs_05_vyzkum_obsidian",
-      "label": "Obsidian",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 187,
-      "community_name": "Ekonomika stavby nevych\u00e1z\u00ed",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "obsidian",
-      "source_file": "docs/05-vyzkum.md",
-      "source_location": "2. \u010cesk\u00e9 a p\u0159\u00edbuzn\u00e9 n\u00e1stroje",
-      "source_url": null
-    },
-    {
-      "id": "docs_05_vyzkum_pet_vlastnosti",
-      "label": "P\u011bt vlastnost\u00ed Papayai",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 187,
-      "community_name": "Ekonomika stavby nevych\u00e1z\u00ed",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "pet vlastnosti papayai",
-      "source_file": "docs/05-vyzkum.md",
-      "source_location": "2. \u010ceho se nedot\u00fdk\u00e1 nikdo",
-      "source_url": null
-    },
-    {
-      "id": "docs_05_vyzkum_toggl_track",
-      "label": "Toggl Track",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 187,
-      "community_name": "Ekonomika stavby nevych\u00e1z\u00ed",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "toggl track",
-      "source_file": "docs/05-vyzkum.md",
-      "source_location": "2. M\u011b\u0159i\u010de \u010dasu",
-      "source_url": null
-    },
-    {
-      "id": "docs_05_vyzkum_ekonomika_stavby",
-      "label": "Ekonomika stavby nevych\u00e1z\u00ed",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 187,
-      "community_name": "Ekonomika stavby nevych\u00e1z\u00ed",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "ekonomika stavby nevychazi",
-      "source_file": "docs/05-vyzkum.md",
-      "source_location": "3. Ekonomika stavby nevych\u00e1z\u00ed",
-      "source_url": null
-    },
-    {
-      "id": "claude_znalostni_graf",
-      "label": "Znalostn\u00ed graf graphify",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 192,
-      "community_name": "Data jen v telefonu (IndexedDB)",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "znalostni graf graphify",
-      "source_file": "CLAUDE.md",
+      "file_type": "code",
+      "norm_label": "prace sber tymu (drzi token)",
+      "source_file": ".github/workflows/tym.yml",
       "source_location": null,
       "source_url": null
     },
     {
-      "id": "readme_nahled_galerie",
-      "label": "Galerie /nahled (31 obrazovek)",
+      "id": "readme_runway",
+      "label": "Runway (v\u00fdhled pen\u011bz)",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
-      "community": 192,
-      "community_name": "Data jen v telefonu (IndexedDB)",
+      "community": 187,
+      "community_name": "T\u00fdm, sb\u011br \u010dinnosti z GitHubu",
       "contributor": null,
       "file_type": "concept",
-      "norm_label": "galerie /nahled (31 obrazovek)",
+      "norm_label": "runway (vyhled penez)",
       "source_file": "README.md",
       "source_location": null,
       "source_url": null
     },
     {
-      "id": "readme_webova_appka",
-      "label": "Papayai jako web appka",
+      "id": "readme_settings",
+      "label": "Settings (nastaven\u00ed)",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
-      "community": 192,
-      "community_name": "Data jen v telefonu (IndexedDB)",
+      "community": 187,
+      "community_name": "T\u00fdm, sb\u011br \u010dinnosti z GitHubu",
       "contributor": null,
       "file_type": "concept",
-      "norm_label": "papayai jako web appka",
+      "norm_label": "settings (nastaveni)",
       "source_file": "README.md",
       "source_location": null,
       "source_url": null
     },
     {
-      "id": "readme_nasazeni_vercel",
-      "label": "Nasazen\u00ed na Vercel",
+      "id": "tym_readme_tym",
+      "label": "T\u00fdm, sb\u011br \u010dinnosti z GitHubu",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
-      "community": 192,
-      "community_name": "Data jen v telefonu (IndexedDB)",
+      "community": 187,
+      "community_name": "T\u00fdm, sb\u011br \u010dinnosti z GitHubu",
       "contributor": null,
       "file_type": "document",
-      "norm_label": "nasazeni na vercel",
-      "source_file": "README.md",
+      "norm_label": "tym, sber cinnosti z githubu",
+      "source_file": "tym/README.md",
       "source_location": null,
       "source_url": null
     },
     {
-      "id": "readme_papayai",
-      "label": "Papayai",
+      "id": "tym_repa_konfigurace",
+      "label": "repa.txt, seznam repozit\u00e1\u0159\u016f nav\u00edc",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
-      "community": 192,
-      "community_name": "Data jen v telefonu (IndexedDB)",
+      "community": 187,
+      "community_name": "T\u00fdm, sb\u011br \u010dinnosti z GitHubu",
       "contributor": null,
       "file_type": "document",
-      "norm_label": "papayai",
+      "norm_label": "repa.txt, seznam repozitaru navic",
+      "source_file": "tym/repa.txt",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "lovec_readme_povinny_zdroj",
+      "label": "Povinn\u00fd zdroj ukon\u010d\u00ed b\u011bh",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 187,
+      "community_name": "T\u00fdm, sb\u011br \u010dinnosti z GitHubu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "povinny zdroj ukonci beh",
+      "source_file": "lovec/README.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "lovec_readme_prazdno_nepresahne",
+      "label": "Pr\u00e1zdno nep\u0159ep\u00ed\u0161e nepr\u00e1zdn\u00e9 n\u00e1lezy",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 187,
+      "community_name": "T\u00fdm, sb\u011br \u010dinnosti z GitHubu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "prazdno neprepise neprazdne nalezy",
+      "source_file": "lovec/README.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "lovec_readme_spadly_zdroj",
+      "label": "Spadl\u00fd zdroj nesm\u00ed polo\u017eit b\u011bh",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 187,
+      "community_name": "T\u00fdm, sb\u011br \u010dinnosti z GitHubu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "spadly zdroj nesmi polozit beh",
+      "source_file": "lovec/README.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "readme_prazdno_je_stav",
+      "label": "Pr\u00e1zdno je stav, ne chyba",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 187,
+      "community_name": "T\u00fdm, sb\u011br \u010dinnosti z GitHubu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "prazdno je stav, ne chyba",
       "source_file": "README.md",
       "source_location": null,
       "source_url": null
     },
     {
-      "id": "readme_data_v_telefonu",
-      "label": "Data jen v telefonu (IndexedDB)",
+      "id": "tym_readme_stav_repozitare",
+      "label": "Stav repozit\u00e1\u0159e: ok, bezStatistiky, chybi",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
-      "community": 192,
-      "community_name": "Data jen v telefonu (IndexedDB)",
+      "community": 187,
+      "community_name": "T\u00fdm, sb\u011br \u010dinnosti z GitHubu",
       "contributor": null,
       "file_type": "rationale",
-      "norm_label": "data jen v telefonu (indexeddb)",
-      "source_file": "README.md",
+      "norm_label": "stav repozitare: ok, bezstatistiky, chybi",
+      "source_file": "tym/README.md",
       "source_location": null,
       "source_url": null
     },
     {
-      "id": "readme_github_pripojeni",
-      "label": "GitHub jako v\u011bdom\u00e1 v\u00fdjimka",
+      "id": "tym_readme_vic_repozitaru",
+      "label": "V\u00edc repozit\u00e1\u0159\u016f a TYM_TOKEN",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 187,
+      "community_name": "T\u00fdm, sb\u011br \u010dinnosti z GitHubu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "vic repozitaru a tym_token",
+      "source_file": "tym/README.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_16_backlog_lovec",
+      "label": "Lovec, priorita \u010d\u00edslo jedna",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
       "community": 192,
-      "community_name": "Data jen v telefonu (IndexedDB)",
+      "community_name": "Povinn\u00e9 br\u00e1ny (build.py, check.js, projdi.js, nasucho.js)",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "lovec, priorita cislo jedna",
+      "source_file": "docs/16-backlog.md",
+      "source_location": "\u00favod",
+      "source_url": null
+    },
+    {
+      "id": "docs_16_backlog_povinne_brany",
+      "label": "Povinn\u00e9 br\u00e1ny (build.py, check.js, projdi.js, nasucho.js)",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 192,
+      "community_name": "Povinn\u00e9 br\u00e1ny (build.py, check.js, projdi.js, nasucho.js)",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "povinne brany (build.py, check.js, projdi.js, nasucho.js)",
+      "source_file": "docs/16-backlog.md",
+      "source_location": "Pravidla, kter\u00e1 plat\u00ed u v\u0161eho",
+      "source_url": null
+    },
+    {
+      "id": "docs_16_backlog_backlog",
+      "label": "Backlog: co zb\u00fdv\u00e1 ud\u011blat",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 192,
+      "community_name": "Povinn\u00e9 br\u00e1ny (build.py, check.js, projdi.js, nasucho.js)",
+      "contributor": null,
+      "file_type": "document",
+      "norm_label": "backlog: co zbyva udelat",
+      "source_file": "docs/16-backlog.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_16_backlog_dve_smycky",
+      "label": "Dv\u011b smy\u010dky proti sob\u011b, stav se zapisuje do repozit\u00e1\u0159e",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 192,
+      "community_name": "Povinn\u00e9 br\u00e1ny (build.py, check.js, projdi.js, nasucho.js)",
       "contributor": null,
       "file_type": "rationale",
-      "norm_label": "github jako vedoma vyjimka",
-      "source_file": "README.md",
-      "source_location": null,
+      "norm_label": "dve smycky proti sobe, stav se zapisuje do repozitare",
+      "source_file": "docs/16-backlog.md",
+      "source_location": "\u00favod",
       "source_url": null
     },
     {
@@ -43106,126 +43121,6 @@
       "source_url": null
     },
     {
-      "id": "docs_05_vyzkum_fakturoid",
-      "label": "Fakturoid",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 208,
-      "community_name": "Fakturoid",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "fakturoid",
-      "source_file": "docs/05-vyzkum.md",
-      "source_location": "2. \u010cesk\u00e9 faktura\u010dn\u00ed n\u00e1stroje",
-      "source_url": null
-    },
-    {
-      "id": "docs_05_vyzkum_harvest",
-      "label": "Harvest",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 208,
-      "community_name": "Fakturoid",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "harvest",
-      "source_file": "docs/05-vyzkum.md",
-      "source_location": "2. M\u011b\u0159i\u010de \u010dasu",
-      "source_url": null
-    },
-    {
-      "id": "docs_05_vyzkum_idoklad",
-      "label": "iDoklad",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 208,
-      "community_name": "Fakturoid",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "idoklad",
-      "source_file": "docs/05-vyzkum.md",
-      "source_location": "2. \u010cesk\u00e9 faktura\u010dn\u00ed n\u00e1stroje",
-      "source_url": null
-    },
-    {
-      "id": "docs_05_vyzkum_money_s3",
-      "label": "Money S3",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 208,
-      "community_name": "Fakturoid",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "money s3",
-      "source_file": "docs/05-vyzkum.md",
-      "source_location": "2. \u010cesk\u00e9 faktura\u010dn\u00ed n\u00e1stroje",
-      "source_url": null
-    },
-    {
-      "id": "docs_07_dodelani_etapa_2_penize",
-      "label": "Etapa 2: pen\u00edze",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 208,
-      "community_name": "Fakturoid",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "etapa 2: penize",
-      "source_file": "docs/07-dodelani.md",
-      "source_location": "Po\u0159ad\u00ed prac\u00ed",
-      "source_url": null
-    },
-    {
-      "id": "docs_07_dodelani_import_z_fakturoidu",
-      "label": "Import z Fakturoidu",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 208,
-      "community_name": "Fakturoid",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "import z fakturoidu",
-      "source_file": "docs/07-dodelani.md",
-      "source_location": "Co chyb\u00ed, po vrstv\u00e1ch, 5",
-      "source_url": null
-    },
-    {
-      "id": "docs_07_dodelani_oprava_limitu_dph",
-      "label": "Oprava limitu DPH v Kase",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 208,
-      "community_name": "Fakturoid",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "oprava limitu dph v kase",
-      "source_file": "docs/07-dodelani.md",
-      "source_location": "Co k tomu \u0159ekl pr\u016fzkum",
-      "source_url": null
-    },
-    {
-      "id": "docs_05_vyzkum_podklad_misto_faktury",
-      "label": "Podklad k faktu\u0159e m\u00edsto vystavov\u00e1n\u00ed faktur",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 208,
-      "community_name": "Fakturoid",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "podklad k fakture misto vystavovani faktur",
-      "source_file": "docs/05-vyzkum.md",
-      "source_location": "4. T\u0159i konkr\u00e9tn\u00ed rozhodnut\u00ed",
-      "source_url": null
-    },
-    {
       "id": "docs_07_dodelani_etalonui",
       "label": "Bal\u00ed\u010dek EtalonUI",
       "_origin": "semantic",
@@ -43346,48 +43241,33 @@
       "source_url": null
     },
     {
-      "id": "docs_05_vyzkum_minimalni_zalohy",
-      "label": "Minim\u00e1ln\u00ed z\u00e1lohy OSV\u010c 2026",
+      "id": "docs_07_dodelani_datova_vrstva",
+      "label": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
       "community": 216,
-      "community_name": "Papayai",
+      "community_name": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
       "contributor": null,
       "file_type": "concept",
-      "norm_label": "minimalni zalohy osvc 2026",
-      "source_file": "docs/05-vyzkum.md",
-      "source_location": "1. Trh, Legislativa",
+      "norm_label": "datova vrstva (indexeddb, swiftdata)",
+      "source_file": "docs/07-dodelani.md",
+      "source_location": "Co chyb\u00ed, po vrstv\u00e1ch, 1",
       "source_url": null
     },
     {
-      "id": "docs_05_vyzkum_papayai",
-      "label": "Papayai",
+      "id": "docs_07_dodelani_etapa_1_cas",
+      "label": "Etapa 1: web appka, kter\u00e1 opravdu m\u011b\u0159\u00ed \u010das",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
       "community": 216,
-      "community_name": "Papayai",
+      "community_name": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
       "contributor": null,
       "file_type": "concept",
-      "norm_label": "papayai",
-      "source_file": "docs/05-vyzkum.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_05_vyzkum_tyme",
-      "label": "Tyme",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 216,
-      "community_name": "Papayai",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "tyme",
-      "source_file": "docs/05-vyzkum.md",
-      "source_location": "2. M\u011b\u0159i\u010de \u010dasu",
+      "norm_label": "etapa 1: web appka, ktera opravdu meri cas",
+      "source_file": "docs/07-dodelani.md",
+      "source_location": "Po\u0159ad\u00ed prac\u00ed",
       "source_url": null
     },
     {
@@ -43397,12 +43277,42 @@
       "author": null,
       "captured_at": null,
       "community": 216,
-      "community_name": "Papayai",
+      "community_name": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "migrace datoveho modelu",
       "source_file": "docs/07-dodelani.md",
       "source_location": "Co chyb\u00ed, po vrstv\u00e1ch, 1",
+      "source_url": null
+    },
+    {
+      "id": "docs_07_dodelani_odhad_prace",
+      "label": "Odhad pr\u00e1ce 65 a\u017e 115 hodin na etapy 1 a\u017e 4",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 216,
+      "community_name": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "odhad prace 65 az 115 hodin na etapy 1 az 4",
+      "source_file": "docs/07-dodelani.md",
+      "source_location": "Odhad pr\u00e1ce",
+      "source_url": null
+    },
+    {
+      "id": "docs_08_cim_nahradit_cas_zrychleni_startu",
+      "label": "Zrychlen\u00ed startu z 1 284 ms na 91 a\u017e 98 ms",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 216,
+      "community_name": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "zrychleni startu z 1 284 ms na 91 az 98 ms",
+      "source_file": "docs/08-cim-nahradit-cas.md",
+      "source_location": "Rychlost appky",
       "source_url": null
     },
     {
@@ -43412,57 +43322,12 @@
       "author": null,
       "captured_at": null,
       "community": 216,
-      "community_name": "Papayai",
+      "community_name": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "prejmenovat etalon na papayai",
       "source_file": "docs/16-backlog.md",
       "source_location": "1",
-      "source_url": null
-    },
-    {
-      "id": "docs_05_vyzkum_cssz",
-      "label": "\u010cSSZ, po\u010det OSV\u010c a zm\u011bna pojistn\u00e9ho",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 216,
-      "community_name": "Papayai",
-      "contributor": null,
-      "file_type": "paper",
-      "norm_label": "cssz, pocet osvc a zmena pojistneho",
-      "source_file": "docs/05-vyzkum.md",
-      "source_location": null,
-      "source_url": "https://www.cssz.gov.cz/web/cz/-/informace-pro-osvc-o-zmene-pojistneho-na-duchodove-pojisteni-od-1-7-2026"
-    },
-    {
-      "id": "docs_05_vyzkum_sazby_v_konfiguraci",
-      "label": "Sazby a limity pat\u0159\u00ed do konfigurace, ne do k\u00f3du",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 216,
-      "community_name": "Papayai",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "sazby a limity patri do konfigurace, ne do kodu",
-      "source_file": "docs/05-vyzkum.md",
-      "source_location": "4. T\u0159i konkr\u00e9tn\u00ed rozhodnut\u00ed",
-      "source_url": null
-    },
-    {
-      "id": "docs_06_penize_hlidani_limitu_dph",
-      "label": "Hl\u00edd\u00e1n\u00ed limitu DPH jako pojistka bez \u010d\u00edsla",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 216,
-      "community_name": "Papayai",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "hlidani limitu dph jako pojistka bez cisla",
-      "source_file": "docs/06-penize.md",
-      "source_location": "3.4",
       "source_url": null
     },
     {
@@ -43472,7 +43337,7 @@
       "author": null,
       "captured_at": null,
       "community": 216,
-      "community_name": "Papayai",
+      "community_name": "Datov\u00e1 vrstva (IndexedDB, SwiftData)",
       "contributor": null,
       "file_type": "rationale",
       "norm_label": "past: klic uloziste etalon-data",
@@ -43661,6 +43526,111 @@
       "source_url": null
     },
     {
+      "id": "docs_05_vyzkum_clockify",
+      "label": "Clockify",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 219,
+      "community_name": "Varianta 2: produkt na prodej",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "clockify",
+      "source_file": "docs/05-vyzkum.md",
+      "source_location": "2. M\u011b\u0159i\u010de \u010dasu",
+      "source_url": null
+    },
+    {
+      "id": "docs_05_vyzkum_fakturoid",
+      "label": "Fakturoid",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 219,
+      "community_name": "Varianta 2: produkt na prodej",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "fakturoid",
+      "source_file": "docs/05-vyzkum.md",
+      "source_location": "2. \u010cesk\u00e9 faktura\u010dn\u00ed n\u00e1stroje",
+      "source_url": null
+    },
+    {
+      "id": "docs_05_vyzkum_harvest",
+      "label": "Harvest",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 219,
+      "community_name": "Varianta 2: produkt na prodej",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "harvest",
+      "source_file": "docs/05-vyzkum.md",
+      "source_location": "2. M\u011b\u0159i\u010de \u010dasu",
+      "source_url": null
+    },
+    {
+      "id": "docs_05_vyzkum_idoklad",
+      "label": "iDoklad",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 219,
+      "community_name": "Varianta 2: produkt na prodej",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "idoklad",
+      "source_file": "docs/05-vyzkum.md",
+      "source_location": "2. \u010cesk\u00e9 faktura\u010dn\u00ed n\u00e1stroje",
+      "source_url": null
+    },
+    {
+      "id": "docs_05_vyzkum_money_s3",
+      "label": "Money S3",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 219,
+      "community_name": "Varianta 2: produkt na prodej",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "money s3",
+      "source_file": "docs/05-vyzkum.md",
+      "source_location": "2. \u010cesk\u00e9 faktura\u010dn\u00ed n\u00e1stroje",
+      "source_url": null
+    },
+    {
+      "id": "docs_05_vyzkum_notion_sablony",
+      "label": "Notion \u0161ablony pro freelancery",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 219,
+      "community_name": "Varianta 2: produkt na prodej",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "notion sablony pro freelancery",
+      "source_file": "docs/05-vyzkum.md",
+      "source_location": "2. \u010cesk\u00e9 a p\u0159\u00edbuzn\u00e9 n\u00e1stroje",
+      "source_url": null
+    },
+    {
+      "id": "docs_05_vyzkum_toggl_track",
+      "label": "Toggl Track",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 219,
+      "community_name": "Varianta 2: produkt na prodej",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "toggl track",
+      "source_file": "docs/05-vyzkum.md",
+      "source_location": "2. M\u011b\u0159i\u010de \u010dasu",
+      "source_url": null
+    },
+    {
       "id": "docs_06_penize_apple_small_business_program",
       "label": "Apple App Store Small Business Program",
       "_origin": "semantic",
@@ -43719,6 +43689,36 @@
       "source_file": "docs/06-penize.md",
       "source_location": "Zdroje",
       "source_url": "https://www.revenuecat.com/state-of-subscription-apps"
+    },
+    {
+      "id": "docs_05_vyzkum_ekonomika_stavby",
+      "label": "Ekonomika stavby nevych\u00e1z\u00ed",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 219,
+      "community_name": "Varianta 2: produkt na prodej",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "ekonomika stavby nevychazi",
+      "source_file": "docs/05-vyzkum.md",
+      "source_location": "3. Ekonomika stavby nevych\u00e1z\u00ed",
+      "source_url": null
+    },
+    {
+      "id": "docs_05_vyzkum_podklad_misto_faktury",
+      "label": "Podklad k faktu\u0159e m\u00edsto vystavov\u00e1n\u00ed faktur",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 219,
+      "community_name": "Varianta 2: produkt na prodej",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "podklad k fakture misto vystavovani faktur",
+      "source_file": "docs/05-vyzkum.md",
+      "source_location": "4. T\u0159i konkr\u00e9tn\u00ed rozhodnut\u00ed",
+      "source_url": null
     },
     {
       "id": "docs_06_penize_vlastni_billing_stripe",
@@ -44366,36 +44366,6 @@
       "source_url": null
     },
     {
-      "id": "docs_16_backlog_lovec",
-      "label": "Lovec, priorita \u010d\u00edslo jedna",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 225,
-      "community_name": "Pr\u016fzkum: trh a konkurence",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "lovec, priorita cislo jedna",
-      "source_file": "docs/16-backlog.md",
-      "source_location": "\u00favod",
-      "source_url": null
-    },
-    {
-      "id": "docs_16_backlog_povinne_brany",
-      "label": "Povinn\u00e9 br\u00e1ny (build.py, check.js, projdi.js, nasucho.js)",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 225,
-      "community_name": "Pr\u016fzkum: trh a konkurence",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "povinne brany (build.py, check.js, projdi.js, nasucho.js)",
-      "source_file": "docs/16-backlog.md",
-      "source_location": "Pravidla, kter\u00e1 plat\u00ed u v\u0161eho",
-      "source_url": null
-    },
-    {
       "id": "docs_05_vyzkum_pruzkum_trhu",
       "label": "Pr\u016fzkum: trh a konkurence",
       "_origin": "semantic",
@@ -44437,21 +44407,6 @@
       "file_type": "document",
       "norm_label": "dodelani: co doopravdy chybi",
       "source_file": "docs/07-dodelani.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_16_backlog_backlog",
-      "label": "Backlog: co zb\u00fdv\u00e1 ud\u011blat",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 225,
-      "community_name": "Pr\u016fzkum: trh a konkurence",
-      "contributor": null,
-      "file_type": "document",
-      "norm_label": "backlog: co zbyva udelat",
-      "source_file": "docs/16-backlog.md",
       "source_location": null,
       "source_url": null
     },
@@ -44498,21 +44453,6 @@
       "norm_label": "skrty rozsahu (osobni, nastroje, monitor, kronika)",
       "source_file": "docs/07-dodelani.md",
       "source_location": "Co \u0161krtnout",
-      "source_url": null
-    },
-    {
-      "id": "docs_16_backlog_dve_smycky",
-      "label": "Dv\u011b smy\u010dky proti sob\u011b, stav se zapisuje do repozit\u00e1\u0159e",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 225,
-      "community_name": "Pr\u016fzkum: trh a konkurence",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "dve smycky proti sobe, stav se zapisuje do repozitare",
-      "source_file": "docs/16-backlog.md",
-      "source_location": "\u00favod",
       "source_url": null
     },
     {
@@ -44672,7 +44612,7 @@
       "author": null,
       "captured_at": null,
       "community": 45,
-      "community_name": "Mezera na trhu je \u00fazk\u00e1",
+      "community_name": "Papayai",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "amie",
@@ -44687,7 +44627,7 @@
       "author": null,
       "captured_at": null,
       "community": 45,
-      "community_name": "Mezera na trhu je \u00fazk\u00e1",
+      "community_name": "Papayai",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "bonsai",
@@ -44702,7 +44642,7 @@
       "author": null,
       "captured_at": null,
       "community": 45,
-      "community_name": "Mezera na trhu je \u00fazk\u00e1",
+      "community_name": "Papayai",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "caflou",
@@ -44717,12 +44657,27 @@
       "author": null,
       "captured_at": null,
       "community": 45,
-      "community_name": "Mezera na trhu je \u00fazk\u00e1",
+      "community_name": "Papayai",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "heygopher",
       "source_file": "docs/05-vyzkum.md",
       "source_location": "2. N\u00e1stroje pro freelancery",
+      "source_url": null
+    },
+    {
+      "id": "docs_05_vyzkum_minimalni_zalohy",
+      "label": "Minim\u00e1ln\u00ed z\u00e1lohy OSV\u010c 2026",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 45,
+      "community_name": "Papayai",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "minimalni zalohy osvc 2026",
+      "source_file": "docs/05-vyzkum.md",
+      "source_location": "1. Trh, Legislativa",
       "source_url": null
     },
     {
@@ -44732,12 +44687,57 @@
       "author": null,
       "captured_at": null,
       "community": 45,
-      "community_name": "Mezera na trhu je \u00fazk\u00e1",
+      "community_name": "Papayai",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "moxie (drive hectic)",
       "source_file": "docs/05-vyzkum.md",
       "source_location": "2. N\u00e1stroje pro freelancery",
+      "source_url": null
+    },
+    {
+      "id": "docs_05_vyzkum_obsidian",
+      "label": "Obsidian",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 45,
+      "community_name": "Papayai",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "obsidian",
+      "source_file": "docs/05-vyzkum.md",
+      "source_location": "2. \u010cesk\u00e9 a p\u0159\u00edbuzn\u00e9 n\u00e1stroje",
+      "source_url": null
+    },
+    {
+      "id": "docs_05_vyzkum_papayai",
+      "label": "Papayai",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 45,
+      "community_name": "Papayai",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "papayai",
+      "source_file": "docs/05-vyzkum.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_05_vyzkum_pet_vlastnosti",
+      "label": "P\u011bt vlastnost\u00ed Papayai",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 45,
+      "community_name": "Papayai",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "pet vlastnosti papayai",
+      "source_file": "docs/05-vyzkum.md",
+      "source_location": "2. \u010ceho se nedot\u00fdk\u00e1 nikdo",
       "source_url": null
     },
     {
@@ -44747,12 +44747,27 @@
       "author": null,
       "captured_at": null,
       "community": 45,
-      "community_name": "Mezera na trhu je \u00fazk\u00e1",
+      "community_name": "Papayai",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "trh: 31 200 osvc mezi ict specialisty",
       "source_file": "docs/05-vyzkum.md",
       "source_location": "1. Trh",
+      "source_url": null
+    },
+    {
+      "id": "docs_05_vyzkum_tyme",
+      "label": "Tyme",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 45,
+      "community_name": "Papayai",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "tyme",
+      "source_file": "docs/05-vyzkum.md",
+      "source_location": "2. M\u011b\u0159i\u010de \u010dasu",
       "source_url": null
     },
     {
@@ -44762,7 +44777,7 @@
       "author": null,
       "captured_at": null,
       "community": 45,
-      "community_name": "Mezera na trhu je \u00fazk\u00e1",
+      "community_name": "Papayai",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "wumo",
@@ -44771,13 +44786,28 @@
       "source_url": null
     },
     {
+      "id": "docs_05_vyzkum_cssz",
+      "label": "\u010cSSZ, po\u010det OSV\u010c a zm\u011bna pojistn\u00e9ho",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 45,
+      "community_name": "Papayai",
+      "contributor": null,
+      "file_type": "paper",
+      "norm_label": "cssz, pocet osvc a zmena pojistneho",
+      "source_file": "docs/05-vyzkum.md",
+      "source_location": null,
+      "source_url": "https://www.cssz.gov.cz/web/cz/-/informace-pro-osvc-o-zmene-pojistneho-na-duchodove-pojisteni-od-1-7-2026"
+    },
+    {
       "id": "docs_05_vyzkum_csu",
       "label": "\u010cS\u00da, ICT odborn\u00edci a jejich mzdy",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
       "community": 45,
-      "community_name": "Mezera na trhu je \u00fazk\u00e1",
+      "community_name": "Papayai",
       "contributor": null,
       "file_type": "paper",
       "norm_label": "csu, ict odbornici a jejich mzdy",
@@ -44792,12 +44822,42 @@
       "author": null,
       "captured_at": null,
       "community": 45,
-      "community_name": "Mezera na trhu je \u00fazk\u00e1",
+      "community_name": "Papayai",
       "contributor": null,
       "file_type": "rationale",
       "norm_label": "mezera na trhu je uzka",
       "source_file": "docs/05-vyzkum.md",
       "source_location": "3. Kde je mezera",
+      "source_url": null
+    },
+    {
+      "id": "docs_05_vyzkum_sazby_v_konfiguraci",
+      "label": "Sazby a limity pat\u0159\u00ed do konfigurace, ne do k\u00f3du",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 45,
+      "community_name": "Papayai",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "sazby a limity patri do konfigurace, ne do kodu",
+      "source_file": "docs/05-vyzkum.md",
+      "source_location": "4. T\u0159i konkr\u00e9tn\u00ed rozhodnut\u00ed",
+      "source_url": null
+    },
+    {
+      "id": "docs_06_penize_hlidani_limitu_dph",
+      "label": "Hl\u00edd\u00e1n\u00ed limitu DPH jako pojistka bez \u010d\u00edsla",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 45,
+      "community_name": "Papayai",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "hlidani limitu dph jako pojistka bez cisla",
+      "source_file": "docs/06-penize.md",
+      "source_location": "3.4",
       "source_url": null
     },
     {
@@ -46016,58 +46076,13 @@
       "source_url": null
     },
     {
-      "id": "docs_08_cim_nahradit_cas_kfakturaci",
-      "label": "kFakturaci()",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 60,
-      "community_name": "Modul \u010cas",
-      "contributor": null,
-      "file_type": "code",
-      "norm_label": "kfakturaci()",
-      "source_file": "docs/08-cim-nahradit-cas.md",
-      "source_location": "\u010cas nen\u00ed samostatn\u00fd modul",
-      "source_url": null
-    },
-    {
-      "id": "docs_08_cim_nahradit_cas_rozpracovano",
-      "label": "rozpracovano()",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 60,
-      "community_name": "Modul \u010cas",
-      "contributor": null,
-      "file_type": "code",
-      "norm_label": "rozpracovano()",
-      "source_file": "docs/08-cim-nahradit-cas.md",
-      "source_location": "\u010cas nen\u00ed samostatn\u00fd modul",
-      "source_url": null
-    },
-    {
-      "id": "docs_08_cim_nahradit_cas_zdravi",
-      "label": "zdravi(), skute\u010dn\u00e1 hodinov\u00e1 sazba",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 60,
-      "community_name": "Modul \u010cas",
-      "contributor": null,
-      "file_type": "code",
-      "norm_label": "zdravi(), skutecna hodinova sazba",
-      "source_file": "docs/08-cim-nahradit-cas.md",
-      "source_location": "\u010cas nen\u00ed samostatn\u00fd modul",
-      "source_url": null
-    },
-    {
       "id": "docs_06_penize_ebbinghaus",
       "label": "Ebbinghausova k\u0159ivka zapom\u00edn\u00e1n\u00ed",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
       "community": 60,
-      "community_name": "Modul \u010cas",
+      "community_name": "Neevidovan\u00fd \u010das (43 200 K\u010d ro\u010dn\u011b)",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "ebbinghausova krivka zapominani",
@@ -46082,7 +46097,7 @@
       "author": null,
       "captured_at": null,
       "community": 60,
-      "community_name": "Modul \u010cas",
+      "community_name": "Neevidovan\u00fd \u010das (43 200 K\u010d ro\u010dn\u011b)",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "neevidovany cas (43 200 kc rocne)",
@@ -46097,12 +46112,57 @@
       "author": null,
       "captured_at": null,
       "community": 60,
-      "community_name": "Modul \u010cas",
+      "community_name": "Neevidovan\u00fd \u010das (43 200 K\u010d ro\u010dn\u011b)",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "podminka zabiti: 20 hodin za 30 dni",
       "source_file": "docs/06-penize.md",
       "source_location": "6. Kdy to zab\u00edt",
+      "source_url": null
+    },
+    {
+      "id": "docs_07_dodelani_etapa_2_penize",
+      "label": "Etapa 2: pen\u00edze",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 60,
+      "community_name": "Neevidovan\u00fd \u010das (43 200 K\u010d ro\u010dn\u011b)",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "etapa 2: penize",
+      "source_file": "docs/07-dodelani.md",
+      "source_location": "Po\u0159ad\u00ed prac\u00ed",
+      "source_url": null
+    },
+    {
+      "id": "docs_07_dodelani_import_z_fakturoidu",
+      "label": "Import z Fakturoidu",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 60,
+      "community_name": "Neevidovan\u00fd \u010das (43 200 K\u010d ro\u010dn\u011b)",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "import z fakturoidu",
+      "source_file": "docs/07-dodelani.md",
+      "source_location": "Co chyb\u00ed, po vrstv\u00e1ch, 5",
+      "source_url": null
+    },
+    {
+      "id": "docs_07_dodelani_oprava_limitu_dph",
+      "label": "Oprava limitu DPH v Kase",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 60,
+      "community_name": "Neevidovan\u00fd \u010das (43 200 K\u010d ro\u010dn\u011b)",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "oprava limitu dph v kase",
+      "source_file": "docs/07-dodelani.md",
+      "source_location": "Co k tomu \u0159ekl pr\u016fzkum",
       "source_url": null
     },
     {
@@ -46112,27 +46172,12 @@
       "author": null,
       "captured_at": null,
       "community": 60,
-      "community_name": "Modul \u010cas",
+      "community_name": "Neevidovan\u00fd \u010das (43 200 K\u010d ro\u010dn\u011b)",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "zkouska triceti dni denniho pouzivani",
       "source_file": "docs/07-dodelani.md",
       "source_location": "Co znamen\u00e1 hotovo",
-      "source_url": null
-    },
-    {
-      "id": "docs_08_cim_nahradit_cas_modul_cas",
-      "label": "Modul \u010cas",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 60,
-      "community_name": "Modul \u010cas",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "modul cas",
-      "source_file": "docs/08-cim-nahradit-cas.md",
-      "source_location": "\u010cas nen\u00ed samostatn\u00fd modul",
       "source_url": null
     },
     {
@@ -46142,7 +46187,7 @@
       "author": null,
       "captured_at": null,
       "community": 60,
-      "community_name": "Modul \u010cas",
+      "community_name": "Neevidovan\u00fd \u010das (43 200 K\u010d ro\u010dn\u011b)",
       "contributor": null,
       "file_type": "paper",
       "norm_label": "accelo, whitepaper time is money (2014)",
@@ -46157,7 +46202,7 @@
       "author": null,
       "captured_at": null,
       "community": 60,
-      "community_name": "Modul \u010cas",
+      "community_name": "Neevidovan\u00fd \u010das (43 200 K\u010d ro\u010dn\u011b)",
       "contributor": null,
       "file_type": "rationale",
       "norm_label": "vkladani dat, nejvetsi riziko",
@@ -46172,7 +46217,7 @@
       "author": null,
       "captured_at": null,
       "community": 60,
-      "community_name": "Modul \u010cas",
+      "community_name": "Neevidovan\u00fd \u010das (43 200 K\u010d ro\u010dn\u011b)",
       "contributor": null,
       "file_type": "rationale",
       "norm_label": "automaticky zaznam casu: rekonstruovat ano, sbirat ne",
@@ -46187,7 +46232,7 @@
       "author": null,
       "captured_at": null,
       "community": 60,
-      "community_name": "Modul \u010cas",
+      "community_name": "Neevidovan\u00fd \u010das (43 200 K\u010d ro\u010dn\u011b)",
       "contributor": null,
       "file_type": "rationale",
       "norm_label": "stredni cesta: rucni dopsani hodin na panelu",
@@ -46586,21 +46631,6 @@
       "source_url": null
     },
     {
-      "id": "_github_workflows_tym_sber",
-      "label": "Pr\u00e1ce sber t\u00fdmu (dr\u017e\u00ed token)",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 65,
-      "community_name": "tym.json, tvar souboru kl\u00ed\u010d po kl\u00ed\u010di",
-      "contributor": null,
-      "file_type": "code",
-      "norm_label": "prace sber tymu (drzi token)",
-      "source_file": ".github/workflows/tym.yml",
-      "source_location": null,
-      "source_url": null
-    },
-    {
       "id": "_github_workflows_tym_zapis",
       "label": "Pr\u00e1ce zapis t\u00fdmu",
       "_origin": "semantic",
@@ -46612,36 +46642,6 @@
       "file_type": "code",
       "norm_label": "prace zapis tymu",
       "source_file": ".github/workflows/tym.yml",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "readme_runway",
-      "label": "Runway (v\u00fdhled pen\u011bz)",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 65,
-      "community_name": "tym.json, tvar souboru kl\u00ed\u010d po kl\u00ed\u010di",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "runway (vyhled penez)",
-      "source_file": "README.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "readme_settings",
-      "label": "Settings (nastaven\u00ed)",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 65,
-      "community_name": "tym.json, tvar souboru kl\u00ed\u010d po kl\u00ed\u010di",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "settings (nastaveni)",
-      "source_file": "README.md",
       "source_location": null,
       "source_url": null
     },
@@ -46706,21 +46706,6 @@
       "source_url": null
     },
     {
-      "id": "tym_readme_tym",
-      "label": "T\u00fdm, sb\u011br \u010dinnosti z GitHubu",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 65,
-      "community_name": "tym.json, tvar souboru kl\u00ed\u010d po kl\u00ed\u010di",
-      "contributor": null,
-      "file_type": "document",
-      "norm_label": "tym, sber cinnosti z githubu",
-      "source_file": "tym/README.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
       "id": "tym_readme_tym_json",
       "label": "tym.json, tvar souboru kl\u00ed\u010d po kl\u00ed\u010di",
       "_origin": "semantic",
@@ -46732,21 +46717,6 @@
       "file_type": "document",
       "norm_label": "tym.json, tvar souboru klic po klici",
       "source_file": "tym/README.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "tym_repa_konfigurace",
-      "label": "repa.txt, seznam repozit\u00e1\u0159\u016f nav\u00edc",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 65,
-      "community_name": "tym.json, tvar souboru kl\u00ed\u010d po kl\u00ed\u010di",
-      "contributor": null,
-      "file_type": "document",
-      "norm_label": "repa.txt, seznam repozitaru navic",
-      "source_file": "tym/repa.txt",
       "source_location": null,
       "source_url": null
     },
@@ -46766,8 +46736,8 @@
       "source_url": null
     },
     {
-      "id": "lovec_readme_povinny_zdroj",
-      "label": "Povinn\u00fd zdroj ukon\u010d\u00ed b\u011bh",
+      "id": "readme_data_v_telefonu",
+      "label": "Data jen v telefonu (IndexedDB)",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
@@ -46775,14 +46745,14 @@
       "community_name": "tym.json, tvar souboru kl\u00ed\u010d po kl\u00ed\u010di",
       "contributor": null,
       "file_type": "rationale",
-      "norm_label": "povinny zdroj ukonci beh",
-      "source_file": "lovec/README.md",
+      "norm_label": "data jen v telefonu (indexeddb)",
+      "source_file": "README.md",
       "source_location": null,
       "source_url": null
     },
     {
-      "id": "lovec_readme_prazdno_nepresahne",
-      "label": "Pr\u00e1zdno nep\u0159ep\u00ed\u0161e nepr\u00e1zdn\u00e9 n\u00e1lezy",
+      "id": "readme_github_pripojeni",
+      "label": "GitHub jako v\u011bdom\u00e1 v\u00fdjimka",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
@@ -46790,37 +46760,7 @@
       "community_name": "tym.json, tvar souboru kl\u00ed\u010d po kl\u00ed\u010di",
       "contributor": null,
       "file_type": "rationale",
-      "norm_label": "prazdno neprepise neprazdne nalezy",
-      "source_file": "lovec/README.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "lovec_readme_spadly_zdroj",
-      "label": "Spadl\u00fd zdroj nesm\u00ed polo\u017eit b\u011bh",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 65,
-      "community_name": "tym.json, tvar souboru kl\u00ed\u010d po kl\u00ed\u010di",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "spadly zdroj nesmi polozit beh",
-      "source_file": "lovec/README.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "readme_prazdno_je_stav",
-      "label": "Pr\u00e1zdno je stav, ne chyba",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 65,
-      "community_name": "tym.json, tvar souboru kl\u00ed\u010d po kl\u00ed\u010di",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "prazdno je stav, ne chyba",
+      "norm_label": "github jako vedoma vyjimka",
       "source_file": "README.md",
       "source_location": null,
       "source_url": null
@@ -46836,21 +46776,6 @@
       "contributor": null,
       "file_type": "rationale",
       "norm_label": "radky jen z vychozi vetve",
-      "source_file": "tym/README.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "tym_readme_stav_repozitare",
-      "label": "Stav repozit\u00e1\u0159e: ok, bezStatistiky, chybi",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 65,
-      "community_name": "tym.json, tvar souboru kl\u00ed\u010d po kl\u00ed\u010di",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "stav repozitare: ok, bezstatistiky, chybi",
       "source_file": "tym/README.md",
       "source_location": null,
       "source_url": null
@@ -46881,21 +46806,6 @@
       "contributor": null,
       "file_type": "rationale",
       "norm_label": "tyden zacina nedeli",
-      "source_file": "tym/README.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "tym_readme_vic_repozitaru",
-      "label": "V\u00edc repozit\u00e1\u0159\u016f a TYM_TOKEN",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 65,
-      "community_name": "tym.json, tvar souboru kl\u00ed\u010d po kl\u00ed\u010di",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "vic repozitaru a tym_token",
       "source_file": "tym/README.md",
       "source_location": null,
       "source_url": null
@@ -48206,6 +48116,21 @@
       "source_url": null
     },
     {
+      "id": "claude_znalostni_graf",
+      "label": "Znalostn\u00ed graf graphify",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 75,
+      "community_name": "Swift Package EtalonUI",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "znalostni graf graphify",
+      "source_file": "CLAUDE.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
       "id": "readme_kontrolni_brany",
       "label": "Automatick\u00e1 kontrola (build, check, projdi)",
       "_origin": "semantic",
@@ -48216,6 +48141,36 @@
       "contributor": null,
       "file_type": "concept",
       "norm_label": "automaticka kontrola (build, check, projdi)",
+      "source_file": "README.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "readme_nahled_galerie",
+      "label": "Galerie /nahled (31 obrazovek)",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 75,
+      "community_name": "Swift Package EtalonUI",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "galerie /nahled (31 obrazovek)",
+      "source_file": "README.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "readme_webova_appka",
+      "label": "Papayai jako web appka",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 75,
+      "community_name": "Swift Package EtalonUI",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "papayai jako web appka",
       "source_file": "README.md",
       "source_location": null,
       "source_url": null
@@ -48232,6 +48187,36 @@
       "file_type": "document",
       "norm_label": "swift package etalonui",
       "source_file": "ios/README.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "readme_nasazeni_vercel",
+      "label": "Nasazen\u00ed na Vercel",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 75,
+      "community_name": "Swift Package EtalonUI",
+      "contributor": null,
+      "file_type": "document",
+      "norm_label": "nasazeni na vercel",
+      "source_file": "README.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "readme_papayai",
+      "label": "Papayai",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 75,
+      "community_name": "Swift Package EtalonUI",
+      "contributor": null,
+      "file_type": "document",
+      "norm_label": "papayai",
+      "source_file": "README.md",
       "source_location": null,
       "source_url": null
     },
@@ -50366,48 +50351,78 @@
       "source_url": null
     },
     {
+      "id": "docs_08_cim_nahradit_cas_kfakturaci",
+      "label": "kFakturaci()",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 95,
+      "community_name": "Modul \u010cas",
+      "contributor": null,
+      "file_type": "code",
+      "norm_label": "kfakturaci()",
+      "source_file": "docs/08-cim-nahradit-cas.md",
+      "source_location": "\u010cas nen\u00ed samostatn\u00fd modul",
+      "source_url": null
+    },
+    {
+      "id": "docs_08_cim_nahradit_cas_rozpracovano",
+      "label": "rozpracovano()",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 95,
+      "community_name": "Modul \u010cas",
+      "contributor": null,
+      "file_type": "code",
+      "norm_label": "rozpracovano()",
+      "source_file": "docs/08-cim-nahradit-cas.md",
+      "source_location": "\u010cas nen\u00ed samostatn\u00fd modul",
+      "source_url": null
+    },
+    {
+      "id": "docs_08_cim_nahradit_cas_zdravi",
+      "label": "zdravi(), skute\u010dn\u00e1 hodinov\u00e1 sazba",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 95,
+      "community_name": "Modul \u010cas",
+      "contributor": null,
+      "file_type": "code",
+      "norm_label": "zdravi(), skutecna hodinova sazba",
+      "source_file": "docs/08-cim-nahradit-cas.md",
+      "source_location": "\u010cas nen\u00ed samostatn\u00fd modul",
+      "source_url": null
+    },
+    {
+      "id": "docs_08_cim_nahradit_cas_modul_cas",
+      "label": "Modul \u010cas",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 95,
+      "community_name": "Modul \u010cas",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "modul cas",
+      "source_file": "docs/08-cim-nahradit-cas.md",
+      "source_location": "\u010cas nen\u00ed samostatn\u00fd modul",
+      "source_url": null
+    },
+    {
       "id": "docs_16_backlog_hluk_v_historii",
       "label": "Hluk v historii od sb\u011bru (tym.yml)",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
       "community": 95,
-      "community_name": "Zna\u010dky jistoty (ov\u011b\u0159eno, pravd\u011bpodobn\u00e9, odhad)",
+      "community_name": "Modul \u010cas",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "hluk v historii od sberu (tym.yml)",
       "source_file": "docs/16-backlog.md",
       "source_location": "8",
-      "source_url": null
-    },
-    {
-      "id": "docs_16_backlog_mrizka_prispevku",
-      "label": "M\u0159\u00ed\u017eka p\u0159\u00edsp\u011bvk\u016f a M\u016fj rok",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 95,
-      "community_name": "Zna\u010dky jistoty (ov\u011b\u0159eno, pravd\u011bpodobn\u00e9, odhad)",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "mrizka prispevku a muj rok",
-      "source_file": "docs/16-backlog.md",
-      "source_location": "5b",
-      "source_url": null
-    },
-    {
-      "id": "docs_16_backlog_obrazovka_github",
-      "label": "Obrazovka GitHub",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 95,
-      "community_name": "Zna\u010dky jistoty (ov\u011b\u0159eno, pravd\u011bpodobn\u00e9, odhad)",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "obrazovka github",
-      "source_file": "docs/16-backlog.md",
-      "source_location": "4",
       "source_url": null
     },
     {
@@ -50417,7 +50432,7 @@
       "author": null,
       "captured_at": null,
       "community": 95,
-      "community_name": "Zna\u010dky jistoty (ov\u011b\u0159eno, pravd\u011bpodobn\u00e9, odhad)",
+      "community_name": "Modul \u010cas",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "report nad novym tvarem tym.json",
@@ -50432,7 +50447,7 @@
       "author": null,
       "captured_at": null,
       "community": 95,
-      "community_name": "Zna\u010dky jistoty (ov\u011b\u0159eno, pravd\u011bpodobn\u00e9, odhad)",
+      "community_name": "Modul \u010cas",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "reporty do pdf pres @media print",
@@ -50447,7 +50462,7 @@
       "author": null,
       "captured_at": null,
       "community": 95,
-      "community_name": "Zna\u010dky jistoty (ov\u011b\u0159eno, pravd\u011bpodobn\u00e9, odhad)",
+      "community_name": "Modul \u010cas",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "stropy ve ctenari tym.json po polich",
@@ -50462,27 +50477,12 @@
       "author": null,
       "captured_at": null,
       "community": 95,
-      "community_name": "Zna\u010dky jistoty (ov\u011b\u0159eno, pravd\u011bpodobn\u00e9, odhad)",
+      "community_name": "Modul \u010cas",
       "contributor": null,
       "file_type": "rationale",
       "norm_label": "znacky jistoty (overeno, pravdepodobne, odhad)",
       "source_file": "docs/05-vyzkum.md",
       "source_location": "\u00favod",
-      "source_url": null
-    },
-    {
-      "id": "docs_16_backlog_hlavni_cislo_jedno",
-      "label": "Hlavn\u00ed \u010d\u00edslo sm\u00ed b\u00fdt na desce jedno",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 95,
-      "community_name": "Zna\u010dky jistoty (ov\u011b\u0159eno, pravd\u011bpodobn\u00e9, odhad)",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "hlavni cislo smi byt na desce jedno",
-      "source_file": "docs/16-backlog.md",
-      "source_location": "5b",
       "source_url": null
     },
     {
@@ -50492,7 +50492,7 @@
       "author": null,
       "captured_at": null,
       "community": 95,
-      "community_name": "Zna\u010dky jistoty (ov\u011b\u0159eno, pravd\u011bpodobn\u00e9, odhad)",
+      "community_name": "Modul \u010cas",
       "contributor": null,
       "file_type": "rationale",
       "norm_label": "tri vyznamy nuly",
@@ -61914,7 +61914,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1090",
+      "source_location": "L1125",
       "weight": 1.0
     },
     {
@@ -61926,7 +61926,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1174",
+      "source_location": "L1209",
       "weight": 1.0
     },
     {
@@ -61938,7 +61938,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1142",
+      "source_location": "L1177",
       "weight": 1.0
     },
     {
@@ -61950,7 +61950,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1364",
+      "source_location": "L1399",
       "weight": 1.0
     },
     {
@@ -63402,7 +63402,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/mezery.js",
-      "source_location": "L718",
+      "source_location": "L719",
       "weight": 1.0
     },
     {
@@ -63414,7 +63414,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/mezery.js",
-      "source_location": "L739",
+      "source_location": "L740",
       "weight": 1.0
     },
     {
@@ -90750,7 +90750,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/kompozice.js",
-      "source_location": "L477",
+      "source_location": "L512",
       "weight": 1.0
     },
     {
@@ -90762,7 +90762,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/kompozice.js",
-      "source_location": "L609",
+      "source_location": "L644",
       "weight": 1.0
     },
     {
@@ -90774,7 +90774,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/kompozice.js",
-      "source_location": "L773",
+      "source_location": "L808",
       "weight": 1.0
     },
     {
@@ -90786,7 +90786,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/kompozice.js",
-      "source_location": "L930",
+      "source_location": "L965",
       "weight": 1.0
     },
     {
@@ -90846,7 +90846,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/mezery.js",
-      "source_location": "L389",
+      "source_location": "L390",
       "weight": 1.0
     },
     {
@@ -90858,7 +90858,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/mezery.js",
-      "source_location": "L498",
+      "source_location": "L499",
       "weight": 1.0
     },
     {
@@ -91770,7 +91770,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1086",
+      "source_location": "L1121",
       "weight": 1.0
     },
     {
@@ -94518,7 +94518,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "preview/kompozice.js",
-      "source_location": "L287",
+      "source_location": "L322",
       "weight": 1.0
     },
     {
@@ -94530,7 +94530,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "preview/kompozice.js",
-      "source_location": "L288",
+      "source_location": "L323",
       "weight": 1.0
     },
     {
@@ -95826,7 +95826,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "preview/kompozice.js",
-      "source_location": "L287",
+      "source_location": "L322",
       "weight": 1.0
     },
     {
@@ -95838,7 +95838,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "preview/kompozice.js",
-      "source_location": "L288",
+      "source_location": "L323",
       "weight": 1.0
     },
     {
@@ -108949,7 +108949,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1051",
+      "source_location": "L1086",
       "weight": 1.0
     },
     {
@@ -108960,7 +108960,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1072",
+      "source_location": "L1107",
       "weight": 1.0
     },
     {
@@ -108971,7 +108971,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1073",
+      "source_location": "L1108",
       "weight": 1.0
     },
     {
@@ -108982,7 +108982,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1077",
+      "source_location": "L1112",
       "weight": 1.0
     },
     {
@@ -108993,7 +108993,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1082",
+      "source_location": "L1117",
       "weight": 1.0
     },
     {
@@ -109004,7 +109004,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1124",
+      "source_location": "L1159",
       "weight": 1.0
     },
     {
@@ -109015,7 +109015,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1135",
+      "source_location": "L1170",
       "weight": 1.0
     },
     {
@@ -109026,7 +109026,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1163",
+      "source_location": "L1198",
       "weight": 1.0
     },
     {
@@ -109037,7 +109037,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1192",
+      "source_location": "L1227",
       "weight": 1.0
     },
     {
@@ -109048,7 +109048,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1362",
+      "source_location": "L1397",
       "weight": 1.0
     },
     {
@@ -109059,7 +109059,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L284",
+      "source_location": "L319",
       "weight": 1.0
     },
     {
@@ -109070,7 +109070,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L285",
+      "source_location": "L320",
       "weight": 1.0
     },
     {
@@ -109081,7 +109081,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L286",
+      "source_location": "L321",
       "weight": 1.0
     },
     {
@@ -109092,7 +109092,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L287",
+      "source_location": "L322",
       "weight": 1.0
     },
     {
@@ -109103,7 +109103,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L288",
+      "source_location": "L323",
       "weight": 1.0
     },
     {
@@ -109114,7 +109114,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L295",
+      "source_location": "L330",
       "weight": 1.0
     },
     {
@@ -109125,7 +109125,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L300",
+      "source_location": "L335",
       "weight": 1.0
     },
     {
@@ -109136,7 +109136,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L302",
+      "source_location": "L337",
       "weight": 1.0
     },
     {
@@ -109147,7 +109147,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L316",
+      "source_location": "L351",
       "weight": 1.0
     },
     {
@@ -109158,7 +109158,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L321",
+      "source_location": "L356",
       "weight": 1.0
     },
     {
@@ -109169,7 +109169,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L350",
+      "source_location": "L385",
       "weight": 1.0
     },
     {
@@ -109180,7 +109180,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L388",
+      "source_location": "L423",
       "weight": 1.0
     },
     {
@@ -109191,7 +109191,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L407",
+      "source_location": "L442",
       "weight": 1.0
     },
     {
@@ -109202,7 +109202,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L411",
+      "source_location": "L446",
       "weight": 1.0
     },
     {
@@ -109213,7 +109213,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L417",
+      "source_location": "L452",
       "weight": 1.0
     },
     {
@@ -110357,7 +110357,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L321",
+      "source_location": "L322",
       "weight": 1.0
     },
     {
@@ -110368,7 +110368,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L340",
+      "source_location": "L341",
       "weight": 1.0
     },
     {
@@ -110379,7 +110379,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L344",
+      "source_location": "L345",
       "weight": 1.0
     },
     {
@@ -110390,7 +110390,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L351",
+      "source_location": "L352",
       "weight": 1.0
     },
     {
@@ -110401,7 +110401,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L633",
+      "source_location": "L634",
       "weight": 1.0
     },
     {
@@ -110412,7 +110412,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L654",
+      "source_location": "L655",
       "weight": 1.0
     },
     {
@@ -110423,7 +110423,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L658",
+      "source_location": "L659",
       "weight": 1.0
     },
     {
@@ -110434,7 +110434,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L679",
+      "source_location": "L680",
       "weight": 1.0
     },
     {
@@ -110445,7 +110445,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L707",
+      "source_location": "L708",
       "weight": 1.0
     },
     {
@@ -110456,7 +110456,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L734",
+      "source_location": "L735",
       "weight": 1.0
     },
     {
@@ -131484,7 +131484,7 @@
       "confidence_score": 0.85,
       "context": "argument",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1145",
+      "source_location": "L1180",
       "weight": 1.0
     },
     {
@@ -131520,7 +131520,7 @@
       "confidence_score": 0.85,
       "context": "argument",
       "source_file": "preview/mezery.js",
-      "source_location": "L690",
+      "source_location": "L691",
       "weight": 1.0
     },
     {
@@ -144671,5 +144671,5 @@
       "source_file": "README.md"
     }
   ],
-  "built_at_commit": "18ae765791c56c7afc6183a737690a98b6b1024f"
+  "built_at_commit": "33195b049fd2be176c3e03eb46864a776cff189e"
 }
