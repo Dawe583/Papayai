@@ -794,7 +794,6 @@
   stroke-linejoin: round;
 }
 .kresba .r1.cara { stroke: var(--ink-3); stroke-width: 1.5; }
-.kresba .carkovana { stroke-dasharray: 4 3; }
 .kresba .tecka { fill: var(--ink); }
 .kresba .t1 { fill: var(--ink-3); }
 /* Značky jiskry. Min a max tlumeně (jsou to poznámky u čísla, které

@@ -4296,6 +4296,26 @@ textarea.psaci { resize: none; line-height: 1.55; }
    blikalo, delší by u pomalého zařízení nechalo prázdnou desku. */
 .start.probouzeni {
   --probuzeni: 0.24s;
+  /* Dosah nejzazší oběžné dráhy za kotoučem, tedy inset ::after.
+     Drží se tady, protože ho potřebují dvě různá místa: odsazení
+     nahoře a odstup rytiny dole.
+
+     PROČ ODSAZENÍ NAHOŘE. Dráhy jsou položené absolutně, do toku
+     nepatří, a čouhají nad medailon; pod ním ale žádnou obdobu
+     nemají, protože tam stojí rytina, která je delší. Vystředěný tok
+     tedy nedává vystředěný obraz. Změřeno nad sestavenou appkou se
+     zadrženým zákrytem #start na 402 na 874: tok stál od 343 do 531,
+     střed 437, přesně na středu okna, ale i s dráhami od 305 do 531,
+     tedy střed 418, o 19 bodů vysoko. Zadání vlny 10 (docs/32-vlna10.md,
+     oddíl 4) to naměřilo jako 17,5 bodu.
+
+     Odsazení o dosah dráhy vrací střed obrazu na střed okna přesně,
+     a je to jedno číslo pro každou šířku i výšku: tok se posune o půl
+     dosahu dolů, tedy o tolik, o kolik dráha nahoře přečnívá.
+     V plochém režimu jsou dráhy pryč a zůstává jen běžec .beh na
+     insetu 18, tedy je i odsazení 18. */
+  --start-obeh: 50px;
+  padding-top: var(--start-obeh);
   /* Mřížka z app.css by z medailonu a jména udělala dva pruhy, každý
      vystředěný ve své půlce desky. Jsou to ale dvě části jedné
      součástky, tedy jeden sloupec vystředěný jako celek. */
@@ -4305,6 +4325,10 @@ textarea.psaci { resize: none; line-height: 1.55; }
   justify-content: center;
   cursor: default;
 }
+/* Naplocho zbývá z kroužků kolem kotouče jediný, běžec .beh na insetu
+   18 bodů. Odsazení musí sedět na něj, jinak by se skupina o 25 bodů
+   propadla pod střed. Změřeno v obou režimech, viz komentář výš. */
+.plochy .start.probouzeni { --start-obeh: 18px; }
 
 /* Medailon je zvětšený, ne přestavěný: přepisují se jen rozměry, které
    etalon.css u lišty napsal v bodech. Stíny rostou s ním, jinak by
@@ -4340,6 +4364,21 @@ textarea.psaci { resize: none; line-height: 1.55; }
   width: 96px;
   height: 96px;
 }
+/* Teplá záře pod plodem. Kotouč tady není a plod má od vlny 10 barvu
+   doopravdy, takže by jinak visel na desce sám o sobě.
+   Je to drop-shadow, ne kolečko na pozadí: kolečko se vejde jen do
+   díry v masce prstence (34 az 35 bodů) a plod ji sám zakryje, takže
+   z něj v mezikruží zbyde jedna az tři jednotky RGB, což není záře,
+   to je nic. Změřeno na výřezu přes medailon: kolečko dávalo ve Dni
+   255,254,252 proti bílé a v Noci 4,3,1 proti černé. Stín kopíruje
+   obrys plodu, tedy září tam, kde plod končí, a je vidět.
+   Sedí na .face, ne na svg: svg si filtrem řídí příchod (rozostření
+   4 body na 0) a druhý filtr na témž prvku by ten první přebil.
+   Naplocho jde pryč, tam se stíny nekreslí. */
+.start.probouzeni .medallion .face {
+  filter: drop-shadow(0 3px 10px color-mix(in srgb, #F77F00 45%, transparent));
+}
+.plochy .start.probouzeni .medallion .face { filter: none; }
 /* ÚKLID 26. srpna 2026: tady stálo
    .start.probouzeni .medallion .face > svg, .zamek .medallion .face > svg
    se 72 body a nekreslilo to ani na jedné z těch dvou obrazovek.
@@ -4369,7 +4408,17 @@ textarea.psaci { resize: none; line-height: 1.55; }
    6 s, inset -18 bodů, 138 na 138; ::after start-obeh, 9 s, reverse,
    inset -38 bodů, 178 na 178. Jméno spin ani najezd se na těch dvou
    pseudoprvcích neobjevilo v žádném z osmi změřených snímků. Proto šel
-   mrtvý zápis pryč celý a otisky snímků se nezměnily ani o bit. */
+   mrtvý zápis pryč celý a otisky snímků se nezměnily ani o bit.
+
+   VLNA 10 ROZDĚLILA POLOMĚRY. Vnitřní dráha stála na insetu 18 bodů,
+   tedy na TÉŽE kružnici jako běžec .beh, který je taky na 18. Dvě
+   různé věci, jedna kružnice: tečka aurory jezdila po ryté dráze
+   běžce a z trojice kroužků byly vidět dva. Změřeno na 402 na 874,
+   střed medailonu 395 bodů od horní hrany, poloměry kružnic byly
+   52 (kotouč), 70 (běžec), 70 (::before) a 90 (::after). Dnes jsou
+   52, 70, 82 a 102, tedy čtyři různé, s odstupem 18, 12 a 20 bodů.
+   Kdo poloměry změní, mění i --start-obeh výš, protože to je dosah
+   té nejzazší. */
 .start.probouzeni .medallion::before,
 .start.probouzeni .medallion::after {
   content: "";
@@ -4379,7 +4428,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
   pointer-events: none;
 }
 .start.probouzeni .medallion::before {
-  inset: -18px;
+  inset: -30px;
   border-color: color-mix(in srgb, var(--aurora-a) 60%, transparent);
   animation: start-obeh 6s linear infinite;
   background:
@@ -4387,7 +4436,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
     no-repeat;
 }
 .start.probouzeni .medallion::after {
-  inset: -38px;
+  inset: -50px;
   border-color: color-mix(in srgb, var(--aurora-b) 45%, transparent);
   animation: start-obeh 9s linear infinite reverse;
   background:
@@ -4520,7 +4569,12 @@ body.plochy .start.probouzeni::after { display: none; }
    počítá od probuzení, aby to byla jedna řada a ne tři začátky. */
 .start.probouzeni .ryty {
   width: 132px;
-  margin-top: 26px;
+  /* Odstup se počítá od nejzazší dráhy, ne od kotouče. S pevnými 26
+     body končila vnější dráha na 485 bodech a jméno začínalo na 473,
+     tedy kružnice šla jménu přes hlavu. Osmnáct bodů čistého vzduchu
+     pod poslední kružnicí platí v obou režimech, protože se dosah
+     dráhy naplocho mění spolu s odsazením nahoře. */
+  margin-top: calc(var(--start-obeh) + 18px);
   text-align: center;
 }
 .start.probouzeni .ryty .jm {
@@ -9510,7 +9564,6 @@ body.plochy .povel-deska::after { display: none; }
   stroke-linejoin: round;
 }
 .kresba .r1.cara { stroke: var(--ink-3); stroke-width: 1.5; }
-.kresba .carkovana { stroke-dasharray: 4 3; }
 .kresba .tecka { fill: var(--ink); }
 .kresba .t1 { fill: var(--ink-3); }
 /* Značky jiskry. Min a max tlumeně (jsou to poznámky u čísla, které
@@ -11708,7 +11761,12 @@ body.plochy::after { display: none; }
 
 .wrap { max-width: 1240px; margin: 0 auto; padding: 72px 28px 120px; }
 .head { text-align: center; margin-bottom: 96px; }
-.head .mark { width: 56px; height: 56px; margin: 0 auto 26px;
+/* Značka v hlavičce galerie. display: block tady drží celé pravidlo:
+   <i> je ve výchozím stavu inline a inline prvku se šířka ani výška
+   nepřiřkne, takže značka měla 56 na 56 v předpisu a 0 na 0 na
+   displeji a nekreslila se vůbec. Změřeno na 1440 na 900:
+   display inline, 0,00 na 0,00 bodu, pozadí nastavené. */
+.head .mark { display: block; width: 56px; height: 56px; margin: 0 auto 26px;
   background: var(--logo-svg) center / contain no-repeat; }
 .head h1 { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500;
   font-size: clamp(44px, 7vw, 68px); line-height: 1.02; letter-spacing: -0.015em; text-shadow: var(--engrave); }
@@ -12273,24 +12331,24 @@ body.plochy::after { display: none; }
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-34" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-34" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-34" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-34)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-34)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -12301,14 +12359,14 @@ body.plochy::after { display: none; }
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-34)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-34)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -13169,24 +13227,24 @@ body.plochy::after { display: none; }
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-35" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-35" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-35" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-35)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-35)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -13197,14 +13255,14 @@ body.plochy::after { display: none; }
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-35)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-35)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -13231,11 +13289,17 @@ body.plochy::after { display: none; }
      počet se kreslil jako malé číslo v rohu vlastní kresbou a stav
      modulu jako písmeno I nebo O.
 
-     DRÁHY ZŮSTÁVAJÍ DVĚ. Deset položek pod sebou po 44 bodech je 440
-     a v rámečku galerie to přeteklo o 140 bodů, takže by se rozcestník
-     musel rolovat, aby se došlo na Settings; ve dvou drahách stojí
-     252 bodů. Dráhy jsou dvě na obou zařízeních, tedy nejde o povrch,
-     ale o rozvržení, a to se lišit smí i podle doktríny.
+     DRÁHY ZŮSTÁVAJÍ DVĚ. Modulů je dneska osmnáct a pod sebou po 48
+     bodech s mezerou 16 by stály 1136 bodů, tedy víc, než měří celá
+     plocha telefonu (747 bodů na 402 na 874). Ve dvou drahách je z toho
+     592 bodů a mřížka se vejde nad ohyb celá. Dráhy jsou dvě na obou
+     zařízeních, tedy nejde o povrch, ale o rozvržení, a to se lišit
+     smí i podle doktríny.
+
+     OD 28. SRPNA JE MŘÍŽKA PLOCHA, ne holý seznam na desce, a nad ní
+     stojí popisek skupiny. Rozcestník tím má čtyři skupiny se stejnou
+     stavbou (popisek a pod ním plocha) místo tří a jedné holé; proč
+     a za kolik, drží komentáře u .mods a .nabHlava ve stylu níž.
 
      U ikony stojí počet věcí, které v modulu čekají, a nese ho jen modul,
      který opravdu něco má. Nula se nepíše, prázdno je stav, ne číslo.
@@ -13308,21 +13372,66 @@ body.plochy::after { display: none; }
      táž obrazovka jako dosud, ne rozbitá. */
   .s-nabidka .stage > div:has(> [data-p="uprava"][hidden]) { display: none; }
 
-  /* Rytmus mezer: první prvek pod stavovým řádkem dostává krok s3.
-     Na rozcestníku je hlavička schovaná a první stojí řádek nápovědy
-     s páčkou skinu, v úpravě je první hlavička (mt3) a řádek drží s1
-     pod ní, proto nemůže mít s3 natvrdo ve třídě. */
-  .s-nabidka [data-p="hlavicka"][hidden] + .skinRadek { margin-top: var(--s3); }
+  /* HLAVA SKUPINY MODULY. Rozcestník má od 28. srpna čtyři skupiny
+     (Moduly, In the dock, Waiting, Keys) a do té doby nesly popisek jen
+     tři z nich: mřížka značek stála holá, bez jména i bez plochy.
+     Naměřeno na 402 na 874 před zásahem: tři popisky .lbl a k nim tři
+     plochy, čtvrtá skupina žádný popisek a žádnou plochu. Popisek tady
+     tedy není nadpis obrazovky (ten se 20. srpna zrušil schválně, viz
+     komentář u hlavičky níž), je to čtvrtý štítek ze čtyř.
 
-  /* Deset položek ve dvou drahách. Deset se dvěma dělí beze zbytku, tedy
-     pět řad, a žádná položka nezbývá sama u kraje.
+     Vypínač Den a Noc stojí v témže řádku vpravo. Do 28. srpna stál
+     v řádku nápovědy a bral jí šířku: nápověda měřila 237 bodů a lámala
+     se na dva řádky, popisek zdroje 129 bodů stál od ní 4 body a končil
+     přesně na hraně obsahu. Sloupec (vypínač nad popiskem) je tím na
+     vině: popisek je třikrát širší než kresba vypínače, takže skupina
+     měla šířku popisku, ne vypínače. V řádku vedle sebe měří skupina
+     40 plus 8 plus 109, tedy 157 bodů, a nápovědě zbude celá deska,
+     tedy 370 bodů, na kterých se vejde na jeden řádek.
 
-     PROČ DVĚ DRÁHY A NE JEDNA. Zkoušeno obojí a rozhodlo měření: deset
-     řádků pod sebou po 44 bodech je 440 a s řádkem nápovědy a tlačítkem
-     úpravy přeteklo v rámečku galerie o 140 bodů, tedy rozcestník by se
-     musel rolovat, aby se došlo na Settings. Dvě dráhy stojí 252 bodů
-     a vejdou se i do rámečku. Je to rozvržení, ne povrch: položka má na
-     obou drahách tutéž výšku, tutéž ikonu i týž odznak, takže pravidlo
+     V ÚPRAVĚ CELÁ HLAVA ZHASNE. Hlavička úpravy nese jméno stavu i cestu
+     z něj, tedy říká totéž místo v řádku, a vypínač v úpravě odchází
+     z důvodu, který drží komentář u .q-vypinac níž (spor o body pod
+     prstem s tlačítkem HOTOVO). Jedno pravidlo místo dvou. */
+  .s-nabidka [data-p="hlavicka"]:not([hidden]) ~ .nabHlava { display: none; }
+
+  /* DVĚ SVISLICE, NE TŘI: 16 pro text ležící na desce, 32 pro text uvnitř
+     plochy. Do 28. srpna byly tři a třetí nedávala smysl: popisek
+     a nápověda začínaly na 16 (holý blok), popisky obou holých tlačítek
+     na 24 (blok na 16 plus vlastní výplň .q-btn.holy 8) a řádky boků
+     i značky v mřížce na 32 (blok na 16 plus výplň plochy 16). Osa je
+     HODNOTA x, na které stojí aspoň dva kusy inkoustu, takže ta 24 byla
+     celá osa navíc za dvě tlačítka.
+
+     Tlačítka se srovnávají na 16, tedy k textu na desce, ne k textu
+     v ploše: leží na desce jako popisek a nápověda, ne uvnitř karty.
+     Sjednotit VŠECHNO na jednu svislici nejde: 32 uvnitř plochy je její
+     vnitřní odsazení, tedy druhá půlka pravidla proximity (mezera 24
+     ku odsazení 16 je přesně 1,5), a brát ho by shodilo pravidlo 1.
+
+     Vyrovnává se ZÁPORNÝM OKRAJEM NA TLAČÍTKU, ne výplní obalu, a má to
+     dva měřené důvody. Za prvé si tlačítko nechá svou výplň, takže
+     pilulka najetí kolem popisku zůstane symetrická (MUI to u textových
+     tlačítek na hraně nádoby řeší stejně). Za druhé si OBAL nechá svůj
+     obdélník na 16: kdyby se posunul on, vypadl by z hlavní dráhy
+     plochy, kterou brána kompozice hledá jako nejmenší x, a díra mezi
+     bloky by se počítala jen přes plochu mřížky a boky. Osm bodů, které
+     tlačítko přesahuje doleva, plocha ořízne; v levém přetečení není
+     v LTR co rolovat, takže to nestojí ani bod vodorovného přetečení
+     (změřeno preview/stul.js, přetečení nula na pěti šířkách).
+
+     Naměřeno na 402 na 874: osy 8 před srovnáním, 7 po něm. */
+  .s-nabidka .nabRada .q-btn.holy { margin-inline-start: calc(var(--s1) * -1); }
+
+  /* Osmnáct položek ve dvou drahách. Osmnáct se dvěma dělí beze zbytku,
+     tedy devět řad, a žádná položka nezbývá sama u kraje.
+
+     PROČ DVĚ DRÁHY A NE JEDNA. Zkoušeno obojí a rozhodlo měření:
+     osmnáct řádků pod sebou po 48 bodech s mezerou 16 je 1136 bodů,
+     zatímco plocha telefonu má 747, tedy rozcestník by se musel
+     rolovat i jen kvůli mřížce. Dvě dráhy stojí 592 bodů a vejdou se
+     nad ohyb celé. Je to rozvržení, ne povrch: položka má na obou
+     drahách tutéž výšku, tutéž ikonu i týž odznak, takže pravidlo
      o shodě zařízení drží (03-design.md, Rozvržení se lišit SMÍ).
 
      Body zlomu tu byly do 20. srpna dva (360 na tři sloupce, 900 na
@@ -13349,13 +13458,70 @@ body.plochy::after { display: none; }
      každému přímému potomkovi plochy max-width: var(--celo) selektorem
      s vyšší vahou, takže by ho přebil a buňka by na stole zase měřila
      274 bodů. Změřeno. */
+  /* MŘÍŽKA JE PLOCHA, NE HOLÝ SEZNAM. Do 28. srpna ležely značky přímo
+     na desce a rozcestník tím měl tři plochy (tři boky) a jednu skupinu
+     bez plochy, ačkoliv ta jedna je celý obsah obrazovky. Plocha se
+     nedělá vlastním receptem: třída .material v HTML je týž výčet
+     nosníků skla jako lišta, karta a bok (etalon.css, SKLO_NOSNICI),
+     takže bráně kompozice nepřibývá ani jeden nový rádius (pořád dva)
+     ani jeden nový recept stínu (pořád dva). Změřeno.
+
+     KAŽDÁ ZNAČKA VLASTNÍ KARTIČKOU BY STÁLA PROXIMITU. Zkoušeno:
+     osmnáct malých ploch v mřížce má mezeru 16 proti vnitřnímu odsazení
+     12, tedy poměr 1,3, a rohatka drží na téhle obrazovce 1,5. Jedna
+     velká plocha kolem celé mřížky poměr nemění vůbec, protože značky
+     uvnitř nemají pozadí ani hranici a brána je za plochy nepočítá.
+     Nejtěsnější dvojice na desce zůstává bok proti boku, tedy mezera 24
+     proti odsazení 16, což je přesně 1,5; mřížka je od prvního boku 84
+     bodů (mezi nimi stojí řádek se zásadami soukromí), takže do minima
+     nemluví. Naměřeno preview/kompozice.js, 402, 1440 i 1920.
+
+     PLOCHA NEMÁ VÝPLŇ DO STRAN a je to počítané, ne líné. Buňka mřížky
+     se mezi telefonem a stolem musí shodovat na bod (preview/shoda.js,
+     pravidlo 3) a dnešních 177 je půlka obsahové šířky desky na 402
+     bez mezery. Výplň 16 do stran by na 402 srazila buňku na 161
+     a na stole by zůstalo 177, tedy rozpor. Odsazení k inkoustu nese
+     .q-polozka svou vlastní výplní 16 (knihovna.css), takže je stejně
+     dodržené a jen se neúčtuje dvakrát; táž úvaha jako u karty, která
+     je zároveň bokem (etalon.css, deska-bok.q-karta).
+
+     ŘÁDEK 48, NE 44, A MEZERA 16, NE 8. Obojí je krok žebříku
+     8/16/24/40/48/72 a obojí má měřený důvod. Devět řad po 44 s mezerou
+     8 dělalo mřížku 460 bodů vysokou a pás In the dock začínal na 725,
+     tedy 46 bodů nad hranou lišty doku na 771; z boku tak byla vidět
+     zaoblená hlava, popisek a jeden řádek a zbytek uřízla lišta. Přesně
+     na to si David stěžoval, a je to sporná dvojice, ne rolování samo:
+     lišta má vlastní zaoblenou plochu z téhož skla, takže dvě stejné
+     zaoblené hlavy 46 bodů od sebe vypadají jako rozbitá karta.
+
+     S 48 a 16 měří plocha 592 bodů a stojí od 168 do 760, tedy 11 bodů
+     nad lištou a celá nad ohybem; první bok začíná na 844, tedy 73 bodů
+     POD hranou lišty, a v klidu není vidět vůbec. Ohyb tím padne do
+     prázdna mezi plochou a lištou a neuřízne nic. Naměřeno na 402
+     na 874 nad sestavenou appkou. */
   .s-nabidka .mods {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 177px));
     column-gap: var(--s2);
-    row-gap: var(--s1);
+    row-gap: var(--s2);
+    padding: var(--s2) 0;
     margin-bottom: var(--s2);
+    /* PLOCHA JE ŠIROKÁ PŘESNĚ JAKO MŘÍŽKA. Dvě dráhy po 177 a mezera 16
+       dávají 370 bodů, což je na telefonu celá deska, ale na stole je
+       dráha desky 733 bodů široká, takže by plocha měla 363 bodů prázdna
+       napravo od poslední značky. Dokud mřížka plochu neměla, nebylo to
+       vidět; se sklem je z toho poloprázdná karta. Naměřeno na 1440
+       na 900.
+       fit-content, ne max-width: app.css dává každému přímému potomkovi
+       plochy max-width: var(--celo) selektorem s vyšší vahou, takže by
+       strop na šířce prohrál. Na width ten selektor nesahá. */
+    width: fit-content;
   }
+  /* Cíl pod prstem roste ze 44 na 48. Laťka dotyku je 44 (03-design.md,
+     Přístupnost bod 9) a tohle je jediná obrazovka, kde se na značky
+     míří palcem naslepo cestou odjinud, takže si čtyři body navíc
+     zaslouží. Osmačtyřicítka je krok žebříku, čtyřiačtyřicítka ne. */
+  .s-nabidka .mods .q-polozka { min-height: 48px; }
 
   /* Tlačítko modulu je jen průhledný obal se semantikou, kresbu nese
      .q-polozka uvnitř. Není to rozmar: build.py:236 hlídá opis nabídky
@@ -13437,50 +13603,108 @@ body.plochy::after { display: none; }
     z-index: 1;
   }
 
-  /* Vpravo v řádku nápovědy stojí vypínač Den a Noc s popiskem zdroje.
+  /* Vpravo v hlavě skupiny stojí vypínač Den a Noc s popiskem zdroje.
      Popisek je stejný drobný údaj jako v Settings: odkud se skin bere,
-     protože poloha knoflíku to sama neunese. Stojí pod vypínačem, ne
-     vedle něj: vedle by si s nápovědou rozdělil řádek tak, že by z ní
-     zbylo slovo na řádek. Šířky se skupina vzdává ve prospěch nápovědy
-     vlevo.
+     protože poloha knoflíku to sama neunese.
      PÁČKA JE PRYČ. Byl to předmět s vroubkovanou drážkou a gravírovanými
      kotouči slunce a měsíce, tedy skeuomorfismus, který doktrína
      20. srpna zrušila jmenovitě (Páčka se nahrazuje přepínačem). Stav
-     i zápis drží pořád táž jediná cesta v 50-system.js, mění se kresba. */
+     i zápis drží pořád táž jediná cesta v 50-system.js, mění se kresba.
+
+     POPISEK STOJÍ V ŘÁDKU ZA VYPÍNAČEM, NE VE SLOUPCI POD NÍM, a je to
+     náprava vady naměřené na 402 na 874. Ve sloupci měla skupina šířku
+     popisku, tedy 129 bodů proti 40 bodům kresby vypínače, a tu šířku
+     brala nápovědě vedle sebe: nápovědě zbylo 237 bodů, lámala se na
+     dva řádky a mezi ní a popiskem byly 4 body. V řádku měří skupina
+     40 plus 8 plus 109, tedy 157 bodů, a nápověda má o řádek níž celou
+     desku.
+
+     POŘADÍ JE VYPÍNAČ A ZA NÍM POPISEK, tedy popisek za ovládáním. Je
+     to výchozí pořadí MUI (FormControlLabel, labelPlacement end), takže
+     to není zdejší výmysl, a nese druhou věc: pravý okraj inkoustu.
+     Brána mezer měří, kde inkoust na desce končí proti obsahové šířce
+     (preview/mezery.js, využití), a na 402 to má být 386. Do 28. srpna
+     tam sahal ten rozbitý popisek pod vypínačem, takže využití vycházelo
+     100 procent z vady. Popisek za vypínačem tam sahá taky, ale ve
+     vlastním řádku a s odstupem 122 bodů od popisku skupiny (popisek
+     končí na 107, vypínač začíná na 229), tedy bez mačkání. S obráceným pořadím by inkoust končil na 338 a využití
+     spadlo na 95,7 procenta. Změřeno oběma způsoby.
+
+     Osm mezi vypínačem a popiskem, ne šest: šestka není krok žebříku
+     8, 16, 24, 40, 48, 72 a osmička je s1, tedy popisek k hodnotě,
+     což tahle dvojice je. */
   .s-nabidka .skinOvladani {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    /* Osm, ne šest: šestka není krok žebříku 8, 16, 24, 40, 48, 72
-       a osmička je s1, tedy popisek k hodnotě, což tahle dvojice je.
-       Skupina tím naroste o dva body a středy obou cílů se o ty dva body
-       rozestoupí, takže se ani pravidlo dotyku nezhorší. */
     gap: var(--s1);
     flex: none;
   }
   .s-nabidka .zdroj { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
-  /* Dva body zprava, aby cíl dotyku nevisel přes hranu plochy. Kresba
-     přepínače je 40 na 24, cíl 44 na 44 a dělá ho pseudoprvek přesahující
-     kresbu o dva body na každou stranu (knihovna.css). Plocha .stage se
-     vodorovně ořezává na hraně obsahu, takže by se přesah vypínače
-     stojícího u pravého kraje uřízl a prstu by zbylo 42 bodů místo 44.
-     Táž oprava jako v 13-nastaveni.html. */
-  .s-nabidka .skinOvladani .q-vypinac { margin-right: 2px; }
+  /* POPISEK SI V ŘÁDKU NESMÍ NECHAT PŘESAH DOLEVA. .tuk (níž) dává cíli
+     ťuknutí dvacet bodů výplně vlevo a stejný záporný okraj, aby se dal
+     popisek trefit prstem. Ve sloupci to nevadilo, v řádku ano: rámeček
+     popisku začínal na 257, kdežto cíl vypínače končí na 271, takže
+     popisek ležel přes posledních 14 bodů vypínače a bral je, protože
+     stojí v obrazovce za ním. Vypínači zbylo pod prstem 30 bodů ze 44.
+     Naměřeno na 402 na 874. Svislá výplň zůstává, ta drží popisku
+     jeho vlastních 50 bodů výšky; mizí jen ta vodorovná, a popisek má
+     na šířku 109 bodů textu, tedy laťku 44 splní i bez ní. */
+  .s-nabidka .skinOvladani .zdroj.tuk { padding-left: 0; margin-left: 0; }
+  /* DVA BODY ZPRAVA TU BÝVALY A UŽ NEJSOU POTŘEBA. Cíl vypínače dělá
+     pseudoprvek přesahující kresbu 40 na 24 o dva body na každou stranu
+     (knihovna.css, celkem 44 na 44) a plocha .stage se vodorovně
+     ořezává na hraně obsahu, takže vypínači stojícímu u pravého kraje
+     se přesah uřízl a prstu zbylo 42 bodů. Od 28. srpna u pravého kraje
+     nestojí: za ním je ještě popisek zdroje (viz .skinOvladani výš),
+     takže vypínač končí na 269, tedy 117 bodů před hranou obsahu,
+     a přesah má kam růst.
+     Kdyby se pořadí vrátilo, musí se vrátit i ty dva body. */
 
   /* V ÚPRAVĚ VYPÍNAČ NENÍ. Není to úklid, je to spor o body pod prstem.
      HOTOVO je popisek s cílem ťuknutí kolem sebe (.tuk výš), takže jeho
      rámeček sahá patnáct bodů POD řádek hlavičky, a vypínač si bere 44
      bodů kolem své dráhy vysoké 24 (.q-vypinac::after v knihovna.css).
-     Mezi hlavičkou a řádkem je krok s1, tedy osm bodů, takže se ty dva
-     cíle překrývají a vypínač je vyhrává, protože stojí v obrazovce za
-     ním. Doktrína (03-design.md, Přístupnost bod 9) žádá 44 bodů oběma,
-     a 44 bodů se nedá dát dvěma ovládáním na týchž bodech.
+     Mezi hlavičkou a řádkem pod ní je krok s1, tedy osm bodů, takže se
+     ty dva cíle překrývají a vypínač je vyhrává, protože stojí
+     v obrazovce za ním. Doktrína (03-design.md, Přístupnost bod 9) žádá
+     44 bodů oběma, a 44 bodů se nedá dát dvěma ovládáním na týchž
+     bodech.
 
      Odchází vypínač, ne HOTOVO, protože HOTOVO je jediná cesta z úpravy,
      kdežto skin je odsud pořád na dvě ťuknutí: úprava se opouští jedním
-     ťuknutím a na rozcestníku pod ním vypínač stojí. */
-  .s-nabidka [data-p="hlavicka"]:not([hidden]) ~ .skinRadek .skinOvladani {
-    display: none;
+     ťuknutím a na rozcestníku pod ním vypínač stojí.
+
+     Od 28. srpna to nedělá vlastní pravidlo: vypínač sedí v hlavě
+     skupiny .nabHlava a ta v úpravě zhasne celá (pravidlo úplně nahoře),
+     takže z dvou pravidel je jedno a odpověď zůstává stejná. */
+
+  /* BAREVNÁ PAPÁJA V DOKU, TÁŽ ZNAČKA JAKO NA ZAVADĚČI. app.js:380
+     překresluje lištu a medailonu do tváře vkládá <i class="logo">, tedy
+     JEDNOBAREVNOU MASKU: 28 na 28 bodů barvy --plocha-1 skrz masku
+     z --logo (etalon.css:3725). Na zavaděči přitom stojí táž součástka
+     s barevným SVG (build.py, START, funkce logo()), takže appka měla
+     na displeji dvě různé značky: bílý list na černém kotouči v liště
+     a barevnou papáju při startu. David to zakázal jmenovitě: žádné
+     jiné logo Papayai, jen to ze zavaděče.
+
+     Kreslí se tedy --logo-svg, a je to TÝŽ SOUBOR, ne druhá kresba:
+     etalon.css:332 nese preview/logo.svg jako data URI a po zahození
+     komentářů a bílých znaků se ty dva řetězce rovnají znak po znaku
+     (ověřeno porovnáním, ne odhadem).
+
+     PROČ POZADÍ A NE VLOŽENÉ SVG. Vložená kopie by narazila na tutéž
+     vadu, kterou popisuje zadání vlny 10 v oddílu 2: odkaz
+     fill="url(#papaya-flesh)" se v HTML řeší proti celému dokumentu,
+     takže by ukazoval na první kopii v souboru. Obrázek na pozadí je
+     vlastní dokument, přechody v něm se řeší uvnitř a barva vyjde bez
+     ohledu na to, kolikrát značka v sestavení stojí.
+
+     Maska se musí vypnout obě, s předponou i bez ní: kdyby zůstala,
+     vykousne z barevného obrázku svůj tvar a z papáje zbude silueta. */
+  .s-nabidka .dock .medallion .logo {
+    background: var(--logo-svg) center / contain no-repeat;
+    -webkit-mask: none;
+    mask: none;
   }
 
   /* Nabídka je otevřená, medailon je proto zamáčknutý do lůžka. */
@@ -13508,7 +13732,28 @@ body.plochy::after { display: none; }
         <button class="lbl tuk" data-akce="hotovo">Done</button>
       </div>
 
-      <!-- Jeden řádek pod hlavičkou, dvě možné věty a nikdy obě naráz.
+      <!-- HLAVA SKUPINY MODULY. Rozcestník je od 28. srpna čtyři skupiny,
+           z nichž tři (In the dock, Waiting, Keys) svůj popisek vždycky
+           měly a čtvrtá, tedy samotná mřížka značek, žádný. Popisek tady
+           není nadpis obrazovky, ten se 20. srpna zrušil schválně a nic
+           se nevrací; je to čtvrtý štítek ze čtyř, aby skupiny na desce
+           existovaly všechny stejně.
+           Vpravo v témže řádku stojí vypínač Den a Noc: dvě ťuknutí
+           odkudkoli přes medailon. Stav a zápis drží 50-system.js
+           (stavPacky, prehodPacku, skinPodleSystemu), ťuknutí na popisek
+           i podržení vypínače vrací skin pod systém. Opis je stav čerstvé
+           instalace: Den, podle systému. Popisek stojí VLEVO od vypínače,
+           proč, drží komentář u .skinOvladani ve stylu výš. -->
+      <div class="hstack between mt3 nabHlava">
+        <span class="lbl">All modules</span>
+        <div class="skinOvladani">
+          <button class="q-vypinac" role="switch" aria-checked="false"
+                  data-akce="packa" data-klic="tma" aria-label="Night skin"></button>
+          <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">follows the system</span>
+        </div>
+      </div>
+
+      <!-- Jeden řádek pod hlavou, dvě možné věty a nikdy obě naráz.
            Na rozcestníku nápověda říká, že podržení vede do úpravy (jinak
            by se to gesto nedalo objevit), a zhasne, jakmile člověk poprvé
            doopravdy přepne modul (naselUpravy): trvalý tutoriál je výplň,
@@ -13521,21 +13766,12 @@ body.plochy::after { display: none; }
            Věta je jedna pro obě zařízení. Do 20. srpna tu stály dvě,
            jedna se značkou .jen-telefon a druhá s .jen-stul, a brána
            shody na nich měřila jiný počet součástek na každé šířce.
-           Vpravo v témže řádku stojí vypínač Den a Noc: dvě ťuknutí
-           odkudkoli přes medailon. Stav a zápis drží 50-system.js
-           (stavPacky, prehodPacku, skinPodleSystemu), ťuknutí na popisek
-           i podržení vypínače vrací skin pod systém. Opis je stav čerstvé
-           instalace: Den, podle systému. -->
-      <div class="hstack between mt1 skinRadek">
-        <div class="grow">
-          <div class="txt dim" data-p="napoveda">Hold a row to switch modules on and off.</div>
-          <div class="txt dim" data-p="prazdno" hidden>Everything is off, a tap brings it back.</div>
-        </div>
-        <div class="skinOvladani">
-          <button class="q-vypinac" role="switch" aria-checked="false"
-                  data-akce="packa" data-klic="tma" aria-label="Night skin"></button>
-          <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">follows the system</span>
-        </div>
+           ŘÁDEK MÁ CELOU DESKU. Do 28. srpna si o něj vedle sebe říkal
+           vypínač skinu a věta se lámala na dva řádky v 237 bodech;
+           s celou šířkou 370 bodů se vejde na jeden. -->
+      <div class="mt1 skinRadek">
+        <div class="txt dim" data-p="napoveda">Hold a row to switch modules on and off.</div>
+        <div class="txt dim" data-p="prazdno" hidden>Everything is off, a tap brings it back.</div>
       </div>
 
       <!-- Klik bez délky vede do úpravy taky. Kdo neumí podržet, tedy
@@ -13543,11 +13779,11 @@ body.plochy::after { display: none; }
            nikdy. Tlačítko je holé, tedy MUI text button: cesta ke stavu
            obrazovky, ne akce, kvůli které se sem chodí. V úpravě zhasne
            atributem, protože už není kam vést. -->
-      <div class="mt2">
+      <div class="mt1 nabRada">
         <button class="q-btn holy" data-p="uprava" data-akce="uprava">Edit the menu</button>
       </div>
 
-      <div class="mods q-seznam mt2" data-p="mods">
+      <div class="mods material q-seznam mt2" data-p="mods">
 
         <button class="mod" data-go="prehled">
           <span class="q-polozka klik">
@@ -13756,7 +13992,7 @@ body.plochy::after { display: none; }
            a nejlevnější je 1920. Rozcestník laťku pěti os stejně nesplňuje
            ani bez odkazu (osm na 1440, šest na 1920) a srovnat to je práce
            na celé obrazovce, ne na jednom tlačítku. -->
-      <div>
+      <div class="nabRada">
         <button class="q-btn holy" type="button" data-go="soukromi">Privacy policy</button>
       </div>
 
@@ -13814,24 +14050,24 @@ body.plochy::after { display: none; }
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-36" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-36" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-36" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-36)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-36)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -13842,14 +14078,14 @@ body.plochy::after { display: none; }
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-36)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-36)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -13876,8 +14112,9 @@ body.plochy::after { display: none; }
      (docs/16-backlog.md, položka 12) Jobs pohlcuje Novou zakázku i Board,
      takže tahle obrazovka zůstává a stojí za to ji složit pořádně.
 
-     ČELO A TŘI BOKY. ČELO nese hlavičku, rytou čáru a jediný hlavní
-     seznam. Boky nesou kontext k němu a berou po jedné dráze
+     ČELO A TŘI BOKY. ČELO nese hlavičku, rytou čáru, hlavní seznam
+     a pod ním katalog toho, co se dá nabídnout. Boky nesou kontext
+     k seznamu a berou po jedné dráze
      (docs/20-upgrade.md, rozhodnutí 1), takže na 1920 stojí pět sloupců:
 
        By phase   rozpad ponku podle fáze, tedy z čeho je hlavní číslo
@@ -13887,6 +14124,15 @@ body.plochy::after { display: none; }
      Nic z toho není hlavní číslo, hlavní seznam ani hlavní akce
      obrazovky, takže to do BOKU patří. Fáze ani termíny se nepočítají
      podruhé, je to týž seznam nad nimi, jen sečtený.
+
+     KATALOG STOJÍ V ČELE, NE V BOKU, a je to rozhodnutí, ne zvyk. Bok
+     nese kontext k hlavnímu seznamu, kdežto katalog je druhé čtení téže
+     obrazovky: co se dá prodat, když na ponku nic neleží. Ťuká se na něj
+     a zakládá se z něj práce, takže by v jedné dráze o 270 bodech stál
+     s větou zalomenou na čtyři řádky. Navíc jsou boky téhle obrazovky
+     tři a čtvrtý by hustý tok vysypal do ČELA i tak (preview/app.css,
+     oddíl DESKA S JEDINOU BOKOVOU DRÁHOU: naměřená díra pod takovým
+     bokem byla 96,6 az 204,5 bodu).
      Mřížku rozdává preview/app.css podle značky .deska-bok, tady se
      rozvržení nepíše ani jedním řádkem: pod prahem 858 bodů šířky plochy
      spadne BOK pod ČELO sám a obrazovka je zase telefonní.
@@ -13987,6 +14233,11 @@ body.plochy::after { display: none; }
      tenhle fragment udělat nesmí. */
   .s-zakazky .q-btn:hover { border-radius: var(--r-m); }
 
+
+
+
+
+
   /* Prázdný filtr mizí docela. Kreslit ho smí jedině modul, a to jen
      tehdy, když na ponku leží práce víc lidí; přepínač, který nic
      nepřepíná, je šum. Drážka bez segmentů by po sobě nechala prázdné
@@ -14051,6 +14302,16 @@ body.plochy::after { display: none; }
      sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
      řádek bez následku. */
   .s-zakazky .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+
+  /* KATALOG JE ODSTAVEC, NE TABULKOVÝ ŘÁDEK. Popis služby je celá věta
+     přes dva řádky, kdežto .item .sub je jinde jednořádkový podřádek
+     zakázky se sraženou sazbou (výš .stav > .sub má dokonce nowrap).
+     Zděděný proklad 1,33 je pod laťkou 1,35 z preview/check.js a osm
+     těchhle vět je celé dnešní mačkání textu v appce, tedy 8 z 8.
+     Srovnává se na 1,45, tedy na tutéž hodnotu, jakou má o pár řádků výš
+     rytá věta boku: je to týž druh textu, souvislá věta k přečtení.
+     Nová hodnota prokladu na obrazovku nepřibývá, 1,45 tady už je. */
+  .s-zakazky [data-p="katalog"] .sub { line-height: 1.45; }
 </style>
 <div class="phone">
   <div class="screen s-zakazky" data-slot="zakazky">
@@ -14145,6 +14406,119 @@ body.plochy::after { display: none; }
         </div>
       </div>
 
+      <!-- KATALOG: CO SE DÁ NABÍDNOUT. Číselník, ne zakázky. Řádek tady
+           neříká, co se dělá, říká, co se dá prodat, a tím se od seznamu
+           nad sebou liší: nemá číslo, nemá klienta, nemá fázi ani částku.
+           Osm položek je celý druh práce, tedy týž klíč, který nese
+           sloupec typ u zakázky (supabase/migrations/0001_zaklad.sql:146,
+           volný text bez omezení, takže tenhle katalog žádnou migraci
+           nepotřebuje) a ceník v nastavení (preview/data.js:129, cenikOd).
+           Sedm klíčů už v appce je, LeadGen je osmý a nový. Klíč stojí
+           v data-typ, anglický popisek v textu: slovník drží TYP_EN
+           v preview/moduly/40-obchod.js:285 a překládá se popisek, ne
+           klíč. Odtud ta česká slova v atributech.
+
+           LEADGEN JE JEDNA Z OSMI, ne první a ne zvýrazněná. Je to služba
+           jako web nebo audit a appka ji umí dodat sobě samé (obrazovky
+           Radar, Outreach a Automation), takže to není slib do prázdna.
+
+           ANATOMIE JE TÁŽ JAKO U ŘÁDKU ZAKÁZKY, tedy .item s .txt a .sub.
+           Vlastní součástka by přinesla pátou velikost písma a osmý
+           proklad na obrazovku, která jich má čtyři a sedm (rohatka
+           v preview/kompozice.js, "zakazky" na 402: pism 4, prkl 7,
+           laťka je nejvýš šest u obojího). Iniciála tady není, takže text
+           katalogu začíná na téže svislici jako popisek a hlavní číslo
+           nad ním, ne na 44 bodech jako text zakázky.
+
+           CENA U ROHATKY KOMPOZICE JE ZNÁMÁ A ZMĚŘENÁ: pravidlo 3 na 1920
+           hlásí 13 os místo 5. Katalog za to nemůže. Prázdný blok o téže
+           výšce (560 bodů) vrací týchž 13 os, protože plocha Jobs měřila
+           bez něj 462 bodů, tedy se vešla do okna 900, a s ním se do něj
+           nevejde. Rolování si vezme druhý krok a inkoust viditelný ve
+           dvou krocích se do seznamu os započítá dvakrát: naměřeno na
+           tlačítkách Mine a Everyone, která jsou v ploše po jednom,
+           a přesto z nich vyjdou dvě osy. Zkoušeno pět, šest, sedm i osm
+           položek, odsazení řádku 12 i 8, pás na konci plochy místo za
+           seznamem a dvousloupcová mřížka: každá z těch podob hne jiným
+           číslem na jiné šířce a zelená není ani jedna, tedy tvarem
+           katalogu to není. Oprava patří do preview/kompozice.js, kde se
+           má inkoust před počítáním os odduplikovat po uzlech, ne se
+           sbírat z každého kroku rolování znovu. Fragment kvůli tomu tvar
+           nemění a bránu neumlčuje, viz zpráva.
+
+           ŤUKNUTÍM SE ZAKLÁDÁ PRÁCE TOHO DRUHU. data-go vede na Novou
+           zakázku už dneska, data-typ na ní zatím nikdo nečte: přednastavit
+           z něj volič Kind musí O.nova v preview/moduly/10-cas.js, viz
+           zpráva. Do té doby ťuk otevře prázdný formulář, což je pravda,
+           ne vada.
+
+           Kolik takové práce leží na ponku ani za kolik jde, tady
+           schválně není. Bylo by to číslo, které fragment nemá odkud mít
+           pravdivé, a vymyšlené číslo v ceníku jde rovnou do nabídky
+           klientovi (preview/data.js, cenikOd). -->
+      <div class="mt3">
+        <span class="lbl">What we do</span>
+        <div class="list" data-p="katalog">
+
+          <div class="item" data-go="nova" data-typ="Web">
+            <div>
+              <div class="txt">Web</div>
+              <div class="sub">A site or a landing page, from the first sketch to going live.</div>
+            </div>
+          </div>
+
+          <div class="item" data-go="nova" data-typ="App">
+            <div>
+              <div class="txt">App development</div>
+              <div class="sub">A phone or desktop app, priced only once its scope is known.</div>
+            </div>
+          </div>
+
+          <div class="item" data-go="nova" data-typ="Automatizace">
+            <div>
+              <div class="txt">Automation</div>
+              <div class="sub">Tools someone already uses, tied together so a routine job runs itself.</div>
+            </div>
+          </div>
+
+          <div class="item" data-go="nova" data-typ="Agent">
+            <div>
+              <div class="txt">Agent</div>
+              <div class="sub">An assistant that answers and sorts on its own, inside limits agreed upfront.</div>
+            </div>
+          </div>
+
+          <div class="item" data-go="nova" data-typ="LeadGen">
+            <div>
+              <div class="txt">LeadGen</div>
+              <div class="sub">Finding companies that fit the client and writing the first message to them.</div>
+            </div>
+          </div>
+
+          <div class="item" data-go="nova" data-typ="Reklamy">
+            <div>
+              <div class="txt">Ads</div>
+              <div class="sub">Campaigns run month to month, with a report on what they brought in.</div>
+            </div>
+          </div>
+
+          <div class="item" data-go="nova" data-typ="Audit">
+            <div>
+              <div class="txt">Audit</div>
+              <div class="sub">A read of what the client runs today, ending in a written recommendation.</div>
+            </div>
+          </div>
+
+          <div class="item" data-go="nova" data-typ="Školení">
+            <div>
+              <div class="txt">Training</div>
+              <div class="sub">A day with the people who will use it, so it keeps running without me.</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
       <!-- BOK 1: z čeho je hlavní číslo. Rozpad ponku podle fáze, tedy
            kolik práce leží kde a za kolik. Fáze, ve které nic není, se
            nevypisuje: osm řádků s nulami je tabulka konstant, ne stav
@@ -14229,24 +14603,24 @@ body.plochy::after { display: none; }
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-37" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-37" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-37" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-37)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-37)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -14257,14 +14631,14 @@ body.plochy::after { display: none; }
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-37)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-37)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -14631,24 +15005,24 @@ body.plochy::after { display: none; }
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-38" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-38" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-38" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-38)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-38)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -14659,14 +15033,14 @@ body.plochy::after { display: none; }
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-38)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-38)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -14723,10 +15097,27 @@ body.plochy::after { display: none; }
      sází absolutně proti .q-pole a .q-vyber vlastní nemá. Je to složení
      dvou součástek z knihovny, ne nová součástka.
 
+     POD VOLIČEM STOJÍ VĚTA Z KATALOGU. Katalog toho, co se dá nabídnout,
+     leží na Zakázkách (04-zakazky.html, pás What we do) a tady je z něj
+     vidět jediná položka: ta vybraná, popsaná jednou větou. Bez ní je
+     Kind osm cizích slov ("Automation", "Agent", "LeadGen") a člověk se
+     musí rozhodnout podle jména; s ní se rozhoduje podle toho, co se
+     dodává. Tvar je táž .q-pole-napoveda jako pod Klientem, protože je to
+     táž věc: odpověď k poli nad sebou. Ťuká se na ni a otvírá volič,
+     takže je to zároveň druhá cesta k témuž seznamu; data-akce="typ" už
+     obsluhuje O.nova v preview/moduly/10-cas.js, nový kód na to netřeba.
+
+     VĚTA SE ZATÍM SAMA NEMĚNÍ a je to druhá věc, která tu čeká na modul,
+     hned vedle schodů. Fragment nese větu k výchozímu typu, tedy k tomu,
+     se kterým se formulář otevírá; přepsat ji při každé volbě musí
+     nastavTyp() v 10-cas.js, viz zpráva. Slovník vět je číselník jako
+     TYPY samo, tedy patří k nim, ne sem.
+
      Klient s Typem a Odhad s Termínem stojí vedle sebe, aby se šest
      hodnot vešlo na plochu bez stlačování rozestupů. Dvojice se rovnají
-     podle horní hrany: pod Klientem visí ještě nápověda kartotéky, takže
-     na střed by pole Typu kleslo o kus níž než pole Klienta.
+     podle horní hrany: pod Klientem i pod Typem visí nápověda a každá je
+     jinak dlouhá (kartotéka jedna řádka, katalog dvě az tři), takže na
+     střed by jedno z těch dvou polí kleslo o kus níž než druhé.
      Klient se píše jménem. Když ho kartotéka zná, řekne to nápověda pod
      polem, když ne, založí se při uložení nový. Ťuknutím na nápovědu se
      vybírá z těch, které už tam jsou, takže se jméno nemusí psát podruhé.
@@ -14775,8 +15166,9 @@ body.plochy::after { display: none; }
      Do knihovny to patří k .q-vyber-vstup, viz zpráva. */
   .s-nova .q-vyber-vstup { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* Dvojice polí v jedné řádce se rovnají podle horní hrany, ne na střed.
-     Pod Klientem stojí ještě nápověda kartotéky, takže je jeho sloupec
-     vyšší, a na střed by pole Typu sjelo o kus níž než pole Klienta.
+     Pod Klientem i pod Typem stojí nápověda a obě jsou jinak vysoké
+     (kartotéka jedna řádka, věta z katalogu dvě az tři), takže na střed
+     by jedno z těch dvou polí sjelo o kus níž než druhé.
      Horní hrana polí je vodicí linka formuláře a ta musí být vodorovná.
      Výšku řádky to nemění, tu nese vyšší z obou sloupců tak jako tak. */
   .s-nova .hstack.between { align-items: flex-start; }
@@ -14873,6 +15265,7 @@ body.plochy::after { display: none; }
             </div>
             <span class="q-pole-popisek">Kind</span>
           </div>
+          <div class="q-pole-napoveda" data-p="typHint" data-akce="typ">Tools someone already uses, tied together so a routine job runs itself.</div>
         </div>
       </div>
 
@@ -14996,24 +15389,24 @@ body.plochy::after { display: none; }
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-39" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-39" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-39" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-39)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-39)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -15024,14 +15417,14 @@ body.plochy::after { display: none; }
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-39)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-39)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -15320,24 +15713,24 @@ body.plochy::after { display: none; }
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-40" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-40" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-40" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-40)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-40)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -15348,14 +15741,14 @@ body.plochy::after { display: none; }
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-40)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-40)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -15636,24 +16029,24 @@ body.plochy::after { display: none; }
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-41" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-41" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-41" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-41)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-41)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -15664,14 +16057,14 @@ body.plochy::after { display: none; }
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-41)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-41)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -16240,24 +16633,24 @@ body.plochy::after { display: none; }
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-42" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-42" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-42" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-42)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-42)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -16268,14 +16661,14 @@ body.plochy::after { display: none; }
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-42)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-42)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -16789,24 +17182,24 @@ body.plochy::after { display: none; }
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-43" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-43" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-43" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-43)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-43)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -16817,14 +17210,14 @@ body.plochy::after { display: none; }
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-43)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-43)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -17109,24 +17502,24 @@ body.plochy::after { display: none; }
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-44" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-44" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-44" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-44)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-44)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -17137,14 +17530,14 @@ body.plochy::after { display: none; }
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-44)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-44)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -17495,24 +17888,24 @@ body.plochy::after { display: none; }
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-45" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-45" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-45" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-45)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-45)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -17523,14 +17916,14 @@ body.plochy::after { display: none; }
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-45)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-45)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -18089,24 +18482,24 @@ body.plochy::after { display: none; }
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-46" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-46" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-46" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-46)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-46)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -18117,14 +18510,14 @@ body.plochy::after { display: none; }
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-46)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-46)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -18385,24 +18778,24 @@ body.plochy::after { display: none; }
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-47" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-47" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-47" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-47)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-47)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -18413,14 +18806,14 @@ body.plochy::after { display: none; }
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-47)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-47)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -18914,24 +19307,24 @@ body.plochy::after { display: none; }
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-48" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-48" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-48" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-48)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-48)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -18942,14 +19335,14 @@ body.plochy::after { display: none; }
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-48)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-48)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -19340,24 +19733,24 @@ body.plochy::after { display: none; }
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-49" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-49" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-49" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-49)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-49)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -19368,14 +19761,14 @@ body.plochy::after { display: none; }
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-49)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-49)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -19691,24 +20084,24 @@ body.plochy::after { display: none; }
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-50" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-50" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-50" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-50)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-50)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -19719,14 +20112,14 @@ body.plochy::after { display: none; }
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-50)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-50)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -20259,24 +20652,24 @@ body.plochy::after { display: none; }
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-51" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-51" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-51" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-51)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-51)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -20287,14 +20680,14 @@ body.plochy::after { display: none; }
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-51)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-51)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -20912,24 +21305,24 @@ __|</pre>
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-52" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-52" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-52" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-52)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-52)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -20940,14 +21333,14 @@ __|</pre>
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-52)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-52)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -21383,24 +21776,24 @@ dsak.tech</div>
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-53" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-53" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-53" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-53)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-53)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -21411,14 +21804,14 @@ dsak.tech</div>
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-53)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-53)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -21758,24 +22151,24 @@ dsak.tech</div>
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-54" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-54" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-54" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-54)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-54)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -21786,14 +22179,14 @@ dsak.tech</div>
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-54)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-54)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -22345,24 +22738,24 @@ dsak.tech</div>
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-55" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-55" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-55" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-55)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-55)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -22373,14 +22766,14 @@ dsak.tech</div>
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-55)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-55)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -22555,24 +22948,24 @@ dsak.tech</div>
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-56" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-56" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-56" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-56)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-56)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -22583,14 +22976,14 @@ dsak.tech</div>
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-56)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-56)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -22944,24 +23337,24 @@ dsak.tech</div>
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-57" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-57" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-57" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-57)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-57)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -22972,14 +23365,14 @@ dsak.tech</div>
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-57)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-57)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -23214,24 +23607,24 @@ dsak.tech</div>
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-58" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-58" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-58" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-58)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-58)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -23242,14 +23635,14 @@ dsak.tech</div>
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-58)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-58)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -23549,24 +23942,24 @@ dsak.tech</div>
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-59" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-59" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-59" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-59)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-59)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -23577,14 +23970,14 @@ dsak.tech</div>
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-59)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-59)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -24342,24 +24735,24 @@ INVOICES ISSUED
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-60" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-60" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-60" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-60)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-60)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -24370,14 +24763,14 @@ INVOICES ISSUED
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-60)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-60)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -24654,24 +25047,24 @@ INVOICES ISSUED
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-61" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-61" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-61" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-61)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-61)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -24682,14 +25075,14 @@ INVOICES ISSUED
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-61)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-61)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -25497,24 +25890,24 @@ INVOICES ISSUED
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-62" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-62" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-62" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-62)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-62)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -25525,14 +25918,14 @@ INVOICES ISSUED
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-62)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-62)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -25925,24 +26318,24 @@ INVOICES ISSUED
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-63" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-63" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-63" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-63)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-63)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -25953,14 +26346,14 @@ INVOICES ISSUED
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-63)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-63)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -26944,24 +27337,24 @@ INVOICES ISSUED
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-64" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-64" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-64" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-64)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-64)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -26972,14 +27365,14 @@ INVOICES ISSUED
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-64)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-64)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -26994,8 +27387,10 @@ INVOICES ISSUED
 <p class="slot-cap">Data and backup</p>
 </div>
 <div class="phone-slot">
-<div class="ram"><!-- Settings, česky nastavení. Jeden otevřený oddíl a šest rozbalovacích
-     bloků, řádky dělí vlasová linka.
+<div class="ram"><!-- Settings, česky nastavení. Jeden otevřený oddíl a osm rozbalovacích
+     bloků, řádky dělí vlasová linka. Do 28. srpna jich tu bylo sedm
+     a tahle věta mluvila o šesti; osmým je Synchronizace z vlny 10
+     a číslo je přepočítané, ne opsané.
 
      ŠUPLÍK JE OD 20. SRPNA HARMONIKA. Byl to šuplík s vyfrézovanou
      rukojetí, tedy předmět, který se táhne; doktrína ho nahrazuje
@@ -27035,7 +27430,7 @@ INVOICES ISSUED
      Data a zálohu, Připojení a První spuštění. Na desce zůstal jediný
      otevřený oddíl, Peníze a odtok, tedy to, na čem stojí runway;
      všechno ostatní je zavřená harmonika: Ceník, Lidé, Přístroj, Lišta,
-     Data a záloha a Připojení. První spuštění je celoobrazovkový
+     Data a záloha, Synchronizace a Připojení. První spuštění je celoobrazovkový
      okamžik, ne blok: je to uvedení přístroje do provozu, běží jednou
      a lišta na něm není.
      Data a záloha jsou uvnitř celá, i s nevratným tlačítkem a jeho
@@ -27055,7 +27450,8 @@ INVOICES ISSUED
      jen mezera s2, která je k nerozeznání od rytmu řádků uvnitř seznamu,
      a hierarchii má nést typografie.
      Do rozbalovacích bloků patří to, co se nastaví jednou: ceník, lidé,
-     přístroj, obsazení lišty, data se zálohou a připojení k GitHubu,
+     přístroj, obsazení lišty, data se zálohou, stav synchronizace
+     a připojení k GitHubu,
      v pořadí podle toho, jak často se na ně sahá.
      BLOK SE JMENOVAL SAZBY a nahoře v něm stálo pole s hodinovkou.
      David hodinovku škrtl 20. srpna a blok se tím jmenuje podle toho,
@@ -27674,6 +28070,89 @@ INVOICES ISSUED
       </div>
 
       <!-- ============================================================
+           SYNCHRONIZACE, blok mezi daty a připojením
+           Vlna 10, oddíl 1, Davidova nahlášená vada: na stole vidí jiná
+           data než na telefonu, přestože je přihlášený týmž účtem.
+
+           PROČ TO STOJÍ ZROVNA TADY. Synchronizace v appce je
+           (preview/sklad.js), ale jestli DOOPRAVDY JEDE, se do 28. srpna
+           nedalo zjistit odnikud: jediné číslo o ní, značka _sklad.kdy,
+           se nikde nekreslilo. Přístroj, který se přihlásil a nikdy
+           nerozhodl první srovnání, se proto tvářil úplně stejně jako
+           přístroj srovnaný, a rozdíl mezi nimi je celá Davidova vada.
+           Blok sedí vedle Dat a zálohy, protože odpovídá na tutéž otázku
+           o jinou kopii: kde ta data jsou.
+
+           BLOK JE SCHOVANÝ, DOKUD HO NĚKDO NENAPLNÍ. Kreslí ho
+           preview/sync.js a ten hidden sundá; sestavení bez skladu nebo
+           bez účtu (galerie, zkoušky) ho nechá schovaný, protože rámeček
+           se čtyřmi nulami, který nemá kdo naplnit, je horší než žádný.
+           Značky data-p a data-akce musí sedět na bod, čte je sync.js.
+           ============================================================ -->
+      <div class="drawer q-harmonika" id="nast-sync" data-p="syncBlok" hidden>
+        <button class="uchop q-harmonika-hlava" aria-controls="nast-sync-obsah">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.7 5.7"/><path d="M4 12a8 8 0 0 1 13.7-5.7"/><path d="M17.5 3v3.5H14"/><path d="M6.5 21v-3.5H10"/></svg>
+          <span class="nm" id="nast-sync-nm" data-p="syncPopis">Sync, never synced</span>
+          <i class="sipka"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></i>
+        </button>
+        <div class="obsah q-harmonika-telo" id="nast-sync-obsah" role="region" aria-labelledby="nast-sync-nm">
+          <div class="vnitrek">
+          <div class="list tight">
+            <div class="row">
+              <span class="k">State</span>
+              <span class="v"><span class="q-chip mala" data-p="syncChip"><i class="tecka"></i><span data-p="syncStav">never synced</span></span></span>
+            </div>
+            <div class="row">
+              <span class="k">Last sync</span>
+              <span class="v muted" data-p="syncKdy">never</span>
+            </div>
+            <!-- Dvě čísla, ne jedno: "šlo to ven" a "přišlo to zpátky"
+                 jsou dvě různé poruchy a jedno číslo by je slepilo. -->
+            <div class="row">
+              <span class="k">Sent up</span>
+              <span class="v tab" data-p="syncNahoru">0</span>
+            </div>
+            <div class="row">
+              <span class="k">Came back</span>
+              <span class="v tab" data-p="syncDolu">0</span>
+            </div>
+            <div class="row">
+              <span class="k">Waiting to send</span>
+              <span class="v tab" data-p="syncCeka">0</span>
+            </div>
+          </div>
+          <div class="center mt2">
+            <button class="q-btn plny akcent" type="button" data-akce="syncTed">Sync now</button>
+          </div>
+          <!-- Výsledek posledního kola. Prázdné hlášení nechce řádek,
+               proto je schované; píše ho sync.js. -->
+          <div class="q-alert varovani mt2" data-p="syncBox" hidden>
+            <span class="znak" aria-hidden="true">!</span>
+            <span class="telo" data-p="syncVeta" role="status"></span>
+          </div>
+          <!-- CESTA K ROZHODNUTÍ, ne rozhodnutí samo. Nabídka tří cest
+               prvního srovnání bydlí na obrazovce Sign in
+               (moduly/74-ucet.js) a věta výš na ni umí jen ukázat
+               slovem. Kdo tam nedojde, ten se nesrovná: závora prvního
+               srovnání drží sklad zavřený, dokud se nerozhodne, takže
+               samotná věta bez tohohle řádku nechá dva přístroje
+               napořád rozejité.
+               Odkrývá se JEDINÉ s tou jednou větou (sync.js, příznak
+               posledniCesta), protože jindy nemá kam poslat. Volbu za
+               člověka nedělá ani tenhle řádek, jen otevře obrazovku,
+               kde ji udělá sám: přepsat cizí zařízení potichu je horší
+               než nesynchronizovat. -->
+          <div class="center mt2" data-p="syncCesta" hidden>
+            <button class="q-btn" type="button" data-go="prihlaseni">Open Sign in</button>
+          </div>
+          <div class="pod mt1">Data go to your database only, and only while
+            you are signed in. Without an account the app keeps working and
+            nothing leaves this device.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
            PŘIPOJENÍ, šestý blok
            Settings Připojení pohltil, ale FORMULÁŘ SEM NEJDE. Souhlas
            s tím, co odejde ven, a pole na token stojí na vlastní
@@ -27855,24 +28334,24 @@ INVOICES ISSUED
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-65" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-65" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-65" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-65)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-65)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -27883,14 +28362,14 @@ INVOICES ISSUED
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-65)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-65)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -28219,24 +28698,24 @@ INVOICES ISSUED
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-66" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-66" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-66" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-66)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-66)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -28247,14 +28726,14 @@ INVOICES ISSUED
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-66)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-66)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>
@@ -29555,24 +30034,24 @@ __|</pre>
        papája: dužina od medové po sytou oranžovou, listy zelené.
        Vektor, žádný text, žádný odlesk kromě jedné jemné výseve. -->
   <defs>
-    <linearGradient id="papaya-flesh" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-flesh-67" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFC15E"/>
       <stop offset="0.55" stop-color="#FF9F1C"/>
       <stop offset="1" stop-color="#F77F00"/>
     </linearGradient>
-    <linearGradient id="papaya-leaf" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="papaya-leaf-67" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#74C69D"/>
       <stop offset="1" stop-color="#2D6A4F"/>
     </linearGradient>
-    <radialGradient id="papaya-glow" cx="0.38" cy="0.30" r="0.75">
+    <radialGradient id="papaya-glow-67" cx="0.38" cy="0.30" r="0.75">
       <stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>
       <stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
   <!-- Listy: dvojice zrcadlově kolem osy, stopka uprostřed. -->
-  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf)"/>
-  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf)"/>
+  <path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-67)"/>
+  <path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-67)"/>
 
   <!-- Stopka. -->
   <rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>
@@ -29583,14 +30062,14 @@ __|</pre>
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-flesh)"/>
+        fill="url(#papaya-flesh-67)"/>
   <!-- Světelná výsev zleva nahoře, jediná, jemná. -->
   <path d="M48 15
            C 67 15 81 32 81 55
            C 81 75 67 89 48 89
            C 29 89 15 75 15 55
            C 15 32 29 15 48 15 Z"
-        fill="url(#papaya-glow)"/>
+        fill="url(#papaya-glow-67)"/>
   <!-- Semínka: tři, v ose, jako pohled na řez. V malé velikosti zmizí
        do textury, ve velké řeknou "papaja" bez slov. -->
   <circle cx="48" cy="46" r="2.6" fill="#5D4037"/>

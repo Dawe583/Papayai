@@ -10,11 +10,17 @@
      počet se kreslil jako malé číslo v rohu vlastní kresbou a stav
      modulu jako písmeno I nebo O.
 
-     DRÁHY ZŮSTÁVAJÍ DVĚ. Deset položek pod sebou po 44 bodech je 440
-     a v rámečku galerie to přeteklo o 140 bodů, takže by se rozcestník
-     musel rolovat, aby se došlo na Settings; ve dvou drahách stojí
-     252 bodů. Dráhy jsou dvě na obou zařízeních, tedy nejde o povrch,
-     ale o rozvržení, a to se lišit smí i podle doktríny.
+     DRÁHY ZŮSTÁVAJÍ DVĚ. Modulů je dneska osmnáct a pod sebou po 48
+     bodech s mezerou 16 by stály 1136 bodů, tedy víc, než měří celá
+     plocha telefonu (747 bodů na 402 na 874). Ve dvou drahách je z toho
+     592 bodů a mřížka se vejde nad ohyb celá. Dráhy jsou dvě na obou
+     zařízeních, tedy nejde o povrch, ale o rozvržení, a to se lišit
+     smí i podle doktríny.
+
+     OD 28. SRPNA JE MŘÍŽKA PLOCHA, ne holý seznam na desce, a nad ní
+     stojí popisek skupiny. Rozcestník tím má čtyři skupiny se stejnou
+     stavbou (popisek a pod ním plocha) místo tří a jedné holé; proč
+     a za kolik, drží komentáře u .mods a .nabHlava ve stylu níž.
 
      U ikony stojí počet věcí, které v modulu čekají, a nese ho jen modul,
      který opravdu něco má. Nula se nepíše, prázdno je stav, ne číslo.
@@ -87,21 +93,66 @@
      táž obrazovka jako dosud, ne rozbitá. */
   .s-nabidka .stage > div:has(> [data-p="uprava"][hidden]) { display: none; }
 
-  /* Rytmus mezer: první prvek pod stavovým řádkem dostává krok s3.
-     Na rozcestníku je hlavička schovaná a první stojí řádek nápovědy
-     s páčkou skinu, v úpravě je první hlavička (mt3) a řádek drží s1
-     pod ní, proto nemůže mít s3 natvrdo ve třídě. */
-  .s-nabidka [data-p="hlavicka"][hidden] + .skinRadek { margin-top: var(--s3); }
+  /* HLAVA SKUPINY MODULY. Rozcestník má od 28. srpna čtyři skupiny
+     (Moduly, In the dock, Waiting, Keys) a do té doby nesly popisek jen
+     tři z nich: mřížka značek stála holá, bez jména i bez plochy.
+     Naměřeno na 402 na 874 před zásahem: tři popisky .lbl a k nim tři
+     plochy, čtvrtá skupina žádný popisek a žádnou plochu. Popisek tady
+     tedy není nadpis obrazovky (ten se 20. srpna zrušil schválně, viz
+     komentář u hlavičky níž), je to čtvrtý štítek ze čtyř.
 
-  /* Deset položek ve dvou drahách. Deset se dvěma dělí beze zbytku, tedy
-     pět řad, a žádná položka nezbývá sama u kraje.
+     Vypínač Den a Noc stojí v témže řádku vpravo. Do 28. srpna stál
+     v řádku nápovědy a bral jí šířku: nápověda měřila 237 bodů a lámala
+     se na dva řádky, popisek zdroje 129 bodů stál od ní 4 body a končil
+     přesně na hraně obsahu. Sloupec (vypínač nad popiskem) je tím na
+     vině: popisek je třikrát širší než kresba vypínače, takže skupina
+     měla šířku popisku, ne vypínače. V řádku vedle sebe měří skupina
+     40 plus 8 plus 109, tedy 157 bodů, a nápovědě zbude celá deska,
+     tedy 370 bodů, na kterých se vejde na jeden řádek.
 
-     PROČ DVĚ DRÁHY A NE JEDNA. Zkoušeno obojí a rozhodlo měření: deset
-     řádků pod sebou po 44 bodech je 440 a s řádkem nápovědy a tlačítkem
-     úpravy přeteklo v rámečku galerie o 140 bodů, tedy rozcestník by se
-     musel rolovat, aby se došlo na Settings. Dvě dráhy stojí 252 bodů
-     a vejdou se i do rámečku. Je to rozvržení, ne povrch: položka má na
-     obou drahách tutéž výšku, tutéž ikonu i týž odznak, takže pravidlo
+     V ÚPRAVĚ CELÁ HLAVA ZHASNE. Hlavička úpravy nese jméno stavu i cestu
+     z něj, tedy říká totéž místo v řádku, a vypínač v úpravě odchází
+     z důvodu, který drží komentář u .q-vypinac níž (spor o body pod
+     prstem s tlačítkem HOTOVO). Jedno pravidlo místo dvou. */
+  .s-nabidka [data-p="hlavicka"]:not([hidden]) ~ .nabHlava { display: none; }
+
+  /* DVĚ SVISLICE, NE TŘI: 16 pro text ležící na desce, 32 pro text uvnitř
+     plochy. Do 28. srpna byly tři a třetí nedávala smysl: popisek
+     a nápověda začínaly na 16 (holý blok), popisky obou holých tlačítek
+     na 24 (blok na 16 plus vlastní výplň .q-btn.holy 8) a řádky boků
+     i značky v mřížce na 32 (blok na 16 plus výplň plochy 16). Osa je
+     HODNOTA x, na které stojí aspoň dva kusy inkoustu, takže ta 24 byla
+     celá osa navíc za dvě tlačítka.
+
+     Tlačítka se srovnávají na 16, tedy k textu na desce, ne k textu
+     v ploše: leží na desce jako popisek a nápověda, ne uvnitř karty.
+     Sjednotit VŠECHNO na jednu svislici nejde: 32 uvnitř plochy je její
+     vnitřní odsazení, tedy druhá půlka pravidla proximity (mezera 24
+     ku odsazení 16 je přesně 1,5), a brát ho by shodilo pravidlo 1.
+
+     Vyrovnává se ZÁPORNÝM OKRAJEM NA TLAČÍTKU, ne výplní obalu, a má to
+     dva měřené důvody. Za prvé si tlačítko nechá svou výplň, takže
+     pilulka najetí kolem popisku zůstane symetrická (MUI to u textových
+     tlačítek na hraně nádoby řeší stejně). Za druhé si OBAL nechá svůj
+     obdélník na 16: kdyby se posunul on, vypadl by z hlavní dráhy
+     plochy, kterou brána kompozice hledá jako nejmenší x, a díra mezi
+     bloky by se počítala jen přes plochu mřížky a boky. Osm bodů, které
+     tlačítko přesahuje doleva, plocha ořízne; v levém přetečení není
+     v LTR co rolovat, takže to nestojí ani bod vodorovného přetečení
+     (změřeno preview/stul.js, přetečení nula na pěti šířkách).
+
+     Naměřeno na 402 na 874: osy 8 před srovnáním, 7 po něm. */
+  .s-nabidka .nabRada .q-btn.holy { margin-inline-start: calc(var(--s1) * -1); }
+
+  /* Osmnáct položek ve dvou drahách. Osmnáct se dvěma dělí beze zbytku,
+     tedy devět řad, a žádná položka nezbývá sama u kraje.
+
+     PROČ DVĚ DRÁHY A NE JEDNA. Zkoušeno obojí a rozhodlo měření:
+     osmnáct řádků pod sebou po 48 bodech s mezerou 16 je 1136 bodů,
+     zatímco plocha telefonu má 747, tedy rozcestník by se musel
+     rolovat i jen kvůli mřížce. Dvě dráhy stojí 592 bodů a vejdou se
+     nad ohyb celé. Je to rozvržení, ne povrch: položka má na obou
+     drahách tutéž výšku, tutéž ikonu i týž odznak, takže pravidlo
      o shodě zařízení drží (03-design.md, Rozvržení se lišit SMÍ).
 
      Body zlomu tu byly do 20. srpna dva (360 na tři sloupce, 900 na
@@ -128,13 +179,70 @@
      každému přímému potomkovi plochy max-width: var(--celo) selektorem
      s vyšší vahou, takže by ho přebil a buňka by na stole zase měřila
      274 bodů. Změřeno. */
+  /* MŘÍŽKA JE PLOCHA, NE HOLÝ SEZNAM. Do 28. srpna ležely značky přímo
+     na desce a rozcestník tím měl tři plochy (tři boky) a jednu skupinu
+     bez plochy, ačkoliv ta jedna je celý obsah obrazovky. Plocha se
+     nedělá vlastním receptem: třída .material v HTML je týž výčet
+     nosníků skla jako lišta, karta a bok (etalon.css, SKLO_NOSNICI),
+     takže bráně kompozice nepřibývá ani jeden nový rádius (pořád dva)
+     ani jeden nový recept stínu (pořád dva). Změřeno.
+
+     KAŽDÁ ZNAČKA VLASTNÍ KARTIČKOU BY STÁLA PROXIMITU. Zkoušeno:
+     osmnáct malých ploch v mřížce má mezeru 16 proti vnitřnímu odsazení
+     12, tedy poměr 1,3, a rohatka drží na téhle obrazovce 1,5. Jedna
+     velká plocha kolem celé mřížky poměr nemění vůbec, protože značky
+     uvnitř nemají pozadí ani hranici a brána je za plochy nepočítá.
+     Nejtěsnější dvojice na desce zůstává bok proti boku, tedy mezera 24
+     proti odsazení 16, což je přesně 1,5; mřížka je od prvního boku 84
+     bodů (mezi nimi stojí řádek se zásadami soukromí), takže do minima
+     nemluví. Naměřeno preview/kompozice.js, 402, 1440 i 1920.
+
+     PLOCHA NEMÁ VÝPLŇ DO STRAN a je to počítané, ne líné. Buňka mřížky
+     se mezi telefonem a stolem musí shodovat na bod (preview/shoda.js,
+     pravidlo 3) a dnešních 177 je půlka obsahové šířky desky na 402
+     bez mezery. Výplň 16 do stran by na 402 srazila buňku na 161
+     a na stole by zůstalo 177, tedy rozpor. Odsazení k inkoustu nese
+     .q-polozka svou vlastní výplní 16 (knihovna.css), takže je stejně
+     dodržené a jen se neúčtuje dvakrát; táž úvaha jako u karty, která
+     je zároveň bokem (etalon.css, deska-bok.q-karta).
+
+     ŘÁDEK 48, NE 44, A MEZERA 16, NE 8. Obojí je krok žebříku
+     8/16/24/40/48/72 a obojí má měřený důvod. Devět řad po 44 s mezerou
+     8 dělalo mřížku 460 bodů vysokou a pás In the dock začínal na 725,
+     tedy 46 bodů nad hranou lišty doku na 771; z boku tak byla vidět
+     zaoblená hlava, popisek a jeden řádek a zbytek uřízla lišta. Přesně
+     na to si David stěžoval, a je to sporná dvojice, ne rolování samo:
+     lišta má vlastní zaoblenou plochu z téhož skla, takže dvě stejné
+     zaoblené hlavy 46 bodů od sebe vypadají jako rozbitá karta.
+
+     S 48 a 16 měří plocha 592 bodů a stojí od 168 do 760, tedy 11 bodů
+     nad lištou a celá nad ohybem; první bok začíná na 844, tedy 73 bodů
+     POD hranou lišty, a v klidu není vidět vůbec. Ohyb tím padne do
+     prázdna mezi plochou a lištou a neuřízne nic. Naměřeno na 402
+     na 874 nad sestavenou appkou. */
   .s-nabidka .mods {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 177px));
     column-gap: var(--s2);
-    row-gap: var(--s1);
+    row-gap: var(--s2);
+    padding: var(--s2) 0;
     margin-bottom: var(--s2);
+    /* PLOCHA JE ŠIROKÁ PŘESNĚ JAKO MŘÍŽKA. Dvě dráhy po 177 a mezera 16
+       dávají 370 bodů, což je na telefonu celá deska, ale na stole je
+       dráha desky 733 bodů široká, takže by plocha měla 363 bodů prázdna
+       napravo od poslední značky. Dokud mřížka plochu neměla, nebylo to
+       vidět; se sklem je z toho poloprázdná karta. Naměřeno na 1440
+       na 900.
+       fit-content, ne max-width: app.css dává každému přímému potomkovi
+       plochy max-width: var(--celo) selektorem s vyšší vahou, takže by
+       strop na šířce prohrál. Na width ten selektor nesahá. */
+    width: fit-content;
   }
+  /* Cíl pod prstem roste ze 44 na 48. Laťka dotyku je 44 (03-design.md,
+     Přístupnost bod 9) a tohle je jediná obrazovka, kde se na značky
+     míří palcem naslepo cestou odjinud, takže si čtyři body navíc
+     zaslouží. Osmačtyřicítka je krok žebříku, čtyřiačtyřicítka ne. */
+  .s-nabidka .mods .q-polozka { min-height: 48px; }
 
   /* Tlačítko modulu je jen průhledný obal se semantikou, kresbu nese
      .q-polozka uvnitř. Není to rozmar: build.py:236 hlídá opis nabídky
@@ -216,50 +324,108 @@
     z-index: 1;
   }
 
-  /* Vpravo v řádku nápovědy stojí vypínač Den a Noc s popiskem zdroje.
+  /* Vpravo v hlavě skupiny stojí vypínač Den a Noc s popiskem zdroje.
      Popisek je stejný drobný údaj jako v Settings: odkud se skin bere,
-     protože poloha knoflíku to sama neunese. Stojí pod vypínačem, ne
-     vedle něj: vedle by si s nápovědou rozdělil řádek tak, že by z ní
-     zbylo slovo na řádek. Šířky se skupina vzdává ve prospěch nápovědy
-     vlevo.
+     protože poloha knoflíku to sama neunese.
      PÁČKA JE PRYČ. Byl to předmět s vroubkovanou drážkou a gravírovanými
      kotouči slunce a měsíce, tedy skeuomorfismus, který doktrína
      20. srpna zrušila jmenovitě (Páčka se nahrazuje přepínačem). Stav
-     i zápis drží pořád táž jediná cesta v 50-system.js, mění se kresba. */
+     i zápis drží pořád táž jediná cesta v 50-system.js, mění se kresba.
+
+     POPISEK STOJÍ V ŘÁDKU ZA VYPÍNAČEM, NE VE SLOUPCI POD NÍM, a je to
+     náprava vady naměřené na 402 na 874. Ve sloupci měla skupina šířku
+     popisku, tedy 129 bodů proti 40 bodům kresby vypínače, a tu šířku
+     brala nápovědě vedle sebe: nápovědě zbylo 237 bodů, lámala se na
+     dva řádky a mezi ní a popiskem byly 4 body. V řádku měří skupina
+     40 plus 8 plus 109, tedy 157 bodů, a nápověda má o řádek níž celou
+     desku.
+
+     POŘADÍ JE VYPÍNAČ A ZA NÍM POPISEK, tedy popisek za ovládáním. Je
+     to výchozí pořadí MUI (FormControlLabel, labelPlacement end), takže
+     to není zdejší výmysl, a nese druhou věc: pravý okraj inkoustu.
+     Brána mezer měří, kde inkoust na desce končí proti obsahové šířce
+     (preview/mezery.js, využití), a na 402 to má být 386. Do 28. srpna
+     tam sahal ten rozbitý popisek pod vypínačem, takže využití vycházelo
+     100 procent z vady. Popisek za vypínačem tam sahá taky, ale ve
+     vlastním řádku a s odstupem 122 bodů od popisku skupiny (popisek
+     končí na 107, vypínač začíná na 229), tedy bez mačkání. S obráceným pořadím by inkoust končil na 338 a využití
+     spadlo na 95,7 procenta. Změřeno oběma způsoby.
+
+     Osm mezi vypínačem a popiskem, ne šest: šestka není krok žebříku
+     8, 16, 24, 40, 48, 72 a osmička je s1, tedy popisek k hodnotě,
+     což tahle dvojice je. */
   .s-nabidka .skinOvladani {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    /* Osm, ne šest: šestka není krok žebříku 8, 16, 24, 40, 48, 72
-       a osmička je s1, tedy popisek k hodnotě, což tahle dvojice je.
-       Skupina tím naroste o dva body a středy obou cílů se o ty dva body
-       rozestoupí, takže se ani pravidlo dotyku nezhorší. */
     gap: var(--s1);
     flex: none;
   }
   .s-nabidka .zdroj { font-size: var(--t6); line-height: var(--t6-lh); color: var(--ink-3); }
-  /* Dva body zprava, aby cíl dotyku nevisel přes hranu plochy. Kresba
-     přepínače je 40 na 24, cíl 44 na 44 a dělá ho pseudoprvek přesahující
-     kresbu o dva body na každou stranu (knihovna.css). Plocha .stage se
-     vodorovně ořezává na hraně obsahu, takže by se přesah vypínače
-     stojícího u pravého kraje uřízl a prstu by zbylo 42 bodů místo 44.
-     Táž oprava jako v 13-nastaveni.html. */
-  .s-nabidka .skinOvladani .q-vypinac { margin-right: 2px; }
+  /* POPISEK SI V ŘÁDKU NESMÍ NECHAT PŘESAH DOLEVA. .tuk (níž) dává cíli
+     ťuknutí dvacet bodů výplně vlevo a stejný záporný okraj, aby se dal
+     popisek trefit prstem. Ve sloupci to nevadilo, v řádku ano: rámeček
+     popisku začínal na 257, kdežto cíl vypínače končí na 271, takže
+     popisek ležel přes posledních 14 bodů vypínače a bral je, protože
+     stojí v obrazovce za ním. Vypínači zbylo pod prstem 30 bodů ze 44.
+     Naměřeno na 402 na 874. Svislá výplň zůstává, ta drží popisku
+     jeho vlastních 50 bodů výšky; mizí jen ta vodorovná, a popisek má
+     na šířku 109 bodů textu, tedy laťku 44 splní i bez ní. */
+  .s-nabidka .skinOvladani .zdroj.tuk { padding-left: 0; margin-left: 0; }
+  /* DVA BODY ZPRAVA TU BÝVALY A UŽ NEJSOU POTŘEBA. Cíl vypínače dělá
+     pseudoprvek přesahující kresbu 40 na 24 o dva body na každou stranu
+     (knihovna.css, celkem 44 na 44) a plocha .stage se vodorovně
+     ořezává na hraně obsahu, takže vypínači stojícímu u pravého kraje
+     se přesah uřízl a prstu zbylo 42 bodů. Od 28. srpna u pravého kraje
+     nestojí: za ním je ještě popisek zdroje (viz .skinOvladani výš),
+     takže vypínač končí na 269, tedy 117 bodů před hranou obsahu,
+     a přesah má kam růst.
+     Kdyby se pořadí vrátilo, musí se vrátit i ty dva body. */
 
   /* V ÚPRAVĚ VYPÍNAČ NENÍ. Není to úklid, je to spor o body pod prstem.
      HOTOVO je popisek s cílem ťuknutí kolem sebe (.tuk výš), takže jeho
      rámeček sahá patnáct bodů POD řádek hlavičky, a vypínač si bere 44
      bodů kolem své dráhy vysoké 24 (.q-vypinac::after v knihovna.css).
-     Mezi hlavičkou a řádkem je krok s1, tedy osm bodů, takže se ty dva
-     cíle překrývají a vypínač je vyhrává, protože stojí v obrazovce za
-     ním. Doktrína (03-design.md, Přístupnost bod 9) žádá 44 bodů oběma,
-     a 44 bodů se nedá dát dvěma ovládáním na týchž bodech.
+     Mezi hlavičkou a řádkem pod ní je krok s1, tedy osm bodů, takže se
+     ty dva cíle překrývají a vypínač je vyhrává, protože stojí
+     v obrazovce za ním. Doktrína (03-design.md, Přístupnost bod 9) žádá
+     44 bodů oběma, a 44 bodů se nedá dát dvěma ovládáním na týchž
+     bodech.
 
      Odchází vypínač, ne HOTOVO, protože HOTOVO je jediná cesta z úpravy,
      kdežto skin je odsud pořád na dvě ťuknutí: úprava se opouští jedním
-     ťuknutím a na rozcestníku pod ním vypínač stojí. */
-  .s-nabidka [data-p="hlavicka"]:not([hidden]) ~ .skinRadek .skinOvladani {
-    display: none;
+     ťuknutím a na rozcestníku pod ním vypínač stojí.
+
+     Od 28. srpna to nedělá vlastní pravidlo: vypínač sedí v hlavě
+     skupiny .nabHlava a ta v úpravě zhasne celá (pravidlo úplně nahoře),
+     takže z dvou pravidel je jedno a odpověď zůstává stejná. */
+
+  /* BAREVNÁ PAPÁJA V DOKU, TÁŽ ZNAČKA JAKO NA ZAVADĚČI. app.js:380
+     překresluje lištu a medailonu do tváře vkládá <i class="logo">, tedy
+     JEDNOBAREVNOU MASKU: 28 na 28 bodů barvy --plocha-1 skrz masku
+     z --logo (etalon.css:3725). Na zavaděči přitom stojí táž součástka
+     s barevným SVG (build.py, START, funkce logo()), takže appka měla
+     na displeji dvě různé značky: bílý list na černém kotouči v liště
+     a barevnou papáju při startu. David to zakázal jmenovitě: žádné
+     jiné logo Papayai, jen to ze zavaděče.
+
+     Kreslí se tedy --logo-svg, a je to TÝŽ SOUBOR, ne druhá kresba:
+     etalon.css:332 nese preview/logo.svg jako data URI a po zahození
+     komentářů a bílých znaků se ty dva řetězce rovnají znak po znaku
+     (ověřeno porovnáním, ne odhadem).
+
+     PROČ POZADÍ A NE VLOŽENÉ SVG. Vložená kopie by narazila na tutéž
+     vadu, kterou popisuje zadání vlny 10 v oddílu 2: odkaz
+     fill="url(#papaya-flesh)" se v HTML řeší proti celému dokumentu,
+     takže by ukazoval na první kopii v souboru. Obrázek na pozadí je
+     vlastní dokument, přechody v něm se řeší uvnitř a barva vyjde bez
+     ohledu na to, kolikrát značka v sestavení stojí.
+
+     Maska se musí vypnout obě, s předponou i bez ní: kdyby zůstala,
+     vykousne z barevného obrázku svůj tvar a z papáje zbude silueta. */
+  .s-nabidka .dock .medallion .logo {
+    background: var(--logo-svg) center / contain no-repeat;
+    -webkit-mask: none;
+    mask: none;
   }
 
   /* Nabídka je otevřená, medailon je proto zamáčknutý do lůžka. */
@@ -287,7 +453,28 @@
         <button class="lbl tuk" data-akce="hotovo">Done</button>
       </div>
 
-      <!-- Jeden řádek pod hlavičkou, dvě možné věty a nikdy obě naráz.
+      <!-- HLAVA SKUPINY MODULY. Rozcestník je od 28. srpna čtyři skupiny,
+           z nichž tři (In the dock, Waiting, Keys) svůj popisek vždycky
+           měly a čtvrtá, tedy samotná mřížka značek, žádný. Popisek tady
+           není nadpis obrazovky, ten se 20. srpna zrušil schválně a nic
+           se nevrací; je to čtvrtý štítek ze čtyř, aby skupiny na desce
+           existovaly všechny stejně.
+           Vpravo v témže řádku stojí vypínač Den a Noc: dvě ťuknutí
+           odkudkoli přes medailon. Stav a zápis drží 50-system.js
+           (stavPacky, prehodPacku, skinPodleSystemu), ťuknutí na popisek
+           i podržení vypínače vrací skin pod systém. Opis je stav čerstvé
+           instalace: Den, podle systému. Popisek stojí VLEVO od vypínače,
+           proč, drží komentář u .skinOvladani ve stylu výš. -->
+      <div class="hstack between mt3 nabHlava">
+        <span class="lbl">All modules</span>
+        <div class="skinOvladani">
+          <button class="q-vypinac" role="switch" aria-checked="false"
+                  data-akce="packa" data-klic="tma" aria-label="Night skin"></button>
+          <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">follows the system</span>
+        </div>
+      </div>
+
+      <!-- Jeden řádek pod hlavou, dvě možné věty a nikdy obě naráz.
            Na rozcestníku nápověda říká, že podržení vede do úpravy (jinak
            by se to gesto nedalo objevit), a zhasne, jakmile člověk poprvé
            doopravdy přepne modul (naselUpravy): trvalý tutoriál je výplň,
@@ -300,21 +487,12 @@
            Věta je jedna pro obě zařízení. Do 20. srpna tu stály dvě,
            jedna se značkou .jen-telefon a druhá s .jen-stul, a brána
            shody na nich měřila jiný počet součástek na každé šířce.
-           Vpravo v témže řádku stojí vypínač Den a Noc: dvě ťuknutí
-           odkudkoli přes medailon. Stav a zápis drží 50-system.js
-           (stavPacky, prehodPacku, skinPodleSystemu), ťuknutí na popisek
-           i podržení vypínače vrací skin pod systém. Opis je stav čerstvé
-           instalace: Den, podle systému. -->
-      <div class="hstack between mt1 skinRadek">
-        <div class="grow">
-          <div class="txt dim" data-p="napoveda">Hold a row to switch modules on and off.</div>
-          <div class="txt dim" data-p="prazdno" hidden>Everything is off, a tap brings it back.</div>
-        </div>
-        <div class="skinOvladani">
-          <button class="q-vypinac" role="switch" aria-checked="false"
-                  data-akce="packa" data-klic="tma" aria-label="Night skin"></button>
-          <span class="zdroj tuk" data-akce="auto" data-p="skinPopis">follows the system</span>
-        </div>
+           ŘÁDEK MÁ CELOU DESKU. Do 28. srpna si o něj vedle sebe říkal
+           vypínač skinu a věta se lámala na dva řádky v 237 bodech;
+           s celou šířkou 370 bodů se vejde na jeden. -->
+      <div class="mt1 skinRadek">
+        <div class="txt dim" data-p="napoveda">Hold a row to switch modules on and off.</div>
+        <div class="txt dim" data-p="prazdno" hidden>Everything is off, a tap brings it back.</div>
       </div>
 
       <!-- Klik bez délky vede do úpravy taky. Kdo neumí podržet, tedy
@@ -322,11 +500,11 @@
            nikdy. Tlačítko je holé, tedy MUI text button: cesta ke stavu
            obrazovky, ne akce, kvůli které se sem chodí. V úpravě zhasne
            atributem, protože už není kam vést. -->
-      <div class="mt2">
+      <div class="mt1 nabRada">
         <button class="q-btn holy" data-p="uprava" data-akce="uprava">Edit the menu</button>
       </div>
 
-      <div class="mods q-seznam mt2" data-p="mods">
+      <div class="mods material q-seznam mt2" data-p="mods">
 
         <button class="mod" data-go="prehled">
           <span class="q-polozka klik">
@@ -535,7 +713,7 @@
            a nejlevnější je 1920. Rozcestník laťku pěti os stejně nesplňuje
            ani bez odkazu (osm na 1440, šest na 1920) a srovnat to je práce
            na celé obrazovce, ne na jednom tlačítku. -->
-      <div>
+      <div class="nabRada">
         <button class="q-btn holy" type="button" data-go="soukromi">Privacy policy</button>
       </div>
 

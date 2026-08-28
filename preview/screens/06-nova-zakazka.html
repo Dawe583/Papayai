@@ -40,10 +40,27 @@
      sází absolutně proti .q-pole a .q-vyber vlastní nemá. Je to složení
      dvou součástek z knihovny, ne nová součástka.
 
+     POD VOLIČEM STOJÍ VĚTA Z KATALOGU. Katalog toho, co se dá nabídnout,
+     leží na Zakázkách (04-zakazky.html, pás What we do) a tady je z něj
+     vidět jediná položka: ta vybraná, popsaná jednou větou. Bez ní je
+     Kind osm cizích slov ("Automation", "Agent", "LeadGen") a člověk se
+     musí rozhodnout podle jména; s ní se rozhoduje podle toho, co se
+     dodává. Tvar je táž .q-pole-napoveda jako pod Klientem, protože je to
+     táž věc: odpověď k poli nad sebou. Ťuká se na ni a otvírá volič,
+     takže je to zároveň druhá cesta k témuž seznamu; data-akce="typ" už
+     obsluhuje O.nova v preview/moduly/10-cas.js, nový kód na to netřeba.
+
+     VĚTA SE ZATÍM SAMA NEMĚNÍ a je to druhá věc, která tu čeká na modul,
+     hned vedle schodů. Fragment nese větu k výchozímu typu, tedy k tomu,
+     se kterým se formulář otevírá; přepsat ji při každé volbě musí
+     nastavTyp() v 10-cas.js, viz zpráva. Slovník vět je číselník jako
+     TYPY samo, tedy patří k nim, ne sem.
+
      Klient s Typem a Odhad s Termínem stojí vedle sebe, aby se šest
      hodnot vešlo na plochu bez stlačování rozestupů. Dvojice se rovnají
-     podle horní hrany: pod Klientem visí ještě nápověda kartotéky, takže
-     na střed by pole Typu kleslo o kus níž než pole Klienta.
+     podle horní hrany: pod Klientem i pod Typem visí nápověda a každá je
+     jinak dlouhá (kartotéka jedna řádka, katalog dvě az tři), takže na
+     střed by jedno z těch dvou polí kleslo o kus níž než druhé.
      Klient se píše jménem. Když ho kartotéka zná, řekne to nápověda pod
      polem, když ne, založí se při uložení nový. Ťuknutím na nápovědu se
      vybírá z těch, které už tam jsou, takže se jméno nemusí psát podruhé.
@@ -92,8 +109,9 @@
      Do knihovny to patří k .q-vyber-vstup, viz zpráva. */
   .s-nova .q-vyber-vstup { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* Dvojice polí v jedné řádce se rovnají podle horní hrany, ne na střed.
-     Pod Klientem stojí ještě nápověda kartotéky, takže je jeho sloupec
-     vyšší, a na střed by pole Typu sjelo o kus níž než pole Klienta.
+     Pod Klientem i pod Typem stojí nápověda a obě jsou jinak vysoké
+     (kartotéka jedna řádka, věta z katalogu dvě az tři), takže na střed
+     by jedno z těch dvou polí sjelo o kus níž než druhé.
      Horní hrana polí je vodicí linka formuláře a ta musí být vodorovná.
      Výšku řádky to nemění, tu nese vyšší z obou sloupců tak jako tak. */
   .s-nova .hstack.between { align-items: flex-start; }
@@ -190,6 +208,7 @@
             </div>
             <span class="q-pole-popisek">Kind</span>
           </div>
+          <div class="q-pole-napoveda" data-p="typHint" data-akce="typ">Tools someone already uses, tied together so a routine job runs itself.</div>
         </div>
       </div>
 

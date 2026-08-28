@@ -370,6 +370,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   O.zakazky = {
     sestav: function (el) {
       el.addEventListener('click', function (e) {
+        // Řádek katalogu odchází na Novou zakázku přes data-go, tedy
+        // obsluhou v app.js. Tenhle posluchač sedí na obrazovce, takže
+        // běží dřív než ona, a jen si po cestě zapamatuje typ.
+        var kat = e.target.closest('[data-go="nova"][data-typ]');
+        if (kat) { novyTyp = kat.dataset.typ || null; return; }
         var b = e.target.closest('[data-akce="kdo"]');
         if (!b) return;
         D.nastavFiltr('zakazky', b.dataset.kdo);
@@ -800,7 +805,28 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // App development přibyl 23. srpna (David: "do služeb co fakturujeme
   // přidej app development"). Klíč 'App', slovo drží TYP_EN v 40-obchod.js
   // a ceníková položka c7 (Tvorba aplikací, 96 000 od).
-  var TYPY = ['Web', 'App', 'Automatizace', 'Agent', 'Audit', 'Školení'];
+  var TYPY = ['Web', 'App', 'Automatizace', 'Agent', 'LeadGen', 'Reklamy',
+    'Audit', 'Školení'];
+
+  /** Věta ke každému typu práce, tedy katalog toho, co umíme, slovy.
+      SLOVNÍK JE ČÍSELNÍK JAKO TYPY, tak stojí vedle nich a ne ve
+      fragmentu: fragment 06 nese jedinou větu, tu k výchozímu typu, a sám
+      se nepřepisuje, takže dokud věty bydlely jen tam, ukazoval formulář
+      po přepnutí typu pořád větu k Automatizaci.
+      Tytéž věty vypisuje katalog na Jobs (screens/04-zakazky.html); tam
+      jsou napsané ve značkách, protože je to obsah obrazovky, kdežto
+      tady je to hodnota k jednomu klíči.
+      Anglicky, protože displej appky je anglický. */
+  var TYP_VETA = {
+    'Web': 'A site or a landing page, from the first sketch to going live.',
+    'App': 'A phone or desktop app, priced only once its scope is known.',
+    'Automatizace': 'Tools someone already uses, tied together so a routine job runs itself.',
+    'Agent': 'An assistant that answers and sorts on its own, inside limits agreed upfront.',
+    'LeadGen': 'Finding companies that fit the client and writing the first message to them.',
+    'Reklamy': 'Campaigns run month to month, with a report on what they brought in.',
+    'Audit': 'A read of what the client runs today, ending in a written recommendation.',
+    'Školení': 'A day with the people who will use it, so it keeps running without me.'
+  };
 
   /** Typ práce je KLÍČ, ne text. Ukládá se do zakázky a čte ho ceník
       (nastaveni.cenik) i odhad služby v data.js, takže se nepřekládá,
@@ -822,6 +848,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     x.dataset.typ = klic;
     var slovo = typSlovem(klic);
     if (x.textContent !== slovo) x.textContent = slovo;
+    // Nápověda pod voličem patří k vybranému typu, ne k tomu, co zbylo
+    // ve značkách po galerii. Bez tohohle řádku ukazoval formulář větu
+    // k výchozímu typu i po přepnutí; je to jediná věc, kterou fragment
+    // 06 nechává na modulu, a stojí to v jeho hlavičce.
+    pis(el, 'typHint', TYP_VETA[klic] || '');
   }
 
   function typZPole(el) {
@@ -868,6 +899,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       nedal odlišit od nedotčeného formuláře a zakázka by spadla zpátky
       na mě. */
   var novaKdo = null;
+  /* Typ, na který se ťuklo v katalogu na Jobs, než se odešlo na Novou
+     zakázku. Modulová proměnná vedle novaKdo a ze stejného důvodu: je to
+     stav jednoho přechodu mezi obrazovkami, ne vlastnost zakázky.
+     Bez ní otevře ťuk na řádek katalogu formulář s výchozím typem, ne
+     s tím, na který se ťuklo, a data-typ v katalogu by nikdo nečetl. */
+  var novyTyp = null;
 
   function zalozZakazku(el) {
     function pole(n) { return el.querySelector('[data-pole="' + n + '"]'); }
@@ -985,8 +1022,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
           // Vybírá se KLÍČ, ukazuje se slovo. Klíč jde do zakázky a odtud
           // do ceníku (nastaveni.cenik) i do odhadu služby v data.js,
           // takže uložit místo něj anglický popisek by rozbilo obojí.
+          // Podřádek nese větu z katalogu: teprve tím je katalog vidět
+          // i v samotném vybírání, ne až po volbě v nápovědě pod polem.
           A().vyber('Kind of work', TYPY.map(function (t) {
-            return { nadpis: typSlovem(t), klic: t };
+            return { nadpis: typSlovem(t), pod: TYP_VETA[t], klic: t };
           }), function (v) { nastavTyp(el, v.klic); Z.cvak('kov'); });
           return;
         }
@@ -1007,7 +1046,11 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // Popisek typu se skládá z klíče, ne z toho, co ve značkách zbylo
       // po galerii: v appce se pole vyprazdňují a bez tohohle by na
       // tlačítku po startu nestálo nic.
-      nastavTyp(el, typZPole(el));
+      // Typ z katalogu vyhrává nad tím, co stojí ve značkách: kdo ťukl
+      // na řádek "LeadGen", chce zakládat LeadGen. Spotřebuje se jednou,
+      // aby další příchod na formulář začínal načisto.
+      nastavTyp(el, novyTyp || typZPole(el));
+      novyTyp = null;
       // Volič WHO. Nedotčený formulář ukazuje D.ja(), tedy přesně tu
       // hodnotu, kterou zakázce dá D.novaZakazka(), když se do ní nesáhne
       // (data.js, "Zakázku vede ten, kdo ji zakládá"). Výchozí hodnota

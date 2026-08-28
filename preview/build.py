@@ -39,6 +39,32 @@ try:
 except Exception:
     LOGO_SVG = ""
 
+# Přechody ve značce se přejmenovávají v KAŽDÉ vložené kopii.
+#
+# PROČ. Odkaz fill="url(#papaya-flesh)" se v HTML řeší proti celému
+# dokumentu, ne proti svému <svg>. Značka stála v sestavení 33krát se
+# stejnými třemi identifikátory, takže všech 33 kopií ukazovalo na tu
+# první, a ta leží v div#zamek, který je vypnutý a měří 0 na 0 bodů.
+# Změřeno nad sestavenou appkou se zadrženým zákrytem #start, výřez
+# 66 na 66 bodů přes logo na zavaděči: 0 oranžových a 0 zelených
+# pixelů, kreslila se jen semínka #5D4037 a stopka #6D4C41. Dužina,
+# oba listy i výseva chyběly.
+#
+# Přípona je pořadové číslo vložení. Pořadí vkládání je dané, tedy
+# sestavení zůstává bit po bitu stejné a klíč keše obsluhy se
+# nerozbíhá mezi běhy.
+_LOGO_JMENA = re.compile(r"papaya-(flesh|leaf|glow)")
+_LOGO_KUSU = [0]
+
+
+def logo() -> str:
+    """Vrátí značku s identifikátory, které patří jen téhle kopii."""
+    if not LOGO_SVG:
+        return ""
+    _LOGO_KUSU[0] += 1
+    poradi = _LOGO_KUSU[0]
+    return _LOGO_JMENA.sub(lambda m: "papaya-%s-%d" % (m.group(1), poradi), LOGO_SVG)
+
 # Jména vymyšlených klientů, která v repozitáři bývala. Seznam tu zůstává
 # jako zákaz, ne jako očekávání: dřív se hlídalo, že v appce nejsou a
 # v galerii jsou, protože referenční list se na prázdných obrazovkách
@@ -319,7 +345,7 @@ def dock(aktivni: str, prochozi: bool) -> str:
         '<button%s class="medallion" '
         'aria-label="Main menu, arrow up for actions">'
         '<i class="ring"></i><i class="face">%s</i>'
-        "</button>" % (" data-medailon" if prochozi else "", LOGO_SVG)
+        "</button>" % (" data-medailon" if prochozi else "", logo())
     )
     return (
         '<div class="dock"%s>\n'
@@ -649,7 +675,7 @@ ZAMEK = (
     """<div class="zamek" id="zamek">
   <button class="medallion static" aria-label="Unlock">
     <i class="ring"></i><i class="face">"""
-    + LOGO_SVG
+    + logo()
     + """</i>
   </button>
   <span class="lbl">Unlocking</span>
@@ -672,7 +698,7 @@ START = (
     <i class="beh"></i>
     <i class="ring"></i>
     <i class="face">"""
-    + LOGO_SVG
+    + logo()
     + """</i>
   </div>
   <div class="ryty">
@@ -870,6 +896,14 @@ def sestav_appku(css: str) -> str:
                 "gh.js",
                 "ucet.js",
                 "sklad.js",
+                # sync.js stojí hned za skladem, protože se ptá jeho
+                # i dat, a před moduly, protože 74-ucet.js na něj sahá.
+                # Sám na síť nevede ani jednou řádkou, vozí data sklad.js.
+                # Bez tohohle řádku je celý soubor mrtvý: window.Etalon.sync
+                # v sestavené appce nevznikne a blok Sync v Settings
+                # zůstane napořád skrytý (naměřeno: výskytů Etalon.sync
+                # v index.html 0, výška bloku 0 bodů).
+                "sync.js",
                 "zvuk.js",
                 "pohyb.js",
                 "qr.js",
@@ -972,7 +1006,12 @@ window.Etalon.tymOsivo = %s;
 GALERIE_CSS = """
 .wrap { max-width: 1240px; margin: 0 auto; padding: 72px 28px 120px; }
 .head { text-align: center; margin-bottom: 96px; }
-.head .mark { width: 56px; height: 56px; margin: 0 auto 26px;
+/* Značka v hlavičce galerie. display: block tady drží celé pravidlo:
+   <i> je ve výchozím stavu inline a inline prvku se šířka ani výška
+   nepřiřkne, takže značka měla 56 na 56 v předpisu a 0 na 0 na
+   displeji a nekreslila se vůbec. Změřeno na 1440 na 900:
+   display inline, 0,00 na 0,00 bodu, pozadí nastavené. */
+.head .mark { display: block; width: 56px; height: 56px; margin: 0 auto 26px;
   background: var(--logo-svg) center / contain no-repeat; }
 .head h1 { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500;
   font-size: clamp(44px, 7vw, 68px); line-height: 1.02; letter-spacing: -0.015em; text-shadow: var(--engrave); }
@@ -1161,7 +1200,7 @@ def sestav_galerii(css: str) -> str:
         '<p class="sub">The catalogue is short on purpose. Most of what is '
         "in the app is not a component, it is text on a panel.</p>\n"
         '<div class="line"></div>\n<div class="gal">%s</div>\n</section>'
-        % GALERIE.replace("SWATCHES", SWATCHES).replace("PAPAYA", LOGO_SVG)
+        % GALERIE.replace("SWATCHES", SWATCHES).replace("PAPAYA", logo())
     )
 
     return """<!doctype html>

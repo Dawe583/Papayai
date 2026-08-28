@@ -4286,6 +4286,26 @@ textarea.psaci { resize: none; line-height: 1.55; }
    blikalo, delší by u pomalého zařízení nechalo prázdnou desku. */
 .start.probouzeni {
   --probuzeni: 0.24s;
+  /* Dosah nejzazší oběžné dráhy za kotoučem, tedy inset ::after.
+     Drží se tady, protože ho potřebují dvě různá místa: odsazení
+     nahoře a odstup rytiny dole.
+
+     PROČ ODSAZENÍ NAHOŘE. Dráhy jsou položené absolutně, do toku
+     nepatří, a čouhají nad medailon; pod ním ale žádnou obdobu
+     nemají, protože tam stojí rytina, která je delší. Vystředěný tok
+     tedy nedává vystředěný obraz. Změřeno nad sestavenou appkou se
+     zadrženým zákrytem #start na 402 na 874: tok stál od 343 do 531,
+     střed 437, přesně na středu okna, ale i s dráhami od 305 do 531,
+     tedy střed 418, o 19 bodů vysoko. Zadání vlny 10 (docs/32-vlna10.md,
+     oddíl 4) to naměřilo jako 17,5 bodu.
+
+     Odsazení o dosah dráhy vrací střed obrazu na střed okna přesně,
+     a je to jedno číslo pro každou šířku i výšku: tok se posune o půl
+     dosahu dolů, tedy o tolik, o kolik dráha nahoře přečnívá.
+     V plochém režimu jsou dráhy pryč a zůstává jen běžec .beh na
+     insetu 18, tedy je i odsazení 18. */
+  --start-obeh: 50px;
+  padding-top: var(--start-obeh);
   /* Mřížka z app.css by z medailonu a jména udělala dva pruhy, každý
      vystředěný ve své půlce desky. Jsou to ale dvě části jedné
      součástky, tedy jeden sloupec vystředěný jako celek. */
@@ -4295,6 +4315,10 @@ textarea.psaci { resize: none; line-height: 1.55; }
   justify-content: center;
   cursor: default;
 }
+/* Naplocho zbývá z kroužků kolem kotouče jediný, běžec .beh na insetu
+   18 bodů. Odsazení musí sedět na něj, jinak by se skupina o 25 bodů
+   propadla pod střed. Změřeno v obou režimech, viz komentář výš. */
+.plochy .start.probouzeni { --start-obeh: 18px; }
 
 /* Medailon je zvětšený, ne přestavěný: přepisují se jen rozměry, které
    etalon.css u lišty napsal v bodech. Stíny rostou s ním, jinak by
@@ -4330,6 +4354,21 @@ textarea.psaci { resize: none; line-height: 1.55; }
   width: 96px;
   height: 96px;
 }
+/* Teplá záře pod plodem. Kotouč tady není a plod má od vlny 10 barvu
+   doopravdy, takže by jinak visel na desce sám o sobě.
+   Je to drop-shadow, ne kolečko na pozadí: kolečko se vejde jen do
+   díry v masce prstence (34 az 35 bodů) a plod ji sám zakryje, takže
+   z něj v mezikruží zbyde jedna az tři jednotky RGB, což není záře,
+   to je nic. Změřeno na výřezu přes medailon: kolečko dávalo ve Dni
+   255,254,252 proti bílé a v Noci 4,3,1 proti černé. Stín kopíruje
+   obrys plodu, tedy září tam, kde plod končí, a je vidět.
+   Sedí na .face, ne na svg: svg si filtrem řídí příchod (rozostření
+   4 body na 0) a druhý filtr na témž prvku by ten první přebil.
+   Naplocho jde pryč, tam se stíny nekreslí. */
+.start.probouzeni .medallion .face {
+  filter: drop-shadow(0 3px 10px color-mix(in srgb, #F77F00 45%, transparent));
+}
+.plochy .start.probouzeni .medallion .face { filter: none; }
 /* ÚKLID 26. srpna 2026: tady stálo
    .start.probouzeni .medallion .face > svg, .zamek .medallion .face > svg
    se 72 body a nekreslilo to ani na jedné z těch dvou obrazovek.
@@ -4359,7 +4398,17 @@ textarea.psaci { resize: none; line-height: 1.55; }
    6 s, inset -18 bodů, 138 na 138; ::after start-obeh, 9 s, reverse,
    inset -38 bodů, 178 na 178. Jméno spin ani najezd se na těch dvou
    pseudoprvcích neobjevilo v žádném z osmi změřených snímků. Proto šel
-   mrtvý zápis pryč celý a otisky snímků se nezměnily ani o bit. */
+   mrtvý zápis pryč celý a otisky snímků se nezměnily ani o bit.
+
+   VLNA 10 ROZDĚLILA POLOMĚRY. Vnitřní dráha stála na insetu 18 bodů,
+   tedy na TÉŽE kružnici jako běžec .beh, který je taky na 18. Dvě
+   různé věci, jedna kružnice: tečka aurory jezdila po ryté dráze
+   běžce a z trojice kroužků byly vidět dva. Změřeno na 402 na 874,
+   střed medailonu 395 bodů od horní hrany, poloměry kružnic byly
+   52 (kotouč), 70 (běžec), 70 (::before) a 90 (::after). Dnes jsou
+   52, 70, 82 a 102, tedy čtyři různé, s odstupem 18, 12 a 20 bodů.
+   Kdo poloměry změní, mění i --start-obeh výš, protože to je dosah
+   té nejzazší. */
 .start.probouzeni .medallion::before,
 .start.probouzeni .medallion::after {
   content: "";
@@ -4369,7 +4418,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
   pointer-events: none;
 }
 .start.probouzeni .medallion::before {
-  inset: -18px;
+  inset: -30px;
   border-color: color-mix(in srgb, var(--aurora-a) 60%, transparent);
   animation: start-obeh 6s linear infinite;
   background:
@@ -4377,7 +4426,7 @@ textarea.psaci { resize: none; line-height: 1.55; }
     no-repeat;
 }
 .start.probouzeni .medallion::after {
-  inset: -38px;
+  inset: -50px;
   border-color: color-mix(in srgb, var(--aurora-b) 45%, transparent);
   animation: start-obeh 9s linear infinite reverse;
   background:
@@ -4510,7 +4559,12 @@ body.plochy .start.probouzeni::after { display: none; }
    počítá od probuzení, aby to byla jedna řada a ne tři začátky. */
 .start.probouzeni .ryty {
   width: 132px;
-  margin-top: 26px;
+  /* Odstup se počítá od nejzazší dráhy, ne od kotouče. S pevnými 26
+     body končila vnější dráha na 485 bodech a jméno začínalo na 473,
+     tedy kružnice šla jménu přes hlavu. Osmnáct bodů čistého vzduchu
+     pod poslední kružnicí platí v obou režimech, protože se dosah
+     dráhy naplocho mění spolu s odsazením nahoře. */
+  margin-top: calc(var(--start-obeh) + 18px);
   text-align: center;
 }
 .start.probouzeni .ryty .jm {

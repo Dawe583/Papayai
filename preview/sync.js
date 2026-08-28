@@ -1,0 +1,355 @@
+/* ============================================================
+   Papayai, sync: stav synchronizace a ruční spuštění ze Settings.
+
+   TENHLE SOUBOR NENÍ DRUHÁ SYNCHRONIZACE. Data do Supabase a zpátky vozí
+   preview/sklad.js a je to jediná cesta ven; kdyby tady stál druhý klient
+   téhož serveru, měla by appka dvě pravdy o jedné databázi a den, kdy se
+   rozejdou, by se poznal až podle ztracených dat. Odsud nevede na síť ani
+   jedna řádka: sync.js se ptá skladu a dat, počítá, kreslí do Settings
+   a spouští ruční kolo.
+
+   PROČ VZNIKL. 28. srpna nahlásil David, že na stole vidí jiná data než
+   na telefonu, přestože je přihlášený týmž účtem. Změřeno nad sestavenou
+   appkou v Chromiu s napodobeninou serveru ve stránce:
+
+     přihlášený přístroj, zápis klienta a zakázky
+     fronta                                    2 položky
+     sklad.srovnej()                           poslalo 0, stáhlo 0
+     dotazů na /rest/v1/                       0
+     _sklad.kdy                                prázdné
+
+   Příčina NENÍ, že by synchronizace nebyla napsaná: window.Etalon.sklad
+   v sestavené appce je, má čtrnáct funkcí, vazany() vrací true a token()
+   z ucet.js je neprázdný. Příčina je závora prvního srovnání. Dokud je
+   _sklad.kdy prázdné, vrací sklad.odesli() i sklad.stahni() nulu bez
+   jediného dotazu (sklad.js:880 a 1068) a tik() se ani nerozběhne
+   (sklad.js:1380). Značku zapíše jedině volba člověka v nabídce prvního
+   srovnání, a ta se kreslí NA JEDINÉM MÍSTĚ, na obrazovce Sign in
+   (74-ucet.js:319). Kdo se přihlásil dřív, než nabídka vznikla, nebo kdo
+   ji odklikl volbou "nechat být", nemá dneska odkud ji vyvolat znovu:
+   74-ucet.js:299 to říká rovnou, "do té doby se nesynchronizuje".
+   Dva přístroje, dvě databáze, přesně to, co David vidí.
+
+   CO S TÍM DĚLÁ TENHLE SOUBOR. Dává té závoře druhé okno, do Settings,
+   kam se člověk dívá, když něco nehraje: stav, čtyři čísla a tlačítko.
+   Rozhodnutí, které umí přepsat cizí práci, si nebere: viz PRVNÍ
+   SROVNÁNÍ níž.
+
+   PĚT PRAVIDEL ZADÁNÍ, A KDE JSOU SPLNĚNÁ
+   1. Poslední zápis vyhrává po jednotlivých záznamech podle zmeneno.
+      Drží sklad.js, oddíl KONFLIKTY; sloupec zmeneno plní spouštěč
+      dotkni_se() na serveru. Odsud se do toho nesahá.
+   2. Mazání se přenáší náhrobkem smazano. Taky sklad.js: dolů se maže
+      jedině řádek, který přišel s smazano true (sklad.js:1018).
+   3. Bez přihlášení se nesynchronizuje a appka funguje dál. Tady je to
+      první závora v ted() a v stav(): nepřihlášený přístroj dostane
+      větu, ne pokus o dotaz.
+   4. Nic se lokálně nemaže jen proto, že to server nezná. Tenhle soubor
+      nemaže vůbec nic a ruční kolo je srovnej(), tedy odeslat a stáhnout,
+      ne nahradit.
+   5. Token se bere z ucet.js přes token(). Odsud se nevolá ani jednou:
+      podepisuje sklad.js (sklad.js:691) a jinou cestu appka nemá.
+
+   PRVNÍ SROVNÁNÍ, A PROČ SE ROZHODUJE JEN ZPOLOVIC
+   Když je databáze prázdná (nahore === 0), je odeslání přístroje nahoru
+   jediná možnost, která nemůže nic přepsat: nahoře není co, dole se
+   nemaže nic. Tu tlačítko udělá a zeptat se na ni by bylo ptaní bez
+   druhé odpovědi.
+   Když v databázi řádky JSOU a v přístroji taky, je to skutečné
+   rozhodnutí mezi dvěma sadami dat a tlačítko ho neudělá. Napíše čísla
+   obou stran a pošle člověka na Sign in, kde nabídka tří cest stojí.
+   Rozhodnout to potichu za něj je přesně ten způsob, jak si
+   synchronizace sežere data.
+
+   ČÍSLA NEPOČÍTÁ TENHLE SOUBOR, počítá je data.js. Musí to tak být:
+   samočinné kolo si sklad pouští sám (sklad.js:1389) a volá při něm
+   VNITŘNÍ srovnej(), takže obalit window.Etalon.sklad zvenku by chytlo
+   jen ruční kola a číslo na obrazovce by bylo menší než skutečnost.
+   Jediné hrdlo, kterým projde každé kolo, je fronta a značka v datech,
+   a to je data.js (frontaUber a skladZapis). Odsud se čte hotový součet
+   přes data.skladStav().
+
+   BEZ SESTAVENÉHO skladu MLČÍ. Sestavení bez sklad.js nebo bez ucet.js
+   je legitimní stav (galerie, zkoušky) a blok v Settings se v něm vůbec
+   neodkryje. Značka data-p="syncBlok" leží v obrazovce se hidden a snímá
+   ho jedině tenhle soubor, takže se nemůže stát, že by v appce visel
+   rámeček se čtyřmi nulami, který nemá kdo naplnit.
+   ============================================================ */
+
+window.Etalon = window.Etalon || {};
+
+(function () {
+  'use strict';
+
+  function D() { return window.Etalon.data || null; }
+  function S() { return window.Etalon.sklad || null; }
+
+  // Jak často se blok překreslí, když je vidět. Samočinné kolo skladu
+  // zapisuje značku přes skladZapis(), tedy mimo posluchače změn dat
+  // (data.js, uloz() vedle zmen()), takže se na ně čekat nedá a stav by
+  // po samočinném kole zůstal na obrazovce starý. Pět vteřin je pod
+  // prahem, ve kterém člověk stihne říct "to se nehýbe", a nad prahem,
+  // ve kterém by to bylo znát na baterii; když blok vidět není, neudělá
+  // to nic.
+  var TIK = 5000;
+
+  var bezi = false;
+  var posledniVeta = '';
+  /* Stojí u posledniVeta, protože platí jen s ní: je to příznak, že ta
+     věta posílá člověka na jinou obrazovku, a ne že jen hlásí výsledek.
+     Odkrývá řádek s cestou na Sign in, viz PRVNÍ SROVNÁNÍ v hlavičce. */
+  var posledniCesta = false;
+
+  // ============================================================
+  // STAV
+  // ============================================================
+
+  /** Stav synchronizace pro obrazovku. Nikdy nevyhodí a nikdy nesahá na
+      síť: je to čtení trezoru a dat, tedy odpověď, která musí přijít
+      i v tunelu.
+
+      vazany     přístroj je přihlášený a má čím podepsat dotaz
+      srovnany   první srovnání je rozhodnuté, tedy kolo se rozjelo
+      kdy        kdy naposledy kolo doběhlo, prázdné je NIKDY
+      nahoru     kolik záznamů z tohohle přístroje přijal server
+      dolu       kolik záznamů přišlo ze serveru sem
+      ceka       kolik jich stojí ve frontě a čeká na signál
+      potiz      poslední věta, kterou sklad dostal od serveru */
+  function stav() {
+    var d = D();
+    var s = S();
+    var x = d ? d.skladStav() : { kdy: '', nahoru: 0, dolu: 0, ceka: 0 };
+    return {
+      sklad: !!s,
+      vazany: !!(s && s.vazany()),
+      srovnany: !!x.kdy,
+      kdy: x.kdy || '',
+      nahoru: x.nahoru || 0,
+      dolu: x.dolu || 0,
+      ceka: x.ceka || 0,
+      potiz: (s && s.potiz && s.potiz()) || '',
+      veta: posledniVeta,
+      cesta: posledniCesta && !!posledniVeta,
+      bezi: bezi
+    };
+  }
+
+  /** Jedna anglická věta o stavu, tedy to, co stojí pod jménem bloku.
+      Anglicky, protože displej appky je anglický; komentáře v repozitáři
+      jsou české a je to totéž rozdělení jako všude jinde. */
+  function popis() {
+    var x = stav();
+    if (!x.sklad) return 'not built in';
+    if (!x.vazany) return 'not signed in';
+    if (!x.srovnany) return 'never synced';
+    if (x.ceka) return D().kusy(x.ceka, 'record') + ' waiting';
+    return 'up to date';
+  }
+
+  // ============================================================
+  // RUČNÍ KOLO
+  // ============================================================
+
+  /** Spuštění z ruky. Splní se { poslano, stazeno, veta } a NIKDY se
+      neodmítne: tlačítko, které umí spadnout, je tlačítko, po kterém
+      zůstane obrazovka viset v průběhu.
+
+      Čísla za jedno kolo se počítají jako rozdíl součtů před a po, ne
+      z návratové hodnoty skladu: součty jsou jediné místo, které vidí
+      i samočinné kolo, a dvě různá čísla o téže věci se rozejdou. */
+  function ted() {
+    var d = D();
+    var s = S();
+    if (bezi) return Promise.resolve({ poslano: 0, stazeno: 0, veta: '' });
+    if (!d || !s) {
+      return hotovo(0, 0, 'This build has no database layer.');
+    }
+    // Pravidlo 3 zadání: bez přihlášení se nesynchronizuje a appka jede
+    // dál. Není to chyba, je to stav, tak to i věta říká.
+    if (!s.vazany()) {
+      return hotovo(0, 0, 'Not signed in. The app keeps working, data stay in this device.');
+    }
+    if (!s.poSiti() || navigator.onLine === false) {
+      return hotovo(0, 0, 'No connection to the server. It will run again on its own.');
+    }
+
+    bezi = true;
+    posledniVeta = '';
+    posledniCesta = false;
+    kresliVse();
+
+    var pred = d.skladStav();
+
+    function konec(veta) {
+      var po = d.skladStav();
+      bezi = false;
+      return hotovo((po.nahoru || 0) - (pred.nahoru || 0),
+                    (po.dolu || 0) - (pred.dolu || 0), veta);
+    }
+
+    // Rozjeté kolo je prosté srovnání: odeslat frontu a stáhnout, co
+    // přibylo. Nic se nenahrazuje a nic se lokálně nemaže, pravidlo 4.
+    if (d.skladStav().kdy) {
+      return s.srovnej().then(function (v) {
+        return konec(v.veta);
+      }, function () { return konec(''); });
+    }
+
+    // Nerozjeté kolo, tedy Davidův případ. Viz PRVNÍ SROVNÁNÍ v hlavičce.
+    return s.prvniNabidka().then(function (n) {
+      if (!n) {
+        // Buď se obojí ukázalo prázdné a nabídka si značku zapsala sama,
+        // nebo se na server nedosáhlo. Srovnání to pozná samo a v druhém
+        // případě vrátí nulu bez dotazu.
+        return s.srovnej().then(function (v) { return konec(v.veta); },
+                                function () { return konec(''); });
+      }
+      if (!n.nahore) {
+        return s.odesliVse().then(function (v) { return konec(v.veta); },
+                                  function () { return konec(''); });
+      }
+      bezi = false;
+      /* Čtvrtý argument je ta jediná větev, po které se odsud odchází:
+         obě strany mají řádky a rozhodnutí mezi nimi tenhle soubor
+         neudělá. Věta o tom, kde nabídka stojí, sama nikam nedovede,
+         a kdo tam nedojde, ten se nesrovná. */
+      return hotovo(0, 0,
+        'The database holds ' + d.kusy(n.nahore, 'record') + ' and this device ' +
+        d.kusy(n.vPristroji, 'record') + '. Pick which side wins on Sign in.', true);
+    }, function () { bezi = false; return hotovo(0, 0, ''); });
+  }
+
+  function hotovo(poslano, stazeno, veta, cesta) {
+    posledniVeta = veta || '';
+    posledniCesta = !!cesta;
+    kresliVse();
+    return Promise.resolve({ poslano: poslano, stazeno: stazeno, veta: posledniVeta });
+  }
+
+  // ============================================================
+  // KRESBA DO SETTINGS
+  //
+  // Blok v obrazovce je do příchodu tohohle souboru schovaný, takže se
+  // odkrývá tady a jenom tady. Značky data-p se plní stejnou cestou jako
+  // v modulech: najdi uvnitř bloku a napiš text.
+  // ============================================================
+
+  function pis(el, jm, text) {
+    var x = el.querySelector('[data-p="' + jm + '"]');
+    if (x) x.textContent = text;
+  }
+
+  function ukaz(el, jm, ano) {
+    var x = el.querySelector('[data-p="' + jm + '"]');
+    if (x) x.hidden = !ano;
+  }
+
+  /** Čas posledního kola. Den, ne vteřina: vteřina se na řádku nedá
+      přečíst a otázka zní "kdy naposledy", ne "v kolik". */
+  function kdyText(iso) {
+    var d = D();
+    if (!iso || !d) return 'never';
+    var s = String(iso).slice(0, 10);
+    return d.datum(s) || s;
+  }
+
+  function kresli(el) {
+    if (!el) return;
+    var x = stav();
+    // Blok se odkrývá jedině tehdy, když je za ním sklad. Sestavení bez
+    // něj (galerie, zkoušky) ho nechá schovaný: rámeček se čtyřmi nulami,
+    // který nemá kdo naplnit, je horší než žádný. Nepřihlášený přístroj
+    // ho naopak VIDÍ, a to schválně: je to jediné místo, kde se dozví,
+    // proč se jeho data nikam nehýbou.
+    el.hidden = !x.sklad;
+    if (!x.sklad) return;
+
+    pis(el, 'syncPopis', 'Sync, ' + popis());
+    pis(el, 'syncStav', popis());
+    pis(el, 'syncKdy', kdyText(x.kdy));
+    pis(el, 'syncNahoru', String(x.nahoru));
+    pis(el, 'syncDolu', String(x.dolu));
+    pis(el, 'syncCeka', String(x.ceka));
+
+    // Barva jedině tam, kde něco znamená, stejné pravidlo jako u chipu
+    // GitHubu (50-system.js:1379). Zelená znamená "kolo jede", žlutá
+    // "přihlášený, a přesto se nesynchronizuje", což je přesně ta
+    // Davidova vada a nesmí vypadat jako pořádek. Nepřihlášený přístroj
+    // zůstává bez barvy: to není chyba, to je volba.
+    var chip = el.querySelector('[data-p="syncChip"]');
+    if (chip) {
+      chip.classList.toggle('uspech', !!(x.vazany && x.srovnany));
+      chip.classList.toggle('varovani', !!(x.vazany && !x.srovnany));
+    }
+
+    var tl = el.querySelector('[data-akce="syncTed"]');
+    if (tl) {
+      tl.disabled = !!x.bezi;
+      tl.textContent = x.bezi ? 'Syncing...' : 'Sync now';
+    }
+
+    var veta = x.veta || x.potiz || '';
+    ukaz(el, 'syncBox', !!veta);
+    pis(el, 'syncVeta', veta);
+    // Cesta se odkrývá jedině s tou jednou větou, jindy nemá kam poslat.
+    ukaz(el, 'syncCesta', !!x.cesta);
+  }
+
+  function bloky() {
+    return document.querySelectorAll('[data-p="syncBlok"]');
+  }
+
+  function kresliVse() {
+    var b = bloky();
+    for (var i = 0; i < b.length; i++) kresli(b[i]);
+  }
+
+  // ============================================================
+  // NAPOJENÍ
+  //
+  // Delegovaný posluchač na dokumentu, ne posluchač na tlačítku: blok
+  // v Settings kreslí 50-system.js a překreslení by posluchač na prvku
+  // sundalo. Značka data-akce="syncTed" nikde jinde v appce není.
+  // ============================================================
+
+  function klik(e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-akce="syncTed"]') : null;
+    if (!t) return;
+    e.preventDefault();
+    ted();
+  }
+
+  function vidno() {
+    var b = bloky();
+    for (var i = 0; i < b.length; i++) {
+      if (b[i].offsetParent !== null) return true;
+    }
+    return false;
+  }
+
+  function spust() {
+    document.addEventListener('click', klik);
+    // Změna dat překreslí frontu, protože každý zápis do ní může přidat.
+    var d = D();
+    if (d && typeof d.pri === 'function') d.pri(function () { kresliVse(); });
+    window.addEventListener('hashchange', kresliVse);
+    // Samočinné kolo skladu se neohlásí, tak se na ně kouká. Když blok
+    // není vidět, neudělá se nic, tedy ani jeden dotaz do DOM navíc.
+    setInterval(function () { if (vidno()) kresliVse(); }, TIK);
+    kresliVse();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', spust);
+  } else {
+    spust();
+  }
+
+  window.Etalon.sync = {
+    stav: stav,
+    popis: popis,
+    ted: ted,
+    kresli: kresli,
+    kresliVse: kresliVse
+  };
+}());

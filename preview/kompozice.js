@@ -633,6 +633,28 @@ const ZMER = async (vstup) => {
 
   const zaznamy = new Map();
   const inkousty = [];
+  /* TOTOŽNOST KUSU INKOUSTU. krokMereni() běží v každém kroku rolování
+     znovu a týž prvek, který je vidět ve dvou krocích, se do `inkousty`
+     dostane dvakrát. Souřadnice jsou obsahové, takže oba kusy padnou na
+     tutéž x. Pravidlo 3 pak na jednom tlačítku napočítá "dva obdélníky
+     na jedné svislici" a udělá z něj osu.
+
+     Naměřeno na Jobs na 1920: plocha měří 959 bodů proti oknu 900, takže
+     rolování má dva kroky, a ze čtrnácti hrubých os jich SEDM nese jediný
+     uzel viděný dvakrát, mimo jiné tlačítka Mine (x 1409) a Everyone
+     (x 1522), která jsou v ploše po jednom. Po odduplikování zbylo 7 os.
+     Bez klíče měřilo pravidlo 3 výšku stránky, ne zarovnání.
+
+     Klíč je uzel plus pořadí řádkového boxu: dva řádky jednoho odstavce
+     jsou dva obdélníky i pro oko, kdežto týž řádek ve dvou krocích je
+     jeden. Uzly jsou po celou dobu ZMER() tytéž objekty, plocha se mezi
+     kroky nepřekresluje, takže se čísla nerozejdou. */
+  const cislaUzlu = new Map();
+  const klicUzlu = (n, i) => {
+    let c = cislaUzlu.get(n);
+    if (c === undefined) { c = cislaUzlu.size; cislaUzlu.set(n, c); }
+    return c + ':' + i;
+  };
   let inkL = 1e9, inkR = -1e9;
   const radiusy = new Map();
   const stiny = new Map();
@@ -770,7 +792,8 @@ const ZMER = async (vstup) => {
         const q = prunik(zRectu(rs[i]), c);
         if (!zivy(q)) continue;
         mel = true;
-        inkousty.push({ l: q.l + dx, t: q.t + dy, r: q.r + dx, b: q.b + dy, m: z.mrizka });
+        inkousty.push({ l: q.l + dx, t: q.t + dy, r: q.r + dx, b: q.b + dy, m: z.mrizka,
+          u: klicUzlu(uzel, i) });
         inkL = Math.min(inkL, q.l + dx);
         inkR = Math.max(inkR, q.r + dx);
       }
@@ -794,7 +817,8 @@ const ZMER = async (vstup) => {
       const c = orezDeti.get(el.parentElement) || zaklad;
       const q = prunik(zRectu(el.getBoundingClientRect()), c);
       if (!zivy(q)) continue;
-      inkousty.push({ l: q.l + dx, t: q.t + dy, r: q.r + dx, b: q.b + dy, m: z.mrizka });
+      inkousty.push({ l: q.l + dx, t: q.t + dy, r: q.r + dx, b: q.b + dy, m: z.mrizka,
+        u: klicUzlu(el, 0) });
       inkL = Math.min(inkL, q.l + dx);
       inkR = Math.max(inkR, q.r + dx);
     }
@@ -854,7 +878,25 @@ const ZMER = async (vstup) => {
     if (kde >= stage.scrollHeight - stage.clientHeight - 1) { konec = 'dno'; break; }
     stage.scrollTop = kde + krok;
     snimku += await klid();
-    if (stage.scrollTop - kde < 8) { konec = 'nehnulo'; break; }
+    /* JMÉNO KONCE, NE JINÝ KONEC. Krok je devadesát procent výšky plochy,
+       takže poslední hop je skoro vždycky kratší a někdy kratší než osm
+       bodů: Settings na 402 měří 1423 bodů proti oknu 747, dojede na 672
+       a pak mu do dna (nejvyšší scrollTop 676) zbývají 4 body. Dokud se
+       tenhle stav jmenoval "nehnulo", hlásila brána "plocha se pod rukou
+       nehnula a obsah pod ohybem se proto nezměřil", a to byla nepravda:
+       obsah se změřil ve dvou krocích a mimo ně zůstaly ty 4 body.
+
+       PODMÍNKA SE PROTO JEN PŘEJMENOVÁVÁ, NEPŘEDBÍHÁ SE. Zkusmo se sem
+       dala zarážka na dno PŘED ten test a bylo to zhoršení, ne oprava:
+       krokMereni() běží až na začátku dalšího kola, takže zarážka navíc
+       sebrala poslednímu oknu měření a Deadlines na 1440 spadlo v mezery.js
+       z využití 98,6 na 81,3 procenta a v kompozice.js vyskočilo okraji
+       z 24,0 na 215,7 bodu. Řízení běhu tedy zůstává na bod stejné. */
+    if (stage.scrollTop - kde < 8) {
+      konec = stage.scrollTop >= stage.scrollHeight - stage.clientHeight - 1
+        ? 'dno' : 'nehnulo';
+      break;
+    }
   }
 
   const vidne = [...zaznamy.values()].filter(z => z.viden);
@@ -980,15 +1022,21 @@ const ZMER = async (vstup) => {
 
      Téměř-osa je dvojice os ve vzdálenosti 0,5 az 4,0 bodu, tedy dva
      sloupce, které se skoro srovnaly a oko z toho vidí rozostřenou hranu
-     místo jedné čisté. Přesně to zadání popisuje na Radaru. */
+     místo jedné čisté. Přesně to zadání popisuje na Radaru.
+
+     Na jedné svislici se počítají RŮZNÉ kusy inkoustu, ne kolikrát se
+     kus naměřil. Rolování měří týž prvek v každém kroku znovu, viz klíč
+     u `inkousty` výš. */
   const levaHrany = new Map();
   inkousty.forEach(q => {
     if (q.m) return;
     const k = Math.round(q.l * 2) / 2;
-    levaHrany.set(k, (levaHrany.get(k) || 0) + 1);
+    let s = levaHrany.get(k);
+    if (!s) { s = new Set(); levaHrany.set(k, s); }
+    s.add(q.u);
   });
   const osyVse = [];
-  [...levaHrany.entries()].filter(([, n]) => n >= 2)
+  [...levaHrany.entries()].filter(([, s]) => s.size >= 2)
     .map(([x]) => Number(x)).sort((a, b) => a - b)
     // Osy blíž než půl bodu jsou zaokrouhlení rozvržení, ne dvě osy.
     .forEach(x => { if (!osyVse.length || x - osyVse[osyVse.length - 1] > 0.5) osyVse.push(x); });

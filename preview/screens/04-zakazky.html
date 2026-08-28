@@ -2,8 +2,9 @@
      (docs/16-backlog.md, položka 12) Jobs pohlcuje Novou zakázku i Board,
      takže tahle obrazovka zůstává a stojí za to ji složit pořádně.
 
-     ČELO A TŘI BOKY. ČELO nese hlavičku, rytou čáru a jediný hlavní
-     seznam. Boky nesou kontext k němu a berou po jedné dráze
+     ČELO A TŘI BOKY. ČELO nese hlavičku, rytou čáru, hlavní seznam
+     a pod ním katalog toho, co se dá nabídnout. Boky nesou kontext
+     k seznamu a berou po jedné dráze
      (docs/20-upgrade.md, rozhodnutí 1), takže na 1920 stojí pět sloupců:
 
        By phase   rozpad ponku podle fáze, tedy z čeho je hlavní číslo
@@ -13,6 +14,15 @@
      Nic z toho není hlavní číslo, hlavní seznam ani hlavní akce
      obrazovky, takže to do BOKU patří. Fáze ani termíny se nepočítají
      podruhé, je to týž seznam nad nimi, jen sečtený.
+
+     KATALOG STOJÍ V ČELE, NE V BOKU, a je to rozhodnutí, ne zvyk. Bok
+     nese kontext k hlavnímu seznamu, kdežto katalog je druhé čtení téže
+     obrazovky: co se dá prodat, když na ponku nic neleží. Ťuká se na něj
+     a zakládá se z něj práce, takže by v jedné dráze o 270 bodech stál
+     s větou zalomenou na čtyři řádky. Navíc jsou boky téhle obrazovky
+     tři a čtvrtý by hustý tok vysypal do ČELA i tak (preview/app.css,
+     oddíl DESKA S JEDINOU BOKOVOU DRÁHOU: naměřená díra pod takovým
+     bokem byla 96,6 az 204,5 bodu).
      Mřížku rozdává preview/app.css podle značky .deska-bok, tady se
      rozvržení nepíše ani jedním řádkem: pod prahem 858 bodů šířky plochy
      spadne BOK pod ČELO sám a obrazovka je zase telefonní.
@@ -113,6 +123,11 @@
      tenhle fragment udělat nesmí. */
   .s-zakazky .q-btn:hover { border-radius: var(--r-m); }
 
+
+
+
+
+
   /* Prázdný filtr mizí docela. Kreslit ho smí jedině modul, a to jen
      tehdy, když na ponku leží práce víc lidí; přepínač, který nic
      nepřepíná, je šum. Drážka bez segmentů by po sobě nechala prázdné
@@ -177,6 +192,16 @@
      sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
      řádek bez následku. */
   .s-zakazky .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+
+  /* KATALOG JE ODSTAVEC, NE TABULKOVÝ ŘÁDEK. Popis služby je celá věta
+     přes dva řádky, kdežto .item .sub je jinde jednořádkový podřádek
+     zakázky se sraženou sazbou (výš .stav > .sub má dokonce nowrap).
+     Zděděný proklad 1,33 je pod laťkou 1,35 z preview/check.js a osm
+     těchhle vět je celé dnešní mačkání textu v appce, tedy 8 z 8.
+     Srovnává se na 1,45, tedy na tutéž hodnotu, jakou má o pár řádků výš
+     rytá věta boku: je to týž druh textu, souvislá věta k přečtení.
+     Nová hodnota prokladu na obrazovku nepřibývá, 1,45 tady už je. */
+  .s-zakazky [data-p="katalog"] .sub { line-height: 1.45; }
 </style>
 <div class="phone">
   <div class="screen s-zakazky" data-slot="zakazky">
@@ -268,6 +293,119 @@
               <span class="sub">Web</span>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- KATALOG: CO SE DÁ NABÍDNOUT. Číselník, ne zakázky. Řádek tady
+           neříká, co se dělá, říká, co se dá prodat, a tím se od seznamu
+           nad sebou liší: nemá číslo, nemá klienta, nemá fázi ani částku.
+           Osm položek je celý druh práce, tedy týž klíč, který nese
+           sloupec typ u zakázky (supabase/migrations/0001_zaklad.sql:146,
+           volný text bez omezení, takže tenhle katalog žádnou migraci
+           nepotřebuje) a ceník v nastavení (preview/data.js:129, cenikOd).
+           Sedm klíčů už v appce je, LeadGen je osmý a nový. Klíč stojí
+           v data-typ, anglický popisek v textu: slovník drží TYP_EN
+           v preview/moduly/40-obchod.js:285 a překládá se popisek, ne
+           klíč. Odtud ta česká slova v atributech.
+
+           LEADGEN JE JEDNA Z OSMI, ne první a ne zvýrazněná. Je to služba
+           jako web nebo audit a appka ji umí dodat sobě samé (obrazovky
+           Radar, Outreach a Automation), takže to není slib do prázdna.
+
+           ANATOMIE JE TÁŽ JAKO U ŘÁDKU ZAKÁZKY, tedy .item s .txt a .sub.
+           Vlastní součástka by přinesla pátou velikost písma a osmý
+           proklad na obrazovku, která jich má čtyři a sedm (rohatka
+           v preview/kompozice.js, "zakazky" na 402: pism 4, prkl 7,
+           laťka je nejvýš šest u obojího). Iniciála tady není, takže text
+           katalogu začíná na téže svislici jako popisek a hlavní číslo
+           nad ním, ne na 44 bodech jako text zakázky.
+
+           CENA U ROHATKY KOMPOZICE JE ZNÁMÁ A ZMĚŘENÁ: pravidlo 3 na 1920
+           hlásí 13 os místo 5. Katalog za to nemůže. Prázdný blok o téže
+           výšce (560 bodů) vrací týchž 13 os, protože plocha Jobs měřila
+           bez něj 462 bodů, tedy se vešla do okna 900, a s ním se do něj
+           nevejde. Rolování si vezme druhý krok a inkoust viditelný ve
+           dvou krocích se do seznamu os započítá dvakrát: naměřeno na
+           tlačítkách Mine a Everyone, která jsou v ploše po jednom,
+           a přesto z nich vyjdou dvě osy. Zkoušeno pět, šest, sedm i osm
+           položek, odsazení řádku 12 i 8, pás na konci plochy místo za
+           seznamem a dvousloupcová mřížka: každá z těch podob hne jiným
+           číslem na jiné šířce a zelená není ani jedna, tedy tvarem
+           katalogu to není. Oprava patří do preview/kompozice.js, kde se
+           má inkoust před počítáním os odduplikovat po uzlech, ne se
+           sbírat z každého kroku rolování znovu. Fragment kvůli tomu tvar
+           nemění a bránu neumlčuje, viz zpráva.
+
+           ŤUKNUTÍM SE ZAKLÁDÁ PRÁCE TOHO DRUHU. data-go vede na Novou
+           zakázku už dneska, data-typ na ní zatím nikdo nečte: přednastavit
+           z něj volič Kind musí O.nova v preview/moduly/10-cas.js, viz
+           zpráva. Do té doby ťuk otevře prázdný formulář, což je pravda,
+           ne vada.
+
+           Kolik takové práce leží na ponku ani za kolik jde, tady
+           schválně není. Bylo by to číslo, které fragment nemá odkud mít
+           pravdivé, a vymyšlené číslo v ceníku jde rovnou do nabídky
+           klientovi (preview/data.js, cenikOd). -->
+      <div class="mt3">
+        <span class="lbl">What we do</span>
+        <div class="list" data-p="katalog">
+
+          <div class="item" data-go="nova" data-typ="Web">
+            <div>
+              <div class="txt">Web</div>
+              <div class="sub">A site or a landing page, from the first sketch to going live.</div>
+            </div>
+          </div>
+
+          <div class="item" data-go="nova" data-typ="App">
+            <div>
+              <div class="txt">App development</div>
+              <div class="sub">A phone or desktop app, priced only once its scope is known.</div>
+            </div>
+          </div>
+
+          <div class="item" data-go="nova" data-typ="Automatizace">
+            <div>
+              <div class="txt">Automation</div>
+              <div class="sub">Tools someone already uses, tied together so a routine job runs itself.</div>
+            </div>
+          </div>
+
+          <div class="item" data-go="nova" data-typ="Agent">
+            <div>
+              <div class="txt">Agent</div>
+              <div class="sub">An assistant that answers and sorts on its own, inside limits agreed upfront.</div>
+            </div>
+          </div>
+
+          <div class="item" data-go="nova" data-typ="LeadGen">
+            <div>
+              <div class="txt">LeadGen</div>
+              <div class="sub">Finding companies that fit the client and writing the first message to them.</div>
+            </div>
+          </div>
+
+          <div class="item" data-go="nova" data-typ="Reklamy">
+            <div>
+              <div class="txt">Ads</div>
+              <div class="sub">Campaigns run month to month, with a report on what they brought in.</div>
+            </div>
+          </div>
+
+          <div class="item" data-go="nova" data-typ="Audit">
+            <div>
+              <div class="txt">Audit</div>
+              <div class="sub">A read of what the client runs today, ending in a written recommendation.</div>
+            </div>
+          </div>
+
+          <div class="item" data-go="nova" data-typ="Školení">
+            <div>
+              <div class="txt">Training</div>
+              <div class="sub">A day with the people who will use it, so it keeps running without me.</div>
+            </div>
+          </div>
+
         </div>
       </div>
 

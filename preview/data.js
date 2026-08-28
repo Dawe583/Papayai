@@ -1,9 +1,22 @@
 /* ============================================================
    Papayai, data.
 
-   Deset entit z docs/04-plan.md, uložené na zařízení a nikam neodesílané.
-   Zásada 3 z konceptu: moje data zůstávají moje. Žádný server, žádný účet,
-   žádná analytika. Když spadne internet, appka funguje dál.
+   Deset entit z docs/04-plan.md, uložené na zařízení. Když spadne
+   internet, appka funguje dál.
+
+   POZOR, TENHLE ODSTAVEC SE ČETL ŠPATNĚ, A STÁLO TO CELOU VLNU 10. Stálo
+   tu "nikam neodesílaná" a "žádný server, žádný účet", což od kroku 14
+   pravda není: přihlášený přístroj svoje data do Supabase posílá.
+   Zadání vlny 10 z toho vyvodilo, že v appce synchronizace není, protože
+   v tomhle souboru není jediná funkce, která by sáhla na síť. Ta věta
+   platí, ten závěr ne. Data odesílá preview/sklad.js a dělba je záměrná:
+   data.js je smlouva o datech a nesmí umět síť, aby jelo i sestavení,
+   ve kterém sklad vůbec není. Viz oddíl FRONTA ZMĚN níž.
+
+   Zásada 3 z konceptu tím neumřela, jen zpřesnila: moje data zůstávají
+   moje. Odcházejí jedině do MOJÍ databáze, jedině po přihlášení, a
+   analytika v appce není žádná. Nepřihlášený přístroj neodešle ani řádek
+   a nikdy o to nepožádá.
 
    Kronika se neukládá zvlášť, skládá se dotazem přes ostatní tabulky
    podle data. Stejně tak Panel a Kasa: nedrží žádná vlastní čísla,
@@ -119,6 +132,7 @@ window.Etalon = window.Etalon || {};
       'App': 0,
       'Automatizace': 0,
       'Agent': 0,
+      'LeadGen': 0,
       'Audit': 0,
       'Školení': 0,
       'Reklamy': 0
@@ -1231,9 +1245,21 @@ window.Etalon = window.Etalon || {};
     if (!db || !Array.isArray(db._fronta) || !polozky || !polozky.length) return;
     var pryc = {};
     polozky.forEach(function (x) { if (x) pryc[x.kolekce + '/' + x.id] = true; });
+    var pred = db._fronta.length;
     db._fronta = db._fronta.filter(function (x) {
       return !(x && pryc[x.kolekce + '/' + x.id]);
     });
+    // Kolik záznamů odsud odešlo nahoru. Počítá se tady, protože fronta
+    // je jediné hrdlo, kterým projde každé kolo, ruční i samočinné, a
+    // sklad si to samočinné pouští sám (sklad.js:1389) přes vnitřní
+    // srovnej(), takže obalit ho zvenku nejde.
+    //
+    // POCTIVĚ O HRANICI: jednou za život přístroje se to o frontu
+    // přepočítá. Volba "Stáhnout databázi dolů" z prvního srovnání
+    // frontu zahazuje, ne odesílá (sklad.js:1292), a tenhle součet ji
+    // připíše k odeslaným. Je to jedna volba, jednou, a druhá strana
+    // rozdělení, tedy počítat jen ruční kola, by lhala pokaždé.
+    pricti('nahoru', pred - db._fronta.length);
     uloz();
   }
 
@@ -1243,10 +1269,48 @@ window.Etalon = window.Etalon || {};
       Používá ho sklad, když do dat zapisuje to, co právě stáhl ze serveru:
       stažený záznam se nesmí vrátit zpátky nahoru, jinak by si dvě
       zařízení tytéž řádky přeposílala donekonečna. */
+  /** Kolik záznamů se v datech liší od stínové kopie. Táž úvaha jako
+      v srovnejStin(), jen se nic nezapisuje: přibylé, změněné i zmizelé
+      záznamy devíti kolekcí plus firma a můj profil.
+
+      K čemu to je: TICHÝ ZÁPIS je v celé appce jediná cesta, kterou se do
+      dat dostane něco ze serveru (sklad.js, zapisStazene volá zmen(fn,
+      true)), takže rozdíl proti stínu před ním JE počet záznamů, které
+      právě přišly dolů. Jinak by se to spočítat nedalo: samočinné kolo si
+      sklad pouští sám a vnitřní srovnej() se zvenku obalit nedá. */
+  function kolikJinak() {
+    if (!db || !stin) return 0;
+    var n = 0;
+    KOLEKCE_NAHORU.forEach(function (k) {
+      var stary = stin[k] || {};
+      var videl = {};
+      (Array.isArray(db[k]) ? db[k] : []).forEach(function (z) {
+        if (!z || !z.id) return;
+        videl[z.id] = true;
+        if (stary[z.id] !== otisk(z)) n++;
+      });
+      Object.keys(stary).forEach(function (id) { if (!videl[id]) n++; });
+    });
+    if (otiskFirmy(db) !== stin._firma) n++;
+    if (otiskProfilu(db) !== stin._profil) n++;
+    return n;
+  }
+
+  // Kolik záznamů přinesl poslední tichý zápis. Modulová proměnná,
+  // NEUKLÁDÁ se: je to zpráva o jednom okamžiku a spotřebuje ji
+  // skladZapis(), který přijde hned za ním v témž kole. Tichý zápis, po
+  // kterém žádná značka nepřijde (vycisti, znovu), tím nikoho neplete:
+  // číslo prostě přepíše ten další.
+  var tichoPocet = 0;
+
   function srovnejStin(tise) {
     if (!db) return 0;
     if (!prihlasen()) { stin = null; return 0; }
-    if (!stin || tise) { stinZnovu(); return 0; }
+    if (!stin || tise) {
+      if (stin && tise) tichoPocet = kolikJinak();
+      stinZnovu();
+      return 0;
+    }
 
     var pribylo = 0;
 
@@ -1296,24 +1360,59 @@ window.Etalon = window.Etalon || {};
       znacka je nejvyšší zmeneno, jaké přišlo ZE SERVERU, a ptá se s ním
              příští stažení. Musí být serverová: kdyby se bral čas
              z telefonu, přeskočila by appka s napřed jdoucími hodinami
-             cizí změnu a nikdo by se to nedozvěděl. */
+             cizí změnu a nikdo by se to nedozvěděl.
+      nahoru a dolu jsou SOUČTY ZA ŽIVOT PŘÍSTROJE, ne čísla posledního
+             kola: leží v _sklad, takže je vynuluje jedině vyčištění dat,
+             které _sklad smaže s nimi. Součet nepotřebuje vědět, kde kolo
+             začíná a kde končí, takže se nemá jak rozejít; kolik šlo za
+             jedno kolo, si volající spočítá jako rozdíl dvou součtů
+             (preview/sync.js, ted()).
+             Odpovídají na Davidovu otázku "teče to vůbec": nula nahoru
+             a nula dolů u přihlášeného přístroje je vada, ne pořádek.
+      ceka   je délka fronty teď. Není v _sklad a nemá tam co dělat, je to
+             odvozené číslo z db._fronta. */
   function skladStav() {
     var s = (db && db._sklad) || {};
     return {
       kdy: typeof s.kdy === 'string' ? s.kdy : '',
-      znacka: typeof s.znacka === 'string' ? s.znacka : ''
+      znacka: typeof s.znacka === 'string' ? s.znacka : '',
+      nahoru: typeof s.nahoru === 'number' ? s.nahoru : 0,
+      dolu: typeof s.dolu === 'number' ? s.dolu : 0,
+      ceka: fronta().length
+    };
+  }
+
+  /** Přičtení k jednomu ze součtů. Zakládá _sklad, když ještě nestojí:
+      klíč se nesmí objevit v osivu (viz hlavička oddílu), ale tady se
+      počítá odeslaný záznam, a ten na nesynchronizovaném přístroji
+      nevznikne. */
+  function pricti(klic, kolik) {
+    if (!db || !kolik) return;
+    var s = skladStav();
+    db._sklad = {
+      kdy: s.kdy, znacka: s.znacka,
+      nahoru: s.nahoru + (klic === 'nahoru' ? kolik : 0),
+      dolu: s.dolu + (klic === 'dolu' ? kolik : 0)
     };
   }
 
   /** Zápis obou značek. Ukládá se s daty, protože říká "moje data jsou
-      aktuální k tomuhle času", a to k datům patří. */
+      aktuální k tomuhle času", a to k datům patří.
+
+      Zároveň je to konec kola: hned před ním doběhl tichý zápis staženého
+      (sklad.js, zapisStazene), takže se tady spotřebuje jeho počet a
+      připíše se k součtu dolů. Součty se přitom PŘEPISOVAT NESMÍ, a proto
+      se _sklad skládá znovu z toho, co v něm je, ne z prázdna. */
   function skladZapis(kdy, znacka) {
     if (!db) return;
     var s = skladStav();
     db._sklad = {
       kdy: kdy || s.kdy || '',
-      znacka: (znacka === undefined ? s.znacka : (znacka || ''))
+      znacka: (znacka === undefined ? s.znacka : (znacka || '')),
+      nahoru: s.nahoru,
+      dolu: s.dolu + tichoPocet
     };
+    tichoPocet = 0;
     uloz();
   }
 

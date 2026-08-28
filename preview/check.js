@@ -167,9 +167,22 @@ const VYJIMKY = {
   // podle pravidla 4 v 50-system.js nesmí, protože na nich stojí hlavní
   // číslo Runwaye, a šest zavřených čel je šest řádků po 48 bodech.
   // Samotná otevřená deska bez čel měří 290 bodů.
-  'Settings': 'hodnoty pro runway na desce, šest zavřených bloků a dva '
-    + 'odkazy; runway podle pravidla 4 do bloku nesmí a zavřené čelo stojí '
-    + '48 bodů, tedy 288 za všech šest',
+  //
+  // PŘEPOČÍTÁNO 28. SRPNA, po vlně 10. Bloků není šest, jsou OSM, a čelo
+  // nestojí 48 bodů. Sedmý blok (LAutomation) přibyl 27. srpna a do téhle
+  // věty se nepromítl; osmý je Sync, který v obrazovce ležel se značkou
+  // hidden od doby, kdy vznikl preview/sync.js, a odkryl se teprve tím,
+  // že sync.js přibyl do seznamu skriptů v build.py. Odkrývá ho sync.js
+  // podle toho, jestli je sestavený sklad (sync.js:253), ne podle
+  // přihlášení, takže je vidět i v bráně.
+  //
+  // Změřeno nad sestavenou appkou v Chromiu na 402 na 874, obrazovka
+  // Settings: zavřených bloků 8 z 8 viditelných, každý 50,0 bodu vysoký
+  // (samotné čelo 49,0), tedy 400 bodů za všech osm místo 288 za šest.
+  // Plocha obrazovky měří 1423 bodů proti oknu 747.
+  'Settings': 'hodnoty pro runway na desce, osm zavřených bloků a dva '
+    + 'odkazy; runway podle pravidla 4 do bloku nesmí a zavřený blok stojí '
+    + '50 bodů, tedy 400 za všech osm',
   // Data a záloha po nasazení součástek knihovny 20. srpna. Do té doby
   // se obrazovka do rámečku galerie vešla na bod, teď přetéká o 123.
   // Změřeno v appce se zkušebními daty: iPhone Air (402 na 874) nula,

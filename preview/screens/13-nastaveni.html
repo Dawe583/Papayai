@@ -1,5 +1,7 @@
-<!-- Settings, česky nastavení. Jeden otevřený oddíl a šest rozbalovacích
-     bloků, řádky dělí vlasová linka.
+<!-- Settings, česky nastavení. Jeden otevřený oddíl a osm rozbalovacích
+     bloků, řádky dělí vlasová linka. Do 28. srpna jich tu bylo sedm
+     a tahle věta mluvila o šesti; osmým je Synchronizace z vlny 10
+     a číslo je přepočítané, ne opsané.
 
      ŠUPLÍK JE OD 20. SRPNA HARMONIKA. Byl to šuplík s vyfrézovanou
      rukojetí, tedy předmět, který se táhne; doktrína ho nahrazuje
@@ -39,7 +41,7 @@
      Data a zálohu, Připojení a První spuštění. Na desce zůstal jediný
      otevřený oddíl, Peníze a odtok, tedy to, na čem stojí runway;
      všechno ostatní je zavřená harmonika: Ceník, Lidé, Přístroj, Lišta,
-     Data a záloha a Připojení. První spuštění je celoobrazovkový
+     Data a záloha, Synchronizace a Připojení. První spuštění je celoobrazovkový
      okamžik, ne blok: je to uvedení přístroje do provozu, běží jednou
      a lišta na něm není.
      Data a záloha jsou uvnitř celá, i s nevratným tlačítkem a jeho
@@ -59,7 +61,8 @@
      jen mezera s2, která je k nerozeznání od rytmu řádků uvnitř seznamu,
      a hierarchii má nést typografie.
      Do rozbalovacích bloků patří to, co se nastaví jednou: ceník, lidé,
-     přístroj, obsazení lišty, data se zálohou a připojení k GitHubu,
+     přístroj, obsazení lišty, data se zálohou, stav synchronizace
+     a připojení k GitHubu,
      v pořadí podle toho, jak často se na ně sahá.
      BLOK SE JMENOVAL SAZBY a nahoře v něm stálo pole s hodinovkou.
      David hodinovku škrtl 20. srpna a blok se tím jmenuje podle toho,
@@ -673,6 +676,89 @@
                  aria-label="Backup file" hidden>
           <input type="file" data-pole="faktury" accept="application/json,.json"
                  aria-label="Invoice export from Fakturoid" hidden>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           SYNCHRONIZACE, blok mezi daty a připojením
+           Vlna 10, oddíl 1, Davidova nahlášená vada: na stole vidí jiná
+           data než na telefonu, přestože je přihlášený týmž účtem.
+
+           PROČ TO STOJÍ ZROVNA TADY. Synchronizace v appce je
+           (preview/sklad.js), ale jestli DOOPRAVDY JEDE, se do 28. srpna
+           nedalo zjistit odnikud: jediné číslo o ní, značka _sklad.kdy,
+           se nikde nekreslilo. Přístroj, který se přihlásil a nikdy
+           nerozhodl první srovnání, se proto tvářil úplně stejně jako
+           přístroj srovnaný, a rozdíl mezi nimi je celá Davidova vada.
+           Blok sedí vedle Dat a zálohy, protože odpovídá na tutéž otázku
+           o jinou kopii: kde ta data jsou.
+
+           BLOK JE SCHOVANÝ, DOKUD HO NĚKDO NENAPLNÍ. Kreslí ho
+           preview/sync.js a ten hidden sundá; sestavení bez skladu nebo
+           bez účtu (galerie, zkoušky) ho nechá schovaný, protože rámeček
+           se čtyřmi nulami, který nemá kdo naplnit, je horší než žádný.
+           Značky data-p a data-akce musí sedět na bod, čte je sync.js.
+           ============================================================ -->
+      <div class="drawer q-harmonika" id="nast-sync" data-p="syncBlok" hidden>
+        <button class="uchop q-harmonika-hlava" aria-controls="nast-sync-obsah">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.7 5.7"/><path d="M4 12a8 8 0 0 1 13.7-5.7"/><path d="M17.5 3v3.5H14"/><path d="M6.5 21v-3.5H10"/></svg>
+          <span class="nm" id="nast-sync-nm" data-p="syncPopis">Sync, never synced</span>
+          <i class="sipka"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></i>
+        </button>
+        <div class="obsah q-harmonika-telo" id="nast-sync-obsah" role="region" aria-labelledby="nast-sync-nm">
+          <div class="vnitrek">
+          <div class="list tight">
+            <div class="row">
+              <span class="k">State</span>
+              <span class="v"><span class="q-chip mala" data-p="syncChip"><i class="tecka"></i><span data-p="syncStav">never synced</span></span></span>
+            </div>
+            <div class="row">
+              <span class="k">Last sync</span>
+              <span class="v muted" data-p="syncKdy">never</span>
+            </div>
+            <!-- Dvě čísla, ne jedno: "šlo to ven" a "přišlo to zpátky"
+                 jsou dvě různé poruchy a jedno číslo by je slepilo. -->
+            <div class="row">
+              <span class="k">Sent up</span>
+              <span class="v tab" data-p="syncNahoru">0</span>
+            </div>
+            <div class="row">
+              <span class="k">Came back</span>
+              <span class="v tab" data-p="syncDolu">0</span>
+            </div>
+            <div class="row">
+              <span class="k">Waiting to send</span>
+              <span class="v tab" data-p="syncCeka">0</span>
+            </div>
+          </div>
+          <div class="center mt2">
+            <button class="q-btn plny akcent" type="button" data-akce="syncTed">Sync now</button>
+          </div>
+          <!-- Výsledek posledního kola. Prázdné hlášení nechce řádek,
+               proto je schované; píše ho sync.js. -->
+          <div class="q-alert varovani mt2" data-p="syncBox" hidden>
+            <span class="znak" aria-hidden="true">!</span>
+            <span class="telo" data-p="syncVeta" role="status"></span>
+          </div>
+          <!-- CESTA K ROZHODNUTÍ, ne rozhodnutí samo. Nabídka tří cest
+               prvního srovnání bydlí na obrazovce Sign in
+               (moduly/74-ucet.js) a věta výš na ni umí jen ukázat
+               slovem. Kdo tam nedojde, ten se nesrovná: závora prvního
+               srovnání drží sklad zavřený, dokud se nerozhodne, takže
+               samotná věta bez tohohle řádku nechá dva přístroje
+               napořád rozejité.
+               Odkrývá se JEDINÉ s tou jednou větou (sync.js, příznak
+               posledniCesta), protože jindy nemá kam poslat. Volbu za
+               člověka nedělá ani tenhle řádek, jen otevře obrazovku,
+               kde ji udělá sám: přepsat cizí zařízení potichu je horší
+               než nesynchronizovat. -->
+          <div class="center mt2" data-p="syncCesta" hidden>
+            <button class="q-btn" type="button" data-go="prihlaseni">Open Sign in</button>
+          </div>
+          <div class="pod mt1">Data go to your database only, and only while
+            you are signed in. Without an account the app keeps working and
+            nothing leaves this device.</div>
           </div>
         </div>
       </div>

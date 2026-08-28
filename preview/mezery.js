@@ -576,7 +576,25 @@ const ZMER = async (vstup) => {
     if (kde >= stage.scrollHeight - stage.clientHeight - 1) { konec = 'dno'; break; }
     stage.scrollTop = kde + krok;
     snimku += await klid();
-    if (stage.scrollTop - kde < 8) { konec = 'nehnulo'; break; }
+    /* JMÉNO KONCE, NE JINÝ KONEC. Krok je devadesát procent výšky plochy,
+       takže poslední hop je skoro vždycky kratší a někdy kratší než osm
+       bodů: Settings na 402 měří 1423 bodů proti oknu 747, dojede na 672
+       a pak mu do dna (nejvyšší scrollTop 676) zbývají 4 body. Dokud se
+       tenhle stav jmenoval "nehnulo", hlásila brána "plocha se pod rukou
+       nehnula a obsah pod ohybem se proto nezměřil", a to byla nepravda:
+       obsah se změřil ve dvou krocích a mimo ně zůstaly ty 4 body.
+
+       PODMÍNKA SE PROTO JEN PŘEJMENOVÁVÁ, NEPŘEDBÍHÁ SE. Zkusmo se sem
+       dala zarážka na dno PŘED ten test a bylo to zhoršení, ne oprava:
+       krokMereni() běží až na začátku dalšího kola, takže zarážka navíc
+       sebrala poslednímu oknu měření a Deadlines na 1440 spadlo v mezery.js
+       z využití 98,6 na 81,3 procenta a v kompozice.js vyskočilo okraji
+       z 24,0 na 215,7 bodu. Řízení běhu tedy zůstává na bod stejné. */
+    if (stage.scrollTop - kde < 8) {
+      konec = stage.scrollTop >= stage.scrollHeight - stage.clientHeight - 1
+        ? 'dno' : 'nehnulo';
+      break;
+    }
   }
 
   // Svislá díra v hlavní dráze. Dráha je ta, kde bloky začínají na

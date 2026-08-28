@@ -300,6 +300,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // vydáním, nabídku uvidí, až sem přijde z Nastavení: nabídka je věc
   // téhle obrazovky a jinou obrazovku si k tomu nevyrábí. Do té doby se
   // nesynchronizuje, což je ta bezpečnější strana.
+  //
+  // ODKUD SEM VEDE CESTA, doplněno ve vlně 10. Věta "nabídka je věc téhle
+  // obrazovky" platí dál, ale sem se odteď dá dojít i tlačítkem: blok
+  // Sync v Settings odkrývá řádek "Open Sign in" (screens/13-nastaveni.html,
+  // data-p="syncCesta") právě tehdy, když obě strany mají řádky a je
+  // z čeho vybírat. Rozhodnutí se tím nikam nepřesouvá, jenom přestává
+  // být schované: kdo sem nedojde, ten se nesrovná.
   // ============================================================
 
   // Podklad nabídky, nebo null. Modulová proměnná, NEUKLÁDÁ se: je to

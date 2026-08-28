@@ -285,7 +285,9 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   var TYP_EN = {
     'Web': 'Web', 'Automatizace': 'Automation', 'Agent': 'Agent',
     'Audit': 'Audit', 'Školení': 'Training', 'Reklamy': 'Ads',
-    'App': 'App development'
+    'App': 'App development',
+    // Klíč i popisek stejné: LeadGen je vlastní jméno služby, nepřekládá se.
+    'LeadGen': 'LeadGen'
   };
 
   /** Neznámý klíč propadne beze změny: do pole odkud smí člověk napsat

@@ -189,8 +189,17 @@ window.Etalon = window.Etalon || {};
     };
   }
 
-  /** Přístupový token. Je tady kvůli synchronizaci dat z položky 8,
-      která bez něj nemá čím podepsat dotaz. Obrazovka ho nikdy nevolá. */
+  /** Přístupový token. Je tady kvůli synchronizaci dat z položky 8, která
+      bez něj nemá čím podepsat dotaz. Obrazovka ho nikdy nevolá.
+
+      VOLÁ HO SKLAD, A NENÍ TO TEORIE. Do 28. srpna tady stálo jen
+      "obrazovka ho nikdy nevolá" a zadání vlny 10 z toho vyvodilo, že ho
+      nevolá nikdo, tedy že synchronizace neexistuje. Volá ho
+      preview/sklad.js na dvou místech, sklad.js:670 (vazany, tedy jestli
+      má přístroj čím podepsat) a sklad.js:691 (hlavička Authorization).
+      Jinam se token nekopíruje a jiná cesta k němu nevede: preview/
+      sync.js, který stav synchronizace kreslí do Settings, si o něj
+      nežádá ani jednou. */
   function token() {
     var r = relace();
     return (r && typeof r.token === 'string') ? r.token : '';
