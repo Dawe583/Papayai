@@ -198,8 +198,8 @@
     "semantic_hash": ""
   },
   "preview/build.py": {
-    "mtime": 1787948661.2140133,
-    "seen": 1787952605.274074,
+    "mtime": 1787958320.1907754,
+    "seen": 1787962509.0545526,
     "ast_hash": "a230f881bca12bf9a628f868164f8fae",
     "semantic_hash": ""
   },
@@ -222,10 +222,10 @@
     "semantic_hash": ""
   },
   "preview/gh.js": {
-    "mtime": 1787760251.1652768,
-    "seen": 1787760480.3588114,
-    "ast_hash": "f54d12775e599b20ff3b2ebd186c8f54",
-    "semantic_hash": "f54d12775e599b20ff3b2ebd186c8f54"
+    "mtime": 1787957732.1246192,
+    "seen": 1787962509.054639,
+    "ast_hash": "1fff88ca0fc14674e18a5a7e85160be1",
+    "semantic_hash": ""
   },
   "preview/icons.js": {
     "mtime": 1787760344.0572824,
@@ -258,9 +258,9 @@
     "semantic_hash": ""
   },
   "preview/moduly/40-obchod.js": {
-    "mtime": 1787947009.746245,
-    "seen": 1787952605.274345,
-    "ast_hash": "cfcc6f18bd0ac6cda32962e75427e5ad",
+    "mtime": 1787957732.1242423,
+    "seen": 1787962509.0548413,
+    "ast_hash": "56ac20e857ce80b77da0033438b0d4c6",
     "semantic_hash": ""
   },
   "preview/moduly/50-system.js": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1787948661.366418,
-    "seen": 1787952605.2750304,
-    "ast_hash": "b05a333ae0badb8b945f18dd55a5478a",
+    "mtime": 1788025570.0925882,
+    "seen": 1788025667.7587473,
+    "ast_hash": "93fb316987751d19d3e42cc8e6622656",
     "semantic_hash": ""
   },
   "tym.json": {
@@ -978,9 +978,9 @@
     "semantic_hash": ""
   },
   "preview/povel.js": {
-    "mtime": 1787760344.0732825,
-    "seen": 1787760480.3588493,
-    "ast_hash": "8791e738f0a3bb9baaae1705664501a1",
+    "mtime": 1788025570.0925882,
+    "seen": 1788025667.758353,
+    "ast_hash": "932efad8aeed287aa3cc29c3b9bcfd87",
     "semantic_hash": ""
   },
   "preview/soucastky.js": {
@@ -1110,9 +1110,9 @@
     "semantic_hash": ""
   },
   "preview/mezery.js": {
-    "mtime": 1787949958.4238634,
-    "seen": 1787952605.2742167,
-    "ast_hash": "1c2de90f0d8f5f818e013be71ddd2f39",
+    "mtime": 1787961825.2600837,
+    "seen": 1787962509.0547109,
+    "ast_hash": "e72cad5d42a401b28528897b04a87f6b",
     "semantic_hash": ""
   },
   "preview/screens/40-automation-accounts.html": {
@@ -1188,9 +1188,9 @@
     "semantic_hash": ""
   },
   "preview/kompozice.js": {
-    "mtime": 1787949958.4246843,
-    "seen": 1787952605.2741666,
-    "ast_hash": "8c5a7340becd831cea3362c9056641dc",
+    "mtime": 1787961825.2608147,
+    "seen": 1787962509.0546625,
+    "ast_hash": "d2cf990dd58da7b3942e7e7f9b44f901",
     "semantic_hash": ""
   },
   "docs/30-soukromi.md": {

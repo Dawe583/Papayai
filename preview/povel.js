@@ -724,22 +724,24 @@ window.Etalon = window.Etalon || {};
     b.type = 'button';
     b.setAttribute('data-povel', '');
     b.setAttribute('aria-keyshortcuts', 'Meta+K Control+K');
-    if (pata) {
-      b.className = 'slot bok-p povel-radek';
-      b.tabIndex = -1;
-      b.innerHTML = ZNACKA + '<span class="nm">Command</span>';
-      // Před řádek Skin, ne za něj: první tři řádky paty jsou cesty
-      // někam a Skin je přepínač, který se přehazuje na místě. Povel je
-      // cesta, tak patří k cestám.
-      var skin = pata.querySelector('[data-skin]');
-      if (skin) pata.insertBefore(b, skin);
-      else pata.appendChild(b);
-    } else {
-      b.className = 'povel-spoust';
-      b.setAttribute('aria-label', 'Command');
-      b.innerHTML = ZNACKA;
-      dock.appendChild(b);
-    }
+    // NA TELEFONU SE SPOUŠŤ NEKRESLÍ. Do 29. srpna tu stálo kolečko
+    // s lupou, absolutně posazené do pravého horního rohu lišty,
+    // v téže vrstvě jako medailon a lůžko: tři prvky na třech různých
+    // výškách nad linkou, a přesně tak David tu lištu nahlásil
+    // ("to menu dole vypadá strašně"). Paleta na telefonu nezmizela,
+    // jde na ni dál dlaždicí Search v hlavní nabídce a tažením od
+    // horního okraje displeje (app.js, gesto 'hledani'); zmizelo jen
+    // druhé, zbytné tlačítko v liště.
+    if (!pata) return;
+    b.className = 'slot bok-p povel-radek';
+    b.tabIndex = -1;
+    b.innerHTML = ZNACKA + '<span class="nm">Command</span>';
+    // Před řádek Skin, ne za něj: první tři řádky paty jsou cesty
+    // někam a Skin je přepínač, který se přehazuje na místě. Povel je
+    // cesta, tak patří k cestám.
+    var skin = pata.querySelector('[data-skin]');
+    if (skin) pata.insertBefore(b, skin);
+    else pata.appendChild(b);
   }
 
   function hlidejListy() {

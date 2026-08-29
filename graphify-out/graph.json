@@ -464,19 +464,6 @@
       "source_location": "L47"
     },
     {
-      "id": "ios_etalonui_sources_etalonui_depth_etaloninnershadow",
-      "label": "EtalonInnerShadow",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 36,
-      "community_name": "EtalonShadow",
-      "file_type": "code",
-      "norm_label": "etaloninnershadow",
-      "source_file": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
-      "source_location": "L89"
-    },
-    {
       "id": "ios_etalonui_sources_etalonui_depth_etaloninset",
       "label": "EtalonInset",
       "_callable": true,
@@ -540,19 +527,6 @@
       "norm_label": "view",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
       "source_location": "L155"
-    },
-    {
-      "id": "ios_etalonui_sources_etalonui_tokens_color",
-      "label": "Color",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 36,
-      "community_name": "EtalonShadow",
-      "file_type": "code",
-      "norm_label": "color",
-      "source_file": "ios/EtalonUI/Sources/EtalonUI/Tokens.swift",
-      "source_location": "L37"
     },
     {
       "id": "ios_etalonui_sources_etalonui_typography_etalonengraved",
@@ -828,6 +802,19 @@
       "source_location": "L108"
     },
     {
+      "id": "ios_etalonui_sources_etalonui_depth_etaloninnershadow",
+      "label": "EtalonInnerShadow",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 47,
+      "community_name": "View",
+      "file_type": "code",
+      "norm_label": "etaloninnershadow",
+      "source_file": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
+      "source_location": "L89"
+    },
+    {
       "id": "ios_etalonui_sources_etalonui_medallion_etalonknurledring",
       "label": "EtalonKnurledRing",
       "_callable": true,
@@ -932,6 +919,19 @@
       "source_location": "L144"
     },
     {
+      "id": "ios_etalonui_sources_etalonui_tokens_color",
+      "label": "Color",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 47,
+      "community_name": "View",
+      "file_type": "code",
+      "norm_label": "color",
+      "source_file": "ios/EtalonUI/Sources/EtalonUI/Tokens.swift",
+      "source_location": "L37"
+    },
+    {
       "id": "ios_etalonui_sources_etalonui_tokens_etalongrain",
       "label": "EtalonGrain",
       "_callable": true,
@@ -1016,7 +1016,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 79,
-      "community_name": "SwiftUI",
+      "community_name": "EtalonRule",
       "file_type": "code",
       "norm_label": "etalonrule",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Rule.swift",
@@ -1029,7 +1029,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 79,
-      "community_name": "SwiftUI",
+      "community_name": "EtalonRule",
       "file_type": "code",
       "norm_label": "etalonverticalrule",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Rule.swift",
@@ -1042,7 +1042,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 79,
-      "community_name": "SwiftUI",
+      "community_name": "EtalonRule",
       "file_type": "code",
       "norm_label": "view",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Rule.swift",
@@ -2487,7 +2487,7 @@
       "file_type": "code",
       "norm_label": "kontexthotovych()",
       "source_file": "preview/moduly/40-obchod.js",
-      "source_location": "L2104"
+      "source_location": "L2109"
     },
     {
       "id": "preview_moduly_40_obchod_kontextlhut",
@@ -2535,7 +2535,7 @@
       "file_type": "code",
       "norm_label": "kontextzitra()",
       "source_file": "preview/moduly/40-obchod.js",
-      "source_location": "L2124"
+      "source_location": "L2129"
     },
     {
       "id": "preview_moduly_40_obchod_kratce",
@@ -9690,18 +9690,6 @@
       "source_location": "L946"
     },
     {
-      "id": "preview_pohyb_posun",
-      "label": "posun()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 166,
-      "community_name": "svetlo",
-      "file_type": "code",
-      "norm_label": "posun()",
-      "source_file": "preview/pohyb.js",
-      "source_location": "L878"
-    },
-    {
       "id": "preview_pohyb_povolnaklon",
       "label": "povolNaklon()",
       "_callable": true,
@@ -9712,18 +9700,6 @@
       "norm_label": "povolnaklon()",
       "source_file": "preview/pohyb.js",
       "source_location": "L975"
-    },
-    {
-      "id": "preview_pohyb_probud",
-      "label": "probud()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 166,
-      "community_name": "svetlo",
-      "file_type": "code",
-      "norm_label": "probud()",
-      "source_file": "preview/pohyb.js",
-      "source_location": "L888"
     },
     {
       "id": "preview_pohyb_ptaseios",
@@ -14903,7 +14879,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 223,
-      "community_name": "sw.js",
+      "community_name": "nalezy.json, jednosm\u011brn\u00fd tok dovnit\u0159",
       "file_type": "code",
       "norm_label": "uloz()",
       "source_file": "sw.js",
@@ -16431,7 +16407,7 @@
       "file_type": "code",
       "norm_label": "importuj()",
       "source_file": "preview/gh.js",
-      "source_location": "L480"
+      "source_location": "L498"
     },
     {
       "id": "preview_gh_kalendar",
@@ -16479,7 +16455,7 @@
       "file_type": "code",
       "norm_label": "okno()",
       "source_file": "preview/gh.js",
-      "source_location": "L445"
+      "source_location": "L456"
     },
     {
       "id": "preview_gh_porade",
@@ -16491,7 +16467,7 @@
       "file_type": "code",
       "norm_label": "porade()",
       "source_file": "preview/gh.js",
-      "source_location": "L576"
+      "source_location": "L594"
     },
     {
       "id": "preview_gh_precti",
@@ -16527,7 +16503,7 @@
       "file_type": "code",
       "norm_label": "rada()",
       "source_file": "preview/gh.js",
-      "source_location": "L461"
+      "source_location": "L479"
     },
     {
       "id": "preview_gh_repostatistika",
@@ -16864,6 +16840,30 @@
       "norm_label": "policko()",
       "source_file": "preview/pohyb.js",
       "source_location": "L93"
+    },
+    {
+      "id": "preview_pohyb_posun",
+      "label": "posun()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "pohyb.js",
+      "file_type": "code",
+      "norm_label": "posun()",
+      "source_file": "preview/pohyb.js",
+      "source_location": "L878"
+    },
+    {
+      "id": "preview_pohyb_probud",
+      "label": "probud()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "pohyb.js",
+      "file_type": "code",
+      "norm_label": "probud()",
+      "source_file": "preview/pohyb.js",
+      "source_location": "L888"
     },
     {
       "id": "preview_pohyb_puststisk",
@@ -19218,18 +19218,6 @@
       "source_location": "L122"
     },
     {
-      "id": "ios_etalonui_sources_etalonui_depth_etaloninnershadow_init",
-      "label": ".init()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 36,
-      "community_name": "EtalonShadow",
-      "file_type": "code",
-      "norm_label": ".init()",
-      "source_file": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
-      "source_location": "L94"
-    },
-    {
       "id": "ios_etalonui_sources_etalonui_depth_etalonraised_init",
       "label": ".init()",
       "_callable": true,
@@ -21508,6 +21496,18 @@
       "norm_label": "zive()",
       "source_file": "preview/data.js",
       "source_location": "L1742"
+    },
+    {
+      "id": "ios_etalonui_sources_etalonui_depth_etaloninnershadow_init",
+      "label": ".init()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 47,
+      "community_name": "View",
+      "file_type": "code",
+      "norm_label": ".init()",
+      "source_file": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
+      "source_location": "L94"
     },
     {
       "id": "ios_etalonui_sources_etalonui_depth_etalonraised_body",
@@ -24075,7 +24075,7 @@
       "file_type": "code",
       "norm_label": "bez()",
       "source_file": "preview/povel.js",
-      "source_location": "L837"
+      "source_location": "L839"
     },
     {
       "id": "preview_povel_cvak",
@@ -24123,7 +24123,7 @@
       "file_type": "code",
       "norm_label": "hlidejlisty()",
       "source_file": "preview/povel.js",
-      "source_location": "L745"
+      "source_location": "L747"
     },
     {
       "id": "preview_povel_jakdlouho",
@@ -24135,7 +24135,7 @@
       "file_type": "code",
       "norm_label": "jakdlouho()",
       "source_file": "preview/povel.js",
-      "source_location": "L952"
+      "source_location": "L954"
     },
     {
       "id": "preview_povel_jdi",
@@ -24219,7 +24219,7 @@
       "file_type": "code",
       "norm_label": "najdihlasku()",
       "source_file": "preview/povel.js",
-      "source_location": "L1011"
+      "source_location": "L1013"
     },
     {
       "id": "preview_povel_napis",
@@ -24231,7 +24231,7 @@
       "file_type": "code",
       "norm_label": "napis()",
       "source_file": "preview/povel.js",
-      "source_location": "L988"
+      "source_location": "L990"
     },
     {
       "id": "preview_povel_narovnej",
@@ -24267,7 +24267,7 @@
       "file_type": "code",
       "norm_label": "navaztah()",
       "source_file": "preview/povel.js",
-      "source_location": "L899"
+      "source_location": "L901"
     },
     {
       "id": "preview_povel_navaztah_konec",
@@ -24279,7 +24279,7 @@
       "file_type": "code",
       "norm_label": "konec()",
       "source_file": "preview/povel.js",
-      "source_location": "L925"
+      "source_location": "L927"
     },
     {
       "id": "preview_povel_nejcastejsi",
@@ -24303,7 +24303,7 @@
       "file_type": "code",
       "norm_label": "odsun()",
       "source_file": "preview/povel.js",
-      "source_location": "L1035"
+      "source_location": "L1037"
     },
     {
       "id": "preview_povel_odsunhlasku",
@@ -24315,7 +24315,7 @@
       "file_type": "code",
       "norm_label": "odsunhlasku()",
       "source_file": "preview/povel.js",
-      "source_location": "L872"
+      "source_location": "L874"
     },
     {
       "id": "preview_povel_otevri",
@@ -24363,7 +24363,7 @@
       "file_type": "code",
       "norm_label": "postavstoh()",
       "source_file": "preview/povel.js",
-      "source_location": "L797"
+      "source_location": "L799"
     },
     {
       "id": "preview_povel_posun",
@@ -24411,7 +24411,7 @@
       "file_type": "code",
       "norm_label": "rekni()",
       "source_file": "preview/povel.js",
-      "source_location": "L957"
+      "source_location": "L959"
     },
     {
       "id": "preview_povel_rozloz",
@@ -24423,7 +24423,7 @@
       "file_type": "code",
       "norm_label": "rozloz()",
       "source_file": "preview/povel.js",
-      "source_location": "L844"
+      "source_location": "L846"
     },
     {
       "id": "preview_povel_sberpolozek",
@@ -24447,7 +24447,7 @@
       "file_type": "code",
       "norm_label": "sdruhem()",
       "source_file": "preview/povel.js",
-      "source_location": "L1054"
+      "source_location": "L1056"
     },
     {
       "id": "preview_povel_skore",
@@ -24495,7 +24495,7 @@
       "file_type": "code",
       "norm_label": "stuj()",
       "source_file": "preview/povel.js",
-      "source_location": "L818"
+      "source_location": "L820"
     },
     {
       "id": "preview_povel_ticho",
@@ -24507,7 +24507,7 @@
       "file_type": "code",
       "norm_label": "ticho()",
       "source_file": "preview/povel.js",
-      "source_location": "L1040"
+      "source_location": "L1042"
     },
     {
       "id": "preview_povel_uprav",
@@ -24519,7 +24519,7 @@
       "file_type": "code",
       "norm_label": "uprav()",
       "source_file": "preview/povel.js",
-      "source_location": "L1019"
+      "source_location": "L1021"
     },
     {
       "id": "preview_povel_usad",
@@ -24531,7 +24531,7 @@
       "file_type": "code",
       "norm_label": "usad()",
       "source_file": "preview/povel.js",
-      "source_location": "L853"
+      "source_location": "L855"
     },
     {
       "id": "preview_povel_z",
@@ -24651,7 +24651,7 @@
       "file_type": "code",
       "norm_label": "zmervysku()",
       "source_file": "preview/povel.js",
-      "source_location": "L829"
+      "source_location": "L831"
     },
     {
       "id": "tym_github_repojmeno",
@@ -27167,7 +27167,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 79,
-      "community_name": "SwiftUI",
+      "community_name": "EtalonRule",
       "file_type": "code",
       "norm_label": ".init()",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Rule.swift",
@@ -27179,7 +27179,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 79,
-      "community_name": "SwiftUI",
+      "community_name": "EtalonRule",
       "file_type": "code",
       "norm_label": ".init()",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Rule.swift",
@@ -27191,7 +27191,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 79,
-      "community_name": "SwiftUI",
+      "community_name": "EtalonRule",
       "file_type": "code",
       "norm_label": ".etalonbleed()",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Rule.swift",
@@ -27203,7 +27203,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 79,
-      "community_name": "SwiftUI",
+      "community_name": "EtalonRule",
       "file_type": "code",
       "norm_label": ".etalonruleabove()",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Rule.swift",
@@ -27483,7 +27483,7 @@
       "file_type": "code",
       "norm_label": "c1()",
       "source_file": "preview/mezery.js",
-      "source_location": "L673"
+      "source_location": "L695"
     },
     {
       "id": "preview_mezery_horsi",
@@ -27495,7 +27495,7 @@
       "file_type": "code",
       "norm_label": "horsi()",
       "source_file": "preview/mezery.js",
-      "source_location": "L677"
+      "source_location": "L699"
     },
     {
       "id": "preview_mezery_namir",
@@ -27507,7 +27507,7 @@
       "file_type": "code",
       "norm_label": "namir()",
       "source_file": "preview/mezery.js",
-      "source_location": "L652"
+      "source_location": "L674"
     },
     {
       "id": "preview_mezery_poskinech",
@@ -27519,7 +27519,7 @@
       "file_type": "code",
       "norm_label": "poskinech()",
       "source_file": "preview/mezery.js",
-      "source_location": "L726"
+      "source_location": "L748"
     },
     {
       "id": "preview_mezery_pruchod",
@@ -27531,7 +27531,7 @@
       "file_type": "code",
       "norm_label": "pruchod()",
       "source_file": "preview/mezery.js",
-      "source_location": "L698"
+      "source_location": "L720"
     },
     {
       "id": "preview_mezery_vyriznivyrobdata",
@@ -27543,7 +27543,7 @@
       "file_type": "code",
       "norm_label": "vyriznivyrobdata()",
       "source_file": "preview/mezery.js",
-      "source_location": "L322"
+      "source_location": "L344"
     },
     {
       "id": "preview_mezery_zapissnimek",
@@ -27555,7 +27555,7 @@
       "file_type": "code",
       "norm_label": "zapissnimek()",
       "source_file": "preview/mezery.js",
-      "source_location": "L753"
+      "source_location": "L775"
     },
     {
       "id": "preview_mezery_zmer",
@@ -27567,7 +27567,7 @@
       "file_type": "code",
       "norm_label": "zmer()",
       "source_file": "preview/mezery.js",
-      "source_location": "L352"
+      "source_location": "L374"
     },
     {
       "id": "preview_mezery_zmer_klid",
@@ -27579,7 +27579,7 @@
       "file_type": "code",
       "norm_label": "klid()",
       "source_file": "preview/mezery.js",
-      "source_location": "L390"
+      "source_location": "L412"
     },
     {
       "id": "preview_mezery_zmer_krokmereni",
@@ -27591,7 +27591,7 @@
       "file_type": "code",
       "norm_label": "krokmereni()",
       "source_file": "preview/mezery.js",
-      "source_location": "L499"
+      "source_location": "L521"
     },
     {
       "id": "preview_moduly_75_report_2_a",
@@ -28887,7 +28887,7 @@
       "file_type": "code",
       "norm_label": "c0()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1156"
+      "source_location": "L1178"
     },
     {
       "id": "preview_kompozice_c1",
@@ -28899,7 +28899,7 @@
       "file_type": "code",
       "norm_label": "c1()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1155"
+      "source_location": "L1177"
     },
     {
       "id": "preview_kompozice_horsi",
@@ -28911,7 +28911,7 @@
       "file_type": "code",
       "norm_label": "horsi()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1165"
+      "source_location": "L1187"
     },
     {
       "id": "preview_kompozice_nacti",
@@ -28923,7 +28923,7 @@
       "file_type": "code",
       "norm_label": "nacti()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1207"
+      "source_location": "L1229"
     },
     {
       "id": "preview_kompozice_namir",
@@ -28935,7 +28935,7 @@
       "file_type": "code",
       "norm_label": "namir()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1134"
+      "source_location": "L1156"
     },
     {
       "id": "preview_kompozice_odchylkahustoty",
@@ -28947,7 +28947,7 @@
       "file_type": "code",
       "norm_label": "odchylkahustoty()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1160"
+      "source_location": "L1182"
     },
     {
       "id": "preview_kompozice_poskinech",
@@ -28959,7 +28959,7 @@
       "file_type": "code",
       "norm_label": "poskinech()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1246"
+      "source_location": "L1268"
     },
     {
       "id": "preview_kompozice_pruchod",
@@ -28971,7 +28971,7 @@
       "file_type": "code",
       "norm_label": "pruchod()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1218"
+      "source_location": "L1240"
     },
     {
       "id": "preview_kompozice_vyriznivyrobdata",
@@ -28983,7 +28983,7 @@
       "file_type": "code",
       "norm_label": "vyriznivyrobdata()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L423"
+      "source_location": "L445"
     },
     {
       "id": "preview_kompozice_zapisrohatku",
@@ -28995,7 +28995,7 @@
       "file_type": "code",
       "norm_label": "zapisrohatku()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1275"
+      "source_location": "L1297"
     },
     {
       "id": "preview_kompozice_zhorseni",
@@ -29007,7 +29007,7 @@
       "file_type": "code",
       "norm_label": "zhorseni()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1445"
+      "source_location": "L1467"
     },
     {
       "id": "preview_kompozice_zmer",
@@ -29019,7 +29019,7 @@
       "file_type": "code",
       "norm_label": "zmer()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L452"
+      "source_location": "L474"
     },
     {
       "id": "preview_kompozice_zmer_hustota",
@@ -29031,7 +29031,7 @@
       "file_type": "code",
       "norm_label": "hustota()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L832"
+      "source_location": "L854"
     },
     {
       "id": "preview_kompozice_zmer_klid",
@@ -29043,7 +29043,7 @@
       "file_type": "code",
       "norm_label": "klid()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L512"
+      "source_location": "L534"
     },
     {
       "id": "preview_kompozice_zmer_krokmereni",
@@ -29055,7 +29055,7 @@
       "file_type": "code",
       "norm_label": "krokmereni()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L666"
+      "source_location": "L688"
     },
     {
       "id": "preview_kompozice_zmer_zebrik_je",
@@ -29067,7 +29067,7 @@
       "file_type": "code",
       "norm_label": "zebrik_je()",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1007"
+      "source_location": "L1029"
     },
     {
       "id": "preview_icons_strana",
@@ -35700,61 +35700,6 @@
       "source_location": "L20"
     },
     {
-      "id": "lovec_schema_properties_zdroj",
-      "label": "zdroj",
-      "_origin": "ast",
-      "community": 202,
-      "community_name": "zdroj",
-      "file_type": "code",
-      "norm_label": "zdroj",
-      "source_file": "lovec/schema.json",
-      "source_location": "L52"
-    },
-    {
-      "id": "lovec_schema_zdroj_description",
-      "label": "description",
-      "_origin": "ast",
-      "community": 202,
-      "community_name": "zdroj",
-      "file_type": "code",
-      "norm_label": "description",
-      "source_file": "lovec/schema.json",
-      "source_location": "L55"
-    },
-    {
-      "id": "lovec_schema_zdroj_enum",
-      "label": "enum",
-      "_origin": "ast",
-      "community": 202,
-      "community_name": "zdroj",
-      "file_type": "code",
-      "norm_label": "enum",
-      "source_file": "lovec/schema.json",
-      "source_location": "L54"
-    },
-    {
-      "id": "lovec_schema_zdroj_type",
-      "label": "type",
-      "_origin": "ast",
-      "community": 202,
-      "community_name": "zdroj",
-      "file_type": "code",
-      "norm_label": "type",
-      "source_file": "lovec/schema.json",
-      "source_location": "L53"
-    },
-    {
-      "id": "ref_hl\u00edda\u010d_st\u00e1tu",
-      "label": "Hl\u00edda\u010d st\u00e1tu",
-      "_origin": "ast",
-      "community": 202,
-      "community_name": "zdroj",
-      "file_type": "concept",
-      "norm_label": "hlidac statu",
-      "source_file": "lovec/schema.json",
-      "source_location": "L54"
-    },
-    {
       "id": "docs_31_bez_xcode",
       "label": "31-bez-xcode.md",
       "_origin": "ast",
@@ -36254,48 +36199,59 @@
       "source_location": "L19"
     },
     {
-      "id": "tym_schema_lide_description",
+      "id": "lovec_schema_properties_zdroj",
+      "label": "zdroj",
+      "_origin": "ast",
+      "community": 208,
+      "community_name": "zdroj",
+      "file_type": "code",
+      "norm_label": "zdroj",
+      "source_file": "lovec/schema.json",
+      "source_location": "L52"
+    },
+    {
+      "id": "lovec_schema_zdroj_description",
       "label": "description",
       "_origin": "ast",
       "community": 208,
-      "community_name": "lide",
+      "community_name": "zdroj",
       "file_type": "code",
       "norm_label": "description",
-      "source_file": "tym/schema.json",
-      "source_location": "L69"
+      "source_file": "lovec/schema.json",
+      "source_location": "L55"
     },
     {
-      "id": "tym_schema_lide_maxitems",
-      "label": "maxItems",
+      "id": "lovec_schema_zdroj_enum",
+      "label": "enum",
       "_origin": "ast",
       "community": 208,
-      "community_name": "lide",
+      "community_name": "zdroj",
       "file_type": "code",
-      "norm_label": "maxitems",
-      "source_file": "tym/schema.json",
-      "source_location": "L68"
+      "norm_label": "enum",
+      "source_file": "lovec/schema.json",
+      "source_location": "L54"
     },
     {
-      "id": "tym_schema_lide_type",
+      "id": "lovec_schema_zdroj_type",
       "label": "type",
       "_origin": "ast",
       "community": 208,
-      "community_name": "lide",
+      "community_name": "zdroj",
       "file_type": "code",
       "norm_label": "type",
-      "source_file": "tym/schema.json",
-      "source_location": "L67"
+      "source_file": "lovec/schema.json",
+      "source_location": "L53"
     },
     {
-      "id": "tym_schema_properties_lide",
-      "label": "lide",
+      "id": "ref_hl\u00edda\u010d_st\u00e1tu",
+      "label": "Hl\u00edda\u010d st\u00e1tu",
       "_origin": "ast",
       "community": 208,
-      "community_name": "lide",
-      "file_type": "code",
-      "norm_label": "lide",
-      "source_file": "tym/schema.json",
-      "source_location": "L66"
+      "community_name": "zdroj",
+      "file_type": "concept",
+      "norm_label": "hlidac statu",
+      "source_file": "lovec/schema.json",
+      "source_location": "L54"
     },
     {
       "id": "graphify_out_memory_query_20260826_234902_jak_se_hl\u00edd\u00e1_odeslatelnost_papayai_na_app_store_a",
@@ -36700,6 +36656,50 @@
       "source_location": "L1"
     },
     {
+      "id": "tym_schema_lide_description",
+      "label": "description",
+      "_origin": "ast",
+      "community": 217,
+      "community_name": "lide",
+      "file_type": "code",
+      "norm_label": "description",
+      "source_file": "tym/schema.json",
+      "source_location": "L69"
+    },
+    {
+      "id": "tym_schema_lide_maxitems",
+      "label": "maxItems",
+      "_origin": "ast",
+      "community": 217,
+      "community_name": "lide",
+      "file_type": "code",
+      "norm_label": "maxitems",
+      "source_file": "tym/schema.json",
+      "source_location": "L68"
+    },
+    {
+      "id": "tym_schema_lide_type",
+      "label": "type",
+      "_origin": "ast",
+      "community": 217,
+      "community_name": "lide",
+      "file_type": "code",
+      "norm_label": "type",
+      "source_file": "tym/schema.json",
+      "source_location": "L67"
+    },
+    {
+      "id": "tym_schema_properties_lide",
+      "label": "lide",
+      "_origin": "ast",
+      "community": 217,
+      "community_name": "lide",
+      "file_type": "code",
+      "norm_label": "lide",
+      "source_file": "tym/schema.json",
+      "source_location": "L66"
+    },
+    {
       "id": "github_vydani",
       "label": "vydani.md",
       "_origin": "ast",
@@ -37068,7 +37068,7 @@
       "label": "sw.js",
       "_origin": "ast",
       "community": 223,
-      "community_name": "sw.js",
+      "community_name": "nalezy.json, jednosm\u011brn\u00fd tok dovnit\u0159",
       "file_type": "code",
       "norm_label": "sw.js",
       "source_file": "sw.js",
@@ -37079,7 +37079,7 @@
       "label": "ZAKLAD",
       "_origin": "ast",
       "community": 223,
-      "community_name": "sw.js",
+      "community_name": "nalezy.json, jednosm\u011brn\u00fd tok dovnit\u0159",
       "file_type": "code",
       "norm_label": "zaklad",
       "source_file": "sw.js",
@@ -37090,7 +37090,7 @@
       "label": "ZVENKU",
       "_origin": "ast",
       "community": 223,
-      "community_name": "sw.js",
+      "community_name": "nalezy.json, jednosm\u011brn\u00fd tok dovnit\u0159",
       "file_type": "code",
       "norm_label": "zvenku",
       "source_file": "sw.js",
@@ -38593,17 +38593,6 @@
       "source_location": "L58"
     },
     {
-      "id": "ios_etalonui_sources_etalonui_depth_etaloninnershadow_body",
-      "label": ".body",
-      "_origin": "ast",
-      "community": 36,
-      "community_name": "EtalonShadow",
-      "file_type": "code",
-      "norm_label": ".body",
-      "source_file": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
-      "source_location": "L100"
-    },
-    {
       "id": "ios_etalonui_sources_etalonui_depth_etalonshadow_radius",
       "label": ".radius",
       "_origin": "ast",
@@ -39022,6 +39011,18 @@
       "source_location": ""
     },
     {
+      "id": "swiftui",
+      "label": "SwiftUI",
+      "_origin": "ast",
+      "community": 40,
+      "community_name": "EtalonSkin",
+      "file_type": "code",
+      "norm_label": "swiftui",
+      "source_file": "ios/Papayai/Papayai/PapayaiApp.swift",
+      "source_location": "L62",
+      "type": "module"
+    },
+    {
       "id": "preview_data",
       "label": "data.js",
       "_origin": "ast",
@@ -39174,6 +39175,17 @@
       "norm_label": "70-terminy.js",
       "source_file": "preview/moduly/70-terminy.js",
       "source_location": "L1"
+    },
+    {
+      "id": "ios_etalonui_sources_etalonui_depth_etaloninnershadow_body",
+      "label": ".body",
+      "_origin": "ast",
+      "community": 47,
+      "community_name": "View",
+      "file_type": "code",
+      "norm_label": ".body",
+      "source_file": "ios/EtalonUI/Sources/EtalonUI/Depth.swift",
+      "source_location": "L100"
     },
     {
       "id": "ios_etalonui_sources_etalonui_depth_swift_content",
@@ -40455,7 +40467,7 @@
       "label": ".body",
       "_origin": "ast",
       "community": 79,
-      "community_name": "SwiftUI",
+      "community_name": "EtalonRule",
       "file_type": "code",
       "norm_label": ".body",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Dock.swift",
@@ -40466,7 +40478,7 @@
       "label": "Rule.swift",
       "_origin": "ast",
       "community": 79,
-      "community_name": "SwiftUI",
+      "community_name": "EtalonRule",
       "file_type": "code",
       "norm_label": "rule.swift",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Rule.swift",
@@ -40477,7 +40489,7 @@
       "label": ".body",
       "_origin": "ast",
       "community": 79,
-      "community_name": "SwiftUI",
+      "community_name": "EtalonRule",
       "file_type": "code",
       "norm_label": ".body",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Rule.swift",
@@ -40488,7 +40500,7 @@
       "label": ".body",
       "_origin": "ast",
       "community": 79,
-      "community_name": "SwiftUI",
+      "community_name": "EtalonRule",
       "file_type": "code",
       "norm_label": ".body",
       "source_file": "ios/EtalonUI/Sources/EtalonUI/Rule.swift",
@@ -40499,23 +40511,11 @@
       "label": "CGFloat",
       "_origin": "ast",
       "community": 79,
-      "community_name": "SwiftUI",
+      "community_name": "EtalonRule",
       "file_type": "code",
       "norm_label": "cgfloat",
       "source_file": "",
       "source_location": ""
-    },
-    {
-      "id": "swiftui",
-      "label": "SwiftUI",
-      "_origin": "ast",
-      "community": 79,
-      "community_name": "SwiftUI",
-      "file_type": "code",
-      "norm_label": "swiftui",
-      "source_file": "ios/Papayai/Papayai/PapayaiApp.swift",
-      "source_location": "L62",
-      "type": "module"
     },
     {
       "id": "lovec_nasucho",
@@ -40922,7 +40922,7 @@
       "file_type": "code",
       "norm_label": "argy",
       "source_file": "preview/mezery.js",
-      "source_location": "L258"
+      "source_location": "L280"
     },
     {
       "id": "preview_mezery_bezsite",
@@ -40933,7 +40933,7 @@
       "file_type": "code",
       "norm_label": "{ bezsite }",
       "source_file": "preview/mezery.js",
-      "source_location": "L244"
+      "source_location": "L266"
     },
     {
       "id": "preview_mezery_chromium",
@@ -40944,7 +40944,7 @@
       "file_type": "code",
       "norm_label": "{ chromium }",
       "source_file": "preview/mezery.js",
-      "source_location": "L243"
+      "source_location": "L265"
     },
     {
       "id": "preview_mezery_fs",
@@ -40955,7 +40955,7 @@
       "file_type": "code",
       "norm_label": "fs",
       "source_file": "preview/mezery.js",
-      "source_location": "L241"
+      "source_location": "L263"
     },
     {
       "id": "preview_mezery_path",
@@ -40966,7 +40966,7 @@
       "file_type": "code",
       "norm_label": "path",
       "source_file": "preview/mezery.js",
-      "source_location": "L242"
+      "source_location": "L264"
     },
     {
       "id": "preview_mezery_sirky",
@@ -40977,7 +40977,7 @@
       "file_type": "code",
       "norm_label": "sirky",
       "source_file": "preview/mezery.js",
-      "source_location": "L251"
+      "source_location": "L273"
     },
     {
       "id": "preview_mezery_skiny",
@@ -40988,7 +40988,7 @@
       "file_type": "code",
       "norm_label": "skiny",
       "source_file": "preview/mezery.js",
-      "source_location": "L256"
+      "source_location": "L278"
     },
     {
       "id": "preview_mezery_snimek",
@@ -40999,7 +40999,7 @@
       "file_type": "code",
       "norm_label": "snimek",
       "source_file": "preview/mezery.js",
-      "source_location": "L284"
+      "source_location": "L306"
     },
     {
       "id": "preview_mezery_zdroj_dat",
@@ -41010,7 +41010,7 @@
       "file_type": "code",
       "norm_label": "zdroj_dat",
       "source_file": "preview/mezery.js",
-      "source_location": "L341"
+      "source_location": "L363"
     },
     {
       "id": "preview_mezery_zdroj_pohybu",
@@ -41021,7 +41021,7 @@
       "file_type": "code",
       "norm_label": "zdroj_pohybu",
       "source_file": "preview/mezery.js",
-      "source_location": "L345"
+      "source_location": "L367"
     },
     {
       "id": "lovec_schema_navrhy_additionalproperties",
@@ -41428,7 +41428,7 @@
       "file_type": "code",
       "norm_label": "argy",
       "source_file": "preview/kompozice.js",
-      "source_location": "L337"
+      "source_location": "L359"
     },
     {
       "id": "preview_kompozice_bezsite",
@@ -41439,7 +41439,7 @@
       "file_type": "code",
       "norm_label": "{ bezsite }",
       "source_file": "preview/kompozice.js",
-      "source_location": "L322"
+      "source_location": "L344"
     },
     {
       "id": "preview_kompozice_chromium",
@@ -41450,7 +41450,7 @@
       "file_type": "code",
       "norm_label": "{ chromium }",
       "source_file": "preview/kompozice.js",
-      "source_location": "L321"
+      "source_location": "L343"
     },
     {
       "id": "preview_kompozice_elevace",
@@ -41461,7 +41461,7 @@
       "file_type": "code",
       "norm_label": "{ elevace }",
       "source_file": "preview/kompozice.js",
-      "source_location": "L323"
+      "source_location": "L345"
     },
     {
       "id": "preview_kompozice_fs",
@@ -41472,7 +41472,7 @@
       "file_type": "code",
       "norm_label": "fs",
       "source_file": "preview/kompozice.js",
-      "source_location": "L319"
+      "source_location": "L341"
     },
     {
       "id": "preview_kompozice_path",
@@ -41483,7 +41483,7 @@
       "file_type": "code",
       "norm_label": "path",
       "source_file": "preview/kompozice.js",
-      "source_location": "L320"
+      "source_location": "L342"
     },
     {
       "id": "preview_kompozice_pravidla",
@@ -41494,7 +41494,7 @@
       "file_type": "code",
       "norm_label": "pravidla",
       "source_file": "preview/kompozice.js",
-      "source_location": "L356"
+      "source_location": "L378"
     },
     {
       "id": "preview_kompozice_rohatka",
@@ -41505,7 +41505,7 @@
       "file_type": "code",
       "norm_label": "rohatka",
       "source_file": "preview/kompozice.js",
-      "source_location": "L385"
+      "source_location": "L407"
     },
     {
       "id": "preview_kompozice_sirky",
@@ -41516,7 +41516,7 @@
       "file_type": "code",
       "norm_label": "sirky",
       "source_file": "preview/kompozice.js",
-      "source_location": "L330"
+      "source_location": "L352"
     },
     {
       "id": "preview_kompozice_skiny",
@@ -41527,7 +41527,7 @@
       "file_type": "code",
       "norm_label": "skiny",
       "source_file": "preview/kompozice.js",
-      "source_location": "L335"
+      "source_location": "L357"
     },
     {
       "id": "preview_kompozice_zdroj_dat",
@@ -41538,7 +41538,7 @@
       "file_type": "code",
       "norm_label": "zdroj_dat",
       "source_file": "preview/kompozice.js",
-      "source_location": "L442"
+      "source_location": "L464"
     },
     {
       "id": "preview_kompozice_zdroj_pohybu",
@@ -41549,7 +41549,7 @@
       "file_type": "code",
       "norm_label": "zdroj_pohybu",
       "source_file": "preview/kompozice.js",
-      "source_location": "L446"
+      "source_location": "L468"
     },
     {
       "id": "preview_kompozice_zebrik",
@@ -41560,7 +41560,7 @@
       "file_type": "code",
       "norm_label": "zebrik",
       "source_file": "preview/kompozice.js",
-      "source_location": "L351"
+      "source_location": "L373"
     },
     {
       "id": "tym_schema",
@@ -43068,21 +43068,6 @@
       "source_url": null
     },
     {
-      "id": "docs_03_design_rytina",
-      "label": "Rytina (efekt textu)",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 171,
-      "community_name": "F\u00e1ze 0, ov\u011b\u0159en\u00ed vzhledu",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "rytina (efekt textu)",
-      "source_file": "docs/03-design.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
       "id": "docs_03_design_skiny",
       "label": "Dva skiny, Den a Noc",
       "_origin": "semantic",
@@ -43128,21 +43113,6 @@
       "source_url": null
     },
     {
-      "id": "docs_03_design_typografie",
-      "label": "Typografie Space Grotesk",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 171,
-      "community_name": "F\u00e1ze 0, ov\u011b\u0159en\u00ed vzhledu",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "typografie space grotesk",
-      "source_file": "docs/03-design.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
       "id": "docs_03_design_zrnitost",
       "label": "Zrnitost (\u0161um 3 a\u017e 5 procent)",
       "_origin": "semantic",
@@ -43154,21 +43124,6 @@
       "file_type": "concept",
       "norm_label": "zrnitost (sum 3 az 5 procent)",
       "source_file": "docs/03-design.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_04_plan_datovy_model",
-      "label": "Datov\u00fd model, deset entit",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 171,
-      "community_name": "F\u00e1ze 0, ov\u011b\u0159en\u00ed vzhledu",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "datovy model, deset entit",
-      "source_file": "docs/04-plan.md",
       "source_location": null,
       "source_url": null
     },
@@ -43203,21 +43158,6 @@
       "source_url": null
     },
     {
-      "id": "docs_04_plan_swiftdata",
-      "label": "SwiftData",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 171,
-      "community_name": "F\u00e1ze 0, ov\u011b\u0159en\u00ed vzhledu",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "swiftdata",
-      "source_file": "docs/04-plan.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
       "id": "docs_04_plan_swiftui",
       "label": "SwiftUI, iOS 18+",
       "_origin": "semantic",
@@ -43229,6 +43169,21 @@
       "file_type": "concept",
       "norm_label": "swiftui, ios 18+",
       "source_file": "docs/04-plan.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_11_pojmenovani_window_etalon",
+      "label": "Jmenn\u00e1 oblast window.Etalon",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 171,
+      "community_name": "F\u00e1ze 0, ov\u011b\u0159en\u00ed vzhledu",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "jmenna oblast window.etalon",
+      "source_file": "docs/11-pojmenovani.md",
       "source_location": null,
       "source_url": null
     },
@@ -43258,21 +43213,6 @@
       "contributor": null,
       "file_type": "document",
       "norm_label": "preview/etalon.css",
-      "source_file": "docs/03-design.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_03_design_prevzato_z_webu",
-      "label": "Co se p\u0159eb\u00edr\u00e1 z dsak.tech",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 171,
-      "community_name": "F\u00e1ze 0, ov\u011b\u0159en\u00ed vzhledu",
-      "contributor": null,
-      "file_type": "document",
-      "norm_label": "co se prebira z dsak.tech",
       "source_file": "docs/03-design.md",
       "source_location": null,
       "source_url": null
@@ -43488,62 +43428,32 @@
       "source_url": null
     },
     {
-      "id": "docs_03_design_barva",
-      "label": "Nulov\u00e1 sytost, t\u00f3nov\u00e1 stupnice K00\u2013K100",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 187,
-      "community_name": "Medailon",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "nulova sytost, tonova stupnice k00\u2013k100",
-      "source_file": "docs/03-design.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_03_design_ikona_aplikace",
-      "label": "Ikona aplikace",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 187,
-      "community_name": "Medailon",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "ikona aplikace",
-      "source_file": "docs/03-design.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_03_design_logo",
-      "label": "Logo jako maska",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 187,
-      "community_name": "Medailon",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "logo jako maska",
-      "source_file": "docs/03-design.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
       "id": "docs_03_design_rozpocet_plochy",
       "label": "Rozpo\u010det vystoupl\u00e9 plochy (18 %)",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
       "community": 187,
-      "community_name": "Medailon",
+      "community_name": "T\u0159i br\u00e1ny: build.py, check.js, projdi.js",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "rozpocet vystouple plochy (18 %)",
       "source_file": "docs/03-design.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_11_pojmenovani_jmeno_konstanta",
+      "label": "Konstanta JMENO v preview/build.py",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 187,
+      "community_name": "T\u0159i br\u00e1ny: build.py, check.js, projdi.js",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "konstanta jmeno v preview/build.py",
+      "source_file": "docs/11-pojmenovani.md",
       "source_location": null,
       "source_url": null
     },
@@ -43554,7 +43464,7 @@
       "author": null,
       "captured_at": null,
       "community": 187,
-      "community_name": "Medailon",
+      "community_name": "T\u0159i br\u00e1ny: build.py, check.js, projdi.js",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "mereni sirky popisku ve slotu listy",
@@ -43569,10 +43479,25 @@
       "author": null,
       "captured_at": null,
       "community": 187,
-      "community_name": "Medailon",
+      "community_name": "T\u0159i br\u00e1ny: build.py, check.js, projdi.js",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "tri brany: build.py, check.js, projdi.js",
+      "source_file": "docs/17-navod.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_17_navod_build_py",
+      "label": "preview/build.py (sestaven\u00ed)",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 187,
+      "community_name": "T\u0159i br\u00e1ny: build.py, check.js, projdi.js",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "preview/build.py (sestaveni)",
       "source_file": "docs/17-navod.md",
       "source_location": null,
       "source_url": null
@@ -43584,7 +43509,7 @@
       "author": null,
       "captured_at": null,
       "community": 187,
-      "community_name": "Medailon",
+      "community_name": "T\u0159i br\u00e1ny: build.py, check.js, projdi.js",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "playwright na pevne ceste /opt/node22",
@@ -43599,25 +43524,10 @@
       "author": null,
       "captured_at": null,
       "community": 187,
-      "community_name": "Medailon",
+      "community_name": "T\u0159i br\u00e1ny: build.py, check.js, projdi.js",
       "contributor": null,
       "file_type": "document",
       "norm_label": "lista",
-      "source_file": "docs/02-moduly.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_02_moduly_medailon",
-      "label": "Medailon",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 187,
-      "community_name": "Medailon",
-      "contributor": null,
-      "file_type": "document",
-      "norm_label": "medailon",
       "source_file": "docs/02-moduly.md",
       "source_location": null,
       "source_url": null
@@ -43629,7 +43539,7 @@
       "author": null,
       "captured_at": null,
       "community": 187,
-      "community_name": "Medailon",
+      "community_name": "T\u0159i br\u00e1ny: build.py, check.js, projdi.js",
       "contributor": null,
       "file_type": "document",
       "norm_label": "preview/dev.js (merici smycka)",
@@ -43644,86 +43554,11 @@
       "author": null,
       "captured_at": null,
       "community": 187,
-      "community_name": "Medailon",
+      "community_name": "T\u0159i br\u00e1ny: build.py, check.js, projdi.js",
       "contributor": null,
       "file_type": "document",
       "norm_label": "kontroly pri prejmenovani",
       "source_file": "docs/11-pojmenovani.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_01_koncept_co_je_nove",
-      "label": "Appka pro jednoho \u010dlov\u011bka",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 187,
-      "community_name": "Medailon",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "appka pro jednoho cloveka",
-      "source_file": "docs/01-koncept.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_01_koncept_ovladani_palcem",
-      "label": "Ovl\u00e1d\u00e1n\u00ed palcem jedn\u00e9 ruky",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 187,
-      "community_name": "Medailon",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "ovladani palcem jedne ruky",
-      "source_file": "docs/01-koncept.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_01_koncept_tri_notifikace",
-      "label": "Jen t\u0159i druhy notifikac\u00ed",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 187,
-      "community_name": "Medailon",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "jen tri druhy notifikaci",
-      "source_file": "docs/01-koncept.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_01_koncept_zasady",
-      "label": "Osm z\u00e1sad stavby appky",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 187,
-      "community_name": "Medailon",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "osm zasad stavby appky",
-      "source_file": "docs/01-koncept.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_04_plan_co_nebude",
-      "label": "Co appka d\u011blat nebude",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 187,
-      "community_name": "Medailon",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "co appka delat nebude",
-      "source_file": "docs/04-plan.md",
       "source_location": null,
       "source_url": null
     },
@@ -43734,7 +43569,7 @@
       "author": null,
       "captured_at": null,
       "community": 187,
-      "community_name": "Medailon",
+      "community_name": "T\u0159i br\u00e1ny: build.py, check.js, projdi.js",
       "contributor": null,
       "file_type": "rationale",
       "norm_label": "proc jobs a ne projects",
@@ -44028,21 +43863,6 @@
       "source_url": null
     },
     {
-      "id": "docs_11_pojmenovani_jmeno_konstanta",
-      "label": "Konstanta JMENO v preview/build.py",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 201,
-      "community_name": "M\u011bn\u00ed se jen to, co je vid\u011bt",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "konstanta jmeno v preview/build.py",
-      "source_file": "docs/11-pojmenovani.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
       "id": "docs_11_pojmenovani_klic",
       "label": "Identifik\u00e1tor etalon-data (var KLIC)",
       "_origin": "semantic",
@@ -44053,21 +43873,6 @@
       "contributor": null,
       "file_type": "concept",
       "norm_label": "identifikator etalon-data (var klic)",
-      "source_file": "docs/11-pojmenovani.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_11_pojmenovani_window_etalon",
-      "label": "Jmenn\u00e1 oblast window.Etalon",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 201,
-      "community_name": "M\u011bn\u00ed se jen to, co je vid\u011bt",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "jmenna oblast window.etalon",
       "source_file": "docs/11-pojmenovani.md",
       "source_location": null,
       "source_url": null
@@ -44144,6 +43949,186 @@
       "file_type": "rationale",
       "norm_label": "meni se jen to, co je videt",
       "source_file": "docs/11-pojmenovani.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_03_design_barva",
+      "label": "Nulov\u00e1 sytost, t\u00f3nov\u00e1 stupnice K00\u2013K100",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 202,
+      "community_name": "Medailon",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "nulova sytost, tonova stupnice k00\u2013k100",
+      "source_file": "docs/03-design.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_03_design_ikona_aplikace",
+      "label": "Ikona aplikace",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 202,
+      "community_name": "Medailon",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "ikona aplikace",
+      "source_file": "docs/03-design.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_03_design_logo",
+      "label": "Logo jako maska",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 202,
+      "community_name": "Medailon",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "logo jako maska",
+      "source_file": "docs/03-design.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_03_design_rytina",
+      "label": "Rytina (efekt textu)",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 202,
+      "community_name": "Medailon",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "rytina (efekt textu)",
+      "source_file": "docs/03-design.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_03_design_typografie",
+      "label": "Typografie Space Grotesk",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 202,
+      "community_name": "Medailon",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "typografie space grotesk",
+      "source_file": "docs/03-design.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_02_moduly_medailon",
+      "label": "Medailon",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 202,
+      "community_name": "Medailon",
+      "contributor": null,
+      "file_type": "document",
+      "norm_label": "medailon",
+      "source_file": "docs/02-moduly.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_03_design_prevzato_z_webu",
+      "label": "Co se p\u0159eb\u00edr\u00e1 z dsak.tech",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 202,
+      "community_name": "Medailon",
+      "contributor": null,
+      "file_type": "document",
+      "norm_label": "co se prebira z dsak.tech",
+      "source_file": "docs/03-design.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_01_koncept_co_je_nove",
+      "label": "Appka pro jednoho \u010dlov\u011bka",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 202,
+      "community_name": "Medailon",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "appka pro jednoho cloveka",
+      "source_file": "docs/01-koncept.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_01_koncept_ovladani_palcem",
+      "label": "Ovl\u00e1d\u00e1n\u00ed palcem jedn\u00e9 ruky",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 202,
+      "community_name": "Medailon",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "ovladani palcem jedne ruky",
+      "source_file": "docs/01-koncept.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_01_koncept_tri_notifikace",
+      "label": "Jen t\u0159i druhy notifikac\u00ed",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 202,
+      "community_name": "Medailon",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "jen tri druhy notifikaci",
+      "source_file": "docs/01-koncept.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_01_koncept_zasady",
+      "label": "Osm z\u00e1sad stavby appky",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 202,
+      "community_name": "Medailon",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "osm zasad stavby appky",
+      "source_file": "docs/01-koncept.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_04_plan_co_nebude",
+      "label": "Co appka d\u011blat nebude",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 202,
+      "community_name": "Medailon",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "co appka delat nebude",
+      "source_file": "docs/04-plan.md",
       "source_location": null,
       "source_url": null
     },
@@ -44328,216 +44313,6 @@
       "source_url": null
     },
     {
-      "id": "docs_13_prime_agent_nasucho_js",
-      "label": "lovec/nasucho.js, b\u011bh nasucho",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 217,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "lovec/nasucho.js, beh nasucho",
-      "source_file": "docs/13-prime-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_13_prime_agent_sber_js",
-      "label": "lovec/sber.js, osobn\u00ed \u00fadaje pry\u010d u zdroje",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 217,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "lovec/sber.js, osobni udaje pryc u zdroje",
-      "source_file": "docs/13-prime-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_15_rozdelovnik_reporty_github_zvenkutext",
-      "label": "zvenkuText, my\u010dka textu zvenku",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 217,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "zvenkutext, mycka textu zvenku",
-      "source_file": "docs/15-rozdelovnik-reporty-github.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_13_prime_agent_odpovidac_md",
-      "label": "lovec/ODPOVIDAC.md",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 217,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "document",
-      "norm_label": "lovec/odpovidac.md",
-      "source_file": "docs/13-prime-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_09_agent_cold_email_nikdy",
-      "label": "Cold e-mail: nikdy (\u00a7 7 z\u00e1kona 480/2004 Sb.)",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 217,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "cold e-mail: nikdy (\u00a7 7 zakona 480/2004 sb.)",
-      "source_file": "docs/09-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_09_agent_dvoumodelove_rozdeleni",
-      "label": "Dvoumodelov\u00e9 rozd\u011blen\u00ed Haiku a Opus",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 217,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "dvoumodelove rozdeleni haiku a opus",
-      "source_file": "docs/09-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_09_agent_pravni_pasma",
-      "label": "Pr\u00e1vn\u00ed hranice, t\u0159i p\u00e1sma",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 217,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "pravni hranice, tri pasma",
-      "source_file": "docs/09-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_09_agent_zamitnute_zdroje",
-      "label": "Zam\u00edtnut\u00e9 zdroje (Reddit, LinkedIn, Facebook, NEN, pracovn\u00ed port\u00e1ly)",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 217,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "zamitnute zdroje (reddit, linkedin, facebook, nen, pracovni portaly)",
-      "source_file": "docs/09-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_12_smlouva_radar_outreach_kanaly_studeneho_kontaktu",
-      "label": "Kan\u00e1ly studen\u00e9ho kontaktu bez e-mailu",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 217,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "kanaly studeneho kontaktu bez e-mailu",
-      "source_file": "docs/12-smlouva-radar-outreach.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_13_prime_agent_doporucene_modely",
-      "label": "Doporu\u010den\u00e9 modely pro t\u0159\u00edd\u011bn\u00ed a \u00fasudek",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 217,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "doporucene modely pro trideni a usudek",
-      "source_file": "docs/13-prime-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_13_prime_agent_modely_zdarma",
-      "label": "Modely zdarma na OpenRouteru, zam\u00edtnuto",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 217,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "modely zdarma na openrouteru, zamitnuto",
-      "source_file": "docs/13-prime-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_13_prime_agent_openrouter",
-      "label": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 217,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "openrouter jako druha plnohodnotna cesta",
-      "source_file": "docs/13-prime-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_13_prime_agent_planovana_session",
-      "label": "Pl\u00e1novan\u00e1 session jako model",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 217,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "planovana session jako model",
-      "source_file": "docs/13-prime-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_13_prime_agent_predplatne_claude_max",
-      "label": "P\u0159edplatn\u00e9 Claude Max do CI nejde",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 217,
-      "community_name": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "predplatne claude max do ci nejde",
-      "source_file": "docs/13-prime-agent.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
       "id": "docs_04_plan_cloudkit",
       "label": "CloudKit, priv\u00e1tn\u00ed datab\u00e1ze",
       "_origin": "semantic",
@@ -44628,6 +44403,21 @@
       "source_url": null
     },
     {
+      "id": "docs_17_navod_fakturoid_import",
+      "label": "\u010cte\u010dka exportu z Fakturoidu",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 220,
+      "community_name": "Obrazovka Settings",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "ctecka exportu z fakturoidu",
+      "source_file": "docs/17-navod.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
       "id": "docs_17_navod_hodinova_sazba",
       "label": "Hodinov\u00e1 sazba",
       "_origin": "semantic",
@@ -44638,6 +44428,21 @@
       "contributor": null,
       "file_type": "concept",
       "norm_label": "hodinova sazba",
+      "source_file": "docs/17-navod.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_17_navod_limit_dph",
+      "label": "Limit DPH",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 220,
+      "community_name": "Obrazovka Settings",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "limit dph",
       "source_file": "docs/17-navod.md",
       "source_location": null,
       "source_url": null
@@ -44729,6 +44534,21 @@
       "file_type": "concept",
       "norm_label": "zustatek na uctu",
       "source_file": "docs/17-navod.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_02_moduly_kasa",
+      "label": "04 Kasa",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 220,
+      "community_name": "Obrazovka Settings",
+      "contributor": null,
+      "file_type": "document",
+      "norm_label": "04 kasa",
+      "source_file": "docs/02-moduly.md",
       "source_location": null,
       "source_url": null
     },
@@ -45018,13 +44838,43 @@
       "source_url": null
     },
     {
+      "id": "docs_09_agent_nalezy_json",
+      "label": "nalezy.json, jednosm\u011brn\u00fd tok dovnit\u0159",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 223,
+      "community_name": "nalezy.json, jednosm\u011brn\u00fd tok dovnit\u0159",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "nalezy.json, jednosmerny tok dovnitr",
+      "source_file": "docs/09-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_12_smlouva_radar_outreach_nalezy_json_verze_2",
+      "label": "nalezy.json verze 2 s n\u00e1vrhy",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 223,
+      "community_name": "nalezy.json, jednosm\u011brn\u00fd tok dovnit\u0159",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "nalezy.json verze 2 s navrhy",
+      "source_file": "docs/12-smlouva-radar-outreach.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
       "id": "docs_15_rozdelovnik_reporty_github_tym_json_zamrzne",
       "label": "sw.js zamraz\u00ed tym.json",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
       "community": 223,
-      "community_name": "sw.js",
+      "community_name": "nalezy.json, jednosm\u011brn\u00fd tok dovnit\u0159",
       "contributor": null,
       "file_type": "concept",
       "norm_label": "sw.js zamrazi tym.json",
@@ -45039,7 +44889,7 @@
       "author": null,
       "captured_at": null,
       "community": 223,
-      "community_name": "sw.js",
+      "community_name": "nalezy.json, jednosm\u011brn\u00fd tok dovnit\u0159",
       "contributor": null,
       "file_type": "rationale",
       "norm_label": "oprava sw.js pro nalezy.json",
@@ -45054,7 +44904,7 @@
       "author": null,
       "captured_at": null,
       "community": 223,
-      "community_name": "sw.js",
+      "community_name": "nalezy.json, jednosm\u011brn\u00fd tok dovnit\u0159",
       "contributor": null,
       "file_type": "rationale",
       "norm_label": "poradi praci lovce a revize",
@@ -46038,6 +45888,21 @@
       "source_url": null
     },
     {
+      "id": "docs_10_smlouva_revize_migrace_verze_2",
+      "label": "VERZE 2 a MIGRACE v data.js",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 53,
+      "community_name": "Smlouva modulu Revize",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "verze 2 a migrace v data.js",
+      "source_file": "docs/10-smlouva-revize.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
       "id": "docs_10_smlouva_revize_modul_80_revize",
       "label": "Modul 80-revize.js, jen kresl\u00ed",
       "_origin": "semantic",
@@ -46078,6 +45943,21 @@
       "contributor": null,
       "file_type": "concept",
       "norm_label": "nalezy()",
+      "source_file": "docs/10-smlouva-revize.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_10_smlouva_revize_odloznalez",
+      "label": "odlozNalez(id)",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 53,
+      "community_name": "Smlouva modulu Revize",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "odloznalez(id)",
       "source_file": "docs/10-smlouva-revize.md",
       "source_location": null,
       "source_url": null
@@ -46248,47 +46128,17 @@
       "source_url": null
     },
     {
-      "id": "docs_12_smlouva_radar_outreach_outreach",
-      "label": "Outreach",
+      "id": "docs_14_tym_migrace",
+      "label": "Migrace: kdo = david u st\u00e1vaj\u00edc\u00edch dat",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
-      "community": 57,
-      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "community": 53,
+      "community_name": "Smlouva modulu Revize",
       "contributor": null,
-      "file_type": "concept",
-      "norm_label": "outreach",
-      "source_file": "docs/12-smlouva-radar-outreach.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_12_smlouva_radar_outreach_pisar",
-      "label": "Pisa\u0159 (lovec/pisar.js)",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 57,
-      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "pisar (lovec/pisar.js)",
-      "source_file": "docs/12-smlouva-radar-outreach.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_12_smlouva_radar_outreach_sablony_navrh",
-      "label": "sablony.navrh(kanal, kontext)",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 57,
-      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "sablony.navrh(kanal, kontext)",
-      "source_file": "docs/12-smlouva-radar-outreach.md",
+      "file_type": "rationale",
+      "norm_label": "migrace: kdo = david u stavajicich dat",
+      "source_file": "docs/14-tym.md",
       "source_location": null,
       "source_url": null
     },
@@ -46363,6 +46213,21 @@
       "contributor": null,
       "file_type": "concept",
       "norm_label": "lovec/mozek.js, jedine dvere k modelu",
+      "source_file": "docs/13-prime-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_13_prime_agent_nasucho_js",
+      "label": "lovec/nasucho.js, b\u011bh nasucho",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 57,
+      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "lovec/nasucho.js, beh nasucho",
       "source_file": "docs/13-prime-agent.md",
       "source_location": null,
       "source_url": null
@@ -46484,6 +46349,126 @@
       "file_type": "concept",
       "norm_label": "tym/schema.json",
       "source_file": "docs/15-rozdelovnik-reporty-github.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_13_prime_agent_odpovidac_md",
+      "label": "lovec/ODPOVIDAC.md",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 57,
+      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "contributor": null,
+      "file_type": "document",
+      "norm_label": "lovec/odpovidac.md",
+      "source_file": "docs/13-prime-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_09_agent_dvoumodelove_rozdeleni",
+      "label": "Dvoumodelov\u00e9 rozd\u011blen\u00ed Haiku a Opus",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 57,
+      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "dvoumodelove rozdeleni haiku a opus",
+      "source_file": "docs/09-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_09_agent_zamitnute_zdroje",
+      "label": "Zam\u00edtnut\u00e9 zdroje (Reddit, LinkedIn, Facebook, NEN, pracovn\u00ed port\u00e1ly)",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 57,
+      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "zamitnute zdroje (reddit, linkedin, facebook, nen, pracovni portaly)",
+      "source_file": "docs/09-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_13_prime_agent_doporucene_modely",
+      "label": "Doporu\u010den\u00e9 modely pro t\u0159\u00edd\u011bn\u00ed a \u00fasudek",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 57,
+      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "doporucene modely pro trideni a usudek",
+      "source_file": "docs/13-prime-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_13_prime_agent_modely_zdarma",
+      "label": "Modely zdarma na OpenRouteru, zam\u00edtnuto",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 57,
+      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "modely zdarma na openrouteru, zamitnuto",
+      "source_file": "docs/13-prime-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_13_prime_agent_openrouter",
+      "label": "OpenRouter jako druh\u00e1 plnohodnotn\u00e1 cesta",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 57,
+      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "openrouter jako druha plnohodnotna cesta",
+      "source_file": "docs/13-prime-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_13_prime_agent_planovana_session",
+      "label": "Pl\u00e1novan\u00e1 session jako model",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 57,
+      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "planovana session jako model",
+      "source_file": "docs/13-prime-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_13_prime_agent_predplatne_claude_max",
+      "label": "P\u0159edplatn\u00e9 Claude Max do CI nejde",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 57,
+      "community_name": "lovec/mozek.js, jedin\u00e9 dve\u0159e k modelu",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "predplatne claude max do ci nejde",
+      "source_file": "docs/13-prime-agent.md",
       "source_location": null,
       "source_url": null
     },
@@ -46668,8 +46653,8 @@
       "source_url": null
     },
     {
-      "id": "docs_17_navod_fakturoid_import",
-      "label": "\u010cte\u010dka exportu z Fakturoidu",
+      "id": "docs_04_plan_datovy_model",
+      "label": "Datov\u00fd model, deset entit",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
@@ -46677,14 +46662,14 @@
       "community_name": "Mapa dvan\u00e1cti modul\u016f",
       "contributor": null,
       "file_type": "concept",
-      "norm_label": "ctecka exportu z fakturoidu",
-      "source_file": "docs/17-navod.md",
+      "norm_label": "datovy model, deset entit",
+      "source_file": "docs/04-plan.md",
       "source_location": null,
       "source_url": null
     },
     {
-      "id": "docs_17_navod_limit_dph",
-      "label": "Limit DPH",
+      "id": "docs_04_plan_swiftdata",
+      "label": "SwiftData",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
@@ -46692,8 +46677,8 @@
       "community_name": "Mapa dvan\u00e1cti modul\u016f",
       "contributor": null,
       "file_type": "concept",
-      "norm_label": "limit dph",
-      "source_file": "docs/17-navod.md",
+      "norm_label": "swiftdata",
+      "source_file": "docs/04-plan.md",
       "source_location": null,
       "source_url": null
     },
@@ -46723,21 +46708,6 @@
       "contributor": null,
       "file_type": "document",
       "norm_label": "06 kartoteka",
-      "source_file": "docs/02-moduly.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_02_moduly_kasa",
-      "label": "04 Kasa",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 62,
-      "community_name": "Mapa dvan\u00e1cti modul\u016f",
-      "contributor": null,
-      "file_type": "document",
-      "norm_label": "04 kasa",
       "source_file": "docs/02-moduly.md",
       "source_location": null,
       "source_url": null
@@ -47643,21 +47613,6 @@
       "source_url": null
     },
     {
-      "id": "docs_17_navod_build_py",
-      "label": "preview/build.py (sestaven\u00ed)",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 67,
-      "community_name": "Agent Lovec",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "preview/build.py (sestaveni)",
-      "source_file": "docs/17-navod.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
       "id": "docs_17_navod_github_jmena",
       "label": "Jm\u00e9na na GitHubu u t\u0159\u00ed lid\u00ed",
       "_origin": "semantic",
@@ -48078,21 +48033,6 @@
       "source_url": null
     },
     {
-      "id": "docs_10_smlouva_revize_migrace_verze_2",
-      "label": "VERZE 2 a MIGRACE v data.js",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 70,
-      "community_name": "Pole kdo, majitel u z\u00e1znam\u016f",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "verze 2 a migrace v data.js",
-      "source_file": "docs/10-smlouva-revize.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
       "id": "docs_10_smlouva_revize_nastaveni_cenik",
       "label": "nastaveni.cenik",
       "_origin": "semantic",
@@ -48103,21 +48043,6 @@
       "contributor": null,
       "file_type": "concept",
       "norm_label": "nastaveni.cenik",
-      "source_file": "docs/10-smlouva-revize.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_10_smlouva_revize_odloznalez",
-      "label": "odlozNalez(id)",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 70,
-      "community_name": "Pole kdo, majitel u z\u00e1znam\u016f",
-      "contributor": null,
-      "file_type": "concept",
-      "norm_label": "odloznalez(id)",
       "source_file": "docs/10-smlouva-revize.md",
       "source_location": null,
       "source_url": null
@@ -48223,21 +48148,6 @@
       "contributor": null,
       "file_type": "rationale",
       "norm_label": "kdyby se jednou pridaval server",
-      "source_file": "docs/14-tym.md",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "docs_14_tym_migrace",
-      "label": "Migrace: kdo = david u st\u00e1vaj\u00edc\u00edch dat",
-      "_origin": "semantic",
-      "author": null,
-      "captured_at": null,
-      "community": 70,
-      "community_name": "Pole kdo, majitel u z\u00e1znam\u016f",
-      "contributor": null,
-      "file_type": "rationale",
-      "norm_label": "migrace: kdo = david u stavajicich dat",
       "source_file": "docs/14-tym.md",
       "source_location": null,
       "source_url": null
@@ -48888,8 +48798,8 @@
       "source_url": null
     },
     {
-      "id": "docs_09_agent_nalezy_json",
-      "label": "nalezy.json, jednosm\u011brn\u00fd tok dovnit\u0159",
+      "id": "docs_12_smlouva_radar_outreach_outreach",
+      "label": "Outreach",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
@@ -48897,14 +48807,14 @@
       "community_name": "tym.json",
       "contributor": null,
       "file_type": "concept",
-      "norm_label": "nalezy.json, jednosmerny tok dovnitr",
-      "source_file": "docs/09-agent.md",
+      "norm_label": "outreach",
+      "source_file": "docs/12-smlouva-radar-outreach.md",
       "source_location": null,
       "source_url": null
     },
     {
-      "id": "docs_12_smlouva_radar_outreach_nalezy_json_verze_2",
-      "label": "nalezy.json verze 2 s n\u00e1vrhy",
+      "id": "docs_12_smlouva_radar_outreach_pisar",
+      "label": "Pisa\u0159 (lovec/pisar.js)",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
@@ -48912,8 +48822,38 @@
       "community_name": "tym.json",
       "contributor": null,
       "file_type": "concept",
-      "norm_label": "nalezy.json verze 2 s navrhy",
+      "norm_label": "pisar (lovec/pisar.js)",
       "source_file": "docs/12-smlouva-radar-outreach.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_12_smlouva_radar_outreach_sablony_navrh",
+      "label": "sablony.navrh(kanal, kontext)",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 78,
+      "community_name": "tym.json",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "sablony.navrh(kanal, kontext)",
+      "source_file": "docs/12-smlouva-radar-outreach.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_13_prime_agent_sber_js",
+      "label": "lovec/sber.js, osobn\u00ed \u00fadaje pry\u010d u zdroje",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 78,
+      "community_name": "tym.json",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "lovec/sber.js, osobni udaje pryc u zdroje",
+      "source_file": "docs/13-prime-agent.md",
       "source_location": null,
       "source_url": null
     },
@@ -49004,6 +48944,66 @@
       "file_type": "concept",
       "norm_label": "zamky na cteni tym.json (tym_*)",
       "source_file": "docs/15-rozdelovnik-reporty-github.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_15_rozdelovnik_reporty_github_zvenkutext",
+      "label": "zvenkuText, my\u010dka textu zvenku",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 78,
+      "community_name": "tym.json",
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "zvenkutext, mycka textu zvenku",
+      "source_file": "docs/15-rozdelovnik-reporty-github.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_09_agent_cold_email_nikdy",
+      "label": "Cold e-mail: nikdy (\u00a7 7 z\u00e1kona 480/2004 Sb.)",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 78,
+      "community_name": "tym.json",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "cold e-mail: nikdy (\u00a7 7 zakona 480/2004 sb.)",
+      "source_file": "docs/09-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_09_agent_pravni_pasma",
+      "label": "Pr\u00e1vn\u00ed hranice, t\u0159i p\u00e1sma",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 78,
+      "community_name": "tym.json",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "pravni hranice, tri pasma",
+      "source_file": "docs/09-agent.md",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "docs_12_smlouva_radar_outreach_kanaly_studeneho_kontaktu",
+      "label": "Kan\u00e1ly studen\u00e9ho kontaktu bez e-mailu",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 78,
+      "community_name": "tym.json",
+      "contributor": null,
+      "file_type": "rationale",
+      "norm_label": "kanaly studeneho kontaktu bez e-mailu",
+      "source_file": "docs/12-smlouva-radar-outreach.md",
       "source_location": null,
       "source_url": null
     },
@@ -61996,7 +61996,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/gh.js",
-      "source_location": "L482",
+      "source_location": "L500",
       "weight": 1.0
     },
     {
@@ -62008,7 +62008,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/gh.js",
-      "source_location": "L485",
+      "source_location": "L503",
       "weight": 1.0
     },
     {
@@ -62020,7 +62020,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/gh.js",
-      "source_location": "L498",
+      "source_location": "L516",
       "weight": 1.0
     },
     {
@@ -62032,7 +62032,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/gh.js",
-      "source_location": "L502",
+      "source_location": "L520",
       "weight": 1.0
     },
     {
@@ -62044,7 +62044,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/gh.js",
-      "source_location": "L505",
+      "source_location": "L523",
       "weight": 1.0
     },
     {
@@ -62056,7 +62056,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/gh.js",
-      "source_location": "L523",
+      "source_location": "L541",
       "weight": 1.0
     },
     {
@@ -62068,7 +62068,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/gh.js",
-      "source_location": "L525",
+      "source_location": "L543",
       "weight": 1.0
     },
     {
@@ -62080,7 +62080,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/gh.js",
-      "source_location": "L527",
+      "source_location": "L545",
       "weight": 1.0
     },
     {
@@ -62092,7 +62092,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/gh.js",
-      "source_location": "L542",
+      "source_location": "L560",
       "weight": 1.0
     },
     {
@@ -62104,7 +62104,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/gh.js",
-      "source_location": "L556",
+      "source_location": "L574",
       "weight": 1.0
     },
     {
@@ -62200,7 +62200,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/gh.js",
-      "source_location": "L452",
+      "source_location": "L469",
       "weight": 1.0
     },
     {
@@ -62224,7 +62224,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/gh.js",
-      "source_location": "L463",
+      "source_location": "L481",
       "weight": 1.0
     },
     {
@@ -62236,7 +62236,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/gh.js",
-      "source_location": "L465",
+      "source_location": "L483",
       "weight": 1.0
     },
     {
@@ -62248,7 +62248,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/gh.js",
-      "source_location": "L465",
+      "source_location": "L483",
       "weight": 1.0
     },
     {
@@ -62464,7 +62464,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1173",
+      "source_location": "L1195",
       "weight": 1.0
     },
     {
@@ -62476,7 +62476,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1257",
+      "source_location": "L1279",
       "weight": 1.0
     },
     {
@@ -62488,7 +62488,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1225",
+      "source_location": "L1247",
       "weight": 1.0
     },
     {
@@ -62500,7 +62500,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1447",
+      "source_location": "L1469",
       "weight": 1.0
     },
     {
@@ -63952,7 +63952,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/mezery.js",
-      "source_location": "L737",
+      "source_location": "L759",
       "weight": 1.0
     },
     {
@@ -63964,7 +63964,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/mezery.js",
-      "source_location": "L758",
+      "source_location": "L780",
       "weight": 1.0
     },
     {
@@ -69184,7 +69184,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/moduly/40-obchod.js",
-      "source_location": "L2108",
+      "source_location": "L2113",
       "weight": 1.0
     },
     {
@@ -69196,7 +69196,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/moduly/40-obchod.js",
-      "source_location": "L2108",
+      "source_location": "L2113",
       "weight": 1.0
     },
     {
@@ -69208,7 +69208,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/moduly/40-obchod.js",
-      "source_location": "L2108",
+      "source_location": "L2113",
       "weight": 1.0
     },
     {
@@ -69316,7 +69316,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/moduly/40-obchod.js",
-      "source_location": "L2129",
+      "source_location": "L2134",
       "weight": 1.0
     },
     {
@@ -69328,7 +69328,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/moduly/40-obchod.js",
-      "source_location": "L2134",
+      "source_location": "L2139",
       "weight": 1.0
     },
     {
@@ -69340,7 +69340,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/moduly/40-obchod.js",
-      "source_location": "L2134",
+      "source_location": "L2139",
       "weight": 1.0
     },
     {
@@ -69352,7 +69352,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/moduly/40-obchod.js",
-      "source_location": "L2134",
+      "source_location": "L2139",
       "weight": 1.0
     },
     {
@@ -83428,7 +83428,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L841",
+      "source_location": "L843",
       "weight": 1.0
     },
     {
@@ -83452,7 +83452,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L747",
+      "source_location": "L749",
       "weight": 1.0
     },
     {
@@ -83608,7 +83608,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L1003",
+      "source_location": "L1005",
       "weight": 1.0
     },
     {
@@ -83620,7 +83620,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L994",
+      "source_location": "L996",
       "weight": 1.0
     },
     {
@@ -83632,7 +83632,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L910",
+      "source_location": "L912",
       "weight": 1.0
     },
     {
@@ -83644,7 +83644,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L935",
+      "source_location": "L937",
       "weight": 1.0
     },
     {
@@ -83656,7 +83656,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L939",
+      "source_location": "L941",
       "weight": 1.0
     },
     {
@@ -83668,7 +83668,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L1036",
+      "source_location": "L1038",
       "weight": 1.0
     },
     {
@@ -83680,7 +83680,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L1037",
+      "source_location": "L1039",
       "weight": 1.0
     },
     {
@@ -83692,7 +83692,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L887",
+      "source_location": "L889",
       "weight": 1.0
     },
     {
@@ -83788,7 +83788,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L804",
+      "source_location": "L806",
       "weight": 1.0
     },
     {
@@ -83836,7 +83836,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L958",
+      "source_location": "L960",
       "weight": 1.0
     },
     {
@@ -83848,7 +83848,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L964",
+      "source_location": "L966",
       "weight": 1.0
     },
     {
@@ -83860,7 +83860,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L974",
+      "source_location": "L976",
       "weight": 1.0
     },
     {
@@ -83872,7 +83872,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L977",
+      "source_location": "L979",
       "weight": 1.0
     },
     {
@@ -83884,7 +83884,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L978",
+      "source_location": "L980",
       "weight": 1.0
     },
     {
@@ -83896,7 +83896,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L983",
+      "source_location": "L985",
       "weight": 1.0
     },
     {
@@ -83908,7 +83908,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L984",
+      "source_location": "L986",
       "weight": 1.0
     },
     {
@@ -83920,7 +83920,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L847",
+      "source_location": "L849",
       "weight": 1.0
     },
     {
@@ -83932,7 +83932,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L847",
+      "source_location": "L849",
       "weight": 1.0
     },
     {
@@ -83944,7 +83944,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L848",
+      "source_location": "L850",
       "weight": 1.0
     },
     {
@@ -84016,7 +84016,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L1040",
+      "source_location": "L1042",
       "weight": 1.0
     },
     {
@@ -84028,7 +84028,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L1020",
+      "source_location": "L1022",
       "weight": 1.0
     },
     {
@@ -84040,7 +84040,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L1024",
+      "source_location": "L1026",
       "weight": 1.0
     },
     {
@@ -84052,7 +84052,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L1025",
+      "source_location": "L1027",
       "weight": 1.0
     },
     {
@@ -84064,7 +84064,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L1028",
+      "source_location": "L1030",
       "weight": 1.0
     },
     {
@@ -84076,7 +84076,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L1030",
+      "source_location": "L1032",
       "weight": 1.0
     },
     {
@@ -84088,7 +84088,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/povel.js",
-      "source_location": "L1031",
+      "source_location": "L1033",
       "weight": 1.0
     },
     {
@@ -91588,7 +91588,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1007",
+      "source_location": "L1029",
       "weight": 1.0
     },
     {
@@ -91600,7 +91600,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/kompozice.js",
-      "source_location": "L512",
+      "source_location": "L534",
       "weight": 1.0
     },
     {
@@ -91612,7 +91612,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/kompozice.js",
-      "source_location": "L666",
+      "source_location": "L688",
       "weight": 1.0
     },
     {
@@ -91624,7 +91624,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/kompozice.js",
-      "source_location": "L832",
+      "source_location": "L854",
       "weight": 1.0
     },
     {
@@ -91684,7 +91684,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/mezery.js",
-      "source_location": "L390",
+      "source_location": "L412",
       "weight": 1.0
     },
     {
@@ -91696,7 +91696,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/mezery.js",
-      "source_location": "L499",
+      "source_location": "L521",
       "weight": 1.0
     },
     {
@@ -92620,7 +92620,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1169",
+      "source_location": "L1191",
       "weight": 1.0
     },
     {
@@ -95368,7 +95368,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "preview/kompozice.js",
-      "source_location": "L322",
+      "source_location": "L344",
       "weight": 1.0
     },
     {
@@ -95380,7 +95380,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "preview/kompozice.js",
-      "source_location": "L323",
+      "source_location": "L345",
       "weight": 1.0
     },
     {
@@ -95392,7 +95392,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "preview/mezery.js",
-      "source_location": "L244",
+      "source_location": "L266",
       "weight": 1.0
     },
     {
@@ -96676,7 +96676,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "preview/kompozice.js",
-      "source_location": "L322",
+      "source_location": "L344",
       "weight": 1.0
     },
     {
@@ -96688,7 +96688,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "preview/kompozice.js",
-      "source_location": "L323",
+      "source_location": "L345",
       "weight": 1.0
     },
     {
@@ -96700,7 +96700,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "preview/mezery.js",
-      "source_location": "L244",
+      "source_location": "L266",
       "weight": 1.0
     },
     {
@@ -109821,7 +109821,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/gh.js",
-      "source_location": "L445",
+      "source_location": "L456",
       "weight": 1.0
     },
     {
@@ -109832,7 +109832,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/gh.js",
-      "source_location": "L461",
+      "source_location": "L479",
       "weight": 1.0
     },
     {
@@ -109843,7 +109843,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/gh.js",
-      "source_location": "L480",
+      "source_location": "L498",
       "weight": 1.0
     },
     {
@@ -109854,7 +109854,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/gh.js",
-      "source_location": "L576",
+      "source_location": "L594",
       "weight": 1.0
     },
     {
@@ -109975,7 +109975,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1134",
+      "source_location": "L1156",
       "weight": 1.0
     },
     {
@@ -109986,7 +109986,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1155",
+      "source_location": "L1177",
       "weight": 1.0
     },
     {
@@ -109997,7 +109997,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1156",
+      "source_location": "L1178",
       "weight": 1.0
     },
     {
@@ -110008,7 +110008,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1160",
+      "source_location": "L1182",
       "weight": 1.0
     },
     {
@@ -110019,7 +110019,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1165",
+      "source_location": "L1187",
       "weight": 1.0
     },
     {
@@ -110030,7 +110030,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1207",
+      "source_location": "L1229",
       "weight": 1.0
     },
     {
@@ -110041,7 +110041,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1218",
+      "source_location": "L1240",
       "weight": 1.0
     },
     {
@@ -110052,7 +110052,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1246",
+      "source_location": "L1268",
       "weight": 1.0
     },
     {
@@ -110063,7 +110063,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1275",
+      "source_location": "L1297",
       "weight": 1.0
     },
     {
@@ -110074,7 +110074,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L1445",
+      "source_location": "L1467",
       "weight": 1.0
     },
     {
@@ -110085,7 +110085,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L319",
+      "source_location": "L341",
       "weight": 1.0
     },
     {
@@ -110096,7 +110096,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L320",
+      "source_location": "L342",
       "weight": 1.0
     },
     {
@@ -110107,7 +110107,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L321",
+      "source_location": "L343",
       "weight": 1.0
     },
     {
@@ -110118,7 +110118,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L322",
+      "source_location": "L344",
       "weight": 1.0
     },
     {
@@ -110129,7 +110129,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L323",
+      "source_location": "L345",
       "weight": 1.0
     },
     {
@@ -110140,7 +110140,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L330",
+      "source_location": "L352",
       "weight": 1.0
     },
     {
@@ -110151,7 +110151,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L335",
+      "source_location": "L357",
       "weight": 1.0
     },
     {
@@ -110162,7 +110162,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L337",
+      "source_location": "L359",
       "weight": 1.0
     },
     {
@@ -110173,7 +110173,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L351",
+      "source_location": "L373",
       "weight": 1.0
     },
     {
@@ -110184,7 +110184,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L356",
+      "source_location": "L378",
       "weight": 1.0
     },
     {
@@ -110195,7 +110195,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L385",
+      "source_location": "L407",
       "weight": 1.0
     },
     {
@@ -110206,7 +110206,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L423",
+      "source_location": "L445",
       "weight": 1.0
     },
     {
@@ -110217,7 +110217,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L442",
+      "source_location": "L464",
       "weight": 1.0
     },
     {
@@ -110228,7 +110228,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L446",
+      "source_location": "L468",
       "weight": 1.0
     },
     {
@@ -110239,7 +110239,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/kompozice.js",
-      "source_location": "L452",
+      "source_location": "L474",
       "weight": 1.0
     },
     {
@@ -111295,7 +111295,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L241",
+      "source_location": "L263",
       "weight": 1.0
     },
     {
@@ -111306,7 +111306,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L242",
+      "source_location": "L264",
       "weight": 1.0
     },
     {
@@ -111317,7 +111317,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L243",
+      "source_location": "L265",
       "weight": 1.0
     },
     {
@@ -111328,7 +111328,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L244",
+      "source_location": "L266",
       "weight": 1.0
     },
     {
@@ -111339,7 +111339,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L251",
+      "source_location": "L273",
       "weight": 1.0
     },
     {
@@ -111350,7 +111350,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L256",
+      "source_location": "L278",
       "weight": 1.0
     },
     {
@@ -111361,7 +111361,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L258",
+      "source_location": "L280",
       "weight": 1.0
     },
     {
@@ -111372,7 +111372,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L284",
+      "source_location": "L306",
       "weight": 1.0
     },
     {
@@ -111383,7 +111383,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L322",
+      "source_location": "L344",
       "weight": 1.0
     },
     {
@@ -111394,7 +111394,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L341",
+      "source_location": "L363",
       "weight": 1.0
     },
     {
@@ -111405,7 +111405,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L345",
+      "source_location": "L367",
       "weight": 1.0
     },
     {
@@ -111416,7 +111416,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L352",
+      "source_location": "L374",
       "weight": 1.0
     },
     {
@@ -111427,7 +111427,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L652",
+      "source_location": "L674",
       "weight": 1.0
     },
     {
@@ -111438,7 +111438,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L673",
+      "source_location": "L695",
       "weight": 1.0
     },
     {
@@ -111449,7 +111449,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L677",
+      "source_location": "L699",
       "weight": 1.0
     },
     {
@@ -111460,7 +111460,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L698",
+      "source_location": "L720",
       "weight": 1.0
     },
     {
@@ -111471,7 +111471,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L726",
+      "source_location": "L748",
       "weight": 1.0
     },
     {
@@ -111482,7 +111482,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/mezery.js",
-      "source_location": "L753",
+      "source_location": "L775",
       "weight": 1.0
     },
     {
@@ -114617,7 +114617,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/moduly/40-obchod.js",
-      "source_location": "L2104",
+      "source_location": "L2109",
       "weight": 1.0
     },
     {
@@ -114628,7 +114628,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/moduly/40-obchod.js",
-      "source_location": "L2124",
+      "source_location": "L2129",
       "weight": 1.0
     },
     {
@@ -123142,7 +123142,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/povel.js",
-      "source_location": "L1011",
+      "source_location": "L1013",
       "weight": 1.0
     },
     {
@@ -123153,7 +123153,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/povel.js",
-      "source_location": "L1019",
+      "source_location": "L1021",
       "weight": 1.0
     },
     {
@@ -123164,7 +123164,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/povel.js",
-      "source_location": "L1035",
+      "source_location": "L1037",
       "weight": 1.0
     },
     {
@@ -123175,7 +123175,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/povel.js",
-      "source_location": "L1040",
+      "source_location": "L1042",
       "weight": 1.0
     },
     {
@@ -123186,7 +123186,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/povel.js",
-      "source_location": "L1054",
+      "source_location": "L1056",
       "weight": 1.0
     },
     {
@@ -123538,7 +123538,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/povel.js",
-      "source_location": "L745",
+      "source_location": "L747",
       "weight": 1.0
     },
     {
@@ -123549,7 +123549,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/povel.js",
-      "source_location": "L797",
+      "source_location": "L799",
       "weight": 1.0
     },
     {
@@ -123560,7 +123560,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/povel.js",
-      "source_location": "L818",
+      "source_location": "L820",
       "weight": 1.0
     },
     {
@@ -123571,7 +123571,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/povel.js",
-      "source_location": "L829",
+      "source_location": "L831",
       "weight": 1.0
     },
     {
@@ -123582,7 +123582,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/povel.js",
-      "source_location": "L837",
+      "source_location": "L839",
       "weight": 1.0
     },
     {
@@ -123593,7 +123593,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/povel.js",
-      "source_location": "L844",
+      "source_location": "L846",
       "weight": 1.0
     },
     {
@@ -123604,7 +123604,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/povel.js",
-      "source_location": "L853",
+      "source_location": "L855",
       "weight": 1.0
     },
     {
@@ -123615,7 +123615,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/povel.js",
-      "source_location": "L872",
+      "source_location": "L874",
       "weight": 1.0
     },
     {
@@ -123626,7 +123626,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/povel.js",
-      "source_location": "L899",
+      "source_location": "L901",
       "weight": 1.0
     },
     {
@@ -123648,7 +123648,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/povel.js",
-      "source_location": "L952",
+      "source_location": "L954",
       "weight": 1.0
     },
     {
@@ -123659,7 +123659,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/povel.js",
-      "source_location": "L957",
+      "source_location": "L959",
       "weight": 1.0
     },
     {
@@ -123670,7 +123670,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "preview/povel.js",
-      "source_location": "L988",
+      "source_location": "L990",
       "weight": 1.0
     },
     {
@@ -132698,7 +132698,7 @@
       "confidence_score": 0.85,
       "context": "argument",
       "source_file": "preview/kompozice.js",
-      "source_location": "L1228",
+      "source_location": "L1250",
       "weight": 1.0
     },
     {
@@ -132734,7 +132734,7 @@
       "confidence_score": 0.85,
       "context": "argument",
       "source_file": "preview/mezery.js",
-      "source_location": "L709",
+      "source_location": "L731",
       "weight": 1.0
     },
     {
@@ -133238,7 +133238,7 @@
       "confidence_score": 0.85,
       "context": "argument",
       "source_file": "preview/povel.js",
-      "source_location": "L942",
+      "source_location": "L944",
       "weight": 1.0
     },
     {
@@ -145897,5 +145897,5 @@
       "source_file": "README.md"
     }
   ],
-  "built_at_commit": "ab546bc3689965a1bc91f1fb1853d37f2100f30e"
+  "built_at_commit": "ec996948aaaea49af9431bc61be17de5f351d304"
 }

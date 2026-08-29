@@ -3767,6 +3767,68 @@ body.plochy .skupina { background: var(--panel-a); }
 .medallion.static:is(.stisk, :active) { transform: translateY(2px) scale(0.97); }
 
 /* ============================================================
+   LIŠTA NA TELEFONU: JEDNA ŘÁDKA, PLOVOUCÍ SKLO
+
+   Do 29. srpna měla lišta dvě patra: prázdný pás nahoře, kam medailon
+   trčel skrz vlasovou čáru a kolečko palety trčelo vedle něj v pravém
+   rohu, a sloty pod čárou. Tři prvky na třech různých výškách, a přesně
+   tak to David nahlásil ("to menu dole vypadá strašně"). Kolečko
+   palety zmizelo úplně (povel.js, nasadSpoust), zbylo srovnat medailon
+   do stejné řady jako sloty.
+
+   Sklo lišta má odjakživa: .app .dock je v seznamu SKLO_NOSNICI výš
+   (tint, rozostření, rám, lesk), jenže na dvoupatrovém tvaru s čárou
+   a lůžkem nešlo poznat, kde sklo končí. Okraj od hrany displeje má
+   lišta taky odjakživa, ze samotného odsazení .app .screen (--pad-x
+   a bezpečná zóna); jen ho do 29. srpna nebylo vidět, protože zaoblený
+   roh --r-sklo mizel za vizuálním hlukem dvou pater. Jedna řádka ho
+   odkryje: oblouková plovoucí deska, ne lišta zapuštěná do rámu,
+   přesně to, co na iOS nese jméno Liquid Glass.
+
+   Práh je stejný jako všude v appce (app.css, min-width: 900px, STUL
+   v app.js), aby se stolní sloupcová podoba lišty nehnula ani o bod:
+   ta svoje sklo a rozvržení má z app.css, tenhle blok pod ní nesahá.
+   ============================================================ */
+@media (max-width: 899.98px) {
+  .dock .dock-rule,
+  .dock .well-round { display: none; }
+
+  /* MIN-HEIGHT, NE PADDING SPOČÍTANÉ ZE SLOTŮ. Medailon zůstává 60
+     bodů, tedy poloměr 30, protože na něm stojí kalibrace tažení
+     v app.js (PRAH_TAH 22, PRAH_STRED 18, komentář u nich: "medailon
+     má 60 bodů, tedy 30 na poloměr"). Zmenšit kolečko by ty prahy
+     rozladilo bez jediného řádku důkazu, že nové rozměry gesto pořád
+     unesou. Pás je proto vysoký 76, tedy o 16 víc než medailon, takže
+     kolečko sedí uprostřed se 8 body vzduchu nad sebou i pod sebou
+     a nepřečnívá, jak dělalo do 29. srpna při padding-top:0 (dock 38,
+     medailon 48 tehdy zmenšený, 5 bodů přes hranu na obě strany). */
+  .dock {
+    min-height: 76px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+  }
+  .dock .slots {
+    flex: 1;
+    align-items: center;
+    padding-top: 0;
+  }
+
+  /* Medailon středěný na výšku pásu, ne trčící nad ní jako do
+     29. srpna. Velikost se nemění, jen poloha: top a transform byly
+     kalibrované na starý dvoupatrový tvar (medailon nad vlasovou
+     čárou), tady stojí uprostřed jedné řádky. */
+  .medallion {
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .medallion:is(.stisk, :active) {
+    transform: translate(-50%, -50%) translateY(1px) scale(0.96);
+  }
+}
+
+
+/* ============================================================
    DROBNOSTI
    ============================================================ */
 /* MEZERA 24, NE 14. Čtrnáctka nebyla ani krok stupnice mezer (8, 16,

@@ -230,54 +230,19 @@ body.plochy .povel-deska::after { display: none; }
 /* ============================================================
    SPOUŠŤ V LIŠTĚ
 
-   Na stole je to pátý řádek v patě seznamu modulů a nepotřebuje ani
-   jedno pravidlo: nese třídy .slot.bok-p, tedy tutéž sazbu jako Menu,
+   Jen na stole: pátý řádek v patě seznamu modulů, a nepotřebuje ani
+   jedno pravidlo, nese třídy .slot.bok-p, tedy tutéž sazbu jako Menu,
    Actions, Record a Skin (app.css).
 
-   Na telefonu se pátý slot do lišty nevejde, tak spoušť sedí jako
-   kolečko v pásu nad linkou, v téže vrstvě, ve které stojí medailon.
-   Stín žádný: elevace se v appce počítá jako rohatka
-   (preview/elevace.js) a kolečko v liště hloubku nepotřebuje, drží ho
-   plocha proti desce.
+   NA TELEFONU SE NEKRESLÍ, a do 29. srpna to byla vada, ne úspora.
+   Kolečko sedělo v pásu nad linkou, v téže vrstvě jako medailon
+   a s ním trčelo nad zbytkem lišty na jiné výšce; David lištu nahlásil
+   jako "strašně vypadá" a tohle bylo po medailonu druhé, co ji
+   rozhazovalo. Paleta z telefonu nezmizela, jde na ni dlaždicí Search
+   v hlavní nabídce a tažením od horního okraje (app.js, povel.js
+   nasadSpoust). Třída .povel-spoust je teď mrtvá a v žádném souboru
+   ji nikdo nevytváří.
    ============================================================ */
-.povel-spoust {
-  position: absolute;
-  right: 0;
-  top: 1px;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--plocha-2);
-  color: var(--ink-2);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  box-shadow: none;
-  z-index: 2;
-  transition:
-    background-color var(--t-stav, 0.15s) var(--ease-out, ease),
-    transform var(--t-navrat, 0.24s) var(--ease);
-}
-/* Cíl dotyku 44 bodů. Rozšiřuje se neviditelně pseudoprvkem, ne
-   velikostí: šestatřicetibodové kolečko je v pásu tak akorát a
-   čtyřiačtyřicet by se do něj nevešlo. Stejný úchop jako u akce
-   v oznámení (knihovna.css, oddíl Toast). */
-.povel-spoust::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 44px;
-  height: 44px;
-  transform: translate(-50%, -50%);
-}
-.povel-spoust:is(.stisk, :active) {
-  transform: scale(0.94);
-  transition-duration: var(--t-stisk, 0.08s);
-  transition-timing-function: var(--press, var(--ease));
-}
 
 /* ============================================================
    STOH HLÁŠEK
