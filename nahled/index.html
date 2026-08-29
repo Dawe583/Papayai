@@ -666,9 +666,12 @@
   /* VLNA 7: OPRAVDIVÁ PRŮHLEDNOST. Do teď tint 0.68 nad téměř bílým
      pozadím = sklo neviditelné (Davidova výtka). Apple Regular material
      sedí na 10 až 30 procentech tintu a definici hrany nesou RIM LIGHT
-     a stín, ne mléko. 0.38 ve Dni nechá auroru prosvítit a pořád drží
-     text nad laťkou (kontrola níž u check.js). */
-  --material-prusvit: rgba(255, 255, 255, 0.38);
+     a stín, ne mléko. 0.38 ve Dni nechalo auroru prosvítit a drželo
+     text nad laťkou, ale zůstávalo nad Applem uváděným stropem 30 %.
+     David chtěl sklo "lehce průhledné" ještě víc (29. srpna), a 0.28 je
+     horní hrana toho pásma, ne jeho střed, právě proto, aby text nad
+     ním pořád stál nad laťkou check.js (kontrola po změně povinná). */
+  --material-prusvit: rgba(255, 255, 255, 0.28);
   --material: var(--material-plna);
 
   /* RIM LIGHT, jediný zdroj světla vlevo nahoře pod 35 stupňů
@@ -704,7 +707,7 @@
 }
 .skin-noc {
   --material-plna: #18181b;                      /* plocha 1 Noci */
-  --material-prusvit: rgba(22, 24, 34, 0.42);
+  --material-prusvit: rgba(22, 24, 34, 0.32);
   --material: var(--material-plna);
   --material-hrana-hore: rgba(255, 255, 255, 0.22);
   --material-hrana-bok: rgba(255, 255, 255, 0.10);
@@ -3726,22 +3729,13 @@ body.plochy .skupina { background: var(--panel-a); }
   display: grid;
   place-items: center;
 }
-/* Značka. Dvacet osm bodů v kotouči o šedesáti, tedy 47 % průměru;
-   dvacet jedna, co tu stálo do 20. srpna, dělalo 35 % a v ploché
-   variantě už značku nedrželo nic než ta velikost. Poměr je z ikony
-   appky, kde list zabírá zhruba tutéž část dlaždice.
-   Barva je --plocha-1, tedy protějšek kotouče: ve Dni bílá na černé,
-   v Noci tmavá na světlé. */
-.medallion .logo {
-  width: 28px;
-  height: 28px;
-  background: var(--plocha-1);
-  -webkit-mask: var(--logo) center / contain no-repeat;
-  mask: var(--logo) center / contain no-repeat;
-}
-/* BAREVNÁ ZNAČKA, vlna 7. Papaja jako SVG přímo ve tváři: barvy plodu
-   nechají masku (ta je jednobarevná) a značka je čitelná jako ovoce
-   i v 28 bodech. Velikost táž jako maska, 47 procent průměru kotouče. */
+/* BAREVNÁ ZNAČKA, vlna 7. Papaja jako SVG přímo ve tváři, dvacet osm
+   bodů v kotouči o šedesáti, tedy 47 % průměru toho, co dlaždice ikony
+   appky dává listu. Do 29. srpna kreslila lišta v app.js místo tohohle
+   SVG plochou jednobarevnou masku (.logo, --logo výš v souboru), jiná
+   značka, než jakou appka ukazuje na zámku a při startu. Ta maska tu
+   proto zmizela úplně a app.js dostal vlastní kopii SVG (ZNACKA_SVG),
+   protože sem se ze sestavení nešabloní nic, viz jeho hlavičku. */
 .medallion .face > svg {
   width: 28px;
   height: 28px;

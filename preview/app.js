@@ -27,6 +27,55 @@ window.Etalon = window.Etalon || {};
 
   var D = window.Etalon.data;
 
+  // Barevná značka medailonu. Kopie preview/logo.svg, protože tenhle
+  // soubor je čisté JS bez šablonování z build.py (to umí vložit SVG
+  // jen do statického HTML, viz preview/build.py logo()). Stejná
+  // kopie stejného SVG platí i pro preview/dev.js, viz jeho hlavičku.
+  // Medailon v liště kreslil do 29. srpna plochou jednobarevnou masku
+  // (.logo, --logo v etalon.css), jiná značka než ta, kterou appka
+  // ukazuje na zámku a při startu, takže na dotek nenavazovala na nic,
+  // co bylo vidět jinde. Teď nese v liště i po odemčení tutéž papaju.
+  //
+  // ID PŘECHODŮ SI KAŽDÁ KOPIE MUSÍ VYRÁBĚT VLASTNÍ. Lišta se kreslí
+  // znovu pro každou obrazovku (slotyKresli), takže appka drží desítky
+  // schránek s touhle značkou naráz, většina ve skrytých obrazovkách.
+  // Se stejným id="papaya-flesh" všude si url(#papaya-flesh) vezme
+  // první shodu v dokumentu, a když ta první leží ve schránce s
+  // display:none, Chromium jí neumí spočítat ohraničující box a
+  // přechod prohlásí za neplatný PRO VŠECHNY, kdo na to id odkazují,
+  // i pro medailon, který zrovna vidět je. Papaja pak zůstala černá
+  // schránka bez barvy. build.py totéž řeší v logo(): každá kopie
+  // dostane vlastní číslo. Tady číslo dostává DOCK, ne volání: lišta
+  // se překresluje často (každá změna dat prochází slotyKresli) a
+  // dock.dataset.hotovo přeskakuje překreslení, když se řetězec nezměnil
+  // (viz níž), a kdyby značka nesla nové číslo při každém volání, ten
+  // řetězec by se lišil pokaždé a přeskakování by nikdy nenastalo.
+  var znacekPoradi = 0;
+  function znackaSvg(p) {
+    return (
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Papayai">' +
+      '<defs>' +
+      '<linearGradient id="papaya-flesh-' + p + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#FFC15E"/><stop offset="0.55" stop-color="#FF9F1C"/>' +
+      '<stop offset="1" stop-color="#F77F00"/></linearGradient>' +
+      '<linearGradient id="papaya-leaf-' + p + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#74C69D"/><stop offset="1" stop-color="#2D6A4F"/></linearGradient>' +
+      '<radialGradient id="papaya-glow-' + p + '" cx="0.38" cy="0.30" r="0.75">' +
+      '<stop offset="0" stop-color="#FFE29A" stop-opacity="0.85"/>' +
+      '<stop offset="0.55" stop-color="#FFB703" stop-opacity="0"/></radialGradient>' +
+      '</defs>' +
+      '<path d="M46 13 C 36 3 20 3 13 10 C 20 17 38 18 46 13 Z" fill="url(#papaya-leaf-' + p + ')"/>' +
+      '<path d="M50 13 C 60 3 76 3 83 10 C 76 17 58 18 50 13 Z" fill="url(#papaya-leaf-' + p + ')"/>' +
+      '<rect x="45" y="7" width="6" height="12" rx="3" fill="#6D4C41"/>' +
+      '<path d="M48 15 C 67 15 81 32 81 55 C 81 75 67 89 48 89 C 29 89 15 75 15 55 C 15 32 29 15 48 15 Z" fill="url(#papaya-flesh-' + p + ')"/>' +
+      '<path d="M48 15 C 67 15 81 32 81 55 C 81 75 67 89 48 89 C 29 89 15 75 15 55 C 15 32 29 15 48 15 Z" fill="url(#papaya-glow-' + p + ')"/>' +
+      '<circle cx="48" cy="46" r="2.6" fill="#5D4037"/>' +
+      '<circle cx="48" cy="57" r="2.6" fill="#5D4037"/>' +
+      '<circle cx="48" cy="68" r="2.6" fill="#5D4037"/>' +
+      '</svg>'
+    );
+  }
+
   // Pohyb a zvuk jsou volitelné vrstvy sestavení. Zvuk je podle návrhu
   // defaultně vypnutý, takže jejich nepřítomnost nesmí položit start
   // appky. Když chybí, zaskočí je prázdné náhrady a appka běží dál,
@@ -338,6 +387,10 @@ window.Etalon = window.Etalon || {};
 
     document.querySelectorAll('.dock').forEach(function (dock) {
       var pohled = dock.closest ? dock.closest('.view') : null;
+      if (!dock.dataset.znackaId) {
+        znacekPoradi += 1;
+        dock.dataset.znackaId = String(znacekPoradi);
+      }
       var aktivniSlot = dock.dataset.slot ||
         (stul && pohled && jeModul(pohled.dataset.view) ? pohled.dataset.view : '');
       var novy;
@@ -377,7 +430,7 @@ window.Etalon = window.Etalon || {};
           // nahmatat ani přečíst, takže by o úkonech jinak nikdo nevěděl.
           '<button class="medallion" data-medailon' +
           ' aria-label="Main menu, arrow up for actions">' +
-          '<i class="ring"></i><i class="face"><i class="logo"></i></i></button>';
+          '<i class="ring"></i><i class="face">' + znackaSvg(dock.dataset.znackaId) + '</i></button>';
       }
 
       if (dock.dataset.hotovo !== novy) {
