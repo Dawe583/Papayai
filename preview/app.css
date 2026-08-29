@@ -1161,7 +1161,23 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
          a na Search 11,0 procenta hustoty, kdežto 99 vrací 9,1 a 11,4;
          čím jemněji se výška rozdělí, tím míň se pod obsah dostane
          prázdno, které by ho odsunulo z prvního okna. */
-      grid-row: span 99;
+      /* ROZPĚTÍ 99 ŘAD TU BYLO DO 28. SRPNA A BYLA TO VADA.
+         Mělo srovnat díry v ČELE tím, že se výška boku rozpustí přes
+         celou desku. Rozpustila se, jenže mřížka kvůli tomu vyrobí přes
+         sto implicitních řad po 3,56 bodu, a bok pak začíná na
+         kterékoli z nich. Naměřeno na Cash na 1920: čela pěti boků
+         stála na 127, 151, 151, 290 a 314 bodech a dva boky spadly do
+         drah 1 a 2, tedy POD ČELO. To je ten rozpad desky, který David
+         nahlásil ("rozpoložení všech boxů je úplně rozbité").
+
+         Bez rozpětí se boky skládají po řadách: naměřeno na téže
+         obrazovce, žádný bok už do drah ČELA nespadne a čela stojí na
+         127, 151, 151, 409 a 433, tedy ve dvou řadách místo v páté
+         různé výšce. Díru v ČELE to vrací (179 bodů na Cash na 1920)
+         a je to vědomá směna: díra pod krátkým blokem se přečte,
+         rozsypaná deska ne. Rohatky v mezery.js a kompozice.js jsou
+         kvůli tomu přeměřené, viz jejich hlavičky. */
+      grid-row: auto;
     }
     /* Statistiky v BOKU stojí pod sebou, ne vedle sebe, a rozhoduje o tom
        dráha, ne obrazovka. V boku o 270 bodech má trojice vedle sebe po

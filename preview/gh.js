@@ -438,18 +438,36 @@ window.Etalon = window.Etalon || {};
     return Date.UTC(Number(c[0]), Number(c[1]) - 1, Number(c[2]));
   }
 
-  /** Okno mřížky. Končí dneškem a začíná nedělí, aby sloupec byl týden
-      a řádek den v týdnu, přesně jako mřížka na profilu GitHubu.
-      Neděle je začátek týdne i v tym.json, takže si přístroj v jedné
-      appce neprotiřečí. */
+  /** Okno mřížky. Je to KALENDÁŘNÍ ROK, tedy od prvního ledna po
+      dnešek, a začíná nedělí před ním, aby sloupec byl týden a řádek
+      den v týdnu jako na profilu GitHubu. Neděle je začátek týdne
+      i v tym.json, takže si přístroj v jedné appce neprotiřečí.
+
+      DO 28. SRPNA TU BYLO KLOUZAVÝCH 365 DNÍ a byla to vada. Obrazovka
+      u čísla píše "this year", ale okno končilo dneškem a začínalo
+      o rok zpátky, takže každý den vypadl jeden starý den zepředu.
+      Číslo tím při každém dalším importu KLESALO, i když se mezitím
+      pracovalo: kdo měl silný loňský podzim a klidnější léto, viděl
+      místo růstu propad. Přesně tak to David nahlásil.
+
+      Kalendářní rok klesat nemůže. Popisek a okno si tím přestaly
+      protiřečit a číslo sedí na to, co ukazuje GitHub, když se na
+      profilu přepne na letošní rok. */
   function okno() {
     var dnes = new Date();
     var doDne = Date.UTC(dnes.getFullYear(), dnes.getMonth(), dnes.getDate());
-    var zacatek = doDne - 364 * DEN_MS;
+    var zacatek = Date.UTC(dnes.getFullYear(), 0, 1);
     var d = new Date(zacatek);
     zacatek -= d.getUTCDay() * DEN_MS;   // zpátky na neděli
+    // Dvě data, ne jedno. Mřížka začíná nedělí, aby sloupec byl týden,
+    // ale SOUČET se musí ptát na rok, ne na neděli před ním: kdyby se
+    // do dotazu poslalo od, sečetly by se do čísla popsaného "this
+    // year" i poslední dny prosince (letos šest, 1. ledna je čtvrtek).
+    // Dny před Novým rokem v mřížce zůstanou prázdné a je to správně:
+    // do letoška nepatří.
     return {
       od: naDen(new Date(zacatek)),
+      odRoku: naDen(new Date(Date.UTC(dnes.getFullYear(), 0, 1))),
       doDne: naDen(new Date(doDne)),
       dnu: Math.round((doDne - zacatek) / DEN_MS) + 1
     };
@@ -499,7 +517,7 @@ window.Etalon = window.Etalon || {};
       vysledek.gh = kdo.gh;
 
       rec('Beru mřížku příspěvků');
-      return kalendar(tok, o.od, o.doDne).then(function (kal) {
+      return kalendar(tok, o.odRoku, o.doDne).then(function (kal) {
 
         rec('Beru seznam repozitářů');
         return repozitare(tok).then(function (repa) {
@@ -553,7 +571,7 @@ window.Etalon = window.Etalon || {};
               return s && s.stav !== 'chybi';
             });
             return poRade(sVybranymi, function (r) {
-              return commityPoDnech(tok, r.repo, vysledek.gh, o.od);
+              return commityPoDnech(tok, r.repo, vysledek.gh, o.odRoku);
             }).then(function (mapy) {
               var spolu = {};
               mapy.forEach(function (m) {

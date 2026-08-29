@@ -2084,7 +2084,12 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       var st = stavSlibu(s);
       if (!s.termin) return;
       if (st.proslo) { proslo++; return; }
-      if (st.zbyva <= 1) { dnes++; return; }
+      // DNES JE DNES, NE DNES A ZÍTRA. Do 28. srpna tu stálo zbyva <= 1
+      // a box "Due today" tím počítal i zítřejší sliby. Na jedné
+      // obrazovce si pak dvě součástky protiřečily: týž slib se
+      // započítal do čísla "Due today" a zároveň se vypsal v seznamu
+      // "Tomorrow, queue". Zítřek má vlastní box, tenhle je o dnešku.
+      if (st.zbyva === 0) { dnes++; return; }
       if (st.zbyva <= 7) tyden++;
     });
     return '<div class="stats divided">' +
@@ -2263,7 +2268,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
         // kusy() vrací i číslo, tak se před ně nic nepíše.
         pis(el, 'znameni', proslo
           ? proslo + ' overdue'
-          : (hori ? hori + ' due today' : 'nothing urgent'));
+          // "due today" tu být nesmí: hori je oheň do 24 hodin, tedy
+          // dnešek i zítřek (viz hori() v data.js). Popisek říkal dnešek
+          // a číslo počítalo dva dny.
+          : (hori ? hori + ' due within a day' : 'nothing urgent'));
 
         kresliFiltr(el, 'sliby', D.jsouCizi(D.db.sliby));
         slozeni(kontext, kontextLhut(vidim));

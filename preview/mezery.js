@@ -234,7 +234,29 @@
              MEZERY_VYREZY=/kam/chci node preview/mezery.js
              node preview/mezery.js kasa             (jen jedna obrazovka)
              PAPAYAI_OUT=/tmp/moje node preview/mezery.js
-                                    (měří appku sestavenou vedle, ne v repu) */
+                                    (měří appku sestavenou vedle, ne v repu) 
+   DLUH PŘEMĚŘENÝ 28. SRPNA: DÍRA V ČELE ZA SROVNANOU DESKU.
+   Boky nesly grid-row: span 99, aby se jejich výška rozpustila přes
+   celou desku a krátká řada v ČELE se nenafoukla. Rozpětí ale vyrobí
+   přes sto implicitních řad po 3,56 bodu a bok pak začíná na kterékoli
+   z nich: naměřeno na Cash na 1920 čela pěti boků na 127, 151, 151,
+   290 a 314 bodech a dva boky spadly do drah 1 a 2, tedy POD ČELO.
+   Tak deska vypadala na Davidově monitoru a takhle ji nahlásil.
+
+   Rozpětí je binární, ne stupnice. Změřeno span 2, 3 a 6: při každém
+   se bok do drah ČELA vrací. Zůstala tedy jednička (grid-row: auto)
+   a s ní se díra v ČELE vrátila: největší je Main menu na 1440,
+   210,6 bodu proti 16 ve starém snímku, a Home 160,9 proti 24.
+   Zkoušelo se to srazit i z druhé strany, rozpětím na kusech ČELA:
+   díra na Cash tím vyrostla ze 179 na 628 bodů, takže ne.
+
+   Směna je vědomá: díru pod krátkým blokem člověk přečte, rozsypanou
+   desku ne. Směr opravy, až na ni dojde: dát ČELU vlastní tok, tedy
+   udělat z desky dvě oblasti. Zkoušelo se to a v týhle podobě to
+   neprošlo, protože prázdná lišta si držela dráhy a na 1920 nechávala
+   969,6 bodu prázdna vpravo a na 1440 spadlo ČELO na jednu dráhu.
+   Oblast musí umět zmizet, když v ní není ani jeden viditelný bok.
+*/
 
 'use strict';
 
@@ -283,38 +305,38 @@ const TOL_VYUZITI = 1.0;
    skinů: díra a přetečení horší nahoru, využití horší dolů. */
 const SNIMEK = {
   "uvod": [[32.0, 100.0, 0], [32.0, 100.0, 0], [32.0, 100.0, 0]],
-  "prehled": [[24.0, 100.0, 0], [24.0, 98.6, 0], [24.0, 99.0, 0]],
-  "nabidka": [[24.0, 100.0, 0], [16.0, 98.6, 0], [16.0, 98.6, 0]],
-  "zakazky": [[24.0, 100.0, 0], [24.0, 98.6, 0], [24.0, 96.8, 0]],
-  "zakazka": [[48.0, 100.0, 0], [48.0, 98.6, 0], [48.0, 99.0, 0]],
-  "nova": [[48.0, 100.0, 0], [48.0, 98.6, 0], [48.0, 99.0, 0]],
-  "vyhled": [[24.0, 100.0, 0], [0.0, 98.6, 0], [0.0, 99.0, 0]],
-  "kasa": [[24.0, 97.8, 0], [32.0, 98.6, 0], [32.0, 99.0, 0]],
-  "zapis": [[24.0, 95.7, 0], [24.0, 98.8, 0], [24.0, 99.1, 0]],
-  "hromadka": [[24.0, 95.7, 0], [24.0, 98.6, 0], [24.0, 99.0, 0]],
-  "hledani": [[24.0, 100.0, 0], [0.0, 98.6, 0], [0.0, 98.5, 0]],
-  "klienti": [[32.0, 100.0, 0], [32.0, 98.6, 0], [32.0, 78.7, 0]],
-  "klient": [[24.0, 100.0, 0], [24.0, 98.6, 0], [24.0, 98.0, 0]],
-  "nabidky": [[40.0, 97.8, 0], [24.0, 81.0, 0], [24.0, 99.0, 0]],
-  "sliby": [[40.0, 97.8, 0], [40.0, 98.6, 0], [40.0, 99.0, 0]],
+  "prehled": [[24.0, 100.0, 0], [160.9, 98.6, 0], [156.6, 99.0, 0]],
+  "nabidka": [[24.0, 100.0, 0], [210.6, 98.6, 0], [205.4, 98.6, 0]],
+  "zakazky": [[24.0, 100.0, 0], [121.2, 98.6, 0], [135.0, 96.8, 0]],
+  "zakazka": [[48.0, 100.0, 0], [302.0, 98.6, 0], [302.0, 99.0, 0]],
+  "nova": [[48.0, 100.0, 0], [186.3, 98.6, 0], [142.3, 99.0, 0]],
+  "vyhled": [[24.0, 100.0, 0], [0.0, 99.3, 0], [0.0, 99.0, 0]],
+  "kasa": [[24.0, 97.8, 0], [193.6, 99.3, 0], [296.2, 99.0, 0]],
+  "zapis": [[24.0, 95.7, 0], [168.8, 98.8, 0], [24.0, 99.1, 0]],
+  "hromadka": [[24.0, 95.7, 0], [134.0, 98.6, 0], [134.0, 99.0, 0]],
+  "hledani": [[24.0, 100.0, 0], [46.4, 98.6, 0], [147.6, 98.5, 0]],
+  "klienti": [[32.0, 100.0, 0], [101.7, 98.6, 0], [174.3, 99.0, 0]],
+  "klient": [[24.0, 100.0, 0], [214.9, 98.6, 0], [285.4, 98.0, 0]],
+  "nabidky": [[40.0, 97.8, 0], [178.6, 98.6, 0], [148.2, 99.0, 0]],
+  "sliby": [[40.0, 97.8, 0], [44.0, 98.6, 0], [44.0, 99.0, 0]],
   "terminy": [[24.0, 97.8, 0], [0.0, 98.6, 0], [0.0, 99.0, 0]],
-  "kalendar": [[40.0, 98.4, 0], [40.0, 98.6, 0], [40.0, 99.0, 0]],
-  "radar": [[40.0, 100.0, 0], [32.0, 100.0, 0], [8.0, 100.0, 0]],
-  "outreach": [[24.0, 95.7, 0], [0.0, 98.6, 0], [0.0, 99.0, 0]],
-  "automation-leads": [[32.0, 97.8, 0], [24.0, 95.8, 0], [24.0, 95.5, 0]],
-  "automation-sends": [[24.0, 97.8, 0], [16.0, 98.6, 0], [16.0, 95.5, 0]],
-  "automation-accounts": [[40.0, 97.8, 0], [24.0, 99.3, 0], [24.0, 99.5, 0]],
-  "automation-replies": [[40.0, 97.8, 0], [24.0, 99.3, 0], [24.0, 99.5, 0]],
+  "kalendar": [[40.0, 98.4, 0], [315.8, 98.6, 0], [315.8, 99.0, 0]],
+  "radar": [[40.0, 100.0, 0], [391.8, 100.0, 0], [8.0, 100.0, 0]],
+  "outreach": [[24.0, 95.7, 0], [108.6, 98.6, 0], [181.2, 99.0, 0]],
+  "automation-leads": [[32.0, 97.8, 0], [61.4, 95.8, 0], [157.6, 95.5, 0]],
+  "automation-sends": [[24.0, 97.8, 0], [162.3, 98.6, 0], [162.3, 95.5, 0]],
+  "automation-accounts": [[40.0, 97.8, 0], [24.0, 99.3, 0], [116.2, 99.5, 0]],
+  "automation-replies": [[40.0, 97.8, 0], [24.0, 99.3, 0], [116.2, 99.5, 0]],
   "automation": [[24.0, 97.8, 0], [24.0, 99.3, 0], [24.0, 99.5, 0]],
-  "board": [[24.0, 100.0, 0], [24.0, 98.6, 0], [24.0, 97.6, 0]],
+  "board": [[24.0, 100.0, 0], [171.9, 98.6, 0], [171.9, 97.6, 0]],
   "report": [[40.0, 96.2, 0], [24.0, 98.7, 0], [24.0, 99.1, 0]],
   "ukony": [[24.0, 97.8, 0], [0.0, 98.6, 0], [0.0, 99.0, 0]],
   "github": [[24.0, 100.0, 0], [24.0, 98.6, 0], [24.0, 58.4, 0]],
-  "pripojeni": [[40.0, 100.0, 0], [16.0, 98.6, 0], [16.0, 99.0, 0]],
+  "pripojeni": [[40.0, 100.0, 0], [199.6, 98.6, 0], [235.6, 99.0, 0]],
   "prihlaseni": [[0.0, 100.0, 0], [0.0, 100.0, 0], [0.0, 100.0, 0]],
-  "data": [[40.0, 100.0, 0], [24.0, 98.6, 0], [24.0, 94.2, 0]],
-  "nastaveni": [[24.0, 100.0, 0], [24.0, 98.6, 0], [24.0, 97.0, 0]],
-  "soukromi": [[40.0, 100.0, 0], [40.0, 98.6, 0], [40.0, 99.0, 0]],
+  "data": [[40.0, 100.0, 0], [167.0, 98.6, 0], [196.4, 94.2, 0]],
+  "nastaveni": [[24.0, 100.0, 0], [123.4, 98.6, 0], [24.0, 97.0, 0]],
+  "soukromi": [[40.0, 100.0, 0], [229.2, 98.6, 0], [229.2, 99.0, 0]],
   "knihovna": [[40.0, 99.2, 0], [40.0, 97.1, 0], [40.0, 97.1, 0]],
 };
 /* ==== SNÍMEK, KONEC ==== */
