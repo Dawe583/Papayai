@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "preview/app.js": {
-    "mtime": 1787791709.174461,
-    "seen": 1787848904.3128858,
-    "ast_hash": "a70c6223642c74a7503a134d5ade8208",
+    "mtime": 1788031178.8289113,
+    "seen": 1788031288.1423001,
+    "ast_hash": "e58cd37e4a4150cd21976e1b705fde2f",
     "semantic_hash": ""
   },
   "preview/build.py": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1788025570.0925882,
-    "seen": 1788025667.7587473,
-    "ast_hash": "93fb316987751d19d3e42cc8e6622656",
+    "mtime": 1788031182.8502169,
+    "seen": 1788031288.1436062,
+    "ast_hash": "28872c2a6ef9920c2c120c7ea2472eb2",
     "semantic_hash": ""
   },
   "tym.json": {
