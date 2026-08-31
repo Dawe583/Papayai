@@ -203,7 +203,10 @@ window.Etalon = window.Etalon || {};
 
   /** Kdy naposledy vznikla záloha. Appka to zatím ví jen z jednoho
       místa: preview/sklad.js si před prvním stažením databáze dolů
-      odloží kopii do localStorage a nese u ní čas (sklad.js:1317).
+      odloží kopii a nese u ní čas (sklad.js, zalohaVPameti). Od vlny 13
+      leží ta kopie v PAMĚTI OKNA, ne v localStorage, protože na disk
+      obsah nesmí; se zavřením karty tedy zmizí a tahle funkce pak
+      nemá co číst. Je to správně: co neexistuje, se nemá hlásit.
 
       Uložení souboru z obrazovky Data se nikam nezapisuje, a
       50-system.js:1893 to říká rovnou: "Přístroj si nepamatuje, kdy

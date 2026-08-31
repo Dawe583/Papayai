@@ -12,7 +12,7 @@ proklikat na skutečném telefonu dřív, než vznikne první řádek Swiftu.
 
 | Adresa | Co to je |
 | --- | --- |
-| `/` | Papayai jako web appka. Živá: drží vlastní data a počítá z nich. Na celý displej, dá se přidat na plochu telefonu a funguje offline. |
+| `/` | Papayai jako web appka. Živá: čte data ze sdílené databáze a počítá z nich. Na celý displej a dá se přidat na plochu telefonu. |
 | `/nahled` | Galerie všech 30 obrazovek v rámečcích telefonu, na jednu stránku, s katalogem komponent. |
 
 Lokálně stačí otevřít soubor, oba výstupy jsou samonosné:
@@ -43,9 +43,16 @@ Cesta do App Store je jiná otázka a má vlastní plán, `docs/29-appstore.md`.
 `07-dodelani.md` říká, že v appce nebyl ani jeden skutečný údaj a že hotovo
 je deset až patnáct procent cesty. Tohle je zbytek jádra:
 
-- **Data** jsou v telefonu, v IndexedDB, a nikam se neposílají. Žádný účet,
-  žádný server. Když IndexedDB není, spadne se na localStorage. Appka se
-  kreslí ze synchronního snímku hned, takže je použitelná pod sto milisekundami.
+- **Data** bydlí od vlny 13 jedině ve sdílené databázi Supabase a na disk
+  přístroje nejdou vůbec. Přihlášený člen týmu vidí a mění všechno, protože
+  RLS z `supabase/migrations/0001_zaklad.sql` nezná osobní vlastnictví řádku.
+  V `localStorage` zbyly čtyři klíče a ani jeden z nich není obsah: vzhled
+  s příznakem úvodu, relace, token GitHubu a četnost povelů. Cena za to je
+  napsaná v `docs/35-vlna13.md`: bez sítě appka nejede a rozepsaná změna se
+  zavřením karty ztratí.
+
+  Do vlny 12 to bylo obráceně, tedy data v telefonu v IndexedDB a nikam se
+  neposílala. Kdo tu větu zná odjinud v repozitáři, čte historii.
 - **GitHub** je jediná výjimka z předchozí věty a je vědomá. Kdo se na
   obrazovce Připojení přihlásí vlastním tokenem, tomu se appka z jeho
   prohlížeče ptá GitHub API a stáhne mřížku příspěvků za rok, repozitáře
@@ -187,7 +194,7 @@ Zdroje jsou:
 | `preview/etalon.css` | Design systém. Tokeny, typografie, komponenty, oba skiny. Jediný zdroj pravdy. |
 | `preview/pohyb.css` a `preview/pohyb.js` | Pohyb. Nájezd, odometr, klapky, ručička, vlna, světlo podle náklonu. |
 | `preview/screens/*.html` | Jedna obrazovka na soubor, jen fragment s `.phone` a `.screen`. |
-| `preview/data.js` | Datová vrstva. IndexedDB, migrace, všechny výpočty. Nic z toho není v obrazovkách. |
+| `preview/data.js` | Datová vrstva. Model, migrace, fronta pro databázi a všechny výpočty. Nic z toho není v obrazovkách. |
 | `preview/moduly/*.js` | Chování obrazovek po modulech. Každý zapisuje do `Etalon.obrazovky`. |
 | `preview/gh.js` | Jediné místo, které posílá dotaz s tokenem. Trezor na token mimo data a tenký klient nad GitHub API. |
 | `preview/zvuk.js` a `preview/qr.js` | Cvaknutí ovladačů a vlastní generátor QR platby podle SPD 1.0. |
@@ -230,8 +237,9 @@ ve vyhledávačích. `.vercelignore` drží z nasazení pryč zdroje, dokumentac
 a Swift kód.
 
 Po nasazení na telefonu: otevřít adresu v Safari, **Sdílet** a **Přidat na
-plochu**. Appka se spustí bez adresního řádku, na celý displej, a díky
-`sw.js` funguje i bez signálu.
+plochu**. Appka se spustí bez adresního řádku a na celý displej. `sw.js`
+drží bez signálu skořápku, ne data: ta jsou od vlny 13 jedině v databázi,
+takže bez signálu se appka otevře prázdná.
 
 ## Stav
 

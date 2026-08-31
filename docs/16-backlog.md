@@ -57,6 +57,18 @@ design obrazovky, která se má sloučit.
    "jen Supabase" byla zvážená a je neproveditelná: datová vrstva je
    celá synchronní, 115 vyvážených jmen, 391 volání a 99 přímých
    sáhnutí na `db`.
+
+   **Druhou půlku tohohle rozhodnutí ruší vlna 13.** Místní kopie
+   není: od 31. srpna nejdou provozní data na disk vůbec, ani do
+   IndexedDB, ani do localStorage. Rozhodl to David větou *"všechna
+   data která zadat do aplikace ja, nebo někde jiny byly uložene stale
+   v databázi a každý uživatel je videl, nic z dat se nesmí ukládat na
+   pc"*. První půlka platí dál a platí silněji: Supabase je zdroj
+   pravdy, a od téhle vlny jediný. Cena je zapsaná nahlas, appka bez sítě
+   nefunguje a neodeslaná změna se zavřením karty ztrácí. Text výš se
+   nepřepisuje, protože platil, a jak k tomu došlo, drží
+   `docs/35-vlna13.md`, oddíl 4, a `preview/data.js`, oddíl DATA NA
+   DISK UŽ NEJDOU.
 2. **Fakturace jako funkce zůstává**, jen se odřízne od hodin a
    vyprázdní se vymyšlená data. Obojí je hotové, viz body 2 a 3 níž:
    fakturuje se ze sjednané ceny za fázovou branou předání.

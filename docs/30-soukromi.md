@@ -294,13 +294,13 @@ je anglicky (`docs/21-slovnik.md`).
 
 Last updated August 26, 2026.
 
-Papayai is a workbench for one small team. It runs in the device and
-keeps a copy of the team's records in one Supabase project. This page
-says what leaves the device, what never does, how long it is kept and
-how to have it deleted.
+Papayai is a workbench for one small team. The team's records live in
+one Supabase project and nowhere else: the app draws them, it does not
+keep them. This page says what leaves the device, what stays behind,
+how long it is kept and how to have it deleted.
 
 **In short.** To Supabase: the account and the team's records. In the
-device: settings and tokens. Tracking: none. Deletion: david@dsak.tech.
+device: the skin and tokens. Tracking: none. Deletion: david@dsak.tech.
 
 #### What leaves this device
 
@@ -320,29 +320,34 @@ your display name and your GitHub handle. Whatever you type into a
 client, a note or a proposal goes up with it, including names,
 addresses and free text about people outside the team.
 
-Nothing else. The device half of Settings, the GitHub token and the
-Automation connection stay behind on purpose and the app has no code
-that would send them.
+Nothing else. The GitHub token, the Automation connection and the skin
+stay behind on purpose and the app has no code that would send them.
 
-#### What never leaves this device
+Everything you type goes up. There is no draft that waits on the device
+for a better moment: the app holds a change in memory for a few seconds,
+sends it, and forgets it. Close the tab in those few seconds and the
+change is gone, because there is nowhere on the device it could have
+waited.
 
-The app keeps its own copy of everything in IndexedDB, in a database
-named etalon, and mirrors it into localStorage under eight keys: the
-working data, the session, the GitHub tokens, how often each command is
-used, and four backups written before a data migration.
+#### What stays on this device
 
-The GitHub token is one of those keys. It is stored per person, it goes
-only to GitHub, and it is never written back out to the screen, not
-even shortened.
+No client, no job, no note and no amount. The records are not copied to
+the disk of this device at all: they are read from the database when the
+app starts and they are written back to it as you work. Clear the site
+data and you lose nothing, because there was nothing to lose.
 
-The Automation connection, that is the project address and its key, is
-typed in Settings and stays in the device with the rest of the device
-settings: the skin, sound, locks, dock slots and which modules are
-switched on.
+Four things stay behind, and none of them is your work: the sign in
+session, the GitHub token, how often each command is used, and the skin
+together with the flag that says you have seen the tour.
+
+The GitHub token is stored per person, it goes only to GitHub, and it is
+never written back out to the screen, not even shortened. The Automation
+connection, that is the project address and its key, is typed in Settings
+and stays with the company settings in the database.
 
 Signing out deletes the session from this device before it even asks
 the server, so the promise holds with a dead network. It does not touch
-the copy in Supabase.
+the records in Supabase.
 
 #### The three servers this app can reach
 
@@ -388,8 +393,9 @@ record is gone. It is not erased on its own and it stays until someone
 erases it in the database.
 
 Nothing else expires by itself. The records stay for as long as the
-account does. Clearing the site data, or deleting the app, wipes the
-copy in the device and leaves the copy in Supabase where it is.
+workspace does. Clearing the site data, or deleting the app, takes the
+session and the skin with it and leaves the records in Supabase
+untouched.
 
 #### How to have it deleted
 
