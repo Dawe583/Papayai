@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "preview/moduly/20-penize.js": {
-    "mtime": 1787760344.0612824,
-    "seen": 1787760480.3588197,
-    "ast_hash": "4ac7fcc4c26ac8faa802a0bdcba259c4",
+    "mtime": 1788213460.1320329,
+    "seen": 1788215730.9397743,
+    "ast_hash": "8a523a0cfae86e833425786e9a926fe5",
     "semantic_hash": ""
   },
   "preview/moduly/30-zapis.js": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1788209591.2632027,
-    "seen": 1788209807.6578581,
-    "ast_hash": "bf0f216e8fbe89dfa486b5e395f48a27",
+    "mtime": 1788213521.7039917,
+    "seen": 1788215730.940922,
+    "ast_hash": "347c1e7f8ef551ef2a355f78837caaaf",
     "semantic_hash": ""
   },
   "tym.json": {
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "preview/screens/14-kasa-rok.html": {
-    "mtime": 1787760344.0852823,
-    "seen": 1787760480.3589246,
-    "ast_hash": "7ead75d05f523b9224bacb86f2cacef0",
+    "mtime": 1788212168.513874,
+    "seen": 1788215730.943781,
+    "ast_hash": "e9b1b60d0dafb8f42d17916fc986fb65",
     "semantic_hash": ""
   },
   "preview/screens/15-faktura.html": {
@@ -714,9 +714,9 @@
     "semantic_hash": ""
   },
   "preview/screens/28-scenarios.html": {
-    "mtime": 1787760344.0892823,
-    "seen": 1787760480.3589375,
-    "ast_hash": "87e425dc10c7e72f50d982ff9b610058",
+    "mtime": 1788212168.5164998,
+    "seen": 1788215730.9441628,
+    "ast_hash": "40f8b983500161c6468943abeae1ac71",
     "semantic_hash": ""
   },
   "preview/screens/29-board.html": {
@@ -1056,9 +1056,9 @@
     "semantic_hash": ""
   },
   "preview/moduly/96-lautomation.js": {
-    "mtime": 1788134735.584784,
-    "seen": 1788141489.5175786,
-    "ast_hash": "dd6a2c7ddd8366ff2d90a5cf13f5a0d6",
+    "mtime": 1788213487.6104627,
+    "seen": 1788215730.9403238,
+    "ast_hash": "b594f21735d2d0018bede43ac3e1db09",
     "semantic_hash": ""
   },
   "supabase/functions/lovec-hunt/index.ts": {
@@ -1074,15 +1074,15 @@
     "semantic_hash": ""
   },
   "preview/screens/38-automation-leads.html": {
-    "mtime": 1788209384.396008,
-    "seen": 1788209546.371737,
-    "ast_hash": "4ec0fdae9b7b7bc6e8bc7df5b9c113c5",
+    "mtime": 1788212168.5188994,
+    "seen": 1788215730.9445548,
+    "ast_hash": "dc950233a14857410950aa109e59d34c",
     "semantic_hash": ""
   },
   "preview/screens/39-automation-sends.html": {
-    "mtime": 1788209420.1760066,
-    "seen": 1788209546.3717387,
-    "ast_hash": "eb8e300f8d8bb34a0efa2749d28665e0",
+    "mtime": 1788213515.0572429,
+    "seen": 1788215730.9445567,
+    "ast_hash": "053bb7fc8ad897b81e96fd151d46a540",
     "semantic_hash": ""
   },
   "supabase/functions/lovec-hunt/README.md": {
@@ -1098,21 +1098,21 @@
     "semantic_hash": ""
   },
   "preview/mezery.js": {
-    "mtime": 1788189852.7397735,
-    "seen": 1788190974.2124753,
-    "ast_hash": "a4b746956e17bf9203b50a9a1d5439bd",
+    "mtime": 1788214857.5317826,
+    "seen": 1788215730.9396431,
+    "ast_hash": "eda273a84b0b593a1fea906df336d674",
     "semantic_hash": ""
   },
   "preview/screens/40-automation-accounts.html": {
-    "mtime": 1788209767.4715388,
-    "seen": 1788209807.6623058,
-    "ast_hash": "20b539f5ed6cd0b050bc405d65c62e3f",
+    "mtime": 1788212168.5241535,
+    "seen": 1788215730.9445589,
+    "ast_hash": "dfc3e82aa10f1cc4427815080536d082",
     "semantic_hash": ""
   },
   "preview/screens/41-automation-replies.html": {
-    "mtime": 1788209502.380003,
-    "seen": 1788209546.3717418,
-    "ast_hash": "47537f8b64ec00388f16bee51deedc7b",
+    "mtime": 1788212168.5270712,
+    "seen": 1788215730.9445617,
+    "ast_hash": "adaf09123244503d46b6c2b8d4d1e083",
     "semantic_hash": ""
   },
   "preview/screens/42-automation.html": {
@@ -1176,9 +1176,9 @@
     "semantic_hash": ""
   },
   "preview/kompozice.js": {
-    "mtime": 1788197783.1650722,
-    "seen": 1788201056.5012598,
-    "ast_hash": "9b3cacfdbf75d5039533079eef8fc80c",
+    "mtime": 1788215480.0877569,
+    "seen": 1788215730.9395702,
+    "ast_hash": "bbf1624258433fdf6cba83f77241c489",
     "semantic_hash": ""
   },
   "docs/30-soukromi.md": {
@@ -1314,9 +1314,9 @@
     "semantic_hash": ""
   },
   "docs/35-vlna13.md": {
-    "mtime": 1788209384.980008,
-    "seen": 1788209546.3705406,
-    "ast_hash": "cc02ff0a28dea5ff31e9880ab484d268",
+    "mtime": 1788215629.703882,
+    "seen": 1788215730.9425738,
+    "ast_hash": "b7dd40fb4161d7f7ac63617895f93df1",
     "semantic_hash": ""
   }
 }
