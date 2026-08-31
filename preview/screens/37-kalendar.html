@@ -25,8 +25,64 @@
 
      TEXTY ANGLICKY, KOMENTÁŘE ČESKY, podle docs/21-slovnik.md. -->
 <style>
-  /* Přepínač měsíce. Tlačítka z knihovny cílem dotyku 44 bodů už
-     stojí, tady se jen srovná řádek mezi šipkou a Today. */
+  /* ============================================================
+     HLAVIČKA MĚSÍCE, VLNA 13
+
+     DAVIDOVO ZADÁNÍ z 31. srpna: "chci jeste daleko vice vylepsit
+     Kalendar ..., aby byl perfektne zarovnany a vse bylo hezky na
+     stredu". Do téhle vlny tu stálo pravidlo z vlny 8 s komentářem
+     "Nic neplave uprostřed ničeho": měsíc a rok vlevo, šipky u nich,
+     Today vpravo. Bylo to rozhodnutí a teď se ruší, protože si David
+     vyžádal opak; nezahazuje se tím měření, jen se mění záměr.
+
+     CO BYLO ŠPATNĚ NA DISPLEJI, ne v záměru. Titulek byl .title se
+     dvěma řádky, takže "August" a "2026" stály pod sebou a celá
+     hlavička měřila 96 bodů místo jedné řádky. Šipky byly .q-btn.tichy,
+     tedy vyplněné obdélníky 44 na 44 s vlastní plochou, a Today
+     u pravé hrany, takže v řádce stály tři různě vysoké kusy a nic
+     nesedělo na společné ose. Naměřeno na 402 na 874.
+
+     TEĎ: šipky jsou dvě stejná kolečka na krajích, titulek jedna řádka
+     mezi nimi a středí se tím, že mu obě šipky berou stejnou šířku.
+     Today odešlo dolů k tlačítku exportu, protože obojí je úkon nad
+     kalendářem, ne součást jeho hlavičky.
+     ============================================================ */
+  .s-kalendar .kal-hlava {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+  }
+  .s-kalendar .kal-titulek {
+    grid-column: 2;
+    text-align: center;
+    white-space: nowrap;
+    font-size: var(--t3);
+    line-height: var(--t3-lh);
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+  .s-kalendar .kal-rok { color: var(--ink-3); }
+  /* Šipka je kolečko o dotykovém cíli, ne vyplněné tlačítko: hlavička
+     nese jediné plné čtení, a to je jméno měsíce. */
+  .s-kalendar .kal-sipka {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: var(--t3);
+    line-height: 1;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color var(--t-stav, 0.15s) var(--ease),
+                color var(--t-stav, 0.15s) var(--ease);
+  }
+  .s-kalendar .kal-sipka:is(.stisk, :active) { background: var(--vrstva-plna); color: var(--ink); }
   .s-kalendar .kal-prepinac .q-btn.holy { padding-left: 16px; padding-right: 16px; }
 
   /* Mřížka: pevné sloupce 48 bodů, jako má knihovna své 36. Pevná
@@ -50,57 +106,102 @@
      její sazba, ne mezera mezi bloky. */
   .s-kalendar .kal-dny { margin-top: var(--s1); }
 
-  /* VLNA 9, PRAVIDLO 3 (docs/29-appstore.md, oddíl 7.2): OBSAH BUŇKY
-     STOJÍ VLEVO, NE UPROSTŘED. Středěná číslice dělala ze sloupce dvě
-     osy místo jedné: dvojciferný den má inkoust široký 14 bodů,
-     jednociferný 7, a při středění je rozdíl půlka toho, tedy 3,5 bodu.
-     Naměřeno sedm takových dvojic na 1440, jednu na každý sloupec;
-     šest z nich vypisuje zadání jmenovitě (400,1 proti 403,6; 480,6
-     proti 484,1; 561,0 proti 564,5; 641,4 proti 644,9; 721,8 proti
-     725,3; 802,3 proti 805,8). Na 402 jich bylo deset, na 1920 šest,
-     všechny v zakázaném pásmu 0,5 az 4,0 bodu. Po srovnání vlevo je
-     jich nula na všech třech šířkách. Téměř-osa je horší než osa navíc:
-     oko z ní čte rozostřenou hranu, ale žádná brána ji sama nehlásí.
-     Vlevo čtou hlavička týdne i všechny dny
-     sloupce z jedné osy a rozdíl je nula. Odsazení 8 bodů je krok
-     žebříku, ne oko: na buňce 48 bodů zbývá číslici pořád 40. */
-  .s-kalendar { --kal-vlevo: 8px; }
+  /* ============================================================
+     BUŇKA DNE: OBSAH NA STŘED, A PŘESTO JEDNA OSA, VLNA 13
 
-  /* Buňka dne. Číslo nahoře, tečky pod ním. Výška 44 bodů drží cíl
-     dotyku na celém poli, ne jen na čísle (::after z knihovny pak
-     překrývá stejnou plochu znovu, nevadí to). */
+     VLNA 9 SROVNALA OBSAH BUŇKY DOLEVA a měla k tomu důvod, který
+     platí dál: středěná číslice dělá ze sloupce dvě osy místo jedné,
+     protože dvojciferný den má inkoust široký 14 bodů a jednociferný 7,
+     takže se při středění rozejdou o 3,5 bodu. To je přesně pásmo,
+     které pravidlo 3 zadání zakazuje (0,5 az 4,0), a brána kompozice
+     jich tehdy napočítala deset na 402, sedm na 1440 a šest na 1920.
+
+     DAVID SI 31. SRPNA VYŽÁDAL STŘED. Vyhovět a nevrátit deset
+     téměř-os jde jedním způsobem: číslice dostane PEVNÉ POLE 28 na 28
+     bodů. Písmo už tabulkové číslice má (font-variant-numeric níž),
+     takže dvě číslice měří vždycky totéž bez ohledu na to, jaké jsou;
+     v pevném poli má tedy "7" i "27" stejně široký rámeček a oba se
+     vystředí na tutéž osu. Rozdíl mezi sloupci je nula, stejně jako
+     po vlně 9, jen je obsah uprostřed. Pole je zároveň to kolečko,
+     kterým se kreslí dnešek a vybraný den, viz .kal-cislo níž.
+
+     Odsazení --kal-vlevo tím zaniká: buňka středí, nemá se od čeho
+     odsazovat. Zůstalo jako nula, aby se pravidlo dneška pod ním
+     nemuselo přepisovat.
+     ============================================================ */
+  .s-kalendar { --kal-vlevo: 0px; }
+
+  /* Buňka dne. Číslo nahoře, tečky pod ním, obojí na střed. Výška 44
+     bodů drží cíl dotyku na celém poli, ne jen na čísle. */
   .s-kalendar .kal-dny .q-den,
   .s-kalendar .kal-dny .q-den.mimo {
     width: auto;
     height: 44px;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
     gap: 3px;
-    padding: 0 0 0 var(--kal-vlevo);
+    padding: 0;
     min-height: 52px;
   }
+  /* DNEŠEK JE KOLEČKO KOLEM ČÍSLA, NE RÁMEČEK KOLEM BUŇKY. Knihovna
+     kreslí dnešek rámem přes celou buňku (.q-den.dnes), a buňka měří
+     52 na 52 bodů, takže z toho byl na mřížce jeden velký zaoblený
+     čtverec mezi samými holými čísly: naměřeno na 402 buňka 52 na 52
+     proti číslici 14 na 12. Kolečko o 28 bodech kolem číslice čte
+     stejně jako na iOS a rytmus mřížky nechá být.
 
-  /* Dnešek nese rám jednoho bodu (knihovna.css:2617) a rám při
-     border-box odsazuje obsah dovnitř. Bez téhle srážky by číslice
-     dneška stála o 1 bod vpravo od ostatních, tedy zpátky v pásmu
-     téměř-osy, jen o jednu buňku místo o sedm. */
-  .s-kalendar .kal-dny .q-den.dnes { padding-left: calc(var(--kal-vlevo) - var(--w-s)); }
-
-  /* Hlavička týdne čte z téže osy jako číslice pod ní. Knihovna ji
-     staví na place-items center (knihovna.css:2588), takže by "MON"
-     o šířce 29 bodů začínalo o 7,5 bodu jinde než dvojciferný den. */
-  .s-kalendar .kal-hlavicka > span {
-    justify-items: start;
-    padding-left: var(--kal-vlevo);
+     Rám buňky se ruší, jinak by kreslily obě značky naráz. */
+  .s-kalendar .kal-dny .q-den.dnes { padding-left: 0; border: 0; }
+  .s-kalendar .kal-dny .q-den.dnes .kal-cislo {
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 var(--w-s) var(--ink-2);
+  }
+  /* Vybraný den je plné kolečko v akcentu, tedy táž velikost a týž tvar
+     jako dnešek, jen vyplněný: dvě různé značky pro dva různé stavy na
+     jedné mřížce se musí lišit výplní, ne tvarem. Knihovna barví celou
+     buňku, což by na středěné mřížce udělalo obarvený obdélník. */
+  .s-kalendar .kal-dny .q-den[aria-selected="true"] { background: none; color: inherit; }
+  .s-kalendar .kal-dny .q-den[aria-selected="true"] .kal-cislo {
+    border-radius: 50%;
+    background: var(--akcent);
+    color: var(--akcent-tuz);
+    box-shadow: none;
   }
 
+  /* Hlavička týdne se středí stejně jako číslice pod ní. */
+  .s-kalendar .kal-hlavicka > span {
+    justify-items: center;
+    text-align: center;
+    padding-left: 0;
+  }
+
+  /* Číslo dne stojí v pevném poli 28 na 28 bodů, VŽDYCKY, ne jen když
+     je dnešek nebo vybraný den. Dvě věci tím sedí naráz:
+
+     1. STŘED. Bez pevného pole se jednociferné a dvojciferné dny
+        vystředí na osy vzdálené 3,5 bodu a pravidlo 3 to počítá jako
+        téměř-osy, tedy přesně ten nález, který vlna 9 z kalendáře
+        odstraňovala. S pevným polem je rozdíl mezi sloupci nula.
+     2. PROKLAD. Kolečko dneška a vybraného dne mělo vlastní výšku
+        a s ní i vlastní proklad 28 bodů, zatímco ostatní čísla měla
+        proklad z písma: dvě hodnoty tam, kde stačí jedna. Naměřeno
+        bránou kompozice, pravidlo 5: prokladů 7 proti 6 v rohatce.
+        Jedno pole pro všechny dny vrací číslo zpátky na 6 a kolečku
+        zbude jen tvar a barva, tedy to, co ho odlišuje.
+
+     Písmo má tabulkové číslice, takže dvě číslice měří vždycky totéž
+     a v poli 28 bodů se vystředí bez ohledu na to, jaké jsou. */
   .s-kalendar .kal-cislo {
     font-size: var(--t6);
-    line-height: 1;
     font-variant-numeric: tabular-nums;
     color: inherit;
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    text-align: center;
   }
 
   /* Řada teček pod číslem. Maximálně tři tvary a vedle nich číslo
@@ -184,16 +285,10 @@
            oddíl 2): měsíc a rok vlevo jako hlavní čtení, šipky a Today
            vpravo u něj, .ics vpravo dole v boku. Nic neplave uprostřed
            ničeho. -->
-      <div class="hstack between kal-hlava">
-        <div class="hstack">
-          <button class="q-btn tichy" type="button" data-akce="predchozi" aria-label="Previous month">‹</button>
-          <div class="title" style="margin-bottom: 0">
-            <span data-p="mesic">August</span>
-            <span class="sub muted" data-p="rok">2026</span>
-          </div>
-          <button class="q-btn tichy" type="button" data-akce="dalsi" aria-label="Next month">›</button>
-        </div>
-        <button class="q-btn holy" type="button" data-akce="dnes">Today</button>
+      <div class="kal-hlava">
+        <button class="kal-sipka" type="button" data-akce="predchozi" aria-label="Previous month">‹</button>
+        <h2 class="kal-titulek"><span data-p="mesic">August</span> <span class="kal-rok" data-p="rok">2026</span></h2>
+        <button class="kal-sipka" type="button" data-akce="dalsi" aria-label="Next month">›</button>
       </div>
 
       <!-- Měsíční mřížka: hlavičku dnů i pole dnů píše modul. Ukázka
@@ -274,8 +369,9 @@
 
       <!-- Export do telefonního kalendáře. Celý viditelný měsíc jako
            celodenní VEVENTy, UID složené z druhu a id zdrojového řádku. -->
-      <div class="center mt4">
-        <button class="pill solid" type="button" data-akce="ics">Download .ics</button>
+      <div class="center mt3">
+        <button class="q-btn holy" type="button" data-akce="dnes">Today</button>
+        <button class="q-btn holy" type="button" data-akce="ics">Download .ics</button>
       </div>
 
       <!-- BOK 1: nejbližších pět událostí ze všech měsíců. Na desce

@@ -711,6 +711,17 @@ ZAMEK = (
 # Medailon je tatáž součástka, jakou appka nese v liště, jen zvětšená:
 # stejné značky, stejné třídy, velikost přepisuje etalon.css. Kdyby se
 # tady kreslil vlastní kroužek, měl by přístroj dva různé medailony.
+#
+# ŘÁDEK STAVU, VLNA 13. Do vlny 12 se pod jménem čekalo mlčky a bylo to
+# správně: data ležela v přístroji, takže se čekalo jen na úložiště a to
+# trvalo desítky milisekund. Od vlny 13 leží data jedině v databázi
+# a první stažení jde po síti, tedy se čeká na něco, co může trvat vteřinu
+# a může i selhat. Mlčet o tom by znamenalo ukázat prázdnou appku
+# a nechat člověka hádat, jestli je prázdná, nebo se plní.
+#
+# Řádek je PRÁZDNÝ, dokud ho app.js nenaplní. Když se nečeká na nic,
+# nenaplní ho vůbec a nikdo se nedozví, že tam byl; místo si drží,
+# aby náběh neposkočil, až se text objeví.
 START = (
     """<div class="start probouzeni" id="start" aria-hidden="true">
   <div class="medallion static">
@@ -727,6 +738,7 @@ START = (
     <i class="rule"></i>
     <i class="start-pas"></i>
   </div>
+  <span class="start-stav" id="start-stav"></span>
 </div>"""
 )
 

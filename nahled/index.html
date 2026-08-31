@@ -685,7 +685,20 @@
      David chtěl sklo "lehce průhledné" ještě víc (29. srpna), a 0.28 je
      horní hrana toho pásma, ne jeho střed, právě proto, aby text nad
      ním pořád stál nad laťkou check.js (kontrola po změně povinná). */
-  --material-prusvit: rgba(255, 255, 255, 0.16);
+  /* ÚPLNĚ PRŮHLEDNÉ, VLNA 13. Davidovo zadání z 31. srpna doslova:
+     "Liquid Glass Musi byt uplne pruhledne". Vlna 12 sedla na 0.16,
+     tedy doprostřed Applem uváděného pásma 10 az 30 procent, a bylo to
+     pořád mléko: nad světlým podkladem se z něj kreslila bílá deska.
+
+     Čtyři procenta jsou tolik, kolik unese kontrast, ne kolik unese oko.
+     Sklo pod tím není mléko, je to čočka: hmotu mu dělá rozostření,
+     hranu rám a odlesk, a barvu bere z toho, co pod ním proplouvá.
+     Nula tady stát nemůže, protože pak by rozostření nemělo do čeho
+     míchat a lišta by nad plnou bílou zmizela úplně; čtyři procenta
+     jsou nejmenší hodnota, při které je deska poznat i nad prázdnou
+     plochou. Kontrola je preview/check.js na vykreslených pixelech
+     a je po každé změně těchhle dvou čísel povinná. */
+  --material-prusvit: rgba(255, 255, 255, 0.04);
   /* OBSAHOVÁ VRSTVA NEMÁ VÝPLŇ, VLNA 12. Token tu stojí jako jméno pro
      to, co se do ní kreslí, tedy nic: karta, bok ani statistika už
      nejsou vyplněný obdélník. Proč, drží oddíl DVĚ VRSTVY SKLA níž. */
@@ -747,7 +760,7 @@
 }
 .skin-noc {
   --material-plna: #18181b;                      /* plocha 1 Noci */
-  --material-prusvit: rgba(22, 24, 34, 0.20);
+  --material-prusvit: rgba(22, 24, 34, 0.06);
   --obsah-plna: transparent;
   --material: var(--material-plna);
   --material-hrana-hore: rgba(255, 255, 255, 0.22);
@@ -790,11 +803,19 @@
   /* Rozostření a sytost. Výzkum (lucky.graphics, dpawlikowski/liquid-glass)
      doporučuje NIŽŠÍ rádius rozostření a VYŠŠÍ saturaci: méně paměti GPU,
      víc "skla". 14 px a 200 procent sedí na obou skinech. */
-  --material-rozostreni: blur(14px) saturate(200%) brightness(1.02);
+  /* ROZOSTŘENÍ NESE ČITELNOST MÍSTO TINTU. Když tint klesl na čtyři
+     procenta (vlna 13), zbylo rozostření jediné, co pod textem promění
+     kresbu v plochu. Dvacet bodů je hodnota, kterou Apple používá na
+     své navigační liště, a saturace 200 vrací barvu, kterou rozostření
+     sprůměruje do šedi. */
+  --material-rozostreni: blur(20px) saturate(200%) brightness(1.02);
   /* Stín skla: dvouvrstvý, měkký a daleko, s chladným nádechem
      ve Dni (slate, ne čistě černá), v Noci hluboký. Stojí mimo žebřík
      elevace schválně: nahrazuje ho tam, kde deska plave. */
-  --material-stin: 0 2px 8px rgba(15, 23, 42, 0.06), 0 12px 40px rgba(15, 23, 42, 0.10);
+  /* STÍN SE ZTENČIL SPOLU S TINTEM. Průhledná deska s těžkým stínem
+     vypadá jako sklo přilepené na papír: stín tvrdí hmotu, kterou
+     výplň nemá. Zůstává jen tolik, kolik oddělí desku od podkladu. */
+  --material-stin: 0 1px 4px rgba(15, 23, 42, 0.04), 0 8px 28px rgba(15, 23, 42, 0.07);
   /* RÁDIUS SKLA. David: "všechny boxy zaoblené úplně". Apple karty
      sedí na 20 až 28 px spojitých obloucích (dpawlikowski výchozí 24).
      Rodina rádiusů se tím roztřídí: sklo 24, malé ovladače 12, pilulky
@@ -5251,6 +5272,31 @@ body.plochy .start.probouzeni::after { display: none; }
   transform-origin: left center;
   animation: rytina var(--t-lamela, 0.28s) var(--ease)
              calc(var(--probuzeni) + var(--t-radek, 32ms) * 2) both;
+}
+
+/* ŘÁDEK STAVU. Jedna věta pod rytinou o tom, na co se čeká. Naplní ho
+   app.js, a jen tehdy, když se doopravdy čeká; jinak zůstane prázdný.
+
+   MÍSTO SI DRŽÍ POŘÁD, i prázdný. Kdyby se místo bralo až s textem,
+   poskočila by celá skupina o řádek nahoru v tu chvíli, kdy se ukáže,
+   a to je pohyb, který nic neznamená. Šestnáct bodů je řádek písma
+   T6 (12 bodů, proklad 1,33), tedy tatáž výška, jakou text zabere.
+
+   ZPOŽDĚNÍ JE DELŠÍ NEŽ U OSTATNÍCH SOUČÁSTEK. Pravidlo 2 tohohle
+   oddílu říká, že co se nestihne ukázat, ať se neukáže vůbec, a na
+   větu o čekání to platí dvojnásob: příchod za 0,6 s znamená, že
+   běžný start ji neukáže nikdy, a ukáže ji teprve čekání, které už
+   stojí za vysvětlení. */
+.start.probouzeni .start-stav {
+  display: block;
+  min-height: 16px;
+  margin-top: var(--s2);
+  width: 220px;
+  text-align: center;
+  font-size: var(--t6);
+  line-height: 16px;
+  color: var(--ink-3);
+  animation: najezd var(--t-lamela, 0.28s) var(--ease) 0.6s both;
 }
 
 /* Odchod. Zákryt odjede nahoru jako odcházející karta, tedy klíčovými
@@ -18375,8 +18421,64 @@ body.plochy::after { display: none; }
 
      TEXTY ANGLICKY, KOMENTÁŘE ČESKY, podle docs/21-slovnik.md. -->
 <style>
-  /* Přepínač měsíce. Tlačítka z knihovny cílem dotyku 44 bodů už
-     stojí, tady se jen srovná řádek mezi šipkou a Today. */
+  /* ============================================================
+     HLAVIČKA MĚSÍCE, VLNA 13
+
+     DAVIDOVO ZADÁNÍ z 31. srpna: "chci jeste daleko vice vylepsit
+     Kalendar ..., aby byl perfektne zarovnany a vse bylo hezky na
+     stredu". Do téhle vlny tu stálo pravidlo z vlny 8 s komentářem
+     "Nic neplave uprostřed ničeho": měsíc a rok vlevo, šipky u nich,
+     Today vpravo. Bylo to rozhodnutí a teď se ruší, protože si David
+     vyžádal opak; nezahazuje se tím měření, jen se mění záměr.
+
+     CO BYLO ŠPATNĚ NA DISPLEJI, ne v záměru. Titulek byl .title se
+     dvěma řádky, takže "August" a "2026" stály pod sebou a celá
+     hlavička měřila 96 bodů místo jedné řádky. Šipky byly .q-btn.tichy,
+     tedy vyplněné obdélníky 44 na 44 s vlastní plochou, a Today
+     u pravé hrany, takže v řádce stály tři různě vysoké kusy a nic
+     nesedělo na společné ose. Naměřeno na 402 na 874.
+
+     TEĎ: šipky jsou dvě stejná kolečka na krajích, titulek jedna řádka
+     mezi nimi a středí se tím, že mu obě šipky berou stejnou šířku.
+     Today odešlo dolů k tlačítku exportu, protože obojí je úkon nad
+     kalendářem, ne součást jeho hlavičky.
+     ============================================================ */
+  .s-kalendar .kal-hlava {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+  }
+  .s-kalendar .kal-titulek {
+    grid-column: 2;
+    text-align: center;
+    white-space: nowrap;
+    font-size: var(--t3);
+    line-height: var(--t3-lh);
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+  .s-kalendar .kal-rok { color: var(--ink-3); }
+  /* Šipka je kolečko o dotykovém cíli, ne vyplněné tlačítko: hlavička
+     nese jediné plné čtení, a to je jméno měsíce. */
+  .s-kalendar .kal-sipka {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: var(--t3);
+    line-height: 1;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color var(--t-stav, 0.15s) var(--ease),
+                color var(--t-stav, 0.15s) var(--ease);
+  }
+  .s-kalendar .kal-sipka:is(.stisk, :active) { background: var(--vrstva-plna); color: var(--ink); }
   .s-kalendar .kal-prepinac .q-btn.holy { padding-left: 16px; padding-right: 16px; }
 
   /* Mřížka: pevné sloupce 48 bodů, jako má knihovna své 36. Pevná
@@ -18400,57 +18502,102 @@ body.plochy::after { display: none; }
      její sazba, ne mezera mezi bloky. */
   .s-kalendar .kal-dny { margin-top: var(--s1); }
 
-  /* VLNA 9, PRAVIDLO 3 (docs/29-appstore.md, oddíl 7.2): OBSAH BUŇKY
-     STOJÍ VLEVO, NE UPROSTŘED. Středěná číslice dělala ze sloupce dvě
-     osy místo jedné: dvojciferný den má inkoust široký 14 bodů,
-     jednociferný 7, a při středění je rozdíl půlka toho, tedy 3,5 bodu.
-     Naměřeno sedm takových dvojic na 1440, jednu na každý sloupec;
-     šest z nich vypisuje zadání jmenovitě (400,1 proti 403,6; 480,6
-     proti 484,1; 561,0 proti 564,5; 641,4 proti 644,9; 721,8 proti
-     725,3; 802,3 proti 805,8). Na 402 jich bylo deset, na 1920 šest,
-     všechny v zakázaném pásmu 0,5 az 4,0 bodu. Po srovnání vlevo je
-     jich nula na všech třech šířkách. Téměř-osa je horší než osa navíc:
-     oko z ní čte rozostřenou hranu, ale žádná brána ji sama nehlásí.
-     Vlevo čtou hlavička týdne i všechny dny
-     sloupce z jedné osy a rozdíl je nula. Odsazení 8 bodů je krok
-     žebříku, ne oko: na buňce 48 bodů zbývá číslici pořád 40. */
-  .s-kalendar { --kal-vlevo: 8px; }
+  /* ============================================================
+     BUŇKA DNE: OBSAH NA STŘED, A PŘESTO JEDNA OSA, VLNA 13
 
-  /* Buňka dne. Číslo nahoře, tečky pod ním. Výška 44 bodů drží cíl
-     dotyku na celém poli, ne jen na čísle (::after z knihovny pak
-     překrývá stejnou plochu znovu, nevadí to). */
+     VLNA 9 SROVNALA OBSAH BUŇKY DOLEVA a měla k tomu důvod, který
+     platí dál: středěná číslice dělá ze sloupce dvě osy místo jedné,
+     protože dvojciferný den má inkoust široký 14 bodů a jednociferný 7,
+     takže se při středění rozejdou o 3,5 bodu. To je přesně pásmo,
+     které pravidlo 3 zadání zakazuje (0,5 az 4,0), a brána kompozice
+     jich tehdy napočítala deset na 402, sedm na 1440 a šest na 1920.
+
+     DAVID SI 31. SRPNA VYŽÁDAL STŘED. Vyhovět a nevrátit deset
+     téměř-os jde jedním způsobem: číslice dostane PEVNÉ POLE 28 na 28
+     bodů. Písmo už tabulkové číslice má (font-variant-numeric níž),
+     takže dvě číslice měří vždycky totéž bez ohledu na to, jaké jsou;
+     v pevném poli má tedy "7" i "27" stejně široký rámeček a oba se
+     vystředí na tutéž osu. Rozdíl mezi sloupci je nula, stejně jako
+     po vlně 9, jen je obsah uprostřed. Pole je zároveň to kolečko,
+     kterým se kreslí dnešek a vybraný den, viz .kal-cislo níž.
+
+     Odsazení --kal-vlevo tím zaniká: buňka středí, nemá se od čeho
+     odsazovat. Zůstalo jako nula, aby se pravidlo dneška pod ním
+     nemuselo přepisovat.
+     ============================================================ */
+  .s-kalendar { --kal-vlevo: 0px; }
+
+  /* Buňka dne. Číslo nahoře, tečky pod ním, obojí na střed. Výška 44
+     bodů drží cíl dotyku na celém poli, ne jen na čísle. */
   .s-kalendar .kal-dny .q-den,
   .s-kalendar .kal-dny .q-den.mimo {
     width: auto;
     height: 44px;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
     gap: 3px;
-    padding: 0 0 0 var(--kal-vlevo);
+    padding: 0;
     min-height: 52px;
   }
+  /* DNEŠEK JE KOLEČKO KOLEM ČÍSLA, NE RÁMEČEK KOLEM BUŇKY. Knihovna
+     kreslí dnešek rámem přes celou buňku (.q-den.dnes), a buňka měří
+     52 na 52 bodů, takže z toho byl na mřížce jeden velký zaoblený
+     čtverec mezi samými holými čísly: naměřeno na 402 buňka 52 na 52
+     proti číslici 14 na 12. Kolečko o 28 bodech kolem číslice čte
+     stejně jako na iOS a rytmus mřížky nechá být.
 
-  /* Dnešek nese rám jednoho bodu (knihovna.css:2617) a rám při
-     border-box odsazuje obsah dovnitř. Bez téhle srážky by číslice
-     dneška stála o 1 bod vpravo od ostatních, tedy zpátky v pásmu
-     téměř-osy, jen o jednu buňku místo o sedm. */
-  .s-kalendar .kal-dny .q-den.dnes { padding-left: calc(var(--kal-vlevo) - var(--w-s)); }
-
-  /* Hlavička týdne čte z téže osy jako číslice pod ní. Knihovna ji
-     staví na place-items center (knihovna.css:2588), takže by "MON"
-     o šířce 29 bodů začínalo o 7,5 bodu jinde než dvojciferný den. */
-  .s-kalendar .kal-hlavicka > span {
-    justify-items: start;
-    padding-left: var(--kal-vlevo);
+     Rám buňky se ruší, jinak by kreslily obě značky naráz. */
+  .s-kalendar .kal-dny .q-den.dnes { padding-left: 0; border: 0; }
+  .s-kalendar .kal-dny .q-den.dnes .kal-cislo {
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 var(--w-s) var(--ink-2);
+  }
+  /* Vybraný den je plné kolečko v akcentu, tedy táž velikost a týž tvar
+     jako dnešek, jen vyplněný: dvě různé značky pro dva různé stavy na
+     jedné mřížce se musí lišit výplní, ne tvarem. Knihovna barví celou
+     buňku, což by na středěné mřížce udělalo obarvený obdélník. */
+  .s-kalendar .kal-dny .q-den[aria-selected="true"] { background: none; color: inherit; }
+  .s-kalendar .kal-dny .q-den[aria-selected="true"] .kal-cislo {
+    border-radius: 50%;
+    background: var(--akcent);
+    color: var(--akcent-tuz);
+    box-shadow: none;
   }
 
+  /* Hlavička týdne se středí stejně jako číslice pod ní. */
+  .s-kalendar .kal-hlavicka > span {
+    justify-items: center;
+    text-align: center;
+    padding-left: 0;
+  }
+
+  /* Číslo dne stojí v pevném poli 28 na 28 bodů, VŽDYCKY, ne jen když
+     je dnešek nebo vybraný den. Dvě věci tím sedí naráz:
+
+     1. STŘED. Bez pevného pole se jednociferné a dvojciferné dny
+        vystředí na osy vzdálené 3,5 bodu a pravidlo 3 to počítá jako
+        téměř-osy, tedy přesně ten nález, který vlna 9 z kalendáře
+        odstraňovala. S pevným polem je rozdíl mezi sloupci nula.
+     2. PROKLAD. Kolečko dneška a vybraného dne mělo vlastní výšku
+        a s ní i vlastní proklad 28 bodů, zatímco ostatní čísla měla
+        proklad z písma: dvě hodnoty tam, kde stačí jedna. Naměřeno
+        bránou kompozice, pravidlo 5: prokladů 7 proti 6 v rohatce.
+        Jedno pole pro všechny dny vrací číslo zpátky na 6 a kolečku
+        zbude jen tvar a barva, tedy to, co ho odlišuje.
+
+     Písmo má tabulkové číslice, takže dvě číslice měří vždycky totéž
+     a v poli 28 bodů se vystředí bez ohledu na to, jaké jsou. */
   .s-kalendar .kal-cislo {
     font-size: var(--t6);
-    line-height: 1;
     font-variant-numeric: tabular-nums;
     color: inherit;
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    text-align: center;
   }
 
   /* Řada teček pod číslem. Maximálně tři tvary a vedle nich číslo
@@ -18534,16 +18681,10 @@ body.plochy::after { display: none; }
            oddíl 2): měsíc a rok vlevo jako hlavní čtení, šipky a Today
            vpravo u něj, .ics vpravo dole v boku. Nic neplave uprostřed
            ničeho. -->
-      <div class="hstack between kal-hlava">
-        <div class="hstack">
-          <button class="q-btn tichy" type="button" data-akce="predchozi" aria-label="Previous month">‹</button>
-          <div class="title" style="margin-bottom: 0">
-            <span data-p="mesic">August</span>
-            <span class="sub muted" data-p="rok">2026</span>
-          </div>
-          <button class="q-btn tichy" type="button" data-akce="dalsi" aria-label="Next month">›</button>
-        </div>
-        <button class="q-btn holy" type="button" data-akce="dnes">Today</button>
+      <div class="kal-hlava">
+        <button class="kal-sipka" type="button" data-akce="predchozi" aria-label="Previous month">‹</button>
+        <h2 class="kal-titulek"><span data-p="mesic">August</span> <span class="kal-rok" data-p="rok">2026</span></h2>
+        <button class="kal-sipka" type="button" data-akce="dalsi" aria-label="Next month">›</button>
       </div>
 
       <!-- Měsíční mřížka: hlavičku dnů i pole dnů píše modul. Ukázka
@@ -18624,8 +18765,9 @@ body.plochy::after { display: none; }
 
       <!-- Export do telefonního kalendáře. Celý viditelný měsíc jako
            celodenní VEVENTy, UID složené z druhu a id zdrojového řádku. -->
-      <div class="center mt4">
-        <button class="pill solid" type="button" data-akce="ics">Download .ics</button>
+      <div class="center mt3">
+        <button class="q-btn holy" type="button" data-akce="dnes">Today</button>
+        <button class="q-btn holy" type="button" data-akce="ics">Download .ics</button>
       </div>
 
       <!-- BOK 1: nejbližších pět událostí ze všech měsíců. Na desce
@@ -26856,9 +26998,9 @@ INVOICES ISSUED
           </div>
 
           <!-- Slib o záloze tu stojí schválně a sklad ho drží: stažení
-               dolů uloží celý přístroj do localStorage pod klíč
-               etalon-sklad-zaloha DŘÍV, než cokoli přepíše, a když se
-               záloha uložit nepovede, nestáhne se nic. -->
+               dolů odloží celý přístroj do paměti okna DŘÍV, než cokoli
+               přepíše, a když se záloha udělat nepovede, nestáhne se nic.
+               Na disk od vlny 13 nesmí, je to obsah. -->
           <div class="pod mt1" data-p="srovPod">Pulling down saves a backup of the
             device first, so it can be undone. Sending up overwrites rows
             with the same id and pulls the rest of the database down.</div>
@@ -26880,7 +27022,7 @@ INVOICES ISSUED
              se zrušit zvlášť. Supabase odhlášení přijme a obnovovací
              token zneplatní, takže se slibuje obojí. -->
         <div class="pod mt1">Deletes the sign in from this device and ends it on
-          the server. Notes, jobs and money stay in the device.</div>
+          the server. Notes, jobs and money stay in the shared database.</div>
 
       </div>
 
@@ -26951,10 +27093,38 @@ INVOICES ISSUED
   .s-uvod .znak {
     display: block;
     flex: none;
-    width: 56px;
-    height: 56px;
+    width: 72px;
+    height: 72px;
     background: var(--logo-svg) center / contain no-repeat;
   }
+
+  /* ============================================================
+     HLAVA ÚVODU STOJÍ NA STŘEDU, VLNA 13
+
+     DAVIDOVO ZADÁNÍ z 31. srpna: "potrebuju aby jsi uplne opravil
+     a vylepsil cely loading page" a k celé appce "vse bylo hezky na
+     stredu". Do téhle vlny stála značka, jméno i věta u levého okraje
+     jako běžný obsah obrazovky, takže první, co appka ukázala, byl
+     odstavec, ne uvítání. Naměřeno na 402: značka 56 bodů v levém
+     rohu, pod ní nadpis a věta, celá skupina na ose 16.
+
+     Uvítání je jediné místo v appce, kde se středí, a je to výjimka
+     s důvodem: nic za ní nenásleduje v témže sloupci, se kterým by se
+     musela srovnat. Seznamy a pole pod schody zůstávají u levého
+     okraje, protože to je čtení, ne uvítání.
+
+     Značka vyrostla z 56 na 72 bodů. Je to jediná kresba na desce
+     a v šestapadesáti se ztrácela mezi textem; dvaasedmdesát je krok
+     stupnice a pořád je menší než kotouč zavaděče (96), takže na sebe
+     ty dvě obrazovky navazují. */
+  .s-uvod .uvitani {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .s-uvod .uvitani .title { margin-bottom: 0; }
+  .s-uvod .uvitani .txt { max-width: 30ch; }
 
   /* Schody přes celou šířku. Spojka mezi kroky si bere zbytek řádku
      sama (.q-krok-spojka má flex: 1), takže tady stačí říct, že jsou
@@ -26978,11 +27148,11 @@ INVOICES ISSUED
 
     <div class="stage">
 
-      <i class="znak mt3"></i>
-
-      <div class="title mt3">Papayai</div>
-
-      <div class="txt dim mt2">Jobs, money and runway. Data stay in the phone.</div>
+      <div class="uvitani mt4">
+        <i class="znak"></i>
+        <div class="title mt3">Papayai</div>
+        <div class="txt dim mt2">Jobs, money and runway for the whole team, in one shared place.</div>
+      </div>
 
       <!-- Schody. Krok Gesta je hotový, jakmile je obrazovka vidět: číst
            se dá bez zápisu. Krok Čísla je rozdělaný a Start čeká, dokud
@@ -27225,15 +27395,17 @@ INVOICES ISSUED
         </div>
       </div>
 
-      <!-- Velikost zálohy. Hlavička nese jméno a hodnotu, pruh podíl na
-           rozpočtu úložiště. Čísla dopisuje kresliData, opis je tvar. -->
+      <!-- Velikost dat. Hlavička nese jméno a hodnotu, pruh podíl na
+           jednom celém přenosu do databáze a zpátky; do vlny 12 to byl
+           podíl na rozpočtu localStorage, jenže tam už databáze neleží.
+           Čísla dopisuje kresliData, opis je tvar. -->
       <div class="mt3">
         <div class="q-pruh-hlava">
           <span>Backup size</span>
           <span class="hodnota" data-p="zalohaVelikost">0 kB</span>
         </div>
         <div class="q-pruh" data-p="zalohaPruh" role="img"
-             aria-label="Share of the storage budget">
+             aria-label="Share of one full sync">
           <i class="dil" style="--hodnota: 0%"></i>
         </div>
       </div>
@@ -27288,10 +27460,11 @@ INVOICES ISSUED
             <td class="muted">invoice export</td>
           </tr>
           <!-- Záloha, kterou si udělalo stažení databáze dolů při prvním
-               srovnání (preview/sklad.js, klíč etalon-sklad-zaloha).
-               Řádek je ve znamení SKRYTÝ a 50-system.js ho odkrývá jedině
-               tehdy, když ta záloha v přístroji doopravdy leží: nabídnout
-               návrat k něčemu, co není, je horší než ten návrat nemít. -->
+               srovnání (preview/sklad.js, zalohaVPameti). Řádek je ve
+               znamení SKRYTÝ a 50-system.js ho odkrývá jedině tehdy, když
+               ta záloha doopravdy leží: nabídnout návrat k něčemu, co
+               není, je horší než ten návrat nemít. Od vlny 13 leží
+               v paměti okna, takže se zavřením karty řádek zase zmizí. -->
           <tr data-akce="skladZaloha" data-p="skladZaloha" hidden>
             <td>Device before the download</td>
             <td class="muted" data-p="skladZalohaKdy">backup</td>
@@ -27892,7 +28065,7 @@ INVOICES ISSUED
               </label>
             </div>
           </div>
-          <div class="txt dim mt1">The profile says whose work is whose. Data stay in this device.</div>
+          <div class="txt dim mt1">The profile says whose work is whose. Data live in the shared database.</div>
           </div>
         </div>
       </div>
@@ -28351,12 +28524,16 @@ INVOICES ISSUED
 
      KAŽDÁ VĚTA JE ZMĚŘENÁ ČTENÍM KÓDU, ne opsaná ze vzoru zásad.
      Co odchází ven: preview/ucet.js (mail, uid, dva tokeny) a
-     preview/sklad.js (jedenáct tabulek). Co zůstává v přístroji: osm
-     klíčů localStorage (etalon-data, etalon-ucet, etalon-gh,
-     etalon-povel a čtyři zálohy migrací, změřeno 26. srpna nad
-     preview/*.js a preview/moduly/*.js) a IndexedDB etalon, sklad stav
-     (data.js:503). Připojení k LAutomation nahoru nejde: firmaNahoru()
-     v sklad.js:547 posílá sedm klíčů a lautomation mezi nimi není.
+     preview/sklad.js (jedenáct tabulek). Co zůstává v přístroji od
+     vlny 13: ČTYŘI klíče localStorage, a ani jeden z nich není obsah.
+     etalon-data-zarizeni drží vzhled a příznak úvodu (data.js, funkce
+     doZarizeni), etalon-ucet relaci (ucet.js:84), etalon-gh známku
+     GitHubu (gh.js:81) a etalon-povel četnost povelů (povel.js:171).
+     Databáze appky na disk NEJDE VŮBEC: uloz() v data.js zapisuje jen
+     nastavení přístroje, zálohy migrací leží na polici v paměti
+     a IndexedDB se při startu vyprázdní (zahodIDB). Připojení
+     k LAutomation nahoru nejde: firmaNahoru() v sklad.js posílá sedm
+     klíčů a lautomation mezi nimi není.
 
      OBRAZOVKA NEMÁ MODUL A MÍT HO NEMÁ. Je to jediný text, který se
      nemění podle dat, takže by modul jen překreslil totéž; app.js:870
@@ -28488,9 +28665,10 @@ INVOICES ISSUED
       <div class="txt dim mt1" data-p="soukrDatum">Last updated August 26, 2026.</div>
 
       <div class="txt odstavec mt2">Papayai is a workbench for one small team.
-        It runs in the device and keeps a copy of the team's records in one
-        Supabase project. This page says what leaves the device, what never
-        does, how long it is kept and how to have it deleted.</div>
+        The team's records live in one Supabase project and nowhere else: the
+        app draws them, it does not keep them. This page says what leaves the
+        device, what stays behind, how long it is kept and how to have it
+        deleted.</div>
 
       <!-- BOK. Čtyři řádky, na které se lidé ptají první, a zároveň
            JEDINÝ důvod, proč tahle obrazovka na stole nezůstane
@@ -28509,7 +28687,7 @@ INVOICES ISSUED
         <span class="lbl">In short</span>
         <div class="list tight mt1">
           <div class="row"><span class="k">To Supabase</span><span class="v">Account, records</span></div>
-          <div class="row"><span class="k">In the device</span><span class="v">Settings, tokens</span></div>
+          <div class="row"><span class="k">In the device</span><span class="v">Skin, tokens</span></div>
           <div class="row"><span class="k">Tracking</span><span class="v">None</span></div>
           <div class="row"><span class="k">Deletion</span><span class="v">david@dsak.tech</span></div>
         </div>
@@ -28535,31 +28713,43 @@ INVOICES ISSUED
           your GitHub handle. Whatever you type into a client, a note or
           a proposal goes up with it, including names, addresses and free
           text about people outside the team.</div>
-        <div class="txt odstavec mt2">Nothing else. The device half of
-          Settings, the GitHub token and the Automation connection stay
-          behind on purpose and the app has no code that would send them.</div>
+        <div class="txt odstavec mt2">Nothing else. The GitHub token, the
+          Automation connection and the skin stay behind on purpose and the
+          app has no code that would send them.</div>
+        <div class="txt odstavec mt2">Everything you type goes up. There is
+          no draft that waits on the device for a better moment: the app
+          holds a change in memory for a few seconds, sends it, and forgets
+          it. Close the tab in those few seconds and the change is gone,
+          because there is nowhere on the device it could have waited.</div>
       </div>
 
       <!-- ============================================================
            CO ZŮSTÁVÁ V PŘÍSTROJI
+           Oddíl se od vlny 13 čte obráceně než dřív: dřív vyjmenovával,
+           co všechno appka drží u sebe, dneska vyjmenovává těch pár
+           věcí, které u sebe drží ještě pořád. Věty jsou změřené nad
+           kódem, ne opsané, viz hlavičku souboru.
            ============================================================ -->
       <div class="mt4">
-        <span class="lbl">What never leaves this device</span>
-        <div class="txt odstavec mt2">The app keeps its own copy of
-          everything in IndexedDB, in a database named etalon, and mirrors it
-          into localStorage under eight keys: the working data, the session,
-          the GitHub tokens, how often each command is used, and four
-          backups written before a data migration.</div>
-        <div class="txt odstavec mt2">The GitHub token is one of those keys.
-          It is stored per person, it goes only to GitHub, and it is never
-          written back out to the screen, not even shortened.</div>
-        <div class="txt odstavec mt2">The Automation connection, that is the
-          project address and its key, is typed in Settings and stays in the
-          device with the rest of the device settings: the skin, sound,
-          locks, dock slots and which modules are switched on.</div>
+        <span class="lbl">What stays on this device</span>
+        <div class="txt odstavec mt2">No client, no job, no note and no
+          amount. The records are not copied to the disk of this device at
+          all: they are read from the database when the app starts and they
+          are written back to it as you work. Clear the site data and you
+          lose nothing, because there was nothing to lose.</div>
+        <div class="txt odstavec mt2">Four things stay behind, and none of
+          them is your work: the sign in session, the GitHub token, how
+          often each command is used, and the skin together with the flag
+          that says you have seen the tour.</div>
+        <div class="txt odstavec mt2">The GitHub token is stored per person,
+          it goes only to GitHub, and it is never written back out to the
+          screen, not even shortened. The Automation connection, that is the
+          project address and its key, is typed in Settings and stays with
+          the company settings in the database.</div>
         <div class="txt odstavec mt2">Signing out deletes the session from
           this device before it even asks the server, so the promise holds
-          with a dead network. It does not touch the copy in Supabase.</div>
+          with a dead network. It does not touch the records in
+          Supabase.</div>
       </div>
 
       <!-- ============================================================
@@ -28617,9 +28807,9 @@ INVOICES ISSUED
           that the other devices learn the record is gone. It is not erased
           on its own and it stays until someone erases it in the database.</div>
         <div class="txt odstavec mt2">Nothing else expires by itself. The
-          records stay for as long as the account does. Clearing the site
-          data, or deleting the app, wipes the copy in the device and leaves
-          the copy in Supabase where it is.</div>
+          records stay for as long as the workspace does. Clearing the site
+          data, or deleting the app, takes the session and the skin with it
+          and leaves the records in Supabase untouched.</div>
       </div>
 
       <!-- ============================================================

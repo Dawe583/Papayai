@@ -457,9 +457,9 @@
           </div>
 
           <!-- Slib o záloze tu stojí schválně a sklad ho drží: stažení
-               dolů uloží celý přístroj do localStorage pod klíč
-               etalon-sklad-zaloha DŘÍV, než cokoli přepíše, a když se
-               záloha uložit nepovede, nestáhne se nic. -->
+               dolů odloží celý přístroj do paměti okna DŘÍV, než cokoli
+               přepíše, a když se záloha udělat nepovede, nestáhne se nic.
+               Na disk od vlny 13 nesmí, je to obsah. -->
           <div class="pod mt1" data-p="srovPod">Pulling down saves a backup of the
             device first, so it can be undone. Sending up overwrites rows
             with the same id and pulls the rest of the database down.</div>
@@ -481,7 +481,7 @@
              se zrušit zvlášť. Supabase odhlášení přijme a obnovovací
              token zneplatní, takže se slibuje obojí. -->
         <div class="pod mt1">Deletes the sign in from this device and ends it on
-          the server. Notes, jobs and money stay in the device.</div>
+          the server. Notes, jobs and money stay in the shared database.</div>
 
       </div>
 

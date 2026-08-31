@@ -164,10 +164,12 @@ window.Etalon = window.Etalon || {};
     if (!d || !s) {
       return hotovo(0, 0, 'This build has no database layer.');
     }
-    // Pravidlo 3 zadání: bez přihlášení se nesynchronizuje a appka jede
-    // dál. Není to chyba, je to stav, tak to i věta říká.
+    // Pravidlo 3 zadání: bez přihlášení se nesynchronizuje. Do vlny 12
+    // k tomu věta dodávala, že appka jede dál nad vlastní kopií; od
+    // vlny 13 žádná vlastní kopie není, takže se neslibuje. Není to
+    // chyba, je to stav, tak to věta říká a nic navíc.
     if (!s.vazany()) {
-      return hotovo(0, 0, 'Not signed in. The app keeps working, data stay in this device.');
+      return hotovo(0, 0, 'Not signed in. Sign in to reach the shared database.');
     }
     if (!s.poSiti() || navigator.onLine === false) {
       return hotovo(0, 0, 'No connection to the server. It will run again on its own.');

@@ -5,12 +5,16 @@
 
      KAŽDÁ VĚTA JE ZMĚŘENÁ ČTENÍM KÓDU, ne opsaná ze vzoru zásad.
      Co odchází ven: preview/ucet.js (mail, uid, dva tokeny) a
-     preview/sklad.js (jedenáct tabulek). Co zůstává v přístroji: osm
-     klíčů localStorage (etalon-data, etalon-ucet, etalon-gh,
-     etalon-povel a čtyři zálohy migrací, změřeno 26. srpna nad
-     preview/*.js a preview/moduly/*.js) a IndexedDB etalon, sklad stav
-     (data.js:503). Připojení k LAutomation nahoru nejde: firmaNahoru()
-     v sklad.js:547 posílá sedm klíčů a lautomation mezi nimi není.
+     preview/sklad.js (jedenáct tabulek). Co zůstává v přístroji od
+     vlny 13: ČTYŘI klíče localStorage, a ani jeden z nich není obsah.
+     etalon-data-zarizeni drží vzhled a příznak úvodu (data.js, funkce
+     doZarizeni), etalon-ucet relaci (ucet.js:84), etalon-gh známku
+     GitHubu (gh.js:81) a etalon-povel četnost povelů (povel.js:171).
+     Databáze appky na disk NEJDE VŮBEC: uloz() v data.js zapisuje jen
+     nastavení přístroje, zálohy migrací leží na polici v paměti
+     a IndexedDB se při startu vyprázdní (zahodIDB). Připojení
+     k LAutomation nahoru nejde: firmaNahoru() v sklad.js posílá sedm
+     klíčů a lautomation mezi nimi není.
 
      OBRAZOVKA NEMÁ MODUL A MÍT HO NEMÁ. Je to jediný text, který se
      nemění podle dat, takže by modul jen překreslil totéž; app.js:870
@@ -142,9 +146,10 @@
       <div class="txt dim mt1" data-p="soukrDatum">Last updated August 26, 2026.</div>
 
       <div class="txt odstavec mt2">Papayai is a workbench for one small team.
-        It runs in the device and keeps a copy of the team's records in one
-        Supabase project. This page says what leaves the device, what never
-        does, how long it is kept and how to have it deleted.</div>
+        The team's records live in one Supabase project and nowhere else: the
+        app draws them, it does not keep them. This page says what leaves the
+        device, what stays behind, how long it is kept and how to have it
+        deleted.</div>
 
       <!-- BOK. Čtyři řádky, na které se lidé ptají první, a zároveň
            JEDINÝ důvod, proč tahle obrazovka na stole nezůstane
@@ -163,7 +168,7 @@
         <span class="lbl">In short</span>
         <div class="list tight mt1">
           <div class="row"><span class="k">To Supabase</span><span class="v">Account, records</span></div>
-          <div class="row"><span class="k">In the device</span><span class="v">Settings, tokens</span></div>
+          <div class="row"><span class="k">In the device</span><span class="v">Skin, tokens</span></div>
           <div class="row"><span class="k">Tracking</span><span class="v">None</span></div>
           <div class="row"><span class="k">Deletion</span><span class="v">david@dsak.tech</span></div>
         </div>
@@ -189,31 +194,43 @@
           your GitHub handle. Whatever you type into a client, a note or
           a proposal goes up with it, including names, addresses and free
           text about people outside the team.</div>
-        <div class="txt odstavec mt2">Nothing else. The device half of
-          Settings, the GitHub token and the Automation connection stay
-          behind on purpose and the app has no code that would send them.</div>
+        <div class="txt odstavec mt2">Nothing else. The GitHub token, the
+          Automation connection and the skin stay behind on purpose and the
+          app has no code that would send them.</div>
+        <div class="txt odstavec mt2">Everything you type goes up. There is
+          no draft that waits on the device for a better moment: the app
+          holds a change in memory for a few seconds, sends it, and forgets
+          it. Close the tab in those few seconds and the change is gone,
+          because there is nowhere on the device it could have waited.</div>
       </div>
 
       <!-- ============================================================
            CO ZŮSTÁVÁ V PŘÍSTROJI
+           Oddíl se od vlny 13 čte obráceně než dřív: dřív vyjmenovával,
+           co všechno appka drží u sebe, dneska vyjmenovává těch pár
+           věcí, které u sebe drží ještě pořád. Věty jsou změřené nad
+           kódem, ne opsané, viz hlavičku souboru.
            ============================================================ -->
       <div class="mt4">
-        <span class="lbl">What never leaves this device</span>
-        <div class="txt odstavec mt2">The app keeps its own copy of
-          everything in IndexedDB, in a database named etalon, and mirrors it
-          into localStorage under eight keys: the working data, the session,
-          the GitHub tokens, how often each command is used, and four
-          backups written before a data migration.</div>
-        <div class="txt odstavec mt2">The GitHub token is one of those keys.
-          It is stored per person, it goes only to GitHub, and it is never
-          written back out to the screen, not even shortened.</div>
-        <div class="txt odstavec mt2">The Automation connection, that is the
-          project address and its key, is typed in Settings and stays in the
-          device with the rest of the device settings: the skin, sound,
-          locks, dock slots and which modules are switched on.</div>
+        <span class="lbl">What stays on this device</span>
+        <div class="txt odstavec mt2">No client, no job, no note and no
+          amount. The records are not copied to the disk of this device at
+          all: they are read from the database when the app starts and they
+          are written back to it as you work. Clear the site data and you
+          lose nothing, because there was nothing to lose.</div>
+        <div class="txt odstavec mt2">Four things stay behind, and none of
+          them is your work: the sign in session, the GitHub token, how
+          often each command is used, and the skin together with the flag
+          that says you have seen the tour.</div>
+        <div class="txt odstavec mt2">The GitHub token is stored per person,
+          it goes only to GitHub, and it is never written back out to the
+          screen, not even shortened. The Automation connection, that is the
+          project address and its key, is typed in Settings and stays with
+          the company settings in the database.</div>
         <div class="txt odstavec mt2">Signing out deletes the session from
           this device before it even asks the server, so the promise holds
-          with a dead network. It does not touch the copy in Supabase.</div>
+          with a dead network. It does not touch the records in
+          Supabase.</div>
       </div>
 
       <!-- ============================================================
@@ -271,9 +288,9 @@
           that the other devices learn the record is gone. It is not erased
           on its own and it stays until someone erases it in the database.</div>
         <div class="txt odstavec mt2">Nothing else expires by itself. The
-          records stay for as long as the account does. Clearing the site
-          data, or deleting the app, wipes the copy in the device and leaves
-          the copy in Supabase where it is.</div>
+          records stay for as long as the workspace does. Clearing the site
+          data, or deleting the app, takes the session and the skin with it
+          and leaves the records in Supabase untouched.</div>
       </div>
 
       <!-- ============================================================

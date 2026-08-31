@@ -675,7 +675,20 @@
      David chtěl sklo "lehce průhledné" ještě víc (29. srpna), a 0.28 je
      horní hrana toho pásma, ne jeho střed, právě proto, aby text nad
      ním pořád stál nad laťkou check.js (kontrola po změně povinná). */
-  --material-prusvit: rgba(255, 255, 255, 0.16);
+  /* ÚPLNĚ PRŮHLEDNÉ, VLNA 13. Davidovo zadání z 31. srpna doslova:
+     "Liquid Glass Musi byt uplne pruhledne". Vlna 12 sedla na 0.16,
+     tedy doprostřed Applem uváděného pásma 10 az 30 procent, a bylo to
+     pořád mléko: nad světlým podkladem se z něj kreslila bílá deska.
+
+     Čtyři procenta jsou tolik, kolik unese kontrast, ne kolik unese oko.
+     Sklo pod tím není mléko, je to čočka: hmotu mu dělá rozostření,
+     hranu rám a odlesk, a barvu bere z toho, co pod ním proplouvá.
+     Nula tady stát nemůže, protože pak by rozostření nemělo do čeho
+     míchat a lišta by nad plnou bílou zmizela úplně; čtyři procenta
+     jsou nejmenší hodnota, při které je deska poznat i nad prázdnou
+     plochou. Kontrola je preview/check.js na vykreslených pixelech
+     a je po každé změně těchhle dvou čísel povinná. */
+  --material-prusvit: rgba(255, 255, 255, 0.04);
   /* OBSAHOVÁ VRSTVA NEMÁ VÝPLŇ, VLNA 12. Token tu stojí jako jméno pro
      to, co se do ní kreslí, tedy nic: karta, bok ani statistika už
      nejsou vyplněný obdélník. Proč, drží oddíl DVĚ VRSTVY SKLA níž. */
@@ -737,7 +750,7 @@
 }
 .skin-noc {
   --material-plna: #18181b;                      /* plocha 1 Noci */
-  --material-prusvit: rgba(22, 24, 34, 0.20);
+  --material-prusvit: rgba(22, 24, 34, 0.06);
   --obsah-plna: transparent;
   --material: var(--material-plna);
   --material-hrana-hore: rgba(255, 255, 255, 0.22);
@@ -780,11 +793,19 @@
   /* Rozostření a sytost. Výzkum (lucky.graphics, dpawlikowski/liquid-glass)
      doporučuje NIŽŠÍ rádius rozostření a VYŠŠÍ saturaci: méně paměti GPU,
      víc "skla". 14 px a 200 procent sedí na obou skinech. */
-  --material-rozostreni: blur(14px) saturate(200%) brightness(1.02);
+  /* ROZOSTŘENÍ NESE ČITELNOST MÍSTO TINTU. Když tint klesl na čtyři
+     procenta (vlna 13), zbylo rozostření jediné, co pod textem promění
+     kresbu v plochu. Dvacet bodů je hodnota, kterou Apple používá na
+     své navigační liště, a saturace 200 vrací barvu, kterou rozostření
+     sprůměruje do šedi. */
+  --material-rozostreni: blur(20px) saturate(200%) brightness(1.02);
   /* Stín skla: dvouvrstvý, měkký a daleko, s chladným nádechem
      ve Dni (slate, ne čistě černá), v Noci hluboký. Stojí mimo žebřík
      elevace schválně: nahrazuje ho tam, kde deska plave. */
-  --material-stin: 0 2px 8px rgba(15, 23, 42, 0.06), 0 12px 40px rgba(15, 23, 42, 0.10);
+  /* STÍN SE ZTENČIL SPOLU S TINTEM. Průhledná deska s těžkým stínem
+     vypadá jako sklo přilepené na papír: stín tvrdí hmotu, kterou
+     výplň nemá. Zůstává jen tolik, kolik oddělí desku od podkladu. */
+  --material-stin: 0 1px 4px rgba(15, 23, 42, 0.04), 0 8px 28px rgba(15, 23, 42, 0.07);
   /* RÁDIUS SKLA. David: "všechny boxy zaoblené úplně". Apple karty
      sedí na 20 až 28 px spojitých obloucích (dpawlikowski výchozí 24).
      Rodina rádiusů se tím roztřídí: sklo 24, malé ovladače 12, pilulky
@@ -5241,6 +5262,31 @@ body.plochy .start.probouzeni::after { display: none; }
   transform-origin: left center;
   animation: rytina var(--t-lamela, 0.28s) var(--ease)
              calc(var(--probuzeni) + var(--t-radek, 32ms) * 2) both;
+}
+
+/* ŘÁDEK STAVU. Jedna věta pod rytinou o tom, na co se čeká. Naplní ho
+   app.js, a jen tehdy, když se doopravdy čeká; jinak zůstane prázdný.
+
+   MÍSTO SI DRŽÍ POŘÁD, i prázdný. Kdyby se místo bralo až s textem,
+   poskočila by celá skupina o řádek nahoru v tu chvíli, kdy se ukáže,
+   a to je pohyb, který nic neznamená. Šestnáct bodů je řádek písma
+   T6 (12 bodů, proklad 1,33), tedy tatáž výška, jakou text zabere.
+
+   ZPOŽDĚNÍ JE DELŠÍ NEŽ U OSTATNÍCH SOUČÁSTEK. Pravidlo 2 tohohle
+   oddílu říká, že co se nestihne ukázat, ať se neukáže vůbec, a na
+   větu o čekání to platí dvojnásob: příchod za 0,6 s znamená, že
+   běžný start ji neukáže nikdy, a ukáže ji teprve čekání, které už
+   stojí za vysvětlení. */
+.start.probouzeni .start-stav {
+  display: block;
+  min-height: 16px;
+  margin-top: var(--s2);
+  width: 220px;
+  text-align: center;
+  font-size: var(--t6);
+  line-height: 16px;
+  color: var(--ink-3);
+  animation: najezd var(--t-lamela, 0.28s) var(--ease) 0.6s both;
 }
 
 /* Odchod. Zákryt odjede nahoru jako odcházející karta, tedy klíčovými

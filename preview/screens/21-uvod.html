@@ -48,10 +48,38 @@
   .s-uvod .znak {
     display: block;
     flex: none;
-    width: 56px;
-    height: 56px;
+    width: 72px;
+    height: 72px;
     background: var(--logo-svg) center / contain no-repeat;
   }
+
+  /* ============================================================
+     HLAVA ÚVODU STOJÍ NA STŘEDU, VLNA 13
+
+     DAVIDOVO ZADÁNÍ z 31. srpna: "potrebuju aby jsi uplne opravil
+     a vylepsil cely loading page" a k celé appce "vse bylo hezky na
+     stredu". Do téhle vlny stála značka, jméno i věta u levého okraje
+     jako běžný obsah obrazovky, takže první, co appka ukázala, byl
+     odstavec, ne uvítání. Naměřeno na 402: značka 56 bodů v levém
+     rohu, pod ní nadpis a věta, celá skupina na ose 16.
+
+     Uvítání je jediné místo v appce, kde se středí, a je to výjimka
+     s důvodem: nic za ní nenásleduje v témže sloupci, se kterým by se
+     musela srovnat. Seznamy a pole pod schody zůstávají u levého
+     okraje, protože to je čtení, ne uvítání.
+
+     Značka vyrostla z 56 na 72 bodů. Je to jediná kresba na desce
+     a v šestapadesáti se ztrácela mezi textem; dvaasedmdesát je krok
+     stupnice a pořád je menší než kotouč zavaděče (96), takže na sebe
+     ty dvě obrazovky navazují. */
+  .s-uvod .uvitani {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .s-uvod .uvitani .title { margin-bottom: 0; }
+  .s-uvod .uvitani .txt { max-width: 30ch; }
 
   /* Schody přes celou šířku. Spojka mezi kroky si bere zbytek řádku
      sama (.q-krok-spojka má flex: 1), takže tady stačí říct, že jsou
@@ -75,11 +103,11 @@
 
     <div class="stage">
 
-      <i class="znak mt3"></i>
-
-      <div class="title mt3">Papayai</div>
-
-      <div class="txt dim mt2">Jobs, money and runway. Data stay in the phone.</div>
+      <div class="uvitani mt4">
+        <i class="znak"></i>
+        <div class="title mt3">Papayai</div>
+        <div class="txt dim mt2">Jobs, money and runway for the whole team, in one shared place.</div>
+      </div>
 
       <!-- Schody. Krok Gesta je hotový, jakmile je obrazovka vidět: číst
            se dá bez zápisu. Krok Čísla je rozdělaný a Start čeká, dokud

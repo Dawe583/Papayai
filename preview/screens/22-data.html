@@ -147,15 +147,17 @@
         </div>
       </div>
 
-      <!-- Velikost zálohy. Hlavička nese jméno a hodnotu, pruh podíl na
-           rozpočtu úložiště. Čísla dopisuje kresliData, opis je tvar. -->
+      <!-- Velikost dat. Hlavička nese jméno a hodnotu, pruh podíl na
+           jednom celém přenosu do databáze a zpátky; do vlny 12 to byl
+           podíl na rozpočtu localStorage, jenže tam už databáze neleží.
+           Čísla dopisuje kresliData, opis je tvar. -->
       <div class="mt3">
         <div class="q-pruh-hlava">
           <span>Backup size</span>
           <span class="hodnota" data-p="zalohaVelikost">0 kB</span>
         </div>
         <div class="q-pruh" data-p="zalohaPruh" role="img"
-             aria-label="Share of the storage budget">
+             aria-label="Share of one full sync">
           <i class="dil" style="--hodnota: 0%"></i>
         </div>
       </div>
@@ -210,10 +212,11 @@
             <td class="muted">invoice export</td>
           </tr>
           <!-- Záloha, kterou si udělalo stažení databáze dolů při prvním
-               srovnání (preview/sklad.js, klíč etalon-sklad-zaloha).
-               Řádek je ve znamení SKRYTÝ a 50-system.js ho odkrývá jedině
-               tehdy, když ta záloha v přístroji doopravdy leží: nabídnout
-               návrat k něčemu, co není, je horší než ten návrat nemít. -->
+               srovnání (preview/sklad.js, zalohaVPameti). Řádek je ve
+               znamení SKRYTÝ a 50-system.js ho odkrývá jedině tehdy, když
+               ta záloha doopravdy leží: nabídnout návrat k něčemu, co
+               není, je horší než ten návrat nemít. Od vlny 13 leží
+               v paměti okna, takže se zavřením karty řádek zase zmizí. -->
           <tr data-akce="skladZaloha" data-p="skladZaloha" hidden>
             <td>Device before the download</td>
             <td class="muted" data-p="skladZalohaKdy">backup</td>

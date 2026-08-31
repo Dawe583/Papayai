@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1788138979.8308558,
-    "seen": 1788141489.5178938,
-    "ast_hash": "67135ca1508e451897e3213573b971e4",
+    "mtime": 1788189173.90431,
+    "seen": 1788190974.214062,
+    "ast_hash": "b58b39c4b075c0fca581fb4cdc14563f",
     "semantic_hash": ""
   },
   "tym.json": {
@@ -588,9 +588,9 @@
     "semantic_hash": ""
   },
   "preview/screens/02-nabidka.html": {
-    "mtime": 1788131539.252594,
-    "seen": 1788141489.5195885,
-    "ast_hash": "10b698055562c727c8cb6372d61c9a59",
+    "mtime": 1788184855.4163578,
+    "seen": 1788190974.2167337,
+    "ast_hash": "0a73c3e479ca4024f7ddcab83714156c",
     "semantic_hash": ""
   },
   "preview/screens/04-zakazky.html": {
@@ -906,9 +906,9 @@
     "semantic_hash": ""
   },
   "preview/screens/36-prehled.html": {
-    "mtime": 1788131539.252594,
-    "seen": 1788141489.5201116,
-    "ast_hash": "e5f0e01ba7422162b5485b65c2732201",
+    "mtime": 1788184929.4871268,
+    "seen": 1788190974.2183256,
+    "ast_hash": "5f919267be585bc842a4173c05479ca1",
     "semantic_hash": ""
   },
   "ios/Papayai/Papayai/Assets.xcassets/AppIcon.appiconset/papayai-128x128@1x.png": {
@@ -1110,9 +1110,9 @@
     "semantic_hash": ""
   },
   "preview/mezery.js": {
-    "mtime": 1788140560.0651302,
-    "seen": 1788141489.5171309,
-    "ast_hash": "a38fd225fc39a69d6fa62b4c76fe0014",
+    "mtime": 1788189852.7397735,
+    "seen": 1788190974.2124753,
+    "ast_hash": "a4b746956e17bf9203b50a9a1d5439bd",
     "semantic_hash": ""
   },
   "preview/screens/40-automation-accounts.html": {
@@ -1188,9 +1188,9 @@
     "semantic_hash": ""
   },
   "preview/kompozice.js": {
-    "mtime": 1788140964.4611542,
-    "seen": 1788141489.5171013,
-    "ast_hash": "c12dd59229fac88badce6ae1796ce26b",
+    "mtime": 1788190320.9917629,
+    "seen": 1788190974.2123916,
+    "ast_hash": "7b307137b4f038018f8d6e44ad33fdee",
     "semantic_hash": ""
   },
   "docs/30-soukromi.md": {
@@ -1317,6 +1317,12 @@
     "mtime": 1788141352.0531774,
     "seen": 1788141489.5190287,
     "ast_hash": "62f67c9dccf573f123bdb4fc082d046f",
+    "semantic_hash": ""
+  },
+  "docs/34-vlna12.md": {
+    "mtime": 1788190870.8837502,
+    "seen": 1788190974.2154944,
+    "ast_hash": "e5b4d43151472df75a29e0851cef9055",
     "semantic_hash": ""
   }
 }

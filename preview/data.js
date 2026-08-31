@@ -602,8 +602,94 @@ window.Etalon = window.Etalon || {};
     } catch (e) { return null; }
   }
 
-  function doLocalStorage(data) {
-    try { localStorage.setItem(KLIC, JSON.stringify(data)); } catch (e) {}
+  /* ============================================================
+     DATA NA DISK UŽ NEJDOU, VLNA 13
+
+     DAVIDOVO ZADÁNÍ z 31. srpna, doslova: "vsechna data ktera zadat do
+     aplikace ja, nebo nekde jiny byly ulozene stale v databazi a kazdy
+     uzivatel je videl, nic z dat se nesmi ukladat na pc."
+
+     RUŠÍ TO ROZHODNUTÍ Z BACKLOGU. docs/16-backlog.md, bod 1 mezi
+     potvrzenými rozhodnutími, říká "Supabase je zdroj pravdy, IndexedDB
+     zůstává jako plnohodnotná místní kopie, takže appka jede dál i bez
+     signálu". David to teď obrátil a je to jeho appka; zapisuje se to
+     sem, ne aby se doktrína přepsala potichu.
+
+     CO SE TÍM ZTRÁCÍ, POCTIVĚ. Appka přestává jet bez signálu. Kdo
+     zapíše zakázku v metru, uvidí ji na displeji, ale do databáze
+     odejde až se signálem, a když prohlížeč mezitím zavře, je pryč.
+     Do téhle vlny by ji zachránila místní kopie; ta odchází.
+
+     CO SE NEZTRÁCÍ. Data v paměti běžící appky zůstávají, jen se
+     nezapisují na disk. Přístroj tedy funguje normálně po celou dobu,
+     co je okno otevřené.
+
+     CO NA DISKU ZŮSTÁVÁ. Trojí, a ani jedno není zadaná data:
+       1. Relace přihlášení, tedy token Supabase. Bez něj by se člověk
+          přihlašoval po každém načtení stránky.
+       2. Volba vzhledu (Den, Noc, podle systému) a příznak, že člověk
+          už viděl úvod. Je to nastavení PŘÍSTROJE, ne obsah, a musí
+          platit dřív, než se stihne cokoliv stáhnout, jinak by appka
+          při každém startu blikla Dnem.
+       3. Nic dalšího.
+
+     ČTE SE JEŠTĚ JEDNOU, PAK SE MAŽE. Kdo appku používal do téhle vlny,
+     má data v IndexedDB a v localStorage. Zahodit je bez varování by
+     znamenalo smazat lidem faktury, takže se při prvním startu po téhle
+     změně naposledy přečtou, vyzvednou nahoru a teprve pak se místní
+     kopie smaže. Dělá to vyzvedniAZahod() níž.
+     ============================================================ */
+
+  /* Klíč pro nastavení PŘÍSTROJE. Vlastní, aby se nedal splést s daty:
+     co leží pod ním, není obsah, ale volba vzhledu a příznak úvodu. */
+  var KLIC_ZARIZENI = KLIC + '-zarizeni';
+
+  /* Klíče nastavení, které smí přežít na disku. Cokoli mimo tenhle
+     seznam je obsah a na disk nesmí. Kdo sem přidá další jméno, ať
+     nejdřív odpoví, jestli je to volba přístroje, nebo zadaná data. */
+  var ZARIZENI_KLICE = ['skin', 'uvidel'];
+
+  function doZarizeni(data) {
+    try {
+      var x = {};
+      var n = (data && data.nastaveni) || {};
+      ZARIZENI_KLICE.forEach(function (k) { if (n[k] !== undefined) x[k] = n[k]; });
+      localStorage.setItem(KLIC_ZARIZENI, JSON.stringify(x));
+    } catch (e) {}
+  }
+
+  function zeZarizeni() {
+    try {
+      var syrove = localStorage.getItem(KLIC_ZARIZENI);
+      return syrove ? JSON.parse(syrove) : null;
+    } catch (e) { return null; }
+  }
+
+  /* POLICE. Odkladiště záloh, které dřív ležely v localStorage pod
+     vlastními klíči. Od vlny 13 nesmí obsah na disk vůbec, a záloha
+     migrace je obsah: jsou to celé záznamy, jen odložené stranou.
+     Drží se tedy v paměti okna a s oknem zmizí.
+
+     Je to slabší pojistka, než byla, a schválně se to říká nahlas:
+     dřív šla záloha dohledat i po zavření karty, teď jen do konce
+     sezení. Výměnou za to nezůstane na disku ani jeden zákazník.
+     Autoritativní kopie dat je databáze, takže pojistka proti špatné
+     migraci má dneska jméno "stáhni to znovu". */
+  var POLICE = {};
+
+  function odloz(klic, x) { POLICE[klic] = x; }
+
+  /** Co police drží. Vrací kopii, aby si ji nikdo nepřepsal pod rukama.
+      Zatím to nikdo nečte a je to v pořádku: police je pojistka pro
+      ruční prohlídku v konzoli, ne součástka obrazovky. */
+  function zPolice(klic) { return klic ? POLICE[klic] : POLICE; }
+
+  /* Místní kopie z doby před vlnou 13. Přečte se jednou a zahodí se,
+     viz oddíl výš. Vrací data, nebo nic, když už žádná nejsou. */
+  function vyzvedniAZahod() {
+    var stara = zLocalStorage();
+    try { localStorage.removeItem(KLIC); } catch (e) {}
+    return stara;
   }
 
   /** Převod starých dat na aktuální model. Když se model změní, a změní se,
@@ -779,10 +865,10 @@ window.Etalon = window.Etalon || {};
           v jiném poli. Mazání podle id bez ohledu na pole by Davidovi
           smazalo ceník.
 
-       ZÁLOHA. Smazané se odkládá do localStorage pod vlastní klíč, ne
-       do dat appky: v datech by to zůstalo napořád a exportovalo by se
-       to s nimi. Takhle je to k dohledání, kdyby se ukázalo, že se
-       smazalo něco, co smazat nemělo, a nikomu to nepřekáží. */
+       ZÁLOHA. Smazané se odkládá na polici v paměti, ne do dat appky:
+       v datech by to zůstalo napořád a odešlo by to nahoru s nimi. Do
+       localStorage taky ne, tam od vlny 13 obsah nesmí. Je to tedy
+       pojistka na jedno sezení, ne navěky, viz POLICE výš. */
     8: function (x) {
       var OSIVO = {
         klienti: ['k1', 'k2', 'k3', 'k4', 'k5'],
@@ -825,12 +911,7 @@ window.Etalon = window.Etalon || {};
       if (smazano) {
         zaloha.kdy = new Date().toISOString();
         zaloha.smazano = smazano;
-        try {
-          localStorage.setItem('etalon-osivo-zaloha', JSON.stringify(zaloha));
-        } catch (e) {
-          // Plné nebo nedostupné úložiště není důvod nechat vymyšlená
-          // data ležet dál. Záloha je pojistka, ne podmínka.
-        }
+        odloz('osivo', zaloha);
       }
       return x;
     },
@@ -886,11 +967,11 @@ window.Etalon = window.Etalon || {};
        Rozlišovat podle "cena je nula" by při druhém běhu sáhlo
        i na případ C.
 
-       ZÁLOHA jde do localStorage pod VLASTNÍ klíč, ne pod ten po
-       migraci 8: při jednom průchodu z verze 7 na 9 by druhá záloha
-       přemazala první. Ukládá se rozklad, ne jen výsledek, aby šlo
-       dohledat, jak částka vznikla. Do dat appky záloha nepatří, tam
-       by ležela napořád a exportovala se s nimi. */
+       ZÁLOHA jde na polici pod VLASTNÍ jméno, ne pod to po migraci 8:
+       při jednom průchodu z verze 7 na 9 by druhá záloha přemazala
+       první. Ukládá se rozklad, ne jen výsledek, aby šlo dohledat, jak
+       částka vznikla. Do dat appky záloha nepatří, tam by ležela
+       napořád a odešla by nahoru s nimi. */
     9: function (x) {
       if (!Array.isArray(x.zakazky)) return x;
 
@@ -955,12 +1036,7 @@ window.Etalon = window.Etalon || {};
       });
 
       if (zaloha.zakazky.length) {
-        try {
-          localStorage.setItem('etalon-cenatyp-zaloha', JSON.stringify(zaloha));
-        } catch (e) {
-          // Plné nebo nedostupné úložiště není důvod migraci zastavit,
-          // stejně jako u kroku 8. Záloha je pojistka, ne podmínka.
-        }
+        odloz('cenatyp', zaloha);
       }
       return x;
     },
@@ -984,29 +1060,25 @@ window.Etalon = window.Etalon || {};
        čtení by zabíraly místo. Mrtvé pole v datech je horší než mrtvý
        kód, protože mrtvý kód aspoň nikdo neposílá dál.
 
-       ZÁLOHA jde do localStorage pod vlastní klíč, ne pod ten po kroku 8
-       nebo 9: při jednom průchodu z verze 7 na 10 by se ty tři zálohy
+       ZÁLOHA jde na polici pod vlastní jméno, ne pod to po kroku 8 nebo
+       9: při jednom průchodu z verze 7 na 10 by se ty tři zálohy
        přemazaly. Nezapisuje se do dat appky, tam by ležela napořád
-       a exportovala se s nimi. Ukládají se celé záznamy, ne jejich počet:
-       kdyby se ukázalo, že se z nich mělo něco dopočítat, je z čeho.
+       a odešla by nahoru s nimi. Ukládají se celé záznamy, ne jejich
+       počet: kdyby se ukázalo, že se z nich mělo něco dopočítat, je
+       z čeho.
 
-       Prázdné pole se nezálohuje a klíč se maže i tak. Záloha prázdna je
-       jen řádek v úložišti navíc. Idempotence stojí na delete: druhý
+       Prázdné pole se nezálohuje a pole se maže i tak. Záloha prázdna je
+       jen položka na polici navíc. Idempotence stojí na delete: druhý
        průchod nemá co smazat, seznam je prázdný a záloha se nezapíše. */
     10: function (x) {
       var zaznamy = Array.isArray(x.zaznamy) ? x.zaznamy : [];
       if (zaznamy.length) {
-        try {
-          localStorage.setItem('etalon-hodiny-zaloha', JSON.stringify({
-            kdy: new Date().toISOString(),
-            smazano: zaznamy.length,
-            tydenniStrop: (x.nastaveni && x.nastaveni.tydenniStrop),
-            zaznamy: zaznamy
-          }));
-        } catch (e) {
-          // Plné nebo nedostupné úložiště není důvod nechat mrtvé pole
-          // ležet dál, stejně jako u kroků 8 a 9.
-        }
+        odloz('hodiny', {
+          kdy: new Date().toISOString(),
+          smazano: zaznamy.length,
+          tydenniStrop: (x.nastaveni && x.nastaveni.tydenniStrop),
+          zaznamy: zaznamy
+        });
       }
       delete x.zaznamy;
       if (x.nastaveni && typeof x.nastaveni === 'object') {
@@ -1087,19 +1159,49 @@ window.Etalon = window.Etalon || {};
       idb = spojeni;
       ctiIDB(function (data) {
         var x = migruj(data);
-        // Když IndexedDB nic nemá, platí to, co se přečetlo z localStorage
-        // při startu, a rovnou se to do IndexedDB zapíše.
-        if (x) db = x;
-        // Stín se zahazuje, protože se právě vyměnila celá databáze.
-        // Kdyby zůstal ten z rychlého startu nad localStorage, porovnával
-        // by se autoritativní obsah proti kopii a rozdíl by šel do fronty
-        // jako změna, která se nestala; v nejhorším i jako náhrobek.
+        // POSLEDNÍ ČTENÍ ZE STARÉ MÍSTNÍ KOPIE. Od vlny 13 není
+        // IndexedDB úložištěm dat (viz oddíl DATA NA DISK UŽ NEJDOU);
+        // otevírá se jedině proto, aby se z ní vyzvedlo, co v ní po
+        // předchozích verzích zůstalo, a hned se zahodila. Kdo appku
+        // otevírá poprvé, nenajde tam nic a tahle větev neudělá nic.
+        //
+        // BERE SE JEN TO, CO JE VĚTŠÍ. Rychlý start už mohl vyzvednout
+        // kopii z localStorage; kdyby se přes ni nasadila starší kopie
+        // z IndexedDB, byl by to krok zpátky. Rozhoduje počet záznamů,
+        // ne datum: datum zápisu se nikde nedrží.
+        if (x && kusu(x) > kusu(db)) db = x;
+        if (x) zahodIDB();
+        // Stín se zahazuje, protože se právě mohla vyměnit celá
+        // databáze. Kdyby zůstal ten z rychlého startu, porovnával by se
+        // nový obsah proti staré kopii a rozdíl by šel do fronty jako
+        // změna, která se nestala; v nejhorším i jako náhrobek.
         stin = null;
         pripojeno = true;
-        if (!x) uloz();
         hotovo(db);
       });
     });
+  }
+
+  /** Kolik záznamů dohromady, přes všechny kolekce. Slouží jedině
+      k rozhodnutí, která ze dvou starých kopií je ta plnější. */
+  function kusu(x) {
+    if (!x) return -1;
+    var n = 0;
+    Object.keys(x).forEach(function (k) {
+      if (k.charAt(0) === '_') return;
+      if (Object.prototype.toString.call(x[k]) === '[object Array]') n += x[k].length;
+    });
+    return n;
+  }
+
+  /** Vyprázdní starou místní kopii v IndexedDB. Volá se jednou, hned po
+      tom, co se z ní vyzvedlo, co v ní bylo. */
+  function zahodIDB() {
+    if (!idb) return;
+    try {
+      var t = idb.transaction(SKLAD, 'readwrite');
+      t.objectStore(SKLAD).clear();
+    } catch (e) {}
   }
 
   /* Nezdar zápisu se hlásí JEDNOU ZA BĚH APPKY. Ukládá se po každé
@@ -1137,10 +1239,12 @@ window.Etalon = window.Etalon || {};
       // otevření z disku) není porucha, je to popsaný záložní režim
       // z hlavičky oddílu, a hlásit ji jako chybu zápisu by znamenalo
       // vyrobit hlášku každému, kdo appku otevře v anonymním okně.
-      doLocalStorage(db);
-      if (idb && !pisIDB(db, function (e) { hlasNezdar('zápis do IndexedDB', e); })) {
-        hlasNezdar('zápis do IndexedDB', null);
-      }
+      // NA DISK JDE JEN NASTAVENÍ PŘÍSTROJE, viz oddíl DATA NA DISK UŽ
+      // NEJDOU výš. Zápis do IndexedDB i celého objektu do localStorage
+      // odsud zmizel; zůstala jedna řádka, která uloží vzhled a příznak
+      // úvodu, tedy dvě volby, bez kterých by appka při každém startu
+      // blikla Dnem a znovu nabídla průvodce.
+      doZarizeni(db);
     }, 120);
   }
 
@@ -4325,7 +4429,22 @@ window.Etalon = window.Etalon || {};
   // z něj poslední známý stav přečte hned a appka má co kreslit dřív,
   // než se úložiště vůbec otevře. IndexedDB je pak autorita a případný
   // rozdíl se dorovná překreslením, které uživatel nepozná.
-  db = migruj(zLocalStorage()) || osivo();
+  /* RYCHLÝ START. Do vlny 13 se tady četla místní kopie dat a byla to
+     autorita do doby, než doběhne IndexedDB. Od vlny 13 se místo toho
+     naposledy VYZVEDNE stará kopie (a rovnou zahodí, viz oddíl DATA NA
+     DISK UŽ NEJDOU), takže kdo appku používal dřív, o data nepřijde
+     a nová data už na disk nepadnou.
+
+     Nastavení přístroje se přes to přelije zvlášť: vzhled a příznak
+     úvodu musí platit od prvního snímku, jinak appka blikne Dnem. */
+  db = migruj(vyzvedniAZahod()) || osivo();
+  (function () {
+    var z = zeZarizeni();
+    if (!z) return;
+    ZARIZENI_KLICE.forEach(function (k) {
+      if (z[k] !== undefined) db.nastaveni[k] = z[k];
+    });
+  }());
 
   window.Etalon.data = {
     get db() { return db; },
@@ -4391,7 +4510,18 @@ window.Etalon = window.Etalon || {};
 
     zmen: zmen, pri: pri, znovu: znovu, vycisti: vycisti,
     uloz: uloz, pripoj: pripoj,
+
+    // Doběhl pripoj()? Ptá se na to preview/sklad.js, aby první stažení
+    // neproběhlo dřív, než se vyzvedne stará místní kopie: kdyby se
+    // stihlo obojí naráz, přepsala by ta stará kopie právě stažená data.
+    // Do vlny 12 to sklad odhadoval čekáním dvou a půl vteřiny; ptát se
+    // je lepší než hádat, a hlavně to nezdržuje o vteřiny navíc.
+    usazeno: function () { return pripojeno; },
     export: export_, import: import_,
+
+    // Police se zálohami migrací. Ven jde proto, aby šlo v konzoli
+    // sáhnout na to, co migrace odložila; obrazovky ji nekreslí.
+    zPolice: zPolice,
 
     // Fronta změn pro databázi. Čte a uklízí ji jedině preview/sklad.js,
     // obrazovky se jí nedotýkají. Kdyby sklad v sestavení nebyl, fronta

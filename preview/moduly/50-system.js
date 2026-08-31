@@ -1756,13 +1756,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
   /** Návrat před stažení databáze dolů. Krok 16 z okruhu Databáze.
 
-      Zálohu ukládá preview/sklad.js do localStorage pod etalon-sklad-zaloha
-      DŘÍV, než při prvním srovnání cokoli přepíše. Načítá se stejnou
-      cestou jako soubor z disku, tedy přes D.import(), protože je to
-      tentýž tvar; jediný rozdíl je, že se pro ni nechodí do počítače.
+      Zálohu odkládá preview/sklad.js do paměti okna DŘÍV, než při prvním
+      srovnání cokoli přepíše; na disk od vlny 13 nesmí, je to obsah.
+      Načítá se stejnou cestou jako soubor z disku, tedy přes D.import(),
+      protože je to tentýž tvar; jediný rozdíl je, že se pro ni nechodí
+      do počítače.
 
       Záloha se po načtení NEMAŽE. Kdo se vrátí omylem, musí mít kam
-      couvnout podruhé, a pár set kilobajtů v localStorage za to stojí.
+      couvnout podruhé, a pár set kilobajtů v paměti za to stojí. Zavřením
+      karty ale zmizí, takže je to pojistka na jedno sezení.
 
       Se zálohou se vrací i značka o srovnání, protože je součástí dat.
       Znamená to, že se po návratu nabídka prvního srovnání objeví znovu,
@@ -1885,13 +1887,17 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
   // čemu se na zálohu chodí.
   // ============================================================
 
-  /* Rozpočet localStorage. Databáze leží v localStorage (data.js, KLIC)
-     a ten má v každém dnešním prohlížeči kolem pěti megabajtů na původ.
-     Není to změřená hodnota, je to mez prohlížeče, a proto stojí jako
-     pojmenovaná konstanta a ne jako číslo v šabloně: až se někdy zvedne,
-     mění se jedno místo. Pruh proti ní neříká "kolik z disku", ale "jak
-     blízko je přístroj k tomu, že se mu data přestanou vejít". */
-  var STROP_ULOZISTE = 5 * 1024 * 1024;
+  /* Strop jednoho přenosu. Do vlny 12 to byl rozpočet localStorage, tedy
+     mez prohlížeče: databáze tehdy ležela na disku a pruh ukazoval, jak
+     blízko je přístroj k tomu, že se mu data přestanou vejít. Od vlny 13
+     na disku není nic a ta mez zmizela i s ním.
+
+     Pruh se proto neruší, ale měří něco jiného a pravdivého: jak velké je
+     jedno celé stažení databáze dolů. Pět megabajtů je VOLENÁ mez, ne mez
+     prohlížeče, a je volená tak, aby srovnání zůstalo okamžité; nad ní se
+     čeká a je to znát. Stojí jako pojmenovaná konstanta, aby se dala
+     posunout na jednom místě, až se ukáže, že je jinde. */
+  var STROP_PRENOSU = 5 * 1024 * 1024;
 
   /** Velikost zálohy v bajtech. Měří se na tom, co doopravdy odejde do
       souboru, tedy na D.export(), ne na db: export vynechává trezor
@@ -1918,13 +1924,13 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var dil = pruh.querySelector('.dil');
     // Nejmíň jedno procento, jakmile je v přístroji cokoliv: nulový pruh
     // vypadá jako rozbitý ukazatel, ne jako malá data.
-    var podil = b ? Math.max(1, Math.min(100, Math.round(b / STROP_ULOZISTE * 100))) : 0;
+    var podil = b ? Math.max(1, Math.min(100, Math.round(b / STROP_PRENOSU * 100))) : 0;
     if (dil) dil.style.setProperty('--hodnota', podil + '%');
     // Nad devadesáti procenty přestává jít o údaj a začíná jít o poruchu,
     // tak pruh přebarví. Barva se objevuje jedině tam, kde něco znamená.
     pruh.classList.toggle('pozor', podil >= 90);
     pruh.setAttribute('aria-label',
-      'Data take ' + kilobajty(b) + ' of five megabytes of storage');
+      'One full sync moves ' + kilobajty(b) + ' of five megabytes');
   }
 
   /** Stav zálohy. Přístroj si nepamatuje, kdy sis naposled uložil soubor,

@@ -323,7 +323,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var t = tymZvenku();
     if (!t) return '<div class="rule mt4"></div>' +
       '<span class="lbl mt3">Shared, from GitHub</span>' +
-      '<p class="pod mt1">Not collected on this device. The workflow ' +
+      '<p class="pod mt1">Not collected by the app. The workflow ' +
       'that builds it runs outside the app.</p>';
     var radky = t.lide.map(function (c) {
       var clo = D.clovekPodleGh(c.gh);

@@ -48,23 +48,31 @@ o tom, co se maže na požádání a co ne: účet ano, knihy firmy ne.
 
 ### Co v přístroji ZŮSTÁVÁ
 
-Osm klíčů v localStorage. Změřeno 26. srpna nad `preview/*.js`
-a `preview/moduly/*.js`, tedy nad tím, co jde do sestavení:
+**Vlna 13 tenhle oddíl obrátila.** Do vlny 12 tu stálo osm klíčů
+`localStorage` a k tomu IndexedDB s autoritativní místní kopií dat. Od
+vlny 13 na disk provozní data NEJDOU VŮBEC: `uloz()` v `preview/data.js`
+zapisuje jedině nastavení přístroje, IndexedDB se při startu jednou
+vyprázdní a zálohy migrací leží na polici v paměti okna.
+
+Zbyly čtyři klíče a ani jeden z nich není obsah:
 
 | klíč | co v něm je | kde vzniká |
 | --- | --- | --- |
-| `etalon-data` | kopie provozních dat | `preview/data.js:30` |
-| `etalon-ucet` | relace, tedy oba tokeny a mail | `preview/ucet.js:97` |
-| `etalon-gh` | tokeny GitHubu, jeden na člověka | `preview/gh.js:90` |
-| `etalon-povel` | četnost povelů v paletě | `preview/povel.js:177` |
-| `etalon-sklad-zaloha` | záloha před prvním srovnáním | `preview/sklad.js:239` |
-| `etalon-osivo-zaloha` | záloha před migrací 8 | `preview/data.js:738` |
-| `etalon-cenatyp-zaloha` | záloha před migrací 9 | `preview/data.js:868` |
-| `etalon-hodiny-zaloha` | záloha před migrací 10 | `preview/data.js:909` |
+| `etalon-data-zarizeni` | vzhled a příznak úvodu, nic víc | `preview/data.js`, `doZarizeni()` |
+| `etalon-ucet` | relace, tedy oba tokeny a mail | `preview/ucet.js` |
+| `etalon-gh` | tokeny GitHubu, jeden na člověka | `preview/gh.js` |
+| `etalon-povel` | četnost povelů v paletě | `preview/povel.js` |
 
-K tomu IndexedDB: databáze `etalon`, sklad `stav`, klíč `etalon-data`
-(`preview/data.js:503` az `:504`). To je autoritativní místní kopie,
-localStorage je druhá kopie pro rychlý start.
+Seznam klíčů, které smějí přežít na disku, drží konstanta
+`ZARIZENI_KLICE` v `preview/data.js`. Je to jediné místo, kde se to
+rozhoduje, a je to schválně jmenný seznam a ne pravidlo: kdo do něj
+přidá další jméno, ať nejdřív odpoví, jestli je to volba přístroje,
+nebo zadaná data.
+
+**Co se tím ztratilo, a stojí to za vyslovení.** Appka bez sítě
+nefunguje a rozepsaná změna, která se nestihla odeslat, se zavřením
+karty ztratí. Je to vědomá cena za zadání "nic z dat se nesmí ukládat
+na pc", ne přehlédnutí, a obrazovka Privacy to říká vlastní větou.
 
 Nahoru NEJDE přístrojová část nastavení a je to napsané v hlavičce
 skladu jmenovitě: skin, zvuk, plochy, zámek, světlo, mikrofon, sloty,

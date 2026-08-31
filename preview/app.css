@@ -190,6 +190,46 @@ body.app :is(.odo, .flap) { user-select: none; -webkit-user-select: none; }
 }
 .app .stage::-webkit-scrollbar { display: none; }
 
+/* ============================================================
+   LIŠTA PLAVE NAD OBSAHEM, VLNA 13
+
+   DAVIDOVO ZADÁNÍ: "Liquid Glass Musi byt uplne pruhledne". Tint se
+   ztenčil na čtyři procenta (etalon.css), jenže na displeji se tím nic
+   nezměnilo, a nebyla to vada tintu. Lišta stála v desce jako
+   SOUROZENEC plochy, tedy pod ní nic neprojíždělo: rozostření mělo za
+   sebou jednu plnou barvu podkladu a rozostřená plná barva je táž plná
+   barva. Sklo, pod kterým nic neplave, není sklo, je to matné okno.
+
+   Lišta proto plave nad plochou a obsah jí projíždí pod rukama. Je to
+   totéž, co dělá iOS s tab barem, a je to jediný způsob, jak je
+   průhlednost vidět: pod pásem se hýbe text a čísla, rozostření je
+   promění v barevnou mlhu a hrana je od plochy oddělí.
+
+   PLOCHA SI MUSÍ ODSADIT DNO. Když lišta vystoupí z toku, přestane pod
+   sebou držet místo, a poslední řádek seznamu by se schoval za ni
+   natrvalo. Odsazení je výška lišty (76) plus vzduch (24) plus
+   bezpečná zóna telefonu.
+
+   MĚŘENÍ SE TÍM NEHNE. Lišta má tytéž rozměry i polohu jako předtím,
+   jen z jiného mechanismu: sedí na dně obsahové oblasti, tedy tam, kam
+   ji dřív dotlačilo margin-top: auto.
+   ============================================================ */
+@media (max-width: 899.98px) {
+  .app .screen { position: relative; }
+  .app .screen > .dock {
+    position: absolute;
+    left: calc(var(--pad-x) + var(--sa-l));
+    right: calc(var(--pad-x) + var(--sa-r));
+    bottom: calc(14px + var(--sa-b));
+    z-index: 3;
+  }
+  .app .stage { padding-bottom: calc(76px + 24px + var(--sa-b)); }
+  /* Vzduch pod obsahem si od téhle vlny drží plocha odsazením, takže
+     rozpěrka pod posledním prvkem by ho počítala podruhé: naměřeno 48
+     bodů místo 24. Na stole rozpěrka zůstává, tam lišta v toku stojí. */
+  .app .stage::after { display: none; }
+}
+
 /* Vzduch nad lištou, který nezávisí na datech. V galerii je obsah pevný
    a rozestupy ho udrží nad lištou samy, v appce ale seznam roste podle
    toho, kolik mám zakázek. Bez tohohle by při dvaceti klientech medailon

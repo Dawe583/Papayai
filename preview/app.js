@@ -2022,7 +2022,7 @@ window.Etalon = window.Etalon || {};
     document.body.classList.toggle('offline', navigator.onLine === false);
   }
   window.addEventListener('online', function () { sitStav(); rekni('Back online'); });
-  window.addEventListener('offline', function () { sitStav(); rekni('No signal, your data is in the phone'); });
+  window.addEventListener('offline', function () { sitStav(); rekni('No signal, changes wait for the database'); });
 
   // ============================================================
   // NÁLEZY ZVENKU
@@ -2808,20 +2808,70 @@ window.Etalon = window.Etalon || {};
     // stoupnout.
     if (zamek && zamek.classList.contains('on')) mimoDosah(true);
 
-    if (start) {
-      // Zákryt se nerozpouští na místě, odjede jako odcházející karta,
-      // tedy tím samým pohybem, jakým se střídají obrazovky. Volá se to
-      // hned po jdi(), takže první obrazovka pod ním najíždí v tu samou
-      // chvíli: dvě lamely jednoho pohybu, ne dvě animace za sebou.
-      //
-      // Nečeká se tu na nic. Zákryt odchází v okamžiku, kdy je appka
-      // připravená, klidně uprostřed vlastního rozjezdu, protože
-      // načítání, které se nechá dojet, je zdržení a ne informace.
-      //
-      // Pohyb je celý v etalon.css, tady se jen nasadí třída. Uklízí
-      // časovač a ne animationend: ten se neozve, když je pohyb vypnutý.
-      start.classList.add('pryc');
-      setTimeout(function () { if (start.parentNode) start.remove(); }, 380);
+    zavriZakryt();
+  }
+
+  // ============================================================
+  // KDY ZÁKRYT ODEJDE
+  //
+  // Do vlny 12 odcházel vždycky hned a bylo to správně: data ležela
+  // v přístroji, takže pod zákrytem stála hotová appka. Od vlny 13 leží
+  // data jedině v databázi (data.js, oddíl DATA NA DISK UŽ NEJDOU),
+  // takže by zákryt odjel z PRÁZDNÉ obrazovky a člověk by koukal na
+  // nulu, dokud nedoběhne stažení. To není rychlý start, to je rychlé
+  // prázdno.
+  //
+  // Drží se proto přesně tehdy, když je na co čekat: je relace, je
+  // signál a databáze se ještě ani jednou nesrovnala. Bez relace, bez
+  // signálu a v galerii se nedrží vůbec, tedy brány a zkoušky startují
+  // na milisekundu stejně jako dřív.
+  //
+  // STROP JE 2,2 s A NENÍ NA DISKUZI. Načítání, které se nechá dojet, je
+  // zdržení a ne informace: když databáze mlčí, ať se ukáže prázdná
+  // appka a řekne se to jinde, ne aby se člověk díval na kotouč.
+  // ============================================================
+
+  var STROP_ZAKRYTU = 2200;
+
+  function zakrytCeka() {
+    var S = window.Etalon.sklad;
+    if (!S || !S.vazany()) return false;
+    if (navigator.onLine === false) return false;
+    return !S.stav().kdy;
+  }
+
+  function zakrytPryc() {
+    if (!start || start.__odchazi) return;
+    start.__odchazi = true;
+    // Zákryt se nerozpouští na místě, odjede jako odcházející karta,
+    // tedy tím samým pohybem, jakým se střídají obrazovky. První
+    // obrazovka pod ním už stojí, takže jsou to dvě lamely jednoho
+    // pohybu, ne dvě animace za sebou.
+    //
+    // Pohyb je celý v etalon.css, tady se jen nasadí třída. Uklízí
+    // časovač a ne animationend: ten se neozve, když je pohyb vypnutý.
+    start.classList.add('pryc');
+    setTimeout(function () { if (start.parentNode) start.remove(); }, 380);
+  }
+
+  function zavriZakryt() {
+    if (!start) return;
+    if (!zakrytCeka()) { zakrytPryc(); return; }
+
+    var radek = document.getElementById('start-stav');
+    if (radek) radek.textContent = 'Loading your data';
+
+    // Hlídka místo události: sklad o dokončení stažení nikoho neuvědomuje
+    // a přidávat mu kvůli jednomu místu posluchače by byla součástka
+    // navíc. Sto dvacet milisekund je pod prahem, ve kterém se čekání
+    // pozná, a hlídka i tak žije nejvýš dvě vteřiny.
+    var strop = setTimeout(konec, STROP_ZAKRYTU);
+    var hlidka = setInterval(function () { if (!zakrytCeka()) konec(); }, 120);
+
+    function konec() {
+      clearInterval(hlidka);
+      clearTimeout(strop);
+      zakrytPryc();
     }
   }
 

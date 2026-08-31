@@ -230,13 +230,31 @@ window.Etalon = window.Etalon || {};
 
   // Odesílá se nejvýš jednou za tolik, viz zadání kroku 14. Stahuje se
   // řidčeji: cizí změna smí přijít o pár minut později, moje vlastní ne.
-  var TIK = 30000;
+  //
+  // TŘI VTEŘINY, NE TŘICET, OD VLNY 13. Do vlny 12 měla appka vlastní
+  // kopii dat na disku, takže třicetivteřinové okno nic neohrožovalo:
+  // co se nestihlo odeslat, leželo v IndexedDB a odešlo příště. Od
+  // vlny 13 je jediná trvalá kopie databáze, a nezavřená karta je
+  // jediné, co drží změnu naživu. Tik se proto zkrátil na nejmenší
+  // hodnotu, která ještě dovolí psát: kdo píše do políčka, uloží za
+  // sezení desítky změn a každá by jinak byla jeden požadavek.
+  //
+  // Fronta se stejně slévá: tik odešle, co v ní právě stojí, tedy
+  // rychlé psaní skončí jedním požadavkem za tři vteřiny, ne jedním
+  // za písmeno. Kdyby se šlo ještě níž, začne se posílat půl věty.
+  var TIK = 3000;
   var STAHOVAT_PO = 300000;
 
-  // Klíč zálohy před stažením databáze dolů. Přesně stejný vzor jako
-  // etalon-osivo-zaloha z migrace 8 v data.js: vlastní klíč, mimo data,
-  // aby nešel se zálohou ven a aby ho nepřepsala jiná záchrana.
-  var KLIC_ZALOHA = 'etalon-sklad-zaloha';
+  // Záloha před stažením databáze dolů. Do vlny 12 ležela v localStorage
+  // pod etalon-sklad-zaloha. Od vlny 13 na disk obsah nesmí, a záloha
+  // celého přístroje je obsah ze všeho nejvíc, takže bydlí v paměti
+  // okna a s oknem zmizí.
+  //
+  // Slib obrazovky se tím zkrátil, ne zrušil: couvnout jde do konce
+  // sezení, ne po restartu. Je to poctivá cena za to, že po appce
+  // nezůstane na disku ani jeden zákazník, a hlavně: to, co se stažením
+  // přepisuje, přišlo z databáze, takže původní stav je pořád nahoře.
+  var zalohaVPameti = null;
 
   // ============================================================
   // NÁŘADÍ NA TVARY
@@ -1166,16 +1184,23 @@ window.Etalon = window.Etalon || {};
     if (!poSiti() || navigator.onLine === false) return Promise.resolve(null);
 
     var doma = vPristroji();
+
+    // OD VLNY 13 SE PTÁ, JEN KDYŽ JE OPRAVDU O ČEM. Přístroj po startu
+    // nedrží nic (data.js, oddíl DATA NA DISK UŽ NEJDOU), takže volba
+    // "co s místní kopií" se skoro vždy nemá čeho týkat: žádná místní
+    // kopie není. Ptát se na ni při každém spuštění by byla otázka bez
+    // obsahu, a nejhorší odpověď na ni, tedy Odeslat přístroj nahoru,
+    // by databázi přepsala prázdnem.
+    //
+    // Prázdný přístroj se proto rovnou stáhne. Je to bezpečné z definice:
+    // stahuje se do prázdna, tedy není co přepsat.
+    if (!doma) {
+      return stahni(true).then(function () { return null; }, function () { return null; });
+    }
+
     return poRade(d.KOLEKCE_NAHORU, function (t) { return spocitej(t); })
       .then(function (pocty) {
         var nahore = pocty.reduce(function (a, b) { return a + b; }, 0);
-        if (!nahore && !doma) {
-          // Obojí prázdné. Není o čem rozhodovat, jen se to zapíše, aby
-          // se pravidelné srovnávání rozjelo.
-          d.stinZnovu();
-          d.skladZapis(new Date().toISOString(), '');
-          return null;
-        }
         return { nahore: nahore, vPristroji: doma, kdy: '' };
       }, function () { return null; });
   }
@@ -1247,10 +1272,10 @@ window.Etalon = window.Etalon || {};
     });
   }
 
-  /** Stáhnout databázi dolů. PŘED tím se ukládá záloha celého přístroje
-      do localStorage pod etalon-sklad-zaloha, přesně jako to dělá migrace
-      osiva pod klíčem etalon-osivo-zaloha: obrazovka slibuje, že nikomu
-      nezmizí místní data, a slib bez zálohy je jen věta.
+  /** Stáhnout databázi dolů. PŘED tím se odkládá záloha celého přístroje
+      do paměti okna, přesně jako to dělá migrace osiva na polici
+      v data.js: obrazovka slibuje, že nikomu nezmizí místní data, a slib
+      bez zálohy je jen věta.
 
       Nahrazují se JEN kolekce, které jdou nahoru, plus firemní nastavení
       a lidé. Nastavení přístroje, snímek z GitHubu a vzhled zůstávají:
@@ -1263,13 +1288,13 @@ window.Etalon = window.Etalon || {};
     }
 
     try {
-      localStorage.setItem(KLIC_ZALOHA, JSON.stringify({
+      zalohaVPameti = {
         kdy: new Date().toISOString(),
         duvod: 'stažení databáze dolů při prvním srovnání',
         data: JSON.parse(d.export())
-      }));
+      };
     } catch (e) {
-      // Plné nebo nedostupné úložiště. Zálohu neuložit A PŘESTO přepsat
+      // Vlastní data se nepovedlo přečíst. Zálohu nemít A PŘESTO přepsat
       // data by byl přesně ten slib, který obrazovka dát nesmí, takže se
       // stažení zastaví a řekne se to.
       return Promise.resolve({ stazeno: 0,
@@ -1317,9 +1342,7 @@ window.Etalon = window.Etalon || {};
       Prázdný text znamená, že žádná záloha není. */
   function zaloha() {
     try {
-      var s = localStorage.getItem(KLIC_ZALOHA);
-      if (!s) return { kdy: '', text: '' };
-      var x = JSON.parse(s);
+      var x = zalohaVPameti;
       if (!x || !x.data) return { kdy: '', text: '' };
       return { kdy: retez(x.kdy), text: JSON.stringify(x.data) };
     } catch (e) { return { kdy: '', text: '' }; }
@@ -1367,17 +1390,43 @@ window.Etalon = window.Etalon || {};
   // musí být nahoře hned, cizí smí přijít o pár minut později, a jedenáct
   // dotazů každou půlminutu je zbytečný nápor.
   //
-  // NEROZBĚHNE SE, DOKUD SE PRVNÍ SROVNÁNÍ NEROZHODNE. Značka kdy je
-  // prázdná, dokud si člověk nevybere jednu ze tří cest, a bez ní se
-  // neodesílá ani nestahuje nic. Je to podmínka z kroku 16: bez volby
-  // nesmí odejít ani řádek.
+  // ROZBĚHNE SE STAŽENÍM. Značka kdy je po každém spuštění prázdná,
+  // protože od vlny 13 nepřežije restart nic. Prázdná značka proto
+  // neznamená "čekej na volbu", ale "stáhni si databázi". Podmínka
+  // z kroku 16, tedy že bez volby nesmí odejít ani řádek, platí dál:
+  // odesílá se pořád až po tom, co se stáhlo, a stažení do prázdna
+  // nemá co přepsat.
   // ============================================================
+
+  /* PRVNÍ STAŽENÍ PO SPUŠTĚNÍ, OD VLNY 13. Do vlny 12 značka kdy přežila
+     restart v místní kopii dat, takže se první srovnání rozhodovalo
+     jednou za život přístroje. Od vlny 13 na disku nic není, značka je
+     po každém spuštění prázdná, a kdyby tik na prázdnou značku dál jen
+     mlčky couval, appka by se nesrovnala nikdy a ukazovala by prázdno.
+
+     Stahuje se do prázdného přístroje, takže není co přepsat a není se
+     na co ptát. Když stažení spadne, závora se pustí a příští tik to
+     zkusí znovu; opakuje se to potichu, protože jediná porucha, kterou
+     to může potkat, je síť, a tu appka hlásí jinde. */
+  var prvniBezi = false;
+
+  function prvniStazeni() {
+    if (prvniBezi) return;
+    prvniBezi = true;
+    bezi = true;
+    var pusti = function () { bezi = false; prvniBezi = false; };
+    stahni(true).then(pusti, pusti);
+  }
 
   function tik() {
     var d = D();
     if (!d || bezi || !vazany()) return;
+    // Dokud nedoběhl pripoj(), se skladem se nezačíná: rozehraná
+    // záchrana staré místní kopie by se stažením potkala a jedna
+    // z nich by tu druhou přepsala.
+    if (d.usazeno && !d.usazeno()) return;
     if (!poSiti() || navigator.onLine === false) return;
-    if (!d.skladStav().kdy) return;
+    if (!d.skladStav().kdy) { prvniStazeni(); return; }
     if (d.fronta().length) { srovnej(); return; }
     if (Date.now() - posledniStazeni <= STAHOVAT_PO) return;
     // Samotné stažení si závoru musí nasadit samo: srovnej() ji drží,
@@ -1389,16 +1438,19 @@ window.Etalon = window.Etalon || {};
   setInterval(tik, TIK);
   window.addEventListener('online', function () { setTimeout(tik, 1200); });
 
-  // Při spuštění appky, ale ne v tu vteřinu, co se načte skript. Dvě a půl
-  // vteřiny je záměrné zdržení: než se tik poprvé ozve, musí doběhnout
-  // pripoj() v data.js (jinak by se odesílalo z rychlého startu nad
-  // localStorage, ne z autoritativní IndexedDB) a obnovRelaci() v app.js
-  // (jinak by první dotaz šel s vypršelým tokenem a stál jedno kolo
-  // navíc). Ani jedno z toho se nedá odchytit událostí, tak se to čeká;
-  // je to jediné místo v tomhle souboru, kde se čeká na čas a ne na děj,
-  // a stojí to za to, protože chyba se tu projeví jen zdržením o půl
-  // minuty, ne ztrátou dat.
-  setTimeout(tik, 2500);
+  // Při spuštění appky, a od vlny 13 co nejdřív. Do vlny 12 se tu čekalo
+  // dvě a půl vteřiny naslepo, protože doběhnutí pripoj() a obnovRelaci()
+  // nešlo odchytit událostí. Na pripoj() se teď dá zeptat (d.usazeno()),
+  // takže se hádat nemusí; zbývá obnovRelaci(), a to je jediný důvod,
+  // proč se vůbec ještě čeká.
+  //
+  // ŠEST SET MILISEKUND, NE DVĚ A PŮL VTEŘINY. Do vlny 12 měl přístroj
+  // vlastní kopii dat, takže se během čekání kreslila appka plná zakázek
+  // a na stažení nikdo nekoukal. Od vlny 13 je do prvního stažení appka
+  // PRÁZDNÁ, a dvě a půl vteřiny prázdné obrazovky je vada, ne opatrnost.
+  // Když se první pokus netrefí do obnovené relace, tik za tři vteřiny
+  // to zkusí znovu a nic se neztratí.
+  setTimeout(tik, 600);
 
   window.Etalon.sklad = {
     // stav
@@ -1416,7 +1468,7 @@ window.Etalon = window.Etalon || {};
     odesli: odesli, stahni: stahni, srovnej: srovnej,
     // první srovnání
     prvniNabidka: prvniNabidka, odesliVse: odesliVse, stahniVse: stahniVse,
-    nechejByt: nechejByt, zaloha: zaloha, KLIC_ZALOHA: KLIC_ZALOHA,
+    nechejByt: nechejByt, zaloha: zaloha,
     // doklady
     cisloFaktury: cisloFaktury
   };

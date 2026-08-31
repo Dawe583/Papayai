@@ -782,9 +782,20 @@ const ZMER = async (vstup) => {
       if (z.radius && z.radius !== '0px' && (z.kryje || z.hranice || z.stin)) {
         // Pilulka a kruh jsou v doktríně jedna hodnota, ne dvě: rádius
         // rovný polovině kratší strany je tvar, ne stupeň zaoblení.
+        //
+        // MĚŘÍ SE VLASTNÍ KRABICE PRVKU, NE OŘÍZNUTÝ PRŮNIK. Tvar prvku
+        // je jeho vlastnost a nemění se tím, kolik z něj právě kouká nad
+        // ohybem. Do vlny 13 se sem dosazovalo w a h z průniku, takže
+        // tlačítko 68 na 44 s rádiem 12 se v tom kroku rolování, ve
+        // kterém z něj bylo vidět posledních 16 bodů, počítalo jako
+        // pilulka: 12 >= 16/2 - 0,5. Metrika pak nezávisela na kresbě,
+        // ale na tom, kde se zastavilo rolování, a stačilo změnit
+        // odsazení plochy, aby se rádiusy Reportu na 402 "zhoršily"
+        // z 2 na 3, aniž by se v CSS hnul jediný řádek.
+        const vw = vlastni.width, vh = vlastni.height;
         const nej = Math.max(...(z.radius.match(/[\d.]+/g) || ['0']).map(Number));
-        radiusy.set(nej >= Math.min(w, h) / 2 - 0.5 ? 'pilulka' : z.radius,
-          (radiusy.get(nej >= Math.min(w, h) / 2 - 0.5 ? 'pilulka' : z.radius) || 0) + 1);
+        const jmeno = nej >= Math.min(vw, vh) / 2 - 0.5 ? 'pilulka' : z.radius;
+        radiusy.set(jmeno, (radiusy.get(jmeno) || 0) + 1);
       }
       if (z.stin) stiny.set(z.stin, (stiny.get(z.stin) || 0) + 1);
     }

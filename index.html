@@ -163,7 +163,7 @@
 .skin-noc { color-scheme: dark; }
 :root, .skin-den {
   --material-plna: #ffffff;                      
---material-prusvit: rgba(255, 255, 255, 0.16);
+--material-prusvit: rgba(255, 255, 255, 0.04);
 --obsah-plna: transparent;
   --material: var(--material-plna);
 --material-hrana-hore: rgba(255, 255, 255, 0.85);
@@ -181,7 +181,7 @@
 }
 .skin-noc {
   --material-plna: #18181b;                      
-  --material-prusvit: rgba(22, 24, 34, 0.20);
+  --material-prusvit: rgba(22, 24, 34, 0.06);
   --obsah-plna: transparent;
   --material: var(--material-plna);
   --material-hrana-hore: rgba(255, 255, 255, 0.22);
@@ -198,8 +198,8 @@
 --znacka: #ffb703;
 }
 :root {
---material-rozostreni: blur(14px) saturate(200%) brightness(1.02);
---material-stin: 0 2px 8px rgba(15, 23, 42, 0.06), 0 12px 40px rgba(15, 23, 42, 0.10);
+--material-rozostreni: blur(20px) saturate(200%) brightness(1.02);
+--material-stin: 0 1px 4px rgba(15, 23, 42, 0.04), 0 8px 28px rgba(15, 23, 42, 0.07);
 --r-sklo: 24px;
 }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
@@ -1921,6 +1921,17 @@ font-size: var(--t3);
   transform-origin: left center;
   animation: rytina var(--t-lamela, 0.28s) var(--ease)
              calc(var(--probuzeni) + var(--t-radek, 32ms) * 2) both;
+}
+.start.probouzeni .start-stav {
+  display: block;
+  min-height: 16px;
+  margin-top: var(--s2);
+  width: 220px;
+  text-align: center;
+  font-size: var(--t6);
+  line-height: 16px;
+  color: var(--ink-3);
+  animation: najezd var(--t-lamela, 0.28s) var(--ease) 0.6s both;
 }
 .start.probouzeni.pryc {
   animation: odchod var(--t-prichod, 0.225s) var(--ease) both;
@@ -5385,6 +5396,18 @@ overflow-x: clip;
 overscroll-behavior: contain;
 }
 .app .stage::-webkit-scrollbar { display: none; }
+@media (max-width: 899.98px) {
+  .app .screen { position: relative; }
+  .app .screen > .dock {
+    position: absolute;
+    left: calc(var(--pad-x) + var(--sa-l));
+    right: calc(var(--pad-x) + var(--sa-r));
+    bottom: calc(14px + var(--sa-b));
+    z-index: 3;
+  }
+  .app .stage { padding-bottom: calc(76px + 24px + var(--sa-b)); }
+.app .stage::after { display: none; }
+}
 .app .stage::after { content: ""; display: block; flex: none; height: 24px; }
 .view.on > .screen { animation: none; }
 .view.on > .screen > .stage {
@@ -5767,10 +5790,18 @@ body.app .view > .screen > .stage > .deska-bok { margin-right: 0; }
 .s-uvod .znak {
     display: block;
     flex: none;
-    width: 56px;
-    height: 56px;
+    width: 72px;
+    height: 72px;
     background: var(--logo-svg) center / contain no-repeat;
   }
+.s-uvod .uvitani {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .s-uvod .uvitani .title { margin-bottom: 0; }
+  .s-uvod .uvitani .txt { max-width: 30ch; }
 .s-uvod .q-kroky { width: 100%; }
 .s-uvod .pole + .pole { margin-top: var(--s2); }
 .s-prehled .cisla { flex-wrap: wrap; row-gap: var(--s3); }
@@ -6612,7 +6643,41 @@ max-width: var(--mera-text);
     line-height: 1.45;
     color: var(--ink-3);
   }
-.s-kalendar .kal-prepinac .q-btn.holy { padding-left: 16px; padding-right: 16px; }
+.s-kalendar .kal-hlava {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+  }
+  .s-kalendar .kal-titulek {
+    grid-column: 2;
+    text-align: center;
+    white-space: nowrap;
+    font-size: var(--t3);
+    line-height: var(--t3-lh);
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+  .s-kalendar .kal-rok { color: var(--ink-3); }
+.s-kalendar .kal-sipka {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: var(--t3);
+    line-height: 1;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color var(--t-stav, 0.15s) var(--ease),
+                color var(--t-stav, 0.15s) var(--ease);
+  }
+  .s-kalendar .kal-sipka:is(.stisk, :active) { background: var(--vrstva-plna); color: var(--ink); }
+  .s-kalendar .kal-prepinac .q-btn.holy { padding-left: 16px; padding-right: 16px; }
 .s-kalendar .kal-hlavicka,
   .s-kalendar .kal-dny {
     display: grid;
@@ -6622,29 +6687,45 @@ grid-template-columns: repeat(7, minmax(48px, 1fr));
     max-width: 560px;
   }
 .s-kalendar .kal-dny { margin-top: var(--s1); }
-.s-kalendar { --kal-vlevo: 8px; }
+.s-kalendar { --kal-vlevo: 0px; }
 .s-kalendar .kal-dny .q-den,
   .s-kalendar .kal-dny .q-den.mimo {
     width: auto;
     height: 44px;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
     gap: 3px;
-    padding: 0 0 0 var(--kal-vlevo);
+    padding: 0;
     min-height: 52px;
   }
-.s-kalendar .kal-dny .q-den.dnes { padding-left: calc(var(--kal-vlevo) - var(--w-s)); }
+.s-kalendar .kal-dny .q-den.dnes { padding-left: 0; border: 0; }
+  .s-kalendar .kal-dny .q-den.dnes .kal-cislo {
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 var(--w-s) var(--ink-2);
+  }
+.s-kalendar .kal-dny .q-den[aria-selected="true"] { background: none; color: inherit; }
+  .s-kalendar .kal-dny .q-den[aria-selected="true"] .kal-cislo {
+    border-radius: 50%;
+    background: var(--akcent);
+    color: var(--akcent-tuz);
+    box-shadow: none;
+  }
 .s-kalendar .kal-hlavicka > span {
-    justify-items: start;
-    padding-left: var(--kal-vlevo);
+    justify-items: center;
+    text-align: center;
+    padding-left: 0;
   }
 .s-kalendar .kal-cislo {
     font-size: var(--t6);
-    line-height: 1;
     font-variant-numeric: tabular-nums;
     color: inherit;
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    text-align: center;
   }
 .s-kalendar .kal-tecky {
     display: inline-flex;
@@ -7726,11 +7807,11 @@ font-size: 8pt;
 <div class="screen s-uvod">
     <div class="stage">
 
-      <i class="znak mt3"></i>
-
-      <div class="title mt3">Papayai</div>
-
-      <div class="txt dim mt2">Jobs, money and runway. Data stay in the phone.</div>
+      <div class="uvitani mt4">
+        <i class="znak"></i>
+        <div class="title mt3">Papayai</div>
+        <div class="txt dim mt2">Jobs, money and runway for the whole team, in one shared place.</div>
+      </div>
 
       <!-- Schody. Krok Gesta je hotový, jakmile je obrazovka vidět: číst
            se dá bez zápisu. Krok Čísla je rozdělaný a Start čeká, dokud
@@ -10192,16 +10273,10 @@ font-size: 8pt;
            oddíl 2): měsíc a rok vlevo jako hlavní čtení, šipky a Today
            vpravo u něj, .ics vpravo dole v boku. Nic neplave uprostřed
            ničeho. -->
-      <div class="hstack between kal-hlava">
-        <div class="hstack">
-          <button class="q-btn tichy" type="button" data-akce="predchozi" aria-label="Previous month">‹</button>
-          <div class="title" style="margin-bottom: 0">
-            <span data-p="mesic"></span>
-            <span class="sub muted" data-p="rok"></span>
-          </div>
-          <button class="q-btn tichy" type="button" data-akce="dalsi" aria-label="Next month">›</button>
-        </div>
-        <button class="q-btn holy" type="button" data-akce="dnes">Today</button>
+      <div class="kal-hlava">
+        <button class="kal-sipka" type="button" data-akce="predchozi" aria-label="Previous month">‹</button>
+        <h2 class="kal-titulek"><span data-p="mesic"></span> <span class="kal-rok" data-p="rok"></span></h2>
+        <button class="kal-sipka" type="button" data-akce="dalsi" aria-label="Next month">›</button>
       </div>
 
       <!-- Měsíční mřížka: hlavičku dnů i pole dnů píše modul. Ukázka
@@ -10221,8 +10296,9 @@ font-size: 8pt;
 
       <!-- Export do telefonního kalendáře. Celý viditelný měsíc jako
            celodenní VEVENTy, UID složené z druhu a id zdrojového řádku. -->
-      <div class="center mt4">
-        <button class="pill solid" type="button" data-akce="ics">Download .ics</button>
+      <div class="center mt3">
+        <button class="q-btn holy" type="button" data-akce="dnes">Today</button>
+        <button class="q-btn holy" type="button" data-akce="ics">Download .ics</button>
       </div>
 
       <!-- BOK 1: nejbližších pět událostí ze všech měsíců. Na desce
@@ -12893,9 +12969,9 @@ __|</pre>
           </div>
 
           <!-- Slib o záloze tu stojí schválně a sklad ho drží: stažení
-               dolů uloží celý přístroj do localStorage pod klíč
-               etalon-sklad-zaloha DŘÍV, než cokoli přepíše, a když se
-               záloha uložit nepovede, nestáhne se nic. -->
+               dolů odloží celý přístroj do paměti okna DŘÍV, než cokoli
+               přepíše, a když se záloha udělat nepovede, nestáhne se nic.
+               Na disk od vlny 13 nesmí, je to obsah. -->
           <div class="pod mt1" data-p="srovPod">Pulling down saves a backup of the
             device first, so it can be undone. Sending up overwrites rows
             with the same id and pulls the rest of the database down.</div>
@@ -12917,7 +12993,7 @@ __|</pre>
              se zrušit zvlášť. Supabase odhlášení přijme a obnovovací
              token zneplatní, takže se slibuje obojí. -->
         <div class="pod mt1">Deletes the sign in from this device and ends it on
-          the server. Notes, jobs and money stay in the device.</div>
+          the server. Notes, jobs and money stay in the shared database.</div>
 
       </div>
 
@@ -12945,15 +13021,17 @@ __|</pre>
 
       <div data-p="pocty"></div>
 
-      <!-- Velikost zálohy. Hlavička nese jméno a hodnotu, pruh podíl na
-           rozpočtu úložiště. Čísla dopisuje kresliData, opis je tvar. -->
+      <!-- Velikost dat. Hlavička nese jméno a hodnotu, pruh podíl na
+           jednom celém přenosu do databáze a zpátky; do vlny 12 to byl
+           podíl na rozpočtu localStorage, jenže tam už databáze neleží.
+           Čísla dopisuje kresliData, opis je tvar. -->
       <div class="mt3">
         <div class="q-pruh-hlava">
           <span>Backup size</span>
           <span class="hodnota" data-p="zalohaVelikost"></span>
         </div>
         <div class="q-pruh" data-p="zalohaPruh" role="img"
-             aria-label="Share of the storage budget">
+             aria-label="Share of one full sync">
           <i class="dil" style="--hodnota: 0%"></i>
         </div>
       </div>
@@ -13001,10 +13079,11 @@ __|</pre>
             <td class="muted">invoice export</td>
           </tr>
           <!-- Záloha, kterou si udělalo stažení databáze dolů při prvním
-               srovnání (preview/sklad.js, klíč etalon-sklad-zaloha).
-               Řádek je ve znamení SKRYTÝ a 50-system.js ho odkrývá jedině
-               tehdy, když ta záloha v přístroji doopravdy leží: nabídnout
-               návrat k něčemu, co není, je horší než ten návrat nemít. -->
+               srovnání (preview/sklad.js, zalohaVPameti). Řádek je ve
+               znamení SKRYTÝ a 50-system.js ho odkrývá jedině tehdy, když
+               ta záloha doopravdy leží: nabídnout návrat k něčemu, co
+               není, je horší než ten návrat nemít. Od vlny 13 leží
+               v paměti okna, takže se zavřením karty řádek zase zmizí. -->
           <tr data-akce="skladZaloha" data-p="skladZaloha" hidden>
             <td>Device before the download</td>
             <td class="muted" data-p="skladZalohaKdy"></td>
@@ -13250,7 +13329,7 @@ __|</pre>
                jednoho ze tří, ne tři nezávislé přepínače. Řádky dosazuje
                radkyLidi v 50-system.js, tenhle opis je tvar pro galerii. -->
           <div class="list tight" data-p="lide"></div>
-          <div class="txt dim mt1">The profile says whose work is whose. Data stay in this device.</div>
+          <div class="txt dim mt1">The profile says whose work is whose. Data live in the shared database.</div>
           </div>
         </div>
       </div>
@@ -13685,9 +13764,10 @@ __|</pre>
       <div class="txt dim mt1" data-p="soukrDatum">Last updated August 26, 2026.</div>
 
       <div class="txt odstavec mt2">Papayai is a workbench for one small team.
-        It runs in the device and keeps a copy of the team's records in one
-        Supabase project. This page says what leaves the device, what never
-        does, how long it is kept and how to have it deleted.</div>
+        The team's records live in one Supabase project and nowhere else: the
+        app draws them, it does not keep them. This page says what leaves the
+        device, what stays behind, how long it is kept and how to have it
+        deleted.</div>
 
       <!-- BOK. Čtyři řádky, na které se lidé ptají první, a zároveň
            JEDINÝ důvod, proč tahle obrazovka na stole nezůstane
@@ -13706,7 +13786,7 @@ __|</pre>
         <span class="lbl">In short</span>
         <div class="list tight mt1">
           <div class="row"><span class="k">To Supabase</span><span class="v">Account, records</span></div>
-          <div class="row"><span class="k">In the device</span><span class="v">Settings, tokens</span></div>
+          <div class="row"><span class="k">In the device</span><span class="v">Skin, tokens</span></div>
           <div class="row"><span class="k">Tracking</span><span class="v">None</span></div>
           <div class="row"><span class="k">Deletion</span><span class="v">david@dsak.tech</span></div>
         </div>
@@ -13732,31 +13812,43 @@ __|</pre>
           your GitHub handle. Whatever you type into a client, a note or
           a proposal goes up with it, including names, addresses and free
           text about people outside the team.</div>
-        <div class="txt odstavec mt2">Nothing else. The device half of
-          Settings, the GitHub token and the Automation connection stay
-          behind on purpose and the app has no code that would send them.</div>
+        <div class="txt odstavec mt2">Nothing else. The GitHub token, the
+          Automation connection and the skin stay behind on purpose and the
+          app has no code that would send them.</div>
+        <div class="txt odstavec mt2">Everything you type goes up. There is
+          no draft that waits on the device for a better moment: the app
+          holds a change in memory for a few seconds, sends it, and forgets
+          it. Close the tab in those few seconds and the change is gone,
+          because there is nowhere on the device it could have waited.</div>
       </div>
 
       <!-- ============================================================
            CO ZŮSTÁVÁ V PŘÍSTROJI
+           Oddíl se od vlny 13 čte obráceně než dřív: dřív vyjmenovával,
+           co všechno appka drží u sebe, dneska vyjmenovává těch pár
+           věcí, které u sebe drží ještě pořád. Věty jsou změřené nad
+           kódem, ne opsané, viz hlavičku souboru.
            ============================================================ -->
       <div class="mt4">
-        <span class="lbl">What never leaves this device</span>
-        <div class="txt odstavec mt2">The app keeps its own copy of
-          everything in IndexedDB, in a database named etalon, and mirrors it
-          into localStorage under eight keys: the working data, the session,
-          the GitHub tokens, how often each command is used, and four
-          backups written before a data migration.</div>
-        <div class="txt odstavec mt2">The GitHub token is one of those keys.
-          It is stored per person, it goes only to GitHub, and it is never
-          written back out to the screen, not even shortened.</div>
-        <div class="txt odstavec mt2">The Automation connection, that is the
-          project address and its key, is typed in Settings and stays in the
-          device with the rest of the device settings: the skin, sound,
-          locks, dock slots and which modules are switched on.</div>
+        <span class="lbl">What stays on this device</span>
+        <div class="txt odstavec mt2">No client, no job, no note and no
+          amount. The records are not copied to the disk of this device at
+          all: they are read from the database when the app starts and they
+          are written back to it as you work. Clear the site data and you
+          lose nothing, because there was nothing to lose.</div>
+        <div class="txt odstavec mt2">Four things stay behind, and none of
+          them is your work: the sign in session, the GitHub token, how
+          often each command is used, and the skin together with the flag
+          that says you have seen the tour.</div>
+        <div class="txt odstavec mt2">The GitHub token is stored per person,
+          it goes only to GitHub, and it is never written back out to the
+          screen, not even shortened. The Automation connection, that is the
+          project address and its key, is typed in Settings and stays with
+          the company settings in the database.</div>
         <div class="txt odstavec mt2">Signing out deletes the session from
           this device before it even asks the server, so the promise holds
-          with a dead network. It does not touch the copy in Supabase.</div>
+          with a dead network. It does not touch the records in
+          Supabase.</div>
       </div>
 
       <!-- ============================================================
@@ -13814,9 +13906,9 @@ __|</pre>
           that the other devices learn the record is gone. It is not erased
           on its own and it stays until someone erases it in the database.</div>
         <div class="txt odstavec mt2">Nothing else expires by itself. The
-          records stay for as long as the account does. Clearing the site
-          data, or deleting the app, wipes the copy in the device and leaves
-          the copy in Supabase where it is.</div>
+          records stay for as long as the workspace does. Clearing the site
+          data, or deleting the app, takes the session and the skin with it
+          and leaves the records in Supabase untouched.</div>
       </div>
 
       <!-- ============================================================
@@ -15572,6 +15664,7 @@ __|</pre>
     <i class="rule"></i>
     <i class="start-pas"></i>
   </div>
+  <span class="start-stav" id="start-stav"></span>
 </div>
 <script>
 window.Etalon = window.Etalon || {};
@@ -15863,8 +15956,29 @@ function zLocalStorage() {
       return syrove ? JSON.parse(syrove) : null;
     } catch (e) { return null; }
   }
-function doLocalStorage(data) {
-    try { localStorage.setItem(KLIC, JSON.stringify(data)); } catch (e) {}
+var KLIC_ZARIZENI = KLIC + '-zarizeni';
+var ZARIZENI_KLICE = ['skin', 'uvidel'];
+function doZarizeni(data) {
+    try {
+      var x = {};
+      var n = (data && data.nastaveni) || {};
+      ZARIZENI_KLICE.forEach(function (k) { if (n[k] !== undefined) x[k] = n[k]; });
+      localStorage.setItem(KLIC_ZARIZENI, JSON.stringify(x));
+    } catch (e) {}
+  }
+function zeZarizeni() {
+    try {
+      var syrove = localStorage.getItem(KLIC_ZARIZENI);
+      return syrove ? JSON.parse(syrove) : null;
+    } catch (e) { return null; }
+  }
+var POLICE = {};
+function odloz(klic, x) { POLICE[klic] = x; }
+function zPolice(klic) { return klic ? POLICE[klic] : POLICE; }
+function vyzvedniAZahod() {
+    var stara = zLocalStorage();
+    try { localStorage.removeItem(KLIC); } catch (e) {}
+    return stara;
   }
 var MIGRACE = {
 2: function (x) {
@@ -15948,10 +16062,7 @@ if (Array.isArray(x.zaznamy)) {
 if (smazano) {
         zaloha.kdy = new Date().toISOString();
         zaloha.smazano = smazano;
-        try {
-          localStorage.setItem('etalon-osivo-zaloha', JSON.stringify(zaloha));
-        } catch (e) {
-}
+        odloz('osivo', zaloha);
       }
       return x;
     },
@@ -15993,25 +16104,19 @@ zaloha.zakazky.push({
         });
       });
 if (zaloha.zakazky.length) {
-        try {
-          localStorage.setItem('etalon-cenatyp-zaloha', JSON.stringify(zaloha));
-        } catch (e) {
-}
+        odloz('cenatyp', zaloha);
       }
       return x;
     },
 10: function (x) {
       var zaznamy = Array.isArray(x.zaznamy) ? x.zaznamy : [];
       if (zaznamy.length) {
-        try {
-          localStorage.setItem('etalon-hodiny-zaloha', JSON.stringify({
-            kdy: new Date().toISOString(),
-            smazano: zaznamy.length,
-            tydenniStrop: (x.nastaveni && x.nastaveni.tydenniStrop),
-            zaznamy: zaznamy
-          }));
-        } catch (e) {
-}
+        odloz('hodiny', {
+          kdy: new Date().toISOString(),
+          smazano: zaznamy.length,
+          tydenniStrop: (x.nastaveni && x.nastaveni.tydenniStrop),
+          zaznamy: zaznamy
+        });
       }
       delete x.zaznamy;
       if (x.nastaveni && typeof x.nastaveni === 'object') {
@@ -16049,13 +16154,29 @@ function pripoj(hotovo) {
       idb = spojeni;
       ctiIDB(function (data) {
         var x = migruj(data);
-if (x) db = x;
+if (x && kusu(x) > kusu(db)) db = x;
+        if (x) zahodIDB();
 stin = null;
         pripojeno = true;
-        if (!x) uloz();
         hotovo(db);
       });
     });
+  }
+function kusu(x) {
+    if (!x) return -1;
+    var n = 0;
+    Object.keys(x).forEach(function (k) {
+      if (k.charAt(0) === '_') return;
+      if (Object.prototype.toString.call(x[k]) === '[object Array]') n += x[k].length;
+    });
+    return n;
+  }
+function zahodIDB() {
+    if (!idb) return;
+    try {
+      var t = idb.transaction(SKLAD, 'readwrite');
+      t.objectStore(SKLAD).clear();
+    } catch (e) {}
   }
 var zapisOhlasen = false;
 function hlasNezdar(kde, e) {
@@ -16069,10 +16190,7 @@ function hlasNezdar(kde, e) {
 function uloz() {
 clearTimeout(zapisCeka);
     zapisCeka = setTimeout(function () {
-doLocalStorage(db);
-      if (idb && !pisIDB(db, function (e) { hlasNezdar('zápis do IndexedDB', e); })) {
-        hlasNezdar('zápis do IndexedDB', null);
-      }
+doZarizeni(db);
     }, 120);
   }
 function zmen(fn, tise) {
@@ -17897,7 +18015,14 @@ db = migruj(x) || x;
     if (mujSklad && typeof mujSklad === 'object') db._sklad = mujSklad;
     zmen();
   }
-db = migruj(zLocalStorage()) || osivo();
+db = migruj(vyzvedniAZahod()) || osivo();
+  (function () {
+    var z = zeZarizeni();
+    if (!z) return;
+    ZARIZENI_KLICE.forEach(function (k) {
+      if (z[k] !== undefined) db.nastaveni[k] = z[k];
+    });
+  }());
 window.Etalon.data = {
     get db() { return db; },
     FAZE: FAZE, MODULY: MODULY, MESICE: MESICE, MESICE_1: MESICE_1,
@@ -17939,7 +18064,9 @@ novaZakazka: novaZakazka, posunFazi: posunFazi,
     githubUloz: githubUloz, githubSmaz: githubSmaz,
 zmen: zmen, pri: pri, znovu: znovu, vycisti: vycisti,
     uloz: uloz, pripoj: pripoj,
+usazeno: function () { return pripojeno; },
     export: export_, import: import_,
+zPolice: zPolice,
 KOLEKCE_NAHORU: KOLEKCE_NAHORU, FIREMNI: FIREMNI,
     prihlasen: prihlasen, fronta: fronta, frontaUber: frontaUber,
     stinZnovu: stinZnovu, skladStav: skladStav, skladZapis: skladZapis
@@ -18822,9 +18949,9 @@ function U() { return window.Etalon.ucet || null; }
   function D() { return window.Etalon.data || null; }
 var LHUTA = 20000;
 var DAVKA = 200;
-var TIK = 30000;
+var TIK = 3000;
   var STAHOVAT_PO = 300000;
-var KLIC_ZALOHA = 'etalon-sklad-zaloha';
+var zalohaVPameti = null;
 function retez(v) {
     return (v === undefined || v === null) ? '' : String(v);
   }
@@ -19497,14 +19624,12 @@ function prvniNabidka() {
     if (d.skladStav().kdy) return Promise.resolve(null);
     if (!poSiti() || navigator.onLine === false) return Promise.resolve(null);
 var doma = vPristroji();
-    return poRade(d.KOLEKCE_NAHORU, function (t) { return spocitej(t); })
+if (!doma) {
+      return stahni(true).then(function () { return null; }, function () { return null; });
+    }
+return poRade(d.KOLEKCE_NAHORU, function (t) { return spocitej(t); })
       .then(function (pocty) {
         var nahore = pocty.reduce(function (a, b) { return a + b; }, 0);
-        if (!nahore && !doma) {
-d.stinZnovu();
-          d.skladZapis(new Date().toISOString(), '');
-          return null;
-        }
         return { nahore: nahore, vPristroji: doma, kdy: '' };
       }, function () { return null; });
   }
@@ -19568,11 +19693,11 @@ function stahniVse() {
       return Promise.resolve({ stazeno: 0, veta: 'Na server se nedá dosáhnout.' });
     }
 try {
-      localStorage.setItem(KLIC_ZALOHA, JSON.stringify({
+      zalohaVPameti = {
         kdy: new Date().toISOString(),
         duvod: 'stažení databáze dolů při prvním srovnání',
         data: JSON.parse(d.export())
-      }));
+      };
     } catch (e) {
 return Promise.resolve({ stazeno: 0,
         veta: 'Zálohu se nepovedlo uložit, takže se nic nepřepisuje.' });
@@ -19605,9 +19730,7 @@ d.frontaUber(d.fronta().slice());
 function nechejByt() { return true; }
 function zaloha() {
     try {
-      var s = localStorage.getItem(KLIC_ZALOHA);
-      if (!s) return { kdy: '', text: '' };
-      var x = JSON.parse(s);
+      var x = zalohaVPameti;
       if (!x || !x.data) return { kdy: '', text: '' };
       return { kdy: retez(x.kdy), text: JSON.stringify(x.data) };
     } catch (e) { return { kdy: '', text: '' }; }
@@ -19633,11 +19756,20 @@ function cisloFaktury(hotovo) {
         'Vystav ji, až bude signál.');
     });
   }
+var prvniBezi = false;
+function prvniStazeni() {
+    if (prvniBezi) return;
+    prvniBezi = true;
+    bezi = true;
+    var pusti = function () { bezi = false; prvniBezi = false; };
+    stahni(true).then(pusti, pusti);
+  }
 function tik() {
     var d = D();
     if (!d || bezi || !vazany()) return;
+if (d.usazeno && !d.usazeno()) return;
     if (!poSiti() || navigator.onLine === false) return;
-    if (!d.skladStav().kdy) return;
+    if (!d.skladStav().kdy) { prvniStazeni(); return; }
     if (d.fronta().length) { srovnej(); return; }
     if (Date.now() - posledniStazeni <= STAHOVAT_PO) return;
 bezi = true;
@@ -19645,7 +19777,7 @@ bezi = true;
   }
 setInterval(tik, TIK);
   window.addEventListener('online', function () { setTimeout(tik, 1200); });
-setTimeout(tik, 2500);
+setTimeout(tik, 600);
 window.Etalon.sklad = {
 vazany: vazany, poSiti: poSiti, potiz: potiz,
     stav: function () {
@@ -19659,7 +19791,7 @@ vazany: vazany, poSiti: poSiti, potiz: potiz,
     },
 odesli: odesli, stahni: stahni, srovnej: srovnej,
 prvniNabidka: prvniNabidka, odesliVse: odesliVse, stahniVse: stahniVse,
-    nechejByt: nechejByt, zaloha: zaloha, KLIC_ZALOHA: KLIC_ZALOHA,
+    nechejByt: nechejByt, zaloha: zaloha,
 cisloFaktury: cisloFaktury
   };
 }());
@@ -19706,7 +19838,7 @@ function ted() {
       return hotovo(0, 0, 'This build has no database layer.');
     }
 if (!s.vazany()) {
-      return hotovo(0, 0, 'Not signed in. The app keeps working, data stay in this device.');
+      return hotovo(0, 0, 'Not signed in. Sign in to reach the shared database.');
     }
     if (!s.poSiti() || navigator.onLine === false) {
       return hotovo(0, 0, 'No connection to the server. It will run again on its own.');
@@ -30069,7 +30201,7 @@ velikostDo(el);
     stavZalohy(el, skladZ);
 zavriPotvrzeni(el);
   }
-var STROP_ULOZISTE = 5 * 1024 * 1024;
+var STROP_PRENOSU = 5 * 1024 * 1024;
 function bajtuZalohy() {
     var text;
     try { text = D.export(); } catch (e) { return 0; }
@@ -30086,11 +30218,11 @@ function velikostDo(el) {
     var pruh = p(el, 'zalohaPruh');
     if (!pruh) return;
     var dil = pruh.querySelector('.dil');
-var podil = b ? Math.max(1, Math.min(100, Math.round(b / STROP_ULOZISTE * 100))) : 0;
+var podil = b ? Math.max(1, Math.min(100, Math.round(b / STROP_PRENOSU * 100))) : 0;
     if (dil) dil.style.setProperty('--hodnota', podil + '%');
 pruh.classList.toggle('pozor', podil >= 90);
     pruh.setAttribute('aria-label',
-      'Data take ' + kilobajty(b) + ' of five megabytes of storage');
+      'One full sync moves ' + kilobajty(b) + ' of five megabytes');
   }
 function stavZalohy(el, skladZ) {
     var alert = p(el, 'zalohaStav');
@@ -30886,7 +31018,7 @@ function spolecne() {
     var t = tymZvenku();
     if (!t) return '<div class="rule mt4"></div>' +
       '<span class="lbl mt3">Shared, from GitHub</span>' +
-      '<p class="pod mt1">Not collected on this device. The workflow ' +
+      '<p class="pod mt1">Not collected by the app. The workflow ' +
       'that builds it runs outside the app.</p>';
     var radky = t.lide.map(function (c) {
       var clo = D.clovekPodleGh(c.gh);
@@ -37605,7 +37737,7 @@ function sitStav() {
     document.body.classList.toggle('offline', navigator.onLine === false);
   }
   window.addEventListener('online', function () { sitStav(); rekni('Back online'); });
-  window.addEventListener('offline', function () { sitStav(); rekni('No signal, your data is in the phone'); });
+  window.addEventListener('offline', function () { sitStav(); rekni('No signal, changes wait for the database'); });
 var ZVENKU_KDE = '/nalezy.json';
 var ZVENKU_STROP = 5;
 var ZVENKU_STARI = 30;
@@ -38019,9 +38151,32 @@ clearTimeout(zamek.__auto);
 var zacatek = (location.hash || '').replace('#', '').split(':');
     jdi(prvniPohled(prvni, zacatek[0]), zacatek[1]);
 if (zamek && zamek.classList.contains('on')) mimoDosah(true);
-if (start) {
+zavriZakryt();
+  }
+var STROP_ZAKRYTU = 2200;
+function zakrytCeka() {
+    var S = window.Etalon.sklad;
+    if (!S || !S.vazany()) return false;
+    if (navigator.onLine === false) return false;
+    return !S.stav().kdy;
+  }
+function zakrytPryc() {
+    if (!start || start.__odchazi) return;
+    start.__odchazi = true;
 start.classList.add('pryc');
-      setTimeout(function () { if (start.parentNode) start.remove(); }, 380);
+    setTimeout(function () { if (start.parentNode) start.remove(); }, 380);
+  }
+function zavriZakryt() {
+    if (!start) return;
+    if (!zakrytCeka()) { zakrytPryc(); return; }
+var radek = document.getElementById('start-stav');
+    if (radek) radek.textContent = 'Loading your data';
+var strop = setTimeout(konec, STROP_ZAKRYTU);
+    var hlidka = setInterval(function () { if (!zakrytCeka()) konec(); }, 120);
+function konec() {
+      clearInterval(hlidka);
+      clearTimeout(strop);
+      zakrytPryc();
     }
   }
 nabehlo = true;
