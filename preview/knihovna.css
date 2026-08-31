@@ -961,7 +961,14 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
    SVISLÉ ODSAZENÍ Z VLNY 5A (20 nahoře, 24 dole) ZŮSTÁVÁ. O poměr hraje
    nejmenší strana a tou je bok; svislé odsazení se změřilo a na žádné
    z deseti pravidel nesáhlo, takže není důvod cizí rozhodnutí rušit. */
-.q-karta-telo { padding: 20px 8px 24px; flex: 1; }
+/* VODOROVNÉ ODSAZENÍ TĚLA JE NULA OD VLNY 12. Osmička dovnitř měla
+   smysl, dokud karta kreslila hranici: text nesměl sedět na obrysu.
+   Od rozdělení vrstev (etalon.css, oddíl DVĚ VRSTVY SKLA) karta žádný
+   obrys ani výplň nemá, takže z ní byla jen druhá svislice: text na
+   desce začínal na 16 bodech, text v kartě na 24. Naměřeno bránou
+   kompozice na Cash na 402, osy 16, 24 a 78 proti laťce 5 os.
+   Svislé odsazení zůstává, to je rytmus karty, ne odstup od hranice. */
+.q-karta-telo { padding: 20px 0 24px; flex: 1; }
 .q-karta-telo > :last-child { margin-bottom: 0; }
 .q-karta-pata { display: flex; align-items: center; gap: var(--u); padding: 8px 12px; }
 .q-karta-pata.vpravo { justify-content: flex-end; }
@@ -1270,7 +1277,19 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   gap: 12px;
   width: 100%;
   min-height: var(--dotyk);
-  padding: 8px 16px;
+  /* VODOROVNÉ ODSAZENÍ JE NULA OD VLNY 12. Šestnáctka do stran platila,
+     dokud položka ležela v kartě, která kreslila hranici; od rozdělení
+     vrstev (etalon.css, oddíl DVĚ VRSTVY SKLA) hranici nikdo nekreslí
+     a z odsazení zbyla druhá svislice: popisky desky na 16, řádky
+     seznamu na 32. Naměřeno bránou kompozice na Home na 402, deset kusů
+     inkoustu na ose 32 proti laťce 5 os na obrazovku.
+
+     KDE SE ODSAZENÍ HODÍ, ŘEKNE SI O NĚJ SAMA OBRAZOVKA. Mřížka modulů
+     v rozcestníku ho vrací (02-nabidka.html), protože tam položka leží
+     ve skleněné desce, která hranici má.
+
+     ŘÁDEK S OVLADAČEM NA KRAJI JE VÝJIMKA A MÁ VLASTNÍ PRAVIDLO NÍŽ. */
+  padding: 8px 0;
   border: 0;
   background: none;
   color: var(--ink);
@@ -1279,6 +1298,24 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   line-height: var(--t5-lh);
   text-align: left;
 }
+/* ŘÁDEK, KTERÝ ZAČÍNÁ OVLADAČEM, SI ODSAZENÍ NECHÁVÁ, A JE TO MĚŘENÍ,
+   ne výjimka z lenosti. Zaškrtávátko má 20 bodů kresby a cíl dotyku 44
+   si dokresluje pseudoprvkem přes svoje okolí (viz .q-zatrzitko::after).
+   Plocha obrazovky ale od vlny 11 ořezává vodorovně (app.css,
+   overflow-x na .stage), a ořez sedí přesně na okraji obsahu, tedy na
+   16 bodech. Ovladač postavený na tu hranu má tedy vlevo nulu místo
+   dvaadvaceti: naměřeno bránou projdi.js na Promises 32 na 44 bodů,
+   z toho vlevo 10 a vpravo 21.
+
+   Aby cíl vyšel, musí střed ovladače stát nejmíň 22 bodů od ořezu,
+   tedy na 38. Se šestnáctibodovým odsazením stojí na 26 plus 16, tedy
+   na 42, a cíl měří 44 na 44. Text řádku se tím posune na druhou
+   svislici, a to je cena, kterou si tenhle jeden druh řádku zaslouží:
+   cíl dotyku je brána, svislice je rohatka.
+
+   Bez :has() dostane prohlížeč dnešní stav, tedy řádek bez odsazení
+   a cíl 32; není to rozbitá obrazovka, jen těsnější palec. */
+.q-polozka:has(> .q-zatrzitko, > .q-radio, > .chk) { padding-left: 16px; }
 .q-polozka + .q-polozka { border-top: var(--w-s) solid var(--rule-d); }
 .q-polozka.klik { cursor: pointer; }
 .q-polozka.klik.je-najeti { background: var(--dotek); }
@@ -2133,7 +2170,15 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
    a rádius tvaru; sousedi se slepují jako u skupiny tlačítek.
    Vybraný segment nese plochu z --vybrano, ne akcent: je to volba
    pohledu, ne potvrzení, a akcent v appce znamená akci. */
-.q-segmenty { display: inline-flex; border: var(--w-s) solid var(--rule-d); border-radius: var(--r-m); overflow: hidden; }
+/* RÁM JE VNITŘNÍ STÍN, NE BORDER, A JE TO ZAROVNÁNÍ. Border posune
+   obsah o svou tloušťku dovnitř, takže první segment začínal o bod
+   vedle svislice, na které stojí zbytek obrazovky: naměřeno bránou
+   kompozice na Cash na 402 dvojice os 16,0 a 17,0, tedy vzdálenost 1,0
+   bodu, a pravidlo 3 zadání zakazuje dvojice ve vzdálenosti 0,5 az 4,0.
+   Vnitřní stín kreslí tutéž linku a rozvržení se od něj neodsazuje.
+   Recept je týž řetězec jako u .obj a .well, takže bráně kázně elevace
+   nepřibývá nový. */
+.q-segmenty { display: inline-flex; box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); border-radius: var(--r-m); overflow: hidden; }
 .q-segment {
   min-height: var(--dotyk);
   padding: 11px 16px;

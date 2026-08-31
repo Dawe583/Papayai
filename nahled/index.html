@@ -685,7 +685,11 @@
      David chtěl sklo "lehce průhledné" ještě víc (29. srpna), a 0.28 je
      horní hrana toho pásma, ne jeho střed, právě proto, aby text nad
      ním pořád stál nad laťkou check.js (kontrola po změně povinná). */
-  --material-prusvit: rgba(255, 255, 255, 0.28);
+  --material-prusvit: rgba(255, 255, 255, 0.16);
+  /* OBSAHOVÁ VRSTVA NEMÁ VÝPLŇ, VLNA 12. Token tu stojí jako jméno pro
+     to, co se do ní kreslí, tedy nic: karta, bok ani statistika už
+     nejsou vyplněný obdélník. Proč, drží oddíl DVĚ VRSTVY SKLA níž. */
+  --obsah-plna: transparent;
   --material: var(--material-plna);
 
   /* RIM LIGHT, jediný zdroj světla vlevo nahoře pod 35 stupňů
@@ -715,9 +719,17 @@
      Ve Dni 0.10 je stále pozadí, ne plakát: nejsilnější paprsek posune
      kanály o ~25 úrovní v jádru, text plné tuše na tom drží kontrast
      s rezervou (kontrola preview/check.js po změně). */
-  --aurora-a: rgba(96, 165, 250, 0.10);   /* modrá 400 */
-  --aurora-b: rgba(45, 212, 191, 0.08);   /* tealová 400 */
-  --aurora-c: rgba(167, 139, 250, 0.07);  /* fialová 400 */
+  /* KRYTÍ ZVEDNUTÉ VE VLNĚ 12. Sklo se ztenčilo z 0.28 na 0.16 a karty
+     přestaly být deska (viz oddíl DVĚ VRSTVY SKLA), takže je pozadí
+     appky poprvé vidět přes celou obrazovku. Aby to bylo pozadí a ne
+     bílá plocha, potřebuje barvu: 0.10 stačilo pod tlustším sklem,
+     pod tenkým je z něj skoro nic. Strop drží kontrast, ne oko:
+     nejsilnější paprsek posune kanály zhruba o 35 úrovní v jádru
+     a plná tuš na tom drží 15,7:1 (preview/check.js, po každé změně
+     těchhle tří čísel povinné). */
+  --aurora-a: rgba(96, 165, 250, 0.16);   /* modrá 400 */
+  --aurora-b: rgba(45, 212, 191, 0.13);   /* tealová 400 */
+  --aurora-c: rgba(167, 139, 250, 0.11);  /* fialová 400 */
 
   /* ZNAČKOVÁ BARVA, vlna 11. Akcent appky je modrý (MUI primary,
      --akcent výš), tohle je barva PLODU, tedy toho, čemu se appka
@@ -735,7 +747,8 @@
 }
 .skin-noc {
   --material-plna: #18181b;                      /* plocha 1 Noci */
-  --material-prusvit: rgba(22, 24, 34, 0.32);
+  --material-prusvit: rgba(22, 24, 34, 0.20);
+  --obsah-plna: transparent;
   --material: var(--material-plna);
   --material-hrana-hore: rgba(255, 255, 255, 0.22);
   --material-hrana-bok: rgba(255, 255, 255, 0.10);
@@ -767,9 +780,9 @@
   /* Aurora v Noci: hluboká modř a fialová. Na černém OLED podkladu
      musí být barevný dech poznat, ale nesmí se dostat pod tuš jako
      druhý podklad. */
-  --aurora-a: rgba(59, 130, 246, 0.11);   /* modrá 500 */
-  --aurora-b: rgba(139, 92, 246, 0.10);   /* fialová 500 */
-  --aurora-c: rgba(14, 165, 233, 0.08);   /* sky 500 */
+  --aurora-a: rgba(59, 130, 246, 0.17);   /* modrá 500 */
+  --aurora-b: rgba(139, 92, 246, 0.15);   /* fialová 500 */
+  --aurora-c: rgba(14, 165, 233, 0.12);   /* sky 500 */
 
   --znacka: #ffb703;
 }
@@ -834,16 +847,67 @@
    plocha a recept by na kartách nekreslil nic. body .q-karta váží víc,
    takže tint i rám projdou, a přitom pořád prohrávají s body.plochy
    verzí níž i s !important pohyb.css. */
+/* ============================================================
+   DVĚ VRSTVY SKLA, VLNA 12, 31. SRPNA
+
+   DAVIDOVO ZADÁNÍ, doslova: "Liquid Glass udělal opravdu co nejvíce
+   průhledné a pozadí v modu Liquid Glass nebyl žádný obdélník ale
+   normální pozadí pres celou obrazovku na mobilu, aby pozadí
+   nezakrývalo žádný text nebo něco jiného."
+
+   CO BYLO ŠPATNĚ. Do vlny 11 nesl recept skla sedm jmen naráz, tedy
+   plovoucí lištu, dialog a plachtu VEDLE karty, boku a statistiky.
+   Karta a bok ale nejsou plovoucí chrome, jsou to skupiny obsahu, a
+   vyplněný obdélník s rozostřením, rámem a stínem z nich udělal desku,
+   která leží NA pozadí a zakrývá ho. Na Cash se to sešlo do stavu, na
+   který si David stěžoval: karta přes skoro celou obrazovku, v ní
+   druhá karta prázdného stavu, a mezi nimi se z aurory na pozadí
+   nedalo vidět nic. Naměřeno na 402 na 874: skleněných obdélníků
+   v obsahu 4, plocha, kterou zabíraly, 79 procent displeje.
+
+   CO PLATÍ MÍSTO TOHO, a je to totéž, co říká Apple HIG doslova:
+   "Don't use Liquid Glass in the content layer." Sklo je vrstva, která
+   PLAVE NAD obsahem, ne obsah sám.
+
+     PLOVOUCÍ SKLO   .material, lišta, dialog, plachta, paleta.
+                     Tint, rozostření, rám, lesk, stín i odlesk po
+                     hraně. Tohle je jediné, co v appce vypadá jako sklo.
+     OBSAHOVÁ VRSTVA karta, bok, statistika.
+                     Žádná výplň, žádné rozostření, žádný stín. Zbývá
+                     vlasová hranice a zaoblení, tedy skupina, ne deska.
+                     Pozadí appky jde skrz ni beze změny, takže je přes
+                     celou obrazovku jedno a nic nezakrývá.
+
+   TINT PLOVOUCÍHO SKLA KLESL Z 0.28 NA 0.16 ve Dni a z 0.32 na 0.20
+   v Noci. Apple uvádí u Regular materiálu pásmo 10 az 30 procent;
+   vlna 7 sedla na 0.28, tedy horní hranu, protože pod sklem tehdy
+   ležely i karty a text na něm potřeboval oporu. Dneska pod ním leží
+   podklad appky a aurora, tedy plochy bez kresby, takže se dá jít
+   doprostřed pásma. Kontrolu dělá preview/check.js na vykreslených
+   pixelech a je po každé změně těchhle dvou čísel povinná.
+
+   CO SE TÍM ZLEVNILO. backdrop-filter je nejdražší vlastnost v appce
+   (prohlížeč musí napřed zachytit pixely za prvkem do textury a teprve
+   pak filtrovat). Naměřeno na Cash na 402: nosníků s rozostřením 5
+   před, 1 po, tedy jen lišta.
+   ============================================================ */
 .material,
 .app .dock,
 body .q-dialog,
-.sheet.on,
-body .q-karta,
-body .deska-bok,
-body .stats .stat {
+.sheet.on {
   background: var(--material);
   -webkit-backdrop-filter: var(--material-rozostreni);
   backdrop-filter: var(--material-rozostreni);
+}
+/* Obsahová vrstva. Výplň se říká výslovně, protože knihovna.css stojí
+   ve skladbě za etalonem a kartě i boku sází vlastní --plocha-1;
+   bez tohohle řádku by papírová plocha vyhrála a obdélník by zůstal. */
+body .q-karta,
+body .deska-bok,
+body .stats .stat {
+  background: var(--obsah-plna);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 /* Pozice se přidává jen komponentám, které ji nemají: lišta má
    position relative už ve svém pravidle výš, deska plachty je fixed
@@ -907,9 +971,33 @@ body .stats .stat {
    ŘÁDKY S BLEED MARGINEM to přežijí: -10 bodů (app.css, Stavy) sáhne
    do výplně deset a šest jich zbude, takže pilulka najetí zůstává
    uvnitř oblouku rádiusu 24, kvůli čemuž tu výplň vznikla. */
-body .deska-bok { padding: 16px 16px 20px; }
+/* VODOROVNÉ ODSAZENÍ JE NULA, VLNA 12. Skupina nemá nakreslenou
+   hranici, takže od ní není od čeho odsazovat, a šestnáct bodů dovnitř
+   znamenalo druhou svislici: text na desce začínal na 16, text ve
+   skupině na 32. David 31. srpna: "aby vse vypadalo vizualne co
+   nejlepe zarovnane a uhledne". Naměřeno bránou kompozice na 402:
+   Home mělo 10 os, laťka je 5.
+
+   SVISLE ODSAZENÍ ZŮSTÁVÁ, to je rytmus skupiny, ne odstup od hranice. */
+body .deska-bok { padding: 16px 0 20px; }
+/* NA STOLE SI BOK ODSAZENÍ NECHÁVÁ, a je to měření, ne rozmar.
+   Na telefonu drží bok celou šířku obsahu, takže jeho inkoust stojí na
+   téže svislici jako všechno ostatní a nulové odsazení je přesně to,
+   co obrazovku srovná. Na stole bok stojí ve vlastní dráze vedle jiných
+   bloků, a bez odsazení sahal jeho inkoust o šestnáct bodů dál doprava
+   než inkoust zbytku desky: brána kompozice naměřila rozdíl levého
+   a pravého okraje 17 proti 33 bodům na Capture, Search, Leads
+   i Sends na 1440 i 1920.
+
+   Rozdíl mezi zařízeními je tím v ROZVRŽENÍ, ne v povrchu, a to
+   doktrína dovoluje (docs/03-design.md, oddíl CO SE LIŠIT SMÍ; brána
+   shody i stůl měří povrch, ne odsazení, a obě po téhle změně vracejí
+   nulu). */
+@media (min-width: 900px) {
+  body .deska-bok { padding-left: 16px; padding-right: 16px; }
+}
 body .deska-bok.q-karta { padding: 0; }
-body .stats .stat { padding: 14px 12px; }
+body .stats .stat { padding: 14px 0; }
 .material,
 .app .dock,
 body .q-dialog,
@@ -934,10 +1022,7 @@ body .stats .stat {
   .material,
   .app .dock,
   body .q-dialog,
-  .sheet.on,
-  body .q-karta,
-  body .deska-bok,
-  body .stats .stat {
+  .sheet.on {
     border-radius: var(--r-sklo);
     box-shadow:
       0 0 0 1px var(--material-obrys),
@@ -947,56 +1032,53 @@ body .stats .stat {
       inset -1px 0 0 var(--material-hrana-bok),
       inset 0 -1px 0 var(--material-hrana-tma);
   }
-  /* SKLO VE SKLE SE NEREŠÍ PŘIDÁVÁNÍM, ALE SLEHÁNÍM. Karta uvnitř
-     skleněného boku by zaoblila a rozostřila dvakrát: vznikne mléčná
-     hrouda, přesně to, co Apple HIG zakazují ("glass sits on a single
-     plane"). Karta v boku proto slehne na tint bez filtru, skleněného
-     rámu i stínu; hranu jí dá o chlup silnější podklad a jedna vlasová
-     linka dokola (proč zrovna linka, stojí u box-shadow níž). Týž
-     princip u statistiky v boku. */
-  body .deska-bok .q-karta,
-  body .deska-bok .stats .stat {
-    background: rgba(255, 255, 255, 0.02);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border-radius: calc(var(--r-sklo) - 8px);
-    /* PRVNÍ VRSTVA JE NAKRESLENÁ HRANICE, A JE TO DRUHÁ POLOVINA
-       PRAVIDLA PROXIMITY. Apple má v HIG jediné číslo o odstupech:
-       12 bodů kolem prvku s rámečkem, 24 kolem prvku bez rámečku, tedy
-       nakreslená hranice nahradí polovinu potřebné mezery
-       (docs/29-appstore.md, oddíl 7.1). Slehnutá plocha do téhle chvíle
-       hranici neměla: dvě vodorovné vlásenky nahoře a dole nejsou obrys,
-       po stranách nekreslily nic, a karta v boku tak na laťku bez
-       hranice, tedy 1,5, nedosáhla. Naměřeno preview/kompozice.js:
-       statistika v boku měla 1,3 (Proposals a Promises na 402) a karta
-       v boku 0,5 (Radar na 402), obojí proti laťce 1,5; s prstencem
-       platí laťka 1,0 a 1,3 je nad ní. Vzduch tím nikdo nešidí, ten se
-       nedá zvětšit odsud: mezeru mezi kartami na Radaru sází obrazovka
-       (26-radar.html:171, --s1). Doktrína pořadí drží: vzduch je první
-       volba, vlasová linka druhá, plocha třetí, a když vzduch nepatří
-       téhle vrstvě, přichází na řadu linka.
-       Recept je týž řetězec jako u .obj a .well, takže bráně elevace
-       nepřibývá nový. */
-    box-shadow:
-      inset 0 0 0 var(--w-s) var(--rule-d),
-      inset 0 1px 0 var(--material-hrana-bok),
-      inset 0 -1px 0 var(--material-hrana-dole);
+
+  /* OBSAHOVÁ VRSTVA NEMÁ ANI HRANICI. Vlasová linka tu stála první
+     půlhodinu po rozdělení vrstev a byl to pořád obdélník, jen tenčí:
+     na Cash z toho byly dva obrysy v sobě (karta a v ní prázdný stav),
+     a to je přesně ta kresba, kterou David zakázal.
+
+     SKUPINU DĚLÁ VZDUCH A DĚLÍTKO MEZI ŘÁDKY, ne rámeček kolem nich.
+     Je to táž volba, jakou dělá iOS na průsvitném podkladu, a doktrína
+     ji zná: vzduch je první volba, vlasová linka druhá, plocha třetí
+     (docs/03-design.md). Řádky uvnitř skupiny dělítko mají odjakživa
+     (.list .row), takže se nic neztrácí; ubývá kresba kolem nich.
+
+     ZAOBLENÍ ZŮSTÁVÁ, protože ho čte ořez: co uvnitř skupiny přeteče,
+     se má ořezat do jejího tvaru, i když ten tvar nikdo nekreslí.
+
+     BRÁNĚ KÁZNĚ ELEVACE TÍM RECEPT UBÝVÁ, ne přibývá: šestivrstvý
+     řetězec skla zůstává jen na třech nosnících místo sedmi a obsahová
+     vrstva nemá stín žádný. */
+  body .q-karta,
+  body .deska-bok,
+  body .stats .stat {
+    border-radius: var(--r-sklo);
+    box-shadow: none;
   }
-  .skin-noc body .deska-bok .q-karta,
-  .skin-noc body .deska-bok .stats .stat {
-    background: rgba(255, 255, 255, 0.02);
-  }
+  /* SLEHÁVÁNÍ SKLA VE SKLE TU SKONČILO, VLNA 12. Pravidlo vzniklo
+     proto, že karta i bok byly sklo, takže karta v boku rozostřovala
+     a zaoblovala podruhé a vznikla z toho mléčná hrouda. Od rozdělení
+     vrstev (viz oddíl DVĚ VRSTVY SKLA výš) není karta ani bok sklo,
+     tedy není co slehávat: obojí je průhledná skupina bez výplně,
+     bez filtru a bez stínu, a dvě takové v sobě se nesečtou v nic.
+
+     ZBÝVALA PO NĚM POSLEDNÍ KRESBA, KTEROU DAVID ZAKÁZAL. Naměřeno na
+     Cash na 402 po rozdělení vrstev: prázdný stav v boku měl pořád
+     výplň rgba(255, 255, 255, 0.02) a vnitřní prstenec, tedy obdélník
+     v obdélníku, a text v něm začínal na 24 bodech proti 16 všude
+     jinde. Pravidlo proto odešlo celé i s nočními hodnotami. */
   /* Lesk pod obsahem. mix-blend-mode screen míchá s tím, co je v izo-
      lovaném kontextu pod ním, tedy s tintem nad rozostřením; ven z
      prvku neproleze. border-radius inherit nese zaoblení desky, takže
      se lesk nevyřeje z rohů. */
+  /* Lesk je odraz na hmotě, takže ho nese jen to, co hmotu má, tedy
+     plovoucí sklo. Obsahová vrstva ho od vlny 12 nemá: lesknout se
+     nemá skupina řádků, ale deska, která nad nimi plave. */
   .material::after,
   .app .dock::after,
   body .q-dialog::after,
-  .sheet.on::after,
-  body .q-karta::after,
-  body .deska-bok::after,
-  body .stats .stat::after {
+  .sheet.on::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -3689,6 +3771,13 @@ body.plochy .skupina { background: var(--panel-a); }
    rozhoduje řádek textu, ne políčko, a ťuká se do celého řádku, ne do
    políčka; čtyřicet čtyři bodů je proto povinnost, ne shoda okolností.
    Dřív tu stálo 14, tedy 48. */
+/* ZÁPORNÝ OKRAJ TU BYL PŮL HODINY A NEFUNGOVAL. Zkusil se ve vlně 12,
+   aby si řádek vrátil plochu pod prstem, o kterou přišel se zarovnáním
+   na jednu svislici. Naměřeno: cíl zaškrtávátka zůstal 32 na 44 bodů,
+   protože plocha obrazovky ořezává vodorovně přesně na okraji obsahu
+   (app.css, overflow-x na .stage), takže se do záporného okraje nedá
+   nic nakreslit ani natrefit. Odsazení si proto bere sám řádek, který
+   ovladačem začíná, viz .q-polozka:has() v knihovna.css. */
 .chk { display: flex; align-items: center; gap: 12px; padding: 12px 0; font-size: var(--t5); line-height: var(--t5-lh); }
 .chk .box {
   position: relative;
@@ -3698,6 +3787,23 @@ body.plochy .skupina { background: var(--panel-a); }
   border-radius: 4px;
   background: linear-gradient(145deg, var(--well-a), var(--well-b));
   box-shadow: none;
+}
+/* CÍL DOTYKU SI POLÍČKO NESE SAMO, VLNA 12. Kresba má patnáct bodů,
+   doktrína žádá nejmíň 44 (03-design.md, Přístupnost bod 9), a ten
+   rozdíl vykrývalo do vlny 12 vodorovné odsazení řádku, ve kterém
+   políčko stálo. Odsazení řádků odešlo kvůli zarovnání na jednu
+   svislici (knihovna.css, .q-polozka), a s ním se scvrkl i cíl:
+   naměřeno bránou projdi.js na Promises 32 na 44 bodů místo 44 na 44.
+
+   Průhledné rozšíření je jediné, co cíl zvětší, aniž by hnulo kresbou:
+   patnáct plus dvakrát 15 dává 45, tedy nad laťkou. Ťuknutí tím
+   nepřibývá, celý řádek je klikací tak jako tak; jde o to, aby se
+   políčko dalo trefit i palcem mimo řádek. */
+.chk .box::before {
+  content: "";
+  position: absolute;
+  inset: -15px;
+  border-radius: 50%;
 }
 /* Háček. Dvě ramena jednoho rohu: dolní hrana je krátký tah, pravá
    hrana dlouhý. Roh drží na místě, protože prvek je ukotvený zprava
@@ -6170,7 +6276,14 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
    SVISLÉ ODSAZENÍ Z VLNY 5A (20 nahoře, 24 dole) ZŮSTÁVÁ. O poměr hraje
    nejmenší strana a tou je bok; svislé odsazení se změřilo a na žádné
    z deseti pravidel nesáhlo, takže není důvod cizí rozhodnutí rušit. */
-.q-karta-telo { padding: 20px 8px 24px; flex: 1; }
+/* VODOROVNÉ ODSAZENÍ TĚLA JE NULA OD VLNY 12. Osmička dovnitř měla
+   smysl, dokud karta kreslila hranici: text nesměl sedět na obrysu.
+   Od rozdělení vrstev (etalon.css, oddíl DVĚ VRSTVY SKLA) karta žádný
+   obrys ani výplň nemá, takže z ní byla jen druhá svislice: text na
+   desce začínal na 16 bodech, text v kartě na 24. Naměřeno bránou
+   kompozice na Cash na 402, osy 16, 24 a 78 proti laťce 5 os.
+   Svislé odsazení zůstává, to je rytmus karty, ne odstup od hranice. */
+.q-karta-telo { padding: 20px 0 24px; flex: 1; }
 .q-karta-telo > :last-child { margin-bottom: 0; }
 .q-karta-pata { display: flex; align-items: center; gap: var(--u); padding: 8px 12px; }
 .q-karta-pata.vpravo { justify-content: flex-end; }
@@ -6479,7 +6592,19 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   gap: 12px;
   width: 100%;
   min-height: var(--dotyk);
-  padding: 8px 16px;
+  /* VODOROVNÉ ODSAZENÍ JE NULA OD VLNY 12. Šestnáctka do stran platila,
+     dokud položka ležela v kartě, která kreslila hranici; od rozdělení
+     vrstev (etalon.css, oddíl DVĚ VRSTVY SKLA) hranici nikdo nekreslí
+     a z odsazení zbyla druhá svislice: popisky desky na 16, řádky
+     seznamu na 32. Naměřeno bránou kompozice na Home na 402, deset kusů
+     inkoustu na ose 32 proti laťce 5 os na obrazovku.
+
+     KDE SE ODSAZENÍ HODÍ, ŘEKNE SI O NĚJ SAMA OBRAZOVKA. Mřížka modulů
+     v rozcestníku ho vrací (02-nabidka.html), protože tam položka leží
+     ve skleněné desce, která hranici má.
+
+     ŘÁDEK S OVLADAČEM NA KRAJI JE VÝJIMKA A MÁ VLASTNÍ PRAVIDLO NÍŽ. */
+  padding: 8px 0;
   border: 0;
   background: none;
   color: var(--ink);
@@ -6488,6 +6613,24 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
   line-height: var(--t5-lh);
   text-align: left;
 }
+/* ŘÁDEK, KTERÝ ZAČÍNÁ OVLADAČEM, SI ODSAZENÍ NECHÁVÁ, A JE TO MĚŘENÍ,
+   ne výjimka z lenosti. Zaškrtávátko má 20 bodů kresby a cíl dotyku 44
+   si dokresluje pseudoprvkem přes svoje okolí (viz .q-zatrzitko::after).
+   Plocha obrazovky ale od vlny 11 ořezává vodorovně (app.css,
+   overflow-x na .stage), a ořez sedí přesně na okraji obsahu, tedy na
+   16 bodech. Ovladač postavený na tu hranu má tedy vlevo nulu místo
+   dvaadvaceti: naměřeno bránou projdi.js na Promises 32 na 44 bodů,
+   z toho vlevo 10 a vpravo 21.
+
+   Aby cíl vyšel, musí střed ovladače stát nejmíň 22 bodů od ořezu,
+   tedy na 38. Se šestnáctibodovým odsazením stojí na 26 plus 16, tedy
+   na 42, a cíl měří 44 na 44. Text řádku se tím posune na druhou
+   svislici, a to je cena, kterou si tenhle jeden druh řádku zaslouží:
+   cíl dotyku je brána, svislice je rohatka.
+
+   Bez :has() dostane prohlížeč dnešní stav, tedy řádek bez odsazení
+   a cíl 32; není to rozbitá obrazovka, jen těsnější palec. */
+.q-polozka:has(> .q-zatrzitko, > .q-radio, > .chk) { padding-left: 16px; }
 .q-polozka + .q-polozka { border-top: var(--w-s) solid var(--rule-d); }
 .q-polozka.klik { cursor: pointer; }
 .q-polozka.klik.je-najeti { background: var(--dotek); }
@@ -7342,7 +7485,15 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
    a rádius tvaru; sousedi se slepují jako u skupiny tlačítek.
    Vybraný segment nese plochu z --vybrano, ne akcent: je to volba
    pohledu, ne potvrzení, a akcent v appce znamená akci. */
-.q-segmenty { display: inline-flex; border: var(--w-s) solid var(--rule-d); border-radius: var(--r-m); overflow: hidden; }
+/* RÁM JE VNITŘNÍ STÍN, NE BORDER, A JE TO ZAROVNÁNÍ. Border posune
+   obsah o svou tloušťku dovnitř, takže první segment začínal o bod
+   vedle svislice, na které stojí zbytek obrazovky: naměřeno bránou
+   kompozice na Cash na 402 dvojice os 16,0 a 17,0, tedy vzdálenost 1,0
+   bodu, a pravidlo 3 zadání zakazuje dvojice ve vzdálenosti 0,5 az 4,0.
+   Vnitřní stín kreslí tutéž linku a rozvržení se od něj neodsazuje.
+   Recept je týž řetězec jako u .obj a .well, takže bráně kázně elevace
+   nepřibývá nový. */
+.q-segmenty { display: inline-flex; box-shadow: inset 0 0 0 var(--w-s) var(--rule-d); border-radius: var(--r-m); overflow: hidden; }
 .q-segment {
   min-height: var(--dotyk);
   padding: 11px 16px;
@@ -12831,7 +12982,15 @@ body.plochy::after { display: none; }
      na 402 klesne ze 113 na 107 bodů, tedy pořád nad min-width 96,
      takže se trojice nezalomí. */
   .s-prehled .cisla { column-gap: var(--s3); }
-  .s-prehled .cisla .stat { padding-left: var(--s2); padding-right: var(--s2); }
+  /* VODOROVNÉ ODSAZENÍ ODEŠLO VE VLNĚ 12. Šestnáctka tu byla proto, aby
+     číslo neleželo na zaoblené hraně skleněné karty a aby jeho svislice
+     sedla na zbytek ČELA; obojí platilo, dokud karta hranu měla. Od
+     rozdělení vrstev (etalon.css, oddíl DVĚ VRSTVY SKLA) statistika
+     žádnou hranu nekreslí, takže odsazení dělalo pravý opak: text
+     trojice stál na 32 bodech, kdežto všechny popisky desky na 16.
+     Naměřeno bránou kompozice na 402: dvanáct kusů inkoustu na ose 32.
+     S nulou sedí trojice na téže svislici jako zbytek obrazovky. */
+  .s-prehled .cisla .stat { padding-left: 0; padding-right: 0; }
   @media (min-width: 900px) {
     body.app .view .screen.s-prehled > .stage > .cisla { grid-column: 1 / -1; }
   }
@@ -12853,11 +13012,25 @@ body.plochy::after { display: none; }
      tedy pořád nad 44 z pravidla 6, a popisek stojí na dvou řádcích
      tak jako tak (pravidlo o dvou řádkách je o pár řádků níž). */
   .hp-cesty { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); margin-top: var(--s3); }
+  /* DLAŽDICE NENÍ SKLO, JE TO OVLADAČ. Do vlny 12 nesla třídu .material,
+     tedy plný recept plovoucího skla i se stínem a lesk. Sklo ale patří
+     na to, co nad obsahem plave (Apple HIG: "Don't use Liquid Glass in
+     the content layer"), a čtyři dlaždice uprostřed desky jsou obsah.
+     Naměřeno na 402: čtyřikrát vyplněný obdélník rgba(255,255,255,0.16)
+     se stínem, tedy druhá nejnápadnější věc na obrazovce hned po
+     trojici čísel.
+
+     Zbývá tentýž recept, jakým se v liště kreslí dosednutý slot: slabá
+     výplň, která se přizpůsobí skinu, a vlasová hranice. Tlačítko tím
+     zůstane poznat jako tlačítko a pozadí appky jde skrz. */
   .hp-cesta {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: var(--s1); min-height: 64px; padding: var(--u);
-    border: 0; border-radius: var(--r-m); cursor: pointer;
+    background: var(--vrstva-plna);
+    border: 1px solid var(--vrstva-obrys);
+    border-radius: var(--r-m); cursor: pointer;
     font: inherit; color: var(--ink-2);
+    transition: background-color var(--t-stav, 0.15s) var(--ease);
   }
   .hp-cesta span { font-size: var(--t6); letter-spacing: var(--t6-ls); text-transform: uppercase; }
   .hp-cesta:hover { color: var(--ink); }
@@ -12924,7 +13097,14 @@ body.plochy::after { display: none; }
        protože recept z etalonu píše zkratku background a ta stojí ve
        stejné vrstvě; jenže tady je nutná dědičnost, ne mazání, tak se
        tint dosadí znovu z téhož tokenu. */
-    background: var(--material);
+    /* PRŮHLEDNÁ, JAKO ZBYTEK OBSAHOVÉ VRSTVY. Ve vlně 11 tu stálo
+       background: var(--material), protože statistika tehdy sklem byla
+       a tlačítko si jen bralo zpátky tint, který mu prohlížeč přebil
+       svým šedým pozadím. Od rozdělení vrstev (etalon.css, oddíl DVĚ
+       VRSTVY SKLA) statistika sklem není a tenhle řádek byl poslední
+       místo, kde na Home zůstal vyplněný obdélník: naměřeno na 402
+       třikrát rgba(255, 255, 255, 0.16) za trojicí čísel. */
+    background: none;
     font: inherit;
     color: inherit;
     text-align: left;
@@ -13055,19 +13235,19 @@ body.plochy::after { display: none; }
            místo, kde se faktura zakládá. Dlaždice jsou button data-go,
            tedy cestu obsluhuje rám sám, stejně jako rozcestník. -->
       <div class="hp-cesty" data-p="hpCesty">
-        <button class="hp-cesta material" type="button" data-go="zakazky">
+        <button class="hp-cesta" type="button" data-go="zakazky">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5h17v11h-17z"/><path d="M9 8.5V6h6v2.5"/><path d="M3.5 13h17"/></svg>
           <span>Jobs</span>
         </button>
-        <button class="hp-cesta material" type="button" data-go="kasa">
+        <button class="hp-cesta" type="button" data-go="kasa">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h7l5 5v12h-12z"/><path d="M13 3.5v5h5"/><path d="M9 13.5h6"/><path d="M9 17h4"/></svg>
           <span>New invoice</span>
         </button>
-        <button class="hp-cesta material" type="button" data-go="radar">
+        <button class="hp-cesta" type="button" data-go="radar">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/><circle cx="16" cy="9" r="1.2"/></svg>
           <span>Radar</span>
         </button>
-        <button class="hp-cesta material" type="button" data-go="zapis">
+        <button class="hp-cesta" type="button" data-go="zapis">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
           <span>Capture</span>
         </button>
@@ -14463,6 +14643,12 @@ body.plochy::after { display: none; }
     position: relative;
     overflow: hidden;
     border-radius: 12px;
+    /* Odsazení, které si knihovna od vlny 12 nebere sama. Tady dává
+       smysl: mřížka leží ve skleněné desce s nakreslenou hranicí, takže
+       od ní musí být dlaždice odsazená. Šestnáct je --pad-x, tedy týž
+       okraj, jaký má obrazovka; deska tím má jedno odsazení místo dvou. */
+    padding-left: 16px;
+    padding-right: 16px;
   }
 
   /* PRŮBĚH PODRŽENÍ. Podržení řádku (420 ms, 50-system.js, DRZENI)

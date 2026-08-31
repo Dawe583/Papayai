@@ -373,6 +373,12 @@
     position: relative;
     overflow: hidden;
     border-radius: 12px;
+    /* Odsazení, které si knihovna od vlny 12 nebere sama. Tady dává
+       smysl: mřížka leží ve skleněné desce s nakreslenou hranicí, takže
+       od ní musí být dlaždice odsazená. Šestnáct je --pad-x, tedy týž
+       okraj, jaký má obrazovka; deska tím má jedno odsazení místo dvou. */
+    padding-left: 16px;
+    padding-right: 16px;
   }
 
   /* PRŮBĚH PODRŽENÍ. Podržení řádku (420 ms, 50-system.js, DRZENI)
