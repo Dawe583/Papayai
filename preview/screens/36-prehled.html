@@ -156,7 +156,24 @@
     font: inherit; color: var(--ink-2);
     transition: background-color var(--t-stav, 0.15s) var(--ease);
   }
-  .hp-cesta span { font-size: var(--t6); letter-spacing: var(--t6-ls); text-transform: uppercase; }
+  /* DVĚ ŘÁDKY POPISKU I NA DLAŽDICI, ze stejného důvodu jako u trojice
+     čísel o kus níž, a tady to bylo vidět na první pohled: "New invoice"
+     se na 402 zlomí na dvě řádky, zbylé tři popisky mají jednu, a protože
+     dlaždice středí obsah svisle, vytlačí druhá řádka ikonu New invoice
+     nahoru. Naměřeno na 402 před opravou: ikony stály na 611, 630, 631
+     a 632 bodech, tedy čtyři dlaždice v jedné řadě a ani jedna ikona na
+     téže lince. Řada ikon je přitom to první, co se na rozcestníku čte.
+
+     Místo na dvě řádky se drží pořád, ať je v něm jedna, nebo dvě.
+     Řádkování 1,45 je totéž, jaké má .lbl v knihovně na témž písmu,
+     takže na obrazovce nepřibude další hodnota prokladu; pravidlo 5
+     brány kompozice zůstává na šesti. */
+  .hp-cesta span {
+    font-size: var(--t6); letter-spacing: var(--t6-ls); text-transform: uppercase;
+    line-height: 1.45;
+    min-height: calc(2 * 1.45em);
+    text-align: center;
+  }
   .hp-cesta:hover { color: var(--ink); }
   @media (max-width: 374px) {
     .hp-cesty { grid-template-columns: repeat(2, 1fr); }

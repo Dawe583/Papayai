@@ -207,6 +207,25 @@
      tah na obrazovku a mřížka by se rolovala jednou ze dvou. */
   overscroll-behavior-x: contain;
   scrollbar-width: none;
+  /* OKRAJE SE ROZPLÝVAJÍ, VLNA 13. Mřížka je 765 bodů široká a plocha
+     telefonu 370, takže na obou stranách končí uprostřed buňky
+     a uprostřed měsíčního popisku: na 402 se z názvu Mar dala přečíst
+     jen část a poslední sloupec se dotýkal pravé hrany. Ostrý řez na
+     hraně plochy se čte jako vada kresby, ne jako "tady to pokračuje",
+     a zadání vlny 11 na tohle bylo jmenovité: text nemá přesahovat
+     žádné pozadí ani box.
+
+     Dvanáct bodů na každé straně, tedy o bod víc než buňka: řez tím
+     padne vždycky do zeslabené části a nikdy na plnou buňku. Maska
+     nemění rozvržení ani rolování, jen kreslí konec.
+
+     Proč maska a ne dva překryvy s přechodem: překryv by musel znát
+     barvu pozadí, a pozadí appky je sklo s přechodem, tedy pod ním
+     není jedna barva, kterou by šlo dokreslit. */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px,
+                        #000 calc(100% - 12px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 12px,
+                #000 calc(100% - 12px), transparent 100%);
 }
 :is(.s-github, .s-prehled) .mrizka-host::-webkit-scrollbar { display: none; }
 

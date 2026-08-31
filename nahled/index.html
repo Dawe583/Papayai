@@ -3797,8 +3797,13 @@ body.plochy .skupina { background: var(--panel-a); }
    na jednu svislici. Naměřeno: cíl zaškrtávátka zůstal 32 na 44 bodů,
    protože plocha obrazovky ořezává vodorovně přesně na okraji obsahu
    (app.css, overflow-x na .stage), takže se do záporného okraje nedá
-   nic nakreslit ani natrefit. Odsazení si proto bere sám řádek, který
-   ovladačem začíná, viz .q-polozka:has() v knihovna.css. */
+   nic nakreslit ani natrefit.
+
+   Vlna 13 zkusila totéž z druhé strany, tedy zavěsit cíl na levou hranu
+   kresby místo na její střed, a taky to nevyšlo: brána měří dosah ze
+   středu kresby, ne z okraje cíle. Odsazení si proto pořád bere sám
+   řádek, který ovladačem začíná, viz .q-polozka:has() v knihovna.css,
+   a je tam napsané, co by to sundalo doopravdy. */
 .chk { display: flex; align-items: center; gap: 12px; padding: 12px 0; font-size: var(--t5); line-height: var(--t5-lh); }
 .chk .box {
   position: relative;
@@ -6674,8 +6679,23 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
    svislici, a to je cena, kterou si tenhle jeden druh řádku zaslouží:
    cíl dotyku je brána, svislice je rohatka.
 
-   Bez :has() dostane prohlížeč dnešní stav, tedy řádek bez odsazení
-   a cíl 32; není to rozbitá obrazovka, jen těsnější palec. */
+   VLNA 13 TO ZKUSILA SUNDAT A NEJDE TO ZADARMO. David žádal, aby appka
+   stála na jedné svislici, a odsazení je jediné místo, kde se od ní
+   couvá. Zkusilo se zavěsit cíl na levou hranu kresby místo na její
+   střed: kresba se vrátila na 16, cíl vyšel vodorovně na 46 bodů, a
+   PŘESTO brána spadla, protože měří dosah z toho, co je nakreslené,
+   tedy ze středu čtverce 20 na 20, a nejdál 22 body na každou stranu
+   (projdi.js, DOTYKOVE_MERENI). Vlevo bylo 10, vpravo se strop 22
+   neuplatnil naplno, takže vyšlo 33 na 44.
+
+   Cíl vystředěný na kresbě je tedy podmínka, ne volba, a ta se dá
+   splnit dvěma způsoby: odsadit řádek (dnešek), nebo z ovladače udělat
+   krabici 44 na 44 a kresbu do ní vložit pseudoprvkem. To druhé je
+   správnější a je to práce na vlastní vlnu: sáhlo by to na prstenec
+   ostření (seznam rodin výš by musel mířit na ::before), na vypnutý
+   stav a na fajfku uvnitř. Do vlny 13 se to nevešlo a nechat to
+   rozdělané uprostřed knihovny by bylo horší než ta jedna svislice.
+   Dokud se to nestane, platí odsazení a tenhle odstavec říká proč. */
 .q-polozka:has(> .q-zatrzitko, > .q-radio, > .chk) { padding-left: 16px; }
 .q-polozka + .q-polozka { border-top: var(--w-s) solid var(--rule-d); }
 .q-polozka.klik { cursor: pointer; }
@@ -7017,6 +7037,8 @@ body.plochy .skin-noc .q-karta { box-shadow: inset 0 0 0 var(--w-s) var(--rule-d
               border-color var(--t-stav) var(--ease-out);
 }
 .q-radio { border-radius: var(--r-plny); }
+/* Cíl dotyku. Vystředěný na kresbě, protože tak ho měří brána; pokus
+   zavěsit ho na levou hranu je popsaný o kus výš u odsazení řádku. */
 .q-zatrzitko::after,
 .q-radio::after {
   content: "";
@@ -9982,6 +10004,25 @@ body.plochy .povel-deska::before { display: none; }
      tah na obrazovku a mřížka by se rolovala jednou ze dvou. */
   overscroll-behavior-x: contain;
   scrollbar-width: none;
+  /* OKRAJE SE ROZPLÝVAJÍ, VLNA 13. Mřížka je 765 bodů široká a plocha
+     telefonu 370, takže na obou stranách končí uprostřed buňky
+     a uprostřed měsíčního popisku: na 402 se z názvu Mar dala přečíst
+     jen část a poslední sloupec se dotýkal pravé hrany. Ostrý řez na
+     hraně plochy se čte jako vada kresby, ne jako "tady to pokračuje",
+     a zadání vlny 11 na tohle bylo jmenovité: text nemá přesahovat
+     žádné pozadí ani box.
+
+     Dvanáct bodů na každé straně, tedy o bod víc než buňka: řez tím
+     padne vždycky do zeslabené části a nikdy na plnou buňku. Maska
+     nemění rozvržení ani rolování, jen kreslí konec.
+
+     Proč maska a ne dva překryvy s přechodem: překryv by musel znát
+     barvu pozadí, a pozadí appky je sklo s přechodem, tedy pod ním
+     není jedna barva, kterou by šlo dokreslit. */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px,
+                        #000 calc(100% - 12px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 12px,
+                #000 calc(100% - 12px), transparent 100%);
 }
 :is(.s-github, .s-prehled) .mrizka-host::-webkit-scrollbar { display: none; }
 
@@ -13078,7 +13119,24 @@ body.plochy::after { display: none; }
     font: inherit; color: var(--ink-2);
     transition: background-color var(--t-stav, 0.15s) var(--ease);
   }
-  .hp-cesta span { font-size: var(--t6); letter-spacing: var(--t6-ls); text-transform: uppercase; }
+  /* DVĚ ŘÁDKY POPISKU I NA DLAŽDICI, ze stejného důvodu jako u trojice
+     čísel o kus níž, a tady to bylo vidět na první pohled: "New invoice"
+     se na 402 zlomí na dvě řádky, zbylé tři popisky mají jednu, a protože
+     dlaždice středí obsah svisle, vytlačí druhá řádka ikonu New invoice
+     nahoru. Naměřeno na 402 před opravou: ikony stály na 611, 630, 631
+     a 632 bodech, tedy čtyři dlaždice v jedné řadě a ani jedna ikona na
+     téže lince. Řada ikon je přitom to první, co se na rozcestníku čte.
+
+     Místo na dvě řádky se drží pořád, ať je v něm jedna, nebo dvě.
+     Řádkování 1,45 je totéž, jaké má .lbl v knihovně na témž písmu,
+     takže na obrazovce nepřibude další hodnota prokladu; pravidlo 5
+     brány kompozice zůstává na šesti. */
+  .hp-cesta span {
+    font-size: var(--t6); letter-spacing: var(--t6-ls); text-transform: uppercase;
+    line-height: 1.45;
+    min-height: calc(2 * 1.45em);
+    text-align: center;
+  }
   .hp-cesta:hover { color: var(--ink); }
   @media (max-width: 374px) {
     .hp-cesty { grid-template-columns: repeat(2, 1fr); }
@@ -18470,15 +18528,25 @@ body.plochy::after { display: none; }
     padding: 0;
     background: none;
     color: var(--ink-2);
-    font: inherit;
-    font-size: var(--t3);
-    line-height: 1;
     border-radius: 50%;
     cursor: pointer;
     transition: background-color var(--t-stav, 0.15s) var(--ease),
                 color var(--t-stav, 0.15s) var(--ease);
   }
+  /* Kresba je táž jako u .back v knihovně: tah 1,6 bodu, žádná výplň,
+     barva z prvku. Bez tohohle by šipka byla černá plocha, protože
+     výchozí fill svg je černá a stroke žádný. */
+  .s-kalendar .kal-sipka svg {
+    stroke: currentColor;
+    stroke-width: 1.6;
+    fill: none;
+    transition: transform var(--t-stav, 0.15s) var(--ease);
+  }
   .s-kalendar .kal-sipka:is(.stisk, :active) { background: var(--vrstva-plna); color: var(--ink); }
+  /* Stisk posune šipku tam, kam ukazuje, stejně jako u .back. Měsíc se
+     tím pod prstem rozjede na tu stranu, na kterou se listuje. */
+  .s-kalendar .kal-sipka[data-akce="predchozi"]:is(.stisk, :active) svg { transform: translateX(-3px); }
+  .s-kalendar .kal-sipka[data-akce="dalsi"]:is(.stisk, :active) svg { transform: translateX(3px); }
   .s-kalendar .kal-prepinac .q-btn.holy { padding-left: 16px; padding-right: 16px; }
 
   /* Mřížka: pevné sloupce 48 bodů, jako má knihovna své 36. Pevná
@@ -18677,14 +18745,27 @@ body.plochy::after { display: none; }
 
     <div class="stage">
 
-      <!-- Hlavička s ovládáním na jedné řádce (vlna 8, docs/27-vlna8.md
-           oddíl 2): měsíc a rok vlevo jako hlavní čtení, šipky a Today
-           vpravo u něj, .ics vpravo dole v boku. Nic neplave uprostřed
-           ničeho. -->
+      <!-- Hlavička je mřížka 44 / 1fr / 44: šipka, měsíc s rokem na
+           středu, šipka. Do vlny 12 stál měsíc vlevo a vedle něj tři
+           tlačítka v řadě, tedy hlavní čtení obrazovky bylo namačkané
+           u levého okraje a Today se pletlo mezi šipky. Vlna 13 to
+           obrátila podle zadání: název doprostřed, ovládání po stranách,
+           Today dolů k .ics, kam patří, protože obojí je úkon nad
+           zobrazeným měsícem, ne jeho jméno.
+
+           ŠIPKY JSOU SVG, NE ZNAK. Psané ‹ a › kreslí písmo, ne appka:
+           v Space Grotesk vyjdou jako ostré lomené závorky a čtou se
+           jako menší a větší, ne jako předchozí a další. Zbytek appky
+           kreslí šipky cestou path v svg (.back v etalon.css), takže
+           i tady, a jsou pak stejně silné jako všechny ostatní. -->
       <div class="kal-hlava">
-        <button class="kal-sipka" type="button" data-akce="predchozi" aria-label="Previous month">‹</button>
+        <button class="kal-sipka" type="button" data-akce="predchozi" aria-label="Previous month">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
         <h2 class="kal-titulek"><span data-p="mesic">August</span> <span class="kal-rok" data-p="rok">2026</span></h2>
-        <button class="kal-sipka" type="button" data-akce="dalsi" aria-label="Next month">›</button>
+        <button class="kal-sipka" type="button" data-akce="dalsi" aria-label="Next month">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
       </div>
 
       <!-- Měsíční mřížka: hlavičku dnů i pole dnů píše modul. Ukázka
@@ -27089,8 +27170,18 @@ INVOICES ISSUED
   /* Značka. Maska, ne obrázek, aby se obarvila tuší podle skinu.
      Stejná cesta jako na medailonu a na startovní obrazovce.
      Deska je svislý pružný sloupec, takže by se prázdná značka bez
-     flex none nechala stlačit obsahem pod sebou. */
-  .s-uvod .znak {
+     flex none nechala stlačit obsahem pod sebou.
+
+     SELEKTOR MÍŘÍ DO UVÍTÁNÍ, NE NA CELOU DESKU. Psáno to bylo jako
+     .s-uvod .znak, jenže .znak je i jméno kolečka se znaménkem uvnitř
+     .q-alert z knihovny, a hláška "This overwrites what is in Settings."
+     jedno takové nese. Deska tím kreslila papáju 72 na 72 bodů doprostřed
+     žluté hlášky, uřízlou jejím spodním okrajem; naměřeno na 402 jako
+     span.znak 72 na 72 na souřadnici 32, 808 s pozadím var(--logo-svg).
+     Je to táž past, jakou vlna 11 chytila na .s-nabidka .mod .znak:
+     jméno součástky z knihovny se nesmí přebíjet z obrazovky bez toho,
+     aby se řeklo, KTERÁ ze součástek se myslí. */
+  .s-uvod .uvitani .znak {
     display: block;
     flex: none;
     width: 72px;
@@ -27235,8 +27326,27 @@ INVOICES ISSUED
         <span class="telo">This overwrites what is in Settings.</span>
       </div>
 
+      <!-- PŘIHLÁŠENÍ JE OD VLNY 13 PODMÍNKA, NE PŘÍDAVEK.
+
+           Do vlny 12 tahle obrazovka o databázi mlčet mohla: co si člověk
+           napsal, leželo v přístroji a fungovalo i bez účtu. Od vlny 13
+           je jediná trvalá kopie dat databáze, takže bez přihlášení nemá
+           appka kam psát a to, co se do ní za sezení nasype, zmizí se
+           zavřením karty. Nechat to nevyřčené by znamenalo nechat člověka
+           zadat půl hodiny práce do něčeho, co ji nepodrží.
+
+           Věta stojí PŘED tlačítky, ne pod nimi: je to podmínka toho, co
+           tlačítko udělá, a podmínka se čte dřív než úkon. Přihlásit se
+           je duchové tlačítko vedle plného, protože Spustit přístroj
+           zůstává tím, kvůli čemu se sem přišlo; kdo účet má, jde na něj
+           odsud, kdo ho nemá, dočte se aspoň proč. -->
+      <span class="lbl mt3">Where the work is kept</span>
+      <div class="txt dim mt1">In the team's database, and everyone on the
+        team sees it. Nothing stays on this device, so sign in first.</div>
+
       <div class="center mt3">
         <button class="q-btn plny akcent" data-akce="zacni">Start the device</button>
+        <button class="q-btn holy" type="button" data-go="prihlaseni">Sign in</button>
       </div>
 
     </div>

@@ -44,8 +44,18 @@
   /* Značka. Maska, ne obrázek, aby se obarvila tuší podle skinu.
      Stejná cesta jako na medailonu a na startovní obrazovce.
      Deska je svislý pružný sloupec, takže by se prázdná značka bez
-     flex none nechala stlačit obsahem pod sebou. */
-  .s-uvod .znak {
+     flex none nechala stlačit obsahem pod sebou.
+
+     SELEKTOR MÍŘÍ DO UVÍTÁNÍ, NE NA CELOU DESKU. Psáno to bylo jako
+     .s-uvod .znak, jenže .znak je i jméno kolečka se znaménkem uvnitř
+     .q-alert z knihovny, a hláška "This overwrites what is in Settings."
+     jedno takové nese. Deska tím kreslila papáju 72 na 72 bodů doprostřed
+     žluté hlášky, uřízlou jejím spodním okrajem; naměřeno na 402 jako
+     span.znak 72 na 72 na souřadnici 32, 808 s pozadím var(--logo-svg).
+     Je to táž past, jakou vlna 11 chytila na .s-nabidka .mod .znak:
+     jméno součástky z knihovny se nesmí přebíjet z obrazovky bez toho,
+     aby se řeklo, KTERÁ ze součástek se myslí. */
+  .s-uvod .uvitani .znak {
     display: block;
     flex: none;
     width: 72px;
@@ -190,8 +200,27 @@
         <span class="telo">This overwrites what is in Settings.</span>
       </div>
 
+      <!-- PŘIHLÁŠENÍ JE OD VLNY 13 PODMÍNKA, NE PŘÍDAVEK.
+
+           Do vlny 12 tahle obrazovka o databázi mlčet mohla: co si člověk
+           napsal, leželo v přístroji a fungovalo i bez účtu. Od vlny 13
+           je jediná trvalá kopie dat databáze, takže bez přihlášení nemá
+           appka kam psát a to, co se do ní za sezení nasype, zmizí se
+           zavřením karty. Nechat to nevyřčené by znamenalo nechat člověka
+           zadat půl hodiny práce do něčeho, co ji nepodrží.
+
+           Věta stojí PŘED tlačítky, ne pod nimi: je to podmínka toho, co
+           tlačítko udělá, a podmínka se čte dřív než úkon. Přihlásit se
+           je duchové tlačítko vedle plného, protože Spustit přístroj
+           zůstává tím, kvůli čemu se sem přišlo; kdo účet má, jde na něj
+           odsud, kdo ho nemá, dočte se aspoň proč. -->
+      <span class="lbl mt3">Where the work is kept</span>
+      <div class="txt dim mt1">In the team's database, and everyone on the
+        team sees it. Nothing stays on this device, so sign in first.</div>
+
       <div class="center mt3">
         <button class="q-btn plny akcent" data-akce="zacni">Start the device</button>
+        <button class="q-btn holy" type="button" data-go="prihlaseni">Sign in</button>
       </div>
 
     </div>

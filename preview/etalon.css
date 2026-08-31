@@ -3787,8 +3787,13 @@ body.plochy .skupina { background: var(--panel-a); }
    na jednu svislici. Naměřeno: cíl zaškrtávátka zůstal 32 na 44 bodů,
    protože plocha obrazovky ořezává vodorovně přesně na okraji obsahu
    (app.css, overflow-x na .stage), takže se do záporného okraje nedá
-   nic nakreslit ani natrefit. Odsazení si proto bere sám řádek, který
-   ovladačem začíná, viz .q-polozka:has() v knihovna.css. */
+   nic nakreslit ani natrefit.
+
+   Vlna 13 zkusila totéž z druhé strany, tedy zavěsit cíl na levou hranu
+   kresby místo na její střed, a taky to nevyšlo: brána měří dosah ze
+   středu kresby, ne z okraje cíle. Odsazení si proto pořád bere sám
+   řádek, který ovladačem začíná, viz .q-polozka:has() v knihovna.css,
+   a je tam napsané, co by to sundalo doopravdy. */
 .chk { display: flex; align-items: center; gap: 12px; padding: 12px 0; font-size: var(--t5); line-height: var(--t5-lh); }
 .chk .box {
   position: relative;

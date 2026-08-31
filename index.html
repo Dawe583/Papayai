@@ -4226,6 +4226,10 @@ overflow-wrap: anywhere;
   overflow-y: hidden;
 overscroll-behavior-x: contain;
   scrollbar-width: none;
+-webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px,
+                        #000 calc(100% - 12px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 12px,
+                #000 calc(100% - 12px), transparent 100%);
 }
 :is(.s-github, .s-prehled) .mrizka-host::-webkit-scrollbar { display: none; }
 :is(.s-github, .s-prehled) .mrizka.pevna {
@@ -5787,7 +5791,7 @@ body.app .view > .screen > .stage > .deska-bok { margin-right: 0; }
 
 
   .s-uvod [hidden] { display: none !important; }
-.s-uvod .znak {
+.s-uvod .uvitani .znak {
     display: block;
     flex: none;
     width: 72px;
@@ -5821,7 +5825,12 @@ body.app .view > .screen > .stage > .deska-bok { margin-right: 0; }
     font: inherit; color: var(--ink-2);
     transition: background-color var(--t-stav, 0.15s) var(--ease);
   }
-  .hp-cesta span { font-size: var(--t6); letter-spacing: var(--t6-ls); text-transform: uppercase; }
+.hp-cesta span {
+    font-size: var(--t6); letter-spacing: var(--t6-ls); text-transform: uppercase;
+    line-height: 1.45;
+    min-height: calc(2 * 1.45em);
+    text-align: center;
+  }
   .hp-cesta:hover { color: var(--ink); }
   @media (max-width: 374px) {
     .hp-cesty { grid-template-columns: repeat(2, 1fr); }
@@ -6668,15 +6677,20 @@ max-width: var(--mera-text);
     padding: 0;
     background: none;
     color: var(--ink-2);
-    font: inherit;
-    font-size: var(--t3);
-    line-height: 1;
     border-radius: 50%;
     cursor: pointer;
     transition: background-color var(--t-stav, 0.15s) var(--ease),
                 color var(--t-stav, 0.15s) var(--ease);
   }
+.s-kalendar .kal-sipka svg {
+    stroke: currentColor;
+    stroke-width: 1.6;
+    fill: none;
+    transition: transform var(--t-stav, 0.15s) var(--ease);
+  }
   .s-kalendar .kal-sipka:is(.stisk, :active) { background: var(--vrstva-plna); color: var(--ink); }
+.s-kalendar .kal-sipka[data-akce="predchozi"]:is(.stisk, :active) svg { transform: translateX(-3px); }
+  .s-kalendar .kal-sipka[data-akce="dalsi"]:is(.stisk, :active) svg { transform: translateX(3px); }
   .s-kalendar .kal-prepinac .q-btn.holy { padding-left: 16px; padding-right: 16px; }
 .s-kalendar .kal-hlavicka,
   .s-kalendar .kal-dny {
@@ -7894,8 +7908,27 @@ font-size: 8pt;
         <span class="telo">This overwrites what is in Settings.</span>
       </div>
 
+      <!-- PŘIHLÁŠENÍ JE OD VLNY 13 PODMÍNKA, NE PŘÍDAVEK.
+
+           Do vlny 12 tahle obrazovka o databázi mlčet mohla: co si člověk
+           napsal, leželo v přístroji a fungovalo i bez účtu. Od vlny 13
+           je jediná trvalá kopie dat databáze, takže bez přihlášení nemá
+           appka kam psát a to, co se do ní za sezení nasype, zmizí se
+           zavřením karty. Nechat to nevyřčené by znamenalo nechat člověka
+           zadat půl hodiny práce do něčeho, co ji nepodrží.
+
+           Věta stojí PŘED tlačítky, ne pod nimi: je to podmínka toho, co
+           tlačítko udělá, a podmínka se čte dřív než úkon. Přihlásit se
+           je duchové tlačítko vedle plného, protože Spustit přístroj
+           zůstává tím, kvůli čemu se sem přišlo; kdo účet má, jde na něj
+           odsud, kdo ho nemá, dočte se aspoň proč. -->
+      <span class="lbl mt3">Where the work is kept</span>
+      <div class="txt dim mt1">In the team's database, and everyone on the
+        team sees it. Nothing stays on this device, so sign in first.</div>
+
       <div class="center mt3">
         <button class="q-btn plny akcent" data-akce="zacni">Start the device</button>
+        <button class="q-btn holy" type="button" data-go="prihlaseni">Sign in</button>
       </div>
 
     </div>
@@ -10269,14 +10302,27 @@ font-size: 8pt;
 <div class="screen s-kalendar" data-slot="kalendar">
     <div class="stage">
 
-      <!-- Hlavička s ovládáním na jedné řádce (vlna 8, docs/27-vlna8.md
-           oddíl 2): měsíc a rok vlevo jako hlavní čtení, šipky a Today
-           vpravo u něj, .ics vpravo dole v boku. Nic neplave uprostřed
-           ničeho. -->
+      <!-- Hlavička je mřížka 44 / 1fr / 44: šipka, měsíc s rokem na
+           středu, šipka. Do vlny 12 stál měsíc vlevo a vedle něj tři
+           tlačítka v řadě, tedy hlavní čtení obrazovky bylo namačkané
+           u levého okraje a Today se pletlo mezi šipky. Vlna 13 to
+           obrátila podle zadání: název doprostřed, ovládání po stranách,
+           Today dolů k .ics, kam patří, protože obojí je úkon nad
+           zobrazeným měsícem, ne jeho jméno.
+
+           ŠIPKY JSOU SVG, NE ZNAK. Psané ‹ a › kreslí písmo, ne appka:
+           v Space Grotesk vyjdou jako ostré lomené závorky a čtou se
+           jako menší a větší, ne jako předchozí a další. Zbytek appky
+           kreslí šipky cestou path v svg (.back v etalon.css), takže
+           i tady, a jsou pak stejně silné jako všechny ostatní. -->
       <div class="kal-hlava">
-        <button class="kal-sipka" type="button" data-akce="predchozi" aria-label="Previous month">‹</button>
+        <button class="kal-sipka" type="button" data-akce="predchozi" aria-label="Previous month">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
         <h2 class="kal-titulek"><span data-p="mesic"></span> <span class="kal-rok" data-p="rok"></span></h2>
-        <button class="kal-sipka" type="button" data-akce="dalsi" aria-label="Next month">›</button>
+        <button class="kal-sipka" type="button" data-akce="dalsi" aria-label="Next month">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
       </div>
 
       <!-- Měsíční mřížka: hlavičku dnů i pole dnů píše modul. Ukázka
