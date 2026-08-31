@@ -47,6 +47,20 @@
      na elevaci 1) proto dostala předpověď a rytá čára nad ní odešla,
      protože kreslit hranici dvakrát je o jednu moc.
 
+     KARTA DNESKA NIC NEKRESLÍ, VLNA 13. Odstavec výš platí jako důvod,
+     proč je karta zrovna kolem předpovědi, ale ne jako popis toho, co je
+     vidět. Změřeno v Chromiu nad sestavenou appkou na 402, skin Den:
+     .q-karta má background rgba(0, 0, 0, 0), box-shadow none, border
+     0px none, tedy hranici nekreslí žádnou. Vodorovné odsazení je nula
+     a svislé nese tělo (20 nahoře, 24 dole). Je to důsledek rozdělení
+     vrstev v etalonu z vlny 12 ("DVĚ VRSTVY SKLA"), ne opomenutí zdejšího
+     fragmentu, a hranici mezi rokem a předpovědí tak dneska dělá jenom
+     vzduch: 24 bodů okraje plus 20 bodů odsazení těla, dohromady 44.
+     Doktrína to dovoluje a dokonce žádá v tomhle pořadí (docs/03-design.md:
+     nejdřív mezera, pak linka, teprve pak plocha), takže se rytá čára
+     zpátky nevrací; kdyby ale někdo hledal, kde je ta karta vidět,
+     odpověď zní nikde.
+
      KARTU DOSTALA JEN JEDNA SKUPINA A JE TO ZMĚŘENÉ. Se dvěma kartami
      přetekla plocha v rámečku galerie (246 na 505 bodů) o 154 bodů,
      tedy o třetinu své výšky, a check.js to hlásil jako potíž. Kartu
@@ -70,12 +84,42 @@
 
     <div class="stage">
 
+      <!-- JEDNOTKA JE .unit UVNITŘ .hero, NE .lbl VEDLE NĚJ, VLNA 13.
+           Do téhle vlny stály součet a měna v .hstack jako dva
+           sourozenci a měna nesla .lbl. Etalon dává .lbl verzálky
+           (etalon.css, text-transform: uppercase), takže se na displeji
+           kreslilo "KČ", a o dvacet bodů níž stála nad grafem cifra
+           nejvyššího měsíce s korektním "Kč": dvě sazby téže měny na
+           jedné obrazovce, 25 bodů od sebe. Změřeno na 402 v Chromiu nad
+           sestavenou appkou, skin Den:
+
+             účaří odometru      -536,22
+             účaří jednotky      -540,92     tedy o 4,70 bodu výš
+             mezera číslo/měna   24 bodů     (.hstack gap var(--s3))
+
+           .hstack rovná na střed, ne na účaří, takže se malá měna vezla
+           v půli výšky čtyřicetiosmibodového čísla. Etalon má na tohle
+           hotovou součástku, .hero .unit (T4, váha 400, tuš 3, odsazení
+           8), a stojí UVNITŘ hlavního čísla, takže je s ním v jednom
+           řádkovém toku a účaří sedí z definice. Tentýž zápis nese
+           obrazovka Jobs (04-zakazky.html).
+
+           HOST ODOMETRU JE VNITŘNÍ SPAN, ne .hero: P.odometr() si
+           schránku vymetá (el.textContent = '' v pohyb.js), takže by
+           jednotku uvnitř téhož uzlu při prvním překreslení smazal.
+           Cena je jedna: modul věší značku uzke na uzel se slotem
+           (20-penize.js kolem řádku 1127) a pravidlo .s-kasa-rok
+           .hero.uzke v 09-kasa.html na vnitřní span nedosáhne, takže se
+           odometr nad deset milionů nezmenší na T2. Spočteno, co to
+           dělá: číslice T1s měří 30 bodů, oddělovač 13, jednotka
+           s odsazením 30, dráha plachty na 402 měří 370. Osm číslic
+           vyjde na 296 bodů, devět na 326, jedenáct na 399, takže se
+           přetečení objeví teprve u desetimiliardové částky, ne
+           u desetimilionové. Opravu žádá hlášení agenta: v 09-kasa.html
+           přidat k .hero.uzke ještě .hero .uzke. -->
       <div class="pair mt3">
         <span class="lbl">Last twelve months</span>
-        <div class="hstack">
-          <div class="hero sm" data-p="soucet">1,200,000</div>
-          <span class="lbl">Kč</span>
-        </div>
+        <div class="hero sm"><span data-p="soucet">1,200,000</span><span class="unit">Kč</span></div>
       </div>
 
       <!-- Sloupec na měsíc, peníze plnou tuší. Sedmý ukazuje useknutou
@@ -85,7 +129,38 @@
 
            Značka .plochy a --graf-poctu předávají kresbu do grafy.css,
            viz hlavičku fragmentu. -->
-      <div class="graf plochy mt3" data-p="graf" style="--graf-poctu: 12">
+      <!-- MEZERA NAD GRAFEM JE mt4 (40), NE mt3 (24), A JE TO NÁHRADA,
+           ne přidání vzduchu. Přestavba hlavního čísla o kus výš zkrátila
+           blok .pair o 16 bodů: v .hstack byla pod inkoustem odometru
+           mrtvá výška, kterou tam dělalo svislé středění malé jednotky
+           u velkého čísla. Naměřeno v Chromiu nad sestavenou appkou na
+           402, skin Den, spodek bloku .pair 202,8 -> 186,8, kdežto
+           spodek inkoustu odometru stojí v obou případech na 186,8.
+
+           Od inkoustu hlavního čísla k hornímu okraji pásu grafu tedy
+           bylo 40 bodů a je jich 40 dál, jen se skládají jinak:
+           dřív 24 okraje plus 16 mrtvé výšky, teď 40 okraje a nic.
+           Čtyřicítka je zároveň to, co pod hlavní číslo předepisuje
+           anatomie obrazovky (docs/03-design.md: "hlavní číslo nebo
+           název / s4 (40) / obsah ... graf"), takže se z náhody stalo
+           pravidlo. S mt3 by pás vyjel na 210,8 a cifra nejvyššího
+           měsíce (.kon-cifra) by hlavnímu číslu vlezla do inkoustu
+           o 12 bodů.
+
+           CO TÍM SPRAVENÉ NENÍ. Kresba si věší hodnotu nejvyššího
+           sloupce nad pás (.kon-cifra v grafy.css, bottom = základna
+           plus sto procent pásu), tedy VEN ze své schránky a nahoru:
+           .graf měří 226,8 az 300,8 a cifra se kreslí na 190,8 az
+           206,8, tedy 36 bodů nad vlastní plochou. Snědí tím mezeru pod
+           hlavním číslem a zbývají 4,0 body světlé výšky, navíc přes
+           sebe vodorovně (odometr 16 az 209, cifra 157,8 az 215).
+           Nejvyšší sloupec je vždycky na sto procentech stupnice, takže
+           to není náhoda dat. Opravit se to dá jedině tím, že si pás
+           tu řádku nahoře vyhradí, a to je pravidlo v preview/grafy.css,
+           tedy cizí soubor; žádost je v hlášení agenta. Mezera odsud se
+           tím obejít nedá: další krok stupnice nad 40 je 48 a 56 na ní
+           není. -->
+      <div class="graf plochy mt4" data-p="graf" style="--graf-poctu: 12">
         <div class="bars plochy" data-p="sloupce" role="img"
              aria-label="Twelve months back, income in full ink, the dashed line is the monthly average">
           <div class="bar"><span class="duo"><i class="kc" style="height:29%"></i></span><span class="pop"></span><span class="cif"></span></div>
@@ -235,13 +310,32 @@
       <!-- Odkazový řádek na forecast. Rok dívá zpátky a na šest měsíců
            dopředu; runway je táž otázka posunutá na dvanáct měsíců
            a na stav účtu, takže sem patří cesta, ne kopie čísel.
-           Šipka je táž jako u cest na Cash. -->
+
+           ŠIPKA SI TAH NESE V ATRIBUTECH, VLNA 13. Cesta je doslova
+           opsaná z Cash, jenže tvar šipce dává na Cash a na Runwayi
+           pravidlo v místním stylu (.s-kasa .cesty svg v 09-kasa.html,
+           .s-vyhled .cesty svg v 23-vyhled.html) a obě jsou vázané na
+           TŘÍDU OBRAZOVKY. Plachta nese .s-kasa-rok, takže na ni ani
+           jedno nedosáhlo a šipka zůstala na výchozích hodnotách SVG.
+           Změřeno v Chromiu nad sestavenou appkou, skin Den, na 402
+           i na 1440: fill rgb(0, 0, 0), stroke none, tedy z lomené
+           čáry "M9 5l7 7-7 7" plný černý klín, ne tenká šipka jako
+           všude jinde v appce. Fragment si proto tah bere do atributů,
+           jak to dělá 06-nova-zakazka.html a 12-hledani.html; 1,6 je
+           táž tloušťka, jakou má šipka na Cash a na Runwayi.
+
+           Tuš nese .muted na obalu, tedy --ink-3 (Den rgba(0,0,0,0.6),
+           5,74:1 proti bílé), a currentColor si ji z něj bere. Je to
+           táž barva, jakou těm dvěma šipkám dává jejich pravidlo, jen
+           přes dědění místo napsaná podruhé. -->
       <div class="deska-bok mt3" data-p="bokCesta">
         <span class="lbl">Further · forecast</span>
         <div class="list cesty mt2">
           <div class="row" data-go="vyhled">
             <span class="k">Runway, twelve months ahead</span>
-            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
+            <span class="v muted"><svg width="12" height="12" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.6"
+                 aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
           </div>
         </div>
       </div>

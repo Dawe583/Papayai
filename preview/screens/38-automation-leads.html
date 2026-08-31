@@ -37,6 +37,59 @@
     content: ""; width: 4px; height: 4px; border-radius: 50%;
     background: currentColor; margin-top: 2px;
   }
+
+  /* BOK, KTERÝ MODUL VYPRÁZDNIL, SE SCHOVÁ CELÝ.
+     Bez spojení kresliLeady() v moduly/96-lautomation.js zapíše do
+     otStavy i otPosledni prázdný řetězec, ale obal .deska-bok se
+     štítkem zůstane. Na displeji je z toho nadpis nad ničím, a dvakrát
+     po sobě: naměřeno na 402 v Chromiu nad sestavenou appkou, skin Den,
+     stav Nepřipojeno, "BY STAGE" na 404 bodech a další inkoust až
+     "LATEST ADDED" na 490, tedy 86 bodů holé desky, a pod ním týchž 85
+     do "PIPELINE". Doktrína zakazuje zaplňovat desku výplní
+     (docs/03-design.md, Prázdno je stav) a nadpis bez obsahu je výplň
+     v nejhorší podobě: tvrdí, že se pod ním něco dočtu.
+
+     Podmínka míří na PRÁZDNÝ seznam s klíčem, ne na prázdný bok:
+     třetí bok (Pipeline) nese statický .q-seznam bez data-p, takže
+     na pravidlo nesedí a nikdy se neschová. Ve spojeném stavu modul
+     zapíše aspoň větu ("Nothing to count yet."), takže se pravidlo
+     nechytne ani tam; v galerii drží fragment ukázkové řádky, takže
+     návrhová pravda zůstává celá.
+
+     CO TO STOJÍ, A ROVNOU: brána preview/kompozice.js měří pravidlem 7
+     hustotu jako podíl inkoustu na okně a nepozná inkoust, který nic
+     neříká, od inkoustu, který něco říká. Ubrat dva mrtvé nadpisy je
+     pro ni úbytek: na 402 spadla hustota z 11,3 na 10,4 procenta,
+     tedy odchylka od pásma 12 az 55 z 0,7 na 1,6 při toleranci rohatky
+     0,5. Rohatku to překročí a je to vědomé. Obrazovka, na které se
+     píše "Connect LAutomation in Settings", má být prázdná; doktrína
+     zakazuje ji zaplňovat (docs/03-design.md, Prázdno je stav)
+     a hustota tady měří přesně to zaplnění. */
+  .s-leads .deska-bok:has(> [data-p]:empty) { display: none; }
+
+  /* HLAVIČKA STOJÍ NAD OBĚMA DRAHAMI, ne v ČELE. Týž zásah a týž důvod
+     jako na Accounts (40-automation-accounts.html), Replies
+     (41-automation-replies.html) a přehledu Automation
+     (42-automation.html), kde je popsaný celý: app.css:1131 to říká pro
+     holý .lbl:first-child, jenže popisek téhle obrazovky sedí uvnitř
+     .head-line se štítkem stavu, takže na to pravidlo nesedí. Hlavička
+     si pak vezme první řádek ČELA sama pro sebe, vedle ní stojí vysoký
+     bok a obsah ČELA začne až pod ním.
+
+     Leads a Sends byly ze čtveřice LAutomation jediné dvě, kterým se to
+     nedostalo. Naměřeno bránou preview/mezery.js nad sestavenou appkou,
+     skin Den, před zásahem a po něm:
+
+       1440   svislá díra 61,4 bodu -> 24,0; využití 95,8 % -> 99,3 %
+       1920   svislá díra 157,6 bodu -> 24,0; využití 95,5 % -> 99,5 %
+
+     Trojice čísel, kterou sesterské obrazovky do téže řádky přidávají,
+     tady není: Leads žádnou nemá. */
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-leads > .stage > .head-line:first-child {
+      grid-column: 1 / -1;
+    }
+  }
 </style>
 
 <div class="phone">

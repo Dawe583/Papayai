@@ -1008,6 +1008,37 @@ body .deska-bok { padding: 16px 0 20px; }
   body .deska-bok { padding-left: 16px; padding-right: 16px; }
 }
 body .deska-bok.q-karta { padding: 0; }
+/* A NA STOLE SI HO BERE ZPÁTKY, JENOM VODOROVNĚ. Zkratka "padding: 0"
+   o řádek výš má za úkol jedinou věc: aby si karta, která je zároveň
+   bokem, nesečetla svislé odsazení dvakrát (bok 16/20, tělo karty
+   20/24). Sundá ale i to vodorovné, které bok o dva odstavce výš na
+   stole teprve dostane, takže se taková karta ze své dráhy vysune na
+   obě strany.
+
+   Naměřeno ve vlně 13 na sestavené appce, Chromium, 1440 na 900, Den,
+   Cash, absolutní souřadnice inkoustu v jedné dráze:
+     dráha 1  sklenice daně (karta)          vlevo   48,0
+              Paid by client (běžný bok)     vlevo   64,0
+     dráha 3  1,830,000 Kč left (v kartě)    vpravo 1400,0
+              none, 5,000, 20,000 (v bocích) vpravo 1384,0
+   Tedy 16,0 bodu na každé straně, mezi bloky, které stojí přímo pod
+   sebou v jednom sloupci.
+
+   Svislé odsazení zůstává nula, jinak se vrátí přesně to sčítání,
+   kvůli kterému zkratka vznikla. Práh je tentýž jako u boku samého,
+   aby se obě hodnoty nemohly přepnout každá jinde.
+
+   Pravou polovinu opravy vlna 13 nejdřív odložila: kompozice.js měla
+   na Cash na 1440 rohatku pravidla okr (rozdíl levého a pravého okraje
+   desky) na 0,0 a souměrné odsazení z ní udělá 16,0. Ta nula ale
+   vznikla právě tím nesrovnaným inkoustem, protože ukazatel v kartě
+   byl jediný inkoust na desce, který sahal na hranu obsahu. Táž Cash
+   má na 1920 v rohatce 16,0 odjakživa a app.css cituje 16,0 jako
+   zdravou hodnotu zaplněné desky, takže se přeměřila rohatka, ne
+   deska. */
+@media (min-width: 900px) {
+  body .deska-bok.q-karta { padding-left: 16px; padding-right: 16px; }
+}
 body .stats .stat { padding: 14px 0; }
 .material,
 .app .dock,

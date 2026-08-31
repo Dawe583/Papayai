@@ -141,11 +141,46 @@
   .s-zakazky .kostra-radek { display: flex; align-items: center; gap: var(--s2); padding: 12px 0; }
   .s-zakazky .kostra-radek > div { flex: 1; min-width: 0; }
 
-  /* ZÁSUVKA DOPLACENÝCH, TVAR PRO PRST. Táhne se za úchyt, tedy za
-     vyfrézovanou drážku. Čelo zásuvky je jen rytá linka, protože zavřená
-     zásuvka z ponku nevystupuje. Vysunutí je pohyb zásuvky, ne rozbalení
-     seznamu. Lepivý nadpis se v tomhle tvaru nekreslí: nad zavřenou
-     zásuvkou by stál nadpis nad ničím. */
+  /* ZÁSUVKA DOPLACENÝCH, TVAR PRO PRST. Táhne se za úchyt. Čelo zásuvky
+     je jen rytá linka, protože zavřená zásuvka z ponku nevystupuje.
+     Vysunutí je pohyb zásuvky, ne rozbalení seznamu. Lepivý nadpis se
+     v tomhle tvaru nekreslí: nad zavřenou zásuvkou by stál nadpis nad
+     ničím.
+
+     ÚKLID MRTVÝCH TOKENŮ, VLNA 13. Hlavička preview/etalon.css tenhle
+     soubor jmenuje: "ČTYŘI SOUBORY SE ŽIVÝMI ODKAZY NA MRTVÉ TOKENY...
+     zbývá v nich devět deklarací, které čtou --hi, --sh, --rule-l nebo
+     --engrave. Nekreslí nic." Tři z těch devíti byly tady, na zásuvce,
+     a bylo to vidět: var() na nedefinovaný token je neplatný při výpočtu
+     hodnoty, takže vlastnost spadne na počáteční hodnotu, a ta je
+     u box-shadow none.
+
+     Změřeno na sestavené appce, Chromium, 402 bodů, skin Den:
+       .uchop      box-shadow spočtený "none" (deklarováno
+                   inset 0 1px 0 var(--rule-l), tedy světlá hrana pod
+                   rytou linkou, kterou doktrína ruší bez náhrady;
+                   03-design.md, tabulka zrušených pravidel)
+       .rukojet    box-shadow spočtený "none" (deklarováno zkosení
+                   z --sh a --hi), background-image
+                   linear-gradient(145deg, #f5f5f5, #f5f5f5), tedy
+                   plná barva zapsaná jako přechod, protože --well-a
+                   a --well-b jsou od vlny 12 táž hodnota
+     Úchyt tím byl obdélník 26 na 6 bodů v barvě #f5f5f5 na panelu
+     #ebfbf9: KONTRAST 1,02:1 měřeno na vykreslených pixelech. Jediné,
+     co na řádku zásuvky bylo vidět, byl popisek, takže ovládací prvek
+     vypadal jako obyčejný text.
+
+     Náhrada je plocha, ne hloubka: doktrína říká "zapuštěná drážka se
+     překresluje na plochu nebo na obrys" (03-design.md, tabulka
+     zrušených pravidel) a preview/pohyb.css tomuhle úchytu v plochém
+     režimu už dnes dává obrys var(--ink-3). Táž tuš tedy jde do plochy,
+     a je to i tuš popisku vedle: úchyt a jeho jméno mají po zásahu
+     touž váhu. Rozměr 26 na 6 zůstává na bod, aby se nehnula geometrie,
+     kterou měří preview/shoda.js. Po zásahu 5,66:1 na týchž pixelech ve
+     Dni (94,100,99 proti 235,251,249) a 6,16:1 v Noci (147,144,153
+     proti 16,11,28), tedy nad laťkou 3:1, kterou si na tenhle úchyt
+     klade plochý režim v preview/pohyb.css.
+     Zkosení ani přechod se nevrací, na ploše nemá co dělat. */
   .s-zakazky .drawer .uchop {
     display: flex;
     align-items: center;
@@ -158,7 +193,6 @@
     padding: var(--s2) 0;
     border: 0;
     border-top: 1px solid var(--rule-d);
-    box-shadow: inset 0 1px 0 var(--rule-l);
     background: none;
     cursor: pointer;
   }
@@ -167,8 +201,7 @@
     height: 6px;
     flex: none;
     border-radius: 3px;
-    background: linear-gradient(145deg, var(--well-a), var(--well-b));
-    box-shadow: inset 1px 1px 3px var(--sh), inset -1px -1px 3px var(--hi);
+    background: var(--ink-3);
   }
   .s-zakazky .drawer .obsah {
     max-height: 0;

@@ -232,6 +232,9 @@ body .deska-bok { padding: 16px 0 20px; }
   body .deska-bok { padding-left: 16px; padding-right: 16px; }
 }
 body .deska-bok.q-karta { padding: 0; }
+@media (min-width: 900px) {
+  body .deska-bok.q-karta { padding-left: 16px; padding-right: 16px; }
+}
 body .stats .stat { padding: 14px 0; }
 .material,
 .app .dock,
@@ -5757,6 +5760,10 @@ body.app .view > .screen > .stage > .deska-bok .stats,
     }
     body.app .view > .screen > .stage > .deska-bok .stats .stat,
     body.app .view > .screen > .stage > .stats.deska-bok .stat { flex: none; }
+body.app .view > .screen > .stage > .deska-bok .stats.divided .stat + .stat,
+    body.app .view > .screen > .stage > .stats.divided.deska-bok .stat + .stat {
+      padding-left: 0;
+    }
 body.app .view > .screen > .stage > .rule.bleed,
     body.app .view > .screen > .stage::before { grid-column: 1 / -1; }
 body.app .view > .screen > .stage > :is(.tabulka, .q-tabulka),
@@ -6009,7 +6016,6 @@ padding-left: 16px;
 padding: var(--s2) 0;
     border: 0;
     border-top: 1px solid var(--rule-d);
-    box-shadow: inset 0 1px 0 var(--rule-l);
     background: none;
     cursor: pointer;
   }
@@ -6018,8 +6024,7 @@ padding: var(--s2) 0;
     height: 6px;
     flex: none;
     border-radius: 3px;
-    background: linear-gradient(145deg, var(--well-a), var(--well-b));
-    box-shadow: inset 1px 1px 3px var(--sh), inset -1px -1px 3px var(--hi);
+    background: var(--ink-3);
   }
   .s-zakazky .drawer .obsah {
     max-height: 0;
@@ -6049,18 +6054,20 @@ min-height: 44px;
 .s-zakazka .deska-bok .list .v:has(input) { flex: none; }
 .s-zakazka .pair > .hstack + .psaci { margin-top: var(--s1); }
 .s-zakazka .back { min-height: 44px; }
-.s-zakazka .pair > .hstack.between { align-items: flex-start; }
+.s-zakazka .pair > .hstack.between { align-items: center; }
 .s-zakazka .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
 .s-nova .deska-bok .list .k { min-width: 0; overflow-wrap: anywhere; }
   .s-nova .deska-bok .list .v { flex: none; text-align: right; }
 .s-nova .hstack.between > .pair { flex: 1; min-width: 0; }
 .s-nova .q-vyber-vstup { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .s-nova .hstack.between { align-items: flex-start; }
+.s-nova .q-pole-vstup[type="date"] { height: 59px; }
+.s-nova .q-pole.plove:not(:focus-within):not(.je-zaostreno) .q-pole-popisek { color: var(--ink-3); }
 .s-nova .q-btn:hover,
   .s-nova .q-vyber-vstup:hover { border-radius: var(--r-m); }
 .s-nova .q-pole-napoveda[data-akce] {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     min-height: 44px;
     cursor: pointer;
   }
@@ -6078,11 +6085,12 @@ min-height: 44px;
 .s-vyhled .stats .stat .lbl i.mez {
     width: 9px; height: 0; border-radius: 0; background: none;
     border-top: 1px solid var(--ink-2);
+    margin-right: -3px;
   }
 .s-vyhled .bars,
   .s-vyhled .graf .ref { --pas-graf: 68px; --zaklad-graf: 20px; }
-@media (min-width: 900px) {
-    .s-vyhled .graf { grid-column: 1 / -1; }
+@container deska (min-width: 858px) {
+    body.app .view > .screen.s-vyhled > .stage > .celo-tok { grid-row: span 4; }
   }
   .s-vyhled .bars { gap: 4px; }
 .s-vyhled .bars .bar { gap: 0; }
@@ -6105,8 +6113,7 @@ min-height: 44px;
     animation: pulse 2.6s var(--ease) infinite;
   }
   .s-vyhled .bars .bar.dira span { color: var(--ink); }
-.s-vyhled .q-seznam { margin-left: calc(var(--pad-x) * -1); margin-right: calc(var(--pad-x) * -1); }
-  .s-vyhled .q-polozka .nazev,
+.s-vyhled .q-polozka .nazev,
   .s-vyhled .q-polozka .druhy { overflow-wrap: anywhere; line-height: 1.3; }
 .s-vyhled .q-polozka .druhy { margin-top: var(--s1); }
 .s-vyhled .q-polozka > .akce {
@@ -6163,9 +6170,9 @@ min-height: 44px;
     width: 30px; height: 46px; flex: none; overflow: hidden;
     border-radius: 3px 3px 8px 8px; box-shadow: inset 0 0 0 1px var(--ink-3);
   }
-  .s-kasa .gauge.sklo .hladina {
+.s-kasa .gauge.sklo .hladina {
     position: absolute; left: 0; right: 0; bottom: 0;
-    background: var(--ink); box-shadow: inset 0 1px 0 var(--hi);
+    background: var(--ink);
   }
 .s-kasa .gauge.sklo .hladina.provoz {
     bottom: auto; box-shadow: none;
@@ -6233,10 +6240,14 @@ min-height: 44px;
 .s-kasa-rok [data-p="predpovedPrazdno"] { margin-top: var(--s2); }
 .s-faktura .head-line .title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .s-faktura .head-line .num { flex: none; }
+.s-faktura .head-line { align-items: baseline; }
 .s-faktura .q-tabulka td.cislo,
   .s-faktura .q-tabulka th.cislo { white-space: nowrap; }
 .s-faktura .q-tabulka th { line-height: 24px; }
+.s-faktura .q-tabulka :is(th, td):first-child { padding-left: 0; }
+  .s-faktura .q-tabulka :is(th, td):last-child { padding-right: 0; }
 .s-faktura .q-tabulka td .muted { margin-left: var(--s1); }
+.s-faktura .q-karta-pata { padding-inline: 0; }
 .s-faktura .q-tabulka tbody tr[aria-selected="true"] { background: var(--vybrano); }
   .s-faktura .q-tabulka tbody tr[aria-selected="true"] td { color: var(--ink); }
 .s-faktura .qr {
@@ -6253,15 +6264,8 @@ min-height: 44px;
 .s-zapis .stage { padding-bottom: var(--s5); }
 .s-zapis .mid { display: flex; justify-content: center; }
 .s-zapis .pair > .q-chip + * { margin-top: var(--s1); }
-.s-zapis .medallion.static {
-    box-shadow: inset 5px 5px 12px var(--sh), inset -5px -5px 12px var(--hi);
-    transform: translateY(2px) scale(0.97);
-  }
-  .s-zapis .medallion.static .face {
-    box-shadow: inset 5px 5px 11px var(--sh), inset -2px -2px 5px var(--hi);
-  }
 .s-zapis .wave { display: flex; align-items: center; justify-content: space-between; height: calc(var(--u) * 4); }
-  .s-zapis .wave i { width: 2px; height: 5px; border-radius: 1px; background: var(--ink-2); box-shadow: 1px 0 0 var(--rule-l); }
+  .s-zapis .wave i { width: 2px; height: 5px; border-radius: 1px; background: var(--ink-2); }
   .s-zapis .wave i:nth-child(2n) { height: 10px; }
   .s-zapis .wave i:nth-child(3n) { height: 18px; }
   .s-zapis .wave i:nth-child(5n) { height: 8px; }
@@ -6284,6 +6288,10 @@ min-height: 44px;
   }
 .s-zapis .slova[hidden],
   .s-zapis .cekam[hidden] { display: none; }
+.s-zapis .celo-tok { display: flex; flex-direction: column; flex: 1 1 auto; }
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-zapis > .stage > .celo-tok { grid-row: span 3; }
+  }
 .app .view .screen.s-zapis > .stage {
     padding-left: var(--stul-l);
     padding-right: var(--stul-r);
@@ -6297,6 +6305,11 @@ min-height: 44px;
   .s-hromadka .q-toast[hidden],
   .s-hromadka .q-avatar[hidden] { display: none; }
 .s-hromadka .q-karta-pata .q-btn { min-width: 0; }
+@media (min-width: 900px) {
+    body.app .view > .screen.s-hromadka > .stage > .mt3:first-child {
+      grid-column: 1 / -1;
+    }
+  }
 .s-hromadka .q-toast .akce {
     min-height: var(--dotyk);
     padding: 0 8px;
@@ -6315,11 +6328,17 @@ min-height: 44px;
   }
 .s-hledani .q-polozka .telo { overflow-wrap: anywhere; }
 .s-hledani .q-polozka > .akce { white-space: nowrap; }
+.s-hledani .celo-tok { display: flex; flex-direction: column; flex: 1 1 auto; }
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-hledani > .stage > .celo-tok { grid-row: span 3; }
+  }
 .s-hledani [data-p="nalezy"] { flex-grow: 1; display: flex; flex-direction: column; }
   .s-hledani [data-p="nalezy"] > .prazdno:only-child { margin-top: auto; margin-bottom: auto; }
 .s-hledani .q-naseptavac .nalezy:empty,
   .s-hledani .q-naseptavac .nalezy[hidden] { display: none; }
 .s-hledani .q-naseptavac .s-ukony .q-seznam { margin-left: 0; margin-right: 0; }
+.s-hledani .q-karta-hlava,
+  .s-hledani .q-karta-pata { padding-left: 0; padding-right: 0; }
 .s-hledani [data-p="rozcestnik"]:empty { display: none; }
 .s-klienti .karta { cursor: pointer; }
 .s-klienti .karta + .karta { margin-top: var(--s3); }
@@ -6327,8 +6346,19 @@ min-height: 44px;
   .s-klienti .q-karta-hlava .q-osoba .jmeno { overflow-wrap: anywhere; }
   .s-klienti .q-karta-hlava .q-osoba .popis { overflow-wrap: anywhere; }
   .s-klienti .q-karta-hlava > .q-chip { flex: none; }
+.s-klienti .karta:not(.otevrena) .q-karta-hlava .q-osoba .jmeno,
+  .s-klienti .karta:not(.otevrena) .q-karta-hlava .q-osoba .popis {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 .s-klienti .vztah { margin: 0 12px var(--s1); width: auto; }
-.s-klienti .q-karta > .q-polozka { border-top: var(--w-s) solid var(--rule-d); }
+.s-klienti .q-karta > .q-polozka {
+    border-top: var(--w-s) solid var(--rule-d);
+    padding-left: 12px;
+    padding-right: 12px;
+  }
   .s-klienti .q-karta > .q-polozka .telo { overflow-wrap: anywhere; }
 .s-klienti .q-karta > .q-karta-telo { border-top: var(--w-s) solid var(--rule-d); }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
@@ -6388,6 +6418,12 @@ min-height: 44px;
 .s-klienti .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
 .s-klient [hidden] { display: none !important; }
 .s-klient .back { margin-top: 0; padding-top: var(--s3); min-height: 44px; }
+@media (min-width: 900px) {
+    body.app .view > .screen.s-klient > .stage > .back {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+  }
 .s-klient .q-karta-hlava .q-osoba { flex: 1; min-width: 0; }
   .s-klient .q-karta-hlava .q-osoba .jmeno {
     font-size: var(--t4);
@@ -6543,9 +6579,9 @@ gap: var(--s1);
   }
   .s-sliby .pas .row .v { font-size: var(--t6); }
 .s-sliby .q-polozka.slib { align-items: flex-start; }
-  .s-sliby .q-polozka.slib > .q-zatrzitko { margin-top: 12px; }
+  .s-sliby .q-polozka.slib > .q-zatrzitko { margin-top: 0; }
 .s-sliby .q-polozka.slib > .telo { gap: var(--s1); }
-  .s-sliby .q-polozka.slib > .akce { margin-top: 10px; }
+.s-sliby .q-polozka.slib > .akce { margin-top: -2px; }
   .s-sliby .q-polozka .co { overflow-wrap: anywhere; }
 .s-sliby .q-polozka .komu {
     min-width: 0;
@@ -6615,13 +6651,22 @@ gap: var(--s1);
   @media (min-width: 900px) {
     body.app .view .screen.s-sliby > .stage > .deska-bok.mt3 { margin-top: var(--s3); }
   }
-.s-terminy .skupina,
-  .s-radar .skupina {
+.s-radar .skupina {
     margin: 0 calc(var(--pad-x) * -1);
     padding-left: var(--pad-x);
     padding-right: var(--pad-x);
   }
-.s-terminy .q-seznam { margin-left: calc(var(--pad-x) * -1); margin-right: calc(var(--pad-x) * -1); }
+  .s-terminy .skupina {
+    margin: 0 calc(var(--pad-x) * -1);
+    padding-left: var(--pad-x);
+    padding-right: var(--pad-x);
+  }
+@media (min-width: 900px) {
+    body.app .view > .screen.s-terminy > .stage > [data-p="seznam"] > .skupina {
+      padding-left: 0;
+      padding-right: 0;
+    }
+  }
 .s-terminy .q-polozka { align-items: flex-start; padding-top: 10px; padding-bottom: 10px; }
   .s-terminy .q-polozka > .akce { padding-top: 2px; }
   .s-terminy .q-polozka .nazev { line-height: 1.3; }
@@ -6656,6 +6701,13 @@ max-width: var(--mera-text);
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr) 44px;
     align-items: center;
+  }
+@container deska (min-width: 858px) {
+    body.app .view > .screen.s-kalendar > .stage .kal-hlavicka,
+    body.app .view > .screen.s-kalendar > .stage .kal-dny { max-width: none; }
+  }
+@container deska (min-width: 858px) {
+    body.app .view > .screen.s-kalendar > .stage > .celo-tok { grid-row: span 3; }
   }
   .s-kalendar .kal-titulek {
     grid-column: 2;
@@ -6847,6 +6899,7 @@ grid-template-columns: repeat(7, minmax(48px, 1fr));
     align-items: center;
     gap: var(--s1);
     margin-top: var(--s1);
+    padding-left: 18px;
   }
 .s-radar .nalez .radek2 .q-hvezdy { margin-left: auto; }
 .s-radar .nalez .radek2 .sub {
@@ -6864,6 +6917,7 @@ grid-template-columns: repeat(7, minmax(48px, 1fr));
     text-align: right;
   }
 .s-radar .q-hvezdy.cteni .q-hvezda { width: auto; height: auto; cursor: default; }
+.s-radar .q-hvezdy.cteni { display: inline-grid; grid-auto-flow: column; }
 .plocha a.item { color: inherit; text-decoration: none; }
 .s-radar .pod {
     font-size: var(--t6);
@@ -6900,8 +6954,30 @@ grid-template-columns: repeat(7, minmax(48px, 1fr));
   }
 .s-radar .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
 .s-radar .deska-bok.mt2 { margin-top: var(--s4); }
-  @media (min-width: 900px) {
-    body.app .view .screen.s-radar > .stage > .deska-bok.mt2 { margin-top: var(--s2); }
+@container deska (min-width: 858px) {
+    body.app .view .screen.s-radar > .stage > .deska-bok,
+    body.app .view .screen.s-radar > .stage > .deska-bok.mt2 { margin-top: var(--s1); }
+  }
+.s-radar [data-p="rdDuvody"] > .row { display: block; }
+  .s-radar [data-p="rdDuvody"] .k {
+    display: block;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .s-radar [data-p="rdDuvody"] .v { display: block; color: var(--ink-3); }
+@container deska (min-width: 858px) {
+    body.app .view > .screen.s-radar > .stage > .deska-bok .stats.divided .stat + .stat {
+      padding-left: 0;
+    }
+  }
+.s-radar .nalezy-bok:not(:has(> :not([hidden]))) { display: none; }
+@container deska (min-width: 858px) {
+    body.app .view > .screen.s-radar > .stage > .deska-bok.nalezy-bok,
+    body.app .view > .screen.s-radar > .stage > .deska-bok[data-p="seznam"] {
+      grid-row: span 3;
+    }
   }
 .s-outreach [hidden] { display: none !important; }
 .s-outreach .cil {
@@ -6993,6 +7069,15 @@ bottom: 6px;
 .s-outreach .deska-bok .list .k { min-width: 0; overflow-wrap: anywhere; }
   .s-outreach .deska-bok .list .v { flex: none; text-align: right; }
 .s-outreach .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+.s-outreach .stage > .deska-bok:has(+ .deska-bok:not([hidden])) { margin-bottom: 0; }
+@container deska (min-width: 858px) {
+    body.app .view .screen.s-outreach > .stage > .head-line { grid-column: 1 / -1; }
+body.app .view .screen.s-outreach > .stage > .cil,
+    body.app .view .screen.s-outreach > .stage > [data-p="vyber"],
+    body.app .view .screen.s-outreach > .stage > [data-p="prazdno"] {
+      grid-row: span 3;
+    }
+  }
 .s-leads [hidden] { display: none !important; }
 .s-leads .q-kostra.radek { height: 44px; margin-bottom: 4px; }
 .s-leads .prep { display: flex; flex-wrap: wrap; gap: 6px 16px; }
@@ -7006,8 +7091,22 @@ bottom: 6px;
     content: ""; width: 4px; height: 4px; border-radius: 50%;
     background: currentColor; margin-top: 2px;
   }
+.s-leads .deska-bok:has(> [data-p]:empty) { display: none; }
+@container deska (min-width: 858px) {
+    body.app .view > .screen.s-leads > .stage > .head-line:first-child {
+      grid-column: 1 / -1;
+    }
+  }
 .s-sends [hidden] { display: none !important; }
 .s-sends .q-kostra.radek { height: 44px; margin-bottom: 4px; }
+.s-sends .stats .stat .lbl { min-height: calc(2 * 1.45em); }
+.s-sends .deska-bok:has(> [data-p]:empty) { display: none; }
+@container deska (min-width: 858px) {
+    body.app .view > .screen.s-sends > .stage > .head-line:first-child,
+    body.app .view > .screen.s-sends > .stage > .stats {
+      grid-column: 1 / -1;
+    }
+  }
 .s-accounts [hidden] { display: none !important; }
 .s-accounts .ucet { display: block; }
   .s-accounts .ucet .sub { margin-top: 6px; }
@@ -7025,15 +7124,21 @@ bottom: 6px;
     min-height: var(--dotyk);
   }
 .s-accounts .q-kostra.ucet { height: 68px; margin-bottom: 4px; }
+.s-accounts .stats .stat .lbl { min-height: calc(2 * 1.45em); }
+.s-accounts .deska-bok:has(> [data-p]:empty) { display: none; }
 @container deska (min-width: 858px) {
-    body.app .view > .screen.s-accounts > .stage > .head-line:first-child {
+    body.app .view > .screen.s-accounts > .stage > .head-line:first-child,
+    body.app .view > .screen.s-accounts > .stage > .stats {
       grid-column: 1 / -1;
     }
   }
 .s-replies [hidden] { display: none !important; }
 .s-replies .q-kostra.radek { height: 44px; margin-bottom: 4px; }
+.s-replies .stats .stat .lbl { min-height: calc(2 * 1.45em); }
+.s-replies .deska-bok:has(> [data-p]:empty) { display: none; }
 @container deska (min-width: 858px) {
-    body.app .view > .screen.s-replies > .stage > .head-line:first-child {
+    body.app .view > .screen.s-replies > .stage > .head-line:first-child,
+    body.app .view > .screen.s-replies > .stage > .stats {
       grid-column: 1 / -1;
     }
   }
@@ -7077,6 +7182,11 @@ flex: 0 1 auto;
   }
 .s-board .q-polozka .telo > span { overflow-wrap: anywhere; }
 .s-board .napoveda:empty { display: none; }
+.s-board .stage > .deska-bok:has(+ .deska-bok:not([hidden])) { margin-bottom: 0; }
+@container deska (min-width: 858px) {
+    body.app .view .screen.s-board > .stage > .head-line { grid-column: 1 / -1; }
+    body.app .view .screen.s-board > .stage > [data-p="tabulka"] { grid-row: span 4; }
+  }
 .s-report [hidden] { display: none !important; }
 .s-report .stage { overflow-x: clip; }
 .s-report .telo { display: flex; flex-direction: column; flex: 1 1 auto; }
@@ -7171,7 +7281,7 @@ flex: 0 1 auto;
     color: var(--ink-2); font-variant-numeric: tabular-nums;
   }
 .s-report .papir {
-    flex: 1 1 0; min-height: calc(8 * var(--t5-lh)); overflow-y: auto; scrollbar-width: none;
+    flex: 1 1 0; min-height: calc(8 * var(--t5-lh) + 24px); overflow-y: auto; scrollbar-width: none;
     padding: 12px 14px; border-radius: 4px; background: var(--surf-a);
     box-shadow: inset 0 0 0 1px var(--rule-d);
   }
@@ -7184,12 +7294,20 @@ flex: 0 1 auto;
 .s-report .tisk-pata { display: none; }
 .s-report .prazdno,
   .s-report .deska-bok { margin-bottom: var(--s3); }
+.s-report .stage > .deska-bok:has(+ .deska-bok:not([hidden])) { margin-bottom: 0; }
 @media (min-width: 1186px) {
-body.app .view > .screen.s-report > .stage { grid-template-rows: auto auto minmax(0, 1fr); }
+body.app .view > .screen.s-report > .stage {
+      grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    }
+    body.app .view > .screen.s-report > .stage > [data-p="telo"],
+    body.app .view > .screen.s-report > .stage > [data-p="prazdno"] {
+      grid-row: 3 / span 3;
+    }
 body.app .view > .screen.s-report > .stage > .head-line { grid-column: 1 / -1; }
   }
 .s-ukony .q-polozka { padding-top: 6px; padding-bottom: 6px; align-items: flex-start; }
 .s-ukony .q-seznam { margin-left: -16px; margin-right: -16px; }
+  .s-ukony .q-polozka { padding-left: 16px; padding-right: 16px; }
 .s-ukony .q-polozka > .znak { display: flex; padding-top: 3px; }
   .s-ukony .q-polozka > .znak svg {
     stroke: var(--ink-3);
@@ -7201,6 +7319,19 @@ body.app .view > .screen.s-report > .stage > .head-line { grid-column: 1 / -1; }
 .s-ukony .q-polozka.nelze > .telo > span:first-child { color: var(--ink-3); }
 .s-ukony .q-polozka .druhy { overflow-wrap: anywhere; }
 .s-ukony .stage > .lbl.pata { margin-top: auto; }
+Zároveň si poznámka bere jen svou výšku. app.css natahuje boky na
+     výšku řady (align-self: stretch), aby měly společnou spodní hranu;
+     u poznámky to znamená krabici 170,3 bodu kolem textu vysokého 53,4
+     a brána preview/shoda.js to hlásila jako rozdíl tvaru téže součástky
+     mezi telefonem a stolem (53,4 proti 170,3). Poznámka není bok
+     s obsahem, je to jedna rytá věta, takže se natahovat nemá; vidět
+     není žádný rozdíl, protože pod ní stejně nic nestojí. */
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-ukony > .stage > .lbl.pata {
+      margin-top: var(--s3);
+      align-self: start;
+    }
+  }
 .s-ukony .oznam { margin-top: var(--s2); }
 .s-github [hidden] { display: none !important; }
 .s-github .prep { display: flex; align-items: flex-start; gap: var(--s2); }
@@ -7219,6 +7350,7 @@ body.app .view > .screen.s-report > .stage > .head-line { grid-column: 1 / -1; }
   }
 .s-github .head-line { gap: var(--s2); }
 .s-github .deska-bok .stats { flex-direction: column; gap: var(--s3); }
+.s-github .deska-bok .stats.divided .stat + .stat { padding-left: 0; }
 .s-github .graf { padding-bottom: 20px; }
   .s-github .graf .bars { --pas: 48px; --zaklad: 0px; gap: 4px; }
   .s-github .bars .bar { gap: 0; }
@@ -7293,6 +7425,14 @@ body.app .view > .screen.s-report > .stage > .head-line { grid-column: 1 / -1; }
   .s-github .prazdno,
   .s-github .deska-bok { margin-bottom: var(--s3); }
 .s-github .hlava-oddilu { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); }
+.s-github .stage > [data-p="mujRokBok"][hidden] ~ [data-p="rokJazykyBlok"],
+  .s-github .stage > [data-p="mujRokBok"][hidden] ~ [data-p="rokRepaBlok"] {
+    display: none !important;
+  }
+.s-github .stage > .deska-bok:has(+ .deska-bok:not([hidden])) { margin-bottom: 0; }
+@container deska (min-width: 858px) {
+    body.app .view .screen.s-github > .stage > [data-p="mujRok"] { grid-row: span 4; }
+  }
 .s-pripojeni [hidden] { display: none !important; }
 .s-pripojeni .back { font-family: inherit; }
 .s-pripojeni .head-line.mt3 { margin-top: 0; padding-top: var(--s3); }
@@ -7304,6 +7444,12 @@ body.app .view > .screen.s-report > .stage > .head-line { grid-column: 1 / -1; }
 .s-pripojeni .vzduch { flex: 1 1 0; min-height: 0; }
 @media (min-width: 900px) {
 body.app .view > .screen.s-pripojeni > .stage { grid-auto-flow: row dense; }
+  }
+@container deska (min-width: 858px) {
+    body.app .view > .screen.s-pripojeni > .stage > .head-line:first-child {
+      grid-column: 1 / -1;
+    }
+    body.app .view > .screen.s-pripojeni > .stage > .celo-tok { grid-row: span 3; }
   }
 .s-pripojeni .token .q-pole-vstup {
     font-size: var(--t5);
@@ -7356,9 +7502,19 @@ body.app .view > .screen.s-pripojeni > .stage { grid-auto-flow: row dense; }
   }
 .s-data .vzduch { flex: 1 1 0; min-height: 0; }
   .s-data .vzduch.dolni { flex-grow: 1.6; }
-.s-data .q-tabulka { margin-left: calc(var(--pad-x) * -1); margin-right: calc(var(--pad-x) * -1); width: auto; }
+.s-data .q-tabulka {
+    margin-left: calc(var(--pad-x) * -1);
+    margin-right: calc(var(--pad-x) * -1);
+    width: calc(100% + 2 * var(--pad-x));
+  }
 .s-data .nevratne { display: flex; flex-direction: column; gap: var(--s1); }
   .s-data .nevratne .q-btn { width: 100%; }
+@container deska (min-width: 858px) {
+    body.app .view > .screen.s-data > .stage > .head-line:first-child {
+      grid-column: 1 / -1;
+    }
+body.app .view > .screen.s-data > .stage > .celo-tok { grid-row: span 3; }
+  }
 .s-data .q-dialog-zaves { box-shadow: 0 0 0 200px rgba(0, 0, 0, 0.5); }
 .s-nastaveni [hidden] { display: none !important; }
 .s-nastaveni .list > .row {
@@ -7524,7 +7680,7 @@ padding: 8px 2px;
 .s-scenarios .mira .num.slovo { font-family: inherit; font-size: 13px; line-height: 1.3; }
   .s-scenarios .mira .hero { line-height: 0.94; }
 .s-scenarios .pruhy .q-pruh + .q-pruh-hlava { margin-top: var(--s2); }
-.s-scenarios .pruhy .q-pruh.pred > .dil { background: var(--plocha-4); }
+.s-scenarios .pruhy .q-pruh.pred > .dil { background: var(--track); }
 .s-scenarios .dopad { display: flex; }
 .s-scenarios .pod .veta + .veta { margin-top: 5px; }
 .s-scenarios .pod .veta.dlouha {
@@ -7556,6 +7712,9 @@ padding: 8px 2px;
 .s-scenarios .paka.nula .hod { color: var(--ink-3); }
 .s-scenarios .paka.mrtva .q-jezdec-hlava,
   .s-scenarios .paka.mrtva .q-jezdec-popis { display: none; }
+.s-scenarios .paka .q-jezdec-popis {
+    transform: translateX(calc(-1 * var(--hodnota, 0%)));
+  }
 .s-scenarios .paka .q-jezdec { touch-action: none; }
 .s-scenarios .paka[tabindex]:focus-visible { outline: none; }
   .s-scenarios .paka[tabindex]:focus-visible .q-jezdec-hlava {
@@ -8901,65 +9060,142 @@ font-size: 8pt;
 <div class="screen s-vyhled" data-slot="vyhled">
     <div class="stage">
 
-      <div class="mt3 deska-hlava">
-        <span class="lbl">Runway</span>
+      <!-- CELÉ ČELO JAKO JEDEN KUS. Hlava, legenda, graf, hláška,
+           hlavička seznamu, seznam a jeho prázdno jsou jeden souvislý
+           sloupec čtení a mřížka desky z nich má mít jeden kus, ne
+           sedm; naměřené díry, které tím na stole mizí, stojí
+           u pravidla .celo-tok ve stylu výš. Na telefonu je obal blok
+           bez vlastního tvaru, takže se nemění nic. -->
+      <div class="celo-tok">
+        <div class="mt3 deska-hlava">
+          <span class="lbl">Runway</span>
 
-        <div data-p="runway">
-          <!-- Jednotka a datum stojí vedle číslice, ne pod ní. Čte se to
-               pořád jako jedna věta a ušetří to řádek. -->
-          <div class="hstack" data-p="cislo">
-            <div class="hero" data-p="tydnu">14</div>
-            <div>
-              <span class="lbl" data-p="jednotka"></span>
-              <div class="txt dim mt1" data-p="doKdy"></div>
+          <div data-p="runway">
+            <!-- Jednotka a datum stojí vedle číslice, ne pod ní. Čte se to
+                 pořád jako jedna věta a ušetří to řádek. -->
+            <div class="hstack" data-p="cislo">
+              <div class="hero" data-p="tydnu">14</div>
+              <div>
+                <span class="lbl" data-p="jednotka"></span>
+                <div class="txt dim mt1" data-p="doKdy"></div>
+              </div>
+            </div>
+
+            <div data-p="prekrok" hidden>
+              <div class="hero sm">Over a year</div>
+              <div class="txt dim mt1">The balance stays above zero all year.</div>
             </div>
           </div>
 
-          <div data-p="prekrok" hidden>
-            <div class="hero sm">Over a year</div>
-            <div class="txt dim mt1">The balance stays above zero all year.</div>
+          <!-- Bez zůstatku se runway spočítat nedá. Místo čísla stojí výzva,
+               protože doplnit jedno pole je tady jediná smysluplná akce. -->
+          <div data-p="vyzva" hidden>
+            <div class="title mt1">No account balance yet</div>
+            <div class="txt dim mt2">
+              Runway is the balance minus burn plus income, month by month.
+              Without a balance it is a chart, not an answer.
+            </div>
+            <div class="mt3">
+              <button class="q-btn plny akcent" data-go="nastaveni">Add account balance</button>
+            </div>
           </div>
         </div>
 
-        <!-- Bez zůstatku se runway spočítat nedá. Místo čísla stojí výzva,
-             protože doplnit jedno pole je tady jediná smysluplná akce. -->
-        <div data-p="vyzva" hidden>
-          <div class="title mt1">No account balance yet</div>
-          <div class="txt dim mt2">
-            Runway is the balance minus burn plus income, month by month.
-            Without a balance it is a chart, not an answer.
+        <!-- LEGENDA GRAFU. Tři čísla se značkou toho, čím jsou
+             v grafu nakreslená, a stojí přímo nad ním.
+
+             DO VLNY 13 TO BYL BOK, TEDY POSTRANNÍ SLOUPEC. Bylo to
+             čtení ke grafu postavené vedle grafu, a stálo to dvakrát:
+             na stole srovnala mřížka řádek podle legendy (304,2 bodu)
+             a pod hlavou (181,4) zůstalo prázdno, a na telefonu se
+             trojice sesypala do svislého sloupce, protože app.css dává
+             .deska-bok .stats směr column. Legenda v ČELE stojí na
+             obou zařízeních vodorovně, tedy stejně, což je přesně to,
+             co po povrchu chce doktrína.
+
+             Postranní sloupce tím neubyly na tři: bok poměrů, který se
+             od legendy oddělil (viz BOK 1 níž), zůstává, takže jich je
+             pořád tolik, kolik má deska drah vedle ČELA. -->
+        <div class="mt3" data-p="staty">
+          <div class="stats">
+            <div class="stat">
+              <div class="n" data-p="jiste"></div>
+              <span class="lbl" title="Issued invoices and paid deposits"><i></i>Committed</span>
+            </div>
+            <div class="stat">
+              <div class="n" data-p="vazene"></div>
+              <span class="lbl" title="Pipeline multiplied by phase weight"><i class="vaz"></i>Weighted</span>
+            </div>
+            <div class="stat">
+              <div class="n" data-p="odtok"></div>
+              <span class="lbl" title="Operating cost, personal draw and tax per month"><i class="mez"></i>Burn</span>
+            </div>
           </div>
-          <div class="mt3">
-            <button class="q-btn plny akcent" data-go="nastaveni">Add account balance</button>
-          </div>
+
+        </div>
+
+        <div class="graf mt3">
+          <!-- PŘEDPOVĚĎ ZŮSTATKU, vlna 7. Kumulativní bilance dvanáct
+               měsíců dopředu: jistá čára s plochou, vážená čárkovaná.
+               Kreslí ji kresba.cara (Recharts anatomie), takže má osu,
+               tiché vodící linky a bublinu na dotyk i myš. Když klesne
+               pod nulu, kresba se u nuly zastaví a o průniku řekne
+               žluté hlášení nad grafem, které už dřív počítalo první
+               měsíc pod linkou odtoku. -->
+          <div data-p="sloupce" role="img" aria-label="Twelve months ahead, balance forecast"></div>
+        </div>
+
+        <!-- Věta pod grafem je jeho závěr, ne další sekce, tak k němu
+             patří nejtěsnější mezerou. Je to hláška se závažností, ne
+             kontrolka: doutnavka byla skeuomorfní předmět a doktrína ji
+             20. srpna nahradila štítkem nebo hláškou. Závažnost přepisuje
+             kresliDiru. -->
+        <div class="q-alert varovani mt1" data-p="diraStav">
+          <span class="znak" data-p="diraZnak"></span>
+          <span class="telo" data-p="dira"></span>
+        </div>
+
+        <!-- Odsud začíná jiná věc: ne výhled, ale jeho zdroj. Sekce se
+             dělí krokem a půl, uvnitř sekcí je krok nebo míň. -->
+        <div class="head-line mt3">
+          <span class="lbl">What is coming</span>
+          <span class="lbl" data-p="pocet"></span>
+        </div>
+
+        <div class="q-seznam" data-p="pipeline"></div>
+
+        <div class="prazdno mt2" data-p="prazdno" hidden>
+          <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
+          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg>
+          <b>Nothing on the way</b>
+          No issued invoice and no live job. The forecast is then burn alone
+          and the runway shortens by itself.
         </div>
       </div>
 
-      <!-- BOK 1: legenda grafu a měřítko hlavního čísla. Ve značkách hned
-           za hlavou, protože v něm není jediný prvek, na který jde
-           zaostřit, takže tabulátor z hlavičky do kontextu skočit nemůže.
-           Na telefonu tím stojí legenda nad grafem, ke kterému patří. -->
-      <div class="deska-bok mt3" data-p="staty">
-        <div class="stats">
-          <div class="stat">
-            <div class="n" data-p="jiste"></div>
-            <span class="lbl" title="Issued invoices and paid deposits"><i></i>Committed</span>
-          </div>
-          <div class="stat">
-            <div class="n" data-p="vazene"></div>
-            <span class="lbl" title="Pipeline multiplied by phase weight"><i class="vaz"></i>Weighted</span>
-          </div>
-          <div class="stat">
-            <div class="n" data-p="odtok"></div>
-            <span class="lbl" title="Operating cost, personal draw and tax per month"><i class="mez"></i>Burn</span>
-          </div>
-        </div>
+      <!-- BOK 1: DVA POMĚRY, dřív pata boku s legendou. Legenda odešla
+           do ČELA (viz výš) a poměry s ní nešly: legenda popisuje graf,
+           kdežto tyhle dva pruhy měří hlavní číslo, tedy runway, a to
+           je kontext, který podle zonové doktríny patří do boku. Byly
+           to i tak dvě věci pod jednou střechou; s pruhy uvnitř měřil
+           bok legendy 388,2 bodu proti hlavě 181,4, takže se dělením
+           zbavil i výšky, kterou na sebe strhával celý první řádek
+           desky ("ŽÁDNÝ BOK NESMÍ BÝT VÝRAZNĚ VYŠŠÍ NEŽ HLAVA"
+           v hlavičce souboru, týž postup jako u auditu níž). -->
+      <div class="deska-bok mt3" data-p="rwPomery">
+
+        <!-- Popisek oddílu má každý bok v appce a tenhle by byl jediný
+             bez něj: na 1920 stojí čtyři boky vedle sebe v jedné řadě
+             a tři z nich by začínaly verzálkovým popiskem, čtvrtý
+             hlavičkou pruhu. Slovo je Ratios, protože oba pruhy pod ním
+             jsou podíly, ne částky. -->
+        <span class="lbl">Ratios</span>
 
         <!-- Kolik z očekávaných peněz nikdo neslíbil. Jisté a vážené jsou
              dvě čísla vedle sebe a poměr se z nich musel počítat okem;
              pruh ho ukáže. Není to čtvrtý údaj, je to týž pár nakreslený:
-             proto stojí hned pod legendou a ne v hlavě. -->
-        <div class="mt2" data-p="vahaBlok">
+             proto stojí hned za legendou a ne v hlavě. -->
+        <div class="mt1" data-p="vahaBlok">
           <div class="q-pruh-hlava">
             <span>Weighted pipeline</span>
             <span class="hodnota" data-p="vahaPodil"></span>
@@ -8980,44 +9216,6 @@ font-size: 8pt;
           </div>
           <div class="q-pruh" data-p="pruh"><i class="dil" style="--hodnota: 27%"></i></div>
         </div>
-      </div>
-
-      <div class="graf mt3">
-        <!-- PŘEDPOVĚĎ ZŮSTATKU, vlna 7. Kumulativní bilance dvanáct
-             měsíců dopředu: jistá čára s plochou, vážená čárkovaná.
-             Kreslí ji kresba.cara (Recharts anatomie), takže má osu,
-             tiché vodící linky a bublinu na dotyk i myš. Když klesne
-             pod nulu, kresba se u nuly zastaví a o průniku řekne
-             žluté hlášení nad grafem, které už dřív počítalo první
-             měsíc pod linkou odtoku. -->
-        <div data-p="sloupce" role="img" aria-label="Twelve months ahead, balance forecast"></div>
-      </div>
-
-      <!-- Věta pod grafem je jeho závěr, ne další sekce, tak k němu
-           patří nejtěsnější mezerou. Je to hláška se závažností, ne
-           kontrolka: doutnavka byla skeuomorfní předmět a doktrína ji
-           20. srpna nahradila štítkem nebo hláškou. Závažnost přepisuje
-           kresliDiru. -->
-      <div class="q-alert varovani mt1" data-p="diraStav">
-        <span class="znak" data-p="diraZnak"></span>
-        <span class="telo" data-p="dira"></span>
-      </div>
-
-      <!-- Odsud začíná jiná věc: ne výhled, ale jeho zdroj. Sekce se
-           dělí krokem a půl, uvnitř sekcí je krok nebo míň. -->
-      <div class="head-line mt3">
-        <span class="lbl">What is coming</span>
-        <span class="lbl" data-p="pocet"></span>
-      </div>
-
-      <div class="q-seznam" data-p="pipeline"></div>
-
-      <div class="prazdno mt2" data-p="prazdno" hidden>
-        <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
-        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg>
-        <b>Nothing on the way</b>
-        No issued invoice and no live job. The forecast is then burn alone
-        and the runway shortens by itself.
       </div>
 
       <!-- BOK 2: z čeho se skládá odtok. Runway je zůstatek dělený
@@ -9573,47 +9771,71 @@ font-size: 8pt;
 <div class="screen s-zapis">
     <div class="stage">
 
-      <!-- HLAVA OBRAZOVKY: štítek se stavem a pod ním běžící čas.
-           Text štítku přepisuje modul, proto je ve vlastním span:
-           kdyby se psal do štítku samotného, přepsala by se s ním
-           i tečka. -->
-      <div class="pair center push">
-        <span class="q-chip pozor" data-p="stavChip">
-          <i class="tecka" data-p="tecka"></i><span data-p="stav"></span>
-        </span>
-        <div class="hero" data-p="cas"></div>
-      </div>
+      <!-- ČELO JAKO JEDEN KUS. Stav, čas, vlna, přepis, medailon
+           a nápověda jsou jeden souvislý sloupec; naměřené díry,
+           které tím na stole mizí, stojí u pravidla .celo-tok
+           ve stylu výš. -->
+      <div class="celo-tok">
+        <!-- HLAVA OBRAZOVKY: štítek se stavem a pod ním běžící čas.
+             Text štítku přepisuje modul, proto je ve vlastním span:
+             kdyby se psal do štítku samotného, přepsala by se s ním
+             i tečka. -->
+        <div class="pair center push">
+          <span class="q-chip pozor" data-p="stavChip">
+            <i class="tecka" data-p="tecka"></i><span data-p="stav"></span>
+          </span>
+          <div class="hero" data-p="cas"></div>
+        </div>
 
-      <!-- Neurčitý pruh. Dvě dráhy, ne jedna: jedna dráha vypadá jako
-           určitý ukazatel, který se zasekl (knihovna.css, oddíl PRUH). -->
-      <div class="q-pruh neurcity mt2" data-p="pruh"><i class="dil"></i><i class="dil2"></i></div>
+        <!-- Neurčitý pruh. Dvě dráhy, ne jedna: jedna dráha vypadá jako
+             určitý ukazatel, který se zasekl (knihovna.css, oddíl PRUH). -->
+        <div class="q-pruh neurcity mt2" data-p="pruh"><i class="dil"></i><i class="dil2"></i></div>
 
-      <div class="wave mt3" data-p="vlna">
-        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        <i></i>
-      </div>
+        <div class="wave mt3" data-p="vlna">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i>
+        </div>
 
-      <div class="txt muted center slova mt3" data-p="slova"></div>
+        <div class="txt muted center slova mt3" data-p="slova"></div>
 
-      <div class="cekam mt3" data-p="cekam" hidden>
-        <span class="q-kostra text" style="width: 82%"></span>
-        <span class="q-kostra text" style="width: 54%"></span>
-      </div>
+        <div class="cekam mt3" data-p="cekam" hidden>
+          <span class="q-kostra text" style="width: 82%"></span>
+          <span class="q-kostra text" style="width: 54%"></span>
+        </div>
 
-      <div class="mid push">
-        <button class="medallion static nahrava" aria-label="Recording a note">
-          <i class="ring"></i>
-          <i class="face"><i class="logo"></i></i>
-        </button>
-      </div>
+        <!-- ZNAČKA UVNITŘ MEDAILONU JSOU TŘI PECKY, ne logo, a lem
+             k němu patří taky. Vlna 11 vyměnila značku medailonu za tři
+             pecky v barvě akcentu (etalon.css u .pecka: "Značka je od
+             téhle vlny tři pecky") a lišta si to nese od té doby
+             (build.py, funkce s lištou). Tenhle fragment zůstal na
+             <i class="logo">, což je značka, kterou etalon kreslí jedině
+             na zavaděči (.start.probouzeni .medallion .logo), takže tady
+             nekreslila nic: medailon byl na Capture prázdný bílý kotouč
+             bez lemu i bez znaku, kdežto tentýž medailon o kus níž
+             v liště má lem a tři oranžové pecky. Táž součástka na jedné
+             obrazovce dvakrát jinak je přesně to, co doktrína zakazuje
+             (docs/03-design.md, ZÁVAZNÉ PRAVIDLO o povrchu).
 
-      <div class="txt muted center mt3" data-p="napoveda"></div>
+             Pořadí značek i jejich jména jsou opsaná z lišty, aby se ty
+             dvě podoby nemohly rozejít. .zar, tedy záře pod kotoučem,
+             se sem nebere: patří lištu prosvítit zespodu a na ploše
+             obrazovky nemá pod čím svítit. -->
+        <div class="mid push">
+          <button class="medallion static nahrava" aria-label="Recording a note">
+            <i class="lem"></i>
+            <i class="ring"></i>
+            <i class="face"><i class="pecka"></i><i class="pecka"></i><i class="pecka"></i></i>
+          </button>
+        </div>
 
-      <div class="center mt3" data-p="zpatky" hidden>
-        <button class="q-btn obrys" data-back>Back</button>
+        <div class="txt muted center mt3" data-p="napoveda"></div>
+
+        <div class="center mt3" data-p="zpatky" hidden>
+          <button class="q-btn obrys" data-back>Back</button>
+        </div>
       </div>
 
       <!-- BOKY: dnešní součet, poslední zápisy a nápověda syntaxe.
@@ -9693,12 +9915,27 @@ font-size: 8pt;
         <button class="akce" type="button" data-akce="zpet">Undo</button>
       </div>
 
-      <div class="center mt3">
-        <button class="q-btn obrys" type="button" data-akce="rucne">Write by hand</button>
-      </div>
+      <!-- DVOJICE TLAČÍTEK JE JEDEN KUS MŘÍŽKY, VLNA 13. Vedlejší a hlavní
+           úkon patří k sobě a na telefonu mezi nimi je krok --s2, tedy 16
+           bodů. Dokud stálo každé tlačítko na desce jako vlastní přímý
+           potomek plochy, dostalo vlastní řadu mřížky a výšku té řady
+           určil bok vedle ní: naměřeno na 1440, Den, Write by hand na
+           y = 364 a Confirm all na y = 477,7, tedy 69,7 bodu místo 16.
+           Dvojice se tím rozpadla na dva nesouvisející úkony.
 
-      <div class="center mt2" data-p="potvrdit">
-        <button class="q-btn plny akcent" type="button" data-akce="potvrdit">Confirm all</button>
+           Obal je proto jeden kus mřížky a mezeru uvnitř drží dál .mt2.
+           Naměřeno po zásahu na 1440: obal 128 bodů vysoký, tlačítka na
+           254 a 314, tedy 16,0 bodu od sebe, stejně jako na telefonu.
+           Obal je průhledný blok bez vlastního stylu, takže na telefonu
+           nestojí ani bod. -->
+      <div class="dvojice">
+        <div class="center mt3">
+          <button class="q-btn obrys" type="button" data-akce="rucne">Write by hand</button>
+        </div>
+
+        <div class="center mt2" data-p="potvrdit">
+          <button class="q-btn plny akcent" type="button" data-akce="potvrdit">Confirm all</button>
+        </div>
       </div>
 
       <!-- BOK. Tři rozpady téže hromádky, tedy tři sloupce vedle ČELA
@@ -9738,25 +9975,30 @@ font-size: 8pt;
 <div class="screen s-hledani">
     <div class="stage">
 
-      <div class="q-naseptavac mt3">
-        <div class="q-pole s-ikonou">
-          <i class="ikona">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-              <circle cx="11" cy="11" r="6"/>
-              <path d="M15.5 15.5L20 20"/>
-            </svg>
-          </i>
-          <input class="q-pole-vstup" data-pole="dotaz" type="text"
-                 placeholder="Search" aria-label="Search"
-                 inputmode="search" enterkeyhint="search"
-                 autocomplete="off" autocapitalize="off" spellcheck="false">
+      <!-- ČELO JAKO JEDEN KUS. Pole a nálezy pod ním jsou jeden
+           souvislý sloupec čtení; naměřené díry, které tím na stole
+           mizí, stojí u pravidla .celo-tok ve stylu výš. -->
+      <div class="celo-tok">
+        <div class="q-naseptavac mt3">
+          <div class="q-pole s-ikonou">
+            <i class="ikona">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <circle cx="11" cy="11" r="6"/>
+                <path d="M15.5 15.5L20 20"/>
+              </svg>
+            </i>
+            <input class="q-pole-vstup" data-pole="dotaz" type="text"
+                   placeholder="Search" aria-label="Search"
+                   inputmode="search" enterkeyhint="search"
+                   autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <!-- Příkazy, tedy co se dá udělat. Řádky sem opisuje modul z desky
+               Actions, i s tím, jak vypadá ztlumený úkon. -->
+          <div class="nalezy" data-p="prikazy" hidden></div>
         </div>
-        <!-- Příkazy, tedy co se dá udělat. Řádky sem opisuje modul z desky
-             Actions, i s tím, jak vypadá ztlumený úkon. -->
-        <div class="nalezy" data-p="prikazy" hidden></div>
-      </div>
 
-      <div data-p="nalezy"></div>
+        <div data-p="nalezy"></div>
+      </div>
 
       <!-- BOK: kolik toho je po druzích a kudy se k tomu skočí, a pod tím
            věta o tom, co se prohledává. Obojí kreslí modul, protože obojí
@@ -10302,49 +10544,54 @@ font-size: 8pt;
 <div class="screen s-kalendar" data-slot="kalendar">
     <div class="stage">
 
-      <!-- Hlavička je mřížka 44 / 1fr / 44: šipka, měsíc s rokem na
-           středu, šipka. Do vlny 12 stál měsíc vlevo a vedle něj tři
-           tlačítka v řadě, tedy hlavní čtení obrazovky bylo namačkané
-           u levého okraje a Today se pletlo mezi šipky. Vlna 13 to
-           obrátila podle zadání: název doprostřed, ovládání po stranách,
-           Today dolů k .ics, kam patří, protože obojí je úkon nad
-           zobrazeným měsícem, ne jeho jméno.
+      <!-- ČELO JE JEDEN KUS MŘÍŽKY, VLNA 13. Hlavička, měsíční mřížka,
+           den pod ní a export jsou jedno čtení a na desce se tak
+           i chovají; rozpětí řad drží pravidlo .celo-tok ve stylu výš. -->
+      <div class="celo-tok">
+        <!-- Hlavička je mřížka 44 / 1fr / 44: šipka, měsíc s rokem na
+             středu, šipka. Do vlny 12 stál měsíc vlevo a vedle něj tři
+             tlačítka v řadě, tedy hlavní čtení obrazovky bylo namačkané
+             u levého okraje a Today se pletlo mezi šipky. Vlna 13 to
+             obrátila podle zadání: název doprostřed, ovládání po stranách,
+             Today dolů k .ics, kam patří, protože obojí je úkon nad
+             zobrazeným měsícem, ne jeho jméno.
 
-           ŠIPKY JSOU SVG, NE ZNAK. Psané ‹ a › kreslí písmo, ne appka:
-           v Space Grotesk vyjdou jako ostré lomené závorky a čtou se
-           jako menší a větší, ne jako předchozí a další. Zbytek appky
-           kreslí šipky cestou path v svg (.back v etalon.css), takže
-           i tady, a jsou pak stejně silné jako všechny ostatní. -->
-      <div class="kal-hlava">
-        <button class="kal-sipka" type="button" data-akce="predchozi" aria-label="Previous month">
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-        </button>
-        <h2 class="kal-titulek"><span data-p="mesic"></span> <span class="kal-rok" data-p="rok"></span></h2>
-        <button class="kal-sipka" type="button" data-akce="dalsi" aria-label="Next month">
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </button>
-      </div>
+             ŠIPKY JSOU SVG, NE ZNAK. Psané ‹ a › kreslí písmo, ne appka:
+             v Space Grotesk vyjdou jako ostré lomené závorky a čtou se
+             jako menší a větší, ne jako předchozí a další. Zbytek appky
+             kreslí šipky cestou path v svg (.back v etalon.css), takže
+             i tady, a jsou pak stejně silné jako všechny ostatní. -->
+        <div class="kal-hlava">
+          <button class="kal-sipka" type="button" data-akce="predchozi" aria-label="Previous month">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <h2 class="kal-titulek"><span data-p="mesic"></span> <span class="kal-rok" data-p="rok"></span></h2>
+          <button class="kal-sipka" type="button" data-akce="dalsi" aria-label="Next month">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
 
-      <!-- Měsíční mřížka: hlavičku dnů i pole dnů píše modul. Ukázka
-           níž je srpen 2026, který začíná v sobotu, tedy s pěti dny
-           července v první řadě; appka ji přepíše z dat. -->
-      <div class="mt3" data-p="mrizka"></div>
+        <!-- Měsíční mřížka: hlavičku dnů i pole dnů píše modul. Ukázka
+             níž je srpen 2026, který začíná v sobotu, tedy s pěti dny
+             července v první řadě; appka ji přepíše z dat. -->
+        <div class="mt3" data-p="mrizka"></div>
 
-      <!-- Den pod mřížkou. Rozbaluje se ťuknutím na pole, žádný dialog:
-           den je část stránky. Položky vedou tam, kde daná věc bydlí
-           (Job detail, Invoice draft, Promises, Radar), stejným
-           mechanikem data-go jako rozcestník. -->
-      <div class="mt4">
-        <span class="lbl">Day · Events</span>
-        <div class="pod mt1 muted" data-p="denPod"></div>
-        <div class="q-seznam mt1" data-p="denSeznam"></div>
-      </div>
+        <!-- Den pod mřížkou. Rozbaluje se ťuknutím na pole, žádný dialog:
+             den je část stránky. Položky vedou tam, kde daná věc bydlí
+             (Job detail, Invoice draft, Promises, Radar), stejným
+             mechanikem data-go jako rozcestník. -->
+        <div class="mt4">
+          <span class="lbl">Day · Events</span>
+          <div class="pod mt1 muted" data-p="denPod"></div>
+          <div class="q-seznam mt1" data-p="denSeznam"></div>
+        </div>
 
-      <!-- Export do telefonního kalendáře. Celý viditelný měsíc jako
-           celodenní VEVENTy, UID složené z druhu a id zdrojového řádku. -->
-      <div class="center mt3">
-        <button class="q-btn holy" type="button" data-akce="dnes">Today</button>
-        <button class="q-btn holy" type="button" data-akce="ics">Download .ics</button>
+        <!-- Export do telefonního kalendáře. Celý viditelný měsíc jako
+             celodenní VEVENTy, UID složené z druhu a id zdrojového řádku. -->
+        <div class="center mt3">
+          <button class="q-btn holy" type="button" data-akce="dnes">Today</button>
+          <button class="q-btn holy" type="button" data-akce="ics">Download .ics</button>
+        </div>
       </div>
 
       <!-- BOK 1: nejbližších pět událostí ze všech měsíců. Na desce
@@ -10521,7 +10768,21 @@ __|</pre>
             <span class="lbl">Accepted</span>
           </div>
         </div>
-        <div class="pod mt2" data-p="legenda"></div>
+        <!-- LEGENDA JE VĚTA VE VNOŘENÉM SLOTU, A JE TO OPRAVA.
+             Modul do slotu legenda nikdy nepíše text, jen ho přes ukaz()
+             skrývá a odkrývá (moduly/90-radar.js:878). Sestavení ale
+             vyprazdňuje KAŽDÝ slot, na který modul sáhne (build.py,
+             bez_ukazky), takže věta zůstala jen v galerii a v appce
+             z ní byl prázdný blok: naměřeno na 1440, div.pod[legenda]
+             měl šířku 322,7 a výšku 0 bodů, a pod čísly boku tím
+             zůstávalo 174 bodů holé plochy. V nahled/index.html je věta
+             jednou, v index.html nulakrát.
+             Sestavení vyprazdňování PŘESKAKUJE u slotu, ve kterém leží
+             další slot ("drží konstrukci, ne obsah"), a přesně to tady
+             je: vnější slot drží viditelnost pro modul, vnitřní nese
+             větu, kterou nikdo nepřepisuje. Týž zápis má hlava Slibů
+             (20-sliby.html:420). -->
+        <div class="pod mt2" data-p="legenda"><span data-p="legendaVeta">Closer to the centre is sooner, bigger dot is more money.</span></div>
       </div>
 
       <!-- BOK: proč tam ta položka je. Jedna řádka na nález, a je to táž
@@ -12355,13 +12616,31 @@ __|</pre>
       </div>
 
       <!-- ============================================================
-           BOK 1, MŮJ ROK
+           BOKY MÉHO ROKU, TŘI MÍSTO JEDNOHO
            Tichá čísla mého roku, jazyky a moje repozitáře. Patří
            k mřížce v ČELE, ne k týmu, tak se schovávají s ní:
            72-github.js přehazuje mujRokBok na témže řádku jako mujRok.
+
+           PROČ SE JEDEN BOK ROZDĚLIL NA TŘI. Do vlny 13 to byl jeden
+           .deska-bok se třemi oddíly pod sebou. Na 1920 má deska pět
+           drah, ČELO bere dvě a tenhle bok jednu, takže dvě dráhy
+           zůstávaly úplně holé: brána preview/kompozice.js na tom
+           naměřila rozdíl levého a pravého okraje 662,4 bodu, tedy
+           nejhorší číslo pravidla 10 v celé appce. Rozhodnutí 1
+           v docs/20-upgrade.md na to odpovídá doslova: "každá obrazovka
+           dostane tolik postranních bloků, aby na 1920 nezůstal ani
+           jeden sloupec prázdný, a všechny ty bloky musí být čtení,
+           které tam patří, ne výplň." Tyhle tři bloky čtením jsou
+           a byly tu i předtím, jen srovnané pod sebou v jedné dráze.
+
+           SLOTY ZŮSTÁVAJÍ, JAK BYLY. rokJazykyBlok a rokRepaBlok
+           přepíná modul sám podle toho, jestli jsou jazyky a repozitáře
+           v datech (72-github.js:536 a 540), a hledá je přes
+           querySelector, takže mu nevadí, o patro výš teď leží. Že se
+           mají schovat i tehdy, když zmizí celý snímek, drží pravidlo
+           v <style> výš: modul v té chvíli sahá jen na mujRokBok.
            ============================================================ -->
       <div class="deska-bok mt3" data-p="mujRokBok" hidden>
-
         <div class="stats divided">
           <div class="stat">
             <div class="n" data-p="rokSerie"></div>
@@ -12376,22 +12655,22 @@ __|</pre>
             <span class="lbl">Best day</span>
           </div>
         </div>
+      </div>
 
-        <div data-p="rokJazykyBlok" hidden>
-          <div class="hlava-oddilu mt3">
-            <span class="lbl">Languages</span>
-            <span class="lbl">repos</span>
-          </div>
-          <div class="list tight mt1" data-p="rokJazyky"></div>
+      <div class="deska-bok mt3" data-p="rokJazykyBlok" hidden>
+        <div class="hlava-oddilu">
+          <span class="lbl">Languages</span>
+          <span class="lbl">repos</span>
         </div>
+        <div class="list tight mt1" data-p="rokJazyky"></div>
+      </div>
 
-        <div data-p="rokRepaBlok" hidden>
-          <div class="hlava-oddilu mt3">
-            <span class="lbl">My repositories</span>
-            <span class="lbl">commits</span>
-          </div>
-          <div class="list tight mt1" data-p="rokRepa"></div>
+      <div class="deska-bok mt3" data-p="rokRepaBlok" hidden>
+        <div class="hlava-oddilu">
+          <span class="lbl">My repositories</span>
+          <span class="lbl">commits</span>
         </div>
+        <div class="list tight mt1" data-p="rokRepa"></div>
       </div>
 
       <!-- ============================================================
@@ -12518,156 +12797,171 @@ __|</pre>
         </button>
       </div>
 
-      <!-- Stav spojení. Závažnost nese plocha hlášení, slovo v něm říká
-           totéž bez barvy: barva sama informaci nést nesmí. Třídu
-           závažnosti přehazuje 73-pripojeni.js. -->
-      <div class="q-alert varovani mt2" data-p="stavBox">
-        <span class="znak" aria-hidden="true">!</span>
-        <span class="telo" data-p="stav"></span>
-      </div>
-
-      <!-- ============================================================
-           NEPŘIPOJENO
-           ============================================================ -->
-      <div data-p="odpojeno">
-
-        <div class="title mt3" data-p="pozdrav"></div>
-        <!-- Dvě věty místo tří. Slib je pořád celý, jen se neopakuje:
-             "nikam se neodesílá" nahoře a "odesílá se jedině token,
-             a jedině GitHubu" o kus níž říkaly jedno dvakrát, každá
-             jinými slovy, a stály dohromady sedm řádků. -->
-        <div class="txt dim mt2">The token stays in this device and goes only to
-          GitHub. The app asks it for your numbers and writes nothing.</div>
-
-        <!-- Tři kroky připojení. Značku kroku přehazuje modul: dokud
-             token není, svítí první, po připojení druhý a po prvním
-             importu je hotovo všechno. -->
-        <div class="q-kroky mt3" data-p="kroky">
-          <div class="q-krok ted"><span class="q-krok-znak">1</span><span class="nazev">Make</span></div>
-          <i class="q-krok-spojka"></i>
-          <div class="q-krok"><span class="q-krok-znak">2</span><span class="nazev">Paste</span></div>
-          <i class="q-krok-spojka"></i>
-          <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Download</span></div>
+      <!-- ČELO JAKO JEDEN KUS. Stav spojení a k němu ta z dvojice
+           poloh, která zrovna platí, jsou jeden souvislý sloupec
+           čtení; naměřené díry, které tím na stole mizí, stojí
+           u pravidla .celo-tok ve stylu výš. -->
+      <div class="celo-tok">
+        <!-- Stav spojení. Závažnost nese plocha hlášení, slovo v něm říká
+             totéž bez barvy: barva sama informaci nést nesmí. Třídu
+             závažnosti přehazuje 73-pripojeni.js. -->
+        <div class="q-alert varovani mt2" data-p="stavBox">
+          <span class="znak" aria-hidden="true">!</span>
+          <span class="telo" data-p="stav"></span>
         </div>
 
-        <div class="q-pole token mt3">
-          <input class="q-pole-vstup" id="gh-token" type="password" inputmode="text"
-                 autocomplete="off" autocapitalize="off" spellcheck="false"
-                 data-pole="token" aria-describedby="gh-token-pod">
-          <label class="q-pole-popisek" for="gh-token">GitHub token</label>
-          <div class="q-pole-napoveda" id="gh-token-pod">Paste it from the clipboard.
-            It never gets written back out.</div>
-        </div>
+        <!-- ============================================================
+             NEPŘIPOJENO
+             ============================================================ -->
+        <div data-p="odpojeno">
 
-        <div class="center mt2">
-          <button class="q-btn plny akcent" type="button" data-akce="pripoj">Connect</button>
-        </div>
+          <div class="title mt3" data-p="pozdrav"></div>
+          <!-- Dvě věty místo tří. Slib je pořád celý, jen se neopakuje:
+               "nikam se neodesílá" nahoře a "odesílá se jedině token,
+               a jedině GitHubu" o kus níž říkaly jedno dvakrát, každá
+               jinými slovy, a stály dohromady sedm řádků. -->
+          <div class="txt dim mt2">The token stays in this device and goes only to
+            GitHub. The app asks it for your numbers and writes nothing.</div>
 
-        <!-- Nepovedený pokus. Prázdné hlášení nemá zabírat řádek, tak je
-             skryté i ve statickém opisu: 73-pripojeni.js hidden stejně
-             přehazuje podle toho, jestli je co říct. -->
-        <div class="q-alert pozor mt2" data-p="chybaBox" hidden>
-          <span class="znak" aria-hidden="true">&times;</span>
-          <span class="telo" data-p="chyba" role="alert"></span>
-        </div>
-
-        <!-- Slib zůstává na desce, podrobnost je za ťuknutím. Schovat
-             za rozbalení se smí to, co si člověk přečte jednou (jak
-             vyrobit token), ne to, k čemu tímhle tlačítkem svoluje.
-             Proto tahle věta nahoře stojí vždycky a nedá se sbalit. -->
-
-        <div class="q-seznam mt2">
-          <button class="q-polozka klik" type="button" data-akce="podrobnost"
-                  aria-expanded="false">
-            <span class="telo"><span>What exactly, and which token to make</span></span>
-            <span class="akce"><span class="q-chip mala" data-p="podrobnostZnak"></span></span>
-          </button>
-        </div>
-
-        <div class="rozbal" data-p="podrobnostVypis" hidden>
-          <div class="list tight">
-            <div class="row">
-              <span class="k">Contribution grid</span>
-              <span class="v muted">a year, day by day</span>
-            </div>
-            <div class="row">
-              <span class="k">Repositories</span>
-              <span class="v muted">every one the token reaches</span>
-            </div>
-            <div class="row">
-              <span class="k">Commits and lines</span>
-              <span class="v muted">yours only</span>
-            </div>
+          <!-- Tři kroky připojení. Značku kroku přehazuje modul: dokud
+               token není, svítí první, po připojení druhý a po prvním
+               importu je hotovo všechno. -->
+          <div class="q-kroky mt3" data-p="kroky">
+            <div class="q-krok ted"><span class="q-krok-znak">1</span><span class="nazev">Make</span></div>
+            <i class="q-krok-spojka"></i>
+            <div class="q-krok"><span class="q-krok-znak">2</span><span class="nazev">Paste</span></div>
+            <i class="q-krok-spojka"></i>
+            <div class="q-krok"><span class="q-krok-znak">3</span><span class="nazev">Download</span></div>
           </div>
-          <span class="lbl mt3">Which token to make</span>
-          <div class="txt dim mt1">On GitHub under Settings, Developer settings,
-            Fine-grained tokens. Give it <b>read access only</b>: Metadata,
-            Contents, Pull requests, Issues. A classic token with the repo
-            scope can write too, avoid that one.</div>
-        </div>
 
-      </div>
-
-      <!-- ============================================================
-           PŘIPOJENO
-           ============================================================ -->
-      <div data-p="pripojeno" hidden>
-
-        <!-- Účet je jméno, ne číslo, takže titulek a ne hero: hero má
-             62 bodů a delší přezdívka by z něj vytekla ven. -->
-        <div class="title mt3" data-p="ucet"></div>
-        <div class="pod mt1" data-p="odkdy"></div>
-
-        <div class="center mt3">
-          <button class="q-btn plny akcent" type="button" data-akce="import">Import data</button>
-        </div>
-
-        <!-- Průběh importu. Neurčitý pruh říká, že se pracuje, věta pod
-             ním na čem: import má nestejně dlouhé kroky a procento by
-             lhalo přesněji než věta. -->
-        <div class="prubeh mt2" data-p="prubeh" hidden>
-          <div class="q-pruh neurcity"><i class="dil"></i><i class="dil2"></i></div>
-          <div class="pod mt1 center" data-p="prubehText"></div>
-        </div>
-
-        <div class="q-alert pozor mt2" data-p="chyba2Box" hidden>
-          <span class="znak" aria-hidden="true">&times;</span>
-          <span class="telo" data-p="chyba2" role="alert"></span>
-        </div>
-
-        <div data-p="snimek" hidden>
-          <span class="lbl mt4">Last snapshot</span>
-          <div class="stats divided mt1">
-            <div class="stat">
-              <div class="n tab" data-p="snPrispevku"></div>
-              <span class="lbl" data-p="snPrispevkuLbl"></span>
-            </div>
-            <div class="stat">
-              <div class="n tab" data-p="snRepa"></div>
-              <span class="lbl">Repositories</span>
-            </div>
-            <div class="stat">
-              <div class="n tab" data-p="snDnu"></div>
-              <span class="lbl">Active days</span>
-            </div>
+          <div class="q-pole token mt3">
+            <input class="q-pole-vstup" id="gh-token" type="password" inputmode="text"
+                   autocomplete="off" autocapitalize="off" spellcheck="false"
+                   data-pole="token" aria-describedby="gh-token-pod">
+            <label class="q-pole-popisek" for="gh-token">GitHub token</label>
+            <div class="q-pole-napoveda" id="gh-token-pod">Paste it from the clipboard.
+              It never gets written back out.</div>
           </div>
-          <div class="pod mt1" data-p="snZdroj"></div>
+
+          <div class="center mt2">
+            <button class="q-btn plny akcent" type="button" data-akce="pripoj">Connect</button>
+          </div>
+
+          <!-- Nepovedený pokus. Prázdné hlášení nemá zabírat řádek, tak je
+               skryté i ve statickém opisu: 73-pripojeni.js hidden stejně
+               přehazuje podle toho, jestli je co říct. -->
+          <div class="q-alert pozor mt2" data-p="chybaBox" hidden>
+            <span class="znak" aria-hidden="true">&times;</span>
+            <span class="telo" data-p="chyba" role="alert"></span>
+          </div>
+
+          <!-- Slib zůstává na desce, podrobnost je za ťuknutím. Schovat
+               za rozbalení se smí to, co si člověk přečte jednou (jak
+               vyrobit token), ne to, k čemu tímhle tlačítkem svoluje.
+               Proto tahle věta nahoře stojí vždycky a nedá se sbalit. -->
+
+          <div class="q-seznam mt2">
+            <button class="q-polozka klik" type="button" data-akce="podrobnost"
+                    aria-expanded="false">
+              <span class="telo"><span>What exactly, and which token to make</span></span>
+              <span class="akce"><span class="q-chip mala" data-p="podrobnostZnak"></span></span>
+            </button>
+          </div>
+
+          <div class="rozbal" data-p="podrobnostVypis" hidden>
+            <div class="list tight">
+              <div class="row">
+                <span class="k">Contribution grid</span>
+                <span class="v muted">a year, day by day</span>
+              </div>
+              <div class="row">
+                <span class="k">Repositories</span>
+                <span class="v muted">every one the token reaches</span>
+              </div>
+              <div class="row">
+                <span class="k">Commits and lines</span>
+                <span class="v muted">yours only</span>
+              </div>
+            </div>
+            <span class="lbl mt3">Which token to make</span>
+            <div class="txt dim mt1">On GitHub under Settings, Developer settings,
+              Fine-grained tokens. Give it <b>read access only</b>: Metadata,
+              Contents, Pull requests, Issues. A classic token with the repo
+              scope can write too, avoid that one.</div>
+          </div>
+
         </div>
 
-        <!-- Odhlášení je řádek, ne tlačítko. Hlavní akce téhle polohy je
-             Importovat, tedy věc, kvůli které se sem chodí; odhlášení je
-             úkon jednou za život přístroje a řádek na něj stačí. -->
-        <div class="q-seznam mt4">
-          <button class="q-polozka klik" type="button" data-akce="odhlas">
-            <span class="telo">
-              <span>Sign out and delete the token</span>
-              <span class="druhy">irreversible</span>
-            </span>
-          </button>
-        </div>
-        <div class="pod mt1">Deletes the token from this device and the snapshot
-          with it. On GitHub the token stays valid, revoke it there.</div>
+        <!-- ============================================================
+             PŘIPOJENO
+             ============================================================ -->
+        <div data-p="pripojeno" hidden>
 
+          <!-- Účet je jméno, ne číslo, takže titulek a ne hero: hero má
+               62 bodů a delší přezdívka by z něj vytekla ven. -->
+          <div class="title mt3" data-p="ucet"></div>
+          <div class="pod mt1" data-p="odkdy"></div>
+
+          <div class="center mt3">
+            <button class="q-btn plny akcent" type="button" data-akce="import">Import data</button>
+          </div>
+
+          <!-- Průběh importu. Neurčitý pruh říká, že se pracuje, věta pod
+               ním na čem: import má nestejně dlouhé kroky a procento by
+               lhalo přesněji než věta. -->
+          <div class="prubeh mt2" data-p="prubeh" hidden>
+            <div class="q-pruh neurcity"><i class="dil"></i><i class="dil2"></i></div>
+            <div class="pod mt1 center" data-p="prubehText"></div>
+          </div>
+
+          <div class="q-alert pozor mt2" data-p="chyba2Box" hidden>
+            <span class="znak" aria-hidden="true">&times;</span>
+            <span class="telo" data-p="chyba2" role="alert"></span>
+          </div>
+
+          <div data-p="snimek" hidden>
+            <span class="lbl mt4">Last snapshot</span>
+            <div class="stats divided mt1">
+              <div class="stat">
+                <div class="n tab" data-p="snPrispevku"></div>
+                <span class="lbl" data-p="snPrispevkuLbl"></span>
+              </div>
+              <div class="stat">
+                <div class="n tab" data-p="snRepa"></div>
+                <span class="lbl">Repositories</span>
+              </div>
+              <div class="stat">
+                <div class="n tab" data-p="snDnu"></div>
+                <span class="lbl">Active days</span>
+              </div>
+            </div>
+            <div class="pod mt1" data-p="snZdroj"></div>
+          </div>
+
+          <!-- Odhlášení je řádek, ne tlačítko. Hlavní akce téhle polohy je
+               Importovat, tedy věc, kvůli které se sem chodí; odhlášení je
+               úkon jednou za život přístroje a řádek na něj stačí. -->
+          <div class="q-seznam mt4">
+            <button class="q-polozka klik" type="button" data-akce="odhlas">
+              <span class="telo">
+                <span>Sign out and delete the token</span>
+                <span class="druhy">irreversible</span>
+              </span>
+            </button>
+          </div>
+          <!-- DVĚ VĚCI, DVĚ MÍSTA, A OD VLNY 13 TO NENÍ TOTÉŽ MÍSTO.
+               Token leží v trezoru na přístroji (gh.js) a je to jeden ze
+               čtyř klíčů, které v localStorage zůstávají; snímek GitHubu
+               je ale součást dat a ta od vlny 13 na disku nejsou.
+               D.githubSmaz() jede přes zmen(), tedy přes frontu do
+               databáze, takže snímek mizí VŠEM, ne jen tomuhle
+               přístroji. Věta to musí říct, jinak si člověk myslí, že
+               odhlášením uklízí u sebe. -->
+          <div class="pod mt1">Deletes the token from this device and the snapshot
+            from the database. On GitHub the token stays valid, revoke it
+            there.</div>
+
+        </div>
       </div>
 
       <!-- ============================================================
@@ -13065,43 +13359,75 @@ __|</pre>
         <span class="lbl" data-p="odkdy"></span>
       </div>
 
-      <div data-p="pocty"></div>
+      <!-- ČELO JAKO JEDEN KUS, ne pět samostatných bloků desky. Čísla,
+           velikost zálohy, stav a tlačítko jsou jeden souvislý sloupec
+           čtení a na stole se tak i skládají; naměřené díry, které tím
+           mizí, stojí u pravidla .celo-tok ve stylu výš. Na telefonu je
+           obal blok bez vlastního tvaru, takže se nemění nic. -->
+      <div class="celo-tok">
+        <div data-p="pocty"></div>
 
-      <!-- Velikost dat. Hlavička nese jméno a hodnotu, pruh podíl na
-           jednom celém přenosu do databáze a zpátky; do vlny 12 to byl
-           podíl na rozpočtu localStorage, jenže tam už databáze neleží.
-           Čísla dopisuje kresliData, opis je tvar. -->
-      <div class="mt3">
-        <div class="q-pruh-hlava">
-          <span>Backup size</span>
-          <span class="hodnota" data-p="zalohaVelikost"></span>
+        <!-- Velikost dat. Hlavička nese jméno a hodnotu, pruh podíl na
+             jednom celém přenosu do databáze a zpátky; do vlny 12 to byl
+             podíl na rozpočtu localStorage, jenže tam už databáze neleží.
+             Čísla dopisuje kresliData, opis je tvar. -->
+        <div class="mt3">
+          <div class="q-pruh-hlava">
+            <span>Backup size</span>
+            <span class="hodnota" data-p="zalohaVelikost"></span>
+          </div>
+          <div class="q-pruh" data-p="zalohaPruh" role="img"
+               aria-label="Share of one full sync">
+            <i class="dil" style="--hodnota: 0%"></i>
+          </div>
         </div>
-        <div class="q-pruh" data-p="zalohaPruh" role="img"
-             aria-label="Share of one full sync">
-          <i class="dil" style="--hodnota: 0%"></i>
+
+        <!-- Stav zálohy. Závažnost se mění s tím, co přístroj opravdu ví:
+             když v okně leží záloha z databázového srovnání, je to
+             sdělení, jinak varování. Text i závažnost přepisuje
+             kresliData v 50-system.js a opis tady musí říkat totéž,
+             jinak by galerie ukazovala jinou obrazovku než appka.
+
+             VĚTA JE OD VLNY 13 NEPŘESNÁ A NEDÁ SE SPRAVIT ODSUD.
+             "Only a file you save holds a copy" platilo, dokud byla
+             jediná kopie na disku přístroje; od vlny 13 drží trvalou
+             kopii databáze a soubor je kopie, kterou si člověk odnáší
+             SÁM PRO SEBE. Napravit to znamená sáhnout do stavZalohy()
+             v 50-system.js, a ten soubor v téhle vlně patří jinému
+             agentovi; nahlášeno v závěrečné zprávě. Opis se proto
+             nemění, aby galerie a appka nemluvily každá jinak. -->
+        <div class="q-alert varovani mt2" data-p="zalohaStav">
+          <span class="znak" data-p="zalohaZnak"></span>
+          <span class="telo" data-p="zalohaVeta"></span>
         </div>
-      </div>
 
-      <!-- Stav zálohy. Závažnost se mění s tím, co přístroj opravdu ví:
-           když v něm leží záloha z databázového srovnání, je to sdělení,
-           jinak je to varování, protože jediná kopie dat je ta, kterou si
-           odneseš sám. Text i závažnost přepisuje kresliData. -->
-      <div class="q-alert varovani mt2" data-p="zalohaStav">
-        <span class="znak" data-p="zalohaZnak"></span>
-        <span class="telo" data-p="zalohaVeta"></span>
-      </div>
-
-      <div class="center mt3">
-        <button class="q-btn plny akcent" data-akce="export">Save backup</button>
+        <div class="center mt3">
+          <button class="q-btn plny akcent" data-akce="export">Save backup</button>
+        </div>
       </div>
 
       <i class="vzduch"></i>
 
       <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA na 1920
-           (docs/20-upgrade.md, rozhodnutí 1): co v přístroji leží,
-           odkud se dá načíst a co se nedá vzít zpátky. V ČELE zůstává
-           jediná otázka, kvůli které se sem chodí, tedy jak velká data
-           jsou a jak si je odnést. -->
+           (docs/20-upgrade.md, rozhodnutí 1): co v datech je, odkud se
+           dá načíst a co se nedá vzít zpátky. V ČELE zůstává jediná
+           otázka, kvůli které se sem chodí, tedy jak velká data jsou
+           a jak si je odnést.
+
+           POPISEK ZNĚL "IN THE DEVICE" A OD VLNY 13 JE TO LEŽ. Provozní
+           data na disku přístroje nejsou (data.js, oddíl DATA NA DISK
+           UŽ NEJDOU); tenhle sloupec počítá, co je v databázi, kterou
+           má appka načtenou. "In the data" je totéž slovo, jaké má týž
+           sloupec na Search (12-hledani.html), takže se dvě obrazovky
+           neptají na jednu věc dvěma jmény.
+
+           V APPCE TO JEŠTĚ POŘÁD SVÍTÍ ŠPATNĚ a odsud se to spravit
+           nedá: celý vnitřek téhle značky přepisuje zbytekDb()
+           v 50-system.js (řádek 1683) a ten popisek nese s sebou.
+           Tady je návrhová pravda, tedy tvar a slovo, jak mají znít;
+           modul patří v téhle vlně jinému agentovi a je to nahlášené
+           v závěrečné zprávě. Až se řádek v modulu opraví, obojí sedne
+           a tenhle odstavec může odejít. -->
       <div class="deska-bok mt4" data-p="zbytekDb"></div>
 
       <div class="deska-bok mt4">
@@ -13129,9 +13455,17 @@ __|</pre>
                znamení SKRYTÝ a 50-system.js ho odkrývá jedině tehdy, když
                ta záloha doopravdy leží: nabídnout návrat k něčemu, co
                není, je horší než ten návrat nemít. Od vlny 13 leží
-               v paměti okna, takže se zavřením karty řádek zase zmizí. -->
+               v paměti okna, takže se zavřením karty řádek zase zmizí.
+
+               POPISEK ZNĚL "DEVICE BEFORE THE DOWNLOAD" a slovo device
+               v něm od vlny 13 lže dvakrát: záloha není na disku
+               přístroje a data, kterých se týká, tam taky nebyla.
+               Zbývá to, co je na ní pravda a co je jediné, co o ní
+               někdo potřebuje vědět: je z doby před stažením databáze
+               a platí jen v téhle otevřené kartě. Datum dopisuje
+               50-system.js do vedlejší buňky. -->
           <tr data-akce="skladZaloha" data-p="skladZaloha" hidden>
-            <td>Device before the download</td>
+            <td>Before the download, this tab only</td>
             <td class="muted" data-p="skladZalohaKdy"></td>
           </tr>
         </tbody>
@@ -13172,9 +13506,18 @@ __|</pre>
       <div class="q-dialog" role="dialog" aria-modal="true"
            aria-labelledby="data-potvrd-nadpis">
         <div class="q-dialog-titulek" id="data-potvrd-nadpis">Erase everything</div>
+        <!-- VĚTA MLUVILA O PŘÍSTROJI A OD VLNY 13 JE TO OBRÁCENĚ.
+             Do vlny 12 stálo v dialogu "in this device", protože
+             databáze ležela na disku a mazalo se to, co na něm bylo. Od
+             vlny 13 na disku není nic a D.vycisti() (data.js) jede přes
+             zmen(), tedy přes tutéž frontu, kterou se každá změna
+             propisuje nahoru: smaže se DATABÁZE, a to je jediná trvalá
+             kopie, kterou kdokoli z nás vidí. Věta to musí říct, jinak
+             člověk odklepne něco jiného, než si přečetl. -->
         <div class="q-dialog-telo">
-          Deletes the jobs, payments, clients and settings in this device.
-          Only loading a backup file brings them back.
+          Deletes the jobs, payments, clients and settings from the
+          database, for everyone. Only loading a backup file brings
+          them back.
           <label class="q-volba mt2">
             <button class="q-zatrzitko" role="checkbox" aria-checked="false"
                     data-akce="rozumim"><i class="znak"></i></button>
@@ -13468,7 +13811,7 @@ __|</pre>
         <div class="obsah q-harmonika-telo" id="nast-data-obsah" role="region" aria-labelledby="nast-data-nm">
           <div class="vnitrek">
           <div class="head-line">
-            <span class="lbl">In this device</span>
+            <span class="lbl">In the data</span>
             <span class="lbl" data-p="odkdy"></span>
           </div>
           <div data-p="pocty"></div>
@@ -13613,8 +13956,8 @@ __|</pre>
             <button class="q-btn" type="button" data-go="prihlaseni">Open Sign in</button>
           </div>
           <div class="pod mt1">Data go to your database only, and only while
-            you are signed in. Without an account the app keeps working and
-            nothing leaves this device.</div>
+            you are signed in. Without an account there is nowhere to keep
+            them: what you type stays in this tab until you close it.</div>
           </div>
         </div>
       </div>
@@ -13755,8 +14098,9 @@ __|</pre>
            aria-labelledby="nast-potvrd-nadpis">
         <div class="q-dialog-titulek" id="nast-potvrd-nadpis">Erase everything</div>
         <div class="q-dialog-telo">
-          Deletes the jobs, payments, clients and settings in this device.
-          Only loading a backup file brings them back.
+          Deletes the jobs, payments, clients and settings from the
+          database, for everyone. Only loading a backup file brings
+          them back.
           <label class="q-volba mt2">
             <button class="q-zatrzitko" role="checkbox" aria-checked="false"
                     data-akce="rozumim"><i class="znak"></i></button>
@@ -15030,12 +15374,42 @@ __|</pre>
 </div>
 
 <template data-plocha="kasa-rok">
-<div class="pair mt3">
+<!-- JEDNOTKA JE .unit UVNITŘ .hero, NE .lbl VEDLE NĚJ, VLNA 13.
+           Do téhle vlny stály součet a měna v .hstack jako dva
+           sourozenci a měna nesla .lbl. Etalon dává .lbl verzálky
+           (etalon.css, text-transform: uppercase), takže se na displeji
+           kreslilo "KČ", a o dvacet bodů níž stála nad grafem cifra
+           nejvyššího měsíce s korektním "Kč": dvě sazby téže měny na
+           jedné obrazovce, 25 bodů od sebe. Změřeno na 402 v Chromiu nad
+           sestavenou appkou, skin Den:
+
+             účaří odometru      -536,22
+             účaří jednotky      -540,92     tedy o 4,70 bodu výš
+             mezera číslo/měna   24 bodů     (.hstack gap var(--s3))
+
+           .hstack rovná na střed, ne na účaří, takže se malá měna vezla
+           v půli výšky čtyřicetiosmibodového čísla. Etalon má na tohle
+           hotovou součástku, .hero .unit (T4, váha 400, tuš 3, odsazení
+           8), a stojí UVNITŘ hlavního čísla, takže je s ním v jednom
+           řádkovém toku a účaří sedí z definice. Tentýž zápis nese
+           obrazovka Jobs (04-zakazky.html).
+
+           HOST ODOMETRU JE VNITŘNÍ SPAN, ne .hero: P.odometr() si
+           schránku vymetá (el.textContent = '' v pohyb.js), takže by
+           jednotku uvnitř téhož uzlu při prvním překreslení smazal.
+           Cena je jedna: modul věší značku uzke na uzel se slotem
+           (20-penize.js kolem řádku 1127) a pravidlo .s-kasa-rok
+           .hero.uzke v 09-kasa.html na vnitřní span nedosáhne, takže se
+           odometr nad deset milionů nezmenší na T2. Spočteno, co to
+           dělá: číslice T1s měří 30 bodů, oddělovač 13, jednotka
+           s odsazením 30, dráha plachty na 402 měří 370. Osm číslic
+           vyjde na 296 bodů, devět na 326, jedenáct na 399, takže se
+           přetečení objeví teprve u desetimiliardové částky, ne
+           u desetimilionové. Opravu žádá hlášení agenta: v 09-kasa.html
+           přidat k .hero.uzke ještě .hero .uzke. -->
+      <div class="pair mt3">
         <span class="lbl">Last twelve months</span>
-        <div class="hstack">
-          <div class="hero sm" data-p="soucet"></div>
-          <span class="lbl">Kč</span>
-        </div>
+        <div class="hero sm"><span data-p="soucet"></span><span class="unit">Kč</span></div>
       </div>
 
       <!-- Sloupec na měsíc, peníze plnou tuší. Sedmý ukazuje useknutou
@@ -15045,7 +15419,38 @@ __|</pre>
 
            Značka .plochy a --graf-poctu předávají kresbu do grafy.css,
            viz hlavičku fragmentu. -->
-      <div class="graf plochy mt3" data-p="graf" style="--graf-poctu: 12">
+      <!-- MEZERA NAD GRAFEM JE mt4 (40), NE mt3 (24), A JE TO NÁHRADA,
+           ne přidání vzduchu. Přestavba hlavního čísla o kus výš zkrátila
+           blok .pair o 16 bodů: v .hstack byla pod inkoustem odometru
+           mrtvá výška, kterou tam dělalo svislé středění malé jednotky
+           u velkého čísla. Naměřeno v Chromiu nad sestavenou appkou na
+           402, skin Den, spodek bloku .pair 202,8 -> 186,8, kdežto
+           spodek inkoustu odometru stojí v obou případech na 186,8.
+
+           Od inkoustu hlavního čísla k hornímu okraji pásu grafu tedy
+           bylo 40 bodů a je jich 40 dál, jen se skládají jinak:
+           dřív 24 okraje plus 16 mrtvé výšky, teď 40 okraje a nic.
+           Čtyřicítka je zároveň to, co pod hlavní číslo předepisuje
+           anatomie obrazovky (docs/03-design.md: "hlavní číslo nebo
+           název / s4 (40) / obsah ... graf"), takže se z náhody stalo
+           pravidlo. S mt3 by pás vyjel na 210,8 a cifra nejvyššího
+           měsíce (.kon-cifra) by hlavnímu číslu vlezla do inkoustu
+           o 12 bodů.
+
+           CO TÍM SPRAVENÉ NENÍ. Kresba si věší hodnotu nejvyššího
+           sloupce nad pás (.kon-cifra v grafy.css, bottom = základna
+           plus sto procent pásu), tedy VEN ze své schránky a nahoru:
+           .graf měří 226,8 az 300,8 a cifra se kreslí na 190,8 az
+           206,8, tedy 36 bodů nad vlastní plochou. Snědí tím mezeru pod
+           hlavním číslem a zbývají 4,0 body světlé výšky, navíc přes
+           sebe vodorovně (odometr 16 az 209, cifra 157,8 az 215).
+           Nejvyšší sloupec je vždycky na sto procentech stupnice, takže
+           to není náhoda dat. Opravit se to dá jedině tím, že si pás
+           tu řádku nahoře vyhradí, a to je pravidlo v preview/grafy.css,
+           tedy cizí soubor; žádost je v hlášení agenta. Mezera odsud se
+           tím obejít nedá: další krok stupnice nad 40 je 48 a 56 na ní
+           není. -->
+      <div class="graf plochy mt4" data-p="graf" style="--graf-poctu: 12">
         <div class="bars plochy" data-p="sloupce" role="img"
              aria-label="Twelve months back, income in full ink, the dashed line is the monthly average"></div>
         <!-- Strop stupnice leží uvnitř pásu, tedy nula bodů výšky. -->
@@ -15180,13 +15585,32 @@ __|</pre>
       <!-- Odkazový řádek na forecast. Rok dívá zpátky a na šest měsíců
            dopředu; runway je táž otázka posunutá na dvanáct měsíců
            a na stav účtu, takže sem patří cesta, ne kopie čísel.
-           Šipka je táž jako u cest na Cash. -->
+
+           ŠIPKA SI TAH NESE V ATRIBUTECH, VLNA 13. Cesta je doslova
+           opsaná z Cash, jenže tvar šipce dává na Cash a na Runwayi
+           pravidlo v místním stylu (.s-kasa .cesty svg v 09-kasa.html,
+           .s-vyhled .cesty svg v 23-vyhled.html) a obě jsou vázané na
+           TŘÍDU OBRAZOVKY. Plachta nese .s-kasa-rok, takže na ni ani
+           jedno nedosáhlo a šipka zůstala na výchozích hodnotách SVG.
+           Změřeno v Chromiu nad sestavenou appkou, skin Den, na 402
+           i na 1440: fill rgb(0, 0, 0), stroke none, tedy z lomené
+           čáry "M9 5l7 7-7 7" plný černý klín, ne tenká šipka jako
+           všude jinde v appce. Fragment si proto tah bere do atributů,
+           jak to dělá 06-nova-zakazka.html a 12-hledani.html; 1,6 je
+           táž tloušťka, jakou má šipka na Cash a na Runwayi.
+
+           Tuš nese .muted na obalu, tedy --ink-3 (Den rgba(0,0,0,0.6),
+           5,74:1 proti bílé), a currentColor si ji z něj bere. Je to
+           táž barva, jakou těm dvěma šipkám dává jejich pravidlo, jen
+           přes dědění místo napsaná podruhé. -->
       <div class="deska-bok mt3" data-p="bokCesta">
         <span class="lbl">Further · forecast</span>
         <div class="list cesty mt2">
           <div class="row" data-go="vyhled">
             <span class="k">Runway, twelve months ahead</span>
-            <span class="v"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
+            <span class="v muted"><svg width="12" height="12" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.6"
+                 aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
           </div>
         </div>
       </div>
@@ -26207,7 +26631,7 @@ var cislo = castka.firstElementChild;
       cislo = document.createElement('span');
       castka.appendChild(cislo);
     }
-    P.cislo(cislo, m.jiste > 0 ? D.cislo(m.jiste) : 'nic');
+P.cislo(cislo, m.jiste > 0 ? D.cislo(m.jiste) : 'none');
 var vazene = castka.querySelector('i.vaz');
     if (m.vazene > 0) {
       if (!vazene) {
@@ -30111,7 +30535,7 @@ function pocty() {
   }
 function zbytekDb() {
     var d = D.db;
-    return '<span class="lbl">In the device</span>' +
+return '<span class="lbl">In the data</span>' +
       '<div class="list tight mt1">' +
       radekHodnoty('Proposals', String(d.nabidky.length)) +
       radekHodnoty('Inbox', String(d.zapisy.length)) +
@@ -30228,7 +30652,7 @@ function kresliData(el) {
     var prazdny = !d.zakazky.length && !d.platby.length && !d.klienti.length;
 slozeni(p(el, 'pocty'), prazdny
       ? prazdno('Nothing to back up yet',
-                'Add a job or a client. A backup pays off once the device holds something.',
+                'Add a job or a client. A backup pays off once the database holds something.',
                 'data')
       : pocty());
     pis(el, 'odkdy', prazdny ? 'Fresh install' : 'Since ' + datumSRokem(odkdy()));
@@ -30276,10 +30700,10 @@ function stavZalohy(el, skladZ) {
     var mam = !!(skladZ && skladZ.text);
     alert.classList.toggle('varovani', !mam);
     pis(el, 'zalohaZnak', mam ? 'i' : '!');
-    pis(el, 'zalohaVeta', mam
-      ? 'This device holds a copy from ' +
+pis(el, 'zalohaVeta', mam
+      ? 'This tab holds a copy from ' +
         (datumSRokem(String(skladZ.kdy).slice(0, 10)) || 'earlier') +
-        '. Only a file leaves the device.'
+        ', until you close it. Only a file keeps it.'
       : 'Only a file you save holds a copy.');
   }
 function zavriPotvrzeni(el) {
@@ -31028,7 +31452,7 @@ function karty(r, sl) {
     if (!r.kolik) {
 return prazdno('Nothing to divide',
         'The roster fills itself from live jobs and unkept promises, ' +
-        'from what lies in this device. Cards show up once there is work.',
+        'from what lies in the shared database. Cards show up once there is work.',
         'board') +
         '<div class="center mt3">' +
         '<button class="q-btn plny akcent" type="button" data-go="nova">New job</button></div>';
@@ -36038,6 +36462,9 @@ if (!s) {
       slozeni(q(el, 'seznam'), '');
       slozeni(q(el, 'otDnes'), '');
       slozeni(q(el, 'otFronta'), '');
+pis(el, 'nStrop', '0');
+      pis(el, 'nPoslane', '0');
+      pis(el, 'nCeka', '0');
       ukaz(el, 'nacti', false);
       uklidChybu(el);
       kresliPrazdno(el, false, 'sends');

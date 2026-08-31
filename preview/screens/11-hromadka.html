@@ -127,6 +127,30 @@
      #ecedee 2.82:1, obojí pod laťkou 4.5:1. Tuš oznámení dává 16.1:1
      v Den a 15.11:1 v Noci, takže si Zpět bere ji a odlišuje se
      podtržením a vahou, tedy tak, jak se odlišuje odkaz. */
+  /* HLAVA DRŽELA VLASTNÍ ŘADU MŘÍŽKY A POD NÍ BYLA DÍRA, VLNA 13.
+
+     Na desce je plocha mřížka drah a přímý potomek bez značky .deska-bok
+     bere ČELO, tedy dva sloupce ze tří. Hlava obrazovky je takový
+     potomek a je vysoká 24 bodů, kdežto do zbylé dráhy téže řady spadl
+     první bok o 134 bodech. Řada je pak vysoká podle boku a v ČELE pod
+     hlavou zbude prázdno.
+
+     Naměřeno na sestavené appce na 1440, Den: hlava na y = 48 (24
+     vysoká), seznam zápisů až na y = 206, tedy 134,0 bodu díry mezi
+     jménem obrazovky a prvním zápisem. Po zásahu stojí seznam na 96,
+     tedy 24 pod hlavou, což je krok --s3, a boky se srovnají do své
+     dráhy na 96, 254 a 412. Výška plochy zůstává 900 na obojím.
+
+     Hlava tím dostane krabici přes všechny dráhy. Nic to nestojí: je to
+     obal odznaku, bez podkladu, bez rámu a bez najetí, takže se šířka
+     krabice nikde nekreslí. Na telefonu je dráha jedna a pravidlo je
+     bez následku. */
+  @media (min-width: 900px) {
+    body.app .view > .screen.s-hromadka > .stage > .mt3:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+
   .s-hromadka .q-toast .akce {
     min-height: var(--dotyk);
     padding: 0 8px;
@@ -241,12 +265,27 @@
         <button class="akce" type="button" data-akce="zpet">Undo</button>
       </div>
 
-      <div class="center mt3">
-        <button class="q-btn obrys" type="button" data-akce="rucne">Write by hand</button>
-      </div>
+      <!-- DVOJICE TLAČÍTEK JE JEDEN KUS MŘÍŽKY, VLNA 13. Vedlejší a hlavní
+           úkon patří k sobě a na telefonu mezi nimi je krok --s2, tedy 16
+           bodů. Dokud stálo každé tlačítko na desce jako vlastní přímý
+           potomek plochy, dostalo vlastní řadu mřížky a výšku té řady
+           určil bok vedle ní: naměřeno na 1440, Den, Write by hand na
+           y = 364 a Confirm all na y = 477,7, tedy 69,7 bodu místo 16.
+           Dvojice se tím rozpadla na dva nesouvisející úkony.
 
-      <div class="center mt2" data-p="potvrdit">
-        <button class="q-btn plny akcent" type="button" data-akce="potvrdit">Confirm all</button>
+           Obal je proto jeden kus mřížky a mezeru uvnitř drží dál .mt2.
+           Naměřeno po zásahu na 1440: obal 128 bodů vysoký, tlačítka na
+           254 a 314, tedy 16,0 bodu od sebe, stejně jako na telefonu.
+           Obal je průhledný blok bez vlastního stylu, takže na telefonu
+           nestojí ani bod. -->
+      <div class="dvojice">
+        <div class="center mt3">
+          <button class="q-btn obrys" type="button" data-akce="rucne">Write by hand</button>
+        </div>
+
+        <div class="center mt2" data-p="potvrdit">
+          <button class="q-btn plny akcent" type="button" data-akce="potvrdit">Confirm all</button>
+        </div>
       </div>
 
       <!-- BOK. Tři rozpady téže hromádky, tedy tři sloupce vedle ČELA

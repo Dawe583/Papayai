@@ -22,6 +22,88 @@
 
   /* Kostra načítání drží výšku řádků seznamu. */
   .s-sends .q-kostra.radek { height: 44px; margin-bottom: 4px; }
+
+  /* DVĚ ŘÁDKY POPISKU VŽDYCKY, i když se text vejde na jednu.
+     Trojice čísel má na 402 dráhu 104,7 bodu na kachli a "Waiting
+     approval" se do ní v T6 s verzálkami a prostrkáním nevejde:
+     naměřeno v Chromiu nad sestavenou appkou, popisek třetí kachle
+     34,8 bodu proti 17,4 u obou sousedů, tedy třetí kachle o řádku
+     vyšší a řada čísel přestala být řada.
+
+     Zkrátit text by vadu jen odsunulo k prvnímu delšímu slovu, které
+     do popisku přijde. Místo na dvě řádky se proto drží pořád, ať je
+     v něm jedna, nebo dvě; je to týž zásah a týž zápis, jaký má
+     trojice čísel na Home (36-prehled.html) se stejným zdůvodněním.
+     Stojí to jednu prázdnou řádku tam, kde se popisek vejde na jednu,
+     a vrací za ně jistotu, že kachle měří totéž na telefonu i na stole
+     bez ohledu na to, co v ní zrovna stojí.
+
+     2 * 1.45em, ne 2 krát var(--t6-lh): .lbl řádkuje od D1 Brány na
+     1,45, tedy 17,4 bodu, kdežto token t6-lh drží 16, a s ním by se
+     druhá řádka uřízla o 1,4 bodu. Em počítá z písma prvku, takže
+     pravidlo přežije i posun obou hodnot. */
+  .s-sends .stats .stat .lbl { min-height: calc(2 * 1.45em); }
+
+  /* TROJICE ČÍSEL BEZ ČÍSEL SE SCHOVÁ CELÁ.
+     Sestavení vyprazdňuje sloty, do kterých píše modul (build.py,
+     psane_sloty), takže nStrop, nPoslane i nCeka jdou do appky prázdné.
+     vykresliPosilani() v moduly/96-lautomation.js je plní teprve po
+     spojení; ve větvi bez spojení je nechává být, na rozdíl od Accounts,
+     která si tam zapisuje nuly. Bez spojení tedy na Sends stály tři
+     popisky bez hodnot: naměřeno na 402 v Chromiu, skin Den, .stats
+     vysoké 70,8 bodu a všechny tři .n s výškou 0.
+
+     Tři popisky bez čísel nejsou prázdný stav, jsou to popisky bez
+     čísel; prázdný stav téhle obrazovky stojí hned pod nimi a říká, co
+     se má udělat. Pravidlo se chytne jedině tehdy, když je prázdná
+     KAŽDÁ ze tří hodnot, takže nula, kterou modul jednou zapíše, blok
+     zase ukáže, a v galerii, kde fragment nese návrhovou pravdu 45, 8
+     a 3, se nechytne vůbec.
+
+     SPRÁVNÁ OPRAVA LEŽÍ V MODULU, ne tady, a ve stejné vlně tam taky
+     došla: větev bez spojení ve vykresliPosilani() zapisuje od téhle
+     vlny nuly, přesně jak to o čtyři sta řádků níž dělá Accounts.
+     Závora, která tu do té doby stála (.s-sends .stats bez jediné
+     neprázdné .n se schovávala), se tím stala pravidlem, které se
+     nemůže chytit, a je proto pryč; mrtvé pravidlo je horší než žádné,
+     protože příští čtenář hledá, co dělá.
+
+     Hustota z pravidla 7 brány kompozice tím zůstala tam, kde byla:
+     nuly jsou inkoust. Kdyby se závora nechala a nuly nedošly, spadla
+     by na 402 z 12,8 na 10,4 procenta a na 1440 z 5,3 na 4,6. */
+
+  /* BOK, KTERÝ MODUL VYPRÁZDNIL, SE SCHOVÁ CELÝ. Táž vada a týž zápis
+     jako na Leads (38-automation-leads.html): bez spojení jde do otDnes
+     i otFronta prázdný řetězec a obal se štítkem zůstane. Naměřeno na
+     402 v Chromiu, skin Den, stav Nepřipojeno: "TODAY AGAINST THE CAPS"
+     na 475,1 bodu, seznam pod ním vysoký 0, další inkoust až "QUEUE" na
+     560,5, tedy 85 bodů holé desky, a pod ním týchž 85 do "PIPELINE".
+     Třetí bok nese statický seznam bez data-p, takže na pravidlo
+     nesedí. */
+  .s-sends .deska-bok:has(> [data-p]:empty) { display: none; }
+
+  /* HLAVIČKA A TROJICE ČÍSEL STOJÍ NAD VŠEMI DRAHAMI, ne v ČELE.
+     Týž zásah a týž důvod jako na Accounts (40-automation-accounts.html),
+     Replies (41-automation-replies.html) a přehledu Automation
+     (42-automation.html), kde je popsaný celý: app.css:1131 to říká pro
+     holý .lbl:first-child, jenže popisek téhle obrazovky sedí uvnitř
+     .head-line se štítkem stavu, takže na to pravidlo nesedí a hlavička
+     si bere první řádek ČELA sama pro sebe. Trojice čísel se pak páruje
+     s prvním bokem a čeká na něj celý zbytek ČELA.
+
+     Sends byla se sesterským Leads jediná dvojice ze čtveřice
+     LAutomation, které se ani hlavičky nedostalo. Naměřeno bránou
+     preview/mezery.js nad sestavenou appkou, skin Den, před zásahem
+     a po něm:
+
+       1440   svislá díra 53,4 bodu -> 24,0; využití 95,8 % -> 99,3 %
+       1920   svislá díra 149,6 bodu -> 24,0; využití 95,5 % -> 99,5 % */
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-sends > .stage > .head-line:first-child,
+    body.app .view > .screen.s-sends > .stage > .stats {
+      grid-column: 1 / -1;
+    }
+  }
 </style>
 
 <div class="phone">

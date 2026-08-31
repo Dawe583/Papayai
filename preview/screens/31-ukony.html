@@ -68,17 +68,48 @@
   /* Řádek úkonu. Užší než výchozí položka knihovny: pět úkonů, popisek
      a vzduch nad lištou se musí vejít do plochy galerie, tedy do 507
      bodů, a to na jeden zátah bez rolování. Změřeno, ne odhadnuto.
-     Sahá se jen na svislé odsazení, vodorovné zůstává z komponenty:
-     šestnáct bodů do stran drží řádek v zákrytu s popiskem nad ním.
+     Sahá se tu jen na svislé odsazení; vodorovné si obrazovka vrací
+     o kus níž, i s důvodem (komponenta ho od vlny 12 nemá).
      Cíl dotyku hlídá min-height 44 z komponenty, tak se dá odsazení
      stáhnout bez ztráty. */
   .s-ukony .q-polozka { padding-top: 6px; padding-bottom: 6px; align-items: flex-start; }
 
-  /* Seznam přesahuje o odsazení řádku na obě strany, aby text v řádku
-     stál v zákrytu s popiskem nad seznamem a ztmavnutí pod prstem
-     přeteklo přes okraj plochy, ne pod ním. Je to týž záporný okraj,
-     jaký v appce dostává každý řádek, který někam vede (app.css). */
+  /* SEZNAM DOSTÁVÁ ZPÁTKY VODOROVNÉ ODSAZENÍ, A JE TO OPRAVA USEKNUTÉ KRESBY.
+     Do vlny 13 tu stálo margin-left a margin-right -16px. Vzniklo to
+     v době, kdy .q-polozka nesla vodorovné odsazení 16 bodů, takže se
+     obojí vyrušilo a text řádku stál v zákrytu s popiskem nad seznamem.
+     Vlna 12 to odsazení z komponenty vzala (knihovna.css, .q-polozka,
+     "VODOROVNÉ ODSAZENÍ JE NULA OD VLNY 12"), a co po něm zbylo, byl
+     seznam posunutý o šestnáct bodů doleva ven z plochy.
+
+     NAMĚŘENO. Na 402 leží .stage na x = 16 a má overflow-y: auto, takže
+     se jí druhá osa dopočítá na auto a všechno vlevo od 16 se ořízne.
+     Seznam s tím okrajem začínal na x = 0 a značka úkonu, tedy svg
+     18 na 18 bodů, ležela na 0 az 18: vidět z ní byly dva body. Pět
+     úkonů, pět neviditelných značek. Na snímku obrazovky je před
+     "New note" prázdno.
+     Na 1440 se neořezávalo (plocha tam začíná na 240 a seznam na 272),
+     zato se rozešly svislice: popisek ACTIONS na 288, značky na 272,
+     popisky boků na 304 a text řádku na 320, tedy čtyři hrany po
+     šestnácti bodech vedle sebe. Brána preview/kompozice.js z toho
+     hlásila i rozdíl okrajů 32,0 bodu proti laťce 1.
+
+     OPRAVA VRACÍ ODSAZENÍ, NE RUŠÍ OKRAJ. Zkoušelo se obojí. Zrušit
+     záporný okraj značky srovná taky, ale seznam tím přestane být
+     jediným blokem hlavní dráhy a brána kompozice.js začne měřit mezeru
+     mezi ním a bokem pod ním: díra vyskočí z 0 na 24,0 bodu na 1440
+     i na 1920. Vrácené odsazení dá totéž zarovnání a nechá seznam tam,
+     kde byl, takže se ta mezera dál neměří. Ztmavnutí pod prstem navíc
+     zůstane přetékat přes okraj plochy, což byl druhý důvod, proč ten
+     záporný okraj vznikl.
+
+     Odsazení si vrací OBRAZOVKA, ne komponenta, přesně jak si o to
+     knihovna.css u .q-polozka řekne ("KDE SE ODSAZENÍ HODÍ, ŘEKNE SI
+     O NĚJ SAMA OBRAZOVKA"); mřížka modulů v 02-nabidka.html to dělá
+     taky. Druhá svislice, kvůli které vlna 12 odsazení brala, tady
+     nevzniká: záporný okraj ji zase odečte. */
   .s-ukony .q-seznam { margin-left: -16px; margin-right: -16px; }
+  .s-ukony .q-polozka { padding-left: 16px; padding-right: 16px; }
 
   /* Značka úkonu. Tři jsou doslova značky modulů, kam úkon míří (Cash,
      Report, Jobs), dvě sedí na téže mřížce: pero pro zápis a tácek se
@@ -106,6 +137,27 @@
   /* Rytá poznámka na patě desky, viz značky níž, proč tam a ne pod
      poslední úkon. */
   .s-ukony .stage > .lbl.pata { margin-top: auto; }
+  /* NA DESCE UŽ ŽÁDNÁ PATA NENÍ, TAK SE POZNÁMKA NELEPÍ KE DNU.
+     Automatický okraj má smysl v jednom sloupci na telefonu, kde je
+     dole opravdu konec desky. Na stole je z poznámky BOK ve třetí dráze
+     a okraj ji odsune ke spodní hraně jeho řady: naměřeno na 1440,
+     poznámka stála na y = 505, kdežto bok In Inbox nad ní končil na
+     210 a oba boky vedle ní v téže řadě začínaly na 364. Vypadalo to
+     jako věta, která se od ničeho utrhla. S krokem --s3 dosedne na
+     stejnou linku jako oba sousedé v řadě, tedy na 364. */
+     Zároveň si poznámka bere jen svou výšku. app.css natahuje boky na
+     výšku řady (align-self: stretch), aby měly společnou spodní hranu;
+     u poznámky to znamená krabici 170,3 bodu kolem textu vysokého 53,4
+     a brána preview/shoda.js to hlásila jako rozdíl tvaru téže součástky
+     mezi telefonem a stolem (53,4 proti 170,3). Poznámka není bok
+     s obsahem, je to jedna rytá věta, takže se natahovat nemá; vidět
+     není žádný rozdíl, protože pod ní stejně nic nestojí. */
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-ukony > .stage > .lbl.pata {
+      margin-top: var(--s3);
+      align-self: start;
+    }
+  }
 
   /* Oznámení sedí u dolní hrany desky, nad rytou poznámkou, a nezabírá
      místo, dokud není co říct. Přijíždí zdola, protože zdola je v appce

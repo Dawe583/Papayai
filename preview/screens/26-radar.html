@@ -217,12 +217,26 @@
      a je to táž hodnota, kterou řádka drží vodorovně, takže zalomená
      řádka teď stojí na stejné mřížce v obou směrech. Karta nálezu tím
      naroste o 4 body. */
+  /* DRUHÁ ŘÁDKA KARTY STOJÍ POD NADPISEM, NE POD TEČKOU STAVU.
+     Naměřeno branou preview/kompozice.js, pravidlo 3: na 1440 stál
+     nadpis .txt na svislici x = 839,5 a lhůta .sub pod ním na x = 821,5,
+     tedy o 18 bodů vlevo, a byly to DVĚ osy místo jedné. Totéž na 1920
+     (728,5 proti 710,5) i na 402 (18 proti 0). Těch 18 bodů je přesně
+     tečka stavu (8) plus mezera hlavy karty (10): druhá řádka o tečce
+     neví, tak začíná u hrany karty.
+     Odsazení 18 vrací kartu na jednu svislici, tedy visící odrážku,
+     jakou má seznam. Na 1440 tím padá osa 821,5 úplně (jiný inkoust na
+     ní nestojí) a z 17 os je 16. Šířku to řádce bere: na 1920 měla 251
+     bodů a bude mít 233, jenže tam se stejně už zalamuje (viz odstavec
+     výš, potřeba je 270,7), na 1440 zbývá 289 a na 402 304, tedy pořád
+     dost. */
   .s-radar .nalez .radek2 {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--s1);
     margin-top: var(--s1);
+    padding-left: 18px;
   }
   /* Hvězdy drží u pravé hrany karty automatický okraj vlevo, ne
      space-between: po zalomení zůstane na druhé řádce jediný prvek
@@ -256,6 +270,24 @@
      s hodnocením, do kterého se sahá prstem; tady si hvězda bere jen svou
      kresbu, tedy 18 bodů varianty .mala. */
   .s-radar .q-hvezdy.cteni .q-hvezda { width: auto; height: auto; cursor: default; }
+
+  /* PĚT HVĚZD JE JEDNA PĚTISLOUPCOVÁ LIŠTA, NE PĚT SVISLIC.
+     Brána preview/kompozice.js počítala každý sloupec hvězd jako vlastní
+     osu, takže samotné hodnocení dělalo na 1440 pět z deseti os obrazovky
+     (1055,5 / 1073,5 / 1091,5 / 1109,5 / 1128) a k tomu jedinou zbylou
+     téměř-osu, protože třetí hvězda na 1091,5 minula o 2,5 bodu svislici
+     1089, na které stojí pravý sloupec karet. Brána mřížky a tabulky
+     z pravidla 3 vyjímá s odůvodněním, že "sloupec tabulky je osa
+     z návrhu, ne z nepořádku"; pětice hvězd s pevnou roztečí je přesně
+     takový návrh, jen to o sobě dosud neřekla.
+
+     KRESBA SE NEMĚNÍ, ZMĚŘENO. Před zásahem: .q-hvezdy 88,7 na 18 bodů,
+     každá hvězda 16,1 na 18, rozteč 18,1. Po zásahu tytéž rámečky na
+     desetinu bodu, protože inline-flex s gap 2 a inline-grid se sloupcovým
+     tokem a týmž gapem dávají pro pět stejně širokých kusů shodné
+     rozvržení. Kdyby se hnul jediný bod, pravidlo se vrací zpátky:
+     tohle je popis toho, co lišta už je, ne zásah do jejího tvaru. */
+  .s-radar .q-hvezdy.cteni { display: inline-grid; grid-auto-flow: column; }
 
   /* Odkaz na zdroj v plachtě detailu. Je to skutečný odkaz, ne řádek,
      který odkaz předstírá. Vypadat ale má jako každý jiný řádek, tak si
@@ -335,8 +367,149 @@
      --mezera-drah v app.css a margin-top by jim jen rozházel horní
      hranu. Proto se tam vrací na --s3. */
   .s-radar .deska-bok.mt2 { margin-top: var(--s4); }
-  @media (min-width: 900px) {
-    body.app .view .screen.s-radar > .stage > .deska-bok.mt2 { margin-top: var(--s2); }
+  /* NA DESCE MAJÍ VŠECHNY BOKY TÝŽ HORNÍ ODSTUP, tedy --s1 jako hrdina.
+     Do vlny 13 tu stálo --s2 jen pro .mt2 a seznam nálezů neměl žádný,
+     takže tři bloky jedné řady začínaly na třech různých výškách:
+     naměřeno na 1920, seznam nálezů na 65,4, hrdina na 73,4 (nese mt1)
+     a dvě statistické karty na 81,4 bodu. Se společným --s1 stojí
+     všechny čtyři na 73,4 a horní hrana řady je jedna čára.
+
+     ZÁROVEŇ TO VRACÍ SVISLOU MEZERU NA ŽEBŘÍK. V druhé řadě (1440) měří
+     mezera od hrdiny k boku 16 bodů spodního okraje .deska-hlava plus
+     tenhle odstup: s --s2 by to bylo 32, což na žebříku 8/16/24/40/48/72
+     není a pravidlo 2 brány kompozice.js by na Radaru vyrobilo první
+     mezeru mimo (dneska jich má nula). S --s1 je z toho 24, tedy --s3.
+
+     PRÁH JE KONTEJNER DESKY, NE ŠÍŘKA OKNA. Původní @media 900 zapínalo
+     odstup 16 i tam, kde deska ještě nemá 858 bodů a boky stojí pod
+     sebou v jednom sloupci (okno 900 az zhruba 1098, tedy i 1024 z brány
+     stul.js). Tam těch 16 dělá přesně tu proximitu 0,6, kvůli které na
+     telefonu stojí --s4. Kontejnerový práh je týž, jakým app.css otáčí
+     .stats do sloupce, takže se obojí přepíná naráz. */
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-radar > .stage > .deska-bok,
+    body.app .view .screen.s-radar > .stage > .deska-bok.mt2 { margin-top: var(--s1); }
+  }
+
+  /* ===== PROČ TENHLE NÁLEZ: ŘÁDKA POD SEBOU, NE VEDLE SEBE =====
+     Dvousloupcová řádka (.list > .row je flex se space-between) se v boku
+     o 355 bodech nevejde ani jednou stranou: klíč se láme na dvě řádky
+     A hodnota taky, takže v boku stály čtyři půlvěty přes sebe. Brána
+     preview/kompozice.js to změřila na hodnotách: levá hrana .v stála
+     na 1440 na PĚTI různých svislicích (636,5 / 638,5 / 641,5 / 642,5 /
+     643,5), protože se rámeček hodnoty smršťuje podle toho, jak dlouhý
+     je klíč vedle ní. Čtyři z těch pěti dvojic padly do pásma 0,5 az 4,0
+     bodu, tedy do téměř-os, a byly to čtyři z pěti téměř-os celé
+     obrazovky. Na 1920 totéž na čtyřech svislicích (1518,5 az 1524, tři
+     téměř-osy), na 402 na dvou (228 a 229, jedna téměř-osa).
+
+     Řádka se proto skládá pod sebe: jméno nálezu na svou řádku, důvod
+     pod ně. Obojí pak začíná na TÉŽE svislici jako popisek Why these nad
+     nimi, tedy na vnitřní hraně boku, a celá pětice svislic mizí do
+     jedné. Výška se nemění: dvousloupcová řádka měla dvě řádky textu
+     (obě strany zalomené) a složená má taky dvě, jen každou celou.
+
+     Svislá mezera mezi klíčem a hodnotou je NULA, ne dva body: pravidlo
+     2 téže brány měří mezery mezi sousedními bloky proti žebříku
+     8/16/24/40/48/72 a Radar má dnes nula mezer mimo. Dvojka by tam byla
+     první. Odděluje je proklad 1,45 a rozdíl tuše, což doktrína žádá
+     dřív než mezeru.
+
+     Klíč přebírá plnou tuš a hodnota se ztlumí: ve složené dvojici je
+     nadřazený údaj jméno nálezu, kdežto ve dvousloupcové řádce byl klíč
+     popisek vlevo a hodnota to podstatné vpravo. Kdyby zůstalo obojí
+     tak, jak bylo, čtou se ty dvě řádky obráceně, než stojí. */
+  .s-radar [data-p="rdDuvody"] > .row { display: block; }
+  .s-radar [data-p="rdDuvody"] .k {
+    display: block;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .s-radar [data-p="rdDuvody"] .v { display: block; color: var(--ink-3); }
+
+  /* ===== DVĚ STATISTIKY V BOKU STOJÍ NA JEDNÉ SVISLICI =====
+     .stats.divided v etalon.css:2888 přidává druhé dvojici padding-left
+     12 bodů, aby vedle sebe stojící statistiky měly mezi sebou vzduch.
+     Na stole ale app.css otáčí .stats v boku na sloupec, a těch 12 bodů
+     se z vodorovné mezery změní ve svislé odsazení: naměřeno branou
+     preview/kompozice.js na 1440, číslo 5 s popiskem Findings stálo na
+     x = 64 a číslo 0 s popiskem Accepted o dvanáct bodů vpravo na x = 76,
+     tedy dvě osy tam, kde má být jedna. Na 1920 totéž (1033,5 proti
+     1045,5). Je to vidět i pouhým okem: druhá dvojice je odražená.
+
+     Ruší se jen tam, kde je sloupec, tedy pod týmž prahem, pod jakým
+     app.css sloupec zapíná. Na telefonu stojí dvojice vedle sebe a
+     dvanáctka je tam tou vodorovnou mezerou, pro kterou vznikla. */
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-radar > .stage > .deska-bok .stats.divided .stat + .stat {
+      padding-left: 0;
+    }
+  }
+
+  /* ===== PRÁZDNÝ BOK NÁLEZŮ SE V TERMÍNECH NEDRŽÍ DRÁHY =====
+     V poloze Termíny modul schová všechny tři děti boku nálezů (nalezy,
+     prazdno, schovane; moduly/90-radar.js:827), ale sám bok schovat
+     nemůže: nemá slot a modul o něm neví. Zůstane po něm prázdná dráha
+     a ta si drží místo, takže se seznam povinností nemá kam postavit.
+     Naměřeno na 1440 v poloze Termíny: bok nálezů stál na x = 1045,3
+     s výškou 598,8 bodu a bez jediného písmene, seznam povinností kvůli
+     němu spadl do ČELA na x = 288 a nejpravější ze tří drah zůstala
+     holá. Hlavička téhle obrazovky přitom slibuje opak: "V Termínech
+     stojí povinnosti ve stejné dráze, takže přepnutí polohy nemění
+     geometrii."
+
+     Podmínka je psaná na obsah, ne na polohu: bok mizí tehdy, když
+     v něm není ani jedno neschované dítě. Kdyby se poloh někdy udělalo
+     víc, pravidlo platí dál a nikdo ho nemusí přepisovat. */
+  .s-radar .nalezy-bok:not(:has(> :not([hidden]))) { display: none; }
+
+  /* ===== DÍRA POD HRDINOU: SEZNAM SI BERE DVĚ ŘADY =====
+     Nejhorší číslo celé appky, naměřené branou preview/kompozice.js,
+     pravidlo 10: na 1440 zbývalo pod hrdinou 371,5 bodu prázdna proti
+     stropu 72. Příčina je v mřížce desky: ČELO bere dva sloupce a končí
+     na 356,8 bodu, seznam nálezů stojí ve třetí dráze a je 647 bodů
+     vysoký, takže celou ŘADU natáhne na svou výšku a další dva boky
+     spadnou až do řady pod ní, na 728,3. Mezi 356,8 a 728,3 nestojí nic.
+
+     Seznam si proto bere TŘI řady mřížky. Druhá řada začíná hned pod
+     ČELEM, dva boky v ní tu díru zaplní a přebytek výšky seznamu spadne
+     do třetí řady, ve které nic jiného nestojí.
+
+     TŘI, NE DVĚ, A JE TO ZMĚŘENÉ. Při rozpětí dvou řad se přebytek
+     seznamu dělí mezi obě řady, takže i ta horní naroste a boky se
+     propadnou. V poloze Zvenku to nevadí, tam je seznam (647) skoro
+     přesně tak vysoký jako hrdina a boky pod ním (629), ale v Termínech
+     je seznam povinností 844 bodů proti 608, přebytek 236 se rozdělí
+     a pod hrdinou zůstane 268 bodů prázdna. Naměřeno na pěti stolních
+     šířkách, díra v ČELE, dvě řady proti třem:
+
+       1194   Zvenku  141 -> 24     Termíny  371 -> 24
+       1280   Zvenku  131 -> 24     Termíny  288 -> 24
+       1440   Zvenku   25 -> 24     Termíny  268 -> 24
+       1680   Zvenku  111 -> 24     Termíny  351 -> 89
+       1920   Zvenku    8 ->  8     Termíny    8 ->  8
+
+     Čtyři a šest řad vracejí na bod totéž co tři, takže tři je nejmenší
+     rozpětí, které stačí. Zbylých 89 bodů na 1680 v Termínech dělá něco
+     jiného: tam jsou dráhy čtyři, druhý bok se do řady nevejde a
+     zalomí se do prvního sloupce další řady. Rozpětím se to nespraví.
+
+     TŘI ŘADY, NE DEVĚTADEVADESÁT: app.css tenhle trik s velkým rozpětím
+     jednou měl a 28. srpna ho zrušil, protože mřížka kvůli němu vyrobí
+     stovku implicitních řad po 3,5 bodu a boky pak začínají kdekoli
+     (celý důvod stojí u grid-row: auto v app.css). Trojka žádnou
+     zbytečnou řadu nedělá: řady jsou tři a seznam je bere všechny.
+
+     Platí pro obě polohy voliče. Ve Zvenku je vysoký seznam nálezů,
+     v Termínech seznam povinností ve stejné dráze, takže by se díra
+     přepnutím jinak vrátila. */
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-radar > .stage > .deska-bok.nalezy-bok,
+    body.app .view > .screen.s-radar > .stage > .deska-bok[data-p="seznam"] {
+      grid-row: span 3;
+    }
   }
 </style>
 <div class="phone">
@@ -543,9 +716,21 @@ __|</pre>
             <span class="lbl">Accepted</span>
           </div>
         </div>
-        <div class="pod mt2" data-p="legenda">
-          Closer to the centre is sooner, bigger dot is more money.
-        </div>
+        <!-- LEGENDA JE VĚTA VE VNOŘENÉM SLOTU, A JE TO OPRAVA.
+             Modul do slotu legenda nikdy nepíše text, jen ho přes ukaz()
+             skrývá a odkrývá (moduly/90-radar.js:878). Sestavení ale
+             vyprazdňuje KAŽDÝ slot, na který modul sáhne (build.py,
+             bez_ukazky), takže věta zůstala jen v galerii a v appce
+             z ní byl prázdný blok: naměřeno na 1440, div.pod[legenda]
+             měl šířku 322,7 a výšku 0 bodů, a pod čísly boku tím
+             zůstávalo 174 bodů holé plochy. V nahled/index.html je věta
+             jednou, v index.html nulakrát.
+             Sestavení vyprazdňování PŘESKAKUJE u slotu, ve kterém leží
+             další slot ("drží konstrukci, ne obsah"), a přesně to tady
+             je: vnější slot drží viditelnost pro modul, vnitřní nese
+             větu, kterou nikdo nepřepisuje. Týž zápis má hlava Slibů
+             (20-sliby.html:420). -->
+        <div class="pod mt2" data-p="legenda"><span data-p="legendaVeta">Closer to the centre is sooner, bigger dot is more money.</span></div>
       </div>
 
       <!-- BOK: proč tam ta položka je. Jedna řádka na nález, a je to táž

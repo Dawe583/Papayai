@@ -133,6 +133,51 @@
 
   /* Rytý řádek pod kartami, tedy co gesta dělají. Mizí s kartami. */
   .s-board .napoveda:empty { display: none; }
+
+  /* ===== HLAVIČKA PŘES CELOU DESKU A KARTY PŘES ČTYŘI ŘADY =====
+     Hlavička téhle obrazovky je div.head-line s číslem vpravo, tedy ani
+     první .lbl na desce, ani kus před .deska-hlava, takže na ni ani
+     jedno z obou pravidel app.css nesahá a bere si jen dvě dráhy ČELA.
+     Hustý tok si do volného místa vedle ní zasunul první BOK, ten je
+     vysoký a celou první řadu s ním. Naměřeno branou preview/kompozice.js,
+     pravidlo 10: hlavička končila na 70,4 a karty začínaly až na 242,3,
+     tedy 171,9 bodu prázdna proti stropu 72, a bylo to stejné číslo na
+     1440 i na 1920. Je to táž vada, kterou app.css u obou svých pravidel
+     popisuje na Panelu a na Deadlines.
+
+     Druhá půlka je táž jako na Radaru: boků jsou tři a na 1194 az 1440
+     je dráha pro ně jediná, takže každý dostane vlastní řadu a výšku té
+     řady určuje vysoký sloupec karet v ČELE. Bez rozpětí se boky rozlétly
+     po celé jeho výšce: naměřeno na 1440 mezi boky v postranní dráze,
+     562 bodů prázdna.
+
+     ROZPĚTÍ JE POČET BOKŮ PLUS JEDNA, tedy čtyři, a ta jednička není
+     rezerva, je to naměřená podmínka. Sloupec karet je vyšší než tři
+     boky pod sebou (724,3 proti 407,9 na 1440), takže se rozdíl musí
+     někam vejít, a mřížka ho dá do POSLEDNÍ řady rozpětí. Když je
+     poslední řada jeden z boků, rozdíl se rozlije mezi ně; když je
+     prázdná, spadne pod ně a nikdo ho nevidí. Naměřeno na 1440,
+     největší díra v kterémkoli sloupci desky:
+
+       rozpětí   1     2     3     4     5     6     8
+       díra    562   254   132    24    24    24    24
+
+     Na 1194 táž řada čísel (562, 245, 126, 24, 24, 24, 24). Čtyřka je
+     tedy nejmenší rozpětí, které stačí, a víc už nic nemění. */
+  /* ===== DVA BOKY POD SEBOU DĚLÍ 24, NE 48 =====
+     .deska-bok má z etalonu spodní okraj 24 bodů a k tomu si každý nese
+     .mt3, tedy dalších 24. Ve chvíli, kdy stojí boky pod sebou v jedné
+     dráze (1194 az 1440) nebo na telefonu, je z toho 48 bodů mezi
+     krabicemi a s vnitřním odsazením 16 nahoře a 20 dole 84 bodů mezi
+     inkousty. Uvnitř jednoho boku dělí oddíly 24, tak je dělí 24 i mezi
+     boky. Spodní okraj si nechává poslední viditelný bok: ten drží
+     vzduch nad koncem plochy. */
+  .s-board .stage > .deska-bok:has(+ .deska-bok:not([hidden])) { margin-bottom: 0; }
+
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-board > .stage > .head-line { grid-column: 1 / -1; }
+    body.app .view .screen.s-board > .stage > [data-p="tabulka"] { grid-row: span 4; }
+  }
 </style>
 <div class="phone">
   <div class="screen s-board">

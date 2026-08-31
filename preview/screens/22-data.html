@@ -16,12 +16,23 @@
      jsou, ani jestli v přístroji nějaká záloha leží; obojí je přitom
      přesně to, kvůli čemu se sem chodí.
 
-     STROP PRUHU JE 5 MB A NENÍ VYMYŠLENÝ. Databáze leží v localStorage
-     (data.js, KLIC) a localStorage má v každém dnešním prohlížeči
-     rozpočet kolem pěti megabajtů na původ. Pruh proto neříká "kolik
-     z disku", ale "jak blízko je přístroj k tomu, že se mu do úložiště
-     přestane vejít", a to je jediná otázka, na kterou se u velikosti dat
-     dá poctivě odpovědět. Číslo drží STROP_ULOZISTE v 50-system.js.
+     STROP PRUHU JE 5 MB A OD VLNY 13 MĚŘÍ NĚCO JINÉHO. Do vlny 12 to byl
+     rozpočet localStorage: databáze tehdy ležela na disku a pruh říkal,
+     jak blízko je přístroj k tomu, že se mu data přestanou vejít. Od
+     vlny 13 na disku neleží ŽÁDNÁ provozní data (data.js, oddíl DATA NA
+     DISK UŽ NEJDOU: v localStorage zůstávají čtyři klíče, tedy vzhled,
+     příznak úvodu, relace a token GitHubu, a IndexedDB se při startu
+     jednou vyprázdní), takže ta mez zmizela i s nimi.
+
+     Pruh se proto neruší, ale měří velikost JEDNOHO CELÉHO PŘENOSU do
+     databáze a zpátky. Pět megabajtů je volená mez, ne mez prohlížeče,
+     a je volená tak, aby srovnání zůstalo okamžité. Číslo drží
+     STROP_PRENOSU v 50-system.js; konstanta STROP_ULOZISTE, na kterou
+     tenhle komentář odkazoval do vlny 13, v modulu není.
+
+     ŽÁDNÝ POPISEK NA OBRAZOVCE NESMÍ MLUVIT O ÚLOŽIŠTI PŘÍSTROJE. Kdo
+     sem bude psát text, ať se nejdřív podívá do dat: jediná trvalá kopie
+     je databáze, a co appka drží, drží v paměti okna.
 
      KRYTKA JE PRYČ, MÍSTO NÍ JE DIALOG. Sklopný plech nad nevratným
      spínačem byl skeuomorfní předmět a doktrína ho 20. srpna zrušila
@@ -90,14 +101,89 @@
   /* Tabulka zdrojů sahá k oběma hranám desky. Buňka si nese od MUI
      šestnáct bodů do stran (knihovna.css, oddíl TABULKA) a bez záporného
      okraje by text tabulky stál o šestnáct bodů vpravo od všeho
-     ostatního na desce. Táž hodnota jako .rule.bleed, jen na tabulce. */
-  .s-data .q-tabulka { margin-left: calc(var(--pad-x) * -1); margin-right: calc(var(--pad-x) * -1); width: auto; }
+     ostatního na desce. Táž hodnota jako .rule.bleed, jen na tabulce.
+
+     WIDTH: AUTO ODSUD ODEŠLO VE VLNĚ 13 A BYLA TO VADA. Tabulka má
+     z knihovny width: 100 procent, jenže auto u tabulky neznamená "celá
+     šířka", znamená "smrskni se na obsah". Naměřeno na sestavené appce
+     na 402: tabulka měřila 269 bodů místo 402, tedy podtržení řádku
+     i druhý sloupec končily na 269, kdežto každá jiná linka a každý jiný
+     řádek desky končí na 386. Byla to nejnápadnější useknutá věc na téhle
+     obrazovce. Bez auto platí stovka z knihovny, tabulka měří 402
+     a text v buňce stojí na 16 jako zbytek desky. */
+  .s-data .q-tabulka {
+    margin-left: calc(var(--pad-x) * -1);
+    margin-right: calc(var(--pad-x) * -1);
+    width: calc(100% + 2 * var(--pad-x));
+  }
 
   /* Nevratné tlačítko stojí přes celou šířku, protože je pod ním hrana
      desky a nic dalšího: tlačítko na 64 bodech by u spodní hrany vypadalo
      jako zapomenuté. */
   .s-data .nevratne { display: flex; flex-direction: column; gap: var(--s1); }
   .s-data .nevratne .q-btn { width: 100%; }
+
+  /* HLAVIČKA STOJÍ NAD OBĚMA DRAHAMI, ne v ČELE.
+
+     app.css dává celou desku popisku "kde jsem" dvakrát: jednou přes
+     :has(~ .deska-hlava), podruhé přes .lbl:first-child (app.css:1219
+     a :1231). Tahle obrazovka nemá ani jedno, protože její první blok je
+     .head-line, tedy šipka zpátky a k ní datum vpravo. Bok vedle ní je
+     přitom vysoký a mřížka srovná řádek podle něj, takže pod hlavičkou
+     zůstane díra přes celý rozdíl.
+
+     Naměřeno bránou kompozice nad sestavenou appkou, skin Den, sloupec
+     dira: 1440 měla 167,0 bodu, 1920 měla 196,4 (na 402 je dráha jedna
+     a díra 40,0, tedy pod stropem 72). Prakticky: na 1440 stála hlavička
+     na 56 a trojice čísel až na 282, mezi nimi 209 bodů holé plochy
+     a vpravo vedle ní bok In the data, který ten řádek nafoukl.
+
+     Totéž pravidlo a ze stejného důvodu má 42-automation.html, kde je
+     i změřený zisk. Patří to do app.css hned pod .lbl:first-child a
+     jednou řádkou by to spravilo všech deset obrazovek s .head-line
+     v čele desky; ten soubor ale v téhle vlně patří někomu jinému. */
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-data > .stage > .head-line:first-child {
+      grid-column: 1 / -1;
+    }
+    /* ČELO JE JEDEN KUS, A TÍM DÍRY MIZÍ ÚPLNĚ.
+
+       Pravidlo o hlavičce výš samo nestačí, jen díru přesune: každý blok
+       ČELA je vlastní kus mřížky, tedy vlastní řada, a řadu měří ten
+       vyšší z dvojice. Bok Load má i s okrajem 220 bodů, blok Backup
+       size vedle něj 64, takže pod ním zůstalo 156 bodů prázdna. Sama
+       hlavička přes obě dráhy díru dokonce ZHORŠILA, protože posunula
+       páry o řadu: naměřeno 206,4 na 1440 a 207,0 na 1920 proti 167,0
+       a 196,4 předtím.
+
+       ČELO je přitom jeden souvislý sloupec čtení, ne pět nezávislých
+       bloků: čísla, velikost zálohy, stav a tlačítko se čtou pod sebou
+       v tomhle pořadí. Ve značkách je proto obalený .celo-tok a v mřížce
+       je z něj JEDEN kus přes tři řady, tedy přes tolik řad, kolik má
+       obrazovka boků. Mřížka mu výšku rozdělí mezi ty tři řady, boky si
+       v každé z nich sednou do třetí dráhy vedle něj, a uvnitř ČELA se
+       nic neroztahuje: mezery zůstávají ty, které bloky mají ze žebříku,
+       tedy tytéž jako na telefonu.
+
+       Naměřeno bránou kompozice po nasazení, skin Den:
+
+         šířka   díra před   díra po   okraj před   okraj po
+         402      40,0        40,0       0,0         0,0
+         1440    167,0         0,0      16,0         0,0
+         1920    196,4         0,0      92,1         0,0
+
+       Nula, ne "pod stropem 72": v hlavní dráze nezůstalo mezi bloky
+       jediné prázdno navíc. Okraj je druhá půlka pravidla 10, tedy
+       rozdíl levého a pravého okraje inkoustu; na 1920 sahal obsah
+       92 bodů od pravé hrany, protože poslední dráha zůstávala holá.
+
+       TŘI, NE 99. Rozpětí přes celou desku už jednou v app.css bylo
+       a rozsypalo boky do drah ČELA (app.css, oddíl u .deska-bok);
+       tady je rozpětí přesně počet boků, takže se každý vejde do své
+       řady a žádný nemá kam couvnout. Kdo sem přidá čtvrtý bok, ať
+       zvedne i tuhle trojku, jinak mu ten čtvrtý spadne pod ČELO. */
+    body.app .view > .screen.s-data > .stage > .celo-tok { grid-row: span 3; }
+  }
 
   /* ZÁVĚS DIALOGU LEŽÍ PŘES CELÝ DISPLEJ. Absolutní potomek se počítá od
      výplňového rámečku .screen, a ten má vlastní odsazení (etalon.css:740
@@ -130,60 +216,92 @@
         <span class="lbl" data-p="odkdy">Since September 12, 2024</span>
       </div>
 
-      <div data-p="pocty">
-        <div class="stats mt3">
-          <div class="stat">
-            <div class="n tab">16</div>
-            <span class="lbl">Jobs</span>
-          </div>
-          <div class="stat">
-            <div class="n tab">15</div>
-            <span class="lbl">Payments</span>
-          </div>
-          <div class="stat">
-            <div class="n tab">5</div>
-            <span class="lbl">Clients</span>
+      <!-- ČELO JAKO JEDEN KUS, ne pět samostatných bloků desky. Čísla,
+           velikost zálohy, stav a tlačítko jsou jeden souvislý sloupec
+           čtení a na stole se tak i skládají; naměřené díry, které tím
+           mizí, stojí u pravidla .celo-tok ve stylu výš. Na telefonu je
+           obal blok bez vlastního tvaru, takže se nemění nic. -->
+      <div class="celo-tok">
+        <div data-p="pocty">
+          <div class="stats mt3">
+            <div class="stat">
+              <div class="n tab">16</div>
+              <span class="lbl">Jobs</span>
+            </div>
+            <div class="stat">
+              <div class="n tab">15</div>
+              <span class="lbl">Payments</span>
+            </div>
+            <div class="stat">
+              <div class="n tab">5</div>
+              <span class="lbl">Clients</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Velikost dat. Hlavička nese jméno a hodnotu, pruh podíl na
-           jednom celém přenosu do databáze a zpátky; do vlny 12 to byl
-           podíl na rozpočtu localStorage, jenže tam už databáze neleží.
-           Čísla dopisuje kresliData, opis je tvar. -->
-      <div class="mt3">
-        <div class="q-pruh-hlava">
-          <span>Backup size</span>
-          <span class="hodnota" data-p="zalohaVelikost">0 kB</span>
+        <!-- Velikost dat. Hlavička nese jméno a hodnotu, pruh podíl na
+             jednom celém přenosu do databáze a zpátky; do vlny 12 to byl
+             podíl na rozpočtu localStorage, jenže tam už databáze neleží.
+             Čísla dopisuje kresliData, opis je tvar. -->
+        <div class="mt3">
+          <div class="q-pruh-hlava">
+            <span>Backup size</span>
+            <span class="hodnota" data-p="zalohaVelikost">0 kB</span>
+          </div>
+          <div class="q-pruh" data-p="zalohaPruh" role="img"
+               aria-label="Share of one full sync">
+            <i class="dil" style="--hodnota: 0%"></i>
+          </div>
         </div>
-        <div class="q-pruh" data-p="zalohaPruh" role="img"
-             aria-label="Share of one full sync">
-          <i class="dil" style="--hodnota: 0%"></i>
+
+        <!-- Stav zálohy. Závažnost se mění s tím, co přístroj opravdu ví:
+             když v okně leží záloha z databázového srovnání, je to
+             sdělení, jinak varování. Text i závažnost přepisuje
+             kresliData v 50-system.js a opis tady musí říkat totéž,
+             jinak by galerie ukazovala jinou obrazovku než appka.
+
+             VĚTA JE OD VLNY 13 NEPŘESNÁ A NEDÁ SE SPRAVIT ODSUD.
+             "Only a file you save holds a copy" platilo, dokud byla
+             jediná kopie na disku přístroje; od vlny 13 drží trvalou
+             kopii databáze a soubor je kopie, kterou si člověk odnáší
+             SÁM PRO SEBE. Napravit to znamená sáhnout do stavZalohy()
+             v 50-system.js, a ten soubor v téhle vlně patří jinému
+             agentovi; nahlášeno v závěrečné zprávě. Opis se proto
+             nemění, aby galerie a appka nemluvily každá jinak. -->
+        <div class="q-alert varovani mt2" data-p="zalohaStav">
+          <span class="znak" data-p="zalohaZnak">!</span>
+          <span class="telo" data-p="zalohaVeta">Only a file you save holds a copy.</span>
         </div>
-      </div>
 
-      <!-- Stav zálohy. Závažnost se mění s tím, co přístroj opravdu ví:
-           když v něm leží záloha z databázového srovnání, je to sdělení,
-           jinak je to varování, protože jediná kopie dat je ta, kterou si
-           odneseš sám. Text i závažnost přepisuje kresliData. -->
-      <div class="q-alert varovani mt2" data-p="zalohaStav">
-        <span class="znak" data-p="zalohaZnak">!</span>
-        <span class="telo" data-p="zalohaVeta">Only a file you save holds a copy.</span>
-      </div>
-
-      <div class="center mt3">
-        <button class="q-btn plny akcent" data-akce="export">Save backup</button>
+        <div class="center mt3">
+          <button class="q-btn plny akcent" data-akce="export">Save backup</button>
+        </div>
       </div>
 
       <i class="vzduch"></i>
 
       <!-- BOK. Tři bloky, tedy tři sloupce vedle ČELA na 1920
-           (docs/20-upgrade.md, rozhodnutí 1): co v přístroji leží,
-           odkud se dá načíst a co se nedá vzít zpátky. V ČELE zůstává
-           jediná otázka, kvůli které se sem chodí, tedy jak velká data
-           jsou a jak si je odnést. -->
+           (docs/20-upgrade.md, rozhodnutí 1): co v datech je, odkud se
+           dá načíst a co se nedá vzít zpátky. V ČELE zůstává jediná
+           otázka, kvůli které se sem chodí, tedy jak velká data jsou
+           a jak si je odnést.
+
+           POPISEK ZNĚL "IN THE DEVICE" A OD VLNY 13 JE TO LEŽ. Provozní
+           data na disku přístroje nejsou (data.js, oddíl DATA NA DISK
+           UŽ NEJDOU); tenhle sloupec počítá, co je v databázi, kterou
+           má appka načtenou. "In the data" je totéž slovo, jaké má týž
+           sloupec na Search (12-hledani.html), takže se dvě obrazovky
+           neptají na jednu věc dvěma jmény.
+
+           V APPCE TO JEŠTĚ POŘÁD SVÍTÍ ŠPATNĚ a odsud se to spravit
+           nedá: celý vnitřek téhle značky přepisuje zbytekDb()
+           v 50-system.js (řádek 1683) a ten popisek nese s sebou.
+           Tady je návrhová pravda, tedy tvar a slovo, jak mají znít;
+           modul patří v téhle vlně jinému agentovi a je to nahlášené
+           v závěrečné zprávě. Až se řádek v modulu opraví, obojí sedne
+           a tenhle odstavec může odejít. -->
       <div class="deska-bok mt4" data-p="zbytekDb">
-      <span class="lbl">In the device</span>
+      <span class="lbl">In the data</span>
       <div class="list tight mt1">
         <div class="row"><span class="k">Proposals</span><span class="v tab">4</span></div>
         <div class="row"><span class="k">Inbox</span><span class="v tab">3</span></div>
@@ -216,9 +334,17 @@
                znamení SKRYTÝ a 50-system.js ho odkrývá jedině tehdy, když
                ta záloha doopravdy leží: nabídnout návrat k něčemu, co
                není, je horší než ten návrat nemít. Od vlny 13 leží
-               v paměti okna, takže se zavřením karty řádek zase zmizí. -->
+               v paměti okna, takže se zavřením karty řádek zase zmizí.
+
+               POPISEK ZNĚL "DEVICE BEFORE THE DOWNLOAD" a slovo device
+               v něm od vlny 13 lže dvakrát: záloha není na disku
+               přístroje a data, kterých se týká, tam taky nebyla.
+               Zbývá to, co je na ní pravda a co je jediné, co o ní
+               někdo potřebuje vědět: je z doby před stažením databáze
+               a platí jen v téhle otevřené kartě. Datum dopisuje
+               50-system.js do vedlejší buňky. -->
           <tr data-akce="skladZaloha" data-p="skladZaloha" hidden>
-            <td>Device before the download</td>
+            <td>Before the download, this tab only</td>
             <td class="muted" data-p="skladZalohaKdy">backup</td>
           </tr>
         </tbody>
@@ -259,9 +385,18 @@
       <div class="q-dialog" role="dialog" aria-modal="true"
            aria-labelledby="data-potvrd-nadpis">
         <div class="q-dialog-titulek" id="data-potvrd-nadpis">Erase everything</div>
+        <!-- VĚTA MLUVILA O PŘÍSTROJI A OD VLNY 13 JE TO OBRÁCENĚ.
+             Do vlny 12 stálo v dialogu "in this device", protože
+             databáze ležela na disku a mazalo se to, co na něm bylo. Od
+             vlny 13 na disku není nic a D.vycisti() (data.js) jede přes
+             zmen(), tedy přes tutéž frontu, kterou se každá změna
+             propisuje nahoru: smaže se DATABÁZE, a to je jediná trvalá
+             kopie, kterou kdokoli z nás vidí. Věta to musí říct, jinak
+             člověk odklepne něco jiného, než si přečetl. -->
         <div class="q-dialog-telo">
-          Deletes the jobs, payments, clients and settings in this device.
-          Only loading a backup file brings them back.
+          Deletes the jobs, payments, clients and settings from the
+          database, for everyone. Only loading a backup file brings
+          them back.
           <label class="q-volba mt2">
             <button class="q-zatrzitko" role="checkbox" aria-checked="false"
                     data-akce="rozumim"><i class="znak"></i></button>

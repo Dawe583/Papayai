@@ -70,6 +70,40 @@
      z etalonu, aby se částky pod sebou srovnaly na řádu, ne na písmenu. */
   .s-hledani .q-polozka > .akce { white-space: nowrap; }
 
+  /* ČELO JE JEDEN KUS MŘÍŽKY, NE DVA.
+
+     Pole a nálezy pod ním byly dva samostatné bloky desky, tedy dvě
+     řady mřížky, a řadu měří ten vyšší z dvojice. Vedle pole (59 bodů)
+     stojí na 1920 bok In the data (206,6), takže pod polem zůstávalo
+     147,6 bodu holé plochy a nálezy začínaly až na 254,5. Naměřeno na
+     sestavené appce, skin Den.
+
+     Jsou to přitom dvě půlky jedné věci: do pole se píše a pod ním se
+     objevuje, co se našlo. Ve značkách jsou proto obalené v .celo-tok
+     a v mřížce je z nich jeden kus přes tři řady, tedy přes tolik řad,
+     kolik má obrazovka boků.
+
+     Naměřeno bránou kompozice, sloupec dira: 402 zůstává 24,0, 1440
+     klesá ze 46,4 na 0,0 a 1920 ze 147,6 na 0,0. Osy (pravidlo 3)
+     klesly ze 4 na 3 na 402, z 5 na 4 na 1440 a ze 7 na 6 na 1920;
+     jedna z nich je tahle oprava, druhá srovnání karty o kus níž.
+
+     OBAL MUSÍ BÝT PRUŽNÝ, jinak by se ztratilo středění prázdna o kus
+     níž: na telefonu je plocha svislý flex a nálezy si braly volné
+     místo samy. Když je mezi ně a plochu vložený obal, musí to
+     protažení propustit dál, proto flex: 1 a svislý směr.
+
+     MIN-HEIGHT: 0 TU BÝT NESMÍ, zkoušeno a změřeno. S ním smí obal
+     smrsknout pod svůj obsah, a protože nic neořezává, nálezy se na
+     402 přetiskly přes boky pod sebou: na snímku ležel řádek Groups
+     přes třetí nález a In the data přes pátý. Bez něj platí automatické
+     nejmenší rozměry flexu, tedy obsah, a plocha se místo toho roluje,
+     jak má. */
+  .s-hledani .celo-tok { display: flex; flex-direction: column; flex: 1 1 auto; }
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-hledani > .stage > .celo-tok { grid-row: span 3; }
+  }
+
   /* Nálezy si berou volné místo pod polem. Se skupinami se tím nehne
      nic, protože se roste jen do plusu, ale prázdno se v tom místě
      vystředí místo toho, aby se drželo pole.
@@ -98,6 +132,44 @@
      přetečení useklo. Vrací se proto na nulu, sazba řádku se nemění. */
   .s-hledani .q-naseptavac .s-ukony .q-seznam { margin-left: 0; margin-right: 0; }
 
+  /* SKUPINA STOJÍ NA JEDNÉ SVISLICI, VLNA 13.
+
+     Karta nálezů měla nadpis a patu odsazené o dvanáct bodů do stran
+     (knihovna.css, KARTA, hodnota z HeroUI), kdežto řádky uvnitř ní
+     odsazení nemají žádné: .q-polozka je od vlny 12 nulové, protože
+     "karta pod ní přestala kreslit hranici" (knihovna.css, oddíl
+     SEZNAM). Ze tří kusů jedné skupiny tak stály dva na jiné svislici
+     než třetí.
+
+     Naměřeno na sestavené appce, skin Den, levé hrany textu:
+
+       402    řádky nálezů 16,0   nadpis Recent jobs 28,0   pata 28,0
+       1440   řádky 288,0         nadpis 302,0              pata 302,0
+
+     Že karta hranici doopravdy nekreslí, je taky změřené, ne odvozené:
+     getComputedStyle(.q-karta) na téhle obrazovce vrací background
+     rgba(0, 0, 0, 0) a box-shadow none. Odsazení tedy nemělo od čeho
+     odsazovat a dělalo jen druhou osu. S nulou stojí nadpis, řádky
+     i pata na 16 a obrazovka má o jednu osu míň (brána kompozice,
+     pravidlo 3: 4 osy na 402 před, 3 po).
+
+     SVISLÉ ODSAZENÍ ZŮSTÁVÁ. Dvanáct nahoře a dole je vzduch mezi
+     nadpisem a prvním řádkem, ne svislice, a bez něj by se nadpis
+     slepil se seznamem.
+
+     CENA: ROH KARTY. Karta má rádius 24 a overflow hidden, takže se
+     v horním rohu ukusuje z prvních bodů řádky. Naměřeno geometricky:
+     ve výšce, kde začíná verzálka nadpisu (12 bodů pod hranou karty),
+     je oblouk zanořený 3,2 bodu, ve 20 bodech 0,6 a od 24 nula. Písmeno
+     R má vlastní levé postranní břemeno kolem bodu, takže se kus
+     kresby ztratí nejvýš v desetinách bodu; na snímku ve skinu Den
+     ani Noc rozdíl vidět není. Skutečná oprava patří kartě, ne
+     obrazovce: součástka, která nekreslí ani plochu, ani stín, nemá
+     mít ani ořez. Až se to v knihovna.css srovná, tenhle odstavec
+     může odejít. */
+  .s-hledani .q-karta-hlava,
+  .s-hledani .q-karta-pata { padding-left: 0; padding-right: 0; }
+
   /* Rozcestník v BOKU. Řádek je popisek vlevo a počet vpravo; ťuká se
      na něj a přiveze svoji skupinu k horní hraně plochy, takže je to
      .q-polozka, ne etalonový .row: etalonový řádek nese údaj, tenhle
@@ -119,69 +191,74 @@
 
     <div class="stage">
 
-      <div class="q-naseptavac mt3">
-        <div class="q-pole s-ikonou">
-          <i class="ikona">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-              <circle cx="11" cy="11" r="6"/>
-              <path d="M15.5 15.5L20 20"/>
-            </svg>
-          </i>
-          <input class="q-pole-vstup" data-pole="dotaz" type="text" value="Klient A"
-                 placeholder="Search" aria-label="Search"
-                 inputmode="search" enterkeyhint="search"
-                 autocomplete="off" autocapitalize="off" spellcheck="false">
-        </div>
-        <!-- Příkazy, tedy co se dá udělat. Řádky sem opisuje modul z desky
-             Actions, i s tím, jak vypadá ztlumený úkon. -->
-        <div class="nalezy" data-p="prikazy" hidden></div>
-      </div>
-
-      <div data-p="nalezy">
-
-        <div class="q-karta mt3" data-skupina="Jobs">
-          <div class="q-karta-hlava">
-            <span class="telo"><span class="nadpis">Jobs</span></span>
+      <!-- ČELO JAKO JEDEN KUS. Pole a nálezy pod ním jsou jeden
+           souvislý sloupec čtení; naměřené díry, které tím na stole
+           mizí, stojí u pravidla .celo-tok ve stylu výš. -->
+      <div class="celo-tok">
+        <div class="q-naseptavac mt3">
+          <div class="q-pole s-ikonou">
+            <i class="ikona">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <circle cx="11" cy="11" r="6"/>
+                <path d="M15.5 15.5L20 20"/>
+              </svg>
+            </i>
+            <input class="q-pole-vstup" data-pole="dotaz" type="text" value="Klient A"
+                   placeholder="Search" aria-label="Search"
+                   inputmode="search" enterkeyhint="search"
+                   autocomplete="off" autocapitalize="off" spellcheck="false">
           </div>
-          <div class="q-seznam">
-            <button class="q-polozka klik" type="button" data-go="zakazka" data-id="z001">
-              <span class="telo">
-                <span>001 Client A</span>
-                <span class="druhy">Job 001, build</span>
-              </span>
-              <span class="akce tab">60 000</span>
-            </button>
-          </div>
+          <!-- Příkazy, tedy co se dá udělat. Řádky sem opisuje modul z desky
+               Actions, i s tím, jak vypadá ztlumený úkon. -->
+          <div class="nalezy" data-p="prikazy" hidden></div>
         </div>
 
-        <div class="q-karta mt3" data-skupina="Clients">
-          <div class="q-karta-hlava">
-            <span class="telo"><span class="nadpis">Clients</span></span>
-          </div>
-          <div class="q-seznam">
-            <button class="q-polozka klik" type="button" data-go="klient" data-id="k1">
-              <span class="telo">
-                <span>Client A</span>
-                <span class="druhy">1 job</span>
-              </span>
-            </button>
-          </div>
-        </div>
+        <div data-p="nalezy">
 
-        <div class="q-karta mt3" data-skupina="Capture">
-          <div class="q-karta-hlava">
-            <span class="telo"><span class="nadpis">Capture</span></span>
+          <div class="q-karta mt3" data-skupina="Jobs">
+            <div class="q-karta-hlava">
+              <span class="telo"><span class="nadpis">Jobs</span></span>
+            </div>
+            <div class="q-seznam">
+              <button class="q-polozka klik" type="button" data-go="zakazka" data-id="z001">
+                <span class="telo">
+                  <span>001 Client A</span>
+                  <span class="druhy">Job 001, build</span>
+                </span>
+                <span class="akce tab">60 000</span>
+              </button>
+            </div>
           </div>
-          <div class="q-seznam">
-            <button class="q-polozka klik" type="button" data-go="hromadka" data-id="w4">
-              <span class="telo">
-                <span>Pipeline scope</span>
-                <span class="druhy">from a call, 7 days ago</span>
-              </span>
-            </button>
-          </div>
-        </div>
 
+          <div class="q-karta mt3" data-skupina="Clients">
+            <div class="q-karta-hlava">
+              <span class="telo"><span class="nadpis">Clients</span></span>
+            </div>
+            <div class="q-seznam">
+              <button class="q-polozka klik" type="button" data-go="klient" data-id="k1">
+                <span class="telo">
+                  <span>Client A</span>
+                  <span class="druhy">1 job</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="q-karta mt3" data-skupina="Capture">
+            <div class="q-karta-hlava">
+              <span class="telo"><span class="nadpis">Capture</span></span>
+            </div>
+            <div class="q-seznam">
+              <button class="q-polozka klik" type="button" data-go="hromadka" data-id="w4">
+                <span class="telo">
+                  <span>Pipeline scope</span>
+                  <span class="druhy">from a call, 7 days ago</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+        </div>
       </div>
 
       <!-- BOK: kolik toho je po druzích a kudy se k tomu skočí, a pod tím

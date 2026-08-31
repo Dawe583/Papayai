@@ -59,6 +59,15 @@
      nebo směr rozvržení; ten jediný, co obrazovku pořád přeskládává,
      bydlí v app.css a mění počet drah a šířku plochy.
 
+     Od vlny 13 je ve stylu jeden mediální dotaz, a mění VÝHRADNĚ levé
+     odsazení karty, která je zároveň bokem. Odsazení okraje stojí
+     v doktríně mezi tím, co se lišit smí (03-design.md, oddíl CO SE
+     LIŠIT SMÍ), práh 900 je tentýž jako u boku v etalon.css a naměřená
+     výška obou karet se na 402 ani na 1440 nezměnila (95,4 a 99,1 na
+     telefonu, 36,0 a 308,2 na stole, před zásahem i po něm).
+     Podrobnosti u pravidla ve stylu, včetně toho, proč pravé odsazení
+     zůstává nula a na čem čeká.
+
      ROZPAD JE ČTYŘŘÁDKOVÝ SLOUPEC, NE POLE DVA KRÁT DVA. Místní mřížka
      .rozpad-pole zanikla: v dráze široké 270 je sloupec čtyř řádků
      správná forma, protože se čísla srovnají do jednoho pravého sloupce.
@@ -155,6 +164,15 @@
   .s-faktura .q-karta,
   .s-faktura .q-toast { flex: none; }
 
+  /* Karta, která je zároveň bokem, se na stole vysouvala ze své dráhy
+     na obě strany o 16 bodů. Cash tu dvojici značek nese dvakrát, na
+     kartě limitu DPH a na kartě daně, a našlo se to tady; vada ale
+     nebyla zdejší, patřila zkratce body .deska-bok.q-karta { padding: 0 }
+     v etalonu, a proto se opravila tam ("A NA STOLE SI HO BERE ZPÁTKY").
+     Zdejší pravidlo, které to zpolovic srovnávalo jen pro Cash, tím
+     zaniklo: dvě kopie téhož odsazení by se rozešly první obrazovkou,
+     která si kartu do boku dá taky. */
+
   /* Řádek rozpadu nese místo holého popisku štítek stavu (.q-chip), a ten
      je plocha vysoká 24 bodů, ne text. Účaří z .list > .row by ji
      posadilo o šest bodů níž než číslo vedle ní, takže se řádky rozpadu
@@ -215,9 +233,20 @@
     width: 30px; height: 46px; flex: none; overflow: hidden;
     border-radius: 3px 3px 8px 8px; box-shadow: inset 0 0 0 1px var(--ink-3);
   }
+  /* Hladina je plná tuš a nic víc. Do vlny 13 tu stálo
+     box-shadow: inset 0 1px 0 var(--hi), tedy světlá hrana na horním
+     okraji hladiny. Token --hi v repozitáři není (grep přes všech sedm
+     stylových souborů vrací nulu definic) a var() na nedefinovaný token
+     je neplatný při výpočtu hodnoty, takže se celá deklarace zahodí
+     a box-shadow spadne na none: změřeno na sestavené appce, spočtený
+     styl .hladina hlásí "none". Nekreslila tedy nic už dřív a doktrína
+     ji ruší i kdyby kreslila (03-design.md, tabulka zrušených pravidel,
+     řádek "světlá hrana nahoře vlevo"). Je to jedna z devíti mrtvých
+     deklarací, které hlavička preview/etalon.css jmenuje na téhle
+     obrazovce a na Zakázkách. */
   .s-kasa .gauge.sklo .hladina {
     position: absolute; left: 0; right: 0; bottom: 0;
-    background: var(--ink); box-shadow: inset 0 1px 0 var(--hi);
+    background: var(--ink);
   }
   /* Provoz je druhá hladina nad daní. Táž veličina, jiné peníze, tak je
      rozdíl v materiálu: daň plná tuš, provoz šrafa, stejně jako jisté
@@ -382,6 +411,33 @@
      Ořízne se jméno, protože to se pozná i z prvních slov. */
   .s-faktura .head-line .title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .s-faktura .head-line .num { flex: none; }
+  /* JMÉNO A ČÁSTKA STOJÍ NA JEDNOM ÚČAŘÍ, VLNA 13. Etalon rovná
+     .head-line podle horní hrany a částce nastavuje řádkování 1
+     (etalon.css, oddíl o zpětných šipkách a hlavičkách), aby vysoké
+     účaří čísla nenafouklo řádku na obrazovkách bez součtu. Na podkladu
+     k faktuře jsou ale obě strany řádky vysázené v T2, tedy v témž
+     písmu o 20 bodech, a liší se jen výškou schránky, takže horní hrana
+     rozešla účaří:
+       .title.sm  schránka od 113,4, řádkování 32,0, účaří 136,39
+       .num.tab   schránka od 113,4, řádkování 20,0, účaří 130,39
+     Naměřeno na sestavené appce, Chromium, 402 bodů, skin Den, nulovým
+     inline prvkem na účaří. Částka tedy visela o 6,00 bodu výš než
+     jméno klienta vedle ní a byla to nejnápadnější řádka celé plochy,
+     protože je první.
+
+     ROVNÁ SE ÚČAŘÍM, NE STŘEDEM, a je to změřený rozdíl, ne opatrnost.
+     Středění se zkusilo první a bylo horší: .title má z etalonu
+     margin-bottom 16, takže řádka měří 48 bodů, ne 32, a částka
+     o 20 bodech se v ní vystředila na 127,4 s účařím 144,39, tedy
+     8,00 bodu POD jménem místo 6,00 nad ním. Zarovnání na účaří na
+     spodní okraj nesahá: částka klesne o 6,0 bodu na 119,4 a obě účaří
+     sednou na 136,39, tedy rozdíl 0,00. Výška řádky zůstává 48 a blok
+     pod ní se nehne ani o bod.
+
+     Platí to jen tady: .head-line jinde na téhle obrazovce (bloky
+     Costs, Uninvoiced, Retainers) nese dvakrát .lbl, tedy dvě stejná
+     písma i schránky, a tam by se nezměnilo nic. */
+  .s-faktura .head-line { align-items: baseline; }
 
   /* Táž věta v tabulkách, jen opačným prostředkem. V řádku seznamu se
      jméno ořezávalo, protože seznam má obě hodnoty na jedné lince a delší
@@ -406,9 +462,60 @@
      ho obrazovka, která tabulku nasadila. Obrazovka s podlaťkovým cílem
      dotyku je horší než jedno pravidlo navíc. */
   .s-faktura .q-tabulka th { line-height: 24px; }
+
+  /* KRAJNÍ BUŇKY NEODSAZUJÍ, VLNA 13. Knihovna sází buňku na
+     12 nahoře a dole a 16 do stran (knihovna.css, .q-tabulka th, td),
+     a šestnáctka na vnějších stranách tabulky dělala na téhle ploše
+     druhou a čtvrtou svislici. Naměřeno na sestavené appce, Chromium,
+     402 bodů, skin Den, levý začátek a pravý konec INKOUSTU:
+
+       Klient C (hlavička plochy)          16,0        386,0
+       Job 003, handover (rytý popisek)    16,0
+       Job summary, Client, Price (boky)   16,0        386,0
+       What for, Zakázka 003 (tabulka)     32,0
+       How much, 12,000 (tabulka)                      370,0
+
+     Tabulka tedy měla text o 16 bodů vpravo od zbytku plochy a čísla
+     o 16 bodů vlevo, takže na jedné ploše stály čtyři svislice místo
+     dvou, a přitom je rozpis faktury tentýž druh čtení jako souhrn
+     zakázky pod ním, jen s hlavičkou sloupce.
+
+     Je to táž oprava, jakou vlna 12 udělala na těle karty a na boku
+     desky, a ze stejného důvodu: "od rozdělení vrstev karta žádný obrys
+     ani výplň nemá, takže z ní byla jen druhá svislice"
+     (knihovna.css, VODOROVNÉ ODSAZENÍ TĚLA JE NULA OD VLNY 12). Tabulka
+     hranici taky nekreslí, kreslí jen vlasové dělítko pod řádkem, tedy
+     odsazovat není od čeho. Vnitřní odsazení mezi oběma sloupci zůstává
+     32 bodů (16 z každé strany), svislé 12 taky, takže cíl dotyku
+     řádku i hlavičky drží beze změny.
+
+     Po zásahu 16,0 az 386,0 na všech čtyřech měřeních. Do knihovny to
+     patří ke .q-tabulka, viz zpráva; sem se to píše proto, že to zatím
+     platí jen pro tabulku na této ploše. */
+  .s-faktura .q-tabulka :is(th, td):first-child { padding-left: 0; }
+  .s-faktura .q-tabulka :is(th, td):last-child { padding-right: 0; }
+
   /* Upřesnění (doplatek, počet položek) stojí za názvem, ne pod ním:
      řádek se tím nezdvojí a podklad zůstane na jedné ploše. */
   .s-faktura .q-tabulka td .muted { margin-left: var(--s1); }
+
+  /* PATA KARTY NEODSAZUJE, VLNA 13, TÁŽ VĚTA JAKO U TABULKY VÝŠ.
+     Knihovna dává patě karty 8 nahoře a dole a 12 do stran
+     (knihovna.css, .q-karta-pata). Tělo karty šlo ve vlně 12 na nulu,
+     protože karta od rozdělení vrstev nekreslí ani obrys, ani výplň;
+     pata na dvanáctce zůstala a byla z ní pátá svislice.
+
+     Naměřeno na sestavené appce, Chromium, 402 bodů, skin Den, spočtený
+     styl .q-karta hlásí background rgba(0,0,0,0), box-shadow none
+     a border 0px none, tedy karta je opravdu jen skupina bez kresby:
+       karta i její tělo             16,0 az 386,0
+       tlačítko Issue (pata karty)   pravý konec 374,0
+     Hlavní tlačítko plochy tedy končilo o 12,0 bodu dřív než rozpis
+     nad ním i než všechna čísla v bocích pod ním, na hranici, kterou
+     nikdo nekreslí. Po zásahu končí na 386,0.
+     Svislé odsazení paty (8) zůstává, to je rytmus karty, ne odstup od
+     hranice; výška tlačítka 44 se nemění. */
+  .s-faktura .q-karta-pata { padding-inline: 0; }
   /* Vybraná zakázka ve výběru. Řádek, na kterém se právě stojí, se
      nedá zmáčknout, tak to musí být vidět i bez ťuknutí: plná tuš proti
      potlačené a plocha z --vybrano, tedy táž vrstva stavu, jakou nese

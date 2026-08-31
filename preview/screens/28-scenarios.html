@@ -99,9 +99,34 @@
      skupiny: je to jeden údaj ve dvou stavech, ne dva údaje. */
   .s-scenarios .pruhy .q-pruh + .q-pruh-hlava { margin-top: var(--s2); }
   /* Runway po scénáři je odpověď, runway před ní je východisko, a to se
-     musí dát rozeznat i bez čtení popisků. Rozdíl nese sytost, ne barva:
-     východisko jede na ploše 4, odpověď na akcentu z knihovny. */
-  .s-scenarios .pruhy .q-pruh.pred > .dil { background: var(--plocha-4); }
+     musí dát rozeznat i bez čtení popisků.
+
+     VÝCHODISKO JELO NA --plocha-4 A NEBYLO VIDĚT VŮBEC. Dráha pruhu je
+     v knihovně --plocha-3 (knihovna.css, .q-pruh), tedy o jediný krok
+     šedé vedle. Změřeno na vykreslených pixelech nad sestavenou appkou:
+
+       Den   výplň #e0e0e0 na dráze #eeeeee   poměr 1,14:1
+       Noc   výplň #2a2a2a na dráze #1e1e1e   poměr 1,16:1
+
+     Kresba, ze které se čte údaj, má mít proti svému pozadí aspoň 3:1
+     (WCAG 1.4.11). Jedna a čtrnáct setin znamená, že horní pruh byl
+     prázdný proužek a rozdíl délek, tedy hlavní obrázek téhle plochy,
+     nebylo z čeho odečíst. Vidět to je i na snímku: dolní pruh měl
+     modrý díl, horní žádný.
+
+     Od vlny 13 jede východisko na --track, tedy na tokenu, který
+     v etalonu drží právě dráhy a rysky (Den grey 600 #757575, Noc
+     grey 400 #bdbdbd):
+
+       Den   #757575 na #eeeeee   3,97:1
+       Noc   #bdbdbd na #1e1e1e   8,87:1
+
+     Hierarchii mezi pruhy nese od téhle chvíle akcent, ne sytost:
+     odpověď je modrá, protože akcent v appce označuje to, co je
+     aktivní (docs/03-design.md, Stavba obrazovky), východisko je
+     neutrální. Ve Dni vychází obojí na 3,97:1 proti dráze, takže se
+     neperou o pozornost velikostí kontrastu, jen barvou. */
+  .s-scenarios .pruhy .q-pruh.pred > .dil { background: var(--track); }
 
   /* ===== ŠTÍTEK DOPADU =====
      Nejdůležitější číslo obrazovky hned po rozdílu v týdnech. Stojí samo
@@ -176,6 +201,34 @@
      kterou nejde nikam posunout, by lhala. */
   .s-scenarios .paka.mrtva .q-jezdec-hlava,
   .s-scenarios .paka.mrtva .q-jezdec-popis { display: none; }
+  /* POPISEK HODNOTY SE NA KONCÍCH DRÁHY ZASTAVÍ O JEJÍ HRANU.
+     Knihovna ho středí na hlavě (knihovna.css: left: var(--hodnota);
+     transform: translateX(-50%)), takže na nule vyjede polovinou své
+     šířky vlevo za začátek dráhy. Karta se ořezává (overflow: hidden,
+     viz odsazení pultu níž), takže se ta polovina neschová, ale uřízne.
+     Změřeno v Chromiu nad sestavenou appkou na 402, skin Den, všechny
+     čtyři páky na nule:
+
+       tělo karty     40 az 362      (karta 16 az 386, odsazení 24)
+       popisek "none"     20 az 60   tedy 20 bodů před hranou obsahu
+       popisek "nobody"   12 az 68   tedy 4 body UŘÍZNUTÉ hranou karty
+
+     Na 1440 sedí "nobody" přesně na vnější hraně karty (438), tedy
+     o vlas líp a pořád mimo obsah. Popisek se tím lepí na okraj plochy
+     a čte se jako štítek karty, ne jako hodnota pod hlavou jezdce.
+
+     Náhrada za translateX(-50%) je translateX(-1 krát --hodnota):
+     na nule vyjde nula, tedy levá hrana popisku na začátku dráhy, na
+     stu procentech minus sto procent, tedy pravá hrana na jejím konci,
+     a v půli přesně to, co dělá knihovna. Popisek tak nikdy neopustí
+     dráhu a přitom se s hlavou pohybuje spojitě. Cena je, že mimo
+     střed dráhy není popisek přesně nad hlavou: u padesátibodové
+     bubliny je odchylka nejvýš čtvrtina její šířky, tedy 12 bodů, což
+     je pod šířkou hlavy (20) a bublina zůstává čitelně u ní. */
+  .s-scenarios .paka .q-jezdec-popis {
+    transform: translateX(calc(-1 * var(--hodnota, 0%)));
+  }
+
   /* Tažení po jezdci nesmí rolovat plochu pod ním. */
   .s-scenarios .paka .q-jezdec { touch-action: none; }
   /* Zaostření drží celý jezdec, ne jeho hlava: šipky patří jednomu prvku

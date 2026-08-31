@@ -138,6 +138,18 @@
      dvě mezery po osmi bodech. Jedno číslo na dvou místech se dřív nebo
      později rozejde; tady se rozešlo o dva kroky stupnice. */
   .s-github .deska-bok .stats { flex-direction: column; gap: var(--s3); }
+  /* A KDYŽ STOJÍ POD SEBOU, NESMÍ SE DRUHÁ ODRAZIT DOPRAVA.
+     .stats.divided .stat + .stat přidává v etalon.css:2888 dvanáct bodů
+     zleva, aby měly vedle sebe stojící dvojice mezi sebou vzduch.
+     Ve sloupci se z té vodorovné mezery stane svislé odsazení a druhá
+     i třetí dvojice se odrazí: naměřeno branou preview/kompozice.js na
+     1920, číslo 5 s popiskem LONGEST STREAK stálo na x = 710,5, kdežto
+     88 s ACTIVE DAYS a 5 s BEST DAY o dvanáct bodů vpravo na x = 722,5.
+     Dvě osy tam, kde má být jedna, a je to vidět pouhým okem.
+     Ruší se jen tam, kde je sloupec, tedy v boku; na telefonu stojí
+     tytéž dvojice taky ve sloupci, takže platí obojí bez ohledu na
+     šířku, stejně jako řádek s flex-direction výš. */
+  .s-github .deska-bok .stats.divided .stat + .stat { padding-left: 0; }
   /* ÚKLID PO SVISLÉM DĚLÍTKU ODCHÁZÍ CELÝ. Když se dvojice postavily pod
      sebe, odešlo s vodorovným řazením i dělítko mezi nimi, a tenhle řádek
      ho uklízel třemi deklaracemi: border-left, box-shadow a padding-left.
@@ -377,6 +389,42 @@
      "commits" pod sebou v každé řádce není informace, je to tapeta,
      a bez něj se čísla srovnají do jednoho pravého sloupce. */
   .s-github .hlava-oddilu { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); }
+
+  /* ===== JAZYKY A REPOZITÁŘE ODCHÁZEJÍ SE SNÍMKEM =====
+     Oba bloky jsou od vlny 13 samostatné boky (viz komentář u značek
+     níž) a modul je zapíná podle toho, jestli jsou v datech jazyky
+     a repozitáře (72-github.js:536 a 540). Když ale zmizí celý snímek,
+     sahá modul jen na mujRokBok (řádek 1262) a tyhle dva by nad
+     prázdnou deskou zůstaly viset s tím, co v nich bylo naposledy.
+     Vážou se proto na svého souseda: schovaný mujRokBok schová i je.
+     Dokud byly uvnitř něj, dělalo to za ně display: none rodiče. */
+  .s-github .stage > [data-p="mujRokBok"][hidden] ~ [data-p="rokJazykyBlok"],
+  .s-github .stage > [data-p="mujRokBok"][hidden] ~ [data-p="rokRepaBlok"] {
+    display: none !important;
+  }
+
+  /* ===== DVA BOKY POD SEBOU DĚLÍ 24, NE 48 =====
+     .deska-bok má z etalonu spodní okraj 24 bodů a plocha je na telefonu
+     sloupcový flex, ve kterém se okraje nesčítají do jednoho, ale za
+     sebou: mezi dvěma boky pod sebou tak stálo 24 spodního plus 24
+     z .mt3, tedy 48. Dokud byl bok jeden, neprojevilo se to; se třemi
+     to brána preview/kompozice.js naměřila jako díru 48,0 bodu na 402
+     místo dosavadních 24,0. Uvnitř jednoho boku ty tři oddíly dělilo
+     24, tak je dělí 24 i teď. Spodní okraj si nechává jen poslední
+     viditelný bok, tedy ten, za kterým už žádný nestojí. */
+  .s-github .stage > .deska-bok:has(+ .deska-bok:not([hidden])) { margin-bottom: 0; }
+
+  /* ===== MŘÍŽKA ROKU SI BERE ČTYŘI ŘADY =====
+     Boky Mého roku jsou tři a na 1194 az 1440 je pro ně jediná dráha,
+     takže každý dostane vlastní řadu a výšku té řady určuje ČELO
+     s mřížkou příspěvků. Bez rozpětí se boky rozlétnou po celé jeho
+     výšce. Rozpětí je počet boků plus jedna, protože poslední řada musí
+     zůstat prázdná: mřížka do ní odloží to, oč je vyšší než tři boky
+     pod sebou, a nerozdělí to mezi ně. Táž úvaha a týž výpočet jako na
+     Boardu, kde je to rozepsané i s naměřenou řadou čísel. */
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-github > .stage > [data-p="mujRok"] { grid-row: span 4; }
+  }
 </style>
 <div class="phone">
   <div class="screen s-github">
@@ -632,13 +680,31 @@
       </div>
 
       <!-- ============================================================
-           BOK 1, MŮJ ROK
+           BOKY MÉHO ROKU, TŘI MÍSTO JEDNOHO
            Tichá čísla mého roku, jazyky a moje repozitáře. Patří
            k mřížce v ČELE, ne k týmu, tak se schovávají s ní:
            72-github.js přehazuje mujRokBok na témže řádku jako mujRok.
+
+           PROČ SE JEDEN BOK ROZDĚLIL NA TŘI. Do vlny 13 to byl jeden
+           .deska-bok se třemi oddíly pod sebou. Na 1920 má deska pět
+           drah, ČELO bere dvě a tenhle bok jednu, takže dvě dráhy
+           zůstávaly úplně holé: brána preview/kompozice.js na tom
+           naměřila rozdíl levého a pravého okraje 662,4 bodu, tedy
+           nejhorší číslo pravidla 10 v celé appce. Rozhodnutí 1
+           v docs/20-upgrade.md na to odpovídá doslova: "každá obrazovka
+           dostane tolik postranních bloků, aby na 1920 nezůstal ani
+           jeden sloupec prázdný, a všechny ty bloky musí být čtení,
+           které tam patří, ne výplň." Tyhle tři bloky čtením jsou
+           a byly tu i předtím, jen srovnané pod sebou v jedné dráze.
+
+           SLOTY ZŮSTÁVAJÍ, JAK BYLY. rokJazykyBlok a rokRepaBlok
+           přepíná modul sám podle toho, jestli jsou jazyky a repozitáře
+           v datech (72-github.js:536 a 540), a hledá je přes
+           querySelector, takže mu nevadí, o patro výš teď leží. Že se
+           mají schovat i tehdy, když zmizí celý snímek, drží pravidlo
+           v <style> výš: modul v té chvíli sahá jen na mujRokBok.
            ============================================================ -->
       <div class="deska-bok mt3" data-p="mujRokBok" hidden>
-
         <div class="stats divided">
           <div class="stat">
             <div class="n" data-p="rokSerie">12</div>
@@ -653,22 +719,22 @@
             <span class="lbl">Best day</span>
           </div>
         </div>
+      </div>
 
-        <div data-p="rokJazykyBlok" hidden>
-          <div class="hlava-oddilu mt3">
-            <span class="lbl">Languages</span>
-            <span class="lbl">repos</span>
-          </div>
-          <div class="list tight mt1" data-p="rokJazyky"></div>
+      <div class="deska-bok mt3" data-p="rokJazykyBlok" hidden>
+        <div class="hlava-oddilu">
+          <span class="lbl">Languages</span>
+          <span class="lbl">repos</span>
         </div>
+        <div class="list tight mt1" data-p="rokJazyky"></div>
+      </div>
 
-        <div data-p="rokRepaBlok" hidden>
-          <div class="hlava-oddilu mt3">
-            <span class="lbl">My repositories</span>
-            <span class="lbl">commits</span>
-          </div>
-          <div class="list tight mt1" data-p="rokRepa"></div>
+      <div class="deska-bok mt3" data-p="rokRepaBlok" hidden>
+        <div class="hlava-oddilu">
+          <span class="lbl">My repositories</span>
+          <span class="lbl">commits</span>
         </div>
+        <div class="list tight mt1" data-p="rokRepa"></div>
       </div>
 
       <!-- ============================================================

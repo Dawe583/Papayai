@@ -244,7 +244,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       // vidí poprvé, a plné desce nebere vzduch.
       return prazdno('Nothing to divide',
         'The roster fills itself from live jobs and unkept promises, ' +
-        'from what lies in this device. Cards show up once there is work.',
+        'from what lies in the shared database. Cards show up once there is work.',
         'board') +
         '<div class="center mt3">' +
         '<button class="q-btn plny akcent" type="button" data-go="nova">New job</button></div>';

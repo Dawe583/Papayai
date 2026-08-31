@@ -700,6 +700,14 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
       slozeni(q(el, 'seznam'), '');
       slozeni(q(el, 'otDnes'), '');
       slozeni(q(el, 'otFronta'), '');
+      // TŘI ČÍSLA HRDINY DOSTANOU NULY, JAKO JE DOSTÁVÁ Accounts o čtyři
+      // sta řádků níž. Bez nich zůstaly sloty prázdné (build.py psané
+      // sloty vyprazdňuje) a na obrazovce stály tři popisky nad ničím:
+      // naměřeno ve vlně 13 blokem .stats vysokým 70,8 bodu, ve kterém
+      // měly všechny tři .n výšku nula. Nula je údaj, prázdno není.
+      pis(el, 'nStrop', '0');
+      pis(el, 'nPoslane', '0');
+      pis(el, 'nCeka', '0');
       ukaz(el, 'nacti', false);
       uklidChybu(el);
       kresliPrazdno(el, false, 'sends');

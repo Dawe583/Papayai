@@ -1043,7 +1043,12 @@ window.Etalon = window.Etalon || {};
       cislo = document.createElement('span');
       castka.appendChild(cislo);
     }
-    P.cislo(cislo, m.jiste > 0 ? D.cislo(m.jiste) : 'nic');
+    // PRÁZDNÝ MĚSÍC ŘÍKÁ none, NE nic. Do vlny 13 tu stálo české slovo
+    // a na plachtě Cash roku se kreslilo šestkrát pod sebou v jinak
+    // anglické appce. Slovo je none, protože tak se prázdná hodnota
+    // jmenuje o čtyři sta řádků výš (řádky 644 a 1089 téhož souboru)
+    // i v 10-cas.js; nothing by byl třetí tvar téhož údaje.
+    P.cislo(cislo, m.jiste > 0 ? D.cislo(m.jiste) : 'none');
 
     // Vážený díl visí pod jistým a je potlačený. Když není, řádek ho
     // nedrží prázdný: nula vážených není údaj.

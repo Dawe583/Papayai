@@ -101,11 +101,48 @@
   /* Osoba v hlavě karty. Knihovna ji kreslí jako inline-flex, tedy
      přesně tak široká, jak je jméno; v hlavě karty ale musí zabrat
      zbytek řádku, aby štítek stavu odplul k pravé hraně a dlouhé jméno
-     se zalomilo uvnitř svého sloupce, ne přes štítek. */
+     zůstalo uvnitř svého sloupce, ne přes štítek. Zalomení platí
+     v rozbalené kartě; zavřená si jméno ořezává, viz pravidlo hned
+     pod tímhle. */
   .s-klienti .q-karta-hlava .q-osoba { flex: 1; min-width: 0; }
   .s-klienti .q-karta-hlava .q-osoba .jmeno { overflow-wrap: anywhere; }
   .s-klienti .q-karta-hlava .q-osoba .popis { overflow-wrap: anywhere; }
   .s-klienti .q-karta-hlava > .q-chip { flex: none; }
+
+  /* ZAVŘENÁ KARTA MÁ HLAVU VŽDYCKY 64 BODŮ VYSOKOU, VLNA 13.
+
+     Na desce stojí karty vedle sebe v řadě a pruh tepla je to nejsilnější
+     vodorovné, co v té řadě je. Výšku hlavy ale drží delší ze dvou věcí,
+     medailonek (40) a dvojice jméno plus odkud (20 + 16 = 36), takže
+     jakmile se jméno zalomí na dva řádky, hlava vyroste a pruh té jedné
+     karty se z řady vyleze.
+
+     Naměřeno na sestavené appce na 1440, Den, tři karty v řadě: se
+     jmény z průchodu měly hlavy 64, 64, 64 a pruhy stály všechny na
+     y = 233,7. Po dosazení jména Consulting and Development Group
+     (31 znaků) do první karty měla její hlava 80, karta 92 místo 76
+     a pruh spadl na y = 249,7, tedy 16,0 bodu pod pruhy sousedů.
+
+     REZERVA NA DVĚ ŘÁDKY (vzor 36-prehled.html) TU NEPOMŮŽE, a proto se
+     tady nesahá po ní. Popisky na rozcestníku jsou pevné texty, u kterých
+     dvě řádky stačí navždy; jméno klienta je uživatelská data bez horní
+     meze, takže min-height na dvě řádky zaručí NEJMÉNĚ dvě, ne přesně
+     dvě, a jméno na 60 znaků řadu rozhodí znovu. Navíc by dvě řádky
+     stály 16 bodů na KAŽDÉ kartě, tedy na telefonu, kde karty stojí pod
+     sebou a žádná řada k rozhození není, 16 bodů vzduchu na kartu za nic.
+
+     Ořezává se proto na jednu řádku, tedy stejně, jako to s jménem
+     klienta dělá řádek nabídky (19-nabidky.html) a slibu. Celé jméno je
+     o jedno ťuknutí dál: rozbalená karta ořez nemá, jméno se v ní zalomí
+     a čte se celé. Zavřená karta tím měří 76 bodů bez ohledu na to, co
+     v ní stojí, na telefonu i na stole. */
+  .s-klienti .karta:not(.otevrena) .q-karta-hlava .q-osoba .jmeno,
+  .s-klienti .karta:not(.otevrena) .q-karta-hlava .q-osoba .popis {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
   /* Pruh tepla vztahu. Leží pod hlavou a drží její odsazení, tedy 12
      z HeroUI karty, ne 16: kdyby si vzal svoje, nesrovnal by se
@@ -133,8 +170,29 @@
   /* Položka paušálu je poslední kus karty, takže ji od těla dělí linka.
      Knihovna kreslí linku mezi dvěma položkami (.q-polozka + .q-polozka),
      tady je položka v kartě jediná a sousedí s tělem, ne s další
-     položkou. */
-  .s-klienti .q-karta > .q-polozka { border-top: var(--w-s) solid var(--rule-d); }
+     položkou.
+
+     DVANÁCTKA DO STRAN JE SVISLICE KARTY, VLNA 13. Knihovna dala
+     .q-polozka vodorovné odsazení nula (knihovna.css, oddíl SEZNAM,
+     "VODOROVNÉ ODSAZENÍ JE NULA OD VLNY 12") s tím, že si o ně řekne
+     obrazovka, kde položka leží v kartě s vlastní hranicí. Tahle karta
+     to je a neřekla si.
+
+     Naměřeno na sestavené appce, Den, karta klienta v péči. Hlava karty
+     má odsazení 12 na obou šířkách (computed padL i padR 12px), položka
+     paušálu měla nulu:
+       402   karta 16 az 386, medailonek 28, štítek stavu končí na 374;
+             věta Care without a retainer ale začínala na 16 a štítek Set
+             končil na 386, tedy obojí přesně na hraně karty a o 12,0
+             bodu vedle svislice, na které stojí zbytek karty.
+       1440  karta 1045,3 az 1400, medailonek 1057,3, štítek stavu končí
+             na 1388; položka 1045,3 az 1400, tedy týchž 12,0 bodu.
+     Odsazení se proto bere z téhož čísla jako hlava karty. */
+  .s-klienti .q-karta > .q-polozka {
+    border-top: var(--w-s) solid var(--rule-d);
+    padding-left: 12px;
+    padding-right: 12px;
+  }
   .s-klienti .q-karta > .q-polozka .telo { overflow-wrap: anywhere; }
 
   /* ============================================================

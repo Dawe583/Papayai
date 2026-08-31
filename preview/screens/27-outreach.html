@@ -257,6 +257,57 @@
      sám etalon.css (žádost pro A2 leží ve zprávě C3), zůstane tenhle
      řádek bez následku. */
   .s-outreach .deska-bok :is(.pod, .sub, .txt, .k, .v) { line-height: 1.45; }
+
+  /* ===== HLAVIČKA STOJÍ NAD VŠEMI DRAHAMI, NE JEN NAD ČELEM =====
+     app.css dává celou desku prvnímu popisku ("kde jsem") dvěma
+     pravidly: .lbl:first-child a kus, za kterým teprve přijde
+     .deska-hlava. Hlavička téhle obrazovky není ani jedno, je to
+     div.head-line se štítkem teploty, takže si vzala jen dvě dráhy ČELA
+     a hustý tok si do volného místa vedle ní zasunul BOK. Přesně ta
+     vada, kterou app.css u obou pravidel popisuje.
+
+     Naměřeno branou preview/kompozice.js, pravidlo 10, díra:
+       1440   bok Contact stál v první řadě vedle hlavičky (y = 48),
+              řada tím narostla na 126 bodů a hlavní čtení spadlo
+              z 89 na 174. Díra 108,6 bodu proti stropu 72.
+       1920   v první řadě stály vedle hlavičky rovnou tři boky,
+              řada narostla na 198,6 a díra byla 181,2 bodu.
+     Po zásahu 24,0 na obou šířkách, tedy vlastní mt3 hlavního bloku. */
+  /* ===== DVA BOKY POD SEBOU DĚLÍ 24, NE 48 =====
+     .deska-bok má z etalonu spodní okraj 24 bodů a k tomu si každý nese
+     .mt3, tedy dalších 24. Dokud stály boky vedle sebe, sečetlo se to
+     jen pod nimi; ve chvíli, kdy jsou pod sebou v jedné dráze, dělí je
+     48 bodů krabice a se svým vnitřním odsazením 16 nahoře a 20 dole
+     z toho je 84 bodů mezi inkousty. Změřeno na 1440 mezi boky Contact
+     a Channels. Uvnitř jednoho boku dělí oddíly 24, tak je dělí 24
+     i mezi boky. Spodní okraj si nechává poslední viditelný bok, tedy
+     ten, za kterým už žádný nestojí: ten drží vzduch nad koncem plochy. */
+  .s-outreach .stage > .deska-bok:has(+ .deska-bok:not([hidden])) { margin-bottom: 0; }
+
+  @container deska (min-width: 858px) {
+    body.app .view .screen.s-outreach > .stage > .head-line { grid-column: 1 / -1; }
+
+    /* ===== HLAVNÍ ČTENÍ SI BERE TŘI ŘADY, ABY BOKY STÁLY POD SEBOU =====
+       Boky jsou tři a na 1194 az 1440 je dráha pro ně jediná, takže
+       každý dostane vlastní řadu. Výšku řady ale určuje ČELO, které je
+       vysoké, a bok se pak nedrží boku nad sebou, ale řady: naměřeno na
+       1440, bok Channels končil na 396,6 a bok Next začínal na 564,7,
+       tedy 168 bodů prázdna uprostřed postranní dráhy.
+
+       Rozpětí tří řad tu díru ruší: ČELO se rozprostře přes tolik řad,
+       kolik je boků, a řady si výšku vezmou od nich. Číslo je počet
+       boků na téhle obrazovce, ne kouzlo; kdyby čtvrtý přibyl, patří
+       sem čtyřka. Na šířkách, kde boky stojí vedle sebe (1680 a 1920),
+       jsou druhá a třetí řada prázdné a rozpětí nestojí ani bod.
+
+       Platí pro všechny tři polohy ČELA (návrh, rozcestí, prázdno),
+       protože boky pod nimi stojí pořád stejné. */
+    body.app .view .screen.s-outreach > .stage > .cil,
+    body.app .view .screen.s-outreach > .stage > [data-p="vyber"],
+    body.app .view .screen.s-outreach > .stage > [data-p="prazdno"] {
+      grid-row: span 3;
+    }
+  }
 </style>
 <div class="phone">
   <div class="screen s-outreach" data-slot="outreach">

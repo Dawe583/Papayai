@@ -110,24 +110,73 @@
      obsahu, ale spára, a se šestnácti by ze tří pruhů byly tři karty. */
   .s-accounts .q-kostra.ucet { height: 68px; margin-bottom: 4px; }
 
-  /* HLAVIČKA STOJÍ NAD OBĚMA DRAHAMI, ne v ČELE. Týž zásah a týž důvod
-     jako na přehledu Automation (42-automation.html), kde je popsaný
-     celý: app.css:1131 to říká pro holý .lbl:first-child, jenže popisek
-     téhle obrazovky sedí uvnitř .head-line se štítkem stavu, takže na
-     to pravidlo nesedí a hlavička si bere celou první řadu ČELA sama
-     pro sebe.
+  /* DVĚ ŘÁDKY POPISKU VŽDYCKY, i když se text vejde na jednu.
+     Tahle obrazovka to nepotřebuje sama pro sebe: popisky "Mailboxes",
+     "Sent today" a "Failed, 7d" měří na 402 i na 1440 shodně 17,4 bodu
+     a "Failed, 7d" bylo vybráno právě proto (viz odstavec o popisku
+     třetího čísla u značek níž). Blok .stats tu proto měřil 73,4 bodu.
 
-     Naměřeno bránou preview/mezery.js nad sestavenou appkou, skin Den,
-     před zásahem a po něm:
+     Sesterské obrazovky téhož modulu na tom byly hůř. Naměřeno
+     v Chromiu nad sestavenou appkou, skin Den, výška bloku .stats:
+
+       Accounts   402  73,4   1440  73,4
+       Replies    402  90,8   1440  73,4   ("Opener drafts" se na 402 láme)
+       Sends      402  70,8   1440  53,4   (bez čísel, viz níž)
+
+     Čtveřici LAutomation se přepíná z jednoho rozcestníku a rozdíl
+     17,4 bodu je při přepnutí vidět jako skok všeho, co je pod trojicí
+     čísel. Rezerva ho ruší: s ní drží všechny tři obrazovky 90,8 na
+     obou šířkách. Cena je jedna prázdná řádka pod každým popiskem
+     téhle obrazovky, tedy 17,4 bodu výšky, a je to vědomá platba za
+     to, že se čtveřice chová jako jedna věc.
+
+     Druhý zisk je trvanlivost: kdyby popisek třetího čísla někdy
+     povyrostl zpátky na "Failures, 7d", rezerva už na něj čeká
+     a kachle z řady nevyskočí. */
+  .s-accounts .stats .stat .lbl { min-height: calc(2 * 1.45em); }
+
+  /* BOK, KTERÝ MODUL VYPRÁZDNIL, SE SCHOVÁ CELÝ. Táž vada a týž zápis
+     jako na Leads (38-automation-leads.html): bez spojení jde do
+     accOtStrop i accOtPosledni prázdný řetězec a obal se štítkem
+     zůstane. Naměřeno na 402 v Chromiu, skin Den, stav Nepřipojeno:
+     "HEADROOM TODAY" na 581 bodech, další inkoust až "LAST SENT" na
+     667, tedy 86 bodů holé desky, a pod ním týchž 86 do "PIPELINE".
+     Třetí bok nese statický seznam bez data-p, takže na pravidlo
+     nesedí a nikdy se neschová. */
+  .s-accounts .deska-bok:has(> [data-p]:empty) { display: none; }
+
+  /* HLAVIČKA A TROJICE ČÍSEL STOJÍ NAD VŠEMI DRAHAMI, ne v ČELE.
+
+     Hlavička je starší půlka pravidla a týž zásah i důvod jako na
+     přehledu Automation (42-automation.html), kde je popsaný celý:
+     app.css:1131 to říká pro holý .lbl:first-child, jenže popisek téhle
+     obrazovky sedí uvnitř .head-line se štítkem stavu, takže na to
+     pravidlo nesedí a hlavička si bere celou první řadu ČELA sama pro
+     sebe. Naměřeno bránou preview/mezery.js, skin Den, před zásahem
+     a po něm:
 
        1440   svislá díra 53,4 bodu -> 24,0; využití 96,2 % -> 99,3 %
        1920   svislá díra 149,6 bodu -> 118,2; využití 95,7 % -> 99,5 %
 
-     Zbylá díra na 1920 je jiná věc: leží mezi .stats a .prazdno a je
-     krytá sousedním bokem, tedy to není holá plocha. Dělá ji hustý tok
-     desky, ne tahle hlavička. */
+     TROJICE ČÍSEL PŘIBYLA VE VLNĚ 13 a je to zbytek téže díry. Deska
+     páruje bloky ČELA s boky po řadách, takže vedle .stats stál první
+     bok; když je bok vyšší, čeká na něj celý zbytek ČELA. Naměřeno
+     bránou mezery.js, skin Den, jen se schováváním prázdných boků
+     a bez tohohle řádku:
+
+       1440   díra 24,0 -> 81,4 bodu    (vedle 90,8 vysoké trojice
+                                         zbyl 140,2 vysoký bok Pipeline)
+       1920   díra 116,2 -> 98,8
+
+     S celou šířkou desky se trojice s bokem nepáruje vůbec, boky
+     začínají až pod ní a díra padá na 24,0 na 1440 i na 1920, tedy na
+     samotné odsazení. Je to týž zásah, jaký má trojice čísel na Home
+     (36-prehled.html, .cisla grid-column 1 / -1) a týž důvod: trojice
+     je hlava obrazovky, ne bok, tak nese všechny dráhy a čísla se po
+     nich rozestoupí. */
   @container deska (min-width: 858px) {
-    body.app .view > .screen.s-accounts > .stage > .head-line:first-child {
+    body.app .view > .screen.s-accounts > .stage > .head-line:first-child,
+    body.app .view > .screen.s-accounts > .stage > .stats {
       grid-column: 1 / -1;
     }
   }

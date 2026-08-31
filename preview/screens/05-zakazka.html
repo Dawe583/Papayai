@@ -190,10 +190,30 @@
      Popisek kontrolního seznamu tady už není: je z něj .q-chip.klik
      a čtyřiačtyřicítku mu dává knihovna sama. */
   .s-zakazka .back { min-height: 44px; }
-  /* Řádek nad polem drží popisek vlevo nahoře i tehdy, když je vedle něj
-     štítek vysoký 24 bodů: bez toho by se rytý popisek Další krok posunul
-     dolů, aby stál na středu svého vyššího souseda. */
-  .s-zakazka .pair > .hstack.between { align-items: flex-start; }
+  /* POPISEK A ŠTÍTEK V ŘÁDCE STOJÍ NA JEDNOM ÚČAŘÍ, VLNA 13.
+     Do téhle chvíle tu bylo align-items: flex-start s odůvodněním, že
+     jinak by se rytý popisek Next step posunul dolů, aby stál na středu
+     svého vyššího souseda. Ten posun je ale přesně to, co má nastat,
+     a je změřený.
+
+     Naměřeno na sestavené appce, Chromium, 402 bodů, skin Den, zakázka
+     otevřená ze seznamu. Obě strany řádky mají písmo T6, tedy 12 bodů,
+     liší se jen výškou schránky:
+       .lbl "Next step"       schránka 254,0 az 271,4 (17,4), řádka 17,4,
+                              horní půlproklad 0,9, obsah od 254,9
+       .q-chip "Checklist..." schránka 254,0 az 278,0 (24,0), uvnitř
+                              inline-flex se středěním, řádka 16,0,
+                              obsah od 258,2
+     Účaří štítku tedy leželo o 3,3 bodu níž než účaří popisku vedle něj,
+     a řádka byla vidět jako dvě různé linky. Se středěním se schránka
+     popisku (17,4) vystředí ve 24 bodech řádky, obsah začne na 258,2
+     a obě účaří sedí na 269,3, tedy rozdíl 0,0.
+
+     Blok pod řádkou se nehne ani o bod: výšku řádky nese vyšší z obou
+     dětí, tedy štítek, a ten se nestředí sám proti sobě. Popisek uvnitř
+     ní klesne o 3,3 bodu, což je celý rozsah změny. Platí to na obou
+     šířkách, žádný mediální dotaz tu nepřibývá. */
+  .s-zakazka .pair > .hstack.between { align-items: center; }
 
   /* PROKLAD V BOKU JE STEJNÝ NA OBOU ZAŘÍZENÍCH. preview/app.css zvedá
      proklad v postranní dráze na 1,45 (oddíl PROKLAD V POSTRANNÍ DRÁZE),

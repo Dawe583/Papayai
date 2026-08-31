@@ -176,14 +176,38 @@
 
   /* Řádek slibu. Zaškrtávátko a text se rovnají podle horní hrany, aby
      krabička seděla u prvního řádku textu i u dlouhé věty; knihovna je
-     staví na střed, protože počítá s jednořádkovou položkou. */
+     staví na střed, protože počítá s jednořádkovou položkou.
+
+     DVANÁCTKA A DESÍTKA NÍŽ ODEŠLY, VLNA 13, A BYLA TO POČETNÍ CHYBA,
+     ne volba. Obě čísla se počítala z cíle dotyku: (44 - 20) / 2 = 12
+     u krabičky a (44 - 24) / 2 = 10 u štítku, tedy jako by první řádek
+     textu byl vysoký 44 bodů. První řádek textu je ale vysoký 20
+     (T5, --t5-lh), takže obojí kleslo o 12 bodů pod jeho střed.
+
+     Naměřeno na sestavené appce na 402, Den, řádek Zkušební slib
+     splněný, tedy jednořádkový:
+       věta          y 669 az 689, střed 679
+       krabička      y 681 az 701, střed 691   (o 12,0 níž)
+       štítek done   y 679 az 703, střed 691   (o 12,0 níž)
+     Na 1440 totéž na bod. U dvouřádkového slibu se to schová mezi větu
+     a řádek komu, u jednořádkového je krabička viditelně pod textem.
+
+     Po zásahu: krabička 20 bodů proti řádce 20 bodů, tedy odsazení nula,
+     štítek 24 proti 20, tedy (20 - 24) / 2 = -2. Oba středy sedí na 679.
+     Výška jednořádkového řádku tím spadne z 51 na 44, což je přesně
+     --dotyk, tedy laťka cíle dotyku, ne nová hodnota. Cíl krabičky je
+     44 bodů pseudoprvkem vystředěným na kresbě (knihovna.css,
+     .q-zatrzitko::after), takže po zásahu sahá 4 body nad hranu řádku;
+     do cíle sousedního řádku to nezasáhne, ten končí 4 body dřív. */
   .s-sliby .q-polozka.slib { align-items: flex-start; }
-  .s-sliby .q-polozka.slib > .q-zatrzitko { margin-top: 12px; }
+  .s-sliby .q-polozka.slib > .q-zatrzitko { margin-top: 0; }
   /* Dva body mezi větou slibu a řádkem komu nejsou na žebříku pravidla 2
      a brána preview/kompozice.js je hlásila dvakrát na obrazovku.
      Nejmenší rung je 8. */
   .s-sliby .q-polozka.slib > .telo { gap: var(--s1); }
-  .s-sliby .q-polozka.slib > .akce { margin-top: 10px; }
+  /* Štítek termínu na střed prvního řádku věty, viz měření u krabičky
+     výš: štítek 24 bodů proti řádce 20 dává -2. */
+  .s-sliby .q-polozka.slib > .akce { margin-top: -2px; }
   .s-sliby .q-polozka .co { overflow-wrap: anywhere; }
   /* Řádek komu. Zlomí se stejně jako věta slibu nad ním, a je to
      samostatné pravidlo, ne přilepení k .co: .co je věta s mezerami,
@@ -335,6 +359,7 @@
   @media (min-width: 900px) {
     body.app .view .screen.s-sliby > .stage > .deska-bok.mt3 { margin-top: var(--s3); }
   }
+
 </style>
 <div class="phone">
   <div class="screen s-sliby">

@@ -1681,7 +1681,10 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
      najde je v ČELE hned nahoře. */
   function zbytekDb() {
     var d = D.db;
-    return '<span class="lbl">In the device</span>' +
+    // "In the data", ne "In the device": od vlny 13 nemá zařízení
+    // trvalou kopii, tohle je počet toho, co má appka načteno z databáze.
+    // Týž popisek nese fragment 22-data.html i zásuvka v Settings.
+    return '<span class="lbl">In the data</span>' +
       '<div class="list tight mt1">' +
       radekHodnoty('Proposals', String(d.nabidky.length)) +
       radekHodnoty('Inbox', String(d.zapisy.length)) +
@@ -1834,7 +1837,7 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
 
     slozeni(p(el, 'pocty'), prazdny
       ? prazdno('Nothing to back up yet',
-                'Add a job or a client. A backup pays off once the device holds something.',
+                'Add a job or a client. A backup pays off once the database holds something.',
                 'data')
       : pocty());
     pis(el, 'odkdy', prazdny ? 'Fresh install' : 'Since ' + datumSRokem(odkdy()));
@@ -1944,10 +1947,15 @@ window.Etalon.obrazovky = window.Etalon.obrazovky || {};
     var mam = !!(skladZ && skladZ.text);
     alert.classList.toggle('varovani', !mam);
     pis(el, 'zalohaZnak', mam ? 'i' : '!');
+    // KOPIE LEŽÍ V KARTĚ, NE V ZAŘÍZENÍ, VLNA 13. Záloha ze srovnání
+    // s databází se od vlny 13 drží v paměti (sklad.js, zalohaVPameti),
+    // ne v localStorage, takže se zavřením karty zmizí. Věta to musí
+    // říct rovnou: kdo si přečte "tohle zařízení drží kopii", odloží
+    // uložení souboru na potom, a potom už nebude.
     pis(el, 'zalohaVeta', mam
-      ? 'This device holds a copy from ' +
+      ? 'This tab holds a copy from ' +
         (datumSRokem(String(skladZ.kdy).slice(0, 10)) || 'earlier') +
-        '. Only a file leaves the device.'
+        ', until you close it. Only a file keeps it.'
       : 'Only a file you save holds a copy.');
   }
 

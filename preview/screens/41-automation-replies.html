@@ -56,24 +56,70 @@
   /* Kostra načítání drží výšku řádků seznamu. */
   .s-replies .q-kostra.radek { height: 44px; margin-bottom: 4px; }
 
-  /* HLAVIČKA STOJÍ NAD OBĚMA DRAHAMI, ne v ČELE. Týž zásah a týž důvod
-     jako na přehledu Automation (42-automation.html), kde je popsaný
-     celý: app.css:1131 to říká pro holý .lbl:first-child, ale popisek
-     téhle obrazovky sedí uvnitř .head-line se štítkem stavu, takže na
-     to pravidlo nesedí a hlavička si bere celou první řadu ČELA sama
-     pro sebe.
+  /* DVĚ ŘÁDKY POPISKU VŽDYCKY, i když se text vejde na jednu.
+     "Opener drafts" se v T6 s verzálkami a prostrkáním nevejde do
+     dráhy kachle na telefonu a vejde na stole. Naměřeno v Chromiu nad
+     sestavenou appkou, skin Den, popisek třetí kachle:
 
-     Naměřeno bránou preview/mezery.js nad sestavenou appkou, skin Den,
-     před zásahem a po něm:
+       402    dráha kachle 116,7 bodu, popisek 34,8 bodu, tedy dvě řádky
+       1440   dráha 237,8, popisek 17,4, tedy jedna
+
+     Celý blok .stats tím měřil 90,8 bodu na telefonu a 73,4 na stole,
+     tedy táž součástka o 17,4 bodu jinak podle šířky okna, a na 402
+     navíc jedna kachle ze tří o řádku vyšší než dvě sousední. Rozdíl
+     nedělal návrh, dělal ho zlom textu.
+
+     S rezervou měří blok 90,8 na obou šířkách. Je to týž zápis a totéž
+     zdůvodnění jako u trojice čísel na Home (36-prehled.html). Cena je
+     jedna prázdná řádka na stole a u dvou popisků ze tří na telefonu.
+
+     2 * 1.45em, ne 2 krát var(--t6-lh): .lbl řádkuje od D1 Brány na
+     1,45, tedy 17,4 bodu, kdežto token t6-lh drží 16, a s ním by druhá
+     řádka chyběla o 1,4 bodu. */
+  .s-replies .stats .stat .lbl { min-height: calc(2 * 1.45em); }
+
+  /* BOK, KTERÝ MODUL VYPRÁZDNIL, SE SCHOVÁ CELÝ. Táž vada a týž zápis
+     jako na Leads (38-automation-leads.html): bez spojení jde do
+     repOtOpener i repOtCesta prázdný řetězec a obal se štítkem zůstane,
+     takže na displeji stojí nadpis nad ničím. Naměřeno na 402 v Chromiu,
+     skin Den, stav Nepřipojeno: "OPENER STATUS" na 518 bodech, další
+     inkoust až "WHERE THEY STAND" na 604, tedy 86 bodů holé desky,
+     a pod ním týchž 86 do "PIPELINE". Třetí bok nese statický seznam
+     bez data-p, takže na pravidlo nesedí a nikdy se neschová. */
+  .s-replies .deska-bok:has(> [data-p]:empty) { display: none; }
+
+  /* HLAVIČKA A TROJICE ČÍSEL STOJÍ NAD VŠEMI DRAHAMI, ne v ČELE.
+
+     Hlavička je starší půlka pravidla a týž zásah i důvod jako na
+     přehledu Automation (42-automation.html), kde je popsaný celý:
+     app.css:1131 to říká pro holý .lbl:first-child, ale popisek téhle
+     obrazovky sedí uvnitř .head-line se štítkem stavu, takže na to
+     pravidlo nesedí a hlavička si bere celou první řadu ČELA sama pro
+     sebe. Naměřeno bránou preview/mezery.js, skin Den, před zásahem
+     a po něm:
 
        1440   svislá díra 53,4 bodu -> 24,0; využití 96,5 % -> 99,3 %
        1920   svislá díra 149,6 bodu -> 118,2; využití 96,0 % -> 99,5 %
 
-     Zbylá díra na 1920 je jiná věc: leží mezi .stats a .prazdno a je
-     krytá sousedním bokem, tedy to není holá plocha. Dělá ji hustý tok
-     desky, ne tahle hlavička. */
+     TROJICE ČÍSEL PŘIBYLA VE VLNĚ 13 a je to zbytek téže díry. Deska
+     páruje bloky ČELA s boky po řadách, takže vedle .stats stál první
+     bok; když je bok vyšší, čeká na něj celý zbytek ČELA. Naměřeno
+     bránou mezery.js, skin Den, jen se schováváním prázdných boků
+     a bez tohohle řádku:
+
+       1440   díra 24,0 -> 81,4 bodu    (vedle 90,8 vysoké trojice
+                                         zbyl 140,2 vysoký bok Pipeline)
+       1920   díra 116,2 -> 98,8
+
+     S celou šířkou desky se trojice s bokem nepáruje vůbec, boky
+     začínají až pod ní a díra padá na 24,0 na 1440 i na 1920, tedy na
+     samotné odsazení. Je to týž zásah, jaký má trojice čísel na Home
+     (36-prehled.html, .cisla grid-column 1 / -1) a týž důvod: trojice
+     je hlava obrazovky, ne bok, tak nese všechny dráhy a čísla se po
+     nich rozestoupí. */
   @container deska (min-width: 858px) {
-    body.app .view > .screen.s-replies > .stage > .head-line:first-child {
+    body.app .view > .screen.s-replies > .stage > .head-line:first-child,
+    body.app .view > .screen.s-replies > .stage > .stats {
       grid-column: 1 / -1;
     }
   }

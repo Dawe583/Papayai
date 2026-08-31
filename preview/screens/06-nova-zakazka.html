@@ -116,6 +116,62 @@
      Výšku řádky to nemění, tu nese vyšší z obou sloupců tak jako tak. */
   .s-nova .hstack.between { align-items: flex-start; }
 
+  /* POLE S DATEM MĚLO O DVA BODY VÍC NEŽ POLE VEDLE NĚJ, VLNA 13.
+     Knihovna sází .q-pole-vstup na 16,5 nahoře, 24 řádkování a 16,5
+     dole plus dva body rámečku, tedy 59 bodů (knihovna.css, .q-pole-vstup).
+     U input[type=date] to neplatí: vnitřní editor data ve stínovém
+     stromu Chromia si nese vlastní výšku obsahu 26 bodů místo 24, takže
+     pole vyjde na 61.
+
+     Naměřeno na sestavené appce, Chromium, skin Den, dvojice Estimate
+     a Deadline v jedné řádce:
+       402   Estimate 59,0   Deadline 61,0   spodní hrany 601,6 a 603,6
+       1440  Estimate 59,0   Deadline 61,0   spodní hrany 857,6 a 859,6
+     Dvě sousední pole v téže řádce tím měla spodní hranu o 2,0 bodu
+     jinde, a protože se řádka rovná podle horní hrany (pravidlo výš),
+     rozdíl se projevil celý dole, tedy tam, kde vedle sebe leží dvě
+     linky rámečku.
+
+     Výška se proto zapisuje rovnou, ne přes odsazení: odsazení by
+     rozdíl vyrovnalo jen pro dnešní stínový strom Chromia, kdežto
+     border-box výška 59 drží tvar bez ohledu na to, kolik si editor
+     data uvnitř vezme. Vnitřek se ve 24 bodech řádkování vystředí sám.
+     Po zásahu měří obě pole 59,0 na 402 i na 1440. Tvar součástky se
+     tím mezi telefonem a stolem nerozchází, hodnota je jedna a bez
+     mediálního dotazu (03-design.md, ZÁVAZNÉ PRAVIDLO).
+     Do knihovny to patří k .q-pole-vstup, viz zpráva. */
+  .s-nova .q-pole-vstup[type="date"] { height: 59px; }
+
+  /* PLOVOUCÍ POPISEK V KLIDU NENÍ AKCENT, VLNA 13. Knihovna to říká
+     sama: "akcent znamená tady se právě píše, ne tady něco stojí"
+     (knihovna.css, u pravidla o zaplněném a nezaostřeném poli). Jenže
+     tu opravu barvy podmiňuje :not(:placeholder-shown), tedy skutečnou
+     výplní, kdežto tenhle formulář si popisek zvedá ručně třídou .plove,
+     protože všechna jeho pole mají zástupný text (Name, Short name, 0)
+     a nezvednutý popisek by na něm ležel. Prázdné pole s .plove tedy
+     spadlo do společného pravidla a popisek zůstal akcentní.
+
+     Naměřeno na sestavené appce, Chromium, 402 bodů, skin Den, prázdný
+     formulář, spočtená barva popisku:
+       Client, Kind, What it is, Price, Estimate   rgb(25, 118, 210)
+       Deadline                                    rgba(0, 0, 0, 0.6)
+     Pět popisků akcentem a šestý tuší, a to bez jakéhokoli rozdílu ve
+     významu: input[type=date] jenom nikdy nesplní :placeholder-shown,
+     takže ho knihovna považuje za zaplněný. Dvě sousední pole v jedné
+     řádce (Estimate a Deadline) tím měla popisek v jiné barvě.
+
+     Tady se proto vrací pravidlo knihovny na všechna pole naráz: akcent
+     jen při zaostření, jinak tuš 3. Po zásahu je všech šest popisků
+     rgba(0, 0, 0, 0.6) v klidu a akcentní ten, ve kterém stojí kurzor,
+     tedy právě jeden. Zvednutí popisku ani výřez v lince se nemění,
+     hýbe se jenom barva. Do knihovny to patří ke .q-pole.plove, viz
+     zpráva; obarvit jinak jde i tak, že se .plove přestane používat,
+     jenže bez ní by popisek ležel na zástupném textu.
+     Obrazovka tím ztrácí jedinou barvu, která na ní nic neznamenala;
+     akcent zůstává na tlačítku Create a na štítku vybraného člena
+     týmu, tedy tam, kde stav nese (03-design.md, oddíl Barva). */
+  .s-nova .q-pole.plove:not(:focus-within):not(.je-zaostreno) .q-pole-popisek { color: var(--ink-3); }
+
   /* SOUČÁSTKY KNIHOVNY POD UKAZOVÁTKEM. Etalon má obecné pravidlo pro
      všechno se značkou data-go, data-akce a data-back (etalon.css, oddíl
      o najetí a stisku) a při najetí tomu kreslí radius 8. Jeho výčet
@@ -134,10 +190,29 @@
      ten druh cíle brána ptá jmenovitě. Čtyřiačtyřicítka zapsaná jako
      min-height je požadavek z doktríny (03-design.md, Přístupnost bod 9),
      ne součet. Odsazení a barvu nese .q-pole-napoveda z knihovny, tady
-     se přidává jenom cíl. */
+     se přidává jenom cíl.
+
+     PRVNÍ ŘÁDKA OBOU NÁPOVĚD ZAČÍNÁ NA TÉŽE VÝŠCE, VLNA 13. Středění
+     bylo v tomhle místě vada: obě nápovědy stojí vedle sebe pod dvojicí
+     polí, každá je jinak dlouhá, a středěná krátká nápověda se v cíli
+     44 bodů propadne, kdežto dlouhá cíl přeroste a začne na jeho horní
+     hraně. Vodicí linkou formuláře je horní hrana, ne střed
+     (viz .hstack.between níž, tatáž úvaha o polích samých).
+
+     Naměřeno na sestavené appce, Chromium, 402 bodů, skin Den, schránky
+     obou nápověd shodně od 226,0:
+       kartotéka jedna řádka  schránka 44,0, první řádka od 239,3
+       kartotéka dvě řádky    schránka 44,0, první řádka od 230,6
+       katalog tři řádky      schránka 52,2, první řádka od 226,0
+     Rozdíl proti sousedovi tedy byl 13,3 bodu u jednořádkové nápovědy
+     a 4,6 u dvouřádkové, a měnil se pokaždé, když se přepnul typ práce.
+     Zarovnáním k horní hraně je 0,0 pro všechny tři délky.
+
+     Cíl dotyku zůstává: min-height 44 platí dál, jen se v něm text
+     usadí nahoře. Ťukací plocha se nezmenšila ani o bod. */
   .s-nova .q-pole-napoveda[data-akce] {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     min-height: 44px;
     cursor: pointer;
   }

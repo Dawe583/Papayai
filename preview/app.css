@@ -1168,8 +1168,20 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
 
      Druhý přesah proto na desce odpadá. Nadpis tím dostane přesně šířku
      řádků, pod které se při rolování zasouvá, tedy to, co po záporném
-     okraji fragment chtěl (24-terminy.html:57). Text nadpisu se nehne,
-     protože si ho drží vlastní výplň, která ten okraj rušila. */
+     okraji fragment chtěl.
+
+     PŮVODNĚ TU STÁLO, ŽE SE TEXT NADPISU NEHNE, protože si ho drží
+     vlastní výplň, která ten okraj rušila. Neplatí to a neplatilo to:
+     zrušený okraj nechá výplň bez protějšku, takže text odjede o
+     --pad-x doprava. Naměřeno ve vlně 13 na Deadlines na 1440: řádky
+     na x = 288, text nadpisu In force na x = 312. Výplň proto ruší
+     fragment sám (24-terminy.html, oddíl "NA DESCE ODCHÁZÍ I VÝPLŇ"),
+     a tohle pravidlo si nechává jen to, co je věcí desky, tedy okraj.
+
+     Rozdělení je záměrné a je to pravidlo, ne shoda okolností: o šířce
+     desky rozhoduje deska, o svislici řádků rozhoduje seznam. Radar má
+     tentýž nadpis nad .item v boku, jinou svislici, a proto se ho
+     fragment Deadlines nesmí dotknout ani omylem. */
   body.app .view > .screen > .stage > [data-p="seznam"] > .skupina {
     margin-inline: 0;
   }
@@ -1309,6 +1321,31 @@ body.app .view > .screen > .stage :is(.title, .head-line .lbl, h1, h2, h3) {
     }
     body.app .view > .screen > .stage > .deska-bok .stats .stat,
     body.app .view > .screen > .stage > .stats.deska-bok .stat { flex: none; }
+
+    /* A ODSAZENÍ ZLEVA JDE PRYČ. .stats.divided .stat + .stat má
+       v etalonu padding-left: 12px a je to vzduch MEZI SLOUPCI: dvě
+       čísla stojí vedle sebe a dvanáctka je půlka mezery, kterou má
+       mezi nimi být. Ve sloupci ale žádné vedle sebe není, takže
+       z půlky mezery je schod: první statistika začíná jinde než
+       druhá a třetí.
+
+       Naměřeno na 1440 v boku, levý začátek inkoustu: Past due
+       1061,3 proti This week 1073,3, Win rate 1061,3 proti Lost on
+       1073,3, u trojice slibů 1061,3 proti 1073,3 a 1073,3. Po
+       zásahu všechno na 1061,3.
+
+       Pravidlo patří sem a ne do fragmentů, protože o sloupci
+       rozhoduje dráha, ne obrazovka: týká se to každé .stats.divided
+       v boku, tedy i těch, které dneska ještě nikdo nenapsal. Vlna 13
+       to nejdřív opravila třikrát lokálně, na Deadlines, Proposals
+       a Promises, protože fragment nesmí do app.css sáhnout sám; tři
+       kopie téhož pravidla se pak stáhly sem a z fragmentů zmizely.
+       Čtvrtá obrazovka se statistikami v boku by jinak potřebovala
+       pátou kopii a nikdo by nevěděl proč. */
+    body.app .view > .screen > .stage > .deska-bok .stats.divided .stat + .stat,
+    body.app .view > .screen > .stage > .stats.divided.deska-bok .stat + .stat {
+      padding-left: 0;
+    }
 
     /* Čára a vzduch nad lištou jdou přes obě dráhy. ::after tady
        záměrně chybí: je to spodní mezera, ne čtení, a s grid-column

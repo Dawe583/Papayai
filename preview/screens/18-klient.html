@@ -79,6 +79,40 @@
      nehnulo o nic. */
   .s-klient .back { margin-top: 0; padding-top: var(--s3); min-height: 44px; }
 
+  /* ZPÁTKY NEDRŽÍ VLASTNÍ ŘADU MŘÍŽKY, VLNA 13.
+
+     Na desce je plocha mřížka drah a přímý potomek bez značky .deska-bok
+     bere ČELO, tedy dva sloupce. Zpátky je takový potomek, takže si bralo
+     první řadu ČELA samo, a do zbylé dráhy té řady spadl první bok.
+     Řada je pak tak vysoká jako ten bok, kdežto v ČELE v ní leží jen
+     tlačítko o 44 bodech, a rozdíl je díra.
+
+     Naměřeno na sestavené appce, Den, karta klienta k1, poloha bloku
+     data-p="telo" pod tlačítkem:
+       1024   68,0  (dvě dráhy, bok se do řady nevejde, díra 0)
+       1194  282,9  díra 214,9
+       1280  282,9  díra 214,9
+       1440  282,9  díra 214,9
+       1920  353,4  díra 285,4
+     Po zásahu stojí tělo na 68,0 na všech pěti šířkách a celá plocha se
+     zkrátila z 1019 na 923 bodů na 1440.
+
+     JUSTIFY-SELF: START JE DRUHÁ POLOVINA TÉŽE OPRAVY. Roztažené tlačítko
+     přes všechny dráhy by mělo krabici 1112 bodů na text široký 79,7,
+     a etalon kreslí najetí jako podklad celé krabice
+     (:is([data-go], [data-back]):hover). Se start se krabice srovná
+     s textem: naměřeno 79,7 bodu na všech pěti šířkách místo 622 az 733
+     bodů dosud. Výška zůstává 44, tedy cíl dotyku i tvar součástky pro
+     preview/shoda.js beze změny; mění se jen šířka, a to je rozvržení,
+     ne povrch (03-design.md, ZÁVAZNÉ PRAVIDLO). Na telefonu se nemění
+     nic: tam je dráha jedna a široký cíl je pro prst výhoda. */
+  @media (min-width: 900px) {
+    body.app .view > .screen.s-klient > .stage > .back {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+  }
+
   /* Osoba v hlavě karty. Knihovna ji kreslí jako inline-flex, tedy přesně
      tak širokou, jak je jméno; v hlavě karty musí zabrat zbytek řádku,
      aby štítek stavu odplul k pravé hraně. */

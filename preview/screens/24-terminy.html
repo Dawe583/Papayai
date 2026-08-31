@@ -64,22 +64,62 @@
      slovo, které na téhle obrazovce zbylo, a je to žádost do zprávy. -->
 <style>
   /* Lepivý nadpis skupiny je z etalon.css, mění se mu jediná věc: svislice.
-     Etalon mu dává vodorovných šestnáct a řádek seznamu z knihovny má
-     přesně tolik taky (.q-polozka, padding 8px 16px), takže se nadpis
-     srovná s textem řádku pod ním sám a tady se jen srazí odsazení desky.
      Záporný okraj drží podklad nadpisu přes celý pruh, ve kterém řádky
-     leží, aby při rolování zakryl to, co pod ním projíždí. */
-  .s-terminy .skupina,
+     leží, aby při rolování zakryl to, co pod ním projíždí, a odsazení
+     ho vrátí zpátky na svislici řádků.
+
+     PRO RADAR ZŮSTÁVÁ PŮVODNÍ PRAVIDLO. Radar má pod nadpisem .item
+     v .deska-bok, ne .q-polozka v ploše, takže se ho oprava svislice
+     netýká a nemá se do ní vézt naslepo. */
   .s-radar .skupina {
     margin: 0 calc(var(--pad-x) * -1);
     padding-left: var(--pad-x);
     padding-right: var(--pad-x);
   }
+  .s-terminy .skupina {
+    margin: 0 calc(var(--pad-x) * -1);
+    padding-left: var(--pad-x);
+    padding-right: var(--pad-x);
+  }
+  /* NA DESCE ODCHÁZÍ I VÝPLŇ, PROTOŽE ODEŠEL OKRAJ, KTERÝ VYVAŽOVALA.
+     app.css ruší nadpisu na desce záporný okraj (oddíl "DVOJITÝ PŘESAH
+     UVNITŘ DESKY", margin-inline: 0), aby nadpis nepřečuhoval přes pravou
+     hranu plochy. Výplň --pad-x tím ale zůstala bez protějšku a text
+     nadpisu odjel doprava. Naměřeno na 1440, Den: řádky na x = 288,
+     text nadpisu In force na x = 312, tedy 24,0 bodu vedle. Po zásahu
+     stojí obojí na 288 a podklad nadpisu má přesně šířku řádků, pod
+     které se při rolování zasouvá, tedy to, co app.css chtěla. */
+  @media (min-width: 900px) {
+    body.app .view > .screen.s-terminy > .stage > [data-p="seznam"] > .skupina {
+      padding-left: 0;
+      padding-right: 0;
+    }
+  }
 
-  /* Řádek seznamu sahá k oběma hranám desky, stejně jako tabulka na Datech:
-     buňka i položka si nesou od MUI šestnáct bodů do stran a bez záporného
-     okraje by text řádku stál o šestnáct bodů vpravo od nadpisu skupiny. */
-  .s-terminy .q-seznam { margin-left: calc(var(--pad-x) * -1); margin-right: calc(var(--pad-x) * -1); }
+  /* SEZNAM UŽ Z DESKY NEVYLÉZÁ, VLNA 13. Stálo tu
+     margin-left/right: calc(var(--pad-x) * -1) s odůvodněním, že si
+     .q-polozka nese od MUI šestnáct bodů do stran a bez záporného okraje
+     by text řádku stál o šestnáct vpravo od nadpisu skupiny. To přestalo
+     platit vlnou 12: knihovna dala .q-polozka padding 8px 0
+     (knihovna.css, oddíl SEZNAM, "VODOROVNÉ ODSAZENÍ JE NULA OD VLNY 12"),
+     takže záporný okraj nekompenzoval nic a rovnou celý seznam odsunul.
+
+     Naměřeno na sestavené appce před opravou, Den:
+       402   text řádku na x = 0, kdežto popisek Deadlines, obě statistiky
+             i popisek boku na x = 16, tedy celý seznam o 16 bodů vlevo
+             proti zbytku obrazovky. Nadpis skupiny měl navíc svůj vlastní
+             záporný okraj, takže se oba sečetly: krabice nadpisu stála na
+             x = -16 a byla 434 bodů široká na desce široké 370. Plocha
+             .stage z toho měla vodorovný přesah 32 bodů (scrollWidth 402
+             proti clientWidth 370) a štítek In force končil přesně na
+             hraně displeje, tedy s nulovou mezerou.
+       1440  text řádku na x = 264 proti popisku Deadlines na 288 (24 bodů
+             vedle) a text nadpisu skupiny naopak na 288, tedy 24 bodů
+             vpravo od řádků, které měl uvozovat.
+
+     Po opravě stojí řádek, nadpis skupiny i zbytek obrazovky na jedné
+     svislici a přesah .stage je nula; nadpis si podklad přes celý pruh
+     drží dál vlastním záporným okrajem výš. */
 
   /* Tři pruhy textu v jedné položce, takže se řádkování sráží na tiskové:
      je to tabulka, ne odstavec. Štítek stojí nahoře u názvu, ne na středu
@@ -146,6 +186,7 @@
     line-height: 1.45;
     color: var(--ink-3);
   }
+
 </style>
 <div class="phone">
   <div class="screen s-terminy">

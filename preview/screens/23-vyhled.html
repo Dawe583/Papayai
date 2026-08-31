@@ -10,19 +10,22 @@
      (app.css, repeat(auto-fill, minmax(270px, 1fr))), takže na 1920
      leží vedle sebe pět drah: ČELO přes dvě a tři boky. Runway měla
      boky dva a pátá dráha zůstávala prázdná, viz Davidův snímek. Boky
-     jsou od téhle chvíle čtyři a nejsou to výplně:
+     jsou čtyři a nejsou to výplně:
 
-       staty       kolik peněz je ve hře a jaký díl obzoru runway pokrývá
+       rwPomery    dva poměry k hlavnímu číslu (vlna 13, viz níž)
        rwOdtok     z čeho se skládá odtok, tedy jmenovatel runwaye
        bokAudit    proč je runway krátká, tedy nálezy auditu
        rwPodCarou  co se ke ztrátě nesmí přičíst, a jak se audit ptá
 
-     Boky stojí ve značkách AŽ ZA ČELEM, kromě legendy grafu, ve které
-     není na co zaostřit. Hustý tok mřížky (app.css, grid-auto-flow: row
-     dense) je posadí do první volné dráhy vedle ČELA, takže se na 1920
-     složí do třetí, čtvrté a páté dráhy prvního řádku, a na 1440 pod sebe
-     do třetí dráhy vedle grafu, hlášky a hlavičky seznamu. Značky tím
-     jdou hlava, ČELO, BOK, jak chce doktrína, a tabulátor s nimi.
+     Legenda grafu bok BÝVALA a od vlny 13 patří do ČELA, protože je to
+     popis kresby, která stojí pod ní; důvod i čísla jsou u ní ve
+     značkách.
+
+     Boky stojí ve značkách AŽ ZA CELÝM ČELEM. Hustý tok mřížky
+     (app.css, grid-auto-flow: row dense) je posadí do první volné dráhy
+     vedle ČELA, takže se na 1920 složí do třetí, čtvrté a páté dráhy
+     a na 1440 pod sebe do třetí dráhy vedle ČELA. Značky tím jdou
+     hlava, ČELO, BOK, jak chce doktrína, a tabulátor s nimi.
 
      ŽÁDNÝ BOK NESMÍ BÝT VÝRAZNĚ VYŠŠÍ NEŽ HLAVA. Mřížka srovnává výšku
      řádku podle nejvyššího kusu, takže bok o 500 bodech vedle hlavy o 180
@@ -110,10 +113,20 @@
     box-shadow: inset 0 0 0 1px var(--ink-3);
   }
   /* Odtok je v grafu vodorovná linka, tak je i jeho značka linka a ne
-     dlaždice. Táž tuš a táž tloušťka jako linka samotná. */
+     dlaždice. Táž tuš a táž tloušťka jako linka samotná.
+
+     ZÁPORNÝ PRAVÝ OKRAJ SROVNÁ TŘETÍ POPISEK S PRVNÍMA DVĚMA. Značka
+     linky je 9 bodů široká, dlaždice 6, a mezera k textu je u obou 5,
+     takže popisek Burn začínal o 3 body dál od svého čísla než
+     Committed a Weighted od svých. Naměřeno na 402: čísla na 16, 144,5
+     a 273,5, popisky na 27, 155,5 a 287,5, tedy odsazení 11, 11 a 14.
+     Tři dvojice vedle sebe, z toho jedna jinak, se čtou jako nedbalost.
+     Minus tři body vrací i třetí popisek na 11 a linka si přitom drží
+     svých devět bodů délky, tedy tvar, kterým je nakreslená v grafu. */
   .s-vyhled .stats .stat .lbl i.mez {
     width: 9px; height: 0; border-radius: 0; background: none;
     border-top: 1px solid var(--ink-2);
+    margin-right: -3px;
   }
 
   /* ===== GRAF =====
@@ -124,11 +137,52 @@
      rovnice. */
   .s-vyhled .bars,
   .s-vyhled .graf .ref { --pas-graf: 68px; --zaklad-graf: 20px; }
-  /* Předpověď je široká kresba, ne sloupec: na 1920 se graf, který
-     vypráví o dvanácti měsících, nevejde do jedné dráhy. Táž cesta,
-     jakou jedou tabulky a mřížka roku (app.css, 1/-1). */
-  @media (min-width: 900px) {
-    .s-vyhled .graf { grid-column: 1 / -1; }
+  /* ===== ČELO JE JEDEN KUS MŘÍŽKY, NE SEDM =====
+
+     Každý blok ČELA byl vlastní kus mřížky, tedy vlastní řada, a řadu
+     měří ten vyšší z dvojice. Bok Burn a month má i s okrajem 397,6
+     bodu, hláška pod grafem 48, takže mezi hláškou a hlavičkou seznamu
+     zůstávalo 389,5 bodu holé plochy: naměřeno na sestavené appce na
+     1440, hláška končila na 541,6 a What is coming začínalo na 931,1.
+     Na 1920 to bylo 403,6. Táž vada byla i o řadu výš, mezi hlavou
+     a grafem: hlava 181,4, legenda vedle ní 304,2.
+
+     Hlava, legenda, graf, hláška, hlavička seznamu, seznam a jeho
+     prázdno jsou přitom JEDEN souvislý sloupec čtení a na telefonu se
+     tak i čtou. Ve značkách jsou proto obalené v .celo-tok a v mřížce
+     je z nich jeden kus přes čtyři řady, tedy přes tolik řad, kolik má
+     obrazovka boků. Mřížka mu výšku rozdělí mezi ty řady, boky si
+     v každé sednou do vedlejší dráhy, a uvnitř ČELA se nic
+     neroztahuje: mezery zůstávají ze žebříku, tedy tytéž jako na
+     telefonu.
+
+     Naměřeno bránou kompozice, skin Den:
+
+       šířka   díra před   díra po   okraj před   okraj po
+       402      24,0        24,0       0,0         0,0
+       1440    389,6         0,0      16,0        16,0
+       1920    403,6         0,0      40,0        16,0
+
+     Nula, ne "pod stropem 72": v hlavní dráze nezbylo mezi bloky ani
+     jedno prázdno navíc. Osy (pravidlo 3) klesly z 8 na 6 na 1440
+     a z 10 na 8 na 1920.
+
+     GRAF UŽ NEBERE VŠECHNY DRÁHY a je to podmínka téhle opravy. Stálo
+     tu @media (min-width: 900px) { .graf { grid-column: 1 / -1 } },
+     tedy graf přes celou desku; kus ČELA přes všechny dráhy ale rozdělí
+     ČELO na dva pásy nad ním a pod ním a mezi ně se zase vejdou boky
+     i s dírami. Graf je teď součást ČELA a měří s ním 733,3 bodu na
+     1440 a 622,4 na 1920 proti 370 na telefonu.
+
+     Neztrácí se tím nic, co doktrína hlídá: kresba grafu se drží
+     v bodech (grafy.css), ne v procentech plochy, takže dvanáct sloupců
+     má na obou zařízeních tutéž šířku a v širší dráze zbude vedle nich
+     víc místa. Původní důvod pro celou desku zněl "na 1920 se graf
+     o dvanácti měsících nevejde do jedné dráhy"; ČELO jsou dvě dráhy,
+     tedy 622 bodů, a to je skoro dvojnásobek telefonu, na kterém se
+     tentýž graf kreslí celý. */
+  @container deska (min-width: 858px) {
+    body.app .view > .screen.s-vyhled > .stage > .celo-tok { grid-row: span 4; }
   }
   .s-vyhled .bars { gap: 4px; }
   /* Mezera mezi díly by z jedné hodnoty udělala dvě, tak je nula.
@@ -163,10 +217,37 @@
 
   /* Položky pipeline. Řádek je .q-polozka z knihovny, tady se řeší jen to,
      co knihovna vědět nemůže: dlouhé jméno se zalomí uvnitř svého sloupce,
-     částka nad milion si drží vlastní, nic nepřeteče ven. Řádek i seznam
-     sahají k oběma hranám desky, protože si položka nese od MUI šestnáct
-     bodů do stran a bez záporného okraje by stála vpravo od popisku nad ní. */
-  .s-vyhled .q-seznam { margin-left: calc(var(--pad-x) * -1); margin-right: calc(var(--pad-x) * -1); }
+     částka nad milion si drží vlastní, nic nepřeteče ven.
+
+     ZÁPORNÝ OKRAJ SEZNAMU ODSUD ODEŠEL VE VLNĚ 13 A BYLA TO NEJHORŠÍ
+     VĚC NA CELÉ OBRAZOVCE. Stálo tu, že "položka si nese od MUI šestnáct
+     bodů do stran", takže seznam vytažený o šestnáct ven postaví text
+     zpátky na svislici desky. Položka je ale od vlny 12 nemá:
+     knihovna.css u .q-polozka říká doslova "VODOROVNÉ ODSAZENÍ JE NULA
+     OD VLNY 12", protože karta pod ní přestala kreslit hranici. Záporný
+     okraj tím dělal pravý opak toho, co měl.
+
+     Naměřeno na sestavené appce, 402 na 874, skin Den:
+
+       span.nazev "003 Zakázka 003"    x = 0    (deska má inkoust na 16)
+       span.druhy "Klient C, ..."      x = 0
+       span.akce se štítkem committed  pravá hrana 402, tedy PŘESNĚ na
+                                       hraně displeje, a rádius rámečku
+                                       jí ukusuje konec slova
+       plocha .stage                   scrollWidth 386 proti clientW 370,
+                                       tedy 16 bodů vodorovného přesahu
+
+     Na stole je to vidět stejně: bok Burn a month má popisky na 1061,3
+     a řádek Scenarios, what if začínal na 1037, tedy 24 bodů vlevo od
+     všeho ostatního ve své dráze, a vpravo přetékal přes hranu boku.
+
+     Bez záporného okraje stojí jméno i druh na 16 jako každý jiný text
+     desky, štítek končí na 386 a plocha má vodorovný přesah nula.
+     Cena je ztmavnutí pod prstem: sahá k 16 a 386 místo k hranám
+     displeje. Zvýraznění, které přeteče přes okraj obrazovky, není
+     přednost, když kvůli němu leží text jinde než zbytek desky.
+     Vodorovný přesah 16 bodů pojmenovává app.css u .stage jako "vadu
+     rozvržení, ne gesta, a patří obrazovce, na které vzniká". */
   .s-vyhled .q-polozka .nazev,
   .s-vyhled .q-polozka .druhy { overflow-wrap: anywhere; line-height: 1.3; }
   /* Dvojka není na žebříku pravidla 2 (8, 16, 24, 40, 48, 72) a brána
@@ -238,65 +319,158 @@
 
     <div class="stage">
 
-      <div class="mt3 deska-hlava">
-        <span class="lbl">Runway</span>
+      <!-- CELÉ ČELO JAKO JEDEN KUS. Hlava, legenda, graf, hláška,
+           hlavička seznamu, seznam a jeho prázdno jsou jeden souvislý
+           sloupec čtení a mřížka desky z nich má mít jeden kus, ne
+           sedm; naměřené díry, které tím na stole mizí, stojí
+           u pravidla .celo-tok ve stylu výš. Na telefonu je obal blok
+           bez vlastního tvaru, takže se nemění nic. -->
+      <div class="celo-tok">
+        <div class="mt3 deska-hlava">
+          <span class="lbl">Runway</span>
 
-        <div data-p="runway">
-          <!-- Jednotka a datum stojí vedle číslice, ne pod ní. Čte se to
-               pořád jako jedna věta a ušetří to řádek. -->
-          <div class="hstack" data-p="cislo">
-            <div class="hero" data-p="tydnu">14</div>
-            <div>
-              <span class="lbl" data-p="jednotka">weeks</span>
-              <div class="txt dim mt1" data-p="doKdy">until January 12</div>
+          <div data-p="runway">
+            <!-- Jednotka a datum stojí vedle číslice, ne pod ní. Čte se to
+                 pořád jako jedna věta a ušetří to řádek. -->
+            <div class="hstack" data-p="cislo">
+              <div class="hero" data-p="tydnu">14</div>
+              <div>
+                <span class="lbl" data-p="jednotka">weeks</span>
+                <div class="txt dim mt1" data-p="doKdy">until January 12</div>
+              </div>
+            </div>
+
+            <div data-p="prekrok" hidden>
+              <div class="hero sm">Over a year</div>
+              <div class="txt dim mt1">The balance stays above zero all year.</div>
             </div>
           </div>
 
-          <div data-p="prekrok" hidden>
-            <div class="hero sm">Over a year</div>
-            <div class="txt dim mt1">The balance stays above zero all year.</div>
+          <!-- Bez zůstatku se runway spočítat nedá. Místo čísla stojí výzva,
+               protože doplnit jedno pole je tady jediná smysluplná akce. -->
+          <div data-p="vyzva" hidden>
+            <div class="title mt1">No account balance yet</div>
+            <div class="txt dim mt2">
+              Runway is the balance minus burn plus income, month by month.
+              Without a balance it is a chart, not an answer.
+            </div>
+            <div class="mt3">
+              <button class="q-btn plny akcent" data-go="nastaveni">Add account balance</button>
+            </div>
           </div>
         </div>
 
-        <!-- Bez zůstatku se runway spočítat nedá. Místo čísla stojí výzva,
-             protože doplnit jedno pole je tady jediná smysluplná akce. -->
-        <div data-p="vyzva" hidden>
-          <div class="title mt1">No account balance yet</div>
-          <div class="txt dim mt2">
-            Runway is the balance minus burn plus income, month by month.
-            Without a balance it is a chart, not an answer.
+        <!-- LEGENDA GRAFU. Tři čísla se značkou toho, čím jsou
+             v grafu nakreslená, a stojí přímo nad ním.
+
+             DO VLNY 13 TO BYL BOK, TEDY POSTRANNÍ SLOUPEC. Bylo to
+             čtení ke grafu postavené vedle grafu, a stálo to dvakrát:
+             na stole srovnala mřížka řádek podle legendy (304,2 bodu)
+             a pod hlavou (181,4) zůstalo prázdno, a na telefonu se
+             trojice sesypala do svislého sloupce, protože app.css dává
+             .deska-bok .stats směr column. Legenda v ČELE stojí na
+             obou zařízeních vodorovně, tedy stejně, což je přesně to,
+             co po povrchu chce doktrína.
+
+             Postranní sloupce tím neubyly na tři: bok poměrů, který se
+             od legendy oddělil (viz BOK 1 níž), zůstává, takže jich je
+             pořád tolik, kolik má deska drah vedle ČELA. -->
+        <div class="mt3" data-p="staty">
+          <div class="stats">
+            <div class="stat">
+              <div class="n" data-p="jiste">100,000</div>
+              <span class="lbl" title="Issued invoices and paid deposits"><i></i>Committed</span>
+            </div>
+            <div class="stat">
+              <div class="n" data-p="vazene">50,000</div>
+              <span class="lbl" title="Pipeline multiplied by phase weight"><i class="vaz"></i>Weighted</span>
+            </div>
+            <div class="stat">
+              <div class="n" data-p="odtok">46,984</div>
+              <span class="lbl" title="Operating cost, personal draw and tax per month"><i class="mez"></i>Burn</span>
+            </div>
           </div>
-          <div class="mt3">
-            <button class="q-btn plny akcent" data-go="nastaveni">Add account balance</button>
-          </div>
+
+        </div>
+
+        <div class="graf mt3">
+          <!-- PŘEDPOVĚĎ ZŮSTATKU, vlna 7. Kumulativní bilance dvanáct
+               měsíců dopředu: jistá čára s plochou, vážená čárkovaná.
+               Kreslí ji kresba.cara (Recharts anatomie), takže má osu,
+               tiché vodící linky a bublinu na dotyk i myš. Když klesne
+               pod nulu, kresba se u nuly zastaví a o průniku řekne
+               žluté hlášení nad grafem, které už dřív počítalo první
+               měsíc pod linkou odtoku. -->
+          <div data-p="sloupce" role="img" aria-label="Twelve months ahead, balance forecast"></div>
+        </div>
+
+        <!-- Věta pod grafem je jeho závěr, ne další sekce, tak k němu
+             patří nejtěsnější mezerou. Je to hláška se závažností, ne
+             kontrolka: doutnavka byla skeuomorfní předmět a doktrína ji
+             20. srpna nahradila štítkem nebo hláškou. Závažnost přepisuje
+             kresliDiru. -->
+        <div class="q-alert varovani mt1" data-p="diraStav">
+          <span class="znak" data-p="diraZnak">!</span>
+          <span class="telo" data-p="dira">December is short by 30,000 Kč.</span>
+        </div>
+
+        <!-- Odsud začíná jiná věc: ne výhled, ale jeho zdroj. Sekce se
+             dělí krokem a půl, uvnitř sekcí je krok nebo míň. -->
+        <div class="head-line mt3">
+          <span class="lbl">What is coming</span>
+          <span class="lbl" data-p="pocet">9 items</span>
+        </div>
+
+        <div class="q-seznam" data-p="pipeline">
+          <button class="q-polozka klik" data-go="zakazka" data-id="z001">
+            <span class="telo">
+              <span class="nazev">Invoice 2026034</span>
+              <span class="druhy">Client A, September 12</span>
+            </span>
+            <span class="akce">30,000<span class="q-chip mala uspech prijel">committed</span></span>
+          </button>
+
+          <button class="q-polozka klik" data-go="zakazka" data-id="z003">
+            <span class="telo">
+              <span class="nazev">003 Job 003</span>
+              <span class="druhy">Client C, proposal, October 21</span>
+            </span>
+            <span class="akce">20,000<span class="q-chip mala prijel">40 %</span></span>
+          </button>
+        </div>
+
+        <div class="prazdno mt2" data-p="prazdno" hidden>
+          <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
+          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg>
+          <b>Nothing on the way</b>
+          No issued invoice and no live job. The forecast is then burn alone
+          and the runway shortens by itself.
         </div>
       </div>
 
-      <!-- BOK 1: legenda grafu a měřítko hlavního čísla. Ve značkách hned
-           za hlavou, protože v něm není jediný prvek, na který jde
-           zaostřit, takže tabulátor z hlavičky do kontextu skočit nemůže.
-           Na telefonu tím stojí legenda nad grafem, ke kterému patří. -->
-      <div class="deska-bok mt3" data-p="staty">
-        <div class="stats">
-          <div class="stat">
-            <div class="n" data-p="jiste">100,000</div>
-            <span class="lbl" title="Issued invoices and paid deposits"><i></i>Committed</span>
-          </div>
-          <div class="stat">
-            <div class="n" data-p="vazene">50,000</div>
-            <span class="lbl" title="Pipeline multiplied by phase weight"><i class="vaz"></i>Weighted</span>
-          </div>
-          <div class="stat">
-            <div class="n" data-p="odtok">46,984</div>
-            <span class="lbl" title="Operating cost, personal draw and tax per month"><i class="mez"></i>Burn</span>
-          </div>
-        </div>
+      <!-- BOK 1: DVA POMĚRY, dřív pata boku s legendou. Legenda odešla
+           do ČELA (viz výš) a poměry s ní nešly: legenda popisuje graf,
+           kdežto tyhle dva pruhy měří hlavní číslo, tedy runway, a to
+           je kontext, který podle zonové doktríny patří do boku. Byly
+           to i tak dvě věci pod jednou střechou; s pruhy uvnitř měřil
+           bok legendy 388,2 bodu proti hlavě 181,4, takže se dělením
+           zbavil i výšky, kterou na sebe strhával celý první řádek
+           desky ("ŽÁDNÝ BOK NESMÍ BÝT VÝRAZNĚ VYŠŠÍ NEŽ HLAVA"
+           v hlavičce souboru, týž postup jako u auditu níž). -->
+      <div class="deska-bok mt3" data-p="rwPomery">
+
+        <!-- Popisek oddílu má každý bok v appce a tenhle by byl jediný
+             bez něj: na 1920 stojí čtyři boky vedle sebe v jedné řadě
+             a tři z nich by začínaly verzálkovým popiskem, čtvrtý
+             hlavičkou pruhu. Slovo je Ratios, protože oba pruhy pod ním
+             jsou podíly, ne částky. -->
+        <span class="lbl">Ratios</span>
 
         <!-- Kolik z očekávaných peněz nikdo neslíbil. Jisté a vážené jsou
              dvě čísla vedle sebe a poměr se z nich musel počítat okem;
              pruh ho ukáže. Není to čtvrtý údaj, je to týž pár nakreslený:
-             proto stojí hned pod legendou a ne v hlavě. -->
-        <div class="mt2" data-p="vahaBlok">
+             proto stojí hned za legendou a ne v hlavě. -->
+        <div class="mt1" data-p="vahaBlok">
           <div class="q-pruh-hlava">
             <span>Weighted pipeline</span>
             <span class="hodnota" data-p="vahaPodil">33 %</span>
@@ -317,60 +491,6 @@
           </div>
           <div class="q-pruh" data-p="pruh"><i class="dil" style="--hodnota: 27%"></i></div>
         </div>
-      </div>
-
-      <div class="graf mt3">
-        <!-- PŘEDPOVĚĎ ZŮSTATKU, vlna 7. Kumulativní bilance dvanáct
-             měsíců dopředu: jistá čára s plochou, vážená čárkovaná.
-             Kreslí ji kresba.cara (Recharts anatomie), takže má osu,
-             tiché vodící linky a bublinu na dotyk i myš. Když klesne
-             pod nulu, kresba se u nuly zastaví a o průniku řekne
-             žluté hlášení nad grafem, které už dřív počítalo první
-             měsíc pod linkou odtoku. -->
-        <div data-p="sloupce" role="img" aria-label="Twelve months ahead, balance forecast"></div>
-      </div>
-
-      <!-- Věta pod grafem je jeho závěr, ne další sekce, tak k němu
-           patří nejtěsnější mezerou. Je to hláška se závažností, ne
-           kontrolka: doutnavka byla skeuomorfní předmět a doktrína ji
-           20. srpna nahradila štítkem nebo hláškou. Závažnost přepisuje
-           kresliDiru. -->
-      <div class="q-alert varovani mt1" data-p="diraStav">
-        <span class="znak" data-p="diraZnak">!</span>
-        <span class="telo" data-p="dira">December is short by 30,000 Kč.</span>
-      </div>
-
-      <!-- Odsud začíná jiná věc: ne výhled, ale jeho zdroj. Sekce se
-           dělí krokem a půl, uvnitř sekcí je krok nebo míň. -->
-      <div class="head-line mt3">
-        <span class="lbl">What is coming</span>
-        <span class="lbl" data-p="pocet">9 items</span>
-      </div>
-
-      <div class="q-seznam" data-p="pipeline">
-        <button class="q-polozka klik" data-go="zakazka" data-id="z001">
-          <span class="telo">
-            <span class="nazev">Invoice 2026034</span>
-            <span class="druhy">Client A, September 12</span>
-          </span>
-          <span class="akce">30,000<span class="q-chip mala uspech prijel">committed</span></span>
-        </button>
-
-        <button class="q-polozka klik" data-go="zakazka" data-id="z003">
-          <span class="telo">
-            <span class="nazev">003 Job 003</span>
-            <span class="druhy">Client C, proposal, October 21</span>
-          </span>
-          <span class="akce">20,000<span class="q-chip mala prijel">40 %</span></span>
-        </button>
-      </div>
-
-      <div class="prazdno mt2" data-p="prazdno" hidden>
-        <!-- Rytá značka modulu, táž kresba jako v nabídce a liště. -->
-        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M4 16l4.5-4.5 3.5 3 5.5-7"/><path d="M13.5 7.5h4v4"/></svg>
-        <b>Nothing on the way</b>
-        No issued invoice and no live job. The forecast is then burn alone
-        and the runway shortens by itself.
       </div>
 
       <!-- BOK 2: z čeho se skládá odtok. Runway je zůstatek dělený

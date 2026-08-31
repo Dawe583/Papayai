@@ -301,9 +301,21 @@
      preview/projdi.js měří na iPhonu SE (375 na 667) výšku papíru
      a žádá aspoň osm řádků po dvaceti bodech, tedy tolik, kolik unese
      oddíl reportu i s nadpisem. Sekce Copy text je pružný kus těla,
-     takže papír má z čeho brát; když se nevejde, roluje plocha. */
+     takže papír má z čeho brát; když se nevejde, roluje plocha.
+
+     K OSMI ŘÁDKŮM SE MUSÍ PŘIČÍST VLASTNÍ ODSAZENÍ, JINAK JICH JE
+     ŠEST A PŮL. Krabice počítá border-box, takže z minima 160 bodů
+     ubere odsazení 12 nahoře a 12 dole a na text zbude 136, tedy 6,8
+     řádku po dvaceti. Naměřeno na 1440: papír 160 bodů, uvnitř text
+     vysoký 180 (a to je jen ukázkový report), a sedmý řádek se lámal
+     v půlce písmen na spodní hraně, takže z nadpisu PROMISES KEPT
+     koukala horní polovina. Slib v komentáři výš tedy neplatil o půl
+     druhého řádku.
+     Se sečteným odsazením měří papír 184 a vidět je 8,6 řádku: osm
+     celých, jak brána žádá, a k tomu kus devátého, který dál dělá to,
+     co má, tedy říká, že text pokračuje. */
   .s-report .papir {
-    flex: 1 1 0; min-height: calc(8 * var(--t5-lh)); overflow-y: auto; scrollbar-width: none;
+    flex: 1 1 0; min-height: calc(8 * var(--t5-lh) + 24px); overflow-y: auto; scrollbar-width: none;
     padding: 12px 14px; border-radius: 4px; background: var(--surf-a);
     box-shadow: inset 0 0 0 1px var(--rule-d);
   }
@@ -328,6 +340,13 @@
      uprostřed obrazovky. */
   .s-report .prazdno,
   .s-report .deska-bok { margin-bottom: var(--s3); }
+  /* Poslední kus, ne každý. Když stojí boky pod sebou v jedné dráze
+     (1194 az 1440) nebo na telefonu, sečte se spodní okraj 24 s vlastním
+     .mt2 dalšího boku a mezi krabicemi je 40 bodů; s vnitřním odsazením
+     16 nahoře a 20 dole z toho je 76 bodů mezi inkousty tam, kde jde
+     o dva výčty k témuž reportu. Vzduch nad koncem plochy drží dál ten
+     bok, za kterým už žádný nestojí. */
+  .s-report .stage > .deska-bok:has(+ .deska-bok:not([hidden])) { margin-bottom: 0; }
 
   /* PROČ 1186 A NE PRÁH DRAH. Dráhy jsou dvě podle šířky PLOCHY, ne okna,
      jenže dotaz na kontejner smí obarvit jen POTOMKY kontejneru a
@@ -338,9 +357,36 @@
     /* PAPÍR ROLUJE SÁM I NA STOLE. Plocha má na stole danou výšku, jenže
        mřížka drah pakuje řádky nahoru a řádek auto roste s obsahem, takže
        by papír místo rolování protáhl celou desku a rolovalo by se okno.
-       Třetí řádek proto dostane minmax(0, 1fr). Váha selektoru je pět tříd
-       a jeden prvek, tedy o třídu víc než rám v app.css. */
-    body.app .view > .screen.s-report > .stage { grid-template-rows: auto auto minmax(0, 1fr); }
+       Jedna řada proto dostane minmax(0, 1fr). Váha selektoru je pět tříd
+       a jeden prvek, tedy o třídu víc než rám v app.css.
+
+       PRUŽNÁ ŘADA SE VE VLNĚ 13 POSUNULA ZE TŘETÍ NA PÁTOU, a je to
+       oprava díry v postranní dráze. Na 1194 az 1440 je pro tři boky
+       jediná dráha, takže každý stojí ve vlastní řadě. Dokud byla pružná
+       TŘETÍ řada, brala si všechnu zbylou výšku desky (naměřeno na 1440:
+       436,3 bodu, ačkoli první bok v ní měří 148) a druhý i třetí bok
+       spadly pod ni: mezi prvním a druhým zůstalo 288 bodů prázdna,
+       tedy čtyřnásobek stropu 72. S pružnou pátou řadou dosednou boky
+       na sebe (116, 304, 514) a díra je 40 bodů. Táž čísla na 1194.
+       Na 1920 stojí všechny tři boky v jedné řadě vedle ČELA, takže se
+       tam nemění nic: díra 24 před i po.
+
+       PAPÍR NA TOM NEZTRÁCÍ ANI BOD, ZMĚŘENO. Pružná řada mu výšku
+       nedávala už předtím: plocha řadí položky na začátek (align-items:
+       start v app.css), takže se tělo do vysoké řady neroztáhlo a papír
+       měřil 160 bodů při obsahu 204 před zásahem i po něm. Rolovala se
+       jeho vlastní krabice, ne deska, a to platí dál.
+
+       Rozpětí ČELA přes tři řady je počet boků; kdyby čtvrtý přibyl,
+       patří sem čtyřka a šestá řada v mřížce. Platí pro obě polohy
+       ČELA, tedy pro tělo i pro prázdné období. */
+    body.app .view > .screen.s-report > .stage {
+      grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    }
+    body.app .view > .screen.s-report > .stage > [data-p="telo"],
+    body.app .view > .screen.s-report > .stage > [data-p="prazdno"] {
+      grid-row: 3 / span 3;
+    }
 
     /* Hlavička stojí NAD oběma drahami, je to stavový řádek pro obě naráz.
        Rám to umí značkou .deska-hlava, jenže ta by musela sedět na těle,
